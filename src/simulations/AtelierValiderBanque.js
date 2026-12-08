@@ -90,6 +90,7 @@ import { LAS_VAL } from './laserExos.js';
 import { PVE_VAL } from './panneauEclairementExos.js';
 import { PVR_VAL } from './panneauRendementExos.js';
 import { PVC_VAL } from './panneauPvExos.js';
+import { sansRetires } from '../exosRetires.js';
 import { presenter } from './presenter.js';
 import { OEIL2GT_VAL } from './oeilReduit2gtExos.js';
 import { OSG2GT_VAL } from './ondesSignaux2gtExos.js';
@@ -9166,7 +9167,7 @@ export const DECISIONS = [
     ] },
 ];
 
-export const FAMILLES = [
+const FAMILLES_BRUTES = [
   { id: 'plausible', titre: 'Ça paraît plausible ?', liste: PLAUSIBLES,
     aide: 'Un élève a obtenu un résultat. À toi de juger s’il est vraisemblable en le comparant aux repères donnés. Tu n’as rien à savoir par cœur : tout est à l’écran.' },
   { id: 'compat', titre: 'Compatible avec la référence ?', liste: COMPATIBLES,
@@ -9174,3 +9175,4 @@ export const FAMILLES = [
   { id: 'decision', titre: 'Décider et argumenter (modèle, conformité)', liste: DECISIONS,
     aide: 'Choisir entre deux modèles en justifiant par des arguments, ou décider si une valeur respecte un cahier des charges. Tout ce qu’il faut est à l’écran.' },
 ];
+export const FAMILLES = sansRetires('77', FAMILLES_BRUTES);

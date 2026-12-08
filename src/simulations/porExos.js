@@ -99,7 +99,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const nbr = (x, d) => M.fr(x, d);
 export const POR_SAPP = [
   {
-    id: 'por-sapp-accord', schema: () => ({ type: 'porSchema', type2: 'rlc' }), domaine: DOM, titre: 'Fréquence d’accord et capacité pour une station', noms: ['Fréquence d’accord', 'Capacité pour une station'],
+    id: 'por-sapp-accord', masquees: [0, 1], schema: () => ({ type: 'porSchema', type2: 'rlc' }), domaine: DOM, titre: 'Fréquence d’accord et capacité pour une station', noms: ['Fréquence d’accord', 'Capacité pour une station'],
     gen: () => { const L = tire([180, 220, 270, 330, 390]), Cp = tire([100, 120, 150, 180, 220]), fs = tire([700, 810, 900, 1000, 1100]), R = tire([8, 12, 15]);
       return { L, Cp, fs, R, f0: M.f0(L * 1e-6, Cp * 1e-12) / 1e3, Cs: M.capaPour(fs * 1e3, L * 1e-6) * 1e12 }; },
     build: epure((p, q) => {
