@@ -27,10 +27,15 @@ Un chapitre n'est « revu » qu'au statut 4.
 | Mesure et incertitudes | 29 | 3 | ANA43 et ANA44 retirés du chapitre TSTL le 08/12 (restent en Terminale générale) ; autres exercices (ANA67, ANA68, ANA79, ANA910, ANA124, ANA249, VAL108, VAL110) : relation déjà fournie dans l'énoncé, conservés | principe : en STL la relation est fournie dans un document, comme aux annales 2022 et 2024 |
 
 ## Retraits déjà publiés (réversibles ; codes affichés conservés)
-- Lot 1 (09/12) : 169 S'APP masqués (`masquees`) : calculs déguisés ayant un jumeau Réaliser, doublons, mal rangés (dont SAPP289-290, SAPP262, SAPP291, SAPP548, SAPP805-806).
+- Lot 1 (08/12) : 169 S'APP masqués (`masquees`) : calculs déguisés ayant un jumeau Réaliser, doublons, mal rangés (dont SAPP289-290, SAPP262, SAPP291, SAPP548, SAPP805-806).
 - Lot 2 : 27 exercices hors programme (`src/exosRetires.js`) : Malus (REA297), modulation d'amplitude et RLC accordé (ANA1490, ANA1491, ANA1493, VAL860, REA286, REA287, SAPP779-782), disque optique 1,22λ/ON (REA302, REA303, VAL877), poussée d'Archimède (ANA1327, ANA1328, VAL775, REA205), Henry (REA50, REA51), méso (ANA490), tan i (ANA1474, REA278).
 - Lot 3 : looping entier (SAPP590-593, ANA1259, ANA1260, VAL741, REA173), Archimède (SAPP651-652), doublons (ANA1267, ANA1268, ANA914, REA299).
-- Sous-thèmes supprimés car vidés : « Équation de dissolution et expression de Ks » (**trou à combler** par un ANA/VAL), « Porteuse et modulation d'amplitude », « Circuit accordé », « Looping ».
+- Sous-thèmes supprimés car vidés : « Équation de dissolution et expression de Ks » (comblé ensuite : ANA1663, ANA1664, VAL963), « Porteuse et modulation d'amplitude », « Circuit accordé », « Looping ».
+- Lot 4 : ANA315/318/1293 ajustés ; VAL810, VAL260, ANA1254, ANA1308 retirés.
+- Lot 5 (revue des Réaliser) : REA241 (indice de stabilité inventé), REA53 + ANA483 + VAL266 (coefficient de distribution D), SAPP129 (unités fictives). REA337/ANA1640/VAL946 (puissance ∝ amplitude²) conservés : la capacité est au programme.
+- Lot 6 : pertes de charge de Darcy hors programme : ANA85, VAL531, VAL532.
+- Ajouts : ANA1665 (hypothèses de la relation de Nernst).
+- Les REA « calcul » BTS (rhéologie, couleur, fluorescence X, ICP…) relèvent du BTS, hors périmètre TSTL.
 
 ## À trancher par Nils (programme : mention partielle)
 énergie interne et Q = mcΔT (SAPP546-547, SAPP558-559, REA152-153) ; pH d'un acide faible par ½(pKa − log C) (SAPP297-298, ANA304, ANA306, VAL164, VAL165, VAL270, REA63-64) ; énergie du photon E = hν (SAPP672-673, REA217, ANA1375, VAL800) ; gravitation universelle et g = GM/R² (SAPP610-613, ANA1279-1282, VAL751, REA183-184) ; piles en série (REA215) ; cinétique quantitative en SPCL (SAPP125, SAPP127) ; ANA315, ANA318, VAL810 (équations du 2d et 3e degré) ; REA241 et SAPP129 (scores inventés) ; pente de σ par mL versé (SAPP573, SAPP594-597, VAL744, REA164, REA175-176) ; propagation d'incertitude de l'indice avec tan i déjà retirée.
