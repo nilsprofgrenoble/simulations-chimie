@@ -331,7 +331,7 @@ export default {
   ],
   'tstl-mesure': [
     { id: 'type-A', nom: 'Série de mesures : incertitude-type de type A', capacite: 'Évaluer l’incertitude-type de type A d’une série de mesures répétées et prévoir l’effet du nombre de mesures et de la dispersion.',
-      refs: ['34:incertA', '37:probleme:nombre-mesures', '37:relation:incertitude-type-A', '37:hypothese:type-A', '37:prevoir:quatre-fois-plus', '37:prevoir:dispersion-double', '77:plausible:u-plus-grand-que-s', '77:plausible:u-moyenne-ok', '77:plausible:u-nulle'] },
+      refs: ['34:incertA', '37:probleme:nombre-mesures', '37:hypothese:type-A', '37:prevoir:quatre-fois-plus', '37:prevoir:dispersion-double', '77:plausible:u-plus-grand-que-s', '77:plausible:u-moyenne-ok', '77:plausible:u-nulle'] },
     { id: 'type-B', nom: 'Incertitude de type B : tolérance et résolution', capacite: 'Évaluer une incertitude-type de type B à partir d’une relation fournie ou de la notice (tolérance, résolution).',
       refs: ['37:hypothese:mes-hyp-tolerance', '37:prevoir:mes-prevoir-resolution', '77:plausible:mes-tolerance-fiole-ok'] },
     { id: 'composition', nom: 'Composer les incertitudes d’un résultat calculé', capacite: 'Composer des incertitudes relatives dans une expression (produit, quotient) et repérer la composante dominante.',
@@ -339,7 +339,7 @@ export default {
     { id: 'ecriture', nom: 'Écrire un résultat avec son incertitude', capacite: 'Écrire un résultat de mesure avec son incertitude-type et un nombre cohérent de chiffres significatifs.',
       refs: ['37:prevoir:mes-prevoir-ecriture', '77:plausible:ecriture-resultat'] },
     { id: 'compatibilite', nom: 'Compatibilité avec une valeur de référence', capacite: 'Comparer un résultat à une valeur de référence ou deux séries de mesures avec l’écart normalisé.',
-      refs: ['34:compatS', '37:relation:compatibilite', '37:hypothese:compatibilite-hyp', '77:compat:volume-pipette', '77:compat:etalonnage-ph', '77:compat:deux-series', '77:compat:vitesse-son-salle', '77:compat:mes-etalonnage-sonde'] },
+      refs: ['34:compatS', '37:hypothese:compatibilite-hyp', '77:compat:volume-pipette', '77:compat:etalonnage-ph', '77:compat:deux-series', '77:compat:vitesse-son-salle', '77:compat:mes-etalonnage-sonde'] },
     { id: 'erreurs-systematiques', nom: 'Erreur systématique, étalonnage et dérive', capacite: 'Distinguer erreur systématique et dispersion, et reconnaître l’effet d’un mauvais réglage ou d’une dérive.',
       refs: ['37:prevoir:decalage-constant', '37:prevoir:mes-prevoir-biais-repetitions', '77:plausible:mes-derive-balance'] },
   ],
