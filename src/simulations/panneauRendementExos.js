@@ -118,7 +118,7 @@ export const PVR_SAPP = [
     }),
   },
   {
-    id: 'pvr-sapp-dimension', domaine: DOM, titre: 'Dimensionner un panneau', noms: ['Puissance lumineuse à recevoir', 'Surface du panneau'],
+    id: 'pvr-sapp-dimension', masquees: [0, 1], domaine: DOM, titre: 'Dimensionner un panneau', noms: ['Puissance lumineuse à recevoir', 'Surface du panneau'],
     gen: () => ({ Pel: tire([1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]), eta: tire([12, 14, 15, 16, 18]), E: tire([600, 700, 800, 900, 1000]), Tc: tire([20, 25, 30]), Ua: tire([5, 6, 9, 12]) }),
     build: epure((p, q) => {
       const tokens = {
