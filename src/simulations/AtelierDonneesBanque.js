@@ -3154,42 +3154,6 @@ export const ENONCES = [
         manque: null, solution: { txt: 'tours = frac(N_p|N)', val: p.Np / p.N, u: 'tours' } };
     },
   },
-  {
-    id: 'champB', masquees: [0, 1, 2], domaine: 'Contrôle des systèmes', titre: 'Une boussole près d’un aimant', noms: ['Champ total', 'Déviation de l’aiguille', 'Champ de l’aimant plus loin'],
-    schema: (p, b) => ({ type: 'boussole', r1: b.tokens.r1.aff, Ba: b.tokens.Ba.aff, BT: b.tokens.BT.aff }),
-    gen: () => {
-      const Ba = tire([10, 20, 40, 60, 160]), r1 = tire([8, 10, 12]);
-      return { BT: 20, Ba, mT: tire([true, false]), r1, r2: r1 * tire([2, 3]), T: tire([19, 21, 23]) };
-    },
-    build: (p, q) => {
-      const tokens = {
-        BT: tok('20 µT', 'Composante horizontale du champ magnétique terrestre', p.BT, 'µT'),
-        Ba: tok(p.mT ? `${nb(p.Ba / 1000, 3)} mT` : `${p.Ba} µT`, 'Champ de l’aimant à la distance r₁', p.Ba, 'µT'),
-        r1: tok(`${p.r1} cm`, 'Distance boussole – aimant', p.r1, 'cm'),
-        r2: tok(`${p.r2} cm`, 'Nouvelle distance boussole – aimant', p.r2, 'cm'),
-        T: tok(`${p.T} °C`, 'Température de la salle', p.T, '°C'),
-      };
-      const debut = ['Une boussole est à r₁ = ', T('r1'), ' d’un aimant droit, sur son axe, perpendiculaire au nord : le champ de l’aimant (', T('Ba'), ') est perpendiculaire à la composante horizontale du champ terrestre (', T('BT'), '). La salle est à ', T('T'), '. On éloigne la boussole à r₂ = ', T('r2'), ' (champ de l’aimant en 1/r³). '];
-      const rT = 'La température n’intervient pas ici.';
-      const rr1 = 'La distance est déjà contenue dans la valeur du champ de l’aimant donnée à cet endroit.', rr2 = 'Cette distance ne concerne pas cette question : le champ utilisé est celui donné à r₁.';
-      const Bt = Math.hypot(p.BT, p.Ba);
-      if (q === 0) return { tokens, derivees: [], texte: [...debut, 'Quel est le champ total à l’endroit de la boussole ?'], utiles: ['BT', 'Ba'],
-        raisons: { r1: rr1, r2: rr2, T: rT },
-        cherche: { bonne: 'L’intensité du champ magnétique total (en µT)', faux: ['L’angle de déviation de l’aiguille (en °)', 'Le champ de l’aimant à la distance r₂ (en µT)', 'Le champ total à la distance r₂ (en µT)'] },
-        manque: null,
-        solution: { txt: 'B = sqrt(B_T² + B_a²) (les deux champs sont perpendiculaires : côtés d’un triangle rectangle)', val: Bt, u: 'µT' } };
-      if (q === 1) return { tokens, derivees: [], texte: [...debut, 'De quel angle l’aiguille dévie-t-elle par rapport au nord ?'], utiles: ['BT', 'Ba'],
-        raisons: { r1: rr1, r2: rr2, T: rT },
-        cherche: { bonne: 'L’angle de déviation α de l’aiguille (en °)', faux: ['L’intensité du champ total (en µT)', 'Le champ de l’aimant à la distance r₂ (en µT)', 'L’angle entre le champ de l’aimant et le champ de la Terre (en °)'] },
-        manque: null,
-        solution: { txt: 'α = arctan(frac(B_a|B_T)) (l’aiguille se place selon le champ total : tan α = frac(B_a|B_T))', val: Math.atan(p.Ba / p.BT) * 180 / Math.PI, u: '°' } };
-      return { tokens, derivees: [], texte: [...debut, 'Quel est le champ de l’aimant à la distance r₂ ?'], utiles: ['Ba', 'r1', 'r2'],
-        raisons: { BT: 'Le champ de la Terre ne dépend pas de la distance à l’aimant, et on cherche le champ de l’aimant seul.', T: rT },
-        cherche: { bonne: 'Le champ magnétique de l’aimant à la distance r₂ (en µT)', faux: ['Le champ magnétique total à la distance r₂ (en µT)', 'La déviation de l’aiguille de la boussole à r₂ (en °)', 'La variation du champ de l’aimant entre r₁ et r₂ (en µT)'] },
-        manque: null, solution: { txt: 'B₂ = B_a × (frac(r₁|r₂))³', val: p.Ba * (p.r1 / p.r2) ** 3, u: 'µT' } };
-    },
-  },
-
   // Version sans calcul compliqué du moteur pas à pas (TSTL : on limite les calculs) : une seule opération mentale par question
   {
     id: 'moteurSimple', domaine: 'Contrôle des systèmes', titre: 'Un moteur pas à pas : compter les pas et les tours', noms: ['Angle d’un pas', 'Nombre de pas pour un tour', 'Nombre de tours effectués'],
@@ -3248,27 +3212,24 @@ export const ENONCES = [
     },
   },
   {
-    id: 'boussole45', domaine: 'Contrôle des systèmes', titre: 'Une boussole et un aimant : deux champs égaux', noms: ['Angle de déviation de l’aiguille', 'Champ de l’aimant pour 45°'],
-    schema: (p, b) => ({ type: 'boussole', r1: b.tokens.r1.aff, Ba: b.tokens.Ba ? b.tokens.Ba.aff : '?', BT: b.tokens.BT.aff }),
-    gen: () => ({ BT: tire([18, 20, 22, 25]), r1: tire([8, 10, 12]), T: tire([19, 21, 23]), m: tire([15, 40, 120]) }),
+    id: 'boussole45', domaine: 'Contrôle des systèmes', titre: 'Un teslamètre : valeur et sens du champ', noms: ['Valeur affichée après retournement de la sonde', 'Intensité du champ en µT'],
+    gen: () => ({ B: tire([0.2, 0.35, 0.5, 1.2, 2.4]), d: tire([3, 5, 8]), T: tire([19, 21, 23]), m: tire([15, 40, 120]) }),
     build: (p, q) => {
       const tokens = {
-        BT: tok(`${p.BT} µT`, 'Composante horizontale du champ magnétique terrestre', p.BT, 'µT'),
-        r1: tok(`${p.r1} cm`, 'Distance boussole – aimant', p.r1, 'cm'),
+        B: tok(`${q === 0 ? '' : '−'}${nb(p.B, 2)} mT`, 'Valeur affichée par le teslamètre', q === 0 ? p.B : -p.B, 'mT'),
+        d: tok(`${p.d} cm`, 'Distance entre la sonde et l’aimant', p.d, 'cm'),
         T: tok(`${p.T} °C`, 'Température de la salle', p.T, '°C'),
         m: tok(`${p.m} g`, 'Masse de l’aimant', p.m, 'g'),
       };
-      const raisons = { r1: 'La distance est déjà prise en compte dans la valeur du champ de l’aimant donnée à cet endroit.', T: 'La température n’intervient pas ici.', m: 'La masse de l’aimant ne change pas la déviation de l’aiguille.' };
-      const base = ['Une boussole est à ', T('r1'), ' d’un aimant droit, sur son axe, perpendiculaire au nord. La composante horizontale du champ terrestre vaut ', T('BT'), '. La salle est à ', T('T'), ' et l’aimant pèse ', T('m'), '. '];
-      if (q === 0) { tokens.Ba = tok(`${p.BT} µT`, 'Champ magnétique de l’aimant à cet endroit', p.BT, 'µT');
-        return { tokens, derivees: [],
-          texte: [...base, 'Le champ de l’aimant à cet endroit vaut ', T('Ba'), ', perpendiculaire à celui de la Terre. De quel angle l’aiguille dévie-t-elle par rapport au nord ?'], utiles: ['Ba', 'BT'], raisons,
-          cherche: { bonne: 'L’angle de déviation de l’aiguille par rapport au nord (en °)', faux: ['L’angle entre le champ de l’aimant et celui de la Terre (en °)', 'Le champ total à l’endroit de la boussole (en µT)', 'La distance entre l’aimant et la boussole (en cm)'] },
-          manque: null, solution: { txt: 'B_a = B_T et les deux champs sont perpendiculaires : l’aiguille se place à mi-chemin, donc α = 45°', val: 45, u: '°' } }; }
+      const raisons = { d: 'La distance est déjà prise en compte dans la valeur affichée à cet endroit.', T: 'La température n’intervient pas ici.', m: 'La masse de l’aimant ne change pas la valeur affichée.' };
+      if (q === 0) return { tokens, derivees: [],
+        texte: ['Un élève étudie un aimant droit avec un teslamètre. La sonde, placée à ', T('d'), ' de l’aimant, affiche ', T('B'), '. Il retourne la sonde de 180°, sans la déplacer (la salle est à ', T('T'), ', l’aimant pèse ', T('m'), '). Quelle valeur le teslamètre affiche-t-il alors ?'], utiles: ['B'], raisons,
+        cherche: { bonne: 'La valeur affichée après retournement de la sonde (en mT)', faux: ['L’intensité du champ magnétique après retournement de la sonde (en mT)', 'La valeur affichée à une distance double (en mT)', 'L’angle dont la sonde a tourné (en °)'] },
+        manque: null, solution: { txt: 'Retourner la sonde inverse le sens mesuré : l’intensité ne change pas, mais la valeur affichée change de signe', val: -p.B, u: 'mT' } };
       return { tokens, derivees: [],
-        texte: [...base, 'L’aiguille dévie de 45° par rapport au nord. Quelle est la valeur du champ de l’aimant à cet endroit ?'], utiles: ['BT'], raisons,
-        cherche: { bonne: 'Le champ de l’aimant à cet endroit (en µT)', faux: ['Le champ total à l’endroit de la boussole (en µT)', 'Le champ de la Terre (en µT)', 'La distance entre l’aimant et la boussole (en cm)'] },
-        manque: null, solution: { txt: 'α = 45° : le champ de l’aimant est égal à celui de la Terre, B_a = B_T', val: p.BT, u: 'µT' } };
+        texte: ['Un élève étudie un aimant droit avec un teslamètre. La sonde, placée à ', T('d'), ' de l’aimant, affiche ', T('B'), ' (la salle est à ', T('T'), ', l’aimant pèse ', T('m'), '). Quelle est l’intensité du champ magnétique, en microteslas (µT) ?'], utiles: ['B'], raisons,
+        cherche: { bonne: 'L’intensité du champ magnétique (en µT)', faux: ['Le sens du champ (vers l’aimant ou à l’opposé)', 'La valeur du champ à une distance double (en µT)', 'Le champ de la Terre (en µT)'] },
+        manque: null, solution: { txt: 'Le signe indique seulement le sens ; l’intensité est la valeur sans le signe : B = ' + nb(p.B, 2) + ' mT = ' + nb(p.B, 2) + ' × 1 000 µT (1 mT = 1 000 µT)', val: p.B * 1000, u: 'µT' } };
     },
   },
 
@@ -6059,10 +6020,9 @@ const SYMBOLES = {
   incertA: { n: 'n', xm: 'x̄', s: 's', k: 'k', res: '', dur: '' },
   compatS: { x: 'x', u: 'u', cref: 'x_ref', n: '', theta: '' },
   moteurPas: { N: 'N', D: 'D', Np: 'N_p', U: 'U', R: 'R' },
-  champB: { BT: 'B_T', Ba: 'B_a', r1: 'r₁', r2: 'r₂', T: 'θ' },
   moteurSimple: { N: 'N', Np: 'N_p', D: 'D', U: 'U', R: 'R', a: 'α' },
   boussoleOdg: { Ba: 'B_a', BT: 'B_T', r1: 'r₁', m: 'm' },
-  boussole45: { BT: 'B_T', Ba: 'B_a', r1: 'r₁', T: 'θ', m: 'm' },
+  boussole45: { B: 'B', d: 'd', T: 'θ', m: 'm' },
   rho2: { T: '', mv: 'm_vide', mt: 'm_avec liquide', V: 'V', rho: 'ρ', VL: 'V' },
   conc2: { M: 'M', m: 'm', Vi: 'V_eau', Vf: 'V', t: 't' },
   poids2: { mg: 'm', g: 'g', V: 'V', gl: 'g_Lune', mk: 'm', ga: 'g', dia: 'D' },
