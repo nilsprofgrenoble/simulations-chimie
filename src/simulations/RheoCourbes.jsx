@@ -380,6 +380,8 @@ function Exploration() {
           </button>
           {aRetour && mod && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
             τ₀ ajusté sur l’<strong>aller</strong> : seuil d’écoulement <strong>statique</strong> (produit au repos) ; sur le <strong>retour</strong> : seuil <strong>dynamique</strong> (structure en partie détruite). Le seuil est extrapolé hors des mesures : il dépend beaucoup du modèle et des gradients mesurés, et peut sortir à 0 si les mesures commencent trop haut.</div>}
+          <div role="note" style={{ fontSize: 13.5, color: "#7c2d12", background: "#fff7ed", border: "1.5px solid #fdba74", borderRadius: 8, padding: "6px 8px", marginTop: 6, lineHeight: 1.5 }}>
+            <strong>Démarche illustrative.</strong> Avec un viscosimètre comme le Lamy RM 100+ (gradients ≥ 1 s⁻¹), déterminer un seuil d’écoulement n’a qu’une visée pédagogique : on extrapole un modèle bien en dessous des mesures. Seul un <strong>rhéomètre</strong>, qui explore les très bas gradients (jusqu’à 0,001 s⁻¹) ou impose une contrainte, mesure vraiment un seuil.</div>
           <div style={{ fontSize: 13, color: "#92400e", marginTop: 6 }}>Hors référentiel : l’ajustement d’un modèle sur des mesures (Herschel-Bulkley) prolonge le programme, qui demande d’identifier le comportement sur le rhéogramme.</div>
         </div>
       )}
