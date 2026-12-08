@@ -51,7 +51,7 @@ export default {
     { id: 'melange', nom: 'Mélanges, changements d’état et pertes', capacite: 'Faire le bilan thermique d’un système avec mélange, changement d’état ou pertes (principe de conservation de l’énergie).',
       refs: ['35:bouilloire', '77:plausible:melange', '77:plausible:melange-3', '37:prevoir:therm-prev-glace', '77:compat:therm-fusion-glace', '77:plausible:therm-pertes-ok'] },
     { id: 'echangeur', nom: 'Échangeurs thermiques', capacite: 'Évaluer la puissance échangée entre deux fluides ; reconnaître un montage à co-courant ou à contre-courant ; dimensionner un échangeur avec la relation P = K·S·ΔT_ml.',
-      refs: ['34:echangeur', '37:hypothese:therm-hyp-echangeur', '77:plausible:therm-cocourant-faux', '37:prevoir:therm-prev-contre-courant', '37:relation:therm-rel-dimensionner', '77:plausible:therm-val-echangeur-surface'] },
+      refs: ['34:echangeur', '34:ech-legende-contre-courant', '37:hypothese:therm-hyp-echangeur', '77:plausible:therm-cocourant-faux', '37:prevoir:therm-prev-contre-courant', '37:relation:therm-rel-dimensionner', '77:plausible:therm-val-echangeur-surface'] },
     { id: 'chaudiere', nom: 'Chaudière : puissance et débit de combustible', capacite: 'Évaluer la puissance thermique nécessaire à une chaudière avec ou sans changement d’état, puis le débit de combustible à partir de son pouvoir calorifique.',
       refs: ['37:relation:vaporiser', '37:relation:therm-rel-chaudiere', '77:plausible:therm-val-chaudiere-debit'] },
     { id: 'pac', nom: 'Pompe à chaleur et machine frigorifique', capacite: 'Décrire une pompe à chaleur ou une machine frigorifique ; appliquer la conservation de l’énergie ; définir et exploiter le coefficient de performance ; en voir les limites.',
