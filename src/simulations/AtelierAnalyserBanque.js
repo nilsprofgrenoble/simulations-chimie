@@ -5674,15 +5674,15 @@ export const PREVOIR = [
       F('le métal solide impose le potentiel, la concentration en ions ne compte pas', 'Le solide vaut 1 dans le quotient, mais [Ag⁺] y figure : E dépend de [Ag⁺].'),
     ] } },
   { id: 'nrn-ana-ph', domaine: 'Potentiel et relation de Nernst', titre: 'Augmenter le pH d’une solution de permanganate',
-    enonce: 'Une demi-pile contient MnO₄⁻ et Mn²⁺ à 2,0×10⁻² mol/L chacun, à pH = 0 ; son couple s’écrit MnO₄⁻ + 8 H⁺ + 5 e⁻ = Mn²⁺ + 4 H₂O. On ajoute de la soude jusqu’à pH = 2, sans modifier [MnO₄⁻] ni [Mn²⁺].', q: 'Que prévoit-on pour le potentiel du couple (25 °C) ?', options: [
-      F('il augmente d’environ 0,19 V', 'H⁺ est du côté de l’oxydant : quand [H⁺] diminue, le quotient diminue, et E aussi.'),
-      V('il diminue d’environ 0,19 V', 'E varie de −frac(0,06 × 8|5) = −0,096 V par unité de pH : de pH 0 à pH 2, E diminue d’environ 0,19 V.'),
-      F('il diminue d’environ 0,024 V', 'Il manque l’exposant 8 de [H⁺] : la variation vaut frac(0,06 × 8|5) = 0,096 V par unité de pH.'),
+    enonce: 'Une demi-pile contient MnO₄⁻ et Mn²⁺ à 2,0×10⁻² mol/L chacun, à pH = 0 ; son couple s’écrit MnO₄⁻ + 8 H⁺ + 5 e⁻ = Mn²⁺ + 4 H₂O. On ajoute de la soude jusqu’à pH = 2, sans modifier [MnO₄⁻] ni [Mn²⁺].', q: 'Que prévoit-on pour le potentiel du couple ?', options: [
+      F('il augmente', 'H⁺ est du côté de l’oxydant : quand [H⁺] diminue, le quotient diminue, et E aussi.'),
+      V('il diminue', 'H⁺ est du côté de l’oxydant : quand le pH augmente, [H⁺] diminue, le quotient de la relation de Nernst diminue, et E diminue.'),
+      F('il ne change pas, car [MnO₄⁻] et [Mn²⁺] sont inchangées', 'Les ions H⁺ figurent dans la demi-équation, donc dans le quotient de Nernst : le pH intervient.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('[MnO₄⁻] et [Mn²⁺] sont inchangées, donc le potentiel ne change pas', 'Les ions H⁺ figurent dans la demi-équation, donc dans le quotient de Nernst : le pH intervient.'),
-      F('H⁺ n’est pas un réactif du couple : seul compte le rapport [MnO₄⁻]/[Mn²⁺]', 'Les 8 H⁺ sont des réactifs du côté de l’oxydant : ils apparaissent dans le quotient avec l’exposant 8.'),
-      V('[H⁺]⁸ figure du côté de l’oxydant : E varie de −frac(0,06 × 8|5) par unité de pH', 'Quand le pH augmente, [H⁺] diminue et le quotient aussi : E diminue.'),
+      F('H⁺ n’est pas un réactif du couple : seul compte le rapport [MnO₄⁻]/[Mn²⁺]', 'Les H⁺ sont des réactifs du côté de l’oxydant : ils apparaissent dans le quotient de Nernst.'),
+      V('[H⁺] figure du côté de l’oxydant : quand le pH augmente, le quotient de Nernst diminue', 'Quand le pH augmente, [H⁺] diminue et le quotient aussi : E diminue.'),
     ] } },
   { id: 'sev-ana-gamma', domaine: 'Sens d’évolution en oxydo-réduction', titre: 'Une lame de zinc dans une solution de nitrate d’argent',
     enonce: 'On ajoute une lame de zinc dans une solution de nitrate d’argent à 0,10 mol/L (ions Ag⁺). Potentiels standards : E°(Ag⁺/Ag) = 0,80 V et E°(Zn²⁺/Zn) = −0,76 V.', q: 'Que prévoit-on pour cette lame ?', options: [
@@ -7552,7 +7552,7 @@ export const PREVOIR = [
     ] } },
   { id: 'est-exces-alcool-rendement', domaine: 'Synthèse organique', titre: 'Excès d’alcool dans une estérification',
     ...presenter({ contexte: 'Estérification de l’acide éthanoïque par le butan-1-ol, avec catalyseur, à l’équilibre. Avec 0,26 mol de chaque réactif, le rendement vaut 67 %. On recommence avec la même quantité d’acide mais 3 fois plus d’alcool.', liste: [['Expérience 2', 'n(acide) = 0,26 mol ; n(alcool) = 0,78 mol'], ['Constante d’équilibre', 'K = 4,0']] }), q: 'Dans l’expérience 2, à l’équilibre, le rendement par rapport à l’acide est…', options: [
-      V('plus élevé, voisin de 90 %', 'L’excès d’alcool déplace l’équilibre dans le sens direct : l’avancement à l’équilibre est plus grand. En résolvant x² = 4(0,26 − x)(0,78 − x), on trouve x ≈ 0,235 mol, soit 90 % de 0,26 mol.'),
+      V('plus élevé, voisin de 90 %', 'L’excès d’alcool déplace l’équilibre dans le sens direct : l’avancement à l’équilibre est plus grand. Un calcul à partir de K = 4,0 donne un avancement d’environ 0,235 mol, soit 90 % de 0,26 mol.'),
       F('inchangé, égal à 67 %, car la constante d’équilibre K n’a pas changé', 'K est inchangée, mais le rendement dépend aussi de la composition initiale : l’excès d’un réactif déplace l’équilibre dans le sens direct.'),
       F('égal à 100 %, car l’acide est le réactif limitant', 'La réaction reste limitée : même avec un excès d’alcool, il reste de l’acide à l’équilibre (environ 10 % ici).'),
       F('plus faible, car il y a plus de réactifs à transformer', 'Le rendement est ramené au réactif limitant, qui est transformé plus complètement quand l’autre réactif est en excès.'),
@@ -7600,7 +7600,7 @@ export const PREVOIR = [
     ] } },
   { id: 'est-eau-initiale', domaine: 'Synthèse organique', titre: 'De l’eau dans le mélange de départ',
     ...presenter({ contexte: 'Un mélange équimolaire d’acide éthanoïque et de butan-1-ol (0,26 mol de chaque) donne, avec catalyseur et à l’équilibre, un rendement de 67 %. On refait l’expérience avec les mêmes quantités, mais en utilisant une solution d’acide contenant déjà 0,10 mol d’eau.', liste: [['Quantités d’acide et d’alcool', '0,26 mol chacun'], ['Eau ajoutée au départ', '0,10 mol']] }), q: 'Le rendement à l’équilibre sera…', options: [
-      V('plus faible : l’eau de départ limite l’avancement', 'Qr initial n’est plus nul. L’équilibre est atteint pour un avancement plus petit : x(x + 0,10) = 4(0,26 − x)², soit x ≈ 0,159 mol et un rendement d’environ 61 %.'),
+      V('plus faible : l’eau de départ limite l’avancement', 'Qr initial n’est plus nul. L’équilibre est atteint pour un avancement plus petit : un calcul à partir de K donne un rendement d’environ 61 %, contre 67 % sans eau initiale.'),
       F('identique, car l’eau n’est pas un réactif de la réaction d’estérification', 'L’eau est un produit de la réaction : elle intervient dans le quotient de réaction, donc dans l’état d’équilibre atteint.'),
       F('plus élevé, car l’eau accélère la réaction', 'La vitesse n’est pas le sujet ici : l’eau déplace l’équilibre vers la gauche (hydrolyse de l’ester).'),
       F('égal à 100 %, car l’eau permet de dissoudre le catalyseur', 'La réaction reste limitée.'),

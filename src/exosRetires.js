@@ -11,5 +11,9 @@ export const RETIRES = new Set([
   // Looping (mouvement circulaire absent) ; doublons de « la masse ne compte pas » et « v² proportionnel à h » ; afficheur à segments ; triacide en doublon
   '37:prevoir:lpg-ana-masse', '37:prevoir:lpg-ana-bas-haut', '77:plausible:lpg-val-sommet', '36:lpg-vitesse',
   '37:prevoir:flp-ana-masse', '37:prevoir:flp-ana-vitesse', '36:lcd-seg', '37:prevoir:ab-ana-polyacide-pka',
+  // Racine cubique à la main (Cr(OH)₃) : trop calculatoire pour un exercice de vraisemblance
+  '77:plausible:hyd-val-racine',
+  // Détail de peu d'intérêt (HO⁻ en milieu acide) ; chaîne de quatre calculs pour un simple jugement de vraisemblance ; conclusion qui suppose sin 2α non fourni
+  '37:prevoir:kcd-ana-hydroxyde', '77:plausible:predo-val-pka-indicateur', '37:prevoir:clp-ana-angle',
 ]);
 export const sansRetires = (prefixe, familles) => familles.map(f => ({ ...f, liste: f.liste.filter(x => !RETIRES.has(`${prefixe}:${f.id}:${x.id}`)) })).filter(f => f.liste.length);
