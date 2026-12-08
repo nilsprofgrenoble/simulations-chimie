@@ -15,5 +15,8 @@ export const RETIRES = new Set([
   '77:plausible:hyd-val-racine',
   // Détail de peu d'intérêt (HO⁻ en milieu acide) ; chaîne de quatre calculs pour un simple jugement de vraisemblance ; conclusion qui suppose sin 2α non fourni
   '37:prevoir:kcd-ana-hydroxyde', '77:plausible:predo-val-pka-indicateur', '37:prevoir:clp-ana-angle',
+  // Indice de stabilité inventé par le site ; extractions successives (coefficient de distribution D absent du programme)  ; comparaison de protocoles en « unités fictives »
+  '36:sta-donneurs', '36:extrac-passes', '77:plausible:extrac-val-passes', '37:prevoir:extrac-ana-passes',
+  '34:synthese-comparer-protocoles',
 ]);
 export const sansRetires = (prefixe, familles) => familles.map(f => ({ ...f, liste: f.liste.filter(x => !RETIRES.has(`${prefixe}:${f.id}:${x.id}`)) })).filter(f => f.liste.length);
