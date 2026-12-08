@@ -161,8 +161,11 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
   const actif = outil && (gid === 0 || outil === 'reticule' || outil === 'bornes' || outil === 'tangentes');
   const lire = ev => {
     const el = ref.current; if (!el) return null;
-    const r = el.getBoundingClientRect(), vx = (ev.clientX - r.left) / r.width * W, vy = (ev.clientY - r.top) / r.height * H;
-    if (vx < ML || vx > W - MRd || vy < MT || vy > H - MB) return null;
+    const r = el.getBoundingClientRect(), vx0 = (ev.clientX - r.left) / r.width * W, vy0 = (ev.clientY - r.top) / r.height * H;
+    // marge de tolérance autour de la zone tracée : un point posé sur un axe (premier point, x = 0…) reste cliquable ; le clic est ramené dans la zone
+    const TOL = 16;
+    if (vx0 < ML - TOL || vx0 > W - MRd + TOL || vy0 < MT - TOL || vy0 > H - MB + TOL) return null;
+    const vx = Math.min(W - MRd, Math.max(ML, vx0)), vy = Math.min(H - MB, Math.max(MT, vy0));
     const x = ax.inv(ax.lo + (vx - ML) / (W - ML - MRd) * (ax.hi - ax.lo));
     const yG = ay.inv(ay.hi - (vy - MT) / (H - MT - MB) * (ay.hi - ay.lo));
     let pt = null, dmin = Infinity;
@@ -297,7 +300,8 @@ export function Residus({ s, r, dedans, sr, cx, cy, logx }) {
   const rmax = Math.max(...idx.map(i => Math.abs(r[i])), 2 * sr, 1e-12) * 1.15;
   const px = v => ml + (ex.tr(v) - ex.lo) / (ex.hi - ex.lo) * (Wr - ml - mr);
   const py = v => mt + (rmax - v) / (2 * rmax) * (Hr - mt - mb);
-  return (
+  return (<figure className="gr-residus" data-residus="1" style={{ margin: '6px 0' }}>
+    <figcaption style={{ fontWeight: 700, fontSize: 13.5, color: '#0f172a', margin: '0 0 4px' }}>Graphique des écarts au modèle (résidus) : mesure − modèle, en fonction de {cx.nom}</figcaption>
     <svg viewBox={`0 0 ${Wr} ${Hr}`} role="img" aria-label={`Écarts entre les mesures de ${cy.nom} et le modèle, en fonction de ${cx.nom}`} className="gr-svg gr-svg-res" xmlns="http://www.w3.org/2000/svg" fontFamily="sans-serif">
       <rect x="0" y="0" width={Wr} height={Hr} fill="white"/>
       <rect x={ml} y={py(2 * sr)} width={Wr - ml - mr} height={py(-2 * sr) - py(2 * sr)} fill="#fef3c7"/>
@@ -313,7 +317,7 @@ export function Residus({ s, r, dedans, sr, cx, cy, logx }) {
         <line x1={px(s.x[i])} x2={px(s.x[i])} y1={py(0)} y2={py(r[i])} stroke={coul} strokeWidth="2"/>
         <circle cx={px(s.x[i])} cy={py(r[i])} r="4.5" fill={dedans[i] ? coul : 'white'} stroke={dedans[i] ? 'white' : coul} strokeWidth="1.6"/>
         <title>{`écart = ${ecrire(r[i], 3)}${dedans[i] ? '' : ' (point hors de la plage utilisée pour le modèle)'}`}</title></g>; })}
-    </svg>
+    </svg></figure>
   );
 }
 
@@ -347,7 +351,7 @@ export function PanneauResultat({ id, modele, cx, cy, titre = 'Résultat de l’
         {modele.ddl === 0
           ? <div className="gr-avert" data-deux-points="1"><Pic n="warn"/> 2 points seulement : la droite passe exactement par eux, donc le grapheur ne peut estimer aucune incertitude (il en faut au moins 3).</div>
           : liste.map(p => <LigneMesure key={p.nom} nom={p.nom} valeur={ecrireAvecIncertitude(p.val, p.u, p.unite)} couleur={couleur}/>)}
-        <LigneMesure nom="s (écart-type des écarts)" valeur={`${ecrire(modele.sr, 2)}${cy.unite ? NBSP + cy.unite : ''}`}/>
+        <LigneMesure nom="s, dispersion des points autour du modèle (écart-type des écarts mesure − modèle)" valeur={`${ecrire(modele.sr, 2)}${cy.unite ? NBSP + cy.unite : ''}`}/>
         <div className="gr-note">Les valeurs après « ± » sont des incertitudes-types u. Un R² proche de 1 ne prouve pas que le modèle convient : regardez les écarts.</div>
       </div>}
     </div>

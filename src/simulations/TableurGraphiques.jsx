@@ -21,9 +21,9 @@ export const LARGEUR_MIN_G = 240, HAUTEUR_MIN_G = 180;
 
 // Courbes au format du Graphique du grapheur
 function courbesDe(g, calc) {
-  return calc.series.filter(sr => sr.cy && sr.s.x.length).map((sr, i) => ({
+  return calc.series.filter(sr => sr.cy && sr.s.x.length && !(g.s[sr.k] || {}).cache).map((sr, i) => ({   // série masquée (œil) : gardée, pas tracée
     key: `s${sr.k}`, s: sr.s, c: { nom: sr.cy.nom, unite: sr.cy.unite }, cx: { nom: sr.cx.nom, unite: sr.cx.unite },   // chaque courbe a son abscisse (commune, ou propre à la série)
-    couleur: sr.couleur, forme: sr.k % 4, mode: g.type || 'nuage', pts: g.pts !== false, axe: sr.axe, principale: i === 0,
+    couleur: sr.couleur, forme: sr.k % 4, mode: (g.s[sr.k] || {}).type || g.type || 'nuage', pts: g.pts !== false, axe: sr.axe, principale: i === 0,   // tracé : celui de la série, sinon celui du graphique
     mods: sr.axe === 'd' ? sr.modeles.filter(t => t.m).map(t => ({ m: t.m, lo: t.pl.lo, hi: t.pl.hi, active: t.pl.active })) : [],
   }));
 }
@@ -142,9 +142,10 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, onChois
 }
 
 // ── L'éditeur (panneau latéral) ────────────────────────────────────────────────────────────
-function ChampPlage({ valeur, onChange, onChoisir, actif, label }) {
+function ChampPlage({ valeur, onChange, onChoisir, actif, label, nom }) {
   const ok = !valeur || !!lirePlage(valeur);
   return <span className="tb-ge-plage">
+    {nom && <b className="tb-ge-plage-nom" title="Titre de la colonne choisie">{nom}</b>}
     <input className={'gr-in' + (ok ? '' : ' tb-ge-faux')} value={valeur || ''} onChange={e => onChange(e.target.value.toUpperCase())} aria-label={label} placeholder="ex. A1:A12" spellCheck={false}/>
     <button type="button" className={'tb-ge-choisir' + (actif ? ' tb-actif' : '')} onClick={onChoisir} title="Puis sélectionner les cellules dans le tableau (cliqué-glissé)" aria-label={`${label} : sélectionner dans le tableau`}><Pic n="table"/> {actif ? 'Sélection en cours…' : 'Choisir dans le tableau'}</button>
   </span>;
@@ -174,19 +175,26 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
         {!calc.vide && calc.cx && <p className="tb-ge-resume" data-resume="1">Ce graphique montre <b>{calc.series.filter(c => c.cy && !c.propre).map(c => nomAxe(c.cy)).join(' et ') || '…'}</b> en fonction de <b>{nomAxe(calc.cx)}</b>
           {calc.series.filter(c => c.cy && c.propre).map(c => <span key={c.k}>, et <b>{nomAxe(c.cy)}</b> en fonction de <b>{nomAxe(c.cx)}</b></span>)}.</p>}
         {calc.vide && <p className="gr-avert">Commencez par choisir vos données : cliquez sur « Choisir dans le tableau », puis sélectionnez une colonne.</p>}
-        <div className="tb-ge-champ" data-relier="1"><span><b>Relier les points ?</b> <span className="gr-note">· aspect du tracé</span></span>
+        <div className="tb-ge-champ" data-relier="1"><span><b>Relier les points ?</b> <span className="gr-note">· aspect du tracé de toutes les courbes (chaque courbe peut avoir le sien, plus bas)</span></span>
           <span className="tb-ge-seg" role="group" aria-label="Type de graphique">
             {[['nuage', 'Points seuls'], ['segments', 'Segments'], ['lissee', 'Courbe lissée'], ['histogramme', 'Colonnes']].map(([k, t]) =>
               <button key={k} type="button" aria-pressed={(g.type || 'nuage') === k} className={(g.type || 'nuage') === k ? 'tb-actif' : ''} onClick={() => maj({ type: k })}>{t}</button>)}
           </span></div>
         <div className="tb-ge-champ"><span><b>Axe horizontal (abscisse)</b> <span className="gr-note">· la grandeur que l’on fait varier (temps, volume versé…)</span></span>
-          <ChampPlage valeur={g.px} label="Plage de l’axe X" actif={choix === 'x'} onChange={v => maj({ px: v })} onChoisir={() => setChoix(choix === 'x' ? null : 'x')}/></div>
+          <ChampPlage valeur={g.px} nom={calc.cx && g.ent ? nomAxe(calc.cx) : ''} label="Plage de l’axe X" actif={choix === 'x'} onChange={v => maj({ px: v })} onChoisir={() => setChoix(choix === 'x' ? null : 'x')}/>
+          {(g.s || []).length === 1 && g.px && g.s[0].p && !g.s[0].px && <button type="button" className="tb-ge-lien" data-echanger-axes onClick={() => maj(e => ({ px: e.s[0].p, s: [{ ...e.s[0], p: e.px, pu: undefined, ms: (e.s[0].ms || []).map(m => ({ ...m, bmin: '', bmax: '' })) }], inter: undefined }))}
+            title="L’abscisse devient l’ordonnée et inversement">⇄ Échanger les deux axes</button>}</div>
         <div className="tb-ge-champ"><span><b>Axe vertical (ordonnée)</b> <span className="gr-note">· la ou les grandeurs mesurées</span></span>
           {(g.s || []).map((sr, k) => { const c = calc.series[k]; return <div key={k} className="tb-ge-serie" data-serie={k}>
             <span className="tb-ge-pastille" style={{ color: c.couleur }} aria-hidden="true">{SYMBOLES[k % 4]}</span>
             <span className="tb-ge-nom">{nomSerie(c)}{c.cy && <span className="gr-note"> · {c.s.x.length} point{c.s.x.length > 1 ? 's' : ''}</span>}</span>
             <ChampPlage valeur={sr.p} label={`Plage de la série ${k + 1}`} actif={choix === k} onChange={v => majSerie(k, { p: v })} onChoisir={() => setChoix(choix === k ? null : k)}/>
+            <span className="tb-ge-reglages">
             <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })} aria-label={`Axe de la série ${k + 1}`}><option value="g">échelle de gauche</option><option value="d">échelle de droite</option></select>
+            <select className="gr-select" value={sr.type || ''} onChange={e => majSerie(k, { type: e.target.value || undefined })} aria-label={`Tracé de la série ${k + 1}`} title="Tracé de cette courbe seulement">
+              <option value="">tracé du graphique</option><option value="nuage">points seuls</option><option value="segments">segments</option><option value="lissee">courbe lissée</option></select>
+            <button type="button" className={'tb-ge-oeil' + (sr.cache ? ' tb-ge-oeil-off' : '')} onClick={() => majSerie(k, { cache: sr.cache ? undefined : true })} aria-pressed={!sr.cache}
+              title={sr.cache ? 'Courbe masquée : cliquer pour la montrer' : 'Masquer cette courbe sans la supprimer'} aria-label={sr.cache ? `Montrer la série ${k + 1}` : `Masquer la série ${k + 1}`}><Pic n="eye"/></button></span>
             <button type="button" className="tb-ge-x" onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))} aria-label={`Retirer la série ${k + 1}`} title="Retirer cette série"><Pic n="x"/></button>
             {k > 0 && (sr.px || choix === `x:${k}` ? <div className="tb-ge-incert" data-abscisse-serie={k}><span className="gr-note">Abscisse propre à cette courbe : chaque valeur de la courbe va avec celle de la même ligne dans cette colonne</span>
               <ChampPlage valeur={sr.px || ''} label={`Abscisse de la série ${k + 1}`} actif={choix === `x:${k}`} onChange={v => majSerie(k, { px: v || undefined })} onChoisir={() => setChoix(choix === `x:${k}` ? null : `x:${k}`)}/>
@@ -216,8 +224,9 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
       {onglet === 'modeliser' && <div className="tb-ge-corps">
         <p className="gr-note">Ajustez un modèle sur tout ou partie des points d’une série. Exemple, dosage conductimétrique : deux modèles affines sur la même série, un avant et un après l’équivalence ; leur intersection donne le volume équivalent, avec son incertitude.</p>
         {calc.vide && <p className="gr-avert">Choisissez d’abord les données (onglet « Configurer »).</p>}
-        {calc.series.map((sr, k) => sr.cy && sr.s.x.length > 0 && <div key={k} className="tb-ge-bloc" data-modeles-serie={k}>
-          <div className="tb-ge-sous" style={{ color: sr.couleur }}>{SYMBOLES[k % 4]} {nomSerie(sr)}</div>
+        {calc.series.map((sr, k) => sr.cy && sr.s.x.length > 0 && <details key={k} className="tb-ge-bloc" data-modeles-serie={k} open>
+          <summary className="tb-ge-sous" style={{ color: sr.couleur }} title="Cliquer pour replier ou déplier les modèles de cette série">{SYMBOLES[k % 4]} {nomSerie(sr)}
+            {sr.modeles.some(t => t.m) && <span className="gr-note"> · {sr.modeles.filter(t => t.m).map(t => NOM_MODELE[t.id] || t.id).join(', ')}</span>}</summary>
           {sr.modeles.map(t => { const j = t.j, cible = `${k}:${j}`, m = (g.s[k].ms || [])[j]; return <div key={j} className="tb-ge-modele" data-modele={cible} style={{ borderLeft: `4px solid ${sr.axe === 'd' ? sr.couleur : t.couleur}` }}>
             <div className="tb-ge-plage">
               <select className="gr-select" value={m.modele} onChange={e => majModele(k, j, { modele: e.target.value })} aria-label={`Modèle ${j + 1} de ${sr.cy.nom}`}>{MODELES_GRAPHIQUE.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
@@ -239,7 +248,7 @@ export function EditeurGraphique({ g, calc, maj, choix, setChoix, bornesCible, s
             </> : <p className="gr-avert">Pas assez de points dans cette plage pour ce modèle.</p>}
           </div>; })}
           {sr.modeles.length < MODELES_PAR_SERIE && <button type="button" className="tb-ge-ajout" onClick={() => majSerie(k, { ms: [...(g.s[k].ms || []), { modele: 'affine', bmin: '', bmax: '' }] })}>＋ Ajouter un modèle à {sr.cy.nom}</button>}
-        </div>)}
+        </details>)}
         {eligiblesI.length >= 2 && iA >= 0 && iB >= 0 && calc.inter && <PanneauIntersection tous={tousI} iA={iA} iB={iB} eligibles={eligiblesI} croisement={calc.inter}
           cx={calc.cx} cy={calc.series[tousI[iA].k].cy} s={calc.series[tousI[iA].k].s} onChoix={(a, b) => maj({ inter: [tousI[a].cle, tousI[b].cle] })}/>}
       </div>}

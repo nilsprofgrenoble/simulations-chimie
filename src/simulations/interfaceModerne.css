@@ -56,3 +56,7 @@
 .md-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 0; margin: 0 0 6px; font-size: 14px; }
 .md-selection:empty { display: none; }
 .md-tout { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #334155; }
+/* bandeau d'un TP repliable : actions (Rendre, consigne) à droite de la ligne de titre */
+.gr-devoir-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gr-devoir-repli { border: 0; background: transparent; color: #0b4f94; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+.gr-devoir-repli:hover { background: #e8f0fe; }

@@ -584,6 +584,17 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const [ecranLarge, setEcranLarge] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1100);
   useEffect(() => { const f = () => setEcranLarge(window.innerWidth >= 1100); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   const lateralRef = useRef(null), [largeLat, setLargeLat] = useState(560);
+  // largeur du panneau de l'éditeur de graphique, réglable en tirant son bord gauche (mémorisée sur cet appareil) ; null = largeur par défaut
+  const [largPanneau, setLargPanneau] = useState(() => { try { const v = Number(window.localStorage.getItem('tableur-largeur-panneau-v1')); return v >= 320 ? v : null; } catch { return null; } });
+  const tirerPanneau = ev => {
+    const el = lateralRef.current, zone = el && el.parentElement && el.parentElement.parentElement; if (!el || !zone) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const droite = el.getBoundingClientRect().right, maxi = Math.max(360, zone.getBoundingClientRect().width - 280);
+    let w = null;
+    const bouger = e => { w = Math.round(Math.min(maxi, Math.max(320, droite - e.clientX))); setLargPanneau(w); };
+    const fin = () => { window.removeEventListener('pointermove', bouger); window.removeEventListener('pointerup', fin); try { if (w) window.localStorage.setItem('tableur-largeur-panneau-v1', String(w)); } catch { /* sans mémorisation */ } };
+    window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', fin);
+  };
   const docke = !!(gEdite && vueAnalyse && ecranLarge && !panneau);
   useEffect(() => {
     if (!docke || !lateralRef.current || typeof ResizeObserver === 'undefined') return undefined;
@@ -618,6 +629,14 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       if (choixG === 'x') { px = cols[0]; reste = cols.slice(1); }
       else if (typeof choixG === 'number' && se[choixG]) { se[choixG] = { ...se[choixG], p: cols[0] }; reste = cols.slice(1); }
       else if (String(choixG).startsWith('x:')) { const k = Number(choixG.slice(2)); if (se[k]) se[k] = { ...se[k], px: cols[0], ms: (se[k].ms || []).map(m => ({ ...m, bmin: '', bmax: '' })) }; return { px, s: se }; }   // abscisse propre d'une série
+      // « Tracer une autre grandeur » avec deux colonnes dont la première a la même unité que l'axe horizontal (ex. t2 (s) puis A2) :
+      // c'est l'abscisse propre de la nouvelle courbe, pas une courbe de plus (deux essais relevés à des instants différents)
+      const indice = q => { const m = /^\$?([A-Z]+)/.exec(q || ''); return m ? [...m[1]].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1 : -1; };
+      const ux = g.ent && px ? uniteDe(indice(px)) : '';
+      if (choixG === 'nouvelle' && reste.length >= 2 && ux && uniteDe(indice(reste[0])) === ux) {
+        se = [...se, ...reste.slice(1).map(p => ({ p, px: reste[0], axe: 'g', ms: [] }))].slice(0, SERIES_MAX);
+        return { px, s: se };
+      }
       se = [...se, ...reste.map(p => ({ p, axe: 'g', ms: [] }))].slice(0, SERIES_MAX);
       return { px, s: se };
     });
@@ -872,7 +891,9 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <Bt titre="Mettre en tableau : bordures partout, première ligne en gras sur fond bleu" on={enTableau}><Pic n="table"/> Tableau</Bt>
         <Bt titre="Effacer la mise en forme de la sélection (le contenu reste)" on={effacerFormat}><Pic n="x"/> Format</Bt>
       </div>
-      <div className="tb-ancre"><aside ref={lateralRef} className={'tb-lateral' + (panneau || gEdite || toast ? ' tb-lateral-ouvert' : '') + (enChoix ? ' tb-lateral-choix' : '') + (gEdite && !panneau ? ' tb-lateral-large' : '') + (docke ? ' tb-lateral-analyse' : '')} aria-label="Panneau latéral">
+      <div className="tb-ancre"><aside ref={lateralRef} className={'tb-lateral' + (panneau || gEdite || toast ? ' tb-lateral-ouvert' : '') + (enChoix ? ' tb-lateral-choix' : '') + (gEdite && !panneau ? ' tb-lateral-large' : '') + (docke ? ' tb-lateral-analyse' : '')} aria-label="Panneau latéral" style={gEdite && !panneau && largPanneau ? { width: largPanneau, minWidth: 0 } : undefined}>
+        {gEdite && !panneau && <div className="tb-lat-poignee" onPointerDown={tirerPanneau} onDoubleClick={() => { setLargPanneau(null); try { window.localStorage.removeItem('tableur-largeur-panneau-v1'); } catch { /* rien */ } }}
+          role="separator" aria-orientation="vertical" aria-label="Largeur du panneau" title="Tirer pour élargir ou rétrécir le panneau (double-clic : largeur par défaut)"/>}
         {(panneau || gEdite || toast) && <button type="button" className="tb-lat-x" aria-label="Fermer le panneau" title="Fermer" onClick={() => { setPanneau(null); fermerEditeur(); setToast(null); }}><Pic n="x"/></button>}
       {panneau === 'fonctions' && <div className="gr-panneau-partage" data-panneau-fonctions="1">
         <div className="gr-ligne-btn"><input className="gr-in" aria-label="Chercher une fonction" placeholder="Chercher (ex. moyenne, si, racine)…" value={fnFiltre} onChange={ev => setFnFiltre(ev.target.value)} style={{ flex: '1 1 14em' }}/>
@@ -910,7 +931,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <button type="button" aria-pressed={!vueAnalyse} className={!vueAnalyse ? 'tb-actif' : ''} onClick={() => setVueAnalyse(false)} title="Le graphique reste posé sur la feuille, comme dans Google Sheets">Sur la feuille</button>
       </div>}
       {docke && (() => { const k = graphiques.findIndex(x => x.id === gEdite.id); return <div className="tb-graph-dock">
-        <ObjetGraphique integre largeur={Math.max(320, largeLat - 4)} hauteur={Math.max(300, Math.min(440, Math.round(largeLat * 0.62), Math.round(window.innerHeight * 0.42)))} g={gEdite} calc={calcs[gEdite.id]} z={1} gid={100 + k} choisi edite bornes={!!bornesG}
+        <ObjetGraphique integre largeur={Math.max(320, largeLat - 4)} hauteur={Math.max(250, Math.min(420, Math.round(largeLat * 0.6), Math.round(window.innerHeight * 0.36)))} g={gEdite} calc={calcs[gEdite.id]} z={1} gid={100 + k} choisi edite bornes={!!bornesG}
           onChoisir={() => {}} onGeo={geo => majG(gEdite.id, geo)} onModifier={() => {}} onAction={a => actionGraphique(gEdite, a)} onPoser={xv => poserBorne(gEdite, xv)}/>
       </div>; })()}
       {gEdite && !panneau && <EditeurGraphique key={gEdite.id} g={gEdite} calc={calcs[gEdite.id]} maj={p => majG(gEdite.id, p)} choix={choixG} setChoix={setChoixG} bornesCible={bornesG} setBornesCible={setBornesG} onAction={a => actionGraphique(gEdite, a)}/>}
@@ -955,7 +976,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           {it('Effacer le contenu', () => { setMenuCtx(null); effacerPlage(); }, 'Suppr')}
         </div>;
       })()}
-      <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (gEdite || panneau ? ' tb-decale' : '') + (docke ? ' tb-decale-analyse' : '')} ref={racine} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
+      <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (gEdite || panneau ? ' tb-decale' : '') + (docke ? ' tb-decale-analyse' : '')} ref={racine} style={gEdite && !panneau && largPanneau ? { '--lat-w': `${largPanneau}px` } : undefined} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
         onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
         onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onContextMenu={ev => { if (edit || ev.target.closest('.tb-objets') || !ev.target.closest('td, th')) return; ev.preventDefault(); const td = ev.target.closest('td[data-tc]'); if (td) { const c = Number(td.dataset.tc), l = Number(td.dataset.tl); if (!(c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2)) { setAncre({ c, l }); setSel({ c, l }); } } setMenuCtx({ x: ev.clientX, y: ev.clientY }); }} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>

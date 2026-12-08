@@ -182,7 +182,6 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
       <div className="ee-panneau" id={`ee-panneau-${actif}`} role="tabpanel" aria-labelledby={`ee-onglet-${actif}`}>
         {actif === 'aujourdhui' && (
           <>
-            <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
             {/* Ma classe : étape 0, une simple invitation ; ensuite, les devoirs pas à pas (2 au plus, les autres repliés) */}
             {etape === 0
               ? (<>
@@ -196,6 +195,8 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
                 </section>)}
               </>)
               : <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} tp={tpListe} pasAPas max={2} />}
+            {/* séances en direct : après les devoirs (le travail à faire passe en premier), repliées en une ligne */}
+            <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
             {etape > 0 && (
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button className="ee-lien" onClick={() => naviguer(prochaine ? Number(prochaine.sim) : 0)}>Simulations →</button>

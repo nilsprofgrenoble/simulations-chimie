@@ -247,7 +247,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: #0b4f94; }
 .barre-document-tp { background: #0b4f94; border-color: #0b4f94; color: #fff; }
 .barre-document-tp:hover { background: #0a4580; }
 .bd-doc { display: flex; align-items: center; gap: 2px; min-width: 0; flex: 1; }
-.bd-nom { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; color: #0c1a2e; border: 1.5px solid transparent; border-radius: 6px; padding: 3px 6px; background: transparent; min-width: 4em; max-width: min(46vw, 520px); text-overflow: ellipsis; }
+.bd-nom { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 600; color: #0c1a2e; border: 1.5px solid #d5dde8; border-radius: 6px; padding: 3px 8px; background: #f8fafc; min-width: 4em; max-width: min(46vw, 520px); text-overflow: ellipsis; }
 .bd-nom:hover:not(:disabled) { border-color: #cbd5e1; }
 .bd-nom:focus { outline: none; border-color: #1a73e8; background: #fff; }
 .bd-nom:disabled { color: #0c1a2e; opacity: 1; }
