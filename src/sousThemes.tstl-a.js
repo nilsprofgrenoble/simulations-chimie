@@ -235,7 +235,7 @@ export default {
     { id: 'co2', nom: 'CO₂ dissous : couples et solubilité', capacite: 'Exploiter les couples du CO₂ dissous et l’effet de la pression partielle, de la température et du pH sur le carbone dissous.',
       refs: ['34:co2dis-sapp-eau', '34:co2dis-sapp-milieu', '37:prevoir:co2dis-ana-henry', '37:prevoir:co2dis-ana-temp', '37:prevoir:co2dis-ana-pred', '37:prevoir:co2dis-ana-milieu', '77:plausible:co2dis-val-air', '77:plausible:co2dis-val-milieu'] },
     { id: 'extraction', nom: 'Extraction acide-base : choix du pH', capacite: 'Choisir le pH d’extraction d’un acide ou d’une base et comparer plusieurs extractions successives.',
-      refs: ['34:extrac-sapp-distrib', '34:extrac-sapp-passes', '37:prevoir:extrac-ana-acide', '37:prevoir:extrac-ana-base', '37:prevoir:extrac-ana-passes', '37:prevoir:extrac-ana-melange', '77:plausible:extrac-val-pH', '77:plausible:extrac-val-passes'] },
+      refs: ['34:extrac-sapp-distrib', '34:extrac-sapp-passes', '37:prevoir:extrac-ana-acide', '37:prevoir:extrac-ana-base', '37:prevoir:extrac-ana-melange', '77:plausible:extrac-val-pH', ] },
   ],
   'tstl-pcm-mouvements': [
     { id: 'derivees', nom: 'Vitesse et accélération : dériver la position', capacite: 'Déterminer les coordonnées du vecteur vitesse et du vecteur accélération à partir de x(t) et de y(t), par dérivation.',
@@ -307,7 +307,7 @@ export default {
     { id: 'suivi-ccm', nom: 'Suivi de la transformation par CCM', capacite: 'Interpréter une chromatographie sur couche mince pour suivre une synthèse.',
       refs: ['37:prevoir:est-ccm-eluant-moins-polaire', '37:prevoir:est-ccm-polarite', '77:plausible:est-val-ccm-rf'] },
     { id: 'optimisation', nom: 'Optimiser une synthèse : rendement en plusieurs étapes et chimie verte', capacite: 'Calculer le rendement d’une synthèse en plusieurs étapes, comparer des protocoles (rendement, coût, environnement).',
-      refs: ['34:ester-confiserie-situer', '34:synthese-temps-demi', '34:synthese-rendement', '34:synthese-catalyseur-piege', '34:synthese-optimiser-xeq', '34:synthese-comparer-protocoles', '37:prevoir:syn-ana-chimie-verte'] },
+      refs: ['34:ester-confiserie-situer', '34:synthese-temps-demi', '34:synthese-rendement', '34:synthese-catalyseur-piege', '34:synthese-optimiser-xeq', '37:prevoir:syn-ana-chimie-verte'] },
     { id: 'meca-bases', nom: 'Mécanisme : types de réactions et flèches courbes', capacite: 'Identifier addition, substitution ou élimination, et interpréter les flèches courbes d’un mécanisme.',
       refs: ['34:meca-type-reaction', '34:meca-fleche-pi', '34:meca-nucleophile', '34:meca-catalyseur', '34:meca-profil'] },
     { id: 'meca-selectivite', nom: 'Mécanisme : intermédiaires et sélectivité', capacite: 'Relier stabilité de l’intermédiaire (carbocation, mésomérie) et produit majoritaire.',
@@ -321,7 +321,7 @@ export default {
     { id: 'geometrie-intermediaires', nom: 'Géométrie des carbocations, carbanions et radicaux', capacite: 'Prévoir la géométrie d’un carbocation et d’un carbanion à partir de la méthode VSEPR.',
       refs: ['37:prevoir:sta-ana-geometrie', '77:plausible:sta-val-plan', '34:sta-sapp-electrons', '36:sta-electrons'] },
     { id: 'stabilite-produit-majoritaire', nom: 'Stabilité des intermédiaires et produit majoritaire', capacite: 'Comparer la stabilité de carbocations et de carbanions pour interpréter le produit majoritaire d’un mécanisme fourni.',
-      refs: ['37:prevoir:sta-ana-cations', '37:prevoir:sta-ana-attracteur', '37:prevoir:sta-ana-majoritaire', '77:plausible:sta-val-tertiaire', '34:sta-sapp-classe', '36:sta-donneurs'] },
+      refs: ['37:prevoir:sta-ana-cations', '37:prevoir:sta-ana-attracteur', '37:prevoir:sta-ana-majoritaire', '77:plausible:sta-val-tertiaire', '34:sta-sapp-classe', ] },
   ],
   'tstl-mesure': [
     { id: 'type-A', nom: 'Série de mesures : incertitude-type de type A', capacite: 'Évaluer l’incertitude-type de type A d’une série de mesures répétées et prévoir l’effet du nombre de mesures et de la dispersion.',
