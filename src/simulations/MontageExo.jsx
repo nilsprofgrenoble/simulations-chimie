@@ -8,7 +8,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
-  pieceSvg, pinceSvg, couche, estTuyau, ancres, TUYAUX, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes,
+  pieceSvg, pinceSvg, couche, estTuyau, ancres, TUYAUX, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes, bilanLegende,
 } from './montageExo';
 import { VERRERIE, elementSvg } from './texteDessin';
 import './MontageExo.css';
@@ -65,22 +65,8 @@ function Vignette({ v, opt }) {
 }
 
 // ════════════ étape « construire le montage » ════════════
-const IconePlein = ({ sortir }) => (
-  <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    {sortir ? <path d="M7 2 V7 H2 M13 2 V7 H18 M7 18 V13 H2 M13 18 V13 H18"/> : <path d="M2 7 V2 H7 M13 2 H18 V7 M2 13 V18 H7 M18 13 V18 H13"/>}
-  </svg>);
-
-export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier }) {
-  const uid = useId().replace(/:/g, '');
-  const svg = useRef(null), glis = useRef(null);
-  const [hist, setHist] = useState([]);
-  const pieces = useMemo(() => (val && val.pieces) || [], [val]), suivant = (val && val.n) || 1;
-  const [apercu, setApercu] = useState(null), [halo, setHalo] = useState(null), [sel, setSel] = useState(null), [pose, setPose] = useState(null);
-  const ref = useMemo(() => (voir ? referenceMontage(e) : null), [voir, e]);
-  const montrees = apercu || pieces;
-  const [enMain, setEnMain] = useState(null);
-  // Plein écran : la paillasse, la réserve, les outils et la vérification tiennent sur un seul écran (téléphone surtout).
-  // Écran entier du navigateur quand il le permet (Android, ordinateur) ; sinon (iPhone) un calque qui couvre la page.
+// Plein écran : tout tient sur un seul écran (téléphone surtout). Écran entier du navigateur quand il le permet (Android, ordinateur) ; sinon (iPhone) un calque qui couvre la page.
+function usePleinEcran() {
   const [plein, setPlein] = useState(false);
   const entrer = () => {
     setPlein(true);
@@ -100,6 +86,24 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
     document.addEventListener('fullscreenchange', change); document.addEventListener('webkitfullscreenchange', change); window.addEventListener('keydown', echap);
     return () => { b.style.overflow = avant; document.removeEventListener('fullscreenchange', change); document.removeEventListener('webkitfullscreenchange', change); window.removeEventListener('keydown', echap); };
   }, [plein]);
+  return { plein, entrer, sortir };
+}
+
+const IconePlein = ({ sortir }) => (
+  <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    {sortir ? <path d="M7 2 V7 H2 M13 2 V7 H18 M7 18 V13 H2 M13 18 V13 H18"/> : <path d="M2 7 V2 H7 M13 2 H18 V7 M2 13 V18 H7 M18 13 V18 H13"/>}
+  </svg>);
+
+export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier }) {
+  const uid = useId().replace(/:/g, '');
+  const svg = useRef(null), glis = useRef(null);
+  const [hist, setHist] = useState([]);
+  const pieces = useMemo(() => (val && val.pieces) || [], [val]), suivant = (val && val.n) || 1;
+  const [apercu, setApercu] = useState(null), [halo, setHalo] = useState(null), [sel, setSel] = useState(null), [pose, setPose] = useState(null);
+  const ref = useMemo(() => (voir ? referenceMontage(e) : null), [voir, e]);
+  const montrees = apercu || pieces;
+  const [enMain, setEnMain] = useState(null);
+  const { plein, entrer, sortir } = usePleinEcran();
   // iPhone/iPad (Safari) n'applique pas « touch-action: none » : sans ceci, le doigt fait défiler la page au lieu de déplacer la pièce.
   // Écouteurs natifs non passifs : un doigt posé sur une pièce, puis qui glisse, ne fait ni défiler, ni zoomer, ni sélectionner.
   useEffect(() => {
@@ -257,11 +261,13 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
 
 // ════════════ étape « légender le schéma » ════════════
 const MARGE = 235;
-export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir }) {
+export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir, onVerifier }) {
   const uid = useId().replace(/:/g, '');
   const svg = useRef(null);
+  const { plein, entrer, sortir } = usePleinEcran();
   const [choix, setChoix] = useState(null);
   const [etroit] = useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+  const comp = etroit || plein;   // schéma serré et pastilles numérotées : sur téléphone et en plein écran
   const poses = useMemo(() => (val && val.poses) || {}, [val]);
   const cibles = useMemo(() => ciblesLegende(montage), [montage]);
   const [ordre] = useState(() => [...e.legendes].map(l => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map(x => x[1]));
@@ -286,25 +292,30 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir }
   const num = id => ordre.findIndex(l => l.id === id) + 1;
   const etat = l => (!(corrige || voir) ? '' : legendeJuste(l, affiches[l.id], cibles) ? ' mx-etq-bon' : ' mx-etq-faux');
   const txt = id => e.legendes.find(l => l.id === id).txt;
-  return (
-    <div className="mx">
+  const bilan = plein && corrige ? bilanLegende(e, montage, val) : null;
+  const corps = (
+    <div className={`mx${plein ? ' mx-plein mx-plein-leg' : ''}`} role={plein ? 'dialog' : undefined} aria-modal={plein || undefined} aria-label={plein ? 'Légender le schéma, plein écran' : undefined}>
+      {plein && <div className="mx-plein-haut">
+        <span className="mx-plein-titre">Légender le schéma</span>
+        <button type="button" className="mx-quitter" onClick={sortir} data-montage-plein-sortir><IconePlein sortir/>Quitter le plein écran</button>
+      </div>}
       <div className="mx-etiquettes" role="list" aria-label="Étiquettes">
         {ordre.map(l => {
           const posee = affiches[l.id] != null;
           return <button key={l.id} type="button" role="listitem" data-legende={l.id} className={`mx-etq${choix === l.id ? ' mx-etq-choisie' : ''}${posee ? ' mx-etq-posee' : ''}${etat(l)}`}
             aria-pressed={choix === l.id} onClick={() => (posee && !voir ? enlever(l.id) : setChoix(c => (c === l.id ? null : l.id)))} disabled={voir}>
-            {etroit && posee && <b className="mx-etq-num">{num(l.id)}</b>}{l.txt}{posee && <span className="mx-etq-x" aria-hidden="true">{voir ? '' : ' ×'}</span>}
+            {comp && posee && <b className="mx-etq-num">{num(l.id)}</b>}{l.txt}{posee && <span className="mx-etq-x" aria-hidden="true">{voir ? '' : ' ×'}</span>}
           </button>;
         })}
       </div>
       <p className="mx-consigne" aria-live="polite">{voir ? 'Voici les légendes attendues.' : choix ? <>Touchez sur le schéma ce que désigne <b>« {txt(choix)} »</b>.</> : Object.keys(poses).length ? 'Touchez une étiquette posée pour la retirer.' : '\u00a0'}</p>
       <div className="mx-cadre">
-        <svg ref={svg} className={`mx-svg sans-zoom${choix ? ' mx-vise' : ''}`} viewBox={etroit ? vueSerree(montage, 30, 24) : `${vx0} ${vy0} ${vw} ${HAUT - vy0}`} role="img" aria-label="Schéma à légender" onPointerDown={toucher}>
+        <svg ref={svg} className={`mx-svg sans-zoom${choix ? ' mx-vise' : ''}`} viewBox={comp ? vueSerree(montage, 30, 24) : `${vx0} ${vy0} ${vw} ${HAUT - vy0}`} role="img" aria-label="Schéma à légender" onPointerDown={toucher}>
           <Decor uid={uid} x0={vx0} w={vw}/>
           {trier(montage).map((p, i) => <g key={p.uid} data-lv={p.v} filter={`url(#${uid}ombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>{estTuyau(p) && <Bout p={p} l={montage}/>}</g>)}
           {montage.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} pointerEvents="none" dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}c${i}`) }}/>)}
           {choix && cibles.map(c => <circle key={c.cle} className="mx-cible" cx={c.x} cy={c.y} r="7"/>)}
-          {etroit && Object.entries(affiches).map(([id, cle]) => {
+          {comp && Object.entries(affiches).map(([id, cle]) => {
             const c = cibles.find(x => x.cle === cle); if (!c) return null;
             const l = e.legendes.find(x => x.id === id), bon = (corrige || voir) ? legendeJuste(l, cle, cibles) : null, coul = bon == null ? '#0369a1' : bon ? '#15803d' : '#b91c1c';
             return <g key={id} className="mx-leg" onPointerDown={ev => { ev.stopPropagation(); enlever(id); }}>
@@ -312,7 +323,7 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir }
               <text x={c.x} y={c.y + 6} textAnchor="middle" fontSize="17" fontWeight="700" fill="#fff" fontFamily="system-ui, sans-serif">{num(id)}</text>
             </g>;
           })}
-          {!etroit && places.map(pl => {
+          {!comp && places.map(pl => {
             const l = e.legendes.find(x => x.id === pl.id), bon = (corrige || voir) ? legendeJuste(l, affiches[l.id], cibles) : null;
             const coul = bon == null ? '#1e293b' : bon ? '#15803d' : '#b91c1c', lx = pl.gauche ? pl.x + 6 : pl.x - 6;
             return <g key={pl.id}>
@@ -323,6 +334,15 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir }
           })}
         </svg>
       </div>
+      {!plein && !voir && <div className="mx-outils"><button type="button" className="mx-btn-plein" onClick={entrer} data-montage-plein><IconePlein/>Plein écran</button></div>}
+      {bilan && <div className={`mx-retour${bilan.ok ? ' mx-ok' : ''}`} role="status">
+        {bilan.ok ? 'Toutes les légendes sont justes.' : `${bilan.justes} étiquette${bilan.justes > 1 ? 's' : ''} sur ${bilan.total} bien traitée${bilan.justes > 1 ? 's' : ''} : les étiquettes en rouge sont à revoir (une intruse doit rester dans la liste).`}
+        {bilan.ok && <button type="button" className="mx-suite" onClick={sortir}>Continuer l’exercice</button>}
+      </div>}
+      {plein && onVerifier && <div className="mx-plein-bas">
+        <button type="button" className="mx-verifier" onClick={onVerifier} data-montage-verifier>✓ Corriger</button>
+      </div>}
     </div>
   );
+  return plein && typeof document !== 'undefined' ? <>{createPortal(corps, document.body)}<div className="mx-plein-place">Légende ouverte en plein écran.</div></> : corps;
 }

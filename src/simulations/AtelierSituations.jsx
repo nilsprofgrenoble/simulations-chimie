@@ -46,7 +46,7 @@ export function SituationCarte({ def }) {
   const montageDe = e => { const src = ex.etapes.find(x => x.id === e.source), pcs = (rep[src.id] || {}).pieces; return pcs && verifierMontage(src.regles, pcs).ok ? pcs : referenceMontage(src); };
 
   const tous = Object.assign({}, ...Object.values(rep).filter(v => v && typeof v === 'object'));   // toutes les saisies (une étape peut s'appuyer sur la précédente)
-  const ok = (e, i) => (e.type === 'montage' ? verifierMontage(e.regles, (rep[e.id] || {}).pieces).ok
+  const ok = (e) => (e.type === 'montage' ? verifierMontage(e.regles, (rep[e.id] || {}).pieces).ok
     : e.type === 'legendeMontage' ? bilanLegende(e, montageDe(e), rep[e.id]).ok
     : e.type === 'saisie'
     ? e.champs.every(c => champOk(c, tous))
@@ -99,7 +99,7 @@ export function SituationCarte({ def }) {
               <MontageEtape e={e} val={rep[e.id]} onChange={v => majRep(e, v)} dernier={dernier[e.id]} corrige={corrigee} voir={voir} onVerifier={() => corriger(e, i)}/>
             ) : e.type === 'legendeMontage' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <LegendeMontageEtape e={e} montage={montageDe(e)} val={rep[e.id]} onChange={v => majRep(e, v)} corrige={corrigee} voir={voir}/>
+                <LegendeMontageEtape e={e} montage={montageDe(e)} val={rep[e.id]} onChange={v => majRep(e, v)} corrige={corrigee} voir={voir} onVerifier={() => corriger(e, i)}/>
                 {corrigee && (() => { const b = bilanLegende(e, montageDe(e), rep[e.id]); return <Verdict ok={bon}>{bon ? 'Toutes les légendes sont justes.' : `${b.justes} étiquette${b.justes > 1 ? 's' : ''} sur ${b.total} bien traitée${b.justes > 1 ? 's' : ''} : les étiquettes en rouge sont à revoir (une intruse doit rester dans la liste).`}</Verdict>; })()}
                 {corrigee && (bon || voir) && <Expl>{T(e.expl)}</Expl>}
               </div>

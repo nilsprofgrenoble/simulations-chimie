@@ -154,6 +154,19 @@ export const VERRERIE = {
     contour: 'M39 0 L61 0 L61 6 L39 6 Z M43 6 L43 12 L26 19 L26 64 L44 73 L44 80 M57 6 L57 12 L74 19 L74 64 L56 73 L56 80 M35 80 L65 80 L65 87 L35 87 Z M65 83.5 L78 83.5 M47 87 L48.5 100 M53 87 L51.5 100',
     int: 'M43 12 L26 19 L26 64 L44 73 L56 73 L74 64 L74 19 L57 12 Z', ny: [14, 72], n0: 0.6,
     traits: 'M74 26 L65 26 M74 33 L68 33 M74 40 L65 40 M74 47 L68 47 M74 54 L65 54' },
+  cuveCcm: { cat: 'separation', hauteur: 100, nom: 'Cuve à chromatographie', ratio: 0.8,
+    contour: 'M5 8 L10 10 L10 92 Q10 96 14 96 L86 96 Q90 96 90 92 L90 10 L95 8',
+    int: 'M10 10 L90 10 L90 92 Q90 96 86 96 L14 96 Q10 96 10 92 Z', ny: [10, 96], n0: 0.08 },
+  plaqueCcm: { cat: 'separation', hauteur: 100, nom: 'Plaque de CCM', ratio: 0.34,
+    contour: 'M18 0 L82 0 L82 100 L18 100 Z',
+    deco: [['M18 0 L82 0 L82 100 L18 100 Z', '#f8fafc', 0.97], ['M18 0 L82 0 L82 5 L18 5 Z', '#cbd5e1', 0.9], ['M23.5 86 a6.5 3 0 1 0 13.0 0 a6.5 3 0 1 0 -13.0 0', '#7c3aed', 0.92], ['M43.5 86 a6.5 3 0 1 0 13.0 0 a6.5 3 0 1 0 -13.0 0', '#ea580c', 0.92], ['M63.5 86 a6.5 3 0 1 0 13.0 0 a6.5 3 0 1 0 -13.0 0', '#0f766e', 0.92]],
+    traits: 'M18 86 L82 86' },
+  propipette: { cat: 'accessoires', hauteur: 60, nom: 'Propipette', ratio: 0.5,
+    contour: 'M36 4 Q14 4 14 30 Q14 52 38 58 L40 62 L40 98 L60 98 L60 62 L62 58 Q86 52 86 30 Q86 4 64 4 Z',
+    deco: [['M36 4 Q14 4 14 30 Q14 52 38 58 L40 62 L40 98 L60 98 L60 62 L62 58 Q86 52 86 30 Q86 4 64 4 Z', '#dc2626', 0.9], ['M26 18 Q26 10 38 9', '#fecaca', 0.8], ['M40 66 L60 66 M40 74 L60 74', '#7f1d1d', 0.5]],
+    traits: 'M40 66 L60 66 M40 74 L60 74' },
+  couvercle: { cat: 'accessoires', hauteur: 12, nom: 'Couvercle en verre', ratio: 6,
+    contour: 'M0 35 L100 35 L100 70 L0 70 Z', deco: [['M0 35 L100 35 L100 70 L0 70 Z', '#bae6fd', 0.6]] },
   pierrePonce: { cat: 'accessoires', hauteur: 14, nom: 'Pierre ponce (grains)', ratio: 2.2,
     contour: 'M4 74 L16 38 L33 50 L30 92 L8 94 Z M38 62 L54 24 L73 42 L66 90 L42 92 Z M75 74 L87 50 L98 66 L93 95 L78 94 Z',
     sol: 'M4 74 L16 38 L33 50 L30 92 L8 94 Z M38 62 L54 24 L73 42 L66 90 L42 92 Z M75 74 L87 50 L98 66 L93 95 L78 94 Z', rdef: '#a8a29e' },
@@ -170,6 +183,7 @@ export const VERRERIE = {
 };
 // Points d'emboîtement de chaque élément (boîte 100 × 100) : quand on approche un élément d'un autre, deux points compatibles se rejoignent.
 //  col (ouverture) ↔ pointe (bout qui entre dans une ouverture) ou bouchon ; fond (dessous) ↔ plateau (dessus d'un support) ; tenue (endroit tenu) ↔ pince.
+VERRERIE.cuveCcmB = { ...VERRERIE.cuveCcm, nom: 'Cuve à chromatographie B' };
 export const ANCRES = {
   becher: [['col', 50, 8, { p: 78 }], ['col', 30, 8, { p: 78 }], ['col', 70, 8, { p: 78 }], ['fond', 50, 96], ['dedans', 50, 94]],
   erlenmeyer: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22], ['dedans', 50, 93]],
@@ -178,7 +192,7 @@ export const ANCRES = {
   tricol: [['col', 50, 2, { p: 84 }], ['col', 11.2, 21.7, { r: -34, p: 78 }], ['col', 88.8, 21.7, { r: 34, p: 78 }], ['fond', 50, 99], ['tenue', 50, 16], ['dedans', 50, 96]],
   cristallisoir: [['fond', 50, 96]], capsule: [['fond', 50, 96]], verreMontre: [['fond', 50, 74]],
   tube: [['col', 50, 3], ['fond', 50, 98], ['tenue', 50, 25]], pissette: [['fond', 50, 98]],
-  fiole: [['col', 50, 2], ['fond', 50, 96], ['tenue', 50, 15]], pipette: [['pointe', 50, 99], ['tenue', 50, 12]],
+  fiole: [['col', 50, 2, { p: 16 }], ['fond', 50, 96], ['tenue', 50, 15]], pipette: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 12], ['col', 50, 1]],
   burette: [['pointe', 50, 99], ['tenue', 50, 40], ['col', 50, 1]], eprouvette: [['col', 50, 4], ['fond', 50, 96]],
   entonnoir: [['pointe', 50, 99], ['col', 50, 4], ['tenue', 50, 70]], ampoule: [['pointe', 50, 99], ['col', 50, 6], ['tenue', 50, 10]],
   buchner: [['pointe', 50, 99], ['col', 50, 4]], fioleVide: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22], ['vide', 84, 19]],
@@ -191,6 +205,9 @@ export const ANCRES = {
   thermometre: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 30]], electrode: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 25], ['prise', 50, 0]],
   phmetre: [['fond', 50, 96], ['prise', 50, 0]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
   tubeCoude: [['pointe', 50, 100], ['pointe', 100, 10]],
+  propipette: [['pointe', 50, 99]],
+  cuveCcm: [['col', 50, 8, { p: 86 }], ['fond', 50, 96]], cuveCcmB: [['col', 50, 8, { p: 86 }], ['fond', 50, 96]],
+  plaqueCcm: [['pointe', 50, 99, { plonge: 1 }]], couvercle: [['bouchon', 50, 96], ['fond', 50, 99]],
   ampouleCoulee: [['pointe', 50, 100], ['tenue', 50, 40]], pierrePonce: [['grain', 50, 90]], vegetal: [['grain', 50, 88]], elevateur: [['plateau', 50, 0], ['fond', 50, 100]],
 };
 export const PAIRES = { col: ['pointe', 'bouchon'], pointe: ['col'], bouchon: ['col'], fond: ['plateau'], plateau: ['fond'], tenue: ['pince'], pince: ['tenue'], dedans: ['grain'], grain: ['dedans'] };

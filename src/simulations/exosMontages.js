@@ -706,4 +706,141 @@ const titragePh = {
   }),
 };
 
-export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark, ampoule, filtration, hydro, titrageColo, titragePh];
+// ── 11. 2GT : préparer la cuve et la plaque d'une chromatographie sur couche mince ──
+const ELU = '#e0f2fe';
+const cuveDe = A => { const p = A.P('plaqueCcm')[0]; if (!p) return null; return p.liens.map(l => A.pieces.find(q => q.uid === l.h)).find(q => q && (q.v === 'cuveCcm' || q.v === 'cuveCcmB')) || null; };
+const ccm = {
+  id: 'ccm2gt-montage-cuve', domaine: 'Chromatographie sur couche mince (2GT)', niveau: 1, montage: true,
+  titre: 'Construire et légender le dispositif de la chromatographie sur couche mince',
+  construire: () => ({
+    enonce: 'On veut comparer un arôme de synthèse et un arôme naturel. Trois dépôts (synthèse, naturel, référence) ont été faits sur la ligne tracée au crayon, 1 cm au-dessus du bord inférieur d’une plaque de silice. Il faut maintenant préparer la cuve et lancer l’élution. Deux cuves sont disponibles : observez le niveau d’éluant dans chacune.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le dispositif', q: 'Placez la plaque dans la bonne cuve et fermez-la. Attention : certaines pièces ne servent pas.',
+        aide: 'Les dépôts ne doivent pas être mouillés par l’éluant avant le début de la migration.',
+        pieces: [['cuveCcm', { r: ELU, n: 0.08 }], ['cuveCcmB', { r: ELU, n: 0.28 }], ['plaqueCcm'], ['couvercle'], ['chauffeBallon'], ['entonnoir']],
+        regles: [
+          regleIntrus('chauffeBallon', ['Faut-il chauffer pour faire migrer l’éluant ?', 'Pas de chauffage : l’éluant monte tout seul dans la silice, par capillarité.', 'Retirez le chauffe-ballon.']),
+          regleIntrus('entonnoir', ['Doit-on filtrer quelque chose ?', 'L’entonnoir ne sert pas : on ne filtre rien dans une chromatographie sur couche mince.', 'Retirez l’entonnoir.']),
+          R('plaque', A => A.sur('plaqueCcm', ['cuveCcm', 'cuveCcmB'], 'pointe', 'col'), [
+            'Où place-t-on la plaque pour que l’éluant puisse la parcourir ?',
+            'La plaque se place debout dans une cuve, le bas de la plaque (côté ligne de dépôt) plongeant dans l’éluant.',
+            'Faites glisser la plaque dans une des deux cuves.'], A => A.P('plaqueCcm').map(p => p.uid)),
+          R('niveau', A => { const c = cuveDe(A); return !!c && c.v === 'cuveCcm'; }, [
+            'Où se trouve la ligne de dépôt par rapport à la surface de l’éluant ?',
+            'Dans la cuve B, l’éluant monte plus haut que la ligne de dépôt : les dépôts se dissoudraient dans l’éluant au lieu de migrer sur la plaque.',
+            'Choisissez la cuve A : son niveau d’éluant reste sous la ligne de dépôt.'], A => [...A.P('plaqueCcm'), ...A.P('cuveCcmB')].map(p => p.uid)),
+          regleIntrus('cuveCcmB', ['Une seule cuve est nécessaire.', 'La cuve B ne sert pas : son niveau d’éluant est trop haut.', 'Retirez la cuve B de la paillasse.']),
+          R('couvercle', A => A.sur('couvercle', ['cuveCcm', 'cuveCcmB'], 'bouchon', 'col'), [
+            'Que deviennent l’éluant et ses vapeurs si la cuve reste ouverte ?',
+            'La cuve doit rester fermée : l’air se sature en vapeur d’éluant, l’éluant monte régulièrement et les vapeurs ne se répandent pas dans la salle.',
+            'Posez le couvercle sur la cuve.'], A => A.P('couvercle').map(p => p.uid)),
+          regleAir,
+        ],
+        reference: [['cuveCcm', { r: ELU, n: 0.08 }, ['banc', 320]], ['plaqueCcm', {}, ['sur', 'cuveCcm', 'pointe', 'col']], ['couvercle', {}, ['sur', 'cuveCcm', 'bouchon', 'col']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'La phase stationnaire est fixe ; la phase mobile se déplace.',
+        legendes: [
+          { id: 'cuve', txt: 'Cuve à chromatographie', cible: 'cuveCcm' }, { id: 'plaque', txt: 'Plaque de CCM (phase stationnaire)', cible: 'plaqueCcm' },
+          { id: 'eluant', txt: 'Éluant (phase mobile)', cible: 'eluant' }, { id: 'couv', txt: 'Couvercle', cible: 'couvercle' },
+          { id: 'x1', txt: 'Burette graduée', cible: null }, { id: 'x2', txt: 'Réfrigérant', cible: null },
+        ],
+        expl: 'La plaque de silice est la phase stationnaire ; l’éluant, qui monte le long de la plaque, est la phase mobile. La cuve fermée se sature en vapeur d’éluant.',
+      },
+      {
+        id: 'ligne', titre: 'La ligne de dépôt', q: 'Pourquoi la ligne de dépôt doit-elle rester au-dessus de la surface de l’éluant ?',
+        aide: 'Pensez à ce qui arrive aux espèces déposées si l’éluant les touche dès le départ.',
+        o: [
+          V('Pour que les espèces déposées soient entraînées par l’éluant qui monte, au lieu de se dissoudre dans le fond de la cuve', 'Les dépôts doivent partir ensemble de la même ligne : c’est ce qui permet de comparer les distances parcourues.'),
+          F('Pour que la plaque ne touche pas le fond de la cuve', 'La plaque peut toucher le fond : c’est le niveau de l’éluant qui compte, pas la position du bas de la plaque.'),
+          F('Pour que l’éluant s’évapore moins vite', 'L’évaporation dépend de la fermeture de la cuve, pas de la position de la ligne de dépôt.'),
+        ],
+      },
+      {
+        id: 'crayon', titre: 'Au crayon ou au stylo ?', q: 'Pourquoi trace-t-on la ligne de dépôt au crayon à papier et non au stylo à bille ?',
+        aide: 'Une encre contient des colorants, que l’éluant peut entraîner.',
+        o: [
+          V('L’encre du stylo contient des colorants que l’éluant entraînerait : ils s’ajouteraient aux taches ; le graphite, lui, ne migre pas', 'Le crayon ne perturbe pas le chromatogramme : seules les espèces déposées migrent.'),
+          F('Le crayon laisse un trait plus fin', 'Ce n’est pas la finesse du trait qui compte, mais ce que l’éluant peut entraîner.'),
+          F('Le stylo abîme la couche de silice', 'La silice n’est pas abîmée par le stylo : c’est l’encre qui migrerait.'),
+        ],
+      },
+    ],
+    retenir: ['Une plaque de CCM se place debout dans une cuve fermée, la ligne de dépôt (tracée au crayon) au-dessus de la surface de l’éluant.', 'La plaque de silice est la phase stationnaire ; l’éluant, qui monte, est la phase mobile.'],
+  }),
+};
+
+// ── 12. 2GT : préparer une solution par dilution (pipette jaugée, fiole jaugée) ──
+const SM = '#7dd3fc', EAU = '#e0f2fe';
+const dilution = {
+  id: 'dil2gt-montage-verrerie', domaine: 'Solutions et concentration', niveau: 1, montage: true,
+  titre: 'Choisir la verrerie et construire le montage d’une dilution',
+  construire: () => ({
+    enonce: 'On dispose d’une solution mère de sulfate de cuivre de concentration en masse 20 g/L. On veut préparer 100,0 mL d’une solution fille dix fois moins concentrée : il faut prélever 10,0 mL de solution mère. On prépare le prélèvement, puis la fiole.',
+    etapes: [
+      {
+        id: 'prel', type: 'montage', titre: 'Prélever la solution mère', q: 'Assemblez le matériel qui permet de prélever 10,0 mL de solution mère avec précision. Attention : certaines pièces ne servent pas.',
+        aide: 'Le volume à prélever doit être exact : choisissez la verrerie jaugée. On ne plonge jamais la pipette directement dans le flacon de solution mère.',
+        pieces: [['becher', { r: SM, n: 0.5 }], ['pipette', { r: SM, n: 0.62 }], ['propipette'], ['eprouvette', { r: EAU, n: 0.4 }], ['erlenmeyer', { r: EAU, n: 0.3 }]],
+        regles: [
+          regleIntrus('eprouvette', ['Une éprouvette graduée donne-t-elle un volume aussi précis qu’une pipette jaugée ?', 'L’éprouvette graduée est moins précise : pour prélever un volume exact, on utilise une pipette jaugée.', 'Retirez l’éprouvette graduée.']),
+          R('becher', A => A.a('becher'), ['Dans quoi prend-on un peu de solution mère ?', 'On verse un peu de solution mère dans un bécher : on ne pipette jamais directement dans le flacon, qu’on contaminerait.', 'Ajoutez le bécher de solution mère.']),
+          R('pipette', A => A.a('pipette'), ['Avec quoi prélève-t-on un volume exact ?', 'Il manque la pipette jaugée.', 'Ajoutez la pipette jaugée.']),
+          R('plonge', A => A.sur('pipette', 'becher', 'pointe', 'col'), [
+            'Où se trouve la pointe de la pipette quand on aspire ?',
+            'La pointe de la pipette plonge dans la solution du bécher.',
+            'Faites glisser la pipette dans le bécher, pointe vers le bas.'], A => [...A.P('pipette'), ...A.P('becher')].map(p => p.uid)),
+          R('propipette', A => A.sur('propipette', 'pipette', 'pointe', 'col'), [
+            'Comment aspire-t-on la solution sans la pipeter à la bouche ?',
+            'On aspire le liquide avec une propipette (poire en caoutchouc) placée en haut de la pipette : on ne pipete jamais à la bouche.',
+            'Placez la propipette sur le haut de la pipette.'], A => [...A.P('propipette'), ...A.P('pipette')].map(p => p.uid)),
+          regleIntrus('erlenmeyer', ['L’erlenmeyer intervient-il dans le prélèvement ?', 'L’erlenmeyer ne sert pas : le prélèvement se fait dans un bécher, et la dilution dans une fiole jaugée.', 'Retirez l’erlenmeyer.']),
+          regleAir,
+        ],
+        reference: [['becher', { r: SM, n: 0.5 }, ['banc', 320]], ['pipette', { r: SM, n: 0.62 }, ['sur', 'becher', 'pointe', 'col']], ['propipette', {}, ['sur', 'pipette', 'pointe', 'col']]],
+      },
+      {
+        id: 'fiole', type: 'montage', titre: 'Préparer la solution fille', q: 'Assemblez le matériel qui permet de verser les 10,0 mL prélevés, puis d’ajuster le volume à 100,0 mL. Attention : certaines pièces ne servent pas.',
+        aide: 'Le volume final doit être exact : le niveau est ajusté au trait de jauge.',
+        pieces: [['fiole', { r: EAU, n: 0.3 }], ['pipette', { r: SM, n: 0.62 }], ['pissette'], ['becher', { r: EAU, n: 0.4 }], ['eprouvette', { r: EAU, n: 0.4 }]],
+        regles: [
+          regleIntrus('eprouvette', ['Une éprouvette graduée permet-elle d’ajuster le volume final à 100,0 mL avec précision ?', 'L’éprouvette est moins précise : le volume final se prépare dans une fiole jaugée.', 'Retirez l’éprouvette graduée.']),
+          regleIntrus('becher', ['Un bécher permet-il d’obtenir exactement 100,0 mL ?', 'Les graduations d’un bécher sont approximatives : le volume final se prépare dans une fiole jaugée.', 'Retirez le bécher.']),
+          R('fiole', A => A.a('fiole'), ['Dans quoi prépare-t-on la solution fille, de volume connu avec précision ?', 'Il manque la fiole jaugée de 100,0 mL.', 'Ajoutez la fiole jaugée.']),
+          R('verse', A => A.sur('pipette', 'fiole', 'pointe', 'col'), [
+            'Où vide-t-on la pipette ?',
+            'La pointe de la pipette jaugée vient dans le col de la fiole jaugée, qui contient déjà un peu d’eau distillée.',
+            'Faites glisser la pipette dans le col de la fiole jaugée.'], A => [...A.P('pipette'), ...A.P('fiole')].map(p => p.uid)),
+          R('pissette', A => A.a('pissette'), ['Avec quoi complète-t-on jusqu’au trait de jauge ?', 'On complète avec de l’eau distillée, versée à la pissette (en fin de remplissage, goutte à goutte).', 'Ajoutez la pissette d’eau distillée.']),
+          regleAir,
+        ],
+        reference: [['fiole', { r: EAU, n: 0.3 }, ['banc', 260]], ['pipette', { r: SM, n: 0.62 }, ['sur', 'fiole', 'pointe', 'col']], ['pissette', {}, ['banc', 430]]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'fiole', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Une étiquette ne sert pas.',
+        aide: 'La verrerie jaugée est celle dont le volume est garanti avec précision.',
+        legendes: [
+          { id: 'fiole', txt: 'Fiole jaugée', cible: 'fiole' }, { id: 'pip', txt: 'Pipette jaugée', cible: 'pipette' },
+          { id: 'piss', txt: 'Pissette d’eau distillée', cible: 'pissette' }, { id: 'x1', txt: 'Burette graduée', cible: null },
+        ],
+        expl: 'La pipette jaugée prélève un volume exact de solution mère ; la fiole jaugée contient un volume exact de solution fille, ajusté au trait de jauge avec la pissette d’eau distillée.',
+      },
+      {
+        id: 'calcul', titre: 'La concentration de la solution fille', q: 'On prélève 10,0 mL de la solution mère à 20 g/L, et on complète à 100,0 mL avec de l’eau distillée. Quelle est la concentration en masse de la solution fille ?',
+        aide: 'Le volume est multiplié par 10 : la quantité de soluté prélevée se retrouve dans un volume dix fois plus grand.',
+        o: [
+          V('2,0 g/L', 'La masse de soluté prélevée ne change pas, mais elle est répartie dans un volume dix fois plus grand : 20 g/L ÷ 10 = 2,0 g/L.'),
+          F('200 g/L', 'On a multiplié au lieu de diviser : une dilution diminue la concentration.'),
+          F('20 g/L', 'La concentration change : le volume de la solution a été multiplié par 10.'),
+        ],
+      },
+    ],
+    retenir: ['Pour prélever ou préparer un volume avec précision : verrerie jaugée (pipette jaugée, fiole jaugée), pas d’éprouvette ni de bécher.', 'Dilution : facteur de dilution = V fille ÷ V prélevé ; la concentration est divisée par ce facteur.'],
+  }),
+};
+
+export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark, ampoule, filtration, hydro, titrageColo, titragePh, ccm, dilution];
