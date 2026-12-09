@@ -7,7 +7,7 @@
 //  Ce qui ne l'est pas : graphiques, images, formats conditionnels, validation de données, références vers un AUTRE fichier,
 //  mise en forme des fichiers .ods et des csv, ancien format .xls (à réenregistrer en .xlsx).
 //  Plusieurs onglets : tous sont lus (12 au plus) ; les formules d'un onglet vers un autre sont conservées.
-//  Limites du tableur : 200 lignes × 26 colonnes, 6000 cellules par onglet, 300 caractères par cellule : le surplus est ignoré (et signalé).
+//  Limites du tableur : 1000 lignes × 26 colonnes, 15000 cellules par onglet, 300 caractères par cellule : le surplus est ignoré (et signalé).
 //  Partie sans bibliothèque (analyserCSV, convertirFormule, assembler) testée par tableurImport.test.mjs.
 // ════════════════════════════════════════════════════════════════════════════
 import { nettoyer } from './tableurFusion.js';
@@ -15,7 +15,7 @@ import { calculer, calculerClasseur, cleFeuille, refFeuille, problemeNomOnglet, 
 
 export const EXTENSIONS = '.xlsx,.xlsm,.ods,.csv,.tsv,.txt';
 export const TAILLE_FICHIER_MAX = 8 * 1024 * 1024;
-const CELLULES_MAX = 6000, LONG_CELLULE_MAX = 300;
+const CELLULES_MAX = 15000, LONG_CELLULE_MAX = 300;
 
 // ── Texte séparé (CSV) ───────────────────────────────────────────────────────
 // Séparateur : celui (parmi ; , tabulation |) qui donne le même nombre de colonnes sur les premières lignes (guillemets respectés).

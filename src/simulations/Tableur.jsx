@@ -424,7 +424,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     const interne = !seulesValeurs && presse.current && presse.current.texte === t.replace(/\n$/, '') ? presse.current : null;
     const grille = decouperColle(interne ? interne.formules : t);
     const c0 = plage.c1, l0 = plage.l1;
-    if (c0 + Math.max(...grille.map(r => r.length)) > COLONNES_MAX || l0 + grille.length > LIGNES_MAX) setMsg('Une partie des données collées dépasse la taille maximale de la feuille (26 colonnes, 200 lignes) : elle est ignorée.');
+    if (c0 + Math.max(...grille.map(r => r.length)) > COLONNES_MAX || l0 + grille.length > LIGNES_MAX) setMsg('Une partie des données collées dépasse la taille maximale de la feuille (26 colonnes, 1000 lignes) : elle est ignorée.');
     maj(e => {
       e.f = { ...(e.f || {}) };
       grille.forEach((r, i) => r.forEach((x, j) => {
