@@ -2360,13 +2360,12 @@ const QUESTIONS_PCM_ENERGIE = [
 
 // ── TSTL · PCM · Énergie mécanique : travail, conservation, théorème de l'énergie cinétique ──
 // Convention du site : g = 9,81 N·kg⁻¹. Relations données dans les énoncés.
-export const THEMES_PCM_ENERGIE_MECANIQUE = [['trav', 'Travail du poids et énergie cinétique'], ['cons', 'Conservation de l’énergie mécanique'], ['app', 'Freinage, chute, looping et flipper']];
+export const THEMES_PCM_ENERGIE_MECANIQUE = [['trav', 'Travail du poids et énergie cinétique'], ['cons', 'Conservation de l’énergie mécanique'], ['app', 'Freinage, chute et flipper']];
 export const CAPACITES_PCM_ENERGIE_MECANIQUE = [
   ['poids-trajet', 'Exploiter l’expression du travail du poids ; identifier les forces dont le travail est nul, moteur ou résistant ; relier le travail à la variation d’énergie cinétique (ΔEc = somme des travaux).', 'trav', 'poids-trajet'],
   ['lancer-chute', 'Exploiter Ec = ½ m v² et Epp = m g z (à une constante près) ; définir l’énergie mécanique Em = Ec + Epp ; exploiter la conservation de Em sans frottement et le théorème de l’énergie mécanique ΔEm = W(f) ; lire les courbes d’énergie au cours d’un mouvement.', 'cons', 'lancer-chute'],
   ['distance-freinage', 'Appliquer le théorème de l’énergie cinétique à un véhicule qui freine : travail d’une force constante, distance d’arrêt, effet de la vitesse, de la masse, de la force de freinage et de la pente.', 'app', 'distance-freinage'],
   ['chute-hauteur', 'Exploiter la conservation de l’énergie mécanique pour déterminer la vitesse d’arrivée d’un corps en chute ; avec un frottement, utiliser la perte d’énergie mécanique pour estimer la valeur de la force.', 'cons', 'chute-hauteur'],
-  ['looping', 'Exploiter la conservation de l’énergie mécanique pour déterminer la vitesse d’un système en un point de sa trajectoire (indépendante de la masse) ; déterminer la hauteur minimale de départ pour franchir un looping, la condition de contact au sommet étant donnée.', 'app', 'looping'],
   ['flipper', 'Exploiter la conservation de l’énergie mécanique pour déterminer la hauteur atteinte et la vitesse minimale pour atteindre le haut d’une rampe ; utiliser la variation de l’énergie mécanique pour tenir compte du travail d’une force de frottement constante.', 'app', 'flipper'],
 ];
 const QUESTIONS_PCM_ENERGIE_MECANIQUE = [
@@ -2400,17 +2399,10 @@ const QUESTIONS_PCM_ENERGIE_MECANIQUE = [
   qcm('pem-masse', 'chute-hauteur', 2, 'Deux billes, l’une de 10 g et l’autre de 100 g, sont lâchées de la même hauteur sans frottement. Comment se comparent leurs vitesses à l’arrivée ?',
     ['Elles sont égales', 'La bille de 100 g est plus rapide', 'La bille de 10 g est plus rapide', 'On ne peut pas conclure sans connaître la valeur de g'], 0,
     'Conservation de l’énergie : m·g·h = ½·m·v² : la masse se simplifie, v = √(2gh). Les deux billes arrivent avec la même vitesse.\nLes énergies, elles, diffèrent : l’énergie cinétique de la bille de 100 g est 10 fois plus grande.'),
-  num('pem-looping', 'looping', 3, 'Un chariot doit franchir un looping de rayon R = 2,0 m en restant en contact avec la piste. La condition de contact au sommet est v² ≥ g·R. On néglige les frottements.\nOn donne : h_min = 2R + R ÷ 2 = 2,5·R (conservation de l’énergie mécanique).\nCalcule la hauteur minimale de lâcher, en mètres.', 'm',
-    () => 2.5 * 2.0, 5.0, 'h_min = 2,5 × 2,0 = 5,0 m\nÀ la hauteur h, l’énergie est m·g·h ; au sommet elle vaut m·g·2R + ½·m·v² avec v² = g·R : h = 2R + R ÷ 2\nLa masse n’intervient pas.\nErreur fréquente : prendre h = 2R (4,0 m), insuffisant pour rester en contact.', 2, { figure: 'looping-chariot' }),
-  num('pem-looping-v', 'looping', 2, 'Un chariot lâché sans vitesse d’une hauteur h = 5,0 m arrive en bas du looping (z = 0). On néglige les frottements. g = 9,81 N·kg⁻¹.\nOn donne : v = √(2·g·h).\nCalcule la vitesse du chariot en bas, en m·s⁻¹.', 'm·s⁻¹',
-    () => Math.sqrt(2 * 9.81 * 5.0), 9.90, 'v = √(2 × 9,81 × 5,0) = √98,1 = 9,90 m·s⁻¹\nLa vitesse en un point ne dépend que de la différence de hauteur, pas de la masse du chariot.\nErreur fréquente : oublier la racine (98,1).', 2, { figure: 'looping-chariot' }),
   num('pem-flipper', 'flipper', 2, 'Une bille de flipper doit atteindre le haut d’une rampe située 0,40 m plus haut, sans frottement. g = 9,81 N·kg⁻¹.\nOn donne : ½·m·v² = m·g·h, soit v_min = √(2·g·h).\nCalcule la vitesse d’éjection minimale, en m·s⁻¹.', 'm·s⁻¹',
     () => Math.sqrt(2 * 9.81 * 0.40), 2.80, 'v_min = √(2 × 9,81 × 0,40) = √7,85 = 2,80 m·s⁻¹\nLa masse de la bille s’élimine.\nErreur fréquente : prendre g × h sans doubler et sans racine.'),
   num('pem-flipper-f', 'flipper', 3, 'Même rampe (h = 0,40 m, bille de masse m = 0,050 kg), mais la bille parcourt 0,80 m avec une force de frottement constante f = 0,10 N. g = 9,81 N·kg⁻¹.\nOn donne : ½·m·v² = m·g·h + f·L.\nCalcule la vitesse d’éjection minimale, en m·s⁻¹.', 'm·s⁻¹',
     () => Math.sqrt(2 * (0.050 * 9.81 * 0.40 + 0.10 * 0.80) / 0.050), 3.32, 'm·g·h = 0,050 × 9,81 × 0,40 = 0,196 J ; f·L = 0,10 × 0,80 = 0,080 J\n½·m·v² = 0,276 J, donc v = √(2 × 0,276 ÷ 0,050) = 3,32 m·s⁻¹\nLe frottement oblige à une vitesse plus grande que sans frottement (2,80 m·s⁻¹).\nErreur fréquente : oublier le terme f·L.'),
-  qcm('ql-pem-loop', 'looping', 2, 'Un chariot est lâché sans vitesse et descend sans frottement. Sa vitesse en bas dépend-elle de sa masse ?',
-    ['Non, elle ne dépend que de la hauteur de chute', 'Oui : plus il est lourd, plus il va vite', 'Oui : plus il est lourd, plus il va lentement', 'Oui, mais seulement dans le looping'], 0,
-    'Sans frottement, m·g·h = ½·m·v² : la masse se simplifie et v = √(2·g·h). Tous les chariots, quelle que soit leur masse, arrivent en bas avec la même vitesse.', { figure: 'looping-chariot' }),
   qcm('ql-pem-flip', 'flipper', 2, 'Avec un frottement constant, la hauteur atteinte par une bille est-elle plus petite, plus grande ou égale à celle obtenue sans frottement ?',
     ['Plus petite', 'Égale', 'Plus grande', 'Elle dépend seulement de la masse de la bille'], 0,
     'Le travail de la force de frottement est négatif : l’énergie mécanique diminue, une partie est dissipée en chaleur. La bille monte donc moins haut qu’en l’absence de frottement.'),
