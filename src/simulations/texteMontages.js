@@ -50,6 +50,18 @@ const arrondir = l => l.map(e => { const o = { ...e }; for (const k of ['x', 'y'
 // élévateur (cale) sous une pièce, jusqu'au dessus de la paillasse
 const cale = (e, yHaut) => { const f = ancre(e, 'fond'), w = Math.max(70, e.w * 0.9); return { t: 'verre', v: 'elevateur', c: NOIR, e: 2, x: f.x - w / 2, y: f.y, w, h: Math.max(6, yHaut - f.y) }; };
 
+// chauffage : support élévateur posé sur la paillasse (yBanc), chauffe-ballon dessus (on peut le baisser pour arrêter vite le chauffage)
+function chauffage(x, yBanc, ballon) {
+  const ch = piece('chauffeBallon', chauffePour(BALLON));
+  const el = placer({ ...piece('elevateur', 50), w: Math.round(ch.w * 1.1) }, 'fond', { x, y: yBanc });
+  placer(ch, 'fond', ancre(el, 'plateau'));
+  const bal = placer(piece('ballon', BALLON, ballon), 'fond', ancre(ch, 'plateau'));
+  return [el, ch, bal];
+}
+// étiquettes des bouts libres des tuyaux d'eau : sous l'entrée, au-dessus de la sortie (jamais sur le tuyau)
+const larg = txt => txt.length * 15 * 0.56;
+const sousBout = (txt, p) => texte(txt, p.x - larg(txt) / 2, p.y + 8);
+const surBout = (txt, p) => texte(txt, p.x - larg(txt) / 2, p.y - 26);
 function titrage() {
   const ag = placer(piece('agitateur', 60), 'fond', { x: 300, y: 520 });
   const er = placer(piece('erlenmeyer', 150, { r: '#fef3c7', n: 0.3 }), 'fond', ancre(ag, 'plateau'));
@@ -81,92 +93,91 @@ function titragePh() {
     ...legende('agitateur magnétique', local(ag, 50, 98), -60, 40)];
 }
 function reflux() {
-  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 300, y: 540 });
-  const bal = placer(piece('ballon', BALLON, { r: '#fde68a', n: 0.35 }), 'fond', ancre(ch, 'plateau'));
+  const [el, ch, bal] = chauffage(300, 590, { r: '#fde68a', n: 0.35 });
   const re = placer(piece('refrigerant', 260), 'pointe', ancre(bal, 'col'), 0, 10);
-  const po = potence(ancre(re, 'tenue'), 540, [ch, bal, re]);
-  const entree = local(re, 6, 77), sortie = local(re, 94, 23);
-  return [po, ch, bal, re,
-    tuyau(entree, { x: entree.x - 70, y: entree.y + 120 }, { x: entree.x - 55, y: entree.y + 40 }),
-    tuyau(sortie, { x: sortie.x + 80, y: sortie.y - 40 }, { x: sortie.x + 50, y: sortie.y + 5 }),
-    texte('entrée d’eau', entree.x - 110, entree.y + 128), texte('sortie d’eau', sortie.x + 80, sortie.y - 70),
+  const po = potence(ancre(re, 'tenue'), 590, [el, ch, bal, re]);
+  const entree = local(re, 6, 77), sortie = local(re, 94, 23), e2 = { x: entree.x - 70, y: entree.y + 120 }, s2 = { x: sortie.x + 80, y: sortie.y - 40 };
+  return [po, el, ch, bal, re,
+    tuyau(entree, e2, { x: entree.x - 55, y: entree.y + 40 }),
+    tuyau(sortie, s2, { x: sortie.x + 50, y: sortie.y + 5 }),
+    sousBout('entrée d’eau', e2), surBout('sortie d’eau', s2),
     ...legende('réfrigérant à eau', local(re, 70, 50), 110),
     ...legende('ballon : mélange réactionnel', local(bal, 90, 40), 110, -40),
-    ...legende('chauffe-ballon', local(ch, 90, 70), 90, 40)];
+    ...legende('chauffe-ballon', local(ch, 90, 70), 90, 20),
+    ...legende('support élévateur', local(el, 96, 60), 80, 20)];
 }
 function distillation() {
-  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 200, y: 560 });
-  const bal = placer(piece('ballon', BALLON, { r: '#fde68a', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const [el, ch, bal] = chauffage(200, 610, { r: '#fde68a', n: 0.4 });
   const co = placer(piece('coude', 90), 'pointe', ancre(bal, 'col'), 0, 8);
   const th = placer(piece('thermometre', 150), 'pointe', ancre(co, 'col'), 0, 36);   // réservoir à hauteur de la sortie des vapeurs
   const re = placer(piece('refrigerant', 260, { rot: -60 }), 'col', ancre(co, 'pointe', 1));
   const er = placer(piece('erlenmeyer', 120, { r: '#fde68a', n: 0.15 }), 'col', ancre(re, 'pointe'), 0, -6);
-  const po = potence(ancre(bal, 'tenue'), 560, [ch, bal, co, th, re, er]);
-  const sol = Math.max(ancre(ch, 'fond').y, ancre(er, 'fond').y);
-  const ca = cale(er, sol);
-  const entree = local(re, 6, 77), sortie = local(re, 94, 23);
-  return [po, ch, bal, co, th, re, er, ...(ca.h > 8 ? [ca] : []),
-    tuyau(entree, { x: entree.x - 20, y: entree.y + 110 }, { x: entree.x - 30, y: entree.y + 40 }),
-    tuyau(sortie, { x: sortie.x + 40, y: sortie.y - 80 }, { x: sortie.x + 40, y: sortie.y - 20 }),
-    texte('entrée d’eau', entree.x - 110, entree.y + 115), texte('sortie d’eau', sortie.x + 50, sortie.y - 100),
+  const po = potence(ancre(bal, 'tenue'), 610, [el, ch, bal, co, th, re, er]);
+  const ca = cale(er, 610);
+  const entree = local(re, 6, 77), sortie = local(re, 94, 23), e2 = { x: entree.x - 20, y: entree.y + 110 }, s2 = { x: sortie.x + 40, y: sortie.y - 80 };
+  return [po, el, ch, bal, co, th, re, er, ...(ca.h > 8 ? [ca] : []),
+    tuyau(entree, e2, { x: entree.x - 30, y: entree.y + 40 }),
+    tuyau(sortie, s2, { x: sortie.x + 40, y: sortie.y - 20 }),
+    sousBout('entrée d’eau', e2), surBout('sortie d’eau', s2),
     ...legende('thermomètre', local(th, 50, 15), -110),
     ...legende('réfrigérant droit', local(re, 75, 55), 130, -10),
     ...legende('distillat', local(er, 85, 85), 70),
-    ...legende('ballon + pierre ponce', local(bal, 8, 70), -140)];
+    ...legende('ballon + pierre ponce', local(bal, 8, 70), -140),
+    ...legende('chauffe-ballon sur support élévateur', local(el, 4, 70), -150, 48)];
 }
 function distillationFractionnee() {
-  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 200, y: 600 });
-  const bal = placer(piece('ballon', BALLON, { r: '#fde68a', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const [el, ch, bal] = chauffage(200, 650, { r: '#fde68a', n: 0.4 });
   const vi = placer(piece('vigreux', 170), 'pointe', ancre(bal, 'col'), 0, 8);
   const co = placer(piece('coude', 90), 'pointe', ancre(vi, 'col'), 0, 8);
   const th = placer(piece('thermometre', 150), 'pointe', ancre(co, 'col'), 0, 36);
   const re = placer(piece('refrigerant', 260, { rot: -60 }), 'col', ancre(co, 'pointe', 1));
   const er = placer(piece('erlenmeyer', 120, { r: '#fde68a', n: 0.15 }), 'col', ancre(re, 'pointe'), 0, -6);
-  const po = potence(ancre(bal, 'tenue'), 600, [ch, bal, vi, co, th, re, er], bal);
-  const ca = cale(er, Math.max(ancre(ch, 'fond').y, ancre(er, 'fond').y));
-  const entree = local(re, 6, 77), sortie = local(re, 94, 23);
-  return [po, ch, bal, vi, co, th, re, er, ...(ca.h > 8 ? [ca] : []),
-    tuyau(entree, { x: entree.x - 20, y: entree.y + 110 }, { x: entree.x - 30, y: entree.y + 40 }),
-    tuyau(sortie, { x: sortie.x + 40, y: sortie.y - 80 }, { x: sortie.x + 40, y: sortie.y - 20 }),
-    texte('entrée d’eau', entree.x - 110, entree.y + 115), texte('sortie d’eau', sortie.x + 50, sortie.y - 100),
+  const po = potence(ancre(bal, 'tenue'), 650, [el, ch, bal, vi, co, th, re, er], bal);
+  const ca = cale(er, 650);
+  const entree = local(re, 6, 77), sortie = local(re, 94, 23), e2 = { x: entree.x - 20, y: entree.y + 110 }, s2 = { x: sortie.x + 40, y: sortie.y - 80 };
+  return [po, el, ch, bal, vi, co, th, re, er, ...(ca.h > 8 ? [ca] : []),
+    tuyau(entree, e2, { x: entree.x - 30, y: entree.y + 40 }),
+    tuyau(sortie, s2, { x: sortie.x + 40, y: sortie.y - 20 }),
+    sousBout('entrée d’eau', e2), surBout('sortie d’eau', s2),
     ...legende('thermomètre', local(th, 50, 15), -110),
     ...legende('colonne de Vigreux', local(vi, 30, 55), -150),
     ...legende('réfrigérant droit', local(re, 75, 55), 130, -10),
     ...legende('distillat (le plus volatil)', local(er, 85, 85), 70),
-    ...legende('ballon : mélange', local(bal, 8, 70), -140)];
+    ...legende('ballon : mélange', local(bal, 8, 70), -140),
+    ...legende('chauffe-ballon sur support élévateur', local(el, 4, 70), -150, 48)];
 }
 function deanStark() {
-  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 300, y: 600 });
-  const bal = placer(piece('ballon', BALLON, { r: '#fde68a', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const [el, ch, bal] = chauffage(300, 650, { r: '#fde68a', n: 0.4 });
   const ds = placer(piece('deanStark', 230, { r: '#60a5fa', n: 0.3 }), 'pointe', ancre(bal, 'col'), 0, 8);
   const re = placer(piece('refrigerantBoules', 250), 'pointe', ancre(ds, 'col'), 0, 8);
-  const po = potence(ancre(bal, 'tenue'), 600, [ch, bal, ds, re], bal);
-  const entree = local(re, 5, 78), sortie = local(re, 95, 22);
-  return [po, ch, bal, ds, re,
-    tuyau(entree, { x: entree.x - 70, y: entree.y + 120 }, { x: entree.x - 55, y: entree.y + 40 }),
-    tuyau(sortie, { x: sortie.x + 80, y: sortie.y - 40 }, { x: sortie.x + 50, y: sortie.y + 5 }),
-    texte('entrée d’eau', entree.x - 110, entree.y + 128), texte('sortie d’eau', sortie.x + 80, sortie.y - 70),
+  const po = potence(ancre(bal, 'tenue'), 650, [el, ch, bal, ds, re], bal);
+  const entree = local(re, 5, 78), sortie = local(re, 95, 22), e2 = { x: entree.x - 70, y: entree.y + 120 }, s2 = { x: sortie.x + 80, y: sortie.y - 40 };
+  return [po, el, ch, bal, ds, re,
+    tuyau(entree, e2, { x: entree.x - 55, y: entree.y + 40 }),
+    tuyau(sortie, s2, { x: sortie.x + 50, y: sortie.y + 5 }),
+    sousBout('entrée d’eau', e2), surBout('sortie d’eau', s2),
     ...legende('réfrigérant à boules', local(re, 70, 45), 120),
     ...legende('Dean-Stark : l’eau formée s’accumule au fond du tube gradué', local(ds, 80, 70), 110),
     ...legende('ballon : réactifs + cyclohexane', local(bal, 8, 70), -150),
-    ...legende('chauffe-ballon', local(ch, 90, 60), 90, 30)];
+    ...legende('chauffe-ballon', local(ch, 90, 60), 90, 20),
+    ...legende('support élévateur', local(el, 96, 60), 80, 20)];
 }
 function soxhlet() {
-  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 300, y: 620 });
-  const bal = placer(piece('ballon', BALLON, { r: '#fef9c3', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const [el, ch, bal] = chauffage(300, 670, { r: '#fef9c3', n: 0.4 });
   const so = placer(piece('soxhlet', 270, { r: '#fef08a', n: 0.45 }), 'pointe', ancre(bal, 'col'), 0, 8);
   const re = placer(piece('refrigerantBoules', 240), 'pointe', ancre(so, 'col'), 0, 8);
-  const po = potence(ancre(bal, 'tenue'), 620, [ch, bal, so, re], bal);
-  const entree = local(re, 5, 78), sortie = local(re, 95, 22);
-  return [po, ch, bal, so, re,
-    tuyau(entree, { x: entree.x - 70, y: entree.y + 120 }, { x: entree.x - 55, y: entree.y + 40 }),
-    tuyau(sortie, { x: sortie.x + 80, y: sortie.y - 40 }, { x: sortie.x + 50, y: sortie.y + 5 }),
-    texte('entrée d’eau', entree.x - 110, entree.y + 128), texte('sortie d’eau', sortie.x + 80, sortie.y - 70),
+  const po = potence(ancre(bal, 'tenue'), 670, [el, ch, bal, so, re], bal);
+  const entree = local(re, 5, 78), sortie = local(re, 95, 22), e2 = { x: entree.x - 70, y: entree.y + 120 }, s2 = { x: sortie.x + 80, y: sortie.y - 40 };
+  return [po, el, ch, bal, so, re,
+    tuyau(entree, e2, { x: entree.x - 55, y: entree.y + 40 }),
+    tuyau(sortie, s2, { x: sortie.x + 50, y: sortie.y + 5 }),
+    sousBout('entrée d’eau', e2), surBout('sortie d’eau', s2),
     ...legende('réfrigérant à boules', local(re, 70, 45), 120),
     ...legende('cartouche : solide à extraire', local(so, 62, 50), 120),
     ...legende('siphon', local(so, 86, 60), 80, 30),
     ...legende('ballon : solvant (+ espèce extraite)', local(bal, 8, 70), -170),
-    ...legende('chauffe-ballon', local(ch, 90, 60), 90, 30)];
+    ...legende('chauffe-ballon', local(ch, 90, 60), 90, 20),
+    ...legende('support élévateur', local(el, 96, 60), 80, 20)];
 }
 function filtrationVide() {
   const fi = placer(piece('fioleVide', 170, { r: '#fef3c7', n: 0.18 }), 'fond', { x: 300, y: 520 });
@@ -176,7 +187,7 @@ function filtrationVide() {
   const bras = local(fi, 84, 19);
   return [po, fi, bo, bu,
     tuyau(bras, { x: bras.x + 170, y: bras.y + 10 }, { x: bras.x + 80, y: bras.y + 50 }, { r: '#fca5a5' }),
-    texte('vers la trompe à eau (vide)', bras.x + 175, bras.y),
+    texte('vers la trompe à eau (vide)', bras.x + 180, bras.y + 2),
     ...legende('entonnoir Büchner + filtre', local(bu, 6, 30), -120),
     ...legende('fiole à vide : filtrat', local(fi, 12, 80), -110)];
 }

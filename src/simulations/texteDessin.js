@@ -183,7 +183,7 @@ export const VERRERIE = {
 };
 // Points d'emboîtement de chaque élément (boîte 100 × 100) : quand on approche un élément d'un autre, deux points compatibles se rejoignent.
 //  col (ouverture) ↔ pointe (bout qui entre dans une ouverture) ou bouchon ; fond (dessous) ↔ plateau (dessus d'un support) ; tenue (endroit tenu) ↔ pince.
-VERRERIE.cuveCcmB = { ...VERRERIE.cuveCcm, nom: 'Cuve à chromatographie B' };
+VERRERIE.cuveCcmB = { ...VERRERIE.cuveCcm, nom: 'Cuve à chromatographie B', cache: 1 };   // intrus des exercices de montage, pas dans la bibliothèque du Dessin
 export const ANCRES = {
   becher: [['col', 50, 8, { p: 78 }], ['col', 30, 8, { p: 78 }], ['col', 70, 8, { p: 78 }], ['fond', 50, 96], ['dedans', 50, 94]],
   erlenmeyer: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22], ['dedans', 50, 93]],
