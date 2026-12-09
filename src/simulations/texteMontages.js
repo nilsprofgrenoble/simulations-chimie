@@ -3,7 +3,7 @@
 //  de sorte que tout tient (burette dans la pince, pointe dans le col, ballon dans le chauffe-ballon…). Légendes modifiables.
 //  Testé par texteDessin.test.mjs (montages valides, pièces emboîtées).
 // ════════════════════════════════════════════════════════════════════════════
-import { VERRERIE, ancresMonde } from './texteDessin.js';
+import { VERRERIE, ancresMonde, POTENCE } from './texteDessin.js';
 
 const NOIR = '#111827';
 const piece = (v, h, plus = {}) => { const d = VERRERIE[v]; return { t: 'verre', v, c: NOIR, e: 2, x: 0, y: 0, h, w: Math.round(h * d.ratio), ...(d.int ? { r: '#bfdbfe' } : d.sol ? { r: d.rdef } : {}), ...plus }; };
@@ -17,9 +17,23 @@ function local(e, ax, ay) {
   return { x: cx + x * Math.cos(a) - y * Math.sin(a), y: cy + x * Math.sin(a) + y * Math.cos(a) };
 }
 // potence dont la pince tient le point « tenue » et dont le socle est posé à la hauteur yBas (la hauteur de la potence s'en déduit)
-function potence(tenue, yBas) {
-  const h = Math.max(160, (yBas - tenue.y) / 0.75), p = piece('potence', Math.round(h));
-  return placer(p, 'pince', tenue);
+function potence(tenue, yBas, autres = [], tenu = null) {
+  const h = Math.max(160, (yBas - tenue.y) / 0.75);
+  // bras assez long pour que la tige passe à côté de la pièce tenue (et de ce qui est dessous)
+  const demi = Math.max(0, ...autres.filter(o => o.t === 'verre' && Math.abs(o.x + o.w / 2 - tenue.x) < 30).map(o => o.w / 2), tenu ? tenu.w / 2 : 0) + 16;
+  // … et socle assez loin pour ne pas passer sous ce qui est posé sur la paillasse
+  const bas = Math.max(0, ...autres.filter(o => o.t === 'verre' && o.y + o.h > yBas - 15 && Math.abs(o.x + o.w / 2 - tenue.x) < 40).map(o => o.w / 2)) + 8;
+  const w = Math.max(h * VERRERIE.potence.ratio, demi / (POTENCE.pince - POTENCE.tige), bas / (POTENCE.pince - POTENCE.socle[1]));
+  let mieux = null, score = Infinity;
+  for (const fx of [0, 1]) {   // socle et tige du côté où ils ne heurtent aucune autre pièce
+    const p = placer({ ...piece('potence', Math.round(h), fx ? { fx: 1 } : {}), w: Math.round(w) }, 'pince', tenue);
+    const X = k => (fx ? p.x + p.w * (1 - k) : p.x + p.w * k), tige = X(POTENCE.tige), s0 = Math.min(X(POTENCE.socle[0]), X(POTENCE.socle[1])), s1 = Math.max(X(POTENCE.socle[0]), X(POTENCE.socle[1]));
+    const sc = autres.filter(o => o.t === 'verre').reduce((n, o) => n
+      + (o.x < tige + 4 && tige - 4 < o.x + o.w && o.y < p.y + p.h - 10 && p.y < o.y + o.h ? 1 : 0)
+      + (o.x < s1 && s0 < o.x + o.w && o.y + o.h > p.y + p.h - 12 && o.y < p.y + p.h ? 1 : 0), 0);
+    if (sc < score) { score = sc; mieux = p; }
+  }
+  return mieux;
 }
 const texte = (txt, x, y, ts = 15) => ({ t: 'texte', c: NOIR, x, y, txt, ts, ch: 1 });
 const fleche = (x1, y1, x2, y2) => ({ t: 'ligne', c: '#475569', e: 1, x1, y1, x2, y2, fl: 1 });
@@ -38,7 +52,7 @@ function titrage() {
   const er = placer(piece('erlenmeyer', 150, { r: '#fef3c7', n: 0.3 }), 'fond', ancre(ag, 'plateau'));
   const ba = placer(piece('barreau', 12), 'fond', ancre(er, 'fond'), 0, -3);
   const bu = placer(piece('burette', 320, { r: '#c084fc', n: 0.85 }), 'pointe', ancre(er, 'col'), 0, 10);
-  const po = potence(ancre(bu, 'tenue'), 520);
+  const po = potence(ancre(bu, 'tenue'), 520, [ag, er, ba, bu]);
   return [po, ag, er, ba, bu,
     ...legende('burette graduée : solution titrante', local(bu, 68, 30)),
     ...legende('erlenmeyer : solution titrée (+ indicateur coloré)', local(er, 80, 80), 120),
@@ -52,14 +66,14 @@ function titragePh() {
   const bu = placer(piece('burette', 320, { r: '#bfdbfe', n: 0.85 }), 'pointe', ancre(be, 'col'), 0, 10);
   bu.x -= 22;
   const el = piece('electrode', 170); el.x = be.x + be.w * 0.62 - el.w / 2; el.y = be.y + be.h - 26 - el.h;
-  const po = potence(ancre(bu, 'tenue'), 520);
+  const po = potence(ancre(bu, 'tenue'), 520, [ag, be, ba, el, bu, placer(piece('phmetre', 90), 'fond', { x: 560, y: 520 })]);
   const pm = placer(piece('phmetre', 90), 'fond', { x: 560, y: 520 });
   const haut = local(el, 50, 0), cote = local(pm, 4, 70);
   return [po, ag, be, ba, el, bu, pm,
     tuyau(haut, cote, { x: (haut.x + cote.x) / 2 + 10, y: Math.min(haut.y, cote.y) - 70 }, { c: NOIR, e: 1, r: '#334155' }),
     texte('pH = 7,00', pm.x + pm.w * 0.2, pm.y + pm.h * 0.2, 14),
     ...legende('burette graduée : solution titrante', local(bu, 32, 30), -110),
-    ...legende('électrode de pH (combinée)', local(el, 72, 55), 70, 115),
+    ...legende('électrode de pH (combinée)', local(el, 30, 62), -175, 25),
     ...legende('pH-mètre', local(pm, 96, 40), 40),
     ...legende('agitateur magnétique', local(ag, 50, 98), -60, 40)];
 }
@@ -67,12 +81,12 @@ function reflux() {
   const ch = placer(piece('chauffeBallon', 100), 'fond', { x: 300, y: 540 });
   const bal = placer(piece('ballon', 150, { r: '#fde68a', n: 0.35 }), 'fond', ancre(ch, 'plateau'));
   const re = placer(piece('refrigerant', 260), 'pointe', ancre(bal, 'col'), 0, 10);
-  const po = potence(ancre(re, 'tenue'), 540);
+  const po = potence(ancre(re, 'tenue'), 540, [ch, bal, re]);
   const entree = local(re, 6, 77), sortie = local(re, 94, 23);
   return [po, ch, bal, re,
     tuyau(entree, { x: entree.x - 70, y: entree.y + 120 }, { x: entree.x - 55, y: entree.y + 40 }),
     tuyau(sortie, { x: sortie.x + 80, y: sortie.y - 40 }, { x: sortie.x + 50, y: sortie.y + 5 }),
-    texte('entrée d’eau', entree.x - 170, entree.y + 110), texte('sortie d’eau', sortie.x + 80, sortie.y - 70),
+    texte('entrée d’eau', entree.x - 110, entree.y + 128), texte('sortie d’eau', sortie.x + 80, sortie.y - 70),
     ...legende('réfrigérant à eau', local(re, 70, 50), 110),
     ...legende('ballon : mélange réactionnel', local(bal, 90, 40), 110, -40),
     ...legende('chauffe-ballon', local(ch, 90, 70), 90, 40)];
@@ -84,7 +98,7 @@ function distillation() {
   const th = placer(piece('thermometre', 150), 'pointe', ancre(co, 'col'), 0, 36);   // réservoir à hauteur de la sortie des vapeurs
   const re = placer(piece('refrigerant', 260, { rot: -60 }), 'col', ancre(co, 'pointe', 1));
   const er = placer(piece('erlenmeyer', 120, { r: '#fde68a', n: 0.15 }), 'col', ancre(re, 'pointe'), 0, -6);
-  const po = potence(ancre(bal, 'tenue'), 560);
+  const po = potence(ancre(bal, 'tenue'), 560, [ch, bal, co, th, re, er]);
   const sol = Math.max(ancre(ch, 'fond').y, ancre(er, 'fond').y);
   const ca = cale(er, sol);
   const entree = local(re, 6, 77), sortie = local(re, 94, 23);
@@ -93,7 +107,7 @@ function distillation() {
     tuyau(sortie, { x: sortie.x + 40, y: sortie.y - 80 }, { x: sortie.x + 40, y: sortie.y - 20 }),
     texte('entrée d’eau', entree.x - 110, entree.y + 115), texte('sortie d’eau', sortie.x + 50, sortie.y - 100),
     ...legende('thermomètre', local(th, 50, 15), -110),
-    ...legende('réfrigérant droit', local(re, 30, 40), -150, -40),
+    ...legende('réfrigérant droit', local(re, 75, 55), 130, -10),
     ...legende('distillat', local(er, 85, 85), 70),
     ...legende('ballon + pierre ponce', local(bal, 8, 70), -140)];
 }
@@ -101,7 +115,7 @@ function filtrationVide() {
   const fi = placer(piece('fioleVide', 170, { r: '#fef3c7', n: 0.18 }), 'fond', { x: 300, y: 520 });
   const bu = placer(piece('buchner', 110, { r: '#e5e7eb', n: 0.3 }), 'pointe', ancre(fi, 'col'), 0, 14);
   const bo = { t: 'rect', c: NOIR, e: 2, r: '#a8a29e', x: ancre(fi, 'col').x - 14, y: ancre(fi, 'col').y - 2, w: 28, h: 14 };
-  const po = potence(ancre(fi, 'tenue'), 520);
+  const po = potence(ancre(fi, 'tenue'), 520, [fi, bu]);
   const bras = local(fi, 84, 19);
   return [po, fi, bo, bu,
     tuyau(bras, { x: bras.x + 170, y: bras.y + 10 }, { x: bras.x + 80, y: bras.y + 50 }, { r: '#fca5a5' }),
