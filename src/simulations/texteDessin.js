@@ -76,8 +76,8 @@ export const VERRERIE = {
   entonnoir: { cat: 'separation', hauteur: 110, nom: 'Entonnoir', ratio: 0.85,
     contour: 'M2 3 L98 3 M4 3 L44 48 L44 92 L41 100 M96 3 L56 48 L56 96 L52 99',
     int: 'M7 6 L93 6 L54 49 L54 96 L44 96 L44 92 L46 49 Z', ny: [6, 96], n0: 0.3 },
-  ampoule: { cat: 'separation', hauteur: 230, nom: 'Ampoule à décanter', ratio: 0.5, ferme: 1,
-    contour: 'M42 1 L58 1 L58 7 L42 7 Z M45 7 L45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L47 84 M55 7 L55 12 C78 22 88 40 82 56 C76 68 60 72 53 78 L53 84 M38 84 L62 84 L62 89 L38 89 Z M62 86 L74 86 M48 89 L49 99 M52 89 L51 99',
+  ampoule: { cat: 'separation', hauteur: 230, nom: 'Ampoule à décanter', ratio: 0.5,
+    contour: 'M42 6 L58 6 M45 6 L45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L47 84 M55 6 L55 12 C78 22 88 40 82 56 C76 68 60 72 53 78 L53 84 M38 84 L62 84 L62 89 L38 89 Z M62 86 L74 86 M48 89 L49 99 M52 89 L51 99',
     int: 'M45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L53 78 C60 72 76 68 82 56 C88 40 78 22 55 12 Z', ny: [12, 78], n0: 0.48,
     traits: '' },
   soxhlet: { cat: 'separation', hauteur: 240, nom: 'Extracteur de Soxhlet', ratio: 0.55,
@@ -157,6 +157,9 @@ export const VERRERIE = {
   pierrePonce: { cat: 'accessoires', hauteur: 14, nom: 'Pierre ponce (grains)', ratio: 2.2,
     contour: 'M4 74 L16 38 L33 50 L30 92 L8 94 Z M38 62 L54 24 L73 42 L66 90 L42 92 Z M75 74 L87 50 L98 66 L93 95 L78 94 Z',
     sol: 'M4 74 L16 38 L33 50 L30 92 L8 94 Z M38 62 L54 24 L73 42 L66 90 L42 92 Z M75 74 L87 50 L98 66 L93 95 L78 94 Z', rdef: '#a8a29e' },
+  vegetal: { cat: 'accessoires', hauteur: 16, nom: 'Végétal broyé (lavande…)', ratio: 2.6,
+    contour: 'M4 80 Q10 40 26 34 Q22 62 4 80 Z M30 86 Q36 46 56 40 Q50 72 30 86 Z M60 82 Q70 46 92 38 Q86 70 60 82 Z M14 92 L40 92 M48 94 L80 94',
+    sol: 'M4 80 Q10 40 26 34 Q22 62 4 80 Z M30 86 Q36 46 56 40 Q50 72 30 86 Z M60 82 Q70 46 92 38 Q86 70 60 82 Z', rdef: '#65a30d' },
   elevateur: { cat: 'supports', hauteur: 50, nom: 'Support élévateur', ratio: 1.5,
     contour: 'M3 0 L97 0 L97 11 L3 11 Z M3 89 L97 89 L97 100 L3 100 Z M14 11 L86 89 M86 11 L14 89 M50 50 L98 50 M96 43 L100 43 L100 57 L96 57',
     sol: 'M3 0 L97 0 L97 11 L3 11 Z M3 89 L97 89 L97 100 L3 100 Z', rdef: '#cbd5e1' },
@@ -168,7 +171,8 @@ export const VERRERIE = {
 // Points d'emboîtement de chaque élément (boîte 100 × 100) : quand on approche un élément d'un autre, deux points compatibles se rejoignent.
 //  col (ouverture) ↔ pointe (bout qui entre dans une ouverture) ou bouchon ; fond (dessous) ↔ plateau (dessus d'un support) ; tenue (endroit tenu) ↔ pince.
 export const ANCRES = {
-  becher: [['col', 50, 8], ['fond', 50, 96]], erlenmeyer: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22]],
+  becher: [['col', 50, 8, { p: 78 }], ['col', 30, 8, { p: 78 }], ['col', 70, 8, { p: 78 }], ['fond', 50, 96], ['dedans', 50, 94]],
+  erlenmeyer: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22], ['dedans', 50, 93]],
   ballon: [['col', 50, 2, { p: 84 }], ['fond', 50, 99], ['tenue', 50, 16], ['dedans', 50, 96]],
   bicol: [['col', 50, 2, { p: 84 }], ['col', 88.8, 21.7, { r: 34, p: 78 }], ['fond', 50, 99], ['tenue', 50, 16], ['dedans', 50, 96]],
   tricol: [['col', 50, 2, { p: 84 }], ['col', 11.2, 21.7, { r: -34, p: 78 }], ['col', 88.8, 21.7, { r: 34, p: 78 }], ['fond', 50, 99], ['tenue', 50, 16], ['dedans', 50, 96]],
@@ -176,18 +180,18 @@ export const ANCRES = {
   tube: [['col', 50, 3], ['fond', 50, 98], ['tenue', 50, 25]], pissette: [['fond', 50, 98]],
   fiole: [['col', 50, 2], ['fond', 50, 96], ['tenue', 50, 15]], pipette: [['pointe', 50, 99], ['tenue', 50, 12]],
   burette: [['pointe', 50, 99], ['tenue', 50, 40], ['col', 50, 1]], eprouvette: [['col', 50, 4], ['fond', 50, 96]],
-  entonnoir: [['pointe', 50, 99], ['col', 50, 4], ['tenue', 50, 70]], ampoule: [['pointe', 50, 99], ['col', 50, 1], ['tenue', 50, 10]],
-  buchner: [['pointe', 50, 99], ['col', 50, 4]], fioleVide: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22]],
+  entonnoir: [['pointe', 50, 99], ['col', 50, 4], ['tenue', 50, 70]], ampoule: [['pointe', 50, 99], ['col', 50, 6], ['tenue', 50, 10]],
+  buchner: [['pointe', 50, 99], ['col', 50, 4]], fioleVide: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22], ['vide', 84, 19]],
   chauffeBallon: [['plateau', 50, 61.1], ['fond', 50, 99]], bunsen: [['fond', 50, 99]],
   refrigerant: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50], ['eau', 6, 77], ['eau', 94, 23]],
   refrigerantBoules: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50], ['eau', 5, 78], ['eau', 95, 22]],
   deanStark: [['pointe', 22, 100], ['col', 71, 0], ['tenue', 22, 62]], soxhlet: [['pointe', 50, 100], ['col', 50, 0], ['tenue', 50, 48]], vigreux: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]],
   coude: [['pointe', 50, 100], ['pointe', 100, 38, { r: -60, h: 1 }], ['col', 50, 0, { p: 45 }]], potence: [['pince', 92, 24], ['plateau', 26, 96]],
-  pince: [['pince', 92, 50]], agitateur: [['plateau', 50, 10], ['fond', 50, 98]], barreau: [['fond', 50, 94]],
-  thermometre: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 30]], electrode: [['pointe', 50, 99], ['tenue', 50, 25]],
-  phmetre: [['fond', 50, 96]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
+  pince: [['pince', 92, 50]], agitateur: [['plateau', 50, 10], ['fond', 50, 98]], barreau: [['fond', 50, 94], ['grain', 50, 94]],
+  thermometre: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 30]], electrode: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 25], ['prise', 50, 0]],
+  phmetre: [['fond', 50, 96], ['prise', 50, 0]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
   tubeCoude: [['pointe', 50, 100], ['pointe', 100, 10]],
-  ampouleCoulee: [['pointe', 50, 100], ['tenue', 50, 40]], pierrePonce: [['grain', 50, 90]], elevateur: [['plateau', 50, 0], ['fond', 50, 100]],
+  ampouleCoulee: [['pointe', 50, 100], ['tenue', 50, 40]], pierrePonce: [['grain', 50, 90]], vegetal: [['grain', 50, 88]], elevateur: [['plateau', 50, 0], ['fond', 50, 100]],
 };
 export const PAIRES = { col: ['pointe', 'bouchon'], pointe: ['col'], bouchon: ['col'], fond: ['plateau'], plateau: ['fond'], tenue: ['pince'], pince: ['tenue'], dedans: ['grain'], grain: ['dedans'] };
 // Points d'emboîtement d'un élément du dessin, en coordonnées du dessin (rotation et miroir compris)
@@ -240,7 +244,10 @@ function elementSur(x, W, H) {
     const rt = num(x.rot, -180, 180, 0); if (rt) o.rot = rt; return o;
   }
   Object.assign(o, { x: bx(x.x), y: by(x.y), w: num(x.w, 1, 2 * W, 10), h: num(x.h, 1, 2 * H, 10) });
-  if (x.t === 'verre') { const v = VERRERIE[x.v]; if (!v) return null; o.v = x.v; if (v.int && x.n !== undefined && x.n !== null && x.n !== '') o.n = num(x.n, 0, 1, v.n0); }
+  if (x.t === 'verre') {
+    const v = VERRERIE[x.v]; if (!v) return null; o.v = x.v; if (v.int && x.n !== undefined && x.n !== null && x.n !== '') o.n = num(x.n, 0, 1, v.n0);
+    if (v.int && couleur(x.r2) && Number(x.n2) > 0) { o.r2 = couleur(x.r2); o.n2 = num(x.n2, 0, 1, 0); }   // seconde phase (au-dessus)
+  }
   const rot = num(x.rot, -180, 180, 0); if (rot) o.rot = rot;
   if (x.fx) o.fx = 1;
   if (x.t === 'image') { if (typeof x.src !== 'string' || x.src.length > IMAGE_DESSIN_MAX + 2000 || !RE_IMAGE.test(x.src)) return null; o.src = x.src; delete o.r; delete o.p; delete o.c; delete o.e; }
@@ -463,6 +470,10 @@ export function niveauLiquide(x, v = VERRERIE[x.v]) {
 }
 // Liquide : rectangle horizontal sous la surface, découpé par l'intérieur de la pièce ; surface (ménisque) plus foncée
 function liquideSvg(x, v, id) {
+  if (x.r2 && x.n2 > 0 && !x._phase) {   // deux phases : la phase du dessus jusqu'au niveau total, puis celle du dessous par-dessus
+    const n = x.n ?? v.n0;
+    return liquideSvg({ ...x, r: x.r2, n: Math.min(1, n + x.n2), _phase: 1 }, v, `${id}h`) + liquideSvg({ ...x, _phase: 2 }, v, `${id}b`);
+  }
   const coul = x.r || '', n = x.n ?? v.n0;
   if (!v.int || !coul || !(n > 0)) return '';
   if (v.fixe) {   // colonne d'un thermomètre : elle suit l'instrument

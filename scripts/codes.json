@@ -3924,5 +3924,10 @@
  "34:dsimple-montage": "SAPP951",
  "34:dist-montage-fractionnee": "SAPP952",
  "34:stlsyn-montage-coulee": "SAPP953",
- "34:est-montage-deanstark": "SAPP954"
+ "34:est-montage-deanstark": "SAPP954",
+ "34:extrsolv-montage-ampoule": "SAPP955",
+ "34:recrist-montage-filtration": "SAPP956",
+ "34:dist-montage-hydro": "SAPP957",
+ "34:ab-montage-titrage": "SAPP958",
+ "34:titph-montage": "SAPP959"
 }

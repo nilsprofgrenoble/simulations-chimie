@@ -397,4 +397,313 @@ const deanStark = {
   }),
 };
 
-export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark];
+// ════════════ lot 2 ════════════
+const AQ = '#bfdbfe', ORG = '#fde68a';
+const regleAgite = (rec) => [
+  R('agitateur', A => A.sur(rec, 'agitateur', 'fond', 'plateau'), [
+    'Comment le mélange reste-t-il homogène pendant les ajouts ?',
+    `Le ${rec === 'becher' ? 'bécher' : 'récipient'} se pose sur un agitateur magnétique.`,
+    `Posez le ${rec === 'becher' ? 'bécher' : 'récipient'} sur le plateau de l’agitateur magnétique.`], A => A.P(rec).map(p => p.uid)),
+  R('barreau', A => A.sur('barreau', rec, 'grain', 'dedans'), [
+    'Qu’est-ce qui fait tourner le liquide au-dessus de l’agitateur ?',
+    `Il manque le barreau aimanté, au fond du ${rec === 'becher' ? 'bécher' : 'récipient'}.`,
+    `Faites glisser le barreau aimanté jusqu’au fond du ${rec === 'becher' ? 'bécher' : 'récipient'}.`], A => A.P('barreau').map(p => p.uid)),
+];
+const regleBurette = rec => [
+  regleIntrus('eprouvette', [
+    'Peut-on verser un volume mesuré au dixième de millilitre, goutte à goutte, avec une éprouvette ?',
+    'L’éprouvette graduée n’est ni assez précise ni réglable goutte à goutte : on utilise une burette graduée.',
+    'Retirez l’éprouvette graduée et prenez la burette.']),
+  R('burette', A => A.a('burette'), ['Avec quoi verse-t-on la solution titrante ?', 'Il manque la burette graduée.', 'Ajoutez la burette graduée.']),
+  R('tenu', A => A.tenu('burette'), [
+    'Qu’est-ce qui maintient la burette verticale ?',
+    'La burette est tenue verticalement par une pince fixée à une potence.',
+    'Approchez la potence du haut de la burette : sa pince s’y fixe.'], A => A.P('burette').map(p => p.uid)),
+  R('sous', A => A.sur('burette', rec, 'pointe', 'col'), [
+    'Où tombent les gouttes de solution titrante ?',
+    `La pointe de la burette doit arriver juste au-dessus du ${rec === 'becher' ? 'bécher' : 'col de l’erlenmeyer'}.`,
+    `Placez le ${rec === 'becher' ? 'bécher' : 'l’erlenmeyer'} sous la pointe de la burette (ou la burette au-dessus).`], A => [...A.P('burette'), ...A.P(rec)].map(p => p.uid)),
+];
+
+// ── 6. 1STL : extraction, décantation dans l'ampoule ──
+const ampoule = {
+  id: 'extrsolv-montage-ampoule', domaine: 'Extraire une espèce : quel solvant ?', niveau: 1, montage: true,
+  titre: 'Construire et légender le montage de décantation (ampoule à décanter)',
+  construire: () => ({
+    enonce: 'On a agité dans une ampoule à décanter une solution aqueuse et du cyclohexane (densité 0,78), puis on a laissé décanter. On veut maintenant soutirer la phase du bas dans un bécher.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Assemblez le montage qui permet de soutirer la phase du bas. Attention : certaines pièces ne servent pas.',
+        aide: 'L’ampoule doit être tenue, robinet en bas, au-dessus d’un récipient de recueil ; pensez à ce qui laisse entrer l’air quand le liquide s’écoule.',
+        pieces: [['ampoule', { r: AQ, n: 0.3, r2: ORG, n2: 0.3 }], ['ampouleCoulee', { r: AQ, n: 0.5 }], ['potence'], ['becher'], ['bouchon'], ['entonnoir'], ['chauffeBallon']],
+        regles: [
+          regleIntrus('ampouleCoulee', [
+            'L’ampoule de coulée sert à ajouter un réactif : est-ce la bonne verrerie pour séparer deux phases ?',
+            'Pour séparer deux liquides non miscibles, on utilise l’ampoule à décanter (forme de poire, robinet en bas).',
+            'Retirez l’ampoule de coulée.']),
+          R('ampoule', A => A.a('ampoule'), ['Dans quelle verrerie les deux phases se séparent-elles ?', 'Il manque l’ampoule à décanter.', 'Ajoutez l’ampoule à décanter.']),
+          R('tenu', A => A.tenu('ampoule'), [
+            'Qu’est-ce qui maintient l’ampoule pendant que le liquide s’écoule ?',
+            'L’ampoule à décanter est tenue par une pince (ou posée dans un anneau) fixée à une potence.',
+            'Approchez la potence du col de l’ampoule : sa pince s’y fixe.'], A => A.P('ampoule').map(p => p.uid)),
+          R('recueil', A => A.sur('ampoule', 'becher', 'pointe', 'col'), [
+            'Où recueille-t-on la phase du bas ?',
+            'Un bécher, posé sous la douille de l’ampoule, recueille la phase soutirée.',
+            'Placez le bécher sous la pointe de l’ampoule.'], A => [...A.P('ampoule'), ...A.P('becher')].map(p => p.uid)),
+          R('bouchon', A => !A.sur('bouchon', 'ampoule', 'bouchon', 'col'), [
+            'Le liquide peut-il s’écouler si l’air ne peut pas entrer par le haut ?',
+            'Pour soutirer, on retire le bouchon : sinon une dépression se crée dans l’ampoule et le liquide coule mal, voire plus du tout.',
+            'Retirez le bouchon du haut de l’ampoule.'], A => A.P('bouchon').map(p => p.uid)),
+          regleIntrus('entonnoir', ['Doit-on filtrer quelque chose ici ?', 'L’entonnoir ne sert pas : on ne filtre pas, on sépare deux phases liquides.', 'Retirez l’entonnoir.']),
+          regleIntrus('chauffeBallon', ['Faut-il chauffer pour séparer deux phases ?', 'Pas de chauffage : la séparation se fait par simple décantation, à froid.', 'Retirez le chauffe-ballon.']),
+          regleAir,
+        ],
+        reference: [['becher', {}, ['banc', 320]], ['ampoule', { r: AQ, n: 0.3, r2: ORG, n2: 0.3 }, ['sur', 'becher', 'pointe', 'col']], ['potence', {}, ['potence', 'ampoule']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'La phase la moins dense flotte au-dessus de l’autre.',
+        legendes: [
+          { id: 'amp', txt: 'Ampoule à décanter', cible: 'ampoule' }, { id: 'org', txt: 'Phase organique (cyclohexane)', cible: 'phaseHaut' },
+          { id: 'aq', txt: 'Phase aqueuse', cible: 'phaseBas' }, { id: 'bec', txt: 'Bécher', cible: 'becher' }, { id: 'pot', txt: 'Potence', cible: 'potence' },
+          { id: 'x1', txt: 'Ampoule de coulée', cible: null }, { id: 'x2', txt: 'Phase solide', cible: null },
+        ],
+        expl: 'Le cyclohexane (densité 0,78) est moins dense que la solution aqueuse : la phase organique est au-dessus, la phase aqueuse en dessous. On soutire la phase du bas dans le bécher, bouchon retiré.',
+      },
+      {
+        id: 'phases', titre: 'Quelle phase en bas ?', q: 'Pourquoi la phase aqueuse se trouve-t-elle en bas de l’ampoule ?',
+        aide: 'Comparez les densités.',
+        o: [
+          V('Elle est plus dense que le cyclohexane (densité 1,0 environ contre 0,78)', 'Deux liquides non miscibles se superposent : le plus dense en bas.'),
+          F('Elle est plus abondante que la phase organique', 'Le volume ne décide pas de la position : seule la densité compte.'),
+          F('L’eau est toujours en bas d’une ampoule à décanter', 'Pas toujours : avec le dichlorométhane (densité 1,33), la phase organique est en bas.'),
+        ],
+      },
+    ],
+    retenir: ['Décantation : ampoule à décanter tenue par une potence, bécher sous la douille, bouchon retiré pour soutirer.', 'La phase la plus dense est en bas ; on la soutire par le robinet.'],
+  }),
+};
+
+// ── 7. 1STL : filtration sous vide (recristallisation) ──
+const filtration = {
+  id: 'recrist-montage-filtration', domaine: 'Recristalliser un solide', niveau: 1, montage: true,
+  titre: 'Construire le montage de filtration sous vide',
+  construire: () => ({
+    enonce: 'Après une recristallisation, on récupère les cristaux d’acide benzoïque en les séparant de l’eau froide par une filtration sous vide, puis on les lave à l’eau glacée.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Assemblez le montage de filtration sous vide. Attention : certaines pièces ne servent pas.',
+        aide: 'Le filtre est posé sur une fiole à paroi épaisse, dont la tubulure latérale est reliée à une trompe à eau.',
+        pieces: [['fioleVide', { r: '#e0f2fe', n: 0.12 }], ['buchner'], ['vide'], ['potence'], ['erlenmeyer'], ['entonnoir'], ['becher']],
+        regles: [
+          regleIntrus('erlenmeyer', [
+            'Un erlenmeyer peut-il être relié à une trompe à eau et supporter le vide ?',
+            'L’erlenmeyer n’a pas de tubulure latérale et sa paroi mince pourrait imploser : on utilise une fiole à vide.',
+            'Retirez l’erlenmeyer et prenez la fiole à vide.']),
+          R('fiole', A => A.a('fioleVide'), ['Dans quoi le filtrat est-il recueilli ?', 'Il manque la fiole à vide (paroi épaisse, tubulure latérale).', 'Ajoutez la fiole à vide.']),
+          regleIntrus('entonnoir', [
+            'Un entonnoir simple permet-il d’aspirer et d’essorer les cristaux ?',
+            'L’entonnoir simple sert à une filtration par gravité, lente : ici on utilise un entonnoir Büchner.',
+            'Retirez l’entonnoir simple.']),
+          R('buchner', A => A.sur('buchner', 'fioleVide', 'pointe', 'col'), [
+            'Où pose-t-on le filtre ?',
+            'L’entonnoir Büchner (papier filtre sur la plaque perforée) se place sur le col de la fiole à vide.',
+            'Emboîtez la douille du Büchner dans le col de la fiole à vide.'], A => A.P('buchner').map(p => p.uid)),
+          R('vide', A => A.branche('vide', 'fioleVide'), [
+            'Qu’est-ce qui aspire le liquide à travers le filtre ?',
+            'Il faut relier la tubulure latérale de la fiole à une trompe à eau par un tuyau à vide.',
+            'Approchez le bout du tuyau à vide (l’anneau) de la tubulure latérale de la fiole.'], A => [...A.P('vide'), ...A.P('fioleVide')].map(p => p.uid)),
+          R('tenu', A => A.tenu('fioleVide'), [
+            'La fiole est-elle à l’abri d’un basculement pendant l’aspiration ?',
+            'La fiole à vide est maintenue par une pince fixée à une potence.',
+            'Approchez la potence du col de la fiole à vide.'], A => A.P('fioleVide').map(p => p.uid)),
+          regleIntrus('becher', ['Le bécher fait-il partie du montage ?', 'Le bécher ne sert pas ici : le filtrat est recueilli dans la fiole à vide.', 'Retirez le bécher.']),
+          regleAir,
+        ],
+        reference: [['fioleVide', { r: '#e0f2fe', n: 0.12 }, ['banc', 300]], ['buchner', {}, ['sur', 'fioleVide', 'pointe', 'col']], ['vide', {}, ['port', 'fioleVide', 'vide']], ['potence', {}, ['potence', 'fioleVide']]],
+      },
+      {
+        id: 'trompe', titre: 'Pourquoi aspirer ?', q: 'Quel est l’intérêt de relier la fiole à une trompe à eau ?',
+        aide: 'Comparez avec une filtration par simple gravité.',
+        o: [
+          V('L’aspiration fait passer le liquide beaucoup plus vite à travers le filtre et essore les cristaux', 'Les cristaux sont plus secs et la filtration plus rapide qu’avec un entonnoir simple.'),
+          F('Elle refroidit le mélange pour faire cristalliser le produit', 'La cristallisation a eu lieu avant, dans le bain d’eau glacée ; la trompe n’agit que sur l’écoulement.'),
+          F('Elle dissout les impuretés restées sur le filtre', 'L’aspiration ne dissout rien : ce sont les lavages qui entraînent les impuretés.'),
+        ],
+      },
+      {
+        id: 'lavage', titre: 'Le lavage', q: 'Pourquoi lave-t-on les cristaux avec de l’eau glacée, en petite quantité ?',
+        aide: 'Pensez à la solubilité de l’acide benzoïque en fonction de la température.',
+        o: [
+          V('À froid, l’acide benzoïque est très peu soluble : on entraîne les impuretés sans redissoudre le produit', 'Une eau tiède ou un grand volume ferait perdre une partie des cristaux, donc du rendement.'),
+          F('L’eau glacée fait grossir les cristaux', 'La taille des cristaux se décide pendant le refroidissement lent, pas au lavage.'),
+          F('Pour que la trompe aspire mieux', 'La température de l’eau de lavage ne change pas l’efficacité de la trompe.'),
+        ],
+      },
+    ],
+    retenir: ['Filtration sous vide : entonnoir Büchner (papier filtre) sur une fiole à vide tenue par une potence, tubulure reliée à une trompe à eau.', 'On lave les cristaux à l’eau glacée, en petite quantité, pour ne pas les redissoudre.'],
+  }),
+};
+
+// ── 8. TSTL : hydrodistillation ──
+const hydro = {
+  id: 'dist-montage-hydro', domaine: 'Distillation', niveau: 2, montage: true,
+  titre: 'Construire et légender le montage d’hydrodistillation',
+  construire: () => ({
+    enonce: 'On extrait l’huile essentielle de lavande par hydrodistillation : les fleurs sont chauffées dans l’eau. La vapeur d’eau entraîne l’huile essentielle, qui est non miscible à l’eau et moins dense qu’elle. On recueille le distillat dans un erlenmeyer.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage d’hydrodistillation. Attention : certaines pièces ne servent pas.',
+        aide: 'C’est un montage de distillation simple, dont le ballon contient de l’eau et la plante.',
+        pieces: [['ballon', { r: '#dbeafe', n: 0.45 }], ['vegetal'], ['pierrePonce'], ['chauffeBallon'], ['elevateur', {}, 2], ['coude'], ['thermometre'], ['refrigerant'], ['erlenmeyer', { r: '#e0f2fe', n: 0.16, r2: ORG, n2: 0.07 }], ['vigreux'], ['ampouleCoulee', { r: AQ, n: 0.5 }], ['potence', {}, 2], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Dans quel récipient chauffe-t-on l’eau et la plante ?', 'Il manque le ballon à fond rond.', 'Ajoutez le ballon et posez-le dans le chauffe-ballon.']),
+          regleChauffage(),
+          R('plante', A => A.sur('vegetal', 'ballon', 'grain', 'dedans'), [
+            'D’où vient l’huile essentielle ?',
+            'Les fleurs de lavande sont placées dans le ballon, avec l’eau.',
+            'Faites glisser le végétal broyé au fond du ballon.'], A => A.P('vegetal').map(p => p.uid)),
+          regleIntrus('vigreux', ['A-t-on deux liquides miscibles aux températures d’ébullition proches à séparer ?', 'La colonne de Vigreux ne sert pas : l’huile et l’eau, non miscibles, se séparent ensuite par décantation.', 'Retirez la colonne de Vigreux.']),
+          regleIntrus('ampouleCoulee', ['Ajoute-t-on un réactif pendant le chauffage ?', 'L’ampoule de coulée ne sert pas ici.', 'Retirez l’ampoule de coulée.']),
+          regleTete('ballon'), regleThermo, regleRefriDist, regleRecueil, reglePonce(), regleTenusDist, regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 210]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: '#dbeafe', n: 0.45 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
+          ['vegetal', {}, ['sur', 'ballon', 'grain', 'dedans']], ['pierrePonce', {}, ['sur', 'ballon', 'grain', 'dedans']], ['coude', {}, ['sur', 'ballon', 'pointe', 'col']],
+          ['thermometre', {}, ['sur', 'coude', 'pointe', 'col']], ['refrigerant', {}, ['sur', 'coude', 'col', 'pointe', 1]],
+          ['erlenmeyer', { r: '#e0f2fe', n: 0.16, r2: ORG, n2: 0.07 }, ['sur', 'refrigerant', 'col', 'pointe']], ['elevateur', {}, ['elevateur', 'erlenmeyer']],
+          ['potence', {}, ['potence', 'ballon']], ['potence', {}, ['potence', 'refrigerant']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Une étiquette ne sert pas.',
+        aide: 'Dans le distillat, le liquide le moins dense flotte au-dessus.',
+        legendes: [
+          { id: 'ballon', txt: 'Ballon (eau + lavande)', cible: 'ballon' }, { id: 'tete', txt: 'Tête de distillation', cible: 'coude' },
+          { id: 'refri', txt: 'Réfrigérant droit', cible: 'refrigerant' }, { id: 'huile', txt: 'Huile essentielle', cible: 'phaseHaut' },
+          { id: 'eau', txt: 'Eau (phase aqueuse)', cible: 'phaseBas' }, { id: 'chauffe', txt: 'Chauffe-ballon', cible: 'chauffeBallon' },
+          { id: 'x1', txt: 'Colonne de Vigreux', cible: null },
+        ],
+        expl: 'La vapeur d’eau entraîne l’huile essentielle ; le distillat se sépare en deux phases : l’huile essentielle, moins dense, au-dessus de l’eau.',
+      },
+      {
+        id: 'principe', titre: 'Le principe', q: 'Pourquoi entraîner l’huile essentielle par la vapeur d’eau plutôt que la distiller seule ?',
+        aide: 'Les constituants des huiles essentielles bouillent bien au-dessus de 100 °C et se dégradent à haute température.',
+        o: [
+          V('Entraînée par la vapeur d’eau, elle distille vers 100 °C, bien en dessous de sa propre température d’ébullition : elle n’est pas dégradée', 'Deux liquides non miscibles bouillent ensemble à une température inférieure à celle de chacun d’eux.'),
+          F('L’eau dissout l’huile essentielle et l’emporte en solution', 'L’huile est non miscible à l’eau : elle n’y est pas dissoute, elle forme une phase à part.'),
+          F('L’eau sert seulement à éviter que les fleurs brûlent', 'Elle évite aussi la surchauffe, mais surtout c’est sa vapeur qui entraîne l’huile essentielle.'),
+        ],
+      },
+    ],
+    retenir: ['Hydrodistillation : montage de distillation simple, ballon contenant l’eau et la plante.', 'La vapeur d’eau entraîne l’huile essentielle vers 100 °C ; le distillat décante en deux phases.'],
+  }),
+};
+
+// ── 9. TSTL : titrage colorimétrique ──
+const titrageColo = {
+  id: 'ab-montage-titrage', domaine: 'Acides et bases', niveau: 1, montage: true,
+  titre: 'Construire et légender le montage d’un titrage colorimétrique',
+  construire: () => ({
+    enonce: 'On titre 10,0 mL de vinaigre dilué, prélevés à la pipette jaugée, par une solution d’hydroxyde de sodium, en présence de quelques gouttes de phénolphtaléine.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Assemblez le montage du titrage. Attention : certaines pièces ne servent pas.',
+        aide: 'La solution titrante est versée goutte à goutte, au-dessus de la solution titrée qu’on agite en continu.',
+        pieces: [['burette', { r: '#e0f2fe', n: 0.85 }], ['eprouvette', { r: '#e0f2fe', n: 0.6 }], ['erlenmeyer', { r: '#f1f5f9', n: 0.3 }], ['agitateur'], ['barreau'], ['potence'], ['pipette', { r: '#f1f5f9', n: 0.6 }], ['chauffeBallon']],
+        regles: [
+          ...regleBurette('erlenmeyer'),
+          ...regleAgite('erlenmeyer'),
+          regleIntrus('pipette', ['La pipette jaugée intervient-elle pendant le titrage ?', 'La pipette jaugée sert avant : à prélever les 10,0 mL de vinaigre. Elle ne fait pas partie du montage.', 'Retirez la pipette jaugée.']),
+          regleIntrus('chauffeBallon', ['Faut-il chauffer pour titrer ?', 'Pas de chauffage : le titrage se fait à température ambiante.', 'Retirez le chauffe-ballon.']),
+          regleAir,
+        ],
+        reference: [['agitateur', {}, ['banc', 320]], ['erlenmeyer', { r: '#f1f5f9', n: 0.3 }, ['sur', 'agitateur', 'fond', 'plateau']], ['barreau', {}, ['sur', 'erlenmeyer', 'grain', 'dedans']],
+          ['burette', { r: '#e0f2fe', n: 0.85 }, ['sur', 'erlenmeyer', 'pointe', 'col']], ['potence', {}, ['potence', 'burette']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'La solution titrante est dans la burette ; la solution titrée, avec l’indicateur, est dans l’erlenmeyer.',
+        legendes: [
+          { id: 'bu', txt: 'Burette graduée (solution titrante)', cible: 'burette' }, { id: 'er', txt: 'Erlenmeyer (solution titrée + indicateur)', cible: 'erlenmeyer' },
+          { id: 'ag', txt: 'Agitateur magnétique', cible: 'agitateur' }, { id: 'ba', txt: 'Barreau aimanté', cible: 'barreau' }, { id: 'po', txt: 'Potence', cible: 'potence' },
+          { id: 'x1', txt: 'Éprouvette graduée', cible: null }, { id: 'x2', txt: 'Pipette jaugée', cible: null },
+        ],
+        expl: 'La burette graduée, tenue par la potence, contient la solution titrante (hydroxyde de sodium) ; l’erlenmeyer contient le vinaigre et la phénolphtaléine, agités par le barreau aimanté sur l’agitateur magnétique.',
+      },
+      {
+        id: 'equivalence', titre: 'Repérer l’équivalence', q: 'Quand arrête-t-on l’ajout de la solution d’hydroxyde de sodium ?',
+        aide: 'La phénolphtaléine est incolore en milieu acide, rose en milieu basique.',
+        o: [
+          V('Dès que la teinte rose persiste après agitation : l’équivalence est atteinte, on lit le volume versé', 'Une goutte de soude en excès suffit à faire virer la phénolphtaléine : c’est le repère de l’équivalence.'),
+          F('Quand la solution devient franchement rouge', 'On dépasserait largement l’équivalence : on s’arrête au premier virage persistant.'),
+          F('Quand la burette est vide', 'Le volume versé n’a de sens qu’à l’équivalence, repérée par le changement de couleur.'),
+        ],
+      },
+    ],
+    retenir: ['Titrage colorimétrique : burette graduée tenue par une potence, au-dessus d’un erlenmeyer posé sur un agitateur magnétique (barreau aimanté).', 'L’équivalence est repérée par le changement de couleur persistant de l’indicateur.'],
+  }),
+};
+
+// ── 10. TG : titrage pH-métrique ──
+const titragePh = {
+  id: 'titph-montage', domaine: 'Titrage pH-métrique', niveau: 1, montage: true,
+  titre: 'Construire et légender le montage d’un titrage pH-métrique',
+  construire: () => ({
+    enonce: 'On titre 20,0 mL d’une solution d’acide éthanoïque par une solution d’hydroxyde de sodium en relevant le pH après chaque ajout, pour tracer la courbe pH = f(V).',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Assemblez le montage du titrage pH-métrique. Attention : certaines pièces ne servent pas.',
+        aide: 'Il faut à la fois verser, agiter et mesurer le pH dans le même récipient : choisissez-le assez large.',
+        pieces: [['burette', { r: '#e0f2fe', n: 0.85 }], ['becher', { r: '#f1f5f9', n: 0.42 }], ['erlenmeyer', { r: '#f1f5f9', n: 0.3 }], ['electrode'], ['cable'], ['phmetre'], ['agitateur'], ['barreau'], ['potence'], ['eprouvette', { r: '#e0f2fe', n: 0.6 }], ['thermometre']],
+        regles: [
+          regleIntrus('erlenmeyer', [
+            'Peut-on faire entrer à la fois la burette et l’électrode dans le col d’un erlenmeyer ?',
+            'Le col de l’erlenmeyer est trop étroit pour la burette et l’électrode : on titre dans un bécher.',
+            'Retirez l’erlenmeyer et prenez un bécher.']),
+          R('becher', A => A.a('becher'), ['Dans quel récipient titre-t-on ?', 'Il manque le bécher.', 'Ajoutez le bécher et posez-le sur l’agitateur.']),
+          ...regleBurette('becher'),
+          R('electrode', A => A.sur('electrode', 'becher', 'pointe', 'col'), [
+            'Comment mesure-t-on le pH de la solution pendant le titrage ?',
+            'L’électrode de pH plonge dans la solution du bécher, à côté de la burette.',
+            'Faites glisser l’électrode dans le bécher, sur le côté.'], A => A.P('electrode').map(p => p.uid)),
+          R('cable', A => A.branche('cable', 'electrode') && A.a('phmetre'), [
+            'Où lit-on la valeur du pH ?',
+            'L’électrode est reliée par son câble au pH-mètre, posé sur la paillasse.',
+            'Ajoutez le pH-mètre, puis approchez le bout du câble du haut de l’électrode.'], A => [...A.P('cable'), ...A.P('electrode')].map(p => p.uid)),
+          ...regleAgite('becher'),
+          regleIntrus('thermometre', ['Faut-il un thermomètre pour suivre ce titrage ?', 'Le thermomètre ne sert pas : on suit le pH, mesuré par l’électrode.', 'Retirez le thermomètre.']),
+          regleAir,
+        ],
+        reference: [['agitateur', {}, ['banc', 250]], ['becher', { r: '#f1f5f9', n: 0.42 }, ['sur', 'agitateur', 'fond', 'plateau']], ['barreau', {}, ['sur', 'becher', 'grain', 'dedans']],
+          ['burette', { r: '#e0f2fe', n: 0.85 }, ['sur', 'becher', 'pointe', 'col', 2]], ['electrode', {}, ['sur', 'becher', 'pointe', 'col', 1]],
+          ['phmetre', {}, ['banc', 470]], ['cable', {}, ['port', 'electrode', 'prise']], ['potence', {}, ['potence', 'burette']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'L’électrode plonge dans la solution ; elle est reliée à l’appareil qui affiche le pH.',
+        legendes: [
+          { id: 'bu', txt: 'Burette graduée (solution titrante)', cible: 'burette' }, { id: 'be', txt: 'Bécher (solution titrée)', cible: 'becher' },
+          { id: 'el', txt: 'Électrode de pH', cible: 'electrode' }, { id: 'ph', txt: 'pH-mètre', cible: 'phmetre' },
+          { id: 'ag', txt: 'Agitateur magnétique', cible: 'agitateur' }, { id: 'ba', txt: 'Barreau aimanté', cible: 'barreau' },
+          { id: 'x1', txt: 'Thermomètre', cible: null }, { id: 'x2', txt: 'Erlenmeyer', cible: null },
+        ],
+        expl: 'La burette verse la solution titrante dans le bécher agité ; l’électrode de pH, reliée au pH-mètre, mesure le pH après chaque ajout.',
+      },
+      {
+        id: 'lecture', titre: 'Lire le pH', q: 'Pourquoi attend-on, en agitant, que la valeur se stabilise avant de lire le pH ?',
+        aide: 'Juste après un ajout, le mélange n’est pas encore uniforme.',
+        o: [
+          V('Pour que le mélange soit homogène et que la transformation soit terminée : la valeur lue est alors celle de toute la solution', 'Sans attendre, on lirait le pH d’une zone mal mélangée, près de l’arrivée de la solution titrante.'),
+          F('Pour laisser l’électrode refroidir', 'L’électrode ne chauffe pas ; on attend que la solution soit homogène.'),
+          F('Pour que le barreau aimanté s’arrête', 'On agite en continu : c’est l’agitation qui rend le mélange homogène.'),
+        ],
+      },
+    ],
+    retenir: ['Titrage pH-métrique : burette tenue par une potence au-dessus d’un bécher agité ; électrode de pH dans la solution, reliée au pH-mètre.', 'On relève le pH après chaque ajout, une fois la valeur stable, pour tracer pH = f(V).'],
+  }),
+};
+
+export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark, ampoule, filtration, hydro, titrageColo, titragePh];

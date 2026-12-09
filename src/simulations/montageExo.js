@@ -11,28 +11,33 @@ import { VERRERIE, ancresMonde, elementSvg, POTENCE } from './texteDessin.js';
 export const LARG = 640, HAUT = 600, BANC = 556;      // zone de travail ; BANC : dessus de la paillasse
 export const TAILLES = {
   ballon: 122, bicol: 120, tricol: 120, becher: 108, erlenmeyer: 110, chauffeBallon: 72, bunsen: 120, elevateur: 44,
-  refrigerant: 228, refrigerantBoules: 175, deanStark: 150, soxhlet: 180, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
+  refrigerant: 228, burette: 300, electrode: 150, phmetre: 80, agitateur: 50, barreau: 11, fioleVide: 150, buchner: 84, entonnoir: 90, eprouvette: 170, pipette: 220, vegetal: 16, refrigerantBoules: 175, deanStark: 150, soxhlet: 180, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
 };
 export const NOMS = {
   ballon: 'Ballon à fond rond', bicol: 'Ballon bicol', tricol: 'Ballon tricol', becher: 'Bécher', erlenmeyer: 'Erlenmeyer', chauffeBallon: 'Chauffe-ballon',
   bunsen: 'Bec Bunsen', elevateur: 'Support élévateur', refrigerant: 'Réfrigérant à eau', vigreux: 'Colonne de Vigreux', coude: 'Tête de distillation',
   thermometre: 'Thermomètre', ampoule: 'Ampoule à décanter', ampouleCoulee: 'Ampoule de coulée', bouchon: 'Bouchon', pierrePonce: 'Pierre ponce',
-  potence: 'Potence avec pince', refrigerantBoules: 'Réfrigérant à boules', deanStark: 'Appareil de Dean-Stark', soxhlet: 'Extracteur de Soxhlet', eauIn: 'Arrivée d’eau froide (robinet)', eauOut: 'Sortie d’eau (vers l’évier)',
+  potence: 'Potence avec pince', vide: 'Tuyau à vide (vers la trompe à eau)', cable: 'Câble de l’électrode', vegetal: 'Végétal broyé (lavande)', electrode: 'Électrode de pH', phmetre: 'pH-mètre', agitateur: 'Agitateur magnétique', barreau: 'Barreau aimanté', burette: 'Burette graduée', pipette: 'Pipette jaugée', eprouvette: 'Éprouvette graduée', fioleVide: 'Fiole à vide', buchner: 'Entonnoir Büchner', entonnoir: 'Entonnoir', refrigerantBoules: 'Réfrigérant à boules', deanStark: 'Appareil de Dean-Stark', soxhlet: 'Extracteur de Soxhlet', eauIn: 'Arrivée d’eau froide (robinet)', eauOut: 'Sortie d’eau (vers l’évier)',
 };
 const RECEPTEURS = new Set(['erlenmeyer', 'becher', 'eprouvette', 'fiole']);   // un récipient de recueil n'emporte pas ce qui coule dedans
-const TENABLES = new Set(['ballon', 'bicol', 'tricol', 'refrigerant', 'refrigerantBoules', 'soxhlet', 'vigreux', 'erlenmeyer', 'ampoule', 'ampouleCoulee', 'burette']);
-const COUCHE = { potence: 0, elevateur: 1, eauIn: 5, eauOut: 5, chauffeBallon: 3, bunsen: 3, pierrePonce: 6, bouchon: 6, thermometre: 5 };
+const TENABLES = new Set(['ballon', 'bicol', 'tricol', 'refrigerant', 'refrigerantBoules', 'soxhlet', 'fioleVide', 'electrode', 'vigreux', 'erlenmeyer', 'ampoule', 'ampouleCoulee', 'burette']);
+const COUCHE = { potence: 0, elevateur: 1, eauIn: 5, eauOut: 5, vide: 5, cable: 5, vegetal: 6, barreau: 6, chauffeBallon: 3, bunsen: 3, pierrePonce: 6, bouchon: 6, thermometre: 5 };
 export const couche = p => COUCHE[p.v] ?? 4;
-export const estTuyau = p => p.v === 'eauIn' || p.v === 'eauOut';
+// Tuyaux et câbles : un bout se branche sur un point (port) d'une pièce, l'autre part vers l'extérieur (étiquette)
+export const TUYAUX = {
+  eauIn: { port: 'eau', bout: 'robinet', c: '#475569', r: '#bae6fd', e: 2.4 }, eauOut: { port: 'eau', bout: 'évier', c: '#475569', r: '#dbeafe', e: 2.4 },
+  vide: { port: 'vide', bout: 'trompe à eau', c: '#7f1d1d', r: '#fca5a5', e: 2.6 }, cable: { port: 'prise', bout: 'pH-mètre', c: '#111827', r: '#334155', e: 1.2, vers: 'phmetre' },
+};
+export const estTuyau = p => !!TUYAUX[p.v];
 const rad = d => d * Math.PI / 180;
 const r1 = v => Math.round(v * 10) / 10;
 
 // ── création ──
 export function creerPiece(v, uid, opt = {}) {
-  if (v === 'eauIn' || v === 'eauOut') return { uid, v, x1: 0, y1: 0, x2: 70, y2: 60, qx: 40, qy: 50, liens: [] };
+  if (TUYAUX[v]) return { uid, v, x1: 0, y1: 0, x2: 70, y2: 60, qx: 40, qy: 50, liens: [] };
   const d = VERRERIE[v], h = opt.h || TAILLES[v] || d.hauteur;
   const p = { uid, v, x: 0, y: 0, w: r1(h * d.ratio), h, rot: 0, liens: [] };
-  if (d.int && opt.r) { p.r = opt.r; p.n = opt.n ?? d.n0; } else if (d.sol) p.r = d.rdef;
+  if (d.int && opt.r) { p.r = opt.r; p.n = opt.n ?? d.n0; if (opt.r2) { p.r2 = opt.r2; p.n2 = opt.n2 || 0.2; } } else if (d.sol) p.r = d.rdef;
   if (v === 'thermometre') { p.r = '#dc2626'; p.n = 0.4; }
   return p;
 }
@@ -100,7 +105,7 @@ export function detacher(pieces, S) {
 // ── accroches ──
 const PAIRES_EXO = { col: ['pointe', 'bouchon'], pointe: ['col'], bouchon: ['col'], fond: ['plateau'], plateau: ['fond'], tenue: ['pince'], pince: ['tenue'], dedans: ['grain'], grain: ['dedans'], bout: ['eau'], eau: ['bout'] };
 // Qui est l'enfant dans la paire (mon point m) ↔ (point b d'une autre pièce) ? true : c'est moi
-const HOTES = new Set(['col', 'plateau', 'pince', 'dedans', 'eau']);
+const HOTES = new Set(['col', 'plateau', 'pince', 'dedans', 'eau', 'vide', 'prise']);
 function moiEnfant(m, b) {
   if (m.k === 'col' && b.k === 'pointe') return !!b.o.h;          // le bras latéral d'une tête de distillation porte le réfrigérant
   if (m.k === 'pointe' && b.k === 'col') return !m.o.h;
@@ -143,7 +148,7 @@ function candidats(pieces, p, S) {
     for (const o of pieces) {
       if (S.has(o.uid) || estTuyau(o)) continue;
       for (const b of ancres(o)) {
-        if (!(PAIRES_EXO[m.k] || []).includes(b.k) || m.k === 'eau') continue;
+        if (!(PAIRES_EXO[m.k] || []).includes(b.k) || ['eau', 'vide', 'prise'].includes(m.k)) continue;
         if (b.k === 'pince' || m.k === 'pince') continue;                 // la potence a sa propre règle
         out.push({ a: m.n, hote: o.uid, b: b.n, d: Math.hypot(b.x - m.x, b.y - m.y) });
       }
@@ -158,7 +163,8 @@ export function chercherAccroche(pieces, uid, seuil = 42, S = groupe(pieces, uid
   if (p.v === 'elevateur') return accrocheElevateur(pieces, p, S);
   if (estTuyau(p)) {
     let mieux = null;
-    for (const o of pieces) if (!S.has(o.uid)) for (const b of ancres(o)) if (b.k === 'eau') {
+    const port = TUYAUX[p.v].port;
+    for (const o of pieces) if (!S.has(o.uid) && o.v !== TUYAUX[p.v].vers) for (const b of ancres(o)) if (b.k === port) {
       const d = Math.min(Math.hypot(b.x - p.x1, b.y - p.y1), Math.hypot(b.x - p.x2, b.y - p.y2) + 6);   // l'un ou l'autre bout
       if (d < seuil * 1.6 && (!mieux || d < mieux.d) && !pieces.some(t => t.uid !== p.uid && estTuyau(t) && t.liens.some(l => l.h === o.uid && l.b === b.n))) mieux = { d, hote: o.uid, b: b.n, x: b.x, y: b.y, type: 'tuyau' };
     }
@@ -272,6 +278,19 @@ export function accrocher(pieces, uid, acc, S = groupe(pieces, uid)) {
     }
     return l;
   }
+  if (acc.type === 'tuyau' && TUYAUX[p.v].port !== 'eau') {
+    const o = parUid(pieces, acc.hote), b = ancres(o)[acc.b], T = TUYAUX[p.v];
+    const dest = T.vers ? pieces.find(x => x.v === T.vers) : null, arrivee = dest ? ancres(dest).find(a => a.k === T.port) : null;
+    let x2, y2, qx, qy;
+    if (arrivee) { x2 = arrivee.x; y2 = arrivee.y; qx = (b.x + x2) / 2; qy = Math.min(b.y, y2) - 60; }   // câble : arc jusqu'à l'appareil
+    else {
+      const c = centre(o), sens = b.x >= c.x ? 1 : -1;
+      if (T.vers) { x2 = b.x + sens * 90; y2 = b.y - 40; qx = b.x + sens * 30; qy = b.y - 70; }
+      else { x2 = b.x + sens * 120; y2 = Math.min(BANC - 10, b.y + 30); qx = b.x + sens * 60; qy = b.y + 34; }
+    }
+    const q = { ...p, x1: b.x, y1: b.y, x2, y2, qx, qy, liens: [{ h: o.uid, a: 0, b: b.n, porte: true }] };
+    return remplacerGroupe(pieces, S, p, q);
+  }
   if (acc.type === 'tuyau') {
     const o = parUid(pieces, acc.hote), b = ancres(o)[acc.b];
     const lx = ANCRES_EAU_X(o, b.n), a = rad(o.rot || 0), nx = lx * Math.cos(a), ny = lx * Math.sin(a);   // normale au réfrigérant, côté de l'embout
@@ -375,6 +394,7 @@ export function analyser(pieces) {
       }
       return res;
     },
+    branche: (v, hv) => P(v).some(t => t.liens.some(l => parUid(pieces, l.h)?.v === hv)),
     hauteurBulbe: () => { const t = P('thermometre')[0]; return t ? local(t, 50, 91) : null; },
   };
 }
@@ -408,6 +428,9 @@ export function monter(plan, defs = {}) {
     } else if (acc[0] === 'elevateur') {
       const o = [...l].reverse().find(x => x.v === acc[1]);
       l = accrocher(l, id, { type: 'elevateur', hote: o.uid, b: ancres(o).find(x => x.k === 'fond').n });
+    } else if (acc[0] === 'port') {   // tuyau à vide, câble : sur le point de branchement d'une pièce
+      const o = [...l].reverse().find(x => x.v === acc[1]);
+      l = accrocher(l, id, { type: 'tuyau', hote: o.uid, b: ancres(o).find(x => x.k === acc[2]).n });
     } else if (acc[0] === 'eau') {
       const r = [...l].reverse().find(x => x.v === 'refrigerant' || x.v === 'refrigerantBoules'), pts = ancres(r).filter(x => x.k === 'eau');
       const cible = acc[1] === 'bas' ? pts.reduce((m, x) => (x.y > m.y ? x : m)) : pts.reduce((m, x) => (x.y < m.y ? x : m));
@@ -429,29 +452,37 @@ const NOIR = '#1e293b';
 export const POTENCE_L = 150;
 export function pieceSvg(p, id) {
   if (estTuyau(p)) {
-    const fr = p.v === 'eauIn';
-    return elementSvg({ t: 'tuyau', c: '#475569', e: 2.4, r: fr ? '#bae6fd' : '#dbeafe', x1: r1(p.x1), y1: r1(p.y1), x2: r1(p.x2), y2: r1(p.y2), qx: r1(p.qx), qy: r1(p.qy) }, id);
+    const T = TUYAUX[p.v];
+    return elementSvg({ t: 'tuyau', c: T.c, e: T.e, r: T.r, x1: r1(p.x1), y1: r1(p.y1), x2: r1(p.x2), y2: r1(p.y2), qx: r1(p.qx), qy: r1(p.qy) }, id);
   }
   if (p.v === 'potence') return elementSvg({ t: 'verre', v: 'potence', x: p.x, y: p.y, w: p.w, h: p.h, fx: p.fx, partie: 'fond' }, id);
-  return elementSvg({ t: 'verre', v: p.v, c: NOIR, e: p.v === 'potence' ? 2.2 : 1.9, x: r1(p.x), y: r1(p.y), w: p.w, h: p.h, rot: p.rot || 0, r: p.r, n: p.n, vt: 1 }, id);
+  return elementSvg({ t: 'verre', v: p.v, c: NOIR, e: p.v === 'potence' ? 2.2 : 1.9, x: r1(p.x), y: r1(p.y), w: p.w, h: p.h, rot: p.rot || 0, r: p.r, n: p.n, r2: p.r2, n2: p.n2, vt: 1 }, id);
 }
 // Mâchoires des pinces, dessinées par-dessus la verrerie qu'elles serrent
 export const pinceSvg = (p, id) => elementSvg({ t: 'verre', v: 'potence', x: p.x, y: p.y, w: p.w, h: p.h, fx: p.fx, partie: 'pince' }, `${id}p`);
 // Étiquette de bout de tuyau (robinet / évier)
-export const boutTuyau = p => ({ x: p.x2, y: p.y2, txt: p.v === 'eauIn' ? 'robinet' : 'évier' });
+export const boutTuyau = (p, pieces = []) => (TUYAUX[p.v].vers && p.liens.length && pieces.some(x => x.v === TUYAUX[p.v].vers) ? null : { x: p.x2, y: p.y2, txt: TUYAUX[p.v].bout });
 
 // ── légendes ──
 // point désigné par une légende, pour chaque pièce (repère local 100 × 100)
 const POINT_LEG = {
   ballon: [50, 66], bicol: [48, 70], tricol: [50, 70], chauffeBallon: [92, 50], elevateur: [50, 50], refrigerant: [50, 42], vigreux: [50, 50],
   coude: [80, 38], thermometre: [50, 12], erlenmeyer: [50, 74], becher: [50, 70], pierrePonce: [50, 50], potence: [16, 60], ampouleCoulee: [50, 40],
-  ampoule: [50, 40], bouchon: [50, 50], bunsen: [50, 70], deanStark: [71, 55], refrigerantBoules: [50, 42], soxhlet: [50, 50],
+  ampoule: [50, 40], bouchon: [50, 50], bunsen: [50, 70], burette: [50, 30], electrode: [50, 45], phmetre: [50, 30], agitateur: [50, 62], barreau: [50, 50], fioleVide: [50, 72], buchner: [50, 20], vegetal: [50, 55], deanStark: [71, 55], refrigerantBoules: [50, 42], soxhlet: [50, 50],
 };
 export function ciblesLegende(pieces) {
   const out = [];
   for (const p of pieces) {
     if (estTuyau(p)) continue;
-    const [ax, ay] = POINT_LEG[p.v] || [50, 50], pt = local(p, ax, ay);
+    const [ax, ay] = POINT_LEG[p.v] || [50, 50], pt = p.v === 'potence' ? { x: p.x + p.w * (p.fx ? 1 - POTENCE.tige : POTENCE.tige), y: p.y + p.h * 0.62 } : local(p, ax, ay);
+    if (p.r2 && p.n2) {   // deux phases : une cible pour chacune (au lieu de la pièce elle-même pour le bas)
+      const d = VERRERIE[p.v], n = p.n ?? d.n0, yb = d.ny[0] + (1 - n) * (d.ny[1] - d.ny[0]), yh = d.ny[0] + (1 - n - p.n2) * (d.ny[1] - d.ny[0]);
+      const bas = local(p, 50, (yb + d.ny[1]) / 2), haut = local(p, 50, (yh + yb) / 2);
+      out.push({ cle: `pb${p.uid}`, v: 'phaseBas', x: bas.x, y: bas.y }, { cle: `ph${p.uid}`, v: 'phaseHaut', x: haut.x, y: haut.y });
+      const corps = local(p, 50, Math.max(6, yh - 10));
+      out.push({ cle: `p${p.uid}`, v: p.v, x: corps.x, y: corps.y });
+      continue;
+    }
     out.push({ cle: `p${p.uid}`, v: p.v, x: pt.x, y: pt.y });
     if (p.v === 'refrigerant' || p.v === 'refrigerantBoules') {
       const pts = ancres(p).filter(a => a.k === 'eau'), bas = pts.reduce((m, x) => (x.y > m.y ? x : m)), haut = pts.reduce((m, x) => (x.y < m.y ? x : m));
