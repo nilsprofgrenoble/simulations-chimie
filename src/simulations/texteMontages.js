@@ -191,6 +191,69 @@ function filtrationVide() {
     ...legende('entonnoir Büchner + filtre', local(bu, 6, 30), -120),
     ...legende('fiole à vide : filtrat', local(fi, 12, 80), -110)];
 }
+const DEUX = { aq: '#dbeafe', org: '#fde68a' };
+function decantation() {
+  const be = placer(piece('becher', 130, { r: '#f1f5f9', n: 0.05 }), 'fond', { x: 330, y: 560 });
+  const am = placer(piece('ampoule', 250, { r: DEUX.aq, n: 0.3, r2: DEUX.org, n2: 0.3 }), 'pointe', ancre(be, 'col'), 0, 12);
+  const po = potence(ancre(am, 'tenue'), 560, [be, am]);
+  return [po, be, am,
+    ...legende('ampoule à décanter', local(am, 90, 20), 120),
+    ...legende('phase organique (la moins dense, en haut)', local(am, 80, 50), 130, -10),
+    ...legende('phase aqueuse (la plus dense, en bas)', local(am, 70, 72), 130, 14),
+    ...legende('robinet', local(am, 52, 93), 120, 30),
+    ...legende('bécher de recueil', local(be, 10, 60), -120, 10)];
+}
+function hydrodistillation() {
+  const [el, ch, bal] = chauffage(200, 610, { r: '#dbeafe', n: 0.45 });
+  const ve = placer(piece('vegetal', 18), 'grain', ancre(bal, 'dedans'), 0, -6), pp = placer(piece('pierrePonce', 14), 'grain', ancre(bal, 'dedans'), 0, 0);
+  ve.x -= 12; pp.x += 22;
+  const co = placer(piece('coude', 90), 'pointe', ancre(bal, 'col'), 0, 8);
+  const th = placer(piece('thermometre', 150), 'pointe', ancre(co, 'col'), 0, 36);
+  const re = placer(piece('refrigerant', 260, { rot: -60 }), 'col', ancre(co, 'pointe', 1));
+  const er = placer(piece('erlenmeyer', 120, { r: '#e0f2fe', n: 0.16, r2: DEUX.org, n2: 0.07 }), 'col', ancre(re, 'pointe'), 0, -6);
+  const po = potence(ancre(bal, 'tenue'), 610, [el, ch, bal, co, th, re, er]);
+  const ca = cale(er, 610);
+  const entree = local(re, 6, 77), sortie = local(re, 94, 23), e2 = { x: entree.x - 20, y: entree.y + 110 }, s2 = { x: sortie.x + 40, y: sortie.y - 80 };
+  return [po, el, ch, bal, ve, pp, co, th, re, er, ...(ca.h > 8 ? [ca] : []),
+    tuyau(entree, e2, { x: entree.x - 30, y: entree.y + 40 }),
+    tuyau(sortie, s2, { x: sortie.x + 40, y: sortie.y - 20 }),
+    sousBout('entrée d’eau', e2), surBout('sortie d’eau', s2),
+    ...legende('thermomètre', local(th, 50, 15), -110),
+    ...legende('réfrigérant droit', local(re, 75, 55), 130, -10),
+    ...legende('hydrolat + huile essentielle', local(er, 85, 85), 70),
+    ...legende('ballon : eau + lavande + pierre ponce', local(bal, 8, 60), -170),
+    ...legende('chauffe-ballon sur support élévateur', local(el, 4, 70), -150, 48)];
+}
+function ccm() {
+  const cu = placer(piece('cuveCcm', 200, { r: '#fef3c7', n: 0.08 }), 'fond', { x: 320, y: 540 });
+  const pl = placer(piece('plaqueCcm', 170), 'pointe', ancre(cu, 'col'), 0, 0.86 * cu.h);
+  const co = placer(piece('couvercle', Math.round(cu.w / 6 * 1.05)), 'bouchon', ancre(cu, 'col'));
+  co.w = Math.round(cu.w * 1.08); co.x = cu.x + cu.w / 2 - co.w / 2;
+  return [cu, pl, co,
+    ...legende('couvercle en verre (cuve fermée : atmosphère saturée en vapeur)', local(co, 90, 40), 70, -34),
+    ...legende('plaque de CCM (phase stationnaire)', local(pl, 62, 20), 150, -10),
+    ...legende('éluant (phase mobile), sous la ligne de dépôt', local(cu, 82, 90), 120, 10),
+    ...legende('ligne de dépôt (au crayon)', local(pl, 40, 76), -110, 6),
+    ...legende('cuve à chromatographie', local(cu, 6, 55), -110)];
+}
+function prelevement() {
+  const be = placer(piece('becher', 150, { r: '#bbf7d0', n: 0.5 }), 'fond', { x: 330, y: 540 });
+  const pi = placer(piece('pipette', 270, { r: '#bbf7d0', n: 0.62 }), 'pointe', ancre(be, 'col'), 0, 0.5 * be.h);
+  const pr = placer(piece('propipette', 70), 'pointe', ancre(pi, 'col'));
+  return [be, pi, pr,
+    ...legende('propipette', local(pr, 70, 30), 110),
+    ...legende('pipette jaugée : prélève un volume précis', local(pi, 60, 50), 120),
+    ...legende('solution mère (dans un bécher)', local(be, 92, 60), 100, 18)];
+}
+function fiole() {
+  const fi = placer(piece('fiole', 190, { r: '#dbeafe', n: 0.3 }), 'fond', { x: 420, y: 540 });
+  const pi = placer(piece('pipette', 270, { r: '#bbf7d0', n: 0.62 }), 'pointe', ancre(fi, 'col'), 0, 0.3 * fi.h);
+  const ps = placer(piece('pissette', 150), 'fond', { x: 600, y: 540 });
+  return [fi, pi, ps,
+    ...legende('pipette jaugée : la solution mère s’écoule dans la fiole', local(pi, 62, 30), 110),
+    ...legende('fiole jaugée (trait de jauge)', local(fi, 6, 85), -70, 10),
+    ...legende('pissette d’eau distillée : on ajuste au trait de jauge', local(ps, 90, 40), 70, -10)];
+}
 export const MONTAGES = [
   ['titrage', 'Titrage colorimétrique', titrage],
   ['titragePh', 'Titrage pH-métrique', titragePh],
@@ -200,5 +263,10 @@ export const MONTAGES = [
   ['deanStark', 'Montage de Dean-Stark', deanStark],
   ['soxhlet', 'Extraction au Soxhlet', soxhlet],
   ['filtration', 'Filtration sous vide', filtrationVide],
+  ['decantation', 'Décantation en ampoule à décanter', decantation],
+  ['hydro', 'Hydrodistillation', hydrodistillation],
+  ['ccm', 'Chromatographie sur couche mince', ccm],
+  ['prelevement', 'Prélèvement à la pipette jaugée', prelevement],
+  ['fiole', 'Préparation d’une solution en fiole jaugée', fiole],
 ];
 export const fabriquerMontage = k => { const m = MONTAGES.find(x => x[0] === k); return m ? arrondir(m[2]()) : []; };
