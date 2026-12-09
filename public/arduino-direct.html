@@ -13,17 +13,20 @@
   header { background: var(--bleu); color: #fff; padding: 12px 20px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   header h1 { font-size: 1.25rem; margin: 0; }
   header span { opacity: .85; font-size: .9rem; }
-  main { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 320px 1fr; gap: 16px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: 330px 1fr; gap: 16px; }
   @media (max-width: 850px) { main { grid-template-columns: 1fr; } }
   .carte { background: #fff; border: 1px solid var(--bord); border-radius: 10px; padding: 14px; }
   .carte h2 { font-size: 1rem; margin: 0 0 10px; }
+  .carte h2.suite { margin-top: 18px; }
   label { display: block; font-size: .9rem; margin: 8px 0 4px; color: var(--doux); }
-  select { width: 100%; padding: 6px; font-size: .95rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; }
-  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); cursor: pointer; }
+  select, input[type=text] { width: 100%; padding: 6px; font: inherit; font-size: .95rem; border: 1px solid var(--bord); border-radius: 6px; background: #fff; }
+  button { font: inherit; padding: 8px 13px; border-radius: 8px; border: 1px solid var(--bleu); background: #fff; color: var(--bleu); cursor: pointer; }
   button.principal { background: var(--bleu); color: #fff; width: 100%; font-weight: 600; font-size: 1rem; margin-top: 12px; }
   button.arret { background: #b3261e; border-color: #b3261e; }
   button:disabled { opacity: .45; cursor: default; }
-  .rangee { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .rangee { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .rangee input { flex: 1; min-width: 0; width: auto; }
+  .touches button { min-width: 42px; font-weight: 600; }
   .etat { margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: .9rem; background: #eef2f6; }
   .etat.ok { background: #e3f4e6; color: #1d5e2a; }
   .etat.erreur { background: #fde8e6; color: #8a1c14; }
@@ -31,9 +34,15 @@
   details { margin-top: 12px; font-size: .9rem; }
   summary { cursor: pointer; font-weight: 600; }
   pre { background: #1c2430; color: #d8e3ee; padding: 10px; border-radius: 8px; font-size: .8rem; overflow-x: auto; }
+  #message { min-height: 2.6em; padding: 10px 12px; border-radius: 8px; background: #eef4fa; border-left: 4px solid var(--bleu); font-size: 1.05rem; }
+  #message div + div { margin-top: 4px; }
+  #message:empty::before { content: "Les messages de la carte s'afficheront ici."; color: var(--doux); font-size: .9rem; }
   #graphe { width: 100%; height: 420px; display: block; }
-  #brut { height: 150px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace; font-size: .8rem; background: #f3f5f8; border-radius: 6px; padding: 6px 8px; white-space: pre; }
-  #brut .ignore { color: #9aa3ad; }
+  #legende { display: flex; gap: 14px; flex-wrap: wrap; font-size: .85rem; color: var(--doux); margin-top: 6px; }
+  #legende i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  #brut { height: 160px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace; font-size: .8rem; background: #f3f5f8; border-radius: 6px; padding: 6px 8px; white-space: pre; }
+  #brut .texte { color: #1d5c8c; font-weight: 600; }
+  #brut .envoi { color: #8a5a00; }
   .compteur { color: var(--doux); font-size: .9rem; }
   ul { padding-left: 18px; margin: 6px 0; }
   li { margin: 3px 0; }
@@ -42,7 +51,7 @@
 <body>
 <header>
   <h1>Arduino en direct</h1>
-  <span>Paillasse virtuelle · page d'essai : tracer les mesures d'une carte branchée en USB</span>
+  <span>Paillasse virtuelle · page d'essai : piloter une carte branchée en USB et tracer ses mesures</span>
 </header>
 
 <div id="nonPris" class="alerte" hidden>
@@ -61,48 +70,69 @@
     <button id="connecter" class="principal">Connecter la carte</button>
     <div id="etat" class="etat">Carte non connectée.</div>
 
-    <h2 style="margin-top:18px">2. Choisir le graphique</h2>
+    <h2 class="suite">2. Envoyer une commande</h2>
+    <div class="rangee touches" id="touches">
+      <button data-c="0">0</button><button data-c="1">1</button><button data-c="2">2</button>
+      <button data-c="3">3</button><button data-c="4">4</button><button data-c="5">5</button>
+    </div>
+    <div class="rangee">
+      <input type="text" id="commande" placeholder="Autre commande…" aria-label="Commande à envoyer">
+      <button id="envoyer">Envoyer</button>
+    </div>
+    <p class="compteur">Remplace le moniteur série du logiciel Arduino : chaque bouton envoie ce chiffre à la carte.</p>
+
+    <h2 class="suite">3. Choisir le graphique</h2>
+    <label for="essai">Essai</label>
+    <select id="essai"></select>
     <label for="axeX">En abscisse</label>
     <select id="axeX"></select>
     <label for="axeY">En ordonnée</label>
     <select id="axeY"></select>
+    <label for="titres">Noms des colonnes (séparés par ;)</label>
+    <input type="text" id="titres" placeholder="ex. : V (mL);E (V)">
 
-    <h2 style="margin-top:18px">3. Récupérer les mesures</h2>
+    <h2 class="suite">4. Récupérer les mesures</h2>
     <div class="rangee">
       <button id="copier">Copier le tableau</button>
       <button id="telecharger">Fichier CSV</button>
-      <button id="effacer">Effacer</button>
+      <button id="effacer">Tout effacer</button>
     </div>
-    <p class="compteur" id="compteur">0 mesure.</p>
-    <p class="compteur" style="margin-top:0">« Copier le tableau » se colle directement dans le tableur de la Paillasse, Excel ou LibreOffice.</p>
+    <p class="compteur" id="compteur">Aucune mesure.</p>
+    <p class="compteur" style="margin-top:0">« Copier le tableau » copie l'essai choisi ; il se colle directement dans le tableur de la Paillasse, Excel ou LibreOffice.</p>
 
     <details>
       <summary>Ça ne marche pas ?</summary>
       <ul>
-        <li><strong>Fermez le moniteur série et le traceur série du logiciel Arduino</strong> : un seul programme à la fois peut lire la carte.</li>
-        <li>Choisissez la même vitesse que dans <code>Serial.begin(…)</code> du programme. Une vitesse fausse donne des caractères bizarres.</li>
+        <li><strong>Fermez le moniteur série et le traceur série du logiciel Arduino</strong> : un seul programme à la fois peut lire la carte. Les commandes s'envoient désormais depuis cette page.</li>
+        <li>Choisissez la même vitesse que dans <code>Serial.begin(…)</code>. Une vitesse fausse donne des caractères bizarres.</li>
         <li>Dans la liste proposée par le navigateur, la carte s'appelle souvent « USB-SERIAL CH340 » ou « Arduino Uno (COM3) ».</li>
+        <li>À la connexion, la carte redémarre : les boutons de commande se réactivent après 2 secondes.</li>
         <li>Si la carte a été débranchée, cliquez à nouveau sur « Connecter la carte ».</li>
       </ul>
     </details>
     <details>
       <summary>Ce que le programme Arduino doit envoyer</summary>
-      <p>Une ligne par mesure, les nombres séparés par un point-virgule (ou une tabulation, ou une espace). Par exemple :</p>
-<pre>Serial.print(volume);
-Serial.print(";");
-Serial.println(tension);</pre>
-      <p>Une première ligne de titres est facultative :</p>
-<pre>Serial.println("V (mL);E (mV)");</pre>
-      <p>Les lignes de texte sans nombre (« Début du titrage »…) sont simplement ignorées. S'il n'y a qu'un nombre par ligne, on peut le tracer en fonction du temps.</p>
+      <p>Une ligne par mesure, contenant <strong>uniquement des nombres</strong>, séparés par une tabulation, un point-virgule ou une espace. La virgule décimale est acceptée. Par exemple :</p>
+<pre>afficher(volume_verse, 3);
+Serial.print("\t");
+afficher(tension_electrode, 3);
+Serial.println();</pre>
+      <p>Toute ligne qui contient des mots (« Impulsion 3 : relever la masse », « Veq = 15,20 mL »…) est un <strong>message</strong> : elle s'affiche dans le cadre des messages et n'est jamais prise pour une mesure.</p>
+      <p>Chaque commande envoyée qui produit de nouvelles mesures ouvre un nouvel essai : deux titrages successifs ne se mélangent pas.</p>
     </details>
   </section>
 
   <section>
     <div class="carte">
-      <canvas id="graphe" aria-label="Graphique des mesures reçues"></canvas>
+      <h2>Messages de la carte (depuis la dernière commande)</h2>
+      <div id="message" aria-live="polite"></div>
     </div>
     <div class="carte" style="margin-top:16px">
-      <h2>Ce que la carte envoie (lignes brutes)</h2>
+      <canvas id="graphe" aria-label="Graphique des mesures reçues"></canvas>
+      <div id="legende"></div>
+    </div>
+    <div class="carte" style="margin-top:16px">
+      <h2>Tout ce que la carte envoie</h2>
       <div id="brut" aria-live="off"></div>
     </div>
   </section>
@@ -114,88 +144,122 @@ const $ = id => document.getElementById(id);
 const pris = 'serial' in navigator;
 if (!pris) { $('nonPris').hidden = false; $('connecter').disabled = true; }
 
+const COULEURS = ['#1d5c8c', '#c2410c', '#2f7d32', '#7b3fa0', '#a16207', '#0e7490', '#be185d', '#4b5563'];
+
 // ---------- données ----------
-let lignes = [];          // [{t: secondes depuis la connexion, v: [nombres]}]
-let titres = null;        // noms de colonnes si l'Arduino envoie une ligne de titres
+let essais = [];          // [{lignes: [{t, v: [nombres]}]}]
 let nbCol = 0;
 let t0 = null;
+let nouvelEssai = true;   // la prochaine mesure ouvre un nouvel essai
+let messages = [];        // messages reçus depuis la dernière commande
+function afficherMessages() { const m = $('message'); m.innerHTML = ''; for (const t of messages) { const d = document.createElement('div'); d.textContent = t; m.appendChild(d); } }
 
-// Lecture tolérante d'une ligne :
-//  - avec « ; » ou tabulation : ce sont les séparateurs, la virgule est alors la virgule décimale ;
-//  - sinon : on prend tous les nombres de la ligne (espace ou virgule séparent).
-const NOMBRE = /[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g;
+// Une ligne n'est une MESURE que si elle ne contient que des nombres (virgule ou point décimal),
+// séparés par tabulation, point-virgule ou espaces. Tout le reste est un message.
+const CHAMP = /^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?$/;
 function lire(ligne) {
-  if (/[;\t]/.test(ligne)) {
-    const champs = ligne.split(/[;\t]/).map(c => c.trim());
-    const nombres = champs.map(c => { const m = c.replace(',', '.').match(NOMBRE); return m ? Number(m[0]) : NaN; });
-    if (nombres.every(Number.isNaN)) return { titres: champs.filter(c => c !== '') };
-    return { v: nombres };
-  }
-  const m = ligne.match(NOMBRE);
-  if (!m) return null;
-  return { v: m.map(Number) };
+  const avecSep = /[;\t]/.test(ligne);
+  const champs = ligne.trim().split(avecSep ? /\s*[;\t]\s*/ : /\s+/);
+  if (champs.length && champs.every(c => CHAMP.test(c))) return { v: champs.map(c => Number(c.replace(',', '.'))) };
+  // ligne de titres : « V (mL);E (V) »
+  if (avecSep && champs.length >= 2 && champs.every(c => /[A-Za-zÀ-ÿ]/.test(c))) return { titres: champs };
+  return { texte: true };
 }
+
+function essaiCourant() { return essais[essais.length - 1]; }
 
 function ajouterLigne(texte) {
-  const brut = $('brut');
   const r = lire(texte);
-  const div = document.createElement('div');
-  div.textContent = texte;
-  if (r && r.titres && lignes.length === 0) { titres = r.titres; div.className = 'ignore'; div.textContent += '   ← titres des colonnes'; majColonnes(); }
-  else if (r && r.v && r.v.length && r.v.some(x => !Number.isNaN(x))) {
-    const t = (performance.now() - t0) / 1000;
-    lignes.push({ t, v: r.v });
+  let classe = '';
+  if (r.v) {
+    if (nouvelEssai || !essais.length) {
+      if (!essais.length || essaiCourant().lignes.length) essais.push({ lignes: [] });
+      nouvelEssai = false;
+      t0 = performance.now();
+      majEssais();
+    }
+    essaiCourant().lignes.push({ t: (performance.now() - t0) / 1000, v: r.v });
     if (r.v.length > nbCol) { nbCol = r.v.length; majColonnes(); }
-  } else div.className = 'ignore';
-  brut.appendChild(div);
-  while (brut.childNodes.length > 300) brut.removeChild(brut.firstChild);
-  brut.scrollTop = brut.scrollHeight;
-  $('compteur').textContent = lignes.length + (lignes.length > 1 ? ' mesures.' : ' mesure.');
-  demanderTrace();
+  } else if (r.titres && $('titres').value.trim() === '') {
+    $('titres').value = r.titres.join(';'); majColonnes(); classe = 'texte';
+  } else {
+    classe = 'texte';
+    messages.push(texte); if (messages.length > 4) messages.shift(); afficherMessages();
+  }
+  journal(texte, classe);
+  compter(); demanderTrace();
 }
 
-function nomCol(i) { return (titres && titres[i]) ? titres[i] : 'Colonne ' + (i + 1); }
+function journal(texte, classe) {
+  const brut = $('brut'), div = document.createElement('div');
+  div.textContent = texte; if (classe) div.className = classe;
+  brut.appendChild(div);
+  while (brut.childNodes.length > 400) brut.removeChild(brut.firstChild);
+  brut.scrollTop = brut.scrollHeight;
+}
 
+function compter() {
+  const n = essais.reduce((s, e) => s + e.lignes.length, 0);
+  $('compteur').textContent = !n ? 'Aucune mesure.' : `${n} mesure${n > 1 ? 's' : ''}, ${essais.length} essai${essais.length > 1 ? 's' : ''}.`;
+}
+
+function nomCol(i) { const t = $('titres').value.split(';').map(s => s.trim()); return t[i] ? t[i] : 'Colonne ' + (i + 1); }
+
+let choixManuel = false, essaiManuel = false;
 function majColonnes() {
   const X = $('axeX'), Y = $('axeY');
   const ancX = X.value, ancY = Y.value;
-  const opts = [['t', 'Temps depuis la connexion (s)'], ['n', 'Numéro de la mesure']];
-  for (let i = 0; i < Math.max(nbCol, titres ? titres.length : 0); i++) opts.push([String(i), nomCol(i)]);
+  const opts = [['t', 'Temps depuis le début de l’essai (s)'], ['n', 'Numéro de la mesure']];
+  for (let i = 0; i < nbCol; i++) opts.push([String(i), nomCol(i)]);
   X.innerHTML = ''; Y.innerHTML = '';
   for (const [v, txt] of opts) { X.add(new Option(txt, v)); if (v !== 't' && v !== 'n') Y.add(new Option(txt, v)); }
-  // choix par défaut : 1 nombre par ligne → en fonction du temps ; sinon colonne 2 en fonction de colonne 1
   const defX = nbCol >= 2 ? '0' : 't', defY = nbCol >= 2 ? '1' : '0';
   const garde = (sel, anc, def) => { sel.value = (choixManuel && [...sel.options].some(o => o.value === anc)) ? anc : def; };
   garde(X, ancX, defX); garde(Y, ancY, defY);
 }
-let choixManuel = false;
-majColonnes();
+function majEssais() {
+  const S = $('essai'), anc = S.value;
+  S.innerHTML = '';
+  essais.forEach((_, i) => S.add(new Option('Essai ' + (i + 1) + (i === essais.length - 1 ? ' (le plus récent)' : ''), String(i))));
+  if (essais.length > 1) S.add(new Option('Tous les essais', 'tous'));
+  if (!essais.length) S.add(new Option('Aucun essai pour l’instant', ''));
+  S.value = (essaiManuel && [...S.options].some(o => o.value === anc)) ? anc : String(Math.max(0, essais.length - 1));
+}
+majColonnes(); majEssais();
 $('axeX').onchange = $('axeY').onchange = () => { choixManuel = true; demanderTrace(); };
+$('essai').onchange = () => { essaiManuel = $('essai').value !== String(essais.length - 1); demanderTrace(); };
+$('titres').oninput = () => { majColonnes(); demanderTrace(); };
 
+function essaisAffiches() {
+  const v = $('essai').value;
+  if (v === 'tous') return essais.map((e, i) => [i, e]);
+  const i = Number(v); return v !== '' && essais[i] ? [[i, essais[i]]] : [];
+}
 function valeur(l, i, cle) { return cle === 't' ? l.t : cle === 'n' ? i + 1 : l.v[Number(cle)]; }
 
 // ---------- connexion ----------
 let port = null, lecteur = null, actif = false;
+function boutonsCommande(ok) { document.querySelectorAll('#touches button, #envoyer').forEach(b => { b.disabled = !ok; }); $('commande').disabled = !ok; }
+boutonsCommande(false);
 
 async function connecter() {
-  try {
-    port = await navigator.serial.requestPort();
-  } catch (e) { etat('Aucune carte choisie.', ''); return; }
-  try {
-    await port.open({ baudRate: Number($('vitesse').value) });
-  } catch (e) {
+  try { port = await navigator.serial.requestPort(); }
+  catch (e) { etat('Aucune carte choisie.', ''); return; }
+  try { await port.open({ baudRate: Number($('vitesse').value) }); }
+  catch (e) {
     etat('Impossible d’ouvrir la carte. Le moniteur série du logiciel Arduino est-il encore ouvert ? Fermez-le puis réessayez.', 'erreur');
     port = null; return;
   }
-  actif = true; t0 = t0 ?? performance.now();
-  $('connecter').textContent = 'Arrêter'; $('connecter').classList.add('arret'); $('vitesse').disabled = true;
-  etat('Carte connectée : les mesures arrivent…', 'ok');
+  actif = true; nouvelEssai = true;
+  $('connecter').textContent = 'Déconnecter'; $('connecter').classList.add('arret'); $('vitesse').disabled = true;
+  etat('Carte connectée. Elle redémarre : commandes disponibles dans 2 secondes…', 'ok');
+  setTimeout(() => { if (port) { boutonsCommande(true); etat('Carte connectée et prête.', 'ok'); } }, 2000);
   boucleLecture();
 }
 
 async function boucleLecture() {
   const decodeur = new TextDecoder();
-  let reste = '', premiere = true;
+  let reste = '';
   while (actif && port && port.readable) {
     lecteur = port.readable.getReader();
     try {
@@ -205,11 +269,7 @@ async function boucleLecture() {
         reste += decodeur.decode(value, { stream: true });
         const morceaux = reste.split(/\r?\n|\r/);
         reste = morceaux.pop();
-        for (const m of morceaux) {
-          // la carte redémarre à la connexion : la toute première ligne peut être tronquée, on l'ignore
-          if (premiere) { premiere = false; if (!lignes.length && !titres && m.length && !/^[\x20-\x7e -ÿ]*$/.test(m)) continue; }
-          if (m.trim()) ajouterLigne(m.trim());
-        }
+        for (const m of morceaux) if (m.trim()) ajouterLigne(m.trim());
       }
     } catch (e) {
       if (actif) etat('La liaison avec la carte a été coupée (carte débranchée ?). Cliquez sur « Connecter la carte » pour reprendre.', 'erreur');
@@ -220,13 +280,27 @@ async function boucleLecture() {
 }
 
 async function fermer() {
-  actif = false;
+  actif = false; boutonsCommande(false);
   try { if (lecteur) await lecteur.cancel(); } catch (_) {}
   try { if (port) await port.close(); } catch (_) {}
   port = null; lecteur = null;
   $('connecter').textContent = 'Connecter la carte'; $('connecter').classList.remove('arret'); $('vitesse').disabled = false;
   if (!$('etat').classList.contains('erreur')) etat('Carte déconnectée. Les mesures reçues sont conservées.', '');
 }
+
+async function envoyer(texte) {
+  if (!port || !port.writable || !texte) return;
+  try {
+    const w = port.writable.getWriter();
+    await w.write(new TextEncoder().encode(texte + '\n'));
+    w.releaseLock();
+    nouvelEssai = true; messages = []; afficherMessages();
+    journal('→ commande envoyée : ' + texte, 'envoi');
+  } catch (e) { etat('La commande n’a pas pu être envoyée.', 'erreur'); }
+}
+document.querySelectorAll('#touches button').forEach(b => { b.onclick = () => envoyer(b.dataset.c); });
+$('envoyer').onclick = () => { envoyer($('commande').value.trim()); $('commande').value = ''; };
+$('commande').onkeydown = ev => { if (ev.key === 'Enter') $('envoyer').click(); };
 
 $('connecter').onclick = () => { if (port) { actif = false; if (lecteur) lecteur.cancel().catch(() => {}); } else connecter(); };
 if (pris) navigator.serial.addEventListener('disconnect', () => { if (port) etat('La carte a été débranchée.', 'erreur'); });
@@ -235,19 +309,26 @@ function etat(txt, classe) { const e = $('etat'); e.textContent = txt; e.classNa
 
 // ---------- export ----------
 function tableau(sepCol, virgule) {
-  const n = Math.max(nbCol, titres ? titres.length : 0);
   const fmt = x => (x === undefined || Number.isNaN(x)) ? '' : (virgule ? String(x).replace('.', ',') : String(x));
-  const tete = ['t (s)', ...Array.from({ length: n }, (_, i) => nomCol(i))].join(sepCol);
-  const corps = lignes.map(l => [fmt(Math.round(l.t * 1000) / 1000), ...Array.from({ length: n }, (_, i) => fmt(l.v[i]))].join(sepCol));
+  const avecT = nbCol < 2;   // une seule colonne : on ajoute le temps
+  const cols = k => [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i))].map(c => k === null ? c : c + ' essai ' + (k + 1));
+  const rangs = l => [...(avecT ? [fmt(Math.round(l.t * 1000) / 1000)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i]))];
+  const choix = essaisAffiches();
+  if (choix.length === 1) return [cols(null).join(sepCol), ...choix[0][1].lignes.map(l => rangs(l).join(sepCol))].join('\r\n');
+  // plusieurs essais : côte à côte
+  const larg = cols(0).length, max = Math.max(...choix.map(([, e]) => e.lignes.length));
+  const tete = choix.flatMap(([k]) => cols(k)).join(sepCol);
+  const corps = Array.from({ length: max }, (_, r) => choix.flatMap(([, e]) => e.lignes[r] ? rangs(e.lignes[r]) : Array(larg).fill('')).join(sepCol));
   return [tete, ...corps].join('\r\n');
 }
+const rienACopier = () => !essaisAffiches().some(([, e]) => e.lignes.length);
 $('copier').onclick = async () => {
-  if (!lignes.length) return;
+  if (rienACopier()) return;
   try { await navigator.clipboard.writeText(tableau('\t', true)); etat('Tableau copié : collez-le dans le tableur (Ctrl+V).', 'ok'); }
   catch (e) { etat('La copie a échoué : utilisez « Fichier CSV ».', 'erreur'); }
 };
 $('telecharger').onclick = () => {
-  if (!lignes.length) return;
+  if (rienACopier()) return;
   const blob = new Blob(['﻿' + tableau(';', true)], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -255,19 +336,17 @@ $('telecharger').onclick = () => {
   a.download = `mesures-arduino-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}.csv`;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
-$('effacer').onclick = () => {
-  if (lignes.length && !confirmerEffacer()) return;
-  lignes = []; nbCol = 0; titres = null; choixManuel = false; t0 = port ? performance.now() : null;
-  $('brut').innerHTML = ''; $('compteur').textContent = '0 mesure.'; majColonnes(); demanderTrace();
-};
 // pas de boîte de dialogue bloquante : un second clic dans les 3 s confirme
 let effacerArme = 0;
-function confirmerEffacer() {
-  if (Date.now() - effacerArme < 3000) { effacerArme = 0; $('effacer').textContent = 'Effacer'; return true; }
-  effacerArme = Date.now(); $('effacer').textContent = 'Recliquer pour effacer';
-  setTimeout(() => { $('effacer').textContent = 'Effacer'; }, 3000);
-  return false;
-}
+$('effacer').onclick = () => {
+  if (essais.length && Date.now() - effacerArme > 3000) {
+    effacerArme = Date.now(); $('effacer').textContent = 'Recliquer pour effacer';
+    setTimeout(() => { $('effacer').textContent = 'Tout effacer'; }, 3000); return;
+  }
+  effacerArme = 0; $('effacer').textContent = 'Tout effacer';
+  essais = []; nbCol = 0; nouvelEssai = true; choixManuel = false; essaiManuel = false;
+  $('brut').innerHTML = ''; messages = []; afficherMessages(); compter(); majColonnes(); majEssais(); demanderTrace();
+};
 
 // ---------- tracé ----------
 let traceDemande = false;
@@ -292,13 +371,14 @@ function tracer() {
   ctx.clearRect(0, 0, W, H);
   ctx.font = '13px system-ui, Arial'; ctx.fillStyle = '#5b6675';
   const cx = $('axeX').value, cy = $('axeY').value;
-  const pts = lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, cy)]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
-  if (!pts.length) {
+  const series = essaisAffiches().map(([k, e]) => [k, e.lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, cy)]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y))]).filter(([, p]) => p.length);
+  $('legende').innerHTML = series.length > 1 ? series.map(([k]) => `<span><i style="background:${COULEURS[k % COULEURS.length]}"></i>Essai ${k + 1}</span>`).join('') : '';
+  if (!series.length) {
     ctx.textAlign = 'center';
-    ctx.fillText(pris ? 'Connectez la carte : la courbe se tracera ici en direct.' : 'Connexion directe impossible avec ce navigateur.', W / 2, H / 2);
+    ctx.fillText(pris ? 'Connectez la carte et lancez une acquisition : la courbe se tracera ici.' : 'Connexion directe impossible avec ce navigateur.', W / 2, H / 2);
     return;
   }
-  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const tous = series.flatMap(([, p]) => p), xs = tous.map(p => p[0]), ys = tous.map(p => p[1]);
   const gx = graduations(Math.min(...xs), Math.max(...xs), Math.max(3, Math.floor((W - g - d) / 90)));
   const gy = graduations(Math.min(...ys), Math.max(...ys), Math.max(3, Math.floor((H - h - b) / 50)));
   const X = x => g + (x - gx.min) / (gx.max - gx.min) * (W - g - d);
@@ -313,9 +393,12 @@ function tracer() {
   ctx.fillText($('axeX').selectedOptions[0]?.text || '', g + (W - g - d) / 2, H - 4);
   ctx.save(); ctx.translate(14, h + (H - h - b) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle';
   ctx.fillText($('axeY').selectedOptions[0]?.text || '', 0, 0); ctx.restore();
-  ctx.strokeStyle = '#1d5c8c'; ctx.lineWidth = 1.5; ctx.beginPath();
-  pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
-  if (pts.length <= 400) { ctx.fillStyle = '#1d5c8c'; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Y(y), 2.6, 0, 2 * Math.PI); ctx.fill(); } }
+  for (const [k, pts] of series) {
+    const coul = COULEURS[k % COULEURS.length];
+    ctx.strokeStyle = coul; ctx.lineWidth = 1.5; ctx.beginPath();
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
+    if (pts.length <= 400) { ctx.fillStyle = coul; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Y(y), 2.6, 0, 2 * Math.PI); ctx.fill(); } }
+  }
 }
 tracer();
 </script>
