@@ -10098,7 +10098,7 @@ export const PREVOIR = [
 
   // ───────────────────────────── Transferts thermiques (TG, sim 230) : modes de transfert, vide d’une bouteille isotherme, comparaison de deux murs
   { id: 'tht-ana-double', domaine: 'Transferts thermiques et bilan de la Terre (TG)', titre: 'Un mur isolé et un mur qui ne l’est pas',
-    ...presenter({ contexte: 'Deux murs de même surface séparent la même pièce du même extérieur : l’écart de température ΔT est le même. On a ajouté une isolation sur l’un des deux murs ; les résistances thermiques sont données.', liste: [['Mur non isolé', 'R_th = 0,050 K·W⁻¹'], ['Mur isolé', 'R_th = 0,30 K·W⁻¹']] }),
+    ...presenter({ contexte: 'Deux murs de même surface séparent la même pièce du même extérieur : l’écart de température ΔT est le même. On a ajouté une isolation sur l’un des deux murs ; les résistances thermiques sont données. Relation fournie : le flux thermique à travers une paroi vaut φ = ΔT / R_th.', liste: [['Mur non isolé', 'R_th = 0,050 K·W⁻¹'], ['Mur isolé', 'R_th = 0,30 K·W⁻¹']] }),
     q: 'Comparez les flux thermiques à travers les deux murs.', options: [
       V('le flux est 6 fois plus petit à travers le mur isolé', 'φ = frac(ΔT|R_th) : à ΔT égal, le flux est inversement proportionnel à R_th. Le mur isolé a une R_th 6 fois plus grande (frac(0,30|0,050)), donc un flux 6 fois plus petit.'),
       F('le flux est 6 fois plus grand à travers le mur isolé', 'C’est l’inverse : une grande résistance thermique s’oppose au passage de l’énergie, donc le flux est plus petit à travers le mur isolé.'),
@@ -10112,7 +10112,7 @@ export const PREVOIR = [
     ] } },
   // ───────────────────────────── Écoulement d'un fluide (TG, sim 214) : prévoir l'effet d'un rétrécissement, d'un col plus étroit, de la masse volumique
   { id: 'ber-ana-section', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Un tuyau d’eau qui se rétrécit',
-    ...presenter({ schema: { type: 'venturi', rapport: 0.5, simple: true }, contexte: 'Un tuyau d’eau se raccorde à un tuyau horizontal de diamètre divisé par 2. L’écoulement est permanent et l’eau est supposée sans viscosité.', liste: [['Diamètre du premier tuyau', '30 mm'], ['Diamètre du second tuyau', '15 mm']] }), q: 'Comment se comparent la vitesse et la pression de l’eau dans le tuyau de 15 mm, par rapport au tuyau de 30 mm ?', options: [
+    ...presenter({ schema: { type: 'venturi', rapport: 0.5, simple: true }, contexte: 'Un tuyau d’eau se raccorde à un tuyau horizontal de diamètre divisé par 2. L’écoulement est permanent et l’eau est supposée sans viscosité. Relation de Bernoulli (fournie) : P + ½ρv² + ρgz = constante le long d’une ligne de courant.', liste: [['Diamètre du premier tuyau', '30 mm'], ['Diamètre du second tuyau', '15 mm']] }), q: 'Comment se comparent la vitesse et la pression de l’eau dans le tuyau de 15 mm, par rapport au tuyau de 30 mm ?', options: [
       V('vitesse 4 fois plus grande, pression plus faible', 'Le diamètre est divisé par 2, donc la section par 4 : S × v est constant, la vitesse est multipliée par 4. En conduite horizontale, P + ½ρv² est constant : la pression est plus faible là où la vitesse est plus grande.'),
       F('vitesse 2 fois plus grande, pression plus faible', 'La vitesse varie comme l’inverse de la section, et la section comme le carré du diamètre : diamètre divisé par 2, vitesse multipliée par 4. Le sens de variation de la pression est correct.'),
       F('vitesse 4 fois plus grande, pression plus forte', 'La vitesse est bien multipliée par 4, mais la relation de Bernoulli en conduite horizontale relie une vitesse plus grande à une pression plus petite : P + ½ρv² reste constant.'),
@@ -10124,7 +10124,7 @@ export const PREVOIR = [
       F('plus l’eau va vite, plus elle pousse fort sur les parois : la pression augmente', 'La relation de Bernoulli indique le contraire : l’énergie cinétique de l’eau gagnée par l’accélération est prise sur la pression.'),
     ] } },
   { id: 'ber-ana-venturi', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Un col plus étroit dans un tube de Venturi',
-    ...presenter({ contexte: 'Dans un tube de Venturi horizontal, des tubes manométriques ouverts à l’air libre sont placés en A (entrée) et en B (col). On remplace le col par un col plus étroit, sans changer le débit ni la pression à l’entrée.', liste: [['Diamètre du col initial', '12 mm'], ['Diamètre du nouveau col', '8 mm']] }), q: 'Que deviennent la colonne en B et l’écart Δh entre les colonnes A et B ?', options: [
+    ...presenter({ contexte: 'Dans un tube de Venturi horizontal, des tubes manométriques ouverts à l’air libre sont placés en A (entrée) et en B (col). On remplace le col par un col plus étroit, sans changer le débit ni la pression à l’entrée. Relation de Bernoulli (fournie) : P + ½ρv² + ρgz = constante le long d’une ligne de courant.', liste: [['Diamètre du col initial', '12 mm'], ['Diamètre du nouveau col', '8 mm']] }), q: 'Que deviennent la colonne en B et l’écart Δh entre les colonnes A et B ?', options: [
       V('la colonne en B baisse et Δh augmente', 'Un col plus étroit augmente la vitesse au col : la pression y est plus petite d’après la relation de Bernoulli, donc la colonne baisse. P_A − P_B = ρ g Δh augmente, alors que la colonne en A ne change pas.'),
       F('la colonne en B monte et Δh diminue', 'C’est le contraire : un col plus étroit accélère l’eau, donc la pression au col diminue encore et la colonne baisse. Δh augmente.'),
       F('la colonne en B et Δh ne changent pas, le débit étant le même', 'Le débit est le même, mais la vitesse au col change, car la section change : v_B = frac(Q|S_B) augmente, donc la pression au col diminue.'),
@@ -10136,7 +10136,7 @@ export const PREVOIR = [
       V('au col plus étroit, v augmente et, d’après Bernoulli, P diminue davantage : la colonne en B baisse', 'v_B = frac(Q|S_B) augmente ; la pression en A ne change pas, donc l’écart Δh augmente.'),
     ] } },
   { id: 'ber-ana-torricelli', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Eau ou huile dans un réservoir',
-    ...presenter({ contexte: 'Deux grands réservoirs ouverts se vident par des petits orifices identiques, à 1,0 m sous la surface libre : l’un contient de l’eau (1 000 kg·m⁻³), l’autre de l’huile, moins dense (900 kg·m⁻³). On applique la relation de Bernoulli (fluide sans viscosité).' }), q: 'Comment se comparent les vitesses de sortie ?', options: [
+    ...presenter({ contexte: 'Deux grands réservoirs ouverts se vident par des petits orifices identiques, à 1,0 m sous la surface libre : l’un contient de l’eau (1 000 kg·m⁻³), l’autre de l’huile, moins dense (900 kg·m⁻³). Fluide sans viscosité. Relation de Bernoulli (fournie) : P + ½ρv² + ρgz = constante le long d’une ligne de courant.' }), q: 'Comment se comparent les vitesses de sortie ?', options: [
       V('elles sont égales pour l’eau et pour l’huile', 'Dans ρ g h = ½ρ v², la masse volumique ρ se simplifie : v = √(2 g h) ne dépend que de g et de h. Un liquide plus dense n’a pas une vitesse de sortie plus grande.'),
       F('elle est plus grande pour l’huile, moins dense', 'ρ apparaît des deux côtés de ρ g h = ½ρ v² et se simplifie : la vitesse de sortie ne dépend pas de la masse volumique.'),
       F('elle est plus grande pour l’eau, plus dense', 'Le liquide plus dense a une pression de pesanteur ρ g h plus grande, mais aussi une pression cinétique ½ρ v² plus grande pour la même vitesse : ρ se simplifie.'),
@@ -10161,7 +10161,7 @@ export const PREVOIR = [
       F('la vitesse est une propriété de l’eau : elle ne change pas quand la section change', 'La vitesse dépend de la section traversée : c’est le débit qui est conservé, pas la vitesse.'),
     ] } },
   { id: 'ber-ana-venturi-debit', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'On double le débit dans un tube de Venturi',
-    ...presenter({ contexte: 'Dans un tube de Venturi horizontal, des tubes manométriques ouverts sont placés en A (entrée) et en B (col, plus étroit). On double le débit de l’eau, sans changer le tube. On s’intéresse à l’écart Δh entre les colonnes en A et en B.' }),
+    ...presenter({ contexte: 'Dans un tube de Venturi horizontal, des tubes manométriques ouverts sont placés en A (entrée) et en B (col, plus étroit). On double le débit de l’eau, sans changer le tube. On s’intéresse à l’écart Δh entre les colonnes en A et en B. Relation de Bernoulli (fournie) : P + ½ρv² + ρgz = constante le long d’une ligne de courant.' }),
     q: 'Par quel facteur l’écart Δh est-il multiplié ?', options: [
       V('par 4 : Δh varie comme le carré du débit', 'P_A − P_B = frac(1|2) ρ (v_B² − v_A²) = ρ g Δh. Les vitesses sont proportionnelles au débit : doubler le débit multiplie v² par 4, donc Δh par 4.'),
       F('par 2 : Δh est proportionnel au débit', 'Les vitesses sont proportionnelles au débit, mais la différence de pression fait intervenir leurs carrés : Δh varie comme le carré du débit.'),
@@ -10174,7 +10174,7 @@ export const PREVOIR = [
       F('Δh dépend de la forme du tube, pas du débit', 'La forme du tube fixe le rapport des vitesses, mais la valeur de Δh dépend aussi du débit : les vitesses changent avec lui.'),
     ] } },
   { id: 'ber-ana-torricelli-profondeur', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Un orifice quatre fois plus bas',
-    ...presenter({ contexte: 'Un grand réservoir d’eau ouvert à l’air libre est percé de deux petits orifices identiques : le premier à la profondeur h sous la surface libre, le second à une profondeur quatre fois plus grande (4h). On applique la relation de Bernoulli (fluide sans viscosité).' }),
+    ...presenter({ contexte: 'Un grand réservoir d’eau ouvert à l’air libre est percé de deux petits orifices identiques : le premier à la profondeur h sous la surface libre, le second à une profondeur quatre fois plus grande (4h). Fluide sans viscosité. Relation de Bernoulli (fournie) : P + ½ρv² + ρgz = constante le long d’une ligne de courant.' }),
     q: 'Comment se comparent les vitesses de sortie de l’eau par les deux orifices ?', options: [
       V('la vitesse est 2 fois plus grande par l’orifice le plus bas', 'v = √(2 g h) : multiplier la profondeur par 4 multiplie la vitesse par √4 = 2.'),
       F('la vitesse est 4 fois plus grande par l’orifice le plus bas', 'v n’est pas proportionnelle à h mais à √h : quatre fois plus profond donne une vitesse deux fois plus grande.'),
