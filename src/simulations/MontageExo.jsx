@@ -7,7 +7,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
-  pieceSvg, pinceSvg, couche, estTuyau, ancres, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes,
+  pieceSvg, pinceSvg, couche, estTuyau, ancres, TUYAUX, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes,
 } from './montageExo';
 import { VERRERIE, elementSvg } from './texteDessin';
 import './MontageExo.css';
@@ -41,19 +41,20 @@ function vueSerree(l, m, mx = m) {
   return `${x0} ${y0} ${x1 - x0} ${HAUT - y0}`;
 }
 const svgHtml = (p, id) => ({ __html: pieceSvg(p, id) });
-function Bout({ p }) {
-  const b = boutTuyau(p), fr = p.v === 'eauIn';
+function Bout({ p, l = [] }) {
+  const b = boutTuyau(p, l), fr = p.v === 'eauIn', vide = p.v === 'vide';
   return <g pointerEvents="none">
     <circle cx={p.x1} cy={p.y1} r="5" fill="none" stroke="#0f172a" strokeWidth="1.6"/>
-    <rect x={b.x - 26} y={b.y + 6} width="52" height="18" rx="9" fill={fr ? '#e0f2fe' : '#f1f5f9'} stroke={fr ? '#0284c7' : '#64748b'} strokeWidth="1"/>
-    <text x={b.x} y={b.y + 18.5} textAnchor="middle" fontSize="11.5" fontFamily="system-ui, sans-serif" fill={fr ? '#075985' : '#334155'}>{b.txt}</text>
+    {b && (() => { const w = Math.max(52, b.txt.length * 7 + 14); return <>
+      <rect x={b.x - w / 2} y={b.y + 6} width={w} height="18" rx="9" fill={fr ? '#e0f2fe' : vide ? '#fee2e2' : '#f1f5f9'} stroke={fr ? '#0284c7' : vide ? '#b91c1c' : '#64748b'} strokeWidth="1"/>
+      <text x={b.x} y={b.y + 18.5} textAnchor="middle" fontSize="11.5" fontFamily="system-ui, sans-serif" fill={fr ? '#075985' : vide ? '#7f1d1d' : '#334155'}>{b.txt}</text></>; })()}
   </g>;
 }
 // Vignette d'une pièce de la réserve
 function Vignette({ v, opt }) {
-  if (v === 'eauIn' || v === 'eauOut') {
-    const fr = v === 'eauIn';
-    return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M6 8 Q34 4 30 34" fill="none" stroke="#475569" strokeWidth="7" strokeLinecap="round"/><path d="M6 8 Q34 4 30 34" fill="none" stroke={fr ? '#bae6fd' : '#dbeafe'} strokeWidth="4" strokeLinecap="round"/><circle cx="6" cy="8" r="3.5" fill="none" stroke="#0f172a" strokeWidth="1.4"/></svg>;
+  if (TUYAUX[v]) {
+    const T = TUYAUX[v], fin = v === 'cable';
+    return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M6 8 Q34 4 30 34" fill="none" stroke={T.c} strokeWidth={fin ? 3 : 7} strokeLinecap="round"/>{!fin && <path d="M6 8 Q34 4 30 34" fill="none" stroke={T.r} strokeWidth="4" strokeLinecap="round"/>}<circle cx="6" cy="8" r="3.5" fill="none" stroke="#0f172a" strokeWidth="1.4"/></svg>;
   }
   if (v === 'potence') return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="34" width="26" height="4" rx="1" fill="#94a3b8"/><line x1="8" y1="3" x2="8" y2="34" stroke="#64748b" strokeWidth="2.6"/><rect x="5" y="9" width="6" height="6" rx="1" fill="#475569"/><line x1="11" y1="12" x2="30" y2="12" stroke="#475569" strokeWidth="2"/><path d="M28 8 L36 8 M28 16 L36 16 M28 8 L28 16" stroke="#334155" strokeWidth="1.6" fill="none"/></svg>;
   if (v === 'elevateur') return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="4" y="10" width="32" height="4" rx="1" fill="#cbd5e1" stroke="#475569"/><rect x="4" y="30" width="32" height="4" rx="1" fill="#cbd5e1" stroke="#475569"/><path d="M8 14 L32 30 M32 14 L8 30" stroke="#475569" strokeWidth="1.8"/></svg>;
@@ -179,11 +180,11 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
               filter={rouges.has(p.uid) ? `url(#${uid}rouge)` : `url(#${uid}ombre)`} onPointerDown={ev => debut(ev, p.uid)}>
               <g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>
               {!estTuyau(p) && (() => { const b = boitePiece(p); const m = Math.max(5, 16 - Math.min(b.w, b.h) / 3); return <rect className="mx-zone" x={b.x - m} y={b.y - m} width={b.w + 2 * m} height={b.h + 2 * m} rx="6"/>; })()}
-              {estTuyau(p) && <Bout p={p}/>}
+              {estTuyau(p) && <Bout p={p} l={montrees}/>}
             </g>
           ))}
           {montrees.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} pointerEvents="none" dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}c${i}`) }}/>)}
-          {montrees.filter(p => p.v === 'refrigerant' || p.v === 'refrigerantBoules').flatMap(p => ancres(p).filter(a => a.k === 'eau').map(a => <circle key={`${p.uid}-${a.n}`} data-eau={a.n} className={`mx-port${tuyauEnMain ? ' mx-port-actif' : ''}`} cx={a.x} cy={a.y} r="6"/>))}
+          {montrees.flatMap(p => (estTuyau(p) ? [] : ancres(p).filter(a => a.k === 'eau' || a.k === 'vide' || a.k === 'prise')).map(a => <circle key={`${p.uid}-${a.n}`} data-eau={a.n} className={`mx-port${tuyauEnMain ? ' mx-port-actif' : ''}`} cx={a.x} cy={a.y} r="6"/>))}
           {halo && <circle className="mx-halo" cx={halo.x} cy={halo.y} r="13"/>}
         </svg>
       </div>
@@ -210,7 +211,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
         <div className="mx-ref-titre">Un montage correct</div>
         <svg className="mx-svg" viewBox={vueSerree(ref, 40)} role="img" aria-label="Montage correct">
           <Decor uid={`${uid}r`}/>
-          {trier(ref).map((p, i) => <g key={p.uid} filter={`url(#${uid}rombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}r${i}`)}/>{estTuyau(p) && <Bout p={p}/>}</g>)}
+          {trier(ref).map((p, i) => <g key={p.uid} filter={`url(#${uid}rombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}r${i}`)}/>{estTuyau(p) && <Bout p={p} l={ref}/>}</g>)}
           {ref.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}rc${i}`) }}/>)}
         </svg>
       </div>}
@@ -264,7 +265,7 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir }
       <div className="mx-cadre">
         <svg ref={svg} className={`mx-svg sans-zoom${choix ? ' mx-vise' : ''}`} viewBox={etroit ? vueSerree(montage, 30, 24) : `${vx0} ${vy0} ${vw} ${HAUT - vy0}`} role="img" aria-label="Schéma à légender" onPointerDown={toucher}>
           <Decor uid={uid} x0={vx0} w={vw}/>
-          {trier(montage).map((p, i) => <g key={p.uid} data-lv={p.v} filter={`url(#${uid}ombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>{estTuyau(p) && <Bout p={p}/>}</g>)}
+          {trier(montage).map((p, i) => <g key={p.uid} data-lv={p.v} filter={`url(#${uid}ombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>{estTuyau(p) && <Bout p={p} l={montage}/>}</g>)}
           {montage.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} pointerEvents="none" dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}c${i}`) }}/>)}
           {choix && cibles.map(c => <circle key={c.cle} className="mx-cible" cx={c.x} cy={c.y} r="7"/>)}
           {etroit && Object.entries(affiches).map(([id, cle]) => {

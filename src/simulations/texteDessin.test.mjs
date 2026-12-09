@@ -44,7 +44,7 @@ ok(formuleChimique('SO4^2- + Cu(OH)2') === 'SO₄²⁻ + Cu(OH)₂' && formuleCh
   const v20 = niveauLiquide({ ...b, rot: 20 }), v75 = niveauLiquide({ ...b, n: 0.6, rot: 75 });
   ok(!v20.verse && v75.verse && v75.verse.sens === 1, 'bécher penché : le liquide ne déborde pas à 20°, il se renverse par le bord à 75°');
   ok(aire(v75.mondes, v75.c) < aire(droit.mondes, droit.c), 'bécher renversé : il reste moins de liquide');
-  ok(!niveauLiquide({ t: 'verre', v: 'ampoule', x: 0, y: 0, w: 50, h: 100, n: 0.5, rot: 120 }).verse, 'ampoule bouchée : rien ne se renverse');
+  ok(!niveauLiquide({ t: 'verre', v: 'ampouleCoulee', x: 0, y: 0, w: 34, h: 100, n: 0.5, rot: 120 }).verse, 'ampoule de coulée bouchée : rien ne se renverse');
   ok(aplatir(VERRERIE.ballon.int).length === 1 && aplatir(VERRERIE.ballon.int)[0].length > 30, 'intérieur du ballon aplati en polygone');
 }
 console.log(`texteDessin : ${n} vérifications réussies`);

@@ -15,7 +15,7 @@ export default {
     { id: 'infrarouge', nom: 'Spectroscopie infrarouge', capacite: 'Exploiter un spectre infrarouge et un tableau de données pour identifier des groupes caractéristiques.',
       refs: ['36:irt-calcul', '34:irt-sapp-bande', '37:prevoir:irt-ana-esterification', '37:prevoir:irt-ana-oh-nh', '37:prevoir:irt-ana-empreinte', '77:plausible:irt-val-conversion', '77:plausible:irt-val-cetone', '77:plausible:irt-val-ester'] },
     { id: 'titrage-ph', nom: 'Titrage suivi par pH-métrie', capacite: 'Repérer l’équivalence d’un titrage pH-métrique, choisir un indicateur coloré et exploiter le volume équivalent.',
-      refs: ['36:titph-calcul', '34:titph-ca', '34:titph-compo', '37:prevoir:titph-apres-eq', '37:prevoir:titph-phe-benz', '37:prevoir:titph-indic-benz', '37:prevoir:cmp-titph-equivalence', '77:plausible:titph-val-phe', '77:plausible:titph-val-ca'] },
+      refs: ['34:titph-montage', '36:titph-calcul', '34:titph-ca', '34:titph-compo', '37:prevoir:titph-apres-eq', '37:prevoir:titph-phe-benz', '37:prevoir:titph-indic-benz', '37:prevoir:cmp-titph-equivalence', '77:plausible:titph-val-phe', '77:plausible:titph-val-ca'] },
     { id: 'titrage-cdt', nom: 'Titrage suivi par conductimétrie', capacite: 'Interpréter l’allure de la courbe σ = f(V) d’un titrage conductimétrique et en déduire le volume équivalent.',
       refs: ['34:cdt-sapp-equiv', '34:cdt-sapp-pente', '37:prevoir:cdt-ana-nitrique', '37:prevoir:cdt-ana-apres', '37:prevoir:cmp-cdt-avant-equiv', '77:plausible:cdt-val-spectateurs', '77:plausible:cdt-val-faible'] },
   ],
