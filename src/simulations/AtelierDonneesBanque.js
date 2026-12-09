@@ -5099,7 +5099,7 @@ export const ENONCES = [
   },
   // ───────────────────────────── Niveau sonore et dangers de l'exposition (2GT, sim 192) : repérer les données utiles
   {
-    id: 'son2gt-niv-sapp-ecart', schema: () => ({ type: 'sonMicro' }), domaine: 'Niveau sonore (2GT)', titre: 'Deux sons mesurés : combien de fois plus intense ?', noms: ['Écart de niveau entre les deux sons', 'Nombre de fois plus intense'],
+    id: 'son2gt-niv-sapp-ecart', masquees: [1], schema: () => ({ type: 'sonMicro' }), domaine: 'Niveau sonore (2GT)', titre: 'Deux sons mesurés : l’écart de niveau', noms: ['Écart de niveau entre les deux sons', 'Nombre de fois plus intense'],
     gen: () => { const A = tire([30, 40, 50, 60]), delta = tire([20, 30, 40]); return { A, B: A + delta, delta, prix: tire([29, 39, 49]), t: tire([10, 20, 30]), bg: tire([20, 25]) }; },
     build: (p, q) => {
       const tokens = {

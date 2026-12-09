@@ -14,7 +14,7 @@ export default {
     { id: 'hauteur', nom: 'Aigu, grave, fort, timbre', capacite: 'Relier qualitativement la fréquence à la hauteur d’un son, la forme du signal au timbre, l’amplitude à la force du son ; citer les domaines de fréquences des sons audibles, des infrasons et des ultrasons.',
       refs: ['37:prevoir:son2gt-per-ana-timbre', '37:prevoir:son2gt-per-ana-amplitude', '37:prevoir:son2gt-per-ana-ultrason', '77:plausible:son2gt-per-val-diapason', '77:plausible:son2gt-per-val-limite'] },
     { id: 'niveau', nom: 'Le niveau sonore et les décibels', capacite: 'Relier qualitativement intensité sonore et niveau d’intensité sonore ; exploiter une échelle de niveaux d’intensité sonore.',
-      refs: ['34:son2gt-niv-sapp-ecart', '37:prevoir:son2gt-niv-ana-amplitude', '37:prevoir:son2gt-niv-ana-plus-10', '37:prevoir:son2gt-niv-ana-distance', '77:plausible:son2gt-niv-val-deux-enceintes', '77:plausible:son2gt-niv-val-smartphone'] },
+      refs: ['34:son2gt-niv-sapp-ecart', '37:prevoir:son2gt-niv-ana-amplitude', '37:prevoir:son2gt-niv-ana-distance', '77:plausible:son2gt-niv-val-smartphone'] },
     { id: 'danger', nom: 'Les dangers d’un son trop fort ou trop long', capacite: 'Exploiter une échelle de niveaux d’intensité sonore pour citer les dangers inhérents à l’exposition sonore (niveau et durée d’exposition).',
       refs: ['34:son2gt-niv-sapp-duree', '37:prevoir:son2gt-niv-ana-duree-baisse', '77:plausible:son2gt-niv-val-concert-duree', '77:plausible:son2gt-niv-val-casque-court'] },
   ],
