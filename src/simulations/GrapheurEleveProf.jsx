@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { API, NOM_OUTIL } from "../grapheurClasse";
+import { useIconeOnglet, typeDocument } from "../iconeOnglet";
 import { TableurCorps } from "./Tableur";
 import { TexteCorps } from "./Texte";
 import { stylePetitBouton } from "../commun";
@@ -56,7 +57,9 @@ export function Visionneuse({ id, identifiant, outil, surRetour }) {
 
 // Même vue, seule dans un nouvel onglet (« Voir » dans les travaux des élèves) ; le titre de l'onglet nomme l'élève et le document
 export function CopieEleveOnglet({ id, outil }) {
-  useEffect(() => { let vivant = true; API.lire(id).then(r => { if (vivant && r) document.title = `${r.proprietaire || 'Élève'} · ${r.titre || NOM_OUTIL[outil] || ''}`; }).catch(() => {}); return () => { vivant = false; }; }, [id, outil]);
+  const [type, setType] = useState(outil);
+  useIconeOnglet(type);
+  useEffect(() => { let vivant = true; API.lire(id).then(r => { if (vivant && r) { document.title = `${r.proprietaire || 'Élève'} · ${r.titre || NOM_OUTIL[outil] || ''}`; setType(typeDocument(outil, r)); } }).catch(() => {}); return () => { vivant = false; }; }, [id, outil]);
   return <div className="gr-racine" data-copie-onglet={id} style={{ textAlign: 'left' }}><Visionneuse id={id} identifiant="" outil={outil}/></div>;
 }
 

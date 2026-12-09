@@ -21,6 +21,7 @@ import { createPortal } from "react-dom";
 import "./Grapheur.css";
 import "./Texte.css";
 import { Emo, Pic } from '../Pictos';
+import { useIconeOnglet, typeDocument } from "../iconeOnglet";
 
 // ====================================================
 //  TRAITEMENT DE TEXTE (page 325 : réservé à l'administrateur pour l'instant, menu « Outils »)
@@ -693,6 +694,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
 function TexteLocal({ eleve, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, videDoc());
   const statut = useSauvegardePrincipal(etat, eleve, 'texte');
+  useIconeOnglet('texte');
   return <TexteCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="texte"/>
   </> : null}/>;
@@ -701,6 +703,7 @@ function TexteLocal({ eleve, onOuvrir }) {
 const infoPourImpression = meta => meta ? { titre: meta.titre, devoir: meta.cours && meta.cours.titre, eleve: meta.proprietaire } : null;
 function TextePartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  useIconeOnglet(typeDocument('texte', meta));   // texte d'un devoir complété par les élèves : icône « compte rendu »
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
