@@ -15,7 +15,7 @@ export default {
       refs: ['37:relation:evo-avancement-limitant', '37:prevoir:evo-avancement-exces', '77:plausible:avancement-max', '77:plausible:evo-avancement-bilan'] },
     { id: 'titrage', nom: 'Titrer une espèce chimique', capacite: 'Repérer l’équivalence d’un titrage et en déduire la quantité ou la concentration de l’espèce titrée.',
       refs: ['34:aspirine', '35:titrage', '36:titrage-direct', '37:probleme:vinaigre', '37:relation:diacide', '37:hypothese:titrage', '37:prevoir:evo-equivalence-limitant',
-        '77:plausible:aspirine-masse', '77:compat:vinaigre-etiquette', '77:compat:aspirine-comprime', '77:compat:deux-methodes-conc', '77:compat:etalon-nacl'] },
+        '77:plausible:aspirine-masse']  },
     { id: 'spectro', nom: 'Absorbance et concentration', capacite: 'Déterminer une concentration par spectrophotométrie : loi de Beer-Lambert et droite d’étalonnage.',
       refs: ['34:beer', '35:beer', '37:relation:etalonnage', '37:hypothese:beer', '37:prevoir:absorbance', '77:plausible:absorbance-5'] },
   ],

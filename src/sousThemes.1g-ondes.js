@@ -61,6 +61,6 @@ export default {
     { id: 'ecriture', nom: 'Écrire le résultat d’une mesure', capacite: 'Écrire, avec un nombre adapté de chiffres significatifs, le résultat d’une mesure et son incertitude-type.',
       refs: ['77:plausible:mes1g-val-ecriture', '77:plausible:mes1g-val-ecriture-ok', '77:plausible:mes1g-val-ecriture-u-trop-precise'] },
     { id: 'reference', nom: 'Comparer à une valeur de référence', capacite: 'Comparer qualitativement un résultat à une valeur de référence ; distinguer dispersion (type A) et décalage systématique.',
-      refs: ['77:compat:g-pendule', '37:prevoir:mes1g-ana-systematique', '77:plausible:mes1g-val-compat'] },
+      refs: ['37:prevoir:mes1g-ana-systematique', '77:plausible:mes1g-val-compat'] },
   ],
 };
