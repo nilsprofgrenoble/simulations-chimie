@@ -19,7 +19,7 @@
 import { lireNombre } from './grapheurModele.js';
 import { inverser } from './grapheurCalculs.js';
 
-export const LIGNES_MAX = 200, COLONNES_MAX = 26;
+export const LIGNES_MAX = 1000, COLONNES_MAX = 26;   // 1000 lignes : un titrateur automatique donne jusqu’à ~600 points
 
 // ── Adresses ────────────────────────────────────────────────────────────────────────────────────
 export const nomColonne = c => { let s = '', n = c + 1; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
