@@ -115,3 +115,7 @@ Parcours guidé, fiches, défi « Classer » et hypothèses passés en qualitati
 - Affichage : bloc de code numéroté dans l'énoncé ; options Python écrites entre accents graves (`...`) dans la banque pour être affichées en code brut.
 - Ajout : ANA1672 (t½ = ln 2 / k en Python, relation fournie) et ANA1673 (rendement d'une synthèse avec le réactif limitant). Les hypothèses sont explicitées dans ANA1670 (mesures indépendantes) et ANA1671 (référence exacte, facteur d'élargissement 2, loi normale).
 - Contrôle de pertinence (09/12/2026) : les huit programmes ont été exécutés avec la réponse correcte (RC → E, Newton → T_ext, k ≈ 5,0×10⁻³ s⁻¹, u(ρ) ≈ 0,073 g·cm⁻³, z = 0,75, t½ ≈ 139 s, η = 72 %) ; chaque exercice a une seule bonne réponse et la valide sur le site.
+
+## Terminale générale : S'APP et REA, mécanismes (09/12/2026)
+- SAPP413 et SAPP414 (compter des chocs efficaces dans une boîte) masqués ; REA110 réduit à deux questions (atomes d'un acte, bilan d'un mécanisme), titre « Mécanismes réactionnels : atomes d'un acte et bilan d'un mécanisme (TG) ». Motif : pourcentages sur des chocs, sans capacité du programme (les chocs efficaces s'interprètent qualitativement).
+- Parcours des 101 S'APP et 47 REA de Tg par titre : autre point douteux relevé mais laissé : SAPP435/436 (électrons de valence, schéma de Lewis : prérequis de Première dans le chapitre « composition »).
