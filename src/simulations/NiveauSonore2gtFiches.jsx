@@ -105,13 +105,13 @@ export function FicheDangers() {
   const lignes = [[85, 480, '8 h'], [91, 120, '2 h'], [97, 30, '30 min'], [100, 15, '15 min']];
   return (
     <div>
-      <svg viewBox="0 0 300 208" style={svgStyle} role="img" aria-label="Durées repères indicatives : 85 décibels, 8 heures ; 91 décibels, 2 heures ; 97 décibels, 30 minutes ; 100 décibels, 15 minutes. Chaque fois que le niveau monte de 3 décibels, la durée repère est divisée par 2.">
+      <svg viewBox="0 0 300 208" style={svgStyle} role="img" aria-label="Durées repères indicatives : 85 décibels, 8 heures ; 91 décibels, 2 heures ; 97 décibels, 30 minutes ; 100 décibels, 15 minutes. Plus le niveau monte, plus la durée repère est courte.">
         <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>Plus fort, moins longtemps</text>
         {lignes.map(([n, t, txt], i) => { const y = 34 + i * 34, w = Math.max(8, (t / 480) * 150); return (<g key={n}><text x="62" y={y + 19} textAnchor="end" fontSize="15" fontWeight="700" fill={ENCRE}>{n}{NB}dB</text><rect x="70" y={y} width={w} height="26" rx="4" fill={n >= 97 ? '#dc2626' : n >= 91 ? '#ea580c' : '#f59e0b'}/><text x={78 + w} y={y + 19} fontSize="15" fontWeight="700" fill={ENCRE}>{txt}</text></g>); })}
-        <rect x="14" y="174" width="272" height="28" rx="8" fill="#eff6ff" stroke={BLEU}/><text x="150" y="193" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={BLEU}>+ 3 dB : durée repère ÷ 2</text>
+        <rect x="14" y="174" width="272" height="28" rx="8" fill="#eff6ff" stroke={BLEU}/><text x="150" y="193" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={BLEU}>Plus fort : durée repère plus courte</text>
       </svg>
       <ul style={liste}>
-        <li><strong>3 dB de plus, deux fois moins de temps.</strong> Ce sont des repères de prévention (INRS, OMS), pas des seuils médicaux exacts.</li>
+        <li><strong>Plus le niveau est fort, moins longtemps on peut l’écouter.</strong> Ce sont des repères de prévention (INRS, OMS), pas des seuils médicaux exacts.</li>
         <li><strong>Dangers</strong> : fatigue auditive (temporaire), acouphènes (sifflements), perte d’audition définitive.</li>
       </ul>
     </div>
