@@ -7,6 +7,7 @@
 //  Limite : c'est une estimation fidèle pour Chrome, Edge et Firefox ; une autre imprimante ou un réglage « ajuster à la page » peut décaler d'une ligne ou deux.
 // ════════════════════════════════════════════════════════════════════════════
 import { documentImpression, STYLE_COMPTE_RENDU, PAGE_COMPTE_RENDU } from "../impression";
+// page (facultatif) : { largeurCm, hauteurCm } de la zone imprimée (dépend du pied de page, voir miseEnPage.js)
 
 const ECART_CM = 2;   // espace entre deux colonnes (pages) de la mise en page cachée
 
@@ -25,10 +26,10 @@ function rectCaractere(el, n) {
 // corps : HTML du document (blocs portant data-id) ; style : styles du document ; entete : en-tête imprimé (logo, titre…)
 // Renvoie { pages, marques: [{ id, page, frac }] } : la page n° page (à partir de 1) se termine juste avant le bloc id (frac = 0),
 // ou à l'intérieur du bloc id : la nouvelle page commence au caractère n° car de son texte (frac : part de sa hauteur sur la première page, en secours).
-export function mesurerPages({ corps, style = '', entete = '' }) {
+export function mesurerPages({ corps, style = '', entete = '', page = PAGE_COMPTE_RENDU }) {
   return new Promise(resolve => {
     if (typeof document === 'undefined') { resolve(null); return; }
-    const { largeurCm: L, hauteurCm: H } = PAGE_COMPTE_RENDU;
+    const { largeurCm: L, hauteurCm: H } = page || PAGE_COMPTE_RENDU;
     const f = document.createElement('iframe');
     f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     f.style.cssText = 'position:fixed;left:-30000px;top:0;width:1400px;height:1400px;border:0;visibility:hidden;pointer-events:none;';

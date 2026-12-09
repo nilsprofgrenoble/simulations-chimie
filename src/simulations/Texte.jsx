@@ -13,6 +13,9 @@ import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } f
 import { aller as allerOutil } from "../ouvertureFenetre";
 import { imprimerPage, enteteCompteRendu, paginer, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE } from "../impression";
 import { mesurerPages, caractere } from "./texteMiseEnPage";
+import { assainirMp, cssMiseEnPage, pageDe, COULEURS_MEP } from "../miseEnPage";
+import { LOGO_SVG } from "../impression";
+const TexteMiseEnPagePanneau = lazy(() => import("./TexteMiseEnPagePanneau"));
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { BandeauMesures, AlerteDonnees } from "./CompteRenduAide";
@@ -88,7 +91,9 @@ function IconeAlignement({ al }) {
 // ── L'éditeur : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur) ──
 // lecture : document en lecture seule (proposé par le professeur) : on peut le lire, sélectionner son texte et le copier, mais ni le modifier ni utiliser les outils
 export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null, lecture = false, vueProf = false }) {
-  const h = useHistorique(etat, setEtatExt), setEtat = h.set;
+  const h = useHistorique(etat, setEtatExt), hSet = h.set;
+  // la mise en page (champ « mp ») suit le document : une modification du texte qui ne la mentionne pas la garde
+  const setEtat = useCallback(f => hSet(av => { const ap = typeof f === 'function' ? f(av) : f; return ap && av && av.mp !== undefined && ap !== av && ap.mp === undefined ? { ...ap, mp: av.mp } : ap; }), [hSet]);
   const racine = useRef(null), dernier = useRef(''), conteneur = useRef(null);
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false, pt: 0 });
   const zoom = useZoom('zoom-texte-v1'), cadre = useRef(null);
@@ -105,7 +110,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   // document → écran (seulement si le document a changé ailleurs que dans la page : camarade, modèle, professeur…)
   useLayoutEffect(() => {
     const el = racine.current; if (!el) return;
-    const json = JSON.stringify(doc);
+    const json = JSON.stringify({ ordre: doc.ordre, b: doc.b });   // la mise en page ne change pas le texte affiché
     if (json === dernier.current) return;
     const propre = assainirDoc(doc), pos = lireSelection(el);
     rendreDans(el, propre); dernier.current = JSON.stringify(propre);
@@ -479,21 +484,25 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const pourImpression = (d, ids = false) => {
     const titre = (infoImpression && infoImpression.titre) || 'Document';
     const h = versHtml(assainirDoc(d), titre, { decouper: true, ids }), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '', style = /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
-    return { titre, corps, style: style.replace(/body\{[^}]*\}/, ''), entete: enteteCompteRendu({ ...infoImpression, titre }) };
+    const m = assainirMp(d && d.mp);
+    return { titre, corps, mp: m, page: pageDe(m), style: style.replace(/body\{[^}]*\}/, ''), styleMp: cssMiseEnPage(m, LOGO_SVG), entete: enteteCompteRendu({ ...infoImpression, titre, mp: m }) };
   };
   const imprimer = () => {
     const x = pourImpression(doc);
-    setMsg(imprimerPage({ titre: x.titre, corps: paginer(`${x.entete}${x.corps}`), styleSup: x.style + STYLE_COMPTE_RENDU }) ? '' : MSG_FENETRE_BLOQUEE);
+    setMsg(imprimerPage({ titre: x.titre, corps: paginer(`${x.entete}${x.corps}`, x.mp), styleSup: x.style + STYLE_COMPTE_RENDU + x.styleMp }) ? '' : MSG_FENETRE_BLOQUEE);
   };
   // ── fins de page : le document est mis en page comme à l'impression (texteMiseEnPage.js), puis un trait pointillé marque chaque fin de page ──
-  const [mise, setMise] = useState(null), [finsPage, setFinsPage] = useState([]);
+  const [mise, setMise] = useState(null), [finsPage, setFinsPage] = useState([]), [panneauMep, setPanneauMep] = useState(false);
+  const mp = useMemo(() => assainirMp(doc.mp), [doc.mp]), couleurMp = COULEURS_MEP[mp.c];
+  const changerMp = m => h.etape(() => setEtat(av => ({ ...(av && av.ordre ? av : videDoc()), mp: m })));
+  const titreDoc = (infoImpression && infoImpression.titre) || 'Document';
   const cleInfo = JSON.stringify(infoImpression || {}), pourImpressionRef = useRef(pourImpression);
   useLayoutEffect(() => { pourImpressionRef.current = pourImpression; });
   useEffect(() => {
     let annule = false;
     const t = setTimeout(() => {
       const x = pourImpressionRef.current(doc, true);
-      mesurerPages(x).then(r => { if (!annule) setMise(m => (JSON.stringify(m) === JSON.stringify(r) ? m : r)); });
+      mesurerPages({ ...x, style: x.style + x.styleMp }).then(r => { if (!annule) setMise(m => (JSON.stringify(m) === JSON.stringify(r) ? m : r)); });
     }, 600);
     return () => { annule = true; clearTimeout(t); };
   }, [doc, cleInfo]);
@@ -535,6 +544,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Menu nom="Fichier" icone="📁" aide="Imprimer, télécharger, modèles de document">
           <MenuDocContenu/>
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
+          {!lecture && <Item ic="🎨" t="Mise en page (logo, en-tête, numéros de page)…" onClick={() => setPanneauMep(true)}/>}
           <Item ic="⬇" t="Télécharger en Word (.doc)" onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document'), 'application/msword')}/>
           <Item ic="⬇" t="Télécharger en texte (.txt)" onClick={() => telecharger('document.txt', texteBrut(doc), 'text/plain')}/>
           <Titre t="Insérer un modèle de document"/>
@@ -676,7 +686,10 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         </div>)}
         <div className="gr-ligne-btn"><button onClick={() => setPanneau(null)} style={btn(false, '#475569')}>Fermer</button></div>
       </div>}
-      <div className="tx-page-cadre" ref={cadre}>
+      <div className="tx-page-cadre" ref={cadre} data-mep style={{ '--tx-c': couleurMp.c, '--tx-a': couleurMp.a, '--tx-fond': couleurMp.fond }}>
+        {(mp.bandeau !== 'aucun' || mp.haut.trim()) && <div className="tx-mep-tete" data-mep-ecran style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} onDoubleClick={() => !lecture && setPanneauMep(true)} title={lecture ? undefined : 'En-tête imprimé : double-clic pour changer la mise en page'}>
+          {mp.haut.trim() && <div className="tx-mep-haut">{mp.haut}</div>}
+          <div dangerouslySetInnerHTML={{ __html: enteteCompteRendu({ ...infoImpression, titre: titreDoc, mp }) }}/></div>}
         <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
           onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPointerMove={survolPage} onPointerDown={appuiPage} onDoubleClick={doubleClicPage} onPointerLeave={() => { if (survolTab.current && !redim.current) { survolTab.current.classList.remove('tx-tab-redim'); survolTab.current = null; } }} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
@@ -686,6 +699,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       {ok && <div className="gr-note tx-ok" role="status" data-insere="1"><Pic n="ok"/> {ok} <button type="button" onClick={() => setOk('')} aria-label="Fermer le message"><Pic n="x"/></button></div>}
       {msg && <div className="gr-avert" role="alert"><Pic n="warn"/> {msg}</div>}
       {dessin && <EditeurDessin initial={dessin.f} onValider={validerDessin} onAnnuler={() => setDessin(null)}/>}
+      {panneauMep && <Suspense fallback={null}><TexteMiseEnPagePanneau mp={mp} changer={changerMp} fermer={() => setPanneauMep(false)} titre={titreDoc}/></Suspense>}
       {aide && <ul className="gr-note tx-aide">{AIDE.map((t, k) => <li key={k}>{t}</li>)}</ul>}
     </div>
   );

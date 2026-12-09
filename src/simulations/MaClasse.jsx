@@ -9,6 +9,7 @@ import CarnetPrenoms from "./CarnetPrenoms";
 import { useCarnet, nomAffiche } from "../carnetEleves";
 import { tirer, lettreDe } from "../tirageGroupes";
 import { MenuContexte } from "./ExplorateurDocuments";
+import { assainirMp, cssMiseEnPage, mpHabituelle } from "../miseEnPage";
 import { IconeFichier } from "../IconeFichier";
 import { typeDe, nomType } from "../typesFichier";
 import { dateHeure, enRetard, versChampDate, depuisChampDate } from "../devoirsClasse";
@@ -187,7 +188,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
   const ajouterCR = () => agir(async () => {
     const cle = await sauver(); if (!cle) return;
     const titres = partiesCR.split(/[,;\n]/).map(t => t.trim()).filter(Boolean);
-    const idDoc = await API.creer(`Compte rendu · ${(titreCourt(f.titre) || 'TP').slice(0, 60)}`, trame(titres), 'texte');
+    const mpH = mpHabituelle(), idDoc = await API.creer(`Compte rendu · ${(titreCourt(f.titre) || 'TP').slice(0, 60)}`, mpH ? { ...trame(titres), mp: mpH } : trame(titres), 'texte');
     await cours.docAjouter(cle, idDoc, 'copie'); await charger(cle);
   }, 'Compte rendu ajouté : chaque élève reçoit sa copie.');
   const essayer = () => agir(async () => {
@@ -444,17 +445,18 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
   const imprimerTous = async () => {
     setImpr('Préparation…');
     try {
-      const [{ versHtml, assainirDoc }, { imprimerPage, enteteCompteRendu, paginer, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE }] = await Promise.all([import('./texteDoc'), import('../impression')]);
-      const pages = []; let style = '';
+      const [{ versHtml, assainirDoc }, { imprimerPage, enteteCompteRendu, paginer, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE, LOGO_SVG }] = await Promise.all([import('./texteDoc'), import('../impression')]);
+      const pages = []; let style = '', mp1 = null;
       for (const e of visibles) for (const x of docsCR) {
         const c = e.copies && e.copies[x.id]; if (!c) continue;
         const rep = await API.lire(c.id); if (!rep || !rep.etat) continue;
         const h = versHtml(assainirDoc(rep.etat), x.titre, { decouper: true }), corps = /<body>([\s\S]*)<\/body>/.exec(h)?.[1] || '';
         style = style || /<style>([\s\S]*?)<\/style>/.exec(h)?.[1] || '';
-        pages.push(`<section class="cr-copie">${enteteCompteRendu({ titre: titreCourt(x.titre) || 'Compte rendu', devoir: detail.titre, eleve: e.identifiant })}${corps}</section>`);
+        const mp = assainirMp(rep.etat.mp); mp1 = mp1 || mp;
+        pages.push(`<section class="cr-copie">${enteteCompteRendu({ titre: titreCourt(x.titre) || 'Compte rendu', devoir: detail.titre, eleve: e.identifiant, mp })}${corps}</section>`);
       }
       if (!pages.length) { setImpr('Aucun compte rendu à imprimer pour cette liste d’élèves.'); return; }
-      const ok = imprimerPage({ titre: `${detail.titre} · comptes rendus`, corps: paginer(pages.join('')), styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU + '.cr-copie{break-after:page}.cr-copie:last-child{break-after:auto}' });
+      const ok = imprimerPage({ titre: `${detail.titre} · comptes rendus`, corps: paginer(pages.join(''), mp1), styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU + cssMiseEnPage(mp1, LOGO_SVG) + '.cr-copie{break-after:page}.cr-copie:last-child{break-after:auto}' });
       setImpr(ok ? `${pages.length} compte${pages.length > 1 ? 's' : ''} rendu${pages.length > 1 ? 's' : ''} envoyé${pages.length > 1 ? 's' : ''} à l’impression.` : MSG_FENETRE_BLOQUEE);
     } catch (err) { setImpr(message(err)); }
   };
