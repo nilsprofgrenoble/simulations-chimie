@@ -53,16 +53,17 @@ export const VERRERIE = {
     contour: 'M24 2 L30 4 L30 80 Q30 98 50 98 Q70 98 70 80 L70 4 L76 2',
     int: 'M30 4 L70 4 L70 80 Q70 98 50 98 Q30 98 30 80 Z', ny: [4, 98], n0: 0.49, traits: '' },
   pissette: { cat: 'recipients', hauteur: 150, nom: 'Pissette', ratio: 0.62,
-    contour: 'M22 32 Q12 34 12 44 L12 92 Q12 98 20 98 L80 98 Q88 98 88 92 L88 44 Q88 34 78 32 Z M36 32 L36 22 L64 22 L64 32 M47 22 L47 10 Q47 3 56 3 L97 3 M53 22 L53 14 Q53 9 59 9 L97 9',
-    int: 'M12 44 Q12 34 22 32 L78 32 Q88 34 88 44 L88 92 Q88 98 80 98 L20 98 Q12 98 12 92 Z', ny: [32, 98], n0: 0.7 },
-  fiole: { cat: 'volumes', hauteur: 180, nom: 'Fiole jaugée', ratio: 0.75,
-    contour: 'M41 2 L59 2 M44 2 L44 46 C22 52 10 64 10 78 C10 90 24 96 50 96 C76 96 90 90 90 78 C90 64 78 52 56 46 L56 2',
-    int: 'M44 4 L56 4 L56 46 C78 52 90 64 90 78 C90 90 76 96 50 96 C24 96 10 90 10 78 C10 64 22 52 44 46 Z', ny: [4, 96], n0: 0.83,
-    traits: 'M40 20 L60 20' },
+    contour: 'M24 30 Q10 33 10 46 L10 90 Q10 98 20 98 L80 98 Q90 98 90 90 L90 46 Q90 33 76 30 Z M34 30 L34 20 Q34 18 36 18 L64 18 Q66 18 66 20 L66 30 M46 18 L46 10 Q46 4 54 4 L96 4 M52 18 L52 13 Q52 10 56 10 L96 10 M94 2 L98 2 L98 12 L94 12',
+    int: 'M10 46 Q10 33 24 30 L76 30 Q90 33 90 46 L90 90 Q90 98 80 98 L20 98 Q10 98 10 90 Z', ny: [30, 98], n0: 0.7,
+    deco: [['M34 30 L34 20 Q34 18 36 18 L64 18 Q66 18 66 20 L66 30 Z', '#0ea5e9', 0.85], ['M46 18 L46 10 Q46 4 54 4 L96 4 L96 10 L56 10 Q52 10 52 13 L52 18 Z', '#f1f5f9', 1]] },
+  fiole: { cat: 'volumes', hauteur: 180, nom: 'Fiole jaugée', ratio: 0.72,
+    contour: 'M40 2 L60 2 M43 2 L43 50 C43 56 34 60 22 66 C10 72 6 80 6 88 Q6 98 18 98 L82 98 Q94 98 94 88 C94 80 90 72 78 66 C66 60 57 56 57 50 L57 2',
+    int: 'M43 4 L57 4 L57 50 C57 56 66 60 78 66 C90 72 94 80 94 88 Q94 98 82 98 L18 98 Q6 98 6 88 C6 80 10 72 22 66 C34 60 43 56 43 50 Z', ny: [4, 98], n0: 0.86,
+    traits: 'M38 22 L62 22', rod: [[43, 2, 57, 9]] },
   pipette: { cat: 'volumes', hauteur: 260, nom: 'Pipette jaugée', ratio: 0.14,
-    contour: 'M44 0 L44 34 C28 38 28 60 44 64 L48 99 M56 0 L56 34 C72 38 72 60 56 64 L52 99',
-    int: 'M44 2 L56 2 L56 34 C72 38 72 60 56 64 L52 99 L48 99 L44 64 C28 60 28 38 44 34 Z', ny: [2, 99], n0: 0.61,
-    traits: 'M38 14 L62 14' },
+    contour: 'M43 0 L43 33 C43 36 28 40 28 50 C28 60 43 64 43 67 L47 98 Q50 100.5 53 98 L57 67 C57 64 72 60 72 50 C72 40 57 36 57 33 L57 0',
+    int: 'M43 1 L57 1 L57 33 C57 36 72 40 72 50 C72 60 57 64 57 67 L53 98 L47 98 L43 67 C43 64 28 60 28 50 C28 40 43 36 43 33 Z', ny: [1, 98], n0: 0.62,
+    traits: 'M36 14 L64 14 M34 56 L40 56' },
   burette: { cat: 'volumes', nom: 'Burette', ratio: 0.16, hauteur: 320,
     contour: 'M30 0 L70 0 M32 0 L32 76 Q32 78 38 79 L44 80 L44 82 M68 0 L68 76 Q68 78 62 79 L56 80 L56 82 M36 82 L64 82 Q68 82 68 84.5 Q68 87 64 87 L36 87 Q32 87 32 84.5 Q32 82 36 82 Z M46 87 L46 92 L48.5 99.5 M54 87 L54 92 L51.5 99.5',
     deco: [['M36 82 L64 82 Q68 82 68 84.5 Q68 87 64 87 L36 87 Q32 87 32 84.5 Q32 82 36 82 Z', '#e5e7eb', 1], ['M8 83.6 L92 83.6 L92 85.6 L8 85.6 Z', '#dc2626', 1, 1], ['M50 84.6 m-7 0 a7 1.6 0 1 0 14 0 a7 1.6 0 1 0 -14 0', '#9ca3af', 1, 1]],
@@ -73,9 +74,9 @@ export const VERRERIE = {
     int: 'M30 6 L70 6 L70 88 L30 88 Z', ny: [6, 88], n0: 0.59,
     traits: 'M70 16 L56 16 M70 28 L62 28 M70 40 L56 40 M70 52 L62 52 M70 64 L56 64 M70 76 L62 76' },
   entonnoir: { cat: 'separation', hauteur: 110, nom: 'Entonnoir', ratio: 0.85,
-    contour: 'M3 4 L97 4 L58 50 L58 99 M3 4 L42 50 L42 99',
-    int: 'M7 7 L93 7 L58 47 L58 99 L42 99 L42 47 Z', ny: [7, 99], n0: 0.25 },
-  ampoule: { cat: 'separation', hauteur: 230, nom: 'Ampoule à décanter', ratio: 0.5,
+    contour: 'M2 3 L98 3 M4 3 L44 48 L44 92 L41 100 M96 3 L56 48 L56 96 L52 99',
+    int: 'M7 6 L93 6 L54 49 L54 96 L44 96 L44 92 L46 49 Z', ny: [6, 96], n0: 0.3 },
+  ampoule: { cat: 'separation', hauteur: 230, nom: 'Ampoule à décanter', ratio: 0.5, ferme: 1,
     contour: 'M42 1 L58 1 L58 7 L42 7 Z M45 7 L45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L47 84 M55 7 L55 12 C78 22 88 40 82 56 C76 68 60 72 53 78 L53 84 M38 84 L62 84 L62 89 L38 89 Z M62 86 L74 86 M48 89 L49 99 M52 89 L51 99',
     int: 'M45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L53 78 C60 72 76 68 82 56 C88 40 78 22 55 12 Z', ny: [12, 78], n0: 0.48,
     traits: '' },
@@ -83,11 +84,12 @@ export const VERRERIE = {
     contour: 'M40 0 L60 0 M42 0 L42 14 Q30 16 30 24 L30 74 Q30 80 44 82 L44 100 M58 0 L58 14 Q70 16 70 24 L70 74 Q70 80 56 82 L56 100 M30 22 L18 22 Q12 22 12 28 L12 86 Q12 90 18 90 L44 90 M30 30 L22 30 Q20 30 20 32 L20 80 Q20 82 22 82 L44 82 M70 72 L76 72 L76 40 Q76 34 81 34 Q86 34 86 40 L86 88 Q86 92 80 92 L56 92 M70 77 L80 77 L80 42 Q80 40 81 40 Q82 40 82 42 L82 86 Q82 88 80 88 L56 88',
     int: 'M42 14 L58 14 Q70 16 70 24 L70 74 Q70 80 56 82 L44 82 Q30 80 30 74 L30 24 Q30 16 42 14 Z', ny: [24, 81], n0: 0.55,
     verre: 'M42 0 L58 0 L58 14 Q70 16 70 24 L70 74 Q70 80 56 82 L56 100 L44 100 L44 82 Q30 80 30 74 L30 24 Q30 16 42 14 Z M12 28 Q12 22 18 22 L30 22 L30 30 L22 30 Q20 30 20 32 L20 80 Q20 82 22 82 L44 82 L44 90 L18 90 Q12 90 12 86 Z',
-    deco: [['M36 26 L64 26 L64 66 Q64 76 50 76 Q36 76 36 66 Z', '#e7d3b0', 0.95, 1], ['M38 44 L62 44 L62 66 Q62 74 50 74 Q38 74 38 66 Z', '#16a34a', 0.55, 1]],
+    deco: [['M36 24 L64 24 L64 66 Q64 76 50 76 Q36 76 36 66 Z', '#efe3c8', 0.95, 1], ['M38 42 L62 42 L62 66 Q62 74 50 74 Q38 74 38 66 Z', '#8b6b43', 0.7, 1], ['M36 24 L64 24 L64 27 L36 27 Z', '#d6c4a0', 1, 1]],
     rod: [[42, 0, 58, 6], [44, 94, 56, 100]] },
   buchner: { cat: 'separation', hauteur: 110, nom: 'Entonnoir Büchner', ratio: 0.9,
-    contour: 'M6 4 L94 4 L94 40 Q94 50 84 50 L58 50 L58 68 L56 99 M6 4 L6 40 Q6 50 16 50 L42 50 L42 68 L44 99 M6 38 L94 38 M18 42 L18 46 M30 42 L30 46 M42 42 L42 46 M54 42 L54 46 M66 42 L66 46 M78 42 L78 46',
-    int: 'M6 4 L94 4 L94 38 L6 38 Z', ny: [4, 38], n0: 0.5 },
+    contour: 'M4 3 L96 3 L94 40 Q93 50 82 50 L58 50 L58 70 L56 99 M4 3 L6 40 Q7 50 18 50 L42 50 L42 70 L44 99 M8 38 L92 38',
+    int: 'M8 5 L92 5 L91 37 L9 37 Z', ny: [5, 37], n0: 0.45,
+    deco: [['M4 3 L96 3 L94 40 Q93 50 82 50 L58 50 L58 70 L56 99 L44 99 L42 70 L42 50 L18 50 Q7 50 6 40 Z', '#f8fafc', 1], ['M8 38 L92 38 L92 42 L8 42 Z', '#e2e8f0', 1, 1], ['M16 40 m-1.6 0 a1.6 1.4 0 1 0 3.2 0 a1.6 1.4 0 1 0 -3.2 0 M28 40 m-1.6 0 a1.6 1.4 0 1 0 3.2 0 a1.6 1.4 0 1 0 -3.2 0 M40 40 m-1.6 0 a1.6 1.4 0 1 0 3.2 0 a1.6 1.4 0 1 0 -3.2 0 M52 40 m-1.6 0 a1.6 1.4 0 1 0 3.2 0 a1.6 1.4 0 1 0 -3.2 0 M64 40 m-1.6 0 a1.6 1.4 0 1 0 3.2 0 a1.6 1.4 0 1 0 -3.2 0 M76 40 m-1.6 0 a1.6 1.4 0 1 0 3.2 0 a1.6 1.4 0 1 0 -3.2 0 M86 40 m-1.6 0 a1.6 1.4 0 1 0 3.2 0 a1.6 1.4 0 1 0 -3.2 0', '#64748b', 1, 1], ['M8 34 L92 34 L92 37 L8 37 Z', '#fef9c3', 0.9, 1]] },
   fioleVide: { cat: 'separation', hauteur: 170, nom: 'Fiole à vide', ratio: 0.85,
     contour: 'M38 4 L62 4 M41 4 L41 36 L11 88 Q8 96 17 96 L83 96 Q92 96 89 88 L59 36 L59 4 M59 16 L84 16 L84 22 L59 22',
     int: 'M41 4 L59 4 L59 36 L89 88 Q92 96 83 96 L17 96 Q8 96 11 88 L41 36 Z', ny: [4, 96], n0: 0.2 },
@@ -148,7 +150,7 @@ export const VERRERIE = {
   cuve: { cat: 'mesures', hauteur: 70, nom: 'Cuve de spectrophotomètre', ratio: 0.5,
     contour: 'M10 2 L90 2 L90 98 L10 98 Z M10 12 L90 12',
     int: 'M10 12 L90 12 L90 98 L10 98 Z', ny: [12, 98], n0: 0.75 },
-  ampouleCoulee: { cat: 'separation', hauteur: 200, nom: 'Ampoule de coulée', ratio: 0.34,
+  ampouleCoulee: { cat: 'separation', hauteur: 200, nom: 'Ampoule de coulée', ratio: 0.34, ferme: 1,
     contour: 'M39 0 L61 0 L61 6 L39 6 Z M43 6 L43 12 L26 19 L26 64 L44 73 L44 80 M57 6 L57 12 L74 19 L74 64 L56 73 L56 80 M35 80 L65 80 L65 87 L35 87 Z M65 83.5 L78 83.5 M47 87 L48.5 100 M53 87 L51.5 100',
     int: 'M43 12 L26 19 L26 64 L44 73 L56 73 L74 64 L74 19 L57 12 Z', ny: [14, 72], n0: 0.6,
     traits: 'M74 26 L65 26 M74 33 L68 33 M74 40 L65 40 M74 47 L68 47 M74 54 L65 54' },
@@ -443,11 +445,21 @@ export function niveauLiquide(x, v = VERRERIE[x.v]) {
   const polys = aplatir(v.int);
   const droit = polys.reduce((t, p) => t + aireSous(p, yn), 0) * (x.w / 100) * (x.h / 100);
   const M = versMonde(x), mondes = polys.map(p => p.map(M));
-  if (!x.rot) return { c: x.y + yn * x.h / 100, mondes };
+  if (!x.rot) return { c: x.y + yn * x.h / 100, mondes, verse: null };
   const ys = mondes.flat().map(q => q[1]);
   let lo = Math.min(...ys), hi = Math.max(...ys);
   for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (mondes.reduce((t, p) => t + aireSous(p, mid), 0) > droit) lo = mid; else hi = mid; }
-  return { c: (lo + hi) / 2, mondes };
+  let c = (lo + hi) / 2, verse = null;
+  // ouverture : points de l'intérieur au niveau du haut (ny[0]) ; le plus bas, une fois penché, est le bec par où le liquide déborde
+  const bords = polys.flat().filter(q => q[1] <= v.ny[0] + 0.6);
+  if (bords.length && !v.ferme) {
+    const bec = bords.map(M).reduce((a, b) => (b[1] > a[1] ? b : a));
+    if (c < bec[1] - 0.3) {
+      const { cx } = centre(x);
+      c = bec[1]; verse = { x: bec[0], y: bec[1], sens: bec[0] >= cx ? 1 : -1 };
+    }
+  }
+  return { c, mondes, verse };
 }
 // Liquide : rectangle horizontal sous la surface, découpé par l'intérieur de la pièce ; surface (ménisque) plus foncée
 function liquideSvg(x, v, id) {
@@ -457,12 +469,19 @@ function liquideSvg(x, v, id) {
     const yn = r1(v.ny[0] + (1 - n) * (v.ny[1] - v.ny[0]));
     return enveloppe(x, `<g ${trLocal(x)}><clipPath id="nv${id}"><rect x="-5" y="${yn}" width="110" height="${r1(110 - yn)}"/></clipPath><path d="${v.int}" fill="${coul}" stroke="none" clip-path="url(#nv${id})"/></g>`);
   }
-  const { c, mondes } = niveauLiquide(x, v), pts = mondes.flat(), X0 = Math.min(...pts.map(q => q[0])) - 2, X1 = Math.max(...pts.map(q => q[0])) + 2, Y1 = Math.max(...pts.map(q => q[1])) + 2;
-  if (c >= Y1) return '';
+  const { c, mondes, verse } = niveauLiquide(x, v), pts = mondes.flat(), X0 = Math.min(...pts.map(q => q[0])) - 2, X1 = Math.max(...pts.map(q => q[0])) + 2, Y1 = Math.max(...pts.map(q => q[1])) + 2;
+  let filet = '';
+  if (verse) {   // filet de liquide qui s'écoule par le bec et tombe
+    const L = Math.max(60, x.h * 1.1), s = verse.sens, a = verse.x, b = verse.y;
+    filet = `<linearGradient id="fl${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(b)}" x2="0" y2="${r1(b + L)}"><stop offset="0" stop-color="${coul}" stop-opacity=".9"/><stop offset=".8" stop-color="${coul}" stop-opacity=".75"/><stop offset="1" stop-color="${coul}" stop-opacity="0"/></linearGradient>`
+      + `<path d="M${r1(a)} ${r1(b)} Q${r1(a + s * 9)} ${r1(b - 1)} ${r1(a + s * 11)} ${r1(b + 14)} L${r1(a + s * 12)} ${r1(b + L)}" fill="none" stroke="url(#fl${id})" stroke-width="4.5" stroke-linecap="round"/>`
+      + `<path d="M${r1(a)} ${r1(b)} Q${r1(a + s * 9)} ${r1(b - 1)} ${r1(a + s * 11)} ${r1(b + 14)} L${r1(a + s * 12)} ${r1(b + L)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>`;
+  }
+  if (c >= Y1) return filet;
   const d = mondes.map(p => `M${p.map(q => `${r1(q[0])} ${r1(q[1])}`).join(' L')} Z`).join(' ');
   return `<clipPath id="lq${id}"><path d="${d}"/></clipPath><linearGradient id="lg${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(c)}" x2="0" y2="${r1(Y1)}"><stop offset="0" stop-color="${eclaircir(coul, 0.25)}"/><stop offset="1" stop-color="${coul}"/></linearGradient>`
     + `<g clip-path="url(#lq${id})"><rect x="${r1(X0)}" y="${r1(c)}" width="${r1(X1 - X0)}" height="${r1(Y1 - c)}" fill="url(#lg${id})" fill-opacity="0.88"/>`
-    + `<line x1="${r1(X0)}" y1="${r1(c)}" x2="${r1(X1)}" y2="${r1(c)}" stroke="${assombrir(coul, 0.25)}" stroke-width="1.6"/><line x1="${r1(X0)}" y1="${r1(c + 2)}" x2="${r1(X1)}" y2="${r1(c + 2)}" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/></g>`;
+    + `<line x1="${r1(X0)}" y1="${r1(c)}" x2="${r1(X1)}" y2="${r1(c)}" stroke="${assombrir(coul, 0.25)}" stroke-width="1.6"/><line x1="${r1(X0)}" y1="${r1(c + 2)}" x2="${r1(X1)}" y2="${r1(c + 2)}" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/></g>` + filet;
 }
 function elementSvg0(x, id) {
   const trait = `stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round"${x.p ? ` stroke-dasharray="${r1(x.e * 3)} ${r1(x.e * 2.5)}"` : ''}`;
