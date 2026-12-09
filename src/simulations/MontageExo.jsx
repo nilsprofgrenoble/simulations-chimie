@@ -103,6 +103,11 @@ function vueSurPieces(pieces) {
   const z = bornes(0.86 * Math.min(LARG / Math.max(60, x1 - x0), HAUT / Math.max(60, y1 - y0)), 1, 3.2);
   return { z, cx: (x0 + x1) / 2, cy: Math.min((y0 + y1) / 2 + 20, HAUT - HAUT / z / 2) };
 }
+// Zoom de la légende : la vue de base (viewBox du schéma) agrandie de z autour de (cx, cy)
+function vueSurBase(b, v) {
+  const z = bornes(v.z, 1, ZMAX), W = b.w / z, H = b.h / z, x0 = bornes(v.cx - W / 2, b.x, b.x + b.w - W), y0 = bornes(v.cy - H / 2, b.y, b.y + b.h - H);
+  return { z, x0, y0, W, H, cx: x0 + W / 2, cy: y0 + H / 2 };
+}
 const IconePlein = ({ sortir }) => (
   <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     {sortir ? <path d="M7 2 V7 H2 M13 2 V7 H18 M7 18 V13 H2 M13 18 V13 H18"/> : <path d="M2 7 V2 H7 M13 2 H18 V7 M2 13 V18 H7 M18 13 V18 H13"/>}
@@ -325,6 +330,8 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir, 
   const svg = useRef(null);
   const { plein, entrer, sortir } = usePleinEcran();
   const [choix, setChoix] = useState(null);
+  const [zv, setZv] = useState({ z: 1, cx: 0, cy: 0 });
+  const zvRef = useRef(zv), baseRef = useRef({ x: 0, y: 0, w: 1, h: 1 }), pinceL = useRef(null), panL = useRef(null);
   const [etroit] = useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
   const comp = etroit || plein;   // schéma serré et pastilles numérotées : sur téléphone et en plein écran
   const poses = useMemo(() => (val && val.poses) || {}, [val]);
@@ -340,6 +347,34 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir, 
   const bs = montage.map(boitePiece), bx0 = Math.min(...bs.map(b => b.x)), bx1 = Math.max(...bs.map(b => b.x + b.w));
   const xg = bx0 - 26, xd = bx1 + 26, vx0 = xg - MARGE, vw = xd + MARGE - vx0, vy0 = Math.max(0, Math.min(...bs.map(b => b.y)) - 36);
   const places = disposerLegendes(affiches, cibles, { xg, xd, milieu: (bx0 + bx1) / 2 });
+  const [bx, by, bw, bh] = (comp ? vueSerree(montage, 30, 24) : `${vx0} ${vy0} ${vw} ${HAUT - vy0}`).split(' ').map(Number);
+  const base = { x: bx, y: by, w: bw, h: bh }, ZV = vueSurBase(base, zv.z > 1 && !zv.cx ? { ...zv, cx: bx + bw / 2, cy: by + bh / 2 } : zv);
+  useEffect(() => { zvRef.current = zv; baseRef.current = { x: bx, y: by, w: bw, h: bh }; }, [zv, bx, by, bw, bh]);
+  const zoomer = f => setZv(w => { const c = vueSurBase(baseRef.current, w.z === 1 ? { ...w, cx: baseRef.current.x + baseRef.current.w / 2, cy: baseRef.current.y + baseRef.current.h / 2 } : w); return { z: bornes(c.z * f, 1, ZMAX), cx: c.cx, cy: c.cy }; });
+  // pincement à deux doigts (écouteurs natifs : iPhone)
+  useEffect(() => {
+    const s = svg.current; if (!s) return undefined;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const debut = ev => {
+      if (ev.touches.length === 2) {
+        ev.preventDefault(); panL.current = null;
+        const t = ev.touches, w = new DOMPoint((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2).matrixTransform(s.getScreenCTM().inverse());
+        pinceL.current = { d0: dist(t), z0: vueSurBase(baseRef.current, zvRef.current).z, wx: w.x, wy: w.y };
+      } else if (zvRef.current.z > 1) ev.preventDefault();
+    };
+    const bouge = ev => {
+      if (pinceL.current && ev.touches.length === 2) {
+        ev.preventDefault();
+        const t = ev.touches, P = pinceL.current, b = baseRef.current, z = bornes(P.z0 * dist(t) / P.d0, 1, ZMAX), m = s.getScreenCTM(), c = vueSurBase(b, zvRef.current);
+        const mx = (t[0].clientX + t[1].clientX) / 2, my = (t[0].clientY + t[1].clientY) / 2, ox = m.a * c.x0 + m.e, oy = m.d * c.y0 + m.f, a = m.a * z / c.z;
+        setZv({ z, cx: P.wx - (mx - ox) / a + b.w / z / 2, cy: P.wy - (my - oy) / a + b.h / z / 2 });
+      } else if (zvRef.current.z > 1) ev.preventDefault();
+    };
+    const fin = ev => { if (ev.touches.length < 2) pinceL.current = null; };
+    s.addEventListener('touchstart', debut, { passive: false }); s.addEventListener('touchmove', bouge, { passive: false });
+    s.addEventListener('touchend', fin); s.addEventListener('touchcancel', fin);
+    return () => { s.removeEventListener('touchstart', debut); s.removeEventListener('touchmove', bouge); s.removeEventListener('touchend', fin); s.removeEventListener('touchcancel', fin); };
+  }, [plein]);
   const point = ev => { const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.current.getScreenCTM().inverse()); return { x: p.x, y: p.y }; };
   const toucher = ev => {
     if (!choix || voir) return;
@@ -347,6 +382,20 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir, 
     const n = Object.fromEntries(Object.entries(poses).filter(([id, cle]) => id !== choix && cle !== c.cle));
     n[choix] = c.cle; onChange({ poses: n }); setChoix(null);
   };
+  // zoomé : un doigt qui glisse déplace la vue ; un simple toucher pose la légende (au relâchement)
+  const appui = ev => {
+    if (zvRef.current.z <= 1) { toucher(ev); return; }
+    if (pinceL.current) return;
+    try { svg.current.setPointerCapture(ev.pointerId); } catch { /* sans effet */ }
+    panL.current = { x: ev.clientX, y: ev.clientY, cx: ZV.cx, cy: ZV.cy, bouge: false };
+  };
+  const glisse = ev => {
+    const pn = panL.current; if (!pn || pinceL.current) return;
+    if (!pn.bouge && Math.hypot(ev.clientX - pn.x, ev.clientY - pn.y) < 6) return;
+    pn.bouge = true; const a = svg.current.getScreenCTM().a;
+    setZv({ z: zvRef.current.z, cx: pn.cx - (ev.clientX - pn.x) / a, cy: pn.cy - (ev.clientY - pn.y) / a });
+  };
+  const leve = ev => { const pn = panL.current; panL.current = null; if (pn && !pn.bouge && ev.type === 'pointerup') toucher(ev); };
   const enlever = id => { if (voir) return; const n = { ...poses }; delete n[id]; onChange({ poses: n }); };
   const num = id => ordre.findIndex(l => l.id === id) + 1;
   const etat = l => (!(corrige || voir) ? '' : legendeJuste(l, affiches[l.id], cibles) ? ' mx-etq-bon' : ' mx-etq-faux');
@@ -369,7 +418,7 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir, 
       </div>
       <p className="mx-consigne" aria-live="polite">{voir ? 'Voici les légendes attendues.' : choix ? <>Touchez sur le schéma ce que désigne <b>« {txt(choix)} »</b>.</> : Object.keys(poses).length ? 'Touchez une étiquette posée pour la retirer.' : '\u00a0'}</p>
       <div className="mx-cadre">
-        <svg ref={svg} className={`mx-svg sans-zoom${choix ? ' mx-vise' : ''}`} viewBox={comp ? vueSerree(montage, 30, 24) : `${vx0} ${vy0} ${vw} ${HAUT - vy0}`} role="img" aria-label="Schéma à légender" onPointerDown={toucher}>
+        <svg ref={svg} className={`mx-svg sans-zoom${choix ? ' mx-vise' : ''}`} viewBox={`${ZV.x0} ${ZV.y0} ${ZV.W} ${ZV.H}`} role="img" aria-label="Schéma à légender" onPointerDown={appui} onPointerMove={glisse} onPointerUp={leve} onPointerCancel={leve}>
           <Decor uid={uid} x0={vx0} w={vw}/>
           {trier(montage).map((p, i) => <g key={p.uid} data-lv={p.v} filter={`url(#${uid}ombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>{estTuyau(p) && <Bout p={p} l={montage}/>}</g>)}
           {montage.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} pointerEvents="none" dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}c${i}`) }}/>)}
@@ -393,7 +442,15 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir, 
           })}
         </svg>
       </div>
-      {!plein && !voir && <div className="mx-outils"><button type="button" className="mx-btn-plein" onClick={entrer} data-montage-plein><IconePlein/>Plein écran</button></div>}
+      <div className="mx-outils">
+        <span className="mx-zoom" role="group" aria-label="Zoom du schéma">
+          <button type="button" onClick={() => zoomer(1 / 1.4)} disabled={ZV.z <= 1} aria-label="Éloigner" title="Éloigner">−</button>
+          <button type="button" onClick={() => zoomer(1.4)} disabled={ZV.z >= ZMAX} aria-label="Agrandir" title="Agrandir" data-legende-zoom>+</button>
+          {ZV.z > 1 && <button type="button" onClick={() => setZv({ z: 1, cx: 0, cy: 0 })} title="Revoir tout le schéma">Tout voir</button>}
+        </span>
+        <span className="mx-espace"/>
+        {!plein && !voir && <button type="button" className="mx-btn-plein" onClick={entrer} data-montage-plein><IconePlein/>Plein écran</button>}
+      </div>
       {bilan && <div className={`mx-retour${bilan.ok ? ' mx-ok' : ''}`} role="status">
         {bilan.ok ? 'Toutes les légendes sont justes.' : `${bilan.justes} étiquette${bilan.justes > 1 ? 's' : ''} sur ${bilan.total} bien traitée${bilan.justes > 1 ? 's' : ''} : les étiquettes en rouge sont à revoir (une intruse doit rester dans la liste).`}
         {bilan.ok && <button type="button" className="mx-suite" onClick={sortir}>Continuer l’exercice</button>}

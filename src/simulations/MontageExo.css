@@ -132,8 +132,8 @@
 }
 @media (orientation: landscape) {
   .mx-plein.mx-plein-leg {
-    display: grid; grid-template-columns: 210px minmax(0, 1fr) 190px; grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "etq cadre haut" "etq cadre consigne" "etq cadre retour" "etq cadre bas"; column-gap: 8px; row-gap: 6px;
+    display: grid; grid-template-columns: 210px minmax(0, 1fr) 190px; grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "etq cadre haut" "etq cadre consigne" "etq cadre outils" "etq cadre retour" "etq cadre bas"; column-gap: 8px; row-gap: 6px;
   }
   .mx-plein-leg .mx-etiquettes { grid-area: etq; flex-direction: column; flex-wrap: nowrap; max-height: none; min-height: 0; }
   .mx-plein-leg .mx-etq { text-align: left; border-radius: 12px; }
