@@ -14,6 +14,7 @@ import { aller as allerOutil } from "../ouvertureFenetre";
 import { imprimerPage, enteteCompteRendu, paginer, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE } from "../impression";
 import { mesurerPages, caractere } from "./texteMiseEnPage";
 import { assainirMp, cssMiseEnPage, pageDe, COULEURS_MEP } from "../miseEnPage";
+import { useCarnet, nomAffiche } from "../carnetEleves";
 import { LOGO_SVG } from "../impression";
 const TexteMiseEnPagePanneau = lazy(() => import("./TexteMiseEnPagePanneau"));
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
@@ -50,6 +51,7 @@ const FONDS_CASE = [['Gris clair', '#e5e7eb'], ['Bleu clair', '#dbeafe'], ['Vert
 const BORDURES = [['', 'Grille (toutes les bordures)'], ['h', 'Lignes horizontales seulement'], ['n', 'Sans bordure']];
 const STYLES = [['p', 'Texte normal'], ['h1', 'Titre 1'], ['h2', 'Titre 2'], ['h3', 'Titre 3'], ['ul', 'Liste à puces'], ['ol', 'Liste numérotée']];
 
+const COULEURS_AUTEURS = ['#2563eb', '#db2777', '#16a34a', '#ea580c', '#7c3aed', '#0891b2'];
 const MODELES = {
   tp: { nom: 'Compte rendu de TP', doc: () => depuisBlocs([
     ['h1', 'Titre du TP', 'c'], ['p', 'Nom, prénom, classe, date'],
@@ -92,8 +94,24 @@ function IconeAlignement({ al }) {
 // lecture : document en lecture seule (proposé par le professeur) : on peut le lire, sélectionner son texte et le copier, mais ni le modifier ni utiliser les outils
 export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null, lecture = false, vueProf = false }) {
   const h = useHistorique(etat, setEtatExt), hSet = h.set;
-  // la mise en page (champ « mp ») suit le document : une modification du texte qui ne la mentionne pas la garde
-  const setEtat = useCallback(f => hSet(av => { const ap = typeof f === 'function' ? f(av) : f; return ap && av && av.mp !== undefined && ap !== av && ap.mp === undefined ? { ...ap, mp: av.mp } : ap; }), [hSet]);
+  const session = useSession(), moi = estEleve(session) ? session.profil.identifiant : null;
+  // la mise en page (« mp ») et les auteurs des paragraphes (« au ») suivent le document : une modification du texte qui ne les mentionne pas les garde.
+  // Auteurs : un élève qui modifie un paragraphe en devient l'auteur (hypothèse : « dernière personne à l'avoir modifié »).
+  const setEtat = useCallback(f => hSet(av => {
+    let ap = typeof f === 'function' ? f(av) : f;
+    if (!ap || ap === av || !av) return ap;
+    if (av.mp !== undefined && ap.mp === undefined) ap = { ...ap, mp: av.mp };
+    if ((av.au || moi) && ap.au === undefined && ap.b) {
+      const au = {}, ancien = av.au || {}, avB = av.b || {};
+      for (const id of ap.ordre || []) {
+        const x = ap.b[id], y = avB[id];
+        const change = !y || x.t !== y.t || x.h !== y.h || x.al !== y.al || (x.t === 'fig' && JSON.stringify(x.f) !== JSON.stringify(y.f));
+        if (change && moi && (x.t === 'fig' || (x.h || '').replace(/<br\s*\/?>/g, '').trim())) au[id] = moi; else if (ancien[id]) au[id] = ancien[id];
+      }
+      if (Object.keys(au).length) ap = { ...ap, au };
+    }
+    return ap;
+  }), [hSet, moi]);
   const racine = useRef(null), dernier = useRef(''), conteneur = useRef(null);
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false, pt: 0 });
   const zoom = useZoom('zoom-texte-v1'), cadre = useRef(null);
@@ -496,6 +514,27 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const mp = useMemo(() => assainirMp(doc.mp), [doc.mp]), couleurMp = COULEURS_MEP[mp.c];
   const changerMp = m => h.etape(() => setEtat(av => ({ ...(av && av.ordre ? av : videDoc()), mp: m })));
   const titreDoc = (infoImpression && infoImpression.titre) || 'Document';
+  // ── qui a écrit quoi (document de groupe) : une couleur par élève, sur le bord de chaque paragraphe ──
+  const [quiEcrit, setQuiEcrit] = useState(false), carnet = useCarnet();
+  const auteurs = useMemo(() => {
+    const au = (doc && doc.au) || {}, par = new Map();
+    for (const id of doc.ordre || []) {
+      const a = au[id]; if (!a || !doc.b[id]) continue;
+      const x = par.get(a) || { paragraphes: 0, mots: 0, figures: 0 };
+      if (doc.b[id].t === 'fig') x.figures++; else { x.paragraphes++; x.mots += compter({ ordre: [id], b: { [id]: doc.b[id] } }).mots; }
+      par.set(a, x);
+    }
+    return [...par.entries()].sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([nom, x], i) => ({ nom, ...x, couleur: COULEURS_AUTEURS[i % COULEURS_AUTEURS.length] }));
+  }, [doc]);
+  useLayoutEffect(() => {
+    const r = racine.current; if (!r) return;
+    const couleur = new Map(auteurs.map(a => [a.nom, a.couleur])), au = (doc && doc.au) || {};
+    [...r.children].forEach(el => {
+      const a = quiEcrit && au[el.getAttribute('data-id')];
+      if (a) { el.setAttribute('data-auteur', a); el.style.setProperty('--tx-auteur', couleur.get(a) || '#94a3b8'); }
+      else if (el.hasAttribute('data-auteur')) { el.removeAttribute('data-auteur'); el.style.removeProperty('--tx-auteur'); }
+    });
+  });
   const cleInfo = JSON.stringify(infoImpression || {}), pourImpressionRef = useRef(pourImpression);
   useLayoutEffect(() => { pourImpressionRef.current = pourImpression; });
   useEffect(() => {
@@ -565,6 +604,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="🔍+" t="Zoom avant" off={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} onClick={zoom.plus}/>
           <Item ic="🔍−" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
           <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
+          {auteurs.length > 0 && <><Titre t="Travail de groupe"/><Item ic="👥" t="Qui a écrit quoi" coche={quiEcrit} onClick={() => setQuiEcrit(v => !v)}/></>}
         </Menu>
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
       </div>
@@ -685,6 +725,12 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <button onClick={() => { retirerFigure(x.id); setPanneau(p => ({ ...p, liste: p.liste.filter(y => y.id !== x.id) })); }} style={btn(false, '#b91c1c')} title="Retirer de cette liste (le graphique reste dans le tableur)">Retirer</button>
         </div>)}
         <div className="gr-ligne-btn"><button onClick={() => setPanneau(null)} style={btn(false, '#475569')}>Fermer</button></div>
+      </div>}
+      {quiEcrit && auteurs.length > 0 && <div className="tx-auteurs" data-qui-ecrit role="note">
+        <b>Qui a écrit quoi</b>
+        {auteurs.map(a => <span key={a.nom} className="tx-auteur" style={{ '--tx-auteur': a.couleur }} data-auteur-legende={a.nom}><i aria-hidden="true"/>{nomAffiche(carnet, a.nom)} · {a.paragraphes} paragraphe{a.paragraphes > 1 ? 's' : ''}, {a.mots} mot{a.mots > 1 ? 's' : ''}{a.figures ? `, ${a.figures} figure${a.figures > 1 ? 's' : ''}` : ''}</span>)}
+        <span className="gr-note">Chaque paragraphe est attribué au dernier élève qui l’a modifié.</span>
+        <button type="button" className="tx-auteurs-x" onClick={() => setQuiEcrit(false)} aria-label="Masquer qui a écrit quoi"><Pic n="x"/></button>
       </div>}
       <div className="tx-page-cadre" ref={cadre} data-mep style={{ '--tx-c': couleurMp.c, '--tx-a': couleurMp.a, '--tx-fond': couleurMp.fond }}>
         {(mp.bandeau !== 'aucun' || mp.haut.trim()) && <div className="tx-mep-tete" data-mep-ecran style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} onDoubleClick={() => !lecture && setPanneauMep(true)} title={lecture ? undefined : 'En-tête imprimé : double-clic pour changer la mise en page'}>
