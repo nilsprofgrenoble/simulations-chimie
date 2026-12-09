@@ -9,8 +9,8 @@
 // ═════════════════════════════════════════════════════════════════
 
 export const NIVEAUX_LECTURE = ['TSTL', 'BTS'];
-// Phase de test : liste des simulations où la lecture est proposée. Mettre null pour l'ouvrir à tous les parcours des niveaux ci-dessus.
-export const SIMS_TEST_LECTURE = [141];
+// Phase de déploiement : simulations dont les enregistrements existent (141 ; chapitres TSTL Contrôle des systèmes, Régulation, Transferts thermiques). Mettre null pour ouvrir à tous les parcours des niveaux ci-dessus.
+export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89];
 export const niveauxSim = {};      // id → niveau, rempli par App (comme nomsSim dans suivi.js)
 
 export function lectureActivee(simId, niveaux = niveauxSim, test = SIMS_TEST_LECTURE) {
@@ -40,7 +40,7 @@ const UNITES = {
   Pa: ['pascal', 'pascals'], hPa: ['hectopascal', 'hectopascals'], kPa: ['kilopascal', 'kilopascals'], MPa: ['mégapascal', 'mégapascals'],
   m: ['mètre', 'mètres'], cm: ['centimètre', 'centimètres'], mm: ['millimètre', 'millimètres'], nm: ['nanomètre', 'nanomètres'], µm: ['micromètre', 'micromètres'], km: ['kilomètre', 'kilomètres'],
   s: ['seconde', 'secondes'], ms: ['milliseconde', 'millisecondes'], min: ['minute', 'minutes'], h: ['heure', 'heures'],
-  K: ['kelvin', 'kelvins'], '°C': ['degré Celsius', 'degrés Celsius'],
+  K: ['kelvin', 'kelvins'], T: ['tesla', 'teslas'], mT: ['millitesla', 'milliteslas'], µT: ['microtesla', 'microteslas'], '°C': ['degré Celsius', 'degrés Celsius'],
 };
 const NOMS_UNITES = Object.keys(UNITES).sort((a, b) => b.length - a.length);
 const ATOME = `(?:${NOMS_UNITES.join('|')})`;
@@ -113,12 +113,30 @@ function lireFormule(jeton) {
   return sortie;
 }
 
+
+// Noms de variables, indices collés et sigles des cours : le texte affiché (Rth, TFE, QvC…) serait lu comme un mot par la voix.
+const LECTURES_FIXES = {
+  Rth: 'erre té ache', TFE: 'té effe e', TFS: 'té effe esse', TCE: 'té cé e', TCS: 'té cé esse',
+  QmF: 'ku emme effe', QmC: 'ku emme cé', QvC: 'ku vé cé', QvF: 'ku vé effe', Qv: 'ku vé', Qc: 'ku cé', Qf: 'ku effe',
+  Vbase: 'vé base', Vacide: 'vé acide', Qmax: 'ku max', Qpompe: 'ku pompe', Qpuisage: 'ku puisage', Qvpompe: 'ku vé pompe', Qv_pompe_new: 'ku vé pompe nouveau',
+  Tmarche: 'té marche', Rmin: 'erre min', 'Rplâtre': 'erre plâtre', Rbrique: 'erre brique', Tchaud: 'té chaud', Tfroid: 'té froid',
+  Tm: 'té emme', Ti: 'té i', Ta: 'té a', Tc: 'té cé', Tf: 'té effe', Text: 'té exte', Kp: 'ka pé',
+  COP: 'cop', COPmax: 'cop max', EER: 'e e erre', PAC: 'pac', TOR: 'tor', MAX: 'max', PAS: 'pas', PI: 'pé i', ES: 'e esse', TP: 'té pé', PF: 'pé effe', PC: 'pé cé', TD: 'té dé', ABS: 'a bé esse',
+  HClO: 'ache cé elle o', meau: 'emme eau', Ceau: 'cé eau', delay: 'dilé', Arduino: 'ardouino', 'θmoy': 'thêta moyen',
+};
+const RE_LECTURES_FIXES = new RegExp(`(?<![\\p{L}\\d_'’])(?:${Object.keys(LECTURES_FIXES).sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}\\d_])`, 'gu');
+
 export const REMPLACEMENT_FORMULE = " formule affichée à l'écran ";
 
 export function prononcer(texteAffiche) {
   let t = String(texteAffiche ?? '');
   t = t.replace(/[\u00a0\u202f]/g, ' ').replace(/μ/g, 'µ').replace(/[’‘]/g, "'").replace(/[«»“”]/g, '');
   t = t.replace(/\uE000/g, REMPLACEMENT_FORMULE);
+
+  // 0. Variables et sigles connus
+  t = t.replace(RE_LECTURES_FIXES, m => LECTURES_FIXES[m]);
+  t = t.replace(/(?<![\p{L}\d_])\bif\b/gu, 'si').replace(/(?<![\p{L}\d_])else(?![\p{L}\d_])/gu, 'sinon');
+  t = t.replace(/10ˣ/g, 'dix puissance x').replace(/\|([^|]+)\|/g, 'valeur absolue de $1').replace(/±/g, ' plus ou moins ');
 
   // 1. Unités composées, puis unités après un nombre
   t = t.replace(RE_COMPOSEE, m => unitesComposees(m));
@@ -138,6 +156,16 @@ export function prononcer(texteAffiche) {
     const f = lireFormule(corps);
     return f == null ? m : f + queue;
   });
+
+  // 2b. Lettres isolées (variables : T, Q, R, Y…), lettre + chiffre (T1, T2), lettres grecques, crochets de concentration, signes restants
+  t = t.replace(/(?<![\p{L}\d_'])([A-Z])(\d+)(?![\p{L}\d])/gu, (_, l, n) => `${lettres(l)} ${n}`);
+  t = t.replace(/(?<![\p{L}\d_'])([A-Z])(?![\p{L}\d_']|\s+a-t-)/gu, (_, l) => lettres(l));
+  t = t.replace(/λ/g, ' lambda ').replace(/θ/g, ' thêta ').replace(/φ/g, ' phi ').replace(/π/g, ' pi ').replace(/′/g, ' prime').replace(/″/g, ' seconde');
+  t = t.replace(/\[([^\]]+)\]/g, ' concentration en $1 ').replace(/⬜/g, ', ').replace(/_/g, ' ').replace(/…/g, '.');
+  t = t.replace(/(\d)\s*°(?![A-Za-z])/g, '$1 degrés');
+  t = t.replace(/(\d+(?:\s*–\s*\d+){2,})/g, m => m.replace(/\s*–\s*/g, ', ')).replace(/(\d)\s*–\s*(\d)/g, '$1 à $2').replace(/\s–\s/g, ', ');
+  t = t.replace(/(\d)\+(\d)/g, '$1 plus $2').replace(/(\d)-(?=\d)/g, '$1, ');
+  t = t.replace(/\s*\/\s*/g, ' sur ');
 
   // 3. Puissances de dix et exposants restants
   t = t.replace(/(\d)\s*[×x]\s*10([⁻⁺]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, a, s, e) => `${a} fois dix puissance ${motsExposant(s, e)}`);
@@ -211,36 +239,87 @@ export function choisirVoix(voix) {
 }
 
 // ─────────────────────────────────────────────────────────────────
-//  File d'attente de lecture. synth = window.speechSynthesis, Utterance = SpeechSynthesisUtterance (injectables pour les tests).
-//  cancel() déclenche aussi « end » sur les anciennes phrases : le jeton les neutralise (sinon la lecture repartirait toute seule).
-//  La pause est un arrêt avec mémoire de la phrase en cours (synth.pause() est peu fiable, notamment sur Android).
+//  Empreinte d'une phrase PRONONCÉE : nom du fichier audio enregistré (public/audio/lecture/<empreinte>.mp3).
+//  Même fonction côté site et côté fabrication des enregistrements : si le texte prononcé change, l'empreinte change et la phrase
+//  retombe automatiquement sur la voix du navigateur (jamais un vieil enregistrement qui ne correspond plus au texte).
 // ─────────────────────────────────────────────────────────────────
-export function creerLecteur({ synth, Utterance, voix = null, lang = 'fr-FR', vitesse = VITESSES.normal, phrases, onPhrase = () => {}, onFin = () => {}, onErreur = () => {}, attendre = fn => setTimeout(fn, 40) }) {
-  let i = 0, jeton = 0, etat = 'arret';
-  const dire = () => {
-    if (etat !== 'lecture') return;
-    if (i >= phrases.length) { etat = 'arret'; onPhrase(-1); onFin(); return; }
-    const mien = ++jeton;
+export function empreinte(texte) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let k = 0; k < texte.length; k++) {
+    const c = texte.charCodeAt(k);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+export const DOSSIER_AUDIO = 'audio/lecture/';
+
+// ─────────────────────────────────────────────────────────────────
+//  File d'attente de lecture. synth = window.speechSynthesis, Utterance = SpeechSynthesisUtterance (injectables pour les tests).
+//  Chaque phrase est jouée avec son enregistrement si urlAudio(phrase) en donne un (un seul élément audio réutilisé : iOS n'autorise
+//  la lecture que sur l'élément « débloqué » par le clic), sinon avec la voix du navigateur (si elle existe), sinon elle est sautée.
+//  cancel() déclenche aussi « end » sur les anciennes phrases : le jeton les neutralise (sinon la lecture repartirait toute seule).
+//  La pause d'une phrase de voix navigateur est un arrêt avec mémoire (synth.pause() est peu fiable, notamment sur Android) ;
+//  celle d'un enregistrement est une vraie pause de l'élément audio.
+// ─────────────────────────────────────────────────────────────────
+export function creerLecteur({ synth, Utterance, voix = null, lang = 'fr-FR', vitesse = VITESSES.normal, phrases, onPhrase = () => {}, onFin = () => {}, onErreur = () => {}, attendre = fn => setTimeout(fn, 40), audio = null, urlAudio = null }) {
+  let i = 0, jeton = 0, etat = 'arret', enAudio = false;
+  const suivante = () => { i++; dire(); };
+  const parlerNavigateur = mien => {
+    if (!synth || !Utterance) { suivante(); return; }
     const u = new Utterance(phrases[i].parle);
     u.lang = lang;
     if (voix) u.voice = voix;
     u.rate = vitesse;
-    u.onend = () => { if (mien !== jeton || etat !== 'lecture') return; i++; dire(); };
+    u.onend = () => { if (mien !== jeton || etat !== 'lecture') return; suivante(); };
     u.onerror = e => {
       if (mien !== jeton) return;
       if (e && (e.error === 'canceled' || e.error === 'interrupted')) return;
       etat = 'arret'; onPhrase(-1); onErreur(e);
     };
-    onPhrase(i);
     synth.speak(u);
   };
-  const relancer = () => { jeton++; synth.cancel(); attendre(dire); };
+  const dire = () => {
+    if (etat !== 'lecture') return;
+    if (i >= phrases.length) { etat = 'arret'; enAudio = false; onPhrase(-1); onFin(); return; }
+    const mien = ++jeton;
+    const url = audio && urlAudio ? urlAudio(phrases[i]) : null;
+    onPhrase(i);
+    if (!url) { enAudio = false; parlerNavigateur(mien); return; }
+    enAudio = true;
+    const secours = () => { if (mien !== jeton || etat !== 'lecture') return; enAudio = false; parlerNavigateur(mien); };   // fichier introuvable ou lecture refusée
+    audio.onended = () => { if (mien !== jeton || etat !== 'lecture') return; suivante(); };
+    audio.onerror = secours;
+    audio.src = url;
+    audio.playbackRate = vitesse / VITESSES.normal;
+    const r = audio.play();
+    if (r && r.catch) r.catch(secours);
+  };
+  const couper = () => { jeton++; if (audio) { audio.onended = null; audio.onerror = null; audio.pause(); } if (synth) synth.cancel(); };
+  // Un enregistrement se lance tout de suite (iOS exige que la lecture parte du clic) ; la voix du navigateur attend un instant après cancel()
+  const relancer = () => { couper(); if (audio && urlAudio && phrases[i] && urlAudio(phrases[i])) dire(); else attendre(dire); };
   return {
     demarrer(depuis = 0) { i = depuis; etat = 'lecture'; relancer(); },
-    pause() { if (etat !== 'lecture') return; etat = 'pause'; jeton++; synth.cancel(); },
-    reprendre() { if (etat !== 'pause') return; etat = 'lecture'; relancer(); },
-    arreter() { if (etat === 'arret') return; etat = 'arret'; jeton++; synth.cancel(); onPhrase(-1); },
-    regler(v) { vitesse = v; if (etat === 'lecture') relancer(); },
+    pause() {
+      if (etat !== 'lecture') return;
+      etat = 'pause';
+      if (enAudio && audio) { audio.pause(); return; }
+      jeton++; if (synth) synth.cancel();
+    },
+    reprendre() {
+      if (etat !== 'pause') return;
+      etat = 'lecture';
+      if (enAudio && audio) { const r = audio.play(); if (r && r.catch) r.catch(() => { enAudio = false; relancer(); }); return; }
+      relancer();
+    },
+    arreter() { if (etat === 'arret') return; etat = 'arret'; enAudio = false; couper(); onPhrase(-1); },
+    regler(v) {
+      vitesse = v;
+      if (enAudio && audio) { audio.playbackRate = v / VITESSES.normal; return; }
+      if (etat === 'lecture') relancer();
+    },
     etat: () => etat,
     phrase: () => i,
   };
