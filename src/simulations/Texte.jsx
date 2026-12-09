@@ -1,5 +1,5 @@
-import { lireOuverture, effacerOuverture } from "../ouvertureFenetre";
-import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback } from "react";
+import { lireOuverture, effacerOuverture, lireCopie, ouvrirOnglet, ouvrirCopie } from "../ouvertureFenetre";
+import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, lazy, Suspense } from "react";
 import { Menu, Item, Titre, Bt, ControleZoom } from "./menusOutils";
 import { useZoom, useMoletteZoom, PALIERS_ZOOM } from "./zoomOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
@@ -85,7 +85,7 @@ function IconeAlignement({ al }) {
 
 // ── L'éditeur : l'état (etat / setEtat) vient de l'extérieur (navigateur, compte, fenêtre partagée, copie lue par le professeur) ──
 // lecture : document en lecture seule (proposé par le professeur) : on peut le lire, sélectionner son texte et le copier, mais ni le modifier ni utiliser les outils
-export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null, lecture = false }) {
+export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null, lecture = false, vueProf = false }) {
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const racine = useRef(null), dernier = useRef(''), conteneur = useRef(null);
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false, pt: 0 });
@@ -460,7 +460,12 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const surClicPage = ev => {   // croix d'une figure
     if (lecture) return;
     const srcBt = ev.target.closest && ev.target.closest('.tx-fig-src');
-    if (srcBt) { try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); if (d && d.id) window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ ...d, t: Date.now() })); } catch { /* sans retour proposé */ } allerOutil(srcBt.getAttribute('data-src-outil'), srcBt.getAttribute('data-src-doc')); return; }
+    if (srcBt) {   // document d'origine d'une figure : toujours dans un nouvel onglet (le compte rendu reste ouvert ici)
+      const o = srcBt.getAttribute('data-src-outil'), d0 = srcBt.getAttribute('data-src-doc');
+      if (vueProf) { ouvrirCopie(o, d0); return; }   // le professeur lit la copie d'un élève : le tableur de l'élève, en lecture seule
+      if (!ouvrirOnglet(o, d0)) { try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); if (d && d.id) window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ ...d, t: Date.now() })); } catch { /* sans retour proposé */ } }
+      return;
+    }
     const mod = ev.target.closest && ev.target.closest('.tx-fig-mod');
     if (mod) { const bl = mod.closest('[data-id]'); if (bl) { const id = bl.getAttribute('data-id'), x = assainirDoc(doc).b[id]; if (x && x.f && x.f.k === 'dessin') setDessin({ cible: null, remplace: id, f: x.f }); else modifierTableau(id); } return; }
     const bt = ev.target.closest && ev.target.closest('.tx-fig-sup'), bloc = bt && bt.closest('[data-id]'), id = bloc && bloc.getAttribute('data-id');
@@ -703,7 +708,14 @@ function TextePartage({ id, onOuvrir }) {
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
   return <CadreDevoir meta={meta} statut={statut} outil="texte" lectureCopiable><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta)} lecture={!!(meta && meta.lecture_seule)}/></></CadreDevoir>;
 }
+const CopieEleve = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.CopieEleveOnglet })));
+// Copie d'un élève ouverte par son professeur dans un nouvel onglet (?copie=…) : lecture seule, suivi en direct
 export function SimulationTexte() {
+  const [copie] = useState(() => lireCopie());
+  if (copie) return <Suspense fallback={<div className="gr-vide">Chargement de la copie…</div>}><CopieEleve id={copie} outil="texte"/></Suspense>;
+  return <DocumentTexte/>;
+}
+function DocumentTexte() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;
   const [demande] = useState(() => lireOuverture());   // document demandé depuis « Mes documents » (sinon null : on rouvre le dernier utilisé)
   useEffect(() => { effacerOuverture(); }, []);

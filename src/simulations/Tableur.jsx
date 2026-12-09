@@ -1,5 +1,5 @@
-import { lireOuverture, effacerOuverture, ouvrirOnglet } from "../ouvertureFenetre";
-import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback } from "react";
+import { lireOuverture, effacerOuverture, ouvrirOnglet, lireCopie } from "../ouvertureFenetre";
+import { useState, useRef, useMemo, useEffect, useLayoutEffect, useCallback, lazy, Suspense } from "react";
 import { fusionDe, estCouverte, maitreDe, etendrePlage, fusionner, separer, plageFusionnee, spans } from "./tableurFusion";
 import { Menu, Item, Titre, Bt, ControleZoom } from "./menusOutils";
 import { IcAlign, IcRetour, IcFusion, IcBordures, IcRemplissage, IcTexte } from "./iconesTableur";
@@ -1173,7 +1173,14 @@ function TableurPartage({ id, onOuvrir }) {
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture de la feuille…' : 'Cette feuille n’est pas disponible.'}</div></div>;
   return <CompteRenduProvider meta={meta} sourceId={id} outil="tableur"><CadreDevoir meta={meta} statut={statut} outil="tableur"><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir></CompteRenduProvider>;
 }
+const CopieEleve = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.CopieEleveOnglet })));
+// Copie d'un élève ouverte par son professeur dans un nouvel onglet (?copie=…) : lecture seule, suivi en direct
 export function SimulationTableur() {
+  const [copie] = useState(() => lireCopie());
+  if (copie) return <Suspense fallback={<div className="gr-vide">Chargement de la copie…</div>}><CopieEleve id={copie} outil="tableur"/></Suspense>;
+  return <DocumentTableur/>;
+}
+function DocumentTableur() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session), connecte = eleve || prof;
   const [demande] = useState(() => lireOuverture());   // document demandé depuis « Mes documents » (sinon null : on rouvre le dernier utilisé)
   useEffect(() => { effacerOuverture(); }, []);

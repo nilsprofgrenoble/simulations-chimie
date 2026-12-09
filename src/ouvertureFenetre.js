@@ -31,6 +31,17 @@ export function ouvrirOnglet(outil, id, onglet) {
   return !!w;   // vrai : un nouvel onglet s'est ouvert ; faux : ouverture dans le même onglet (fenêtre bloquée)
 }
 
+// Copie d'un élève vue par son professeur, dans un NOUVEL ONGLET (lecture seule, suivi en direct) : ?sim=…&copie=<id>&onglet=document.
+// Paramètre distinct de « ouvrir » : la copie n'est jamais prise pour le document courant du professeur.
+export function ouvrirCopie(outil, id) {
+  const u = new URL(window.location.href); u.search = ''; u.hash = '';
+  u.searchParams.set('sim', String(IDS_OUTILS[outil])); u.searchParams.set('copie', String(id)); u.searchParams.set('onglet', 'document');
+  let w = null; try { w = window.open(u.toString(), '_blank'); } catch { w = null; }
+  if (!w) window.location.assign(u.toString());
+  return !!w;
+}
+export function lireCopie() { try { return valide(new URLSearchParams(window.location.search).get('copie')); } catch { return null; } }
+
 // Onglet « document » : ouvert par « Nouveau » ou « Ouvrir » (nouvel onglet), présenté comme un document Google (barre fine, sans l'en-tête du site).
 // Drapeau propre à l'onglet (sessionStorage) : il tient après un rechargement et n'affecte pas les autres onglets.
 const CLE_ONGLET = 'onglet-document-v1';
