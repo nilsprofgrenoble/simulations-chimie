@@ -24,7 +24,7 @@ export const RETIRES = new Set([
   // Rendement par équation du second degré (x_éq) : calcul sans lien avec l'esprit de la filière
   '34:synthese-optimiser-xeq',
   // Trivial (m ∝ t) ; « charge moyenne » d'un hybride de résonance : au-delà de « identifier des formes mésomères »
-  '37:prevoir:edp-ana-duree', '37:prevoir:meso-ana-carbonate', '36:meso-hybride',
+  '37:prevoir:edp-ana-duree', '37:prevoir:meso-ana-carbonate', '36:meso-hybride', '37:prevoir:son2gt-niv-ana-plus-10', '77:plausible:son2gt-niv-val-deux-enceintes',
   // Doublons : même tampon + 1 mmol d'acide (ANA310 conservé) ; dilution d'une base forte (SAPP299-300 couvrent la dilution)
   '77:plausible:ab-tamp-ajout-acide', '37:prevoir:ab-ana-soude-dilution',
   // Doublons de proportionnalité ou de domaine de validité ; K' = √K sans enjeu expérimental

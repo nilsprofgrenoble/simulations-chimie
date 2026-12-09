@@ -89,3 +89,8 @@ Exercices « à ajuster » (classe B des audits) : formules à fournir dans l'é
 | Énergie et ondes | 34 | 1 | éclairement à distance : fournir S = 4πd² et l'hypothèse source isotrope |
 | Chaînes énergétiques | 43 | 1 | énergie interne : à trancher |
 | Énergie mécanique | 70 | 1 | looping retiré ; doublons retirés |
+
+## 2GT — lot 1 (9 déc. 2026)
+Référence : programme de seconde GT (BO 2019) — « relier qualitativement intensité sonore et niveau d'intensité sonore ».
+Retirés/masqués (niveau sonore, facteur d'intensité ×10 / +3 dB hors programme) : SAPP401 (masqué), ANA649, VAL415, REA106 (questions « combien de fois plus intense » et « machines identiques » enlevées). Reste dans la sim 192 (parcours et fiches) : repère +10 dB ≈ ×10, à trancher.
+Le reste du 2GT (mouvement, forces, mole, équation, réactif limitant, CCM, lentille, prisme, Ohm, incertitude) est conforme au programme.
