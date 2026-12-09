@@ -50,6 +50,7 @@ import { Emo, Pic } from '../Pictos';
 const CLE_OUTIL = 'tableur-outil-v1';
 const NB_CELLULES_MAX = 6000, LONG_CELLULE_MAX = 300;
 const LARGEUR_MIN = 40, LARGEUR_MAX = 400;   // largeur totale d'une colonne (pixels, bordures comprises)
+const TAILLES_CELLULE = [10, 11, 12, 14, 16, 18, 20, 24, 28];   // taille du texte d'une cellule (px ; 14 = normale) : format « ts »
 const vide = () => ({ c: {}, f: {}, nl: 30, nc: 8, cs: 0 });
 
 const PALETTE_TEXTE = ['#0f172a', '#b91c1c', '#c2410c', '#a16207', '#15803d', '#0f766e', '#1d4ed8', '#7c3aed', '#be185d', '#64748b'];
@@ -410,6 +411,21 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     if (edit || (ev.target.tagName === 'INPUT')) return;
     // Vers l'extérieur (simulation, autre logiciel) : les VALEURS calculées ; en interne : les formules (gardées dans presse)
     const formules = enTexte(cells, plage), t = enValeurs(cells, res, plage); ev.clipboardData.setData('text/plain', t); ev.preventDefault();
+    // aussi en tableau HTML (valeurs affichées et mise en forme) : collé dans le compte rendu, Word ou Google Docs, il arrive en vrai tableau
+    try {
+      const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      let h = '<table>';
+      for (let l = plage.l1; l <= plage.l2; l++) {
+        h += '<tr>';
+        for (let c = plage.c1; c <= plage.c2; c++) {
+          const a = adresse(c, l), f = formats[a] || {}, st = [];
+          if (f.b) st.push('font-weight:700'); if (f.i) st.push('font-style:italic'); if (f.u) st.push('text-decoration:underline'); if (f.fg) st.push(`color:${f.fg}`); if (f.bg) st.push(`background-color:${f.bg}`); if (f.al) st.push(`text-align:${{ g: 'left', c: 'center', d: 'right' }[f.al]}`);
+          h += `<td${st.length ? ` style="${st.join(';')}"` : ''}>${esc(res[a] ? texteDe(a, res[a]) : '')}</td>`;
+        }
+        h += '</tr>';
+      }
+      ev.clipboardData.setData('text/html', h + '</table>');
+    } catch { /* texte seul */ }
     const fm = []; for (let l = plage.l1; l <= plage.l2; l++) { const r = []; for (let c = plage.c1; c <= plage.c2; c++) r.push(formats[adresse(c, l)] || null); fm.push(r); }
     presse.current = { texte: t, formules, c1: plage.c1, l1: plage.l1, fm };
   };
@@ -835,7 +851,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           if (fo.bd) [...fo.bd].forEach(k => BORD[k] && st.push(`border-${BORD[k]}:1.5px solid #0f172a`));
           const al = r?.e ? 'right' : fo.al ? { g: 'left', c: 'center', d: 'right' }[fo.al] : typeof r?.v === 'number' ? 'right' : 'left';
           st.push(`text-align:${al}`);
-          if (fo.b) st.push('font-weight:700'); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`); if (fo.r) st.push('white-space:normal', 'overflow-wrap:anywhere');
+          if (fo.b) st.push('font-weight:700'); if (fo.ts) st.push(`font-size:${Math.round(fo.ts * 0.75 * 10) / 10}pt`); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`); if (fo.r) st.push('white-space:normal', 'overflow-wrap:anywhere');
           const lg = Number.isFinite(x.w?.[c]) ? Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, x.w[c]))) : null;   // largeur de colonne réglée dans la feuille
           if (lg && !zf) st.push(`width:${lg}px`, `min-width:${lg}px`, `max-width:${lg}px`, 'overflow:hidden', 'text-overflow:ellipsis');
           t += `<td${sp ? ` colspan="${sp.colSpan}" rowspan="${sp.rowSpan}"` : ''} style="${st.join(';')}">${echapper(texteDe(a, r, cel, fmt))}</td>`;
@@ -929,6 +945,8 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <Bt titre="Gras (Ctrl+B)" on={() => basculer('b')} actif={!!formatActif('b')} style={{ fontWeight: 900 }}>G</Bt>
         <Bt titre="Italique (Ctrl+I)" on={() => basculer('i')} actif={!!formatActif('i')} style={{ fontStyle: 'italic', fontFamily: 'serif' }}>I</Bt>
         <Bt titre="Souligné (Ctrl+U)" on={() => basculer('u')} actif={!!formatActif('u')} style={{ textDecoration: 'underline' }}>S</Bt>
+        <select className="gr-select tb-taille" value={formatActif('ts') || 14} onChange={ev => { const v = Number(ev.target.value); fixer('ts', v === 14 ? null : v); }} aria-label="Taille du texte des cellules sélectionnées" title="Taille du texte des cellules sélectionnées (14 = normale)" data-taille-cellule>
+          {TAILLES_CELLULE.map(n => <option key={n} value={n}>{n}</option>)}</select>
         <span className="tb-sep"/>
         {[['g', 'Aligner à gauche'], ['c', 'Centrer'], ['d', 'Aligner à droite']].map(([k, t]) => <Bt key={k} titre={t} on={() => fixer('al', formatActif('al') === k ? null : k)} actif={formatActif('al') === k}><IcAlign k={k}/></Bt>)}
         <Bt titre="Retour à la ligne : le texte long passe sur plusieurs lignes" on={() => basculer('r')} actif={!!formatActif('r')}><IcRetour/></Bt>
@@ -1114,7 +1132,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
                 }
                 const sousDebord = finDebord[l] && c >= finDebord[l].de && c < finDebord[l].a;   // quadrillage vertical masqué sous le texte qui déborde
                 const styleDebord = debord > 0 ? { width: (largeurDe(c) || 100) + debord - 12, pointerEvents: 'none' } : null;
-                const styleSpan = styleDebord && !(fo && !r?.e) ? styleDebord : fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : null), ...styleDebord } : undefined;
+                const styleSpan = styleDebord && !(fo && !r?.e) ? styleDebord : fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontSize: fo.ts || undefined, lineHeight: fo.ts ? 1.25 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : null), ...styleDebord } : undefined;
                 return <td key={c} role="gridcell" data-tc={c} data-tl={l} {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(debord > 0 ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
                   {enEdition

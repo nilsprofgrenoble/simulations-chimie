@@ -8,6 +8,7 @@
 //  à partir d'une liste blanche de balises (jamais injecté tel quel) avant d'être mis à l'écran.
 //  La partie DOM (lireDom, rendreDans) est testée dans le navigateur ; la partie sans DOM (compter, texteBrut, versHtml…) par texteDoc.test.mjs.
 // ════════════════════════════════════════════════════════════════════════════
+import { dessinSur, dessinVersSvg } from './texteDessin.js';
 export const TYPES = ['p', 'h1', 'h2', 'h3', 'ul', 'ol'];
 export const ALIGNEMENTS = ['c', 'd', 'j'];
 export const BLOCS_MAX = 800;
@@ -44,6 +45,7 @@ function figSure0(f) {
   const lw = Number(f.lw), taille = Number.isFinite(lw) && lw >= LARGEUR_IMAGE_MIN && lw <= 100 ? { lw: Math.round(lw * 10) / 10 } : {};
   if (f.k === 'photo' && typeof f.src === 'string' && f.src.length <= PHOTO_MAX && RE_PHOTO.test(f.src)) return { k: 'photo', src: f.src, leg, ...taille };
   if (f.k === 'img' && typeof f.svg === 'string' && /^<svg[\s>]/.test(f.svg) && f.svg.length <= SVG_MAX) return { k: 'img', svg: f.svg, leg, ...taille };
+  if (f.k === 'dessin') { const d = dessinSur(f); return d ? { ...d, leg, ...taille } : null; }   // dessin fait dans le compte rendu (texteDessin.js)
   return null;
 }
 // Présentation d'un tableau (toutes facultatives ; absentes = tableau « automatique », comme avant) :
@@ -99,9 +101,10 @@ function construireFig(doc, el, f) {
     const x = doc.createElement('button'); x.type = 'button'; x.className = 'tx-fig-sup'; x.setAttribute('aria-label', 'Supprimer ce saut de page'); x.title = 'Supprimer ce saut de page'; x.textContent = '✕'; el.appendChild(x);
     return;
   }
-  if (f.k === 'img' || f.k === 'photo') {   // image dans un cadre, avec une poignée au coin pour la redimensionner
+  if (f.k === 'img' || f.k === 'photo' || f.k === 'dessin') {   // image dans un cadre, avec une poignée au coin pour la redimensionner
     const cad = doc.createElement('span'); cad.className = 'tx-img-cadre';
-    const i = doc.createElement('img'); i.src = f.k === 'img' ? urlSvg(f.svg) : f.src; i.alt = f.leg || (f.k === 'img' ? 'Graphique' : 'Image'); i.className = 'tx-img'; i.draggable = false;
+    const i = doc.createElement('img'); i.src = f.k === 'img' ? urlSvg(f.svg) : f.k === 'dessin' ? urlSvg(dessinVersSvg(f)) : f.src; i.alt = f.leg || ({ img: 'Graphique', photo: 'Image', dessin: 'Dessin' })[f.k]; i.className = 'tx-img' + (f.k === 'dessin' ? ' tx-dessin' : ''); i.draggable = false;
+    if (f.k === 'dessin' && !f.lw) i.style.width = Math.min(100, Math.round(f.w / 6.5)) + 'cqi';   // taille par défaut : 650 unités du dessin = toute la largeur du texte
     if (f.lw) i.style.width = f.lw + 'cqi';
     const p = doc.createElement('span'); p.className = 'tx-img-poignee'; p.title = 'Tirer pour agrandir ou réduire l’image (double-clic : taille d’origine)'; p.setAttribute('aria-hidden', 'true');
     cad.appendChild(i); cad.appendChild(p); el.appendChild(cad);
@@ -120,6 +123,7 @@ function construireFig(doc, el, f) {
     el.appendChild(t);
   }
   if (f.leg) { const l = doc.createElement('div'); l.className = 'tx-leg'; l.textContent = f.leg; el.appendChild(l); }
+  if (f.k === 'dessin') { const m = doc.createElement('button'); m.type = 'button'; m.className = 'tx-fig-mod'; m.setAttribute('aria-label', 'Modifier ce dessin'); m.title = 'Modifier ce dessin (ou double-clic sur le dessin)'; m.textContent = '✎'; el.appendChild(m); }
   if (f.k === 'tab') { const m = doc.createElement('button'); m.type = 'button'; m.className = 'tx-fig-mod'; m.setAttribute('aria-label', 'Modifier ou mettre en forme ce tableau'); m.title = 'Modifier ou mettre en forme ce tableau (taille du texte, alignement, gras, couleurs, bordures). Pour la largeur d’une colonne : tirez son bord.'; m.textContent = '✎'; el.appendChild(m); }
   if (f.src && f.src.d && f.src.o === 'tableur') {   // figure venue du tableur : lien vers son document d'origine (le grapheur a été retiré)
     const o = doc.createElement('button'); o.type = 'button'; o.className = 'tx-fig-src'; o.setAttribute('data-src-doc', f.src.d); o.setAttribute('data-src-outil', f.src.o);
@@ -329,7 +333,7 @@ export function texteBrut(e) {
   let n = 0;
   return e.ordre.map(id => {
     const bl = e.b[id] || {};
-    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.k === 'photo' ? '[Image]' : f.k === 'saut' ? '' : f.rows.map(r => r.join('\t')).join('\n'); }
+    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.k === 'photo' ? '[Image]' : f.k === 'dessin' ? '[Dessin]' : f.k === 'saut' ? '' : f.rows.map(r => r.join('\t')).join('\n'); }
     const t = enTexteBrut(bl.h);
     n = bl.t === 'ol' ? n + 1 : 0;
     return bl.t === 'ul' ? '• ' + t : bl.t === 'ol' ? n + '. ' + t : t;
@@ -360,6 +364,7 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
       const lw = f.lw ? `width:${f.lw}%;` : '';
       if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="${lw}max-width:100%"></p>${leg}`;
       else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="${lw}max-width:100%"></p>${leg}`;
+      else if (f.k === 'dessin') corps += `<p style="text-align:center"><img src="${urlSvg(dessinVersSvg(f))}" alt="Dessin" style="${lw || `width:${Math.min(100, Math.round(f.w / 6.5))}%;`}max-width:100%"></p>${leg}`;
       else {
         // rows : [[indice de ligne d'origine, cellules]…] (l'indice sert à retrouver la mise en forme des cases)
         const table = (rows, avecLargeurs) => {
