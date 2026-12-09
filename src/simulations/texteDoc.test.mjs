@@ -37,6 +37,14 @@ ok(figSure({ k: 'photo', src: PIX, leg: 'Dosage' }) && figSure({ k: 'photo', src
 const dP = { ordre: ['p'], b: { p: { t: 'fig', f: { k: 'photo', src: PIX, leg: 'Montage' } } } };
 ok(versHtml(dP).includes('<img src="' + PIX + '"') && texteBrut(dP) === '[Image]' && versHtml(dP).includes('Montage'), 'versHtml / texteBrut : image importée');
 ok(versHtml({ ordre: ['a'], b: { a: { t: 'p', h: 'H<sub>2</sub>O et m<sup>2</sup>' } } }).includes('H<sub>2</sub>O et m<sup>2</sup>') && enTexteBrut('H<sub>2</sub>O') === 'H2O', 'indices et exposants conservés à l’export, absents du texte brut');
+// présentation d'un tableau : largeurs des colonnes, taille du texte, alignement, bordures, mise en forme des cases
+const fP = figSure({ k: 'tab', rows: [['V (mL)', 'σ'], ['0', '1,21', 'x']], ent: true, w: [20, 15, 10], fs: 9, ca: 'gcd', bo: 'h', st: { '0,1': { b: 1, fg: '#DC2626' }, '1,0': { bg: 'red' }, '9,0': { b: 1 }, '1,1': { i: 1, fg: 'url(x)' } } });
+ok(fP.rows[0].length === 3 && fP.w.join() === '20,15,10' && fP.fs === 9 && fP.ca === 'gcd' && fP.bo === 'h', 'figSure : lignes complétées, largeurs, taille, alignement, bordures gardés');
+ok(JSON.stringify(fP.st) === '{"0,1":{"b":1,"fg":"#dc2626"},"1,1":{"i":1}}', 'figSure : mise en forme des cases filtrée (couleurs sûres, cases hors du tableau retirées)');
+const fM = figSure({ k: 'tab', rows: [['a', 'b']], w: [50], fs: 13, ca: 'cx', bo: 'z', st: [1] });
+ok(!fM.w && !fM.fs && !fM.ca && !fM.bo && !fM.st, 'figSure : présentation invalide ignorée (le tableau reste)');
+const hP = versHtml({ ordre: ['t'], b: { t: { t: 'fig', f: { k: 'tab', rows: [['a', 'b'], ['1', '2']], ent: true, w: [80, 40], fs: 10, ca: 'cd', st: { '1,0': { b: 1 } } } } } });
+ok(hP.includes('<table class="fig" style="width:100%;table-layout:fixed;font-size:10pt"><colgroup><col style="width:66.67%"><col style="width:33.33%"></colgroup>') && hP.includes('<td style="text-align:center;font-weight:700">1</td>') && hP.includes('<th style="text-align:right">b</th>'), 'versHtml : largeurs ramenées à 100 %, taille, alignement et gras imprimés');
 // saut de page : gardé par assainirDoc, imprimé comme une coupure de page ; identifiants de blocs pour repérer les fins de page
 const dS = { ordre: ['a', 's', 'c'], b: { a: { t: 'p', h: 'Avant' }, s: { t: 'fig', f: { k: 'saut', leg: 'x' } }, c: { t: 'ul', h: 'après' } } };
 ok(figSure({ k: 'saut', leg: 'x' }).k === 'saut' && figSure({ k: 'saut' }).leg === '', 'figSure : saut de page conservé');

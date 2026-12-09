@@ -6,7 +6,7 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
-import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg } from "./texteDoc";
+import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN } from "./texteDoc";
 import { reduireImage } from "./texteImage";
 import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } from "../passerelle";
 import { aller as allerOutil } from "../ouvertureFenetre";
@@ -38,6 +38,10 @@ const SYMBOLES = [
   ['Exposants et indices', ['⁻¹', '⁻²', '²', '³', '⁺', '⁻', '₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉']],
   ['Unités courantes', ['mol·L⁻¹', 'g·mol⁻¹', 'g·L⁻¹', 'mol·L⁻¹·s⁻¹', 'm·s⁻¹', 'm·s⁻²', 'mS·cm⁻¹', 'kJ·mol⁻¹', 'J·K⁻¹·mol⁻¹', '°C', 'µmol', 'mmol']],
 ];
+// Mise en forme d'un tableau (panneau « Tableau ») : couleurs proposées pour le texte et le fond des cases
+const COULEURS_CASE = [['Noir', '#111827'], ['Rouge', '#dc2626'], ['Vert', '#15803d'], ['Bleu', '#1d4ed8'], ['Violet', '#7c3aed']];
+const FONDS_CASE = [['Gris clair', '#e5e7eb'], ['Bleu clair', '#dbeafe'], ['Vert clair', '#dcfce7'], ['Jaune', '#fef9c3'], ['Rose', '#fce7f3']];
+const BORDURES = [['', 'Grille (toutes les bordures)'], ['h', 'Lignes horizontales seulement'], ['n', 'Sans bordure']];
 const STYLES = [['p', 'Texte normal'], ['h1', 'Titre 1'], ['h2', 'Titre 2'], ['h3', 'Titre 3'], ['ul', 'Liste à puces'], ['ol', 'Liste numérotée']];
 
 const MODELES = {
@@ -55,6 +59,8 @@ const AIDE = [
   'Pour changer le style d’un paragraphe (titre, liste…), placez le curseur dedans ; pour plusieurs paragraphes, sélectionnez-les.',
   'Le texte collé depuis un autre logiciel est collé sans sa mise en forme (texte simple).',
   'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Ω Symboles » insère lettres grecques, flèches, ± × ° et unités courantes.',
+  'Taille du texte : sélectionnez le texte puis choisissez sa taille (en points ; le texte normal fait 12 pt).',
+  'Tableau : tirez le bord d’une colonne pour changer sa largeur (double-clic sur le bord : largeur automatique) ; ✎ ouvre la mise en forme du tableau (taille du texte, alignement des colonnes, gras, couleurs, bordures).',
   '« ▦ Tableau » crée un tableau simple à saisir ici (✎ pour le modifier ensuite) ; « 🖼 Image » importe une photo ou un schéma (réduit automatiquement) ; la barre « Insérer » (sous la mise en forme) ajoute un tableau, une image, des symboles, ou un graphique / tableau venu du tableur ou du grapheur : dans ces outils, bouton « Au compte rendu » (il ouvre ce document et y place la figure).',
   'Pas de formules d’équations en deux dimensions (fractions, racines) : écrivez-les en ligne, par exemple (a + b) / c, avec indices et exposants.',
   'Le document est enregistré automatiquement dans votre compte (votre professeur peut le lire). Un document partagé est modifié en direct : si deux personnes écrivent dans le même paragraphe au même moment, la modification la plus récente est gardée ; des paragraphes différents se combinent.',
@@ -79,7 +85,7 @@ function IconeAlignement({ al }) {
 export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null, lecture = false }) {
   const h = useHistorique(etat, setEtatExt), setEtat = h.set;
   const racine = useRef(null), dernier = useRef(''), conteneur = useRef(null);
-  const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false });
+  const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false, pt: 0 });
   const zoom = useZoom('zoom-texte-v1'), cadre = useRef(null);
   useMoletteZoom(cadre, zoom);
   const [msg, setMsg] = useState(''), [ok, setOk] = useState(''), [aide, setAide] = useState(false), [plein, setPlein] = useState(false);
@@ -127,7 +133,13 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       const el = racine.current, s = window.getSelection();
       if (!el || !s || !s.anchorNode || !el.contains(s.anchorNode)) return;
       let n = s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentNode; while (n && n.parentNode !== el) n = n.parentNode;
-      setBarre({ t: n?.getAttribute?.('data-t') || 'p', al: n?.getAttribute?.('data-al') || '', b: document.queryCommandState('bold'), i: document.queryCommandState('italic'), u: document.queryCommandState('underline'), sub: document.queryCommandState('subscript'), sup: document.queryCommandState('superscript') });
+      // taille du texte : celle posée sur le texte (span en points), sinon 12 pt pour un paragraphe ordinaire (0 : titre, taille propre au style)
+      let pt = 0;
+      let e0 = s.anchorNode; if (e0.nodeType === 1 && e0.childNodes[s.anchorOffset]) e0 = e0.childNodes[s.anchorOffset]; if (e0.nodeType !== 1) e0 = e0.parentNode;
+      for (let e = e0; e && e !== n && e !== el; e = e.parentNode) { const m = /^(\d+)pt$/.exec(e.style?.fontSize || ''); if (m) { pt = Number(m[1]); break; } }
+      const t = n?.getAttribute?.('data-t') || 'p';
+      if (!pt && !/^h[123]$/.test(t)) pt = 12;
+      setBarre({ t, al: n?.getAttribute?.('data-al') || '', b: document.queryCommandState('bold'), i: document.queryCommandState('italic'), u: document.queryCommandState('underline'), sub: document.queryCommandState('subscript'), sup: document.queryCommandState('superscript'), pt });
     };
     document.addEventListener('selectionchange', maj);
     return () => document.removeEventListener('selectionchange', maj);
@@ -143,6 +155,23 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const styleBloc = t => { blocsChoisis().forEach(c => c.setAttribute('data-t', t)); pousser(); setBarre(b => ({ ...b, t })); };
   const aligner = al => { blocsChoisis().forEach(c => { if (al) c.setAttribute('data-al', al); else c.removeAttribute('data-al'); }); pousser(); setBarre(b => ({ ...b, al })); };
   const toutEffacer = () => { commande('removeFormat'); };
+  // Taille du texte sélectionné : le navigateur pose <font size="7"> sur la sélection, que l'on remplace par un span en points (seule forme gardée, texteDoc.js)
+  const poserTaille = pt => {
+    const el = racine.current, s = window.getSelection();
+    if (!el || !s || !s.rangeCount || !el.contains(s.anchorNode)) return;
+    if (s.isCollapsed) { setMsg('Sélectionnez d’abord le texte dont vous voulez changer la taille.'); return; }
+    setMsg(''); el.focus();
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand('fontSize', false, '7');
+    const poses = [];
+    el.querySelectorAll('font[size="7"], span[style*="xxx-large"]').forEach(f => {
+      f.querySelectorAll('span').forEach(x => { if (x.style.fontSize) { x.style.fontSize = ''; if (!x.getAttribute('style')) x.replaceWith(...x.childNodes); } });
+      if (pt === 12) { const enfants = [...f.childNodes]; f.replaceWith(...enfants); poses.push(...enfants); return; }
+      const sp = document.createElement('span'); sp.style.fontSize = pt + 'pt'; sp.append(...f.childNodes); f.replaceWith(sp); poses.push(sp);
+    });
+    if (poses.length) { try { const r = document.createRange(); r.setStartBefore(poses[0]); r.setEndAfter(poses[poses.length - 1]); s.removeAllRanges(); s.addRange(r); } catch { /* sélection perdue : sans gravité */ } }
+    pousser(); setBarre(b => ({ ...b, pt }));
+  };
 
   const touche = ev => {
     if (lecture) return;   // lecture seule : seules les touches de sélection et de copie du navigateur servent
@@ -204,17 +233,103 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   }, []);
   const curseurCible = () => { const b = blocsChoisis(), d = b[b.length - 1]; return d ? d.getAttribute('data-id') : null; };
   const insererSaut = () => { if (poserFigure({ k: 'saut' }, curseurCible(), null)) setOk(''); };
-  const ouvrirTableau = () => setOutilIns(o => (o && o.type === 'tab' && !o.remplace ? null : { type: 'tab', cible: curseurCible(), remplace: null, rows: Array.from({ length: 3 }, () => ['', '', '']), ent: true, leg: '' }));
+  // Panneau « Tableau » : contenu, puis présentation (largeurs w, taille fs, alignement ca, bordures bo, mise en forme des cases st : voir texteDoc.js)
+  const ouvrirTableau = () => setOutilIns(o => (o && o.type === 'tab' && !o.remplace ? null : { type: 'tab', cible: curseurCible(), remplace: null, rows: Array.from({ length: 3 }, () => ['', '', '']), ent: true, leg: '', ca: 'ccc', st: {}, sel: { i: 0, j: 0 }, portee: 'case' }));
   const modifierTableau = id => {
     const bl = assainirDoc(doc).b[id], f = bl && bl.f && bl.f.k === 'tab' ? bl.f : null; if (!f) return;
     const nc = Math.max(1, ...f.rows.map(r => r.length));
-    setOutilIns({ type: 'tab', cible: null, remplace: id, rows: f.rows.map(r => Array.from({ length: nc }, (_, j) => r[j] ?? '')), ent: f.ent, leg: f.leg || '' });
+    setOutilIns({ type: 'tab', cible: null, remplace: id, rows: f.rows.map(r => Array.from({ length: nc }, (_, j) => r[j] ?? '')), ent: f.ent, leg: f.leg || '',
+      w: f.w || null, fs: f.fs || 0, ca: f.ca || 'd'.repeat(nc), bo: f.bo || '', st: f.st || {}, src: f.src || null, rows0: JSON.stringify(f.rows), sel: { i: 0, j: 0 }, portee: 'case' });
   };
   const majTab = f => setOutilIns(o => ({ ...o, ...f(o) }));
+  // ajout / retrait de colonnes : largeurs, alignements et mise en forme suivent
+  const colonneTab = plus => majTab(o => {
+    const nc = o.rows[0].length, st = Object.fromEntries(Object.entries(o.st || {}).filter(([k]) => plus || Number(k.split(',')[1]) < nc - 1));
+    const w = o.w ? (plus ? [...o.w, Math.max(LARGEUR_COL_MIN, Math.round(o.w.reduce((a, b) => a + b, 0) / nc))] : o.w.slice(0, -1)) : null;
+    return { rows: o.rows.map(r => (plus ? [...r, ''] : r.slice(0, -1))), ca: plus ? (o.ca || '') + 'c' : (o.ca || '').slice(0, -1), w, st, sel: { i: o.sel.i, j: Math.min(o.sel.j, nc - (plus ? 0 : 2)) } };
+  });
+  const ligneTab = plus => majTab(o => {
+    const nl = o.rows.length, st = Object.fromEntries(Object.entries(o.st || {}).filter(([k]) => plus || Number(k.split(',')[0]) < nl - 1));
+    return { rows: plus ? [...o.rows, Array(o.rows[0].length).fill('')] : o.rows.slice(0, -1), st, sel: { i: Math.min(o.sel.i, nl - (plus ? 0 : 2)), j: o.sel.j } };
+  });
+  // mise en forme des cases : la case choisie, sa ligne, sa colonne ou tout le tableau
+  const casesVisees = o => {
+    const nl = o.rows.length, nc = o.rows[0].length, { i, j } = o.sel, l = [];
+    for (let a = 0; a < nl; a++) for (let b = 0; b < nc; b++) if (o.portee === 'tout' || (o.portee === 'ligne' && a === i) || (o.portee === 'colonne' && b === j) || (a === i && b === j)) l.push(`${a},${b}`);
+    return l;
+  };
+  const formerCases = (cle, val) => majTab(o => {
+    const st = { ...(o.st || {}) }, cases = casesVisees(o);
+    const bascule = val === undefined ? !cases.every(k => st[k] && st[k][cle]) : null;
+    cases.forEach(k => { const x = { ...(st[k] || {}) }; const v = val === undefined ? (bascule ? 1 : 0) : val; if (v) x[cle] = v; else delete x[cle]; if (Object.keys(x).length) st[k] = x; else delete st[k]; });
+    return { st };
+  });
+  const aligner_col = (j, a) => majTab(o => { const nc = o.rows[0].length, ca = (o.ca || 'd'.repeat(nc)).padEnd(nc, 'd').split(''); ca[j] = a; return { ca: ca.join('') }; });
   const validerTableau = () => {
     const o = outilIns, rows = o.rows.map(r => r.map(c => c.trim()));
     if (!rows.some(r => r.some(c => c !== ''))) { setMsg('Le tableau est vide : écrivez au moins une cellule.'); return; }
-    if (poserFigure({ k: 'tab', rows, ent: o.ent, leg: o.leg.trim() }, o.cible, o.remplace)) setOutilIns(null);
+    const f = { k: 'tab', rows, ent: o.ent, leg: o.leg.trim() };
+    if (o.w) f.w = o.w; if (o.fs) f.fs = o.fs; if (o.ca && /[gc]/.test(o.ca)) f.ca = o.ca; if (o.bo) f.bo = o.bo; if (o.st && Object.keys(o.st).length) f.st = o.st;
+    if (o.src && o.rows0 === JSON.stringify(rows)) f.src = o.src;   // seule la présentation a changé : la figure reste liée au tableur (« Mettre à jour » possible)
+    if (poserFigure(f, o.cible, o.remplace)) setOutilIns(null);
+  };
+  // ── Largeur des colonnes d'un tableau : on tire le bord d'une colonne directement dans la page ──
+  const redim = useRef(null), survolTab = useRef(null);
+  const bordColonne = ev => {
+    if (lecture || !ev.target.closest) return null;
+    const cel = ev.target.closest('.tx-tab td, .tx-tab th'); if (!cel || !racine.current || !racine.current.contains(cel)) return null;
+    const r = cel.getBoundingClientRect(), marge = ev.pointerType === 'touch' ? 12 : 6, tr = cel.parentElement, j = [...tr.children].indexOf(cel);
+    if (Math.abs(ev.clientX - r.right) <= marge) return { table: cel.closest('table'), j };
+    if (j > 0 && Math.abs(ev.clientX - r.left) <= marge) return { table: cel.closest('table'), j: j - 1 };
+    return null;
+  };
+  const largeurTexte = () => {   // largeur du texte de la page, à l'échelle de l'écran (zoom compris)
+    const el = racine.current, cs = window.getComputedStyle(el), z = el.getBoundingClientRect().width / (el.offsetWidth || 1);
+    return (el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * z;
+  };
+  const poserLargeursDom = (table, pcts) => {
+    let cg = table.querySelector('colgroup');
+    if (!cg) { cg = document.createElement('colgroup'); pcts.forEach(() => cg.appendChild(document.createElement('col'))); table.insertBefore(cg, table.firstChild); }
+    [...cg.children].forEach((c, k) => { c.style.width = pcts[k] + 'cqi'; });
+    table.style.tableLayout = 'fixed'; table.style.width = pcts.reduce((a, b) => a + b, 0) + 'cqi';
+  };
+  const figureDe = table => { const bl = table.closest('[data-id]'), id = bl && bl.getAttribute('data-id'), x = id && assainirDoc(docRef.current).b[id]; return x && x.f && x.f.k === 'tab' ? { id, f: x.f } : null; };
+  const survolPage = ev => {
+    if (redim.current) return;
+    const b = bordColonne(ev), t = b ? b.table : null;
+    if (survolTab.current && survolTab.current !== t) survolTab.current.classList.remove('tx-tab-redim');
+    if (t) t.classList.add('tx-tab-redim');
+    survolTab.current = t;
+  };
+  const appuiPage = ev => {
+    const b = bordColonne(ev); if (!b || ev.button > 0) return;
+    const fig = figureDe(b.table); if (!fig) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const larg = [...b.table.rows[0].cells].map(c => c.getBoundingClientRect().width), texteW = largeurTexte();
+    if (!(texteW > 0)) return;
+    const min = texteW * LARGEUR_COL_MIN / 100;
+    const pcts = l => l.map(x => Math.round(x / texteW * 1000) / 10);
+    redim.current = { ...fig, j: b.j, x0: ev.clientX, larg, texteW, table: b.table, fin: pcts(larg) };
+    document.body.classList.add('tx-redim-en-cours');
+    const bouger = e => {
+      const r = redim.current; if (!r) return;
+      const l = [...r.larg], autres = l.reduce((a, x) => a + x, 0) - l[r.j];
+      l[r.j] = Math.max(min, Math.min(r.texteW - autres, r.larg[r.j] + e.clientX - r.x0));
+      r.fin = pcts(l); poserLargeursDom(r.table, r.fin);
+    };
+    const lacher = () => {
+      window.removeEventListener('pointermove', bouger); window.removeEventListener('pointerup', lacher); window.removeEventListener('pointercancel', lacher);
+      document.body.classList.remove('tx-redim-en-cours');
+      const r = redim.current; redim.current = null; if (!r) return;
+      if (Math.abs(r.fin[r.j] - pcts(r.larg)[r.j]) < 0.3 && r.f.w) return;   // simple clic sur le bord
+      poserFigure({ ...r.f, w: r.fin.map(x => Math.max(LARGEUR_COL_MIN, x)) }, null, r.id);
+    };
+    window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', lacher); window.addEventListener('pointercancel', lacher);
+  };
+  const doubleClicPage = ev => {   // double-clic sur le bord d'une colonne : le tableau reprend des largeurs automatiques
+    const b = bordColonne(ev); if (!b) return;
+    const fig = figureDe(b.table); if (!fig || !fig.f.w) return;
+    ev.preventDefault(); const f = { ...fig.f }; delete f.w; poserFigure(f, null, fig.id);
   };
   const ouvrirImage = () => { setMsg(''); fichierImage.current && fichierImage.current.click(); };
   const imageChoisie = async ev => {
@@ -294,7 +409,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   return (
     <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (lecture ? ' tx-lecture' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
       <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
-      <div className="tx-sticky">
+      <div className="tx-sticky mo-barres">
       <div className="tb-menus tx-menus" role="menubar" aria-label="Menus du texte" onMouseDown={ev => { if (ev.target.tagName !== 'INPUT') ev.preventDefault(); }}>
         <Menu nom="Fichier" icone="📁" aide="Imprimer, télécharger, modèles de document">
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
@@ -317,11 +432,6 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="🔍−" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
           <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
         </Menu>
-        <span className="tb-espace"/>
-        <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
-        <ControleZoom zoom={zoom}/>
-        <span className="gr-note tx-compte" aria-live="polite">{mots} mot{mots > 1 ? 's' : ''} · {caracteres} car.{mise ? ` · ${mise.pages} page${mise.pages > 1 ? 's' : ''} A4` : ''}</span>
-        <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du texte" aria-label="Aide">?</button>
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
       </div>
       <div className="mo-barre-format" role="toolbar" aria-label="Mise en forme du texte" onMouseDown={ev => { if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION') ev.preventDefault(); }}>
@@ -330,6 +440,9 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <span className="tb-sep"/>
         <select aria-label="Style du paragraphe" value={barre.t} onChange={ev => { styleBloc(ev.target.value); }} className="gr-select tx-style">
           {STYLES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        <select aria-label="Taille du texte sélectionné (en points)" title="Taille du texte sélectionné (en points ; le texte normal fait 12 pt)" value={TAILLES_TEXTE.includes(barre.pt) ? barre.pt : ''} onChange={ev => { if (ev.target.value) poserTaille(Number(ev.target.value)); }} className="gr-select tx-taille" data-taille-texte="1">
+          <option value="">Taille</option>
+          {TAILLES_TEXTE.map(n => <option key={n} value={n}>{n} pt</option>)}</select>
         <span className="tb-sep"/>
         <Bt titre="Gras (Ctrl+B)" on={() => commande('bold')} actif={barre.b} style={{ fontWeight: 900 }}>G</Bt>
         <Bt titre="Italique (Ctrl+I)" on={() => commande('italic')} actif={barre.i} style={{ fontStyle: 'italic' }}>I</Bt>
@@ -353,35 +466,70 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       </div>
       <div className="tx-inserer-barre" role="toolbar" aria-label="Insérer dans le document" data-barre-inserer="1" onMouseDown={ev => ev.preventDefault()}>
         <span className="tx-inserer-titre">Insérer</span>
-        <button type="button" onClick={() => { setOutilIns(null); ouvrirFigures(); }} className={'tx-ins-bt tx-ins-fort' + (panneau ? ' tx-on' : '')} data-ins-figures="1" title="Un graphique ou un tableau préparé dans le tableur ou le grapheur"><Pic n="chartup"/> Graphique ou tableau du tableur</button>
+        <button type="button" onClick={() => { setOutilIns(null); ouvrirFigures(); }} className={'tx-ins-bt tx-ins-fort' + (panneau ? ' tx-on' : '')} data-ins-figures="1" title="Un graphique ou un tableau préparé dans le tableur"><Pic n="chartup"/> Du tableur</button>
         <button type="button" onClick={ouvrirTableau} className="tx-ins-bt" title="Un tableau à remplir ici"><Pic n="table"/> Tableau</button>
         <button type="button" onClick={ouvrirImage} className="tx-ins-bt" title="Une photo ou un schéma de votre appareil"><Pic n="image"/> Image</button>
-        <button type="button" onClick={insererSaut} className="tx-ins-bt" title="La suite du document commencera sur une nouvelle page à l’impression (raccourci : Ctrl+Entrée)">⤓ Saut de page</button>
-        <button type="button" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))} className={'tx-ins-bt' + (outilIns === 'symboles' ? ' tx-on' : '')} title="Lettres grecques, unités, flèches…">Ω Symboles</button>
+        <button type="button" onClick={insererSaut} className="tx-ins-bt" title="Saut de page : la suite du document commencera sur une nouvelle page à l’impression (raccourci : Ctrl+Entrée)" aria-label="Saut de page">⤓</button>
+        <button type="button" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))} className={'tx-ins-bt' + (outilIns === 'symboles' ? ' tx-on' : '')} title="Symboles : lettres grecques, unités, flèches…" aria-label="Symboles">Ω</button>
+      </div>
+      <span className="mo-saut" aria-hidden="true"/>
+      <div className="mo-droite">
+        <span className="gr-note tx-compte" aria-live="polite" title={`${caracteres} caractères`}>{mots} mot{mots > 1 ? 's' : ''}{mise ? ` · ${mise.pages} page${mise.pages > 1 ? 's' : ''}` : ''}</span>
+        <ControleZoom zoom={zoom}/>
+        <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Plein écran : travailler en grand, sans rien d’autre (Échap pour revenir)'} aria-label={plein ? 'Quitter le plein écran' : 'Plein écran'}><Pic n={plein ? 'shrink' : 'expand'}/></button>
+        <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du texte" aria-label="Aide">?</button>
       </div>
       </div>
       {outilIns === 'symboles' && <div className="tx-inserer" data-symboles="1" role="region" aria-label="Symboles et unités" onMouseDown={ev => ev.preventDefault()}>
         {SYMBOLES.map(([nom, liste]) => <div key={nom} className="tx-symboles-ligne"><span className="gr-note">{nom}</span>
           {liste.map(t => <button key={t} onClick={() => insererSymbole(t)} style={btn(false, '#475569')} aria-label={`Insérer ${t}`}>{t}</button>)}</div>)}
       </div>}
-      {outilIns && outilIns.type === 'tab' && <div className="tx-inserer" data-tableau-editeur="1" role="region" aria-label={outilIns.remplace ? 'Modifier le tableau' : 'Insérer un tableau'}>
-        <div className="gr-note" style={{ margin: 0 }}>{outilIns.remplace ? 'Modification du tableau :' : 'Tableau à insérer :'} saisissez les cellules (Tabulation pour passer à la suivante).</div>
-        <div className="tx-grille-defil"><table className="tx-grille"><tbody>{outilIns.rows.map((r, i) => <tr key={i}>{r.map((c, j) =>
-          <td key={j}><input className="gr-in" aria-label={`Ligne ${i + 1}, colonne ${j + 1}`} value={c} maxLength={60} style={{ fontWeight: outilIns.ent && i === 0 ? 800 : 400 }}
-            onChange={ev => majTab(o => ({ rows: o.rows.map((rr, a) => (a === i ? rr.map((cc, b2) => (b2 === j ? ev.target.value : cc)) : rr)) }))}/></td>)}</tr>)}</tbody></table></div>
+      {outilIns && outilIns.type === 'tab' && (() => { const o = outilIns, nc = o.rows[0].length, ca = (o.ca || '').padEnd(nc, 'd'), cles = casesVisees(o), tous = k => cles.length > 0 && cles.every(c => o.st && o.st[c] && o.st[c][k]);
+        const NOMS_PORTEE = { case: 'la case', ligne: 'la ligne', colonne: 'la colonne', tout: 'tout le tableau' };
+        return <div className="tx-inserer" data-tableau-editeur="1" role="region" aria-label={o.remplace ? 'Modifier le tableau' : 'Insérer un tableau'}>
+        <div className="gr-note" style={{ margin: 0 }}>{o.remplace ? 'Modification du tableau :' : 'Tableau à insérer :'} saisissez les cases (Tabulation pour passer à la suivante). Cliquez sur une case pour la mettre en forme.</div>
+        <div className="tx-tab-outils" role="toolbar" aria-label="Mise en forme des cases" data-tab-outils="1">
+          <span className="gr-note">Mettre en forme</span>
+          <select className="gr-select" aria-label="Cases à mettre en forme" value={o.portee} onChange={ev => majTab(() => ({ portee: ev.target.value }))} data-tab-portee="1">
+            {Object.entries(NOMS_PORTEE).map(([k, n]) => <option key={k} value={k}>{n}{k === 'case' ? ` (L${o.sel.i + 1}, C${o.sel.j + 1})` : k === 'ligne' ? ` ${o.sel.i + 1}` : k === 'colonne' ? ` ${o.sel.j + 1}` : ''}</option>)}</select>
+          <Bt titre="Gras" on={() => formerCases('b')} actif={tous('b')} style={{ fontWeight: 900 }}>G</Bt>
+          <Bt titre="Italique" on={() => formerCases('i')} actif={tous('i')} style={{ fontStyle: 'italic' }}>I</Bt>
+          <Bt titre="Souligné" on={() => formerCases('u')} actif={tous('u')} style={{ textDecoration: 'underline' }}>S</Bt>
+          <Menu compact nom={<span style={{ fontWeight: 800, borderBottom: '3px solid #dc2626' }}>A</span>} aide="Couleur du texte des cases">
+            <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte des cases">{COULEURS_CASE.map(([n, c]) => <button type="button" key={c} onClick={() => formerCases('fg', c === '#111827' ? 0 : c)} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
+          </Menu>
+          <Menu compact nom={<span className="tx-ic-fond">Fond</span>} aide="Couleur de fond des cases">
+            <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur de fond des cases">{FONDS_CASE.map(([n, c]) => <button type="button" key={c} onClick={() => formerCases('bg', c)} aria-label={`Fond ${n.toLowerCase()}`} title={`Fond ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}
+              <button type="button" onClick={() => formerCases('bg', 0)} aria-label="Sans fond" title="Sans fond" className="tb-pastille" style={{ background: 'repeating-linear-gradient(45deg,#fff,#fff 3px,#e2e8f0 3px,#e2e8f0 5px)' }}/></div>
+          </Menu>
+          <span className="tb-sep"/>
+          <label className="gr-courbe-champ">Taille du texte <select className="gr-select" value={o.fs || ''} onChange={ev => majTab(() => ({ fs: Number(ev.target.value) || 0 }))} data-tab-taille="1">
+            <option value="">automatique</option>{TAILLES_TABLEAU.map(n => <option key={n} value={n}>{n} pt</option>)}</select></label>
+          <label className="gr-courbe-champ">Bordures <select className="gr-select" value={o.bo || ''} onChange={ev => majTab(() => ({ bo: ev.target.value }))} data-tab-bordures="1">
+            {BORDURES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+        </div>
+        <div className="tx-grille-defil"><table className="tx-grille"><thead><tr>{o.rows[0].map((_, j) =>
+          <th key={j}><span className="tx-al-col" role="group" aria-label={`Alignement de la colonne ${j + 1}`}>{[['g', 'à gauche'], ['c', 'centrée'], ['d', 'à droite']].map(([a, n]) =>
+            <button type="button" key={a} className={ca[j] === a ? 'tx-on' : ''} aria-pressed={ca[j] === a} title={`Colonne ${j + 1} alignée ${n}`} aria-label={`Colonne ${j + 1} alignée ${n}`} onClick={() => aligner_col(j, a)}><IconeAlignement al={a === 'g' ? '' : a}/></button>)}</span></th>)}</tr></thead>
+          <tbody>{o.rows.map((r, i) => <tr key={i}>{r.map((c, j) => { const x = (o.st && o.st[`${i},${j}`]) || {}, vise = cles.includes(`${i},${j}`);
+          return <td key={j}><input className={'gr-in' + (vise ? ' tx-case-visee' : '')} aria-label={`Ligne ${i + 1}, colonne ${j + 1}`} value={c} maxLength={60} onFocus={() => majTab(() => ({ sel: { i, j } }))}
+            style={{ fontWeight: x.b || (o.ent && i === 0) ? 800 : 400, fontStyle: x.i ? 'italic' : undefined, textDecoration: x.u ? 'underline' : undefined, color: x.fg, background: x.bg, textAlign: { g: 'left', c: 'center', d: 'right' }[ca[j]] }}
+            onChange={ev => majTab(q => ({ rows: q.rows.map((rr, a) => (a === i ? rr.map((cc, b2) => (b2 === j ? ev.target.value : cc)) : rr)) }))}/></td>; })}</tr>)}</tbody></table></div>
         <div className="gr-ligne-btn">
-          <button disabled={outilIns.rows.length >= 30} onClick={() => majTab(o => ({ rows: [...o.rows, Array(o.rows[0].length).fill('')] }))} style={btn(false, '#475569')}>+ Ligne</button>
-          <button disabled={outilIns.rows.length <= 1} onClick={() => majTab(o => ({ rows: o.rows.slice(0, -1) }))} style={btn(false, '#475569')}>− Ligne</button>
-          <button disabled={outilIns.rows[0].length >= 12} onClick={() => majTab(o => ({ rows: o.rows.map(r => [...r, '']) }))} style={btn(false, '#475569')}>+ Colonne</button>
-          <button disabled={outilIns.rows[0].length <= 1} onClick={() => majTab(o => ({ rows: o.rows.map(r => r.slice(0, -1)) }))} style={btn(false, '#475569')}>− Colonne</button>
-          <label className="gr-case"><input type="checkbox" checked={outilIns.ent} onChange={ev => majTab(() => ({ ent: ev.target.checked }))}/> 1re ligne = en-tête</label>
+          <button disabled={o.rows.length >= 30} onClick={() => ligneTab(true)} style={btn(false, '#475569')}>+ Ligne</button>
+          <button disabled={o.rows.length <= 1} onClick={() => ligneTab(false)} style={btn(false, '#475569')}>− Ligne</button>
+          <button disabled={nc >= 12} onClick={() => colonneTab(true)} style={btn(false, '#475569')}>+ Colonne</button>
+          <button disabled={nc <= 1} onClick={() => colonneTab(false)} style={btn(false, '#475569')}>− Colonne</button>
+          <label className="gr-case"><input type="checkbox" checked={o.ent} onChange={ev => majTab(() => ({ ent: ev.target.checked }))}/> 1re ligne = en-tête</label>
+          <span className="gr-note" data-tab-largeurs="1">Largeur des colonnes : {o.w ? 'réglée à la main' : 'automatique'}. Dans la page, tirez le bord d’une colonne pour l’élargir.</span>
+          {o.w && <button onClick={() => majTab(() => ({ w: null }))} style={btn(false, '#475569')}>Largeurs automatiques</button>}
         </div>
         <div className="gr-ligne-btn">
-          <input className="gr-in" aria-label="Légende du tableau (facultatif)" placeholder="Légende (facultatif)" maxLength={120} value={outilIns.leg} onChange={ev => majTab(() => ({ leg: ev.target.value }))} style={{ minWidth: 200 }}/>
-          <button onClick={validerTableau} style={btn(true, '#7c3aed')}>{outilIns.remplace ? 'Enregistrer le tableau' : 'Insérer ici'}</button>
+          <input className="gr-in" aria-label="Légende du tableau (facultatif)" placeholder="Légende (facultatif)" maxLength={120} value={o.leg} onChange={ev => majTab(() => ({ leg: ev.target.value }))} style={{ minWidth: 200 }}/>
+          <button onClick={validerTableau} style={btn(true, '#7c3aed')} data-tab-valider="1">{o.remplace ? 'Enregistrer le tableau' : 'Insérer ici'}</button>
           <button onClick={() => setOutilIns(null)} style={btn(false, '#475569')}>Annuler</button>
         </div>
-      </div>}
+      </div>; })()}
       {outilIns && outilIns.type === 'photo' && <div className="tx-inserer" data-image-editeur="1" role="region" aria-label="Insérer une image">
         <div className="tx-inserer-ligne"><img src={outilIns.src} alt="Aperçu de l’image à insérer" style={{ maxHeight: 140, maxWidth: 260 }}/>
           <span className="gr-note">Image réduite : {Math.round(outilIns.src.length / 1024)} Ko.</span>
@@ -408,7 +556,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       </div>}
       <div className="tx-page-cadre" ref={cadre}>
         <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
-          onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
+          onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPointerMove={survolPage} onPointerDown={appuiPage} onDoubleClick={doubleClicPage} onPointerLeave={() => { if (survolTab.current && !redim.current) { survolTab.current.classList.remove('tx-tab-redim'); survolTab.current = null; } }} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
         {finsPage.map(f => <div key={f.cle} className={'tx-fin-page' + (f.dehors ? ' tx-fin-dehors' : '')} data-fin-page={f.page} style={{ top: f.top, left: f.left, width: f.width }} aria-hidden="true"><span>fin de la page {f.page}</span></div>)}
       </div>

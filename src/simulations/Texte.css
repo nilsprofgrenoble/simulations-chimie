@@ -1,5 +1,5 @@
 /* Traitement de texte (page 325) */
-@media (min-width: 700px) { .tx-sticky { position: sticky; top: 0; z-index: 3; background: #fff; padding-top: 2px; } }
+@media (min-width: 700px) { .tx-sticky { position: sticky; top: 0; z-index: 3; } }
 .tx-compte { white-space: nowrap; }
 .tx-pal { grid-template-columns: repeat(6, 26px); }
 .tx-racine.mo-plein { display: flex; flex-direction: column; }
@@ -9,8 +9,8 @@
 .tx-groupe { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-left: 1px solid #cbd5e1; font-weight: 800; color: #334155; }
 .tx-pastille { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #94a3b8; cursor: pointer; padding: 0; }
 .tx-pastille:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-.tx-page-cadre { background: #e8edf3; padding: 14px 8px; border: 1px solid #d5dfeb; border-top: 0; border-radius: 0 0 10px 10px; }
-.tx-page { background: #fff; max-width: 780px; min-height: 460px; margin: 0 auto; padding: 28px 34px; box-shadow: 0 1px 6px rgba(15, 23, 42, .2); font-size: 17px; line-height: 1.5; color: #111827; outline: none; overflow-wrap: anywhere; box-sizing: border-box; counter-reset: tx; }
+.tx-page-cadre { background: #e8edf3; padding: 10px 8px; border: 1px solid #d5dfeb; border-top: 0; border-radius: 0 0 10px 10px; }
+.tx-page { background: #fff; max-width: 780px; min-height: 460px; margin: 0 auto; padding: 28px 34px; box-shadow: 0 1px 6px rgba(15, 23, 42, .2); font-size: 16px; container-type: inline-size; line-height: 1.5; color: #111827; outline: none; overflow-wrap: anywhere; box-sizing: border-box; counter-reset: tx; }
 .tx-page:focus { box-shadow: 0 0 0 3px #93c5fd, 0 1px 6px rgba(15, 23, 42, .2); }
 .tx-b { min-height: 1.5em; margin: 2px 0; }
 .tx-b:not([data-t="ol"]) { counter-reset: tx; }
@@ -52,9 +52,9 @@
 .tx-fig-mod { position: absolute; top: 2px; right: 30px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; line-height: 1; color: #1d4ed8; padding: 0; }
 @media print { .tx-fig-mod { display: none; } }
 /* barre « Insérer » */
-.tx-inserer-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; margin: 6px 0 0; background: #eef4fb; border: 1px solid #d5dfeb; border-radius: 12px; }
+.tx-inserer-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 10px; margin: 6px 0 0; background: #eef4fb; border: 1px solid #d5dfeb; border-radius: 12px; }
 .tx-inserer-titre { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 13px; color: #0c1a2e; margin-right: 4px; }
-.tx-ins-bt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid #b9d3ee; background: #fff; color: #0b4f94; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
+.tx-ins-bt { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; min-height: 30px; border-radius: 999px; border: 1.5px solid #b9d3ee; background: #fff; color: #0b4f94; font-weight: 700; font-size: 13px; cursor: pointer; font-family: inherit; }
 .tx-ins-bt:hover { background: #e3eef9; }
 .tx-ins-fort { background: #0b4f94; border-color: #0b4f94; color: #fff; }
 .tx-ins-fort:hover { background: #093f78; }
@@ -80,3 +80,36 @@
 .tx-saut { display: flex; align-items: center; justify-content: center; margin: 12px 0; padding: 4px 30px; border: 0; border-top: 2px dashed #0b4f94; border-bottom: 2px dashed #0b4f94; background: #eef4fb; color: #0b4f94; font: 700 12px Inter, sans-serif; border-radius: 0; min-height: 0; }
 .tx-saut .tx-fig-sup { top: 50%; transform: translateY(-50%); }
 @media print { .tx-saut { display: none; } .tx-fin-page { display: none; } }
+
+/* taille du texte (barre de mise en forme) */
+.tx-taille { min-width: 0; width: 6.6em; }
+/* Tableau : présentation (texteDoc.js) — bordures, colonnes à tirer, panneau de mise en forme */
+.tx-tab td, .tx-tab th { overflow-wrap: anywhere; }
+.tx-tab-h td, .tx-tab-h th, .tx-tab-n td, .tx-tab-n th { border: 0; background: none; }
+.tx-tab-h { border-top: 1.5px solid #111827; border-bottom: 1.5px solid #111827; }
+.tx-tab-h tr + tr td { border-top: 1px solid #cbd5e1; }
+.tx-tab-h th, .tx-tab-n th { border-bottom: 1px solid #111827; }
+.tx-tab-n { outline: 1px dashed #cbd5e1; }   /* sans bordure : repère pointillé à l'écran seulement */
+@media print { .tx-tab-n { outline: 0; } }
+.tx-tab-redim td, .tx-tab-redim th { cursor: col-resize; }
+body.tx-redim-en-cours, body.tx-redim-en-cours * { cursor: col-resize !important; -webkit-user-select: none; user-select: none; }
+.tx-tab-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; }
+.tx-tab-outils .gr-courbe-champ { display: inline-flex; align-items: center; gap: 4px; }
+.tx-ic-fond { font-weight: 700; font-size: 12.5px; padding: 1px 6px; background: #dbeafe; border-radius: 4px; color: #0b4f94; }
+.tx-grille th { padding: 0 2px 2px; font-weight: 400; }
+.tx-al-col { display: inline-flex; gap: 2px; }
+.tx-al-col button { border: 1px solid #cbd5e1; background: #fff; padding: 3px 5px; cursor: pointer; border-radius: 5px; color: #334155; }
+.tx-al-col button.tx-on { background: #dbeafe; border-color: #1d4ed8; color: #1d4ed8; }
+.tx-case-visee { outline: 2px solid #f5a31a; outline-offset: -1px; }
+/* boutons d'une figure (modifier, supprimer) dans la marge droite de la page : le tableau peut occuper toute la largeur du texte */
+@media (min-width: 700px) {
+  .tx-fig { padding: 6px 0; }
+  .tx-fig > .tx-fig-sup { right: -31px; top: 4px; }
+  .tx-fig > .tx-fig-mod { right: -31px; top: 32px; }
+  .tx-saut { padding: 4px 30px; }
+  .tx-saut > .tx-fig-sup { right: 2px; top: 50%; }
+}
+/* panneaux d'insertion (tableau, image, symboles, figures) : jamais plus hauts que la moitié de l'écran ; ils défilent en eux-mêmes, les boutons de validation restent visibles */
+.tx-racine:not(.mo-plein) > .tx-inserer { max-height: min(52vh, 520px); max-height: min(52dvh, 520px); overflow: auto; }
+.tx-inserer > .gr-ligne-btn:last-child { position: sticky; bottom: -8px; background: #f8fafc; padding: 6px 0; margin-bottom: -8px; z-index: 1; }
+.tx-grille .gr-in { min-height: 0; height: 28px; padding: 2px 6px; box-sizing: border-box; }

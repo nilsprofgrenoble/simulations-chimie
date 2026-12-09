@@ -2,7 +2,7 @@
 //  TRAITEMENT DE TEXTE : modèle du document et nettoyage (page 325).
 //  Un document est une suite de BLOCS (paragraphes) : { ordre: [id…], b: { id: { t, al?, h } } }
 //    t  = 'p' (texte), 'h1' 'h2' 'h3' (titres), 'ul' (puce), 'ol' (liste numérotée) ;  al = 'c' centré, 'd' droite, 'j' justifié (absent = gauche) ;
-//    h  = contenu du paragraphe en HTML très restreint : <b> <i> <u> <sub> <sup> <br> et <span style="color:#rrggbb;background-color:#rrggbb">.
+//    h  = contenu du paragraphe en HTML très restreint : <b> <i> <u> <sub> <sup> <br> et <span style="color:#rrggbb;background-color:#rrggbb;font-size:Npt"> (tailles de TAILLES_TEXTE).
 //  Pourquoi par blocs : deux élèves qui modifient des paragraphes différents voient leurs modifications fusionnées (grapheurFusion.js, champ par champ).
 //  Sécurité : le document d'un camarade ou d'un élève est affiché chez un autre élève ou chez le professeur ; tout contenu est donc RECONSTRUIT
 //  à partir d'une liste blanche de balises (jamais injecté tel quel) avant d'être mis à l'écran.
@@ -35,12 +35,58 @@ function figSure0(f) {
   if (f.k === 'saut') return { k: 'saut', leg: '' };   // saut de page : la suite commence sur une nouvelle page à l'impression
   const leg = typeof f.leg === 'string' ? f.leg.slice(0, 120) : '';
   if (f.k === 'tab' && Array.isArray(f.rows)) {
-    const rows = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 60)));
-    return rows.some(r => r.some(c => c !== '')) ? { k: 'tab', rows, ent: !!f.ent, leg } : null;
+    const rows0 = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 60)));
+    if (!rows0.some(r => r.some(c => c !== ''))) return null;
+    const nc = Math.max(1, ...rows0.map(r => r.length)), rows = rows0.map(r => (r.length < nc ? [...r, ...Array(nc - r.length).fill('')] : r));
+    return { k: 'tab', rows, ent: !!f.ent, leg, ...presentationSure(f, rows.length, nc) };
   }
   if (f.k === 'photo' && typeof f.src === 'string' && f.src.length <= PHOTO_MAX && RE_PHOTO.test(f.src)) return { k: 'photo', src: f.src, leg };
   if (f.k === 'img' && typeof f.svg === 'string' && /^<svg[\s>]/.test(f.svg) && f.svg.length <= SVG_MAX) return { k: 'img', svg: f.svg, leg };
   return null;
+}
+// Présentation d'un tableau (toutes facultatives ; absentes = tableau « automatique », comme avant) :
+//  w  = largeur de chaque colonne en % de la largeur du texte (réglée en tirant le bord d'une colonne dans la page) ;
+//  fs = taille du texte du tableau en points ; ca = alignement de chaque colonne ('g' gauche, 'c' centre, 'd' droite) ;
+//  bo = bordures ('h' : lignes horizontales seulement, 'n' : aucune ; absent : grille) ;
+//  st = mise en forme de cases : { 'ligne,colonne': { b, i, u, fg, bg } } (gras, italique, souligné, couleur du texte, couleur de fond).
+export const TAILLES_TABLEAU = [8, 9, 10, 11, 12, 14, 16];
+export const LARGEUR_COL_MIN = 3;   // % de la largeur du texte
+function presentationSure(f, nl, nc) {
+  const r = {};
+  if (Array.isArray(f.w) && f.w.length === nc && f.w.every(x => Number.isFinite(Number(x)) && Number(x) >= LARGEUR_COL_MIN - 0.05 && Number(x) <= 100)) r.w = f.w.map(x => Math.round(Number(x) * 10) / 10);
+  if (TAILLES_TABLEAU.includes(Number(f.fs))) r.fs = Number(f.fs);
+  if (typeof f.ca === 'string' && f.ca.length === nc && /^[gcd]+$/.test(f.ca)) r.ca = f.ca;
+  if (f.bo === 'h' || f.bo === 'n') r.bo = f.bo;
+  if (f.st && typeof f.st === 'object' && !Array.isArray(f.st)) {
+    const st = {};
+    for (const [k, v] of Object.entries(f.st).slice(0, 800)) {
+      const m = /^(\d{1,2}),(\d{1,2})$/.exec(k);
+      if (!m || Number(m[1]) >= nl || Number(m[2]) >= nc || !v || typeof v !== 'object') continue;
+      const x = {}, fg = couleurSure(v.fg), bg = couleurSure(v.bg);
+      if (v.b) x.b = 1; if (v.i) x.i = 1; if (v.u) x.u = 1; if (fg) x.fg = fg; if (bg && bg !== '#ffffff') x.bg = bg;
+      if (Object.keys(x).length) st[`${Number(m[1])},${Number(m[2])}`] = x;
+    }
+    if (Object.keys(st).length) r.st = st;
+  }
+  return r;
+}
+const ALIGN_CSS = { g: 'left', c: 'center', d: 'right' };
+// style (CSS) d'une case du tableau : alignement de sa colonne, puis sa mise en forme propre
+export function styleCaseTableau(f, i, j) {
+  const s = [], x = (f.st && f.st[`${i},${j}`]) || {};
+  if (f.ca) s.push(`text-align:${ALIGN_CSS[f.ca[j]] || 'right'}`);
+  if (x.b) s.push('font-weight:700'); else if (f.ent && i === 0 && f.bo) s.push('font-weight:700');
+  if (x.i) s.push('font-style:italic');
+  if (x.u) s.push('text-decoration:underline');
+  if (x.fg) s.push(`color:${x.fg}`);
+  if (x.bg) s.push(`background:${x.bg}`);
+  return s.join(';');
+}
+// largeurs effectives (en %) : ramenées à 100 % au plus
+export function largeursTableau(f) {
+  if (!f.w) return null;
+  const somme = f.w.reduce((a, b) => a + b, 0), k = somme > 100 ? 100 / somme : 1;
+  return { total: Math.round(somme * k * 10) / 10, cols: f.w.map(x => Math.round(x * k * 100) / 100) };
 }
 export const urlSvg = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 function construireFig(doc, el, f) {
@@ -53,12 +99,20 @@ function construireFig(doc, el, f) {
   if (f.k === 'img') { const i = doc.createElement('img'); i.src = urlSvg(f.svg); i.alt = f.leg || 'Graphique'; i.className = 'tx-img'; el.appendChild(i); }
   else if (f.k === 'photo') { const i = doc.createElement('img'); i.src = f.src; i.alt = f.leg || 'Image'; i.className = 'tx-img'; el.appendChild(i); }
   else {
-    const t = doc.createElement('table'); t.className = 'tx-tab';
-    f.rows.forEach((r, k) => { const tr = doc.createElement('tr'); r.forEach(c => { const td = doc.createElement(f.ent && k === 0 ? 'th' : 'td'); td.textContent = c; tr.appendChild(td); }); t.appendChild(tr); });
+    const t = doc.createElement('table'); t.className = 'tx-tab' + (f.bo ? ' tx-tab-' + f.bo : '');
+    if (f.fs) t.style.fontSize = f.fs + 'pt';
+    const lg = largeursTableau(f);
+    if (lg) {   // largeurs en unités du conteneur (cqi : % de la largeur du texte de la page)
+      t.style.tableLayout = 'fixed'; t.style.width = lg.total + 'cqi';
+      const cg = doc.createElement('colgroup'); lg.cols.forEach(x => { const c = doc.createElement('col'); c.style.width = x + 'cqi'; cg.appendChild(c); }); t.appendChild(cg);
+    }
+    const tb = doc.createElement('tbody');
+    f.rows.forEach((r, k) => { const tr = doc.createElement('tr'); r.forEach((c, j) => { const td = doc.createElement(f.ent && k === 0 ? 'th' : 'td'); td.textContent = c; const st = styleCaseTableau(f, k, j); if (st) td.setAttribute('style', st); tr.appendChild(td); }); tb.appendChild(tr); });
+    t.appendChild(tb);
     el.appendChild(t);
   }
   if (f.leg) { const l = doc.createElement('div'); l.className = 'tx-leg'; l.textContent = f.leg; el.appendChild(l); }
-  if (f.k === 'tab') { const m = doc.createElement('button'); m.type = 'button'; m.className = 'tx-fig-mod'; m.setAttribute('aria-label', 'Modifier ce tableau'); m.title = 'Modifier ce tableau'; m.textContent = '✎'; el.appendChild(m); }
+  if (f.k === 'tab') { const m = doc.createElement('button'); m.type = 'button'; m.className = 'tx-fig-mod'; m.setAttribute('aria-label', 'Modifier ou mettre en forme ce tableau'); m.title = 'Modifier ou mettre en forme ce tableau (taille du texte, alignement, gras, couleurs, bordures). Pour la largeur d’une colonne : tirez son bord.'; m.textContent = '✎'; el.appendChild(m); }
   if (f.src && f.src.d && f.src.o === 'tableur') {   // figure venue du tableur : lien vers son document d'origine (le grapheur a été retiré)
     const o = doc.createElement('button'); o.type = 'button'; o.className = 'tx-fig-src'; o.setAttribute('data-src-doc', f.src.d); o.setAttribute('data-src-outil', f.src.o);
     o.textContent = 'Ouvrir le tableur d’origine'; el.appendChild(o);
@@ -92,6 +146,9 @@ function couleurSure(v) {
   }
   return '';
 }
+// Tailles de texte proposées (en points ; le texte normal fait 12 pt) ; une autre taille, collée ou venue d'ailleurs, n'est pas gardée
+export const TAILLES_TEXTE = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28];
+function taillePt(v) { const m = /^\s*(\d{1,2}(?:\.\d+)?)pt\s*$/.exec(v || ''); const n = m ? Math.round(Number(m[1])) : 0; return TAILLES_TEXTE.includes(n) ? n : 0; }
 const cssMot = (style, nom) => { const m = new RegExp('(?:^|;)\\s*' + nom + '\\s*:\\s*([^;]+)', 'i').exec(style || ''); return m ? m[1] : ''; };
 
 // ── Nettoyage d'un contenu en ligne : copie dans « dst » (liste blanche) ─────
@@ -116,7 +173,8 @@ function copierEnLigne(src, dst, doc) {
       const gras = /^(bold|[6-9]00)$/.test(cssMot(st, 'font-weight').trim()), ital = /italic/.test(cssMot(st, 'font-style')), sou = /underline/.test(cssMot(st, 'text-decoration'));
       let tete = null, queue = null;
       const empiler = el => { if (!tete) { tete = queue = el; } else { queue.appendChild(el); queue = el; } };
-      if (fg || bg) { const s = doc.createElement('span'); s.setAttribute('style', (fg ? `color:${fg};` : '') + (bg ? `background-color:${bg};` : '')); empiler(s); }
+      const pt = taillePt(cssMot(st, 'font-size'));
+      if (fg || bg || pt) { const s = doc.createElement('span'); s.setAttribute('style', (fg ? `color:${fg};` : '') + (bg ? `background-color:${bg};` : '') + (pt ? `font-size:${pt}pt;` : '')); empiler(s); }
       if (va === 'sub') empiler(doc.createElement('sub')); else if (va === 'super') empiler(doc.createElement('sup'));
       if (gras) empiler(doc.createElement('b'));
       if (ital) empiler(doc.createElement('i'));
@@ -294,12 +352,19 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
       if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="max-width:100%"></p>${leg}`;
       else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="max-width:100%"></p>${leg}`;
       else {
-        const table = rows => `<table class="fig">${rows.map((r, k) => `<tr>${r.map(c => `<${f.ent && k === 0 ? 'th' : 'td'}>${esc(c)}</${f.ent && k === 0 ? 'th' : 'td'}>`).join('')}</tr>`).join('')}</table>`;
-        const lignes = f.ent ? f.rows.slice(1) : f.rows, enteteTab = f.ent ? f.rows[0] : null, n = decouper ? blocsTableau(lignes.length) : 1;
-        if (n <= 1) corps += `${table(f.rows)}${leg}`;
+        // rows : [[indice de ligne d'origine, cellules]…] (l'indice sert à retrouver la mise en forme des cases)
+        const table = (rows, avecLargeurs) => {
+          const lg = avecLargeurs ? largeursTableau(f) : null, cl = 'fig' + (f.bo ? ' fig-' + f.bo : '');
+          const stT = [lg ? `width:${lg.total}%;table-layout:fixed` : '', f.fs ? `font-size:${f.fs}pt` : ''].filter(Boolean).join(';');
+          const cg = lg ? `<colgroup>${lg.cols.map(x => `<col style="width:${x}%">`).join('')}</colgroup>` : '';
+          return `<table class="${cl}"${stT ? ` style="${stT}"` : ''}>${cg}${rows.map(([k, r]) => `<tr>${r.map((c, j) => { const b = f.ent && k === 0 ? 'th' : 'td', st = styleCaseTableau(f, k, j); return `<${b}${st ? ` style="${st}"` : ''}>${esc(c)}</${b}>`; }).join('')}</tr>`).join('')}</table>`;
+        };
+        const tous = f.rows.map((r, k) => [k, r]);
+        const lignes = f.ent ? tous.slice(1) : tous, enteteTab = f.ent ? tous[0] : null, n = decouper ? blocsTableau(lignes.length) : 1;
+        if (n <= 1) corps += `${table(tous, true)}${leg}`;
         else {   // long tableau : plusieurs blocs de colonnes côte à côte, l'en-tête est répété (la page n'est pas remplie par une seule colonne de chiffres)
           const taille = Math.ceil(lignes.length / n), parts = [];
-          for (let i = 0; i < lignes.length; i += taille) { parts.push(table((enteteTab ? [enteteTab] : []).concat(lignes.slice(i, i + taille)))); }
+          for (let i = 0; i < lignes.length; i += taille) { parts.push(table((enteteTab ? [enteteTab] : []).concat(lignes.slice(i, i + taille)), false)); }
           corps += `<div class="cr-blocs">${parts.join('')}</div>${leg}`;
         }
       }
@@ -313,5 +378,5 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
     corps += `<${tag}${st}${di(id)}>${h}</${tag}>`;
   });
   fermerListe();
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{border:1px solid #444;padding:3px 9px;text-align:right}table.fig th{background:#eee}</style></head><body>${corps}</body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{border:1px solid #444;padding:3px 9px;text-align:right;overflow-wrap:anywhere}table.fig th{background:#eee}table.fig-h td,table.fig-h th,table.fig-n td,table.fig-n th{border:0;background:none}table.fig-h{border-top:1.5px solid #111;border-bottom:1.5px solid #111}table.fig-h tr+tr td{border-top:1px solid #bbb}table.fig-h th,table.fig-n th{border-bottom:1px solid #111}</style></head><body>${corps}</body></html>`;
 }

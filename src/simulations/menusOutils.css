@@ -24,7 +24,7 @@
 .tb-der > button { border: 1px solid transparent !important; background: transparent !important; min-height: 34px; border-radius: 8px !important; }
 .tb-der > button:hover { background: #e2e8f0 !important; }
 .tb-format { margin-bottom: 6px; }
-.tb-sansoutils > .tb-format { display: none; }
+.tb-sansoutils .tb-format { display: none; }
 .tb-etat:empty { display: none; }
 @media (max-width: 560px) { .tb-lib { display: none; } .tb-menu-pan { position: fixed; left: 8px; right: 8px; top: auto; min-width: 0; max-width: none; } .tb-menu-btn { padding: 7px 8px; } }
 @media print { .tb-menus { display: none; } }
@@ -58,3 +58,29 @@
 .tb-plein-btn:hover { background: #e2e8f0 !important; }
 .mo-plein .tb-pied, .tb-plein .tb-pied, .mo-plein .gr-bas, .tb-plein .gr-bas { display: none; }
 .tb-action.tb-action-on { background: #0b4f94; color: #fff; border-color: #0b4f94; }
+
+/* ── Barres regroupées (Tableur, Texte) : menus, mise en forme et actions sur une seule bande qui passe à la ligne si la place manque ──
+   But : laisser le plus de hauteur possible à la feuille ou à la page (les élèves travaillent souvent sur une petite fenêtre). */
+.mo-barres { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 3px 6px; margin-bottom: 6px; background: #f6f9fc; border: 1px solid #d5dfeb; border-radius: 14px; }
+.mo-barres > .tb-menus, .mo-barres > .mo-barre-format, .mo-barres > .tb-format, .mo-barres > .tx-inserer-barre { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; flex: none; gap: 2px; }
+.mo-barres .tb-menu-btn { min-height: 32px; padding: 4px 8px; }
+.mo-barres .tb-bt, .mo-barres .tb-der > button { min-height: 30px; min-width: 30px; padding: 0 6px; }
+.mo-barres .tb-action { min-height: 32px; padding: 4px 11px; border-radius: 10px; }
+.mo-barres .tb-zoom .tb-bt { min-height: 28px; }
+.mo-barres .tb-sep { height: 18px; }
+.mo-barres .gr-select { min-height: 30px; padding-top: 2px; padding-bottom: 2px; }
+.mo-droite { margin-left: auto; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: none; }
+.mo-barres .tb-plein-btn { min-width: 32px; padding: 0 6px; }
+@media print { .mo-barres { display: none; } }
+@media (max-width: 560px) {
+  .mo-barres { padding: 2px 4px; gap: 2px 6px; }
+  .mo-barres > .tb-menus, .mo-barres > .mo-barre-format, .mo-barres > .tb-format, .mo-barres > .tx-inserer-barre { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .mo-droite { margin-left: 0; }
+}
+.mo-barres > .tb-menus .tb-menu-ic, .mo-barres > .tb-menus .tb-fleche { display: none; }   /* menus en texte seul, comme dans Google Docs : plus de place pour la mise en forme */
+.mo-barres > .tb-menus .tb-menu-btn { padding: 4px 7px; }
+/* ordre : ligne 1 = menus à gauche, actions à droite ; ligne 2 = mise en forme (comme Google Docs et Sheets) */
+.mo-barres > .tb-menus { order: 0; }
+.mo-barres > .mo-droite { order: 1; }
+.mo-barres > .mo-saut { order: 2; flex-basis: 100%; height: 0; }
+.mo-barres > .tb-format, .mo-barres > .mo-barre-format, .mo-barres > .tx-inserer-barre { order: 3; }
