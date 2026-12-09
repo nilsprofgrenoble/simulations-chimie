@@ -216,14 +216,14 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
       <line x1={ML} x2={W - MRd} y1={H - MB} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       <line x1={ML} x2={ML} y1={MT} y2={H - MB} stroke="#334155" strokeWidth="1.5"/>
       {ay2 && <line x1={W - MRd} x2={W - MRd} y1={MT} y2={H - MB} stroke={coulTitre(droite)} strokeWidth="1.5"/>}
-      <text x={(ML + W - MRd) / 2} y={H - 6} fontSize="12" fontWeight="700" fill="#0f172a" textAnchor="middle">{titreX || nomsX}{logx ? ' — échelle log' : ''}</text>
-      <text transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize={tailleTitre((titreY || nomsAxe(gauche)) + (logG ? ' — log' : ''))} fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{titreY || nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
+      <text data-axe="x" x={(ML + W - MRd) / 2} y={H - 6} fontSize="12" fontWeight="700" fill="#0f172a" textAnchor="middle">{titreX || nomsX}{logx ? ' — échelle log' : ''}</text>
+      <text data-axe="y" transform={`translate(15 ${(MT + H - MB) / 2}) rotate(-90)`} fontSize={tailleTitre((titreY || nomsAxe(gauche)) + (logG ? ' — log' : ''))} fontWeight="700" fill={coulTitre(gauche)} textAnchor="middle">{titreY || nomsAxe(gauche)}{logG ? ' — log' : ''}</text>
       {onAxe && <g fill="transparent" data-zones-axes="1">
         <rect x={ML} y={H - MB + 2} width={W - ML - MRd} height={MB - 2} style={{ cursor: 'pointer' }} onDoubleClick={ev => { ev.stopPropagation(); onAxe('x'); }}><title>Double-clic : régler l’échelle de l’axe horizontal</title></rect>
         <rect x={0} y={MT} width={ML - 2} height={H - MT - MB} style={{ cursor: 'pointer' }} onDoubleClick={ev => { ev.stopPropagation(); onAxe('y'); }}><title>Double-clic : régler l’échelle de l’axe vertical</title></rect>
         {ay2 && <rect x={W - MRd + 2} y={MT} width={MRd - 2} height={H - MT - MB} style={{ cursor: 'pointer' }} onDoubleClick={ev => { ev.stopPropagation(); onAxe('y2'); }}><title>Double-clic : régler l’échelle de l’axe de droite</title></rect>}
       </g>}
-      {ay2 && <text transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(titreD || nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{titreD || nomsAxe(droite)}</text>}
+      {ay2 && <text data-axe="y2" transform={`translate(${W - 8} ${(MT + H - MB) / 2}) rotate(90)`} fontSize={tailleTitre(titreD || nomsAxe(droite))} fontWeight="700" fill={coulTitre(droite)} textAnchor="middle">{titreD || nomsAxe(droite)}</text>}
       {traitHors && <path d={traitHors} fill="none" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4" opacity="0.55" clipPath={`url(#gr-zone-${gid})`}/>}
       {traitPlein && <path d={traitPlein} fill="none" stroke={ORANGE} strokeWidth="2.5" clipPath={`url(#gr-zone-${gid})`}/>}
       {tracesSup.map((t, k) => <g key={`ms${k}`}>

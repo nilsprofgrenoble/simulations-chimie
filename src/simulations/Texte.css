@@ -178,3 +178,11 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 .tx-auteur i { width: 12px; height: 12px; border-radius: 3px; background: var(--tx-auteur); display: inline-block; }
 .tx-auteurs-x { margin-left: auto; border: 0; background: none; cursor: pointer; color: #475569; width: 30px; height: 30px; border-radius: 999px; }
 .tx-mep-tete h1:hover { text-decoration: underline dotted; cursor: text; }
+
+.tx-relecture { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: 14px; }
+.tx-relecture-tete { display: flex; align-items: center; gap: 8px; }
+.tx-relecture ul { margin: 6px 0; padding-left: 20px; }
+.tx-relecture li { margin: 3px 0; }
+.tx-relecture-lien { display: inline; border: 0; background: none; padding: 0; text-align: left; font: inherit; color: #78350f; cursor: pointer; text-decoration: underline dotted; }
+.tx-relecture-lien:hover { color: #0b4f94; }
+.tx-page .tx-repere { outline: 3px solid #f59e0b; outline-offset: 3px; border-radius: 4px; transition: outline-color .4s; }

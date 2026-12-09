@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { API, COURS, MODES } from "../grapheurClasse";
 import { avertissementsRendu } from "../controleRendu";
+import { CONVENTIONS_RELECTURE } from "../relectureScientifique";
 import { useSession, estEleve } from "../serveur";
 import { etatDevoirEleve } from "../devoirsClasse";
 import { stylePetitBouton } from "../commun";
@@ -125,7 +126,11 @@ export function BandeauCours({ meta, statut }) {
           ? <div className="gr-controle-rendu" role="alertdialog" aria-label="Avant de rendre le TP" data-controle-rendu>
             {controle.avert.length === 0
               ? <div><b><Pic n="ok"/> Tout semble en ordre.</b> Rendre le TP ? Vos copies passeront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).</div>
-              : <div><b><Pic n="warn"/> Avant de rendre, vérifiez :</b><ul>{controle.avert.map(a => <li key={a.cle} data-avertissement={a.cle}>{a.texte}</li>)}</ul></div>}
+              : <div>
+                {controle.avert.some(a => !a.science) && <><b><Pic n="warn"/> Avant de rendre, vérifiez :</b><ul>{controle.avert.filter(a => !a.science).map(a => <li key={a.cle} data-avertissement={a.cle}>{a.texte}</li>)}</ul></>}
+                {controle.avert.some(a => a.science) && <><b><Pic n="warn"/> Relecture scientifique de votre compte rendu :</b><ul>{controle.avert.filter(a => a.science).map(a => <li key={a.cle} data-avertissement={a.cle}>{a.texte}</li>)}</ul>
+                  <span className="gr-note">{CONVENTIONS_RELECTURE} Dans le compte rendu, « Affichage › Relecture scientifique » montre où se trouve chaque point.</span></>}
+              </div>}
             <div className="gr-ligne-btn">
               <button type="button" disabled={occupe} onClick={() => { setControle(null); agir(true); }} style={stylePetitBouton(controle.avert.length === 0, controle.avert.length ? '#b45309' : '#15803d')} data-rendre-confirme>{controle.avert.length ? 'Rendre quand même' : 'Oui, rendre le TP'}</button>
               <button type="button" onClick={() => setControle(null)} style={stylePetitBouton(controle.avert.length > 0, '#0b4f94')} data-rendre-annule>{controle.avert.length ? 'Je corrige d’abord' : 'Pas encore'}</button>
