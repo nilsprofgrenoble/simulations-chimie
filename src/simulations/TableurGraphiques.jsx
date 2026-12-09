@@ -266,6 +266,17 @@ function PlagePrecise({ valeur, onChange, onChoisir, actif, label }) {
   </span>;
 }
 
+// Choix de la forme d'un modèle : boutons nommés (dessin + nom + écriture de la formule), pas seulement des icônes
+const FORMES = {
+  proportionnel: ['Proportionnel', 'y = k · x'], affine: ['Droite', 'y = a · x + b'], parabole: ['Parabole', 'y = a·x² + b·x + c'],
+  exponentielle: ['Exponentielle', 'y = A · e^(−k·x)'], 'exponentielle-asymptote': ['Expo. + palier', 'y = y₀ + A · e^(−k·x)'], libre: ['Autre formule', 'je l’écris moi-même'],
+};
+function ChoixForme({ valeur, onChoisir, nomModele = 'Forme de la courbe' }) {
+  return <div className="tb-ge-formes" role="radiogroup" aria-label={nomModele} data-formes="1">
+    {MODELES_GRAPHIQUE.map(([a, b]) => <button key={a} type="button" role="radio" aria-checked={valeur === a} className={valeur === a ? 'tb-actif' : ''} onClick={() => onChoisir(a)} title={b} data-forme={a}>
+      <Vignette id={a}/><span className="tb-ge-forme-nom">{(FORMES[a] || [b])[0]}</span><span className="tb-ge-forme-eq">{(FORMES[a] || ['', ''])[1]}</span></button>)}
+  </div>;
+}
 // Petits dessins pour repérer l'axe (horizontal / vertical) et l'allure du tracé d'un coup d'œil
 function IconeAxe({ sens }) {
   return <svg className="tb-ge-ic-axe" viewBox="0 0 22 22" width="20" height="20" aria-hidden="true"><path d="M4 3v15h15" fill="none" stroke="#94a3b8" strokeWidth="1.6"/>
@@ -416,35 +427,52 @@ export function EditeurGraphique({ g, calc, colonnes, maj, choix, setChoix, born
 
       {onglet === 'modeliser' && <div className="tb-ge-corps">
         {calc.vide && <p className="gr-avert">Choisissez d’abord les données (onglet « Données »).</p>}
-        {!calc.vide && nbModeles === 0 && calc.series.every(sr => !sr.modeles.length) && <p className="gr-note">Choisissez un modèle pour une courbe ; vous pouvez le limiter à une partie des points en tirant deux traits sur le graphique.</p>}
+        {!calc.vide && nbModeles === 0 && calc.series.every(sr => !sr.modeles.length) && <p className="tb-ge-intro" data-intro-modeliser><Pic n="arrow"/><span>Un <b>modèle</b> est la courbe « idéale » qui passe au plus près de vos points. Choisissez sa forme : le tableur la trace et calcule ses valeurs.</span></p>}
         {calc.series.map((sr, k) => sr.cy && sr.s.x.length > 0 && <div key={k} className="tb-ge-bloc" data-modeles-serie={k}>
           {calc.series.filter(x => x.cy).length > 1 && <span className="tb-ge-sous" style={{ color: sr.couleur }}>{SYMBOLES[k % 4]} {nomSerie(sr)}</span>}
-          {sr.modeles.map(t => { const j = t.j, cible = `${k}:${j}`, m = (g.s[k].ms || [])[j]; return <div key={j} className="tb-ge-modele" data-modele={cible} style={{ borderLeft: `4px solid ${sr.axe === 'd' ? sr.couleur : t.couleur}` }}>
+          {sr.modeles.length === 0 && <section className="tb-ge-etape tb-ge-afaire" data-choix-forme={k}>
+            <div className="tb-ge-etape-tete"><span className="tb-ge-num" aria-hidden="true">1</span><b>Quelle forme a la courbe ?</b></div>
+            <ChoixForme valeur="" onChoisir={a => majSerie(k, { ms: [...(g.s[k].ms || []), { modele: a, bmin: '', bmax: '' }] })}/>
+          </section>}
+          {sr.modeles.map(t => { const j = t.j, cible = `${k}:${j}`, m = (g.s[k].ms || [])[j], partiel = bornesCible === cible || !!(m.bmin || m.bmax), couleurM = sr.axe === 'd' ? sr.couleur : t.couleur; return <div key={j} className="tb-ge-modele" data-modele={cible} style={{ borderLeft: `5px solid ${couleurM}` }}>
             <div className="tb-ge-modele-tete">
-              <span className="tb-ge-vignettes" role="radiogroup" aria-label={`Modèle ${j + 1} de ${sr.cy.nom}`}>
-                {MODELES_GRAPHIQUE.map(([a, b]) => <button key={a} type="button" role="radio" aria-checked={m.modele === a} className={m.modele === a ? 'tb-actif' : ''} onClick={() => majModele(k, j, { modele: a })} title={b} aria-label={b}><Vignette id={a}/></button>)}
-              </span>
-              <button type="button" className="tb-ge-x" onClick={() => { if (bornesCible === cible) setBornesCible(null); maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).filter((_, b) => b !== j) } : x)), inter: undefined })); }} aria-label={`Retirer le modèle ${j + 1}`} title="Retirer ce modèle"><Pic n="x"/></button>
+              <b className="tb-ge-modele-nom"><span className="tb-ge-trait" style={{ background: couleurM }} aria-hidden="true"/>Modèle {j + 1} <span className="tb-ge-modele-leg">trait de cette couleur sur le graphique</span></b>
+              <button type="button" className="tb-ge-retirer" onClick={() => { if (bornesCible === cible) setBornesCible(null); maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).filter((_, b) => b !== j) } : x)), inter: undefined })); }} aria-label={`Retirer le modèle ${j + 1}`} title="Retirer ce modèle (le graphique et les données ne sont pas touchés)"><Pic n="trash"/> Retirer</button>
             </div>
-            <b className="tb-ge-modele-nom">{NOM_MODELE[m.modele] || m.modele}</b>
-            {m.modele === 'libre' && <ModeleLibreChamps m={m} sr={sr} maj={p => majModele(k, j, p)}/>}
-            <div className="tb-ge-plage tb-ge-bornes">
-              <button type="button" className={bornesCible === cible ? 'tb-actif' : ''} onClick={() => setBornesCible(bornesCible === cible ? null : cible)} title="Deux traits apparaissent sur le graphique : faites-les glisser au début et à la fin des points à modéliser"><Pic n="pin"/> {bornesCible === cible ? 'Terminé' : 'Choisir les points sur le graphique'}</button>
-              <span className="gr-note">{t.pl.active ? `${t.pl.sous.x.length} point${t.pl.sous.x.length > 1 ? 's' : ''} sur ${sr.s.x.length}` : `tous les points (${sr.s.x.length})`}</span>
-            </div>
-            {(bornesCible === cible || m.bmin || m.bmax) && <div className="tb-ge-plage">de <input className="gr-in tb-ge-borne" value={m.bmin || ''} onChange={e => majModele(k, j, { bmin: e.target.value })} placeholder="début" aria-label={`Modèle ${j + 1} : début de la plage`}/> à
-              <input className="gr-in tb-ge-borne" value={m.bmax || ''} onChange={e => majModele(k, j, { bmax: e.target.value })} placeholder="fin" aria-label={`Modèle ${j + 1} : fin de la plage`}/> <span className="gr-note">{sr.cx.unite}</span>
-              {(m.bmin || m.bmax) && <button type="button" className="tb-ge-lien" onClick={() => majModele(k, j, { bmin: '', bmax: '' })}>tous les points</button>}</div>}
-            {sr.exclus.some(Boolean) && <p className="gr-note" data-points-ecartes>{(n => `${n} point${n > 1 ? 's' : ''} écarté${n > 1 ? 's' : ''} (croix) : exclu${n > 1 ? 's' : ''} du modèle. On n’écarte un point que pour une raison identifiée, à signaler dans le compte rendu.`)(sr.exclus.filter(Boolean).length)}</p>}
-            {t.m ? <>
-              <PanneauResultat id={t.id} modele={t.m} cx={sr.cx} cy={sr.cy} titre="Résultat" couleur={sr.axe === 'd' ? sr.couleur : t.couleur}/>
-              <details className="tb-ge-details"><summary>Écarts au modèle et hypothèses du calcul</summary>
-                <Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={sr.cx} cy={sr.cy} logx={!!g.logx}/>
-                <HypothesesModele id={t.id} s={t.pl.sous} m={t.m} plage={{ ...t.pl, total: sr.s.x.length }}/>
-              </details>
-            </> : <p className="gr-avert">{t.erreur || 'Pas assez de points dans cette plage pour ce modèle.'}</p>}
+
+            <section className="tb-ge-etape tb-ge-fait" data-etape-forme aria-label="Forme de la courbe">
+              <div className="tb-ge-etape-tete"><span className="tb-ge-num" aria-hidden="true">1</span><b>Forme de la courbe</b></div>
+              <ChoixForme valeur={m.modele} onChoisir={a => majModele(k, j, { modele: a })} nomModele={`Modèle ${j + 1} de ${sr.cy.nom}`}/>
+              {m.modele === 'libre' && <ModeleLibreChamps m={m} sr={sr} maj={p => majModele(k, j, p)}/>}
+            </section>
+
+            <section className="tb-ge-etape tb-ge-fait" data-etape-points aria-label="Points utilisés pour le modèle">
+              <div className="tb-ge-etape-tete"><span className="tb-ge-num" aria-hidden="true">2</span><b>Points utilisés</b><span className="tb-ge-etape-aide">{t.pl.active ? `${t.pl.sous.x.length} sur ${sr.s.x.length}` : `${sr.s.x.length} sur ${sr.s.x.length}`}</span></div>
+              <div className="tb-ge-allures tb-ge-deux" role="radiogroup" aria-label="Points utilisés">
+                <button type="button" role="radio" aria-checked={!partiel} className={!partiel ? 'tb-actif' : ''} onClick={() => { if (bornesCible === cible) setBornesCible(null); majModele(k, j, { bmin: '', bmax: '' }); }} data-points-tous><span>Tous les points</span></button>
+                <button type="button" role="radio" aria-checked={partiel} className={partiel ? 'tb-actif' : ''} onClick={() => setBornesCible(cible)} data-points-partie><span>Une partie seulement</span></button>
+              </div>
+              {partiel && <>
+                <p className="tb-ge-etape-aide" data-aide-bornes><Pic n="pin"/> Sur le graphique, faites glisser les <b>deux traits verticaux</b> : seuls les points entre les deux sont utilisés.</p>
+                <div className="tb-ge-plage">de <input className="gr-in tb-ge-borne" value={m.bmin || ''} onChange={e => majModele(k, j, { bmin: e.target.value })} placeholder="début" aria-label={`Modèle ${j + 1} : début de la plage`}/> à
+                  <input className="gr-in tb-ge-borne" value={m.bmax || ''} onChange={e => majModele(k, j, { bmax: e.target.value })} placeholder="fin" aria-label={`Modèle ${j + 1} : fin de la plage`}/> <span className="gr-note">{sr.cx.unite}</span>
+                  <button type="button" className="tb-ge-lien" onClick={() => { setBornesCible(null); majModele(k, j, { bmin: '', bmax: '' }); }}>revenir à tous les points</button></div>
+              </>}
+              {sr.exclus.some(Boolean) && <p className="gr-note" data-points-ecartes>{(n => `${n} point${n > 1 ? 's' : ''} écarté${n > 1 ? 's' : ''} (croix) : exclu${n > 1 ? 's' : ''} du modèle. On n’écarte un point que pour une raison identifiée, à signaler dans le compte rendu.`)(sr.exclus.filter(Boolean).length)}</p>}
+            </section>
+
+            <section className={'tb-ge-etape ' + (t.m ? 'tb-ge-fait' : 'tb-ge-afaire')} data-etape-resultat aria-label="Résultat du modèle">
+              <div className="tb-ge-etape-tete"><span className="tb-ge-num" aria-hidden="true">{t.m ? '3' : '!'}</span><b>Résultat</b><span className="tb-ge-etape-aide">calculé par le tableur</span></div>
+              {t.m ? <>
+                <PanneauResultat id={t.id} modele={t.m} cx={sr.cx} cy={sr.cy} titre={`${NOM_MODELE[t.id] || t.id}`} couleur={couleurM}/>
+                <details className="tb-ge-details"><summary>Le modèle convient-il ? Écarts et hypothèses du calcul</summary>
+                  <Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={sr.cx} cy={sr.cy} logx={!!g.logx}/>
+                  <HypothesesModele id={t.id} s={t.pl.sous} m={t.m} plage={{ ...t.pl, total: sr.s.x.length }}/>
+                </details>
+              </> : <p className="gr-avert">{t.erreur || 'Pas assez de points dans cette plage pour ce modèle.'}</p>}
+            </section>
           </div>; })}
-          {sr.modeles.length < MODELES_PAR_SERIE && <button type="button" className="tb-ge-ajout" onClick={() => majSerie(k, { ms: [...(g.s[k].ms || []), { modele: 'affine', bmin: '', bmax: '' }] })}>＋ {sr.modeles.length ? 'Autre modèle' : 'Modéliser'}{calc.series.filter(x => x.cy).length > 1 ? ` ${sr.cy.nom}` : ''}</button>}
+          {sr.modeles.length > 0 && sr.modeles.length < MODELES_PAR_SERIE && <button type="button" className="tb-ge-ajout" onClick={() => majSerie(k, { ms: [...(g.s[k].ms || []), { modele: 'affine', bmin: '', bmax: '' }] })}>＋ Essayer un autre modèle{calc.series.filter(x => x.cy).length > 1 ? ` pour ${sr.cy.nom}` : ''} <span className="gr-note">(pour comparer)</span></button>}
         </div>)}
         {eligiblesI.length >= 2 && iA >= 0 && iB >= 0 && calc.inter && <PanneauIntersection tous={tousI} iA={iA} iB={iB} eligibles={eligiblesI} croisement={calc.inter}
           cx={calc.cx} cy={calc.series[tousI[iA].k].cy} s={calc.series[tousI[iA].k].s} onChoix={(a, b) => maj({ inter: [tousI[a].cle, tousI[b].cle] })}/>}

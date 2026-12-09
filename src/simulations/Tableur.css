@@ -334,3 +334,25 @@ summary.tb-ge-sous { cursor: pointer; list-style: revert; padding: 2px 0; }
 .tb-ge-etape .tb-ge-axe .tb-ge-col { border-left: 5px solid var(--role, #9cc0ea) !important; }
 .tb-ge-etape .tb-ge-ajout-l.tb-ge-axe { padding-left: 0; display: block; }
 .tb-ge-y-vide { width: 100%; }
+
+/* Onglet « Modéliser » : formes nommées, points utilisés en clair, résultat en 3e étape */
+.tb-ge-intro { margin: 0; padding: 8px 10px; border-radius: 10px; background: #eef4fb; border: 1px solid #b9d3ee; color: #0c1a2e; font-size: 14px; display: flex; gap: 6px; align-items: flex-start; }
+.tb-ge-formes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tb-ge-formes button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px 6px; border: 1.5px solid #d5dfeb; border-radius: 10px; background: #fff; color: #0b4f94; font: inherit; cursor: pointer; min-width: 0; }
+.tb-ge-formes button:hover { background: #f0f6ff; }
+.tb-ge-formes button.tb-actif { background: #0b4f94; border-color: #0b4f94; color: #fff; }
+.tb-ge-formes .tb-vignette { color: inherit; }
+.tb-ge-forme-nom { font-size: 13px; font-weight: 700; line-height: 1.15; text-align: center; }
+.tb-ge-forme-eq { font-size: 11px; opacity: .8; line-height: 1.15; text-align: center; overflow-wrap: anywhere; padding: 0 2px; }
+.tb-ge-modele-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tb-ge-modele-nom { display: flex; align-items: center; gap: 7px; font-size: 15px; flex-wrap: wrap; }
+.tb-ge-trait { display: inline-block; width: 26px; height: 5px; border-radius: 3px; }
+.tb-ge-modele-leg { font-weight: 400; font-size: 12px; color: #64748b; }
+.tb-ge-retirer { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #fecaca; background: #fff; color: #b91c1c; border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 13px; cursor: pointer; }
+.tb-ge-retirer:hover { background: #fef2f2; }
+.tb-ge-modele { gap: 8px; padding: 8px 8px 10px 10px; }
+.tb-ge-modele .tb-ge-etape { padding: 7px 9px 9px; }
+.tb-ge-deux { grid-template-columns: 1fr 1fr; }
+.tb-ge-deux button { padding: 9px 4px; }
+.tb-ge-modele .gr-resultat { border: 0; padding: 0; background: none; }
+.tb-ge-sousligne .gr-in { box-sizing: border-box; }
