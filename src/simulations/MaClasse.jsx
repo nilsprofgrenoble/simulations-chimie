@@ -374,7 +374,7 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
     </div>)}</div>}
     <div className="mc-tableau" role="region" aria-label="Travaux des élèves" tabIndex={0}>
       <table>
-        <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={20}/> {x.titre}</th>)}<th>Niveau</th><th></th></tr></thead>
+        <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={20}/> {x.titre}<div className="gr-note mc-th-mode" data-mode-copie>une copie par élève (partagée au sein d’un groupe)</div></th>)}<th>Niveau</th><th></th></tr></thead>
         <tbody>{visibles.map(e => {
           const st = etatEleve(e), retard = enRetard({ echeance: detail.echeance, rendu_le: e.rendu_le }) && st !== 'corrige';
           return <tr key={e.eleve} data-ligne-eleve={e.identifiant}>

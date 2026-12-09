@@ -84,3 +84,6 @@
 .mo-barres > .mo-droite { order: 1; }
 .mo-barres > .mo-saut { order: 2; flex-basis: 100%; height: 0; }
 .mo-barres > .tb-format, .mo-barres > .mo-barre-format, .mo-barres > .tx-inserer-barre { order: 3; }
+
+.tb-menu-sep { height: 1px; background: #e2e8f0; margin: 4px 0; }
+.bd-liste-docs { max-height: 220px; overflow-y: auto; }

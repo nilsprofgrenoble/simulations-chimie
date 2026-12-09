@@ -33,7 +33,7 @@ import { CadreDevoir } from "./DevoirsClasse";
 import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
 import { useCompteRendu } from "./compteRenduContexte";
 import { empreinte, compacterSvg } from "../compteRendu";
-import { BarreHistorique, usePlaceDocument, usePlaceMenus } from "../HistoriqueBarre";
+import { BarreHistorique, usePlaceDocument, usePlaceMenus, MenuDocContenu } from "../HistoriqueBarre";
 import { createPortal } from "react-dom";
 import "./Grapheur.css";
 import "./Tableur.css";
@@ -901,6 +901,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const menus = (
       <div className="tb-menus" role="menubar" aria-label="Menus du tableur">
         <Menu nom="Fichier" icone="📁" aide="Importer, exporter, imprimer">
+          <MenuDocContenu/>
           <Item ic="📂" t={occupeImport ? 'Lecture du fichier…' : 'Importer un fichier (Excel, LibreOffice, CSV)…'} off={occupeImport} onClick={() => fichierRef.current && fichierRef.current.click()}/>
           <Item ic="⬇" t="Télécharger en CSV" onClick={telechargerCSV}/>
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
