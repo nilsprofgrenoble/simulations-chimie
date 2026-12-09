@@ -33,13 +33,13 @@ export const VERRERIE = {
     traits: 'M67 50 L60 50 M73 62 L66 62 M79 74 L72 74' },
   ballon: { cat: 'recipients', hauteur: 170, nom: 'Ballon à fond rond', ratio: 0.72,
     contour: 'M40 2 L60 2 M43 2 L43 34 C18 39 5 55 5 70 C5 88 25 99 50 99 C75 99 95 88 95 70 C95 55 82 39 57 34 L57 2',
-    int: 'M43 4 L57 4 L57 34 C82 39 95 55 95 70 C95 88 75 99 50 99 C25 99 5 88 5 70 C5 55 18 39 43 34 Z', ny: [4, 99], n0: 0.35 },
+    int: 'M43 4 L57 4 L57 34 C82 39 95 55 95 70 C95 88 75 99 50 99 C25 99 5 88 5 70 C5 55 18 39 43 34 Z', ny: [4, 99], n0: 0.35, rod: [[43, 2, 57, 11]] },
   bicol: { cat: 'recipients', hauteur: 175, nom: 'Ballon bicol', ratio: 0.82,
     contour: 'M34 2 L52 2 M36 2 L36 34 C16 40 5 55 5 70 C5 88 25 99 48 99 C72 99 92 88 92 70 C92 58 87 49 78 43 L93 16 M50 2 L50 34 C56 35 60 37 64 39 L80 10 M78 9 L96 18',
     int: 'M36 4 L50 4 L50 34 C56 35 60 37 64 39 L80 10 L93 16 L78 43 C87 49 92 58 92 70 C92 88 72 99 48 99 C25 99 5 88 5 70 C5 55 16 40 36 34 Z', ny: [4, 99], n0: 0.35 },
   tricol: { cat: 'recipients', hauteur: 175, nom: 'Ballon tricol', ratio: 0.95,
     contour: 'M41 2 L59 2 M43 2 L43 34 C38 35 35 36 32 38 L18 10 M57 2 L57 34 C62 35 65 36 68 38 L82 10 M4 18 L20 9 M80 9 L96 18 M6 17 L22 44 C12 51 6 60 6 70 C6 88 26 99 50 99 C74 99 94 88 94 70 C94 60 88 51 78 44 L94 17',
-    int: 'M43 4 L57 4 L57 34 C62 35 65 36 68 38 L82 10 L94 17 L78 44 C88 51 94 60 94 70 C94 88 74 99 50 99 C26 99 6 88 6 70 C6 60 12 51 22 44 L6 17 L18 10 L32 38 C35 36 38 35 43 34 Z', ny: [4, 99], n0: 0.35 },
+    int: 'M43 4 L57 4 L57 34 C62 35 65 36 68 38 L82 10 L94 17 L78 44 C88 51 94 60 94 70 C94 88 74 99 50 99 C26 99 6 88 6 70 C6 60 12 51 22 44 L6 17 L18 10 L32 38 C35 36 38 35 43 34 Z', ny: [4, 99], n0: 0.35, rod: [[43, 2, 57, 11]] },
   cristallisoir: { cat: 'recipients', hauteur: 70, nom: 'Cristallisoir', ratio: 2.1,
     contour: 'M2 6 L6 8 L6 88 Q6 96 14 96 L86 96 Q94 96 94 88 L94 8 L98 6',
     int: 'M6 8 L94 8 L94 88 Q94 96 86 96 L14 96 Q6 96 6 88 Z', ny: [8, 96], n0: 0.5 },
@@ -86,17 +86,22 @@ export const VERRERIE = {
     int: 'M41 4 L59 4 L59 36 L89 88 Q92 96 83 96 L17 96 Q8 96 11 88 L41 36 Z', ny: [4, 96], n0: 0.2 },
   chauffeBallon: { cat: 'chauffage', hauteur: 100, nom: 'Chauffe-ballon', ratio: 1.1,
     contour: 'M3 18 L97 18 L97 30 Q97 88 50 90 Q3 88 3 30 Z M12 26 Q12 78 50 80 Q88 78 88 26 M32 90 L30 99 L70 99 L68 90 M86 66 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0',
-    sol: 'M12 26 Q12 78 50 80 Q88 78 88 26 Z', rdef: '#fca5a5' },
+    sol: 'M12 26 Q12 78 50 80 Q88 78 88 26 Z', rdef: '#fca5a5',
+    deco: [['M3 18 L97 18 L97 30 Q97 88 50 90 Q3 88 3 30 Z', '#cbd5e1', 0.9], ['M32 90 L30 99 L70 99 L68 90 Z', '#94a3b8', 0.9], ['M81 66 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z', '#f8fafc', 1]] },
   bunsen: { cat: 'chauffage', hauteur: 150, nom: 'Bec Bunsen', ratio: 0.5,
     contour: 'M8 92 L92 92 L92 99 L8 99 Z M40 92 L40 44 L60 44 L60 92 M40 72 L60 72 M45 62 L55 62 L55 67 L45 67 Z M60 85 L84 85',
-    sol: 'M50 4 C34 20 38 32 50 42 C62 32 66 20 50 4 Z', rdef: '#fb923c' },
+    sol: 'M50 4 C34 20 38 32 50 42 C62 32 66 20 50 4 Z', rdef: '#fb923c',
+    deco: [['M8 92 L92 92 L92 99 L8 99 Z', '#94a3b8', 0.9], ['M40 44 L60 44 L60 92 L40 92 Z', '#cbd5e1', 0.9], ['M50 20 C45 28 46 35 50 41 C54 35 55 28 50 20 Z', '#60a5fa', 0.75, 1]] },
   refrigerant: { cat: 'chauffage', hauteur: 260, nom: 'Réfrigérant droit', ratio: 0.26,
-    contour: 'M44 0 L44 100 M56 0 L56 100 M30 10 L30 90 M70 10 L70 90 M30 10 L44 7 M70 10 L56 7 M30 90 L44 93 M70 90 L56 93 M70 20 L94 20 M70 26 L94 26 M30 74 L6 74 M30 80 L6 80',
-    sol: 'M30 10 L44 7 L44 93 L30 90 Z M56 7 L70 10 L70 90 L56 93 Z', rdef: '#bfdbfe', traits: '' },
+    contour: 'M44 0 L44 100 M56 0 L56 100 M30 12 Q30 8 38 7.5 L44 7 M70 12 Q70 8 62 7.5 L56 7 M30 88 Q30 92 38 92.5 L44 93 M70 88 Q70 92 62 92.5 L56 93 M30 12 L30 88 M70 12 L70 88 M70 19 L90 19 M70 25 L90 25 M88 17.5 L95 17.5 L95 26.5 L88 26.5 M30 75 L10 75 M30 81 L10 81 M12 73.5 L5 73.5 L5 82.5 L12 82.5',
+    sol: 'M30 12 Q30 8 38 7.5 L44 7 L44 93 L38 92.5 Q30 92 30 88 Z M56 7 L62 7.5 Q70 8 70 12 L70 88 Q70 92 62 92.5 L56 93 Z M70 19 L90 19 L90 25 L70 25 Z M30 75 L10 75 L10 81 L30 81 Z', rdef: '#bfdbfe', traits: '',
+    verre: 'M44 0 L56 0 L56 100 L44 100 Z', rod: [[44, 0, 56, 5], [44, 95, 56, 100]] },
   vigreux: { cat: 'chauffage', hauteur: 220, nom: 'Colonne de Vigreux', ratio: 0.2,
-    contour: 'M30 0 L30 100 M70 0 L70 100 M30 16 L46 22 M70 28 L54 34 M30 40 L46 46 M70 52 L54 58 M30 64 L46 70 M70 76 L54 82' },
+    contour: 'M30 0 L30 100 M70 0 L70 100 M30 12 L47 16 L30 20 M70 20 L53 24 L70 28 M30 30 L47 34 L30 38 M70 38 L53 42 L70 46 M30 48 L47 52 L30 56 M70 56 L53 60 L70 64 M30 66 L47 70 L30 74 M70 74 L53 78 L70 82',
+    verre: 'M30 0 L70 0 L70 100 L30 100 Z', rod: [[30, 0, 70, 4], [30, 96, 70, 100]] },
   coude: { cat: 'chauffage', hauteur: 110, nom: 'Raccord coudé (tête de distillation)', ratio: 1,
-    contour: 'M42 100 L42 32 M58 100 L58 54 Q58 46 66 46 L100 46 M42 32 Q42 30 44 30 L100 30 M44 30 L44 0 M56 30 L56 0' },
+    contour: 'M42 100 L42 34 Q42 30 44 30 M58 100 L58 54 Q58 46 66 46 L100 46 M56 30 L100 30 M44 30 L44 0 M56 30 L56 0 M44 0 L56 0',
+    verre: 'M44 0 L56 0 L56 30 L100 30 L100 46 L66 46 Q58 46 58 54 L58 100 L42 100 L42 34 Q42 30 44 30 Z', rod: [[44, 0, 56, 7], [42, 92, 58, 100], [93, 30, 100, 46]] },
   potence: { cat: 'supports', hauteur: 300, nom: 'Potence (support et pince)', ratio: 0.6,
     contour: 'M4 92 L76 92 L76 99 L4 99 Z M16 92 L16 2 M13 2 L19 2 M16 24 L62 24 M56 18 L56 30 M56 18 L72 18 M56 30 L72 30 M14 21 L22 21 L22 27 L14 27 Z' },
   pince: { cat: 'supports', hauteur: 40, nom: 'Noix et pince seules', ratio: 2.4,
@@ -108,7 +113,7 @@ export const VERRERIE = {
     contour: 'M12 6 Q2 50 12 94 L88 94 Q98 50 88 6 Z', sol: 'M12 6 Q2 50 12 94 L88 94 Q98 50 88 6 Z', rdef: '#f8fafc' },
   paillasse: { cat: 'supports', hauteur: 60, nom: 'Paillasse', ratio: 8,
     contour: 'M0 0 L100 0 L100 22 L0 22 Z M4 22 L4 100 M96 22 L96 100', sol: 'M0 0 L100 0 L100 22 L0 22 Z', rdef: '#d6d3d1' },
-  thermometre: { cat: 'mesures', hauteur: 200, nom: 'Thermomètre', ratio: 0.12,
+  thermometre: { cat: 'mesures', hauteur: 200, nom: 'Thermomètre', ratio: 0.12, fixe: 1,
     contour: 'M42 4 Q42 0 50 0 Q58 0 58 4 L58 84 C64 87 66 93 61 97 C56 101 44 101 39 97 C34 93 36 87 42 84 Z',
     int: 'M46 6 L54 6 L54 86 C60 89 60 94 56 96 C52 98 48 98 44 96 C40 94 40 89 46 86 Z', ny: [6, 98], n0: 0.45, rdef: '#dc2626',
     traits: 'M58 14 L50 14 M58 26 L52 26 M58 38 L50 38 M58 50 L52 50 M58 62 L50 62 M58 74 L52 74' },
@@ -279,7 +284,117 @@ export function formuleChimique(t) {
 }
 // Un élément → SVG (chaîne). Utilisé pour l'éditeur (sans les attributs d'interaction) et pour l'image finale.
 export function elementSvg(x, id = 0) {
+  if (x.t === 'verre' && VERRERIE[x.v]) {
+    const v = VERRERIE[x.v];
+    const vitre = v.int ? enveloppe(x, `<g ${trLocal(x)}>${vitreSvg(v, id)}</g>`) : '';
+    return vitre + liquideSvg(x, v, id) + enveloppe(x, elementSvg0(x, id));
+  }
   return enveloppe(x, elementSvg0(x, id));
+}
+// ── rendu de la verrerie : verre légèrement teinté, liquide horizontal (volume conservé quand on penche), reflet, rodages ──
+const trLocal = x => `transform="translate(${x.x} ${x.y}) scale(${r1(x.w / 100 * 1000) / 1000} ${r1(x.h / 100 * 1000) / 1000})"`;
+// verre : teinte très légère, plus marquée sur les bords (épaisseur du verre vue de profil)
+function vitreSvg(v, id) {
+  return `<linearGradient id="vt${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfdbfe" stop-opacity=".55"/><stop offset=".14" stop-color="#eff6ff" stop-opacity=".35"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".15"/><stop offset=".86" stop-color="#eff6ff" stop-opacity=".35"/><stop offset="1" stop-color="#bfdbfe" stop-opacity=".6"/></linearGradient>`
+    + `<path d="${v.int}" fill="url(#vt${id})" stroke="none"/>`;
+}
+function verreCorps(x, v, id) {
+  const coul = x.r || '';
+  let s = '';
+  if (v.deco) s += v.deco.filter(dc => !dc[3]).map(([d, f, o]) => `<path d="${d}" fill="${f}" fill-opacity="${o}" stroke="none"/>`).join('');
+  if (v.verre) s += `<linearGradient id="vv${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#bfdbfe" stop-opacity=".6"/><stop offset=".3" stop-color="#fff" stop-opacity=".7"/><stop offset=".55" stop-color="#eff6ff" stop-opacity=".35"/><stop offset="1" stop-color="#bfdbfe" stop-opacity=".6"/></linearGradient><path d="${v.verre}" fill="url(#vv${id})" stroke="none"/>`;
+  if (v.sol && coul && !v.int) {   // zones colorées fixes (flamme, écran, chauffe-ballon, gaine d'eau…) : léger dégradé
+    s += `<linearGradient id="sg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${eclaircir(coul, 0.45)}"/><stop offset="1" stop-color="${coul}"/></linearGradient><path d="${v.sol}" fill="url(#sg${id})" fill-opacity="0.92" stroke="none"/>`;
+  }
+  if (v.deco) s += v.deco.filter(dc => dc[3]).map(([d, f, o]) => `<path d="${d}" fill="${f}" fill-opacity="${o}" stroke="none"/>`).join('');
+  if (v.rod) s += v.rod.map(([a, b, c, d]) => `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" fill="#94a3b8" fill-opacity=".28" stroke="none"/>`).join('');   // rodages (verre dépoli)
+  if (v.int) {   // reflet : bande claire verticale, qui suit le verre
+    s += `<linearGradient id="rf${id}" x1="0" y1="0" x2="1" y2="0"><stop offset=".12" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity=".75"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/><stop offset=".83" stop-color="#fff" stop-opacity=".35"/><stop offset=".88" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+      + `<path d="${v.int}" fill="url(#rf${id})" stroke="none"/>`;
+  }
+  s += `<path d="${v.contour}" fill="none" stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  if (v.traits) s += `<path d="${v.traits}" fill="none" stroke="${x.c}" stroke-width="${r1(Math.max(0.6, x.e * 0.5))}" vector-effect="non-scaling-stroke"/>`;
+  return s;
+}
+function eclaircir(hex, f) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex); if (!m) return hex;
+  const n = parseInt(m[1], 16), c = k => Math.round(((n >> k) & 255) + (255 - ((n >> k) & 255)) * f);
+  return `#${[16, 8, 0].map(k => c(k).toString(16).padStart(2, '0')).join('')}`;
+}
+function assombrir(hex, f) {
+  const m = /^#([0-9a-f]{6})$/i.exec(hex); if (!m) return hex;
+  const n = parseInt(m[1], 16), c = k => Math.round(((n >> k) & 255) * (1 - f));
+  return `#${[16, 8, 0].map(k => c(k).toString(16).padStart(2, '0')).join('')}`;
+}
+// Tracé SVG (absolu : M L H V C Q Z) → polygone(s) aplatis
+const CACHE_POLY = new Map();
+export function aplatir(d) {
+  if (CACHE_POLY.has(d)) return CACHE_POLY.get(d);
+  const t = d.match(/[MLHVCQZ]|-?\d*\.?\d+(?:e-?\d+)?/gi) || [], polys = [];
+  let cur = [], i = 0, cmd = '', x = 0, y = 0, x0 = 0, y0 = 0;
+  const num = () => parseFloat(t[i++]);
+  while (i < t.length) {
+    if (/[A-Za-z]/.test(t[i])) cmd = t[i++].toUpperCase();
+    if (cmd === 'M') { if (cur.length > 2) polys.push(cur); x = num(); y = num(); x0 = x; y0 = y; cur = [[x, y]]; cmd = 'L'; }
+    else if (cmd === 'L') { x = num(); y = num(); cur.push([x, y]); }
+    else if (cmd === 'H') { x = num(); cur.push([x, y]); }
+    else if (cmd === 'V') { y = num(); cur.push([x, y]); }
+    else if (cmd === 'C') { const a = [num(), num()], b = [num(), num()], e = [num(), num()]; for (let k = 1; k <= 12; k++) { const u = k / 12, w = 1 - u; cur.push([w * w * w * x + 3 * w * w * u * a[0] + 3 * w * u * u * b[0] + u * u * u * e[0], w * w * w * y + 3 * w * w * u * a[1] + 3 * w * u * u * b[1] + u * u * u * e[1]]); } [x, y] = e; }
+    else if (cmd === 'Q') { const a = [num(), num()], e = [num(), num()]; for (let k = 1; k <= 10; k++) { const u = k / 10, w = 1 - u; cur.push([w * w * x + 2 * w * u * a[0] + u * u * e[0], w * w * y + 2 * w * u * a[1] + u * u * e[1]]); } [x, y] = e; }
+    else if (cmd === 'Z') { x = x0; y = y0; if (cur.length > 2) polys.push(cur); cur = []; }
+    else i++;
+  }
+  if (cur.length > 2) polys.push(cur);
+  CACHE_POLY.set(d, polys);
+  return polys;
+}
+// aire de la partie d'un polygone située sous la droite horizontale y = c (y vers le bas)
+function aireSous(poly, c) {
+  const out = [];
+  for (let k = 0; k < poly.length; k++) {
+    const P = poly[k], Q = poly[(k + 1) % poly.length], inP = P[1] >= c, inQ = Q[1] >= c;
+    if (inP) out.push(P);
+    if (inP !== inQ) { const u = (c - P[1]) / (Q[1] - P[1]); out.push([P[0] + u * (Q[0] - P[0]), c]); }
+  }
+  let a = 0; for (let k = 0; k < out.length; k++) { const P = out[k], Q = out[(k + 1) % out.length]; a += P[0] * Q[1] - Q[0] * P[1]; }
+  return Math.abs(a) / 2;
+}
+// matrice locale (boîte 100 × 100) → dessin, rotation et miroir compris
+function versMonde(x) {
+  const { cx, cy } = centre(x), a = (x.rot || 0) * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), sx = x.w / 100, sy = x.h / 100;
+  return ([px, py]) => {
+    let X = x.x + px * sx, Y = x.y + py * sy;
+    if (x.fx) X = 2 * cx - X;
+    const dx = X - cx, dy = Y - cy;
+    return [cx + dx * co - dy * si, cy + dx * si + dy * co];
+  };
+}
+// Hauteur (dans le dessin) de la surface du liquide : même volume (aire) que la pièce droite remplie au niveau n
+export function niveauLiquide(x, v = VERRERIE[x.v]) {
+  const n = x.n ?? v.n0, yn = v.ny[0] + (1 - n) * (v.ny[1] - v.ny[0]);
+  const polys = aplatir(v.int);
+  const droit = polys.reduce((t, p) => t + aireSous(p, yn), 0) * (x.w / 100) * (x.h / 100);
+  const M = versMonde(x), mondes = polys.map(p => p.map(M));
+  if (!x.rot) return { c: x.y + yn * x.h / 100, mondes };
+  const ys = mondes.flat().map(q => q[1]);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (mondes.reduce((t, p) => t + aireSous(p, mid), 0) > droit) lo = mid; else hi = mid; }
+  return { c: (lo + hi) / 2, mondes };
+}
+// Liquide : rectangle horizontal sous la surface, découpé par l'intérieur de la pièce ; surface (ménisque) plus foncée
+function liquideSvg(x, v, id) {
+  const coul = x.r || '', n = x.n ?? v.n0;
+  if (!v.int || !coul || !(n > 0)) return '';
+  if (v.fixe) {   // colonne d'un thermomètre : elle suit l'instrument
+    const yn = r1(v.ny[0] + (1 - n) * (v.ny[1] - v.ny[0]));
+    return enveloppe(x, `<g ${trLocal(x)}><clipPath id="nv${id}"><rect x="-5" y="${yn}" width="110" height="${r1(110 - yn)}"/></clipPath><path d="${v.int}" fill="${coul}" stroke="none" clip-path="url(#nv${id})"/></g>`);
+  }
+  const { c, mondes } = niveauLiquide(x, v), pts = mondes.flat(), X0 = Math.min(...pts.map(q => q[0])) - 2, X1 = Math.max(...pts.map(q => q[0])) + 2, Y1 = Math.max(...pts.map(q => q[1])) + 2;
+  if (c >= Y1) return '';
+  const d = mondes.map(p => `M${p.map(q => `${r1(q[0])} ${r1(q[1])}`).join(' L')} Z`).join(' ');
+  return `<clipPath id="lq${id}"><path d="${d}"/></clipPath><linearGradient id="lg${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(c)}" x2="0" y2="${r1(Y1)}"><stop offset="0" stop-color="${eclaircir(coul, 0.25)}"/><stop offset="1" stop-color="${coul}"/></linearGradient>`
+    + `<g clip-path="url(#lq${id})"><rect x="${r1(X0)}" y="${r1(c)}" width="${r1(X1 - X0)}" height="${r1(Y1 - c)}" fill="url(#lg${id})" fill-opacity="0.88"/>`
+    + `<line x1="${r1(X0)}" y1="${r1(c)}" x2="${r1(X1)}" y2="${r1(c)}" stroke="${assombrir(coul, 0.25)}" stroke-width="1.6"/><line x1="${r1(X0)}" y1="${r1(c + 2)}" x2="${r1(X1)}" y2="${r1(c + 2)}" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/></g>`;
 }
 function elementSvg0(x, id) {
   const trait = `stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round"${x.p ? ` stroke-dasharray="${r1(x.e * 3)} ${r1(x.e * 2.5)}"` : ''}`;
@@ -304,17 +419,9 @@ function elementSvg0(x, id) {
       const lignes = String(x.txt).split('\n');
       return `<text x="${x.x}" y="${x.y}" font-family="Arial, Helvetica, sans-serif" font-size="${x.ts}" fill="${x.c}"${x.b ? ' font-weight="700"' : ''} dominant-baseline="hanging">${lignes.map((l, i) => `<tspan x="${x.x}" dy="${i ? r1(x.ts * 1.25) : 0}">${esc(l) || ' '}</tspan>`).join('')}</text>`;
     }
-    case 'verre': {
+    case 'verre': {   // verre sans liquide (le liquide est dessiné à part par elementSvg, horizontal quelle que soit l'inclinaison)
       const v = VERRERIE[x.v]; if (!v) return '';
-      const tr = `transform="translate(${x.x} ${x.y}) scale(${r1(x.w / 100 * 1000) / 1000} ${r1(x.h / 100 * 1000) / 1000})"`;
-      let fond = '';
-      const coul = x.r || '';
-      if (v.int && coul) {   // liquide : l'intérieur, coupé au niveau n
-        const n = x.n ?? v.n0, yn = r1(v.ny[0] + (1 - n) * (v.ny[1] - v.ny[0]));
-        if (n > 0) fond = `<clipPath id="nv${id}"><rect x="-5" y="${yn}" width="110" height="${r1(110 - yn)}"/></clipPath><path d="${v.int}" fill="${coul}" fill-opacity="0.75" stroke="none" clip-path="url(#nv${id})"/>`;
-      } else if (v.sol && coul) fond = `<path d="${v.sol}" fill="${coul}" fill-opacity="0.85" stroke="none"/>`;
-      if (x.vt && v.int) fond = `<path d="${v.int}" fill="#e0f2fe" fill-opacity="0.45" stroke="none"/>` + fond;
-      return `<g ${tr}>${fond}<path d="${v.contour}" fill="none" stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.traits ? `<path d="${v.traits}" fill="none" stroke="${x.c}" stroke-width="${r1(Math.max(0.6, x.e * 0.5))}" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
+      return `<g ${trLocal(x)}>${verreCorps(x, v, id)}</g>`;
     }
     case 'image': return `<image href="${x.src}" xlink:href="${x.src}" x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" preserveAspectRatio="none"/>`;
     default: return '';

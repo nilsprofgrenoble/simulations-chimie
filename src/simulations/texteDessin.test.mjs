@@ -17,7 +17,7 @@ ok(d && d.el.length === 6, 'éléments inconnus ou invalides retirés (verrerie 
 ok(d.el[0].c === '#dc2626' && d.el[0].fl === 1 && d.el[5].c === '#111827', 'couleurs contrôlées (#rrggbb, sinon noir)');
 const svg = dessinVersSvg(d);
 ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink') && !/<script/i.test(svg) && svg.includes('&lt;script&gt;') && !/javascript/.test(svg), 'image SVG : texte échappé, aucun script');
-ok(svg.includes('<polygon') && svg.includes('fill="#c084fc"'), 'pointe de flèche et solution colorée dessinées');
+ok(svg.includes('<polygon') && svg.includes('stop-color="#c084fc"'), 'pointe de flèche et solution colorée dessinées');
 ok(Object.values(VERRERIE).every(v => v.contour && v.nom && v.ratio && v.hauteur && v.cat && (!v.int || (v.ny && v.n0 >= 0))), 'matériel complet (catégorie, taille, intérieur et niveau)');
 ok(dessinSur({ k: 'dessin', w: 400, h: 300, el: [] }) === null && dessinSur({ k: 'dessin', el: [{ t: 'texte', x: 0, y: 0, txt: '   ' }] }) === null, 'dessin vide refusé');
 const b = boite({ t: 'trait', pts: [5, 10, 25, 4, 15, 30] }); ok(b.x === 5 && b.y === 4 && b.w === 20 && b.h === 26, 'boîte d’un tracé à main levée');
@@ -32,9 +32,17 @@ ok(di.el.length === 3 && dessinVersSvg(di).includes('<image href="data:image/png
 ok(['pipette', 'ampoule', 'refrigerant', 'potence', 'agitateur'].every(k => VERRERIE[k]) && dessinVersSvg({ k: 'dessin', w: 300, h: 300, el: [{ t: 'verre', v: 'potence', x: 0, y: 0, w: 60, h: 100, r: '#bfdbfe' }] }).includes('<g transform'), 'matériel de montage (potence sans solution)');
 const dn = dessinSur({ k: 'dessin', w: 300, h: 300, el: [{ t: 'verre', v: 'becher', x: 0, y: 0, w: 85, h: 100, r: '#bfdbfe', n: 0.3, rot: 30, fx: 1 }, { t: 'verre', v: 'becher', x: 0, y: 0, w: 85, h: 100, n: 7, rot: 900 }] });
 ok(dn.el[0].n === 0.3 && dn.el[0].rot === 30 && dn.el[0].fx === 1 && dn.el[1].n === 1 && dn.el[1].rot === 180, 'niveau de liquide (0 à 1), rotation (±180°), retournement');
-const sv = dessinVersSvg(dn); ok(sv.includes('clip-path="url(#nv0)"') && sv.includes('rotate(30') && sv.includes('scale(-1 1)'), 'liquide coupé à son niveau, rotation et retournement dessinés');
+const sv = dessinVersSvg(dn); ok(sv.includes('clip-path="url(#lq0)"') && sv.includes('rotate(30') && sv.includes('scale(-1 1)'), 'liquide coupé à son niveau, rotation et retournement dessinés');
 const { formuleChimique } = await import('./texteDessin.js');
 ok(formuleChimique('SO4^2- + Cu(OH)2') === 'SO₄²⁻ + Cu(OH)₂' && formuleChimique('V = 25 cm3') === 'V = 25 cm3' && formuleChimique('Fe^3+') === 'Fe³⁺', 'formules chimiques (indices, charges), unités inchangées');
+{
+  // liquide d'une pièce penchée : surface horizontale, même volume que droite
+  const { niveauLiquide, aplatir } = await import('./texteDessin.js');
+  const b = { t: 'verre', v: 'becher', x: 100, y: 100, w: 85, h: 100, n: 0.4 }, droit = niveauLiquide(b), penche = niveauLiquide({ ...b, rot: 25 });
+  const aire = (m, c) => { let a = 0; for (const p of m) { const o = []; for (let k = 0; k < p.length; k++) { const P = p[k], Q = p[(k + 1) % p.length]; if (P[1] >= c) o.push(P); if ((P[1] >= c) !== (Q[1] >= c)) { const u = (c - P[1]) / (Q[1] - P[1]); o.push([P[0] + u * (Q[0] - P[0]), c]); } } let s = 0; for (let k = 0; k < o.length; k++) s += o[k][0] * o[(k + 1) % o.length][1] - o[(k + 1) % o.length][0] * o[k][1]; a += Math.abs(s) / 2; } return a; };
+  ok(Math.abs(aire(penche.mondes, penche.c) - aire(droit.mondes, droit.c)) / aire(droit.mondes, droit.c) < 0.01, 'liquide penché : même volume que droit');
+  ok(aplatir(VERRERIE.ballon.int).length === 1 && aplatir(VERRERIE.ballon.int)[0].length > 30, 'intérieur du ballon aplati en polygone');
+}
 console.log(`texteDessin : ${n} vérifications réussies`);
 {
   const { MONTAGES, fabriquerMontage } = await import('./texteMontages.js');
