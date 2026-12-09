@@ -10,12 +10,12 @@ const contient = (nom, texte, morceau) => { if (!texte.includes(morceau)) { eche
 
 // Puissances de dix et unités
 verifier('éthane : le H collé à un chiffre n’est plus lu « heures »', prononcer('l’éthane C2H6 est un gaz'), "l'éthane cé 2 ache 6 est un gaz");
-contient('puissance de dix', prononcer('1,26 × 10⁻³ mol'), '1,26 fois dix puissance moins 3 mole');
-verifier('mol·L⁻¹', prononcer('0,10 mol·L⁻¹'), '0,10 mole par litre');
-verifier('g·mol⁻¹', prononcer('M = 249,68 g·mol⁻¹'), 'emme égale 249,68 gramme par mole');
-verifier('g/mol', prononcer('249,68 g/mol'), '249,68 gramme par mole');
+contient('puissance de dix', prononcer('1,26 × 10⁻³ mol'), '1,26 fois dix puissance moins 3 molle');
+verifier('mol·L⁻¹', prononcer('0,10 mol·L⁻¹'), '0,10 molle par litre');
+verifier('g·mol⁻¹', prononcer('M = 249,68 g·mol⁻¹'), 'emme égale 249,68 gramme par molle');
+verifier('g/mol', prononcer('249,68 g/mol'), '249,68 gramme par molle');
 verifier('J·g⁻¹·°C⁻¹', prononcer('4,18 J·g⁻¹·°C⁻¹'), '4,18 joule par gramme et par degré Celsius');
-verifier('pluriel après un nombre', prononcer('Un bécher contient 100 mL, soit 5,0 mmol.'), 'Un bécher contient 100 millilitres, soit 5,0 millimoles.');
+verifier('pluriel après un nombre', prononcer('Un bécher contient 100 mL, soit 5,0 mmol.'), 'Un bécher contient 100 millilitres, soit 5,0 millimolle.');
 verifier('singulier sous 2', prononcer('on verse 1,0 mL'), 'on verse 1,0 millilitre');
 verifier('°C et %', prononcer('à 25 °C, soit 12 %'), 'à 25 degrés Celsius, soit 12 pour cent');
 verifier('m/s', prononcer('v = 3 m/s'), 'v égale 3 mètre par seconde');
@@ -23,18 +23,19 @@ verifier('m/s', prononcer('v = 3 m/s'), 'v égale 3 mètre par seconde');
 verifier('H2O', prononcer('de l’eau H2O'), "de l'eau ache 2 o");
 verifier('CO2', prononcer('le CO2 dissous'), 'le cé o 2 dissous');
 verifier('H₃O⁺', prononcer('les ions H₃O⁺ réagissent'), 'les ions ache 3 o plus réagissent');
-verifier('C₂H₅COOH', prononcer('l’acide C₂H₅COOH'), "l'acide cé 2 ache 5 cé o o ache");
+verifier('formule longue renvoyée à l’écran', prononcer('l’acide C₂H₅COOH'), "l'acide, voir la formule écrite");
+verifier('formule courte épelée', prononcer('l’éthane C₂H₆'), "l'éthane cé 2 ache 6");
 verifier('charge double', prononcer('SO₄²⁻'), 'esse o 4 2 moins');
 verifier('Cu²⁺', prononcer('ions Cu²⁺ en solution'), 'ions cé u 2 plus en solution');
-verifier('formule entre parenthèses', prononcer('n(C₂H₅COO⁻) = 4,0 mmol'), 'n, cé 2 ache 5 cé o o moins, égale 4,0 millimoles');
+verifier('formule longue entre parenthèses', prononcer('n(C₂H₅COO⁻) = 4,0 mmol'), 'n, voir la formule écrite, égale 4,0 millimolle');
 verifier('Ca(OH)₂', prononcer('Ca(OH)₂'), 'cé a o ache 2');
 verifier('mots ordinaires intacts', prononcer('Le tampon On ajoute Si possible'), 'Le tampon On ajoute Si possible');
 verifier('pH et pKa', prononcer('pH = 4,9 et pKa = 4,9'), 'pé ache égale 4,9 et pé ka a égale 4,9');
 // Flèches de réaction
-verifier('flèche', prononcer('H₃O⁺ + C₂H₅COO⁻ → C₂H₅COOH + H₂O'), 'ache 3 o plus plus cé 2 ache 5 cé o o moins donne cé 2 ache 5 cé o o ache plus ache 2 o');
-verifier('équilibre', prononcer('A ⇌ B'), 'a en équilibre avec bé');
+verifier('équation de réaction : renvoyée à l’écran', prononcer('H₃O⁺ + C₂H₅COO⁻ → C₂H₅COOH + H₂O'), "voir l'équation de réaction écrite");
+verifier('équilibre', prononcer('Dans le sens A ⇌ B on conclut'), "Dans le sens, voir l'équation de réaction écrite, on conclut");
 // Formule MathML remplacée
-verifier('formule affichée', prononcer('On utilise \uE000 pour calculer.'), "On utilise formule affichée à l'écran pour calculer.");
+verifier('formule affichée', prononcer('On utilise \uE000 pour calculer.'), 'On utilise, voir la formule écrite, pour calculer.');
 // Découpage
 const texte = 'Un bécher contient 100 mL d’eau pure, de pH égal à 7,0. On y verse 1,0 mL d’acide ! Quelle valeur ?';
 const ph = decouperPhrases(texte);
@@ -89,15 +90,22 @@ verifier('lecture jusqu’au bout', [fin, l.etat()], [true, 'arret']);
 
 // Variables, sigles et symboles des cours de Systèmes et procédés
 verifier('Rth', prononcer('La résistance thermique Rth, en K/W'), 'La résistance thermique erre té ache, en kelvin par watt');
-verifier('indices collés', prononcer('TFE égale 15 °C et QvC égale 150 L/h'), 'té effe e égale 15 degrés Celsius et ku vé cé égale 150 litre par heure');
+verifier('indices collés', prononcer('TFE égale 15 °C et QvC égale 150 L/h'), 'té froid entrée égale 15 degrés Celsius et ku vé chaud égale 150 litre par heure');
 verifier('lettre isolée', prononcer('G égale delta T / delta Y'), 'gé égale delta té sur delta i grec');
 verifier('lettre + chiffre', prononcer('T1 et T2'), 'té 1 et té 2');
 verifier('valeur absolue', prononcer('|Q| égale 5 J'), 'valeur absolue de ku égale 5 joules');
-verifier('tesla', prononcer('1 µT égale 10⁻⁶ T'), '1 microtesla égale dix puissance moins 6 tesla');
+verifier('tesla', prononcer('1 µT égale 10⁻⁶ T'), '1 micro tesla égale dix puissance moins 6 tesla');
 verifier('lettres grecques', prononcer('λ et θ'), 'lambda et thêta');
 verifier('plage', prononcer('de 1 – 10 T'), 'de 1 à 10 teslas');
-verifier('mot « Y a-t-il » intact', prononcer('Y a-t-il un capteur ?'), 'Y a-t-il un capteur?');
+verifier('mot « Y a-t-il » intact', prononcer('Y a-t-il un capteur ?'), 'Ya-t-il un capteur?');
 verifier('apostrophe : pas une lettre isolée', prononcer('C’est l’eau'), "C'est l'eau");
+
+// Calculs et formules : renvoyés à l'écran ; les égalités chiffrées simples restent lues
+verifier('calcul symbolique renvoyé à l’écran', prononcer('Y = Kp × (consigne − mesure), bornée de 0 à 100 %.'), 'voir la formule écrite, bornée de 0 à 100 pour cent.');
+verifier('égalité simple lue', prononcer('Remettez Kp = 20 %/m.'), 'Remettez ka pé égale 20 pour cent par mètre.');
+verifier('formule vide (MathML)', prononcer('Même formule : Rth = \uE000.'), 'Même formule: voir la formule écrite.');
+verifier('puissance de dix lue', prononcer('n = 1,26 × 10⁻³ mol'), 'n égale 1,26 fois dix puissance moins 3 molle');
+verifier('somme = valeur : le résultat est lu', prononcer('avec Vbase + Vacide = 100 mL'), 'avec, voir la formule écrite, égale 100 millilitres');
 
 // Empreinte : stable, courte, sensible au moindre changement
 verifier('empreinte stable', empreinte('Un bécher.'), empreinte('Un bécher.'));
