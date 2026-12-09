@@ -68,4 +68,57 @@
   .mx-piece { flex: none; scroll-snap-align: start; }
   .mx-cadre { border-radius: 8px; }
 }
+/* ── plein écran ── */
+.mx-btn-plein { display: inline-flex; align-items: center; gap: 6px; }
+.mx-outils .mx-btn-plein { border-color: #0284c7; color: #0369a1; background: #f0f9ff; }
+.mx-plein-place { font-size: 13px; color: #64748b; padding: 8px 0; }
+.mx-plein {
+  position: fixed; inset: 0; z-index: 2000; background: #f1f5f9; overflow: hidden; box-sizing: border-box;
+  height: 100vh; height: 100dvh; gap: 6px;
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overscroll-behavior: contain;
+}
+.mx-plein-haut { display: flex; align-items: center; gap: 8px; flex: none; }
+.mx-plein-titre { font-size: 14px; font-weight: 700; color: #0f172a; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-quitter, .mx-suite, .mx-verifier {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; padding: 6px 12px; border-radius: 9px; cursor: pointer; touch-action: manipulation;
+}
+.mx-quitter { border: 1.5px solid #cbd5e1; background: #fff; color: #1e293b; }
+.mx-suite { margin-left: 10px; border: 1.5px solid #16a34a; background: #fff; color: #15803d; }
+.mx-verifier { border: none; background: #16a34a; color: #fff; font-size: 15px; padding: 9px 16px; width: 100%; justify-content: center; box-shadow: 0 2px 6px rgba(22, 163, 74, .3); }
+.mx-plein .mx-plan { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.mx-plein .mx-reserve { flex: none; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; scroll-snap-type: x proximity; position: static; }
+.mx-plein .mx-piece { flex: none; width: auto; scroll-snap-align: start; padding: 3px 8px 3px 4px; font-size: 12.5px; }
+.mx-plein .mx-cadre { flex: 1; min-height: 0; max-width: none; position: relative; border-radius: 10px; }
+/* la paillasse prend toute la place libre, sans jamais pousser le reste hors de l'écran */
+.mx-plein .mx-cadre .mx-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mx-plein .mx-outils { flex: none; min-height: 0; gap: 5px; }
+.mx-plein .mx-outils button { padding: 4px 9px; }
+.mx-plein .mx-aide { display: none; }
+.mx-plein .mx-retour { flex: none; max-height: 26vh; max-height: 26dvh; overflow-y: auto; padding: 6px 10px; font-size: 13px; }
+.mx-plein .mx-retour-msg { font-size: 13.5px; }
+.mx-plein .mx-plein-bas { flex: none; }
+/* écran à l’horizontale (téléphone tourné, ordinateur) : réserve à gauche, paillasse au centre, outils et vérification à droite */
+@media (orientation: landscape) {
+  .mx-plein {
+    display: grid; grid-template-columns: minmax(0, 1fr) 196px; grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "plan haut" "plan outils" "plan retour" "plan bas"; column-gap: 8px; row-gap: 6px;
+  }
+  .mx-plein .mx-plein-haut { grid-area: haut; }
+  .mx-plein .mx-plein-titre { display: none; }
+  .mx-plein .mx-quitter { width: 100%; justify-content: center; padding: 5px 8px; font-size: 12.5px; }
+  .mx-plein .mx-plan { grid-area: plan; display: grid; grid-template-columns: 164px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 8px; min-height: 0; }
+  .mx-plein .mx-reserve { flex-direction: column; flex-wrap: nowrap; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y proximity; min-height: 0; }
+  .mx-plein .mx-piece { width: 100%; }
+  .mx-plein .mx-outils { grid-area: outils; gap: 4px; }
+  .mx-plein .mx-outils button { font-size: 12.5px; padding: 4px 8px; }
+  .mx-plein .mx-outils .mx-nom { width: 100%; font-size: 12.5px; }
+  .mx-plein .mx-espace { display: none; }
+  .mx-plein .mx-retour { grid-area: retour; max-height: 100%; min-height: 0; overflow-y: auto; align-self: start; font-size: 12.5px; padding: 5px 8px; }
+  .mx-plein .mx-retour-msg { font-size: 12.5px; }
+  .mx-plein .mx-retour-pied { font-size: 11.5px; }
+  .mx-plein .mx-plein-bas { grid-area: bas; }
+  .mx-plein .mx-verifier { font-size: 13.5px; padding: 7px 8px; white-space: nowrap; }
+  .mx-plein .mx-suite { margin: 6px 0 0; }
+}
 @media (prefers-reduced-motion: reduce) { .mx-halo, .mx-cible, .mx-pose { animation: none; } }

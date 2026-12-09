@@ -96,7 +96,7 @@ export function SituationCarte({ def }) {
             <div style={{ fontSize: 14.5, marginBottom: 6 }}>{T(e.q)}</div>
             {indice[e.id] && <div style={{ fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', marginBottom: 6 }}>{T(e.aide)}</div>}
             {e.type === 'montage' ? (
-              <MontageEtape e={e} val={rep[e.id]} onChange={v => majRep(e, v)} dernier={dernier[e.id]} corrige={corrigee} voir={voir}/>
+              <MontageEtape e={e} val={rep[e.id]} onChange={v => majRep(e, v)} dernier={dernier[e.id]} corrige={corrigee} voir={voir} onVerifier={() => corriger(e, i)}/>
             ) : e.type === 'legendeMontage' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <LegendeMontageEtape e={e} montage={montageDe(e)} val={rep[e.id]} onChange={v => majRep(e, v)} corrige={corrigee} voir={voir}/>
