@@ -177,3 +177,4 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 .tx-auteur { display: inline-flex; align-items: center; gap: 6px; }
 .tx-auteur i { width: 12px; height: 12px; border-radius: 3px; background: var(--tx-auteur); display: inline-block; }
 .tx-auteurs-x { margin-left: auto; border: 0; background: none; cursor: pointer; color: #475569; width: 30px; height: 30px; border-radius: 999px; }
+.tx-mep-tete h1:hover { text-decoration: underline dotted; cursor: text; }
