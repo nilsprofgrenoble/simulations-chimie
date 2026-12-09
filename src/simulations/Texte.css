@@ -169,3 +169,11 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 .tx-mep-haut { text-align: right; font-size: 12px; color: var(--tx-c); min-height: 16px; margin-top: -12px; margin-bottom: 6px; }
 .tx-page-cadre[data-mep] .tx-b[data-t="h1"], .tx-page-cadre[data-mep] .tx-b[data-t="h2"], .tx-page-cadre[data-mep] .tx-b[data-t="h3"] { color: var(--tx-c); }
 .tx-page-cadre[data-mep] .tx-b[data-t="h2"] { border-bottom: 1.5px solid var(--tx-a); padding-bottom: 2px; }
+
+/* Qui a écrit quoi */
+.tx-b[data-auteur] { box-shadow: inset 4px 0 0 var(--tx-auteur); background: color-mix(in srgb, var(--tx-auteur) 7%, transparent); margin-left: -10px; padding-left: 10px; padding-right: 64px; position: relative; }
+.tx-b[data-auteur]::after { content: attr(data-auteur); position: absolute; right: 4px; top: 2px; font: 600 11px Inter, sans-serif; color: var(--tx-auteur); white-space: nowrap; pointer-events: none; }
+.tx-auteurs { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; background: #f8fafc; border: 1px solid #dbe5f1; border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: 14px; }
+.tx-auteur { display: inline-flex; align-items: center; gap: 6px; }
+.tx-auteur i { width: 12px; height: 12px; border-radius: 3px; background: var(--tx-auteur); display: inline-block; }
+.tx-auteurs-x { margin-left: auto; border: 0; background: none; cursor: pointer; color: #475569; width: 30px; height: 30px; border-radius: 999px; }
