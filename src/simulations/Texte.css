@@ -186,3 +186,12 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 .tx-relecture-lien { display: inline; border: 0; background: none; padding: 0; text-align: left; font: inherit; color: #78350f; cursor: pointer; text-decoration: underline dotted; }
 .tx-relecture-lien:hover { color: #0b4f94; }
 .tx-page .tx-repere { outline: 3px solid #f59e0b; outline-offset: 3px; border-radius: 4px; transition: outline-color .4s; }
+
+/* Parties imposées d'un modèle de compte rendu (data-v) : cadenas dans la marge ; côté élève, fond léger et pas de curseur */
+.tx-page > [data-v] { position: relative; box-shadow: inset 3px 0 0 #94a3b8; padding-left: 8px; }
+.tx-page > [data-v]::before { content: '🔒'; position: absolute; left: -26px; top: 2px; font-size: 13px; opacity: .55; }
+.tx-page.tx-verrou > [data-v]:not([data-t="fig"]) { background: #f1f5f9; border-radius: 4px; cursor: default; }
+.tx-page.tx-verrou > [data-v] button, .tx-page.tx-verrou > [data-v] .tx-img-poignee { display: none; }
+.tx-menu-note { max-width: 300px; padding: 6px 10px; white-space: normal; }
+.tx-page.tx-verrou > [data-v] + .tx-b:not([data-v]):has(> br:only-child) { position: relative; }
+.tx-page.tx-verrou > [data-v] + .tx-b:not([data-v]):has(> br:only-child)::after { content: 'Écrivez ici…'; position: absolute; left: 0; top: 0; color: #94a3b8; font-style: italic; pointer-events: none; }
