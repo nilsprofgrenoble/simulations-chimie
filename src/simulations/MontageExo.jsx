@@ -4,7 +4,7 @@
 //  Tactile : un toucher sur une pièce de la réserve la pose sur la paillasse ; on la fait ensuite glisser à sa place.
 //  À la souris : on peut aussi la faire glisser directement depuis la réserve.
 // ════════════════════════════════════════════════════════════════════════════
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
   pieceSvg, couche, estTuyau, ancres, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes,
@@ -69,6 +69,17 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
   const ref = useMemo(() => (voir ? referenceMontage(e) : null), [voir, e]);
   const montrees = apercu || pieces;
   const [enMain, setEnMain] = useState(null);
+  // iPhone/iPad (Safari) n'applique pas « touch-action: none » : sans ceci, le doigt fait défiler la page au lieu de déplacer la pièce.
+  // Écouteurs natifs non passifs : un doigt posé sur une pièce, puis qui glisse, ne fait ni défiler, ni zoomer, ni sélectionner.
+  useEffect(() => {
+    const s = svg.current; if (!s) return undefined;
+    const surPiece = ev => !!(ev.target && ev.target.closest && ev.target.closest('.mx-el'));
+    const debutT = ev => { if (surPiece(ev)) ev.preventDefault(); };
+    const bougeT = ev => { if (glis.current || surPiece(ev)) ev.preventDefault(); };
+    s.addEventListener('touchstart', debutT, { passive: false });
+    s.addEventListener('touchmove', bougeT, { passive: false });
+    return () => { s.removeEventListener('touchstart', debutT); s.removeEventListener('touchmove', bougeT); };
+  }, []);
   const tuyauEnMain = !!apercu && enMain != null && estTuyau(apercu.find(p => p.uid === enMain) || {});
   const restant = v => { const it = e.pieces.find(p => p[0] === v); return (it[2] || 1) - pieces.filter(p => p.v === v).length; };
 
