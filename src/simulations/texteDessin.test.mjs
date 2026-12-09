@@ -41,6 +41,10 @@ ok(formuleChimique('SO4^2- + Cu(OH)2') === 'SO₄²⁻ + Cu(OH)₂' && formuleCh
   const b = { t: 'verre', v: 'becher', x: 100, y: 100, w: 85, h: 100, n: 0.4 }, droit = niveauLiquide(b), penche = niveauLiquide({ ...b, rot: 25 });
   const aire = (m, c) => { let a = 0; for (const p of m) { const o = []; for (let k = 0; k < p.length; k++) { const P = p[k], Q = p[(k + 1) % p.length]; if (P[1] >= c) o.push(P); if ((P[1] >= c) !== (Q[1] >= c)) { const u = (c - P[1]) / (Q[1] - P[1]); o.push([P[0] + u * (Q[0] - P[0]), c]); } } let s = 0; for (let k = 0; k < o.length; k++) s += o[k][0] * o[(k + 1) % o.length][1] - o[(k + 1) % o.length][0] * o[k][1]; a += Math.abs(s) / 2; } return a; };
   ok(Math.abs(aire(penche.mondes, penche.c) - aire(droit.mondes, droit.c)) / aire(droit.mondes, droit.c) < 0.01, 'liquide penché : même volume que droit');
+  const v20 = niveauLiquide({ ...b, rot: 20 }), v75 = niveauLiquide({ ...b, n: 0.6, rot: 75 });
+  ok(!v20.verse && v75.verse && v75.verse.sens === 1, 'bécher penché : le liquide ne déborde pas à 20°, il se renverse par le bord à 75°');
+  ok(aire(v75.mondes, v75.c) < aire(droit.mondes, droit.c), 'bécher renversé : il reste moins de liquide');
+  ok(!niveauLiquide({ t: 'verre', v: 'ampoule', x: 0, y: 0, w: 50, h: 100, n: 0.5, rot: 120 }).verse, 'ampoule bouchée : rien ne se renverse');
   ok(aplatir(VERRERIE.ballon.int).length === 1 && aplatir(VERRERIE.ballon.int)[0].length > 30, 'intérieur du ballon aplati en polygone');
 }
 console.log(`texteDessin : ${n} vérifications réussies`);
