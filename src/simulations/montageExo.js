@@ -6,7 +6,7 @@
 //  La vérification lit ces liens (et non les pixels) : règles écrites dans les exercices (exosMontages.js).
 //  Testé par montageExo.test.mjs.
 // ════════════════════════════════════════════════════════════════════════════
-import { VERRERIE, ancresMonde, elementSvg } from './texteDessin.js';
+import { VERRERIE, ancresMonde, elementSvg, POTENCE } from './texteDessin.js';
 
 export const LARG = 640, HAUT = 600, BANC = 556;      // zone de travail ; BANC : dessus de la paillasse
 export const TAILLES = {
@@ -36,7 +36,7 @@ export function creerPiece(v, uid, opt = {}) {
   if (v === 'thermometre') { p.r = '#dc2626'; p.n = 0.4; }
   return p;
 }
-const verre = p => ({ t: 'verre', v: p.v, x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot || 0 });
+const verre = p => ({ t: 'verre', v: p.v, x: p.x, y: p.y, w: p.w, h: p.h, rot: p.rot || 0, fx: p.fx ? 1 : 0 });
 export function ancres(p) {
   if (estTuyau(p)) return [{ k: 'bout', x: p.x1, y: p.y1, n: 0, o: {} }];
   return ancresMonde(verre(p));
@@ -234,15 +234,17 @@ export function accrocher(pieces, uid, acc, S = groupe(pieces, uid)) {
     const o = parUid(pieces, acc.hote), t = ancres(o)[acc.b];
     const h = Math.max(150, Math.min(560, (BANC - t.y) / 0.75));
     let q = null, score = Infinity;
-    for (const fx of [0, 1]) {
-      let c = { ...p, h: r1(h), w: 150, rot: 0, fx, liens: [] };
+    for (const [fx, lw] of [[0, 150], [1, 150], [0, 120], [1, 120], [0, 190], [1, 190], [0, 100], [1, 100], [0, 230], [1, 230]]) {   // côté et longueur de bras qui évitent toute collision
+      let c = { ...p, h: r1(h), w: lw, rot: 0, fx, liens: [] };
       const pi = ancres(c).find(a => a.k === 'pince');
       c = translater(c, t.x - pi.x, t.y - pi.y);
-      const tige = c.x + (fx ? 0.84 : 0.16) * c.w, haut = c.y + 0.02 * c.h, bras = [Math.min(tige, t.x), Math.max(tige, t.x)];
+      const tige = c.x + (fx ? 1 - POTENCE.tige : POTENCE.tige) * c.w, haut = c.y + 0.02 * c.h, bras = [Math.min(tige, t.x), Math.max(tige, t.x)];
       const sc = pieces.filter(x => x.uid !== o.uid && x.uid !== p.uid && !estTuyau(x)).reduce((n, x) => {
         const b = boitePiece(x);
-        return n + (b.x < tige + 6 && tige - 6 < b.x + b.w && b.y < BANC && haut < b.y + b.h ? 1 : 0) + (b.x < bras[1] - 14 && bras[0] < b.x + b.w && b.y < t.y && t.y < b.y + b.h ? 1 : 0);
-      }, 0) + (tige < 8 || tige > LARG - 8 ? 5 : 0);
+        const s0 = c.x + (fx ? 1 - POTENCE.socle[1] : POTENCE.socle[0]) * c.w, s1 = c.x + (fx ? 1 - POTENCE.socle[0] : POTENCE.socle[1]) * c.w;   // socle
+        return n + (b.x < tige + 6 && tige - 6 < b.x + b.w && b.y < BANC && haut < b.y + b.h ? 1 : 0) + (b.x < bras[1] - 14 && bras[0] < b.x + b.w && b.y < t.y && t.y < b.y + b.h ? 1 : 0)
+          + (b.x < s1 && s0 < b.x + b.w && b.y + b.h > BANC - 12 ? 1 : 0);
+      }, 0) + (tige < 8 || tige > LARG - 8 ? 5 : 0) + Math.abs(lw - 150) / 1000;
       if (sc < score) { score = sc; q = c; }
     }
     const pi = ancres(q).find(a => a.k === 'pince');
@@ -430,7 +432,7 @@ export function pieceSvg(p, id) {
     const fr = p.v === 'eauIn';
     return elementSvg({ t: 'tuyau', c: '#475569', e: 2.4, r: fr ? '#bae6fd' : '#dbeafe', x1: r1(p.x1), y1: r1(p.y1), x2: r1(p.x2), y2: r1(p.y2), qx: r1(p.qx), qy: r1(p.qy) }, id);
   }
-  if (p.v === 'potence') return potenceSvg(p);
+  if (p.v === 'potence') return elementSvg({ t: 'verre', v: 'potence', x: p.x, y: p.y, w: p.w, h: p.h, fx: p.fx }, id);
   if (p.v === 'elevateur') return elevateurSvg(p);
   return elementSvg({ t: 'verre', v: p.v, c: NOIR, e: p.v === 'potence' ? 2.2 : 1.9, x: r1(p.x), y: r1(p.y), w: p.w, h: p.h, rot: p.rot || 0, r: p.r, n: p.n, vt: 1 }, id);
 }
@@ -486,17 +488,6 @@ export function disposerLegendes(poses, cibles, { xg, xd, milieu }) {
   return res;
 }
 
-function potenceSvg(p) {
-  const f = p.fx ? -1 : 1, X = k => r1(p.fx ? p.x + p.w * (1 - k) : p.x + p.w * k), y0 = r1(p.y + p.h * 0.02), yb = r1(p.y + p.h * 0.99), yp = r1(p.y + p.h * 0.24);
-  const tige = X(0.16), bout = X(0.64), base0 = Math.min(X(0.02), X(0.78)), base1 = Math.max(X(0.02), X(0.78));
-  return `<g stroke="#334155" stroke-linecap="round" fill="none">`
-    + `<rect x="${base0}" y="${r1(yb - 9)}" width="${r1(base1 - base0)}" height="9" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>`
-    + `<line x1="${tige}" y1="${y0}" x2="${tige}" y2="${r1(yb - 9)}" stroke="#64748b" stroke-width="5"/><line x1="${tige}" y1="${y0}" x2="${tige}" y2="${r1(yb - 9)}" stroke="#cbd5e1" stroke-width="1.6"/>`
-    + `<rect x="${r1(tige - 7)}" y="${r1(yp - 7)}" width="14" height="14" rx="2" fill="#475569" stroke="#334155" stroke-width="1"/>`
-    + `<line x1="${r1(tige + f * 7)}" y1="${yp}" x2="${r1(bout - f * 12)}" y2="${yp}" stroke="#475569" stroke-width="3.2"/>`
-    + `<path d="M${r1(bout - f * 14)} ${r1(yp - 7)} L${r1(bout + f * 12)} ${r1(yp - 7)} M${r1(bout - f * 14)} ${r1(yp + 7)} L${r1(bout + f * 12)} ${r1(yp + 7)} M${r1(bout - f * 14)} ${r1(yp - 7)} L${r1(bout - f * 14)} ${r1(yp + 7)}" stroke="#334155" stroke-width="2.4"/>`
-    + `</g>`;
-}
 function elevateurSvg(p) {
   const x0 = r1(p.x), x1 = r1(p.x + p.w), y0 = r1(p.y), y1 = r1(p.y + p.h), e = 6, n = Math.max(1, Math.round((p.h - 2 * e) / 46)), pas = (p.h - 2 * e) / n;
   let ciseaux = '';

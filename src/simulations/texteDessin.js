@@ -64,7 +64,8 @@ export const VERRERIE = {
     int: 'M44 2 L56 2 L56 34 C72 38 72 60 56 64 L52 99 L48 99 L44 64 C28 60 28 38 44 34 Z', ny: [2, 99], n0: 0.61,
     traits: 'M38 14 L62 14' },
   burette: { cat: 'volumes', nom: 'Burette', ratio: 0.16, hauteur: 320,
-    contour: 'M32 1 L32 78 M68 1 L68 78 M32 78 L24 78 L24 86 L76 86 L76 78 L68 78 M76 80 L94 80 L94 84 L76 84 M44 86 L46 99 M56 86 L54 99',
+    contour: 'M30 0 L70 0 M32 0 L32 76 Q32 78 38 79 L44 80 L44 82 M68 0 L68 76 Q68 78 62 79 L56 80 L56 82 M36 82 L64 82 Q68 82 68 84.5 Q68 87 64 87 L36 87 Q32 87 32 84.5 Q32 82 36 82 Z M68 83 L88 81 L92 81 L92 88 L88 88 L68 86 M46 87 L46 92 L48.5 99.5 M54 87 L54 92 L51.5 99.5',
+    deco: [['M36 82 L64 82 Q68 82 68 84.5 Q68 87 64 87 L36 87 Q32 87 32 84.5 Q32 82 36 82 Z', '#e2e8f0', 1], ['M68 83 L88 81 L92 81 L92 88 L88 88 L68 86 Z', '#475569', 0.9]],
     int: 'M32 2 L68 2 L68 78 L32 78 Z', ny: [2, 78], n0: 0.87,
     traits: 'M68 8 L54 8 M68 18 L60 18 M68 28 L54 28 M68 38 L60 38 M68 48 L54 48 M68 58 L60 58 M68 68 L54 68' },
   eprouvette: { cat: 'volumes', hauteur: 220, nom: 'Éprouvette graduée', ratio: 0.32,
@@ -102,13 +103,14 @@ export const VERRERIE = {
   coude: { cat: 'chauffage', hauteur: 110, nom: 'Raccord coudé (tête de distillation)', ratio: 1,
     contour: 'M42 100 L42 34 Q42 30 44 30 M58 100 L58 54 Q58 46 66 46 L100 46 M56 30 L100 30 M44 30 L44 0 M56 30 L56 0 M44 0 L56 0',
     verre: 'M44 0 L56 0 L56 30 L100 30 L100 46 L66 46 Q58 46 58 54 L58 100 L42 100 L42 34 Q42 30 44 30 Z', rod: [[44, 0, 56, 7], [42, 92, 58, 100], [93, 30, 100, 46]] },
-  potence: { cat: 'supports', hauteur: 300, nom: 'Potence (support et pince)', ratio: 0.6,
-    contour: 'M4 92 L76 92 L76 99 L4 99 Z M16 92 L16 2 M13 2 L19 2 M16 24 L62 24 M56 18 L56 30 M56 18 L72 18 M56 30 L72 30 M14 21 L22 21 L22 27 L14 27 Z' },
+  potence: { cat: 'supports', hauteur: 300, nom: 'Potence (support et pince)', ratio: 0.5,   // dessinée par potenceSvg (épaisseurs constantes)
+    contour: 'M0 96 L56 96 L56 100 L0 100 Z M40 2 L40 96 M40 24 L92 24' },
   pince: { cat: 'supports', hauteur: 40, nom: 'Noix et pince seules', ratio: 2.4,
-    contour: 'M2 30 L22 30 L22 70 L2 70 Z M22 50 L78 50 M78 30 L78 70 M78 30 L98 30 M78 70 L98 70' },
+    contour: 'M2 30 L22 30 L22 70 L2 70 Z M22 50 L88 50' },
   agitateur: { cat: 'supports', hauteur: 60, nom: 'Agitateur magnétique', ratio: 1.6,
-    contour: 'M4 14 Q4 4 14 4 L86 4 Q96 4 96 14 L96 88 Q96 98 86 98 L14 98 Q4 98 4 88 Z M4 24 L96 24 M72 62 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M72 62 L72 52 M14 52 L44 52 M14 66 L44 66',
-    sol: 'M4 14 Q4 4 14 4 L86 4 Q96 4 96 14 L96 24 L4 24 Z', rdef: '#e5e7eb', traits: '' },
+    contour: 'M2 4 Q2 0 8 0 L92 0 Q98 0 98 4 L98 14 L2 14 Z M6 14 L94 14 L94 90 Q94 98 86 98 L14 98 Q6 98 6 90 Z M32 58 m-11 0 a11 13 0 1 0 22 0 a11 13 0 1 0 -22 0 M68 58 m-11 0 a11 13 0 1 0 22 0 a11 13 0 1 0 -22 0 M32 58 L32 46 M68 58 L76 49',
+    sol: 'M2 4 Q2 0 8 0 L92 0 Q98 0 98 4 L98 14 L2 14 Z', rdef: '#f1f5f9',
+    deco: [['M6 14 L94 14 L94 90 Q94 98 86 98 L14 98 Q6 98 6 90 Z', '#cbd5e1', 1], ['M32 58 m-11 0 a11 13 0 1 0 22 0 a11 13 0 1 0 -22 0 M68 58 m-11 0 a11 13 0 1 0 22 0 a11 13 0 1 0 -22 0', '#f8fafc', 1], ['M47 80 m-3 0 a3 3.5 0 1 0 6 0 a3 3.5 0 1 0 -6 0', '#f97316', 1, 1]] },
   barreau: { cat: 'supports', hauteur: 14, nom: 'Barreau aimanté', ratio: 3.4,
     contour: 'M12 6 Q2 50 12 94 L88 94 Q98 50 88 6 Z', sol: 'M12 6 Q2 50 12 94 L88 94 Q98 50 88 6 Z', rdef: '#f8fafc' },
   paillasse: { cat: 'supports', hauteur: 60, nom: 'Paillasse', ratio: 8,
@@ -118,11 +120,15 @@ export const VERRERIE = {
     int: 'M46 6 L54 6 L54 86 C60 89 60 94 56 96 C52 98 48 98 44 96 C40 94 40 89 46 86 Z', ny: [6, 98], n0: 0.45, rdef: '#dc2626',
     traits: 'M58 14 L50 14 M58 26 L52 26 M58 38 L50 38 M58 50 L52 50 M58 62 L50 62 M58 74 L52 74' },
   electrode: { cat: 'mesures', hauteur: 170, nom: 'Électrode (sonde)', ratio: 0.2,
-    contour: 'M28 0 L72 0 L72 68 L60 76 L60 88 Q60 99 50 99 Q40 99 40 88 L40 76 L28 68 Z',
-    sol: 'M40 84 L60 84 L60 88 Q60 99 50 99 Q40 99 40 88 Z', rdef: '#bae6fd' },
+    contour: 'M34 0 L66 0 Q70 0 70 4 L70 16 L30 16 L30 4 Q30 0 34 0 Z M33 16 L33 74 Q33 78 38 81 L43 84 L43 89 M67 16 L67 74 Q67 78 62 81 L57 84 L57 89 M43 89 C33 91 33 99.5 50 99.6 C67 99.5 67 91 57 89',
+    verre: 'M33 16 L67 16 L67 74 Q67 78 62 81 L57 84 L57 89 C67 91 67 99.5 50 99.6 C33 99.5 33 91 43 89 L43 84 L38 81 Q33 78 33 74 Z',
+    sol: 'M43 89 C33 91 33 99.5 50 99.6 C67 99.5 67 91 57 89 Z', rdef: '#bae6fd',
+    deco: [['M34 0 L66 0 Q70 0 70 4 L70 16 L30 16 L30 4 Q30 0 34 0 Z', '#334155', 0.95]],
+    traits: 'M50 18 L50 90 M33 70 L37 70' },
   phmetre: { cat: 'mesures', hauteur: 90, nom: 'Appareil de mesure (pH-mètre…)', ratio: 1.25,
-    contour: 'M4 4 L96 4 L96 96 L4 96 Z M14 14 L86 14 L86 46 L14 46 Z M26 70 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M74 70 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0',
-    sol: 'M14 14 L86 14 L86 46 L14 46 Z', rdef: '#d1fae5' },
+    contour: 'M14 8 L86 8 Q96 8 96 18 L96 88 Q96 96 88 96 L12 96 Q4 96 4 88 L4 18 Q4 8 14 8 Z M14 18 L86 18 L86 48 L14 48 Z M40 0 L60 0 L60 8 L40 8 Z M20 66 L36 66 L36 78 L20 78 Z M42 66 L58 66 L58 78 L42 78 Z M64 66 L80 66 L80 78 L64 78 Z',
+    sol: 'M14 18 L86 18 L86 48 L14 48 Z', rdef: '#bbf7d0',
+    deco: [['M14 8 L86 8 Q96 8 96 18 L96 88 Q96 96 88 96 L12 96 Q4 96 4 88 L4 18 Q4 8 14 8 Z', '#e2e8f0', 1], ['M40 0 L60 0 L60 8 L40 8 Z', '#64748b', 1], ['M20 66 L36 66 L36 78 L20 78 Z M42 66 L58 66 L58 78 L42 78 Z M64 66 L80 66 L80 78 L64 78 Z', '#94a3b8', 0.9]] },
   cuve: { cat: 'mesures', hauteur: 70, nom: 'Cuve de spectrophotomètre', ratio: 0.5,
     contour: 'M10 2 L90 2 L90 98 L10 98 Z M10 12 L90 12',
     int: 'M10 12 L90 12 L90 98 L10 98 Z', ny: [12, 98], n0: 0.75 },
@@ -156,8 +162,8 @@ export const ANCRES = {
   buchner: [['pointe', 50, 99], ['col', 50, 4]], fioleVide: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22]],
   chauffeBallon: [['plateau', 50, 61.1], ['fond', 50, 99]], bunsen: [['fond', 50, 99]],
   refrigerant: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50], ['eau', 6, 77], ['eau', 94, 23]], vigreux: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]],
-  coude: [['pointe', 50, 100], ['pointe', 100, 38, { r: -60, h: 1 }], ['col', 50, 0, { p: 45 }]], potence: [['pince', 64, 24], ['plateau', 64, 92]],
-  pince: [['pince', 88, 50]], agitateur: [['plateau', 50, 4], ['fond', 50, 98]], barreau: [['fond', 50, 94]],
+  coude: [['pointe', 50, 100], ['pointe', 100, 38, { r: -60, h: 1 }], ['col', 50, 0, { p: 45 }]], potence: [['pince', 92, 24], ['plateau', 26, 96]],
+  pince: [['pince', 92, 50]], agitateur: [['plateau', 50, 4], ['fond', 50, 98]], barreau: [['fond', 50, 94]],
   thermometre: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 30]], electrode: [['pointe', 50, 99], ['tenue', 50, 25]],
   phmetre: [['fond', 50, 96]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
   tubeCoude: [['pointe', 50, 100], ['pointe', 100, 10]],
@@ -284,12 +290,35 @@ export function formuleChimique(t) {
 }
 // Un élément → SVG (chaîne). Utilisé pour l'éditeur (sans les attributs d'interaction) et pour l'image finale.
 export function elementSvg(x, id = 0) {
+  if (x.t === 'verre' && (x.v === 'potence' || x.v === 'pince')) return potenceSvg(x, id);
   if (x.t === 'verre' && VERRERIE[x.v]) {
     const v = VERRERIE[x.v];
     const vitre = v.int ? enveloppe(x, `<g ${trLocal(x)}>${vitreSvg(v, id)}</g>`) : '';
     return vitre + liquideSvg(x, v, id) + enveloppe(x, elementSvg0(x, id));
   }
   return enveloppe(x, elementSvg0(x, id));
+}
+// ── potence : tige, socle (du côté opposé à la pince, pour ne pas buter contre le montage), noix, bras et pince à mâchoires garnies ──
+export const POTENCE = { tige: 0.40, socle: [0.14, 0.66], pince: 0.92, haut: 0.24 };   // socle centré sur la tige, assez court pour se glisser entre deux pièces
+function potenceSvg(x, id) {
+  const f = x.fx ? -1 : 1, X = k => r1(x.fx ? x.x + x.w * (1 - k) : x.x + x.w * k);
+  const seule = x.v === 'pince', yp = r1(x.y + x.h * (seule ? 0.5 : POTENCE.haut)), tige = seule ? X(0.1) : X(POTENCE.tige), bout = X(POTENCE.pince);
+  const met = `mt${id}`, metV = `mv${id}`;
+  let s = `<linearGradient id="${met}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64748b"/><stop offset=".45" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient>`
+    + `<linearGradient id="${metV}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94a3b8"/><stop offset=".4" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient>`;
+  if (!seule) {
+    const yb = r1(x.y + x.h), y0 = r1(x.y + x.h * 0.02), s0 = Math.min(X(POTENCE.socle[0]), X(POTENCE.socle[1])), s1 = Math.max(X(POTENCE.socle[0]), X(POTENCE.socle[1]));
+    s += `<rect x="${s0}" y="${r1(yb - 10)}" width="${r1(s1 - s0)}" height="10" rx="3" fill="url(#${metV})" stroke="#475569" stroke-width="1.2"/>`
+      + `<rect x="${r1(tige - 2.6)}" y="${y0}" width="5.2" height="${r1(yb - 10 - y0)}" rx="2" fill="url(#${met})" stroke="#475569" stroke-width=".8"/>`;
+  }
+  const a0 = r1(tige + f * 8), a1 = r1(bout - f * 13);
+  s += `<rect x="${r1(Math.min(a0, a1))}" y="${r1(yp - 2.2)}" width="${r1(Math.abs(a1 - a0))}" height="4.4" rx="2" fill="url(#${metV})" stroke="#475569" stroke-width=".8"/>`
+    + `<rect x="${r1(tige - 8)}" y="${r1(yp - 8)}" width="16" height="16" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1"/><circle cx="${tige}" cy="${yp}" r="2.4" fill="#cbd5e1"/>`
+    + `<rect x="${r1(f > 0 ? tige - 14 : tige + 8)}" y="${r1(yp - 2)}" width="6" height="4" rx="1" fill="#334155"/>`
+    + `<rect x="${r1(bout - 13)}" y="${r1(yp - 7.5)}" width="26" height="15" rx="7" fill="none" stroke="#334155" stroke-width="2.4"/>`
+    + `<rect x="${r1(bout - 11.5)}" y="${r1(yp - 5)}" width="4" height="10" rx="1.5" fill="#d6a46a"/><rect x="${r1(bout + 7.5)}" y="${r1(yp - 5)}" width="4" height="10" rx="1.5" fill="#d6a46a"/>`
+    + `<rect x="${r1(bout - 2)}" y="${r1(yp - 12)}" width="4" height="5" rx="1" fill="#334155"/>`;
+  return s;
 }
 // ── rendu de la verrerie : verre légèrement teinté, liquide horizontal (volume conservé quand on penche), reflet, rodages ──
 const trLocal = x => `transform="translate(${x.x} ${x.y}) scale(${r1(x.w / 100 * 1000) / 1000} ${r1(x.h / 100 * 1000) / 1000})"`;
