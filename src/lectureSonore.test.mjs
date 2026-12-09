@@ -1,5 +1,5 @@
 // Tests de la couche pure de la lecture sonore : node src/lectureSonore.test.mjs
-import { prononcer, decouperPhrases, choisirVoix, creerLecteur, lectureActivee } from './lectureSonore.js';
+import { prononcer, decouperPhrases, choisirVoix, creerLecteur, lectureActivee, empreinte } from './lectureSonore.js';
 
 let echecs = 0;
 const verifier = (nom, obtenu, attendu) => {
@@ -12,7 +12,7 @@ const contient = (nom, texte, morceau) => { if (!texte.includes(morceau)) { eche
 verifier('éthane : le H collé à un chiffre n’est plus lu « heures »', prononcer('l’éthane C2H6 est un gaz'), "l'éthane cé 2 ache 6 est un gaz");
 contient('puissance de dix', prononcer('1,26 × 10⁻³ mol'), '1,26 fois dix puissance moins 3 mole');
 verifier('mol·L⁻¹', prononcer('0,10 mol·L⁻¹'), '0,10 mole par litre');
-verifier('g·mol⁻¹', prononcer('M = 249,68 g·mol⁻¹'), 'M égale 249,68 gramme par mole');
+verifier('g·mol⁻¹', prononcer('M = 249,68 g·mol⁻¹'), 'emme égale 249,68 gramme par mole');
 verifier('g/mol', prononcer('249,68 g/mol'), '249,68 gramme par mole');
 verifier('J·g⁻¹·°C⁻¹', prononcer('4,18 J·g⁻¹·°C⁻¹'), '4,18 joule par gramme et par degré Celsius');
 verifier('pluriel après un nombre', prononcer('Un bécher contient 100 mL, soit 5,0 mmol.'), 'Un bécher contient 100 millilitres, soit 5,0 millimoles.');
@@ -32,7 +32,7 @@ verifier('mots ordinaires intacts', prononcer('Le tampon On ajoute Si possible')
 verifier('pH et pKa', prononcer('pH = 4,9 et pKa = 4,9'), 'pé ache égale 4,9 et pé ka a égale 4,9');
 // Flèches de réaction
 verifier('flèche', prononcer('H₃O⁺ + C₂H₅COO⁻ → C₂H₅COOH + H₂O'), 'ache 3 o plus plus cé 2 ache 5 cé o o moins donne cé 2 ache 5 cé o o ache plus ache 2 o');
-verifier('équilibre', prononcer('A ⇌ B'), 'A en équilibre avec B');
+verifier('équilibre', prononcer('A ⇌ B'), 'a en équilibre avec bé');
 // Formule MathML remplacée
 verifier('formule affichée', prononcer('On utilise \uE000 pour calculer.'), "On utilise formule affichée à l'écran pour calculer.");
 // Découpage
@@ -86,6 +86,58 @@ l.arreter();
 verifier('arrêt : rien ne repart seul', [journal.length, l.etat()], [3, 'arret']);
 l.demarrer(); finir(); finir(); finir();
 verifier('lecture jusqu’au bout', [fin, l.etat()], [true, 'arret']);
+
+// Variables, sigles et symboles des cours de Systèmes et procédés
+verifier('Rth', prononcer('La résistance thermique Rth, en K/W'), 'La résistance thermique erre té ache, en kelvin par watt');
+verifier('indices collés', prononcer('TFE égale 15 °C et QvC égale 150 L/h'), 'té effe e égale 15 degrés Celsius et ku vé cé égale 150 litre par heure');
+verifier('lettre isolée', prononcer('G égale delta T / delta Y'), 'gé égale delta té sur delta i grec');
+verifier('lettre + chiffre', prononcer('T1 et T2'), 'té 1 et té 2');
+verifier('valeur absolue', prononcer('|Q| égale 5 J'), 'valeur absolue de ku égale 5 joules');
+verifier('tesla', prononcer('1 µT égale 10⁻⁶ T'), '1 microtesla égale dix puissance moins 6 tesla');
+verifier('lettres grecques', prononcer('λ et θ'), 'lambda et thêta');
+verifier('plage', prononcer('de 1 – 10 T'), 'de 1 à 10 teslas');
+verifier('mot « Y a-t-il » intact', prononcer('Y a-t-il un capteur ?'), 'Y a-t-il un capteur?');
+verifier('apostrophe : pas une lettre isolée', prononcer('C’est l’eau'), "C'est l'eau");
+
+// Empreinte : stable, courte, sensible au moindre changement
+verifier('empreinte stable', empreinte('Un bécher.'), empreinte('Un bécher.'));
+verifier('empreinte sensible', empreinte('Un bécher.') !== empreinte('Un bécher,'), true);
+verifier('empreinte format', /^[0-9a-z]{8,11}$/.test(empreinte('Un bécher.')), true);
+
+// Lecture avec enregistrements : audio si disponible, sinon voix du navigateur, pause réelle de l'audio
+const jAudio = [];
+const faux = {
+  src: '', playbackRate: 1, onended: null, onerror: null, enPause: false,
+  play() { jAudio.push('play ' + this.src); this.enPause = false; return Promise.resolve(); },
+  pause() { jAudio.push('pause'); this.enPause = true; },
+};
+const jNav = [];
+let nav = null;
+const synth2 = { speak(u) { nav = u; jNav.push(u.text); }, cancel() { const u = nav; nav = null; if (u && u.onend) u.onend(); } };
+const ph2 = [{ parle: 'a', h: 'ha' }, { parle: 'b', h: null }, { parle: 'c', h: 'hc' }];
+let fin2 = false;
+const l2 = creerLecteur({ synth: synth2, Utterance: FauxUtterance, phrases: ph2, audio: faux, urlAudio: p => (p.h ? `/x/${p.h}.mp3` : null), vitesse: 1.2, onFin: () => { fin2 = true; }, attendre: fn => fn() });
+l2.demarrer();
+verifier('phrase 1 : enregistrement', [jAudio[jAudio.length - 1], jNav.length, faux.playbackRate.toFixed(3)], ['play /x/ha.mp3', 0, '1.143']);
+l2.pause();
+verifier('pause audio : vraie pause', [faux.enPause, l2.etat()], [true, 'pause']);
+l2.reprendre();
+verifier('reprise audio : même fichier', jAudio[jAudio.length - 1], 'play /x/ha.mp3');
+faux.onended();
+verifier('phrase 2 sans enregistrement : voix du navigateur', jNav, ['b']);
+nav.onend();
+verifier('phrase 3 : enregistrement', jAudio[jAudio.length - 1], 'play /x/hc.mp3');
+faux.onerror();
+verifier('fichier introuvable : repli sur la voix du navigateur', jNav, ['b', 'c']);
+nav.onend();
+verifier('fin de lecture', [fin2, l2.etat()], [true, 'arret']);
+// Sans voix du navigateur : la phrase sans enregistrement est sautée
+const jA3 = [];
+const faux3 = { ...faux, play() { jA3.push(this.src); return Promise.resolve(); } };
+let fin3 = false;
+const l3 = creerLecteur({ synth: null, Utterance: null, phrases: ph2, audio: faux3, urlAudio: p => (p.h ? `/x/${p.h}.mp3` : null), onFin: () => { fin3 = true; }, attendre: fn => fn() });
+l3.demarrer(); faux3.onended(); faux3.onended();
+verifier('sans voix navigateur : phrase sautée', [jA3, fin3], [['/x/ha.mp3', '/x/hc.mp3'], true]);
 
 if (echecs) { console.log(`${echecs} échec(s)`); process.exit(1); }
 console.log('lectureSonore : tous les tests passent');

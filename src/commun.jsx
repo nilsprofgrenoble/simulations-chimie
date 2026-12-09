@@ -7,6 +7,7 @@ import { noterFiche, EN_RECOLTE, EN_CONSULT, envoyerRecolte, estTermine, marquer
 import { nomsSim, useSuivi, declarerDefis, SuiviFinParcours } from "./suivi";
 import { simDeLUrl } from "./slugs";
 import { LectureSonoreBouton } from "./LectureSonoreBouton";
+import { phrasesDeLaCarte } from "./lectureSonoreDom";
 import { lectureActivee } from "./lectureSonore";
 import { enregistrer, noterModification, surChangementServeur } from "./etatsParcours";
 
@@ -372,6 +373,11 @@ export function CarteParcours({ etapes, etat, setEtat, fin, rang, total }) {
   // Compteur de clics sur « Vérifier » : il refait apparaître le verdict à chaque clic pour que le lecteur d'écran l'annonce à chaque fois
   const [ticVerif, setTicVerif] = useState(0);
   const carteRef = useRef(null);          // la lecture sonore lit les blocs marqués data-lecture de cette carte
+  // Fabrication des enregistrements de la lecture sonore (build avec VITE_CRAWL uniquement, jamais sur le site publié) : parcourt les étapes sans répondre
+  useEffect(() => {
+    if (!import.meta.env.VITE_CRAWL) return;
+    window.__crawl = { n: etapes.length, rang, total, aller: k => setEtat(e => ({ ...e, etape: k })), phrases: () => phrasesDeLaCarte(carteRef.current).phrases.map(p => ({ texte: p.texte, parle: p.parle, h: p.h })) };
+  });
   const et = etapes[Math.min(etape, etapes.length - 1)];
   const tache = et.tache;
   const TXT = '#0f172a', TXT2 = '#334155', BORDER = '#cbd5e1';
