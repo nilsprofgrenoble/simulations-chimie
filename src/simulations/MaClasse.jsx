@@ -58,7 +58,7 @@ function ChoixMode({ mode, setMode, nom, verrou }) {
       <input type="radio" name={nom} value={k} checked={mode === k} disabled={verrou && mode !== k} onChange={() => setMode(k)}/>
       <span aria-hidden="true"><Pic n={ICONE_MODE[k]}/></span> {m.nom}
     </label>)}
-    <span className="mc-aide">{MODES[mode].aide}{verrou ? ' (des élèves y travaillent déjà : mode figé)' : ''}</span>
+    <span className="mc-aide">{MODES[mode].aide}{verrou ? ` (des élèves y travaillent déjà : mode figé${mode === 'copie' ? ' ; pour qu’un groupe partage une seule copie, onglet « Groupes »' : ''})` : ''}</span>
   </div>;
 }
 
@@ -69,12 +69,14 @@ function Pastille({ etat }) {
 }
 
 const MAX_CLES = 30;
+// Tous les élèves du devoir (au moins 2) sont déjà dans le même groupe : ils partagent une seule copie
+const unSeulGroupe = eleves => !!eleves && eleves.length >= 2 && eleves.every(e => e.groupe && e.groupe === eleves[0].groupe);
 // Nom court : on retire les préfixes déjà ajoutés (« TP · », « Compte rendu · », « Exemple · »…) pour que les titres ne s'allongent pas à chaque essai
 const titreCourt = t => { let x = String(t || '').trim(), avant; do { avant = x; x = x.replace(/^(TP|Compte rendu|Exemple|Copie)\s*[·:-]\s*/i, '').trim(); } while (x !== avant); return x; };
 // essai (page 358) : faux serveur (cours), parties propres à un vrai compte masquées, rafraichir = relire le devoir, Vue = affichage d'une copie
 export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COURS, essai = false, rafraichir = 0, Vue = null }) {
   const [id, setId] = useState(idInitial), [detail, setDetail] = useState(null), [eleves, setEleves] = useState(null);
-  const [f, setF] = useState({ titre: docInitial && docInitial.titre ? `TP · ${titreCourt(docInitial.titre)}`.slice(0, 80) : '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false }), [modifie, setModifie] = useState(false);
+  const [f, setF] = useState({ titre: docInitial && docInitial.titre ? `TP · ${titreCourt(docInitial.titre)}`.slice(0, 80) : '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false, groupe: false }), [modifie, setModifie] = useState(false);
   const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false);
   const [erreur, setErreur] = useState(''), [info, setInfo] = useState(''), [modeDoc, setModeDoc] = useState('copie');
   const charger = useCallback(async (cle = id) => {
@@ -92,7 +94,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
     if (idInitial) cours.detail(idInitial).then(d => {
       if (!vivant || !d) return;
       setDetail(d);
-      setF({ titre: d.titre, consigne: d.consigne || '', echeance: versChampDate(d.echeance), toute: !d.cibles, choisis: d.cibles || [], cles: d.cles || [], sans: !!d.sans_correction });
+      setF({ titre: d.titre, consigne: d.consigne || '', echeance: versChampDate(d.echeance), toute: !d.cibles, choisis: d.cibles || [], cles: d.cles || [], sans: !!d.sans_correction, groupe: unSeulGroupe(d.eleves) });
       if (d.publie_le) setOnglet('travaux');
     }).catch(e => { if (vivant) setErreur(message(e)); });
     return () => { vivant = false; };
@@ -113,6 +115,8 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
     else await cours.modifier(cle, f.titre.trim(), f.consigne, ech, c);
     await cours.cles(cle, f.cles);
     await cours.sansCorrection(cle, f.sans);
+    // « ces élèves forment un seul groupe » : une seule copie pour eux, quel que soit le moment (avant ou après la publication)
+    if (!essai && !f.toute && f.groupe && f.choisis.length >= 2 && f.choisis.length <= 5 && !(id && unSeulGroupe(detail?.eleves) && detail.eleves.length === f.choisis.length)) await cours.groupes(cle, [f.choisis], []);
     setModifie(false);
     await charger(cle);
     return cle;
@@ -133,6 +137,19 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
   };
   const depublier = () => agir(async () => { await cours.publier(id, false); await charger(); setOnglet('devoir'); }, 'Le devoir est redevenu un brouillon (les élèves ne le voient plus).');
   const supprimer = () => { if (window.confirm(`Supprimer le devoir « ${f.titre} » ? Les copies des élèves restent dans leurs comptes, mais le devoir disparaît.`)) agir(async () => { await cours.supprimer(id); retour(); }); };
+  // Nouveau devoir à partir de celui-ci : mêmes consigne, documents, modes et activités ; il reste à choisir les élèves (brouillon, rien n'est envoyé)
+  const dupliquer = () => agir(async () => {
+    if (modifie && !(await sauver())) return;
+    const cle = await cours.creer(classe.id, `${f.titre} (copie)`.slice(0, 120), f.consigne, depuisChampDate(f.echeance), null);
+    let perdus = 0;
+    for (const x of (detail?.docs || [])) { if (x.source && x.source_existe) await cours.docAjouter(cle, x.source, x.mode); else perdus++; }
+    if (f.cles.length) await cours.cles(cle, f.cles);
+    if (f.sans) await cours.sansCorrection(cle, true);
+    const d = await cours.detail(cle);
+    setId(cle); setDetail(d); setOnglet('devoir'); setModifie(true);
+    setF(x => ({ ...x, titre: d.titre, toute: false, choisis: [], groupe: false }));
+    setInfo(`Copie du devoir créée (brouillon) : choisissez maintenant les élèves, puis publiez.${perdus ? ` ${perdus} document${perdus > 1 ? 's' : ''} d’origine supprimé${perdus > 1 ? 's' : ''} n’${perdus > 1 ? 'ont' : 'a'} pas été recopié${perdus > 1 ? 's' : ''}.` : ''}`);
+  });
   const quitter = () => { if (!modifie || window.confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) retour(); };
 
   const publie = !!detail?.publie_le, docs = detail?.docs || [];
@@ -163,6 +180,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
       {!essai && <button onClick={quitter} className="mc-lien" data-retour-classe="1"><Pic n="chevron" style={{ transform: 'rotate(90deg)' }}/>{classe.nom}</button>}
       <span className={publie ? 'mc-etat-publie' : 'mc-etiquette'}>{publie ? `Publié le ${dateHeure(detail.publie_le)}` : 'Brouillon'}</span>
       <span style={{ flex: 1 }}/>
+      {id && !essai && <button onClick={dupliquer} disabled={occupe} className="mc-bouton" data-dupliquer-devoir="1" title="Crée un nouveau devoir identique (consigne, documents, activités) : il ne reste qu’à choisir les élèves"><Pic n="cards"/>Dupliquer ce devoir</button>}
       {id && !essai && <button onClick={supprimer} disabled={occupe} className="mc-bouton mc-rouge" data-supprimer-haut="1"><Pic n="trash"/>Supprimer ce devoir</button>}
     </div>
     {!essai && <p className="mc-classe-cible" data-classe-cible>Ce devoir sera donné à la classe <b>{classe.nom}</b>{!id ? ' (pour une autre classe : fermez cette page et changez de classe en haut)' : ''}.</p>}
@@ -200,6 +218,9 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
             onChange={ev => maj('choisis', ev.target.checked ? [...f.choisis, e.eleve] : f.choisis.filter(x => x !== e.eleve))}/> {e.identifiant}</label>)}</div>}
       </div>}
 
+      {!essai && !f.toute && f.choisis.length >= 2 && <label className="mc-sans" data-un-groupe>
+        <input type="checkbox" checked={f.groupe} disabled={f.choisis.length > 5 || (!!detail && unSeulGroupe(detail.eleves) && detail.eleves.length === f.choisis.length)} onChange={e => maj('groupe', e.target.checked)}/>
+        <span><b>Ces {f.choisis.length} élèves forment un seul groupe</b> <span className="gr-note">({f.choisis.length > 5 ? 'un groupe compte 5 élèves au plus' : detail && unSeulGroupe(detail.eleves) && detail.eleves.length === f.choisis.length ? 'groupe formé : pour le modifier, onglet « Groupes »' : 'ils partagent une seule copie de chaque document « une copie par élève », un seul rendu et un seul retour'})</span></span></label>}
       {!essai && <label className="mc-sans" data-sans-correction-fiche><input type="checkbox" checked={f.sans} onChange={e => maj('sans', e.target.checked)}/> <span><b>Je ne corrige pas ce devoir</b> <span className="gr-note">(il sert de support de TP : il ne sera plus dans mes copies à corriger ni dans mes devoirs en cours)</span></span></label>}
       </section>
       <section className="mc-etape" data-etape-devoir="2" aria-labelledby="mc-e2">
@@ -221,7 +242,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
         <ChoixMode mode={x.mode} setMode={m => changerMode(x, m)} nom={`mode-${x.id}`} verrou={verrou(x)}/>
       </li>)}</ul>
       {crDoc
-        ? <p className="gr-note mc-cr-note" data-cr-prevu><Pic n="file"/>Vos élèves complètent « {crDoc.titre} » : depuis le tableur, ils y ajoutent leurs tableaux et graphiques en un clic, dans les parties du document (ses titres). {crDoc.mode === 'copie' ? 'Chacun a sa copie.' : 'Le document est commun.'}</p>
+        ? <p className="gr-note mc-cr-note" data-cr-prevu><Pic n="file"/>Vos élèves complètent « {crDoc.titre} » : depuis le tableur, ils y ajoutent leurs tableaux et graphiques en un clic, dans les parties du document (ses titres). {crDoc.mode === 'copie' ? 'Chaque élève (ou chaque groupe) a sa copie.' : 'Le document est commun.'}</p>
         : docs.length < 10 && <div className="mc-cr-carte" data-cr-proposer>
           <div><b>Compte rendu à compléter</b> <span className="gr-note">· conseillé pour un TP</span></div>
           <p className="gr-note">Chaque élève reçoit sa copie. Depuis le tableur, il y ajoute ses tableaux et graphiques en un clic, rangés dans ces parties :</p>
