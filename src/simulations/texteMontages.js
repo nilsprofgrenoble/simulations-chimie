@@ -1,0 +1,119 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  MONTAGES TOUT FAITS de l'outil Dessin : chaque pièce est posée par ses points d'emboîtement (texteDessin.js : ANCRES),
+//  de sorte que tout tient (burette dans la pince, pointe dans le col, ballon dans le chauffe-ballon…). Légendes modifiables.
+//  Testé par texteDessin.test.mjs (montages valides, pièces emboîtées).
+// ════════════════════════════════════════════════════════════════════════════
+import { VERRERIE, ancresMonde } from './texteDessin.js';
+
+const NOIR = '#111827';
+const piece = (v, h, plus = {}) => { const d = VERRERIE[v]; return { t: 'verre', v, c: NOIR, e: 2, x: 0, y: 0, h, w: Math.round(h * d.ratio), ...(d.int ? { r: '#bfdbfe' } : d.sol ? { r: d.rdef } : {}), ...plus }; };
+const ancre = (e, k, n = 0) => ancresMonde(e).filter(a => a.k === k)[n];
+// place e pour que son point k (n-ième) soit en pt (décalé de dy vers le bas)
+function placer(e, k, pt, n = 0, dy = 0) { const a = ancre(e, k, n); e.x += pt.x - a.x; e.y += pt.y + dy - a.y; return e; }
+// point local (boîte 100 × 100) d'une pièce → coordonnées du dessin (rotation comprise)
+function local(e, ax, ay) {
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = (e.rot || 0) * Math.PI / 180;
+  const x = e.x + ax / 100 * e.w - cx, y = e.y + ay / 100 * e.h - cy;
+  return { x: cx + x * Math.cos(a) - y * Math.sin(a), y: cy + x * Math.sin(a) + y * Math.cos(a) };
+}
+// potence dont la pince tient le point « tenue » et dont le socle est posé à la hauteur yBas (la hauteur de la potence s'en déduit)
+function potence(tenue, yBas) {
+  const h = Math.max(160, (yBas - tenue.y) / 0.75), p = piece('potence', Math.round(h));
+  return placer(p, 'pince', tenue);
+}
+const texte = (txt, x, y, ts = 15) => ({ t: 'texte', c: NOIR, x, y, txt, ts, ch: 1 });
+const fleche = (x1, y1, x2, y2) => ({ t: 'ligne', c: '#475569', e: 1, x1, y1, x2, y2, fl: 1 });
+// légende à droite (ou à gauche) d'un point, avec une flèche qui le désigne
+function legende(txt, pt, dx = 110, dy = 0) {
+  const x = pt.x + dx, y = pt.y + dy - 8, aGauche = dx < 0, l = txt.length * 15 * 0.56;
+  return [texte(txt, aGauche ? x - l : x, y), fleche(aGauche ? x + 4 : x - 4, y + 8, pt.x + (aGauche ? -6 : 6), pt.y)];
+}
+const tuyau = (p1, p2, q, plus = {}) => ({ t: 'tuyau', c: '#475569', e: 2, r: '#e0f2fe', x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, qx: q.x, qy: q.y, ...plus });
+const arrondir = l => l.map(e => { const o = { ...e }; for (const k of ['x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2', 'qx', 'qy']) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 10) / 10; return o; });
+// élévateur (cale) sous une pièce, jusqu'au dessus de la paillasse
+const cale = (e, yHaut) => { const f = ancre(e, 'fond'); return { t: 'rect', c: NOIR, e: 2, r: '#e5e7eb', x: f.x - 45, y: f.y, w: 90, h: Math.max(6, yHaut - f.y) }; };
+
+function titrage() {
+  const ag = placer(piece('agitateur', 60), 'fond', { x: 300, y: 520 });
+  const er = placer(piece('erlenmeyer', 150, { r: '#fef3c7', n: 0.3 }), 'fond', ancre(ag, 'plateau'));
+  const ba = placer(piece('barreau', 12), 'fond', ancre(er, 'fond'), 0, -3);
+  const bu = placer(piece('burette', 320, { r: '#c084fc', n: 0.85 }), 'pointe', ancre(er, 'col'), 0, 10);
+  const po = potence(ancre(bu, 'tenue'), 520);
+  return [po, ag, er, ba, bu,
+    ...legende('burette graduée : solution titrante', local(bu, 68, 30)),
+    ...legende('erlenmeyer : solution titrée (+ indicateur coloré)', local(er, 80, 80), 120),
+    ...legende('agitateur magnétique', local(ag, 96, 60), 60),
+    ...legende('barreau aimanté', local(ba, 10, 50), -140, 30)];
+}
+function titragePh() {
+  const ag = placer(piece('agitateur', 60), 'fond', { x: 300, y: 520 });
+  const be = placer(piece('becher', 140, { r: '#fef3c7', n: 0.5 }), 'fond', ancre(ag, 'plateau'));
+  const ba = placer(piece('barreau', 12), 'fond', ancre(be, 'fond'), 0, -3);
+  const bu = placer(piece('burette', 320, { r: '#bfdbfe', n: 0.85 }), 'pointe', ancre(be, 'col'), 0, 10);
+  bu.x -= 22;
+  const el = piece('electrode', 170); el.x = be.x + be.w * 0.62 - el.w / 2; el.y = be.y + be.h - 26 - el.h;
+  const po = potence(ancre(bu, 'tenue'), 520);
+  const pm = placer(piece('phmetre', 90), 'fond', { x: 560, y: 520 });
+  const haut = local(el, 50, 0), cote = local(pm, 4, 70);
+  return [po, ag, be, ba, el, bu, pm,
+    tuyau(haut, cote, { x: (haut.x + cote.x) / 2 + 10, y: Math.min(haut.y, cote.y) - 70 }, { c: NOIR, e: 1, r: '#334155' }),
+    texte('pH = 7,00', pm.x + pm.w * 0.2, pm.y + pm.h * 0.2, 14),
+    ...legende('burette graduée : solution titrante', local(bu, 32, 30), -110),
+    ...legende('électrode de pH (combinée)', local(el, 72, 55), 70, 115),
+    ...legende('pH-mètre', local(pm, 96, 40), 40),
+    ...legende('agitateur magnétique', local(ag, 50, 98), -60, 40)];
+}
+function reflux() {
+  const ch = placer(piece('chauffeBallon', 100), 'fond', { x: 300, y: 540 });
+  const bal = placer(piece('ballon', 150, { r: '#fde68a', n: 0.35 }), 'fond', ancre(ch, 'plateau'));
+  const re = placer(piece('refrigerant', 260), 'pointe', ancre(bal, 'col'), 0, 10);
+  const po = potence(ancre(re, 'tenue'), 540);
+  const entree = local(re, 6, 77), sortie = local(re, 94, 23);
+  return [po, ch, bal, re,
+    tuyau(entree, { x: entree.x - 70, y: entree.y + 120 }, { x: entree.x - 55, y: entree.y + 40 }),
+    tuyau(sortie, { x: sortie.x + 80, y: sortie.y - 40 }, { x: sortie.x + 50, y: sortie.y + 5 }),
+    texte('entrée d’eau', entree.x - 170, entree.y + 110), texte('sortie d’eau', sortie.x + 80, sortie.y - 70),
+    ...legende('réfrigérant à eau', local(re, 70, 50), 110),
+    ...legende('ballon : mélange réactionnel', local(bal, 90, 40), 110, -40),
+    ...legende('chauffe-ballon', local(ch, 90, 70), 90, 40)];
+}
+function distillation() {
+  const ch = placer(piece('chauffeBallon', 100), 'fond', { x: 200, y: 560 });
+  const bal = placer(piece('ballon', 140, { r: '#fde68a', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const co = placer(piece('coude', 90), 'pointe', ancre(bal, 'col'), 0, 8);
+  const th = placer(piece('thermometre', 150), 'pointe', ancre(co, 'col'), 0, 36);   // réservoir à hauteur de la sortie des vapeurs
+  const re = placer(piece('refrigerant', 260, { rot: -60 }), 'col', ancre(co, 'pointe', 1));
+  const er = placer(piece('erlenmeyer', 120, { r: '#fde68a', n: 0.15 }), 'col', ancre(re, 'pointe'), 0, -6);
+  const po = potence(ancre(bal, 'tenue'), 560);
+  const sol = Math.max(ancre(ch, 'fond').y, ancre(er, 'fond').y);
+  const ca = cale(er, sol);
+  const entree = local(re, 6, 77), sortie = local(re, 94, 23);
+  return [po, ch, bal, co, th, re, er, ...(ca.h > 8 ? [ca] : []),
+    tuyau(entree, { x: entree.x - 20, y: entree.y + 110 }, { x: entree.x - 30, y: entree.y + 40 }),
+    tuyau(sortie, { x: sortie.x + 40, y: sortie.y - 80 }, { x: sortie.x + 40, y: sortie.y - 20 }),
+    texte('entrée d’eau', entree.x - 110, entree.y + 115), texte('sortie d’eau', sortie.x + 50, sortie.y - 100),
+    ...legende('thermomètre', local(th, 50, 15), -110),
+    ...legende('réfrigérant droit', local(re, 30, 40), -150, -40),
+    ...legende('distillat', local(er, 85, 85), 70),
+    ...legende('ballon + pierre ponce', local(bal, 8, 70), -140)];
+}
+function filtrationVide() {
+  const fi = placer(piece('fioleVide', 170, { r: '#fef3c7', n: 0.18 }), 'fond', { x: 300, y: 520 });
+  const bu = placer(piece('buchner', 110, { r: '#e5e7eb', n: 0.3 }), 'pointe', ancre(fi, 'col'), 0, 14);
+  const bo = { t: 'rect', c: NOIR, e: 2, r: '#a8a29e', x: ancre(fi, 'col').x - 14, y: ancre(fi, 'col').y - 2, w: 28, h: 14 };
+  const po = potence(ancre(fi, 'tenue'), 520);
+  const bras = local(fi, 84, 19);
+  return [po, fi, bo, bu,
+    tuyau(bras, { x: bras.x + 170, y: bras.y + 10 }, { x: bras.x + 80, y: bras.y + 50 }, { r: '#fca5a5' }),
+    texte('vers la trompe à eau (vide)', bras.x + 175, bras.y),
+    ...legende('entonnoir Büchner + filtre', local(bu, 6, 30), -120),
+    ...legende('fiole à vide : filtrat', local(fi, 12, 80), -110)];
+}
+export const MONTAGES = [
+  ['titrage', 'Titrage colorimétrique', titrage],
+  ['titragePh', 'Titrage pH-métrique', titragePh],
+  ['reflux', 'Chauffage à reflux', reflux],
+  ['distillation', 'Distillation simple', distillation],
+  ['filtration', 'Filtration sous vide', filtrationVide],
+];
+export const fabriquerMontage = k => { const m = MONTAGES.find(x => x[0] === k); return m ? arrondir(m[2]()) : []; };

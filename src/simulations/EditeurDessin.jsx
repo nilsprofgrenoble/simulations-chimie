@@ -10,7 +10,8 @@
 // ════════════════════════════════════════════════════════════════════════════
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { dessinSur, elementSvg, boite, boiteVue, boiteTexte, simplifier, formuleChimique, VERRERIE, CATEGORIES, ELEMENTS_MAX, IMAGES_MAX, IMAGE_DESSIN_MAX } from './texteDessin';
+import { dessinSur, elementSvg, boite, boiteVue, boiteTexte, simplifier, formuleChimique, emboiter, pointsTuyau, VERRERIE, CATEGORIES, ELEMENTS_MAX, IMAGES_MAX, IMAGE_DESSIN_MAX } from './texteDessin';
+import { MONTAGES, fabriquerMontage } from './texteMontages';
 import { reduireImage } from './texteImage';
 import { Pic } from '../Pictos';
 import './EditeurDessin.css';
@@ -30,7 +31,8 @@ const OUTILS = [
   ['ellipse', 'Ellipse (cercle avec Maj)', <svg key="e" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><ellipse cx="10" cy="10" rx="7" ry="5.5" fill="none" stroke="currentColor" strokeWidth="2"/></svg>],
   ['triangle', 'Triangle', <svg key="t" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 4 L17 16 L3 16 Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"/></svg>],
   ['texte', 'Texte, légende (formules chimiques : H2O → H₂O)', <span key="x" style={{ fontWeight: 800, fontFamily: 'serif', fontSize: 17 }}>T</span>],
-  ['trait', 'Crayon (main levée, tuyau…)', <svg key="c" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 14 C6 6 9 16 12 9 S16 7 17 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>],
+  ['tuyau', 'Tuyau souple (eau, vide, câble) : tirer d’un bout à l’autre, puis courber par la poignée du milieu', <svg key="u" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5 Q10 22 17 5" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round"/><path d="M3 5 Q10 22 17 5" fill="none" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round"/></svg>],
+  ['trait', 'Crayon (main levée)', <svg key="c" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 14 C6 6 9 16 12 9 S16 7 17 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>],
 ];
 const ROTATIFS = ['rect', 'arrondi', 'ellipse', 'triangle', 'texte', 'verre', 'image'];
 const copie = x => JSON.parse(JSON.stringify(x));
@@ -43,6 +45,7 @@ function toucher(el, x, y, tol) {
     const e = el[i], m = tol + (e.e || 2) / 2;
     if (e.t === 'ligne') { if (dist2Segment(x, y, e.x1, e.y1, e.x2, e.y2) <= m * m) return i; continue; }
     if (e.t === 'trait') { for (let k = 2; k < e.pts.length; k += 2) if (dist2Segment(x, y, e.pts[k - 2], e.pts[k - 1], e.pts[k], e.pts[k + 1]) <= m * m) return i; continue; }
+    if (e.t === 'tuyau') { const P = pointsTuyau(e), mm = m + e.e + 2; for (let k = 1; k < P.length; k++) if (dist2Segment(x, y, P[k - 1][0], P[k - 1][1], P[k][0], P[k][1]) <= mm * mm) return i; continue; }
     const b = boite(e);
     let [px, py] = [x, y];
     if (e.rot) [px, py] = tourner(x, y, b.x + b.w / 2, b.y + b.h / 2, -e.rot);
@@ -54,14 +57,15 @@ function remettreDans(e, b0, b1) {
   const sx = b0.w ? b1.w / b0.w : 1, sy = b0.h ? b1.h / b0.h : 1, X = v => b1.x + (v - b0.x) * sx, Y = v => b1.y + (v - b0.y) * sy;
   if (e.t === 'trait') return { ...e, pts: e.pts.map((v, i) => Math.round((i % 2 ? Y(v) : X(v)) * 10) / 10) };
   if (e.t === 'ligne') return { ...e, x1: X(e.x1), y1: Y(e.y1), x2: X(e.x2), y2: Y(e.y2) };
+  if (e.t === 'tuyau') return { ...e, x1: X(e.x1), y1: Y(e.y1), x2: X(e.x2), y2: Y(e.y2), qx: X(e.qx), qy: Y(e.qy) };
   return { ...e, x: b1.x, y: b1.y, w: Math.max(4, b1.w), h: Math.max(4, b1.h) };
 }
-const deplacerEl = (e, dx, dy) => (e.t === 'ligne' ? { ...e, x1: e.x1 + dx, y1: e.y1 + dy, x2: e.x2 + dx, y2: e.y2 + dy } : e.t === 'trait' ? { ...e, pts: e.pts.map((v, i) => Math.round((v + (i % 2 ? dy : dx)) * 10) / 10) } : { ...e, x: e.x + dx, y: e.y + dy });
+const deplacerEl = (e, dx, dy) => (e.t === 'tuyau' ? { ...e, x1: e.x1 + dx, y1: e.y1 + dy, x2: e.x2 + dx, y2: e.y2 + dy, qx: e.qx + dx, qy: e.qy + dy } : e.t === 'ligne' ? { ...e, x1: e.x1 + dx, y1: e.y1 + dy, x2: e.x2 + dx, y2: e.y2 + dy } : e.t === 'trait' ? { ...e, pts: e.pts.map((v, i) => Math.round((v + (i % 2 ? dy : dx)) * 10) / 10) } : { ...e, x: e.x + dx, y: e.y + dy });
 const boiteGroupe = (l, vue = true) => { if (!l.length) return null; const bs = l.map(vue ? boiteVue : boite); const x = Math.min(...bs.map(b => b.x)), y = Math.min(...bs.map(b => b.y)); return { x, y, w: Math.max(...bs.map(b => b.x + b.w)) - x, h: Math.max(...bs.map(b => b.y + b.h)) - y }; };
-const arrondir = e => { const o = { ...e }; for (const k of ['x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2', 'rot']) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 10) / 10; return o; };
+const arrondir = e => { const o = { ...e }; for (const k of ['x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2', 'qx', 'qy', 'rot']) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 10) / 10; return o; };
 // Recadrage à l'enregistrement : le dessin commence à 12 unités de son contenu
 function recadrer(el) {
-  const bs = el.map(e => { const b = boiteVue(e), m = (e.e || 2) + (e.t === 'ligne' && e.fl ? 12 : 0); return { x1: b.x - m, y1: b.y - m, x2: b.x + b.w + m, y2: b.y + b.h + m }; });
+  const bs = el.map(e => { const b = boiteVue(e), m = (e.t === 'tuyau' ? e.e * 2 + 5 : (e.e || 2)) + (e.t === 'ligne' && e.fl ? 12 : 0); return { x1: b.x - m, y1: b.y - m, x2: b.x + b.w + m, y2: b.y + b.h + m }; });
   const x0 = Math.min(...bs.map(b => b.x1)) - 12, y0 = Math.min(...bs.map(b => b.y1)) - 12, x1 = Math.max(...bs.map(b => b.x2)) + 12, y1 = Math.max(...bs.map(b => b.y2)) + 12;
   return { w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0), el: el.map(e => arrondir(deplacerEl(e, -x0, -y0))) };
 }
@@ -101,7 +105,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
   const [ecrit, setEcrit] = useState(null);
   const [temp, setTemp] = useState(null), [cadre, setCadre] = useState(null);
   const [zFit, setZFit] = useState(1), [zUser, setZUser] = useState(1), [aimant, setAimant] = useState(false);
-  const [menu, setMenu] = useState(null), [msg, setMsg] = useState(''), [dernier, setDernier] = useState(null);
+  const [menu, setMenu] = useState(null), [msg, setMsg] = useState(''), [dernier, setDernier] = useState(null), [accroche, setAccroche] = useState(null);
   const z = zFit * zUser;
   const svgRef = useRef(null), zoneRef = useRef(null), glis = useRef(null), elRef = useRef(el), zoneTexte = useRef(null), fichier = useRef(null);
   useLayoutEffect(() => { elRef.current = el; }, [el]);
@@ -131,7 +135,18 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
     const h = v.hauteur || 160, w = Math.round(h * v.ratio);
     const e = { t: 'verre', v: k, c: style.c, e: style.e, x: aim(p.x - w / 2), y: aim(p.y - h / 2), w, h };
     if (v.int) e.r = style.r || v.rdef || '#bfdbfe'; else if (v.sol) e.r = v.rdef || '#e5e7eb';
+    const em = emboiter(e, elRef.current, 34); if (em) { e.x += em.dx; e.y += em.dy; }   // déposé près d'un autre élément : il s'emboîte
     changer(l => [...l, arrondir(e)]); setSel([elRef.current.length]); setOutil('sel'); setDernier(k); setMenu(null);
+  };
+  // ── montage tout fait : ajouté au centre de la vue, tout sélectionné (on le déplace d'un bloc) ──
+  const poserMontage = k => {
+    const m = fabriquerMontage(k); if (!m.length || elRef.current.length + m.length > ELEMENTS_MAX) return;
+    const b = boiteGroupe(m), c = elRef.current.length ? centreVue() : { x: b.w / 2 + 30, y: b.h / 2 + 30 };
+    const dx = Math.round(c.x - b.w / 2 - b.x), dy = Math.round(Math.max(20 - b.y, c.y - b.h / 2 - b.y));
+    const n = elRef.current.length, ajout = m.map(e => arrondir(deplacerEl(e, dx, dy)));
+    const fin = boiteGroupe(ajout); setTaille(t => ({ w: Math.min(1500, Math.max(t.w, Math.ceil(fin.x + fin.w + 30))), h: Math.min(1100, Math.max(t.h, Math.ceil(fin.y + fin.h + 30))) }));
+    changer(l => [...l, ...ajout]); setSel(ajout.map((_, j) => n + j)); setOutil('sel'); setMenu(null);
+    setMsg('');
   };
   const deposer = ev => { const t = ev.dataTransfer.getData('text/plain') || ''; if (!t.startsWith('verre:')) return; ev.preventDefault(); poserMateriel(t.slice(6), point(ev)); };
 
@@ -146,7 +161,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
     if (poignee && sel.length) {
       const e0 = l[sel[0]];
       if (poignee === 'rot') { const b = boite(e0); glis.current = { mode: 'rot', cx: b.x + b.w / 2, cy: b.y + b.h / 2, avant: l, orig: copie(e0) }; return; }
-      if (sel.length === 1 && e0.t === 'ligne') { glis.current = { mode: 'bout', h: poignee, x0: p.x, y0: p.y, avant: l, orig: copie(e0) }; return; }
+      if (sel.length === 1 && (e0.t === 'ligne' || e0.t === 'tuyau')) { glis.current = { mode: 'bout', h: poignee, x0: p.x, y0: p.y, avant: l, orig: copie(e0) }; return; }
       if (sel.length === 1 && e0.rot) { glis.current = { mode: 'poigneeRot', h: poignee, x0: p.x, y0: p.y, avant: l, orig: copie(e0), b0: boite(e0) }; return; }
       glis.current = { mode: 'poignee', h: poignee, x0: p.x, y0: p.y, avant: l, origs: sel.map(i => copie(l[i])), b0: boiteGroupe(sel.map(i => l[i]), false) };
       return;
@@ -173,7 +188,8 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
     if (l.length >= ELEMENTS_MAX) return;
     const x0 = aim(p.x), y0 = aim(p.y), base = { c: style.c, e: style.e, ...(style.p ? { p: 1 } : {}) };
     glis.current = { mode: 'creer', x0, y0, avant: l };
-    if (outil === 'ligne' || outil === 'fleche') setTemp({ t: 'ligne', ...base, x1: x0, y1: y0, x2: x0, y2: y0, ...(outil === 'fleche' ? { fl: 1 } : {}) });
+    if (outil === 'tuyau') setTemp({ t: 'tuyau', c: '#475569', e: style.e, r: '#e0f2fe', x1: x0, y1: y0, x2: x0, y2: y0, qx: x0, qy: y0 });
+    else if (outil === 'ligne' || outil === 'fleche') setTemp({ t: 'ligne', ...base, x1: x0, y1: y0, x2: x0, y2: y0, ...(outil === 'fleche' ? { fl: 1 } : {}) });
     else if (outil === 'trait') setTemp({ t: 'trait', ...base, pts: [p.x, p.y] });
     else setTemp({ t: outil, ...base, ...(style.r ? { r: style.r } : {}), x: x0, y: y0, w: 0, h: 0 });
   };
@@ -185,6 +201,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
         if (!t) return t;
         if (t.t === 'ligne') { let x2 = aim(p.x), y2 = aim(p.y); if (maj) { const a = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4), L = Math.hypot(dx, dy); x2 = g.x0 + L * Math.cos(a); y2 = g.y0 + L * Math.sin(a); } return { ...t, x2: Math.round(x2 * 10) / 10, y2: Math.round(y2 * 10) / 10 }; }
         if (t.t === 'trait') return { ...t, pts: [...t.pts, p.x, p.y] };
+        if (t.t === 'tuyau') { const x2 = aim(p.x), y2 = aim(p.y), L = Math.hypot(x2 - g.x0, y2 - g.y0); return { ...t, x2, y2, qx: (g.x0 + x2) / 2, qy: (g.y0 + y2) / 2 + L * 0.25 }; }   // le tuyau pend un peu
         let w = Math.abs(aim(p.x) - g.x0), h = Math.abs(aim(p.y) - g.y0); if (maj) w = h = Math.max(w, h);
         return { ...t, x: p.x < g.x0 ? g.x0 - w : g.x0, y: p.y < g.y0 ? g.y0 - h : g.y0, w, h };
       });
@@ -194,7 +211,11 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
     if (g.mode === 'bouger') {
       if (!g.bouge && Math.hypot(dx, dy) * z < 3) return;
       g.bouge = true;
-      const ddx = aim(g.b0.x + dx) - g.b0.x, ddy = aim(g.b0.y + dy) - g.b0.y;
+      let ddx = aim(g.b0.x + dx) - g.b0.x, ddy = aim(g.b0.y + dy) - g.b0.y;
+      if (g.origs.length === 1 && g.origs[0][1].t === 'verre' && !maj) {   // emboîtement : un point compatible d'un autre élément est tout près (Maj : sans emboîtement)
+        const [k0, o0] = g.origs[0], em = emboiter(deplacerEl(o0, ddx, ddy), elRef.current.filter((_, i) => i !== k0), 16 / Math.max(0.5, z));
+        if (em) { ddx += em.dx; ddy += em.dy; setAccroche({ x: em.x, y: em.y }); } else setAccroche(null);
+      }
       const m = new Map(g.origs.map(([k, o]) => [k, arrondir(deplacerEl(o, ddx, ddy))]));
       setEl(l => l.map((x, i) => m.get(i) || x));
       return;
@@ -208,7 +229,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
       const i0 = sel[0]; setEl(l => l.map((x, i) => (i === i0 ? { ...x, rot: a || undefined } : x)));
       return;
     }
-    if (g.mode === 'bout') { const o = g.orig, i0 = sel[0]; setEl(l => l.map((x, i) => (i === i0 ? arrondir(g.h === 'p1' ? { ...o, x1: aim(o.x1 + dx), y1: aim(o.y1 + dy) } : { ...o, x2: aim(o.x2 + dx), y2: aim(o.y2 + dy) }) : x))); return; }
+    if (g.mode === 'bout') { const o = g.orig, i0 = sel[0]; setEl(l => l.map((x, i) => (i === i0 ? arrondir(g.h === 'p1' ? { ...o, x1: aim(o.x1 + dx), y1: aim(o.y1 + dy) } : g.h === 'q' ? { ...o, qx: o.qx + dx, qy: o.qy + dy } : { ...o, x2: aim(o.x2 + dx), y2: aim(o.y2 + dy) }) : x))); return; }
     const garde = o => maj || ['verre', 'image'].includes(o.t);
     const nouvelleBoite = (b0, h, ldx, ldy, proportions) => {
       const b = { ...b0 };
@@ -239,11 +260,12 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
     }
   };
   const lacher = () => {
-    const g = glis.current; glis.current = null; if (!g) return;
+    const g = glis.current; glis.current = null; setAccroche(null); if (!g) return;
     if (g.mode === 'creer') {
       let t = temp; setTemp(null); if (!t) return;
       if (t.t === 'trait') { t = { ...t, pts: simplifier(t.pts, 1.5 / z) }; if (t.pts.length < 4) return; }
       else if (t.t === 'ligne') { if (Math.hypot(t.x2 - t.x1, t.y2 - t.y1) < 4) t = { ...t, x2: t.x1 + 120, y2: t.y1 }; }
+      else if (t.t === 'tuyau') { if (Math.hypot(t.x2 - t.x1, t.y2 - t.y1) < 4) t = { ...t, x2: t.x1 + 140, y2: t.y1, qx: t.x1 + 70, qy: t.y1 + 40 }; }
       else if (t.w < 4 || t.h < 4) t = { ...t, w: t.t === 'triangle' ? 100 : 120, h: t.t === 'rect' || t.t === 'arrondi' ? 70 : 90 };
       memoriser(g.avant);
       setEl(l => [...l, arrondir(t)]); setSel([elRef.current.length]);
@@ -291,14 +313,15 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
 
   // ── propriétés : appliquées aux éléments choisis, et retenues pour les suivants ──
   const poserStyle = p => {
-    setStyle(s => ({ ...s, ...p }));
+    if (!('ri' in p)) setStyle(s => ({ ...s, ...p }));
     if (!sel.length) return;
     changer(l => l.map((x, i) => {
       if (!sel.includes(i)) return x;
       const n = { ...x };
       for (const [k, v] of Object.entries(p)) {
         if (x.t === 'image' && k !== 'rot' && k !== 'fx') continue;
-        if (k === 'r' && ['ligne', 'trait', 'texte'].includes(n.t)) continue;
+        if (k === 'r' && ['ligne', 'trait', 'texte', 'tuyau'].includes(n.t)) continue;
+        if (k === 'ri') { if (n.t === 'tuyau' && v) n.r = v; continue; }
         if ((k === 'ts' || k === 'b' || k === 'ch') && n.t !== 'texte') continue;
         if (k === 'fl' && n.t !== 'ligne') continue;
         if (k === 'n' && !(n.t === 'verre' && VERRERIE[n.v].int)) continue;
@@ -356,10 +379,11 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
 
   // ── sélection affichée ──
   const hs = 9 / z;
-  const curseur = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', p1: 'move', p2: 'move', rot: 'grab' };
+  const curseur = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', p1: 'move', p2: 'move', q: 'move', rot: 'grab' };
   let contour = null, poignees = null, attache = null;
   if (choisis.length && !ecrit) {
     if (choisi && choisi.t === 'ligne') poignees = [['p1', choisi.x1, choisi.y1], ['p2', choisi.x2, choisi.y2]];
+    else if (choisi && choisi.t === 'tuyau') poignees = [['p1', choisi.x1, choisi.y1], ['p2', choisi.x2, choisi.y2], ['q', choisi.qx, choisi.qy]];
     else if (choisi && choisi.rot) {   // élément tourné : cadre et poignées tournés avec lui
       const b = boite(choisi), cx = b.x + b.w / 2, cy = b.y + b.h / 2, T = (x, y) => tourner(x, y, cx, cy, choisi.rot);
       contour = [T(b.x, b.y), T(b.x + b.w, b.y), T(b.x + b.w, b.y + b.h), T(b.x, b.y + b.h)].map(c => c.join(',')).join(' ');
@@ -385,7 +409,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
   const avecFond = choisis.length ? choisis.some(e => FORMES.includes(e.t)) : FORMES.includes(outil);
   const texte = choisis.find(e => e.t === 'texte') || (choisis.length ? null : outil === 'texte' ? style : null);
   const rotatifs = choisis.filter(e => ROTATIFS.includes(e.t));
-  const nomType = e => (e.t === 'verre' ? VERRERIE[e.v].nom : { ligne: e.fl ? 'Flèche' : 'Ligne', rect: 'Rectangle', arrondi: 'Rectangle arrondi', ellipse: 'Ellipse', triangle: 'Triangle', texte: 'Texte', trait: 'Tracé à main levée', image: 'Image' }[e.t]);
+  const nomType = e => (e.t === 'verre' ? VERRERIE[e.v].nom : { ligne: e.fl ? 'Flèche' : 'Ligne', rect: 'Rectangle', arrondi: 'Rectangle arrondi', ellipse: 'Ellipse', triangle: 'Triangle', texte: 'Texte', trait: 'Tracé à main levée', image: 'Image', tuyau: 'Tuyau' }[e.t]);
   const niveau = liquides.length ? Math.round(100 * (liquides[0].n ?? VERRERIE[liquides[0].v].n0)) : 0;
   const proprietes = <div className="ed-props" aria-label="Propriétés">
     <p className="ed-props-titre">{choisis.length ? (choisi ? nomType(choisi) : `${choisis.length} éléments`) : 'Style des prochains éléments'}</p>
@@ -399,6 +423,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
       <div className="ed-boutons">{EPAISSEURS.map(n => <button key={n} type="button" className={ref.e === n ? 'ed-on' : ''} onClick={() => poserStyle({ e: n })} title={`Épaisseur ${n}`} aria-label={`Épaisseur ${n}`}><svg width="24" height="14" aria-hidden="true"><path d="M3 7 H21" stroke="#111827" strokeWidth={n}/></svg></button>)}
         <button type="button" className={ref.p ? 'ed-on' : ''} onClick={() => poserStyle({ p: ref.p ? 0 : 1 })} title="Pointillés" aria-label="Pointillés"><svg width="24" height="14" aria-hidden="true"><path d="M3 7 H21" stroke="#111827" strokeWidth="2" strokeDasharray="4 3"/></svg></button></div>
     </section>}
+    {types.includes('tuyau') && <section><h4>Intérieur du tuyau</h4><Pastilles liste={FONDS.filter(f => f[1])} val={(choisis.find(e => e.t === 'tuyau') || {}).r || ''} nom="Couleur intérieure du tuyau" onChoix={r => poserStyle({ ri: r })}/></section>}
     {(types.includes('ligne') || (!choisis.length && (outil === 'ligne' || outil === 'fleche'))) && <section><h4>Pointes</h4><div className="ed-boutons">{[[0, '—'], [1, '→'], [2, '↔']].map(([v, t]) => <button key={v} type="button" className={((choisis.find(e => e.t === 'ligne') || {}).fl || 0) === v ? 'ed-on' : ''} onClick={() => poserStyle({ fl: v })} title={['sans pointe', 'flèche au bout', 'flèches aux deux bouts'][v]}>{t}</button>)}</div></section>}
     {avecFond && <section><h4>Remplissage</h4><Pastilles liste={FONDS} val={(choisis.find(e => FORMES.includes(e.t)) || style).r || ''} nom="Remplissage" onChoix={r => poserStyle({ r })}/></section>}
     {texte && <section><h4>Texte</h4>
@@ -439,6 +464,11 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
             <button type="button" className="ed-bt ed-bt-txt" onClick={() => setMenu(m => (m === 'verre' ? null : 'verre'))} aria-expanded={menu === 'verre'} title="Matériel de laboratoire" data-outil="verre">Matériel ▾</button>
             {menu === 'verre' && <div className="ed-pan ed-pan-biblio"><Bibliotheque onPoser={k => poserMateriel(k)} actif={dernier}/></div>}
           </span>
+          <span className="ed-menu">
+            <button type="button" className="ed-bt ed-bt-txt" onClick={() => setMenu(m => (m === 'montages' ? null : 'montages'))} aria-expanded={menu === 'montages'} title="Montages tout faits, à compléter" data-montages>Montages ▾</button>
+            {menu === 'montages' && <div className="ed-pan ed-liste">{MONTAGES.map(([k, nom]) => <button key={k} type="button" onClick={() => poserMontage(k)} data-montage={k}>{nom}</button>)}
+              <p className="ed-astuce" style={{ maxWidth: 230 }}>Le montage arrive tout sélectionné : déplacez-le d’un bloc, puis modifiez les pièces et les légendes une par une.</p></div>}
+          </span>
           <button type="button" className="ed-bt ed-bt-txt" onClick={() => fichier.current && fichier.current.click()} disabled={nbImages >= IMAGES_MAX} title={nbImages >= IMAGES_MAX ? `${IMAGES_MAX} images au plus par dessin` : 'Importer une image (photo du montage, capture…), réduite automatiquement'} data-dessin-image><Pic n="image"/> Image</button>
           <input ref={fichier} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={importer} aria-label="Choisir une image à mettre dans le dessin"/>
           <span className="ed-sep"/>
@@ -463,7 +493,9 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
                 {attache && poignees && poignees.filter(q => q[0] === 'rot').map(([, x, y]) => <line key="l" x1={attache[0]} y1={attache[1]} x2={x} y2={y} stroke="#1a73e8" strokeWidth={1 / z} pointerEvents="none"/>)}
                 {poignees && poignees.map(([k, x, y]) => (k === 'rot'
                   ? <circle key={k} data-poignee="rot" cx={x} cy={y} r={hs * 0.7} fill="#1a73e8" stroke="#fff" strokeWidth={1.5 / z} style={{ cursor: curseur.rot }}><title>Tourner (Maj : par 15°)</title></circle>
+                  : k === 'q' ? <circle key={k} data-poignee="q" cx={x} cy={y} r={hs * 0.65} fill="#fff" stroke="#1a73e8" strokeWidth={2 / z} style={{ cursor: 'move' }}><title>Courber le tuyau</title></circle>
                   : <rect key={k} data-poignee={k} x={x - hs / 2} y={y - hs / 2} width={hs} height={hs} fill="#fff" stroke="#1a73e8" strokeWidth={1.5 / z} style={{ cursor: curseur[k] }}/>))}
+                {accroche && <circle cx={accroche.x} cy={accroche.y} r={9 / z} fill="rgba(22,163,74,.25)" stroke="#16a34a" strokeWidth={2 / z} pointerEvents="none"/>}
                 {cadre && <rect x={cadre.x} y={cadre.y} width={cadre.w} height={cadre.h} fill="rgba(26,115,232,.08)" stroke="#1a73e8" strokeWidth={1 / z} strokeDasharray={`${4 / z} ${3 / z}`} pointerEvents="none"/>}
               </svg>
               {ecrit && ecritEl && (() => { const b = boiteTexte({ ...ecritEl, txt: ecrit.txt || ' ' }); return <textarea ref={zoneTexte} className="ed-texte" value={ecrit.txt} aria-label="Texte du dessin"

@@ -7,6 +7,7 @@
 //    { t:'texte', x, y, txt, ts, b }              ts : taille du texte, b : gras ; plusieurs lignes séparées par \n ; (x, y) = coin haut-gauche
 //    { t:'trait', pts:[x0, y0, x1, y1, …] }       tracé à main levée
 //    { t:'verre', v, x, y, w, h }                 verrerie et matériel de laboratoire (clés de VERRERIE)
+//    { t:'tuyau', x1, y1, x2, y2, qx, qy }        tuyau souple (courbe de Bézier passant près du point de contrôle q) ; r : couleur intérieure
 //    { t:'image', src, x, y, w, h }               image importée (JPEG/PNG en data:, réduite sur l'appareil ; IMAGES_MAX au plus)
 //  Style commun : c (couleur du trait / du texte), e (épaisseur), r (remplissage ; pour la verrerie : couleur de la solution), p (pointillés).
 //  Sécurité : le dessin d'un élève est affiché chez d'autres ; tout est re-contrôlé (nombres bornés, couleurs #rrggbb, texte échappé)
@@ -15,7 +16,7 @@
 export const DESSIN_W_MAX = 1600, DESSIN_H_MAX = 1200, ELEMENTS_MAX = 300, POINTS_MAX = 6000, TEXTE_MAX = 300;
 export const IMAGES_MAX = 3, IMAGE_DESSIN_MAX = 40000;   // images importées dans un dessin : 3 au plus, réduites à ~40 000 caractères chacune
 const RE_IMAGE = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
-export const TYPES_DESSIN = ['ligne', 'rect', 'arrondi', 'ellipse', 'triangle', 'texte', 'trait', 'verre', 'image'];
+export const TYPES_DESSIN = ['ligne', 'rect', 'arrondi', 'ellipse', 'triangle', 'texte', 'trait', 'verre', 'image', 'tuyau'];
 
 // Matériel de laboratoire (dessins propres au site) : contour dans une boîte 100 × 100, étiré à la taille de l'élément (ratio = largeur / hauteur).
 //  int + ny + n0 : intérieur rempli par un liquide jusqu'au niveau n (0 à 1, n0 par défaut), entre ny[0] (haut) et ny[1] (bas) ;
@@ -33,6 +34,12 @@ export const VERRERIE = {
   ballon: { cat: 'recipients', hauteur: 170, nom: 'Ballon à fond rond', ratio: 0.72,
     contour: 'M40 2 L60 2 M43 2 L43 34 C18 39 5 55 5 70 C5 88 25 99 50 99 C75 99 95 88 95 70 C95 55 82 39 57 34 L57 2',
     int: 'M43 4 L57 4 L57 34 C82 39 95 55 95 70 C95 88 75 99 50 99 C25 99 5 88 5 70 C5 55 18 39 43 34 Z', ny: [4, 99], n0: 0.35 },
+  bicol: { cat: 'recipients', hauteur: 175, nom: 'Ballon bicol', ratio: 0.82,
+    contour: 'M34 2 L52 2 M36 2 L36 34 C16 40 5 55 5 70 C5 88 25 99 48 99 C72 99 92 88 92 70 C92 58 87 49 78 43 L93 16 M50 2 L50 34 C56 35 60 37 64 39 L80 10 M78 9 L96 18',
+    int: 'M36 4 L50 4 L50 34 C56 35 60 37 64 39 L80 10 L93 16 L78 43 C87 49 92 58 92 70 C92 88 72 99 48 99 C25 99 5 88 5 70 C5 55 16 40 36 34 Z', ny: [4, 99], n0: 0.35 },
+  tricol: { cat: 'recipients', hauteur: 175, nom: 'Ballon tricol', ratio: 0.95,
+    contour: 'M41 2 L59 2 M43 2 L43 34 C38 35 35 36 32 38 L18 10 M57 2 L57 34 C62 35 65 36 68 38 L82 10 M4 18 L20 9 M80 9 L96 18 M6 17 L22 44 C12 51 6 60 6 70 C6 88 26 99 50 99 C74 99 94 88 94 70 C94 60 88 51 78 44 L94 17',
+    int: 'M43 4 L57 4 L57 34 C62 35 65 36 68 38 L82 10 L94 17 L78 44 C88 51 94 60 94 70 C94 88 74 99 50 99 C26 99 6 88 6 70 C6 60 12 51 22 44 L6 17 L18 10 L32 38 C35 36 38 35 43 34 Z', ny: [4, 99], n0: 0.35 },
   cristallisoir: { cat: 'recipients', hauteur: 70, nom: 'Cristallisoir', ratio: 2.1,
     contour: 'M2 6 L6 8 L6 88 Q6 96 14 96 L86 96 Q94 96 94 88 L94 8 L98 6',
     int: 'M6 8 L94 8 L94 88 Q94 96 86 96 L14 96 Q6 96 6 88 Z', ny: [8, 96], n0: 0.5 },
@@ -119,6 +126,49 @@ export const VERRERIE = {
   tubeCoude: { cat: 'accessoires', hauteur: 120, nom: 'Tube coudé', ratio: 1,
     contour: 'M44 100 L44 22 Q44 4 62 4 L100 4 M56 100 L56 24 Q56 16 64 16 L100 16' },
 };
+// Points d'emboîtement de chaque élément (boîte 100 × 100) : quand on approche un élément d'un autre, deux points compatibles se rejoignent.
+//  col (ouverture) ↔ pointe (bout qui entre dans une ouverture) ou bouchon ; fond (dessous) ↔ plateau (dessus d'un support) ; tenue (endroit tenu) ↔ pince.
+export const ANCRES = {
+  becher: [['col', 50, 8], ['fond', 50, 96]], erlenmeyer: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22]],
+  ballon: [['col', 50, 2], ['fond', 50, 99], ['tenue', 50, 16]], bicol: [['col', 43, 2], ['col', 87, 13], ['fond', 48, 99], ['tenue', 43, 18]],
+  tricol: [['col', 50, 2], ['col', 12, 13], ['col', 88, 13], ['fond', 50, 99], ['tenue', 50, 18]],
+  cristallisoir: [['fond', 50, 96]], capsule: [['fond', 50, 96]], verreMontre: [['fond', 50, 74]],
+  tube: [['col', 50, 3], ['fond', 50, 98], ['tenue', 50, 25]], pissette: [['fond', 50, 98]],
+  fiole: [['col', 50, 2], ['fond', 50, 96], ['tenue', 50, 15]], pipette: [['pointe', 50, 99], ['tenue', 50, 12]],
+  burette: [['pointe', 50, 99], ['tenue', 50, 40], ['col', 50, 1]], eprouvette: [['col', 50, 4], ['fond', 50, 96]],
+  entonnoir: [['pointe', 50, 99], ['col', 50, 4], ['tenue', 50, 70]], ampoule: [['pointe', 50, 99], ['col', 50, 1], ['tenue', 50, 10]],
+  buchner: [['pointe', 50, 99], ['col', 50, 4]], fioleVide: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22]],
+  chauffeBallon: [['plateau', 50, 80], ['fond', 50, 99]], bunsen: [['fond', 50, 99]],
+  refrigerant: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]], vigreux: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]],
+  coude: [['pointe', 50, 100], ['pointe', 100, 38], ['col', 50, 0]], potence: [['pince', 64, 24], ['plateau', 64, 92]],
+  pince: [['pince', 88, 50]], agitateur: [['plateau', 50, 4], ['fond', 50, 98]], barreau: [['fond', 50, 94]],
+  thermometre: [['pointe', 50, 99], ['tenue', 50, 30]], electrode: [['pointe', 50, 99], ['tenue', 50, 25]],
+  phmetre: [['fond', 50, 96]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
+  tubeCoude: [['pointe', 50, 100], ['pointe', 100, 10]],
+};
+export const PAIRES = { col: ['pointe', 'bouchon'], pointe: ['col'], bouchon: ['col'], fond: ['plateau'], plateau: ['fond'], tenue: ['pince'], pince: ['tenue'] };
+// Points d'emboîtement d'un élément du dessin, en coordonnées du dessin (rotation et miroir compris)
+export function ancresMonde(e) {
+  if (e.t !== 'verre' || !ANCRES[e.v]) return [];
+  const cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = (e.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return ANCRES[e.v].map(([k, ax, ay]) => {
+    let x = e.x + (e.fx ? 100 - ax : ax) / 100 * e.w, y = e.y + ay / 100 * e.h;
+    const dx = x - cx, dy = y - cy; x = cx + dx * c - dy * s; y = cy + dx * s + dy * c;
+    return { k, x, y };
+  });
+}
+// Décalage qui emboîte l'élément e (en cours de déplacement) sur l'un des autres, si deux points compatibles sont à moins de « seuil » ; sinon null
+export function emboiter(e, autres, seuil) {
+  let mieux = null;
+  const miennes = ancresMonde(e);
+  for (const o of autres) for (const b of ancresMonde(o)) for (const m of miennes) {
+    if (!(PAIRES[m.k] || []).includes(b.k)) continue;
+    const ent = m.k === 'pointe' && b.k === 'col' ? Math.min(12, o.h * 0.08) : 0;   // une pointe entre un peu dans l'ouverture
+    const dx = b.x - m.x, dy = b.y + ent - m.y, d = Math.hypot(dx, dy);
+    if (d < seuil && (!mieux || d < mieux.d)) mieux = { dx, dy, d, x: b.x, y: b.y };
+  }
+  return mieux;
+}
 const num = (v, min, max, def = 0) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.min(max, Math.max(min, n)) * 10) / 10 : def; };
 function couleur(v) {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v || '').trim());
@@ -134,6 +184,7 @@ function elementSur(x, W, H) {
   if (x.p) o.p = 1;
   const r = couleur(x.r); if (r) o.r = r;
   if (x.t === 'ligne') { Object.assign(o, { x1: bx(x.x1), y1: by(x.y1), x2: bx(x.x2), y2: by(x.y2) }); if ([1, 2].includes(Number(x.fl))) o.fl = Number(x.fl); delete o.r; return o; }
+  if (x.t === 'tuyau') { Object.assign(o, { x1: bx(x.x1), y1: by(x.y1), x2: bx(x.x2), y2: by(x.y2), qx: bx(x.qx), qy: by(x.qy) }); delete o.p; return o; }
   if (x.t === 'trait') {
     const pts = (Array.isArray(x.pts) ? x.pts : []).slice(0, POINTS_MAX).map((v, i) => (i % 2 ? by(v) : bx(v)));
     if (pts.length < 4) return null;
@@ -172,8 +223,16 @@ export function pointeFleche(x1, y1, x2, y2, e) {
 // Largeur approchée d'un texte (pour la boîte de sélection et la taille du dessin)
 export const boiteTexte = x => { const lignes = String(x.txt).split('\n'); return { x: x.x, y: x.y, w: Math.max(...lignes.map(l => l.length)) * x.ts * 0.56 + 2, h: lignes.length * x.ts * 1.25 }; };
 // Boîte englobante d'un élément
+// Tuyau : courbe de Bézier quadratique dont le point de contrôle C est tel que la courbe passe par q à mi-parcours (C = 2q − (p1 + p2)/2)
+export const controleTuyau = x => [2 * x.qx - (x.x1 + x.x2) / 2, 2 * x.qy - (x.y1 + x.y2) / 2];
+export function pointsTuyau(x, n = 24) {
+  const [cx, cy] = controleTuyau(x), P = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; P.push([u * u * x.x1 + 2 * u * t * cx + t * t * x.x2, u * u * x.y1 + 2 * u * t * cy + t * t * x.y2]); }
+  return P;
+}
 export function boite(x) {
   if (x.t === 'ligne') return { x: Math.min(x.x1, x.x2), y: Math.min(x.y1, x.y2), w: Math.abs(x.x2 - x.x1), h: Math.abs(x.y2 - x.y1) };
+  if (x.t === 'tuyau') { const P = pointsTuyau(x, 16), xs = P.map(p => p[0]), ys = P.map(p => p[1]); const a = Math.min(...xs), b = Math.min(...ys); return { x: a, y: b, w: Math.max(...xs) - a, h: Math.max(...ys) - b }; }
   if (x.t === 'trait') { const xs = x.pts.filter((_, i) => i % 2 === 0), ys = x.pts.filter((_, i) => i % 2 === 1); const a = Math.min(...xs), b = Math.min(...ys); return { x: a, y: b, w: Math.max(...xs) - a, h: Math.max(...ys) - b }; }
   if (x.t === 'texte') return boiteTexte(x);
   return { x: x.x, y: x.y, w: x.w, h: x.h };
@@ -214,6 +273,10 @@ function elementSvg0(x, id) {
   const trait = `stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round"${x.p ? ` stroke-dasharray="${r1(x.e * 3)} ${r1(x.e * 2.5)}"` : ''}`;
   const fond = x.r ? `fill="${x.r}"` : 'fill="none"';
   switch (x.t) {
+    case 'tuyau': {
+      const [cx, cy] = controleTuyau(x), d = `M${x.x1} ${x.y1} Q${r1(cx)} ${r1(cy)} ${x.x2} ${x.y2}`;
+      return `<path d="${d}" fill="none" stroke="${x.c}" stroke-width="${r1(x.e * 2 + 5)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${x.r || '#ffffff'}" stroke-width="${r1(x.e * 2 + 1)}" stroke-linecap="round"/>`;
+    }
     case 'ligne': {
       let s = `<line x1="${x.x1}" y1="${x.y1}" x2="${x.x2}" y2="${x.y2}" ${trait}/>`;
       if (x.fl) s += `<polygon points="${pointeFleche(x.x1, x.y1, x.x2, x.y2, x.e)}" fill="${x.c}"/>`;
