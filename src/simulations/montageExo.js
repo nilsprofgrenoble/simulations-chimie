@@ -8,7 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 import { VERRERIE, ancresMonde, elementSvg } from './texteDessin.js';
 
-export const LARG = 800, HAUT = 640, BANC = 594;      // zone de travail ; BANC : dessus de la paillasse
+export const LARG = 640, HAUT = 600, BANC = 556;      // zone de travail ; BANC : dessus de la paillasse
 export const TAILLES = {
   ballon: 122, bicol: 124, tricol: 128, becher: 108, erlenmeyer: 110, chauffeBallon: 82, bunsen: 120, elevateur: 44,
   refrigerant: 228, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
@@ -327,7 +327,9 @@ export function retirer(pieces, uid) {
 export function placeLibre(pieces, p) {
   const aFond = ancres(p).some(a => a.k === 'fond');
   const occupe = pieces.map(boitePiece);
-  for (let x = 16; x < LARG - p.w - 10; x += 14) {
+  const xs = []; for (let x = 16; x < LARG - p.w - 10; x += 14) xs.push(x);
+  xs.sort((a, b) => Math.abs(a + p.w / 2 - LARG * 0.42) - Math.abs(b + p.w / 2 - LARG * 0.42));   // au milieu d'abord
+  for (const x of xs) {
     const q = aFond ? { ...p, x, y: BANC - p.h * (ancres(p).find(a => a.k === 'fond').y - p.y) / p.h } : { ...p, x, y: Math.max(16, BANC * 0.42 - p.h / 2) };
     const b = boitePiece(q);
     if (!occupe.some(o => o.x < b.x + b.w + 6 && b.x < o.x + o.w + 6 && o.y < b.y + b.h && b.y < o.y + o.h)) return aFond ? { ...q, liens: [{ h: 'banc', a: ancres(p).find(a => a.k === 'fond').n, b: 0 }] } : q;

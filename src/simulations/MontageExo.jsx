@@ -155,7 +155,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
         })}
       </div>
       <div className="mx-cadre">
-        <svg ref={svg} className="mx-svg sans-zoom" viewBox={`0 0 ${LARG} ${HAUT}`} role="img" aria-label="Paillasse : montage en cours"
+        <svg ref={svg} className="mx-svg mx-tactile sans-zoom" viewBox={`0 0 ${LARG} ${HAUT}`} role="img" aria-label="Paillasse : montage en cours"
           onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin} onPointerDown={ev => { if (ev.target === svg.current || ev.target.dataset.fond) setSel(null); }}>
           <Decor uid={uid}/>
           <rect data-fond="1" x="0" y="0" width={LARG} height={HAUT} fill="transparent"/>
@@ -164,7 +164,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
             <g key={p.uid} data-uid={p.uid} data-v={p.v} className={`mx-el${sel === p.uid ? ' mx-sel' : ''}${pose === p.uid ? ' mx-pose' : ''}`}
               filter={rouges.has(p.uid) ? `url(#${uid}rouge)` : `url(#${uid}ombre)`} onPointerDown={ev => debut(ev, p.uid)}>
               <g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>
-              {!estTuyau(p) && (() => { const b = boitePiece(p); return <rect className="mx-zone" x={b.x - 4} y={b.y - 4} width={b.w + 8} height={b.h + 8} rx="6"/>; })()}
+              {!estTuyau(p) && (() => { const b = boitePiece(p); const m = Math.max(5, 16 - Math.min(b.w, b.h) / 3); return <rect className="mx-zone" x={b.x - m} y={b.y - m} width={b.w + 2 * m} height={b.h + 2 * m} rx="6"/>; })()}
               {estTuyau(p) && <Bout p={p}/>}
             </g>
           ))}
