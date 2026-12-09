@@ -26,6 +26,8 @@
   button:disabled { opacity: .45; cursor: default; }
   .rangee { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .rangee input { flex: 1; min-width: 0; width: auto; }
+  .cases label { display: flex; align-items: center; gap: 8px; margin: 4px 0; color: var(--texte); font-size: .95rem; cursor: pointer; }
+  .cases i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; }
   .touches button { min-width: 42px; font-weight: 600; }
   .etat { margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: .9rem; background: #eef2f6; }
   .etat.ok { background: #e3f4e6; color: #1d5e2a; }
@@ -86,8 +88,8 @@
     <select id="essai"></select>
     <label for="axeX">En abscisse</label>
     <select id="axeX"></select>
-    <label for="axeY">En ordonnée</label>
-    <select id="axeY"></select>
+    <label>En ordonnée (une ou plusieurs courbes)</label>
+    <div id="axeY" class="cases"></div>
     <label for="titres">Noms des colonnes (séparés par ;)</label>
     <input type="text" id="titres" placeholder="ex. : V (mL);E (V)">
 
@@ -112,7 +114,7 @@
     </details>
     <details>
       <summary>Ce que le programme Arduino doit envoyer</summary>
-      <p>Une ligne par mesure, contenant <strong>uniquement des nombres</strong>, séparés par une tabulation, un point-virgule ou une espace. La virgule décimale est acceptée. Par exemple :</p>
+      <p>Une ligne par mesure, contenant <strong>uniquement des nombres</strong>, séparés par une tabulation, un point-virgule, une espace, ou une virgule si les nombres ont un point décimal (format du traceur série : <code>33.50,32.45</code>). La virgule décimale est acceptée avec les autres séparateurs. Une première colonne qui augmente (temps, volume) est prise comme abscisse ; sinon, c'est le temps de réception. Par exemple :</p>
 <pre>afficher(volume_verse, 3);
 Serial.print("\t");
 afficher(tension_electrode, 3);
@@ -159,8 +161,14 @@ function afficherMessages() { const m = $('message'); m.innerHTML = ''; for (con
 const CHAMP = /^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?$/;
 function lire(ligne) {
   const avecSep = /[;\t]/.test(ligne);
-  const champs = ligne.trim().split(avecSep ? /\s*[;\t]\s*/ : /\s+/);
-  if (champs.length && champs.every(c => CHAMP.test(c))) return { v: champs.map(c => Number(c.replace(',', '.'))) };
+  // sans « ; » ni tabulation : la virgule sépare les nombres s'il y a déjà des points décimaux
+  // (« 33.50,32.45 », format du traceur série d'Arduino) ou plusieurs virgules ; sinon c'est une virgule décimale (« 0,25 »)
+  const virguleSep = !avecSep && (ligne.includes('.') || (ligne.match(/,/g) || []).length >= 2);
+  const champs = ligne.trim().split(avecSep ? /\s*[;\t]\s*/ : virguleSep ? /\s*,\s*|\s+/ : /\s+/);
+  if (champs.length && champs.every(c => CHAMP.test(c))) return { v: champs.map(c => Number(avecSep ? c.replace(',', '.') : c.replace(',', '.'))) };
+  // format « nom:valeur » du traceur série d'Arduino : « T:32.45,Consigne:33.50 »
+  const paires = ligne.trim().split(/\s*[,;\t]\s*|\s+(?=[^\s:]+:)/).map(c => c.match(/^([^:]+):\s*([-+]?[\d.,]+(?:[eE][-+]?\d+)?)$/));
+  if (paires.length && paires.every(m => m && CHAMP.test(m[2]))) return { v: paires.map(m => Number(m[2].replace(',', '.'))), noms: paires.map(m => m[1].trim()) };
   // ligne de titres : « V (mL);E (V) »
   if (avecSep && champs.length >= 2 && champs.every(c => /[A-Za-zÀ-ÿ]/.test(c))) return { titres: champs };
   return { texte: true };
@@ -179,7 +187,9 @@ function ajouterLigne(texte) {
       majEssais();
     }
     essaiCourant().lignes.push({ t: (performance.now() - t0) / 1000, v: r.v });
+    if (r.noms && $('titres').value.trim() === '') $('titres').value = r.noms.join(';');
     if (r.v.length > nbCol) { nbCol = r.v.length; majColonnes(); }
+    else if (!choixManuel && essaiCourant().lignes.length <= 6) majColonnes();
   } else if (r.titres && $('titres').value.trim() === '') {
     $('titres').value = r.titres.join(';'); majColonnes(); classe = 'texte';
   } else {
@@ -206,16 +216,37 @@ function compter() {
 function nomCol(i) { const t = $('titres').value.split(';').map(s => s.trim()); return t[i] ? t[i] : 'Colonne ' + (i + 1); }
 
 let choixManuel = false, essaiManuel = false;
+let ySel = new Set();
+// abscisse par défaut : la 1re colonne si elle augmente (temps, volume…), sinon le temps de réception
+function defautX() {
+  if (nbCol < 2) return 't';
+  const l = essais.length ? essaiCourant().lignes.slice(0, 6).map(r => r.v[0]) : [];
+  if (l.length < 2) return '0';
+  return l.every((x, i) => !i || x >= l[i - 1]) && l[l.length - 1] > l[0] ? '0' : 't';
+}
 function majColonnes() {
   const X = $('axeX'), Y = $('axeY');
-  const ancX = X.value, ancY = Y.value;
+  const ancX = X.value;
   const opts = [['t', 'Temps depuis le début de l’essai (s)'], ['n', 'Numéro de la mesure']];
   for (let i = 0; i < nbCol; i++) opts.push([String(i), nomCol(i)]);
-  X.innerHTML = ''; Y.innerHTML = '';
-  for (const [v, txt] of opts) { X.add(new Option(txt, v)); if (v !== 't' && v !== 'n') Y.add(new Option(txt, v)); }
-  const defX = nbCol >= 2 ? '0' : 't', defY = nbCol >= 2 ? '1' : '0';
-  const garde = (sel, anc, def) => { sel.value = (choixManuel && [...sel.options].some(o => o.value === anc)) ? anc : def; };
-  garde(X, ancX, defX); garde(Y, ancY, defY);
+  X.innerHTML = '';
+  for (const [v, txt] of opts) X.add(new Option(txt, v));
+  X.value = (choixManuel && [...X.options].some(o => o.value === ancX)) ? ancX : defautX();
+  if (!choixManuel) {
+    // par défaut : toutes les colonnes sauf l'abscisse et les états « 0/1 » (relais), qui écraseraient l'échelle
+    ySel = new Set();
+    for (let i = 0; i < nbCol; i++) if (String(i) !== X.value && !/0\s*\/\s*1/.test(nomCol(i))) ySel.add(i);
+    if (!ySel.size && nbCol) ySel.add(nbCol - 1);
+  }
+  Y.innerHTML = '';
+  for (let i = 0; i < nbCol; i++) {
+    const l = document.createElement('label'), c = document.createElement('input');
+    c.type = 'checkbox'; c.checked = ySel.has(i);
+    c.onchange = () => { choixManuel = true; if (c.checked) ySel.add(i); else ySel.delete(i); demanderTrace(); };
+    const pastille = document.createElement('i'); pastille.dataset.col = i;
+    l.append(c, pastille, document.createTextNode(nomCol(i))); Y.appendChild(l);
+  }
+  if (!nbCol) Y.textContent = 'Les colonnes apparaîtront à la première mesure.';
 }
 function majEssais() {
   const S = $('essai'), anc = S.value;
@@ -226,7 +257,7 @@ function majEssais() {
   S.value = (essaiManuel && [...S.options].some(o => o.value === anc)) ? anc : String(Math.max(0, essais.length - 1));
 }
 majColonnes(); majEssais();
-$('axeX').onchange = $('axeY').onchange = () => { choixManuel = true; demanderTrace(); };
+$('axeX').onchange = () => { choixManuel = true; demanderTrace(); };
 $('essai').onchange = () => { essaiManuel = $('essai').value !== String(essais.length - 1); demanderTrace(); };
 $('titres').oninput = () => { majColonnes(); demanderTrace(); };
 
@@ -344,7 +375,7 @@ $('effacer').onclick = () => {
     setTimeout(() => { $('effacer').textContent = 'Tout effacer'; }, 3000); return;
   }
   effacerArme = 0; $('effacer').textContent = 'Tout effacer';
-  essais = []; nbCol = 0; nouvelEssai = true; choixManuel = false; essaiManuel = false;
+  essais = []; nbCol = 0; nouvelEssai = true; choixManuel = false; essaiManuel = false; ySel = new Set();
   $('brut').innerHTML = ''; messages = []; afficherMessages(); compter(); majColonnes(); majEssais(); demanderTrace();
 };
 
@@ -370,15 +401,23 @@ function tracer() {
   const W = r.width, H = r.height, g = 62, d = 18, h = 16, b = 46;
   ctx.clearRect(0, 0, W, H);
   ctx.font = '13px system-ui, Arial'; ctx.fillStyle = '#5b6675';
-  const cx = $('axeX').value, cy = $('axeY').value;
-  const series = essaisAffiches().map(([k, e]) => [k, e.lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, cy)]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y))]).filter(([, p]) => p.length);
-  $('legende').innerHTML = series.length > 1 ? series.map(([k]) => `<span><i style="background:${COULEURS[k % COULEURS.length]}"></i>Essai ${k + 1}</span>`).join('') : '';
+  const cx = $('axeX').value, cols = [...ySel].filter(i => i < nbCol).sort((a, b) => a - b);
+  const choix = essaisAffiches(), plusieursEssais = choix.length > 1;
+  // couleur : une par colonne si un seul essai, une par essai si une seule colonne, sinon une par couple
+  const couleur = (k, j) => COULEURS[(plusieursEssais ? (cols.length > 1 ? k * cols.length + j : k) : j) % COULEURS.length];
+  const series = [];
+  for (const [k, e] of choix) cols.forEach((col, j) => {
+    const pts = e.lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, String(col))]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+    if (pts.length) series.push({ pts, coul: couleur(k, j), nom: (cols.length > 1 ? nomCol(col) : '') + (plusieursEssais ? (cols.length > 1 ? ' · ' : '') + 'essai ' + (k + 1) : '') });
+  });
+  document.querySelectorAll('#axeY i').forEach(p => { const j = cols.indexOf(Number(p.dataset.col)); p.style.background = j >= 0 && !plusieursEssais ? couleur(0, j) : 'transparent'; });
+  $('legende').innerHTML = series.length > 1 ? series.map(sr => `<span><i style="background:${sr.coul}"></i>${sr.nom.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</span>`).join('') : '';
   if (!series.length) {
     ctx.textAlign = 'center';
     ctx.fillText(pris ? 'Connectez la carte et lancez une acquisition : la courbe se tracera ici.' : 'Connexion directe impossible avec ce navigateur.', W / 2, H / 2);
     return;
   }
-  const tous = series.flatMap(([, p]) => p), xs = tous.map(p => p[0]), ys = tous.map(p => p[1]);
+  const tous = series.flatMap(sr => sr.pts), xs = tous.map(p => p[0]), ys = tous.map(p => p[1]);
   const gx = graduations(Math.min(...xs), Math.max(...xs), Math.max(3, Math.floor((W - g - d) / 90)));
   const gy = graduations(Math.min(...ys), Math.max(...ys), Math.max(3, Math.floor((H - h - b) / 50)));
   const X = x => g + (x - gx.min) / (gx.max - gx.min) * (W - g - d);
@@ -392,9 +431,8 @@ function tracer() {
   ctx.fillStyle = '#1c2430'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   ctx.fillText($('axeX').selectedOptions[0]?.text || '', g + (W - g - d) / 2, H - 4);
   ctx.save(); ctx.translate(14, h + (H - h - b) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle';
-  ctx.fillText($('axeY').selectedOptions[0]?.text || '', 0, 0); ctx.restore();
-  for (const [k, pts] of series) {
-    const coul = COULEURS[k % COULEURS.length];
+  ctx.fillText(cols.map(nomCol).join(' ; '), 0, 0); ctx.restore();
+  for (const { pts, coul } of series) {
     ctx.strokeStyle = coul; ctx.lineWidth = 1.5; ctx.beginPath();
     pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
     if (pts.length <= 400) { ctx.fillStyle = coul; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Y(y), 2.6, 0, 2 * Math.PI); ctx.fill(); } }
