@@ -113,3 +113,12 @@ body.tx-redim-en-cours, body.tx-redim-en-cours * { cursor: col-resize !important
 .tx-racine:not(.mo-plein) > .tx-inserer { max-height: min(52vh, 520px); max-height: min(52dvh, 520px); overflow: auto; }
 .tx-inserer > .gr-ligne-btn:last-child { position: sticky; bottom: -8px; background: #f8fafc; padding: 6px 0; margin-bottom: -8px; z-index: 1; }
 .tx-grille .gr-in { min-height: 0; height: 28px; padding: 2px 6px; box-sizing: border-box; }
+
+/* image redimensionnable : poignée au coin bas-droit (au survol), la hauteur suit la largeur */
+.tx-img-cadre { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+.tx-img-poignee { position: absolute; right: -6px; bottom: -6px; width: 14px; height: 14px; border-radius: 3px; background: #0b4f94; border: 2px solid #fff; box-shadow: 0 0 0 1px #0b4f94; cursor: nwse-resize; opacity: 0; transition: opacity .15s; touch-action: none; }
+.tx-fig:hover .tx-img-poignee, .tx-img-poignee:focus { opacity: 1; }
+@media (pointer: coarse) { .tx-img-poignee { opacity: .85; width: 20px; height: 20px; right: -9px; bottom: -9px; } }
+.tx-lecture .tx-img-poignee { display: none; }
+body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -webkit-user-select: none; user-select: none; }
+@media print { .tx-img-poignee { display: none; } }

@@ -45,6 +45,7 @@ const fM = figSure({ k: 'tab', rows: [['a', 'b']], w: [50], fs: 13, ca: 'cx', bo
 ok(!fM.w && !fM.fs && !fM.ca && !fM.bo && !fM.st, 'figSure : présentation invalide ignorée (le tableau reste)');
 const hP = versHtml({ ordre: ['t'], b: { t: { t: 'fig', f: { k: 'tab', rows: [['a', 'b'], ['1', '2']], ent: true, w: [80, 40], fs: 10, ca: 'cd', st: { '1,0': { b: 1 } } } } } });
 ok(hP.includes('<table class="fig" style="width:100%;table-layout:fixed;font-size:10pt"><colgroup><col style="width:66.67%"><col style="width:33.33%"></colgroup>') && hP.includes('<td style="text-align:center;font-weight:700">1</td>') && hP.includes('<th style="text-align:right">b</th>'), 'versHtml : largeurs ramenées à 100 %, taille, alignement et gras imprimés');
+ok(figSure({ k: 'photo', src: PIX, lw: 45.26 }).lw === 45.3 && !('lw' in figSure({ k: 'photo', src: PIX, lw: 300 })) && versHtml({ ordre: ['p'], b: { p: { t: 'fig', f: { k: 'photo', src: PIX, lw: 40 } } } }).includes('style="width:40%;max-width:100%"'), 'image : largeur réglée gardée (10 à 100 %), imprimée');
 // saut de page : gardé par assainirDoc, imprimé comme une coupure de page ; identifiants de blocs pour repérer les fins de page
 const dS = { ordre: ['a', 's', 'c'], b: { a: { t: 'p', h: 'Avant' }, s: { t: 'fig', f: { k: 'saut', leg: 'x' } }, c: { t: 'ul', h: 'après' } } };
 ok(figSure({ k: 'saut', leg: 'x' }).k === 'saut' && figSure({ k: 'saut' }).leg === '', 'figSure : saut de page conservé');

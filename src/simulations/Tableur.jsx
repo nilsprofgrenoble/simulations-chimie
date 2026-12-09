@@ -213,7 +213,18 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   // ── Grandeur calculée (reprise du grapheur) : dérivée, intégrale, lissage… dans une nouvelle colonne de formules ──
   const [gc, setGc] = useState({ op: 'derivee', y: 1, x: 0, n: 5 });
   const colonnesRemplies = () => { const cs = new Set(); for (const a of Object.keys(cells)) { const m = /^([A-Z]+)\d+$/.exec(a); if (m) cs.add(indiceColonne(m[1])); } return [...cs].sort((p, q) => p - q); };
-  const titreDe = c => { const r = res[adresse(c, 0)]; return r && !r.e && typeof r.v === 'string' && r.v.trim() ? r.v.trim() : null; };
+  // En-tête d'une colonne : la case de texte juste au-dessus de son premier nombre (les mesures ne commencent pas forcément à la ligne 1 :
+  // titre du TP, consignes ou lignes vides au-dessus). tete = -1 s'il n'y a pas de texte juste au-dessus ; premier = -1 si la colonne n'a aucun nombre.
+  const teteDe = c => {
+    for (let l = 0; l < nl; l++) {
+      const r = res[adresse(c, l)];
+      if (r && !r.e && typeof r.v === 'number') { const t = l > 0 ? res[adresse(c, l - 1)] : null; return { tete: t && !t.e && typeof t.v === 'string' && t.v.trim() ? l - 1 : -1, premier: l }; }
+    }
+    return { tete: -1, premier: -1 };
+  };
+  const titreDe = c => { const { tete } = teteDe(c); return tete >= 0 ? String(res[adresse(c, tete)].v).trim() : null; };
+  // première ligne de calcul pour deux colonnes (y et x) : sous l'en-tête le plus bas des deux, sinon au premier nombre
+  const debutCalcul = (...cols) => Math.max(0, ...cols.map(c => { const t = teteDe(c); return t.tete >= 0 ? t.tete + 1 : Math.max(0, t.premier); }));
   const nomCourt = c => { const t = titreDe(c); return t ? t.replace(/\s*\(.*\)\s*$/, '') || nomColonne(c) : nomColonne(c); };
   const uniteDe = c => { const t = titreDe(c), m = t && /\(([^()]*)\)\s*$/.exec(t); return m ? m[1].trim() : ''; };
   // colonnes remplies de la feuille, désignées par leur titre (menus déroulants des axes de l'éditeur de graphique)
@@ -222,13 +233,18 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     for (let c = 0; c < nc; c++) {
       let der = -1;
       for (let l = 0; l < nl; l++) { const r = res[adresse(c, l)]; if (r && !r.e && r.v !== '' && r.v != null) der = l; }
-      if (der >= 1) { const t = res[adresse(c, 0)], nom = t && typeof t.v === 'string' && t.v.trim() ? t.v.trim() : `colonne ${nomColonne(c)}`; L.push({ plage: `${nomColonne(c)}1:${nomColonne(c)}${der + 1}`, nom }); }
+      const t = teteDe(c);
+      if (t.premier < 0 || der < t.premier) continue;
+      const debut = t.tete >= 0 ? t.tete : Math.max(0, t.premier - 1);   // plage lue « en-tête compris » : sans en-tête, elle part de la ligne au-dessus du premier nombre
+      if (t.tete < 0 && t.premier === 0) continue;   // pas de ligne au-dessus pour l'en-tête : choisir cette colonne dans le tableau
+      const nom = t.tete >= 0 ? String(res[adresse(c, t.tete)].v).trim() : `colonne ${nomColonne(c)}`;
+      L.push({ plage: `${nomColonne(c)}${debut + 1}:${nomColonne(c)}${der + 1}`, nom });
     }
     return L;
-  }, [res, nc, nl]);
+  }, [res, nc, nl]);   // eslint-disable-line react-hooks/exhaustive-deps
   const ouvrirCalculee = () => { const cs = colonnesRemplies(); setGc(g => ({ ...g, y: cs.includes(sel.c) && (sel.c !== cs[0] || cs.length < 2) ? sel.c : cs[1] ?? cs[0] ?? 0, x: cs[0] ?? 0 })); setPanneau('calculee'); };
   const creerCalculee = () => {
-    const titre = titreDe(gc.y) !== null || titreDe(gc.x) !== null, l1 = titre ? 1 : 0;
+    const titre = titreDe(gc.y) !== null || titreDe(gc.x) !== null, l1 = debutCalcul(gc.y, AVEC_X.includes(gc.op) ? gc.x : gc.y);
     let l2 = -1; for (let l = l1; l < LIGNES_MAX; l++) { const r = res[adresse(gc.y, l)]; if (r && typeof r.v === 'number' && !r.e) l2 = l; }
     if (l2 < l1 + 1) { setMsg('La colonne choisie pour y ne contient pas au moins deux nombres.'); return; }
     const cs = colonnesRemplies(), dest = (cs.length ? Math.max(...cs) : -1) + 1;
@@ -633,7 +649,11 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const insererGraphique = () => {
     setMsg(''); setToast(null); setPanneau(null);
     const zones = [...plus, plage], multi = plus.length > 0;   // Ctrl + clic : colonnes non voisines, dans l'ordre choisi (la 1re sert d'abscisse)
-    const z = multi ? { c1: Math.min(...zones.map(q => q.c1)), l1: Math.min(...zones.map(q => q.l1)), c2: Math.max(...zones.map(q => q.c2)), l2: Math.max(...zones.map(q => q.l2)) } : (plage.c2 > plage.c1 || plage.l2 > plage.l1) ? plage : zoneUtile();
+    let z = multi ? { c1: Math.min(...zones.map(q => q.c1)), l1: Math.min(...zones.map(q => q.l1)), c2: Math.max(...zones.map(q => q.c2)), l2: Math.max(...zones.map(q => q.l2)) } : (plage.c2 > plage.c1 || plage.l2 > plage.l1) ? plage : zoneUtile();
+    if (z && !multi && z !== plage) {   // rien de sélectionné : toute la zone remplie, mais à partir des en-têtes (un titre ou des lignes au-dessus des mesures ne sont pas des en-têtes)
+      const debuts = []; for (let c = z.c1; c <= z.c2; c++) { const t = teteDe(c); if (t.premier >= 0) debuts.push(t.tete >= 0 ? t.tete : t.premier); }
+      if (debuts.length) z = { ...z, l1: Math.min(...debuts) };
+    }
     let pos = { x: 60, y: 40 };
     const zoneEl = racine.current;
     if (zoneEl && z) {   // à droite des données, comme dans Google Sheets
@@ -981,7 +1001,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           {(avecX || OPS_APERCU.includes(gc.op)) && <label className="tb-ge-champ">Grandeur x {avecX ? '(rangée par valeurs croissantes)' : '(sert seulement à l’aperçu)'}<select className="gr-select" value={gc.x} onChange={ev => setGc(g => ({ ...g, x: Number(ev.target.value) }))} aria-label="Colonne de x">{opt}</select></label>}
           {fen && <label className="tb-ge-champ">Nombre de points de la fenêtre de lissage<select className="gr-select" value={fen[0].includes(gc.n) ? gc.n : fen[1]} onChange={ev => setGc(g => ({ ...g, n: Number(ev.target.value) }))} aria-label="Nombre de points">{fen[0].map(k => <option key={k} value={k}>{k}</option>)}</select></label>}
           {OPS_APERCU.includes(gc.op) && (() => {   // aperçu du résultat, avant de créer la colonne
-            const l1 = titreDe(gc.y) !== null || titreDe(gc.x) !== null ? 1 : 0, nb = (c, l) => { const r = res[adresse(c, l)]; return r && !r.e && typeof r.v === 'number' ? r.v : NaN; };
+            const l1 = debutCalcul(gc.y, gc.x), nb = (c, l) => { const r = res[adresse(c, l)]; return r && !r.e && typeof r.v === 'number' ? r.v : NaN; };
             let l2 = -1; for (let l = l1; l < LIGNES_MAX; l++) if (Number.isFinite(nb(gc.y, l))) l2 = l;
             const ls = l2 >= l1 ? Array.from({ length: l2 - l1 + 1 }, (_, i) => l1 + i) : [];
             const xs = ls.map(l => nb(gc.x, l)), ys = ls.map(l => nb(gc.y, l)), ok = ls.map((_, i) => Number.isFinite(xs[i]) && Number.isFinite(ys[i]));
