@@ -79,7 +79,7 @@ export default {
     { id: 'azeotrope', nom: 'L’azéotrope : une limite de la distillation', capacite: 'Reconnaître un azéotrope et prévoir la nature du distillat et du résidu d’une distillation fractionnée avec ou sans azéotrope.',
       refs: ['37:hypothese:distil-pur', '77:plausible:dist-azeotrope-eau-ethanol-ok'] },
     { id: 'colonne', nom: 'Distillation simple ou fractionnée', capacite: 'Expliquer la différence entre distillation simple et fractionnée.',
-      refs: ['77:plausible:dist-simple-titre'] },
+      refs: ['34:dist-montage-fractionnee', '77:plausible:dist-simple-titre'] },
     { id: 'bilan', nom: 'Bilan de matière et rendement', capacite: 'Réaliser un bilan de matière global et évaluer le rendement d’une distillation.',
       refs: ['34:distil', '37:probleme:alambic', '37:relation:rendement-dist', '37:relation:dist-rel-bilan-residu', '77:plausible:rendement-dist', '77:plausible:dist-bilan-masse'] },
     { id: 'tp', nom: 'En TP : conduire et contrôler une distillation', capacite: 'Conduire une distillation (ébullition régulière) et contrôler le distillat (température d’ébullition, indice de réfraction).',

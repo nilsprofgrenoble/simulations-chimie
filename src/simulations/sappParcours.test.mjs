@@ -12,13 +12,13 @@ try {
 } catch { /* .jsx non lisible sans transformation */ }
 if (!src) src = {
   enonces: [{ id: 'reservoir', titre: 'Un réservoir', domaine: 'Transport des fluides', noms: ['Volume', 'Durée'] }, { id: 'cuve', titre: 'Une cuve', domaine: 'Transport des fluides', noms: ['Hauteur'] }],
-  situations: [{ id: 'regul', titre: 'Un régulateur', domaine: 'Régulation' }],
+  situations: [{ id: 'regul', titre: 'Un régulateur', domaine: 'Régulation' }, { id: 'dist-montage-fractionnee', titre: 'Construire un montage', domaine: 'Distillation', montage: true }],
   scenarios: [{ id: 'manometre', titre: () => 'Un manomètre (eau)', domaine: 'Transport des fluides' }, { id: 'sondeur', titre: () => 'Un sondeur', domaine: 'Ondes' }],
 };
 const items = construireItemsSapp(src);
 const nb = (t) => items.filter(i => i.type === t).length;
 ok(nb('donnees') === src.enonces.reduce((t, e) => t + e.noms.length, 0), 'un exercice par question d’énoncé');
-ok(nb('situation') === src.situations.length && nb('graphique') === src.scenarios.length, 'situations et graphiques');
+ok(nb('situation') === src.situations.filter(x => !x.montage).length && nb('montage') === src.situations.filter(x => x.montage).length && nb('graphique') === src.scenarios.length, 'situations, montages et graphiques');
 ok(new Set(items.map(i => i.id)).size === items.length, 'identifiants uniques (aucune collision entre types)');
 ok(items.every(i => i.chapitres.length > 0 && i.niveaux.length > 0), 'tout exercice a un chapitre');
 for (const t of TYPES_SAPP) ok(itemsDuType(items, t.id).length > 0, `type ${t.id} non vide`);

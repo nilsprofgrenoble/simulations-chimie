@@ -1,0 +1,274 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  « CONSTRUIRE UN MONTAGE » : la paillasse de l'exercice (pièces à glisser, emboîtement, vérification) et la légende du schéma.
+//  Modèle : montageExo.js ; exercices : exosMontages.js ; moteur d'étapes : AtelierSituations.jsx.
+//  Tactile : un toucher sur une pièce de la réserve la pose sur la paillasse ; on la fait ensuite glisser à sa place.
+//  À la souris : on peut aussi la faire glisser directement depuis la réserve.
+// ════════════════════════════════════════════════════════════════════════════
+import { useId, useMemo, useRef, useState } from 'react';
+import {
+  LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
+  pieceSvg, couche, estTuyau, ancres, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes,
+} from './montageExo';
+import { VERRERIE, elementSvg } from './texteDessin';
+import './MontageExo.css';
+
+const SEUIL = 48;
+const trier = l => [...l].sort((a, b) => couche(a) - couche(b));
+
+
+// ── décor commun : mur clair, carrelage discret, paillasse ──
+function Decor({ uid, x0 = 0, w = LARG }) {
+  return <>
+    <defs>
+      <linearGradient id={`${uid}mur`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc"/><stop offset="1" stopColor="#eef2f7"/></linearGradient>
+      <pattern id={`${uid}car`} width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0 L0 0 0 48" fill="none" stroke="#e2e8f0" strokeWidth="1"/></pattern>
+      <linearGradient id={`${uid}banc`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e7e5e4"/><stop offset="0.12" stopColor="#d6d3d1"/><stop offset="1" stopColor="#a8a29e"/></linearGradient>
+      <filter id={`${uid}ombre`} x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" floodColor="#0f172a" floodOpacity="0.16"/></filter>
+      <filter id={`${uid}rouge`} x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#dc2626" floodOpacity="0.9"/></filter>
+    </defs>
+    <rect x={x0} y="0" width={w} height={BANC} fill={`url(#${uid}mur)`}/>
+    <rect x={x0} y="0" width={w} height={BANC} fill={`url(#${uid}car)`} opacity="0.7"/>
+    <rect x={x0} y={BANC} width={w} height={HAUT - BANC} fill={`url(#${uid}banc)`}/>
+    <line x1={x0} y1={BANC + 0.5} x2={x0 + w} y2={BANC + 0.5} stroke="#78716c" strokeWidth="1.2"/>
+  </>;
+}
+// cadre resserré sur un montage (marge m), en gardant la paillasse en bas
+function vueSerree(l, m, mx = m) {
+  const bs = l.map(boitePiece), x0 = Math.min(...bs.map(b => b.x)) - mx, x1 = Math.max(...bs.map(b => b.x + b.w)) + mx, y0 = Math.max(0, Math.min(...bs.map(b => b.y)) - m);
+  return `${x0} ${y0} ${x1 - x0} ${HAUT - y0}`;
+}
+const svgHtml = (p, id) => ({ __html: pieceSvg(p, id) });
+function Bout({ p }) {
+  const b = boutTuyau(p), fr = p.v === 'eauIn';
+  return <g pointerEvents="none">
+    <circle cx={p.x1} cy={p.y1} r="5" fill="none" stroke="#0f172a" strokeWidth="1.6"/>
+    <rect x={b.x - 26} y={b.y + 6} width="52" height="18" rx="9" fill={fr ? '#e0f2fe' : '#f1f5f9'} stroke={fr ? '#0284c7' : '#64748b'} strokeWidth="1"/>
+    <text x={b.x} y={b.y + 18.5} textAnchor="middle" fontSize="11.5" fontFamily="system-ui, sans-serif" fill={fr ? '#075985' : '#334155'}>{b.txt}</text>
+  </g>;
+}
+// Vignette d'une pièce de la réserve
+function Vignette({ v, opt }) {
+  if (v === 'eauIn' || v === 'eauOut') {
+    const fr = v === 'eauIn';
+    return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M6 8 Q34 4 30 34" fill="none" stroke="#475569" strokeWidth="7" strokeLinecap="round"/><path d="M6 8 Q34 4 30 34" fill="none" stroke={fr ? '#bae6fd' : '#dbeafe'} strokeWidth="4" strokeLinecap="round"/><circle cx="6" cy="8" r="3.5" fill="none" stroke="#0f172a" strokeWidth="1.4"/></svg>;
+  }
+  if (v === 'potence') return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="34" width="26" height="4" rx="1" fill="#94a3b8"/><line x1="8" y1="3" x2="8" y2="34" stroke="#64748b" strokeWidth="2.6"/><rect x="5" y="9" width="6" height="6" rx="1" fill="#475569"/><line x1="11" y1="12" x2="30" y2="12" stroke="#475569" strokeWidth="2"/><path d="M28 8 L36 8 M28 16 L36 16 M28 8 L28 16" stroke="#334155" strokeWidth="1.6" fill="none"/></svg>;
+  if (v === 'elevateur') return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="4" y="10" width="32" height="4" rx="1" fill="#cbd5e1" stroke="#475569"/><rect x="4" y="30" width="32" height="4" rx="1" fill="#cbd5e1" stroke="#475569"/><path d="M8 14 L32 30 M32 14 L8 30" stroke="#475569" strokeWidth="1.8"/></svg>;
+  const d = VERRERIE[v], h = 36 / Math.max(1, d.ratio), w = h * d.ratio, liquide = d.int && opt && opt.r;
+  const el = { t: 'verre', v, c: '#1e293b', e: 1.3, x: (40 - w) / 2, y: (40 - h) / 2, w, h, r: liquide ? opt.r : d.sol ? d.rdef : (v === 'thermometre' ? '#dc2626' : undefined), n: liquide ? opt.n : v === 'thermometre' ? 0.4 : undefined, vt: 1 };
+  return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" dangerouslySetInnerHTML={{ __html: elementSvg(el, `vg${v}`) }}/>;
+}
+
+// ════════════ étape « construire le montage » ════════════
+export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
+  const uid = useId().replace(/:/g, '');
+  const svg = useRef(null), glis = useRef(null);
+  const [hist, setHist] = useState([]);
+  const pieces = useMemo(() => (val && val.pieces) || [], [val]), suivant = (val && val.n) || 1;
+  const [apercu, setApercu] = useState(null), [halo, setHalo] = useState(null), [sel, setSel] = useState(null), [pose, setPose] = useState(null);
+  const ref = useMemo(() => (voir ? referenceMontage(e) : null), [voir, e]);
+  const montrees = apercu || pieces;
+  const [enMain, setEnMain] = useState(null);
+  const tuyauEnMain = !!apercu && enMain != null && estTuyau(apercu.find(p => p.uid === enMain) || {});
+  const restant = v => { const it = e.pieces.find(p => p[0] === v); return (it[2] || 1) - pieces.filter(p => p.v === v).length; };
+
+  const valider = (l, n = suivant) => { setHist(h => [...h.slice(-30), { pieces, n: suivant }]); onChange({ pieces: l, n }); };
+  const point = ev => { const s = svg.current; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM().inverse()); return { x: p.x, y: p.y }; };
+  const signaler = (l, u) => { setPose(u); setTimeout(() => setPose(x => (x === u ? null : x)), 450); return l; };
+
+  const ajouter = v => {
+    if (restant(v) <= 0) return;
+    const opt = (e.pieces.find(p => p[0] === v) || [])[1];
+    const l = ajouterLibre(pieces, v, suivant, opt);
+    valider(l, suivant + 1); setSel(suivant);
+  };
+  // ── glisser ──
+  const debut = (ev, u) => {
+    if (ev.button > 0) return;
+    ev.stopPropagation(); ev.preventDefault();
+    try { svg.current.setPointerCapture(ev.pointerId); } catch { /* sans effet */ }
+    glis.current = { u, p0: point(ev), depart: pieces, S: groupe(pieces, u), bouge: false };
+    setSel(u);
+  };
+  const debutReserve = (ev, v) => {
+    if (ev.pointerType === 'touch' || ev.button > 0 || restant(v) <= 0) return;   // au doigt : un toucher suffit (clic)
+    ev.preventDefault();
+    const opt = (e.pieces.find(p => p[0] === v) || [])[1], p0 = point(ev);
+    let p = creerPiece(v, suivant, opt);
+    const c = centre(p); p = translater(p, p0.x - c.x, p0.y - c.y);
+    const depart = [...pieces, p];
+    try { svg.current.setPointerCapture(ev.pointerId); } catch { /* sans effet */ }
+    glis.current = { u: suivant, p0, depart, S: new Set([suivant]), bouge: false, nouveau: v, ev0: [ev.clientX, ev.clientY] };
+    setApercu(depart);
+  };
+  const bouger = ev => {
+    const g = glis.current; if (!g) return;
+    const p = point(ev), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
+    if (!g.bouge && Math.hypot(dx, dy) < 3) return;
+    if (!g.bouge) setEnMain(g.u);
+    g.bouge = true;
+    const l = deplacerGroupe(g.depart, g.u, dx, dy, g.S);
+    setApercu(l);
+    const a = chercherAccroche(l, g.u, SEUIL, g.S);
+    setHalo(a ? { x: a.x, y: a.y } : null);
+  };
+  const fin = ev => {
+    const g = glis.current; glis.current = null; setHalo(null); setEnMain(null);
+    if (!g) return;
+    if (g.nouveau && !g.bouge) { setApercu(null); ajouter(g.nouveau); return; }
+    if (!g.bouge) { setApercu(null); return; }
+    const p = point(ev);
+    if (g.nouveau && (p.x < 0 || p.x > LARG || p.y < 0 || p.y > HAUT)) { setApercu(null); return; }   // lâché hors de la paillasse
+    const l = poser(apercu || g.depart, g.u, SEUIL);
+    setApercu(null);
+    valider(signaler(l, g.u), g.nouveau ? suivant + 1 : suivant);
+  };
+  const choisie = pieces.find(p => p.uid === sel);
+  const tournerSel = da => { if (choisie && !estTuyau(choisie)) valider(tourner(pieces, sel, da)); };
+  const retirerSel = () => { if (!choisie) return; valider(retirer(pieces, sel)); setSel(null); };
+  const annuler = () => { const h = hist[hist.length - 1]; if (h) { setHist(x => x.slice(0, -1)); onChange(h); setSel(null); } };
+  const toutEffacer = () => { if (pieces.length && window.confirm('Retirer toutes les pièces de la paillasse ?')) { valider([], suivant); setSel(null); } };
+  const clavier = ev => {
+    if (!choisie) return;
+    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); retirerSel(); }
+    else if (ev.key === 'r' || ev.key === 'R') { ev.preventDefault(); tournerSel(ev.key === 'R' ? -15 : 15); }
+    else if (ev.key.startsWith('Arrow')) { ev.preventDefault(); const d = ev.shiftKey ? 10 : 2, [dx, dy] = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[ev.key]; valider(poser(deplacerGroupe(pieces, sel, dx, dy), sel, 12)); }
+  };
+
+  const msg = dernier && !dernier.ok ? (e.regles.find(r => r.id === dernier.id) || {}).msgs : null;
+  const rouges = dernier && !dernier.ok && dernier.niveau >= 1 ? new Set(dernier.cibles || []) : new Set();
+  const perime = dernier && !corrige;
+
+  return (
+    <div className="mx" onKeyDown={clavier}>
+      <div className="mx-plan">
+      <div className="mx-reserve" role="list" aria-label="Matériel disponible">
+        {e.pieces.map(([v, opt]) => {
+          const n = restant(v);
+          return <button key={v} type="button" role="listitem" className={`mx-piece${n <= 0 ? ' mx-piece-prise' : ''}`} disabled={n <= 0} data-montage-piece={v}
+            onPointerDown={ev => debutReserve(ev, v)}
+            onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ajouter(v); } }}
+            onPointerUp={ev => { if (ev.pointerType === 'touch') ajouter(v); }}
+            title={n <= 0 ? `${NOMS[v]} : déjà sur la paillasse` : `${NOMS[v]} : touchez pour la poser, ou faites-la glisser`}>
+            <Vignette v={v} opt={opt}/><span>{NOMS[v]}</span>{n > 1 && <b className="mx-nb">×{n}</b>}
+          </button>;
+        })}
+      </div>
+      <div className="mx-cadre">
+        <svg ref={svg} className="mx-svg sans-zoom" viewBox={`0 0 ${LARG} ${HAUT}`} role="img" aria-label="Paillasse : montage en cours"
+          onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin} onPointerDown={ev => { if (ev.target === svg.current || ev.target.dataset.fond) setSel(null); }}>
+          <Decor uid={uid}/>
+          <rect data-fond="1" x="0" y="0" width={LARG} height={HAUT} fill="transparent"/>
+          {!montrees.length && <text x={LARG / 2} y={BANC / 2} textAnchor="middle" fontSize="19" fill="#94a3b8" fontFamily="system-ui, sans-serif">Posez le matériel ici : touchez une pièce de la réserve</text>}
+          {trier(montrees).map((p, i) => (
+            <g key={p.uid} data-uid={p.uid} data-v={p.v} className={`mx-el${sel === p.uid ? ' mx-sel' : ''}${pose === p.uid ? ' mx-pose' : ''}`}
+              filter={rouges.has(p.uid) ? `url(#${uid}rouge)` : `url(#${uid}ombre)`} onPointerDown={ev => debut(ev, p.uid)}>
+              <g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>
+              {!estTuyau(p) && (() => { const b = boitePiece(p); return <rect className="mx-zone" x={b.x - 4} y={b.y - 4} width={b.w + 8} height={b.h + 8} rx="6"/>; })()}
+              {estTuyau(p) && <Bout p={p}/>}
+            </g>
+          ))}
+          {montrees.filter(p => p.v === 'refrigerant').flatMap(p => ancres(p).filter(a => a.k === 'eau').map(a => <circle key={`${p.uid}-${a.n}`} data-eau={a.n} className={`mx-port${tuyauEnMain ? ' mx-port-actif' : ''}`} cx={a.x} cy={a.y} r="6"/>))}
+          {halo && <circle className="mx-halo" cx={halo.x} cy={halo.y} r="13"/>}
+        </svg>
+      </div>
+      </div>
+      <div className="mx-outils">
+        {choisie ? <>
+          <span className="mx-nom">{NOMS[choisie.v]}</span>
+          {!estTuyau(choisie) && <><button type="button" onClick={() => tournerSel(-15)} title="Tourner vers la gauche (Maj+R)" aria-label="Tourner vers la gauche">↺</button>
+            <button type="button" onClick={() => tournerSel(15)} title="Tourner vers la droite (R)" aria-label="Tourner vers la droite">↻</button></>}
+          <button type="button" onClick={retirerSel} data-montage-retirer>Retirer</button>
+        </> : <span className="mx-aide">Touchez une pièce pour la choisir ; faites-la glisser : elle s’emboîte d’elle-même près de sa place.</span>}
+        <span className="mx-espace"/>
+        <button type="button" onClick={annuler} disabled={!hist.length}>Annuler</button>
+        <button type="button" onClick={toutEffacer} disabled={!pieces.length}>Tout retirer</button>
+      </div>
+      {dernier && (dernier.ok
+        ? <div className="mx-retour mx-ok" role="status">Montage correct : chaque pièce est à sa place.</div>
+        : <div className={`mx-retour${perime ? ' mx-perime' : ''}`} role="status" data-montage-retour={dernier.id}>
+          <div className="mx-retour-titre">{dernier.n > 1 ? `Encore ${dernier.n} points à revoir. Commençons par celui-ci :` : 'Encore un point à revoir :'}</div>
+          {msg && <div className="mx-retour-msg">{msg[Math.min(dernier.niveau, msg.length - 1)]}</div>}
+          <div className="mx-retour-pied">{perime ? 'Montage modifié : vérifiez à nouveau.' : dernier.niveau < 2 ? 'Si ce point reste à revoir, la prochaine vérification en dira plus.' : 'La pièce concernée est entourée de rouge.'}</div>
+        </div>)}
+      {ref && <div className="mx-ref">
+        <div className="mx-ref-titre">Un montage correct</div>
+        <svg className="mx-svg" viewBox={vueSerree(ref, 40)} role="img" aria-label="Montage correct">
+          <Decor uid={`${uid}r`}/>
+          {trier(ref).map((p, i) => <g key={p.uid} filter={`url(#${uid}rombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}r${i}`)}/>{estTuyau(p) && <Bout p={p}/>}</g>)}
+        </svg>
+      </div>}
+    </div>
+  );
+}
+
+// ════════════ étape « légender le schéma » ════════════
+const MARGE = 235;
+export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir }) {
+  const uid = useId().replace(/:/g, '');
+  const svg = useRef(null);
+  const [choix, setChoix] = useState(null);
+  const [etroit] = useState(() => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+  const poses = useMemo(() => (val && val.poses) || {}, [val]);
+  const cibles = useMemo(() => ciblesLegende(montage), [montage]);
+  const [ordre] = useState(() => [...e.legendes].map(l => [Math.random(), l]).sort((a, b) => a[0] - b[0]).map(x => x[1]));
+  // correction : chaque légende utile sur une cible du bon type
+  const correction = useMemo(() => {
+    const out = {};
+    for (const l of e.legendes) if (l.cible) { const c = cibles.find(x => [].concat(l.cible).includes(x.v) && !Object.values(out).includes(x.cle)); if (c) out[l.id] = c.cle; }
+    return out;
+  }, [e, cibles]);
+  const affiches = voir ? correction : poses;
+  const bs = montage.map(boitePiece), bx0 = Math.min(...bs.map(b => b.x)), bx1 = Math.max(...bs.map(b => b.x + b.w));
+  const xg = bx0 - 26, xd = bx1 + 26, vx0 = xg - MARGE, vw = xd + MARGE - vx0, vy0 = Math.max(0, Math.min(...bs.map(b => b.y)) - 36);
+  const places = disposerLegendes(affiches, cibles, { xg, xd, milieu: (bx0 + bx1) / 2 });
+  const point = ev => { const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.current.getScreenCTM().inverse()); return { x: p.x, y: p.y }; };
+  const toucher = ev => {
+    if (!choix || voir) return;
+    const p = point(ev), c = cibleProche(cibles, p.x, p.y, 80); if (!c) return;
+    const n = Object.fromEntries(Object.entries(poses).filter(([id, cle]) => id !== choix && cle !== c.cle));
+    n[choix] = c.cle; onChange({ poses: n }); setChoix(null);
+  };
+  const enlever = id => { if (voir) return; const n = { ...poses }; delete n[id]; onChange({ poses: n }); };
+  const num = id => ordre.findIndex(l => l.id === id) + 1;
+  const etat = l => (!(corrige || voir) ? '' : legendeJuste(l, affiches[l.id], cibles) ? ' mx-etq-bon' : ' mx-etq-faux');
+  const txt = id => e.legendes.find(l => l.id === id).txt;
+  return (
+    <div className="mx">
+      <div className="mx-etiquettes" role="list" aria-label="Étiquettes">
+        {ordre.map(l => {
+          const posee = affiches[l.id] != null;
+          return <button key={l.id} type="button" role="listitem" data-legende={l.id} className={`mx-etq${choix === l.id ? ' mx-etq-choisie' : ''}${posee ? ' mx-etq-posee' : ''}${etat(l)}`}
+            aria-pressed={choix === l.id} onClick={() => (posee && !voir ? enlever(l.id) : setChoix(c => (c === l.id ? null : l.id)))} disabled={voir}>
+            {etroit && posee && <b className="mx-etq-num">{num(l.id)}</b>}{l.txt}{posee && <span className="mx-etq-x" aria-hidden="true">{voir ? '' : ' ×'}</span>}
+          </button>;
+        })}
+      </div>
+      <p className="mx-consigne" aria-live="polite">{voir ? 'Voici les légendes attendues.' : choix ? <>Touchez sur le schéma ce que désigne <b>« {txt(choix)} »</b>.</> : Object.keys(poses).length ? 'Touchez une étiquette posée pour la retirer.' : '\u00a0'}</p>
+      <div className="mx-cadre">
+        <svg ref={svg} className={`mx-svg sans-zoom${choix ? ' mx-vise' : ''}`} viewBox={etroit ? vueSerree(montage, 30, 24) : `${vx0} ${vy0} ${vw} ${HAUT - vy0}`} role="img" aria-label="Schéma à légender" onPointerDown={toucher}>
+          <Decor uid={uid} x0={vx0} w={vw}/>
+          {trier(montage).map((p, i) => <g key={p.uid} data-lv={p.v} filter={`url(#${uid}ombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>{estTuyau(p) && <Bout p={p}/>}</g>)}
+          {choix && cibles.map(c => <circle key={c.cle} className="mx-cible" cx={c.x} cy={c.y} r="7"/>)}
+          {etroit && Object.entries(affiches).map(([id, cle]) => {
+            const c = cibles.find(x => x.cle === cle); if (!c) return null;
+            const l = e.legendes.find(x => x.id === id), bon = (corrige || voir) ? legendeJuste(l, cle, cibles) : null, coul = bon == null ? '#0369a1' : bon ? '#15803d' : '#b91c1c';
+            return <g key={id} className="mx-leg" onPointerDown={ev => { ev.stopPropagation(); enlever(id); }}>
+              <circle cx={c.x} cy={c.y} r="15" fill={coul} stroke="#fff" strokeWidth="2.5"/>
+              <text x={c.x} y={c.y + 6} textAnchor="middle" fontSize="17" fontWeight="700" fill="#fff" fontFamily="system-ui, sans-serif">{num(id)}</text>
+            </g>;
+          })}
+          {!etroit && places.map(pl => {
+            const l = e.legendes.find(x => x.id === pl.id), bon = (corrige || voir) ? legendeJuste(l, affiches[l.id], cibles) : null;
+            const coul = bon == null ? '#1e293b' : bon ? '#15803d' : '#b91c1c', lx = pl.gauche ? pl.x + 6 : pl.x - 6;
+            return <g key={pl.id}>
+              <line x1={lx} y1={pl.y} x2={pl.px} y2={pl.py} stroke={coul} strokeWidth="1.3" pointerEvents="none"/>
+              <circle cx={pl.px} cy={pl.py} r="3" fill={coul} pointerEvents="none"/>
+              <text className="mx-leg" onPointerDown={ev => { ev.stopPropagation(); enlever(pl.id); }} x={pl.x} y={pl.y + 5} textAnchor={pl.gauche ? 'end' : 'start'} fontSize="15" fontWeight="600" fontFamily="system-ui, sans-serif" fill={coul} paintOrder="stroke" stroke="#f8fafc" strokeWidth="4">{l.txt}</text>
+            </g>;
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}

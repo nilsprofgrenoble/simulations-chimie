@@ -1,0 +1,68 @@
+/* Exercices « construire un montage » (MontageExo.jsx) */
+.mx { display: flex; flex-direction: column; gap: 8px; }
+.mx-reserve, .mx-etiquettes { display: flex; flex-wrap: wrap; gap: 6px; }
+.mx-piece {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 5px; border-radius: 10px; cursor: grab;
+  border: 1.5px solid #cbd5e1; background: #fff; color: #1e293b; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: left;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: border-color .15s, box-shadow .15s, transform .1s;
+}
+.mx-piece:hover:not(:disabled) { border-color: #0ea5e9; box-shadow: 0 1px 6px rgba(14, 165, 233, .22); }
+.mx-piece:active:not(:disabled) { transform: scale(.97); cursor: grabbing; }
+.mx-piece:focus-visible, .mx-etq:focus-visible, .mx-outils button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 1px; }
+.mx-piece svg { flex: none; background: #f8fafc; border-radius: 7px; }
+.mx-piece-prise { opacity: .45; cursor: default; }
+.mx-nb { font-size: 11.5px; color: #0369a1; background: #e0f2fe; border-radius: 8px; padding: 1px 5px; }
+.mx-cadre { border: 1.5px solid #cbd5e1; border-radius: 12px; overflow: hidden; background: #f8fafc; width: 100%; max-width: calc(74vh * 1.25); margin: 0 auto; }
+.mx-svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.mx-el { cursor: grab; touch-action: none; }
+.mx-el:active { cursor: grabbing; }
+.mx-zone { fill: transparent; stroke: none; }
+.mx-el:hover .mx-zone { stroke: #93c5fd; stroke-width: 1.2; stroke-dasharray: 4 3; }
+.mx-sel .mx-zone, .mx-sel:hover .mx-zone { stroke: #0284c7; stroke-width: 1.8; stroke-dasharray: 5 4; }
+.mx-pose { animation: mx-pose .45s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes mx-pose { 0% { opacity: .55; } 100% { opacity: 1; } }
+.mx-halo { fill: rgba(22, 163, 74, .18); stroke: #16a34a; stroke-width: 2.5; pointer-events: none; animation: mx-halo .8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes mx-halo { from { transform: scale(.85); } to { transform: scale(1.12); } }
+.mx-port { fill: transparent; stroke: none; pointer-events: none; }
+.mx-port-actif { fill: rgba(2, 132, 199, .15); stroke: #0284c7; stroke-width: 1.5; stroke-dasharray: 3 2; }
+.mx-outils { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 34px; }
+.mx-outils button { font-size: 13.5px; font-weight: 600; padding: 5px 11px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; color: #1e293b; cursor: pointer; }
+.mx-outils button:hover:not(:disabled) { border-color: #0284c7; color: #0369a1; }
+.mx-outils button:disabled { opacity: .45; cursor: default; }
+.mx-nom { font-size: 13.5px; font-weight: 700; color: #0369a1; }
+.mx-aide { font-size: 13px; color: #64748b; }
+.mx-espace { flex: 1; }
+.mx-retour { border: 1.5px solid #f59e0b; background: #fffbeb; border-radius: 10px; padding: 9px 12px; font-size: 14px; color: #1e293b; line-height: 1.5; }
+.mx-retour-titre { font-weight: 700; color: #92400e; margin-bottom: 2px; }
+.mx-retour-msg { font-size: 14.5px; }
+.mx-retour-pied { font-size: 12.5px; color: #78716c; margin-top: 4px; }
+.mx-perime { opacity: .7; }
+.mx-ok { border-color: #16a34a; background: #f0fdf4; color: #14532d; font-weight: 700; }
+.mx-ref-titre { font-size: 13.5px; font-weight: 700; color: #075985; margin: 4px 0; }
+.mx-ref .mx-svg { border: 1.5px solid #bae6fd; border-radius: 12px; max-width: calc(60vh * 1.25); margin: 0 auto; }
+.mx-etq {
+  font-size: 13.5px; font-weight: 600; padding: 5px 11px; border-radius: 16px; border: 1.5px solid #94a3b8; background: #fff; color: #1e293b; cursor: pointer; touch-action: manipulation;
+}
+.mx-etq:hover:not(:disabled) { border-color: #0284c7; }
+.mx-etq-choisie { background: #0284c7; border-color: #0284c7; color: #fff; box-shadow: 0 2px 8px rgba(2, 132, 199, .35); }
+.mx-etq-posee { background: #f1f5f9; color: #64748b; border-style: dashed; }
+.mx-etq-bon { border-color: #16a34a; color: #166534; background: #f0fdf4; border-style: solid; }
+.mx-etq-faux { border-color: #dc2626; color: #991b1b; background: #fef2f2; border-style: solid; }
+.mx-etq-x { font-weight: 700; }
+.mx-etq-num { display: inline-block; min-width: 18px; height: 18px; line-height: 18px; border-radius: 9px; background: #0369a1; color: #fff; font-size: 12px; text-align: center; margin-right: 5px; }
+.mx-etq-bon .mx-etq-num { background: #15803d; } .mx-etq-faux .mx-etq-num { background: #b91c1c; }
+.mx-consigne { font-size: 13.5px; color: #475569; margin: 0; }
+.mx-vise { cursor: crosshair; }
+.mx-cible { fill: rgba(2, 132, 199, .2); stroke: #0284c7; stroke-width: 1.5; pointer-events: none; animation: mx-halo .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.mx-leg { cursor: pointer; }
+/* grand écran : la réserve à gauche, la paillasse à droite */
+@media (min-width: 900px) {
+  .mx-plan { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .mx-plan .mx-reserve { flex-direction: column; flex-wrap: nowrap; position: sticky; top: 70px; }
+  .mx-plan .mx-piece { width: 100%; }
+}
+@media (max-width: 640px) {
+  .mx-reserve { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+  .mx-piece { flex: none; scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .mx-halo, .mx-cible, .mx-pose { animation: none; } }

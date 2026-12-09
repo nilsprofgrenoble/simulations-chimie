@@ -121,6 +121,16 @@ export const VERRERIE = {
   cuve: { cat: 'mesures', hauteur: 70, nom: 'Cuve de spectrophotomètre', ratio: 0.5,
     contour: 'M10 2 L90 2 L90 98 L10 98 Z M10 12 L90 12',
     int: 'M10 12 L90 12 L90 98 L10 98 Z', ny: [12, 98], n0: 0.75 },
+  ampouleCoulee: { cat: 'separation', hauteur: 200, nom: 'Ampoule de coulée', ratio: 0.34,
+    contour: 'M39 0 L61 0 L61 6 L39 6 Z M43 6 L43 12 L26 19 L26 64 L44 73 L44 80 M57 6 L57 12 L74 19 L74 64 L56 73 L56 80 M35 80 L65 80 L65 87 L35 87 Z M65 83.5 L78 83.5 M47 87 L48.5 100 M53 87 L51.5 100',
+    int: 'M43 12 L26 19 L26 64 L44 73 L56 73 L74 64 L74 19 L57 12 Z', ny: [14, 72], n0: 0.6,
+    traits: 'M74 26 L65 26 M74 33 L68 33 M74 40 L65 40 M74 47 L68 47 M74 54 L65 54' },
+  pierrePonce: { cat: 'accessoires', hauteur: 14, nom: 'Pierre ponce (grains)', ratio: 2.2,
+    contour: 'M4 74 L16 38 L33 50 L30 92 L8 94 Z M38 62 L54 24 L73 42 L66 90 L42 92 Z M75 74 L87 50 L98 66 L93 95 L78 94 Z',
+    sol: 'M4 74 L16 38 L33 50 L30 92 L8 94 Z M38 62 L54 24 L73 42 L66 90 L42 92 Z M75 74 L87 50 L98 66 L93 95 L78 94 Z', rdef: '#a8a29e' },
+  elevateur: { cat: 'supports', hauteur: 50, nom: 'Support élévateur', ratio: 1.5,
+    contour: 'M3 0 L97 0 L97 11 L3 11 Z M3 89 L97 89 L97 100 L3 100 Z M14 11 L86 89 M86 11 L14 89 M50 50 L98 50 M96 43 L100 43 L100 57 L96 57',
+    sol: 'M3 0 L97 0 L97 11 L3 11 Z M3 89 L97 89 L97 100 L3 100 Z', rdef: '#cbd5e1' },
   bouchon: { cat: 'accessoires', hauteur: 30, nom: 'Bouchon', ratio: 1.2,
     contour: 'M6 4 L94 4 L82 96 L18 96 Z', sol: 'M6 4 L94 4 L82 96 L18 96 Z', rdef: '#a8a29e' },
   tubeCoude: { cat: 'accessoires', hauteur: 120, nom: 'Tube coudé', ratio: 1,
@@ -130,8 +140,9 @@ export const VERRERIE = {
 //  col (ouverture) ↔ pointe (bout qui entre dans une ouverture) ou bouchon ; fond (dessous) ↔ plateau (dessus d'un support) ; tenue (endroit tenu) ↔ pince.
 export const ANCRES = {
   becher: [['col', 50, 8], ['fond', 50, 96]], erlenmeyer: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22]],
-  ballon: [['col', 50, 2], ['fond', 50, 99], ['tenue', 50, 16]], bicol: [['col', 43, 2], ['col', 87, 13], ['fond', 48, 99], ['tenue', 43, 18]],
-  tricol: [['col', 50, 2], ['col', 12, 13], ['col', 88, 13], ['fond', 50, 99], ['tenue', 50, 18]],
+  ballon: [['col', 50, 2, { p: 84 }], ['fond', 50, 99], ['tenue', 50, 16], ['dedans', 50, 96]],
+  bicol: [['col', 43, 2, { p: 84 }], ['col', 87, 13, { r: 23, p: 80 }], ['fond', 48, 99], ['tenue', 43, 18], ['dedans', 48, 96]],
+  tricol: [['col', 50, 2, { p: 84 }], ['col', 12, 13, { r: -25, p: 80 }], ['col', 88, 13, { r: 25, p: 80 }], ['fond', 50, 99], ['tenue', 50, 18], ['dedans', 50, 96]],
   cristallisoir: [['fond', 50, 96]], capsule: [['fond', 50, 96]], verreMontre: [['fond', 50, 74]],
   tube: [['col', 50, 3], ['fond', 50, 98], ['tenue', 50, 25]], pissette: [['fond', 50, 98]],
   fiole: [['col', 50, 2], ['fond', 50, 96], ['tenue', 50, 15]], pipette: [['pointe', 50, 99], ['tenue', 50, 12]],
@@ -139,22 +150,23 @@ export const ANCRES = {
   entonnoir: [['pointe', 50, 99], ['col', 50, 4], ['tenue', 50, 70]], ampoule: [['pointe', 50, 99], ['col', 50, 1], ['tenue', 50, 10]],
   buchner: [['pointe', 50, 99], ['col', 50, 4]], fioleVide: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22]],
   chauffeBallon: [['plateau', 50, 80], ['fond', 50, 99]], bunsen: [['fond', 50, 99]],
-  refrigerant: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]], vigreux: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]],
-  coude: [['pointe', 50, 100], ['pointe', 100, 38], ['col', 50, 0]], potence: [['pince', 64, 24], ['plateau', 64, 92]],
+  refrigerant: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50], ['eau', 6, 77], ['eau', 94, 23]], vigreux: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]],
+  coude: [['pointe', 50, 100], ['pointe', 100, 38, { r: -60, h: 1 }], ['col', 50, 0, { p: 45 }]], potence: [['pince', 64, 24], ['plateau', 64, 92]],
   pince: [['pince', 88, 50]], agitateur: [['plateau', 50, 4], ['fond', 50, 98]], barreau: [['fond', 50, 94]],
-  thermometre: [['pointe', 50, 99], ['tenue', 50, 30]], electrode: [['pointe', 50, 99], ['tenue', 50, 25]],
+  thermometre: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 30]], electrode: [['pointe', 50, 99], ['tenue', 50, 25]],
   phmetre: [['fond', 50, 96]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
   tubeCoude: [['pointe', 50, 100], ['pointe', 100, 10]],
+  ampouleCoulee: [['pointe', 50, 100], ['tenue', 50, 40]], pierrePonce: [['grain', 50, 90]], elevateur: [['plateau', 50, 0], ['fond', 50, 100]],
 };
-export const PAIRES = { col: ['pointe', 'bouchon'], pointe: ['col'], bouchon: ['col'], fond: ['plateau'], plateau: ['fond'], tenue: ['pince'], pince: ['tenue'] };
+export const PAIRES = { col: ['pointe', 'bouchon'], pointe: ['col'], bouchon: ['col'], fond: ['plateau'], plateau: ['fond'], tenue: ['pince'], pince: ['tenue'], dedans: ['grain'], grain: ['dedans'] };
 // Points d'emboîtement d'un élément du dessin, en coordonnées du dessin (rotation et miroir compris)
 export function ancresMonde(e) {
   if (e.t !== 'verre' || !ANCRES[e.v]) return [];
   const cx = e.x + e.w / 2, cy = e.y + e.h / 2, a = (e.rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-  return ANCRES[e.v].map(([k, ax, ay]) => {
+  return ANCRES[e.v].map(([k, ax, ay, o], n) => {
     let x = e.x + (e.fx ? 100 - ax : ax) / 100 * e.w, y = e.y + ay / 100 * e.h;
     const dx = x - cx, dy = y - cy; x = cx + dx * c - dy * s; y = cy + dx * s + dy * c;
-    return { k, x, y };
+    return { k, x, y, n, o: o || {} };
   });
 }
 // Décalage qui emboîte l'élément e (en cours de déplacement) sur l'un des autres, si deux points compatibles sont à moins de « seuil » ; sinon null
@@ -301,6 +313,7 @@ function elementSvg0(x, id) {
         const n = x.n ?? v.n0, yn = r1(v.ny[0] + (1 - n) * (v.ny[1] - v.ny[0]));
         if (n > 0) fond = `<clipPath id="nv${id}"><rect x="-5" y="${yn}" width="110" height="${r1(110 - yn)}"/></clipPath><path d="${v.int}" fill="${coul}" fill-opacity="0.75" stroke="none" clip-path="url(#nv${id})"/>`;
       } else if (v.sol && coul) fond = `<path d="${v.sol}" fill="${coul}" fill-opacity="0.85" stroke="none"/>`;
+      if (x.vt && v.int) fond = `<path d="${v.int}" fill="#e0f2fe" fill-opacity="0.45" stroke="none"/>` + fond;
       return `<g ${tr}>${fond}<path d="${v.contour}" fill="none" stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.traits ? `<path d="${v.traits}" fill="none" stroke="${x.c}" stroke-width="${r1(Math.max(0.6, x.e * 0.5))}" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
     }
     case 'image': return `<image href="${x.src}" xlink:href="${x.src}" x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" preserveAspectRatio="none"/>`;
