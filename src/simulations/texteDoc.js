@@ -40,8 +40,10 @@ function figSure0(f) {
     const nc = Math.max(1, ...rows0.map(r => r.length)), rows = rows0.map(r => (r.length < nc ? [...r, ...Array(nc - r.length).fill('')] : r));
     return { k: 'tab', rows, ent: !!f.ent, leg, ...presentationSure(f, rows.length, nc) };
   }
-  if (f.k === 'photo' && typeof f.src === 'string' && f.src.length <= PHOTO_MAX && RE_PHOTO.test(f.src)) return { k: 'photo', src: f.src, leg };
-  if (f.k === 'img' && typeof f.svg === 'string' && /^<svg[\s>]/.test(f.svg) && f.svg.length <= SVG_MAX) return { k: 'img', svg: f.svg, leg };
+  // lw (facultatif) : largeur de l'image en % de la largeur du texte, réglée en tirant le coin de l'image (absent : taille naturelle, au plus la largeur du texte)
+  const lw = Number(f.lw), taille = Number.isFinite(lw) && lw >= LARGEUR_IMAGE_MIN && lw <= 100 ? { lw: Math.round(lw * 10) / 10 } : {};
+  if (f.k === 'photo' && typeof f.src === 'string' && f.src.length <= PHOTO_MAX && RE_PHOTO.test(f.src)) return { k: 'photo', src: f.src, leg, ...taille };
+  if (f.k === 'img' && typeof f.svg === 'string' && /^<svg[\s>]/.test(f.svg) && f.svg.length <= SVG_MAX) return { k: 'img', svg: f.svg, leg, ...taille };
   return null;
 }
 // Présentation d'un tableau (toutes facultatives ; absentes = tableau « automatique », comme avant) :
@@ -51,6 +53,7 @@ function figSure0(f) {
 //  st = mise en forme de cases : { 'ligne,colonne': { b, i, u, fg, bg } } (gras, italique, souligné, couleur du texte, couleur de fond).
 export const TAILLES_TABLEAU = [8, 9, 10, 11, 12, 14, 16];
 export const LARGEUR_COL_MIN = 3;   // % de la largeur du texte
+export const LARGEUR_IMAGE_MIN = 10;   // % de la largeur du texte
 function presentationSure(f, nl, nc) {
   const r = {};
   if (Array.isArray(f.w) && f.w.length === nc && f.w.every(x => Number.isFinite(Number(x)) && Number(x) >= LARGEUR_COL_MIN - 0.05 && Number(x) <= 100)) r.w = f.w.map(x => Math.round(Number(x) * 10) / 10);
@@ -96,8 +99,13 @@ function construireFig(doc, el, f) {
     const x = doc.createElement('button'); x.type = 'button'; x.className = 'tx-fig-sup'; x.setAttribute('aria-label', 'Supprimer ce saut de page'); x.title = 'Supprimer ce saut de page'; x.textContent = '✕'; el.appendChild(x);
     return;
   }
-  if (f.k === 'img') { const i = doc.createElement('img'); i.src = urlSvg(f.svg); i.alt = f.leg || 'Graphique'; i.className = 'tx-img'; el.appendChild(i); }
-  else if (f.k === 'photo') { const i = doc.createElement('img'); i.src = f.src; i.alt = f.leg || 'Image'; i.className = 'tx-img'; el.appendChild(i); }
+  if (f.k === 'img' || f.k === 'photo') {   // image dans un cadre, avec une poignée au coin pour la redimensionner
+    const cad = doc.createElement('span'); cad.className = 'tx-img-cadre';
+    const i = doc.createElement('img'); i.src = f.k === 'img' ? urlSvg(f.svg) : f.src; i.alt = f.leg || (f.k === 'img' ? 'Graphique' : 'Image'); i.className = 'tx-img'; i.draggable = false;
+    if (f.lw) i.style.width = f.lw + 'cqi';
+    const p = doc.createElement('span'); p.className = 'tx-img-poignee'; p.title = 'Tirer pour agrandir ou réduire l’image (double-clic : taille d’origine)'; p.setAttribute('aria-hidden', 'true');
+    cad.appendChild(i); cad.appendChild(p); el.appendChild(cad);
+  }
   else {
     const t = doc.createElement('table'); t.className = 'tx-tab' + (f.bo ? ' tx-tab-' + f.bo : '');
     if (f.fs) t.style.fontSize = f.fs + 'pt';
@@ -349,8 +357,9 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
       if (f.k === 'saut') { corps += `<div class="saut-page" style="break-before:page;page-break-before:always"${di(id)}></div>`; return; }
       if (ids) corps += `<div class="fig-bloc"${di(id)}>`;
       const leg = f.leg ? `<p style="text-align:center;font-size:10pt"><i>${esc(f.leg)}</i></p>` : '';
-      if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="max-width:100%"></p>${leg}`;
-      else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="max-width:100%"></p>${leg}`;
+      const lw = f.lw ? `width:${f.lw}%;` : '';
+      if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="${lw}max-width:100%"></p>${leg}`;
+      else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="${lw}max-width:100%"></p>${leg}`;
       else {
         // rows : [[indice de ligne d'origine, cellules]…] (l'indice sert à retrouver la mise en forme des cases)
         const table = (rows, avecLargeurs) => {

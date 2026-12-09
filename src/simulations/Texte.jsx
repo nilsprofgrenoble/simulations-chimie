@@ -6,7 +6,7 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
-import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN } from "./texteDoc";
+import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
 import { reduireImage } from "./texteImage";
 import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } from "../passerelle";
 import { aller as allerOutil } from "../ouvertureFenetre";
@@ -27,7 +27,7 @@ import { Emo, Pic } from '../Pictos';
 //  Comme le grapheur et le tableur : « Mon document » est enregistré dans le compte de l'élève (visible de son professeur, en lecture seule) et peut
 //  être partagé et modifié en direct avec des camarades de la même classe (grapheurClasse.js, supabase/35-grapheur-texte.sql).
 //  Indices / exposants, symboles et unités, tableaux simples saisis ici, images importées (réduites sur l'appareil), figures venues du tableur et du grapheur.
-//  Modèle du document et nettoyage : texteDoc.js. Limites (voir l'aide) : pas de formules d'équations en 2D ; le texte collé perd sa mise en forme.
+//  Modèle du document et nettoyage : texteDoc.js. Limites (voir l'aide) : pas de formules d'équations en 2D. Collage : mise en forme gardée après nettoyage (coller), tableaux et images collés repris.
 // ====================================================
 const CLE_OUTIL = 'texte-outil-v1';
 const COULEURS_TEXTE = [['Noir', '#111827'], ['Rouge', '#dc2626'], ['Orange', '#ea580c'], ['Vert', '#15803d'], ['Bleu', '#1d4ed8'], ['Violet', '#7c3aed']];
@@ -55,9 +55,10 @@ const MODELES = {
   ]) },
 };
 const AIDE = [
+  'Coller (Ctrl+V) depuis Word, Google Docs, une page web ou un autre document garde les titres, listes, gras, italique, couleurs et tableaux ; une capture d’écran ou une image copiée est collée comme image. Ctrl+Maj+V colle le texte seul.',
+  'Images : tirez le coin bas-droit d’une image pour l’agrandir ou la réduire (double-clic sur ce coin : taille d’origine).',
   'Écrivez directement dans la page. Les raccourcis habituels fonctionnent : Ctrl+B (gras), Ctrl+I (italique), Ctrl+U (souligné), Ctrl+Z (annuler), Ctrl+Y (rétablir).',
   'Pour changer le style d’un paragraphe (titre, liste…), placez le curseur dedans ; pour plusieurs paragraphes, sélectionnez-les.',
-  'Le texte collé depuis un autre logiciel est collé sans sa mise en forme (texte simple).',
   'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Ω Symboles » insère lettres grecques, flèches, ± × ° et unités courantes.',
   'Taille du texte : sélectionnez le texte puis choisissez sa taille (en points ; le texte normal fait 12 pt).',
   'Tableau : tirez le bord d’une colonne pour changer sa largeur (double-clic sur le bord : largeur automatique) ; ✎ ouvre la mise en forme du tableau (taille du texte, alignement des colonnes, gras, couleurs, bordures).',
@@ -182,10 +183,75 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       if (c && /^(ul|ol)$/.test(c.getAttribute('data-t')) && !c.textContent.trim()) { ev.preventDefault(); c.setAttribute('data-t', 'p'); pousser(); }
     }
   };
+  // ── Coller : depuis Word, Google Docs, LibreOffice, une page web, un autre document du site, le tableur ──
+  // Ce qui est gardé : paragraphes, titres, listes, gras / italique / souligné, indices / exposants, couleurs ; les tableaux deviennent des tableaux
+  // du document ; une image seule (capture d'écran, image copiée) devient une image du document. Tout est nettoyé (liste blanche, texteDoc.js).
+  const JETON = '\u2063';   // marque invisible de la place d'un tableau collé, le temps de relire la page
+  const collerHtml = html => {
+    const t = document.createElement('template'); t.innerHTML = html;
+    const fr = t.content;
+    fr.querySelectorAll('img, script, style, iframe, object, embed, video, audio, link, meta, svg, title, head, noscript, template').forEach(x => x.remove());
+    fr.querySelectorAll('[data-t="fig"]').forEach(x => { if (!x.querySelector('table')) x.remove(); });   // image ou saut copiés depuis un document du site : non repris
+    const figs = [];
+    [...fr.querySelectorAll('table')].filter(tb => !tb.parentElement || !tb.parentElement.closest('table')).forEach(tb => {
+      const rows = [...tb.rows].map(r => [...r.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim()));
+      const nombre = c => /^[-−+]?\d+([.,]\d+)?([eE][-−+]?\d+)?$/.test(c.replace(/\s/g, ''));
+      const ent = rows.length > 1 && ([...tb.rows[0].cells].every(c => c.tagName === 'TH') || !!tb.tHead || (rows[0].every(c => c && !nombre(c)) && rows.slice(1).some(r => r.some(nombre))));
+      const f = figSure({ k: 'tab', rows, ent });
+      const pl = document.createElement('div');
+      if (f) { pl.textContent = JETON + 'T' + figs.length + JETON; figs.push(f); }
+      tb.replaceWith(pl);
+    });
+    fr.querySelectorAll('[data-t="fig"]').forEach(x => { const j = x.textContent.match(new RegExp(JETON + 'T\\d+' + JETON)); const d = document.createElement('div'); d.textContent = j ? j[0] : ''; x.replaceWith(d); });
+    // Google Docs entoure tout d'un <b style="font-weight:normal"> ; Word et Docs fixent partout taille, police et noir : on ne garde que la vraie mise en forme
+    fr.querySelectorAll('b, strong').forEach(x => { if (/font-weight\s*:\s*(normal|[1-5]00)\b/i.test(x.getAttribute('style') || '')) { const sp = document.createElement('span'); sp.setAttribute('style', x.getAttribute('style')); sp.append(...x.childNodes); x.replaceWith(sp); } });
+    fr.querySelectorAll('[style]').forEach(x => { x.style.fontSize = ''; const c = (x.style.color || '').replace(/\s/g, ''); if (/^(#000(000)?|rgb\(0,0,0\)|black|windowtext)$/i.test(c)) x.style.color = ''; if (/^(#fff(fff)?|rgb\(255,255,255\)|white|transparent)$/i.test((x.style.backgroundColor || '').replace(/\s/g, ''))) x.style.backgroundColor = ''; });
+    fr.querySelectorAll('font[size]').forEach(x => x.removeAttribute('size'));
+    fr.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(x => { x.setAttribute('data-id', nouvelId()); x.setAttribute('data-t', /^H[12]$/.test(x.tagName) ? x.tagName.toLowerCase() : 'h3'); });   // titres collés gardés comme titres
+    fr.querySelectorAll('[data-id]:not(h1, h2, h3, h4, h5, h6)').forEach(x => x.setAttribute('data-id', nouvelId()));   // copié depuis un document du site : nouveaux identifiants
+    const zone = document.createElement('div'); zone.appendChild(fr);
+    const e = lireDom(zone, null);
+    const blocs = e.ordre.map(id => e.b[id]).filter((x, k, l) => x.t === 'fig' || (x.h || '').trim() || (k > 0 && k < l.length - 1));
+    if (!blocs.length && !figs.length) return false;
+    const al = { c: ' data-al="c"', d: ' data-al="d"', j: ' data-al="j"' };
+    const morceau = blocs.length === 1 && blocs[0].t === 'p' && !figs.length ? blocs[0].h
+      : blocs.map(x => `<div class="tx-b" data-id="${nouvelId()}" data-t="${x.t}"${al[x.al] || ''}>${x.h || '<br>'}</div>`).join('');
+    document.execCommand('insertHTML', false, morceau);
+    // relecture de la page : les marques deviennent les tableaux collés (placés après leur paragraphe)
+    const el = racine.current; let d = lireDom(el, docRef.current);
+    if (figs.length) {
+      const ordre = [], b = {};
+      d.ordre.forEach(id => {
+        const x = d.b[id], re = new RegExp(JETON + 'T(\\d+)' + JETON, 'g'), trouves = x.t !== 'fig' ? [...(x.h || '').matchAll(re)].map(m => Number(m[1])) : [];
+        if (!trouves.length) { ordre.push(id); b[id] = x; return; }
+        const h = x.h.replace(re, '').replace(/^(<br>)+|(<br>)+$/g, '');
+        if (enTexteBrut(h).trim()) { ordre.push(id); b[id] = { ...x, h }; }
+        trouves.forEach(k => { if (figs[k]) { const n = nouvelId(); ordre.push(n); b[n] = { t: 'fig', f: figs[k] }; } });
+      });
+      if (!ordre.length || b[ordre[ordre.length - 1]].t === 'fig') { const n = nouvelId(); ordre.push(n); b[n] = { t: 'p', h: '' }; }
+      d = { ordre, b };
+    }
+    if (JSON.stringify(d).length > TAILLE_MAX) { setMsg('Ce qui est collé rendrait le document trop volumineux pour être enregistré.'); rendreDans(el, assainirDoc(docRef.current)); return true; }
+    if (figs.length) { const pos = lireSelection(el); rendreDans(el, d); poserSelection(el, pos); }
+    dernier.current = JSON.stringify(d); setEtat(d);
+    return true;
+  };
   const coller = ev => {
+    if (lecture) return;
+    const dt = ev.clipboardData || window.clipboardData; if (!dt) return;
     ev.preventDefault();
-    const t = (ev.clipboardData || window.clipboardData).getData('text/plain').replace(/\r\n?/g, '\n');
-    if (t) { document.execCommand('insertText', false, t); pousser(); }
+    const html = dt.getData('text/html') || '', txt = (dt.getData('text/plain') || '').replace(/\r\n?/g, '\n');
+    const image = [...(dt.files || [])].find(f => /^image\//.test(f.type)) || [...(dt.items || [])].map(i => (i.kind === 'file' && /^image\//.test(i.type) ? i.getAsFile() : null)).find(Boolean);
+    setMsg('');
+    try { if (html.trim() && collerHtml(html)) return; } catch { /* collage riche impossible : on colle le texte seul */ }
+    if (txt) { document.execCommand('insertText', false, txt); pousser(); return; }
+    if (image) {   // capture d'écran ou image copiée : elle est réduite puis insérée après le paragraphe du curseur
+      const cible = curseurCible();
+      reduireImage(image).then(src => { if (poserFigure({ k: 'photo', src }, cible, null)) setOk('Image collée. Tirez son coin (en bas à droite) pour l’agrandir ou la réduire.'); })
+        .catch(e => setMsg(e.message || 'Image impossible à coller.'));
+      return;
+    }
+    setMsg('Rien à coller : le presse-papiers ne contient ni texte ni image.');
   };
   const inserer = k => {
     if (!k || !MODELES[k]) return;
@@ -301,7 +367,28 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     if (t) t.classList.add('tx-tab-redim');
     survolTab.current = t;
   };
+  // ── Taille d'une image : on tire la poignée de son coin bas-droit (largeur en % du texte, la hauteur suit) ──
+  const figureImage = el => { const bl = el.closest('[data-id]'), id = bl && bl.getAttribute('data-id'), x = id && assainirDoc(docRef.current).b[id]; return x && x.f && (x.f.k === 'img' || x.f.k === 'photo') ? { id, f: x.f } : null; };
+  const tirerImage = ev => {
+    const p = ev.target.closest && ev.target.closest('.tx-img-poignee'); if (!p || lecture || ev.button > 0) return false;
+    const img = p.parentElement && p.parentElement.querySelector('img'), fig = img && figureImage(img); if (!fig) return true;
+    ev.preventDefault(); ev.stopPropagation();
+    const texteW = largeurTexte(), w0 = img.getBoundingClientRect().width, x0 = ev.clientX;
+    if (!(texteW > 0)) return true;
+    let pct = Math.round(w0 / texteW * 1000) / 10;
+    document.body.classList.add('tx-img-en-cours');
+    const bouger = e => { pct = Math.round(Math.max(LARGEUR_IMAGE_MIN, Math.min(100, (w0 + e.clientX - x0) / texteW * 100)) * 10) / 10; img.style.width = pct + 'cqi'; };
+    const lacher = () => {
+      window.removeEventListener('pointermove', bouger); window.removeEventListener('pointerup', lacher); window.removeEventListener('pointercancel', lacher);
+      document.body.classList.remove('tx-img-en-cours');
+      if (fig.f.lw && Math.abs(fig.f.lw - pct) < 0.3) return;
+      poserFigure({ ...fig.f, lw: pct }, null, fig.id);
+    };
+    window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', lacher); window.addEventListener('pointercancel', lacher);
+    return true;
+  };
   const appuiPage = ev => {
+    if (tirerImage(ev)) return;
     const b = bordColonne(ev); if (!b || ev.button > 0) return;
     const fig = figureDe(b.table); if (!fig) return;
     ev.preventDefault(); ev.stopPropagation();
@@ -326,7 +413,9 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     };
     window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', lacher); window.addEventListener('pointercancel', lacher);
   };
-  const doubleClicPage = ev => {   // double-clic sur le bord d'une colonne : le tableau reprend des largeurs automatiques
+  const doubleClicPage = ev => {   // double-clic sur le bord d'une colonne : le tableau reprend des largeurs automatiques ; sur la poignée d'une image : taille d'origine
+    const p = !lecture && ev.target.closest && ev.target.closest('.tx-img-poignee');
+    if (p) { const fi = figureImage(p); if (fi && fi.f.lw) { ev.preventDefault(); const f = { ...fi.f }; delete f.lw; poserFigure(f, null, fi.id); } return; }
     const b = bordColonne(ev); if (!b) return;
     const fig = figureDe(b.table); if (!fig || !fig.f.w) return;
     ev.preventDefault(); const f = { ...fig.f }; delete f.w; poserFigure(f, null, fig.id);
