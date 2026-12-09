@@ -5,6 +5,9 @@ import { ouvrirOnglet, ouvrirCopie } from "../ouvertureFenetre";
 import { trame, TRAME } from "../compteRendu";
 import { lancerEssai } from "./compteRenduEssai";
 import ChoixActivites from "./ChoixActivites";
+import CarnetPrenoms from "./CarnetPrenoms";
+import { useCarnet, nomAffiche } from "../carnetEleves";
+import { tirer, lettreDe } from "../tirageGroupes";
 import { IconeFichier } from "../IconeFichier";
 import { typeDe, nomType } from "../typesFichier";
 import { dateHeure, enRetard, versChampDate, depuisChampDate } from "../devoirsClasse";
@@ -77,7 +80,8 @@ const titreCourt = t => { let x = String(t || '').trim(), avant; do { avant = x;
 export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COURS, essai = false, rafraichir = 0, Vue = null }) {
   const [id, setId] = useState(idInitial), [detail, setDetail] = useState(null), [eleves, setEleves] = useState(null);
   const [f, setF] = useState({ titre: docInitial && docInitial.titre ? `TP · ${titreCourt(docInitial.titre)}`.slice(0, 80) : '', consigne: '', echeance: '', toute: true, choisis: [], cles: [], sans: false, groupe: false }), [modifie, setModifie] = useState(false);
-  const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false);
+  const [onglet, setOnglet] = useState('devoir'), [choix, setChoix] = useState(false), [occupe, setOccupe] = useState(false), [carnetOuvert, setCarnetOuvert] = useState(false);
+  const carnetP = useCarnet(), nom = idf => nomAffiche(carnetP, idf);
   const [erreur, setErreur] = useState(''), [info, setInfo] = useState(''), [modeDoc, setModeDoc] = useState('copie');
   const charger = useCallback(async (cle = id) => {
     if (!cle) return;
@@ -150,6 +154,30 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
     setF(x => ({ ...x, titre: d.titre, toute: false, choisis: [], groupe: false }));
     setInfo(`Copie du devoir créée (brouillon) : choisissez maintenant les élèves, puis publiez.${perdus ? ` ${perdus} document${perdus > 1 ? 's' : ''} d’origine supprimé${perdus > 1 ? 's' : ''} n’${perdus > 1 ? 'ont' : 'a'} pas été recopié${perdus > 1 ? 's' : ''}.` : ''}`);
   });
+  // Un devoir par groupe : celui-ci devient le devoir du premier groupe, les autres en sont des copies (brouillons, ou publiés d'un coup)
+  const creerGroupes = (tirage, publierTout) => agir(async () => {
+    const cle = await sauver(); if (!cle) return;
+    const d0 = await cours.detail(cle), ech = depuisChampDate(f.echeance);
+    const base = f.titre.trim().replace(/\s*·\s*groupe\s+[A-Z]$/i, '');
+    let perdus = 0;
+    for (let i = 0; i < tirage.length; i++) {
+      const membres = tirage[i], titre = `${base} · groupe ${lettreDe(i)}`.slice(0, 120);
+      let c = cle;
+      if (i === 0) await cours.modifier(c, titre, f.consigne, ech, cibles(false, membres));
+      else {
+        c = await cours.creer(classe.id, titre, f.consigne, ech, cibles(false, membres));
+        for (const x of d0.docs) { if (x.source && x.source_existe) await cours.docAjouter(c, x.source, x.mode); else perdus++; }
+        if (f.cles.length) await cours.cles(c, f.cles);
+        if (f.sans) await cours.sansCorrection(c, true);
+      }
+      await cours.groupes(c, [membres], []);
+      if (publierTout) await cours.publier(c, true);
+    }
+    setF(x => ({ ...x, titre: `${base} · groupe A`.slice(0, 120), choisis: tirage[0], toute: false, groupe: true }));
+    await charger(cle);
+    if (publierTout) setOnglet('travaux');
+    setInfo(`${tirage.length} devoirs créés (groupes ${tirage.length === 2 ? 'A et B' : `A à ${lettreDe(tirage.length - 1)}`}), chacun avec ses élèves${publierTout ? ', déjà publiés' : ', en brouillon dans la liste des devoirs'}.${perdus ? ` ${perdus} document${perdus > 1 ? 's' : ''} d’origine supprimé${perdus > 1 ? 's' : ''} non recopié${perdus > 1 ? 's' : ''}.` : ''} Ce devoir-ci est celui du groupe A.`);
+  });
   const quitter = () => { if (!modifie || window.confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) retour(); };
 
   const publie = !!detail?.publie_le, docs = detail?.docs || [];
@@ -215,12 +243,15 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
           <button onClick={() => maj('choisis', [])} className="mc-lien">Tout décocher</button></div>
         {(eleves || []).length === 0 ? <p className="gr-note">Aucun élève dans cette classe.</p> :
           <div className="mc-cases">{eleves.map(e => <label key={e.eleve}><input type="checkbox" checked={f.choisis.includes(e.eleve)} data-eleve={e.identifiant}
-            onChange={ev => maj('choisis', ev.target.checked ? [...f.choisis, e.eleve] : f.choisis.filter(x => x !== e.eleve))}/> {e.identifiant}</label>)}</div>}
+            onChange={ev => maj('choisis', ev.target.checked ? [...f.choisis, e.eleve] : f.choisis.filter(x => x !== e.eleve))}/> {nom(e.identifiant)}</label>)}</div>}
+        <div className="gr-ligne-btn"><button onClick={() => setCarnetOuvert(true)} className="mc-lien" data-ouvrir-carnet title="Un prénom à côté de chaque pseudo, visible de vous seul, enregistré sur cet ordinateur"><Pic n="users"/>Carnet de prénoms</button></div>
+        {carnetOuvert && <CarnetPrenoms eleves={eleves || []} fermer={() => setCarnetOuvert(false)}/>}
       </div>}
 
       {!essai && !f.toute && f.choisis.length >= 2 && <label className="mc-sans" data-un-groupe>
         <input type="checkbox" checked={f.groupe} disabled={f.choisis.length > 5 || (!!detail && unSeulGroupe(detail.eleves) && detail.eleves.length === f.choisis.length)} onChange={e => maj('groupe', e.target.checked)}/>
         <span><b>Ces {f.choisis.length} élèves forment un seul groupe</b> <span className="gr-note">({f.choisis.length > 5 ? 'un groupe compte 5 élèves au plus' : detail && unSeulGroupe(detail.eleves) && detail.eleves.length === f.choisis.length ? 'groupe formé : pour le modifier, onglet « Groupes »' : 'ils partagent une seule copie de chaque document « une copie par élève », un seul rendu et un seul retour'})</span></span></label>}
+      {!essai && !publie && !f.toute && f.choisis.length >= 4 && <RepartirGroupes eleves={eleves || []} choisis={f.choisis} occupe={occupe} creer={creerGroupes}/>}
       {!essai && <label className="mc-sans" data-sans-correction-fiche><input type="checkbox" checked={f.sans} onChange={e => maj('sans', e.target.checked)}/> <span><b>Je ne corrige pas ce devoir</b> <span className="gr-note">(il sert de support de TP : il ne sera plus dans mes copies à corriger ni dans mes devoirs en cours)</span></span></label>}
       </section>
       <section className="mc-etape" data-etape-devoir="2" aria-labelledby="mc-e2">
@@ -287,6 +318,28 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
 }
 
 
+// ── Plusieurs groupes d'un coup : tirage au sort puis un devoir par groupe (mêmes documents, un tableur commun et un compte rendu par groupe) ───
+function RepartirGroupes({ eleves, choisis, occupe, creer }) {
+  const carnet = useCarnet(), [taille, setTaille] = useState(4), [tirage, setTirage] = useState(null), [pub, setPub] = useState(false);
+  const idf = new Map(eleves.map(e => [e.eleve, e.identifiant]));
+  const valide = !!tirage && tirage.flat().length === choisis.length && tirage.flat().every(x => choisis.includes(x));
+  const lancer = () => setTirage(tirer(choisis, taille));
+  const go = () => { if (!pub || window.confirm(`Publier tout de suite les ${tirage.length} devoirs ? Les élèves concernés les verront immédiatement.`)) creer(tirage, pub); };
+  return <div className="mc-repartir" data-repartir>
+    <div className="mc-repartir-haut"><b><Pic n="users"/>Former plusieurs groupes</b> <span className="gr-note">· {choisis.length} élèves cochés</span></div>
+    <p className="gr-note">Le site tire au sort les groupes parmi les élèves cochés, puis crée <b>un devoir par groupe</b> : mêmes consigne et documents ; chaque groupe a son propre tableur commun et son propre compte rendu.</p>
+    <div className="gr-ligne-btn">
+      <label>Groupes de <select value={taille} onChange={e => { setTaille(+e.target.value); setTirage(null); }} className="gr-select" data-taille-groupe>{[2, 3, 4, 5].map(n => <option key={n} value={n}>{n} élèves</option>)}</select></label>
+      <button onClick={lancer} disabled={occupe} className="mc-bouton" data-tirer><Pic n="puzzle"/>{valide ? 'Tirer à nouveau' : 'Tirer au sort'}</button>
+    </div>
+    {valide && <>
+      <ul className="mc-tirage" data-tirage>{tirage.map((g, i) => <li key={i} data-tirage-groupe={lettreDe(i)}><b>Groupe {lettreDe(i)}</b> <span className="gr-note">({g.length})</span> : {g.map(x => nomAffiche(carnet, idf.get(x))).join(', ')}</li>)}</ul>
+      <label className="mc-sans"><input type="checkbox" checked={pub} onChange={e => setPub(e.target.checked)} data-publier-tout/> <span>Publier tout de suite les {tirage.length} devoirs <span className="gr-note">(sinon ils restent en brouillon)</span></span></label>
+      <div className="gr-ligne-btn"><button onClick={go} disabled={occupe} className="mc-bouton-principal" data-creer-groupes>Créer les {tirage.length} devoirs (un par groupe)</button><span className="gr-note">Rien n’est envoyé aux élèves tant que vous ne publiez pas.</span></div>
+    </>}
+  </div>;
+}
+
 function lettreGroupe(eleves, g) {
   const ids = [...new Set(eleves.filter(e => e.groupe).map(e => e.groupe))].sort();
   return String.fromCharCode(65 + Math.max(0, ids.indexOf(g)) % 26);
@@ -324,16 +377,28 @@ function Groupes({ detail, classe, recharger }) {
       await recharger();
     } catch (e) { setErreur(message(e)); } finally { setOccupe(false); }
   };
+  const [taille, setTaille] = useState(4);
+  const carnetG = useCarnet(), nomG = idf => nomAffiche(carnetG, idf);
+  const tirageAuSort = () => {
+    const libres = detail.eleves.filter(e => !e.rendu_le).map(e => e.eleve), t = tirer(libres, taille), nouv = { ...aff };
+    for (const e of detail.eleves) if (!e.rendu_le) nouv[e.eleve] = '';
+    t.forEach((g, i) => g.forEach(x => { nouv[x] = lettreDe(i); }));
+    setAff(nouv); setInfo(`Tirage fait : ${t.length} groupe${t.length > 1 ? 's' : ''}. Vérifiez puis enregistrez (refaites un tirage si ça ne vous convient pas).`);
+  };
   const options = ['', ...Array.from({ length: Math.min(26, Math.ceil(detail.eleves.length / 2) + 1) }, (_, i) => String.fromCharCode(65 + i))];
   return <div className="mc-groupes" data-groupes="1">
     <p className="gr-note">Formez des binômes ou trinômes (2 à 5 élèves) : chaque groupe partage <b>une seule copie</b>, un rendu et un retour. Vous pouvez modifier les groupes à tout moment, même après la publication.</p>
+    <div className="gr-ligne-btn">
+      <label>Tirage au sort : groupes de <select value={taille} onChange={e => setTaille(+e.target.value)} className="gr-select" data-taille-tirage>{[2, 3, 4, 5].map(n => <option key={n} value={n}>{n} élèves</option>)}</select></label>
+      <button onClick={tirageAuSort} className="mc-bouton" data-tirage-au-sort><Pic n="puzzle"/>Tirer au sort</button>
+    </div>
     {autres && autres.length > 0 && <div className="gr-ligne-btn">
       <select value={source} onChange={e => setSource(e.target.value)} className="gr-select" aria-label="Autre devoir" data-source-groupes="1"><option value="">Reprendre les groupes d’un autre devoir…</option>{autres.map(d => <option key={d.id} value={d.id}>{d.titre}</option>)}</select>
       <button onClick={reprendre} disabled={!source} className="mc-bouton" data-reprendre-groupes="1">Reprendre</button>
     </div>}
     <div className="mc-tableau"><table><thead><tr><th>Élève</th><th>Groupe</th><th>Copie déjà commencée</th></tr></thead>
       <tbody>{detail.eleves.map(e => <tr key={e.eleve} data-groupe-ligne={e.identifiant}>
-        <td><b>{e.identifiant}</b></td>
+        <td><b>{nomG(e.identifiant)}</b></td>
         <td><select value={aff[e.eleve] || ''} onChange={ev => setAff(a => ({ ...a, [e.eleve]: ev.target.value }))} className="gr-select" aria-label={`Groupe de ${e.identifiant}`} disabled={!!e.rendu_le}>
           {options.map(o => <option key={o} value={o}>{o ? `Groupe ${o}` : 'Seul'}</option>)}</select>{e.rendu_le && <span className="gr-note"> a rendu</span>}</td>
         <td>{avecCopie(e) ? 'oui' : <span className="gr-note">—</span>}</td>
@@ -341,7 +406,7 @@ function Groupes({ detail, classe, recharger }) {
     {conflits.map(c => <div key={c.l} className="mc-retour" data-conflit-groupe={c.l}>
       <b>Groupe {c.l} : plusieurs copies sont déjà commencées. Laquelle garder ?</b>
       <div className="gr-note">Les autres restent consultables par le groupe (dans « Mes documents »), mais ne seront plus rendues.</div>
-      {c.m.map(e => <label key={e.eleve}><input type="radio" name={`garde-${c.l}`} checked={(gardes[c.l] || c.m[0].eleve) === e.eleve} onChange={() => choisirGarde(c.l, e.eleve)}/> Copie de {e.identifiant}</label>)}
+      {c.m.map(e => <label key={e.eleve}><input type="radio" name={`garde-${c.l}`} checked={(gardes[c.l] || c.m[0].eleve) === e.eleve} onChange={() => choisirGarde(c.l, e.eleve)}/> Copie de {nomG(e.identifiant)}</label>)}
     </div>)}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
     {info && <div className="gr-statut" role="status"><Pic n="ok"/>{info}</div>}
@@ -352,6 +417,7 @@ function Groupes({ detail, classe, recharger }) {
 
 // ── Travaux des élèves : tableau élève × document, copie ouverte, retour ───
 function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
+  const carnetT = useCarnet();
   const [filtre, setFiltre] = useState('tous'), [vue, setVue] = useState(null), [retourDe, setRetourDe] = useState(null), [impr, setImpr] = useState('');
   useEffect(() => { const t = setInterval(() => { if (!document.hidden) recharger(); }, 15000); return () => clearInterval(t); }, [recharger]);
   const copies = detail.docs.filter(x => x.mode === 'copie'), autres = detail.docs.filter(x => x.mode !== 'copie');
@@ -399,7 +465,7 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
         <tbody>{visibles.map(e => {
           const st = etatEleve(e), retard = enRetard({ echeance: detail.echeance, rendu_le: e.rendu_le }) && st !== 'corrige';
           return <tr key={e.eleve} data-ligne-eleve={e.identifiant}>
-            <td><b>{e.identifiant}</b>{e.groupe && <span className="mc-groupe-pastille" data-groupe-lettre={lettreGroupe(detail.eleves, e.groupe)} title="Travaille en groupe"> · groupe {lettreGroupe(detail.eleves, e.groupe)}</span>}</td>
+            <td><b>{carnetT[e.identifiant.toLowerCase()] || e.identifiant}</b>{carnetT[e.identifiant.toLowerCase()] && <span className="gr-note"> ({e.identifiant})</span>}{e.groupe && <span className="mc-groupe-pastille" data-groupe-lettre={lettreGroupe(detail.eleves, e.groupe)} title="Travaille en groupe"> · groupe {lettreGroupe(detail.eleves, e.groupe)}</span>}</td>
             <td><Pastille etat={st}/>{retard && <span className="mc-retard"> en retard</span>}{e.rendu_le && <div className="gr-note">rendu le {dateHeure(e.rendu_le)}</div>}</td>
             {copies.map(x => {
               const c = e.copies && e.copies[x.id], ec = etatCopie(c), actif = vue && vue.copie === c?.id;
@@ -418,13 +484,14 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
     </div>
     {retourDe && <FormRetour key={retourDe} cours={cours} devoir={detail.id} eleve={detail.eleves.find(e => e.eleve === retourDe)} tous={detail.eleves} fermer={() => setRetourDe(null)} apres={recharger}/>}
     {vue && ouverte && <div className="mc-visionneuse">
-      <div className="gr-ligne-btn"><b>Copie de {vue.identifiant}</b><button onClick={() => setRetourDe(vue.eleve)} className="mc-lien">Faire un retour</button><button onClick={() => setVue(null)} className="mc-lien">Fermer</button></div>
+      <div className="gr-ligne-btn"><b>Copie de {nomAffiche(carnetT, vue.identifiant)}</b><button onClick={() => setRetourDe(vue.eleve)} className="mc-lien">Faire un retour</button><button onClick={() => setVue(null)} className="mc-lien">Fermer</button></div>
       {Vue ? <Vue key={vue.copie} id={vue.copie} identifiant={vue.identifiant} outil={vue.outil}/> : <Suspense fallback={<div className="gr-note">Chargement de la copie…</div>}><Visionneuse key={vue.copie} id={vue.copie} identifiant={vue.identifiant} outil={vue.outil} surRetour={recharger}/></Suspense>}
     </div>}
   </div>;
 }
 
 function FormRetour({ devoir, eleve, fermer, apres, tous = [], cours = COURS }) {
+  const carnetR = useCarnet(), nomR = idf => nomAffiche(carnetR, idf);
   const camarades = eleve.groupe ? tous.filter(m => m.groupe === eleve.groupe && m.eleve !== eleve.eleve) : [];
   const [niveaux, setNiveaux] = useState(() => Object.fromEntries(camarades.map(m => [m.eleve, m.niveau || eleve.niveau || ''])));
   const [texte, setTexte] = useState(eleve.retour || ''), [niveau, setNiveau] = useState(eleve.niveau || ''), [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState('');
@@ -437,12 +504,12 @@ function FormRetour({ devoir, eleve, fermer, apres, tous = [], cours = COURS }) 
     } catch (e) { setErreur(message(e)); } finally { setOccupe(false); }
   };
   return <div className="mc-retour" data-form-retour={eleve.identifiant}>
-    <b>Retour pour {eleve.identifiant}{camarades.length > 0 && <> et son groupe ({camarades.map(m => m.identifiant).join(', ')})</>}</b>
+    <b>Retour pour {nomR(eleve.identifiant)}{camarades.length > 0 && <> et son groupe ({camarades.map(m => nomR(m.identifiant)).join(', ')})</>}</b>
     {camarades.length > 0 && <div className="gr-note">Le commentaire est commun au groupe ; vous pouvez ajuster le niveau de chacun.</div>}
     <textarea value={texte} onChange={e => setTexte(e.target.value)} maxLength={1000} rows={3} className="mc-champ" placeholder="Commentaire pour l’élève…" aria-label="Commentaire"/>
     <div className="gr-ligne-btn">
       <label>Niveau <input value={niveau} onChange={e => setNiveau(e.target.value)} maxLength={20} className="mc-champ mc-niveau" placeholder="A, 14/20…" aria-label="Niveau"/></label>
-      {camarades.map(m => <label key={m.eleve}>Niveau de {m.identifiant} <input value={niveaux[m.eleve] ?? ''} onChange={e => setNiveaux(v => ({ ...v, [m.eleve]: e.target.value }))} maxLength={20} className="mc-champ mc-niveau" placeholder={niveau || 'A, 14/20…'} aria-label={`Niveau de ${m.identifiant}`} data-niveau-camarade={m.identifiant}/></label>)}
+      {camarades.map(m => <label key={m.eleve}>Niveau de {nomR(m.identifiant)} <input value={niveaux[m.eleve] ?? ''} onChange={e => setNiveaux(v => ({ ...v, [m.eleve]: e.target.value }))} maxLength={20} className="mc-champ mc-niveau" placeholder={niveau || 'A, 14/20…'} aria-label={`Niveau de ${m.identifiant}`} data-niveau-camarade={m.identifiant}/></label>)}
       <button onClick={() => envoyer(false)} disabled={occupe} className="mc-bouton-principal" data-envoyer-retour="1">Envoyer le retour</button>
       <button onClick={() => envoyer(true)} disabled={occupe} className="mc-bouton" title="L’élève peut de nouveau modifier ses copies puis rendre">Renvoyer pour correction</button>
       <button onClick={fermer} className="mc-lien">Annuler</button>
