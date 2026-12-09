@@ -11,9 +11,10 @@ import { VERRERIE, ancresMonde, elementSvg, POTENCE } from './texteDessin.js';
 export const LARG = 640, HAUT = 600, BANC = 556;      // zone de travail ; BANC : dessus de la paillasse
 export const TAILLES = {
   ballon: 122, bicol: 120, tricol: 120, becher: 108, erlenmeyer: 110, chauffeBallon: 72, bunsen: 120, elevateur: 44,
-  refrigerant: 228, burette: 300, electrode: 150, phmetre: 80, agitateur: 50, barreau: 11, fioleVide: 150, buchner: 84, entonnoir: 90, eprouvette: 170, pipette: 220, vegetal: 16, refrigerantBoules: 175, deanStark: 150, soxhlet: 180, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
+  refrigerant: 228, burette: 300, electrode: 150, phmetre: 80, agitateur: 50, barreau: 11, fioleVide: 150, buchner: 84, entonnoir: 90, eprouvette: 170, pipette: 220, vegetal: 16, refrigerantBoules: 175, cuveCcm: 100, cuveCcmB: 100, propipette: 56, fiole: 130, pissette: 120, plaqueCcm: 80, couvercle: 11, deanStark: 150, soxhlet: 180, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
 };
 export const NOMS = {
+  propipette: 'Propipette', fiole: 'Fiole jaugée', pissette: 'Pissette d’eau distillée', cuveCcm: 'Cuve à chromatographie A', cuveCcmB: 'Cuve à chromatographie B', plaqueCcm: 'Plaque de CCM', couvercle: 'Couvercle en verre',
   ballon: 'Ballon à fond rond', bicol: 'Ballon bicol', tricol: 'Ballon tricol', becher: 'Bécher', erlenmeyer: 'Erlenmeyer', chauffeBallon: 'Chauffe-ballon',
   bunsen: 'Bec Bunsen', elevateur: 'Support élévateur', refrigerant: 'Réfrigérant à eau', vigreux: 'Colonne de Vigreux', coude: 'Tête de distillation',
   thermometre: 'Thermomètre', ampoule: 'Ampoule à décanter', ampouleCoulee: 'Ampoule de coulée', bouchon: 'Bouchon', pierrePonce: 'Pierre ponce',
@@ -21,7 +22,7 @@ export const NOMS = {
 };
 const RECEPTEURS = new Set(['erlenmeyer', 'becher', 'eprouvette', 'fiole']);   // un récipient de recueil n'emporte pas ce qui coule dedans
 const TENABLES = new Set(['ballon', 'bicol', 'tricol', 'refrigerant', 'refrigerantBoules', 'soxhlet', 'fioleVide', 'electrode', 'vigreux', 'erlenmeyer', 'ampoule', 'ampouleCoulee', 'burette']);
-const COUCHE = { potence: 0, elevateur: 1, eauIn: 5, eauOut: 5, vide: 5, cable: 5, vegetal: 6, barreau: 6, chauffeBallon: 3, bunsen: 3, pierrePonce: 6, bouchon: 6, thermometre: 5 };
+const COUCHE = { couvercle: 7, potence: 0, elevateur: 1, eauIn: 5, eauOut: 5, vide: 5, cable: 5, vegetal: 6, barreau: 6, chauffeBallon: 3, bunsen: 3, pierrePonce: 6, bouchon: 6, thermometre: 5 };
 export const couche = p => COUCHE[p.v] ?? 4;
 // Tuyaux et câbles : un bout se branche sur un point (port) d'une pièce, l'autre part vers l'extérieur (étiquette)
 export const TUYAUX = {
@@ -469,6 +470,7 @@ const POINT_LEG = {
   ballon: [50, 66], bicol: [48, 70], tricol: [50, 70], chauffeBallon: [92, 50], elevateur: [50, 50], refrigerant: [50, 42], vigreux: [50, 50],
   coude: [80, 38], thermometre: [50, 12], erlenmeyer: [50, 74], becher: [50, 70], pierrePonce: [50, 50], potence: [16, 60], ampouleCoulee: [50, 40],
   ampoule: [50, 40], bouchon: [50, 50], bunsen: [50, 70], burette: [50, 30], electrode: [50, 45], phmetre: [50, 30], agitateur: [50, 62], barreau: [50, 50], fioleVide: [50, 72], buchner: [50, 20], vegetal: [50, 55], deanStark: [71, 55], refrigerantBoules: [50, 42], soxhlet: [50, 50],
+  propipette: [50, 28], fiole: [50, 74], pissette: [50, 62], cuveCcm: [14, 40], cuveCcmB: [14, 40], plaqueCcm: [50, 40], couvercle: [50, 50],
 };
 export function ciblesLegende(pieces) {
   const out = [];
@@ -484,6 +486,7 @@ export function ciblesLegende(pieces) {
       continue;
     }
     out.push({ cle: `p${p.uid}`, v: p.v, x: pt.x, y: pt.y });
+    if (p.v === 'cuveCcm' || p.v === 'cuveCcmB') { const el = local(p, 50, 91); out.push({ cle: `e${p.uid}`, v: 'eluant', x: el.x, y: el.y }); }
     if (p.v === 'refrigerant' || p.v === 'refrigerantBoules') {
       const pts = ancres(p).filter(a => a.k === 'eau'), bas = pts.reduce((m, x) => (x.y > m.y ? x : m)), haut = pts.reduce((m, x) => (x.y < m.y ? x : m));
       out.push({ cle: `b${p.uid}`, v: 'eauBas', x: bas.x, y: bas.y }, { cle: `h${p.uid}`, v: 'eauHaut', x: haut.x, y: haut.y });

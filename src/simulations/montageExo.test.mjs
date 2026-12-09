@@ -9,6 +9,7 @@ const echecs = (e, l) => verifier(e.regles, l).echecs.map(x => x.id);
 
 // 1. chaque montage de référence respecte toutes ses règles, tient dans la zone et utilise des pièces de la réserve
 for (const ex of EXERCICES) {
+  for (const st of ex.construire().etapes.filter(x => x.type === 'montage')) { const lst = ref(st); ok(verifier(st.regles, lst).ok, `${ex.id}/${st.id} : la référence est juste (${echecs(st, lst)})`); for (const r of st.regles) ok(r.msgs.length === 3 && r.msgs.every(m => m.length > 10), `${ex.id}/${st.id} : ${r.id} a trois messages`); }
   const e = etape(ex.id), l = ref(e);
   ok(verifier(e.regles, l).ok, `${ex.id} : la référence est juste (${echecs(e, l)})`);
   const bs = l.map(boitePiece);
@@ -77,8 +78,14 @@ for (const ex of EXERCICES) {
 }
 for (const ex of EXERCICES) {
   const leg = ex.construire().etapes.find(e => e.type === 'legendeMontage'); if (!leg) continue;
-  const c = ciblesLegende(ref(etape(ex.id)));
+  const c = ciblesLegende(ref(ex.construire().etapes.find(e => e.id === leg.source) || etape(ex.id)));
   for (const x of leg.legendes.filter(y => y.cible)) ok(c.some(y => [].concat(x.cible).includes(y.v)), `${ex.id} : la cible de « ${x.txt} » existe dans le montage de référence`);
   ok(leg.legendes.some(y => !y.cible), `${ex.id} : au moins une étiquette intruse`);
+}
+{ // CCM : la plaque dans la cuve B (éluant trop haut) est refusée, avec le message sur le niveau
+  const e = etape('ccm2gt-montage-cuve'), l = ref(e), cu = l.find(p => p.v === 'cuveCcm');
+  const faux = l.map(p => (p.uid === cu.uid ? { ...p, v: 'cuveCcmB', n: 0.28 } : p));
+  ok(echecs(e, faux)[0] === 'niveau', 'CCM : une plaque dans la cuve B est refusée (niveau d’éluant)');
+  ok(echecs(e, l.filter(p => p.v !== 'couvercle'))[0] === 'couvercle', 'CCM : une cuve ouverte est refusée');
 }
 console.log(`montageExo : ${n} vérifications réussies`);
