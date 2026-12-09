@@ -18,7 +18,7 @@ ok(d.el[0].c === '#dc2626' && d.el[0].fl === 1 && d.el[5].c === '#111827', 'coul
 const svg = dessinVersSvg(d);
 ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink') && !/<script/i.test(svg) && svg.includes('&lt;script&gt;') && !/javascript/.test(svg), 'image SVG : texte échappé, aucun script');
 ok(svg.includes('<polygon') && svg.includes('fill="#c084fc"'), 'pointe de flèche et solution colorée dessinées');
-ok(Object.values(VERRERIE).every(v => v.contour && typeof v.solution === 'string' && v.nom && v.ratio && v.hauteur), 'verrerie complète');
+ok(Object.values(VERRERIE).every(v => v.contour && v.nom && v.ratio && v.hauteur && v.cat && (!v.int || (v.ny && v.n0 >= 0))), 'matériel complet (catégorie, taille, intérieur et niveau)');
 ok(dessinSur({ k: 'dessin', w: 400, h: 300, el: [] }) === null && dessinSur({ k: 'dessin', el: [{ t: 'texte', x: 0, y: 0, txt: '   ' }] }) === null, 'dessin vide refusé');
 const b = boite({ t: 'trait', pts: [5, 10, 25, 4, 15, 30] }); ok(b.x === 5 && b.y === 4 && b.w === 20 && b.h === 26, 'boîte d’un tracé à main levée');
 ok(simplifier([0, 0, 0.5, 0.5, 1, 1, 10, 10], 2).length === 4, 'tracé simplifié (points trop proches retirés)');
@@ -30,4 +30,9 @@ const PIX = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJA
 const di = dessinSur({ k: 'dessin', w: 300, h: 200, el: [{ t: 'image', src: PIX, x: 0, y: 0, w: 50, h: 50 }, { t: 'image', src: 'https://x.fr/a.png', x: 0, y: 0, w: 5, h: 5 }, { t: 'image', src: 'data:image/svg+xml;base64,AAAA', x: 0, y: 0, w: 5, h: 5 }, ...Array(4).fill({ t: 'image', src: PIX, x: 0, y: 0, w: 5, h: 5 })] });
 ok(di.el.length === 3 && dessinVersSvg(di).includes('<image href="data:image/png'), 'image dans un dessin : data JPEG/PNG seulement, 3 au plus');
 ok(['pipette', 'ampoule', 'refrigerant', 'potence', 'agitateur'].every(k => VERRERIE[k]) && dessinVersSvg({ k: 'dessin', w: 300, h: 300, el: [{ t: 'verre', v: 'potence', x: 0, y: 0, w: 60, h: 100, r: '#bfdbfe' }] }).includes('<g transform'), 'matériel de montage (potence sans solution)');
+const dn = dessinSur({ k: 'dessin', w: 300, h: 300, el: [{ t: 'verre', v: 'becher', x: 0, y: 0, w: 85, h: 100, r: '#bfdbfe', n: 0.3, rot: 30, fx: 1 }, { t: 'verre', v: 'becher', x: 0, y: 0, w: 85, h: 100, n: 7, rot: 900 }] });
+ok(dn.el[0].n === 0.3 && dn.el[0].rot === 30 && dn.el[0].fx === 1 && dn.el[1].n === 1 && dn.el[1].rot === 180, 'niveau de liquide (0 à 1), rotation (±180°), retournement');
+const sv = dessinVersSvg(dn); ok(sv.includes('clip-path="url(#nv0)"') && sv.includes('rotate(30') && sv.includes('scale(-1 1)'), 'liquide coupé à son niveau, rotation et retournement dessinés');
+const { formuleChimique } = await import('./texteDessin.js');
+ok(formuleChimique('SO4^2- + Cu(OH)2') === 'SO₄²⁻ + Cu(OH)₂' && formuleChimique('V = 25 cm3') === 'V = 25 cm3' && formuleChimique('Fe^3+') === 'Fe³⁺', 'formules chimiques (indices, charges), unités inchangées');
 console.log(`texteDessin : ${n} vérifications réussies`);

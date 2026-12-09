@@ -17,52 +17,108 @@ export const IMAGES_MAX = 3, IMAGE_DESSIN_MAX = 40000;   // images importées da
 const RE_IMAGE = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 export const TYPES_DESSIN = ['ligne', 'rect', 'arrondi', 'ellipse', 'triangle', 'texte', 'trait', 'verre', 'image'];
 
-// Verrerie : contour dans une boîte 100 × 100, solution (remplissage) dessinée sous le contour, jusqu'à un niveau fixe
+// Matériel de laboratoire (dessins propres au site) : contour dans une boîte 100 × 100, étiré à la taille de l'élément (ratio = largeur / hauteur).
+//  int + ny + n0 : intérieur rempli par un liquide jusqu'au niveau n (0 à 1, n0 par défaut), entre ny[0] (haut) et ny[1] (bas) ;
+//  sol : zone colorée fixe (flamme, écran, plateau…) ; rdef : sa couleur par défaut ; traits : graduations (trait fin) ; cat : rubrique de la bibliothèque.
+export const CATEGORIES = [['recipients', 'Récipients'], ['volumes', 'Mesure des volumes'], ['separation', 'Séparation, filtration'], ['chauffage', 'Chauffage, distillation'], ['supports', 'Supports, agitation'], ['mesures', 'Mesures'], ['accessoires', 'Accessoires']];
 export const VERRERIE = {
-  becher: { hauteur: 150, nom: 'Bécher', ratio: 0.85,
+  becher: { cat: 'recipients', hauteur: 150, nom: 'Bécher', ratio: 0.85,
     contour: 'M8 6 L14 10 L14 90 Q14 96 20 96 L80 96 Q86 96 86 90 L86 6',
-    solution: 'M14 48 L86 48 L86 90 Q86 96 80 96 L20 96 Q14 96 14 90 Z',
+    int: 'M14 10 L86 10 L86 90 Q86 96 80 96 L20 96 Q14 96 14 90 Z', ny: [10, 96], n0: 0.56,
     traits: 'M86 30 L76 30 M86 48 L76 48 M86 66 L76 66 M86 84 L80 84' },
-  erlenmeyer: { hauteur: 160, nom: 'Erlenmeyer', ratio: 0.85,
+  erlenmeyer: { cat: 'recipients', hauteur: 160, nom: 'Erlenmeyer', ratio: 0.85,
     contour: 'M38 4 L62 4 M41 4 L41 36 L11 88 Q8 96 17 96 L83 96 Q92 96 89 88 L59 36 L59 4',
-    solution: 'M23.7 66 L76.3 66 L89 88 Q92 96 83 96 L17 96 Q8 96 11 88 Z',
+    int: 'M41 4 L59 4 L59 36 L89 88 Q92 96 83 96 L17 96 Q8 96 11 88 L41 36 Z', ny: [4, 96], n0: 0.33,
     traits: 'M67 50 L60 50 M73 62 L66 62 M79 74 L72 74' },
-  fiole: { hauteur: 180, nom: 'Fiole jaugée', ratio: 0.75,
-    contour: 'M41 2 L59 2 M44 2 L44 46 C22 52 10 64 10 78 C10 90 24 96 50 96 C76 96 90 90 90 78 C90 64 78 52 56 46 L56 2',
-    solution: 'M44 20 L56 20 L56 46 C78 52 90 64 90 78 C90 90 76 96 50 96 C24 96 10 90 10 78 C10 64 22 52 44 46 Z',
-    traits: 'M40 20 L60 20' },
-  burette: { nom: 'Burette', ratio: 0.16, hauteur: 320,
-    contour: 'M32 1 L32 78 M68 1 L68 78 M32 78 L24 78 L24 86 L76 86 L76 78 L68 78 M76 80 L94 80 L94 84 L76 84 M44 86 L46 99 M56 86 L54 99',
-    solution: 'M32 12 L68 12 L68 78 L32 78 Z',
-    traits: 'M68 8 L54 8 M68 18 L60 18 M68 28 L54 28 M68 38 L60 38 M68 48 L54 48 M68 58 L60 58 M68 68 L54 68' },
-  eprouvette: { hauteur: 220, nom: 'Éprouvette graduée', ratio: 0.32,
-    contour: 'M22 2 L30 6 L30 88 M70 4 L70 88 M8 88 L92 88 L92 96 L8 96 Z',
-    solution: 'M30 40 L70 40 L70 88 L30 88 Z',
-    traits: 'M70 16 L56 16 M70 28 L62 28 M70 40 L56 40 M70 52 L62 52 M70 64 L56 64 M70 76 L62 76' },
-  tube: { hauteur: 150, nom: 'Tube à essai', ratio: 0.28,
+  ballon: { cat: 'recipients', hauteur: 170, nom: 'Ballon à fond rond', ratio: 0.72,
+    contour: 'M40 2 L60 2 M43 2 L43 34 C18 39 5 55 5 70 C5 88 25 99 50 99 C75 99 95 88 95 70 C95 55 82 39 57 34 L57 2',
+    int: 'M43 4 L57 4 L57 34 C82 39 95 55 95 70 C95 88 75 99 50 99 C25 99 5 88 5 70 C5 55 18 39 43 34 Z', ny: [4, 99], n0: 0.35 },
+  cristallisoir: { cat: 'recipients', hauteur: 70, nom: 'Cristallisoir', ratio: 2.1,
+    contour: 'M2 6 L6 8 L6 88 Q6 96 14 96 L86 96 Q94 96 94 88 L94 8 L98 6',
+    int: 'M6 8 L94 8 L94 88 Q94 96 86 96 L14 96 Q6 96 6 88 Z', ny: [8, 96], n0: 0.5 },
+  capsule: { cat: 'recipients', hauteur: 50, nom: 'Capsule (évaporation)', ratio: 2.2,
+    contour: 'M2 8 Q6 92 50 96 Q94 92 98 8 M2 8 L8 3',
+    int: 'M3.5 12 Q8 90 50 94 Q92 90 96.5 12 Z', ny: [12, 94], n0: 0.4 },
+  verreMontre: { cat: 'recipients', hauteur: 34, nom: 'Verre de montre', ratio: 3.2,
+    contour: 'M2 6 Q50 140 98 6',
+    int: 'M8 16 Q50 120 92 16 Z', ny: [16, 70], n0: 0.6 },
+  tube: { cat: 'recipients', hauteur: 150, nom: 'Tube à essai', ratio: 0.28,
     contour: 'M24 2 L30 4 L30 80 Q30 98 50 98 Q70 98 70 80 L70 4 L76 2',
-    solution: 'M30 52 L70 52 L70 80 Q70 98 50 98 Q30 98 30 80 Z',
-    traits: '' },
-  pipette: { hauteur: 260, nom: 'Pipette jaugée', ratio: 0.14,
+    int: 'M30 4 L70 4 L70 80 Q70 98 50 98 Q30 98 30 80 Z', ny: [4, 98], n0: 0.49, traits: '' },
+  pissette: { cat: 'recipients', hauteur: 150, nom: 'Pissette', ratio: 0.62,
+    contour: 'M22 32 Q12 34 12 44 L12 92 Q12 98 20 98 L80 98 Q88 98 88 92 L88 44 Q88 34 78 32 Z M36 32 L36 22 L64 22 L64 32 M47 22 L47 10 Q47 3 56 3 L97 3 M53 22 L53 14 Q53 9 59 9 L97 9',
+    int: 'M12 44 Q12 34 22 32 L78 32 Q88 34 88 44 L88 92 Q88 98 80 98 L20 98 Q12 98 12 92 Z', ny: [32, 98], n0: 0.7 },
+  fiole: { cat: 'volumes', hauteur: 180, nom: 'Fiole jaugée', ratio: 0.75,
+    contour: 'M41 2 L59 2 M44 2 L44 46 C22 52 10 64 10 78 C10 90 24 96 50 96 C76 96 90 90 90 78 C90 64 78 52 56 46 L56 2',
+    int: 'M44 4 L56 4 L56 46 C78 52 90 64 90 78 C90 90 76 96 50 96 C24 96 10 90 10 78 C10 64 22 52 44 46 Z', ny: [4, 96], n0: 0.83,
+    traits: 'M40 20 L60 20' },
+  pipette: { cat: 'volumes', hauteur: 260, nom: 'Pipette jaugée', ratio: 0.14,
     contour: 'M44 0 L44 34 C28 38 28 60 44 64 L48 99 M56 0 L56 34 C72 38 72 60 56 64 L52 99',
-    solution: 'M44 40 C30 42 30 58 44 64 L48 99 L52 99 L56 64 C70 58 70 42 56 40 Z',
+    int: 'M44 2 L56 2 L56 34 C72 38 72 60 56 64 L52 99 L48 99 L44 64 C28 60 28 38 44 34 Z', ny: [2, 99], n0: 0.61,
     traits: 'M38 14 L62 14' },
-  ampoule: { hauteur: 230, nom: 'Ampoule à décanter', ratio: 0.5,
+  burette: { cat: 'volumes', nom: 'Burette', ratio: 0.16, hauteur: 320,
+    contour: 'M32 1 L32 78 M68 1 L68 78 M32 78 L24 78 L24 86 L76 86 L76 78 L68 78 M76 80 L94 80 L94 84 L76 84 M44 86 L46 99 M56 86 L54 99',
+    int: 'M32 2 L68 2 L68 78 L32 78 Z', ny: [2, 78], n0: 0.87,
+    traits: 'M68 8 L54 8 M68 18 L60 18 M68 28 L54 28 M68 38 L60 38 M68 48 L54 48 M68 58 L60 58 M68 68 L54 68' },
+  eprouvette: { cat: 'volumes', hauteur: 220, nom: 'Éprouvette graduée', ratio: 0.32,
+    contour: 'M22 2 L30 6 L30 88 M70 4 L70 88 M8 88 L92 88 L92 96 L8 96 Z',
+    int: 'M30 6 L70 6 L70 88 L30 88 Z', ny: [6, 88], n0: 0.59,
+    traits: 'M70 16 L56 16 M70 28 L62 28 M70 40 L56 40 M70 52 L62 52 M70 64 L56 64 M70 76 L62 76' },
+  entonnoir: { cat: 'separation', hauteur: 110, nom: 'Entonnoir', ratio: 0.85,
+    contour: 'M3 4 L97 4 L58 50 L58 99 M3 4 L42 50 L42 99',
+    int: 'M7 7 L93 7 L58 47 L58 99 L42 99 L42 47 Z', ny: [7, 99], n0: 0.25 },
+  ampoule: { cat: 'separation', hauteur: 230, nom: 'Ampoule à décanter', ratio: 0.5,
     contour: 'M42 1 L58 1 L58 7 L42 7 Z M45 7 L45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L47 84 M55 7 L55 12 C78 22 88 40 82 56 C76 68 60 72 53 78 L53 84 M38 84 L62 84 L62 89 L38 89 Z M62 86 L74 86 M48 89 L49 99 M52 89 L51 99',
-    solution: 'M16 46 L84 46 C84 50 83 53 82 56 C76 68 60 72 53 78 L47 78 C40 72 24 68 18 56 C17 53 16 50 16 46 Z',
-    traits: 'M17 52 L83 52' },
-  refrigerant: { hauteur: 260, nom: 'Réfrigérant droit', ratio: 0.26,
-    contour: 'M44 0 L44 100 M56 0 L56 100 M30 10 L30 90 M70 10 L70 90 M30 10 L44 7 M70 10 L56 7 M30 90 L44 93 M70 90 L56 93 M70 20 L94 20 M70 26 L94 26 M30 74 L6 74 M30 80 L6 80',
-    solution: 'M30 10 L44 7 L44 93 L30 90 Z M56 7 L70 10 L70 90 L56 93 Z',
+    int: 'M45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L53 78 C60 72 76 68 82 56 C88 40 78 22 55 12 Z', ny: [12, 78], n0: 0.48,
     traits: '' },
-  potence: { hauteur: 300, nom: 'Potence (support et pince)', ratio: 0.6,
-    contour: 'M4 92 L76 92 L76 99 L4 99 Z M16 92 L16 2 M13 2 L19 2 M16 24 L62 24 M56 18 L56 30 M56 18 L72 18 M56 30 L72 30 M14 21 L22 21 L22 27 L14 27 Z',
-    solution: '', traits: '' },
-  agitateur: { hauteur: 60, nom: 'Agitateur magnétique', ratio: 1.6,
+  buchner: { cat: 'separation', hauteur: 110, nom: 'Entonnoir Büchner', ratio: 0.9,
+    contour: 'M6 4 L94 4 L94 40 Q94 50 84 50 L58 50 L58 68 L56 99 M6 4 L6 40 Q6 50 16 50 L42 50 L42 68 L44 99 M6 38 L94 38 M18 42 L18 46 M30 42 L30 46 M42 42 L42 46 M54 42 L54 46 M66 42 L66 46 M78 42 L78 46',
+    int: 'M6 4 L94 4 L94 38 L6 38 Z', ny: [4, 38], n0: 0.5 },
+  fioleVide: { cat: 'separation', hauteur: 170, nom: 'Fiole à vide', ratio: 0.85,
+    contour: 'M38 4 L62 4 M41 4 L41 36 L11 88 Q8 96 17 96 L83 96 Q92 96 89 88 L59 36 L59 4 M59 16 L84 16 L84 22 L59 22',
+    int: 'M41 4 L59 4 L59 36 L89 88 Q92 96 83 96 L17 96 Q8 96 11 88 L41 36 Z', ny: [4, 96], n0: 0.2 },
+  chauffeBallon: { cat: 'chauffage', hauteur: 100, nom: 'Chauffe-ballon', ratio: 1.1,
+    contour: 'M3 18 L97 18 L97 30 Q97 88 50 90 Q3 88 3 30 Z M12 26 Q12 78 50 80 Q88 78 88 26 M32 90 L30 99 L70 99 L68 90 M86 66 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0',
+    sol: 'M12 26 Q12 78 50 80 Q88 78 88 26 Z', rdef: '#fca5a5' },
+  bunsen: { cat: 'chauffage', hauteur: 150, nom: 'Bec Bunsen', ratio: 0.5,
+    contour: 'M8 92 L92 92 L92 99 L8 99 Z M40 92 L40 44 L60 44 L60 92 M40 72 L60 72 M45 62 L55 62 L55 67 L45 67 Z M60 85 L84 85',
+    sol: 'M50 4 C34 20 38 32 50 42 C62 32 66 20 50 4 Z', rdef: '#fb923c' },
+  refrigerant: { cat: 'chauffage', hauteur: 260, nom: 'Réfrigérant droit', ratio: 0.26,
+    contour: 'M44 0 L44 100 M56 0 L56 100 M30 10 L30 90 M70 10 L70 90 M30 10 L44 7 M70 10 L56 7 M30 90 L44 93 M70 90 L56 93 M70 20 L94 20 M70 26 L94 26 M30 74 L6 74 M30 80 L6 80',
+    sol: 'M30 10 L44 7 L44 93 L30 90 Z M56 7 L70 10 L70 90 L56 93 Z', rdef: '#bfdbfe', traits: '' },
+  vigreux: { cat: 'chauffage', hauteur: 220, nom: 'Colonne de Vigreux', ratio: 0.2,
+    contour: 'M30 0 L30 100 M70 0 L70 100 M30 16 L46 22 M70 28 L54 34 M30 40 L46 46 M70 52 L54 58 M30 64 L46 70 M70 76 L54 82' },
+  coude: { cat: 'chauffage', hauteur: 110, nom: 'Raccord coudé (tête de distillation)', ratio: 1,
+    contour: 'M42 100 L42 32 M58 100 L58 54 Q58 46 66 46 L100 46 M42 32 Q42 30 44 30 L100 30 M44 30 L44 0 M56 30 L56 0' },
+  potence: { cat: 'supports', hauteur: 300, nom: 'Potence (support et pince)', ratio: 0.6,
+    contour: 'M4 92 L76 92 L76 99 L4 99 Z M16 92 L16 2 M13 2 L19 2 M16 24 L62 24 M56 18 L56 30 M56 18 L72 18 M56 30 L72 30 M14 21 L22 21 L22 27 L14 27 Z' },
+  pince: { cat: 'supports', hauteur: 40, nom: 'Noix et pince seules', ratio: 2.4,
+    contour: 'M2 30 L22 30 L22 70 L2 70 Z M22 50 L78 50 M78 30 L78 70 M78 30 L98 30 M78 70 L98 70' },
+  agitateur: { cat: 'supports', hauteur: 60, nom: 'Agitateur magnétique', ratio: 1.6,
     contour: 'M4 14 Q4 4 14 4 L86 4 Q96 4 96 14 L96 88 Q96 98 86 98 L14 98 Q4 98 4 88 Z M4 24 L96 24 M72 62 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M72 62 L72 52 M14 52 L44 52 M14 66 L44 66',
-    solution: 'M4 14 Q4 4 14 4 L86 4 Q96 4 96 14 L96 24 L4 24 Z', traits: '' },
+    sol: 'M4 14 Q4 4 14 4 L86 4 Q96 4 96 14 L96 24 L4 24 Z', rdef: '#e5e7eb', traits: '' },
+  barreau: { cat: 'supports', hauteur: 14, nom: 'Barreau aimanté', ratio: 3.4,
+    contour: 'M12 6 Q2 50 12 94 L88 94 Q98 50 88 6 Z', sol: 'M12 6 Q2 50 12 94 L88 94 Q98 50 88 6 Z', rdef: '#f8fafc' },
+  paillasse: { cat: 'supports', hauteur: 60, nom: 'Paillasse', ratio: 8,
+    contour: 'M0 0 L100 0 L100 22 L0 22 Z M4 22 L4 100 M96 22 L96 100', sol: 'M0 0 L100 0 L100 22 L0 22 Z', rdef: '#d6d3d1' },
+  thermometre: { cat: 'mesures', hauteur: 200, nom: 'Thermomètre', ratio: 0.12,
+    contour: 'M42 4 Q42 0 50 0 Q58 0 58 4 L58 84 C64 87 66 93 61 97 C56 101 44 101 39 97 C34 93 36 87 42 84 Z',
+    int: 'M46 6 L54 6 L54 86 C60 89 60 94 56 96 C52 98 48 98 44 96 C40 94 40 89 46 86 Z', ny: [6, 98], n0: 0.45, rdef: '#dc2626',
+    traits: 'M58 14 L50 14 M58 26 L52 26 M58 38 L50 38 M58 50 L52 50 M58 62 L50 62 M58 74 L52 74' },
+  electrode: { cat: 'mesures', hauteur: 170, nom: 'Électrode (sonde)', ratio: 0.2,
+    contour: 'M28 0 L72 0 L72 68 L60 76 L60 88 Q60 99 50 99 Q40 99 40 88 L40 76 L28 68 Z',
+    sol: 'M40 84 L60 84 L60 88 Q60 99 50 99 Q40 99 40 88 Z', rdef: '#bae6fd' },
+  phmetre: { cat: 'mesures', hauteur: 90, nom: 'Appareil de mesure (pH-mètre…)', ratio: 1.25,
+    contour: 'M4 4 L96 4 L96 96 L4 96 Z M14 14 L86 14 L86 46 L14 46 Z M26 70 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 M74 70 m-8 0 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0',
+    sol: 'M14 14 L86 14 L86 46 L14 46 Z', rdef: '#d1fae5' },
+  cuve: { cat: 'mesures', hauteur: 70, nom: 'Cuve de spectrophotomètre', ratio: 0.5,
+    contour: 'M10 2 L90 2 L90 98 L10 98 Z M10 12 L90 12',
+    int: 'M10 12 L90 12 L90 98 L10 98 Z', ny: [12, 98], n0: 0.75 },
+  bouchon: { cat: 'accessoires', hauteur: 30, nom: 'Bouchon', ratio: 1.2,
+    contour: 'M6 4 L94 4 L82 96 L18 96 Z', sol: 'M6 4 L94 4 L82 96 L18 96 Z', rdef: '#a8a29e' },
+  tubeCoude: { cat: 'accessoires', hauteur: 120, nom: 'Tube coudé', ratio: 1,
+    contour: 'M44 100 L44 22 Q44 4 62 4 L100 4 M56 100 L56 24 Q56 16 64 16 L100 16' },
 };
-
 const num = (v, min, max, def = 0) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.min(max, Math.max(min, n)) * 10) / 10 : def; };
 function couleur(v) {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(v || '').trim());
@@ -86,10 +142,13 @@ function elementSur(x, W, H) {
   if (x.t === 'texte') {
     const txt = String(x.txt ?? '').replace(/\r/g, '').slice(0, TEXTE_MAX);
     if (!txt.trim()) return null;
-    Object.assign(o, { x: bx(x.x), y: by(x.y), txt, ts: num(x.ts, 8, 72, 18) }); if (x.b) o.b = 1; delete o.e; delete o.p; return o;
+    Object.assign(o, { x: bx(x.x), y: by(x.y), txt, ts: num(x.ts, 8, 72, 18) }); if (x.b) o.b = 1; if (x.ch) o.ch = 1; delete o.e; delete o.p;
+    const rt = num(x.rot, -180, 180, 0); if (rt) o.rot = rt; return o;
   }
   Object.assign(o, { x: bx(x.x), y: by(x.y), w: num(x.w, 1, 2 * W, 10), h: num(x.h, 1, 2 * H, 10) });
-  if (x.t === 'verre') { if (!VERRERIE[x.v]) return null; o.v = x.v; }
+  if (x.t === 'verre') { const v = VERRERIE[x.v]; if (!v) return null; o.v = x.v; if (v.int && x.n !== undefined && x.n !== null && x.n !== '') o.n = num(x.n, 0, 1, v.n0); }
+  const rot = num(x.rot, -180, 180, 0); if (rot) o.rot = rot;
+  if (x.fx) o.fx = 1;
   if (x.t === 'image') { if (typeof x.src !== 'string' || x.src.length > IMAGE_DESSIN_MAX + 2000 || !RE_IMAGE.test(x.src)) return null; o.src = x.src; delete o.r; delete o.p; delete o.c; delete o.e; }
   return o;
 }
@@ -120,8 +179,38 @@ export function boite(x) {
   return { x: x.x, y: x.y, w: x.w, h: x.h };
 }
 
+// Rotation (degrés, autour du centre de la boîte) et retournement horizontal des formes, du matériel, des images et des textes
+export const centre = x => { const b = boite(x); return { cx: b.x + b.w / 2, cy: b.y + b.h / 2 }; };
+export function boiteVue(x) {   // boîte englobante à l'écran (rotation comprise)
+  const b = boite(x); if (!x.rot) return b;
+  const a = x.rot * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), w = b.w * c + b.h * s, h = b.w * s + b.h * c;
+  return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
+}
+const enveloppe = (x, svg) => {
+  if (!x.rot && !x.fx) return svg;
+  const { cx, cy } = centre(x), t = [];
+  if (x.rot) t.push(`rotate(${x.rot} ${r1(cx)} ${r1(cy)})`);
+  if (x.fx) t.push(`translate(${r1(2 * cx)} 0) scale(-1 1)`);
+  return `<g transform="${t.join(' ')}">${svg}</g>`;
+};
+// Formules chimiques écrites simplement (comme ChemText) : H2O → H₂O, SO4^2- → SO₄²⁻, Fe^3+ → Fe³⁺, Cu(OH)2 → Cu(OH)₂.
+// Les unités (cm3, m2, dm3, s-1…) ne sont pas touchées.
+const IND = '₀₁₂₃₄₅₆₇₈₉', EXP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻', '−': '⁻' };
+export function formuleChimique(t) {
+  return String(t)
+    .replace(/\^(\d*[+\-−])/g, (_, m) => [...m].map(c => EXP[c]).join(''))
+    .replace(/\^(\d+)/g, (_, m) => [...m].map(c => EXP[c]).join(''))
+    .replace(/([A-Za-z)\]])(\d+)/g, (m, a, n, k, tout) => {
+      // indice seulement après un symbole chimique (le mot contient une majuscule) ou une parenthèse : cm3, m2, essai2 restent tels quels
+      const mot = (tout.slice(0, k + 1).match(/[A-Za-z]+$/) || [''])[0];
+      return a === ')' || a === ']' || /[A-Z]/.test(mot) ? a + [...n].map(c => IND[c]).join('') : m;
+    });
+}
 // Un élément → SVG (chaîne). Utilisé pour l'éditeur (sans les attributs d'interaction) et pour l'image finale.
-export function elementSvg(x) {
+export function elementSvg(x, id = 0) {
+  return enveloppe(x, elementSvg0(x, id));
+}
+function elementSvg0(x, id) {
   const trait = `stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round"${x.p ? ` stroke-dasharray="${r1(x.e * 3)} ${r1(x.e * 2.5)}"` : ''}`;
   const fond = x.r ? `fill="${x.r}"` : 'fill="none"';
   switch (x.t) {
@@ -143,7 +232,13 @@ export function elementSvg(x) {
     case 'verre': {
       const v = VERRERIE[x.v]; if (!v) return '';
       const tr = `transform="translate(${x.x} ${x.y}) scale(${r1(x.w / 100 * 1000) / 1000} ${r1(x.h / 100 * 1000) / 1000})"`;
-      return `<g ${tr}>${x.r && v.solution ? `<path d="${v.solution}" fill="${x.r}" fill-opacity="0.75" stroke="none"/>` : ''}<path d="${v.contour}" fill="none" stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.traits ? `<path d="${v.traits}" fill="none" stroke="${x.c}" stroke-width="${r1(Math.max(0.6, x.e * 0.5))}" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
+      let fond = '';
+      const coul = x.r || '';
+      if (v.int && coul) {   // liquide : l'intérieur, coupé au niveau n
+        const n = x.n ?? v.n0, yn = r1(v.ny[0] + (1 - n) * (v.ny[1] - v.ny[0]));
+        if (n > 0) fond = `<clipPath id="nv${id}"><rect x="-5" y="${yn}" width="110" height="${r1(110 - yn)}"/></clipPath><path d="${v.int}" fill="${coul}" fill-opacity="0.75" stroke="none" clip-path="url(#nv${id})"/>`;
+      } else if (v.sol && coul) fond = `<path d="${v.sol}" fill="${coul}" fill-opacity="0.85" stroke="none"/>`;
+      return `<g ${tr}>${fond}<path d="${v.contour}" fill="none" stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.traits ? `<path d="${v.traits}" fill="none" stroke="${x.c}" stroke-width="${r1(Math.max(0.6, x.e * 0.5))}" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
     }
     case 'image': return `<image href="${x.src}" xlink:href="${x.src}" x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" preserveAspectRatio="none"/>`;
     default: return '';
@@ -152,7 +247,7 @@ export function elementSvg(x) {
 // Le dessin entier → image SVG (chaîne), recadrée sur la zone du dessin, fond blanc
 export function dessinVersSvg(f) {
   const d = dessinSur(f); if (!d) return '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}"><rect width="${d.w}" height="${d.h}" fill="#ffffff"/>${d.el.map(elementSvg).join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}"><rect width="${d.w}" height="${d.h}" fill="#ffffff"/>${d.el.map((x, i) => elementSvg(x, i)).join('')}</svg>`;
 }
 // Tracé à main levée : on ne garde que les points espacés d'au moins « pas » (moins de données, trait plus lisse)
 export function simplifier(pts, pas = 2) {
