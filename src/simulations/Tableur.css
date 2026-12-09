@@ -301,3 +301,36 @@ summary.tb-ge-sous { cursor: pointer; list-style: revert; padding: 2px 0; }
 .tb-ge-apparence .tb-ge-echelle > b { min-width: 6.4em; font-size: 13px; }
 .tb-ge-apparence .tb-ge-echelle .gr-in { width: 4.6em; }
 .tb-taille { width: 4.6em; min-height: 30px; padding-top: 1px; padding-bottom: 1px; font-size: 13px; }
+/* Éditeur de graphique : trois étapes numérotées (abscisse, ordonnée, allure), titres d'axes visibles */
+.tb-ge-etape { border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
+.tb-ge-etape.tb-ge-afaire { border-color: #f59e0b; box-shadow: 0 0 0 3px #fef3c7; }
+.tb-ge-etape-tete { display: flex; align-items: center; gap: 7px; font-size: 15px; color: #0f172a; }
+.tb-ge-etape-aide { color: #64748b; font-size: 13px; }
+.tb-ge-num { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; background: #e2e8f0; color: #334155; font-weight: 800; font-size: 12.5px; flex: none; }
+.tb-ge-afaire .tb-ge-num { background: #f59e0b; color: #fff; }
+.tb-ge-fait .tb-ge-num { background: #16a34a; color: #fff; }
+.tb-ge-ic-axe { flex: none; }
+.tb-ge-etape .tb-ge-axe { grid-template-columns: minmax(0, 1fr) auto; padding: 0; }
+.tb-ge-etape .tb-ge-axe-y { grid-template-columns: 22px minmax(0, 1fr) auto auto; }
+.tb-ge-etape .tb-ge-axe > .tb-ge-plage { grid-column: 1 / -1; }
+.tb-ge-etape .tb-ge-axe-y > .tb-ge-plage { grid-column: 2 / 3; }
+.tb-ge-etape .tb-ge-col { font-size: 15px !important; font-weight: 700; padding: 6px 8px !important; }
+.tb-ge-pastille-c { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; color: #fff; font-size: 10px; }
+.tb-ge-etape .tb-ge-ajout-l { padding-left: 28px; }
+.tb-ge-sousligne { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); align-items: center; gap: 6px; font-size: 13.5px; color: #334155; }
+.tb-ge-sousligne .gr-in, .tb-ge-sousligne .gr-select { width: 100%; min-width: 0; font-size: 13.5px !important; font-weight: 400 !important; padding: 4px 6px !important; }
+.tb-ge-titre-axe { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: 13.5px; color: #475569; padding-left: 2px; }
+.tb-ge-titre-val { color: #0f172a; }
+.tb-ge-titre-edit { display: flex; gap: 6px; align-items: center; width: 100%; }
+.tb-ge-titre-edit .gr-in { flex: 1; min-width: 0; }
+.tb-ge-titre-alerte { flex-basis: 100%; display: flex; gap: 5px; align-items: flex-start; color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 4px 8px; font-size: 13px; }
+.tb-ge-lien { display: inline-flex; align-items: center; gap: 3px; }
+.tb-ge-allures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tb-ge-allures button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border: 1.5px solid #d5dfeb; border-radius: 10px; background: #fff; color: #0b4f94; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.tb-ge-allures button:hover { background: #f0f6ff; }
+.tb-ge-allures button.tb-actif { background: #0b4f94; border-color: #0b4f94; color: #fff; }
+/* Tableau : colonnes utilisées par le graphique en cours de réglage */
+.tb-entete .tb-role { display: block; font-size: 10px; font-weight: 800; line-height: 1; letter-spacing: .02em; color: #fff; border-radius: 4px; padding: 2px 4px; margin: 1px auto 0; width: max-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tb-ge-etape .tb-ge-axe .tb-ge-col { border-left: 5px solid var(--role, #9cc0ea) !important; }
+.tb-ge-etape .tb-ge-ajout-l.tb-ge-axe { padding-left: 0; display: block; }
+.tb-ge-y-vide { width: 100%; }
