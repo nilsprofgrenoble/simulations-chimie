@@ -119,7 +119,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
     const sv = zoneRef.current && zoneRef.current.querySelector('svg[data-echelle]'), v = sv ? sv.getAttribute('data-echelle') : null;
     if (v !== (ech ? ech.brut : null)) { const [ml, mr, x0, x1, lg] = (v || '').split(',').map(Number); setEch(v ? { brut: v, ml, mr, x0, x1, log: lg === 1 } : null); }   // eslint-disable-line react-hooks/set-state-in-effect
   });
-  const cr = useCompteRendu();
+  const crCtx = useCompteRendu(), cr = crCtx && crCtx.lie ? crCtx : null, crCache = !!crCtx && !crCtx.lie;
   const [geo, setGeo] = useState(null);   // position / taille pendant un glissement (enregistrée au lâcher)
   const glis = useRef(null);
   const [rt, setRt] = useState(false), [survol, setSurvol] = useState(null), [fixe, setFixe] = useState(null);   // réticule : lecture d'un point (survol à la souris, clic pour le garder)
@@ -210,7 +210,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
           <button type="button" className={tg ? 'tb-actif' : ''} aria-pressed={tg} data-tangentes-graphique onClick={() => { setTg(t => !t); setRt(false); }} title="Méthode des tangentes (équivalence d’un titrage pH-métrique) : touchez deux points de part et d’autre du saut">⟋⟋ Tangentes</button>
           {g.tg && <button type="button" data-tangentes-effacer onClick={() => onGeo({ tg: null })} title="Effacer la construction des tangentes" aria-label="Effacer les tangentes">↺</button>}
           {!integre && <MenuPoints titre="Autres actions sur le graphique" classe="tb-graph-plus">
-            <button type="button" data-ferme onClick={() => onAction('rapport')} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/> Au compte rendu</button>
+            {!crCache && <button type="button" data-ferme onClick={() => onAction('rapport')} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/> Au compte rendu</button>}
             <button type="button" data-ferme onClick={() => onAction('imprimer')}><Pic n="printer"/> Imprimer (ou PDF)</button>
             <button type="button" data-ferme className="tb-ge-pp-danger" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>
           </MenuPoints>}
@@ -266,7 +266,7 @@ function PlagePrecise({ valeur, onChange, onChoisir, actif, label }) {
 }
 
 export function EditeurGraphique({ g, calc, colonnes, maj, choix, setChoix, bornesCible, setBornesCible, onAction, vue = null }) {
-  const cr = useCompteRendu();
+  const crCtx = useCompteRendu(), cr = crCtx && crCtx.lie ? crCtx : null, crCache = !!crCtx && !crCtx.lie;
   const [onglet, setOnglet] = useState('donnees'), [apparence, setApparence] = useState(false);
   // double-clic sur un axe du graphique : on ouvre « Titres, échelles et apparence » sur les réglages de cet axe
   useEffect(() => {
@@ -400,7 +400,7 @@ export function EditeurGraphique({ g, calc, colonnes, maj, choix, setChoix, born
       </div>}
 
       <div className="tb-ge-actions">
-        {!mods.length ? <button type="button" className="tb-ge-cr" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvre le traitement de texte et y place ce graphique'}><Pic n={cr ? 'plus' : 'file'}/> Au compte rendu</button>
+        {crCache ? null : !mods.length ? <button type="button" className="tb-ge-cr" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvre le traitement de texte et y place ce graphique'}><Pic n={cr ? 'plus' : 'file'}/> Au compte rendu</button>
           : <MenuPoints titre="Ajouter au compte rendu" classe="tb-ge-menu-cr" etiquette={<><Pic n="plus"/> Au compte rendu ▾</>}>
             <button type="button" data-ferme onClick={() => onAction('rapport')}><Pic n="chartup"/> Le graphique</button>
             {mods.map(({ t, sr }) => { const nom = `${NOM_MODELE[t.id] || t.id} de ${sr.cy.nom}`; return [

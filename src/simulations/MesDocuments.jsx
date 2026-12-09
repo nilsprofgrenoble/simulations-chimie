@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext, createContext, useRef } from "react";
 import { getSession, estEleve, estProf, useSession } from "../serveur";
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
 import { aller, IDS_OUTILS, ouvrirOnglet, preparerOnglet, fermerOnglet } from "../ouvertureFenetre";
@@ -9,6 +9,24 @@ import "./interfaceModerne.css";
 import { Pic } from '../Pictos';
 import { IconeFichier } from "../IconeFichier";
 import { typeDe, nomType } from "../typesFichier";
+import { chargerAcces, etiquette, phrase, qui, avertissementSuppression } from "./accesDocuments";
+// Professeur : qui a accès à chaque document (devoirs de « Ma classe ») ; null tant que ce n'est pas lu, ou pour un élève
+const CtxAcces = createContext(null);
+const TONS = { orange: ['#fff7ed', '#c2410c', '#fed7aa'], bleu: ['#eff6ff', '#1d4ed8', '#bfdbfe'], vert: ['#f0fdf4', '#15803d', '#bbf7d0'], gris: ['#f8fafc', '#475569', '#e2e8f0'] };
+const styleEtiquette = (ton, actif) => { const [bg, c, b] = TONS[ton]; return { display: 'inline-flex', alignItems: 'center', gap: 4, padding: '2px 9px', borderRadius: 999, border: `1.5px solid ${actif ? c : b}`, background: bg, color: c, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }; };
+// Panneau « Qui a accès ? » d'un document du professeur
+function PanneauAcces({ f, us }) {
+  return <div className="md-acces" data-acces-panneau={f.id} style={{ flexBasis: '100%', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: '8px 12px', fontSize: 13.5 }}>
+    <b>Qui a accès à « {f.titre} » ?</b>
+    <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+      <li><b>Vous</b> : propriétaire, vous seul pouvez le modifier.</li>
+      {f.membres && f.membres.length > 0 && <li><b>{f.membres.join(', ')}</b> : invités, peuvent le modifier.</li>}
+      {(us || []).map(u => { const p = phrase(u); return <li key={u.devoir + u.mode} data-acces-devoir={u.devoir}><b>{p.titre}</b> · {p.texte}
+        {u.commun && <> <button type="button" className="mc-lien" onClick={() => ouvrirOnglet(u.outil, u.commun)} style={{ border: 0, background: 'none', color: '#0b4f94', textDecoration: 'underline', cursor: 'pointer', padding: 0, font: 'inherit' }}>Ouvrir le document commun</button></>}</li>; })}
+    </ul>
+    {!(us || []).length && !(f.membres && f.membres.length) && <p className="gr-note" style={{ margin: '4px 0 0' }}>Il n’est utilisé dans aucun devoir : vous pouvez le supprimer sans effet pour vos élèves.</p>}
+  </div>;
+}
 
 // ====================================================
 //  MES DOCUMENTS : un seul endroit pour retrouver ses devoirs et ses fenêtres (grapheur, tableur, texte).
@@ -47,6 +65,7 @@ const boutonLigne = (actif, c) => ({ ...petitBouton(actif, c), padding: '3px 10p
 function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, onCreerDossier, dossiers, onSupprimerPlusieurs, onDeplacerPlusieurs }) {
   const [choix, setChoix] = useState(null);   // document dont le choix de dossier est ouvert
   const [sel, setSel] = useState([]);   // identifiants cochés (sélection multiple)
+  const acces = useContext(CtxAcces), [voir, setVoir] = useState(null);
   if (!docs.length) return <p className="gr-note">{vide}</p>;
   const peutRanger = f => f.moi_proprio && onDeplacer && dossiers;
   const cochables = docs.filter(f => f.moi_proprio && (onSupprimerPlusieurs || onDeplacerPlusieurs));
@@ -67,12 +86,14 @@ function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDepl
   <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne md-ligne" data-document={f.id} draggable={!!peutRanger(f)} onDragStart={e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'move'; }}>
     {cochables.length > 0 && (f.moi_proprio ? <input type="checkbox" className="md-case" checked={sel.includes(f.id)} onChange={() => basculer(f.id)} aria-label={`Sélectionner ${f.titre}`} data-case={f.id}/> : <span className="md-case"/>)}
     <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={26}/></span>
-    <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{nomType(f.outil)}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span></span>
+    <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{nomType(f.outil)}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span>
+      {acces && f.moi_proprio && (() => { const e = etiquette(acces.usages[f.id], f.membres || []); return <> <button type="button" onClick={() => setVoir(v => (v === f.id ? null : f.id))} aria-expanded={voir === f.id} title={`${e.aide} Cliquez pour voir qui a accès.`} data-acces={f.id} style={styleEtiquette(e.ton, voir === f.id)}>{e.ton === 'gris' ? <Pic n="lock"/> : <Pic n="users"/>}{e.texte}</button></>; })()}</span>
     <button onClick={() => ouvrirOnglet(f.outil, f.id)} style={petit(false, '#6366f1')}>Ouvrir</button>
     {f.moi_proprio && onRenommer && <button onClick={() => onRenommer(f)} aria-label={`Renommer ${f.titre}`} title="Changer le nom de ce document" style={petit(false, '#475569')}><Pic n="pencil"/>Renommer</button>}
     {!f.moi_proprio && onQuitter && <button onClick={() => onQuitter(f)} aria-label={`Quitter ${f.titre}`} title="Ne plus voir ce document partagé" style={petit(false, '#b91c1c')}><Pic n="ko"/>Quitter</button>}
     {peutRanger(f) && <button onClick={() => setChoix(c => c === f.id ? null : f.id)} aria-expanded={choix === f.id} aria-label={`Déplacer ${f.titre} dans un dossier`} title="Ranger ce document dans un dossier" data-deplacer={f.id} style={petit(choix === f.id, '#475569')}><Pic n="folder"/>Déplacer</button>}
     {f.moi_proprio && onSupprimer && <button onClick={() => onSupprimer(f)} aria-label={`Supprimer ${f.titre}`} title="Supprimer ce document" style={petit(false, '#b91c1c')}><Pic n="trash"/>Supprimer</button>}
+    {voir === f.id && acces && <PanneauAcces f={f} us={acces.usages[f.id]}/>}
     {choix === f.id && peutRanger(f) && <div style={{ flexBasis: '100%' }} className="gr-ranger-choix" data-choix-dossier={f.id} role="group" aria-label={`Choisir le dossier de ${f.titre}`}>
       <div className="gr-note">Déplacer vers :</div>
       <div className="gr-ligne-btn">
@@ -169,8 +190,10 @@ function CarteDevoir({ d, onRecharger }) {
 export function SimulationMesDocuments() {
   const session = useSession(), eleve = estEleve(session), prof = estProf(session);
   const [data, setData] = useState(undefined), [erreur, setErreur] = useState('');
+  const [acces, setAcces] = useState(null), luAcces = useRef(0);
   const supprimer = async f => {
-    if (!window.confirm(`Supprimer « ${f.titre} » (${NOM_OUTIL[f.outil]}) ? Cette action est définitive${f.membres && f.membres.length ? ' et le document disparaît aussi pour les camarades invités' : ''}.`)) return;
+    const av = acces && avertissementSuppression(f, acces.usages[f.id]);
+    if (av ? !window.confirm(av) : !window.confirm(`Supprimer « ${f.titre} » (${NOM_OUTIL[f.outil]}) ? Cette action est définitive${f.membres && f.membres.length ? ' et le document disparaît aussi pour les camarades invités' : ''}.`)) return;
     setErreur('');
     try {
       await API.supprimer(f.id);
@@ -229,8 +252,8 @@ export function SimulationMesDocuments() {
   };
   // Actions groupées (cases à cocher) : une seule confirmation ; renvoie vrai si tout s'est bien passé
   const supprimerPlusieurs = async liste => {
-    const n = liste.length, partage = liste.some(f => f.membres && f.membres.length);
-    if (!window.confirm(`Supprimer ${n} document${n > 1 ? 's' : ''} ? Cette action est définitive${partage ? ' (certains sont partagés : ils disparaissent aussi pour les camarades invités)' : ''}.\n\n${liste.slice(0, 8).map(f => '• ' + f.titre).join('\n')}${n > 8 ? `\n… et ${n - 8} autre${n - 8 > 1 ? 's' : ''}` : ''}`)) return false;
+    const n = liste.length, partage = liste.some(f => f.membres && f.membres.length), utilises = acces ? liste.filter(f => (acces.usages[f.id] || []).length) : [];
+    if (!window.confirm(`Supprimer ${n} document${n > 1 ? 's' : ''} ? Cette action est définitive${partage ? ' (certains sont partagés : ils disparaissent aussi pour les camarades invités)' : ''}.${utilises.length ? `\n\nAttention : ${utilises.length} ${utilises.length > 1 ? 'sont utilisés' : 'est utilisé'} dans des devoirs (${utilises.map(f => f.titre).slice(0, 3).join(', ')}). Les élèves garderont la version enregistrée à la publication, mais « Dupliquer ce devoir » ne pourra plus ${utilises.length > 1 ? 'les' : 'le'} recopier.` : ''}\n\n${liste.slice(0, 8).map(f => '• ' + f.titre).join('\n')}${n > 8 ? `\n… et ${n - 8} autre${n - 8 > 1 ? 's' : ''}` : ''}`)) return false;
     setErreur('');
     const faits = [];
     for (const f of liste) {
@@ -255,6 +278,12 @@ export function SimulationMesDocuments() {
     (eleve ? chargerEleve() : chargerProf()).then(d => { if (vivant) setData(d); }).catch(() => { if (vivant) setData(o => (o === undefined ? null : o)); });
     return () => { vivant = false; };
   }, [eleve, prof, rafraichir]);
+  useEffect(() => {
+    if (!prof || Date.now() - luAcces.current < 60000) return undefined;
+    luAcces.current = Date.now(); let vivant = true;
+    chargerAcces().then(a => { if (vivant) setAcces(a); }).catch(() => { /* sans étiquettes : la liste reste utilisable */ });
+    return () => { vivant = false; };
+  }, [prof, rafraichir]);
   // Un document créé dans un autre onglet apparaît quand on revient sur cet onglet
   useEffect(() => { const f = () => { if (!document.hidden) setRafraichir(n => n + 1); }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f); }, []);
   // « Nouveau » : l'outil s'ouvre dans un NOUVEL ONGLET (comme un document Google) et crée le document dans le dossier ouvert
@@ -291,10 +320,19 @@ export function SimulationMesDocuments() {
         {partages.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="users"/> Partagés avec moi</h3><ListeDocuments docs={partages} onQuitter={quitter} vide=""/></>}
         <p className="gr-note">Chaque document est enregistré automatiquement dans votre compte ; le nom se change dans l’outil (zone « Nom »). « Supprimer » retire définitivement un de vos documents.</p>
       </>}
-      {prof && <>
+      {prof && <CtxAcces.Provider value={acces}>
+        <p className="gr-note" data-acces-explication style={{ margin: '4px 0 8px' }}><Pic n="lock"/> Vos documents sont à vous seul. Quand vous en mettez un dans un devoir, les élèves reçoivent une copie ou un document commun, sauf en « lecture seule » où ils lisent le vôtre. L’étiquette de chaque ligne le dit : cliquez dessus pour voir qui a accès.</p>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
         {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} courant={dossierCourant} setCourant={setDossierCourant} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} onSupprimerPlusieurs={supprimerPlusieurs} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
-      </>}
+        {acces && acces.communs.length > 0 && <details className="md-communs" data-communs-devoirs style={{ marginTop: 14 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 700 }}><Pic n="users"/> Documents communs de vos devoirs ({acces.communs.length})</summary>
+          <p className="gr-note">Créés pour les devoirs en « modifiable par tous » : ce sont eux que vos élèves modifient. Ils se gèrent depuis le devoir, dans « Ma classe ».</p>
+          <ul className="gr-doc-liste">{acces.communs.map(u => <li key={u.id} className="gr-doc-ligne" data-commun={u.id}>
+            <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(u.outil)} t={26}/></span>
+            <span className="gr-doc-titre"><b>{u.titre}</b> <span className="gr-note">{nomType(u.outil)} · devoir « {u.devoirTitre} » ({u.classeNom}) · modifiable par {qui(u)}</span></span>
+            <button onClick={() => ouvrirOnglet(u.outil, u.id)} style={boutonLigne(false, '#6366f1')}>Ouvrir</button></li>)}</ul>
+        </details>}
+      </CtxAcces.Provider>}
     </div>
   );
 }
