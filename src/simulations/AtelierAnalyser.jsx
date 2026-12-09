@@ -20,7 +20,9 @@ import { Pic } from "../Pictos";
 
 const NB = ' ';
 // Espaces insécables (nombre + unité, milliers) puis indices (« Q_V »)
-const T = s => (typeof s === 'string'
+const T = s => (typeof s === 'string' && s.length > 2 && s[0] === '`' && s[s.length - 1] === '`'
+  ? <code style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fontSize: '0.92em' }}>{s.slice(1, -1)}</code>   // expression Python : affichée telle quelle
+  : typeof s === 'string'
   ? avecIndices(s.replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NB}`).replace(/(\d) (?=[A-Za-zµ°%€Ωθ²³]|h\b)/g, `$1${NB}`).replace(/ ([:;?!])/g, `${NB}$1`))
   : s);
 const melange = n => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

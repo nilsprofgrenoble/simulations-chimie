@@ -24,7 +24,7 @@ export default {
     { id: 'condensateur', nom: 'Le condensateur : charge, tension, capacité', capacite: 'Identifier un comportement capacitif ; exploiter la relation entre charge et tension ; citer des ordres de grandeur de capacités usuelles.',
       refs: ['37:prevoir:rc-ana-charge-tension', '77:plausible:rc-val-capacite'] },
     { id: 'charge', nom: 'La charge d’un condensateur', capacite: 'Établir et résoudre l’équation différentielle vérifiée par la tension aux bornes d’un condensateur lors de sa charge par une source idéale de tension.',
-      refs: ['37:hypothese:rc-hyp-modele', '37:relation:rc-rel-equation', '34:rc-sapp-circuit.1', '37:prevoir:rc-ana-resistance', '37:prevoir:rc-ana-stationnaire', '77:plausible:rc-val-63', '36:rc-calcul'] },
+      refs: ['37:hypothese:rc-hyp-modele', '37:relation:rc-rel-equation', '34:rc-sapp-circuit.1', '37:prevoir:rc-ana-resistance', '37:prevoir:rc-ana-stationnaire', '77:plausible:rc-val-63', '36:rc-calcul', '37:relation:rc-rel-python-euler'] },
     { id: 'decharge', nom: 'La décharge d’un condensateur', capacite: 'Établir et résoudre l’équation différentielle vérifiée par la tension aux bornes d’un condensateur lors de sa décharge ; interpréter le signe de l’intensité.',
       refs: ['37:prevoir:rc-ana-signe', '77:plausible:rc-val-decharge'] },
     { id: 'tau', nom: 'Le temps caractéristique τ = R × C', capacite: 'Déterminer et exploiter le temps caractéristique d’un dipôle RC.',
@@ -58,6 +58,6 @@ export default {
     { id: 'newton-tau', nom: 'Le temps caractéristique du refroidissement', capacite: 'Exploiter le temps caractéristique τ = C / (h × S) d’un système au contact d’un thermostat ; prévoir son effet sur l’évolution de la température.',
       refs: ['34:thm-sapp-tasse.0', '37:prevoir:thm-ana-masse', '37:prevoir:thm-ana-pieces', '77:plausible:thm-val-unite'] },
     { id: 'newton-temperature', nom: 'La température au cours du temps', capacite: 'Établir l’expression de la température en fonction du temps et suivre l’évolution de la température d’un système incompressible.',
-      refs: ['37:relation:thm-rel-solution', '77:plausible:thm-val-fin', '77:plausible:thm-val-chauffage', '35:bouilloire', '36:thm-calcul'] },
+      refs: ['37:relation:thm-rel-solution', '77:plausible:thm-val-fin', '77:plausible:thm-val-chauffage', '35:bouilloire', '36:thm-calcul', '37:relation:thm-rel-python-euler'] },
   ],
 };
