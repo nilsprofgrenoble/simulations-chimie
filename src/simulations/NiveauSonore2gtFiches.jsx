@@ -57,44 +57,44 @@ export function FicheEchelle() {
   );
 }
 
-// ── Carte 3 : +10 dB = × 10 ──
+// ── Carte 3 : une échelle non régulière (qualitatif) ──
 export function FichePlus10() {
-  const marches = [[24, 150, 36, '× 1', '40'], [112, 114, 72, '× 10', '50'], [200, 78, 108, '× 100', '60']];
+  const marches = [[24, 150, 36, 'faible', '40'], [112, 114, 72, 'plus intense', '50'], [200, 78, 108, 'bien plus', '60']];
   return (
     <div>
-      <svg viewBox="0 0 300 236" style={svgStyle} role="img" aria-label="Un escalier de trois marches : 40, 50 et 60 décibels. À chaque marche de plus 10 décibels, l'intensité est multipliée par 10 : fois 1, fois 10, fois 100.">
-        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>Un zéro de plus tous les + 10{NB}dB</text>
+      <svg viewBox="0 0 300 236" style={svgStyle} role="img" aria-label="Un escalier de trois marches : 40, 50 et 60 décibels. À chaque marche de plus 10 décibels, le son devient bien plus intense.">
+        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>Une échelle qui n’est pas régulière</text>
         {marches.map(([x, y, h, f, n]) => (<g key={n}><rect x={x} y={y} width="76" height={h} rx="6" fill="#dbeafe" stroke={BLEU} strokeWidth="2"/><text x={x + 38} y={y + 24} textAnchor="middle" fontSize="16" fontWeight="700" fill={ENCRE}>{n}{NB}dB</text>
-          <text x={x + 38} y="210" textAnchor="middle" fontSize="16" fontWeight="700" fill={ORANGE}>{f}</text></g>))}
+          <text x={x + 38} y="210" textAnchor="middle" fontSize="14" fontWeight="700" fill={ORANGE}>{f}</text></g>))}
         <text x="150" y="106" textAnchor="middle" fontSize="14" fontWeight="700" fill={VERT}>+ 10 dB</text><text x="238" y="70" textAnchor="middle" fontSize="14" fontWeight="700" fill={VERT}>+ 10 dB</text>
         <path d="M20,192 H280" stroke={GRIS} strokeWidth="1.5"/>
-        <text x="150" y="230" textAnchor="middle" fontSize="14" fill={GRIS}>intensité par rapport à 40{NB}dB</text>
+        <text x="150" y="230" textAnchor="middle" fontSize="14" fill={GRIS}>intensité du son (de plus en plus grande)</text>
       </svg>
       <ul style={liste}>
-        <li><strong>+ 10{NB}dB ≈ 10 fois plus intense ; + 20{NB}dB ≈ 100 fois ; + 30{NB}dB ≈ 1000 fois.</strong> Chaque + 10{NB}dB ajoute un zéro.</li>
-        <li>Repère : l’échelle des dB est « écrasée » : de 0 à 120{NB}dB, l’intensité est multipliée par mille milliards.</li>
+        <li><strong>Quelques dB de plus, c’est un son bien plus intense.</strong> L’échelle des dB n’est pas régulière.</li>
+        <li>L’échelle des dB « écrase » les écarts : le son à 120{NB}dB (douleur) est incomparablement plus intense que celui à 0{NB}dB (seuil d’audition).</li>
       </ul>
     </div>
   );
 }
 
-// ── Carte 4 : plusieurs sources ──
+// ── Carte 4 : plusieurs sources (qualitatif) ──
 export function FicheSources() {
   return (
     <div>
-      <svg viewBox="0 0 300 206" style={svgStyle} role="img" aria-label="À gauche, une enceinte et un sonomètre à 60 décibels. À droite, deux enceintes identiques et un sonomètre à environ 63 décibels. Deux sources identiques ajoutent environ 3 décibels, pas 60.">
-        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>Deux sources : environ + 3{NB}dB</text>
+      <svg viewBox="0 0 300 206" style={svgStyle} role="img" aria-label="À gauche, une enceinte et un sonomètre à 60 décibels. À droite, deux enceintes identiques et un sonomètre à un peu plus de 60 décibels. Deux sources identiques ajoutent quelques décibels, pas 60.">
+        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>Deux sources : le niveau monte un peu</text>
         <Enc x={46} y={66} s={1.5}/><Mini x={20} y={102} txt={`60${NB}dB`}/>
         <text x="62" y="150" textAnchor="middle" fontSize="14" fontWeight="700" fill={ENCRE}>1 source</text>
         <line x1="150" y1="34" x2="150" y2="150" stroke="#cbd5e1" strokeDasharray="4 4"/>
-        <Enc x={208} y={60} s={1.2}/><Enc x={246} y={72} s={1.2}/><Mini x={196} y={102} txt={`≈ 63${NB}dB`} c="#fcd34d"/>
+        <Enc x={208} y={60} s={1.2}/><Enc x={246} y={72} s={1.2}/><Mini x={196} y={102} txt={`> 60${NB}dB`} c="#fcd34d"/>
         <text x="236" y="150" textAnchor="middle" fontSize="14" fontWeight="700" fill={ENCRE}>2 sources</text>
-        <rect x="14" y="160" width="272" height="38" rx="8" fill="#eff6ff" stroke={BLEU}/><text x="150" y="176" textAnchor="middle" fontSize="14" fontWeight="700" fill={BLEU}>intensité × 2  ⇒  + 3 dB</text>
+        <rect x="14" y="160" width="272" height="38" rx="8" fill="#eff6ff" stroke={BLEU}/><text x="150" y="176" textAnchor="middle" fontSize="14" fontWeight="700" fill={BLEU}>plus d’intensité  ⇒  un peu plus de dB</text>
         <text x="150" y="192" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={ROUGE}>60 + 60 = 120 dB : FAUX</text>
       </svg>
       <ul style={liste}>
-        <li><strong>Deux sources identiques : intensité × 2, niveau + 3{NB}dB environ.</strong> On n’additionne pas les niveaux.</li>
-        <li>Exemple : deux sources indépendantes de 60{NB}dB donnent environ 63{NB}dB, pas 120{NB}dB. (Deux enceintes qui jouent exactement le même signal peuvent aller jusqu’à + 6{NB}dB.)</li>
+        <li><strong>Deux sources identiques : l’intensité augmente, le niveau monte seulement de quelques dB.</strong> On n’additionne pas les niveaux.</li>
+        <li>Exemple : deux sources de 60{NB}dB donnent un peu plus de 60{NB}dB, pas 120{NB}dB.</li>
       </ul>
     </div>
   );
