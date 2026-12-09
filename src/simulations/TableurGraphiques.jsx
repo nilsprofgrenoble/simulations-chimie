@@ -205,13 +205,15 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
       {res.length > 0 && <div className="tb-graph-res">{res.map((r, k) => <div key={k} style={{ color: r.couleur, fontWeight: r.fort ? 700 : 400 }}>{r.texte}</div>)}</div>}
       {choisi && <>
         <div className="tb-graph-outils" onPointerDown={ev => ev.stopPropagation()}>
-          <button type="button" onClick={onModifier} title="Modifier le graphique (données, apparence, modélisation)" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>
-          <button type="button" className={rt ? 'tb-actif' : ''} aria-pressed={rt} data-reticule-graphique onClick={() => { setRt(r => !r); setTg(false); setFixe(null); setSurvol(null); }} title="Réticule : lire les coordonnées d’un point de la courbe (par exemple le maximum de la dérivée)" aria-label="Réticule"><Pic n="target"/></button>
-          <button type="button" className={tg ? 'tb-actif' : ''} aria-pressed={tg} data-tangentes-graphique onClick={() => { setTg(t => !t); setRt(false); }} title="Méthode des tangentes (équivalence d’un titrage pH-métrique) : touchez deux points de part et d’autre du saut" aria-label="Méthode des tangentes">⟋⟋</button>
+          {!integre && <button type="button" onClick={onModifier} title="Modifier le graphique (données, modèles, titres) — ou double-clic" aria-label="Modifier le graphique"><Pic n="pencil"/> Modifier</button>}
+          <button type="button" className={rt ? 'tb-actif' : ''} aria-pressed={rt} data-reticule-graphique onClick={() => { setRt(r => !r); setTg(false); setFixe(null); setSurvol(null); }} title="Lire les coordonnées d’un point de la courbe (par exemple le maximum de la dérivée)"><Pic n="target"/> Lire</button>
+          <button type="button" className={tg ? 'tb-actif' : ''} aria-pressed={tg} data-tangentes-graphique onClick={() => { setTg(t => !t); setRt(false); }} title="Méthode des tangentes (équivalence d’un titrage pH-métrique) : touchez deux points de part et d’autre du saut">⟋⟋ Tangentes</button>
           {g.tg && <button type="button" data-tangentes-effacer onClick={() => onGeo({ tg: null })} title="Effacer la construction des tangentes" aria-label="Effacer les tangentes">↺</button>}
-          <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvrir l’outil Texte et y placer ce graphique'} aria-label={cr ? 'Ajouter au compte rendu' : 'Au compte rendu'} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/></button>
-          <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)" aria-label="Imprimer ce graphique"><Pic n="printer"/></button>
-          <button type="button" onClick={() => onAction('supprimer')} title="Supprimer le graphique (Suppr)" aria-label="Supprimer le graphique"><Pic n="trash"/></button>
+          {!integre && <MenuPoints titre="Autres actions sur le graphique" classe="tb-graph-plus">
+            <button type="button" data-ferme onClick={() => onAction('rapport')} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/> Au compte rendu</button>
+            <button type="button" data-ferme onClick={() => onAction('imprimer')}><Pic n="printer"/> Imprimer (ou PDF)</button>
+            <button type="button" data-ferme className="tb-ge-pp-danger" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>
+          </MenuPoints>}
         </div>
         {!integre && <>
           <span className="tb-graph-poignee tb-graph-p-l" onPointerDown={ev => debut(ev, 'l')} aria-hidden="true"/>
@@ -224,155 +226,194 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
 }
 
 // ── L'éditeur (panneau latéral) ────────────────────────────────────────────────────────────
-// Plage d'un axe : menu déroulant des colonnes de la feuille (par leur titre), puis la plage elle-même, modifiable ou à sélectionner dans le tableau
-function ChampPlage({ valeur, onChange, onChoisir, actif, label, colonnes, vide = 'choisir une colonne…' }) {
-  const ok = !valeur || !!lirePlage(valeur), connue = (colonnes || []).some(c => c.plage === valeur);
-  return <span className="tb-ge-plage">
-    {colonnes && colonnes.length > 0 && <select className="gr-select tb-ge-col" value={connue ? valeur : ''} onChange={e => e.target.value && onChange(e.target.value)} aria-label={`${label} : colonne`} title="Choisir la grandeur par le titre de sa colonne">
-      {!connue && <option value="">{valeur ? `plage ${valeur}` : vide}</option>}
-      {colonnes.map(c => <option key={c.plage} value={c.plage}>{c.nom}</option>)}
-    </select>}
-    <input className={'gr-in tb-ge-plage-in' + (ok ? '' : ' tb-ge-faux')} value={valeur || ''} onChange={e => onChange(e.target.value.toUpperCase())} aria-label={label} placeholder="ex. A1:A12" spellCheck={false} title="Plage de cellules (modifiable)"/>
-    <button type="button" className={'tb-ge-choisir' + (actif ? ' tb-actif' : '')} onClick={onChoisir} title="Puis sélectionner les cellules dans le tableau (cliqué-glissé)" aria-label={`${label} : sélectionner dans le tableau`}><Pic n="table"/> {actif ? 'Sélection en cours…' : 'Dans le tableau'}</button>
+// Refonte du 9 déc. 2026 (retours : « moins intuitif que Google Sheets, surcharge d'informations ») :
+//  deux onglets seulement (Données, Modéliser) ; une ligne par axe avec un menu des colonnes par leur nom ;
+//  tout ce qui sert rarement (plage écrite à la main, échelle de droite, tracé propre, abscisse propre, incertitudes) dans le « ⋯ » de la ligne ;
+//  titres, échelles et apparence dans une rubrique repliée (le double-clic sur un axe l'ouvre) ; actions rares dans le « ⋯ » du bas.
+
+// Petit menu « ⋯ » (se ferme en cliquant ailleurs ou par Échap)
+function MenuPoints({ titre, children, classe = '', etiquette = '⋯' }) {
+  const [ouvert, setOuvert] = useState(false), ref = useRef(null);
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    const dehors = ev => { if (ref.current && !ref.current.contains(ev.target)) setOuvert(false); };
+    const touche = ev => { if (ev.key === 'Escape') setOuvert(false); };
+    document.addEventListener('pointerdown', dehors); document.addEventListener('keydown', touche);
+    return () => { document.removeEventListener('pointerdown', dehors); document.removeEventListener('keydown', touche); };
+  }, [ouvert]);
+  return <span className={'tb-ge-pp ' + classe} ref={ref}>
+    <button type="button" className="tb-ge-pp-bt" aria-haspopup="true" aria-expanded={ouvert} title={titre} aria-label={titre} onClick={() => setOuvert(o => !o)}>{etiquette}</button>
+    {ouvert && <div className="tb-ge-pp-pan" role="menu" onClick={ev => { if (ev.target.closest('[data-ferme]')) setOuvert(false); }}>{children}</div>}
   </span>;
 }
 
-export function EditeurGraphique({ g, calc, colonnes, maj, choix, setChoix, bornesCible, setBornesCible, onAction }) {
+// Choix d'une colonne par son nom (menu) ; si la plage n'est pas une colonne entière connue, elle est montrée telle quelle
+function ChoixColonne({ valeur, onChange, colonnes, label, vide = 'choisir une colonne…', aucune = null }) {
+  const connue = (colonnes || []).some(c => c.plage === valeur);
+  return <select className="gr-select tb-ge-col" value={connue ? valeur : (valeur ? '__plage' : '')} onChange={e => { const v = e.target.value; if (v === '__plage') return; onChange(v); }} aria-label={label} title={label}>
+    {aucune !== null ? <option value="">{aucune}</option> : !valeur && <option value="">{vide}</option>}
+    {valeur && !connue && <option value="__plage">cellules {valeur}</option>}
+    {(colonnes || []).map(c => <option key={c.plage} value={c.plage}>{c.nom}</option>)}
+  </select>;
+}
+// Plage écrite à la main, ou à sélectionner dans le tableau (rangé dans le « ⋯ » d'une ligne)
+function PlagePrecise({ valeur, onChange, onChoisir, actif, label }) {
+  const ok = !valeur || !!lirePlage(valeur);
+  return <span className="tb-ge-plage">
+    <input className={'gr-in tb-ge-plage-in' + (ok ? '' : ' tb-ge-faux')} value={valeur || ''} onChange={e => onChange(e.target.value.toUpperCase())} aria-label={label} placeholder="ex. A3:A40" spellCheck={false} title="Cellules exactes (modifiable)"/>
+    <button type="button" className={'tb-ge-choisir' + (actif ? ' tb-actif' : '')} onClick={onChoisir} data-ferme title="Puis sélectionner les cellules dans le tableau (cliqué-glissé)"><Pic n="table"/> {actif ? 'Sélection en cours…' : 'Dans le tableau'}</button>
+  </span>;
+}
+
+export function EditeurGraphique({ g, calc, colonnes, maj, choix, setChoix, bornesCible, setBornesCible, onAction, vue = null }) {
   const cr = useCompteRendu();
-  const [onglet, setOnglet] = useState('configurer'), [menuCR, setMenuCR] = useState(false);
-  // double-clic sur un axe du graphique : on ouvre « Titres et axes » sur les réglages de cet axe
+  const [onglet, setOnglet] = useState('donnees'), [apparence, setApparence] = useState(false);
+  // double-clic sur un axe du graphique : on ouvre « Titres, échelles et apparence » sur les réglages de cet axe
   useEffect(() => {
-    const ecoute = ev => { if (ev.detail && ev.detail.gid === g.id) { setOnglet('personnaliser'); setTimeout(() => { const el = document.querySelector(`[data-echelle-axe="${ev.detail.axe}"] input`); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 60); } };
+    const ecoute = ev => { if (ev.detail && ev.detail.gid === g.id) { setOnglet('donnees'); setApparence(true); setTimeout(() => { const el = document.querySelector(`[data-echelle-axe="${ev.detail.axe}"] input`); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 60); } };
     window.addEventListener('tableur-axe', ecoute); return () => window.removeEventListener('tableur-axe', ecoute);
   }, [g.id]);
+  const cols = g.ent ? colonnes : null;
   const majEch = (a, cle, v) => maj(e => ({ ech: { ...(e.ech || {}), [a]: { ...((e.ech || {})[a] || {}), [cle]: v } } }));
   const majSerie = (k, p) => maj(e => ({ s: e.s.map((x, j) => (j === k ? { ...x, ...p } : x)) }));
   const majModele = (k, j, p) => maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).map((m, b) => (b === j ? { ...m, ...p } : m)) } : x)) }));
+  const changerX = v => maj(e => ({ px: v, s: (e.s || []).map(x => (x.px ? x : { ...x, ms: (x.ms || []).map(m => ({ ...m, bmin: '', bmax: '' })) })), inter: undefined }));
   const nbModeles = calc.series.reduce((n, sr) => n + sr.modeles.filter(t => t.m).length, 0);
-  const nomSerie = sr => (sr.cy ? nomAxe(sr.cy) : 'série sans données');
+  const nomSerie = sr => (sr.cy ? nomAxe(sr.cy) : 'courbe sans données');
   const tousI = calc.tous.map(t => ({ ...t, nom: `${calc.series[t.k].cy ? calc.series[t.k].cy.nom : 'série ' + (t.k + 1)} — modèle ${t.j + 1}` }));
   const iA = tousI.findIndex(t => t.cle === calc.iA), iB = tousI.findIndex(t => t.cle === calc.iB);
   const eligiblesI = calc.eligibles.map(c => tousI.findIndex(t => t.cle === c));
+  const restantes = (cols || []).filter(c => c.plage !== g.px && !(g.s || []).some(x => x.p === c.plage));
+  const mods = calc.series.flatMap(sr => sr.cy ? sr.modeles.filter(t => t.m).map(t => ({ t, sr })) : []);
   return (
     <div className="tb-ge" data-editeur-graphique="1">
-      <strong className="tb-ge-titre"><Pic n="chartup"/> Éditeur de graphique</strong>
-      <div className="tb-ge-onglets" role="tablist">
-        {[['configurer', '1 · Données'], ['personnaliser', '2 · Titres et axes'], ['modeliser', `3 · Modèle${nbModeles ? ` (${nbModeles})` : ''}`]].map(([k, t]) =>
+      <div className="tb-ge-onglets" role="tablist" aria-label="Éditeur de graphique">
+        {[['donnees', 'Données'], ['modeliser', `Modéliser${nbModeles ? ` (${nbModeles})` : ''}`]].map(([k, t]) =>
           <button key={k} type="button" role="tab" aria-selected={onglet === k} className={onglet === k ? 'tb-ge-on' : ''} onClick={() => setOnglet(k)}>{t}</button>)}
       </div>
-      {choix && <p className="tb-tracer-guide" role="status"><Pic n="arrow"/> Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal (X)' : String(choix).startsWith('x:') ? 'la colonne d’abscisse de cette courbe' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : choix === 'u' ? 'la colonne des incertitudes' : 'la colonne de cette série'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
+      {choix && <p className="tb-tracer-guide" role="status"><Pic n="arrow"/> Dans le tableau, sélectionnez par <b>cliqué-glissé</b> {choix === 'x' ? 'la colonne de l’axe horizontal' : String(choix).startsWith('x:') ? 'la colonne d’abscisse de cette courbe' : choix === 'nouvelle' ? 'une ou plusieurs colonnes à ajouter' : choix === 'u' ? 'la colonne des incertitudes' : 'la colonne de cette courbe'}{g.ent ? <>, <b>en-tête compris</b></> : ''}.
         <button type="button" onClick={() => setChoix(null)}>Annuler</button></p>}
 
-      {onglet === 'configurer' && <div className="tb-ge-corps">
-        {!calc.vide && calc.cx && <p className="tb-ge-resume" data-resume="1">Ce graphique montre <b>{calc.series.filter(c => c.cy && !c.propre).map(c => nomAxe(c.cy)).join(' et ') || '…'}</b> en fonction de <b>{nomAxe(calc.cx)}</b>
-          {calc.series.filter(c => c.cy && c.propre).map(c => <span key={c.k}>, et <b>{nomAxe(c.cy)}</b> en fonction de <b>{nomAxe(c.cx)}</b></span>)}.</p>}
-        {calc.vide && <p className="gr-avert">Commencez par choisir vos données : cliquez sur « Choisir dans le tableau », puis sélectionnez une colonne.</p>}
-        <div className="tb-ge-champ" data-relier="1"><span><b>Relier les points ?</b> <span className="gr-note">· aspect du tracé de toutes les courbes (chaque courbe peut avoir le sien, plus bas)</span></span>
-          <span className="tb-ge-seg" role="group" aria-label="Type de graphique">
-            {[['nuage', 'Points seuls'], ['segments', 'Segments'], ['lissee', 'Courbe lissée'], ['histogramme', 'Colonnes']].map(([k, t]) =>
-              <button key={k} type="button" aria-pressed={(g.type || 'nuage') === k} className={(g.type || 'nuage') === k ? 'tb-actif' : ''} onClick={() => maj({ type: k })}>{t}</button>)}
-          </span></div>
-        <div className="tb-ge-champ"><span><b>Axe horizontal (abscisse)</b> <span className="gr-note">· la grandeur que l’on fait varier (temps, volume versé…)</span></span>
-          <ChampPlage valeur={g.px} colonnes={g.ent ? colonnes : null} label="Plage de l’axe X" actif={choix === 'x'} onChoisir={() => setChoix(choix === 'x' ? null : 'x')}
-            onChange={v => maj(e => ({ px: v, s: (e.s || []).map(x => (x.px ? x : { ...x, ms: (x.ms || []).map(m => ({ ...m, bmin: '', bmax: '' })) })), inter: undefined }))}/></div>
-        <div className="tb-ge-champ"><span><b>Axe vertical (ordonnée)</b> <span className="gr-note">· la ou les grandeurs mesurées</span></span>
-          {(g.s || []).map((sr, k) => { const c = calc.series[k]; return <div key={k} className="tb-ge-serie" data-serie={k}>
-            <span className="tb-ge-pastille" style={{ color: c.couleur }} aria-hidden="true">{SYMBOLES[k % 4]}</span>
-            <span className="tb-ge-nom">{nomSerie(c)}{c.cy && <span className="gr-note"> · {c.s.x.length} point{c.s.x.length > 1 ? 's' : ''}</span>}</span>
-            <ChampPlage valeur={sr.p} colonnes={g.ent ? colonnes : null} label={`Plage de la série ${k + 1}`} actif={choix === k} onChange={v => majSerie(k, { p: v, pu: k === 0 && v !== sr.p ? undefined : sr.pu })} onChoisir={() => setChoix(choix === k ? null : k)}/>
-            <span className="tb-ge-reglages">
-            <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })} aria-label={`Axe de la série ${k + 1}`}><option value="g">échelle de gauche</option><option value="d">échelle de droite</option></select>
-            <select className="gr-select" value={sr.type || ''} onChange={e => majSerie(k, { type: e.target.value || undefined })} aria-label={`Tracé de la série ${k + 1}`} title="Tracé de cette courbe seulement">
-              <option value="">tracé du graphique</option><option value="nuage">points seuls</option><option value="segments">segments</option><option value="lissee">courbe lissée</option></select>
-            <button type="button" className={'tb-ge-oeil' + (sr.cache ? ' tb-ge-oeil-off' : '')} onClick={() => majSerie(k, { cache: sr.cache ? undefined : true })} aria-pressed={!sr.cache}
-              title={sr.cache ? 'Courbe masquée : cliquer pour la montrer' : 'Masquer cette courbe sans la supprimer'} aria-label={sr.cache ? `Montrer la série ${k + 1}` : `Masquer la série ${k + 1}`}><Pic n="eye"/></button></span>
-            <button type="button" className="tb-ge-x" onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))} aria-label={`Retirer la série ${k + 1}`} title="Retirer cette série"><Pic n="x"/></button>
-            {k > 0 && (sr.px || choix === `x:${k}` ? <div className="tb-ge-incert" data-abscisse-serie={k}><span className="gr-note">Abscisse propre à cette courbe : chaque valeur de la courbe va avec celle de la même ligne dans cette colonne</span>
-              <ChampPlage valeur={sr.px || ''} colonnes={g.ent ? colonnes : null} label={`Abscisse de la série ${k + 1}`} actif={choix === `x:${k}`} onChange={v => majSerie(k, { px: v || undefined })} onChoisir={() => setChoix(choix === `x:${k}` ? null : `x:${k}`)}/>
-              {sr.px && <button type="button" className="tb-ge-lien" onClick={() => majSerie(k, { px: undefined, ms: (sr.ms || []).map(m => ({ ...m, bmin: '', bmax: '' })) })}>Revenir à l’abscisse commune</button>}</div>
-              : <button type="button" className="tb-ge-lien" data-abscisse-propre={k} onClick={() => setChoix(`x:${k}`)} title="Pour une courbe mesurée à d’autres instants ou d’autres volumes que la première">Cette courbe a sa propre abscisse…</button>)}
-            {k === 0 && <div className="tb-ge-incert"><span className="gr-note">Barres d’incertitude (facultatif) : colonne des incertitudes sur cette grandeur</span>
-              <ChampPlage valeur={sr.pu || ''} colonnes={g.ent ? colonnes : null} vide="aucune" label="Plage des incertitudes" actif={choix === 'u'} onChange={v => majSerie(k, { pu: v || undefined })} onChoisir={() => setChoix(choix === 'u' ? null : 'u')}/></div>}
-          </div>; })}
-          {(g.s || []).length < SERIES_MAX && <button type="button" className={'tb-ge-ajout' + (choix === 'nouvelle' ? ' tb-actif' : '')} onClick={() => setChoix(choix === 'nouvelle' ? null : 'nouvelle')}>＋ Tracer une autre grandeur</button>}
+      {onglet === 'donnees' && <div className="tb-ge-corps">
+        {calc.vide && <p className="gr-avert">Choisissez la grandeur de l’axe horizontal, puis au moins une courbe.</p>}
+        <div className="tb-ge-axe" data-axe-x="1">
+          <span className="tb-ge-axe-nom">Horizontal</span>
+          {cols ? <ChoixColonne valeur={g.px} colonnes={cols} label="Grandeur de l’axe horizontal" onChange={changerX}/> : <PlagePrecise valeur={g.px} onChange={changerX} onChoisir={() => setChoix(choix === 'x' ? null : 'x')} actif={choix === 'x'} label="Cellules de l’axe horizontal"/>}
+          {cols && <MenuPoints titre="Plus d’options pour l’axe horizontal">
+            <p className="tb-ge-pp-t">Cellules exactes</p>
+            <PlagePrecise valeur={g.px} onChange={changerX} onChoisir={() => setChoix(choix === 'x' ? null : 'x')} actif={choix === 'x'} label="Cellules de l’axe horizontal"/>
+          </MenuPoints>}
         </div>
-        <label className="tb-ge-case"><input type="checkbox" checked={!!g.ent} onChange={e => maj({ ent: e.target.checked })}/> La première cellule de chaque colonne est un titre (exemple : « V (mL) »), pas une valeur</label>
-        <p className="gr-note">Astuce : les colonnes n’ont pas besoin d’être côte à côte. Chaque valeur de l’axe horizontal est associée à la valeur de la même ligne.</p>
-      </div>}
+        {(g.s || []).map((sr, k) => { const c = calc.series[k]; return <div key={k} className={'tb-ge-axe' + (sr.cache ? ' tb-ge-cache' : '')} data-serie={k}>
+          <span className="tb-ge-axe-nom" style={{ color: c.couleur }} title={c.cy ? `${c.s.x.length} point${c.s.x.length > 1 ? 's' : ''}` : ''}><span aria-hidden="true">{SYMBOLES[k % 4]}</span> {k === 0 ? 'Vertical' : `Courbe ${k + 1}`}</span>
+          {cols ? <ChoixColonne valeur={sr.p} colonnes={cols} label={`Grandeur de la courbe ${k + 1}`} onChange={v => majSerie(k, { p: v, pu: k === 0 && v !== sr.p ? undefined : sr.pu })}/>
+            : <PlagePrecise valeur={sr.p} onChange={v => majSerie(k, { p: v })} onChoisir={() => setChoix(choix === k ? null : k)} actif={choix === k} label={`Cellules de la courbe ${k + 1}`}/>}
+          <button type="button" className={'tb-ge-oeil' + (sr.cache ? ' tb-ge-oeil-off' : '')} onClick={() => majSerie(k, { cache: sr.cache ? undefined : true })} aria-pressed={!sr.cache}
+            title={sr.cache ? 'Courbe masquée : cliquer pour la montrer' : 'Masquer cette courbe sans la supprimer'} aria-label={sr.cache ? `Montrer la courbe ${k + 1}` : `Masquer la courbe ${k + 1}`}><Pic n="eye"/></button>
+          <MenuPoints titre={`Plus d’options pour la courbe ${k + 1}`}>
+            {cols && <><p className="tb-ge-pp-t">Cellules exactes</p>
+              <PlagePrecise valeur={sr.p} onChange={v => majSerie(k, { p: v })} onChoisir={() => setChoix(choix === k ? null : k)} actif={choix === k} label={`Cellules de la courbe ${k + 1}`}/></>}
+            <label className="tb-ge-pp-l">Échelle <select className="gr-select" value={sr.axe === 'd' ? 'd' : 'g'} onChange={e => majSerie(k, { axe: e.target.value })}><option value="g">de gauche</option><option value="d">de droite (autre unité)</option></select></label>
+            <label className="tb-ge-pp-l">Tracé <select className="gr-select" value={sr.type || ''} onChange={e => majSerie(k, { type: e.target.value || undefined })}>
+              <option value="">comme les autres courbes</option><option value="nuage">points seuls</option><option value="segments">points reliés</option><option value="lissee">courbe lissée</option></select></label>
+            {k === 0 && <><p className="tb-ge-pp-t">Barres d’incertitude (colonne des incertitudes)</p>
+              {cols ? <ChoixColonne valeur={sr.pu || ''} colonnes={cols} aucune="aucune" label="Colonne des incertitudes" onChange={v => majSerie(k, { pu: v || undefined })}/>
+                : <PlagePrecise valeur={sr.pu || ''} onChange={v => majSerie(k, { pu: v || undefined })} onChoisir={() => setChoix(choix === 'u' ? null : 'u')} actif={choix === 'u'} label="Cellules des incertitudes"/>}</>}
+            {k > 0 && <div data-abscisse-serie={k}><p className="tb-ge-pp-t">Abscisse propre (courbe mesurée à d’autres instants ou volumes)</p>
+              {cols ? <ChoixColonne valeur={sr.px || ''} colonnes={cols} aucune="la même que les autres courbes" label={`Abscisse de la courbe ${k + 1}`} onChange={v => majSerie(k, { px: v || undefined, ms: (sr.ms || []).map(m => ({ ...m, bmin: '', bmax: '' })) })}/>
+                : <PlagePrecise valeur={sr.px || ''} onChange={v => majSerie(k, { px: v || undefined })} onChoisir={() => setChoix(choix === `x:${k}` ? null : `x:${k}`)} actif={choix === `x:${k}`} label={`Abscisse de la courbe ${k + 1}`}/>}</div>}
+            <button type="button" className="tb-ge-pp-danger" data-ferme onClick={() => maj(e => ({ s: e.s.filter((_, j) => j !== k), inter: undefined }))}><Pic n="trash"/> Retirer cette courbe</button>
+          </MenuPoints>
+        </div>; })}
+        {(g.s || []).length < SERIES_MAX && <div className="tb-ge-ajout-l">
+          {cols && restantes.length > 0
+            ? <select className="gr-select tb-ge-ajout-sel" value="" onChange={e => { const v = e.target.value; if (v) maj(x => ({ s: [...(x.s || []), { p: v, axe: 'g', ms: [] }], inter: undefined })); }} aria-label="Ajouter une courbe" data-ajout-courbe>
+                <option value="">＋ Ajouter une courbe…</option>{restantes.map(c => <option key={c.plage} value={c.plage}>{c.nom}</option>)}</select>
+            : <button type="button" className={'tb-ge-ajout' + (choix === 'nouvelle' ? ' tb-actif' : '')} onClick={() => setChoix(choix === 'nouvelle' ? null : 'nouvelle')}>＋ Ajouter une courbe (dans le tableau)</button>}
+        </div>}
+        <label className="tb-ge-axe" data-relier="1"><span className="tb-ge-axe-nom">Tracé</span>
+          <select className="gr-select tb-ge-col" value={g.type || 'nuage'} onChange={e => maj({ type: e.target.value })} aria-label="Tracé des courbes">
+            <option value="nuage">Points seuls</option><option value="segments">Points reliés</option><option value="lissee">Courbe lissée</option><option value="histogramme">Colonnes (histogramme)</option></select></label>
 
-      {onglet === 'personnaliser' && <div className="tb-ge-corps">
-        <label className="tb-ge-champ">Titre du graphique<input className="gr-in" value={g.titre || ''} onChange={e => maj({ titre: e.target.value.slice(0, 80) })} placeholder="(aucun)"/></label>
-        <label className="tb-ge-champ">Titre de l’axe horizontal<input className="gr-in" value={g.tx || ''} onChange={e => maj({ tx: e.target.value.slice(0, 60) })} placeholder={calc.cx ? nomAxe(calc.cx) + ' (automatique)' : 'automatique'}/></label>
-        <label className="tb-ge-champ">Titre de l’axe vertical<input className="gr-in" value={g.ty || ''} onChange={e => maj({ ty: e.target.value.slice(0, 60) })} placeholder="automatique (nom et unité)"/></label>
-        <div className="tb-ge-champ" data-echelles="1"><span><b>Échelles</b> <span className="gr-note">· laissez vide pour une échelle automatique (aussi : double-clic sur un axe du graphique)</span></span>
-          {[['x', 'Axe horizontal'], ['y', 'Axe vertical (gauche)'], ...(calc.series.some(sr => sr.axe === 'd') ? [['y2', 'Axe de droite']] : [])].map(([a, t]) => { const o = (g.ech || {})[a] || {}; return (
-            <div key={a} className="tb-ge-echelle" data-echelle-axe={a}><b>{t}</b>
-              <label>de <input className="gr-in" value={o.min || ''} onChange={e => majEch(a, 'min', e.target.value)} placeholder="auto" aria-label={`${t} : minimum`}/></label>
-              <label>à <input className="gr-in" value={o.max || ''} onChange={e => majEch(a, 'max', e.target.value)} placeholder="auto" aria-label={`${t} : maximum`}/></label>
-              <label>graduation tous les <input className="gr-in" value={o.pas || ''} onChange={e => majEch(a, 'pas', e.target.value)} placeholder="auto" aria-label={`${t} : écart entre deux graduations`}/></label>
-            </div>); })}
-          <label className="tb-ge-echelle">Quadrillage secondaire <select className="gr-select" value={(g.ech || {}).sous || ''} onChange={e => maj(x => ({ ech: { ...(x.ech || {}), sous: e.target.value } }))} aria-label="Quadrillage secondaire">
-            <option value="">aucun</option><option value="2">2 cases entre deux graduations</option><option value="4">4 cases</option><option value="5">5 cases</option><option value="10">10 cases</option></select></label>
-          {g.ech && <button type="button" className="tb-ge-lien" onClick={() => maj({ ech: undefined })}>Revenir aux échelles automatiques</button>}
-        </div>
-        <label className="tb-ge-case"><input type="checkbox" checked={!!g.logx} onChange={e => maj({ logx: e.target.checked })}/> Axe horizontal en échelle logarithmique</label>
-        <label className="tb-ge-case"><input type="checkbox" checked={!!g.logy} onChange={e => maj({ logy: e.target.checked })}/> Axe vertical (gauche) en échelle logarithmique</label>
-        {['segments', 'lissee'].includes(g.type) && <label className="tb-ge-case"><input type="checkbox" checked={g.pts !== false} onChange={e => maj({ pts: e.target.checked })}/> Afficher les points de mesure</label>}
-        <label className="tb-ge-case"><input type="checkbox" checked={g.res !== false} onChange={e => maj({ res: e.target.checked })}/> Écrire les résultats de la modélisation sous le graphique</label>
-        <label className="tb-ge-champ">Taille
-          <span className="tb-ge-plage">{[['Petit', 360, 260], ['Moyen', 460, 320], ['Grand', 620, 420]].map(([t, w, h]) => <button key={t} type="button" onClick={() => maj({ w, h })}>{t}</button>)}</span></label>
+        <details className="tb-ge-details tb-ge-apparence" open={apparence} onToggle={e => setApparence(e.currentTarget.open)} data-apparence>
+          <summary>Titres, échelles et apparence</summary>
+          <div className="tb-ge-corps">
+            <label className="tb-ge-champ">Titre du graphique<input className="gr-in" value={g.titre || ''} onChange={e => maj({ titre: e.target.value.slice(0, 80) })} placeholder="(aucun)"/></label>
+            <label className="tb-ge-champ">Titre de l’axe horizontal<input className="gr-in" value={g.tx || ''} onChange={e => maj({ tx: e.target.value.slice(0, 60) })} placeholder={calc.cx ? nomAxe(calc.cx) + ' (automatique)' : 'automatique'}/></label>
+            <label className="tb-ge-champ">Titre de l’axe vertical<input className="gr-in" value={g.ty || ''} onChange={e => maj({ ty: e.target.value.slice(0, 60) })} placeholder="automatique (nom et unité)"/></label>
+            <div className="tb-ge-champ" data-echelles="1"><span>Échelles <span className="gr-note">· vide = automatique ; double-clic sur un axe du graphique pour venir ici</span></span>
+              {[['x', 'Horizontal'], ['y', 'Vertical'], ...(calc.series.some(sr => sr.axe === 'd') ? [['y2', 'Droite']] : [])].map(([a, t]) => { const o = (g.ech || {})[a] || {}; return (
+                <div key={a} className="tb-ge-echelle" data-echelle-axe={a}><b>{t}</b>
+                  <label>de <input className="gr-in" value={o.min || ''} onChange={e => majEch(a, 'min', e.target.value)} placeholder="auto" aria-label={`${t} : minimum`}/></label>
+                  <label>à <input className="gr-in" value={o.max || ''} onChange={e => majEch(a, 'max', e.target.value)} placeholder="auto" aria-label={`${t} : maximum`}/></label>
+                  <label>pas <input className="gr-in" value={o.pas || ''} onChange={e => majEch(a, 'pas', e.target.value)} placeholder="auto" aria-label={`${t} : écart entre deux graduations`}/></label>
+                </div>); })}
+              <label className="tb-ge-echelle">Quadrillage fin <select className="gr-select" value={(g.ech || {}).sous || ''} onChange={e => maj(x => ({ ech: { ...(x.ech || {}), sous: e.target.value } }))} aria-label="Quadrillage secondaire">
+                <option value="">aucun</option><option value="2">2 cases par graduation</option><option value="4">4 cases</option><option value="5">5 cases</option><option value="10">10 cases</option></select></label>
+              {g.ech && <button type="button" className="tb-ge-lien" onClick={() => maj({ ech: undefined })}>Revenir aux échelles automatiques</button>}
+            </div>
+            <label className="tb-ge-case"><input type="checkbox" checked={!!g.logx} onChange={e => maj({ logx: e.target.checked })}/> Axe horizontal logarithmique</label>
+            <label className="tb-ge-case"><input type="checkbox" checked={!!g.logy} onChange={e => maj({ logy: e.target.checked })}/> Axe vertical logarithmique</label>
+            {['segments', 'lissee'].includes(g.type) && <label className="tb-ge-case"><input type="checkbox" checked={g.pts !== false} onChange={e => maj({ pts: e.target.checked })}/> Afficher les points de mesure</label>}
+            <label className="tb-ge-case"><input type="checkbox" checked={g.res !== false} onChange={e => maj({ res: e.target.checked })}/> Écrire les résultats des modèles sous le graphique</label>
+            <label className="tb-ge-case"><input type="checkbox" checked={!!g.ent} onChange={e => maj({ ent: e.target.checked })}/> La première case de chaque colonne choisie est un titre (ex. « V (mL) »)</label>
+            {!vue || !vue.analyse ? <span className="tb-ge-champ">Taille sur la feuille
+              <span className="tb-ge-plage">{[['Petit', 360, 260], ['Moyen', 460, 320], ['Grand', 620, 420]].map(([t, w, h]) => <button key={t} type="button" onClick={() => maj({ w, h })}>{t}</button>)}</span></span> : null}
+          </div>
+        </details>
       </div>}
 
       {onglet === 'modeliser' && <div className="tb-ge-corps">
-        <p className="gr-note">Ajustez un modèle sur tout ou partie des points d’une série. Exemple, dosage conductimétrique : deux modèles affines sur la même série, un avant et un après l’équivalence ; leur intersection donne le volume équivalent, avec son incertitude.</p>
-        {calc.vide && <p className="gr-avert">Choisissez d’abord les données (onglet « Configurer »).</p>}
-        {calc.series.map((sr, k) => sr.cy && sr.s.x.length > 0 && <details key={k} className="tb-ge-bloc" data-modeles-serie={k} open>
-          <summary className="tb-ge-sous" style={{ color: sr.couleur }} title="Cliquer pour replier ou déplier les modèles de cette série">{SYMBOLES[k % 4]} {nomSerie(sr)}
-            {sr.modeles.some(t => t.m) && <span className="gr-note"> · {sr.modeles.filter(t => t.m).map(t => NOM_MODELE[t.id] || t.id).join(', ')}</span>}</summary>
+        {calc.vide && <p className="gr-avert">Choisissez d’abord les données (onglet « Données »).</p>}
+        {!calc.vide && nbModeles === 0 && calc.series.every(sr => !sr.modeles.length) && <p className="gr-note">Choisissez un modèle pour une courbe ; vous pouvez le limiter à une partie des points en tirant deux traits sur le graphique.</p>}
+        {calc.series.map((sr, k) => sr.cy && sr.s.x.length > 0 && <div key={k} className="tb-ge-bloc" data-modeles-serie={k}>
+          {calc.series.filter(x => x.cy).length > 1 && <span className="tb-ge-sous" style={{ color: sr.couleur }}>{SYMBOLES[k % 4]} {nomSerie(sr)}</span>}
           {sr.modeles.map(t => { const j = t.j, cible = `${k}:${j}`, m = (g.s[k].ms || [])[j]; return <div key={j} className="tb-ge-modele" data-modele={cible} style={{ borderLeft: `4px solid ${sr.axe === 'd' ? sr.couleur : t.couleur}` }}>
-            <div className="tb-ge-plage">
+            <div className="tb-ge-modele-tete">
               <span className="tb-ge-vignettes" role="radiogroup" aria-label={`Modèle ${j + 1} de ${sr.cy.nom}`}>
-                {MODELES_GRAPHIQUE.map(([a, b]) => <button key={a} type="button" role="radio" aria-checked={m.modele === a} className={m.modele === a ? 'tb-actif' : ''} onClick={() => majModele(k, j, { modele: a })} title={b}>
-                  <Vignette id={a}/><span>{b}</span></button>)}
+                {MODELES_GRAPHIQUE.map(([a, b]) => <button key={a} type="button" role="radio" aria-checked={m.modele === a} className={m.modele === a ? 'tb-actif' : ''} onClick={() => majModele(k, j, { modele: a })} title={b} aria-label={b}><Vignette id={a}/></button>)}
               </span>
               <button type="button" className="tb-ge-x" onClick={() => { if (bornesCible === cible) setBornesCible(null); maj(e => ({ s: e.s.map((x, a) => (a === k ? { ...x, ms: (x.ms || []).filter((_, b) => b !== j) } : x)), inter: undefined })); }} aria-label={`Retirer le modèle ${j + 1}`} title="Retirer ce modèle"><Pic n="x"/></button>
             </div>
+            <b className="tb-ge-modele-nom">{NOM_MODELE[m.modele] || m.modele}</b>
             {m.modele === 'libre' && <ModeleLibreChamps m={m} sr={sr} maj={p => majModele(k, j, p)}/>}
-            <div className="tb-ge-plage">points de {sr.cx.nom} =
-              <input className="gr-in tb-ge-borne" value={m.bmin || ''} onChange={e => majModele(k, j, { bmin: e.target.value })} placeholder="début" aria-label={`Modèle ${j + 1} : début de la plage`}/> à
-              <input className="gr-in tb-ge-borne" value={m.bmax || ''} onChange={e => majModele(k, j, { bmax: e.target.value })} placeholder="fin" aria-label={`Modèle ${j + 1} : fin de la plage`}/>
-              <button type="button" className={bornesCible === cible ? 'tb-actif' : ''} onClick={() => setBornesCible(bornesCible === cible ? null : cible)} title="Deux traits apparaissent sur le graphique : faites-les glisser au début et à la fin des points à modéliser"><Pic n="pin"/> {bornesCible === cible ? 'Terminé' : 'Régler sur le graphique'}</button>
+            <div className="tb-ge-plage tb-ge-bornes">
+              <button type="button" className={bornesCible === cible ? 'tb-actif' : ''} onClick={() => setBornesCible(bornesCible === cible ? null : cible)} title="Deux traits apparaissent sur le graphique : faites-les glisser au début et à la fin des points à modéliser"><Pic n="pin"/> {bornesCible === cible ? 'Terminé' : 'Choisir les points sur le graphique'}</button>
+              <span className="gr-note">{t.pl.active ? `${t.pl.sous.x.length} point${t.pl.sous.x.length > 1 ? 's' : ''} sur ${sr.s.x.length}` : `tous les points (${sr.s.x.length})`}</span>
             </div>
-            {bornesCible === cible && <p className="tb-tracer-guide"><Pic n="arrow"/> Faites <b>glisser les deux traits</b> sur le graphique jusqu’au début et à la fin des points à modéliser (ou écrivez les valeurs ci-dessus).</p>}
-            <p className="gr-note">{t.pl.active ? `${t.pl.sous.x.length} point${t.pl.sous.x.length > 1 ? 's' : ''} sur ${sr.s.x.length} utilisés.` : `Tous les points (${sr.s.x.length}) sont utilisés. Laissez vide pour tout prendre.`}</p>
-            {sr.exclus.some(Boolean) && <p className="gr-note" data-points-ecartes>{(n => `${n} point${n > 1 ? 's' : ''} écarté${n > 1 ? 's' : ''} (croix sur le graphique) : exclu${n > 1 ? 's' : ''} de ce modèle.`)(sr.exclus.filter(Boolean).length)} Hypothèse : on n’écarte un point que pour une raison identifiée (erreur de mesure ou de saisie), et on le signale dans le compte rendu. Pour le rétablir : cliquez dessus.</p>}
+            {(bornesCible === cible || m.bmin || m.bmax) && <div className="tb-ge-plage">de <input className="gr-in tb-ge-borne" value={m.bmin || ''} onChange={e => majModele(k, j, { bmin: e.target.value })} placeholder="début" aria-label={`Modèle ${j + 1} : début de la plage`}/> à
+              <input className="gr-in tb-ge-borne" value={m.bmax || ''} onChange={e => majModele(k, j, { bmax: e.target.value })} placeholder="fin" aria-label={`Modèle ${j + 1} : fin de la plage`}/> <span className="gr-note">{sr.cx.unite}</span>
+              {(m.bmin || m.bmax) && <button type="button" className="tb-ge-lien" onClick={() => majModele(k, j, { bmin: '', bmax: '' })}>tous les points</button>}</div>}
+            {sr.exclus.some(Boolean) && <p className="gr-note" data-points-ecartes>{(n => `${n} point${n > 1 ? 's' : ''} écarté${n > 1 ? 's' : ''} (croix) : exclu${n > 1 ? 's' : ''} du modèle. On n’écarte un point que pour une raison identifiée, à signaler dans le compte rendu.`)(sr.exclus.filter(Boolean).length)}</p>}
             {t.m ? <>
-              <PanneauResultat id={t.id} modele={t.m} cx={sr.cx} cy={sr.cy} titre={`Résultat — modèle ${j + 1}`} couleur={sr.axe === 'd' ? sr.couleur : t.couleur}/>
+              <PanneauResultat id={t.id} modele={t.m} cx={sr.cx} cy={sr.cy} titre="Résultat" couleur={sr.axe === 'd' ? sr.couleur : t.couleur}/>
               <details className="tb-ge-details"><summary>Écarts au modèle et hypothèses du calcul</summary>
                 <Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={sr.cx} cy={sr.cy} logx={!!g.logx}/>
-                <p className="gr-note">Pour le mettre dans votre compte rendu : bouton <b>« Au compte rendu ▾ »</b> en bas de ce panneau, puis « Graphique des écarts (résidus) ».</p>
                 <HypothesesModele id={t.id} s={t.pl.sous} m={t.m} plage={{ ...t.pl, total: sr.s.x.length }}/>
               </details>
             </> : <p className="gr-avert">{t.erreur || 'Pas assez de points dans cette plage pour ce modèle.'}</p>}
           </div>; })}
-          {sr.modeles.length < MODELES_PAR_SERIE && <button type="button" className="tb-ge-ajout" onClick={() => majSerie(k, { ms: [...(g.s[k].ms || []), { modele: 'affine', bmin: '', bmax: '' }] })}>＋ Ajouter un modèle à {sr.cy.nom}</button>}
-        </details>)}
+          {sr.modeles.length < MODELES_PAR_SERIE && <button type="button" className="tb-ge-ajout" onClick={() => majSerie(k, { ms: [...(g.s[k].ms || []), { modele: 'affine', bmin: '', bmax: '' }] })}>＋ {sr.modeles.length ? 'Autre modèle' : 'Modéliser'}{calc.series.filter(x => x.cy).length > 1 ? ` ${sr.cy.nom}` : ''}</button>}
+        </div>)}
         {eligiblesI.length >= 2 && iA >= 0 && iB >= 0 && calc.inter && <PanneauIntersection tous={tousI} iA={iA} iB={iB} eligibles={eligiblesI} croisement={calc.inter}
           cx={calc.cx} cy={calc.series[tousI[iA].k].cy} s={calc.series[tousI[iA].k].s} onChoix={(a, b) => maj({ inter: [tousI[a].cle, tousI[b].cle] })}/>}
       </div>}
 
-      <div className="tb-tracer-btn tb-ge-actions">
-        {(() => { const mods = calc.series.flatMap(sr => sr.cy ? sr.modeles.filter(t => t.m).map(t => ({ t, sr })) : []);
-          if (!mods.length) return <button type="button" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvre le traitement de texte et y place ce graphique'}><Pic n={cr ? 'plus' : 'file'}/> Au compte rendu</button>;
-          return <span className="tb-ge-menu-cr"><button type="button" aria-expanded={menuCR} aria-haspopup="menu" onClick={() => setMenuCR(v => !v)}><Pic n="plus"/> Au compte rendu ▾</button>
-            {menuCR && <div className="tb-ge-menu" role="menu" data-menu-compte-rendu>
-              <button type="button" role="menuitem" onClick={() => { setMenuCR(false); onAction('rapport'); }}><Pic n="chartup"/> Le graphique</button>
-              {mods.map(({ t, sr }) => { const nom = `${NOM_MODELE[t.id] || t.id} de ${sr.cy.nom}`; return [
-                <button key={`r${t.cle}`} type="button" role="menuitem" onClick={() => { setMenuCR(false); onAction(`rapport-resultats:${t.k}:${t.j}`); }}><Pic n="table"/> Résultats : {nom} (tableau)</button>,
-                <button key={`e${t.cle}`} type="button" role="menuitem" onClick={() => { setMenuCR(false); onAction(`rapport-ecarts:${t.k}:${t.j}`); }}><Pic n="bars"/> Graphique des écarts (résidus) : {nom}</button>]; })}
-            </div>}</span>; })()}
-        <button type="button" onClick={() => onAction('imprimer')} title="Imprimer ce graphique seul (ou l’enregistrer en PDF)"><Pic n="printer"/> Imprimer</button>
-        <button type="button" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>
+      <div className="tb-ge-actions">
+        {!mods.length ? <button type="button" className="tb-ge-cr" onClick={() => onAction('rapport')} title={cr ? 'Ajouter ce graphique à mon compte rendu' : 'Ouvre le traitement de texte et y place ce graphique'}><Pic n={cr ? 'plus' : 'file'}/> Au compte rendu</button>
+          : <MenuPoints titre="Ajouter au compte rendu" classe="tb-ge-menu-cr" etiquette={<><Pic n="plus"/> Au compte rendu ▾</>}>
+            <button type="button" data-ferme onClick={() => onAction('rapport')}><Pic n="chartup"/> Le graphique</button>
+            {mods.map(({ t, sr }) => { const nom = `${NOM_MODELE[t.id] || t.id} de ${sr.cy.nom}`; return [
+              <button key={`r${t.cle}`} type="button" data-ferme onClick={() => onAction(`rapport-resultats:${t.k}:${t.j}`)}><Pic n="table"/> Résultats : {nom}</button>,
+              <button key={`e${t.cle}`} type="button" data-ferme onClick={() => onAction(`rapport-ecarts:${t.k}:${t.j}`)}><Pic n="bars"/> Écarts au modèle : {nom}</button>]; })}
+          </MenuPoints>}
+        <MenuPoints titre="Autres actions sur le graphique" classe="tb-ge-plus">
+          {vue && vue.large && (vue.analyse
+            ? <button type="button" data-ferme onClick={() => vue.basculer(false)}><Pic n="table"/> Poser le graphique sur la feuille</button>
+            : <button type="button" data-ferme onClick={() => vue.basculer(true)}><Pic n="chartup"/> Afficher le graphique à côté du tableau</button>)}
+          <button type="button" data-ferme onClick={() => onAction('imprimer')}><Pic n="printer"/> Imprimer (ou PDF)</button>
+          <button type="button" data-ferme className="tb-ge-pp-danger" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer le graphique</button>
+        </MenuPoints>
       </div>
     </div>
   );
