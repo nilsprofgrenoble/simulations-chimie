@@ -514,6 +514,13 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const mp = useMemo(() => assainirMp(doc.mp), [doc.mp]), couleurMp = COULEURS_MEP[mp.c];
   const changerMp = m => h.etape(() => setEtat(av => ({ ...(av && av.ordre ? av : videDoc()), mp: m })));
   const titreDoc = (infoImpression && infoImpression.titre) || 'Document';
+  // Clic sur le titre du bandeau : on place le curseur dans le champ « Nom du document » de la barre du haut (le nom d'une copie de devoir est celui du devoir)
+  const surClicTitre = ev => {
+    if (lecture || !ev.target.closest('h1')) return;
+    const champ = document.querySelector('input[aria-label^="Nom du"]');
+    if (champ && !champ.disabled) { champ.scrollIntoView({ block: 'nearest' }); champ.focus(); champ.select(); }
+    else setMsg('Le nom d’une copie de devoir est celui du devoir : il ne se modifie pas ici.');
+  };
   // ── qui a écrit quoi (document de groupe) : une couleur par élève, sur le bord de chaque paragraphe ──
   const [quiEcrit, setQuiEcrit] = useState(false), carnet = useCarnet();
   const auteurs = useMemo(() => {
@@ -733,7 +740,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <button type="button" className="tx-auteurs-x" onClick={() => setQuiEcrit(false)} aria-label="Masquer qui a écrit quoi"><Pic n="x"/></button>
       </div>}
       <div className="tx-page-cadre" ref={cadre} data-mep style={{ '--tx-c': couleurMp.c, '--tx-a': couleurMp.a, '--tx-fond': couleurMp.fond }}>
-        {(mp.bandeau !== 'aucun' || mp.haut.trim()) && <div className="tx-mep-tete" data-mep-ecran style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} onDoubleClick={() => !lecture && setPanneauMep(true)} title={lecture ? undefined : 'En-tête imprimé : double-clic pour changer la mise en page'}>
+        {(mp.bandeau !== 'aucun' || mp.haut.trim()) && <div className="tx-mep-tete" data-mep-ecran style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} onClick={surClicTitre} onDoubleClick={ev => { if (!lecture && !ev.target.closest('h1')) setPanneauMep(true); }} title={lecture ? undefined : 'Cliquez sur le titre pour le modifier ; double-clic ailleurs : mise en page'}>
           {mp.haut.trim() && <div className="tx-mep-haut">{mp.haut}</div>}
           <div dangerouslySetInnerHTML={{ __html: enteteCompteRendu({ ...infoImpression, titre: titreDoc, mp }) }}/></div>}
         <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
