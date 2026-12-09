@@ -113,7 +113,7 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
                   <span style={{ fontWeight: 800, fontSize: 16, color: '#0c1a2e' }}>{x.e.identifiant}</span>
                   <span style={{ fontSize: 12.5, fontWeight: 700, color: s.c }}>● {s.t}</span>
-                  {(x.signaux.inconnus >= 5 || x.signaux.marques.some(m => !verifiees.has(m.id))) && <span style={{ fontSize: 12.5, fontWeight: 700, color: '#b91c1c' }}><Pic n="warn"/> résultats à vérifier</span>}
+                  {x.signaux.marques.some(m => !verifiees.has(m.id)) && <span style={{ fontSize: 12.5, fontWeight: 700, color: '#b91c1c' }}><Pic n="warn"/> résultats à vérifier</span>}
                   <span aria-hidden style={{ marginLeft: 'auto', color: KIT.txt2, fontSize: 13 }}>{ouv ? '▲' : '▼'}</span>
                 </span>
                 <span style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1.2fr', gap: 8, marginTop: 6, alignItems: 'start' }}>
@@ -149,21 +149,20 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                       {[...x.detail].sort((a, b) => (b.derniere || '').localeCompare(a.derniere || '')).map(a => (
                         <div key={a.cle} style={{ display: 'flex', gap: '2px 10px', flexWrap: 'wrap', alignItems: 'baseline', fontSize: 13 }}>
-                          <span style={{ flex: '1 1 220px' }}>{a.reussi ? <><Pic n="ok"/></> : '⬜'} <b>{etq[a.cle]?.comp}</b> {etq[a.cle]?.titre || a.cle}</span>
+                          <span style={{ flex: '1 1 220px' }}>{a.reussi ? <><Pic n="ok"/></> : '⬜'} <b>{etq[a.cle]?.comp}</b> {etq[a.cle]?.titre || <i style={{ color: KIT.txt2 }}>exercice retiré ou renommé depuis sur le site</i>}</span>
                           <span style={{ color: KIT.txt2, whiteSpace: 'nowrap' }}>{a.essais} essai{a.essais > 1 ? 's' : ''} · {formatDuree(a.duree)} · {formatDate(a.derniere)}</span>
                         </div>))}
                     </div>)}
                   {x.signaux.suspect && (
                     <div role="note" style={{ margin: '10px 0 0', padding: '8px 12px', borderRadius: 12, background: '#fef2f2', border: '1px solid #fecaca', fontSize: 13.5 }}>
                       <Pic n="warn"/><b>À vérifier</b> (un signal, pas une preuve){x.signaux.marques.length ? ' : ces réussites ne comptent pas dans les classements, l’élève les voit toujours' : ''}.
-                      {x.signaux.inconnus >= 5 && <div style={{ marginTop: 4 }}>{x.signaux.inconnus} exercices réussis absents du catalogue actuel.</div>}
                       {x.signaux.marques.length > 0 && (
                         <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
                           {x.signaux.marques.map(m => {
                             const ok = verifiees.has(m.id);
                             return (
                               <li key={m.id} style={{ margin: '3px 0' }}>
-                                <span style={ok ? { textDecoration: 'line-through', color: KIT.txt2 } : undefined}>{etq[m.cle]?.titre || m.cle} ({formatDate(m.quand)}) : {m.raison}</span>{' '}
+                                <span style={ok ? { textDecoration: 'line-through', color: KIT.txt2 } : undefined}>{etq[m.cle]?.titre || 'exercice retiré ou renommé depuis'} ({formatDate(m.quand)}) : {m.raison}</span>{' '}
                                 {ok
                                   ? <><b style={{ color: VERT }}>vérifiée, remise dans les classements</b> <button onClick={() => verifier(m.id, false)} style={stylePetitBouton(false, GRIS)}>Annuler</button></>
                                   : <button onClick={() => verifier(m.id, true)} title="Vous avez vérifié avec l’élève : la réussite compte à nouveau dans les classements" style={stylePetitBouton(false, VERT)}><Pic n="ok"/> C’est vérifié</button>}

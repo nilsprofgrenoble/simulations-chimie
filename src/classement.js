@@ -35,17 +35,14 @@ export const estMoiClasse = (ligne, moi) => !!moi && !!moi.visible && ligne.adj 
 // Lignes d'une lame, telles que renvoyées par le serveur (jamais plus de 30), tableau vide si rien
 export const lignesDe = (donnees, code) => (Array.isArray(donnees?.lames?.[code]) ? donnees.lames[code] : []);
 
-// Signaux d'alerte pour le professeur (aide au repérage, JAMAIS une preuve) à partir des exercices agrégés d'un élève
-// (detail : [{ cle, reussi }]), du catalogue actuel (etq : clé → exercice) et des réussites « à vérifier » repérées par la base
-// (marques : [{ cle, raison }], supabase/61-reussites-a-verifier.sql) :
-//  • inconnus : exercices « réussis » absents du catalogue actuel (clés inventées, ou très anciens exercices retirés du site) ;
-//  • marques : défi réussi sans temps passé sur la simulation, exercice enregistré déjà réussi, réussites à la chaîne.
-// (L'ancien signal « réussi en moins de 10 s » est abandonné : il touchait de vrais élèves sur les questions courtes.)
-export const MIN_INCONNUS = 5;
+// Signaux d'alerte pour le professeur (aide au repérage, JAMAIS une preuve) : uniquement les réussites « à vérifier »
+// repérées par la base (marques : [{ id, cle, raison }], supabase/61 et 62) : défi réussi sans temps passé sur la simulation,
+// exercice enregistré déjà réussi, réussites à la chaîne.
+// Abandonnés : « réussi en moins de 10 s » (touchait de vrais élèves sur les questions courtes) et « 5 exercices réussis
+// absents du catalogue » (déc. 2026 : touchait de vrais élèves dont les exercices avaient été retirés ou renommés depuis ;
+// les clés inventées sont déjà écartées des classements par la base, table cles_valides).
 export function signauxSuspects(detail, etq, marques = []) {
-  const reussis = (detail || []).filter(a => a.reussi);
-  const inconnus = reussis.filter(a => !etq[a.cle]).length;
-  return { inconnus, marques, suspect: inconnus >= MIN_INCONNUS || marques.length > 0 };
+  return { marques, suspect: marques.length > 0 };
 }
 
 // Lundi de la semaine en cours, pour l'affichage (« depuis lundi 9 novembre »)
