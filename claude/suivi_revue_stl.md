@@ -133,3 +133,9 @@ Parcours guidé, fiches, défi « Classer » et hypothèses passés en qualitati
 - Retiré : ligne « Intensité (par rapport à la référence) × facteur » du sonomètre fictif, et la phrase sur l'« intensité relative ».
 - Retiré : repère « +3 dB ⇒ durée ÷ 2 » (fiche, notes, liste) ; remplacé par « plus le niveau est élevé, plus la durée repère est courte ».
 - Parcours rejoué : 11 étapes, 0 problème.
+
+## Revue des 47 simulations de Terminale générale
+- Parcours rejoués : 0 problème (revue précédente).
+- Balayage du contenu : dérivées, primitives, équations différentielles du 1er ordre, ln, loi de Kohlrausch, Bernoulli, Doppler, etc. sont tous au programme de Terminale ; les solutions d'équations différentielles sont données dans l'énoncé (RC, Newton, ordre 1).
+- Les limites de modèle (Kohlrausch > 10 mmol/L, lumière parasite UV-visible, relativité hors programme, particule non relativiste) sont signalées comme telles dans les notes.
+- Aucune dérive calculatoire trouvée : rien à retirer. Sim 192 (2GT) déjà alignée.
