@@ -251,3 +251,52 @@ summary.tb-ge-sous { cursor: pointer; list-style: revert; padding: 2px 0; }
 .tb-ge-vignettes > button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 4px; border: 1.5px solid #d5dfeb; border-radius: 9px; background: #fff; color: #0b4f94; font: inherit; font-size: 11.5px; line-height: 1.2; cursor: pointer; text-align: center; }
 .tb-ge-vignettes > button.tb-actif { border-color: #0b4f94; background: #e8f0fe; font-weight: 700; color: #0b4f94; }
 .tb-ge-libre { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; }
+
+/* ── Éditeur de graphique, refonte du 9 déc. 2026 : une ligne par axe, options rares dans « ⋯ » ── */
+.tb-ge { gap: 6px; }
+.tb-ge-onglets { margin-right: 30px; }   /* place pour la croix de fermeture du panneau */
+.tb-lateral.tb-lateral-large, .tb-lateral.tb-lateral-analyse { padding-top: 6px; }
+.tb-ge-axe { display: grid; grid-template-columns: 6.4em minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding: 3px 0; font-weight: 400; }
+.tb-ge-axe-nom { font-weight: 700; color: #334155; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-ge-axe .tb-ge-col { width: 100%; min-width: 0; font-size: 14px; }
+.tb-ge-axe > .tb-ge-plage { grid-column: 2 / 5; }
+.tb-ge-axe[data-relier] { grid-template-columns: 6.4em minmax(0, 1fr); }
+.tb-ge-axe[data-axe-x] { grid-template-columns: 6.4em minmax(0, 1fr) auto; }
+.tb-ge-cache .tb-ge-col { opacity: .55; }
+.tb-ge-ajout-l { padding-left: calc(6.4em + 6px); }
+.tb-ge-ajout-sel { width: 100%; color: #0b4f94; font-weight: 700; border-style: dashed !important; }
+.tb-ge-pp { position: relative; display: inline-flex; }
+.tb-ge-pp-bt { min-width: 30px; height: 30px; padding: 0 8px; border: 1px solid #d5dfeb; border-radius: 8px; background: #fff; color: #0b4f94; font: inherit; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tb-ge-pp-bt:hover, .tb-ge-pp-bt[aria-expanded="true"] { background: #e3eef9; border-color: #b9d3ee; }
+.tb-ge-pp-pan { position: absolute; right: 0; top: calc(100% + 4px); z-index: 40; width: max-content; min-width: 230px; max-width: min(340px, 86vw); background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 10px 28px rgba(15, 23, 42, .2); padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; text-align: left; }
+.tb-ge-pp-pan > button { display: flex; align-items: center; gap: 8px; text-align: left; border: 0; background: none; padding: 7px 8px; border-radius: 8px; font: inherit; font-size: 14px; color: #0f172a; cursor: pointer; }
+.tb-ge-pp-pan > button:hover { background: #e0f2fe; }
+.tb-ge-pp-t { margin: 2px 0 0; font-weight: 700; color: #475569; font-size: 12.5px; }
+.tb-ge-pp-l { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tb-ge-pp-pan .tb-ge-plage .gr-in { width: 9em; }
+.tb-ge-pp-danger { color: #b91c1c !important; }
+.tb-ge-apparence { border-top: 1px solid #e2e8f0; padding-top: 6px; margin-top: 4px; }
+.tb-ge-apparence > summary { font-size: 13.5px; color: #0b4f94; padding: 4px 0; }
+.tb-ge-apparence[open] > .tb-ge-corps { margin-top: 6px; }
+.tb-ge-modele-tete { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tb-ge-modele-nom { font-size: 13.5px; color: #0f172a; }
+.tb-ge-vignettes { display: flex; flex-wrap: wrap; gap: 3px; }
+.tb-ge-vignettes button { padding: 2px 3px; border-radius: 8px; border: 1.5px solid #d5dfeb; background: #fff; color: #475569; cursor: pointer; line-height: 0; }
+.tb-ge-vignettes button.tb-actif { border-color: #0b4f94; background: #e3eef9; color: #0b4f94; }
+.tb-ge-bornes button { padding: 5px 9px; border-radius: 8px; border: 1.5px solid #1a7abf; background: #fff; font-weight: 700; color: #0b4f94; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.tb-ge-bornes button.tb-actif { background: #1a7abf; color: #fff; }
+.tb-ge-actions { display: flex; align-items: center; gap: 6px; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+.tb-ge-cr, .tb-ge-menu-cr > .tb-ge-pp-bt { height: 34px; padding: 0 12px; border-radius: 10px; border: 0; background: #0b4f94; color: #fff; font: inherit; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tb-ge-menu-cr > .tb-ge-pp-pan { left: 0; right: auto; bottom: calc(100% + 4px); top: auto; }
+.tb-ge-plus { margin-left: auto; }
+.tb-ge-plus > .tb-ge-pp-pan { bottom: calc(100% + 4px); top: auto; }
+/* outils posés sur le graphique : peu nombreux, avec leur nom */
+.tb-graph-outils .tb-ge-pp-bt { height: 28px; }
+.tb-graph-plus .tb-ge-pp-pan { right: 0; }
+@media (max-width: 560px) { .tb-ge-axe { grid-template-columns: 5.2em minmax(0, 1fr) auto auto; } .tb-ge-ajout-l { padding-left: 0; } }
+.tb-graph-integre .tb-graph-outils { justify-content: flex-start; margin-right: 34px; }
+.tb-lateral > .tb-lat-x { z-index: 6; top: 8px; right: 8px; background: #fff; border: 1px solid #d5dfeb; }
+@media (min-width: 1100px) { .tb-lateral.tb-lateral-analyse .tb-graph-dock { top: -6px; } }
+.tb-ge-apparence .tb-ge-echelle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 400; }
+.tb-ge-apparence .tb-ge-echelle > b { min-width: 6.4em; font-size: 13px; }
+.tb-ge-apparence .tb-ge-echelle .gr-in { width: 4.6em; }

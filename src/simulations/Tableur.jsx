@@ -1024,16 +1024,13 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         </div>
         <p className="gr-note">Nombres avant textes ; cellules vides à la fin. Les formules suivent leur ligne ; vérifiez celles qui citent une autre ligne de la zone.</p>
       </div>; })()}
-      {gEdite && !panneau && ecranLarge && <div className="tb-vue-bascule" role="group" aria-label="Où afficher le graphique">
-        <button type="button" aria-pressed={vueAnalyse} className={vueAnalyse ? 'tb-actif' : ''} onClick={() => setVueAnalyse(true)} title="Le graphique s’affiche en grand à côté du tableau, avec ses réglages dessous">Graphique à côté du tableau</button>
-        <button type="button" aria-pressed={!vueAnalyse} className={!vueAnalyse ? 'tb-actif' : ''} onClick={() => { setVueAnalyse(false); const id = gEdite && gEdite.id; setTimeout(() => { const el = racine.current && racine.current.querySelector(`[data-tb-graphique="${id}"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'center' }); }, 60); }} title="Le graphique reste posé sur la feuille, comme dans Google Sheets (le panneau s’élargit en tirant son bord gauche)">Sur la feuille</button>
-      </div>}
       {docke && (() => { const k = graphiques.findIndex(x => x.id === gEdite.id); return <div className={bornesG ? "tb-graph-dock tb-graph-dock-bornes" : "tb-graph-dock"}>
         <ObjetGraphique integre largeur={Math.max(320, largeLat - 4)} hauteur={Math.max(250, Math.min(420, Math.round(largeLat * 0.6), Math.round(window.innerHeight * 0.36)))} g={gEdite} calc={calcs[gEdite.id]} z={1} gid={100 + k} choisi edite bornes={!!bornesG} poignees={poigneesDe(gEdite)}
           onChoisir={() => {}} onGeo={geo => majG(gEdite.id, geo)} onModifier={() => {}} onAction={a => actionGraphique(gEdite, a)} onPoser={xv => poserBorne(gEdite, xv)}
           onPoint={(k, l) => montrerPoint(gEdite, k, l)} onExclure={(k, l, v) => exclurePoint(gEdite, k, l, v)} onEffacer={(k, l) => effacerPoint(gEdite, k, l)}/>
       </div>; })()}
-      {gEdite && !panneau && <EditeurGraphique key={gEdite.id} g={gEdite} calc={calcs[gEdite.id]} colonnes={colonnesFeuille} maj={p => majG(gEdite.id, p)} choix={choixG} setChoix={setChoixG} bornesCible={bornesG} setBornesCible={setBornesG} onAction={a => actionGraphique(gEdite, a)}/>}
+      {gEdite && !panneau && <EditeurGraphique key={gEdite.id} g={gEdite} calc={calcs[gEdite.id]} colonnes={colonnesFeuille} maj={p => majG(gEdite.id, p)} choix={choixG} setChoix={setChoixG} bornesCible={bornesG} setBornesCible={setBornesG} onAction={a => actionGraphique(gEdite, a)}
+        vue={{ large: ecranLarge, analyse: vueAnalyse, basculer: v => { setVueAnalyse(v); if (!v) { const id = gEdite && gEdite.id; setTimeout(() => { const el = racine.current && racine.current.querySelector(`[data-tb-graphique="${id}"]`); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'center' }); }, 60); } } }}/>}
       {toast && <div className="tb-toast" role="status"><span><Pic n="ok"/> {toast.texte}</span>{toast.action && <button type="button" onClick={toast.action.fn}>{toast.action.label}</button>}<button type="button" onClick={() => setToast(null)} aria-label="Fermer"><Pic n="x"/></button></div>}
       </aside></div>
       <div className="tb-formule">
