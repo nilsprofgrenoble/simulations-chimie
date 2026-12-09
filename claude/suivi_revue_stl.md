@@ -124,3 +124,7 @@ Parcours guidé, fiches, défi « Classer » et hypothèses passés en qualitati
 - Relecture des questions des 47 REA de Tg (un tirage chacun) : aucune question hors programme trouvée en dehors de REA110 (traité). Points laissés : REA95 (orbite stationnaire, racine cubique), REA120 (distance par niveau sonore en champ libre) : calculs en une relation fournie, dans l'esprit des sujets de bac ; REA39 (acides α-aminés) : dans le programme.
 - Problèmes ANA de Tg : seulement ANA283 (fil et diffraction), ANA14 (pompe doseuse) et ANA15 (nombre de mesures) ; conservés.
 - Lewis (SAPP435, SAPP436, REA116) conservés à la demande de Nils (prérequis des transferts de H⁺).
+
+## Contrôle des parcours guidés Tg et SAPP125/127 (09/12/2026)
+- Parcours guidés rejoués sur les 47 simulations de Tg (55 parcours, 609 étapes jouées) après tous les changements du jour : 0 problème ; 44 étapes manuelles (curseurs, dessin) non testables par le robot.
+- SAPP125 et SAPP127 (temps de demi-réaction, catalyseur) : conservés, t½ = ln 2 / k avec k donné, dans l'esprit des sujets.
