@@ -1,5 +1,5 @@
 // Tests de la couche pure de la lecture sonore : node src/lectureSonore.test.mjs
-import { prononcer, decouperPhrases, choisirVoix, creerLecteur, lectureActivee, empreinte } from './lectureSonore.js';
+import { prononcer, decouperPhrases, choisirVoix, creerLecteur, lectureActivee, empreinte, texteOral } from './lectureSonore.js';
 
 let echecs = 0;
 const verifier = (nom, obtenu, attendu) => {
@@ -106,6 +106,11 @@ verifier('égalité simple lue', prononcer('Remettez Kp = 20 %/m.'), 'Remettez k
 verifier('formule vide (MathML)', prononcer('Même formule : Rth = \uE000.'), 'Même formule: voir la formule écrite.');
 verifier('puissance de dix lue', prononcer('n = 1,26 × 10⁻³ mol'), 'n égale 1,26 fois dix puissance moins 3 molle');
 verifier('somme = valeur : le résultat est lu', prononcer('avec Vbase + Vacide = 100 mL'), 'avec, voir la formule écrite, égale 100 millilitres');
+
+// Textes oraux : une phrase à calcul est remplacée par sa version rédigée ; les autres sont lues telles quelles
+verifier('texte oral', texteOral('ES = consigne − H.').startsWith('L\'écart statique est la consigne'), true);
+verifier('texte oral : blancs insensibles', texteOral('ES = consigne − H.') === texteOral('ES\u00a0= consigne − H.'), true);
+verifier('phrase sans texte oral inchangée', texteOral('Un bécher.'), 'Un bécher.');
 
 // Empreinte : stable, courte, sensible au moindre changement
 verifier('empreinte stable', empreinte('Un bécher.'), empreinte('Un bécher.'));

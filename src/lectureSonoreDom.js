@@ -1,6 +1,6 @@
 // Extraction du texte d'une carte de parcours : partagée par le bouton de lecture sonore et par la fabrication des enregistrements
 // (les deux doivent produire EXACTEMENT les mêmes phrases, donc les mêmes empreintes).
-import { prononcer, decouperPhrases, empreinte } from "./lectureSonore";
+import { prononcer, decouperPhrases, empreinte, texteOral } from "./lectureSonore";
 
 const BLOCS = new Set(['div', 'p', 'li', 'ul', 'ol', 'br', 'tr', 'td', 'details', 'summary', 'h1', 'h2', 'h3', 'h4']);
 
@@ -44,7 +44,7 @@ export function phrasesDeLaCarte(racine) {
   const phrases = [];
   blocs.forEach(bloc => {
     const { texte, segs } = extraire(bloc);
-    decouperPhrases(texte).forEach(p => { const parle = prononcer(p.texte); if (parle) phrases.push({ ...p, bloc, segs, parle, h: empreinte(parle) }); });
+    decouperPhrases(texte).forEach(p => { const parle = prononcer(texteOral(p.texte)); if (parle) phrases.push({ ...p, bloc, segs, parle, h: empreinte(parle) }); });
   });
   return { phrases, blocs };
 }
