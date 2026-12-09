@@ -8,6 +8,8 @@
 //  • lectureActivee(simId)  : la lecture n'est proposée que sur les simulations des niveaux de NIVEAUX_LECTURE
 // ═════════════════════════════════════════════════════════════════
 
+import { TEXTES_ORAUX } from './lectureSonoreTextes.js';
+
 export const NIVEAUX_LECTURE = ['TSTL', 'BTS'];
 // Phase de déploiement : simulations dont les enregistrements existent (141 ; chapitres TSTL Contrôle des systèmes, Régulation, Transferts thermiques). Mettre null pour ouvrir à tous les parcours des niveaux ci-dessus.
 export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89];
@@ -128,6 +130,10 @@ const LECTURES_FIXES = {
 const RE_LECTURES_FIXES = new RegExp(`(?<![\\p{L}\\d_'’])(?:${Object.keys(LECTURES_FIXES).sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}\\d_])`, 'gu');
 
 // Formules, calculs et équations de réaction ne sont PAS lus (épelés, ils sont incompréhensibles à l'oreille) : on renvoie à l'écran.
+// Texte à dire pour une phrase affichée : sa version orale rédigée à la main (calculs décrits avec des mots) si elle existe
+export const cleTexte = t => String(t).replace(/[\s\u00a0\u202f]+/g, ' ').trim();
+export const texteOral = t => TEXTES_ORAUX[cleTexte(t)] ?? t;
+
 export const REMPLACEMENT_FORMULE = ', voir la formule écrite, ';
 const REMPLACEMENT_REACTION = ", voir l'équation de réaction écrite, ";
 const OPERANDE = String.raw`(?:[\p{L}\d₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺.,_|′″\uE000]+(?:\([^()]*\))?|\([^()]*\))`;
