@@ -105,3 +105,10 @@
   .xd-commun .xd-c-nom { padding-left: 4px; }
 }
 @media (max-width: 520px) { .xd-etiq { font-size: 0; padding: 4px 6px; gap: 0; } .xd-etiq .ic { width: 16px; height: 16px; } }
+.xd-corbeille-bt { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff; padding: 6px 12px; font: 600 13.5px Inter, sans-serif; color: #334155; cursor: pointer; }
+.xd-corbeille-tete { display: flex; align-items: center; gap: 8px; margin: 4px 0 4px; }
+.xd-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2100; display: flex; align-items: center; gap: 14px; background: #1e293b; color: #fff; border-radius: 10px; padding: 10px 10px 10px 18px; box-shadow: 0 10px 30px rgba(15,23,42,.35); font: 14px Inter, sans-serif; max-width: calc(100vw - 32px); }
+.xd-toast button { border: 0; background: none; color: #93c5fd; font: 700 14px Inter, sans-serif; cursor: pointer; padding: 6px 8px; border-radius: 6px; }
+.xd-toast button:hover { background: rgba(255,255,255,.1); }
+.xd-toast .xd-toast-x { color: #cbd5e1; display: inline-flex; }
+.xd-toast .ic { width: 16px; height: 16px; margin: 0; }

@@ -54,5 +54,5 @@ export function phrase(u) {
 export function avertissementSuppression(f, us) {
   if (!us || !us.length) return null;
   const l = us.map(u => `• « ${u.devoirTitre} » (${u.classeNom}) : ${u.mode === 'lecture' ? 'les élèves le lisent ; ils verront la version enregistrée à la publication' : u.mode === 'copie' ? 'les copies déjà ouvertes ne changent pas ; les élèves qui ne l’ont pas encore ouvert recevront la version enregistrée à la publication' : 'le document commun des élèves ne change pas'}`).join('\n');
-  return `« ${f.titre} » est utilisé dans ${us.length > 1 ? `${us.length} devoirs` : 'un devoir'} :\n${l}\n\nAprès suppression, « Dupliquer ce devoir » ne pourra plus le recopier.\n\nSupprimer quand même ?`;
+  return `« ${f.titre} » est utilisé dans ${us.length > 1 ? `${us.length} devoirs` : 'un devoir'} :\n${l}\n\nTant qu’il est dans la corbeille, « Dupliquer ce devoir » ne peut plus le recopier. Vous pourrez le restaurer pendant 30 jours : il retrouvera son dossier et ses devoirs.\n\nLe placer dans la corbeille ?`;
 }

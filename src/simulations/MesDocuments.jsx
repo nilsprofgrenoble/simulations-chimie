@@ -99,14 +99,35 @@ export function SimulationMesDocuments() {
   const [acces, setAcces] = useState(null), luAcces = useRef(0);
   const supprimer = async f => {
     const av = acces && avertissementSuppression(f, acces.usages[f.id]);
-    if (av ? !window.confirm(av) : !window.confirm(`Supprimer « ${f.titre} » (${NOM_OUTIL[f.outil]}) ? Cette action est définitive${f.membres && f.membres.length ? ' et le document disparaît aussi pour les camarades invités' : ''}.`)) return;
+    // comme dans Google Drive : pas de question pour un document à soi seul (il part à la corbeille, « Annuler » le fait revenir)
+    if (av ? !window.confirm(av) : f.membres && f.membres.length ? !window.confirm(`Mettre « ${f.titre} » à la corbeille ? Il disparaît aussi pour les camarades invités (${f.membres.join(', ')}) ; vous pourrez le restaurer pendant 30 jours.`) : false) return;
     setErreur('');
     try {
       await API.supprimer(f.id);
       try { if (localStorage.getItem(`doc-courant-${f.outil}-v1`) === f.id) localStorage.removeItem(`doc-courant-${f.outil}-v1`); } catch { /* stockage indisponible */ }
       setData(d => ({ ...d, documents: d.documents.filter(x => x.id !== f.id) }));
+      setToast({ texte: `« ${f.titre} » a été placé dans la corbeille.`, ids: [f.id] });
     } catch { setErreur('La suppression a échoué : réessayez dans un instant.'); }
   };
+  // corbeille : restaurer (le toast « Annuler », ou la vue Corbeille), supprimer définitivement, vider
+  const [corbeille, setCorbeille] = useState(null), [toast, setToast] = useState(null);
+  const chargerCorbeille = async () => { try { setCorbeille((await API.corbeille()) || []); } catch { setCorbeille([]); } };
+  const restaurer = async ids => {
+    setErreur(''); let ok = 0;
+    for (const id of ids) { try { await API.restaurer(id); ok++; } catch { /* on continue */ } }
+    setToast(ok ? { texte: ok > 1 ? `${ok} documents restaurés.` : 'Document restauré.' } : null);
+    if (ok < ids.length) setErreur('Un document n’a pas pu être restauré : réessayez dans un instant.');
+    setRafraichir(n => n + 1); if (corbeille) chargerCorbeille();
+  };
+  const supprimerDefinitivement = async f => {
+    if (!window.confirm(`Supprimer définitivement « ${f.titre} » ? Il ne pourra plus être récupéré.`)) return;
+    try { await API.viderCorbeille(f.id); chargerCorbeille(); } catch { setErreur('La suppression a échoué : réessayez dans un instant.'); }
+  };
+  const viderCorbeille = async () => {
+    if (!window.confirm(`Vider la corbeille ? Les ${corbeille.length} document${corbeille.length > 1 ? 's' : ''} seront supprimés définitivement.`)) return;
+    try { await API.viderCorbeille(null); chargerCorbeille(); } catch { setErreur('La corbeille n’a pas pu être vidée : réessayez dans un instant.'); }
+  };
+  useEffect(() => { if (!toast) return undefined; const t = setTimeout(() => setToast(null), 8000); return () => clearTimeout(t); }, [toast]);
   const renommer = async (f, donne) => {
     const t = donne !== undefined ? donne : window.prompt('Nouveau nom du document :', f.titre);
     if (t === null) return;
@@ -169,13 +190,14 @@ export function SimulationMesDocuments() {
   // Actions groupées (cases à cocher) : une seule confirmation ; renvoie vrai si tout s'est bien passé
   const supprimerPlusieurs = async liste => {
     const n = liste.length, partage = liste.some(f => f.membres && f.membres.length), utilises = acces ? liste.filter(f => (acces.usages[f.id] || []).length) : [];
-    if (!window.confirm(`Supprimer ${n} document${n > 1 ? 's' : ''} ? Cette action est définitive${partage ? ' (certains sont partagés : ils disparaissent aussi pour les camarades invités)' : ''}.${utilises.length ? `\n\nAttention : ${utilises.length} ${utilises.length > 1 ? 'sont utilisés' : 'est utilisé'} dans des devoirs (${utilises.map(f => f.titre).slice(0, 3).join(', ')}). Les élèves garderont la version enregistrée à la publication, mais « Dupliquer ce devoir » ne pourra plus ${utilises.length > 1 ? 'les' : 'le'} recopier.` : ''}\n\n${liste.slice(0, 8).map(f => '• ' + f.titre).join('\n')}${n > 8 ? `\n… et ${n - 8} autre${n - 8 > 1 ? 's' : ''}` : ''}`)) return false;
+    if ((utilises.length || partage) && !window.confirm(`Mettre ${n} document${n > 1 ? 's' : ''} à la corbeille ?${partage ? ' Certains sont partagés : ils disparaissent aussi pour les camarades invités.' : ''}${utilises.length ? `\n\nAttention : ${utilises.length} ${utilises.length > 1 ? 'sont utilisés' : 'est utilisé'} dans des devoirs (${utilises.map(f => f.titre).slice(0, 3).join(', ')}). Les élèves garderont la version enregistrée à la publication.` : ''}\n\nVous pourrez les restaurer pendant 30 jours.`)) return false;
     setErreur('');
     const faits = [];
     for (const f of liste) {
       try { await API.supprimer(f.id); faits.push(f.id); try { if (localStorage.getItem(`doc-courant-${f.outil}-v1`) === f.id) localStorage.removeItem(`doc-courant-${f.outil}-v1`); } catch { /* stockage indisponible */ } } catch { /* on continue : le message dit combien ont échoué */ }
     }
     setData(d => ({ ...d, documents: d.documents.filter(x => !faits.includes(x.id)) }));
+    if (faits.length) setToast({ texte: `${faits.length} document${faits.length > 1 ? 's placés' : ' placé'} dans la corbeille.`, ids: faits });
     if (faits.length < n) { setErreur(`${n - faits.length} document${n - faits.length > 1 ? 's n’ont' : ' n’a'} pas pu être supprimé${n - faits.length > 1 ? 's' : ''} : réessayez dans un instant.`); return false; }
     return true;
   };
@@ -213,7 +235,11 @@ export function SimulationMesDocuments() {
   if (!getSession() || (!eleve && !prof)) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Connectez-vous (compte élève ou professeur) pour retrouver vos documents.</div></div>;
   if (data === undefined) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-vide">Chargement…</div></div>;
   if (data === null) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}><div className="gr-avert">Vos documents ne sont pas disponibles pour le moment.</div></div>;
-  const actions = { creerDossier, renommerDossier, supprimerDossier, deplacer, supprimer, renommer, supprimerPlusieurs, deplacerPlusieurs, copier, quitter };
+  const actions = { creerDossier, renommerDossier, supprimerDossier, deplacer, supprimer, renommer, supprimerPlusieurs, deplacerPlusieurs, copier, quitter,
+    chargerCorbeille, restaurer, supprimerDefinitivement, viderCorbeille };
+  const toastEl = toast && <div className="xd-toast" role="status" data-toast><span>{toast.texte}</span>
+    {toast.ids && <button type="button" onClick={() => restaurer(toast.ids)} data-toast-annuler>Annuler</button>}
+    <button type="button" className="xd-toast-x" onClick={() => setToast(null)} aria-label="Fermer le message"><Pic n="x"/></button></div>;
   const rangement = data.dossiers != null;
   const cours = data.cours || [];
   const coursAFaire = cours.filter(d => ['afaire', 'renvoye'].includes(etatDevoirEleve(d))).sort(parEcheance);
@@ -227,13 +253,15 @@ export function SimulationMesDocuments() {
         {coursRendus.length > 0 && <><h3 className="gr-titre-bloc"><Pic n="ok"/> Rendus</h3><ul className="gr-doc-liste" data-rendus="1">{coursRendus.map(d => <CarteDevoir key={d.id} d={d} onRecharger={recharger}/>)}</ul></>}
         <h3 className="gr-titre-bloc"><Pic n="folder"/> Mes documents</h3>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
-        <ExplorateurDocuments docs={mesDocs} partages={partages} dossiers={rangement ? data.dossiers : null} actions={actions} courant={dossierCourant} setCourant={setDossierCourant} nouveau={nouveauDocument}
+        <ExplorateurDocuments docs={mesDocs} partages={partages} dossiers={rangement ? data.dossiers : null} actions={actions} corbeille={corbeille} courant={dossierCourant} setCourant={setDossierCourant} nouveau={nouveauDocument}
           vide="Aucun document pour le moment : « + Nouveau » pour en créer un."/>
+        {toastEl}
       </>}
       {prof && <>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
-        <ExplorateurDocuments docs={mesDocs} partages={partages} dossiers={rangement ? data.dossiers : null} acces={acces} actions={actions} courant={dossierCourant} setCourant={setDossierCourant} nouveau={nouveauDocument}
+        <ExplorateurDocuments docs={mesDocs} partages={partages} dossiers={rangement ? data.dossiers : null} acces={acces} actions={actions} corbeille={corbeille} courant={dossierCourant} setCourant={setDossierCourant} nouveau={nouveauDocument}
           vide="Aucun document pour le moment : « + Nouveau » pour en créer un."/>
+        {toastEl}
       </>}
     </div>
   );

@@ -21,6 +21,10 @@ export const API = {
   inviter: (id, identifiant) => appel('grapheur_inviter', { p_id: id, p_identifiant: identifiant }),
   retirer: (id, identifiant = null) => appel('grapheur_retirer', { p_id: id, p_identifiant: identifiant }),
   supprimer: id => appel('grapheur_supprimer', { p_id: id }),
+  // corbeille (supabase/64-corbeille.sql) : documents supprimés gardés 30 jours
+  corbeille: () => appel('grapheur_corbeille_liste'),
+  restaurer: id => appel('grapheur_restaurer', { p_id: id }),
+  viderCorbeille: (id = null) => appel('grapheur_corbeille_vider', { p_id: id }),
   // documents nommés (supabase/41-documents-nommes.sql) : un compte (élève ou professeur) a plusieurs documents par outil
   assurer: (outil, etat) => appel('grapheur_doc_assurer', { p_outil: outil, p_etat: etat }),
   documents: outil => appel('grapheur_documents', { p_outil: outil }),
