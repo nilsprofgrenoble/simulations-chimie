@@ -8,6 +8,7 @@ import ChoixActivites from "./ChoixActivites";
 import CarnetPrenoms from "./CarnetPrenoms";
 import { useCarnet, nomAffiche } from "../carnetEleves";
 import { tirer, lettreDe } from "../tirageGroupes";
+import { MenuContexte } from "./ExplorateurDocuments";
 import { IconeFichier } from "../IconeFichier";
 import { typeDe, nomType } from "../typesFichier";
 import { dateHeure, enRetard, versChampDate, depuisChampDate } from "../devoirsClasse";
@@ -417,11 +418,25 @@ function Groupes({ detail, classe, recharger }) {
 
 // ── Travaux des élèves : tableau élève × document, copie ouverte, retour ───
 function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
-  const carnetT = useCarnet();
+  const carnetT = useCarnet(), [rech, setRech] = useState(''), [tri, setTri] = useState('pseudo'), [menu, setMenu] = useState(null);
   const [filtre, setFiltre] = useState('tous'), [vue, setVue] = useState(null), [retourDe, setRetourDe] = useState(null), [impr, setImpr] = useState('');
   useEffect(() => { const t = setInterval(() => { if (!document.hidden) recharger(); }, 15000); return () => clearInterval(t); }, [recharger]);
   const copies = detail.docs.filter(x => x.mode === 'copie'), autres = detail.docs.filter(x => x.mode !== 'copie');
-  const r = resumeEleves(detail.eleves), visibles = filtrer(detail.eleves, filtre);
+  const r = resumeEleves(detail.eleves);
+  const sansAccent = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), qE = sansAccent(rech.trim());
+  const RANG = { rendu: 0, renvoye: 1, en_cours: 2, ouvert: 3, afaire: 4, corrige: 5 };
+  const visibles = filtrer(detail.eleves, filtre).filter(e => !qE || sansAccent(`${e.identifiant} ${carnetT[e.identifiant.toLowerCase()] || ''}`).includes(qE))
+    .sort(tri === 'etat' ? (a, b) => RANG[etatEleve(a)] - RANG[etatEleve(b)] : tri === 'prenom' ? (a, b) => (carnetT[a.identifiant.toLowerCase()] || a.identifiant).localeCompare(carnetT[b.identifiant.toLowerCase()] || b.identifiant, 'fr') : () => 0);
+  const ouvrirMenu = (ev, e) => {
+    ev.preventDefault();
+    const r = ev.currentTarget.getBoundingClientRect(), clic = ev.type === 'contextmenu';
+    const voir = x => { const c = e.copies && e.copies[x.id]; if (!c || etatCopie(c) === 'aucune') return null; return { t: `Voir : ${x.titre}`, ic: 'eye', cle: `voir-${x.id}`, on: () => setVue({ eleve: e.eleve, copie: c.id, outil: x.outil, identifiant: e.identifiant }) }; };
+    const ouvrirEnOnglet = x => { const c = e.copies && e.copies[x.id]; if (Vue || !c || etatCopie(c) === 'aucune') return null; return { t: `Ouvrir dans un onglet : ${x.titre}`, ic: 'external', cle: `onglet-${x.id}`, on: () => ouvrirCopie(x.outil, c.id) }; };
+    setMenu({ x: clic ? ev.clientX : Math.max(8, r.right - 260), y: clic ? ev.clientY : r.bottom, items: [
+      { t: e.retour_le ? 'Modifier le retour' : 'Faire un retour', ic: 'chat', cle: 'retour', on: () => setRetourDe(e.eleve) },
+      ...copies.map(voir), ...copies.map(ouvrirEnOnglet),
+    ].filter(Boolean) });
+  };
   if (!detail.publie_le) return <div className="mc-vide"><p>Le devoir est encore un brouillon : publiez-le pour que les élèves le reçoivent.</p></div>;
   const ouverte = vue && detail.eleves.find(e => e.eleve === vue.eleve);
   const docsCR = copies.filter(x => x.outil === 'texte' && x.mode !== 'lecture');
@@ -449,6 +464,8 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
       <span><b>{r.en_cours + r.ouvert}</b> en cours</span><span><b>{r.afaire}</b> pas commencé{r.afaire > 1 ? 's' : ''}</span>
       {r.renvoye > 0 && <span><b>{r.renvoye}</b> renvoyé{r.renvoye > 1 ? 's' : ''}</span>}
       <span style={{ flex: 1 }}/>
+      {detail.eleves.length >= 6 && <input type="search" value={rech} onChange={e => setRech(e.target.value)} placeholder="Chercher un élève…" aria-label="Chercher un élève" className="mc-champ mc-recherche-eleve" data-recherche-eleve/>}
+      {detail.eleves.length >= 3 && <select value={tri} onChange={e => setTri(e.target.value)} className="gr-select" aria-label="Trier les élèves" data-tri-eleves><option value="pseudo">Ordre de la classe</option><option value="etat">À corriger d’abord</option>{Object.keys(carnetT).length > 0 && <option value="prenom">Prénom (A → Z)</option>}</select>}
       <select value={filtre} onChange={e => setFiltre(e.target.value)} className="gr-select" aria-label="Filtrer les élèves">{Object.entries(FILTRES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       {docsCR.length > 0 && !Vue && <button onClick={imprimerTous} className="mc-lien" data-imprimer-tous title="Un seul document PDF ou papier avec le compte rendu de chaque élève de la liste, une page de départ par élève"><Pic n="printer"/>Imprimer les comptes rendus</button>}
       <button onClick={recharger} className="mc-lien"><Pic n="refresh"/>Actualiser</button>
@@ -464,7 +481,7 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
         <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={20}/> {x.titre}<div className="gr-note mc-th-mode" data-mode-copie>une copie par élève (partagée au sein d’un groupe)</div></th>)}<th>Niveau</th><th></th></tr></thead>
         <tbody>{visibles.map(e => {
           const st = etatEleve(e), retard = enRetard({ echeance: detail.echeance, rendu_le: e.rendu_le }) && st !== 'corrige';
-          return <tr key={e.eleve} data-ligne-eleve={e.identifiant}>
+          return <tr key={e.eleve} data-ligne-eleve={e.identifiant} onContextMenu={ev => ouvrirMenu(ev, e)}>
             <td><b>{carnetT[e.identifiant.toLowerCase()] || e.identifiant}</b>{carnetT[e.identifiant.toLowerCase()] && <span className="gr-note"> ({e.identifiant})</span>}{e.groupe && <span className="mc-groupe-pastille" data-groupe-lettre={lettreGroupe(detail.eleves, e.groupe)} title="Travaille en groupe"> · groupe {lettreGroupe(detail.eleves, e.groupe)}</span>}</td>
             <td><Pastille etat={st}/>{retard && <span className="mc-retard"> en retard</span>}{e.rendu_le && <div className="gr-note">rendu le {dateHeure(e.rendu_le)}</div>}</td>
             {copies.map(x => {
@@ -477,11 +494,13 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
                 </span>}</td>;
             })}
             <td>{e.niveau || ''}</td>
-            <td><button onClick={() => setRetourDe(retourDe === e.eleve ? null : e.eleve)} className="mc-lien" data-retour-eleve={e.identifiant}>{e.retour_le ? 'Modifier le retour' : 'Retour'}</button></td>
+            <td className="mc-actions-ligne"><button onClick={() => setRetourDe(retourDe === e.eleve ? null : e.eleve)} className="mc-lien" data-retour-eleve={e.identifiant}>{e.retour_le ? 'Modifier le retour' : 'Retour'}</button>
+              <button type="button" className="mc-plus" onClick={ev => ouvrirMenu(ev, e)} aria-label={`Plus d’actions pour ${e.identifiant}`} title="Plus d’actions" data-plus-eleve={e.identifiant}>⋮</button></td>
           </tr>;
         })}</tbody>
       </table>
     </div>
+    {menu && <MenuContexte x={menu.x} y={menu.y} items={menu.items} fermer={() => setMenu(null)}/>}
     {retourDe && <FormRetour key={retourDe} cours={cours} devoir={detail.id} eleve={detail.eleves.find(e => e.eleve === retourDe)} tous={detail.eleves} fermer={() => setRetourDe(null)} apres={recharger}/>}
     {vue && ouverte && <div className="mc-visionneuse">
       <div className="gr-ligne-btn"><b>Copie de {nomAffiche(carnetT, vue.identifiant)}</b><button onClick={() => setRetourDe(vue.eleve)} className="mc-lien">Faire un retour</button><button onClick={() => setVue(null)} className="mc-lien">Fermer</button></div>
