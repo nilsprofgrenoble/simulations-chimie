@@ -25,6 +25,7 @@ import "./MaClasse.css";
 //  • « Travaux des élèves » : un tableau élève × document, l'ouverture d'une copie en direct, un retour (commentaire + niveau) et « renvoyer pour correction ».
 //  Hypothèses : rien n'est visible des élèves tant que le devoir n'est pas publié ; le niveau est un texte libre (« A », « 14/20 », « Acquis »).
 // ====================================================
+const VueSalle = lazy(() => import("./VueSalle"));
 const Visionneuse = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.Visionneuse })));
 const OUTILS = ['tableur', 'texte'], ICONE = { grapheur: 'chartup', tableur: 'calc', texte: 'pencil' };
 const ICONE_MODE = { lecture: 'eye', copie: 'user', commun: 'users' };
@@ -218,6 +219,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
       <button role="tab" aria-selected={onglet === 'devoir'} onClick={() => setOnglet('devoir')} className={onglet === 'devoir' ? 'mc-onglet-actif' : ''}>Devoir</button>
       <button role="tab" aria-selected={onglet === 'travaux'} onClick={() => setOnglet('travaux')} className={onglet === 'travaux' ? 'mc-onglet-actif' : ''} data-onglet-travaux="1">
         Travaux des élèves{detail?.eleves ? ` (${resumeEleves(detail.eleves).rendu + resumeEleves(detail.eleves).corrige}/${detail.eleves.length})` : ''}</button>
+      {publie && !essai && <button role="tab" aria-selected={onglet === 'salle'} onClick={() => setOnglet('salle')} className={onglet === 'salle' ? 'mc-onglet-actif' : ''} data-onglet-salle="1" title="Pendant la séance : où en est chaque groupe">Vue de salle</button>}
       {publie && !essai && docs.some(x => x.mode === 'copie') && <button role="tab" aria-selected={onglet === 'groupes'} onClick={() => setOnglet('groupes')} className={onglet === 'groupes' ? 'mc-onglet-actif' : ''} data-onglet-groupes="1">Groupes</button>}
     </div>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/>{erreur}</div>}
@@ -315,6 +317,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
     </div>}
 
     {onglet === 'travaux' && detail && <Travaux detail={detail} recharger={() => charger()} cours={cours} Vue={Vue}/>}
+    {onglet === 'salle' && detail && <Suspense fallback={<div className="gr-note">Chargement…</div>}><VueSalle classe={classe} devoir={detail}/></Suspense>}
     {onglet === 'groupes' && detail && <Groupes detail={detail} classe={classe} recharger={() => charger()}/>}
   </div>;
 }
