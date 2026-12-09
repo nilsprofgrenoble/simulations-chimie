@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { Pic } from '../Pictos';
 import { API, COURS, MODES, NOM_OUTIL } from "../grapheurClasse";
-import { ouvrirOnglet } from "../ouvertureFenetre";
+import { ouvrirOnglet, ouvrirCopie } from "../ouvertureFenetre";
 import { trame, TRAME } from "../compteRendu";
 import { lancerEssai } from "./compteRenduEssai";
 import ChoixActivites from "./ChoixActivites";
@@ -367,7 +367,11 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
       <button onClick={recharger} className="mc-lien"><Pic n="refresh"/>Actualiser</button>
     </div>
     {impr && <p className="gr-note" role="status" data-impr-etat>{impr}</p>}
-    {autres.length > 0 && <p className="gr-note">{autres.map(x => <span key={x.id}><Pic n={ICONE_MODE[x.mode]}/> {x.titre} ({MODES[x.mode].nom.toLowerCase()}){x.mode === 'commun' && x.commun ? <> — <button onClick={() => ouvrirOnglet(x.outil, x.commun)} className="mc-lien">ouvrir</button></> : ''} </span>)}</p>}
+    {autres.length > 0 && <div className="mc-communs" data-docs-communs>{autres.map(x => <div key={x.id} className="mc-commun">
+      <IconeFichier type={typeDe(x.outil, false)} t={22}/>
+      <span><b>{x.titre}</b><span className="gr-note"> · {x.mode === 'commun' ? 'un seul document pour toute la classe, modifiable par tous' : MODES[x.mode].nom.toLowerCase()}</span></span>
+      {x.mode === 'commun' && x.commun && <button onClick={() => ouvrirOnglet(x.outil, x.commun)} className="mc-bouton" data-ouvrir-commun={x.commun}>Ouvrir <Pic n="external"/></button>}
+    </div>)}</div>}
     <div className="mc-tableau" role="region" aria-label="Travaux des élèves" tabIndex={0}>
       <table>
         <thead><tr><th>Élève</th><th>État</th>{copies.map(x => <th key={x.id} title={x.titre}><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={20}/> {x.titre}</th>)}<th>Niveau</th><th></th></tr></thead>
@@ -379,8 +383,11 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
             {copies.map(x => {
               const c = e.copies && e.copies[x.id], ec = etatCopie(c), actif = vue && vue.copie === c?.id;
               return <td key={x.id}>{ec === 'aucune' ? <span className="gr-note">—</span> :
-                <button onClick={() => setVue(actif ? null : { eleve: e.eleve, copie: c.id, outil: x.outil, identifiant: e.identifiant })} className={`mc-case-copie${actif ? ' mc-case-active' : ''}`} data-voir-copie={c.id}>
-                  {actif ? 'Fermer' : ec === 'modifiee' ? `Voir · ${dateHeure(c.maj)}` : 'Ouverte, intacte'}</button>}</td>;
+                <span className="mc-case-voir">
+                  <button onClick={() => (Vue ? setVue(actif ? null : { eleve: e.eleve, copie: c.id, outil: x.outil, identifiant: e.identifiant }) : ouvrirCopie(x.outil, c.id))} className={`mc-case-copie${Vue && actif ? ' mc-case-active' : ''}`} data-voir-copie={c.id} title="Ouvrir la copie de l’élève dans un nouvel onglet (lecture seule, suivie en direct)">
+                    {Vue && actif ? 'Fermer' : ec === 'modifiee' ? `Voir · ${dateHeure(c.maj)}` : 'Ouverte, intacte'}{!Vue && <> <Pic n="external"/></>}</button>
+                  {!Vue && <button onClick={() => setVue(actif ? null : { eleve: e.eleve, copie: c.id, outil: x.outil, identifiant: e.identifiant })} className={`mc-case-ici${actif ? ' mc-case-active' : ''}`} data-voir-ici={c.id} title={actif ? 'Fermer l’aperçu sous le tableau' : 'Aperçu sous le tableau, dans cette page'}>{actif ? 'Fermer' : 'aperçu ici'}</button>}
+                </span>}</td>;
             })}
             <td>{e.niveau || ''}</td>
             <td><button onClick={() => setRetourDe(retourDe === e.eleve ? null : e.eleve)} className="mc-lien" data-retour-eleve={e.identifiant}>{e.retour_le ? 'Modifier le retour' : 'Retour'}</button></td>

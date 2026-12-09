@@ -104,6 +104,7 @@ const ICONES_BASE = {
   pencil: C('<path class="a" d="M4 20l1-4 11-11 3 3L8 19z"/><path d="M4 20l1-4 11-11 3 3L8 19zM14 7l3 3"/>'),
   petri: C('<ellipse class="a" cx="12" cy="14" rx="9" ry="4" opacity=".7"/><path d="M3 10v4c0 2.2 4 4 9 4s9-1.8 9-4v-4"/><ellipse cx="12" cy="10" rx="9" ry="4"/><circle cx="9" cy="14" r="1"/><circle cx="14" cy="15" r="1"/>'),
   folder: C('<path class="a" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'),
+  external: C('<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>'),   // ouvrir dans un nouvel onglet
   printer: C('<path class="a" d="M6 14h12v6H6z"/><path d="M6 9V4h12v5M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2"/><path d="M6 14h12v6H6z"/>'),
   image: C('<rect class="a" x="3" y="4" width="18" height="16" rx="2.5"/><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'),
   expand: C('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),

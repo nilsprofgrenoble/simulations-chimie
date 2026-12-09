@@ -6,7 +6,7 @@ import { BandeauContexte } from "./commun";
 import { CONTEXTES } from "./contextes";
 import { Pic, Emo, PictosSprite } from "./Pictos";
 import { LogoPaillasse } from "./Logo";
-import { ongletDocument } from "./ouvertureFenetre";
+import { ongletDocument, lireCopie } from "./ouvertureFenetre";
 import { ouvrirSignalement } from "./signalement";
 import { ToastRecompense } from "./ToastRecompense";
 import { BandeauDirect } from "./simulations/BandeauDirect";
@@ -1184,9 +1184,9 @@ export default function App() {
         <div id="barre-document-doc" className="barre-document-doc"><span className="barre-document-nom-outil">{active.label}</span></div>
         <button type="button" className="barre-document-ic" onClick={() => { const b = document.querySelector('[data-calculatrice-bouton]'); if (b) b.click(); }} title="Calculatrice" aria-label="Calculatrice"><Pic n="calc"/></button>
         <button type="button" className="barre-document-ic" onClick={ouvrirSignalement} title="Signaler un problème" aria-label="Signaler un problème"><Pic n="flag"/></button>
-        {estProf(sessionSb) && <button type="button" data-donner-devoir className="barre-document-btn barre-document-tp" onClick={donnerDevoir}><Pic n="pin"/><span className="barre-document-txt">Donner en TP</span></button>}
-        <button type="button" onClick={partager} className="barre-document-btn" aria-label="Partager le lien de cette page" title="Partager le lien de cette page">
-          {copyMsg ? '✓ ' + copyMsg : <><Pic n="link"/><span className="barre-document-txt">Partager</span></>}</button>
+        {estProf(sessionSb) && !lireCopie() && <button type="button" data-donner-devoir className="barre-document-btn barre-document-tp" onClick={donnerDevoir}><Pic n="pin"/><span className="barre-document-txt">Donner en TP</span></button>}
+        {!lireCopie() && <button type="button" onClick={partager} className="barre-document-btn" aria-label="Partager le lien de cette page" title="Partager le lien de cette page">
+          {copyMsg ? '✓ ' + copyMsg : <><Pic n="link"/><span className="barre-document-txt">Partager</span></>}</button>}
       </div>
       <main className="colonne-page" style={styles.main}>
         <div className="sim-contenant sim-contenant-document" style={{ ...styles.simContainer, padding: '8px clamp(6px, 1.5vw, 16px) 16px' }}>

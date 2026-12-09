@@ -157,3 +157,12 @@ textarea.mc-champ { resize: vertical; min-height: 70px; }
 .mc-barre-collee > span[style] { display: none; }
 @media (max-width: 760px) { .mc-barre-collee { bottom: 54px; } }
 .mc-classe-cible { margin: 4px 0 10px; padding: 8px 12px; background: #eef4fb; border-left: 4px solid #0b4f94; border-radius: 8px; font-size: 14px; color: #17324d; }
+/* « Voir » ouvre la copie dans un nouvel onglet ; « ici » : aperçu sous le tableau */
+.mc-case-voir { display: inline-flex; align-items: center; gap: 4px; flex-wrap: nowrap; white-space: nowrap; }
+.mc-case-ici { font: inherit; font-size: 12px; background: none; border: 1px solid transparent; border-radius: 8px; padding: 5px 7px; cursor: pointer; color: #0b4f94; text-decoration: underline; min-height: 32px; }
+.mc-case-ici:hover { background: #eef3f9; }
+.mc-case-ici.mc-case-active { text-decoration: none; }
+/* Documents communs à la classe (un seul document, modifiable par tous) : bien visibles au-dessus du tableau */
+.mc-communs { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; }
+.mc-commun { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; }
+.mc-commun > span { flex: 1 1 260px; }
