@@ -6,6 +6,7 @@
 import { VERRERIE, ancresMonde, POTENCE } from './texteDessin.js';
 
 const NOIR = '#111827';
+const BALLON = 150;   // hauteur des ballons des montages (le chauffe-ballon s'y ajuste)
 const piece = (v, h, plus = {}) => { const d = VERRERIE[v]; return { t: 'verre', v, c: NOIR, e: 2, x: 0, y: 0, h, w: Math.round(h * d.ratio), ...(d.int ? { r: '#bfdbfe' } : d.sol ? { r: d.rdef } : {}), ...plus }; };
 const ancre = (e, k, n = 0) => ancresMonde(e).filter(a => a.k === k)[n];
 // place e pour que son point k (n-ième) soit en pt (décalé de dy vers le bas)
@@ -35,6 +36,8 @@ function potence(tenue, yBas, autres = [], tenu = null) {
   }
   return mieux;
 }
+// chauffe-ballon dont la cuvette a exactement le rayon d'un ballon de hauteur hb (panse : 32,5 % de la hauteur ; cuvette : 56,25 %)
+const chauffePour = hb => Math.round(hb * 0.325 / 0.5625 + 1.5);
 const texte = (txt, x, y, ts = 15) => ({ t: 'texte', c: NOIR, x, y, txt, ts, ch: 1 });
 const fleche = (x1, y1, x2, y2) => ({ t: 'ligne', c: '#475569', e: 1, x1, y1, x2, y2, fl: 1 });
 // légende à droite (ou à gauche) d'un point, avec une flèche qui le désigne
@@ -45,7 +48,7 @@ function legende(txt, pt, dx = 110, dy = 0) {
 const tuyau = (p1, p2, q, plus = {}) => ({ t: 'tuyau', c: '#475569', e: 2, r: '#e0f2fe', x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, qx: q.x, qy: q.y, ...plus });
 const arrondir = l => l.map(e => { const o = { ...e }; for (const k of ['x', 'y', 'w', 'h', 'x1', 'y1', 'x2', 'y2', 'qx', 'qy']) if (typeof o[k] === 'number') o[k] = Math.round(o[k] * 10) / 10; return o; });
 // élévateur (cale) sous une pièce, jusqu'au dessus de la paillasse
-const cale = (e, yHaut) => { const f = ancre(e, 'fond'); return { t: 'rect', c: NOIR, e: 2, r: '#e5e7eb', x: f.x - 45, y: f.y, w: 90, h: Math.max(6, yHaut - f.y) }; };
+const cale = (e, yHaut) => { const f = ancre(e, 'fond'), w = Math.max(70, e.w * 0.9); return { t: 'verre', v: 'elevateur', c: NOIR, e: 2, x: f.x - w / 2, y: f.y, w, h: Math.max(6, yHaut - f.y) }; };
 
 function titrage() {
   const ag = placer(piece('agitateur', 60), 'fond', { x: 300, y: 520 });
@@ -78,8 +81,8 @@ function titragePh() {
     ...legende('agitateur magnétique', local(ag, 50, 98), -60, 40)];
 }
 function reflux() {
-  const ch = placer(piece('chauffeBallon', 100), 'fond', { x: 300, y: 540 });
-  const bal = placer(piece('ballon', 150, { r: '#fde68a', n: 0.35 }), 'fond', ancre(ch, 'plateau'));
+  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 300, y: 540 });
+  const bal = placer(piece('ballon', BALLON, { r: '#fde68a', n: 0.35 }), 'fond', ancre(ch, 'plateau'));
   const re = placer(piece('refrigerant', 260), 'pointe', ancre(bal, 'col'), 0, 10);
   const po = potence(ancre(re, 'tenue'), 540, [ch, bal, re]);
   const entree = local(re, 6, 77), sortie = local(re, 94, 23);
@@ -92,8 +95,8 @@ function reflux() {
     ...legende('chauffe-ballon', local(ch, 90, 70), 90, 40)];
 }
 function distillation() {
-  const ch = placer(piece('chauffeBallon', 100), 'fond', { x: 200, y: 560 });
-  const bal = placer(piece('ballon', 140, { r: '#fde68a', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 200, y: 560 });
+  const bal = placer(piece('ballon', BALLON, { r: '#fde68a', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
   const co = placer(piece('coude', 90), 'pointe', ancre(bal, 'col'), 0, 8);
   const th = placer(piece('thermometre', 150), 'pointe', ancre(co, 'col'), 0, 36);   // réservoir à hauteur de la sortie des vapeurs
   const re = placer(piece('refrigerant', 260, { rot: -60 }), 'col', ancre(co, 'pointe', 1));
@@ -110,6 +113,60 @@ function distillation() {
     ...legende('réfrigérant droit', local(re, 75, 55), 130, -10),
     ...legende('distillat', local(er, 85, 85), 70),
     ...legende('ballon + pierre ponce', local(bal, 8, 70), -140)];
+}
+function distillationFractionnee() {
+  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 200, y: 600 });
+  const bal = placer(piece('ballon', BALLON, { r: '#fde68a', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const vi = placer(piece('vigreux', 170), 'pointe', ancre(bal, 'col'), 0, 8);
+  const co = placer(piece('coude', 90), 'pointe', ancre(vi, 'col'), 0, 8);
+  const th = placer(piece('thermometre', 150), 'pointe', ancre(co, 'col'), 0, 36);
+  const re = placer(piece('refrigerant', 260, { rot: -60 }), 'col', ancre(co, 'pointe', 1));
+  const er = placer(piece('erlenmeyer', 120, { r: '#fde68a', n: 0.15 }), 'col', ancre(re, 'pointe'), 0, -6);
+  const po = potence(ancre(bal, 'tenue'), 600, [ch, bal, vi, co, th, re, er], bal);
+  const ca = cale(er, Math.max(ancre(ch, 'fond').y, ancre(er, 'fond').y));
+  const entree = local(re, 6, 77), sortie = local(re, 94, 23);
+  return [po, ch, bal, vi, co, th, re, er, ...(ca.h > 8 ? [ca] : []),
+    tuyau(entree, { x: entree.x - 20, y: entree.y + 110 }, { x: entree.x - 30, y: entree.y + 40 }),
+    tuyau(sortie, { x: sortie.x + 40, y: sortie.y - 80 }, { x: sortie.x + 40, y: sortie.y - 20 }),
+    texte('entrée d’eau', entree.x - 110, entree.y + 115), texte('sortie d’eau', sortie.x + 50, sortie.y - 100),
+    ...legende('thermomètre', local(th, 50, 15), -110),
+    ...legende('colonne de Vigreux', local(vi, 30, 55), -150),
+    ...legende('réfrigérant droit', local(re, 75, 55), 130, -10),
+    ...legende('distillat (le plus volatil)', local(er, 85, 85), 70),
+    ...legende('ballon : mélange', local(bal, 8, 70), -140)];
+}
+function deanStark() {
+  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 300, y: 600 });
+  const bal = placer(piece('ballon', BALLON, { r: '#fde68a', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const ds = placer(piece('deanStark', 230, { r: '#60a5fa', n: 0.3 }), 'pointe', ancre(bal, 'col'), 0, 8);
+  const re = placer(piece('refrigerantBoules', 250), 'pointe', ancre(ds, 'col'), 0, 8);
+  const po = potence(ancre(bal, 'tenue'), 600, [ch, bal, ds, re], bal);
+  const entree = local(re, 5, 78), sortie = local(re, 95, 22);
+  return [po, ch, bal, ds, re,
+    tuyau(entree, { x: entree.x - 70, y: entree.y + 120 }, { x: entree.x - 55, y: entree.y + 40 }),
+    tuyau(sortie, { x: sortie.x + 80, y: sortie.y - 40 }, { x: sortie.x + 50, y: sortie.y + 5 }),
+    texte('entrée d’eau', entree.x - 110, entree.y + 128), texte('sortie d’eau', sortie.x + 80, sortie.y - 70),
+    ...legende('réfrigérant à boules', local(re, 70, 45), 120),
+    ...legende('Dean-Stark : l’eau formée s’accumule au fond du tube gradué', local(ds, 80, 70), 110),
+    ...legende('ballon : réactifs + cyclohexane', local(bal, 8, 70), -150),
+    ...legende('chauffe-ballon', local(ch, 90, 60), 90, 30)];
+}
+function soxhlet() {
+  const ch = placer(piece('chauffeBallon', chauffePour(BALLON)), 'fond', { x: 300, y: 620 });
+  const bal = placer(piece('ballon', BALLON, { r: '#fef9c3', n: 0.4 }), 'fond', ancre(ch, 'plateau'));
+  const so = placer(piece('soxhlet', 270, { r: '#fef08a', n: 0.45 }), 'pointe', ancre(bal, 'col'), 0, 8);
+  const re = placer(piece('refrigerantBoules', 240), 'pointe', ancre(so, 'col'), 0, 8);
+  const po = potence(ancre(bal, 'tenue'), 620, [ch, bal, so, re], bal);
+  const entree = local(re, 5, 78), sortie = local(re, 95, 22);
+  return [po, ch, bal, so, re,
+    tuyau(entree, { x: entree.x - 70, y: entree.y + 120 }, { x: entree.x - 55, y: entree.y + 40 }),
+    tuyau(sortie, { x: sortie.x + 80, y: sortie.y - 40 }, { x: sortie.x + 50, y: sortie.y + 5 }),
+    texte('entrée d’eau', entree.x - 110, entree.y + 128), texte('sortie d’eau', sortie.x + 80, sortie.y - 70),
+    ...legende('réfrigérant à boules', local(re, 70, 45), 120),
+    ...legende('cartouche : solide à extraire', local(so, 62, 50), 120),
+    ...legende('siphon', local(so, 86, 60), 80, 30),
+    ...legende('ballon : solvant (+ espèce extraite)', local(bal, 8, 70), -170),
+    ...legende('chauffe-ballon', local(ch, 90, 60), 90, 30)];
 }
 function filtrationVide() {
   const fi = placer(piece('fioleVide', 170, { r: '#fef3c7', n: 0.18 }), 'fond', { x: 300, y: 520 });
@@ -128,6 +185,9 @@ export const MONTAGES = [
   ['titragePh', 'Titrage pH-métrique', titragePh],
   ['reflux', 'Chauffage à reflux', reflux],
   ['distillation', 'Distillation simple', distillation],
+  ['fractionnee', 'Distillation fractionnée', distillationFractionnee],
+  ['deanStark', 'Montage de Dean-Stark', deanStark],
+  ['soxhlet', 'Extraction au Soxhlet', soxhlet],
   ['filtration', 'Filtration sous vide', filtrationVide],
 ];
 export const fabriquerMontage = k => { const m = MONTAGES.find(x => x[0] === k); return m ? arrondir(m[2]()) : []; };

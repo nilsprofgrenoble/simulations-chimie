@@ -317,4 +317,84 @@ const coulee = {
   }),
 };
 
-export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee];
+// ── 5. TSTL : estérification avec un appareil de Dean-Stark ──
+const deanStark = {
+  id: 'est-montage-deanstark', domaine: 'Synthèse organique', niveau: 2, montage: true,
+  titre: 'Construire et légender un montage de Dean-Stark',
+  construire: () => ({
+    enonce: 'Pour préparer un ester, on chauffe à reflux un acide carboxylique et un alcool, avec un catalyseur acide, dans du cyclohexane. La transformation est limitée par un équilibre ; l’eau formée et le cyclohexane distillent ensemble. L’eau n’est pas miscible au cyclohexane et elle est plus dense que lui.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage qui élimine l’eau au fur et à mesure qu’elle se forme. Attention : certaines pièces ne servent pas.',
+        aide: 'Les vapeurs montent du ballon, se condensent dans le réfrigérant et retombent dans un tube gradué : l’eau y reste, le cyclohexane déborde et retourne dans le ballon.',
+        pieces: [['ballon', { r: MELANGE, n: 0.4 }], ['chauffeBallon'], ['elevateur'], ['pierrePonce'], ['deanStark', { r: '#60a5fa', n: 0.2 }], ['refrigerantBoules'], ['coude'], ['erlenmeyer'], ['bouchon'], ['potence'], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Dans quel récipient chauffe-t-on le mélange ?', 'Il manque le ballon à fond rond.', 'Ajoutez le ballon et posez-le dans le chauffe-ballon.']),
+          regleChauffage(),
+          regleIntrus('coude', [
+            'Le solvant doit-il quitter le montage, ou revenir dans le ballon ?',
+            'La tête de distillation enverrait les vapeurs hors du montage : ici, le cyclohexane doit retourner dans le ballon.',
+            'Retirez la tête de distillation.']),
+          R('ds', A => A.sur('deanStark', 'ballon', 'pointe', 'col'), [
+            'Où l’eau formée est-elle recueillie et séparée du cyclohexane ?',
+            'L’appareil de Dean-Stark se fixe sur le col du ballon.',
+            'Emboîtez le bas du bras gauche de l’appareil de Dean-Stark dans le col du ballon.'], A => A.P('deanStark').map(p => p.uid)),
+          R('refrigerant', A => A.sur('refrigerantBoules', 'deanStark', 'pointe', 'col'), [
+            'Que deviennent les vapeurs qui montent dans l’appareil de Dean-Stark ?',
+            'Le réfrigérant se place, vertical, au-dessus du tube gradué de l’appareil de Dean-Stark : les vapeurs condensées tombent dans le tube.',
+            'Emboîtez le réfrigérant sur l’ouverture du haut du tube gradué.'], A => A.P('refrigerantBoules').map(p => p.uid)),
+          regleIntrus('erlenmeyer', [
+            'Recueille-t-on un liquide hors du montage ?',
+            'Rien ne sort du montage : l’eau reste dans le tube gradué et le cyclohexane retourne dans le ballon.',
+            'Retirez l’erlenmeyer.']),
+          regleIntrus('bouchon', [
+            'Le montage est chauffé : le haut du réfrigérant peut-il être fermé ?',
+            'Pas de bouchon : fermé, le montage verrait sa pression augmenter et la verrerie pourrait éclater.',
+            'Retirez le bouchon.']),
+          reglePonce(),
+          R('tenu', A => A.tenu('ballon') || A.tenu('refrigerantBoules'), [
+            'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le montage ?',
+            'Le montage doit être tenu par une pince fixée à une potence.',
+            'Approchez la potence du col du ballon : sa pince s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
+          regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 250]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: MELANGE, n: 0.4 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
+          ['pierrePonce', {}, ['sur', 'ballon', 'grain', 'dedans']], ['deanStark', { r: '#60a5fa', n: 0.2 }, ['sur', 'ballon', 'pointe', 'col']], ['refrigerantBoules', {}, ['sur', 'deanStark', 'pointe', 'col']],
+          ['potence', {}, ['potence', 'ballon']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'Suivez le trajet des vapeurs : du ballon vers le réfrigérant, puis dans le tube gradué.',
+        legendes: [
+          { id: 'ballon', txt: 'Ballon (réactifs + cyclohexane)', cible: 'ballon' }, { id: 'ds', txt: 'Appareil de Dean-Stark', cible: 'deanStark' },
+          { id: 'refri', txt: 'Réfrigérant à boules', cible: 'refrigerantBoules' }, { id: 'chauffe', txt: 'Chauffe-ballon', cible: 'chauffeBallon' },
+          { id: 'ein', txt: 'Entrée d’eau', cible: 'eauBas' }, { id: 'eout', txt: 'Sortie d’eau', cible: 'eauHaut' },
+          { id: 'x1', txt: 'Colonne de Vigreux', cible: null }, { id: 'x2', txt: 'Erlenmeyer (distillat)', cible: null },
+        ],
+        expl: 'Les vapeurs d’eau et de cyclohexane montent du ballon par le bras de l’appareil de Dean-Stark, se condensent dans le réfrigérant à boules et tombent dans le tube gradué. L’eau, plus dense, reste au fond ; le cyclohexane déborde et retourne dans le ballon.',
+      },
+      {
+        id: 'eau', titre: 'L’eau au fond du tube', q: 'Pourquoi l’eau s’accumule-t-elle au fond du tube gradué ?',
+        aide: 'Relisez les données de l’énoncé sur l’eau et le cyclohexane.',
+        o: [
+          V('Elle n’est pas miscible au cyclohexane et elle est plus dense que lui : elle forme la couche du bas', 'Le cyclohexane, moins dense, forme la couche du haut : quand le tube est plein, il déborde et retourne dans le ballon.'),
+          F('Elle est moins volatile que le cyclohexane', 'Ce n’est pas la volatilité qui décide de sa place dans le tube, mais la non-miscibilité et la densité.'),
+          F('Le robinet du bas attire l’eau', 'Le robinet sert seulement à vider l’eau recueillie ; la séparation se fait par décantation.'),
+        ],
+      },
+      {
+        id: 'equilibre', titre: 'L’intérêt du montage', q: 'Pourquoi élimine-t-on l’eau au fur et à mesure qu’elle se forme ?',
+        aide: 'L’eau est l’un des produits de l’estérification.',
+        o: [
+          V('L’eau est un produit : l’éliminer déplace l’équilibre dans le sens de la formation de l’ester, et le rendement augmente', 'C’est le même effet qu’un excès de réactif : on agit sur l’équilibre, pas sur la vitesse.'),
+          F('Éliminer l’eau rend la transformation plus rapide', 'La vitesse dépend surtout de la température et du catalyseur ; éliminer l’eau agit sur l’état final (rendement).'),
+          F('Cela évite que l’ester s’évapore', 'L’ester reste dans le ballon ; c’est l’eau que l’on retire du milieu.'),
+        ],
+      },
+    ],
+    retenir: ['Montage de Dean-Stark : ballon chauffé, appareil de Dean-Stark sur le col, réfrigérant vertical au-dessus du tube gradué.', 'L’eau formée, non miscible et plus dense que le solvant, s’accumule dans le tube : l’équilibre est déplacé vers l’ester.'],
+  }),
+};
+
+export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark];

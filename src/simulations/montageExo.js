@@ -11,16 +11,16 @@ import { VERRERIE, ancresMonde, elementSvg, POTENCE } from './texteDessin.js';
 export const LARG = 640, HAUT = 600, BANC = 556;      // zone de travail ; BANC : dessus de la paillasse
 export const TAILLES = {
   ballon: 122, bicol: 120, tricol: 120, becher: 108, erlenmeyer: 110, chauffeBallon: 72, bunsen: 120, elevateur: 44,
-  refrigerant: 228, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
+  refrigerant: 228, refrigerantBoules: 175, deanStark: 150, soxhlet: 180, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
 };
 export const NOMS = {
   ballon: 'Ballon à fond rond', bicol: 'Ballon bicol', tricol: 'Ballon tricol', becher: 'Bécher', erlenmeyer: 'Erlenmeyer', chauffeBallon: 'Chauffe-ballon',
   bunsen: 'Bec Bunsen', elevateur: 'Support élévateur', refrigerant: 'Réfrigérant à eau', vigreux: 'Colonne de Vigreux', coude: 'Tête de distillation',
   thermometre: 'Thermomètre', ampoule: 'Ampoule à décanter', ampouleCoulee: 'Ampoule de coulée', bouchon: 'Bouchon', pierrePonce: 'Pierre ponce',
-  potence: 'Potence avec pince', eauIn: 'Arrivée d’eau froide (robinet)', eauOut: 'Sortie d’eau (vers l’évier)',
+  potence: 'Potence avec pince', refrigerantBoules: 'Réfrigérant à boules', deanStark: 'Appareil de Dean-Stark', soxhlet: 'Extracteur de Soxhlet', eauIn: 'Arrivée d’eau froide (robinet)', eauOut: 'Sortie d’eau (vers l’évier)',
 };
 const RECEPTEURS = new Set(['erlenmeyer', 'becher', 'eprouvette', 'fiole']);   // un récipient de recueil n'emporte pas ce qui coule dedans
-const TENABLES = new Set(['ballon', 'bicol', 'tricol', 'refrigerant', 'vigreux', 'erlenmeyer', 'ampoule', 'ampouleCoulee', 'burette']);
+const TENABLES = new Set(['ballon', 'bicol', 'tricol', 'refrigerant', 'refrigerantBoules', 'soxhlet', 'vigreux', 'erlenmeyer', 'ampoule', 'ampouleCoulee', 'burette']);
 const COUCHE = { potence: 0, elevateur: 1, eauIn: 5, eauOut: 5, chauffeBallon: 3, bunsen: 3, pierrePonce: 6, bouchon: 6, thermometre: 5 };
 export const couche = p => COUCHE[p.v] ?? 4;
 export const estTuyau = p => p.v === 'eauIn' || p.v === 'eauOut';
@@ -409,7 +409,7 @@ export function monter(plan, defs = {}) {
       const o = [...l].reverse().find(x => x.v === acc[1]);
       l = accrocher(l, id, { type: 'elevateur', hote: o.uid, b: ancres(o).find(x => x.k === 'fond').n });
     } else if (acc[0] === 'eau') {
-      const r = [...l].reverse().find(x => x.v === 'refrigerant'), pts = ancres(r).filter(x => x.k === 'eau');
+      const r = [...l].reverse().find(x => x.v === 'refrigerant' || x.v === 'refrigerantBoules'), pts = ancres(r).filter(x => x.k === 'eau');
       const cible = acc[1] === 'bas' ? pts.reduce((m, x) => (x.y > m.y ? x : m)) : pts.reduce((m, x) => (x.y < m.y ? x : m));
       l = accrocher(l, id, { type: 'tuyau', hote: r.uid, b: cible.n });
     }
@@ -432,10 +432,11 @@ export function pieceSvg(p, id) {
     const fr = p.v === 'eauIn';
     return elementSvg({ t: 'tuyau', c: '#475569', e: 2.4, r: fr ? '#bae6fd' : '#dbeafe', x1: r1(p.x1), y1: r1(p.y1), x2: r1(p.x2), y2: r1(p.y2), qx: r1(p.qx), qy: r1(p.qy) }, id);
   }
-  if (p.v === 'potence') return elementSvg({ t: 'verre', v: 'potence', x: p.x, y: p.y, w: p.w, h: p.h, fx: p.fx }, id);
-  if (p.v === 'elevateur') return elevateurSvg(p);
+  if (p.v === 'potence') return elementSvg({ t: 'verre', v: 'potence', x: p.x, y: p.y, w: p.w, h: p.h, fx: p.fx, partie: 'fond' }, id);
   return elementSvg({ t: 'verre', v: p.v, c: NOIR, e: p.v === 'potence' ? 2.2 : 1.9, x: r1(p.x), y: r1(p.y), w: p.w, h: p.h, rot: p.rot || 0, r: p.r, n: p.n, vt: 1 }, id);
 }
+// Mâchoires des pinces, dessinées par-dessus la verrerie qu'elles serrent
+export const pinceSvg = (p, id) => elementSvg({ t: 'verre', v: 'potence', x: p.x, y: p.y, w: p.w, h: p.h, fx: p.fx, partie: 'pince' }, `${id}p`);
 // Étiquette de bout de tuyau (robinet / évier)
 export const boutTuyau = p => ({ x: p.x2, y: p.y2, txt: p.v === 'eauIn' ? 'robinet' : 'évier' });
 
@@ -444,7 +445,7 @@ export const boutTuyau = p => ({ x: p.x2, y: p.y2, txt: p.v === 'eauIn' ? 'robin
 const POINT_LEG = {
   ballon: [50, 66], bicol: [48, 70], tricol: [50, 70], chauffeBallon: [92, 50], elevateur: [50, 50], refrigerant: [50, 42], vigreux: [50, 50],
   coude: [80, 38], thermometre: [50, 12], erlenmeyer: [50, 74], becher: [50, 70], pierrePonce: [50, 50], potence: [16, 60], ampouleCoulee: [50, 40],
-  ampoule: [50, 40], bouchon: [50, 50], bunsen: [50, 70],
+  ampoule: [50, 40], bouchon: [50, 50], bunsen: [50, 70], deanStark: [71, 55], refrigerantBoules: [50, 42], soxhlet: [50, 50],
 };
 export function ciblesLegende(pieces) {
   const out = [];
@@ -452,7 +453,7 @@ export function ciblesLegende(pieces) {
     if (estTuyau(p)) continue;
     const [ax, ay] = POINT_LEG[p.v] || [50, 50], pt = local(p, ax, ay);
     out.push({ cle: `p${p.uid}`, v: p.v, x: pt.x, y: pt.y });
-    if (p.v === 'refrigerant') {
+    if (p.v === 'refrigerant' || p.v === 'refrigerantBoules') {
       const pts = ancres(p).filter(a => a.k === 'eau'), bas = pts.reduce((m, x) => (x.y > m.y ? x : m)), haut = pts.reduce((m, x) => (x.y < m.y ? x : m));
       out.push({ cle: `b${p.uid}`, v: 'eauBas', x: bas.x, y: bas.y }, { cle: `h${p.uid}`, v: 'eauHaut', x: haut.x, y: haut.y });
     }
@@ -488,16 +489,6 @@ export function disposerLegendes(poses, cibles, { xg, xd, milieu }) {
   return res;
 }
 
-function elevateurSvg(p) {
-  const x0 = r1(p.x), x1 = r1(p.x + p.w), y0 = r1(p.y), y1 = r1(p.y + p.h), e = 6, n = Math.max(1, Math.round((p.h - 2 * e) / 46)), pas = (p.h - 2 * e) / n;
-  let ciseaux = '';
-  for (let i = 0; i < n; i++) { const a = r1(y0 + e + i * pas), b = r1(y0 + e + (i + 1) * pas); ciseaux += `M${r1(x0 + p.w * 0.12)} ${a} L${r1(x1 - p.w * 0.12)} ${b} M${r1(x1 - p.w * 0.12)} ${a} L${r1(x0 + p.w * 0.12)} ${b} `; }
-  const ym = r1((y0 + y1) / 2);
-  return `<g><path d="${ciseaux}" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>`
-    + `<line x1="${r1((x0 + x1) / 2)}" y1="${ym}" x2="${r1(x1 + 6)}" y2="${ym}" stroke="#475569" stroke-width="2"/><rect x="${r1(x1 + 4)}" y="${r1(ym - 5)}" width="5" height="10" rx="1.5" fill="#334155"/>`
-    + `<rect x="${x0}" y="${y0}" width="${r1(p.w)}" height="${e}" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>`
-    + `<rect x="${x0}" y="${r1(y1 - e)}" width="${r1(p.w)}" height="${e}" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/></g>`;
-}
 
 // Le montage de référence d'une étape « montage » (mêmes accroches que l'élève), centré
 export function referenceMontage(e) {

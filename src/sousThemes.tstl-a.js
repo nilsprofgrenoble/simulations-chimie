@@ -305,7 +305,7 @@ export default {
   ],
   'tstl-synthese-organique': [
     { id: 'esterification', nom: 'Estérification : équilibre, réactif limitant et rendement', capacite: 'Déterminer le rendement d’une estérification et identifier les facteurs qui déplacent l’équilibre (excès, élimination d’un produit, catalyseur).',
-      refs: ['37:hypothese:est-hyp-rendement', '37:prevoir:est-exces-alcool-rendement', '37:prevoir:est-catalyseur-equilibre', '37:prevoir:est-dean-stark-bain-froid', '37:prevoir:est-eau-initiale', '77:plausible:est-rendement-superieur-100', '77:compat:est-rendement-equilibre'] },
+      refs: ['34:est-montage-deanstark', '37:hypothese:est-hyp-rendement', '37:prevoir:est-exces-alcool-rendement', '37:prevoir:est-catalyseur-equilibre', '37:prevoir:est-dean-stark-bain-froid', '37:prevoir:est-eau-initiale', '77:plausible:est-rendement-superieur-100', '77:compat:est-rendement-equilibre'] },
     { id: 'suivi-ccm', nom: 'Suivi de la transformation par CCM', capacite: 'Interpréter une chromatographie sur couche mince pour suivre une synthèse.',
       refs: ['37:prevoir:est-ccm-eluant-moins-polaire', '37:prevoir:est-ccm-polarite', '77:plausible:est-val-ccm-rf'] },
     { id: 'optimisation', nom: 'Optimiser une synthèse : rendement en plusieurs étapes et chimie verte', capacite: 'Calculer le rendement d’une synthèse en plusieurs étapes, comparer des protocoles (rendement, coût, environnement).',

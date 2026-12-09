@@ -7,7 +7,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
-  pieceSvg, couche, estTuyau, ancres, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes,
+  pieceSvg, pinceSvg, couche, estTuyau, ancres, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes,
 } from './montageExo';
 import { VERRERIE, elementSvg } from './texteDessin';
 import './MontageExo.css';
@@ -22,14 +22,17 @@ function Decor({ uid, x0 = 0, w = LARG }) {
     <defs>
       <linearGradient id={`${uid}mur`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc"/><stop offset="1" stopColor="#eef2f7"/></linearGradient>
       <pattern id={`${uid}car`} width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0 L0 0 0 48" fill="none" stroke="#e2e8f0" strokeWidth="1"/></pattern>
-      <linearGradient id={`${uid}banc`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e7e5e4"/><stop offset="0.12" stopColor="#d6d3d1"/><stop offset="1" stopColor="#a8a29e"/></linearGradient>
+      <linearGradient id={`${uid}banc`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d9a06b"/><stop offset="0.35" stopColor="#b97a45"/><stop offset="1" stopColor="#8a5a31"/></linearGradient>
+      <linearGradient id={`${uid}face`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7c4f2a"/><stop offset="1" stopColor="#5b3a1f"/></linearGradient>
       <filter id={`${uid}ombre`} x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.6" floodColor="#0f172a" floodOpacity="0.16"/></filter>
       <filter id={`${uid}rouge`} x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#dc2626" floodOpacity="0.9"/></filter>
     </defs>
     <rect x={x0} y="0" width={w} height={BANC} fill={`url(#${uid}mur)`}/>
     <rect x={x0} y="0" width={w} height={BANC} fill={`url(#${uid}car)`} opacity="0.7"/>
-    <rect x={x0} y={BANC} width={w} height={HAUT - BANC} fill={`url(#${uid}banc)`}/>
-    <line x1={x0} y1={BANC + 0.5} x2={x0 + w} y2={BANC + 0.5} stroke="#78716c" strokeWidth="1.2"/>
+    <rect x={x0} y={BANC} width={w} height="16" fill={`url(#${uid}banc)`}/>
+    <rect x={x0} y={BANC + 16} width={w} height={HAUT - BANC - 16} fill={`url(#${uid}face)`}/>
+    <line x1={x0} y1={BANC + 0.5} x2={x0 + w} y2={BANC + 0.5} stroke="#f3d3b0" strokeWidth="1.2" opacity=".8"/>
+    <line x1={x0} y1={BANC + 16} x2={x0 + w} y2={BANC + 16} stroke="#4a2f19" strokeWidth="1.2"/>
   </>;
 }
 // cadre resserré sur un montage (marge m), en gardant la paillasse en bas
@@ -179,7 +182,8 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
               {estTuyau(p) && <Bout p={p}/>}
             </g>
           ))}
-          {montrees.filter(p => p.v === 'refrigerant').flatMap(p => ancres(p).filter(a => a.k === 'eau').map(a => <circle key={`${p.uid}-${a.n}`} data-eau={a.n} className={`mx-port${tuyauEnMain ? ' mx-port-actif' : ''}`} cx={a.x} cy={a.y} r="6"/>))}
+          {montrees.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} pointerEvents="none" dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}c${i}`) }}/>)}
+          {montrees.filter(p => p.v === 'refrigerant' || p.v === 'refrigerantBoules').flatMap(p => ancres(p).filter(a => a.k === 'eau').map(a => <circle key={`${p.uid}-${a.n}`} data-eau={a.n} className={`mx-port${tuyauEnMain ? ' mx-port-actif' : ''}`} cx={a.x} cy={a.y} r="6"/>))}
           {halo && <circle className="mx-halo" cx={halo.x} cy={halo.y} r="13"/>}
         </svg>
       </div>
@@ -207,6 +211,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
         <svg className="mx-svg" viewBox={vueSerree(ref, 40)} role="img" aria-label="Montage correct">
           <Decor uid={`${uid}r`}/>
           {trier(ref).map((p, i) => <g key={p.uid} filter={`url(#${uid}rombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}r${i}`)}/>{estTuyau(p) && <Bout p={p}/>}</g>)}
+          {ref.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}rc${i}`) }}/>)}
         </svg>
       </div>}
     </div>
@@ -260,6 +265,7 @@ export function LegendeMontageEtape({ e, montage, val, onChange, corrige, voir }
         <svg ref={svg} className={`mx-svg sans-zoom${choix ? ' mx-vise' : ''}`} viewBox={etroit ? vueSerree(montage, 30, 24) : `${vx0} ${vy0} ${vw} ${HAUT - vy0}`} role="img" aria-label="Schéma à légender" onPointerDown={toucher}>
           <Decor uid={uid} x0={vx0} w={vw}/>
           {trier(montage).map((p, i) => <g key={p.uid} data-lv={p.v} filter={`url(#${uid}ombre)`}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>{estTuyau(p) && <Bout p={p}/>}</g>)}
+          {montage.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} pointerEvents="none" dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}c${i}`) }}/>)}
           {choix && cibles.map(c => <circle key={c.cle} className="mx-cible" cx={c.x} cy={c.y} r="7"/>)}
           {etroit && Object.entries(affiches).map(([id, cle]) => {
             const c = cibles.find(x => x.cle === cle); if (!c) return null;
