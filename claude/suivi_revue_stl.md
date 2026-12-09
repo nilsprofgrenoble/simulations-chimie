@@ -119,3 +119,8 @@ Parcours guidé, fiches, défi « Classer » et hypothèses passés en qualitati
 ## Terminale générale : S'APP et REA, mécanismes (09/12/2026)
 - SAPP413 et SAPP414 (compter des chocs efficaces dans une boîte) masqués ; REA110 réduit à deux questions (atomes d'un acte, bilan d'un mécanisme), titre « Mécanismes réactionnels : atomes d'un acte et bilan d'un mécanisme (TG) ». Motif : pourcentages sur des chocs, sans capacité du programme (les chocs efficaces s'interprètent qualitativement).
 - Parcours des 101 S'APP et 47 REA de Tg par titre : autre point douteux relevé mais laissé : SAPP435/436 (électrons de valence, schéma de Lewis : prérequis de Première dans le chapitre « composition »).
+
+## Terminale générale : relecture des REA et des problèmes ANA (09/12/2026)
+- Relecture des questions des 47 REA de Tg (un tirage chacun) : aucune question hors programme trouvée en dehors de REA110 (traité). Points laissés : REA95 (orbite stationnaire, racine cubique), REA120 (distance par niveau sonore en champ libre) : calculs en une relation fournie, dans l'esprit des sujets de bac ; REA39 (acides α-aminés) : dans le programme.
+- Problèmes ANA de Tg : seulement ANA283 (fil et diffraction), ANA14 (pompe doseuse) et ANA15 (nombre de mesures) ; conservés.
+- Lewis (SAPP435, SAPP436, REA116) conservés à la demande de Nils (prérequis des transferts de H⁺).
