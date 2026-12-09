@@ -5247,7 +5247,7 @@ export const ENONCES = [
     }),
   },
   {
-    id: 'mrx-sapp-chocs', domaine: 'Mécanismes réactionnels et flèches courbes', titre: 'Compter les chocs dans une boîte : quelles données utiliser ?', noms: ['Nombre de chocs efficaces par seconde', 'Part des chocs qui sont efficaces'],
+    id: 'mrx-sapp-chocs', masquees: [0, 1], domaine: 'Mécanismes réactionnels et flèches courbes', titre: 'Compter les chocs dans une boîte : quelles données utiliser ?', noms: ['Nombre de chocs efficaces par seconde', 'Part des chocs qui sont efficaces'],
     gen: () => {
       const N = tire([200, 400, 500]), pc = tire([5, 10, 12, 20, 25]);
       return { N, E: N * pc / 100, D: tire([20, 40, 50, 60]), nB: tire([4, 10, 20]), th: tire([['basse', 1], ['moyenne', 2], ['élevée', 3]]) };      // E est un nombre entier de chocs
