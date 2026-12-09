@@ -39,3 +39,5 @@
 .ed-taille-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: #64748b; }
 .ed-taille-zone button { border: 1px solid #cbd5e1; background: #fff; border-radius: 999px; padding: 3px 10px; cursor: pointer; font: inherit; font-size: 12.5px; color: #0b4f94; }
 @media (max-width: 600px) { .ed-fond { padding: 0; } .ed-fenetre { border-radius: 0; } .ed-aide { display: none; } .ed-barre { flex-wrap: nowrap; overflow-x: auto; } .ed-pan { position: fixed; left: 8px; right: 8px; top: auto; } }
+.ed-msg { margin: 6px 10px 0; padding: 6px 10px; border-radius: 8px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 13.5px; }
+.ed-pan-verre { grid-template-columns: repeat(2, minmax(170px, 1fr)); }

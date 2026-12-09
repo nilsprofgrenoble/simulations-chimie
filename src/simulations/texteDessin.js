@@ -6,13 +6,16 @@
 //    { t:'rect' | 'arrondi' | 'ellipse' | 'triangle', x, y, w, h }
 //    { t:'texte', x, y, txt, ts, b }              ts : taille du texte, b : gras ; plusieurs lignes séparées par \n ; (x, y) = coin haut-gauche
 //    { t:'trait', pts:[x0, y0, x1, y1, …] }       tracé à main levée
-//    { t:'verre', v, x, y, w, h }                 verrerie de laboratoire (v : bécher, erlenmeyer, fiole, burette, eprouvette, tube)
+//    { t:'verre', v, x, y, w, h }                 verrerie et matériel de laboratoire (clés de VERRERIE)
+//    { t:'image', src, x, y, w, h }               image importée (JPEG/PNG en data:, réduite sur l'appareil ; IMAGES_MAX au plus)
 //  Style commun : c (couleur du trait / du texte), e (épaisseur), r (remplissage ; pour la verrerie : couleur de la solution), p (pointillés).
 //  Sécurité : le dessin d'un élève est affiché chez d'autres ; tout est re-contrôlé (nombres bornés, couleurs #rrggbb, texte échappé)
 //  et l'image n'est montrée que dans un <img> (aucun script possible dans un SVG affiché ainsi).
 // ════════════════════════════════════════════════════════════════════════════
 export const DESSIN_W_MAX = 1600, DESSIN_H_MAX = 1200, ELEMENTS_MAX = 300, POINTS_MAX = 6000, TEXTE_MAX = 300;
-export const TYPES_DESSIN = ['ligne', 'rect', 'arrondi', 'ellipse', 'triangle', 'texte', 'trait', 'verre'];
+export const IMAGES_MAX = 3, IMAGE_DESSIN_MAX = 40000;   // images importées dans un dessin : 3 au plus, réduites à ~40 000 caractères chacune
+const RE_IMAGE = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
+export const TYPES_DESSIN = ['ligne', 'rect', 'arrondi', 'ellipse', 'triangle', 'texte', 'trait', 'verre', 'image'];
 
 // Verrerie : contour dans une boîte 100 × 100, solution (remplissage) dessinée sous le contour, jusqu'à un niveau fixe
 export const VERRERIE = {
@@ -40,6 +43,24 @@ export const VERRERIE = {
     contour: 'M24 2 L30 4 L30 80 Q30 98 50 98 Q70 98 70 80 L70 4 L76 2',
     solution: 'M30 52 L70 52 L70 80 Q70 98 50 98 Q30 98 30 80 Z',
     traits: '' },
+  pipette: { hauteur: 260, nom: 'Pipette jaugée', ratio: 0.14,
+    contour: 'M44 0 L44 34 C28 38 28 60 44 64 L48 99 M56 0 L56 34 C72 38 72 60 56 64 L52 99',
+    solution: 'M44 40 C30 42 30 58 44 64 L48 99 L52 99 L56 64 C70 58 70 42 56 40 Z',
+    traits: 'M38 14 L62 14' },
+  ampoule: { hauteur: 230, nom: 'Ampoule à décanter', ratio: 0.5,
+    contour: 'M42 1 L58 1 L58 7 L42 7 Z M45 7 L45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L47 84 M55 7 L55 12 C78 22 88 40 82 56 C76 68 60 72 53 78 L53 84 M38 84 L62 84 L62 89 L38 89 Z M62 86 L74 86 M48 89 L49 99 M52 89 L51 99',
+    solution: 'M16 46 L84 46 C84 50 83 53 82 56 C76 68 60 72 53 78 L47 78 C40 72 24 68 18 56 C17 53 16 50 16 46 Z',
+    traits: 'M17 52 L83 52' },
+  refrigerant: { hauteur: 260, nom: 'Réfrigérant droit', ratio: 0.26,
+    contour: 'M44 0 L44 100 M56 0 L56 100 M30 10 L30 90 M70 10 L70 90 M30 10 L44 7 M70 10 L56 7 M30 90 L44 93 M70 90 L56 93 M70 20 L94 20 M70 26 L94 26 M30 74 L6 74 M30 80 L6 80',
+    solution: 'M30 10 L44 7 L44 93 L30 90 Z M56 7 L70 10 L70 90 L56 93 Z',
+    traits: '' },
+  potence: { hauteur: 300, nom: 'Potence (support et pince)', ratio: 0.6,
+    contour: 'M4 92 L76 92 L76 99 L4 99 Z M16 92 L16 2 M13 2 L19 2 M16 24 L62 24 M56 18 L56 30 M56 18 L72 18 M56 30 L72 30 M14 21 L22 21 L22 27 L14 27 Z',
+    solution: '', traits: '' },
+  agitateur: { hauteur: 60, nom: 'Agitateur magnétique', ratio: 1.6,
+    contour: 'M4 14 Q4 4 14 4 L86 4 Q96 4 96 14 L96 88 Q96 98 86 98 L14 98 Q4 98 4 88 Z M4 24 L96 24 M72 62 m-12 0 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 M72 62 L72 52 M14 52 L44 52 M14 66 L44 66',
+    solution: 'M4 14 Q4 4 14 4 L86 4 Q96 4 96 14 L96 24 L4 24 Z', traits: '' },
 };
 
 const num = (v, min, max, def = 0) => { const n = Number(v); return Number.isFinite(n) ? Math.round(Math.min(max, Math.max(min, n)) * 10) / 10 : def; };
@@ -69,13 +90,14 @@ function elementSur(x, W, H) {
   }
   Object.assign(o, { x: bx(x.x), y: by(x.y), w: num(x.w, 1, 2 * W, 10), h: num(x.h, 1, 2 * H, 10) });
   if (x.t === 'verre') { if (!VERRERIE[x.v]) return null; o.v = x.v; }
+  if (x.t === 'image') { if (typeof x.src !== 'string' || x.src.length > IMAGE_DESSIN_MAX + 2000 || !RE_IMAGE.test(x.src)) return null; o.src = x.src; delete o.r; delete o.p; delete o.c; delete o.e; }
   return o;
 }
 export function dessinSur(f) {
   if (!f || typeof f !== 'object') return null;
   const w = num(f.w, 100, DESSIN_W_MAX, 640), h = num(f.h, 60, DESSIN_H_MAX, 400);
-  let n = 0;
-  const el = (Array.isArray(f.el) ? f.el : []).slice(0, ELEMENTS_MAX).map(x => elementSur(x, w, h)).filter(x => { if (!x) return false; if (x.t === 'trait') { n += x.pts.length; if (n > POINTS_MAX) return false; } return true; });
+  let n = 0, ni = 0;
+  const el = (Array.isArray(f.el) ? f.el : []).slice(0, ELEMENTS_MAX).map(x => elementSur(x, w, h)).filter(x => { if (!x) return false; if (x.t === 'trait') { n += x.pts.length; if (n > POINTS_MAX) return false; } if (x.t === 'image' && ++ni > IMAGES_MAX) return false; return true; });
   if (!el.length) return null;
   return { k: 'dessin', w, h, el };
 }
@@ -121,15 +143,16 @@ export function elementSvg(x) {
     case 'verre': {
       const v = VERRERIE[x.v]; if (!v) return '';
       const tr = `transform="translate(${x.x} ${x.y}) scale(${r1(x.w / 100 * 1000) / 1000} ${r1(x.h / 100 * 1000) / 1000})"`;
-      return `<g ${tr}>${x.r ? `<path d="${v.solution}" fill="${x.r}" fill-opacity="0.75" stroke="none"/>` : ''}<path d="${v.contour}" fill="none" stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.traits ? `<path d="${v.traits}" fill="none" stroke="${x.c}" stroke-width="${r1(Math.max(0.6, x.e * 0.5))}" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
+      return `<g ${tr}>${x.r && v.solution ? `<path d="${v.solution}" fill="${x.r}" fill-opacity="0.75" stroke="none"/>` : ''}<path d="${v.contour}" fill="none" stroke="${x.c}" stroke-width="${x.e}" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${v.traits ? `<path d="${v.traits}" fill="none" stroke="${x.c}" stroke-width="${r1(Math.max(0.6, x.e * 0.5))}" vector-effect="non-scaling-stroke"/>` : ''}</g>`;
     }
+    case 'image': return `<image href="${x.src}" xlink:href="${x.src}" x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" preserveAspectRatio="none"/>`;
     default: return '';
   }
 }
 // Le dessin entier → image SVG (chaîne), recadrée sur la zone du dessin, fond blanc
 export function dessinVersSvg(f) {
   const d = dessinSur(f); if (!d) return '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}"><rect width="${d.w}" height="${d.h}" fill="#ffffff"/>${d.el.map(elementSvg).join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}"><rect width="${d.w}" height="${d.h}" fill="#ffffff"/>${d.el.map(elementSvg).join('')}</svg>`;
 }
 // Tracé à main levée : on ne garde que les points espacés d'au moins « pas » (moins de données, trait plus lisse)
 export function simplifier(pts, pas = 2) {
