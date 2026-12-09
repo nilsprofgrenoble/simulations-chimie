@@ -5,6 +5,7 @@
 //  À la souris : on peut aussi la faire glisser directement depuis la réserve.
 // ════════════════════════════════════════════════════════════════════════════
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
   pieceSvg, pinceSvg, couche, estTuyau, ancres, TUYAUX, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes,
@@ -64,7 +65,12 @@ function Vignette({ v, opt }) {
 }
 
 // ════════════ étape « construire le montage » ════════════
-export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
+const IconePlein = ({ sortir }) => (
+  <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    {sortir ? <path d="M7 2 V7 H2 M13 2 V7 H18 M7 18 V13 H2 M13 18 V13 H18"/> : <path d="M2 7 V2 H7 M13 2 H18 V7 M2 13 V18 H7 M18 13 V18 H13"/>}
+  </svg>);
+
+export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier }) {
   const uid = useId().replace(/:/g, '');
   const svg = useRef(null), glis = useRef(null);
   const [hist, setHist] = useState([]);
@@ -73,6 +79,27 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
   const ref = useMemo(() => (voir ? referenceMontage(e) : null), [voir, e]);
   const montrees = apercu || pieces;
   const [enMain, setEnMain] = useState(null);
+  // Plein écran : la paillasse, la réserve, les outils et la vérification tiennent sur un seul écran (téléphone surtout).
+  // Écran entier du navigateur quand il le permet (Android, ordinateur) ; sinon (iPhone) un calque qui couvre la page.
+  const [plein, setPlein] = useState(false);
+  const entrer = () => {
+    setPlein(true);
+    const d = document.documentElement;
+    try { const r = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen && d.webkitRequestFullscreen(); if (r && r.catch) r.catch(() => {}); } catch { /* calque seul */ }
+  };
+  const sortir = () => {
+    setPlein(false);
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch { /* sans effet */ }
+  };
+  useEffect(() => {
+    if (!plein) return undefined;
+    const b = document.body, avant = b.style.overflow; b.style.overflow = 'hidden';
+    let etaitPlein = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const change = () => { const now = !!(document.fullscreenElement || document.webkitFullscreenElement); if (etaitPlein && !now) setPlein(false); etaitPlein = now; };
+    const echap = ev => { if (ev.key === 'Escape') setPlein(false); };
+    document.addEventListener('fullscreenchange', change); document.addEventListener('webkitfullscreenchange', change); window.addEventListener('keydown', echap);
+    return () => { b.style.overflow = avant; document.removeEventListener('fullscreenchange', change); document.removeEventListener('webkitfullscreenchange', change); window.removeEventListener('keydown', echap); };
+  }, [plein]);
   // iPhone/iPad (Safari) n'applique pas « touch-action: none » : sans ceci, le doigt fait défiler la page au lieu de déplacer la pièce.
   // Écouteurs natifs non passifs : un doigt posé sur une pièce, puis qui glisse, ne fait ni défiler, ni zoomer, ni sélectionner.
   useEffect(() => {
@@ -83,7 +110,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
     s.addEventListener('touchstart', debutT, { passive: false });
     s.addEventListener('touchmove', bougeT, { passive: false });
     return () => { s.removeEventListener('touchstart', debutT); s.removeEventListener('touchmove', bougeT); };
-  }, []);
+  }, [plein]);
   const tuyauEnMain = !!apercu && enMain != null && estTuyau(apercu.find(p => p.uid === enMain) || {});
   const restant = v => { const it = e.pieces.find(p => p[0] === v); return (it[2] || 1) - pieces.filter(p => p.v === v).length; };
 
@@ -154,8 +181,12 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
   const rouges = dernier && !dernier.ok && dernier.niveau >= 1 ? new Set(dernier.cibles || []) : new Set();
   const perime = dernier && !corrige;
 
-  return (
-    <div className="mx" onKeyDown={clavier}>
+  const corps = (
+    <div className={`mx${plein ? ' mx-plein' : ''}`} onKeyDown={clavier} role={plein ? 'dialog' : undefined} aria-modal={plein || undefined} aria-label={plein ? 'Construire le montage, plein écran' : undefined}>
+      {plein && <div className="mx-plein-haut">
+        <span className="mx-plein-titre">Construire le montage</span>
+        <button type="button" className="mx-quitter" onClick={sortir} data-montage-plein-sortir><IconePlein sortir/>Quitter le plein écran</button>
+      </div>}
       <div className="mx-plan">
       <div className="mx-reserve" role="list" aria-label="Matériel disponible">
         {e.pieces.map(([v, opt]) => {
@@ -199,15 +230,19 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
         <span className="mx-espace"/>
         <button type="button" onClick={annuler} disabled={!hist.length}>Annuler</button>
         <button type="button" onClick={toutEffacer} disabled={!pieces.length}>Tout retirer</button>
+        {!plein && <button type="button" className="mx-btn-plein" onClick={entrer} data-montage-plein><IconePlein/>Plein écran</button>}
       </div>
       {dernier && (dernier.ok
-        ? <div className="mx-retour mx-ok" role="status">Montage correct : chaque pièce est à sa place.</div>
+        ? <div className="mx-retour mx-ok" role="status">Montage correct : chaque pièce est à sa place.{plein && <button type="button" className="mx-suite" onClick={sortir}>Continuer l’exercice</button>}</div>
         : <div className={`mx-retour${perime ? ' mx-perime' : ''}`} role="status" data-montage-retour={dernier.id}>
           <div className="mx-retour-titre">{dernier.n > 1 ? `Encore ${dernier.n} points à revoir. Commençons par celui-ci :` : 'Encore un point à revoir :'}</div>
           {msg && <div className="mx-retour-msg">{msg[Math.min(dernier.niveau, msg.length - 1)]}</div>}
           <div className="mx-retour-pied">{perime ? 'Montage modifié : vérifiez à nouveau.' : dernier.niveau < 2 ? 'Si ce point reste à revoir, la prochaine vérification en dira plus.' : 'La pièce concernée est entourée de rouge.'}</div>
         </div>)}
-      {ref && <div className="mx-ref">
+      {plein && onVerifier && <div className="mx-plein-bas">
+        <button type="button" className="mx-verifier" onClick={onVerifier} data-montage-verifier>✓ Vérifier mon montage</button>
+      </div>}
+      {ref && !plein && <div className="mx-ref">
         <div className="mx-ref-titre">Un montage correct</div>
         <svg className="mx-svg" viewBox={vueSerree(ref, 40)} role="img" aria-label="Montage correct">
           <Decor uid={`${uid}r`}/>
@@ -217,6 +252,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir }) {
       </div>}
     </div>
   );
+  return plein && typeof document !== 'undefined' ? <>{createPortal(corps, document.body)}<div className="mx-plein-place">Montage ouvert en plein écran.</div></> : corps;
 }
 
 // ════════════ étape « légender le schéma » ════════════
