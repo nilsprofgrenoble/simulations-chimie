@@ -31,7 +31,7 @@ const motsExposant = (signe, chiffres) => `${signe === '⁻' ? 'moins ' : ''}${s
 
 // Unités : [singulier, pluriel]
 const UNITES = {
-  mol: ['mole', 'moles'], mmol: ['millimole', 'millimoles'], µmol: ['micromole', 'micromoles'], kmol: ['kilomole', 'kilomoles'],
+  mol: ['molle', 'molle'], mmol: ['millimolle', 'millimolle'], µmol: ['micromolle', 'micromolle'], kmol: ['kilomolle', 'kilomolle'],
   L: ['litre', 'litres'], mL: ['millilitre', 'millilitres'], dL: ['décilitre', 'décilitres'], cL: ['centilitre', 'centilitres'], µL: ['microlitre', 'microlitres'],
   g: ['gramme', 'grammes'], mg: ['milligramme', 'milligrammes'], kg: ['kilogramme', 'kilogrammes'], µg: ['microgramme', 'microgrammes'],
   J: ['joule', 'joules'], kJ: ['kilojoule', 'kilojoules'], W: ['watt', 'watts'], kW: ['kilowatt', 'kilowatts'],
@@ -40,7 +40,7 @@ const UNITES = {
   Pa: ['pascal', 'pascals'], hPa: ['hectopascal', 'hectopascals'], kPa: ['kilopascal', 'kilopascals'], MPa: ['mégapascal', 'mégapascals'],
   m: ['mètre', 'mètres'], cm: ['centimètre', 'centimètres'], mm: ['millimètre', 'millimètres'], nm: ['nanomètre', 'nanomètres'], µm: ['micromètre', 'micromètres'], km: ['kilomètre', 'kilomètres'],
   s: ['seconde', 'secondes'], ms: ['milliseconde', 'millisecondes'], min: ['minute', 'minutes'], h: ['heure', 'heures'],
-  K: ['kelvin', 'kelvins'], T: ['tesla', 'teslas'], mT: ['millitesla', 'milliteslas'], µT: ['microtesla', 'microteslas'], '°C': ['degré Celsius', 'degrés Celsius'],
+  K: ['kelvin', 'kelvins'], T: ['tesla', 'teslas'], mT: ['milli tesla', 'milli teslas'], µT: ['micro tesla', 'micro teslas'], '°C': ['degré Celsius', 'degrés Celsius'],
 };
 const NOMS_UNITES = Object.keys(UNITES).sort((a, b) => b.length - a.length);
 const ATOME = `(?:${NOMS_UNITES.join('|')})`;
@@ -102,6 +102,7 @@ function lireFormule(jeton) {
   const nbElements = (corps.match(/[A-Z]/g) || []).length;
   const ok = charge || /[₀-₉]/.test(corps) || (/\d/.test(corps) && (nbElements >= 2 || FORMULES_UN_ELEMENT.test(corps))) || FORMULES_SANS_CHIFFRE.has(corps);
   if (!ok) return null;
+  if (nbElements >= 5) return REMPLACEMENT_FORMULE.trim();      // formule longue (C₂H₅COO⁻…) : épelée, elle est incompréhensible ; on renvoie à l'écran
   // chaque symbole d'élément est épelé (« C₂H₅COOH » → « C 2 H 5 C O O H »), les indices deviennent des nombres
   let sortie = sub(corps).replace(/([A-Z][a-z]?)/g, ' $1 ').replace(/\(/g, ' ').replace(/\)/g, ' ').replace(/([A-Za-z])/g, ' $1 ');
   sortie = sortie.replace(/\s+/g, ' ').trim().split(' ').map(m => (/^[A-Za-z]$/.test(m) ? lettres(m) : m)).join(' ');
@@ -116,29 +117,56 @@ function lireFormule(jeton) {
 
 // Noms de variables, indices collés et sigles des cours : le texte affiché (Rth, TFE, QvC…) serait lu comme un mot par la voix.
 const LECTURES_FIXES = {
-  Rth: 'erre té ache', TFE: 'té effe e', TFS: 'té effe esse', TCE: 'té cé e', TCS: 'té cé esse',
-  QmF: 'ku emme effe', QmC: 'ku emme cé', QvC: 'ku vé cé', QvF: 'ku vé effe', Qv: 'ku vé', Qc: 'ku cé', Qf: 'ku effe',
+  Rth: 'erre té ache', TFE: 'té froid entrée', TFS: 'té froid sortie', TCE: 'té chaud entrée', TCS: 'té chaud sortie',
+  QmF: 'ku emme froid', QmC: 'ku emme chaud', QvC: 'ku vé chaud', QvF: 'ku vé froid', Qv: 'ku vé', Qc: 'ku cé', Qf: 'ku effe',
   Vbase: 'vé base', Vacide: 'vé acide', Qmax: 'ku max', Qpompe: 'ku pompe', Qpuisage: 'ku puisage', Qvpompe: 'ku vé pompe', Qv_pompe_new: 'ku vé pompe nouveau',
-  Tmarche: 'té marche', Rmin: 'erre min', 'Rplâtre': 'erre plâtre', Rbrique: 'erre brique', Tchaud: 'té chaud', Tfroid: 'té froid',
+  Tmarche: 'té marche', tmarche: 'té marche', Rmin: 'erre min', 'Rplâtre': 'erre plâtre', Rbrique: 'erre brique', Tchaud: 'té chaud', Tfroid: 'té froid',
   Tm: 'té emme', Ti: 'té i', Ta: 'té a', Tc: 'té cé', Tf: 'té effe', Text: 'té exte', Kp: 'ka pé',
-  COP: 'cop', COPmax: 'cop max', EER: 'e e erre', PAC: 'pac', TOR: 'tor', MAX: 'max', PAS: 'pas', PI: 'pé i', ES: 'e esse', TP: 'té pé', PF: 'pé effe', PC: 'pé cé', TD: 'té dé', ABS: 'a bé esse',
-  HClO: 'ache cé elle o', meau: 'emme eau', Ceau: 'cé eau', delay: 'dilé', Arduino: 'ardouino', 'θmoy': 'thêta moyen',
+  COP: 'cop', COPmax: 'cop max', EER: 'e e erre', PAC: 'pac', TOR: 'tor', MAX: 'max', PAS: 'pas', PI: 'pé i', ES: 'e esse', TP: 'té pé', PF: 'pé froid', PC: 'pé chaud', TD: 'té dé', ABS: 'a bé esse',
+  HClO: 'ache cé elle o', meau: 'emme eau', Ceau: 'cé eau', delay: 'délai', mole: 'molle', moles: 'molle', millimole: 'millimolle', millimoles: 'millimolle', molaire: 'molère', molaires: 'molère', équimolaire: 'équimolère', équimolaires: 'équimolère', Arduino: 'ardouino', 'θmoy': 'thêta moyen',
 };
 const RE_LECTURES_FIXES = new RegExp(`(?<![\\p{L}\\d_'’])(?:${Object.keys(LECTURES_FIXES).sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}\\d_])`, 'gu');
 
-export const REMPLACEMENT_FORMULE = " formule affichée à l'écran ";
+// Formules, calculs et équations de réaction ne sont PAS lus (épelés, ils sont incompréhensibles à l'oreille) : on renvoie à l'écran.
+export const REMPLACEMENT_FORMULE = ', voir la formule écrite, ';
+const REMPLACEMENT_REACTION = ", voir l'équation de réaction écrite, ";
+const OPERANDE = String.raw`(?:[\p{L}\d₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺.,_|′″\uE000]+(?:\([^()]*\))?|\([^()]*\))`;
+const RE_EXPRESSION = new RegExp(`${OPERANDE}(?:\\s*[=+−×·/]\\s*${OPERANDE})+`, 'gu');
+const NOMBRE = String.raw`[−-]?\d[\d.,]*(?:\s*×\s*10[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]*`;
+const UNITE_BRUTE = String.raw`[\p{L}µ°]+[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]*(?:[·/][\p{L}µ°]+[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]*)*`;
+// « Y = 50 », « M = 249,68 g·mol⁻¹ », « n(X) = 4,0 mmol » : une grandeur égale à un nombre se lit ; tout le reste est un calcul
+const RE_EGALITE_SIMPLE = new RegExp(`^[^=+×/−]*=\\s*${NOMBRE}(?:\\s*${UNITE_BRUTE})?$`, 'u');
+const RE_RESULTAT = new RegExp(`=\\s*(${NOMBRE})$`, 'u');
+const ESPECE = String.raw`(?:\d+\s)?[\p{L}\d₀-₉⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻()]+`;
+const RE_REACTION = new RegExp(`${ESPECE}(?:\\s\\+\\s${ESPECE})*\\s*(?:→|⟶|⟹|⇌|⇄|↔)\\s*${ESPECE}(?:\\s\\+\\s${ESPECE})*`, 'gu');
+
+function masquerFormules(t) {
+  t = t.replace(RE_REACTION, REMPLACEMENT_REACTION);
+  t = t.replace(RE_EXPRESSION, m => {
+    const fin = (/[.,;]+$/.exec(m) || [''])[0];
+    const corps = fin ? m.slice(0, m.length - fin.length) : m;
+    if (!corps.includes('=') || RE_EGALITE_SIMPLE.test(corps)) return m;
+    // « Vbase + Vacide = 100 mL » : le calcul est renvoyé à l'écran, le résultat chiffré reste lu
+    const fin2 = RE_RESULTAT.exec(corps);
+    if (fin2 && /[+×·/−]/.test(corps.slice(0, fin2.index))) return `${REMPLACEMENT_FORMULE}égale ${fin2[1]}${fin}`;
+    return REMPLACEMENT_FORMULE + fin;
+  });
+  return t.replace(/\uE000/g, REMPLACEMENT_FORMULE);
+}
 
 export function prononcer(texteAffiche) {
   let t = String(texteAffiche ?? '');
   t = t.replace(/[\u00a0\u202f]/g, ' ').replace(/μ/g, 'µ').replace(/[’‘]/g, "'").replace(/[«»“”]/g, '');
-  t = t.replace(/\uE000/g, REMPLACEMENT_FORMULE);
+  t = masquerFormules(t);
 
-  // 0. Variables et sigles connus
+  // 0. Variables et sigles connus ; « il y a » : la voix marquerait une pause entre « y » et « a »
+  t = t.replace(/(?<![\p{L}\d_'])([Yy]) a(?=[\s,.;:?!-]|$)/gu, '$1a');
   t = t.replace(RE_LECTURES_FIXES, m => LECTURES_FIXES[m]);
   t = t.replace(/(?<![\p{L}\d_])\bif\b/gu, 'si').replace(/(?<![\p{L}\d_])else(?![\p{L}\d_])/gu, 'sinon');
   t = t.replace(/10ˣ/g, 'dix puissance x').replace(/\|([^|]+)\|/g, 'valeur absolue de $1').replace(/±/g, ' plus ou moins ');
 
   // 1. Unités composées, puis unités après un nombre
+  t = t.replace(/%\s*\/\s*m(?![\p{L}\d])/gu, 'pour cent par mètre').replace(/%\s*\/\s*°C/g, 'pour cent par degré Celsius');
   t = t.replace(RE_COMPOSEE, m => unitesComposees(m));
   t = t.replace(RE_SEULE_EXPO, m => unitesComposees(m));
   t = t.replace(RE_APRES_NOMBRE, (_, nombre, expo, esp, unite) => {
@@ -183,13 +211,14 @@ export function prononcer(texteAffiche) {
   t = t.replace(/(?<![\p{L}\d])pH(?![\p{L}\d])/g, 'pé ache');
   t = t.replace(/⟶|→|⟹/g, ' donne ').replace(/⇌|⇄|↔/g, ' en équilibre avec ');
   t = t.replace(/≈/g, ' environ ').replace(/≥/g, ' supérieur ou égal à ').replace(/≤/g, ' inférieur ou égal à ').replace(/≠/g, ' différent de ');
-  t = t.replace(/Δ/g, 'delta ').replace(/×/g, ' fois ').replace(/·/g, ' ');
+  t = t.replace(/Δ/g, 'delta ').replace(/×/g, ' fois ').replace(/·/g, ' fois ');
   t = t.replace(/\s=\s/g, ' égale ').replace(/\s\+\s/g, ' plus ').replace(/\s−\s/g, ' moins ').replace(/\s<\s/g, ' inférieur à ').replace(/\s>\s/g, ' supérieur à ');
   t = t.replace(/(^|[\s(=])[−-](?=\d)/g, '$1moins ');
   t = t.replace(/−/g, ' moins ');
 
   // 5. Parenthèses → courtes pauses ; nettoyage
   t = t.replace(/\s*\(\s*/g, ', ').replace(/\s*\)\s*/g, ', ');
+  t = t.replace(/(voir la formule écrite)(?:[,\s]*(?:donc|et|puis|soit)?[,\s]*voir la formule écrite)+/g, '$1').replace(/:\s*,/g, ':').replace(/,\s*$/, '');
   t = t.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/(,\s*){2,}/g, ', ').replace(/,\s*([.;:!?])/g, '$1').replace(/^[,\s]+/, '').trim();
   return t;
 }
