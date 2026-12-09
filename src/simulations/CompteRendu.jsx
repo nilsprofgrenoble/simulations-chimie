@@ -129,9 +129,12 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
   const ajouterRef = useRef(ajouter); useEffect(() => { ajouterRef.current = ajouter; });
   const valeur = useMemo(() => ({
     ouvert, basculer, outil, sourceId, titre: meta?.titre || '', nb: info.nb, lecture: info.lecture, aCR: !!cible.id, pret: info.pret || (!cible.chargement && !cible.id),
+    // « lié » : ce document a un compte rendu (celui du TP, ou celui que l'on a choisi) ; sinon les boutons restent cachés
+    // et l'on passe par « Fichier › Envoyer vers un compte rendu… » (le bouton surprenait sur tout tableur)
+    lie: !!cible.id || !!meta?.cours?.devoir, titreCR: info.titre || '',
     ajouter: x => ajouterRef.current(x),
     verifier: fn => { verifRef.current = fn; },   // l'outil d'origine fournit de quoi vérifier et refaire ses figures
-  }), [ouvert, basculer, outil, sourceId, meta?.titre, info.nb, info.lecture, info.pret, cible.chargement, cible.id]);
+  }), [ouvert, basculer, outil, sourceId, meta?.titre, meta?.cours?.devoir, info.nb, info.lecture, info.pret, info.titre, cible.chargement, cible.id]);
 
   return <Ctx.Provider value={valeur}>
     <BandeauEssai sourceId={sourceId}/>
@@ -220,7 +223,7 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
   const groupes = useMemo(() => CR.apercu(etat), [etat]);
   const parts = useMemo(() => CR.parties(etat), [etat]);
   const nb = useMemo(() => groupes.reduce((n, g) => n + g.blocs.filter(b => b.t === 'fig').length, 0), [groupes]);
-  useEffect(() => { onInfo({ pret: !!etat, lecture, nb }); }, [etat, lecture, nb, onInfo]);
+  useEffect(() => { onInfo({ pret: !!etat, lecture, nb, titre: meta?.titre || '' }); }, [etat, lecture, nb, onInfo, meta?.titre]);
   useEffect(() => { if (statut === 'inaccessible') choisir(null); }, [statut, choisir]);
   const destOk = !etat ? CR.FIN : choisie && CR.destValide(etat, dest) ? dest : CR.partieConseillee(etat, 'tab');
   // vérification des figures venues de ce document (tout de suite, puis toutes les 2 s, quand le volet est ouvert)
@@ -402,12 +405,12 @@ export function BoutonsCompteRendu({ onAjouter, titre }) {
   const cr = useCompteRendu();
   const [vue, setVue] = useState(() => lireJson(CLE_BULLE, false) === true);
   const fermerBulle = useCallback(() => { ecrireJson(CLE_BULLE, true); setVue(true); }, []);
-  if (!cr) return null;
+  if (!cr || !cr.lie) return null;
   const bulle = cr.aCR && cr.pret && !cr.lecture && !cr.ouvert && !vue;
   return <span className="cr-boutons" data-cr-boutons>
     {bulle && <Bulle fermer={fermerBulle} outil={cr.outil}/>}
-    <button type="button" className="cr-bt-ajouter" onClick={() => { fermerBulle(); onAjouter(); }} disabled={cr.lecture} title={cr.lecture ? 'Compte rendu en lecture seule (devoir rendu)' : titre} data-cr-ajouter>
-      <Pic n="plus"/><span className="tb-lib">Au compte rendu</span></button>
+    <button type="button" className="cr-bt-ajouter" onClick={() => { fermerBulle(); onAjouter(); }} disabled={cr.lecture} title={cr.lecture ? 'Compte rendu en lecture seule (devoir rendu)' : `${titre}${cr.titreCR ? ` : « ${cr.titreCR} »` : ''}`} data-cr-ajouter>
+      <Pic n="plus"/><span className="tb-lib">Ajouter au compte rendu</span></button>
     <button type="button" className={'cr-bt-volet' + (cr.ouvert ? ' cr-on' : '')} onClick={() => { fermerBulle(); cr.basculer(); }} aria-pressed={cr.ouvert} title={cr.ouvert ? 'Fermer le volet du compte rendu' : 'Voir mon compte rendu'} data-cr-volet>
       <Pic n="file"/>{cr.nb > 0 && <span className="cr-nb">{cr.nb}</span>}<span className="cr-sr">{cr.ouvert ? 'Fermer mon compte rendu' : 'Voir mon compte rendu'}</span></button>
   </span>;
