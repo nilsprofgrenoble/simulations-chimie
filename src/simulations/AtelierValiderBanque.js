@@ -130,7 +130,7 @@ export const METHODE_PLAUSIBLE = [
 ];
 export const METHODE_COMPAT = [
   'Calculer l’écart entre la mesure et la référence : |x − x_ref|.',
-  'Le comparer à 2·u (u = incertitude-type) : écart ≤ 2·u ⇒ compatible.',
+  'Le comparer à 2·u (u = incertitude-type) : écart ≤ 2·u ⇒ compatible. Écriture équivalente utilisée au bac : le quotient |x − x_ref| / u doit être inférieur à 2.',
   'Conclure en une phrase ; si ce n’est pas compatible, chercher une source d’erreur qui explique aussi le sens de l’écart.',
 ];
 
