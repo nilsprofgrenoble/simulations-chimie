@@ -102,3 +102,10 @@ Reste conforme : incertitude type A et B (au programme de 1re), énergies de lia
 
 ## 2GT — sim 192 alignée sur le programme (9 déc. 2026)
 Parcours guidé, fiches, défi « Classer » et hypothèses passés en qualitatif : plus de « +10 dB = ×10 » ni « +3 dB = ×2 » à restituer ou calculer. Étape « Du facteur au niveau » supprimée (parcours : 11 étapes, clé de sauvegarde v2). Défi : classement seulement. Le sonomètre fictif de l'exploration affiche toujours l'intensité relative (illustration, précisée dans les hypothèses). Reste : durée repère « +3 dB : durée ÷ 2 » (lecture d'un tableau de prévention).
+
+## Terminale générale : lot 0 et lot 1 (09/12/2026)
+- Fiche de référence créée : claude/annales_bac_generale.md (4 sujets bac 2025-2026).
+- Famille VAL « compatible » : le quotient |x − x_ref| / u (écriture du bac) est rappelé dans la méthode et dans l'aide du verdict ; la règle « écart ≤ 2·u » est inchangée.
+- Relations fournies ajoutées aux énoncés : ANA737, ANA738, ANA739, ANA1113, ANA1114 (relation de Bernoulli) et ANA1155 (φ = ΔT / R_th). Les ANA sur l'albédo, Mars/Vénus, le refroidissement de Newton énonçaient déjà leur loi.
+- Balayage automatique des ANA de Tg : plus aucune loi citée sans être énoncée.
+- Reste à faire : revue des SAPP/VAL/REA de Tg chapitre par chapitre ; exercices « compléter une ligne Python » (absents des banques d'exercices Tg, présents dans les sujets de bac).
