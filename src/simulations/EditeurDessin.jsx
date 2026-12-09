@@ -8,7 +8,7 @@
 //  • Sélection : clic, Maj+clic, cadre tiré sur le fond, Ctrl+A ; poignées (redimensionner, tourner) ; grille aimantée ; zoom.
 //  À l'enregistrement, le dessin est recadré sur son contenu. Modèle et image : texteDessin.js.
 // ════════════════════════════════════════════════════════════════════════════
-import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useLayoutEffect, useCallback, memo } from 'react';
 import { createPortal } from 'react-dom';
 import { dessinSur, elementSvg, boite, boiteVue, boiteTexte, simplifier, formuleChimique, emboiter, pointsTuyau, VERRERIE, CATEGORIES, ELEMENTS_MAX, IMAGES_MAX, IMAGE_DESSIN_MAX } from './texteDessin';
 import { MONTAGES, fabriquerMontage } from './texteMontages';
@@ -34,6 +34,7 @@ const OUTILS = [
   ['tuyau', 'Tuyau souple (eau, vide, câble) : tirer d’un bout à l’autre, puis courber par la poignée du milieu', <svg key="u" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5 Q10 22 17 5" fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round"/><path d="M3 5 Q10 22 17 5" fill="none" stroke="#e0f2fe" strokeWidth="2" strokeLinecap="round"/></svg>],
   ['trait', 'Crayon (main levée)', <svg key="c" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 14 C6 6 9 16 12 9 S16 7 17 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>],
 ];
+const TACTILE = typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;   // doigt : poignées et tolérance plus grandes
 const ROTATIFS = ['rect', 'arrondi', 'ellipse', 'triangle', 'texte', 'verre', 'image'];
 const copie = x => JSON.parse(JSON.stringify(x));
 const rad = d => d * Math.PI / 180;
@@ -69,11 +70,14 @@ function recadrer(el) {
   const x0 = Math.min(...bs.map(b => b.x1)) - 12, y0 = Math.min(...bs.map(b => b.y1)) - 12, x1 = Math.max(...bs.map(b => b.x2)) + 12, y1 = Math.max(...bs.map(b => b.y2)) + 12;
   return { w: Math.ceil(x1 - x0), h: Math.ceil(y1 - y0), el: el.map(e => arrondir(deplacerEl(e, -x0, -y0))) };
 }
+// Un élément du dessin : redessiné seulement s'il change (sinon le navigateur perd le doigt posé dessus pendant un pincement)
+const ElementDessin = memo(function ElementDessin({ x, i }) { return <g dangerouslySetInnerHTML={{ __html: elementSvg(x, i) }}/>; });
 // Petite image d'un élément de la bibliothèque (étirée dans un carré, proportions gardées)
-function Vignette({ v, taille = 40 }) {
-  const lw = Math.min(1, v.ratio), lh = Math.min(1, 1 / v.ratio);
-  return <svg viewBox="0 0 100 100" width={taille} height={taille} aria-hidden="true"><g transform={`translate(${50 - 50 * lw} ${50 - 50 * lh}) scale(${lw} ${lh})`}>
-    {(v.int || v.sol) && <path d={v.int || v.sol} fill={v.rdef || '#bfdbfe'} fillOpacity="0.8"/>}<path d={v.contour} fill="none" stroke="#111827" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round"/></g></svg>;
+// (dessinée comme sur le dessin : même verre, liquide, robinet, graduations)
+function Vignette({ k, v, taille = 40 }) {
+  const h = v.hauteur || 160, w = h * v.ratio, L = Math.max(w, h) * 1.08 + 6;
+  const e = { t: 'verre', v: k, c: '#111827', e: 2, x: 0, y: 0, w, h, ...(v.int ? { r: v.rdef || '#bfdbfe' } : v.sol ? { r: v.rdef || '#e5e7eb' } : {}) };
+  return <svg viewBox={`${w / 2 - L / 2} ${h / 2 - L / 2} ${L} ${L}`} width={taille} height={taille} aria-hidden="true" dangerouslySetInnerHTML={{ __html: elementSvg(e, 'vg-' + k) }}/>;
 }
 function Pastilles({ liste, val, onChoix, nom }) {
   return <div className="ed-pastilles" role="group" aria-label={nom}>{liste.map(([n, c]) =>
@@ -82,14 +86,14 @@ function Pastilles({ liste, val, onChoix, nom }) {
 function Bibliotheque({ onPoser, actif }) {
   const [q, setQ] = useState('');
   const n = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const liste = Object.entries(VERRERIE).filter(([, v]) => !q.trim() || n(v.nom).includes(n(q.trim())));
+  const liste = Object.entries(VERRERIE).filter(([, v]) => !v.cache && (!q.trim() || n(v.nom).includes(n(q.trim()))));
   return <>
     <input className="ed-recherche" value={q} onChange={e => setQ(e.target.value)} placeholder="Chercher (burette, ballon…)" aria-label="Chercher du matériel"/>
     {CATEGORIES.map(([cat, titre]) => { const l = liste.filter(([, v]) => v.cat === cat); if (!l.length) return null; return (
       <details key={cat} className="ed-cat" open>
         <summary>{titre}</summary>
         <div className="ed-items">{l.map(([k, v]) => <button key={k} type="button" className={'ed-item' + (actif === k ? ' ed-on' : '')} draggable onDragStart={e => { e.dataTransfer.setData('text/plain', 'verre:' + k); e.dataTransfer.effectAllowed = 'copy'; }}
-          onClick={() => onPoser(k)} title={`${v.nom} : cliquer pour l’ajouter, ou le glisser sur le dessin`} data-verre={k}><Vignette v={v}/><span>{v.nom}</span></button>)}</div>
+          onClick={() => onPoser(k)} title={`${v.nom} : cliquer pour l’ajouter, ou le glisser sur le dessin`} data-verre={k}><Vignette k={k} v={v}/><span>{v.nom}</span></button>)}</div>
       </details>); })}
   </>;
 }
@@ -106,9 +110,13 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
   const [temp, setTemp] = useState(null), [cadre, setCadre] = useState(null);
   const [zFit, setZFit] = useState(1), [zUser, setZUser] = useState(1), [aimant, setAimant] = useState(false);
   const [menu, setMenu] = useState(null), [msg, setMsg] = useState(''), [dernier, setDernier] = useState(null), [accroche, setAccroche] = useState(null);
-  const z = zFit * zUser;
+  const z = zFit * zUser, zUserMax = Math.max(3, 3 / zFit);   // jusqu'à 300 % de la taille réelle, même sur un petit écran
+  const plusGrand = v => Math.min(zUserMax, v * 1.25);
+  const [pinceTic, setPinceTic] = useState(0);
+  const pince = useRef(null), dernierTap = useRef(null), zoomRef = useRef({ zFit, zUser, zUserMax });
   const svgRef = useRef(null), zoneRef = useRef(null), glis = useRef(null), elRef = useRef(el), zoneTexte = useRef(null), fichier = useRef(null);
   useLayoutEffect(() => { elRef.current = el; }, [el]);
+  useLayoutEffect(() => { zoomRef.current = { zFit, zUser, zUserMax }; }, [zFit, zUser, zUserMax]);
   const modifie = useRef(false);
 
   useLayoutEffect(() => {   // le dessin tient dans la largeur de sa zone (zoom « Ajuster »)
@@ -152,10 +160,10 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
 
   // ── souris / doigt sur le dessin ──
   const appui = ev => {
-    if (ev.button > 0) return;
+    if (ev.button > 0 || !ev.isPrimary || pince.current) return;   // deuxième doigt : c'est un pincement (zoom), pas un tracé
     if (ecrit) { validerTexte(); return; }
     setMenu(null); setMsg('');
-    const p = point(ev), tol = 6 / z, l = elRef.current;
+    const p = point(ev), tol = (TACTILE ? 12 : 6) / z, l = elRef.current;
     const poignee = ev.target.getAttribute && ev.target.getAttribute('data-poignee');
     try { svgRef.current.setPointerCapture(ev.pointerId); } catch { /* rien */ }
     if (poignee && sel.length) {
@@ -169,6 +177,10 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
     if (outil === 'sel') {
       const i = toucher(l, p.x, p.y, tol);
       if (i < 0) { if (!ev.shiftKey) setSel([]); glis.current = { mode: 'cadre', x0: p.x, y0: p.y, plus: ev.shiftKey ? sel : [] }; setCadre({ x: p.x, y: p.y, w: 0, h: 0 }); return; }
+      if (ev.pointerType === 'touch' && l[i].t === 'texte') {   // double toucher sur un texte : on le réécrit (le double-clic n'existe pas au doigt)
+        const t0 = dernierTap.current; dernierTap.current = { i, t: ev.timeStamp };
+        if (t0 && t0.i === i && ev.timeStamp - t0.t < 400) { setSel([i]); setEcrit({ i, txt: l[i].txt }); return; }
+      }
       let s2 = sel;
       if (ev.shiftKey) s2 = sel.includes(i) ? sel.filter(k => k !== i) : [...sel, i];
       else if (!sel.includes(i)) s2 = [i];
@@ -194,7 +206,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
     else setTemp({ t: outil, ...base, ...(style.r ? { r: style.r } : {}), x: x0, y: y0, w: 0, h: 0 });
   };
   const deplacer = ev => {
-    const g = glis.current; if (!g) return;
+    const g = glis.current; if (!g || !ev.isPrimary) return;
     const p = point(ev), dx = p.x - g.x0, dy = p.y - g.y0, maj = ev.shiftKey;
     if (g.mode === 'creer') {
       setTemp(t => {
@@ -259,7 +271,8 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
       setEl(l => l.map((x, i) => m.get(i) || x));
     }
   };
-  const lacher = () => {
+  const lacher = ev => {
+    if (ev && ev.isPrimary === false) return;
     const g = glis.current; glis.current = null; setAccroche(null); if (!g) return;
     if (g.mode === 'creer') {
       let t = temp; setTemp(null); if (!t) return;
@@ -283,7 +296,39 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
     if (g.mode === 'bouger' && !g.bouge) return;
     memoriser(g.avant);
   };
-  const doubleClic = ev => { const p = point(ev), i = toucher(elRef.current, p.x, p.y, 6 / z); if (i >= 0 && elRef.current[i].t === 'texte') { setSel([i]); setEcrit({ i, txt: elRef.current[i].txt }); } };
+  const doubleClic = ev => { const p = point(ev), i = toucher(elRef.current, p.x, p.y, (TACTILE ? 12 : 6) / z); if (i >= 0 && elRef.current[i].t === 'texte') { setSel([i]); setEcrit({ i, txt: elRef.current[i].txt }); } };
+
+  // ── doigts : un doigt dessine ou déplace (sans faire défiler la page, iPhone compris) ; deux doigts zooment et font glisser la vue ──
+  useEffect(() => {
+    const s = svgRef.current; if (!s) return undefined;
+    const ecart = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const milieu = t => ({ mx: (t[0].clientX + t[1].clientX) / 2, my: (t[0].clientY + t[1].clientY) / 2 });
+    const debut = ev => {
+      ev.preventDefault();
+      if (ev.touches.length < 2) return;
+      const g = glis.current; glis.current = null;   // le geste d'un doigt commencé est annulé
+      if (g && g.avant && g.mode !== 'creer' && g.mode !== 'cadre' && (g.mode !== 'bouger' || g.bouge)) setEl(g.avant);
+      setTemp(null); setCadre(null); setAccroche(null);
+      const { zFit: zf, zUser: zu } = zoomRef.current, m = milieu(ev.touches), r = s.getBoundingClientRect(), zt = zf * zu;
+      pince.current = { d0: ecart(ev.touches), zu0: zu, wx: (m.mx - r.left) / zt, wy: (m.my - r.top) / zt, ...m };
+    };
+    const bouge = ev => {
+      ev.preventDefault();
+      const P = pince.current; if (!P || ev.touches.length < 2) return;
+      Object.assign(P, milieu(ev.touches));
+      const { zUserMax: zm } = zoomRef.current;
+      setZUser(Math.min(zm, Math.max(0.5, P.zu0 * ecart(ev.touches) / P.d0))); setPinceTic(t => t + 1);
+    };
+    const fin = ev => { if (ev.touches.length < 2) pince.current = null; };
+    s.addEventListener('touchstart', debut, { passive: false }); s.addEventListener('touchmove', bouge, { passive: false });
+    s.addEventListener('touchend', fin); s.addEventListener('touchcancel', fin);
+    return () => { s.removeEventListener('touchstart', debut); s.removeEventListener('touchmove', bouge); s.removeEventListener('touchend', fin); s.removeEventListener('touchcancel', fin); };
+  }, []);
+  useLayoutEffect(() => {   // pendant le pincement, le point du dessin pris entre les doigts reste sous les doigts
+    const P = pince.current, zo = zoneRef.current, s = svgRef.current; if (!P || !zo || !s) return;
+    const r = s.getBoundingClientRect();
+    zo.scrollLeft += r.left + P.wx * z - P.mx; zo.scrollTop += r.top + P.wy * z - P.my;
+  }, [z, pinceTic]);
 
   // ── texte ──
   const validerTexte = useCallback(() => {
@@ -355,7 +400,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
       if (ctrl && k === 'y') { ev.preventDefault(); retablir(); return; }
       if (ctrl && k === 'd') { ev.preventDefault(); dupliquer(); return; }
       if (ctrl && k === 'a') { ev.preventDefault(); setOutil('sel'); setSel(el.map((_, i) => i)); return; }
-      if (ctrl && (k === '+' || k === '=')) { ev.preventDefault(); setZUser(v => Math.min(3, v * 1.25)); return; }
+      if (ctrl && (k === '+' || k === '=')) { ev.preventDefault(); setZUser(plusGrand); return; }
       if (ctrl && k === '-') { ev.preventDefault(); setZUser(v => Math.max(0.5, v / 1.25)); return; }
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && sel.length) { ev.preventDefault(); supprimer(); return; }
       if (k === 'r' && !ctrl && sel.length) { ev.preventDefault(); tournerSel(ev.shiftKey ? -15 : 15); return; }
@@ -378,7 +423,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
   const fermer = () => { if (modifie.current && !window.confirm('Fermer sans enregistrer le dessin ? Les modifications seront perdues.')) return; onAnnuler(); };
 
   // ── sélection affichée ──
-  const hs = 9 / z;
+  const hs = (TACTILE ? 18 : 9) / z;
   const curseur = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize', p1: 'move', p2: 'move', q: 'move', rot: 'grab' };
   let contour = null, poignees = null, attache = null;
   if (choisis.length && !ecrit) {
@@ -388,12 +433,12 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
       const b = boite(choisi), cx = b.x + b.w / 2, cy = b.y + b.h / 2, T = (x, y) => tourner(x, y, cx, cy, choisi.rot);
       contour = [T(b.x, b.y), T(b.x + b.w, b.y), T(b.x + b.w, b.y + b.h), T(b.x, b.y + b.h)].map(c => c.join(',')).join(' ');
       poignees = choisi.t === 'texte' ? [] : [['nw', b.x, b.y], ['n', cx, b.y], ['ne', b.x + b.w, b.y], ['e', b.x + b.w, cy], ['se', b.x + b.w, b.y + b.h], ['s', cx, b.y + b.h], ['sw', b.x, b.y + b.h], ['w', b.x, cy]].map(([k, x, y]) => [k, ...T(x, y)]);
-      poignees.push(['rot', ...T(cx, b.y - 26 / z)]); attache = T(cx, b.y);
+      poignees.push(['rot', ...T(cx, b.y - (TACTILE ? 40 : 26) / z)]); attache = T(cx, b.y);
     } else {
       const b = boiteGroupe(choisis);
       contour = `${b.x},${b.y} ${b.x + b.w},${b.y} ${b.x + b.w},${b.y + b.h} ${b.x},${b.y + b.h}`;
       poignees = choisi && choisi.t === 'texte' ? [] : [['nw', b.x, b.y], ['n', b.x + b.w / 2, b.y], ['ne', b.x + b.w, b.y], ['e', b.x + b.w, b.y + b.h / 2], ['se', b.x + b.w, b.y + b.h], ['s', b.x + b.w / 2, b.y + b.h], ['sw', b.x, b.y + b.h], ['w', b.x, b.y + b.h / 2]];
-      if (choisi && ROTATIFS.includes(choisi.t)) { poignees.push(['rot', b.x + b.w / 2, b.y - 26 / z]); attache = [b.x + b.w / 2, b.y]; }
+      if (choisi && ROTATIFS.includes(choisi.t)) { poignees.push(['rot', b.x + b.w / 2, b.y - (TACTILE ? 40 : 26) / z]); attache = [b.x + b.w / 2, b.y]; }
     }
   }
   const ecritEl = ecrit ? el[ecrit.i] : null;
@@ -474,7 +519,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
           <span className="ed-sep"/>
           <button type="button" className="ed-bt" onClick={() => setZUser(v => Math.max(0.5, v / 1.25))} title="Zoom arrière (Ctrl+−)" aria-label="Zoom arrière">−</button>
           <button type="button" className="ed-bt ed-bt-txt" onClick={() => setZUser(1)} title="Ajuster le dessin à la fenêtre">{Math.round(z * 100)} %</button>
-          <button type="button" className="ed-bt" onClick={() => setZUser(v => Math.min(3, v * 1.25))} title="Zoom avant (Ctrl++)" aria-label="Zoom avant">+</button>
+          <button type="button" className="ed-bt" onClick={() => setZUser(plusGrand)} title="Zoom avant (Ctrl++)" aria-label="Zoom avant">+</button>
           <button type="button" className={'ed-bt ed-bt-txt' + (aimant ? ' ed-on' : '')} aria-pressed={aimant} onClick={() => setAimant(a => !a)} title="Aimanter à la grille : les éléments se placent sur les points de la grille (alignements faciles)">Grille aimantée</button>
         </div>
         {msg && <div className="ed-msg" role="alert"><Pic n="warn"/> {msg}</div>}
@@ -486,7 +531,7 @@ export default function EditeurDessin({ initial, onValider, onAnnuler }) {
                 onPointerDown={appui} onMouseDown={e => e.preventDefault()} onPointerMove={deplacer} onPointerUp={lacher} onPointerCancel={lacher} onDoubleClick={doubleClic}>
                 <defs><pattern id="ed-grille" width={GRILLE * 2} height={GRILLE * 2} patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill={aimant ? '#94a3b8' : '#cbd5e1'}/></pattern></defs>
                 <rect width={taille.w} height={taille.h} fill="url(#ed-grille)"/>
-                {el.map((x, i) => (ecrit && ecrit.i === i ? null : <g key={i} dangerouslySetInnerHTML={{ __html: elementSvg(x, i) }}/>))}
+                {el.map((x, i) => (ecrit && ecrit.i === i ? null : <ElementDessin key={i} x={x} i={i}/>))}
                 {temp && (temp.t !== 'trait' || temp.pts.length >= 4) && <g dangerouslySetInnerHTML={{ __html: elementSvg(temp.t === 'trait' ? temp : { ...temp, w: Math.max(1, temp.w || 1), h: Math.max(1, temp.h || 1) }, 999) }}/>}
                 {choisis.length > 1 && choisis.map((e, j) => { const b = boiteVue(e); return <rect key={j} x={b.x - 2 / z} y={b.y - 2 / z} width={b.w + 4 / z} height={b.h + 4 / z} fill="none" stroke="#93c5fd" strokeWidth={1 / z} pointerEvents="none"/>; })}
                 {contour && <polygon points={contour} fill="none" stroke="#1a73e8" strokeWidth={1 / z} strokeDasharray={`${4 / z} ${3 / z}`} pointerEvents="none"/>}
