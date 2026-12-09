@@ -118,11 +118,11 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
       <button className="tb-onglet tb-onglet-plus" onClick={surOnglet.ajouter} aria-label="Ajouter un onglet" title="Ajouter un onglet"><Pic n="plus"/></button>
     </div>
     <div className="tb-onglets-actions">
-      <button onClick={surOnglet.renommer} className="tb-pb" title="Renommer l’onglet affiché"><Pic n="pencil"/>Renommer</button>
-      <button onClick={surOnglet.dupliquer} className="tb-pb" title="Dupliquer l’onglet affiché"><Pic n="cards"/>Dupliquer</button>
+      <button onClick={surOnglet.renommer} className="tb-pb" title="Renommer l’onglet affiché" aria-label="Renommer l’onglet"><Pic n="pencil"/><span className="tb-lib">Renommer</span></button>
+      <button onClick={surOnglet.dupliquer} className="tb-pb" title="Dupliquer l’onglet affiché" aria-label="Dupliquer l’onglet"><Pic n="cards"/><span className="tb-lib">Dupliquer</span></button>
       <button onClick={() => surOnglet.deplacer(-1)} disabled={cl.ordre[0] === actifId} className="tb-pb" aria-label="Déplacer l’onglet à gauche" title="Déplacer à gauche"><Pic n="chevron" style={{ transform: 'rotate(90deg)', margin: 0 }}/></button>
       <button onClick={() => surOnglet.deplacer(1)} disabled={cl.ordre[cl.ordre.length - 1] === actifId} className="tb-pb" aria-label="Déplacer l’onglet à droite" title="Déplacer à droite"><Pic n="chevron" style={{ transform: 'rotate(-90deg)', margin: 0 }}/></button>
-      <button onClick={surOnglet.supprimer} disabled={cl.ordre.length <= 1} className="tb-pb tb-pb-rouge" title="Supprimer l’onglet affiché"><Pic n="trash"/>Supprimer</button>
+      <button onClick={surOnglet.supprimer} disabled={cl.ordre.length <= 1} className="tb-pb tb-pb-rouge" title="Supprimer l’onglet affiché" aria-label="Supprimer l’onglet"><Pic n="trash"/><span className="tb-lib">Supprimer</span></button>
     </div>
     {msgOnglet && <div className="tb-avert" role="alert" onClick={() => setMsgOnglet('')}><Pic n="warn"/>{msgOnglet}</div>}
   </div>;
@@ -567,7 +567,21 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     for (let l = p.l1; l <= p.l2; l++) { const r = []; for (let c = p.c1; c <= p.c2; c++) { const a = adresse(c, l); r.push(res[a] ? texteDe(a, res[a]) : ''); } rows.push(r); }
     let ent = rows.length > 1;
     for (let c = p.c1; c <= p.c2; c++) { const a = adresse(c, p.l1); if (brut(c, p.l1) === '' || typeof res[a]?.v === 'number' || res[a]?.e) ent = false; }
-    return { rows, ent };
+    // mise en forme reprise dans le compte rendu : gras, italique, souligné, couleurs des cases ; alignement d'une colonne quand toutes ses cases remplies ont le même
+    const st = {}, al = [];
+    for (let l = p.l1; l <= p.l2; l++) for (let c = p.c1; c <= p.c2; c++) {
+      const f = formats[adresse(c, l)]; if (!f) continue;
+      const x = {}; if (f.b) x.b = 1; if (f.i) x.i = 1; if (f.u) x.u = 1; if (f.fg) x.fg = f.fg; if (f.bg) x.bg = f.bg;
+      if (Object.keys(x).length) st[`${l - p.l1},${c - p.c1}`] = x;
+    }
+    for (let c = p.c1; c <= p.c2; c++) {
+      const vus = new Set();
+      for (let l = p.l1 + (ent ? 1 : 0); l <= p.l2; l++) if (brut(c, l) !== '') vus.add((formats[adresse(c, l)] || {}).al || '');
+      al.push(vus.size === 1 ? [...vus][0] || 'c' : 'c');
+    }
+    const r = { rows, ent, ca: al.join('') };
+    if (Object.keys(st).length) r.st = st;
+    return r;
   };
   const cr = useCompteRendu();
   const versRapport = () => {
@@ -576,10 +590,10 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     const p = zoneUtile();
     if (!p) { setMsg(cr ? 'Le tableau est vide : il n’y a rien à ajouter au compte rendu.' : 'Le tableau est vide : il n’y a rien à envoyer au compte rendu.'); return; }
     if ((p.l2 - p.l1 + 1) > 60 || (p.c2 - p.c1 + 1) > 12) { setMsg('Un tableau inséré dans le texte est limité à 60 lignes et 12 colonnes : sélectionnez une zone plus petite.'); return; }
-    const { rows, ent } = lignesZone(p), z = `${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)}`;
+    const t = lignesZone(p), { rows, ent } = t, z = `${adresse(p.c1, p.l1)}:${adresse(p.c2, p.l2)}`;
     const nom = ent ? `Tableau : ${rows[0].filter(Boolean).join(', ')}` : `Tableau ${z}`;
-    if (cr) { setMsg(''); cr.ajouter({ f: { k: 'tab', rows, ent }, src: { s: ongletId, z, e: empreinte(JSON.stringify(rows)) }, nom }); return; }
-    const q = deposerFigure({ k: 'tab', rows, ent }, `Tableau ${z}`);
+    if (cr) { setMsg(''); cr.ajouter({ f: { k: 'tab', ...t }, src: { s: ongletId, z, e: empreinte(JSON.stringify(rows)) }, nom }); return; }
+    const q = deposerFigure({ k: 'tab', ...t }, `Tableau ${z}`);
     if (!q.ok) { setMsg(q.raison === 'vide' ? 'La zone sélectionnée est vide.' : 'Impossible de garder le tableau pour le compte rendu (stockage du navigateur indisponible).'); return; }
     setMsg(''); setNote('');
     demanderInsertionAuto(q.id); if (ouvrirOnglet('texte', null)) effacerInsertionAuto();   // le traitement de texte s'ouvre (nouvel onglet, qui a reçu la demande) et pose le tableau à la fin du document
@@ -708,7 +722,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         const m = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(src.z); if (!m) return null;
         const p = { c1: indiceColonne(m[1]), l1: Number(m[2]) - 1, c2: indiceColonne(m[3]), l2: Number(m[4]) - 1 };
         const t = lignesZone(p);
-        return { e: empreinte(JSON.stringify(t.rows)), fabriquer: () => ({ k: 'tab', rows: t.rows, ent: t.ent }) };
+        return { e: empreinte(JSON.stringify(t.rows)), fabriquer: () => ({ k: 'tab', ...t }) };
       }
       if (src.g) {
         const g = graphiques.find(x => x.id === src.g); if (!g) return { absent: true };
@@ -849,6 +863,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   return (
     <div className={'gr-racine tb-racine' + (plein ? ' tb-plein' + (sansOutils ? ' tb-sansoutils' : '') : '')} style={{ ...cardStyle, textAlign: 'left' }}>
       <div className="mo-entete">{entete}</div>
+      <div className="mo-barres">
       <div className="tb-menus" role="menubar" aria-label="Menus du tableur">
         <Menu nom="Fichier" icone="📁" aide="Importer, exporter, imprimer">
           <Item ic="📂" t={occupeImport ? 'Lecture du fichier…' : 'Importer un fichier (Excel, LibreOffice, CSV)…'} off={occupeImport} onClick={() => fichierRef.current && fichierRef.current.click()}/>
@@ -887,34 +902,9 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           <Titre t="Largeur des colonnes sélectionnées"/>
           {[['Étroite', 60], ['Normale', 0], ['Large', 160], ['Très large', 240]].map(([t, v]) => <Item key={t} ic="↔" t={t} onClick={() => poserLargeur(colsSelection(), v)}/>)}
         </Menu>
-        <span className="tb-espace"/>
         {(plein || docOnglet) && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt></>}
-        <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Travailler en grand écran, sans rien d’autre (Échap pour revenir)'}><Pic n={plein ? 'shrink' : 'expand'}/> <span className="tb-lib">{plein ? 'Quitter' : 'Plein écran'}</span></button>
-        <ControleZoom zoom={zoom}/>
-        <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>
-        {tactile && <button type="button" className={'tb-action' + (modeZone ? ' tb-action-on' : '')} aria-pressed={modeZone} onClick={() => setModeZone(m => !m)} data-etendre-selection title="Pour sélectionner plusieurs cases au doigt : touchez la première case, activez ce bouton, puis touchez la dernière case"><Pic n="table"/> <span className="tb-lib">{modeZone ? 'Touchez la dernière case' : 'Étendre la sélection'}</span></button>}
-        {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter le graphique sélectionné, ou la zone sélectionnée (ou tout le tableau), à mon compte rendu, sans quitter le tableur"/>
-          : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre l’outil Texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Au compte rendu</span></button>}
-        <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
       </div>
-      {aide && <div className="gr-aide">
-        <p><strong>Saisir</strong> : cliquez sur une cellule et tapez (Entrée valide et descend, Tab va à droite, Échap annule, F2 modifie). Une cellule qui commence par <code>=</code> est une formule : <code>=A1*B1</code>, <code>=(A2-A3)/A3</code>. En écrivant une formule, un clic sur une autre cellule en insère l’adresse.</p>
-        <p><strong>Fonctions</strong> (arguments séparés par <code>;</code>) : {NOMS_FONCTIONS.map(n => n.toLowerCase() === 'pi' ? 'PI()' : n).join(', ')}. Plages : <code>=SOMME(B2:B9)</code>. Les noms anglais d’Excel (SUM, AVERAGE, STDEV, SLOPE…) fonctionnent aussi.</p>
-        <p><strong>Conditions et textes</strong> : <code>=SI(B2&gt;=10;"reçu";"à revoir")</code>, comparaisons <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>, textes entre guillemets, <code>&amp;</code> pour coller des textes (<code>="Moyenne : "&amp;C10</code>), <code>NB.SI</code>, <code>SOMME.SI</code>, <code>SIERREUR</code>. Le bouton « ƒx Fonctions » liste toutes les fonctions avec leur explication. <strong>Trier</strong> déplace les lignes entières d’une zone ; <strong>Figer la 1re ligne</strong> garde les en-têtes visibles ; la largeur d’une colonne se règle en tirant le bord de son en-tête (ou par le menu « Largeur de colonne »).</p>
-        <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis menu « Données › Recopier vers le bas » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection, vers le bas, le haut, la droite ou la gauche. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
-        <p><strong>Importer un fichier</strong> : menu « Fichier › Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris. Si le fichier a plusieurs onglets, ils sont tous importés (au choix : en remplacement du classeur, ou ajoutés à la suite).</p>
-        <p><strong>Onglets</strong> : sous la feuille, un onglet par feuille (12 au plus) ; boutons pour ajouter, renommer, dupliquer, déplacer, supprimer. Une formule peut citer un autre onglet : <code>=Mesures!B2</code>, <code>=SOMME('Mes données'!A1:A9)</code> (à taper : le clic sur une cellule n’insère que les cellules de l’onglet affiché). Renommer un onglet met à jour les formules ; supprimer un onglet donne <code>#REF!</code> aux formules qui le citaient. L’impression imprime tous les onglets ; le CSV exporte l’onglet affiché ; « Charger un exemple » et « Vider cet onglet » ne touchent que l’onglet affiché.</p>
-        <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV. Dans la feuille, les formules sont recopiées (et décalées) ; collées ailleurs (dans une simulation, un traitement de texte…), ce sont les <strong>valeurs calculées</strong>. Ctrl+Maj+V : collage spécial « valeurs seules » dans la feuille.</p>
-        <p><strong>Clic droit</strong> sur une cellule : couper, copier, coller, collage spécial, insérer ou supprimer des lignes et des colonnes (autant que la sélection en compte ; les formules suivent). Raccourcis : Ctrl+Alt+= insère des lignes, Ctrl+Alt+− les supprime, Ctrl+E centre, Ctrl+Maj+L / Ctrl+Maj+R alignent à gauche / à droite, Ctrl+Espace sélectionne la colonne, Maj+Espace la ligne.</p>
-        <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
-        <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
-        <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, retour à la ligne (↵), fusion de cellules (⊞ : sélectionnez plusieurs cellules voisines ; recliquez pour séparer ; seul le contenu de la première cellule est gardé), couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
-        <p><strong>Compte rendu</strong> : sélectionnez une zone puis bouton « Au compte rendu » ; dans l’outil Texte, « Tableau / graphique » l’insère dans le document (même appareil). Limite : 60 lignes × 12 colonnes.</p>
-        <p><strong>Graphique</strong> : sélectionnez vos colonnes (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis bouton « Graphique ». Pour des colonnes qui ne se touchent pas, cliquez sur la lettre de la première colonne puis, en gardant la touche Ctrl enfoncée, sur celles des autres (la première sert d’abscisse). Le graphique se pose sur la feuille : déplacez-le, agrandissez-le par ses poignées ; double-clic pour le modifier. L’onglet « Modéliser » de l’éditeur ajuste des modèles (droites, exponentielles…) et donne l’intersection de deux droites (dosage conductimétrique).</p>
-        <p><strong>Tout sur un écran</strong> (ordinateur) : quand vous modifiez un graphique, il s’affiche en grand à côté du tableau, avec ses réglages dessous (« Graphique à côté du tableau » ; « Sur la feuille » pour le laisser posé). Le Plein écran donne encore plus de place. Dans « 3 · Modèle », limitez le modèle à une partie des points (début, fin) ; « Écarts au modèle » trace les <strong>résidus</strong>. <strong>Barres d’incertitude</strong> : dans « 1 · Données », choisissez la colonne des incertitudes de la première grandeur.</p>
-        <p><strong>Grandeur calculée</strong> (menu Insertion) : dérivée, dérivée seconde, intégrale, somme cumulée, lissages (moyenne glissante, médiane glissante, Savitzky-Golay), écart à la moyenne, 1/y, ln, log. Le tableur crée une nouvelle colonne de formules, lisibles cellule par cellule ; les hypothèses de chaque calcul sont écrites dans le panneau.</p>
-      </div>}
       <div className="tb-format" role="toolbar" aria-label="Mise en forme" onMouseDown={ev => { if (!['SELECT', 'INPUT'].includes(ev.target.tagName)) ev.preventDefault(); }}>
         <Bt titre="Gras (Ctrl+B)" on={() => basculer('b')} actif={!!formatActif('b')} style={{ fontWeight: 900 }}>G</Bt>
         <Bt titre="Italique (Ctrl+I)" on={() => basculer('i')} actif={!!formatActif('i')} style={{ fontStyle: 'italic', fontFamily: 'serif' }}>I</Bt>
@@ -943,6 +933,34 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <Bt titre="Mettre en tableau : bordures partout, première ligne en gras sur fond bleu" on={enTableau}><Pic n="table"/> Tableau</Bt>
         <Bt titre="Effacer la mise en forme de la sélection (le contenu reste)" on={effacerFormat}><Pic n="x"/> Format</Bt>
       </div>
+      <span className="mo-saut" aria-hidden="true"/>
+      <div className="mo-droite">
+        <button type="button" className="tb-action" onClick={insererGraphique} title="Insérer un graphique à partir des cellules sélectionnées (en-têtes compris)"><Pic n="chartup"/> <span className="tb-lib">Graphique</span></button>
+        {tactile && <button type="button" className={'tb-action' + (modeZone ? ' tb-action-on' : '')} aria-pressed={modeZone} onClick={() => setModeZone(m => !m)} data-etendre-selection title="Pour sélectionner plusieurs cases au doigt : touchez la première case, activez ce bouton, puis touchez la dernière case"><Pic n="table"/> <span className="tb-lib">{modeZone ? 'Touchez la dernière case' : 'Étendre la sélection'}</span></button>}
+        {cr ? <BoutonsCompteRendu onAjouter={versRapport} titre="Ajouter le graphique sélectionné, ou la zone sélectionnée (ou tout le tableau), à mon compte rendu, sans quitter le tableur"/>
+          : <button type="button" className="tb-action tb-action2" onClick={versRapport} title="Ouvre l’outil Texte et y place le tableau (ou la zone sélectionnée)"><Pic n="file"/> <span className="tb-lib">Au compte rendu</span></button>}
+        <ControleZoom zoom={zoom}/>
+        <button type="button" className="tb-bt tb-plein-btn" onClick={basculerPlein} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Plein écran : travailler en grand, sans rien d’autre (Échap pour revenir)'} aria-label={plein ? 'Quitter le plein écran' : 'Plein écran'}><Pic n={plein ? 'shrink' : 'expand'}/></button>
+        <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du tableur" aria-label="Aide">?</button>
+      </div>
+      </div>
+      {aide && <div className="gr-aide">
+        <p><strong>Saisir</strong> : cliquez sur une cellule et tapez (Entrée valide et descend, Tab va à droite, Échap annule, F2 modifie). Une cellule qui commence par <code>=</code> est une formule : <code>=A1*B1</code>, <code>=(A2-A3)/A3</code>. En écrivant une formule, un clic sur une autre cellule en insère l’adresse.</p>
+        <p><strong>Fonctions</strong> (arguments séparés par <code>;</code>) : {NOMS_FONCTIONS.map(n => n.toLowerCase() === 'pi' ? 'PI()' : n).join(', ')}. Plages : <code>=SOMME(B2:B9)</code>. Les noms anglais d’Excel (SUM, AVERAGE, STDEV, SLOPE…) fonctionnent aussi.</p>
+        <p><strong>Conditions et textes</strong> : <code>=SI(B2&gt;=10;"reçu";"à revoir")</code>, comparaisons <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>, textes entre guillemets, <code>&amp;</code> pour coller des textes (<code>="Moyenne : "&amp;C10</code>), <code>NB.SI</code>, <code>SOMME.SI</code>, <code>SIERREUR</code>. Le bouton « ƒx Fonctions » liste toutes les fonctions avec leur explication. <strong>Trier</strong> déplace les lignes entières d’une zone ; <strong>Figer la 1re ligne</strong> garde les en-têtes visibles ; la largeur d’une colonne se règle en tirant le bord de son en-tête (ou par le menu « Largeur de colonne »).</p>
+        <p><strong>Recopier</strong> : sélectionnez la cellule et celles du dessous, puis menu « Données › Recopier vers le bas » (Ctrl+D) ; ou tirez le petit carré en bas à droite de la sélection, vers le bas, le haut, la droite ou la gauche. Les références se décalent (<code>A2</code> devient <code>A3</code>) ; <code>$A$2</code> reste fixe.</p>
+        <p><strong>Importer un fichier</strong> : menu « Fichier › Importer un fichier » (ou glisser le fichier sur la feuille) : Excel (.xlsx), LibreOffice (.ods) ou CSV, depuis l’ordinateur ou depuis votre Drive (le sélecteur de fichiers de l’appareil y donne accès). Pour un Google Sheet : « Fichier › Télécharger › Microsoft Excel (.xlsx) » d’abord. Les formules que le tableur sait calculer sont conservées, les autres deviennent leur valeur ; les graphiques et les images ne sont pas repris. Si le fichier a plusieurs onglets, ils sont tous importés (au choix : en remplacement du classeur, ou ajoutés à la suite).</p>
+        <p><strong>Onglets</strong> : sous la feuille, un onglet par feuille (12 au plus) ; boutons pour ajouter, renommer, dupliquer, déplacer, supprimer. Une formule peut citer un autre onglet : <code>=Mesures!B2</code>, <code>=SOMME('Mes données'!A1:A9)</code> (à taper : le clic sur une cellule n’insère que les cellules de l’onglet affiché). Renommer un onglet met à jour les formules ; supprimer un onglet donne <code>#REF!</code> aux formules qui le citaient. L’impression imprime tous les onglets ; le CSV exporte l’onglet affiché ; « Charger un exemple » et « Vider cet onglet » ne touchent que l’onglet affiché.</p>
+        <p><strong>Copier-coller</strong> : Ctrl+C / Ctrl+V entre cellules, ou depuis Excel, LibreOffice, Google Sheets, un fichier CSV. Dans la feuille, les formules sont recopiées (et décalées) ; collées ailleurs (dans une simulation, un traitement de texte…), ce sont les <strong>valeurs calculées</strong>. Ctrl+Maj+V : collage spécial « valeurs seules » dans la feuille.</p>
+        <p><strong>Clic droit</strong> sur une cellule : couper, copier, coller, collage spécial, insérer ou supprimer des lignes et des colonnes (autant que la sélection en compte ; les formules suivent). Raccourcis : Ctrl+Alt+= insère des lignes, Ctrl+Alt+− les supprime, Ctrl+E centre, Ctrl+Maj+L / Ctrl+Maj+R alignent à gauche / à droite, Ctrl+Espace sélectionne la colonne, Maj+Espace la ligne.</p>
+        <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
+        <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
+        <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, retour à la ligne (↵), fusion de cellules (⊞ : sélectionnez plusieurs cellules voisines ; recliquez pour séparer ; seul le contenu de la première cellule est gardé), couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
+        <p><strong>Compte rendu</strong> : sélectionnez une zone puis bouton « Au compte rendu » ; dans l’outil Texte, « Tableau / graphique » l’insère dans le document (même appareil). Limite : 60 lignes × 12 colonnes.</p>
+        <p><strong>Graphique</strong> : sélectionnez vos colonnes (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis bouton « Graphique ». Pour des colonnes qui ne se touchent pas, cliquez sur la lettre de la première colonne puis, en gardant la touche Ctrl enfoncée, sur celles des autres (la première sert d’abscisse). Le graphique se pose sur la feuille : déplacez-le, agrandissez-le par ses poignées ; double-clic pour le modifier. L’onglet « Modéliser » de l’éditeur ajuste des modèles (droites, exponentielles…) et donne l’intersection de deux droites (dosage conductimétrique).</p>
+        <p><strong>Tout sur un écran</strong> (ordinateur) : quand vous modifiez un graphique, il s’affiche en grand à côté du tableau, avec ses réglages dessous (« Graphique à côté du tableau » ; « Sur la feuille » pour le laisser posé). Le Plein écran donne encore plus de place. Dans « 3 · Modèle », limitez le modèle à une partie des points (début, fin) ; « Écarts au modèle » trace les <strong>résidus</strong>. <strong>Barres d’incertitude</strong> : dans « 1 · Données », choisissez la colonne des incertitudes de la première grandeur.</p>
+        <p><strong>Grandeur calculée</strong> (menu Insertion) : dérivée, dérivée seconde, intégrale, somme cumulée, lissages (moyenne glissante, médiane glissante, Savitzky-Golay), écart à la moyenne, 1/y, ln, log. Le tableur crée une nouvelle colonne de formules, lisibles cellule par cellule ; les hypothèses de chaque calcul sont écrites dans le panneau.</p>
+      </div>}
       <div className="tb-ancre"><aside ref={lateralRef} className={'tb-lateral' + (panneau || gEdite || toast ? ' tb-lateral-ouvert' : '') + (enChoix ? ' tb-lateral-choix' : '') + (gEdite && !panneau ? ' tb-lateral-large' : '') + (docke ? ' tb-lateral-analyse' : '')} aria-label="Panneau latéral" style={larg ? { width: larg, minWidth: 0 } : undefined}>
         {((gEdite && !panneau) || outilLarge) && <div className="tb-lat-poignee" onPointerDown={tirerPanneau} onDoubleClick={() => { setLarg(null); try { window.localStorage.removeItem(cleLarg); } catch { /* rien */ } }}
           role="separator" aria-orientation="vertical" aria-label="Largeur du panneau" title="Tirer pour élargir ou rétrécir le panneau (double-clic : largeur par défaut)"/>}
