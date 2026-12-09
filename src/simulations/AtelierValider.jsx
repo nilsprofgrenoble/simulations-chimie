@@ -92,7 +92,7 @@ function etapesDe(fam, it) {
       expl: 'On additionne les carrés des deux incertitudes puis on prend la racine carrée.', aide: 'Élève u₁ et u₂ au carré, additionne, puis touche √ sur la calculatrice.' }] : []),
     { id: 'verdict', type: 'qcm', fixe: true, titre: 'Comparer à 2·u', q: it.uc != null ? 'Compare l’écart à 2·u_c. Les deux valeurs sont-elles compatibles ?' : 'Compare l’écart à 2·u. La mesure est-elle compatible avec la référence ?',
       o: [['Compatible', it.compatible, it.expl], ['Non compatible', !it.compatible, it.expl]],
-      aide: 'Règle : écart ≤ 2·u ⇒ compatible ; écart > 2·u ⇒ non compatible. Calcule d’abord 2·u.' },
+      aide: 'Règle : écart ≤ 2·u ⇒ compatible ; écart > 2·u ⇒ non compatible. Calcule d’abord 2·u. (Même règle que le quotient |x − x_ref| / u comparé à 2, comme dans les sujets de bac.)' },
     { id: 'conclusion', type: 'qcm', titre: it.compatible ? 'Conclure' : 'Chercher une cause', q: it.q4, o: it.options,
       aide: it.compatible ? 'Compatible ne veut pas dire « identique » ni « démontré ».' : 'Regarde le sens de l’écart (mesure plus grande ou plus petite que la référence) : l’explication doit aller dans le même sens.' },
   ];
