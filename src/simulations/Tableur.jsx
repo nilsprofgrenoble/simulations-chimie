@@ -33,7 +33,8 @@ import { CadreDevoir } from "./DevoirsClasse";
 import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
 import { useCompteRendu } from "./compteRenduContexte";
 import { empreinte, compacterSvg } from "../compteRendu";
-import { BarreHistorique, usePlaceDocument } from "../HistoriqueBarre";
+import { BarreHistorique, usePlaceDocument, usePlaceMenus } from "../HistoriqueBarre";
+import { createPortal } from "react-dom";
 import "./Grapheur.css";
 import "./Tableur.css";
 import { Emo, Pic } from '../Pictos';
@@ -896,10 +897,8 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const rSel = res[adresse(sel.c, sel.l)];
   const selTexte = plage.c1 === plage.c2 && plage.l1 === plage.l2 ? adresse(sel.c, sel.l) : `${adresse(plage.c1, plage.l1)}:${adresse(plage.c2, plage.l2)}`;
 
-  return (
-    <div className={'gr-racine tb-racine' + (plein ? ' tb-plein' + (sansOutils ? ' tb-sansoutils' : '') : '')} style={{ ...cardStyle, textAlign: 'left' }}>
-      <div className="mo-entete">{entete}</div>
-      <div className="mo-barres">
+  const menusPlace = usePlaceMenus();
+  const menus = (
       <div className="tb-menus" role="menubar" aria-label="Menus du tableur">
         <Menu nom="Fichier" icone="📁" aide="Importer, exporter, imprimer">
           <Item ic="📂" t={occupeImport ? 'Lecture du fichier…' : 'Importer un fichier (Excel, LibreOffice, CSV)…'} off={occupeImport} onClick={() => fichierRef.current && fichierRef.current.click()}/>
@@ -941,6 +940,12 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         {(plein || docOnglet) && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt></>}
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
       </div>
+  );
+  return (
+    <div className={'gr-racine tb-racine' + (plein ? ' tb-plein' + (sansOutils ? ' tb-sansoutils' : '') : '')} style={{ ...cardStyle, textAlign: 'left' }}>
+      <div className="mo-entete">{entete}</div>
+      <div className="mo-barres">
+      {menusPlace ? createPortal(menus, menusPlace) : menus}
       <div className="tb-format" role="toolbar" aria-label="Mise en forme" onMouseDown={ev => { if (!['SELECT', 'INPUT'].includes(ev.target.tagName)) ev.preventDefault(); }}>
         <Bt titre="Gras (Ctrl+B)" on={() => basculer('b')} actif={!!formatActif('b')} style={{ fontWeight: 900 }}>G</Bt>
         <Bt titre="Italique (Ctrl+I)" on={() => basculer('i')} actif={!!formatActif('i')} style={{ fontStyle: 'italic', fontFamily: 'serif' }}>I</Bt>

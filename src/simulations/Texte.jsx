@@ -16,7 +16,8 @@ import { mesurerPages, caractere } from "./texteMiseEnPage";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { BandeauMesures, AlerteDonnees } from "./CompteRenduAide";
-import { EtatEnregistrement } from "../HistoriqueBarre";
+import { EtatEnregistrement, usePlaceMenus } from "../HistoriqueBarre";
+import { createPortal } from "react-dom";
 import "./Grapheur.css";
 import "./Texte.css";
 import { Emo, Pic } from '../Pictos';
@@ -56,15 +57,15 @@ const MODELES = {
   ]) },
 };
 const AIDE = [
-  'Dessin (barre « Insérer ») : formes, flèches, texte, crayon et verrerie de laboratoire (bécher, burette…). ✎ ou double-clic sur un dessin pour le reprendre.',
+  'Dessin (menu « Insertion ») : formes, flèches, texte, crayon et verrerie de laboratoire (bécher, burette…). ✎ ou double-clic sur un dessin pour le reprendre.',
   'Coller (Ctrl+V) depuis Word, Google Docs, une page web ou un autre document garde les titres, listes, gras, italique, couleurs et tableaux ; une capture d’écran ou une image copiée est collée comme image. Ctrl+Maj+V colle le texte seul.',
   'Images : tirez le coin bas-droit d’une image pour l’agrandir ou la réduire (double-clic sur ce coin : taille d’origine).',
   'Écrivez directement dans la page. Les raccourcis habituels fonctionnent : Ctrl+B (gras), Ctrl+I (italique), Ctrl+U (souligné), Ctrl+Z (annuler), Ctrl+Y (rétablir).',
   'Pour changer le style d’un paragraphe (titre, liste…), placez le curseur dedans ; pour plusieurs paragraphes, sélectionnez-les.',
-  'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Ω Symboles » insère lettres grecques, flèches, ± × ° et unités courantes.',
+  'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Insertion › Symboles et unités » insère lettres grecques, flèches, ± × ° et unités courantes.',
   'Taille du texte : sélectionnez le texte puis choisissez sa taille (en points ; le texte normal fait 12 pt).',
   'Tableau : tirez le bord d’une colonne pour changer sa largeur (double-clic sur le bord : largeur automatique) ; ✎ ouvre la mise en forme du tableau (taille du texte, alignement des colonnes, gras, couleurs, bordures).',
-  '« ▦ Tableau » crée un tableau simple à saisir ici (✎ pour le modifier ensuite) ; « 🖼 Image » importe une photo ou un schéma (réduit automatiquement) ; la barre « Insérer » (sous la mise en forme) ajoute un tableau, une image, des symboles, ou un graphique / tableau venu du tableur ou du grapheur : dans ces outils, bouton « Au compte rendu » (il ouvre ce document et y place la figure).',
+  'Menu « Insertion » : un graphique ou un tableau préparé dans le tableur (dans le tableur, bouton « Au compte rendu »), un tableau simple à saisir ici (✎ pour le modifier ensuite), une image (photo ou schéma, réduite automatiquement), un dessin, un saut de page, des symboles et unités.',
   'Pas de formules d’équations en deux dimensions (fractions, racines) : écrivez-les en ligne, par exemple (a + b) / c, avec indices et exposants.',
   'Le document est enregistré automatiquement dans votre compte (votre professeur peut le lire). Un document partagé est modifié en direct : si deux personnes écrivent dans le même paragraphe au même moment, la modification la plus récente est gardée ; des paragraphes différents se combinent.',
 ];
@@ -527,10 +528,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const taille = JSON.stringify(doc).length, trop = taille > TAILLE_MAX * 0.9;
   const btn = (actif, c = '#1d4ed8') => stylePetitBouton(!!actif, c);
 
-  return (
-    <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (lecture ? ' tx-lecture' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
-      <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
-      <div className="tx-sticky mo-barres">
+  const menusPlace = usePlaceMenus();
+  const menus = (
       <div className="tb-menus tx-menus" role="menubar" aria-label="Menus du texte" onMouseDown={ev => { if (ev.target.tagName !== 'INPUT') ev.preventDefault(); }}>
         <Menu nom="Fichier" icone="📁" aide="Imprimer, télécharger, modèles de document">
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
@@ -539,13 +538,14 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Titre t="Insérer un modèle de document"/>
           {Object.entries(MODELES).map(([k, m]) => <Item key={k} ic="▤" t={m.nom} onClick={() => inserer(k)}/>)}
         </Menu>
-        <Menu nom="Insertion" icone="➕" aide="Symboles, tableau, image, figures du tableur et du grapheur">
+        <Menu nom="Insertion" icone="➕" aide="Graphique ou tableau du tableur, tableau, image, dessin, saut de page, symboles">
+          <Item ic="📈" t="Graphique ou tableau du tableur" onClick={() => { setOutilIns(null); ouvrirFigures(); }}/>
           <Item ic="Ω" t="Symboles et unités" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))}/>
           <Item ic="▦" t="Tableau à saisir ici" onClick={ouvrirTableau}/>
           <Item ic="🖼" t="Image (photo, schéma)…" onClick={ouvrirImage}/>
           <Item ic="✏" t="Dessin (formes, flèches, verrerie…)" onClick={ouvrirDessin}/>
           <Item ic="⤓" t="Saut de page" kb="Ctrl+Entrée" onClick={insererSaut}/>
-          <Item ic="📎" t="Graphique ou tableau du tableur / grapheur" onClick={ouvrirFigures}/>
+          
         </Menu>
         <Menu nom="Affichage" icone="👁" aide="Plein écran, zoom">
           <Item ic={plein ? '⤡' : '⛶'} t={plein ? 'Quitter le plein écran' : 'Plein écran'} kb="Échap" onClick={() => setPlein(p => !p)}/>
@@ -556,6 +556,12 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         </Menu>
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
       </div>
+  );
+  return (
+    <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (lecture ? ' tx-lecture' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
+      <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
+      <div className="tx-sticky mo-barres">
+      {menusPlace ? createPortal(menus, menusPlace) : menus}
       <div className="mo-barre-format" role="toolbar" aria-label="Mise en forme du texte" onMouseDown={ev => { if (ev.target.tagName !== 'SELECT' && ev.target.tagName !== 'OPTION') ev.preventDefault(); }}>
         <Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt>
         <Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt>
@@ -585,15 +591,6 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Bt titre="Liste numérotée" on={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} actif={barre.t === 'ol'}>1. Liste</Bt>
         <span className="tb-sep"/>
         <Bt titre="Effacer la mise en forme du texte sélectionné" on={toutEffacer}><Pic n="x"/> Format</Bt>
-      </div>
-      <div className="tx-inserer-barre" role="toolbar" aria-label="Insérer dans le document" data-barre-inserer="1" onMouseDown={ev => ev.preventDefault()}>
-        <span className="tx-inserer-titre">Insérer</span>
-        <button type="button" onClick={() => { setOutilIns(null); ouvrirFigures(); }} className={'tx-ins-bt tx-ins-fort' + (panneau ? ' tx-on' : '')} data-ins-figures="1" title="Un graphique ou un tableau préparé dans le tableur"><Pic n="chartup"/> Du tableur</button>
-        <button type="button" onClick={ouvrirTableau} className="tx-ins-bt" title="Un tableau à remplir ici"><Pic n="table"/> Tableau</button>
-        <button type="button" onClick={ouvrirImage} className="tx-ins-bt" title="Une photo ou un schéma de votre appareil"><Pic n="image"/> Image</button>
-        <button type="button" onClick={ouvrirDessin} className="tx-ins-bt" title="Dessiner un schéma : formes, flèches, texte, verrerie de laboratoire" data-ins-dessin><Pic n="pencil"/> Dessin</button>
-        <button type="button" onClick={insererSaut} className="tx-ins-bt" title="Saut de page : la suite du document commencera sur une nouvelle page à l’impression (raccourci : Ctrl+Entrée)" aria-label="Saut de page">⤓</button>
-        <button type="button" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))} className={'tx-ins-bt' + (outilIns === 'symboles' ? ' tx-on' : '')} title="Symboles : lettres grecques, unités, flèches…" aria-label="Symboles">Ω</button>
       </div>
       <span className="mo-saut" aria-hidden="true"/>
       <div className="mo-droite">
