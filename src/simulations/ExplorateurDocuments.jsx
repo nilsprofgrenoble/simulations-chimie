@@ -25,7 +25,7 @@ const dateCourte = iso => {
 const sansAccent = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // Menu contextuel (« ⋮ » ou clic droit) : positionné sur l'écran, fermé au clic à côté, à Échap ou au défilement
-function MenuContexte({ x, y, items, fermer }) {
+export function MenuContexte({ x, y, items, fermer }) {
   const ref = useRef(null), [pos, setPos] = useState({ left: x, top: y }), fermerRef = useRef(fermer);
   useEffect(() => { fermerRef.current = fermer; });
   useEffect(() => {

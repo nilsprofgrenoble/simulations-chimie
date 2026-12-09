@@ -11,6 +11,7 @@ import CodeExo from "../CodeExo";
 import { codeDe } from "../codeDe";
 import { Etiquette, urlActivite } from "./DevoirsTP";
 import { dateHeure } from "../devoirsClasse";
+import { MenuContexte } from "./ExplorateurDocuments";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « DEVOIRS » du suivi professeur : créer un devoir pour la classe choisie (titre, exercices, date limite),
@@ -56,6 +57,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
   const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(preset?.echeance || ''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
   const [theme, setTheme] = useState(preset?.theme || (preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous'));
   const [certains, setCertains] = useState(!!preset?.eleves?.length), [visés, setVisés] = useState(preset?.eleves || []);
+  const [recherDev, setRecherDev] = useState(''), [tri, setTri] = useState('echeance'), [menu, setMenu] = useState(null);
   const [ouvert, setOuvert] = useState(!!preset), [erreur, setErreur] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false), [version, setVersion] = useState(0);
   const items = useMemo(() => catalogueDevoirs(), []);
   const par = useMemo(() => new Map(items.map(i => [i.cle, i])), [items]);
@@ -95,6 +97,18 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
     return <div style={{ ...styleBoite, fontSize: 14 }}><Pic n="pin"/><b>Devoirs</b> : disponibles après avoir exécuté <code>supabase/06-devoirs.sql</code> dans Supabase (SQL Editor → Run). Mode d’emploi dans <code>supabase/LISEZ-MOI.md</code>.</div>;
   }
   const maintenant = new Date();
+  const ouvrirMenu = (e, items) => {
+    e.preventDefault();
+    const r = e.currentTarget.getBoundingClientRect(), clic = e.type === 'contextmenu';
+    setMenu({ x: clic ? e.clientX : Math.max(8, r.right - 230), y: clic ? e.clientY : r.bottom, items });
+  };
+  const itemsTP = (d, brouillon) => [
+    { t: 'Ouvrir', ic: 'external', on: () => ouvrirTP(d.id), cle: 'ouvrir' },
+    sansCorrection && !brouillon && { t: d.sans_correction ? 'Me le rappeler' : 'Ne plus me le rappeler', ic: d.sans_correction ? 'bell' : 'eye', on: () => sansCorrection(d.id, !d.sans_correction), cle: 'rappel' },
+    supprimerTP && '-',
+    supprimerTP && { t: 'Supprimer', ic: 'trash', danger: true, on: () => supprimerTP(d), cle: 'supprimer' },
+  ];
+  const itemsSim = d => [{ t: 'Supprimer', ic: 'trash', danger: true, on: () => supprimer(d), cle: 'supprimer' }];
   const carteTP = d => {
     const brouillon = !d.publie_le, retard = d.echeance && new Date(d.echeance) < maintenant;
     const sa = Array.isArray(d.cles) && d.cles.length && !brouillon ? suiviClasse({ cles: d.cles, cree_le: d.cree_le }, eleves, lignes) : null;   // activités de simulation d'un devoir mixte
@@ -104,16 +118,14 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
       Array.isArray(d.cles) && d.cles.length > 0 ? (sa ? `${sa.termines} / ${sa.effectif} ont fait les ${d.cles.length} activité${d.cles.length > 1 ? 's' : ''}` : `${d.cles.length} activité${d.cles.length > 1 ? 's' : ''} de simulation`) : null,
     ].filter(Boolean);
     return (
-      <div key={`tp${d.id}`} className="dp-rang" data-devoir-tp-prof={d.id}>
+      <div key={`tp${d.id}`} className="dp-rang" data-devoir-tp-prof={d.id} onContextMenu={e => ouvrirMenu(e, itemsTP(d, brouillon))}>
         <div className="dp-haut">
           <b className="dp-titre">{d.titre}</b>
           <Etiquette type="tp" court />
           {d.sans_correction && <span className="dp-sans" data-sans-correction>sans correction</span>}
           <span style={{ flex: 1 }} />
-          {sansCorrection && !brouillon && <button type="button" className="dp-discret" data-bascule-correction={d.id} onClick={() => sansCorrection(d.id, !d.sans_correction)}
-            title={d.sans_correction ? 'Remettre ce devoir dans mes rappels' : 'Ce devoir sert de support : je ne le corrige pas'}>{d.sans_correction ? 'Me le rappeler' : 'Ne plus me le rappeler'}</button>}
-          {supprimerTP && <button type="button" className="dp-discret" data-supprimer-devoir-tp={d.id} onClick={() => supprimerTP(d)} title="Supprimer ce devoir (les copies des élèves restent dans leurs comptes)">Supprimer</button>}
           <button onClick={() => ouvrirTP(d.id)} data-ouvrir-devoir-tp={d.id} className="dp-lien">Ouvrir →</button>
+          <button type="button" className="dp-plus" onClick={e => ouvrirMenu(e, itemsTP(d, brouillon))} aria-label={`Plus d’actions pour ${d.titre}`} title="Plus d’actions" data-plus-devoir={d.id}>⋮</button>
         </div>
         <div className="dp-meta" style={retard && !brouillon && !d.sans_correction ? { color: COULEURS.retard } : undefined}>{infos.join(' · ')}</div>
       </div>);
@@ -124,6 +136,10 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
     ...(filtre !== 'tp' ? (devoirs || []).map(d => ({ nature: 'sim', d })) : []),
     ...(filtre !== 'sim' ? (tp || []).map(d => ({ nature: 'tp', d })) : []),
   ].sort((a, b) => (ech(a) === ech(b) ? 0 : ech(a) < ech(b) ? -1 : 1));
+  const sansAccent = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = sansAccent(recherDev.trim());
+  const affichee = liste.filter(x => !q || sansAccent(x.d.titre).includes(q))
+    .sort(tri === 'titre' ? (a, b) => a.d.titre.localeCompare(b.d.titre, 'fr') : tri === 'recent' ? (a, b) => new Date(b.d.cree_le || 0) - new Date(a.d.cree_le || 0) : () => 0);
   return (
     <div>
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '6px 0' }}><Pic n="ko"/>{erreur}</div>}
@@ -147,6 +163,11 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
         .dp-lien:hover { text-decoration: underline; }
         .dp-discret { background: none; border: 0; padding: 0; color: #64748b; font: 600 12.5px Inter, system-ui, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
         .dp-discret:hover { color: #0c1a2e; }
+        .dp-plus { border: 0; background: transparent; border-radius: 999px; width: 34px; height: 34px; color: #475569; cursor: pointer; font: 700 20px/1 Inter, sans-serif; }
+        .dp-plus:hover { background: rgba(15,23,42,.08); color: #0c1a2e; }
+        .dp-outils { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+        .dp-recherche { flex: 1 1 220px; min-height: 38px; border: 1px solid #cdd9e8; border-radius: 999px; padding: 0 14px; font: 500 14.5px Inter, system-ui, sans-serif; }
+        .dp-tri { min-height: 38px; border: 1px solid #cdd9e8; border-radius: 999px; padding: 0 12px; background: #fff; font: 600 14px Inter, system-ui, sans-serif; color: #0c1a2e; }
         .dp-sans { font-size: 12px; font-weight: 600; color: #64748b; background: #f1f5f9; border-radius: 999px; padding: 1px 9px; }
       `}</style>
       {!simple && <div className="dp-barre">
@@ -238,17 +259,23 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
       </form>}
 
       {devoirs === null && <div style={{ color: KIT.txt2 }}>Chargement…</div>}
+      {devoirs && !simple && liste.length >= 4 && <div className="dp-outils" data-outils-devoirs>
+        <input type="search" value={recherDev} onChange={e => setRecherDev(e.target.value)} placeholder="Chercher un devoir…" aria-label="Chercher un devoir" data-recherche-devoirs className="dp-recherche"/>
+        <select value={tri} onChange={e => setTri(e.target.value)} aria-label="Trier les devoirs" data-tri-devoirs className="dp-tri">
+          <option value="echeance">Date limite proche d’abord</option><option value="recent">Plus récents d’abord</option><option value="titre">Titre (A → Z)</option></select>
+      </div>}
+      {devoirs && q && affichee.length === 0 && liste.length > 0 && <div style={{ ...styleBoite, fontSize: 14 }}>Aucun devoir ne correspond à « {recherDev} ».</div>}
       {devoirs && liste.length === 0 && <div style={{ ...styleBoite, fontSize: 14 }}>{filtre === 'tous' ? 'Aucun devoir pour cette classe pour l’instant.' : 'Aucun devoir de ce type pour cette classe.'}</div>}
-      {liste.map(({ nature, d }) => {
+      {affichee.map(({ nature, d }) => {
         if (nature === 'tp') return carteTP(d);
         const s = suiviClasse(d, eleves, lignes), fin = finEcheance(d.echeance), info = infoEcheance(d.echeance, maintenant, false);
         return (
-          <div key={d.id} className="dp-rang" data-devoir-sim-prof={d.id}>
+          <div key={d.id} className="dp-rang" data-devoir-sim-prof={d.id} onContextMenu={e => ouvrirMenu(e, itemsSim(d))}>
             <div className="dp-haut">
               <b className="dp-titre">{d.titre}{Array.isArray(d.eleves) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · <Pic n="users"/> ciblé : {d.eleves.length} élève{d.eleves.length > 1 ? 's' : ''}</span>}</b>
               <Etiquette type="sim" court />
               <span style={{ flex: 1 }} />
-              <button onClick={() => supprimer(d)} disabled={occupe} className="dp-discret" aria-label={`Supprimer le devoir ${d.titre}`}>Supprimer</button>
+              <button type="button" className="dp-plus" onClick={e => ouvrirMenu(e, itemsSim(d))} disabled={occupe} aria-label={`Plus d’actions pour ${d.titre}`} title="Plus d’actions" data-plus-devoir={d.id}>⋮</button>
             </div>
             <div className="dp-meta"><span style={{ color: COULEURS[info.ton], fontWeight: 700 }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span> · <b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait</div>
             <details style={{ marginTop: 6 }} open={suiviOuvert || undefined} data-suivi-devoir>
@@ -270,5 +297,6 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
             </details>
           </div>);
       })}
+      {menu && <MenuContexte x={menu.x} y={menu.y} items={menu.items} fermer={() => setMenu(null)}/>}
     </div>);
 }
