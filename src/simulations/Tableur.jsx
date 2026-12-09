@@ -38,6 +38,7 @@ import { createPortal } from "react-dom";
 import "./Grapheur.css";
 import "./Tableur.css";
 import { Emo, Pic } from '../Pictos';
+import { useIconeOnglet } from "../iconeOnglet";
 
 // ====================================================
 //  TABLEUR (page 324 : réservé à l'administrateur pour l'instant, menu « Outils »)
@@ -1168,12 +1169,14 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
 function TableurLocal({ eleve, onOuvrir }) {
   const [etat, setEtat] = useEtatPersistant(CLE_OUTIL, vide());
   const statut = useSauvegardePrincipal(etat, eleve, 'tableur');
+  useIconeOnglet('tableur');
   return <TableurCorps etat={etat} setEtat={setEtat} statutSauvegarde={texteEnregistrement(eleve, statut)} entete={eleve ? <>
     <BarreEspaces etatCourant={etat} courant={null} onOuvrir={onOuvrir} outil="tableur"/>
   </> : null}/>;
 }
 function TableurPartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  useIconeOnglet('tableur');
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={vide()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture de la feuille…' : 'Cette feuille n’est pas disponible.'}</div></div>;
