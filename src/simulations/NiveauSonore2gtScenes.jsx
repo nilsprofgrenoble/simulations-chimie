@@ -230,17 +230,17 @@ export function SceneSonometreFictif({ a, r, n, L }) {
     </svg>);
 }
 
-// ---------- scène : l'escalier « + 10 dB = × 10 » (exemple de l'étape 4) ----------
-export function SceneEscalier({ niveaux = [30, 40, 50], facteurs = ['× 1', '× 10', '× 100'] }) {
+// ---------- scène : l'escalier des niveaux (exemple de l'étape 4, qualitatif) ----------
+export function SceneEscalier({ niveaux = [30, 40, 50], facteurs = ['son faible', 'plus intense', 'bien plus intense'] }) {
   const marches = niveaux.map((n, i) => ({ n, f: facteurs[i], x: 36 + i * 140, y: 150 - i * 44, h: 52 + i * 44 }));
   return (
-    <svg viewBox="0 0 480 270" style={stl} role="img" aria-label={`Un escalier de trois marches : ${niveaux.join(', ')} décibels. À chaque marche de plus 10 décibels, l'intensité est multipliée par 10.`}>
-      <text x="240" y="26" textAnchor="middle" fontSize="18" fontWeight="700" fill={COL.encre}>Chaque marche : + 10{NB}dB</text>
+    <svg viewBox="0 0 480 270" style={stl} role="img" aria-label={`Un escalier de trois marches : ${niveaux.join(', ')} décibels. À chaque marche de plus 10 décibels, le son devient bien plus intense.`}>
+      <text x="240" y="26" textAnchor="middle" fontSize="18" fontWeight="700" fill={COL.encre}>Chaque marche : un son bien plus intense</text>
       {marches.map((m, i) => (
         <g key={m.n}>
           <rect x={m.x} y={m.y} width="124" height={m.h} rx="8" fill="#dbeafe" stroke={COL.bleu} strokeWidth="2.5"/>
           <text x={m.x + 62} y={m.y + 34} textAnchor="middle" fontSize="22" fontWeight="700" fill={COL.encre}>{m.n}{NB}dB</text>
-          <text x={m.x + 62} y="228" textAnchor="middle" fontSize="20" fontWeight="700" fill={COL.orange}>{m.f}</text>
+          <text x={m.x + 62} y="228" textAnchor="middle" fontSize="16" fontWeight="700" fill={COL.orange}>{m.f}</text>
           {i > 0 && <text x={m.x - 8} y={m.y - 10} textAnchor="middle" fontSize="16" fontWeight="700" fill={COL.vert}>+ 10{NB}dB</text>}
         </g>))}
       <line x1="26" y1="204" x2="454" y2="204" stroke={COL.gris}/>

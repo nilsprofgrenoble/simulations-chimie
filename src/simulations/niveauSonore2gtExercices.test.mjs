@@ -20,24 +20,18 @@ try {
   let pireTol = 0;
   for (let t = 0; t < 5000; t++) {
     const e = fam.gen(), T = e.questions.map(q => txt(q.q).replace(/[  ]/g, ' '));
-    ok(e.questions.length === 5 && T.every(s => !/_|\^|÷/.test(s) && !/ \/ /.test(s)), 'texte affiché : pas de « _ », « ^ », « ÷ » ni « / »');
+    ok(e.questions.length === 3 && T.every(s => !/_|\^|÷/.test(s) && !/ \/ /.test(s)), 'texte affiché : pas de « _ », « ^ », « ÷ » ni « / »');
     // 1 : écart de niveau
     const m1 = T[0].match(/affiche (\d+) dB près d’un son A.*et (\d+) dB près d’un son B/); ok(m1, T[0]);
     ok(+m1[2] - +m1[1] === e.questions[0].vrai && +m1[2] - +m1[1] >= 20, `q1 : ${T[0]}`);
-    // 2 : facteur
-    const m2 = T[1].match(/A \((\d+) dB\) et B \((\d+) dB\)/); ok(m2 && +m2[1] === +m1[1] && +m2[2] === +m1[2], `q2 : ${T[1]}`);
-    ok(Math.abs(10 ** ((+m2[2] - +m2[1]) / 10) - e.questions[1].vrai) < 1e-6 * e.questions[1].vrai, 'q2 : facteur');
-    // 3 : sources
-    const m3 = T[2].match(/produit (\d+) dB.*place (\d+) machines/); ok(m3, T[2]);
-    ok(Math.abs(+m3[1] + 3 * Math.log2(+m3[2]) - e.questions[2].vrai) < 1e-9, `q3 : ${T[2]}`);
-    // 4 : durée repère
-    const m4 = T[3].match(/à (\d+) dB, en minutes/); ok(m4, T[3]);
-    ok(Math.abs(SN.dureeRepere(+m4[1]) - e.questions[3].vrai) < 1e-9, 'q4');
-    const tabl = { 85: 480, 88: 240, 91: 120, 94: 60, 97: 30, 100: 15 }; ok(tabl[+m4[1]] === e.questions[3].vrai, 'q4 : tableau écrit dans l’énoncé');
-    // 5 : rapport
-    const m5 = T[4].match(/niveau est de (\d+) dB/); const mm = T[4].match(/Un élève passe (.*?) dans une salle.*durée repère est de (.*?)\. La durée/); ok(m5 && mm, T[4]);
+    // 2 : durée repère
+    const m4 = T[1].match(/à (\d+) dB, en minutes/); ok(m4, T[1]);
+    ok(Math.abs(SN.dureeRepere(+m4[1]) - e.questions[1].vrai) < 1e-9, 'q2');
+    const tabl = { 85: 480, 88: 240, 91: 120, 94: 60, 97: 30, 100: 15 }; ok(tabl[+m4[1]] === e.questions[1].vrai, 'q2 : tableau écrit dans l’énoncé');
+    // 3 : rapport
+    const m5 = T[2].match(/niveau est de (\d+) dB/); const mm = T[2].match(/Un élève passe (.*?) dans une salle.*durée repère est de (.*?)\. La durée/); ok(m5 && mm, T[2]);
     const dur = s => { const h = s.match(/(\d+) h(?: (\d+))?/); if (h) return +h[1] * 60 + (h[2] ? +h[2] : 0); return num(s.match(/([\d,]+) min/)[1]); };
-    ok(Math.abs(dur(mm[1]) / dur(mm[2]) - e.questions[4].vrai) < 1e-9, `q5 : ${T[4]}`);
+    ok(Math.abs(dur(mm[1]) / dur(mm[2]) - e.questions[2].vrai) < 1e-9, `q5 : ${T[2]}`);
     ok(Math.abs(dur(mm[2]) - SN.dureeRepere(+m5[1])) < 1e-9, 'q5 : durée repère');
     // acceptation, pièges, tolérances
     for (const q of e.questions) {
@@ -48,7 +42,7 @@ try {
       pireTol = Math.max(pireTol, q.tolRel ?? 0.006);
     }
   }
-  console.log(`REA : 5000 tirages vérifiés (tolérance max ${pireTol})`);
+  console.log(`REA : 3 questions, 5000 tirages vérifiés (tolérance max ${pireTol})`);
   // QCM ANA et VAL : la bonne réponse n'est jamais la plus longue
   const anas = A.PREVOIR.filter(x => x.id.startsWith('son2gt-niv-')), vals = V.PLAUSIBLES.filter(x => x.id.startsWith('son2gt-niv-'));
   ok(anas.length >= 4 && vals.length >= 4, `ANA ${anas.length}, VAL ${vals.length}`);

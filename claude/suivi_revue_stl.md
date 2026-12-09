@@ -99,3 +99,6 @@ Le reste du 2GT (mouvement, forces, mole, équation, réactif limitant, CCM, len
 Référence : programme de première spécialité (BO 2019) ; comparaison à une valeur de référence = qualitative en première, critère quantitatif (|x − x_ref| ≤ 2u) en terminale.
 Sortis de la Première (restent en TG/BTS) : « Degré d'un vinaigre », « Masse d'acide dans un comprimé d'aspirine », « Deux méthodes de dosage », « Contrôle d'une solution étalon », « Mesure de l'intensité de la pesanteur » (VAL, règle 2u).
 Reste conforme : incertitude type A et B (au programme de 1re), énergies de liaison, Mariotte, statique des fluides (relation fournie), lentille (relations fournies), photons/niveaux, électricité (Joule, rendement, source réelle).
+
+## 2GT — sim 192 alignée sur le programme (9 déc. 2026)
+Parcours guidé, fiches, défi « Classer » et hypothèses passés en qualitatif : plus de « +10 dB = ×10 » ni « +3 dB = ×2 » à restituer ou calculer. Étape « Du facteur au niveau » supprimée (parcours : 11 étapes, clé de sauvegarde v2). Défi : classement seulement. Le sonomètre fictif de l'exploration affiche toujours l'intensité relative (illustration, précisée dans les hypothèses). Reste : durée repère « +3 dB : durée ÷ 2 » (lecture d'un tableau de prévention).

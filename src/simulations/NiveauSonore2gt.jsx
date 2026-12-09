@@ -9,12 +9,12 @@ import { FicheChaine, FicheEchelle, FichePlus10, FicheSources, FicheDistance, Fi
 import { EchelleDb, SceneAmplitude, SceneDeuxSonometres, SceneSources, SceneDistance, SceneDangers, SceneDurees, SceneConcert,
   SceneSmartphone, SceneEscalier, SceneSonometreFictif } from "./NiveauSonore2gtScenes";
 
-const SIM_ID = 192, CLE_GUIDE = 'niveau-sonore-2gt-guide-v1';
+const SIM_ID = 192, CLE_GUIDE = 'niveau-sonore-2gt-guide-v2';
 declarerDefis(SIM_ID, [['classer', 'Classer des sons et comparer leurs intensités'], ['exposition', 'Cette exposition est-elle risquée ?']]);
 
 // ====================================================
 //  SIM 192 — NIVEAU SONORE ET DANGERS DE L'EXPOSITION (2GT, thème « Ondes et signaux », partie « Émission et perception d'un son »).
-//  Une idée par étape : amplitude → intensité → niveau en dB (qualitatif) ; lire une échelle NON linéaire (+ 10 dB ≈ × 10, deux sources ≈ + 3 dB,
+//  Une idée par étape : amplitude → intensité → niveau en dB (qualitatif) ; lire une échelle NON linéaire (qualitativement : le niveau monte de quelques dB quand l'intensité augmente beaucoup ; deux sources ≠ somme des niveaux,
 //  la distance atténue) ; dangers de l'exposition (fatigue auditive, acouphènes, surdité), durée d'exposition, protections ; mesurer avec un smartphone.
 //  AUCUNE formule du niveau sonore, aucun logarithme affiché (hors programme de 2GT) : seulement des repères d'ordre de grandeur.
 //  Capacités visées (jamais affichées à l'élève) : relier qualitativement intensité sonore et niveau d'intensité sonore ; exploiter une échelle de
@@ -52,7 +52,7 @@ export function SimulationNiveauSonore2gt() {
   const ouvrir = k => setE({ ouv: { ...ex.ouv, [k]: !ex.ouv[k] } });
 
   // ---------- étapes du parcours ----------
-  const IDS = ['amplitude', 'niveau', 'lire', 'plus10', 'inverse', 'deuxsources', 'distance', 'dangers', 'duree', 'protections', 'smartphone', 'bilan'];
+  const IDS = ['amplitude', 'niveau', 'lire', 'plus10', 'deuxsources', 'distance', 'dangers', 'duree', 'protections', 'smartphone', 'bilan'];
   const etape = guide.etape, idE = enGuide ? IDS[Math.min(etape, IDS.length - 1)] : null;
   const apres = id => etape > IDS.indexOf(id);
   const fait = id => apres(id) || !!(guide.reussies && guide.reussies[IDS.indexOf(id)]);
@@ -77,31 +77,20 @@ export function SimulationNiveauSonore2gt() {
         calcul: () => ['Le rond rouge est entre les nombres 60 et 80, juste au milieu.', 'Le niveau de l’aspirateur est donc 70 dB (ordre de grandeur).'],
         pieges: [[60, 'C’est le niveau de la conversation. Le rond de l’aspirateur est un cran plus haut sur l’échelle.'], [80, 'C’est le nombre suivant. Regardez : le rond est entre 60 et 80, au milieu.'], [7, 'Vous avez oublié le zéro : les niveaux s’écrivent 60, 70, 80… : le rond est à 70, pas à 7.']],
         expl: 'Sur l’échelle, l’aspirateur est à 70 dB : un cran au-dessus de la conversation (60 dB).', indice: 'Repérez le rond rouge, puis suivez-le jusqu’à l’axe gradué : entre quels nombres se trouve-t-il ?' } },
-    { id: 'plus10', titre: 'Une échelle qui multiplie : + 10 dB', focus: ['scene'],
+    { id: 'plus10', titre: 'Une échelle qui n’est pas régulière', focus: ['scene'],
       retenirTitre: 'À retenir : l’échelle des niveaux sonores', retenir: <FicheEchelle/>,
-      texte: <>Attention : l’échelle des dB n’est pas régulière comme une règle. Le son qui fait mal (120{NB}dB) est <strong>mille milliards de fois</strong> plus intense que le plus faible que l’on entend (0{NB}dB) ! Les décibels « écrasent » ces écarts énormes. Repère : <strong>+ 10{NB}dB ≈ une intensité environ 10 fois plus grande</strong> (et non « 10 % de plus »).
-        <ExempleResolu>De 30{NB}dB à 40{NB}dB, on ajoute 10{NB}dB : l’intensité est multipliée par 10. De 30{NB}dB à 50{NB}dB, on ajoute 10{NB}dB deux fois : 10 × 10 = <strong>100 fois</strong> plus intense.</ExempleResolu>
-        À vous : un son passe de <strong>40{NB}dB à 70{NB}dB</strong>.</>,
-      tache: { type: 'num', q: 'Par combien l’intensité du son a-t-elle été multipliée ?', carnet: 'Facteur d’intensité de 40 dB à 70 dB', unite: 'fois', vrai: 1000, tol: 0.01, affiche: v => entier(v),
-        calcul: () => ['De 40 dB à 70 dB, on ajoute 30 dB, soit trois fois 10 dB.', 'Chaque + 10 dB multiplie l’intensité par 10 : 10 × 10 × 10 = 1000.'],
-        pieges: [[30, 'Vous avez pris l’écart en dB (70 − 40 = 30) pour un nombre de fois. Chaque tranche de 10 dB multiplie l’intensité par 10.'], [3, 'Il y a bien 3 tranches de 10 dB, mais chacune multiplie par 10 : il faut calculer 10 × 10 × 10.'], [100, 'Vous avez compté 2 tranches de 10 dB ; il y en a 3 entre 40 et 70 : 10 × 10 × 10.'], [1.75, 'Vous avez divisé 70 par 40. Sur l’échelle des dB, on compte des tranches de 10 dB, chacune multipliant l’intensité par 10.']],
-        expl: '70 − 40 = 30 dB = 3 × 10 dB, donc intensité × 10 × 10 × 10 = × 1000.', indice: 'Combien de tranches de 10 dB y a-t-il entre 40 dB et 70 dB ? Chaque tranche multiplie l’intensité par 10.' } },
-    { id: 'inverse', titre: 'Du facteur au niveau', focus: ['scene'],
-      texte: <>On peut aussi faire le chemin dans l’autre sens : une intensité multipliée par 10 fait <strong>monter le niveau de 10{NB}dB</strong>. Ce sont les <em>intensités</em> que l’on multiplie, jamais les niveaux en dB.
-        <ExempleResolu>Une conversation fait 60{NB}dB. Un son 10 fois plus intense fait 60 + 10 = <strong>70{NB}dB</strong>.</ExempleResolu>
-        À vous : le son A est à <strong>50{NB}dB</strong>. Le son B est <strong>100 fois</strong> plus intense que le son A.</>,
-      tache: { type: 'num', q: 'Quel est le niveau sonore du son B ?', carnet: 'Niveau du son B (100 fois plus intense)', unite: 'dB', vrai: 70, tol: 0.03, affiche: v => nbf(v, 0),
-        calcul: () => ['Multiplier l’intensité par 100, c’est la multiplier par 10 puis encore par 10.', 'Chaque × 10 ajoute 10 dB : 50 + 10 + 10 = 70 dB.'],
-        pieges: [[5000, 'Vous avez multiplié le niveau par 100. On multiplie les intensités, pas les niveaux : chaque × 10 en intensité ajoute 10 dB.'], [150, 'Vous avez ajouté 100 dB. Un facteur 100 correspond à deux fois × 10, donc à deux fois + 10 dB.'], [60, 'Vous n’avez compté qu’un seul × 10. Un facteur 100, c’est 10 × 10 : deux fois + 10 dB.']],
-        expl: '× 100 = × 10 puis × 10 : le niveau monte de 10 dB deux fois, donc 50 + 20 = 70 dB.', indice: '100 = 10 × 10. Chaque fois que l’intensité est multipliée par 10, le niveau monte de 10 dB.' } },
+      texte: <>Attention : l’échelle des dB n’est pas régulière comme une règle. Quand le niveau monte de quelques dB, l’intensité du son augmente <strong>beaucoup plus</strong> qu’on ne l’imagine : le son qui fait mal (120{NB}dB) est incomparablement plus intense que le plus faible que l’on entend (0{NB}dB). Les décibels « écrasent » ces écarts énormes.
+        <ExempleResolu>Une conversation est à 60{NB}dB et un chuchotement à 30{NB}dB. Le niveau n’est « que » deux fois plus grand, mais le son de la conversation est <strong>bien plus intense</strong> que le chuchotement : on ne compare pas des sons en divisant leurs niveaux.</ExempleResolu>
+        À vous : le son A est à <strong>40{NB}dB</strong>, le son B à <strong>80{NB}dB</strong>.</>,
+      tache: { type: 'qcm', ...QCM.echelle } },
     { id: 'deuxsources', titre: 'Deux sources en même temps', focus: ['scene'],
-      retenirTitre: 'À retenir : un zéro de plus tous les + 10 dB', retenir: <FichePlus10/>,
-      texte: <>Deux sources sonores identiques qui jouent en même temps apportent <strong>deux fois plus d’intensité</strong> (× 2). Repère : <strong>une intensité × 2 correspond à environ + 3{NB}dB</strong>. Les niveaux ne s’additionnent donc pas !
-        <ExempleResolu>Une enceinte seule fait 60{NB}dB. Deux enceintes identiques qui jouent chacune de leur côté : intensité × 2, soit environ 60 + 3 = <strong>63{NB}dB</strong> (et non 120{NB}dB).</ExempleResolu>
+      retenirTitre: 'À retenir : plus d’intensité, un niveau un peu plus grand', retenir: <FichePlus10/>,
+      texte: <>Deux sources sonores identiques qui jouent en même temps apportent <strong>plus d’intensité</strong> : le niveau augmente, mais <strong>seulement de quelques dB</strong>. Les niveaux ne s’additionnent donc pas !
+        <ExempleResolu>Une enceinte seule fait 60{NB}dB. Deux enceintes identiques qui jouent en même temps : le niveau est <strong>un peu plus grand que 60{NB}dB</strong> (et non 120{NB}dB).</ExempleResolu>
         À vous : une moto fait <strong>80{NB}dB</strong>. Deux motos identiques roulent côte à côte.</>,
       tache: { type: 'qcm', ...QCM.deuxsources } },
     { id: 'distance', titre: 'S’éloigner de la source', focus: ['scene'],
-      retenirTitre: 'À retenir : deux sources, environ + 3 dB', retenir: <FicheSources/>,
+      retenirTitre: 'À retenir : deux sources, on n’additionne pas les niveaux', retenir: <FicheSources/>,
       texte: <>Un son se propage dans l’air autour de sa source. Que devient son niveau quand on s’éloigne ?
         <ExempleResolu>Devant une cloche qui sonne, un sonomètre placé à 1{NB}m affiche 80{NB}dB ; un second sonomètre, placé à 10{NB}m, affiche 60{NB}dB.</ExempleResolu>
         À vous : une enceinte, un sonomètre à 1{NB}m qui affiche <strong>90{NB}dB</strong> et un second sonomètre à <strong>4{NB}m</strong>.</>,
@@ -131,7 +120,7 @@ export function SimulationNiveauSonore2gt() {
       tache: { type: 'qcm', ...QCM.smartphone } },
     { id: 'bilan', titre: 'Le bilan', focus: [],
       retenirTitre: 'À retenir : mesurer avec un smartphone', retenir: <FicheSmartphone/>,
-      texte: <>Vous savez maintenant lire une échelle de niveaux sonores, vous savez qu’elle n’est pas régulière (+ 10{NB}dB ≈ 10 fois plus intense ; deux sources ≈ + 3{NB}dB), que la distance atténue le son, et que le niveau <em>et</em> la durée comptent pour protéger ses oreilles. Testez-vous avec les défis, ou explorez librement le sonomètre fictif.</>,
+      texte: <>Vous savez maintenant lire une échelle de niveaux sonores, vous savez qu’elle n’est pas régulière (une petite hausse du niveau correspond à une intensité bien plus grande ; deux sources ne s’additionnent pas), que la distance atténue le son, et que le niveau <em>et</em> la durée comptent pour protéger ses oreilles. Testez-vous avec les défis, ou explorez librement le sonomètre fictif.</>,
       tache: null },
   ];
   const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
@@ -146,8 +135,7 @@ export function SimulationNiveauSonore2gt() {
   const verifier = () => {
     if (defi.type === 'classer') {
       const ok1 = defi.choix.length === 4 && defi.choix.every((id, i) => id === defi.ordre[i]);
-      const x = lireNombre(defi.reps.v), ok2 = isFinite(x) && proche(x, defi.facteur, 0.01);
-      setDefi(d => ({ ...d, verifie: true, ok1, ok2, ok: ok1 && ok2 })); noterC(ok1 && ok2);
+      setDefi(d => ({ ...d, verifie: true, ok1, ok: ok1 })); noterC(ok1);
     } else {
       const ok = defi.reps.verdict === defi.cas;
       setDefi(d => ({ ...d, verifie: true, ok })); noterE(ok);
@@ -169,9 +157,9 @@ export function SimulationNiveauSonore2gt() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {[['classer', 'Classer des sons'], ['exposition', 'Exposition risquée ?']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={defi.type === t} style={stylePetitBouton(defi.type === t, '#0369a1')}>{l}</button>)}
       </div>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>{defiClasser ? 'Défi : classer des sons et comparer leurs intensités' : 'Défi : cette exposition est-elle risquée ?'}</div>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>{defiClasser ? 'Défi : classer des sons' : 'Défi : cette exposition est-elle risquée ?'}</div>
       {defiClasser ? <>
-        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Quatre sons sont à classer d’après l’échelle. <strong>1.</strong> Cliquez sur les sons du <strong>plus faible au plus fort</strong>. <strong>2.</strong> Combien de fois le son le plus fort est-il plus intense que le plus faible ? (Rappel : + 10{NB}dB ≈ × 10.)</div>
+        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Quatre sons sont à classer d’après l’échelle. <strong>1.</strong> Cliquez sur les sons du <strong>plus faible au plus fort</strong>.</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
           {defi.sons.map(id => { const pris = defi.choix.includes(id); return <button key={id} disabled={pris} onClick={() => setDefi(d => ({ ...d, choix: [...d.choix, id], verifie: false }))} style={{ ...stylePetitBouton(false, '#0369a1'), minHeight: 40, opacity: pris ? 0.45 : 1 }}>{M.son(id).court}</button>; })}
         </div>
@@ -179,12 +167,7 @@ export function SimulationNiveauSonore2gt() {
           Votre classement (du plus faible au plus fort) : <strong>{defi.choix.length ? defi.choix.map((id, i) => `${i + 1}. ${M.son(id).court}`).join(' ; ') : '—'}</strong>{' '}
           <button onClick={() => setDefi(d => ({ ...d, choix: [], verifie: false }))} style={{ ...stylePetitBouton(false, '#475569'), marginLeft: 4 }}>Effacer</button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
-          <span>Le plus fort est</span>
-          <input value={defi.reps.v ?? ''} aria-label="Nombre de fois plus intense" onKeyDown={e => e.key === 'Enter' && document.getElementById('ns2-verif')?.click()} onChange={e => setDefi(d => ({ ...d, reps: { ...d.reps, v: e.target.value }, verifie: false }))} inputMode="decimal"
-            style={{ width: 110, padding: '5px 8px', borderRadius: 6, border: bordure(defi, defi.ok2), fontSize: 14 }}/><span>fois plus intense que le plus faible</span>
-        </div>
-        <IndiceDefi cache={false}>Lisez le niveau de chaque son sur l’échelle et classez les nombres. Pour la seconde question, calculez l’écart en dB entre le son le plus fort et le plus faible : chaque tranche de 10 dB multiplie l’intensité par 10.</IndiceDefi>
+        <IndiceDefi cache={false}>Lisez le niveau de chaque son sur l’échelle et classez les nombres : plus le niveau est grand, plus le son est intense.</IndiceDefi>
       </> : <>
         <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>{txtExposition(defi)} D’après les repères du graphique, cette exposition (cumulée sur la journée) est-elle risquée ?</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 8 }}>
@@ -198,14 +181,14 @@ export function SimulationNiveauSonore2gt() {
         <VoirSolution visible={!(defi.verifie && defi.ok) && !defi.solution} onClick={() => { (defiClasser ? vueC : vueE)(); setDefi(d => ({ ...d, solution: true })); }}/>
       </div>
       {defi.solution && <BoiteSolution>{defiClasser
-        ? <>Classement du plus faible au plus fort : <strong>{defi.ordre.map(id => `${M.son(id).court} (${M.son(id).db} dB)`).join(' < ')}</strong>. Écart = {defi.ecart}{NB}dB ; chaque tranche de 10{NB}dB multiplie l’intensité par 10, donc le plus fort est <strong>{entier(defi.facteur)} fois</strong> plus intense que le plus faible.</>
+        ? <>Classement du plus faible au plus fort : <strong>{defi.ordre.map(id => `${M.son(id).court} (${M.son(id).db} dB)`).join(' < ')}</strong>. Plus le niveau en dB est grand, plus le son est intense.</>
         : defi.cas === 'sous' ? <>{defi.L}{NB}dB est inférieur à 85{NB}dB : l’exposition est <strong>{LIBELLE_VERDICT.sous}</strong>.</>
           : <>À {defi.L}{NB}dB, la durée repère est de {M.formatDuree(defi.D)} et l’exposition dure {M.formatDuree(defi.t)} : {defi.cas === 'dans' ? 'elle est dans la durée repère' : 'elle dépasse le repère'}. Réponse : <strong>{LIBELLE_VERDICT[defi.cas]}</strong>.</>}</BoiteSolution>}
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
         {defiClasser
-          ? (defi.ok ? `✓ Correct : ${defi.ordre.map(id => `${M.son(id).court} (${M.son(id).db} dB)`).join(' < ')} ; l’écart est de ${defi.ecart} dB, soit ${entier(defi.facteur)} fois plus intense.`
-            : !defi.ok1 ? '✗ Vérifiez le classement : le plus faible est en bas de l’échelle, le plus fort en haut. Cliquez les 4 sons dans l’ordre.'
-              : '✗ Le classement est bon. Vérifiez le nombre de fois : écart en dB entre le plus fort et le plus faible, puis une multiplication par 10 pour chaque tranche de 10 dB.')
+          ? (defi.ok ? `✓ Correct : ${defi.ordre.map(id => `${M.son(id).court} (${M.son(id).db} dB)`).join(' < ')} : plus le niveau est grand, plus le son est intense.`
+            : '✗ Vérifiez le classement : le plus faible est en bas de l’échelle, le plus fort en haut. Cliquez les 4 sons dans l’ordre.')
+              
           : (defi.ok ? (defi.cas === 'sous' ? `✓ Correct : ${defi.L} dB est sous le repère de 85 dB ; moins fort, c’est toujours mieux.` : defi.cas === 'dans' ? `✓ Correct : à ${defi.L} dB, la durée repère est de ${M.formatDuree(defi.D)} et l’exposition dure ${M.formatDuree(defi.t)} : c’est dans la durée repère.` : `✓ Correct : à ${defi.L} dB, la durée repère est de ${M.formatDuree(defi.D)} et l’exposition dure ${M.formatDuree(defi.t)} : elle dépasse le repère.`)
             : '✗ Vérifiez : sous 85 dB, on est sous le repère ; à partir de 85 dB, comparez la durée de l’exposition à la durée repère de ce niveau.')}
       </div>}
@@ -216,7 +199,7 @@ export function SimulationNiveauSonore2gt() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>L’échelle des dB est un repère</strong> : la perception réelle dépend de la fréquence du son (l’oreille n’entend pas toutes les notes avec la même sensibilité) et de la personne. Les sonomètres tiennent compte de cela avec des décibels « pondérés » (dB(A)), qui ne sont pas au programme de la Seconde.</li>
       <li><strong>Niveaux typiques = ordres de grandeur</strong> : chuchotement ≈ 30{NB}dB, conversation ≈ 60{NB}dB (50 à 65{NB}dB selon les sources), rue à fort trafic ≈ 80{NB}dB, casque à fort volume ou concert ≈ 100{NB}dB, seuil de douleur ≈ 120{NB}dB (120 à 130{NB}dB). Ils varient d’une dizaine de dB selon les situations.</li>
-      <li><strong>Règles « repères »</strong> : + 10{NB}dB ≈ intensité × 10 et + 3{NB}dB ≈ intensité × 2 sont des approximations d’ordre de grandeur (en réalité × 2 correspond à + 3,01{NB}dB). Elles servent à comparer des sons, pas à calculer précisément. « Deux sources identiques → × 2 » suppose deux sources indépendantes : deux enceintes qui jouent exactement le même signal peuvent donner jusqu’à + 6{NB}dB.</li>
+      <li><strong>Échelle non régulière</strong> : le lien entre intensité et niveau est ici seulement qualitatif (plus l’intensité est grande, plus le niveau en dB est grand). Le calcul exact du niveau à partir de l’intensité n’est pas au programme de la Seconde ; la valeur « intensité relative » du sonomètre fictif est donnée à titre d’illustration. Deux sources identiques ne s’additionnent pas : le niveau monte seulement de quelques dB.</li>
       <li><strong>Durées d’exposition = repères indicatifs de prévention</strong>, pas des seuils médicaux garantis : 85{NB}dB(A) sur 8{NB}h est la valeur d’action supérieure du Code du travail (les premières actions de prévention commencent dès 80{NB}dB(A)) (INRS) ; l’OMS donne environ 15 minutes par jour à 100{NB}dB. Les repères cités s’arrêtent à 100{NB}dB : au-delà, aucune durée n’est donnée et il faut éviter, se protéger. Sous 85{NB}dB, on est sous le repère, mais moins fort reste toujours mieux. Les durées sont cumulées sur la journée. Entre 85 et 100{NB}dB, on divise la durée par 2 chaque fois que le niveau monte de 3{NB}dB. La sensibilité de l’oreille varie d’une personne à l’autre : mieux vaut rester bien en dessous, et l’absence de douleur ne prouve pas l’absence de dégâts.</li>
       <li><strong>Sonomètre fictif (exploration)</strong> : aucun son n’est produit. Sources identiques, au même endroit, en plein air (ni mur ni sol qui réfléchit le son). Pour une amplitude de 1 (unité arbitraire), une source à 1{NB}m donne 50{NB}dB. Au-delà du programme de la Seconde : l’intensité varie comme le carré de l’amplitude, et chaque fois que la distance double, le niveau baisse d’environ 6{NB}dB.</li>
       <li><strong>Smartphone</strong> : valeur à quelques dB près ; le micro est peu fiable pour des sons très faibles ou très forts. On s’en sert pour comparer des lieux, pas pour des mesures de précision.</li>
@@ -236,7 +219,6 @@ export function SimulationNiveauSonore2gt() {
       case 'niveau': return boite('Deux sons mesurés par un sonomètre', <SceneDeuxSonometres a={{ nom: 'Son A', valeur: 50 }} b={{ nom: 'Son B', valeur: 70 }}/>, cadre('scene'));
       case 'lire': return boite('L’échelle des niveaux sonores', <EchelleDb marqueurs={[{ db: 30, nom: 'chuchotement' }, { db: 60, nom: 'conversation' }, { db: 70, nom: 'aspirateur', cache: !fait('lire') }]}/>, cadre('scene'));
       case 'plus10': return boite('Un exemple : de marche en marche', <SceneEscalier/>, cadre('scene'));
-      case 'inverse': return boite('Un son 100 fois plus intense', <SceneDeuxSonometres a={{ nom: 'Son A', valeur: 50 }} b={{ nom: 'Son B, 100 × plus fort', valeur: 70, inconnu: !fait('inverse') }} legende="Même haut-parleur, même distance"/>, cadre('scene'));
       case 'deuxsources': return boite('Une moto, puis deux', <SceneSources L1={80} L2={83} inconnu={!fait('deuxsources')}/>, cadre('scene'));
       case 'distance': return boite('Un sonomètre de plus en plus loin', <SceneDistance L1={90} L2={78} inconnu={!fait('distance')}/>, cadre('scene'));
       case 'dangers': return boite('Les conséquences d’un son trop fort', <SceneDangers/>, cadre('scene'));
@@ -283,7 +265,7 @@ export function SimulationNiveauSonore2gt() {
   </>);
   const aEssayer = (
     <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-      <li>Amplitude : passez de 1 à 10, puis à 100. Le niveau est-il multiplié par 100 ? De combien de dB monte-t-il à chaque fois que l’amplitude est multipliée par 10 ?</li>
+      <li>Amplitude : passez de 1 à 10, puis à 100. Le niveau est-il multiplié par 100 ? Monte-t-il dans les mêmes proportions que l’amplitude ?</li>
       <li>Sources : passez de 1 à 2, 4 puis 8 sources. Que se passe-t-il pour le niveau à chaque doublement ?</li>
       <li>Distance : éloignez le sonomètre de 1 m à 2 m, 4 m, 8 m, 16 m. Le niveau varie-t-il de la même façon à chaque doublement ?</li>
       <li>Trouvez un réglage qui dépasse 85 dB. Cliquez sur « Prendre le niveau du sonomètre » : combien de temps peut-on rester là, d’après les repères ?</li>
@@ -293,7 +275,7 @@ export function SimulationNiveauSonore2gt() {
     <ARetenir sansFiche>
       <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>amplitude ↑ ⇒ intensité ↑ ⇒ niveau en dB ↑</li>
-        <li>+ 10{NB}dB ≈ intensité × 10 ; deux sources identiques ≈ + 3{NB}dB</li>
+        <li>l’échelle des dB n’est pas régulière ; deux sources identiques : on n’additionne pas les niveaux</li>
         <li>plus on s’éloigne de la source, plus le niveau baisse</li>
         <li>à partir de 85{NB}dB, la durée d’exposition compte : 3{NB}dB de plus, durée repère ÷ 2</li>
         <li>dangers : fatigue auditive, acouphènes, surdité ; protections : baisser, s’éloigner, bouchons, pauses</li>

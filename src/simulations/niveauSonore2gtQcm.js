@@ -12,11 +12,16 @@ export const QCM = {
     options: ['Le son B', 'Le son A', 'Les deux ont la même amplitude', 'On ne peut pas le savoir'], bonne: 0,
     expl: 'Le sonomètre affiche un niveau plus élevé pour le son B (70 dB contre 50 dB) : son intensité est plus grande, donc sa vibration a une plus grande amplitude (même haut-parleur, même distance).',
     indice: 'Un niveau en dB plus élevé veut dire une intensité plus grande. Et une intensité plus grande vient d’une plus grande amplitude.' },
+  echelle: {
+    q: 'Le son A est à 40 dB et le son B à 80 dB. Quelle affirmation est correcte ?',
+    options: ['Le son B est bien plus intense que le son A', 'Le son B est exactement deux fois plus intense que le son A, car 80 = 2 × 40', 'Le son B est moins intense que le son A', 'Les deux sons ont la même intensité'], bonne: 0,
+    expl: 'Plus le niveau en dB est grand, plus le son est intense. Mais l’échelle des dB n’est pas régulière : un écart de 40 dB correspond à une intensité bien plus grande, pas à « deux fois plus ». On ne compare pas des sons en divisant leurs niveaux.',
+    indice: 'Un niveau plus grand veut dire un son plus intense. L’échelle des dB n’est pas régulière : l’intensité augmente beaucoup plus vite que le nombre de dB.' },
   deuxsources: {
     q: 'Une moto fait 80 dB. Deux motos identiques roulent côte à côte, en même temps. Quel niveau mesure-t-on environ ?',
-    options: ['Environ 83 dB', 'Exactement 160 dB : le double de 80 dB', 'Environ 90 dB : 10 dB de plus', 'Toujours 80 dB : rien ne change'], bonne: 0,
-    expl: 'Deux motos identiques apportent deux fois plus d’intensité (× 2), ce qui correspond à environ + 3 dB : 80 + 3 = 83 dB. On n’additionne pas les niveaux (160 dB serait un son insupportable).',
-    indice: 'Repère : une intensité multipliée par 2 correspond à environ + 3 dB. Ajoutez ces 3 dB au niveau d’une seule moto.' },
+    options: ['Un peu plus de 80 dB', 'Exactement 160 dB : le double de 80 dB', 'Beaucoup moins de 80 dB', 'Toujours 80 dB : rien ne change'], bonne: 0,
+    expl: 'Deux motos apportent plus d’intensité qu’une seule : le niveau augmente, mais seulement de quelques dB. On n’additionne pas les niveaux (160 dB serait un son insupportable).',
+    indice: 'Deux sources font plus de bruit qu’une seule, donc le niveau augmente. Mais les niveaux en dB ne s’additionnent pas.' },
   distance: {
     q: 'À 1 m de l’enceinte, le sonomètre affiche 90 dB. On le recule à 4 m. Quelle valeur peut-il afficher ?',
     options: ['78 dB', '90 dB', '96 dB', '102 dB'], bonne: 0,
