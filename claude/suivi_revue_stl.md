@@ -94,3 +94,8 @@ Exercices « à ajuster » (classe B des audits) : formules à fournir dans l'é
 Référence : programme de seconde GT (BO 2019) — « relier qualitativement intensité sonore et niveau d'intensité sonore ».
 Retirés/masqués (niveau sonore, facteur d'intensité ×10 / +3 dB hors programme) : SAPP401 (masqué), ANA649, VAL415, REA106 (questions « combien de fois plus intense » et « machines identiques » enlevées). Reste dans la sim 192 (parcours et fiches) : repère +10 dB ≈ ×10, à trancher.
 Le reste du 2GT (mouvement, forces, mole, équation, réactif limitant, CCM, lentille, prisme, Ohm, incertitude) est conforme au programme.
+
+## 1G — lot 1 (9 déc. 2026)
+Référence : programme de première spécialité (BO 2019) ; comparaison à une valeur de référence = qualitative en première, critère quantitatif (|x − x_ref| ≤ 2u) en terminale.
+Sortis de la Première (restent en TG/BTS) : « Degré d'un vinaigre », « Masse d'acide dans un comprimé d'aspirine », « Deux méthodes de dosage », « Contrôle d'une solution étalon », « Mesure de l'intensité de la pesanteur » (VAL, règle 2u).
+Reste conforme : incertitude type A et B (au programme de 1re), énergies de liaison, Mariotte, statique des fluides (relation fournie), lentille (relations fournies), photons/niveaux, électricité (Joule, rendement, source réelle).
