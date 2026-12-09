@@ -64,8 +64,8 @@ export const VERRERIE = {
     int: 'M44 2 L56 2 L56 34 C72 38 72 60 56 64 L52 99 L48 99 L44 64 C28 60 28 38 44 34 Z', ny: [2, 99], n0: 0.61,
     traits: 'M38 14 L62 14' },
   burette: { cat: 'volumes', nom: 'Burette', ratio: 0.16, hauteur: 320,
-    contour: 'M30 0 L70 0 M32 0 L32 76 Q32 78 38 79 L44 80 L44 82 M68 0 L68 76 Q68 78 62 79 L56 80 L56 82 M36 82 L64 82 Q68 82 68 84.5 Q68 87 64 87 L36 87 Q32 87 32 84.5 Q32 82 36 82 Z M68 83 L88 81 L92 81 L92 88 L88 88 L68 86 M46 87 L46 92 L48.5 99.5 M54 87 L54 92 L51.5 99.5',
-    deco: [['M36 82 L64 82 Q68 82 68 84.5 Q68 87 64 87 L36 87 Q32 87 32 84.5 Q32 82 36 82 Z', '#e2e8f0', 1], ['M68 83 L88 81 L92 81 L92 88 L88 88 L68 86 Z', '#475569', 0.9]],
+    contour: 'M30 0 L70 0 M32 0 L32 76 Q32 78 38 79 L44 80 L44 82 M68 0 L68 76 Q68 78 62 79 L56 80 L56 82 M36 82 L64 82 Q68 82 68 84.5 Q68 87 64 87 L36 87 Q32 87 32 84.5 Q32 82 36 82 Z M46 87 L46 92 L48.5 99.5 M54 87 L54 92 L51.5 99.5',
+    deco: [['M36 82 L64 82 Q68 82 68 84.5 Q68 87 64 87 L36 87 Q32 87 32 84.5 Q32 82 36 82 Z', '#e5e7eb', 1], ['M8 83.6 L92 83.6 L92 85.6 L8 85.6 Z', '#dc2626', 1, 1], ['M50 84.6 m-7 0 a7 1.6 0 1 0 14 0 a7 1.6 0 1 0 -14 0', '#9ca3af', 1, 1]],
     int: 'M32 2 L68 2 L68 78 L32 78 Z', ny: [2, 78], n0: 0.87,
     traits: 'M68 8 L54 8 M68 18 L60 18 M68 28 L54 28 M68 38 L60 38 M68 48 L54 48 M68 58 L60 58 M68 68 L54 68' },
   eprouvette: { cat: 'volumes', hauteur: 220, nom: 'Éprouvette graduée', ratio: 0.32,
@@ -79,6 +79,12 @@ export const VERRERIE = {
     contour: 'M42 1 L58 1 L58 7 L42 7 Z M45 7 L45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L47 84 M55 7 L55 12 C78 22 88 40 82 56 C76 68 60 72 53 78 L53 84 M38 84 L62 84 L62 89 L38 89 Z M62 86 L74 86 M48 89 L49 99 M52 89 L51 99',
     int: 'M45 12 C22 22 12 40 18 56 C24 68 40 72 47 78 L53 78 C60 72 76 68 82 56 C88 40 78 22 55 12 Z', ny: [12, 78], n0: 0.48,
     traits: '' },
+  soxhlet: { cat: 'separation', hauteur: 240, nom: 'Extracteur de Soxhlet', ratio: 0.55,
+    contour: 'M40 0 L60 0 M42 0 L42 14 Q30 16 30 24 L30 74 Q30 80 44 82 L44 100 M58 0 L58 14 Q70 16 70 24 L70 74 Q70 80 56 82 L56 100 M30 22 L18 22 Q12 22 12 28 L12 86 Q12 90 18 90 L44 90 M30 30 L22 30 Q20 30 20 32 L20 80 Q20 82 22 82 L44 82 M70 72 L76 72 L76 40 Q76 34 81 34 Q86 34 86 40 L86 88 Q86 92 80 92 L56 92 M70 77 L80 77 L80 42 Q80 40 81 40 Q82 40 82 42 L82 86 Q82 88 80 88 L56 88',
+    int: 'M42 14 L58 14 Q70 16 70 24 L70 74 Q70 80 56 82 L44 82 Q30 80 30 74 L30 24 Q30 16 42 14 Z', ny: [24, 81], n0: 0.55,
+    verre: 'M42 0 L58 0 L58 14 Q70 16 70 24 L70 74 Q70 80 56 82 L56 100 L44 100 L44 82 Q30 80 30 74 L30 24 Q30 16 42 14 Z M12 28 Q12 22 18 22 L30 22 L30 30 L22 30 Q20 30 20 32 L20 80 Q20 82 22 82 L44 82 L44 90 L18 90 Q12 90 12 86 Z',
+    deco: [['M36 26 L64 26 L64 66 Q64 76 50 76 Q36 76 36 66 Z', '#e7d3b0', 0.95, 1], ['M38 44 L62 44 L62 66 Q62 74 50 74 Q38 74 38 66 Z', '#16a34a', 0.55, 1]],
+    rod: [[42, 0, 58, 6], [44, 94, 56, 100]] },
   buchner: { cat: 'separation', hauteur: 110, nom: 'Entonnoir Büchner', ratio: 0.9,
     contour: 'M6 4 L94 4 L94 40 Q94 50 84 50 L58 50 L58 68 L56 99 M6 4 L6 40 Q6 50 16 50 L42 50 L42 68 L44 99 M6 38 L94 38 M18 42 L18 46 M30 42 L30 46 M42 42 L42 46 M54 42 L54 46 M66 42 L66 46 M78 42 L78 46',
     int: 'M6 4 L94 4 L94 38 L6 38 Z', ny: [4, 38], n0: 0.5 },
@@ -97,6 +103,16 @@ export const VERRERIE = {
     contour: 'M44 0 L44 100 M56 0 L56 100 M30 12 Q30 8 38 7.5 L44 7 M70 12 Q70 8 62 7.5 L56 7 M30 88 Q30 92 38 92.5 L44 93 M70 88 Q70 92 62 92.5 L56 93 M30 12 L30 88 M70 12 L70 88 M70 19 L90 19 M70 25 L90 25 M88 17.5 L95 17.5 L95 26.5 L88 26.5 M30 75 L10 75 M30 81 L10 81 M12 73.5 L5 73.5 L5 82.5 L12 82.5',
     sol: 'M30 12 Q30 8 38 7.5 L44 7 L44 93 L38 92.5 Q30 92 30 88 Z M56 7 L62 7.5 Q70 8 70 12 L70 88 Q70 92 62 92.5 L56 93 Z M70 19 L90 19 L90 25 L70 25 Z M30 75 L10 75 L10 81 L30 81 Z', rdef: '#bfdbfe', traits: '',
     verre: 'M44 0 L56 0 L56 100 L44 100 Z', rod: [[44, 0, 56, 5], [44, 95, 56, 100]] },
+  refrigerantBoules: { cat: 'chauffage', hauteur: 260, nom: 'Réfrigérant à boules', ratio: 0.3,
+    contour: 'M44 0 L44 12 L41.7 13.9 L39.8 15.8 L38.5 17.7 L38 19.6 L38.5 21.5 L39.8 23.4 L41.7 25.3 L44 27.2 L41.7 29.1 L39.8 31 L38.5 32.9 L38 34.8 L38.5 36.7 L39.8 38.6 L41.7 40.5 L44 42.4 L41.7 44.3 L39.8 46.2 L38.5 48.1 L38 50 L38.5 51.9 L39.8 53.8 L41.7 55.7 L44 57.6 L41.7 59.5 L39.8 61.4 L38.5 63.3 L38 65.2 L38.5 67.1 L39.8 69 L41.7 70.9 L44 72.8 L41.7 74.7 L39.8 76.6 L38.5 78.5 L38 80.4 L38.5 82.3 L39.8 84.2 L41.7 86.1 L44 88 L44 100 M56 0 L56 12 L58.3 13.9 L60.2 15.8 L61.5 17.7 L62 19.6 L61.5 21.5 L60.2 23.4 L58.3 25.3 L56 27.2 L58.3 29.1 L60.2 31 L61.5 32.9 L62 34.8 L61.5 36.7 L60.2 38.6 L58.3 40.5 L56 42.4 L58.3 44.3 L60.2 46.2 L61.5 48.1 L62 50 L61.5 51.9 L60.2 53.8 L58.3 55.7 L56 57.6 L58.3 59.5 L60.2 61.4 L61.5 63.3 L62 65.2 L61.5 67.1 L60.2 69 L58.3 70.9 L56 72.8 L58.3 74.7 L60.2 76.6 L61.5 78.5 L62 80.4 L61.5 82.3 L60.2 84.2 L58.3 86.1 L56 88 L56 100 M30 12 Q30 8 38 7.5 L44 7 M70 12 Q70 8 62 7.5 L56 7 M30 88 Q30 92 38 92.5 L44 93 M70 88 Q70 92 62 92.5 L56 93 M30 12 L30 88 M70 12 L70 88 M70 19 L90 19 M70 25 L90 25 M88 17.5 L95 17.5 L95 26.5 L88 26.5 M30 75 L10 75 M30 81 L10 81 M12 73.5 L5 73.5 L5 82.5 L12 82.5',
+    sol: 'M30 12 Q30 8 38 7.5 L62 7.5 Q70 8 70 12 L70 88 Q70 92 62 92.5 L38 92.5 Q30 92 30 88 Z M70 19 L90 19 L90 25 L70 25 Z M30 75 L10 75 L10 81 L30 81 Z', rdef: '#bfdbfe', traits: '',
+    verre: 'M44 0 L44 12 L41.7 13.9 L39.8 15.8 L38.5 17.7 L38 19.6 L38.5 21.5 L39.8 23.4 L41.7 25.3 L44 27.2 L41.7 29.1 L39.8 31 L38.5 32.9 L38 34.8 L38.5 36.7 L39.8 38.6 L41.7 40.5 L44 42.4 L41.7 44.3 L39.8 46.2 L38.5 48.1 L38 50 L38.5 51.9 L39.8 53.8 L41.7 55.7 L44 57.6 L41.7 59.5 L39.8 61.4 L38.5 63.3 L38 65.2 L38.5 67.1 L39.8 69 L41.7 70.9 L44 72.8 L41.7 74.7 L39.8 76.6 L38.5 78.5 L38 80.4 L38.5 82.3 L39.8 84.2 L41.7 86.1 L44 88 L44 100 L56 100 L56 88 L58.3 86.1 L60.2 84.2 L61.5 82.3 L62 80.4 L61.5 78.5 L60.2 76.6 L58.3 74.7 L56 72.8 L58.3 70.9 L60.2 69 L61.5 67.1 L62 65.2 L61.5 63.3 L60.2 61.4 L58.3 59.5 L56 57.6 L58.3 55.7 L60.2 53.8 L61.5 51.9 L62 50 L61.5 48.1 L60.2 46.2 L58.3 44.3 L56 42.4 L58.3 40.5 L60.2 38.6 L61.5 36.7 L62 34.8 L61.5 32.9 L60.2 31 L58.3 29.1 L56 27.2 L58.3 25.3 L60.2 23.4 L61.5 21.5 L62 19.6 L61.5 17.7 L60.2 15.8 L58.3 13.9 L56 12 L56 0 Z', rod: [[44, 0, 56, 5], [44, 95, 56, 100]] },
+  deanStark: { cat: 'chauffage', hauteur: 230, nom: 'Appareil de Dean-Stark', ratio: 0.5,
+    contour: 'M16 100 L16 20 Q16 10 26 10 L62 10 M28 100 L28 26 Q28 22 32 22 L62 22 M62 0 L62 10 M62 22 L62 80 Q62 84 66 85 L66 88 M80 0 L80 80 Q80 84 76 85 L76 88 M60 0 L82 0 M64 88 L78 88 L78 94 L64 94 Z M90 89 L52 93 M68 94 L70 100 M74 94 L72 100',
+    int: 'M62 2 L80 2 L80 80 Q80 84 76 85 L66 85 Q62 84 62 80 Z', ny: [2, 85], n0: 0.28,
+    verre: 'M16 100 L16 20 Q16 10 26 10 L62 10 L62 0 L80 0 L80 80 Q80 84 76 85 L76 88 L66 88 L66 85 Q62 84 62 80 L62 22 L32 22 Q28 22 28 26 L28 100 Z',
+    deco: [['M64 88 L78 88 L78 94 L64 94 Z', '#e2e8f0', 1], ['M90 89 L52 93 L52 90 L90 86 Z', '#dc2626', 0.95, 1]],
+    traits: 'M80 30 L74 30 M80 40 L76 40 M80 50 L74 50 M80 60 L76 60 M80 70 L74 70', rod: [[16, 94, 28, 100], [62, 0, 80, 5]] },
   vigreux: { cat: 'chauffage', hauteur: 220, nom: 'Colonne de Vigreux', ratio: 0.2,
     contour: 'M30 0 L30 100 M70 0 L70 100 M30 12 L47 16 L30 20 M70 20 L53 24 L70 28 M30 30 L47 34 L30 38 M70 38 L53 42 L70 46 M30 48 L47 52 L30 56 M70 56 L53 60 L70 64 M30 66 L47 70 L30 74 M70 74 L53 78 L70 82',
     verre: 'M30 0 L70 0 L70 100 L30 100 Z', rod: [[30, 0, 70, 4], [30, 96, 70, 100]] },
@@ -108,9 +124,9 @@ export const VERRERIE = {
   pince: { cat: 'supports', hauteur: 40, nom: 'Noix et pince seules', ratio: 2.4,
     contour: 'M2 30 L22 30 L22 70 L2 70 Z M22 50 L88 50' },
   agitateur: { cat: 'supports', hauteur: 60, nom: 'Agitateur magnétique', ratio: 1.6,
-    contour: 'M2 4 Q2 0 8 0 L92 0 Q98 0 98 4 L98 14 L2 14 Z M6 14 L94 14 L94 90 Q94 98 86 98 L14 98 Q6 98 6 90 Z M32 58 m-11 0 a11 13 0 1 0 22 0 a11 13 0 1 0 -22 0 M68 58 m-11 0 a11 13 0 1 0 22 0 a11 13 0 1 0 -22 0 M32 58 L32 46 M68 58 L76 49',
-    sol: 'M2 4 Q2 0 8 0 L92 0 Q98 0 98 4 L98 14 L2 14 Z', rdef: '#f1f5f9',
-    deco: [['M6 14 L94 14 L94 90 Q94 98 86 98 L14 98 Q6 98 6 90 Z', '#cbd5e1', 1], ['M32 58 m-11 0 a11 13 0 1 0 22 0 a11 13 0 1 0 -22 0 M68 58 m-11 0 a11 13 0 1 0 22 0 a11 13 0 1 0 -22 0', '#f8fafc', 1], ['M47 80 m-3 0 a3 3.5 0 1 0 6 0 a3 3.5 0 1 0 -6 0', '#f97316', 1, 1]] },
+    contour: 'M12 4 L88 4 L98 22 L2 22 Z M2 22 L98 22 L98 90 Q98 98 90 98 L10 98 Q2 98 2 90 Z M70 60 m-9 0 a9 10 0 1 0 18 0 a9 10 0 1 0 -18 0 M88 60 m-6 0 a6 7 0 1 0 12 0 a6 7 0 1 0 -12 0 M10 46 L18 46 L18 70 L10 70 Z',
+    sol: 'M12 4 L88 4 L98 22 L2 22 Z', rdef: '#e5e7eb',
+    deco: [['M2 22 L98 22 L98 90 Q98 98 90 98 L10 98 Q2 98 2 90 Z', '#cbd5e1', 1], ['M70 60 m-9 0 a9 10 0 1 0 18 0 a9 10 0 1 0 -18 0 M88 60 m-6 0 a6 7 0 1 0 12 0 a6 7 0 1 0 -12 0', '#f8fafc', 1], ['M10 46 L18 46 L18 70 L10 70 Z', '#64748b', 1], ['M2 22 L98 22 L98 28 L2 28 Z', '#94a3b8', 0.5, 1]] },
   barreau: { cat: 'supports', hauteur: 14, nom: 'Barreau aimanté', ratio: 3.4,
     contour: 'M12 6 Q2 50 12 94 L88 94 Q98 50 88 6 Z', sol: 'M12 6 Q2 50 12 94 L88 94 Q98 50 88 6 Z', rdef: '#f8fafc' },
   paillasse: { cat: 'supports', hauteur: 60, nom: 'Paillasse', ratio: 8,
@@ -161,9 +177,11 @@ export const ANCRES = {
   entonnoir: [['pointe', 50, 99], ['col', 50, 4], ['tenue', 50, 70]], ampoule: [['pointe', 50, 99], ['col', 50, 1], ['tenue', 50, 10]],
   buchner: [['pointe', 50, 99], ['col', 50, 4]], fioleVide: [['col', 50, 4], ['fond', 50, 96], ['tenue', 50, 22]],
   chauffeBallon: [['plateau', 50, 61.1], ['fond', 50, 99]], bunsen: [['fond', 50, 99]],
-  refrigerant: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50], ['eau', 6, 77], ['eau', 94, 23]], vigreux: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]],
+  refrigerant: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50], ['eau', 6, 77], ['eau', 94, 23]],
+  refrigerantBoules: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50], ['eau', 5, 78], ['eau', 95, 22]],
+  deanStark: [['pointe', 22, 100], ['col', 71, 0], ['tenue', 22, 62]], soxhlet: [['pointe', 50, 100], ['col', 50, 0], ['tenue', 50, 48]], vigreux: [['col', 50, 0], ['pointe', 50, 100], ['tenue', 50, 50]],
   coude: [['pointe', 50, 100], ['pointe', 100, 38, { r: -60, h: 1 }], ['col', 50, 0, { p: 45 }]], potence: [['pince', 92, 24], ['plateau', 26, 96]],
-  pince: [['pince', 92, 50]], agitateur: [['plateau', 50, 4], ['fond', 50, 98]], barreau: [['fond', 50, 94]],
+  pince: [['pince', 92, 50]], agitateur: [['plateau', 50, 10], ['fond', 50, 98]], barreau: [['fond', 50, 94]],
   thermometre: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 30]], electrode: [['pointe', 50, 99], ['tenue', 50, 25]],
   phmetre: [['fond', 50, 96]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
   tubeCoude: [['pointe', 50, 100], ['pointe', 100, 10]],
@@ -291,6 +309,7 @@ export function formuleChimique(t) {
 // Un élément → SVG (chaîne). Utilisé pour l'éditeur (sans les attributs d'interaction) et pour l'image finale.
 export function elementSvg(x, id = 0) {
   if (x.t === 'verre' && (x.v === 'potence' || x.v === 'pince')) return potenceSvg(x, id);
+  if (x.t === 'verre' && x.v === 'elevateur') return elevateurSvg(x);
   if (x.t === 'verre' && VERRERIE[x.v]) {
     const v = VERRERIE[x.v];
     const vitre = v.int ? enveloppe(x, `<g ${trLocal(x)}>${vitreSvg(v, id)}</g>`) : '';
@@ -301,24 +320,44 @@ export function elementSvg(x, id = 0) {
 // ── potence : tige, socle (du côté opposé à la pince, pour ne pas buter contre le montage), noix, bras et pince à mâchoires garnies ──
 export const POTENCE = { tige: 0.40, socle: [0.14, 0.66], pince: 0.92, haut: 0.24 };   // socle centré sur la tige, assez court pour se glisser entre deux pièces
 function potenceSvg(x, id) {
+  // x.partie : 'fond' (socle, tige, bras, noix) ou 'pince' (mâchoires, dessinées devant la verrerie) ; sinon tout
   const f = x.fx ? -1 : 1, X = k => r1(x.fx ? x.x + x.w * (1 - k) : x.x + x.w * k);
   const seule = x.v === 'pince', yp = r1(x.y + x.h * (seule ? 0.5 : POTENCE.haut)), tige = seule ? X(0.1) : X(POTENCE.tige), bout = X(POTENCE.pince);
-  const met = `mt${id}`, metV = `mv${id}`;
-  let s = `<linearGradient id="${met}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#64748b"/><stop offset=".45" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient>`
-    + `<linearGradient id="${metV}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94a3b8"/><stop offset=".4" stop-color="#e2e8f0"/><stop offset="1" stop-color="#64748b"/></linearGradient>`;
-  if (!seule) {
-    const yb = r1(x.y + x.h), y0 = r1(x.y + x.h * 0.02), s0 = Math.min(X(POTENCE.socle[0]), X(POTENCE.socle[1])), s1 = Math.max(X(POTENCE.socle[0]), X(POTENCE.socle[1]));
-    s += `<rect x="${s0}" y="${r1(yb - 10)}" width="${r1(s1 - s0)}" height="10" rx="3" fill="url(#${metV})" stroke="#475569" stroke-width="1.2"/>`
-      + `<rect x="${r1(tige - 2.6)}" y="${y0}" width="5.2" height="${r1(yb - 10 - y0)}" rx="2" fill="url(#${met})" stroke="#475569" stroke-width=".8"/>`;
+  const fond = x.partie !== 'pince', pince = x.partie !== 'fond';
+  const met = `mt${id}`, metV = `mv${id}`, bleu = `pb${id}`;
+  let s = `<linearGradient id="${met}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b7280"/><stop offset=".4" stop-color="#e5e7eb"/><stop offset=".7" stop-color="#9ca3af"/><stop offset="1" stop-color="#4b5563"/></linearGradient>`
+    + `<linearGradient id="${metV}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d1d5db"/><stop offset=".45" stop-color="#f3f4f6"/><stop offset="1" stop-color="#6b7280"/></linearGradient>`
+    + `<linearGradient id="${bleu}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93c5fd"/><stop offset=".45" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>`;
+  if (fond) {
+    if (!seule) {
+      const yb = r1(x.y + x.h), y0 = r1(x.y + x.h * 0.02), s0 = Math.min(X(POTENCE.socle[0]), X(POTENCE.socle[1])), s1 = Math.max(X(POTENCE.socle[0]), X(POTENCE.socle[1]));
+      s += `<rect x="${s0}" y="${r1(yb - 9)}" width="${r1(s1 - s0)}" height="9" rx="3" fill="url(#${metV})" stroke="#4b5563" stroke-width="1.2"/>`
+        + `<rect x="${r1(s0 + 3)}" y="${r1(yb - 9)}" width="${r1(s1 - s0 - 6)}" height="2" rx="1" fill="#fff" fill-opacity=".6"/>`
+        + `<rect x="${r1(tige - 2.4)}" y="${y0}" width="4.8" height="${r1(yb - 9 - y0)}" rx="2.4" fill="url(#${met})" stroke="#4b5563" stroke-width=".8"/>`;
+    }
+    const a0 = r1(tige - f * 10), a1 = r1(bout - f * 12);
+    s += `<rect x="${r1(Math.min(a0, a1))}" y="${r1(yp - 2)}" width="${r1(Math.abs(a1 - a0))}" height="4" rx="2" fill="url(#${metV})" stroke="#4b5563" stroke-width=".8"/>`;
+    // noix : roue crantée sombre
+    let dents = '';
+    for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, r = k % 2 ? 6.2 : 8.2; dents += `${k ? 'L' : 'M'}${r1(tige + r * Math.cos(a))} ${r1(yp + r * Math.sin(a))} `; }
+    s += `<path d="${dents}Z" fill="#374151" stroke="#111827" stroke-width=".8"/><circle cx="${tige}" cy="${yp}" r="3.4" fill="#9ca3af" stroke="#111827" stroke-width=".6"/>`;
   }
-  const a0 = r1(tige + f * 8), a1 = r1(bout - f * 13);
-  s += `<rect x="${r1(Math.min(a0, a1))}" y="${r1(yp - 2.2)}" width="${r1(Math.abs(a1 - a0))}" height="4.4" rx="2" fill="url(#${metV})" stroke="#475569" stroke-width=".8"/>`
-    + `<rect x="${r1(tige - 8)}" y="${r1(yp - 8)}" width="16" height="16" rx="3" fill="#475569" stroke="#1e293b" stroke-width="1"/><circle cx="${tige}" cy="${yp}" r="2.4" fill="#cbd5e1"/>`
-    + `<rect x="${r1(f > 0 ? tige - 14 : tige + 8)}" y="${r1(yp - 2)}" width="6" height="4" rx="1" fill="#334155"/>`
-    + `<rect x="${r1(bout - 13)}" y="${r1(yp - 7.5)}" width="26" height="15" rx="7" fill="none" stroke="#334155" stroke-width="2.4"/>`
-    + `<rect x="${r1(bout - 11.5)}" y="${r1(yp - 5)}" width="4" height="10" rx="1.5" fill="#d6a46a"/><rect x="${r1(bout + 7.5)}" y="${r1(yp - 5)}" width="4" height="10" rx="1.5" fill="#d6a46a"/>`
-    + `<rect x="${r1(bout - 2)}" y="${r1(yp - 12)}" width="4" height="5" rx="1" fill="#334155"/>`;
+  if (pince) {   // pince : mâchoires bleues autour du col, garnies
+    s += `<rect x="${r1(bout - 16)}" y="${r1(yp - 6.5)}" width="32" height="13" rx="6.5" fill="url(#${bleu})" stroke="#1e3a8a" stroke-width="1"/>`
+      + `<rect x="${r1(bout - 6.5)}" y="${r1(yp - 7.5)}" width="13" height="15" rx="2" fill="#1e3a8a" fill-opacity=".18"/>`
+      + `<rect x="${r1(bout - 13)}" y="${r1(yp - 4.5)}" width="26" height="2" rx="1" fill="#fff" fill-opacity=".55"/>`;
+  }
   return s;
+}
+function elevateurSvg(p) {   // support élévateur : plateaux d'épaisseur constante, ciseaux selon la hauteur
+  const x0 = r1(p.x), x1 = r1(p.x + p.w), y0 = r1(p.y), y1 = r1(p.y + p.h), e = 6, n = Math.max(1, Math.round((p.h - 2 * e) / 46)), pas = (p.h - 2 * e) / n;
+  let ciseaux = '';
+  for (let i = 0; i < n; i++) { const a = r1(y0 + e + i * pas), b = r1(y0 + e + (i + 1) * pas); ciseaux += `M${r1(x0 + p.w * 0.12)} ${a} L${r1(x1 - p.w * 0.12)} ${b} M${r1(x1 - p.w * 0.12)} ${a} L${r1(x0 + p.w * 0.12)} ${b} `; }
+  const ym = r1((y0 + y1) / 2);
+  return `<g><path d="${ciseaux}" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>`
+    + `<line x1="${r1((x0 + x1) / 2)}" y1="${ym}" x2="${r1(x1 + 6)}" y2="${ym}" stroke="#475569" stroke-width="2"/><rect x="${r1(x1 + 4)}" y="${r1(ym - 5)}" width="5" height="10" rx="1.5" fill="#334155"/>`
+    + `<rect x="${x0}" y="${y0}" width="${r1(p.w)}" height="${e}" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>`
+    + `<rect x="${x0}" y="${r1(y1 - e)}" width="${r1(p.w)}" height="${e}" rx="1.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/></g>`;
 }
 // ── rendu de la verrerie : verre légèrement teinté, liquide horizontal (volume conservé quand on penche), reflet, rodages ──
 const trLocal = x => `transform="translate(${x.x} ${x.y}) scale(${r1(x.w / 100 * 1000) / 1000} ${r1(x.h / 100 * 1000) / 1000})"`;

@@ -3923,5 +3923,6 @@
  "34:syn2gt-schema-montage": "SAPP950",
  "34:dsimple-montage": "SAPP951",
  "34:dist-montage-fractionnee": "SAPP952",
- "34:stlsyn-montage-coulee": "SAPP953"
+ "34:stlsyn-montage-coulee": "SAPP953",
+ "34:est-montage-deanstark": "SAPP954"
 }
