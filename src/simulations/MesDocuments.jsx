@@ -62,10 +62,37 @@ const petitBouton = (actif, c) => { const rouge = c === '#b91c1c', col = rouge ?
 const parMaj = (a, b) => new Date(b.maj) - new Date(a.maj);
 // Boutons d'une ligne de document : plus compacts que les grands boutons du site (une liste de 20 documents doit tenir à l'écran)
 const boutonLigne = (actif, c) => ({ ...petitBouton(actif, c), padding: '3px 10px', minHeight: 30, fontSize: 13, borderRadius: 9, borderWidth: 1.5, gap: 5 });
-function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, onCreerDossier, dossiers, onSupprimerPlusieurs, onDeplacerPlusieurs }) {
+// Professeur : les documents communs des devoirs (que les élèves modifient) se rangent juste sous leur modèle, dans le même dossier
+function avecCommuns(docs, acces) {
+  if (!acces || !acces.communs.length) return docs;
+  const r = [];
+  for (const f of docs) { r.push(f); for (const u of acces.communs) if (u.modele === f.id) r.push({ id: u.id, titre: u.titre, outil: u.outil, commun: u, moi_proprio: false }); }
+  return r;
+}
+// Documents communs dont le modèle n'existe plus : à la racine
+const communsOrphelins = (acces, tous) => (acces ? acces.communs.filter(u => !u.modele || !tous.some(f => f.id === u.modele)).map(u => ({ id: u.id, titre: u.titre, outil: u.outil, commun: u, moi_proprio: false })) : []);
+function LigneCommun({ f, voir, setVoir }) {
+  const u = f.commun, ouvert = voir === f.id;
+  return <li className="gr-doc-ligne md-ligne md-commun" data-commun={f.id} style={{ marginLeft: u.modele ? 34 : 0, borderLeft: '3px solid #86efac' }}>
+    <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={26}/></span>
+    <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">document des élèves · devoir « {u.devoirTitre} »</span>
+      {' '}<button type="button" onClick={() => setVoir(v => (v === f.id ? null : f.id))} aria-expanded={ouvert} data-acces={f.id} title="Le document que les élèves modifient ensemble. Cliquez pour voir qui a accès." style={styleEtiquette('vert', ouvert)}><Pic n="users"/>Commun · {u.eleves.length} élève{u.eleves.length > 1 ? 's' : ''} de {u.classeNom}</button></span>
+    <button onClick={() => ouvrirOnglet(f.outil, f.id)} style={boutonLigne(false, '#6366f1')}>Ouvrir</button>
+    {ouvert && <div className="md-acces" data-acces-panneau={f.id} style={{ flexBasis: '100%', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '8px 12px', fontSize: 13.5 }}>
+      <b>Qui a accès à ce document des élèves ?</b>
+      <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+        <li><b>Vous</b> : vous pouvez le lire et le modifier.</li>
+        <li><b>{qui(u)}</b> ({u.classeNom}) : le modifient ensemble, pour le devoir « {u.devoirTitre} ».</li>
+      </ul>
+      <p className="gr-note" style={{ margin: '4px 0 0' }}>Créé à la publication du devoir{u.modele ? ', à partir du document juste au-dessus (qui, lui, reste à vous seul)' : ''}. Il se supprime avec le devoir, dans « Ma classe ».</p>
+    </div>}
+  </li>;
+}
+function ListeDocuments({ docs: docsBruts, vide, onSupprimer, onRenommer, onQuitter, onDeplacer, onCreerDossier, dossiers, onSupprimerPlusieurs, onDeplacerPlusieurs }) {
   const [choix, setChoix] = useState(null);   // document dont le choix de dossier est ouvert
   const [sel, setSel] = useState([]);   // identifiants cochés (sélection multiple)
   const acces = useContext(CtxAcces), [voir, setVoir] = useState(null);
+  const docs = avecCommuns(docsBruts, acces);
   if (!docs.length) return <p className="gr-note">{vide}</p>;
   const peutRanger = f => f.moi_proprio && onDeplacer && dossiers;
   const cochables = docs.filter(f => f.moi_proprio && (onSupprimerPlusieurs || onDeplacerPlusieurs));
@@ -83,7 +110,7 @@ function ListeDocuments({ docs, vide, onSupprimer, onRenommer, onQuitter, onDepl
       <button type="button" onClick={fait} style={petit(false, '#475569')}>Annuler</button>
     </>}
   </div>
-  <ul className="gr-doc-liste" data-documents="1">{docs.map(f => <li key={f.id} className="gr-doc-ligne md-ligne" data-document={f.id} draggable={!!peutRanger(f)} onDragStart={e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'move'; }}>
+  <ul className="gr-doc-liste" data-documents="1">{docs.map(f => f.commun ? <LigneCommun key={'c' + f.id} f={f} voir={voir} setVoir={setVoir}/> : <li key={f.id} className="gr-doc-ligne md-ligne" data-document={f.id} draggable={!!peutRanger(f)} onDragStart={e => { e.dataTransfer.setData('text/plain', f.id); e.dataTransfer.effectAllowed = 'move'; }}>
     {cochables.length > 0 && (f.moi_proprio ? <input type="checkbox" className="md-case" checked={sel.includes(f.id)} onChange={() => basculer(f.id)} aria-label={`Sélectionner ${f.titre}`} data-case={f.id}/> : <span className="md-case"/>)}
     <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(f.outil)} t={26}/></span>
     <span className="gr-doc-titre"><b>{f.titre}</b> <span className="gr-note">{nomType(f.outil)}{f.moi_proprio ? '' : ` · de ${f.proprietaire}`}{f.membres && f.membres.length ? ` · avec ${f.membres.join(', ')}` : ''} · modifié le {new Date(f.maj).toLocaleDateString('fr-FR')}</span>
@@ -114,8 +141,9 @@ function DocumentsRanges({ docs, dossiers, vide, actions, courant, setCourant })
   const ici = existe(courant) ? courant : null;
   const chemin = cheminDossier(dossiers, ici), sous = dossiers.filter(d => (d.parent || null) === ici);
   const dansDossier = f => (existe(f.dossier) ? f.dossier : null);
-  const visibles = docs.filter(f => dansDossier(f) === ici);
-  const nb = id => docs.filter(f => dansDossier(f) === id).length;
+  const acces = useContext(CtxAcces);
+  const visibles = [...docs.filter(f => dansDossier(f) === ici), ...(ici === null ? communsOrphelins(acces, docs) : [])];
+  const nb = id => avecCommuns(docs.filter(f => dansDossier(f) === id), acces).length;
   const [survol, setSurvol] = useState(undefined);   // dossier (ou null = racine) au-dessus duquel on glisse un document
   const cible = id => ({ onDragOver: e => { e.preventDefault(); setSurvol(id); }, onDragLeave: () => setSurvol(v => v === id ? undefined : v), onDrop: e => { e.preventDefault(); setSurvol(undefined); const doc = e.dataTransfer.getData('text/plain'); if (doc) actions.deplacer({ id: doc }, id); } });
   const surligne = id => survol === id ? { outline: '3px dashed #6366f1', outlineOffset: 2 } : undefined;
@@ -321,17 +349,10 @@ export function SimulationMesDocuments() {
         <p className="gr-note">Chaque document est enregistré automatiquement dans votre compte ; le nom se change dans l’outil (zone « Nom »). « Supprimer » retire définitivement un de vos documents.</p>
       </>}
       {prof && <CtxAcces.Provider value={acces}>
-        <p className="gr-note" data-acces-explication style={{ margin: '4px 0 8px' }}><Pic n="lock"/> Vos documents sont à vous seul. Quand vous en mettez un dans un devoir, les élèves reçoivent une copie ou un document commun, sauf en « lecture seule » où ils lisent le vôtre. L’étiquette de chaque ligne le dit : cliquez dessus pour voir qui a accès.</p>
+        <p className="gr-note" data-acces-explication style={{ margin: '4px 0 8px' }}><Pic n="lock"/> Vos documents sont à vous seul. Quand vous en mettez un dans un devoir, les élèves reçoivent une copie ou un document commun, sauf en « lecture seule » où ils lisent le vôtre. Les documents des élèves (en vert) sont rangés juste sous leur modèle. Cliquez sur une étiquette pour voir qui a accès.</p>
         {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
         {rangement ? <DocumentsRanges docs={mesDocs} dossiers={data.dossiers} actions={actions} courant={dossierCourant} setCourant={setDossierCourant} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/> : <ListeDocuments docs={mesDocs} onSupprimer={supprimer} onRenommer={renommer} onSupprimerPlusieurs={supprimerPlusieurs} vide="Aucun document pour le moment : ouvrez un outil, il en crée un automatiquement dans votre compte."/>}
-        {acces && acces.communs.length > 0 && <details className="md-communs" data-communs-devoirs style={{ marginTop: 14 }}>
-          <summary style={{ cursor: 'pointer', fontWeight: 700 }}><Pic n="users"/> Documents communs de vos devoirs ({acces.communs.length})</summary>
-          <p className="gr-note">Créés pour les devoirs en « modifiable par tous » : ce sont eux que vos élèves modifient. Ils se gèrent depuis le devoir, dans « Ma classe ».</p>
-          <ul className="gr-doc-liste">{acces.communs.map(u => <li key={u.id} className="gr-doc-ligne" data-commun={u.id}>
-            <span className="gr-doc-icone" aria-hidden="true"><IconeFichier type={typeDe(u.outil)} t={26}/></span>
-            <span className="gr-doc-titre"><b>{u.titre}</b> <span className="gr-note">{nomType(u.outil)} · devoir « {u.devoirTitre} » ({u.classeNom}) · modifiable par {qui(u)}</span></span>
-            <button onClick={() => ouvrirOnglet(u.outil, u.id)} style={boutonLigne(false, '#6366f1')}>Ouvrir</button></li>)}</ul>
-        </details>}
+
       </CtxAcces.Provider>}
     </div>
   );

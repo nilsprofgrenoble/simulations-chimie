@@ -25,7 +25,7 @@ export async function chargerAcces() {
     for (const x of d.docs || []) {
       const base = { mode: x.mode, devoir: d.id, devoirTitre: d.titre, classe: d.classe.id, classeNom: d.classe.nom, publie: !!d.publie_le, eleves, groupes, commun: x.commun || null, titre: x.titre, outil: x.outil };
       if (x.source && x.source_existe !== false) (usages[x.source] = usages[x.source] || []).push({ ...base, role: 'modele' });
-      if (x.commun) communs.push({ ...base, role: 'commun', id: x.commun });
+      if (x.commun) communs.push({ ...base, role: 'commun', id: x.commun, modele: x.source_existe !== false ? x.source : null });
     }
   }
   return { usages, communs };
