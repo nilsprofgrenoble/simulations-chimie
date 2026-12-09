@@ -6,7 +6,7 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
-import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
+import { lireDom, rendreDans, domConforme, assainirDoc, garderImposes, ajouterZonesLibres, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
 import { reduireImage } from "./texteImage";
 import EditeurDessin from "./EditeurDessin";
 import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } from "../passerelle";
@@ -96,11 +96,13 @@ function IconeAlignement({ al }) {
 export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSauvegarde = null, infoImpression = null, lecture = false, vueProf = false }) {
   const h = useHistorique(etat, setEtatExt), hSet = h.set;
   const session = useSession(), moi = estEleve(session) ? session.profil.identifiant : null;
+  const verrou = !!moi && !lecture;   // élève : les parties imposées du modèle de compte rendu (v: 1) ne se modifient pas
   // la mise en page (« mp ») et les auteurs des paragraphes (« au ») suivent le document : une modification du texte qui ne les mentionne pas les garde.
   // Auteurs : un élève qui modifie un paragraphe en devient l'auteur (hypothèse : « dernière personne à l'avoir modifié »).
   const setEtat = useCallback(f => hSet(av => {
     let ap = typeof f === 'function' ? f(av) : f;
     if (!ap || ap === av || !av) return ap;
+    if (moi && !lecture) ap = garderImposes(av, ap);   // élève : les parties imposées du modèle ne changent pas
     if (av.mp !== undefined && ap.mp === undefined) ap = { ...ap, mp: av.mp };
     if ((av.au || moi) && ap.au === undefined && ap.b) {
       const au = {}, ancien = av.au || {}, avB = av.b || {};
@@ -112,7 +114,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       if (Object.keys(au).length) ap = { ...ap, au };
     }
     return ap;
-  }), [hSet, moi]);
+  }), [hSet, moi, lecture]);
   const racine = useRef(null), dernier = useRef(''), conteneur = useRef(null);
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false, pt: 0 });
   const zoom = useZoom('zoom-texte-v1'), cadre = useRef(null);
@@ -132,19 +134,19 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const json = JSON.stringify({ ordre: doc.ordre, b: doc.b });   // la mise en page ne change pas le texte affiché
     if (json === dernier.current) return;
     const propre = assainirDoc(doc), pos = lireSelection(el);
-    rendreDans(el, propre); dernier.current = JSON.stringify(propre);
+    rendreDans(el, verrou ? ajouterZonesLibres(propre) : propre, verrou); dernier.current = JSON.stringify(propre);
     if (document.activeElement === el) poserSelection(el, pos);
-  }, [doc]);
+  }, [doc, verrou]);
 
   // écran → document
   const pousser = useCallback(() => {
     const el = racine.current; if (!el || lecture) return;
     let e = lireDom(el, docRef.current);
-    if (!domConforme(el, e)) { const pos = lireSelection(el); rendreDans(el, e); poserSelection(el, pos); }
+    if (!domConforme(el, e)) { const pos = lireSelection(el); rendreDans(el, e, verrou); poserSelection(el, pos); }
     const json = JSON.stringify(e);
     if (json === dernier.current) return;
     dernier.current = json; setEtat(e);
-  }, [setEtat, lecture]);
+  }, [setEtat, lecture, verrou]);
 
   // en lecture seule : barres d'outils et en-tête figés (hors d'atteinte du clavier et de la souris), seule la page reste sélectionnable
   useLayoutEffect(() => {
@@ -185,6 +187,17 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const styleBloc = t => { blocsChoisis().forEach(c => c.setAttribute('data-t', t)); pousser(); setBarre(b => ({ ...b, t })); };
   const aligner = al => { blocsChoisis().forEach(c => { if (al) c.setAttribute('data-al', al); else c.removeAttribute('data-al'); }); pousser(); setBarre(b => ({ ...b, al })); };
   const toutEffacer = () => { commande('removeFormat'); };
+  // Professeur : parties imposées du modèle (titres, consignes, figures) que l'élève ne pourra ni modifier ni supprimer
+  const imposer = mode => {
+    const el = racine.current; if (!el) return;
+    const cibles = mode === 'titres' ? [...el.querySelectorAll(':scope > [data-t="h1"], :scope > [data-t="h2"], :scope > [data-t="h3"]')]
+      : mode === 'rien' ? [...el.querySelectorAll(':scope > [data-v]')] : blocsChoisis();
+    if (!cibles.length) { setOk(''); setMsg(mode === 'sel' ? 'Placez le curseur dans le paragraphe à imposer, ou sélectionnez plusieurs paragraphes (une figure : sélectionnez autour d’elle).' : mode === 'titres' ? 'Ce document n’a pas encore de titre.' : ''); return; }
+    const poser = mode === 'titres' ? true : mode === 'rien' ? false : !cibles.every(c => c.getAttribute('data-v') === '1');
+    cibles.forEach(c => { if (poser) c.setAttribute('data-v', '1'); else c.removeAttribute('data-v'); });
+    pousser(); setMsg('');
+    setOk(poser ? `${cibles.length} partie${cibles.length > 1 ? 's' : ''} imposée${cibles.length > 1 ? 's' : ''} : dans les copies des élèves, ${cibles.length > 1 ? 'elles ne pourront être' : 'elle ne pourra être'} ni modifiée${cibles.length > 1 ? 's' : ''} ni supprimée${cibles.length > 1 ? 's' : ''}.` : 'Ces parties ne sont plus imposées.');
+  };
   // Taille du texte sélectionné : le navigateur pose <font size="7"> sur la sélection, que l'on remplace par un span en points (seule forme gardée, texteDoc.js)
   const poserTaille = pt => {
     const el = racine.current, s = window.getSelection();
@@ -268,8 +281,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       if (!ordre.length || b[ordre[ordre.length - 1]].t === 'fig') { const n = nouvelId(); ordre.push(n); b[n] = { t: 'p', h: '' }; }
       d = { ordre, b };
     }
-    if (JSON.stringify(d).length > TAILLE_MAX) { setMsg('Ce qui est collé rendrait le document trop volumineux pour être enregistré.'); rendreDans(el, assainirDoc(docRef.current)); return true; }
-    if (figs.length) { const pos = lireSelection(el); rendreDans(el, d); poserSelection(el, pos); }
+    if (JSON.stringify(d).length > TAILLE_MAX) { setMsg('Ce qui est collé rendrait le document trop volumineux pour être enregistré.'); rendreDans(el, assainirDoc(docRef.current), verrou); return true; }
+    if (figs.length) { const pos = lireSelection(el); rendreDans(el, d, verrou); poserSelection(el, pos); }
     dernier.current = JSON.stringify(d); setEtat(d);
     return true;
   };
@@ -623,6 +636,13 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="🔬" t="Relecture scientifique (unités, incertitudes…)" coche={relecture} onClick={() => setRelecture(v => !v)}/>
           {auteurs.length > 0 && <><Titre t="Travail de groupe"/><Item ic="👥" t="Qui a écrit quoi" coche={quiEcrit} onClick={() => setQuiEcrit(v => !v)}/></>}
         </Menu>
+        {!moi && !lecture && <Menu nom="Modèle" icone="🔒" aide="Parties imposées aux élèves (titres, consignes)">
+          <Titre t="Modèle de compte rendu"/>
+          <Item ic="🔒" t="Imposer / libérer le paragraphe sélectionné" onClick={() => imposer('sel')}/>
+          <Item ic="🔒" t="Imposer tous les titres" onClick={() => imposer('titres')}/>
+          <Item ic="🔓" t="Ne plus rien imposer" onClick={() => imposer('rien')}/>
+          <div className="gr-note tx-menu-note">Une partie imposée (cadenas dans la marge) ne peut être ni modifiée ni supprimée dans les copies des élèves. Les copies déjà distribuées ne changent pas.</div>
+        </Menu>}
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
       </div>
   );
@@ -759,7 +779,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         {(mp.bandeau !== 'aucun' || mp.haut.trim()) && <div className="tx-mep-tete" data-mep-ecran style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} onClick={surClicTitre} onDoubleClick={ev => { if (!lecture && !ev.target.closest('h1')) setPanneauMep(true); }} title={lecture ? undefined : 'Cliquez sur le titre pour le modifier ; double-clic ailleurs : mise en page'}>
           {mp.haut.trim() && <div className="tx-mep-haut">{mp.haut}</div>}
           <div dangerouslySetInnerHTML={{ __html: enteteCompteRendu({ ...infoImpression, titre: titreDoc, mp }) }}/></div>}
-        <div ref={racine} className="tx-page" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
+        <div ref={racine} className={'tx-page' + (verrou ? ' tx-verrou' : '')} style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
           onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPointerMove={survolPage} onPointerDown={appuiPage} onDoubleClick={doubleClicPage} onPointerLeave={() => { if (survolTab.current && !redim.current) { survolTab.current.classList.remove('tx-tab-redim'); survolTab.current = null; } }} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
         {finsPage.map(f => <div key={f.cle} className={'tx-fin-page' + (f.dehors ? ' tx-fin-dehors' : '')} data-fin-page={f.page} style={{ top: f.top, left: f.left, width: f.width }} aria-hidden="true"><span>fin de la page {f.page}</span></div>)}

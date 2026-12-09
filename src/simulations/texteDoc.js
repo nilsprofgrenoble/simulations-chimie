@@ -225,7 +225,7 @@ export function lireDom(racine, prec = null) {
     if (double) { if (/^h[123]$/.test(t)) t = 'p'; id = nouvelId(); }
     if (!ALIGNEMENTS.includes(al)) al = '';
     vus.add(id);
-    cour = { id, t, al, el, frag: doc.createElement('div') };
+    cour = { id, t, al, el, v: !double && !!el && el.getAttribute && el.getAttribute('data-v') === '1', frag: doc.createElement('div') };
     blocs.push(cour);
   };
   const visiter = (n, typeListe) => {
@@ -234,7 +234,7 @@ export function lireDom(racine, prec = null) {
     const tag = n.tagName;
     if (tag === 'DIV' && n.getAttribute('data-t') === 'fig') {   // figure : on reprend celle du document (elle ne se modifie pas dans le texte)
       fermer(); const id = n.getAttribute('data-id'), p = prec && prec.b && prec.b[id];
-      if (p && p.t === 'fig' && !vus.has(id)) { vus.add(id); blocs.push({ id, fig: p.f }); }
+      if (p && p.t === 'fig' && !vus.has(id)) { vus.add(id); blocs.push({ id, fig: p.f, v: n.getAttribute('data-v') === '1' }); }
       return;
     }
     if (tag === 'UL' || tag === 'OL') { fermer(); n.childNodes.forEach(c => visiter(c, tag === 'UL' ? 'ul' : 'ol')); fermer(); return; }
@@ -253,9 +253,10 @@ export function lireDom(racine, prec = null) {
   if (!blocs.length) { ouvrir(null); }
   const ordre = [], b = {};
   blocs.slice(0, BLOCS_MAX).forEach(x => {
-    if (x.fig) { ordre.push(x.id); b[x.id] = { t: 'fig', f: x.fig }; return; }
+    if (x.fig) { ordre.push(x.id); b[x.id] = x.v ? { t: 'fig', f: x.fig, v: 1 } : { t: 'fig', f: x.fig }; return; }
     const h = suiteSansBrFinal(x.frag);
     ordre.push(x.id); b[x.id] = x.al ? { t: x.t, al: x.al, h } : { t: x.t, h };
+    if (x.v) b[x.id].v = 1;
     if (x.el && x.el.parentNode === racine && x.el.tagName === 'DIV') {   // correction sur place (identifiant, type)
       if (x.el.getAttribute('data-id') !== x.id) x.el.setAttribute('data-id', x.id);
       if (x.el.getAttribute('data-t') !== x.t) x.el.setAttribute('data-t', x.t);
@@ -271,13 +272,15 @@ export function domConforme(racine, etat) {
 }
 
 // ── document → DOM ───────────────────────────────────────────────────────────
-export function rendreDans(racine, etat) {
+// verrou : vue élève d'un modèle de compte rendu, les parties imposées (v: 1) ne sont pas modifiables
+export function rendreDans(racine, etat, verrou = false) {
   const doc = racine.ownerDocument, frag = doc.createDocumentFragment();
   etat.ordre.forEach(id => {
     const bl = etat.b[id] || { t: 'p', h: '' }, el = doc.createElement('div'), fig = bl.t === 'fig' ? figSure(bl.f) : null;
-    if (fig) { el.className = 'tx-b tx-fig'; el.setAttribute('data-id', id); el.setAttribute('data-t', 'fig'); el.setAttribute('contenteditable', 'false'); construireFig(doc, el, fig); frag.appendChild(el); return; }
+    if (fig) { el.className = 'tx-b tx-fig'; el.setAttribute('data-id', id); el.setAttribute('data-t', 'fig'); el.setAttribute('contenteditable', 'false'); if (bl.v) el.setAttribute('data-v', '1'); construireFig(doc, el, fig); frag.appendChild(el); return; }
     el.className = 'tx-b'; el.setAttribute('data-id', id); el.setAttribute('data-t', TYPES.includes(bl.t) ? bl.t : 'p');
     if (ALIGNEMENTS.includes(bl.al)) el.setAttribute('data-al', bl.al);
+    if (bl.v) { el.setAttribute('data-v', '1'); if (verrou) el.setAttribute('contenteditable', 'false'); }
     const t = doc.createElement('template'); t.innerHTML = nettoyerHtml(bl.h);
     el.appendChild(t.content);
     if (!el.firstChild) el.appendChild(doc.createElement('br'));
@@ -292,10 +295,11 @@ export function assainirDoc(e) {
   e.ordre.slice(0, BLOCS_MAX).forEach(id => {
     if (typeof id !== 'string' || b[id] || !e.b[id] || typeof e.b[id] !== 'object') return;
     const x = e.b[id];
-    if (x.t === 'fig') { const f = figSure(x.f); if (f) { ordre.push(id); b[id] = { t: 'fig', f }; } return; }
+    if (x.t === 'fig') { const f = figSure(x.f); if (f) { ordre.push(id); b[id] = x.v ? { t: 'fig', f, v: 1 } : { t: 'fig', f }; } return; }
     const t = TYPES.includes(x.t) ? x.t : 'p', al = ALIGNEMENTS.includes(x.al) ? x.al : '';
     const h = typeof x.h === 'string' ? nettoyerHtml(x.h) : '';
     ordre.push(id); b[id] = al ? { t, al, h } : { t, h };
+    if (x.v) b[id].v = 1;
   });
   return ordre.length ? { ordre, b } : videDoc();
 }
@@ -393,4 +397,41 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
   });
   fermerListe();
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{border:1px solid #444;padding:3px 9px;text-align:right;overflow-wrap:anywhere}table.fig th{background:#eee}table.fig-h td,table.fig-h th,table.fig-n td,table.fig-n th{border:0;background:none}table.fig-h{border-top:1.5px solid #111;border-bottom:1.5px solid #111}table.fig-h tr+tr td{border-top:1px solid #bbb}table.fig-h th,table.fig-n th{border-bottom:1px solid #111}</style></head><body>${corps}</body></html>`;
+}
+
+// ── Parties imposées d'un modèle de compte rendu (v: 1) ─────────────────────
+// Côté élève, une modification ne peut ni changer, ni supprimer, ni créer une partie imposée : on remet celles de l'ancien document
+// (contenu et place : juste après le bloc qui les précédait), et on retire le drapeau des blocs qui ne l'avaient pas.
+export function garderImposes(av, ap) {
+  if (!av || !ap || !Array.isArray(av.ordre) || !Array.isArray(ap.ordre) || !av.b || !ap.b) return ap;
+  const imposes = av.ordre.filter(id => av.b[id] && av.b[id].v);
+  const b = { ...ap.b };
+  let change = false;
+  for (const id of Object.keys(b)) if (b[id] && b[id].v && !(av.b[id] && av.b[id].v)) { const { v, ...reste } = b[id]; void v; b[id] = reste; change = true; }
+  if (!imposes.length) return change ? { ...ap, b } : ap;
+  const ordre = [...ap.ordre];
+  imposes.forEach(id => {
+    if (JSON.stringify(b[id]) !== JSON.stringify(av.b[id])) { b[id] = av.b[id]; change = true; }
+    if (ordre.includes(id)) return;
+    change = true;
+    const i = av.ordre.indexOf(id);
+    let k = -1;
+    for (let j = i - 1; j >= 0; j--) { const q = ordre.indexOf(av.ordre[j]); if (q >= 0) { k = q; break; } }
+    ordre.splice(k + 1, 0, id);
+  });
+  return change ? { ...ap, ordre, b } : ap;
+}
+// Vue élève : une ligne libre (paragraphe vide) avant chaque titre imposé qui suit une partie imposée, et à la fin,
+// pour que l'élève puisse toujours écrire sous une consigne.
+export function ajouterZonesLibres(e) {
+  if (!e || !Array.isArray(e.ordre) || !e.ordre.some(id => e.b[id] && e.b[id].v)) return e;
+  const ordre = [], b = { ...e.b }, libre = () => { const id = nouvelId(); b[id] = { t: 'p', h: '' }; ordre.push(id); };
+  e.ordre.forEach((id, i) => {
+    const x = e.b[id], prec = i > 0 && e.b[e.ordre[i - 1]];
+    if (x && x.v && /^h[123]$/.test(x.t) && prec && prec.v) libre();
+    ordre.push(id);
+  });
+  const dernier = e.b[e.ordre[e.ordre.length - 1]];
+  if (dernier && dernier.v) libre();
+  return ordre.length === e.ordre.length ? e : { ...e, ordre, b };
 }
