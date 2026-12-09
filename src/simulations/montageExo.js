@@ -10,7 +10,7 @@ import { VERRERIE, ancresMonde, elementSvg } from './texteDessin.js';
 
 export const LARG = 640, HAUT = 600, BANC = 556;      // zone de travail ; BANC : dessus de la paillasse
 export const TAILLES = {
-  ballon: 122, bicol: 124, tricol: 128, becher: 108, erlenmeyer: 110, chauffeBallon: 82, bunsen: 120, elevateur: 44,
+  ballon: 122, bicol: 120, tricol: 120, becher: 108, erlenmeyer: 110, chauffeBallon: 72, bunsen: 120, elevateur: 44,
   refrigerant: 228, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
 };
 export const NOMS = {
