@@ -21,7 +21,7 @@ import * as K from "./tableurClasseur";
 import { deposerFigure, demanderInsertionAuto, effacerInsertionAuto } from "../passerelle";
 import { ObjetGraphique, EditeurGraphique, lignesResultats, ApercuCalcul } from "./TableurGraphiques";
 import { referencesFormule, cellulesCitees } from "./tableurRefs";
-import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, colonneDe, SERIES_MAX, MODELES_GRAPHIQUE } from "./tableurGraphiques";
+import { graphiqueDepuisSelection, graphiqueDepuisZones, calculerGraphique, colonneDe, SERIES_MAX, MODELES_GRAPHIQUE, lirePlage, COULEURS_SERIES } from "./tableurGraphiques";
 const NOM_MODELE_TABLEUR = Object.fromEntries(MODELES_GRAPHIQUE);
 import { SVG_MAX } from "./texteDoc";
 import { ecrire as ecrireNb, ecrireAvecIncertitude } from "./grapheurModele";
@@ -713,6 +713,15 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const plageRef = useRef(plage), choixRef = useRef(null);
   useEffect(() => { plageRef.current = plage; choixRef.current = appliquerChoix; });
   const enChoix = choixG !== null && !!gEdite;
+  // Colonnes utilisées par le graphique en cours de réglage : marquées « abscisse » / « ordonnée » / « incertitude » dans l'en-tête du tableau
+  const rolesCol = useMemo(() => {
+    const r = {}; if (!gEdite) return r;
+    const poser = (pl, t, couleur) => { const z = lirePlage(pl); if (z && z.c1 === z.c2 && !r[z.c1]) r[z.c1] = { t, couleur }; };
+    poser(gEdite.px, 'abscisse', '#d9730d');
+    (gEdite.s || []).forEach((x, k) => { poser(x.p, (gEdite.s || []).length > 1 ? `ordonnée ${k + 1}` : 'ordonnée', COULEURS_SERIES[k % COULEURS_SERIES.length]); if (x.px) poser(x.px, `abscisse ${k + 1}`, '#d9730d'); });
+    if (gEdite.s && gEdite.s[0] && gEdite.s[0].pu) poser(gEdite.s[0].pu, 'incertitude', '#64748b');
+    return r;
+  }, [gEdite]);
   useEffect(() => {
     if (!enChoix) return undefined;
     let debut = false;
@@ -1110,7 +1119,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <table className="tb-table" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined}>
           <thead><tr>
             <th className="tb-coin" onClick={() => { setAncre({ c: 0, l: 0 }); setSel({ c: nc - 1, l: nl - 1 }); }} title="Tout sélectionner"/>
-            {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + ((c >= plage.c1 && c <= plage.c2) || plus.some(z => c >= z.c1 && c <= z.c2) ? ' tb-entete-sel' : '')} style={styleLargeur(c)} onClick={ev => { if (ev.shiftKey) setSel({ c, l: nl - 1 }); else { if (ev.ctrlKey || ev.metaKey) setPlus(p => [...p, plage]); else if (plus.length) setPlus([]); setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); } }} title="Cliquer pour sélectionner la colonne (Ctrl + clic : en ajouter d’autres)">{nomColonne(c)}
+            {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + ((c >= plage.c1 && c <= plage.c2) || plus.some(z => c >= z.c1 && c <= z.c2) ? ' tb-entete-sel' : '')} style={styleLargeur(c)} onClick={ev => { if (ev.shiftKey) setSel({ c, l: nl - 1 }); else { if (ev.ctrlKey || ev.metaKey) setPlus(p => [...p, plage]); else if (plus.length) setPlus([]); setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); } }} title="Cliquer pour sélectionner la colonne (Ctrl + clic : en ajouter d’autres)">{nomColonne(c)}{rolesCol[c] && <span className="tb-role" style={{ background: rolesCol[c].couleur }} data-role-col={rolesCol[c].t}>{rolesCol[c].t}</span>}
               <span className="tb-poignee-col" onPointerDown={ev => demarrerRedim(ev, c)} onClick={ev => ev.stopPropagation()} onDoubleClick={ev => { ev.stopPropagation(); poserLargeur([c], 0); }} role="separator" aria-label={`Largeur de la colonne ${nomColonne(c)}`} title="Tirer pour changer la largeur (double-clic : largeur normale)"/></th>)}
           </tr></thead>
           <tbody>
