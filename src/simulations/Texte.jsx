@@ -15,6 +15,7 @@ import { imprimerPage, enteteCompteRendu, paginer, STYLE_COMPTE_RENDU, MSG_FENET
 import { mesurerPages, caractere } from "./texteMiseEnPage";
 import { assainirMp, cssMiseEnPage, pageDe, COULEURS_MEP } from "../miseEnPage";
 import { useCarnet, nomAffiche } from "../carnetEleves";
+import { relectureScientifique, CONVENTIONS_RELECTURE } from "../relectureScientifique";
 import { LOGO_SVG } from "../impression";
 const TexteMiseEnPagePanneau = lazy(() => import("./TexteMiseEnPagePanneau"));
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
@@ -521,6 +522,13 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     if (champ && !champ.disabled) { champ.scrollIntoView({ block: 'nearest' }); champ.focus(); champ.select(); }
     else setMsg('Le nom d’une copie de devoir est celui du devoir : il ne se modifie pas ici.');
   };
+  // ── relecture scientifique (unités, incertitudes, chiffres significatifs, axes) : mise à jour pendant la frappe ; clic → le paragraphe concerné ──
+  const [relecture, setRelecture] = useState(false);
+  const remarquesSci = useMemo(() => (relecture ? relectureScientifique(doc) : []), [relecture, doc]);
+  const allerBloc = id => {
+    const el = id && racine.current && racine.current.querySelector(`[data-id="${id}"]`); if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('tx-repere'); setTimeout(() => el.classList.remove('tx-repere'), 1800);
+  };
   // ── qui a écrit quoi (document de groupe) : une couleur par élève, sur le bord de chaque paragraphe ──
   const [quiEcrit, setQuiEcrit] = useState(false), carnet = useCarnet();
   const auteurs = useMemo(() => {
@@ -611,6 +619,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="🔍+" t="Zoom avant" off={zoom.z >= PALIERS_ZOOM[PALIERS_ZOOM.length - 1]} onClick={zoom.plus}/>
           <Item ic="🔍−" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
           <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
+          <Titre t="Vérifier"/>
+          <Item ic="🔬" t="Relecture scientifique (unités, incertitudes…)" coche={relecture} onClick={() => setRelecture(v => !v)}/>
           {auteurs.length > 0 && <><Titre t="Travail de groupe"/><Item ic="👥" t="Qui a écrit quoi" coche={quiEcrit} onClick={() => setQuiEcrit(v => !v)}/></>}
         </Menu>
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
@@ -732,6 +742,12 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <button onClick={() => { retirerFigure(x.id); setPanneau(p => ({ ...p, liste: p.liste.filter(y => y.id !== x.id) })); }} style={btn(false, '#b91c1c')} title="Retirer de cette liste (le graphique reste dans le tableur)">Retirer</button>
         </div>)}
         <div className="gr-ligne-btn"><button onClick={() => setPanneau(null)} style={btn(false, '#475569')}>Fermer</button></div>
+      </div>}
+      {relecture && <div className="tx-relecture" data-relecture role="note">
+        <div className="tx-relecture-tete"><b><Pic n={remarquesSci.length ? 'warn' : 'ok'}/> Relecture scientifique : {remarquesSci.length ? `${remarquesSci.length} point${remarquesSci.length > 1 ? 's' : ''} à vérifier` : 'rien à signaler'}</b>
+          <button type="button" className="tx-auteurs-x" onClick={() => setRelecture(false)} aria-label="Fermer la relecture scientifique"><Pic n="x"/></button></div>
+        {remarquesSci.length > 0 && <ul>{remarquesSci.map(r => <li key={r.cle} data-remarque-sci={r.cle}>{r.bloc ? <button type="button" className="tx-relecture-lien" onClick={() => allerBloc(r.bloc)} title="Aller à l’endroit concerné">{r.texte}</button> : r.texte}</li>)}</ul>}
+        <span className="gr-note">{CONVENTIONS_RELECTURE}</span>
       </div>}
       {quiEcrit && auteurs.length > 0 && <div className="tx-auteurs" data-qui-ecrit role="note">
         <b>Qui a écrit quoi</b>
