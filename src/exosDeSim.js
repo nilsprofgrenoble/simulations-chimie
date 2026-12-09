@@ -304,7 +304,7 @@ export const EXOS_DE_SIM = {
   5: [/regulP|commande-P|regulation-P|reg-pi|gain|soutirage|hysteresis|bande|equilibre|niveauTOR|reg-/],
   6: [/regulP|equilibre|commande-P|regulation-P|ecart-acceptable|gain|reg-ecart/],
   42: [/enrichissement|regle-leviers|plateaux|azeotrope|dist-simple-titre|bilan-residu|teb-melange/],
-  41: [/teb-ethanol|distil|alambic|rendement-dist|dist-bilan|plateaux|reflux|pierre-ponce|tete-colonne|dist-simple|hydro|dist-pression/],
+  41: [/montage-fractionnee|teb-ethanol|distil|alambic|rendement-dist|dist-bilan|plateaux|reflux|pierre-ponce|tete-colonne|dist-simple|hydro|dist-pression/],
   43: [/refracto/, /distil-pur/],
   31: [/paroi|epaisseur|^prevoir\.surface|vitrage|therm-lambda|therm-prev-serie/],
   32: [/probleme\.chauffeeau|relation\.vaporiser|^prevoir\.masse|bouilloire|paroi\.0|therm-pertes|chauffer-eau|chauffage|resistance|therm-cuve|energie-chauffage|c-eau/],

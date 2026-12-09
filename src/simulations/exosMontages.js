@@ -1,0 +1,320 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  S'APP « SCHÉMATISER UN MONTAGE » : l'élève choisit le matériel (avec des intrus), l'assemble, puis légende SON schéma.
+//  Capacité travaillée : représenter la situation par un schéma (compétence S'approprier), sur des montages au programme :
+//    2GT « réaliser le schéma légendé d'un montage à reflux » · 1STL « réaliser une distillation simple » ·
+//    TSTL « expliquer la différence entre distillation simple et fractionnée » · 1STL « justifier l'utilisation d'un montage à reflux et d'une ampoule de coulée ».
+//  Moteur : montageExo.js (accroches, vérification par règles) ; affichage : MontageExo.jsx. Pas de montage tout fait ici.
+//  Règle : chaque règle a trois messages de plus en plus précis (une question, ce qui manque, où le mettre).
+// ════════════════════════════════════════════════════════════════════════════
+const V = (t, e) => [t, true, e];
+const F = (t, e) => [t, false, e];
+const R = (id, test, msgs, cibles) => ({ id, test, msgs, cibles });
+
+const MELANGE = '#fde68a', COLORE = '#f9a8d4', REACTIF = '#bbf7d0';
+
+// ── règles communes ──
+const regleChauffage = (b = 'ballon') => R('chauffage', A => A.sur(b, 'chauffeBallon', 'fond', 'plateau'), [
+  'Comment le mélange est-il chauffé ?',
+  `Le ${b === 'tricol' ? 'ballon tricol' : 'ballon'} doit être posé dans le chauffe-ballon.`,
+  `Faites glisser le ${b === 'tricol' ? 'ballon tricol' : 'ballon'} dans le creux du chauffe-ballon : il s’y emboîte.`]);
+const reglePonce = (b = 'ballon') => R('ponce', A => A.sur('pierrePonce', b, 'grain', 'dedans'), [
+  'Que faut-il ajouter au liquide pour que l’ébullition reste douce et régulière ?',
+  'Il manque quelques grains de pierre ponce dans le ballon : ils régularisent l’ébullition et évitent les projections.',
+  'Faites glisser la pierre ponce jusqu’au fond du ballon.'], A => A.P('pierrePonce').map(p => p.uid));
+const regleElevateur = R('elevateur', A => A.sur('chauffeBallon', 'elevateur', 'fond', 'plateau'), [
+  'En cas de problème, comment retirer le chauffage d’un seul geste, sans toucher à la verrerie ?',
+  'Le chauffe-ballon se pose sur un support élévateur : on l’abaisse pour arrêter aussitôt le chauffage.',
+  'Glissez le support élévateur sous le chauffe-ballon : le montage monte de lui-même.'], A => A.P('chauffeBallon').map(p => p.uid));
+const regleEauBranchee = R('eau', A => { const e = A.eau(); return !!e.in && !!e.out; }, [
+  'Comment le réfrigérant est-il refroidi ?',
+  'Il faut brancher deux tuyaux sur les embouts du réfrigérant : l’arrivée d’eau froide et la sortie d’eau.',
+  'Approchez le bout de chaque tuyau (l’anneau) d’un embout du réfrigérant : il s’y branche.'], A => [...A.P('eauIn'), ...A.P('eauOut')].map(p => p.uid));
+const regleEauSens = R('sens', A => { const e = A.eau(); return e.in === 'bas' && e.out === 'haut'; }, [
+  'Par quel embout l’eau froide doit-elle entrer pour que la gaine du réfrigérant reste toujours pleine d’eau ?',
+  'L’eau froide entre par l’embout le plus bas du réfrigérant et ressort par le plus haut.',
+  'Échangez les deux tuyaux : l’arrivée d’eau sur l’embout du bas, la sortie sur celui du haut.'], A => [...A.P('eauIn'), ...A.P('eauOut')].map(p => p.uid));
+const regleAir = R('air', A => A.enLAir().length === 0, [
+  'Chaque pièce repose-t-elle sur quelque chose ?',
+  'Une pièce n’est accrochée à rien : elle tomberait.',
+  'La pièce en rouge flotte : emboîtez-la, posez-la ou faites-la tenir… ou retirez-la si elle ne sert pas.'], A => A.enLAir().map(p => p.uid));
+const regleIntrus = (v, msgs) => R(`intrus-${v}`, A => !A.a(v), msgs, A => A.P(v).map(p => p.uid));
+
+// ── 1. 2GT : montage à reflux (arôme de banane) ──
+const reflux2gt = {
+  id: 'syn2gt-schema-montage', domaine: 'Synthèse et reflux (2GT)', niveau: 1, montage: true,
+  titre: 'Construire et légender le montage à reflux de l’arôme de banane',
+  construire: () => ({
+    enonce: 'Pour synthétiser l’acétate d’isoamyle (arôme de banane), on chauffe pendant 30 minutes un mélange d’alcool isoamylique et d’acide éthanoïque. Les réactifs et le produit sont volatils et inflammables : il ne faut ni en perdre par évaporation, ni les approcher d’une flamme.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage à reflux. Attention : certaines pièces ne servent pas.',
+        aide: 'Construisez de bas en haut : support, chauffage, ballon, puis ce qui se fixe sur le ballon. Pensez ensuite au maintien et à l’eau.',
+        pieces: [['ballon', { r: MELANGE, n: 0.35 }], ['becher', { r: MELANGE, n: 0.45 }], ['chauffeBallon'], ['bunsen'], ['elevateur'], ['refrigerant'], ['pierrePonce'], ['bouchon'], ['potence'], ['eauIn'], ['eauOut']],
+        regles: [
+          regleIntrus('becher', [
+            'Le mélange est chauffé longtemps : un récipient ouvert comme le bécher permet-il de garder les vapeurs ?',
+            'Le bécher ne convient pas : les vapeurs s’en échappent et on ne peut pas y fixer de réfrigérant.',
+            'Retirez le bécher : le mélange se chauffe dans le ballon à fond rond.']),
+          R('ballon', A => A.a('ballon'), [
+            'Dans quel récipient chauffe-t-on le mélange réactionnel ?',
+            'Il manque le ballon à fond rond, qui contient le mélange.',
+            'Ajoutez le ballon à fond rond et posez-le dans le chauffe-ballon.']),
+          regleIntrus('bunsen', [
+            'Les réactifs et le produit sont inflammables : peut-on chauffer avec une flamme ?',
+            'Le bec Bunsen est à proscrire : une flamme près de vapeurs inflammables peut provoquer un incendie.',
+            'Retirez le bec Bunsen : on chauffe avec le chauffe-ballon.']),
+          regleChauffage(),
+          R('refrigerant', A => A.sur('refrigerant', 'ballon', 'pointe', 'col'), [
+            'Que deviennent les vapeurs qui s’échappent du ballon chauffé ?',
+            'Il faut un réfrigérant à eau, vertical, sur le col du ballon : les vapeurs s’y condensent et retombent dans le ballon.',
+            'Approchez le bas du réfrigérant du col du ballon : il s’emboîte.'], A => A.P('refrigerant').map(p => p.uid)),
+          regleIntrus('bouchon', [
+            'Le montage est chauffé : que se passerait-il s’il était complètement fermé ?',
+            'Pas de bouchon : fermé, le montage verrait sa pression augmenter et la verrerie pourrait éclater. Le haut du réfrigérant reste ouvert.',
+            'Retirez le bouchon : il n’a pas sa place dans ce montage.']),
+          reglePonce(),
+          R('tenu', A => A.tenu('ballon') || A.tenu('refrigerant'), [
+            'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le ballon ?',
+            'Le montage doit être tenu par une pince fixée à une potence.',
+            'Approchez la potence du col du ballon : sa pince s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
+          regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 300]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: MELANGE, n: 0.35 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
+          ['pierrePonce', {}, ['sur', 'ballon', 'grain', 'dedans']], ['refrigerant', {}, ['sur', 'ballon', 'pointe', 'col']], ['potence', {}, ['potence', 'ballon']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'Suivez le trajet des vapeurs : elles montent du ballon chauffé, se condensent dans le réfrigérant, puis retombent.',
+        legendes: [
+          { id: 'ballon', txt: 'Ballon (mélange réactionnel)', cible: 'ballon' }, { id: 'ponce', txt: 'Pierre ponce', cible: 'pierrePonce' },
+          { id: 'chauffe', txt: 'Chauffe-ballon', cible: 'chauffeBallon' }, { id: 'elev', txt: 'Support élévateur', cible: 'elevateur' },
+          { id: 'refri', txt: 'Réfrigérant à eau', cible: 'refrigerant' }, { id: 'ein', txt: 'Entrée d’eau', cible: 'eauBas' }, { id: 'eout', txt: 'Sortie d’eau', cible: 'eauHaut' },
+          { id: 'x1', txt: 'Burette graduée', cible: null }, { id: 'x2', txt: 'Thermomètre', cible: null },
+        ],
+        expl: 'Le mélange et la pierre ponce sont dans le ballon, chauffé par le chauffe-ballon posé sur un support élévateur. Le réfrigérant, vertical, condense les vapeurs ; l’eau froide y entre par le bas et sort par le haut.',
+      },
+      {
+        id: 'role', titre: 'Le rôle du réfrigérant', q: 'Pourquoi chauffe-t-on « à reflux » ?',
+        aide: 'Regardez ce que deviennent les vapeurs dans le réfrigérant.',
+        o: [
+          V('Les vapeurs se condensent dans le réfrigérant et retombent dans le ballon : on chauffe longtemps sans perdre de matière', 'Chauffer accélère la transformation ; le réfrigérant évite de perdre les réactifs et le produit, qui sont volatils.'),
+          F('Le réfrigérant refroidit le mélange pour arrêter la transformation', 'Le mélange reste chaud : seul ce qui s’évapore est refroidi, puis retombe dans le ballon.'),
+          F('Le réfrigérant récupère le produit pur dans un autre récipient', 'Rien ne sort du montage : c’est la distillation, et non le reflux, qui recueille un liquide dans un autre récipient.'),
+        ],
+      },
+    ],
+    retenir: ['Montage à reflux : ballon (mélange + pierre ponce) dans un chauffe-ballon sur support élévateur, réfrigérant vertical ouvert en haut, montage tenu par une pince.', 'L’eau froide entre par le bas du réfrigérant et sort par le haut ; les vapeurs condensées retombent dans le ballon.'],
+  }),
+};
+
+// ── distillation : règles partagées (simple et fractionnée) ──
+const regleTete = (sous) => R('tete', A => A.sur('coude', sous, 'pointe', 'col'), [
+  'Par où les vapeurs quittent-elles le ' + (sous === 'vigreux' ? 'haut de la colonne' : 'ballon') + ' pour aller vers le réfrigérant ?',
+  `Il faut une tête de distillation sur ${sous === 'vigreux' ? 'la colonne de Vigreux' : 'le col du ballon'} : elle oriente les vapeurs vers le réfrigérant et porte le thermomètre.`,
+  `Emboîtez la tête de distillation sur ${sous === 'vigreux' ? 'le haut de la colonne' : 'le col du ballon'}.`], A => A.P('coude').map(p => p.uid));
+const regleThermo = R('thermo', A => A.sur('thermometre', 'coude', 'pointe', 'col'), [
+  'Le thermomètre doit-il mesurer la température du liquide qui bout, ou celle des vapeurs qui partent vers le réfrigérant ?',
+  'Le réservoir du thermomètre se place dans la tête de distillation, au niveau de la sortie vers le réfrigérant.',
+  'Glissez le thermomètre dans l’ouverture du haut de la tête de distillation.'], A => A.P('thermometre').map(p => p.uid));
+const regleRefriDist = R('refrigerant', A => A.sur('refrigerant', 'coude', 'col', 'pointe'), [
+  'Où les vapeurs se condensent-elles ?',
+  'Le réfrigérant droit se fixe sur le bras latéral de la tête de distillation, incliné vers le bas.',
+  'Approchez le haut du réfrigérant du bout du bras latéral : il s’y fixe et s’incline.'], A => A.P('refrigerant').map(p => p.uid));
+const regleRecueil = R('recueil', A => A.sur('refrigerant', 'erlenmeyer', 'pointe', 'col'), [
+  'Où tombe le liquide condensé, le distillat ?',
+  'Un erlenmeyer recueille le distillat à la sortie du réfrigérant.',
+  'Placez l’erlenmeyer sous le bout du réfrigérant, puis calez-le avec un support élévateur.'], A => A.P('erlenmeyer').map(p => p.uid));
+const regleTenusDist = R('tenu', A => A.tenu('ballon') && A.tenu('refrigerant'), [
+  'Qu’est-ce qui retient le ballon et le réfrigérant incliné ?',
+  'Le ballon et le réfrigérant sont chacun tenus par une pince fixée à une potence.',
+  'Approchez une potence du col du ballon, et une autre du milieu du réfrigérant.'], A => [...A.P('ballon'), ...A.P('refrigerant')].filter(p => !p.liens.some(l => A.P('potence').some(q => q.uid === l.h))).map(p => p.uid));
+const refDistillation = (avecColonne) => [
+  ['elevateur', {}, ['banc', 210]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: avecColonne ? MELANGE : COLORE, n: 0.4 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
+  ['pierrePonce', {}, ['sur', 'ballon', 'grain', 'dedans']],
+  ...(avecColonne ? [['vigreux', {}, ['sur', 'ballon', 'pointe', 'col']], ['coude', {}, ['sur', 'vigreux', 'pointe', 'col']]] : [['coude', {}, ['sur', 'ballon', 'pointe', 'col']]]),
+  ['thermometre', {}, ['sur', 'coude', 'pointe', 'col']], ['refrigerant', {}, ['sur', 'coude', 'col', 'pointe', 1]],
+  ['erlenmeyer', {}, ['sur', 'refrigerant', 'col', 'pointe']], ['elevateur', {}, ['elevateur', 'erlenmeyer']],
+  ['potence', {}, ['potence', 'ballon']], ['potence', {}, ['potence', 'refrigerant']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']],
+];
+
+// ── 2. 1STL : distillation simple ──
+const dsimple = {
+  id: 'dsimple-montage', domaine: 'Distiller : le principe de la distillation simple', niveau: 1, montage: true,
+  titre: 'Construire et légender le montage de distillation simple',
+  construire: () => ({
+    enonce: 'On veut récupérer le cyclohexane (température d’ébullition 81 °C) d’une solution qui contient un colorant non volatil. Seul le cyclohexane peut passer à l’état de vapeur : une distillation simple suffit. Le distillat est recueilli dans un erlenmeyer.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage de distillation simple. Attention : certaines pièces ne servent pas.',
+        aide: 'Suivez le trajet de la matière : ballon chauffé, tête de distillation (avec le thermomètre), réfrigérant, puis récipient de recueil. Pensez ensuite au maintien et à l’eau.',
+        pieces: [['ballon', { r: COLORE, n: 0.4 }], ['chauffeBallon'], ['elevateur', {}, 2], ['pierrePonce'], ['vigreux'], ['coude'], ['thermometre'], ['refrigerant'], ['erlenmeyer'], ['bouchon'], ['potence', {}, 2], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Dans quel récipient chauffe-t-on la solution ?', 'Il manque le ballon à fond rond.', 'Ajoutez le ballon et posez-le dans le chauffe-ballon.']),
+          regleChauffage(),
+          regleIntrus('vigreux', [
+            'Le colorant ne s’évapore pas : a-t-on besoin d’une colonne pour séparer deux liquides qui bouillent à des températures proches ?',
+            'La colonne de Vigreux sert à la distillation fractionnée. Ici, une distillation simple suffit.',
+            'Retirez la colonne de Vigreux : la tête de distillation se pose directement sur le ballon.']),
+          regleTete('ballon'), regleThermo, regleRefriDist, regleRecueil,
+          regleIntrus('bouchon', [
+            'Le montage est chauffé : peut-on fermer le récipient de recueil ou une ouverture ?',
+            'Pas de bouchon : un montage chauffé doit rester ouvert, sinon la pression augmente et la verrerie peut éclater.',
+            'Retirez le bouchon.']),
+          reglePonce(), regleTenusDist, regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: refDistillation(false),
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'Suivez le trajet du cyclohexane : il bout dans le ballon, passe devant le thermomètre, se condense dans le réfrigérant et tombe dans l’erlenmeyer.',
+        legendes: [
+          { id: 'ballon', txt: 'Ballon (solution à distiller)', cible: 'ballon' }, { id: 'chauffe', txt: 'Chauffe-ballon', cible: 'chauffeBallon' },
+          { id: 'tete', txt: 'Tête de distillation', cible: 'coude' }, { id: 'thermo', txt: 'Thermomètre', cible: 'thermometre' },
+          { id: 'refri', txt: 'Réfrigérant droit', cible: 'refrigerant' }, { id: 'erlen', txt: 'Erlenmeyer (distillat)', cible: 'erlenmeyer' },
+          { id: 'ein', txt: 'Entrée d’eau', cible: 'eauBas' }, { id: 'eout', txt: 'Sortie d’eau', cible: 'eauHaut' },
+          { id: 'x1', txt: 'Colonne de Vigreux', cible: null }, { id: 'x2', txt: 'Ampoule de coulée', cible: null },
+        ],
+        expl: 'La solution bout dans le ballon ; la vapeur de cyclohexane passe dans la tête de distillation, devant le réservoir du thermomètre, se condense dans le réfrigérant (eau froide entrant par le bas) et le distillat tombe dans l’erlenmeyer. Le colorant reste dans le ballon.',
+      },
+      {
+        id: 'thermo', titre: 'La place du thermomètre', q: 'Pourquoi le réservoir du thermomètre est-il placé au niveau de la sortie vers le réfrigérant ?',
+        aide: 'Ce qui compte, c’est l’espèce qui est en train de distiller.',
+        o: [
+          V('Il mesure la température de la vapeur qui part vers le réfrigérant, c’est-à-dire la température d’ébullition de l’espèce qui distille', 'Une température stable à 81 °C indique que c’est bien du cyclohexane qui distille.'),
+          F('Il mesure la température de la solution qui bout dans le ballon', 'Pour cela, il faudrait le plonger dans le liquide : ce n’est pas ce qu’on veut suivre en distillation.'),
+          F('Il est placé là pour ne pas gêner le passage des vapeurs', 'Sa place n’est pas une question d’encombrement : elle permet de mesurer la température de la vapeur qui distille.'),
+        ],
+      },
+    ],
+    retenir: ['Distillation simple : ballon chauffé (pierre ponce), tête de distillation, thermomètre au niveau de la sortie des vapeurs, réfrigérant droit incliné, distillat recueilli dans un erlenmeyer.', 'Le montage reste ouvert ; l’eau entre par le bas du réfrigérant.'],
+  }),
+};
+
+// ── 3. TSTL : distillation fractionnée ──
+const fractionnee = {
+  id: 'dist-montage-fractionnee', domaine: 'Distillation', niveau: 1, montage: true,
+  titre: 'Construire et légender le montage de distillation fractionnée',
+  construire: () => ({
+    enonce: 'On veut séparer un mélange d’hexane (température d’ébullition 69 °C) et de cyclohexane (81 °C). Les deux températures d’ébullition sont proches : une seule vaporisation ne suffit pas à obtenir de l’hexane presque pur.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage de distillation fractionnée. Attention : certaines pièces ne servent pas.',
+        aide: 'C’est le montage de distillation simple, avec une pièce de plus entre le ballon et la tête de distillation.',
+        pieces: [['ballon', { r: MELANGE, n: 0.4 }], ['chauffeBallon'], ['elevateur', {}, 2], ['pierrePonce'], ['vigreux'], ['coude'], ['thermometre'], ['refrigerant'], ['erlenmeyer'], ['ampoule', { r: MELANGE, n: 0.4 }], ['potence', {}, 2], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Dans quel récipient chauffe-t-on le mélange ?', 'Il manque le ballon à fond rond.', 'Ajoutez le ballon et posez-le dans le chauffe-ballon.']),
+          regleChauffage(),
+          regleIntrus('ampoule', [
+            'L’ampoule à décanter sert-elle à séparer deux liquides miscibles ?',
+            'L’ampoule à décanter sépare deux liquides non miscibles (deux phases) : elle n’a pas sa place dans une distillation.',
+            'Retirez l’ampoule à décanter.']),
+          R('colonne', A => A.sur('vigreux', 'ballon', 'pointe', 'col'), [
+            'Les températures d’ébullition ne diffèrent que de 12 °C : que faut-il ajouter pour que les vapeurs se condensent et se revaporisent de nombreuses fois ?',
+            'Il manque la colonne de Vigreux, entre le ballon et la tête de distillation.',
+            'Emboîtez la colonne de Vigreux sur le col du ballon, puis la tête de distillation sur la colonne.'], A => A.P('vigreux').map(p => p.uid)),
+          regleTete('vigreux'), regleThermo, regleRefriDist, regleRecueil, reglePonce(), regleTenusDist, regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: refDistillation(true),
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Une étiquette ne sert pas.',
+        aide: 'Les vapeurs montent du ballon dans la colonne, passent devant le thermomètre, puis se condensent dans le réfrigérant.',
+        legendes: [
+          { id: 'ballon', txt: 'Ballon (mélange)', cible: 'ballon' }, { id: 'col', txt: 'Colonne de Vigreux', cible: 'vigreux' },
+          { id: 'tete', txt: 'Tête de distillation', cible: 'coude' }, { id: 'thermo', txt: 'Thermomètre', cible: 'thermometre' },
+          { id: 'refri', txt: 'Réfrigérant droit', cible: 'refrigerant' }, { id: 'erlen', txt: 'Distillat (riche en hexane)', cible: 'erlenmeyer' },
+          { id: 'ein', txt: 'Entrée d’eau', cible: 'eauBas' }, { id: 'eout', txt: 'Sortie d’eau', cible: 'eauHaut' },
+          { id: 'x1', txt: 'Ampoule de coulée', cible: null },
+        ],
+        expl: 'Dans la colonne de Vigreux, les vapeurs se condensent et se revaporisent de nombreuses fois : en tête de colonne, elles sont enrichies en hexane, le plus volatil. Le distillat recueilli est riche en hexane.',
+      },
+      {
+        id: 'colonne', titre: 'Le rôle de la colonne', q: 'Que se passe-t-il dans la colonne de Vigreux ?',
+        aide: 'Chaque condensation suivie d’une vaporisation joue le rôle d’une petite distillation simple.',
+        o: [
+          V('Les vapeurs se condensent et se revaporisent de nombreuses fois : elles s’enrichissent peu à peu en hexane, le plus volatil', 'C’est l’équivalent de plusieurs distillations simples successives : en tête de colonne, la vapeur est presque de l’hexane pur.'),
+          F('La colonne refroidit les vapeurs pour qu’elles se condensent avant le réfrigérant', 'La condensation finale a lieu dans le réfrigérant ; la colonne sert à enrichir la vapeur en espèce la plus volatile.'),
+          F('La colonne retient le cyclohexane sous forme solide', 'Rien ne se solidifie : le cyclohexane, moins volatil, retombe surtout sous forme liquide vers le ballon.'),
+        ],
+      },
+    ],
+    retenir: ['Distillation fractionnée : une colonne de Vigreux entre le ballon et la tête de distillation, pour séparer des liquides aux températures d’ébullition proches.', 'Dans la colonne, la vapeur s’enrichit en espèce la plus volatile, qui distille la première.'],
+  }),
+};
+
+// ── 4. 1STL : montage à reflux avec ampoule de coulée ──
+const coulee = {
+  id: 'stlsyn-montage-coulee', domaine: 'Montage à reflux et ampoule de coulée', niveau: 1, montage: true,
+  titre: 'Construire un montage à reflux avec ampoule de coulée',
+  construire: () => ({
+    enonce: 'Lors d’une synthèse, un réactif liquide doit être ajouté goutte à goutte au mélange chauffé à reflux : la transformation est rapide et libère beaucoup d’énergie thermique. Pendant l’ajout, le montage ne doit laisser échapper aucune vapeur.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage. Attention : certaines pièces ne servent pas.',
+        aide: 'Il faut un récipient qui accepte à la fois le réfrigérant et l’ampoule de coulée, et aucune ouverture qui laisse passer les vapeurs.',
+        pieces: [['tricol', { r: MELANGE, n: 0.35 }], ['ballon', { r: MELANGE, n: 0.35 }], ['chauffeBallon'], ['elevateur'], ['pierrePonce'], ['refrigerant'], ['ampouleCoulee', { r: REACTIF, n: 0.6 }], ['ampoule', { r: REACTIF, n: 0.45 }], ['thermometre'], ['bouchon'], ['potence'], ['eauIn'], ['eauOut']],
+        regles: [
+          regleIntrus('ballon', [
+            'Avec un ballon à un seul col, où fixer à la fois le réfrigérant et l’ampoule de coulée ?',
+            'Un ballon à un col ne convient pas : il faut un ballon à plusieurs cols, le ballon tricol.',
+            'Retirez le ballon à un col et utilisez le ballon tricol.']),
+          R('tricol', A => A.a('tricol'), ['Quel récipient possède plusieurs ouvertures ?', 'Il manque le ballon tricol.', 'Ajoutez le ballon tricol et posez-le dans le chauffe-ballon.']),
+          regleChauffage('tricol'),
+          R('refrigerant', A => A.sur('refrigerant', 'tricol', 'pointe', 'col', 0), [
+            'Sur quel col le réfrigérant doit-il être fixé pour que les vapeurs condensées retombent bien dans le ballon ?',
+            'Le réfrigérant se place, vertical, sur le col central du ballon tricol.',
+            'Emboîtez le réfrigérant sur le col du milieu.'], A => A.P('refrigerant').map(p => p.uid)),
+          regleIntrus('ampoule', [
+            'L’ampoule à décanter sert à séparer deux liquides : est-ce la bonne verrerie pour ajouter un réactif goutte à goutte ?',
+            'Pour un ajout goutte à goutte pendant la synthèse, on utilise l’ampoule de coulée (cylindrique et graduée, avec un robinet).',
+            'Retirez l’ampoule à décanter et prenez l’ampoule de coulée.']),
+          R('coulee', A => A.sur('ampouleCoulee', 'tricol', 'pointe', 'col', 1) || A.sur('ampouleCoulee', 'tricol', 'pointe', 'col', 2), [
+            'Comment ajouter le réactif goutte à goutte sans ouvrir le montage ?',
+            'L’ampoule de coulée se fixe sur un col latéral du ballon tricol.',
+            'Emboîtez l’ampoule de coulée sur l’un des deux cols inclinés.'], A => A.P('ampouleCoulee').map(p => p.uid)),
+          R('ouvert', A => !A.sur('bouchon', 'refrigerant', 'bouchon', 'col'), [
+            'Le montage est chauffé : le haut du réfrigérant peut-il être fermé ?',
+            'Le haut du réfrigérant reste ouvert : fermé, la pression augmenterait et la verrerie pourrait éclater.',
+            'Retirez le bouchon du haut du réfrigérant.'], A => A.P('bouchon').map(p => p.uid)),
+          R('col', A => A.a('tricol') && A.colsLibres('tricol').length === 0, [
+            'Les vapeurs peuvent-elles s’échapper par un col resté ouvert ?',
+            'Le troisième col doit être fermé : par un bouchon, ou par un thermomètre qui plonge dans le mélange.',
+            'Placez le bouchon, ou le thermomètre, sur le col encore libre.'], A => A.P('tricol').map(p => p.uid)),
+          reglePonce('tricol'),
+          R('tenu', A => A.tenu('tricol') || A.tenu('refrigerant'), [
+            'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le ballon tricol ?',
+            'Le montage doit être tenu par une pince fixée à une potence.',
+            'Approchez la potence du col central du ballon tricol : sa pince s’y fixe.'], A => A.P('tricol').map(p => p.uid)),
+          regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 300]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['tricol', { r: MELANGE, n: 0.35 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
+          ['pierrePonce', {}, ['sur', 'tricol', 'grain', 'dedans']], ['refrigerant', {}, ['sur', 'tricol', 'pointe', 'col', 0]], ['ampouleCoulee', { r: REACTIF, n: 0.6 }, ['sur', 'tricol', 'pointe', 'col', 2]],
+          ['thermometre', {}, ['sur', 'tricol', 'pointe', 'col', 1]], ['potence', {}, ['potence', 'tricol']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']]],
+      },
+      {
+        id: 'coulee', titre: 'Pourquoi une ampoule de coulée ?', q: 'Pourquoi ajoute-t-on ce réactif goutte à goutte avec une ampoule de coulée, plutôt que d’un seul coup au début ?',
+        aide: 'Relisez l’énoncé : que se passe-t-il quand ce réactif réagit ?',
+        o: [
+          V('On contrôle le débit d’ajout : la transformation, rapide et qui libère beaucoup d’énergie thermique, reste maîtrisée', 'Versé d’un coup, le réactif provoquerait un échauffement brutal et une ébullition violente (emballement).'),
+          F('Pour mesurer le volume ajouté au dixième de millilitre près', 'L’ampoule de coulée est graduée, mais c’est la maîtrise du débit, pas la précision du volume, qui justifie son usage ici.'),
+          F('Pour éviter que le réactif s’évapore pendant qu’il attend', 'Ce n’est pas sa fonction : elle sert à ajouter le réactif progressivement, sans ouvrir le montage.'),
+        ],
+      },
+      {
+        id: 'ouvert', titre: 'Fermé ou ouvert ?', q: 'Le troisième col est fermé, mais le haut du réfrigérant reste ouvert. Pourquoi ?',
+        aide: 'Pensez à ce que deviennent les vapeurs, et à la pression dans un récipient chauffé.',
+        o: [
+          V('Les vapeurs sont condensées dans le réfrigérant ; l’ouverture du haut évite que la pression augmente dans le montage chauffé', 'Un col ouvert laisserait fuir les vapeurs sans les condenser ; un montage entièrement fermé et chauffé pourrait éclater.'),
+          F('L’ouverture du haut laisse entrer l’air dont la transformation a besoin', 'La transformation n’a pas besoin d’air : l’ouverture sert à garder la pression atmosphérique dans le montage.'),
+          F('On verse le réactif par le haut du réfrigérant', 'Le réactif est ajouté par l’ampoule de coulée, fixée sur un col latéral.'),
+        ],
+      },
+    ],
+    retenir: ['Reflux avec ajout : ballon tricol ; réfrigérant sur le col central, ampoule de coulée sur un col latéral, troisième col fermé (bouchon ou thermomètre).', 'L’ampoule de coulée permet un ajout goutte à goutte, sans ouvrir le montage ; le haut du réfrigérant reste ouvert.'],
+  }),
+};
+
+export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee];

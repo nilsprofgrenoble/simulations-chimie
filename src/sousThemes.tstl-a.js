@@ -477,7 +477,7 @@ export default {
     { id: 'dsimple-principe', nom: 'Expliquer le principe d’une distillation simple', capacite: 'Expliquer le principe d’une distillation simple : composé le plus volatil, température en tête, effet de l’écart des températures d’ébullition.',
       refs: ['37:prevoir:dsimple-ana-premier', '37:prevoir:dsimple-ana-palier', '37:prevoir:dsimple-ana-ecart', '77:plausible:dsimple-val-constante'] },
     { id: 'dsimple-realiser', nom: 'Réaliser une distillation simple', capacite: 'Réaliser une distillation simple : montage, thermomètre, réfrigérant, arrêt du chauffage, lecture de la température.',
-      refs: ['37:prevoir:dsimple-ana-eau', '77:plausible:dsimple-val-sec', '77:plausible:dsimple-val-bulbe', '34:dsimple-sapp-distillat', '34:dsimple-sapp-debit'] },
+      refs: ['34:dsimple-montage', '37:prevoir:dsimple-ana-eau', '77:plausible:dsimple-val-sec', '77:plausible:dsimple-val-bulbe', '34:dsimple-sapp-distillat', '34:dsimple-sapp-debit'] },
     { id: 'recrist-principe', nom: 'Expliquer le principe d’une recristallisation, choisir le solvant', capacite: 'Expliquer le principe d’une recristallisation en justifiant le choix du solvant : solubilité en fonction de la température, impureté qui reste dissoute.',
       refs: ['37:prevoir:recrist-ana-solvant', '37:prevoir:recrist-ana-exces', '34:recrist-sapp-volume'] },
     { id: 'recrist-realiser', nom: 'Réaliser une recristallisation', capacite: 'Réaliser une recristallisation : refroidissement, filtration sous vide, lavage, séchage, rendement.',
@@ -512,6 +512,8 @@ export default {
       refs: ['37:prevoir:aci-ana-compare', '77:plausible:aci-val-meso', '34:aci-sapp-alcoolate'] },
     { id: 'aci-mecanisme', nom: 'Mécanisme d’un acide carboxylique avec une base (flèches courbes)', capacite: 'Représenter par des mouvements de doublets d’électrons le mécanisme d’une réaction d’un acide carboxylique avec l’ion hydroxyde ou un ion alcoolate.',
       refs: ['37:prevoir:aci-ana-base', '34:aci-sapp-soude', '36:aci-soude'] },
+    { id: 'reflux-coulee', nom: 'Montage à reflux et ampoule de coulée', capacite: 'Justifier l’utilisation d’un montage à reflux et d’une ampoule de coulée ; réaliser un montage à reflux et utiliser une ampoule de coulée.',
+      refs: ['34:stlsyn-montage-coulee'] },
   ],
   'tstl-electrolyse': [
     { id: 'elt-electrodes', nom: 'Anode, cathode et produits de l’électrolyse', capacite: 'Identifier l’anode et la cathode d’un électrolyseur, écrire les réactions aux électrodes et prévoir les produits formés (gaz, dépôt métallique) ; relier volumes de gaz et quantités de matière pour l’électrolyse de l’eau.',

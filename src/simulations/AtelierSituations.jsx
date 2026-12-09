@@ -6,6 +6,8 @@ import { Pic } from "../Pictos";
 import { mel, champOk } from "./AtelierSituationsBanque";
 import { Visuel, EnonceLisible } from "./SchemasC1";
 import LegendeHorizontale from "./LegendeHorizontale";
+import { MontageEtape, LegendeMontageEtape } from "./MontageExo";
+import { verifier as verifierMontage, referenceMontage, bilanLegende } from "./montageExo";
 
 // ====================================================
 //  « COMPRENDRE UNE SITUATION » : exercices à étapes (QCM et saisies), affichés dans l'atelier S'APP (sim 34)
@@ -30,24 +32,43 @@ export function SituationCarte({ def }) {
   const [graine, setGraine] = useState(0);
   const ex = useMemo(() => {
     const c = def.construire();
-    return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' ? null : e.type === 'legende' ? mel(e.termes.map((_, i) => i)) : mel(e.o.map((_, i) => i)))) };
+    return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' || e.type === 'montage' || e.type === 'legendeMontage' ? null : e.type === 'legende' ? mel(e.termes.map((_, i) => i)) : mel(e.o.map((_, i) => i)))) };
   }, [def, graine]);              // eslint-disable-line react-hooks/exhaustive-deps
   const [rep, setRep] = useState({});       // QCM : indice de l'option choisie ; saisie : { champ: texte }
   const [chk, setChk] = useState({});       // étapes corrigées
   const [vu, setVu] = useState({});         // corrections demandées
   const [etp, setEtp] = useState(0);
   const [indice, setIndice] = useState({});
-  const nouveau = () => { try { document.activeElement?.blur?.(); } catch { /* sans effet */ } setGraine(g => g + 1); setRep({}); setChk({}); setVu({}); setEtp(0); setIndice({}); };
+  const [dernier, setDernier] = useState({});   // montages : dernier retour de vérification { ok, n, id, niveau, cibles }
+  const [paliers, setPaliers] = useState({});   // montages : niveau d'indice atteint par règle
+  const nouveau = () => { try { document.activeElement?.blur?.(); } catch { /* sans effet */ } setGraine(g => g + 1); setRep({}); setChk({}); setVu({}); setEtp(0); setIndice({}); setDernier({}); setPaliers({}); };
+  // montage sur lequel porte une étape de légende : celui de l'élève s'il est juste, sinon le montage de référence
+  const montageDe = e => { const src = ex.etapes.find(x => x.id === e.source), pcs = (rep[src.id] || {}).pieces; return pcs && verifierMontage(src.regles, pcs).ok ? pcs : referenceMontage(src); };
 
   const tous = Object.assign({}, ...Object.values(rep).filter(v => v && typeof v === 'object'));   // toutes les saisies (une étape peut s'appuyer sur la précédente)
-  const ok = (e, i) => (e.type === 'saisie'
+  const ok = (e, i) => (e.type === 'montage' ? verifierMontage(e.regles, (rep[e.id] || {}).pieces).ok
+    : e.type === 'legendeMontage' ? bilanLegende(e, montageDe(e), rep[e.id]).ok
+    : e.type === 'saisie'
     ? e.champs.every(c => champOk(c, tous))
     : e.type === 'legende'
       ? e.zones.every(z => (rep[e.id] || {})[z.id] === z.bonne)
       : rep[e.id] != null && e.o[rep[e.id]][1]);
   const reussi = ex.etapes.every((e, i) => chk[e.id] && ok(e, i));
   const suivi = useSuivi(`34:${def.id}`, reussi);
-  const corriger = (e, i, vue = false) => { if (vue) suivi.vue(); else suivi.etape(ok(e, i)); setChk(c => ({ ...c, [e.id]: true })); };
+  const corriger = (e, i, vue = false) => {
+    if (vue) suivi.vue(); else suivi.etape(ok(e, i));
+    if (e.type === 'montage' && !vue) {
+      const r = verifierMontage(e.regles, (rep[e.id] || {}).pieces);
+      if (r.ok) setDernier(d => ({ ...d, [e.id]: { ok: true } }));
+      else if (r.premier) {
+        const niv = Math.min(2, ((paliers[e.id] || {})[r.premier.id] ?? -1) + 1);
+        setPaliers(p => ({ ...p, [e.id]: { ...(p[e.id] || {}), [r.premier.id]: niv } }));
+        setDernier(d => ({ ...d, [e.id]: { ok: false, n: r.echecs.length, id: r.premier.id, niveau: niv, cibles: r.premier.cibles } }));
+      } else setDernier(d => ({ ...d, [e.id]: { ok: false, n: 0, id: null, niveau: 0 } }));
+    }
+    setChk(c => ({ ...c, [e.id]: true }));
+  };
+  const majRep = (e, v) => { setRep(r => ({ ...r, [e.id]: v })); setChk(k => ({ ...k, [e.id]: false })); };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -65,7 +86,7 @@ export function SituationCarte({ def }) {
           </div>
         )}
         <Visuel schema={ex.schema} revele={reussi || ex.etapes.every(e => chk[e.id] && (ok(e) || vu[e.id]))}/>
-        <div style={{ marginTop: 8 }}><button onClick={nouveau} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouvelle version</button></div>
+        {!def.montage && <div style={{ marginTop: 8 }}><button onClick={nouveau} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouvelle version</button></div>}
       </div>
       {ex.etapes.filter((_, i) => i <= etp).map((e, i) => {
         const bon = ok(e, i), corrigee = chk[e.id], voir = vu[e.id];
@@ -74,7 +95,15 @@ export function SituationCarte({ def }) {
             <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Étape {i + 1} · {T(e.titre)}</div>
             <div style={{ fontSize: 14.5, marginBottom: 6 }}>{T(e.q)}</div>
             {indice[e.id] && <div style={{ fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', marginBottom: 6 }}>{T(e.aide)}</div>}
-            {e.type === 'legende' ? (
+            {e.type === 'montage' ? (
+              <MontageEtape e={e} val={rep[e.id]} onChange={v => majRep(e, v)} dernier={dernier[e.id]} corrige={corrigee} voir={voir}/>
+            ) : e.type === 'legendeMontage' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <LegendeMontageEtape e={e} montage={montageDe(e)} val={rep[e.id]} onChange={v => majRep(e, v)} corrige={corrigee} voir={voir}/>
+                {corrigee && (() => { const b = bilanLegende(e, montageDe(e), rep[e.id]); return <Verdict ok={bon}>{bon ? 'Toutes les légendes sont justes.' : `${b.justes} étiquette${b.justes > 1 ? 's' : ''} sur ${b.total} bien traitée${b.justes > 1 ? 's' : ''} : les étiquettes en rouge sont à revoir (une intruse doit rester dans la liste).`}</Verdict>; })()}
+                {corrigee && (bon || voir) && <Expl>{T(e.expl)}</Expl>}
+              </div>
+            ) : e.type === 'legende' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <LegendeHorizontale zones={e.zones} termes={e.termes} nomProcede={e.nomProcede} schema={e.schema} signaux={e.signaux} valeur={rep[e.id] || {}} corrige={corrigee} voir={voir}
                   onChange={v => { setRep(r => ({ ...r, [e.id]: v })); setChk(k => ({ ...k, [e.id]: false })); }}/>
@@ -114,9 +143,9 @@ export function SituationCarte({ def }) {
               </div>
             )}
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-              <button onClick={() => corriger(e, i)} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>
-              {corrigee && !bon && (e.type === 'saisie' || e.type === 'legende' ? Object.values(rep[e.id] || {}).some(v => v !== '' && v != null) : rep[e.id] != null) && <button onClick={() => { corriger(e, i, true); setVu(v => ({ ...v, [e.id]: true })); }}
-                style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>voir la correction</button>}
+              <button onClick={() => corriger(e, i)} style={styleBouton(true, '#16a34a')} data-corriger={e.id}>{e.type === 'montage' ? '✓ Vérifier mon montage' : '✓ Corriger'}</button>
+              {corrigee && !bon && (e.type === 'montage' ? true : e.type === 'legendeMontage' ? Object.keys((rep[e.id] || {}).poses || {}).length > 0 : e.type === 'saisie' || e.type === 'legende' ? Object.values(rep[e.id] || {}).some(v => v !== '' && v != null) : rep[e.id] != null) && <button data-voir={e.id} onClick={() => { corriger(e, i, true); setVu(v => ({ ...v, [e.id]: true })); }}
+                style={{ fontSize: 12.5, background: 'none', border: 'none', color: KIT.txt2, textDecoration: 'underline', cursor: 'pointer' }}>{e.type === 'montage' ? 'voir un montage correct' : 'voir la correction'}</button>}
               {!indice[e.id] && <button onClick={() => setIndice(x => ({ ...x, [e.id]: true }))} style={stylePetitBouton(false)}><Pic n="bulb"/>Indice</button>}
               {corrigee && (bon || voir) && i === etp && i < ex.etapes.length - 1 && <button onClick={() => setEtp(x => x + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Étape suivante <Pic n="play"/></button>}
             </div>
