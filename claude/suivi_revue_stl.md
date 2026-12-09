@@ -109,3 +109,7 @@ Parcours guidé, fiches, défi « Classer » et hypothèses passés en qualitati
 - Relations fournies ajoutées aux énoncés : ANA737, ANA738, ANA739, ANA1113, ANA1114 (relation de Bernoulli) et ANA1155 (φ = ΔT / R_th). Les ANA sur l'albédo, Mars/Vénus, le refroidissement de Newton énonçaient déjà leur loi.
 - Balayage automatique des ANA de Tg : plus aucune loi citée sans être énoncée.
 - Reste à faire : revue des SAPP/VAL/REA de Tg chapitre par chapitre ; exercices « compléter une ligne Python » (absents des banques d'exercices Tg, présents dans les sujets de bac).
+
+## Terminale générale : exercices Python (09/12/2026)
+- Six ANA « Choisir la bonne relation » où l'élève complète une ligne de programme Python (format des sujets de bac) : ANA1666 (Euler, charge RC), ANA1667 (Euler, refroidissement de Newton), ANA1668 (ordre 1 : k = −pente de ln[A]), ANA1669 (titrage conductimétrique : V_E par intersection de deux droites), ANA1670 (incertitude composée avec exposant), ANA1671 (quotient |ρ − ρ_ref| / u).
+- Affichage : bloc de code numéroté dans l'énoncé ; options Python écrites entre accents graves (`...`) dans la banque pour être affichées en code brut.
