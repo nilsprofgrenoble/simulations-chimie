@@ -3935,5 +3935,7 @@
  "37:relation:cin-rel-python-ordre1": "ANA1668",
  "37:relation:cdt-rel-python-equivalence": "ANA1669",
  "37:relation:icc-rel-python-composee": "ANA1670",
- "37:relation:icc-rel-python-quotient": "ANA1671"
+ "37:relation:icc-rel-python-quotient": "ANA1671",
+ "37:relation:cin-rel-python-demi-vie": "ANA1672",
+ "37:relation:syn-rel-python-rendement": "ANA1673"
 }

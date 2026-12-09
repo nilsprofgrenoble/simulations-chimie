@@ -440,7 +440,7 @@ export const TGPB_REL = [
     ] },
   { id: 'icc-rel-python-composee', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Python : l’incertitude-type composée d’une masse volumique',
     ...presenter({
-      contexte: 'La masse volumique d’un cylindre est ρ = 4m / (π·d²·h). Pour une grandeur de la forme ρ = k·mᵃ·dᵇ·hᶜ, la formule fournie est : u(ρ)/ρ = √[ (a·u(m)/m)² + (b·u(d)/d)² + (c·u(h)/h)² ]. Dans le programme Python ci-dessous (module math importé), la ligne 6 est à compléter.',
+      contexte: 'La masse volumique d’un cylindre est ρ = 4m / (π·d²·h). Pour une grandeur de la forme ρ = k·mᵃ·dᵇ·hᶜ, la formule fournie, valable pour des mesures indépendantes (sans erreur commune), est : u(ρ)/ρ = √[ (a·u(m)/m)² + (b·u(d)/d)² + (c·u(h)/h)² ]. Dans le programme Python ci-dessous (module math importé), la ligne 6 est à compléter.',
       code: 'from math import pi, sqrt\nm, u_m = 24.8, 0.05    # g\nd, u_d = 1.50, 0.02    # cm\nh, u_h = 5.20, 0.02    # cm\nrho = 4*m / (pi * d**2 * h)\nu_rho = ........   # ligne 6 à compléter',
       question: 'Par quelle expression remplacer les points pour obtenir u(ρ) ?' }),
     q: 'Quelle expression convient ?', options: [
@@ -451,7 +451,7 @@ export const TGPB_REL = [
     ] },
   { id: 'icc-rel-python-quotient', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Python : comparer un résultat à une valeur de référence',
     ...presenter({
-      contexte: 'On a obtenu ρ = 2,73 g·cm⁻³ avec une incertitude-type u(ρ) = 0,04 g·cm⁻³, et on veut le comparer à la valeur de référence ρ_ref = 2,70 g·cm⁻³. Le programme calcule le quotient de comparaison, puis conclut. La ligne 3 est à compléter.',
+      contexte: 'On a obtenu ρ = 2,73 g·cm⁻³ avec une incertitude-type u(ρ) = 0,04 g·cm⁻³, et on veut le comparer à la valeur de référence ρ_ref = 2,70 g·cm⁻³. La valeur de référence est supposée exacte ; le programme calcule le quotient de comparaison, puis conclut avec le critère z < 2 (2 : facteur d’élargissement usuel, loi normale supposée). La ligne 3 est à compléter.',
       code: 'rho, u_rho = 2.73, 0.04\nrho_ref = 2.70\nz = ........   # ligne 3 à compléter\nprint("compatible" if z < 2 else "non compatible")',
       question: 'Par quelle expression remplacer les points pour obtenir le quotient z ?' }),
     q: 'Quelle expression convient ?', options: [
@@ -459,6 +459,28 @@ export const TGPB_REL = [
       F('`(rho - rho_ref) / u_rho`', 'Sans valeur absolue, z serait négatif quand ρ < ρ_ref, et le test z < 2 serait toujours vrai : un écart par défaut serait jugé compatible, quelle que soit sa taille.'),
       F('`abs(rho - rho_ref) * u_rho`', 'Il faut diviser par u(ρ) : un résultat plus précis (u plus petit) rend la comparaison plus exigeante, donc z plus grand.'),
       F('`abs(rho - rho_ref) / rho_ref`', 'C’est l’écart relatif à la référence, pas le quotient avec l’incertitude-type : il ne dit rien sur la précision de la mesure.'),
+    ] },
+  { id: 'cin-rel-python-demi-vie', domaine: 'Cinétique : vitesse volumique et ordre 1', titre: 'Python : le temps de demi-réaction d’une réaction d’ordre 1',
+    ...presenter({
+      contexte: 'Pour une réaction d’ordre 1, la constante de vitesse k et le temps de demi-réaction t½ sont liés par t½ = ln 2 / k (relation fournie). La constante k a déjà été obtenue par régression linéaire. Dans le programme Python ci-dessous (module math importé), la ligne 3 est à compléter.',
+      code: 'from math import log\nk = 5.0e-3          # s^-1\nt_demi = ........   # ligne 3 à compléter\nprint(t_demi)',
+      question: 'Par quelle expression remplacer les points pour obtenir t½ ?' }),
+    q: 'Quelle expression convient ?', options: [
+      V('`log(2) / k`', 'La relation fournie est t½ = ln 2 / k. En Python, le logarithme népérien ln s’écrit log (module math) : log(2) / k ≈ 139 s.'),
+      F('`log10(2) / k`', 'log10 est le logarithme décimal : la relation fait intervenir le logarithme népérien ln, noté log en Python.'),
+      F('`log(2) * k`', 'La constante k est au dénominateur : plus la réaction est rapide (k grand), plus le temps de demi-réaction est court.'),
+      F('`1 / (log(2) * k)`', 'C’est l’inverse de la bonne expression : t½ = ln 2 / k, et non 1/(k·ln 2).'),
+    ] },
+  { id: 'syn-rel-python-rendement', domaine: 'Optimisation d’une étape de synthèse : vitesse et rendement', titre: 'Python : le rendement d’une synthèse',
+    ...presenter({
+      contexte: 'Une synthèse part de n_A = 0,050 mol d’un réactif A et de n_B = 0,080 mol d’un réactif B, selon A + B → P (coefficients stœchiométriques tous égaux à 1). On a isolé n_P = 0,036 mol de produit P. Le rendement est η = n_P(obtenu) / n_P(maximal) × 100. Dans le programme Python ci-dessous, la ligne 4 est à compléter.',
+      code: 'n_A = 0.050\nn_B = 0.080\nn_P = 0.036\nrendement = ........   # ligne 4 à compléter, en pourcentage\nprint(rendement)',
+      question: 'Par quelle expression remplacer les points pour obtenir le rendement en pourcentage ?' }),
+    q: 'Quelle expression convient ?', options: [
+      V('`n_P / min(n_A, n_B) * 100`', 'Le réactif limitant est celui de plus petite quantité (coefficients égaux à 1) : n_P(maximal) = min(n_A, n_B) = 0,050 mol. Rendement = 0,036 / 0,050 × 100 = 72 %.'),
+      F('`n_P / max(n_A, n_B) * 100`', 'La quantité maximale de produit est fixée par le réactif limitant (le plus petit), pas par le réactif en excès : on trouverait 45 %, un rendement sous-estimé.'),
+      F('`n_P / (n_A + n_B) * 100`', 'Les quantités des deux réactifs ne s’additionnent pas : la quantité maximale de produit est celle que permet le réactif limitant.'),
+      F('`min(n_A, n_B) / n_P * 100`', 'Le quotient est inversé : le rendement compare ce qu’on obtient (n_P) à ce qu’on pourrait obtenir au maximum, il ne dépasse pas 100 %.'),
     ] },
 ];
 
