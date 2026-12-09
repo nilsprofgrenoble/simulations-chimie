@@ -28,7 +28,7 @@ function Aquarelle({ n, taille, bonus = 0 }) {
   const img = <img src={src} alt="" width={taille} height={taille} style={{ display: 'block', mixBlendMode: 'multiply' }} />;
   // Bonus élèves : cadre doré (récompense discrète, jamais nécessaire pour progresser)
   return dore
-    ? <span data-cadre-dore title="Vos élèves sont engagés : cadre doré" style={{ flex: 'none', display: 'block', borderRadius: '50%', padding: 3, background: 'conic-gradient(#f5c542, #fff3c4, #e0a210, #fff3c4, #f5c542)', boxShadow: '0 0 0 1px #e0a21088' }}><span style={{ display: 'block', borderRadius: '50%', background: '#fff', overflow: 'hidden' }}>{img}</span></span>
+    ? <span data-cadre-dore title="Vos élèves sont engagés : cadre doré" style={{ flex: 'none', display: 'block', borderRadius: 14, padding: 3, background: '#fff', border: '1.5px solid #e6c15a', overflow: 'hidden' }}>{img}</span>
     : <span style={{ flex: 'none', display: 'block' }}>{img}</span>;
 }
 
