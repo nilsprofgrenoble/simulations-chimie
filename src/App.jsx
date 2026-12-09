@@ -1182,6 +1182,7 @@ export default function App() {
         <span className="barre-document-outil" title={active.label}><Pic n={activeId === 325 ? 'file' : 'table'}/></span>
         {/* nom du document, état d'enregistrement et actions du document (BarreEspaces s'y place quand un compte est connecté) */}
         <div id="barre-document-doc" className="barre-document-doc"><span className="barre-document-nom-outil">{active.label}</span></div>
+        <div id="barre-document-menus" className="barre-document-menus"/>
         <button type="button" className="barre-document-ic" onClick={() => { const b = document.querySelector('[data-calculatrice-bouton]'); if (b) b.click(); }} title="Calculatrice" aria-label="Calculatrice"><Pic n="calc"/></button>
         <button type="button" className="barre-document-ic" onClick={ouvrirSignalement} title="Signaler un problème" aria-label="Signaler un problème"><Pic n="flag"/></button>
         {estProf(sessionSb) && !lireCopie() && <button type="button" data-donner-devoir className="barre-document-btn barre-document-tp" onClick={donnerDevoir}><Pic n="pin"/><span className="barre-document-txt">Donner en TP</span></button>}

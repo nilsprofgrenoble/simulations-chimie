@@ -239,6 +239,21 @@ input[type="checkbox"], input[type="radio"] { accent-color: #0b4f94; }
 .barre-document-retour:hover, .barre-document-btn:hover, .barre-document-ic:hover, .bd-ic:hover { background: #eef3f9; }
 .barre-document-outil { display: flex; align-items: center; color: #0b4f94; font-size: 18px; flex: none; }
 .barre-document-doc { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; position: relative; }
+/* Menus de l'outil (Fichier, Insertion…) montés dans la barre du document (ordinateur) : juste après le nom, le reste de la barre à droite */
+.barre-document-menus { display: none; }
+.barre-document-menus:has(> *) { display: flex; align-items: center; flex: 0 0 auto; margin-right: auto; }
+@media (max-width: 1199px) {   /* écran moyen : le nom et l'état d'enregistrement se resserrent pour laisser les menus entiers */
+  .barre-document:has(.barre-document-menus > *) .bd-statut { max-width: 15px; margin: 0 2px; }
+  .barre-document:has(.barre-document-menus > *) .bd-txt, .barre-document:has(.barre-document-menus > *) .barre-document-txt { display: none; }
+}
+.barre-document:has(.barre-document-menus > *) .barre-document-doc { flex: 0 1 auto; }
+.barre-document:has(.barre-document-menus > *) .bd-nom { max-width: min(28vw, 360px); }
+.barre-document-menus > .tb-menus { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.barre-document-menus .tb-menu-ic, .barre-document-menus .tb-fleche { display: none; }
+.barre-document-menus .tb-menu-btn { min-height: 32px; padding: 4px 8px; }
+/* Barre de l'outil sans sa ligne de menus : mise en forme et réglages (zoom, plein écran, aide) sur la même ligne */
+.mo-barres:not(:has(> .tb-menus)) > .mo-saut { display: none; }
+.mo-barres:not(:has(> .tb-menus)) > .mo-droite { order: 4; }
 .barre-document-nom-outil { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 18px; color: #0c1a2e; white-space: nowrap; }
 .barre-document-doc:has(.bd-doc) .barre-document-nom-outil { display: none; }
 .barre-document-doc:has(.bd-doc) > .bd-statut { display: none; }   /* compte connecté : l'état d'enregistrement est celui du document */

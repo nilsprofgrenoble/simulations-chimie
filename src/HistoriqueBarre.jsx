@@ -16,6 +16,16 @@ export function usePlaceDocument() {
   return place;
 }
 
+// Menus de l'outil (Fichier, Insertion…) : dans l'onglet « document » sur ordinateur, ils montent dans la barre du haut, à côté du nom
+// du document, comme dans Google Docs (une ligne de gagnée). Sur téléphone, ils restent dans la barre de l'outil.
+// eslint-disable-next-line react-refresh/only-export-components
+export function usePlaceMenus() {
+  const [place, setPlace] = useState(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useLayoutEffect(() => { if (ongletDocument() && !window.matchMedia('(max-width: 899px)').matches) setPlace(document.getElementById('barre-document-menus')); }, []);
+  return place;
+}
+
 // Boutons + état d'enregistrement, en tête de l'outil. statut : texte déjà prêt (ou rien)
 export function BarreHistorique({ h, statut = null }) {
   // Onglet « document » : Annuler / Rétablir sont des icônes de la barre de menus de l'outil ; l'état d'enregistrement va dans la barre du haut
