@@ -89,6 +89,20 @@ function usePleinEcran() {
   return { plein, entrer, sortir };
 }
 
+// Zoom de la paillasse : vue { z, cx, cy } (z = grossissement, centre en coordonnées de la paillasse), toujours contenue dans la paillasse
+const ZMAX = 4;
+const bornes = (a, lo, hi) => Math.min(hi, Math.max(lo, a));
+function cadrerVue(v) {
+  const z = bornes(v.z, 1, ZMAX), W = LARG / z, H = HAUT / z, x0 = bornes(v.cx - W / 2, 0, LARG - W), y0 = bornes(v.cy - H / 2, 0, HAUT - H);
+  return { z, cx: x0 + W / 2, cy: y0 + H / 2, x0, y0, W, H };
+}
+function vueSurPieces(pieces) {
+  if (!pieces.length) return { z: 1, cx: LARG / 2, cy: HAUT / 2 };
+  const bs = pieces.filter(p => !estTuyau(p)).map(boitePiece); if (!bs.length) return { z: 1, cx: LARG / 2, cy: HAUT / 2 };
+  const x0 = Math.min(...bs.map(b => b.x)), x1 = Math.max(...bs.map(b => b.x + b.w)), y0 = Math.min(...bs.map(b => b.y)), y1 = Math.max(...bs.map(b => b.y + b.h));
+  const z = bornes(0.86 * Math.min(LARG / Math.max(60, x1 - x0), HAUT / Math.max(60, y1 - y0)), 1, 3.2);
+  return { z, cx: (x0 + x1) / 2, cy: Math.min((y0 + y1) / 2 + 20, HAUT - HAUT / z / 2) };
+}
 const IconePlein = ({ sortir }) => (
   <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     {sortir ? <path d="M7 2 V7 H2 M13 2 V7 H18 M7 18 V13 H2 M13 18 V13 H18"/> : <path d="M2 7 V2 H7 M13 2 H18 V7 M2 13 V18 H7 M18 13 V18 H13"/>}
@@ -104,16 +118,42 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
   const montrees = apercu || pieces;
   const [enMain, setEnMain] = useState(null);
   const { plein, entrer, sortir } = usePleinEcran();
+  const [vue, setVue] = useState({ z: 1, cx: LARG / 2, cy: HAUT / 2 });
+  const vueRef = useRef(vue), pince = useRef(null), pan = useRef(null);
+  useEffect(() => { vueRef.current = vue; }, [vue]);
+  const V = cadrerVue(vue);
   // iPhone/iPad (Safari) n'applique pas « touch-action: none » : sans ceci, le doigt fait défiler la page au lieu de déplacer la pièce.
   // Écouteurs natifs non passifs : un doigt posé sur une pièce, puis qui glisse, ne fait ni défiler, ni zoomer, ni sélectionner.
   useEffect(() => {
     const s = svg.current; if (!s) return undefined;
     const surPiece = ev => !!(ev.target && ev.target.closest && ev.target.closest('.mx-el'));
-    const debutT = ev => { if (surPiece(ev)) ev.preventDefault(); };
-    const bougeT = ev => { if (glis.current || surPiece(ev)) ev.preventDefault(); };
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    const debutT = ev => {
+      if (ev.touches.length === 2) {   // pincement : on annule le geste en cours et on zoome
+        ev.preventDefault(); glis.current = null; pan.current = null; setApercu(null); setEnMain(null); setHalo(null);
+        const t = ev.touches, m = s.getScreenCTM();
+        const w = new DOMPoint((t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2).matrixTransform(m.inverse());   // point de la paillasse sous les doigts
+        pince.current = { d0: dist(t), z0: cadrerVue(vueRef.current).z, wx: w.x, wy: w.y };
+        return;
+      }
+      if (surPiece(ev) || (vueRef.current.z > 1 && !surPiece(ev))) ev.preventDefault();
+    };
+    const bougeT = ev => {
+      if (pince.current && ev.touches.length === 2) {
+        ev.preventDefault();
+        const t = ev.touches, P = pince.current, z = bornes(P.z0 * dist(t) / P.d0, 1, ZMAX), m = s.getScreenCTM(), c = cadrerVue(vueRef.current);
+        const mx = (t[0].clientX + t[1].clientX) / 2, my = (t[0].clientY + t[1].clientY) / 2;
+        const ox = m.a * c.x0 + m.e, oy = m.d * c.y0 + m.f, a = m.a * z / c.z;   // bord gauche/haut de la vue à l'écran, échelle après zoom
+        setVue({ z, cx: P.wx - (mx - ox) / a + LARG / z / 2, cy: P.wy - (my - oy) / a + HAUT / z / 2 });
+        return;
+      }
+      if (glis.current || pan.current || surPiece(ev) || vueRef.current.z > 1) ev.preventDefault();
+    };
+    const finT = ev => { if (ev.touches.length < 2) pince.current = null; };
     s.addEventListener('touchstart', debutT, { passive: false });
     s.addEventListener('touchmove', bougeT, { passive: false });
-    return () => { s.removeEventListener('touchstart', debutT); s.removeEventListener('touchmove', bougeT); };
+    s.addEventListener('touchend', finT); s.addEventListener('touchcancel', finT);
+    return () => { s.removeEventListener('touchstart', debutT); s.removeEventListener('touchmove', bougeT); s.removeEventListener('touchend', finT); s.removeEventListener('touchcancel', finT); };
   }, [plein]);
   const tuyauEnMain = !!apercu && enMain != null && estTuyau(apercu.find(p => p.uid === enMain) || {});
   const restant = v => { const it = e.pieces.find(p => p[0] === v); return (it[2] || 1) - pieces.filter(p => p.v === v).length; };
@@ -127,7 +167,12 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
     const opt = (e.pieces.find(p => p[0] === v) || [])[1];
     const l = ajouterLibre(pieces, v, suivant, opt);
     valider(l, suivant + 1); setSel(suivant);
+    const np = l.find(x => x.uid === suivant);
+    if (np && vue.z > 1) { const c = centre(np); setVue(w => ({ ...w, cx: c.x, cy: c.y })); }   // zoomé : la pièce posée reste visible
   };
+  const zoomer = f => setVue(w => ({ ...w, z: bornes(w.z * f, 1, ZMAX) }));
+  const cadrer = () => setVue(vueSurPieces(pieces));
+  const toutVoir = () => setVue({ z: 1, cx: LARG / 2, cy: HAUT / 2 });
   // ── glisser ──
   const debut = (ev, u) => {
     if (ev.button > 0) return;
@@ -148,6 +193,8 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
     setApercu(depart);
   };
   const bouger = ev => {
+    const pn = pan.current;
+    if (pn) { const a = svg.current.getScreenCTM().a; setVue({ z: pn.z, cx: pn.cx - (ev.clientX - pn.x) / a, cy: pn.cy - (ev.clientY - pn.y) / a }); return; }
     const g = glis.current; if (!g) return;
     const p = point(ev), dx = p.x - g.p0.x, dy = p.y - g.p0.y;
     if (!g.bouge && Math.hypot(dx, dy) < 3) return;
@@ -159,6 +206,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
     setHalo(a ? { x: a.x, y: a.y } : null);
   };
   const fin = ev => {
+    if (pan.current) { pan.current = null; return; }
     const g = glis.current; glis.current = null; setHalo(null); setEnMain(null);
     if (!g) return;
     if (g.nouveau && !g.bouge) { setApercu(null); ajouter(g.nouveau); return; }
@@ -205,8 +253,13 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
         })}
       </div>
       <div className="mx-cadre">
-        <svg ref={svg} className="mx-svg mx-tactile sans-zoom" viewBox={`0 0 ${LARG} ${HAUT}`} role="img" aria-label="Paillasse : montage en cours"
-          onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin} onPointerDown={ev => { if (ev.target === svg.current || ev.target.dataset.fond) setSel(null); }}>
+        <svg ref={svg} className="mx-svg mx-tactile sans-zoom" viewBox={`${V.x0} ${V.y0} ${V.W} ${V.H}`} role="img" aria-label="Paillasse : montage en cours"
+          onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin} onPointerDown={ev => {
+            if (ev.target === svg.current || ev.target.dataset.fond) {
+              setSel(null);
+              if (V.z > 1 && !pince.current) { try { svg.current.setPointerCapture(ev.pointerId); } catch { /* sans effet */ } pan.current = { x: ev.clientX, y: ev.clientY, cx: V.cx, cy: V.cy, z: V.z }; }
+            }
+          }}>
           <Decor uid={uid}/>
           <rect data-fond="1" x="0" y="0" width={LARG} height={HAUT} fill="transparent"/>
           {!montrees.length && <text x={LARG / 2} y={BANC / 2} textAnchor="middle" fontSize="19" fill="#94a3b8" fontFamily="system-ui, sans-serif">Posez le matériel ici : touchez une pièce de la réserve</text>}
@@ -232,6 +285,12 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
           <button type="button" onClick={retirerSel} data-montage-retirer>Retirer</button>
         </> : <span className="mx-aide">Touchez une pièce pour la choisir ; faites-la glisser : elle s’emboîte d’elle-même près de sa place.</span>}
         <span className="mx-espace"/>
+        <span className="mx-zoom" role="group" aria-label="Zoom de la paillasse">
+          <button type="button" onClick={() => zoomer(1 / 1.4)} disabled={V.z <= 1} aria-label="Éloigner" title="Éloigner">−</button>
+          <button type="button" onClick={() => zoomer(1.4)} disabled={V.z >= ZMAX} aria-label="Agrandir" title="Agrandir">+</button>
+          <button type="button" onClick={V.z > 1 && !pieces.length ? toutVoir : cadrer} data-montage-cadrer title="Agrandir sur le montage">Cadrer</button>
+          {V.z > 1 && <button type="button" onClick={toutVoir} title="Revoir toute la paillasse">Tout voir</button>}
+        </span>
         <button type="button" onClick={annuler} disabled={!hist.length}>Annuler</button>
         <button type="button" onClick={toutEffacer} disabled={!pieces.length}>Tout retirer</button>
         {!plein && <button type="button" className="mx-btn-plein" onClick={entrer} data-montage-plein><IconePlein/>Plein écran</button>}
