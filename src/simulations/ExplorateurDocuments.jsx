@@ -1,11 +1,14 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createPortal } from "react-dom";
 import { ouvrirOnglet } from "../ouvertureFenetre";
 import { Pic } from '../Pictos';
 import { IconeFichier } from "../IconeFichier";
 import { typeDe } from "../typesFichier";
 import { etiquette, phrase, qui } from "./accesDocuments";
+import { useFavoris, basculerFavori } from "../favorisDocuments";
 import "./ExplorateurDocuments.css";
+
+const ApercuDocument = lazy(() => import("./ApercuDocument"));
 
 // ═════════════════════════════════════════════════════════════════
 //  EXPLORATEUR « MES DOCUMENTS », à la manière de Google Drive :
@@ -49,12 +52,12 @@ export function MenuContexte({ x, y, items, fermer }) {
 }
 
 // Fenêtre (qui a accès, déplacer vers…)
-function Fenetre({ titre, fermer, children }) {
+function Fenetre({ titre, fermer, children, large = false }) {
   const fermerRef = useRef(fermer);
   useEffect(() => { fermerRef.current = fermer; });
   useEffect(() => { const t = e => { if (e.key === 'Escape') fermerRef.current(); }; document.addEventListener('keydown', t); return () => document.removeEventListener('keydown', t); }, []);
   return createPortal(<div className="xd-voile" onPointerDown={e => { if (e.target === e.currentTarget) fermer(); }}>
-    <div className="xd-fenetre" role="dialog" aria-modal="true" aria-label={titre} data-fenetre>
+    <div className={'xd-fenetre' + (large ? ' xd-fenetre-large' : '')} role="dialog" aria-modal="true" aria-label={titre} data-fenetre>
       <div className="xd-fenetre-tete"><b>{titre}</b><button type="button" className="xd-ic" onClick={fermer} aria-label="Fermer"><Pic n="x"/></button></div>
       {children}
     </div>
@@ -129,14 +132,16 @@ export function ExplorateurDocuments({ docs, partages = [], dossiers, acces = nu
   const existe = id => avecDossiers && dossiers.some(d => d.id === id);
   const ici = existe(courant) ? courant : null;
   const [recherche, setRecherche] = useState(''), [type, setType] = useState(''), [filtreAcces, setFiltreAcces] = useState('');
-  const [tri, setTri] = useState({ c: 'maj', sens: -1 }), [vueCorbeille, setVueCorbeille] = useState(false);
+  const [tri, setTri] = useState({ c: 'maj', sens: -1 }), [vueCorbeille, setVueCorbeille] = useState(false), [soloFav, setSoloFav] = useState(false);
+  const fav = useFavoris();
   const [sel, setSel] = useState([]), [menu, setMenu] = useState(null), [fen, setFen] = useState(null), [edite, setEdite] = useState(null), [survol, setSurvol] = useState(undefined), [nouveauOuvert, setNouveauOuvert] = useState(null);
   const dansDossier = f => (existe(f.dossier) ? f.dossier : null);
   const usages = f => (acces && acces.usages[f.id]) || [];
   const cherche = recherche.trim().length > 0;
-  const filtrer = f => (!type || f.outil === type) && (!cherche || sansAccent(f.titre).includes(sansAccent(recherche)))
+  const filtrer = f => (!type || f.outil === type) && (!soloFav || !!fav[f.id]) && (!cherche || sansAccent(f.titre).includes(sansAccent(recherche)))
     && (!filtreAcces || (filtreAcces === 'devoir' ? usages(f).length > 0 : filtreAcces === 'seul' ? !usages(f).length && !(f.membres && f.membres.length) : !!(f.membres && f.membres.length)));
-  const filtreActif = cherche || type || filtreAcces;
+  const filtreActif = cherche || type || filtreAcces || soloFav;
+  const nbFav = docs.filter(f => fav[f.id]).length + partages.filter(f => fav[f.id]).length;
   const trier = l => [...l].sort((a, b) => tri.c === 'nom' ? tri.sens * sansAccent(a.titre).localeCompare(sansAccent(b.titre), 'fr') : tri.sens * (new Date(a.maj) - new Date(b.maj)));
   // en recherche ou avec un filtre : tous les dossiers ; sinon le dossier ouvert
   const lignes = (() => {
@@ -165,16 +170,21 @@ export function ExplorateurDocuments({ docs, partages = [], dossiers, acces = nu
   const supprimerSel = async () => { if (choisis.length === 1) await actions.supprimer(choisis[0]); else if (await actions.supprimerPlusieurs(choisis)) setSel([]); };
 
   const itemsDoc = f => {
+    const apercu = { t: 'Aperçu', ic: 'eye', on: () => setFen({ k: 'apercu', f }), cle: 'apercu' };
+    const etoile = { t: fav[f.id] ? 'Retirer des favoris' : 'Ajouter aux favoris', ic: 'star', on: () => basculerFavori(f.id), cle: 'favori' };
     if (f.commun) return [
       { t: 'Ouvrir', ic: 'external', on: () => ouvrir(f), kb: 'Entrée' },
+      apercu,
       { t: 'Qui a accès ?', ic: 'users', on: () => setFen({ k: 'acces', f }) },
     ];
     if (!f.moi_proprio) return [
       { t: 'Ouvrir', ic: 'external', on: () => ouvrir(f), kb: 'Entrée' },
+      apercu, etoile,
       '-', { t: 'Quitter ce document', ic: 'ko', danger: true, on: () => actions.quitter(f) },
     ];
     return [
       { t: 'Ouvrir', ic: 'external', on: () => ouvrir(f), kb: 'Entrée' },
+      apercu, etoile,
       '-',
       { t: 'Renommer', ic: 'pencil', on: () => setEdite(f.id), kb: 'F2' },
       { t: 'Créer une copie', ic: 'cards', on: () => actions.copier(f) },
@@ -211,7 +221,8 @@ export function ExplorateurDocuments({ docs, partages = [], dossiers, acces = nu
       <span className="xd-c-nom" role="cell">
         <span className="xd-nom-ligne">{f.commun && f.commun.modele && <span className="xd-branche" aria-hidden="true">↳</span>}<IconeFichier type={typeDe(f.outil)} t={22}/>
         {edite === f.id ? <NomEditable valeur={f.titre} valider={v => { setEdite(null); const n = v.trim(); if (n && n !== f.titre) actions.renommer(f, n); }} annuler={() => setEdite(null)}/>
-          : <button type="button" className="xd-nom" onClick={() => ouvrir(f)} title={`Ouvrir « ${f.titre} » dans un nouvel onglet`}>{f.titre}</button>}</span>
+          : <button type="button" className="xd-nom" onClick={() => ouvrir(f)} title={`Ouvrir « ${f.titre} » dans un nouvel onglet`}>{f.titre}</button>}
+          {!f.commun && <button type="button" className={'xd-etoile' + (fav[f.id] ? ' xd-etoile-on' : '')} onClick={() => basculerFavori(f.id)} aria-pressed={!!fav[f.id]} aria-label={fav[f.id] ? `Retirer ${f.titre} des favoris` : `Ajouter ${f.titre} aux favoris`} title={fav[f.id] ? 'Retirer des favoris' : 'Ajouter aux favoris'} data-etoile={f.id}>{fav[f.id] ? '★' : '☆'}</button>}</span>
         {f.commun && <span className="xd-sous">document des élèves · « {f.commun.devoirTitre} »</span>}
         {filtreActif && !f.commun && avecDossiers && dansDossier(f) && <span className="xd-sous"><Pic n="folder"/>{chemin(dossiers, dansDossier(f)).map(d => d.nom).join(' › ')}</span>}
         <span className="xd-date-tel">{f.commun ? '' : dateCourte(f.maj)}</span>
@@ -251,7 +262,8 @@ export function ExplorateurDocuments({ docs, partages = [], dossiers, acces = nu
         <option value="">Type</option><option value="tableur">Tableurs</option><option value="texte">Textes</option></select>
       {acces && <select value={filtreAcces} onChange={e => setFiltreAcces(e.target.value)} className={'xd-filtre' + (filtreAcces ? ' xd-filtre-on' : '')} aria-label="Accès" data-filtre-acces>
         <option value="">Accès</option><option value="devoir">Utilisés dans un devoir</option><option value="seul">Vous seul (aucun devoir)</option><option value="partage">Partagés</option></select>}
-      {filtreActif && <button type="button" className="xd-lien" onClick={() => { setRecherche(''); setType(''); setFiltreAcces(''); }}>Tout afficher</button>}
+      <button type="button" className={'xd-filtre xd-fav-bt' + (soloFav ? ' xd-filtre-on' : '')} onClick={() => setSoloFav(v => !v)} aria-pressed={soloFav} data-filtre-favoris>{soloFav ? '★' : '☆'} Favoris{nbFav ? ` (${nbFav})` : ''}</button>
+      {filtreActif && <button type="button" className="xd-lien" onClick={() => { setRecherche(''); setType(''); setFiltreAcces(''); setSoloFav(false); }}>Tout afficher</button>}
       {actions.chargerCorbeille && <button type="button" className={'xd-corbeille-bt' + (vueCorbeille ? ' xd-filtre-on' : '')} onClick={() => { const v = !vueCorbeille; setVueCorbeille(v); if (v) actions.chargerCorbeille(); }} aria-pressed={vueCorbeille} data-corbeille-bouton><Pic n="trash"/>Corbeille</button>}
     </div>
     {vueCorbeille ? <Corbeille liste={corbeille} actions={actions} fermer={() => setVueCorbeille(false)} ouvrirMenu={ouvrirMenu}/> : <>
@@ -291,6 +303,10 @@ export function ExplorateurDocuments({ docs, partages = [], dossiers, acces = nu
     </>}
     {menu && <MenuContexte {...menu} fermer={fermerMenu}/>}
     {fen && fen.k === 'acces' && <Fenetre titre={`Qui a accès à « ${fen.f.titre} » ?`} fermer={fermerFen}><QuiAcces f={fen.f} us={usages(fen.f)} commun={fen.f.commun}/></Fenetre>}
+    {fen && fen.k === 'apercu' && <Fenetre titre={fen.f.titre} fermer={fermerFen} large>
+      <Suspense fallback={<p className="xd-note">Chargement de l’aperçu…</p>}><ApercuDocument id={fen.f.id} titre={fen.f.titre} outil={fen.f.outil}/></Suspense>
+      <div className="xd-apercu-pied"><button type="button" className="xd-nouveau" onClick={() => { const f = fen.f; setFen(null); ouvrir(f); }} data-apercu-ouvrir>Ouvrir ce document</button></div>
+    </Fenetre>}
     {fen && fen.k === 'deplacer' && <Fenetre titre={fen.l.length > 1 ? `Déplacer ${fen.l.length} documents vers…` : `Déplacer « ${fen.l[0].titre} » vers…`} fermer={fermerFen}>
       <ChoixDossier dossiers={dossiers} actuel={fen.l.length === 1 ? dansDossier(fen.l[0]) : undefined}
         choisir={id => { const l = fen.l; setFen(null); if (l.length > 1) actions.deplacerPlusieurs(l, id); else actions.deplacer(l[0], id); setSel([]); }}
