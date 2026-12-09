@@ -128,3 +128,8 @@ Parcours guidé, fiches, défi « Classer » et hypothèses passés en qualitati
 ## Contrôle des parcours guidés Tg et SAPP125/127 (09/12/2026)
 - Parcours guidés rejoués sur les 47 simulations de Tg (55 parcours, 609 étapes jouées) après tous les changements du jour : 0 problème ; 44 étapes manuelles (curseurs, dessin) non testables par le robot.
 - SAPP125 et SAPP127 (temps de demi-réaction, catalyseur) : conservés, t½ = ln 2 / k avec k donné, dans l'esprit des sujets.
+
+## Sim 192 (niveau sonore 2GT) : alignement qualitatif
+- Retiré : ligne « Intensité (par rapport à la référence) × facteur » du sonomètre fictif, et la phrase sur l'« intensité relative ».
+- Retiré : repère « +3 dB ⇒ durée ÷ 2 » (fiche, notes, liste) ; remplacé par « plus le niveau est élevé, plus la durée repère est courte ».
+- Parcours rejoué : 11 étapes, 0 problème.

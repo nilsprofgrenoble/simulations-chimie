@@ -25,7 +25,6 @@ declarerDefis(SIM_ID, [['classer', 'Classer des sons et comparer leurs intensit�
 const NB = ' ';
 const nbf = M.nbf, marqueursSons = M.marqueursSons;
 const COL = { bleu: '#0369a1', orange: '#b45309', vert: '#15803d', rouge: '#b91c1c', gris: '#64748b' };
-const entier = x => Math.round(x).toLocaleString('fr-FR').replace(/[\u202f\u00a0 ]/g, NB);
 const boite = (titre, corps, extra = {}) => (
   <div style={{ ...styleBoite, ...extra }}>
     {titre && <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>{titre}</div>}
@@ -35,8 +34,6 @@ const aide = t => <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6
 const ID_POOL = ['chuchote', 'biblio', 'conv', 'aspi', 'rue', 'tondeuse', 'casque', 'avion'];
 const COULEUR_VERDICT = { sous: '#15803d', dans: '#b45309', 'au-dessus': '#b91c1c', hors: '#991b1b', danger: '#7f1d1d' };
 const FOND_VERDICT = { sous: '#f0fdf4', dans: '#fffbeb', 'au-dessus': '#fef2f2', hors: '#fef2f2', danger: '#fee2e2' };
-// facteur d'intensité du sonomètre fictif : entier à partir de 10, sinon décimales françaises (0,25 ; 0,0039)
-const facteurTxt = x => (x >= 10 ? entier(x) : x.toLocaleString('fr-FR', { maximumSignificantDigits: 2 }).replace(/[\u202f\u00a0 ]/g, NB));
 const LIBELLE_VERDICT = { sous: 'Sous le repère de 85 dB pour cette durée ; moins fort, c’est toujours mieux', dans: 'Dans la durée repère : à ne pas répéter sans pause', 'au-dessus': 'Au-dessus de la durée repère : risque pour l’audition' };
 
 // ====================================================
@@ -199,8 +196,8 @@ export function SimulationNiveauSonore2gt() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>L’échelle des dB est un repère</strong> : la perception réelle dépend de la fréquence du son (l’oreille n’entend pas toutes les notes avec la même sensibilité) et de la personne. Les sonomètres tiennent compte de cela avec des décibels « pondérés » (dB(A)), qui ne sont pas au programme de la Seconde.</li>
       <li><strong>Niveaux typiques = ordres de grandeur</strong> : chuchotement ≈ 30{NB}dB, conversation ≈ 60{NB}dB (50 à 65{NB}dB selon les sources), rue à fort trafic ≈ 80{NB}dB, casque à fort volume ou concert ≈ 100{NB}dB, seuil de douleur ≈ 120{NB}dB (120 à 130{NB}dB). Ils varient d’une dizaine de dB selon les situations.</li>
-      <li><strong>Échelle non régulière</strong> : le lien entre intensité et niveau est ici seulement qualitatif (plus l’intensité est grande, plus le niveau en dB est grand). Le calcul exact du niveau à partir de l’intensité n’est pas au programme de la Seconde ; la valeur « intensité relative » du sonomètre fictif est donnée à titre d’illustration. Deux sources identiques ne s’additionnent pas : le niveau monte seulement de quelques dB.</li>
-      <li><strong>Durées d’exposition = repères indicatifs de prévention</strong>, pas des seuils médicaux garantis : 85{NB}dB(A) sur 8{NB}h est la valeur d’action supérieure du Code du travail (les premières actions de prévention commencent dès 80{NB}dB(A)) (INRS) ; l’OMS donne environ 15 minutes par jour à 100{NB}dB. Les repères cités s’arrêtent à 100{NB}dB : au-delà, aucune durée n’est donnée et il faut éviter, se protéger. Sous 85{NB}dB, on est sous le repère, mais moins fort reste toujours mieux. Les durées sont cumulées sur la journée. Entre 85 et 100{NB}dB, on divise la durée par 2 chaque fois que le niveau monte de 3{NB}dB. La sensibilité de l’oreille varie d’une personne à l’autre : mieux vaut rester bien en dessous, et l’absence de douleur ne prouve pas l’absence de dégâts.</li>
+      <li><strong>Échelle non régulière</strong> : le lien entre intensité et niveau est ici seulement qualitatif (plus l’intensité est grande, plus le niveau en dB est grand). Le calcul exact du niveau à partir de l’intensité n’est pas au programme de la Seconde. Deux sources identiques ne s’additionnent pas : le niveau monte seulement de quelques dB.</li>
+      <li><strong>Durées d’exposition = repères indicatifs de prévention</strong>, pas des seuils médicaux garantis : 85{NB}dB(A) sur 8{NB}h est la valeur d’action supérieure du Code du travail (les premières actions de prévention commencent dès 80{NB}dB(A)) (INRS) ; l’OMS donne environ 15 minutes par jour à 100{NB}dB. Les repères cités s’arrêtent à 100{NB}dB : au-delà, aucune durée n’est donnée et il faut éviter, se protéger. Sous 85{NB}dB, on est sous le repère, mais moins fort reste toujours mieux. Les durées sont cumulées sur la journée. Plus le niveau est élevé, plus la durée repère est courte. La sensibilité de l’oreille varie d’une personne à l’autre : mieux vaut rester bien en dessous, et l’absence de douleur ne prouve pas l’absence de dégâts.</li>
       <li><strong>Sonomètre fictif (exploration)</strong> : aucun son n’est produit. Sources identiques, au même endroit, en plein air (ni mur ni sol qui réfléchit le son). Pour une amplitude de 1 (unité arbitraire), une source à 1{NB}m donne 50{NB}dB. Au-delà du programme de la Seconde : l’intensité varie comme le carré de l’amplitude, et chaque fois que la distance double, le niveau baisse d’environ 6{NB}dB.</li>
       <li><strong>Smartphone</strong> : valeur à quelques dB près ; le micro est peu fiable pour des sons très faibles ou très forts. On s’en sert pour comparer des lieux, pas pour des mesures de précision.</li>
       <li><strong>Sécurité</strong> : ne cherchez jamais à « tester » un son très fort. Si vous entendez des sifflements ou si votre audition baisse après un concert, parlez-en à un médecin.</li>
@@ -245,7 +242,6 @@ export function SimulationNiveauSonore2gt() {
   </>);
   const mesures = (<>
     <LigneMesure nom="Amplitude" valeur={`${ex.a}${NB}(unité arbitraire)`}/>
-    <LigneMesure nom="Intensité (par rapport à la référence)" valeur={`× ${facteurTxt(M.intensiteRelative(ex.a, ex.r, ex.n))}`} couleur={COL.orange}/>
     <LigneMesure nom="Niveau lu sur le sonomètre" valeur={`≈ ${Lr}${NB}dB`} couleur={COL.vert}/>
     {ressemble && <LigneMesure nom="Cela ressemble à" valeur={ressemble}/>}
     {aide('La référence est une source d’amplitude 1 à 1 m (50 dB).')}
@@ -277,7 +273,7 @@ export function SimulationNiveauSonore2gt() {
         <li>amplitude ↑ ⇒ intensité ↑ ⇒ niveau en dB ↑</li>
         <li>l’échelle des dB n’est pas régulière ; deux sources identiques : on n’additionne pas les niveaux</li>
         <li>plus on s’éloigne de la source, plus le niveau baisse</li>
-        <li>à partir de 85{NB}dB, la durée d’exposition compte : 3{NB}dB de plus, durée repère ÷ 2</li>
+        <li>à partir de 85{NB}dB, la durée d’exposition compte : plus le niveau est élevé, plus la durée repère est courte</li>
         <li>dangers : fatigue auditive, acouphènes, surdité ; protections : baisser, s’éloigner, bouchons, pauses</li>
       </ul>
     </ARetenir>);
