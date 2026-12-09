@@ -843,4 +843,71 @@ const dilution = {
   }),
 };
 
-export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark, ampoule, filtration, hydro, titrageColo, titragePh, ccm, dilution];
+// ── 13. TSTL : mesurer la conductance d'une solution étalon (même cellule, même température) ──
+const ETALON = '#bae6fd';
+const conductimetrie = {
+  id: 'cet-montage-cellule', domaine: 'Dosage par étalonnage conductimétrique', niveau: 1, montage: true,
+  titre: 'Construire et légender le montage de mesure de la conductance d’un étalon',
+  construire: () => ({
+    enonce: 'Pour doser une solution par étalonnage conductimétrique, on mesure la conductance de plusieurs solutions étalons de concentrations connues, puis celle de la solution à doser. Toutes les mesures doivent se faire dans les mêmes conditions : même cellule, même soluté, même température. On prépare la mesure de la conductance d’un étalon.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Assemblez le montage qui permet de mesurer la conductance d’une solution étalon dans les mêmes conditions que les autres mesures. Attention : certaines pièces ne servent pas.',
+        aide: 'La conductance dépend de la cellule, de la concentration, mais aussi d’une autre grandeur qu’il faut contrôler pendant toute la série de mesures.',
+        pieces: [['becher', { r: ETALON, n: 0.5 }], ['cellule'], ['cableCond'], ['conductimetre'], ['thermometre'], ['electrode'], ['burette', { r: '#e0f2fe', n: 0.85 }]],
+        regles: [
+          regleIntrus('electrode', ['L’électrode de pH mesure-t-elle la conductance d’une solution ?', 'L’électrode de pH mesure le pH, pas la conductance : il faut une cellule conductimétrique.', 'Retirez l’électrode de pH.']),
+          regleIntrus('burette', ['Verse-t-on quelque chose dans la solution étalon pendant la mesure ?', 'On ne verse rien : l’étalon est déjà préparé, et ce n’est pas un titrage. La burette ne sert pas.', 'Retirez la burette.']),
+          R('becher', A => A.a('becher'), ['Dans quoi se trouve la solution étalon ?', 'Il manque le bécher contenant la solution étalon.', 'Ajoutez le bécher.']),
+          R('cellule', A => A.sur('cellule', 'becher', 'pointe', 'col'), [
+            'Comment mesure-t-on la conductance de la solution ?',
+            'La cellule conductimétrique plonge dans la solution : ses deux plaques doivent être entièrement immergées.',
+            'Faites glisser la cellule dans le bécher, plaques vers le bas.'], A => [...A.P('cellule'), ...A.P('becher')].map(p => p.uid)),
+          R('cable', A => A.branche('cableCond', 'cellule') && A.a('conductimetre'), [
+            'Où lit-on la valeur de la conductance ?',
+            'La cellule est reliée par son câble au conductimètre, posé sur la paillasse.',
+            'Ajoutez le conductimètre, puis approchez le bout du câble du haut de la cellule.'], A => [...A.P('cableCond'), ...A.P('cellule')].map(p => p.uid)),
+          R('thermo', A => A.sur('thermometre', 'becher', 'pointe', 'col'), [
+            'Quelle autre grandeur faut-il connaître et garder identique pour toutes les mesures ?',
+            'La conductance dépend de la température : un thermomètre plonge dans la solution pour la contrôler.',
+            'Faites glisser le thermomètre dans le bécher, à côté de la cellule.'], A => [...A.P('thermometre'), ...A.P('becher')].map(p => p.uid)),
+          regleAir,
+        ],
+        reference: [['becher', { r: ETALON, n: 0.5 }, ['banc', 250]], ['cellule', {}, ['sur', 'becher', 'pointe', 'col', 1]], ['thermometre', {}, ['sur', 'becher', 'pointe', 'col', 2]],
+          ['conductimetre', {}, ['banc', 470]], ['cableCond', {}, ['port', 'cellule', 'prise']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'La cellule plonge dans la solution ; elle est reliée à l’appareil qui affiche la valeur mesurée.',
+        legendes: [
+          { id: 'be', txt: 'Bécher (solution étalon)', cible: 'becher' }, { id: 'ce', txt: 'Cellule conductimétrique', cible: 'cellule' },
+          { id: 'co', txt: 'Conductimètre', cible: 'conductimetre' }, { id: 'th', txt: 'Thermomètre', cible: 'thermometre' },
+          { id: 'x1', txt: 'Électrode de pH', cible: null }, { id: 'x2', txt: 'Burette graduée', cible: null },
+        ],
+        expl: 'La cellule conductimétrique, reliée au conductimètre, plonge dans la solution étalon ; le thermomètre permet de vérifier que la température est la même pour toutes les mesures.',
+      },
+      {
+        id: 'temperature', titre: 'Pourquoi mesurer la température ?', q: 'Pourquoi note-t-on la température de la solution à chaque mesure de conductance ?',
+        aide: 'Les ions se déplacent plus ou moins facilement selon l’agitation thermique.',
+        o: [
+          V('Parce que la conductance dépend de la température : pour comparer les étalons et la solution à doser, il faut les mesurer à la même température', 'La mobilité des ions varie avec la température : une mesure faite à une autre température ne serait pas comparable à la droite d’étalonnage.'),
+          F('Parce que la concentration d’une solution change quand on la chauffe', 'La concentration ne dépend pas de la température dans ce contexte : c’est la conductance mesurée qui varie.'),
+          F('Parce que la cellule ne fonctionne qu’à 25 °C', 'La cellule fonctionne à d’autres températures ; mais la conductance mesurée dépend de la température, qu’il faut donc contrôler.'),
+        ],
+      },
+      {
+        id: 'rincage', titre: 'Entre deux mesures', q: 'Entre deux mesures, pourquoi rince-t-on soigneusement la cellule à l’eau distillée ?',
+        aide: 'Pensez à ce qui reste sur la cellule après une mesure.',
+        o: [
+          V('Pour éliminer les ions de la solution précédente, qui modifieraient la conductance de la solution suivante', 'Des ions restés sur la cellule s’ajouteraient à ceux de la solution suivante et fausseraient la valeur mesurée.'),
+          F('Pour refroidir la cellule entre deux mesures', 'Le rinçage sert à retirer les ions de la solution précédente, pas à refroidir.'),
+          F('Pour augmenter la conductivité de la solution suivante', 'On cherche à ne pas modifier la solution : le rinçage évite justement qu’elle soit contaminée.'),
+        ],
+      },
+    ],
+    retenir: ['Mesure de la conductance d’un étalon : bécher contenant la solution, cellule conductimétrique plongée (plaques immergées) et reliée au conductimètre, thermomètre pour contrôler la température.', 'Même cellule, même soluté, même température pour tous les étalons et la solution à doser ; la cellule est rincée à l’eau distillée entre deux mesures.'],
+  }),
+};
+
+export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark, ampoule, filtration, hydro, titrageColo, titragePh, ccm, dilution, conductimetrie];

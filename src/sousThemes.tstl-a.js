@@ -301,7 +301,7 @@ export default {
     { id: 'cet-dilution', nom: 'Diluer la solution à doser et remonter à sa concentration', capacite: 'Exploiter une droite d’étalonnage pour déterminer une concentration, en diluant la solution à doser pour rester dans le domaine de validité de la loi de Kohlrausch.',
       refs: ['37:prevoir:cet-ana-hors-domaine', '37:prevoir:cet-ana-trop-dilue', '34:cet-sapp-dilution', '36:cet-dosage-calcul'] },
     { id: 'cet-conditions', nom: 'Mêmes conditions de mesure : température', capacite: 'Identifier les conditions à respecter pour un dosage par étalonnage (même cellule, même soluté, même température).',
-      refs: ['37:prevoir:cet-ana-temperature'] },
+      refs: ['34:cet-montage-cellule', '37:prevoir:cet-ana-temperature'] },
   ],
   'tstl-synthese-organique': [
     { id: 'esterification', nom: 'Estérification : équilibre, réactif limitant et rendement', capacite: 'Déterminer le rendement d’une estérification et identifier les facteurs qui déplacent l’équilibre (excès, élimination d’un produit, catalyseur).',

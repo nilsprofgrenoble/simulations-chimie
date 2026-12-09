@@ -54,7 +54,7 @@ function Bout({ p, l = [] }) {
 // Vignette d'une pièce de la réserve
 function Vignette({ v, opt }) {
   if (TUYAUX[v]) {
-    const T = TUYAUX[v], fin = v === 'cable';
+    const T = TUYAUX[v], fin = v.startsWith('cable');
     return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M6 8 Q34 4 30 34" fill="none" stroke={T.c} strokeWidth={fin ? 3 : 7} strokeLinecap="round"/>{!fin && <path d="M6 8 Q34 4 30 34" fill="none" stroke={T.r} strokeWidth="4" strokeLinecap="round"/>}<circle cx="6" cy="8" r="3.5" fill="none" stroke="#0f172a" strokeWidth="1.4"/></svg>;
   }
   if (v === 'potence') return <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="34" width="26" height="4" rx="1" fill="#94a3b8"/><line x1="8" y1="3" x2="8" y2="34" stroke="#64748b" strokeWidth="2.6"/><rect x="5" y="9" width="6" height="6" rx="1" fill="#475569"/><line x1="11" y1="12" x2="30" y2="12" stroke="#475569" strokeWidth="2"/><path d="M28 8 L36 8 M28 16 L36 16 M28 8 L28 16" stroke="#334155" strokeWidth="1.6" fill="none"/></svg>;

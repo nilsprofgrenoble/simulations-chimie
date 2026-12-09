@@ -143,6 +143,11 @@ export const VERRERIE = {
     sol: 'M43 89 C33 91 33 99.5 50 99.6 C67 99.5 67 91 57 89 Z', rdef: '#bae6fd',
     deco: [['M34 0 L66 0 Q70 0 70 4 L70 16 L30 16 L30 4 Q30 0 34 0 Z', '#334155', 0.95]],
     traits: 'M50 18 L50 90 M33 70 L37 70' },
+  cellule: { cat: 'mesures', hauteur: 170, nom: 'Cellule de conductimétrie', ratio: 0.2,
+    contour: 'M34 0 L66 0 Q70 0 70 4 L70 14 L30 14 L30 4 Q30 0 34 0 Z M36 14 L36 56 M64 14 L64 56 M30 56 L70 56 L70 97 Q70 99.5 66 99.5 L34 99.5 Q30 99.5 30 97 Z M40 64 L44 64 L44 94 L40 94 Z M56 64 L60 64 L60 94 L56 94 Z',
+    verre: 'M30 56 L70 56 L70 97 Q70 99.5 66 99.5 L34 99.5 Q30 99.5 30 97 Z',
+    deco: [['M34 0 L66 0 Q70 0 70 4 L70 14 L30 14 L30 4 Q30 0 34 0 Z', '#334155', 0.95], ['M40 64 L44 64 L44 94 L40 94 Z M56 64 L60 64 L60 94 L56 94 Z', '#94a3b8', 1]],
+    traits: 'M50 16 L50 56' },
   phmetre: { cat: 'mesures', hauteur: 90, nom: 'Appareil de mesure (pH-mètre…)', ratio: 1.25,
     contour: 'M14 8 L86 8 Q96 8 96 18 L96 88 Q96 96 88 96 L12 96 Q4 96 4 88 L4 18 Q4 8 14 8 Z M14 18 L86 18 L86 48 L14 48 Z M40 0 L60 0 L60 8 L40 8 Z M20 66 L36 66 L36 78 L20 78 Z M42 66 L58 66 L58 78 L42 78 Z M64 66 L80 66 L80 78 L64 78 Z',
     sol: 'M14 18 L86 18 L86 48 L14 48 Z', rdef: '#bbf7d0',
@@ -183,6 +188,7 @@ export const VERRERIE = {
 };
 // Points d'emboîtement de chaque élément (boîte 100 × 100) : quand on approche un élément d'un autre, deux points compatibles se rejoignent.
 //  col (ouverture) ↔ pointe (bout qui entre dans une ouverture) ou bouchon ; fond (dessous) ↔ plateau (dessus d'un support) ; tenue (endroit tenu) ↔ pince.
+VERRERIE.conductimetre = { ...VERRERIE.phmetre, nom: 'Conductimètre', cache: 1 };   // même boîtier que le pH-mètre ; nommé à part dans les exercices de montage
 VERRERIE.cuveCcmB = { ...VERRERIE.cuveCcm, nom: 'Cuve à chromatographie B', cache: 1 };   // intrus des exercices de montage, pas dans la bibliothèque du Dessin
 export const ANCRES = {
   becher: [['col', 50, 8, { p: 78 }], ['col', 30, 8, { p: 78 }], ['col', 70, 8, { p: 78 }], ['fond', 50, 96], ['dedans', 50, 94]],
@@ -203,7 +209,7 @@ export const ANCRES = {
   coude: [['pointe', 50, 100], ['pointe', 100, 38, { r: -60, h: 1 }], ['col', 50, 0, { p: 45 }]], potence: [['pince', 92, 24], ['plateau', 26, 96]],
   pince: [['pince', 92, 50]], agitateur: [['plateau', 50, 10], ['fond', 50, 98]], barreau: [['fond', 50, 94], ['grain', 50, 94]],
   thermometre: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 30]], electrode: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 25], ['prise', 50, 0]],
-  phmetre: [['fond', 50, 96], ['prise', 50, 0]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
+  phmetre: [['fond', 50, 96], ['prise', 50, 0]], conductimetre: [['fond', 50, 96], ['prise', 50, 0]], cellule: [['pointe', 50, 99, { plonge: 1 }], ['tenue', 50, 25], ['prise', 50, 0]], cuve: [['col', 50, 2], ['fond', 50, 98]], bouchon: [['bouchon', 50, 96]],
   tubeCoude: [['pointe', 50, 100], ['pointe', 100, 10]],
   propipette: [['pointe', 50, 99]],
   cuveCcm: [['col', 50, 8, { p: 86 }], ['fond', 50, 96]], cuveCcmB: [['col', 50, 8, { p: 86 }], ['fond', 50, 96]],

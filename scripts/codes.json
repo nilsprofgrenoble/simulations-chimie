@@ -3939,5 +3939,6 @@
  "37:relation:cin-rel-python-demi-vie": "ANA1672",
  "37:relation:syn-rel-python-rendement": "ANA1673",
  "34:ccm2gt-montage-cuve": "SAPP960",
- "34:dil2gt-montage-verrerie": "SAPP961"
+ "34:dil2gt-montage-verrerie": "SAPP961",
+ "34:cet-montage-cellule": "SAPP962"
 }
