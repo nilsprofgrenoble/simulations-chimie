@@ -3929,5 +3929,11 @@
  "34:recrist-montage-filtration": "SAPP956",
  "34:dist-montage-hydro": "SAPP957",
  "34:ab-montage-titrage": "SAPP958",
- "34:titph-montage": "SAPP959"
+ "34:titph-montage": "SAPP959",
+ "37:relation:rc-rel-python-euler": "ANA1666",
+ "37:relation:thm-rel-python-euler": "ANA1667",
+ "37:relation:cin-rel-python-ordre1": "ANA1668",
+ "37:relation:cdt-rel-python-equivalence": "ANA1669",
+ "37:relation:icc-rel-python-composee": "ANA1670",
+ "37:relation:icc-rel-python-quotient": "ANA1671"
 }

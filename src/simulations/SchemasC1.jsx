@@ -447,6 +447,7 @@ export function EnonceLisible({ it, T }) {
     return (
       <div>
         {ctx.map((s, i) => <p key={i} style={{ ...base, margin: '0 0 6px' }}>{T(s)}</p>)}
+        {p.code && <pre data-code style={{ margin: '4px 0 8px', padding: '8px 12px', background: '#0f172a', color: '#e2e8f0', borderRadius: 6, fontSize: 13.5, lineHeight: 1.5, overflowX: 'auto', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }}>{p.code.split('\n').map((l, i) => String(i + 1).padStart(2, ' ') + ' │ ' + l).join('\n')}</pre>}
         {p.liste && p.liste.length > 0 && (
           <ul data-donnees style={{ margin: '4px 0 6px', padding: '6px 10px 6px 26px', background: '#f1f5f9', borderRadius: 6, ...base, lineHeight: 1.7 }}>
             {p.liste.map(([a, b], i) => <li key={i}>{a ? <span style={{ color: KIT.txt2 }}>{T(a)} : </span> : null}<b>{T(b)}</b></li>)}

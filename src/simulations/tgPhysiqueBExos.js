@@ -393,6 +393,73 @@ export const TGPB_REL = [
       F('T(t) = T_ext + (T₀ − T_ext) · (1 − exp(−t/τ))', 'À t = 0 on aurait T = T_ext et non T₀ : cette forme ne respecte pas la condition initiale.'),
       F('T(t) = T_ext − (T₀ − T_ext) · exp(−t/τ)', 'À t = 0 on trouverait 2·T_ext − T₀ au lieu de T₀ : le signe devant l’exponentielle est faux.'),
     ] },
+  // ── Compléter une ligne de programme Python (format des sujets de bac : capacité numérique du programme) ──
+  { id: 'rc-rel-python-euler', domaine: DOM_RC, titre: 'Python : la charge d’un condensateur par la méthode d’Euler',
+    ...presenter({ schema: { type: 'rcSerie', generateur: true, uC: true, i: false, armature: 'A' },
+      contexte: 'Un condensateur initialement déchargé est chargé par une source idéale de tension E à travers un résistor. L’équation différentielle vérifiée par u_C est R·C·du_C/dt + u_C = E (fournie). On la résout par la méthode d’Euler : u_C(t + Δt) ≈ u_C(t) + (du_C/dt) × Δt. Dans le programme Python ci-dessous, la ligne 9 est à compléter.',
+      code: 'R = 1.0e3      # ohm\nC = 1.0e-6     # farad\nE = 5.0        # volt\ndt = 1.0e-4    # seconde\nt = [0.0]\nu = [0.0]\nfor i in range(100):\n    t.append(t[i] + dt)\n    u.append(u[i] + ........)   # ligne 9 à compléter',
+      question: 'Par quelle expression remplacer les points de la ligne 9 ?' }),
+    q: 'Quelle expression convient ?', options: [
+      V('`(E - u[i]) / (R*C) * dt`', 'On isole la dérivée : du_C/dt = (E − u_C) / (R·C). Le pas d’Euler ajoute à u[i] la quantité (du_C/dt) × Δt, soit (E − u[i]) / (R*C) * dt.'),
+      F('`(E - u[i]) / R*C * dt`', 'En Python, l’opérateur / puis * s’effectuent de gauche à droite : on divise par R puis on multiplie par C. Il faut des parenthèses pour diviser par le produit R*C.'),
+      F('`-u[i] / (R*C) * dt`', 'C’est la dérivée de la décharge (sans source) : ici la source impose le terme E dans le numérateur.'),
+      F('`(E - u[i]) / (R*C)`', 'Il manque le facteur dt : (E − u_C)/(R·C) est une dérivée (en V·s⁻¹), pas une variation de tension pendant le pas Δt.'),
+    ] },
+  { id: 'thm-rel-python-euler', domaine: DOM_THM, titre: 'Python : le refroidissement d’un café par la méthode d’Euler',
+    ...presenter({ schema: { type: 'thermoTG', cas: 'tasse' },
+      contexte: 'La température T d’un café dans une pièce à T_ext vérifie dT/dt = (T_ext − T) / τ, où τ = C/(h·S) est le temps caractéristique (équation fournie). On la résout par la méthode d’Euler : T(t + Δt) ≈ T(t) + (dT/dt) × Δt. Dans le programme Python ci-dessous, la ligne 7 est à compléter.',
+      code: 'tau = 400.0    # seconde\nT_ext = 20.0   # degré Celsius\ndt = 10.0      # seconde\nt = [0.0]\nT = [85.0]\nfor i in range(300):\n    T.append(T[i] + ........)   # ligne 7 à compléter\n    t.append(t[i] + dt)',
+      question: 'Par quelle expression remplacer les points de la ligne 7 ?' }),
+    q: 'Quelle expression convient ?', options: [
+      V('`(T_ext - T[i]) / tau * dt`', 'dT/dt = (T_ext − T) / τ : le café plus chaud que la pièce a une dérivée négative, il se refroidit. On multiplie cette dérivée par le pas dt pour obtenir la variation de température pendant ce pas.'),
+      F('`(T[i] - T_ext) / tau * dt`', 'Le signe est inversé : le café, plus chaud que la pièce, se réchaufferait au lieu de se refroidir.'),
+      F('`(T_ext - T[i]) * tau * dt`', 'τ doit diviser et non multiplier : un grand τ correspond à un refroidissement lent.'),
+      F('`(T_ext - T[i]) / tau`', 'Il manque le facteur dt : cette expression est une vitesse de variation en °C par seconde, pas une variation pendant le pas dt.'),
+    ] },
+  { id: 'cin-rel-python-ordre1', domaine: 'Cinétique : vitesse volumique et ordre 1', titre: 'Python : la constante de vitesse d’une réaction d’ordre 1',
+    ...presenter({
+      contexte: 'Pour une réaction d’ordre 1 par rapport à un réactif A, [A](t) = [A]₀ · exp(−k·t), donc ln[A] = ln[A]₀ − k·t. On a mesuré [A] à plusieurs dates et on veut en déduire la constante de vitesse k par régression linéaire. Dans le programme Python ci-dessous (numpy importé sous le nom np), la ligne 5 est à compléter.',
+      code: 'import numpy as np\nt = np.array([0, 60, 120, 180, 240])                   # s\nA = np.array([0.100, 0.074, 0.055, 0.041, 0.030])     # mol/L\npente, ordonnee = np.polyfit(t, np.log(A), 1)\nk = ........   # ligne 5 à compléter',
+      question: 'Par quelle expression remplacer les points pour obtenir la constante de vitesse k (positive) ?' }),
+    q: 'Quelle expression convient ?', options: [
+      V('`-pente`', 'La droite ln[A] = f(t) a pour pente −k : la constante de vitesse est l’opposé de la pente, donc positive, ici k ≈ 5,0×10⁻³ s⁻¹.'),
+      F('`pente`', 'La pente de ln[A] en fonction de t est négative (la concentration diminue) : elle vaut −k, et non +k. Avec cette ligne, k serait négative.'),
+      F('`np.exp(-pente)`', 'L’exponentielle n’intervient pas ici : la régression est faite sur ln[A], et la pente est directement égale à −k.'),
+      F('`1 / pente`', 'L’inverse de −k n’est pas k. On ne passerait par un inverse que pour un temps caractéristique, τ = 1/k.'),
+    ] },
+  { id: 'cdt-rel-python-equivalence', domaine: 'Conductimétrie : conductivité et titrage', titre: 'Python : le volume équivalent par intersection de deux droites',
+    ...presenter({
+      contexte: 'Lors d’un titrage conductimétrique, la conductivité σ est une fonction affine du volume versé V de part et d’autre de l’équivalence. On modélise chaque portion par une droite : σ = a₁·V + b₁ avant l’équivalence, σ = a₂·V + b₂ après. Le volume équivalent V_E est l’abscisse de leur intersection. Dans le programme Python ci-dessous, la ligne 4 est à compléter.',
+      code: 'a1, b1 = np.polyfit(V[:8], sigma[:8], 1)     # avant l’équivalence\na2, b2 = np.polyfit(V[10:], sigma[10:], 1)   # après l’équivalence\n# à l’équivalence : a1*VE + b1 = a2*VE + b2\nVE = ........   # ligne 4 à compléter',
+      question: 'Par quelle expression remplacer les points pour obtenir V_E ?' }),
+    q: 'Quelle expression convient ?', options: [
+      V('`(b2 - b1) / (a1 - a2)`', 'On résout a₁·V_E + b₁ = a₂·V_E + b₂ : (a₁ − a₂)·V_E = b₂ − b₁, donc V_E = (b₂ − b₁) / (a₁ − a₂).'),
+      F('`(b1 - b2) / (a1 - a2)`', 'Le signe est faux : en regroupant a₁·V_E − a₂·V_E = b₂ − b₁, le numérateur est b₂ − b₁ quand le dénominateur est a₁ − a₂.'),
+      F('`(a1 - a2) / (b2 - b1)`', 'Le quotient est inversé : V_E a la dimension d’un volume, il s’obtient en divisant une différence d’ordonnées (b) par une différence de pentes (a).'),
+      F('`(b1 + b2) / (a1 + a2)`', 'Les droites se coupent quand leurs ordonnées sont égales : on soustrait les termes, on ne les additionne pas.'),
+    ] },
+  { id: 'icc-rel-python-composee', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Python : l’incertitude-type composée d’une masse volumique',
+    ...presenter({
+      contexte: 'La masse volumique d’un cylindre est ρ = 4m / (π·d²·h). Pour une grandeur de la forme ρ = k·mᵃ·dᵇ·hᶜ, la formule fournie est : u(ρ)/ρ = √[ (a·u(m)/m)² + (b·u(d)/d)² + (c·u(h)/h)² ]. Dans le programme Python ci-dessous (module math importé), la ligne 6 est à compléter.',
+      code: 'from math import pi, sqrt\nm, u_m = 24.8, 0.05    # g\nd, u_d = 1.50, 0.02    # cm\nh, u_h = 5.20, 0.02    # cm\nrho = 4*m / (pi * d**2 * h)\nu_rho = ........   # ligne 6 à compléter',
+      question: 'Par quelle expression remplacer les points pour obtenir u(ρ) ?' }),
+    q: 'Quelle expression convient ?', options: [
+      V('`rho * sqrt((u_m/m)**2 + (2*u_d/d)**2 + (u_h/h)**2)`', 'La masse volumique varie comme d⁻² : l’exposant (en valeur absolue) 2 multiplie l’incertitude relative sur d. On additionne les carrés des termes relatifs, puis on multiplie par ρ pour revenir à une incertitude absolue.'),
+      F('`rho * sqrt((u_m/m)**2 + (u_d/d)**2 + (u_h/h)**2)`', 'L’exposant 2 de d est oublié : le diamètre intervient au carré, son incertitude relative compte deux fois.'),
+      F('`rho * ((u_m/m) + (2*u_d/d) + (u_h/h))`', 'Les incertitudes de mesures indépendantes se composent en quadrature (racine de la somme des carrés), pas en additionnant directement les termes.'),
+      F('`sqrt((u_m/m)**2 + (2*u_d/d)**2 + (u_h/h)**2)`', 'Ce résultat est une incertitude relative (sans unité). Pour obtenir l’incertitude-type u(ρ) en g·cm⁻³, il faut le multiplier par ρ.'),
+    ] },
+  { id: 'icc-rel-python-quotient', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Python : comparer un résultat à une valeur de référence',
+    ...presenter({
+      contexte: 'On a obtenu ρ = 2,73 g·cm⁻³ avec une incertitude-type u(ρ) = 0,04 g·cm⁻³, et on veut le comparer à la valeur de référence ρ_ref = 2,70 g·cm⁻³. Le programme calcule le quotient de comparaison, puis conclut. La ligne 3 est à compléter.',
+      code: 'rho, u_rho = 2.73, 0.04\nrho_ref = 2.70\nz = ........   # ligne 3 à compléter\nprint("compatible" if z < 2 else "non compatible")',
+      question: 'Par quelle expression remplacer les points pour obtenir le quotient z ?' }),
+    q: 'Quelle expression convient ?', options: [
+      V('`abs(rho - rho_ref) / u_rho`', 'Le quotient de comparaison est |ρ − ρ_ref| / u(ρ) : un écart exprimé en nombre d’incertitudes-types. Ici z = 0,03/0,04 = 0,75 < 2 : le résultat est compatible avec la référence.'),
+      F('`(rho - rho_ref) / u_rho`', 'Sans valeur absolue, z serait négatif quand ρ < ρ_ref, et le test z < 2 serait toujours vrai : un écart par défaut serait jugé compatible, quelle que soit sa taille.'),
+      F('`abs(rho - rho_ref) * u_rho`', 'Il faut diviser par u(ρ) : un résultat plus précis (u plus petit) rend la comparaison plus exigeante, donc z plus grand.'),
+      F('`abs(rho - rho_ref) / rho_ref`', 'C’est l’écart relatif à la référence, pas le quotient avec l’incertitude-type : il ne dit rien sur la précision de la mesure.'),
+    ] },
 ];
 
 // ───────────── HYPOTHÈSES d'un modèle ─────────────
