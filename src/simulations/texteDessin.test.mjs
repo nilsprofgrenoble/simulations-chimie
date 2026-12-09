@@ -36,3 +36,17 @@ const sv = dessinVersSvg(dn); ok(sv.includes('clip-path="url(#nv0)"') && sv.incl
 const { formuleChimique } = await import('./texteDessin.js');
 ok(formuleChimique('SO4^2- + Cu(OH)2') === 'SO₄²⁻ + Cu(OH)₂' && formuleChimique('V = 25 cm3') === 'V = 25 cm3' && formuleChimique('Fe^3+') === 'Fe³⁺', 'formules chimiques (indices, charges), unités inchangées');
 console.log(`texteDessin : ${n} vérifications réussies`);
+{
+  const { MONTAGES, fabriquerMontage } = await import('./texteMontages.js');
+  const { ancresMonde: am, emboiter } = await import('./texteDessin.js');
+  for (const [k, nom] of MONTAGES) {
+    const el = fabriquerMontage(k), d = dessinSur({ k: 'dessin', w: 1500, h: 1100, el });
+    assert.ok(d && d.el.length === el.length, `montage ${nom} : tous les éléments valides`);
+  }
+  const t = fabriquerMontage('titrage'), bu = t.find(e => e.v === 'burette'), er = t.find(e => e.v === 'erlenmeyer'), po = t.find(e => e.v === 'potence');
+  const pointe = am(bu).find(a => a.k === 'pointe'), col = am(er).find(a => a.k === 'col'), pince = am(po).find(a => a.k === 'pince'), tenue = am(bu).find(a => a.k === 'tenue');
+  assert.ok(Math.abs(pointe.x - col.x) < 0.5 && Math.abs(pince.x - tenue.x) < 0.5 && Math.abs(pince.y - tenue.y) < 0.5, 'titrage : pointe de la burette dans le col, burette tenue par la pince');
+  const b2 = { ...bu, x: bu.x + 9, y: bu.y - 5 }, e2 = emboiter(b2, [er], 16);
+  assert.ok(e2 && Math.abs(e2.dx + 9) < 1, 'emboîtement : une burette approchée revient dans le col');
+  console.log(`montages : ${MONTAGES.length} vérifiés, emboîtement vérifié`);
+}
