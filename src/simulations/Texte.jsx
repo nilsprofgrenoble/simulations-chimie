@@ -16,7 +16,7 @@ import { mesurerPages, caractere } from "./texteMiseEnPage";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { BandeauMesures, AlerteDonnees } from "./CompteRenduAide";
-import { EtatEnregistrement, usePlaceMenus } from "../HistoriqueBarre";
+import { EtatEnregistrement, usePlaceMenus, MenuDocContenu } from "../HistoriqueBarre";
 import { createPortal } from "react-dom";
 import "./Grapheur.css";
 import "./Texte.css";
@@ -532,6 +532,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const menus = (
       <div className="tb-menus tx-menus" role="menubar" aria-label="Menus du texte" onMouseDown={ev => { if (ev.target.tagName !== 'INPUT') ev.preventDefault(); }}>
         <Menu nom="Fichier" icone="📁" aide="Imprimer, télécharger, modèles de document">
+          <MenuDocContenu/>
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
           <Item ic="⬇" t="Télécharger en Word (.doc)" onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document'), 'application/msword')}/>
           <Item ic="⬇" t="Télécharger en texte (.txt)" onClick={() => telecharger('document.txt', texteBrut(doc), 'text/plain')}/>

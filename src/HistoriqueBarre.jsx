@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ongletDocument } from './ouvertureFenetre';
 import { Pic } from './Pictos';
@@ -43,3 +43,11 @@ export function EtatEnregistrement({ statut }) {
   if (place) return statut ? createPortal(<span className="bd-statut" role="status" aria-live="polite"><Etat t={statut}/></span>, place) : null;
   return statut ? <div className="gr-historique"><span className="gr-statut gr-enreg" role="status" aria-live="polite"><Etat t={statut}/></span></div> : null;
 }
+
+// Actions du document (nouveau, ouvrir un autre, dupliquer, versions, supprimer) : rangées en tête du menu « Fichier » de l'outil
+// (comme dans Google Docs). La barre du document les publie ici, le menu « Fichier » du texte ou du tableur les affiche.
+let contenuMenuDoc = null; const abonnesMenuDoc = new Set();
+// eslint-disable-next-line react-refresh/only-export-components
+export function publierMenuDoc(c) { contenuMenuDoc = c; abonnesMenuDoc.forEach(f => f()); }
+const abonnerMenuDoc = f => { abonnesMenuDoc.add(f); return () => abonnesMenuDoc.delete(f); };
+export function MenuDocContenu() { return useSyncExternalStore(abonnerMenuDoc, () => contenuMenuDoc); }
