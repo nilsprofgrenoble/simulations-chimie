@@ -8,6 +8,7 @@ import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
 import { lireDom, rendreDans, domConforme, assainirDoc, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
 import { reduireImage } from "./texteImage";
+import EditeurDessin from "./EditeurDessin";
 import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } from "../passerelle";
 import { aller as allerOutil } from "../ouvertureFenetre";
 import { imprimerPage, enteteCompteRendu, paginer, STYLE_COMPTE_RENDU, MSG_FENETRE_BLOQUEE } from "../impression";
@@ -55,6 +56,7 @@ const MODELES = {
   ]) },
 };
 const AIDE = [
+  'Dessin (barre « Insérer ») : formes, flèches, texte, crayon et verrerie de laboratoire (bécher, burette…). ✎ ou double-clic sur un dessin pour le reprendre.',
   'Coller (Ctrl+V) depuis Word, Google Docs, une page web ou un autre document garde les titres, listes, gras, italique, couleurs et tableaux ; une capture d’écran ou une image copiée est collée comme image. Ctrl+Maj+V colle le texte seul.',
   'Images : tirez le coin bas-droit d’une image pour l’agrandir ou la réduire (double-clic sur ce coin : taille d’origine).',
   'Écrivez directement dans la page. Les raccourcis habituels fonctionnent : Ctrl+B (gras), Ctrl+I (italique), Ctrl+U (souligné), Ctrl+Z (annuler), Ctrl+Y (rétablir).',
@@ -96,6 +98,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const [panneau, setPanneau] = useState(null);   // figures à insérer : { cible: id du bloc après lequel insérer, liste, legs }
   const [outilIns, setOutilIns] = useState(null);   // « symboles » | { type:'tab', cible, remplace, rows, ent, leg } | { type:'photo', cible, src, leg }
   const fichierImage = useRef(null);
+  const [dessin, setDessin] = useState(null);   // éditeur de dessin ouvert : { cible, remplace, f }
 
   // document → écran (seulement si le document a changé ailleurs que dans la page : camarade, modèle, professeur…)
   useLayoutEffect(() => {
@@ -197,7 +200,15 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       const rows = [...tb.rows].map(r => [...r.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim()));
       const nombre = c => /^[-−+]?\d+([.,]\d+)?([eE][-−+]?\d+)?$/.test(c.replace(/\s/g, ''));
       const ent = rows.length > 1 && ([...tb.rows[0].cells].every(c => c.tagName === 'TH') || !!tb.tHead || (rows[0].every(c => c && !nombre(c)) && rows.slice(1).some(r => r.some(nombre))));
-      const f = figSure({ k: 'tab', rows, ent });
+      // mise en forme des cases gardée (gras, italique, souligné, couleurs) : collé depuis le tableur du site, Excel ou Google Sheets
+      const st = {};
+      [...tb.rows].forEach((r, i) => [...r.cells].forEach((c, j) => {
+        const css = c.style, x = {}, gras = c.querySelector('b, strong') && c.textContent.trim() === c.querySelector('b, strong').textContent.trim();
+        if (gras || /^(bold|[6-9]00)$/.test(css.fontWeight)) x.b = 1; if (/italic/.test(css.fontStyle)) x.i = 1; if (/underline/.test(css.textDecoration)) x.u = 1;
+        if (css.color) x.fg = css.color; if (css.backgroundColor) x.bg = css.backgroundColor;
+        if (Object.keys(x).length) st[`${i},${j}`] = x;
+      }));
+      const f = figSure({ k: 'tab', rows, ent, st });
       const pl = document.createElement('div');
       if (f) { pl.textContent = JETON + 'T' + figs.length + JETON; figs.push(f); }
       tb.replaceWith(pl);
@@ -244,6 +255,12 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const image = [...(dt.files || [])].find(f => /^image\//.test(f.type)) || [...(dt.items || [])].map(i => (i.kind === 'file' && /^image\//.test(i.type) ? i.getAsFile() : null)).find(Boolean);
     setMsg('');
     try { if (html.trim() && collerHtml(html)) return; } catch { /* collage riche impossible : on colle le texte seul */ }
+    // texte en colonnes (tabulations), venu d'un tableur sans tableau HTML : un tableau du document
+    const lignesTab = txt.replace(/\n+$/, '').split('\n');
+    if (lignesTab.length >= 2 && lignesTab.every(l => l.includes('\t'))) {
+      const rows = lignesTab.map(l => l.split('\t').map(c => c.trim())), f = figSure({ k: 'tab', rows, ent: rows[0].every(c => c && !/^[-−+]?\d+([.,]\d+)?$/.test(c)) });
+      if (f && poserFigure(f, curseurCible(), null)) return;
+    }
     if (txt) { document.execCommand('insertText', false, txt); pousser(); return; }
     if (image) {   // capture d'écran ou image copiée : elle est réduite puis insérée après le paragraphe du curseur
       const cible = curseurCible();
@@ -368,7 +385,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     survolTab.current = t;
   };
   // ── Taille d'une image : on tire la poignée de son coin bas-droit (largeur en % du texte, la hauteur suit) ──
-  const figureImage = el => { const bl = el.closest('[data-id]'), id = bl && bl.getAttribute('data-id'), x = id && assainirDoc(docRef.current).b[id]; return x && x.f && (x.f.k === 'img' || x.f.k === 'photo') ? { id, f: x.f } : null; };
+  const figureImage = el => { const bl = el.closest('[data-id]'), id = bl && bl.getAttribute('data-id'), x = id && assainirDoc(docRef.current).b[id]; return x && x.f && ['img', 'photo', 'dessin'].includes(x.f.k) ? { id, f: x.f } : null; };
   const tirerImage = ev => {
     const p = ev.target.closest && ev.target.closest('.tx-img-poignee'); if (!p || lecture || ev.button > 0) return false;
     const img = p.parentElement && p.parentElement.querySelector('img'), fig = img && figureImage(img); if (!fig) return true;
@@ -413,7 +430,17 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     };
     window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', lacher); window.addEventListener('pointercancel', lacher);
   };
-  const doubleClicPage = ev => {   // double-clic sur le bord d'une colonne : le tableau reprend des largeurs automatiques ; sur la poignée d'une image : taille d'origine
+  const ouvrirDessin = () => { setOutilIns(null); setPanneau(null); setDessin({ cible: curseurCible(), remplace: null, f: null }); };
+  const validerDessin = f => {
+    const d = dessin; if (!d) return;
+    const ancien = d.remplace && assainirDoc(docRef.current).b[d.remplace];
+    const g = { ...f, leg: ancien && ancien.f ? ancien.f.leg || '' : '' };
+    if (ancien && ancien.f && ancien.f.lw) g.lw = ancien.f.lw;
+    if (poserFigure(g, d.cible, d.remplace)) { setDessin(null); setOk(d.remplace ? 'Dessin modifié.' : 'Dessin ajouté. Tirez son coin pour l’agrandir ou le réduire ; ✎ pour le modifier.'); }
+  };
+  const doubleClicPage = ev => {
+    const figD = !lecture && ev.target.closest && ev.target.closest('.tx-fig');
+    if (figD && !ev.target.closest('.tx-img-poignee')) { const id = figD.getAttribute('data-id'), x = assainirDoc(docRef.current).b[id]; if (x && x.f && x.f.k === 'dessin') { ev.preventDefault(); setDessin({ cible: null, remplace: id, f: x.f }); return; } }   // double-clic sur le bord d'une colonne : le tableau reprend des largeurs automatiques ; sur la poignée d'une image : taille d'origine
     const p = !lecture && ev.target.closest && ev.target.closest('.tx-img-poignee');
     if (p) { const fi = figureImage(p); if (fi && fi.f.lw) { ev.preventDefault(); const f = { ...fi.f }; delete f.lw; poserFigure(f, null, fi.id); } return; }
     const b = bordColonne(ev); if (!b) return;
@@ -435,7 +462,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const srcBt = ev.target.closest && ev.target.closest('.tx-fig-src');
     if (srcBt) { try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); if (d && d.id) window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ ...d, t: Date.now() })); } catch { /* sans retour proposé */ } allerOutil(srcBt.getAttribute('data-src-outil'), srcBt.getAttribute('data-src-doc')); return; }
     const mod = ev.target.closest && ev.target.closest('.tx-fig-mod');
-    if (mod) { const bl = mod.closest('[data-id]'); if (bl) modifierTableau(bl.getAttribute('data-id')); return; }
+    if (mod) { const bl = mod.closest('[data-id]'); if (bl) { const id = bl.getAttribute('data-id'), x = assainirDoc(doc).b[id]; if (x && x.f && x.f.k === 'dessin') setDessin({ cible: null, remplace: id, f: x.f }); else modifierTableau(id); } return; }
     const bt = ev.target.closest && ev.target.closest('.tx-fig-sup'), bloc = bt && bt.closest('[data-id]'), id = bloc && bloc.getAttribute('data-id');
     if (!id) return;
     const cur = assainirDoc(doc), ordre = cur.ordre.filter(i => i !== id), b = { ...cur.b }; delete b[id];
@@ -511,6 +538,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="Ω" t="Symboles et unités" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))}/>
           <Item ic="▦" t="Tableau à saisir ici" onClick={ouvrirTableau}/>
           <Item ic="🖼" t="Image (photo, schéma)…" onClick={ouvrirImage}/>
+          <Item ic="✏" t="Dessin (formes, flèches, verrerie…)" onClick={ouvrirDessin}/>
           <Item ic="⤓" t="Saut de page" kb="Ctrl+Entrée" onClick={insererSaut}/>
           <Item ic="📎" t="Graphique ou tableau du tableur / grapheur" onClick={ouvrirFigures}/>
         </Menu>
@@ -558,6 +586,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <button type="button" onClick={() => { setOutilIns(null); ouvrirFigures(); }} className={'tx-ins-bt tx-ins-fort' + (panneau ? ' tx-on' : '')} data-ins-figures="1" title="Un graphique ou un tableau préparé dans le tableur"><Pic n="chartup"/> Du tableur</button>
         <button type="button" onClick={ouvrirTableau} className="tx-ins-bt" title="Un tableau à remplir ici"><Pic n="table"/> Tableau</button>
         <button type="button" onClick={ouvrirImage} className="tx-ins-bt" title="Une photo ou un schéma de votre appareil"><Pic n="image"/> Image</button>
+        <button type="button" onClick={ouvrirDessin} className="tx-ins-bt" title="Dessiner un schéma : formes, flèches, texte, verrerie de laboratoire" data-ins-dessin><Pic n="pencil"/> Dessin</button>
         <button type="button" onClick={insererSaut} className="tx-ins-bt" title="Saut de page : la suite du document commencera sur une nouvelle page à l’impression (raccourci : Ctrl+Entrée)" aria-label="Saut de page">⤓</button>
         <button type="button" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))} className={'tx-ins-bt' + (outilIns === 'symboles' ? ' tx-on' : '')} title="Symboles : lettres grecques, unités, flèches…" aria-label="Symboles">Ω</button>
       </div>
@@ -652,6 +681,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       {trop && <div className="gr-avert" role="alert"><Pic n="warn"/> Le document devient très long ({Math.round(taille / 1000)} ko) : au-delà de {Math.round(TAILLE_MAX / 1000)} ko, il ne peut plus être enregistré dans votre compte ni partagé. Enregistrez-en une copie (Word ou texte) et allégez-le.</div>}
       {ok && <div className="gr-note tx-ok" role="status" data-insere="1"><Pic n="ok"/> {ok} <button type="button" onClick={() => setOk('')} aria-label="Fermer le message"><Pic n="x"/></button></div>}
       {msg && <div className="gr-avert" role="alert"><Pic n="warn"/> {msg}</div>}
+      {dessin && <EditeurDessin initial={dessin.f} onValider={validerDessin} onAnnuler={() => setDessin(null)}/>}
       {aide && <ul className="gr-note tx-aide">{AIDE.map((t, k) => <li key={k}>{t}</li>)}</ul>}
     </div>
   );

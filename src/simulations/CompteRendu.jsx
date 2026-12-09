@@ -5,6 +5,7 @@ import { API, COURS, useEspacePartage, TAILLE_MAX } from "../grapheurClasse";
 import { estEleve, useSession } from "../serveur";
 import { aller, ouvrirOnglet } from "../ouvertureFenetre";
 import { figSure, urlSvg } from "./texteDoc";
+import { dessinVersSvg } from "./texteDessin";
 import * as CR from "../compteRendu";
 import { Pic } from "../Pictos";
 
@@ -77,7 +78,7 @@ function useCible(meta, sourceId, eleve) {
   return [cible, choisir];
 }
 
-const NOM_TYPE = { tab: 'Tableau', img: 'Graphique', photo: 'Image' };
+const NOM_TYPE = { tab: 'Tableau', img: 'Graphique', photo: 'Image', dessin: 'Dessin' };
 
 export function CompteRenduProvider({ meta, sourceId, outil, children }) {
   const session = useSession(), eleve = estEleve(session);
@@ -203,6 +204,8 @@ function ChoixDocument({ choisir, actuel }) {
 function Miniature({ f }) {
   if (f.k === 'img') return <img className="cr-mini" src={urlSvg(f.svg)} alt={f.leg || 'Graphique'}/>;
   if (f.k === 'photo') return <img className="cr-mini" src={f.src} alt={f.leg || 'Image'}/>;
+  if (f.k === 'dessin') return <img className="cr-mini" src={urlSvg(dessinVersSvg(f))} alt={f.leg || 'Dessin'}/>;
+  if (f.k !== 'tab') return null;
   const rows = f.rows.slice(0, 5);
   return <div className="cr-mini-tab"><table><tbody>{rows.map((r, i) => <tr key={i}>{r.slice(0, 4).map((c, j) => (f.ent && i === 0 ? <th key={j}>{c}</th> : <td key={j}>{c}</td>))}{r.length > 4 && <td>…</td>}</tr>)}</tbody></table>
     {f.rows.length > 5 && <span className="cr-note">+ {f.rows.length - 5} ligne{f.rows.length - 5 > 1 ? 's' : ''}</span>}</div>;

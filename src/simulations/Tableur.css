@@ -300,3 +300,4 @@ summary.tb-ge-sous { cursor: pointer; list-style: revert; padding: 2px 0; }
 .tb-ge-apparence .tb-ge-echelle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-weight: 400; }
 .tb-ge-apparence .tb-ge-echelle > b { min-width: 6.4em; font-size: 13px; }
 .tb-ge-apparence .tb-ge-echelle .gr-in { width: 4.6em; }
+.tb-taille { width: 4.6em; min-height: 30px; padding-top: 1px; padding-bottom: 1px; font-size: 13px; }
