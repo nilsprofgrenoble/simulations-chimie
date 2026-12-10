@@ -298,10 +298,14 @@ export function SimulationAjoutsDoses() {
                 {ONG.map(([v, l, dispo]) => <button key={v} role="tab" aria-selected={vg === v} disabled={!dispo} title={dispo ? '' : 'À partir de 3 points'} onClick={() => setVueG(v)} style={{ ...stylePetitBouton(vg === v, '#334155'), minHeight: 36, opacity: dispo ? 1 : 0.45 }}>{l}</button>)}
               </div>
               <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6 }}>{AIDE[vg]}</div>
-              {vg === 'E' && <SceneCourbeE vets={VETS_EX} Es={serie.Es} n={k}/>}
-              {vg === 'droite' && <SceneDroite an={anEx}/>}
-              {vg === 'etal' && <SceneEtalonnage montreDecade={false} montreVrai echantillon={{ E: serie.Es[0], lu: 10 ** ((serie.Es[0] - M.K_DEF) / M.S_DEF), vrai: M.cLibre({ C0: serie.C0 }) }}/>}
-              {vg === 'comparer' && <SceneBarres teneur={teneur} ppmEtal={ppmEt} ppmAjouts={ppmAj}/>}
+              {vg === 'E' && <div><SceneCourbeE vets={VETS_EX} Es={serie.Es} n={k}/></div>}
+              {vg === 'droite' && <><div><SceneDroite an={anEx}/></div>
+                <div data-equation-droite style={{ fontSize: 15.5, color: KIT.txt, lineHeight: 1.6, marginTop: 6, background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: 8, padding: '6px 10px' }}>
+                  Équation de la droite : <strong style={{ whiteSpace: 'nowrap' }}>y = {nbs(anEx.a, 4)}·x + {nbs(anEx.b, 4)}</strong>
+                  <span style={{ display: 'block', fontSize: 13.5, color: KIT.txt2 }}>Pente a = {nbs(anEx.a, 4)}{NB}mL/µg · ordonnée à l’origine b = {nbs(anEx.b, 4)}{NB}mL · r² = {nb(anEx.r2, 5)}</span>
+                </div></>}
+              {vg === 'etal' && <div><SceneEtalonnage montreDecade={false} montreVrai echantillon={{ E: serie.Es[0], lu: 10 ** ((serie.Es[0] - M.K_DEF) / M.S_DEF), vrai: M.cLibre({ C0: serie.C0 }) }}/></div>}
+              {vg === 'comparer' && <div><SceneBarres teneur={teneur} ppmEtal={ppmEt} ppmAjouts={ppmAj}/></div>}
             </div>;
           })()}
         </div>
