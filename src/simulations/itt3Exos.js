@@ -25,7 +25,7 @@ export const ITT_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       V('Moins de temps sous fort cisaillement : moins de structure détruite, donc une viscosité de départ plus élevée', 'La structure détruite est d’autant plus importante que le cisaillement fort dure longtemps.'),
       F('Un test plus court mesure moins longtemps : la viscosité relevée est plus petite', 'La durée totale du test n’intervient pas : seule compte la quantité de structure détruite pendant l’intervalle 2.'),
-      F('Pour une peinture thixotrope, la viscosité ne dépend que du gradient : l’intervalle 3 est inchangé', 'Une peinture thixotrope garde la mémoire de son cisaillement : la viscosité dépend aussi de l’histoire du produit.'),
+      F('Pour une peinture thixotrope, la viscosité ne dépend que du gradient de vitesse : l’intervalle 3 est donc inchangé', 'Une peinture thixotrope garde la mémoire de son cisaillement : la viscosité dépend aussi de l’histoire du produit.'),
     ] } },
   { id: 'itt-ana-rapide', domaine: DOM, titre: 'Une régénération presque instantanée',
     enonce: 'Le temps de régénération d’une peinture passe de 60 s à 3 s : après l’arrêt du fort cisaillement, elle retrouve presque toute sa viscosité de repos en quelques secondes.',
@@ -60,9 +60,9 @@ export const ITT_VAL = [
     enonce: 'Pour la peinture A, ηref = 16 210 mPa·s et η = 13 810 mPa·s 80 s après le début de l’intervalle 3. Un élève calcule le rapport frac(13 810|16 210) = 0,85 et écrit : « régénération de 0,85 % ».',
     reperes: [['Régénération complète', '100 %'], ['Peinture qui retrouve la moitié de sa viscosité', '50 %']],
     estimation: { q: 'η = 13 810 mPa·s est proche de ηref = 16 210 mPa·s. Quel ordre de grandeur attend-on pour la régénération, en pourcentage ?', aide: 'La peinture a-t-elle retrouvé presque toute sa viscosité de référence, ou presque rien ?', conclusion: 'Le résultat annoncé (0,85 %) est cent fois plus petit que l’ordre de grandeur attendu (85 %) : il n’est pas plausible.', options: [
-      F('moins de 1 %', 'Moins de 1 % signifierait que la peinture n’a presque rien retrouvé : 13 810 est pourtant proche de 16 210.'),
-      V('de l’ordre de 85 %', '13 810 représente environ 85 % de 16 210 : la peinture a retrouvé l’essentiel de sa viscosité.'),
-      F('plus de 100 %', 'Plus de 100 % voudrait dire que η dépasse ηref : ce n’est pas le cas ici.'),
+      F('moins de 1 %, quasi aucune régénération', 'Moins de 1 % signifierait que la peinture n’a presque rien retrouvé : 13 810 est pourtant proche de 16 210.'),
+      V('de l’ordre de 85 %, soit presque tout', '13 810 représente environ 85 % de 16 210 : la peinture a retrouvé l’essentiel de sa viscosité.'),
+      F('plus de 100 %, régénération excessive', 'Plus de 100 % voudrait dire que η dépasse ηref : ce n’est pas le cas ici.'),
     ] },
     ver: 'Le rapport vaut bien 0,85, mais c’est une fraction : en pourcentage, la régénération est de 85 %. Écrire 0,85 % décrirait une peinture quasi non régénérée.',
     q2: 'Quelle erreur explique le résultat annoncé ?',

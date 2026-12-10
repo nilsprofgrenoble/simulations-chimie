@@ -11,12 +11,12 @@ export const EDP_ANA = [
     enonce: 'On dépose du métal par électrolyse avec une intensité constante, d’abord pendant 10 minutes, puis pendant 20 minutes dans les mêmes conditions.', q: 'Quand on double la durée, comment évolue la masse théorique de métal déposé ?', options: [
       F('elle reste la même, car l’intensité est constante', 'L’intensité est la même, mais la durée change : la charge qui traverse la cuve augmente.'),
       F('elle est multipliée par quatre', 'La charge est proportionnelle à la durée, pas à son carré.'),
-      V('elle double', 'La quantité d’électricité double, donc la quantité d’électrons et la masse théorique doublent aussi.'),
+      V('elle est multipliée par deux', 'La quantité d’électricité double, donc la quantité d’électrons et la masse théorique doublent aussi.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('la masse déposée ne dépend que de l’intensité du courant', 'Elle dépend aussi de la durée : l’intensité est un débit de charge, et la charge totale augmente avec le temps.'),
-      V('Q = I × Δt : la charge est proportionnelle à la durée, et la masse à la charge', 'À intensité constante, doubler Δt double Q, donc n(e⁻), n(M) et m.'),
-      F('la durée ne compte qu’au début : le dépôt ralentit ensuite', 'Pour une intensité constante, le dépôt se fait au même rythme pendant toute l’électrolyse.'),
+      V('Q = I × Δt : la charge est proportionnelle à la durée, la masse à la charge', 'À intensité constante, doubler Δt double Q, donc n(e⁻), n(M) et m.'),
+      F('la durée ne compte qu’au début : ensuite le dépôt ralentit fortement', 'Pour une intensité constante, le dépôt se fait au même rythme pendant toute l’électrolyse.'),
     ] } },
   { id: 'edp-ana-z', schema: { type: 'edpSchema' }, domaine: DOM, titre: 'Argent ou nickel ?',
     enonce: 'Deux cuves reçoivent la même quantité d’électricité : l’une contient des ions Ag⁺ (un électron par ion), l’autre des ions Ni²⁺ (deux électrons par ion).', q: 'Comparez les quantités de métal déposées : laquelle est la plus grande ?', options: [
@@ -54,7 +54,7 @@ export const EDP_VAL = [
     ver: 'Δt doit être exprimée en secondes : 10 min = 600 s, donc Q = 2,0 × 600 = 1 200 C, soixante fois plus.',
     q2: 'Quelle erreur l’élève a-t-il faite ?',
     options: [
-      V('il a gardé la durée en minutes', 'L’intensité en ampères est une charge par seconde : la durée doit être en secondes.'),
+      V('il a gardé la durée en minutes au lieu de secondes', 'L’intensité en ampères est une charge par seconde : la durée doit être en secondes.'),
       F('il a multiplié au lieu de diviser I par Δt', 'La charge est bien le produit de l’intensité par la durée.'),
       F('il a oublié de multiplier par la constante de Faraday', 'La constante de Faraday sert à passer de la charge à la quantité d’électrons, pas à calculer la charge.'),
     ] }),
@@ -71,7 +71,7 @@ export const EDP_VAL = [
     options: [
       F('l’électrolyse a créé un peu de matière en plus du métal', 'La matière se conserve : on ne peut pas déposer plus que ce que la charge permet.'),
       F('la constante de Faraday dépend de l’expérience et vaut ici moins que 96 500 C/mol', 'La constante de Faraday est une constante : elle ne change pas d’une expérience à l’autre.'),
-      V('le dépôt était humide ou impur', 'De l’eau ou des impuretés ajoutent de la masse qui n’est pas du métal déposé par le courant.'),
+      V('le dépôt était encore humide ou impur au moment de la pesée', 'De l’eau ou des impuretés ajoutent de la masse qui n’est pas du métal déposé par le courant.'),
     ] }),
 ];
 

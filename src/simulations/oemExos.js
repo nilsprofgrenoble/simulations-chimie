@@ -11,25 +11,25 @@ export const OEM_ANA = [
     enonce: 'Deux ondes électromagnétiques A et B se propagent dans le vide. La longueur d’onde de A est environ trois fois plus grande que celle de B.', q: 'Que dire de l’énergie des photons associés ?', options: [
       F('les photons de A sont plus énergétiques, car leur longueur d’onde est plus grande', 'Erreur : croire qu’une grande longueur d’onde signifie une grande énergie. Quelle grandeur, de λ ou de f, est proportionnelle à l’énergie ?'),
       F('les photons de A et de B ont la même énergie, car ils se propagent à la même célérité c', 'Erreur : confondre célérité et énergie. La célérité est la même, mais l’énergie dépend de la fréquence.'),
-      V('les photons de B sont plus énergétiques', 'f = frac(c|λ) : λ plus petite donne f plus grande, donc E = h f plus grande.'),
+      V('les photons de B sont plus énergétiques, car λ est plus petite', 'f = frac(c|λ) : λ plus petite donne f plus grande, donc E = h f plus grande.'),
       F('les photons de B sont moins énergétiques, car leurs oscillations sont plus rapprochées dans l’espace', 'Erreur : mal relier l’aspect de l’onde et sa fréquence. Des oscillations plus rapprochées dans l’espace correspondent à une fréquence plus grande.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('dans le vide, f = frac(c|λ) : une longueur d’onde 3 fois plus petite donne une fréquence 3 fois plus grande, donc E = h f aussi', 'E = h f = frac(hc|λ) : l’énergie varie en sens inverse de λ.'),
-      F('l’énergie d’un photon est proportionnelle à sa longueur d’onde', 'Erreur : E est inversement proportionnelle à λ.'),
-      F('l’énergie d’un photon dépend de la célérité de l’onde, qui est la même ici', 'Erreur : E = h f ne contient pas la célérité ; la célérité intervient seulement pour passer de λ à f.'),
+      V('dans le vide, f = frac(c|λ) : λ 3 fois plus petite donne f 3 fois plus grande, donc E = h f aussi', 'E = h f = frac(hc|λ) : l’énergie varie en sens inverse de λ.'),
+      F('l’énergie d’un photon est proportionnelle à sa longueur d’onde : plus λ est grande, plus E l’est', 'Erreur : E est inversement proportionnelle à λ.'),
+      F('l’énergie d’un photon dépend de la célérité de l’onde, qui est la même ici : même énergie', 'Erreur : E = h f ne contient pas la célérité ; la célérité intervient seulement pour passer de λ à f.'),
     ] } },
   { id: 'oem-ana-domaines', schema: { type: 'oemSchema', type2: 'spectre' }, domaine: DOM, titre: 'Une onde radio et une lumière verte',
     enonce: 'Dans le vide, on passe d’une onde radio de fréquence 100 MHz à une lumière verte de fréquence 5×10¹⁴ Hz.', q: 'Comment change la longueur d’onde, et que dire de la célérité ?', options: [
-      V('même célérité ; λ diminue fortement', 'λ = frac(c|f) : environ 3 m pour l’onde radio, environ 600 nm pour la lumière verte : la longueur d’onde diminue.'),
+      V('même célérité ; λ diminue fortement, car f augmente', 'λ = frac(c|f) : environ 3 m pour l’onde radio, environ 600 nm pour la lumière verte : la longueur d’onde diminue.'),
       F('même célérité ; la longueur d’onde ne change pas', 'Erreur : oublier que λ dépend de f. Une fréquence des millions de fois plus faible donne une longueur d’onde des millions de fois plus grande.'),
       F('la célérité augmente avec la fréquence : la lumière verte va plus vite', 'Erreur : croire que la célérité dépend de la fréquence. Dans le vide, qu’est-ce qui est commun à toutes les ondes électromagnétiques ?'),
       F('la longueur d’onde augmente, car la lumière verte est plus énergétique', 'Erreur : confondre énergie du photon et longueur d’onde. Plus d’énergie signifie une fréquence plus grande, donc une longueur d’onde plus petite.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('toutes les ondes électromagnétiques ont la même célérité c dans le vide, et λ = frac(c|f)', 'À c fixée, une fréquence plus faible donne une longueur d’onde plus grande.'),
-      F('une onde de fréquence plus grande se propage plus vite', 'Erreur : dans le vide, la célérité ne dépend pas de la fréquence.'),
-      F('la longueur d’onde est la même pour toutes les ondes de même nature', 'Erreur : la nature (électromagnétique) est la même, mais λ varie avec la fréquence sur plus de dix ordres de grandeur.'),
+      F('une onde de fréquence plus grande se propage plus vite, donc sa longueur d’onde augmente', 'Erreur : dans le vide, la célérité ne dépend pas de la fréquence.'),
+      F('la longueur d’onde est la même pour toutes les ondes de même nature, quelle que soit f', 'Erreur : la nature (électromagnétique) est la même, mais λ varie avec la fréquence sur plus de dix ordres de grandeur.'),
     ] } },
   { id: 'oem-ana-indice', schema: { type: 'oemSchema', type2: 'milieu' }, domaine: DOM, titre: 'Une lumière entre dans l’eau',
     enonce: 'Un faisceau de lumière passe de l’air (assimilé au vide) dans de l’eau, milieu transparent d’indice n supérieur à 1.', q: 'Que deviennent sa fréquence, sa célérité et sa longueur d’onde ?', options: [
@@ -40,8 +40,8 @@ export const OEM_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('la fréquence est imposée par la source ; v = frac(c|n) diminue, donc λ = frac(v|f) aussi', 'f ne change pas, v diminue, λ = frac(v|f) diminue.'),
-      F('la lumière est freinée, donc ses oscillations se font moins souvent', 'Erreur : confondre célérité (qui diminue) et fréquence (qui reste celle de la source).'),
-      F('l’indice du milieu augmente la fréquence de la lumière', 'Erreur : l’indice agit sur la célérité et la longueur d’onde, pas sur la fréquence.'),
+      F('la lumière est freinée, donc ses oscillations se font moins souvent dans le milieu', 'Erreur : confondre célérité (qui diminue) et fréquence (qui reste celle de la source).'),
+      F('l’indice du milieu augmente la fréquence de la lumière qui le traverse', 'Erreur : l’indice agit sur la célérité et la longueur d’onde, pas sur la fréquence.'),
     ] } },
 ];
 
@@ -72,7 +72,7 @@ export const OEM_VAL = [
     ver: 'Dans un milieu d’indice n > 1, la longueur d’onde est plus petite que dans le vide : λ = frac(λ0|n) = frac(500 nm|1,5) ≈ 333 nm. Le résultat de l’élève est correct.',
     q2: 'Quel raisonnement est correct ?',
     options: [
-      V('plausible : λ = frac(λ0|n) diminue quand n > 1', 'La longueur d’onde est divisée par l’indice : 500 nm divisés par 1,5.'),
+      V('plausible : λ = frac(λ0|n) est plus petite que λ0 quand n > 1', 'La longueur d’onde est divisée par l’indice : 500 nm divisés par 1,5.'),
       F('faux : il faut multiplier par n, ce qui donne 750 nm', 'Erreur : multiplier par n au lieu de diviser. Le résultat serait supérieur à la longueur d’onde dans le vide, ce qui est impossible.'),
       F('faux : la longueur d’onde ne change pas, seule la fréquence change', 'Erreur : c’est la fréquence qui ne change pas ; la longueur d’onde varie avec la célérité.'),
     ] }),

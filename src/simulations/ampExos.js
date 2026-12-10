@@ -16,9 +16,9 @@ export const AMP_ANA = [
       F('le CAN la lit comme une tension négative de même valeur', 'Une tension trop élevée n’est jamais lue comme une valeur négative.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le CAN ne lit que de 0 à 5 V : au-delà, il fournit sa valeur maximale et l’information est perdue', 'Le CAN a une plage de lecture fixe : au-dessus, le signal est écrêté.'),
-      F('le CAN adapte sa plage de lecture au signal qu’on lui envoie', 'Erreur : croire que la plage du CAN s’ajuste d’elle-même. Elle est fixe : c’est au conditionneur d’adapter le signal.'),
-      F('au-delà de 5 V, le CAN repart de 0, comme un compteur qui déborde', 'Erreur : confondre saturation et débordement. Le CAN reste à sa valeur maximale, il ne repart pas de zéro.'),
+      V('le CAN ne lit que de 0 à 5 V : au-delà, il donne son maximum et l’information est perdue', 'Le CAN a une plage de lecture fixe : au-dessus, le signal est écrêté.'),
+      F('le CAN adapte sa plage de lecture au signal qu’on lui envoie, pour ne rien perdre', 'Erreur : croire que la plage du CAN s’ajuste d’elle-même. Elle est fixe : c’est au conditionneur d’adapter le signal.'),
+      F('au-delà de 5 V, le CAN repart de 0, comme un compteur qui déborde sans prévenir', 'Erreur : confondre saturation et débordement. Le CAN reste à sa valeur maximale, il ne repart pas de zéro.'),
     ] } },
   { id: 'amp-ana-negatif', domaine: DOM, titre: 'Un microphone branché sur un CAN',
     enonce: 'Un microphone délivre une tension alternative comprise entre −10 mV et +10 mV. Un amplificateur multiplie cette tension par 200, sans rien lui ajouter, puis l’envoie à un CAN qui lit de 0 à 5 V.', q: 'Que devient la partie négative du signal ?', options: [
@@ -28,8 +28,8 @@ export const AMP_ANA = [
       V('elle est perdue : le CAN lit 0 V quand Us est négative', 'Sans tension continue ajoutée, toute la moitié négative du signal est lue comme 0 V.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le CAN ne lit que de 0 à 5 V, et rien ne décale le signal : toute la partie négative est hors de sa plage', 'Sans tension continue ajoutée, le signal reste centré sur 0 V : la moitié négative n’est pas lue.'),
-      F('l’amplificateur ajoute de lui-même une tension continue au signal', 'Erreur : croire qu’un amplificateur décale le signal. Un amplificateur multiplie la tension, il n’ajoute rien.'),
+      V('le CAN ne lit que de 0 à 5 V, rien ne décale le signal : la partie négative est hors plage', 'Sans tension continue ajoutée, le signal reste centré sur 0 V : la moitié négative n’est pas lue.'),
+      F('l’amplificateur ajoute de lui-même une tension continue au signal pour le centrer', 'Erreur : croire qu’un amplificateur décale le signal. Un amplificateur multiplie la tension, il n’ajoute rien.'),
       F('le CAN lit la valeur absolue de la tension, donc les valeurs négatives deviennent positives', 'Erreur : prêter au CAN une fonction qu’il n’a pas. Il ne calcule pas de valeur absolue : en dessous de 0 V, il ne lit rien.'),
     ] } },
   { id: 'amp-ana-sat', domaine: DOM, titre: 'Un amplificateur qui sature',
@@ -40,9 +40,9 @@ export const AMP_ANA = [
       F('30 mV : l’amplificateur laisse passer l’entrée', 'Un AOP saturé délivre sa tension limite, il ne recopie pas son entrée.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la sortie d’un AOP ne peut pas dépasser sa tension d’alimentation : au-delà, il sature', 'La relation Us = A × Ue n’est valable que tant que l’AOP n’est pas saturé.'),
-      F('la relation Us = A × Ue s’applique toujours : on obtient 18 V', 'Erreur : appliquer Us = A × Ue sans condition, alors que la sortie d’un AOP a une limite.'),
-      F('l’amplificateur règle lui-même sa sortie sur la plage du CAN', 'Erreur : croire que l’amplificateur « connaît » le CAN. Il ne limite sa sortie que par son alimentation.'),
+      V('la sortie d’un AOP ne peut pas dépasser sa tension d’alimentation : il sature', 'La relation Us = A × Ue n’est valable que tant que l’AOP n’est pas saturé.'),
+      F('la relation Us = A × Ue s’applique toujours, sans limite : on obtient 18 V', 'Erreur : appliquer Us = A × Ue sans condition, alors que la sortie d’un AOP a une limite.'),
+      F('l’amplificateur règle lui-même sa sortie sur la plage du CAN pour éviter toute saturation', 'Erreur : croire que l’amplificateur « connaît » le CAN. Il ne limite sa sortie que par son alimentation.'),
     ] } },
   { id: 'amp-ana-continu', domaine: DOM, titre: 'Ajouter une tension continue',
     enonce: 'À la tension de sortie d’un amplificateur, qui oscille autour de 0 V, un montage sommateur ajoute une tension continue de +2 V.', q: 'Quel est l’effet de cette tension continue sur le signal ?', options: [
@@ -52,8 +52,8 @@ export const AMP_ANA = [
       F('chaque valeur du signal est multipliée par 2 à chaque instant', 'On ajoute la tension continue, on ne multiplie pas : Us = A × Ue + Vdc.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('Us = A × Ue + Vdc : on ajoute la même valeur à chaque instant, ce qui décale tout le signal sans changer sa forme', 'Une addition décale la courbe verticalement, sans la déformer.'),
-      F('ajouter une tension continue revient à multiplier le signal par un facteur', 'Erreur : confondre addition et multiplication. Multiplier change l’amplitude ; ajouter décale le signal.'),
+      V('Us = A × Ue + Vdc : on ajoute la même valeur à chaque instant, d’où un décalage sans changement de forme', 'Une addition décale la courbe verticalement, sans la déformer.'),
+      F('ajouter une tension continue revient à multiplier le signal par un facteur constant, sans le décaler', 'Erreur : confondre addition et multiplication. Multiplier change l’amplitude ; ajouter décale le signal.'),
       F('le signal oscille autour de 0 V avant l’ajout, donc il oscille toujours autour de 0 V après', 'Erreur : croire que la valeur moyenne ne change pas. La tension continue ajoutée devient la nouvelle valeur moyenne.'),
     ] } },
 ];

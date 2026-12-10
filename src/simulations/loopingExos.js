@@ -27,9 +27,9 @@ export const LPG_ANA = [
       F('elle reste la même : le wagon revient au même point du cercle', 'Le sommet et le point le plus bas sont à des altitudes différentes (2R d’écart).'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la conservation de l’énergie mécanique impose une vitesse constante', 'Em conservée ne veut pas dire Ec conservée : l’énergie se répartit entre Ec et Epp.'),
+      F('la conservation de l’énergie mécanique impose une vitesse constante tout au long du looping', 'Em conservée ne veut pas dire Ec conservée : l’énergie se répartit entre Ec et Epp.'),
       V('à Em constante, l’énergie potentielle gagnée en montant est prise sur l’énergie cinétique', 'Entre le bas et le sommet, Epp augmente de m g (2R) : Ec diminue de la même quantité.'),
-      F('le rail pousse le wagon vers le haut et le freine', 'La réaction du rail est perpendiculaire au mouvement : elle ne change pas la vitesse. C’est le poids qui ralentit le wagon en montée.'),
+      F('le rail pousse le wagon vers le haut et le freine à chaque instant de la montée', 'La réaction du rail est perpendiculaire au mouvement : elle ne change pas la vitesse. C’est le poids qui ralentit le wagon en montée.'),
     ] } },
   { id: 'lpg-ana-rayon', domaine: DOM, titre: 'Un looping plus grand',
     enonce: 'Un wagon est lâché sans vitesse d’une hauteur H qui lui permet de passer un looping de rayon R. On le lâche de la même hauteur dans un looping de rayon 1,5 fois plus grand, qu’il parvient encore à franchir. On néglige les frottements.', q: 'Comment sa vitesse au sommet évolue-t-elle ?', options: [
@@ -39,9 +39,9 @@ export const LPG_ANA = [
       F('elle est identique : la masse et la hauteur H n’ont pas changé', 'Le rayon change l’altitude du sommet, donc la vitesse au sommet.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('un grand looping a un rail plus long à parcourir, donc le wagon va moins vite', 'La longueur du rail n’intervient pas sans frottement : seule compte la différence d’altitude entre le départ et le sommet.'),
-      V('le sommet est à 2R : plus R est grand, plus le wagon a gagné d’altitude et moins il lui reste d’énergie cinétique', 'v² = 2 g (H − 2R) : à H fixée, H − 2R diminue quand R augmente.'),
-      F('la hauteur de départ est la même, donc l’énergie cinétique au sommet est la même', 'L’énergie cinétique dépend de H − 2R : le sommet n’est plus à la même altitude.'),
+      F('un grand looping a un rail plus long à parcourir, donc le wagon va moins vite en haut', 'La longueur du rail n’intervient pas sans frottement : seule compte la différence d’altitude entre le départ et le sommet.'),
+      V('le sommet est à 2R : plus R est grand, plus il est haut et moins il reste d’énergie cinétique', 'v² = 2 g (H − 2R) : à H fixée, H − 2R diminue quand R augmente.'),
+      F('la hauteur de départ est la même, donc l’énergie cinétique au sommet est la même quel que soit R', 'L’énergie cinétique dépend de H − 2R : le sommet n’est plus à la même altitude.'),
     ] } },
   { id: 'lpg-ana-hmin', domaine: DOM, titre: 'Doubler le rayon du looping',
     enonce: 'Pour passer un looping de rayon R, un wagon doit partir au moins d’une hauteur H minimale (on néglige les frottements et on admet que la vitesse au sommet doit être au moins sqrt(g R)). On double le rayon du looping.', q: 'Que devient la hauteur minimale de départ ?', options: [

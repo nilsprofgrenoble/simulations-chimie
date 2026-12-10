@@ -17,9 +17,9 @@ export const LAS_ANA = [
       F('il est divisé par 4', 'Erreur : croire qu’un faisceau plus fin transporte moins de lumière. Ici, il n’y a aucune perte de flux.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la surface est proportionnelle au carré du diamètre : le même flux est concentré sur une surface 4 fois plus petite', 'E = frac(φ|S) avec S = frac(π D²|4).'),
-      F('l’éclairement est proportionnel au diamètre du faisceau', 'Erreur : confondre une longueur (le diamètre) et une surface.'),
-      F('un faisceau plus fin transporte moins de puissance', 'Erreur : le flux est inchangé ; seule la surface change.'),
+      V('S varie comme d² : le même flux se concentre sur une surface 4 fois plus petite', 'E = frac(φ|S) avec S = frac(π D²|4).'),
+      F('l’éclairement est proportionnel au diamètre du faisceau, pas à sa surface éclairée', 'Erreur : confondre une longueur (le diamètre) et une surface.'),
+      F('un faisceau plus fin transporte moins de puissance, donc moins d’éclairement', 'Erreur : le flux est inchangé ; seule la surface change.'),
     ] } },
   { id: 'las-ana-flux', domaine: DOM, titre: 'Un laser trois fois plus puissant',
     enonce: 'Un faisceau laser de section constante éclaire la peau pendant 0,5 s. On remplace le laser par un modèle de même faisceau, dont le flux est trois fois plus grand, et on garde la même durée d’exposition.', q: 'Que deviennent l’éclairement et l’énergie reçue par la peau ?', options: [
@@ -42,20 +42,20 @@ export const LAS_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('l’éclairement est un flux par unité de surface (instantané) ; l’énergie est Q = φ × Δt', 'La durée n’intervient que dans l’énergie.'),
-      F('l’éclairement est une énergie par unité de surface, donc il augmente avec la durée', 'Erreur : l’éclairement est une puissance par unité de surface, pas une énergie.'),
-      F('l’énergie reçue ne dépend pas de la durée si le flux est constant', 'Erreur : à flux constant, l’énergie croît avec la durée.'),
+      F('l’éclairement est une énergie par unité de surface, donc il augmente avec la durée d’exposition', 'Erreur : l’éclairement est une puissance par unité de surface, pas une énergie.'),
+      F('l’énergie reçue ne dépend pas de la durée d’exposition si le flux est constant', 'Erreur : à flux constant, l’énergie croît avec la durée.'),
     ] } },
   { id: 'las-ana-distance', domaine: DOM, titre: 'Un laser et une lampe que l’on éloigne',
     enonce: 'Un laser et une petite lampe ponctuelle ont le même flux. On place un capteur à 1 m de chacun, puis à 3 m (trois fois plus loin). Le faisceau du laser reste quasi cylindrique.', q: 'Comment évolue l’éclairement reçu par le capteur dans chaque cas ?', options: [
-      V('il baisse très peu pour le laser, et il est divisé par 9 pour la lampe', 'Le faisceau laser garde une section presque constante. La lumière de la lampe se répartit sur une sphère : E varie comme frac(1|d²), soit un facteur 3² = 9.'),
-      F('il est divisé par 9 pour les deux sources', 'Erreur : appliquer la loi en frac(1|d²) au laser. Cette loi vient d’une lumière émise dans toutes les directions.'),
+      V('il baisse peu pour le laser, et il est divisé par 9 pour la lampe', 'Le faisceau laser garde une section presque constante. La lumière de la lampe se répartit sur une sphère : E varie comme frac(1|d²), soit un facteur 3² = 9.'),
+      F('il est divisé par 9 pour les deux sources, car la distance triple', 'Erreur : appliquer la loi en frac(1|d²) au laser. Cette loi vient d’une lumière émise dans toutes les directions.'),
       F('il est divisé par 3 pour la lampe et ne change pas pour le laser', 'Erreur : prendre l’éclairement de la lampe proportionnel à frac(1|d) au lieu de frac(1|d²).'),
       F('il ne change pas pour la lampe et il baisse beaucoup pour le laser', 'Erreur : inverser les deux sources.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la lampe répartit son flux sur une sphère d’aire proportionnelle à d² ; le faisceau laser garde presque la même section', 'Lampe : E ∝ frac(1|d²). Laser : E presque constant.'),
-      F('les deux répartissent leur flux dans toutes les directions', 'Erreur : un laser émet un faisceau étroit, pas dans toutes les directions.'),
-      F('le laser est plus puissant que la lampe, donc il n’est jamais affaibli', 'Erreur : l’énoncé donne le même flux ; la différence vient de la forme du faisceau.'),
+      V('la lampe répartit son flux sur une sphère d’aire proportionnelle à d² ; le laser garde sa section', 'Lampe : E ∝ frac(1|d²). Laser : E presque constant.'),
+      F('les deux répartissent leur flux dans toutes les directions de l’espace, de la même façon', 'Erreur : un laser émet un faisceau étroit, pas dans toutes les directions.'),
+      F('le laser est plus puissant que la lampe, donc il n’est jamais affaibli par la distance parcourue', 'Erreur : l’énoncé donne le même flux ; la différence vient de la forme du faisceau.'),
     ] } },
 ];
 

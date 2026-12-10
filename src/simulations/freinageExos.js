@@ -27,7 +27,7 @@ export const DFR_ANA = [
       F('elle est 16 fois plus grande, car la masse intervient au carré', 'La masse n’est pas au carré dans Ec = ½ m v² : c’est la vitesse.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('un camion plus lourd est plus freiné par l’air, donc il s’arrête plus vite', 'Les frottements de l’air sont négligeables ici : c’est la force de freinage qui arrête le véhicule.'),
+      F('un camion plus lourd est plus freiné par l’air, donc il s’arrête sur une distance plus courte', 'Les frottements de l’air sont négligeables ici : c’est la force de freinage qui arrête le véhicule.'),
       V('l’énergie cinétique est proportionnelle à la masse, la force de freinage est la même', 'Quatre fois plus d’énergie à dissiper avec la même force : le travail F × d doit être 4 fois plus grand, donc d aussi.'),
       F('la force de freinage est proportionnelle à la masse, donc les distances sont égales', 'L’énoncé précise que la force de freinage est la même pour les deux véhicules.'),
     ] } },
@@ -40,8 +40,8 @@ export const DFR_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('en montée la voiture a moins d’énergie cinétique au départ', 'La vitesse de départ est la même : l’énergie cinétique à dissiper est la même.'),
-      F('le poids est perpendiculaire à la route, il ne travaille jamais', 'Le poids n’est perpendiculaire qu’à une route horizontale : dans une montée, il s’oppose au déplacement et son travail est résistant.'),
-      V('deux travaux résistants, celui du freinage et celui du poids, épuisent l’énergie cinétique', '0 − Ec = − F × d + W(P) avec W(P) < 0 : la distance nécessaire est plus courte.'),
+      F('le poids est perpendiculaire à la route, donc il ne travaille jamais', 'Le poids n’est perpendiculaire qu’à une route horizontale : dans une montée, il s’oppose au déplacement et son travail est résistant.'),
+      V('deux travaux résistants, le freinage et le poids, épuisent l’énergie cinétique', '0 − Ec = − F × d + W(P) avec W(P) < 0 : la distance nécessaire est plus courte.'),
     ] } },
 ];
 
@@ -52,7 +52,7 @@ export const DFR_VAL = [
     estimation: { q: 'Une voiture roulant à 90 km/h freine à fond jusqu’à l’arrêt. Quelle distance parcourt-elle à peu près pendant ce freinage ?', aide: 'Compare avec un terrain de football : la voiture s’arrête-t-elle avant d’en avoir parcouru plusieurs ?', conclusion: 'Une voiture qui freine à fond depuis 90 km/h s’arrête en quelques dizaines de mètres. Les 506 m annoncés font plus de cinq terrains de football : l’affirmation n’est pas plausible.', options: [
       F('environ 5 m, moins que la longueur de la voiture', 'À 90 km/h la voiture a une énergie cinétique considérable : elle ne s’arrête pas sur une distance si courte.'),
       F('environ 500 m, plus de cinq terrains de football', 'Aucune voiture n’a besoin d’une telle distance pour freiner à fond depuis 90 km/h : quelques dizaines de mètres suffisent.'),
-      V('quelques dizaines de mètres, de l’ordre d’un demi-terrain de football', 'Avec une décélération de 8 m/s² environ, d ≈ frac(25²|2 × 8) ≈ 40 m.'),
+      V('quelques dizaines de mètres, un demi-terrain de football', 'Avec une décélération de 8 m/s² environ, d ≈ frac(25²|2 × 8) ≈ 40 m.'),
     ] },
     ver: 'La vitesse doit être convertie en m/s : 90 km/h = 25 m/s. Alors d = ½ × frac(1 000 × 25²|8 000) ≈ 39 m. Une distance de 506 m n’est pas plausible pour une voiture.',
     q2: 'Quelle est l’erreur de l’élève ?',
@@ -65,7 +65,7 @@ export const DFR_VAL = [
     enonce: 'Un élève calcule : « Un cycliste et son vélo ont une masse de 90 kg et roulent à 18 km/h. Ils freinent avec une force constante de 300 N : d = ½ × frac(90 × 5²|300) ≈ 3,8 m. »',
     reperes: [['Longueur d’une voiture', 'environ 4 m'], ['Un piéton qui marche vite', 'avance de 1,5 m chaque seconde']],
     estimation: { q: 'Un cycliste roulant à 18 km/h (5 m/s) freine franchement jusqu’à l’arrêt. Quelle distance attend-on à peu près ?', aide: 'À 5 m/s, un cycliste avance de 5 m chaque seconde. S’arrête-t-il en moins d’une seconde, ou en plusieurs secondes ?', conclusion: 'Un cycliste qui freine franchement s’arrête en quelques mètres, de l’ordre de la longueur d’une voiture : 3,8 m est plausible.', options: [
-      F('une trentaine de mètres, comme une voiture à 90 km/h', 'À 18 km/h, la vitesse est cinq fois plus petite qu’à 90 km/h et l’énergie cinétique 25 fois plus petite : la distance l’est aussi.'),
+      F('une trentaine de mètres, comme une voiture roulant à 90 km/h', 'À 18 km/h, la vitesse est cinq fois plus petite qu’à 90 km/h et l’énergie cinétique 25 fois plus petite : la distance l’est aussi.'),
       V('quelques mètres, de l’ordre de la longueur d’une voiture', 'En freinant franchement, un cycliste s’arrête en une ou deux secondes, soit quelques mètres.'),
       F('moins de 50 cm', 'À 5 m/s, le cycliste avance de 5 m chaque seconde : il ne peut pas s’arrêter en moins d’un demi-mètre sans choc violent.'),
     ] },

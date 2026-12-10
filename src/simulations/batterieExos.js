@@ -16,9 +16,9 @@ export const BAT_ANA = [
       F('elle est quatre fois plus longue, car la capacité intervient au carré', 'La durée est proportionnelle à la capacité (Δt = frac(Qs|I)), pas à son carré : elle double.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la durée vaut frac(Qs|I) : à intensité égale, elle est proportionnelle à la capacité', 'Qs double, I est la même : Δt double.'),
-      F('une batterie plus grosse se vide plus vite', 'Confusion entre taille et débit : la capacité mesure la quantité d’électricité stockée, la lampe en consomme autant par heure dans les deux cas.'),
-      F('la durée ne dépend que de la tension, qui est la même', 'La tension n’intervient pas dans Δt = frac(Qs|I) : c’est la capacité qui change.'),
+      V('la durée vaut frac(Qs|I) : à intensité égale, elle croît avec la capacité', 'Qs double, I est la même : Δt double.'),
+      F('une batterie plus grosse se vide plus vite, car elle débite plus', 'Confusion entre taille et débit : la capacité mesure la quantité d’électricité stockée, la lampe en consomme autant par heure dans les deux cas.'),
+      F('la durée ne dépend que de la tension, qui est la même pour les deux batteries', 'La tension n’intervient pas dans Δt = frac(Qs|I) : c’est la capacité qui change.'),
     ] } },
   { id: 'bat-ana-puissance', domaine: DOM, titre: 'Un récepteur trois fois plus puissant',
     enonce: 'Un accumulateur de tension constante alimente d’abord une lampe de puissance P. On la remplace par une lampe de puissance 3P, sous la même tension.', q: 'Comment évoluent l’intensité du courant débité et la durée de fonctionnement ?', options: [

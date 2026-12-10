@@ -15,20 +15,20 @@ export const PILP_ANA = [
       F('0 V, car le circuit est coupé pendant la permutation', 'Une fois rebranché, le voltmètre mesure à nouveau la tension de la pile : elle ne s’annule pas.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la pile s’inverse : le fer devient le pôle +', 'Les pôles sont fixés par les réactifs : la pile ne change pas quand on permute les fils du voltmètre.'),
-      V('la tension est mesurée entre la borne V et la borne COM : permuter inverse le signe, pas la valeur', 'Avec V sur le pôle +, la tension mesurée est positive ; elle était négative car V était sur le pôle −.'),
-      F('un voltmètre affiche toujours une valeur positive', 'Un voltmètre numérique affiche le signe de la tension entre ses bornes V et COM.'),
+      F('la pile s’inverse : le fer devient le pôle + et l’argent le pôle −', 'Les pôles sont fixés par les réactifs : la pile ne change pas quand on permute les fils du voltmètre.'),
+      V('la tension se mesure entre les bornes V et COM : permuter inverse le signe, pas la valeur', 'Avec V sur le pôle +, la tension mesurée est positive ; elle était négative car V était sur le pôle −.'),
+      F('un voltmètre affiche toujours une valeur positive, quel que soit le branchement', 'Un voltmètre numérique affiche le signe de la tension entre ses bornes V et COM.'),
     ] } },
   { id: 'pilp-ana-pont', domaine: DOM, titre: 'Retirer le pont salin',
     enonce: 'Une pile cuivre-zinc alimente une lampe : le pont salin (nitrate de potassium) relie les deux demi-piles, et la lampe brille. On retire le pont salin, sans toucher aux fils ni aux lames.', q: 'Que devient le courant dans la lampe ?', options: [
       F('il double, car les ions circulent plus librement', 'Le pont salin ne limite pas le courant : sans lui, le circuit est ouvert.'),
-      F('il ne change pas, car les électrons passent dans les fils', 'Les électrons ne circulent dans les fils que si le circuit est fermé par la circulation des ions dans la solution.'),
-      V('il s’annule : la lampe s’éteint', 'Sans pont salin, les ions ne peuvent plus passer d’une demi-pile à l’autre : le circuit est ouvert et la réaction s’arrête.'),
+      F('il ne change pas, car les électrons passent dans les fils de la pile', 'Les électrons ne circulent dans les fils que si le circuit est fermé par la circulation des ions dans la solution.'),
+      V('il s’annule : la lampe s’éteint, car le circuit est ouvert', 'Sans pont salin, les ions ne peuvent plus passer d’une demi-pile à l’autre : le circuit est ouvert et la réaction s’arrête.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('les ions du pont ferment le circuit et maintiennent chaque solution électriquement neutre', 'Sans eux, des charges positives et négatives s’accumulent de part et d’autre : la réaction s’arrête.'),
-      F('le pont salin fournit les électrons que la lampe reçoit', 'Les électrons viennent de l’oxydation du zinc, pas du pont : celui-ci ne transporte que des ions.'),
-      F('le pont salin est un des réactifs de la pile et il est consommé', 'Le pont ne participe pas à l’équation de fonctionnement : il assure la circulation des ions.'),
+      V('les ions du pont ferment le circuit et gardent chaque solution électriquement neutre', 'Sans eux, des charges positives et négatives s’accumulent de part et d’autre : la réaction s’arrête.'),
+      F('le pont salin fournit les électrons que la lampe reçoit dans le circuit', 'Les électrons viennent de l’oxydation du zinc, pas du pont : celui-ci ne transporte que des ions.'),
+      F('le pont salin est un des réactifs de la pile et il est consommé peu à peu', 'Le pont ne participe pas à l’équation de fonctionnement : il assure la circulation des ions.'),
     ] } },
   { id: 'pilp-ana-intensite', domaine: DOM, titre: 'Débiter plus fort : capacité et durée',
     enonce: 'Une pile contient des quantités fixées de réactifs. Elle alimente un récepteur avec un courant constant de 20 mA jusqu’à son usure complète. On répète l’expérience avec une pile identique, neuve, mais avec un récepteur qui impose un courant plus grand, de 100 mA.', q: 'Avec 100 mA, par rapport à 20 mA :', options: [
@@ -37,7 +37,7 @@ export const PILP_ANA = [
       F('la quantité d’électricité Q et la durée sont multipliées par 5', 'Un courant plus intense épuise plus vite la pile : la durée diminue.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('un courant plus intense déplace plus d’électrons, donc la pile en contient plus', 'La pile ne contient que les électrons que ses réactifs peuvent échanger : un courant plus fort ne les crée pas.'),
+      F('un courant plus intense déplace plus d’électrons à la fois, donc la pile en contient plus au départ', 'La pile ne contient que les électrons que ses réactifs peuvent échanger : un courant plus fort ne les crée pas.'),
       F('la durée ne dépend pas de l’intensité, seule la charge compte', 'Δt = frac(Q|i) : à charge fixée, une intensité plus grande donne une durée plus courte.'),
       V('la charge totale est fixée par les réactifs ; elle est débitée plus vite si l’intensité augmente', 'Q = i × Δt est constante : si i est multiplié par 5, Δt est divisée par 5.'),
     ] } },
@@ -48,7 +48,7 @@ export const PILP_ANA = [
       V('deux fois plus grande', 'Fe + 2 Ag⁺ → Fe²⁺ + 2 Ag : pour un atome de fer consommé, deux atomes d’argent se déposent.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('Fe + Ag⁺ → Fe²⁺ + Ag : le fer et l’argent réagissent mole à mole', 'Cette équation n’est pas équilibrée en charge : Fe²⁺ porte 2 charges positives, Ag⁺ une seule.'),
+      F('Fe + Ag⁺ → Fe²⁺ + Ag : le fer et l’argent réagissent toujours mole à mole', 'Cette équation n’est pas équilibrée en charge : Fe²⁺ porte 2 charges positives, Ag⁺ une seule.'),
       V('les électrons cédés par un atome de fer sont captés par deux ions Ag⁺', 'Un atome de fer cède 2 électrons ; chaque ion Ag⁺ en capte 1 : il faut 2 Ag⁺ pour 1 Fe.'),
       F('l’argent est plus noble, donc il se dépose en plus grande quantité', 'Le caractère noble de l’argent fixe le sens de la réaction, pas les quantités échangées.'),
     ] } },
@@ -66,8 +66,8 @@ export const PILP_VAL = [
     ver: 'Chaque ion Cu²⁺ capte 2 électrons : n(e⁻) = 2 × 0,010 = 0,020 mol, donc Q = 0,020 × 96 500 = 1 930 C, le double du résultat de l’élève.',
     q2: 'Quelle erreur l’élève a-t-il faite ?',
     options: [
-      F('le réactif limitant est le zinc et non les ions Cu²⁺ de la solution', 'Le zinc est en large excès : le réactif limitant est bien Cu²⁺.'),
-      V('il oublie les 2 électrons échangés par ion Cu²⁺', 'La demi-équation Cu²⁺ + 2 e⁻ → Cu montre 2 électrons par ion réduit.'),
+      F('le réactif limitant est le zinc et non les ions Cu²⁺ de la solution utilisée', 'Le zinc est en large excès : le réactif limitant est bien Cu²⁺.'),
+      V('il oublie les 2 électrons que chaque ion Cu²⁺ échange en se réduisant', 'La demi-équation Cu²⁺ + 2 e⁻ → Cu montre 2 électrons par ion réduit.'),
       F('il doit diviser par F plutôt que multiplier, en coulombs', 'Un produit n(e⁻) × F est correct pour obtenir une charge en coulombs.'),
     ] }),
   P({ id: 'pilp-val-duree', domaine: DOM, niveau: 1, titre: 'Durée de fonctionnement d’une pile', plausible: true,

@@ -15,7 +15,7 @@ export const CHH_ANA = [
       F('on ne peut pas répondre sans connaître la hauteur exacte', 'Pas besoin de la valeur de h : les deux billes partent de la même hauteur.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('plus un objet est lourd, plus la pesanteur le fait tomber vite', 'La pesanteur agit davantage sur la bille lourde, mais celle-ci est aussi plus difficile à mettre en mouvement : les deux effets se compensent exactement.'),
+      F('plus un objet est lourd, plus la pesanteur le fait tomber vite vers le sol', 'La pesanteur agit davantage sur la bille lourde, mais celle-ci est aussi plus difficile à mettre en mouvement : les deux effets se compensent exactement.'),
       V('la masse apparaît des deux côtés de m g h = ½ m v² et se simplifie', 'Le travail du poids et l’énergie cinétique sont tous deux proportionnels à m : v² = 2 g h.'),
       F('les deux billes ont la même énergie potentielle au départ', 'Leurs énergies potentielles diffèrent (elles sont proportionnelles à la masse) ; c’est la vitesse qui est la même.'),
     ] } },
@@ -41,19 +41,19 @@ export const CHH_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       F('sur le toboggan long, le poids agit plus longtemps, ce qui compense la pente plus faible', 'Il ne s’agit pas de durée : le travail du poids est le même, m g h, sur les deux toboggans.'),
       F('la réaction du toboggan travaille davantage sur le toboggan raide', 'La réaction du toboggan est perpendiculaire au déplacement (sans frottement) : elle ne travaille sur aucun des deux.'),
-      V('même variation d’altitude, donc même travail du poids et même énergie cinétique à l’arrivée', 'ΔEc = W(P) = m g h : le chemin n’intervient pas, seule la dénivellation compte.'),
+      V('même variation d’altitude, donc même travail du poids et même énergie cinétique finale', 'ΔEc = W(P) = m g h : le chemin n’intervient pas, seule la dénivellation compte.'),
     ] } },
   { id: 'chh-ana-frott', domaine: DOM, titre: 'Un toboggan qui frotte',
     enonce: 'Un objet glisse sans vitesse initiale du haut d’une rampe. On compare deux descentes de la même rampe : d’abord sans frottement, puis avec un frottement moyen constant le long de la rampe.', q: 'Comment se compare l’énergie cinétique à l’arrivée en bas, avec frottement, à celle sans frottement ?', options: [
-      F('la même, car le poids est inchangé', 'Le poids est le même, mais le frottement retire de l’énergie à l’objet sur toute la longueur de la rampe.'),
-      F('plus grande, car le frottement retient l’objet', 'Le frottement s’oppose au mouvement : il retire de l’énergie, il n’en apporte pas.'),
-      V('plus petite : une part de l’énergie potentielle est dissipée par le frottement', 'ΔEm = W(f) < 0 : une partie de l’énergie potentielle du départ est dissipée, il en reste moins pour Ec.'),
+      F('la même, car le poids est inchangé et la hauteur aussi', 'Le poids est le même, mais le frottement retire de l’énergie à l’objet sur toute la longueur de la rampe.'),
+      F('plus grande, car le frottement retient l’objet sur la pente', 'Le frottement s’oppose au mouvement : il retire de l’énergie, il n’en apporte pas.'),
+      V('plus petite : le frottement dissipe une part de l’énergie potentielle', 'ΔEm = W(f) < 0 : une partie de l’énergie potentielle du départ est dissipée, il en reste moins pour Ec.'),
       F('la même, mais l’énergie mécanique est répartie autrement', 'Em n’est conservée que sans frottement : avec frottement, ΔEm = W(f) < 0.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('le frottement diminue le travail du poids', 'Le travail du poids est le même (même dénivellation) : c’est le frottement qui a son propre travail, résistant.'),
+      F('le frottement diminue le travail du poids, qui est la seule force en jeu', 'Le travail du poids est le même (même dénivellation) : c’est le frottement qui a son propre travail, résistant.'),
       V('le travail du frottement est négatif : ΔEc = W(P) + W(f) est plus petit que W(P)', 'À dénivellation égale, W(P) est identique ; W(f) < 0 s’y ajoute et diminue l’énergie cinétique.'),
-      F('le frottement augmente l’énergie potentielle au départ', 'L’énergie potentielle au départ ne dépend que de l’altitude, pas du frottement.'),
+      F('le frottement augmente l’énergie potentielle au départ de la descente', 'L’énergie potentielle au départ ne dépend que de l’altitude, pas du frottement.'),
     ] } },
 ];
 
@@ -62,9 +62,9 @@ export const CHH_VAL = [
     enonce: 'Un élève calcule la vitesse d’arrivée d’une caisse de 10 kg lâchée sans vitesse d’une hauteur de 5,0 m : « m g h = ½ m v², donc v² = 2 g h = 2 × 9,8 × 5,0 = 98, donc v = 98 m/s. »',
     reperes: [['Voiture en ville', 'environ 50 km/h'], ['TGV', 'environ 300 km/h'], ['Passage de m/s en km/h', 'multiplier par 3,6']],
     estimation: { q: 'Une caisse tombe de 5 m de haut, à peu près la hauteur d’un immeuble de deux étages. À quelle vitesse arrive-t-elle environ ?', aide: 'Pense à un objet qui tombe d’un balcon du premier étage : arrive-t-il aussi vite qu’un TGV ?', conclusion: 'Après 5 m de chute, la vitesse est d’environ 10 m/s, soit 36 km/h. Annoncer 98 m/s (350 km/h, plus qu’un TGV) n’est pas plausible.', options: [
-      F('environ 350 km/h, plus vite qu’un TGV', 'Une caisse qui tombe de 5 m n’atteint jamais cette vitesse : il faut une chute de plusieurs centaines de mètres sans air.'),
+      F('environ 350 km/h, plus vite qu’un TGV à pleine vitesse', 'Une caisse qui tombe de 5 m n’atteint jamais cette vitesse : il faut une chute de plusieurs centaines de mètres sans air.'),
       V('environ 36 km/h, comme une voiture en ville', 'Avec g ≈ 10 N/kg : v = sqrt(2 × 10 × 5) = 10 m/s, soit 36 km/h.'),
-      F('environ 4 km/h, comme un piéton', 'Après 5 m de chute, la caisse est bien plus rapide qu’un piéton : environ 10 fois plus.'),
+      F('environ 4 km/h, comme un piéton qui marche', 'Après 5 m de chute, la caisse est bien plus rapide qu’un piéton : environ 10 fois plus.'),
     ] },
     ver: 'Le nombre 98 est v², pas v : il faut prendre la racine carrée, v = sqrt(98) ≈ 9,9 m/s. Une vitesse de 98 m/s (350 km/h) après 5 m de chute n’est pas plausible.',
     q2: 'Quelle est l’erreur de l’élève ?',

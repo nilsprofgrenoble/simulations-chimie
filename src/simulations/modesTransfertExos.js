@@ -10,7 +10,7 @@ export const MTR_ANA = [
   { id: 'mtr-ana-posee', domaine: DOM, titre: 'Une pierre posée sur un plateau',
     enonce: 'Une pierre est posée sur un plateau immobile : le plateau exerce une force sur elle. On met ensuite le plateau en mouvement vers le haut, avec la pierre posée dessus. Le plateau exerce encore une force sur la pierre.', q: 'Quand on passe de l’immobilité à la montée du plateau, que devient le transfert d’énergie par travail du plateau vers la pierre ?', options: [
       V('nul à l’arrêt, positif en montée : la pierre se déplace et gagne de l’énergie', 'Un travail suppose que le point d’application de la force se déplace. Plateau immobile : W = 0 ; plateau qui monte : la force pousse dans le sens du déplacement, W > 0 pour la pierre.'),
-      F('positif dans les deux cas : le plateau exerce une force dans les deux cas', 'Une force qui s’exerce sans déplacement ne transfère aucune énergie par travail : avec le plateau immobile, W = 0.'),
+      F('positif dans les deux cas : le plateau exerce une force dans les deux cas, donc il travaille', 'Une force qui s’exerce sans déplacement ne transfère aucune énergie par travail : avec le plateau immobile, W = 0.'),
       F('nul dans les deux cas : le plateau ne fait que soutenir la pierre', 'Quand le plateau monte, la pierre se déplace sous l’action de sa force : il y a un transfert par travail.'),
       F('négatif quand le plateau monte : le plateau fournit l’énergie', 'Le plateau cède de l’énergie à la pierre : pour la pierre, le travail reçu est positif.'),
     ],
@@ -27,9 +27,9 @@ export const MTR_ANA = [
       F('aucun : sans matière, il ne peut plus y avoir de transfert thermique', 'Le rayonnement existe dans le vide : c’est ainsi que l’énergie du Soleil arrive sur Terre.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le rayonnement n’a pas besoin de matière, alors que la conduction et la convection en ont besoin', 'Le rayonnement est transporté par des ondes électromagnétiques, qui se propagent dans le vide.'),
-      F('tout transfert thermique a besoin d’un support matériel', 'Le rayonnement fait exception : il se propage dans le vide.'),
-      F('la convection fonctionne dans le vide, car la chaleur monte naturellement', 'La convection est un mouvement de fluide : sans fluide, il n’y a pas de convection.'),
+      V('le rayonnement n’a pas besoin de matière, la conduction et la convection en ont besoin', 'Le rayonnement est transporté par des ondes électromagnétiques, qui se propagent dans le vide.'),
+      F('tout transfert thermique a besoin d’un support matériel pour se propager', 'Le rayonnement fait exception : il se propage dans le vide.'),
+      F('la convection fonctionne dans le vide, car la chaleur monte naturellement vers le haut', 'La convection est un mouvement de fluide : sans fluide, il n’y a pas de convection.'),
     ] } },
   { id: 'mtr-ana-signe', domaine: DOM, titre: 'Un chariot freiné, puis poussé',
     enonce: 'Un chariot roule sur un sol horizontal. Dans un premier essai, une force de freinage fait diminuer la valeur de sa vitesse. Dans un second essai, une personne pousse le chariot dans le sens du mouvement : la valeur de sa vitesse augmente. On étudie le système « le chariot ».', q: 'Quels sont les signes du travail de la force de freinage et du travail de la poussée, pour le chariot ?', options: [
@@ -39,9 +39,9 @@ export const MTR_ANA = [
       F('négatif pour les deux, car le chariot dépense de l’énergie pour avancer', 'La poussée lui fournit de l’énergie : son travail est positif.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('sur sol horizontal, ΔEc = somme des travaux : le travail est positif si Ec augmente, négatif si Ec diminue', 'Le poids et la réaction du sol ne travaillent pas : le travail de la force considérée est égal à la variation d’énergie cinétique.'),
-      F('le signe du travail dépend de l’intensité de la force', 'Le signe dépend du sens de la force par rapport au déplacement, pas de son intensité.'),
-      F('un travail est positif dès que la force fait chauffer quelque chose', 'Le chauffage est un effet du frottement, pas le critère du signe : le travail se lit sur la variation d’énergie cinétique.'),
+      V('sur sol horizontal, ΔEc = somme des travaux : positif si Ec augmente, négatif si Ec diminue', 'Le poids et la réaction du sol ne travaillent pas : le travail de la force considérée est égal à la variation d’énergie cinétique.'),
+      F('le signe du travail dépend de l’intensité de la force, pas de son sens par rapport au mouvement', 'Le signe dépend du sens de la force par rapport au déplacement, pas de son intensité.'),
+      F('un travail est positif dès que la force fait chauffer quelque chose, même si elle freine', 'Le chauffage est un effet du frottement, pas le critère du signe : le travail se lit sur la variation d’énergie cinétique.'),
     ] } },
 ];
 

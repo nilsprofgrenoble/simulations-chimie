@@ -11,14 +11,14 @@ export const CAP_ANA = [
   { id: 'cap-ana-tache', schema: { type: 'capSchema', type2: 'objectif' }, domaine: DOM, titre: 'Un laser dix fois plus puissant',
     enonce: 'Un objectif focalise le faisceau d’un laser sur la piste d’un disque optique. On remplace ce laser par un autre, de même longueur d’onde mais dix fois plus puissant. L’objectif ne change pas.', q: 'Comment évolue le diamètre de la tache sur la piste ?', options: [
       F('il est divisé par 10 : plus de puissance concentre la lumière', 'La puissance règle la quantité de lumière reçue, pas la taille de la tache.'),
-      V('il ne change pas', 'La taille de la tache est fixée par la diffraction : d = frac(1,22 λ|ON) ne dépend ni de la puissance, ni de l’intensité.'),
+      V('il ne change pas : la puissance n’intervient pas', 'La taille de la tache est fixée par la diffraction : d = frac(1,22 λ|ON) ne dépend ni de la puissance, ni de l’intensité.'),
       F('il est multiplié par 10 : plus de lumière étale la tache', 'Plus de puissance éclaire davantage la tache, mais ne l’agrandit pas : sa taille ne dépend pas de la puissance.'),
       F('il devient nul : un laser puissant concentre toute la lumière en un point', 'La diffraction impose une taille minimale : la lumière ne se concentre jamais en un point.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le diamètre de la tache ne dépend que de la longueur d’onde et de l’ouverture numérique, qui n’ont pas changé', 'd = frac(1,22 λ|ON) : λ et ON sont inchangées, donc d aussi.'),
-      F('un laser plus puissant resserre le faisceau, donc la tache est plus petite', 'Un faisceau plus puissant n’est pas plus fin : la puissance n’intervient pas dans la diffraction.'),
-      F('un laser plus puissant a une longueur d’onde plus courte', 'La puissance et la longueur d’onde sont deux grandeurs indépendantes : ici λ est la même.'),
+      V('le diamètre de la tache ne dépend que de λ et de l’ouverture numérique, qui n’ont pas changé', 'd = frac(1,22 λ|ON) : λ et ON sont inchangées, donc d aussi.'),
+      F('un laser plus puissant resserre le faisceau, donc la tache est plus petite sur la piste', 'Un faisceau plus puissant n’est pas plus fin : la puissance n’intervient pas dans la diffraction.'),
+      F('un laser plus puissant a une longueur d’onde plus courte, donc une tache plus petite', 'La puissance et la longueur d’onde sont deux grandeurs indépendantes : ici λ est la même.'),
     ] } },
   { id: 'cap-ana-on', schema: { type: 'capSchema', type2: 'objectif' }, domaine: DOM, titre: 'Augmenter l’ouverture numérique',
     enonce: 'On remplace l’objectif d’un lecteur par un objectif d’ouverture numérique plus grande. Le laser reste le même.', q: 'Que devient le diamètre de la tache centrale ?', options: [
@@ -28,7 +28,7 @@ export const CAP_ANA = [
       F('il s’annule', 'Une tache ne peut jamais devenir un point : la diffraction impose une taille minimale.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('ON est au dénominateur dans d = frac(1,22 λ|ON)', 'Si le dénominateur augmente, le quotient diminue.'),
+      V('ON est au dénominateur dans d = frac(1,22 λ|ON), donc d diminue', 'Si le dénominateur augmente, le quotient diminue.'),
       F('un objectif plus grand diffracte davantage la lumière', 'Un objectif plus ouvert capte davantage de lumière diffractée : cela resserre la tache, cela ne l’élargit pas.'),
       F('l’ouverture numérique règle la puissance, pas la taille de la tache', 'ON intervient directement dans la relation du diamètre de la tache.'),
     ] } },
@@ -40,8 +40,8 @@ export const CAP_ANA = [
       F('elle devient bleue mais garde la même taille', 'La couleur change, et la taille aussi : d est proportionnelle à λ.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('d est proportionnelle à λ, et la lumière bleue a une longueur d’onde plus courte que la rouge', 'Une longueur d’onde plus courte donne une tache plus petite.'),
-      F('la lumière bleue est plus énergétique, donc elle se concentre mieux', 'L’énergie des photons n’intervient pas dans la taille de la tache : c’est la longueur d’onde.'),
+      V('d est proportionnelle à λ, et la lumière bleue a une λ plus courte que la rouge', 'Une longueur d’onde plus courte donne une tache plus petite.'),
+      F('la lumière bleue est plus énergétique, donc elle se concentre mieux sur la piste', 'L’énergie des photons n’intervient pas dans la taille de la tache : c’est la longueur d’onde.'),
       F('d dépend uniquement de l’objectif, la couleur ne joue que sur l’aspect de la tache', 'La longueur d’onde intervient directement dans d : la tache change de taille.'),
     ] } },
   { id: 'cap-ana-capacite', schema: { type: 'capSchema', type2: 'pistes' }, domaine: DOM, titre: 'Effet d’une tache deux fois plus petite',
@@ -52,7 +52,7 @@ export const CAP_ANA = [
       V('elle est multipliée par 4', 'Pas et longueur de bit sont chacun divisés par 2 : la capacité varie comme frac(1|d²), soit × 4.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('on gagne un facteur 2 sur le pas des pistes et un facteur 2 sur la longueur des bits', 'Le nombre de bits d’une surface est le produit du nombre de pistes par le nombre de bits par piste : 2 × 2 = 4.'),
+      V('on gagne un facteur 2 sur le pas des pistes et sur la longueur des bits', 'Le nombre de bits d’une surface est le produit du nombre de pistes par le nombre de bits par piste : 2 × 2 = 4.'),
       F('on gagne un facteur 2 seulement, sur la longueur des bits', 'Le pas des pistes diminue aussi, dans la même proportion : le gain se produit dans les deux directions.'),
       F('la capacité ne dépend pas de la taille de la tache mais de la puissance du laser', 'La capacité est limitée par la taille de la tache, pas par la puissance.'),
     ] } },
@@ -70,7 +70,7 @@ export const CAP_VAL = [
     ver: 'Le diamètre de la tache est d = frac(1,22 λ|ON), proportionnel à λ : une longueur d’onde plus grande donne une tache plus grande (environ 20 % de plus ici) et donc une capacité plus faible.',
     q2: 'Quelle est l’erreur du technicien ?',
     options: [
-      V('d est proportionnelle à λ : la tache grandit', 'Il faut au contraire réduire la longueur d’onde.'),
+      V('d est proportionnelle à λ : la tache grandit avec λ', 'Il faut au contraire réduire la longueur d’onde.'),
       F('la tache ne dépend que de l’ouverture numérique de l’objectif', 'λ intervient aussi dans d = frac(1,22 λ|ON).'),
       F('il faut une longueur d’onde infiniment grande', 'Ce serait l’opposé : la tache serait immense.'),
     ] }),
@@ -85,7 +85,7 @@ export const CAP_VAL = [
     ver: 'ON est au dénominateur : si ON double, d est divisé par 2. D’abord d = frac(1,22 × 780|0,40) ≈ 2 380 nm ≈ 2,4 µm, puis avec ON = 0,80 : d ≈ 1 190 nm ≈ 1,2 µm.',
     q2: 'Quelle propriété justifie ce résultat ?',
     options: [
-      V('d est inversement proportionnelle à ON', 'Doubler ON divise d par 2.'),
+      V('d est inversement proportionnelle à ON : d est divisé par 2', 'Doubler ON divise d par 2.'),
       F('d est proportionnelle à ON : d double quand ON double', 'C’est l’erreur classique : d varie en sens inverse de ON.'),
       F('d est inversement proportionnelle à ON² : d est divisé par 4', 'La relation est en frac(1|ON), pas en frac(1|ON²).'),
     ] }),

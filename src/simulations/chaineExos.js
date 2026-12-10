@@ -15,9 +15,9 @@ export const CHA_ANA = [
       F('elle devient nulle, car le rendement dépasse 50 %', 'Un rendement de 80 % laisse encore 20 % de l’énergie reçue dissipée par transfert thermique.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’énergie reçue se partage entre énergie utile et énergie dissipée : si la part utile augmente, la part dissipée diminue', 'Reçue = utile + dissipée : à énergie reçue constante, ce qui devient utile n’est plus dissipé.'),
-      F('un convertisseur plus performant travaille davantage, donc il dissipe davantage', 'Confusion entre « travailler davantage » et « perdre davantage » : le rendement mesure la part utile de l’énergie reçue, pas l’activité du convertisseur.'),
-      F('l’énergie reçue ne change pas, donc l’énergie dissipée ne change pas non plus', 'L’énergie reçue est la même, mais sa répartition change : seule la somme utile + dissipée est imposée, pas chaque terme.'),
+      V('l’énergie reçue se partage entre utile et dissipée : si la part utile augmente, la part dissipée diminue', 'Reçue = utile + dissipée : à énergie reçue constante, ce qui devient utile n’est plus dissipé.'),
+      F('un convertisseur plus performant travaille davantage, donc il dissipe davantage d’énergie', 'Confusion entre « travailler davantage » et « perdre davantage » : le rendement mesure la part utile de l’énergie reçue, pas l’activité du convertisseur.'),
+      F('l’énergie reçue ne change pas, donc l’énergie dissipée ne change pas non plus, quel que soit le rendement', 'L’énergie reçue est la même, mais sa répartition change : seule la somme utile + dissipée est imposée, pas chaque terme.'),
     ] } },
   { id: 'cha-ana-amont', domaine: DOM, titre: 'Soulever la même charge avec un moteur moins performant',
     enonce: 'Pour soulever une charge, on doit fournir une énergie utile donnée. On remplace un moteur de rendement 80 % par un moteur de rendement 40 %, pour soulever la même charge de la même hauteur.', q: 'Que devient l’énergie qu’il faut fournir au moteur ?', options: [
@@ -27,9 +27,9 @@ export const CHA_ANA = [
       F('elle est multipliée par 4, car le rendement passe de 80 à 40 en deux étapes', 'Le rendement est divisé par 2 (80 % → 40 %), donc l’énergie à fournir est multipliée par 2, pas par 4.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’énergie utile est fixée par la charge à soulever et l’énergie reçue vaut frac(Eu|η) : si η est divisé par 2, elle est multipliée par 2', 'Er = frac(Eu|η) : l’énergie reçue est inversement proportionnelle au rendement, à énergie utile égale.'),
-      F('un moteur moins performant a besoin de moins d’énergie pour fonctionner', 'Confusion entre « moins performant » et « consomme moins » : à travail égal, plus le moteur dissipe, plus il faut lui fournir d’énergie.'),
-      F('l’énergie reçue ne dépend que de la charge à soulever, pas du moteur', 'Elle dépend aussi du rendement : l’énergie utile est fixée par la charge, l’énergie reçue vaut frac(Eu|η).'),
+      V('l’énergie reçue vaut frac(Eu|η), avec Eu fixée par la charge : η divisé par 2, elle est multipliée par 2', 'Er = frac(Eu|η) : l’énergie reçue est inversement proportionnelle au rendement, à énergie utile égale.'),
+      F('un moteur moins performant a besoin de moins d’énergie pour fonctionner et soulever la même charge', 'Confusion entre « moins performant » et « consomme moins » : à travail égal, plus le moteur dissipe, plus il faut lui fournir d’énergie.'),
+      F('l’énergie reçue ne dépend que de la charge à soulever, pas du moteur ni de son rendement', 'Elle dépend aussi du rendement : l’énergie utile est fixée par la charge, l’énergie reçue vaut frac(Eu|η).'),
     ] } },
   { id: 'cha-ana-serie', domaine: DOM, titre: 'Ajouter un convertisseur à une chaîne',
     enonce: 'Une chaîne énergétique contient un convertisseur de rendement 90 %. On ajoute derrière lui un second convertisseur, de rendement 95 %.', q: 'Comment évolue le rendement de l’ensemble par rapport à celui du premier convertisseur seul ?', options: [
@@ -39,9 +39,9 @@ export const CHA_ANA = [
       F('il reste égal à 90 %, car le second convertisseur est très performant', 'Même un convertisseur très performant (95 %) perd 5 % de l’énergie qu’il reçoit : le rendement global baisse.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('chaque convertisseur dissipe une partie de l’énergie qu’il reçoit : les rendements se multiplient et le produit est plus petit que chaque facteur', 'η total = η₁ × η₂ : le produit de deux nombres inférieurs à 1 est plus petit que chacun d’eux.'),
-      F('le second convertisseur est meilleur que le premier, il améliore donc l’ensemble', 'Aucun convertisseur n’ajoute d’énergie : un rendement inférieur à 100 % ne peut qu’ajouter des pertes à la chaîne.'),
-      F('le rendement de l’ensemble est la moyenne des deux rendements', 'L’énergie utile du premier convertisseur est l’énergie reçue du second : les rendements se multiplient.'),
+      V('chaque convertisseur dissipe de l’énergie : les rendements se multiplient, le produit est plus petit que chaque facteur', 'η total = η₁ × η₂ : le produit de deux nombres inférieurs à 1 est plus petit que chacun d’eux.'),
+      F('le second convertisseur est meilleur que le premier, il améliore donc le rendement de toute la chaîne', 'Aucun convertisseur n’ajoute d’énergie : un rendement inférieur à 100 % ne peut qu’ajouter des pertes à la chaîne.'),
+      F('le rendement de l’ensemble est la moyenne des deux rendements, car l’énergie se répartit entre eux', 'L’énergie utile du premier convertisseur est l’énergie reçue du second : les rendements se multiplient.'),
     ] } },
   { id: 'cha-ana-reservoir', domaine: DOM, titre: 'Un moteur qui tourne depuis longtemps',
     enonce: 'Un moteur de treuil fonctionne depuis longtemps, à régime constant : il reçoit de l’énergie électrique et cède du travail mécanique et un transfert thermique.', q: 'À régime constant, comment varie l’énergie stockée par ce moteur ?', options: [
@@ -51,9 +51,9 @@ export const CHA_ANA = [
       F('elle varie, mais seulement pendant la phase où le moteur chauffe', 'À régime constant, le moteur ne s’échauffe plus davantage : son énergie stockée est constante, et il cède sa chaleur à l’air.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('il cède autant d’énergie (travail utile et chaleur) qu’il en reçoit : sa variation d’énergie stockée est nulle', 'ΔE = somme algébrique des transferts = 0 : ce qui entre ressort, rien ne s’accumule.'),
-      F('il reçoit de l’énergie en continu, donc il en accumule', 'Il en cède aussi en continu : l’énergie reçue ne s’accumule pas, elle est convertie puis cédée.'),
-      F('l’énergie cédée sous forme de chaleur est perdue, elle ne compte pas dans le bilan', 'L’énergie ne disparaît jamais : la chaleur cédée à l’air fait partie du bilan, elle compense la part qui n’est pas cédée en travail utile.'),
+      V('il cède autant d’énergie (travail utile et chaleur) qu’il en reçoit : son énergie stockée ne varie pas', 'ΔE = somme algébrique des transferts = 0 : ce qui entre ressort, rien ne s’accumule.'),
+      F('il reçoit de l’énergie en continu, donc il en accumule sans cesse tant qu’il fonctionne', 'Il en cède aussi en continu : l’énergie reçue ne s’accumule pas, elle est convertie puis cédée.'),
+      F('l’énergie cédée sous forme de chaleur est perdue, elle ne compte donc pas dans le bilan', 'L’énergie ne disparaît jamais : la chaleur cédée à l’air fait partie du bilan, elle compense la part qui n’est pas cédée en travail utile.'),
     ] } },
 ];
 
@@ -84,8 +84,8 @@ export const CHA_VAL = [
       F('il a additionné les pertes au lieu des rendements', 'Additionner les rendements donnerait 150 % ; la moyenne de 75 % ne vient pas d’une addition de pertes.'),
     ],
     estimation: { q: 'Un chargeur de rendement 80 % alimente un moteur de rendement 70 %. Quel rendement d’ensemble attend-on, à peu près ?', aide: 'Le moteur ne reçoit déjà que 80 % de l’énergie initiale, et il en perd encore une partie.', conclusion: 'L’élève annonce 75 %, plus que le rendement du moteur seul (70 %) : c’est impossible, ce n’est pas plausible.', options: [
-      V('environ 55 % : moins que chacun des deux rendements', 'Le moteur ne reçoit que 80 % de l’énergie de départ et en convertit 70 % : 0,80 × 0,70 = 0,56.'),
-      F('environ 75 % : entre les deux rendements', 'Un résultat entre les deux supposerait que l’un des deux compense l’autre, ce qui est impossible : chaque maillon ne fait que perdre de l’énergie.'),
+      V('environ 55 % : moins que chacun des rendements', 'Le moteur ne reçoit que 80 % de l’énergie de départ et en convertit 70 % : 0,80 × 0,70 = 0,56.'),
+      F('environ 75 % : entre les deux rendements, à peu près la moyenne', 'Un résultat entre les deux supposerait que l’un des deux compense l’autre, ce qui est impossible : chaque maillon ne fait que perdre de l’énergie.'),
       F('environ 150 % : les deux rendements s’additionnent', 'Un rendement ne dépasse jamais 100 % : additionner les rendements n’a pas de sens physique.'),
     ] } }),
 ];

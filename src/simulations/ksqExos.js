@@ -16,7 +16,7 @@ export const KSQ_ANA = [
       V('Qr diminue : toujours pas de précipité', 'L’ajout d’eau dilue les ions : les concentrations baissent et Qr aussi, il reste inférieur à Ks.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('l’eau pure apporte des ions qui rapprochent la solution de la saturation', 'L’eau pure ne contient pas d’ions : elle ne peut que diluer ceux qui sont déjà là.'),
+      F('l’eau pure apporte des ions qui rapprochent la solution de la saturation, donc Qr augmente', 'L’eau pure ne contient pas d’ions : elle ne peut que diluer ceux qui sont déjà là.'),
       F('Qr ne dépend que des quantités d’ions, qui ne changent pas', 'Qr s’écrit avec des concentrations : à quantité égale, un plus grand volume donne des concentrations plus faibles.'),
       V('Qr s’écrit avec les concentrations, qui baissent quand le volume augmente', 'Qr = [Ca²⁺] × [F⁻]² : chaque concentration diminue, donc Qr diminue aussi.'),
     ] } },
@@ -27,7 +27,7 @@ export const KSQ_ANA = [
       F('aucun : ils ont la même solubilité, car ils ont la même forme de formule', 'Leurs Ks diffèrent de plus de deux ordres de grandeur : les solubilités diffèrent.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('pour une même forme d’équation, Ks = s² : s est d’autant plus grande que Ks est grand', 'Avec un cation et un anion de coefficients 1, Ks = s × s.'),
+      V('pour la même forme d’équation, Ks = s² : s croît avec Ks', 'Avec un cation et un anion de coefficients 1, Ks = s × s.'),
       F('un Ks petit signifie que le sel se dissout très facilement', 'C’est l’inverse : Ks petit signifie très peu de sel dissous à saturation.'),
       F('c’est la masse molaire du sel qui décide, pas Ks', 'La masse molaire sert à passer de mol/L à g/L ; elle ne change pas le classement en mol/L.'),
     ] } },
@@ -39,13 +39,13 @@ export const KSQ_ANA = [
       F('PbCl₂(s) ⇌ Pb²⁺ + Cl⁻ ; Ks = [Pb²⁺] × [Cl⁻]', 'L’équation n’est pas ajustée : la formule PbCl₂ contient deux ions chlorure.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('on écrit l’équation ajustée, puis le produit des concentrations des ions élevées à leurs coefficients, sans le solide', 'C’est la règle générale de l’expression de Ks pour un sel peu soluble.'),
-      F('on divise le produit des concentrations des ions par celle du solide', 'Le solide n’apparaît pas dans l’expression de Ks.'),
-      F('on multiplie chaque concentration par son coefficient stœchiométrique', 'Le coefficient est un exposant, pas un facteur.'),
+      V('on écrit le produit des concentrations des ions élevées à leurs coefficients, sans le solide', 'C’est la règle générale de l’expression de Ks pour un sel peu soluble.'),
+      F('on divise le produit des concentrations des ions par celle du solide, comme pour tout équilibre', 'Le solide n’apparaît pas dans l’expression de Ks.'),
+      F('on multiplie chaque concentration par son coefficient stœchiométrique, sans mettre d’exposant', 'Le coefficient est un exposant, pas un facteur.'),
     ] } },
   { id: 'ksq-ana-equation-2', domaine: DOM, titre: 'Ks d’un phosphate',
     enonce: 'Le phosphate de calcium Ca₃(PO₄)₂ est un solide ionique peu soluble, formé d’ions Ca²⁺ et PO₄³⁻.', q: 'Quelle est l’expression de Ks associée à sa dissolution dans l’eau ?', options: [
-      F('Ks = [Ca²⁺] × [PO₄³⁻]', 'Cette écriture ignore les coefficients stœchiométriques de l’équation ajustée.'),
+      F('Ks = [Ca²⁺] × [PO₄³⁻] (sans exposants)', 'Cette écriture ignore les coefficients stœchiométriques de l’équation ajustée.'),
       F('Ks = [Ca²⁺]² × [PO₄³⁻]³', 'Les exposants sont inversés : 3 Ca²⁺ et 2 PO₄³⁻ pour un Ca₃(PO₄)₂.'),
       V('Ks = [Ca²⁺]³ × [PO₄³⁻]²', 'Ca₃(PO₄)₂(s) ⇌ 3 Ca²⁺ + 2 PO₄³⁻ : les coefficients 3 et 2 deviennent les exposants.'),
     ] },

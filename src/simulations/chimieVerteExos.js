@@ -16,9 +16,9 @@ export const CV_ANA = [
       F('les trois, car les masses molaires sont voisines', 'Ce qui compte, c’est la masse des sous-produits formés : sans sous-produit, aucun atome des réactifs n’est perdu.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('une addition a toujours un meilleur rendement', 'Le rendement se mesure en pesant le produit obtenu ; il n’est pas lié au type de réaction. On parle ici d’utilisation atomique, qui se lit sur l’équation.'),
-      V('une addition ne forme aucun sous-produit : tous les atomes des réactifs sont dans le produit voulu', 'Sans sous-produit, la masse du produit voulu est égale à celle des réactifs : UA = 100 %.'),
-      F('les petits sous-produits ne comptent pas dans l’utilisation atomique', 'Tout ce qui n’est pas le produit voulu compte comme perdu, même une petite molécule comme l’eau.'),
+      F('une addition a toujours un meilleur rendement, quelle que soit la réaction', 'Le rendement se mesure en pesant le produit obtenu ; il n’est pas lié au type de réaction. On parle ici d’utilisation atomique, qui se lit sur l’équation.'),
+      V('une addition ne forme aucun sous-produit : tous les atomes des réactifs sont dans le produit', 'Sans sous-produit, la masse du produit voulu est égale à celle des réactifs : UA = 100 %.'),
+      F('les petits sous-produits ne comptent pas dans le calcul de l’utilisation atomique', 'Tout ce qui n’est pas le produit voulu compte comme perdu, même une petite molécule comme l’eau.'),
     ] } },
   { id: 'cv-ana-lourd', schema: { type: 'cvSchema' }, domaine: DOM, titre: 'Un sous-produit plus lourd',
     enonce: 'Deux voies fournissent le même ester (M = 116 g/mol) à partir du même alcool, avec le même rendement. La voie 1 libère de l’eau (18 g/mol) comme seul sous-produit. La voie 2 libère un acide carboxylique de 88 g/mol. Tous les coefficients valent 1.', q: 'Si l’on remplace la voie 1 par la voie 2, que devient l’utilisation atomique ?', options: [
@@ -28,9 +28,9 @@ export const CV_ANA = [
       F('on ne peut pas répondre sans comparer les rendements', 'UA se calcule à partir de l’équation seule, sans rendement.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la masse de produit voulu est la même, mais la masse totale des réactifs est plus grande', 'UA = frac(M(produit)|Σ M(réactifs)) : le numérateur ne change pas, le dénominateur augmente.'),
-      F('le rendement est le même, donc l’utilisation atomique l’est aussi', 'Le rendement et l’utilisation atomique sont deux grandeurs différentes : l’égalité des rendements ne dit rien sur UA.'),
-      F('seule la nature du produit voulu compte dans l’utilisation atomique', 'La masse des réactifs, donc des sous-produits, compte aussi.'),
+      V('la masse de produit voulu est la même, mais la masse des réactifs est plus grande', 'UA = frac(M(produit)|Σ M(réactifs)) : le numérateur ne change pas, le dénominateur augmente.'),
+      F('le rendement est le même, donc l’utilisation atomique l’est forcément aussi', 'Le rendement et l’utilisation atomique sont deux grandeurs différentes : l’égalité des rendements ne dit rien sur UA.'),
+      F('seule la nature du produit voulu compte, pas celle des autres produits formés', 'La masse des réactifs, donc des sous-produits, compte aussi.'),
     ] } },
   { id: 'cv-ana-rend', schema: { type: 'cvSchema' }, domaine: DOM, titre: 'Améliorer le rendement',
     enonce: 'Un chimiste optimise la durée et la température d’une synthèse : son rendement passe de 60 % à 90 %, avec les mêmes réactifs et la même équation.', q: 'Que devient l’utilisation atomique de la réaction ?', options: [
@@ -40,7 +40,7 @@ export const CV_ANA = [
       F('elle devient égale à 90 %', 'UA et rendement sont deux grandeurs différentes.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('un meilleur rendement signifie moins de sous-produits dans l’équation', 'L’optimisation agit sur la quantité de produit obtenue, pas sur les sous-produits que l’équation impose.'),
+      F('un meilleur rendement signifie moins de sous-produits dans l’équation de la réaction', 'L’optimisation agit sur la quantité de produit obtenue, pas sur les sous-produits que l’équation impose.'),
       F('le rendement et l’utilisation atomique mesurent la même chose', 'Le rendement compare des masses pesées (obtenue et théorique) ; UA compare des masses molaires de l’équation.'),
       V('l’utilisation atomique se calcule avec l’équation ajustée, qui n’a pas changé', 'Mêmes réactifs, mêmes produits, mêmes coefficients : même UA.'),
     ] } },
@@ -58,24 +58,24 @@ export const CV_VAL = [
     ver: 'UA ne peut pas dépasser 100 % : le produit voulu est formé avec une partie des atomes des réactifs. La fraction est inversée : UA = frac(116,16|134,18) × 100 ≈ 86,6 %.',
     q2: 'Où est l’erreur de l’élève ?',
     options: [
-      V('le rapport est inversé : il faut diviser la masse molaire du produit par celle des réactifs', 'UA est la part de la masse des réactifs qui est dans le produit voulu : produit au numérateur, réactifs au dénominateur.'),
-      F('il faut ajouter au dénominateur la masse du catalyseur utilisé', 'Le catalyseur n’apparaît pas dans l’équation : il n’intervient pas dans UA.'),
-      F('il faut encore multiplier le résultat obtenu par le rendement', 'Le rendement n’intervient pas dans UA.'),
+      V('le rapport est inversé : produit au numérateur, réactifs au dénominateur', 'UA est la part de la masse des réactifs qui est dans le produit voulu : produit au numérateur, réactifs au dénominateur.'),
+      F('il faut ajouter au dénominateur la masse du catalyseur utilisé dans la synthèse', 'Le catalyseur n’apparaît pas dans l’équation : il n’intervient pas dans UA.'),
+      F('il faut encore multiplier le résultat obtenu par le rendement de la synthèse', 'Le rendement n’intervient pas dans UA.'),
     ] }),
   P({ id: 'cv-val-confusion', schema: { type: 'cvSchema' }, domaine: DOM, niveau: 2, titre: 'UA égale à 100 % parce que le rendement est de 100 %', plausible: false,
     enonce: 'Un élève affirme : « Ma synthèse d’ester par estérification directe (acide + alcool → ester + eau) a un rendement de 100 %, donc son utilisation atomique vaut 100 %. L’eau formée ne compte pas. »',
     reperes: [['Masse molaire de l’ester', '116 g/mol'], ['Masse molaire de l’eau', '18 g/mol'], ['Somme des masses molaires des réactifs', '134 g/mol']],
     estimation: { q: 'Quelle valeur d’utilisation atomique attend-on pour cette estérification, même si le rendement est de 100 % ?', aide: 'Comparez la masse du produit voulu à la masse de tous les réactifs : que devient la masse qui part dans l’eau ?', conclusion: 'L’élève annonce 100 % : l’attendu est de l’ordre de 90 %, car l’eau emporte une partie de la masse des réactifs. L’affirmation n’est pas plausible.', options: [
       V('de l’ordre de 90 % : l’eau emporte environ un huitième de la masse des réactifs', 'Environ 116 g/mol d’ester pour 134 g/mol de réactifs, soit environ 87 % : l’eau est perdue même avec un rendement de 100 %.'),
-      F('exactement 100 %, car un rendement de 100 % veut dire « rien de perdu »', 'Le rendement parle de la quantité de produit réellement obtenue ; il ne dit rien des atomes que l’équation envoie dans les sous-produits.'),
+      F('exactement 100 %, car un rendement de 100 % veut dire « rien de perdu » dans la synthèse', 'Le rendement parle de la quantité de produit réellement obtenue ; il ne dit rien des atomes que l’équation envoie dans les sous-produits.'),
       F('de l’ordre de 50 %', 'Seule la masse de l’eau (18 g/mol sur 134 g/mol) est perdue : l’ordre de grandeur est bien plus proche de 90 % que de 50 %.'),
     ] },
     ver: 'L’eau est un sous-produit imposé par l’équation : même avec un rendement de 100 %, ses atomes ne sont pas dans l’ester, donc UA < 100 % (≈ 87 % ici). UA et rendement sont deux grandeurs distinctes.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      F('il pense que l’eau est inoffensive, donc qu’elle ne compte pas du tout', 'UA compte tous les atomes des réactifs, même ceux d’un sous-produit sans danger.'),
+      F('il pense que l’eau est inoffensive, donc qu’elle ne compte pas du tout dans le calcul', 'UA compte tous les atomes des réactifs, même ceux d’un sous-produit sans danger.'),
       V('il confond utilisation atomique (lue sur l’équation) et rendement (mesuré en pesant)', 'Avec un rendement de 100 %, l’eau est quand même formée : ses atomes sont perdus pour l’ester.'),
-      F('il pense qu’un rendement de 100 % est impossible à atteindre en pratique', 'Un rendement de 100 % est possible : l’erreur vient de l’autre grandeur.'),
+      F('il pense qu’un rendement de 100 % est impossible à atteindre en pratique, quelle que soit la réaction', 'Un rendement de 100 % est possible : l’erreur vient de l’autre grandeur.'),
     ] }),
 ];
 

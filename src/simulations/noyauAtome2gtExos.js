@@ -29,9 +29,9 @@ export const NOY2GT_ANA = [
       F('c’est un noyau de carbone 12, rien n’a changé', 'On oublie que le nombre de nucléons a augmenté : le noyau n’est plus du carbone 12.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('c’est le nombre de protons qui donne l’élément, et il n’a pas changé', 'Z, le nombre de protons, identifie l’élément : Z = 6 pour le carbone.'),
-      F('c’est le nombre de nucléons qui donne l’élément', 'Des noyaux d’éléments différents peuvent avoir le même nombre de nucléons.'),
-      F('c’est le nombre de neutrons qui donne l’élément', 'Le nombre de neutrons ne donne pas l’élément : seul le nombre de protons le donne.'),
+      V('c’est le nombre de protons qui donne l’élément : il n’a pas changé', 'Z, le nombre de protons, identifie l’élément : Z = 6 pour le carbone.'),
+      F('c’est le nombre de nucléons qui donne l’élément chimique', 'Des noyaux d’éléments différents peuvent avoir le même nombre de nucléons.'),
+      F('c’est le nombre de neutrons qui donne l’élément chimique', 'Le nombre de neutrons ne donne pas l’élément : seul le nombre de protons le donne.'),
     ] } },
 ];
 
@@ -41,7 +41,7 @@ export const NOY2GT_VAL = [
     enonce: 'Un élève écrit : « le noyau d’un atome mesure environ 10⁻¹⁰ m ».',
     reperes: [['Taille d’un atome', 'de l’ordre du dixième de nanomètre']],
     estimation: { q: 'Le noyau est au centre de l’atome, et beaucoup plus petit que lui. Quel ordre de grandeur attend-on pour sa taille ?', aide: 'Comparez avec la taille de l’atome : le noyau est-il plus grand, aussi grand ou beaucoup plus petit ?', conclusion: 'Le noyau est beaucoup plus petit que l’atome : 10⁻¹⁰ m est la taille de l’atome entier, l’affirmation de l’élève n’est pas plausible.', options: [
-      V('beaucoup plus petit que 10⁻¹⁰ m : environ 10⁻¹⁵ m', 'Le noyau est environ 100 000 fois plus petit que l’atome.'),
+      V('bien plus petit que 10⁻¹⁰ m : environ 10⁻¹⁵ m', 'Le noyau est environ 100 000 fois plus petit que l’atome.'),
       F('la même taille que l’atome : 10⁻¹⁰ m', 'Le noyau n’occupe qu’une toute petite partie du centre de l’atome.'),
       F('plus grand que l’atome : 10⁻⁸ m', 'Le noyau est contenu dans l’atome : il ne peut pas être plus grand que lui.'),
     ] },
@@ -72,7 +72,7 @@ export const NOY2GT_VAL = [
     reperes: [['Vocabulaire', 'les nucléons sont les protons et les neutrons']],
     estimation: { q: 'Le noyau contient 23 nucléons, dont 11 protons. Combien de neutrons attend-on, à peu près ?', aide: 'Les neutrons sont des nucléons : ils sont comptés parmi les 23.', conclusion: 'Il y a moins de neutrons que de nucléons : 34 neutrons est impossible, l’affirmation de l’élève n’est pas plausible.', options: [
       V('moins que 23 : ce qui reste quand on retire les protons', 'Les neutrons font partie des 23 nucléons : il y en a forcément moins de 23.'),
-      F('plus que 23 : on additionne protons et nucléons', 'Les protons sont déjà comptés parmi les nucléons : on ne les ajoute pas.'),
+      F('plus que 23 : on additionne les protons aux nucléons du noyau', 'Les protons sont déjà comptés parmi les nucléons : on ne les ajoute pas.'),
       F('autant que de protons, soit 11', 'Rien n’impose qu’il y ait autant de neutrons que de protons.'),
     ] },
     ver: 'Les neutrons sont les nucléons qui ne sont pas des protons : 23 − 11 = 12. Un noyau ne peut pas avoir plus de neutrons que de nucléons (34 est plus grand que 23).',
@@ -101,8 +101,8 @@ export const NOY2GT_VAL = [
     enonce: 'L’oxygène s’écrit ¹⁶₈O. Un élève estime la masse d’un atome : « 16 × 1,67 × 10⁻²⁷ kg ≈ 2,7 × 10⁻²⁶ kg ».',
     reperes: [['Pour comparer', 'un atome d’oxygène possède 8 électrons']],
     estimation: { q: 'Un nucléon pèse de l’ordre de 10⁻²⁷ kg. Quel ordre de grandeur attend-on pour la masse d’un atome qui en contient 16 ?', aide: 'Les électrons sont très légers : la masse de l’atome est surtout celle de ses nucléons.', conclusion: 'On attend une masse de l’ordre de 10⁻²⁶ kg : le résultat de l’élève est plausible.', options: [
-      V('de l’ordre de 10⁻²⁶ kg, une quinzaine de fois celle d’un nucléon', '16 nucléons de 10⁻²⁷ kg font environ 16 × 10⁻²⁷, soit de l’ordre de 10⁻²⁶ kg.'),
-      F('de l’ordre de 10⁻²⁷ kg, celle d’un seul nucléon', 'On oublie que l’atome contient 16 nucléons, pas un seul.'),
+      V('de l’ordre de 10⁻²⁶ kg, environ quinze fois celle d’un nucléon', '16 nucléons de 10⁻²⁷ kg font environ 16 × 10⁻²⁷, soit de l’ordre de 10⁻²⁶ kg.'),
+      F('de l’ordre de 10⁻²⁷ kg, celle d’un seul nucléon de l’atome', 'On oublie que l’atome contient 16 nucléons, pas un seul.'),
       F('de l’ordre de 10⁻³⁰ kg, celle d’un électron', 'On prend la masse d’un électron : l’atome est surtout fait de nucléons, bien plus lourds.'),
     ] },
     ver: '16 × 1,67 = 26,7 : 26,7 × 10⁻²⁷ kg = 2,7 × 10⁻²⁶ kg. Les électrons ajoutent moins de 0,1 % : l’estimation est vraisemblable.',

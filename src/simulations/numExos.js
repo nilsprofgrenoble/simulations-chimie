@@ -30,7 +30,7 @@ export const NUM_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       V('le bruit reste plus petit que l’écart entre chaque niveau et le seuil', 'Chaque niveau est à 2 V du seuil, le bruit à moins de 1 V.'),
       F('un signal numérique n’est jamais affecté par le bruit', 'Erreur : il l’est, mais la décision à seuil le rend sans effet tant que le bruit reste faible.'),
-      F('le bruit est supprimé par le câble avant d’arriver au récepteur', 'Erreur : le bruit est bien présent à l’arrivée ; c’est le seuil qui l’élimine.'),
+      F('le bruit est toujours supprimé par le câble avant d’arriver au récepteur', 'Erreur : le bruit est bien présent à l’arrivée ; c’est le seuil qui l’élimine.'),
     ] } },
   { id: 'num-ana-retard', schema: { type: 'numSchema', type2: 'retard' }, domaine: DOM, titre: 'Un câble deux fois plus long',
     enonce: 'On envoie une impulsion dans un câble ; elle arrive avec un retard τ. On refait l’expérience avec un câble de même type, mais deux fois plus long.', q: 'Que deviennent le retard et la célérité de l’impulsion ?', options: [
@@ -40,9 +40,9 @@ export const NUM_ANA = [
       V('le retard est doublé, la célérité est inchangée', 'τ = frac(d|v) : avec d doublé et v constante, τ est doublé.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la célérité est fixée par le câble (même type), et τ = frac(d|v) est proportionnel à d', 'd doublé, v inchangée : τ doublé.'),
-      F('un câble plus long ralentit l’impulsion, donc v diminue', 'Erreur : la célérité est une propriété du milieu, indépendante de la longueur parcourue.'),
-      F('le retard ne dépend pas de la distance parcourue', 'Erreur : plus le trajet est long, plus l’impulsion met de temps.'),
+      V('la célérité est fixée par le câble, et τ = frac(d|v) est proportionnel à d', 'd doublé, v inchangée : τ doublé.'),
+      F('un câble plus long ralentit l’impulsion, donc v diminue avec la longueur', 'Erreur : la célérité est une propriété du milieu, indépendante de la longueur parcourue.'),
+      F('le retard ne dépend pas de la distance parcourue par le signal', 'Erreur : plus le trajet est long, plus l’impulsion met de temps.'),
     ] } },
 ];
 
@@ -67,7 +67,7 @@ export const NUM_VAL = [
     reperes: [['Célérité de la lumière dans le vide', '3,0×10⁸ m/s'], ['Célérité du son dans l’air', '≈ 340 m/s']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour la célérité d’un signal électrique dans un câble ?', aide: 'Un signal électrique se propage à une fraction notable de la vitesse de la lumière, jamais au-delà.', conclusion: 'La célérité annoncée (2,0×10⁸ m/s) correspond à l’ordre de grandeur attendu : elle est plausible.', options: [
       V('de l’ordre de 2×10⁸ m/s, les deux tiers de c environ', 'Dans un câble coaxial usuel, la célérité vaut environ 0,66 c.'),
-      F('de l’ordre de 340 m/s, comme le son dans l’air', 'Erreur : confondre signal électrique et onde sonore ; la célérité est un million de fois plus grande.'),
+      F('de l’ordre de 340 m/s, comme la vitesse du son dans l’air', 'Erreur : confondre signal électrique et onde sonore ; la célérité est un million de fois plus grande.'),
       F('supérieure à c, de l’ordre de 10⁹ m/s', 'Aucun signal ne se propage plus vite que c.'),
     ] },
     ver: 'τ = 0,75 µs = 0,75×10⁻⁶ s, d’où v = frac(150|0,75×10⁻⁶) = 2,0×10⁸ m/s, soit environ les deux tiers de c : valeur plausible pour un câble.',

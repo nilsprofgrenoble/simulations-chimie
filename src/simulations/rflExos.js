@@ -27,9 +27,9 @@ export const RFL_ANA = [
       V('il existe, avec r limité à environ 49°', 'Pour i = 90°, sin r = frac(1,00|1,33) : r atteint au plus la réfraction limite, environ 49°.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('de l’air vers l’eau, sin r = frac(sin i|1,33) reste inférieur à 1 : un rayon réfracté existe toujours', 'La lumière va vers un milieu plus réfringent.'),
-      F('quand i approche 90°, toute la lumière est réfléchie', 'Erreur : la réflexion totale n’existe que vers un milieu moins réfringent.'),
-      F('une eau calme se comporte comme un miroir pour l’incidence rasante', 'Erreur : une partie de la lumière est bien réfléchie, mais l’autre pénètre dans l’eau.'),
+      V('de l’air vers l’eau, sin r = frac(sin i|1,33) reste inférieur à 1 : le rayon réfracté existe', 'La lumière va vers un milieu plus réfringent.'),
+      F('quand i approche 90°, toute la lumière est réfléchie par la surface de l’eau', 'Erreur : la réflexion totale n’existe que vers un milieu moins réfringent.'),
+      F('une eau calme se comporte comme un miroir pour l’incidence rasante, quel que soit l’indice', 'Erreur : une partie de la lumière est bien réfléchie, mais l’autre pénètre dans l’eau.'),
     ] } },
   { id: 'rfl-ana-piege', schema: { type: 'rflSchema', type2: 'deux' }, domaine: DOM, titre: 'Qui piège le mieux la lumière ?',
     enonce: 'Trois blocs transparents, en eau (n = 1,33), en verre (n = 1,52) et en diamant (n = 2,42), sont chacun entourés d’air. De la lumière, à l’intérieur de chaque bloc, arrive sur la surface qui le sépare de l’air. On augmente l’angle d’incidence.', q: 'Pour quel bloc la lumière est-elle totalement réfléchie pour les plus petits angles d’incidence ?', options: [
@@ -40,8 +40,8 @@ export const RFL_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('sin(i lim) = frac(1,00|n) : plus n est grand, plus l’angle limite est petit', 'Pour l’eau 49°, le verre 41°, le diamant 25°.'),
-      F('plus un milieu est dense, plus il laisse passer la lumière', 'Erreur : confondre densité et indice ; la question porte sur la réflexion à l’interface.'),
-      F('l’angle limite est le même, 90°, pour tous les milieux', 'Erreur : 90° est l’angle d’incidence maximal, pas l’angle limite.'),
+      F('plus un milieu est dense, plus il laisse passer la lumière sans la réfléchir', 'Erreur : confondre densité et indice ; la question porte sur la réflexion à l’interface.'),
+      F('l’angle limite est le même, 90°, pour tous les milieux transparents', 'Erreur : 90° est l’angle d’incidence maximal, pas l’angle limite.'),
     ] } },
 ];
 
@@ -51,8 +51,8 @@ export const RFL_VAL = [
     reperes: [['Eau vue de l’air', 'on voit toujours le fond d’une piscine, même sous incidence rasante']],
     estimation: { q: 'Quel angle limite attend-on pour de la lumière qui passe de l’air dans l’eau ?', aide: 'Y a-t-il des angles d’incidence pour lesquels aucun rayon ne pénètre dans l’eau ?', conclusion: 'Pour de l’air vers l’eau, aucun angle limite n’existe : la conclusion « réflexion totale dans l’eau » n’est pas plausible.', options: [
       V('aucun : de l’air vers l’eau, un rayon réfracté existe toujours', 'Le rayon va vers un milieu plus réfringent : la réflexion totale ne peut pas se produire.'),
-      F('environ 49°, comme pour la lumière qui sort de l’eau', 'Erreur : reprendre la valeur de l’eau vers l’air, qui correspond au sens inverse.'),
-      F('environ 90°, pour que la lumière rase la surface', 'Erreur : confondre incidence rasante et angle limite.'),
+      F('environ 49°, comme pour la lumière qui sort de l’eau vers l’air', 'Erreur : reprendre la valeur de l’eau vers l’air, qui correspond au sens inverse.'),
+      F('environ 90°, pour que la lumière rase la surface de séparation', 'Erreur : confondre incidence rasante et angle limite.'),
     ] },
     ver: 'De l’air vers l’eau, la lumière va vers un milieu plus réfringent : sin r = frac(sin i|1,33) reste inférieur à 1 et un rayon réfracté existe toujours. Il n’y a pas d’angle limite d’incidence, donc pas de réflexion totale ; l’erreur de la calculatrice le montre, car arcsin n’existe pas pour une valeur supérieure à 1.',
     q2: 'Quelle est l’erreur de l’élève ?',

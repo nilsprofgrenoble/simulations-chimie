@@ -16,9 +16,9 @@ export const GAB_ANA = [
       F('trois raies, dont une à 0 Hz', 'Une raie à 0 Hz n’existe que s’il y a une composante continue, ce qui n’est pas le cas ici.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('chaque sinusoïde apporte une raie à sa propre fréquence, et il n’y a pas de composante continue', 'Un spectre représente chaque sinusoïde du signal par une raie placée à sa fréquence.'),
-      F('les fréquences s’additionnent : on obtient une seule raie à 3,2 kHz', 'Erreur : additionner les fréquences. Ce sont les signaux qui s’additionnent, chacun gardant sa fréquence.'),
-      F('un spectre ne montre que la sinusoïde de plus basse fréquence', 'Erreur : ne retenir que la plus basse fréquence. Toutes les sinusoïdes présentes apparaissent sur le spectre.'),
+      V('chaque sinusoïde apporte une raie à sa fréquence, et il n’y a pas de composante continue', 'Un spectre représente chaque sinusoïde du signal par une raie placée à sa fréquence.'),
+      F('les fréquences s’additionnent : on obtient une seule raie à 3,2 kHz, somme des deux fréquences', 'Erreur : additionner les fréquences. Ce sont les signaux qui s’additionnent, chacun gardant sa fréquence.'),
+      F('un spectre ne montre que la sinusoïde de plus basse fréquence, les autres sont masquées', 'Erreur : ne retenir que la plus basse fréquence. Toutes les sinusoïdes présentes apparaissent sur le spectre.'),
     ] } },
   { id: 'gab-ana-continu', domaine: DOM, titre: 'La composante continue dans le spectre',
     enonce: 'Un signal oscille autour d’une valeur moyenne de 2 V : on lui a ajouté une tension continue de 2 V.', q: 'Comment cette composante continue apparaît-elle dans le spectre ?', options: [
@@ -28,9 +28,9 @@ export const GAB_ANA = [
       F('par une raie à 2 Hz, car la valeur moyenne est 2 V', 'La position d’une raie est une fréquence ; la valeur de 2 V donne sa hauteur, pas sa position.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('une tension constante ne varie pas : sa fréquence est nulle, d’où une raie à 0 Hz, dont la hauteur est la valeur moyenne', 'La composante continue est la raie à 0 Hz.'),
-      F('la valeur de 2 V est une fréquence : la raie est à 2 Hz', 'Erreur : confondre abscisse et hauteur. La fréquence se lit sur l’axe horizontal, la tension (hauteur) sur l’axe vertical.'),
-      F('un spectre ne représente que des signaux qui oscillent : une tension constante n’y figure pas', 'Erreur : oublier la composante continue. Elle est bien présente sur le spectre, à 0 Hz.'),
+      V('une tension constante ne varie pas : sa fréquence est nulle, d’où une raie à 0 Hz de hauteur égale à la moyenne', 'La composante continue est la raie à 0 Hz.'),
+      F('la valeur de 2 V est une fréquence : la raie est à 2 Hz, de hauteur nulle', 'Erreur : confondre abscisse et hauteur. La fréquence se lit sur l’axe horizontal, la tension (hauteur) sur l’axe vertical.'),
+      F('un spectre ne représente que des signaux qui oscillent : une tension constante n’y figure donc pas du tout, faute de fréquence', 'Erreur : oublier la composante continue. Elle est bien présente sur le spectre, à 0 Hz.'),
     ] } },
   { id: 'gab-ana-type', domaine: DOM, titre: 'Choisir le type de filtre',
     enonce: 'Un capteur donne une sinusoïde utile de fréquence 2 kHz. Un parasite à 50 Hz, venant du secteur, s’ajoute au signal. On veut garder la raie utile et supprimer le parasite.', q: 'Quel type de filtre faut-il utiliser ?', options: [
@@ -40,9 +40,9 @@ export const GAB_ANA = [
       F('un passe-bande centré sur 50 Hz', 'Il garderait le parasite et supprimerait la raie utile.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le parasite (50 Hz) est plus bas en fréquence que la raie utile (2 kHz) : il faut supprimer les basses fréquences et garder les hautes', 'Un passe-haut transmet les fréquences au-dessus de sa coupure, par exemple 500 Hz.'),
-      F('ce sont les basses fréquences qu’on veut garder : un passe-bas convient', 'Erreur : inverser les rôles. Le parasite est la basse fréquence ; un passe-bas le garderait et supprimerait la raie utile de 2 kHz.'),
-      F('pour supprimer une fréquence, on centre le filtre sur cette fréquence', 'Erreur : confondre « centré sur » et « autour de ». Centrer un passe-bande sur 50 Hz garderait justement le parasite.'),
+      V('le parasite (50 Hz) est plus bas que la raie utile (2 kHz) : on supprime les basses fréquences, on garde les hautes', 'Un passe-haut transmet les fréquences au-dessus de sa coupure, par exemple 500 Hz.'),
+      F('ce sont les basses fréquences qu’on veut garder : un passe-bas convient, il laisse passer les plus basses', 'Erreur : inverser les rôles. Le parasite est la basse fréquence ; un passe-bas le garderait et supprimerait la raie utile de 2 kHz.'),
+      F('pour supprimer une fréquence, on centre le filtre sur cette fréquence, quel que soit son type', 'Erreur : confondre « centré sur » et « autour de ». Centrer un passe-bande sur 50 Hz garderait justement le parasite.'),
     ] } },
   { id: 'gab-ana-cascade', domaine: DOM, titre: 'Associer deux filtres en cascade',
     enonce: 'À un filtre passe-haut de fréquence de coupure 200 Hz, on ajoute à la suite un filtre passe-bas de fréquence de coupure 5 kHz.', q: 'Quel filtre obtient-on ?', options: [
@@ -52,9 +52,9 @@ export const GAB_ANA = [
       F('un passe-haut de fréquence de coupure 200 Hz', 'Le passe-bas supprime aussi les hautes fréquences : ce n’est pas un passe-haut.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('chaque filtre supprime une zone : le passe-haut les fréquences inférieures à 200 Hz, le passe-bas celles supérieures à 5 kHz ; il reste la bande entre les deux', 'Les deux filtres agissent l’un après l’autre : le signal doit passer dans les deux.'),
-      F('deux filtres qui coupent chacun une zone coupent la zone située entre les deux', 'Erreur : confondre passe-bande et coupe-bande. Ici ce sont les zones hors de la bande qui sont coupées.'),
-      F('seul le dernier filtre agit : on obtient un passe-bas', 'Erreur : croire que le second filtre annule le premier. Le signal traverse les deux : les effets se cumulent.'),
+      V('le passe-haut supprime les fréquences inférieures à 200 Hz, le passe-bas celles supérieures à 5 kHz : il reste la bande entre les deux', 'Les deux filtres agissent l’un après l’autre : le signal doit passer dans les deux.'),
+      F('deux filtres qui coupent chacun une zone coupent la zone située entre les deux, donc il ne reste que les bords', 'Erreur : confondre passe-bande et coupe-bande. Ici ce sont les zones hors de la bande qui sont coupées.'),
+      F('seul le dernier filtre agit : on obtient un passe-bas, le passe-haut placé avant étant inutile', 'Erreur : croire que le second filtre annule le premier. Le signal traverse les deux : les effets se cumulent.'),
     ] } },
 ];
 
@@ -71,7 +71,7 @@ export const GAB_VAL = [
     q2: 'Quel raisonnement justifie ce résultat ?',
     options: [
       V('les deux filtres agissent l’un après l’autre : A = 0,80 × 0,50 = 0,40', 'Le signal traverse les deux filtres : les facteurs se multiplient. Chaque filtre multiplie l’amplitude par son facteur : le résultat est plus petit que chacun des deux.'),
-      F('on retient le plus petit des deux facteurs : A = 0,50', 'Erreur : ignorer l’autre filtre. Les deux agissent successivement, le premier atténue aussi.'),
+      F('on retient le plus petit des deux facteurs de la chaîne de filtres : A = 0,50', 'Erreur : ignorer l’autre filtre. Les deux agissent successivement, le premier atténue aussi.'),
       F('on additionne les facteurs : A = 1,30, le passe-bande amplifie', 'Erreur : additionner. Un filtre passif n’amplifie jamais : A ≤ 1.'),
     ] }),
   P({ id: 'gab-val-gabarit', domaine: DOM, niveau: 2, titre: 'Un gabarit trop exigeant', plausible: false,
@@ -79,7 +79,7 @@ export const GAB_VAL = [
     reperes: [['Hypothèse', 'filtre RC passif du premier ordre : A diminue progressivement autour de fc']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour A à 1,2 kHz avec fc = 1 kHz ?', aide: 'La fréquence de 1,2 kHz est à peine au-dessus de fc : la courbe a-t-elle déjà beaucoup chuté ?', conclusion: 'À 1,2 kHz, A reste de l’ordre de 0,6, bien au-dessus de 0,1 : le parasite n’est pas assez atténué, l’affirmation n’est pas plausible.', options: [
       V('de l’ordre de 0,6 : on est à peine au-dessus de fc', 'Un filtre du premier ordre atténue progressivement : juste au-dessus de fc, A est encore voisin de 0,7.'),
-      F('inférieur à 0,1 : le parasite est supprimé', 'Il faut se placer environ 10 fois au-dessus de fc pour atteindre A ≈ 0,1 avec un filtre du premier ordre.'),
+      F('inférieur à 0,1 : le parasite est entièrement supprimé par le filtre', 'Il faut se placer environ 10 fois au-dessus de fc pour atteindre A ≈ 0,1 avec un filtre du premier ordre.'),
       F('nul : au-delà de fc, plus rien ne passe', 'Erreur : croire à une coupure brutale. La courbe A(f) d’un tel filtre décroît progressivement.'),
     ] },
     ver: 'Avec un filtre du premier ordre, A diminue lentement autour de fc : à 800 Hz A ≈ 0,78 (< 0,9) et à 1,2 kHz A ≈ 0,64 (> 0,1). Il faut des fréquences beaucoup plus éloignées (facteur 20 environ), ou un filtre d’ordre supérieur.',

@@ -23,10 +23,10 @@ export const RAY_ANA = [
     ] } },
   { id: 'ray-ana-stefan', schema: { type: 'rayCourbe', type2: 'courbe' }, domaine: DOM, titre: 'Puissance rayonnée par deux plaques',
     enonce: 'Deux plaques identiques (même surface, même émissivité) sont portées l’une à 400 K, l’autre à 800 K : la température est deux fois plus grande.', q: 'Par quel facteur la puissance rayonnée est-elle multipliée en passant de la première plaque à la seconde ?', options: [
-      V('par 16', '𝒫 = ε σ S T⁴ : quand T double, 𝒫 est multipliée par 2⁴ = 16.'),
-      F('par 2 environ', 'Erreur : croire 𝒫 proportionnelle à T, parce que la température double.'),
-      F('par 4 environ', 'Erreur : prendre 𝒫 proportionnelle à T² (confusion avec une surface ou une énergie cinétique).'),
-      F('par 8 environ', 'Erreur : prendre 𝒫 proportionnelle à T³.'),
+      V('par 16 environ', '𝒫 = ε σ S T⁴ : quand T double, 𝒫 est multipliée par 2⁴ = 16.'),
+      F('par 2 à peu près', 'Erreur : croire 𝒫 proportionnelle à T, parce que la température double.'),
+      F('par 4 à peu près', 'Erreur : prendre 𝒫 proportionnelle à T² (confusion avec une surface ou une énergie cinétique).'),
+      F('par 8 à peu près', 'Erreur : prendre 𝒫 proportionnelle à T³.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('𝒫 est proportionnelle à T⁴ (puissance quatrième de la température)', 'Loi de Stefan : 𝒫 = ε σ S T⁴.'),
@@ -41,9 +41,9 @@ export const RAY_ANA = [
       V('même λmax ; la plaque noire rayonne une puissance plus grande', 'λmax = frac(B|T) est la même ; à T égale, 𝒫 = ε σ S T⁴ est proportionnelle à ε.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('λmax ne dépend que de T ; la puissance dépend aussi de l’émissivité, plus grande pour la plaque noire', 'Wien fixe λmax avec T seule ; Stefan fait intervenir ε.'),
-      F('une plaque qui brille réfléchit beaucoup, donc elle émet beaucoup', 'Erreur : une surface brillante réfléchit la lumière reçue ; son émissivité est faible, donc elle émet peu.'),
-      F('à même température, deux corps émettent exactement la même chose', 'Erreur : la température ne suffit pas, l’état de surface (émissivité) compte pour la puissance émise.'),
+      V('λmax ne dépend que de T ; la puissance dépend aussi de l’émissivité, plus grande pour le noir', 'Wien fixe λmax avec T seule ; Stefan fait intervenir ε.'),
+      F('une plaque qui brille réfléchit beaucoup, donc elle émet aussi beaucoup de rayonnement thermique', 'Erreur : une surface brillante réfléchit la lumière reçue ; son émissivité est faible, donc elle émet peu.'),
+      F('à même température, deux corps émettent exactement la même chose, quelle que soit leur surface', 'Erreur : la température ne suffit pas, l’état de surface (émissivité) compte pour la puissance émise.'),
     ] } },
 ];
 
@@ -53,8 +53,8 @@ export const RAY_VAL = [
     reperes: [['Limites du visible', '0,4 µm à 0,8 µm'], ['Surface du Soleil', '≈ 5 800 K ; maximum d’émission vers 0,5 µm']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour λmax d’une plaque à quelques centaines de degrés ?', aide: 'Estimez avec des nombres ronds : 3×10⁻³ m·K divisé par une température de quelques centaines de kelvins.', conclusion: 'Le résultat annoncé (23 µm) est plus de trois fois supérieur à l’ordre de grandeur attendu (quelques µm) : il n’est pas plausible.', options: [
       V('de l’ordre de quelques µm (7 µm), dans l’infrarouge', 'Environ 3×10⁻³ divisé par 4×10² donne environ 7×10⁻⁶ m.'),
-      F('de l’ordre de 0,5 µm, dans le visible', 'Ce maximum correspond à un corps à plus de 5 000 K, comme le Soleil : une plaque à 127 °C est bien plus froide.'),
-      F('de l’ordre de 2 mm, dans les micro-ondes', 'Un tel maximum correspond à un corps proche du zéro absolu (quelques kelvins), pas à une plaque chaude.'),
+      F('de l’ordre de 0,5 µm, dans le visible, comme le Soleil', 'Ce maximum correspond à un corps à plus de 5 000 K, comme le Soleil : une plaque à 127 °C est bien plus froide.'),
+      F('de l’ordre de 2 mm, dans les micro-ondes, comme un four', 'Un tel maximum correspond à un corps proche du zéro absolu (quelques kelvins), pas à une plaque chaude.'),
     ] },
     ver: 'La loi de Wien demande T en kelvins : T = 127 + 273 = 400 K, donc λmax = frac(2,898×10⁻³|400) = 7,2×10⁻⁶ m = 7,2 µm. Le résultat de l’élève est plus de trois fois trop grand.',
     q2: 'Quelle est l’erreur de l’élève ?',
@@ -67,16 +67,16 @@ export const RAY_VAL = [
     enonce: 'La température d’un four électrique passe de 500 K à 1 000 K. Un élève annonce : « la puissance qu’il rayonne est multipliée par 16 ».',
     reperes: [['Rayonnement d’un corps chaud', 'très sensible à la température'], ['Surface et émissivité du four', 'inchangées']],
     estimation: { q: 'Par quel facteur attendez-vous que la puissance rayonnée soit multipliée quand T double ?', aide: 'Pensez à la loi de Stefan : comment 𝒫 dépend-elle de T ?', conclusion: 'Le facteur annoncé (16) correspond à l’ordre de grandeur attendu : il est plausible.', options: [
-      V('par un facteur de l’ordre de 10 à 20, bien plus que 2', 'La puissance rayonnée croît beaucoup plus vite que la température : 2⁴ = 16.'),
-      F('par 2 environ, comme la température', 'Erreur : croire 𝒫 proportionnelle à T.'),
-      F('par 4 environ', 'Erreur : prendre 𝒫 proportionnelle à T².'),
+      V('par un facteur de l’ordre de 10 à 20, bien plus que 2 ou 4', 'La puissance rayonnée croît beaucoup plus vite que la température : 2⁴ = 16.'),
+      F('par 2 environ, car la puissance varie comme la température', 'Erreur : croire 𝒫 proportionnelle à T.'),
+      F('par 4 environ, car la puissance varie comme le carré de T', 'Erreur : prendre 𝒫 proportionnelle à T².'),
     ] },
     ver: 'D’après la loi de Stefan, 𝒫 = ε σ S T⁴ : quand T double, 𝒫 est multipliée par 2⁴ = 16. L’affirmation est correcte.',
     q2: 'Quel raisonnement est correct ?',
     options: [
-      V('plausible : 𝒫 varie comme T⁴, et 2⁴ = 16', 'C’est la loi de Stefan : 𝒫 = ε σ S T⁴.'),
+      V('plausible : 𝒫 varie comme T⁴, et 2⁴ = 16, soit environ 16 fois plus', 'C’est la loi de Stefan : 𝒫 = ε σ S T⁴.'),
       F('trop grand : 𝒫 devrait être multipliée par 2, comme T', 'Erreur : 𝒫 n’est pas proportionnelle à T.'),
-      F('trop grand : 𝒫 devrait être multipliée par 8, car 𝒫 varie comme T³', 'Erreur : l’exposant est 4 dans la loi de Stefan, pas 3.'),
+      F('trop grand : 𝒫 devrait être multipliée par 8 seulement, car 𝒫 varie comme T³', 'Erreur : l’exposant est 4 dans la loi de Stefan, pas 3.'),
     ] }),
 ];
 

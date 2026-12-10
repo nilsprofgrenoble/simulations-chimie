@@ -16,9 +16,9 @@ export const IND_ANA = [
       F('pour l’incidence faible, car i et r sont alors presque égaux et leurs erreurs se compensent', 'Erreur : croire que les erreurs se compensent. Elles sont indépendantes : elles se composent quadratiquement.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('une même erreur sur un angle modifie moins le sinus, en valeur relative, quand l’angle est grand', 'u(n)/n est de l’ordre de √((frac(u(i)|tan i))² + (frac(u(r)|tan r))²).'),
-      F('le rapporteur est plus précis pour les grands angles', 'Erreur : la précision de lecture est la même sur toute la graduation.'),
-      F('les erreurs sur i et sur r s’annulent dans le rapport des sinus', 'Erreur : elles ne s’annulent pas ; leurs effets s’ajoutent quadratiquement.'),
+      V('une même erreur d’angle change moins le sinus, en valeur relative, quand l’angle est grand', 'u(n)/n est de l’ordre de √((frac(u(i)|tan i))² + (frac(u(r)|tan r))²).'),
+      F('le rapporteur est plus précis pour les grands angles, car ses graduations y sont plus fines', 'Erreur : la précision de lecture est la même sur toute la graduation.'),
+      F('les erreurs sur i et sur r s’annulent dans le rapport des sinus, quel que soit l’angle', 'Erreur : elles ne s’annulent pas ; leurs effets s’ajoutent quadratiquement.'),
     ] } },
   { id: 'ind-ana-demi', schema: { type: 'indSchema', type2: 'lecture' }, domaine: DOM, titre: 'Un rapporteur plus fin',
     enonce: 'On lit un angle sur un rapporteur gradué au degré, en estimant la valeur à une demi-graduation près (loi rectangulaire, incertitude de type B). On remplace ce rapporteur par un autre, gradué au demi-degré, lu de la même façon.', q: 'Comment évolue l’incertitude-type de lecture sur un angle ?', options: [
@@ -29,8 +29,8 @@ export const IND_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('u est proportionnelle à la demi-graduation a : u = frac(a|√3), et a est divisée par 2', 'La loi rectangulaire fixe seulement le facteur √3.'),
-      F('u est proportionnelle au carré de la graduation', 'Erreur : mettre un carré qui n’existe pas dans ce modèle.'),
-      F('plus il y a de graduations, plus l’opérateur se trompe', 'Erreur : une graduation plus fine réduit l’incertitude de lecture.'),
+      F('u est proportionnelle au carré de la graduation, donc elle est divisée par 4', 'Erreur : mettre un carré qui n’existe pas dans ce modèle.'),
+      F('plus il y a de graduations, plus l’opérateur se trompe en lisant l’angle', 'Erreur : une graduation plus fine réduit l’incertitude de lecture.'),
     ] } },
   { id: 'ind-ana-systematique', schema: { type: 'indSchema', type2: 'montage' }, domaine: DOM, titre: 'Un rapporteur mal placé',
     enonce: 'Par réfraction, on calcule n = frac(sin i|sin r) (air vers le milieu). Le rapporteur est posé avec un léger décalage : tous les angles d’incidence lus sont plus grands de 2° que les vrais, alors que les angles de réfraction sont lus correctement.', q: 'Quel est l’effet sur les valeurs de n calculées, quand on répète la mesure ?', options: [
@@ -40,9 +40,9 @@ export const IND_ANA = [
       V('elles sont toutes trop grandes, et la moyenne ne corrige pas l’erreur', 'sin i lu > sin i vrai à r correct : n calculé > n vrai à chaque mesure ; la moyenne garde ce biais.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’erreur est toujours dans le même sens : c’est une erreur systématique, qu’une moyenne ne réduit pas', 'Répéter la mesure réduit l’incertitude aléatoire, pas le biais.'),
-      F('l’erreur varie au hasard d’une mesure à l’autre, donc elle se moyenne', 'Erreur : une erreur aléatoire se moyenne, pas une erreur toujours dans le même sens.'),
-      F('une erreur sur un seul des deux angles n’a pas d’effet', 'Erreur : n dépend de sin i et de sin r ; toute erreur sur l’un se retrouve dans n.'),
+      V('l’erreur est toujours dans le même sens : erreur systématique, qu’une moyenne ne réduit pas', 'Répéter la mesure réduit l’incertitude aléatoire, pas le biais.'),
+      F('l’erreur varie au hasard d’une mesure à l’autre, donc elle se moyenne sur la série', 'Erreur : une erreur aléatoire se moyenne, pas une erreur toujours dans le même sens.'),
+      F('une erreur sur un seul des deux angles n’a pas d’effet sur le rapport des sinus', 'Erreur : n dépend de sin i et de sin r ; toute erreur sur l’un se retrouve dans n.'),
     ] } },
   { id: 'ind-ana-z', schema: { type: 'indSchema', type2: 'ecart' }, domaine: DOM, titre: 'Des mesures plus précises',
     enonce: 'Deux méthodes indépendantes donnent pour un même milieu les résultats n₁ ± u₁ et n₂ ± u₂, avec un écart |n₁ − n₂| donné. On refait les deux mesures avec un instrument deux fois plus précis : u₁ et u₂ sont divisées par 2, l’écart entre les valeurs mesurées reste le même.', q: 'Que devient le score z = frac(|n₁ − n₂||√(u₁² + u₂²)) ?', options: [
@@ -64,8 +64,8 @@ export const IND_VAL = [
     reperes: [['Indice de l’eau', '1,33'], ['Indice du verre', '≈ 1,5'], ['Indice de l’air', '1,00']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour l’indice d’un milieu transparent usuel ?', aide: 'Comparez avec les indices de l’air, de l’eau et du verre.', conclusion: 'Le résultat annoncé (0,74) est inférieur à l’indice de l’air : il n’est pas plausible.', options: [
       V('entre 1,3 et 1,6, donc supérieur à celui de l’air', 'La lumière est plus lente dans un milieu transparent que dans le vide : n > 1.'),
-      F('autour de 0,7, inférieur à celui de l’air', 'Erreur : n < 1 signifierait une lumière plus rapide que dans le vide.'),
-      F('autour de 10, bien supérieur à celui du verre', 'Les indices des milieux transparents usuels ne dépassent guère 2,5.'),
+      F('autour de 0,7, soit nettement inférieur à celui de l’air', 'Erreur : n < 1 signifierait une lumière plus rapide que dans le vide.'),
+      F('autour de 10, bien supérieur à celui du verre et de l’eau', 'Les indices des milieux transparents usuels ne dépassent guère 2,5.'),
     ] },
     ver: 'Dans un milieu transparent, l’indice est supérieur à 1 (celui de l’air) : un résultat de 0,74 est impossible. L’élève a inversé le rapport : n = frac(sin i|sin r) = frac(sin 60°|sin 40°) ≈ 1,35, le sinus de l’angle dans l’air étant au numérateur.',
     q2: 'Quelle est l’erreur de l’élève ?',
@@ -79,8 +79,8 @@ export const IND_VAL = [
     reperes: [['Rapporteur gradué au degré', 'précision de lecture de l’ordre du demi-degré'], ['Indices usuels', 'donnés à 2 ou 3 décimales']],
     estimation: { q: 'Quel ordre de grandeur d’incertitude relative attend-on sur n avec ce rapporteur ?', aide: 'Un demi-degré, c’est environ 0,009 rad, à comparer à la tangente de chaque angle (environ 1,2 et 0,6).', conclusion: 'L’incertitude annoncée (environ 1 % de n) correspond à l’ordre de grandeur attendu : elle est plausible.', options: [
       V('de l’ordre de 1 %, soit ±0,01 à ±0,02', 'Une demi-graduation de 0,5°, divisée par tan i et tan r, donne quelques millièmes pour chaque angle.'),
-      F('de l’ordre de 0,02 %, soit ±0,0003', 'Erreur : prendre pour incertitude le nombre de chiffres de la calculatrice.'),
-      F('de l’ordre de 10 %, soit ±0,15', 'Ce serait dix fois plus que ce que donne une lecture à un demi-degré près.'),
+      F('de l’ordre de 0,02 %, soit ±0,0003 environ', 'Erreur : prendre pour incertitude le nombre de chiffres de la calculatrice.'),
+      F('de l’ordre de 10 %, soit ±0,15 environ', 'Ce serait dix fois plus que ce que donne une lecture à un demi-degré près.'),
     ] },
     ver: 'Hypothèses : incertitudes de lecture de type B (loi rectangulaire, demi-graduation 0,5°), indépendantes pour i et pour r. u(i) = u(r) ≈ 0,29° ≈ 0,0050 rad ; frac(u(n)|n) ≈ √((frac(0,0050|tan 50°))² + (frac(0,0050|tan 31°))²) ≈ 0,0094, donc u(n) ≈ 0,014. Le résultat annoncé est plausible.',
     q2: 'Quel raisonnement justifie cette incertitude ?',

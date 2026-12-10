@@ -12,37 +12,37 @@ export const PHM_ANA = [
     enonce: 'Une lampe bleue (450 nm) et une lampe verte (555 nm) envoient chacune un flux énergétique de 1 W sur deux surfaces identiques, à la même distance. On observe le mur de jour.', q: 'Que dire des éclairements des deux surfaces : lequel est le plus grand ?', options: [
       F('ils sont égaux, aussi bien énergétiques que lumineux, puisque les puissances sont égales', 'Erreur : oublier que l’œil n’a pas la même sensibilité à toutes les couleurs. Quelle grandeur en tient compte, l’énergétique ou la lumineuse ?'),
       F('l’éclairement lumineux est le même, mais l’éclairement énergétique est plus grand pour le vert', 'Erreur : inverser les deux grandeurs. Lequel dépend de la sensibilité de l’œil, et lequel seulement du flux et de la surface ?'),
-      V('même éclairement énergétique ; éclairement lumineux plus grand pour le vert', 'Eén = frac(φén|S) est le même. Elum = Eén × K × V(λ) est plus grand pour le vert, car V(555 nm) est très supérieure à V(450 nm).'),
-      F('l’éclairement lumineux est plus grand pour le bleu, car l’énergie d’un photon bleu est plus grande', 'Erreur : confondre énergie d’un photon et sensibilité de l’œil. Le flux lumineux dépend de V(λ), pas de l’énergie des photons.'),
+      V('même éclairement énergétique ; éclairement lumineux plus grand pour le vert, car V est plus grande', 'Eén = frac(φén|S) est le même. Elum = Eén × K × V(λ) est plus grand pour le vert, car V(555 nm) est très supérieure à V(450 nm).'),
+      F('l’éclairement lumineux est plus grand pour le bleu, car l’énergie d’un photon bleu est plus grande que celle d’un photon vert', 'Erreur : confondre énergie d’un photon et sensibilité de l’œil. Le flux lumineux dépend de V(λ), pas de l’énergie des photons.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('à flux énergétique égal, le flux lumineux dépend de V(λ), plus grande à 555 nm qu’à 450 nm', 'φlum = φén × K × V(λ) : la sensibilité de l’œil est maximale vers 555 nm de jour.'),
-      F('une lampe verte est toujours plus puissante qu’une lampe bleue', 'Erreur : ici, les deux flux énergétiques sont égaux (1 W).'),
-      F('l’œil mesure la puissance reçue, quelle que soit la couleur', 'Erreur : l’œil n’est pas un wattmètre ; sa sensibilité varie avec la longueur d’onde.'),
+      F('une lampe verte est toujours plus puissante qu’une lampe bleue, quel que soit son type', 'Erreur : ici, les deux flux énergétiques sont égaux (1 W).'),
+      F('l’œil mesure directement la puissance reçue, quelle que soit la couleur de la lumière', 'Erreur : l’œil n’est pas un wattmètre ; sa sensibilité varie avec la longueur d’onde.'),
     ] } },
   { id: 'phm-ana-surface', schema: { type: 'phmMur', type2: 'surfaces' }, domaine: DOM, titre: 'Un même faisceau sur une surface deux fois plus grande',
     enonce: 'Un faisceau de lumière monochromatique verte éclaire d’abord une surface S, puis une surface 2S, perpendiculaire au faisceau. Rien d’autre ne change.', q: 'Que deviennent les flux et les éclairements reçus ?', options: [
       F('les flux sont divisés par 2 et les éclairements sont divisés par 4', 'Erreur : croire que le flux reçu diminue quand la surface augmente. Le faisceau, lui, n’a pas changé.'),
-      F('les flux sont multipliés par 2 et les éclairements ne changent pas', 'Erreur : croire que le flux reçu suit la surface. D’où vient le flux ?'),
+      F('les flux sont multipliés par 2 et les éclairements ne changent pas, puisque le faisceau est le même', 'Erreur : croire que le flux reçu suit la surface. D’où vient le flux ?'),
       F('les flux ne changent pas et les éclairements non plus', 'Erreur : oublier que l’éclairement est un flux rapporté à la surface.'),
-      V('flux inchangés ; éclairements divisés par 2', 'Les flux φén et φlum sont ceux du faisceau. Eén = frac(φén|S) et Elum = frac(φlum|S) sont divisés par 2 quand S double.'),
+      V('flux inchangés ; éclairements divisés par 2, car la surface double', 'Les flux φén et φlum sont ceux du faisceau. Eén = frac(φén|S) et Elum = frac(φlum|S) sont divisés par 2 quand S double.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le même flux est réparti sur une surface deux fois plus grande', 'Éclairement = frac(flux|surface) : la même lumière est étalée.'),
-      F('une surface plus grande reçoit plus de lumière', 'Erreur : ici, tout le faisceau arrivait déjà sur la petite surface ; agrandir la surface n’ajoute pas de lumière.'),
-      F('l’éclairement est proportionnel à la surface', 'Erreur : l’éclairement est inversement proportionnel à la surface, à flux donné.'),
+      V('le même flux est réparti sur une surface deux fois plus grande, donc moins éclairée', 'Éclairement = frac(flux|surface) : la même lumière est étalée.'),
+      F('une surface plus grande reçoit plus de lumière en tout, donc l’éclairement augmente', 'Erreur : ici, tout le faisceau arrivait déjà sur la petite surface ; agrandir la surface n’ajoute pas de lumière.'),
+      F('l’éclairement est proportionnel à la surface éclairée, donc il double dans ce cas', 'Erreur : l’éclairement est inversement proportionnel à la surface, à flux donné.'),
     ] } },
   { id: 'phm-ana-nuit', schema: { type: 'phmMur', type2: 'deux' }, domaine: DOM, titre: 'Deux lampes la nuit',
     enonce: 'La nuit, dans une pièce très peu éclairée, on passe d’une lampe rouge (650 nm) à une lampe verte (510 nm), de même puissance, sur la même surface. L’œil utilise alors les bâtonnets, dont la sensibilité est maximale vers 507 nm.', q: 'Comment change la luminosité perçue de la surface ?', options: [
       F('elle diminue : le rouge est la couleur la plus visible de jour comme de nuit', 'Erreur : croire que la sensibilité de l’œil est la même de jour et de nuit. Vers quelle longueur d’onde les bâtonnets sont-ils les plus sensibles ?'),
       F('elle ne change pas, puisque les puissances sont égales', 'Erreur : confondre puissance reçue et luminosité perçue. L’œil ne pèse pas toutes les couleurs pareil.'),
-      V('elle augmente', 'V′(λ) est bien plus grande à 510 nm qu’à 650 nm.'),
+      V('elle augmente : la lampe verte est proche du maximum des bâtonnets', 'V′(λ) est bien plus grande à 510 nm qu’à 650 nm.'),
       F('on ne la voit plus : les bâtonnets ne voient pas la lumière des lampes', 'Erreur : les bâtonnets sont bien les cellules de la vision de nuit, mais ils ne distinguent pas les couleurs.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('la sensibilité des bâtonnets est maximale vers 507 nm, bien plus faible à 650 nm', 'À 510 nm, V′ vaut environ 0,5 ; à 650 nm, elle est de l’ordre de 10⁻² : à puissance égale, la lampe verte paraît bien plus lumineuse.'),
-      F('le rouge est une couleur chaude, donc elle paraît plus intense', 'Erreur : une couleur « chaude » est une impression culturelle, sans lien avec la sensibilité de l’œil.'),
-      F('à puissance égale, toutes les couleurs paraissent également lumineuses', 'Erreur : la sensibilité de l’œil dépend de la longueur d’onde.'),
+      F('le rouge est une couleur chaude, donc elle paraît plus intense, même à faible éclairement', 'Erreur : une couleur « chaude » est une impression culturelle, sans lien avec la sensibilité de l’œil.'),
+      F('à puissance égale, toutes les couleurs paraissent également lumineuses à l’œil', 'Erreur : la sensibilité de l’œil dépend de la longueur d’onde.'),
     ] } },
 ];
 
@@ -73,9 +73,9 @@ export const PHM_VAL = [
     ver: 'L’éclairement est le flux divisé par la surface : Elum = frac(300 lm|0,50 m²) = 600 lux, valeur qui correspond à un bureau bien éclairé.',
     q2: 'Quel raisonnement est correct ?',
     options: [
-      V('plausible : Elum = frac(φlum|S) = 600 lux', 'L’éclairement est le flux rapporté à la surface ; 600 lux, c’est un bureau bien éclairé.'),
-      F('trop grand : il faut multiplier par S, ce qui donne 150 lux', 'Erreur : multiplier par S au lieu de diviser.'),
-      F('trop petit : il faut aussi multiplier par K = 683 lm/W', 'Erreur : le flux est déjà lumineux (en lm) ; K sert à passer des watts aux lumens.'),
+      V('plausible : Elum = frac(φlum|S) = 600 lux, valeur raisonnable pour une paroi', 'L’éclairement est le flux rapporté à la surface ; 600 lux, c’est un bureau bien éclairé.'),
+      F('trop grand : il faut multiplier par S, ce qui donne 150 lux pour cette paroi', 'Erreur : multiplier par S au lieu de diviser.'),
+      F('trop petit : il faut aussi multiplier par K = 683 lm/W pour la lumière verte du faisceau', 'Erreur : le flux est déjà lumineux (en lm) ; K sert à passer des watts aux lumens.'),
     ] }),
 ];
 

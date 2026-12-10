@@ -47,9 +47,9 @@ export const RGB_VAL = [
     ver: 'À l’équilibre, T = Ta + G × Y avec Y = Kp × (c − T). On en tire T = frac(20 + 0,50 × 10 × 45|1 + 0,50 × 10) = frac(245|6) ≈ 40,8 °C : l’écart statique est de 4,2 °C.',
     q2: 'Comment vérifier ce résultat ?',
     options: [
-      V('en cherchant l’intersection des caractéristiques du procédé et du régulateur', 'Le point de fonctionnement est cette intersection.'),
-      F('en vérifiant que la température est égale à la consigne', 'Avec un régulateur P, l’eau n’atteint pas la consigne.'),
-      F('en supposant que la commande vaut 100 % à l’équilibre', 'La commande est de 21 % environ à l’équilibre, pas 100 %.'),
+      V('en cherchant l’intersection des caractéristiques procédé et régulateur', 'Le point de fonctionnement est cette intersection.'),
+      F('en vérifiant que la température est égale à la consigne choisie', 'Avec un régulateur P, l’eau n’atteint pas la consigne.'),
+      F('en supposant que la commande vaut 100 % à l’équilibre du système', 'La commande est de 21 % environ à l’équilibre, pas 100 %.'),
     ] }),
   P({ id: 'rgb-val-gain-infini', domaine: DOM, niveau: 2, titre: 'Un gain très grand annule-t-il l’écart ?', plausible: false,
     enonce: 'Un technicien affirme : « Avec un régulateur P, il suffit de choisir un gain Kp assez grand pour que l’écart statique du bain devienne exactement nul. »',
@@ -58,7 +58,7 @@ export const RGB_VAL = [
     q2: 'Quelle est la bonne correction ?',
     options: [
       V('un gain élevé réduit l’écart sans l’annuler ; il faut ajouter l’action intégrale', 'C’est le rôle du PI.'),
-      F('il faut au contraire diminuer le gain pour annuler l’écart statique', 'Diminuer le gain augmente l’écart statique.'),
+      F('il faut au contraire diminuer le gain du régulateur pour annuler l’écart statique', 'Diminuer le gain augmente l’écart statique.'),
       F('l’affirmation est exacte dès que Kp dépasse 100 %/°C', 'Même pour un gain très grand, ES reste non nul.'),
     ] }),
   P({ id: 'rgb-val-ti', domaine: DOM, niveau: 2, titre: 'Réduire le dépassement d’un PI', plausible: false,

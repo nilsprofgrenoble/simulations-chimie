@@ -16,8 +16,8 @@ export const JOU_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('dans un résistor, P = R × I² : la puissance dépend du carré de l’intensité', 'I × 3 donne I² × 9, donc P × 9 à résistance constante.'),
-      F('P est proportionnelle à I, comme dans P = U × I', 'Dans P = U × I, la tension U n’est pas constante ici : U = R × I triple aussi, donc P est multipliée par 3 × 3 = 9.'),
-      F('la résistance est constante, donc la puissance ne change pas', 'R constante ne suffit pas : P = R × I² dépend aussi de I.'),
+      F('P est proportionnelle à I, comme dans P = U × I : elle double quand I double', 'Dans P = U × I, la tension U n’est pas constante ici : U = R × I triple aussi, donc P est multipliée par 3 × 3 = 9.'),
+      F('la résistance est constante, donc la puissance ne change pas quand I varie', 'R constante ne suffit pas : P = R × I² dépend aussi de I.'),
     ] } },
   { id: 'jou-ana-duree', domaine: DOM, titre: 'Un chauffage allumé trois fois plus longtemps',
     enonce: 'Un résistor chauffant est parcouru par un courant constant. On le laisse allumé trois fois plus longtemps, sans rien changer d’autre.', q: 'Que deviennent la puissance dissipée et l’énergie thermique dégagée ?', options: [
@@ -27,9 +27,9 @@ export const JOU_ANA = [
       F('ni la puissance ni l’énergie ne changent, car le courant est constant', 'Le courant est constant, donc la puissance aussi, mais l’énergie dégagée augmente tant que le résistor chauffe.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la puissance est une énergie par seconde, elle ne dépend pas de la durée ; l’énergie vaut W = P × Δt', 'Même résistor, même courant : P inchangée ; trois fois plus de temps donne trois fois plus d’énergie.'),
-      F('tout ce qui est dégagé est multiplié par 3 quand on triple la durée', 'Seule l’énergie, cumulée dans le temps, est multipliée par 3 ; la puissance est un rythme, pas un cumul.'),
-      F('le courant est constant, donc rien n’est modifié', 'Le courant constant fixe la puissance, mais l’énergie dégagée continue de s’accumuler tant que le résistor est allumé.'),
+      V('la puissance est une énergie par seconde, indépendante de la durée ; l’énergie vaut W = P × Δt', 'Même résistor, même courant : P inchangée ; trois fois plus de temps donne trois fois plus d’énergie.'),
+      F('tout ce qui est dégagé est multiplié par 3 quand on triple la durée, puissance comprise', 'Seule l’énergie, cumulée dans le temps, est multipliée par 3 ; la puissance est un rythme, pas un cumul.'),
+      F('le courant est constant, donc rien n’est modifié, ni l’énergie ni la puissance', 'Le courant constant fixe la puissance, mais l’énergie dégagée continue de s’accumuler tant que le résistor est allumé.'),
     ] } },
   { id: 'jou-ana-ligne', domaine: DOM, titre: 'Transporter la même puissance sous dix fois plus de tension',
     enonce: 'Une installation transporte une puissance donnée dans un câble de résistance r. On décide de la transporter sous une tension dix fois plus grande, à la même puissance.', q: 'Que deviennent l’intensité dans le câble et les pertes par effet Joule ?', options: [
@@ -39,9 +39,9 @@ export const JOU_ANA = [
       F('l’intensité est multipliée par 10 et les pertes par 100', 'C’est l’inverse : à puissance égale, une tension plus grande demande un courant plus petit.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('à puissance constante, P = U × I : I est divisée par 10, et les pertes r × I² varient comme I²', 'I ÷ 10 donne I² ÷ 100 : les pertes sont divisées par 100.'),
-      F('les pertes sont proportionnelles à I : divisées par 10 comme l’intensité', 'Les pertes par effet Joule dépendent de I² : le facteur est 10² = 100.'),
-      F('une tension plus grande demande un courant plus grand', 'À puissance transportée constante, P = U × I : si U augmente, I diminue.'),
+      V('à puissance constante, P = U × I : I est divisée par 10 et les pertes r × I² par 100', 'I ÷ 10 donne I² ÷ 100 : les pertes sont divisées par 100.'),
+      F('les pertes sont proportionnelles à I : divisées par 10 comme l’intensité de la ligne', 'Les pertes par effet Joule dépendent de I² : le facteur est 10² = 100.'),
+      F('une tension plus grande demande un courant plus grand pour transporter la même puissance', 'À puissance transportée constante, P = U × I : si U augmente, I diminue.'),
     ] } },
 ];
 
@@ -73,8 +73,8 @@ export const JOU_VAL = [
     ],
     estimation: { q: 'Un résistor chauffant de 500 W fonctionne pendant 2,0 minutes. Quel ordre de grandeur attend-on pour l’énergie dégagée ?', aide: 'Convertissez d’abord la durée en secondes : 1 min = 60 s.', options: [
       V('de l’ordre de 6×10⁴ J, soit environ 60 kJ', '2,0 min = 120 s : W = 500 × 120 = 6×10⁴ J.'),
-      F('de l’ordre de 10³ J', 'C’est 500 × 2,0 : la durée est restée en minutes.'),
-      F('de l’ordre de 4 J', 'C’est frac(500|120) : on a divisé la puissance par la durée au lieu de la multiplier.'),
+      F('de l’ordre de 10³ J, soit environ 1 kJ', 'C’est 500 × 2,0 : la durée est restée en minutes.'),
+      F('de l’ordre de 4 J, soit quelques joules', 'C’est frac(500|120) : on a divisé la puissance par la durée au lieu de la multiplier.'),
     ] } }),
 ];
 

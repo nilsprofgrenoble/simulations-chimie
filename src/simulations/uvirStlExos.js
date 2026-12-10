@@ -63,7 +63,7 @@ export const UVS_VAL = [
     enonce: 'Un photon visible a une longueur d’onde de 500 nm. Un élève calcule son énergie : « E = h frac(c|λ) = frac(6,63×10⁻³⁴ × 3,00×10⁸|500) = 4,0×10⁻²⁸ J. »',
     reperes: [['1 eV', '1,60×10⁻¹⁹ J'], ['Énergie d’une liaison chimique', 'de l’ordre de quelques eV']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour l’énergie d’un photon visible ?', aide: 'Un photon visible a une énergie de quelques électronvolts : convertissez en joules.', conclusion: 'Le résultat de l’élève (4,0×10⁻²⁸ J) est environ 10⁹ fois plus petit que l’ordre de grandeur attendu (10⁻¹⁹ J) : il n’est pas plausible.', options: [
-      V('de l’ordre de 10⁻¹⁹ J (quelques eV)', 'Un photon visible porte quelques eV, soit quelques 1,6×10⁻¹⁹ J.'),
+      V('de l’ordre de 10⁻¹⁹ J', 'Un photon visible porte quelques eV, soit quelques 1,6×10⁻¹⁹ J.'),
       F('de l’ordre de 10⁻²⁸ J', 'Ce serait un milliard de fois moins qu’un électronvolt : trop faible pour modifier une liaison chimique.'),
       F('de l’ordre de 10⁻⁹ J', 'Cette énergie correspond à plusieurs milliards d’eV : c’est celle d’un photon très énergétique, pas d’un photon visible.'),
     ] },

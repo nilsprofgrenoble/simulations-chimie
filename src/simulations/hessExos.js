@@ -16,9 +16,9 @@ export const HESS_ANA = [
       F('H₂O(l), car l’eau est très stable', 'L’eau est un composé formé à partir de H₂ et O₂ : ΔfH°(H₂O(l)) = −285,8 kJ/mol.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('ΔfH° mesure la formation d’une espèce à partir de corps simples dans leur état standard stable : pour un tel corps simple, il n’y a rien à former', 'Par convention, ΔfH° = 0 pour un corps simple dans son état standard le plus stable (N₂(g), O₂(g), H₂(g), C(graphite)…).'),
-      F('ΔfH° est nulle pour toute espèce gazeuse', 'Un gaz composé comme CO₂(g) a une ΔfH° très négative : l’état physique ne suffit pas.'),
-      F('ΔfH° est nulle pour toute espèce qui ne contient qu’un seul élément', 'O₃(g), qui ne contient que de l’oxygène, a ΔfH° ≈ +143 kJ/mol : seule la forme la plus stable (O₂) est à zéro.'),
+      V('ΔfH° mesure la formation d’une espèce à partir de corps simples stables : pour un corps simple, il n’y a rien à former', 'Par convention, ΔfH° = 0 pour un corps simple dans son état standard le plus stable (N₂(g), O₂(g), H₂(g), C(graphite)…).'),
+      F('ΔfH° est nulle pour toute espèce gazeuse, car un gaz n’échange pas d’énergie en se formant', 'Un gaz composé comme CO₂(g) a une ΔfH° très négative : l’état physique ne suffit pas.'),
+      F('ΔfH° est nulle pour toute espèce qui ne contient qu’un seul élément, quelle que soit sa forme', 'O₃(g), qui ne contient que de l’oxygène, a ΔfH° ≈ +143 kJ/mol : seule la forme la plus stable (O₂) est à zéro.'),
     ] } },
   { id: 'hess-ana-sachet', domaine: DOM, titre: 'Sachet réfrigérant et sachet chauffant',
     enonce: 'Dans une trousse de secours, un sachet réfrigérant (nitrate d’ammonium et poche d’eau) devient très froid quand on brise la poche ; un sachet chauffant (chlorure de calcium et poche d’eau) devient chaud. Dans chaque cas, le solide se dissout.', q: 'Quel est le signe de ΔH pour la dissolution dans le sachet réfrigérant, puis dans le sachet chauffant ?', options: [
@@ -28,9 +28,9 @@ export const HESS_ANA = [
       F('ΔH = 0 pour les deux : une dissolution n’est pas une réaction chimique', 'La température varie nettement : de l’énergie est échangée, ΔH n’est pas nulle.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('un milieu qui se refroidit cède de l’énergie au système (ΔH > 0) ; un milieu qui s’échauffe en reçoit (ΔH < 0)', 'Le signe de ΔH se lit du point de vue du système qui se dissout, pas du point de vue de la température ressentie.'),
-      F('le signe de ΔH est celui de la variation de température du sachet', 'Erreur classique : un sachet qui se refroidit a un ΔH positif, car le système reçoit de l’énergie du milieu.'),
-      F('une dissolution n’échange pas d’énergie, puisqu’il n’y a pas de flamme', 'Toute transformation échange de l’énergie avec le milieu : ici la température du sachet varie.'),
+      V('un milieu qui se refroidit cède de l’énergie au système (ΔH > 0) ; un milieu qui s’échauffe en reçoit', 'Le signe de ΔH se lit du point de vue du système qui se dissout, pas du point de vue de la température ressentie.'),
+      F('le signe de ΔH est celui de la variation de température du sachet : un sachet qui refroidit a ΔH < 0', 'Erreur classique : un sachet qui se refroidit a un ΔH positif, car le système reçoit de l’énergie du milieu.'),
+      F('une dissolution n’échange pas d’énergie avec le milieu, puisqu’il n’y a pas de flamme', 'Toute transformation échange de l’énergie avec le milieu : ici la température du sachet varie.'),
     ] } },
   { id: 'hess-ana-coef', domaine: DOM, titre: 'Doubler les coefficients',
     enonce: 'Pour la synthèse de l’ammoniac, N₂(g) + 3 H₂(g) → 2 NH₃(g), ΔrH° = −91,8 kJ/mol. Un élève écrit l’équation avec des coefficients deux fois plus grands : 2 N₂(g) + 6 H₂(g) → 4 NH₃(g).', q: 'Pour cette nouvelle écriture, ΔrH° vaut :', options: [
@@ -40,9 +40,9 @@ export const HESS_ANA = [
       F('+183,6 kJ/mol', 'Changer les coefficients ne change pas le sens de la réaction : le signe reste négatif.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('ΔrH° est l’énergie pour un avancement de 1 mol de l’équation écrite : avec des coefficients doublés, 1 mol d’avancement transforme deux fois plus de matière', 'La réaction est la même, mais l’unité de référence (la mole d’avancement) a changé : ΔrH° double.'),
-      F('la réaction est la même, donc ΔrH° ne change pas', 'ΔrH° dépend de l’écriture de l’équation : elle est proportionnelle aux coefficients.'),
-      F('ΔrH° dépend seulement du sens de la réaction', 'Le sens fixe le signe, mais la valeur dépend aussi des coefficients choisis.'),
+      V('ΔrH° se rapporte à 1 mol d’avancement de l’équation écrite : coefficients doublés, deux fois plus de matière transformée', 'La réaction est la même, mais l’unité de référence (la mole d’avancement) a changé : ΔrH° double.'),
+      F('la réaction est la même, donc ΔrH° ne change pas : elle ne dépend pas de l’écriture de l’équation', 'ΔrH° dépend de l’écriture de l’équation : elle est proportionnelle aux coefficients.'),
+      F('ΔrH° dépend seulement du sens de la réaction, pas des coefficients de l’équation écrite', 'Le sens fixe le signe, mais la valeur dépend aussi des coefficients choisis.'),
     ] } },
   { id: 'hess-ana-masse', domaine: DOM, titre: 'Remplacer un combustible par un autre',
     enonce: 'Une chaudière brûle 1,0 kg de combustible A, de pouvoir calorifique 45 MJ/kg. On le remplace par un combustible B, de pouvoir calorifique 20 MJ/kg.', q: 'Quelle masse de B faut-il brûler pour libérer la même énergie ?', options: [
@@ -52,9 +52,9 @@ export const HESS_ANA = [
       F('25 kg, la différence des pouvoirs calorifiques', 'On compare les énergies libérées, pas la différence des PC.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’énergie libérée vaut E = m × PC : pour la même énergie, la masse est inversement proportionnelle au PC', 'Un PC 2,25 fois plus petit demande une masse 2,25 fois plus grande.'),
-      F('seule la masse de combustible compte, pas sa nature', 'Le pouvoir calorifique mesure l’énergie libérée par kilogramme : deux combustibles de même masse ne libèrent pas la même énergie.'),
-      F('il faut soustraire les deux pouvoirs calorifiques pour comparer', 'Une différence de PC n’a pas de sens ici : on compare des énergies E = m × PC.'),
+      V('l’énergie libérée vaut E = m × PC : à énergie égale, la masse est inversement proportionnelle au PC', 'Un PC 2,25 fois plus petit demande une masse 2,25 fois plus grande.'),
+      F('seule la masse de combustible compte, pas sa nature : tous les combustibles libèrent autant par kilogramme', 'Le pouvoir calorifique mesure l’énergie libérée par kilogramme : deux combustibles de même masse ne libèrent pas la même énergie.'),
+      F('il faut soustraire les deux pouvoirs calorifiques pour comparer les combustibles', 'Une différence de PC n’a pas de sens ici : on compare des énergies E = m × PC.'),
     ] } },
 ];
 
@@ -70,9 +70,9 @@ export const HESS_VAL = [
       F('il fallait faire réactifs moins produits', 'La loi de Hess s’écrit produits moins réactifs.'),
     ],
     estimation: { q: 'Pour N₂(g) + 3 H₂(g) → 2 NH₃(g), il se forme 2 mol d’ammoniac, avec ΔfH°(NH₃(g)) = −45,9 kJ/mol. Quel ordre de grandeur attend-on pour ΔrH° ?', aide: 'Combien de moles d’ammoniac se forment quand l’avancement est de 1 mol ?', conclusion: 'Le résultat de l’élève (−45,9 kJ/mol) est deux fois trop petit : il n’est pas plausible.', options: [
-      V('environ −90 kJ/mol : deux moles d’ammoniac se forment pour un avancement de 1 mol', 'ΔrH° = 2 × ΔfH°(NH₃) = −91,8 kJ/mol (les corps simples ont ΔfH° = 0).'),
-      F('environ −46 kJ/mol, comme la formation d’une mole d’ammoniac', 'Ce serait ΔrH° pour une équation avec 1 mol de NH₃ formée ; ici l’équation en forme 2.'),
-      F('environ −140 kJ/mol : on multiplie par 3, le coefficient de H₂', 'H₂ est un corps simple : ΔfH°(H₂) = 0, son coefficient n’apporte rien.'),
+      V('environ −90 kJ/mol : 2 mol d’ammoniac se forment pour 1 mol d’avancement', 'ΔrH° = 2 × ΔfH°(NH₃) = −91,8 kJ/mol (les corps simples ont ΔfH° = 0).'),
+      F('environ −46 kJ/mol, comme la formation d’une seule mole d’ammoniac', 'Ce serait ΔrH° pour une équation avec 1 mol de NH₃ formée ; ici l’équation en forme 2.'),
+      F('environ −140 kJ/mol : on multiplie par 3, le coefficient de H₂ dans l’équation', 'H₂ est un corps simple : ΔfH°(H₂) = 0, son coefficient n’apporte rien.'),
     ] } }),
   P({ id: 'hess-val-pc', domaine: DOM, niveau: 2, titre: 'Le pouvoir calorifique du pentane', plausible: true,
     enonce: 'Pour la combustion du pentane (eau formée à l’état gazeux), ΔrH° = −3245 kJ/mol et M(C₅H₁₂) = 72,15 g/mol. Un élève annonce un pouvoir calorifique de 45,0 MJ/kg.',

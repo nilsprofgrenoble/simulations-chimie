@@ -15,9 +15,9 @@ export const OSR_ANA = [
       F('à 2,0 Hz, comme avec le premier réglage', 'Le réglage a changé : la fréquence de la masse suit celle du moteur.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('après le régime transitoire, l’oscillateur retrouve sa fréquence propre', 'Le régime transitoire fait intervenir la fréquence propre ; en régime permanent, la fréquence est celle de l’excitateur.'),
-      V('en régime permanent, la fréquence est imposée par l’excitateur ; la fréquence propre ne joue que sur l’amplitude', 'La masse suit le moteur : 4,0 Hz.'),
-      F('la fréquence est la moyenne de la fréquence propre et de celle du moteur', 'Aucune moyenne n’intervient : seule la fréquence de l’excitateur subsiste.'),
+      F('après le régime transitoire, l’oscillateur retrouve sa fréquence propre et oscille librement', 'Le régime transitoire fait intervenir la fréquence propre ; en régime permanent, la fréquence est celle de l’excitateur.'),
+      V('en régime permanent, l’excitateur impose la fréquence ; la fréquence propre ne joue que sur l’amplitude', 'La masse suit le moteur : 4,0 Hz.'),
+      F('la fréquence est la moyenne de la fréquence propre et de celle du moteur excitateur', 'Aucune moyenne n’intervient : seule la fréquence de l’excitateur subsiste.'),
     ] } },
   { id: 'osr-ana-amortissement', schema: { type: 'osrCourbe', deux: true }, domaine: DOM, titre: 'Ajouter des frottements à un oscillateur excité',
     enonce: 'On trace la courbe de résonance d’un oscillateur excité par un moteur dont on fait varier la fréquence. On refait ensuite l’expérience en augmentant l’amortissement (frottements plus importants), sans rien changer d’autre.', q: 'Que prévoit-on pour le pic de résonance ?', options: [
@@ -27,9 +27,9 @@ export const OSR_ANA = [
       V('il est plus bas et plus large', 'Un amortissement fort dissipe plus d’énergie : l’amplitude maximale diminue et la résonance est moins sélective.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('plus d’énergie est dissipée à chaque période : l’amplitude maximale baisse et la résonance devient moins sélective', 'Le pic s’abaisse et s’élargit : le facteur de qualité diminue.'),
-      F('les frottements ajoutent de l’énergie au système, ce qui élargit le pic', 'Les frottements dissipent de l’énergie : ils ne lui en ajoutent pas.'),
-      F('la fréquence de résonance dépend seulement de la masse, donc le pic ne change pas', 'La fréquence de résonance reste voisine de f₀, mais la hauteur et la largeur du pic dépendent de l’amortissement.'),
+      V('plus d’énergie est dissipée par période : l’amplitude maximale baisse et la résonance est moins sélective', 'Le pic s’abaisse et s’élargit : le facteur de qualité diminue.'),
+      F('les frottements ajoutent de l’énergie au système à chaque période, ce qui élargit le pic', 'Les frottements dissipent de l’énergie : ils ne lui en ajoutent pas.'),
+      F('la fréquence de résonance dépend seulement de la masse, donc le pic ne change pas du tout', 'La fréquence de résonance reste voisine de f₀, mais la hauteur et la largeur du pic dépendent de l’amortissement.'),
     ] } },
   { id: 'osr-ana-qualite', schema: { type: 'osrCourbe', bande: true }, domaine: DOM, titre: 'Largeur de bande et facteur de qualité',
     enonce: 'La résonance d’un oscillateur a lieu à la fréquence fres, avec une largeur de bande Δf. On modifie l’oscillateur : fres reste la même, mais la largeur de bande devient deux fois plus grande.', q: 'Que devient le facteur de qualité Q = frac(fres|Δf) ?', options: [

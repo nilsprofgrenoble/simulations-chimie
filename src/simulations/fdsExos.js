@@ -16,9 +16,9 @@ export const FDS_ANA = [
       F('la rubrique 14, qui concerne les accidents de transport', 'La rubrique 14 concerne le transport du produit, pas les premiers secours.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('une rubrique différente correspond à chaque type d’accident', 'Les 16 rubriques sont rangées par thème, pas par accident : les premiers secours sont dans une seule rubrique.'),
-      V('la FDS range tous les premiers secours dans une seule rubrique, classés par voie d’exposition', 'On retrouve donc dans la rubrique 4 les consignes pour la peau, les yeux, l’inhalation et l’ingestion.'),
-      F('seule l’étiquette du flacon donne la conduite à tenir, pas la FDS', 'L’étiquette donne des conseils P, mais le détail des premiers secours se lit dans la rubrique 4 de la FDS.'),
+      F('une rubrique différente correspond à chaque type d’accident ou de danger', 'Les 16 rubriques sont rangées par thème, pas par accident : les premiers secours sont dans une seule rubrique.'),
+      V('la FDS range les premiers secours dans une seule rubrique, par voie d’exposition', 'On retrouve donc dans la rubrique 4 les consignes pour la peau, les yeux, l’inhalation et l’ingestion.'),
+      F('seule l’étiquette du flacon donne la conduite à tenir, pas la FDS ni ses rubriques', 'L’étiquette donne des conseils P, mais le détail des premiers secours se lit dans la rubrique 4 de la FDS.'),
     ] } },
   { id: 'fds-ana-vlep', schema: { type: 'fdsSchema' }, domaine: DOM, titre: 'Une mesure dans l’air respecte-t-elle la VLEP ?',
     enonce: 'La rubrique 8 d’un solvant donne une VLEP sur 8 heures de 50 ppm et une VLEP à court terme (15 minutes) de 100 ppm. Dans un atelier, la concentration moyenne sur 8 heures est de 30 ppm, mais pendant 15 minutes, lors d’un transvasement, elle augmente jusqu’à 80 ppm.', q: 'Que conclure ?', options: [
@@ -28,8 +28,8 @@ export const FDS_ANA = [
       V('les deux limites sont respectées', 'La moyenne sur 8 heures (30 ppm) est inférieure à 50 ppm, et le pic de 15 minutes (80 ppm) est inférieur à 100 ppm.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('toute valeur mesurée se compare à la plus petite des deux limites, 50 ppm', 'La limite dépend de la durée de la mesure : 50 ppm pour une moyenne sur 8 heures, 100 ppm pour une exposition de 15 minutes.'),
-      V('chaque mesure se compare à sa propre limite : la moyenne sur 8 heures à la VLEP 8 h, le pic de 15 minutes à la VLEP à court terme', 'La VLEP sur 8 heures et la VLEP à court terme portent sur des durées d’exposition différentes.'),
+      F('toute valeur mesurée se compare à la plus petite des deux limites, 50 ppm, quelle que soit sa durée', 'La limite dépend de la durée de la mesure : 50 ppm pour une moyenne sur 8 heures, 100 ppm pour une exposition de 15 minutes.'),
+      V('chaque mesure se compare à sa propre limite : la moyenne sur 8 h à la VLEP 8 h, le pic à la VLEP court terme', 'La VLEP sur 8 heures et la VLEP à court terme portent sur des durées d’exposition différentes.'),
       F('la VLEP à court terme n’est qu’une indication, la limite réglementaire est celle sur 8 heures', 'Les deux valeurs sont des limites : la valeur à court terme évite des expositions brèves trop fortes.'),
     ] } },
   { id: 'fds-ana-masse', schema: { type: 'fdsSchema' }, domaine: DOM, titre: 'Une DL50 pour un animal plus lourd',
@@ -40,9 +40,9 @@ export const FDS_ANA = [
       F('elle est multipliée par quatre', 'La masse de produit est proportionnelle à la masse de l’animal, pas à son carré.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la DL50 est une masse fixe de produit, quelle que soit la masse de l’animal', 'La DL50 s’exprime en mg par kg : c’est la dose rapportée à la masse de l’animal qui reste fixe.'),
-      V('la DL50 est une dose par kilogramme : la masse de produit est proportionnelle à celle de l’animal', 'masse de produit = DL50 × masse de l’animal : si la masse de l’animal double, celle du produit double.'),
-      F('plus un animal est lourd, plus il est sensible au produit', 'La DL50 ramène la dose à la masse de l’animal : à dose par kilogramme égale, l’effet est comparable.'),
+      F('la DL50 est une masse fixe de produit, quelle que soit la masse de l’animal testé', 'La DL50 s’exprime en mg par kg : c’est la dose rapportée à la masse de l’animal qui reste fixe.'),
+      V('la DL50 est une dose par kg : la masse de produit est proportionnelle à celle de l’animal', 'masse de produit = DL50 × masse de l’animal : si la masse de l’animal double, celle du produit double.'),
+      F('plus un animal est lourd, plus il est sensible au produit toxique', 'La DL50 ramène la dose à la masse de l’animal : à dose par kilogramme égale, l’effet est comparable.'),
     ] } },
   // ex-ANA fds-ana-dl50 (comparer deux DL50, même erreur que VAL fds-val-dl50) et fds-ana-eliminer (numéro de rubrique d’élimination, même erreur que VAL fds-val-evier) supprimés.
 ];

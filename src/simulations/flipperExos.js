@@ -15,9 +15,9 @@ export const FLP_ANA = [
       F('on ne peut pas savoir sans l’angle de la rampe', 'Sans frottement, la hauteur atteinte ne dépend pas de l’angle de la rampe.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’énergie cinétique et l’énergie potentielle sont toutes deux proportionnelles à m', 'La masse se simplifie dans ½ m v² = m g h : h ne dépend que de v et de g.'),
+      V('l’énergie cinétique et l’énergie potentielle sont proportionnelles à m', 'La masse se simplifie dans ½ m v² = m g h : h ne dépend que de v et de g.'),
       F('la même vitesse donne la même énergie cinétique aux deux billes', 'À vitesse égale, la bille lourde a plus d’énergie cinétique (proportionnelle à m) : c’est la hauteur qui est la même car il y a plus de poids à soulever.'),
-      F('le poids ne travaille pas sur une rampe inclinée', 'Le poids travaille bien sur une rampe inclinée : son travail résistant est m g h.'),
+      F('le poids ne travaille pas sur une rampe inclinée, seulement sur une chute libre', 'Le poids travaille bien sur une rampe inclinée : son travail résistant est m g h.'),
     ] } },
   { id: 'flp-ana-vitesse', domaine: DOM, titre: 'Éjecter deux fois plus vite',
     enonce: 'Une bille éjectée à la vitesse v0 sur une rampe très haute monte jusqu’à une hauteur h avant de s’arrêter. On néglige les frottements. On l’éjecte maintenant à la vitesse 2 v0.', q: 'Quelle hauteur atteint-elle ?', options: [
@@ -52,8 +52,8 @@ export const FLP_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('le frottement est plus important quand la rampe est plus penchée', 'L’énoncé précise que la force de frottement est la même : seule la distance parcourue sous frottement change.'),
-      F('le poids travaille davantage sur la rampe douce', 'Le travail du poids est le même sur les deux rampes : − m g h.'),
-      V('l’énergie à fournir est m g h + f × L : elle augmente avec la longueur L de la rampe', 'Le travail du poids est le même sur les deux rampes ; celui du frottement, − f × L, est plus grand en valeur absolue sur la rampe douce.'),
+      F('le poids travaille davantage sur la rampe douce, car elle est plus longue', 'Le travail du poids est le même sur les deux rampes : − m g h.'),
+      V('l’énergie à fournir est m g h + f × L : elle croît avec la longueur L', 'Le travail du poids est le même sur les deux rampes ; celui du frottement, − f × L, est plus grand en valeur absolue sur la rampe douce.'),
     ] } },
 ];
 

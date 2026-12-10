@@ -31,9 +31,9 @@ export const OEIL2GT_ANA = [
       F('nette, mais plus petite', 'On mélange la taille de l’image et sa netteté : ce n’est pas la taille qui est en cause.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('plus l’objet est proche, plus son image se forme loin de la lentille : elle dépasse la rétine', 'Avec le même cristallin, l’image d’un objet proche se forme plus loin que la rétine, qui ne reçoit qu’une tache.'),
-      F('la rétine s’éloigne du cristallin quand on regarde de près', 'Dans l’œil réduit, la rétine est fixe : c’est le cristallin qui change de forme.'),
-      F('un objet proche donne la même image qu’un objet lointain', 'La position de l’image dépend de celle de l’objet : ce n’est pas la même.'),
+      V('plus l’objet est proche, plus l’image se forme loin de la lentille : elle dépasse la rétine', 'Avec le même cristallin, l’image d’un objet proche se forme plus loin que la rétine, qui ne reçoit qu’une tache.'),
+      F('la rétine s’éloigne du cristallin quand on regarde de près, ce qui allonge l’œil', 'Dans l’œil réduit, la rétine est fixe : c’est le cristallin qui change de forme.'),
+      F('un objet proche donne la même image qu’un objet lointain, à la même distance', 'La position de l’image dépend de celle de l’objet : ce n’est pas la même.'),
     ] } },
   { id: 'oeil2gt-ana-bombe', domaine: DOM, titre: 'Le cristallin qui regarde de près',
     enonce: 'Un élève qui regardait le tableau, à 6 m, rapproche son regard d’un livre à 30 cm. Son image reste nette sur la rétine, qui est à 17 mm de la lentille.', q: 'Que se passe-t-il dans son œil ?', options: [
@@ -44,8 +44,8 @@ export const OEIL2GT_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('pour un objet proche, il faut dévier les rayons plus fort : f′ plus courte', 'Une lentille plus bombée dévie plus fort les rayons et a une distance focale plus courte.'),
-      F('un objet proche demande une lentille moins convergente', 'On associe « proche » à « moins fort » : c’est l’inverse.'),
-      F('la rétine se déplace pour suivre l’image', 'La rétine est fixe : c’est le cristallin qui s’adapte.'),
+      F('un objet proche demande une lentille moins convergente, donc f′ plus grande', 'On associe « proche » à « moins fort » : c’est l’inverse.'),
+      F('la rétine se déplace vers l’avant pour suivre l’image de l’objet proche', 'La rétine est fixe : c’est le cristallin qui s’adapte.'),
     ] } },
   { id: 'oeil2gt-ana-deux-arbres', domaine: DOM, titre: 'Deux arbres de tailles différentes',
     enonce: 'Un œil normal regarde deux arbres alignés avec lui. Le premier mesure 6 m et se trouve à 50 m ; le second mesure 12 m, deux fois plus haut, et se trouve à 100 m, deux fois plus loin.', q: 'Comparez les hauteurs des deux images sur la rétine.', options: [
@@ -56,8 +56,8 @@ export const OEIL2GT_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('l’arbre double de taille et de distance : les deux effets se compensent', 'Le rapport frac(AB|OA) ne change pas, donc A′B′ non plus.'),
-      F('l’image ne dépend que de la taille de l’arbre', 'La distance de l’arbre intervient aussi dans la hauteur de l’image.'),
-      F('l’image ne dépend que de la distance de l’arbre', 'La taille de l’arbre intervient aussi dans la hauteur de l’image.'),
+      F('l’image ne dépend que de la taille de l’arbre, pas de sa distance', 'La distance de l’arbre intervient aussi dans la hauteur de l’image.'),
+      F('l’image ne dépend que de la distance de l’arbre, pas de sa taille', 'La taille de l’arbre intervient aussi dans la hauteur de l’image.'),
     ] } },
 ];
 
@@ -98,8 +98,8 @@ export const OEIL2GT_VAL = [
     reperes: [['Pour se repérer', 'la rétine est à environ 17 mm du cristallin']],
     estimation: { q: 'La bougie est environ 15 fois plus loin du cristallin que la rétine (250 mm contre 17 mm). Que peut-on attendre de son image ?', aide: 'Les tailles sont dans le même rapport que les distances.', conclusion: 'L’image doit être environ 15 fois plus petite que la bougie, soit quelques millimètres : 2,7 mm est plausible.', options: [
       V('environ 15 fois plus petite que la bougie, soit quelques millimètres', '40 mm divisés par 15 donnent environ 2,7 mm.'),
-      F('plus grande que la bougie, puisque la bougie est proche', 'On croit qu’un objet proche donne une grande image : ici la rétine est bien plus près de la lentille que la bougie.'),
-      F('de la même taille que la bougie', 'Les deux distances sont très différentes : les tailles le sont aussi.'),
+      F('plus grande que la bougie, puisque la bougie est proche de l’œil', 'On croit qu’un objet proche donne une grande image : ici la rétine est bien plus près de la lentille que la bougie.'),
+      F('de la même taille que la bougie : l’œil ne modifie pas les tailles', 'Les deux distances sont très différentes : les tailles le sont aussi.'),
     ] },
     ver: 'frac(40 × 17|250) ≈ 2,7 mm : l’image est environ 15 fois plus petite que la bougie, et renversée. Le résultat est cohérent.',
     q2: 'Pourquoi ce résultat est-il vraisemblable ?',
@@ -113,8 +113,8 @@ export const OEIL2GT_VAL = [
     reperes: [['Œil normal au repos', 'rétine à 17 mm du cristallin, distance focale f′ = 17,0 mm']],
     estimation: { q: 'Pour un arbre à 200 m, comment les rayons arrivent-ils sur l’œil, et où se coupent-ils ?', aide: 'Pour un objet très loin, les rayons venant d’un même point sont presque parallèles entre eux.', conclusion: 'Les rayons sont presque parallèles à l’axe : ils se coupent au foyer image, sur la rétine. L’affirmation de l’élève est plausible.', options: [
       V('presque parallèles à l’axe : ils se coupent sur la rétine', 'Les rayons parallèles à l’axe se coupent en F′, situé sur la rétine au repos : l’image est nette.'),
-      F('très inclinés : ils se coupent derrière la rétine', 'Ce serait le cas d’un objet proche, pas d’un objet très lointain.'),
-      F('très inclinés : ils se coupent devant la rétine', 'Un objet lointain ne donne pas des rayons très inclinés.'),
+      F('très inclinés sur l’axe : ils se coupent derrière la rétine', 'Ce serait le cas d’un objet proche, pas d’un objet très lointain.'),
+      F('très inclinés sur l’axe : ils se coupent devant la rétine', 'Un objet lointain ne donne pas des rayons très inclinés.'),
     ] },
     ver: 'Pour un objet très éloigné, les rayons arrivent presque parallèles et se coupent en F′, qui est sur la rétine au repos : l’image est nette. C’est de près que l’image devient floue sans accommodation.',
     q2: 'Quelle propriété justifie ce résultat ?',

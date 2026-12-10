@@ -39,9 +39,9 @@ export const CLP_ANA = [
       F('la même, et la hauteur atteinte est aussi la même', 'La hauteur dépend de v₀ᵧ = v₀ sin α : elle est plus grande à 60°.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('à 60° le projectile monte plus haut, donc il va forcément plus loin', 'Monter plus haut allonge la durée du vol mais réduit la vitesse horizontale : la portée dépend du produit des deux.'),
-      V('à 60° la vitesse horizontale est plus petite mais le vol dure plus longtemps : les deux effets se compensent', 'vₓ = v₀ cos α et durée = frac(2 v₀ sin α|g) : le produit sin α cos α est le même pour 30° et 60°.'),
-      F('à 60° la vitesse horizontale est plus grande, donc la portée l’est aussi', 'vₓ = v₀ cos α est plus petite à 60° (0,5 v₀) qu’à 30° (0,87 v₀).'),
+      F('à 60° le projectile monte plus haut, donc il va forcément plus loin que sous 30°', 'Monter plus haut allonge la durée du vol mais réduit la vitesse horizontale : la portée dépend du produit des deux.'),
+      V('à 60° vₓ est plus petite mais le vol dure plus longtemps : les deux effets se compensent', 'vₓ = v₀ cos α et durée = frac(2 v₀ sin α|g) : le produit sin α cos α est le même pour 30° et 60°.'),
+      F('à 60° la vitesse horizontale est plus grande, donc la portée l’est forcément aussi', 'vₓ = v₀ cos α est plus petite à 60° (0,5 v₀) qu’à 30° (0,87 v₀).'),
     ] } },
   { id: 'clp-ana-double', domaine: DOM, titre: 'Une vitesse initiale doublée',
     enonce: 'Un projectile est lancé du sol avec une vitesse initiale donnée, inclinée de 45°. On refait le tir avec le même angle, mais une vitesse initiale deux fois plus grande. On néglige l’air.', q: 'La hauteur maximale atteinte est :', options: [
@@ -51,8 +51,8 @@ export const CLP_ANA = [
       F('multipliée par 8, car v₀ intervient au cube', 'H varie comme v₀², pas comme v₀³.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la composante verticale double, et la hauteur est proportionnelle au carré de cette composante', 'v₀ᵧ → 2 v₀ᵧ, donc H → 4 H.'),
-      F('la hauteur est proportionnelle à la vitesse initiale', 'La hauteur dépend du carré de la vitesse verticale (relation frac(v₀ᵧ²|2 g)).'),
+      V('la composante verticale double, et la hauteur varie comme le carré de cette composante', 'v₀ᵧ → 2 v₀ᵧ, donc H → 4 H.'),
+      F('la hauteur est proportionnelle à la vitesse initiale, donc elle double aussi', 'La hauteur dépend du carré de la vitesse verticale (relation frac(v₀ᵧ²|2 g)).'),
       F('le projectile met deux fois plus de temps à monter, donc il monte deux fois plus haut', 'La durée de la montée double, mais la vitesse moyenne aussi : la hauteur est multipliée par 2 × 2 = 4.'),
     ] } },
 ];
@@ -62,9 +62,9 @@ export const CLP_VAL = [
     enonce: 'Un projectile est lancé du sol avec une vitesse de 20 m/s, inclinée de 30° au-dessus de l’horizontale (chute libre, g = 9,8 m/s²). Un élève écrit : « v₀ᵧ = 20 × sin 30° = 10 m/s ; H = frac(v₀ᵧ²|g) = frac(10²|9,8) = 10 m. »',
     reperes: [['Un immeuble de 2 étages', 'environ 6 m de haut'], ['Un immeuble de 4 étages', 'environ 12 m de haut']],
     estimation: { q: 'Le projectile part à 20 m/s, mais incliné de 30° : seule la moitié de sa vitesse (10 m/s) est dirigée vers le haut. À quelle hauteur monte-t-il à peu près ?', aide: 'Une balle lancée droit vers le haut à 10 m/s (36 km/h) monte-t-elle plus haut qu’un immeuble de 2 étages ?', conclusion: 'Avec une vitesse verticale de 10 m/s, le projectile monte d’environ 5 m, moins qu’un immeuble de 2 étages. L’annonce de 10 m, double de cette valeur, n’est pas plausible.', options: [
-      F('environ 10 m, la hauteur d’un immeuble de 3 étages', 'Il faudrait une vitesse verticale d’environ 14 m/s pour monter de 10 m : ici elle n’est que de 10 m/s.'),
+      F('environ 10 m, à peu près la hauteur d’un immeuble de 3 étages', 'Il faudrait une vitesse verticale d’environ 14 m/s pour monter de 10 m : ici elle n’est que de 10 m/s.'),
       V('environ 5 m, un peu moins qu’un immeuble de 2 étages', 'Une vitesse verticale de 10 m/s fait monter d’environ 5 m : frac(10²|2 × 9,8) ≈ 5,1 m.'),
-      F('environ 20 m, plus haut qu’un immeuble de 6 étages', 'Cela exigerait une vitesse verticale d’environ 20 m/s, c’est-à-dire un tir vertical à 20 m/s.'),
+      F('environ 20 m, bien plus haut qu’un immeuble de 6 étages', 'Cela exigerait une vitesse verticale d’environ 20 m/s, c’est-à-dire un tir vertical à 20 m/s.'),
     ] },
     ver: 'H = frac(v₀ᵧ²|2 g) = frac(100|19,6) = 5,1 m. L’élève a oublié le facteur 2 : sa valeur est le double de la bonne.',
     q2: 'Quelle est l’erreur de l’élève ?',
@@ -77,7 +77,7 @@ export const CLP_VAL = [
     enonce: 'Un projectile est lancé du sol avec une vitesse de 15 m/s, inclinée de 45° (chute libre, g = 9,8 m/s²). Un élève écrit : « vₓ = v₀ᵧ = 15 × cos 45° ≈ 10,6 m/s ; t_S = frac(v₀ᵧ|g) ≈ 1,08 s ; la durée du vol est 2 t_S ≈ 2,16 s ; D = vₓ × 2 t_S ≈ 23 m. »',
     reperes: [['Un terrain de basket', 'environ 28 m de long'], ['Une salle de classe', 'environ 8 m de long']],
     estimation: { q: 'À vitesse donnée, un tir à 45° est celui qui porte le plus loin. Une balle lancée ainsi à 15 m/s, soit 54 km/h : retombe-t-elle plutôt à quelques mètres, à une vingtaine de mètres ou à plusieurs centaines de mètres ?', aide: 'Compare avec la longueur d’un terrain de basket (28 m) : un lancer à 54 km/h dépasse-t-il vraiment plusieurs terrains ?', conclusion: 'La balle retombe à une vingtaine de mètres, un peu moins qu’un terrain de basket : 23 m est plausible.', options: [
-      F('à quelques mètres, comme la longueur d’une salle de classe', 'À 54 km/h et à 45°, la balle vole plus de 2 s, ce qui fait bien plus que quelques mètres.'),
+      F('à quelques mètres, comme la longueur d’une salle de classe ordinaire', 'À 54 km/h et à 45°, la balle vole plus de 2 s, ce qui fait bien plus que quelques mètres.'),
       V('à une vingtaine de mètres, un peu moins qu’un terrain de basket', 'Environ 2 s de vol à une vitesse horizontale d’environ 10 m/s : une vingtaine de mètres.'),
       F('à plusieurs centaines de mètres', 'Une balle lancée à la main ne porte pas aussi loin : il faudrait une vitesse de plus de 50 m/s.'),
     ] },

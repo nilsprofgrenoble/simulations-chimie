@@ -17,9 +17,9 @@ export const RPM_ANA = [
       F('du phosphore 31, ³¹₁₅P', 'Le noyau ne perd pas de nucléon en β⁻ : A reste égal à 32 et Z change.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('l’électron émis emporte un nucléon : A diminue de 1', 'Un électron n’est pas un nucléon : le nombre de nucléons A se conserve.'),
-      V('A se conserve et la charge se conserve : Z augmente de 1 quand un neutron devient un proton', 'Conservation du nombre de nucléons (32 = 32 + 0) et de la charge (15 = 16 + (−1)).'),
-      F('le noyau fils a le même Z, car seule l’énergie change', 'Un neutron devient un proton : le numéro atomique change, donc l’élément chimique aussi.'),
+      F('l’électron émis emporte un nucléon : A diminue de 1 dans le noyau fils', 'Un électron n’est pas un nucléon : le nombre de nucléons A se conserve.'),
+      V('A et la charge se conservent : Z augmente de 1 quand un neutron devient un proton', 'Conservation du nombre de nucléons (32 = 32 + 0) et de la charge (15 = 16 + (−1)).'),
+      F('le noyau fils a le même Z, car seule l’énergie du noyau change dans la désintégration', 'Un neutron devient un proton : le numéro atomique change, donc l’élément chimique aussi.'),
     ] } },
   { id: 'rpm-ana-lambda', domaine: DOM, titre: 'Demi-vie courte, constante de désintégration grande',
     enonce: 'Deux échantillons contiennent au départ le même nombre de noyaux radioactifs : l’un de noyaux X, de demi-vie 2 h, l’autre de noyaux Y, de demi-vie 20 h. On compare leurs constantes de désintégration λ(X) et λ(Y).', q: 'Quelle constante est la plus grande, et dans quel rapport ?', options: [
@@ -42,14 +42,14 @@ export const RPM_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('en 3 demi-vies, la moitié disparaît trois fois : 3 × frac(1|2) des noyaux disparaissent', 'On ne retire pas trois fois la moitié de N₀ : chaque demi-vie retire la moitié de ce qui reste.'),
-      V('chaque demi-vie divise par 2 le nombre de noyaux qui reste : 2 × 2 × 2 = 8', 'La décroissance est exponentielle : les divisions par 2 se multiplient.'),
+      V('chaque demi-vie divise par 2 le nombre de noyaux qui reste : 2 × 2 × 2 = 8, soit 2³', 'La décroissance est exponentielle : les divisions par 2 se multiplient.'),
       F('la décroissance est linéaire : le nombre de noyaux diminue de la même quantité à chaque demi-vie', 'La quantité désintégrée diminue à chaque demi-vie (elle est proportionnelle au nombre de noyaux restants) : la décroissance n’est pas linéaire.'),
     ] } },
   { id: 'rpm-ana-protection', domaine: DOM, titre: 'Se protéger d’une source γ',
     enonce: 'Près d’une source scellée qui émet un rayonnement γ, un technicien s’abrite derrière une feuille d’aluminium de 2 mm. On remplace cet écran par une plaque de plomb de 2 cm, sans changer ni la distance ni la durée de l’intervention.', q: 'Que prévoit-on pour son exposition au rayonnement γ ?', options: [
       F('elle ne change pas : un écran, quel qu’il soit, arrête tout le rayonnement', 'Un écran n’arrête pas tous les rayonnements : l’aluminium laisse passer une grande partie du γ.'),
       F('elle augmente, car le plomb est plus dense et émet à son tour du rayonnement', 'Le plomb atténue le rayonnement γ : il ne l’amplifie pas.'),
-      V('elle diminue fortement, sans devenir tout à fait nulle', 'Un écran dense et épais atténue beaucoup le rayonnement γ, mais ne l’arrête jamais complètement.'),
+      V('elle diminue fortement, sans jamais devenir nulle, même avec du plomb', 'Un écran dense et épais atténue beaucoup le rayonnement γ, mais ne l’arrête jamais complètement.'),
       F('elle devient nulle : le plomb arrête tout le rayonnement γ', 'Le rayonnement γ est atténué par l’écran, mais une fraction le traverse toujours.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
@@ -79,15 +79,15 @@ export const RPM_VAL = [
     enonce: 'Un échantillon contient N = 3,0 × 10⁸ noyaux radioactifs de constante de désintégration λ = 2,0 × 10⁻⁵ s⁻¹. Un élève calcule : « A = λ N = 2,0 × 10⁻⁵ × 3,0 × 10⁸ = 6,0 × 10³ Bq. »',
     reperes: [['Activité naturelle du corps d’un adulte', 'de l’ordre de 10⁴ Bq'], ['Source médicale scellée', 'de l’ordre de 10⁶ à 10⁹ Bq']],
     estimation: { q: 'Chaque seconde, une fraction de l’ordre de 10⁻⁵ des 3 × 10⁸ noyaux se désintègre. Quel ordre de grandeur attend-on pour l’activité ?', aide: 'Multipliez les puissances de 10 : 10⁻⁵ × 10⁸.', conclusion: 'On attend quelques milliers de becquerels, comparable à l’activité du corps humain : le résultat de l’élève est plausible.', options: [
-      F('de l’ordre de 10¹³ Bq', 'Ce serait le résultat de la division frac(N|λ) : on a divisé au lieu de multiplier.'),
-      F('de l’ordre de 10⁻¹³ Bq', 'Une telle activité serait quasi nulle : on a mal compté les puissances de 10.'),
-      V('de l’ordre de 10³ à 10⁴ Bq', '10⁻⁵ × 3 × 10⁸ = 3 × 10³ : quelques milliers de désintégrations par seconde.'),
+      F('de l’ordre de 10¹³ Bq, soit 3 × 10⁸ × 10⁵ désintégrations', 'Ce serait le résultat de la division frac(N|λ) : on a divisé au lieu de multiplier.'),
+      F('de l’ordre de 10⁻¹³ Bq, une activité presque nulle', 'Une telle activité serait quasi nulle : on a mal compté les puissances de 10.'),
+      V('de l’ordre de 10³ à 10⁴ Bq, soit quelques milliers', '10⁻⁵ × 3 × 10⁸ = 3 × 10³ : quelques milliers de désintégrations par seconde.'),
     ] },
     ver: 'Le calcul est correct : λ est en s⁻¹, donc A = λ N est en désintégrations par seconde, c’est-à-dire en becquerels : 6,0 × 10³ Bq.',
     q2: 'Pourquoi le résultat est-il bien exprimé en becquerels ?',
     options: [
       F('car N est exprimé en moles, et le becquerel est une quantité de matière', 'N est un nombre de noyaux ; le becquerel est une activité (par seconde), pas une quantité de matière.'),
-      V('car λ est en s⁻¹ : A est un nombre de désintégrations par seconde', 'Le becquerel vaut 1 désintégration par seconde : avec λ en s⁻¹, A = λ N est en Bq.'),
+      V('car λ est en s⁻¹ : A est un nombre de désintégrations par unité de temps', 'Le becquerel vaut 1 désintégration par seconde : avec λ en s⁻¹, A = λ N est en Bq.'),
       F('car le becquerel est l’unité de toutes les grandeurs de décroissance', 'La demi-vie s’exprime en unité de temps et λ en s⁻¹ : seul A se mesure en becquerels.'),
     ] }),
 ];

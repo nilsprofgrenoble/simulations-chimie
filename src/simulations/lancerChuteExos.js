@@ -15,8 +15,8 @@ export const LCV_ANA = [
       F('la valeur de l’énergie potentielle au sommet de la trajectoire', 'Avec la nouvelle origine, z au sommet n’est plus le même : la valeur de Epp change.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('déplacer l’origine ajoute la même constante à Epp à chaque instant : les différences ne changent pas', 'Epp = m g z + constante : ce qui a un sens physique (variation d’énergie, travail du poids) se calcule par différence.'),
-      F('l’énergie potentielle est une grandeur absolue : son changement d’origine n’a aucun effet', 'Au contraire, la valeur de Epp dépend du choix de l’origine : seule sa variation en est indépendante.'),
+      V('déplacer l’origine ajoute la même constante à Epp à chaque instant : les écarts ne changent pas', 'Epp = m g z + constante : ce qui a un sens physique (variation d’énergie, travail du poids) se calcule par différence.'),
+      F('l’énergie potentielle est une grandeur absolue : son changement d’origine n’a aucun effet sur elle', 'Au contraire, la valeur de Epp dépend du choix de l’origine : seule sa variation en est indépendante.'),
       F('déplacer l’origine change la vitesse de la balle, donc Ec', 'L’origine des altitudes n’a aucune influence sur la vitesse de la balle ni sur son énergie cinétique.'),
     ] } },
   { id: 'lcv-ana-conserv', domaine: DOM, titre: 'La montée sans frottement',
@@ -27,9 +27,9 @@ export const LCV_ANA = [
       F('Ec reste constante, Epp augmente, Em augmente', 'La vitesse diminue pendant la montée, donc Ec diminue.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('le poids retire de l’énergie à la balle, comme un frottement', 'Le travail du poids est résistant à la montée, mais cette énergie est stockée en énergie potentielle, pas perdue : un frottement, lui, la dissipe.'),
-      F('la balle a été lancée avec de l’énergie, qui s’épuise peu à peu en montant', 'L’énergie ne s’épuise pas : l’énergie cinétique perdue réapparaît en énergie potentielle.'),
-      V('seul le poids travaille : l’énergie cinétique perdue est stockée en énergie potentielle', 'ΔEm = W(forces autres que le poids) = 0 : la somme Ec + Epp ne change pas.'),
+      F('le poids retire de l’énergie à la balle, comme le ferait un frottement', 'Le travail du poids est résistant à la montée, mais cette énergie est stockée en énergie potentielle, pas perdue : un frottement, lui, la dissipe.'),
+      F('la balle a été lancée avec de l’énergie, qui s’épuise peu à peu en montant vers le sommet', 'L’énergie ne s’épuise pas : l’énergie cinétique perdue réapparaît en énergie potentielle.'),
+      V('seul le poids travaille : l’énergie cinétique perdue devient énergie potentielle', 'ΔEm = W(forces autres que le poids) = 0 : la somme Ec + Epp ne change pas.'),
     ] } },
   { id: 'lcv-ana-frott', domaine: DOM, titre: 'Le retour avec frottement',
     enonce: 'Une balle est lancée vers le haut avec une vitesse v0, puis retombe jusqu’à son point de lancement. L’air exerce un frottement non négligeable sur la balle. On compare avec le même vol sans frottement.', q: 'Comment se compare l’énergie cinétique de la balle à son retour à celle du lancement ?', options: [
@@ -39,9 +39,9 @@ export const LCV_ANA = [
       F('nulle : la balle s’arrête en arrivant au sol', 'La balle arrive avec une vitesse non nulle (plus petite qu’au lancement).'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('le poids travaille davantage à la descente qu’à la montée', 'Montée et descente se font sur la même hauteur : les travaux du poids sont opposés, leur somme est nulle.'),
-      V('le frottement a un travail résistant sur tout le vol, alors que celui du poids est nul sur le vol complet', 'ΔEc = W(P) + W(f) = 0 + W(f) < 0 : l’énergie cinétique a diminué de |W(f)|.'),
-      F('la balle perd de l’énergie potentielle pendant le vol', 'Elle revient à la même altitude : son énergie potentielle est la même qu’au lancement.'),
+      F('le poids travaille davantage à la descente qu’à la montée, donc la balle revient plus vite', 'Montée et descente se font sur la même hauteur : les travaux du poids sont opposés, leur somme est nulle.'),
+      V('le frottement a un travail résistant sur tout le vol, celui du poids est nul sur le vol complet', 'ΔEc = W(P) + W(f) = 0 + W(f) < 0 : l’énergie cinétique a diminué de |W(f)|.'),
+      F('la balle perd de l’énergie potentielle pendant le vol, qu’elle ne retrouve pas', 'Elle revient à la même altitude : son énergie potentielle est la même qu’au lancement.'),
     ] } },
 ];
 
@@ -50,9 +50,9 @@ export const LCV_VAL = [
     enonce: 'Un élève lance une balle verticalement à 10 m/s, sans frottement. Il écrit : « Au sommet Ec = 0 et Em est constante, donc ½ m v0² = m g h, soit h = frac(v0²|2 g) = frac(100|2 × 0,98) ≈ 51 m. »',
     reperes: [['Un immeuble de 5 étages', 'environ 15 m de haut'], ['Intensité de la pesanteur g', '9,8 N/kg']],
     estimation: { q: 'Une balle lancée à la main à 36 km/h (10 m/s) : à quelle hauteur monte-t-elle à peu près ?', aide: 'Imagine la balle lancée devant un immeuble de 5 étages : monte-t-elle plus haut que lui ?', conclusion: 'Une balle lancée à 10 m/s monte d’environ 5 m. Les 51 m annoncés dépassent largement un immeuble de 15 étages : l’affirmation n’est pas plausible.', options: [
-      F('environ 50 m, bien plus haut qu’un immeuble de 15 étages', 'Une balle lancée à la main ne monte pas aussi haut : il faudrait une vitesse de l’ordre de 30 m/s, soit plus de 100 km/h.'),
+      F('environ 50 m, bien plus haut qu’un immeuble de 15 étages ordinaire', 'Une balle lancée à la main ne monte pas aussi haut : il faudrait une vitesse de l’ordre de 30 m/s, soit plus de 100 km/h.'),
       V('environ 5 m, à peu près la hauteur d’un immeuble de 2 étages', 'Avec g ≈ 10 N/kg, h ≈ frac(10²|2 × 10) = 5 m.'),
-      F('environ 0,5 m, à peine plus haut que la main', 'À 10 m/s la balle monte bien plus haut que la main : le mètre est largement dépassé.'),
+      F('environ 0,5 m, à peine plus haut que la main du lanceur', 'À 10 m/s la balle monte bien plus haut que la main : le mètre est largement dépassé.'),
     ] },
     ver: 'Le raisonnement est juste, mais g a été pris égal à 0,98 au lieu de 9,8 : h = frac(100|2 × 9,8) ≈ 5,1 m. Une balle lancée à la main à 10 m/s ne monte pas à 51 m. L’affirmation n’est pas plausible.',
     q2: 'Quelle est l’erreur de l’élève ?',
@@ -65,7 +65,7 @@ export const LCV_VAL = [
     enonce: 'Un élève mesure qu’une balle lancée vers le haut à 12 m/s revient à son point de départ à 10 m/s à cause du frottement de l’air. Il en conclut : « Son énergie mécanique a diminué d’environ 30 %. »',
     reperes: [['Balle de tennis frappée', 'vitesse de 10 à 30 m/s'], ['Au lancement et au retour', 'même altitude, donc même énergie potentielle']],
     estimation: { q: 'La vitesse passe de 12 à 10 m/s : elle baisse d’environ un sixième (17 %). De combien environ baisse l’énergie mécanique de la balle ?', aide: 'Au sol l’énergie potentielle est nulle : l’énergie mécanique est égale à l’énergie cinétique.', conclusion: 'Em = Ec baisse d’environ 30 %, davantage que la vitesse : l’affirmation de l’élève est plausible.', options: [
-      F('d’environ 17 %, comme la vitesse', 'L’énergie cinétique ne varie pas comme la vitesse mais comme son carré : la baisse est plus forte.'),
+      F('d’environ 17 %, comme la vitesse, car E varie comme v', 'L’énergie cinétique ne varie pas comme la vitesse mais comme son carré : la baisse est plus forte.'),
       V('d’environ 30 %, davantage que la vitesse', 'Em = Ec = ½ m v² : frac(10²|12²) ≈ 0,69, soit une baisse d’environ 31 %.'),
       F('d’environ 8 %, la moitié, à cause du facteur ½ de l’énergie cinétique', 'Le facteur ½ est le même au lancement et au retour : il disparaît dans le rapport des deux énergies.'),
     ] },
@@ -73,7 +73,7 @@ export const LCV_VAL = [
     q2: 'Où est passée l’énergie mécanique perdue ?',
     options: [
       F('elle est devenue de l’énergie potentielle, car la balle est revenue au sol', 'Au sol, l’énergie potentielle est nulle, comme au lancement : elle n’a rien stocké.'),
-      V('elle a été transférée à l’air et à la balle (échauffement) par le frottement', 'Le travail du frottement transfère de l’énergie à l’extérieur du système : l’énergie totale se conserve, mais pas l’énergie mécanique de la balle.'),
+      V('elle est transférée à l’air et à la balle (échauffement) par frottement', 'Le travail du frottement transfère de l’énergie à l’extérieur du système : l’énergie totale se conserve, mais pas l’énergie mécanique de la balle.'),
       F('elle a disparu : l’énergie n’est pas conservée avec un frottement', 'L’énergie totale se conserve toujours : l’énergie mécanique perdue réapparaît ailleurs, notamment sous forme thermique.'),
     ] }),
 ];

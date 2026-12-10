@@ -19,7 +19,7 @@ export const ETQ_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       F('les mentions H3xx décrivent des risques d’incendie, à tenir loin des flammes', 'Les risques d’incendie sont des mentions H2xx (dangers physiques) ; H314 est une mention H3xx, danger pour la santé.'),
       F('le pictogramme corrosion signale un produit inflammable', 'La corrosion ne signale pas l’inflammabilité : un produit corrosif attaque la peau, les yeux et les métaux.'),
-      V('H314 est une mention de danger pour la santé : elle cite la peau et les yeux, qu’il faut donc protéger', 'On lit la mention pour savoir quelles parties du corps sont exposées, puis on choisit la protection qui leur correspond.'),
+      V('H314 est une mention de danger pour la santé : elle cite la peau et les yeux, à protéger', 'On lit la mention pour savoir quelles parties du corps sont exposées, puis on choisit la protection qui leur correspond.'),
     ] } },
   { id: 'etq-ana-stock', schema: { type: 'etqSchema' }, domaine: DOM, titre: 'Peut-on ranger ces deux flacons ensemble ?',
     enonce: 'Un flacon de permanganate de potassium porte le pictogramme « flamme sur un cercle ». Un flacon d’éthanol porte le pictogramme « flamme ». Pour gagner de la place, un technicien déplace le flacon d’éthanol dans l’armoire du permanganate.', q: 'Que prévoit-on en cas d’incendie dans cette armoire ?', options: [
@@ -41,8 +41,8 @@ export const ETQ_VAL = [
     reperes: [['Produit marqué d’un point d’exclamation', 'DL50 de l’ordre de 300 à 2 000 mg/kg'], ['Produit marqué d’une tête de mort', 'DL50 inférieure à 300 mg/kg'], ['Masse d’un rat de laboratoire', '≈ 250 g']],
     estimation: { q: 'Avec ces repères, quelle masse d’un produit « point d’exclamation » faut-il environ pour atteindre la DL50 chez un rat de 250 g ?', aide: 'Masse = DL50 × masse de l’animal, avec la masse en kg : 0,25 kg.', conclusion: 'Il faut des dizaines à des centaines de milligrammes, pas « quelques milligrammes » : l’affirmation n’est pas plausible.', options: [
       V('de l’ordre de 100 à 500 mg', '300 à 2 000 mg/kg × 0,25 kg donnent environ 75 à 500 mg.'),
-      F('de l’ordre de 1 mg', 'Ce serait une DL50 de 4 mg/kg, bien inférieure aux valeurs d’un produit nocif : c’est l’ordre de grandeur d’un produit très toxique.'),
-      F('de l’ordre de 100 g', 'Il faudrait une DL50 de 400 g/kg : on aurait un produit presque inoffensif.'),
+      F('de l’ordre de 1 milligramme', 'Ce serait une DL50 de 4 mg/kg, bien inférieure aux valeurs d’un produit nocif : c’est l’ordre de grandeur d’un produit très toxique.'),
+      F('de l’ordre de 100 grammes', 'Il faudrait une DL50 de 400 g/kg : on aurait un produit presque inoffensif.'),
     ] },
     ver: 'Le point d’exclamation signale un produit irritant ou nocif, moins grave : il faut des dizaines à des centaines de mg pour atteindre la DL50 d’un rat. Les produits très toxiques portent la tête de mort. L’élève confond les deux pictogrammes.',
     q2: 'Quelle est l’erreur de l’élève ?',
@@ -56,7 +56,7 @@ export const ETQ_VAL = [
     reperes: [['Énergie libérée en neutralisant 1 mol de H⁺ par HO⁻', 'environ 57 kJ'], ['Énergie pour chauffer 1 g d’eau de 1 K', '4,18 J']],
     estimation: { q: 'Si les deux flacons se cassent et se mélangent, de combien la température du mélange s’élève-t-elle environ ?', aide: 'n(HO⁻) = C × V = 10 × 0,100 = 1,0 mol réagit avec 1,0 mol de H⁺. Les 200 mL de mélange se comportent comme environ 200 g d’eau.', conclusion: 'Le mélange s’échauffe d’environ 70 K : un acide et une base concentrés ne doivent pas être rangés ensemble. L’affirmation de l’élève n’est pas plausible.', options: [
       V('de l’ordre de 70 °C : l’eau approche de l’ébullition', 'frac(57 000 J|200 g × 4,18 J·g⁻¹·K⁻¹) ≈ 68 K : le mélange bout presque et peut projeter du liquide.'),
-      F('de l’ordre de 0,7 °C : c’est négligeable', 'Ce serait 100 fois moins : 57 kJ pour 200 g d’eau donnent environ 68 K, pas 0,7 K.'),
+      F('de l’ordre de 0,7 °C : l’élévation de température est négligeable', 'Ce serait 100 fois moins : 57 kJ pour 200 g d’eau donnent environ 68 K, pas 0,7 K.'),
       F('de l’ordre de 700 °C', 'Ce serait 10 fois plus : l’énergie de 57 kJ chauffe 200 g d’eau d’environ 68 K, pas de 700 K.'),
     ] },
     ver: 'Un même pictogramme ne suffit pas à autoriser un rangement commun. Un acide et une base concentrés réagissent violemment ensemble, avec dégagement de chaleur (environ 70 K pour ces volumes) : il faut les séparer.',

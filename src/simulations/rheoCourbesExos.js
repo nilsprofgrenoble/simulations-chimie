@@ -36,7 +36,7 @@ export const RHC_ANA = [
       F('τ diminue, car le shampooing devient plus fluide', 'C’est η qui diminue. La contrainte τ = η × γ̇ augmente quand même, car γ̇ augmente plus que η ne diminue.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('La courbe d’écoulement s’incurve vers l’axe de γ̇ : sa pente, c’est-à-dire η, diminue quand γ̇ augmente', 'Pour un fluide pseudoplastique, τ augmente avec γ̇ mais moins vite que γ̇ : la viscosité n’est pas constante.'),
+      V('La courbe d’écoulement s’incurve vers l’axe de γ̇ : sa pente η diminue quand γ̇ augmente', 'Pour un fluide pseudoplastique, τ augmente avec γ̇ mais moins vite que γ̇ : la viscosité n’est pas constante.'),
       F('La contrainte est proportionnelle à γ̇ pour tout fluide : doubler γ̇ double τ', 'La proportionnalité de τ à γ̇ ne vaut que pour un fluide newtonien, dont la viscosité est constante.'),
       F('Un fluide devenu plus fluide oppose moins de résistance : τ diminue', 'η diminue, mais γ̇ double : la contrainte τ = η × γ̇ augmente quand même, car γ̇ croît plus vite que η ne baisse.'),
     ] } },
@@ -73,9 +73,9 @@ export const RHC_ANA = [
       F('Pseudoplastique : un seuil de 20 Pa ne change pas ce comportement', 'Un pseudoplastique n’a pas de seuil : sa courbe part de l’origine et s’incurve.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('La droite ne passe pas par l’origine : un seuil de 20 Pa précède un écoulement à viscosité constante', 'L’ordonnée à l’origine donne le seuil ; la pente, constante, donne la viscosité : c’est un plastique idéal.'),
-      F('Toute courbe d’écoulement rectiligne est celle d’un fluide newtonien', 'Un newtonien donne une droite passant par l’origine. Une droite qui coupe l’axe des τ traduit un seuil.'),
-      F('Un seuil entraîne toujours une courbe qui s’incurve ensuite', 'Après le seuil, la courbe peut rester rectiligne (plastique idéal) ou s’incurver (plastique non idéal) : ici, elle reste droite.'),
+      V('La droite ne passe pas par l’origine : seuil de 20 Pa, puis viscosité constante', 'L’ordonnée à l’origine donne le seuil ; la pente, constante, donne la viscosité : c’est un plastique idéal.'),
+      F('Toute courbe d’écoulement rectiligne est celle d’un fluide newtonien, même avec un seuil', 'Un newtonien donne une droite passant par l’origine. Une droite qui coupe l’axe des τ traduit un seuil.'),
+      F('Un seuil entraîne toujours une courbe qui s’incurve ensuite vers l’axe de γ̇', 'Après le seuil, la courbe peut rester rectiligne (plastique idéal) ou s’incurver (plastique non idéal) : ici, elle reste droite.'),
     ] } },
   { id: 'rhc-ana-palier', domaine: DOM, titre: 'Contrainte aux très bas gradients',
     enonce: 'Un rhéomètre mesure la contrainte d’une crème en diminuant le gradient de vitesse jusqu’à 0,001 s⁻¹. La contrainte baisse, puis reste sur un palier à 12 Pa sans descendre plus bas.', q: 'Que peut-on conclure ?', options: [

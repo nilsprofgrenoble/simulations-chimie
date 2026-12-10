@@ -15,9 +15,9 @@ export const CEL_ANA = [
       F('inchangé : il est toujours dirigé de la gauche vers la droite', 'Le sens du champ suit la polarité des armatures : de + vers −.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('le champ dépend seulement de U et de d, pas de la polarité', 'La valeur ne dépend que de U et de d, mais le sens du champ, lui, dépend de la polarité.'),
-      V('E = frac(U|d) ne change pas, et le champ est orienté de l’armature positive vers l’armature négative', 'La valeur est inchangée ; l’inversion des signes inverse le sens du champ.'),
-      F('une inversion de polarité annule les charges portées par les armatures', 'Les armatures portent toujours des charges, de signes opposés à ceux d’avant.'),
+      F('le champ dépend seulement de U et de d, pas de la polarité des armatures', 'La valeur ne dépend que de U et de d, mais le sens du champ, lui, dépend de la polarité.'),
+      V('E = frac(U|d) ne change pas, et le champ est orienté de l’armature + vers l’armature −', 'La valeur est inchangée ; l’inversion des signes inverse le sens du champ.'),
+      F('une inversion de polarité annule les charges portées par les deux armatures', 'Les armatures portent toujours des charges, de signes opposés à ceux d’avant.'),
     ] } },
   { id: 'chel-ana-distance', domaine: DOM, titre: 'Des armatures trois fois plus proches',
     enonce: 'Deux armatures planes sont reliées à un générateur qui maintient la tension U. On rapproche les armatures pour que leur distance devienne trois fois plus petite.', q: 'Que devient la valeur du champ entre les armatures ?', options: [

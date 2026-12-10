@@ -21,8 +21,8 @@ const ANA_MES = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('l’écart de la moyenne à la valeur certifiée (2,3) est très supérieur à l’écart-type de la moyenne (0,03)', 'La moyenne est nettement décalée par rapport à la référence : c’est un défaut de justesse, alors que les résultats restent groupés entre eux.'),
-        F('un écart-type faible suffit à prouver que la méthode est juste', 'L’écart-type ne renseigne que sur la dispersion des résultats (fidélité) : il ne dit rien sur la position de la moyenne par rapport à la référence.'),
-        F('la moyenne s’écarte de 50,0, donc les dix résultats sont forcément dispersés', 'Un décalage de la moyenne n’augmente pas la dispersion : les dix résultats peuvent être très groupés tout en étant tous décalés.'),
+        F('un écart-type faible suffit à prouver que la méthode est juste, quelle que soit la position de la moyenne', 'L’écart-type ne renseigne que sur la dispersion des résultats (fidélité) : il ne dit rien sur la position de la moyenne par rapport à la référence.'),
+        F('la moyenne s’écarte de 50,0, donc les dix résultats sont forcément très dispersés les uns par rapport aux autres', 'Un décalage de la moyenne n’augmente pas la dispersion : les dix résultats peuvent être très groupés tout en étant tous décalés.'),
       ] } },
   { id: 'mes-bts-correction-systematique',
     domaine: 'Mesures et contrôles (BTS)',
@@ -31,8 +31,8 @@ const ANA_MES = [
     q: 'Que prévoit-on pour l’écart entre cette moyenne et la masse réelle ?',
     options: [
       V('Il reste d’environ 0,8 mg : la moyenne réduit la dispersion, pas le décalage', 'Chaque pesée est décalée de la même quantité : la moyenne de vingt valeurs décalées de 0,8 mg est elle aussi décalée de 0,8 mg. Seul un étalonnage ou une correction supprime ce décalage.'),
-      F('Il tend vers zéro : plus on répète, plus la moyenne devient juste', 'Répéter améliore la fidélité de la moyenne, pas sa justesse : le décalage est identique à chaque pesée.'),
-      F('Il est multiplié par vingt : les décalages de chaque pesée s’accumulent', 'On calcule une moyenne et non une somme : le décalage de la moyenne reste celui d’une seule pesée.'),
+      F('Il tend vers zéro : plus on répète les pesées, plus la moyenne devient juste', 'Répéter améliore la fidélité de la moyenne, pas sa justesse : le décalage est identique à chaque pesée.'),
+      F('Il est multiplié par vingt : les décalages de chacune des vingt pesées s’accumulent', 'On calcule une moyenne et non une somme : le décalage de la moyenne reste celui d’une seule pesée.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('le décalage est le même à chaque pesée : il ne se compense pas dans la moyenne', 'Une erreur systématique a un signe et une valeur reproductibles : elle reste présente quel que soit le nombre de répétitions.'),
@@ -46,13 +46,13 @@ const ANA_MES = [
     q: 'Que prévoit-on pour la pesée des 10 mg avec la balance B ?',
     options: [
       V('La résolution passe de 0,1 mg à 10 mg : le cahier des charges n’est plus respecté', 'Avec B, le plus petit écart lisible est 0,01 g = 10 mg, c’est-à-dire la masse à peser : on ne distingue plus 0,1 mg.'),
-      F('La mesure est meilleure : l’étendue plus grande donne un résultat plus fiable', 'Une grande étendue ne compense pas une résolution trop grossière.'),
-      F('La pesée est impossible : une balance ne peut pas mesurer une masse aussi petite', '10 mg est dans l’étendue de B (0 à 6 kg) ; c’est la résolution qui pose problème, pas l’étendue.'),
+      F('La mesure est meilleure : l’étendue plus grande donne un résultat plus fiable et plus précis', 'Une grande étendue ne compense pas une résolution trop grossière.'),
+      F('La pesée est impossible : une balance ne peut pas mesurer une masse aussi petite que celle-là', '10 mg est dans l’étendue de B (0 à 6 kg) ; c’est la résolution qui pose problème, pas l’étendue.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('la résolution de B (10 mg) est cent fois plus grossière que celle du cahier des charges (0,1 mg)', 'Le cahier des charges impose de distinguer 0,1 mg : seule A y parvient.'),
-        F('l’étendue la plus grande garantit la meilleure mesure', 'L’étendue indique les valeurs mesurables, pas la finesse de lecture.'),
-        F('la valeur à mesurer doit être très proche de l’étendue maximale de la balance', '10 mg est comprise dans l’étendue des deux balances ; ce n’est pas ce qui les départage.'),
+        F('l’étendue la plus grande garantit la meilleure mesure, quelle que soit la masse pesée', 'L’étendue indique les valeurs mesurables, pas la finesse de lecture.'),
+        F('la valeur à mesurer doit être très proche de l’étendue maximale de la balance utilisée', '10 mg est comprise dans l’étendue des deux balances ; ce n’est pas ce qui les départage.'),
       ] } },
   { id: 'mes-bts-temps-reponse',
     domaine: 'Mesures et contrôles (BTS)',
@@ -66,8 +66,8 @@ const ANA_MES = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('après 2 s la sonde a parcouru moins de 15 % de l’écart ; après 5 temps de réponse, plus de 99 %', 'Le premier ordre est une montée exponentielle : lente au début, quasi terminée après quelques τ.'),
-        F('la sensibilité de la sonde fixe la vitesse à laquelle elle s’équilibre', 'La sensibilité relie la variation d’indication à celle de la grandeur ; elle ne fixe pas le temps de réponse.'),
-        F('la température de la sonde oscille autour de 80 °C avant de se stabiliser', 'Une réponse du premier ordre est monotone : aucune oscillation, comme l’énoncé le suppose.'),
+        F('la sensibilité de la sonde fixe la vitesse à laquelle elle atteint la température du bain', 'La sensibilité relie la variation d’indication à celle de la grandeur ; elle ne fixe pas le temps de réponse.'),
+        F('la température de la sonde oscille autour de 80 °C pendant quelques secondes avant de se stabiliser', 'Une réponse du premier ordre est monotone : aucune oscillation, comme l’énoncé le suppose.'),
       ] } },
   { id: 'mes-bts-materiau-reference',
     domaine: 'Mesures et contrôles (BTS)',
@@ -81,8 +81,8 @@ const ANA_MES = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('l’écart observé est du même ordre que l’incertitude du certificat : il peut venir de cette incertitude seule', 'Si l’écart est plus petit que U, on ne peut pas distinguer un défaut de justesse de l’incertitude de la valeur de référence.'),
-        F('tout écart par rapport à la valeur certifiée est une erreur systématique de l’appareil', 'Un écart peut aussi provenir de l’incertitude de la référence et de la dispersion des mesures.'),
-        F('la valeur certifiée est une valeur exacte, comme une constante de la physique', 'Une valeur certifiée est elle-même connue avec une incertitude, précisée sur le certificat.'),
+        F('tout écart par rapport à la valeur certifiée est une erreur systématique de l’appareil utilisé', 'Un écart peut aussi provenir de l’incertitude de la référence et de la dispersion des mesures.'),
+        F('la valeur certifiée est une valeur exacte, comme une constante fondamentale de la physique', 'Une valeur certifiée est elle-même connue avec une incertitude, précisée sur le certificat.'),
       ] } },
   { id: 'mes-bts-carte-limite-action',
     domaine: 'Mesures et contrôles (BTS)',
@@ -95,9 +95,9 @@ const ANA_MES = [
       F('Continuer, en notant seulement que le point est dans la zone de surveillance', 'La zone de surveillance s’arrête à ± 2 s : le point est au-delà de la limite d’action.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('un point au-delà de ± 3 s est très improbable (moins de 0,3 %) si la méthode est stable : on suspecte un dérèglement', 'Un seul point hors des limites d’action suffit à déclencher une intervention.'),
+        V('un point au-delà de ± 3 s a moins de 0,3 % de chances de survenir si la méthode est stable', 'Un seul point hors des limites d’action suffit à déclencher une intervention.'),
         F('un point sur vingt dépasse ± 2 s par hasard : un point à + 3,4 s est tout aussi banal', 'Environ 5 % des points dépassent ± 2 s, mais moins de 0,3 % dépassent ± 3 s : les deux seuils ne se comparent pas.'),
-        F('on ne décide qu’après trois points consécutifs hors des limites d’action', 'Les limites d’action justifient une intervention dès un seul point ; l’attente de plusieurs points concerne les règles de tendance.'),
+        F('on ne décide qu’après trois points consécutifs hors des limites d’action, jamais sur un seul point', 'Les limites d’action justifient une intervention dès un seul point ; l’attente de plusieurs points concerne les règles de tendance.'),
       ] } },
   { id: 'met-fid-intermediaire',
     domaine: 'Mesures et contrôles (BTS)',
@@ -110,7 +110,7 @@ const ANA_MES = [
       F('Les deux sont égaux : même laboratoire et même appareil donnent la même dispersion', 'Opérateurs, jours et lots de réactifs agissent aussi sur la dispersion : ce n’est pas le seul appareil qui compte.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('les variances de chaque facteur qui varie s’ajoutent, si ces facteurs sont indépendants, à celle de la répétabilité', 'Variance totale = variance de répétabilité + variances dues aux facteurs qui changent : elle ne peut pas être plus petite.'),
+        V('les variances de chaque facteur qui varie, s’ils sont indépendants, s’ajoutent à celle de la répétabilité', 'Variance totale = variance de répétabilité + variances dues aux facteurs qui changent : elle ne peut pas être plus petite.'),
         F('le laboratoire et l’appareil étant les mêmes, la dispersion ne dépend que d’eux', 'D’autres facteurs que l’appareil (opérateur, réactifs, durée) font varier les résultats.'),
         F('plus on change de conditions, plus les moyennes de séries se rapprochent, donc moins les mesures sont dispersées', 'Les moyennes peuvent se rapprocher, mais la dispersion des mesures individuelles, elle, s’élargit.'),
       ] } },
@@ -125,8 +125,8 @@ const ANA_MES = [
       F('Égale : la droite a un coefficient R² proche de 1', 'R² décrit les points mesurés dans le domaine testé ; il ne valide pas une extrapolation.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('au-delà de 8 mg·L⁻¹ le signal croît moins vite que la concentration : il faut une concentration plus grande pour atteindre le même signal', 'La courbe passe sous la droite prolongée : lire la concentration sur cette droite la sous-estime.'),
-        F('la linéarité observée jusqu’à 8 mg·L⁻¹ se poursuit nécessairement ensuite', 'Rien ne garantit la linéarité en dehors des étalons : la courbe s’aplatit déjà.'),
+        V('au-delà de 8 mg·L⁻¹ le signal croît moins vite que la concentration : la droite d’étalonnage s’infléchit', 'La courbe passe sous la droite prolongée : lire la concentration sur cette droite la sous-estime.'),
+        F('la linéarité observée jusqu’à 8 mg·L⁻¹ se poursuit nécessairement au-delà, quelle que soit la concentration', 'Rien ne garantit la linéarité en dehors des étalons : la courbe s’aplatit déjà.'),
         F('le signal de l’échantillon est trop élevé pour l’appareil, donc la valeur affichée est fausse dans le sens d’une surestimation', 'Le signal mesuré est correct ; c’est le modèle linéaire qui n’est plus valable à cette concentration.'),
       ] } },
   { id: 'val-bts-ld-lq',
@@ -140,9 +140,9 @@ const ANA_MES = [
       F('L’analyte n’est jamais détecté, car 0,5 est inférieur à la LQ', 'La détection se juge avec la limite de détection (0,3), que 0,5 dépasse.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('entre LD et LQ, le signal se distingue du bruit mais l’incertitude relative du résultat reste trop grande', 'La LQ est la teneur à partir de laquelle l’incertitude relative devient acceptable pour un résultat chiffré.'),
-        F('la LD et la LQ sont la même limite : au-dessus on détecte et on quantifie', 'LD et LQ sont deux seuils distincts : la LQ est plus élevée que la LD.'),
-        F('la LQ est la teneur sous laquelle l’analyte est certainement absent', 'L’absence ne se prouve pas par une limite de quantification ; sous la LD, on ne peut seulement pas détecter.'),
+        V('entre LD et LQ, le signal se distingue du bruit mais l’incertitude relative reste trop grande', 'La LQ est la teneur à partir de laquelle l’incertitude relative devient acceptable pour un résultat chiffré.'),
+        F('la LD et la LQ sont la même limite : au-dessus de cette valeur on détecte comme on quantifie', 'LD et LQ sont deux seuils distincts : la LQ est plus élevée que la LD.'),
+        F('la LQ est la teneur sous laquelle l’analyte est certainement absent de l’échantillon analysé', 'L’absence ne se prouve pas par une limite de quantification ; sous la LD, on ne peut seulement pas détecter.'),
       ] } },
   { id: 'val-bts-specificite',
     domaine: 'Mesures et contrôles (BTS)',
@@ -156,7 +156,7 @@ const ANA_MES = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('A = A(colorant) + A(interférent) : seule A(colorant) est reliée à la concentration cherchée', 'La loi de Beer-Lambert s’applique à chaque espèce ; l’absorbance mesurée est leur somme.'),
-        F('l’appareil distingue chaque espèce d’après sa nature chimique', 'Un spectrophotomètre ne mesure que l’intensité transmise à une longueur d’onde donnée, sans identifier les espèces.'),
+        F('l’appareil distingue chaque espèce d’après sa nature chimique, sans tenir compte des autres', 'Un spectrophotomètre ne mesure que l’intensité transmise à une longueur d’onde donnée, sans identifier les espèces.'),
         F('un composé qui absorbe diminue le signal du colorant plutôt que de s’y ajouter', 'Les absorbances s’additionnent : elles n’interagissent pas dans le cadre de la loi de Beer-Lambert.'),
       ] } },
   { id: 'inc-bts-elargie',
@@ -166,13 +166,13 @@ const ANA_MES = [
     q: 'Que prévoit-on pour l’intervalle x ± U quand k passe de 2 à 3 ?',
     options: [
       V('Il est 1,5 fois plus large et son niveau de confiance passe d’environ 95 % à environ 99 %', 'Pour une loi normale, k = 2 correspond à environ 95 % et k = 3 à environ 99,7 %.'),
-      F('Son niveau de confiance ne change pas : seule la valeur de u fixe la confiance', 'Le niveau de confiance dépend de k : un facteur plus grand couvre une plus grande part des valeurs possibles.'),
+      F('Son niveau de confiance ne change pas : seule la valeur de u fixe la confiance de l’intervalle', 'Le niveau de confiance dépend de k : un facteur plus grand couvre une plus grande part des valeurs possibles.'),
       F('Son niveau de confiance diminue : un intervalle plus large est moins précis', 'Un intervalle plus large est moins précis, mais sa confiance augmente : on confond précision et confiance.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('pour une loi normale, plus k est grand, plus l’intervalle recouvre de valeurs possibles de la grandeur', 'k = 2 : environ 95 % ; k = 3 : environ 99,7 % des valeurs.'),
-        F('un intervalle plus large est moins fiable, car moins précis', 'La fiabilité (confiance) croît avec la largeur de l’intervalle ; c’est la précision qui diminue.'),
-        F('k est un coefficient de présentation sans lien avec la probabilité', 'k est le facteur d’élargissement : il relie l’intervalle à un niveau de confiance.'),
+        V('pour une loi normale, plus k est grand, plus l’intervalle recouvre de valeurs possibles', 'k = 2 : environ 95 % ; k = 3 : environ 99,7 % des valeurs.'),
+        F('un intervalle plus large est moins fiable, car il est moins précis pour une même mesure', 'La fiabilité (confiance) croît avec la largeur de l’intervalle ; c’est la précision qui diminue.'),
+        F('k est un coefficient de présentation sans lien avec la probabilité de couverture', 'k est le facteur d’élargissement : il relie l’intervalle à un niveau de confiance.'),
       ] } },
   { id: 'cap-bts-variabilite',
     domaine: 'Mesures et contrôles (BTS)',
@@ -182,12 +182,12 @@ const ANA_MES = [
     options: [
       V('Elle diminue nettement, à environ 0,6 : la dispersion vient surtout de la mesure', 's² = s²(fabrication) + s_r². La part de fabrication est 0,81 − 0,64 = 0,17 ; avec s_r = 0,4 : 0,17 + 0,16 = 0,33, soit s ≈ 0,57.'),
       F('Elle est divisée par deux, à environ 0,45, comme s_r', 'Les variances s’additionnent : la part de fabrication reste, donc s n’est pas divisé par deux.'),
-      F('Elle reste à peu près la même, car la fabrication fixe la dispersion des lots', 'Ici la part de fabrication est faible (0,17 sur 0,81) : améliorer la mesure change nettement s.'),
+      F('Elle reste à peu près la même, car la fabrication fixe seule la dispersion des lots', 'Ici la part de fabrication est faible (0,17 sur 0,81) : améliorer la mesure change nettement s.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('les variances s’ajoutent : s² = s²(fabrication) + s_r², et la part de la mesure était dominante', 'L’hypothèse d’indépendance justifie l’addition des variances.'),
-        F('ce sont les écarts-types qui s’ajoutent : s = s(fabrication) + s_r', 'L’addition simple d’écarts-types ne vaut pas pour des sources indépendantes : ce sont les variances qui s’ajoutent.'),
-        F('la dispersion des lots ne dépend pas de la méthode de mesure', 'La mesure fait partie de la dispersion observée : elle s’y ajoute à celle de la fabrication.'),
+        V('les variances s’ajoutent : s² = s²(fabrication) + s_r², et la part de la mesure dominait', 'L’hypothèse d’indépendance justifie l’addition des variances.'),
+        F('ce sont les écarts-types qui s’ajoutent : s = s(fabrication) + s_r, comme des longueurs mises bout à bout', 'L’addition simple d’écarts-types ne vaut pas pour des sources indépendantes : ce sont les variances qui s’ajoutent.'),
+        F('la dispersion des lots ne dépend pas de la méthode de mesure, seulement de la fabrication', 'La mesure fait partie de la dispersion observée : elle s’y ajoute à celle de la fabrication.'),
       ] } },
   { id: 'cap-bts-tolerance',
     domaine: 'Mesures et contrôles (BTS)',
@@ -197,12 +197,12 @@ const ANA_MES = [
     options: [
       V('Avec U = ± 0,05 %, l’intervalle 5,09 – 5,19 tient dans la tolérance : on peut déclarer le lot conforme', 'Avec ± 0,2 %, l’intervalle 4,94 – 5,34 dépasse la limite 5,2 : aucune décision sûre.'),
       F('La décision est inchangée : 5,14 est dans la tolérance, quelle que soit la méthode', 'Un résultat dans la tolérance ne suffit pas : l’intervalle d’incertitude doit aussi y tenir pour décider.'),
-      F('Le lot reste indécidable : la tolérance doit être élargie quand l’incertitude est grande', 'Réduire l’incertitude resserre l’intervalle ; on ne change pas la tolérance du produit.'),
+      F('Le lot reste indécidable : la tolérance doit être élargie quand l’incertitude de mesure est grande', 'Réduire l’incertitude resserre l’intervalle ; on ne change pas la tolérance du produit.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('on décide quand l’intervalle x ± U est entièrement dans (ou entièrement hors de) la tolérance ; une U plus petite le resserre', 'Un intervalle qui chevauche une limite laisse la conformité indécise.'),
-        F('seul le résultat 5,14 compte pour décider : l’incertitude ne concerne que la valeur mesurée', 'La décision de conformité doit tenir compte de l’incertitude.'),
-        F('une incertitude plus petite rend la tolérance du produit plus étroite', 'La tolérance est fixée par le cahier des charges du produit, pas par la méthode de mesure.'),
+        V('on décide quand l’intervalle x ± U est entièrement dans (ou hors de) la tolérance ; une U plus petite le resserre', 'Un intervalle qui chevauche une limite laisse la conformité indécise.'),
+        F('seul le résultat 5,14 compte pour décider : l’incertitude ne concerne que la valeur mesurée, pas la décision', 'La décision de conformité doit tenir compte de l’incertitude.'),
+        F('une incertitude plus petite rend la tolérance du produit plus étroite, donc plus difficile à respecter', 'La tolérance est fixée par le cahier des charges du produit, pas par la méthode de mesure.'),
       ] } },
 ];
 
@@ -212,7 +212,7 @@ const VAL_MES = [
     reperes: [['Hypothèses de travail', 'résultats indépendants, de distribution normale ; incertitude de la valeur certifiée faible devant l’écart observé']],
     estimation: { q: 'La moyenne est à 0,45 mg·L⁻¹ de la valeur certifiée, l’écart-type vaut 0,02 mg·L⁻¹ : l’écart à la référence est environ combien de fois la dispersion ?', aide: 'Divise 0,45 par 0,02.', conclusion: 'La moyenne est décalée de façon significative : la méthode n’est pas juste, même si elle est fidèle.', options: [
       V('une vingtaine de fois : l’écart est très supérieur à la dispersion', '0,45 divisé par 0,02 donne environ 22 : le décalage est bien plus grand que la dispersion.'),
-      F('à peu près une fois : l’écart est du même ordre que la dispersion', '0,45 est plus de vingt fois 0,02.'),
+      F('à peu près une fois : l’écart est du même ordre de grandeur que la dispersion', '0,45 est plus de vingt fois 0,02.'),
       F('environ un dixième : l’écart est négligeable devant la dispersion', 'C’est l’inverse : l’écart est bien plus grand que l’écart-type.'),
     ] },
     ver: 'Des résultats groupés traduisent la fidélité. La justesse se juge sur l’écart entre la moyenne (10,45) et la référence (10,00) : il est de 0,45, bien supérieur à la dispersion, d’où une erreur systématique.',
@@ -240,13 +240,13 @@ const VAL_MES = [
     reperes: [['Hypothèse de travail', 'sans dérive, chaque point est au-dessus ou au-dessous de la cible avec la même probabilité, indépendamment des autres']],
     estimation: { q: 'Si la méthode est stable, quelle est la probabilité d’observer 7 points consécutifs du même côté de la cible, quel qu’il soit ?', aide: 'Chaque point a une chance sur deux de tomber de chaque côté.', conclusion: 'Un tel événement est très rare si la méthode est stable : conclure « tout va bien » n’est pas plausible.', options: [
       V('environ 1 sur 64, soit moins de 2 %', 'Pour un côté donné : (1/2)⁷ = 1/128 ; pour l’un ou l’autre côté : 2/128 = 1/64.'),
-      F('environ 1 sur 7', 'Les 7 points sont indépendants : la probabilité se multiplie, elle ne se divise pas simplement.'),
-      F('environ 1 sur 2', 'Une série de 7 points identiques est bien plus rare qu’un seul point au-dessus ou au-dessous.'),
+      F('environ 1 sur 7, soit un peu moins de 15 %', 'Les 7 points sont indépendants : la probabilité se multiplie, elle ne se divise pas simplement.'),
+      F('environ 1 sur 2, soit environ 50 %', 'Une série de 7 points identiques est bien plus rare qu’un seul point au-dessus ou au-dessous.'),
     ] },
     ver: 'Sans dérive, sept points du même côté (haut ou bas) arrivent avec une probabilité d’environ 1 sur 64 : c’est un signal de dérive, même si aucune limite n’est franchie.',
     q2: 'Quelle est l’erreur de l’opérateur ?', options: [
       V('Il ne regarde que les limites et ignore la série de points d’un même côté de la cible', 'Les règles de décision tiennent compte des séries de points, pas seulement des points hors limite.'),
-      F('Il a oublié de recalculer les limites de la carte avec les sept derniers points', 'Recalculer les limites masquerait la dérive au lieu de l’expliquer.'),
+      F('Il a oublié de recalculer les limites de la carte avec les sept derniers points mesurés', 'Recalculer les limites masquerait la dérive au lieu de l’expliquer.'),
       F('Il confond limite de surveillance et limite d’action', 'Aucun point n’est hors des limites : l’erreur ne vient pas du choix entre les deux limites.'),
     ]}),
 ];
@@ -265,8 +265,8 @@ const ANA_TIT = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('H⁺ (très conducteur) est consommé et remplacé par Na⁺, moins conducteur ; Cl⁻ est spectateur', 'Avant l’équivalence, H⁺ + HO⁻ → H₂O : la somme λ·c diminue.'),
-        F('chaque goutte apporte des ions Na⁺ et HO⁻ qui s’accumulent, donc σ augmente', 'Les ions HO⁻ sont consommés par la réaction : ils ne s’accumulent qu’après l’équivalence.'),
-        F('les ions spectateurs fixent seuls la conductivité, qui reste constante', 'Na⁺ remplace H⁺ qui conduit beaucoup mieux : σ varie, même si Cl⁻ reste inchangé.'),
+        F('chaque goutte apporte des ions Na⁺ et HO⁻ qui s’accumulent dès le début, donc σ augmente', 'Les ions HO⁻ sont consommés par la réaction : ils ne s’accumulent qu’après l’équivalence.'),
+        F('les ions spectateurs fixent seuls la conductivité, qui reste donc constante pendant le titrage', 'Na⁺ remplace H⁺ qui conduit beaucoup mieux : σ varie, même si Cl⁻ reste inchangé.'),
       ] } },
   { id: 'tit-indicateur-choix',
     domaine: 'Titrages (BTS)',
@@ -280,7 +280,7 @@ const ANA_TIT = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('l’indicateur doit virer dans le domaine de pH atteint à l’équivalence, ici basique (éthanoate)', 'La zone de virage de la phénolphtaléine (8,2 – 10,0) contient ce pH.'),
-        F('un indicateur à zone acide signale plus tôt la fin du titrage, ce qui est un avantage', 'Virer avant l’équivalence conduit à sous-estimer le volume équivalent.'),
+        F('un indicateur à zone acide signale plus tôt la fin du titrage, ce qui est un avantage pratique', 'Virer avant l’équivalence conduit à sous-estimer le volume équivalent.'),
         F('le pH à l’équivalence d’un titrage est toujours voisin de 7', 'Le pH à l’équivalence dépend de la force de l’acide et de la base : il est basique pour un acide faible.'),
       ] } },
   { id: 'tit-prec-mohr',
@@ -290,13 +290,13 @@ const ANA_TIT = [
     q: 'Que prévoit-on pour le volume d’Ag⁺ versé quand la couleur rouge brique apparaît, par rapport au volume à l’équivalence ?',
     options: [
       V('Il est plus petit : le rouge apparaît avant l’équivalence, et le volume équivalent est sous-estimé', 'Avec beaucoup de chromate, Ag₂CrO₄ précipite dès que [Ag⁺] atteint une valeur faible, avant la fin de la précipitation de AgCl.'),
-      F('Il est identique : le chromate ne joue aucun rôle dans la précipitation d’AgCl', 'Le chromate sert d’indicateur : sa concentration fixe le moment où Ag₂CrO₄ apparaît.'),
-      F('Il est plus grand : il faut plus d’argent pour précipiter beaucoup de chromate', 'Plus il y a de chromate, moins il faut d’argent en excès pour faire précipiter Ag₂CrO₄.'),
+      F('Il est identique : le chromate ne joue aucun rôle dans la précipitation d’AgCl ni dans la fin du titrage', 'Le chromate sert d’indicateur : sa concentration fixe le moment où Ag₂CrO₄ apparaît.'),
+      F('Il est plus grand : il faut plus d’argent pour précipiter beaucoup de chromate en excès', 'Plus il y a de chromate, moins il faut d’argent en excès pour faire précipiter Ag₂CrO₄.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('Ag₂CrO₄ précipite dès que [Ag⁺]²·[CrO₄²⁻] atteint son produit de solubilité : plus [CrO₄²⁻] est grande, plus [Ag⁺] nécessaire est faible', 'Le seuil est donc atteint avant que tous les chlorures aient précipité.'),
-        F('l’excès d’indicateur consomme les ions Ag⁺ avant les chlorures', 'AgCl précipite en premier dans les conditions du dosage ; c’est le seuil d’Ag₂CrO₄ qui est franchi plus tôt.'),
-        F('le chromate réagit en premier avec Ag⁺ car il est présent en plus grande quantité', 'L’énoncé précise que AgCl précipite en premier : la quantité de chromate ne change pas cet ordre.'),
+        V('Ag₂CrO₄ précipite dès que [Ag⁺]²·[CrO₄²⁻] atteint son produit de solubilité : plus [CrO₄²⁻] est grande, moins il faut d’Ag⁺', 'Le seuil est donc atteint avant que tous les chlorures aient précipité.'),
+        F('l’excès d’indicateur consomme les ions Ag⁺ avant les chlorures, qui restent donc en solution', 'AgCl précipite en premier dans les conditions du dosage ; c’est le seuil d’Ag₂CrO₄ qui est franchi plus tôt.'),
+        F('le chromate réagit en premier avec Ag⁺ car il est présent en plus grande quantité que les chlorures', 'L’énoncé précise que AgCl précipite en premier : la quantité de chromate ne change pas cet ordre.'),
       ] } },
   { id: 'tit-prec-conduct',
     domaine: 'Titrages (BTS)',
@@ -310,9 +310,9 @@ const ANA_TIT = [
       F('Elle augmente fortement : tous les ions ajoutés restent en solution', 'Ag⁺ est consommé par la précipitation avant l’équivalence.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('chaque Ag⁺ ajouté disparaît avec un Cl⁻, mais un NO₃⁻ de conductivité voisine apparaît : l’échange change peu σ', 'Na⁺ reste en solution, inchangé.'),
-        F('les ions Ag⁺ ajoutés restent en solution et font augmenter σ', 'Avant l’équivalence, Ag⁺ forme AgCl avec Cl⁻ : il ne reste pas en solution.'),
-        F('Na⁺ est spectateur, donc il ne compte pas dans la conductivité', 'Un ion spectateur contribue tout de même à σ ; mais sa quantité ne change pas.'),
+        V('chaque Ag⁺ ajouté disparaît avec un Cl⁻, mais un NO₃⁻ de conductivité voisine apparaît : σ change peu', 'Na⁺ reste en solution, inchangé.'),
+        F('les ions Ag⁺ ajoutés restent en solution et font augmenter σ dès la première goutte', 'Avant l’équivalence, Ag⁺ forme AgCl avec Cl⁻ : il ne reste pas en solution.'),
+        F('Na⁺ est spectateur, donc il ne compte pas dans la conductivité de la solution', 'Un ion spectateur contribue tout de même à σ ; mais sa quantité ne change pas.'),
       ] } },
   { id: 'tit-cplx-indicateur',
     domaine: 'Titrages (BTS)',
@@ -325,8 +325,8 @@ const ANA_TIT = [
       F('Rouge-violet juste avant, incolore juste après : l’EDTA détruit l’indicateur', 'L’indicateur n’est pas détruit : il est libéré et redevient bleu.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('le complexe ion–EDTA est plus stable que le complexe ion–indicateur : l’EDTA prend les ions à l’indicateur', 'L’indicateur libre, bleu, signale la fin du dosage.'),
-        F('les ions Ca²⁺ et Mg²⁺ sont consommés par l’indicateur avant d’être captés par l’EDTA', 'L’indicateur est en très petite quantité : il ne peut pas consommer les ions.'),
+        V('le complexe ion–EDTA est plus stable que le complexe ion–indicateur : l’EDTA lui prend les ions', 'L’indicateur libre, bleu, signale la fin du dosage.'),
+        F('les ions Ca²⁺ et Mg²⁺ sont consommés par l’indicateur avant d’être captés par l’EDTA, qui arrive en excès', 'L’indicateur est en très petite quantité : il ne peut pas consommer les ions.'),
         F('la couleur change parce que le pH de la solution varie à l’équivalence', 'Le dosage est tamponné : le pH reste constant.'),
       ] } },
   { id: 'tit-cplx-ph',
@@ -341,8 +341,8 @@ const ANA_TIT = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('à pH bas, [Y⁴⁻] est faible car H⁺ le protone : moins de ligand disponible pour complexer', 'Le tampon à pH 10 maintient une quantité suffisante de Y⁴⁻.'),
-        F('les ions calcium précipitent en milieu acide et ne peuvent plus être dosés', 'Les ions calcium sont plus solubles en milieu acide, non moins.'),
-        F('le pH n’influence que l’indicateur coloré, pas la complexation', 'La complexation dépend du pH : l’EDTA est un ligand basique.'),
+        F('les ions calcium précipitent en milieu acide et ne peuvent plus être dosés par l’EDTA ajouté', 'Les ions calcium sont plus solubles en milieu acide, non moins.'),
+        F('le pH n’influence que l’indicateur coloré, pas la complexation des ions par l’EDTA', 'La complexation dépend du pH : l’EDTA est un ligand basique.'),
       ] } },
 ];
 const VAL_TIT = [
@@ -365,8 +365,8 @@ const VAL_TIT = [
     reperes: [['Titre hydrotimétrique', '1 °f correspond à 1,0×10⁻⁴ mol·L⁻¹ de Ca²⁺ et Mg²⁺'], ['Eaux courantes', 'de 5 à 40 °f environ']],
     estimation: { q: 'Ordre de grandeur de la teneur en Ca²⁺ et Mg²⁺ de cette eau, en mmol·L⁻¹ : 15,0 mL d’EDTA à 0,0100 mol·L⁻¹ pour 100,0 mL d’eau.', aide: 'n(EDTA) = c × V_E ; rapporte à 0,1 L d’eau.', conclusion: '1,5 mmol·L⁻¹ correspond à 15 °f, dans la gamme des eaux courantes : le résultat est plausible.', options: [
       V('de l’ordre de 1 à 2 mmol·L⁻¹', 'Environ 0,15 mmol d’EDTA pour 0,1 L : 1,5 mmol·L⁻¹.'),
-      F('de l’ordre de 0,1 mmol·L⁻¹', '0,15 mmol dans 0,1 L fait 1,5 mmol·L⁻¹, pas 0,1.'),
-      F('de l’ordre de 15 mmol·L⁻¹', 'Cela supposerait dix fois plus de matière : l’EDTA versé ne le permet pas.'),
+      F('de l’ordre de 0,1 à 0,2 mmol·L⁻¹', '0,15 mmol dans 0,1 L fait 1,5 mmol·L⁻¹, pas 0,1.'),
+      F('de l’ordre de 15 à 20 mmol·L⁻¹', 'Cela supposerait dix fois plus de matière : l’EDTA versé ne le permet pas.'),
     ] },
     ver: 'n = 0,0100 × 15,0×10⁻³ = 1,50×10⁻⁴ mol dans 0,1000 L : 1,50×10⁻³ mol·L⁻¹, soit 15 °f, valeur dans la gamme des eaux courantes (5 à 40 °f).',
     q2: 'Quelle propriété justifie ce résultat ?', options: [
@@ -389,9 +389,9 @@ const ANA_CHR = [
       F('Elle reste à 3,0 cm du bas : la hauteur de la tache ne dépend que de l’espèce', 'Plus le front monte, plus la tache monte : c’est le rapport des distances, et non la hauteur, qui est une caractéristique de l’espèce.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('Rf = (distance parcourue par l’espèce) / (distance parcourue par le front), comptées depuis le dépôt ; il est lié à l’espèce, à l’éluant et à la plaque, pas à la longueur d’élution', 'Le rapport frontal reste le même : les deux distances augmentent proportionnellement.'),
-        F('la distance parcourue par l’espèce est une grandeur propre à l’espèce, indépendante du front', 'La distance dépend de l’avancée du front : seule leur rapport est caractéristique.'),
-        F('Rf augmente quand le front monte plus haut', 'Rf est un rapport : il ne dépend pas de la hauteur atteinte par le front.'),
+        V('Rf = distance de l’espèce / distance du front, depuis le dépôt : il dépend de l’espèce, de l’éluant et de la plaque, pas de l’élution', 'Le rapport frontal reste le même : les deux distances augmentent proportionnellement.'),
+        F('la distance parcourue par l’espèce est une grandeur propre à l’espèce, indépendante du front et de l’éluant', 'La distance dépend de l’avancée du front : seule leur rapport est caractéristique.'),
+        F('Rf augmente quand le front monte plus haut sur la plaque, car l’espèce monte aussi plus loin', 'Rf est un rapport : il ne dépend pas de la hauteur atteinte par le front.'),
       ] } },
   { id: 'chr-ccm-ordre',
     domaine: 'Chromatographie et spectrométrie de masse (BTS)',
@@ -404,8 +404,8 @@ const ANA_CHR = [
       F('A et B migrent à la même hauteur, car le solvant impose la vitesse de tous', 'Les composés se séparent grâce à des affinités différentes.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('la silice polaire retient davantage l’alcool polaire que l’hydrocarbure apolaire, qui est entraîné par l’éluant peu polaire', 'Plus un composé interagit avec la phase stationnaire, moins il migre.'),
-        F('un éluant entraîne mieux les composés polaires, quelle que soit sa polarité', 'Avec un éluant peu polaire, l’affinité pour la silice polaire domine : le composé polaire reste en bas.'),
+        V('la silice polaire retient davantage l’alcool polaire que l’hydrocarbure apolaire, entraîné par l’éluant peu polaire', 'Plus un composé interagit avec la phase stationnaire, moins il migre.'),
+        F('un éluant entraîne toujours mieux les composés polaires que les apolaires, quelle que soit sa polarité', 'Avec un éluant peu polaire, l’affinité pour la silice polaire domine : le composé polaire reste en bas.'),
         F('le solvant impose la même vitesse à tous les composés', 'Les composés se séparent justement grâce à leurs affinités différentes pour les deux phases.'),
       ] } },
   { id: 'chr-ccm-temoin',
@@ -435,9 +435,9 @@ const ANA_CHR = [
       F('Ils augmentent : un gaz plus rapide gêne la séparation et ralentit les composés', 'Un gaz plus rapide réduit le temps de séjour dans la colonne.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('le gaz vecteur est la phase mobile : plus il circule vite, moins les composés restent dans la colonne', 'Le temps de rétention est la durée passée dans la colonne.'),
-        F('le gaz vecteur sert seulement à introduire l’échantillon dans l’injecteur', 'Il traverse la colonne et entraîne les composés jusqu’au détecteur.'),
-        F('le four est le seul élément qui règle les temps de sortie', 'Le four règle la volatilité, mais le débit du gaz vecteur intervient aussi.'),
+        V('le gaz vecteur est la phase mobile : plus il va vite, moins les composés séjournent dans la colonne', 'Le temps de rétention est la durée passée dans la colonne.'),
+        F('le gaz vecteur sert seulement à introduire l’échantillon dans l’injecteur, sans effet ensuite', 'Il traverse la colonne et entraîne les composés jusqu’au détecteur.'),
+        F('le four est le seul élément qui règle les temps de sortie des composés dans la colonne', 'Le four règle la volatilité, mais le débit du gaz vecteur intervient aussi.'),
       ] } },
   { id: 'chr-cpg-colonne-polarite',
     domaine: 'Chromatographie et spectrométrie de masse (BTS)',
@@ -451,7 +451,7 @@ const ANA_CHR = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('sur une colonne apolaire, les alcanes, tous apolaires, se séparent selon leur volatilité', 'Les interactions avec la phase sont de même nature pour tous : la différence vient de la température d’ébullition.'),
-        F('le composé le moins volatil est le moins retenu, car il reste peu en phase gazeuse', 'Un composé peu volatil passe peu en phase gazeuse : il est plus retenu.'),
+        F('le composé le moins volatil est le moins retenu dans la colonne, car il reste peu en phase gazeuse', 'Un composé peu volatil passe peu en phase gazeuse : il est plus retenu.'),
         F('la polarité de chaque alcane fixe son ordre de sortie', 'Les alcanes sont tous apolaires : la polarité ne les distingue pas.'),
       ] } },
   { id: 'chr-clhp-pression',
@@ -461,13 +461,13 @@ const ANA_CHR = [
     q: 'Que prévoit-on pour la pression indiquée par la pompe ?',
     options: [
       V('Elle augmente nettement : la pompe pousse plus fort à débit imposé', 'Un obstacle augmente la résistance à l’écoulement.'),
-      F('Elle diminue : moins de liquide traverse la colonne', 'Le débit est imposé par la pompe : c’est la pression qui s’ajuste, et non le débit.'),
-      F('Elle reste inchangée : la pression ne dépend que du débit', 'À débit constant, la pression dépend aussi de la résistance de la colonne et du fritté.'),
+      F('Elle diminue : moins de liquide traverse la colonne à chaque seconde', 'Le débit est imposé par la pompe : c’est la pression qui s’ajuste, et non le débit.'),
+      F('Elle reste inchangée : la pression ne dépend que du débit de la pompe', 'À débit constant, la pression dépend aussi de la résistance de la colonne et du fritté.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('à débit imposé, une résistance plus grande à l’écoulement demande une pression plus grande', 'La pompe maintient le débit en augmentant la pression.'),
-        F('un bouchage se comporte comme une fuite : la pression baisse', 'Une fuite fait baisser la pression ; un bouchon, au contraire, l’élève.'),
-        F('la pression de la pompe ne dépend que de la composition de l’éluant', 'La composition joue (viscosité), mais un obstacle sur le circuit fait nettement monter la pression.'),
+        F('un bouchage se comporte comme une fuite : le liquide passe plus facilement, la pression baisse', 'Une fuite fait baisser la pression ; un bouchon, au contraire, l’élève.'),
+        F('la pression de la pompe ne dépend que de la composition de l’éluant, pas de la colonne', 'La composition joue (viscosité), mais un obstacle sur le circuit fait nettement monter la pression.'),
       ] } },
   { id: 'chr-clhp-phase-inverse',
     domaine: 'Chromatographie et spectrométrie de masse (BTS)',
@@ -481,7 +481,7 @@ const ANA_CHR = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('le composé polaire interagit peu avec la phase C18 apolaire et est entraîné par l’éluant polaire', 'En phase inverse, le plus polaire sort en premier.'),
-        F('le composé apolaire, soluble dans l’éluant, traverse la colonne sans retard', 'Le composé apolaire est retenu par la phase apolaire C18.'),
+        F('le composé apolaire, soluble dans l’éluant, traverse la colonne sans retard, avant le composé polaire', 'Le composé apolaire est retenu par la phase apolaire C18.'),
         F('la phase C18 ne retient aucun des deux composés', 'La séparation repose sur des rétentions différentes selon la polarité.'),
       ] } },
   { id: 'chr-quant-normalisation',
@@ -491,13 +491,13 @@ const ANA_CHR = [
     q: 'La proportion calculée de C est-elle plus grande ou plus petite que sa proportion réelle ?',
     options: [
       V('Plus grande : la somme des aires est trop petite puisque D n’y figure pas', 'Le dénominateur est incomplet : chaque proportion calculée est trop grande.'),
-      F('Égale : seuls les pics visibles sur le chromatogramme comptent', 'Le calcul suppose que tous les constituants sont élués et détectés.'),
-      F('Plus petite : D prend la place de C dans la colonne', 'D n’influence pas l’aire de C ; il manque seulement dans le total.'),
+      F('Égale : seuls les pics visibles sur le chromatogramme comptent dans le calcul', 'Le calcul suppose que tous les constituants sont élués et détectés.'),
+      F('Plus petite : D prend la place de C sur la phase stationnaire de la colonne', 'D n’influence pas l’aire de C ; il manque seulement dans le total.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('le dénominateur (somme des aires) ne contient pas D : chaque proportion calculée est trop grande', 'Le principe suppose tous les constituants élués et détectés, avec des réponses voisines.'),
-        F('chaque composé est quantifié indépendamment des autres : un composé absent ne change rien', 'En normalisation interne, la proportion d’un composé dépend de tous les autres par le total.'),
-        F('les aires des autres composés diminuent quand D reste bloqué', 'D bloqué n’a pas d’effet sur l’aire des autres pics.'),
+        F('chaque composé est quantifié indépendamment des autres : un composé absent du chromatogramme ne change rien', 'En normalisation interne, la proportion d’un composé dépend de tous les autres par le total.'),
+        F('les aires des autres composés diminuent quand D reste bloqué dans la colonne', 'D bloqué n’a pas d’effet sur l’aire des autres pics.'),
       ] } },
   { id: 'chr-quant-externe',
     domaine: 'Chromatographie et spectrométrie de masse (BTS)',
@@ -506,13 +506,13 @@ const ANA_CHR = [
     q: 'Que prévoit-on pour la teneur calculée dans l’échantillon ?',
     options: [
       V('Elle est surestimée d’environ 5 % : l’aire est plus grande que prévu pour la même concentration', 'Sans étalon interne, une variation de volume injecté change directement l’aire.'),
-      F('Elle est correcte : la concentration est une propriété de l’échantillon, pas du volume injecté', 'L’aire dépend de la quantité injectée : le volume intervient directement dans le résultat.'),
+      F('Elle est correcte : la concentration est une propriété de l’échantillon, pas du volume injecté dans la colonne', 'L’aire dépend de la quantité injectée : le volume intervient directement dans le résultat.'),
       F('Elle est sous-estimée : plus de solution injectée dilue le signal', 'L’injection d’un plus grand volume apporte plus de composé, donc une aire plus grande.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('l’aire est proportionnelle à la quantité injectée : 5 % de volume en plus donnent 5 % d’aire en plus, attribués à la concentration', 'Le volume injecté doit être reproductible entre étalons et échantillon.'),
-        F('l’aire ne dépend que de la concentration, pas du volume injecté', 'L’aire est proportionnelle à la quantité de composé injectée, donc au volume et à la concentration.'),
-        F('un étalon interne compense automatiquement l’écart, même en étalonnage externe', 'L’étalonnage externe n’utilise pas d’étalon interne : rien ne compense l’écart de volume.'),
+        V('l’aire est proportionnelle à la quantité injectée : 5 % de volume en plus font 5 % d’aire en plus', 'Le volume injecté doit être reproductible entre étalons et échantillon.'),
+        F('l’aire ne dépend que de la concentration de la solution, jamais du volume injecté dans la colonne', 'L’aire est proportionnelle à la quantité de composé injectée, donc au volume et à la concentration.'),
+        F('un étalon interne compense automatiquement l’écart, même si l’on a fait un étalonnage externe', 'L’étalonnage externe n’utilise pas d’étalon interne : rien ne compense l’écart de volume.'),
       ] } },
   { id: 'chr-sm-isotopes',
     domaine: 'Chromatographie et spectrométrie de masse (BTS)',
@@ -540,9 +540,9 @@ const ANA_CHR = [
       F('La masse molaire est 129 g·mol⁻¹, somme des deux pics', 'Les pics ne s’additionnent pas.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('l’ion moléculaire est le pic de plus grand m/z ; le pic le plus intense est seulement le fragment le plus favorisé', 'Le pic de base peut être un fragment très stable, sans lien direct avec la masse molaire.'),
-        F('le pic le plus intense est toujours l’ion moléculaire', 'L’intensité traduit la stabilité de l’ion, pas son appartenance à la molécule entière.'),
-        F('les pics d’un spectre de masse s’additionnent pour donner la masse molaire', 'Chaque pic correspond à un ion différent : on ne les additionne pas.'),
+        V('l’ion moléculaire est le pic de plus grand m/z ; le plus intense est le fragment favorisé', 'Le pic de base peut être un fragment très stable, sans lien direct avec la masse molaire.'),
+        F('le pic le plus intense est toujours l’ion moléculaire, car il garde toute la molécule', 'L’intensité traduit la stabilité de l’ion, pas son appartenance à la molécule entière.'),
+        F('les pics d’un spectre de masse s’additionnent pour donner la masse molaire de l’espèce', 'Chaque pic correspond à un ion différent : on ne les additionne pas.'),
       ] } },
 ];
 
@@ -555,13 +555,13 @@ const ANA_ETA = [
     q: 'Au bout de trois mois, la concentration mesurée a-t-elle augmenté, diminué, ou est-elle inchangée ?',
     options: [
       V('Elle a diminué : le CO₂ de l’air a consommé une partie des ions HO⁻', 'Le dioxyde de carbone est un acide : CO₂ + 2 HO⁻ → CO₃²⁻ + H₂O.'),
-      F('Elle a augmenté : l’eau s’évapore et concentre la soude', 'L’évaporation concentrerait la solution, mais elle est lente devant l’absorption de CO₂ par une base forte.'),
-      F('Elle est inchangée : une solution de base forte est stable', 'La soude réagit avec le CO₂ de l’air : c’est une solution de conservation limitée.'),
+      F('Elle a augmenté : l’eau s’évapore peu à peu du flacon et concentre la soude', 'L’évaporation concentrerait la solution, mais elle est lente devant l’absorption de CO₂ par une base forte.'),
+      F('Elle est inchangée : une solution de base forte reste stable dans le temps', 'La soude réagit avec le CO₂ de l’air : c’est une solution de conservation limitée.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('le CO₂ dissous est un acide qui réagit avec les ions HO⁻ : leur quantité diminue', 'La quantité d’ions HO⁻ disponibles pour un titrage baisse au cours du temps.'),
-        F('une base forte ne réagit avec aucun constituant de l’air', 'Le dioxyde de carbone de l’air est acide : il réagit avec une base forte.'),
-        F('la lumière réduit la soude, comme elle altère le permanganate', 'La soude n’est pas sensible à la lumière.'),
+        F('une base forte ne réagit avec aucun constituant de l’air, même pas le dioxyde de carbone', 'Le dioxyde de carbone de l’air est acide : il réagit avec une base forte.'),
+        F('la lumière réduit la soude, comme elle altère le permanganate de potassium', 'La soude n’est pas sensible à la lumière.'),
       ] } },
   { id: 'dosage-verrerie-in-ex',
     domaine: 'Dosages par étalonnage (BTS)',
@@ -574,9 +574,9 @@ const ANA_ETA = [
       F('Plus forte : l’eau résiduelle s’évapore pendant le prélèvement', 'Ce n’est pas une évaporation qui est en cause : c’est la dilution par l’eau qui compte.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('la pipette Ex délivre un volume de liquide : celui-ci contient de l’eau en plus de la solution mère, donc moins de soluté', 'La quantité de soluté prélevée est inférieure à celle attendue.'),
-        F('une fiole mouillée n’a pas d’effet, donc une pipette mouillée non plus', 'La fiole jaugée (In) reçoit tout le soluté transféré ; la pipette (Ex) délivre ce qu’elle contient, eau comprise.'),
-        F('l’eau résiduelle change le volume prélevé mais pas la quantité de soluté', 'Le volume délivré contient de l’eau : la quantité de soluté prélevée diminue.'),
+        V('la pipette Ex délivre un volume de liquide qui contient aussi de l’eau, donc moins de soluté', 'La quantité de soluté prélevée est inférieure à celle attendue.'),
+        F('une fiole mouillée n’a pas d’effet sur la quantité de soluté, donc une pipette mouillée non plus', 'La fiole jaugée (In) reçoit tout le soluté transféré ; la pipette (Ex) délivre ce qu’elle contient, eau comprise.'),
+        F('l’eau résiduelle change le volume prélevé mais pas la quantité de soluté prélevée', 'Le volume délivré contient de l’eau : la quantité de soluté prélevée diminue.'),
       ] } },
   { id: 'dosage-gamme',
     domaine: 'Dosages par étalonnage (BTS)',
@@ -589,9 +589,9 @@ const ANA_ETA = [
       F('Une absorbance d’environ 0,95, et la concentration lue est celle de l’échantillon initial', 'La concentration lue est celle de la solution diluée : il faut multiplier par le facteur de dilution.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('A est proportionnelle à c dans le domaine de linéarité : une dilution par 2 divise A et c par 2', 'Un résultat doit rester dans la gamme d’étalonnage pour être exploité.'),
-        F('allonger le volume augmente le trajet optique, donc l’absorbance', 'Le trajet optique dépend de la cuve, pas du volume de solution.'),
-        F('l’absorbance de l’échantillon doit être supérieure à celle du dernier étalon', 'L’échantillon doit se situer dans la gamme des étalons, pas au-dessus.'),
+        V('A est proportionnelle à c dans le domaine de linéarité : diluer par 2 divise A et c par 2', 'Un résultat doit rester dans la gamme d’étalonnage pour être exploité.'),
+        F('allonger le volume augmente le trajet optique dans la cuve, donc l’absorbance', 'Le trajet optique dépend de la cuve, pas du volume de solution.'),
+        F('l’absorbance de l’échantillon doit être supérieure à celle du dernier étalon de la gamme', 'L’échantillon doit se situer dans la gamme des étalons, pas au-dessus.'),
       ] } },
   { id: 'dosage-cond-proportion',
     domaine: 'Dosages par étalonnage (BTS)',
@@ -604,9 +604,9 @@ const ANA_ETA = [
       F('Elle ne change pas : la conductivité est une propriété de l’eau', 'Elle dépend de la concentration des ions.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('en solution diluée, σ = Σ λᵢ cᵢ : la conductivité est proportionnelle à la concentration des ions', 'Diviser la concentration par 2 divise σ par 2.'),
-        F('la conductivité varie comme le carré de la concentration', 'La loi de Kohlrausch est linéaire en concentration pour une solution diluée.'),
-        F('la conductivité est une propriété de l’eau, indépendante des ions dissous', 'Elle est due aux ions dissous : une dilution diminue σ.'),
+        V('en solution diluée, σ = Σ λᵢ cᵢ : σ est proportionnelle à la concentration des ions', 'Diviser la concentration par 2 divise σ par 2.'),
+        F('la conductivité varie comme le carré de la concentration des ions en solution diluée', 'La loi de Kohlrausch est linéaire en concentration pour une solution diluée.'),
+        F('la conductivité est une propriété de l’eau, indépendante des ions qui y sont dissous', 'Elle est due aux ions dissous : une dilution diminue σ.'),
       ] } },
   { id: 'dosage-cond-temperature',
     domaine: 'Dosages par étalonnage (BTS)',
@@ -619,8 +619,8 @@ const ANA_ETA = [
       F('Mesurer et ajouter 20 % au résultat sans connaître l’appareil', 'Une correction approximative est moins fiable.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('σ augmente d’environ 2 % par degré : un écart de 10 °C entre étalons et échantillon fausse le résultat d’environ 20 %', 'La mobilité des ions dépend de la température.'),
-        F('la température ne modifie que le pH du milieu, pas la conductivité', 'La mobilité des ions varie avec la température : la conductivité aussi.'),
+        V('σ croît d’environ 2 % par degré : 10 °C d’écart faussent le résultat d’environ 20 %', 'La mobilité des ions dépend de la température.'),
+        F('la température ne modifie que le pH du milieu, jamais la conductivité de la solution', 'La mobilité des ions varie avec la température : la conductivité aussi.'),
         F('la conductivité ne dépend que de la nature et de la concentration des ions, pas de leur mobilité', 'σ fait intervenir les conductivités molaires ioniques, qui dépendent de la température.'),
       ] } },
   { id: 'dosage-ise-force-ionique',
@@ -630,11 +630,11 @@ const ANA_ETA = [
     q: 'Que prévoit-on pour le résultat du dosage ?',
     options: [
       V('Il est faussé : coefficients d’activité différents entre échantillon et étalons', 'Le coefficient d’activité dépend de la force ionique : il n’est plus le même pour l’échantillon et pour les étalons.'),
-      F('Il est juste : l’électrode mesure directement la concentration de l’ion', 'L’électrode répond à l’activité, pas à la concentration.'),
-      F('Il est juste, car la droite d’étalonnage corrige tous les effets de milieu', 'La droite n’a été établie qu’à force ionique fixée : elle ne corrige pas un milieu différent.'),
+      F('Il est juste : l’électrode mesure directement la concentration de l’ion dosé', 'L’électrode répond à l’activité, pas à la concentration.'),
+      F('Il est juste, car la droite d’étalonnage corrige tous les effets de milieu possibles', 'La droite n’a été établie qu’à force ionique fixée : elle ne corrige pas un milieu différent.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('le coefficient d’activité dépend de la force ionique : il n’est constant que si l’on fixe celle-ci', 'À force ionique constante, activité et concentration sont proportionnelles.'),
+        V('le coefficient d’activité dépend de la force ionique : il n’est constant que si on la fixe', 'À force ionique constante, activité et concentration sont proportionnelles.'),
         F('la solution d’ajustement augmente la concentration de l’ion dosé pour amplifier le signal', 'Cette solution n’apporte pas l’ion dosé : elle fixe la force ionique.'),
         F('l’électrode devient sensible à tous les ions quand on ajoute la solution d’ajustement', 'Elle reste spécifique : la solution ne change que la force ionique.'),
       ] } },
@@ -649,9 +649,9 @@ const ANA_ETA = [
       F('E augmente d’environ 59 mV', '59 mV correspond à une multiplication de c par 10, pas par 2.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('E est une fonction affine de log c : doubler c ajoute log 2 ≈ 0,30 à log c', 'Une variation d’une décade de c (facteur 10) donne 59 mV.'),
-        F('E est proportionnelle à c : doubler c double E', 'La loi relie E à log c : la proportionnalité à c n’existe pas.'),
-        F('une concentration doublée équivaut à une décade de plus', 'Une décade correspond à un facteur 10, non à un facteur 2.'),
+        V('E est une fonction affine de log c : doubler c ajoute 0,30 à log c', 'Une variation d’une décade de c (facteur 10) donne 59 mV.'),
+        F('E est proportionnelle à la concentration c : doubler c double E', 'La loi relie E à log c : la proportionnalité à c n’existe pas.'),
+        F('une concentration doublée équivaut à une décade de plus sur l’échelle de log c', 'Une décade correspond à un facteur 10, non à un facteur 2.'),
       ] } },
 ];
 const VAL_ETA = [
@@ -680,30 +680,30 @@ const ANA_RMN = [
       F('il passe à 3,5 Hz : plus le champ est grand, plus un doublet se resserre', 'Le doublet ne se resserre pas : c’est l’écart entre signaux différents qui s’élargit, en Hz.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('Tous les écarts en Hz sont proportionnels à la fréquence de l’appareil', 'C’est vrai des écarts de déplacement chimique, pas de J.'),
-      V('J est une interaction entre noyaux voisins, par les liaisons : elle ne dépend pas du champ appliqué', 'À 300 comme à 600 MHz, le doublet reste écarté de J, en hertz.'),
+      F('Tous les écarts en Hz sont proportionnels à la fréquence de l’appareil, couplages compris', 'C’est vrai des écarts de déplacement chimique, pas de J.'),
+      V('J est une interaction entre noyaux voisins par les liaisons : indépendante du champ', 'À 300 comme à 600 MHz, le doublet reste écarté de J, en hertz.'),
       F('À champ plus intense, la résolution augmente et les pics du doublet se rapprochent', 'Une meilleure résolution affine les pics ; elle ne change pas leur écart.'),
     ] } },
   { id: 'rmn-couplage-reciproque', domaine: RMN, titre: 'Deux groupes qui se couplent',
     enonce: 'Dans un spectre du premier ordre, un quadruplet (CH₂) a une constante J = 7,1 Hz : il est couplé au CH₃ voisin. On passe de l’analyse du quadruplet à celle du triplet du CH₃.', q: 'Quelle est la constante de couplage mesurée sur le triplet du CH₃ ?', options: [
-      F('3,6 Hz : la moitié, car le CH₃ n’a que deux voisins', 'Le nombre de voisins change la multiplicité, pas la valeur de J.'),
+      F('3,6 Hz : la moitié, car le CH₃ n’a que deux H voisins sur le CH₂', 'Le nombre de voisins change la multiplicité, pas la valeur de J.'),
       V('7,1 Hz : deux groupes couplés ont la même constante J', 'Le couplage est réciproque : l’écart entre pics est le même pour les deux groupes.'),
-      F('21,3 Hz : le triple, car le CH₃ contient trois H', 'J ne dépend pas du nombre de H du groupe.'),
+      F('21,3 Hz : le triple, car le CH₃ contient trois H équivalents', 'J ne dépend pas du nombre de H du groupe.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('J dépend du nombre de H du groupe : 3 H donnent un couplage 3 fois plus grand', 'Le nombre de H fixe le nombre de pics et l’intégration, pas la valeur de J.'),
+      F('J dépend du nombre de H du groupe : le CH₃, avec 3 H, a un couplage 3 fois plus grand', 'Le nombre de H fixe le nombre de pics et l’intégration, pas la valeur de J.'),
       F('J dépend du déplacement chimique : le CH₃ est à δ plus petit, donc J est plus petit', 'J est une interaction entre noyaux ; elle ne dépend pas de δ.'),
-      V('Le couplage est une interaction partagée entre les deux groupes : elle écarte les pics de la même valeur de chaque côté', 'On peut vérifier la cohérence d’une attribution en comparant les J des deux signaux.'),
+      V('Le couplage est une interaction partagée entre les deux groupes : elle écarte les pics de la même valeur', 'On peut vérifier la cohérence d’une attribution en comparant les J des deux signaux.'),
     ] } },
   { id: 'rmn-securite-champ', domaine: RMN, titre: 'Près d’un spectromètre RMN',
     enonce: 'Un spectromètre RMN contient un aimant supraconducteur dont le champ reste intense autour de l’appareil. Un technicien qui porte un badge à bande magnétique, des clés et une montre s’en approche : l’attitude à adopter change quand on passe d’un couloir ordinaire à la salle de l’appareil.', q: 'Que doit-il faire avant de s’approcher ?', options: [
       F('rien de particulier : le champ est limité à l’intérieur de la sonde de l’appareil', 'Le champ de fuite existe tout autour de l’aimant : il s’étend à quelques mètres, selon l’appareil.'),
-      F('poser ses clés et ses outils métalliques sur l’appareil pour les protéger de la poussière', 'Un objet métallique peut être attiré et projeté vers l’aimant.'),
+      F('poser ses clés et ses outils métalliques sur l’appareil pour les protéger de la poussière ambiante', 'Un objet métallique peut être attiré et projeté vers l’aimant.'),
       V('retirer badge, montre et objets métalliques, et écarter les porteurs de stimulateur cardiaque', 'Le champ attire les objets ferromagnétiques, efface les supports magnétiques et perturbe les stimulateurs cardiaques.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('Le champ de fuite attire les objets ferromagnétiques, efface les supports magnétiques, perturbe les stimulateurs cardiaques', 'Ce risque existe dès qu’on est dans la zone délimitée autour de l’appareil, aimant fermé ou non.'),
-      F('Seul le tube d’échantillon est soumis au champ : tout le reste de la salle est sans risque pour les personnes', 'Le champ est aussi intense dans la salle, autour de l’aimant.'),
+      V('Le champ de fuite attire les objets ferromagnétiques, efface les supports magnétiques et perturbe les stimulateurs', 'Ce risque existe dès qu’on est dans la zone délimitée autour de l’appareil, aimant fermé ou non.'),
+      F('Seul le tube d’échantillon est soumis au champ : tout le reste de la salle est sans risque pour les personnes, même porteuses d’un stimulateur', 'Le champ est aussi intense dans la salle, autour de l’aimant.'),
       F('Le champ n’est dangereux qu’à quelques centimètres de la sonde, pas au-delà de la porte de l’aimant', 'Le champ de fuite s’étend bien plus loin : la zone de sécurité est délimitée au sol, à plusieurs mètres.'),
     ] } },
   { id: 'rmn-autre-noyau-f', domaine: RMN, titre: 'Un fluor voisin en RMN du proton',
@@ -713,9 +713,9 @@ const ANA_RMN = [
       V('il devient un quadruplet : trois ¹⁹F voisins donnent n + 1 = 4 pics', 'Trois F équivalents, de spin 1/2 : 3 + 1 pics.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('Les trois ¹⁹F sont voisins des H, séparés par 3 liaisons, et de spin 1/2 : ils jouent le rôle de 3 H voisins', 'Le couplage ¹H–¹⁹F à 3 liaisons est important (de l’ordre de 10 à 20 Hz).'),
-      F('Le fluor, très électronégatif, bloque tout couplage avec les H', 'L’électronégativité déplace δ ; elle n’empêche pas le couplage.'),
-      F('Les H du CH₃ se couplent aux trois H d’un CH₃ voisin, comme dans l’éthane', 'Il n’y a pas de H sur le carbone voisin : ce sont les F qui se couplent.'),
+      V('Les trois ¹⁹F, de spin 1/2 et séparés des H par 3 liaisons, jouent le rôle de 3 H voisins', 'Le couplage ¹H–¹⁹F à 3 liaisons est important (de l’ordre de 10 à 20 Hz).'),
+      F('Le fluor, très électronégatif, bloque tout couplage avec les H voisins de la molécule', 'L’électronégativité déplace δ ; elle n’empêche pas le couplage.'),
+      F('Les H du CH₃ se couplent aux trois H d’un CH₃ voisin de la molécule, comme dans l’éthane C₂H₆', 'Il n’y a pas de H sur le carbone voisin : ce sont les F qui se couplent.'),
     ] } },
   { id: 'rmn-structure-ester', domaine: RMN, titre: 'Quelle structure pour ce spectre ?',
     enonce: 'Un composé de formule C₄H₈O₂ donne trois signaux en RMN du proton : δ = 1,2 ppm (triplet, 3 H), δ = 2,0 ppm (singulet, 3 H), δ = 4,1 ppm (quadruplet, 2 H). La position et l’aspect des signaux changent d’un isomère à l’autre.', q: 'Quelle structure est cohérente avec ce spectre ?', options: [
@@ -724,9 +724,9 @@ const ANA_RMN = [
       F('CH₃–CH₂–CH₂–C(=O)–OH', 'Cet acide donnerait quatre signaux, dont un H de COOH vers 11 ppm et aucun singulet de 3 H.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('Le singulet de 3 H à 2,0 ppm est un CH₃ lié à O (CH₃O–), car il n’a pas de voisin', 'Un CH₃ lié à O résonne vers 3,3 à 3,8 ppm ; vers 2,0 ppm, c’est un CH₃ voisin de C=O.'),
-      V('Le singulet de 3 H vers 2,0 ppm est un CH₃ voisin de C=O, sans H voisin ; le quadruplet de 2 H à 4,1 ppm est un CH₂ lié à O, voisin d’un CH₃', 'Les positions et les multiplicités s’accordent : CH₃–C(=O)–O–CH₂–CH₃.'),
-      F('Le quadruplet de 2 H à 4,1 ppm est un CH₂ voisin de C=O, sans être lié à O', 'Un CH₂ voisin de C=O résonne vers 2,3 ppm ; à 4,1 ppm, il est lié à un oxygène.'),
+      F('Le singulet de 3 H à 2,0 ppm est un CH₃ lié à O (CH₃O–), car il n’a pas de H voisin sur le carbone adjacent à l’oxygène', 'Un CH₃ lié à O résonne vers 3,3 à 3,8 ppm ; vers 2,0 ppm, c’est un CH₃ voisin de C=O.'),
+      V('Le singulet de 3 H vers 2,0 ppm est un CH₃ voisin de C=O, sans H voisin ; le quadruplet de 2 H à 4,1 ppm est un CH₂ lié à O', 'Les positions et les multiplicités s’accordent : CH₃–C(=O)–O–CH₂–CH₃.'),
+      F('Le quadruplet de 2 H à 4,1 ppm est un CH₂ voisin de C=O, sans être lié à O, et couplé à un CH₃ voisin', 'Un CH₂ voisin de C=O résonne vers 2,3 ppm ; à 4,1 ppm, il est lié à un oxygène.'),
     ] } },
 ];
 const VAL_RMN = [
@@ -755,9 +755,9 @@ const ANA_CRI = [
       F('elle apparaît car les électrons se délocalisent, comme dans un métal', 'Les électrons restent localisés sur les ions : c’est le déplacement des ions qui conduit.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('dans le cristal ionique, les ions sont bloqués dans le réseau ; à la fusion, ils sont libres de bouger', 'Un cristal ionique est isolant à l’état solide et conducteur à l’état fondu.'),
-      F('un solide devient toujours conducteur dès qu’il est assez chaud', 'La température seule ne rend pas un solide conducteur : il faut des porteurs de charge mobiles.'),
-      F('le sel contient des électrons libres, bloqués tant que le solide est froid', 'Il n’y a pas d’électrons libres dans un cristal ionique : ses électrons sont liés aux ions.'),
+      V('dans le cristal ionique, les ions sont bloqués dans le réseau ; à la fusion, ils sont libres', 'Un cristal ionique est isolant à l’état solide et conducteur à l’état fondu.'),
+      F('un solide devient toujours conducteur dès qu’il est assez chaud, même sans ions mobiles', 'La température seule ne rend pas un solide conducteur : il faut des porteurs de charge mobiles.'),
+      F('le sel contient des électrons libres, bloqués tant que le solide est froid et libérés à la fusion', 'Il n’y a pas d’électrons libres dans un cristal ionique : ses électrons sont liés aux ions.'),
     ] } },
   { id: 'cri-mecanique-plans', domaine: CRI, titre: 'Cisailler un cristal de sel',
     enonce: 'Dans un cristal de chlorure de sodium, on applique une force qui déplace un plan d’ions d’un demi-paramètre de maille par rapport au plan voisin, comme on le ferait pour déformer un morceau de cuivre.', q: 'Que se passe-t-il ?', options: [
@@ -766,9 +766,9 @@ const ANA_CRI = [
       F('il résiste sans casser, car les liaisons ioniques sont plus fortes que les liaisons métalliques', 'La force des interactions ne suffit pas : c’est leur disposition alternée qui rend le cristal cassant.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('dans le cristal ionique, cations et anions alternent : un décalage rapproche des charges de même signe', 'Le métal n’a pas cette alternance : ses plans d’atomes identiques peuvent glisser.'),
-      F('les ions sont mobiles et se réorganisent sous la contrainte', 'Dans un cristal à l’état solide, les ions sont fixes : ils ne se réorganisent pas.'),
-      F('le sel est amorphe, donc il casse sans plan privilégié', 'Le sel est un cristal : c’est son ordre en alternance qui explique la cassure.'),
+      V('dans le cristal, cations et anions alternent : un décalage rapproche des charges de même signe', 'Le métal n’a pas cette alternance : ses plans d’atomes identiques peuvent glisser.'),
+      F('les ions sont mobiles dans le cristal et se réorganisent sous la contrainte appliquée au solide', 'Dans un cristal à l’état solide, les ions sont fixes : ils ne se réorganisent pas.'),
+      F('le sel est un solide amorphe, donc il casse sans plan privilégié, comme le verre', 'Le sel est un cristal : c’est son ordre en alternance qui explique la cassure.'),
     ] } },
   { id: 'cri-alliage-durete', domaine: CRI, titre: 'Plus de carbone dans l’acier',
     enonce: 'Dans un acier, des atomes de carbone sont insérés dans les sites interstitiels du fer. La teneur en carbone passe de 0,2 % à 0,8 % en masse, le reste étant du fer.', q: 'Comment évoluent la dureté de l’acier et sa capacité à se déformer sans casser ?', options: [
@@ -777,9 +777,9 @@ const ANA_CRI = [
       F('rien ne change, car le carbone est présent en trop petite quantité', 'Quelques dixièmes de pourcent d’atomes insérés suffisent à modifier nettement les propriétés mécaniques.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('les atomes de carbone, dans les sites interstitiels, gênent le glissement des plans d’atomes de fer', 'La déformation du métal passe par le glissement de plans : le bloquer rend le matériau plus dur.'),
-      F('les atomes de carbone créent des liaisons ioniques entre les plans de fer', 'Les liaisons restent métalliques : le carbone ne forme pas de liaisons ioniques avec le fer.'),
-      F('le carbone est un solide mou (graphite), donc il adoucit l’acier', 'Le graphite est mou à l’état de cristal de carbone ; inséré dans le fer, le carbone bloque les plans de glissement.'),
+      V('les atomes de carbone, en sites interstitiels, gênent le glissement des plans d’atomes de fer', 'La déformation du métal passe par le glissement de plans : le bloquer rend le matériau plus dur.'),
+      F('les atomes de carbone créent des liaisons ioniques entre les plans de fer voisins', 'Les liaisons restent métalliques : le carbone ne forme pas de liaisons ioniques avec le fer.'),
+      F('le carbone est un solide mou (graphite) : en s’intercalant entre les plans, il adoucit l’acier', 'Le graphite est mou à l’état de cristal de carbone ; inséré dans le fer, le carbone bloque les plans de glissement.'),
     ] } },
 ];
 
@@ -796,9 +796,9 @@ const ANA_SEL = [
       F('Un mélange des trois stéréoisomères, car l’addition ne choisit rien', 'L’addition anti impose un seul mode d’attaque : le produit est défini par l’alcène de départ.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-        V('l’addition anti impose le côté d’attaque : le stéréoisomère du produit est fixé par celui de l’alcène', 'Chaque stéréoisomère de l’alcène donne un stéréoisomère différent du produit.'),
-        F('deux molécules de même formule brute donnent toujours les mêmes produits', 'Les stéréoisomères diffèrent par l’arrangement spatial, ce qui change le produit.'),
-        F('un carbocation plan efface l’information stéréochimique de départ', 'L’addition de Br₂ passe par un pont bromonium, non par un carbocation libre : l’information est conservée.'),
+        V('l’addition anti impose le côté d’attaque : le stéréoisomère du produit dépend de celui de l’alcène', 'Chaque stéréoisomère de l’alcène donne un stéréoisomère différent du produit.'),
+        F('deux molécules de même formule brute donnent toujours les mêmes produits, quelle que soit leur géométrie', 'Les stéréoisomères diffèrent par l’arrangement spatial, ce qui change le produit.'),
+        F('un carbocation plan efface l’information stéréochimique de départ : l’attaque a lieu des deux côtés', 'L’addition de Br₂ passe par un pont bromonium, non par un carbocation libre : l’information est conservée.'),
       ] } },
   { id: 'sel-regio-tertiaire',
     domaine: 'Régiosélectivité (BTS)',
@@ -827,8 +827,8 @@ const ANA_SEL = [
     ],
     justification: { q: 'Pourquoi ?', options: [
         V('NaBH₄ réduit aldéhydes et cétones, mais pas les esters dans les conditions usuelles', 'Cette différence de réactivité permet de ne réduire que la cétone.'),
-        F('le réducteur le plus puissant est aussi le plus sélectif', 'Un réducteur plus puissant réduit davantage de groupes : il est moins sélectif.'),
-        F('tous les hydrures réduisent de la même façon tous les groupes carbonylés', 'NaBH₄ et LiAlH₄ ont des réactivités différentes vis-à-vis des esters.'),
+        F('le réducteur le plus puissant est aussi le plus sélectif vis-à-vis des groupes carbonylés', 'Un réducteur plus puissant réduit davantage de groupes : il est moins sélectif.'),
+        F('tous les hydrures réduisent de la même façon tous les groupes carbonylés de la molécule', 'NaBH₄ et LiAlH₄ ont des réactivités différentes vis-à-vis des esters.'),
       ] } },
 ];
 const VAL_SEL = [

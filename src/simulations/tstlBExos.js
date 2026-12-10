@@ -34,8 +34,8 @@ export const TSTLB_ANA = [
       F('instable, sans valeur fixe', 'Un capteur décalé d’une valeur constante ne rend pas la boucle instable : il déplace seulement la valeur d’équilibre.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('La boucle annule l’écart « consigne − mesure » : elle ne voit que la mesure, donc la température réelle est décalée de l’erreur du capteur', 'La température réelle vaut la mesure (80 °C) augmentée du décalage : 82 °C.'),
-      F('L’action intégrale corrige aussi l’erreur du capteur : la température réelle égale la consigne', 'Le régulateur ne connaît que la mesure : il ne peut pas détecter un capteur faux.'),
+      V('La boucle annule l’écart « consigne − mesure » : elle ne voit que la mesure, la température réelle est donc décalée', 'La température réelle vaut la mesure (80 °C) augmentée du décalage : 82 °C.'),
+      F('L’action intégrale corrige aussi l’erreur du capteur de température : la température réelle égale alors exactement la consigne', 'Le régulateur ne connaît que la mesure : il ne peut pas détecter un capteur faux.'),
       F('Un capteur décalé rend la boucle instable', 'Un décalage constant déplace l’équilibre sans rendre la boucle instable.'),
     ] } },
   { id: 'reg-prev-point-fonct', domaine: 'Régulation', titre: 'Le point de fonctionnement se déplace',
@@ -47,8 +47,8 @@ export const TSTLB_ANA = [
       F('inchangé pour Y, accru pour l’écart', 'Y et l’écart sont proportionnels (Y = K_p × écart) : l’un ne peut pas rester fixe pendant que l’autre varie. Ici les deux augmentent.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('Le local plus froid fait perdre plus de chaleur : il faut plus de commande, donc, en P seul, un écart plus grand', 'Y = K_p × écart : la commande ne peut augmenter que si l’écart augmente.'),
-      F('Le régulateur compense toute la perturbation : le point de fonctionnement ne bouge pas', 'Seule une action intégrale annule l’effet d’une perturbation constante.'),
+      V('Le local plus froid fait perdre plus de chaleur : il faut plus de commande, donc, en P seul, davantage d’écart', 'Y = K_p × écart : la commande ne peut augmenter que si l’écart augmente.'),
+      F('Le régulateur compense entièrement la perturbation en régime permanent : le point de fonctionnement ne bouge pas', 'Seule une action intégrale annule l’effet d’une perturbation constante.'),
       F('La commande augmente, mais l’écart reste le même', 'Y et l’écart sont proportionnels : l’un ne change pas sans l’autre.'),
     ] } },
   { id: 'reg-prev-tor-continue', domaine: 'Régulation', titre: 'Tout ou rien ou régulation continue ?',
@@ -60,9 +60,9 @@ export const TSTLB_ANA = [
       F('une valeur constante, exactement égale à la consigne, avec les deux régulateurs', 'Un TOR ne peut pas maintenir une valeur fixe : sa commande ne prend que deux valeurs, et la température passe d’un seuil à l’autre.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('Le TOR n’a que deux valeurs de commande : la température oscille entre ses deux seuils ; le PI ajuste sa commande en continu', 'Un PI bien réglé fixe la température en régime établi.'),
-      F('Un PI corrige sans cesse : il fait toujours osciller la température', 'Un PI correctement réglé se stabilise : l’oscillation permanente est propre au TOR.'),
-      F('Les deux régulateurs maintiennent exactement la consigne', 'Le TOR ne peut pas maintenir une valeur fixe : sa commande ne prend que deux valeurs.'),
+      V('Le TOR n’a que deux valeurs de commande : la température oscille entre deux seuils ; le PI ajuste sa commande', 'Un PI bien réglé fixe la température en régime établi.'),
+      F('Un PI corrige sans cesse la commande : il fait toujours osciller la température autour de la consigne', 'Un PI correctement réglé se stabilise : l’oscillation permanente est propre au TOR.'),
+      F('Les deux régulateurs maintiennent exactement la consigne, quelle que soit la perturbation', 'Le TOR ne peut pas maintenir une valeur fixe : sa commande ne prend que deux valeurs.'),
     ] } },
   { id: 'reg-prev-criteres', domaine: 'Régulation', titre: 'Précision, rapidité, stabilité : lequel se dégrade ?',
     ...presenter({ contexte: 'Un four régulé en proportionnel reçoit un échelon de consigne de 50 °C à 60 °C. On augmente le gain : on passe du réglage 1 au réglage 2.', liste: [['Réglage 1 (gain faible)', 'écart statique 1,8 K ; t₅ % = 40 s ; maximum 58,2 °C'], ['Réglage 2 (gain élevé)', 'écart statique 0,3 K ; t₅ % = 25 s ; maximum 60,9 °C']] }),
@@ -86,9 +86,9 @@ export const TSTLB_ANA = [
       F('supérieur à 2,0 K, à cause du retard introduit', 'L’action intégrale ralentit la réponse et peut diminuer la stabilité, mais elle ne dégrade pas la précision en régime permanent.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('Le terme intégral modifie la commande tant que l’écart n’est pas nul : en régime permanent, l’écart est donc nul', 'La commande est constante en régime permanent : l’écart ne peut être que nul.'),
-      F('L’action intégrale réduit l’écart sans l’annuler', 'Elle agit tant qu’il reste un écart : elle l’annule.'),
-      F('Le gain proportionnel n’a pas changé : l’écart non plus', 'L’action intégrale ajoute un effet que le P seul n’a pas : l’écart change.'),
+      V('Tant que l’écart n’est pas nul, le terme intégral modifie la commande : en régime permanent, l’écart est nul', 'La commande est constante en régime permanent : l’écart ne peut être que nul.'),
+      F('L’action intégrale réduit l’écart sans jamais l’annuler complètement, même en régime permanent', 'Elle agit tant qu’il reste un écart : elle l’annule.'),
+      F('Le gain proportionnel n’a pas changé : l’écart ne peut donc pas changer non plus', 'L’action intégrale ajoute un effet que le P seul n’a pas : l’écart change.'),
     ] } },
 
   // ── Contrôle des systèmes ──
@@ -101,8 +101,8 @@ export const TSTLB_ANA = [
       F('environ 37 °C, la température voulue', 'Rien ne ramène la température à 37 °C sans régulation : la puissance reste fixe.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('La température de l’incubateur suit celle du local : la tolérance de ± 0,5 °C n’est pas tenue sans régulation', 'Une boucle de régulation mesure la température et ajuste la puissance pour compenser ces variations.'),
-      F('Le chauffage à puissance fixe impose la température : le local n’intervient pas', 'Les relevés montrent le contraire : 34 °C avec un local à 18 °C, 40 °C avec un local à 24 °C.'),
+      V('La température de l’incubateur suit celle du local : la tolérance de ± 0,5 °C n’est pas tenue', 'Une boucle de régulation mesure la température et ajuste la puissance pour compenser ces variations.'),
+      F('Le chauffage à puissance fixe impose la température de l’enceinte : le local n’intervient pas du tout', 'Les relevés montrent le contraire : 34 °C avec un local à 18 °C, 40 °C avec un local à 24 °C.'),
       F('Une résistance plus puissante suffirait à garder 37 °C', 'Plus de puissance relèverait toutes les températures, mais l’incubateur suivrait encore celle du local.'),
     ] } },
   { id: 'ctl-prev-necessite-reacteur', domaine: 'Contrôle des systèmes', titre: 'Pourquoi automatiser le refroidissement d’un réacteur ?',
@@ -115,8 +115,8 @@ export const TSTLB_ANA = [
     ],
     justification: { q: 'Pourquoi un contrôle automatique est-il justifié ?', options: [
       V('Il mesure et corrige en quelques secondes, bien avant la fin des 5 minutes', 'Un contrôle manuel toutes les 30 minutes peut laisser passer la limite de 80 °C.'),
-      F('Il supprime le besoin d’eau de refroidissement', 'Le refroidissement reste indispensable : le contrôle ajuste le débit, il ne le supprime pas.'),
-      F('Il diminue l’énergie libérée par la réaction', 'La régulation n’agit que sur l’évacuation de la chaleur, pas sur l’énergie dégagée.'),
+      F('Il supprime le besoin d’eau de refroidissement pendant toute la durée de la réaction', 'Le refroidissement reste indispensable : le contrôle ajuste le débit, il ne le supprime pas.'),
+      F('Il diminue l’énergie libérée par la réaction exothermique', 'La régulation n’agit que sur l’évacuation de la chaleur, pas sur l’énergie dégagée.'),
     ] } },
   { id: 'ctl-prev-sources-champ', domaine: 'Contrôle des systèmes', titre: 'Qui crée un champ magnétique ?',
     ...presenter({ contexte: 'Une boussole est placée à 2 cm d’un fil de cuivre parcouru par un courant continu de 2 A : son aiguille est déviée. On ouvre l’interrupteur : le courant passe de 2 A à 0.' }),
@@ -127,9 +127,9 @@ export const TSTLB_ANA = [
       F('tourne d’un demi-tour', 'Rien ne justifie un demi-tour : l’aiguille retourne vers le nord.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('C’est le courant qui créait le champ : sans courant, il ne reste que celui de la Terre', 'Un courant électrique crée un champ magnétique autour du fil (expérience d’Œrsted).'),
-      F('Le cuivre garde le champ après le passage du courant', 'Le cuivre n’est pas ferromagnétique : il ne mémorise rien.'),
-      F('L’aiguille ne s’oriente que grâce à un courant', 'Un aimant ou la Terre suffisent à orienter l’aiguille.'),
+      V('C’est le courant qui créait le champ : sans lui, il ne reste que celui de la Terre', 'Un courant électrique crée un champ magnétique autour du fil (expérience d’Œrsted).'),
+      F('Le cuivre garde le champ magnétique après le passage du courant', 'Le cuivre n’est pas ferromagnétique : il ne mémorise rien.'),
+      F('L’aiguille ne s’oriente que grâce à un courant électrique dans la bobine, pas à la Terre', 'Un aimant ou la Terre suffisent à orienter l’aiguille.'),
     ] } },
   { id: 'ctl-prev-pas-principe', domaine: 'Contrôle des systèmes', titre: 'Principe du moteur pas à pas',
     ...presenter({ contexte: 'Un moteur pas à pas simplifié a un rotor en aimant permanent, entouré de quatre bobines fixes à 90° les unes des autres. Une seule bobine est alimentée à la fois, et crée un champ dirigé vers le centre. On passe de la bobine 1 à la bobine 2 (voisine, à 90°).' }),
@@ -140,9 +140,9 @@ export const TSTLB_ANA = [
       F('tourne d’un huitième de tour', 'Un huitième de tour exigerait un champ à 45° : ici les bobines sont à 90°.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('L’aimant du rotor s’oriente sur le champ présent : changer de bobine fait tourner la direction du champ', 'Chaque changement de bobine correspond à un pas.'),
-      F('Les bobines tournent autour du rotor et l’entraînent', 'Les bobines sont fixes (stator) : seul le rotor tourne.'),
-      F('Le courant passe de la bobine 1 à la bobine 2 par le rotor', 'Aucun courant ne passe par le rotor, qui est un aimant : le champ agit à distance.'),
+      V('L’aimant du rotor s’oriente sur le champ présent : changer de bobine fait tourner ce champ', 'Chaque changement de bobine correspond à un pas.'),
+      F('Les bobines tournent autour du rotor et l’entraînent dans leur mouvement', 'Les bobines sont fixes (stator) : seul le rotor tourne.'),
+      F('Le courant passe de la bobine 1 à la bobine 2 en traversant le rotor aimanté', 'Aucun courant ne passe par le rotor, qui est un aimant : le champ agit à distance.'),
     ] } },
   // ── Transferts thermiques et machines thermiques ──
   { id: 'therm-prev-modes', domaine: 'Transferts thermiques', titre: 'Un thermos : quels transferts reste-t-il ?',
@@ -154,9 +154,9 @@ export const TSTLB_ANA = [
       F('seulement la convection, la conduction restant possible', 'Sans matière entre les parois, la conduction est supprimée aussi : elle ne subsiste que par le goulot de verre.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la conduction et la convection ont besoin de matière pour transporter la chaleur, le rayonnement non', 'Le vide supprime le support matériel : seul le rayonnement subsiste, d’où la couche d’argent qui le réfléchit.'),
-      F('le vide arrête toute forme de chaleur', 'Le rayonnement traverse le vide : c’est ainsi que la chaleur du Soleil nous parvient.'),
-      F('la conduction n’a pas besoin de matière : elle passe par le vide', 'La conduction se fait de proche en proche dans la matière : sans matière, pas de conduction.'),
+      V('la conduction et la convection ont besoin de matière, le rayonnement non', 'Le vide supprime le support matériel : seul le rayonnement subsiste, d’où la couche d’argent qui le réfléchit.'),
+      F('le vide arrête toute forme de chaleur, y compris le rayonnement', 'Le rayonnement traverse le vide : c’est ainsi que la chaleur du Soleil nous parvient.'),
+      F('la conduction n’a pas besoin de matière : elle se propage aussi dans le vide', 'La conduction se fait de proche en proche dans la matière : sans matière, pas de conduction.'),
     ] } },
   { id: 'therm-prev-contre-courant', domaine: 'Transferts thermiques', titre: 'Co-courant ou contre-courant ?',
     ...presenter({ contexte: 'Dans un échangeur tubulaire, de l’eau chaude (qui entre à 80 °C) cède de la chaleur à de l’eau froide (qui entre à 15 °C). Les deux fluides ont même capacité thermique, l’échangeur est long et les pertes sont négligées.' }),
@@ -167,9 +167,9 @@ export const TSTLB_ANA = [
       F('rien : le second principe l’interdit dans tous les montages', 'Le second principe interdit un transfert spontané du froid vers le chaud en un point donné, pas la comparaison des températures de sortie : à contre-courant, ce résultat est possible.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('à contre-courant, la sortie de l’eau froide est au contact de l’entrée de l’eau chaude, la plus chaude : elle peut dépasser la sortie chaude', 'En chaque point, le fluide chaud reste plus chaud que le fluide froid voisin : le second principe est respecté.'),
-      F('à co-courant, un échangeur assez long finit par inverser l’ordre des températures', 'À co-courant, les deux fluides tendent vers une même température sans la dépasser.'),
-      F('c’est impossible dans tout échangeur : cela violerait le second principe', 'Le second principe porte sur le transfert en chaque point, pas sur la comparaison des températures de sortie.'),
+      V('à contre-courant, l’eau froide sort au contact de l’entrée chaude, la plus chaude : elle peut dépasser la sortie chaude', 'En chaque point, le fluide chaud reste plus chaud que le fluide froid voisin : le second principe est respecté.'),
+      F('à co-courant, un échangeur assez long finit par inverser l’ordre des températures de sortie', 'À co-courant, les deux fluides tendent vers une même température sans la dépasser.'),
+      F('c’est impossible dans tout échangeur : cela violerait le second principe de la thermodynamique', 'Le second principe porte sur le transfert en chaque point, pas sur la comparaison des températures de sortie.'),
     ] } },
   { id: 'therm-prev-cop-temperature', domaine: 'Machines thermiques', titre: 'Une pompe à chaleur par grand froid',
     ...presenter({ contexte: 'Une pompe à chaleur air–eau chauffe une maison avec une eau de chauffage à 35 °C. Elle prélève de la chaleur à l’air extérieur. En hiver, la température de l’air extérieur passe de 7 °C à −5 °C ; le circuit de chauffage reste à 35 °C.' }),
@@ -180,9 +180,9 @@ export const TSTLB_ANA = [
       F('nul : en dessous de 0 °C, plus aucune chaleur n’est prélevée', 'La machine fonctionne encore avec de l’air à −5 °C, mais son COP est plus faible ; il ne devient pas nul.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’écart entre les deux sources augmente : le compresseur doit fournir plus de travail pour la même chaleur utile', 'COP = frac(chaleur fournie|travail) : le travail augmente, le COP diminue.'),
-      F('un air plus froid contient plus de chaleur à prélever', 'Un air plus froid contient moins de chaleur prélevable, et l’écart à franchir augmente.'),
-      F('le COP ne dépend que de la qualité du compresseur', 'Il dépend aussi des températures des deux sources : à machine identique, il baisse quand l’écart augmente.'),
+      V('l’écart entre les sources augmente : le compresseur fournit plus de travail pour la même chaleur utile', 'COP = frac(chaleur fournie|travail) : le travail augmente, le COP diminue.'),
+      F('un air plus froid contient plus de chaleur à prélever pour le même travail', 'Un air plus froid contient moins de chaleur prélevable, et l’écart à franchir augmente.'),
+      F('le COP ne dépend que de la qualité du compresseur, pas des températures de la source froide et de la source chaude', 'Il dépend aussi des températures des deux sources : à machine identique, il baisse quand l’écart augmente.'),
     ] } },
 
   // ── Évaporation et cristallisation ──
@@ -209,9 +209,9 @@ export const TSTLB_ANA = [
       F('le point P', 'P est le liquide avant chauffage, à une température inférieure à l’ébullition : il n’y a pas encore de vapeur.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('à la température de début d’ébullition, la vapeur en équilibre est plus riche en constituant volatil que le liquide : sa composition se lit sur la courbe de rosée', 'À une même température, la vapeur se lit sur la courbe de rosée (R), du côté du constituant volatil par rapport au liquide (Q).'),
-      F('la première bulle a la même composition que le liquide dont elle sort', 'Si c’était le cas, la distillation ne séparerait rien : la vapeur est enrichie en constituant volatil.'),
-      F('la composition de la vapeur se lit sur la même courbe que celle du liquide', 'Il y a deux courbes : la courbe d’ébullition pour le liquide, la courbe de rosée pour la vapeur.'),
+      V('à l’ébullition, la vapeur est plus riche en constituant volatil que le liquide : sa composition se lit sur la courbe de rosée', 'À une même température, la vapeur se lit sur la courbe de rosée (R), du côté du constituant volatil par rapport au liquide (Q).'),
+      F('la première bulle a la même composition que le liquide dont elle sort, car rien n’a encore été séparé', 'Si c’était le cas, la distillation ne séparerait rien : la vapeur est enrichie en constituant volatil.'),
+      F('la composition de la vapeur se lit sur la même courbe que celle du liquide, la courbe d’ébullition', 'Il y a deux courbes : la courbe d’ébullition pour le liquide, la courbe de rosée pour la vapeur.'),
     ] } },
   // ── Des ondes pour observer : résolution ──
   { id: 'obs-prev-resolution-lambda', schema: { type: 'microscope', lumiere: 'lumière bleue ou rouge' }, domaine: 'Microscope', titre: 'Résolution d’un microscope et couleur de la lumière',
@@ -290,7 +290,7 @@ export const TSTLB_VAL = [
     ...presenter({ contexte: 'Un four est chauffé à puissance constante, sans régulateur (boucle ouverte), en régime permanent.', liste: [['Puissance de chauffe', '1 200 W (fixe)'], ['Température du local', '20 °C'], ['Pertes par kelvin d’écart', '30 W·K⁻¹ porte fermée, 40 W·K⁻¹ porte mal fermée']], suite: 'Un élève annonce que le four, à 60 °C porte fermée, se stabilise à 50 °C porte mal fermée.' }),
     reperes: [['Boucle ouverte', 'la puissance de chauffe ne dépend pas de la température']],
     estimation: { q: 'Quand la porte est mal fermée, le four perd plus de chaleur à puissance de chauffe inchangée. Sa température de régime permanent…', aide: 'Pensez au bilan : la puissance de chauffe doit compenser les pertes. Les pertes par kelvin augmentent : que doit faire l’écart de température ?', conclusion: 'L’annonce (50 °C, au lieu de 60 °C) va dans le sens attendu : une perte plus forte fait baisser la température d’équilibre. Elle est plausible.', options: [
-      F('reste identique, car la puissance de chauffe est la même', 'La puissance de chauffe est la même, mais les pertes par kelvin augmentent : l’équilibre se déplace.'),
+      F('reste identique, car la puissance de chauffe est la même qu’avant', 'La puissance de chauffe est la même, mais les pertes par kelvin augmentent : l’équilibre se déplace.'),
       V('diminue, car il faut un écart plus faible pour perdre autant de puissance', 'La puissance de chauffe est fixe : avec des pertes par kelvin plus grandes, l’équilibre est atteint pour un écart plus petit.'),
       F('augmente, car le four doit compenser la fuite', 'Sans régulateur, le four ne « compense » rien : la puissance de chauffe ne change pas.'),
     ] },
@@ -416,9 +416,9 @@ export const TSTLB_VAL = [
     ...presenter({ contexte: 'On prépare un mélange eau–éthanol de 50 g d’éthanol et 50 g d’eau (50 % d’éthanol en masse). Le diagramme binaire disponible est tracé en fraction molaire.', suite: 'Un élève lit le diagramme à x = 0,50 pour déterminer la température d’ébullition de ce mélange.' }),
     reperes: [['Masses molaires', 'éthanol 46 g·mol⁻¹ ; eau 18 g·mol⁻¹']],
     estimation: { q: 'La fraction molaire de l’éthanol dans ce mélange à 50 % en masse est-elle plus petite, égale ou plus grande que 0,50 ?', conclusion: 'Une fraction molaire de 0,50 n’est pas plausible : on attend une valeur nettement plus petite.', options: [
-      V('plus petite que 0,50 : à masse égale, l’éthanol (46 g·mol⁻¹) représente moins de moles que l’eau (18 g·mol⁻¹)', 'n = frac(m|M) : 50 g d’éthanol font environ 1,1 mol contre 2,8 mol pour 50 g d’eau. L’éthanol est minoritaire en quantité de matière.'),
-      F('égale à 0,50 : mêmes masses, donc mêmes quantités de matière', 'Même masse ne veut pas dire même quantité de matière : les masses molaires sont très différentes (46 et 18 g·mol⁻¹).'),
-      F('plus grande que 0,50 : l’éthanol est le constituant le plus volatil', 'La volatilité ne joue aucun rôle dans le calcul d’une composition : seule compte la quantité de matière de chaque constituant.'),
+      V('plus petite que 0,50 : à masse égale, l’éthanol (46 g·mol⁻¹) donne moins de moles que l’eau (18 g·mol⁻¹)', 'n = frac(m|M) : 50 g d’éthanol font environ 1,1 mol contre 2,8 mol pour 50 g d’eau. L’éthanol est minoritaire en quantité de matière.'),
+      F('égale à 0,50 : mêmes masses, donc mêmes quantités de matière pour l’éthanol et pour l’eau', 'Même masse ne veut pas dire même quantité de matière : les masses molaires sont très différentes (46 et 18 g·mol⁻¹).'),
+      F('plus grande que 0,50 : l’éthanol est le constituant le plus volatil du mélange', 'La volatilité ne joue aucun rôle dans le calcul d’une composition : seule compte la quantité de matière de chaque constituant.'),
     ] },
     ver: '50 g d’éthanol font 1,09 mol et 50 g d’eau font 2,78 mol : x = frac(1,09|3,87) ≈ 0,28. L’élève a pris la fraction massique (0,50) pour la fraction molaire. L’eau, plus légère par mole, est bien plus nombreuse en quantité de matière.',
     q2: 'Quelle erreur explique ce choix de x = 0,50 ?',
