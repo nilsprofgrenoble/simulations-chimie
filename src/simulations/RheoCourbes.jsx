@@ -11,7 +11,7 @@ import { Pic } from "../Pictos";
 import { copierFigure } from "../copieGraphique";
 import { compacterSvg } from "../compteRendu";
 import { puces } from "./Travail";
-import { lireMesuresRheo, lignesDeFeuille } from "./rheoMesures";
+import { lireMesuresRheo, lignesDeFeuille, pointsMes, ajusterMesHB } from "./rheoMesures";
 import { lireFichier, analyserCSV, EXTENSIONS } from "./tableurImport";
 import { Graphe, Legende, FCisaillement, FViscosimetre, FTroisComportements, FSeuil, FSeuilBas, FBoucle } from "./RheoCourbesGraphes";
 import {
@@ -200,8 +200,8 @@ const BRUIT_R = [0.012, -0.015, 0.009, -0.011, 0.014, -0.008, 0.01, -0.012, 0.00
 const MODELE_DEPART = { tau0: 0, K: 0.1, n: 1, thixo: 0 };
 
 // Points de mesure du produit choisi : mesures réelles (peintures) ou mesures simulées d'un produit modèle, avec un léger bruit.
-function mesuresExplo(prod, rheo, mes) {
-  if (prod === "mes") return mes ? { g: mes.g, aller: mes.aller, retour: mes.retour } : { g: [], aller: [], retour: [] };
+function mesuresExplo(prod, rheo, mes, traitMes) {
+  if (prod === "mes") return pointsMes(mes, traitMes);
   const peinture = prod === "A" || prod === "B";
   let g = GAMMAS_PEINTURES, aller, retour;
   if (peinture) {
@@ -232,6 +232,9 @@ function Exploration() {
   const [ouvEssayer, setOuvEssayer] = useState(false);
   const [ouvRetenir, setOuvRetenir] = useState(false);
   const [mes, setMes] = useEtatPersistant("rheo-mes-mesures", null);
+  const [traitMes, setTraitMes] = useEtatPersistant("rheo-mes-traitement", "palier");   // « palier » : un point par palier ; « toutes » : chaque mesure
+  const [ouvTableMes, setOuvTableMes] = useState(false);
+  const [ajMes, setAjMes] = useState(null);   // dernier ajustement sur mes mesures (avec incertitudes), tant que les réglages n'ont pas bougé
   const [branche, setBranche] = useState("aller");
   const [exportMsg, setExportMsg] = useState(""), [secours, setSecours] = useState("");
   const refGraphe = useRef(null), minuteur = useRef(null);
@@ -244,7 +247,7 @@ function Exploration() {
   const charger = (r, nom) => {
     if (r.erreur) { setMsgMes(r.erreur); return; }
     setMes({ ...r, nom }); setGi(0); setPMod({ ...MODELE_DEPART }); setBranche("aller"); setBoucle(r.nRetour > 0);
-    setMsgMes(`${nom} : ${r.nAller} points à l’aller${r.nRetour ? `, ${r.nRetour} au retour` : ""}${r.nMesures > r.nAller + r.nRetour ? ` (${r.nMesures} mesures regroupées par palier de gradient)` : ""}${r.ignores ? ` (${r.ignores} ligne${r.ignores > 1 ? "s" : ""} ignorée${r.ignores > 1 ? "s" : ""})` : ""}.`);
+    setMsgMes(`${nom} : ${r.nAller} points à l’aller${r.nRetour ? `, ${r.nRetour} au retour` : ""}${r.nMesures > r.nAller + r.nRetour ? ` sur ${r.nMesures} mesures lues` : ""}${r.ignores ? ` (${r.ignores} ligne${r.ignores > 1 ? "s" : ""} ignorée${r.ignores > 1 ? "s" : ""})` : ""}.`);
   };
   const ouvrirFichier = async (ev) => {
     const fi = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (!fi) return;
@@ -252,7 +255,8 @@ function Exploration() {
     catch (e) { setMsgMes(e.message || "Ce fichier n’a pas pu être lu."); }
   };
 
-  const m = useMemo(() => mesuresExplo(prod, rheo, mes), [prod, rheo, mes]);
+  const toutesMes = estMes && traitMes === "toutes" && !!(mes && mes.brutes);
+  const m = useMemo(() => mesuresExplo(prod, rheo, mes, traitMes), [prod, rheo, mes, traitMes]);
   const vide = m.g.length === 0;
   const i = Math.min(gi, m.g.length - 1);
   const logXe = logX || rheo;
@@ -265,6 +269,9 @@ function Exploration() {
     series.push(serie(m.aller, { c: col }));
     if (boucle && aRetour) series.push(serie(m.retour, { c: "#ea580c", tirets: true }));
   }
+  // Un point par palier : les mesures écartées restent visibles, en gris, pour qu'on voie ce que la simulation n'utilise pas
+  const ecartees = estMes && !toutesMes && mes && mes.brutes ? mes.brutes.filter((b) => !b.retenue && (b.sens === "aller" || (boucle && aRetour))) : [];
+  if (pts && ecartees.length) series.unshift({ pts: ecartees.map((b) => [b.g, f(b.t, b.g)]), pointsSeuls: true, marq: true, creux: true, r: 3.5, c: "#94a3b8" });
   // L'échelle verticale suit les POINTS mesurés : un modèle mal réglé sort du cadre au lieu d'écraser les points.
   const vals = [];
   m.g.forEach((x, k) => [m.aller[k], m.retour[k]].forEach((t) => { if (t != null && t > 0) vals.push(f(t, x)); }));
@@ -280,11 +287,15 @@ function Exploration() {
   const gBr = m.g.filter((x, k) => tauBr[k] != null && tauBr[k] > 0), tBr = tauBr.filter((t) => t != null && t > 0);
   const ecart = mod && gBr.length ? ecartRelatif(gBr, tBr, pMod) : null;
   const ajuster = () => {
-    const tmin = Math.min(...tBr), opts = estMes || tmin > 40 ? { t0max: 0.98 * tmin, pas: Math.max(0.01, 0.98 * tmin / 160) } : {};
-    const a = ajusterHB(gBr, tBr, opts);
-    if (a) setPMod({ tau0: Number(a.tau0.toPrecision(3)), K: Number(a.K.toPrecision(3)), n: +a.n.toFixed(2), thixo: 0 });
+    const tmin = Math.min(...tBr), opts = tmin > 40 ? { t0max: 0.98 * tmin, pas: Math.max(0.01, 0.98 * tmin / 160) } : {};
+    const a = estMes ? ajusterMesHB(gBr, tBr) : ajusterHB(gBr, tBr, opts);   // mes mesures : même calcul que le tableur
+    if (!a) return;
+    const p = { tau0: Number(a.tau0.toPrecision(3)), K: Number(a.K.toPrecision(3)), n: +a.n.toFixed(2), thixo: 0 };
+    setPMod(p);
+    setAjMes(estMes && a.u ? { ...a, p, cle: `${mes && mes.nom}|${traitMes}|${branche}` } : null);
   };
-  const xi = vide ? 1 : m.g[i], ti = vide ? 0 : m.aller[i];
+  const xi = vide ? 1 : m.g[i], ti = vide ? 0 : (m.aller[i] ?? m.retour[i]);
+  const brI = toutesMes && !vide ? mes.brutes[i] : null;
   const repere = vide ? [] : [{ x: xi, y: f(ti, xi), c: col }];
   const maj = (cle) => (v) => setPMod((q) => ({ ...q, [cle]: v }));
   const curseur = (nom, v, fn, min, max, pas, aide) => (
@@ -312,6 +323,7 @@ function Exploration() {
   const legende = [
     ...(pts ? [{ c: col, nom: peinture ? "Points mesurés (aller)" : "Points mesurés (simulés)" }] : []),
     ...(pts && boucle && aRetour ? [{ c: "#ea580c", nom: "Points au retour", tirets: true }] : []),
+    ...(pts && ecartees.length ? [{ c: "#94a3b8", nom: "Mesures non utilisées (un point par palier)", tirets: true }] : []),
     ...(mod ? [{ c: COULEURS.modele, nom: "Courbe du modèle", tirets: true }] : []),
   ];
   const eqT0 = fmt(pMod.tau0, 1), eqK = sig3(pMod.K), eqN = fmt(pMod.n, 2);
@@ -374,7 +386,7 @@ function Exploration() {
       {estMes && (
         <div style={{ ...styleBoite, marginBottom: 8 }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>Mes mesures</div>
-          <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Fichier exporté par le viscosimètre (.xlsx, .ods ou .csv) : le site cherche la colonne du gradient (« Gradient » ou « γ̇ », en s⁻¹) et celle de la contrainte (« Contrainte » ou « Tau », en Pa), même avec deux lignes de titres (noms puis unités). La rampe aller-retour est séparée automatiquement au gradient maximal. Quand le viscosimètre enregistre plusieurs mesures au même gradient, elles forment un palier dont on garde la <strong>dernière</strong> mesure, la plus stabilisée ; au palier le plus haut, la première mesure termine l’aller et la dernière commence le retour.</div>
+          <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Fichier exporté par le viscosimètre (.xlsx, .ods ou .csv) : le site cherche la colonne du gradient (« Gradient » ou « γ̇ », en s⁻¹) et celle de la contrainte (« Contrainte » ou « Tau », en Pa), même avec deux lignes de titres (noms puis unités). La rampe aller-retour est séparée automatiquement au gradient maximal. </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             <label style={{ ...styleBouton(true, "#0f766e"), cursor: "pointer" }}><Pic n="upload" />Choisir un fichier
               <input type="file" accept={EXTENSIONS} onChange={ouvrirFichier} style={{ position: "absolute", width: 1, height: 1, opacity: 0 }} aria-label="Choisir le fichier de mesures du viscosimètre" /></label>
@@ -387,6 +399,33 @@ function Exploration() {
             <button type="button" style={{ ...styleBouton(true, "#0f766e"), marginTop: 4 }} disabled={!colle.trim()} onClick={() => { charger(lireMesuresRheo(analyserCSV(colle).lignes), "Tableau collé"); setOuvColle(false); }}>Lire le tableau</button>
           </div>}
           {(msgMes || (mes && mes.nom)) && <div role="status" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: mes ? "#166534" : "#b45309" }}>{msgMes || `${mes.nom} : ${mes.nAller} points à l’aller${mes.nRetour ? `, ${mes.nRetour} au retour` : ""}.`}</div>}
+          {mes && mes.brutes && mes.nMesures > mes.nAller + mes.nRetour && (
+            <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${KIT.bord}` }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Le viscosimètre a fait plusieurs mesures à certains gradients. Points utilisés :</div>
+              <div role="group" aria-label="Points utilisés pour le graphique et le modèle" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button type="button" style={etat(!toutesMes)} aria-pressed={!toutesMes} onClick={() => { setTraitMes("palier"); setGi(0); }}>Un point par palier ({mes.nAller + mes.nRetour} points)</button>
+                <button type="button" style={etat(toutesMes)} aria-pressed={toutesMes} onClick={() => { setTraitMes("toutes"); setGi(0); }}>Toutes les mesures ({mes.nMesures} points)</button>
+              </div>
+              <div style={{ fontSize: 13.5, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
+                {toutesMes
+                  ? <>Chaque ligne du fichier est un point, comme dans un tableur. L’<strong>aller</strong> va jusqu’à la première mesure au gradient maximal (ligne {mes.brutes.filter((b) => b.sens === "aller").slice(-1)[0].ligne}) ; toutes les mesures suivantes forment le <strong>retour</strong>. Les mesures pas encore stabilisées comptent autant que les autres.</>
+                  : <>Pour chaque gradient, on garde la <strong>dernière</strong> mesure du palier, la plus stabilisée ; les autres restent visibles en gris mais ne comptent pas dans le modèle. Au gradient maximal, la première mesure termine l’aller et la dernière commence le retour.</>}
+                {" "}Pour retrouver le même résultat dans le tableur, il faut lui donner <strong>les mêmes points</strong> : bouton « Copier le tableau de valeurs » (encadré « Récupérer mes résultats », plus bas), ou repère les lignes dans la liste ci-dessous.
+              </div>
+              <button type="button" style={{ ...stylePetitBouton, marginTop: 6 }} aria-expanded={ouvTableMes} onClick={() => setOuvTableMes((o) => !o)}>{ouvTableMes ? "Masquer" : "Voir"} les {mes.nMesures} mesures lues</button>
+              {ouvTableMes && (
+                <div style={{ maxHeight: 320, overflowY: "auto", marginTop: 6, border: `1px solid ${KIT.bord}`, borderRadius: 8 }}>
+                  <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 13.5, fontVariantNumeric: "tabular-nums" }}>
+                    <thead><tr>{["Ligne du fichier", "γ̇ (s⁻¹)", "τ (Pa)", "Branche", "Un point par palier"].map((h) => <th key={h} style={{ position: "sticky", top: 0, background: "#f1f5f9", padding: "4px 8px", borderBottom: `1px solid ${KIT.bord}`, textAlign: "left" }}>{h}</th>)}</tr></thead>
+                    <tbody>{mes.brutes.map((b, k) => (
+                      <tr key={k} style={{ color: b.retenue ? KIT.txt : "#64748b", background: b.sens === "retour" ? "#fff7ed" : "transparent" }}>
+                        <td style={{ padding: "2px 8px" }}>{b.ligne}</td><td style={{ padding: "2px 8px" }}>{nombre(b.g)}</td><td style={{ padding: "2px 8px" }}>{nombre(b.t)}</td>
+                        <td style={{ padding: "2px 8px" }}>{b.sens}</td><td style={{ padding: "2px 8px" }}>{b.retenue ? "✓ utilisée" : "non utilisée"}</td>
+                      </tr>))}</tbody>
+                  </table>
+                </div>)}
+            </div>
+          )}
         </div>
       )}
       <div role="group" aria-label="Courbe affichée" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
@@ -407,7 +446,7 @@ function Exploration() {
       {pts && !vide && (
         <div style={{ marginTop: 8 }}>
           <label style={{ display: "block", fontSize: 14, fontWeight: 700, color: KIT.txt2 }}>
-            Point mesuré n° {i + 1} sur {m.g.length} : γ̇ = <span style={{ color: KIT.txt }}>{String(+xi.toPrecision(3)).replace(".", ",")}{NB}s⁻¹</span>
+            {brI ? `Mesure n° ${i + 1} sur ${m.g.length} (ligne ${brI.ligne} du fichier, ${brI.sens})` : `Point mesuré n° ${i + 1} sur ${m.g.length}`} : γ̇ = <span style={{ color: KIT.txt }}>{String(+xi.toPrecision(3)).replace(".", ",")}{NB}s⁻¹</span>
             <input type="range" min={0} max={m.g.length - 1} step={1} value={i} onChange={(e) => setGi(parseInt(e.target.value, 10))} aria-label="Choisir un point de mesure"
               style={{ width: "100%", display: "block", minHeight: 30, accentColor: "#0284c7" }} />
           </label>
@@ -438,6 +477,12 @@ function Exploration() {
           <button type="button" style={{ ...styleBouton(false, "#16a34a"), marginTop: 6 }} onClick={ajuster} disabled={!gBr.length}>
             Ajuster automatiquement sur {branche === "retour" && aRetour ? "le retour" : "l’aller"}
           </button>
+          {ajMes && ajMes.cle === `${mes && mes.nom}|${traitMes}|${branche}` && ajMes.p.tau0 === pMod.tau0 && ajMes.p.K === pMod.K && ajMes.p.n === pMod.n && (
+            <div role="status" style={{ fontSize: 13.5, color: KIT.txt, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 8px", marginTop: 6, lineHeight: 1.55 }}>
+              Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même calcul que le modèle libre du tableur (a + b·x^c) :
+              τ₀ = {sig3(ajMes.tau0)} ± {String(+ajMes.u.tau0.toPrecision(2)).replace(".", ",")} Pa ; K = {sig3(ajMes.K)} ± {String(+ajMes.u.K.toPrecision(2)).replace(".", ",")} Pa·sⁿ ; n = {fmt(ajMes.n, 3)} ± {String(+ajMes.u.n.toPrecision(2)).replace(".", ",")}.
+              {ajMes.u.tau0 > 0.2 * ajMes.tau0 && <> L’incertitude sur τ₀ est grande : τ₀, K et n se compensent, et changer les points utilisés peut beaucoup déplacer τ₀ sans presque changer la courbe.</>}
+            </div>)}
           {aRetour && mod && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
             τ₀ ajusté sur l’<strong>aller</strong> : seuil d’écoulement <strong>statique</strong> (produit au repos) ; sur le <strong>retour</strong> : seuil <strong>dynamique</strong> (structure en partie détruite). Le seuil est extrapolé hors des mesures : il dépend beaucoup du modèle et des gradients mesurés, et peut sortir à 0 si les mesures commencent trop haut.</div>}
           <div role="note" style={{ fontSize: 13.5, color: "#7c2d12", background: "#fff7ed", border: "1.5px solid #fdba74", borderRadius: 8, padding: "6px 8px", marginTop: 6, lineHeight: 1.5 }}>

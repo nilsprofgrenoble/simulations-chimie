@@ -4,6 +4,9 @@
 //  Rampe aller-retour : l'aller va jusqu'au premier palier de gradient maximal, le retour suit ; les points du retour sont rangés
 //  en face du gradient de l'aller qui leur est égal (à 1 % près). Plusieurs mesures par palier : voir lireMesuresRheo.
 // ====================================================================================
+import { ajusterHB } from './rheoCourbesModele.js';
+import { ajusterLibre } from './modeleLibre.js';
+
 const num = s => {
   if (typeof s === 'number') return s;
   const t = String(s ?? '').trim().replace(/\s/g, '').replace(',', '.');
@@ -39,13 +42,13 @@ export function lireMesuresRheo(lignes) {
   let ignores = 0;
   for (let l = debut; l < lignes.length; l++) {
     const r = lignes[l] || []; const g = num(r[iG]), t = num(r[iT]);
-    if (Number.isFinite(g) && Number.isFinite(t)) { if (g > 0 && t > 0) pts.push([g, t]); else ignores++; }
+    if (Number.isFinite(g) && Number.isFinite(t)) { if (g > 0 && t > 0) pts.push([g, t, l + 1]); else ignores++; }
     else if (Number.isFinite(g) || Number.isFinite(t)) ignores++;   // ligne de titres ou d'unités : ignorée sans le signaler
   }
   if (pts.length < 3) return { erreur: 'Moins de 3 points lus. Il faut une colonne de gradient (« Gradient » ou « γ̇ », en s⁻¹) et une colonne de contrainte (« Contrainte » ou « Tau », en Pa), ou deux colonnes de nombres γ̇ puis τ.' };
   const meme = (a, b) => Math.abs(a / b - 1) <= 0.01;
   const paliers = [];   // { g, premier, dernier, n }
-  pts.forEach(([g, t]) => { const p = paliers[paliers.length - 1]; if (p && meme(g, p.g)) { p.dernier = t; p.n++; } else paliers.push({ g, premier: t, dernier: t, n: 1 }); });
+  pts.forEach(([g, t], j) => { const p = paliers[paliers.length - 1]; if (p && meme(g, p.g)) { p.dernier = t; p.n++; p.jDernier = j; } else paliers.push({ g, premier: t, dernier: t, n: 1, jPremier: j, jDernier: j }); });
   let iMax = 0; paliers.forEach((p, i) => { if (p.g > paliers[iMax].g * (1 + 1e-9)) iMax = i; });
   const montee = paliers.slice(0, iMax + 1), descente = paliers.slice(iMax + 1);
   for (let i = 1; i < montee.length; i++) if (!(montee[i].g > montee[i - 1].g)) return { erreur: 'À l’aller, le gradient doit augmenter d’un palier à l’autre.' };
@@ -54,5 +57,34 @@ export function lireMesuresRheo(lignes) {
   const sommet = paliers[iMax];
   if (sommet.n > 1) { retour[iMax] = sommet.dernier; nRetour++; }
   descente.forEach(({ g: gr, dernier: t }) => { const k = g.findIndex(x => meme(x, gr)); if (k >= 0 && retour[k] == null) { retour[k] = t; nRetour++; } else ignores++; });
-  return { g, aller: taus, retour, nAller: g.length, nRetour, nMesures: pts.length, ignores, colG: iG, colT: iT };
+  // Toutes les mesures, avec leur ligne dans le fichier, leur branche et si elles sont retenues dans « un point par palier »
+  const jSommet = sommet.jPremier, retenues = new Set(paliers.map(p => p.jDernier));
+  montee.forEach((p, i) => { if (i === iMax) { retenues.delete(p.jDernier); retenues.add(p.jPremier); if (p.n > 1) retenues.add(p.jDernier); } });
+  descente.forEach((p) => { if (!(g.findIndex(x => meme(x, p.g)) >= 0)) retenues.delete(p.jDernier); });
+  const brutes = pts.map(([gg, t, ligne], j) => ({ ligne, g: gg, t, sens: j <= jSommet ? 'aller' : 'retour', retenue: retenues.has(j) }));
+  return { g, aller: taus, retour, nAller: g.length, nRetour, nMesures: pts.length, ignores, colG: iG, colT: iT, brutes };
+}
+
+// Points utilisés par la simulation : « palier » (un point par palier, ci-dessus) ou « toutes » (chaque mesure du fichier,
+// rangée dans sa branche : à l'aller jusqu'à la première mesure au gradient maximal, au retour ensuite).
+export function pointsMes(mes, mode = 'palier') {
+  if (!mes) return { g: [], aller: [], retour: [] };
+  if (mode !== 'toutes' || !Array.isArray(mes.brutes)) return { g: mes.g, aller: mes.aller, retour: mes.retour };
+  const b = mes.brutes;
+  return { g: b.map(x => x.g), aller: b.map(x => (x.sens === 'aller' ? x.t : null)), retour: b.map(x => (x.sens === 'retour' ? x.t : null)) };
+}
+
+// Ajustement de Herschel-Bulkley sur des mesures importées, par le MÊME calcul que le modèle libre du tableur
+// (moindres carrés ordinaires sur τ, Levenberg-Marquardt, expression a + b·x^c) : sur les mêmes points, la simulation
+// et le tableur donnent les mêmes paramètres. Départ : la meilleure valeur de la grille (écart relatif) ; si le résultat
+// sort du domaine physique (τ₀ < 0, K ≤ 0), on garde le résultat de la grille.
+export function ajusterMesHB(gammas, taus) {
+  const tmin = Math.min(...taus);
+  const grille = ajusterHB(gammas, taus, { t0max: 0.98 * tmin, pas: Math.max(0.01, 0.98 * tmin / 160) });
+  if (!grille) return null;
+  const r = ajusterLibre('a+b*x^c', gammas, taus, { a: grille.tau0, b: grille.K, c: grille.n });
+  if (!r || r.erreur) return { ...grille, methode: 'grille' };
+  const [a, b, c] = r.params;
+  if (!(a.val >= 0 && b.val > 0 && c.val > 0)) return { ...grille, methode: 'grille' };
+  return { tau0: a.val, K: b.val, n: c.val, u: { tau0: a.u, K: b.u, n: c.u }, r2: r.r2, methode: 'moindres carrés' };
 }
