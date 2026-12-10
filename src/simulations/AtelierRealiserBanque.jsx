@@ -2806,6 +2806,27 @@ function genNum1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['n bits : 2ⁿ valeurs.', 'Taille = largeur × hauteur × octets par pixel.', 't = frac(taille en bits|débit).'] };
 }
+// Sim 410 (1STL) : ALI non inverseur : rapport d'amplification, tension d'entrée maximale sans saturation, rapport maximal pour un CAN
+function genAli1Calcul() {
+  const [R1, R2] = tire([[1, 4.7], [1, 10], [2.2, 22], [1, 22], [4.7, 47], [1, 15]]), A = 1 + R2 / R1;
+  const vsat = tire([11, 13.5]), alim = vsat === 11 ? 12 : 15, vm = vsat / A;
+  const u = tire([0.15, 0.2, 0.25, 0.4, 0.5]), am = 5 / u;
+  const intro = `Un amplificateur non inverseur à ALI est alimenté en ± ${alim}${NB}V ; sa sortie sature à ± ${FM.nbf(vsat, 1)}${NB}V. Il utilise R1 = ${FM.nbf(R1, 1)}${NB}kΩ (entre l’entrée − et la masse) et R2 = ${FM.nbf(R2, 1)}${NB}kΩ (entre la sortie et l’entrée −). Dans une autre chaîne de mesure, un capteur donne au plus ${FM.nbf(u, 2)}${NB}V, numérisés par un CAN de pleine échelle 5${NB}V.`;
+  const q1 = { id: 'l0', type: 'num', q: <>Calculez le <b>rapport d’amplification</b> A du montage.</>, unite: '', vrai: A, tolRel: 0.01, csMin: 2,
+    aide: <>A = 1 + <Frac haut={<>R<sub>2</sub></>} bas={<>R<sub>1</sub></>} /> (sans unité).</>,
+    pieges: [[R2 / R1, 'Il manque le « 1 + » de la formule.'], [1 + R1 / R2, 'Rapport inversé : c’est R2 divisé par R1.']],
+    expl: <>A = 1 + <Frac haut={<>{FM.nbf(R2, 1)}</>} bas={<>{FM.nbf(R1, 1)}</>} /> = <b>{FM.nbf(A, 2)}</b>.</> };
+  const q2 = { id: 'l1', type: 'num', q: <>Quelle <b>amplitude maximale de Ve</b>, en V, ne fait pas saturer le montage ?</>, unite: 'V', vrai: vm, tolRel: 0.02, csMin: 2,
+    aide: <>En régime linéaire Vs = A × Ve, et |Vs| reste sous la tension de saturation.</>,
+    pieges: [[vsat * A, 'On divise la tension de saturation par A, on ne multiplie pas.'], [alim / A, 'La sortie plafonne à la tension de saturation, un peu sous l’alimentation.']],
+    expl: <>Ve max = <Frac haut={<>{FM.nbf(vsat, 1)}</>} bas={<>{FM.nbf(A, 2)}</>} /> = <b>{FM.nbf(vm, 2)}{NB}V</b>.</> };
+  const q3 = { id: 'l2', type: 'num', q: <>Quel <b>rapport d’amplification maximal</b> peut-on choisir pour le capteur sans dépasser la pleine échelle du CAN ?</>, unite: '', vrai: am, tolRel: 0.02, csMin: 2,
+    aide: <>A max = <Frac haut={<>pleine échelle</>} bas={<>tension maximale du capteur</>} />.</>,
+    pieges: [[u / 5, 'Rapport inversé : 5 V divisé par la tension du capteur.'], [am - 1, 'C’est frac(R2|R1) pour ce rapport, pas A.']],
+    expl: <>A max = <Frac haut={<>5</>} bas={<>{FM.nbf(u, 2)}</>} /> = <b>{FM.nbf(am, 1)}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['A = 1 + frac(R2|R1) (sans unité).', 'Pas de saturation tant que A × Ve reste sous Vsat.', 'Choisir A pour approcher la pleine échelle du CAN sans la dépasser.'] };
+}
 // Sim 415 (1STL) : appareil photo : position du capteur (conjugaison, en mm), angle de champ, temps de pose équivalent
 function genApp1Calcul() {
   const f = tire([35, 50, 85]), L = tire([1000, 2000, 5000]), s = (L * f) / (L - f);
@@ -9034,6 +9055,7 @@ const FAMILLES_BRUTES = [
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
   { id: 'lent1-calcul', groupe: 'Formules', titre: 'Lentille mince : position, grandissement et focale par Bessel (première STL)', gen: genLent1Calcul, domaine: 'Lentille mince et focométrie' },
   { id: 'app1-calcul', groupe: 'Formules', titre: 'Appareil photo : mise au point, angle de champ et temps de pose (première STL)', gen: genApp1Calcul, domaine: 'L’appareil photo numérique' },
+  { id: 'ali1-calcul', groupe: 'Formules', titre: 'Amplificateur à ALI : rapport d’amplification, saturation et choix pour un CAN (première STL)', gen: genAli1Calcul, domaine: 'Amplifier avec un ALI' },
   { id: 'num1-calcul', groupe: 'Formules', titre: 'Image numérique : niveaux, taille en octets et durée d’envoi (première STL)', gen: genNum1Calcul, domaine: 'L’image numérique' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },

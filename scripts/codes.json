@@ -4026,5 +4026,17 @@
  "77:plausible:num1-val-taille": "VAL987",
  "77:plausible:num1-val-duree": "VAL988",
  "77:plausible:num1-val-couleurs": "VAL989",
- "36:num1-calcul": "REA350"
+ "36:num1-calcul": "REA350",
+ "34:ali1-sapp-pesee.0": "SAPP987",
+ "34:ali1-sapp-pesee.1": "SAPP988",
+ "34:ali1-sapp-choix.0": "SAPP989",
+ "34:ali1-sapp-choix.1": "SAPP990",
+ "37:prevoir:ali1-ana-r2": "ANA1704",
+ "37:prevoir:ali1-ana-sat": "ANA1705",
+ "37:prevoir:ali1-ana-can": "ANA1706",
+ "37:prevoir:ali1-ana-alim": "ANA1707",
+ "77:plausible:ali1-val-gain": "VAL990",
+ "77:plausible:ali1-val-sortie": "VAL991",
+ "77:plausible:ali1-val-pas": "VAL992",
+ "36:ali1-calcul": "REA351"
 }
