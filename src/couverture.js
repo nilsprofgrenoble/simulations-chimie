@@ -15,7 +15,7 @@
 //  chap = chapitre du menu qui la traite (si ok ou partiel), reste = ce qui manque (si partiel).
 //  Le BTS n'a pas de barre : son référentiel n'est pas décliné ici au même niveau de détail.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '3 décembre 2026';
+export const DATE_COUVERTURE = '10 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -161,6 +161,26 @@ export const COUVERTURE = [
     { th: 'Instrumentation', t: 'Instruments de mesure : choix, notice, calibre, mesure par étalonnage', e: 'partiel', chap: 'stl1-instruments', reste: 'choisir un instrument (résolution, temps de réponse, étendue), exploiter une notice, incertitude-type d’un instrument gradué, jaugé ou à affichage numérique, changement de calibre' },
     { th: 'Instrumentation', t: 'Chaîne de mesure : capteur, conditionneur, CAN', e: 'partiel', chap: 'stl1-chaine-mesure', reste: 'montages à amplificateur opérationnel (amplificateur, sommateur, soustracteur) et filtrage' },
     { th: 'Instrumentation', t: 'Chaîne de mesure en tout ou rien, régulation de température', e: 'ok', chap: 'stl1-tout-ou-rien' },
+  ] },
+
+  // ───────────────── Première STL : PCM (physique-chimie et mathématiques) ─────────────────
+  // Programme : annexe 3 (spe645annexe322). Partie « Mesure et incertitudes » commune avec la SPCL (même texte officiel).
+  // Les simulations d'autres niveaux ne sont jamais comptées : chaque partie attend une simulation propre à la 1STL.
+  { id: '1STL-PCM', niveau: '1STL', label: 'PCM', parties: [
+    { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'partiel', chap: 'stl1-mesure-incertitudes', reste: 'comparer deux méthodes de mesure à l’aide d’histogrammes' },
+    { th: 'Constitution de la matière', t: 'Schéma de Lewis, géométrie VSEPR et formes mésomères', e: 'avenir' },
+    { th: 'Constitution de la matière', t: 'Électronégativité, polarité, liaisons intermoléculaires et températures de changement d’état', e: 'avenir' },
+    { th: 'Constitution de la matière', t: 'Molécules organiques : formules, groupes caractéristiques, isomérie, Cram, nomenclature', e: 'avenir' },
+    { th: 'Constitution de la matière', t: 'Carbone asymétrique et énantiomérie', e: 'avenir' },
+    { th: 'Constitution de la matière', t: 'Masse molaire, quantité de matière, concentration et dilution', e: 'avenir' },
+    { th: 'Constitution de la matière', t: 'Solvants, dissolution et solubilité : influence du pH et de la température', e: 'avenir' },
+    { th: 'Transformation de la matière', t: 'Réactions acido-basiques : couples, pH, Ke, pKa, prédominance, solutions tampons', e: 'avenir' },
+    { th: 'Transformation de la matière', t: 'Cinétique : vitesses, temps de demi-réaction, facteurs cinétiques, catalyse', e: 'avenir' },
+    { th: MVT, t: 'Mouvements : référentiel, vitesse, accélération, méthode d’Euler', e: 'avenir' },
+    { th: MVT, t: 'Interactions : forces, lois de Newton, chute libre et chute avec frottement', e: 'avenir' },
+    { th: MVT, t: 'Aspects énergétiques : énergie cinétique, travail, puissance moyenne', e: 'avenir' },
+    { th: OND, t: 'Ondes mécaniques : ondes progressives, son et ultrasons, niveau sonore, risque auditif', e: 'avenir' },
+    { th: OND, t: 'Ondes électromagnétiques : spectre, sources, spectres d’émission et d’absorption, photon', e: 'avenir' },
   ] },
 
   // ───────────────── Terminale STL : PCM (physique-chimie et mathématiques) ─────────────────
