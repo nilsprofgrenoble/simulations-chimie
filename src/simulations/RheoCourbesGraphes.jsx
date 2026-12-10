@@ -80,7 +80,7 @@ export function Graphe({ aria, series, xLog = false, yLog = false, x0, x1, y0, y
         })}
       </g>
       {reperes.map((r, i) => (
-        <g key={"r" + i}>
+        <g key={"r" + i} data-repere>
           <line x1={fx(r.x)} y1={T} x2={fx(r.x)} y2={T + H} stroke={GRIS} strokeDasharray="4 4" />
           <circle cx={fx(r.x)} cy={fy(r.y)} r="6" fill={r.c} stroke="#fff" strokeWidth="2" />
         </g>

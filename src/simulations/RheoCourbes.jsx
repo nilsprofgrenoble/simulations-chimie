@@ -3,11 +3,13 @@
 // Parcours guidé progressif (au plus trois zones d'information à l'écran), exploration allégée, défi « fluide mystère ».
 // Données des peintures A et B : mesures réelles de Nils (viscosimètre Lamy RM 100+, mobile MSR3, rampe aller-retour).
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, LigneMesure, fmt, lireNombre, proche, IndiceDefi, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
+import { copierFigure } from "../copieGraphique";
+import { compacterSvg } from "../compteRendu";
 import { puces } from "./Travail";
 import { lireMesuresRheo, lignesDeFeuille } from "./rheoMesures";
 import { lireFichier, analyserCSV, EXTENSIONS } from "./tableurImport";
@@ -231,6 +233,9 @@ function Exploration() {
   const [ouvRetenir, setOuvRetenir] = useState(false);
   const [mes, setMes] = useEtatPersistant("rheo-mes-mesures", null);
   const [branche, setBranche] = useState("aller");
+  const [exportMsg, setExportMsg] = useState(""), [secours, setSecours] = useState("");
+  const refGraphe = useRef(null), minuteur = useRef(null);
+  useEffect(() => () => clearTimeout(minuteur.current), []);
   const [msgMes, setMsgMes] = useState(""), [colle, setColle] = useState(""), [ouvColle, setOuvColle] = useState(false);
   const estMes = prod === "mes";
   const peinture = prod === "A" || prod === "B" || estMes;
@@ -304,6 +309,56 @@ function Exploration() {
       <span style={{ fontWeight: 400, fontSize: 13 }}>Plus K est grand, plus le produit est épais. Le curseur est gradué en puissances de 10 : les petites valeurs se règlent aussi finement que les grandes.</span>
     </label>
   );
+  const legende = [
+    ...(pts ? [{ c: col, nom: peinture ? "Points mesurés (aller)" : "Points mesurés (simulés)" }] : []),
+    ...(pts && boucle && aRetour ? [{ c: "#ea580c", nom: "Points au retour", tirets: true }] : []),
+    ...(mod ? [{ c: COULEURS.modele, nom: "Courbe du modèle", tirets: true }] : []),
+  ];
+  const eqT0 = fmt(pMod.tau0, 1), eqK = sig3(pMod.K), eqN = fmt(pMod.n, 2);
+  const eqTexte = `τ = ${eqT0} + ${eqK}·γ̇^${eqN}`;
+  const eqHtml = <span style={{ whiteSpace: "nowrap" }}>τ = {eqT0} + {eqK}·γ̇<sup style={{ marginLeft: 5 }}>{eqN}</sup></span>;
+  const nomProduit = estMes ? (mes && mes.nom ? `Mes mesures (${mes.nom})` : "Mes mesures") : NOMS_PRODUITS[prod];
+  const nombre = (v, cs = 4) => (v == null || !Number.isFinite(v) ? "" : String(+v.toPrecision(cs)).replace(".", ","));
+  const tableauTSV = () => {
+    const avecR = aRetour, avecM = mod;
+    const tete = ["γ̇ (s⁻¹)", avecR ? "τ aller (Pa)" : "τ (Pa)", ...(avecR ? ["τ retour (Pa)"] : []), avecR ? "η aller (mPa·s)" : "η (mPa·s)", ...(avecR ? ["η retour (mPa·s)"] : []), ...(avecM ? ["τ modèle (Pa)"] : [])];
+    const lignes = m.g.map((x, k) => [nombre(x), nombre(m.aller[k]), ...(avecR ? [nombre(m.retour[k])] : []), nombre(m.aller[k] != null ? m.aller[k] / x * 1000 : null), ...(avecR ? [nombre(m.retour[k] != null ? m.retour[k] / x * 1000 : null)] : []), ...(avecM ? [nombre(tauHB(x, pMod), 3)] : [])].join("\t"));
+    return [tete.join("\t"), ...lignes].join("\n");
+  };
+  const montrerExport = (texte) => { setExportMsg(texte); clearTimeout(minuteur.current); minuteur.current = setTimeout(() => setExportMsg(""), 8000); };
+  const copierTexte = async (texte, ok) => {
+    try { await navigator.clipboard.writeText(texte); montrerExport(ok); setSecours(""); }
+    catch { setSecours(texte); montrerExport("Copie automatique impossible dans ce navigateur : sélectionne le texte ci-dessous puis Ctrl+C."); }
+  };
+  const copierGraphe = async () => {
+    const svg = refGraphe.current && refGraphe.current.querySelector("svg");
+    if (!svg) return;
+    const ns = "http://www.w3.org/2000/svg", cl = svg.cloneNode(true);
+    cl.querySelectorAll("[data-repere]").forEach((n) => n.remove());
+    const [, , w, h] = (cl.getAttribute("viewBox") || "0 0 480 290").split(/\s+/).map(Number);
+    const lignesPied = legende.length + (mod ? 1 : 0) + 1;
+    const h2 = h + 10 + lignesPied * 22;
+    cl.setAttribute("viewBox", `0 0 ${w} ${h2}`); cl.setAttribute("width", String(w)); cl.setAttribute("height", String(h2)); cl.removeAttribute("style"); cl.setAttribute("font-family", "Arial, Helvetica, sans-serif");
+    const fond = document.createElementNS(ns, "rect"); fond.setAttribute("x", "0"); fond.setAttribute("y", "0"); fond.setAttribute("width", String(w)); fond.setAttribute("height", String(h2)); fond.setAttribute("fill", "#fff");
+    cl.insertBefore(fond, cl.firstChild);
+    let y = h + 22;
+    const texte = (t, x, gras, coul = "#0f172a") => { const e = document.createElementNS(ns, "text"); e.setAttribute("x", String(x)); e.setAttribute("y", String(y)); e.setAttribute("font-size", "15"); e.setAttribute("font-family", "sans-serif"); e.setAttribute("fill", coul); if (gras) e.setAttribute("font-weight", "700"); e.textContent = t; cl.appendChild(e); return e; };
+    texte(nomProduit, 16, true);
+    for (const it of legende) {
+      y += 22;
+      const l = document.createElementNS(ns, "line"); l.setAttribute("x1", "18"); l.setAttribute("x2", "48"); l.setAttribute("y1", String(y - 5)); l.setAttribute("y2", String(y - 5)); l.setAttribute("stroke", it.c); l.setAttribute("stroke-width", "3"); if (it.tirets) l.setAttribute("stroke-dasharray", "6 4"); cl.appendChild(l);
+      texte(it.nom, 56, false);
+    }
+    if (mod) {
+      y += 22;
+      const e = texte(`Modèle : τ = ${eqT0} + ${eqK}·γ̇`, 16, true, "#15803d");
+      const sup = document.createElementNS(ns, "tspan"); sup.setAttribute("dy", "-7"); sup.setAttribute("dx", "6"); sup.setAttribute("font-size", "11"); sup.textContent = eqN; e.appendChild(sup);
+      const fin = document.createElementNS(ns, "tspan"); fin.setAttribute("dy", "7"); fin.setAttribute("font-weight", "400"); fin.textContent = "  (τ en Pa, γ̇ en s⁻¹)"; e.appendChild(fin);
+    }
+    const nom = `${vue === "tau" ? "Courbe d’écoulement" : "Courbe de viscosité"} – ${nomProduit}`;
+    const ok = await copierFigure({ k: "img", svg: compacterSvg(new XMLSerializer().serializeToString(cl)) }, nom);
+    montrerExport(ok ? "Graphique copié (avec sa légende et l’équation du modèle). Colle-le (Ctrl+V) dans ton compte rendu, Word, LibreOffice ou Google Docs." : "Copie impossible dans ce navigateur : fais une capture d’écran du graphique.");
+  };
   const resumeOptions = [rheo && !estMes ? "rhéomètre" : "viscosimètre", boucle ? "aller-retour" : "aller seul", logXe ? "γ̇ log" : "γ̇ linéaire"].join(" · ");
   const etat = (actif) => ({ ...stylePetitBouton(actif, "#0f766e"), minHeight: 38 });
   return (
@@ -338,13 +393,9 @@ function Exploration() {
         <button type="button" style={etat(vue === "tau")} aria-pressed={vue === "tau"} onClick={() => setVue("tau")}>Courbe d’écoulement : τ en fonction de γ̇</button>
         <button type="button" style={etat(vue === "eta")} aria-pressed={vue === "eta"} onClick={() => setVue("eta")}>Courbe de viscosité : η en fonction de γ̇</button>
       </div>
-      <Graphe aria={vue === "tau" ? "Courbe d'écoulement : contrainte en fonction du gradient, points de mesure et modèle" : "Courbe de viscosité : viscosité en fonction du gradient, points de mesure et modèle"}
-        series={series} xLog={logXe} yLog={vue === "eta" && logYe} {...xr} {...yr} xTitre="γ̇ (s⁻¹)" yTitre={vue === "tau" ? "τ (Pa)" : "η (mPa·s)"} reperes={pts ? repere : []} />
-      <Legende items={[
-        ...(pts ? [{ c: col, nom: peinture ? "Points mesurés (aller)" : "Points mesurés (simulés)" }] : []),
-        ...(pts && boucle && aRetour ? [{ c: "#ea580c", nom: "Points au retour", tirets: true }] : []),
-        ...(mod ? [{ c: COULEURS.modele, nom: "Courbe du modèle", tirets: true }] : []),
-      ]} />
+      <div ref={refGraphe}><Graphe aria={vue === "tau" ? "Courbe d'écoulement : contrainte en fonction du gradient, points de mesure et modèle" : "Courbe de viscosité : viscosité en fonction du gradient, points de mesure et modèle"}
+        series={series} xLog={logXe} yLog={vue === "eta" && logYe} {...xr} {...yr} xTitre="γ̇ (s⁻¹)" yTitre={vue === "tau" ? "τ (Pa)" : "η (mPa·s)"} reperes={pts ? repere : []} /></div>
+      <Legende items={legende} />
       <div style={{ fontSize: 13.5, color: KIT.txt2, margin: "6px 0 4px" }}>
         Un <strong>point</strong> est une mesure ; la <strong>courbe</strong> est un modèle qui essaie de passer au plus près des points.
       </div>
@@ -378,6 +429,10 @@ function Exploration() {
           {curseur(branche === "retour" && aRetour ? "Seuil d’écoulement dynamique τ₀ (Pa)" : "Seuil d’écoulement τ₀ (Pa)", pMod.tau0, maj("tau0"), 0, Math.max(40, Math.ceil((vide ? 40 : Math.min(...tBr.length ? tBr : [40])) / 10) * 10), 0.5, "Contrainte à dépasser pour que le produit coule. 0 : pas de seuil.")}
           {curseurK(pMod.K, maj("K"))}
           {curseur("Indice n (sans unité)", pMod.n, maj("n"), 0.3, 1.6, 0.01, "n = 1 : newtonien · n < 1 : rhéofluidifiant · n > 1 : rhéoépaississant.")}
+          <div data-equation-modele style={{ fontSize: 16, fontWeight: 700, color: KIT.txt, background: "#f0fdf4", border: "1.5px solid #86efac", borderRadius: 8, padding: "6px 10px", margin: "2px 0 8px" }}>
+            Équation du modèle : {eqHtml}
+            <span style={{ display: "block", fontSize: 13, fontWeight: 400, color: KIT.txt2 }}>τ en Pa, γ̇ en s⁻¹, K en Pa·sⁿ.</span>
+          </div>
           <LigneMesure nom="Comportement du modèle" valeur={nomDuType(typeDe(pMod))} />
           {ecart != null && <LigneMesure nom="Écart moyen modèle / points" valeur={ecart > 1 ? "plus de 100 %" : `${fmt(ecart * 100, 1)}${NB}%`} couleur={ecart < 0.05 ? "#15803d" : "#b45309"} />}
           <button type="button" style={{ ...styleBouton(false, "#16a34a"), marginTop: 6 }} onClick={ajuster} disabled={!gBr.length}>
@@ -388,6 +443,21 @@ function Exploration() {
           <div role="note" style={{ fontSize: 13.5, color: "#7c2d12", background: "#fff7ed", border: "1.5px solid #fdba74", borderRadius: 8, padding: "6px 8px", marginTop: 6, lineHeight: 1.5 }}>
             <strong>Démarche illustrative.</strong> Avec un viscosimètre comme le Lamy RM 100+ (gradients ≥ 1 s⁻¹), déterminer un seuil d’écoulement n’a qu’une visée pédagogique : on extrapole un modèle bien en dessous des mesures. Seul un <strong>rhéomètre</strong>, qui explore les très bas gradients (jusqu’à 0,001 s⁻¹) ou impose une contrainte, mesure vraiment un seuil.</div>
           <div style={{ fontSize: 13, color: "#92400e", marginTop: 6 }}>Hors référentiel : l’ajustement d’un modèle sur des mesures (Herschel-Bulkley) prolonge le programme, qui demande d’identifier le comportement sur le rhéogramme.</div>
+        </div>
+      )}
+
+      {!vide && (
+        <div style={{ ...styleBoite, marginTop: 10 }} data-export-rheo>
+          <div style={{ fontWeight: 700, marginBottom: 2 }}>Récupérer mes résultats</div>
+          <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Copie, puis colle (Ctrl+V) dans ton tableur (celui du site, Excel, LibreOffice) ou dans ton compte rendu.</div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button type="button" style={styleBouton(false, "#0f766e")} onClick={() => copierTexte(tableauTSV(), `Tableau copié : ${m.g.length} lignes (γ̇, τ, η${aRetour ? " à l’aller et au retour" : ""}${mod ? ", τ du modèle" : ""}). Colle-le dans la cellule A1 de ton tableur.`)}>Copier le tableau de valeurs</button>
+            <button type="button" style={styleBouton(false, "#0f766e")} onClick={copierGraphe}>Copier le graphique</button>
+            {mod && <button type="button" style={styleBouton(false, "#15803d")} onClick={() => copierTexte(`${eqTexte}  (τ en Pa, γ̇ en s⁻¹, K en Pa·s^n)`, "Équation copiée.")}>Copier l’équation du modèle</button>}
+          </div>
+          {exportMsg && <div role="status" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: "#166534" }}>{exportMsg}</div>}
+          {secours && <textarea readOnly value={secours} rows={6} aria-label="Texte à copier à la main" onFocus={(e) => e.target.select()} style={{ width: "100%", boxSizing: "border-box", marginTop: 6, fontFamily: "ui-monospace, monospace", fontSize: 13, borderRadius: 8, border: `1px solid ${KIT.bord}`, padding: 6 }} />}
+          {!mod && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Affiche la « Courbe du modèle » pour ajouter son équation au graphique et la colonne du modèle au tableau.</div>}
         </div>
       )}
 
