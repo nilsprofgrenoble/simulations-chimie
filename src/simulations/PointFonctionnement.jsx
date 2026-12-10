@@ -134,7 +134,7 @@ export function Simulation6({ naviguer }) {
     { id: 'chateau', titre: 'Le château d’eau de la régulation', focus: ['reservoir', 'pompe', 'maison'],
       texte: <>C'est la maquette de la simulation « Régulation TOR, P et PI » : une pompe (B) remplit le réservoir (A), et les abonnés (C) puisent de l'eau. Ici, on ne regarde pas
         le niveau évoluer dans le temps : on cherche le <strong>niveau où il finit par se stabiliser</strong>, avec une régulation proportionnelle (P). Le niveau est entre 30 m (fond) et 36 m (trop-plein).</>,
-      tache: { type: 'qcm', q: 'Quelle est la grandeur réglée ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe', 'Le débit de puisage'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quelle est la grandeur réglée ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe vers le réservoir', 'Le débit de puisage'], bonne: 0,
         expl: 'C’est la grandeur que l’on veut maintenir : la hauteur d’eau.', indice: "C’est la grandeur que l’on veut maintenir à sa consigne." } },
     { id: 'grandeurs', titre: 'Qui agit sur quoi ?', focus: ['pompe', 'maison'],
       texte: <>Le régulateur dispose d'un seul moyen d'agir. Les abonnés, eux, ouvrent leurs robinets quand ils le veulent.</>,
@@ -193,7 +193,7 @@ export function Simulation6({ naviguer }) {
       retenirTitre: 'À retenir : point de fonctionnement et écart statique',
       retenir: <FichePoint/>,
       texte: <>Réfléchissez : que commande le régulateur quand H est exactement égal à la consigne ?</>,
-      tache: { type: 'qcm', q: 'Pourquoi le niveau ne peut-il pas atteindre la consigne ?', options: ['À H = consigne, le régulateur commande Y = 0 : la pompe s’arrête alors que les abonnés continuent de puiser', 'La pompe est trop petite', 'La consigne est mal choisie'], bonne: 0,
+      tache: { type: 'qcm', q: 'Pourquoi le niveau ne peut-il pas atteindre la consigne ?', options: ['À H = consigne, le régulateur commande Y = 0 : la pompe s’arrête alors que les abonnés puisent', 'La pompe est trop petite : elle ne peut pas fournir tout le débit demandé par les abonnés de la ville', 'La consigne est mal choisie : elle est trop haute pour le réservoir considéré'], bonne: 0,
         expl: 'Un régulateur proportionnel n’agit que s’il y a un écart. Pour fournir le débit qui compense le puisage, il lui faut donc un écart non nul.', indice: "Que vaut la commande Y quand l’écart est nul ?" } },
     { id: 'kp', titre: 'Augmenter le gain', focus: ['params'],
       texte: <>Dans « Commandes », réglez K<sub>p</sub> = 80 %/m : la courbe verte devient plus raide.</>,
@@ -209,7 +209,7 @@ export function Simulation6({ naviguer }) {
       retenirTitre: 'À retenir : l’effet du gain sur l’écart statique',
       retenir: <FicheGain/>,
       texte: <>Remettez K<sub>p</sub> = 20 %/m, puis réglez le débit de puisage à <strong>70 m³/h</strong>.</>,
-      tache: { type: 'qcm', q: 'Que montre le graphique ?', options: ['Les deux courbes se coupent sous 30 m, hors du réservoir : même à H = 30 m, le régulateur ne demande que 60 m³/h, moins que le puisage, donc le réservoir se vide', 'Le niveau se stabilise un peu plus bas', 'La pompe est trop petite : elle ne peut pas dépasser 70 m³/h'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que montre le graphique ?', options: ['Les deux courbes se coupent hors du réservoir (sous 30 m) : le régulateur ne demande jamais assez, donc il se vide', 'Le niveau se stabilise un peu plus bas, car le régulateur compense en partie l’excès de puisage en augmentant le débit de la pompe', 'La pompe est trop petite : elle ne peut pas dépasser 70 m³/h, quel que soit le niveau'], bonne: 0,
         bloque: !(Math.abs(Kp - 20) < 0.5 && Math.abs(Qp - 70) < 0.5) ? 'Réglez Kp = 20 %/m et un puisage de 70 m³/h.' : null,
         expl: 'La pompe pourrait fournir jusqu’à 100 m³/h, mais le régulateur, avec ce gain, ne la commande qu’à 60 % au fond du réservoir.', indice: "Observez où se coupent la droite du régulateur et la ligne du puisage." } },
     { id: 'kpFort', titre: 'Le gain, remède au réservoir vide', focus: ['params', 'graph'],
@@ -224,13 +224,13 @@ export function Simulation6({ naviguer }) {
     { id: 'limite', titre: 'La limite du régulateur P', focus: [],
       texte: <>Un régulateur P seul ne peut pas supprimer l'écart statique, tant que le puisage n'est pas nul. Dans la simulation « Régulation TOR, P et PI », en mode P et avec les mêmes réglages, le niveau finit par se stabiliser exactement au point de fonctionnement : le point de fonctionnement donne le résultat final, la simulation montre le chemin pour y arriver.
         {naviguer && <div style={{ marginTop: 8 }}><button onClick={() => { ecrireTransfert({ consigne, Kp, Qmax, Qp }); naviguer(5); }} style={stylePetitBouton(true, '#2563eb')}><Pic n="stopwatch"/>Voir la régulation dans le temps</button></div>}</>,
-      tache: { type: 'qcm', q: 'Que faut-il ajouter pour annuler cet écart en régime permanent ?', options: ['Une action intégrale (régulateur PI)', 'Une pompe plus puissante', 'Rien : c’est impossible'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que faut-il ajouter pour annuler cet écart en régime permanent ?', options: ['Une action intégrale (régulateur PI)', 'Une pompe plus puissante, de plus grand débit', 'Rien : c’est impossible'], bonne: 0,
         expl: 'L’action intégrale continue d’augmenter la commande tant que l’écart n’est pas nul : on la rencontre avec le régulateur PI.', indice: "Quelle action du régulateur continue d’agir tant qu’il reste un écart ?" } },
     { id: 'hypotheses', titre: 'Sur quoi repose ce modèle ?', focus: ['hypo'],
       retenirTitre: 'À retenir : le bilan',
       retenir: <FicheBilanReg/>,
       texte: <>Lisez l'encadré « Hypothèses de travail ».</>,
-      tache: { type: 'qcm', q: 'Quelle hypothèse est faite sur le débit de puisage ?', options: ['Il est imposé par les abonnés, indépendant de la hauteur d’eau', 'Il dépend de la hauteur d’eau (loi de Torricelli)', 'Il est réglé par le régulateur'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quelle hypothèse est faite sur le débit de puisage ?', options: ['Il est imposé par les abonnés, indépendant de la hauteur d’eau', 'Il dépend de la hauteur d’eau (loi de Torricelli), donc il varie avec H', 'Il est réglé par le régulateur'], bonne: 0,
         expl: 'Le niveau d’équilibre vient donc de la seule pompe : c’est elle qui doit compenser le puisage.', indice: "Les abonnés puisent ce dont ils ont besoin : cela dépend-il du niveau d’eau ?" } },
   ];
   const idx = id => ETAPES.findIndex(e => e.id === id);

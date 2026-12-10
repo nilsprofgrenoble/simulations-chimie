@@ -137,7 +137,7 @@ export function Simulation4({ plotlyReady }) {
     { id: 'parametres', titre: 'Trois paramètres', focus: [],
       texte: <>Chaque molécule est décrite par trois paramètres de solubilité (en MPa½) : δd (forces de dispersion), δp (interactions entre dipôles), δh (liaisons hydrogène).
         Ce sont les coordonnées d'un point dans l'« espace de Hansen ». Deux substances se mélangent bien si leurs points sont proches.</>,
-      tache: { type: 'qcm', q: 'Pourquoi l’éthanol a-t-il un δh élevé (19,4) ?', options: ['Son groupe –OH forme des liaisons hydrogène', 'Il est très polaire', 'Il est très volatil'], bonne: 0, indice: "δh décrit les liaisons hydrogène. Quel groupe de l’éthanol peut en former ?" } },
+      tache: { type: 'qcm', q: 'Pourquoi l’éthanol a-t-il un δh élevé (19,4) ?', options: ['Son groupe –OH forme des liaisons hydrogène', 'Il est très polaire, avec un grand moment dipolaire', 'Il est très volatil, avec une faible température d’ébullition'], bonne: 0, indice: "δh décrit les liaisons hydrogène. Quel groupe de l’éthanol peut en former ?" } },
     { id: 'ra', titre: 'La distance de Hansen', focus: ['vue'],
       texte: <>La distance entre un solvant (s) et le polymère (P) vaut :
         <Formule compact={FormuleRaCompacte}><FormuleRa/></Formule>
@@ -149,7 +149,7 @@ export function Simulation4({ plotlyReady }) {
     { id: 'facteur4', titre: 'Pourquoi ce facteur 4 ?', focus: [],
       texte: <>Le facteur 4 devant le terme de dispersion n'est pas démontré : Hansen l'a choisi parce qu'avec lui, les domaines de solubilité mesurés deviennent à peu près
         sphériques. C'est pour cela que la vue 3D utilise l'axe 2δd.</>,
-      tache: { type: 'qcm', q: 'Le facteur 4 est…', options: ['un choix empirique, qui rend les domaines de solubilité à peu près sphériques', 'une constante physique fondamentale', 'une erreur de la formule'], bonne: 0, indice: "Le facteur 4 vient-il d’une loi physique fondamentale ou d’un ajustement des données pour que les domaines de solubilité soient proches de sphères ?" } },
+      tache: { type: 'qcm', q: 'Le facteur 4 est…', options: ['un choix empirique, qui rend les domaines à peu près sphériques', 'une constante physique fondamentale, comme la constante de Planck', 'une erreur de la formule, corrigée dans les versions récentes'], bonne: 0, indice: "Le facteur 4 vient-il d’une loi physique fondamentale ou d’un ajustement des données pour que les domaines de solubilité soient proches de sphères ?" } },
     { id: 'red', titre: 'La sphère et le RED', focus: ['vue'],
       retenirTitre: 'À RETENIR : LA DISTANCE RA', retenir: <FicheRa/>,
       texte: <>Le polymère est entouré d'une <strong>sphère de solubilité</strong> de rayon R<sub>0</sub> (ici 9,0 MPa½) : un solvant situé dans la sphère dissout le polymère, un solvant situé à l'extérieur ne le dissout pas.
@@ -170,12 +170,12 @@ export function Simulation4({ plotlyReady }) {
     { id: 'ipa', titre: 'Le cas de l’isopropanol', focus: ['solvants'],
       texte: <>L'isopropanol a un RED de {fmt(redOf('ipa'), 2)} : il serait dans la sphère. Pourtant, seul, il ne dissout pas la plupart des nitrocelluloses : on s'en sert pour
         les mouiller (les rendre moins inflammables au transport), et comme diluant.</>,
-      tache: { type: 'qcm', q: 'Comment l’expliquer ?', options: ['Près de la frontière de la sphère, la prévision est incertaine, et les paramètres dépendent du grade de nitrocellulose', 'Le calcul est faux', 'L’isopropanol est toujours un bon solvant'], bonne: 0,
+      tache: { type: 'qcm', q: 'Comment l’expliquer ?', options: ['Près de la frontière de la sphère, la prévision est incertaine, et les paramètres dépendent du grade', 'Le calcul est faux : la distance de Hansen est mal définie pour un mélange de ce type de solvants', 'L’isopropanol est toujours un bon solvant de la nitrocellulose, quel que soit son grade'], bonne: 0,
         expl: 'Le modèle de Hansen prévoit bien la tendance, mais pas avec certitude près de RED = 1. Il faut toujours vérifier au laboratoire.', indice: "Que dire d’une prévision très proche de la limite RED = 1 ? Les paramètres du modèle sont-ils exacts pour tous les grades du polymère ?" } },
     { id: 'source', titre: 'Une autre source de données', focus: [],
       texte: <>Les paramètres de la nitrocellulose ne sont pas universels : ils dépendent du grade et de la source. Dans tout ce parcours, on utilise les données du TP (δ<sub>d</sub> = 17 ; δ<sub>p</sub> = 8,7 ; δ<sub>h</sub> = 9,3 ; R<sub>0</sub> = 9,0).
         Une autre source, la moyenne de valeurs citées par Hansen, donne δ<sub>d</sub> = 16,2 ; δ<sub>p</sub> = 14,1 ; δ<sub>h</sub> = 9,5 et R<sub>0</sub> = 10,7. Pour l’acétate de butyle, le RED vaut {fmt(redOf('ba'), 2)} avec les données du TP et {fmt(redOf('ba', POLYMERES.hansen), 2)} avec celles de Hansen.</>,
-      tache: { type: 'qcm', q: `Avec les données de Hansen, l’acétate de butyle a un RED de ${fmt(redOf('ba', POLYMERES.hansen), 2)}. Que conclure ?`, options: ['La prévision dépend des données choisies : seule une mesure sur le grade réellement utilisé tranche', 'L’acétate de butyle ne dissout pas la nitrocellulose', 'Les deux sources sont fausses'], bonne: 0,
+      tache: { type: 'qcm', q: `Avec les données de Hansen, l’acétate de butyle a un RED de ${fmt(redOf('ba', POLYMERES.hansen), 2)}. Que conclure ?`, options: ['La prévision dépend des données choisies : seule une mesure sur le grade utilisé tranche', 'L’acétate de butyle ne dissout pas la nitrocellulose, quelle que soit la source de données', 'Les deux sources sont fausses, car les paramètres de Hansen ne s’appliquent pas ici'], bonne: 0,
         expl: 'En pratique, l’acétate de butyle est l’un des solvants les plus utilisés pour les vernis à la nitrocellulose : les données du TP décrivent mieux ce grade.', indice: "Un RED très proche de 1 donne-t-il une prévision fiable ? Que faut-il faire pour trancher ?" } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : LES LIMITES DE LA PRÉVISION', retenir: <FicheLimites ea={redOf('ea')} ba={redOf('ba')} ipa={redOf('ipa')} etoh={redOf('etoh')} baHansen={redOf('ba', POLYMERES.hansen)}/>,
@@ -216,7 +216,7 @@ export function Simulation4({ plotlyReady }) {
         pieges: [[50, 'À 50 % le RED vaut seulement 0,55 : on est encore bien dans la sphère. Cherchez la part où le RED atteint 1.']], indice: "Cherche la fraction d’éthanol pour laquelle le RED du mélange atteint 1 : essaie plusieurs compositions dans la simulation." } },
     { id: 'marge', titre: 'Une marge de sécurité', focus: [],
       texte: <>Le modèle autorise jusqu'à {fmt(fMax * 100, 0)} % d'éthanol. Mais il ne décrit que le vernis au moment où il est dans le flacon.</>,
-      tache: { type: 'qcm', q: 'Pourquoi ne pas formuler à la limite ?', options: ['La prévision est incertaine près de RED = 1, et la composition change pendant le séchage', 'Parce que l’éthanol est un ester', 'Il n’y a aucune raison'], bonne: 0, indice: "Près de RED = 1, la prévision est incertaine, et le film sèche : la composition évolue. Pourquoi prévoir une marge ?" } },
+      tache: { type: 'qcm', q: 'Pourquoi ne pas formuler à la limite ?', options: ['La prévision est incertaine près de RED = 1, et la composition change au séchage', 'Parce que l’éthanol est un ester, donc moins bon solvant que ce que prédit sa distance de Hansen', 'Il n’y a aucune raison : la prévision de la sphère suffit à elle seule'], bonne: 0, indice: "Près de RED = 1, la prévision est incertaine, et le film sèche : la composition évolue. Pourquoi prévoir une marge ?" } },
     { id: 'bilan2', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : LA MARGE DE SÉCURITÉ', retenir: <FicheMarge lim={Math.round(fMax * 100)}/>,
       texte: <>Vous savez calculer le point d'un mélange et l'optimiser. Parcours suivant : « Le séchage du vernis », où la composition du mélange change.</>, tache: null },
@@ -230,12 +230,12 @@ export function Simulation4({ plotlyReady }) {
       tache: { type: 'qcm', q: 'Lequel s’évapore le plus vite ?', options: ['l’acétate d’éthyle', 'l’acétate de butyle', 'l’éthanol'], bonne: 0, indice: "Compare les pressions de vapeur des solvants : le plus volatil s’évapore le plus vite." } },
     { id: 'dernier', titre: 'Qui reste en dernier ?', focus: ['sech'],
       texte: <>Réglez un mélange d'acétate d'éthyle, d'éthanol et d'acétate de butyle. Le cadre « Ce qui reste en dernier » indique le solvant le moins volatil du mélange.</>,
-      tache: { type: 'qcm', q: 'Dans un mélange de ces trois solvants, lequel reste en dernier dans le film ?', options: ['l’acétate de butyle', 'l’acétate d’éthyle', 'l’éthanol'], bonne: 0,
+      tache: { type: 'qcm', q: 'Dans un mélange de ces trois solvants, lequel reste en dernier dans le film ?', options: ['l’acétate de butyle', 'l’acétate d’éthyle, car il est le plus léger', 'l’éthanol'], bonne: 0,
         expl: 'L’écart est grand : même si le mélange n’est pas idéal, l’acétate de butyle reste nettement le moins volatil.', indice: "Le solvant le moins volatil s’évapore en dernier : repère-le d’après les pressions de vapeur." } },
     { id: 'eco', titre: 'Un vernis sans solvant lent', focus: ['sech'],
       texte: <>Formulation « économique » : 30 % d'acétate d'éthyle et 70 % d'éthanol. Au départ, son RED vaut {fmt(ra(PT, melange({ ea: 30, etoh: 70 })) / PT.R0, 2)} : il dissout
         la nitrocellulose. Réglez ce mélange, et regardez le cadre « Ce qui reste en dernier ».</>,
-      tache: { type: 'qcm', q: 'Que peut-on craindre en fin de séchage ?', options: ['Le dernier solvant est un non-solvant : la nitrocellulose risque de précipiter', 'Rien : le mélange est dans la sphère au départ', 'Le vernis sèche trop lentement'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que peut-on craindre en fin de séchage ?', options: ['Le dernier solvant est un non-solvant : le polymère risque de précipiter', 'Rien de particulier : le mélange est dans la sphère de solubilité au départ', 'Le vernis sèche trop lentement pour être appliqué'], bonne: 0,
         expl: 'Avec deux solvants de volatilités proches et un azéotrope, on ne peut pas prévoir sans mesure le moment exact où cela arrive ; mais le risque est réel, puisque le dernier liquide présent ne dissout pas le polymère.', indice: "En fin de séchage, la composition du film se rapproche de celle du solvant le moins volatil. Ce solvant dissout-il encore la nitrocellulose ?" } },
     { id: 'lent', titre: 'Le rôle du solvant lent', focus: ['sech'],
       texte: <>Gardez le mélange précédent (acétate d'éthyle et éthanol, environ {avecIndices('frac(30 %|70 %)')}) et ajoutez-y de l'acétate de butyle (au moins 10 % du volume).</>,
@@ -243,13 +243,13 @@ export function Simulation4({ plotlyReady }) {
         consigne: dernier ? `Dernier solvant : ${SOLVANTS[dernier.k].nom} (RED = ${fmt(ra(P, SOLVANTS[dernier.k]) / P.R0, 2)})` : 'Réglez un mélange.' } },
     { id: 'regle', titre: 'La règle de formulation', focus: [],
       texte: <>Le solvant le plus lent est celui qui reste en dernier : c'est lui qui doit garder la nitrocellulose dissoute jusqu'à la formation du film.</>,
-      tache: { type: 'qcm', q: 'Que doit être le solvant le moins volatil du mélange ?', options: ['Un vrai solvant du polymère (ici l’acétate de butyle)', 'Un diluant bon marché', 'Le plus volatil possible'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que doit être le solvant le moins volatil du mélange ?', options: ['Un vrai solvant du polymère (ici l’acétate de butyle)', 'Un diluant bon marché, qui réduit le coût de la formulation', 'Le plus volatil possible, pour que le vernis sèche vite'], bonne: 0,
         expl: 'Mais un solvant lent allonge le séchage : il en faut juste assez. On ajuste les proportions au laboratoire.', indice: "En fin de séchage, c’est lui qui reste avec le polymère : doit-il encore dissoudre la nitrocellulose ?" } },
     { id: 'blanchiment', titre: 'Et le blanchiment ?', focus: ['hypo'],
       retenirTitre: 'À RETENIR : QUI RESTE EN DERNIER', retenir: <FicheSechage redBa={redOf('ba')}/>,
       texte: <>Les vernis à la nitrocellulose connaissent un défaut classique : le <strong>blanchiment</strong> (le film devient laiteux). Sa cause la plus fréquente n'est pas le
         mélange de solvants, mais l'humidité : l'évaporation refroidit le film, l'eau de l'air s'y condense, et l'eau est un non-solvant de la nitrocellulose.</>,
-      tache: { type: 'qcm', q: 'La simulation peut-elle prévoir ce blanchiment ?', options: ['Non : elle ne modélise ni l’humidité ni la cinétique du séchage', 'Oui, avec le RED', 'Oui, avec les pressions de vapeur'], bonne: 0,
+      tache: { type: 'qcm', q: 'La simulation peut-elle prévoir ce blanchiment ?', options: ['Non : elle ne modélise ni l’humidité ni la cinétique du séchage', 'Oui, avec le RED, qui mesure la distance au centre de la sphère de solubilité', 'Oui, avec les pressions de vapeur des solvants du mélange'], bonne: 0,
         expl: 'Un modèle ne répond qu’aux questions pour lesquelles il est construit : celui-ci ne dit que si un liquide dissout le polymère.', indice: "Le blanchiment fait intervenir l’humidité de l’air et la vitesse de séchage. Le modèle de Hansen les contient-il ?" } },
     { id: 'bilan3', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : CE QUE LE MODÈLE NE PRÉVOIT PAS', retenir: <FicheModele/>,
