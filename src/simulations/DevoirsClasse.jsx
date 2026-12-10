@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
+import { createPortal } from "react-dom";
 import { API, COURS, MODES } from "../grapheurClasse";
 import { avertissementsRendu } from "../controleRendu";
 import { CONVENTIONS_RELECTURE } from "../relectureScientifique";
@@ -64,6 +65,42 @@ export function BandeauDevoir({ meta, statut }) {
   </div>;
 }
 
+// Élève : fenêtre « Avant de rendre » posée par-dessus la feuille (elle ne pousse plus rien vers le bas). Échap ou « Je corrige d’abord » la ferment sans rendre.
+function FenetreAvantRendre({ avert, occupe, rendre, annuler }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const avant = document.activeElement, racine = ref.current;
+    const b = racine && racine.querySelector('[data-rendre-annule]'); if (b) b.focus();
+    return () => { try { if (avant && avant.isConnected && avant.focus) avant.focus(); } catch { /* rien */ } };
+  }, []);
+  const touche = ev => {
+    if (ev.key === 'Escape') { ev.stopPropagation(); annuler(); return; }
+    if (ev.key !== 'Tab') return;
+    const liste = [...ref.current.querySelectorAll('button:not(:disabled)')]; if (!liste.length) return;
+    const premier = liste[0], dernier = liste[liste.length - 1];
+    if (ev.shiftKey && document.activeElement === premier) { ev.preventDefault(); dernier.focus(); }
+    else if (!ev.shiftKey && document.activeElement === dernier) { ev.preventDefault(); premier.focus(); }
+  };
+  const normaux = avert.filter(a => !a.science), science = avert.filter(a => a.science);
+  return createPortal(<div className="gr-controle-fond" data-controle-fond>
+    <div className="gr-controle-rendu" role="alertdialog" aria-modal="true" aria-label="Avant de rendre le TP" data-controle-rendu ref={ref} onKeyDown={touche}>
+      <div className="gr-controle-corps">
+        {avert.length === 0
+          ? <div><b><Pic n="ok"/> Tout semble en ordre.</b> Rendre le TP ? Vos copies passeront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).</div>
+          : <div>
+            {normaux.length > 0 && <><b><Pic n="warn"/> Avant de rendre, vérifiez :</b><ul>{normaux.map(a => <li key={a.cle} data-avertissement={a.cle}>{a.texte}</li>)}</ul></>}
+            {science.length > 0 && <><b><Pic n="warn"/> Relecture scientifique de votre compte rendu :</b><ul>{science.map(a => <li key={a.cle} data-avertissement={a.cle}>{a.texte}</li>)}</ul>
+              <span className="gr-note">{CONVENTIONS_RELECTURE} Dans le compte rendu, « Affichage › Relecture scientifique » montre où se trouve chaque point.</span></>}
+          </div>}
+      </div>
+      <div className="gr-ligne-btn">
+        <button type="button" disabled={occupe} onClick={rendre} style={stylePetitBouton(avert.length === 0, avert.length ? '#b45309' : '#15803d')} data-rendre-confirme>{avert.length ? 'Rendre quand même' : 'Oui, rendre le TP'}</button>
+        <button type="button" onClick={annuler} style={stylePetitBouton(avert.length > 0, '#0b4f94')} data-rendre-annule>{avert.length ? 'Je corrige d’abord' : 'Pas encore'}</button>
+      </div>
+    </div>
+  </div>, document.body);
+}
+
 // Élève : bandeau d'un document d'un devoir de « Ma classe » (supabase/43-classe-devoirs.sql). meta.cours : consigne, date limite, rendu, retour, remarques.
 // Le rendu concerne tout le devoir (tous ses documents) ; il fige les copies, pas le document commun.
 const ETAT_COURS = { afaire: ['À faire', '#b45309'], renvoye: ['Renvoyé pour correction', '#b91c1c'], rendu: ['Rendu', '#15803d'], corrige: ['Corrigé', '#0f766e'] };
@@ -103,48 +140,37 @@ export function BandeauCours({ meta, statut }) {
   const [ouvert, setOuvertB] = useState(() => { try { return window.localStorage.getItem(cleRepli) === '1'; } catch { return false; } });
   const basculer = () => setOuvertB(o => { try { if (o) window.localStorage.removeItem(cleRepli); else window.localStorage.setItem(cleRepli, '1'); } catch { /* sans mémorisation */ } return !o; });
   const aDetails = !!(c.consigne || eleve || (c.mode === 'copie' && c.groupe && c.groupe.length) || mode);
+  // Retour du professeur : une ligne (« Retour : B · 4 remarques »), le détail s'ouvre à la demande
+  const [retourOuvert, setRetourOuvert] = useState(false);
+  const nbRem = c.remarques ? c.remarques.length : 0, aRetour = !!(c.retour || c.niveau || nbRem);
+  const resumeRetour = (c.niveau ? `Retour : ${c.niveau}` : 'Retour du professeur') + (nbRem ? ` · ${nbRem} remarque${nbRem > 1 ? 's' : ''}` : '');
   return <div className="gr-devoir" data-cours-eleve="1" role="region" aria-label="TP">
     <div className="gr-devoir-ligne"><b><Pic n="pencil"/> {/^TP\b/i.test(c.titre) ? '' : 'TP : '}{c.titre}</b> <span className="gr-etat-devoir" style={{ borderColor: couleur, color: couleur }}>{libelle}{retard ? ' · en retard' : ''}</span>
       {c.echeance && <span className="gr-note">À rendre pour le {dateHeure(c.echeance)}</span>}
+      {aRetour && <button type="button" className="gr-devoir-retour-bt" onClick={() => setRetourOuvert(o => !o)} aria-expanded={retourOuvert} data-retour-repli title={retourOuvert ? 'Masquer le retour de votre professeur' : 'Voir le retour de votre professeur'}><Pic n="chat"/>{resumeRetour} {retourOuvert ? '▴' : '▾'}</button>}
       <span className="gr-devoir-actions">
-        {eleve && !rendu && !(controle && controle !== 'cours') && <button disabled={occupe || statut !== 'ok' || controle === 'cours'} onClick={preparerRendu} data-rendre-tp style={stylePetitBouton(true, '#15803d')} title="Quand tu as terminé, rends ton TP à ton professeur.">{statut !== 'ok' ? 'Enregistrement en cours…' : controle === 'cours' ? 'Vérification…' : <><Pic n="upload"/>Rendre mon TP</>}</button>}
+        {eleve && !rendu && <button disabled={occupe || statut !== 'ok' || !!controle} onClick={preparerRendu} data-rendre-tp style={stylePetitBouton(true, '#15803d')} title="Quand tu as terminé, rends ton TP à ton professeur.">{statut !== 'ok' ? 'Enregistrement en cours…' : controle === 'cours' ? 'Vérification…' : <><Pic n="upload"/>Rendre mon TP</>}</button>}
         {aDetails && <button type="button" className="gr-devoir-repli" onClick={basculer} aria-expanded={ouvert} data-bandeau-repli>{ouvert ? 'Masquer la consigne ▴' : 'Consigne et détails ▾'}</button>}
       </span></div>
     {ouvert && <>
-      {c.consigne && <div className="gr-note" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
+      {c.consigne && <div className="gr-note gr-devoir-consigne" tabIndex={0} role="region" aria-label="Consigne du TP" style={{ whiteSpace: 'pre-wrap' }}>{c.consigne}</div>}
       {eleve && <NavigationTP meta={meta}/>}
       {c.mode === 'copie' && c.groupe && c.groupe.length > 0 && <div className="gr-note" data-groupe-eleve="1"><Pic n="users"/> Vous travaillez en groupe avec : <b>{c.groupe.join(', ')}</b>. La copie, le rendu et le retour sont communs.</div>}
-      {mode && <div className="gr-note">{c.mode === 'copie' ? <><Pic n="user"/> Ceci est votre copie : complétez-la puis rendez le TP.</> : c.mode === 'commun' ? <><Pic n="users"/> Document commun : tous les élèves concernés le modifient ensemble.</> : mode.aide}</div>}
-      {eleve && !rendu && !controle && <span className="gr-note" data-rendre-aide>Quand tu as terminé, rends ton TP à ton professeur (bouton vert ci-dessus).</span>}
+      {c.mode === 'commun' && <div className="gr-note"><Pic n="users"/> Document commun : tous les élèves concernés le modifient ensemble.</div>}
     </>}
-    {(c.retour || c.niveau) && <div className="gr-devoir-retour" role="status">
-      <b>Retour de votre professeur{c.niveau ? ` : ${c.niveau}` : ''}</b>{c.retour_le ? <span className="gr-note"> ({dateHeure(c.retour_le)})</span> : null}
-      {c.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{c.retour}</div>}
-      {st === 'renvoye' && <div><b>Le TP vous est renvoyé pour correction :</b> modifiez vos documents puis rendez-le de nouveau.</div>}
+    {aRetour && retourOuvert && <div className="gr-devoir-retour-detail" data-retour-detail tabIndex={0} role="region" aria-label="Retour de votre professeur">
+      {(c.retour || c.niveau) && <div className="gr-devoir-retour" role="status">
+        <b>Retour de votre professeur{c.niveau ? ` : ${c.niveau}` : ''}</b>{c.retour_le ? <span className="gr-note"> ({dateHeure(c.retour_le)})</span> : null}
+        {c.retour && <div style={{ whiteSpace: 'pre-wrap' }}>{c.retour}</div>}
+        {st === 'renvoye' && <div><b>Le TP vous est renvoyé pour correction :</b> modifiez vos documents puis rendez-le de nouveau.</div>}
+      </div>}
+      {nbRem > 0 && <div className="gr-devoir-retour" role="status"><b><Pic n="chat"/> Remarques de votre professeur sur votre copie ({nbRem})</b><ListeRemarques remarques={c.remarques}/></div>}
     </div>}
-    {c.remarques && c.remarques.length > 0 && <div className="gr-devoir-retour" role="status"><b><Pic n="chat"/> Remarques de votre professeur sur votre copie ({c.remarques.length})</b><ListeRemarques remarques={c.remarques}/></div>}
-    {eleve && (rendu || (controle && controle !== 'cours')) && <div className="gr-ligne-btn">
-      {rendu
-        ? <>
-          <span className="gr-note"><Pic n="ok"/> TP rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
-          {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}><Pic n="undo"/> Annuler le rendu et modifier</button>}
-        </>
-        : controle && controle !== 'cours'
-          ? <div className="gr-controle-rendu" role="alertdialog" aria-label="Avant de rendre le TP" data-controle-rendu>
-            {controle.avert.length === 0
-              ? <div><b><Pic n="ok"/> Tout semble en ordre.</b> Rendre le TP ? Vos copies passeront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).</div>
-              : <div>
-                {controle.avert.some(a => !a.science) && <><b><Pic n="warn"/> Avant de rendre, vérifiez :</b><ul>{controle.avert.filter(a => !a.science).map(a => <li key={a.cle} data-avertissement={a.cle}>{a.texte}</li>)}</ul></>}
-                {controle.avert.some(a => a.science) && <><b><Pic n="warn"/> Relecture scientifique de votre compte rendu :</b><ul>{controle.avert.filter(a => a.science).map(a => <li key={a.cle} data-avertissement={a.cle}>{a.texte}</li>)}</ul>
-                  <span className="gr-note">{CONVENTIONS_RELECTURE} Dans le compte rendu, « Affichage › Relecture scientifique » montre où se trouve chaque point.</span></>}
-              </div>}
-            <div className="gr-ligne-btn">
-              <button type="button" disabled={occupe} onClick={() => { setControle(null); agir(true); }} style={stylePetitBouton(controle.avert.length === 0, controle.avert.length ? '#b45309' : '#15803d')} data-rendre-confirme>{controle.avert.length ? 'Rendre quand même' : 'Oui, rendre le TP'}</button>
-              <button type="button" onClick={() => setControle(null)} style={stylePetitBouton(controle.avert.length > 0, '#0b4f94')} data-rendre-annule>{controle.avert.length ? 'Je corrige d’abord' : 'Pas encore'}</button>
-            </div>
-          </div>
-          : null}
+    {eleve && rendu && <div className="gr-ligne-btn">
+      <span className="gr-note"><Pic n="ok"/> TP rendu{c.rendu_le ? ` le ${dateHeure(c.rendu_le)}` : ''} : vos copies sont en lecture seule.</span>
+      {!repondu && <button disabled={occupe} onClick={() => agir(false)} style={stylePetitBouton(false, '#475569')}><Pic n="undo"/> Annuler le rendu et modifier</button>}
     </div>}
+    {eleve && !rendu && controle && controle !== 'cours' && <FenetreAvantRendre avert={controle.avert} occupe={occupe} rendre={() => { setControle(null); agir(true); }} annuler={() => setControle(null)}/>}
     {erreur && <div className="gr-avert" role="alert"><Pic n="warn"/> {erreur}</div>}
   </div>;
 }

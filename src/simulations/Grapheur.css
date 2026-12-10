@@ -215,3 +215,20 @@
 .gr-bandeau-tableur span:first-child { flex: 1 1 280px; }
 .gr-bandeau-tableur button { border: none; background: #15803d; color: #fff; font: inherit; font-weight: 700; border-radius: 8px; padding: 7px 12px; cursor: pointer; min-height: 38px; }
 .gr-bandeau-tableur button:disabled { opacity: .6; cursor: default; }
+
+/* « Avant de rendre » : fenêtre posée par-dessus la feuille (ne pousse plus rien vers le bas) */
+.gr-controle-fond { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-start; justify-content: center; padding: 64px 12px 12px; box-sizing: border-box; background: rgba(15, 23, 42, .35); }
+.gr-controle-fond .gr-controle-rendu { width: min(580px, 100%); max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); box-sizing: border-box; box-shadow: 0 18px 50px rgba(15, 23, 42, .35); }
+.gr-controle-corps { overflow-y: auto; min-height: 0; }
+.gr-controle-rendu .gr-ligne-btn { margin: 0; flex: none; }
+.gr-controle-rendu .ic { width: 1.1em; height: 1.1em; vertical-align: -.2em; margin-right: .3em; }
+@media (max-width: 560px) { .gr-controle-fond { padding: 54px 8px 8px; } }
+@media print { .gr-controle-fond { display: none; } }
+
+/* Bandeau du TP : retour du professeur sur une ligne, détail à la demande ; consigne limitée en hauteur (elle défile) */
+.gr-devoir-retour-bt { border: 1px solid #a7f3d0; background: #ecfdf5; color: #14532d; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 2px 10px; border-radius: 999px; }
+.gr-devoir-retour-bt:hover { background: #d1fae5; }
+.gr-devoir-retour-detail { display: grid; gap: 6px; max-height: min(32vh, 240px); overflow-y: auto; overscroll-behavior: contain; }
+.gr-devoir-consigne { max-height: min(22vh, 150px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+/* ombre en haut / en bas quand il reste du texte à faire défiler (utile au doigt, où la barre de défilement est invisible) */
+.gr-devoir-consigne, .gr-devoir-retour-detail { background: linear-gradient(#f4f8fd 30%, rgba(244, 248, 253, 0)) center top, linear-gradient(rgba(244, 248, 253, 0), #f4f8fd 70%) center bottom, radial-gradient(farthest-side at 50% 0, rgba(15, 23, 42, .25), rgba(15, 23, 42, 0)) center top, radial-gradient(farthest-side at 50% 100%, rgba(15, 23, 42, .25), rgba(15, 23, 42, 0)) center bottom; background-repeat: no-repeat; background-size: 100% 22px, 100% 22px, 100% 9px, 100% 9px; background-attachment: local, local, scroll, scroll; }
