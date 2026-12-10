@@ -62,7 +62,9 @@
   .puce[aria-pressed="false"] { color: #8a94a1 !important; border-color: #c9d1da !important; }
   #graphe { width: 100%; height: 440px; display: block; }
   #choixEssai { display: none; align-items: center; gap: 8px; margin-left: auto; font-size: .95rem; }
-  #choixEssai.visible { display: inline-flex; white-space: nowrap; }
+  #choixEssai.visible { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; }
+  #choixEssai button { padding: 4px 10px; font-size: .9rem; }
+  #graphe { touch-action: pan-y; cursor: crosshair; }
   .puce .bande { width: 16px; height: 12px; border-radius: 3px; background: currentColor; opacity: .25; }
   .puce[aria-pressed="false"] .bande { opacity: .1; }
 
@@ -248,6 +250,7 @@ function lire(ligne) {
 }
 
 const essaiCourant = () => essais[essais.length - 1];
+const nomEssai = i => (essais[i] && essais[i].nom) || 'Essai ' + (i + 1);   // nom donné par l'élève, sinon « Essai n »
 const nomCol = i => { const t = $('titres').value.split(';').map(s => s.trim()); return t[i] ? t[i] : 'Mesure ' + (i + 1); };
 const estOuiNon = i => /0\s*\/\s*1/.test(nomCol(i));
 const nomCourt = i => nomCol(i).replace(/\s*\(\s*0\s*\/\s*1\s*\)\s*/, '');
@@ -300,7 +303,7 @@ let sauveH = 0;
 function sauver() {
   clearTimeout(sauveH);
   sauveH = setTimeout(() => {
-    try { localStorage.setItem(CLE, JSON.stringify({ essais: essais.map(e => ({ lignes: e.lignes })), nbCol, titres: $('titres').value, x: choixManuelX ? $('axeX').value : null, date: Date.now() })); } catch (_) {}
+    try { localStorage.setItem(CLE, JSON.stringify({ essais: essais.map(e => ({ lignes: e.lignes, nom: e.nom })), nbCol, titres: $('titres').value, x: choixManuelX ? $('axeX').value : null, date: Date.now() })); } catch (_) {}
   }, 400);
 }
 function restaurer() {
@@ -369,11 +372,28 @@ function majPuces() {
   if (essais.length > 1) {
     const z = document.createElement('span'); z.id = 'choixEssai'; z.className = 'visible';
     const s = document.createElement('select'); s.setAttribute('aria-label', 'Essai affiché');
-    essais.forEach((_, i) => s.add(new Option('Essai ' + (i + 1) + (i === essais.length - 1 ? ' (dernier)' : ''), i === essais.length - 1 ? 'dernier' : String(i))));
+    essais.forEach((_, i) => s.add(new Option(nomEssai(i) + (i === essais.length - 1 ? ' (dernier)' : ''), i === essais.length - 1 ? 'dernier' : String(i))));
     s.add(new Option('Tous les essais', 'tous'));
     s.value = [...s.options].some(o => o.value === essaiVu) ? essaiVu : 'dernier';
     s.onchange = () => { essaiVu = s.value; demanderTrace(); };
-    z.append('Afficher :', s); P.appendChild(z);
+    z.append('Afficher :', s);
+    // renommer / supprimer l'essai affiché (pas quand « tous » est choisi)
+    const num = () => (!s.value || s.value === 'dernier') ? essais.length - 1 : Number(s.value);
+    const bR = document.createElement('button'); bR.type = 'button'; bR.textContent = 'Renommer';
+    bR.title = 'Donner un nom à cet essai (ex. « bulle dans le tuyau »)';
+    bR.onclick = () => { const i = num(), n = window.prompt('Nom de cet essai :', nomEssai(i)); if (n === null) return; essais[i].nom = n.trim().slice(0, 30) || undefined; compter(); majPuces(); demanderTrace(); };
+    const bS = document.createElement('button'); bS.type = 'button'; bS.className = 'danger'; bS.textContent = 'Supprimer cet essai';
+    let armeS = 0;   // pas de boîte de dialogue : un second clic dans les 4 s confirme
+    bS.onclick = () => {
+      const i = num();
+      if (Date.now() - armeS > 4000) { armeS = Date.now(); bS.textContent = 'Sûr ? Cliquez encore'; setTimeout(() => { bS.textContent = 'Supprimer cet essai'; }, 4000); return; }
+      const dernier = i === essais.length - 1; essais.splice(i, 1);
+      if (dernier) nouvelEssai = true;   // une mesure qui arrive encore ne doit pas se glisser dans l'essai précédent
+      essaiVu = essais.length > 1 ? 'tous' : 'dernier'; compter(); majPuces(); demanderTrace(); toast('Essai supprimé.');
+    };
+    const maj = () => { bR.hidden = bS.hidden = s.value === 'tous'; };
+    s.addEventListener('change', maj); maj();
+    z.append(bR, bS); P.appendChild(z);
   }
 }
 $('axeX').onchange = () => { choixManuelX = true; majPuces(); demanderTrace(); };
@@ -476,7 +496,7 @@ if (pris) navigator.serial.addEventListener('disconnect', ev => { if (ev.target 
 function tableau(sepCol, virgule) {
   const fmt = x => (x === undefined || Number.isNaN(x)) ? '' : (virgule ? String(x).replace('.', ',') : String(x));
   const avecT = nbCol < 2 || $('axeX').value === 't';   // pas de temps envoyé par la carte : on ajoute le temps de réception
-  const cols = k => [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i))].map(c => k === null ? c : c + ' essai ' + (k + 1));
+  const cols = k => [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i))].map(c => k === null ? c : c + ' ' + nomEssai(k).toLowerCase());
   const rangs = l => [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i]))];
   const choix = essaisAffiches();
   if (choix.length === 1) return [cols(null).join(sepCol), ...choix[0][1].lignes.map(l => rangs(l).join(sepCol))].join('\r\n');
@@ -502,7 +522,7 @@ $('vers').onclick = () => {
       const vals = [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i]))];
       vals.slice(0, 26).forEach((v, j) => { if (v !== '') c[nomColonneTab(j) + (r + 2)] = v; });
     });
-    return { nom: 'Essai ' + (k + 1), c, nl: Math.max(30, e.lignes.length + 2), nc: Math.max(8, noms.length) };
+    return { nom: nomEssai(k), c, nl: Math.max(30, e.lignes.length + 2), nc: Math.max(8, noms.length) };
   }).filter(f => Object.keys(f.c).length > noms.length);
   if (!feuilles.length) { toast('Rien à envoyer pour l’instant.'); return; }
   try { localStorage.setItem('arduino-vers-tableur-v1', JSON.stringify({ v: 1, t: Date.now(), titre: $('titrePage').textContent, feuilles })); }
@@ -561,7 +581,7 @@ function tracer() {
   for (const [k, e] of choix) for (const col of cols.filter(c => !estOuiNon(c))) {
     const pts = e.lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, String(col))]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
     // plusieurs essais : même couleur par grandeur, essais anciens en pointillés plus clairs
-    if (pts.length) series.push({ pts, coul: couleurCol(col), ancien: plusieurs && k !== essais.length - 1, constante: pts.length > 2 && pts.every(p => p[1] === pts[0][1]) });
+    if (pts.length) series.push({ pts, coul: couleurCol(col), nom: nomCourt(col) + (plusieurs ? ' · ' + nomEssai(k) : ''), ancien: plusieurs && k !== essais.length - 1, constante: pts.length > 2 && pts.every(p => p[1] === pts[0][1]) });
   }
   if (!series.length && !bandes.some(bd => bd.pts.length)) {
     ctx.textAlign = 'center'; ctx.font = '16px system-ui, Arial';
@@ -614,6 +634,31 @@ function tracer() {
     ctx.setLineDash([6, 4]); ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(x0, h + 31); ctx.lineTo(x0 + 26, h + 31); ctx.stroke();
     ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.fillText('essais précédents', x0 + 34, h + 31); ctx.restore();
   }
+  // lecture des valeurs : trait vertical sous la souris (ou le doigt) et, pour chaque courbe, le point mesuré le plus proche en abscisse
+  if (curseurPx !== null && curseurPx >= g && curseurPx <= W - d) {
+    const xd = gx.min + (curseurPx - g) / (W - g - d) * (gx.max - gx.min);
+    const lus = series.filter(s => !s.constante).map(s => { let m = s.pts[0]; for (const p of s.pts) if (Math.abs(p[0] - xd) < Math.abs(m[0] - xd)) m = p; return { s, p: m }; });
+    if (lus.length) {
+      const xl = lus.reduce((a, b) => Math.abs(a.p[0] - xd) <= Math.abs(b.p[0] - xd) ? a : b).p[0];
+      ctx.save(); ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(xl), h); ctx.lineTo(X(xl), H - b); ctx.stroke(); ctx.setLineDash([]);
+      for (const { s, p } of lus) { ctx.fillStyle = '#fff'; ctx.strokeStyle = s.coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+      ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      const lignes = [{ t: ($('axeX').selectedOptions[0]?.text || 'x').replace(/\s*\(.*\)\s*$/, '') + ' = ' + ecrire(xl, gx.pas / 10) + (/\(([^)]*)\)/.exec($('axeX').selectedOptions[0]?.text || '') ? ' ' + /\(([^)]*)\)/.exec($('axeX').selectedOptions[0].text)[1] : ''), c: '#1c2430' },
+        ...lus.map(({ s, p }) => ({ t: s.nom + ' = ' + ecrire(p[1], gy.pas / 10), c: s.coul }))];
+      const w = Math.max(...lignes.map(l => ctx.measureText(l.t).width)) + 16, hh = lignes.length * 20 + 8;
+      let bx = X(xl) + 12; if (bx + w > W - d) bx = X(xl) - 12 - w;
+      const by = h + 4;
+      ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.strokeStyle = '#c9d1da'; ctx.lineWidth = 1; ctx.fillRect(bx, by, w, hh); ctx.strokeRect(bx, by, w, hh);
+      lignes.forEach((l, i) => { ctx.fillStyle = l.c; ctx.fillText(l.t, bx + 8, by + 14 + i * 20); });
+      ctx.restore();
+    }
+  }
+}
+let curseurPx = null;   // abscisse du curseur sur le graphique (pixels), null = pas de lecture
+{ const c = $('graphe');
+  const place = e => { curseurPx = e.clientX - c.getBoundingClientRect().left; demanderTrace(); };
+  c.addEventListener('pointermove', place); c.addEventListener('pointerdown', place);
+  c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { curseurPx = null; demanderTrace(); } });   // au doigt, la lecture reste affichée jusqu'au toucher suivant
 }
 majColonnes(); restaurer(); tracer();
 </script>
