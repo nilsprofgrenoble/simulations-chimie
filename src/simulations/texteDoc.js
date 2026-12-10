@@ -9,6 +9,7 @@
 //  La partie DOM (lireDom, rendreDans) est testée dans le navigateur ; la partie sans DOM (compter, texteBrut, versHtml…) par texteDoc.test.mjs.
 // ════════════════════════════════════════════════════════════════════════════
 import { dessinSur, dessinVersSvg } from './texteDessin.js';
+import { fusionsSures, carteFusions } from './texteTableau.js';
 export const TYPES = ['p', 'h1', 'h2', 'h3', 'ul', 'ol'];
 export const ALIGNEMENTS = ['c', 'd', 'j'];
 export const BLOCS_MAX = 800;
@@ -38,10 +39,11 @@ function figSure0(f) {
   if (f.k === 'saut') return { k: 'saut', leg: '' };   // saut de page : la suite commence sur une nouvelle page à l'impression
   const leg = typeof f.leg === 'string' ? f.leg.slice(0, 120) : '';
   if (f.k === 'tab' && Array.isArray(f.rows)) {
-    const rows0 = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 60)));
+    const rows0 = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 120)));   // 120 caractères par case (une case fusionnée peut contenir une phrase)
     if (!rows0.some(r => r.some(c => c !== ''))) return null;
     const nc = Math.max(1, ...rows0.map(r => r.length)), rows = rows0.map(r => (r.length < nc ? [...r, ...Array(nc - r.length).fill('')] : r));
-    return { k: 'tab', rows, ent: !!f.ent, leg, ...presentationSure(f, rows.length, nc) };
+    const mg = fusionsSures(f.mg, rows.length, nc);   // cases fusionnées : [ligne, colonne, nb de lignes, nb de colonnes]
+    return { k: 'tab', rows, ent: !!f.ent, leg, ...presentationSure(f, rows.length, nc), ...(mg.length ? { mg } : {}) };
   }
   // lw (facultatif) : largeur de l'image en % de la largeur du texte, réglée en tirant le coin de l'image (absent : taille naturelle, au plus la largeur du texte)
   const lw = Number(f.lw), taille = Number.isFinite(lw) && lw >= LARGEUR_IMAGE_MIN && lw <= 100 ? { lw: Math.round(lw * 10) / 10 } : {};
@@ -54,6 +56,7 @@ function figSure0(f) {
 //  w  = largeur de chaque colonne en % de la largeur du texte (réglée en tirant le bord d'une colonne dans la page) ;
 //  fs = taille du texte du tableau en points ; ca = alignement de chaque colonne ('g' gauche, 'c' centre, 'd' droite) ;
 //  bo = bordures ('h' : lignes horizontales seulement, 'n' : aucune ; absent : grille) ;
+//  mg = cases fusionnées (texteTableau.js) ;
 //  st = mise en forme de cases : { 'ligne,colonne': { b, i, u, fg, bg } } (gras, italique, souligné, couleur du texte, couleur de fond).
 export const TAILLES_TABLEAU = [8, 9, 10, 11, 12, 14, 16];
 export const LARGEUR_COL_MIN = 3;   // % de la largeur du texte
@@ -121,7 +124,12 @@ function construireFig(doc, el, f) {
       const cg = doc.createElement('colgroup'); lg.cols.forEach(x => { const c = doc.createElement('col'); c.style.width = x + 'cqi'; cg.appendChild(c); }); t.appendChild(cg);
     }
     const tb = doc.createElement('tbody');
-    f.rows.forEach((r, k) => { const tr = doc.createElement('tr'); r.forEach((c, j) => { const td = doc.createElement(f.ent && k === 0 ? 'th' : 'td'); td.textContent = c; const st = styleCaseTableau(f, k, j); if (st) td.setAttribute('style', st); tr.appendChild(td); }); tb.appendChild(tr); });
+    const fu = carteFusions(f.mg);   // data-c : colonne de la case (sert à tirer le bord d'une colonne quand des cases sont fusionnées)
+    f.rows.forEach((r, k) => { const tr = doc.createElement('tr'); r.forEach((c, j) => {
+      if (fu.cache.has(`${k},${j}`)) return;
+      const td = doc.createElement(f.ent && k === 0 ? 'th' : 'td'); td.textContent = c; td.setAttribute('data-c', j);
+      const sp = fu.debut[`${k},${j}`]; if (sp) { if (sp[0] > 1) td.rowSpan = sp[0]; if (sp[1] > 1) td.colSpan = sp[1]; }
+      const st = styleCaseTableau(f, k, j); if (st) td.setAttribute('style', st); tr.appendChild(td); }); tb.appendChild(tr); });
     t.appendChild(tb);
     el.appendChild(t);
   }
@@ -385,10 +393,10 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
           const kf = f.fl && lg ? 100 / lg.total : 1;   // dans un cadre à côté du texte, le tableau remplit le cadre (qui porte déjà sa largeur)
           const stT = [lg ? `width:${f.fl ? 100 : lg.total}%;table-layout:fixed` : '', f.fs ? `font-size:${f.fs}pt` : ''].filter(Boolean).join(';');
           const cg = lg ? `<colgroup>${lg.cols.map(x => `<col style="width:${Math.round(x * kf * 100) / 100}%">`).join('')}</colgroup>` : '';
-          return `<table class="${cl}"${stT ? ` style="${stT}"` : ''}>${cg}${rows.map(([k, r]) => `<tr>${r.map((c, j) => { const b = f.ent && k === 0 ? 'th' : 'td', st = styleCaseTableau(f, k, j); return `<${b}${st ? ` style="${st}"` : ''}>${esc(c)}</${b}>`; }).join('')}</tr>`).join('')}</table>`;
+          return `<table class="${cl}"${stT ? ` style="${stT}"` : ''}>${cg}${rows.map(([k, r]) => `<tr>${r.map((c, j) => { if (fu.cache.has(`${k},${j}`)) return ''; const b = f.ent && k === 0 ? 'th' : 'td', st = styleCaseTableau(f, k, j), sp = fu.debut[`${k},${j}`], span = sp ? `${sp[0] > 1 ? ` rowspan="${sp[0]}"` : ''}${sp[1] > 1 ? ` colspan="${sp[1]}"` : ''}` : ''; return `<${b}${span}${st ? ` style="${st}"` : ''}>${esc(c)}</${b}>`; }).join('')}</tr>`).join('')}</table>`;
         };
-        const tous = f.rows.map((r, k) => [k, r]);
-        const lignes = f.ent ? tous.slice(1) : tous, enteteTab = f.ent ? tous[0] : null, n = decouper && !f.fl ? blocsTableau(lignes.length) : 1;
+        const tous = f.rows.map((r, k) => [k, r]), fu = carteFusions(f.mg);
+        const lignes = f.ent ? tous.slice(1) : tous, enteteTab = f.ent ? tous[0] : null, n = decouper && !f.fl && !f.mg ? blocsTableau(lignes.length) : 1;   // un tableau à cases fusionnées n'est jamais coupé en blocs
         if (n <= 1) corps += `${table(tous, true)}${leg}`;
         else {   // long tableau : plusieurs blocs de colonnes côte à côte, l'en-tête est répété (la page n'est pas remplie par une seule colonne de chiffres)
           const taille = Math.ceil(lignes.length / n), parts = [];

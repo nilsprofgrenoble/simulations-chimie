@@ -6,6 +6,7 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
+import { rectSel, casesDuRect, fusionsTouchees, fusionner, separer, inserer as insererTab, supprimer as supprimerTab, carteFusions } from "./texteTableau";
 import { lireDom, rendreDans, domConforme, assainirDoc, garderImposes, ajouterZonesLibres, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
 import { reduireImage } from "./texteImage";
 import EditeurDessin from "./EditeurDessin";
@@ -237,18 +238,29 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     fr.querySelectorAll('[data-t="fig"]').forEach(x => { if (!x.querySelector('table')) x.remove(); });   // image ou saut copiés depuis un document du site : non repris
     const figs = [];
     [...fr.querySelectorAll('table')].filter(tb => !tb.parentElement || !tb.parentElement.closest('table')).forEach(tb => {
-      const rows = [...tb.rows].map(r => [...r.cells].map(c => c.textContent.replace(/\s+/g, ' ').trim()));
+      // grille : une case fusionnée (colspan / rowspan) occupe plusieurs places ; pos = place de chaque case dans la grille
+      const occ = new Set(), pos = new Map(), mg = [], grille = [];
+      [...tb.rows].forEach((r, i) => { let j = 0; [...r.cells].forEach(c => {
+        while (occ.has(`${i},${j}`)) j++;
+        const h = Math.max(1, Math.min(60, c.rowSpan || 1)), l = Math.max(1, Math.min(12, c.colSpan || 1));
+        for (let a = i; a < i + h; a++) for (let b = j; b < j + l; b++) occ.add(`${a},${b}`);
+        (grille[i] = grille[i] || [])[j] = c.textContent.replace(/\s+/g, ' ').trim(); pos.set(c, [i, j]);
+        if (h * l > 1) mg.push([i, j, h, l]);
+        j += l;
+      }); });
+      const ncP = Math.max(1, ...[...occ].map(k => Number(k.split(',')[1]) + 1)), nlP = Math.max(tb.rows.length, ...[...occ].map(k => Number(k.split(',')[0]) + 1));
+      const rows = Array.from({ length: nlP }, (_, i) => Array.from({ length: ncP }, (_, j) => (grille[i] && grille[i][j]) || ''));
       const nombre = c => /^[-−+]?\d+([.,]\d+)?([eE][-−+]?\d+)?$/.test(c.replace(/\s/g, ''));
       const ent = rows.length > 1 && ([...tb.rows[0].cells].every(c => c.tagName === 'TH') || !!tb.tHead || (rows[0].every(c => c && !nombre(c)) && rows.slice(1).some(r => r.some(nombre))));
       // mise en forme des cases gardée (gras, italique, souligné, couleurs) : collé depuis le tableur du site, Excel ou Google Sheets
       const st = {};
-      [...tb.rows].forEach((r, i) => [...r.cells].forEach((c, j) => {
-        const css = c.style, x = {}, gras = c.querySelector('b, strong') && c.textContent.trim() === c.querySelector('b, strong').textContent.trim();
+      [...tb.rows].forEach(r => [...r.cells].forEach(c => {
+        const [i, j] = pos.get(c), css = c.style, x = {}, gras = c.querySelector('b, strong') && c.textContent.trim() === c.querySelector('b, strong').textContent.trim();
         if (gras || /^(bold|[6-9]00)$/.test(css.fontWeight)) x.b = 1; if (/italic/.test(css.fontStyle)) x.i = 1; if (/underline/.test(css.textDecoration)) x.u = 1;
         if (css.color) x.fg = css.color; if (css.backgroundColor) x.bg = css.backgroundColor;
         if (Object.keys(x).length) st[`${i},${j}`] = x;
       }));
-      const f = figSure({ k: 'tab', rows, ent, st });
+      const f = figSure({ k: 'tab', rows, ent, st, mg });
       const pl = document.createElement('div');
       if (f) { pl.textContent = JETON + 'T' + figs.length + JETON; figs.push(f); }
       tb.replaceWith(pl);
@@ -357,30 +369,21 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const curseurCible = () => { const b = blocsChoisis(), d = b[b.length - 1]; return d ? d.getAttribute('data-id') : null; };
   const insererSaut = () => { if (poserFigure({ k: 'saut' }, curseurCible(), null)) setOk(''); };
   // Panneau « Tableau » : contenu, puis présentation (largeurs w, taille fs, alignement ca, bordures bo, mise en forme des cases st : voir texteDoc.js)
-  const ouvrirTableau = () => setOutilIns(o => (o && o.type === 'tab' && !o.remplace ? null : { type: 'tab', cible: curseurCible(), remplace: null, rows: Array.from({ length: 3 }, () => ['', '', '']), ent: true, leg: '', ca: 'ccc', st: {}, sel: { i: 0, j: 0 }, portee: 'case' }));
+  const ouvrirTableau = () => setOutilIns(o => (o && o.type === 'tab' && !o.remplace ? null : { type: 'tab', cible: curseurCible(), remplace: null, rows: Array.from({ length: 3 }, () => ['', '', '']), ent: true, leg: '', ca: 'ccc', st: {}, mg: [], sel: { i: 0, j: 0, i2: 0, j2: 0 } }));
   const modifierTableau = id => {
     const bl = assainirDoc(doc).b[id], f = bl && bl.f && bl.f.k === 'tab' ? bl.f : null; if (!f) return;
     const nc = Math.max(1, ...f.rows.map(r => r.length));
     setOutilIns({ type: 'tab', cible: null, remplace: id, rows: f.rows.map(r => Array.from({ length: nc }, (_, j) => r[j] ?? '')), ent: f.ent, leg: f.leg || '',
-      w: f.w || null, fs: f.fs || 0, ca: f.ca || 'd'.repeat(nc), bo: f.bo || '', st: f.st || {}, src: f.src || null, rows0: JSON.stringify(f.rows), sel: { i: 0, j: 0 }, portee: 'case' });
+      w: f.w || null, fs: f.fs || 0, ca: f.ca || 'd'.repeat(nc), bo: f.bo || '', st: f.st || {}, src: f.src || null, rows0: JSON.stringify(f.rows), mg: f.mg || [], sel: { i: 0, j: 0, i2: 0, j2: 0 } });
   };
   const majTab = f => setOutilIns(o => ({ ...o, ...f(o) }));
-  // ajout / retrait de colonnes : largeurs, alignements et mise en forme suivent
-  const colonneTab = plus => majTab(o => {
-    const nc = o.rows[0].length, st = Object.fromEntries(Object.entries(o.st || {}).filter(([k]) => plus || Number(k.split(',')[1]) < nc - 1));
-    const w = o.w ? (plus ? [...o.w, Math.max(LARGEUR_COL_MIN, Math.round(o.w.reduce((a, b) => a + b, 0) / nc))] : o.w.slice(0, -1)) : null;
-    return { rows: o.rows.map(r => (plus ? [...r, ''] : r.slice(0, -1))), ca: plus ? (o.ca || '') + 'c' : (o.ca || '').slice(0, -1), w, st, sel: { i: o.sel.i, j: Math.min(o.sel.j, nc - (plus ? 0 : 2)) } };
-  });
-  const ligneTab = plus => majTab(o => {
-    const nl = o.rows.length, st = Object.fromEntries(Object.entries(o.st || {}).filter(([k]) => plus || Number(k.split(',')[0]) < nl - 1));
-    return { rows: plus ? [...o.rows, Array(o.rows[0].length).fill('')] : o.rows.slice(0, -1), st, sel: { i: Math.min(o.sel.i, nl - (plus ? 0 : 2)), j: o.sel.j } };
-  });
-  // mise en forme des cases : la case choisie, sa ligne, sa colonne ou tout le tableau
-  const casesVisees = o => {
-    const nl = o.rows.length, nc = o.rows[0].length, { i, j } = o.sel, l = [];
-    for (let a = 0; a < nl; a++) for (let b = 0; b < nc; b++) if (o.portee === 'tout' || (o.portee === 'ligne' && a === i) || (o.portee === 'colonne' && b === j) || (a === i && b === j)) l.push(`${a},${b}`);
-    return l;
-  };
+  // sélection (rectangle de cases), insertion / suppression à l'endroit de la sélection, fusion : texteTableau.js
+  const casesVisees = o => casesDuRect(rectSel(o));
+  const glisseTab = useRef(false), parSouris = useRef(false);
+  useEffect(() => { const fin = () => { glisseTab.current = false; }; window.addEventListener('pointerup', fin); return () => window.removeEventListener('pointerup', fin); }, []);
+  const choisirLignes = () => majTab(o => { const r = rectSel(o); return { sel: { i: r.a, j: 0, i2: r.c, j2: o.rows[0].length - 1 } }; });
+  const choisirColonnes = () => majTab(o => { const r = rectSel(o); return { sel: { i: 0, j: r.b, i2: o.rows.length - 1, j2: r.d } }; });
+  const choisirTout = () => majTab(o => ({ sel: { i: 0, j: 0, i2: o.rows.length - 1, j2: o.rows[0].length - 1 } }));
   const formerCases = (cle, val) => majTab(o => {
     const st = { ...(o.st || {}) }, cases = casesVisees(o);
     const bascule = val === undefined ? !cases.every(k => st[k] && st[k][cle]) : null;
@@ -392,6 +395,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const o = outilIns, rows = o.rows.map(r => r.map(c => c.trim()));
     if (!rows.some(r => r.some(c => c !== ''))) { setMsg('Le tableau est vide : écrivez au moins une cellule.'); return; }
     const f = { k: 'tab', rows, ent: o.ent, leg: o.leg.trim() };
+    if (o.mg && o.mg.length) f.mg = o.mg;
     if (o.w) f.w = o.w; if (o.fs) f.fs = o.fs; if (o.ca && /[gc]/.test(o.ca)) f.ca = o.ca; if (o.bo) f.bo = o.bo; if (o.st && Object.keys(o.st).length) f.st = o.st;
     if (o.src && o.rows0 === JSON.stringify(rows)) f.src = o.src;   // seule la présentation a changé : la figure reste liée au tableur (« Mettre à jour » possible)
     if (poserFigure(f, o.cible, o.remplace)) setOutilIns(null);
@@ -401,9 +405,9 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const bordColonne = ev => {
     if (lecture || !ev.target.closest) return null;
     const cel = ev.target.closest('.tx-tab td, .tx-tab th'); if (!cel || !racine.current || !racine.current.contains(cel)) return null;
-    const r = cel.getBoundingClientRect(), marge = ev.pointerType === 'touch' ? 12 : 6, tr = cel.parentElement, j = [...tr.children].indexOf(cel);
+    const r = cel.getBoundingClientRect(), marge = ev.pointerType === 'touch' ? 12 : 6, c0 = Number(cel.getAttribute('data-c') ?? [...cel.parentElement.children].indexOf(cel)), j = c0 + (cel.colSpan || 1) - 1;   // case fusionnée : son bord droit est celui de sa dernière colonne
     if (Math.abs(ev.clientX - r.right) <= marge) return { table: cel.closest('table'), j };
-    if (j > 0 && Math.abs(ev.clientX - r.left) <= marge) return { table: cel.closest('table'), j: j - 1 };
+    if (c0 > 0 && Math.abs(ev.clientX - r.left) <= marge) return { table: cel.closest('table'), j: c0 - 1 };
     return null;
   };
   const largeurTexte = () => {   // largeur du texte de la page, à l'échelle de l'écran (zoom compris)
@@ -415,6 +419,13 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     if (!cg) { cg = document.createElement('colgroup'); pcts.forEach(() => cg.appendChild(document.createElement('col'))); table.insertBefore(cg, table.firstChild); }
     [...cg.children].forEach((c, k) => { c.style.width = pcts[k] + 'cqi'; });
     table.style.tableLayout = 'fixed'; table.style.width = pcts.reduce((a, b) => a + b, 0) + 'cqi';
+  };
+  // largeur affichée de chaque colonne : d'après une case non fusionnée de la colonne (sinon la case fusionnée partagée également)
+  const largeursColonnes = table => {
+    const nc = Math.max(...[...table.rows].map(tr => [...tr.cells].reduce((s, c) => s + (c.colSpan || 1), 0))), l = Array(nc).fill(0), large = Array(nc).fill(0);
+    [...table.rows].forEach(tr => [...tr.cells].forEach(c => { const j = Number(c.getAttribute('data-c')), n = c.colSpan || 1, w = c.getBoundingClientRect().width;
+      if (n === 1 && !l[j]) l[j] = w; else for (let k = j; k < j + n && k < nc; k++) if (!large[k]) large[k] = w / n; }));
+    return l.map((x, k) => x || large[k] || 30);
   };
   const figureDe = table => { const bl = table.closest('[data-id]'), id = bl && bl.getAttribute('data-id'), x = id && assainirDoc(docRef.current).b[id]; return x && x.f && x.f.k === 'tab' ? { id, f: x.f } : null; };
   const survolPage = ev => {
@@ -449,7 +460,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const b = bordColonne(ev); if (!b || ev.button > 0) return;
     const fig = figureDe(b.table); if (!fig) return;
     ev.preventDefault(); ev.stopPropagation();
-    const larg = [...b.table.rows[0].cells].map(c => c.getBoundingClientRect().width), texteW = largeurTexte();
+    const larg = largeursColonnes(b.table), texteW = largeurTexte();
     if (!(texteW > 0)) return;
     const min = texteW * LARGEUR_COL_MIN / 100;
     const pcts = l => l.map(x => Math.round(x / texteW * 1000) / 10);
@@ -711,13 +722,17 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           {liste.map(t => <button key={t} onClick={() => insererSymbole(t)} style={btn(false, '#475569')} aria-label={`Insérer ${t}`}>{t}</button>)}</div>)}
       </div>}
       {outilIns && outilIns.type === 'tab' && (() => { const o = outilIns, nc = o.rows[0].length, ca = (o.ca || '').padEnd(nc, 'd'), cles = casesVisees(o), tous = k => cles.length > 0 && cles.every(c => o.st && o.st[c] && o.st[c][k]);
-        const NOMS_PORTEE = { case: 'la case', ligne: 'la ligne', colonne: 'la colonne', tout: 'tout le tableau' };
+        const r = rectSel(o), nbCases = cles.length, fu = carteFusions(o.mg), aFusion = fusionsTouchees(o, r).length > 0, nl = o.rows.length;
+        const uneFusion = (o.mg || []).some(([i, j, h, l]) => i === r.a && j === r.b && i + h - 1 === r.c && j + l - 1 === r.d);
+        const nomSel = nbCases === 1 ? `case L${r.a + 1} C${r.b + 1}` : uneFusion ? `case fusionnée (L${r.a + 1}${r.c > r.a ? '–' + (r.c + 1) : ''}, C${r.b + 1}${r.d > r.b ? '–' + (r.d + 1) : ''})` : `${nbCases} cases (L${r.a + 1}–${r.c + 1}, C${r.b + 1}–${r.d + 1})`;
         return <div className="tx-inserer" data-tableau-editeur="1" role="region" aria-label={o.remplace ? 'Modifier le tableau' : 'Insérer un tableau'}>
-        <div className="gr-note" style={{ margin: 0 }}>{o.remplace ? 'Modification du tableau :' : 'Tableau à insérer :'} saisissez les cases (Tabulation pour passer à la suivante). Cliquez sur une case pour la mettre en forme.</div>
+        <div className="gr-note" style={{ margin: 0 }}>{o.remplace ? 'Modification du tableau :' : 'Tableau à insérer :'} saisissez les cases (Tabulation pour passer à la suivante). Pour choisir plusieurs cases : <b>glissez</b> de l’une à l’autre, ou cliquez sur la première puis <b>Maj + clic</b> sur la dernière.</div>
         <div className="tx-tab-outils" role="toolbar" aria-label="Mise en forme des cases" data-tab-outils="1">
-          <span className="gr-note">Mettre en forme</span>
-          <select className="gr-select" aria-label="Cases à mettre en forme" value={o.portee} onChange={ev => majTab(() => ({ portee: ev.target.value }))} data-tab-portee="1">
-            {Object.entries(NOMS_PORTEE).map(([k, n]) => <option key={k} value={k}>{n}{k === 'case' ? ` (L${o.sel.i + 1}, C${o.sel.j + 1})` : k === 'ligne' ? ` ${o.sel.i + 1}` : k === 'colonne' ? ` ${o.sel.j + 1}` : ''}</option>)}</select>
+          <span className="gr-note" data-tab-selection="1">Sélection : <b>{nomSel}</b></span>
+          <Menu compact nom="Choisir…" aide="Choisir toute la ligne, toute la colonne ou tout le tableau">
+            <Item ic="⇔" t="Toute la ligne" onClick={choisirLignes}/><Item ic="⇕" t="Toute la colonne" onClick={choisirColonnes}/><Item ic="▦" t="Tout le tableau" onClick={choisirTout}/>
+          </Menu>
+          <span className="tb-sep"/>
           <Bt titre="Gras" on={() => formerCases('b')} actif={tous('b')} style={{ fontWeight: 900 }}>G</Bt>
           <Bt titre="Italique" on={() => formerCases('i')} actif={tous('i')} style={{ fontStyle: 'italic' }}>I</Bt>
           <Bt titre="Souligné" on={() => formerCases('u')} actif={tous('u')} style={{ textDecoration: 'underline' }}>S</Bt>
@@ -737,15 +752,27 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <div className="tx-grille-defil"><table className="tx-grille"><thead><tr>{o.rows[0].map((_, j) =>
           <th key={j}><span className="tx-al-col" role="group" aria-label={`Alignement de la colonne ${j + 1}`}>{[['g', 'à gauche'], ['c', 'centrée'], ['d', 'à droite']].map(([a, n]) =>
             <button type="button" key={a} className={ca[j] === a ? 'tx-on' : ''} aria-pressed={ca[j] === a} title={`Colonne ${j + 1} alignée ${n}`} aria-label={`Colonne ${j + 1} alignée ${n}`} onClick={() => aligner_col(j, a)}><IconeAlignement al={a === 'g' ? '' : a}/></button>)}</span></th>)}</tr></thead>
-          <tbody>{o.rows.map((r, i) => <tr key={i}>{r.map((c, j) => { const x = (o.st && o.st[`${i},${j}`]) || {}, vise = cles.includes(`${i},${j}`);
-          return <td key={j}><input className={'gr-in' + (vise ? ' tx-case-visee' : '')} aria-label={`Ligne ${i + 1}, colonne ${j + 1}`} value={c} maxLength={60} onFocus={() => majTab(() => ({ sel: { i, j } }))}
-            style={{ fontWeight: x.b || (o.ent && i === 0) ? 800 : 400, fontStyle: x.i ? 'italic' : undefined, textDecoration: x.u ? 'underline' : undefined, color: x.fg, background: x.bg, textAlign: { g: 'left', c: 'center', d: 'right' }[ca[j]] }}
+          <tbody>{o.rows.map((rw, i) => <tr key={i}>{rw.map((c, j) => { if (fu.cache.has(`${i},${j}`)) return null;
+          const x = (o.st && o.st[`${i},${j}`]) || {}, vise = cles.includes(`${i},${j}`), sp = fu.debut[`${i},${j}`];
+          return <td key={j} rowSpan={sp ? sp[0] : undefined} colSpan={sp ? sp[1] : undefined} className={sp ? 'tx-grille-fusion' : undefined}
+            onPointerEnter={ev => { if (glisseTab.current && ev.buttons === 1) majTab(q => ({ sel: { ...q.sel, i2: i, j2: j } })); }}>
+            <input className={'gr-in' + (vise ? ' tx-case-visee' : '')} aria-label={`Ligne ${i + 1}, colonne ${j + 1}`} value={c} maxLength={120} data-largeur={sp ? sp[1] : undefined}
+            onPointerDown={ev => { parSouris.current = true; if (ev.shiftKey) { ev.preventDefault(); majTab(q => ({ sel: { ...q.sel, i2: i, j2: j } })); } else { glisseTab.current = true; majTab(() => ({ sel: { i, j, i2: i, j2: j } })); } }}
+            onFocus={() => { if (parSouris.current) { parSouris.current = false; return; } majTab(() => ({ sel: { i, j, i2: i, j2: j } })); }}
+            style={{ width: sp && sp[1] > 1 ? `calc(${sp[1]} * 110px + ${sp[1] - 1} * 4px)` : undefined, fontWeight: x.b || (o.ent && i === 0) ? 800 : 400, fontStyle: x.i ? 'italic' : undefined, textDecoration: x.u ? 'underline' : undefined, color: x.fg, background: x.bg, textAlign: { g: 'left', c: 'center', d: 'right' }[ca[j]] }}
             onChange={ev => majTab(q => ({ rows: q.rows.map((rr, a) => (a === i ? rr.map((cc, b2) => (b2 === j ? ev.target.value : cc)) : rr)) }))}/></td>; })}</tr>)}</tbody></table></div>
         <div className="gr-ligne-btn">
-          <button disabled={o.rows.length >= 30} onClick={() => ligneTab(true)} style={btn(false, '#475569')}>+ Ligne</button>
-          <button disabled={o.rows.length <= 1} onClick={() => ligneTab(false)} style={btn(false, '#475569')}>− Ligne</button>
-          <button disabled={nc >= 12} onClick={() => colonneTab(true)} style={btn(false, '#475569')}>+ Colonne</button>
-          <button disabled={nc <= 1} onClick={() => colonneTab(false)} style={btn(false, '#475569')}>− Colonne</button>
+          <button disabled={nbCases < 2} onClick={() => majTab(q => fusionner(q))} style={btn(false, '#0b4f94')} title="Réunir les cases sélectionnées en une seule (leurs textes sont mis bout à bout)" data-tab-fusionner="1">⊞ Fusionner</button>
+          <button disabled={!aFusion} onClick={() => majTab(q => separer(q))} style={btn(false, '#0b4f94')} title="Redécouper les cases fusionnées sélectionnées" data-tab-separer="1">⊟ Séparer</button>
+          <span className="tb-sep"/>
+          <Menu compact nom="+ Ligne" aide="Ajouter une ligne au-dessus ou en dessous de la sélection">
+            <Item ic="↑" t="Au-dessus" onClick={() => { if (nl < 30) majTab(q => insererTab(q, 0, rectSel(q).a)); }}/><Item ic="↓" t="En dessous" onClick={() => { if (nl < 30) majTab(q => insererTab(q, 0, rectSel(q).c + 1)); }}/>
+          </Menu>
+          <Menu compact nom="+ Colonne" aide="Ajouter une colonne à gauche ou à droite de la sélection">
+            <Item ic="←" t="À gauche" onClick={() => { if (nc < 12) majTab(q => insererTab(q, 1, rectSel(q).b)); }}/><Item ic="→" t="À droite" onClick={() => { if (nc < 12) majTab(q => insererTab(q, 1, rectSel(q).d + 1)); }}/>
+          </Menu>
+          <button disabled={r.c - r.a + 1 >= nl} onClick={() => majTab(q => { const x = rectSel(q); return supprimerTab(q, 0, x.a, x.c); })} style={btn(false, '#b91c1c')} title="Supprimer la ou les lignes de la sélection" data-tab-sup-ligne="1">− {r.c > r.a ? 'Lignes' : 'Ligne'}</button>
+          <button disabled={r.d - r.b + 1 >= nc} onClick={() => majTab(q => { const x = rectSel(q); return supprimerTab(q, 1, x.b, x.d); })} style={btn(false, '#b91c1c')} title="Supprimer la ou les colonnes de la sélection" data-tab-sup-col="1">− {r.d > r.b ? 'Colonnes' : 'Colonne'}</button>
           <label className="gr-case"><input type="checkbox" checked={o.ent} onChange={ev => majTab(() => ({ ent: ev.target.checked }))}/> 1re ligne = en-tête</label>
           <span className="gr-note" data-tab-largeurs="1">Largeur des colonnes : {o.w ? 'réglée à la main' : 'automatique'}. Dans la page, tirez le bord d’une colonne pour l’élargir.</span>
           {o.w && <button onClick={() => majTab(() => ({ w: null }))} style={btn(false, '#475569')}>Largeurs automatiques</button>}
