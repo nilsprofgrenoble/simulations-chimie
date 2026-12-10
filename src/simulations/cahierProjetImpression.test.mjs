@@ -18,7 +18,7 @@ assert.ok(!/<script/i.test(h), 'aucun script injecté');
 assert.ok(h.includes('&lt;script&gt;alert(1)&lt;/script&gt;'), 'texte d’élève échappé');
 assert.ok(h.includes('Limonène &lt;b&gt;des&lt;/b&gt; écorces'), 'thématique échappée');
 assert.ok(h.includes('Camille (tstl1-01), tstl1-02'), 'noms affichés');
-assert.ok(h.includes('Dernière modification par Camille (tstl1-01)'), 'auteur de la séance');
+assert.ok(!h.includes('Dernière modification'), 'pas d’auteur par séance : un poste est souvent partagé par plusieurs élèves');
 assert.equal((h.match(/<img /g) || []).length, 1, 'seule l’image JPEG valide est insérée');
 assert.ok(h.includes('Montage &lt;i&gt;à reflux&lt;/i&gt;'), 'légende échappée');
 assert.ok(h.includes('data-cp-seance="1"') && !h.includes('data-cp-seance="2"') && h.includes('data-cp-seance="3"'), 'séances vides ignorées');

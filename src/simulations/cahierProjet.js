@@ -5,8 +5,8 @@
 
 export const NB_SEANCES = 15;
 // Une demande déposée moins de DELAI_ALERTE_JOURS jours avant la manipulation est signalée « tardive » (avertissement, jamais un blocage).
-// Valeur provisoire, à confirmer avec les techniciennes.
-export const DELAI_ALERTE_JOURS = 7;
+// Délai demandé par Nils pour les techniciennes (10/12/2026) : 2 jours.
+export const DELAI_ALERTE_JOURS = 2;
 // Date du jour de l'essai : fixe, pour que la maquette soit toujours la même (les vraies pages liront la date réelle)
 export const DATE_DEMANDE_ESSAI = '2026-12-10';
 

@@ -6,8 +6,9 @@ assert.equal(joursAvant('2026-12-11', '2026-12-10'), 1);
 assert.equal(joursAvant('2027-01-02', '2026-12-31'), 2);                 // passage d'année
 assert.equal(joursAvant('', '2026-12-10'), null);
 assert.equal(joursAvant('2026-13-40x', '2026-12-10'), null);
-assert.equal(demandeTardive('2026-12-17'), false);                        // 7 jours : exactement le délai, pas tardive
-assert.equal(demandeTardive('2026-12-16'), true);                         // 6 jours
+assert.equal(demandeTardive('2026-12-12'), false);                        // 2 jours : exactement le délai, pas tardive
+assert.equal(demandeTardive('2026-12-11'), true);                         // 1 jour
+assert.equal(demandeTardive('2026-12-10'), true);                         // le jour même
 assert.equal(demandeTardive('2026-12-17', '2026-12-10', 10), true);
 assert.equal(dateFr('2026-12-17'), '17/12/2026');
 assert.equal(dateFr('n’importe quoi'), '');

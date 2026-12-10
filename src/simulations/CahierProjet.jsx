@@ -259,7 +259,7 @@ function Champ({ libelle, aide, valeur, set, lecture, rows = 3, max, data }) {
     </label>);
 }
 
-function Seance({ cahier, n, peutEcrire, prof, nom, onRecharger }) {
+function Seance({ cahier, n, peutEcrire, prof, onRecharger }) {
   const serveur = cahier.seances.find(s => s.n === n);
   const precedente = cahier.seances.find(s => s.n === n - 1);
   const jour = aujourdhui();
@@ -309,7 +309,6 @@ function Seance({ cahier, n, peutEcrire, prof, nom, onRecharger }) {
         <h3 style={{ ...titreStyle, fontSize: 19 }}>Séance {n}</h3>
         {lecture ? <span style={{ color: GRIS, fontSize: 14 }}>{s.date ? dateFr(s.date) : ''}</span>
           : <input type="date" aria-label="Date de la séance" value={s.date} onChange={e => set('date')(e.target.value)} style={{ ...champ, padding: '4px 8px', fontSize: 14 }} />}
-        {ecrite && serveur?.par && <span data-derniere-modif style={{ color: GRIS, fontSize: 13 }}>Dernière modification par {nom(serveur.par)}{serveur.maj ? ` à ${heure(serveur.maj)}` : ''}</span>}
         {peutEcrire && <span data-etat-enregistrement style={{ fontSize: 13, color: modifie ? '#8a4b00' : VERT, fontWeight: 700 }}>{etat === 'enregistrement' ? 'Enregistrement…' : modifie ? 'Modifications non enregistrées' : etat}</span>}
       </div>
       {conflit && (
@@ -478,7 +477,7 @@ function Cahier({ groupe, naviguer }) {
           </nav>
           <div style={{ display: 'grid', gap: 8 }}>
             {peutEcrire && n !== aEcrire && <div><button type="button" data-aller-prochaine onClick={() => setN(aEcrire)} style={lien}>↩ Aller à la séance à écrire (séance {aEcrire})</button></div>}
-            <Seance key={n} cahier={cahier} n={n} peutEcrire={peutEcrire} prof={cahier.prof} nom={nom} onRecharger={charger} />
+            <Seance key={n} cahier={cahier} n={n} peutEcrire={peutEcrire} prof={cahier.prof} onRecharger={charger} />
           </div>
         </div>
       </div>
