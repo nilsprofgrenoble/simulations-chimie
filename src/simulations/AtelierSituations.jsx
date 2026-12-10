@@ -10,6 +10,16 @@ import { MontageEtape, LegendeMontageEtape } from "./MontageExo";
 import { verifier as verifierMontage, referenceMontage, bilanLegende, NIVEAUX, NIVEAU_DEFAUT } from "./montageExo";
 
 const CLE_NIVEAU = 'paillasse-niveau-montage';
+// niveau imposé par un devoir : lien d'un devoir de TP (?nivm=) ou bouton « Y aller » d'un devoir (mémorisé pour l'onglet), pour CET exercice seulement
+const lireImpose = id => {
+  try {
+    const u = new URLSearchParams(window.location.search);
+    if (u.get('ex') !== id) return null;
+    const n = u.get('nivm'); if (NIVEAUX.some(x => x[0] === n)) return n;
+    const m = JSON.parse(window.sessionStorage.getItem('paillasse-niveau-impose') || 'null');
+    return u.get('devoir') === '1' && m && m.ex === id && Date.now() - m.t < 12 * 3600e3 && NIVEAUX.some(x => x[0] === m.niveau) ? m.niveau : null;
+  } catch { return null; }
+};
 const lireNiveau = () => { try { const v = window.localStorage.getItem(CLE_NIVEAU); return NIVEAUX.some(n => n[0] === v) ? v : NIVEAU_DEFAUT; } catch { return NIVEAU_DEFAUT; } };
 
 // ====================================================
@@ -33,7 +43,9 @@ const choix = etat => ({
 
 export function SituationCarte({ def }) {
   const [graine, setGraine] = useState(0);
-  const [niveau, setNiveau] = useState(lireNiveau);
+  const [impose] = useState(() => (def.montage ? lireImpose(def.id) : null));
+  const [niveauLibre, setNiveau] = useState(lireNiveau);
+  const niveau = impose || niveauLibre;
   const exBase = useMemo(() => {
     const c = def.construire();
     return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' || e.type === 'montage' || e.type === 'legendeMontage' ? null : e.type === 'legende' ? mel(e.termes.map((_, i) => i)) : mel(e.o.map((_, i) => i)))) };
@@ -112,7 +124,7 @@ export function SituationCarte({ def }) {
             {indice[e.id] && <div style={{ fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', marginBottom: 6 }}>{T(e.aide)}</div>}
             {e.type === 'montage' ? (
               <MontageEtape e={e} val={rep[e.id]} onChange={v => majRep(e, v)} dernier={dernier[e.id]} corrige={corrigee} voir={voir} onVerifier={() => corriger(e, i)}
-                niveau={niveau} onNiveau={n => changerNiveau(e, n)} niveauBloque={corrigee && bon} onCalque={() => suivi.vue()} onMarche={b => setEnRoute(x => ({ ...x, [e.id]: b }))}/>
+                niveau={niveau} onNiveau={n => changerNiveau(e, n)} niveauBloque={!!impose || (corrigee && bon)} niveauImpose={!!impose} onCalque={() => suivi.vue()} onMarche={b => setEnRoute(x => ({ ...x, [e.id]: b }))}/>
             ) : e.type === 'legendeMontage' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <LegendeMontageEtape e={e} montage={montageDe(e)} val={rep[e.id]} onChange={v => majRep(e, v)} corrige={corrigee} voir={voir} onVerifier={() => corriger(e, i)}/>

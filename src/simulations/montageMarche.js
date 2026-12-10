@@ -81,7 +81,11 @@ function fonctionnement(l, { eau = true, gris = [] } = {}) {
   for (const s of sources) {
     if ((s.v === 'ampoule' || s.v === 'ampouleCoulee') && l.some(b => b.v === 'bouchon' && b.liens.some(k => k.h === s.uid))) continue;
     const pt = anc(s, 'pointe'); if (!pt) continue;
-    const d0 = depart(s), rec = recepteur(l, s, pt), coul = s.r || (flacons[0] && flacons[0].r) || '#bae6fd';
+    const d0 = depart(s), rec = recepteur(l, s, pt), coul = s.v === 'colonneChroma' ? '#facc15' : s.r || (flacons[0] && flacons[0].r) || '#bae6fd';
+    if (s.v === 'colonneChroma' && !(s.rot % 360)) {   // les deux bandes descendent dans la silice : la jaune (ferrocène, moins retenue) plus vite que l'orange
+      const y = v => r1(local(s, 50, v).y), x = r1(local(s, 28, 0).x), w = r1(local(s, 72, 0).x - x);
+      ef.push({ k: 'bandes', x, w, y0: y(35), y1: y(75), bandes: [{ c: '#ea580c', y: y(42), h: r1(y(47) - y(42)), dy: r1(y(62) - y(42)) }, { c: '#facc15', y: y(57), h: r1(y(61) - y(57)), dy: r1(y(75) - y(57)), sort: 1 }] });
+    }
     const trajet = [[r1(d0.x), r1(d0.y)], [r1(pt.x), r1(pt.y)]];
     if (rec === 'conduit') { ef.push({ k: 'goutte', pts: trajet, c: coul }); continue; }
     if (rec) {

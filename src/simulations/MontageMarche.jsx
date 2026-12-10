@@ -43,6 +43,9 @@ function Effet({ e, i, t, uid }) {
       return <g><rect x={e.x - 36} y={e.y - 13} width="72" height="20" rx="5" fill="#0f172a"/><text x={e.x} y={e.y + 1.5} textAnchor="middle" fontSize="12" fontFamily="ui-monospace, monospace" fill="#4ade80">{v}</text></g>; }
     case 'eclats': return <g>{Array.from({ length: 7 }, (_, k) => <path key={k} className="mx-a-eclat" d={`M${e.x} ${e.y - 2} l${4 + R() * 4} ${-2 - R() * 3}`} stroke="#64748b" strokeWidth="1.4" fill="none"
       style={st({ '--dx': (R() - 0.5) * 70, '--dy': -8 - R() * 18, animationDelay: `${e.retard || 0}s` })}/>)}</g>;
+    case 'bandes': return <g>
+      <rect x={e.x} y={e.y0} width={e.w} height={e.y1 - e.y0} fill="#f1f5f9"/>
+      {e.bandes.map((b, k) => <rect key={k} className={b.sort ? 'mx-a-bande mx-a-bande-sort' : 'mx-a-bande'} x={e.x} y={b.y} width={e.w} height={b.h} fill={b.c} opacity=".85" style={st({ '--dy': b.dy })}/>)}</g>;
     case 'etiquette': return <g><rect x={e.x - 26} y={e.y - 22} width="52" height="18" rx="9" fill="#f1f5f9" stroke="#94a3b8"/><text x={e.x} y={e.y - 9} textAnchor="middle" fontSize="11.5" fontFamily="system-ui, sans-serif" fill="#475569">inutile</text></g>;
     default: return null;
   }

@@ -4,7 +4,7 @@ import { COURS } from "../grapheurClasse";
 import { dateHeure, enRetard, etatDevoirEleve } from "../devoirsClasse";
 import { Pic } from "../Pictos";
 import { useRetourOnglet } from "../retourOnglet";
-import { avancement } from "../devoirs";
+import { avancement, cleBase, niveauDeCle } from "../devoirs";
 import { ouvrirOnglet, preparerOnglet, fermerOnglet } from "../ouvertureFenetre";
 import { IconeFichier } from "../IconeFichier";
 import { typeDe, nomType } from "../typesFichier";
@@ -38,11 +38,12 @@ export function Etiquette({ type, court = false }) {
 }
 
 // Adresse directe d'une activité (pour l'ouvrir dans un nouvel onglet)
-export function urlActivite(it) {
+export function urlActivite(it, niv) {
   const u = new URL(window.location.href);
   ['ex', 'chap', 'depuis', 'type', 'niv', 'ens', 'ch', 'st', 'dif'].forEach(k => u.searchParams.delete(k));
   u.searchParams.set('sim', String(it.atelier || it.sim));
   if (it.atelier && it.ex) u.searchParams.set('ex', it.ex);
+  if (niv && it.atelier) u.searchParams.set('nivm', niv); else u.searchParams.delete('nivm');   // niveau imposé (exercices de montage)
   return u.toString();
 }
 // Document à ouvrir en premier quand l'élève reprend son TP : les mesures d'abord, puis le compte rendu
@@ -77,13 +78,13 @@ export function CarteTP({ d, naviguer, par, lignes, ouvrir = null }) {
       </div>
       {a && <div data-activites-tp style={{ display: 'flex', flexDirection: 'column', gap: 6, margin: '4px 0 10px' }}>
         <div style={{ fontSize: 13, color: '#475569', fontWeight: 700 }}>Activités de simulation : {a.nb} sur {a.total} faite{a.nb > 1 ? 's' : ''}</div>
-        {cles.map((cle, i) => { const it = par.get(cle), fait = a.faits[i]; return (
+        {cles.map((cle, i) => { const it = par.get(cleBase(cle)), fait = a.faits[i]; return (
           <div key={cle} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, opacity: fait ? 0.7 : 1 }}>
             <span aria-label={fait ? 'fait' : 'à faire'}><Pic n={fait ? 'ok' : 'empty'}/></span>
             <span style={{ flex: 1, textDecoration: fait ? 'line-through' : 'none' }}>{it ? <><b style={{ color: '#64748b' }}>{it.comp === 'DÉFI' ? 'Défi' : it.comp === 'SIM' ? 'Simulation' : it.comp} ·</b> {it.titre}</> : <i>Activité introuvable</i>}</span>
-            {it && !fait && <a className="dv-btn" href={urlActivite(it)} target="_blank" rel="noopener noreferrer" data-ouvrir-activite style={{ textDecoration: 'none', display: 'inline-block' }}>{it.atelier ? 'Faire l’exercice' : 'Ouvrir la simulation'} ↗</a>}
+            {it && !fait && <a className="dv-btn" href={urlActivite(it, niveauDeCle(cle))} target="_blank" rel="noopener noreferrer" data-ouvrir-activite style={{ textDecoration: 'none', display: 'inline-block' }}>{it.atelier ? 'Faire l’exercice' : 'Ouvrir la simulation'} ↗</a>}
           </div>); })}
-      {cles.some((c, i) => par.get(c) && !a.faits[i]) && <div style={{ fontSize: 12.5, color: '#64748b' }}>Les activités s’ouvrent dans un nouvel onglet : tu peux revenir ici pour continuer ton TP.</div>}
+      {cles.some((c, i) => par.get(cleBase(c)) && !a.faits[i]) && <div style={{ fontSize: 12.5, color: '#64748b' }}>Les activités s’ouvrent dans un nouvel onglet : tu peux revenir ici pour continuer ton TP.</div>}
       </div>}
       {docs.length > 0 && <div data-docs-tp style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '4px 0 10px' }}>
         {docs.map(x => <button key={x.id} type="button" disabled={occupe} onClick={() => ouvrirDoc(x)} data-ouvrir-doc-tp={x.id} className="dv-doc"><IconeFichier type={typeDe(x.outil, x.outil === 'texte' && x.mode !== 'lecture')} t={24}/><span>{x.titre}<small>{nomType(x.outil, x.outil === 'texte' && x.mode !== 'lecture')}{x.mode === 'lecture' ? ' · à lire' : ''}</small></span></button>)}
