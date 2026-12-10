@@ -489,6 +489,14 @@ export default {
     { id: 'app1-capteur', nom: 'Capteur et pixels', capacite: 'Définir le pixel et estimer ses dimensions ; sensibilité et résolution.',
       refs: ['77:plausible:app1-val-pixel'] },
   ],
+  'stl1-pcm-structure': [
+    { id: 'vsp1-lewis', nom: 'Schéma de Lewis et géométrie VSEPR', capacite: 'Interpréter ou établir le schéma de Lewis d’une molécule ou d’un ion ; utiliser la théorie VSEPR (AXₙEₘ, n + m ≤ 4) pour déterminer sa géométrie.',
+      refs: ['37:prevoir:vsp1-ana-pcl3', '77:plausible:vsp1-val-doublets', '77:plausible:vsp1-val-of2', '36:vsp1-calcul'] },
+    { id: 'vsp1-polarite', nom: 'Électronégativité et polarité', capacite: 'Représenter les charges partielles d’une liaison à partir des électronégativités ; relier la polarité d’une molécule à sa géométrie.',
+      refs: ['37:prevoir:vsp1-ana-ocs', '34:vsp1-sapp-ammoniac'] },
+    { id: 'vsp1-interactions', nom: 'Liaisons intermoléculaires et changements d’état', capacite: 'Identifier les liaisons hydrogène et de Van der Waals ; comparer les ordres de grandeur des énergies ; classer des températures de changement d’état.',
+      refs: ['37:prevoir:vsp1-ana-hexanol', '77:plausible:vsp1-val-dodecane'] },
+  ],
   'stl1-pcm-solutions': [
     { id: 'sol1-isotopes', nom: 'Noyau, isotopes et masse molaire', capacite: 'Écrire la composition d’un noyau ; définir des isotopes ; calculer une masse molaire d’élément à partir des abondances isotopiques et d’espèce à partir de sa formule.',
       refs: ['37:prevoir:sol1-ana-isotopes', '77:plausible:sol1-val-masse-molaire'] },
