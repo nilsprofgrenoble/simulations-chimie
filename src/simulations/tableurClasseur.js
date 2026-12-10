@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════════
 //  TABLEUR — CLASSEUR À PLUSIEURS ONGLETS (sans React, testé par tableurClasseur.test.mjs)
-//  État enregistré : { o: { id: { nom, c, f, nl, nc, w?, g? } }, ordre: [id…], cs }   (c = cellules, f = mises en forme, nl / nc = lignes / colonnes affichées, cs = chiffres significatifs, w = largeurs de colonnes { indice: pixels }, g = 1ʳᵉ ligne figée, m = cellules fusionnées [[c1,l1,c2,l2]…], gx = graphiques posés sur la feuille, voir tableurGraphiques.js)
+//  État enregistré : { o: { id: { nom, c, f, nl, nc, w?, g? } }, ordre: [id…], cs }   (c = cellules, f = mises en forme, nl / nc = lignes / colonnes affichées, cs = chiffres significatifs, w = largeurs de colonnes { indice: pixels }, h = hauteurs de lignes { indice: pixels } (valeur négative = colonne / ligne masquée), g = 1ʳᵉ ligne figée, m = cellules fusionnées [[c1,l1,c2,l2]…], gx = graphiques posés sur la feuille, voir tableurGraphiques.js)
 //  Les onglets sont rangés par identifiant (et non dans un tableau) : quand deux élèves modifient des onglets différents d'une feuille partagée,
 //  la fusion champ par champ (grapheurFusion.js) garde les deux modifications. L'onglet affiché n'est PAS dans l'état partagé : chacun regarde l'onglet qu'il veut.
 //  Ancien format (un seul onglet : { c, f, nl, nc, cs }) : lu tel quel et converti en un classeur d'un onglet « Feuille 1 » (rien n'est perdu).
@@ -23,9 +23,9 @@ export function normaliser(etat) {
 export const classeurVide = () => normaliser(null);
 export const noms = cl => cl.ordre.map(id => cl.o[id].nom);
 export const liste = cl => cl.ordre.map(id => ({ id, ...cl.o[id] }));
-export const vueDe = (cl, id) => { const x = cl.o[id] || cl.o[cl.ordre[0]]; return { c: x.c, f: x.f, nl: x.nl, nc: x.nc, cs: cl.cs, w: x.w, g: x.g, m: x.m, gx: x.gx }; };
+export const vueDe = (cl, id) => { const x = cl.o[id] || cl.o[cl.ordre[0]]; return { c: x.c, f: x.f, nl: x.nl, nc: x.nc, cs: cl.cs, w: x.w, h: x.h, g: x.g, m: x.m, gx: x.gx }; };
 // Écrit la vue d'un onglet (cellules, formats, dimensions) et les chiffres significatifs (communs à tout le classeur)
-export const ecrireVue = (cl, id, v) => ({ ...cl, cs: v.cs ?? cl.cs, o: { ...cl.o, [id]: { ...cl.o[id], c: v.c || {}, f: v.f || {}, nl: v.nl || cl.o[id].nl, nc: v.nc || cl.o[id].nc, w: v.w, g: v.g, m: v.m, gx: v.gx } } });
+export const ecrireVue = (cl, id, v) => ({ ...cl, cs: v.cs ?? cl.cs, o: { ...cl.o, [id]: { ...cl.o[id], c: v.c || {}, f: v.f || {}, nl: v.nl || cl.o[id].nl, nc: v.nc || cl.o[id].nc, w: v.w, h: v.h, g: v.g, m: v.m, gx: v.gx } } });
 export const ongletVideOu = x => !Object.keys(x.c || {}).length && !Object.keys(x.f || {}).length;
 export const estVideClasseur = cl => cl.ordre.length === 1 && ongletVideOu(cl.o[cl.ordre[0]]);
 
