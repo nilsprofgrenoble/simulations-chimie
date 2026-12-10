@@ -238,3 +238,17 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 /* cases de tableau : plusieurs lignes possibles (Entrée), une ligne vide garde sa hauteur */
 .tx-tab td, .tx-tab th { white-space: pre-wrap; height: 1.7em; }
 .tx-grille .tx-grille-saisie { resize: none; height: auto; min-height: 28px; line-height: 1.3; font-family: inherit; overflow-y: auto; }
+
+/* tableau modifié directement dans la page */
+.tx-page .tx-tab td, .tx-page .tx-tab th { cursor: text; }
+.tx-lecture .tx-tab td, .tx-lecture .tx-tab th { cursor: auto; }
+.tx-tab td[contenteditable], .tx-tab th[contenteditable] { -webkit-user-select: text; user-select: text; outline: 2px solid #1d4ed8; outline-offset: -2px; caret-color: #1d4ed8; }
+.tx-tab td.tx-case-sel, .tx-tab th.tx-case-sel { background: #dbeafe !important; box-shadow: inset 0 0 0 1px #1d4ed8; }
+.tx-tab-direct { position: absolute; z-index: 2; box-shadow: 0 3px 10px rgba(15, 23, 42, .18); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; padding: 4px 8px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; font: 13px Inter, sans-serif; }
+.tx-td-nom { color: #1e3a8a; margin-right: 4px; white-space: nowrap; }
+.tx-td-bt { border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; padding: 3px 8px; cursor: pointer; font: 600 12.5px Inter, sans-serif; color: #1e293b; min-height: 28px; }
+.tx-td-bt:disabled { opacity: .45; cursor: default; }
+.tx-td-bt.tx-on { background: #dbeafe; border-color: #1d4ed8; color: #1d4ed8; }
+.tx-td-sup { color: #b91c1c; }
+.tx-td-avert { color: #92400e; margin: 0; }
+@media (pointer: coarse) { .tx-td-bt { min-height: 36px; padding: 4px 10px; } }
