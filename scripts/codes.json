@@ -4077,5 +4077,14 @@
  "77:plausible:dis1-val-chlorure": "VAL1002",
  "77:plausible:dis1-val-nitrate": "VAL1003",
  "77:plausible:dis1-val-sulfate": "VAL1004",
- "36:dis1-calcul": "REA355"
+ "36:dis1-calcul": "REA355",
+ "34:cin1-sapp-colorant.0": "SAPP1001",
+ "34:cin1-sapp-colorant.1": "SAPP1002",
+ "37:prevoir:cin1-ana-trempe": "ANA1721",
+ "37:prevoir:cin1-ana-courbes": "ANA1722",
+ "37:prevoir:cin1-ana-fin": "ANA1723",
+ "77:plausible:cin1-val-negatif": "VAL1005",
+ "77:plausible:cin1-val-demi": "VAL1006",
+ "77:plausible:cin1-val-equation": "VAL1007",
+ "36:cin1-calcul": "REA356"
 }

@@ -521,6 +521,14 @@ export default {
     { id: 'dis1-solubilite', nom: 'Solubilité, température et pH', capacite: 'Définir la solubilité massique et molaire, une solution saturée ; prévoir l’influence de la température et du pH sur la solubilité.',
       refs: ['37:prevoir:dis1-ana-refroidir', '37:prevoir:dis1-ana-amine', '77:plausible:dis1-val-nitrate'] },
   ],
+  'stl1-pcm-cinetique': [
+    { id: 'cin1-vitesse', nom: 'Vitesse de disparition ou d’apparition', capacite: 'Déterminer une vitesse de disparition d’un réactif ou d’apparition d’un produit à partir de la courbe (tangente) ou d’un tableau de valeurs (tableur).',
+      refs: ['77:plausible:cin1-val-negatif', '34:cin1-sapp-colorant', '36:cin1-calcul'] },
+    { id: 'cin1-demi', nom: 'Temps de demi-réaction', capacite: 'Estimer un temps de demi-réaction en exploitant une courbe ou un tableau de valeurs.',
+      refs: ['77:plausible:cin1-val-demi'] },
+    { id: 'cin1-facteurs', nom: 'Facteurs cinétiques et catalyse', capacite: 'Mettre en évidence l’influence de la température ou des concentrations ; définir et identifier un catalyseur ; qualifier la nature de la catalyse.',
+      refs: ['37:prevoir:cin1-ana-trempe', '37:prevoir:cin1-ana-courbes', '37:prevoir:cin1-ana-fin', '77:plausible:cin1-val-equation'] },
+  ],
   'stl1-pcm-acides-bases': [
     { id: 'ab1-ph', nom: 'pH et concentration en ions oxonium', capacite: 'Connaître la relation pH = −log[H₃O⁺] et l’utiliser pour estimer la valeur du pH ou de la concentration en ions H₃O⁺.',
       refs: ['77:plausible:ab1-val-signe', '34:ab1-sapp-ph', '36:ab1-calcul'] },
