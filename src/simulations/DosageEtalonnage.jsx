@@ -310,7 +310,7 @@ export function SimulationDosageEtalonnage() {
     { id: 'dilution', titre: 'Diluer d’un facteur 1000', focus: [],
       texte: <>S<sub>éch-mère</sub> est bien trop concentrée pour la gamme : on la dilue d'un facteur 1000. Deux façons de faire :
         <br/>A : {DILUTIONS.A.nom} ;<br/>B : {DILUTIONS.B.nom}.</>,
-      tache: { type: 'qcm', q: 'Quelle dilution est la plus précise ?', options: ['B : deux prélèvements de 1 mL à la pipette jaugée (≈ 1 % au total) font un peu mieux qu’un prélèvement de 20 µL à la micropipette (≈ 2 à 3 %)', 'A : une seule étape, donc une seule erreur', 'Les deux se valent exactement'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quelle dilution est la plus précise ?', options: ['B : deux prélèvements de 1 mL à la pipette jaugée (≈ 1 % au total) font un peu mieux qu’un de 20 µL (≈ 2 à 3 %)', 'A : une seule étape, donc une seule source d’erreur, ce qui donne forcément un meilleur résultat que deux étapes successives', 'Les deux se valent exactement, car le facteur de dilution est le même'], bonne: 0,
         expl: 'Ce qui compte, c’est l’erreur relative de chaque prélèvement, pas le nombre d’étapes. Plus le volume prélevé est petit devant la capacité de l’instrument, plus l’erreur relative est grande : à 20 µL, une micropipette réglable garantit ± 2 % (norme ISO 8655), alors qu’une pipette jaugée de 1 mL garantit ± 0,7 % (norme ISO 648), soit environ 1 % pour les deux étapes de B, fioles comprises (tolérances maximales combinées, erreurs supposées indépendantes). B est donc environ deux fois plus précise, mais l’écart reste modeste : A est très utilisée et suffit quand les autres sources d’erreur (extraction, injection) dominent. B se justifie si l’on vise la meilleure précision.', indice: "Comparez l’erreur relative de chaque prélèvement : un volume très petit pour l’instrument se mesure-t-il aussi bien qu’un volume proche de sa capacité ?" } },
     { id: 'cInj', titre: 'Ce que l’on injectera', focus: [],
       texte: <>S<sub>éch-mère</sub> a une concentration attendue de {sci(cMereAtt)} mg/L (étape précédente). On la dilue d'un facteur 1000.</>,
@@ -341,7 +341,7 @@ export function SimulationDosageEtalonnage() {
         {puces(<>La gamme doit <strong>encadrer</strong> la concentration attendue, de préférence <strong>vers le milieu</strong>.</>, <>Éviter les très petits volumes : l’erreur relative d’un prélèvement augmente quand le volume diminue (≈ 1 % pour 1 mL à la pipette jaugée, ≈ 2 à 3 % pour 20 µL à la micropipette) ; unités cohérentes (mL ↔ µL, mg/L).</>)}
       </>,
       texte: <>On mesure chaque niveau deux fois. On peut injecter deux fois la même fiole, ou préparer deux fioles indépendantes.</>,
-      tache: { type: 'qcm', q: 'Que mesure l’écart entre deux injections de la même fiole ?', options: ['Seulement la répétabilité de l’injection : l’erreur de préparation de la fiole est la même pour les deux', 'Toutes les erreurs du dosage', 'L’erreur de préparation'], bonne: 0, indice: "Deux injections de la même fiole ont la même préparation. Qu’est-ce qui peut alors différer ?" } },
+      tache: { type: 'qcm', q: 'Que mesure l’écart entre deux injections de la même fiole ?', options: ['Seulement la répétabilité de l’injection : l’erreur de préparation de la fiole est commune aux deux', 'Toutes les erreurs du dosage, y compris la préparation de la solution, l’étalonnage et la mesure de l’échantillon', 'L’erreur de préparation de la fiole, qui se retrouve entièrement dans cet écart'], bonne: 0, indice: "Deux injections de la même fiole ont la même préparation. Qu’est-ce qui peut alors différer ?" } },
     { id: 'mesurer', titre: 'Préparer et mesurer', focus: ['gamme'],
       retenirTitre: 'À RETENIR : RÉPÉTITIONS : MÊME FIOLE OU NON',
       retenir: <>
@@ -372,12 +372,12 @@ export function SimulationDosageEtalonnage() {
         {puces(<>La <strong>pente a</strong> est la <strong>sensibilité</strong> de la méthode ; la régression linéaire (DROITEREG) donne a et b.</>, <>La droite n’est valable que <strong>dans le domaine de la gamme</strong> : pas d’extrapolation.</>)}
       </>,
       texte: <>Lisez l'encadré « Hypothèses de travail ».</>,
-      tache: { type: 'qcm', q: 'La régression linéaire ordinaire suppose que…', options: ['les concentrations des étalons sont connues avec une erreur négligeable, et que toute l’erreur est sur le signal', 'le coefficient R² vaut 1', 'l’échantillon est hors de la gamme'], bonne: 0,
+      tache: { type: 'qcm', q: 'La régression linéaire ordinaire suppose que…', options: ['les concentrations des étalons sont connues sans erreur notable et que toute l’erreur porte sur le signal', 'le coefficient R² vaut exactement 1, ce qui prouve que toutes les mesures sont sans aucune erreur de préparation', 'l’échantillon est situé hors de la gamme d’étalonnage, ce qui oblige à extrapoler la droite'], bonne: 0,
         expl: 'C’est pour cela qu’on prépare les étalons avec la verrerie la plus précise possible : la régression ne « voit » pas leurs erreurs.', indice: "Les concentrations sont préparées avec soin ; le signal, lui, fluctue d’une injection à l’autre." } },
     { id: 'r2', titre: 'Le R² suffit-il ?', focus: ['stats'],
       texte: <>R² = {reg ? fmt(reg.R2, 4) : '?'}. Un R² proche de 1 dit que les points sont proches d'une droite, mais il ne dit pas si les écarts à la droite sont
         dus au hasard ou à un défaut du modèle. Regardez le graphique des résidus.</>,
-      tache: { type: 'qcm', q: 'Pour juger la linéarité, on regarde…', options: ['les résidus (pas de tendance) et un test statistique, pas seulement R²', 'uniquement R² ≥ 0,99', 'uniquement la pente'], bonne: 0, indice: "Un R² proche de 1 ne suffit pas : que regarde-t-on sur l’écart des points à la droite ?" } },
+      tache: { type: 'qcm', q: 'Pour juger la linéarité, on regarde…', options: ['les résidus (pas de tendance) et un test statistique, pas seulement R²', 'uniquement R² ≥ 0,99, qui suffit à valider la linéarité de toute la droite d’étalonnage', 'uniquement la pente, qui doit rester proche de la valeur attendue'], bonne: 0, indice: "Un R² proche de 1 ne suffit pas : que regarde-t-on sur l’écart des points à la droite ?" } },
     { id: 'fisher', titre: 'Le test de Fisher', focus: ['stats'],
       retenirTitre: 'À RETENIR : VALIDER LE MODÈLE LINÉAIRE',
       retenir: <>
@@ -391,7 +391,7 @@ export function SimulationDosageEtalonnage() {
     { id: 'fisherSens', titre: 'Que vaut le test ?', focus: ['stats'],
       texte: <>Comparez le test de Fisher dans les deux cas (boutons « Afficher » au-dessus de l'exploitation).</>,
       tache: { type: 'qcm', q: 'Pourquoi le test n’est-il valable qu’avec des fioles indépendantes ?',
-        options: ['Avec la même fiole, les répétitions ignorent l’erreur de préparation : on compare les écarts à la droite à une dispersion trop petite, et le test rejette à tort', 'Parce que les fioles sont plus propres', 'Il est valable dans les deux cas'], bonne: 0,
+        options: ['Les répétitions d’une même fiole ignorent l’erreur de préparation : la dispersion est trop faible et le test rejette à tort', 'Parce que les fioles sont plus propres, que les répétitions sont plus nombreuses et que l’erreur de préparation est ainsi mieux moyennée', 'Il est valable dans les deux cas, car la procédure de test est identique'], bonne: 0,
         expl: 'C’est ce qui arrive aux données du collègue : leur F élevé ne prouve pas que la réponse est non linéaire. Il montre surtout que chaque étalon porte sa propre erreur de préparation.', indice: "Des points issus de la même fiole partagent la même erreur de préparation. Sont-ils indépendants ?" } },
     { id: 'echantillon', titre: 'Mesurer l’échantillon', focus: ['ech'],
       retenirTitre: 'À RETENIR : LE TEST DE FISHER',
@@ -441,7 +441,7 @@ export function SimulationDosageEtalonnage() {
         {puces(<>Remonter la chaîne en gardant des <strong>unités cohérentes</strong> : volume en litres, masses dans la même unité.</>, <>Un écart à la valeur annoncée invite à discuter la <strong>méthode</strong> (extraction incomplète : on le vérifie par un <strong>ajout dosé</strong>), non à « chercher 5 % ».</>)}
       </>,
       texte: <>Vous trouvez environ {pourcent != null ? fmt(pourcent, 1) : '?'} %, pour 5 % annoncés.</>,
-      tache: { type: 'qcm', q: 'Quelle piste explorer en priorité ?', options: ['L’extraction : une crème se dissout mal, une partie de la caféine peut rester piégée. On le vérifie avec un ajout dosé (crème dopée avec une quantité connue)', 'Recommencer jusqu’à trouver 5 %', 'Augmenter R²'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quelle piste explorer en priorité ?', options: ['L’extraction : une crème se dissout mal, une partie de la caféine peut rester piégée ; on le vérifie avec un ajout dosé', 'Recommencer le dosage plusieurs fois jusqu’à trouver un écart inférieur à 5 % avec la valeur attendue, sans rien changer', 'Augmenter R² en retirant les points d’étalonnage qui s’écartent de la droite'], bonne: 0,
         expl: 'L’étalonnage externe suppose que la caféine de l’échantillon se comporte comme celle des étalons (pas d’effet de matrice). Un ajout dosé, ou un rendement d’extraction, le vérifie.', indice: "Qu’est-ce qui diffère entre une solution simple et une crème, avant l’injection ?" } },
     { id: 'ld', titre: 'Limites de détection et de quantification', focus: ['stats'],
       texte: <>Comme dans l'activité, on prend LD = frac(3 × s(b)|a) et LQ = frac(10 × s(b)|a). s(b) (écart-type de l'ordonnée à l'origine) et a (pente) se lisent dans « Exploitation ». (D'autres conventions existent, par exemple avec s(y/x) ou à partir de blancs répétés.)</>,
