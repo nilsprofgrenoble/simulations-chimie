@@ -4095,5 +4095,14 @@
  "77:plausible:mvt1-val-bus": "VAL1008",
  "77:plausible:mvt1-val-sprint": "VAL1009",
  "77:plausible:mvt1-val-voiture": "VAL1010",
- "36:mvt1-calcul": "REA357"
+ "36:mvt1-calcul": "REA357",
+ "34:int1-sapp-kayak.0": "SAPP1005",
+ "34:int1-sapp-kayak.1": "SAPP1006",
+ "37:prevoir:int1-ana-peniche": "ANA1727",
+ "37:prevoir:int1-ana-masse": "ANA1728",
+ "37:prevoir:int1-ana-papier": "ANA1729",
+ "77:plausible:int1-val-poids": "VAL1011",
+ "77:plausible:int1-val-balcon": "VAL1012",
+ "77:plausible:int1-val-cycliste": "VAL1013",
+ "36:int1-calcul": "REA358"
 }

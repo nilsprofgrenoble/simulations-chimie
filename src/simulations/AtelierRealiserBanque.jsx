@@ -2745,6 +2745,26 @@ function genAb1Calcul() {
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
 // Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
+function genInt1Calcul() {
+  const m = tire([12, 15, 18, 24]), F = tire([60, 75, 90]), f = tire([15, 24, 30]), dt = tire([1.5, 2, 2.5]), fr = tire([18, 22, 26]), v = tire([6, 7, 9]);
+  const P = m * 9.8, d = (F - f) / m * dt, pu = fr * v;
+  const intro = <>Une trottinette chargée a une masse de <b>{m}{NB}kg</b> (g = 9,8{NB}N/kg). Poussée avec <b>{F}{NB}N</b> contre un frottement de <b>{f}{NB}N</b>, elle accélère pendant <b>{FM.nbf(dt, 1)}{NB}s</b>. Plus tard, elle roule à <b>{v}{NB}m/s</b> constants contre un frottement de <b>{fr}{NB}N</b>.</>;
+  const q1 = { id: 'n0', type: 'num', q: <>Quel est le <b>poids</b> de la trottinette chargée, en N ?</>, unite: 'N', vrai: P, tolRel: 0.02, csMin: 2,
+    aide: <>P = m × g.</>,
+    pieges: [[m, 'C’est la masse : multipliez par g.'], [m / 9.8, 'On multiplie par g, on ne divise pas.']],
+    expl: <>P = {m} × 9,8 = <b>{FM.nbf(P, 0)}{NB}N</b>.</> };
+  const q2 = { id: 'n1', type: 'num', q: <>De combien sa <b>vitesse augmente</b>-t-elle pendant l’accélération, en m/s ?</>, unite: 'm/s', vrai: d, tolRel: 0.02, csMin: 2,
+    aide: <>Δv ≈ <Frac haut="F − f" bas="m" /> × Δt.</>,
+    pieges: [[F / m * dt, 'Le frottement s’oppose à la poussée : ΣF = F − f.'], [(F - f) / m, 'C’est l’accélération : multipliez par Δt.'], [(F + f) / m * dt, 'On soustrait le frottement.']],
+    expl: <>Δv ≈ <Frac haut={`${F} − ${f}`} bas={String(m)} /> × {FM.nbf(dt, 1)} = <b>{FM.nbf(d, 2)}{NB}m/s</b>.</> };
+  const q3 = { id: 'n2', type: 'num', q: <>Quelle <b>puissance</b> faut-il pour maintenir {v}{NB}m/s, en W ?</>, unite: 'W', vrai: pu, tolRel: 0.02, csMin: 2,
+    aide: <>À vitesse constante : 𝒫 = f × v.</>,
+    pieges: [[fr / v, 'On multiplie f par v.'], [fr * v * v, 'C’est f × v, pas f × v².']],
+    expl: <>𝒫 = {fr} × {v} = <b>{pu}{NB}W</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Poids : P = m × g (en N).', 'Δv ≈ (ΣF divisé par m) × Δt.', 'À vitesse constante : 𝒫 = f × v.'] };
+}
+
 function genMvt1Calcul() {
   const dx = tire([14, 21, 28]), dtm = tire([4, 5, 6]), vkm = tire([18, 27, 36, 45]), dta = tire([4, 8]), x0 = tire([10, 12, 15]), v0 = tire([2, 3, 4]), pas = tire([0.5, 0.2]);
   const vm = dx / dtm, a = vkm / 3.6 / dta, x1 = x0 + v0 * pas;
@@ -9185,6 +9205,7 @@ const FAMILLES_BRUTES = [
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
+  { id: 'int1-calcul', groupe: 'Formules', titre: 'Poids, variation de vitesse et puissance (première STL)', gen: genInt1Calcul, domaine: 'Forces, chute verticale, énergie et puissance' },
   { id: 'mvt1-calcul', groupe: 'Formules', titre: 'Vitesse moyenne, accélération et pas d’Euler (première STL)', gen: genMvt1Calcul, domaine: 'Mouvement rectiligne : vitesse, accélération, méthode d’Euler' },
   { id: 'cin1-calcul', groupe: 'Formules', titre: 'Vitesse de disparition et d’apparition (première STL)', gen: genCin1Calcul, domaine: 'Cinétique : vitesse, temps de demi-réaction, catalyse' },
   { id: 'dis1-calcul', groupe: 'Formules', titre: 'Dissolution d’un sel : concentrations et solubilité (première STL)', gen: genDis1Calcul, domaine: 'Solvants, dissolution et solubilité' },

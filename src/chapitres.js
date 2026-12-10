@@ -122,7 +122,7 @@ export const CHAPITRES = [
   { id: 'stl1-pcm-solutions', niveau: '1STL', rubrique: 'PCM', label: '⚖️ Solutions : quantité de matière, concentration, solvants et solubilité', sims: [420, 423], domaines: ['Masse molaire, quantité de matière et concentration', 'Solvants, dissolution et solubilité'] },
   { id: 'stl1-pcm-acides-bases', niveau: '1STL', rubrique: 'PCM', label: '🧪 Réactions acido-basiques en solution aqueuse', sims: [419], domaines: ['Acides et bases : pH, force, pKa et tampon'] },
   { id: 'stl1-pcm-cinetique', niveau: '1STL', rubrique: 'PCM', label: '⏱️ Cinétique d’une réaction chimique', sims: [424], domaines: ['Cinétique : vitesse, temps de demi-réaction, catalyse'] },
-  { id: 'stl1-pcm-mouvements', niveau: '1STL', rubrique: 'PCM', label: '🛴 Mouvements et interactions', sims: [425], domaines: ['Mouvement rectiligne : vitesse, accélération, méthode d’Euler'] },
+  { id: 'stl1-pcm-mouvements', niveau: '1STL', rubrique: 'PCM', label: '🛴 Mouvements et interactions', sims: [425, 426], domaines: ['Mouvement rectiligne : vitesse, accélération, méthode d’Euler', 'Forces, chute verticale, énergie et puissance'] },
   { id: 'tstl-electrolyse', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '⚡ Électrolyse et électrosynthèse', sims: [350, 351], domaines: ['Électrolyse : tension seuil et produits', 'Électrodéposition : électricité et rendement'] },
   { id: 'tstl-synthese-organique', niveau: 'TSTL', rubrique: 'SPCL · Chimie et développement durable', label: '⚗️ Synthèse organique : mécanismes et optimisation', sims: [86, 92, 90, 318, 319, 320], domaines: ['Synthèse organique', 'Mécanismes réactionnels', 'Optimiser une synthèse', 'Pouvoir rotatoire et loi de Biot', 'Mésomérie', 'Stabilité des intermédiaires'] },
 
