@@ -21,6 +21,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
   415: { svg: 'la photo : focale', curseur: false, sansCommande: true, n: 1 },
+  410: { svg: 'Oscilloscope', curseur: false, n: 1 },
   342: { svg: 'Télescope de Newton', curseurN: 2 },
   401: { svg: 'Masse de fer dans le comprimé', curseur: false, sansCommande: true, n: 4, fps: 2 },
   397: { svg: 'rhéogramme de la peinture épaissie', curseurN: 0 },
