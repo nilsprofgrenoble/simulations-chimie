@@ -3940,5 +3940,14 @@
  "37:relation:syn-rel-python-rendement": "ANA1673",
  "34:ccm2gt-montage-cuve": "SAPP960",
  "34:dil2gt-montage-verrerie": "SAPP961",
- "34:cet-montage-cellule": "SAPP962"
+ "34:cet-montage-cellule": "SAPP962",
+ "34:bie-sapp-composee.0": "SAPP963",
+ "34:bie-sapp-composee.1": "SAPP964",
+ "37:prevoir:bie-ana-plus-grosse": "ANA1674",
+ "37:prevoir:bie-ana-relire": "ANA1675",
+ "37:prevoir:bie-ana-commune": "ANA1676",
+ "77:plausible:bie-val-somme": "VAL966",
+ "77:plausible:bie-val-decision": "VAL967",
+ "77:plausible:bie-val-ecriture-ok": "VAL968",
+ "36:bie-calcul": "REA343"
 }

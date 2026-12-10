@@ -325,6 +325,7 @@ const SimulationCapteur = paresseux(() => import("./simulations/Capteur"), "Simu
 const SimulationHygro = paresseux(() => import("./simulations/Hygro"), "SimulationHygro");
 const SimulationTor = paresseux(() => import("./simulations/Tor"), "SimulationTor");
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
+const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
 const SimulationAjoutsDoses = paresseux(() => import("./simulations/AjoutsDoses"), "SimulationAjoutsDoses");
 const SimulationChm = paresseux(() => import("./simulations/Chm"), "SimulationChm");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
@@ -608,6 +609,7 @@ const SIMULATIONS = [
   { id:218, label:"Thixotropie : le test 3ITT", niveau:"BTS", icon:"⏱️", color:"#7c3aed", component: SimulationITT3 },
   { id:397, label:"Choisir un épaississant : argile, cellulosique, acrylique, associatif", niveau:"BTS", icon:"🪣", color:"#0f766e", component: SimulationChoisirEpaississant },
   { id:398, label:"Comparer deux méthodes : analyse de variance et test de Fisher", niveau:"BTS", icon:"⚖️", color:"#0369a1", component: SimulationCompMethodes },
+  { id:401, label:"Où se cache mon incertitude ? Budget d’un dosage par étalonnage", niveau:"BTS", icon:"🎯", color:"#c2410c", component: SimulationBudgetIncertitude },
   { id:399, label:"Ajouts dosés à volume variable avec une électrode spécifique", niveau:"BTS", icon:"🦷", color:"#0e7490", component: SimulationAjoutsDoses },
   { id:101, label:"Lasure alkyde : séchage oxydant et peau en pot", niveau:"BTS", icon:"🪵", color:"#7c2d12", component: SimulationLasure },
   { id:102, label:"Nomenclature et groupes caractéristiques : nommer, identifier, dessiner", niveau:"1G", icon:"🧬", color:"#0f766e", component: SimulationNomenclatureOrganique },

@@ -21,6 +21,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
   342: { svg: 'Télescope de Newton', curseurN: 2 },
+  401: { svg: 'Masse de fer dans le comprimé', curseur: false, sansCommande: true, n: 4, fps: 2 },
   397: { svg: 'rhéogramme de la peinture épaissie', curseurN: 0 },
   377: { svg: 'Spectrophotomètre réglé', curseurN: 0 },
   380: { svg: 'Diagramme énergétique', curseur: false, bouton: /Construire le chemin/, n: 18, fps: 4, attente: 300 },
