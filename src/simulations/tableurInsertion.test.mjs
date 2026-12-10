@@ -19,4 +19,9 @@ const e2 = insererSupprimer(e1, 'l', 2, -1);
 assert.deepEqual(e2.c, e0.c);
 const e3 = insererSupprimer(e0, 'c', 0, 1);
 assert.deepEqual(e3.c, { B1: 'x', B2: '1', B3: '2', B4: '=SOMME(B2:B3)' }); assert.deepEqual(e3.m, [[1, 0, 2, 0]]);
+// hauteurs de lignes et colonnes masquées (valeur négative) : elles suivent les insertions / suppressions
+const eh = { c: { A1: 'x' }, h: { 1: 40, 3: -1 }, w: { 2: -1 }, nl: 10, nc: 6 };
+assert.deepEqual(insererSupprimer(eh, 'l', 2, 1).h, { 1: 40, 4: -1 });
+assert.deepEqual(insererSupprimer(eh, 'l', 3, -1).h, { 1: 40 });
+assert.deepEqual(insererSupprimer(eh, 'c', 0, 1).w, { 3: -1 }); assert.deepEqual(insererSupprimer(eh, 'c', 0, 1).h, { 1: 40, 3: -1 });
 console.log('tableurInsertion : tout est juste');

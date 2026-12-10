@@ -382,3 +382,21 @@ summary.tb-ge-sous { cursor: pointer; list-style: revert; padding: 2px 0; }
 .tb-inc-grille > label { min-width: 0; }
 .tb-inc-grille .gr-in, .tb-inc-grille .gr-select { width: 100%; box-sizing: border-box; min-width: 0; }
 @media (max-width: 560px) { .tb-inc-deux { grid-template-columns: 1fr; } }
+
+/* ── lignes et colonnes réductibles jusqu'à être masquées (comme dans Google Sheets) ── */
+.tb-col-masquee { width: 0 !important; min-width: 0 !important; max-width: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; font-size: 0 !important; overflow: hidden !important; }
+.tb-col-masquee > * { display: none !important; }
+.tb-lig-masquee > * { height: 0 !important; padding: 0 !important; border-width: 0 !important; box-shadow: none !important; font-size: 0 !important; line-height: 0 !important; overflow: hidden !important; }
+.tb-lig-masquee > * > * { display: none !important; }
+.tb-lig-fixe > .tb-cel { height: var(--tb-h); }
+.tb-lig-fixe > .tb-cel > span:first-child { max-height: var(--tb-h); overflow: hidden; }
+.tb-lig-fixe > .tb-num { height: var(--tb-h); padding-top: 0; padding-bottom: 0; line-height: 1; overflow: hidden; font-size: min(12.5px, calc(var(--tb-h) * .8)); }
+.tb-poignee-lig { position: absolute; left: 0; bottom: -3px; width: 100%; height: 8px; cursor: row-resize; z-index: 4; touch-action: none; }
+.tb-poignee-lig:hover { background: #93c5fd; }
+@media (pointer: coarse) { .tb-poignee-lig { height: 16px; bottom: -6px; } }
+.tb-demasque { position: absolute; z-index: 5; border: 1px solid #94a3b8; background: #fff; color: #1a7abf; border-radius: 4px; padding: 0 1px; font-size: 8px; line-height: 10px; height: 12px; cursor: pointer; letter-spacing: -1px; }
+.tb-demasque:hover, .tb-demasque:focus-visible { background: #e0f2fe; border-color: #1a7abf; }
+.tb-demasque-d { right: -7px; top: 50%; transform: translateY(-50%); }
+.tb-demasque-g { left: -7px; top: 50%; transform: translateY(-50%); }
+.tb-demasque-h { left: 50%; top: -7px; transform: translateX(-50%); }
+.tb-demasque-b { left: 50%; bottom: -7px; transform: translateX(-50%); }

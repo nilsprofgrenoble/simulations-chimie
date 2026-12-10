@@ -53,7 +53,8 @@ import { reprendreMesuresArduino } from "../passerelleArduino";
 
 const CLE_OUTIL = 'tableur-outil-v1';
 const NB_CELLULES_MAX = 6000, LONG_CELLULE_MAX = 300;
-const LARGEUR_MIN = 40, LARGEUR_MAX = 400;   // largeur totale d'une colonne (pixels, bordures comprises)
+const LARGEUR_MIN = 16, LARGEUR_MAX = 400;   // largeur totale d'une colonne (pixels, bordures comprises) ; en dessous de LARGEUR_MIN en tirant la poignée : la colonne est masquée (valeur -1)
+const HAUTEUR_MIN = 10, HAUTEUR_MAX = 300;   // hauteur d'une ligne (pixels) ; en dessous de HAUTEUR_MIN : la ligne est masquée (valeur -1)
 const TAILLES_CELLULE = [10, 11, 12, 14, 16, 18, 20, 24, 28];   // taille du texte d'une cellule (px ; 14 = normale) : format « ts »
 const vide = () => ({ c: {}, f: {}, nl: 30, nc: 8, cs: 0 });
 
@@ -166,17 +167,39 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   useMoletteZoom(racine, zoom);
   const plage = useMemo(() => etendrePlage(fusions, bornesPlage(ancre, sel)), [fusions, ancre, sel]);
   const largeurs = useMemo(() => etat.w || {}, [etat.w]), gel = !!etat.g;
-  const largeurDe = c => (redim && redim.c === c ? redim.w : Number.isFinite(largeurs[c]) ? Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, largeurs[c])) : null);
-  const finDebord = {};   // par ligne : { de, a } = colonne du texte qui déborde et dernière colonne qu'il recouvre (le quadrillage n'est pas tracé sous le texte)
-  const styleLargeur = c => { const w = largeurDe(c); return w ? { width: w, minWidth: w, maxWidth: w, boxSizing: 'border-box' } : undefined; };
+  const hauteurs = useMemo(() => etat.h || {}, [etat.h]);
+  const [redimL, setRedimL] = useState(null);   // { l, h } pendant le glissement de la poignée d'une ligne
+  const valeurC = c => (redim && redim.c === c ? redim.w : largeurs[c]), valeurL = l => (redimL && redimL.l === l ? redimL.h : hauteurs[l]);
+  const masqueeC = c => Number.isFinite(valeurC(c)) && valeurC(c) < 0, masqueeL = l => Number.isFinite(valeurL(l)) && valeurL(l) < 0;   // colonne / ligne masquée (réduite jusqu'à disparaître)
+  const largeurDe = c => (Number.isFinite(valeurC(c)) && valeurC(c) >= 0 ? Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, valeurC(c))) : null);
+  const hauteurDe = l => (Number.isFinite(valeurL(l)) && valeurL(l) >= 0 ? Math.min(HAUTEUR_MAX, Math.max(HAUTEUR_MIN, valeurL(l))) : null);
+  const lgReelle = c => (masqueeC(c) ? 0 : largeurDe(c) || 100);   // largeur vraiment affichée (0 si masquée)
+  const styleLargeur = c => { const w = largeurDe(c); return w && !masqueeC(c) ? { width: w, minWidth: w, maxWidth: w, boxSizing: 'border-box' } : undefined; };
   const discret = f => (etape ? etape(f) : f());   // action ponctuelle : une étape à part dans « annuler »
   const poserLargeur = (cols, px) => discret(() => setEtat(e => { const w = { ...(e.w || {}) }; for (const c of cols) { if (px) w[c] = px; else delete w[c]; } return { ...e, w }; }));
   const colsSelection = () => Array.from({ length: plage.c2 - plage.c1 + 1 }, (_, i) => plage.c1 + i);
+  const ligsSelection = () => Array.from({ length: plage.l2 - plage.l1 + 1 }, (_, i) => plage.l1 + i);
+  const poserHauteur = (lignes, px) => discret(() => setEtat(e => { const hh = { ...(e.h || {}) }; for (const l of lignes) { if (px) hh[l] = px; else delete hh[l]; } return { ...e, h: Object.keys(hh).length ? hh : undefined }; }));
+  // colonnes / lignes masquées voisines (réaffichées par les petites flèches des en-têtes)
+  const afficherMasquees = (axe, i) => discret(() => setEtat(e => {
+    const cle = axe === 'c' ? 'w' : 'h', tab = { ...(e[cle] || {}) }, masq = k => Number.isFinite(tab[k]) && tab[k] < 0;
+    let a = i, b = i; while (masq(a - 1)) a--; while (masq(b + 1)) b++;
+    for (let k = a; k <= b; k++) delete tab[k];
+    return { ...e, [cle]: Object.keys(tab).length || axe === 'c' ? tab : undefined };
+  }));
+  const demarrerRedimL = (ev, l) => {
+    ev.preventDefault(); ev.stopPropagation();
+    const y0 = ev.clientY, h0 = Math.round(ev.currentTarget.parentElement.getBoundingClientRect().height / zoom.z), lignes = l >= plage.l1 && l <= plage.l2 ? ligsSelection() : [l];
+    let dernier = h0;
+    const bouge = e => { const brut = h0 + (e.clientY - y0) / zoom.z; dernier = brut < HAUTEUR_MIN ? -1 : Math.round(Math.min(HAUTEUR_MAX, brut)); setRedimL({ l, h: dernier }); };
+    const fin = () => { window.removeEventListener('pointermove', bouge); window.removeEventListener('pointerup', fin); setRedimL(null); if (dernier !== h0) poserHauteur(lignes, dernier); };
+    window.addEventListener('pointermove', bouge); window.addEventListener('pointerup', fin);
+  };
   const demarrerRedim = (ev, c) => {
     ev.preventDefault(); ev.stopPropagation();
     const x0 = ev.clientX, w0 = Math.round(ev.currentTarget.parentElement.getBoundingClientRect().width / zoom.z), cols = c >= plage.c1 && c <= plage.c2 ? colsSelection() : [c];
     let dernier = w0;
-    const bouge = e => { dernier = Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, w0 + (e.clientX - x0) / zoom.z))); setRedim({ c, w: dernier }); };
+    const bouge = e => { const brut = w0 + (e.clientX - x0) / zoom.z; dernier = brut < LARGEUR_MIN ? -1 : Math.round(Math.min(LARGEUR_MAX, brut)); setRedim({ c, w: dernier }); };
     const fin = () => { window.removeEventListener('pointermove', bouge); window.removeEventListener('pointerup', fin); setRedim(null); if (dernier !== w0) poserLargeur(cols, dernier); };
     window.addEventListener('pointermove', bouge); window.addEventListener('pointerup', fin);
   };
@@ -203,8 +226,9 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const effacerPlage = () => { maj(e => { for (let l = plage.l1; l <= plage.l2; l++) for (let c = plage.c1; c <= plage.c2; c++) delete e.c[adresse(c, l)]; return e; }); };
 
   // ── déplacement ──
+  const sauter = (i, depuis, max, masquee) => { const sens = i >= depuis ? 1 : -1; let k = Math.max(0, Math.min(max, i)); while (k >= 0 && k <= max && masquee(k)) k += sens; return k < 0 || k > max ? depuis : k; };   // la sélection ne s'arrête pas sur une ligne / colonne masquée
   const aller = (c, l, etendreSel = false) => {
-    const cc = Math.max(0, Math.min(nc - 1, c)), ll = Math.max(0, Math.min(nl - 1, l));
+    const cc = sauter(c, sel.c, nc - 1, masqueeC), ll = sauter(l, sel.l, nl - 1, masqueeL);
     setSel({ c: cc, l: ll }); if (!etendreSel) { setAncre({ c: cc, l: ll }); setPlus(p => (p.length ? [] : p)); }
   };
   const fusionnerSel = () => {
@@ -520,6 +544,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     racine.current?.focus();
   };
   const basculer = cle => { const actif = !!formatActif(cle); appliquer(o => { if (actif) delete o[cle]; else o[cle] = 1; return o; }); };
+  const modeDebordement = mode => appliquer(o => { delete o.r; delete o.t; if (mode === 'renvoi') o.r = 1; if (mode === 'tronque') o.t = 1; return o; });
   const fixer = (cle, valeur) => appliquer(o => { if (valeur === null || valeur === undefined) delete o[cle]; else o[cle] = valeur; return o; });
   const bordures = mode => appliquer((o, c, l) => {
     let bd = o.bd || '';
@@ -881,9 +906,10 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       for (const z of mx) if (z[0] <= dc && z[1] <= dl) { dc = Math.max(dc, z[2]); dl = Math.max(dl, z[3]); }
       let t = '<table class="imp-feuille"><tbody>';
       for (let l = 0; l <= dl; l++) {
-        t += '<tr>';
+        if (x.h?.[l] < 0) continue;
+        t += '<tr' + (x.h?.[l] > 0 ? ` style="height:${Math.round(x.h[l] * 0.75)}pt"` : '') + '>';
         for (let c = 0; c <= dc; c++) {
-          if (estCouverte(mx, c, l)) continue;
+          if (estCouverte(mx, c, l) || x.w?.[c] < 0) continue;
           const zf = fusionDe(mx, c, l), sp = zf ? spans(zf) : null;
           const a = adresse(c, l), r = rx[a], fo0 = fmt[a] || {};
           const fo = zf ? { ...fo0, bd: [...new Set([...(fo0.bd || '').split('').filter(k => k === 'h' || k === 'g'), ...(fmt[adresse(c, zf[3])]?.bd?.includes('b') || fo0.bd?.includes('b') ? ['b'] : []), ...(fmt[adresse(zf[2], l)]?.bd?.includes('d') || fo0.bd?.includes('d') ? ['d'] : [])])].join('') } : fo0;
@@ -892,8 +918,8 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           if (fo.bd) [...fo.bd].forEach(k => BORD[k] && st.push(`border-${BORD[k]}:1.5px solid #0f172a`));
           const al = r?.e ? 'right' : fo.al ? { g: 'left', c: 'center', d: 'right' }[fo.al] : typeof r?.v === 'number' ? 'right' : 'left';
           st.push(`text-align:${al}`);
-          if (fo.b) st.push('font-weight:700'); if (fo.ts) st.push(`font-size:${Math.round(fo.ts * 0.75 * 10) / 10}pt`); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`); if (fo.r) st.push('white-space:normal', 'overflow-wrap:anywhere');
-          const lg = Number.isFinite(x.w?.[c]) ? Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, x.w[c]))) : null;   // largeur de colonne réglée dans la feuille
+          if (fo.b) st.push('font-weight:700'); if (fo.ts) st.push(`font-size:${Math.round(fo.ts * 0.75 * 10) / 10}pt`); if (fo.i) st.push('font-style:italic'); if (fo.u) st.push('text-decoration:underline'); if (fo.fg) st.push(`color:${fo.fg}`); if (fo.r) st.push('white-space:normal', 'overflow-wrap:anywhere'); else if (fo.t) st.push('overflow:hidden', 'max-width:' + (x.w?.[c] > 0 ? x.w[c] : 100) + 'px');
+          const lg = Number.isFinite(x.w?.[c]) && x.w[c] >= 0 ? Math.round(Math.min(LARGEUR_MAX, Math.max(LARGEUR_MIN, x.w[c]))) : null;   // largeur de colonne réglée dans la feuille
           if (lg && !zf) st.push(`width:${lg}px`, `min-width:${lg}px`, `max-width:${lg}px`, 'overflow:hidden', 'text-overflow:ellipsis');
           t += `<td${sp ? ` colspan="${sp.colSpan}" rowspan="${sp.rowSpan}"` : ''} style="${st.join(';')}">${echapper(texteDe(a, r, cel, fmt))}</td>`;
         }
@@ -979,11 +1005,37 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           {[0, 2, 3, 4, 5, 6].map(n => <Item key={n} t={n === 0 ? 'Automatique' : `${n} chiffres significatifs`} coche={cs === n} onClick={() => setEtat(e => ({ ...e, cs: n }))}/>)}
           <Titre t="Largeur des colonnes sélectionnées"/>
           {[['Étroite', 60], ['Normale', 0], ['Large', 160], ['Très large', 240]].map(([t, v]) => <Item key={t} ic="↔" t={t} onClick={() => poserLargeur(colsSelection(), v)}/>)}
+          <Item ic="◂▸" t="Masquer ces colonnes" onClick={() => poserLargeur(colsSelection(), -1)}/>
+          <Titre t="Hauteur des lignes sélectionnées"/>
+          {[['Basse', 18], ['Normale', 0], ['Haute', 44], ['Très haute', 72]].map(([t, v]) => <Item key={t} ic="↕" t={t} onClick={() => poserHauteur(ligsSelection(), v)}/>)}
+          <Item ic="▴▾" t="Masquer ces lignes" onClick={() => poserHauteur(ligsSelection(), -1)}/>
         </Menu>
         {(plein || docOnglet) && <><Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt><Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt></>}
         <input ref={fichierRef} type="file" accept={EXTENSIONS} hidden aria-label="Choisir un fichier Excel, LibreOffice ou CSV" onChange={ev => { const x = ev.target.files && ev.target.files[0]; ev.target.value = ''; importer(x); }}/>
       </div>
   );
+  // Débordement du texte : un texte plus long que sa cellule passe sur les cellules vides voisines (à droite s'il est aligné à gauche,
+  // à gauche s'il est aligné à droite, des deux côtés s'il est centré). Pas de débordement pour un nombre, un renvoi à la ligne ou l'option « Tronquer ».
+  const debords = { cases: {}, lignes: {} };
+  for (let l = 0; l < nl; l++) for (let c = 0; c < nc; c++) {
+    const a = adresse(c, l), r = res[a], fo = formats[a];
+    if (!r || r.e || typeof r.v === 'number' || (fo && (fo.r || fo.t)) || masqueeC(c) || masqueeL(l) || fusionDe(fusions, c, l) || estCouverte(fusions, c, l)) continue;
+    if (edit && edit.c === c && edit.l === l && edit.source === 'cellule') continue;
+    const t = texteDe(a, r); if (t === '') continue;
+    const propre = lgReelle(c), besoin = t.length * 7.8 * ((fo && fo.ts) || 14) / 14 + 12, manque = besoin - propre;
+    if (manque <= 0) continue;
+    const libre = k => !estCouverte(fusions, k, l) && !fusionDe(fusions, k, l) && !cells[adresse(k, l)] && !formats[adresse(k, l)]?.bg;
+    const al = (fo && fo.al) || 'g';
+    const aller_ = (sens, voulu) => { let k = c, cumul = 0; while (cumul < voulu && k + sens >= 0 && k + sens < nc && libre(k + sens)) { k += sens; cumul += lgReelle(k); } return { k, cumul }; };
+    let droite = { k: c, cumul: 0 }, gauche = { k: c, cumul: 0 };
+    if (al === 'g') droite = aller_(1, manque);
+    else if (al === 'd') gauche = aller_(-1, manque);
+    else { gauche = aller_(-1, manque / 2); droite = aller_(1, manque - gauche.cumul); if (droite.cumul < manque - gauche.cumul) gauche = aller_(-1, manque - droite.cumul); }
+    if (gauche.k === c && droite.k === c) continue;
+    debords.cases[`${c},${l}`] = { g: gauche.cumul, d: droite.cumul, al: { g: 'left', c: 'center', d: 'right' }[al] };
+    (debords.lignes[l] = debords.lignes[l] || []).push({ de: gauche.k, a: droite.k });
+  }
+
   return (
     <div className={'gr-racine tb-racine' + (plein ? ' tb-plein' + (sansOutils ? ' tb-sansoutils' : '') : '')} style={{ ...cardStyle, textAlign: 'left' }}>
       <div className="mo-entete">{entete}</div>
@@ -997,7 +1049,12 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           {TAILLES_CELLULE.map(n => <option key={n} value={n}>{n}</option>)}</select>
         <span className="tb-sep"/>
         {[['g', 'Aligner à gauche'], ['c', 'Centrer'], ['d', 'Aligner à droite']].map(([k, t]) => <Bt key={k} titre={t} on={() => fixer('al', formatActif('al') === k ? null : k)} actif={formatActif('al') === k}><IcAlign k={k}/></Bt>)}
-        <Bt titre="Retour à la ligne : le texte long passe sur plusieurs lignes" on={() => basculer('r')} actif={!!formatActif('r')}><IcRetour/></Bt>
+        <Deroulant etiquette={<IcRetour/>} titre="Texte trop long pour la cellule : dépasser, renvoyer à la ligne ou tronquer">
+          <div className="tb-liste">
+            {[['depasse', 'Dépasser', 'le texte déborde sur les cellules vides voisines'], ['renvoi', 'Renvoyer à la ligne', 'le texte passe sur plusieurs lignes'], ['tronque', 'Tronquer', 'le texte est coupé au bord de la cellule']].map(([k, t, d]) =>
+              <button type="button" key={k} onClick={() => modeDebordement(k)} title={d}>{(formatActif('r') ? 'renvoi' : formatActif('t') ? 'tronque' : 'depasse') === k ? '✓ ' : '\u2003'}{t}</button>)}
+          </div>
+        </Deroulant>
         <Bt titre={fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2) ? 'Séparer les cellules fusionnées' : 'Fusionner les cellules sélectionnées'} on={fusionnerSel} actif={fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2)}><IcFusion separer={fusions.some(z => z[0] === plage.c1 && z[1] === plage.l1 && z[2] === plage.c2 && z[3] === plage.l2)}/></Bt>
         <span className="tb-sep"/>
         <Deroulant etiquette={<IcTexte couleur={formatActif('fg') || '#0f172a'}/>} titre="Couleur du texte">
@@ -1040,7 +1097,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <p><strong>Clic droit</strong> sur une cellule : couper, copier, coller, collage spécial, insérer ou supprimer des lignes et des colonnes (autant que la sélection en compte ; les formules suivent). Raccourcis : Ctrl+Alt+= insère des lignes, Ctrl+Alt+− les supprime, Ctrl+E centre, Ctrl+Maj+L / Ctrl+Maj+R alignent à gauche / à droite, Ctrl+Espace sélectionne la colonne, Maj+Espace la ligne.</p>
         <p><strong>Hypothèses du calcul</strong> : −2^2 vaut −4 (priorités des mathématiques, pas celles d’Excel) ; une cellule vide compte pour 0 dans <code>=A1+1</code> mais est ignorée par <code>SOMME</code>, <code>MOYENNE</code>… ; <code>ECARTYPE</code> est l’écart-type expérimental (diviseur n−1) et <code>ECARTYPEP</code> celui d’une population (diviseur n) ; <code>PENTE</code>, <code>ORDONNEE</code> et <code>COEFDETERM</code> sont des moindres carrés ordinaires, sans pondération ; angles en radians ; <code>LOG</code> décimal, <code>LN</code> népérien.</p>
         <p><strong>Chiffres significatifs</strong> : les nombres que vous saisissez s’affichent tels que vous les avez écrits (0,050 reste 0,050) ; le menu « Affichage » impose un nombre de chiffres significatifs aux résultats et aux nombres saisis, sans toucher aux calculs, qui gardent toute la précision. Ce n’est pas un arrondi du résultat : c’est à vous de choisir le nombre de chiffres significatifs adapté à l’incertitude.</p>
-        <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, retour à la ligne (↵), fusion de cellules (⊞ : sélectionnez plusieurs cellules voisines ; recliquez pour séparer ; seul le contenu de la première cellule est gardé), couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
+        <p><strong>Mise en forme</strong> : sélectionnez des cellules puis utilisez la barre au-dessus de la feuille : gras (Ctrl+B), italique (Ctrl+I), souligné (Ctrl+U), alignement, texte trop long (menu ↵ : dépasser sur les cellules vides voisines, renvoyer à la ligne ou tronquer), fusion de cellules (⊞ : sélectionnez plusieurs cellules voisines ; recliquez pour séparer ; seul le contenu de la première cellule est gardé), couleur du texte et du fond, bordures, nombre de décimales affichées. « Mettre en tableau » trace les bordures et met la première ligne en valeur. Les colonnes et les lignes se redimensionnent en tirant le trait de leur en-tête ; en tirant jusqu'au bout, elles sont masquées (de petites flèches dans l'en-tête permettent de les réafficher). La mise en forme ne change jamais les valeurs ni les calculs. Elle suit les cellules quand vous recopiez ou copiez-collez dans la feuille, mais pas vers un autre logiciel.</p>
         <p><strong>Compte rendu</strong> : dans un TP qui prévoit un compte rendu, le bouton « Ajouter au compte rendu » de la barre y place la zone sélectionnée ou le graphique sélectionné. Hors TP, il n’apparaît qu’après avoir choisi un compte rendu (menu « Fichier › Envoyer vers un compte rendu… »). Limite : 60 lignes × 12 colonnes.</p>
         <p><strong>Graphique</strong> : sélectionnez vos colonnes (les noms des grandeurs en première ligne, par exemple « C (mmol/L) ») puis bouton « Graphique ». Pour des colonnes qui ne se touchent pas, cliquez sur la lettre de la première colonne puis, en gardant la touche Ctrl enfoncée, sur celles des autres (la première sert d’abscisse). Le graphique se pose sur la feuille : déplacez-le, agrandissez-le par ses poignées ; double-clic pour le modifier. L’onglet « Modéliser » de l’éditeur ajuste des modèles (droites, exponentielles…) et donne l’intersection de deux droites (dosage conductimétrique).</p>
         <p><strong>Tout sur un écran</strong> (ordinateur) : quand vous modifiez un graphique, il s’affiche en grand à côté du tableau, avec ses réglages dessous (« Graphique à côté du tableau » ; « Sur la feuille » pour le laisser posé). Le Plein écran donne encore plus de place. Dans « 3 · Modèle », limitez le modèle à une partie des points (début, fin) ; « Écarts au modèle » trace les <strong>résidus</strong>. <strong>Barres d’incertitude</strong> : dans « 1 · Données », choisissez la colonne des incertitudes de la première grandeur.</p>
@@ -1130,9 +1187,11 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
           <div className="tb-ctx-sep"/>
           {it(`Insérer ${sL} au-dessus`, () => insSup('l', 'avant'), 'Ctrl+Alt+=')}{it(`Insérer ${sL} en dessous`, () => insSup('l', 'apres'))}
           {it(`Supprimer la ligne ${lignesTxt}`.replace('la ligne', nL > 1 ? 'les lignes' : 'la ligne'), () => insSup('l', 'suppr'), 'Ctrl+Alt+−')}
+          {it(`Masquer la ligne ${lignesTxt}`.replace('la ligne', nL > 1 ? 'les lignes' : 'la ligne'), () => { setMenuCtx(null); poserHauteur(ligsSelection(), -1); })}
           <div className="tb-ctx-sep"/>
           {it(`Insérer ${sC} à gauche`, () => insSup('c', 'avant'))}{it(`Insérer ${sC} à droite`, () => insSup('c', 'apres'))}
           {it(`Supprimer la colonne ${colsTxt}`.replace('la colonne', nC > 1 ? 'les colonnes' : 'la colonne'), () => insSup('c', 'suppr'))}
+          {it(`Masquer la colonne ${colsTxt}`.replace('la colonne', nC > 1 ? 'les colonnes' : 'la colonne'), () => { setMenuCtx(null); poserLargeur(colsSelection(), -1); })}
           <div className="tb-ctx-sep"/>
           {it('Effacer le contenu', () => { setMenuCtx(null); effacerPlage(); }, 'Suppr')}
         </div>;
@@ -1140,7 +1199,11 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       <div className={'tb-zone' + (gel ? ' tb-gel' : '') + (gEdite || panneau ? ' tb-decale' : '') + (docke ? ' tb-decale-analyse' : '')} ref={racine} style={larg ? { '--lat-w': `${larg}px` } : undefined} tabIndex={0} role="grid" aria-label="Feuille de calcul" aria-rowcount={nl} aria-colcount={nc}
         onDragOver={ev => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) ev.preventDefault(); }}
         onDrop={ev => { const x = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (x) { ev.preventDefault(); importer(x); } }}
-        onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onContextMenu={ev => { if (edit || ev.target.closest('.tb-objets') || !ev.target.closest('td, th')) return; ev.preventDefault(); const td = ev.target.closest('td[data-tc]'); if (td) { const c = Number(td.dataset.tc), l = Number(td.dataset.tl); if (!(c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2)) { setAncre({ c, l }); setSel({ c, l }); } } setMenuCtx({ x: ev.clientX, y: ev.clientY }); }} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
+        onKeyDown={surClavier} onCopy={copier} onCut={couper} onPaste={coller} onContextMenu={ev => { if (edit || ev.target.closest('.tb-objets') || !ev.target.closest('td, th')) return; ev.preventDefault(); const td = ev.target.closest('td[data-tc]'); if (td) { const c = Number(td.dataset.tc), l = Number(td.dataset.tl); if (!(c >= plage.c1 && c <= plage.c2 && l >= plage.l1 && l <= plage.l2)) { setAncre({ c, l }); setSel({ c, l }); } }
+          else { const hc = ev.target.closest('th[data-tcol]'), hl = ev.target.closest('th[data-tlig]');   // clic droit sur un en-tête : la colonne (ou la ligne) est sélectionnée en entier
+            if (hc) { const c = Number(hc.dataset.tcol); if (!(c >= plage.c1 && c <= plage.c2 && plage.l1 === 0 && plage.l2 === nl - 1)) { setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); } }
+            else if (hl) { const l = Number(hl.dataset.tlig); if (!(l >= plage.l1 && l <= plage.l2 && plage.c1 === 0 && plage.c2 === nc - 1)) { setAncre({ c: 0, l }); setSel({ c: nc - 1, l }); } } }
+          setMenuCtx({ x: ev.clientX, y: ev.clientY }); }} onDoubleClick={() => { if (!edit) commencer(sel.c, sel.l, brut(sel.c, sel.l)); }}>
         <div className={'tb-objets' + (enChoix ? ' tb-objets-transparents' : '')} style={zoom.z !== 1 ? { zoom: zoom.z } : undefined}>
           {graphiques.map((g, k) => docke && g.id === gEdite.id ? <div key={g.id} className="tb-graph-fantome" style={{ left: g.x, top: g.y, width: g.w, height: g.h }} aria-hidden="true">Graphique affiché à droite</div> : <ObjetGraphique key={g.id} g={g} calc={calcs[g.id]} z={zoom.z} gid={100 + k} choisi={selG === g.id} edite={edG === g.id} bornes={edG === g.id && !!bornesG} poignees={poigneesDe(g)}
             onChoisir={() => { setSelG(g.id); if (edG && edG !== g.id) { setEdG(g.id); setChoixG(null); setBornesG(null); } }} onGeo={geo => majG(g.id, geo)}
@@ -1149,12 +1212,15 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
         <table className="tb-table" style={zoom.z !== 1 ? { zoom: zoom.z } : undefined}>
           <thead><tr>
             <th className="tb-coin" onClick={() => { setAncre({ c: 0, l: 0 }); setSel({ c: nc - 1, l: nl - 1 }); }} title="Tout sélectionner"/>
-            {Array.from({ length: nc }, (_, c) => <th key={c} className={'tb-entete' + ((c >= plage.c1 && c <= plage.c2) || plus.some(z => c >= z.c1 && c <= z.c2) ? ' tb-entete-sel' : '')} style={styleLargeur(c)} onClick={ev => { if (ev.shiftKey) setSel({ c, l: nl - 1 }); else { if (ev.ctrlKey || ev.metaKey) setPlus(p => [...p, plage]); else if (plus.length) setPlus([]); setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); } }} title="Cliquer pour sélectionner la colonne (Ctrl + clic : en ajouter d’autres)">{nomColonne(c)}{rolesCol[c] && <span className="tb-role" style={{ background: rolesCol[c].couleur }} data-role-col={rolesCol[c].t}>{rolesCol[c].t}</span>}
+            {Array.from({ length: nc }, (_, c) => <th key={c} data-tcol={c} className={'tb-entete' + ((c >= plage.c1 && c <= plage.c2) || plus.some(z => c >= z.c1 && c <= z.c2) ? ' tb-entete-sel' : '') + (masqueeC(c) ? ' tb-col-masquee' : '')} style={styleLargeur(c)} onClick={ev => { if (ev.shiftKey) setSel({ c, l: nl - 1 }); else { if (ev.ctrlKey || ev.metaKey) setPlus(p => [...p, plage]); else if (plus.length) setPlus([]); setAncre({ c, l: 0 }); setSel({ c, l: nl - 1 }); } }} title="Cliquer pour sélectionner la colonne (Ctrl + clic : en ajouter d’autres)">{nomColonne(c)}{!masqueeC(c) && c + 1 < nc && masqueeC(c + 1) && <button type="button" className="tb-demasque tb-demasque-d" onClick={ev => { ev.stopPropagation(); afficherMasquees('c', c + 1); }} onMouseDown={ev => ev.stopPropagation()} title="Afficher les colonnes masquées" aria-label="Afficher les colonnes masquées à droite">◂▸</button>}{!masqueeC(c) && c > 0 && masqueeC(c - 1) && <button type="button" className="tb-demasque tb-demasque-g" onClick={ev => { ev.stopPropagation(); afficherMasquees('c', c - 1); }} onMouseDown={ev => ev.stopPropagation()} title="Afficher les colonnes masquées" aria-label="Afficher les colonnes masquées à gauche">◂▸</button>}{rolesCol[c] && <span className="tb-role" style={{ background: rolesCol[c].couleur }} data-role-col={rolesCol[c].t}>{rolesCol[c].t}</span>}
               <span className="tb-poignee-col" onPointerDown={ev => demarrerRedim(ev, c)} onClick={ev => ev.stopPropagation()} onDoubleClick={ev => { ev.stopPropagation(); poserLargeur([c], 0); }} role="separator" aria-label={`Largeur de la colonne ${nomColonne(c)}`} title="Tirer pour changer la largeur (double-clic : largeur normale)"/></th>)}
           </tr></thead>
           <tbody>
-            {Array.from({ length: nl }, (_, l) => <tr key={l}>
-              <th className={'tb-entete tb-num' + (l >= plage.l1 && l <= plage.l2 ? ' tb-entete-sel' : '')} onClick={() => { setAncre({ c: 0, l }); setSel({ c: nc - 1, l }); }}>{l + 1}</th>
+            {Array.from({ length: nl }, (_, l) => <tr key={l} className={masqueeL(l) ? 'tb-lig-masquee' : hauteurDe(l) ? 'tb-lig-fixe' : undefined} style={hauteurDe(l) && !masqueeL(l) ? { '--tb-h': hauteurDe(l) + 'px' } : undefined}>
+              <th data-tlig={l} className={'tb-entete tb-num' + (l >= plage.l1 && l <= plage.l2 ? ' tb-entete-sel' : '')} onClick={() => { setAncre({ c: 0, l }); setSel({ c: nc - 1, l }); }}>{l + 1}
+                {!masqueeL(l) && l + 1 < nl && masqueeL(l + 1) && <button type="button" className="tb-demasque tb-demasque-b" onClick={ev => { ev.stopPropagation(); afficherMasquees('l', l + 1); }} onMouseDown={ev => ev.stopPropagation()} title="Afficher les lignes masquées" aria-label="Afficher les lignes masquées en dessous">▴▾</button>}
+                {!masqueeL(l) && l > 0 && masqueeL(l - 1) && <button type="button" className="tb-demasque tb-demasque-h" onClick={ev => { ev.stopPropagation(); afficherMasquees('l', l - 1); }} onMouseDown={ev => ev.stopPropagation()} title="Afficher les lignes masquées" aria-label="Afficher les lignes masquées au-dessus">▴▾</button>}
+                <span className="tb-poignee-lig" onPointerDown={ev => demarrerRedimL(ev, l)} onClick={ev => ev.stopPropagation()} onDoubleClick={ev => { ev.stopPropagation(); poserHauteur([l], 0); }} role="separator" aria-label={`Hauteur de la ligne ${l + 1}`} title="Tirer pour changer la hauteur, jusqu'à masquer la ligne (double-clic : hauteur normale)"/></th>
               {Array.from({ length: nc }, (_, c) => {
                 if (estCouverte(fusions, c, l)) return null;
                 const zf = fusionDe(fusions, c, l), sp = zf ? spans(zf) : null;
@@ -1168,19 +1234,11 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
                 // un trait commun à deux cellules voisines n'est dessiné qu'une fois (sinon il paraît deux fois plus épais)
                 const bdVu = fo?.bd ? [...fo.bd].filter(k => !(k === 'h' && l > 0 && formats[adresse(c, l - 1)]?.bd?.includes('b')) && !(k === 'g' && c > 0 && formats[adresse(c - 1, l)]?.bd?.includes('d'))).join('') : '';
                 const styleTd = { ...(fo ? { background: fo.bg, boxShadow: ombre(bdVu) } : null), ...(zf ? { minWidth: 0, maxWidth: 'none', width: 'auto' } : styleLargeur(c)), ...(ci ? { '--refc': ci.couleur } : null) };
-                // le texte d'une cellule déborde sur les cellules vides à sa droite (comme dans un tableur classique) ; il est coupé devant la première cellule remplie
-                let debord = 0;
-                if (!zf && !enEdition && r && !r.e && typeof r.v !== 'number' && !(fo && fo.r) && (!fo || !fo.al || fo.al === 'g') && texteDe(a, r) !== '') {
-                  for (let k = c + 1; k < nc && !estCouverte(fusions, k, l) && !fusionDe(fusions, k, l) && !cells[adresse(k, l)] && !formats[adresse(k, l)]?.bg; k++) debord += largeurDe(k) || 100;
-                }
-                if (debord > 0) {   // largeur estimée du texte : les colonnes qu'il recouvre vraiment perdent leur trait vertical
-                  const besoin = texteDe(a, r).length * 7.8 + 12, propre = largeurDe(c) || 100;
-                  if (besoin > propre) { let k = c, cumul = propre; while (cumul < besoin && k + 1 < nc && cumul < propre + debord) { k++; cumul += largeurDe(k) || 100; } finDebord[l] = { de: c, a: k }; }
-                }
-                const sousDebord = finDebord[l] && c >= finDebord[l].de && c < finDebord[l].a;   // quadrillage vertical masqué sous le texte qui déborde
-                const styleDebord = debord > 0 ? { width: (largeurDe(c) || 100) + debord - 12, pointerEvents: 'none' } : null;
-                const styleSpan = styleDebord && !(fo && !r?.e) ? styleDebord : fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontSize: fo.ts || undefined, lineHeight: fo.ts ? 1.25 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : null), ...styleDebord } : undefined;
-                return <td key={c} role="gridcell" data-tc={c} data-tl={l} {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(debord > 0 ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
+                const deb = debords.cases[`${c},${l}`];   // texte qui dépasse de sa cellule sur les cellules vides voisines (comme un tableur classique)
+                const sousDebord = debords.lignes[l] && debords.lignes[l].some(z => c >= z.de && c < z.a);   // quadrillage vertical masqué sous le texte qui dépasse
+                const styleDebord = deb ? { marginLeft: -deb.g, width: lgReelle(c) + deb.g + deb.d - 12, textAlign: deb.al, pointerEvents: 'none' } : null;
+                const styleSpan = styleDebord && !(fo && !r?.e) ? styleDebord : fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontSize: fo.ts || undefined, lineHeight: fo.ts ? 1.25 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : fo.t ? { textOverflow: 'clip' } : null), ...styleDebord } : undefined;
+                return <td key={c} role="gridcell" data-tc={c} data-tl={l} {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(deb ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes + (masqueeC(c) ? ' tb-col-masquee' : '')} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
                   {enEdition
                     ? <ChampColore inputRef={editRef} classe="tb-saisie" cadre="tb-cc-cel" texte={edit.texte} refs={refs} value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}

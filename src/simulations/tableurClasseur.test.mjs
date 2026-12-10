@@ -43,4 +43,7 @@ ok(f.o[id1].c.C3 === 'moi' && f.o[id2].c.A9 === 'lui' && f.ordre.length === 2, '
 {
   const x = K.ecrireVue(cl, id1, { ...K.vueDe(cl, id1), w: { 1: 160 }, g: 1 });
   ok(K.vueDe(x, id1).w[1] === 160 && K.vueDe(x, id1).g === 1 && K.vueDe(x, id2).w === undefined, 'largeurs de colonnes et 1re ligne figée : gardées par onglet'); }
+{
+  const x = K.ecrireVue(cl, id1, { ...K.vueDe(cl, id1), h: { 2: 60, 4: -1 }, w: { 1: -1 } });
+  ok(K.vueDe(x, id1).h[2] === 60 && K.vueDe(x, id1).h[4] === -1 && K.vueDe(x, id1).w[1] === -1 && K.vueDe(x, id2).h === undefined, 'hauteurs de lignes et colonnes / lignes masquées : gardées par onglet'); }
 console.log(`tableurClasseur : ${n} vérifications réussies`);

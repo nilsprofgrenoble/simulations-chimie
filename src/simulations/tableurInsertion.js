@@ -31,7 +31,7 @@ export function decalerFormule(f, axe, pos, n) {
   }));
 }
 
-// etat : { c, f, m, w, gx, nl, nc } ; axe 'l' (lignes) ou 'c' (colonnes) ; n > 0 : insérer n avant pos ; n < 0 : supprimer -n à partir de pos
+// etat : { c, f, m, w, h, gx, nl, nc }  (w : largeurs de colonnes, h : hauteurs de lignes ; une valeur négative = colonne / ligne masquée) ; axe 'l' (lignes) ou 'c' (colonnes) ; n > 0 : insérer n avant pos ; n < 0 : supprimer -n à partir de pos
 export function insererSupprimer(etat, axe, pos, n) {
   const e = { ...etat }, k = axe === 'l' ? 'l' : 'c';
   const deplacer = obj => {
@@ -55,6 +55,7 @@ export function insererSupprimer(etat, axe, pos, n) {
     return (z.c1 === z.c2 && z.l1 === z.l2) ? null : [z.c1, z.l1, z.c2, z.l2];
   }).filter(Boolean);
   if (axe === 'c' && etat.w) { const w = {}; for (const [c, v] of Object.entries(etat.w)) { const nv = bouge(Number(c), pos, n); if (nv !== null && nv < COLONNES_MAX) w[nv] = v; } e.w = w; }
+  if (axe === 'l' && etat.h) { const h = {}; for (const [l, v] of Object.entries(etat.h)) { const nv = bouge(Number(l), pos, n); if (nv !== null && nv < LIGNES_MAX) h[nv] = v; } e.h = Object.keys(h).length ? h : undefined; }
   if (etat.gx) e.gx = etat.gx.map(g => {
     const ref = p => { if (!p) return p; const r = decalerFormule('=' + p, axe, pos, n).slice(1); return r.includes('#REF!') ? '' : r; };
     return { ...g, px: ref(g.px), s: (g.s || []).map(s => ({ ...s, p: ref(s.p) })).filter(s => s.p) };
