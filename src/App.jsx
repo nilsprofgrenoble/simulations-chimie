@@ -928,7 +928,7 @@ function construireMenus() {
       rubrique = c.rubrique || rubrique;
       if (c.sousRubrique && c.sousRubrique !== sousRubrique) groupes.push({ sousEntete: c.sousRubrique, sims: [] });   // intertitre léger sous la rubrique
       sousRubrique = c.sousRubrique || sousRubrique;
-      { const visibles = c.sims.filter(id => !SIMS_HORS_MENU.has(id)), plus = c.simsAudela || [], versFiche = ids => ids.map(id => SIMULATIONS.find(s => s.id === id)).filter(Boolean).map(fiche), sims = versFiche(visibles.filter(id => !plus.includes(id))), plusLoin = versFiche(visibles.filter(id => plus.includes(id))); if (sims.length || plusLoin.length) groupes.push({ label: c.label, chap: c.id, sims, plusLoin, jeux: c.jeux || [] }); }
+      { const visibles = c.sims.filter(id => !SIMS_HORS_MENU.has(id)), plus = c.simsAudela || [], versFiche = ids => ids.map(id => SIMULATIONS.find(s => s.id === id)).filter(Boolean).map(fiche), sims = versFiche(visibles.filter(id => !plus.includes(id))), plusLoin = versFiche(visibles.filter(id => plus.includes(id))); if (sims.length || plusLoin.length || !c.sims.length) groupes.push({ label: c.label, chap: c.id, sims, plusLoin, jeux: c.jeux || [] }); }   // un chapitre sans simulation (banque d'exercices) garde son lien vers sa page
     });
     // Parties du programme pas encore couvertes : section repliée « Pas encore couvert », en grisé (estimation, voir couverture.js)
     const reste = resteDuNiveau(m.key);

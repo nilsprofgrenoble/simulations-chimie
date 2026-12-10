@@ -185,10 +185,37 @@ export const VERRERIE = {
     contour: 'M6 4 L94 4 L82 96 L18 96 Z', sol: 'M6 4 L94 4 L82 96 L18 96 Z', rdef: '#a8a29e' },
   tubeCoude: { cat: 'accessoires', hauteur: 120, nom: 'Tube coudé', ratio: 1,
     contour: 'M44 100 L44 22 Q44 4 62 4 L100 4 M56 100 L56 24 Q56 16 64 16 L100 16' },
+  // ── pièces des exercices de montage BTS (bain de glace, tube de garde, allonge à vide, chauffe-ballon agitant, colonne de chromatographie) ──
+  bainGlace: { cat: 'recipients', hauteur: 80, nom: 'Bain eau-glace (cristallisoir)', ratio: 2,
+    contour: 'M2 10 L6 12 L6 88 Q6 96 14 96 L86 96 Q94 96 94 88 L94 12 L98 10',
+    deco: [['M6 30 L94 30 L94 88 Q94 96 86 96 L14 96 Q6 96 6 88 Z', '#7dd3fc', 0.32], ['M6 29.4 L94 29.4 L94 31.4 L6 31.4 Z', '#38bdf8', 0.55, 1],
+      ['M8.5 22 L14 20.5 L15 33 L9.5 34.5 Z M9 40 L14.5 38.5 L15.5 50 L10 51.5 Z M16 24.5 L21 23.5 L21.5 33.5 L16.5 34.5 Z M79 20.5 L84.5 22 L83.5 34.5 L78 33 Z M85 38.5 L90.5 40 L90 51.5 L84.5 50 Z M79 23.5 L84 24.5 L83.5 34.5 L78.5 33.5 Z', '#f0f9ff', 0.95, 1]],
+    traits: 'M8.5 22 L14 20.5 L15 33 L9.5 34.5 Z M9 40 L14.5 38.5 L15.5 50 L10 51.5 Z M16 24.5 L21 23.5 L21.5 33.5 L16.5 34.5 Z M79 20.5 L84.5 22 L83.5 34.5 L78 33 Z M85 38.5 L90.5 40 L90 51.5 L84.5 50 Z' },
+  tubeGarde: { cat: 'accessoires', hauteur: 90, nom: 'Tube de garde (chlorure de calcium)', ratio: 0.38,
+    contour: 'M44 100 L44 66 Q44 63 39 62 L27 59.5 Q22 58.5 22 53 L22 27 Q22 21.5 27 20.5 L40 17.5 Q45 16.5 45 13 L45 0 M56 100 L56 66 Q56 63 61 62 L73 59.5 Q78 58.5 78 53 L78 27 Q78 21.5 73 20.5 L60 17.5 Q55 16.5 55 13 L55 0',
+    verre: 'M45 0 L55 0 L55 13 Q55 16.5 60 17.5 L73 20.5 Q78 21.5 78 27 L78 53 Q78 58.5 73 59.5 L61 62 Q56 63 56 66 L56 100 L44 100 L44 66 Q44 63 39 62 L27 59.5 Q22 58.5 22 53 L22 27 Q22 21.5 27 20.5 L40 17.5 Q45 16.5 45 13 Z',
+    deco: [['M24 23 L76 23 L76 29 L24 29 Z M24 51 L76 51 L76 57 L24 57 Z', '#ffffff', 0.95, 1],
+      ['M24 29 L76 29 L76 51 L24 51 Z', '#e7e5e4', 0.9, 1],
+      ['M31 33 m-4 0 a4 2.4 0 1 0 8 0 a4 2.4 0 1 0 -8 0 M50 32 m-5 0 a5 2.6 0 1 0 10 0 a5 2.6 0 1 0 -10 0 M68 34 m-4 0 a4 2.4 0 1 0 8 0 a4 2.4 0 1 0 -8 0 M40 40 m-5 0 a5 2.6 0 1 0 10 0 a5 2.6 0 1 0 -10 0 M60 41 m-5 0 a5 2.6 0 1 0 10 0 a5 2.6 0 1 0 -10 0 M30 47 m-4 0 a4 2.4 0 1 0 8 0 a4 2.4 0 1 0 -8 0 M50 48 m-5 0 a5 2.6 0 1 0 10 0 a5 2.6 0 1 0 -10 0 M70 47 m-4 0 a4 2.4 0 1 0 8 0 a4 2.4 0 1 0 -8 0', '#a8a29e', 0.85, 1]],
+    rod: [[44, 92, 56, 100]] },
+  allongeVide: { cat: 'chauffage', hauteur: 64, nom: 'Allonge coudée à tubulure (pour le vide)', ratio: 1.25,
+    contour: 'M9.1 3.3 L12.3 5.6 L15.6 8 L18.8 10.3 L22.1 12.7 L25.3 15 L28.5 17.3 L31.8 19.7 L35.1 22.1 L36.9 23.6 L38.5 25.4 L40 27.5 L41.2 29.8 L42.2 32.2 L42.9 34.8 L43.3 37.6 L43.5 40.3 L43.5 61.8 L90 61.8 M90 75.8 L43.5 75.8 L43.5 100 M3.4 15.5 L6.7 17.8 L9.9 20.2 L13.2 22.5 L16.4 24.8 L19.7 27.2 L22.9 29.5 L26.2 31.9 L29.3 34.1 L30 34.7 L30.6 35.3 L31.1 36 L31.5 36.8 L31.8 37.6 L32 38.5 L32.2 39.4 L32.2 40.3 L32.2 100 M90 59 L94 60.5 L94 77 L90 78.5 M10.3 1.5 L2.2 17.3',
+    verre: 'M9.1 3.3 L12.3 5.6 L15.6 8 L18.8 10.3 L22.1 12.7 L25.3 15 L28.5 17.3 L31.8 19.7 L35.1 22.1 L36.9 23.6 L38.5 25.4 L40 27.5 L41.2 29.8 L42.2 32.2 L42.9 34.8 L43.3 37.6 L43.5 40.3 L43.5 61.8 L90 61.8 L90 75.8 L43.5 75.8 L43.5 100 L32.2 100 L32.2 40.3 L32.2 39.4 L32 38.5 L31.8 37.6 L31.5 36.8 L31.1 36 L30.6 35.3 L30 34.7 L29.3 34.1 L26.2 31.9 L22.9 29.5 L19.7 27.2 L16.4 24.8 L13.2 22.5 L9.9 20.2 L6.7 17.8 L3.4 15.5 Z',
+    deco: [['M9.1 3.3 L15.6 8 L9.9 20.2 L3.4 15.5 Z', '#94a3b8', 0.28, 1]],
+    rod: [[32.2, 90, 43.5, 100]] },
+  colonneChroma: { cat: 'separation', hauteur: 260, nom: 'Colonne de chromatographie', ratio: 0.22,
+    contour: 'M24 0 L28 2 L28 82 Q28 86 40 88 L46 88 M76 0 L72 2 L72 82 Q72 86 60 88 L54 88 M34 88 L66 88 L66 93 L34 93 Z M66 90.5 L84 90.5 M46 93 L47.5 100 M54 93 L52.5 100',
+    verre: 'M28 2 L72 2 L72 82 Q72 86 60 88 L40 88 Q28 86 28 82 Z',
+    deco: [['M28 10 L72 10 L72 32 L28 32 Z', '#fde68a', 0.55, 1], ['M28 32 L72 32 L72 35 L28 35 Z M28 75 L72 75 L72 78.5 L28 78.5 Z', '#d6b98a', 0.95, 1],
+      ['M28 35 L72 35 L72 75 L28 75 Z', '#f1f5f9', 0.97, 1], ['M28 42 L72 42 L72 47 L28 47 Z', '#ea580c', 0.85, 1], ['M28 57 L72 57 L72 61 L28 61 Z', '#facc15', 0.85, 1],
+      ['M28 78.5 L72 78.5 L72 82 Q72 85 64 86.5 L36 86.5 Q28 85 28 82 Z', '#ffffff', 0.95, 1], ['M34 88 L66 88 L66 93 L34 93 Z', '#e2e8f0', 1, 1], ['M84 88.5 L90 88.5 L90 92.5 L84 92.5 Z M66 89.5 L84 89.5 L84 91.5 L66 91.5 Z', '#dc2626', 0.95, 1]],
+    traits: 'M28 35 L72 35 M28 75 L72 75', rod: [[28, 0, 72, 5]] },
 };
 // Points d'emboîtement de chaque élément (boîte 100 × 100) : quand on approche un élément d'un autre, deux points compatibles se rejoignent.
 //  col (ouverture) ↔ pointe (bout qui entre dans une ouverture) ou bouchon ; fond (dessous) ↔ plateau (dessus d'un support) ; tenue (endroit tenu) ↔ pince.
 VERRERIE.conductimetre = { ...VERRERIE.phmetre, nom: 'Conductimètre', cache: 1 };   // même boîtier que le pH-mètre ; nommé à part dans les exercices de montage
+VERRERIE.chauffeAgitant = { ...VERRERIE.chauffeBallon, nom: 'Chauffe-ballon agitant (agitation magnétique)', contour: VERRERIE.chauffeBallon.contour + ' M14.2 55.6 a3.5 4.7 0 1 0 7 0 a3.5 4.7 0 1 0 -7 0', deco: [...VERRERIE.chauffeBallon.deco, ['M14.2 55.6 a3.5 4.7 0 1 0 7 0 a3.5 4.7 0 1 0 -7 0', '#334155', 0.9, 1], ['M47 88 L53 88 L53 92 L47 92 Z', '#e2e8f0', 1, 1]] };
+VERRERIE.ballonPetit = { ...VERRERIE.ballon, nom: 'Petit ballon (récepteur)', cache: 1 };   // ballon récepteur des exercices de montage (plus petit)
 VERRERIE.cuveCcmB = { ...VERRERIE.cuveCcm, nom: 'Cuve à chromatographie B', cache: 1 };   // intrus des exercices de montage, pas dans la bibliothèque du Dessin
 export const ANCRES = {
   becher: [['col', 50, 8, { p: 78 }], ['col', 30, 8, { p: 78 }], ['col', 70, 8, { p: 78 }], ['fond', 50, 96], ['dedans', 50, 94]],
@@ -214,6 +241,8 @@ export const ANCRES = {
   propipette: [['pointe', 50, 99]],
   cuveCcm: [['col', 50, 8, { p: 86 }], ['fond', 50, 96]], cuveCcmB: [['col', 50, 8, { p: 86 }], ['fond', 50, 96]],
   plaqueCcm: [['pointe', 50, 99, { plonge: 1 }]], couvercle: [['bouchon', 50, 96], ['fond', 50, 99]],
+  bainGlace: [['plateau', 50, 86], ['fond', 50, 96]], tubeGarde: [['pointe', 50, 100]], chauffeAgitant: [['plateau', 50, 61.1], ['fond', 50, 99]],
+  allongeVide: [['col', 6.2, 9.4, { r: -60 }], ['pointe', 37.9, 100], ['vide', 94, 68.8]], ballonPetit: [['col', 50, 2, { p: 84 }], ['fond', 50, 99], ['tenue', 50, 16], ['dedans', 50, 96]], colonneChroma: [['col', 50, 1], ['pointe', 50, 100], ['tenue', 50, 14]],
   ampouleCoulee: [['pointe', 50, 100], ['tenue', 50, 40]], pierrePonce: [['grain', 50, 90]], vegetal: [['grain', 50, 88]], elevateur: [['plateau', 50, 0], ['fond', 50, 100]],
 };
 export const PAIRES = { col: ['pointe', 'bouchon'], pointe: ['col'], bouchon: ['col'], fond: ['plateau'], plateau: ['fond'], tenue: ['pince'], pince: ['tenue'], dedans: ['grain'], grain: ['dedans'] };
