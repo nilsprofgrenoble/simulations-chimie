@@ -42,16 +42,25 @@ export const PROJET = {
   enregistrerDemande: (groupe, d, envoyer) => rpc('projet_demande_enregistrer', {
     p_groupe: groupe, p_id: d.id || null, p_seance: d.seance || null, p_titre: d.titre, p_objectifs: d.objectifs, p_date: d.dateManip || null,
     p_heure: d.heure, p_matiere: d.matiere, p_verrerie: d.verrerie, p_solutions: d.solutions, p_dessin: d.dessin || null, p_envoyer: !!envoyer }),
+  images: (groupe, n = null) => rpc('projet_images', { p_groupe: groupe, p_n: n }),
+  imageAjouter: (groupe, n, image, legende = '') => rpc('projet_image_ajouter', { p_groupe: groupe, p_n: n, p_image: image, p_legende: legende }),
+  imageLegende: (id, legende) => rpc('projet_image_legende', { p_id: id, p_legende: legende }),
+  imageSupprimer: id => rpc('projet_image_supprimer', { p_id: id }),
   reprendre: id => rpc('projet_demande_reprendre', { p_id: id }),
   supprimerDemande: id => rpc('projet_demande_supprimer', { p_id: id }),
 };
 
-// Ouvrir un cahier depuis une autre page (« Mes classes › Projets » ou la carte de l'espace élève)
+// Ouvrir un cahier depuis une autre page (« Mes classes › Projets » ou la carte de l'espace élève).
+// option : 'retour' = ouvrir sur la première séance qui attend un retour du professeur.
 export const PAGE_CAHIER = 403;
-export function ouvrirCahier(naviguer, groupe) {
-  try { window.sessionStorage.setItem('projet-groupe', groupe); } catch { /* sans mémoire : la page propose la liste */ }
+export function ouvrirCahier(naviguer, groupe, option = '') {
+  try { window.sessionStorage.setItem('projet-groupe', groupe); window.sessionStorage.setItem('projet-option', option); } catch { /* sans mémoire : la page propose la liste */ }
   naviguer(PAGE_CAHIER);
 }
 export function groupeDemande() {
   try { const g = window.sessionStorage.getItem('projet-groupe'); return g || null; } catch { return null; }
+}
+// L'option demandée à l'ouverture, lue une seule fois
+export function optionOuverture() {
+  try { const o = window.sessionStorage.getItem('projet-option') || ''; window.sessionStorage.removeItem('projet-option'); return o; } catch { return ''; }
 }

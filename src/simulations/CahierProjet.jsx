@@ -4,10 +4,12 @@ import { Pic } from "../Pictos";
 import { useSession, estProf, estEleve } from "../serveur";
 import { useCarnet, nomAffiche } from "../carnetEleves";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
-import { PROJET, ouvrirCahier, groupeDemande, aujourdhui, jourDe } from "../projetServeur";
+import { PROJET, ouvrirCahier, groupeDemande, optionOuverture, aujourdhui, jourDe } from "../projetServeur";
 import { demandeTardive, dateFr } from "./cahierProjet";
 import { fichesHtml, STYLE_IMPRESSION_FICHE } from "./cahierProjetFiche";
 import { FormDemande, ResumeDemande, PastilleStatut, Pastille } from "./DemandeMateriel";
+import { ImagesSeance } from "./ImagesSeance";
+import { cahierHtml, STYLE_CAHIER, STYLE_IMPRESSION_CAHIER } from "./cahierProjetImpression";
 import { champ, carte, lien, ACCENT, GRIS, VERT, ROUGE } from "./cahierProjetStyle";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -20,6 +22,7 @@ import { champ, carte, lien, ACCENT, GRIS, VERT, ROUGE } from "./cahierProjetSty
 // ═══════════════════════════════════════════════════════════════════════════
 const titreStyle = { fontFamily: "'Outfit', sans-serif", fontWeight: 800, letterSpacing: '-0.01em', color: '#0c1a2e', margin: 0, lineHeight: 1.2 };
 const heure = t => (t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
+const pastilleBouton = { padding: 0, border: 'none', background: 'none', font: 'inherit', cursor: 'pointer' };
 const demandeVide = seance => ({ id: null, seance, titre: '', objectifs: '', dateManip: '', heure: '', matiere: 'CHIMIE', verrerie: [], solutions: [], dessin: null, statut: 'brouillon', motif: '' });
 const SEANCE_VIDE = { date: '', objectifs: '', travail: '', sources: '', ia: false, ia_verifie: false, pense: '' };
 const memeSeance = (a, b) => ['date', 'objectifs', 'travail', 'sources', 'ia', 'ia_verifie', 'pense'].every(k => (a[k] ?? '') === (b[k] ?? ''));
@@ -101,8 +104,9 @@ function LigneGroupe({ gr, eleves, pris, naviguer, onChange }) {
         <b style={{ fontSize: 16, color: '#0c1a2e' }}>Groupe {gr.numero}</b>
         <span style={{ color: GRIS, fontSize: 14, flex: '1 1 160px', minWidth: 0 }}>{gr.thematique || <i>thématique pas encore écrite</i>}</span>
         <span role="img" aria-label={`${gr.ecrites} séances écrites sur ${gr.nb_seances}`} title={`${gr.ecrites} séances écrites sur ${gr.nb_seances}`} style={{ width: 110, height: 8, borderRadius: 4, background: '#e2e8f0', overflow: 'hidden' }}><span style={{ display: 'block', height: '100%', width: `${Math.min(100, (gr.ecrites / gr.nb_seances) * 100)}%`, background: ACCENT }} /></span>
-        {gr.retours > 0 && <Pastille couleur={ACCENT} fond="#eaf2fb">{gr.retours} retour{gr.retours > 1 ? 's' : ''} à faire</Pastille>}
-        {gr.demandes > 0 && <Pastille couleur="#8a4b00" fond="#fff4dd">{gr.demandes} demande{gr.demandes > 1 ? 's' : ''} à valider</Pastille>}
+        <span style={{ fontSize: 13, color: GRIS, whiteSpace: 'nowrap' }}>{gr.ecrites} séance{gr.ecrites > 1 ? 's' : ''} sur {gr.nb_seances}</span>
+        {gr.retours > 0 && <button type="button" data-aller-retour={gr.numero} title="Ouvrir le cahier à la première séance à relire" onClick={() => ouvrirCahier(naviguer, gr.id, 'retour')} style={pastilleBouton}><Pastille couleur={ACCENT} fond="#eaf2fb">{gr.retours} retour{gr.retours > 1 ? 's' : ''} à faire&nbsp;›</Pastille></button>}
+        {gr.demandes > 0 && <button type="button" data-aller-demandes={gr.numero} title="Aller aux demandes de matériel à valider" onClick={() => document.querySelector('[data-demandes-a-valider]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={pastilleBouton}><Pastille couleur="#8a4b00" fond="#fff4dd">{gr.demandes} demande{gr.demandes > 1 ? 's' : ''} à valider&nbsp;›</Pastille></button>}
       </div>
       <div style={{ fontSize: 13.5, color: GRIS }}>Membres&nbsp;: {gr.membres.map(m => nomAffiche(carnet, m.identifiant)).join(', ')}</div>
       {edition
@@ -220,15 +224,17 @@ export function CarteProjetEleve({ naviguer }) {
 // ═══════════════════════════════════════════════════════════════════════════
 //  PAGE 403 : LE CAHIER D'UN GROUPE
 // ═══════════════════════════════════════════════════════════════════════════
-function Garde({ cahier, peutEcrire, onEnregistre }) {
-  const carnet = useCarnet();
+function Garde({ cahier, peutEcrire, onEnregistre, nom }) {
   const [t, setT] = useState(cahier.thematique), [p, setP] = useState(cahier.problematique), [err, setErr] = useState(''), [ok, setOk] = useState(false), [occupe, setOccupe] = useState(false);
+  // la page de garde s'écrit une fois : tant qu'elle est complète, elle se replie en quelques lignes (bouton « Modifier »)
+  const [ouverte, setOuverte] = useState(!(cahier.thematique && cahier.problematique));
   const modifie = t !== cahier.thematique || p !== cahier.problematique;
   const enregistrer = () => { setOccupe(true); setErr(''); PROJET.garde(cahier.id, t, p, cahier.maj).then(() => { setOk(true); onEnregistre(); }).catch(e => setErr(e.message)).finally(() => setOccupe(false)); };
+  const entete = <div style={{ fontSize: 13, fontWeight: 700, color: GRIS }}>Cahier de projet numérique · {cahier.classe} · groupe {cahier.numero} · {cahier.membres.map(nom).join(', ')}</div>;
   return (
     <div data-page-garde style={{ ...carte, display: 'grid', gap: 8 }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: GRIS }}>Cahier de projet numérique · {cahier.classe} · groupe {cahier.numero} · {cahier.membres.map(m => (cahier.prof ? nomAffiche(carnet, m) : m)).join(', ')}</div>
-      {peutEcrire
+      {entete}
+      {peutEcrire && ouverte
         ? <>
           <label style={{ display: 'grid', gap: 4, fontSize: 13.5, fontWeight: 700 }}>Thématique du projet<input value={t} maxLength={200} onChange={e => { setT(e.target.value); setOk(false); }} style={{ ...champ, fontWeight: 400 }} /></label>
           <label style={{ display: 'grid', gap: 4, fontSize: 13.5, fontWeight: 700 }}>Problématique<textarea value={p} maxLength={600} rows={2} onChange={e => { setP(e.target.value); setOk(false); }} style={{ ...champ, fontWeight: 400, resize: 'vertical' }} /></label>
@@ -238,7 +244,8 @@ function Garde({ cahier, peutEcrire, onEnregistre }) {
           <Erreur texte={err} /></>
         : <>
           <h2 style={{ ...titreStyle, fontSize: 20 }}>{cahier.thematique || 'Thématique pas encore écrite'}</h2>
-          <p style={{ margin: 0, fontSize: 14.5, color: KIT.txt, lineHeight: 1.5 }}><b>Problématique&nbsp;:</b> {cahier.problematique || <i>pas encore écrite</i>}</p></>}
+          <p style={{ margin: 0, fontSize: 14.5, color: KIT.txt, lineHeight: 1.5 }}><b>Problématique&nbsp;:</b> {cahier.problematique || <i>pas encore écrite</i>}</p>
+          {peutEcrire && <div><button type="button" data-modifier-garde onClick={() => setOuverte(true)} style={lien}>Modifier la page de garde</button></div>}</>}
     </div>);
 }
 
@@ -252,13 +259,15 @@ function Champ({ libelle, aide, valeur, set, lecture, rows = 3, max, data }) {
     </label>);
 }
 
-function Seance({ cahier, n, peutEcrire, prof, onRecharger }) {
+function Seance({ cahier, n, peutEcrire, prof, nom, onRecharger }) {
   const serveur = cahier.seances.find(s => s.n === n);
   const precedente = cahier.seances.find(s => s.n === n - 1);
-  const base = useMemo(() => (serveur
-    ? { date: serveur.date || '', objectifs: serveur.objectifs, travail: serveur.travail, sources: serveur.sources, ia: serveur.ia, ia_verifie: serveur.ia_verifie, pense: serveur.pense }
-    : { ...SEANCE_VIDE }), [serveur]);
+  const jour = aujourdhui();
   const ecrite = !!(serveur && (serveur.travail || serveur.objectifs || serveur.pense));
+  // une séance pas encore écrite s'ouvre avec la date du jour déjà remplie
+  const base = useMemo(() => (serveur
+    ? { date: serveur.date || (peutEcrire && !ecrite ? jour : ''), objectifs: serveur.objectifs, travail: serveur.travail, sources: serveur.sources, ia: serveur.ia, ia_verifie: serveur.ia_verifie, pense: serveur.pense }
+    : { ...SEANCE_VIDE, date: peutEcrire ? jour : '' }), [serveur, peutEcrire, ecrite, jour]);
   const [s, setS] = useState(base), [etat, setEtat] = useState(''), [err, setErr] = useState(''), [conflit, setConflit] = useState(null);
   // version lue : toujours renvoyée au serveur (une séance qui ne porte qu'un retour du professeur n'a pas d'auteur, le serveur l'accepte)
   const maj = useRef(serveur?.maj || null);
@@ -285,6 +294,13 @@ function Seance({ cahier, n, peutEcrire, prof, onRecharger }) {
     const t = setTimeout(enregistrer, 4000);
     return () => clearTimeout(t);
   }, [s, peutEcrire, modifie, conflit, enregistrer]);
+  // changer de séance (ou quitter) avant l'enregistrement automatique ne perd rien : le texte en attente part au moment de partir
+  const enAttente = useRef(null);
+  useEffect(() => { enAttente.current = peutEcrire && modifie && !conflit ? { s: { ...s, date: s.date || aujourdhui(), objectifs: s.objectifs || prerempli }, maj: maj.current } : null; });
+  useEffect(() => () => {
+    const p = enAttente.current;
+    if (p) PROJET.seance(cahier.id, n, p.s, p.maj).then(() => onRecharger()).catch(() => { /* le texte reste visible dans la séance si on revient */ });
+  }, [cahier.id, n, onRecharger]);
   const set = k => v => { setS(x => ({ ...x, [k]: v })); setEtat(''); };
   const lecture = !peutEcrire;
   return (
@@ -293,6 +309,7 @@ function Seance({ cahier, n, peutEcrire, prof, onRecharger }) {
         <h3 style={{ ...titreStyle, fontSize: 19 }}>Séance {n}</h3>
         {lecture ? <span style={{ color: GRIS, fontSize: 14 }}>{s.date ? dateFr(s.date) : ''}</span>
           : <input type="date" aria-label="Date de la séance" value={s.date} onChange={e => set('date')(e.target.value)} style={{ ...champ, padding: '4px 8px', fontSize: 14 }} />}
+        {ecrite && serveur?.par && <span data-derniere-modif style={{ color: GRIS, fontSize: 13 }}>Dernière modification par {nom(serveur.par)}{serveur.maj ? ` à ${heure(serveur.maj)}` : ''}</span>}
         {peutEcrire && <span data-etat-enregistrement style={{ fontSize: 13, color: modifie ? '#8a4b00' : VERT, fontWeight: 700 }}>{etat === 'enregistrement' ? 'Enregistrement…' : modifie ? 'Modifications non enregistrées' : etat}</span>}
       </div>
       {conflit && (
@@ -308,6 +325,7 @@ function Seance({ cahier, n, peutEcrire, prof, onRecharger }) {
       {prerempli && peutEcrire && <div style={{ padding: '6px 10px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, fontSize: 13.5, color: '#14532d' }}>Pense-bête de la séance {n - 1}&nbsp;: <b>{prerempli}</b> <button type="button" onClick={() => set('objectifs')(prerempli)} style={lien}>En faire les objectifs</button></div>}
       <Champ libelle="Objectifs de la séance" valeur={s.objectifs} set={set('objectifs')} lecture={lecture} rows={2} max={2000} data="objectifs" />
       <Champ libelle="Ce que nous avons fait" aide="Avec vos mots : recherches, expériences, mesures, résultats, décisions (par exemple un changement de sujet)." valeur={s.travail} set={set('travail')} lecture={lecture} rows={8} max={30000} data="travail" />
+      <ImagesSeance groupe={cahier.id} n={n} peutEcrire={peutEcrire} />
       <Champ libelle="Sources et outils utilisés" aide="D’où viennent vos informations ? Un texte copié tel quel doit être cité, entre guillemets." valeur={s.sources} set={set('sources')} lecture={lecture} rows={2} max={3000} data="sources" />
       <div style={{ display: 'grid', gap: 4, fontSize: 14, color: KIT.txt }}>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" disabled={lecture} checked={s.ia} onChange={e => setS(x => ({ ...x, ia: e.target.checked, ia_verifie: e.target.checked && x.ia_verifie }))} /><span>Nous avons utilisé une IA</span></label>
@@ -335,21 +353,29 @@ function RetourProf({ cahier, n, actuel, onFait }) {
     </div>);
 }
 
-function Demandes({ cahier, peutEcrire, prof, seance, onRecharger }) {
-  const [ouverte, setOuverte] = useState(null), [occupe, setOccupe] = useState(false), [err, setErr] = useState(''), [bloque, setBloque] = useState(false);
+function Demandes({ cahier, peutEcrire, prof, seance, ouverte, setOuverte, onRecharger }) {
+  const [occupe, setOccupe] = useState(false), [err, setErr] = useState(''), [bloque, setBloque] = useState(false), [message, setMessage] = useState('');
+  const racine = useRef(null);
   const enregistrer = envoyer => {
     setOccupe(true); setErr('');
-    PROJET.enregistrerDemande(cahier.id, ouverte, envoyer).then(id => { if (envoyer) setOuverte(null); else setOuverte(o => ({ ...o, id })); onRecharger(); })
-      .catch(e => setErr(e.message)).finally(() => setOccupe(false));
+    PROJET.enregistrerDemande(cahier.id, ouverte, envoyer).then(id => {
+      if (envoyer) {
+        setOuverte(null);
+        setMessage('Ta demande est envoyée à ton professeur. Tu la retrouves ci-dessous : son état passera à « Validée » ou « Refusée ».');
+        setTimeout(() => racine.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      } else { setOuverte(o => ({ ...o, id })); setMessage(''); }
+      onRecharger();
+    }).catch(e => setErr(e.message)).finally(() => setOccupe(false));
   };
   const action = (f, id) => { setErr(''); f(id).then(onRecharger).catch(e => setErr(e.message)); };
   const liste = [...cahier.demandes].reverse();
   return (
-    <section data-demandes-groupe style={{ display: 'grid', gap: 10 }}>
+    <section ref={racine} data-demandes-groupe style={{ display: 'grid', gap: 10 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <h3 style={{ ...titreStyle, fontSize: 19 }}>Demandes de matériel</h3>
-        {peutEcrire && !ouverte && <button type="button" data-demander-materiel onClick={() => setOuverte(demandeVide(seance))} style={{ ...styleBouton(true, VERT), display: 'inline-flex', gap: 6, alignItems: 'center' }}><Pic n="flask" t={16} style={{ '--ia': '#86efac' }} />Nouvelle demande (séance {seance})</button>}
+        <h3 style={{ ...titreStyle, fontSize: 19 }}>{ouverte ? 'Demande de matériel' : 'Demandes de matériel'}</h3>
+        {peutEcrire && !ouverte && <button type="button" data-demander-materiel onClick={() => { setMessage(''); setOuverte(demandeVide(seance)); }} style={{ ...styleBouton(true, VERT), display: 'inline-flex', gap: 6, alignItems: 'center' }}><Pic n="flask" t={16} style={{ '--ia': '#86efac' }} />Nouvelle demande (séance {seance})</button>}
       </div>
+      {message && !ouverte && <div role="status" data-demande-envoyee style={{ padding: '8px 12px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, fontSize: 14, color: '#14532d' }}>{message}</div>}
       <Erreur texte={err} />
       {bloque && <Erreur texte={MSG_FENETRE_BLOQUEE} />}
       {ouverte && <FormDemande d={ouverte} setD={setOuverte} dateDemande={aujourdhui()} onEnregistrer={enregistrer} onAnnuler={() => setOuverte(null)} occupe={occupe} />}
@@ -362,7 +388,7 @@ function Demandes({ cahier, peutEcrire, prof, seance, onRecharger }) {
             <ResumeDemande d={d} avecSecurite={prof} />
             {prof && d.statut === 'envoyee' && <Decision d={d} onFait={onRecharger} />}
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-              {peutEcrire && ['brouillon', 'refusee'].includes(d.statut) && <button type="button" data-modifier-demande onClick={() => setOuverte({ ...d })} style={lien}>{d.statut === 'refusee' ? 'Corriger et renvoyer' : 'Continuer la demande'}</button>}
+              {peutEcrire && ['brouillon', 'refusee'].includes(d.statut) && <button type="button" data-modifier-demande onClick={() => { setMessage(''); setOuverte({ ...d }); }} style={lien}>{d.statut === 'refusee' ? 'Corriger et renvoyer' : 'Continuer la demande'}</button>}
               {peutEcrire && d.statut === 'envoyee' && <button type="button" onClick={() => action(PROJET.reprendre, d.id)} style={lien}>Reprendre pour la modifier</button>}
               {peutEcrire && ['brouillon', 'refusee'].includes(d.statut) && <button type="button" onClick={() => { if (window.confirm('Supprimer cette demande ?')) action(PROJET.supprimerDemande, d.id); }} style={{ ...lien, color: ROUGE }}>Supprimer</button>}
               {prof && d.statut === 'validee' && <button type="button" onClick={() => setBloque(!imprimerFiches([{ ...d, numero: cahier.numero, classe: cahier.classe }]))} style={lien}>Imprimer la fiche</button>}
@@ -372,47 +398,91 @@ function Demandes({ cahier, peutEcrire, prof, seance, onRecharger }) {
     </section>);
 }
 
+// ── Tout le cahier d'un coup : à lire (écran) ou à imprimer / enregistrer en PDF ───────────────────────────────
+function CahierComplet({ cahier, nom, onFermer }) {
+  const [images, setImages] = useState(null), [err, setErr] = useState(''), [bloque, setBloque] = useState(false);
+  useEffect(() => {
+    let vivant = true;
+    PROJET.images(cahier.id).then(r => { if (vivant) setImages(r || []); }).catch(e => { if (vivant) { setImages([]); setErr(e.message); } });
+    return () => { vivant = false; };
+  }, [cahier.id]);
+  const html = useMemo(() => (images === null ? '' : cahierHtml({ cahier, images, nom, imprimeLe: new Date().toLocaleDateString('fr-FR') })), [cahier, images, nom]);
+  const imprimer = () => setBloque(!imprimerPage({ titre: `Cahier de projet - groupe ${cahier.numero}`, corps: `<style>${STYLE_CAHIER}</style>${html}`, styleSup: STYLE_IMPRESSION_CAHIER }));
+  return (
+    <div data-cahier-complet style={{ display: 'grid', gap: 12, maxWidth: 900, margin: '0 auto' }}>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" data-fermer-complet onClick={onFermer} style={lien}>← Retour au cahier</button>
+        <button type="button" data-imprimer-cahier disabled={images === null} onClick={imprimer} style={{ ...styleBouton(true, ACCENT), display: 'inline-flex', gap: 6, alignItems: 'center' }}><Pic n="printer" t={16} />Imprimer ou enregistrer en PDF</button>
+      </div>
+      <Erreur texte={err} />
+      {bloque && <Erreur texte={MSG_FENETRE_BLOQUEE} />}
+      {images === null
+        ? <div role="status" style={{ color: KIT.txt2 }}>Préparation du cahier…</div>
+        : <div style={{ ...carte, padding: 20 }}><style>{STYLE_CAHIER}</style><div dangerouslySetInnerHTML={{ __html: html }} /></div>}
+    </div>);
+}
+
+const suivante = c => Math.min(c.nb_seances, (c.seances.filter(s => s.travail || s.objectifs).reduce((m, s) => Math.max(m, s.n), 0)) + 1);
+const premiereARelire = c => c.seances.filter(s => (s.travail || s.objectifs) && (!s.retour_le || s.maj > s.retour_le)).map(s => s.n).sort((a, b) => a - b)[0];
+
 function Cahier({ groupe, naviguer }) {
   const sess = useSession();
+  const carnet = useCarnet();
   const prof = estProf(sess);
-  const [cahier, setCahier] = useState(null), [err, setErr] = useState(''), [n, setN] = useState(null);
+  const [option] = useState(() => optionOuverture());
+  const [cahier, setCahier] = useState(null), [err, setErr] = useState(''), [n, setN] = useState(null), [ouverte, setOuverte] = useState(null), [complet, setComplet] = useState(false);
   const charger = useCallback(() => {
     PROJET.cahier(groupe).then(c => {
       setCahier(c);
-      // à l'ouverture : la première séance pas encore écrite (ou la dernière)
-      setN(v => v ?? Math.min(c.nb_seances, (c.seances.filter(s => s.travail || s.objectifs).reduce((m, s) => Math.max(m, s.n), 0)) + 1));
+      // à l'ouverture : la séance à écrire (ou, pour le professeur venu pour un retour, la première séance à relire)
+      setN(v => v ?? (option === 'retour' ? premiereARelire(c) : undefined) ?? suivante(c));
     }).catch(e => setErr(e.message));
-  }, [groupe]);
+  }, [groupe, option]);
   useEffect(() => { charger(); }, [charger]);
+  const formulaire = !!ouverte;
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [formulaire, complet]);
   if (err) return <div style={{ display: 'grid', gap: 10 }}><Erreur texte={err} /><div><button type="button" onClick={() => naviguer(prof ? 40 : 39)} style={lien}>Retour</button></div></div>;
   if (!cahier || n === null) return <div role="status" style={{ color: KIT.txt2 }}>Ouverture du cahier…</div>;
   const peutEcrire = !cahier.prof;
+  const nom = x => (cahier.prof ? nomAffiche(carnet, x) : x);
+  if (complet) return <CahierComplet cahier={cahier} nom={nom} onFermer={() => setComplet(false)} />;
+  const aEcrire = suivante(cahier);
   const etat = k => {
     const s = cahier.seances.find(x => x.n === k);
     return { ecrite: !!(s && (s.travail || s.objectifs)), retour: !!s?.retour };
   };
   return (
     <div data-cahier-reel style={{ display: 'grid', gap: 14, maxWidth: 1180, margin: '0 auto' }}>
-      {prof && <div><button type="button" onClick={() => naviguer(40)} style={lien}>← Mes classes</button></div>}
-      <Garde key={cahier.maj} cahier={cahier} peutEcrire={peutEcrire} onEnregistre={charger} />
-      <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
-        <nav aria-label="Sommaire des séances" data-sommaire style={{ ...carte, display: 'grid', gap: 4 }}>
-          <b style={{ fontSize: 14, color: '#0c1a2e' }}>Sommaire</b>
-          <div style={{ display: 'grid', gap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))' }}>
-            {Array.from({ length: cahier.nb_seances }, (_, i) => i + 1).map(k => {
-              const e = etat(k), actif = k === n;
-              return (
-                <button key={k} type="button" data-seance={k} aria-current={actif ? 'true' : undefined} onClick={() => setN(k)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 6, textAlign: 'left', padding: '6px 8px', borderRadius: 10, font: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
-                    border: `1.5px solid ${actif ? ACCENT : 'transparent'}`, background: actif ? '#eaf2fb' : '#fff', color: e.ecrite || actif ? KIT.txt : '#94a3b8' }}>
-                  <span style={{ width: 20, height: 20, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 11.5, flex: 'none', background: e.ecrite ? '#dcfce7' : '#f1f5f9', color: e.ecrite ? VERT : '#94a3b8' }}>{e.ecrite ? <Pic n="check" t={13} /> : k}</span>
-                  Séance {k}{e.retour && <span title="Retour du professeur" style={{ color: ACCENT, display: 'grid' }}><Pic n="chat" t={14} /></span>}</button>);
-            })}
+      {formulaire
+        ? <div><button type="button" data-retour-cahier onClick={() => setOuverte(null)} style={lien}>← Retour au cahier (ta séance est déjà enregistrée)</button></div>
+        : <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
+          {prof && <button type="button" onClick={() => naviguer(40)} style={lien}>← Mes classes</button>}
+          <button type="button" data-voir-tout onClick={() => setComplet(true)} style={lien}>Voir tout le cahier · imprimer</button></div>}
+      {/* la séance reste affichée (cachée) quand le formulaire de demande est ouvert : son enregistrement automatique continue */}
+      <div style={{ display: formulaire ? 'none' : 'grid', gap: 14 }}>
+        <Garde key={cahier.maj} cahier={cahier} peutEcrire={peutEcrire} onEnregistre={charger} nom={nom} />
+        <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+          <nav aria-label="Sommaire des séances" data-sommaire style={{ ...carte, display: 'grid', gap: 4 }}>
+            <b style={{ fontSize: 14, color: '#0c1a2e' }}>Sommaire</b>
+            <div style={{ display: 'grid', gap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(138px, 1fr))' }}>
+              {Array.from({ length: cahier.nb_seances }, (_, i) => i + 1).map(k => {
+                const e = etat(k), actif = k === n, prochaine = peutEcrire && k === aEcrire && !e.ecrite;
+                return (
+                  <button key={k} type="button" data-seance={k} aria-current={actif ? 'true' : undefined} onClick={() => setN(k)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 6, textAlign: 'left', padding: '6px 8px', borderRadius: 10, font: 'inherit', fontSize: 13.5, fontWeight: 700, cursor: 'pointer',
+                      border: `1.5px solid ${actif ? ACCENT : 'transparent'}`, background: actif ? '#eaf2fb' : '#fff', color: e.ecrite || actif || prochaine ? KIT.txt : '#94a3b8' }}>
+                    <span style={{ width: 20, height: 20, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 11.5, flex: 'none', background: e.ecrite ? '#dcfce7' : '#f1f5f9', color: e.ecrite ? VERT : '#94a3b8' }}>{e.ecrite ? <Pic n="check" t={13} /> : k}</span>
+                    Séance {k}{prochaine && <span data-prochaine style={{ fontSize: 11.5, color: VERT, fontWeight: 800 }}>à écrire</span>}{e.retour && <span title="Retour du professeur" style={{ color: ACCENT, display: 'grid' }}><Pic n="chat" t={14} /></span>}</button>);
+              })}
+            </div>
+          </nav>
+          <div style={{ display: 'grid', gap: 8 }}>
+            {peutEcrire && n !== aEcrire && <div><button type="button" data-aller-prochaine onClick={() => setN(aEcrire)} style={lien}>↩ Aller à la séance à écrire (séance {aEcrire})</button></div>}
+            <Seance key={n} cahier={cahier} n={n} peutEcrire={peutEcrire} prof={cahier.prof} nom={nom} onRecharger={charger} />
           </div>
-        </nav>
-        <Seance key={n} cahier={cahier} n={n} peutEcrire={peutEcrire} prof={cahier.prof} onRecharger={charger} />
+        </div>
       </div>
-      <Demandes cahier={cahier} peutEcrire={peutEcrire} prof={cahier.prof} seance={n} onRecharger={charger} />
+      <Demandes cahier={cahier} peutEcrire={peutEcrire} prof={cahier.prof} seance={n} ouverte={ouverte} setOuverte={setOuverte} onRecharger={charger} />
     </div>);
 }
 
