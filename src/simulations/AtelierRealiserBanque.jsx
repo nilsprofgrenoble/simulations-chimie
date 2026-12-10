@@ -2745,6 +2745,28 @@ function genAb1Calcul() {
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
 // Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
+function genCin1Calcul() {
+  const c0 = tire([12, 16, 20, 25]), tau = tire([8, 10, 12.5, 16]), t1 = tire([2, 4, 6]), dt = 2;
+  const r3 = x => Number(x.toPrecision(3)), ca = r3(c0 * Math.exp(-t1 / tau)), cb = r3(c0 * Math.exp(-(t1 + dt) / tau));
+  const v0 = c0 / tau, va = (ca - cb) / dt;
+  const intro = <>Un réactif A se transforme lentement selon l’équation <b style={{ whiteSpace: 'nowrap' }}>A → 2 P</b>. Sa concentration vaut <b>{c0}{NB}mmol/L</b> au départ. La tangente à la courbe c<sub>A</sub>(t) à t = 0 coupe l’axe des temps à <b>{FM.nbf(tau, tau % 1 ? 1 : 0)}{NB}min</b>. Deux mesures du tableau : c<sub>A</sub> = {FM.nbf(ca, ca >= 10 ? 1 : 2)}{NB}mmol/L à t = {t1}{NB}min et c<sub>A</sub> = {FM.nbf(cb, cb >= 10 ? 1 : 2)}{NB}mmol/L à t = {t1 + dt}{NB}min.</>;
+  const U = 'mmol·L⁻¹·min⁻¹';
+  const q1 = { id: 'k0', type: 'num', q: <>Quelle est la <b>vitesse de disparition de A à t = 0</b>, en {U} ?</>, unite: U, vrai: v0, tolRel: 0.02, csMin: 2,
+    aide: <>La tangente passe par (0 ; {c0}) et ({FM.nbf(tau, tau % 1 ? 1 : 0)} ; 0) : v = − pente.</>,
+    pieges: [[-v0, 'Une vitesse de disparition est positive : c’est l’opposé de la pente.'], [c0 * tau, 'On divise la concentration par la durée.']],
+    expl: <>v(0) = − <Frac haut={`0 − ${c0}`} bas={FM.nbf(tau, tau % 1 ? 1 : 0)} /> = <b>{FM.nbf(v0, 2)}{NB}{U}</b>.</> };
+  const q2 = { id: 'k1', type: 'num', q: <>Valeur approchée de la <b>vitesse de disparition de A à t = {t1}{NB}min</b> (deux mesures successives), en {U} ?</>, unite: U, vrai: va, tolRel: 0.03, csMin: 2,
+    aide: <>v ≈ − <Frac haut="c(t + Δt) − c(t)" bas="Δt" />, avec Δt = {dt}{NB}min.</>,
+    pieges: [[-va, 'Ajoutez le signe moins : la vitesse de disparition est positive.'], [ca - cb, 'Divisez par Δt = 2 min.']],
+    expl: <>v ≈ <Frac haut={`${FM.nbf(ca, 2)} − ${FM.nbf(cb, 2)}`} bas={String(dt)} /> = <b>{FM.nbf(va, 2)}{NB}{U}</b> : plus faible qu’au départ.</> };
+  const q3 = { id: 'k2', type: 'num', q: <>Quelle est la <b>vitesse d’apparition de P à t = 0</b>, en {U} ?</>, unite: U, vrai: 2 * v0, tolRel: 0.02, csMin: 2,
+    aide: <>Pour un A qui disparaît, il se forme 2 P (coefficients de l’équation).</>,
+    pieges: [[v0, 'Il se forme deux P pour un A consommé.'], [v0 / 2, 'On multiplie par 2, on ne divise pas.']],
+    expl: <>v<sub>P</sub>(0) = 2 × {FM.nbf(v0, 2)} = <b>{FM.nbf(2 * v0, 2)}{NB}{U}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Vitesse de disparition : opposé de la pente de la tangente à c(t).', 'Au tableur : écart de deux mesures successives divisé par Δt.', 'Les vitesses suivent les coefficients de l’équation.'] };
+}
+
 function genDis1Calcul() {
   const sel = tire([['carbonate de potassium', 'K₂CO₃', 138.2, 'K⁺', 'potassium', 2, 'K₂CO₃(s) → 2 K⁺(aq) + CO₃²⁻(aq)', 1110], ['sulfate de sodium', 'Na₂SO₄', 142.0, 'Na⁺', 'sodium', 2, 'Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq)', 195],
     ['sulfate de potassium', 'K₂SO₄', 174.3, 'K⁺', 'potassium', 2, 'K₂SO₄(s) → 2 K⁺(aq) + SO₄²⁻(aq)', 111], ['chlorure de magnésium', 'MgCl₂', 95.2, 'Cl⁻', 'chlorure', 2, 'MgCl₂(s) → Mg²⁺(aq) + 2 Cl⁻(aq)', 543]]);
@@ -9143,6 +9165,7 @@ const FAMILLES_BRUTES = [
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
+  { id: 'cin1-calcul', groupe: 'Formules', titre: 'Vitesse de disparition et d’apparition (première STL)', gen: genCin1Calcul, domaine: 'Cinétique : vitesse, temps de demi-réaction, catalyse' },
   { id: 'dis1-calcul', groupe: 'Formules', titre: 'Dissolution d’un sel : concentrations et solubilité (première STL)', gen: genDis1Calcul, domaine: 'Solvants, dissolution et solubilité' },
   { id: 'org1-calcul', groupe: 'Formules', titre: 'Formule brute et masse molaire d’une molécule organique (première STL)', gen: genOrg1Calcul, domaine: 'Molécules organiques : formules, isomérie, énantiomérie' },
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
