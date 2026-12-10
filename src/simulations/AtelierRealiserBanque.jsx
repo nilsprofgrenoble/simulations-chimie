@@ -2743,6 +2743,26 @@ function genOeil1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Durée entre deux images : T = frac(1|f).', 'Persistance rétinienne ≈ 50 ms : il faut au moins 20 images par seconde pour une animation fluide.', 'Nombre d’images = f × durée.'] };
 }
+// Sim 417 (1STL) : couleurs d'un écran : composante d'un logiciel (0 à 255) d'après un pourcentage, pourcentage d'après une composante, nombre de sous-pixels
+function genCoul1Calcul() {
+  const pR = tire([20, 40, 60, 80]), nV = tire([51, 102, 153, 204]), L = tire([1280, 1920, 2560]), H = L === 1280 ? 720 : L === 1920 ? 1080 : 1440;
+  const nR = Math.round(pR * 255 / 100), pV = nV * 100 / 255, N = L * H * 3;
+  const intro = `Un logiciel de dessin code l’intensité de chaque lumière d’un pixel (rouge, verte, bleue) par un nombre entier de 0 (éteinte) à 255 (100${NB}%). L’écran a une définition de ${L} × ${H} pixels ; chaque pixel contient trois sous-pixels (rouge, vert, bleu).`;
+  const q1 = { id: 'c0', type: 'num', q: <>La lumière rouge doit briller à {pR}{NB}%. Quel <b>nombre</b> le logiciel affiche-t-il pour le rouge ?</>, unite: '', vrai: nR, tolRel: 0.01, csMin: 2,
+    aide: <>nombre = <Frac haut={<>pourcentage × 255</>} bas={<>100</>} />, arrondi à l’entier.</>,
+    pieges: [[pR, 'C’est le pourcentage : convertissez-le sur l’échelle de 0 à 255.'], [pR / 100, 'C’est la fraction de 1 : multipliez par 255.']],
+    expl: <>nombre = <Frac haut={<>{pR} × 255</>} bas={<>100</>} /> = <b>{nR}</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>Le logiciel affiche {nV} pour le vert. À quel <b>pourcentage</b> brille la lumière verte ?</>, unite: '%', vrai: pV, tolRel: 0.02, csMin: 2,
+    aide: <>pourcentage = <Frac haut={<>nombre × 100</>} bas={<>255</>} />.</>,
+    pieges: [[nV, 'C’est le nombre du logiciel : convertissez-le en pourcentage.'], [nV / 255, 'C’est la fraction de 1 : multipliez par 100 pour avoir un pourcentage.']],
+    expl: <>pourcentage = <Frac haut={<>{nV} × 100</>} bas={<>255</>} /> = <b>{FM.nbf(pV, 0)}{NB}%</b>.</> };
+  const q3 = { id: 'c2', type: 'num', q: <>Combien de <b>sous-pixels</b> l’écran contient-il au total ?</>, unite: 'sous-pixels', vrai: N, tolRel: 0.001, csMin: 2,
+    aide: <>Nombre de pixels = largeur × hauteur ; chaque pixel contient 3 sous-pixels.</>,
+    pieges: [[L * H, 'C’est le nombre de pixels : chacun contient trois sous-pixels.'], [L * 3, 'Il faut compter tous les pixels : largeur × hauteur.']],
+    expl: <>N = {L} × {H} × 3 = <b>{FM.nbf(N, 0)}</b> sous-pixels.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Chaque lumière d’un pixel est codée de 0 (éteinte) à 255 (100 %).', 'nombre = frac(pourcentage × 255|100).', 'Un pixel = trois sous-pixels rouge, vert, bleu.'] };
+}
 // Sim 384 (TSTL) : bain chauffé régulé en P : gain statique du procédé, température et écart statique au point de fonctionnement
 function genRgbCalcul() {
   const Pm = tire([200, 300, 400]), k = tire([4, 5]), Ta = tire([15, 20, 25]), c = tire([40, 45, 50, 55]), Kp = tire([5, 10, 20]);
@@ -8905,6 +8925,7 @@ const FAMILLES_BRUTES = [
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
+  { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },

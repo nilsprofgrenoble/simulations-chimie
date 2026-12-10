@@ -3967,5 +3967,15 @@
  "77:plausible:oeil1-val-focale-repos": "VAL969",
  "77:plausible:oeil1-val-pp-hyper": "VAL970",
  "77:plausible:oeil1-val-fps": "VAL971",
- "36:oeil1-calcul": "REA344"
+ "36:oeil1-calcul": "REA344",
+ "34:coul1-sapp-composantes.0": "SAPP975",
+ "34:coul1-sapp-composantes.1": "SAPP976",
+ "37:prevoir:coul1-ana-eclairage": "ANA1681",
+ "37:prevoir:coul1-ana-filtre": "ANA1682",
+ "37:prevoir:coul1-ana-encres": "ANA1683",
+ "37:prevoir:coul1-ana-daltonien": "ANA1684",
+ "77:plausible:coul1-val-blanc": "VAL972",
+ "77:plausible:coul1-val-orange": "VAL973",
+ "77:plausible:coul1-val-nuit": "VAL974",
+ "36:coul1-calcul": "REA345"
 }
