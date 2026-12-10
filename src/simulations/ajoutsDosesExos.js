@@ -92,9 +92,9 @@ export const AJD_VAL = [
       F('la droite est mal tracée', 'La droite peut être parfaite ; c’est l’espèce dosée qui est incomplète.'),
     ] }),
   P({ id: 'ajd-val-teneur', domaine: DOM, niveau: 1, titre: 'Calculer la teneur d’un dentifrice', plausible: true,
-    enonce: 'Un dentifrice annoncé à 1 450 ppm est dissous (0,70 g de pâte dans une fiole de 100 mL). Les ajouts dosés donnent une concentration de fluorure dans la fiole C₀ = 10,3 mg/L. Un élève calcule : teneur = 10,3 × 0,100 ÷ (0,70 × 10⁻³) ≈ 1 470 mg/kg.',
+    enonce: 'Un dentifrice annoncé à 1 450 ppm est dissous (0,70 g de pâte dans une fiole de 100 mL). Les ajouts dosés donnent une concentration de fluorure dans la fiole C₀ = 10,3 mg/L. Un élève calcule : teneur = frac(10,3 × 0,100|0,70 × 10⁻³) ≈ 1 470 mg/kg.',
     reperes: [['Masse de pâte', '0,70 g = 0,70 × 10⁻³ kg'], ['Volume de la fiole', '100 mL = 0,100 L']],
-    estimation: { q: 'Quelle concentration C₀ correspondrait exactement à l’étiquette (1 450 ppm) ?', aide: 'C₀ = teneur × masse (en kg) ÷ volume (en L).', conclusion: 'C₀ = 1 450 × 0,70 × 10⁻³ ÷ 0,100 = 10,15 mg/L : la valeur trouvée (10,3) est à 1,5 % de cette valeur. Le résultat est plausible.', options: [
+    estimation: { q: 'Quelle concentration C₀ correspondrait exactement à l’étiquette (1 450 ppm) ?', aide: 'C₀ = frac(teneur × masse (en kg)|volume (en L)).', conclusion: 'C₀ = frac(1 450 × 0,70 × 10⁻³|0,100) = 10,15 mg/L : la valeur trouvée (10,3) est à 1,5 % de cette valeur. Le résultat est plausible.', options: [
       V('environ 10,2 mg/L', '1 450 mg/kg × 0,70 × 10⁻³ kg = 1,015 mg dans 0,100 L, soit 10,15 mg/L.'),
       F('environ 1 015 mg/L', 'Ce serait oublier le facteur 100 : 1,015 mg dans 0,100 L donne 10,15 mg/L.'),
       F('environ 101 mg/L', 'La masse de pâte est de 0,70 g, soit 0,70 × 10⁻³ kg.'),
