@@ -292,7 +292,7 @@ function Exploration() {
     if (!a) return;
     const p = { tau0: Number(a.tau0.toPrecision(3)), K: Number(a.K.toPrecision(3)), n: +a.n.toFixed(2), thixo: 0 };
     setPMod(p);
-    setAjMes(estMes && a.u ? { ...a, p, cle: `${mes && mes.nom}|${traitMes}|${branche}` } : null);
+    setAjMes(estMes && (a.u || a.rejete) ? { ...a, p, cle: `${mes && mes.nom}|${traitMes}|${branche}` } : null);
   };
   const xi = vide ? 1 : m.g[i], ti = vide ? 0 : (m.aller[i] ?? m.retour[i]);
   const brI = toutesMes && !vide ? mes.brutes[i] : null;
@@ -479,9 +479,11 @@ function Exploration() {
           </button>
           {ajMes && ajMes.cle === `${mes && mes.nom}|${traitMes}|${branche}` && ajMes.p.tau0 === pMod.tau0 && ajMes.p.K === pMod.K && ajMes.p.n === pMod.n && (
             <div role="status" style={{ fontSize: 13.5, color: KIT.txt, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 8px", marginTop: 6, lineHeight: 1.55 }}>
-              Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même calcul que le modèle libre du tableur (a + b·x^c) :
+              {ajMes.rejete ? <>Les moindres carrés (le calcul du tableur) donnent ici τ₀ = {sig3(ajMes.rejete.tau0)} Pa{ajMes.rejete.tau0 < 0 ? ", une contrainte seuil négative, physiquement impossible" : ""}. La simulation affiche donc le meilleur modèle avec τ₀ ≥ 0, ce qui explique un écart avec le tableur. Un τ₀ instable est le signe que les mesures ne permettent pas de déterminer le seuil : essaie l’autre choix de points.</> : <>
+Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même calcul que le modèle libre du tableur (a + b·x^c) :
               τ₀ = {sig3(ajMes.tau0)} ± {String(+ajMes.u.tau0.toPrecision(2)).replace(".", ",")} Pa ; K = {sig3(ajMes.K)} ± {String(+ajMes.u.K.toPrecision(2)).replace(".", ",")} Pa·sⁿ ; n = {fmt(ajMes.n, 3)} ± {String(+ajMes.u.n.toPrecision(2)).replace(".", ",")}.
               {ajMes.u.tau0 > 0.2 * ajMes.tau0 && <> L’incertitude sur τ₀ est grande : τ₀, K et n se compensent, et changer les points utilisés peut beaucoup déplacer τ₀ sans presque changer la courbe.</>}
+              </>}
             </div>)}
           {aRetour && mod && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
             τ₀ ajusté sur l’<strong>aller</strong> : seuil d’écoulement <strong>statique</strong> (produit au repos) ; sur le <strong>retour</strong> : seuil <strong>dynamique</strong> (structure en partie détruite). Le seuil est extrapolé hors des mesures : il dépend beaucoup du modèle et des gradients mesurés, et peut sortir à 0 si les mesures commencent trop haut.</div>}
