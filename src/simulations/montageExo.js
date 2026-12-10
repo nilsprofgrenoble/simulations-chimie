@@ -8,13 +8,20 @@
 // ════════════════════════════════════════════════════════════════════════════
 import { VERRERIE, ancresMonde, elementSvg, POTENCE } from './texteDessin.js';
 
+// Niveaux de difficulté de « Construire le montage » : [id, nom, description]
+export const NIVEAUX = [
+  ['facile', 'Facile', 'Seulement le matériel utile, en bon nombre.'],
+  ['intermediaire', 'Intermédiaire', 'Le matériel utile, mêlé à quelques pièces inutiles.'],
+  ['expert', 'Expert', 'Toute la verrerie du laboratoire, en quantité illimitée : à vous de choisir.']];
+export const NIVEAU_DEFAUT = 'intermediaire';
 export const LARG = 640, HAUT = 600, BANC = 556;      // zone de travail ; BANC : dessus de la paillasse
 export const TAILLES = {
   ballon: 122, bicol: 120, tricol: 120, becher: 108, erlenmeyer: 110, chauffeBallon: 72, bunsen: 120, elevateur: 44,
-  bainGlace: 74, tubeGarde: 78, chauffeAgitant: 72, allongeVide: 62, ballonPetit: 84, colonneChroma: 250, tube: 105,
+  cristallisoir: 56, capsule: 40, verreMontre: 28, cuve: 60, tubeCoude: 96, bainGlace: 74, tubeGarde: 78, chauffeAgitant: 72, allongeVide: 62, ballonPetit: 84, colonneChroma: 250, tube: 105,
   refrigerant: 228, burette: 300, electrode: 150, phmetre: 80, cellule: 150, conductimetre: 80, agitateur: 50, barreau: 11, fioleVide: 150, buchner: 84, entonnoir: 90, eprouvette: 170, pipette: 220, vegetal: 16, refrigerantBoules: 175, cuveCcm: 100, cuveCcmB: 100, propipette: 56, fiole: 130, pissette: 120, plaqueCcm: 80, couvercle: 11, deanStark: 150, soxhlet: 180, vigreux: 168, coude: 80, thermometre: 112, ampoule: 170, ampouleCoulee: 158, bouchon: 20, pierrePonce: 13, potence: 320,
 };
 export const NOMS = {
+  cristallisoir: 'Cristallisoir', capsule: 'Capsule d’évaporation', verreMontre: 'Verre de montre', cuve: 'Cuve de spectrophotomètre', tubeCoude: 'Tube coudé',
   bainGlace: 'Bain eau-glace (cristallisoir)', tubeGarde: 'Tube de garde (chlorure de calcium)', chauffeAgitant: 'Chauffe-ballon agitant', allongeVide: 'Allonge coudée à tubulure', ballonPetit: 'Petit ballon (récepteur)', colonneChroma: 'Colonne de chromatographie (silice)', tube: 'Tube à essai',
   propipette: 'Propipette', fiole: 'Fiole jaugée', pissette: 'Pissette d’eau distillée', cuveCcm: 'Cuve à chromatographie A', cuveCcmB: 'Cuve à chromatographie B', plaqueCcm: 'Plaque de CCM', couvercle: 'Couvercle en verre',
   ballon: 'Ballon à fond rond', bicol: 'Ballon bicol', tricol: 'Ballon tricol', becher: 'Bécher', erlenmeyer: 'Erlenmeyer', chauffeBallon: 'Chauffe-ballon',

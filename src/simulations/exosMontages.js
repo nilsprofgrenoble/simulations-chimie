@@ -6,6 +6,9 @@
 //  Moteur : montageExo.js (accroches, vérification par règles) ; affichage : MontageExo.jsx. Pas de montage tout fait ici.
 //  Règle : chaque règle a trois messages de plus en plus précis (une question, ce qui manque, où le mettre).
 // ════════════════════════════════════════════════════════════════════════════
+import { NOMS, TAILLES, TUYAUX } from './montageExo.js';
+import { VERRERIE } from './texteDessin.js';
+
 const V = (t, e) => [t, true, e];
 const F = (t, e) => [t, false, e];
 const R = (id, test, msgs, cibles) => ({ id, test, msgs, cibles });
@@ -1622,17 +1625,50 @@ const INTRUS_EN_PLUS = {
     RX('plaqueCcm', 'La plaque de CCM fait-elle partie de la séparation sur colonne ?', 'Elle sert ensuite à contrôler les fractions, pas pendant la séparation.', 'Retirez la plaque de CCM.')],
 };
 const hachage = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+// ════════════ trois niveaux de difficulté pour « Construire le montage » (demande de Nils, 10 déc. 2026) ════════════
+//  facile : seulement le matériel utile, en bon nombre · intermédiaire : la réserve de l'exercice, avec ses intrus ·
+//  expert : toute la verrerie de l'éditeur de dessin (sans les montages tout faits), rangée par familles, en quantité illimitée.
+//  Chaque étape de montage reçoit `niveaux = { facile, intermediaire, expert }` : { pieces, regles, groupes? } à substituer à l'étape.
+export const FAMILLES = [['recipients', 'Récipients'], ['chauffage', 'Chauffage, distillation, reflux'], ['separation', 'Séparation et filtration'], ['volumes', 'Mesure de volumes'], ['mesures', 'Mesures'], ['supports', 'Supports et agitation'], ['accessoires', 'Accessoires'], ['raccords', 'Tuyaux et câbles']];
+const familleDe = v => (TUYAUX[v] ? 'raccords' : (VERRERIE[v] || {}).cat);
+export const ILLIMITE = Infinity;
+function niveauxMontage(st) {
+  const compte = {};
+  for (const r of st.reference) compte[r[0]] = (compte[r[0]] || 0) + 1;
+  const facile = st.pieces.filter(p => compte[p[0]]).map(p => [p[0], p[1], compte[p[0]]]);
+  const pool = new Map(st.pieces.map(p => [p[0], [p[0], p[1], ILLIMITE]]));
+  for (const v of [...Object.keys(VERRERIE).filter(k => !VERRERIE[k].cache), ...Object.keys(TUYAUX)]) if (!pool.has(v) && NOMS[v] && (TAILLES[v] || TUYAUX[v])) pool.set(v, [v, undefined, ILLIMITE]);
+  const nom = v => NOMS[v] || v;
+  const groupes = FAMILLES.map(([id, titre]) => ({ id, titre, vs: [...pool.keys()].filter(v => familleDe(v) === id).sort((a, b) => nom(a).localeCompare(nom(b), 'fr')) })).filter(g => g.vs.length);
+  const dedies = new Set(st.regles.map(r => r.id));
+  const generiques = [...pool.keys()].filter(v => !compte[v] && !dedies.has(`intrus-${v}`)).map(v => regleIntrus(v, [
+    `La pièce « ${nom(v)} » sert-elle dans le montage décrit dans l’énoncé ?`,
+    `« ${nom(v)} » ne sert pas dans ce montage : la retirer ne change rien à son fonctionnement.`,
+    `Retirez « ${nom(v)} » de la paillasse.`]));
+  const i = st.regles.findIndex(r => r.id === 'air');
+  const regles = i >= 0 ? [...st.regles.slice(0, i), ...generiques, ...st.regles.slice(i)] : [...st.regles, ...generiques];
+  return {
+    facile: { pieces: facile, regles: st.regles },
+    intermediaire: { pieces: st.pieces, regles: st.regles },
+    expert: { pieces: groupes.flatMap(g => g.vs.map(v => pool.get(v))), regles, groupes },
+  };
+}
 function avecIntrus(ex) {
   return { ...ex, construire: () => {
     const c = ex.construire();
     for (const st of c.etapes) {
-      const plus = INTRUS_EN_PLUS[`${ex.id}/${st.id}`]; if (!plus || st.type !== 'montage') continue;
-      const pieces = [...st.pieces];
-      for (const [v, o] of plus) { if (pieces.some(p => p[0] === v)) continue; pieces.splice(hachage(ex.id + v) % (pieces.length + 1), 0, [v, o]); }
-      const rs = plus.filter(([v]) => !st.regles.some(r => r.id === `intrus-${v}`)).map(([v, , m]) => regleIntrus(v, m));
-      const i = st.regles.findIndex(r => r.id === 'air');
-      st.pieces = pieces;
-      st.regles = i >= 0 ? [...st.regles.slice(0, i), ...rs, ...st.regles.slice(i)] : [...st.regles, ...rs];
+      if (st.type !== 'montage') continue;
+      const plus = INTRUS_EN_PLUS[`${ex.id}/${st.id}`];
+      if (plus) {
+        const pieces = [...st.pieces];
+        for (const [v, o] of plus) { if (pieces.some(p => p[0] === v)) continue; pieces.splice(hachage(ex.id + v) % (pieces.length + 1), 0, [v, o]); }
+        const rs = plus.filter(([v]) => !st.regles.some(r => r.id === `intrus-${v}`)).map(([v, , m]) => regleIntrus(v, m));
+        const i = st.regles.findIndex(r => r.id === 'air');
+        st.pieces = pieces;
+        st.regles = i >= 0 ? [...st.regles.slice(0, i), ...rs, ...st.regles.slice(i)] : [...st.regles, ...rs];
+      }
+      st.niveaux = niveauxMontage(st);
     }
     return c;
   } };
