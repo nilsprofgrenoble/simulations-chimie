@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { KIT, styleBouton } from "../commun";
 import { Pic } from "../Pictos";
 import { useSession, estProf, estEleve } from "../serveur";
+import { useCarnet, nomAffiche } from "../carnetEleves";
 import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
 import { PROJET, ouvrirCahier, groupeDemande, aujourdhui, jourDe } from "../projetServeur";
 import { demandeTardive, dateFr } from "./cahierProjet";
@@ -15,7 +16,7 @@ import { champ, carte, lien, ACCENT, GRIS, VERT, ROUGE } from "./cahierProjetSty
 //    le professeur lit, laisse un retour par séance et décide des demandes.
 //  • ProjetsProf : onglet « Projets » de « Mes classes » (groupes, demandes à valider, impression des fiches d'un jour).
 //  • CarteProjetEleve : carte « Mon cahier de projet » de l'espace élève (rien si l'élève n'a pas de groupe).
-//  Aucun nom d'élève : les membres sont désignés par leur identifiant.
+//  Aucun nom d'élève sur le serveur : les membres sont désignés par leur identifiant ; le professeur voit en plus les prénoms de son carnet (resté dans son navigateur).
 // ═══════════════════════════════════════════════════════════════════════════
 const titreStyle = { fontFamily: "'Outfit', sans-serif", fontWeight: 800, letterSpacing: '-0.01em', color: '#0c1a2e', margin: 0, lineHeight: 1.2 };
 const heure = t => (t ? new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
@@ -70,6 +71,7 @@ function EnteteDemande({ d, avecGroupe }) {
 //  ONGLET « PROJETS » (professeur)
 // ═══════════════════════════════════════════════════════════════════════════
 function ChoixEleves({ eleves, choisis, setChoisis, pris }) {
+  const carnet = useCarnet();
   return (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {eleves.map(e => {
@@ -78,12 +80,13 @@ function ChoixEleves({ eleves, choisis, setChoisis, pris }) {
           <label key={e.user_id} title={ailleurs ? `Déjà dans le groupe ${ailleurs}` : undefined} style={{ display: 'inline-flex', gap: 5, alignItems: 'center', padding: '4px 9px', borderRadius: 999, fontSize: 13.5,
             border: `1px solid ${coche ? ACCENT : KIT.bord}`, background: coche ? '#eaf2fb' : '#fff', color: ailleurs ? '#94a3b8' : KIT.txt, cursor: ailleurs ? 'default' : 'pointer' }}>
             <input type="checkbox" disabled={!!ailleurs} checked={coche} onChange={ev => setChoisis(ev.target.checked ? [...choisis, e.user_id] : choisis.filter(x => x !== e.user_id))} />
-            {e.identifiant}{ailleurs ? ` (gr. ${ailleurs})` : ''}</label>);
+            {nomAffiche(carnet, e.identifiant)}{ailleurs ? ` (gr. ${ailleurs})` : ''}</label>);
       })}
     </div>);
 }
 
 function LigneGroupe({ gr, eleves, pris, naviguer, onChange }) {
+  const carnet = useCarnet();
   const [edition, setEdition] = useState(false), [choisis, setChoisis] = useState([]), [err, setErr] = useState(''), [occupe, setOccupe] = useState(false);
   const ouvrirEdition = () => { setChoisis(gr.membres.map(m => m.eleve)); setEdition(true); setErr(''); };
   const prisSaufMoi = useMemo(() => new Map([...pris].filter(([, n]) => n !== gr.numero)), [pris, gr.numero]);
@@ -101,7 +104,7 @@ function LigneGroupe({ gr, eleves, pris, naviguer, onChange }) {
         {gr.retours > 0 && <Pastille couleur={ACCENT} fond="#eaf2fb">{gr.retours} retour{gr.retours > 1 ? 's' : ''} à faire</Pastille>}
         {gr.demandes > 0 && <Pastille couleur="#8a4b00" fond="#fff4dd">{gr.demandes} demande{gr.demandes > 1 ? 's' : ''} à valider</Pastille>}
       </div>
-      <div style={{ fontSize: 13.5, color: GRIS }}>Membres&nbsp;: {gr.membres.map(m => m.identifiant).join(', ')}</div>
+      <div style={{ fontSize: 13.5, color: GRIS }}>Membres&nbsp;: {gr.membres.map(m => nomAffiche(carnet, m.identifiant)).join(', ')}</div>
       {edition
         ? <div style={{ display: 'grid', gap: 8 }}>
           <ChoixEleves eleves={eleves} choisis={choisis} setChoisis={setChoisis} pris={prisSaufMoi} />
@@ -218,12 +221,13 @@ export function CarteProjetEleve({ naviguer }) {
 //  PAGE 403 : LE CAHIER D'UN GROUPE
 // ═══════════════════════════════════════════════════════════════════════════
 function Garde({ cahier, peutEcrire, onEnregistre }) {
+  const carnet = useCarnet();
   const [t, setT] = useState(cahier.thematique), [p, setP] = useState(cahier.problematique), [err, setErr] = useState(''), [ok, setOk] = useState(false), [occupe, setOccupe] = useState(false);
   const modifie = t !== cahier.thematique || p !== cahier.problematique;
   const enregistrer = () => { setOccupe(true); setErr(''); PROJET.garde(cahier.id, t, p, cahier.maj).then(() => { setOk(true); onEnregistre(); }).catch(e => setErr(e.message)).finally(() => setOccupe(false)); };
   return (
     <div data-page-garde style={{ ...carte, display: 'grid', gap: 8 }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: GRIS }}>Cahier de projet numérique · {cahier.classe} · groupe {cahier.numero} · {cahier.membres.join(', ')}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, color: GRIS }}>Cahier de projet numérique · {cahier.classe} · groupe {cahier.numero} · {cahier.membres.map(m => (cahier.prof ? nomAffiche(carnet, m) : m)).join(', ')}</div>
       {peutEcrire
         ? <>
           <label style={{ display: 'grid', gap: 4, fontSize: 13.5, fontWeight: 700 }}>Thématique du projet<input value={t} maxLength={200} onChange={e => { setT(e.target.value); setOk(false); }} style={{ ...champ, fontWeight: 400 }} /></label>
