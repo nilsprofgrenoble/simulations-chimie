@@ -370,7 +370,7 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
       if (f.k === 'saut') { corps += `<div class="saut-page" style="break-before:page;page-break-before:always"${di(id)}></div>`; return; }
       if (f.fl) {   // à côté du texte : le cadre flotte ; la largeur (image ou tableau) est portée par le cadre, l'image la remplit
         const lg0 = f.k === 'tab' ? largeursTableau(f) : null, wf = f.k === 'tab' ? (lg0 ? lg0.total : 0) : (f.lw || (f.k === 'dessin' ? Math.min(100, Math.round(f.w / 6.5)) : 0));
-        corps += `<div class="fig-bloc fig-${f.fl}" style="float:${f.fl === 'g' ? 'left' : 'right'};${wf ? `width:${Math.min(50, wf)}%;` : ''}max-width:50%;margin:${f.fl === 'g' ? '0 4mm 2mm 0' : '0 0 2mm 4mm'}"${di(id)}>`; flotte = true;
+        corps += `<div class="fig-bloc fig-${f.fl}" style="float:${f.fl === 'g' ? 'left' : 'right'};${wf ? `width:${Math.min(85, wf)}%;` : ''}max-width:85%;margin:${f.fl === 'g' ? '0 4mm 2mm 0' : '0 0 2mm 4mm'}"${di(id)}>`; flotte = true;
       }
       else if (ids) corps += `<div class="fig-bloc"${di(id)}>`;
       const leg = f.leg ? `<p style="text-align:center;font-size:10pt"><i>${esc(f.leg)}</i></p>` : '';

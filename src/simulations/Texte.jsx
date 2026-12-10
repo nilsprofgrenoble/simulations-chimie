@@ -433,7 +433,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     if (!(texteW > 0)) return true;
     let pct = Math.round(w0 / texteW * 1000) / 10;
     document.body.classList.add('tx-img-en-cours');
-    const bouger = e => { pct = Math.round(Math.max(LARGEUR_IMAGE_MIN, Math.min(100, (w0 + e.clientX - x0) / texteW * 100)) * 10) / 10; img.style.width = pct + 'cqi'; };
+    const bouger = e => { pct = Math.round(Math.max(LARGEUR_IMAGE_MIN, Math.min(img.closest('.tx-fl') ? 80 : 100, (w0 + e.clientX - x0) / texteW * 100)) * 10) / 10; img.style.width = pct + 'cqi'; };
     const lacher = () => {
       window.removeEventListener('pointermove', bouger); window.removeEventListener('pointerup', lacher); window.removeEventListener('pointercancel', lacher);
       document.body.classList.remove('tx-img-en-cours');
