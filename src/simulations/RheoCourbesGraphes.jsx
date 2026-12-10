@@ -74,7 +74,7 @@ export function Graphe({ aria, series, xLog = false, yLog = false, x0, x1, y0, y
             <g key={k}>
               {!s.pointsSeuls && <polyline points={pts.map((p) => `${fx(p[0]).toFixed(1)},${fy(p[1]).toFixed(1)}`).join(" ")} fill="none" stroke={s.c}
                 strokeWidth={s.ep || 2.6} strokeDasharray={s.tirets ? "7 5" : undefined} strokeLinejoin="round" />}
-              {s.marq && pts.map((p, i) => <circle key={i} cx={fx(p[0])} cy={fy(p[1])} r={s.pointsSeuls ? 5 : 4} fill={s.tirets ? "#fff" : s.c} stroke={s.c} strokeWidth="2" />)}
+              {s.marq && pts.map((p, i) => <circle key={i} cx={fx(p[0])} cy={fy(p[1])} r={s.r ?? (s.pointsSeuls ? 5 : 4)} fill={s.tirets || s.creux ? "#fff" : s.c} stroke={s.c} strokeWidth="2" />)}
             </g>
           );
         })}
