@@ -345,6 +345,7 @@ const SimulationVsp1 = paresseux(() => import("./simulations/Vsp1"), "Simulation
 const SimulationOrg1 = paresseux(() => import("./simulations/Org1"), "SimulationOrg1");
 const SimulationDis1 = paresseux(() => import("./simulations/Dis1"), "SimulationDis1");
 const SimulationCin1 = paresseux(() => import("./simulations/Cin1"), "SimulationCin1");
+const SimulationMvt1 = paresseux(() => import("./simulations/Mvt1"), "SimulationMvt1");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
 const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
@@ -904,6 +905,7 @@ const SIMULATIONS = [
   { id:422, label:"Molécules organiques : représenter, nommer, isomères et énantiomères", niveau:"1STL", icon:"🧬", color:"#0f766e", component: SimulationOrg1 },
   { id:423, label:"Dissoudre : solvants et solubilité", niveau:"1STL", icon:"🧂", color:"#0369a1", component: SimulationDis1 },
   { id:424, label:"Cinétique : vitesse, temps de demi-réaction et catalyse", niveau:"1STL", icon:"⏱️", color:"#7e22ce", component: SimulationCin1 },
+  { id:425, label:"Décrire un mouvement rectiligne : vitesse, accélération, méthode d’Euler", niveau:"1STL", icon:"🛴", color:"#0f766e", component: SimulationMvt1 },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
