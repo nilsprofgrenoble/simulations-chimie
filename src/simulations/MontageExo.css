@@ -226,6 +226,10 @@
 @keyframes mx-a-ecrase { to { transform: scaleY(.45); } }
 @keyframes mx-a-tourne { 0% { transform: scaleX(1); } 50% { transform: scaleX(-1); } 100% { transform: scaleX(1); } }
 @keyframes mx-a-clignote { 50% { opacity: .25; } }
+.mx-a-bande { animation: mx-a-bande 5.5s ease-in-out .3s both; }
+.mx-a-bande-sort { animation-name: mx-a-bande-sort; }
+@keyframes mx-a-bande { to { transform: translateY(var(--dy)); } }
+@keyframes mx-a-bande-sort { 85% { transform: translateY(var(--dy)); opacity: .85; } 100% { transform: translateY(var(--dy)) scaleY(.2); opacity: 0; } }
 .mx-a-tremble { animation: mx-a-tremble .08s linear .9s infinite alternate; }
 @keyframes mx-a-tremble { from { transform: translate(-1.6px, .6px); } to { transform: translate(1.6px, -.6px); } }
 @media (prefers-reduced-motion: reduce) { .mx-a-tremble, .mx-a-flamme, .mx-a-bulle, .mx-a-vapeur, .mx-a-eau, .mx-a-air, .mx-a-goutte, .mx-a-fumee, .mx-a-projection { animation-duration: 0s; animation-iteration-count: 1; } }

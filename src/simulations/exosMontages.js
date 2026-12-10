@@ -38,8 +38,8 @@ const regleEauSens = R('sens', A => { const e = A.eau(); return e.in === 'bas' &
   'Échangez les deux tuyaux : l’arrivée d’eau sur l’embout du bas, la sortie sur celui du haut.'], A => [...A.P('eauIn'), ...A.P('eauOut')].map(p => p.uid));
 const regleAir = R('air', A => A.enLAir().length === 0, [
   'Chaque pièce repose-t-elle sur quelque chose ?',
-  'Une pièce n’est accrochée à rien : elle tomberait.',
-  'La pièce en rouge flotte : emboîtez-la, posez-la ou faites-la tenir… ou retirez-la si elle ne sert pas.'], A => A.enLAir().map(p => p.uid));
+  'Une pièce ne repose sur rien : elle tomberait. Un récipient (erlenmeyer, bécher…) se pose sur la paillasse ou sur un support élévateur ; la verrerie haute se tient par une pince.',
+  'La pièce en rouge flotte. Si c’est un récipient, glissez un support élévateur juste en dessous : il se règle de lui-même à sa hauteur. Sinon, emboîtez-la ou approchez-en une pince… ou retirez-la si elle ne sert pas.'], A => A.enLAir().map(p => p.uid));
 const regleIntrus = (v, msgs) => R(`intrus-${v}`, A => !A.a(v), msgs, A => A.P(v).map(p => p.uid));
 
 // ── 1. 2GT : montage à reflux (arôme de banane) ──
@@ -124,7 +124,7 @@ const regleRefriDist = R('refrigerant', A => A.sur('refrigerant', 'coude', 'col'
   'Où les vapeurs se condensent-elles ?',
   'Le réfrigérant droit se fixe sur le bras latéral de la tête de distillation, incliné vers le bas.',
   'Approchez le haut du réfrigérant du bout du bras latéral : il s’y fixe et s’incline.'], A => A.P('refrigerant').map(p => p.uid));
-const regleRecueil = R('recueil', A => A.sur('refrigerant', 'erlenmeyer', 'pointe', 'col'), [
+const regleRecueil = R('recueil', A => A.recoit('refrigerant', 'erlenmeyer'), [
   'Où tombe le liquide condensé, le distillat ?',
   'Un erlenmeyer recueille le distillat à la sortie du réfrigérant.',
   'Placez l’erlenmeyer sous le bout du réfrigérant, puis calez-le avec un support élévateur.'], A => A.P('erlenmeyer').map(p => p.uid));
@@ -449,7 +449,7 @@ const ampoule = {
             'Qu’est-ce qui maintient l’ampoule pendant que le liquide s’écoule ?',
             'L’ampoule à décanter est tenue par une pince (ou posée dans un anneau) fixée à une potence.',
             'Approchez la pince du col de l’ampoule : elle s’y fixe.'], A => A.P('ampoule').map(p => p.uid)),
-          R('recueil', A => A.sur('ampoule', 'becher', 'pointe', 'col'), [
+          R('recueil', A => A.recoit('ampoule', 'becher'), [
             'Où recueille-t-on la phase du bas ?',
             'Un bécher, posé sous la douille de l’ampoule, recueille la phase soutirée.',
             'Placez le bécher sous la pointe de l’ampoule.'], A => [...A.P('ampoule'), ...A.P('becher')].map(p => p.uid)),
@@ -1037,7 +1037,7 @@ const btsLavage = {
             'Doit-on aspirer le liquide à travers un filtre ?',
             'La fiole à vide sert à la filtration sous vide ; ici, on sépare deux phases liquides par simple écoulement.',
             'Retirez la fiole à vide.']),
-          R('recueil', A => A.sur('ampoule', 'erlenmeyer', 'pointe', 'col'), [
+          R('recueil', A => A.recoit('ampoule', 'erlenmeyer'), [
             'Où recueille-t-on la phase organique soutirée ?',
             'Un erlenmeyer, posé sous la douille de l’ampoule, recueille la phase organique (on y ajoutera ensuite l’agent desséchant).',
             'Placez l’erlenmeyer sous la pointe de l’ampoule.'], A => [...A.P('ampoule'), ...A.P('erlenmeyer')].map(p => p.uid)),
@@ -1508,7 +1508,7 @@ const btsColonne = {
             'La cuve à chromatographie fait-elle partie de la séparation sur colonne ?',
             'La cuve sert ensuite, pour contrôler chaque fraction par CCM ; elle ne fait pas partie du montage.',
             'Retirez la cuve à chromatographie.']),
-          R('recueil', A => A.sur('colonneChroma', 'tube', 'pointe', 'col'), [
+          R('recueil', A => A.recoit('colonneChroma', 'tube'), [
             'Où recueille-t-on l’éluat qui sort de la colonne ?',
             'Un tube à essai, placé sous la pointe de la colonne, recueille une fraction.',
             'Placez un tube à essai sous la pointe de la colonne.'], A => A.P('colonneChroma').map(p => p.uid)),

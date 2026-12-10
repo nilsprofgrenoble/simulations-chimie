@@ -27,6 +27,22 @@ export const SEUIL_GUIDE_S = 300;           // 5 minutes de parcours guidé
 const MS_JOUR = 86400000;
 const t = x => new Date(x).getTime();
 
+// Exercice de montage avec niveau imposé par le professeur : la clé du devoir porte un suffixe « :niv-<niveau> »
+//  (ex. « 34:btsmont-soxhlet:niv-expert »). La réussite reste enregistrée sous la clé de base : le suffixe ne sert qu'à ouvrir l'exercice au bon niveau.
+export const NIVEAUX_IMPOSABLES = [['facile', 'Facile'], ['intermediaire', 'Intermédiaire'], ['expert', 'Expert']];
+const RE_NIV = /:niv-(facile|intermediaire|expert)$/;
+export const cleBase = cle => String(cle || '').replace(RE_NIV, '');
+export const niveauDeCle = cle => (RE_NIV.exec(String(cle || '')) || [])[1] || null;
+export const avecNiveau = (cle, niv) => (niv ? `${cleBase(cle)}:niv-${niv}` : cleBase(cle));
+// Ouvrir un exercice de devoir au niveau imposé : mémorisé pour l'onglet, lu par l'exercice (AtelierSituations) à son ouverture
+export const CLE_NIVEAU_IMPOSE = 'paillasse-niveau-impose';
+export function retenirNiveauImpose(it, cle) {
+  try {
+    const niv = niveauDeCle(cle);
+    if (niv && it && it.ex) window.sessionStorage.setItem(CLE_NIVEAU_IMPOSE, JSON.stringify({ ex: it.ex, niveau: niv, t: Date.now() }));
+    else window.sessionStorage.removeItem(CLE_NIVEAU_IMPOSE);
+  } catch { /* sans mémorisation, l'exercice s'ouvre au niveau choisi par l'élève */ }
+}
 export const estCleSim = cle => typeof cle === 'string' && /^sim:[0-9]{1,3}$/.test(cle);
 // Clés des défis déclarés par la simulation « id » (rempli quand les simulations sont chargées)
 export const defisDeSim = id => DEFIS.filter(d => String(d.sim) === String(id)).map(d => d.cle);
@@ -72,7 +88,7 @@ export function detailSim(lignes, cle, depuis, defisDe = defisDeSim) {
 }
 
 // L'exercice (ou la simulation) « cle » est-il fait, pour un devoir créé à « depuis », d'après les séances « lignes » ?
-export const estFait = (lignes, cle, depuis, defisDe) => (estCleSim(cle) ? detailSim(lignes, cle, depuis, defisDe).fait : reussiApres(lignes, cle, depuis));
+export const estFait = (lignes, cle, depuis, defisDe) => (estCleSim(cle) ? detailSim(lignes, cle, depuis, defisDe).fait : reussiApres(lignes, cleBase(cle), depuis));
 
 // Avancement d'UN élève sur un devoir
 export function avancement(devoir, lignes, defisDe) {

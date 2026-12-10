@@ -116,7 +116,7 @@ const IconePlein = ({ sortir }) => (
     {sortir ? <path d="M7 2 V7 H2 M13 2 V7 H18 M7 18 V13 H2 M13 18 V13 H18"/> : <path d="M2 7 V2 H7 M13 2 H18 V7 M2 13 V18 H7 M18 13 V18 H13"/>}
   </svg>);
 
-export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier, niveau, onNiveau, niveauBloque, onCalque, onMarche }) {
+export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier, niveau, onNiveau, niveauBloque, onCalque, onMarche, niveauImpose }) {
   const uid = useId().replace(/:/g, '');
   const svg = useRef(null), glis = useRef(null);
   const [hist, setHist] = useState([]), [fut, setFut] = useState([]);
@@ -308,7 +308,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
         <span className="mx-niveaux-titre">Niveau</span>
         {NIVEAUX.map(([id, nomN, desc]) => <button key={id} type="button" role="radio" aria-checked={niveau === id} title={desc} disabled={niveauBloque}
           className={`mx-niveau${niveau === id ? ' mx-niveau-actif' : ''}`} onClick={() => { if (id !== niveau) { setIndice(0); onNiveau(id); } }} data-montage-niveau={id}>{nomN}</button>)}
-        {niv && <span className="mx-niveaux-desc">{niv[2]}</span>}
+        {niv && <span className="mx-niveaux-desc">{niveauImpose ? 'Niveau imposé par le professeur. ' : ''}{niv[2]}</span>}
       </div>}
       <div className="mx-plan">
       {e.groupes

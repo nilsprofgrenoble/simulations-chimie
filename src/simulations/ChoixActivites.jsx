@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { Pic } from "../Pictos";
+import { cleBase } from "../devoirs";
+import ChoixNiveau from "./ChoixNiveau";
 import { catalogueDevoirs } from "./catalogue";
 import { CODES } from "../codes";
 import { NIVEAUX_CHAPITRES, CHAPITRES, chapitresDeSim, chapitresDuDomaine } from "../chapitres";
@@ -36,7 +38,8 @@ export default function ChoixActivites({ cles, setCles, max }) {
   const trouves = useMemo(() => {
     if (!actif) return [];
     const compact = norm(q).replace(/\s/g, '');
-    const l = items.filter(i => !cles.includes(i.cle)
+    const bases = cles.map(cleBase);
+    const l = items.filter(i => !bases.includes(i.cle)
       && (type === 'tout' || i.type === type)
       && (!niveau || i.niveaux.includes(niveau))
       && (!chap || i.chaps.includes(chap))
@@ -49,7 +52,7 @@ export default function ChoixActivites({ cles, setCles, max }) {
   return <div className="mc-activites" data-activites="1">
     <h4 className="mc-sous-titre">Activités de simulation <span className="gr-note">({cles.length}/{max}, facultatif)</span></h4>
     <p className="gr-note">Parcours guidé d’une simulation, défi ou exercices à faire en plus (ou à la place) des documents. Ils sont corrigés automatiquement et comptés après la création du devoir.</p>
-    {cles.length > 0 && <ul className="mc-cles">{cles.map(c => { const it = par.get(c); return <li key={c} data-activite={c}><span><b>{it ? NOM_TYPE(it) : 'Activité'}</b> · {it?.titre || c}{it?.code && <span className="mc-code">{it.code}</span>}</span>
+    {cles.length > 0 && <ul className="mc-cles">{cles.map(c => { const it = par.get(cleBase(c)); return <li key={c} data-activite={c}><span><b>{it ? NOM_TYPE(it) : 'Activité'}</b> · {it?.titre || c}{it?.code && <span className="mc-code">{it.code}</span>}{it?.montage && <ChoixNiveau cle={c} onChange={k => setCles(cles.map(x => (x === c ? k : x)))}/>}</span>
       <button onClick={() => setCles(cles.filter(x => x !== c))} className="mc-lien mc-rouge" aria-label={`Retirer ${it?.titre || c}`}>Retirer</button></li>; })}</ul>}
     {cles.length < max && <>
       <input value={q} onChange={e => { setQ(e.target.value); setNb(12); }} className="mc-champ" placeholder="Un mot du titre ou un code (VAL181)" aria-label="Chercher une activité" data-chercher-activite="1"/>

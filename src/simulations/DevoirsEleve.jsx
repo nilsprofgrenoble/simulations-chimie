@@ -3,7 +3,7 @@ import { useRetourOnglet } from "../retourOnglet";
 import { useState, useEffect, useMemo } from "react";
 import { rest } from "../serveur";
 import { catalogueDevoirs } from "./catalogue";
-import { trierPourEleve, infoEcheance, finEcheance, estCleSim, detailSim } from "../devoirs";
+import { trierPourEleve, infoEcheance, finEcheance, estCleSim, detailSim, cleBase, retenirNiveauImpose } from "../devoirs";
 import { etapesDevoir, fenetreEtapes } from "../profil";
 import { ACCENT } from "../theme";
 import { Pic } from "../Pictos";
@@ -48,13 +48,13 @@ function CarteDevoir({ d, a, par, naviguer, maintenant, lignes }) {
         {a.termine ? 'Devoir terminé, bravo !' : <><b>{a.nb}</b> sur {a.total} fait{a.nb > 1 ? 's' : ''}{a.nb === 0 ? ' : à toi de jouer' : ''}</>}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {/* Ordre d'affichage : d'abord les simulations (parcours guidé), puis les exercices et les défis, dans l'ordre choisi par le professeur */}
-        {d.cles.map((cle, i) => ({ cle, i })).sort((x, y) => (estCleSim(y.cle) ? 1 : 0) - (estCleSim(x.cle) ? 1 : 0) || x.i - y.i).map(({ cle, i }) => { const it = par.get(cle), fait = a.faits[i]; return (
+        {d.cles.map((cle, i) => ({ cle, i })).sort((x, y) => (estCleSim(y.cle) ? 1 : 0) - (estCleSim(x.cle) ? 1 : 0) || x.i - y.i).map(({ cle, i }) => { const it = par.get(cleBase(cle)), fait = a.faits[i]; return (
           <div key={cle} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, opacity: fait ? 0.7 : 1 }}>
             <span aria-label={fait ? 'fait' : 'à faire'} style={{ fontSize: 17 }}><Pic n={fait ? 'ok' : 'empty'}/></span>
             <span style={{ flex: 1, textDecoration: fait ? 'line-through' : 'none', color: '#1e293b' }}>
               {it ? <><b style={{ color: '#64748b' }}>{it.comp === 'DÉFI' ? 'Défi' : it.comp === 'SIM' ? 'Simulation' : it.comp} ·</b> {it.titre}</> : <i>Exercice introuvable (retiré du site ?)</i>}
               {it && estCleSim(cle) && !fait && <span data-etat-sim style={{ display: 'block', fontSize: 12.5, color: '#64748b', textDecoration: 'none' }}>{etatSim(lignes, cle, d.cree_le)}</span>}</span>
-            {it && !fait && <button className="dv-btn" onClick={() => (it.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it.sim))}>Y aller <Pic n="play"/></button>}
+            {it && !fait && <button className="dv-btn" onClick={() => { retenirNiveauImpose(it, cle); return it.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it.sim); }}>Y aller <Pic n="play"/></button>}
           </div>); })}
       </div>
     </div>);
@@ -64,19 +64,20 @@ function CarteDevoir({ d, a, par, naviguer, maintenant, lignes }) {
 function CarteDevoirPasAPas({ d, a, par, naviguer, maintenant, lignes }) {
   const info = infoEcheance(d.echeance, maintenant, a.termine), ton = TONS[info.ton], fin = finEcheance(d.echeance);
   const etapes = etapesDevoir(d, lignes || []), { faites, visibles, verrouillees } = fenetreEtapes(etapes);
-  const titreDe = cle => par.get(cle)?.titre;
+  const titreDe = cle => par.get(cleBase(cle))?.titre;
   const nomSim = e => par.get(`sim:${e.sim}`)?.titre || `Simulation ${e.sim}`;
   const aller = e => {
     if (e.type === 'defi' && !e.unique) { try { window.sessionStorage.setItem('mode-demande', JSON.stringify({ mode: 'explore', t: Date.now() })); } catch { /* sans mémorisation, la simulation s'ouvre comme d'habitude */ } }   // le défi se lance depuis la simulation : on évite le parcours guidé
     if (e.type === 'guide' || (e.type === 'defi' && !e.unique)) return naviguer(Number(e.sim));
-    const it = par.get(e.cle);
+    const it = par.get(cleBase(e.cle));
+    retenirNiveauImpose(it, e.cle);
     return it?.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it?.sim ?? Number(e.sim));
   };
   const frac = etapes.length ? faites.length / etapes.length : 0;
   const libelle = e => (e.type === 'guide' ? <><b>Parcours guidé</b> · {nomSim(e)}<span data-etat-sim style={{ display: 'block', fontSize: 12.5, color: '#64748b' }}>
         {e.parcoursFaits > 0 && e.parcoursTotal > 1 ? `${e.parcoursFaits} parcours terminé${e.parcoursFaits > 1 ? 's' : ''} sur ${e.parcoursTotal}` : 'Suis les étapes'} : va jusqu’au bilan de chaque parcours</span></>
     : e.type === 'defi' ? <><b>Défi</b> · {e.unique ? titreDe(e.cle) || e.cle : nomSim(e)}<span style={{ display: 'block', fontSize: 12.5, color: '#64748b' }}>Ouvre l’onglet « Défi » de la simulation et réussis-en un.</span></>
-      : <>{par.get(e.cle) ? <><b style={{ color: '#64748b' }}>{par.get(e.cle).comp} ·</b> {par.get(e.cle).titre}</> : <i>Exercice introuvable (retiré du site ?)</i>}</>);
+      : <>{par.get(cleBase(e.cle)) ? <><b style={{ color: '#64748b' }}>{par.get(cleBase(e.cle)).comp} ·</b> {par.get(cleBase(e.cle)).titre}</> : <i>Exercice introuvable (retiré du site ?)</i>}</>);
   return (
     <div className="dv-carte" data-pas-a-pas style={{ borderLeft: `5px solid ${a.termine ? '#16a34a' : ton.bord}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

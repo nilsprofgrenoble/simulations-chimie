@@ -5,7 +5,8 @@ import { lireDevoirs } from "../devoirsServeur";
 import { ORDRE_DOMAINES } from "./ordreDomaines";
 import { catalogueDevoirs } from "./catalogue";
 import { NIVEAUX_CHAPITRES, chapitresDuNiveau, chapitreDe } from "../chapitres";
-import { MAX_EXOS, suiviClasse, infoEcheance, finEcheance, defisDeSim, nonReussisParAuMoinsUn } from "../devoirs";
+import { MAX_EXOS, suiviClasse, infoEcheance, finEcheance, defisDeSim, nonReussisParAuMoinsUn, cleBase, niveauDeCle } from "../devoirs";
+import ChoixNiveau, { nomNiveau } from "./ChoixNiveau";
 import { Pic } from "../Pictos";
 import CodeExo from "../CodeExo";
 import { codeDe } from "../codeDe";
@@ -193,7 +194,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
         {simple ? <div data-activites-simple>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Ce que les élèves devront faire ({choix.length} activité{choix.length > 1 ? "s" : ""})</div>
           <ol style={{ margin: 0, padding: '8px 12px 8px 30px', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: '#fff', display: 'grid', gap: 4, fontSize: 14 }}>
-            {choix.map(c => { const i = par.get(c); return i ? <li key={c}><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}</li> : null; })}
+            {choix.map(c => { const i = par.get(cleBase(c)); return i ? <li key={c}><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}{niveauDeCle(c) && ` (niveau ${nomNiveau(c)})`}</li> : null; })}
           </ol>
         </div> : <>
         <div style={{ fontSize: 13, fontWeight: 700 }}>Exercices, défis et simulations ({choix.length} / {MAX_EXOS} choisis)</div>
@@ -233,8 +234,8 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
                 style={{ flex: '0 0 auto', alignSelf: 'center', margin: '0 8px', padding: '3px 10px', borderRadius: 999, border: `1px solid ${KIT.bord}`, background: '#fff', color: ROSE, font: '700 12.5px Inter, system-ui, sans-serif', textDecoration: 'none', whiteSpace: 'nowrap' }}>Aperçu ↗</a>
             </div>); })}
         </div>
-        {choix.length > 0 && <div style={{ fontSize: 13, color: KIT.txt2 }}>Choisis : {choix.map((c, n) => { const i = par.get(c); return (
-          <span key={c}>{n > 0 && ' · '}{i?.titre || c}{i && <> <a href={urlActivite(i)} target="_blank" rel="noopener noreferrer" data-apercu-choisi={c} title="Voir dans un nouvel onglet" aria-label={`Voir « ${i.titre} » dans un nouvel onglet`} style={{ color: ROSE, fontWeight: 700, textDecoration: 'none' }}>↗</a></>}</span>); })}</div>}
+        {choix.length > 0 && <div style={{ fontSize: 13, color: KIT.txt2 }}>Choisis : {choix.map((c, n) => { const i = par.get(cleBase(c)); return (
+          <span key={c}>{n > 0 && ' · '}{i?.titre || c}{i?.montage && <ChoixNiveau cle={c} onChange={k => setChoix(l => l.map(x => (x === c ? k : x)))}/>}{i && <> <a href={urlActivite(i)} target="_blank" rel="noopener noreferrer" data-apercu-choisi={c} title="Voir dans un nouvel onglet" aria-label={`Voir « ${i.titre} » dans un nouvel onglet`} style={{ color: ROSE, fontWeight: 700, textDecoration: 'none' }}>↗</a></>}</span>); })}</div>}
         </>}
         {simple ? <>
           <div data-pour-qui-simple style={{ fontSize: 14 }}>Pour : <b>{certains && cible ? `${visés.length} élèves choisis` : `toute la classe (${eleves.length})`}</b></div>
@@ -283,7 +284,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
               <div style={{ overflowX: 'auto', marginTop: 6, ...(simple ? { maxHeight: 280, overflowY: 'auto' } : {}) }}>
                 <table style={{ borderCollapse: 'collapse', fontSize: 13.5 }}>
                   <thead><tr><th style={{ padding: '4px 8px', textAlign: 'left', color: KIT.txt2 }}>Élève</th>
-                    {d.cles.map((c, i) => <th key={c} title={par.get(c)?.titre || c} style={{ padding: '4px 8px', color: KIT.txt2 }}>{i + 1}</th>)}
+                    {d.cles.map((c, i) => <th key={c} title={par.get(cleBase(c))?.titre || c} style={{ padding: '4px 8px', color: KIT.txt2 }}>{i + 1}</th>)}
                     <th style={{ padding: '4px 8px', color: KIT.txt2 }}>Total</th></tr></thead>
                   <tbody>{s.parEleve.map(x => (
                     <tr key={x.eleve.user_id} style={{ borderTop: `1px solid ${KIT.bord}` }}>
@@ -293,7 +294,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
                     </tr>))}</tbody>
                 </table>
               </div>
-              <ol style={{ fontSize: 13, color: KIT.txt2, margin: '8px 0 0', paddingLeft: 20 }}>{d.cles.map(c => <li key={c}>{par.get(c)?.titre || c}</li>)}</ol>
+              <ol style={{ fontSize: 13, color: KIT.txt2, margin: '8px 0 0', paddingLeft: 20 }}>{d.cles.map(c => <li key={c}>{par.get(cleBase(c))?.titre || c}{niveauDeCle(c) && ` (niveau ${nomNiveau(c)})`}</li>)}</ol>
             </details>
           </div>);
       })}

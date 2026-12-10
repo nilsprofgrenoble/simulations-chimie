@@ -426,6 +426,13 @@ export function analyser(pieces) {
       }
       return res;
     },
+    // ce qui coule de la pointe d'une pièce sv tombe dans le récipient rv : pointe emboîtée dans son col, ou simplement placée au-dessus de l'ouverture
+    //  (l'élève a pu poser le récipient sur son support élévateur après coup, sans que les deux pièces s'emboîtent)
+    recoit: (sv, rv) => P(sv).some(s => P(rv).some(r => {
+      if (liensVers(s, rv, 'pointe', 'col').some(l => l.h === r.uid)) return true;
+      const pt = ancres(s).find(a => a.k === 'pointe'), co = ancres(r).find(a => a.k === 'col');
+      return !!pt && !!co && Math.abs(pt.x - co.x) <= Math.max(10, r.w * 0.2) && pt.y >= co.y - 14 && pt.y <= co.y + r.h * 0.5;
+    })),
     branche: (v, hv) => P(v).some(t => t.liens.some(l => parUid(pieces, l.h)?.v === hv)),
     hauteurBulbe: () => { const t = P('thermometre')[0]; return t ? local(t, 50, 91) : null; },
   };
