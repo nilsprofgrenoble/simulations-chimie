@@ -1,0 +1,24 @@
+-- Retour en arrière du script 66 : supprime le cahier de projet. ATTENTION : tous les cahiers et toutes les demandes de matériel sont effacés.
+drop function if exists public.projet_groupe_creer(uuid, smallint, uuid[], text);
+drop function if exists public.projet_groupe_membres(uuid, uuid[]);
+drop function if exists public.projet_groupe_reglages(uuid, smallint, smallint);
+drop function if exists public.projet_groupe_supprimer(uuid);
+drop function if exists public.projet_groupes_prof(uuid);
+drop function if exists public.projet_retour(uuid, smallint, text);
+drop function if exists public.projet_demandes_prof(uuid, date, date);
+drop function if exists public.projet_demande_decider(uuid, text, text);
+drop function if exists public.projet_demandes_imprimees(uuid[]);
+drop function if exists public.projet_mes_groupes();
+drop function if exists public.projet_cahier(uuid);
+drop function if exists public.projet_garde(uuid, text, text, timestamptz);
+drop function if exists public.projet_seance_enregistrer(uuid, smallint, date, text, text, text, boolean, boolean, text, timestamptz);
+drop function if exists public.projet_demande_enregistrer(uuid, uuid, smallint, text, text, date, text, text, jsonb, jsonb, jsonb, boolean);
+drop function if exists public.projet_demande_reprendre(uuid);
+drop function if exists public.projet_demande_supprimer(uuid);
+drop trigger if exists projet_membres_vide on public.projet_membres;
+drop table if exists public.projet_demandes, public.projet_seances, public.projet_membres, public.projet_groupes;
+drop function if exists public.projet_groupe_vide();
+drop function if exists public.projet_membres_ok(uuid, uuid, uuid[]);
+drop function if exists public.projet_prof(uuid);
+drop function if exists public.projet_membre(uuid);
+drop function if exists public.projet_lignes(jsonb, text);
