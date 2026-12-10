@@ -157,7 +157,7 @@ export const COUVERTURE = [
     { th: 'Chimie et développement durable', t: 'Analyses : tests d’identification, spectroscopies UV-visible et IR, Beer-Lambert, dosages', e: 'avenir' },
     { th: 'Image', t: 'Image, couleur et vision : œil, synthèses additive et soustractive, filtres', e: 'ok', chap: 'stl1-image-couleur' },
     { th: 'Image', t: 'Images photographiques : lentille mince, appareil photographique, capteur CCD', e: 'ok', chap: 'stl1-image-photo' },
-    { th: 'Image', t: 'Stockage et transmission d’une image numérique', e: 'avenir' },
+    { th: 'Image', t: 'Stockage et transmission d’une image numérique', e: 'ok', chap: 'stl1-image-numerique' },
     { th: 'Instrumentation', t: 'Instruments de mesure : choix, notice, calibre, mesure par étalonnage', e: 'partiel', chap: 'stl1-instruments', reste: 'choisir un instrument (résolution, temps de réponse, étendue), exploiter une notice, incertitude-type d’un instrument gradué, jaugé ou à affichage numérique, changement de calibre' },
     { th: 'Instrumentation', t: 'Chaîne de mesure : capteur, conditionneur, CAN', e: 'partiel', chap: 'stl1-chaine-mesure', reste: 'montages à amplificateur opérationnel (amplificateur, sommateur, soustracteur) et filtrage' },
     { th: 'Instrumentation', t: 'Chaîne de mesure en tout ou rien, régulation de température', e: 'ok', chap: 'stl1-tout-ou-rien' },

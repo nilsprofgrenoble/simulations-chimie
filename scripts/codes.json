@@ -4016,5 +4016,15 @@
  "77:plausible:sol1-val-masse-molaire": "VAL984",
  "77:plausible:sol1-val-conc": "VAL985",
  "77:plausible:sol1-val-dilution": "VAL986",
- "36:sol1-calcul": "REA349"
+ "36:sol1-calcul": "REA349",
+ "34:num1-sapp-camera.0": "SAPP985",
+ "34:num1-sapp-camera.1": "SAPP986",
+ "37:prevoir:num1-ana-bits": "ANA1700",
+ "37:prevoir:num1-ana-definition": "ANA1701",
+ "37:prevoir:num1-ana-format": "ANA1702",
+ "37:prevoir:num1-ana-debit": "ANA1703",
+ "77:plausible:num1-val-taille": "VAL987",
+ "77:plausible:num1-val-duree": "VAL988",
+ "77:plausible:num1-val-couleurs": "VAL989",
+ "36:num1-calcul": "REA350"
 }

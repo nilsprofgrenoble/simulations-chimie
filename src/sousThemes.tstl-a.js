@@ -509,6 +509,14 @@ export default {
     { id: 'ab1-tampon', nom: 'Solutions tampons', capacite: 'Citer les propriétés d’une solution tampon.',
       refs: ['37:prevoir:ab1-ana-tampon'] },
   ],
+  'stl1-image-numerique': [
+    { id: 'num1-codage', nom: 'Coder une image', capacite: 'Codage en niveaux de gris et RVB ; image = tableau de nombres.',
+      refs: ['37:prevoir:num1-ana-bits', '77:plausible:num1-val-couleurs'] },
+    { id: 'num1-stockage', nom: 'Taille et formats', capacite: 'Taille en octets ; capacité mémoire et définition ; formats.',
+      refs: ['37:prevoir:num1-ana-definition', '37:prevoir:num1-ana-format', '77:plausible:num1-val-taille', '34:num1-sapp-camera', '36:num1-calcul'] },
+    { id: 'num1-transmission', nom: 'Transmettre une image', capacite: 'Chaîne de transmission ; débit binaire ; durées ; modes de transmission.',
+      refs: ['37:prevoir:num1-ana-debit', '77:plausible:num1-val-duree'] },
+  ],
   'stl1-image-couleur': [
     { id: 'oeil1-modele', nom: 'Modèle optique de l’œil et vision nette', capacite: 'Décrire et exploiter un modèle optique simplifié de l’œil : vision nette, foyer au repos, accommodation.',
       refs: ['37:prevoir:oeil1-ana-accommodation', '77:plausible:oeil1-val-focale-repos'] },

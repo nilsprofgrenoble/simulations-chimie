@@ -85,6 +85,7 @@ import { LENT1_ANA } from './lent1Exos.js';
 import { AB1_ANA } from './ab1Exos.js';
 import { APP1_ANA } from './app1Exos.js';
 import { SOL1_ANA } from './sol1Exos.js';
+import { NUM1_ANA } from './num1Exos.js';
 import { CLP_ANA } from './chutePlaneExos.js';
 import { NWR_ANA } from './newtonRectExos.js';
 import { MTR_ANA } from './modesTransfertExos.js';
@@ -8988,7 +8989,7 @@ export const PREVOIR = [
   ...ATT_ANA,
   ...NUM_ANA,
   ...POR_ANA,
-  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...CMP_ANA, ...BIE_ANA, ...AJD_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA, ...EXTRSOLV_ANA, ...DSIMPLE_ANA, ...RECRIST_ANA, ...CCMPUR_ANA, ...FUSION_ANA, ...RDTPUR_ANA, ...CAPT_ANA, ...ETA1_ANA, ...AB1_ANA, ...SOL1_ANA, ...TOR1_ANA, ...RGB_ANA, ...JFI_ANA, ...CHM_ANA, ...OEIL1_ANA, ...COUL1_ANA, ...LENT1_ANA, ...APP1_ANA,
+  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...CMP_ANA, ...BIE_ANA, ...AJD_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA, ...EXTRSOLV_ANA, ...DSIMPLE_ANA, ...RECRIST_ANA, ...CCMPUR_ANA, ...FUSION_ANA, ...RDTPUR_ANA, ...CAPT_ANA, ...ETA1_ANA, ...AB1_ANA, ...SOL1_ANA, ...TOR1_ANA, ...RGB_ANA, ...JFI_ANA, ...CHM_ANA, ...OEIL1_ANA, ...COUL1_ANA, ...LENT1_ANA, ...APP1_ANA, ...NUM1_ANA,
   ...ONDES1G_ANA,
   ...NUC2GT_ANA,
   ...MAT2GT_ANA,
