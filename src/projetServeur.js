@@ -1,0 +1,57 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  CAHIER DE PROJET (TSTL) : appels à la base (supabase/66-cahier-projet.sql) et passage entre le format de la base et celui du site.
+//  Toutes les fonctions vérifient les droits côté serveur (professeur de la classe, ou membre du groupe).
+// ════════════════════════════════════════════════════════════════════════════
+import { rest } from './serveur';
+
+const rpc = (nom, corps = {}) => rest(`rpc/${nom}`, { method: 'POST', corps });
+
+// Demande : base → site (le site utilise dateManip, comme la maquette et la fiche à imprimer)
+export const demandeDuServeur = d => ({
+  id: d.id, seance: d.seance, titre: d.titre || '', objectifs: d.objectifs || '', dateManip: d.date_manip || '', heure: d.heure || '',
+  matiere: d.matiere || 'CHIMIE', verrerie: Array.isArray(d.verrerie) ? d.verrerie : [], solutions: Array.isArray(d.solutions) ? d.solutions : [],
+  dessin: d.dessin || null, statut: d.statut, motif: d.motif || '', envoyee_le: d.envoyee_le, decidee_le: d.decidee_le, imprimee_le: d.imprimee_le,
+  cree_le: d.cree_le, numero: d.numero, classe: d.classe,
+});
+// Date du jour (heure de Paris) au format AAAA-MM-JJ
+export const aujourdhui = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+// Date d'un horodatage (heure de Paris) au format AAAA-MM-JJ
+export const jourDe = t => (t ? new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }) : '');
+
+export const PROJET = {
+  // professeur
+  groupes: classe => rpc('projet_groupes_prof', { p_classe: classe }),
+  creerGroupe: (classe, numero, membres, thematique = '') => rpc('projet_groupe_creer', { p_classe: classe, p_numero: numero, p_membres: membres, p_thematique: thematique }),
+  membres: (groupe, membres) => rpc('projet_groupe_membres', { p_groupe: groupe, p_membres: membres }),
+  reglages: (groupe, numero, nbSeances) => rpc('projet_groupe_reglages', { p_groupe: groupe, p_numero: numero, p_nb_seances: nbSeances }),
+  supprimerGroupe: groupe => rpc('projet_groupe_supprimer', { p_groupe: groupe }),
+  retour: (groupe, n, texte) => rpc('projet_retour', { p_groupe: groupe, p_n: n, p_retour: texte }),
+  demandesClasse: async (classe, du = null, au = null) => ((await rpc('projet_demandes_prof', { p_classe: classe, p_du: du, p_au: au })) || []).map(demandeDuServeur),
+  decider: (id, statut, motif = null) => rpc('projet_demande_decider', { p_id: id, p_statut: statut, p_motif: motif }),
+  imprimees: ids => rpc('projet_demandes_imprimees', { p_ids: ids }),
+  // élève (et professeur pour la lecture du cahier)
+  mesGroupes: () => rpc('projet_mes_groupes'),
+  cahier: async groupe => {
+    const c = await rpc('projet_cahier', { p_groupe: groupe });
+    return c && { ...c, demandes: (c.demandes || []).map(demandeDuServeur) };
+  },
+  garde: (groupe, thematique, problematique, maj) => rpc('projet_garde', { p_groupe: groupe, p_thematique: thematique, p_problematique: problematique, p_maj: maj }),
+  seance: (groupe, n, s, maj) => rpc('projet_seance_enregistrer', {
+    p_groupe: groupe, p_n: n, p_date: s.date || null, p_objectifs: s.objectifs || '', p_travail: s.travail || '', p_sources: s.sources || '',
+    p_ia: !!s.ia, p_ia_verifie: !!s.ia_verifie, p_pense: s.pense || '', p_maj: maj || null }),
+  enregistrerDemande: (groupe, d, envoyer) => rpc('projet_demande_enregistrer', {
+    p_groupe: groupe, p_id: d.id || null, p_seance: d.seance || null, p_titre: d.titre, p_objectifs: d.objectifs, p_date: d.dateManip || null,
+    p_heure: d.heure, p_matiere: d.matiere, p_verrerie: d.verrerie, p_solutions: d.solutions, p_dessin: d.dessin || null, p_envoyer: !!envoyer }),
+  reprendre: id => rpc('projet_demande_reprendre', { p_id: id }),
+  supprimerDemande: id => rpc('projet_demande_supprimer', { p_id: id }),
+};
+
+// Ouvrir un cahier depuis une autre page (« Mes classes › Projets » ou la carte de l'espace élève)
+export const PAGE_CAHIER = 403;
+export function ouvrirCahier(naviguer, groupe) {
+  try { window.sessionStorage.setItem('projet-groupe', groupe); } catch { /* sans mémoire : la page propose la liste */ }
+  naviguer(PAGE_CAHIER);
+}
+export function groupeDemande() {
+  try { const g = window.sessionStorage.getItem('projet-groupe'); return g || null; } catch { return null; }
+}

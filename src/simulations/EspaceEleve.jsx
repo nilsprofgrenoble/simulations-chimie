@@ -126,6 +126,7 @@ function Tuiles({ A, lignes }) {
 }
 
 import { SeancesDirectEleve } from './SeancesDirectEleve';
+import { CarteProjetEleve } from './CahierProjet';
 
 export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }) {
   const items = useMemo(() => [...tousLesExercices(), ...etiquettesDefis().map(d => ({ cle: d.cle, comp: 'DÉFI', titre: d.titre, sim: d.sim }))], []);
@@ -141,6 +142,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
   // Ancien affichage (PROFIL_PAR_ETAPES = false dans src/profil.js)
   if (!PROFIL_PAR_ETAPES) {
     return (<>
+      {!apercu && <CarteProjetEleve naviguer={naviguer} />}
       <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} tp={devoirsTP ?? []} />
       <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
       <Carnet lignes={lignes} naviguer={naviguer} />
@@ -182,6 +184,8 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
       <div className="ee-panneau" id={`ee-panneau-${actif}`} role="tabpanel" aria-labelledby={`ee-onglet-${actif}`}>
         {actif === 'aujourdhui' && (
           <>
+            {/* cahier de projet du groupe (TSTL), en tête : rien si l'élève n'a pas de groupe */}
+            {!apercu && <CarteProjetEleve naviguer={naviguer} />}
             {/* Ma classe : étape 0, une simple invitation ; ensuite, les devoirs pas à pas (2 au plus, les autres repliés) */}
             {etape === 0
               ? (<>
