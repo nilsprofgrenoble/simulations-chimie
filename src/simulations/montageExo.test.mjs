@@ -1,7 +1,7 @@
 // Tests des exercices « construire un montage » (node src/simulations/montageExo.test.mjs)
 import assert from 'node:assert/strict';
 import { EXERCICES } from './exosMontages.js';
-import { monter, centrer, verifier, poser, groupe, ajouterLibre, translater, ancres, ciblesLegende, legendeJuste, retirer, BANC, LARG, boitePiece } from './montageExo.js';
+import { monter, centrer, verifier, poser, deplacerGroupe, groupe, ajouterLibre, translater, ancres, ciblesLegende, legendeJuste, retirer, BANC, LARG, boitePiece } from './montageExo.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const etape = (id, t = 'montage') => EXERCICES.find(e => e.id === id).construire().etapes.find(e => e.type === t);
 const ref = e => centrer(monter(e.reference, Object.fromEntries(e.pieces.map(p => [p[0], p[1] || {}]))));
@@ -47,6 +47,18 @@ for (const ex of EXERCICES) {
 {
   const e = etape('stlsyn-montage-coulee'), l = ref(e);
   ok(echecs(e, retirer(l, l.find(p => p.v === 'thermometre').uid)).includes('col'), 'tricol : col resté ouvert détecté');
+}
+// 2 bis. pince qui suit : déplacer une pièce emporte ce qui y est emboîté, avec pinces et potences ; la potence reste accrochée
+{
+  const l = ref(etape('dsimple-montage')), ba = l.find(p => p.v === 'ballon'), re = l.find(p => p.v === 'refrigerant');
+  const S = groupe(l, ba.uid), pots = l.filter(p => p.v === 'potence');
+  ok(S.has(re.uid) && pots.every(q => S.has(q.uid)), 'déplacer le ballon emporte la tête, le réfrigérant tenu et les deux potences');
+  const m = poser(deplacerGroupe(l, ba.uid, 40, 0, S), ba.uid);
+  ok(m.find(p => p.uid === ba.uid).liens.some(k => pots.some(q => q.uid === k.h)) && m.find(p => p.uid === re.uid).liens.some(k => pots.some(q => q.uid === k.h)), 'après déplacement, ballon et réfrigérant restent tenus');
+  const ch = l.find(p => p.v === 'chauffeBallon');
+  ok(!groupe(l, ch.uid).has(ba.uid), 'baisser le chauffe-ballon laisse en place le ballon tenu (simplement posé dessus)');
+  const pot = pots.find(q => ba.liens.some(k => k.h === q.uid));
+  ok(groupe(l, pot.uid).has(ba.uid), 'glisser la potence emporte la pièce qu’elle tient');
 }
 // 3. déplacements : le groupe emporté, l'emboîtement, le support élévateur glissé sous une pièce posée
 {

@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import {
   LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
   pieceSvg, pinceSvg, couche, estTuyau, ancres, TUYAUX, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes, bilanLegende,
+  potenceDe,
 } from './montageExo';
 import { VERRERIE, elementSvg } from './texteDessin';
 import './MontageExo.css';
@@ -116,7 +117,7 @@ const IconePlein = ({ sortir }) => (
 export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier }) {
   const uid = useId().replace(/:/g, '');
   const svg = useRef(null), glis = useRef(null);
-  const [hist, setHist] = useState([]);
+  const [hist, setHist] = useState([]), [fut, setFut] = useState([]);
   const pieces = useMemo(() => (val && val.pieces) || [], [val]), suivant = (val && val.n) || 1;
   const [apercu, setApercu] = useState(null), [halo, setHalo] = useState(null), [sel, setSel] = useState(null), [pose, setPose] = useState(null);
   const ref = useMemo(() => (voir ? referenceMontage(e) : null), [voir, e]);
@@ -163,7 +164,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
   const tuyauEnMain = !!apercu && enMain != null && estTuyau(apercu.find(p => p.uid === enMain) || {});
   const restant = v => { const it = e.pieces.find(p => p[0] === v); return (it[2] || 1) - pieces.filter(p => p.v === v).length; };
 
-  const valider = (l, n = suivant) => { setHist(h => [...h.slice(-30), { pieces, n: suivant }]); onChange({ pieces: l, n }); };
+  const valider = (l, n = suivant) => { setHist(h => [...h.slice(-40), { pieces, n: suivant }]); setFut([]); onChange({ pieces: l, n }); };
   const point = ev => { const s = svg.current; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM().inverse()); return { x: p.x, y: p.y }; };
   const signaler = (l, u) => { setPose(u); setTimeout(() => setPose(x => (x === u ? null : x)), 450); return l; };
 
@@ -224,10 +225,15 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
   };
   const choisie = pieces.find(p => p.uid === sel);
   const tournerSel = da => { if (choisie && !estTuyau(choisie)) valider(tourner(pieces, sel, da)); };
-  const retirerSel = () => { if (!choisie) return; valider(retirer(pieces, sel)); setSel(null); };
-  const annuler = () => { const h = hist[hist.length - 1]; if (h) { setHist(x => x.slice(0, -1)); onChange(h); setSel(null); } };
+  const potSel = choisie && choisie.v !== 'potence' ? potenceDe(pieces, choisie) : null;
+  // retirer une pièce tenue retire aussi sa pince (elle revient dans la réserve)
+  const retirerSel = () => { if (!choisie) return; let l = retirer(pieces, sel); if (potSel) l = retirer(l, potSel.uid); valider(l); setSel(null); };
+  const retirerPince = () => { if (potSel) valider(retirer(pieces, potSel.uid)); };
+  const annuler = () => { try { svg.current.focus({ preventScroll: true }); } catch { /* sans effet */ } const h = hist[hist.length - 1]; if (h) { setHist(x => x.slice(0, -1)); setFut(f => [...f, { pieces, n: suivant }]); onChange(h); setSel(null); } };
+  const retablir = () => { try { svg.current.focus({ preventScroll: true }); } catch { /* sans effet */ } const h = fut[fut.length - 1]; if (h) { setFut(x => x.slice(0, -1)); setHist(x => [...x, { pieces, n: suivant }]); onChange(h); setSel(null); } };
   const toutEffacer = () => { if (pieces.length && window.confirm('Retirer toutes les pièces de la paillasse ?')) { valider([], suivant); setSel(null); } };
   const clavier = ev => {
+    if ((ev.ctrlKey || ev.metaKey) && (ev.key === 'z' || ev.key === 'Z' || ev.key === 'y')) { ev.preventDefault(); if (ev.key === 'y' || ev.shiftKey) retablir(); else annuler(); return; }
     if (!choisie) return;
     if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); retirerSel(); }
     else if (ev.key === 'r' || ev.key === 'R') { ev.preventDefault(); tournerSel(ev.key === 'R' ? -15 : 15); }
@@ -258,8 +264,8 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
         })}
       </div>
       <div className="mx-cadre">
-        <svg ref={svg} className="mx-svg mx-tactile sans-zoom" viewBox={`${V.x0} ${V.y0} ${V.W} ${V.H}`} role="img" aria-label="Paillasse : montage en cours"
-          onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin} onPointerDown={ev => {
+        <svg ref={svg} tabIndex={-1} className="mx-svg mx-tactile sans-zoom" viewBox={`${V.x0} ${V.y0} ${V.W} ${V.H}`} role="img" aria-label="Paillasse : montage en cours"
+          onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin} onPointerDownCapture={() => { try { svg.current.focus({ preventScroll: true }); } catch { /* sans effet */ } }} onPointerDown={ev => {
             if (ev.target === svg.current || ev.target.dataset.fond) {
               setSel(null);
               if (V.z > 1 && !pince.current) { try { svg.current.setPointerCapture(ev.pointerId); } catch { /* sans effet */ } pan.current = { x: ev.clientX, y: ev.clientY, cx: V.cx, cy: V.cy, z: V.z }; }
@@ -272,7 +278,10 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
             <g key={p.uid} data-uid={p.uid} data-v={p.v} className={`mx-el${sel === p.uid ? ' mx-sel' : ''}${pose === p.uid ? ' mx-pose' : ''}`}
               filter={rouges.has(p.uid) ? `url(#${uid}rouge)` : `url(#${uid}ombre)`} onPointerDown={ev => debut(ev, p.uid)}>
               <g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>
-              {!estTuyau(p) && (() => { const b = boitePiece(p); const m = Math.max(5, 16 - Math.min(b.w, b.h) / 3); return <rect className="mx-zone" x={b.x - m} y={b.y - m} width={b.w + 2 * m} height={b.h + 2 * m} rx="6"/>; })()}
+              {!estTuyau(p) && (() => {   // zone de prise : le rectangle de la pièce, tourné avec elle (un réfrigérant incliné ne capte plus les clics autour de lui)
+                if (p.v === 'potence') { const t = p.x + p.w * (p.fx ? 0.6 : 0.4); return <rect className="mx-zone" x={t - 10} y={p.y} width="20" height={p.h} rx="6"/>; }   // la tige seule : la potence ne masque plus les pièces
+                const m = Math.max(5, 16 - Math.min(p.w, p.h) / 3), c = centre(p);
+                return <rect className="mx-zone" x={p.x - m} y={p.y - m} width={p.w + 2 * m} height={p.h + 2 * m} rx="6" transform={p.rot ? `rotate(${p.rot} ${c.x} ${c.y})` : undefined}/>; })()}
               {estTuyau(p) && <Bout p={p} l={montrees}/>}
             </g>
           ))}
@@ -283,12 +292,17 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
       </div>
       </div>
       <div className="mx-outils">
+        <span className="mx-histo" role="group" aria-label="Annuler ou rétablir">
+          <button type="button" className="mx-annuler" onClick={annuler} disabled={!hist.length} title="Annuler le dernier geste (Ctrl+Z)" data-montage-annuler><span aria-hidden="true">↶</span> Annuler</button>
+          <button type="button" onClick={retablir} disabled={!fut.length} title="Rétablir (Ctrl+Y)" aria-label="Rétablir" data-montage-retablir><span aria-hidden="true">↷</span></button>
+        </span>
         {choisie ? <>
           <span className="mx-nom">{NOMS[choisie.v]}</span>
           {!estTuyau(choisie) && <><button type="button" onClick={() => tournerSel(-15)} title="Tourner vers la gauche (Maj+R)" aria-label="Tourner vers la gauche">↺</button>
             <button type="button" onClick={() => tournerSel(15)} title="Tourner vers la droite (R)" aria-label="Tourner vers la droite">↻</button></>}
+          {potSel && <button type="button" onClick={retirerPince} data-montage-retirer-pince>Retirer la pince</button>}
           <button type="button" onClick={retirerSel} data-montage-retirer>Retirer</button>
-        </> : <span className="mx-aide">Touchez une pièce pour la choisir ; faites-la glisser : elle s’emboîte d’elle-même près de sa place.</span>}
+        </> : <span className="mx-aide">Faites glisser une pièce près de sa place : elle s’emboîte d’elle-même. Pour tenir une pièce, approchez-en une pince : la potence suit.</span>}
         <span className="mx-espace"/>
         <span className="mx-zoom" role="group" aria-label="Zoom de la paillasse">
           <button type="button" onClick={() => zoomer(1 / 1.4)} disabled={V.z <= 1} aria-label="Éloigner" title="Éloigner">−</button>
@@ -296,7 +310,6 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
           <button type="button" onClick={V.z > 1 && !pieces.length ? toutVoir : cadrer} data-montage-cadrer title="Agrandir sur le montage">Cadrer</button>
           {V.z > 1 && <button type="button" onClick={toutVoir} title="Revoir toute la paillasse">Tout voir</button>}
         </span>
-        <button type="button" onClick={annuler} disabled={!hist.length}>Annuler</button>
         <button type="button" onClick={toutEffacer} disabled={!pieces.length}>Tout retirer</button>
         {!plein && <button type="button" className="mx-btn-plein" onClick={entrer} data-montage-plein><IconePlein/>Plein écran</button>}
       </div>
