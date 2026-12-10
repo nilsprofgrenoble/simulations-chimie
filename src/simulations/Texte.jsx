@@ -6,7 +6,7 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
-import { rectSel, casesDuRect, fusionsTouchees, fusionner, separer, inserer as insererTab, supprimer as supprimerTab, carteFusions } from "./texteTableau";
+import { rectSel, casesDuRect, fusionsTouchees, fusionner, separer, inserer as insererTab, supprimer as supprimerTab } from "./texteTableau";
 import { figDeTableau, celluleCouvrante, offsetDans, placerDans, texteCase } from "./texteTableauPage";
 import { lireDom, rendreDans, domConforme, assainirDoc, garderImposes, ajouterZonesLibres, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
 import { reduireImage } from "./texteImage";
@@ -75,8 +75,8 @@ const AIDE = [
   'Pour changer le style d’un paragraphe (titre, liste…), placez le curseur dedans ; pour plusieurs paragraphes, sélectionnez-les.',
   'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Insertion › Symboles et unités » insère lettres grecques, flèches, ± × ° et unités courantes.',
   'Taille du texte : sélectionnez le texte puis choisissez sa taille (en points ; le texte normal fait 12 pt).',
-  'Tableau : tirez le bord d’une colonne pour changer sa largeur (double-clic sur le bord : largeur automatique) ; ✎ ouvre la mise en forme du tableau (taille du texte, alignement des colonnes, gras, couleurs, bordures).',
-  'Tableau dans la page : cliquez dans une case pour y écrire (Tabulation : case suivante ; après la dernière, une ligne est ajoutée ; Entrée : à la ligne dans la case ; Échap : sortir). Une barre « Tableau » apparaît au-dessus : lignes et colonnes, gras, Fusionner / Séparer, « Plus d’options… » (couleurs, bordures, légende). Plusieurs cases : glissez de l’une à l’autre, ou Maj + clic sur la dernière (sur tablette : « Plusieurs cases », puis touchez la dernière case).',
+  'Tableau : Insertion → Tableau en pose un vide. Cliquez dans une case pour écrire (Tabulation : case suivante ; après la dernière, une ligne s’ajoute ; Entrée : à la ligne ; Échap : sortir). Taille du texte, gras, couleurs et alignement : barre d’outils du haut, comme pour le texte. Tirez le bord d’une colonne pour l’élargir.',
+  'Barre « Tableau » (au-dessus du tableau) : ajouter ou supprimer des lignes et des colonnes, Fusionner / Séparer, bordures, légende. Plusieurs cases : glissez de l’une à l’autre, ou Maj + clic sur la dernière (sur tablette : « Choisir plusieurs cases », puis touchez la dernière).',
   'Image, dessin ou tableau à côté du texte : le bouton à droite de la figure la place à gauche du texte, puis à droite, puis en pleine ligne. Deux figures placées à gauche se mettent côte à côte ; tirez le coin d’une image pour régler la largeur de la colonne de texte qui reste.',
   'Menu « Insertion » : un graphique ou un tableau préparé dans le tableur (dans le tableur, bouton « Au compte rendu »), un tableau simple à saisir ici (✎ pour le modifier ensuite), une image (photo ou schéma, réduite automatiquement), un dessin, un saut de page, des symboles et unités.',
   'Pas de formules d’équations en deux dimensions (fractions, racines) : écrivez-les en ligne, par exemple (a + b) / c, avec indices et exposants.',
@@ -375,17 +375,18 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   };
   // pose (ou remplace) une figure dans le document ; contrôle la taille totale
   const poserFigure = (f, cible, remplace) => {
-    const cur = assainirDoc(doc), ordre = [...cur.ordre], b = { ...cur.b };
+    const cur = assainirDoc(docRef.current), ordre = [...cur.ordre], b = { ...cur.b };
+    let idF = remplace;
     if (remplace && b[remplace]) b[remplace] = { t: 'fig', f };
     else {
-      const idN = nouvelId(); b[idN] = { t: 'fig', f };
+      const idN = nouvelId(); b[idN] = { t: 'fig', f }; idF = idN;
       let k = cible ? ordre.indexOf(cible) : -1; if (k < 0) k = ordre.length - 1;
       ordre.splice(k + 1, 0, idN);
       if (k + 1 === ordre.length - 1) { const idP = nouvelId(); ordre.push(idP); b[idP] = { t: 'p', h: '' }; }
     }
     const suivant = { ordre, b };
     if (JSON.stringify(suivant).length > TAILLE_MAX) { setMsg('Cet ajout rendrait le document trop volumineux pour être enregistré : retirez une image ou un tableau, ou prenez-en un plus petit.'); return false; }
-    setMsg(''); h.etape(() => setEtat(suivant)); return true;
+    setMsg(''); h.etape(() => setEtat(suivant)); return idF;   // identifiant de la figure posée (vrai)
   };
   // arrivée par « Insérer dans mon rapport » (tableur, grapheur) : la figure déposée est posée à la fin du document, une seule fois
   const autoFait = useRef(false);
@@ -400,37 +401,11 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const curseurCible = () => { const b = blocsChoisis(), d = b[b.length - 1]; return d ? d.getAttribute('data-id') : null; };
   const insererSaut = () => { if (poserFigure({ k: 'saut' }, curseurCible(), null)) setOk(''); };
   // Panneau « Tableau » : contenu, puis présentation (largeurs w, taille fs, alignement ca, bordures bo, mise en forme des cases st : voir texteDoc.js)
-  const ouvrirTableau = () => setOutilIns(o => (o && o.type === 'tab' && !o.remplace ? null : { type: 'tab', cible: curseurCible(), remplace: null, rows: Array.from({ length: 3 }, () => ['', '', '']), ent: true, leg: '', ca: 'ccc', st: {}, mg: [], sel: { i: 0, j: 0, i2: 0, j2: 0 } }));
-  const modifierTableau = id => {
-    if (caseActive.current && caseActive.current.td) caseActive.current.td.removeAttribute('contenteditable'); caseActive.current = null; setTabEdit(null);
-    const bl = assainirDoc(doc).b[id], f = bl && bl.f && bl.f.k === 'tab' ? bl.f : null; if (!f) return;
-    const nc = Math.max(1, ...f.rows.map(r => r.length));
-    setOutilIns({ type: 'tab', cible: null, remplace: id, rows: f.rows.map(r => Array.from({ length: nc }, (_, j) => r[j] ?? '')), ent: f.ent, leg: f.leg || '',
-      w: f.w || null, fs: f.fs || 0, ca: f.ca || 'd'.repeat(nc), bo: f.bo || '', st: f.st || {}, src: f.src || null, rows0: JSON.stringify(f.rows), mg: f.mg || [], sel: { i: 0, j: 0, i2: 0, j2: 0 } });
-  };
-  const majTab = f => setOutilIns(o => ({ ...o, ...f(o) }));
-  // sélection (rectangle de cases), insertion / suppression à l'endroit de la sélection, fusion : texteTableau.js
-  const casesVisees = o => casesDuRect(rectSel(o));
-  const glisseTab = useRef(false), parSouris = useRef(false);
-  useEffect(() => { const fin = () => { glisseTab.current = false; }; window.addEventListener('pointerup', fin); return () => window.removeEventListener('pointerup', fin); }, []);
-  const choisirLignes = () => majTab(o => { const r = rectSel(o); return { sel: { i: r.a, j: 0, i2: r.c, j2: o.rows[0].length - 1 } }; });
-  const choisirColonnes = () => majTab(o => { const r = rectSel(o); return { sel: { i: 0, j: r.b, i2: o.rows.length - 1, j2: r.d } }; });
-  const choisirTout = () => majTab(o => ({ sel: { i: 0, j: 0, i2: o.rows.length - 1, j2: o.rows[0].length - 1 } }));
-  const formerCases = (cle, val) => majTab(o => {
-    const st = { ...(o.st || {}) }, cases = casesVisees(o);
-    const bascule = val === undefined ? !cases.every(k => st[k] && st[k][cle]) : null;
-    cases.forEach(k => { const x = { ...(st[k] || {}) }; const v = val === undefined ? (bascule ? 1 : 0) : val; if (v) x[cle] = v; else delete x[cle]; if (Object.keys(x).length) st[k] = x; else delete st[k]; });
-    return { st };
-  });
-  const aligner_col = (j, a) => majTab(o => { const nc = o.rows[0].length, ca = (o.ca || 'd'.repeat(nc)).padEnd(nc, 'd').split(''); ca[j] = a; return { ca: ca.join('') }; });
-  const validerTableau = () => {
-    const o = outilIns, rows = o.rows.map(r => r.map(c => c.trim()));
-    if (!rows.some(r => r.some(c => c !== ''))) { setMsg('Le tableau est vide : écrivez au moins une cellule.'); return; }
-    const f = { k: 'tab', rows, ent: o.ent, leg: o.leg.trim() };
-    if (o.mg && o.mg.length) f.mg = o.mg;
-    if (o.w) f.w = o.w; if (o.fs) f.fs = o.fs; if (o.ca && /[gc]/.test(o.ca)) f.ca = o.ca; if (o.bo) f.bo = o.bo; if (o.st && Object.keys(o.st).length) f.st = o.st;
-    if (o.src && o.rows0 === JSON.stringify(rows)) f.src = o.src;   // seule la présentation a changé : la figure reste liée au tableur (« Mettre à jour » possible)
-    if (poserFigure(f, o.cible, o.remplace)) setOutilIns(null);
+  // Insertion d'un tableau : 3 × 3 cases vides (1re ligne en en-tête), posé dans la page ; on écrit tout de suite dans la première case
+  const ouvrirTableau = () => {
+    const f = figSure({ k: 'tab', rows: [['', '', ''], ['', '', ''], ['', '', '']], ent: true, ca: 'ccc' });
+    const id = f && poserFigure(f, curseurCible(), null);
+    if (id) { caseActive.current = { td: null, id, i: 0, j: 0, off: 0 }; setTabEdit({ id, sel: { i: 0, j: 0, i2: 0, j2: 0 } }); }
   };
   // ── Largeur des colonnes d'un tableau : on tire le bord d'une colonne directement dans la page ──
   const redim = useRef(null), survolTab = useRef(null);
@@ -492,7 +467,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   //    « plaintext-only ») dans la figure, qui reste non modifiable par ailleurs. Chaque frappe met à jour les données du tableau sans réafficher la page.
   const caseActive = useRef(null);   // { td, id, i, j, off } : case en cours de saisie (off : position du curseur, pour la retrouver après un réaffichage)
   const [tabEdit, setTabEdit] = useState(null);   // { id, sel: { i, j, i2, j2 }, etendre } : tableau dont la barre est affichée
-  const tabEditRef = useRef(null), bandeTab = useRef(null);
+  const tabEditRef = useRef(null), bandeTab = useRef(null), garderDefil = useRef(null);
   useLayoutEffect(() => { tabEditRef.current = tabEdit; });
   const celluleDe = el => {
     const td = el && el.closest && el.closest('.tx-tab td, .tx-tab th'); if (!td || !racine.current || !racine.current.contains(td)) return null;
@@ -527,16 +502,25 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const n = { ...o, ...res };
     if (n.rows.length > 30 || n.rows[0].length > 12) { setMsg('Un tableau a au plus 30 lignes et 12 colonnes.'); return; }
     const g = { ...f, rows: n.rows, st: n.st, mg: n.mg, ca: n.ca, w: n.w };
+    for (const k of ['fs', 'bo', 'ent', 'leg']) if (k in res) g[k] = res[k];   // réglages de tout le tableau
+    if (!g.fs) delete g.fs; if (!g.bo) delete g.bo; if (!g.leg) delete g.leg;
     if (!g.w) delete g.w; if (!Object.keys(g.st).length) delete g.st; if (!g.mg.length) delete g.mg; if (!/[gc]/.test(g.ca)) delete g.ca;
     if (JSON.stringify(n.rows) !== JSON.stringify(f.rows)) delete g.src;
     const fig = figSure(g); if (!fig) return;
     const s = rectSel({ mg: fig.mg || [], sel: n.sel }), un = s.a === s.c && s.b === s.d && n.sel.i === (n.sel.i2 ?? n.sel.i) && n.sel.j === (n.sel.j2 ?? n.sel.j);
+    const cd = cadre.current; garderDefil.current = { y: window.scrollY, c: cd ? cd.scrollTop : 0 };   // la page ne doit pas sauter après le réaffichage
     if (poserFigure(fig, null, te.id)) {
       setTabEdit({ id: te.id, sel: n.sel });
       const garder = un || op === fusionner;   // une seule case (ou la case fusionnée) : on peut continuer à y écrire
       if (garder) caseActive.current = { td: null, id: te.id, i: s.a, j: s.b, off: null }; else desactiverCase();
     }
   };
+  const colorerCases = (cle, val) => o => {
+    const st = { ...o.st };
+    casesDuRect(rectSel(o)).forEach(k => { const x = { ...(st[k] || {}) }; if (val) x[cle] = val; else delete x[cle]; if (Object.keys(x).length) st[k] = x; else delete st[k]; });
+    return { st };
+  };
+  const alignerColonnes = a => o => { const r = rectSel(o), ca = o.ca.split(''); for (let j = r.b; j <= r.d; j++) ca[j] = a; return { ca: ca.join('') }; };
   const basculerCases = cle => o => {
     const st = { ...o.st }, cs = casesDuRect(rectSel(o)), on = !cs.every(k => st[k] && st[k][cle]);
     cs.forEach(k => { const x = { ...(st[k] || {}) }; if (on) x[cle] = 1; else delete x[cle]; if (Object.keys(x).length) st[k] = x; else delete st[k]; });
@@ -574,6 +558,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     if (ev.key === 'Escape') { ev.preventDefault(); const td = c.td; fermerTabDirect(); td.blur(); return; }
     if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); return; }
     if ((ev.key === 'Home' || ev.key === 'End') && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); placerDans(c.td, ev.key === 'Home' ? 0 : texteCase(c.td).length); return; }   // sans cela, le curseur sortirait de la case
+    const raccourci = (ev.ctrlKey || ev.metaKey) && !ev.altKey && { b: 'b', i: 'i', u: 'u' }[ev.key.toLowerCase()];
+    if (raccourci) { ev.preventDefault(); actionTab(basculerCases(raccourci)); return; }
     if ((ev.key === 'a' || ev.key === 'A') && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); const r = document.createRange(); r.selectNodeContents(c.td); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); return; }
     if (ev.key !== 'Tab') return;
     ev.preventDefault();   // Tabulation : case suivante (Maj : précédente) ; après la dernière case, une ligne est ajoutée
@@ -592,6 +578,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       const td = celluleCouvrante(el, c.id, c.i, c.j);
       if (td) activerCase(td, c.id, Number(td.parentElement.rowIndex), Number(td.getAttribute('data-c')), c.off ?? td.textContent.length); else caseActive.current = null;
     }
+    const gd = garderDefil.current; garderDefil.current = null;
+    if (gd) { if (Math.abs(window.scrollY - gd.y) > 1) window.scrollTo(window.scrollX, gd.y); if (cadre.current && Math.abs(cadre.current.scrollTop - gd.c) > 1) cadre.current.scrollTop = gd.c; }
     el.querySelectorAll('.tx-case-sel').forEach(x => x.classList.remove('tx-case-sel'));
     const te = tabEdit, x = te && figDeTableau(doc, te.id);
     if (!x) return;
@@ -610,7 +598,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const sel = () => { const c = caseActive.current; if (!c || !c.td || !c.td.isConnected) return; const o = offsetDans(c.td); if (o !== null) c.off = o; };
     const dehors = ev => {   // clic hors de la page et de la barre « Tableau » : on quitte le tableau
       if (!tabEditRef.current && !caseActive.current) return;
-      const t = ev.target; if (t && t.closest && (t.closest('[data-tab-direct]') || (racine.current && racine.current.contains(t)))) return;
+      const t = ev.target; if (t && t.closest && (t.closest('[data-tab-direct]') || t.closest('.mo-barre-format') || (racine.current && racine.current.contains(t)))) return;
       const c = caseActive.current; if (c && c.td) c.td.removeAttribute('contenteditable'); caseActive.current = null; setTabEdit(null);
     };
     document.addEventListener('selectionchange', sel); document.addEventListener('pointerdown', dehors, true);
@@ -686,7 +674,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       return;
     }
     const mod = ev.target.closest && ev.target.closest('.tx-fig-mod');
-    if (mod) { const bl = mod.closest('[data-id]'); if (bl) { const id = bl.getAttribute('data-id'), x = assainirDoc(doc).b[id]; if (x && x.f && x.f.k === 'dessin') setDessin({ cible: null, remplace: id, f: x.f }); else modifierTableau(id); } return; }
+    if (mod) { const bl = mod.closest('[data-id]'); if (bl) { const id = bl.getAttribute('data-id'), x = assainirDoc(doc).b[id]; if (x && x.f && x.f.k === 'dessin') setDessin({ cible: null, remplace: id, f: x.f }); } return; }
     const bt = ev.target.closest && ev.target.closest('.tx-fig-sup'), bloc = bt && bt.closest('[data-id]'), id = bloc && bloc.getAttribute('data-id');
     if (!id) return;
     const cur = assainirDoc(doc), ordre = cur.ordre.filter(i => i !== id), b = { ...cur.b }; delete b[id];
@@ -835,6 +823,14 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <input ref={fichierImage} type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={imageChoisie} hidden aria-label="Choisir une image à insérer" data-fichier-image="1"/>
       </div>
   );
+  // tableau en cours de modification dans la page : la barre d'outils du haut agit sur les cases choisies
+  const tabCtx = (() => {
+    if (!tabEdit || lecture) return null;
+    const x = figDeTableau(doc, tabEdit.id); if (!x) return null;
+    const f = x.f, nc = f.rows[0].length, o = { rows: f.rows, st: f.st || {}, mg: f.mg || [], sel: tabEdit.sel }, r = rectSel(o), cs = casesDuRect(r), ca = (f.ca || 'd'.repeat(nc)).padEnd(nc, 'd');
+    const als = new Set(); for (let j = r.b; j <= r.d; j++) als.add(ca[j]);
+    return { f, o, r, cs, tous: k => cs.every(c => o.st[c] && o.st[c][k]), al: als.size === 1 ? [...als][0] : null };
+  })();
   return (
     <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (planOuvert ? ' tx-avec-plan' : '') + (lecture ? ' tx-lecture' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
       <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
@@ -844,31 +840,34 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Bt titre="Annuler (Ctrl+Z)" on={h.annuler} off={!h.peutAnnuler}><Pic n="undo"/></Bt>
         <Bt titre="Rétablir (Ctrl+Y)" on={h.retablir} off={!h.peutRetablir}><Pic n="redo"/></Bt>
         <span className="tb-sep"/>
-        <select aria-label="Style du paragraphe" value={barre.t} onChange={ev => { styleBloc(ev.target.value); }} className="gr-select tx-style">
+        <select aria-label="Style du paragraphe" disabled={!!tabCtx} value={barre.t} onChange={ev => { styleBloc(ev.target.value); }} className="gr-select tx-style">
           {STYLES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
-        <select aria-label="Taille du texte sélectionné (en points)" title="Taille du texte sélectionné (en points ; le texte normal fait 12 pt)" value={TAILLES_TEXTE.includes(barre.pt) ? barre.pt : ''} onChange={ev => { if (ev.target.value) poserTaille(Number(ev.target.value)); }} className="gr-select tx-taille" data-taille-texte="1">
+        {tabCtx ? <select aria-label="Taille du texte du tableau (en points)" title="Taille du texte de tout le tableau" value={tabCtx.f.fs || ''} onChange={ev => actionTab(() => ({ fs: Number(ev.target.value) || 0 }))} className="gr-select tx-taille" data-td-taille="1">
+          <option value="">Taille auto</option>
+          {TAILLES_TABLEAU.map(n => <option key={n} value={n}>{n} pt</option>)}</select>
+        : <select aria-label="Taille du texte sélectionné (en points)" title="Taille du texte sélectionné (en points ; le texte normal fait 12 pt)" value={TAILLES_TEXTE.includes(barre.pt) ? barre.pt : ''} onChange={ev => { if (ev.target.value) poserTaille(Number(ev.target.value)); }} className="gr-select tx-taille">
           <option value="">Taille</option>
-          {TAILLES_TEXTE.map(n => <option key={n} value={n}>{n} pt</option>)}</select>
+          {TAILLES_TEXTE.map(n => <option key={n} value={n}>{n} pt</option>)}</select>}
         <span className="tb-sep"/>
-        <Bt titre="Gras (Ctrl+B)" on={() => commande('bold')} actif={barre.b} style={{ fontWeight: 900 }}>G</Bt>
-        <Bt titre="Italique (Ctrl+I)" on={() => commande('italic')} actif={barre.i} style={{ fontStyle: 'italic' }}>I</Bt>
-        <Bt titre="Souligné (Ctrl+U)" on={() => commande('underline')} actif={barre.u} style={{ textDecoration: 'underline' }}>S</Bt>
-        <Bt titre="Indice (H₂O)" on={() => commande('subscript')} actif={barre.sub}>x<sub>2</sub></Bt>
-        <Bt titre="Exposant (m², mol·L⁻¹)" on={() => commande('superscript')} actif={barre.sup}>x<sup>2</sup></Bt>
+        <Bt titre="Gras (Ctrl+B)" on={() => (tabCtx ? actionTab(basculerCases('b')) : commande('bold'))} actif={tabCtx ? tabCtx.tous('b') : barre.b} style={{ fontWeight: 900 }}>G</Bt>
+        <Bt titre="Italique (Ctrl+I)" on={() => (tabCtx ? actionTab(basculerCases('i')) : commande('italic'))} actif={tabCtx ? tabCtx.tous('i') : barre.i} style={{ fontStyle: 'italic' }}>I</Bt>
+        <Bt titre="Souligné (Ctrl+U)" on={() => (tabCtx ? actionTab(basculerCases('u')) : commande('underline'))} actif={tabCtx ? tabCtx.tous('u') : barre.u} style={{ textDecoration: 'underline' }}>S</Bt>
+        <Bt titre="Indice (H₂O)" on={() => commande('subscript')} off={!!tabCtx} actif={barre.sub}>x<sub>2</sub></Bt>
+        <Bt titre="Exposant (m², mol·L⁻¹)" on={() => commande('superscript')} off={!!tabCtx} actif={barre.sup}>x<sup>2</sup></Bt>
         <span className="tb-sep"/>
         <Menu compact nom={<span style={{ fontWeight: 800, borderBottom: '3px solid #dc2626' }}>A</span>} aide="Couleur du texte">
-          <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte">{COULEURS_TEXTE.map(([n, c]) => <button type="button" key={c} onClick={() => commande('foreColor', c)} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
+          <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte">{COULEURS_TEXTE.map(([n, c]) => <button type="button" key={c} onClick={() => (tabCtx ? actionTab(colorerCases('fg', c === '#111827' ? 0 : c)) : commande('foreColor', c))} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
         </Menu>
         <Menu compact nom={<span className="tb-surligne"><Pic n="highlighter"/></span>} aide="Surlignage">
-          <div className="tb-pastilles tx-pal" role="group" aria-label="Surlignage">{COULEURS_SURLIGNE.map(([n, c]) => <button type="button" key={n} onClick={() => commande('hiliteColor', c)} aria-label={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} title={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c === 'transparent' ? 'repeating-linear-gradient(45deg,#fff,#fff 3px,#e2e8f0 3px,#e2e8f0 5px)' : c }}/>)}</div>
+          <div className="tb-pastilles tx-pal" role="group" aria-label="Surlignage">{COULEURS_SURLIGNE.map(([n, c]) => <button type="button" key={n} onClick={() => (tabCtx ? actionTab(colorerCases('bg', n === 'Aucun surlignage' ? 0 : c)) : commande('hiliteColor', c))} aria-label={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} title={n === 'Aucun surlignage' ? n : `Surlignage ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c === 'transparent' ? 'repeating-linear-gradient(45deg,#fff,#fff 3px,#e2e8f0 3px,#e2e8f0 5px)' : c }}/>)}</div>
         </Menu>
         <span className="tb-sep"/>
-        {[['', 'Aligné à gauche'], ['c', 'Centré'], ['d', 'Aligné à droite'], ['j', 'Justifié']].map(([k, n]) => <Bt key={k} titre={n} on={() => aligner(k)} actif={barre.al === k}><IconeAlignement al={k}/></Bt>)}
+        {[['', 'Aligné à gauche'], ['c', 'Centré'], ['d', 'Aligné à droite'], ['j', 'Justifié']].map(([k, n]) => <Bt key={k} titre={tabCtx && k !== 'j' ? n + ' (colonnes choisies)' : n} on={() => (tabCtx ? actionTab(alignerColonnes(k || 'g')) : aligner(k))} off={!!tabCtx && k === 'j'} actif={tabCtx ? tabCtx.al === (k || 'g') : barre.al === k}><IconeAlignement al={k}/></Bt>)}
         <span className="tb-sep"/>
-        <Bt titre="Liste à puces" on={() => styleBloc(barre.t === 'ul' ? 'p' : 'ul')} actif={barre.t === 'ul'}>• Liste</Bt>
-        <Bt titre="Liste numérotée" on={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} actif={barre.t === 'ol'}>1. Liste</Bt>
+        <Bt titre="Liste à puces" off={!!tabCtx} on={() => styleBloc(barre.t === 'ul' ? 'p' : 'ul')} actif={barre.t === 'ul'}>• Liste</Bt>
+        <Bt titre="Liste numérotée" off={!!tabCtx} on={() => styleBloc(barre.t === 'ol' ? 'p' : 'ol')} actif={barre.t === 'ol'}>1. Liste</Bt>
         <span className="tb-sep"/>
-        <Bt titre="Effacer la mise en forme du texte sélectionné" on={toutEffacer}><Pic n="x"/> Format</Bt>
+        <Bt titre="Effacer la mise en forme du texte sélectionné" on={() => (tabCtx ? actionTab(q => { const st = { ...q.st }; casesDuRect(rectSel(q)).forEach(k => delete st[k]); return { st }; }) : toutEffacer())}><Pic n="x"/> Format</Bt>
       </div>
       <span className="mo-saut" aria-hidden="true"/>
       <div className="mo-droite">
@@ -883,73 +882,6 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         {SYMBOLES.map(([nom, liste]) => <div key={nom} className="tx-symboles-ligne"><span className="gr-note">{nom}</span>
           {liste.map(t => <button key={t} onClick={() => insererSymbole(t)} style={btn(false, '#475569')} aria-label={`Insérer ${t}`}>{t}</button>)}</div>)}
       </div>}
-      {outilIns && outilIns.type === 'tab' && (() => { const o = outilIns, nc = o.rows[0].length, ca = (o.ca || '').padEnd(nc, 'd'), cles = casesVisees(o), tous = k => cles.length > 0 && cles.every(c => o.st && o.st[c] && o.st[c][k]);
-        const r = rectSel(o), nbCases = cles.length, fu = carteFusions(o.mg), aFusion = fusionsTouchees(o, r).length > 0, nl = o.rows.length;
-        const uneFusion = (o.mg || []).some(([i, j, h, l]) => i === r.a && j === r.b && i + h - 1 === r.c && j + l - 1 === r.d);
-        const nomSel = nbCases === 1 ? `case L${r.a + 1} C${r.b + 1}` : uneFusion ? `case fusionnée (L${r.a + 1}${r.c > r.a ? '–' + (r.c + 1) : ''}, C${r.b + 1}${r.d > r.b ? '–' + (r.d + 1) : ''})` : `${nbCases} cases (L${r.a + 1}–${r.c + 1}, C${r.b + 1}–${r.d + 1})`;
-        return <div className="tx-inserer" data-tableau-editeur="1" role="region" aria-label={o.remplace ? 'Modifier le tableau' : 'Insérer un tableau'}>
-        <div className="gr-note" style={{ margin: 0 }}>{o.remplace ? 'Modification du tableau :' : 'Tableau à insérer :'} saisissez les cases (Tabulation pour passer à la suivante). Pour choisir plusieurs cases : <b>glissez</b> de l’une à l’autre, ou cliquez sur la première puis <b>Maj + clic</b> sur la dernière.</div>
-        <div className="tx-tab-outils" role="toolbar" aria-label="Mise en forme des cases" data-tab-outils="1">
-          <span className="gr-note" data-tab-selection="1">Sélection : <b>{nomSel}</b></span>
-          <button type="button" className={'tb-bt' + (o.etendre ? ' tb-bt-on' : '')} aria-pressed={!!o.etendre} onClick={() => majTab(q => ({ etendre: !q.etendre }))} style={{ width: 'auto', padding: '0 8px', fontWeight: 700, fontSize: 13 }} title="Sur tablette : touchez la première case, appuyez ici, puis touchez la dernière case" data-tab-etendre="1">{o.etendre ? 'Touchez la dernière case…' : '⤢ Étendre la sélection'}</button>
-          <Menu compact nom="Choisir…" aide="Choisir toute la ligne, toute la colonne ou tout le tableau">
-            <Item ic="⇔" t="Toute la ligne" onClick={choisirLignes}/><Item ic="⇕" t="Toute la colonne" onClick={choisirColonnes}/><Item ic="▦" t="Tout le tableau" onClick={choisirTout}/>
-          </Menu>
-          <span className="tb-sep"/>
-          <Bt titre="Gras" on={() => formerCases('b')} actif={tous('b')} style={{ fontWeight: 900 }}>G</Bt>
-          <Bt titre="Italique" on={() => formerCases('i')} actif={tous('i')} style={{ fontStyle: 'italic' }}>I</Bt>
-          <Bt titre="Souligné" on={() => formerCases('u')} actif={tous('u')} style={{ textDecoration: 'underline' }}>S</Bt>
-          <Menu compact nom={<span style={{ fontWeight: 800, borderBottom: '3px solid #dc2626' }}>A</span>} aide="Couleur du texte des cases">
-            <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte des cases">{COULEURS_CASE.map(([n, c]) => <button type="button" key={c} onClick={() => formerCases('fg', c === '#111827' ? 0 : c)} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
-          </Menu>
-          <Menu compact nom={<span className="tx-ic-fond">Fond</span>} aide="Couleur de fond des cases">
-            <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur de fond des cases">{FONDS_CASE.map(([n, c]) => <button type="button" key={c} onClick={() => formerCases('bg', c)} aria-label={`Fond ${n.toLowerCase()}`} title={`Fond ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}
-              <button type="button" onClick={() => formerCases('bg', 0)} aria-label="Sans fond" title="Sans fond" className="tb-pastille" style={{ background: 'repeating-linear-gradient(45deg,#fff,#fff 3px,#e2e8f0 3px,#e2e8f0 5px)' }}/></div>
-          </Menu>
-          <span className="tb-sep"/>
-          <label className="gr-courbe-champ">Taille du texte <select className="gr-select" value={o.fs || ''} onChange={ev => majTab(() => ({ fs: Number(ev.target.value) || 0 }))} data-tab-taille="1">
-            <option value="">automatique</option>{TAILLES_TABLEAU.map(n => <option key={n} value={n}>{n} pt</option>)}</select></label>
-          <label className="gr-courbe-champ">Bordures <select className="gr-select" value={o.bo || ''} onChange={ev => majTab(() => ({ bo: ev.target.value }))} data-tab-bordures="1">
-            {BORDURES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
-        </div>
-        <div className="tx-grille-defil"><table className="tx-grille"><thead><tr>{o.rows[0].map((_, j) =>
-          <th key={j}><span className="tx-al-col" role="group" aria-label={`Alignement de la colonne ${j + 1}`}>{[['g', 'à gauche'], ['c', 'centrée'], ['d', 'à droite']].map(([a, n]) =>
-            <button type="button" key={a} className={ca[j] === a ? 'tx-on' : ''} aria-pressed={ca[j] === a} title={`Colonne ${j + 1} alignée ${n}`} aria-label={`Colonne ${j + 1} alignée ${n}`} onClick={() => aligner_col(j, a)}><IconeAlignement al={a === 'g' ? '' : a}/></button>)}</span></th>)}</tr></thead>
-          <tbody>{o.rows.map((rw, i) => <tr key={i}>{rw.map((c, j) => { if (fu.cache.has(`${i},${j}`)) return null;
-          const x = (o.st && o.st[`${i},${j}`]) || {}, vise = cles.includes(`${i},${j}`), sp = fu.debut[`${i},${j}`];
-          return <td key={j} rowSpan={sp ? sp[0] : undefined} colSpan={sp ? sp[1] : undefined} className={sp ? 'tx-grille-fusion' : undefined}
-            onPointerEnter={ev => { if (glisseTab.current && ev.buttons === 1) majTab(q => ({ sel: { ...q.sel, i2: i, j2: j } })); }}>
-            <textarea rows={Math.min(5, Math.max(1, c.split('\n').length))} className={'gr-in tx-grille-saisie' + (vise ? ' tx-case-visee' : '')} aria-label={`Ligne ${i + 1}, colonne ${j + 1}`} value={c} maxLength={200} data-largeur={sp ? sp[1] : undefined}
-            onPointerDown={ev => {
-              if (ev.shiftKey || o.etendre) { ev.preventDefault(); parSouris.current = false; majTab(q => ({ sel: { ...q.sel, i2: i, j2: j }, etendre: false })); return; }   // étendre la sélection jusqu'ici (Maj + clic, ou bouton pour tablette)
-              parSouris.current = true; glisseTab.current = true; majTab(() => ({ sel: { i, j, i2: i, j2: j } }));
-            }}
-            onFocus={() => { if (parSouris.current) { parSouris.current = false; return; } majTab(() => ({ sel: { i, j, i2: i, j2: j } })); }}
-            style={{ width: sp && sp[1] > 1 ? `calc(${sp[1]} * 110px + ${sp[1] - 1} * 4px)` : undefined, fontWeight: x.b || (o.ent && i === 0) ? 800 : 400, fontStyle: x.i ? 'italic' : undefined, textDecoration: x.u ? 'underline' : undefined, color: x.fg, background: x.bg, textAlign: { g: 'left', c: 'center', d: 'right' }[ca[j]] }}
-            onChange={ev => majTab(q => ({ rows: q.rows.map((rr, a) => (a === i ? rr.map((cc, b2) => (b2 === j ? ev.target.value : cc)) : rr)) }))}/></td>; })}</tr>)}</tbody></table></div>
-        {o.src && o.rows0 !== JSON.stringify(o.rows.map(r => r.map(c => c.trim()))) && <div className="gr-avert" role="status" data-tab-lien-perdu="1"><Pic n="warn"/> Ce tableau vient du tableur. Comme vous avez modifié ou réuni des cases, il ne sera plus mis à jour automatiquement depuis le tableur. (Changer seulement la mise en forme, ou fusionner des cases vides, garde le lien.)</div>}
-        <div className="gr-ligne-btn">
-          <button disabled={nbCases < 2} onClick={() => majTab(q => fusionner(q))} style={btn(false, '#0b4f94')} title="Réunir les cases sélectionnées en une seule (leurs textes sont mis bout à bout)" data-tab-fusionner="1">⊞ Fusionner</button>
-          <button disabled={!aFusion} onClick={() => majTab(q => separer(q))} style={btn(false, '#0b4f94')} title="Redécouper les cases fusionnées sélectionnées" data-tab-separer="1">⊟ Séparer</button>
-          <span className="tb-sep"/>
-          <Menu compact nom="+ Ligne" aide="Ajouter une ligne au-dessus ou en dessous de la sélection">
-            <Item ic="↑" t="Au-dessus" onClick={() => { if (nl < 30) majTab(q => insererTab(q, 0, rectSel(q).a)); }}/><Item ic="↓" t="En dessous" onClick={() => { if (nl < 30) majTab(q => insererTab(q, 0, rectSel(q).c + 1)); }}/>
-          </Menu>
-          <Menu compact nom="+ Colonne" aide="Ajouter une colonne à gauche ou à droite de la sélection">
-            <Item ic="←" t="À gauche" onClick={() => { if (nc < 12) majTab(q => insererTab(q, 1, rectSel(q).b)); }}/><Item ic="→" t="À droite" onClick={() => { if (nc < 12) majTab(q => insererTab(q, 1, rectSel(q).d + 1)); }}/>
-          </Menu>
-          <button disabled={r.c - r.a + 1 >= nl} onClick={() => majTab(q => { const x = rectSel(q); return supprimerTab(q, 0, x.a, x.c); })} style={btn(false, '#b91c1c')} title="Supprimer la ou les lignes de la sélection" data-tab-sup-ligne="1">− {r.c > r.a ? 'Lignes' : 'Ligne'}</button>
-          <button disabled={r.d - r.b + 1 >= nc} onClick={() => majTab(q => { const x = rectSel(q); return supprimerTab(q, 1, x.b, x.d); })} style={btn(false, '#b91c1c')} title="Supprimer la ou les colonnes de la sélection" data-tab-sup-col="1">− {r.d > r.b ? 'Colonnes' : 'Colonne'}</button>
-          <label className="gr-case"><input type="checkbox" checked={o.ent} onChange={ev => majTab(() => ({ ent: ev.target.checked }))}/> 1re ligne = en-tête</label>
-          <span className="gr-note" data-tab-largeurs="1">Largeur des colonnes : {o.w ? 'réglée à la main' : 'automatique'}. Dans la page, tirez le bord d’une colonne pour l’élargir.</span>
-          {o.w && <button onClick={() => majTab(() => ({ w: null }))} style={btn(false, '#475569')}>Largeurs automatiques</button>}
-        </div>
-        <div className="gr-ligne-btn">
-          <input className="gr-in" aria-label="Légende du tableau (facultatif)" placeholder="Légende (facultatif)" maxLength={120} value={o.leg} onChange={ev => majTab(() => ({ leg: ev.target.value }))} style={{ minWidth: 200 }}/>
-          <button onClick={validerTableau} style={btn(true, '#7c3aed')} data-tab-valider="1">{o.remplace ? 'Enregistrer le tableau' : 'Insérer ici'}</button>
-          <button onClick={() => setOutilIns(null)} style={btn(false, '#475569')}>Annuler</button>
-        </div>
-      </div>; })()}
       {outilIns && outilIns.type === 'photo' && <div className="tx-inserer" data-image-editeur="1" role="region" aria-label="Insérer une image">
         <div className="tx-inserer-ligne"><img src={outilIns.src} alt="Aperçu de l’image à insérer" style={{ maxHeight: 140, maxWidth: 260 }}/>
           <span className="gr-note">Image réduite : {Math.round(outilIns.src.length / 1024)} Ko.</span>
@@ -987,31 +919,35 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <button type="button" className="tx-auteurs-x" onClick={() => setQuiEcrit(false)} aria-label="Masquer qui a écrit quoi"><Pic n="x"/></button>
       </div>}
       <div className="tx-page-cadre" ref={cadre} data-mep style={{ '--tx-c': couleurMp.c, '--tx-a': couleurMp.a, '--tx-fond': couleurMp.fond }}>
-      {tabEdit && !lecture && (() => {
-        const x = figDeTableau(doc, tabEdit.id); if (!x) return null;
-        const f = x.f, o = { rows: f.rows, st: f.st || {}, mg: f.mg || [], sel: tabEdit.sel }, r = rectSel(o), cs = casesDuRect(r), n = cs.length, nl = f.rows.length, nc = f.rows[0].length;
-        const uneFusion = o.mg.some(([i, j, h2, l]) => i === r.a && j === r.b && i + h2 - 1 === r.c && j + l - 1 === r.d), tous = k => cs.every(c => o.st[c] && o.st[c][k]);
+      {tabCtx && (() => {
+        const { f, o, r, cs } = tabCtx, n = cs.length, nl = f.rows.length, nc = f.rows[0].length;
+        const uneFusion = o.mg.some(([i, j, h2, l]) => i === r.a && j === r.b && i + h2 - 1 === r.c && j + l - 1 === r.d);
         const bt = (txt, titre, fn, off = false, extra = {}) => <button type="button" className="tx-td-bt" title={titre} aria-label={titre} disabled={off} onClick={fn} {...extra}>{txt}</button>;
-        return <div ref={bandeTab} className="tx-tab-direct" role="toolbar" aria-label="Tableau" data-tab-direct="1" onMouseDown={ev => ev.preventDefault()}>
-          <span className="tx-td-nom"><b>Tableau</b> · {n === 1 || uneFusion ? `case L${r.a + 1} C${r.b + 1}${uneFusion ? ' (fusionnée)' : ''}` : `${n} cases`}</span>
-          {bt(tabEdit.etendre ? 'Touchez la dernière case…' : '⤢ Plusieurs cases', 'Choisir plusieurs cases : touchez ici, puis la dernière case (sur ordinateur : Maj + clic, ou glisser)', () => setTabEdit(s => ({ ...s, etendre: !s.etendre })), false, { 'aria-pressed': !!tabEdit.etendre, className: 'tx-td-bt' + (tabEdit.etendre ? ' tx-on' : ''), 'data-td-etendre': 1 })}
-          <span className="tb-sep"/>
-          {bt(<b>G</b>, 'Gras', () => actionTab(basculerCases('b')), false, { className: 'tx-td-bt' + (tous('b') ? ' tx-on' : '') })}
-          {bt(<i>I</i>, 'Italique', () => actionTab(basculerCases('i')), false, { className: 'tx-td-bt' + (tous('i') ? ' tx-on' : '') })}
-          {bt(<u>S</u>, 'Souligné', () => actionTab(basculerCases('u')), false, { className: 'tx-td-bt' + (tous('u') ? ' tx-on' : '') })}
-          <span className="tb-sep"/>
-          {bt('⊞ Fusionner', 'Réunir les cases choisies en une seule', () => actionTab(fusionner), n < 2 || uneFusion, { 'data-td-fusionner': 1 })}
-          {bt('⊟ Séparer', 'Redécouper la case fusionnée', () => actionTab(separer), !fusionsTouchees(o, r).length, { 'data-td-separer': 1 })}
-          <span className="tb-sep"/>
-          {bt('+ Ligne ↑', 'Ajouter une ligne au-dessus', () => actionTab(q => insererTab(q, 0, rectSel(q).a)), nl >= 30)}
-          {bt('+ Ligne ↓', 'Ajouter une ligne en dessous', () => actionTab(q => insererTab(q, 0, rectSel(q).c + 1)), nl >= 30, { 'data-td-ligne-dessous': 1 })}
-          {bt('+ Col. ←', 'Ajouter une colonne à gauche', () => actionTab(q => insererTab(q, 1, rectSel(q).b)), nc >= 12)}
-          {bt('+ Col. →', 'Ajouter une colonne à droite', () => actionTab(q => insererTab(q, 1, rectSel(q).d + 1)), nc >= 12)}
-          {bt('− Ligne', 'Supprimer la ou les lignes choisies', () => actionTab(q => { const y = rectSel(q); return supprimerTab(q, 0, y.a, y.c); }), r.c - r.a + 1 >= nl, { className: 'tx-td-bt tx-td-sup' })}
-          {bt('− Col.', 'Supprimer la ou les colonnes choisies', () => actionTab(q => { const y = rectSel(q); return supprimerTab(q, 1, y.b, y.d); }), r.d - r.b + 1 >= nc, { className: 'tx-td-bt tx-td-sup' })}
-          <span className="tb-sep"/>
-          {bt('Plus d’options…', 'Couleurs, taille du texte, bordures, alignement, légende', () => modifierTableau(tabEdit.id))}
-          {f.src && <span className="gr-note tx-td-avert">Ce tableau vient du tableur : changer ses cases ici coupe la mise à jour depuis le tableur.</span>}
+        return <div ref={bandeTab} className="tx-tab-direct" role="toolbar" aria-label="Tableau" data-tab-direct="1" onMouseDown={ev => { if (!/^(INPUT|SELECT|OPTION|LABEL)$/.test(ev.target.tagName)) ev.preventDefault(); }}>
+          <div className="tx-td-ligne">
+            <span className="tx-td-nom"><b>Tableau</b> · {n === 1 || uneFusion ? `case L${r.a + 1} C${r.b + 1}${uneFusion ? ' (fusionnée)' : ''}` : `${n} cases choisies`}</span>
+            {bt(tabEdit.etendre ? 'Touchez la dernière case…' : 'Choisir plusieurs cases', 'Choisir plusieurs cases : appuyez ici, puis touchez la dernière case (sur ordinateur : Maj + clic, ou glisser d’une case à l’autre)', () => setTabEdit(s => ({ ...s, etendre: !s.etendre })), false, { 'aria-pressed': !!tabEdit.etendre, className: 'tx-td-bt' + (tabEdit.etendre ? ' tx-on' : ''), 'data-td-etendre': 1 })}
+            {bt('Fusionner', 'Réunir les cases choisies en une seule case', () => actionTab(fusionner), n < 2 || uneFusion, { 'data-td-fusionner': 1 })}
+            {bt('Séparer', 'Redécouper la case fusionnée', () => actionTab(separer), !fusionsTouchees(o, r).length, { 'data-td-separer': 1 })}
+            <span className="tx-td-groupe"><span className="tx-td-lab">Ligne</span>
+              {bt('+ au-dessus', 'Ajouter une ligne au-dessus', () => actionTab(q => insererTab(q, 0, rectSel(q).a)), nl >= 30)}
+              {bt('+ en dessous', 'Ajouter une ligne en dessous', () => actionTab(q => insererTab(q, 0, rectSel(q).c + 1)), nl >= 30, { 'data-td-ligne-dessous': 1 })}
+              {bt('Supprimer', r.c > r.a ? 'Supprimer les lignes choisies' : 'Supprimer cette ligne', () => actionTab(q => { const y = rectSel(q); return supprimerTab(q, 0, y.a, y.c); }), r.c - r.a + 1 >= nl, { className: 'tx-td-bt tx-td-sup' })}</span>
+            <span className="tx-td-groupe"><span className="tx-td-lab">Colonne</span>
+              {bt('+ à gauche', 'Ajouter une colonne à gauche', () => actionTab(q => insererTab(q, 1, rectSel(q).b)), nc >= 12)}
+              {bt('+ à droite', 'Ajouter une colonne à droite', () => actionTab(q => insererTab(q, 1, rectSel(q).d + 1)), nc >= 12)}
+              {bt('Supprimer', r.d > r.b ? 'Supprimer les colonnes choisies' : 'Supprimer cette colonne', () => actionTab(q => { const y = rectSel(q); return supprimerTab(q, 1, y.b, y.d); }), r.d - r.b + 1 >= nc, { className: 'tx-td-bt tx-td-sup' })}</span>
+            {bt('✕', 'Quitter le tableau (Échap)', fermerTabDirect, false, { className: 'tx-td-bt tx-td-fermer' })}
+          </div>
+          <div className="tx-td-ligne">
+            <label className="tx-td-champ">Bordures <select className="gr-select" value={f.bo || ''} onChange={ev => actionTab(() => ({ bo: ev.target.value }))} data-td-bordures="1">{BORDURES.map(([k, nm]) => <option key={k} value={k}>{nm}</option>)}</select></label>
+            <label className="tx-td-champ"><input type="checkbox" checked={!!f.ent} onChange={ev => actionTab(() => ({ ent: ev.target.checked }))}/> 1re ligne en titre</label>
+            <label className="tx-td-champ">Légende <input key={tabEdit.id + '|' + (f.leg || '')} className="gr-in" defaultValue={f.leg || ''} maxLength={120} placeholder="facultatif" data-td-legende="1"
+              onBlur={ev => { const v = ev.target.value.trim(); if (v !== (f.leg || '')) actionTab(() => ({ leg: v })); }} onKeyDown={ev => { if (ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); } }}/></label>
+            {f.w && bt('Largeurs automatiques', 'Revenir à des colonnes de largeur automatique (pour élargir une colonne : tirez son bord dans le tableau)', () => actionTab(() => ({ w: null })))}
+            <span className="tx-td-astuce">Taille du texte, gras, couleurs, alignement : barre d’outils du haut.</span>
+          </div>
+          {f.src && <div className="tx-td-avert">Ce tableau vient du tableur : changer le texte de ses cases ici coupe la mise à jour depuis le tableur.</div>}
         </div>; })()}
         {(mp.bandeau !== 'aucun' || mp.haut.trim()) && <div className="tx-mep-tete" data-mep-ecran style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} onClick={surClicTitre} onDoubleClick={ev => { if (!lecture && !ev.target.closest('h1')) setPanneauMep(true); }} title={lecture ? undefined : 'Cliquez sur le titre pour le modifier ; double-clic ailleurs : mise en page'}>
           {mp.haut.trim() && <div className="tx-mep-haut">{mp.haut}</div>}

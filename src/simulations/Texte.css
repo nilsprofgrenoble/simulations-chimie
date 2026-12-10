@@ -252,3 +252,17 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 .tx-td-sup { color: #b91c1c; }
 .tx-td-avert { color: #92400e; margin: 0; }
 @media (pointer: coarse) { .tx-td-bt { min-height: 36px; padding: 4px 10px; } }
+.tx-tab-direct { flex-direction: column; align-items: stretch; }
+.tx-td-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.tx-td-ligne + .tx-td-ligne { border-top: 1px solid #dbeafe; padding-top: 4px; }
+.tx-td-groupe { display: inline-flex; align-items: center; gap: 3px; padding: 2px 4px 2px 6px; background: #fff; border: 1px solid #dbeafe; border-radius: 8px; }
+.tx-td-lab { font: 700 12px Inter, sans-serif; color: #475569; margin-right: 2px; }
+.tx-td-groupe .tx-td-bt { border-color: transparent; background: #f1f5f9; }
+.tx-td-fermer { margin-left: auto; }
+.tx-td-champ { display: inline-flex; align-items: center; gap: 4px; font: 600 12.5px Inter, sans-serif; color: #334155; }
+.tx-td-champ .gr-select, .tx-td-champ .gr-in { height: 28px; font-size: 12.5px; }
+.tx-td-champ .gr-in { width: 160px; }
+.tx-td-astuce { font: italic 12px Inter, sans-serif; color: #64748b; }
+.tx-tab-direct .tx-td-avert { font: 12px Inter, sans-serif; color: #92400e; background: #fef3c7; border-radius: 6px; padding: 3px 8px; }
+.tx-td-champ .gr-in { height: 28px !important; min-height: 0 !important; padding: 2px 8px !important; }
+.tx-tab td, .tx-tab th { min-width: 3.2em; }
