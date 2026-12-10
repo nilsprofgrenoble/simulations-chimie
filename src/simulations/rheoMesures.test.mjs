@@ -63,3 +63,10 @@ console.log('rheoMesures : tout est juste', a.tau0.toFixed(2), b.tau0.toFixed(2)
   assert.ok(Math.abs(s.tau0 - t.params[0].val) < 0.5 && Math.abs(s.K - t.params[1].val) < 0.5 && Math.abs(s.n - t.params[2].val) < 0.005, JSON.stringify([s, t.params]));
   console.log('rheoMesures : simulation = tableur', s.tau0.toFixed(1), s.K.toFixed(1), s.n.toFixed(3), '/', t.params.map(p => p.val.toPrecision(4)).join(' '));
 }
+// points qui font sortir τ₀ < 0 aux moindres carrés (sans les deux mesures à 1 s⁻¹) : la simulation garde τ₀ ≥ 0 et le signale
+{
+  const { ajusterMesHB } = await import('./rheoMesures.js');
+  const D4 = [[2.40014,271.9553],[2.40014,327.7317],[3.80028,385.8322],[3.80028,385.2227],[5.20042,431.8993],[5.20042,428.0663],[6.60056,462.8271],[6.60056,455.8465],[8.0007,497.1098],[8.0007,492.6496],[9.40084,527.3517],[9.40084,520.9811],[10.80098,550.9957],[10.80098,545.5767],[12.20112,574.8143],[12.20112,570.1508],[13.60126,596.3049],[15,620.2968]];
+  const r = ajusterMesHB(D4.map(p => p[0]), D4.map(p => p[1]));
+  assert.equal(r.methode, 'grille'); assert.ok(r.rejete.tau0 < 0 && r.tau0 >= 0, JSON.stringify(r));
+}

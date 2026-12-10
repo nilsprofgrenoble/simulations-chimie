@@ -85,6 +85,6 @@ export function ajusterMesHB(gammas, taus) {
   const r = ajusterLibre('a+b*x^c', gammas, taus, { a: grille.tau0, b: grille.K, c: grille.n });
   if (!r || r.erreur) return { ...grille, methode: 'grille' };
   const [a, b, c] = r.params;
-  if (!(a.val >= 0 && b.val > 0 && c.val > 0)) return { ...grille, methode: 'grille' };
+  if (!(a.val >= 0 && b.val > 0 && c.val > 0)) return { ...grille, methode: 'grille', rejete: { tau0: a.val, K: b.val, n: c.val } };   // ce que donnerait le tableur
   return { tau0: a.val, K: b.val, n: c.val, u: { tau0: a.u, K: b.u, n: c.u }, r2: r.r2, methode: 'moindres carrés' };
 }
