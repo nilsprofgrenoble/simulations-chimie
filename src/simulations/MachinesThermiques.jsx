@@ -352,7 +352,7 @@ function etapesGuide(parc) {
     { titre: 'Une machine à un fluide qui tourne en boucle', texte: <>Un élevage de truites doit garder l'eau de ses bassins à {G.tc} °C, même quand l'air extérieur est à {G.tf} °C. Une pompe à chaleur (PAC) chauffe cette eau. À l'intérieur, un fluide frigorigène circule dans un circuit fermé : il sort toujours dans le même état qu'il est entré, après avoir traversé quatre organes.</>,
       organe: null, montreEnergies: false,
       tache: { type: 'qcm', q: 'Pourquoi dit-on que le fonctionnement de cette machine est « cyclique » ?',
-        options: ['Le fluide revient à son état initial après chaque tour du circuit', 'La machine chauffe par à-coups', 'Le circuit est ouvert sur l\'eau du bassin'], bonne: 0,
+        options: ['Le fluide revient à son état initial après chaque tour', 'La machine chauffe par à-coups, en alternant marche et arrêt', 'Le circuit est ouvert sur l’eau du bassin, en continu'], bonne: 0,
         indice: 'Suivez mentalement le fluide : il part de l\'évaporateur et finit par y revenir. Que peut-on dire de son état à ce moment-là ?', } },
 
     { titre: 'Les deux sources', texte: <>La machine échange de l'énergie avec deux « sources » : l'eau du bassin (à {G.tc} °C) et l'air extérieur (à {G.tf} °C). On les distingue par leur température.</>,
@@ -364,32 +364,32 @@ function etapesGuide(parc) {
     { titre: 'Le sens spontané d\'un transfert thermique', texte: <>L'énergie thermique passe <strong>spontanément</strong> de la source chaude vers la source froide, jamais l'inverse : c'est le second principe de la thermodynamique. Or la PAC doit justement prendre de l'énergie à l'air froid pour la donner à l'eau du bassin.</>,
       organe: null, montreEnergies: false,
       tache: { type: 'qcm', q: 'Comment la PAC réussit-elle à transférer de l\'énergie de l\'air froid vers l\'eau tiède ?',
-        options: ['Le compresseur fournit du travail au fluide : ce travail rend le transfert possible', 'L\'eau du bassin se refroidit pour chauffer l\'air', 'Le fluide frigorigène descend tout seul vers le froid'], bonne: 0,
+        options: ['Le compresseur fournit du travail au fluide, ce qui permet ce transfert', 'L’eau du bassin se refroidit pour chauffer l’air, qui est plus froid', 'Le fluide frigorigène descend tout seul vers le froid en cédant sa chaleur'], bonne: 0,
         indice: 'Un transfert thermique « à contre-sens » n\'est pas spontané : il faut payer quelque chose. Qu\'est-ce qui consomme de l\'électricité dans la machine ?', } },
 
     { titre: 'L\'évaporateur : pomper la chaleur', retenirTitre: 'À RETENIR : LE SENS SPONTANÉ', retenir: <FicheSensSpontane/>, texte: <>Dans l'évaporateur, au contact de la source froide, le fluide passe de l'état liquide à l'état vapeur : il s'évapore, et ce changement d'état capte de l'énergie à l'air extérieur. C'est pour cela qu'on dit que la machine « pompe » la chaleur.</>,
       organe: 'evaporateur', montreEnergies: false,
       tache: { type: 'qcm', q: 'Pourquoi le fluide s\'évapore-t-il à l\'air extérieur, dont la température est pourtant basse ?',
-        options: ['Sa température d\'ébullition est très inférieure à celle de l\'air extérieur', 'L\'air extérieur est très chaud', 'Le fluide est chauffé par une résistance électrique'], bonne: 0,
+        options: ['Sa température d’ébullition est très inférieure à celle de l’air', 'L’air extérieur est très chaud et fait bouillir tous les liquides', 'Le fluide est chauffé par une résistance électrique dans l’évaporateur'], bonne: 0,
         indice: 'Un liquide bout quand sa température atteint sa température d\'ébullition. Où doit se situer la température d\'ébullition du fluide pour qu\'il boue à l\'air extérieur ?', } },
 
     { titre: 'Le compresseur : élever pression et température', texte: <>La vapeur arrive à basse pression dans le compresseur. Celui-ci, alimenté en électricité, la comprime : pression et température augmentent. La compression est si rapide que le fluide n'a pas le temps d'échanger de la chaleur avec l'extérieur pendant cette étape.</>,
       organe: 'compresseur', montreEnergies: false,
       tache: { type: 'qcm', q: 'Que reçoit le fluide lors de la compression ?',
-        options: ['Du travail du compresseur, et rien d\'autre (pas de transfert thermique pendant la compression)', 'Un transfert thermique venant de l\'air extérieur', 'Rien : sa température augmente spontanément'], bonne: 0,
+        options: ['Du travail du compresseur, sans transfert thermique pendant la compression', 'Un transfert thermique venant de l’air extérieur, qui chauffe le fluide', 'Rien : sa température augmente spontanément, sans apport d’énergie'], bonne: 0,
         indice: 'La compression est très rapide : aucun échange thermique n\'a le temps de se faire. Le seul transfert d\'énergie est celui du compresseur.', } },
 
     { titre: 'Le condenseur : céder l\'énergie utile', texte: <>Chaude et sous haute pression, la vapeur entre dans le condenseur, au contact de l'eau du bassin. Elle se condense (vapeur → liquide) et cède son énergie à cette eau : c'est l'énergie utile de la machine, celle qui chauffe le bassin.</>,
       organe: 'condenseur', montreEnergies: false,
       tache: { type: 'qcm', q: 'Dans le condenseur, le fluide…',
-        options: ['passe de l\'état vapeur à l\'état liquide en cédant de l\'énergie à l\'eau du bassin', 's\'évapore en captant l\'énergie de l\'eau du bassin', 'est comprimé par le compresseur'], bonne: 0,
+        options: ['passe de l’état vapeur à l’état liquide en cédant de l’énergie à l’eau', 's’évapore en captant l’énergie de l’eau du bassin, qu’il refroidit', 'est comprimé par le compresseur, ce qui élève sa pression'], bonne: 0,
         indice: '« Condenseur » et « se condense » : le changement d\'état va de la vapeur vers le liquide. Que devient l\'énergie libérée par ce changement d\'état ?', } },
 
     { titre: 'Le détendeur : revenir au point de départ',
       texte: <>Le liquide, encore sous haute pression, traverse le détendeur : sa pression chute, sa température aussi. Il redevient capable de s'évaporer à la température de l'air extérieur : le cycle peut recommencer.</>,
       organe: 'detendeur', montreEnergies: false,
       tache: { type: 'qcm', q: 'À la sortie du détendeur, dans quel état et à quelle pression se trouve le fluide ?',
-        options: ['Liquide, à basse pression, prêt à s\'évaporer dans l\'évaporateur', 'Vapeur, à haute pression', 'Liquide, à haute pression'], bonne: 0,
+        options: ['Liquide, à basse pression, prêt à s’évaporer à nouveau', 'Vapeur, à haute pression, prête à entrer dans le condenseur', 'Liquide, à haute pression, comme à l’entrée du détendeur'], bonne: 0,
         indice: 'Le cycle doit se refermer : le fluide doit retrouver les conditions de la première étape (celle de l\'évaporateur).', } },
 
     { titre: 'Bilan d\'un cycle : l\'énergie se conserve', retenirTitre: 'À RETENIR : LE CIRCUIT EN QUATRE ORGANES', retenir: <FicheCircuit/>,
@@ -455,13 +455,13 @@ function etapesGuide(parc) {
       texte: <>Le COP réel de la PAC du bassin vaut {fmt(GP.cop, 1)}, très loin sous la limite théorique de {fmt(GMAX, 1)} : frottements, pertes thermiques, compresseur imparfait. La limite n'est pas un objectif, c'est un plafond.</>,
       organe: null, montreEnergies: true,
       tache: { type: 'qcm', q: 'Que peut-on affirmer à propos du COP d\'une machine thermique réelle ?',
-        options: [`Il est toujours strictement inférieur à l'efficacité thermodynamique maximale`, 'Il peut dépasser la limite théorique si la machine est bien réglée', 'Il est égal à la limite théorique pour une machine industrielle'], bonne: 0,
+        options: [`Il est toujours strictement inférieur à l'efficacité thermodynamique maximale`, 'Il peut dépasser la limite théorique si la machine est bien réglée et entretenue', 'Il est égal à la limite théorique pour une machine industrielle bien conçue'], bonne: 0,
         indice: 'La limite théorique suppose une machine parfaite, sans aucune perte. Une machine réelle a-t-elle des pertes ?', } },
 
     { titre: 'Sur quoi repose ce modèle ?', retenirTitre: 'À RETENIR : LE COP RÉEL, SOUS LE PLAFOND', retenir: <FichePlafond/>, texte: <>Avant de conclure, vérifions les hypothèses du modèle utilisé dans la simulation.</>,
       organe: null, montreEnergies: true,
       tache: { type: 'qcm', q: 'Quelle hypothèse est indispensable pour écrire ΔU = W + Q_c + Q_f = 0 sur un cycle ?',
-        options: ['Le fluide revient exactement dans son état initial à la fin de chaque cycle', 'Le compresseur ne consomme aucune énergie', 'Les deux sources ont la même température'], bonne: 0,
+        options: ['Le fluide retrouve exactement son état initial à la fin du cycle', 'Le compresseur ne consomme aucune énergie, le cycle étant spontané', 'Les deux sources ont exactement la même température pendant le cycle'], bonne: 0,
         indice: 'ΔU compare l\'énergie interne du fluide entre le début et la fin du cycle. Que faut-il pour qu\'elle soit nulle ?', } },
 
     { titre: 'Le bilan', retenirTitre: 'À RETENIR : LA MÉTHODE, DE W AU COP', retenir: <FicheMethodeCOP/>,
@@ -520,7 +520,7 @@ function questionsDefi(d) {
       `COP_max = ${utileEstChaude ? `T_c/(T_c − T_f) = ${fmt(K(d.tc), 2)}/${d.tc - d.tf}` : `T_f/(T_c − T_f) = ${fmt(K(d.tf), 2)}/${d.tc - d.tf}`} ≈ ${fmt(copTheorique, 1)}`,
       [[utileEstChaude ? d.tc / (d.tc - d.tf) : d.tf / (d.tc - d.tf), 'Vous avez laissé les températures en °C : ajoutez 273,15 avant de calculer.']]),
     { id: 'compar', type: 'qcm', q: `Le COP réel (${fmt(cop, 1)}) et l'efficacité thermodynamique maximale (${fmt(copTheorique, 1)}) sont différents. Pourquoi ?`,
-      options: ['La machine réelle subit des pertes : elle n\'atteint qu\'une fraction de la limite théorique', 'Le fabricant a mal mesuré son COP', 'La limite théorique est fausse : on peut la dépasser'], bonne: 0 },
+      options: ['La machine réelle subit des pertes : elle n’atteint qu’une fraction de la limite', 'Le fabricant a mal mesuré son COP : la valeur annoncée est simplement erronée', 'La limite théorique est fausse : on peut la dépasser avec un compresseur de meilleure qualité'], bonne: 0 },
   ];
 }
 

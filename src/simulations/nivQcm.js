@@ -15,7 +15,7 @@ export const QCM = {
     indice: "Fondamental = le plus bas du diagramme. Le zéro de l’échelle est un choix de repère, pas « pas d’énergie »." },
   emi: {
     q: "Un atome X au niveau E₃ revient au niveau E₁ en émettant un photon. Quelle est l’énergie de ce photon ?",
-    options: ["1,65 eV : c’est l’écart entre le niveau E₃ et le niveau E₁","3,55 eV : c’est l’énergie du niveau de départ E₃","5,45 eV : c’est la somme des énergies des deux niveaux","1,90 eV : c’est l’énergie du niveau d’arrivée E₁"], bonne: 0,
+    options: ["1,65 eV : c’est l’écart entre les niveaux E₃ et E₁","3,55 eV : c’est l’énergie du niveau de départ E₃","5,45 eV : c’est la somme des énergies des deux niveaux","1,90 eV : c’est l’énergie du niveau d’arrivée E₁"], bonne: 0,
     expl: "L’énergie du photon émis est égale à la perte d’énergie de l’atome : ΔE = E₃ − E₁ = 3,55 − 1,90 = 1,65 eV. Ce n’est ni l’énergie d’un niveau, ni la somme des deux : l’énergie d’un niveau (celle de l’atome) et l’énergie d’un photon sont deux choses différentes.",
     indice: "Le photon emporte ce que l’atome perd : fais la différence entre le niveau de départ et le niveau d’arrivée." },
   spectre: {
@@ -25,7 +25,7 @@ export const QCM = {
     indice: "λ et ΔE varient en sens contraire (λ = h·c ÷ ΔE). Cherche le plus GRAND écart entre deux niveaux." },
   refus: {
     q: "Un atome X au niveau fondamental reçoit un photon d’énergie 2,50 eV. Que se passe-t-il ?",
-    options: ["Le photon n’est pas absorbé : aucun écart entre E₀ et un autre niveau ne vaut 2,50 eV.","Le photon est absorbé : 2,50 eV dépasse l’écart de 1,90 eV pour monter en E₁.","Le photon est absorbé en partie : l’atome prend 1,90 eV et le photon garde le reste.","Le photon est absorbé : 2,50 eV est proche de l’écart de 2,85 eV pour monter en E₂."], bonne: 0,
+    options: ["Le photon n’est pas absorbé : aucun écart entre niveaux ne vaut 2,50 eV.","Le photon est absorbé : 2,50 eV dépasse l’écart de 1,90 eV pour monter en E₁.","Le photon est absorbé en partie : l’atome prend 1,90 eV et le photon garde le reste.","Le photon est absorbé : 2,50 eV est proche de l’écart de 2,85 eV pour monter en E₂."], bonne: 0,
     expl: "Un photon est absorbé en entier ou pas du tout, et seulement si son énergie est EXACTEMENT égale à un écart entre le niveau de l’atome et un niveau plus haut. Depuis E₀, les écarts valent 1,90 eV, 2,85 eV et 3,55 eV : 2,50 eV n’en est aucun. Plus grand que 1,90 eV ne suffit pas ; plus proche de 2,85 eV non plus.",
     indice: "Liste les écarts d’énergie possibles depuis E₀ (E₁ − E₀, E₂ − E₀, E₃ − E₀) et compare-les à 2,50 eV : il faut une égalité." },
   ident: {

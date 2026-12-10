@@ -107,7 +107,7 @@ export function SimulationTuy() {
         expl: 'λ₁ = 2L = 2 × 0,50 m = 1,00 m.', indice: 'De ventre à ventre consécutifs : une demi-longueur d’onde, donc L = frac(λ₁|2).' } },
     { id: 'ouvertfreq', titre: 'Les fréquences du tuyau ouvert',
       texte: <>Excitez le tuyau sur les modes de <strong>rang h</strong> = 2, 3, 4… avec les boutons (rang h : nombre de fuseaux) et lisez la fréquence du haut-parleur dans les puces. Comparez-les à celle du mode de rang 1.</>,
-      tache: { type: 'qcm', q: 'Comment les fréquences des modes propres d’un tuyau ouvert sont-elles reliées à f₁ ?', options: ['elles valent f₁ plus un écart fixe', 'seulement les multiples impairs de f₁', 'tous les multiples entiers de f₁ : 2f₁, 3f₁, 4f₁…', 'elles sont sans lien simple avec f₁'], bonne: 2,
+      tache: { type: 'qcm', q: 'Comment les fréquences des modes propres d’un tuyau ouvert sont-elles reliées à f₁ ?', options: ['elles valent f₁ augmentée d’un écart fixe', 'seulement les multiples impairs : 3f₁, 5f₁…', 'tous les multiples entiers : 2f₁, 3f₁, 4f₁…', 'elles n’ont aucun lien simple avec f₁'], bonne: 2,
         expl: 'Le mode de rang h a h fuseaux : λ = frac(2L|h), donc f = frac(v|λ) = h × f₁. Tous les harmoniques existent : 2f₁, 3f₁, 4f₁…', indice: 'Divisez la fréquence du mode de rang 2, puis celle du rang 3, par celle du rang 1.' } },
     { id: 'ouvertcalc', titre: 'Calculer le fondamental',
       texte: <>Un tuyau ouvert aux deux bouts mesure <strong>L = 0,85 m</strong>. La célérité du son dans l’air est <strong>v = 340 m/s</strong>.</>,
@@ -142,7 +142,7 @@ export function SimulationTuy() {
         <li>Nœud côté fermé, ventre côté ouvert : <strong>λ = <Frac haut={<>4L</>} bas={<>h</>} /></strong>, avec <strong>h impair</strong>.</li>
         <li><strong>f<sub>h</sub> = h × f₁</strong> avec <strong>f₁ = <Frac haut={<>v</>} bas={<>4L</>} /></strong> : seuls les rangs impairs existent.</li></ul></>,
       texte: <>Comparez deux tuyaux de <strong>même longueur</strong> (0,50 m) : changez le type avec les boutons et regardez le fondamental dans les puces.</>,
-      tache: { type: 'qcm', q: 'À longueur égale, comment est le fondamental du tuyau fermé par rapport à celui du tuyau ouvert ?', options: ['deux fois plus haut', 'le même', 'deux fois plus bas (une octave en dessous)', 'quatre fois plus bas'], bonne: 2,
+      tache: { type: 'qcm', q: 'À longueur égale, comment est le fondamental du tuyau fermé par rapport à celui du tuyau ouvert ?', options: ['deux fois plus haut (octave supérieure)', 'le même, car la longueur est égale', 'deux fois plus bas (octave inférieure)', 'quatre fois plus bas (deux octaves)'], bonne: 2,
         expl: 'f₁ = frac(v|4L) pour le tuyau fermé, f₁ = frac(v|2L) pour le tuyau ouvert : la fréquence est divisée par 2, le son est une octave plus grave.', indice: 'Comparez les fréquences f₁ affichées pour les deux types de tuyaux.' } },
     { id: 'longueur', titre: 'Fabriquer un tuyau pour une note',
       texte: <>On veut fabriquer un tuyau <strong>fermé à une extrémité</strong> dont le fondamental est <strong>f₁ = 340 Hz</strong>. La célérité du son est <strong>v = 340 m/s</strong>.</>,

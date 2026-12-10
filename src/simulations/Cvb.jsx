@@ -126,7 +126,7 @@ export function SimulationCvb() {
         <li>Une corde fixée à ses deux extrémités vibre en <strong>n fuseaux</strong> ; les extrémités sont des <strong>nœuds</strong>.</li>
         <li><strong>λ<sub>n</sub> = <Frac haut={<>2L</>} bas={<>n</>} /></strong>.</li></ul></>,
       texte: <>Passez d’un mode à l’autre et lisez la fréquence du vibreur dans les puces : elle est écrite sous le dessin. Comparez les fréquences des modes 2 et 3 à celle du mode 1.</>,
-      tache: { type: 'qcm', q: 'Comment les fréquences des modes propres sont-elles reliées à celle du mode 1 (le fondamental f₁) ?', options: ['elles valent f₁ plus 100 Hz, plus 200 Hz, plus 300 Hz…', 'elles sont des multiples entiers de f₁ : 2f₁, 3f₁, 4f₁…', 'elles décroissent : f₁ est la fréquence la plus haute', 'elles sont sans lien simple avec f₁, selon la corde'], bonne: 1,
+      tache: { type: 'qcm', q: 'Comment les fréquences des modes propres sont-elles reliées à celle du mode 1 (le fondamental f₁) ?', options: ['elles valent f₁ plus 100 Hz, puis plus 200 Hz, plus 300 Hz…', 'elles sont des multiples entiers de f₁ : 2f₁, 3f₁, 4f₁…', 'elles décroissent : f₁ est la fréquence la plus haute', 'elles sont sans lien simple avec f₁, selon la corde'], bonne: 1,
         expl: 'Le mode n a n fuseaux : sa fréquence est f_n = n × f₁. Ce sont les harmoniques : 2f₁ (rang 2), 3f₁ (rang 3)…', indice: 'Divisez la fréquence du mode 2 par celle du mode 1, puis celle du mode 3 par celle du mode 1.' } },
     { id: 'calculf', titre: 'Calculer la fréquence d’un mode',
       texte: <>Sur une corde, la fréquence du mode fondamental est <strong>f₁ = 220 Hz</strong>.</>,
@@ -139,18 +139,18 @@ export function SimulationCvb() {
         <li>Les fréquences des modes propres sont les <strong>multiples entiers</strong> du fondamental : <strong>f<sub>n</sub> = n × f₁</strong>.</li>
         <li><strong>f₁ = <Frac haut={<>v</>} bas={<>2L</>} /></strong> : plus la corde est courte, plus f₁ est élevée.</li></ul></>,
       texte: <>On déplace le chevalet pour changer la longueur de la corde (la tension et la corde restent les mêmes). Le vibreur reste sur le mode fondamental. Observez la fréquence du fondamental dans les puces.</>,
-      tache: { type: 'qcm', q: 'On appuie sur la corde en son milieu : sa longueur est divisée par 2. Que devient la fréquence du fondamental ?', options: ['elle est divisée par 2', 'elle double', 'elle ne change pas', 'elle est multipliée par 4'], bonne: 1,
+      tache: { type: 'qcm', q: 'On appuie sur la corde en son milieu : sa longueur est divisée par 2. Que devient la fréquence du fondamental ?', options: ['elle est divisée par 2', 'elle est multipliée par 2', 'elle ne change pas', 'elle est multipliée par quatre'], bonne: 1,
         expl: 'f₁ = frac(v|2L) : f₁ est inversement proportionnelle à L. Si L est divisée par 2, f₁ est multipliée par 2 : le son monte d’une octave.', indice: 'Dans f₁ = frac(v|2L), que devient f₁ si le dénominateur est divisé par 2 ?' } },
     { id: 'parametres', titre: 'Tension et masse linéique',
       texte: <>La célérité des ondes sur la corde dépend de sa <strong>tension</strong> T et de sa <strong>masse linéique</strong> μ (masse par mètre de corde) : elle augmente avec T et diminue quand μ augmente. <em>(Relation donnée : v = √(T/μ), non exigible.)</em> Modifiez T et la corde, et regardez f₁ dans les puces.</>,
-      tache: { type: 'qcm', q: 'La longueur de la corde est fixée. Que faire pour obtenir un son fondamental plus grave ?', options: ['tendre davantage la corde', 'relâcher la corde', 'prendre une corde plus fine', 'raccourcir la corde avec le doigt'], bonne: 1,
+      tache: { type: 'qcm', q: 'La longueur de la corde est fixée. Que faire pour obtenir un son fondamental plus grave ?', options: ['tendre davantage la corde', 'diminuer la tension de la corde', 'prendre une corde plus fine', 'raccourcir la corde avec le doigt'], bonne: 1,
         expl: 'f₁ = frac(v|2L), avec v plus petite si la tension diminue : relâcher la corde (ou prendre une corde plus grosse) donne un son plus grave. Raccourcir la corde ferait au contraire monter f₁.', indice: 'La tension fait augmenter la célérité v, donc f₁ : dans quel sens faut-il la changer pour baisser f₁ ?' } },
     { id: 'pincee', titre: 'Une corde pincée',
       retenirTitre: 'À retenir : hauteur du son d’une corde', retenir: <><SvgParametresCarte/><ul style={ULS}>
         <li>f₁ augmente quand la corde est <strong>plus courte</strong>, <strong>plus tendue</strong> ou <strong>plus fine</strong>.</li>
         <li>f₁ diminue quand elle est plus longue, plus relâchée ou plus grosse.</li></ul></>,
       texte: <>Dans un instrument, on ne secoue pas la corde avec un vibreur : on la <strong>pince</strong>. Elle vibre alors librement et émet plusieurs fréquences à la fois. Le <strong>spectre</strong> du son (en dessous) montre l’amplitude de chacune. Changez le point de pincement.</>,
-      tache: { type: 'qcm', q: 'Quelles fréquences contient le son d’une corde pincée de fondamental f₁ ?', options: ['seulement la fréquence f₁', 'f₁ et des harmoniques de fréquences 2f₁, 3f₁, 4f₁…', 'des fréquences quelconques, sans rapport avec f₁', 'seulement des fréquences inférieures à f₁'], bonne: 1,
+      tache: { type: 'qcm', q: 'Quelles fréquences contient le son d’une corde pincée de fondamental f₁ ?', options: ['seulement la fréquence f₁, sans harmoniques', 'f₁ et des harmoniques de fréquences 2f₁, 3f₁…', 'des fréquences quelconques, sans rapport avec f₁', 'seulement des fréquences inférieures à f₁'], bonne: 1,
         expl: 'La corde pincée vibre sur plusieurs modes propres à la fois : le son contient le fondamental f₁ et des harmoniques de fréquences 2f₁, 3f₁… Le spectre est un spectre de raies.', indice: 'Lisez les fréquences écrites sous les barres du spectre.' } },
     { id: 'timbre', titre: 'Hauteur et timbre',
       texte: <>Pincez la corde au milieu, puis près du sillet. La <strong>hauteur</strong> du son est donnée par le fondamental ; le <strong>timbre</strong> dépend de l’importance relative des harmoniques. Comparez les spectres.</>,

@@ -147,7 +147,7 @@ export function SimulationRay() {
         expl: '1,9 µm est supérieure à 0,8 µm : le maximum est dans l’infrarouge, donc invisible.', indice: 'Comparez 1,9 µm aux bornes du visible, de 0,4 µm à 0,8 µm.' } },
     { id: 'rouge', titre: 'Pourquoi un métal chaud est-il rouge ?',
       texte: <>Un morceau de métal chauffé à <strong>1 000 K</strong> brille en rouge sombre, alors que son maximum d’émission est à <strong>2,9 µm</strong>. Regardez, sur la courbe, la partie qui est dans la bande « visible ».</>,
-      tache: { type: 'qcm', q: 'Pourquoi paraît-il rouge ?', options: ['son maximum d’émission est dans le rouge visible', 'il émet surtout de l’infrarouge ; seul le bout rouge de sa courbe est visible', 'il n’émet de la lumière que dans le rouge visible', 'il absorbe toutes les couleurs sauf le rouge'], bonne: 1,
+      tache: { type: 'qcm', q: 'Pourquoi paraît-il rouge ?', options: ['son maximum d’émission est situé dans la partie rouge du spectre visible', 'il émet surtout de l’infrarouge ; seul le rouge de sa courbe est visible', 'il n’émet que du rouge, car c’est la seule couleur qu’un métal chaud puisse produire', 'il absorbe toutes les couleurs sauf le rouge, qu’il renvoie'], bonne: 1,
         expl: 'Le maximum est dans l’infrarouge, invisible. Dans le visible, il n’y a que l’extrémité de la courbe, du côté des grandes longueurs d’onde : le rouge.', indice: 'Où est le maximum de la courbe : dans la bande visible ou à droite de celle-ci ?' } },
     { id: 'kelvin', titre: 'Attention aux kelvins',
       retenirTitre: 'À retenir : ce que l’œil voit', retenir: <><SvgVisibleCarte/><ul style={ULS}>
@@ -166,7 +166,7 @@ export function SimulationRay() {
         expl: 'T = frac(B|λmax) = frac(2,898×10⁻³ m·K|0,97×10⁻⁶ m) ≈ 3,0×10³ K.', indice: 'T = frac(B|λmax), avec λmax en mètres (1 µm = 10⁻⁶ m).' } },
     { id: 'stefan', titre: 'La loi de Stefan',
       texte: <>La <strong>loi de Stefan</strong> donne la puissance rayonnée par un corps : <strong>𝒫 = ε σ S T⁴</strong>, avec ε l’émissivité (entre 0 et 1), S la surface en m², T en kelvins et σ = 5,67×10⁻⁸ W·m⁻²·K⁻⁴. Les puces donnent la puissance d’une surface de 0,5 m².</>,
-      tache: { type: 'qcm', q: 'La température d’un corps passe de T à 2T (en kelvins), sa surface et son émissivité restant les mêmes. Que devient la puissance rayonnée ?', options: ['elle double', 'elle est multipliée par 4', 'elle est multipliée par 8', 'elle est multipliée par 16'], bonne: 3,
+      tache: { type: 'qcm', q: 'La température d’un corps passe de T à 2T (en kelvins), sa surface et son émissivité restant les mêmes. Que devient la puissance rayonnée ?', options: ['elle est multipliée par 2', 'elle est multipliée par 4', 'elle est multipliée par 8', 'elle est multipliée par 16'], bonne: 3,
         expl: '𝒫 est proportionnelle à T⁴ : en doublant T, on multiplie 𝒫 par 2⁴ = 16.', indice: 'Remplacez T par 2T dans T⁴ : (2T)⁴ = 2⁴ × T⁴. Vous pouvez aussi essayer avec le curseur.' } },
     { id: 'stefancalc', titre: 'Calculer une puissance rayonnée',
       texte: <>Une plaque de surface <strong>S = 0,20 m²</strong>, d’émissivité <strong>ε = 0,90</strong>, est portée à <strong>T = 600 K</strong>. Constante de Stefan : σ = 5,67×10⁻⁸ W·m⁻²·K⁻⁴.</>,
@@ -176,7 +176,7 @@ export function SimulationRay() {
         expl: '𝒫 = ε σ S T⁴ = 0,90 × 5,67×10⁻⁸ × 0,20 × 600⁴ ≈ 1,3×10³ W.', indice: 'Calculez 600⁴ (600 × 600 × 600 × 600), puis multipliez par ε, σ et S.' } },
     { id: 'bilan', titre: 'Wien et Stefan ensemble',
       texte: <>On chauffe un corps de <strong>300 K</strong> à <strong>600 K</strong> (sa surface et son émissivité ne changent pas). Vérifiez avec le curseur et les puces.</>,
-      tache: { type: 'qcm', q: 'Que deviennent λmax et la puissance rayonnée ?', options: ['λmax est multipliée par 2 et 𝒫 par 16', 'λmax est divisée par 2 et 𝒫 est multipliée par 2', 'λmax est divisée par 2 et 𝒫 est multipliée par 16', 'λmax est divisée par 4 et 𝒫 est multipliée par 4'], bonne: 2,
+      tache: { type: 'qcm', q: 'Que deviennent λmax et la puissance rayonnée ?', options: ['λmax est multipliée par 2 et 𝒫 est multipliée par 16', 'λmax est divisée par 2 et 𝒫 est multipliée par 2', 'λmax est divisée par 2 et 𝒫 est multipliée par 16', 'λmax est divisée par 4 et 𝒫 est multipliée par 4'], bonne: 2,
         expl: 'Wien : λmax est inversement proportionnelle à T, donc divisée par 2. Stefan : 𝒫 est proportionnelle à T⁴, donc multipliée par 2⁴ = 16.', indice: 'λmax × T est constant ; 𝒫 est proportionnelle à T⁴ : appliquez-les à T → 2T.' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'À retenir : la loi de Stefan', retenir: <><SvgStefanCarte/><ul style={ULS}>

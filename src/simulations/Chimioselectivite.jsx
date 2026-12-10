@@ -57,7 +57,7 @@ function etapesGuide(st, regler) {
   return [
     { titre: 'Deux groupes, un réactif',
       texte: <>Une molécule porte souvent <strong>plusieurs groupes fonctionnels</strong>. Quand un réactif en transforme un seul en laissant l'autre intact, la réaction est dite <strong>chimiosélective</strong>.</>,
-      tache: { type: 'qcm', q: 'Une réaction est chimiosélective lorsque …', options: ['le réactif attaque un groupe fonctionnel de préférence à un autre', 'le réactif attaque une position précise d’un même groupe', 'la réaction donne un seul stéréoisomère'], bonne: 0, indice: 'Pense aux deux groupes différents de la molécule.', expl: <>Chimiosélective : le réactif choisit <strong>un groupe fonctionnel</strong> parmi plusieurs. (Régiosélectivité : choix d'une <em>position</em> ; stéréosélectivité : choix d'un <em>stéréoisomère</em>.)</> } },
+      tache: { type: 'qcm', q: 'Une réaction est chimiosélective lorsque …', options: ['le réactif attaque un groupe fonctionnel plutôt qu’un autre', 'le réactif attaque une position précise d’un même groupe', 'la réaction donne un seul stéréoisomère sur plusieurs possibles'], bonne: 0, indice: 'Pense aux deux groupes différents de la molécule.', expl: <>Chimiosélective : le réactif choisit <strong>un groupe fonctionnel</strong> parmi plusieurs. (Régiosélectivité : choix d'une <em>position</em> ; stéréosélectivité : choix d'un <em>stéréoisomère</em>.)</> } },
     { titre: 'Une cétone et un ester', texte: <>Le <strong>4-oxopentanoate d'éthyle</strong> porte une cétone et un ester. On le traite par NaBH₄, un réducteur doux.</>,
       retenirTitre: 'À RETENIR : LA CHIMIOSÉLECTIVITÉ',
       retenir: <>
@@ -67,9 +67,9 @@ function etapesGuide(st, regler) {
       tache: ici('cetoester', 'NaBH4', 'Choisis le 4-oxopentanoate d’éthyle et NaBH₄.') },
     { titre: 'Qui réagit ?',
       texte: <>Lance la lecture et observe quel groupe est transformé.</>,
-      tache: { type: 'qcm', q: 'Avec NaBH₄, quel groupe est réduit ?', options: ['La cétone seulement', 'L’ester seulement', 'Les deux'], bonne: 0, indice: 'Regarde les badges sous la formule.', expl: <>NaBH₄ réduit la <strong>cétone</strong> en alcool secondaire et laisse l'<strong>ester</strong> intact : la réaction est chimiosélective.</> } },
+      tache: { type: 'qcm', q: 'Avec NaBH₄, quel groupe est réduit ?', options: ['La cétone seulement, pas l’ester', 'L’ester seulement, pas la cétone', 'Les deux, la cétone et l’ester'], bonne: 0, indice: 'Regarde les badges sous la formule.', expl: <>NaBH₄ réduit la <strong>cétone</strong> en alcool secondaire et laisse l'<strong>ester</strong> intact : la réaction est chimiosélective.</> } },
     { titre: 'Pourquoi la cétone ?', texte: <>Dans un ester, un doublet de l'oxygène voisin est délocalisé vers le C=O : le carbone est <strong>moins électrophile</strong> que celui d'une cétone.</>,
-      tache: { type: 'qcm', q: 'Pourquoi NaBH₄ attaque-t-il la cétone plutôt que l’ester ?', options: ['Le carbone de la cétone est plus électrophile', 'L’ester est plus encombré', 'NaBH₄ ne peut pas attaquer un groupe C=O'], bonne: 0, indice: 'L’ion hydrure H⁻ attaque un carbone déficitaire en électrons.', expl: <>L'hydrure attaque le carbone le plus <strong>électrophile</strong>. Celui de l'ester l'est moins, à cause de la délocalisation du doublet de O–Et.</> } },
+      tache: { type: 'qcm', q: 'Pourquoi NaBH₄ attaque-t-il la cétone plutôt que l’ester ?', options: ['Le carbone de la cétone est plus électrophile', 'Le carbone de l’ester est plus encombré', 'NaBH₄ ne peut pas attaquer un groupe carbonyle C=O'], bonne: 0, indice: 'L’ion hydrure H⁻ attaque un carbone déficitaire en électrons.', expl: <>L'hydrure attaque le carbone le plus <strong>électrophile</strong>. Celui de l'ester l'est moins, à cause de la délocalisation du doublet de O–Et.</> } },
     { titre: 'Un réducteur plus puissant', texte: <>Remplace NaBH₄ par <strong>LiAlH₄</strong>, bien plus réactif.</>,
       retenirTitre: 'À RETENIR : POURQUOI LA CÉTONE ?',
       retenir: <>
@@ -89,7 +89,7 @@ function etapesGuide(st, regler) {
       tache: ici('alcenone', 'H2Pd', 'Choisis l’hex-5-én-2-one et H₂/Pd.') },
     { titre: 'La sélectivité s’inverse',
       texte: <>Avec NaBH₄, c'était la cétone qui était réduite. Avec H₂/Pd, c'est l'<strong>alcène</strong>.</>,
-      tache: { type: 'qcm', q: 'Pour obtenir l’hex-5-én-2-ol (alcool, C=C intact), quel réactif faut-il utiliser ?', options: ['NaBH₄ (ou LiAlH₄)', 'H₂/Pd', 'Aucun des deux'], bonne: 0, indice: 'Quel réactif réduit le C=O sans toucher à C=C ?', expl: <>Les hydrures (<strong>NaBH₄</strong>) réduisent le C=O sans toucher la C=C isolée ; H₂/Pd fait l'inverse. Deux réactifs, deux groupes, deux produits différents.</> } },
+      tache: { type: 'qcm', q: 'Pour obtenir l’hex-5-én-2-ol (alcool, C=C intact), quel réactif faut-il utiliser ?', options: ['NaBH₄ (ou LiAlH₄)', 'H₂ avec catalyseur Pd', 'Aucun des deux réactifs'], bonne: 0, indice: 'Quel réactif réduit le C=O sans toucher à C=C ?', expl: <>Les hydrures (<strong>NaBH₄</strong>) réduisent le C=O sans toucher la C=C isolée ; H₂/Pd fait l'inverse. Deux réactifs, deux groupes, deux produits différents.</> } },
     { titre: 'Le paracétamol', texte: <>Le <strong>4-aminophénol</strong> porte un groupe –OH (phénol) et un groupe –NH₂ (amine). Traité par un équivalent d'anhydride éthanoïque, il donne le paracétamol.</>,
       retenirTitre: 'À RETENIR : LE RÉACTIF CHOISIT LE GROUPE',
       retenir: <>

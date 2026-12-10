@@ -181,20 +181,20 @@ export function Simulation5({ naviguer }) {
         elle redescend par gravité vers les habitations, où les abonnés ouvrent leurs <strong>robinets</strong>. Le réservoir sert de
         <strong> tampon</strong> entre le débit demandé par les abonnés et celui de la pompe. On veut contrôler la hauteur d'eau : un capteur la
         mesure, un régulateur commande la pompe.</>,
-      tache: { type: 'qcm', q: 'Quelle est la grandeur réglée ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe', 'Le débit de puisage'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quelle est la grandeur réglée ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe du château', 'Le débit de puisage des abonnés'], bonne: 0,
         expl: 'C’est la grandeur que l’on veut maintenir : la hauteur d’eau.', indice: "C’est la grandeur que l’on veut maintenir à sa consigne." } },
     { titre: 'La boucle de régulation (2/3)', focus: ['pompe'],
       texte: <>Pour agir sur la hauteur d'eau, le régulateur dispose d'un seul moyen.</>,
-      tache: { type: 'qcm', q: 'Quelle est la grandeur réglante ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe', 'Le débit de puisage'], bonne: 1,
+      tache: { type: 'qcm', q: 'Quelle est la grandeur réglante ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe du château', 'Le débit de puisage des abonnés'], bonne: 1,
         expl: 'Le régulateur agit sur la pompe : c’est son débit qui permet de corriger la hauteur.', indice: "C’est celle sur laquelle agit le régulateur, par l’intermédiaire de l’actionneur, pour corriger l’écart." } },
     { titre: 'La boucle de régulation (3/3)', focus: ['maison'],
       texte: <>Les abonnés ouvrent et ferment leurs robinets quand ils le veulent.</>,
-      tache: { type: 'qcm', q: 'Quelle est la grandeur perturbatrice ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe', 'Le débit de puisage'], bonne: 2,
+      tache: { type: 'qcm', q: 'Quelle est la grandeur perturbatrice ?', options: ['La hauteur d’eau H du réservoir', 'Le débit de la pompe du château', 'Le débit de puisage des abonnés'], bonne: 2,
         expl: 'Le débit de puisage fait varier la hauteur sans que le régulateur le décide.', indice: "Elle n’est pas commandée par le régulateur, mais elle fait varier la grandeur réglée." } },
     { titre: 'La régulation tout-ou-rien', focus: ['pompe'], retenirTitre: 'À retenir : les trois grandeurs d’une boucle', retenir: <FicheBoucle/>,
       texte: <>Le haut du réservoir est à <strong>36 m</strong> du sol, le bas à <strong>30 m</strong>. La pompe est régulée en
         <strong> tout-ou-rien</strong> (TOR) : si l'eau atteint le haut du réservoir, on arrête la pompe ; si elle atteint le bas, on la démarre.</>,
-      tache: { type: 'qcm', q: 'En TOR, quelles valeurs peut prendre la commande de l’actionneur ?', options: ['Deux valeurs : 0 % et 100 %', 'Toutes les valeurs entre 0 % et 100 %'], bonne: 0, indice: "TOR signifie « tout ou rien »." } },
+      tache: { type: 'qcm', q: 'En TOR, quelles valeurs peut prendre la commande de l’actionneur ?', options: ['Seulement deux valeurs : 0 % et 100 %', 'Toutes les valeurs entre 0 % et 100 %'], bonne: 0, indice: "TOR signifie « tout ou rien »." } },
     { titre: 'Régler les seuils', focus: ['reservoir'],
       texte: <>La régulation TOR utilise deux <strong>seuils</strong> de hauteur : le seuil haut (à ne pas dépasser : le haut du réservoir, 36 m) et le
         seuil bas (le fond du réservoir, 30 m). Les courbes et les réglages sont apparus. Au départ, les seuils sont réglés sur 31 et 33 m : le
@@ -234,13 +234,13 @@ export function Simulation5({ naviguer }) {
     { titre: 'Rapprocher les seuils ?', focus: ['reservoir'], retenirTitre: 'À retenir : cycle et taux d’utilisation', retenir: <FicheCycle/>,
       texte: <>Les mesures (nombre de démarrages, durée d'un cycle) sont affichées. Essayez des seuils plus proches, par
         exemple 32 et 34 m, puis revenez à 30 et 36 m.</>,
-      tache: { type: 'qcm', q: 'Si l’on rapproche les seuils…', options: ['la pompe démarre plus souvent, et s’use plus vite', 'la pompe tourne plus longtemps au total', 'le niveau devient instable'], bonne: 0,
+      tache: { type: 'qcm', q: 'Si l’on rapproche les seuils…', options: ['la pompe démarre plus souvent, et s’use plus vite', 'la pompe tourne plus longtemps sur chaque cycle', 'le niveau devient instable et déborde du réservoir'], bonne: 0,
         expl: 'Les cycles sont plus courts, mais le taux d’utilisation reste le même (le volume pompé sur un cycle égale le volume puisé). Le réservoir joue moins bien son rôle de tampon.', indice: "Avec des seuils proches, le niveau passe plus vite d’un seuil à l’autre. Combien de cycles par heure ?" } },
     { titre: 'La régulation proportionnelle', focus: ['pompe'],
       texte: <>Avec une pompe à vitesse variable, on peut faire mieux que tout-ou-rien. En régulation <strong>proportionnelle</strong> (P), la commande de la
         pompe est proportionnelle à l'écart entre la consigne et le niveau : plus le niveau est loin de la consigne, plus la pompe tourne vite. Les réglages
         sont apparus : passez en mode <strong>P</strong>, avec une consigne de 33 m et un gain K<sub>p</sub> = 20 %/m.</>,
-      tache: { type: 'qcm', q: 'Où le niveau se stabilise-t-il ?', options: ['Exactement à la consigne', 'Un peu en dessous de la consigne', 'Il ne se stabilise jamais'], bonne: 1,
+      tache: { type: 'qcm', q: 'Où le niveau se stabilise-t-il ?', options: ['Exactement à la consigne, avec un écart nul', 'Un peu en dessous de la consigne : il reste un écart', 'Il ne se stabilise jamais : il oscille toujours autour'], bonne: 1,
         bloque: !enP ? 'Passez d’abord en régulation P.' : null,
         expl: 'C’est l’écart statique, typique de la régulation proportionnelle.', indice: "Pour que la pompe fournisse un débit non nul, il faut une commande non nulle. Est-ce possible si l’écart est nul ?" } },
     { titre: 'L’écart statique', focus: ['reservoir'],
@@ -252,17 +252,17 @@ export function Simulation5({ naviguer }) {
         pieges: [[sim.Hfin, 'C’est le niveau stabilisé. L’écart statique est la différence entre la consigne et ce niveau.']], indice: "Écart statique = consigne − niveau stabilisé (lu dans les mesures)." } },
     { titre: 'Augmenter le gain', focus: ['reservoir'],
       texte: <>Augmentez K<sub>p</sub>, par exemple à 80 %/m, et observez le niveau.</>,
-      tache: { type: 'qcm', q: 'Quand Kp augmente, l’écart statique…', options: ['diminue', 'augmente', 'ne change pas'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quand Kp augmente, l’écart statique…', options: ['diminue sans s’annuler', 'augmente en proportion', 'ne change pas du tout'], bonne: 0,
         expl: 'Mais il ne s’annule jamais. Et dans un vrai système, avec des retards de mesure, un gain trop fort fait osciller le niveau (essayez le retard en exploration libre).', indice: "Plus le gain est grand, plus la pompe réagit fort à un petit écart." } },
     { titre: 'La régulation proportionnelle-intégrale', focus: ['pompe'], retenirTitre: 'À retenir : la régulation proportionnelle', retenir: <FicheP/>,
       texte: <>Le régulateur <strong>PI</strong> ajoute une action intégrale : tant qu'il reste un écart, la commande continue d'évoluer. Passez en mode <strong>PI</strong>
         (K<sub>p</sub> = 20 %/m). Un réglage supplémentaire est apparu, le temps intégral T<sub>i</sub> : vous pourrez le faire varier ensuite (trop petit, le niveau oscille).</>,
-      tache: { type: 'qcm', q: 'Que devient l’écart statique ?', options: ['Il disparaît : le niveau rejoint la consigne', 'Il double', 'Il ne change pas'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que devient l’écart statique ?', options: ['Il disparaît : le niveau finit par rejoindre la consigne', 'Il double, car l’action intégrale s’ajoute au P', 'Il ne change pas, l’action intégrale n’y fait rien du tout'], bonne: 0,
         bloque: !enPI ? 'Passez d’abord en régulation PI.' : Math.abs(Kp - 20) > 0.5 ? 'Remettez Kp sur 20 %/m.' : null, indice: "L’action intégrale continue d’augmenter la commande tant qu’il reste un écart." } },
     { titre: 'Bilan : quelle régulation choisir ?', focus: [], retenirTitre: 'À retenir : TOR, P, PI et critères de performance', retenir: <FicheComparaison/>,
       texte: <>Le TOR est simple et robuste, mais la pompe fonctionne par cycles. Le P donne une commande progressive, avec un écart statique. Le PI supprime cet écart, mais doit être bien réglé pour ne pas osciller. Explorez
         librement (consommation variable sur la journée, incendie, retard de mesure…) ou relevez le défi.</>,
-      tache: { type: 'qcm', q: 'Pour une pompe qui ne peut être qu’en marche ou à l’arrêt, quelle régulation utiliser ?', options: ['TOR', 'P', 'PI'], bonne: 0,
+      tache: { type: 'qcm', q: 'Pour une pompe qui ne peut être qu’en marche ou à l’arrêt, quelle régulation utiliser ?', options: ['TOR (commande tout ou rien)', 'P (proportionnelle)', 'PI (proportionnelle et intégrale)'], bonne: 0,
         expl: 'Les régulations P et PI demandent un actionneur capable de prendre toutes les valeurs entre 0 et 100 % (pompe à vitesse variable).', indice: "Une pompe à deux états peut-elle recevoir une commande intermédiaire ?" } },
   ];
   const et = ETAPES[Math.min(etape, ETAPES.length - 1)];

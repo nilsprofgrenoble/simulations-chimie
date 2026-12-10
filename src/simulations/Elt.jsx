@@ -74,7 +74,7 @@ export function SimulationElt() {
   const ETAPES = [
     { id: 'idee', titre: 'Forcer une réaction',
       texte: <>Une réaction spontanée évolue toute seule. Dans un <strong>électrolyseur</strong>, on utilise un <strong>générateur</strong> pour imposer une réaction qui <strong>ne se ferait pas spontanément</strong> : c’est une <strong>transformation forcée</strong>. Ici, une solution aqueuse est reliée au générateur par deux électrodes inertes.</>,
-      tache: { type: 'qcm', q: 'Dans un électrolyseur, la transformation chimique est :', options: ['forcée par le générateur', 'spontanée', 'impossible', 'toujours très lente'], bonne: 0,
+      tache: { type: 'qcm', q: 'Dans un électrolyseur, la transformation chimique est :', options: ['forcée par le générateur électrique', 'spontanée, sans apport d’énergie', 'impossible, même avec un générateur', 'toujours très lente, quelle que soit U'], bonne: 0,
         expl: 'Le générateur apporte l’énergie électrique qui force le système à évoluer dans le sens opposé à son sens spontané.', indice: 'Qui impose la réaction : le système tout seul, ou le générateur ?' } },
     { id: 'pole', titre: 'Anode et cathode',
       texte: <>Le générateur impose le sens du courant. Les <strong>électrons</strong> sortent par la borne <strong>+</strong>, passent dans les fils et reviennent par la borne <strong>−</strong>. L’électrode reliée à la borne <strong>+</strong> cède donc des électrons à la solution : on y observe une <strong>oxydation</strong>. Elle s’appelle l’<strong>anode</strong>. L’autre électrode, reliée à <strong>−</strong>, reçoit des électrons : c’est la <strong>cathode</strong>.</>,
@@ -112,7 +112,7 @@ export function SimulationElt() {
         expl: 'U seuil = 1,23 − 0,34 = 0,89 V.', indice: 'L’anode a le potentiel le plus élevé : soustrayez le potentiel de la cathode.' } },
     { id: 'metal', titre: 'Un dépôt de métal',
       texte: <>Dans le sulfate de cuivre, lancez le chronomètre : la cathode se recouvre peu à peu d’un <strong>dépôt orangé</strong> qui s’épaissit avec le temps. On écrit à la cathode Cu²⁺ + 2 e⁻ = Cu et à l’anode 2 H₂O = O₂ + 4 H⁺ + 4 e⁻. Une <strong>électrolyse</strong> peut donc aussi produire un <strong>métal</strong> à la cathode.</>,
-      tache: { type: 'qcm', q: 'Que se forme-t-il à la cathode quand on électrolyse une solution de Cu²⁺ ?', options: ['un dépôt de cuivre solide', 'du dioxygène', 'du dihydrogène', 'des ions Cu²⁺ en plus'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que se forme-t-il à la cathode quand on électrolyse une solution de Cu²⁺ ?', options: ['un dépôt de cuivre métallique', 'un dégagement de dioxygène', 'un dégagement de dihydrogène', 'des ions Cu²⁺ en plus dans l’eau'], bonne: 0,
         expl: 'Les ions Cu²⁺ sont réduits à la cathode : Cu²⁺ + 2 e⁻ = Cu, ce qui forme un dépôt de cuivre.', indice: 'La cathode est le siège d’une réduction : que devient Cu²⁺ qui capte des électrons ?' } },
     { id: 'compare', titre: 'Quelle solution est la plus facile ?',
       retenirTitre: 'À retenir : la tension seuil', retenir: <><SvgSeuilCarte/><ul style={ULS}>

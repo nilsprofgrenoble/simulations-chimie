@@ -141,7 +141,7 @@ export function SimulationOndesPeriode() {
   const ETAPES = [
     { id: 'onde', titre: 'Une onde le long d’une corde', focus: ['scene'], depart: () => setP(P0),
       texte: <>Une source <strong>S</strong>, à gauche, secoue une corde : une <strong>onde</strong> se propage vers la droite. Le <strong style={{ color: ROUGE }}>point rouge M₁</strong> est une marque collée sur la corde. Regardez-le pendant que l’onde passe (vous pouvez mettre en pause). Pour simplifier, l’onde est déjà établie sur toute la corde et ne s’amortit pas.</>,
-      tache: { type: 'qcm', q: 'Pendant que l’onde se propage vers la droite, le point rouge…', options: ['monte et descend sur place, sans avancer avec l’onde', 'avance vers la droite à la même vitesse que l’onde', 'reste immobile : seule la forme de la corde change', 'tourne en cercle autour de sa position de départ'], bonne: 0,
+      tache: { type: 'qcm', q: 'Pendant que l’onde se propage vers la droite, le point rouge…', options: ['monte et descend sur place, sans avancer à droite', 'avance vers la droite à la même vitesse que l’onde', 'reste immobile : seule la forme de la corde change', 'tourne en cercle autour de sa position de départ'], bonne: 0,
         indice: 'Suivez la position horizontale du point rouge : change-t-elle ? Que fait sa hauteur ?',
         expl: 'La corde est secouée de haut en bas : chaque point oscille sur place, perpendiculairement à la corde (onde transversale). C’est la perturbation qui voyage, pas la matière.' } },
     { id: 'periode', titre: 'Dans le temps : la période', focus: ['scene'], depart: () => setP(P0),
@@ -185,7 +185,7 @@ export function SimulationOndesPeriode() {
         expl: 'c = 20 ÷ 0,40 = 50 cm/s : l’onde avance de 50 cm chaque seconde.', indice: <>{FCT}, avec λ en cm et T en s : le résultat est en cm/s.</> } },
     { id: 'chgT', titre: 'Prévoir : changer la période', focus: ['scene'], depart: () => setP(p => ({ ...p, T: 0.4, c: 50, A: 2 })),
       texte: <>La corde ne change pas (même tension) : la célérité de l’onde reste <strong>c = 50{NB}cm/s</strong>. La source, elle, peut changer de rythme : sa période passe de 0,40{NB}s à <strong>T = 0,20{NB}s</strong> (elle oscille deux fois plus souvent, sa fréquence double). Avant de régler quoi que ce soit, faites une prévision.</>,
-      tache: { type: 'qcm', q: 'Avec la même corde et une période T deux fois plus courte, la longueur d’onde λ…', options: ['est divisée par 2 : les crêtes se rapprochent', 'reste la même, car la corde est la même', 'est multipliée par 2 : les crêtes s’écartent', 'dépend de l’amplitude, qu’on ne connaît pas'], bonne: 0,
+      tache: { type: 'qcm', q: 'Avec la même corde et une période T deux fois plus courte, la longueur d’onde λ…', options: ['est divisée par 2 : les crêtes se rapprochent', 'reste la même, car la corde et l’amplitude sont les mêmes', 'est multipliée par 2 : les crêtes s’écartent', 'dépend de l’amplitude, qu’on ne connaît pas'], bonne: 0,
         indice: 'Pendant une période, l’onde avance d’une longueur d’onde. Si la période est deux fois plus courte, l’onde avance-t-elle plus loin ou moins loin ?',
         expl: 'La célérité c ne change pas ; pendant une période deux fois plus courte, l’onde avance deux fois moins loin : λ = c·T est divisée par 2.' } },
     { id: 'lambda2', titre: 'Calculer la nouvelle longueur d’onde', focus: ['scene'], depart: null,

@@ -83,7 +83,7 @@ export function SimulationKsq() {
   const ETAPES = [
     { id: 'dissolution', titre: 'Un sel peu soluble dans l’eau',
       texte: <>On agite du fluorure de calcium solide, CaF₂, dans de l’eau. Un peu de solide se dissout, mais la plus grande partie reste au fond du bécher. Au bout d’un moment, la quantité dissoute ne change plus : le solide et les ions dissous ont atteint un <strong>équilibre</strong>. La solution est dite <strong>saturée</strong>.</>,
-      tache: { type: 'qcm', q: 'Que signifie « solution saturée » ?', options: ['la solution contient exactement autant de solide que d’eau', 'tout le solide est dissous et la solution est très concentrée', 'du solide et ses ions dissous coexistent : on ne peut plus rien dissoudre', 'plus aucun ion n’est dissous : le solide ne se dissout plus du tout'], bonne: 2,
+      tache: { type: 'qcm', q: 'Que signifie « solution saturée » ?', options: ['la solution contient exactement autant de solide que d’eau', 'tout le solide est dissous et la solution est très concentrée', 'du solide et ses ions coexistent : plus rien ne peut se dissoudre', 'plus aucun ion n’est dissous : le solide ne se dissout plus du tout'], bonne: 2,
         expl: 'Dans une solution saturée, du solide est en équilibre avec les ions dissous : le solide continue de se dissoudre et de se reformer au même rythme, donc les quantités ne changent plus. Il y a bien des ions dissous.',
         indice: 'Regardez le bécher : il reste du solide au fond, et pourtant l’eau contient des ions.' } },
     { id: 'equation', titre: 'L’équation de dissolution',
@@ -126,7 +126,7 @@ export function SimulationKsq() {
         expl: `Après mélange : [Sr²⁺] = [CO₃²⁻] = 5,0×10⁻⁴ mol/L ; Qr = 5,0×10⁻⁴ × 5,0×10⁻⁴ = ${sci1(QR_B)}.`, indice: 'Concentration après mélange = concentration de départ × V de la solution, le tout divisé par le volume total (20,0 mL). Puis Qr = [Sr²⁺] × [CO₃²⁻].' } },
     { id: 'dilue', titre: 'Quand il n’y a pas de précipité',
       texte: <>La jauge a tranché pour SrCO₃ : Qr = {sci1(QR_B)} est bien plus grand que Ks = 7×10⁻¹⁰, il y a précipitation. Autre mélange : des ions Ag⁺ et I⁻ très dilués. Après mélange, [Ag⁺] = [I⁻] = 2,0×10⁻⁹{NB}mol/L, donc Qr = {sci1(QR_C)}. Pour AgI, Ks = 1,5×10⁻¹⁶. Cliquez sur « Verser » pour observer.</>,
-      tache: { type: 'qcm', q: 'Que se passe-t-il pour ce mélange ?', options: ['un précipité se forme, car Qr est très petit', 'il n’y a pas de précipité : Qr est inférieur à Ks, la solution n’est pas saturée', 'la solution est saturée, car Qr est très proche de zéro', 'il n’y a pas de précipité, car Qr est supérieur à Ks'], bonne: 1,
+      tache: { type: 'qcm', q: 'Que se passe-t-il pour ce mélange ?', options: ['un précipité se forme, car Qr est très petit : le solide est favorisé', 'pas de précipité : Qr est inférieur à Ks, la solution n’est pas saturée', 'la solution est saturée, car Qr est très proche de zéro (donc minimal)', 'il n’y a pas de précipité, car Qr est supérieur à Ks : tout reste dissous'], bonne: 1,
         expl: `Qr = ${sci1(QR_C)} est inférieur à Ks = 1,5×10⁻¹⁶ : il y a « de la place » pour davantage d’ions dissous. Aucun précipité ne se forme ; s’il y avait du solide, il se dissoudrait.`,
         indice: 'Comparez Qr (4,0×10⁻¹⁸) et Ks (1,5×10⁻¹⁶) : lequel est le plus petit ? Regardez l’exposant.' } },
     { id: 'solu1', titre: 'La solubilité s à partir de Ks',

@@ -78,11 +78,11 @@ export function SimulationDop() {
   const ETAPES = [
     { id: 'disque', titre: 'Un disque, des creux et des plats',
       texte: <>Sur un disque optique, l’information est écrite le long d’une <strong>piste</strong>. Vue de dessus, elle est faite de zones plates et de <strong>creux</strong> (zones sombres). Un <strong>spot laser</strong> parcourt la piste et un détecteur recueille la lumière réfléchie.</>,
-      tache: { type: 'qcm', q: 'Comment l’information est-elle stockée sur la piste ?', options: ['par une succession de creux et de plats', 'par des zones aimantées', 'par des zones de couleurs différentes', 'par un seul creux très long'], bonne: 0,
+      tache: { type: 'qcm', q: 'Comment l’information est-elle stockée sur la piste ?', options: ['par une succession de creux et de plats', 'par des zones aimantées, comme sur un disque dur', 'par des zones de couleurs différentes sur la piste', 'par un seul creux très long qui parcourt le disque'], bonne: 0,
         expl: 'La piste alterne creux et plats : c’est cette alternance, lue grâce à la lumière réfléchie, qui code l’information.', indice: 'Regardez la bande grise de la scène : de quoi est-elle faite ?' } },
     { id: 'faisceaux', titre: 'Deux faisceaux réfléchis',
       texte: <>Le spot est à cheval sur le <strong>bord d’un creux</strong>. Une moitié du faisceau est réfléchie sur le <strong>plat</strong> (en bleu), l’autre moitié au <strong>fond du creux</strong> (en orange). Les deux ondes réfléchies se rejoignent sur le détecteur : à droite, on voit chaque onde et leur <strong>somme</strong>.</>,
-      tache: { type: 'qcm', q: 'Que se passe-t-il au bord d’un creux ?', options: ['les deux moitiés du faisceau interfèrent', 'le faisceau est entièrement absorbé', 'le faisceau change de couleur', 'le faisceau s’arrête'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que se passe-t-il au bord d’un creux ?', options: ['les deux moitiés du faisceau interfèrent', 'le faisceau est entièrement absorbé au fond', 'le faisceau change de couleur en passant', 'le faisceau s’arrête avant le creux'], bonne: 0,
         expl: 'Les deux ondes réfléchies, l’une sur le plat et l’autre au fond du creux, se superposent : elles interfèrent.', indice: 'Combien d’ondes reçoit le détecteur ?' } },
     { id: 'retard', titre: 'Le retard du faisceau du creux',
       texte: <>Le faisceau du creux <strong>descend</strong> au fond du creux (profondeur <strong>p = 100 nm</strong>) puis <strong>remonte</strong> : il parcourt un chemin plus long que celui du plat. Cette <strong>différence de chemin</strong> est notée δ. Sur la scène, l’onde orange est en retard sur l’onde bleue.</>,
@@ -102,7 +102,7 @@ export function SimulationDop() {
         expl: 'Un décalage d’une longueur d’onde ramène l’onde dans la même position : les deux ondes sont en phase et leurs amplitudes s’ajoutent. Le signal est fort.', indice: 'Regardez si les deux ondes montent et descendent en même temps.' } },
     { id: 'destructive', titre: 'Quand les ondes s’opposent',
       texte: <>Maintenant, cherchez avec la poignée la profondeur pour laquelle l’onde orange est <strong>exactement inversée</strong> par rapport à l’onde bleue : quand l’une monte, l’autre descend. Lisez alors δ et λm dans les cases sous la scène.</>,
-      tache: { type: 'qcm', q: 'Quand les ondes sont en opposition, δ est égal à :', options: ['une demi-longueur d’onde : λm / 2', 'une longueur d’onde : λm', 'deux longueurs d’onde : 2 λm', 'zéro'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quand les ondes sont en opposition, δ est égal à :', options: ['une demi-longueur d’onde : λm / 2', 'une longueur d’onde entière : λm', 'deux longueurs d’onde entières : 2 λm', 'zéro, c’est-à-dire aucune différence de chemin'], bonne: 0,
         expl: 'Un décalage d’une demi-longueur d’onde inverse l’onde. Les deux ondes se compensent : l’interférence est destructive et le signal est presque nul.', indice: 'Comparez la valeur de frac(δ|λm) quand les ondes sont inversées.' } },
     { id: 'profondeur', titre: 'Quelle profondeur pour le creux ?',
       retenirTitre: 'À retenir : deux faisceaux qui interfèrent', retenir: <><SvgInterfCarte/><ul style={ULS}>

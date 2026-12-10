@@ -333,7 +333,7 @@ export function SimulationChampForce() {
       texte: <>La Terre attire la Lune, un satellite, une pomme, sans les toucher. Pour décrire cette action à distance, on dit que la Terre (de masse M<sub>T</sub>) crée
         <strong> en chaque point de l’espace</strong> un <strong>champ de gravitation</strong> <Vec>{GRAV}</Vec>. Les flèches grises le représentent en différents points ;
         le petit disque M est un objet que vous pouvez déplacer (glisser ou cliquer).</>,
-      tache: { type: 'qcm', q: 'Le champ de gravitation créé par la Terre est…', options: ['un vecteur défini en chaque point de l’espace : direction, sens et norme', 'une force, qui n’existe que si un objet est présent', 'un nombre, sans direction'], bonne: 0,
+      tache: { type: 'qcm', q: 'Le champ de gravitation créé par la Terre est…', options: ['un vecteur défini en chaque point : direction, sens et norme', 'une force, qui n’existe en un point que si un objet y est placé', 'un nombre, sans direction ni sens, qui ne dépend que de la distance'], bonne: 0,
         expl: 'Le champ existe en chaque point, qu’il y ait un objet ou non : c’est un vecteur (direction, sens, norme). Un objet placé en ce point « ressent » ce champ et subit alors une force.', indice: "Un champ est défini en chaque point de l’espace, qu’un objet y soit présent ou non. Une force, elle, s’exerce sur un objet. Lequel des deux décrit le champ ?" } },
     { id: 'sens', titre: 'Direction et sens du champ', focus: ['scene'],
       texte: <>Observez les flèches grises tout autour de la Terre.</>,
@@ -363,12 +363,12 @@ export function SimulationChampForce() {
       retenir: <FicheGravitation/>,
       texte: <>Une <strong>ligne de champ</strong> est une courbe qui donne, en chaque point, la direction et le sens du champ. Autour de la Terre, ce sont des demi-droites
         qui convergent vers son centre (traits bleus fléchés).</>,
-      tache: { type: 'qcm', q: `En un point, le vecteur ${GRAV} est…`, options: ['tangent à la ligne de champ qui passe par ce point, et orienté dans son sens', 'perpendiculaire à la ligne de champ', 'sans rapport avec les lignes de champ'], bonne: 0,
+      tache: { type: 'qcm', q: `En un point, le vecteur ${GRAV} est…`, options: ['tangent à la ligne de champ en ce point, orienté dans son sens', 'perpendiculaire à la ligne de champ, et orienté vers l’extérieur', 'sans rapport avec les lignes de champ, dessinées au hasard'], bonne: 0,
         expl: 'Le vecteur champ est tangent aux lignes de champ, qui sont orientées dans le sens du champ.', indice: "Une ligne de champ est tracée pour que le champ lui soit lié en chaque point. Quelle est la relation entre le vecteur champ et la ligne de champ qui passe par ce point ?" } },
     { id: 'uniforme', titre: 'Un champ localement uniforme', focus: ['reglages', 'scene', 'uniformite'],
       texte: <>Avec le curseur « Zoom » (ou le bouton), rapprochez-vous de la surface jusqu’à voir une <strong>salle de classe</strong> (une vue de moins de 100 m de haut).
         {' '}<button onClick={zoomerSalle} style={stylePetitBouton(true, '#2563eb')}>Zoomer sur la salle de classe</button><br/>Dans la salle, les flèches semblent identiques. Le cadre « Uniformité » chiffre les écarts entre les vecteurs de la vue.</>,
-      tache: { type: 'qcm', q: `À l’échelle de la salle, les vecteurs ${GRAV}…`, options: ['ont la même direction, le même sens et la même norme : le champ est uniforme', 'pointent dans des directions très différentes', 'sont nuls'], bonne: 0,
+      tache: { type: 'qcm', q: `À l’échelle de la salle, les vecteurs ${GRAV}…`, options: ['identiques en direction, sens et norme : le champ est uniforme', 'pointent dans des directions très différentes selon la position', 'sont nuls, car la salle est trop petite pour sentir la Terre'], bonne: 0,
         expl: 'Sur quelques mètres, les écarts sont infimes (environ 10⁻⁴ % pour la norme, moins de 10⁻⁴ ° pour la direction) : on dit que le champ de pesanteur est localement uniforme. À l’échelle de la Terre, il ne l’est pas du tout.', indice: "À l’échelle d’une salle, la distance au centre de la Terre change-t-elle de façon notable ? Que deviennent alors la direction, le sens et la norme du champ ?" } },
     { id: 'g', titre: 'L’intensité de la pesanteur', focus: ['mesures'],
       texte: <>Près du sol, le champ de gravitation terrestre est appelé <strong>champ de pesanteur</strong> <Vec>g</Vec>. Lisez sa norme g au niveau de la salle.</>,
@@ -395,12 +395,12 @@ export function SimulationChampForce() {
     { id: 'centrifuge', titre: 'Le champ d’une charge positive', focus: ['reglages', 'scene'],
       texte: <>De même, un corps de charge Q crée en chaque point un <strong>champ électrostatique</strong> <Vec>E</Vec>. Choisissez la source « Charge Q {'>'} 0 » (ou le bouton), puis observez les flèches et les lignes de champ.
         {' '}<button onClick={choisirPlus} style={stylePetitBouton(true, '#2563eb')}>Choisir Q &gt; 0</button></>,
-      tache: { type: 'qcm', q: 'Le champ créé par une charge Q > 0 est…', options: ['centrifuge : il part de la charge vers l’extérieur', 'centripète : dirigé vers la charge', 'nul en dehors de la boule'], bonne: 0,
+      tache: { type: 'qcm', q: 'Le champ créé par une charge Q > 0 est…', options: ['centrifuge : il part de la charge vers l’extérieur', 'centripète : dirigé de l’extérieur vers la charge', 'nul en dehors de la boule, car la charge y reste confinée'], bonne: 0,
         expl: 'Une charge positive crée un champ centrifuge : les lignes de champ partent de la charge.', indice: "Le champ indique la force subie par une charge test positive. Une charge positive attire-t-elle ou repousse-t-elle une charge test positive ?" } },
     { id: 'centripete', titre: 'Le champ d’une charge négative', focus: ['reglages', 'scene'],
       texte: <>Choisissez maintenant la source « Charge Q {'<'} 0 » (ou le bouton).
         {' '}<button onClick={choisirMoins} style={stylePetitBouton(true, '#2563eb')}>Choisir Q &lt; 0</button><br/>Comparez avec le cas précédent. Changez aussi le signe de la charge test q : le champ change-t-il ?</>,
-      tache: { type: 'qcm', q: 'Le champ créé par une charge Q < 0…', options: ['est centripète (dirigé vers la charge), quel que soit le signe de q', 'est centrifuge', 'change de sens selon le signe de la charge q placée en M'], bonne: 0,
+      tache: { type: 'qcm', q: 'Le champ créé par une charge Q < 0…', options: ['est centripète, quel que soit le signe de la charge q', 'est centrifuge : il part de la charge vers l’extérieur', 'change de sens selon le signe de la charge q placée en M'], bonne: 0,
         expl: 'Les lignes de champ arrivent sur une charge négative. Le champ ne dépend que de la source Q et du point M, pas de la charge q placée en M.', indice: "Le champ indique la force subie par une charge test positive. Une charge négative attire-t-elle ou repousse-t-elle une charge test positive ?" } },
     { id: 'calculE', titre: 'La norme de E', focus: ['reglages', 'scene', 'calcul'],
       retenirTitre: 'À RETENIR : LES CHAMPS ET LEURS LIGNES',
