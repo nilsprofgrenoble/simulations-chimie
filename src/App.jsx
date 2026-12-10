@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { premiereSeanceDemandee } from "./simulations/directEtapes";
 import { IconeFichier } from "./IconeFichier";
 import { resteDuNiveau } from "./couverture";
@@ -9,7 +9,6 @@ import { LogoPaillasse } from "./Logo";
 import { ongletDocument, lireCopie } from "./ouvertureFenetre";
 import { ouvrirSignalement } from "./signalement";
 import { ToastRecompense } from "./ToastRecompense";
-import { BandeauDirect } from "./simulations/BandeauDirect";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
 import { NoterEvenement } from "./simulations/DefisProf";
 import { chapitresDuNiveau, confierNavigation, SIMS_HORS_MENU, titreChapitre } from "./chapitres";
@@ -34,6 +33,12 @@ import { aAdressePropre, cheminSimulation, idDepuisChemin, simDeLUrl } from "./s
 import { referencementSimulation, ADRESSE_SITE, TITRE_ACCUEIL, DESCRIPTION_ACCUEIL } from "./referencement";
 import { paresseux, EnChargement } from "./chargement";
 import { chargerPlotly, SIMS_PLOTLY } from "./bibliotheques";
+// Bandeau des questions en direct : utile seulement à un élève connecté ; chargé à part (il entraîne les banques d'exercices)
+const BandeauDirectCharge = paresseux(() => import("./simulations/BandeauDirect"), "BandeauDirect");
+function BandeauDirect({ naviguer }) {
+  const sess = useSession();
+  return estEleve(sess) ? <Suspense fallback={null}><BandeauDirectCharge naviguer={naviguer} /></Suspense> : null;
+}
 const SimulationAptitude = paresseux(() => import("./simulations/Aptitude"), "SimulationAptitude");
 const Simulation1 = paresseux(() => import("./simulations/Avancement"), "Simulation1");
 const SimulationDosageEtalonnage = paresseux(() => import("./simulations/DosageEtalonnage"), "SimulationDosageEtalonnage");
