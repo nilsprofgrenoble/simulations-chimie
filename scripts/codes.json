@@ -4038,5 +4038,14 @@
  "77:plausible:ali1-val-gain": "VAL990",
  "77:plausible:ali1-val-sortie": "VAL991",
  "77:plausible:ali1-val-pas": "VAL992",
- "36:ali1-calcul": "REA351"
+ "36:ali1-calcul": "REA351",
+ "34:vsp1-sapp-ammoniac.0": "SAPP991",
+ "34:vsp1-sapp-ammoniac.1": "SAPP992",
+ "37:prevoir:vsp1-ana-ocs": "ANA1708",
+ "37:prevoir:vsp1-ana-hexanol": "ANA1709",
+ "37:prevoir:vsp1-ana-pcl3": "ANA1710",
+ "77:plausible:vsp1-val-doublets": "VAL993",
+ "77:plausible:vsp1-val-of2": "VAL994",
+ "77:plausible:vsp1-val-dodecane": "VAL995",
+ "36:vsp1-calcul": "REA352"
 }

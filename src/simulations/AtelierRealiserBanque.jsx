@@ -2744,9 +2744,32 @@ function genAb1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
+// Sim 421 (1STL PCM) : doublets d'un schéma de Lewis, différence d'électronégativité, rapport d'énergies covalente et liaison hydrogène
+function genVsp1Calcul() {
+  const mol = tire([['CH₂Cl₂', 'dichlorométhane', 20], ['NF₃', 'trifluorure d’azote', 26], ['OF₂', 'difluorure d’oxygène', 20], ['CS₂', 'disulfure de carbone', 16], ['CH₂O', 'méthanal', 12], ['CHCl₃', 'trichlorométhane', 26], ['C₂H₆', 'éthane', 14]]);
+  const [f, nom, ne] = mol, nd = ne / 2;
+  const chi = { H: 2.2, C: 2.5, N: 3.0, O: 3.5, F: 4.0, S: 2.6, Cl: 3.0 };
+  const [a, bb] = tire([['C', 'O'], ['N', 'H'], ['O', 'H'], ['C', 'Cl'], ['C', 'F'], ['S', 'H'], ['N', 'F'], ['C', 'N']]), d = Math.round(Math.abs(chi[a] - chi[bb]) * 10) / 10;
+  const [lien, Ec] = tire([['C–H', 415], ['O–H', 463], ['N–H', 391], ['C–C', 348]]), Eh = tire([15, 18, 20, 22, 25]), r = Ec / Eh;
+  const intro = <>Électronégativités du cours : H 2,2 ; C 2,5 ; N 3,0 ; O 3,5 ; F 4,0 ; S 2,6 ; Cl 3,0. Électrons de valence : H 1 ; C 4 ; N 5 ; O 6 ; F 7 ; S 6 ; Cl 7.</>;
+  const q1 = { id: 'v0', type: 'num', q: <>Combien de <b>doublets</b> compte le schéma de Lewis du {nom} {f} ?</>, unite: 'doublets', vrai: nd, tolRel: 0.001, csMin: 1,
+    aide: <>Nombre de doublets = <Frac haut={<>nombre total d’électrons de valence</>} bas={<>2</>} />.</>,
+    pieges: [[ne, 'C’est le nombre d’électrons de valence : divisez par 2.'], [nd - 1, 'Recomptez les électrons de valence de chaque atome.']],
+    expl: <>{ne} électrons de valence, soit <b>{nd} doublets</b>.</> };
+  const q2 = { id: 'v1', type: 'num', q: <>Que vaut la <b>différence d’électronégativité Δχ</b> de la liaison {a}–{bb} ?</>, unite: '', vrai: d, tolRel: 0.02, csMin: 1,
+    aide: <>Δχ = plus grande électronégativité − plus petite.</>,
+    pieges: [[chi[a] + chi[bb], 'On fait une différence, pas une somme.']],
+    expl: <>Δχ = {FM.nbf(Math.max(chi[a], chi[bb]), 1)} − {FM.nbf(Math.min(chi[a], chi[bb]), 1)} = <b>{FM.nbf(d, 1)}</b> : liaison {d > 0.4 ? 'polarisée' : 'non polarisée (Δχ ≤ 0,4)'}.</> };
+  const q3 = { id: 'v2', type: 'num', q: <>Une liaison covalente {lien} a une énergie de {Ec}{NB}kJ/mol, une liaison hydrogène environ {Eh}{NB}kJ/mol. <b>Combien de fois</b> la liaison covalente est-elle plus forte ?</>, unite: 'fois', vrai: r, tolRel: 0.03, csMin: 2,
+    aide: <>Rapport = <Frac haut={<>E(covalente)</>} bas={<>E(liaison hydrogène)</>} />.</>,
+    pieges: [[Ec - Eh, 'On compare par un rapport, pas par une différence.'], [Eh / Ec, 'Le rapport est renversé.']],
+    expl: <>Rapport = <Frac haut={<>{Ec}</>} bas={<>{Eh}</>} /> ≈ <b>{FM.nbf(r, 0)}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Doublets = frac(électrons de valence|2).', 'Liaison polarisée si Δχ > 0,4.', 'Une liaison covalente (quelques centaines de kJ/mol) est 10 à 30 fois plus forte qu’une liaison hydrogène.'] };
+}
 // Sim 420 (1STL PCM) : quantité de matière d'un solide impur, concentration c = n / V, volume de solution mère d'une dilution
 function genSol1Calcul() {
-  const cas = tire([['sulfate de cuivre pentahydraté', 'CuSO₄·5H₂O', 249.7], ['chlorure de sodium', 'NaCl', 58.5], ['sulfate de sodium', 'Na₂SO₄', 142.1], ['chlorure de potassium', 'KCl', 74.6]]);
+  const cas = tire([['nitrate de potassium', 'KNO₃', 101.1], ['sulfate de magnésium', 'MgSO₄', 120.4], ['sulfate de sodium', 'Na₂SO₄', 142.1], ['chlorure de potassium', 'KCl', 74.6]]);
   const [nom, f, Mm] = cas, m = tire([1.20, 2.50, 3.75, 4.80, 6.40]), p = tire([0.95, 0.97, 0.98, 0.99]), V = tire([100, 200, 250, 500]);
   const n = m * p / Mm, c = n / (V / 1000), F = tire([5, 10, 20, 25]), Vf = tire([50, 100, 250].filter(x => x / F >= 2 && Number.isInteger(x / F))), Vm = Vf / F;
   const sc = v => { const e = Math.floor(Math.log10(v)), mm = v / 10 ** e; return e === 0 ? FM.nbf(v, 2) : <>{FM.nbf(mm, 2)} × 10<sup>{e}</sup></>; };
@@ -9051,6 +9074,7 @@ const FAMILLES_BRUTES = [
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
+  { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
   { id: 'lent1-calcul', groupe: 'Formules', titre: 'Lentille mince : position, grandissement et focale par Bessel (première STL)', gen: genLent1Calcul, domaine: 'Lentille mince et focométrie' },

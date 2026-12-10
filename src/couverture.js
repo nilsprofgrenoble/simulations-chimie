@@ -168,8 +168,8 @@ export const COUVERTURE = [
   // Les simulations d'autres niveaux ne sont jamais comptées : chaque partie attend une simulation propre à la 1STL.
   { id: '1STL-PCM', niveau: '1STL', label: 'PCM', parties: [
     { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'partiel', chap: 'stl1-mesure-incertitudes', reste: 'comparer deux méthodes de mesure à l’aide d’histogrammes' },
-    { th: 'Constitution de la matière', t: 'Schéma de Lewis, géométrie VSEPR et formes mésomères', e: 'avenir' },
-    { th: 'Constitution de la matière', t: 'Électronégativité, polarité, liaisons intermoléculaires et températures de changement d’état', e: 'avenir' },
+    { th: 'Constitution de la matière', t: 'Schéma de Lewis, géométrie VSEPR et formes mésomères', e: 'ok', chap: 'stl1-pcm-structure' },
+    { th: 'Constitution de la matière', t: 'Électronégativité, polarité, liaisons intermoléculaires et températures de changement d’état', e: 'ok', chap: 'stl1-pcm-structure' },
     { th: 'Constitution de la matière', t: 'Molécules organiques : formules, groupes caractéristiques, isomérie, Cram, nomenclature', e: 'avenir' },
     { th: 'Constitution de la matière', t: 'Carbone asymétrique et énantiomérie', e: 'avenir' },
     { th: 'Constitution de la matière', t: 'Masse molaire, quantité de matière, concentration et dilution', e: 'ok', chap: 'stl1-pcm-solutions' },
