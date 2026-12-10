@@ -147,7 +147,11 @@ function construireFig(doc, el, f) {
     const o = doc.createElement('button'); o.type = 'button'; o.className = 'tx-fig-src'; o.setAttribute('data-src-doc', f.src.d); o.setAttribute('data-src-outil', f.src.o);
     o.textContent = 'Ouvrir le tableur d’origine'; el.appendChild(o);
   }
-  const c = doc.createElement('button'); c.type = 'button'; c.className = 'tx-fig-cote' + (f.fl ? ' tx-on' : ''); c.setAttribute('aria-label', 'Placer à côté du texte'); c.title = f.fl === 'g' ? 'À gauche du texte : cliquer pour la mettre à droite' : f.fl === 'd' ? 'À droite du texte : cliquer pour revenir en pleine ligne' : 'Placer à côté du texte (à gauche, puis à droite, puis pleine ligne). Deux figures côte à côte : placez-les toutes les deux à gauche.'; c.textContent = f.fl === 'g' ? '◧' : f.fl === 'd' ? '◨' : '▭'; el.appendChild(c);
+  const c = doc.createElement('button'); c.type = 'button'; c.className = 'tx-fig-cote' + (f.fl ? ' tx-on' : '');
+  const libCote = f.fl === 'g' ? '◨ Mettre à droite' : f.fl === 'd' ? '▭ Pleine ligne' : '◧ Texte à côté';   // le bouton dit ce qu'il va faire
+  c.setAttribute('aria-label', libCote.slice(2)); c.textContent = libCote;
+  c.title = f.fl === 'g' ? 'Figure à gauche du texte : cliquer pour la mettre à droite' : f.fl === 'd' ? 'Figure à droite du texte : cliquer pour la remettre sur toute la ligne' : 'Mettre la figure à gauche et écrire à côté d’elle (cliquer encore : à droite, puis pleine ligne). Deux figures côte à côte : placez-les toutes les deux à gauche.';
+  el.appendChild(c);
   const x = doc.createElement('button'); x.type = 'button'; x.className = 'tx-fig-sup'; x.setAttribute('aria-label', 'Supprimer cette figure'); x.title = 'Supprimer cette figure'; x.textContent = '✕'; el.appendChild(x);
 }
 const BALISES_BLOC = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'LI', 'BLOCKQUOTE', 'PRE']);
