@@ -266,7 +266,7 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
     if (ancien && ancien.k === 'tab' && f.k === 'tab') {
       const nc = r => Math.max(1, ...(r || []).map(x => x.length)), meme = nc(ancien.rows) === nc(f.rows);
       if (ancien.fs) pres.fs = ancien.fs; if (ancien.bo) pres.bo = ancien.bo;
-      if (meme) { if (ancien.w) pres.w = ancien.w; if (ancien.ca) pres.ca = ancien.ca; if (ancien.st) pres.st = ancien.st; }
+      if (meme) { if (ancien.w) pres.w = ancien.w; if (ancien.ca) pres.ca = ancien.ca; if (ancien.st) pres.st = ancien.st; if (ancien.mg && ancien.rows.length === f.rows.length) pres.mg = ancien.mg; }   // cases fusionnées : gardées si la forme du tableau est la même
     }
     const n = figSure({ ...f, ...pres, leg: ancien?.leg || '', src: { ...ancien.src, e: v.e, t: Date.now() } });
     if (n) setEtat(doc => CR.majFigure(doc, bid, n));
