@@ -2745,8 +2745,30 @@ function genAb1Calcul() {
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
 // Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
+function genDis1Calcul() {
+  const sel = tire([['chlorure de calcium', 'CaCl₂', 111.0, 'Cl⁻', 'chlorure', 2, 'CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq)', 745], ['sulfate de sodium', 'Na₂SO₄', 142.0, 'Na⁺', 'sodium', 2, 'Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq)', 195],
+    ['sulfate de potassium', 'K₂SO₄', 174.3, 'K⁺', 'potassium', 2, 'K₂SO₄(s) → 2 K⁺(aq) + SO₄²⁻(aq)', 111], ['chlorure de magnésium', 'MgCl₂', 95.2, 'Cl⁻', 'chlorure', 2, 'MgCl₂(s) → Mg²⁺(aq) + 2 Cl⁻(aq)', 543]]);
+  const [nom, f, M, ion, nIon, k, eq, s] = sel, V = tire([100, 250, 500]), n = tire([0.005, 0.010, 0.020, 0.025]), m = Math.round(n * M * 100) / 100;
+  const c = m / M / (V / 1000), mMax = s * V / 1000;
+  const intro = <>On dissout totalement <b>{FM.nbf(m, 2)}{NB}g</b> de {nom} {f} (masse molaire {FM.nbf(M, 1)}{NB}g/mol) dans de l’eau et on complète à <b>{V},0{NB}mL</b>. Équation de dissolution : <b style={{ whiteSpace: 'nowrap' }}>{eq}</b>. À 20{NB}°C, la solubilité de ce sel vaut {s}{NB}g/L.</>;
+  const q1 = { id: 'd0', type: 'num', q: <>Quelle est la <b>concentration en soluté apporté</b> c, en mol/L ?</>, unite: 'mol/L', vrai: c, tolRel: 0.02, csMin: 2,
+    aide: <>c = <Frac haut="m" bas="M × V" />, avec V en litres.</>,
+    pieges: [[c / 1000, 'Le volume doit être en litres.'], [m / M, 'C’est la quantité de matière : divisez encore par le volume.']],
+    expl: <>c = <Frac haut={FM.nbf(m, 2)} bas={<>{FM.nbf(M, 1)} × {FM.nbf(V / 1000, 3)}</>} /> = <b>{FM.nbf(c, 3)}{NB}mol/L</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Quelle est la concentration en <b>ions {nIon} {ion}</b>, en mol/L ?</>, unite: 'mol/L', vrai: k * c, tolRel: 0.02, csMin: 2,
+    aide: <>Lisez le coefficient de l’ion {ion} dans l’équation de dissolution.</>,
+    pieges: k > 1 ? [[c, `Chaque ${f} libère ${k} ions ${ion}.`], [c / k, 'On multiplie par le coefficient, on ne divise pas.']] : [[2 * c, `Chaque ${f} ne libère qu’un ion ${ion}.`]],
+    expl: <>[{ion}] = {k > 1 ? `${k} × c` : 'c'} = <b>{FM.nbf(k * c, 3)}{NB}mol/L</b>.</> };
+  const q3 = { id: 'd2', type: 'num', q: <>Quelle masse maximale de {nom} pourrait-on dissoudre à 20{NB}°C dans ce même volume, en g ?</>, unite: 'g', vrai: mMax, tolRel: 0.02, csMin: 2,
+    aide: <>m<sub>max</sub> = s × V, avec s en g/L et V en litres.</>,
+    pieges: [[s * V, 'Le volume doit être en litres.'], [s, 'La solubilité est donnée pour 1 L : ramenez-la au volume de la solution.']],
+    expl: <>m<sub>max</sub> = {s} × {FM.nbf(V / 1000, 3)} = <b>{FM.nbf(mMax, 1)}{NB}g</b> : avec {FM.nbf(m, 2)}{NB}g, on est loin de la saturation.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['c = m divisée par (M × V), V en litres.', 'Concentration d’un ion : coefficient de l’équation × c.', 'Masse maximale dissoute = solubilité × volume.'] };
+}
+
 function genOrg1Calcul() {
-  const mol = tire([['CH₃–CH₂–CH₂–CH₂–CHO', 'pentanal', 5, 10, 1, 0], ['CH₃–CO–CH₂–CH₂–CH₂–CH₃', 'hexan-2-one', 6, 12, 1, 0], ['CH₃–CH(CH₃)–CH₂–COOH', 'acide 3-méthylbutanoïque', 5, 10, 2, 0], ['CH₃–CH₂–CH₂–NH₂', 'propan-1-amine', 3, 9, 0, 1], ['HOCH₂–CH(NH₂)–COOH', 'sérine', 3, 7, 3, 1]]);
+  const mol = tire([['CH₃–CH₂–CH₂–CH₂–CHO', 'pentanal', 5, 10, 1, 0], ['CH₃–CO–CH₂–CH₂–CH₂–CH₃', 'hexan-2-one', 6, 12, 1, 0], ['CH₃–CH(CH₃)–CH₂–COOH', 'acide 3-méthylbutanoïque', 5, 10, 2, 0], ['CH₃–CH₂–CH₂–CH₂–CH₂–NH₂', 'pentan-1-amine', 5, 13, 0, 1], ['HOCH₂–CH(NH₂)–COOH', 'sérine', 3, 7, 3, 1]]);
   const [sd, nom, nC, nH, nO, nN] = mol, M = nC * 12.0 + nH * 1.0 + nO * 16.0 + nN * 14.0;
   const intro = <>On étudie le {nom}, de formule semi-développée <b style={{ whiteSpace: 'nowrap' }}>{sd}</b>. Masses molaires : C 12,0 ; H 1,0 ; N 14,0 ; O 16,0 g/mol.</>;
   const q1 = { id: 'o0', type: 'num', q: <>Combien d’<b>atomes de carbone</b> compte la molécule ?</>, unite: 'atomes', vrai: nC, tolRel: 0.001, csMin: 1,
@@ -9121,6 +9143,7 @@ const FAMILLES_BRUTES = [
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
+  { id: 'dis1-calcul', groupe: 'Formules', titre: 'Dissolution d’un sel : concentrations et solubilité (première STL)', gen: genDis1Calcul, domaine: 'Solvants, dissolution et solubilité' },
   { id: 'org1-calcul', groupe: 'Formules', titre: 'Formule brute et masse molaire d’une molécule organique (première STL)', gen: genOrg1Calcul, domaine: 'Molécules organiques : formules, isomérie, énantiomérie' },
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },

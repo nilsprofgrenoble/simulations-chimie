@@ -4068,5 +4068,14 @@
  "77:plausible:org1-val-butanal": "VAL999",
  "77:plausible:org1-val-nom": "VAL1000",
  "77:plausible:org1-val-carvone": "VAL1001",
- "36:org1-calcul": "REA354"
+ "36:org1-calcul": "REA354",
+ "34:dis1-sapp-engrais.0": "SAPP999",
+ "34:dis1-sapp-engrais.1": "SAPP1000",
+ "37:prevoir:dis1-ana-graisse": "ANA1718",
+ "37:prevoir:dis1-ana-refroidir": "ANA1719",
+ "37:prevoir:dis1-ana-amine": "ANA1720",
+ "77:plausible:dis1-val-chlorure": "VAL1002",
+ "77:plausible:dis1-val-nitrate": "VAL1003",
+ "77:plausible:dis1-val-sulfate": "VAL1004",
+ "36:dis1-calcul": "REA355"
 }

@@ -173,7 +173,7 @@ export const COUVERTURE = [
     { th: 'Constitution de la matière', t: 'Molécules organiques : formules, groupes caractéristiques, isomérie, Cram, nomenclature', e: 'ok', chap: 'stl1-pcm-structure' },
     { th: 'Constitution de la matière', t: 'Carbone asymétrique et énantiomérie', e: 'ok', chap: 'stl1-pcm-structure' },
     { th: 'Constitution de la matière', t: 'Masse molaire, quantité de matière, concentration et dilution', e: 'ok', chap: 'stl1-pcm-solutions' },
-    { th: 'Constitution de la matière', t: 'Solvants, dissolution et solubilité : influence du pH et de la température', e: 'avenir' },
+    { th: 'Constitution de la matière', t: 'Solvants, dissolution et solubilité : influence du pH et de la température', e: 'ok', chap: 'stl1-pcm-solutions' },
     { th: 'Transformation de la matière', t: 'Réactions acido-basiques : couples, pH, Ke, pKa, prédominance, solutions tampons', e: 'ok', chap: 'stl1-pcm-acides-bases' },
     { th: 'Transformation de la matière', t: 'Cinétique : vitesses, temps de demi-réaction, facteurs cinétiques, catalyse', e: 'avenir' },
     { th: MVT, t: 'Mouvements : référentiel, vitesse, accélération, méthode d’Euler', e: 'avenir' },
