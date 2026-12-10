@@ -6,6 +6,9 @@
 //  Moteur : montageExo.js (accroches, vérification par règles) ; affichage : MontageExo.jsx. Pas de montage tout fait ici.
 //  Règle : chaque règle a trois messages de plus en plus précis (une question, ce qui manque, où le mettre).
 // ════════════════════════════════════════════════════════════════════════════
+import { NOMS, TAILLES, TUYAUX } from './montageExo.js';
+import { VERRERIE } from './texteDessin.js';
+
 const V = (t, e) => [t, true, e];
 const F = (t, e) => [t, false, e];
 const R = (id, test, msgs, cibles) => ({ id, test, msgs, cibles });
@@ -1548,5 +1551,128 @@ const btsColonne = {
   }),
 };
 
+// ════════════ intrus supplémentaires (retour de Nils, 10 déc. 2026 : « pas assez de verrerie inutile, ça oriente beaucoup ») ════════════
+//  Pour chaque étape de montage : pièces plausibles mais fausses dans la situation, chacune avec sa règle (trois messages).
+//  Elles sont insérées à une place fixe mais mélangée dans la réserve (pas toutes à la fin, sinon elles se repèrent).
+const RX = (v, q, pourquoi, quoi) => [v, {}, [q, pourquoi, quoi]];
+const INTRUS_EN_PLUS = {
+  'syn2gt-schema-montage/m': [
+    RX('erlenmeyer', 'Quel récipient épouse le creux du chauffe-ballon ?', 'L’erlenmeyer, à fond plat, ne se chauffe pas dans un chauffe-ballon : on utilise un ballon à fond rond.', 'Retirez l’erlenmeyer.'),
+    RX('coude', 'Veut-on recueillir un liquide hors du ballon ?', 'Non : au reflux, les vapeurs retombent dans le ballon. La tête de distillation servirait à distiller.', 'Retirez la tête de distillation.')],
+  'dsimple-montage/m': [
+    RX('refrigerantBoules', 'Incliné, un réfrigérant à boules laisse-t-il bien s’écouler le distillat ?', 'Le réfrigérant à boules s’utilise vertical, pour un reflux : incliné, le liquide stagne dans les boules. Pour distiller, on prend le réfrigérant droit.', 'Retirez le réfrigérant à boules.'),
+    RX('ampouleCoulee', 'Ajoute-t-on un réactif pendant la distillation ?', 'Non : on ne fait que séparer. L’ampoule de coulée ne sert pas.', 'Retirez l’ampoule de coulée.'),
+    RX('bunsen', 'Le cyclohexane est inflammable : peut-on chauffer avec une flamme ?', 'Le bec Bunsen est à proscrire près de vapeurs inflammables.', 'Retirez le bec Bunsen.')],
+  'dist-montage-fractionnee/m': [
+    RX('refrigerantBoules', 'Incliné, un réfrigérant à boules laisse-t-il bien s’écouler le distillat ?', 'Le réfrigérant à boules s’utilise vertical, pour un reflux : incliné, le liquide stagne dans les boules.', 'Retirez le réfrigérant à boules.'),
+    RX('bunsen', 'L’hexane et le cyclohexane sont inflammables : peut-on chauffer avec une flamme ?', 'Le bec Bunsen est à proscrire près de vapeurs inflammables.', 'Retirez le bec Bunsen.'),
+    RX('bouchon', 'Un montage chauffé peut-il être fermé ?', 'Pas de bouchon : fermé, le montage verrait sa pression augmenter et la verrerie pourrait éclater.', 'Retirez le bouchon.')],
+  'stlsyn-montage-coulee/m': [
+    RX('coude', 'Veut-on recueillir un liquide hors du ballon ?', 'Non : on chauffe à reflux, les vapeurs retombent dans le ballon. La tête de distillation ne sert pas.', 'Retirez la tête de distillation.'),
+    RX('erlenmeyer', 'Recueille-t-on un liquide hors du montage ?', 'Rien ne sort du montage pendant la synthèse : l’erlenmeyer ne sert pas.', 'Retirez l’erlenmeyer.')],
+  'est-montage-deanstark/m': [
+    RX('vigreux', 'A-t-on deux liquides miscibles à séparer par distillation fractionnée ?', 'Non : l’eau se sépare du cyclohexane par décantation, dans le tube gradué. La colonne de Vigreux ne sert pas.', 'Retirez la colonne de Vigreux.'),
+    RX('ampoule', 'Où l’eau se sépare-t-elle du cyclohexane ?', 'Dans le tube gradué de l’appareil de Dean-Stark, pendant le chauffage : l’ampoule à décanter ne sert pas ici.', 'Retirez l’ampoule à décanter.')],
+  'extrsolv-montage-ampoule/m': [
+    RX('fioleVide', 'Doit-on aspirer le liquide à travers un filtre ?', 'La fiole à vide sert à la filtration sous vide ; ici, on soutire une phase par simple écoulement.', 'Retirez la fiole à vide.')],
+  'recrist-montage-filtration/m': [
+    RX('chauffeBallon', 'Filtre-t-on la solution chaude ou froide ?', 'Froide : l’acide benzoïque a cristallisé dans l’eau glacée. On ne chauffe pas pendant la filtration.', 'Retirez le chauffe-ballon.'),
+    RX('ampoule', 'Sépare-t-on deux liquides non miscibles ?', 'Non : on sépare un solide (les cristaux) d’un liquide. L’ampoule à décanter ne sert pas.', 'Retirez l’ampoule à décanter.')],
+  'dist-montage-hydro/m': [
+    RX('refrigerantBoules', 'Incliné, un réfrigérant à boules laisse-t-il bien s’écouler le distillat ?', 'Le réfrigérant à boules s’utilise vertical, pour un reflux : pour distiller, on prend le réfrigérant droit.', 'Retirez le réfrigérant à boules.'),
+    RX('ampoule', 'La séparation de l’huile et de l’eau se fait-elle pendant la distillation ?', 'Non : on décante le distillat plus tard. L’ampoule à décanter ne fait pas partie du montage d’hydrodistillation.', 'Retirez l’ampoule à décanter.'),
+    RX('bouchon', 'Un montage chauffé peut-il être fermé ?', 'Pas de bouchon : fermé, le montage verrait sa pression augmenter et la verrerie pourrait éclater.', 'Retirez le bouchon.')],
+  'ab-montage-titrage/m': [
+    RX('ampouleCoulee', 'L’ampoule de coulée permet-elle de lire un volume versé au dixième de millilitre ?', 'Non : pour un titrage, on verse la solution titrante avec une burette graduée.', 'Retirez l’ampoule de coulée.'),
+    RX('electrode', 'Dans un titrage colorimétrique, qu’est-ce qui repère l’équivalence ?', 'C’est le changement de couleur de l’indicateur : l’électrode de pH ne sert pas ici.', 'Retirez l’électrode de pH.')],
+  'titph-montage/m': [
+    RX('ampouleCoulee', 'L’ampoule de coulée permet-elle de lire un volume versé au dixième de millilitre ?', 'Non : pour un titrage, on verse la solution titrante avec une burette graduée.', 'Retirez l’ampoule de coulée.'),
+    RX('cellule', 'Mesure-t-on le pH ou la conductance ?', 'Le pH : on utilise l’électrode de pH. La cellule conductimétrique sert à un titrage conductimétrique.', 'Retirez la cellule conductimétrique.')],
+  'ccm2gt-montage-cuve/m': [
+    RX('erlenmeyer', 'Dans quoi la plaque est-elle placée pour l’élution ?', 'Dans une cuve à chromatographie fermée, pas dans un erlenmeyer.', 'Retirez l’erlenmeyer.')],
+  'dil2gt-montage-verrerie/prel': [
+    RX('burette', 'Avec quoi prélève-t-on 10,0 mL de solution mère avec précision ?', 'Avec la pipette jaugée, munie de sa propipette : la burette sert à verser goutte à goutte pendant un titrage.', 'Retirez la burette.')],
+  'dil2gt-montage-verrerie/fiole': [
+    RX('erlenmeyer', 'Dans quel récipient obtient-on un volume total de 100,0 mL précis ?', 'Dans la fiole jaugée : l’erlenmeyer n’a pas de trait de jauge.', 'Retirez l’erlenmeyer.')],
+  'cet-montage-cellule/m': [
+    RX('phmetre', 'Mesure-t-on le pH ou la conductance ?', 'La conductance : la cellule se branche sur le conductimètre. Le pH-mètre ne sert pas.', 'Retirez le pH-mètre.'),
+    RX('chauffeBallon', 'Faut-il chauffer la solution étalon ?', 'Non : on mesure à la température de la salle, la même pour toutes les solutions.', 'Retirez le chauffe-ballon.')],
+  'btsmont-soxhlet/m': [
+    RX('vigreux', 'Sépare-t-on deux liquides par distillation fractionnée ?', 'Non : le solvant circule en boucle entre le ballon et l’extracteur. La colonne de Vigreux ne sert pas.', 'Retirez la colonne de Vigreux.'),
+    RX('bunsen', 'Le cyclohexane est inflammable : peut-on chauffer avec une flamme ?', 'Le bec Bunsen est à proscrire près de vapeurs inflammables.', 'Retirez le bec Bunsen.')],
+  'btsmont-lavage-dcm/m': [
+    RX('buchner', 'Doit-on filtrer un solide ?', 'Non : on sépare deux phases liquides. L’entonnoir Büchner ne sert pas.', 'Retirez l’entonnoir Büchner.'),
+    RX('agitateur', 'Comment mélange-t-on les deux phases dans l’ampoule ?', 'En retournant l’ampoule bouchée à la main (et en dégazant), pas avec un agitateur magnétique.', 'Retirez l’agitateur magnétique.')],
+  'btsmont-deanstark-acetal/m': [
+    RX('vigreux', 'A-t-on deux liquides miscibles à séparer par distillation fractionnée ?', 'Non : l’eau se sépare du toluène par décantation, dans le tube gradué. La colonne de Vigreux ne sert pas.', 'Retirez la colonne de Vigreux.'),
+    RX('erlenmeyer', 'Recueille-t-on un liquide hors du montage ?', 'Rien ne sort du montage : l’eau reste dans le tube gradué, le toluène retourne dans le ballon.', 'Retirez l’erlenmeyer.'),
+    RX('bunsen', 'Le toluène est inflammable : peut-on chauffer avec une flamme ?', 'Le bec Bunsen est à proscrire près de vapeurs inflammables.', 'Retirez le bec Bunsen.')],
+  'btsmont-fractionnee/m': [
+    RX('bunsen', 'Le cyclohexane et le toluène sont inflammables : peut-on chauffer avec une flamme ?', 'Le bec Bunsen est à proscrire près de vapeurs inflammables.', 'Retirez le bec Bunsen.'),
+    RX('ampoule', 'Les deux liquides sont-ils non miscibles ?', 'Non : cyclohexane et toluène sont miscibles, une ampoule à décanter ne les sépare pas.', 'Retirez l’ampoule à décanter.'),
+    RX('bouchon', 'Un montage chauffé peut-il être fermé ?', 'Pas de bouchon : fermé, le montage verrait sa pression augmenter et la verrerie pourrait éclater.', 'Retirez le bouchon.')],
+  'btsmont-acylation-froid/m': [
+    RX('ballon', 'Avec un ballon à un seul col, où fixer l’ampoule, le thermomètre et le tube de garde ?', 'Il faut un ballon à trois cols : le ballon tricol.', 'Retirez le ballon à un col.'),
+    RX('ampoule', 'L’ampoule à décanter sert-elle à ajouter un réactif goutte à goutte ?', 'Non : pour un ajout goutte à goutte dans le montage, on utilise l’ampoule de coulée.', 'Retirez l’ampoule à décanter.')],
+  'btsmont-distillation-vide/m': [
+    RX('chauffeBallon', 'Sous vide, qu’est-ce qui fait tourner le barreau aimanté ?', 'Le chauffe-ballon simple n’agite pas : il faut le chauffe-ballon agitant.', 'Retirez le chauffe-ballon simple.'),
+    RX('vigreux', 'Le benzaldéhyde est-il à séparer d’un liquide de température d’ébullition proche ?', 'Non : une distillation simple suffit. La colonne de Vigreux ne sert pas.', 'Retirez la colonne de Vigreux.')],
+  'btsmont-recristallisation/m': [
+    RX('becher', 'Peut-on fixer un réfrigérant sur un bécher ?', 'Non : on dissout à reflux dans un ballon à fond rond, sur lequel s’emboîte le réfrigérant.', 'Retirez le bécher.'),
+    RX('ampouleCoulee', 'Ajoute-t-on un réactif pendant la dissolution ?', 'Non : on ajoute juste assez d’éthanol par le haut du réfrigérant. L’ampoule de coulée ne sert pas.', 'Retirez l’ampoule de coulée.')],
+  'btsmont-colonne/m': [
+    RX('burette', 'La burette contient-elle une phase stationnaire ?', 'Non : la burette sert à verser un volume mesuré. La séparation se fait dans la colonne remplie de silice.', 'Retirez la burette.'),
+    RX('plaqueCcm', 'La plaque de CCM fait-elle partie de la séparation sur colonne ?', 'Elle sert ensuite à contrôler les fractions, pas pendant la séparation.', 'Retirez la plaque de CCM.')],
+};
+const hachage = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+// ════════════ trois niveaux de difficulté pour « Construire le montage » (demande de Nils, 10 déc. 2026) ════════════
+//  facile : seulement le matériel utile, en bon nombre · intermédiaire : la réserve de l'exercice, avec ses intrus ·
+//  expert : toute la verrerie de l'éditeur de dessin (sans les montages tout faits), rangée par familles, en quantité illimitée.
+//  Chaque étape de montage reçoit `niveaux = { facile, intermediaire, expert }` : { pieces, regles, groupes? } à substituer à l'étape.
+export const FAMILLES = [['recipients', 'Récipients'], ['chauffage', 'Chauffage, distillation, reflux'], ['separation', 'Séparation et filtration'], ['volumes', 'Mesure de volumes'], ['mesures', 'Mesures'], ['supports', 'Supports et agitation'], ['accessoires', 'Accessoires'], ['raccords', 'Tuyaux et câbles']];
+const familleDe = v => (TUYAUX[v] ? 'raccords' : (VERRERIE[v] || {}).cat);
+export const ILLIMITE = Infinity;
+function niveauxMontage(st) {
+  const compte = {};
+  for (const r of st.reference) compte[r[0]] = (compte[r[0]] || 0) + 1;
+  const facile = st.pieces.filter(p => compte[p[0]]).map(p => [p[0], p[1], compte[p[0]]]);
+  const pool = new Map(st.pieces.map(p => [p[0], [p[0], p[1], ILLIMITE]]));
+  for (const v of [...Object.keys(VERRERIE).filter(k => !VERRERIE[k].cache), ...Object.keys(TUYAUX)]) if (!pool.has(v) && NOMS[v] && (TAILLES[v] || TUYAUX[v])) pool.set(v, [v, undefined, ILLIMITE]);
+  const nom = v => NOMS[v] || v;
+  const groupes = FAMILLES.map(([id, titre]) => ({ id, titre, vs: [...pool.keys()].filter(v => familleDe(v) === id).sort((a, b) => nom(a).localeCompare(nom(b), 'fr')) })).filter(g => g.vs.length);
+  const dedies = new Set(st.regles.map(r => r.id));
+  const generiques = [...pool.keys()].filter(v => !compte[v] && !dedies.has(`intrus-${v}`)).map(v => regleIntrus(v, [
+    `La pièce « ${nom(v)} » sert-elle dans le montage décrit dans l’énoncé ?`,
+    `« ${nom(v)} » ne sert pas dans ce montage : la retirer ne change rien à son fonctionnement.`,
+    `Retirez « ${nom(v)} » de la paillasse.`]));
+  const i = st.regles.findIndex(r => r.id === 'air');
+  const regles = i >= 0 ? [...st.regles.slice(0, i), ...generiques, ...st.regles.slice(i)] : [...st.regles, ...generiques];
+  return {
+    facile: { pieces: facile, regles: st.regles },
+    intermediaire: { pieces: st.pieces, regles: st.regles },
+    expert: { pieces: groupes.flatMap(g => g.vs.map(v => pool.get(v))), regles, groupes },
+  };
+}
+function avecIntrus(ex) {
+  return { ...ex, construire: () => {
+    const c = ex.construire();
+    for (const st of c.etapes) {
+      if (st.type !== 'montage') continue;
+      const plus = INTRUS_EN_PLUS[`${ex.id}/${st.id}`];
+      if (plus) {
+        const pieces = [...st.pieces];
+        for (const [v, o] of plus) { if (pieces.some(p => p[0] === v)) continue; pieces.splice(hachage(ex.id + v) % (pieces.length + 1), 0, [v, o]); }
+        const rs = plus.filter(([v]) => !st.regles.some(r => r.id === `intrus-${v}`)).map(([v, , m]) => regleIntrus(v, m));
+        const i = st.regles.findIndex(r => r.id === 'air');
+        st.pieces = pieces;
+        st.regles = i >= 0 ? [...st.regles.slice(0, i), ...rs, ...st.regles.slice(i)] : [...st.regles, ...rs];
+      }
+      st.niveaux = niveauxMontage(st);
+    }
+    return c;
+  } };
+}
+
 export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark, ampoule, filtration, hydro, titrageColo, titragePh, ccm, dilution, conductimetrie,
-  btsSoxhlet, btsLavage, btsDeanStark, btsFractionnee, btsAcylation, btsVide, btsRecrist, btsColonne];
+  btsSoxhlet, btsLavage, btsDeanStark, btsFractionnee, btsAcylation, btsVide, btsRecrist, btsColonne].map(avecIntrus);

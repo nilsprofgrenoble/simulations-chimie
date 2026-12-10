@@ -100,4 +100,23 @@ for (const ex of EXERCICES) {
   ok(echecs(e, faux)[0] === 'niveau', 'CCM : une plaque dans la cuve B est refusée (niveau d’éluant)');
   ok(echecs(e, l.filter(p => p.v !== 'couvercle'))[0] === 'couvercle', 'CCM : une cuve ouverte est refusée');
 }
+// 8. niveaux de difficulté : facile (utile seul), intermédiaire (réserve de l'exercice), expert (toute la verrerie, par familles)
+for (const ex of EXERCICES) for (const st of ex.construire().etapes.filter(x => x.type === 'montage')) {
+  const N = st.niveaux, nm = `${ex.id}/${st.id}`, utiles = new Set(st.reference.map(r => r[0]));
+  ok(N && N.facile && N.intermediaire && N.expert, `${nm} : trois niveaux`);
+  ok(N.facile.pieces.length === utiles.size && N.facile.pieces.every(p => utiles.has(p[0])), `${nm} : facile = seulement le matériel utile`);
+  ok(N.facile.pieces.length < N.intermediaire.pieces.length && N.intermediaire.pieces.length < N.expert.pieces.length, `${nm} : de plus en plus de pièces`);
+  ok(N.expert.pieces.length >= 40 && N.expert.groupes.length >= 6, `${nm} : l’expert propose toute la verrerie, par familles`);
+  ok(N.expert.groupes.flatMap(g => g.vs).length === N.expert.pieces.length, `${nm} : chaque pièce de l’expert est dans une famille`);
+  for (const [k, v] of Object.entries(N)) {
+    const e2 = { ...st, ...v }, l = ref(e2);
+    ok(verifier(e2.regles, l).ok, `${nm} (${k}) : la référence est juste`);
+    for (const r of e2.regles) ok(r.msgs.length === 3 && r.msgs.every(m => m.length > 10), `${nm} (${k}) : ${r.id} a trois messages`);
+    for (const [p] of v.pieces) if (!utiles.has(p)) ok(echecs(e2, ajouterLibre(l, p, 999)).some(x => x === `intrus-${p}` || x === 'air'), `${nm} (${k}) : ${p} inutile est refusé`);
+    for (const c of st.reference.map(r => r[0])) ok(v.pieces.some(p => p[0] === c && (p[2] || 1) >= st.reference.filter(r => r[0] === c).length), `${nm} (${k}) : ${c} en quantité suffisante`);
+  }
+  // une pièce inutile mise sur la paillasse expert reçoit un message qui la nomme
+  const inutile = N.expert.pieces.map(p => p[0]).find(v => !utiles.has(v) && !st.regles.some(r => r.id === `intrus-${v}`));
+  if (inutile) { const r = N.expert.regles.find(x => x.id === `intrus-${inutile}`); ok(r && r.msgs.every(m => m.includes('«')), `${nm} : message générique pour ${inutile}`); }
+}
 console.log(`montageExo : ${n} vérifications réussies`);

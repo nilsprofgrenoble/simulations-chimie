@@ -7,7 +7,10 @@ import { mel, champOk } from "./AtelierSituationsBanque";
 import { Visuel, EnonceLisible } from "./SchemasC1";
 import LegendeHorizontale from "./LegendeHorizontale";
 import { MontageEtape, LegendeMontageEtape } from "./MontageExo";
-import { verifier as verifierMontage, referenceMontage, bilanLegende } from "./montageExo";
+import { verifier as verifierMontage, referenceMontage, bilanLegende, NIVEAUX, NIVEAU_DEFAUT } from "./montageExo";
+
+const CLE_NIVEAU = 'paillasse-niveau-montage';
+const lireNiveau = () => { try { const v = window.localStorage.getItem(CLE_NIVEAU); return NIVEAUX.some(n => n[0] === v) ? v : NIVEAU_DEFAUT; } catch { return NIVEAU_DEFAUT; } };
 
 // ====================================================
 //  « COMPRENDRE UNE SITUATION » : exercices à étapes (QCM et saisies), affichés dans l'atelier S'APP (sim 34)
@@ -30,10 +33,13 @@ const choix = etat => ({
 
 export function SituationCarte({ def }) {
   const [graine, setGraine] = useState(0);
-  const ex = useMemo(() => {
+  const [niveau, setNiveau] = useState(lireNiveau);
+  const exBase = useMemo(() => {
     const c = def.construire();
     return { ...c, perms: c.etapes.map(e => (e.type === 'saisie' || e.type === 'montage' || e.type === 'legendeMontage' ? null : e.type === 'legende' ? mel(e.termes.map((_, i) => i)) : mel(e.o.map((_, i) => i)))) };
   }, [def, graine]);              // eslint-disable-line react-hooks/exhaustive-deps
+  // niveau de difficulté : réserve et règles de chaque étape « montage » (facile, intermédiaire ou expert)
+  const ex = useMemo(() => ({ ...exBase, etapes: exBase.etapes.map(st => (st.type === 'montage' && st.niveaux ? { ...st, ...st.niveaux[niveau] } : st)) }), [exBase, niveau]);
   const [rep, setRep] = useState({});       // QCM : indice de l'option choisie ; saisie : { champ: texte }
   const [chk, setChk] = useState({});       // étapes corrigées
   const [vu, setVu] = useState({});         // corrections demandées
@@ -68,6 +74,13 @@ export function SituationCarte({ def }) {
     }
     setChk(c => ({ ...c, [e.id]: true }));
   };
+  const changerNiveau = (e, n) => {
+    if (n === niveau) return;
+    if ((rep[e.id] || {}).pieces?.length && !window.confirm('Changer de niveau vide la paillasse. Continuer ?')) return;
+    try { window.localStorage.setItem(CLE_NIVEAU, n); } catch { /* sans effet */ }
+    setNiveau(n);
+    setRep(r => ({ ...r, [e.id]: undefined })); setChk(k => ({ ...k, [e.id]: false })); setDernier(d => ({ ...d, [e.id]: undefined })); setPaliers(p => ({ ...p, [e.id]: undefined }));
+  };
   const majRep = (e, v) => { setRep(r => ({ ...r, [e.id]: v })); setChk(k => ({ ...k, [e.id]: false })); };
 
   return (
@@ -96,7 +109,8 @@ export function SituationCarte({ def }) {
             <div style={{ fontSize: 14.5, marginBottom: 6 }}>{T(e.q)}</div>
             {indice[e.id] && <div style={{ fontSize: 13.5, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', marginBottom: 6 }}>{T(e.aide)}</div>}
             {e.type === 'montage' ? (
-              <MontageEtape e={e} val={rep[e.id]} onChange={v => majRep(e, v)} dernier={dernier[e.id]} corrige={corrigee} voir={voir} onVerifier={() => corriger(e, i)}/>
+              <MontageEtape e={e} val={rep[e.id]} onChange={v => majRep(e, v)} dernier={dernier[e.id]} corrige={corrigee} voir={voir} onVerifier={() => corriger(e, i)}
+                niveau={niveau} onNiveau={n => changerNiveau(e, n)} niveauBloque={corrigee && bon} onCalque={() => suivi.vue()}/>
             ) : e.type === 'legendeMontage' ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <LegendeMontageEtape e={e} montage={montageDe(e)} val={rep[e.id]} onChange={v => majRep(e, v)} corrige={corrigee} voir={voir} onVerifier={() => corriger(e, i)}/>

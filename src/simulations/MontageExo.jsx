@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
 import {
   LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
   pieceSvg, pinceSvg, couche, estTuyau, ancres, TUYAUX, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes, bilanLegende,
-  potenceDe,
+  potenceDe, NIVEAUX,
 } from './montageExo';
 import { VERRERIE, elementSvg } from './texteDessin';
 import './MontageExo.css';
@@ -114,7 +114,7 @@ const IconePlein = ({ sortir }) => (
     {sortir ? <path d="M7 2 V7 H2 M13 2 V7 H18 M7 18 V13 H2 M13 18 V13 H18"/> : <path d="M2 7 V2 H7 M13 2 H18 V7 M2 13 V18 H7 M18 13 V18 H13"/>}
   </svg>);
 
-export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier }) {
+export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier, niveau, onNiveau, niveauBloque, onCalque }) {
   const uid = useId().replace(/:/g, '');
   const svg = useRef(null), glis = useRef(null);
   const [hist, setHist] = useState([]), [fut, setFut] = useState([]);
@@ -122,6 +122,22 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
   const [apercu, setApercu] = useState(null), [halo, setHalo] = useState(null), [sel, setSel] = useState(null), [pose, setPose] = useState(null);
   const ref = useMemo(() => (voir ? referenceMontage(e) : null), [voir, e]);
   const montrees = apercu || pieces;
+  // indices visuels : 1 = matériel utile entouré, 2 = ordre de construction, 3 = calque du montage correct
+  const [indice, setIndice] = useState(0), [ouverts, setOuverts] = useState({ recipients: true }), calqueVu = useRef(false);
+  const rang = useMemo(() => { const r = {}; (e.reference || []).forEach((x, i) => { (r[x[0]] = r[x[0]] || []).push(i + 1); }); return r; }, [e.reference]);
+  const calque = useMemo(() => (indice >= 3 ? referenceMontage(e) : null), [indice, e]);
+  const suivantV = useMemo(() => {   // prochaine pièce à poser : la première de la référence dont le nombre n'est pas encore atteint
+    const poses = {}, vus = {};
+    for (const p of pieces) poses[p.v] = (poses[p.v] || 0) + 1;
+    for (const r of e.reference || []) { vus[r[0]] = (vus[r[0]] || 0) + 1; if ((poses[r[0]] || 0) < vus[r[0]]) return r[0]; }
+    return null;
+  }, [pieces, e.reference]);
+  const indiceSuivant = () => {
+    if (indice >= 3) { setIndice(0); return; }
+    const n = indice + 1; setIndice(n);
+    if (n === 1 && e.groupes) setOuverts(o => { const m = { ...o }; for (const g of e.groupes) if (g.vs.some(v => rang[v])) m[g.id] = true; return m; });
+    if (n === 3 && !calqueVu.current) { calqueVu.current = true; if (onCalque) onCalque(); }
+  };
   const [enMain, setEnMain] = useState(null);
   const { plein, entrer, sortir } = usePleinEcran();
   const [vue, setVue] = useState({ z: 1, cx: LARG / 2, cy: HAUT / 2 });
@@ -162,7 +178,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
     return () => { s.removeEventListener('touchstart', debutT); s.removeEventListener('touchmove', bougeT); s.removeEventListener('touchend', finT); s.removeEventListener('touchcancel', finT); };
   }, [plein]);
   const tuyauEnMain = !!apercu && enMain != null && estTuyau(apercu.find(p => p.uid === enMain) || {});
-  const restant = v => { const it = e.pieces.find(p => p[0] === v); return (it[2] || 1) - pieces.filter(p => p.v === v).length; };
+  const restant = v => { const it = e.pieces.find(p => p[0] === v); return it ? (it[2] || 1) - pieces.filter(p => p.v === v).length : 0; };
 
   const valider = (l, n = suivant) => { setHist(h => [...h.slice(-40), { pieces, n: suivant }]); setFut([]); onChange({ pieces: l, n }); };
   const point = ev => { const s = svg.current; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(s.getScreenCTM().inverse()); return { x: p.x, y: p.y }; };
@@ -244,25 +260,46 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
   const rouges = dernier && !dernier.ok && dernier.niveau >= 1 ? new Set(dernier.cibles || []) : new Set();
   const perime = dernier && !corrige;
 
+  const bouton = ([v, opt]) => {
+    const n = restant(v), utile = !!rang[v];
+    return <button key={v} type="button" role="listitem" disabled={n <= 0} data-montage-piece={v}
+      className={`mx-piece${n <= 0 ? ' mx-piece-prise' : ''}${indice >= 1 && utile ? ' mx-utile' : ''}${indice >= 1 && !utile ? ' mx-hors' : ''}${indice >= 2 && n > 0 && v === suivantV ? ' mx-suivant' : ''}`}
+      onPointerDown={ev => debutReserve(ev, v)}
+      onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ajouter(v); } }}
+      onPointerUp={ev => { if (ev.pointerType === 'touch') ajouter(v); }}
+      title={n <= 0 ? `${NOMS[v]} : déjà sur la paillasse` : `${NOMS[v]} : touchez pour la poser, ou faites-la glisser`}>
+      <Vignette v={v} opt={opt}/><span>{NOMS[v]}</span>{n > 1 && Number.isFinite(n) && <b className="mx-nb">×{n}</b>}
+      {indice >= 2 && utile && n > 0 && <b className="mx-rang" aria-label={`étape ${rang[v].join(' et ')}`}>{rang[v].join('·')}</b>}
+    </button>;
+  };
+  const infoIndice = ['', 'Les pièces utiles sont entourées dans la réserve ; les autres sont atténuées.', 'Les numéros donnent l’ordre de construction ; la prochaine pièce à poser clignote.', 'Le calque gris montre le montage correct : posez les pièces sur leur silhouette. Cet indice compte comme une correction vue.'][indice];
+  const niv = NIVEAUX.find(x => x[0] === niveau);
+
   const corps = (
     <div className={`mx${plein ? ' mx-plein' : ''}`} onKeyDown={clavier} role={plein ? 'dialog' : undefined} aria-modal={plein || undefined} aria-label={plein ? 'Construire le montage, plein écran' : undefined}>
       {plein && <div className="mx-plein-haut">
         <span className="mx-plein-titre">Construire le montage</span>
         <button type="button" className="mx-quitter" onClick={sortir} data-montage-plein-sortir><IconePlein sortir/>Quitter le plein écran</button>
       </div>}
+      {!plein && onNiveau && <div className="mx-niveaux" role="radiogroup" aria-label="Niveau de difficulté">
+        <span className="mx-niveaux-titre">Niveau</span>
+        {NIVEAUX.map(([id, nomN, desc]) => <button key={id} type="button" role="radio" aria-checked={niveau === id} title={desc} disabled={niveauBloque}
+          className={`mx-niveau${niveau === id ? ' mx-niveau-actif' : ''}`} onClick={() => { if (id !== niveau) { setIndice(0); onNiveau(id); } }} data-montage-niveau={id}>{nomN}</button>)}
+        {niv && <span className="mx-niveaux-desc">{niv[2]}</span>}
+      </div>}
       <div className="mx-plan">
-      <div className="mx-reserve" role="list" aria-label="Matériel disponible">
-        {e.pieces.map(([v, opt]) => {
-          const n = restant(v);
-          return <button key={v} type="button" role="listitem" className={`mx-piece${n <= 0 ? ' mx-piece-prise' : ''}`} disabled={n <= 0} data-montage-piece={v}
-            onPointerDown={ev => debutReserve(ev, v)}
-            onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ajouter(v); } }}
-            onPointerUp={ev => { if (ev.pointerType === 'touch') ajouter(v); }}
-            title={n <= 0 ? `${NOMS[v]} : déjà sur la paillasse` : `${NOMS[v]} : touchez pour la poser, ou faites-la glisser`}>
-            <Vignette v={v} opt={opt}/><span>{NOMS[v]}</span>{n > 1 && <b className="mx-nb">×{n}</b>}
-          </button>;
-        })}
-      </div>
+      {e.groupes
+        ? <div className="mx-reserve mx-groupes" role="group" aria-label="Matériel disponible, par famille">
+          {e.groupes.map(g => {
+            const ouvert = !!ouverts[g.id], util = indice >= 1 && g.vs.some(v => rang[v]);
+            return <div key={g.id} className="mx-groupe" data-montage-groupe={g.id}>
+              <button type="button" className={`mx-groupe-titre${util ? ' mx-groupe-utile' : ''}`} aria-expanded={ouvert} onClick={() => setOuverts(o => ({ ...o, [g.id]: !o[g.id] }))}>
+                <span aria-hidden="true">{ouvert ? '▾' : '▸'}</span> {g.titre} <span className="mx-groupe-nb">{g.vs.length}</span></button>
+              {ouvert && <div className="mx-groupe-liste" role="list">{g.vs.map(v => bouton(e.pieces.find(p => p[0] === v)))}</div>}
+            </div>;
+          })}
+        </div>
+        : <div className="mx-reserve" role="list" aria-label="Matériel disponible">{e.pieces.map(bouton)}</div>}
       <div className="mx-cadre">
         <svg ref={svg} tabIndex={-1} className="mx-svg mx-tactile sans-zoom" viewBox={`${V.x0} ${V.y0} ${V.W} ${V.H}`} role="img" aria-label="Paillasse : montage en cours"
           onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin} onPointerDownCapture={() => { try { svg.current.focus({ preventScroll: true }); } catch { /* sans effet */ } }} onPointerDown={ev => {
@@ -273,7 +310,11 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
           }}>
           <Decor uid={uid}/>
           <rect data-fond="1" x="0" y="0" width={LARG} height={HAUT} fill="transparent"/>
-          {!montrees.length && <text x={LARG / 2} y={BANC / 2} textAnchor="middle" fontSize="19" fill="#94a3b8" fontFamily="system-ui, sans-serif">Posez le matériel ici : touchez une pièce de la réserve</text>}
+          {!montrees.length && !calque && <text x={LARG / 2} y={BANC / 2} textAnchor="middle" fontSize="19" fill="#94a3b8" fontFamily="system-ui, sans-serif">Posez le matériel ici : touchez une pièce de la réserve</text>}
+          {calque && <g className="mx-calque" pointerEvents="none" opacity=".3" aria-hidden="true">
+            {trier(calque).map((p, i) => <g key={p.uid}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}k${i}`)}/>{estTuyau(p) && <Bout p={p} l={calque}/>}</g>)}
+            {calque.filter(p => p.v === 'potence').map((p, i) => <g key={`kc${p.uid}`} dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}kc${i}`) }}/>)}
+          </g>}
           {trier(montrees).map((p, i) => (
             <g key={p.uid} data-uid={p.uid} data-v={p.v} className={`mx-el${sel === p.uid ? ' mx-sel' : ''}${pose === p.uid ? ' mx-pose' : ''}`}
               filter={rouges.has(p.uid) ? `url(#${uid}rouge)` : `url(#${uid}ombre)`} onPointerDown={ev => debut(ev, p.uid)}>
@@ -296,6 +337,8 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
           <button type="button" className="mx-annuler" onClick={annuler} disabled={!hist.length} title="Annuler le dernier geste (Ctrl+Z)" data-montage-annuler><span aria-hidden="true">↶</span> Annuler</button>
           <button type="button" onClick={retablir} disabled={!fut.length} title="Rétablir (Ctrl+Y)" aria-label="Rétablir" data-montage-retablir><span aria-hidden="true">↷</span></button>
         </span>
+        <button type="button" className={`mx-indice${indice ? ' mx-indice-actif' : ''}`} onClick={indiceSuivant} data-montage-indice title="Indice visuel, en trois temps : matériel utile, ordre, puis calque du montage">
+          {indice === 0 ? 'Indice visuel' : indice < 3 ? `Indice suivant (${indice + 1}/3)` : 'Masquer les indices'}</button>
         {choisie ? <>
           <span className="mx-nom">{NOMS[choisie.v]}</span>
           {!estTuyau(choisie) && <><button type="button" onClick={() => tournerSel(-15)} title="Tourner vers la gauche (Maj+R)" aria-label="Tourner vers la gauche">↺</button>
@@ -313,6 +356,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
         <button type="button" onClick={toutEffacer} disabled={!pieces.length}>Tout retirer</button>
         {!plein && <button type="button" className="mx-btn-plein" onClick={entrer} data-montage-plein><IconePlein/>Plein écran</button>}
       </div>
+      {indice > 0 && <div className="mx-indice-info" role="status" data-montage-indice-info={indice}>{infoIndice}</div>}
       {dernier && (dernier.ok
         ? <div className="mx-retour mx-ok" role="status">Montage correct : chaque pièce est à sa place.{plein && <button type="button" className="mx-suite" onClick={sortir}>Continuer l’exercice</button>}</div>
         : <div className={`mx-retour${perime ? ' mx-perime' : ''}`} role="status" data-montage-retour={dernier.id}>
