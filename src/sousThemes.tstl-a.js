@@ -485,6 +485,16 @@ export default {
     { id: 'app1-capteur', nom: 'Capteur et pixels', capacite: 'Définir le pixel et estimer ses dimensions ; sensibilité et résolution.',
       refs: ['77:plausible:app1-val-pixel'] },
   ],
+  'stl1-pcm-solutions': [
+    { id: 'sol1-isotopes', nom: 'Noyau, isotopes et masse molaire', capacite: 'Écrire la composition d’un noyau ; définir des isotopes ; calculer une masse molaire d’élément à partir des abondances isotopiques et d’espèce à partir de sa formule.',
+      refs: ['37:prevoir:sol1-ana-isotopes', '77:plausible:sol1-val-masse-molaire'] },
+    { id: 'sol1-quantite', nom: 'Quantité de matière, pureté et densité', capacite: 'Déterminer une quantité de matière à partir d’une masse, d’une pureté ou d’un volume de liquide (masse volumique, densité).',
+      refs: ['37:prevoir:sol1-ana-purete', '34:sol1-sapp-colorant', '36:sol1-calcul'] },
+    { id: 'sol1-concentration', nom: 'Concentration et préparation par dissolution', capacite: 'Déterminer une concentration en quantité de matière ; préparer une solution de concentration donnée par dissolution.',
+      refs: ['77:plausible:sol1-val-conc'] },
+    { id: 'sol1-dilution', nom: 'Dilution et gamme étalon', capacite: 'Préparer une solution par dilution et une gamme étalon ; choisir la verrerie adaptée.',
+      refs: ['37:prevoir:sol1-ana-dilution', '77:plausible:sol1-val-dilution'] },
+  ],
   'stl1-pcm-acides-bases': [
     { id: 'ab1-ph', nom: 'pH et concentration en ions oxonium', capacite: 'Connaître la relation pH = −log[H₃O⁺] et l’utiliser pour estimer la valeur du pH ou de la concentration en ions H₃O⁺.',
       refs: ['77:plausible:ab1-val-signe', '34:ab1-sapp-ph', '36:ab1-calcul'] },

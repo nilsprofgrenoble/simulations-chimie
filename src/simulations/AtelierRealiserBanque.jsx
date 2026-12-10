@@ -2744,6 +2744,28 @@ function genAb1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
+// Sim 420 (1STL PCM) : quantité de matière d'un solide impur, concentration c = n / V, volume de solution mère d'une dilution
+function genSol1Calcul() {
+  const cas = tire([['sulfate de cuivre pentahydraté', 'CuSO₄·5H₂O', 249.7], ['chlorure de sodium', 'NaCl', 58.5], ['sulfate de sodium', 'Na₂SO₄', 142.1], ['chlorure de potassium', 'KCl', 74.6]]);
+  const [nom, f, Mm] = cas, m = tire([1.20, 2.50, 3.75, 4.80, 6.40]), p = tire([0.95, 0.97, 0.98, 0.99]), V = tire([100, 200, 250, 500]);
+  const n = m * p / Mm, c = n / (V / 1000), F = tire([5, 10, 20, 25]), Vf = tire([50, 100, 250].filter(x => x / F >= 2 && Number.isInteger(x / F))), Vm = Vf / F;
+  const sc = v => { const e = Math.floor(Math.log10(v)), mm = v / 10 ** e; return e === 0 ? FM.nbf(v, 2) : <>{FM.nbf(mm, 2)} × 10<sup>{e}</sup></>; };
+  const intro = <>On pèse m = {FM.nbf(m, 2)}{NB}g de {nom} ({f}, M = {FM.nbf(Mm, 1)}{NB}g/mol), de pureté p = {Math.round(p * 100)}{NB}%, et on le dissout dans une fiole jaugée de {V},0{NB}mL.</>;
+  const q1 = { id: 's0', type: 'num', q: <>Quelle <b>quantité de matière n</b> de {f} a-t-on dissoute, en mol ?</>, unite: 'mol', vrai: n, tolRel: 0.02, csMin: 3,
+    aide: <>n = <Frac haut={<>p × m</>} bas={<>M</>} /> : seule la fraction p de la masse pesée est de l’espèce voulue.</>,
+    pieges: [[m / Mm, 'C’est la quantité si le solide était pur : multipliez par la pureté.'], [m * Mm, 'On divise la masse par la masse molaire, on ne multiplie pas.']],
+    expl: <>n = <Frac haut={<>{FM.nbf(p, 2)} × {FM.nbf(m, 2)}</>} bas={<>{FM.nbf(Mm, 1)}</>} /> = <b>{sc(n)}{NB}mol</b>.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Quelle est la <b>concentration c</b> de la solution obtenue, en mol/L ?</>, unite: 'mol/L', vrai: c, tolRel: 0.02, csMin: 3,
+    aide: <>c = <Frac haut={<>n</>} bas={<>V</>} />, avec V en litres.</>,
+    pieges: [[n / V, 'Le volume doit être en litres : ' + V + ',0 mL = ' + FM.nbf(V / 1000, 3) + ' L.'], [n * V / 1000, 'On divise par le volume, on ne multiplie pas.']],
+    expl: <>c = <Frac haut={<>{sc(n)}</>} bas={<>{FM.nbf(V / 1000, 3)}</>} /> = <b>{sc(c)}{NB}mol/L</b>.</> };
+  const q3 = { id: 's2', type: 'num', q: <>On veut diluer cette solution {F} fois pour obtenir {Vf},0{NB}mL de solution fille. Quel <b>volume de solution mère</b> faut-il prélever, en mL ?</>, unite: 'mL', vrai: Vm, tolRel: 0.01, csMin: 2,
+    aide: <>Facteur de dilution F = <Frac haut={<>V<sub>f</sub></>} bas={<>V<sub>m</sub></>} />, donc V<sub>m</sub> = <Frac haut={<>V<sub>f</sub></>} bas={<>F</>} />.</>,
+    pieges: [[Vf * F, 'On divise le volume de la fille par le facteur de dilution, on ne multiplie pas.'], [Vf - Vm, 'C’est le volume d’eau à ajouter, pas le volume de mère prélevé.']],
+    expl: <>V<sub>m</sub> = <Frac haut={<>{Vf},0</>} bas={<>{F}</>} /> = <b>{FM.nbf(Vm, 2)}{NB}mL</b>, à prélever avec une pipette jaugée.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Solide de pureté p : n = frac(p × m|M).', 'c = frac(n|V), avec V en litres.', 'Dilution : F = frac(c_m|c_f) = frac(V_f|V_m).'] };
+}
 // Sim 416 (1STL) : persistance rétinienne : durée entre deux images, fréquence minimale pour une animation fluide, nombre d'images affichées
 function genOeil1Calcul() {
   const f = tire([8, 10, 12, 15, 24, 25, 30]), tau = 50, duree = tire([5, 10, 20, 30]);
@@ -8987,6 +9009,7 @@ const FAMILLES_BRUTES = [
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
+  { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
   { id: 'lent1-calcul', groupe: 'Formules', titre: 'Lentille mince : position, grandissement et focale par Bessel (première STL)', gen: genLent1Calcul, domaine: 'Lentille mince et focométrie' },
