@@ -2746,7 +2746,7 @@ function genAb1Calcul() {
 }
 // Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
 function genDis1Calcul() {
-  const sel = tire([['chlorure de calcium', 'CaCl₂', 111.0, 'Cl⁻', 'chlorure', 2, 'CaCl₂(s) → Ca²⁺(aq) + 2 Cl⁻(aq)', 745], ['sulfate de sodium', 'Na₂SO₄', 142.0, 'Na⁺', 'sodium', 2, 'Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq)', 195],
+  const sel = tire([['carbonate de potassium', 'K₂CO₃', 138.2, 'K⁺', 'potassium', 2, 'K₂CO₃(s) → 2 K⁺(aq) + CO₃²⁻(aq)', 1110], ['sulfate de sodium', 'Na₂SO₄', 142.0, 'Na⁺', 'sodium', 2, 'Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq)', 195],
     ['sulfate de potassium', 'K₂SO₄', 174.3, 'K⁺', 'potassium', 2, 'K₂SO₄(s) → 2 K⁺(aq) + SO₄²⁻(aq)', 111], ['chlorure de magnésium', 'MgCl₂', 95.2, 'Cl⁻', 'chlorure', 2, 'MgCl₂(s) → Mg²⁺(aq) + 2 Cl⁻(aq)', 543]]);
   const [nom, f, M, ion, nIon, k, eq, s] = sel, V = tire([100, 250, 500]), n = tire([0.005, 0.010, 0.020, 0.025]), m = Math.round(n * M * 100) / 100;
   const c = m / M / (V / 1000), mMax = s * V / 1000;
