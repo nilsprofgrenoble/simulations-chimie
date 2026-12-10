@@ -81,6 +81,7 @@ import { TOR1_SAPP } from './torExos.js';
 import { RGB_SAPP } from './regulBainExos.js';
 import { JFI_SAPP } from './jfiExos.js';
 import { CHM_SAPP } from './chmExos.js';
+import { OEIL1_SAPP } from './oeil1Exos.js';
 import { CLP_SAPP } from "./chutePlaneExos.js";
 import { NWR_SAPP } from "./newtonRectExos.js";
 import { MTR_SAPP } from "./modesTransfertExos.js";
@@ -5679,7 +5680,7 @@ export const ENONCES = [
   ...ATT_SAPP,
   ...NUM_SAPP,
   ...POR_SAPP,
-  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...PAS_SAPP, ...ELT_SAPP, ...EDP_SAPP, ...CV_SAPP, ...CMP_SAPP, ...BIE_SAPP, ...AJD_SAPP, ...TYR_SAPP, ...ALC_SAPP, ...ACI_SAPP, ...ETQ_SAPP, ...FDS_SAPP, ...PROT_SAPP, ...DCH_SAPP, ...VPROC_SAPP, ...EXTRSOLV_SAPP, ...DSIMPLE_SAPP, ...RECRIST_SAPP, ...CCMPUR_SAPP, ...FUSION_SAPP, ...RDTPUR_SAPP, ...CAPT_SAPP, ...ETA1_SAPP, ...TOR1_SAPP, ...RGB_SAPP, ...JFI_SAPP, ...CHM_SAPP,
+  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...PAS_SAPP, ...ELT_SAPP, ...EDP_SAPP, ...CV_SAPP, ...CMP_SAPP, ...BIE_SAPP, ...AJD_SAPP, ...TYR_SAPP, ...ALC_SAPP, ...ACI_SAPP, ...ETQ_SAPP, ...FDS_SAPP, ...PROT_SAPP, ...DCH_SAPP, ...VPROC_SAPP, ...EXTRSOLV_SAPP, ...DSIMPLE_SAPP, ...RECRIST_SAPP, ...CCMPUR_SAPP, ...FUSION_SAPP, ...RDTPUR_SAPP, ...CAPT_SAPP, ...ETA1_SAPP, ...TOR1_SAPP, ...RGB_SAPP, ...JFI_SAPP, ...CHM_SAPP, ...OEIL1_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,

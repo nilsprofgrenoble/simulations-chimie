@@ -2723,6 +2723,26 @@ function genChmCalcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Pont diviseur : Us = E × frac(R|R + Rf), tension aux bornes du capteur.', 'Sans saturation : A × Us max ≤ 5 V, donc A max = frac(5|Us max).', 'Résolution = frac(q|s), avec s = sensibilité moyenne de l’ensemble capteur et conditionneur.'] };
 }
+// Sim 416 (1STL) : persistance rétinienne : durée entre deux images, fréquence minimale pour une animation fluide, nombre d'images affichées
+function genOeil1Calcul() {
+  const f = tire([8, 10, 12, 15, 24, 25, 30]), tau = 50, duree = tire([5, 10, 20, 30]);
+  const T = 1000 / f, fmin = 1000 / tau, N = f * duree;
+  const intro = `Un afficheur montre une animation à ${f}${NB}images par seconde. On admet que la persistance rétinienne dure environ τ = ${tau}${NB}ms : une animation paraît fluide si deux images successives sont séparées de moins de τ.`;
+  const q1 = { id: 'o0', type: 'num', q: <>Quelle <b>durée T</b> sépare deux images successives, en ms ?</>, unite: 'ms', vrai: T, tolRel: 0.02, csMin: 2,
+    aide: <>T = <Frac haut={<>1</>} bas={<>f</>} /> avec f en images par seconde : T est alors en secondes, à convertir en ms.</>,
+    pieges: [[1 / f, 'C’est T en secondes : l’énoncé le demande en millisecondes (× 1 000).'], [f, 'C’est le nombre d’images par seconde : la durée est son inverse.']],
+    expl: <>T = <Frac haut={<>1</>} bas={<>{f}</>} /> s = <b>{FM.nbf(T, T < 100 ? 1 : 0)}{NB}ms</b> : {T <= tau ? 'moins' : 'plus'} que τ = {tau}{NB}ms, l’animation paraît {T <= tau ? 'fluide' : 'saccadée'}.</> };
+  const q2 = { id: 'o1', type: 'num', q: <>Combien d’images par seconde faut-il <b>au minimum</b> pour que l’animation paraisse fluide ?</>, unite: 'images/s', vrai: fmin, tolRel: 0.02, csMin: 2,
+    aide: <>Il faut T ≤ τ, donc f ≥ <Frac haut={<>1</>} bas={<>τ</>} /> avec τ en secondes.</>,
+    pieges: [[tau, 'C’est la durée de la persistance en ms : prenez l’inverse de τ exprimée en secondes.'], [1 / tau, 'Convertissez τ en secondes avant de prendre l’inverse : 50 ms = 0,050 s.']],
+    expl: <>f min = <Frac haut={<>1</>} bas={<>0,050</>} /> = <b>20 images par seconde</b>.</> };
+  const q3 = { id: 'o2', type: 'num', q: <>Combien d’images l’afficheur montre-t-il pendant {duree}{NB}s d’animation ?</>, unite: 'images', vrai: N, tolRel: 0.001, csMin: 2,
+    aide: <>Nombre d’images = f × durée.</>,
+    pieges: [[duree / f, 'On multiplie le nombre d’images par seconde par la durée, on ne divise pas.'], [f, 'C’est le nombre d’images en une seconde : multipliez par la durée.']],
+    expl: <>N = {f} × {duree} = <b>{N}</b> images.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Durée entre deux images : T = frac(1|f).', 'Persistance rétinienne ≈ 50 ms : il faut au moins 20 images par seconde pour une animation fluide.', 'Nombre d’images = f × durée.'] };
+}
 // Sim 384 (TSTL) : bain chauffé régulé en P : gain statique du procédé, température et écart statique au point de fonctionnement
 function genRgbCalcul() {
   const Pm = tire([200, 300, 400]), k = tire([4, 5]), Ta = tire([15, 20, 25]), c = tire([40, 45, 50, 55]), Kp = tire([5, 10, 20]);
@@ -8884,6 +8904,7 @@ const FAMILLES_BRUTES = [
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
+  { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },

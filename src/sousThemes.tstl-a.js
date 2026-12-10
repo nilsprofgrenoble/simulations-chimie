@@ -469,6 +469,14 @@ export default {
     { id: 'chm-reponse', nom: 'Temps de réponse à 90 %', capacite: 'Déterminer et exploiter le temps de réponse d’un capteur ou d’un ensemble capteur et conditionneur après un changement brusque de la grandeur d’entrée.',
       refs: ['77:plausible:chm-val-t90'] },
   ],
+  'stl1-image-couleur': [
+    { id: 'oeil1-modele', nom: 'Modèle optique de l’œil et vision nette', capacite: 'Décrire et exploiter un modèle optique simplifié de l’œil : vision nette, foyer au repos, accommodation.',
+      refs: ['37:prevoir:oeil1-ana-accommodation', '77:plausible:oeil1-val-focale-repos'] },
+    { id: 'oeil1-defauts', nom: 'Myopie et hypermétropie', capacite: 'Exploiter le modèle optique de l’œil pour expliquer la myopie et l’hypermétropie et leur correction.',
+      refs: ['37:prevoir:oeil1-ana-myope-loin', '37:prevoir:oeil1-ana-correction', '77:plausible:oeil1-val-pp-hyper'] },
+    { id: 'oeil1-persistance', nom: 'La persistance rétinienne', capacite: 'Citer des applications faisant appel à la persistance rétinienne et estimer l’ordre de grandeur de sa durée.',
+      refs: ['37:prevoir:oeil1-ana-persistance', '77:plausible:oeil1-val-fps', '34:oeil1-sapp-persistance', '36:oeil1-calcul'] },
+  ],
   'stl1-separation-purification': [
     { id: 'extrsolv-choix', nom: 'Choisir un solvant d’extraction', capacite: 'Justifier le choix d’un solvant d’extraction à l’aide de données tabulées (miscibilité avec l’eau, solubilité de l’espèce, sécurité).',
       refs: ['37:prevoir:extrsolv-ana-solvant', '37:prevoir:extrsolv-ana-miscible'] },

@@ -333,6 +333,7 @@ const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethode
 const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
 const SimulationAjoutsDoses = paresseux(() => import("./simulations/AjoutsDoses"), "SimulationAjoutsDoses");
 const SimulationChm = paresseux(() => import("./simulations/Chm"), "SimulationChm");
+const SimulationOeil1 = paresseux(() => import("./simulations/Oeil1"), "SimulationOeil1");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
 const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
@@ -880,6 +881,7 @@ const SIMULATIONS = [
   { id:371, label:"Mesurer et évaluer l’incertitude : séries de mesures, notice d’un appareil et compatibilité", niveau:"1STL", icon:"📏", color:"#0369a1", component: SimulationJfi },
   { id:374, label:"La chaîne de mesure : conditionner et numériser", niveau:"1STL", icon:"📟", color:"#0369a1", component: SimulationChm },
   { id:375, label:"Chaîne de mesure en tout ou rien : alerte et régulation de température", niveau:"1STL", icon:"🌡️", color:"#0f766e", component: SimulationTor },
+  { id:416, label:"L’œil : voir net, accommoder, corriger", niveau:"1STL", icon:"👁️", color:"#0e7490", component: SimulationOeil1 },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

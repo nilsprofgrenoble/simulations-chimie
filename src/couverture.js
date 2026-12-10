@@ -155,7 +155,7 @@ export const COUVERTURE = [
     { th: 'Chimie et développement durable', t: 'Techniques de synthèse, extraction, distillation, recristallisation, CCM et rendement', e: 'ok', chap: 'stl1-separation-purification' },
     { th: 'Chimie et développement durable', t: 'Réactions de synthèse : types, sites nucléophiles et électrophiles, hydrogène labile, alcools', e: 'ok', chap: 'stl1-reactions-synthese' },
     { th: 'Chimie et développement durable', t: 'Analyses : tests d’identification, spectroscopies UV-visible et IR, Beer-Lambert, dosages', e: 'avenir' },
-    { th: 'Image', t: 'Image, couleur et vision : œil, synthèses additive et soustractive, filtres', e: 'avenir' },
+    { th: 'Image', t: 'Image, couleur et vision : œil, synthèses additive et soustractive, filtres', e: 'partiel', chap: 'stl1-image-couleur', reste: 'vision des couleurs, synthèses additive et soustractive, filtres (simulation à venir)' },
     { th: 'Image', t: 'Images photographiques : lentille mince, appareil photographique, capteur CCD', e: 'avenir' },
     { th: 'Image', t: 'Stockage et transmission d’une image numérique', e: 'avenir' },
     { th: 'Instrumentation', t: 'Instruments de mesure : choix, notice, calibre, mesure par étalonnage', e: 'partiel', chap: 'stl1-instruments', reste: 'choisir un instrument (résolution, temps de réponse, étendue), exploiter une notice, incertitude-type d’un instrument gradué, jaugé ou à affichage numérique, changement de calibre' },

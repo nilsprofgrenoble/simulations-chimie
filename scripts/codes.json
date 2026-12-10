@@ -3957,5 +3957,15 @@
  "34:btsmont-acylation-froid": "SAPP969",
  "34:btsmont-distillation-vide": "SAPP970",
  "34:btsmont-recristallisation": "SAPP971",
- "34:btsmont-colonne": "SAPP972"
+ "34:btsmont-colonne": "SAPP972",
+ "34:oeil1-sapp-persistance.0": "SAPP973",
+ "34:oeil1-sapp-persistance.1": "SAPP974",
+ "37:prevoir:oeil1-ana-accommodation": "ANA1677",
+ "37:prevoir:oeil1-ana-myope-loin": "ANA1678",
+ "37:prevoir:oeil1-ana-correction": "ANA1679",
+ "37:prevoir:oeil1-ana-persistance": "ANA1680",
+ "77:plausible:oeil1-val-focale-repos": "VAL969",
+ "77:plausible:oeil1-val-pp-hyper": "VAL970",
+ "77:plausible:oeil1-val-fps": "VAL971",
+ "36:oeil1-calcul": "REA344"
 }
