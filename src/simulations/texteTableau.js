@@ -4,6 +4,7 @@
 //  { rows:[[texte]], st:{'i,j':{…}}, mg:[[i,j,nl,nc]], w:[%]|null, ca:'gcd…', sel:{i,j,i2,j2} }
 //  mg : cases fusionnées ; la case en haut à gauche (i, j) porte le texte et la mise en forme, elle s'étend sur nl lignes et nc colonnes.
 // ════════════════════════════════════════════════════════════════════════════
+import { formaterNombre } from './tableurCalculs.js';
 export const FUSIONS_MAX = 120;
 
 // Fusions valides : dans le tableau, au moins deux cases, sans chevauchement (la première gagne)
@@ -125,4 +126,31 @@ export function supprimer(o, axe, p, q) {
   const s = o.sel || { i: 0, j: 0 };
   r.sel = axe === 0 ? { i: cl(s.i, nl), j: s.j, i2: cl(s.i, nl), j2: s.j } : { i: s.i, j: cl(s.j, nc), i2: s.i, j2: cl(s.j, nc) };
   return r;
+}
+
+// ── Chiffres significatifs ──
+// Réduit à n chiffres significatifs les cases qui ne contiennent qu'un nombre (écriture française : 0,01234 ; −12,5 ; 1,234×10⁻³).
+// Une case qui a déjà n chiffres significatifs ou moins n'est pas touchée (on ne rajoute jamais de zéros) ; le texte, les unités et les autres cases restent tels quels.
+// tout = true : tout le tableau ; sinon seulement les cases du rectangle sélectionné.
+const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', '⁺': '' };
+const VERS_SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻' };
+export function arrondirNombre(texte, n) {
+  const m = /^([−-]?)(\d+(?:[.,]\d+)?)(?:\s*[×x*]\s*10([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?$/.exec(String(texte).trim());
+  if (!m || !(n >= 1)) return texte;
+  const chiffres = m[2].replace(/[.,]/, '').replace(/^0+/, '');
+  if (chiffres.length <= n) return texte;
+  const exp = m[3] ? Number([...m[3]].map(c => SUP[c]).join('')) : 0;
+  const x = (m[1] ? -1 : 1) * parseFloat(m[2].replace(',', '.')) * 10 ** exp;
+  if (!Number.isFinite(x)) return texte;
+  if (m[3]) {   // écriture ×10ⁿ : on la garde
+    const [mant, e] = x.toExponential(n - 1).split('e');
+    return mant.replace('.', ',').replace('-', '−') + '×10' + [...String(Number(e))].map(c => VERS_SUP[c]).join('');
+  }
+  return formaterNombre(x, n);
+}
+export function chiffresSignificatifs(o, n, tout) {
+  const rows = o.rows.map(r => r.slice());
+  const garde = tout ? null : new Set(casesDuRect(rectSel(o)));
+  for (let i = 0; i < rows.length; i++) for (let j = 0; j < rows[i].length; j++) if (!garde || garde.has(`${i},${j}`)) rows[i][j] = arrondirNombre(rows[i][j], n);
+  return { rows };
 }
