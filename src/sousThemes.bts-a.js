@@ -14,6 +14,8 @@ export default {
       refs: [A('mes-bts-materiau-reference'), A('mes-bts-carte-limite-action'), Vp('mes-bts-carte-tendance')] },
     { id: 'comparer-methodes', nom: 'Comparer deux méthodes : analyse de variance', capacite: 'Comparer deux méthodes d’analyse par une analyse de variance : Fexp, degrés de liberté, Ftable, conclusion avec un risque de 5 % et limites du test.',
       refs: [A('cmp-ana-dispersion'), A('cmp-ana-essais'), A('cmp-ana-risque'), Vp('cmp-val-equivalent'), Vp('cmp-val-ddl'), Vp('cmp-val-ddl-ok'), '34:cmp-sapp-ddl', '34:cmp-sapp-ecart', '36:cmp-calcul'] },
+    { id: 'budget', nom: 'Budget d’incertitude : où agir ?', capacite: 'Comparer, à l’aide d’une relation fournie, le poids relatif des différentes sources d’erreurs afin d’optimiser le processus de mesure ou d’identifier les causes de non-conformité.',
+      refs: [A('bie-ana-plus-grosse'), A('bie-ana-relire'), A('bie-ana-commune'), Vp('bie-val-somme'), Vp('bie-val-decision'), Vp('bie-val-ecriture-ok'), '34:bie-sapp-composee', '36:bie-calcul'] },
     { id: 'fidelite', nom: 'Répétabilité et reproductibilité', capacite: 'Exploiter des essais inter-laboratoires (ou intra-laboratoire) pour déterminer les écarts-types de répétabilité et de reproductibilité.',
       refs: [A('met-fid-sr-sR'), A('met-fid-cochran'), A('met-fid-intermediaire'), Vp('met-fid-sR-inferieur-sr')] },
     { id: 'aptitude', nom: 'Essais d’aptitude et z-score', capacite: 'Réaliser un essai d’aptitude et en exploiter les résultats pour évaluer le z-score à l’aide d’une méthode fournie.',

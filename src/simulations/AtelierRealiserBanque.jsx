@@ -2857,6 +2857,31 @@ function genCmpCalcul() {
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q1, q2, q3, q4], retenir: ['N = k × n ; ddl₁ = k − 1 ; ddl₂ = N − k.', 'Ftable se lit à la colonne ddl₁ et à la ligne ddl₂ de la table à 5 %.', 'Fexp plus grand que Ftable : écart significatif ; sinon aucun écart n’est mis en évidence (pas une preuve d’équivalence).'] };
 }
+function genBieCalcul() {
+  // Budget d'incertitude d'un dosage par étalonnage (sim 401) : incertitude relative composée, incertitude-type, incertitude élargie, part de la plus grosse source
+  const e = tire([1.2, 1.5, 1.8]), d = tire([0.5, 0.7]), s = tire([0.4, 0.8, 1.0]), v = tire([0.3, 0.4]), m = tire([12.8, 13.4, 14.1, 27.5]);   // valeurs choisies pour que l’oubli de la racine ne tombe jamais sur la bonne réponse
+  const s2 = e * e + d * d + s * s + v * v, ur = Math.sqrt(s2), u = ur / 100 * m, U = 2 * u, part = e * e / s2 * 100;
+  const g1 = v2 => FM.nbf(v2, 1), g2 = v2 => FM.nbf(v2, 2);
+  const intro = `Le budget d’incertitude d’un dosage du fer donne, pour une masse trouvée m = ${g1(m)}${NB}mg, quatre sources indépendantes d’incertitudes relatives : préparation de l’échantillon ${g1(e)}${NB}% ; droite d’étalonnage ${g1(d)}${NB}% ; solution mère ${g1(s)}${NB}% ; verrerie de dilution ${g1(v)}${NB}%. Relation fournie : le carré de l’incertitude relative composée est la somme des carrés des incertitudes relatives.`;
+  const q1 = { id: 'b0', type: 'num', q: <>Quelle est l’<b>incertitude relative composée</b>, en % ?</>, unite: '%', vrai: ur, tolRel: 0.03, csMin: 2,
+    aide: 'Additionnez les carrés des quatre incertitudes relatives, puis prenez la racine carrée.',
+    pieges: [[e + d + s + v, 'C’est la simple somme : il faut additionner les carrés, puis prendre la racine.'], [s2, 'Vous avez oublié la racine carrée.']],
+    expl: <>√({g1(e)}² + {g1(d)}² + {g1(s)}² + {g1(v)}²) = <b>{g2(ur)}{NB}%</b>.</> };
+  const q2 = { id: 'b1', type: 'num', q: <>Quelle est l’<b>incertitude-type u(m)</b>, en mg ?</>, unite: 'mg', vrai: u, tolRel: 0.04, csMin: 2,
+    aide: 'u(m) = incertitude relative × m (pensez que 1 % = 0,01).',
+    pieges: [[ur * m, 'Vous avez oublié de diviser par 100 : 1 % = 0,01.'], [ur / 100, 'Il faut multiplier par la masse m.']],
+    expl: <>u(m) = {g2(ur)}{NB}% × {g1(m)} = <b>{FM.nbf(u, 3)}{NB}mg</b>.</> };
+  const q3 = { id: 'b2', type: 'num', q: <>Quelle est l’<b>incertitude élargie U</b> pour k = 2, en mg ?</>, unite: 'mg', vrai: U, tolRel: 0.04, csMin: 2,
+    aide: 'U = k × u(m).',
+    pieges: [[u, 'C’est l’incertitude-type : il faut la multiplier par k = 2.'], [U * 50, 'Vérifiez la conversion des pourcentages.']],
+    expl: <>U = 2 × {FM.nbf(u, 3)} = <b>{FM.nbf(U, 3)}{NB}mg</b>, que l’on écrit avec 2 chiffres significatifs.</> };
+  const q4 = { id: 'b3', type: 'num', q: <>Quelle <b>part</b> du budget (en %) représente la préparation de l’échantillon ?</>, unite: '%', vrai: part, tolRel: 0.03, csMin: 2,
+    aide: 'Part = carré de l’incertitude de la source divisé par la somme des carrés, × 100.',
+    pieges: [[e / (e + d + s + v) * 100, 'Les parts se calculent avec les carrés, pas avec les incertitudes elles-mêmes.'], [e / ur * 100, 'Il faut le rapport des carrés, pas des incertitudes.']],
+    expl: <>Part = <Frac haut={<>{g1(e)}²</>} bas={<>{FM.nbf(s2, 2)}</>} /> × 100 = <b>{FM.nbf(part, 0)}{NB}%</b> : c’est la source à réduire en priorité.</> };
+  filtrer([q1, q2, q3, q4]);
+  return { intro, questions: [q1, q2, q3, q4], retenir: ['Sources indépendantes : on additionne les carrés des incertitudes relatives, puis on prend la racine.', 'u(m) = incertitude relative × m ; U = k × u(m), écrite avec 2 chiffres significatifs.', 'La part d’une source = son carré sur la somme des carrés : on agit sur la plus grosse.'] };
+}
 function genBiotAlpha() {
   const A = tire([44, 50, 60]), Lc = tire([15, 20, 25, 30]), C = tire([0.04, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2]), L = Lc / 10, alpha = A * L * C, k = tire([0.5, 1.5, 2]);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1), a2 = alpha * k, C2 = C * k;
@@ -8854,6 +8879,7 @@ const FAMILLES_BRUTES = [
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'ajd-calcul', groupe: 'Formules', titre: 'Ajouts dosés : dilution, droite, concentration de la fiole et teneur (BTS)', gen: genAjdCalcul, domaine: 'Ajouts dosés avec une électrode spécifique' },
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
+  { id: 'bie-calcul', groupe: 'Formules', titre: 'Budget d’incertitude d’un dosage par étalonnage : incertitude composée, élargie et part d’une source (BTS)', gen: genBieCalcul, domaine: 'Budget d’incertitude d’un dosage par étalonnage' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },

@@ -242,4 +242,5 @@ export const DESCRIPTIONS = {
   "RMN du proton : attribuer un spectre": "Un spectre RMN du proton et une banque de déplacements chimiques : compter les signaux, lire δ, l’intégration et la multiplicité (n + 1) pour attribuer chaque signal à un groupe de H, puis identifier ou confirmer une structure. Parcours guidé, exploration et deux défis.",
   "Ajouts dosés à volume variable avec une électrode spécifique": "Doser le fluorure d’un dentifrice avec une électrode spécifique : ajouter de l’étalon dans l’échantillon, corriger la dilution, tracer la droite, lire la teneur, et voir ce que la méthode corrige (matrice) ou non (fluor lié).",
   "Comparer deux méthodes : analyse de variance et test de Fisher": "Deux méthodes de titrage donnent-elles le même résultat ? Comparer l’écart entre les méthodes à la dispersion, lire la table de Fisher, conclure avec un risque de 5 % et connaître les limites du test.",
+  "Où se cache mon incertitude ? Budget d’un dosage par étalonnage": "D’où vient l’incertitude d’un dosage par étalonnage ? Lire le poids de chaque source, prévoir l’effet d’un changement de protocole et décider de la conformité.",
 };
