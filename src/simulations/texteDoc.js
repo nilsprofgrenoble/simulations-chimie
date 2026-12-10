@@ -39,7 +39,7 @@ function figSure0(f) {
   if (f.k === 'saut') return { k: 'saut', leg: '' };   // saut de page : la suite commence sur une nouvelle page à l'impression
   const leg = typeof f.leg === 'string' ? f.leg.slice(0, 120) : '';
   if (f.k === 'tab' && Array.isArray(f.rows)) {
-    const rows0 = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 120)));   // 120 caractères par case (une case fusionnée peut contenir une phrase)
+    const rows0 = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 200)));   // 200 caractères par case (une case fusionnée peut contenir une phrase)
     if (!rows0.some(r => r.some(c => c !== ''))) return null;
     const nc = Math.max(1, ...rows0.map(r => r.length)), rows = rows0.map(r => (r.length < nc ? [...r, ...Array(nc - r.length).fill('')] : r));
     const mg = fusionsSures(f.mg, rows.length, nc);   // cases fusionnées : [ligne, colonne, nb de lignes, nb de colonnes]
@@ -357,7 +357,7 @@ export function texteBrut(e) {
   let n = 0;
   return e.ordre.map(id => {
     const bl = e.b[id] || {};
-    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.k === 'photo' ? '[Image]' : f.k === 'dessin' ? '[Dessin]' : f.k === 'saut' ? '' : f.rows.map(r => r.join('\t')).join('\n'); }
+    if (bl.t === 'fig') { const f = figSure(bl.f); return !f ? '' : f.k === 'img' ? '[Graphique]' : f.k === 'photo' ? '[Image]' : f.k === 'dessin' ? '[Dessin]' : f.k === 'saut' ? '' : f.rows.map(r => r.map(c => c.replace(/\n/g, ' ')).join('\t')).join('\n'); }
     const t = enTexteBrut(bl.h);
     n = bl.t === 'ol' ? n + 1 : 0;
     return bl.t === 'ul' ? '• ' + t : bl.t === 'ol' ? n + '. ' + t : t;
@@ -401,7 +401,7 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
           const kf = f.fl && lg ? 100 / lg.total : 1;   // dans un cadre à côté du texte, le tableau remplit le cadre (qui porte déjà sa largeur)
           const stT = [lg ? `width:${f.fl ? 100 : lg.total}%;table-layout:fixed` : '', f.fs ? `font-size:${f.fs}pt` : ''].filter(Boolean).join(';');
           const cg = lg ? `<colgroup>${lg.cols.map(x => `<col style="width:${Math.round(x * kf * 100) / 100}%">`).join('')}</colgroup>` : '';
-          return `<table class="${cl}"${stT ? ` style="${stT}"` : ''}>${cg}${rows.map(([k, r]) => `<tr>${r.map((c, j) => { if (fu.cache.has(`${k},${j}`)) return ''; const b = f.ent && k === 0 ? 'th' : 'td', st = styleCaseTableau(f, k, j), sp = fu.debut[`${k},${j}`], span = sp ? `${sp[0] > 1 ? ` rowspan="${sp[0]}"` : ''}${sp[1] > 1 ? ` colspan="${sp[1]}"` : ''}` : ''; return `<${b}${span}${st ? ` style="${st}"` : ''}>${esc(c)}</${b}>`; }).join('')}</tr>`).join('')}</table>`;
+          return `<table class="${cl}"${stT ? ` style="${stT}"` : ''}>${cg}${rows.map(([k, r]) => `<tr>${r.map((c, j) => { if (fu.cache.has(`${k},${j}`)) return ''; const b = f.ent && k === 0 ? 'th' : 'td', st = styleCaseTableau(f, k, j), sp = fu.debut[`${k},${j}`], span = sp ? `${sp[0] > 1 ? ` rowspan="${sp[0]}"` : ''}${sp[1] > 1 ? ` colspan="${sp[1]}"` : ''}` : ''; return `<${b}${span}${st ? ` style="${st}"` : ''}>${esc(c).replace(/\n/g, '<br>')}</${b}>`; }).join('')}</tr>`).join('')}</table>`;
         };
         const tous = f.rows.map((r, k) => [k, r]), fu = carteFusions(f.mg);
         const lignes = f.ent ? tous.slice(1) : tous, enteteTab = f.ent ? tous[0] : null, n = decouper && !f.fl && !f.mg ? blocsTableau(lignes.length) : 1;   // un tableau à cases fusionnées n'est jamais coupé en blocs
@@ -422,7 +422,7 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
     corps += `<${tag}${st}${di(id)}>${h}</${tag}>`;
   });
   fermerListe();
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{border:1px solid #444;padding:3px 9px;text-align:right;overflow-wrap:anywhere}table.fig th{background:#eee}table.fig-h td,table.fig-h th,table.fig-n td,table.fig-n th{border:0;background:none}table.fig-h{border-top:1.5px solid #111;border-bottom:1.5px solid #111}table.fig-h tr+tr td{border-top:1px solid #bbb}table.fig-h th,table.fig-n th{border-bottom:1px solid #111}</style></head><body>${corps}</body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{height:1.5em;border:1px solid #444;padding:3px 9px;text-align:right;overflow-wrap:anywhere}table.fig th{background:#eee}table.fig-h td,table.fig-h th,table.fig-n td,table.fig-n th{border:0;background:none}table.fig-h{border-top:1.5px solid #111;border-bottom:1.5px solid #111}table.fig-h tr+tr td{border-top:1px solid #bbb}table.fig-h th,table.fig-n th{border-bottom:1px solid #111}</style></head><body>${corps}</body></html>`;
 }
 
 // ── Parties imposées d'un modèle de compte rendu (v: 1) ─────────────────────

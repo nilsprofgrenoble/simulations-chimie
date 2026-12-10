@@ -75,6 +75,8 @@ const AIDE = [
   'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Insertion › Symboles et unités » insère lettres grecques, flèches, ± × ° et unités courantes.',
   'Taille du texte : sélectionnez le texte puis choisissez sa taille (en points ; le texte normal fait 12 pt).',
   'Tableau : tirez le bord d’une colonne pour changer sa largeur (double-clic sur le bord : largeur automatique) ; ✎ ouvre la mise en forme du tableau (taille du texte, alignement des colonnes, gras, couleurs, bordures).',
+  'Fusionner des cases (✎ sur le tableau) : choisissez plusieurs cases en glissant de l’une à l’autre, ou clic sur la première puis Maj + clic sur la dernière (sur tablette : bouton « Étendre la sélection », puis touchez la dernière case), et cliquez sur « Fusionner ». « Séparer » les redécoupe. « + Ligne » et « + Colonne » ajoutent là où se trouve la sélection ; Entrée passe à la ligne dans une case.',
+  'Image, dessin ou tableau à côté du texte : le bouton à droite de la figure la place à gauche du texte, puis à droite, puis en pleine ligne. Deux figures placées à gauche se mettent côte à côte ; tirez le coin d’une image pour régler la largeur de la colonne de texte qui reste.',
   'Menu « Insertion » : un graphique ou un tableau préparé dans le tableur (dans le tableur, bouton « Au compte rendu »), un tableau simple à saisir ici (✎ pour le modifier ensuite), une image (photo ou schéma, réduite automatiquement), un dessin, un saut de page, des symboles et unités.',
   'Pas de formules d’équations en deux dimensions (fractions, racines) : écrivez-les en ligne, par exemple (a + b) / c, avec indices et exposants.',
   'Le document est enregistré automatiquement dans votre compte (votre professeur peut le lire). Un document partagé est modifié en direct : si deux personnes écrivent dans le même paragraphe au même moment, la modification la plus récente est gardée ; des paragraphes différents se combinent.',
@@ -754,6 +756,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <div className="gr-note" style={{ margin: 0 }}>{o.remplace ? 'Modification du tableau :' : 'Tableau à insérer :'} saisissez les cases (Tabulation pour passer à la suivante). Pour choisir plusieurs cases : <b>glissez</b> de l’une à l’autre, ou cliquez sur la première puis <b>Maj + clic</b> sur la dernière.</div>
         <div className="tx-tab-outils" role="toolbar" aria-label="Mise en forme des cases" data-tab-outils="1">
           <span className="gr-note" data-tab-selection="1">Sélection : <b>{nomSel}</b></span>
+          <button type="button" className={'tb-bt' + (o.etendre ? ' tb-bt-on' : '')} aria-pressed={!!o.etendre} onClick={() => majTab(q => ({ etendre: !q.etendre }))} style={{ width: 'auto', padding: '0 8px', fontWeight: 700, fontSize: 13 }} title="Sur tablette : touchez la première case, appuyez ici, puis touchez la dernière case" data-tab-etendre="1">{o.etendre ? 'Touchez la dernière case…' : '⤢ Étendre la sélection'}</button>
           <Menu compact nom="Choisir…" aide="Choisir toute la ligne, toute la colonne ou tout le tableau">
             <Item ic="⇔" t="Toute la ligne" onClick={choisirLignes}/><Item ic="⇕" t="Toute la colonne" onClick={choisirColonnes}/><Item ic="▦" t="Tout le tableau" onClick={choisirTout}/>
           </Menu>
@@ -781,11 +784,15 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           const x = (o.st && o.st[`${i},${j}`]) || {}, vise = cles.includes(`${i},${j}`), sp = fu.debut[`${i},${j}`];
           return <td key={j} rowSpan={sp ? sp[0] : undefined} colSpan={sp ? sp[1] : undefined} className={sp ? 'tx-grille-fusion' : undefined}
             onPointerEnter={ev => { if (glisseTab.current && ev.buttons === 1) majTab(q => ({ sel: { ...q.sel, i2: i, j2: j } })); }}>
-            <input className={'gr-in' + (vise ? ' tx-case-visee' : '')} aria-label={`Ligne ${i + 1}, colonne ${j + 1}`} value={c} maxLength={120} data-largeur={sp ? sp[1] : undefined}
-            onPointerDown={ev => { parSouris.current = true; if (ev.shiftKey) { ev.preventDefault(); majTab(q => ({ sel: { ...q.sel, i2: i, j2: j } })); } else { glisseTab.current = true; majTab(() => ({ sel: { i, j, i2: i, j2: j } })); } }}
+            <textarea rows={Math.min(5, Math.max(1, c.split('\n').length))} className={'gr-in tx-grille-saisie' + (vise ? ' tx-case-visee' : '')} aria-label={`Ligne ${i + 1}, colonne ${j + 1}`} value={c} maxLength={200} data-largeur={sp ? sp[1] : undefined}
+            onPointerDown={ev => {
+              if (ev.shiftKey || o.etendre) { ev.preventDefault(); parSouris.current = false; majTab(q => ({ sel: { ...q.sel, i2: i, j2: j }, etendre: false })); return; }   // étendre la sélection jusqu'ici (Maj + clic, ou bouton pour tablette)
+              parSouris.current = true; glisseTab.current = true; majTab(() => ({ sel: { i, j, i2: i, j2: j } }));
+            }}
             onFocus={() => { if (parSouris.current) { parSouris.current = false; return; } majTab(() => ({ sel: { i, j, i2: i, j2: j } })); }}
             style={{ width: sp && sp[1] > 1 ? `calc(${sp[1]} * 110px + ${sp[1] - 1} * 4px)` : undefined, fontWeight: x.b || (o.ent && i === 0) ? 800 : 400, fontStyle: x.i ? 'italic' : undefined, textDecoration: x.u ? 'underline' : undefined, color: x.fg, background: x.bg, textAlign: { g: 'left', c: 'center', d: 'right' }[ca[j]] }}
             onChange={ev => majTab(q => ({ rows: q.rows.map((rr, a) => (a === i ? rr.map((cc, b2) => (b2 === j ? ev.target.value : cc)) : rr)) }))}/></td>; })}</tr>)}</tbody></table></div>
+        {o.src && o.rows0 !== JSON.stringify(o.rows.map(r => r.map(c => c.trim()))) && <div className="gr-avert" role="status" data-tab-lien-perdu="1"><Pic n="warn"/> Ce tableau vient du tableur. Comme vous avez modifié ou réuni des cases, il ne sera plus mis à jour automatiquement depuis le tableur. (Mettre en forme, fusionner des cases vides ou ajouter des lignes vides ne change rien.)</div>}
         <div className="gr-ligne-btn">
           <button disabled={nbCases < 2} onClick={() => majTab(q => fusionner(q))} style={btn(false, '#0b4f94')} title="Réunir les cases sélectionnées en une seule (leurs textes sont mis bout à bout)" data-tab-fusionner="1">⊞ Fusionner</button>
           <button disabled={!aFusion} onClick={() => majTab(q => separer(q))} style={btn(false, '#0b4f94')} title="Redécouper les cases fusionnées sélectionnées" data-tab-separer="1">⊟ Séparer</button>

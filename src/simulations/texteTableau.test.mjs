@@ -1,7 +1,7 @@
 // Tests du tableau du traitement de texte (sélection, fusion, insertion, suppression) : node src/simulations/texteTableau.test.mjs
 import assert from 'node:assert/strict';
 import { fusionsSures, rectSel, fusionner, separer, inserer, supprimer, carteFusions } from './texteTableau.js';
-import { figSure, versHtml } from './texteDoc.js';
+import { figSure, versHtml, texteBrut } from './texteDoc.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const g = () => ({ rows: [['a', 'b', 'c'], ['d', 'e', 'f'], ['g', 'h', 'i']], st: { '1,1': { b: 1 } }, mg: [], ca: 'ccc', w: null, sel: { i: 0, j: 0, i2: 0, j2: 1 } });
 // fusion
@@ -27,4 +27,8 @@ ok(f.mg && f.mg.length === 1, 'figSure garde les fusions');
 const h = versHtml({ ordre: ['t'], b: { t: { t: 'fig', f } } });
 ok(/<th colspan="2"[^>]*>a b<\/th><th[^>]*>c<\/th><\/tr>/.test(h) && !/<th[^>]*><\/th><th[^>]*>c/.test(h), 'impression : case fusionnée en colspan, case recouverte absente');
 ok(carteFusions([[1, 1, 2, 2]]).cache.size === 3, 'carte des fusions');
+// case sur plusieurs lignes : retour à la ligne conservé à l'impression, remplacé par une espace dans le texte brut
+const fl = figSure({ k: 'tab', rows: [['a\nb', 'c'], ['d', 'e']], ent: false });
+ok(fl.rows[0][0] === 'a\nb' && /<td>a<br>b<\/td>/.test(versHtml({ ordre: ['t'], b: { t: { t: 'fig', f: fl } } })), 'case sur plusieurs lignes : <br> à l’impression');
+ok(texteBrut({ ordre: ['t'], b: { t: { t: 'fig', f: fl } } }) === 'a b\tc\nd\te', 'texte brut : la case sur plusieurs lignes tient sur une ligne');
 console.log(`texteTableau : ${n} vérifications réussies`);

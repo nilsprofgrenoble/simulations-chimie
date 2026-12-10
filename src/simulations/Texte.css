@@ -234,3 +234,7 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 .tx-page > .tx-arrivee-fixe { box-shadow: 0 0 0 4px #f5a31a; background: #fff7e6; border-radius: 8px; }
 @keyframes tx-arrivee { 0%, 55% { box-shadow: 0 0 0 4px #f5a31a; background: #fff7e6; } 100% { box-shadow: 0 0 0 0 transparent; background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .tx-page > .tx-arrivee { animation: none; box-shadow: 0 0 0 3px #f5a31a; } }
+
+/* cases de tableau : plusieurs lignes possibles (Entrée), une ligne vide garde sa hauteur */
+.tx-tab td, .tx-tab th { white-space: pre-wrap; height: 1.7em; }
+.tx-grille .tx-grille-saisie { resize: none; height: auto; min-height: 28px; line-height: 1.3; font-family: inherit; overflow-y: auto; }
