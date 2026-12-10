@@ -17,8 +17,8 @@ export const BLOCS_MAX = 800;
 // Toute figure peut avoir fl:'g' ou 'd' (placée à côté du texte, comme l'habillage de Word ; absent : pleine ligne).
 //  { k:'img', svg:'<svg…>', leg? } (graphique du grapheur) ou { k:'photo', src:'data:image/jpeg;base64,…', leg? } (image importée, réduite sur l'appareil avant d'être gardée).
 // Tout est re-contrôlé (taille, forme) ; une image SVG n'est jamais injectée dans la page : elle n'est affichée que dans un <img> (aucun script ne s'y exécute).
-export const SVG_MAX = 90000;
-export const PHOTO_MAX = 70000;   // taille maximale (caractères) d'une image importée, après réduction
+export const SVG_MAX = 200000;
+export const PHOTO_MAX = 110000;   // taille maximale (caractères) d'une image importée, après réduction
 const RE_PHOTO = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 // Origine d'une figure ajoutée depuis le tableur ou le grapheur (compteRendu.js) : { o: outil, d: document, s: onglet, z: zone, g: graphique, e: empreinte des données }
 const ID_SUR = /^[\w:-]{1,60}$/;
