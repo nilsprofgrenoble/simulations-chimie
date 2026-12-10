@@ -22,3 +22,19 @@ const a = ajusterHB(r.g, r.aller, opt(r.aller)), b = ajusterHB(r.g, r.retour, op
 assert.ok(a.ecart < 0.05 && b.ecart < 0.05, `${a.ecart} ${b.ecart}`);
 assert.ok(a.K > b.K * 0.5 && a.tau0 >= 0 && b.tau0 >= 0);
 console.log('rheoMesures : tout est juste', a.tau0.toFixed(2), b.tau0.toFixed(2), a.K.toPrecision(3), a.n.toFixed(2));
+// vrai export Lamy RM 100+ (dentifrice, déc. 2026) : titres « ɣ̇ » (gamma latin + point) et « Tau », 2 mesures par palier,
+// 5 au sommet, paliers isolés ou triplés au retour
+{
+  const D = [[1,259.1104],[1,259.569],[2.40014,271.9553],[2.40014,327.7317],[3.80028,385.8322],[3.80028,385.2227],[5.20042,431.8993],[5.20042,428.0663],[6.60056,462.8271],[6.60056,455.8465],[8.0007,497.1098],[8.0007,492.6496],[9.40084,527.3517],[9.40084,520.9811],[10.80098,550.9957],[10.80098,545.5767],[12.20112,574.8143],[12.20112,570.1508],[13.60126,596.3049],[15,620.2968],[15,613.3723],[15,609.1344],[15,590.1895],[15,590.1515],[13.59986,588.4543],[13.59986,574.2526],[12.19972,556.2913],[12.19972,554.2693],[10.79958,537.2567],[10.79958,533.9625],[9.399439,514.3036],[9.399439,511.508],[7.999299,489.4739],[7.999299,485.6102],[6.599159,462.4071],[6.599159,460.1736],[5.199019,436.147],[5.199019,433.1249],[3.798879,404.3646],[3.798879,399.9248],[2.398739,368.9623],[1,339.0153],[1,325.444],[1,318.4877]];
+  const M = [['N°', 'Tps', 'T°', 'ɣ̇', 'Tau', 'η', 'M', 'Rot'], ['', 's', '°C', 's-1', 'Pa', 'Pa.s', 'mN.m', 'rpm'],
+    ...D.map(([g, t], i) => [String(i + 1), '', '19,4', String(g).replace('.', ','), String(t).replace('.', ','), '', '', ''])];
+  const d = lireMesuresRheo(M);
+  assert.ok(!d.erreur, d.erreur); assert.equal(d.colG, 3); assert.equal(d.colT, 4);
+  assert.equal(d.nMesures, 44); assert.equal(d.nAller, 11); assert.equal(d.nRetour, 11); assert.equal(d.ignores, 0);
+  assert.equal(d.aller[1], 327.7317);            // dernière mesure du palier 2,4 s⁻¹ (la première n'est pas stabilisée)
+  assert.equal(d.aller[10], 620.2968); assert.equal(d.retour[10], 590.1515);   // sommet : première puis dernière mesure
+  assert.equal(d.retour[0], 318.4877); assert.equal(d.retour[1], 368.9623);
+  assert.ok(d.retour[0] > d.aller[0]);           // à 1 s⁻¹ le retour passe au-dessus : on le lit tel quel
+  const a = ajusterHB(d.g, d.aller, opt(d.aller)); assert.ok(a && a.ecart < 0.08, a && a.ecart);
+  console.log('rheoMesures (fichier RM 100+ réel) : juste', a.tau0.toFixed(0), a.K.toPrecision(3), a.n.toFixed(2), a.ecart.toFixed(3));
+}

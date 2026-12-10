@@ -24,6 +24,8 @@ const NB = " ";
 const GD = <mover><mi>γ</mi><mo>˙</mo></mover>;
 const FLUIDES = { ...PRODUITS, mystere: { nom: "Fluide X", tau0: 20, K: 1.5, n: 0.55, type: "plastique-non-ideal", thixo: 0 } };
 const GRILLE_LIN = Array.from({ length: 61 }, (_, i) => i * 5); // 0 … 300 s⁻¹
+// Borne « ronde » juste au-dessus de x : 1, 2, 2,5 ou 5 × 10ⁿ (15,75 → 20 ; 160 → 200)
+const arrondiHaut = (x) => { const p = Math.pow(10, Math.floor(Math.log10(x))); return [1, 2, 2.5, 5, 10].map((k) => k * p).find((v) => v >= x - 1e-9); };
 const GRILLE_LOG = gradientsLog(0.001, 1000, 90);
 const V = (s) => avecIndices(s);
 const sig3 = (x) => String(+x.toPrecision(3)).replace(".", ",");
@@ -237,7 +239,7 @@ function Exploration() {
   const charger = (r, nom) => {
     if (r.erreur) { setMsgMes(r.erreur); return; }
     setMes({ ...r, nom }); setGi(0); setPMod({ ...MODELE_DEPART }); setBranche("aller"); setBoucle(r.nRetour > 0);
-    setMsgMes(`${nom} : ${r.nAller} points à l’aller${r.nRetour ? `, ${r.nRetour} au retour` : ""}${r.ignores ? ` (${r.ignores} ligne${r.ignores > 1 ? "s" : ""} ignorée${r.ignores > 1 ? "s" : ""})` : ""}.`);
+    setMsgMes(`${nom} : ${r.nAller} points à l’aller${r.nRetour ? `, ${r.nRetour} au retour` : ""}${r.nMesures > r.nAller + r.nRetour ? ` (${r.nMesures} mesures regroupées par palier de gradient)` : ""}${r.ignores ? ` (${r.ignores} ligne${r.ignores > 1 ? "s" : ""} ignorée${r.ignores > 1 ? "s" : ""})` : ""}.`);
   };
   const ouvrirFichier = async (ev) => {
     const fi = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (!fi) return;
@@ -258,15 +260,17 @@ function Exploration() {
     series.push(serie(m.aller, { c: col }));
     if (boucle && aRetour) series.push(serie(m.retour, { c: "#ea580c", tirets: true }));
   }
-  const grille = logXe ? gradientsLog(rheo ? 0.001 : 0.1, 1000, 90) : GRILLE_LIN;
-  if (mod) series.push({ pts: grille.filter((x) => x > 0).map((x) => [x, f(tauHB(x, pMod), x)]), c: COULEURS.modele, tirets: true, ep: 2.6 });
   // L'échelle verticale suit les POINTS mesurés : un modèle mal réglé sort du cadre au lieu d'écraser les points.
   const vals = [];
   m.g.forEach((x, k) => [m.aller[k], m.retour[k]].forEach((t) => { if (t != null && t > 0) vals.push(f(t, x)); }));
   const vmax = vals.length ? Math.max(...vals) : 100, vmin = vals.length ? Math.min(...vals) : 1;
   const yr = vue === "eta" && logYe ? { y0: Math.pow(10, Math.floor(Math.log10(vmin))), y1: Math.pow(10, Math.ceil(Math.log10(vmax))) } : { y0: 0, y1: vmax * 1.1 };
   const gmax = vide ? 300 : Math.max(...m.g);
-  const xr = logXe ? { x0: rheo ? 0.001 : 0.1, x1: 1000 } : { x0: 0, x1: gmax > 300 ? Math.ceil(gmax / 100) * 100 : 300 };
+  // Mes mesures : l'axe s'arrête juste au-dessus du gradient maximal (un viscosimètre peut ne pas dépasser 15 s⁻¹)
+  const x1Lin = estMes && !vide ? arrondiHaut(gmax * 1.05) : gmax > 300 ? Math.ceil(gmax / 100) * 100 : 300;
+  const xr = logXe ? { x0: rheo ? 0.001 : 0.1, x1: 1000 } : { x0: 0, x1: x1Lin };
+  const grille = logXe ? gradientsLog(rheo ? 0.001 : 0.1, 1000, 90) : x1Lin === 300 ? GRILLE_LIN : Array.from({ length: 121 }, (_, k) => (k * x1Lin) / 120);
+  if (mod) series.push({ pts: grille.filter((x) => x > 0).map((x) => [x, f(tauHB(x, pMod), x)]), c: COULEURS.modele, tirets: true, ep: 2.6 });
   const tauBr = branche === "retour" && aRetour ? m.retour : m.aller;
   const gBr = m.g.filter((x, k) => tauBr[k] != null && tauBr[k] > 0), tBr = tauBr.filter((t) => t != null && t > 0);
   const ecart = mod && gBr.length ? ecartRelatif(gBr, tBr, pMod) : null;
@@ -286,14 +290,14 @@ function Exploration() {
       <span style={{ fontWeight: 400, fontSize: 13 }}>{aide}</span>
     </label>
   );
-  // K varie sur plusieurs ordres de grandeur (0,001 à 50 Pa·sⁿ) : curseur à graduation logarithmique + saisie directe
-  const KMIN = 0.001, KMAX = 50, posK = (K) => Math.log10(Math.min(KMAX, Math.max(KMIN, K)) / KMIN) / Math.log10(KMAX / KMIN);
+  // K varie sur plusieurs ordres de grandeur (0,001 à 50 Pa·sⁿ ; jusqu'à 1 000 pour mes mesures : dentifrice, pâtes…) : curseur à graduation logarithmique + saisie directe
+  const KMIN = 0.001, KMAX = estMes ? 1000 : 50, posK = (K) => Math.log10(Math.min(KMAX, Math.max(KMIN, K)) / KMIN) / Math.log10(KMAX / KMIN);
   const curseurK = (K, fn) => (
     <label style={{ display: "block", marginBottom: 8, fontSize: 14, color: KIT.txt2, fontWeight: 700 }}>
       Consistance K (Pa·sⁿ) <span style={{ color: KIT.txt }}>{sig3(K)}</span>
       <input type="range" min={0} max={1} step={0.002} value={posK(K)} aria-label="Consistance K, échelle logarithmique" aria-valuetext={`${sig3(K)} Pa·s puissance n`}
         onChange={(e) => fn(Number((KMIN * Math.pow(KMAX / KMIN, parseFloat(e.target.value))).toPrecision(3)))} style={{ width: "100%", display: "block", minHeight: 30, accentColor: "#0284c7" }} />
-      <span style={{ display: "flex", justifyContent: "space-between", fontWeight: 400, fontSize: 12.5 }}><span>0,001</span><span>0,01</span><span>0,1</span><span>1</span><span>10</span><span>50</span></span>
+      <span style={{ display: "flex", justifyContent: "space-between", fontWeight: 400, fontSize: 12.5 }}>{(estMes ? ["0,001", "0,01", "0,1", "1", "10", "100", "1 000"] : ["0,001", "0,01", "0,1", "1", "10", "50"]).map((t) => <span key={t}>{t}</span>)}</span>
       <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 400, fontSize: 13, marginTop: 4 }}>Valeur précise :
         <input inputMode="decimal" key={K} defaultValue={sig3(K)} aria-label="Consistance K, valeur précise" onBlur={(e) => { const v = lireNombre(e.target.value); if (v > 0) fn(Math.min(KMAX, Math.max(KMIN, v))); }}
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} style={{ width: 90, minHeight: 34, fontSize: 15, padding: "2px 6px", borderRadius: 8, border: `1px solid ${KIT.bord}` }} /></span>
@@ -315,7 +319,7 @@ function Exploration() {
       {estMes && (
         <div style={{ ...styleBoite, marginBottom: 8 }}>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>Mes mesures</div>
-          <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Fichier exporté par le viscosimètre (.xlsx, .ods ou .csv) : le site cherche les colonnes « Gradient » (s⁻¹) et « Contrainte » (Pa), même avec deux lignes de titres (noms puis unités). Une rampe aller-retour est séparée automatiquement au gradient maximal.</div>
+          <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Fichier exporté par le viscosimètre (.xlsx, .ods ou .csv) : le site cherche la colonne du gradient (« Gradient » ou « γ̇ », en s⁻¹) et celle de la contrainte (« Contrainte » ou « Tau », en Pa), même avec deux lignes de titres (noms puis unités). La rampe aller-retour est séparée automatiquement au gradient maximal. Quand le viscosimètre enregistre plusieurs mesures au même gradient, elles forment un palier dont on garde la <strong>dernière</strong> mesure, la plus stabilisée ; au palier le plus haut, la première mesure termine l’aller et la dernière commence le retour.</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             <label style={{ ...styleBouton(true, "#0f766e"), cursor: "pointer" }}><Pic n="upload" />Choisir un fichier
               <input type="file" accept={EXTENSIONS} onChange={ouvrirFichier} style={{ position: "absolute", width: 1, height: 1, opacity: 0 }} aria-label="Choisir le fichier de mesures du viscosimètre" /></label>
