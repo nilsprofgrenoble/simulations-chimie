@@ -31,6 +31,7 @@ import { flushSync } from "react-dom";
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { CompteRenduProvider, BoutonsCompteRendu } from "./CompteRendu";
+import { copierFigure } from "../copieGraphique";
 import { useCompteRendu } from "./compteRenduContexte";
 import { empreinte, compacterSvg } from "../compteRendu";
 import { BarreHistorique, usePlaceDocument, usePlaceMenus, MenuDocContenu } from "../HistoriqueBarre";
@@ -411,6 +412,9 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   };
   const copier = ev => {
     if (edit || (ev.target.tagName === 'INPUT')) return;
+    // un graphique est sélectionné (cadre bleu) : Ctrl+C copie le GRAPHIQUE (à coller dans le compte rendu, Word, Google Docs…)
+    const gC = selG ? graphiques.find(x => x.id === selG) : null;
+    if (gC) { copierGraphique(gC, ev); return; }
     // Vers l'extérieur (simulation, autre logiciel) : les VALEURS calculées ; en interne : les formules (gardées dans presse)
     const formules = enTexte(cells, plage), t = enValeurs(cells, res, plage); ev.clipboardData.setData('text/plain', t); ev.preventDefault();
     // aussi en tableau HTML (valeurs affichées et mise en forme) : collé dans le compte rendu, Word ou Google Docs, il arrive en vrai tableau
@@ -816,6 +820,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       if (cr) { cr.ajouter({ f: { k: 'tab', rows, ent: true }, src: { s: ongletId }, nom: `Résultats : ${nomM}` }); return; }
       setMsg('Choisissez d’abord un compte rendu : menu « Fichier › Envoyer vers un compte rendu… ».'); return;
     }
+    if (action === 'copier') { copierGraphique(g, null); return; }
     if (action === 'rapport') {
       const svg = zoneOutil().querySelector(`[data-tb-graphique="${g.id}"] svg`);
       const texte = svg ? new XMLSerializer().serializeToString(svg) : '';
@@ -837,6 +842,21 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       if (!ok) setMsg(MSG_FENETRE_BLOQUEE);
       return;
     }
+  };
+  // Copier un graphique (Ctrl+C sur le graphique sélectionné, ou menu « Copier ») : collé (Ctrl+V) dans le compte rendu, il redevient une figure
+  const copierGraphique = (g, ev) => {
+    const calc = calcs[g.id];
+    if (!calc || calc.vide) { if (ev) ev.preventDefault(); setMsg('Ce graphique n’a pas encore de données : il n’y a rien à copier.'); return; }
+    const svg = zoneOutil().querySelector(`[data-tb-graphique="${g.id}"] svg`);
+    const texte = svg ? new XMLSerializer().serializeToString(svg) : '';
+    if (!texte || texte.length > SVG_MAX) { if (ev) ev.preventDefault(); setMsg(texte ? 'Ce graphique est trop détaillé pour être copié.' : 'Graphique introuvable : réessayez.'); return; }
+    const nomG = g.titre || `${calc.series.filter(x => x.cy).map(x => x.cy.nom).join(', ')} = f(${calc.cx.nom})`;
+    setMsg('');
+    copierFigure({ k: 'img', svg: compacterSvg(texte) }, nomG, ev).then(ok => {
+      if (!ok) { setMsg('Copie impossible dans ce navigateur : utilisez le bouton « Ajouter au compte rendu ».'); return; }
+      const t = { copie: true, texte: 'Graphique copié. Dans ton compte rendu, clique où tu veux le placer puis fais Ctrl+V (coller).' };
+      setToast(t); setTimeout(() => setToast(x => (x === t ? null : x)), 7000);
+    });
   };
   // Impression : la zone utilisée (cellules remplies ou mises en forme), avec la mise en forme ; sans quadrillage, comme dans un vrai tableur
   const imprimer = () => {

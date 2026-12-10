@@ -98,7 +98,15 @@ export function largeursTableau(f) {
   const somme = f.w.reduce((a, b) => a + b, 0), k = somme > 100 ? 100 / somme : 1;
   return { total: Math.round(somme * k * 10) / 10, cols: f.w.map(x => Math.round(x * k * 100) / 100) };
 }
-export const urlSvg = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+// Un graphique du tableur n'a qu'un viewBox (pas de width/height) : dans une image, il n'a alors pas de taille propre et s'affichait
+// vide (largeur 0) dans le compte rendu. On lui donne la taille de son viewBox (l'image reste réductible par max-width).
+export function avecTaille(svg) {
+  const m = /^<svg\b([^>]*)>/.exec(String(svg || ''));
+  if (!m || /\swidth\s*=/.test(m[1])) return svg;
+  const vb = /viewBox\s*=\s*"\s*[-\d.eE]+[\s,]+[-\d.eE]+[\s,]+([\d.eE]+)[\s,]+([\d.eE]+)\s*"/.exec(m[1]);
+  return vb ? svg.replace(/^<svg\b/, `<svg width="${vb[1]}" height="${vb[2]}"`) : svg;
+}
+export const urlSvg = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(avecTaille(svg));
 function construireFig(doc, el, f) {
   if (f.fl) el.classList.add('tx-fl', 'tx-fl-' + f.fl);
   if (f.k === 'saut') {

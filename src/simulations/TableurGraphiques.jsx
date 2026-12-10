@@ -165,6 +165,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
   };
   const fin = () => { const q = glis.current; glis.current = null; if (q && q.bouge && geo) onGeo(geo); setGeo(null); };
   const clavier = ev => {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey && ev.key.toLowerCase() === 'c') { ev.preventDefault(); ev.stopPropagation(); onAction('copier'); return; }   // Ctrl+C : copier le graphique
     if (ev.ctrlKey || ev.metaKey) return;   // Ctrl+Z, Ctrl+Y… : gérés par le tableur
     ev.stopPropagation();
     if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); onAction('supprimer'); }
@@ -213,6 +214,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
           {g.tg && <button type="button" data-tangentes-effacer onClick={() => onGeo({ tg: null })} title="Effacer la construction des tangentes" aria-label="Effacer les tangentes">↺</button>}
           {!integre && <MenuPoints titre="Autres actions sur le graphique" classe="tb-graph-plus">
             {!crCache && <button type="button" data-ferme onClick={() => onAction('rapport')} data-cr-graphique><Pic n={cr ? 'plus' : 'file'}/> Au compte rendu</button>}
+            <button type="button" data-ferme onClick={() => onAction('copier')} data-tb-copier-graphique title="Copier le graphique, puis le coller (Ctrl+V) dans le compte rendu, Word ou Google Docs"><Pic n="clipboard"/> Copier (Ctrl+C)</button>
             <button type="button" data-ferme onClick={() => onAction('imprimer')}><Pic n="printer"/> Imprimer (ou PDF)</button>
             <button type="button" data-ferme className="tb-ge-pp-danger" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>
           </MenuPoints>}
