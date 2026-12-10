@@ -76,7 +76,7 @@ const reflux2gt = {
           R('tenu', A => A.tenu('ballon') || A.tenu('refrigerant'), [
             'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le ballon ?',
             'Le montage doit être tenu par une pince fixée à une potence.',
-            'Approchez la potence du col du ballon : sa pince s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
+            'Approchez la pince du col du ballon : elle s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
           regleElevateur, regleEauBranchee, regleEauSens, regleAir,
         ],
         reference: [['elevateur', {}, ['banc', 300]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: MELANGE, n: 0.35 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
@@ -128,7 +128,7 @@ const regleRecueil = R('recueil', A => A.sur('refrigerant', 'erlenmeyer', 'point
 const regleTenusDist = R('tenu', A => A.tenu('ballon') && A.tenu('refrigerant'), [
   'Qu’est-ce qui retient le ballon et le réfrigérant incliné ?',
   'Le ballon et le réfrigérant sont chacun tenus par une pince fixée à une potence.',
-  'Approchez une potence du col du ballon, et une autre du milieu du réfrigérant.'], A => [...A.P('ballon'), ...A.P('refrigerant')].filter(p => !p.liens.some(l => A.P('potence').some(q => q.uid === l.h))).map(p => p.uid));
+  'Approchez une pince du col du ballon, et une autre du milieu du réfrigérant.'], A => [...A.P('ballon'), ...A.P('refrigerant')].filter(p => !p.liens.some(l => A.P('potence').some(q => q.uid === l.h))).map(p => p.uid));
 const refDistillation = (avecColonne) => [
   ['elevateur', {}, ['banc', 210]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: avecColonne ? MELANGE : COLORE, n: 0.4 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
   ['pierrePonce', {}, ['sur', 'ballon', 'grain', 'dedans']],
@@ -287,7 +287,7 @@ const coulee = {
           R('tenu', A => A.tenu('tricol') || A.tenu('refrigerant'), [
             'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le ballon tricol ?',
             'Le montage doit être tenu par une pince fixée à une potence.',
-            'Approchez la potence du col central du ballon tricol : sa pince s’y fixe.'], A => A.P('tricol').map(p => p.uid)),
+            'Approchez la pince du col central du ballon tricol : elle s’y fixe.'], A => A.P('tricol').map(p => p.uid)),
           regleElevateur, regleEauBranchee, regleEauSens, regleAir,
         ],
         reference: [['elevateur', {}, ['banc', 300]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['tricol', { r: MELANGE, n: 0.35 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
@@ -355,7 +355,7 @@ const deanStark = {
           R('tenu', A => A.tenu('ballon') || A.tenu('refrigerantBoules'), [
             'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le montage ?',
             'Le montage doit être tenu par une pince fixée à une potence.',
-            'Approchez la potence du col du ballon : sa pince s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
+            'Approchez la pince du col du ballon : elle s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
           regleElevateur, regleEauBranchee, regleEauSens, regleAir,
         ],
         reference: [['elevateur', {}, ['banc', 250]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: MELANGE, n: 0.4 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
@@ -418,7 +418,7 @@ const regleBurette = rec => [
   R('tenu', A => A.tenu('burette'), [
     'Qu’est-ce qui maintient la burette verticale ?',
     'La burette est tenue verticalement par une pince fixée à une potence.',
-    'Approchez la potence du haut de la burette : sa pince s’y fixe.'], A => A.P('burette').map(p => p.uid)),
+    'Approchez la pince du haut de la burette : elle s’y fixe.'], A => A.P('burette').map(p => p.uid)),
   R('sous', A => A.sur('burette', rec, 'pointe', 'col'), [
     'Où tombent les gouttes de solution titrante ?',
     `La pointe de la burette doit arriver juste au-dessus du ${rec === 'becher' ? 'bécher' : 'col de l’erlenmeyer'}.`,
@@ -445,7 +445,7 @@ const ampoule = {
           R('tenu', A => A.tenu('ampoule'), [
             'Qu’est-ce qui maintient l’ampoule pendant que le liquide s’écoule ?',
             'L’ampoule à décanter est tenue par une pince (ou posée dans un anneau) fixée à une potence.',
-            'Approchez la potence du col de l’ampoule : sa pince s’y fixe.'], A => A.P('ampoule').map(p => p.uid)),
+            'Approchez la pince du col de l’ampoule : elle s’y fixe.'], A => A.P('ampoule').map(p => p.uid)),
           R('recueil', A => A.sur('ampoule', 'becher', 'pointe', 'col'), [
             'Où recueille-t-on la phase du bas ?',
             'Un bécher, posé sous la douille de l’ampoule, recueille la phase soutirée.',
@@ -517,7 +517,7 @@ const filtration = {
           R('tenu', A => A.tenu('fioleVide'), [
             'La fiole est-elle à l’abri d’un basculement pendant l’aspiration ?',
             'La fiole à vide est maintenue par une pince fixée à une potence.',
-            'Approchez la potence du col de la fiole à vide.'], A => A.P('fioleVide').map(p => p.uid)),
+            'Approchez la pince du col de la fiole à vide : elle s’y fixe.'], A => A.P('fioleVide').map(p => p.uid)),
           regleIntrus('becher', ['Le bécher fait-il partie du montage ?', 'Le bécher ne sert pas ici : le filtrat est recueilli dans la fiole à vide.', 'Retirez le bécher.']),
           regleAir,
         ],
@@ -919,7 +919,7 @@ const TOL = '#fef3c7';
 const regleTenu = (v, nom) => R('tenu', A => A.tenu(v), [
   `Si l’on retire le support, qu’est-ce qui retient ${nom} ?`,
   `${nom[0].toUpperCase() + nom.slice(1)} doit être tenu par une pince fixée à une potence.`,
-  `Approchez la potence du col : sa pince s’y fixe.`], A => A.P(v).map(p => p.uid));
+  `Approchez la pince du col : elle s’y fixe.`], A => A.P(v).map(p => p.uid));
 const regleElevateurDe = v => R('elevateur', A => A.sur(v, 'elevateur', 'fond', 'plateau'), [
   'En cas de problème, comment retirer le chauffage d’un seul geste, sans toucher à la verrerie ?',
   'Le chauffe-ballon se pose sur un support élévateur : on l’abaisse pour arrêter aussitôt le chauffage.',
@@ -967,7 +967,7 @@ const btsSoxhlet = {
           R('tenu', A => A.tenu('ballon') || A.tenu('soxhlet') || A.tenu('refrigerantBoules'), [
             'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le montage ?',
             'Le montage doit être tenu par une pince fixée à une potence.',
-            'Approchez la potence du col du ballon : sa pince s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
+            'Approchez la pince du col du ballon : elle s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
           regleElevateur, regleEauBranchee, regleEauSens, regleAir,
         ],
         reference: [['elevateur', {}, ['banc', 300]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: TOL, n: 0.4 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
@@ -1029,7 +1029,7 @@ const btsLavage = {
           R('tenu', A => A.tenu('ampoule'), [
             'Qu’est-ce qui maintient l’ampoule pendant que le liquide s’écoule ?',
             'L’ampoule à décanter est tenue par une pince (ou un anneau) fixée à une potence.',
-            'Approchez la potence du col de l’ampoule : sa pince s’y fixe.'], A => A.P('ampoule').map(p => p.uid)),
+            'Approchez la pince du col de l’ampoule : elle s’y fixe.'], A => A.P('ampoule').map(p => p.uid)),
           regleIntrus('fioleVide', [
             'Doit-on aspirer le liquide à travers un filtre ?',
             'La fiole à vide sert à la filtration sous vide ; ici, on sépare deux phases liquides par simple écoulement.',
@@ -1120,7 +1120,7 @@ const btsDeanStark = {
           R('tenu', A => A.tenu('ballon') || A.tenu('refrigerantBoules'), [
             'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le montage ?',
             'Le montage doit être tenu par une pince fixée à une potence.',
-            'Approchez la potence du col du ballon : sa pince s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
+            'Approchez la pince du col du ballon : elle s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
           regleElevateur, regleEauBranchee, regleEauSens, regleAir,
         ],
         reference: [['elevateur', {}, ['banc', 250]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: TOL, n: 0.4 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
@@ -1492,7 +1492,7 @@ const btsColonne = {
           R('tenu', A => A.tenu('colonneChroma'), [
             'Qu’est-ce qui maintient la colonne bien verticale ?',
             'La colonne est tenue par une pince fixée à une potence, bien verticale pour que les bandes restent horizontales.',
-            'Approchez la potence du haut de la colonne : sa pince s’y fixe.'], A => A.P('colonneChroma').map(p => p.uid)),
+            'Approchez la pince du haut de la colonne : elle s’y fixe.'], A => A.P('colonneChroma').map(p => p.uid)),
           regleIntrus('buchner', [
             'Doit-on filtrer un solide ?',
             'L’entonnoir Büchner sert à la filtration sous vide : ici, l’éluant s’écoule par gravité à travers la silice.',

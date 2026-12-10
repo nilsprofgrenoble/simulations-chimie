@@ -33,6 +33,9 @@
 .mx-outils button:disabled { opacity: .45; cursor: default; }
 .mx-nom { font-size: 13.5px; font-weight: 700; color: #0369a1; }
 .mx-aide { font-size: 13px; color: #64748b; }
+.mx-histo { display: inline-flex; gap: 4px; }
+.mx-outils .mx-annuler { border-color: #0f766e; color: #0f766e; background: #f0fdfa; font-weight: 700; }
+.mx-outils .mx-histo button span { font-size: 16px; line-height: 1; }
 .mx-espace { flex: 1; }
 .mx-zoom { display: inline-flex; gap: 4px; }
 .mx-zoom button:first-child, .mx-zoom button:nth-child(2) { min-width: 34px; font-size: 17px; line-height: 1; padding: 4px 8px; }
@@ -144,3 +147,4 @@
   .mx-plein-leg .mx-plein-bas { grid-area: bas; }
 }
 @media (prefers-reduced-motion: reduce) { .mx-halo, .mx-cible, .mx-pose { animation: none; } }
+.mx-svg:focus { outline: none; }

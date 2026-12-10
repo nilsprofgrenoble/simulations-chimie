@@ -20,7 +20,7 @@ export const NOMS = {
   ballon: 'Ballon à fond rond', bicol: 'Ballon bicol', tricol: 'Ballon tricol', becher: 'Bécher', erlenmeyer: 'Erlenmeyer', chauffeBallon: 'Chauffe-ballon',
   bunsen: 'Bec Bunsen', elevateur: 'Support élévateur', refrigerant: 'Réfrigérant à eau', vigreux: 'Colonne de Vigreux', coude: 'Tête de distillation',
   thermometre: 'Thermomètre', ampoule: 'Ampoule à décanter', ampouleCoulee: 'Ampoule de coulée', bouchon: 'Bouchon', pierrePonce: 'Pierre ponce',
-  potence: 'Potence avec pince', vide: 'Tuyau à vide (vers la trompe à eau)', cable: 'Câble de l’électrode', vegetal: 'Végétal broyé (lavande)', electrode: 'Électrode de pH', phmetre: 'pH-mètre', cellule: 'Cellule conductimétrique', conductimetre: 'Conductimètre', cableCond: 'Câble de la cellule', agitateur: 'Agitateur magnétique', barreau: 'Barreau aimanté', burette: 'Burette graduée', pipette: 'Pipette jaugée', eprouvette: 'Éprouvette graduée', fioleVide: 'Fiole à vide', buchner: 'Entonnoir Büchner', entonnoir: 'Entonnoir', refrigerantBoules: 'Réfrigérant à boules', deanStark: 'Appareil de Dean-Stark', soxhlet: 'Extracteur de Soxhlet', eauIn: 'Arrivée d’eau froide (robinet)', eauOut: 'Sortie d’eau (vers l’évier)',
+  potence: 'Pince (sur sa potence)', vide: 'Tuyau à vide (vers la trompe à eau)', cable: 'Câble de l’électrode', vegetal: 'Végétal broyé (lavande)', electrode: 'Électrode de pH', phmetre: 'pH-mètre', cellule: 'Cellule conductimétrique', conductimetre: 'Conductimètre', cableCond: 'Câble de la cellule', agitateur: 'Agitateur magnétique', barreau: 'Barreau aimanté', burette: 'Burette graduée', pipette: 'Pipette jaugée', eprouvette: 'Éprouvette graduée', fioleVide: 'Fiole à vide', buchner: 'Entonnoir Büchner', entonnoir: 'Entonnoir', refrigerantBoules: 'Réfrigérant à boules', deanStark: 'Appareil de Dean-Stark', soxhlet: 'Extracteur de Soxhlet', eauIn: 'Arrivée d’eau froide (robinet)', eauOut: 'Sortie d’eau (vers l’évier)',
 };
 const RECEPTEURS = new Set(['erlenmeyer', 'becher', 'eprouvette', 'fiole', 'tube']);   // un récipient de recueil n'emporte pas ce qui coule dedans
 const TENABLES = new Set(['ballon', 'bicol', 'tricol', 'refrigerant', 'refrigerantBoules', 'soxhlet', 'fioleVide', 'electrode', 'vigreux', 'erlenmeyer', 'ampoule', 'ampouleCoulee', 'burette', 'colonneChroma']);
@@ -78,7 +78,7 @@ function tournerAutour(p, cx, cy, da) {
 const normAngle = a => { let r = ((a + 180) % 360 + 360) % 360 - 180; if (Math.abs(r + 180) < 1e-9) r = 180; return r1(r); };
 const parUid = (l, u) => l.find(p => p.uid === u);
 
-// Pièces emportées quand on déplace « uid » : ce qui est emboîté dedans, posé dessus ou tenu par elle (sauf ce qu'une autre potence tient)
+// Pièces emportées quand on déplace « uid » : ce qui est emboîté dedans, posé dessus ou tenu par elle (sauf ce qui est posé dessus et tenu par une autre potence)
 export function groupe(pieces, uid, tout = false) {
   const S = new Set([uid]);
   let change = true;
@@ -86,12 +86,18 @@ export function groupe(pieces, uid, tout = false) {
     change = false;
     for (const c of pieces) {
       if (S.has(c.uid)) continue;
-      if (!c.liens.some(l => S.has(l.h) && l.porte)) continue;
+      const portes = c.liens.filter(l => S.has(l.h) && l.porte);
+      if (!portes.length) continue;
+      // une pièce tenue par une autre potence, simplement posée sur le groupe (ballon dans le chauffe-ballon), reste en place ;
+      // une pièce emboîtée (réfrigérant sur le col du ballon) suit, avec sa pince et sa potence
       const tenuAilleurs = c.liens.some(l => !S.has(l.h) && l.h !== 'banc' && parUid(pieces, l.h)?.v === 'potence');
-      if (tenuAilleurs && !tout) continue;
+      const seulementPose = !estTuyau(c) && portes.every(l => ancres(c)[l.a]?.k === 'fond');
+      if (tenuAilleurs && seulementPose && !tout) continue;
       S.add(c.uid); change = true;
     }
   }
+  // la potence suit la pièce qu'elle tient : on déplace la pièce, sa pince (et sa potence) viennent avec
+  for (const q of pieces) if (q.v === 'potence' && !S.has(q.uid) && pieces.some(c => S.has(c.uid) && c.liens.some(l => l.h === q.uid))) S.add(q.uid);
   return S;
 }
 // Déplace le groupe de uid de (dx, dy) depuis les positions « depart » (aperçu pendant le glissement)
@@ -226,10 +232,25 @@ export function poser(pieces, uid, seuil = 42) {
   if (!acc) {
     if (p.v === 'potence') return remplacerGroupe(l, S, p, posePotenceLibre(p));
     if (p.v === 'elevateur') return remplacerGroupe(l, S, p, { ...p, h: 40, y: BANC - 40, liens: [{ h: 'banc', a: 1, b: 0 }] });
-    return reformerTuyaux(l);
+    return reformerTuyaux(reformerPotences(l));
   }
-  return reformerTuyaux(accrocher(l, uid, acc, S));
+  return reformerTuyaux(reformerPotences(accrocher(l, uid, acc, S)));
 }
+// Chaque potence qui tient une pièce se replace d'elle-même (côté et bras sans collision) après chaque geste :
+// l'élève ne gère que la pince, la potence suit.
+export function reformerPotences(pieces) {
+  let l = pieces;
+  for (const q of pieces) {
+    if (q.v !== 'potence') continue;
+    const c = l.find(x => x.liens.some(k => k.h === q.uid)); if (!c) continue;
+    const k = c.liens.find(x => x.h === q.uid);
+    l = accrocher(l, q.uid, { type: 'potence', hote: c.uid, b: k.a, garder: true }, new Set([q.uid]));
+  }
+  return l;
+}
+// Pièce tenue par la potence uid (ou null)
+export const tenuePar = (pieces, uid) => pieces.find(c => c.liens.some(k => k.h === uid)) || null;
+export const potenceDe = (pieces, p) => pieces.find(q => q.v === 'potence' && p.liens.some(k => k.h === q.uid)) || null;
 // Un groupe lâché en partie hors de la zone y est ramené (sinon on ne pourrait plus l'attraper)
 export function rentrer(pieces, S) {
   const bs = pieces.filter(p => S.has(p.uid)).map(boitePiece); if (!bs.length) return pieces;
@@ -254,7 +275,7 @@ export function accrocher(pieces, uid, acc, S = groupe(pieces, uid)) {
         const s0 = c.x + (fx ? 1 - POTENCE.socle[1] : POTENCE.socle[0]) * c.w, s1 = c.x + (fx ? 1 - POTENCE.socle[0] : POTENCE.socle[1]) * c.w;   // socle
         return n + (b.x < tige + 6 && tige - 6 < b.x + b.w && b.y < BANC && haut < b.y + b.h ? 1 : 0) + (b.x < bras[1] - 14 && bras[0] < b.x + b.w && b.y < t.y && t.y < b.y + b.h ? 1 : 0)
           + (b.x < s1 && s0 < b.x + b.w && b.y + b.h > BANC - 12 ? 1 : 0);
-      }, 0) + (tige < 8 || tige > LARG - 8 ? 5 : 0) + Math.abs(lw - 150) / 1000;
+      }, 0) + (tige < 8 || tige > LARG - 8 ? 5 : 0) + Math.abs(lw - 150) / 1000 + (acc.garder && fx !== (p.fx ? 1 : 0) ? 0.5 : 0);   // une potence déjà posée garde son côté si elle le peut
       if (sc < score) { score = sc; q = c; }
     }
     const pi = ancres(q).find(a => a.k === 'pince');
@@ -334,7 +355,7 @@ function remplacerGroupe(pieces, S, avant, apres) {
 // Tourner une pièce (et ce qu'elle emporte) : elle quitte ses supports
 export function tourner(pieces, uid, da) {
   const S = groupe(pieces, uid), p = parUid(pieces, uid), c = centre(p);
-  return reformerTuyaux(detacher(pieces, S).map(x => (S.has(x.uid) ? tournerAutour(x, c.x, c.y, da) : x)));
+  return reformerTuyaux(reformerPotences(detacher(pieces, S).map(x => (S.has(x.uid) ? tournerAutour(x, c.x, c.y, da) : x))));
 }
 // Les tuyaux branchés suivent leur point d'eau (forme recalculée)
 export function reformerTuyaux(pieces) {
