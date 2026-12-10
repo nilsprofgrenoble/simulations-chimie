@@ -16,7 +16,7 @@ import { champ, carte, lien, ACCENT, GRIS, VERT, ROUGE } from "./cahierProjetSty
 //  CAHIER DE PROJET (TSTL), version réelle (base : supabase/66-cahier-projet.sql).
 //  • Page 403 « Cahier de projet » : le cahier d'un groupe. Les membres écrivent (page de garde, séances, demandes de matériel) ;
 //    le professeur lit, laisse un retour par séance et décide des demandes.
-//  • ProjetsProf : onglet « Projets » de « Mes classes » (groupes, demandes à valider, impression des fiches d'un jour).
+//  • ProjetsProf : « Mes classes » › « Donner du travail » › « Cahiers de projet » (groupes, demandes à valider, impression des fiches d'un jour).
 //  • CarteProjetEleve : carte « Mon cahier de projet » de l'espace élève (rien si l'élève n'a pas de groupe).
 //  Aucun nom d'élève sur le serveur : les membres sont désignés par leur identifiant ; le professeur voit en plus les prénoms de son carnet (resté dans son navigateur).
 // ═══════════════════════════════════════════════════════════════════════════
@@ -498,7 +498,7 @@ export function SimulationCahierProjet({ naviguer }) {
   }, [eleve, groupe]);
   if (!sess) return <div style={{ ...carte, maxWidth: 560, margin: '0 auto', display: 'grid', gap: 10 }}><b>Connecte-toi pour ouvrir ton cahier de projet.</b><div><button type="button" onClick={() => naviguer(39)} style={styleBouton(true, ACCENT)}>Me connecter</button></div></div>;
   if (groupe) return <Cahier key={groupe} groupe={groupe} naviguer={naviguer} />;
-  if (prof) return <div style={{ ...carte, maxWidth: 620, margin: '0 auto', display: 'grid', gap: 10 }}><b>Ouvrez un cahier depuis « Mes classes », onglet « Projets ».</b><div><button type="button" onClick={() => naviguer(40)} style={styleBouton(true, ACCENT)}>Mes classes</button></div></div>;
+  if (prof) return <div style={{ ...carte, maxWidth: 620, margin: '0 auto', display: 'grid', gap: 10 }}><b>Ouvrez un cahier depuis « Mes classes », onglet « Donner du travail », bouton « Cahiers de projet ».</b><div><button type="button" onClick={() => naviguer(40)} style={styleBouton(true, ACCENT)}>Mes classes</button></div></div>;
   if (mes === null) return <div role="status" style={{ color: KIT.txt2 }}>Chargement…</div>;
   if (!mes.length) return <div style={{ ...carte, maxWidth: 560, margin: '0 auto' }}>Tu n’as pas encore de groupe de projet : ton professeur le créera.</div>;
   return (

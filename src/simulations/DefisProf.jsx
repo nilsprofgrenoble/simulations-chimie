@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════
 //  DÉFIS DES ENSEIGNANTS (suivi professeur) :
-//   • CarteDefis : une petite carte discrète « Prochain défi » avec sa marche à suivre (masquable, mémorisé sur l'appareil) ;
+//   • CarteDefis : une ligne discrète « Prochain défi » en bas de l'accueil, marche à suivre dépliable (masquable, mémorisé sur l'appareil) ;
 //   • MonParcours : la liste complète des six paliers et des défis (menu « Mon compte et outils ») ;
 //   • RubanPalier : bandeau unique, à la première visite après un changement de palier (comme chez les élèves).
 //  Logique : ../defisProfModele.js ; lecture et événements : ../defisProfServeur.js.
@@ -33,26 +33,23 @@ function Aquarelle({ n, taille, bonus = 0 }) {
 }
 
 export function CarteDefis({ defis, onParcours, naviguer }) {
+  // Une ligne discrète en bas de l'accueil de la classe ; la marche à suivre se déplie à la demande
   const [masquee, setMasquee] = useState(() => lire('defis-carte-masquee') === '1');
   const { faits, bonus } = defis, suivant = prochainDefi(faits);
   if (masquee || !suivant) return null;
   const n = palierProf(faits, bonus), palier = PALIERS[n - 1], av = avanceeProf(faits, bonus);
+  const lienStyle = { background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 };
   return (
-    <section data-carte-defis aria-label="Prochain défi" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 12px', padding: '12px 16px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 14 }}>
-      <Aquarelle n={n} taille={150} bonus={bonus} />
-      <div style={{ flex: '1 1 280px', minWidth: 0 }}>
-        <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIS }}>Mon parcours · {palier.nom}</div>
-        <div style={{ fontSize: 15.5, fontWeight: 800, color: KIT.txt, margin: '2px 0' }}>Prochain défi : {suivant.titre}</div>
-        <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.5 }}><b>Marche à suivre :</b> {suivant.aide}</div>
-        {av.suivant && !av.parBonus && <div style={{ fontSize: 12.5, color: GRIS, marginTop: 4 }}>★ {av.fait} · encore {av.manque} pour « {av.suivant.nom} »</div>}
-      </div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        {naviguer && ESSAI_DEFI[suivant.cle] && <div style={{ display: 'grid', gap: 5, justifyItems: 'start', maxWidth: 230 }}>
-          <button type="button" data-defi-essai onClick={() => naviguer(ESSAI_DEFI[suivant.cle])} style={styleBouton(true, ACCENT)}>Voir comment ça marche</button>
-          <span style={{ fontSize: 12.5, color: GRIS, lineHeight: 1.4 }}>C’est un essai : rien n’est enregistré. Le défi se coche quand vous le faites dans votre classe.</span>
-        </div>}
-        <button type="button" data-defi-parcours onClick={onParcours} style={styleBouton(false, ACCENT)}>Tous les défis</button>
-        <button type="button" data-defi-masquer onClick={() => { ecrire('defis-carte-masquee', '1'); setMasquee(true); }} style={{ background: 'none', border: 0, padding: '4px 2px', color: GRIS, fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Masquer</button>
+    <section data-carte-defis aria-label="Prochain défi" style={{ display: 'flex', gap: '6px 10px', alignItems: 'flex-start', flexWrap: 'wrap', margin: '14px 0 0', padding: '8px 12px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12 }}>
+      <Aquarelle n={n} taille={40} bonus={bonus} />
+      <details style={{ flex: '1 1 260px', minWidth: 0, fontSize: 13.5, color: GRIS, lineHeight: 1.5 }}>
+        <summary style={{ cursor: 'pointer' }}><b style={{ color: KIT.txt }}>Mon parcours · {palier.nom}</b> · Prochain défi : {suivant.titre}{av.suivant && !av.parBonus ? ` · ★ ${av.fait}, encore ${av.manque} pour « ${av.suivant.nom} »` : ''}</summary>
+        <div style={{ margin: '6px 0 2px', color: KIT.txt }}><b>Marche à suivre :</b> {suivant.aide}</div>
+        {naviguer && ESSAI_DEFI[suivant.cle] && <div style={{ marginTop: 4 }}><button type="button" data-defi-essai onClick={() => naviguer(ESSAI_DEFI[suivant.cle])} style={lienStyle}>Voir comment ça marche</button> <span style={{ fontSize: 12.5 }}>(un essai : rien n’est enregistré)</span></div>}
+      </details>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', flex: 'none', paddingTop: 1, marginLeft: 'auto' }}>
+        <button type="button" data-defi-parcours onClick={onParcours} style={lienStyle}>Tous les défis</button>
+        <button type="button" data-defi-masquer onClick={() => { ecrire('defis-carte-masquee', '1'); setMasquee(true); }} style={{ ...lienStyle, color: GRIS, fontWeight: 600 }}>Masquer</button>
       </div>
     </section>);
 }

@@ -54,11 +54,12 @@ export function BarreAction({ q, rang, total, nbRep, nbEleves, suivante, action,
     </div>);
 }
 
-export function CarteAvantLancer({ onEssai, occupe }) {
+export function CarteAvantLancer({ onEssai, occupe, dejaServeur }) {
   // Une fois une vraie séance lancée, la carte se réduit à un lien discret
   const fait = essaiFait();
   const coche = <span data-essai-fait style={{ color: '#15803d', fontWeight: 800 }}>✓ Essai terminé</span>;
-  if (dejaLance()) return <p style={{ margin: '0 0 10px', fontSize: 13.5, color: GRIS }}>{fait ? <>{coche}. Envie de le refaire ? <button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Refaire l’essai</button></> : <>Envie de revoir le déroulé ? <button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Essayer sans élèves</button></>}</p>;
+  // dejaLance() : mémoire de cet appareil ; dejaServeur : séance déjà lancée avec ce compte, sur n'importe quel appareil
+  if (dejaLance() || dejaServeur) return <p style={{ margin: '0 0 10px', fontSize: 13.5, color: GRIS }}>{fait ? <>{coche}. Envie de le refaire ? <button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Refaire l’essai</button></> : <>Envie de revoir le déroulé ? <button type="button" data-essai-direct onClick={onEssai} disabled={occupe} style={{ background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline' }}>Essayer sans élèves</button></>}</p>;
   return (
     <div data-avant-lancer style={{ display: 'grid', gap: 8, maxWidth: 640, margin: '0 0 12px', padding: '12px 16px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#f8fafc' }}>
       <b style={{ fontSize: 15.5 }}>Avant votre première séance</b>

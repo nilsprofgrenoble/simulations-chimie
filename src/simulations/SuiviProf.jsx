@@ -199,7 +199,34 @@ const css = `
   .sp-sec { border: 1px solid #d5dfeb; border-radius: 12px; padding: 10px 16px; font: 700 14.5px Inter, system-ui, sans-serif; cursor: pointer; color: #0c1a2e; background: #fff; }
   .sp-sec:hover { border-color: #0b4f94; }
   .sp-cta:focus-visible, .sp-sec:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
-  @media (max-width: 480px) { .sp-onglets { gap: 2px 18px; } .sp-onglet { font-size: 14.5px; } .sp-menu { margin-left: 0; } .sp-menu-liste { right: auto; left: 0; min-width: min(250px, calc(100vw - 32px)); } }
+  .sp-onglet.sp-direct { color: #0b4f94; display: inline-flex; align-items: center; }
+  .sp-onglet.sp-direct .ic { display: inline-block; }
+  /* Carte « Questions en direct » de l'accueil de la classe */
+  .sp-cdirect { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 0 0 12px; padding: 14px 18px; background: #fff; border: 2px solid #0b4f94; border-radius: 18px; }
+  .sp-cdirect .sp-puce { width: 46px; height: 46px; border-radius: 14px; }
+  .sp-cdirect .sp-puce .ic { width: 28px; height: 28px; }
+  .sp-cdirect h3 { margin: 0; font: 800 18px Outfit, Inter, sans-serif; color: #0c1a2e; }
+  .sp-cdirect p { margin: 2px 0 0; color: #4a5b73; font-size: 14px; line-height: 1.45; }
+  .sp-lien { background: none; border: 0; padding: 0; color: #0b4f94; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sp-mode { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 12px; background: #eef2f7; border-radius: 999px; flex-wrap: wrap; }
+  .sp-mode button { border: 0; background: transparent; border-radius: 999px; padding: 7px 14px; font: 700 14px Inter, system-ui, sans-serif; color: #4a5b73; cursor: pointer; }
+  .sp-mode button[aria-pressed="true"] { background: #fff; color: #0c1a2e; box-shadow: 0 1px 3px rgba(12,26,46,.15); }
+  .sp-mode button:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
+  .sp-sep { width: 1px; height: 22px; background: #d5dfeb; margin: 0 4px; }
+  @media (max-width: 480px) { .sp-menu { margin-left: 0; } .sp-menu-liste { right: 0; left: auto; min-width: min(250px, calc(100vw - 32px)); } }
+  /* Téléphone : le menu du compte se réduit à côté de la classe ; les onglets deviennent une grille de 3 × 2 cases à pictogramme */
+  @media (max-width: 560px) {
+    .sp-tete-page { flex-wrap: nowrap; }
+    .sp-select { flex: 1 1 auto; min-width: 0; }
+    .sp-menu > summary { padding: 0 12px; }
+    .sp-menu > summary .sp-menu-txt { display: none; }
+    .sp-onglets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-bottom: 0; margin: 12px 0 16px; }
+    .sp-onglet { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; margin: 0; padding: 8px 4px; min-height: 58px; border: 1px solid #d5dfeb; border-radius: 12px; background: #fff; font-size: 13px; line-height: 1.2; }
+    .sp-onglet .ic { display: block; width: 22px; height: 22px; margin: 0; }
+    .sp-onglet[aria-selected="true"] { border: 2px solid #0b4f94; background: #eef4fb; }
+    .sp-mode { display: grid; grid-template-columns: 1fr 1fr; border-radius: 14px; width: 100%; box-sizing: border-box; }
+    .sp-mode button { border-radius: 10px; font-size: 13px; padding: 8px 6px; }
+  }
 `;
 
 
@@ -280,6 +307,24 @@ function ConserverClasse({ classe, classes, an, occupe, onConserver, onDeuxAns, 
         <span><b>Classe sur deux ans (BTS…)</b><small>Ses comptes sont gardés automatiquement à la première rentrée, puis supprimés à la fin du cycle.</small></span>
       </label>
       <p className="sp-sous" style={{ margin: '8px 0 0', fontSize: 13 }}>Le choix vaut pour une rentrée seulement. Un courriel vous le rappellera en juin et fin août. <button type="button" onClick={() => naviguer(47)} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', font: 'inherit' }}>Données personnelles</button></p>
+    </section>);
+}
+
+// Carte « Questions en direct » en tête de l'accueil de la classe : l'outil le plus utilisé, à un clic
+const sansPicto = t => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '');
+function CarteDirectAccueil({ classe, onPreparer, onCode }) {
+  const chap = chapitresDe(classe.chapitres || [])[0];
+  return (
+    <section className="sp-cdirect" data-carte-direct aria-label="Questions en direct">
+      <span className="sp-puce" aria-hidden="true"><Pic n="direct"/></span>
+      <div style={{ flex: '1 1 260px', minWidth: 0 }}>
+        <h3>Questions en direct</h3>
+        <p>{chap ? <>Chapitre en cours : <b style={{ color: '#0c1a2e' }}>{sansPicto(chap.label)}</b>. 5 questions prêtes, une par point du programme.</> : 'Une question projetée, les élèves répondent sur leur téléphone, vous voyez les réponses arriver.'}</p>
+      </div>
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+        <button type="button" data-preparer-direct onClick={onPreparer} style={styleBouton(true, '#0b4f94')}>Préparer la séance</button>
+        <button type="button" className="sp-lien" data-direct-code-accueil onClick={onCode}>Avec un code (sans compte)</button>
+      </div>
     </section>);
 }
 
@@ -365,6 +410,7 @@ export function SimulationSuiviProf({ naviguer }) {
   // Défis et paliers de l'enseignant (supabase/50) : silencieux si le serveur ne sait pas répondre
   const [parcours, setParcours] = useState(false);
   const [essais, setEssais] = useState(false);
+  const [directCode, setDirectCode] = useState(false);   // onglet Questions en direct : séance avec la classe, ou avec un code (élèves sans compte)
   // séance avec code, sans classe (supabase/51) : élèves sans compte. Ouverte d'emblée quand on arrive de l'essai (« préparer ma séance »)
   const [seanceCode, setSeanceCode] = useState(() => premiereSeanceDemandee());
   useEffect(() => { if (seanceCode) oublierPremiereSeance(); }, [seanceCode]);
@@ -484,16 +530,19 @@ export function SimulationSuiviProf({ naviguer }) {
 
   const ouvrirDevoirs = (o, idTP) => { if (o === 'devoirs' && idTP) { setFicheTP({ id: idTP }); } else if (o === 'devoirs') { setFicheTP(null); } ouvrir(o); };
 
+  // Refonte du 10 déc. 2026 : Questions en direct en 2e onglet ; « Projets » (cahiers de projet) rangé dans « Donner du travail » ;
+  // « Mon compte » s'ouvre depuis le menu à côté du nom de la classe
   const ongletsListe = [
     { id: 'synthese', label: 'Accueil', icone: 'home' },
+    { id: 'direct', label: 'Questions en direct', icone: 'direct', cls: 'sp-direct' },
     { id: 'devoirs', label: 'Donner du travail', icone: 'pin' },
-    { id: 'projets', label: 'Projets', icone: 'book' },
     { id: 'eleves', label: `Élèves (${eleves.length})`, icone: 'users' },
-    { id: 'stats', label: 'Statistiques', icone: 'chartup' },
+    { id: 'stats', label: 'Résultats', icone: 'chartup' },
     { id: 'reglages', label: 'Réglages', icone: 'gear' },
   ];
-  // « Questions en direct » se lance depuis Devoirs, « Mon compte » depuis le menu à côté du nom : leurs onglets ne sont plus dans la barre
-  const actif = DETAILS.includes(onglet) ? 'stats' : onglet === 'reprendre' ? 'synthese' : onglet === 'direct' ? 'devoirs' : onglet === 'compte' ? 'reglages' : onglet;
+  const actif = DETAILS.includes(onglet) ? 'stats' : onglet === 'reprendre' ? 'synthese' : onglet === 'projets' ? 'devoirs' : onglet === 'compte' ? 'reglages' : onglet;
+  const ouvrirDirect = code => { setDirectCode(!!code); setFicheTP(null); ouvrir('direct'); };
+  const dejaLanceServeur = !!(defisProf && defisProf.faits.includes('direct_lance'));
   const choisirOnglet = id => ouvrir(id === 'stats' ? (DETAILS.includes(onglet) ? onglet : 'exos') : id);
   const clavier = e => {
     const k = ongletsListe.findIndex(o => o.id === actif), pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -531,10 +580,10 @@ export function SimulationSuiviProf({ naviguer }) {
           {classes.map(c => <option key={c.id} value={c.id}>{c.nom}{moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
         </select>
         <details className="sp-menu" data-menu-classe>
-          <summary><Pic n="user"/>Mon compte et outils <span aria-hidden="true">▾</span></summary>
+          <summary aria-label="Mon compte et outils"><Pic n="user"/><span className="sp-menu-txt">Mon compte et outils</span> <span aria-hidden="true">▾</span></summary>
           <div className="sp-menu-liste">
             {!invite && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFormClasse(v => !v); }} disabled={occupe} data-nouvelle-classe><Pic n="plus"/>Nouvelle classe</button>}
-            <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setSeanceCode(true); }} data-seance-code-menu><Pic n="projector"/>Questions en direct avec un code (sans compte élève)</button>
+            {!classe && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setSeanceCode(true); }} data-seance-code-menu><Pic n="projector"/>Questions en direct avec un code (sans compte élève)</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEssais(v => !v); }} data-essais-menu><Pic n="eye"/>Essayer sans rien enregistrer</button>
             {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="trophy"/>Mon parcours (tous les défis)</button>}
@@ -601,11 +650,21 @@ export function SimulationSuiviProf({ naviguer }) {
         <>
           <div className="sp-onglets" role="tablist" aria-label="Suivi de la classe" onKeyDown={clavier}>
             {ongletsListe.map(o => (
-              <button key={o.id} id={`sp-onglet-${o.id}`} type="button" role="tab" className="sp-onglet" aria-selected={actif === o.id} aria-controls="sp-panneau"
+              <button key={o.id} id={`sp-onglet-${o.id}`} type="button" role="tab" className={`sp-onglet${o.cls ? ` ${o.cls}` : ''}`} aria-selected={actif === o.id} aria-controls="sp-panneau"
                 tabIndex={actif === o.id ? 0 : -1} onClick={() => choisirOnglet(o.id)}><Pic n={o.icone}/>{o.label}</button>))}
           </div>
-                    {onglet === 'direct' && <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} chapitre={directInit || undefined} />}
+          {onglet === 'direct' && (
+            <div data-onglet-direct>
+              <div className="sp-mode" role="group" aria-label="Avec qui faire la séance">
+                <button type="button" aria-pressed={!directCode} data-direct-mode="classe" onClick={() => setDirectCode(false)}>Élèves de « {classe.nom} » (avec compte)</button>
+                <button type="button" aria-pressed={directCode} data-direct-mode="code" onClick={() => setDirectCode(true)}>Avec un code (sans compte)</button>
+              </div>
+              {directCode
+                ? <QuestionsDirectProf key="code" classe={{ id: null, nom: 'Séance avec code', chapitres: classe.chapitres || [] }} eleves={[]} />
+                : <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} chapitre={directInit || undefined} dejaLanceServeur={dejaLanceServeur} />}
+            </div>)}
           {onglet === 'reprendre' && <p style={{ margin: '0 2px 12px' }}><button onClick={() => ouvrir('synthese')} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'underline' }}>← Retour à la vue d’ensemble</button></p>}
+          {actif === 'stats' && <p data-resultats-aide style={{ margin: '0 2px 10px', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Les résultats de toute la classe, exercice par exercice. Pour suivre un élève en particulier : onglet <button type="button" className="sp-lien" onClick={() => ouvrir('eleves')}>Élèves</button>.</p>}
           {actif === 'stats' && (
             <div style={{ display: 'flex', gap: 6, margin: '0 0 12px', flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, color: KIT.txt2 }}>
               Afficher :
@@ -614,14 +673,15 @@ export function SimulationSuiviProf({ naviguer }) {
               <button onClick={() => ouvrir('sims')} style={stylePetitBouton(onglet === 'sims', '#475569')}>Temps sur les simulations</button>
             </div>)}
 
-          {onglet === 'synthese' && defisProf && !parcours && <CarteDefis defis={defisProf} onParcours={() => setParcours(true)} naviguer={naviguer} />}
           {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => !estGardee(c, anPurge)) && (
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} onPlusTard={() => setBandeauMasque(true)} />)}
 
           <div id="sp-panneau" role="tabpanel" aria-labelledby={`sp-onglet-${actif}`}>
-          {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} sansCorrection={sansCorrection} />}
+          {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} sansCorrection={sansCorrection}
+            carteDirect={<CarteDirectAccueil classe={classe} onPreparer={() => ouvrirDirect(false)} onCode={() => ouvrirDirect(true)} />}
+            pied={defisProf && !parcours ? <CarteDefis defis={defisProf} onParcours={() => setParcours(true)} naviguer={naviguer} /> : null} />}
           {onglet === 'devoirs' && (ficheTP
             ? <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><FicheDevoirTP key={`${classe.id}:${ficheTP.id || 'nouveau'}`} classe={classe} idInitial={ficheTP.id} docInitial={ficheTP.doc} retour={() => { setFicheTP(null); setVersionTP(v => v + 1); }} /></Suspense>
             : <>
@@ -629,9 +689,11 @@ export function SimulationSuiviProf({ naviguer }) {
                 barre={fermer => <div role="group" aria-label="Type de devoir" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
                 {[['tous', 'Tous'], ['sim', 'Simulations'], ['tp', 'TP à rendre']].map(([v, n]) => (
                   <button key={v} type="button" aria-pressed={filtreDev === v} data-filtre-devoirs={v} onClick={() => { setFiltreDev(v); fermer(); }} className="sp-filtre">{n}</button>))}
-                <button type="button" onClick={() => ouvrir('direct')} data-lancer-direct className="sp-filtre">Question en direct</button>
+                <span className="sp-sep" aria-hidden="true" />
+                <button type="button" onClick={() => { fermer(); ouvrir('projets'); }} data-cahiers-projet className="sp-filtre"><Pic n="book"/>Cahiers de projet</button>
                 </div>} />
             </>)}
+          {onglet === 'projets' && <p style={{ margin: '0 2px 12px' }}><button type="button" className="sp-lien" data-retour-devoirs onClick={() => ouvrir('devoirs')}>← Tous les devoirs</button></p>}
           {onglet === 'projets' && <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><ProjetsProf key={classe.id} classe={classe} eleves={eleves} naviguer={naviguer} /></Suspense>}
           {onglet === 'reprendre' && <AReprendreProf eleves={eleves} lignes={lignes} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
           {onglet === 'eleves' && <ElevesProf onApercu={setApercu} classe={classe} eleves={eleves} lignes={lignes} aVerifier={aVerifier} exos={exos} defis={defis} etq={etq} proprio={proprio} onReinitialiser={reinitialiser} onSupprimer={supprimerEleve} />}
