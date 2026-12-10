@@ -199,8 +199,8 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 /* figure placée à côté du texte (habillage) : le texte, une liste ou une autre figure du même côté se placent à côté */
 .tx-page { display: flow-root; }
 .tx-fig:not(.tx-fl) { clear: both; }
-.tx-fl { float: left; max-width: calc(85% - 36px); margin: 4px 14px 6px 0; padding: 6px 30px 6px 6px; box-sizing: content-box; }   /* la figure peut prendre jusqu'à 85 % de la page : le texte garde au moins une colonne étroite */
-.tx-fl-d { float: right; margin: 4px 0 6px 14px; }
+.tx-fl { float: left; max-width: calc(85% - 36px); margin: 16px 14px 6px 0; padding: 6px 30px 6px 6px; box-sizing: content-box; }   /* la figure peut prendre jusqu'à 85 % de la page : le texte garde au moins une colonne étroite */
+.tx-fl-d { float: right; margin: 16px 0 6px 14px; }
 .tx-fl .tx-tab { max-width: 100%; }
 .tx-b[data-t="ul"], .tx-b[data-t="ol"] { display: flow-root; }
 .tx-fig-cote { position: absolute; top: 2px; right: 30px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; line-height: 1; color: #0b4f94; padding: 0; }
@@ -216,6 +216,13 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
   .tx-fl.tx-fig > .tx-fig-mod ~ .tx-fig-cote { top: 58px; }
 }
 @media (max-width: 520px) { .tx-fl { float: none; max-width: 100%; margin: 10px 0; } }
+/* bouton « Texte à côté » : une étiquette lisible, posée sur le bord haut de la figure (elle dit ce qu'un clic va faire) */
+.tx-page .tx-fig > button.tx-fig-cote, .tx-page .tx-fig > .tx-fig-mod ~ button.tx-fig-cote, .gr-racine .tx-page .tx-fig > button.tx-fig-cote {
+  right: auto; bottom: auto; left: 8px; top: -13px; width: auto; height: auto; min-width: 0; min-height: 26px; padding: 2px 11px; z-index: 3;
+  font: 700 12.5px Inter, sans-serif; white-space: nowrap; box-shadow: 0 1px 4px rgba(15, 23, 42, .25); border-radius: 999px;
+}
+.tx-page .tx-fig > button.tx-fig-cote:hover { background: #dbeafe; border-color: #1d4ed8; }
+@media (max-width: 520px) { .gr-racine .tx-page .tx-fig > button.tx-fig-cote { min-height: 36px; top: -18px; } }
 
 /* Panneau « Plan du document » (PlanCompteRendu.jsx) : à droite sur grand écran, en bas sur téléphone */
 .tx-plan-panneau { position: fixed; z-index: 1200; top: 70px; right: 12px; width: 340px; max-height: calc(100vh - var(--tx-plan-haut, 90px) - 12px); overflow-y: auto; background: #fff; border: 1px solid #d5dfeb; border-radius: 16px; box-shadow: 0 14px 36px rgba(15,23,42,.18); padding: 10px 12px 14px; box-sizing: border-box; font: 14px/1.4 Inter, system-ui, sans-serif; color: #0c1a2e; text-align: left; }

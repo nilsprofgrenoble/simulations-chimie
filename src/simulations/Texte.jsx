@@ -42,6 +42,7 @@ import { useIconeOnglet, typeDocument } from "../iconeOnglet";
 //  Modèle du document et nettoyage : texteDoc.js. Limites (voir l'aide) : pas de formules d'équations en 2D. Collage : mise en forme gardée après nettoyage (coller), tableaux et images collés repris.
 // ====================================================
 const CLE_OUTIL = 'texte-outil-v1';
+const LARGEUR_COTE = 42;   // largeur (% de la page) d'une image mise à côté du texte la première fois
 const COULEURS_TEXTE = [['Noir', '#111827'], ['Rouge', '#dc2626'], ['Orange', '#ea580c'], ['Vert', '#15803d'], ['Bleu', '#1d4ed8'], ['Violet', '#7c3aed']];
 const COULEURS_SURLIGNE = [['Jaune', '#fef08a'], ['Vert clair', '#bbf7d0'], ['Bleu clair', '#bfdbfe'], ['Rose', '#fbcfe8'], ['Aucun surlignage', 'transparent']];
 const SYMBOLES = [
@@ -670,7 +671,13 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const cote = ev.target.closest && ev.target.closest('.tx-fig-cote');
     if (cote) {   // figure à côté du texte : pleine ligne → à gauche → à droite → pleine ligne
       const bl = cote.closest('[data-id]'), id = bl && bl.getAttribute('data-id'), cur = assainirDoc(doc), x = id && cur.b[id];
-      if (x && x.t === 'fig' && x.f) { const f = figSure({ ...x.f, fl: x.f.fl === 'g' ? 'd' : x.f.fl === 'd' ? '' : 'g' }); if (f) h.etape(() => setEtat({ ordre: cur.ordre, b: { ...cur.b, [id]: x.v ? { t: 'fig', f, v: 1 } : { t: 'fig', f } } })); }
+      if (x && x.t === 'fig' && x.f) {
+        const fl = x.f.fl === 'g' ? 'd' : x.f.fl === 'd' ? '' : 'g', k = x.f.k;
+        // première mise à côté d'une image large : on la réduit à environ la moitié de la page, pour que le texte ait une vraie colonne (l'élève peut ensuite la régler)
+        const large = !x.f.fl && (k === 'img' || k === 'photo' || k === 'dessin') && (x.f.lw || (k === 'dessin' ? Math.min(100, Math.round(x.f.w / 6.5)) : 100)) > LARGEUR_COTE;
+        const f = figSure({ ...x.f, fl, ...(large ? { lw: LARGEUR_COTE } : {}) }); if (f) h.etape(() => setEtat({ ordre: cur.ordre, b: { ...cur.b, [id]: x.v ? { t: 'fig', f, v: 1 } : { t: 'fig', f } } }));
+        // le curseur passe dans le paragraphe qui suit la figure : on peut écrire à côté tout de suite
+        if (f && fl) setTimeout(() => { try { const r = racine.current, fe = r && r.querySelector(`[data-id="${id}"]`), n = fe && fe.nextElementSibling; if (!n || n.getAttribute('data-t') === 'fig') return; r.focus({ preventScroll: true }); const rg = document.createRange(); rg.selectNodeContents(n); rg.collapse(false); const sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(rg); } catch { /* le curseur reste où il était */ } }, 120); }
       return;
     }
     const mod = ev.target.closest && ev.target.closest('.tx-fig-mod');
