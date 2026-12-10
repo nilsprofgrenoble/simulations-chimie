@@ -8,6 +8,8 @@ import { estSimulation, estDefi, tempsParSimulation } from "../suivi";
 import { rest, getSession } from "../serveur";
 import { signauxSuspects } from "../classement";
 import { Pic } from "../Pictos";
+import CarnetPrenoms from "./CarnetPrenoms";
+import { useCarnet, prenomDe } from "../carnetEleves";
 
 const GrapheurEleveProf = lazy(() => import('./GrapheurEleveProf'));   // chargé seulement quand le professeur ouvre le grapheur d'un élève
 
@@ -24,6 +26,7 @@ const statut = j => (j === null ? { t: 'Jamais venu', c: GRIS } : j <= 7 ? { t: 
 const TRIS = [['temps', 'Temps passé'], ['devoirs', 'Devoirs faits'], ['activite', 'Dernière activité'], ['id', 'Identifiant']];
 
 export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis, etq, proprio, onReinitialiser, onSupprimer, onApercu }) {
+  const carnet = useCarnet(), [carnetOuvert, setCarnetOuvert] = useState(false);   // prénoms notés par le professeur : restent dans ce navigateur
   const admin = !!getSession()?.admin;   // grapheur et tableur : en préparation, visibles du seul administrateur
   const [devoirs, setDevoirs] = useState(null), [tri, setTri] = useState('temps'), [ouvert, setOuvert] = useState(null), [vue, setVue] = useState(null);   // « grapheur:<id élève> » ou « tableur:<id élève> » : outil de l'élève ouvert par le professeur
   const [verifiees, setVerifiees] = useState(() => new Set()), [msgVerif, setMsgVerif] = useState('');   // lignes marquées « C'est vérifié » pendant cette visite
@@ -90,8 +93,15 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
   const etiq = { fontSize: 12.5, color: KIT.txt2, fontWeight: 600 }, etiqB = { fontSize: 13.5, fontWeight: 600, opacity: .92, marginTop: 2 };
 
   if (!eleves.length) return <div style={{ color: KIT.txt2, padding: 8 }}>Aucun élève dans cette classe.</div>;
+  const nbPrenoms = eleves.filter(e => prenomDe(carnet, e.identifiant)).length;
   return (
     <div data-vue-eleves>
+      <div data-carnet-entree style={{ display: 'flex', gap: '6px 14px', flexWrap: 'wrap', alignItems: 'center', background: '#eef6ee', border: '1px solid #c8e0c8', borderRadius: 14, padding: '10px 14px', marginBottom: 12 }}>
+        <span style={{ flex: '1 1 260px', fontSize: 14, color: '#0c1a2e' }}><Pic n="lock"/> <b>Prénoms de vos élèves</b> {nbPrenoms ? `(${nbPrenoms} sur ${eleves.length} notés)` : '(pas encore notés)'}<br/>
+          <span style={{ fontSize: 13, color: KIT.txt2 }}>Visibles de vous seul, enregistrés sur cet ordinateur : le site ne les reçoit jamais.</span></span>
+        <button onClick={() => setCarnetOuvert(true)} data-ouvrir-carnet className="mc-bouton"><Pic n="users"/> {nbPrenoms ? 'Modifier le carnet de prénoms' : 'Noter les prénoms'}</button>
+      </div>
+      {carnetOuvert && <CarnetPrenoms eleves={eleves} fermer={() => setCarnetOuvert(false)}/>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
         <div style={bloc('#0b4f94', '#fff')}><div style={gros}>{actifs} / {eleves.length}</div><div style={etiqB}>élèves venus ces 7 derniers jours</div></div>
         <div style={bloc('#f5a31a', '#3a2500')}><div style={gros}>{formatDuree(tempsTotal)}</div><div style={etiqB}>temps passé par la classe</div></div>
@@ -111,7 +121,7 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
               <button onClick={() => setOuvert(ouv ? null : x.e.user_id)} aria-expanded={ouv}
                 style={{ all: 'unset', boxSizing: 'border-box', width: '100%', cursor: 'pointer', padding: '14px 18px' }}>
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                  <span style={{ fontWeight: 800, fontSize: 16, color: '#0c1a2e' }}>{x.e.identifiant}</span>
+                  <span style={{ fontWeight: 800, fontSize: 16, color: '#0c1a2e' }}>{prenomDe(carnet, x.e.identifiant) || x.e.identifiant}{prenomDe(carnet, x.e.identifiant) && <span style={{ fontWeight: 600, fontSize: 13, color: KIT.txt2 }}> ({x.e.identifiant})</span>}</span>
                   <span style={{ fontSize: 12.5, fontWeight: 700, color: s.c }}>● {s.t}</span>
                   {x.signaux.marques.some(m => !verifiees.has(m.id)) && <span style={{ fontSize: 12.5, fontWeight: 700, color: '#b91c1c' }}><Pic n="warn"/> résultats à vérifier</span>}
                   <span aria-hidden style={{ marginLeft: 'auto', color: KIT.txt2, fontSize: 13 }}>{ouv ? '▲' : '▼'}</span>
