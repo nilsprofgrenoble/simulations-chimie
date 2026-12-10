@@ -31,12 +31,17 @@ export const LOGO_SVG = `<svg class="cr-logo" viewBox="0 0 420 156" role="img" a
 // En-tête du compte rendu : logo, bandeau de couleur, titre du document, devoir, élève, classe, date.
 // infos = { titre, devoir, eleve, classe } ; chaque champ est facultatif.
 // mp (facultatif) : mise en page du document (miseEnPage.js, déjà nettoyée) : bandeau plein, sobre ou absent ; logo Paillasse, du lycée ou aucun.
-export function enteteCompteRendu({ titre, devoir, eleve, classe, mp = null } = {}) {
-  const bandeau = (mp && mp.bandeau) || 'plein', logo = (mp && mp.logo) || 'paillasse';
+// Lignes d'information de l'en-tête : celles du document (devoir, nom de l'élève…) que la mise en page peut remplacer par un texte libre ou masquer.
+export function infosEntete({ devoir, eleve, classe, mp = null } = {}) {
+  const m = mp || {};
+  return [['Devoir', m.sDevoir === false ? '' : m.devoirEnt || devoir], [m.etiqEleve || 'Élève', m.sEleve === false ? '' : m.eleveEnt || eleve], ['Classe', m.classeEnt || classe], ['', m.libre]].filter(x => x[1]);
+}
+export function enteteCompteRendu({ titre: titre0, devoir, eleve, classe, mp = null } = {}) {
+  const bandeau = (mp && mp.bandeau) || 'plein', logo = (mp && mp.logo) || 'paillasse', titre = (mp && mp.titreEnt) || titre0;
   if (bandeau === 'aucun') return '';
-  const ligne = [['Devoir', devoir], ['Élève', eleve], ['Classe', classe]].filter(x => x[1]).map(([k, v]) => `<span><i>${k}</i> ${echapper(v)}</span>`).join('');
+  const ligne = infosEntete({ devoir, eleve, classe, mp }).map(([k, v]) => `<span>${k ? `<i>${echapper(k)}</i> ` : ''}${echapper(v)}</span>`).join('');
   const image = logo === 'aucun' ? '' : logo === 'perso' && mp.img ? `<img class="cr-logo-perso" src="${echapper(mp.img)}" alt="Logo">` : LOGO_SVG;
-  return `<div class="cr-tete${bandeau === 'sobre' ? ' cr-sobre' : ''}">${image}<div class="cr-tete-txt"><h1>${echapper(titre || 'Compte rendu')}</h1><div class="cr-infos">${ligne}<span><i>Imprimé le</i> ${dateDuJour()}</span></div></div></div>`;
+  return `<div class="cr-tete${bandeau === 'sobre' ? ' cr-sobre' : ''}">${image}<div class="cr-tete-txt"><h1>${echapper(titre || 'Compte rendu')}</h1><div class="cr-infos">${ligne}${mp && mp.sDate === false ? '' : `<span><i>Imprimé le</i> ${dateDuJour()}</span>`}</div></div></div>`;
 }
 // Style du compte rendu imprimé : marges à 0 (le navigateur n'écrit plus l'adresse, la date et « Document » en haut et en bas), l'espace est rendu par le corps de page.
 // Les marges du haut et du bas viennent de l'en-tête et du pied d'un tableau (paginer) : le navigateur les répète sur CHAQUE page.

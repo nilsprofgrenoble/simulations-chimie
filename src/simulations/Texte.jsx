@@ -794,7 +794,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       {ok && <div className="gr-note tx-ok" role="status" data-insere="1"><Pic n="ok"/> {ok} <button type="button" onClick={() => setOk('')} aria-label="Fermer le message"><Pic n="x"/></button></div>}
       {msg && <div className="gr-avert" role="alert"><Pic n="warn"/> {msg}</div>}
       {dessin && <EditeurDessin initial={dessin.f} onValider={validerDessin} onAnnuler={() => setDessin(null)}/>}
-      {panneauMep && <Suspense fallback={null}><TexteMiseEnPagePanneau mp={mp} changer={changerMp} fermer={() => setPanneauMep(false)} titre={titreDoc}/></Suspense>}
+      {panneauMep && <Suspense fallback={null}><TexteMiseEnPagePanneau mp={mp} changer={changerMp} fermer={() => setPanneauMep(false)} titre={titreDoc} info={infoImpression}/></Suspense>}
       {aide && <ul className="gr-note tx-aide">{AIDE.map((t, k) => <li key={k}>{t}</li>)}</ul>}
     </div>
   );
@@ -809,14 +809,15 @@ function TexteLocal({ eleve, onOuvrir }) {
   </> : null}/>;
 }
 // Ce qui figure en en-tête du document imprimé : titre, devoir (s'il y en a un), auteur du document
-const infoPourImpression = meta => meta ? { titre: meta.titre, devoir: meta.cours && meta.cours.titre, eleve: meta.proprietaire } : null;
+// Un document de professeur (le sien) ne porte pas son nom comme « élève » : le nom automatique n'est donné qu'aux documents d'élèves.
+const infoPourImpression = (meta, prof = false) => meta ? { titre: meta.titre, devoir: meta.cours && meta.cours.titre, eleve: prof && meta.moi_proprio ? '' : meta.proprietaire } : null;
 function TextePartage({ id, onOuvrir }) {
-  const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  const { etat, setEtat, meta, statut } = useEspacePartage(id), prof = estProf(useSession());
   useIconeOnglet(typeDocument('texte', meta));   // texte d'un devoir complété par les élèves : icône « compte rendu »
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
-  return <CadreDevoir meta={meta} statut={statut} outil="texte" lectureCopiable><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta)} lecture={!!(meta && meta.lecture_seule)}/></></CadreDevoir>;
+  return <CadreDevoir meta={meta} statut={statut} outil="texte" lectureCopiable><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta, prof)} lecture={!!(meta && meta.lecture_seule)}/></></CadreDevoir>;
 }
 const CopieEleve = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.CopieEleveOnglet })));
 // Copie d'un élève ouverte par son professeur dans un nouvel onglet (?copie=…) : lecture seule, suivi en direct
