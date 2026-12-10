@@ -1,6 +1,6 @@
 // Tests du tableau du traitement de texte (sélection, fusion, insertion, suppression) : node src/simulations/texteTableau.test.mjs
 import assert from 'node:assert/strict';
-import { fusionsSures, rectSel, fusionner, separer, inserer, supprimer, carteFusions } from './texteTableau.js';
+import { arrondirNombre, chiffresSignificatifs, fusionsSures, rectSel, fusionner, separer, inserer, supprimer, carteFusions } from './texteTableau.js';
 import { figSure, versHtml, texteBrut } from './texteDoc.js';
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
 const g = () => ({ rows: [['a', 'b', 'c'], ['d', 'e', 'f'], ['g', 'h', 'i']], st: { '1,1': { b: 1 } }, mg: [], ca: 'ccc', w: null, sel: { i: 0, j: 0, i2: 0, j2: 1 } });
@@ -31,4 +31,13 @@ ok(carteFusions([[1, 1, 2, 2]]).cache.size === 3, 'carte des fusions');
 const fl = figSure({ k: 'tab', rows: [['a\nb', 'c'], ['d', 'e']], ent: false });
 ok(fl.rows[0][0] === 'a\nb' && /<td>a<br>b<\/td>/.test(versHtml({ ordre: ['t'], b: { t: { t: 'fig', f: fl } } })), 'case sur plusieurs lignes : <br> à l’impression');
 ok(texteBrut({ ordre: ['t'], b: { t: { t: 'fig', f: fl } } }) === 'a b\tc\nd\te', 'texte brut : la case sur plusieurs lignes tient sur une ligne');
+// chiffres significatifs
+ok(arrondirNombre('0,0123456', 3) === '0,0123' && arrondirNombre('12,3456', 4) === '12,35' && arrondirNombre('−1,23456', 2) === '−1,2', 'arrondi à n chiffres significatifs');
+ok(arrondirNombre('2,5', 3) === '2,5' && arrondirNombre('0,500', 3) === '0,500', 'jamais de zéros ajoutés');
+ok(arrondirNombre('1234,5', 2) === '1,2×10³' && arrondirNombre('9,99', 2) === '10', 'grands nombres et retenue');
+ok(arrondirNombre('1,2345×10⁻³', 3) === '1,23×10⁻³' && arrondirNombre('−4,5678×10⁵', 2) === '−4,6×10⁵', 'notation ×10ⁿ gardée');
+ok(arrondirNombre('12,34 mL', 2) === '12,34 mL' && arrondirNombre('m (g)', 2) === 'm (g)' && arrondirNombre('', 2) === '', 'texte et unités intacts');
+{ const r = { rows: [['m', 'V'], ['1,23456', '2,34567'], ['3,45678', '4,56789']], sel: { i: 1, j: 0, i2: 2, j2: 0 } };
+  ok(JSON.stringify(chiffresSignificatifs(r, 3, false).rows) === '[["m","V"],["1,23","2,34567"],["3,46","4,56789"]]', 'seulement la colonne sélectionnée');
+  ok(JSON.stringify(chiffresSignificatifs(r, 2, true).rows) === '[["m","V"],["1,2","2,3"],["3,5","4,6"]]', 'tout le tableau'); }
 console.log(`texteTableau : ${n} vérifications réussies`);

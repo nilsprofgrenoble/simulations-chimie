@@ -6,7 +6,7 @@ import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
-import { rectSel, casesDuRect, fusionsTouchees, fusionner, separer, inserer as insererTab, supprimer as supprimerTab } from "./texteTableau";
+import { chiffresSignificatifs, rectSel, casesDuRect, fusionsTouchees, fusionner, separer, inserer as insererTab, supprimer as supprimerTab } from "./texteTableau";
 import { figDeTableau, celluleCouvrante, offsetDans, placerDans, texteCase } from "./texteTableauPage";
 import { lireDom, rendreDans, domConforme, assainirDoc, garderImposes, ajouterZonesLibres, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
 import { reduireImage } from "./texteImage";
@@ -944,6 +944,10 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
             <label className="tx-td-champ"><input type="checkbox" checked={!!f.ent} onChange={ev => actionTab(() => ({ ent: ev.target.checked }))}/> 1re ligne en titre</label>
             <label className="tx-td-champ">Légende <input key={tabEdit.id + '|' + (f.leg || '')} className="gr-in" defaultValue={f.leg || ''} maxLength={120} placeholder="facultatif" data-td-legende="1"
               onBlur={ev => { const v = ev.target.value.trim(); if (v !== (f.leg || '')) actionTab(() => ({ leg: v })); }} onKeyDown={ev => { if (ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); } }}/></label>
+            <label className="tx-td-champ">Chiffres significatifs <select className="gr-select" value="" onChange={ev => { const v = ev.target.value; if (!v) return; const tout = v[0] === 't'; actionTab(oo => chiffresSignificatifs(oo, Number(v.slice(1)), tout)); }} data-td-cs="1" title="Arrondit les nombres du tableau (jamais de zéro ajouté ; le texte et les unités ne changent pas)">
+              <option value="">Réduire…</option>
+              <optgroup label="Cases choisies">{[2, 3, 4, 5].map(n => <option key={'c' + n} value={'c' + n}>{n} chiffres significatifs</option>)}</optgroup>
+              <optgroup label="Tout le tableau">{[2, 3, 4, 5].map(n => <option key={'t' + n} value={'t' + n}>{n} chiffres significatifs</option>)}</optgroup></select></label>
             {f.w && bt('Largeurs automatiques', 'Revenir à des colonnes de largeur automatique (pour élargir une colonne : tirez son bord dans le tableau)', () => actionTab(() => ({ w: null })))}
             <span className="tx-td-astuce">Taille du texte, gras, couleurs, alignement : barre d’outils du haut.</span>
           </div>
