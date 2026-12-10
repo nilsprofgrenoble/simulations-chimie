@@ -40,6 +40,7 @@ import "./Grapheur.css";
 import "./Tableur.css";
 import { Emo, Pic } from '../Pictos';
 import { useIconeOnglet } from "../iconeOnglet";
+import { reprendreMesuresArduino } from "../passerelleArduino";
 
 // ====================================================
 //  TABLEUR (page 324 : réservé à l'administrateur pour l'instant, menu « Outils »)
@@ -116,6 +117,15 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
     h.etape(() => setEtat(() => suivant)); setChoix(premier || suivant.ordre[0]); setMsgOnglet('');
     return { perdues, trop: JSON.stringify(suivant).length > TAILLE_MAX };
   };
+  // mesures envoyées par la page « Mesures Arduino en direct » : un onglet par essai (dans un classeur vide, elles remplacent la feuille blanche), une seule fois
+  useEffect(() => {
+    const t = setTimeout(() => {   // différé : le dépôt est lu une seule fois, même si l'effet est rejoué
+      const m = reprendreMesuresArduino(); if (!m) return;
+      const r = importerClasseur(m.feuilles, K.estVideClasseur(cl) ? 'remplacer' : 'ajouter');
+      setNote(`Mesures de la carte Arduino reprises : ${m.feuilles.length} onglet${m.feuilles.length > 1 ? 's' : ''}${m.titre ? ' (' + m.titre + ')' : ''}.` + (r.perdues ? ` ${r.perdues} essai${r.perdues > 1 ? 's' : ''} en trop n’${r.perdues > 1 ? 'ont' : 'a'} pas pu être repris (12 onglets au plus).` : ''));
+    }, 0);
+    return () => clearTimeout(t);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const barreOnglets = <div className="tb-onglets" role="tablist" aria-label="Onglets du classeur">
     <div className="tb-onglets-liste">
       {liste.map(x => <button key={x.id} role="tab" aria-selected={x.id === actifId} className={'tb-onglet' + (x.id === actifId ? ' tb-onglet-actif' : '')} onClick={() => { setMsgOnglet(''); setChoix(x.id); }} title={x.nom}>{x.nom}</button>)}

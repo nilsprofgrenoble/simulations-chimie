@@ -146,7 +146,8 @@
 
   <!-- 6. Récupérer -->
   <section class="carte" id="actions">
-    <button id="copier" class="plein" disabled>Copier les mesures pour le tableur</button>
+    <button id="vers" class="plein" disabled>Envoyer au tableur de la Paillasse</button>
+    <button id="copier" disabled>Copier les mesures</button>
     <button id="effacer" class="danger" disabled>Tout effacer</button>
     <span class="note" id="compteur">Aucune mesure pour l'instant.</span>
   </section>
@@ -321,7 +322,7 @@ function compter() {
   sauver();
   const n = essais.reduce((s, e) => s + e.lignes.length, 0);
   $('compteur').textContent = !n ? 'Aucune mesure pour l’instant.' : `${n} mesure${n > 1 ? 's' : ''}` + (essais.length > 1 ? ` en ${essais.length} essais.` : '.');
-  $('copier').disabled = $('telecharger').disabled = $('effacer').disabled = !n;
+  $('vers').disabled = $('copier').disabled = $('telecharger').disabled = $('effacer').disabled = !n;
 }
 
 // ---------- axes et courbes ----------
@@ -487,6 +488,27 @@ function tableau(sepCol, virgule) {
 $('copier').onclick = async () => {
   try { await navigator.clipboard.writeText(tableau('\t', true)); const nb = essaisAffiches().length; toast((nb > 1 ? nb + ' essais copiés côte à côte' : 'Mesures copiées') + ' : collez dans le tableur avec Ctrl + V'); }
   catch (e) { toast('La copie n’a pas marché : utilisez « Télécharger » dans les réglages.'); }
+};
+// Pont vers le tableur de la Paillasse : une feuille par essai (en-têtes en ligne 1, nombres avec la virgule décimale), déposée dans le navigateur
+// (même site) puis reprise une seule fois par le tableur à son ouverture (src/passerelleArduino.js). Le tableur s'ouvre dans un nouvel onglet : l'acquisition continue ici.
+const nomColonneTab = k => String.fromCharCode(65 + k);
+$('vers').onclick = () => {
+  const avecT = nbCol < 2 || $('axeX').value === 't';
+  const noms = [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i))];
+  const fmt = x => (x === undefined || Number.isNaN(x)) ? '' : String(x).replace('.', ',');
+  const feuilles = essais.map((e, k) => {
+    const c = {}; noms.slice(0, 26).forEach((n, j) => { c[nomColonneTab(j) + '1'] = n; });
+    e.lignes.slice(0, 999).forEach((l, r) => {
+      const vals = [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i]))];
+      vals.slice(0, 26).forEach((v, j) => { if (v !== '') c[nomColonneTab(j) + (r + 2)] = v; });
+    });
+    return { nom: 'Essai ' + (k + 1), c, nl: Math.max(30, e.lignes.length + 2), nc: Math.max(8, noms.length) };
+  }).filter(f => Object.keys(f.c).length > noms.length);
+  if (!feuilles.length) { toast('Rien à envoyer pour l’instant.'); return; }
+  try { localStorage.setItem('arduino-vers-tableur-v1', JSON.stringify({ v: 1, t: Date.now(), titre: $('titrePage').textContent, feuilles })); }
+  catch (e) { toast('L’envoi n’a pas marché : utilisez « Copier les mesures » puis collez dans le tableur.'); return; }
+  const w = window.open('/?sim=324', '_blank');
+  toast(w ? feuilles.length + ' essai' + (feuilles.length > 1 ? 's' : '') + ' envoyé' + (feuilles.length > 1 ? 's' : '') + ' : le tableur s’ouvre dans un nouvel onglet (connectez-vous si on vous le demande).' : 'Le navigateur a bloqué la nouvelle fenêtre : autorisez-la, puis cliquez encore.');
 };
 $('telecharger').onclick = () => {
   const blob = new Blob(['﻿' + tableau(';', true)], { type: 'text/csv;charset=utf-8' });
