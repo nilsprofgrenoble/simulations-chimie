@@ -172,9 +172,10 @@
   .gr-racine input[type="checkbox"], .gr-racine input[type="radio"] { width: 22px; height: 22px; }
   .gr-racine .gr-case { gap: 8px; min-height: 40px; align-items: center; }
   .gr-racine .tx-pastille { width: 32px; height: 32px; }
-  .gr-racine .gr-sup, .gr-racine .tx-fig-sup, .gr-racine .tx-fig-mod { min-width: 36px; min-height: 36px; }
+  .gr-racine .gr-sup, .gr-racine .tx-fig-sup, .gr-racine .tx-fig-mod, .gr-racine .tx-fig-cote { min-width: 36px; min-height: 36px; }
   .gr-racine .tx-fig-sup { right: 2px; } .gr-racine .tx-fig-mod { right: 42px; }
-  .gr-racine .tx-fig { padding-right: 84px; }
+  .gr-racine .tx-fig { padding-right: 124px; }
+  .gr-racine .tx-fig-cote { right: 82px; }
   .gr-racine summary { min-height: 40px; display: flex; align-items: center; }
   .gr-racine .gr-svg { touch-action: manipulation; }
 }

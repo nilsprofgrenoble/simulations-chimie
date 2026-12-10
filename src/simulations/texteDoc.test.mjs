@@ -52,4 +52,11 @@ ok(figSure({ k: 'saut', leg: 'x' }).k === 'saut' && figSure({ k: 'saut' }).leg =
 ok(/<p>Avant<\/p><div class="saut-page" style="break-before:page;page-break-before:always"><\/div><ul><li>après<\/li><\/ul>/.test(versHtml(dS)), 'versHtml : saut de page');
 ok(/<p data-id="a">Avant<\/p><div class="saut-page"[^>]*data-id="s"><\/div><ul><li data-id="c">après/.test(versHtml(dS, 'T', { ids: true })) && /<div class="fig-bloc" data-id="i">/.test(versHtml(dI, 'T', { ids: true })), 'versHtml : identifiants des blocs (option ids)');
 ok(!/data-id/.test(versHtml(dS)), 'sans option : pas d’identifiant'); ok(texteBrut(dS) === 'Avant\n\n• après', 'texteBrut : saut de page = ligne vide');
+// figure à côté du texte (fl : 'g' ou 'd') : gardée pour image, dessin et tableau ; une autre valeur est ignorée ; jamais pour un saut de page
+const tabF = { k: 'tab', rows: [['x', 'y'], ['1', '2']], ent: true };
+ok(figSure({ ...tabF, fl: 'g' }).fl === 'g' && figSure({ ...tabF, fl: 'd' }).fl === 'd' && !('fl' in figSure({ ...tabF, fl: 'x' })) && !('fl' in figSure({ ...tabF, fl: '' })), 'figSure : figure à côté du texte (gauche / droite), valeur invalide ignorée');
+ok(!('fl' in figSure({ k: 'saut', fl: 'g' })), 'figSure : un saut de page ne flotte pas');
+const dFl = { ordre: ['t', 'f', 'p', 's', 'q'], b: { t: { t: 'p', h: 'Avant' }, f: { t: 'fig', f: { ...tabF, fl: 'g' } }, p: { t: 'p', h: 'À côté' }, s: { t: 'fig', f: { k: 'saut' } }, q: { t: 'p', h: 'Après' } } };
+const hF = versHtml(dFl);
+ok(/<div class="fig-bloc fig-g" style="float:left;[^"]*max-width:50%[^"]*"><table class="fig/.test(hF) && hF.indexOf('float:left') < hF.indexOf('À côté') && /<p>À côté<\/p><div style="clear:both"><\/div><div class="saut-page"/.test(hF), 'versHtml : figure flottante à gauche, libérée avant un saut de page');
 console.log(`texteDoc : ${n} vérifications réussies`);

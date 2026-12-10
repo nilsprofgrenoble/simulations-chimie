@@ -13,6 +13,7 @@ export const TYPES = ['p', 'h1', 'h2', 'h3', 'ul', 'ol'];
 export const ALIGNEMENTS = ['c', 'd', 'j'];
 export const BLOCS_MAX = 800;
 // Figures (bloc t:'fig') : f = { k:'tab', rows:[[texte…]…], ent:bool, leg? } (tableau : venu du tableur ou saisi ici, modifiable par le panneau « Tableau »),
+// Toute figure peut avoir fl:'g' ou 'd' (placée à côté du texte, comme l'habillage de Word ; absent : pleine ligne).
 //  { k:'img', svg:'<svg…>', leg? } (graphique du grapheur) ou { k:'photo', src:'data:image/jpeg;base64,…', leg? } (image importée, réduite sur l'appareil avant d'être gardée).
 // Tout est re-contrôlé (taille, forme) ; une image SVG n'est jamais injectée dans la page : elle n'est affichée que dans un <img> (aucun script ne s'y exécute).
 export const SVG_MAX = 90000;
@@ -29,6 +30,7 @@ function srcSure(x) {
 export function figSure(f) {
   const r = figSure0(f);
   if (r && f.src) { const s = srcSure(f.src); if (s) r.src = s; }
+  if (r && r.k !== 'saut' && (f.fl === 'g' || f.fl === 'd')) r.fl = f.fl;   // fl : figure placée à gauche ou à droite, le texte (et les autres figures) se placent à côté
   return r;
 }
 function figSure0(f) {
@@ -95,6 +97,7 @@ export function largeursTableau(f) {
 }
 export const urlSvg = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 function construireFig(doc, el, f) {
+  if (f.fl) el.classList.add('tx-fl', 'tx-fl-' + f.fl);
   if (f.k === 'saut') {
     el.classList.add('tx-saut');
     const t = doc.createElement('span'); t.className = 'tx-saut-txt'; t.textContent = 'Saut de page : la suite commence sur une nouvelle page'; el.appendChild(t);
@@ -129,6 +132,7 @@ function construireFig(doc, el, f) {
     const o = doc.createElement('button'); o.type = 'button'; o.className = 'tx-fig-src'; o.setAttribute('data-src-doc', f.src.d); o.setAttribute('data-src-outil', f.src.o);
     o.textContent = 'Ouvrir le tableur d’origine'; el.appendChild(o);
   }
+  const c = doc.createElement('button'); c.type = 'button'; c.className = 'tx-fig-cote' + (f.fl ? ' tx-on' : ''); c.setAttribute('aria-label', 'Placer à côté du texte'); c.title = f.fl === 'g' ? 'À gauche du texte : cliquer pour la mettre à droite' : f.fl === 'd' ? 'À droite du texte : cliquer pour revenir en pleine ligne' : 'Placer à côté du texte (à gauche, puis à droite, puis pleine ligne). Deux figures côte à côte : placez-les toutes les deux à gauche.'; c.textContent = f.fl === 'g' ? '◧' : f.fl === 'd' ? '◨' : '▭'; el.appendChild(c);
   const x = doc.createElement('button'); x.type = 'button'; x.className = 'tx-fig-sup'; x.setAttribute('aria-label', 'Supprimer cette figure'); x.title = 'Supprimer cette figure'; x.textContent = '✕'; el.appendChild(x);
 }
 const BALISES_BLOC = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'LI', 'BLOCKQUOTE', 'PRE']);
@@ -182,7 +186,7 @@ function copierEnLigne(src, dst, doc) {
       const fg = couleurSure(tag === 'FONT' ? n.getAttribute('color') : cssMot(st, 'color'));
       const bg = couleurSure(cssMot(st, 'background-color') || cssMot(st, 'background'));
       const va = cssMot(st, 'vertical-align').trim();   // indice / exposant collés ou produits par le navigateur
-      const gras = /^(bold|[6-9]00)$/.test(cssMot(st, 'font-weight').trim()), ital = /italic/.test(cssMot(st, 'font-style')), sou = /underline/.test(cssMot(st, 'text-decoration'));
+      const gras = /^(bold|[6-9]00)$/.test(cssMot(st, 'font-weight').trim()), ital = /italic/.test(cssMot(st, 'font-style')), sou = /underline/.test(cssMot(st, 'text-decoration') + ' ' + cssMot(st, 'text-decoration-line'));   // Chrome écrit « text-decoration-line » (et non « text-decoration »)
       let tete = null, queue = null;
       const empiler = el => { if (!tete) { tete = queue = el; } else { queue.appendChild(el); queue = el; } };
       const pt = taillePt(cssMot(st, 'font-size'));
@@ -348,7 +352,7 @@ export function compter(e) {
   const mots = (t.match(/[^\s]+/g) || []).length;
   return { mots, caracteres: t.replace(/\n/g, '').length };
 }
-const STYLE_IMPR = 'body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.45;max-width:17cm;margin:1.5cm auto;color:#111}h1{font-size:20pt;margin:.6em 0 .3em}h2{font-size:16pt;margin:.6em 0 .3em}h3{font-size:13pt;margin:.6em 0 .3em}p{margin:.2em 0}ul,ol{margin:.2em 0;padding-left:1.6em}h1,h2,h3{break-after:avoid}.fig-bloc,table.fig,img{break-inside:avoid}';
+const STYLE_IMPR = 'body{font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.45;max-width:17cm;margin:1.5cm auto;color:#111}h1{font-size:20pt;margin:.6em 0 .3em}h2{font-size:16pt;margin:.6em 0 .3em}h3{font-size:13pt;margin:.6em 0 .3em}p{margin:.2em 0}ul,ol{margin:.2em 0;padding-left:1.6em;display:flow-root}h1,h2,h3{break-after:avoid}.fig-bloc,table.fig,img{break-inside:avoid}';
 // Nombre de blocs côte à côte pour un long tableau imprimé (jusqu'à 18 lignes : un seul bloc)
 export const blocsTableau = n => (n <= 18 ? 1 : n <= 36 ? 2 : n <= 80 ? 3 : 4);
 // ids : chaque bloc porte son identifiant (data-id) : sert à repérer où tombent les fins de page (texteMiseEnPage.js)
@@ -357,15 +361,20 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
   const di = id => (ids ? ` data-id="${String(id).replace(/[^\w-]/g, '')}"` : '');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const al = { c: 'center', d: 'right', j: 'justify' };
-  let corps = '', liste = null;
+  let corps = '', liste = null, flotte = false;   // flotte : une figure à côté du texte est ouverte (les figures pleine ligne et les sauts la « libèrent »)
   const fermerListe = () => { if (liste) { corps += `</${liste}>`; liste = null; } };
   e.ordre.forEach(id => {
     if (e.b[id] && e.b[id].t === 'fig') {
       const f = figSure(e.b[id].f); fermerListe(); if (!f) return;
+      if (flotte && !f.fl) { corps += '<div style="clear:both"></div>'; flotte = false; }
       if (f.k === 'saut') { corps += `<div class="saut-page" style="break-before:page;page-break-before:always"${di(id)}></div>`; return; }
-      if (ids) corps += `<div class="fig-bloc"${di(id)}>`;
+      if (f.fl) {   // à côté du texte : le cadre flotte ; la largeur (image ou tableau) est portée par le cadre, l'image la remplit
+        const lg0 = f.k === 'tab' ? largeursTableau(f) : null, wf = f.k === 'tab' ? (lg0 ? lg0.total : 0) : (f.lw || (f.k === 'dessin' ? Math.min(100, Math.round(f.w / 6.5)) : 0));
+        corps += `<div class="fig-bloc fig-${f.fl}" style="float:${f.fl === 'g' ? 'left' : 'right'};${wf ? `width:${Math.min(50, wf)}%;` : ''}max-width:50%;margin:${f.fl === 'g' ? '0 4mm 2mm 0' : '0 0 2mm 4mm'}"${di(id)}>`; flotte = true;
+      }
+      else if (ids) corps += `<div class="fig-bloc"${di(id)}>`;
       const leg = f.leg ? `<p style="text-align:center;font-size:10pt"><i>${esc(f.leg)}</i></p>` : '';
-      const lw = f.lw ? `width:${f.lw}%;` : '';
+      const lw = f.fl ? 'width:100%;' : f.lw ? `width:${f.lw}%;` : '';
       if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="${lw}max-width:100%"></p>${leg}`;
       else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="${lw}max-width:100%"></p>${leg}`;
       else if (f.k === 'dessin') corps += `<p style="text-align:center"><img src="${urlSvg(dessinVersSvg(f))}" alt="Dessin" style="${lw || `width:${Math.min(100, Math.round(f.w / 6.5))}%;`}max-width:100%"></p>${leg}`;
@@ -373,12 +382,13 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
         // rows : [[indice de ligne d'origine, cellules]…] (l'indice sert à retrouver la mise en forme des cases)
         const table = (rows, avecLargeurs) => {
           const lg = avecLargeurs ? largeursTableau(f) : null, cl = 'fig' + (f.bo ? ' fig-' + f.bo : '');
-          const stT = [lg ? `width:${lg.total}%;table-layout:fixed` : '', f.fs ? `font-size:${f.fs}pt` : ''].filter(Boolean).join(';');
-          const cg = lg ? `<colgroup>${lg.cols.map(x => `<col style="width:${x}%">`).join('')}</colgroup>` : '';
+          const kf = f.fl && lg ? 100 / lg.total : 1;   // dans un cadre à côté du texte, le tableau remplit le cadre (qui porte déjà sa largeur)
+          const stT = [lg ? `width:${f.fl ? 100 : lg.total}%;table-layout:fixed` : '', f.fs ? `font-size:${f.fs}pt` : ''].filter(Boolean).join(';');
+          const cg = lg ? `<colgroup>${lg.cols.map(x => `<col style="width:${Math.round(x * kf * 100) / 100}%">`).join('')}</colgroup>` : '';
           return `<table class="${cl}"${stT ? ` style="${stT}"` : ''}>${cg}${rows.map(([k, r]) => `<tr>${r.map((c, j) => { const b = f.ent && k === 0 ? 'th' : 'td', st = styleCaseTableau(f, k, j); return `<${b}${st ? ` style="${st}"` : ''}>${esc(c)}</${b}>`; }).join('')}</tr>`).join('')}</table>`;
         };
         const tous = f.rows.map((r, k) => [k, r]);
-        const lignes = f.ent ? tous.slice(1) : tous, enteteTab = f.ent ? tous[0] : null, n = decouper ? blocsTableau(lignes.length) : 1;
+        const lignes = f.ent ? tous.slice(1) : tous, enteteTab = f.ent ? tous[0] : null, n = decouper && !f.fl ? blocsTableau(lignes.length) : 1;
         if (n <= 1) corps += `${table(tous, true)}${leg}`;
         else {   // long tableau : plusieurs blocs de colonnes côte à côte, l'en-tête est répété (la page n'est pas remplie par une seule colonne de chiffres)
           const taille = Math.ceil(lignes.length / n), parts = [];
@@ -386,7 +396,7 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
           corps += `<div class="cr-blocs">${parts.join('')}</div>${leg}`;
         }
       }
-      if (ids) corps += '</div>';
+      if (ids || f.fl) corps += '</div>';
       return;
     }
     const bl = e.b[id] || { t: 'p', h: '' }, st = bl.al ? ` style="text-align:${al[bl.al]}"` : '', h = bl.h || '<br>';

@@ -505,6 +505,12 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       if (!ouvrirOnglet(o, d0)) { try { const d = JSON.parse(window.sessionStorage.getItem('doc-ouvert-v1') || 'null'); if (d && d.id) window.localStorage.setItem('retour-rapport-v1', JSON.stringify({ ...d, t: Date.now() })); } catch { /* sans retour proposé */ } }
       return;
     }
+    const cote = ev.target.closest && ev.target.closest('.tx-fig-cote');
+    if (cote) {   // figure à côté du texte : pleine ligne → à gauche → à droite → pleine ligne
+      const bl = cote.closest('[data-id]'), id = bl && bl.getAttribute('data-id'), cur = assainirDoc(doc), x = id && cur.b[id];
+      if (x && x.t === 'fig' && x.f) { const f = figSure({ ...x.f, fl: x.f.fl === 'g' ? 'd' : x.f.fl === 'd' ? '' : 'g' }); if (f) h.etape(() => setEtat({ ordre: cur.ordre, b: { ...cur.b, [id]: x.v ? { t: 'fig', f, v: 1 } : { t: 'fig', f } } })); }
+      return;
+    }
     const mod = ev.target.closest && ev.target.closest('.tx-fig-mod');
     if (mod) { const bl = mod.closest('[data-id]'); if (bl) { const id = bl.getAttribute('data-id'), x = assainirDoc(doc).b[id]; if (x && x.f && x.f.k === 'dessin') setDessin({ cible: null, remplace: id, f: x.f }); else modifierTableau(id); } return; }
     const bt = ev.target.closest && ev.target.closest('.tx-fig-sup'), bloc = bt && bt.closest('[data-id]'), id = bloc && bloc.getAttribute('data-id');
