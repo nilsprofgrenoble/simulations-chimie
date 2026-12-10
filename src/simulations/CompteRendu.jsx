@@ -8,6 +8,7 @@ import { figSure, urlSvg } from "./texteDoc";
 import { dessinVersSvg } from "./texteDessin";
 import * as CR from "../compteRendu";
 import { Pic } from "../Pictos";
+import PlanCompteRendu from "./PlanCompteRendu";
 
 // ═════════════════════════════════════════════════════════════════
 //  « MON COMPTE RENDU » : tiroir ouvert à côté du tableur et du grapheur.
@@ -218,10 +219,13 @@ const STATUT = { chargement: 'Ouverture…', ok: 'Enregistré', envoi: 'Enregist
 
 function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, apiRef, verifRef, sourceId, onInfo, flash, montrer, choisir }) {
   const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  const session = useSession();
   const lecture = !!(meta && (meta.lecture_seule || (meta.cours && meta.cours.mode === 'copie' && meta.cours.rendu_le)));
   useEffect(() => { apiRef.current = { etat, setEtat, lecture }; }, [apiRef, etat, setEtat, lecture]);
   const groupes = useMemo(() => CR.apercu(etat), [etat]);
   const parts = useMemo(() => CR.parties(etat), [etat]);
+  const nums = useMemo(() => CR.numeros(etat), [etat]);
+  const [edition, setEdition] = useState(false);   // « Modifier le plan » : renommer, déplacer, sous-parties
   const nb = useMemo(() => groupes.reduce((n, g) => n + g.blocs.filter(b => b.t === 'fig').length, 0), [groupes]);
   useEffect(() => { onInfo({ pret: !!etat, lecture, nb, titre: meta?.titre || '' }); }, [etat, lecture, nb, onInfo, meta?.titre]);
   useEffect(() => { if (statut === 'inaccessible') choisir(null); }, [statut, choisir]);
@@ -304,12 +308,16 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
     {!etat && <p className="cr-note">Ouverture du compte rendu…</p>}
     {etat && <div ref={refCorps} className="cr-plan" role="radiogroup" aria-label="Partie où ajouter tes tableaux et graphiques">
       {!lecture && nb === 0 && <Gestes/>}
-      {!lecture && <p className="cr-aide">Touche une partie : tes prochains ajouts y iront.</p>}
-      {groupes.map(g => {
+      {!lecture && <div className="cr-plan-tete">
+        <p className="cr-aide">{edition ? 'Touche un titre pour le renommer, le déplacer ou en faire une sous-partie.' : 'Touche une partie : tes prochains ajouts y iront.'}</p>
+        <button type="button" className={'cr-bt-plan' + (edition ? ' cr-on' : '')} onClick={() => setEdition(v => !v)} aria-pressed={edition} data-cr-modifier-plan>{edition ? <><Pic n="ok"/>Terminé</> : <><Pic n="pencil"/>Modifier le plan</>}</button>
+      </div>}
+      {edition && !lecture && <PlanCompteRendu etat={etat} setEtat={setEtat} eleve={estEleve(session)}/>}
+      {!(edition && !lecture) && groupes.map(g => {
         const choisi = !!g.id && destOk === g.id;
         return <section key={g.id || 'debut'} className={'cr-partie' + (g.id && choisi ? ' cr-choisie' : '')} data-cr-partie={g.id || 'debut'}>
           {g.id && <button className="cr-partie-titre" role="radio" aria-checked={choisi} onClick={() => setDest(g.id)} disabled={lecture} style={{ paddingLeft: 10 + (g.niveau - 1) * 10 }}>
-            <span className="cr-puce" aria-hidden="true"/>{g.titre}
+            <span className="cr-puce" aria-hidden="true"/><span className="cr-num">{nums[g.id]}</span>{g.titre}
             {choisi && !lecture && <span className="cr-ici">ajouts ici</span>}
           </button>}
           {g.blocs.map(b => (b.t === 'p'
@@ -321,7 +329,7 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
               {!lecture && <div className="cr-ligne">
                 {perimees[b.id] && <button className="cr-maj" onClick={() => majUne(b.id, perimees[b.id])} data-cr-maj><Pic n="refresh"/>Mettre à jour</button>}
                 {parts.length > 1 && <select className="cr-deplacer" value="" aria-label="Déplacer dans une autre partie" onChange={e => { const v = e.target.value; if (v) setEtat(doc => CR.deplacerFigure(doc, b.id, v)); }}>
-                  <option value="">Déplacer…</option>{parts.filter(p => p.id !== g.id).map(p => <option key={p.id} value={p.id}>{p.titre}</option>)}</select>}
+                  <option value="">Déplacer…</option>{parts.filter(p => p.id !== g.id).map(p => <option key={p.id} value={p.id}>{'\u00a0\u00a0'.repeat(Math.max(0, p.niveau - 2))}{nums[p.id]} {p.titre}</option>)}</select>}
                 <button className="cr-lien cr-rouge" onClick={() => retirerFig(b)} data-cr-retirer>Retirer</button>
               </div>}
             </div>))}
@@ -334,10 +342,10 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
             : <button className="cr-lien cr-ecrire-ici" onClick={() => { setEcrireDans(g.id); setPhrase(''); }} data-cr-ecrire-ici><Pic n="plus"/>Écrire une phrase ici</button>)}
         </section>;
       })}
-      {!lecture && <button className={'cr-partie-titre cr-fin' + (destOk === CR.FIN ? ' cr-choisie' : '')} role="radio" aria-checked={destOk === CR.FIN} onClick={() => setDest(CR.FIN)} data-cr-fin>
+      {!lecture && !edition && <button className={'cr-partie-titre cr-fin' + (destOk === CR.FIN ? ' cr-choisie' : '')} role="radio" aria-checked={destOk === CR.FIN} onClick={() => setDest(CR.FIN)} data-cr-fin>
         <span className="cr-puce" aria-hidden="true"/>À la fin du document{destOk === CR.FIN && <span className="cr-ici">ajouts ici</span>}</button>}
     </div>}
-    {etat && !lecture && <form className="cr-nouvelle" onSubmit={e => { e.preventDefault(); ajouterPartieFin(); }}>
+    {etat && !lecture && !edition && <form className="cr-nouvelle" onSubmit={e => { e.preventDefault(); ajouterPartieFin(); }}>
       <input value={nouvelle} onChange={e => setNouvelle(e.target.value)} placeholder="Nouvelle partie (ex. : Incertitudes)" aria-label="Titre d’une nouvelle partie" maxLength={120}/>
       <button type="submit" className="cr-petit" disabled={!nouvelle.trim()}>Ajouter</button>
     </form>}
@@ -434,6 +442,10 @@ const CSS = `
   .cr-bandeau { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: #f1f5f9; font-size: 13px; font-weight: 600; }
   .cr-bandeau-maj { background: #fff4dd; color: #5c3300; border: 1px solid #f5d9a0; }
   .cr-bandeau button, .cr-maj { border: 1px solid #f5a31a; background: #fff; color: #5c3300; border-radius: 8px; padding: 4px 9px; font: 700 12.5px Inter, sans-serif; cursor: pointer; }
+  .cr-plan-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .cr-bt-plan { border: 1px solid #b8d3f1; background: #fff; color: #0b4f94; border-radius: 9px; padding: 5px 10px; font: 700 12.5px Inter, sans-serif; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; min-height: 34px; }
+  .cr-bt-plan.cr-on { background: #0b4f94; color: #fff; border-color: #0b4f94; }
+  .cr-num { font: 800 12.5px Inter, sans-serif; color: #0b4f94; margin-right: -2px; }
   .cr-plan { display: flex; flex-direction: column; gap: 4px; }
   .cr-partie { border-radius: 12px; padding: 2px 0 4px; }
   .cr-partie.cr-choisie { background: #f3f8fe; box-shadow: inset 0 0 0 1px #b8d3f1; }

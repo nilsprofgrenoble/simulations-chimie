@@ -21,6 +21,7 @@ const TexteMiseEnPagePanneau = lazy(() => import("./TexteMiseEnPagePanneau"));
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { BandeauMesures, AlerteDonnees } from "./CompteRenduAide";
+const PlanCompteRendu = lazy(() => import("./PlanCompteRendu"));
 import { EtatEnregistrement, usePlaceMenus, MenuDocContenu } from "../HistoriqueBarre";
 import { createPortal } from "react-dom";
 import "./Grapheur.css";
@@ -530,7 +531,15 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     setMsg(imprimerPage({ titre: x.titre, corps: paginer(`${x.entete}${x.corps}`, x.mp), styleSup: x.style + STYLE_COMPTE_RENDU + x.styleMp }) ? '' : MSG_FENETRE_BLOQUEE);
   };
   // ── fins de page : le document est mis en page comme à l'impression (texteMiseEnPage.js), puis un trait pointillé marque chaque fin de page ──
-  const [mise, setMise] = useState(null), [finsPage, setFinsPage] = useState([]), [panneauMep, setPanneauMep] = useState(false);
+  const [mise, setMise] = useState(null), [finsPage, setFinsPage] = useState([]), [panneauMep, setPanneauMep] = useState(false), [planOuvert, setPlanOuvert] = useState(false);
+  // le panneau « Plan » se place sous les barres d'outils (sans cacher « Rendre mon TP » ni les boutons de la barre)
+  const [hautPlan, setHautPlan] = useState(undefined);
+  useLayoutEffect(() => {
+    if (!planOuvert) return undefined;
+    const placer = () => { const r = cadre.current && cadre.current.getBoundingClientRect(); setHautPlan(r ? Math.max(12, Math.min(r.top + 8, window.innerHeight - 260)) : undefined); };
+    placer(); window.addEventListener('resize', placer); window.addEventListener('scroll', placer, true);
+    return () => { window.removeEventListener('resize', placer); window.removeEventListener('scroll', placer, true); };
+  }, [planOuvert]);
   const mp = useMemo(() => assainirMp(doc.mp), [doc.mp]), couleurMp = COULEURS_MEP[mp.c];
   const changerMp = m => h.etape(() => setEtat(av => ({ ...(av && av.ordre ? av : videDoc()), mp: m })));
   const titreDoc = (infoImpression && infoImpression.titre) || 'Document';
@@ -639,6 +648,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <Item ic="🔍−" t="Zoom arrière" off={zoom.z <= PALIERS_ZOOM[0]} onClick={zoom.moins}/>
           <Item t="Taille normale (100 %)" coche={zoom.z === 1} onClick={zoom.init}/>
           <Titre t="Vérifier"/>
+          <Item ic="☰" t="Plan du document (renommer, déplacer les parties)" coche={planOuvert} onClick={() => setPlanOuvert(v => !v)}/>
           <Item ic="🔬" t="Relecture scientifique (unités, incertitudes…)" coche={relecture} onClick={() => setRelecture(v => !v)}/>
           {auteurs.length > 0 && <><Titre t="Travail de groupe"/><Item ic="👥" t="Qui a écrit quoi" coche={quiEcrit} onClick={() => setQuiEcrit(v => !v)}/></>}
         </Menu>
@@ -653,7 +663,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       </div>
   );
   return (
-    <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (lecture ? ' tx-lecture' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
+    <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (planOuvert ? ' tx-avec-plan' : '') + (lecture ? ' tx-lecture' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
       <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
       <div className="tx-sticky mo-barres">
       {menusPlace ? createPortal(menus, menusPlace) : menus}
@@ -691,6 +701,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       <div className="mo-droite">
         <span className="gr-note tx-compte" aria-live="polite" title={`${caracteres} caractères`}>{mots} mot{mots > 1 ? 's' : ''}{mise ? ` · ${mise.pages} page${mise.pages > 1 ? 's' : ''}` : ''}</span>
         <ControleZoom zoom={zoom}/>
+        <button type="button" className={'tb-bt tx-plan-btn' + (planOuvert ? ' tb-bt-on' : '')} onClick={() => setPlanOuvert(v => !v)} aria-pressed={planOuvert} data-tx-plan-btn title="Plan du document : renommer, déplacer les parties, ajouter des sous-parties">☰ Plan</button>
         <button type="button" className="tb-bt tb-plein-btn" onClick={() => setPlein(p => !p)} aria-pressed={plein} data-plein-ecran="1" title={plein ? 'Revenir à l’affichage normal (Échap)' : 'Plein écran : travailler en grand, sans rien d’autre (Échap pour revenir)'} aria-label={plein ? 'Quitter le plein écran' : 'Plein écran'}><Pic n={plein ? 'shrink' : 'expand'}/></button>
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du texte" aria-label="Aide">?</button>
       </div>
@@ -794,6 +805,11 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       {ok && <div className="gr-note tx-ok" role="status" data-insere="1"><Pic n="ok"/> {ok} <button type="button" onClick={() => setOk('')} aria-label="Fermer le message"><Pic n="x"/></button></div>}
       {msg && <div className="gr-avert" role="alert"><Pic n="warn"/> {msg}</div>}
       {dessin && <EditeurDessin initial={dessin.f} onValider={validerDessin} onAnnuler={() => setDessin(null)}/>}
+      {planOuvert && createPortal(<aside className="tx-plan-panneau" style={{ top: hautPlan, '--tx-plan-haut': hautPlan ? hautPlan + 'px' : undefined }} role="complementary" aria-label="Plan du document" data-tx-plan>
+        <div className="tx-plan-tete"><b>Plan du document</b><button type="button" onClick={() => setPlanOuvert(false)} aria-label="Fermer le plan" className="tx-plan-x"><Pic n="x"/></button></div>
+        <p className="tx-plan-aide">Touche un titre pour le renommer, le déplacer (avec son texte et ses figures) ou en faire une sous-partie.</p>
+        <Suspense fallback={null}><PlanCompteRendu etat={doc} setEtat={setEtat} lecture={lecture} eleve={!!moi}/></Suspense>
+      </aside>, document.body)}
       {panneauMep && <Suspense fallback={null}><TexteMiseEnPagePanneau mp={mp} changer={changerMp} fermer={() => setPanneauMep(false)} titre={titreDoc} info={infoImpression}/></Suspense>}
       {aide && <ul className="gr-note tx-aide">{AIDE.map((t, k) => <li key={k}>{t}</li>)}</ul>}
     </div>

@@ -126,16 +126,112 @@ export function deplacerFigure(doc, id, dest) {
   return r.doc;
 }
 
-// Trame proposée par le professeur (ou à la création d'un compte rendu) : un titre par partie, une ligne vide sous chacun
+// Trame proposée par le professeur (ou à la création d'un compte rendu) : un titre par partie, une ligne vide sous chacun.
+// Un titre qui commence par un tiret (« - Protocole ») est une sous-partie (h3) de la partie qui le précède.
 export const TRAME = ['Objectif', 'Mesures', 'Exploitation', 'Conclusion'];
 export function trame(titres = TRAME) {
   const ordre = [], b = {};
-  const liste = (titres || []).map(t => String(t).trim()).filter(Boolean).slice(0, 12);
-  for (const t of liste.length ? liste : TRAME) {
+  const liste = (titres || []).map(t => String(t).trim()).filter(t => t.replace(/^[-–—]+/, '').trim()).slice(0, 30);
+  for (const t0 of liste.length ? liste : TRAME) {
+    const sous = /^[-–—]/.test(t0), t = t0.replace(/^[-–—]+/, '').trim();
     const a = nouvelId(), p = nouvelId();
-    ordre.push(a, p); b[a] = { t: 'h2', h: echapper(t.slice(0, 120)) }; b[p] = { t: 'p', h: '' };
+    ordre.push(a, p); b[a] = { t: sous ? 'h3' : 'h2', h: echapper(t.slice(0, 120)) }; b[p] = { t: 'p', h: '' };
   }
   return { ordre, b };
+}
+
+// ── Modifier le PLAN du compte rendu (volet « Mon compte rendu » et panneau « Plan » du Texte) ──
+// Une partie = son titre + tout ce qui suit jusqu'au prochain titre de même niveau ou plus haut (donc avec ses sous-parties).
+// Ces opérations ne suppriment JAMAIS de texte ni de figure : elles déplacent des blocs ou changent un titre.
+const niv = bl => NIVEAU[bl && bl.t] || 0;
+export function bornesPartie(doc, id) {
+  const d = sur(doc), i = d.ordre.indexOf(id);
+  if (i < 0 || !estTitre(d.b[id])) return null;
+  const nv = niv(d.b[id]);
+  let j = i + 1;
+  while (j < d.ordre.length && !(estTitre(d.b[d.ordre[j]]) && niv(d.b[d.ordre[j]]) <= nv)) j++;
+  return [i, j];
+}
+// Numéros des titres (1, 1.1, 1.2, 2…) : les niveaux présents dans le document sont rangés (h2 seul → 1, 2, 3 ; h2 + h3 → 1, 1.1…)
+export function numeros(doc) {
+  const d = sur(doc), niveaux = [...new Set(d.ordre.map(id => niv(d.b[id])).filter(Boolean))].sort(), out = {}, c = [0, 0, 0];
+  for (const id of d.ordre) {
+    const n = niv(d.b[id]); if (!n) continue;
+    const r = niveaux.indexOf(n); c[r]++; for (let k = r + 1; k < 3; k++) c[k] = 0;
+    out[id] = c.slice(0, r + 1).map(x => x || 1).join('.');
+  }
+  return out;
+}
+const titreSur = t => echapper(String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120));
+export function renommerPartie(doc, id, titre) {
+  const d = sur(doc), h = titreSur(titre);
+  if (!h || !estTitre(d.b[id])) return d;
+  return { ordre: d.ordre, b: { ...d.b, [id]: { ...d.b[id], h } } };
+}
+// Où irait la partie si on la montait (sens = -1) ou descendait (sens = +1) ? null : impossible
+function nouvelOrdre(d, id, sens) {
+  const bo = bornesPartie(d, id); if (!bo) return null;
+  const [i, j] = bo, nv = niv(d.b[id]), o = d.ordre, S = o.slice(i, j);
+  if (sens < 0) {
+    let k = i - 1;
+    while (k >= 0 && !(estTitre(d.b[o[k]]) && niv(d.b[o[k]]) <= nv)) k--;
+    if (k < 0) return null;
+    // titre plus haut juste au-dessus (sous-partie déjà la première de sa partie) : elle passe à la fin de la partie précédente, s'il y en a une
+    if (niv(d.b[o[k]]) < nv && !o.slice(0, k).some(x => estTitre(d.b[x]))) return null;
+    return [...o.slice(0, k), ...S, ...o.slice(k, i), ...o.slice(j)];
+  }
+  if (j >= o.length) return null;
+  if (niv(d.b[o[j]]) === nv) { const [, j2] = bornesPartie(d, o[j]); return [...o.slice(0, i), ...o.slice(j, j2), ...S, ...o.slice(j2)]; }
+  // partie de niveau plus haut juste en dessous : la sous-partie devient la première sous-partie de cette partie (après son introduction)
+  let m = j + 1;
+  while (m < o.length && !estTitre(d.b[o[m]])) m++;
+  return [...o.slice(0, i), ...o.slice(j, m), ...S, ...o.slice(m)];
+}
+export const peutDeplacer = (doc, id, sens) => !!nouvelOrdre(sur(doc), id, sens);
+export function deplacerPartie(doc, id, sens) {
+  const d = sur(doc), o = nouvelOrdre(d, id, sens);
+  return o ? { ordre: o, b: d.b } : d;
+}
+// Partie ↔ sous-partie (h2 ↔ h3 ; un titre h1 ne change pas)
+export function changerNiveau(doc, id) {
+  const d = sur(doc), bl = d.b[id];
+  if (!bl || (bl.t !== 'h2' && bl.t !== 'h3')) return d;
+  return { ordre: d.ordre, b: { ...d.b, [id]: { ...bl, t: bl.t === 'h2' ? 'h3' : 'h2' } } };
+}
+function insererTitreA(d, k, t, titre, ids) {
+  const a = (ids && ids[0]) || nouvelId(), p = (ids && ids[1]) || nouvelId(), ordre = [...d.ordre];
+  ordre.splice(k, 0, a, p);
+  return { doc: { ordre, b: { ...d.b, [a]: { t, h: titreSur(titre) || (t === 'h3' ? 'Nouvelle sous-partie' : 'Nouvelle partie') }, [p]: { t: 'p', h: '' } } }, ids: [a, p] };
+}
+// Nouvelle sous-partie à la fin de la partie id (après ses sous-parties)
+export function ajouterSousPartie(doc, id, titre, ids = null) {
+  const d = sur(doc), bo = bornesPartie(d, id);
+  if (!bo || d.b[id].t === 'h3') return { doc: d, ids: [] };
+  return insererTitreA(d, bo[1], d.b[id].t === 'h1' ? 'h2' : 'h3', titre, ids);
+}
+// Nouvelle partie juste après la partie qui contient id (si id est une sous-partie : après toute sa partie)
+export function ajouterPartieApres(doc, id, titre, ids = null) {
+  const d = sur(doc); let cible = id;
+  if (!estTitre(d.b[id])) return { doc: d, ids: [] };
+  if (d.b[id].t === 'h3') { const i = d.ordre.indexOf(id); for (let k = i - 1; k >= 0; k--) { const x = d.b[d.ordre[k]]; if (estTitre(x) && niv(x) < 3) { cible = d.ordre[k]; break; } } }
+  const bo = bornesPartie(d, cible);
+  return insererTitreA(d, bo[1], d.b[cible].t === 'h3' ? 'h2' : d.b[cible].t, titre, ids);
+}
+// Supprimer un titre : SEUL le titre disparaît ; son texte et ses figures rejoignent la partie du dessus.
+export function supprimerTitre(doc, id) {
+  const d = sur(doc);
+  return estTitre(d.b[id]) ? retirer(d, [id]) : d;
+}
+// La partie a-t-elle du contenu (texte, figure, sous-partie) ? Sert à demander confirmation avant de supprimer son titre.
+export function partieRemplie(doc, id) {
+  const d = sur(doc), bo = bornesPartie(d, id);
+  return !!bo && d.ordre.slice(bo[0] + 1, bo[1]).some(x => !estLigneVide(d.b[x]));
+}
+// Titre de la partie au-dessus (celle qui récupère le contenu si l'on supprime ce titre)
+export function titreAuDessus(doc, id) {
+  const d = sur(doc), i = d.ordre.indexOf(id);
+  for (let k = i - 1; k >= 0; k--) if (estTitre(d.b[d.ordre[k]])) return enTexteBrut(d.b[d.ordre[k]].h).trim() || 'Partie sans titre';
+  return null;
 }
 
 // Allège un graphique SVG avant de le ranger dans le document (le document entier est limité en taille) :
