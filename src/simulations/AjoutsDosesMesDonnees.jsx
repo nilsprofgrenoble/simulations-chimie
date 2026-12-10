@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { KIT, styleBouton, styleBoite, useEtatPersistant, lireNombre } from "../commun";
 import { estProf, useSession } from "../serveur";
 import { Pic } from "../Pictos";
 import * as M from "./ajoutsDosesModele";
 import { SvgProtocole, Relation } from "./AjoutsDosesProtocole";
 import { SceneDroite, SceneResidus } from "./AjoutsDosesScenes";
+import { ExportAjouts } from "./AjoutsDosesExport";
 
 // « Mes données » de la sim 399 : l’élève décrit sa manipulation dans l’ordre du TP (fiole, bécher, électrode), saisit ses mesures (Vet, E),
 // le site calcule ΔE, x, y, trace la droite et les résidus, vérifie les critères pratiques (fiche Metrohm) ; l’élève termine l’analyse
@@ -44,6 +45,7 @@ function Champ({ lab, unite, valeur, set, onFocus, coul, large = 110, mode = 'de
 }
 
 export default function MesDonneesAjouts() {
+  const refDroite = useRef(null);
   const [d, setD] = useEtatPersistant('ajd-mes-donnees', VIDE);
   const [focus, setFocus] = useState(null), [coller, setColler] = useState(''), [ouvCol, setOuvCol] = useState(false), [verif, setVerif] = useState({});
   const prof = estProf(useSession());
@@ -156,7 +158,7 @@ export default function MesDonneesAjouts() {
   const etape5 = an && (
     <Etape n="5" titre="La droite y = f(x) et sa validité" aide="Le site trace y en fonction de x et calcule la droite de régression. Regardez aussi les résidus et les critères pratiques avant d’exploiter la pente.">
       <div className="ad-md-g">
-        <div><SceneDroite an={an}/>
+        <div><div ref={refDroite}><SceneDroite an={an}/></div>
           <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.7, marginTop: 6 }}>
             Pente <strong>a = {nbs(an.a, 4)}{NB}mL/µg</strong> · ordonnée à l’origine <strong>b = {nbs(an.b, 4)}{NB}mL</strong> · r² = {nb(an.r2, 5)}</div></div>
         <div><SceneResidus an={an}/>
@@ -167,6 +169,7 @@ export default function MesDonneesAjouts() {
         {crit.map(c => <li key={c.id} style={{ fontSize: 14, lineHeight: 1.5, color: c.ok ? '#166534' : '#b45309' }}><strong>{c.ok ? '✓' : '⚠'}</strong> {c.txt}</li>)}
         <li style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>À vérifier au laboratoire : potentiel stable avant chaque lecture (dérive ≤ 0,5 mV/min), même température pour l’étalon et l’échantillon, agitation constante.</li>
       </ul>
+      <ExportAjouts an={an} nom="mes données de TP" refGraphe={refDroite}/>
     </Etape>);
 
   const reponse = (k, lab, unite, aide) => (
