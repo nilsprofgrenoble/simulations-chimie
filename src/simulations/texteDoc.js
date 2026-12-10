@@ -183,37 +183,45 @@ function taillePt(v) { const m = /^\s*(\d{1,2}(?:\.\d+)?)pt\s*$/.exec(v || ''); 
 const cssMot = (style, nom) => { const m = new RegExp('(?:^|;)\\s*' + nom + '\\s*:\\s*([^;]+)', 'i').exec(style || ''); return m ? m[1] : ''; };
 
 // ── Nettoyage d'un contenu en ligne : copie dans « dst » (liste blanche) ─────
+// Mise en forme portée par UN élément : sa balise (b, i, u, sub, sup) ET son style CSS. Chrome et Safari posent souvent le style sur la balise
+// elle-même (<sub style="font-weight:bold">, <b style="color:red">) quand on combine plusieurs mises en forme : lire seulement la balise (ou seulement
+// le style d'un <span>) faisait perdre la mise en forme à l'enregistrement, alors qu'elle restait visible à l'écran jusqu'au rechargement.
+// Un style explicite l'emporte sur la balise (<b style="font-weight:normal"> n'est pas en gras).
+function formatsDe(n) {
+  const tag = n.tagName, st = tag === 'FONT' ? '' : n.getAttribute('style') || '';
+  const poids = cssMot(st, 'font-weight').trim(), pente = cssMot(st, 'font-style').trim(), deco = (cssMot(st, 'text-decoration') + ' ' + cssMot(st, 'text-decoration-line')).trim();   // Chrome écrit « text-decoration-line » (et non « text-decoration »)
+  const va = cssMot(st, 'vertical-align').trim();   // indice / exposant collés ou produits par le navigateur
+  return {
+    fg: couleurSure(tag === 'FONT' ? n.getAttribute('color') : cssMot(st, 'color')),
+    bg: couleurSure(cssMot(st, 'background-color') || cssMot(st, 'background')),
+    pt: taillePt(cssMot(st, 'font-size')),
+    sub: va === 'sub' || (tag === 'SUB' && va !== 'baseline'), sup: va === 'super' || (tag === 'SUP' && va !== 'baseline'),
+    gras: /^(normal|bold|[1-9]00)$/.test(poids) ? /^(bold|[6-9]00)$/.test(poids) : tag === 'B' || tag === 'STRONG',
+    ital: /^(normal|italic|oblique)$/.test(pente) ? pente === 'italic' : tag === 'I' || tag === 'EM',
+    sou: deco ? /underline/.test(deco) : tag === 'U',
+  };
+}
+const TAGS_FORMAT = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'SUB', 'SUP', 'FONT', 'SPAN']);
 function copierEnLigne(src, dst, doc) {
   src.childNodes.forEach(n => {
     if (n.nodeType === 3) { dst.appendChild(doc.createTextNode([...n.data].filter(c => { const k = c.charCodeAt(0); return k > 31 || k === 9 || k === 10 || k === 13; }).join(''))); return; }
     if (n.nodeType !== 1) return;
     const tag = n.tagName;
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE' || tag === 'NOSCRIPT' || tag === 'IFRAME' || tag === 'OBJECT') return;   // contenu jamais gardé
-    let cible = null;
     if (tag === 'BR') { dst.appendChild(doc.createElement('br')); return; }
-    if (tag === 'B' || tag === 'STRONG') cible = doc.createElement('b');
-    else if (tag === 'I' || tag === 'EM') cible = doc.createElement('i');
-    else if (tag === 'U') cible = doc.createElement('u');
-    else if (tag === 'SUB') cible = doc.createElement('sub');   // indices et exposants (H₂O, m², mol·L⁻¹)
-    else if (tag === 'SUP') cible = doc.createElement('sup');
-    else if (tag === 'FONT' || tag === 'SPAN') {
-      const st = tag === 'SPAN' ? n.getAttribute('style') || '' : '';
-      const fg = couleurSure(tag === 'FONT' ? n.getAttribute('color') : cssMot(st, 'color'));
-      const bg = couleurSure(cssMot(st, 'background-color') || cssMot(st, 'background'));
-      const va = cssMot(st, 'vertical-align').trim();   // indice / exposant collés ou produits par le navigateur
-      const gras = /^(bold|[6-9]00)$/.test(cssMot(st, 'font-weight').trim()), ital = /italic/.test(cssMot(st, 'font-style')), sou = /underline/.test(cssMot(st, 'text-decoration') + ' ' + cssMot(st, 'text-decoration-line'));   // Chrome écrit « text-decoration-line » (et non « text-decoration »)
+    if (TAGS_FORMAT.has(tag)) {
+      const { fg, bg, pt, sub, sup, gras, ital, sou } = formatsDe(n);
       let tete = null, queue = null;
       const empiler = el => { if (!tete) { tete = queue = el; } else { queue.appendChild(el); queue = el; } };
-      const pt = taillePt(cssMot(st, 'font-size'));
       if (fg || bg || pt) { const s = doc.createElement('span'); s.setAttribute('style', (fg ? `color:${fg};` : '') + (bg ? `background-color:${bg};` : '') + (pt ? `font-size:${pt}pt;` : '')); empiler(s); }
-      if (va === 'sub') empiler(doc.createElement('sub')); else if (va === 'super') empiler(doc.createElement('sup'));
+      if (sub && !sup) empiler(doc.createElement('sub')); else if (sup) empiler(doc.createElement('sup'));
       if (gras) empiler(doc.createElement('b'));
       if (ital) empiler(doc.createElement('i'));
       if (sou) empiler(doc.createElement('u'));
       if (tete) { copierEnLigne(n, queue, doc); dst.appendChild(tete); } else copierEnLigne(n, dst, doc);
       return;
     }
-    if (cible) { copierEnLigne(n, cible, doc); dst.appendChild(cible); } else copierEnLigne(n, dst, doc);   // balise inconnue : on garde seulement son texte
+    copierEnLigne(n, dst, doc);   // balise inconnue : on garde seulement son texte
   });
 }
 // html (texte stocké ou collé) → html propre. « template » est inerte : aucun script, aucune image n'est chargé.
