@@ -285,6 +285,7 @@ export function FicheDevoir({ classe, idInitial, docInitial, retour, cours = COU
             <input value={partiesCR} onChange={e => setPartiesCR(e.target.value)} aria-label="Parties du compte rendu, séparées par des virgules" data-cr-parties/>
             <button onClick={ajouterCR} disabled={occupe || !partiesCR.trim()} className="mc-bouton" data-cr-ajouter-devoir><Pic n="plus"/>Ajouter le compte rendu</button>
           </div>
+          <p className="gr-note" data-cr-astuce-sous>Sous-partie : commencez son titre par un tiret (ex. : Étalonnage de la pompe, - Protocole, - Résultats, Dosage manuel). Les élèves peuvent ensuite renommer, déplacer et ajouter des parties.</p>
         </div>}
       {(crDoc || docs.length < 10) && <div className="mc-cr-aide" data-cr-aide>
         <div className="mc-cr-dire" data-cr-dire><Pic n="chat"/><span><b>À dire aux élèves :</b> « Faites vos mesures dans le tableur, puis cliquez sur <i>Au compte rendu</i>. »</span></div>

@@ -216,3 +216,12 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
   .tx-fl.tx-fig > .tx-fig-mod ~ .tx-fig-cote { top: 58px; }
 }
 @media (max-width: 520px) { .tx-fl { float: none; max-width: 100%; margin: 10px 0; } }
+
+/* Panneau « Plan du document » (PlanCompteRendu.jsx) : à droite sur grand écran, en bas sur téléphone */
+.tx-plan-panneau { position: fixed; z-index: 1200; top: 70px; right: 12px; width: 340px; max-height: calc(100vh - var(--tx-plan-haut, 90px) - 12px); overflow-y: auto; background: #fff; border: 1px solid #d5dfeb; border-radius: 16px; box-shadow: 0 14px 36px rgba(15,23,42,.18); padding: 10px 12px 14px; box-sizing: border-box; font: 14px/1.4 Inter, system-ui, sans-serif; color: #0c1a2e; text-align: left; }
+.tx-plan-tete { display: flex; align-items: center; justify-content: space-between; font: 800 16px Outfit, Inter, sans-serif; }
+.tx-plan-x { border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: #4a5b73; min-width: 36px; min-height: 36px; }
+.tx-plan-aide { margin: 2px 0 8px; color: #64748b; font-size: 12.5px; }
+@media (max-width: 760px) { .tx-plan-panneau { top: auto !important; bottom: 0; left: 0; right: 0; width: auto; max-height: 60vh; border-radius: 18px 18px 0 0; } }
+@media print { .tx-plan-panneau { display: none !important; } }
+@media (min-width: 1100px) { .tx-avec-plan .tx-page-cadre { padding-right: 350px; } }
