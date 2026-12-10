@@ -10,9 +10,13 @@
   :root { --bleu: #1d5c8c; --bleu-clair: #e8f1f8; --fond: #f4f6f9; --bord: #d5dde6; --texte: #1c2430; --doux: #5b6675; --vert: #1f7a35; --rouge: #b3261e; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--texte); background: var(--fond); font-size: 17px; }
-  header { background: var(--bleu); color: #fff; padding: 12px 20px; }
-  header h1 { font-size: 1.35rem; margin: 0; }
-  header p { margin: 2px 0 0; opacity: .85; font-size: .9rem; }
+  header { background: #fff; border-bottom: 4px solid #f5a623; padding: 8px 20px; }
+  header .barre { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
+  header .logo img { height: 52px; display: block; }
+  header .sep { width: 2px; align-self: stretch; background: #e3e8ee; }
+  header h1 { font-size: 1.35rem; margin: 0; color: var(--bleu); }
+  header p { margin: 2px 0 0; color: var(--doux); font-size: .9rem; }
+  @media (max-width: 600px) { header .logo img { height: 38px; } header .sep { display: none; } header .barre { flex-wrap: wrap; gap: 6px 14px; } }
   main { max-width: 1100px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   .carte { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 16px 18px; }
   .carte h2 { font-size: 1.05rem; margin: 0 0 10px; }
@@ -89,10 +93,11 @@
 </style>
 </head>
 <body>
-<header>
-  <h1 id="titrePage">Mesures Arduino en direct</h1>
-  <p>Paillasse virtuelle</p>
-</header>
+<header><div class="barre">
+  <a class="logo" href="/" title="Retour à la Paillasse virtuelle"><img src="logo.png" alt="Paillasse virtuelle"></a>
+  <span class="sep"></span>
+  <div><h1 id="titrePage">Mesures Arduino en direct</h1><p>Tracer en direct les mesures d'une carte Arduino</p></div>
+</div></header>
 
 <main>
   <div id="nonPris" class="alerte" hidden>
