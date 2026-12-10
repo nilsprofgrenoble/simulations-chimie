@@ -2209,16 +2209,16 @@ export const PREVOIR = [
       F('Anaïs roule, donc elle n’est immobile dans aucun référentiel', 'Dire qu’Anaïs roule, c’est la décrire dans le référentiel de la route : dans d’autres, elle peut être immobile.'),
     ] } },
   { id: 'mvt-ref-couloir', domaine: 'Mouvement et vitesse', titre: 'Marcher dans un train',
-    enonce: 'Un train roule en ligne droite à 20 m·s⁻¹ par rapport au sol. Un voyageur, d’abord assis, se lève et marche vers l’avant du train, à 1 m·s⁻¹ par rapport au train.', q: 'Quand il se met à marcher, sa vitesse par rapport au sol passe à…', options: [
-      V('environ 21 m·s⁻¹ : elle augmente de 1 m·s⁻¹', 'Le voyageur avance avec le train (20 m·s⁻¹) et avance en plus dans le train (1 m·s⁻¹) : les deux effets s’ajoutent.'),
-      F('1 m·s⁻¹, sa vitesse de marche dans le train', 'On a pris la vitesse dans un seul référentiel : celui du train, pas celui du sol.'),
-      F('environ 19 m·s⁻¹ : elle diminue de 1 m·s⁻¹', 'Ce serait le cas s’il marchait vers l’arrière du train. Ici il marche vers l’avant : on a soustrait au lieu d’ajouter.'),
-      F('20 m·s⁻¹ : marcher ne change rien', 'On a négligé la marche : le voyageur ne va pas à la même vitesse que le train, il se déplace aussi dedans.'),
+    enonce: 'Un train roule en ligne droite, à vitesse constante par rapport au sol. Un voyageur, d’abord assis, se lève et marche vers l’avant du train.', q: 'Quand il marche, sa vitesse par rapport au sol est…', options: [
+      V('un peu plus grande que celle du train', 'Le voyageur avance avec le train et avance en plus dans le train : par rapport au sol, il va un peu plus vite que le train.'),
+      F('égale à sa vitesse de marche dans le train', 'On a pris la vitesse dans un seul référentiel : celui du train, pas celui du sol.'),
+      F('un peu plus petite que celle du train', 'Ce serait le cas s’il marchait vers l’arrière du train. Ici il marche vers l’avant.'),
+      F('égale à celle du train : marcher ne change rien', 'On a négligé la marche : le voyageur ne va pas exactement à la vitesse du train, il se déplace aussi dedans.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('par rapport au sol, le voyageur avance avec le train et avance en plus dans le train', 'Les deux avances se cumulent, dans le même sens : 20 + 1 m·s⁻¹.'),
-      F('la vitesse d’un objet est la même dans tous les référentiels : celle de sa marche', 'La vitesse dépend du référentiel : 1 m·s⁻¹ vaut dans le train, pas par rapport au sol.'),
-      F('un petit mouvement à l’intérieur d’un grand mouvement ne compte pas', 'Même petit, ce mouvement s’ajoute : le voyageur va un peu plus vite que le train par rapport au sol.'),
+      V('par rapport au sol, le voyageur avance avec le train et avance en plus dans le train', 'Les deux mouvements vont dans le même sens : par rapport au sol, le voyageur va plus vite que le train.'),
+      F('la vitesse d’un objet est la même dans tous les référentiels : celle de sa marche', 'La vitesse dépend du référentiel : la vitesse de marche vaut dans le train, pas par rapport au sol.'),
+      F('un petit mouvement à l’intérieur d’un grand mouvement ne compte pas', 'Même petit, ce mouvement compte : le voyageur va un peu plus vite que le train par rapport au sol.'),
     ] } },
   { id: 'mvt-echelle-temps', domaine: 'Mouvement et vitesse', titre: 'Photographier un escargot',
     enonce: 'Un escargot avance d’environ 1 mm par seconde. On veut faire une chronophotographie où l’on voit bien son déplacement d’une photo à la suivante, sans qu’il sorte de l’image.', q: 'Quelle durée choisir entre deux photos ?', options: [
