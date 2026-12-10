@@ -500,6 +500,12 @@ export default {
       refs: ['37:prevoir:vsp1-ana-ocs', '34:vsp1-sapp-ammoniac'] },
     { id: 'vsp1-interactions', nom: 'Liaisons intermoléculaires et changements d’état', capacite: 'Identifier les liaisons hydrogène et de Van der Waals ; comparer les ordres de grandeur des énergies ; classer des températures de changement d’état.',
       refs: ['37:prevoir:vsp1-ana-hexanol', '77:plausible:vsp1-val-dodecane'] },
+    { id: 'org1-formules', nom: 'Formules, familles et nomenclature', capacite: 'Écrire les formules développées, semi-développées et topologiques ; repérer les groupes caractéristiques ; associer nom et formule ; identifier un acide α-aminé et un acide gras.',
+      refs: ['77:plausible:org1-val-butanal', '77:plausible:org1-val-nom', '34:org1-sapp-leucine', '36:org1-calcul'] },
+    { id: 'org1-isomerie', nom: 'Isomérie et conformations', capacite: 'Identifier des isomères de chaîne, de position ou de fonction ; dessiner la représentation de Cram de différents conformères.',
+      refs: ['37:prevoir:org1-ana-hexanones', '37:prevoir:org1-ana-conformation'] },
+    { id: 'org1-enantiomerie', nom: 'Carbone asymétrique et énantiomérie', capacite: 'Identifier un atome de carbone asymétrique ; définir une relation d’énantiomérie ; dessiner la représentation de Cram de deux énantiomères.',
+      refs: ['37:prevoir:org1-ana-chlorobutane', '77:plausible:org1-val-carvone'] },
   ],
   'stl1-pcm-solutions': [
     { id: 'sol1-isotopes', nom: 'Noyau, isotopes et masse molaire', capacite: 'Écrire la composition d’un noyau ; définir des isotopes ; calculer une masse molaire d’élément à partir des abondances isotopiques et d’espèce à partir de sa formule.',

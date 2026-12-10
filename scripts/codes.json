@@ -4059,5 +4059,14 @@
  "77:plausible:jfi-val-ins-multimetre": "VAL996",
  "77:plausible:jfi-val-ins-burette": "VAL997",
  "77:plausible:jfi-val-ins-repetee": "VAL998",
- "36:jfi-ins-calcul": "REA353"
+ "36:jfi-ins-calcul": "REA353",
+ "34:org1-sapp-leucine.0": "SAPP997",
+ "34:org1-sapp-leucine.1": "SAPP998",
+ "37:prevoir:org1-ana-hexanones": "ANA1715",
+ "37:prevoir:org1-ana-chlorobutane": "ANA1716",
+ "37:prevoir:org1-ana-conformation": "ANA1717",
+ "77:plausible:org1-val-butanal": "VAL999",
+ "77:plausible:org1-val-nom": "VAL1000",
+ "77:plausible:org1-val-carvone": "VAL1001",
+ "36:org1-calcul": "REA354"
 }
