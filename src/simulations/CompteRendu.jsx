@@ -104,7 +104,7 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
     el.classList.toggle('cr-pousse', ouvert && large);
     return () => el.classList.remove('cr-pousse');
   }, [ouvert, large]);
-  const montrer = useCallback(t => { clearTimeout(minuteur.current); setToast(t); minuteur.current = setTimeout(() => setToast(null), t.erreur ? 6000 : 7000); }, []);
+  const montrer = useCallback(t => { clearTimeout(minuteur.current); setToast(t); minuteur.current = setTimeout(() => setToast(null), t.erreur ? 6000 : 10000); }, []);
   useEffect(() => () => clearTimeout(minuteur.current), []);
 
   // Ajout depuis l'outil : { f: figure, src: { s?, z?, g?, e? }, nom }
@@ -122,11 +122,13 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
     setFlash(essai.ids[0]);
     const premier = !lireJson(CLE_VU, false);
     if (premier) { ecrireJson(CLE_VU, true); basculer(true); }
-    montrer({ texte: `${NOM_TYPE[fig.k] || 'Figure'} ajouté${fig.k === 'photo' ? 'e' : ''} ${d === CR.FIN ? 'à la fin' : `dans ${CR.titrePartie(a.etat, d)}`}`,
+    const num = d === CR.FIN ? '' : (CR.numeros(a.etat)[d] || '');
+    montrer({ texte: `${NOM_TYPE[fig.k] || 'Figure'} ajouté${fig.k === 'photo' ? 'e' : ''} à ton compte rendu, ${d === CR.FIN ? 'tout à la fin' : `dans la partie ${num ? num + ' ' : ''}${CR.titrePartie(a.etat, d)}`}.`,
       annuler: () => { apiRef.current?.setEtat(doc => CR.annulerAjout(doc, essai.ids)); setToast(null); },
-      voir: ouvert || premier ? null : () => { basculer(true); setToast(null); } });
+      // « Voir » : le compte rendu s'ouvre (nouvel onglet) et la figure y est montrée en surbrillance (Texte.jsx, clé cr-voir-v1)
+      voir: () => { ecrireJson('cr-voir-v1', { fig: essai.ids[0], t: Date.now() }); ouvrirOnglet('texte', cible.id); setToast(null); } });
     return true;
-  }, [cible.id, cible.chargement, dest, choisie, outil, sourceId, ouvert, basculer, montrer]);
+  }, [cible.id, cible.chargement, dest, choisie, outil, sourceId, basculer, montrer]);
   const ajouterRef = useRef(ajouter); useEffect(() => { ajouterRef.current = ajouter; });
   const valeur = useMemo(() => ({
     ouvert, basculer, outil, sourceId, titre: meta?.titre || '', nb: info.nb, lecture: info.lecture, aCR: !!cible.id, pret: info.pret || (!cible.chargement && !cible.id),
@@ -149,7 +151,7 @@ export function CompteRenduProvider({ meta, sourceId, outil, children }) {
     {toast && createPortal(<div className={'cr-toast' + (toast.erreur ? ' cr-toast-err' : '') + (ouvert && !large ? ' cr-toast-haut' : '')} role="status" data-cr-toast>
       <span>{!toast.erreur && <Pic n="ok"/>}{toast.texte}</span>
       {toast.annuler && <button onClick={toast.annuler} data-cr-annuler>Annuler</button>}
-      {toast.voir && <button onClick={toast.voir} data-cr-voir>Voir</button>}
+      {toast.voir && <button onClick={toast.voir} data-cr-voir>Voir dans le compte rendu</button>}
       <button onClick={() => setToast(null)} aria-label="Fermer le message" className="cr-toast-x"><Pic n="x"/></button>
     </div>, document.body)}
   </Ctx.Provider>;
@@ -229,7 +231,11 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
   const nb = useMemo(() => groupes.reduce((n, g) => n + g.blocs.filter(b => b.t === 'fig').length, 0), [groupes]);
   useEffect(() => { onInfo({ pret: !!etat, lecture, nb, titre: meta?.titre || '' }); }, [etat, lecture, nb, onInfo, meta?.titre]);
   useEffect(() => { if (statut === 'inaccessible') choisir(null); }, [statut, choisir]);
-  const destOk = !etat ? CR.FIN : choisie && CR.destValide(etat, dest) ? dest : CR.partieConseillee(etat, 'tab');
+  // partie choisie par l'élève ; sinon rangement automatique (tableaux et graphiques ne vont pas forcément au même endroit : on l'écrit)
+  const auto = !etat || !(choisie && CR.destValide(etat, dest));
+  const destOk = !etat ? CR.FIN : !auto ? dest : CR.partieConseillee(etat, 'tab');
+  const autoTab = etat && auto ? CR.partieConseillee(etat, 'tab') : null, autoImg = etat && auto ? CR.partieConseillee(etat, 'img') : null;
+  const nomAuto = d => (d === CR.FIN ? 'à la fin' : `dans ${nums[d] ? nums[d] + ' ' : ''}${CR.titrePartie(etat, d)}`);
   // vérification des figures venues de ce document (tout de suite, puis toutes les 2 s, quand le volet est ouvert)
   const [perimees, setPerimees] = useState({}), acquitte = useRef(false), lectureRef = useRef(lecture);
   useEffect(() => { lectureRef.current = lecture; }, [lecture]);
@@ -309,12 +315,14 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
     {etat && <div ref={refCorps} className="cr-plan" role="radiogroup" aria-label="Partie où ajouter tes tableaux et graphiques">
       {!lecture && nb === 0 && <Gestes/>}
       {!lecture && <div className="cr-plan-tete">
-        <p className="cr-aide">{edition ? 'Touche un titre pour le renommer, le déplacer ou en faire une sous-partie.' : 'Touche une partie : tes prochains ajouts y iront.'}</p>
+        <p className="cr-aide" data-cr-aide-rangement>{edition ? 'Touche un titre pour le renommer, le déplacer ou en faire une sous-partie.'
+          : auto ? <>Rangement automatique : les tableaux vont {nomAuto(autoTab)}, les graphiques {nomAuto(autoImg)}. <b>Touche une partie</b> pour y mettre tes prochains ajouts.</>
+          : 'Tes prochains tableaux et graphiques iront dans la partie cochée. Touche une autre partie pour changer.'}</p>
         <button type="button" className={'cr-bt-plan' + (edition ? ' cr-on' : '')} onClick={() => setEdition(v => !v)} aria-pressed={edition} data-cr-modifier-plan>{edition ? <><Pic n="ok"/>Terminé</> : <><Pic n="pencil"/>Modifier le plan</>}</button>
       </div>}
       {edition && !lecture && <PlanCompteRendu etat={etat} setEtat={setEtat} eleve={estEleve(session)}/>}
       {!(edition && !lecture) && groupes.map(g => {
-        const choisi = !!g.id && destOk === g.id;
+        const choisi = !!g.id && !auto && destOk === g.id;
         return <section key={g.id || 'debut'} className={'cr-partie' + (g.id && choisi ? ' cr-choisie' : '')} data-cr-partie={g.id || 'debut'}>
           {g.id && <button className="cr-partie-titre" role="radio" aria-checked={choisi} onClick={() => setDest(g.id)} disabled={lecture} style={{ paddingLeft: 10 + (g.niveau - 1) * 10 }}>
             <span className="cr-puce" aria-hidden="true"/><span className="cr-num">{nums[g.id]}</span>{g.titre}
@@ -342,8 +350,8 @@ function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, api
             : <button className="cr-lien cr-ecrire-ici" onClick={() => { setEcrireDans(g.id); setPhrase(''); }} data-cr-ecrire-ici><Pic n="plus"/>Écrire une phrase ici</button>)}
         </section>;
       })}
-      {!lecture && !edition && <button className={'cr-partie-titre cr-fin' + (destOk === CR.FIN ? ' cr-choisie' : '')} role="radio" aria-checked={destOk === CR.FIN} onClick={() => setDest(CR.FIN)} data-cr-fin>
-        <span className="cr-puce" aria-hidden="true"/>À la fin du document{destOk === CR.FIN && <span className="cr-ici">ajouts ici</span>}</button>}
+      {!lecture && !edition && <button className={'cr-partie-titre cr-fin' + (!auto && destOk === CR.FIN ? ' cr-choisie' : '')} role="radio" aria-checked={!auto && destOk === CR.FIN} onClick={() => setDest(CR.FIN)} data-cr-fin>
+        <span className="cr-puce" aria-hidden="true"/>À la fin du document{!auto && destOk === CR.FIN && <span className="cr-ici">ajouts ici</span>}</button>}
     </div>}
     {etat && !lecture && !edition && <form className="cr-nouvelle" onSubmit={e => { e.preventDefault(); ajouterPartieFin(); }}>
       <input value={nouvelle} onChange={e => setNouvelle(e.target.value)} placeholder="Nouvelle partie (ex. : Incertitudes)" aria-label="Titre d’une nouvelle partie" maxLength={120}/>

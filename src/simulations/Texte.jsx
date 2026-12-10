@@ -22,6 +22,7 @@ const TexteMiseEnPagePanneau = lazy(() => import("./TexteMiseEnPagePanneau"));
 import { useHistorique, surToucheHistorique, texteEnregistrement } from "../historique";
 import { CadreDevoir } from "./DevoirsClasse";
 import { BandeauMesures, AlerteDonnees } from "./CompteRenduAide";
+import { figureCollee } from "../copieGraphique";
 const PlanCompteRendu = lazy(() => import("./PlanCompteRendu"));
 import { EtatEnregistrement, usePlaceMenus, MenuDocContenu } from "../HistoriqueBarre";
 import { createPortal } from "react-dom";
@@ -117,12 +118,12 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     }
     return ap;
   }), [hSet, moi, lecture]);
-  const racine = useRef(null), dernier = useRef(''), conteneur = useRef(null);
+  const racine = useRef(null), dernier = useRef(''), conteneur = useRef(null), figsVues = useRef(null), surbrillance = useRef(null);
   const [barre, setBarre] = useState({ t: 'p', al: '', b: false, i: false, u: false, sub: false, sup: false, pt: 0 });
   const zoom = useZoom('zoom-texte-v1'), cadre = useRef(null);
   useMoletteZoom(cadre, zoom);
   const [msg, setMsg] = useState(''), [ok, setOk] = useState(''), [aide, setAide] = useState(false), [plein, setPlein] = useState(false);
-  const doc = useMemo(() => (etat && etat.ordre ? etat : videDoc()), [etat]);
+  const doc = useMemo(() => (etat && etat.ordre ? etat : videDoc()), [etat]), reel = !!(etat && etat.ordre);
   const docRef = useRef(doc);
   useLayoutEffect(() => { docRef.current = doc; }, [doc]);
   const [panneau, setPanneau] = useState(null);   // figures à insérer : { cible: id du bloc après lequel insérer, liste, legs }
@@ -138,7 +139,28 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const propre = assainirDoc(doc), pos = lireSelection(el);
     rendreDans(el, verrou ? ajouterZonesLibres(propre) : propre, verrou); dernier.current = JSON.stringify(propre);
     if (document.activeElement === el) poserSelection(el, pos);
-  }, [doc, verrou]);
+    // figure arrivée d'ailleurs (« Au compte rendu » depuis le tableur, camarade) ou demandée par « Voir dans le compte rendu » :
+    // on la montre (défilement + surbrillance), pour que l'élève voie OÙ elle a été rangée
+    const figs = propre.ordre.filter(id => propre.b[id].t === 'fig'), avant = reel ? figsVues.current : null;
+    figsVues.current = reel ? new Set(figs) : null;
+    let voir = null;
+    try { const v = JSON.parse(window.localStorage.getItem('cr-voir-v1') || 'null'); if (v && v.fig && figs.includes(v.fig) && Date.now() - (v.t || 0) < 10 * 60e3) { voir = v.fig; window.localStorage.removeItem('cr-voir-v1'); } } catch { /* rien */ }
+    const nouvelles = avant ? figs.filter(id => !avant.has(id) && propre.b[id].f && propre.b[id].f.src) : [];   // venues de « Au compte rendu » (tableur, grapheur)
+    const cibleVue = voir || nouvelles[nouvelles.length - 1];
+    // la page peut être redessinée juste après (document relu) : la surbrillance est reposée tant qu'elle n'est pas finie
+    const sb = surbrillance.current;
+    if (!cibleVue && sb && Date.now() < sb.fin) { const x = el.querySelector(`:scope > [data-id="${sb.id}"]`); if (x) x.classList.add('tx-arrivee-fixe'); }
+    if (cibleVue) {
+      const bl = el.querySelector(`:scope > [data-id="${cibleVue}"]`);
+      if (bl) {
+        surbrillance.current = { id: cibleVue, fin: Date.now() + 4000 };
+        bl.classList.add('tx-arrivee');
+        setTimeout(() => { const x = racine.current && racine.current.querySelector(`:scope > [data-id="${cibleVue}"]`); if (x) x.classList.remove('tx-arrivee', 'tx-arrivee-fixe'); }, 4000);
+        if (bl.scrollIntoView) bl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        if (!voir) { setMsg(''); setOk(`${propre.b[cibleVue].f.k === 'tab' ? 'Tableau ajouté' : 'Graphique ajouté'} depuis tes mesures : le voici, en surbrillance.`); }
+      }
+    }
+  }, [doc, verrou, reel]);
 
   // écran → document
   const pousser = useCallback(() => {
@@ -306,6 +328,9 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const html = dt.getData('text/html') || '', txt = (dt.getData('text/plain') || '').replace(/\r\n?/g, '\n');
     const image = [...(dt.files || [])].find(f => /^image\//.test(f.type)) || [...(dt.items || [])].map(i => (i.kind === 'file' && /^image\//.test(i.type) ? i.getAsFile() : null)).find(Boolean);
     setMsg('');
+    // graphique copié dans le tableur du site (Ctrl+C) : il redevient une figure, placée sous le paragraphe du curseur
+    const figSite = html && figureCollee(html), fSite = figSite && figSure(figSite);
+    if (fSite) { if (poserFigure(fSite, curseurCible(), null)) setOk('Graphique collé. Tirez son coin (en bas à droite) pour l’agrandir ou le réduire.'); return; }
     try { if (html.trim() && collerHtml(html)) return; } catch { /* collage riche impossible : on colle le texte seul */ }
     // texte en colonnes (tabulations), venu d'un tableur sans tableau HTML : un tableau du document
     const lignesTab = txt.replace(/\n+$/, '').split('\n');

@@ -229,3 +229,8 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 /* panneau Tableau : case fusionnée (la saisie remplit toute la case) */
 .tx-grille td.tx-grille-fusion { vertical-align: middle; }
 .tx-grille .tx-case-visee { background-color: #fff7e6; }
+/* Figure qui vient d'arriver dans le compte rendu (depuis le tableur) ou demandée par « Voir dans le compte rendu » */
+.tx-page > .tx-arrivee { animation: tx-arrivee 3.4s ease-out; border-radius: 8px; }
+.tx-page > .tx-arrivee-fixe { box-shadow: 0 0 0 4px #f5a31a; background: #fff7e6; border-radius: 8px; }
+@keyframes tx-arrivee { 0%, 55% { box-shadow: 0 0 0 4px #f5a31a; background: #fff7e6; } 100% { box-shadow: 0 0 0 0 transparent; background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .tx-page > .tx-arrivee { animation: none; box-shadow: 0 0 0 3px #f5a31a; } }
