@@ -2786,6 +2786,26 @@ function genOeil1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Durée entre deux images : T = frac(1|f).', 'Persistance rétinienne ≈ 50 ms : il faut au moins 20 images par seconde pour une animation fluide.', 'Nombre d’images = f × durée.'] };
 }
+// Sim 418 (1STL) : image numérique : niveaux codés sur n bits, taille d'une image en Mo, durée de transmission
+function genNum1Calcul() {
+  const n = tire([1, 2, 3, 4, 6, 8, 10]), [l, h] = tire([[1280, 720], [1920, 1080], [2560, 1440], [4000, 3000]]), cod = tire(['rvb', 'gris']);
+  const opp = cod === 'rvb' ? 3 : 1, o = l * h * opp, mo = o / 1e6, D = tire([2, 10, 30, 100]), t = (o * 8) / (D * 1e6);
+  const intro = `Une image de ${l} × ${h} pixels est codée ${cod === 'rvb' ? 'en RVB, 8 bits par couleur (3 octets par pixel)' : 'en niveaux de gris sur 8 bits (1 octet par pixel)'}, sans compression. On l’envoie par une liaison de débit utile ${D}${NB}Mbit/s. Un autre logiciel code des niveaux de gris sur ${n}${NB}bit${n > 1 ? 's' : ''}.`;
+  const q1 = { id: 'n0', type: 'num', q: <>Combien de <b>niveaux de gris</b> peut-on coder sur {n}{NB}bit{n > 1 ? 's' : ''} ?</>, unite: 'niveaux', vrai: 2 ** n, tolRel: 0.001, csMin: 1,
+    aide: <>Sur n bits : 2<sup>n</sup> valeurs.</>,
+    pieges: [[2 * n, 'C’est 2 × n : il faut 2 puissance n.'], [2 ** n - 1, 'C’est la plus grande valeur : en comptant 0, il y a une valeur de plus.']],
+    expl: <>2<sup>{n}</sup> = <b>{2 ** n}</b> niveaux.</> };
+  const q2 = { id: 'n1', type: 'num', q: <>Quelle est la <b>taille</b> de l’image, en Mo (1 Mo = 10<sup>6</sup> octets) ?</>, unite: 'Mo', vrai: mo, tolRel: 0.01, csMin: 2,
+    aide: <>taille = largeur × hauteur × octets par pixel.</>,
+    pieges: [[mo * 8, 'C’est en mégabits : 1 octet = 8 bits.'], [(l * h) / 1e6, 'C’est le nombre de pixels (en millions) : multipliez par les octets par pixel.']],
+    expl: <>{l} × {h} × {opp} = {Math.round(o)} octets = <b>{FM.nbf(mo, 2)}{NB}Mo</b>.</> };
+  const q3 = { id: 'n2', type: 'num', q: <>Quelle est la <b>durée</b> d’envoi de l’image, en s ?</>, unite: 's', vrai: t, tolRel: 0.02, csMin: 2,
+    aide: <>t = <Frac haut={<>taille en bits</>} bas={<>débit en bit/s</>} />.</>,
+    pieges: [[t / 8, 'Convertissez la taille en bits (× 8).'], [mo / D, 'Convertissez les octets en bits : 1 octet = 8 bits.']],
+    expl: <>t = <Frac haut={<>{FM.nbf(mo, 2)} × 10⁶ × 8</>} bas={<>{D} × 10⁶</>} /> = <b>{FM.nbf(t, 2)}{NB}s</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['n bits : 2ⁿ valeurs.', 'Taille = largeur × hauteur × octets par pixel.', 't = frac(taille en bits|débit).'] };
+}
 // Sim 415 (1STL) : appareil photo : position du capteur (conjugaison, en mm), angle de champ, temps de pose équivalent
 function genApp1Calcul() {
   const f = tire([35, 50, 85]), L = tire([1000, 2000, 5000]), s = (L * f) / (L - f);
@@ -9014,6 +9034,7 @@ const FAMILLES_BRUTES = [
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
   { id: 'lent1-calcul', groupe: 'Formules', titre: 'Lentille mince : position, grandissement et focale par Bessel (première STL)', gen: genLent1Calcul, domaine: 'Lentille mince et focométrie' },
   { id: 'app1-calcul', groupe: 'Formules', titre: 'Appareil photo : mise au point, angle de champ et temps de pose (première STL)', gen: genApp1Calcul, domaine: 'L’appareil photo numérique' },
+  { id: 'num1-calcul', groupe: 'Formules', titre: 'Image numérique : niveaux, taille en octets et durée d’envoi (première STL)', gen: genNum1Calcul, domaine: 'L’image numérique' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },

@@ -339,6 +339,7 @@ const SimulationLentille1 = paresseux(() => import("./simulations/Lentille1"), "
 const SimulationAb1 = paresseux(() => import("./simulations/Ab1"), "SimulationAb1");
 const SimulationAppareil1 = paresseux(() => import("./simulations/Appareil1"), "SimulationAppareil1");
 const SimulationSol1 = paresseux(() => import("./simulations/Sol1"), "SimulationSol1");
+const SimulationNumerique1 = paresseux(() => import("./simulations/Numerique1"), "SimulationNumerique1");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
 const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
@@ -892,6 +893,7 @@ const SIMULATIONS = [
   { id:419, label:"Acides et bases en solution aqueuse", niveau:"1STL", icon:"🧪", color:"#0f766e", component: SimulationAb1 },
   { id:415, label:"L’appareil photo numérique : mise au point, zoom, ouverture et capteur", niveau:"1STL", icon:"📷", color:"#0369a1", component: SimulationAppareil1 },
   { id:420, label:"Préparer une solution : quantité de matière et concentration", niveau:"1STL", icon:"⚖️", color:"#0369a1", component: SimulationSol1 },
+  { id:418, label:"L’image numérique : coder, stocker, transmettre", niveau:"1STL", icon:"💾", color:"#0369a1", component: SimulationNumerique1 },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
