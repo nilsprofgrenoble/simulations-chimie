@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { cardStyle, KIT, stylePetitBouton, styleBoite, lireProgression, Etoiles, useEtatPersistant } from "../commun";
 import { etoilesSeance } from "../carnet";
 import { ENONCES } from "./AtelierDonneesBanque";
@@ -18,6 +18,7 @@ import { BANQUE_DIRECT } from "./directBanque";
 import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCommun";
 import { exosDeSim, EXOS_DE_SIM } from "../exosDeSim";
 import { Pic } from "../Pictos";
+const VignettesMontages = lazy(() => import("./VignettesMontages"));
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
 import { jeuOuvert } from "./jeuxVisibles";
 import { JEUX_CATALOGUE } from "./jeuxCatalogue";
@@ -342,6 +343,11 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
             <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, minHeight: 44, display: 'flex', alignItems: 'center' }}>▸ <Pic n="rocket"/>Pour aller plus loin : {c.simsAudela.length} simulation{c.simsAudela.length > 1 ? 's' : ''} d’application</summary>
             <div className="en-sims" style={{ marginTop: 6 }}>{c.simsAudela.map(boutonSim)}</div>
           </details>}
+        </div>)}
+      {c.sims.length === 0 && exosChap.some(e => e.montage) && (
+        <div data-montages-chap style={{ marginBottom: 12 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les montages du chapitre</div>
+          <Suspense fallback={<div className="en-sims" style={{ minHeight: 120 }}/>}><VignettesMontages exos={exosChap.filter(e => e.montage)} prog={prog} ouvrir={ouvrir}/></Suspense>
         </div>)}
       {(c.jeux || []).filter(id => jeuOuvert(id, admin)).map(id => { const j = JEUX_CATALOGUE[id]; return j && (
         <div key={id} data-jeu-chapitre={id} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 14px', padding: '12px 14px', borderRadius: 20, border: `1.5px solid ${j.couleur}`, background: '#fff8ec' }}>
