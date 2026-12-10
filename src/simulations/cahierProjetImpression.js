@@ -48,7 +48,6 @@ export function cahierHtml({ cahier, images = [], nom = x => x, imprimeLe = '' }
     const imgs = parSeance.get(s.n) || [];
     return `<section class="cp-seance" data-cp-seance="${s.n}">
       <h2>Séance ${s.n}${s.date ? ` · ${echapper(dateFr(s.date))}` : ''}</h2>
-      ${s.par ? `<div class="cp-meta">Dernière modification par ${echapper(nom(s.par))}</div>` : ''}
       ${champ('Objectifs de la séance', s.objectifs)}${champ('Ce que nous avons fait', s.travail)}${champ('Sources et outils utilisés', s.sources)}
       ${s.ia ? `<div class="cp-ia">Une IA a été utilisée${s.ia_verifie ? ' ; ses réponses ont été vérifiées dans une source fiable.' : ' ; <b>ses réponses n’ont pas été vérifiées</b>.'}</div>` : ''}
       ${imgs.length ? `<div class="cp-images">${imgs.map(i => `<figure><img src="${i.image}" alt="${echapper(i.legende || 'Photo de la séance')}">${i.legende ? `<figcaption>${echapper(i.legende)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
