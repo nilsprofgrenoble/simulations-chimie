@@ -199,7 +199,7 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 /* figure placée à côté du texte (habillage) : le texte, une liste ou une autre figure du même côté se placent à côté */
 .tx-page { display: flow-root; }
 .tx-fig:not(.tx-fl) { clear: both; }
-.tx-fl { float: left; max-width: 50%; margin: 4px 14px 6px 0; padding: 6px 30px 6px 6px; box-sizing: border-box; }
+.tx-fl { float: left; max-width: calc(85% - 36px); margin: 4px 14px 6px 0; padding: 6px 30px 6px 6px; box-sizing: content-box; }   /* la figure peut prendre jusqu'à 85 % de la page : le texte garde au moins une colonne étroite */
 .tx-fl-d { float: right; margin: 4px 0 6px 14px; }
 .tx-fl .tx-tab { max-width: 100%; }
 .tx-b[data-t="ul"], .tx-b[data-t="ol"] { display: flow-root; }

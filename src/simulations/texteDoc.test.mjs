@@ -58,5 +58,5 @@ ok(figSure({ ...tabF, fl: 'g' }).fl === 'g' && figSure({ ...tabF, fl: 'd' }).fl 
 ok(!('fl' in figSure({ k: 'saut', fl: 'g' })), 'figSure : un saut de page ne flotte pas');
 const dFl = { ordre: ['t', 'f', 'p', 's', 'q'], b: { t: { t: 'p', h: 'Avant' }, f: { t: 'fig', f: { ...tabF, fl: 'g' } }, p: { t: 'p', h: 'À côté' }, s: { t: 'fig', f: { k: 'saut' } }, q: { t: 'p', h: 'Après' } } };
 const hF = versHtml(dFl);
-ok(/<div class="fig-bloc fig-g" style="float:left;[^"]*max-width:50%[^"]*"><table class="fig/.test(hF) && hF.indexOf('float:left') < hF.indexOf('À côté') && /<p>À côté<\/p><div style="clear:both"><\/div><div class="saut-page"/.test(hF), 'versHtml : figure flottante à gauche, libérée avant un saut de page');
+ok(/<div class="fig-bloc fig-g" style="float:left;[^"]*max-width:85%[^"]*"><table class="fig/.test(hF) && hF.indexOf('float:left') < hF.indexOf('À côté') && /<p>À côté<\/p><div style="clear:both"><\/div><div class="saut-page"/.test(hF), 'versHtml : figure flottante à gauche, libérée avant un saut de page');
 console.log(`texteDoc : ${n} vérifications réussies`);
