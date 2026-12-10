@@ -16,18 +16,18 @@ export const OEIL1_ANA = [
       F('elle ne change pas', 'Avec la même distance focale, l’image du cahier se formerait derrière la rétine : elle serait floue.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('pour un objet proche, il faut un cristallin plus convergent pour que l’image reste sur la rétine', 'Les rayons d’un objet proche arrivent en s’écartant : il faut les faire converger plus fort.'),
+      V('un objet proche demande un cristallin plus convergent', 'Les rayons d’un objet proche arrivent en s’écartant : il faut les faire converger plus fort.'),
       F('c’est la rétine qui se rapproche du cristallin', 'La distance cristallin-rétine est fixe : c’est le cristallin qui se déforme.'),
       F('la pupille se ferme, ce qui diminue la distance focale', 'La pupille règle la quantité de lumière, pas la distance focale.'),
     ] } },
   { id: 'oeil1-ana-myope-loin', domaine: DOM, titre: 'Un œil trop long regarde au loin',
     enonce: 'Dans le modèle de l’œil réduit, un œil a une rétine située un peu plus loin du cristallin que le foyer image F′ du cristallin au repos. Il regarde, sans effort, une étoile.', q: 'Où se forme l’image de l’étoile ?', options: [
-      V('devant la rétine : il voit une tache floue', 'Les rayons parallèles convergent en F′, avant la rétine ; la rétine reçoit une tache.'),
+      V('devant la rétine : il la voit floue', 'Les rayons parallèles convergent en F′, avant la rétine ; la rétine reçoit une tache.'),
       F('sur la rétine : il la voit nette', 'Elle serait sur la rétine seulement si F′ était sur la rétine.'),
       F('derrière la rétine : il la voit floue', 'Derrière la rétine, ce serait le cas d’un œil trop court.'),
     ],
     justification: { q: 'Quel défaut a cet œil ?', options: [
-      V('il est myope : trop convergent pour sa longueur', 'Un œil trop long, avec un foyer devant la rétine, est myope : il voit mal de loin.'),
+      V('il est myope : trop convergent', 'Un œil trop long, avec un foyer devant la rétine, est myope : il voit mal de loin.'),
       F('il est hypermétrope : pas assez convergent', 'L’hypermétrope a son foyer derrière la rétine (œil trop court).'),
       F('il n’a aucun défaut : il suffit d’accommoder', 'Accommoder rendrait le cristallin encore plus convergent : l’image avancerait encore.'),
     ] } },
@@ -38,7 +38,7 @@ export const OEIL1_ANA = [
       V('une lentille convergente', 'Elle ajoute de la convergence : l’image revient sur la rétine sans effort au loin et à 25 cm avec effort.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('son œil n’est pas assez convergent pour sa longueur : on ajoute de la convergence', 'La vergence de la lentille s’ajoute à celle du cristallin.'),
+      V('il faut ajouter de la convergence à son œil', 'La vergence de la lentille s’ajoute à celle du cristallin.'),
       F('son œil est trop convergent : on en retire', 'C’est le cas du myope, pas de l’hypermétrope.'),
       F('une lentille convergente agrandit les objets', 'Le rôle de la lentille correctrice est de ramener l’image sur la rétine, pas de grossir.'),
     ] } },
@@ -49,7 +49,7 @@ export const OEIL1_ANA = [
       F('une seule image fixe', 'Les images changent : le passant voit bien un mouvement, mais haché.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’intervalle entre deux images (125 ms) dépasse la durée de la persistance', 'frac(1|8) s = 0,125 s, plus long que 0,050 s.'),
+      V('125 ms entre deux images, plus que 50 ms', 'frac(1|8) s = 0,125 s, plus long que 0,050 s.'),
       F('8 images par seconde, c’est plus que 50', 'On compare des durées : 125 ms entre deux images contre 50 ms de persistance.'),
       F('la persistance rétinienne ne joue que dans le noir', 'Elle joue toujours : c’est elle qui fond les images d’un film en mouvement.'),
     ] } },
@@ -97,7 +97,7 @@ export const OEIL1_VAL = [
     ver: 'Deux images sont séparées d’environ 33 ms, moins que la durée de la persistance rétinienne (50 ms) : la sensation ne s’interrompt pas, le mouvement paraît fluide.',
     q2: 'Sur quoi repose la conclusion ?',
     options: [
-      V('33 ms entre deux images, c’est moins que 50 ms de persistance', 'La sensation d’une image dure jusqu’à l’arrivée de la suivante.'),
+      V('33 ms entre deux images : moins de 50 ms', 'La sensation d’une image dure jusqu’à l’arrivée de la suivante.'),
       F('30 est plus grand que 20', 'C’est juste, mais encore faut-il savoir d’où vient le seuil de 20 images par seconde : de la persistance de 50 ms.'),
       F('les écrans n’affichent jamais d’images fixes', 'Un écran affiche bien une suite d’images fixes.'),
     ] }),
