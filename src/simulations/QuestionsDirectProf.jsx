@@ -173,7 +173,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
       {/* Premier écran de la séance avec code : le code en grand, le temps que la classe le tape */}
       {diapoCode && <CodeContenu code={diapoCode.code} nb={diapoCode.nb} />}
       {!diapoCode && <>
-      {code && <><BadgeCode code={code} /><div aria-hidden="true" style={{ height: 30, flex: 'none' }} /></>}
+      {code && <><BadgeCode code={code} /><div aria-hidden="true" style={{ height: 'clamp(40px, 5vh, 64px)', flex: 'none' }} /></>}
       {q.etat === 'prete' && <div style={{ fontSize: 'clamp(16px, calc(1.8 * var(--pw, 1vw)), 22px)', fontWeight: 800, color: '#c2410c' }}>Question pas encore ouverte aux élèves</div>}
       {restant !== null && (
         <div data-compte-a-rebours aria-live="off" style={{ position: 'fixed', top: 14, right: 18, zIndex: 3001, textAlign: 'right' }}>
@@ -485,7 +485,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const [mesReponses, setMesReponses] = useState({}), [vusTel, setVusTel] = useState(() => new Set());   // essai : réponses de l'élève 1 (l'enseignant) et corrections déjà lues sur son téléphone
   const classeId = classe.id;
   const sansClasse = !essai && !classeId;            // séance avec code, sans classe (supabase/51) : élèves sans compte uniquement
-  const [avecCode, setAvecCode] = useState(sansClasse);
+  const [avecCode, setAvecCode] = useState(!essai);   // code de séance proposé d'office (à décocher si tous les élèves ont un identifiant)
   const [invites, setInvites] = useState([]);       // élèves sans compte qui ont rejoint avec le code (« Élève 7 »)
 
   const agir = useCallback(async f => { setErreur(''); setOccupe(true); occupeRef.current = true; try { return await f(); } catch (e) { setErreur(messageErreur(e)); return false; } finally { occupeRef.current = false; setOccupe(false); } }, []);
@@ -663,7 +663,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         </div>
         {!sansClasse && <label data-avec-code style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14.5, lineHeight: 1.45, cursor: 'pointer' }}>
           <input type="checkbox" checked={avecCode} onChange={e => setAvecCode(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1, accentColor: ACCENT, flex: 'none' }} />
-          <span><b>Ouvrir aussi avec un code</b> : les élèves qui n’ont pas leur identifiant rejoignent sans compte (« Élève 7 », sans étoiles ni bilan).</span>
+          <span><b>Ouvrir aussi avec un code</b> (affiché en grand au tableau) : les élèves qui n’ont pas leur identifiant rejoignent sans compte (« Élève 7 », sans étoiles ni bilan). Décochez si toute la classe a son identifiant.</span>
         </label>}
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
         <div style={{ display: 'grid', gap: 6 }}>

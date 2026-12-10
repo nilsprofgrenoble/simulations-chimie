@@ -84,7 +84,7 @@ export function CarteCode({ code, invites, onRetirer, occupe }) {
 
 export function BadgeCode({ code }) {
   return (
-    <div data-badge-code aria-label={`Rejoindre : ${ADRESSE_REJOINDRE}, code ${codeLisible(code)}`} style={{ position: 'fixed', top: 12, left: 16, zIndex: 3001, background: '#eef4fb', border: `2px solid ${ACCENT}`, borderRadius: 12, padding: '4px 12px', fontSize: 'clamp(13px, 1.2vw, 18px)', color: GRIS, fontWeight: 700 }}>
-      {ADRESSE_REJOINDRE} · code <b style={{ color: '#0f172a', fontSize: '1.25em', letterSpacing: '0.04em' }}>{codeLisible(code)}</b>
+    <div data-badge-code aria-label={`Rejoindre : ${ADRESSE_REJOINDRE}, code ${codeLisible(code)}`} style={{ position: 'fixed', top: 10, left: 16, zIndex: 3001, background: '#eef4fb', border: `3px solid ${ACCENT}`, borderRadius: 14, padding: '6px 16px', fontSize: 'clamp(16px, 1.7vw, 28px)', color: GRIS, fontWeight: 700 }}>
+      {ADRESSE_REJOINDRE} · code <b style={{ color: '#0f172a', fontSize: '1.5em', letterSpacing: '0.05em' }}>{codeLisible(code)}</b>
     </div>);
 }
