@@ -2744,6 +2744,26 @@ function genAb1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
+// Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
+function genOrg1Calcul() {
+  const mol = tire([['CH₃–CH₂–CH₂–CH₂–CHO', 'pentanal', 5, 10, 1, 0], ['CH₃–CO–CH₂–CH₂–CH₂–CH₃', 'hexan-2-one', 6, 12, 1, 0], ['CH₃–CH(CH₃)–CH₂–COOH', 'acide 3-méthylbutanoïque', 5, 10, 2, 0], ['CH₃–CH₂–CH₂–NH₂', 'propan-1-amine', 3, 9, 0, 1], ['HOCH₂–CH(NH₂)–COOH', 'sérine', 3, 7, 3, 1]]);
+  const [sd, nom, nC, nH, nO, nN] = mol, M = nC * 12.0 + nH * 1.0 + nO * 16.0 + nN * 14.0;
+  const intro = <>On étudie le {nom}, de formule semi-développée <b style={{ whiteSpace: 'nowrap' }}>{sd}</b>. Masses molaires : C 12,0 ; H 1,0 ; N 14,0 ; O 16,0 g/mol.</>;
+  const q1 = { id: 'o0', type: 'num', q: <>Combien d’<b>atomes de carbone</b> compte la molécule ?</>, unite: 'atomes', vrai: nC, tolRel: 0.001, csMin: 1,
+    aide: <>Comptez chaque C, ramifications (CH₃ entre parenthèses) et groupes CHO, CO, COOH compris.</>,
+    pieges: [[nC - 1, 'N’oubliez pas le carbone du groupe caractéristique ou de la ramification.']],
+    expl: <><b>{nC}</b> atomes de carbone.</> };
+  const q2 = { id: 'o1', type: 'num', q: <>Combien d’<b>atomes d’hydrogène</b> compte la molécule ?</>, unite: 'atomes', vrai: nH, tolRel: 0.001, csMin: 1,
+    aide: <>Additionnez les H de chaque groupe : CH₃ (3), CH₂ (2), CH (1), OH (1), NH₂ (2), CHO (1), COOH (1).</>,
+    pieges: [[nH - 1, 'N’oubliez pas le H du groupe OH, NH₂, CHO ou COOH.'], [nH + 2, 'Recomptez : un groupe C=O ne porte pas de H sur l’oxygène.']],
+    expl: <><b>{nH}</b> atomes d’hydrogène.</> };
+  const q3 = { id: 'o2', type: 'num', q: <>Quelle est la <b>masse molaire</b> de cette molécule, en g/mol ?</>, unite: 'g/mol', vrai: M, tolRel: 0.01, csMin: 2,
+    aide: <>M = somme des masses molaires de tous les atomes de la formule brute.</>,
+    pieges: [[M - nH, 'N’oubliez pas les atomes d’hydrogène.'], [nC * 12.0 + nO * 16.0 + nN * 14.0, 'Ajoutez la masse des atomes d’hydrogène.']],
+    expl: <>Formule brute C{nC > 1 ? <sub>{nC}</sub> : null}H<sub>{nH}</sub>{nN ? 'N' : ''}{nO ? <>O{nO > 1 ? <sub>{nO}</sub> : null}</> : null} : M = <b>{FM.nbf(M, 1)}{NB}g/mol</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Formule brute : on compte tous les atomes de chaque élément.', 'Chaque carbone forme 4 liaisons : CH₃, CH₂, CH, C.', 'M = somme des masses molaires des atomes.'] };
+}
 // Sim 421 (1STL PCM) : doublets d'un schéma de Lewis, différence d'électronégativité, rapport d'énergies covalente et liaison hydrogène
 function genVsp1Calcul() {
   const mol = tire([['CH₂Cl₂', 'dichlorométhane', 20], ['NF₃', 'trifluorure d’azote', 26], ['OF₂', 'difluorure d’oxygène', 20], ['CS₂', 'disulfure de carbone', 16], ['CH₂O', 'méthanal', 12], ['CHCl₃', 'trichlorométhane', 26], ['C₂H₆', 'éthane', 14]]);
@@ -9101,6 +9121,7 @@ const FAMILLES_BRUTES = [
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
+  { id: 'org1-calcul', groupe: 'Formules', titre: 'Formule brute et masse molaire d’une molécule organique (première STL)', gen: genOrg1Calcul, domaine: 'Molécules organiques : formules, isomérie, énantiomérie' },
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
   { id: 'lent1-calcul', groupe: 'Formules', titre: 'Lentille mince : position, grandissement et focale par Bessel (première STL)', gen: genLent1Calcul, domaine: 'Lentille mince et focométrie' },

@@ -30,7 +30,8 @@ const TYPE_DE = { A: 'plan', B: 'plan', W: 'avant', D: 'arriere' };
 
 // props : mol, affs (tableau d'une disposition, ou de deux pour une chaîne), rangs ({ j: n }), couleurs ({ j: '#…' }),
 //         miroir (réfléchit le dessin), onChoisir(j) (groupes cliquables), noms (affiche C2, C3), cacheCentre
-export function Cram({ mol, affs, rangs = null, couleurs = null, miroir = false, onChoisir = null, ariaLabel, hauteur = null }) {
+// masquerAsym : dessine « C » sans repérer le carbone asymétrique (question « où est le C* ? »)
+export function Cram({ mol, affs, rangs = null, couleurs = null, miroir = false, onChoisir = null, ariaLabel, hauteur = null, masquerAsym = false }) {
   const chaine = affs.length === 2;
   const W = 420, Hh = hauteur || (chaine ? 292 : 262);
   const X = x => (miroir ? W - x : x);
@@ -39,7 +40,7 @@ export function Cram({ mol, affs, rangs = null, couleurs = null, miroir = false,
     : [{ c: mol.centres[0], aff: affs[0], x: 210, y: 112 }];
   const el = [];
   carbones.forEach((cb, ic) => {
-    const asym = M.estAsymetrique(mol.g, cb.c);
+    const asym = !masquerAsym && M.estAsymetrique(mol.g, cb.c);
     const group = [];
     M.EMPLACEMENTS.forEach(e => {
       const j = cb.aff[e], [dx, dy] = vec2D(cb.aff.orient, e), x2 = cb.x + dx, y2 = cb.y + dy;

@@ -342,6 +342,7 @@ const SimulationSol1 = paresseux(() => import("./simulations/Sol1"), "Simulation
 const SimulationAli1 = paresseux(() => import("./simulations/Ali1"), "SimulationAli1");
 const SimulationNumerique1 = paresseux(() => import("./simulations/Numerique1"), "SimulationNumerique1");
 const SimulationVsp1 = paresseux(() => import("./simulations/Vsp1"), "SimulationVsp1");
+const SimulationOrg1 = paresseux(() => import("./simulations/Org1"), "SimulationOrg1");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
 const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
@@ -898,6 +899,7 @@ const SIMULATIONS = [
   { id:410, label:"Amplifier avec un ALI : rapport d’amplification et saturation", niveau:"1STL", icon:"🔊", color:"#0369a1", component: SimulationAli1 },
   { id:418, label:"L’image numérique : coder, stocker, transmettre", niveau:"1STL", icon:"💾", color:"#0369a1", component: SimulationNumerique1 },
   { id:421, label:"De la structure aux propriétés : géométrie, polarité, interactions", niveau:"1STL", icon:"🧲", color:"#6d28d9", component: SimulationVsp1 },
+  { id:422, label:"Molécules organiques : représenter, nommer, isomères et énantiomères", niveau:"1STL", icon:"🧬", color:"#0f766e", component: SimulationOrg1 },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
