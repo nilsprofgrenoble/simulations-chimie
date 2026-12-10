@@ -222,7 +222,7 @@ let essais = [];          // [{lignes: [{t, v: [nombres]}]}]
 let nbCol = 0, t0 = null;
 let nouvelEssai = true;   // la prochaine mesure ouvre un nouvel essai
 let messages = [];        // messages reçus depuis la dernière commande
-let essaiVu = 'dernier';  // 'dernier', 'tous' ou un numéro
+let essaiVu = 'tous';     // 'dernier', 'tous' ou un numéro
 let choixManuelX = false, ySel = null;   // ySel : colonnes tracées (null = choix automatique)
 
 // Une ligne n'est une MESURE que si elle ne contient que des nombres. Tout le reste est un message.
@@ -252,7 +252,7 @@ function ajouterLigne(texte) {
   if (r.v) {
     if (nouvelEssai || !essais.length) {
       if (!essais.length || essaiCourant().lignes.length) essais.push({ lignes: [] });
-      nouvelEssai = false; t0 = performance.now(); essaiVu = 'dernier';
+      nouvelEssai = false; t0 = performance.now();
     }
     essaiCourant().lignes.push({ t: (performance.now() - t0) / 1000, v: r.v });
     if (r.noms && $('titres').value.trim() === '') $('titres').value = r.noms.join(';');
@@ -288,7 +288,32 @@ function journal(texte, classe) {
   while (brut.childNodes.length > 400) brut.removeChild(brut.firstChild);
   brut.scrollTop = brut.scrollHeight;
 }
+// ---------- sauvegarde dans le navigateur (survit à la fermeture de l'onglet) ----------
+const CLE = 'arduino-direct:' + (params.get('titre') || '');
+let sauveH = 0;
+function sauver() {
+  clearTimeout(sauveH);
+  sauveH = setTimeout(() => {
+    try { localStorage.setItem(CLE, JSON.stringify({ essais: essais.map(e => ({ lignes: e.lignes })), nbCol, titres: $('titres').value, x: choixManuelX ? $('axeX').value : null, date: Date.now() })); } catch (_) {}
+  }, 400);
+}
+function restaurer() {
+  try {
+    const d = JSON.parse(localStorage.getItem(CLE) || 'null');
+    if (!d || !d.essais || !d.essais.some(e => e.lignes.length)) return;
+    essais = d.essais.filter(e => e.lignes.length); nbCol = d.nbCol || 0;
+    if (!$('titres').value && d.titres) $('titres').value = d.titres;
+    if (d.x !== null && d.x !== undefined) { choixManuelX = true; }
+    majColonnes(); if (d.x !== null && d.x !== undefined) { $('axeX').value = d.x; majPuces(); }
+    const der = essaiCourant().lignes; majValeurs(der[der.length - 1].v);
+    compter();
+    const h = new Date(d.date);
+    toast('Mesures retrouvées (' + h.toLocaleDateString('fr-FR') + ' à ' + h.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')');
+  } catch (_) {}
+}
+
 function compter() {
+  sauver();
   const n = essais.reduce((s, e) => s + e.lignes.length, 0);
   $('compteur').textContent = !n ? 'Aucune mesure pour l’instant.' : `${n} mesure${n > 1 ? 's' : ''}` + (essais.length > 1 ? ` en ${essais.length} essais.` : '.');
   $('copier').disabled = $('telecharger').disabled = $('effacer').disabled = !n;
@@ -346,7 +371,7 @@ function majPuces() {
   }
 }
 $('axeX').onchange = () => { choixManuelX = true; majPuces(); demanderTrace(); };
-$('titres').oninput = () => { majColonnes(); demanderTrace(); };
+$('titres').oninput = () => { majColonnes(); demanderTrace(); sauver(); };
 
 function essaisAffiches() {
   if (!essais.length) return [];
@@ -363,16 +388,23 @@ boutonsCommande(false);
 function etat(txt, classe) { $('etat').className = classe || ''; $('etatTexte').textContent = txt; }
 function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('visible'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('visible'), 2500); }
 
+let dernierPort = null;   // carte déjà autorisée : on la reprend sans repasser par la liste
 async function connecter() {
-  try { port = await navigator.serial.requestPort(); }
-  catch (e) { etat('Aucune carte choisie. Recommencez et cliquez sur la carte dans la liste.', 'erreur'); return; }
+  port = null;
+  if (dernierPort) port = dernierPort;
+  else { try { const ps = await navigator.serial.getPorts(); if (ps.length === 1) port = ps[0]; } catch (_) {} }
+  if (!port) {
+    try { port = await navigator.serial.requestPort(); }
+    catch (e) { etat('Aucune carte choisie. Recommencez et cliquez sur la carte dans la liste.', 'erreur'); return; }
+  }
+  dernierPort = port;
   try { await port.open({ baudRate: Number($('vitesse').value) }); }
   catch (e) {
-    etat('La carte est occupée. Fermez le moniteur série du logiciel Arduino, puis recommencez.', 'erreur');
+    etat('La carte est occupée : fermez le moniteur série du logiciel Arduino, ou attendez la fin du téléversement, puis recommencez.', 'erreur');
     port = null; return;
   }
   actif = true; nouvelEssai = true;
-  $('connecter').textContent = 'Débrancher'; $('connecter').classList.add('connecte'); $('etapes').hidden = true;
+  $('connecter').textContent = 'Libérer la carte (pour téléverser)'; $('connecter').classList.add('connecte'); $('etapes').hidden = true;
   etat('Carte branchée, elle démarre…', 'attente');
   setTimeout(() => {
     if (!port) return;
@@ -404,30 +436,35 @@ async function boucleLecture() {
   await fermer();
 }
 
+const avecDelai = (promesse, ms) => Promise.race([promesse, new Promise(r => setTimeout(r, ms))]);
 async function fermer() {
   actif = false; boutonsCommande(false);
-  try { if (lecteur) await lecteur.cancel(); } catch (_) {}
-  try { if (port) await port.close(); } catch (_) {}
+  try { if (lecteur) await avecDelai(lecteur.cancel(), 1000); } catch (_) {}
+  try { if (port) await avecDelai(port.close(), 1500); } catch (_) {}
   port = null; lecteur = null;
-  $('connecter').textContent = 'Brancher la carte'; $('connecter').classList.remove('connecte');
-  if ($('etat').className !== 'erreur') etat('Carte débranchée. Vos mesures sont gardées.', '');
+  $('connecter').textContent = dernierPort ? 'Reprendre la carte' : 'Brancher la carte'; $('connecter').classList.remove('connecte');
+  if ($('etat').className !== 'erreur') etat('Carte libérée : vous pouvez téléverser. Puis cliquez sur « Reprendre la carte ». Vos mesures sont gardées.', '');
 }
 
 async function envoyer(code, nom) {
   if (!port || !port.writable || !code) return;
   try {
+    nouvelEssai = true; messages = []; afficherMessages();   // AVANT l'envoi : la réponse de la carte peut arriver très vite
     const w = port.writable.getWriter();
     await w.write(new TextEncoder().encode(code + '\n'));
     w.releaseLock();
-    nouvelEssai = true; messages = []; afficherMessages();
     journal('→ commande envoyée : ' + code, 'envoi');
     toast('Envoyé : ' + (nom || code));
   } catch (e) { etat('La commande n’est pas partie. Débranchez puis rebranchez la carte.', 'erreur'); }
 }
 $('envoyer').onclick = () => { envoyer($('commande').value.trim()); $('commande').value = ''; };
 $('commande').onkeydown = ev => { if (ev.key === 'Enter') $('envoyer').click(); };
-$('connecter').onclick = () => { if (port) { actif = false; if (lecteur) lecteur.cancel().catch(() => {}); } else connecter(); };
-if (pris) navigator.serial.addEventListener('disconnect', () => { if (port) etat('La carte s’est débranchée. Vérifiez le câble, puis cliquez sur « Brancher la carte ».', 'erreur'); });
+$('connecter').onclick = () => {
+  if (!port) { connecter(); return; }
+  actif = false;
+  if (lecteur) lecteur.cancel().catch(() => {}); else fermer();
+};
+if (pris) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === dernierPort) dernierPort = null; if (port) etat('La carte s’est débranchée. Vérifiez le câble, puis cliquez sur « Brancher la carte ».', 'erreur'); });
 
 // ---------- export ----------
 function tableau(sepCol, virgule) {
@@ -443,7 +480,7 @@ function tableau(sepCol, virgule) {
   return [tete, ...corps].join('\r\n');
 }
 $('copier').onclick = async () => {
-  try { await navigator.clipboard.writeText(tableau('\t', true)); toast('Mesures copiées : collez-les dans le tableur avec Ctrl + V'); }
+  try { await navigator.clipboard.writeText(tableau('\t', true)); const nb = essaisAffiches().length; toast((nb > 1 ? nb + ' essais copiés côte à côte' : 'Mesures copiées') + ' : collez dans le tableur avec Ctrl + V'); }
   catch (e) { toast('La copie n’a pas marché : utilisez « Télécharger » dans les réglages.'); }
 };
 $('telecharger').onclick = () => {
@@ -462,8 +499,9 @@ $('effacer').onclick = () => {
     setTimeout(() => { $('effacer').textContent = 'Tout effacer'; }, 4000); return;
   }
   effacerArme = 0; $('effacer').textContent = 'Tout effacer';
-  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'dernier'; messages = [];
+  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = [];
   $('brut').innerHTML = ''; afficherMessages(); $('carteValeurs').hidden = true;
+  try { localStorage.removeItem(CLE); } catch (_) {}
   compter(); majColonnes(); demanderTrace(); toast('Mesures effacées');
 };
 
@@ -540,8 +578,17 @@ function tracer() {
     if (!constante && pts.length <= 250) { const rr = pts.length <= 80 ? 3 : 2; ctx.fillStyle = coul; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Y(y), rr, 0, 2 * Math.PI); ctx.fill(); } }
     ctx.globalAlpha = 1;
   }
+  if (plusieurs) {   // légende en haut à gauche : trait plein = dernier essai, pointillés = essais précédents
+    ctx.save(); ctx.font = '13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const x0 = g + 10, wT = Math.max(ctx.measureText('essais précédents').width, ctx.measureText('dernier essai').width);
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(x0 - 6, h + 2, wT + 48, 40);
+    ctx.fillStyle = '#5b6675'; ctx.strokeStyle = '#5b6675'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, h + 12); ctx.lineTo(x0 + 26, h + 12); ctx.stroke(); ctx.fillText('dernier essai', x0 + 34, h + 12);
+    ctx.setLineDash([6, 4]); ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(x0, h + 31); ctx.lineTo(x0 + 26, h + 31); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.fillText('essais précédents', x0 + 34, h + 31); ctx.restore();
+  }
 }
-majColonnes(); tracer();
+majColonnes(); restaurer(); tracer();
 </script>
 </body>
 </html>
