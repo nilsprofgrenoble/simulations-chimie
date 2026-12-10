@@ -16,7 +16,7 @@ export const LCD_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('la tension aligne les molécules : l’hélice disparaît et ne guide plus la polarisation', 'Sans hélice, plus rien ne fait tourner la direction de polarisation.'),
-      F('la tension apporte de l’énergie à la lumière, qui tourne davantage', 'La tension agit sur les molécules du cristal, pas sur l’énergie de la lumière.'),
+      F('la tension apporte de l’énergie à la lumière, dont la polarisation tourne alors davantage', 'La tension agit sur les molécules du cristal, pas sur l’énergie de la lumière.'),
       F('la tension rend le cristal opaque : il absorbe la lumière', 'Le cristal liquide reste transparent : c’est l’analyseur, placé derrière, qui arrête ou laisse passer la lumière.'),
     ] } },
   { id: 'lcd-ana-sans-tension', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, titre: 'Filtres croisés : de « sans tension » à « sous tension »',
@@ -27,9 +27,9 @@ export const LCD_ANA = [
       F('elle devient colorée', 'Un afficheur à deux filtres ne colore pas la lumière : la zone est claire ou sombre.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('sans tension, la lumière tournée de 90° est parallèle à l’axe de l’analyseur ; sous tension, elle lui est perpendiculaire', 'C’est la position de la direction de polarisation par rapport à l’axe de l’analyseur qui décide.'),
-      F('les filtres sont croisés : ils éteignent la lumière, tension ou pas', 'Les filtres croisés éteignent la lumière seulement si rien ne tourne sa polarisation entre eux.'),
-      F('la tension fournit de la lumière supplémentaire qui rend la zone sombre', 'Une tension ne fournit pas de lumière, et ce n’est pas un ajout de lumière qui rendrait une zone sombre.'),
+      V('sans tension, la lumière tournée de 90° est parallèle à l’analyseur ; sous tension, perpendiculaire', 'C’est la position de la direction de polarisation par rapport à l’axe de l’analyseur qui décide.'),
+      F('les filtres sont croisés : ils éteignent la lumière, qu’il y ait une tension ou non', 'Les filtres croisés éteignent la lumière seulement si rien ne tourne sa polarisation entre eux.'),
+      F('la tension fournit de la lumière supplémentaire qui rend la zone sombre, par interférence', 'Une tension ne fournit pas de lumière, et ce n’est pas un ajout de lumière qui rendrait une zone sombre.'),
     ] } },
   { id: 'lcd-ana-paralleles', schema: { type: 'lcdSchema', type2: 'pixel' }, domaine: DOM, titre: 'Filtres parallèles : de « sans tension » à « sous tension »',
     enonce: 'Dans un autre afficheur, le polariseur et l’analyseur ont le même axe (filtres parallèles). Une zone, d’abord sans tension, passe à l’état « sous tension ».', q: 'Comment l’aspect de cette zone évolue-t-il ?', options: [
@@ -39,9 +39,9 @@ export const LCD_ANA = [
       V('de sombre à claire', 'Sans tension, la polarisation tourne de 90° et devient perpendiculaire à l’axe de l’analyseur : zone sombre. Sous tension, plus de rotation : la lumière est parallèle à l’axe de l’analyseur et passe.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('sans tension, la lumière tournée de 90° est perpendiculaire à l’analyseur ; sous tension, elle lui est parallèle', 'Avec des filtres parallèles, c’est l’absence de rotation qui laisse passer la lumière.'),
-      F('des filtres parallèles laissent toujours passer la lumière, tension ou pas', 'Des filtres parallèles laissent passer la lumière seulement si rien ne la fait tourner entre eux : sans tension, le cristal la tourne de 90°.'),
-      F('c’est la tension qui fait tourner la polarisation de 90°', 'C’est l’inverse : le cristal tourne la polarisation sans tension, et la tension supprime cette rotation.'),
+      V('sans tension, la lumière tournée de 90° est perpendiculaire à l’analyseur ; sous tension, parallèle', 'Avec des filtres parallèles, c’est l’absence de rotation qui laisse passer la lumière.'),
+      F('des filtres parallèles laissent toujours passer la lumière, qu’il y ait une tension ou non', 'Des filtres parallèles laissent passer la lumière seulement si rien ne la fait tourner entre eux : sans tension, le cristal la tourne de 90°.'),
+      F('c’est la tension qui fait tourner la polarisation de 90°, pas la structure en hélice', 'C’est l’inverse : le cristal tourne la polarisation sans tension, et la tension supprime cette rotation.'),
     ] } },
 ];
 

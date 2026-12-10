@@ -30,9 +30,9 @@ export const PVC_ANA = [
       F('n’importe laquelle : la puissance ne dépend pas de la charge', 'Le point de fonctionnement (U ; I) dépend de R, donc la puissance aussi : elle passe par un maximum pour une valeur précise de R.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('à très faible R, U est presque nulle ; à très grande R, I est presque nulle : le produit U × I est maximal entre les deux', 'La caractéristique passe de (U = 0, Icc) à (Uco, I = 0) : le produit U × I est nul aux deux extrémités et maximal au coude.'),
-      F('la puissance augmente avec le courant : il faut donc le courant maximal', 'Le courant maximal s’obtient avec une tension nulle : P = U × I est alors nulle.'),
-      F('la puissance augmente avec la tension : il faut donc la tension maximale', 'La tension maximale s’obtient avec un courant nul : P = U × I est alors nulle.'),
+      V('à très faible R, U est presque nulle ; à très grande R, I l’est : U × I est maximal entre les deux', 'La caractéristique passe de (U = 0, Icc) à (Uco, I = 0) : le produit U × I est nul aux deux extrémités et maximal au coude.'),
+      F('la puissance augmente avec le courant : il faut donc le courant maximal, c’est-à-dire R très faible', 'Le courant maximal s’obtient avec une tension nulle : P = U × I est alors nulle.'),
+      F('la puissance augmente avec la tension : il faut donc la tension maximale, c’est-à-dire R très grande', 'La tension maximale s’obtient avec un courant nul : P = U × I est alors nulle.'),
     ] } },
   { id: 'pvc-ana-ideale', domaine: DOM, titre: 'Source idéale ou panneau sur une faible résistance',
     enonce: 'On branche une résistance de 2 Ω sur une source idéale de tension de 3 V. On change ensuite de source : on la branche sur un panneau photovoltaïque éclairé, de tension à vide voisine de 3,7 V et de courant de court-circuit égal à 200 mA.', q: 'Comment se comparent les intensités débitées dans la résistance par les deux sources ?', options: [
@@ -43,7 +43,7 @@ export const PVC_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('une source idéale impose sa tension (I = frac(U|R)), alors que le courant d’un panneau ne dépasse pas son courant de court-circuit', 'Le panneau se comporte comme une source de courant sur la partie plate de sa caractéristique : sa tension s’ajuste, pas son courant maximal.'),
-      F('deux sources de tensions voisines débitent le même courant dans la même résistance', 'La loi d’Ohm vaut pour la tension aux bornes de la résistance : ici le panneau ne peut pas maintenir 3 V, sa tension s’effondre.'),
+      F('deux sources de tensions voisines débitent le même courant dans la même résistance, quelle que soit leur nature', 'La loi d’Ohm vaut pour la tension aux bornes de la résistance : ici le panneau ne peut pas maintenir 3 V, sa tension s’effondre.'),
       F('une source idéale est limitée en courant, comme un panneau', 'Une source idéale de tension n’a aucune limite de courant : c’est ce qui la distingue d’un panneau.'),
     ] } },
   { id: 'pvc-ana-eclair', schema: { type: 'panneauSoleil' }, domaine: DOM, titre: 'Un éclairement divisé par deux',
@@ -54,9 +54,9 @@ export const PVC_ANA = [
       F('ni l’une ni l’autre ne change : l’éclairement ne joue que sur la couleur', 'L’éclairement fixe le nombre de photons reçus, donc le courant photogénéré : le courant de court-circuit change.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le courant dépend du nombre de photons reçus, donc proportionnel à E ; la tension à vide varie comme le logarithme de E, très lentement', 'Diviser E par 2 divise Icc par 2 et ne diminue Uco que de quelques pour cent.'),
-      F('toutes les grandeurs du panneau sont proportionnelles à l’éclairement', 'Seul le courant photogénéré est proportionnel à E ; la tension à vide n’en dépend que très faiblement.'),
-      F('l’éclairement ne joue que sur la tension, le courant étant fixé par le panneau', 'C’est l’inverse : le nombre de photons absorbés fixe le courant photogénéré.'),
+      V('le courant est proportionnel au nombre de photons reçus, donc à E ; la tension à vide varie en logarithme de E, très lentement', 'Diviser E par 2 divise Icc par 2 et ne diminue Uco que de quelques pour cent.'),
+      F('toutes les grandeurs du panneau sont proportionnelles à l’éclairement, courant comme tension', 'Seul le courant photogénéré est proportionnel à E ; la tension à vide n’en dépend que très faiblement.'),
+      F('l’éclairement ne joue que sur la tension, le courant étant fixé par le panneau et non par la lumière', 'C’est l’inverse : le nombre de photons absorbés fixe le courant photogénéré.'),
     ] } },
 ];
 

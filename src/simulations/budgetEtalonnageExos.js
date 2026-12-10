@@ -14,15 +14,15 @@ const tire = t => t[Math.floor(Math.random() * t.length)];
 export const BIE_ANA = [
   { id: 'bie-ana-plus-grosse', domaine: DOM, titre: 'Où agir pour réduire l’incertitude ?',
     enonce: 'Le budget d’incertitude d’un dosage du nitrate par spectrophotométrie donne les parts suivantes : répétabilité de la préparation de l’échantillon 62 %, droite d’étalonnage 24 %, solution mère des étalons 9 %, verrerie de dilution 5 %. Le laboratoire veut réduire nettement l’incertitude.', q: 'Quel changement est le plus efficace ?', options: [
-      V('refaire plusieurs préparations indépendantes de l’échantillon et en prendre la moyenne', 'C’est la plus grosse part (62 %) : la réduire fait baisser nettement le total, car les incertitudes s’ajoutent en carrés.'),
-      F('remplacer les pipettes graduées par des pipettes jaugées', 'La verrerie ne pèse que 5 % : même divisée par deux, le total ne bouge presque pas.'),
-      F('acheter une solution étalon certifiée', 'La solution mère ne pèse que 9 % : le gain serait faible.'),
-      F('noter le résultat avec un chiffre significatif de plus', 'Écrire plus de chiffres ne change pas l’incertitude de la mesure.'),
+      V('refaire plusieurs préparations indépendantes de l’échantillon et moyenner', 'C’est la plus grosse part (62 %) : la réduire fait baisser nettement le total, car les incertitudes s’ajoutent en carrés.'),
+      F('remplacer les pipettes graduées par des pipettes jaugées de meilleure classe', 'La verrerie ne pèse que 5 % : même divisée par deux, le total ne bouge presque pas.'),
+      F('acheter une solution étalon certifiée pour les étalons de la droite', 'La solution mère ne pèse que 9 % : le gain serait faible.'),
+      F('noter le résultat avec un chiffre significatif de plus dans la valeur finale', 'Écrire plus de chiffres ne change pas l’incertitude de la mesure.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('on additionne les carrés des incertitudes : la plus grosse source domine le total', 'Réduire une source qui pèse peu ne change presque pas la racine de la somme des carrés.'),
-      F('toutes les sources comptent autant, il suffit d’en réduire une', 'Les parts sont très différentes : 62 % contre 5 %.'),
-      F('la répétabilité est la seule source qui existe vraiment', 'Les autres sources existent, mais elles pèsent peu ici.'),
+      V('on additionne les carrés des incertitudes : la plus grosse source domine', 'Réduire une source qui pèse peu ne change presque pas la racine de la somme des carrés.'),
+      F('toutes les sources comptent autant, il suffit donc d’en réduire une seule', 'Les parts sont très différentes : 62 % contre 5 %.'),
+      F('la répétabilité est la seule source qui existe vraiment dans ce dosage', 'Les autres sources existent, mais elles pèsent peu ici.'),
     ] } },
   { id: 'bie-ana-relire', domaine: DOM, titre: 'Relire trois fois la même cuve',
     enonce: 'Dans un dosage par étalonnage, la plus grosse part de l’incertitude vient de la répétabilité de la préparation de l’échantillon (prise d’essai, dilution, mesure). Un technicien mesure trois fois de suite l’absorbance de la même cuve et fait la moyenne des trois lectures.', q: 'Que devient la part « préparation de l’échantillon » ?', options: [
@@ -32,9 +32,9 @@ export const BIE_ANA = [
       F('elle devient nulle', 'Aucune répétition n’annule une incertitude.'),
     ],
     justification: { q: 'Que faudrait-il faire pour vraiment réduire cette part ?', options: [
-      V('refaire entièrement la prise d’essai, la dilution et la mesure, plusieurs fois', 'Des préparations indépendantes font varier tout ce qui peut varier : leur moyenne est plus sûre.'),
-      F('lire la cuve encore plus de fois', 'Plus de lectures de la même cuve ne répètent toujours que l’affichage.'),
-      F('changer de longueur d’onde', 'La longueur d’onde n’est pas la source de cette dispersion.'),
+      V('refaire la prise d’essai, la dilution et la mesure, plusieurs fois', 'Des préparations indépendantes font varier tout ce qui peut varier : leur moyenne est plus sûre.'),
+      F('lire la cuve encore plus de fois pour moyenner les écarts de lecture', 'Plus de lectures de la même cuve ne répètent toujours que l’affichage.'),
+      F('changer de longueur d’onde pour s’éloigner du maximum d’absorption', 'La longueur d’onde n’est pas la source de cette dispersion.'),
     ] } },
   { id: 'bie-ana-commune', domaine: DOM, titre: 'Toute la classe utilise la même solution mère',
     enonce: 'Dans une classe, les 12 groupes dosent le même échantillon. Tous préparent leurs étalons à partir de la même solution mère, qui est en réalité 1 % moins concentrée que ce qui est écrit sur le flacon. On compare les 12 résultats entre eux.', q: 'Cette erreur de 1 % se voit-elle dans la dispersion des 12 résultats ?', options: [
@@ -62,9 +62,9 @@ export const BIE_VAL = [
     ver: 'Avec des sources indépendantes, on additionne les carrés : √(0,8² + 0,6² + 0,4²) ≈ 1,1 %. La somme simple (1,8 %) surestime l’incertitude.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      V('il a additionné les incertitudes au lieu d’additionner leurs carrés', 'Des erreurs indépendantes se compensent en partie : on combine en somme quadratique.'),
-      F('il aurait dû garder seulement la plus grosse source', 'Les autres sources comptent aussi, même si la plus grosse domine.'),
-      F('il aurait dû multiplier les incertitudes', 'On ne multiplie pas des incertitudes entre elles.'),
+      V('il a additionné les incertitudes au lieu de leurs carrés', 'Des erreurs indépendantes se compensent en partie : on combine en somme quadratique.'),
+      F('il aurait dû garder seulement la plus grosse source, sans rien ajouter', 'Les autres sources comptent aussi, même si la plus grosse domine.'),
+      F('il aurait dû multiplier les incertitudes entre elles', 'On ne multiplie pas des incertitudes entre elles.'),
     ] }),
   P({ id: 'bie-val-decision', domaine: DOM, niveau: 2, titre: 'Comprimé déclaré conforme', plausible: false,
     enonce: 'Un fabricant accepte les comprimés qui contiennent entre 13,3 et 14,7 mg de fer. Un dosage donne m = 13,45 ± 0,30 mg (incertitude élargie, niveau de confiance d’environ 95 %). L’analyste écrit : « 13,45 mg est dans la fourchette : le comprimé est conforme. »',
@@ -77,9 +77,9 @@ export const BIE_VAL = [
     ver: 'La zone 13,15 à 13,75 mg chevauche la limite basse de 13,3 mg : la masse vraie pourrait être sous la limite. On ne peut pas déclarer le comprimé conforme avec cette incertitude.',
     q2: 'Que faudrait-il faire ?',
     options: [
-      V('réduire l’incertitude (en agissant sur la plus grosse source) puis refaire le dosage', 'Avec une zone plus étroite, on pourra peut-être conclure.'),
-      F('arrondir le résultat à 13,5 mg', 'Arrondir ne change pas la zone où se trouve la masse vraie.'),
-      F('déclarer le comprimé non conforme', 'La zone est en grande partie dans la fourchette : on ne peut pas non plus conclure à la non-conformité.'),
+      V('réduire l’incertitude (plus grosse source) puis refaire le dosage', 'Avec une zone plus étroite, on pourra peut-être conclure.'),
+      F('arrondir le résultat à 13,5 mg pour sortir de la zone d’incertitude', 'Arrondir ne change pas la zone où se trouve la masse vraie.'),
+      F('déclarer le comprimé non conforme dès maintenant, sans autre mesure', 'La zone est en grande partie dans la fourchette : on ne peut pas non plus conclure à la non-conformité.'),
     ] }),
   P({ id: 'bie-val-ecriture-ok', domaine: DOM, niveau: 1, titre: 'Écrire un résultat avec son incertitude élargie', plausible: true,
     enonce: 'Un calcul donne m = 13,5187 mg et une incertitude élargie U = 0,2934 mg (k = 2). Un élève écrit : « m = 13,52 ± 0,29 mg (k = 2, niveau de confiance ≈ 95 %). »',
@@ -93,8 +93,8 @@ export const BIE_VAL = [
     q2: 'Pourquoi indiquer k = 2 ou le niveau de confiance ?',
     options: [
       V('pour que le lecteur sache quelle probabilité la zone annonce', 'Une même incertitude-type donne des zones différentes selon k.'),
-      F('parce que la mesure a été faite deux fois', 'k n’est pas le nombre de mesures.'),
-      F('parce que U doit toujours être doublée à la main', 'k est le facteur d’élargissement, déjà inclus dans U.'),
+      F('parce que la mesure a été faite deux fois, k = 2', 'k n’est pas le nombre de mesures.'),
+      F('parce que U doit toujours être doublée à la main avant d’être rendue', 'k est le facteur d’élargissement, déjà inclus dans U.'),
     ] }),
 ];
 

@@ -43,7 +43,7 @@ export const CMP_ANA = [
       F('elle devient égale à 1', 'Ftable dépend du risque et des degrés de liberté et ne vaut pas 1 ici.'),
     ],
     justification: { q: 'Quelle conséquence a ce choix ?', options: [
-      V('moins de fausses alarmes, mais des écarts réels plus souvent manqués', 'Un seuil plus exigeant protège des fausses alarmes mais détecte moins bien les écarts réels.'),
+      V('moins de fausses alarmes, mais plus d’écarts réels manqués', 'Un seuil plus exigeant protège des fausses alarmes mais détecte moins bien les écarts réels.'),
       F('plus de fausses alarmes et plus d’écarts détectés', 'Un seuil plus exigeant réduit les fausses alarmes.'),
       F('aucune conséquence sur les conclusions', 'Le seuil change les conclusions dans les cas limites.'),
     ] } },
@@ -55,14 +55,14 @@ export const CMP_VAL = [
     reperes: [['Titrages par méthode', '3 seulement'], ['Rôle du test', 'mettre un écart en évidence']],
     estimation: { q: 'Avec seulement 3 essais par méthode, un écart réel de quelques pour cent est-il facilement détecté ?', aide: 'Plus il y a d’essais, plus la moyenne de chaque méthode est précise.', conclusion: 'Avec 3 essais, le test est peu sensible : ne pas voir d’écart n’est pas la preuve qu’il n’y en a pas. L’affirmation n’est pas plausible.', options: [
       V('non : avec si peu d’essais, un écart réel peut passer inaperçu', 'Avec 3 essais par méthode, la moyenne est mal connue et le test manque souvent un écart réel.'),
-      F('oui : le test détecte presque toujours un écart réel', 'Le test est d’autant plus sensible qu’il y a d’essais ; avec 3, il est peu sensible.'),
+      F('oui : le test détecte presque toujours un écart réel, même avec peu d’essais', 'Le test est d’autant plus sensible qu’il y a d’essais ; avec 3, il est peu sensible.'),
       F('oui, car Ftable est grand', 'Un Ftable grand rend au contraire la détection plus difficile.'),
     ] },
     ver: 'Fexp < Ftable signifie seulement qu’aucun écart n’est mis en évidence. Avec 3 essais par méthode, le test est peu puissant : ce n’est pas une preuve d’équivalence.',
     q2: 'Quelle conclusion l’élève aurait-il dû écrire ?',
     options: [
       V('aucun écart n’est mis en évidence avec ces essais', 'C’est ce que le test montre, rien de plus.'),
-      F('les méthodes donnent exactement le même résultat', 'Deux moyennes ne sont jamais exactement égales : le test ne prouve pas l’égalité.'),
+      F('les deux méthodes donnent exactement le même résultat', 'Deux moyennes ne sont jamais exactement égales : le test ne prouve pas l’égalité.'),
       F('le titrateur automatique est validé', 'La validation demande bien plus qu’un test non significatif (référence, dispersion, nombre d’essais).'),
     ] }),
   P({ id: 'cmp-val-ddl', domaine: DOM, niveau: 2, titre: 'Degrés de liberté de deux séries de 6 titrages', plausible: false,
@@ -77,7 +77,7 @@ export const CMP_VAL = [
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
       V('il a retiré 1 à N au lieu de retirer le nombre de méthodes k', 'ddl₂ = N − k, ici 12 − 2 = 10.'),
-      F('il a oublié de compter les 6 titrages de la seconde méthode', 'N = 12 est bien le total des deux méthodes.'),
+      F('il a oublié de compter les 6 titrages de la seconde méthode dans N', 'N = 12 est bien le total des deux méthodes.'),
       F('ddl₁ aurait dû valoir 2', 'ddl₁ = k − 1 = 1 pour deux méthodes.'),
     ] }),
   P({ id: 'cmp-val-ddl-ok', domaine: DOM, niveau: 1, titre: 'Lire Ftable pour deux séries de 6 titrages', plausible: true,
@@ -92,7 +92,7 @@ export const CMP_VAL = [
     q2: 'Comment l’élève a-t-il trouvé ddl₂ ?',
     options: [
       V('en retirant k = 2 au nombre total de résultats N = 12', 'ddl₂ = N − k = 10.'),
-      F('en retirant 1 au nombre de titrages par méthode', '6 − 1 = 5 : ce n’est pas ddl₂.'),
+      F('en retirant 1 au nombre de titrages pour chaque méthode utilisée', '6 − 1 = 5 : ce n’est pas ddl₂.'),
       F('en doublant le nombre de titrages d’une méthode', '2 × 6 = 12 est N, pas ddl₂.'),
     ] }),
 ];

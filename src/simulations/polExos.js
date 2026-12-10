@@ -16,8 +16,8 @@ export const POL_ANA = [
       F('polarisée dans toutes les directions à la fois', 'C’est le contraire : toutes les directions à la fois, c’est la lumière naturelle.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le polariseur ne garde que la direction de son axe parmi toutes celles que contient la lumière naturelle', 'La lumière naturelle contient toutes les directions de vibration : le polariseur en sélectionne une seule.'),
-      F('le polariseur fait tourner la direction de vibration de la lumière jusqu’à celle de son axe', 'Un polariseur ne fait pas tourner la vibration : il arrête les directions qui ne sont pas celle de son axe.'),
+      V('le polariseur ne garde que la direction de son axe parmi toutes celles de la lumière naturelle', 'La lumière naturelle contient toutes les directions de vibration : le polariseur en sélectionne une seule.'),
+      F('le polariseur fait tourner la direction de vibration de la lumière jusqu’à celle de son axe, sans perte', 'Un polariseur ne fait pas tourner la vibration : il arrête les directions qui ne sont pas celle de son axe.'),
       F('le polariseur absorbe toute lumière qui n’est pas déjà polarisée', 'La lumière naturelle contient la direction de l’axe : cette part-là passe, elle n’est pas absorbée.'),
     ] } },
   { id: 'pol-ana-paralleles', schema: { type: 'polSchema', type2: 'filtres' }, domaine: DOM, titre: 'Polariseur et analyseur parallèles',
@@ -29,8 +29,8 @@ export const POL_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('la lumière qui sort du polariseur vibre déjà dans la direction de l’axe de l’analyseur', 'La direction qu’il laisse passer est justement celle de la lumière qu’il reçoit.'),
-      F('un second filtre retire toujours la moitié de la lumière qu’il reçoit', 'La moitié est retirée quand la lumière est naturelle ; ici elle est déjà polarisée dans la bonne direction.'),
-      F('deux filtres polarisants l’un derrière l’autre éteignent toujours la lumière', 'L’extinction dépend de l’angle entre les axes : avec des axes parallèles, la lumière passe.'),
+      F('un second filtre retire toujours la moitié de la lumière qu’il reçoit, quelle que soit son axe', 'La moitié est retirée quand la lumière est naturelle ; ici elle est déjà polarisée dans la bonne direction.'),
+      F('deux filtres polarisants l’un derrière l’autre éteignent toujours la lumière reçue', 'L’extinction dépend de l’angle entre les axes : avec des axes parallèles, la lumière passe.'),
     ] } },
   { id: 'pol-ana-croises', schema: { type: 'polSchema', type2: 'filtres' }, domaine: DOM, titre: 'Polariseur et analyseur croisés',
     enonce: 'Une lumière naturelle traverse un polariseur. On ajoute derrière lui un analyseur dont l’axe est perpendiculaire à celui du polariseur.', q: 'Que voit-on sur l’écran ?', options: [
@@ -41,8 +41,8 @@ export const POL_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('la direction de la lumière qui sort du polariseur est perpendiculaire à l’axe de l’analyseur', 'L’analyseur ne laisse passer que sa propre direction : il n’y a plus rien à transmettre.'),
-      F('l’analyseur ne peut arrêter que la moitié de la lumière qu’il reçoit', 'La moitié, c’est ce que perd la lumière naturelle au premier filtre ; ici la lumière polarisée est entièrement arrêtée.'),
-      F('l’analyseur perpendiculaire fait tourner la lumière de 90°, ce qui l’éteint', 'Un analyseur ne fait pas tourner la polarisation : il arrête ou laisse passer.'),
+      F('l’analyseur ne peut arrêter que la moitié de la lumière qu’il reçoit, jamais plus', 'La moitié, c’est ce que perd la lumière naturelle au premier filtre ; ici la lumière polarisée est entièrement arrêtée.'),
+      F('l’analyseur perpendiculaire fait tourner la lumière de 90°, ce qui l’éteint complètement', 'Un analyseur ne fait pas tourner la polarisation : il arrête ou laisse passer.'),
     ] } },
   { id: 'pol-ana-analyseur', schema: { type: 'polSchema', type2: 'naturelle' }, domaine: DOM, titre: 'Tourner un seul filtre devant une lampe',
     enonce: 'On observe une lampe ordinaire à travers un seul filtre polarisant, dont on change l’orientation en le faisant tourner sur lui-même.', q: 'Que remarque-t-on sur la lumière reçue ?', options: [
@@ -52,9 +52,9 @@ export const POL_ANA = [
       F('elle devient de plus en plus forte', 'Un filtre polarisant ne peut pas augmenter la quantité de lumière.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la lumière naturelle contient toutes les directions de vibration en parts égales : une direction passe toujours', 'Quelle que soit l’orientation du filtre, il garde la même part de la lumière.'),
-      F('le filtre arrête une direction précise, qu’il retrouve à chaque demi-tour', 'Cela décrit une lumière déjà polarisée, où une direction domine ; la lumière naturelle les contient toutes.'),
-      F('en tournant, le filtre fait tourner aussi la lumière qui le traverse', 'Un filtre ne fait pas tourner la lumière : il sélectionne une direction.'),
+      V('la lumière naturelle contient toutes les directions en parts égales : une direction passe toujours', 'Quelle que soit l’orientation du filtre, il garde la même part de la lumière.'),
+      F('le filtre arrête une direction précise, qu’il retrouve à chaque demi-tour de rotation', 'Cela décrit une lumière déjà polarisée, où une direction domine ; la lumière naturelle les contient toutes.'),
+      F('en tournant, le filtre fait tourner aussi la lumière qui le traverse, dans le même sens', 'Un filtre ne fait pas tourner la lumière : il sélectionne une direction.'),
     ] } },
 ];
 

@@ -17,7 +17,7 @@ export const FVI_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       F('un fluide freine toujours un objet, même immobile', 'Ici le frottement vaut k v : il dépend de la vitesse et s’annule quand l’objet est immobile.'),
       V('le frottement f = k v est proportionnel à la vitesse, nulle à l’instant du lâcher', 'À t = 0, ΣF = P : a = g, comme dans le vide.'),
-      F('le fluide exerce une force constante qui compense en partie le poids', 'Dans ce modèle, le frottement n’est pas constant : il est proportionnel à la vitesse (la poussée d’Archimède est négligée).'),
+      F('le fluide exerce une force constante, dirigée vers le haut, qui compense en partie le poids', 'Dans ce modèle, le frottement n’est pas constant : il est proportionnel à la vitesse (la poussée d’Archimède est négligée).'),
     ] } },
   { id: 'fvi-ana-masse', domaine: DOM, titre: 'Un objet trois fois plus lourd',
     enonce: 'Dans un fluide donné (coefficient de frottement k fixé), on lâche successivement deux objets : le second a une masse trois fois plus grande que le premier. Pour chacun, on attend le régime permanent.', q: 'Comparée à celle du premier objet, la vitesse limite du second est :', options: [
@@ -50,9 +50,9 @@ export const FVI_VAL = [
     enonce: 'Un objet de masse 3,0 kg est lâché sans vitesse dans un fluide de coefficient de frottement k = 6,0 kg/s (g = 9,8 N/kg). Un élève écrit : « En régime permanent, v_lim = frac(m|k) = frac(3,0|6,0) = 0,50 m/s. »',
     reperes: [['Unité de k', 'kg/s'], ['Un piéton qui marche', 'environ 1,5 m/s']],
     estimation: { q: 'L’élève a calculé frac(3,0 kg|6,0 kg/s). Dans quelle unité s’exprime ce quotient, et le résultat est-il une vitesse ?', aide: 'Fais le quotient des unités : kg divisé par kg/s. Une vitesse s’exprime en m/s.', conclusion: 'Le quotient s’exprime en secondes : ce n’est pas une vitesse. L’affirmation n’est pas plausible.', options: [
-      F('en m/s : c’est bien une vitesse', 'kg divisé par kg/s donne des secondes, pas des m/s : aucune longueur n’intervient dans ce quotient.'),
-      V('en secondes : c’est une durée, pas une vitesse', 'frac(kg|kg/s) = s : c’est la constante de temps τ.'),
-      F('en newtons : c’est une force', 'La force serait en kg·m/s² : aucune accélération n’apparaît dans ce quotient.'),
+      F('en m/s : c’est donc bien une vitesse', 'kg divisé par kg/s donne des secondes, pas des m/s : aucune longueur n’intervient dans ce quotient.'),
+      V('en s : c’est une durée, non une vitesse', 'frac(kg|kg/s) = s : c’est la constante de temps τ.'),
+      F('en newtons : c’est donc une force', 'La force serait en kg·m/s² : aucune accélération n’apparaît dans ce quotient.'),
     ] },
     ver: 'v_lim = frac(m g|k) = frac(3,0 × 9,8|6,0) = 4,9 m/s. Le quotient frac(m|k) = 0,50 s est la constante de temps τ, pas une vitesse.',
     q2: 'Quelle est l’erreur de l’élève ?',
@@ -66,7 +66,7 @@ export const FVI_VAL = [
     reperes: [['Un piéton qui marche', 'environ 1,5 m/s'], ['Un cycliste', 'environ 5 m/s']],
     estimation: { q: 'En régime permanent, le frottement k v équilibre le poids de l’objet. Avec g ≈ 10 N/kg, quelle vitesse limite attend-on à peu près pour un objet de 4 kg dans un fluide de k = 8 kg/s ?', aide: 'Le poids de l’objet est d’environ 40 N : quelle vitesse donne un frottement k v de 40 N avec k = 8 kg/s ?', conclusion: 'On attend une vitesse limite d’environ 5 m/s, de l’ordre de celle d’un cycliste : 4,9 m/s est plausible.', options: [
       F('environ 0,5 m/s : le quotient frac(m|k)', 'Le quotient frac(m|k) vaut 0,5 s : c’est une durée, pas une vitesse.'),
-      V('environ 5 m/s, de l’ordre de la vitesse d’un cycliste', 'Poids ≈ 40 N, k v = 40 N donne v = frac(40|8) = 5 m/s.'),
+      V('environ 5 m/s, la vitesse d’un cycliste', 'Poids ≈ 40 N, k v = 40 N donne v = frac(40|8) = 5 m/s.'),
       F('environ 50 m/s, comme un train rapide', 'À 50 m/s, le frottement (400 N) serait dix fois plus grand que le poids (40 N) : l’objet n’irait jamais aussi vite.'),
     ] },
     ver: 'τ = 0,50 s ; 5 τ = 2,5 s ; v_lim = frac(4,0 × 9,8|8,0) = 4,9 m/s ; à t = τ : 0,63 × 4,9 ≈ 3,1 m/s : tous les résultats sont corrects.',

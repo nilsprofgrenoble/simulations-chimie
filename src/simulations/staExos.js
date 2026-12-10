@@ -16,7 +16,7 @@ export const STA_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('le doublet non liant compte comme un groupe d’électrons de plus : quatre groupes, une pyramide', 'Trois groupes (AX₃E₀) donnent un plan ; quatre (AX₃E₁) donnent une pyramide.'),
-      F('la charge du carbone impose sa géométrie, quel que soit le nombre de groupes', 'C’est le nombre de groupes d’électrons qui décide de la géométrie, non la charge seule.'),
+      F('la charge du carbone impose seule sa géométrie, quel que soit le nombre de groupes d’électrons qui l’entourent', 'C’est le nombre de groupes d’électrons qui décide de la géométrie, non la charge seule.'),
       F('les atomes d’hydrogène se repoussent plus dans un anion', 'La différence vient du doublet non liant du carbone, pas des atomes d’hydrogène.'),
     ] } },
   { id: 'sta-ana-cations', domaine: DOM, titre: 'Quel carbocation est le plus stable ?',
@@ -27,9 +27,9 @@ export const STA_ANA = [
       V('(CH₃)₃C⁺, avec trois groupes alkyles', 'Chaque groupe alkyle donneur stabilise le carbocation : III > II > I.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('chaque groupe alkyle, donneur, apporte des électrons au carbone chargé +', 'Plus il y a de groupes donneurs, plus la charge + est stabilisée.'),
-      F('plus un carbocation est petit, plus il est stable', 'La taille n’est pas le critère : c’est l’effet donneur des groupes alkyles.'),
-      F('un groupe alkyle retire des électrons au carbone chargé', 'Un groupe alkyle est donneur : il envoie des électrons vers le carbone.'),
+      V('un groupe alkyle, donneur, apporte des électrons au carbone chargé +', 'Plus il y a de groupes donneurs, plus la charge + est stabilisée.'),
+      F('plus un carbocation est petit, plus il est stable, car il a moins d’atomes', 'La taille n’est pas le critère : c’est l’effet donneur des groupes alkyles.'),
+      F('un groupe alkyle, attracteur, retire des électrons au carbone chargé +', 'Un groupe alkyle est donneur : il envoie des électrons vers le carbone.'),
     ] } },
   { id: 'sta-ana-attracteur', domaine: DOM, titre: 'Effet de l’atome de chlore sur un carbanion',
     enonce: 'On remplace les trois atomes H du carbanion CH₃⁻ par trois atomes de chlore, atomes attracteurs d’électrons : on obtient Cl₃C⁻.', q: 'Lequel des deux carbanions est le plus stable ?', options: [
@@ -40,7 +40,7 @@ export const STA_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('un groupe attracteur éloigne les électrons du carbone et répartit la charge −', 'Cela diminue la charge portée par le carbone : le carbanion est stabilisé.'),
-      F('un groupe attracteur apporte des électrons au carbone chargé', 'Un attracteur retire des électrons, il n’en apporte pas.'),
+      F('un groupe attracteur apporte des électrons au carbone chargé, comme un groupe alkyle', 'Un attracteur retire des électrons, il n’en apporte pas.'),
       F('les atomes de chlore, plus gros, repoussent la charge −', 'La taille n’intervient pas ici : c’est l’effet attracteur.'),
     ] } },
   { id: 'sta-ana-majoritaire', domaine: DOM, titre: 'Produit majoritaire de l’addition de HBr sur le propène',
@@ -63,7 +63,7 @@ export const STA_VAL = [
     reperes: [['CH₃⁺', 'carbone : 3 liaisons, 0 doublet non liant'], ['CH₃⁻', 'carbone : 3 liaisons, 1 doublet non liant']],
     estimation: { q: 'Combien de groupes d’électrons entourent le carbone de CH₃⁻ ?', aide: 'Comptez les liaisons et les doublets non liants.', conclusion: 'Le carbone de CH₃⁻ a 4 groupes d’électrons, donc une pyramide : l’affirmation « plan » n’est pas plausible.', options: [
       V('4 : 3 liaisons et 1 doublet non liant', 'Quatre groupes d’électrons : AX₃E₁.'),
-      F('3 : seulement les 3 liaisons', 'Le doublet non liant compte aussi comme un groupe.'),
+      F('3 : seulement les 3 liaisons autour du carbone', 'Le doublet non liant compte aussi comme un groupe.'),
       F('2 : une liaison et un doublet', 'Il y a trois liaisons C–H, pas une.'),
     ] },
     ver: 'Le carbanion a un groupe d’électrons de plus (le doublet non liant) : quatre groupes d’électrons, AX₃E₁, donc une pyramide. Seul le carbocation (AX₃E₀) est plan.',
@@ -78,7 +78,7 @@ export const STA_VAL = [
     reperes: [['Carbocation tertiaire', 'carbone chargé lié à 3 groupes alkyles']],
     estimation: { q: 'Un groupe alkyle est-il plutôt donneur ou attracteur d’électrons ?', aide: 'Le carbocation a une lacune d’électrons.', conclusion: 'Un groupe alkyle est donneur : plus il y en a, plus le carbocation est stabilisé, l’explication est plausible.', options: [
       V('donneur : il envoie des électrons vers le carbone chargé', 'Il compense la lacune d’électrons du carbone.'),
-      F('attracteur : il retire des électrons au carbone', 'Un attracteur aggraverait la lacune d’électrons.'),
+      F('attracteur : il retire des électrons au carbone chargé, comme un halogène', 'Un attracteur aggraverait la lacune d’électrons.'),
       F('ni l’un ni l’autre', 'Un groupe alkyle est un faible donneur.'),
     ] },
     ver: 'Un groupe alkyle est donneur : plus il y a de groupes alkyles, plus le carbocation est stable. L’explication de l’élève est correcte.',

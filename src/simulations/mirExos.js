@@ -17,8 +17,8 @@ export const MIR_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('l’image est le symétrique de l’observateur par rapport au plan du miroir', 'Distance image-miroir = distance observateur-miroir : 2 × 1,0 m puis 2 × 2,0 m.'),
-      F('l’image se forme sur le miroir, où les rayons se réfléchissent', 'Les rayons se réfléchissent sur le miroir, mais l’image se forme là où se coupent leurs prolongements, derrière lui.'),
-      F('la distance à l’image ne dépend que de la taille du miroir', 'Pour un miroir plan, l’image est toujours symétrique de l’objet : la taille du miroir n’intervient pas.'),
+      F('l’image se forme sur le miroir lui-même, là où les rayons se réfléchissent', 'Les rayons se réfléchissent sur le miroir, mais l’image se forme là où se coupent leurs prolongements, derrière lui.'),
+      F('la distance à l’image ne dépend que de la taille du miroir utilisé', 'Pour un miroir plan, l’image est toujours symétrique de l’objet : la taille du miroir n’intervient pas.'),
     ] } },
   { id: 'mir-ana-infini', schema: { type: 'mirSchema', type2: 'concave' }, domaine: DOM, titre: 'Approcher un objet du foyer',
     enonce: 'Un petit objet lumineux est placé loin devant un miroir sphérique concave, bien au-delà de son centre C : son image réelle se forme entre F et C. On rapproche peu à peu l’objet du miroir jusqu’à le placer exactement en F.', q: 'Que devient l’image au cours de ce déplacement ?', options: [
@@ -28,9 +28,9 @@ export const MIR_ANA = [
       F('elle devient virtuelle dès que l’objet passe au-delà de C', 'L’image reste réelle tant que l’objet est plus loin que F ; elle devient virtuelle seulement entre F et S.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('plus l’objet est près du miroir, plus l’image est près du miroir', 'Pour un miroir concave, l’image d’un objet qui approche de F s’éloigne du miroir.'),
-      V('les rayons issus d’un point en F sont réfléchis parallèlement à l’axe : ils ne se coupent plus qu’à l’infini', 'Les rayons réfléchis ne se rejoignent pas : l’image est rejetée à l’infini.'),
-      F('l’image est toujours au foyer, quelle que soit la position de l’objet', 'L’image est au foyer seulement pour un objet à l’infini.'),
+      F('plus l’objet est près du miroir, plus l’image est près du miroir, et elle reste toujours réelle', 'Pour un miroir concave, l’image d’un objet qui approche de F s’éloigne du miroir.'),
+      V('d’un point en F, les rayons repartent parallèlement à l’axe : ils ne se coupent plus qu’à l’infini', 'Les rayons réfléchis ne se rejoignent pas : l’image est rejetée à l’infini.'),
+      F('l’image est toujours au foyer, quelle que soit la position de l’objet devant le miroir concave', 'L’image est au foyer seulement pour un objet à l’infini.'),
     ] } },
 ];
 

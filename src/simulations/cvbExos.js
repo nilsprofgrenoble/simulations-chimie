@@ -17,9 +17,9 @@ export const CVB_ANA = [
       F('elle est multipliée par 3', 'Plus il y a de fuseaux, plus ils sont courts : λ diminue.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('λ ne dépend que de la corde, donc de L, qui n’a pas changé', 'λ dépend de L et du nombre de fuseaux : λ = frac(2L|n).'),
-      V('chaque fuseau est une demi-longueur d’onde : n fuseaux sur la même longueur L donnent λ = frac(2L|n)', 'Avec n = 3 au lieu de n = 1, λ est trois fois plus petite.'),
-      F('en excitant plus fort, on augmente λ', 'Exciter plus fort change l’amplitude, pas la longueur d’onde ; ici on a augmenté la fréquence, ce qui diminue λ.'),
+      F('λ ne dépend que de la corde, donc de L, qui n’a pas changé entre les deux modes', 'λ dépend de L et du nombre de fuseaux : λ = frac(2L|n).'),
+      V('un fuseau est une demi-longueur d’onde : n fuseaux sur L donnent λ = frac(2L|n)', 'Avec n = 3 au lieu de n = 1, λ est trois fois plus petite.'),
+      F('en excitant plus fort, on augmente λ de façon proportionnelle à l’énergie', 'Exciter plus fort change l’amplitude, pas la longueur d’onde ; ici on a augmenté la fréquence, ce qui diminue λ.'),
     ] } },
   { id: 'cvb-ana-fine', schema: { type: 'cvbCorde', n: 1 }, domaine: DOM, titre: 'Quelle corde donne le son le plus aigu ?',
     enonce: 'Deux cordes de même longueur sont tendues avec la même tension : l’une est fine, l’autre plus grosse (de masse linéique plus grande). La célérité des ondes est plus grande sur la corde fine (relation donnée, non exigible).', q: 'Laquelle donne le mode fondamental le plus aigu ?', options: [

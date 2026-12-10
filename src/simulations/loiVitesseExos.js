@@ -79,9 +79,9 @@ export const LOIV_VAL = [
     enonce: 'Une réaction est d’ordre 1 par rapport à A, avec [A]₀ = 5,0 × 10⁻³ mol/L et k = 0,020 min⁻¹. Un élève calcule la concentration au bout de 50 min : « [A] = 5,0 × 10⁻³ × exp(−0,020 × 50) = 1,8 × 10⁻³ mol/L. »',
     reperes: [['ln 2', '≈ 0,69'], ['Durée d’un suivi cinétique en TP', 'quelques dizaines de minutes']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour [A] au bout de 50 min ?', aide: 'Estimez t½ (à l’ordre 1, t½ = frac(ln 2|k), avec ln 2 ≈ 0,7), puis comptez combien de t½ se sont écoulés en 50 min.', conclusion: 'Le résultat annoncé (1,8 × 10⁻³ mol/L) est dans l’intervalle attendu (entre le quart et la moitié de [A]₀) : il est plausible.', options: [
-      V('entre le quart et la moitié de [A]₀, soit entre 1,3 × 10⁻³ et 2,5 × 10⁻³ mol/L', 'Ici t½ = frac(0,7|0,020) ≈ 35 min : 50 min représentent entre 1 et 2 t½, donc [A] est comprise entre [A]₀/4 et [A]₀/2.'),
-      F('plus de la moitié de [A]₀', 'Dès qu’un t½ est écoulé, il reste au plus la moitié de A : comparez 50 min à t½.'),
-      F('moins de 5 % de [A]₀', 'Descendre sous 5 % de [A]₀ demande plus de 4 t½ : la durée de 50 min est loin de convenir.'),
+      V('entre le quart et la moitié de [A]₀, soit de 1,3 à 2,5 × 10⁻³ mol/L', 'Ici t½ = frac(0,7|0,020) ≈ 35 min : 50 min représentent entre 1 et 2 t½, donc [A] est comprise entre [A]₀/4 et [A]₀/2.'),
+      F('plus de la moitié de [A]₀, soit plus de 2,5 × 10⁻³ mol/L', 'Dès qu’un t½ est écoulé, il reste au plus la moitié de A : comparez 50 min à t½.'),
+      F('moins de 5 % de [A]₀, soit moins de 2,5 × 10⁻⁴ mol/L', 'Descendre sous 5 % de [A]₀ demande plus de 4 t½ : la durée de 50 min est loin de convenir.'),
     ] },
     ver: 'Le calcul est correct : k t = 0,020 × 50 = 1,0 et exp(−1,0) = 0,37, donc [A] = 5,0 × 10⁻³ × 0,37 = 1,8 × 10⁻³ mol/L. C’est inférieur à frac([A]₀|2), ce qui est cohérent car 50 min dépasse t½ = frac(ln 2|k) ≈ 35 min.',
     q2: 'Quelle propriété du résultat le justifie ?',

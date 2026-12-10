@@ -9,15 +9,15 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 export const EUL_ANA = [
   { id: 'eul-ana-poussee', domaine: DOM, titre: 'Effet de la poussée d’Archimède au départ',
     enonce: 'Un objet est lâché sans vitesse dans un fluide. Il subit son poids P, la poussée d’Archimède Π = m_f g (m_f : masse de fluide déplacé, plus petite que la masse m de l’objet) et un frottement f = k v. On compare l’accélération initiale à g.', q: 'À l’instant du lâcher, l’accélération de l’objet est :', options: [
-      F('égale à g, car le frottement est nul au départ', 'Le frottement est nul, mais la poussée d’Archimède agit déjà et diminue l’accélération.'),
+      F('égale à g, car le frottement est nul au départ et que seul le poids agit', 'Le frottement est nul, mais la poussée d’Archimède agit déjà et diminue l’accélération.'),
       V('plus petite que g, car la poussée s’oppose au poids : a = g (1 − frac(m_f|m))', 'À t = 0, v = 0 donc f = 0 ; il reste P − Π = m g − m_f g, donc a = g (1 − frac(m_f|m)) < g.'),
-      F('plus grande que g, car la poussée s’ajoute au poids', 'La poussée est dirigée vers le haut : elle retranche, elle n’ajoute pas.'),
-      F('nulle, car la poussée équilibre le poids', 'Π = m_f g est plus petite que P = m g : le poids l’emporte et l’objet accélère.'),
+      F('plus grande que g, car la poussée s’ajoute au poids de l’objet qui tombe', 'La poussée est dirigée vers le haut : elle retranche, elle n’ajoute pas.'),
+      F('nulle, car la poussée équilibre le poids dès le départ de l’objet', 'Π = m_f g est plus petite que P = m g : le poids l’emporte et l’objet accélère.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('le fluide freine l’objet dès qu’il y entre, comme tout frottement', 'Le frottement k v est nul à t = 0 : c’est la poussée, indépendante de la vitesse, qui agit déjà.'),
-      V('à t = 0 seuls le poids et la poussée comptent : la poussée, vers le haut, retire une part du poids', 'ΣF = m g − m_f g = m a, donc a = g (1 − frac(m_f|m)).'),
-      F('la poussée d’Archimède n’existe que quand l’objet est en mouvement', 'La poussée dépend de la masse de fluide déplacé, pas de la vitesse : elle agit dès l’immersion.'),
+      F('le fluide freine l’objet dès qu’il y entre, comme tout frottement de contact', 'Le frottement k v est nul à t = 0 : c’est la poussée, indépendante de la vitesse, qui agit déjà.'),
+      V('à t = 0 seuls comptent le poids et la poussée, qui retire une part du poids', 'ΣF = m g − m_f g = m a, donc a = g (1 − frac(m_f|m)).'),
+      F('la poussée d’Archimède n’existe que quand l’objet est en mouvement dans le fluide', 'La poussée dépend de la masse de fluide déplacé, pas de la vitesse : elle agit dès l’immersion.'),
     ] } },
   { id: 'eul-ana-vlim', domaine: DOM, titre: 'Vitesse limite avec poussée d’Archimède',
     enonce: 'Dans un fluide donné (k fixé), un même objet de masse m déplace une masse de fluide m_f. En régime permanent, la vitesse est constante. On compare la vitesse limite réelle à celle que l’on calculerait en oubliant la poussée.', q: 'Par rapport au calcul qui oublie la poussée frac(m g|k), la vitesse limite réelle est :', options: [
@@ -39,21 +39,21 @@ export const EUL_ANA = [
       F('2,2 m/s : 2,0 + 2,0 × 0,10', 'On multiplie l’accélération (en m/s²) par Δt, pas la vitesse.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('l’accélération donne directement la vitesse à la date suivante', 'L’accélération est la variation de vitesse par seconde : elle donne un accroissement de vitesse, à ajouter à la vitesse actuelle.'),
-      V('on suppose l’accélération constante pendant le pas : la vitesse augmente de a_i × Δt', 'Sur un pas court, Δv ≈ a_i × Δt, à ajouter à la vitesse v_i.'),
-      F('on garde l’accélération initiale a_0 pour tous les pas', 'L’accélération change avec la vitesse : on la recalcule à chaque pas à partir de la vitesse du moment.'),
+      F('l’accélération donne directement la vitesse à la date suivante, quel que soit le pas', 'L’accélération est la variation de vitesse par seconde : elle donne un accroissement de vitesse, à ajouter à la vitesse actuelle.'),
+      V('on suppose l’accélération constante pendant le pas : v augmente de a_i × Δt', 'Sur un pas court, Δv ≈ a_i × Δt, à ajouter à la vitesse v_i.'),
+      F('on garde l’accélération initiale a_0 pour tous les pas de la simulation', 'L’accélération change avec la vitesse : on la recalcule à chaque pas à partir de la vitesse du moment.'),
     ] } },
   { id: 'eul-ana-pas', domaine: DOM, titre: 'Le choix du pas',
     enonce: 'Pour une chute de constante de temps τ, on applique la méthode d’Euler avec un pas Δt = frac(τ|2). On refait le calcul avec un pas dix fois plus petit, Δt = frac(τ|20), et on compare chaque suite à la solution exacte.', q: 'Que prévoit-on pour l’écart avec la solution exacte, quand le pas est dix fois plus petit ?', options: [
-      F('il augmente, car il y a davantage de calculs et d’erreurs cumulées', 'Chaque pas est une meilleure approximation quand Δt est petit : l’écart total diminue malgré le plus grand nombre de pas.'),
-      F('il disparaît complètement, car l’équation est simple', 'Euler est une approximation : l’écart diminue avec Δt mais ne disparaît pas.'),
-      V('il diminue : la suite est plus proche de la solution exacte, au prix de plus de calculs', 'Plus Δt est petit devant τ, meilleure est l’approximation « a constante pendant un pas ».'),
-      F('il ne change pas : les deux suites partent de la même vitesse nulle', 'Elles partent du même point mais s’écartent ensuite de façon différente.'),
+      F('il augmente, car il y a davantage de calculs et donc davantage d’erreurs cumulées', 'Chaque pas est une meilleure approximation quand Δt est petit : l’écart total diminue malgré le plus grand nombre de pas.'),
+      F('il disparaît complètement, car l’équation est simple et le pas très petit', 'Euler est une approximation : l’écart diminue avec Δt mais ne disparaît pas.'),
+      V('il diminue : la suite se rapproche de la solution exacte, au prix de plus de calculs', 'Plus Δt est petit devant τ, meilleure est l’approximation « a constante pendant un pas ».'),
+      F('il ne change pas : les deux suites partent de la même vitesse nulle à t = 0', 'Elles partent du même point mais s’écartent ensuite de façon différente.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la méthode donne le résultat exact dès que le pas est petit', 'L’approximation s’améliore sans devenir exacte : l’écart n’est nul que pour un pas nul.'),
-      V('l’accélération varie pendant un pas : plus le pas est court, moins elle change et plus l’hypothèse d’une accélération constante est juste', 'Euler suppose a constante sur chaque pas : c’est d’autant moins faux que Δt est petit devant τ.'),
-      F('plus de pas veut dire plus de mesures, donc un résultat plus précis', 'Il ne s’agit pas de mesures mais de calcul : c’est la durée courte de chaque pas qui améliore l’approximation.'),
+      F('la méthode donne le résultat exact dès que le pas est assez petit, quelle que soit l’équation', 'L’approximation s’améliore sans devenir exacte : l’écart n’est nul que pour un pas nul.'),
+      V('l’accélération varie pendant un pas : plus le pas est court, moins elle change et plus l’hypothèse est juste', 'Euler suppose a constante sur chaque pas : c’est d’autant moins faux que Δt est petit devant τ.'),
+      F('plus de pas veut dire plus de mesures, donc un résultat plus précis, par simple accumulation', 'Il ne s’agit pas de mesures mais de calcul : c’est la durée courte de chaque pas qui améliore l’approximation.'),
     ] } },
 ];
 
@@ -69,7 +69,7 @@ export const EUL_VAL = [
     ver: 'À t = 0 le frottement est nul, mais la poussée Π = m_f g agit : A = g (1 − frac(m_f|m)) = 9,8 × (1 − 0,25) = 7,4 m/s².',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      F('il oublie le frottement, qui n’est pas nul à t = 0', 'À t = 0, v = 0 donc f = k v = 0 : ce point est correct.'),
+      F('il oublie le frottement, qui n’est pas nul à t = 0 dès que l’objet est lâché', 'À t = 0, v = 0 donc f = k v = 0 : ce point est correct.'),
       V('il oublie la poussée d’Archimède : A = g (1 − frac(m_f|m)) ≈ 7,4 m/s²', 'Le frottement est nul à t = 0, mais la poussée retranche m_f g au poids.'),
       F('il doit ajouter la poussée au poids : A = g (1 + frac(m_f|m))', 'La poussée est dirigée vers le haut : elle diminue l’accélération.'),
     ] }),
@@ -84,9 +84,9 @@ export const EUL_VAL = [
     ver: 'À la date Δt, v₁ = 1,57 m/s ; le frottement k v₁ n’est plus nul. Avec τ = frac(m|k) = 0,50 s, a₁ = A − frac(v₁|τ) = 7,84 − 3,14 = 4,70 m/s², donc v₂ = 1,57 + 4,70 × 0,20 ≈ 2,5 m/s (et non 3,14 m/s).',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      F('il aurait dû diviser le pas Δt par deux au deuxième pas', 'Le pas reste constant dans la méthode d’Euler ; l’erreur est ailleurs.'),
-      V('il a gardé l’accélération du départ au deuxième pas, sans tenir compte du frottement apparu', 'À chaque pas on recalcule a = A − frac(v|τ) à partir de la vitesse du moment.'),
-      F('il a oublié la poussée d’Archimède dans le calcul de A', 'A = g (1 − frac(m_f|m)) tient bien compte de la poussée : l’erreur porte sur le deuxième pas.'),
+      F('il aurait dû diviser le pas Δt par deux dès le deuxième pas, quel que soit le frottement', 'Le pas reste constant dans la méthode d’Euler ; l’erreur est ailleurs.'),
+      V('il a gardé l’accélération du départ au deuxième pas, sans le frottement apparu', 'À chaque pas on recalcule a = A − frac(v|τ) à partir de la vitesse du moment.'),
+      F('il a oublié la poussée d’Archimède dans le calcul de A au deuxième pas', 'A = g (1 − frac(m_f|m)) tient bien compte de la poussée : l’erreur porte sur le deuxième pas.'),
     ] }),
 ];
 

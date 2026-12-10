@@ -18,7 +18,7 @@ export const PVE_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('le flux se répartit sur une sphère dont l’aire est proportionnelle à d²', 'E = frac(Φ|4πd²) ; d doublée, aire × 4.'),
-      F('le flux émis par la source diminue quand on s’éloigne', 'Erreur : la source émet le même flux ; c’est sa répartition qui change.'),
+      F('le flux émis par la source diminue quand on s’éloigne d’elle, donc E diminue', 'Erreur : la source émet le même flux ; c’est sa répartition qui change.'),
       F('l’éclairement est inversement proportionnel à la distance', 'Erreur : il l’est au carré de la distance.'),
     ] } },
   { id: 'pve-ana-flux', domaine: DOM, titre: 'Une source deux fois plus puissante',
@@ -29,9 +29,9 @@ export const PVE_ANA = [
       F('il est divisé par 2', 'Erreur : croire qu’une source plus forte étale la lumière davantage.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('à distance fixée, l’éclairement est proportionnel au flux émis', 'Même sphère, deux fois plus de puissance qui la traverse.'),
-      F('l’éclairement dépend du carré du flux', 'Erreur : confondre avec la dépendance en d².'),
-      F('l’éclairement ne dépend que de la distance', 'Erreur : il dépend aussi du flux de la source.'),
+      V('à distance fixée, l’éclairement est proportionnel au flux', 'Même sphère, deux fois plus de puissance qui la traverse.'),
+      F('l’éclairement dépend du carré du flux émis', 'Erreur : confondre avec la dépendance en d².'),
+      F('l’éclairement ne dépend que de la distance à la source, pas du flux', 'Erreur : il dépend aussi du flux de la source.'),
     ] } },
   { id: 'pve-ana-surface', domaine: DOM, titre: 'Un panneau trois fois plus grand',
     enonce: 'Deux panneaux, le second trois fois plus grand (surfaces S et 3 × S), sont placés l’un après l’autre exactement à la même distance d’une même source lumineuse, face à elle. La distance est grande devant la taille des panneaux.', q: 'Que deviennent l’éclairement et la puissance lumineuse reçue avec le grand panneau ?', options: [
@@ -41,9 +41,9 @@ export const PVE_ANA = [
       F('l’éclairement et la puissance reçue sont les mêmes', 'Erreur : confondre éclairement (par m²) et puissance reçue (sur toute la surface).'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’éclairement dépend de la source et de la distance ; la puissance reçue est E × S', 'E ne change pas, S triple.'),
-      F('un panneau plus grand rapproche la surface de la source', 'Erreur : la distance n’a pas changé.'),
-      F('la puissance reçue ne dépend pas de la surface', 'Erreur : Plum = E × S.'),
+      V('E ne dépend que de la source et de la distance ; la puissance reçue est E × S', 'E ne change pas, S triple.'),
+      F('un panneau plus grand rapproche la surface de la source, donc E augmente', 'Erreur : la distance n’a pas changé.'),
+      F('la puissance reçue ne dépend pas de la surface du panneau', 'Erreur : Plum = E × S.'),
     ] } },
 ];
 

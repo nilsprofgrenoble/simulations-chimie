@@ -11,15 +11,15 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 export const ENCH_ANA = [
   { id: 'ench-ana-etat', domaine: DOM, titre: 'L’ammoniac à −50 °C',
     enonce: 'Sous 1 bar, l’ammoniac fond à −78 °C et bout à −33 °C. On le refroidit, toujours sous 1 bar, jusqu’à −50 °C.', q: 'Quel est l’état de l’ammoniac à −50 °C et 1 bar ?', options: [
-      V('liquide', 'Sous 1 bar, entre la température de fusion (−78 °C) et la température d’ébullition (−33 °C), l’ammoniac est liquide.'),
+      V('liquide, entre sa fusion et son ébullition', 'Sous 1 bar, entre la température de fusion (−78 °C) et la température d’ébullition (−33 °C), l’ammoniac est liquide.'),
       F('gazeux, car −50 °C est une température basse', 'Une température basse favorise au contraire les états condensés : sous −33 °C, l’ammoniac ne bout plus.'),
       F('solide, car il est en dessous de 0 °C', '0 °C est la température de fusion de l’eau, pas celle de l’ammoniac (−78 °C).'),
       F('liquide et gazeux à la fois', 'Les deux états coexistent seulement à la température d’ébullition, −33 °C sous 1 bar.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('sous 1 bar, un corps pur est liquide entre sa température de fusion et sa température d’ébullition, qui dépendent du corps', 'Pour l’ammoniac : fusion à −78 °C, ébullition à −33 °C ; −50 °C est entre les deux.'),
+      V('sous 1 bar, un corps pur est liquide entre sa température de fusion et sa température d’ébullition', 'Pour l’ammoniac : fusion à −78 °C, ébullition à −33 °C ; −50 °C est entre les deux.'),
       F('plus la température est basse, plus un corps pur est solide, quelle que soit la substance', 'Le passage à l’état solide se fait sous la température de fusion propre à chaque corps : −78 °C pour l’ammoniac.'),
-      F('un corps pur est solide en dessous de 0 °C', '0 °C est la température de fusion de l’eau, pas une valeur universelle.'),
+      F('un corps pur est solide en dessous de 0 °C, quelle que soit la substance considérée', '0 °C est la température de fusion de l’eau, pas une valeur universelle.'),
     ] } },
   { id: 'ench-ana-givre', domaine: DOM, titre: 'Le givre qui disparaît',
     enonce: 'Par un matin froid et sec, le givre déposé sur une vitre disparaît peu à peu sans jamais former de gouttes d’eau liquide.', q: 'Quel est le signe de la variation d’enthalpie ΔH de l’eau pendant ce changement d’état ?', options: [
@@ -29,9 +29,9 @@ export const ENCH_ANA = [
       F('négatif, car il fait froid dehors', 'Le signe dépend du sens du changement d’état, pas de la température extérieure.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le givre passe directement de solide à gaz : il faut rompre les interactions entre molécules, ce qui demande de l’énergie', 'Rompre des interactions coûte de l’énergie : l’eau en reçoit, ΔH > 0.'),
-      F('le givre disparaît parce qu’il fait froid : l’eau cède de l’énergie', 'Le froid n’est pas la cause : le givre part parce que l’eau reçoit de l’énergie de l’air.'),
-      F('un changement d’état se fait à température constante, donc sans échange d’énergie', 'Pendant un changement d’état la température reste constante, mais l’énergie échangée n’est pas nulle.'),
+      V('le givre passe directement de solide à gaz : rompre les interactions entre molécules demande de l’énergie', 'Rompre des interactions coûte de l’énergie : l’eau en reçoit, ΔH > 0.'),
+      F('le givre disparaît parce qu’il fait froid : l’eau cède de l’énergie en se solidifiant', 'Le froid n’est pas la cause : le givre part parce que l’eau reçoit de l’énergie de l’air.'),
+      F('un changement d’état se fait à température constante, donc sans échange d’énergie avec l’extérieur', 'Pendant un changement d’état la température reste constante, mais l’énergie échangée n’est pas nulle.'),
     ] } },
   { id: 'ench-ana-etain', domaine: DOM, titre: 'Le palier de l’étain fondu',
     enonce: 'Un creuset contient de l’étain liquide que l’on laisse refroidir à l’air. Sa température baisse, puis reste égale à 232 °C pendant plusieurs minutes, avant de baisser à nouveau.', q: 'Que se passe-t-il pendant le palier à 232 °C ?', options: [
@@ -41,9 +41,9 @@ export const ENCH_ANA = [
       F('il se vaporise à la surface du creuset', 'La vaporisation demanderait de l’énergie ; ici le liquide passe à l’état solide.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('pendant la solidification, la température reste constante : l’énergie cédée vient de la formation des interactions entre atomes', 'L’étain cède de l’énergie à l’air tout en restant à 232 °C, tant qu’il reste du liquide.'),
-      F('un palier de température signifie qu’il n’y a plus d’échange d’énergie', 'Le palier signale un changement d’état : l’échange d’énergie continue, il ne modifie pas la température.'),
-      F('un palier correspond à une fusion, qui absorbe de l’énergie', 'L’étain refroidit : il cède de l’énergie, c’est une solidification et non une fusion.'),
+      V('pendant la solidification, la température reste constante : l’énergie cédée vient de la formation des interactions', 'L’étain cède de l’énergie à l’air tout en restant à 232 °C, tant qu’il reste du liquide.'),
+      F('un palier de température signifie qu’il n’y a plus aucun échange d’énergie avec le milieu extérieur', 'Le palier signale un changement d’état : l’échange d’énergie continue, il ne modifie pas la température.'),
+      F('un palier correspond toujours à une fusion, qui absorbe de l’énergie du milieu', 'L’étain refroidit : il cède de l’énergie, c’est une solidification et non une fusion.'),
     ] } },
   { id: 'ench-ana-huile', domaine: DOM, titre: 'Même énergie, deux liquides',
     enonce: 'On fournit la même énergie, sans changement d’état, à 1,0 kg d’eau (c = 4,18 kJ·kg⁻¹·K⁻¹) et à 1,0 kg d’huile alimentaire (c ≈ 2,0 kJ·kg⁻¹·K⁻¹), à partir de la même température.', q: 'Quel liquide s’échauffe le plus ?', options: [
@@ -54,8 +54,8 @@ export const ENCH_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('ΔT = frac(ΔH|m c) : à énergie et masse égales, ΔT est inversement proportionnelle à c', 'c(huile) ≈ 2,0 contre 4,18 pour l’eau : ΔT(huile) ≈ 2 × ΔT(eau).'),
-      F('une grande capacité thermique veut dire qu’on s’échauffe vite', 'C’est l’inverse : plus c est grande, plus il faut d’énergie pour la même élévation de température.'),
-      F('à masse égale, tous les liquides s’échauffent de la même façon', 'La masse seule ne suffit pas : l’échauffement dépend aussi de la capacité thermique massique.'),
+      F('une grande capacité thermique veut dire qu’on s’échauffe vite pour une même énergie', 'C’est l’inverse : plus c est grande, plus il faut d’énergie pour la même élévation de température.'),
+      F('à masse égale, tous les liquides s’échauffent de la même façon avec la même énergie', 'La masse seule ne suffit pas : l’échauffement dépend aussi de la capacité thermique massique.'),
     ] } },
 ];
 
@@ -71,9 +71,9 @@ export const ENCH_VAL = [
       F('il fallait diviser par c au lieu de multiplier', 'La relation est bien ΔH = m · c · ΔT.'),
     ],
     estimation: { q: 'Quel ordre de grandeur attend-on pour l’énergie nécessaire à chauffer 250 g d’éthanol de 40 K ?', aide: 'Chauffer 1 kg d’eau de 1 K demande environ 4 kJ ; l’éthanol demande à peu près moitié moins.', conclusion: 'Le résultat de l’élève (24 400 kJ) est mille fois plus grand que l’ordre de grandeur attendu : il n’est pas plausible.', options: [
-      V('de l’ordre de 25 kJ', '0,250 kg × 2,44 kJ·kg⁻¹·K⁻¹ × 40 K ≈ 24 kJ : c’est comparable à ce qu’il faut pour chauffer 250 g d’eau de 25 K.'),
-      F('de l’ordre de 25 000 kJ', 'Ce serait mille fois trop : la masse a été laissée en grammes.'),
-      F('de l’ordre de 0,25 kJ', 'Ce serait cent fois trop peu : l’énergie pour chauffer d’un seul degré 1 kg d’eau est déjà d’environ 4 kJ.'),
+      V('de l’ordre de 25 kJ, soit 25 000 J', '0,250 kg × 2,44 kJ·kg⁻¹·K⁻¹ × 40 K ≈ 24 kJ : c’est comparable à ce qu’il faut pour chauffer 250 g d’eau de 25 K.'),
+      F('de l’ordre de 25 000 kJ, soit 25 MJ', 'Ce serait mille fois trop : la masse a été laissée en grammes.'),
+      F('de l’ordre de 0,25 kJ, soit 250 J', 'Ce serait cent fois trop peu : l’énergie pour chauffer d’un seul degré 1 kg d’eau est déjà d’environ 4 kJ.'),
     ] } }),
   P({ id: 'ench-val-paraffine', domaine: DOM, niveau: 2, titre: 'Une paraffine qui se solidifie', plausible: true,
     enonce: 'Un mur de stockage thermique contient 1,0 kg d’une paraffine qui fond à 28 °C (L(fusion) = 200 kJ·kg⁻¹). La nuit, la paraffine liquide se solidifie à 28 °C. Un élève écrit : « ΔH(solidification) = −200 kJ ».',
@@ -81,7 +81,7 @@ export const ENCH_VAL = [
     ver: 'Le résultat est plausible : ΔH = −m · L(fusion) = −1,0 × 200 = −200 kJ. La solidification est le changement inverse de la fusion : même valeur, signe opposé. Cette énergie est cédée à la pièce, qui se réchauffe.',
     q2: 'Pourquoi le signe est-il négatif ?',
     options: [
-      V('elle cède de l’énergie à la pièce', 'Liquide → solide : des interactions se forment, la paraffine cède de l’énergie à son environnement, ΔH < 0.'),
+      V('elle cède de l’énergie à la pièce qui l’entoure', 'Liquide → solide : des interactions se forment, la paraffine cède de l’énergie à son environnement, ΔH < 0.'),
       F('parce qu’il fait plus froid la nuit', 'Le signe dépend du sens du changement d’état, pas de la température de la pièce.'),
       F('parce que la température de la paraffine baisse', 'Pendant la solidification, la température reste égale à 28 °C.'),
     ],

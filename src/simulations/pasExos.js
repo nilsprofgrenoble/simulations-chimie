@@ -16,8 +16,8 @@ export const PAS_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('sin θ = frac(λ|p) : à pas fixé, un λ plus petit donne un angle plus petit', 'λ est au numérateur : quand λ diminue, sin θ diminue.'),
-      F('le bleu est plus énergétique, donc il est dévié davantage', 'L’énergie de la lumière n’intervient pas dans l’angle : c’est la longueur d’onde.'),
-      F('l’angle ne dépend que du pas du disque, pas de la couleur', 'La longueur d’onde figure dans sin θ = frac(λ|p) : la couleur change l’angle.'),
+      F('le bleu est plus énergétique, donc il est dévié davantage que le rouge', 'L’énergie de la lumière n’intervient pas dans l’angle : c’est la longueur d’onde.'),
+      F('l’angle ne dépend que du pas du disque, pas de la couleur de la lumière', 'La longueur d’onde figure dans sin θ = frac(λ|p) : la couleur change l’angle.'),
     ] } },
   { id: 'pas-ana-pas', schema: { type: 'pasSchema' }, domaine: DOM, titre: 'Comparer deux disques',
     enonce: 'Avec le même laser et la même distance D, le disque A donne des taches moins rapprochées que le disque B.', q: 'Comment le pas des pistes du disque A se compare-t-il à celui du disque B ?', options: [
@@ -27,9 +27,9 @@ export const PAS_ANA = [
       F('on ne peut rien dire sans connaître la longueur d’onde', 'Le laser est le même pour les deux disques : la comparaison est possible.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('sin θ = frac(λ|p) : à λ fixé, un angle plus grand correspond à un pas plus petit', 'Le pas est au dénominateur : angle et pas varient en sens inverse.'),
-      F('un disque aux pistes plus larges diffracte davantage la lumière', 'C’est l’inverse : des pistes plus serrées diffractent à de plus grands angles.'),
-      F('à λ fixé, l’angle ne dépend pas du disque', 'L’angle dépend du pas du disque : sin θ = frac(λ|p).'),
+      V('sin θ = frac(λ|p) : à λ fixé, un angle plus grand vient d’un pas plus petit', 'Le pas est au dénominateur : angle et pas varient en sens inverse.'),
+      F('un disque aux pistes plus larges diffracte davantage la lumière, à λ fixé', 'C’est l’inverse : des pistes plus serrées diffractent à de plus grands angles.'),
+      F('à λ fixé, l’angle ne dépend pas du disque utilisé, seulement du laser', 'L’angle dépend du pas du disque : sin θ = frac(λ|p).'),
     ] } },
   { id: 'pas-ana-distance', schema: { type: 'pasSchema' }, domaine: DOM, titre: 'Éloigner l’écran',
     enonce: 'On recule l’écran du disque, sans rien changer d’autre.', q: 'Que deviennent l’angle θ de la première tache et l’écart d entre les taches ±1 ?', options: [
@@ -39,9 +39,9 @@ export const PAS_ANA = [
       V('θ constant, d augmente', 'θ ne dépend que de λ et de p ; d = 2 D tan θ augmente avec D.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('les pistes fixent l’angle des faisceaux diffractés ; plus l’écran est loin, plus ils s’écartent sur l’écran', 'L’écart d’un triangle grandit avec la distance, l’angle reste le même.'),
-      F('l’angle augmente avec la distance, car les faisceaux continuent de s’écarter', 'Les faisceaux gardent une direction fixée à la sortie du disque : c’est leur écart sur l’écran qui grandit.'),
-      F('l’écart sur l’écran est fixé par les pistes, quelle que soit la distance', 'Seule la direction est fixée par les pistes ; l’écart dépend aussi de la distance à l’écran.'),
+      V('les pistes fixent l’angle des faisceaux ; plus l’écran est loin, plus les taches s’écartent sur l’écran', 'L’écart d’un triangle grandit avec la distance, l’angle reste le même.'),
+      F('l’angle augmente avec la distance de l’écran, car les faisceaux continuent de s’écarter', 'Les faisceaux gardent une direction fixée à la sortie du disque : c’est leur écart sur l’écran qui grandit.'),
+      F('l’écart sur l’écran est fixé par les pistes seules, quelle que soit la distance de l’écran', 'Seule la direction est fixée par les pistes ; l’écart dépend aussi de la distance à l’écran.'),
     ] } },
 ];
 
@@ -50,9 +50,9 @@ export const PAS_VAL = [
     enonce: 'Un laser rouge de 650 nm éclaire successivement deux disques : A de pas 1,6 µm, et B de pas 0,8 µm. Un élève affirme : « Plus le pas des pistes est grand, plus les taches sont écartées : le disque A donne les taches les plus écartées. »',
     reperes: [['Longueurs d’onde de la lumière visible', 'de 400 nm (violet) à 800 nm (rouge)']],
     estimation: { q: 'Quel disque donne les taches les plus écartées sur l’écran ?', aide: 'Calcule sin θ = frac(λ|p) pour chaque disque, puis compare les angles : un plus grand angle écarte davantage les taches.', conclusion: 'Le disque B (sin θ ≈ 0,81) écarte davantage les taches que le disque A (sin θ ≈ 0,41) : l’affirmation de l’élève n’est pas plausible.', options: [
-      V('le disque B, de pas plus petit : sin θ ≈ 0,81 contre 0,41 pour A', 'sin θ = frac(λ|p) : un pas plus petit donne un sinus, donc un angle, plus grand.'),
-      F('le disque A, de pas plus grand', 'C’est l’inverse : un pas plus grand donne un angle plus petit.'),
-      F('les deux disques : même laser, donc même écart', 'À laser identique, l’angle dépend du pas : les deux disques ne donnent pas le même écart.'),
+      V('le disque B, de pas plus petit : sin θ ≈ 0,81 contre 0,41', 'sin θ = frac(λ|p) : un pas plus petit donne un sinus, donc un angle, plus grand.'),
+      F('le disque A, de pas plus grand : ses pistes larges écartent plus les taches', 'C’est l’inverse : un pas plus grand donne un angle plus petit.'),
+      F('les deux disques : même laser, donc même écart, quel que soit le pas', 'À laser identique, l’angle dépend du pas : les deux disques ne donnent pas le même écart.'),
     ] },
     ver: 'sin θ = frac(λ|p) : si le pas augmente, sin θ et l’angle diminuent. Ici, sin θ ≈ 0,41 pour A (θ ≈ 24°) et ≈ 0,81 pour B (θ ≈ 54°) : les taches du disque B sont plus écartées.',
     q2: 'Quelle est l’erreur de l’élève ?',
@@ -66,8 +66,8 @@ export const PAS_VAL = [
     reperes: [['Pas des pistes d’un disque (ordre de grandeur)', 'de l’ordre du micromètre']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour le pas de ce disque ?', aide: 'L’angle de la première tache est d’environ 20° : sin 20° ≈ 0,34. Compare ensuite λ à sin θ.', conclusion: 'Le résultat annoncé (1,75 µm) correspond à l’ordre de grandeur attendu (un peu moins de 2 µm) : il est plausible.', options: [
       V('un peu moins de 2 µm', 'p = frac(λ|sin θ) ≈ frac(650 nm|0,37) ≈ 1,8 µm.'),
-      F('environ 0,24 µm', 'Ce serait p = λ × sin θ : le pas se trouve en divisant λ par sin θ, et non en les multipliant.'),
-      F('environ 6,5 µm', 'Ce serait un angle d’environ 6° : ici les taches ±1 sont bien plus écartées.'),
+      F('environ 0,24 µm, soit 2,4·10⁻⁷ m', 'Ce serait p = λ × sin θ : le pas se trouve en divisant λ par sin θ, et non en les multipliant.'),
+      F('environ 6,5 µm, soit 6,5·10⁻⁶ m', 'Ce serait un angle d’environ 6° : ici les taches ±1 sont bien plus écartées.'),
     ] },
     ver: 'Les taches ±1 sont de part et d’autre de la tache centrale : chacune est à frac(d|2) = 10 cm de l’axe, donc tan θ = frac(10|25) = 0,40, θ ≈ 21,8° et sin θ ≈ 0,371. Alors p = frac(650|0,371) ≈ 1 750 nm ≈ 1,75 µm.',
     q2: 'Quelle propriété justifie le calcul de l’élève ?',

@@ -18,9 +18,9 @@ export const JFI_ANA = [
       F('ni la moyenne ni la dispersion des lectures ne changent après le réglage', 'Retirer le décalage systématique rapproche la moyenne de la valeur certifiée.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’étalonnage corrige une erreur systématique (justesse), pas les fluctuations aléatoires (fidélité)', 'Hypothèse : le décalage est le même pour toutes les lectures ; les fluctuations restent aléatoires.'),
-      F('corriger l’étalonnage rend aussi l’appareil plus fidèle', 'La fidélité décrit la dispersion des lectures : elle dépend des fluctuations aléatoires, pas du décalage.'),
-      F('la dispersion des lectures dépend seulement de leur moyenne', 'La dispersion se mesure par l’écart-type : elle ne dépend pas de la valeur moyenne.'),
+      V('l’étalonnage corrige l’erreur systématique (justesse), pas les fluctuations aléatoires', 'Hypothèse : le décalage est le même pour toutes les lectures ; les fluctuations restent aléatoires.'),
+      F('corriger l’étalonnage rend aussi l’appareil plus fidèle, donc moins dispersé', 'La fidélité décrit la dispersion des lectures : elle dépend des fluctuations aléatoires, pas du décalage.'),
+      F('la dispersion des lectures dépend seulement de leur moyenne, pas de l’appareil', 'La dispersion se mesure par l’écart-type : elle ne dépend pas de la valeur moyenne.'),
     ] } },
   { id: 'jfi-ana-moyenner', domaine: DOM, titre: 'Pourquoi répéter une mesure',
     enonce: 'Un technicien mesure 4 fois la même grandeur dans les mêmes conditions et calcule la moyenne et son incertitude-type de type A. Il refait ensuite une série de 16 mesures, avec le même écart-type s des lectures. On suppose les mesures indépendantes, avec des fluctuations aléatoires de loi voisine de la loi normale.', q: 'Que devient l’incertitude-type de la moyenne en passant de 4 à 16 mesures ?', options: [
@@ -37,12 +37,12 @@ export const JFI_ANA = [
     enonce: 'Un résultat est écrit pH = 4,12 avec une incertitude-type de 0,03 ; la valeur certifiée du tampon est 4,00. Critère retenu : compatible si l’écart est inférieur à 2 u (fluctuations de loi voisine de la loi normale). On refait la mesure avec un appareil trois fois moins précis (u = 0,09) et on lit encore 4,12.', q: 'Que devient la conclusion de la comparaison avec 4,00 ?', options: [
       F('elle reste « non compatible », car la valeur lue est la même', 'La conclusion dépend aussi de u, qui a changé : on compare l’écart à 2 u.'),
       V('le résultat devient compatible : l’écart 0,12 est inférieur à 2 u = 0,18', 'Avec u = 0,03, 2 u = 0,06 (non compatible) ; avec u = 0,09, 2 u = 0,18 : le même écart passe sous le seuil.'),
-      F('le résultat se rapproche de 4,00, car l’appareil est moins précis', 'La valeur lue ne change pas : seule l’incertitude, donc le seuil 2 u, change.'),
+      F('le résultat se rapproche de 4,00, car l’appareil est moins précis que le précédent', 'La valeur lue ne change pas : seule l’incertitude, donc le seuil 2 u, change.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('plus u est grande, plus l’intervalle de compatibilité est large : compatible ne veut pas dire plus juste', 'Un appareil moins précis rend le critère moins exigeant, sans rapprocher le résultat de la référence.'),
-      F('un appareil moins précis donne une valeur plus proche de la référence', 'La valeur lue est la même : l’imprécision n’a pas rapproché le résultat.'),
-      F('la compatibilité ne dépend jamais de l’incertitude-type', 'Le critère compare l’écart à 2 u : la compatibilité dépend de u.'),
+      V('plus u est grande, plus l’intervalle est large : compatible ne veut pas dire plus juste', 'Un appareil moins précis rend le critère moins exigeant, sans rapprocher le résultat de la référence.'),
+      F('un appareil moins précis donne une valeur plus proche de la référence, donc plus juste qu’avant', 'La valeur lue est la même : l’imprécision n’a pas rapproché le résultat.'),
+      F('la compatibilité ne dépend jamais de l’incertitude-type de la mesure', 'Le critère compare l’écart à 2 u : la compatibilité dépend de u.'),
     ] } },
 ];
 
@@ -51,9 +51,9 @@ export const JFI_VAL = [
     enonce: 'Cinq lectures indépendantes d’un pH-mètre ont une moyenne de 7,04 et un écart-type s = 0,03. Un élève annonce l’incertitude-type de la moyenne : u = 0,013.',
     reperes: [['Résolution d’un pH-mètre de paillasse', '0,01']],
     estimation: { q: 'Quelle incertitude-type attend-on à peu près pour la moyenne de ces cinq lectures indépendantes ?', aide: 'La moyenne de plusieurs lectures est moins dispersée qu’une lecture isolée, mais pas dans le rapport 5.', options: [
-      V('de l’ordre de 0,01 : plus petite que 0,03, mais pas cinq fois plus petite', 'Le facteur de réduction est la racine carrée de 5, environ 2,2 : on attend environ 0,014.'),
-      F('de l’ordre de 0,006 : 0,03 divisé par 5', 'On a divisé par n au lieu de √n : la diminution est plus lente.'),
-      F('de l’ordre de 0,03 : l’écart-type lui-même', 'L’écart-type décrit les lectures isolées : la moyenne est moins dispersée.'),
+      V('de l’ordre de 0,01 : plus petite que 0,03, mais pas cinq fois', 'Le facteur de réduction est la racine carrée de 5, environ 2,2 : on attend environ 0,014.'),
+      F('de l’ordre de 0,006 : 0,03 divisé par 5, le nombre de lectures', 'On a divisé par n au lieu de √n : la diminution est plus lente.'),
+      F('de l’ordre de 0,03 : l’écart-type lui-même, sans changement', 'L’écart-type décrit les lectures isolées : la moyenne est moins dispersée.'),
     ] },
     ver: 'u = frac(s|√n) = frac(0,03|√5) ≈ 0,013 : le résultat de l’élève est correct (hypothèse : lectures indépendantes, mêmes conditions).',
     q2: 'Comment vérifier ce résultat ?',

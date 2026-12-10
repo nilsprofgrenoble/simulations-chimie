@@ -28,8 +28,8 @@ export const MAT2GT_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('une charge +2e vient d’une perte de 2 électrons : cation, 20 − 2 = 18 électrons', 'Le signe + indique une charge positive, donc des électrons en moins : 18 électrons pour 20 protons.'),
-      F('un ion chargé positivement a plus d’électrons que l’atome', 'Un excès d’électrons donne une charge négative : une charge positive vient d’un défaut d’électrons.'),
-      F('le nombre d’électrons de l’ion est égal à sa charge, 2', 'La charge est la différence entre protons et électrons : elle ne donne pas directement le nombre d’électrons.'),
+      F('un ion chargé positivement a plus d’électrons que l’atome neutre dont il provient', 'Un excès d’électrons donne une charge négative : une charge positive vient d’un défaut d’électrons.'),
+      F('le nombre d’électrons de l’ion est égal à sa charge, 2, quel que soit l’atome', 'La charge est la différence entre protons et électrons : elle ne donne pas directement le nombre d’électrons.'),
     ] } },
 
   // ── Composés ioniques, électroneutralité
@@ -94,8 +94,8 @@ export const MAT2GT_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('perdre 2 électrons est plus simple que d’en gagner 6 pour avoir 8 électrons de valence', 'Le magnésium retrouve la couche pleine du néon en perdant ses 2 électrons de valence : Mg²⁺.'),
-      F('un métal gagne des électrons pour compléter sa couche de valence', 'Un métal à peu d’électrons de valence en perd : gagner 6 électrons serait beaucoup plus difficile.'),
-      F('un ion stable porte toujours une charge de ±1', 'La charge dépend du nombre d’électrons à perdre ou gagner : +2 pour le magnésium.'),
+      F('un métal gagne des électrons pour compléter sa couche de valence : il devient un anion stable', 'Un métal à peu d’électrons de valence en perd : gagner 6 électrons serait beaucoup plus difficile.'),
+      F('un ion stable porte toujours une charge de ±1, quel que soit l’atome concerné', 'La charge dépend du nombre d’électrons à perdre ou gagner : +2 pour le magnésium.'),
     ] } },
 
   // ── Schéma de Lewis et énergie de liaison
@@ -108,8 +108,8 @@ export const MAT2GT_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('8 électrons de valence font 4 doublets : 2 liants (un par H) et 2 non liants sur O', 'Chaque H est lié à O par un doublet ; il reste 2 doublets sur l’oxygène, qui a alors 8 électrons autour de lui.'),
-      F('on peut placer autant de doublets qu’on veut autour de O', 'Le nombre de doublets est fixé par les 8 électrons de valence : 4 doublets au total.'),
-      F('chaque hydrogène peut faire plusieurs liaisons comme l’oxygène', 'Un hydrogène n’a qu’un électron de valence : une seule liaison, pour avoir 2 électrons autour de lui.'),
+      F('on peut placer autant de doublets qu’on veut autour de O, sans limite d’électrons', 'Le nombre de doublets est fixé par les 8 électrons de valence : 4 doublets au total.'),
+      F('chaque hydrogène peut faire plusieurs liaisons, comme l’oxygène ou l’azote', 'Un hydrogène n’a qu’un électron de valence : une seule liaison, pour avoir 2 électrons autour de lui.'),
     ] } },
   { id: 'mat2gt-ana-lewis-ammoniac', domaine: MIC, titre: 'Le schéma de Lewis de l’ammoniac',
     enonce: 'La molécule d’ammoniac NH₃ est formée d’un atome d’azote (5 électrons de valence) lié à trois atomes d’hydrogène (1 électron de valence chacun). Au total, il y a 8 électrons de valence. Chaque H doit avoir 2 électrons autour de lui et N doit en avoir 8.', q: 'Quel est le nombre de doublets non liants que porte l’atome d’azote ?', options: [
@@ -169,9 +169,9 @@ export const MAT2GT_ANA = [
       F('les deux, puisque la masse de sel et le volume visé sont les mêmes', 'Le volume visé est le même, mais le volume réellement obtenu dans un bécher peut s’écarter de 100 mL de plusieurs mL : la concentration est moins précise.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le trait d’une fiole jaugée donne le volume précisément ; les graduations d’un bécher sont approximatives', 'Une fiole jaugée est faite pour un volume unique, repéré par un trait fin : on ajuste le volume à moins de 1 mL près.'),
-      F('la précision ne dépend que de la masse de sel pesée, pas de la verrerie', 'La concentration est la masse de sel divisée par le volume : si le volume est approximatif, la concentration l’est aussi.'),
-      F('plus un récipient est large, plus le volume est mesuré précisément', 'C’est l’inverse : le niveau d’un récipient étroit varie plus quand on ajoute du liquide, donc il se lit mieux.'),
+      V('le trait d’une fiole jaugée donne le volume précisément ; un bécher est approximatif', 'Une fiole jaugée est faite pour un volume unique, repéré par un trait fin : on ajuste le volume à moins de 1 mL près.'),
+      F('la précision ne dépend que de la masse de sel pesée, pas de la verrerie utilisée', 'La concentration est la masse de sel divisée par le volume : si le volume est approximatif, la concentration l’est aussi.'),
+      F('plus un récipient est large, plus le volume qu’il contient est mesuré précisément', 'C’est l’inverse : le niveau d’un récipient étroit varie plus quand on ajoute du liquide, donc il se lit mieux.'),
     ] } },
 
   // ── Dosage par étalonnage : échelle de teintes et gamme
@@ -463,8 +463,8 @@ export const MAT2GT_VAL = [
     reperes: [['Un milliard', '1 000 millions, soit 1 000 000 000'], ['Un million', '1 000 milliers, soit 1 000 000']],
     estimation: { q: 'Environ combien de fois 4,6 milliards d’années est-il plus grand que quelques milliers d’années ?', aide: 'Un milliard vaut mille millions, et un million vaut mille milliers.', conclusion: 'L’écart est d’environ un million de fois : une combustion ne pourrait pas alimenter le Soleil pendant 4,6 milliards d’années. Le raisonnement est plausible.', options: [
       V('environ un million de fois', 'Quelques milliers (de l’ordre de 10³) contre 4,6 milliards (de l’ordre de 10⁹) : le rapport est de l’ordre de 10⁶, soit un million.'),
-      F('environ mille fois', 'Mille fois plus que quelques milliers ne ferait que quelques millions d’années. Il faut passer du millier au milliard, soit un million de fois.'),
-      F('environ dix fois', 'Dix fois quelques milliers ne ferait que quelques dizaines de milliers d’années, très loin de 4,6 milliards.'),
+      F('environ mille fois, soit 10³ fois', 'Mille fois plus que quelques milliers ne ferait que quelques millions d’années. Il faut passer du millier au milliard, soit un million de fois.'),
+      F('environ dix fois, soit 10¹ fois', 'Dix fois quelques milliers ne ferait que quelques dizaines de milliers d’années, très loin de 4,6 milliards.'),
     ] },
     ver: 'Le raisonnement est juste : une combustion libère trop peu d’énergie par kilogramme pour alimenter le Soleil pendant des milliards d’années. La fusion de noyaux d’hydrogène libère bien plus d’énergie pour la même masse.',
     q2: 'Pourquoi ce raisonnement est-il valable ?',

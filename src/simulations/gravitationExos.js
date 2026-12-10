@@ -39,9 +39,9 @@ export const GRV_ANA = [
       F('masse plus grande, poids plus petit : la sonde a voyagé loin', 'La masse ne change pas au cours d’un voyage.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('le poids et la masse sont la même grandeur exprimée dans deux unités', 'La masse (en kg) mesure la quantité de matière ; le poids (en N) est une force : ce sont deux grandeurs différentes.'),
-      F('sur Mars, la sonde contient moins de matière car il y a moins de gravité', 'La quantité de matière ne dépend pas du lieu : seule la force exercée par l’astre change.'),
-      V('la masse est propre à la sonde, alors que le poids dépend de l’intensité de pesanteur g du lieu', 'P = m × g : m ne change pas, g est plus petit sur Mars.'),
+      F('le poids et la masse sont la même grandeur exprimée dans deux unités différentes', 'La masse (en kg) mesure la quantité de matière ; le poids (en N) est une force : ce sont deux grandeurs différentes.'),
+      F('sur Mars, la sonde contient moins de matière car il y a moins de gravité là-bas', 'La quantité de matière ne dépend pas du lieu : seule la force exercée par l’astre change.'),
+      V('la masse est propre à la sonde ; le poids dépend de l’intensité de pesanteur g du lieu', 'P = m × g : m ne change pas, g est plus petit sur Mars.'),
     ] } },
   { id: 'grv-ana-altitude', domaine: DOM, titre: 'En orbite basse',
     enonce: 'Un satellite est en orbite à 400 km d’altitude, soit une distance au centre de la Terre un peu plus grande que le rayon terrestre (6 400 km). On compare l’intensité de pesanteur g à cette altitude et sur le sol. Relation fournie : g = G × M / d², où d est la distance au centre de la Terre.', q: 'Comment se comparent ces deux valeurs ?', options: [
@@ -51,9 +51,9 @@ export const GRV_ANA = [
       F('plus grande à 400 km, car on est plus près du ciel', 'g diminue quand la distance au centre augmente.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('en orbite, plus rien n’attire le satellite : il flotte', 'Le satellite est en chute libre autour de la Terre : l’attraction de la Terre est ce qui le garde en orbite.'),
-      V('g = frac(G × M|d²) dépend de la distance d au centre de la Terre, légèrement plus grande à 400 km', 'd passe de 6 400 km à 6 800 km : g est multipliée par frac(6 400²|6 800²) ≈ 0,89.'),
-      F('400 km est négligeable devant 6 400 km : g ne change pas du tout', 'L’écart est de 6 % sur la distance, mais le carré le double environ : g baisse d’environ 11 %.'),
+      F('en orbite, plus rien n’attire le satellite : il flotte, soumis à aucune force', 'Le satellite est en chute libre autour de la Terre : l’attraction de la Terre est ce qui le garde en orbite.'),
+      V('g = frac(G × M|d²) dépend de la distance d au centre de la Terre, plus grande à 400 km', 'd passe de 6 400 km à 6 800 km : g est multipliée par frac(6 400²|6 800²) ≈ 0,89.'),
+      F('400 km est négligeable devant 6 400 km : g ne change pas du tout à cette altitude', 'L’écart est de 6 % sur la distance, mais le carré le double environ : g baisse d’environ 11 %.'),
     ] } },
 ];
 

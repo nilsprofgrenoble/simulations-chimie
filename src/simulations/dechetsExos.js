@@ -17,7 +17,7 @@ export const DCH_ANA = [
       F('le mettre dans la poubelle ordinaire', 'Un liquide dangereux ne se met jamais à la poubelle ordinaire.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('dilué dans beaucoup d’eau, un produit n’est plus dangereux pour l’environnement', 'La quantité de polluant rejetée reste la même, quelle que soit la dilution.'),
+      F('dilué dans beaucoup d’eau, un produit n’est plus du tout dangereux pour l’environnement', 'La quantité de polluant rejetée reste la même, quelle que soit la dilution.'),
       V('le pictogramme environnement et P273 interdisent tout rejet dans l’environnement', 'P273 demande d’éviter le rejet : le produit doit être collecté, pas envoyé à l’évier.'),
       F('l’heptane est volatil : il s’évapore sans polluer l’eau', 'Même s’il est volatil, une partie reste dans l’eau et le reste passe dans l’air : P273 interdit le rejet.'),
     ] } },
@@ -28,20 +28,20 @@ export const DCH_ANA = [
       F('rien ne se passe : deux solutions aqueuses ne réagissent pas entre elles', 'Les solutions aqueuses d’un acide et d’une base réagissent : une réaction acide-base a lieu.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('l’hydroxyde de sodium est soluble dans l’eau, donc il ne réagit pas avec les acides', 'La solubilité n’empêche pas la réaction : HO⁻ réagit avec les ions H⁺ de l’acide.'),
+      F('l’hydroxyde de sodium est soluble dans l’eau, donc il ne réagit pas avec les acides d’un autre conteneur', 'La solubilité n’empêche pas la réaction : HO⁻ réagit avec les ions H⁺ de l’acide.'),
       V('les ions hydroxyde d’une base réagissent avec les acides : la réaction acide-base est exothermique', 'C’est pourquoi on ne mélange pas acide et base dans un conteneur de déchets : chaque famille a le sien.'),
       F('les deux conteneurs contiennent des solutions aqueuses, donc ils sont compatibles', 'Être aqueux ne rend pas compatible : un acide et une base réagissent vivement.'),
     ] } },
   { id: 'dch-ana-oxydant', schema: S, domaine: DOM, titre: 'Un oxydant avec un solvant ?',
     enonce: 'Un élève a une solution de permanganate de potassium à éliminer. Le conteneur « solvants non halogénés » est celui qui est ouvert sur la paillasse : il pense y verser la solution parce qu’il est à portée de main.', q: 'Que risque-t-il de se passer s’il ajoute le permanganate à ce conteneur ?', options: [
       V('une réaction vive entre l’oxydant et les solvants organiques, avec échauffement', 'Un oxydant versé sur des solvants organiques peut réagir vivement : on ne les mélange pas, le permanganate a sa propre filière.'),
-      F('rien : le permanganate est dissous dans l’eau, les solvants sont organiques', 'Deux liquides non miscibles peuvent quand même réagir à leur surface de contact : un oxydant fort attaque les solvants organiques.'),
+      F('rien : le permanganate est dissous dans l’eau et les solvants sont organiques, donc ils ne réagissent pas', 'Deux liquides non miscibles peuvent quand même réagir à leur surface de contact : un oxydant fort attaque les solvants organiques.'),
       F('il est éliminé avec les solvants comme n’importe quel autre déchet', 'Chaque famille de déchets a son conteneur : un oxydant ne se mélange pas à des solvants.'),
       F('la solution se décolore et devient sans danger', 'La couleur n’est pas un critère de danger : un oxydant reste un oxydant, et le mélange peut être dangereux.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('des déchets liquides de même volume sont toujours compatibles', 'La compatibilité dépend de la nature chimique des produits, pas de leur volume.'),
-      F('le permanganate est un sel : il est inerte vis-à-vis des solvants', 'Le permanganate est un sel, mais c’est un oxydant puissant : il peut réagir avec des composés organiques.'),
+      F('le permanganate est un sel : il est donc inerte vis-à-vis des solvants', 'Le permanganate est un sel, mais c’est un oxydant puissant : il peut réagir avec des composés organiques.'),
       V('un oxydant ne se mélange pas à des produits organiques inflammables', 'Le comburant favorise la combustion : le mélange avec des solvants inflammables est dangereux.'),
     ] } },
   // ex-ANA dch-ana-halo (même erreur que VAL dch-val-solvant) et dch-ana-rubrique (numéro de rubrique de la FDS, même erreur que VAL fds-val-evier) supprimés.
@@ -53,7 +53,7 @@ export const DCH_VAL = [
     reperes: [['Masse molaire de l’argent', '107,9 g/mol'], ['Une pièce de 1 euro, ordre de grandeur', '≈ 7 g']],
     estimation: { q: 'Quelle quantité d’ions argent sera rejetée à l’évier après la dilution, par rapport à celle présente avant ?', aide: 'n = C × V, avec le volume de solution avant dilution : l’eau ajoutée apporte-t-elle ou retire-t-elle des ions argent ?', conclusion: 'La dilution ne change pas la quantité d’ions argent rejetée (5,0 mmol, soit environ 0,54 g). L’affirmation de l’élève n’est pas plausible.', options: [
       V('la même : 5,0 mmol (0,050 L × 0,10 mol/L), soit environ 0,5 g d’argent', 'L’eau ajoutée dilue mais ne détruit aucun ion : toute la quantité de départ part à l’évier.'),
-      F('environ 20 fois moins, car le volume est 20 fois plus grand', 'Le volume est plus grand, mais la quantité totale d’ions argent n’a pas changé : seule la concentration baisse.'),
+      F('environ 20 fois moins, car le volume est 20 fois plus grand après dilution', 'Le volume est plus grand, mais la quantité totale d’ions argent n’a pas changé : seule la concentration baisse.'),
       F('presque rien : à cette dilution, l’argent ne pollue plus', 'La quantité rejetée reste la même (environ 0,5 g d’argent) : P273 interdit le rejet, quelle que soit la concentration.'),
     ] },
     ver: 'Diluer ne supprime pas les ions argent : la quantité de polluant rejetée reste la même (5,0 mmol). P273 interdit le rejet dans l’environnement : la solution va dans le conteneur des sels métalliques.',
@@ -82,7 +82,7 @@ export const DCH_VAL = [
     enonce: 'Un élève a 200 mL de solution d’hydrogénocarbonate de sodium à 0,10 mol/L, utilisée pour neutraliser un fond d’acide. Son étiquette ne porte aucun pictogramme, aucune mention H ni P. Il dit : « Elle est diluée et sans danger signalé : je peux la rejeter à l’évier. »',
     reperes: [['Masse molaire de NaHCO₃', '84 g/mol'], ['Une cuillère à café de bicarbonate de cuisine', '≈ 5 g']],
     estimation: { q: 'Quelle masse d’hydrogénocarbonate de sodium cette solution contient-elle environ ?', aide: 'n = C × V avec V en litres, puis m = n × M. Compare à un repère du quotidien.', conclusion: 'Environ 1,7 g d’un produit du quotidien (le bicarbonate de cuisine), sans danger signalé : le rejet à l’évier est plausible si le règlement du laboratoire l’autorise.', options: [
-      V('environ 2 g, moins qu’une cuillère à café de bicarbonate de cuisine', '0,20 L × 0,10 mol/L = 0,020 mol ; 0,020 × 84 ≈ 1,7 g.'),
+      V('environ 2 g, moins qu’une cuillère à café de bicarbonate', '0,20 L × 0,10 mol/L = 0,020 mol ; 0,020 × 84 ≈ 1,7 g.'),
       F('environ 200 g, plusieurs paquets de bicarbonate', 'Ce serait 100 fois trop : il faut convertir 200 mL en 0,20 L et calculer n = C × V avant de multiplier par M.'),
       F('moins d’un milligramme', 'Ce serait 1 000 fois trop peu : 0,020 mol à 84 g/mol représentent quelques grammes, pas des milligrammes.'),
     ] },
@@ -91,7 +91,7 @@ export const DCH_VAL = [
     options: [
       V('l’étiquette ne signale aucun danger, et le règlement du laboratoire l’autorise', 'Aucune mention H ni P ne l’interdit : la décision s’appuie sur l’étiquette et sur le règlement.'),
       F('le fait que la solution soit diluée suffit pour tout produit', 'La dilution ne rend pas un produit dangereux sans danger : c’est l’absence de danger signalé qui compte.'),
-      F('le fait que ce soit un sel : tous les sels peuvent aller à l’évier', 'Certains sels (sels d’argent, de métaux lourds) sont polluants : tous les sels ne vont pas à l’évier.'),
+      F('le fait que ce soit un sel : tous les sels peuvent aller à l’évier sans précaution', 'Certains sels (sels d’argent, de métaux lourds) sont polluants : tous les sels ne vont pas à l’évier.'),
     ] }),
 ];
 

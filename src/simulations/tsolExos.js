@@ -14,7 +14,7 @@ export const TSOL_ANA = [
     enonce: 'La solubilité du chlorure d’ammonium NH₄Cl dans l’eau augmente avec la température. On prépare une solution saturée de NH₄Cl à 80 °C, puis on la laisse refroidir jusqu’à 20 °C.', q: 'Que se passe-t-il pendant le refroidissement ?', options: [
       F('rien : la solution reste saturée et limpide', 'Une solution saturée à 80 °C contient plus de solide dissous que ce que l’eau peut garder à 20 °C : le surplus se dépose.'),
       F('la solution devient non saturée, tout reste dissous', 'En refroidissant, l’eau dissout moins de solide : on passe au-dessus de la courbe de solubilité, pas en dessous.'),
-      V('des cristaux de NH₄Cl se déposent', 'À 20 °C, l’eau dissout moins de NH₄Cl qu’à 80 °C : l’excès ne reste pas dissous et cristallise.'),
+      V('des cristaux de NH₄Cl se déposent au fond du bécher', 'À 20 °C, l’eau dissout moins de NH₄Cl qu’à 80 °C : l’excès ne reste pas dissous et cristallise.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('la solubilité diminue quand la température baisse : l’eau garde moins de solide dissous', 'À 20 °C, l’eau ne peut plus retenir toute la masse dissoute à 80 °C : le surplus cristallise.'),
@@ -24,13 +24,13 @@ export const TSOL_ANA = [
   { id: 'tsol-ana-chauffer', domaine: DOM, titre: 'Chauffer une solution de carbonate de lithium',
     enonce: 'Le carbonate de lithium Li₂CO₃ est l’un des rares solides dont la solubilité dans l’eau diminue quand la température augmente. Une solution saturée de Li₂CO₃ est préparée à 20 °C, puis chauffée jusqu’à 80 °C.', q: 'Qu’observe-t-on pendant le chauffage ?', options: [
       F('la solution devient non saturée : tout reste dissous', 'Ce serait vrai pour un solide dont la solubilité augmente avec T, pas pour Li₂CO₃.'),
-      V('un dépôt de cristaux de Li₂CO₃', 'À 80 °C, l’eau dissout moins de Li₂CO₃ qu’à 20 °C : l’excès précipite.'),
+      V('un dépôt de cristaux de Li₂CO₃ au fond du récipient', 'À 80 °C, l’eau dissout moins de Li₂CO₃ qu’à 20 °C : l’excès précipite.'),
       F('aucun changement : la solubilité ne dépend pas de T', 'La solubilité dépend de la température ; pour Li₂CO₃ elle diminue quand T augmente.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('chauffer fait toujours mieux dissoudre un solide', 'Pour la plupart des solides, oui, mais pas pour Li₂CO₃, dont la solubilité diminue quand T augmente.'),
-      F('en chauffant, l’eau s’évapore, ce qui concentre la solution', 'Même sans évaporation, c’est la diminution de la solubilité qui fait précipiter Li₂CO₃.'),
-      V('pour Li₂CO₃, la solubilité diminue quand la température augmente : le surplus se dépose', 'À 80 °C, l’eau ne retient plus toute la masse dissoute à 20 °C.'),
+      F('chauffer fait toujours mieux dissoudre un solide, quelle que soit la substance', 'Pour la plupart des solides, oui, mais pas pour Li₂CO₃, dont la solubilité diminue quand T augmente.'),
+      F('en chauffant, l’eau s’évapore, ce qui concentre la solution et fait déposer le solide', 'Même sans évaporation, c’est la diminution de la solubilité qui fait précipiter Li₂CO₃.'),
+      V('pour Li₂CO₃, la solubilité diminue quand T augmente : le surplus de solide se dépose', 'À 80 °C, l’eau ne retient plus toute la masse dissoute à 20 °C.'),
     ] } },
   { id: 'tsol-ana-eau', domaine: DOM, titre: 'Eau minimale selon la température',
     enonce: 'On veut dissoudre une masse donnée de chlorure d’ammonium dans la plus petite masse d’eau possible. Sa solubilité augmente avec la température. On compare deux températures de travail : 20 °C et 60 °C.', q: 'Comment la masse d’eau minimale à 60 °C se compare-t-elle à celle à 20 °C ?', options: [
@@ -39,9 +39,9 @@ export const TSOL_ANA = [
       F('elle est la même : la masse de solide est la même', 'La masse de solide est la même, mais la solubilité change : la masse d’eau minimale change aussi.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la masse d’eau ne dépend que de la masse de solide à dissoudre', 'Elle dépend aussi de la solubilité, donc de la température.'),
-      F('à 60 °C, l’eau est plus agitée, donc elle dissout moins de solide', 'La solubilité de NH₄Cl augmente avec la température : l’eau chaude en dissout plus.'),
-      V('à 60 °C, 100 g d’eau dissolvent plus de solide : il en faut moins pour la même masse', 'La masse d’eau minimale est inversement proportionnelle à la solubilité.'),
+      F('la masse d’eau ne dépend que de la masse de solide à dissoudre, pas de la température', 'Elle dépend aussi de la solubilité, donc de la température.'),
+      F('à 60 °C, l’eau est plus agitée, donc elle dissout moins de solide dans le même volume', 'La solubilité de NH₄Cl augmente avec la température : l’eau chaude en dissout plus.'),
+      V('à 60 °C, 100 g d’eau dissolvent plus de solide : il en faut donc moins pour la même masse', 'La masse d’eau minimale est inversement proportionnelle à la solubilité.'),
     ] } },
 ];
 
@@ -51,15 +51,15 @@ export const TSOL_VAL = [
     reperes: [['Solubilité du sel de cuisine NaCl à 20 °C', 'environ 36 g pour 100 g d’eau'], ['Unité des solubilités des tables', 'grammes de soluté pour 100 g d’eau']],
     estimation: { q: 'Pour 100 g d’eau, la masse qui cristallise au refroidissement est la différence des solubilités, soit un peu moins de 30 g. Avec 200 g d’eau, quelle masse de cristaux attend-on ?', aide: 'Les solubilités sont données pour 100 g d’eau : combien de fois plus d’eau a-t-on ici ?', conclusion: 'On attend environ 57 g : le résultat de l’élève est plausible.', options: [
       F('environ 28 g, comme pour 100 g d’eau', 'Avec deux fois plus d’eau, il y a deux fois plus de solide dissous, donc deux fois plus de cristaux.'),
-      V('environ 57 g, soit deux fois plus', 'La masse de cristaux est proportionnelle à la masse d’eau : 2 × 28,4 g.'),
-      F('environ 131 g, toute la masse dissoute à chaud', 'Après refroidissement, une partie du solide reste dissoute : seul l’excès cristallise.'),
+      V('environ 57 g, soit deux fois plus que pour 100 g', 'La masse de cristaux est proportionnelle à la masse d’eau : 2 × 28,4 g.'),
+      F('environ 131 g, soit toute la masse dissoute à chaud', 'Après refroidissement, une partie du solide reste dissoute : seul l’excès cristallise.'),
     ] },
     ver: 'Les solubilités sont données pour 100 g d’eau : la différence 28,4 g doit être multipliée par frac(200|100) = 2. Les cristaux pèsent 56,8 g : le calcul de l’élève est correct.',
     q2: 'Pourquoi multiplier par 2 est-il justifié ?',
     options: [
-      F('parce que la solution est refroidie de deux fois 40 °C', 'La différence des solubilités tient déjà compte de l’écart de température entre 80 °C et 20 °C.'),
-      V('parce que la masse d’eau est le double de celle de la table', 'Les solubilités sont données pour 100 g d’eau : avec 200 g, tout est doublé.'),
-      F('parce que la solubilité double quand on refroidit', 'La solubilité de NH₄Cl diminue quand on refroidit : elle ne double pas.'),
+      F('parce que la solution est refroidie de deux fois 40 °C successivement', 'La différence des solubilités tient déjà compte de l’écart de température entre 80 °C et 20 °C.'),
+      V('parce que la masse d’eau est le double de celle donnée par la table', 'Les solubilités sont données pour 100 g d’eau : avec 200 g, tout est doublé.'),
+      F('parce que la solubilité double quand on refroidit la solution', 'La solubilité de NH₄Cl diminue quand on refroidit : elle ne double pas.'),
     ] }),
   P({ id: 'tsol-val-rendement', domaine: DOM, niveau: 2, titre: 'Rendement d’une recristallisation', plausible: false,
     enonce: 'On refroidit une solution saturée de chlorure d’ammonium de 80 °C à 20 °C. Un élève calcule le rendement : « η = frac(65,6 − 37,2|37,2) = 0,76, soit 76 % de solide récupéré. »',

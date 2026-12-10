@@ -16,9 +16,9 @@ export const ATT_ANA = [
       F('elle est divisée par 8, car l’onde se propage en trois dimensions', 'Erreur : faire intervenir d³. Les trois dimensions interviennent par l’aire de la sphère, proportionnelle à d².'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la puissance se répartit sur une sphère dont l’aire est proportionnelle à d²', 'Doubler d multiplie l’aire par 2² = 4.'),
-      F('une partie de la puissance est absorbée par l’air', 'Erreur : l’énoncé précise que le milieu n’absorbe pas ; la baisse vient de la seule divergence.'),
-      F('la puissance émise diminue avec la distance parcourue', 'Erreur : la puissance émise ne change pas ; c’est la puissance par unité de surface qui diminue.'),
+      V('la puissance se répartit sur une sphère d’aire proportionnelle à d²', 'Doubler d multiplie l’aire par 2² = 4.'),
+      F('une partie de la puissance est absorbée par l’air sur le trajet', 'Erreur : l’énoncé précise que le milieu n’absorbe pas ; la baisse vient de la seule divergence.'),
+      F('la puissance émise par l’antenne diminue avec la distance parcourue', 'Erreur : la puissance émise ne change pas ; c’est la puissance par unité de surface qui diminue.'),
     ] } },
   { id: 'att-ana-serie', schema: { type: 'attSchema', type2: 'guide' }, domaine: DOM, titre: 'Deux tronçons identiques',
     enonce: 'Un tronçon de câble atténue la puissance de 6 dB. On ajoute, bout à bout, un second tronçon identique.', q: 'Quelle est l’atténuation de l’ensemble ?', options: [
@@ -28,9 +28,9 @@ export const ATT_ANA = [
       F('3 dB', 'Erreur : croire que la puissance est répartie entre les tronçons. Chaque tronçon absorbe une part de ce qui l’atteint.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('le logarithme transforme le produit des rapports de puissance en somme d’atténuations', 'Chaque tronçon divise la puissance par 4 : 4 × 4 = 16, et 10 log 16 ≈ 12 dB = 6 dB + 6 dB.'),
-      F('l’atténuation d’un câble ne dépend pas de sa longueur', 'Erreur : pour un câble, l’atténuation est proportionnelle à la longueur.'),
-      F('en décibels, on multiplie les atténuations des tronçons', 'Erreur : on multiplie les rapports de puissance, mais pas les valeurs en dB.'),
+      V('le logarithme transforme le produit des rapports de puissance en somme', 'Chaque tronçon divise la puissance par 4 : 4 × 4 = 16, et 10 log 16 ≈ 12 dB = 6 dB + 6 dB.'),
+      F('l’atténuation d’un câble ne dépend pas de sa longueur, seulement de sa nature', 'Erreur : pour un câble, l’atténuation est proportionnelle à la longueur.'),
+      F('en décibels, on multiplie les atténuations des tronçons mis bout à bout', 'Erreur : on multiplie les rapports de puissance, mais pas les valeurs en dB.'),
     ] } },
   { id: 'att-ana-amplitude', schema: { type: 'attSchema', type2: 'courbes' }, domaine: DOM, titre: 'Une amplitude divisée par deux',
     enonce: 'Un signal sinusoïdal traverse un milieu qui l’atténue : son amplitude à la sortie est la moitié de son amplitude à l’entrée. La puissance transportée est proportionnelle au carré de l’amplitude.', q: 'Quelle est l’atténuation en décibels ?', options: [
@@ -41,7 +41,7 @@ export const ATT_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('la puissance est proportionnelle à U², donc divisée par 4 ; A = 10 log 4', 'Amplitude divisée par 2 : puissance divisée par 4, soit environ 6 dB.'),
-      F('la puissance est divisée par 2, comme l’amplitude, donc A = 10 log 2', 'Erreur : prendre la puissance proportionnelle à l’amplitude, alors qu’elle l’est à son carré.'),
+      F('la puissance est divisée par 2, tout comme l’amplitude, donc A = 10 log 2', 'Erreur : prendre la puissance proportionnelle à l’amplitude, alors qu’elle l’est à son carré.'),
       F('l’atténuation en dB est égale au rapport des amplitudes', 'Erreur : une atténuation en dB est un logarithme, pas un rapport.'),
     ] } },
 ];
@@ -68,7 +68,7 @@ export const ATT_VAL = [
     estimation: { q: 'En doublant la distance, l’atténuation sera-t-elle plutôt doublée ou augmentée de quelques dB ?', aide: 'En propagation libre, la puissance se répartit sur une sphère dont l’aire varie comme d².', conclusion: 'L’augmentation annoncée (6 dB) correspond à l’ordre de grandeur attendu : le résultat est plausible.', options: [
       V('augmentée de quelques dB seulement (environ 6)', 'La puissance reçue est divisée par 4 quand d double : environ 6 dB de plus.'),
       F('doublée, soit environ 60 dB', 'Erreur : appliquer la proportionnalité à la distance d’un câble absorbant à une onde qui diverge.'),
-      F('inchangée, car le milieu n’absorbe pas', 'Même sans absorption, la puissance se répartit sur une surface plus grande.'),
+      F('inchangée, car le milieu n’absorbe pas la puissance', 'Même sans absorption, la puissance se répartit sur une surface plus grande.'),
     ] },
     ver: 'En propagation libre, la puissance reçue est divisée par 4 quand la distance double : l’atténuation augmente de 10 log 4 ≈ 6 dB, donc 36 dB à 20 m. Le résultat annoncé est correct.',
     q2: 'Quel raisonnement est correct ?',

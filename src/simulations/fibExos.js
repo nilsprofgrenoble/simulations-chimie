@@ -10,14 +10,14 @@ const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 export const FIB_ANA = [
   { id: 'fib-ana-on', schema: { type: 'fibSchema', type2: 'cone' }, domaine: DOM, titre: 'Gaine moins réfringente et cône d’acceptance',
     enonce: 'Une fibre à saut d’indice a un cœur d’indice n(c). On la remplace par une fibre au même cœur, mais dont la gaine a un indice n(g) plus faible.', q: 'Que devient le cône d’acceptance (rayons acceptés à l’entrée) ?', options: [
-      V('il s’élargit : l’ouverture numérique augmente', 'O.N. = √(n(c)² − n(g)²) : avec n(g) plus petit, O.N. et l’angle d’acceptance augmentent.'),
+      V('il s’élargit : l’ouverture numérique de la fibre augmente', 'O.N. = √(n(c)² − n(g)²) : avec n(g) plus petit, O.N. et l’angle d’acceptance augmentent.'),
       F('il se resserre : la fibre accepte moins de rayons', 'Erreur : croire qu’un grand écart d’indice gêne le guidage. Que devient l’angle limite à l’interface cœur-gaine ?'),
       F('il ne change pas, car il dépend seulement du cœur', 'Erreur : oublier que la gaine intervient aussi dans la réflexion totale.'),
-      F('il disparaît, car la réflexion totale n’est plus possible', 'Erreur : confondre condition de guidage (n(c) > n(g)) et sa disparition. Ici, la condition reste vérifiée.'),
+      F('il disparaît, car la réflexion totale n’est plus possible dans la fibre', 'Erreur : confondre condition de guidage (n(c) > n(g)) et sa disparition. Ici, la condition reste vérifiée.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('un n(g) plus faible rend la réflexion totale possible pour des rayons plus inclinés', 'L’angle limite à l’interface diminue : davantage de rayons sont totalement réfléchis.'),
-      F('une gaine moins réfringente absorbe moins de lumière, donc plus de rayons passent', 'Erreur : le guidage repose sur la réflexion totale, pas sur l’absorption de la gaine.'),
+      F('une gaine moins réfringente absorbe moins de lumière, donc plus de rayons passent dans la fibre', 'Erreur : le guidage repose sur la réflexion totale, pas sur l’absorption de la gaine.'),
       F('l’ouverture numérique ne dépend que de l’indice du cœur', 'Erreur : elle dépend de n(c) et de n(g).'),
     ] } },
   { id: 'fib-ana-elarg', schema: { type: 'fibSchema', type2: 'impuls' }, domaine: DOM, titre: 'Longueur de fibre et élargissement des impulsions',
@@ -28,20 +28,20 @@ export const FIB_ANA = [
       V('il est multiplié par trois', 'Δt est proportionnel à la longueur L de la fibre.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('l’écart entre le trajet le plus court et le plus long croît proportionnellement à la longueur', 'Δt = frac(L n(c) (n(c) − n(g))|c n(g)) est proportionnel à L.'),
-      F('l’indice du cœur augmente avec la longueur de la fibre', 'Erreur : les indices sont des propriétés du verre, indépendantes de la longueur.'),
-      F('les impulsions s’élargissent au carré de la distance parcourue', 'Erreur : la loi est linéaire, pas quadratique.'),
+      V('l’écart entre trajet le plus court et le plus long est proportionnel à la longueur', 'Δt = frac(L n(c) (n(c) − n(g))|c n(g)) est proportionnel à L.'),
+      F('l’indice du cœur augmente avec la longueur de la fibre parcourue', 'Erreur : les indices sont des propriétés du verre, indépendantes de la longueur.'),
+      F('les impulsions s’élargissent comme le carré de la distance parcourue dans la fibre', 'Erreur : la loi est linéaire, pas quadratique.'),
     ] } },
   { id: 'fib-ana-rayon', schema: { type: 'fibSchema', type2: 'coupe' }, domaine: DOM, titre: 'Quel rayon arrive le dernier ?',
     enonce: 'Dans une fibre à saut d’indice, plusieurs rayons guidés partent en même temps de l’entrée : l’un suit l’axe de la fibre, les autres zigzaguent en se réfléchissant sur la gaine, avec des inclinaisons de plus en plus grandes.', q: 'Quel rayon arrive en dernier à la sortie ?', options: [
       F('celui qui suit l’axe, car il passe au milieu de la fibre', 'Erreur : confondre le milieu de la fibre et le trajet le plus long. Quel rayon parcourt la plus courte distance ?'),
-      V('le plus incliné', 'Dans un même milieu, la vitesse est la même : le trajet le plus long arrive en dernier.'),
+      V('le plus incliné, car son trajet est le plus long', 'Dans un même milieu, la vitesse est la même : le trajet le plus long arrive en dernier.'),
       F('tous en même temps, car la lumière va à la même vitesse', 'Erreur : oublier que les trajets n’ont pas la même longueur.'),
       F('le moins incliné, car il subit moins de réflexions', 'Erreur : confondre moins de réflexions et trajet plus long. Moins de réflexions veut dire un trajet plus court.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('la vitesse est la même pour tous ; le rayon le plus incliné parcourt le plus long trajet', 'Durée = frac(longueur du trajet|vitesse) : trajet plus long, durée plus grande.'),
-      F('les rayons les plus inclinés vont plus vite parce qu’ils se réfléchissent davantage', 'Erreur : une réflexion ne modifie pas la vitesse de la lumière dans le cœur.'),
+      F('les rayons les plus inclinés vont plus vite parce qu’ils se réfléchissent davantage sur la gaine', 'Erreur : une réflexion ne modifie pas la vitesse de la lumière dans le cœur.'),
       F('le rayon qui suit l’axe est ralenti par le centre de la fibre', 'Erreur : le cœur est homogène ; la vitesse est la même partout.'),
     ] } },
 ];
@@ -52,30 +52,30 @@ export const FIB_VAL = [
     reperes: [['Fibre multimode à saut d’indice usuelle', 'angle d’acceptance de l’ordre de 10° à 20°'], ['sin 15°', '≈ 0,26']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour l’angle d’acceptance de cette fibre ?', aide: 'Les indices sont très proches, donc la fibre n’accepte qu’un cône modéré, mais pas quasi nul.', conclusion: 'L’angle annoncé (3,4°) est environ 4 fois plus petit que l’ordre de grandeur attendu (une dizaine de degrés) : il n’est pas plausible.', options: [
       V('de l’ordre de 10° à 15°', 'Pour 1,48 et 1,46, √(n(c)² − n(g)²) ≈ 0,24, soit un angle d’environ 14°.'),
-      F('de l’ordre de 3°', 'Ce serait une fibre quasi inutilisable : la valeur correspond à une ouverture numérique calculée sans le radical.'),
+      F('de l’ordre de 3°, très étroit', 'Ce serait une fibre quasi inutilisable : la valeur correspond à une ouverture numérique calculée sans le radical.'),
       F('de l’ordre de 60°', 'Un tel cône suppose un écart d’indice bien plus grand que 0,02.'),
     ] },
     ver: 'L’ouverture numérique est un radical : O.N. = √(n(c)² − n(g)²) = √0,0588 ≈ 0,243, donc α(max) = arcsin(0,243) ≈ 14°. L’élève a oublié le radical.',
     q2: 'Quelle est l’erreur de l’élève ?',
     options: [
-      F('il a utilisé des indices supérieurs à 1, ce qui n’est pas permis', 'Les indices d’un verre valent environ 1,4 à 1,6 : ces valeurs sont raisonnables.'),
-      V('il a oublié le radical √ dans la formule de O.N.', 'Sans le radical, on obtient l’ouverture au carré et un angle trop petit.'),
+      F('il a utilisé des indices supérieurs à 1, ce qui n’est pas permis pour un verre', 'Les indices d’un verre valent environ 1,4 à 1,6 : ces valeurs sont raisonnables.'),
+      V('il a oublié le radical √ dans la formule de l’ouverture numérique', 'Sans le radical, on obtient l’ouverture au carré et un angle trop petit.'),
       F('il aurait dû prendre l’arc cosinus au lieu de l’arc sinus', 'O.N. = sin α(max) : c’est bien l’arc sinus qu’il faut utiliser.'),
     ] }),
   P({ id: 'fib-val-debit', schema: { type: 'fibSchema', type2: 'impuls' }, domaine: DOM, niveau: 2, titre: 'Un débit adapté à une fibre courte', plausible: true,
     enonce: 'Une fibre à saut d’indice de 100 m (cœur n(c) = 1,48 ; gaine n(g) = 1,46) est annoncée pour transmettre 50 Mbit/s sans erreur, en envoyant une impulsion lumineuse par bit.',
     reperes: [['Étalement des impulsions sur 1 km de cette fibre', '≈ 70 ns'], ['Intervalle entre deux bits à 50 Mbit/s', '20 ns']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour l’étalement des impulsions sur 100 m ?', aide: 'L’étalement est proportionnel à la longueur de la fibre.', conclusion: 'L’étalement attendu (environ 7 ns) est plus petit que l’intervalle de 20 ns entre bits : l’annonce est plausible.', options: [
-      V('environ 7 ns', 'Cent mètres, c’est dix fois moins que 1 km : environ 70 ns divisés par 10.'),
+      V('environ 7 ns sur 100 m', 'Cent mètres, c’est dix fois moins que 1 km : environ 70 ns divisés par 10.'),
       F('environ 700 ns', 'Erreur : multiplier par 10 au lieu de diviser, comme si la fibre faisait 10 km.'),
       F('environ 70 ns, comme sur 1 km', 'Erreur : oublier que l’étalement dépend de la longueur de la fibre.'),
     ] },
     ver: 'Δt = frac(L n(c) (n(c) − n(g))|c n(g)) ≈ 6,8 ns, inférieur à l’intervalle de 20 ns entre bits : les impulsions restent séparées. Le débit maximal est d’environ 150 Mbit/s : 50 Mbit/s est donc réaliste.',
     q2: 'Pourquoi cette annonce est-elle crédible ?',
     options: [
-      V('l’étalement reste inférieur à l’intervalle', 'Δt ≈ 6,8 ns < 20 ns : les impulsions voisines ne se mélangent pas.'),
-      F('une fibre optique n’étale jamais les impulsions', 'Erreur : l’étalement existe toujours, mais il est ici négligeable devant l’intervalle entre bits.'),
-      F('l’intervalle entre bits ne dépend pas du débit', 'Erreur : plus le débit est élevé, plus les bits sont rapprochés.'),
+      V('l’étalement reste inférieur à l’intervalle entre deux bits', 'Δt ≈ 6,8 ns < 20 ns : les impulsions voisines ne se mélangent pas.'),
+      F('une fibre optique n’étale jamais les impulsions, même sur de grandes distances', 'Erreur : l’étalement existe toujours, mais il est ici négligeable devant l’intervalle entre bits.'),
+      F('l’intervalle entre bits ne dépend pas du débit de la transmission choisie', 'Erreur : plus le débit est élevé, plus les bits sont rapprochés.'),
     ] }),
 ];
 

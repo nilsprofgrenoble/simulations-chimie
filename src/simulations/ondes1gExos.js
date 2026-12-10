@@ -27,7 +27,7 @@ export const ONDES1G_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('d = c × Δt : même c et même Δt jusqu’à A et jusqu’à B donnent la même distance', 'Une durée de propagation égale, à la même célérité, correspond à une distance parcourue égale.'),
-      F('un retard nul signifie que l’onde est arrivée à l’instant où elle a été émise', 'L’onde met toujours un certain temps à se propager : un retard nul entre A et B n’est pas une durée de propagation nulle.'),
+      F('un retard nul signifie que l’onde est arrivée à l’instant même où elle a été émise', 'L’onde met toujours un certain temps à se propager : un retard nul entre A et B n’est pas une durée de propagation nulle.'),
       F('les deux capteurs sont à 200 m l’un de l’autre, donc S est à 100 m de chacun', 'La distance AB ne fixe pas la position de S : seule l’égalité des distances SA et SB est établie.'),
     ] } },
   // Ondes périodiques : périodicités spatiale et temporelle
@@ -42,7 +42,7 @@ export const ONDES1G_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       V('la photographie fige le temps (axe des positions) ; l’enregistrement fixe le point (axe des temps)', 'Un axe de positions donne des distances, un axe de temps donne des durées.'),
       F('la longueur d’onde est une durée et la période est une distance', 'Une longueur d’onde est une distance (en mètres) et une période est une durée (en secondes).'),
-      F('un seul document suffit pour lire à la fois la période et la longueur d’onde', 'Chaque document ne montre qu’une des deux périodicités : celle dans l’espace ou celle dans le temps.'),
+      F('un seul document, photographie ou enregistrement, suffit pour lire à la fois la période et la longueur d’onde', 'Chaque document ne montre qu’une des deux périodicités : celle dans l’espace ou celle dans le temps.'),
     ] } },
   { id: 'ond1g-periode-lecture-lambda', domaine: D_PER, titre: 'Lire la longueur d’onde sur une photographie',
     schema: { type: 'onde', cas: 'cretes', n: 4 },
@@ -55,7 +55,7 @@ export const ONDES1G_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('quatre crêtes consécutives délimitent 3 intervalles, chacun égal à λ', 'λ = frac(90 cm|3) : on divise par le nombre d’intervalles entre les crêtes.'),
-      F('λ est la distance entre la première et la dernière crête repérées', 'λ est la distance entre deux crêtes voisines seulement, pas entre la première et la dernière.'),
+      F('λ est la distance entre la première et la dernière des quatre crêtes repérées', 'λ est la distance entre deux crêtes voisines seulement, pas entre la première et la dernière.'),
       F('il faut diviser la distance par le nombre de crêtes, ici 4', 'Le nombre d’intervalles entre n crêtes consécutives est n − 1, pas n.'),
     ] } },
   // Couleurs : couleur blanche, complémentaires, trichromie, choix du modèle
@@ -64,7 +64,7 @@ export const ONDES1G_ANA = [
       V('blanche : les trois radiations sont présentes', 'Les lumières s’ajoutent : rouge + vert + bleu donne du blanc. Le jaune et le bleu sont deux couleurs complémentaires.'),
       F('verte : comme un mélange de peintures', 'C’est le raisonnement des peintures (synthèse soustractive). Des lampes émettent de la lumière : les radiations s’ajoutent, rien n’est absorbé.'),
       F('noire : les deux lumières s’annulent', 'Des lumières ne s’éteignent pas entre elles : elles s’ajoutent, et le point est plus lumineux qu’avec une seule lampe.'),
-      F('jaune : le bleu est trop faible pour compter', 'Le bleu stimule les cônes sensibles au bleu : avec le rouge et le vert déjà présents, l’œil perçoit du blanc.'),
+      F('jaune : le bleu est trop faible pour compter dans le mélange', 'Le bleu stimule les cônes sensibles au bleu : avec le rouge et le vert déjà présents, l’œil perçoit du blanc.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('des lumières s’ajoutent : les trois radiations sont alors présentes ensemble', 'La lampe bleue apporte la radiation qui manquait au jaune pour avoir rouge, vert et bleu : le point paraît blanc.'),
@@ -92,9 +92,9 @@ export const ONDES1G_ANA = [
       F('devient nul quand l’image est la plus grande', 'γ = 0 voudrait dire que l’image a une taille nulle : une image nette sur écran n’a jamais cette valeur.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('tant que l’image se forme sur un écran, elle est réelle (OA′ > 0) alors que OA < 0 : le quotient est négatif', 'Le signe de γ ne dépend que des signes de OA et de OA′ : il ne change pas tant que l’image reste réelle.'),
+      V('une image sur écran est réelle (OA′ > 0) alors que OA < 0 : le quotient est négatif', 'Le signe de γ ne dépend que des signes de OA et de OA′ : il ne change pas tant que l’image reste réelle.'),
       F('une image plus grande que l’objet est forcément droite', 'La taille et le sens sont deux choses distinctes : une image réelle peut être agrandie et renversée (projecteur).'),
-      F('le signe de γ dépend seulement de la distance focale de la lentille', 'Le signe dépend de la nature de l’image (réelle ou virtuelle), qui dépend de la position de l’objet par rapport au foyer.'),
+      F('le signe de γ dépend seulement de la distance focale de la lentille utilisée', 'Le signe dépend de la nature de l’image (réelle ou virtuelle), qui dépend de la position de l’objet par rapport au foyer.'),
     ] } },
   // Lentille mince : mise au point et estimation de la distance focale
   { id: 'lum1-mise-au-point', domaine: D_LEN, titre: 'Mise au point : objet rapproché de la lentille',
@@ -136,7 +136,7 @@ export const ONDES1G_VAL = [
     enonce: 'Sur une photo de corde, on lit λ = 20 cm. Sur l’enregistrement d’un point, on lit T = 0,40 s. Un élève calcule c = frac(λ|T) = frac(0,20 m|0,40 s) = 0,50 m/s.',
     reperes: [['Voiture sur autoroute', 'environ 30 m/s (110 km/h)'], ['Son dans l’air', 'environ 340 m/s']],
     estimation: { q: 'Avec λ = 20 cm et T = 0,40 s, quelle célérité attend-on, à peu près ?', aide: 'Pendant une période, l’onde avance d’une longueur d’onde.', options: [
-      V('de l’ordre de 50 cm/s, soit 0,5 m/s', '20 cm en 0,40 s, c’est environ 50 cm chaque seconde.'),
+      V('de l’ordre de 0,5 m/s', '20 cm en 0,40 s, c’est environ 50 cm chaque seconde.'),
       F('de l’ordre de 50 m/s', 'Cela reviendrait à confondre les centimètres et les mètres : un facteur 100.'),
       F('de l’ordre de 8 cm/s', 'On a multiplié 20 cm par 0,40 s : une célérité est une distance divisée par une durée.'),
     ] },
@@ -211,8 +211,8 @@ export const ONDES1G_VAL = [
     enonce: 'Pour tester la relation de conjugaison, un élève mesure, sur un banc d’optique, deux couples de positions pour la même lentille : OA = −40 cm et OA′ = +24 cm, puis OA = −30 cm et OA′ = +30 cm. Il calcule 1/OA′ − 1/OA dans chaque cas et conclut : « la relation est vérifiée, avec f′ ≈ 15 cm ».',
     reperes: [['Banc d’optique', 'positions lues au centimètre près, parfois moins bien pour la position de l’image nette'], ['Une même lentille', 'garde la même distance focale quand on déplace l’objet']],
     estimation: { q: 'Si la relation de conjugaison est vérifiée, que doit-on trouver en calculant 1/OA′ − 1/OA pour les deux couples de mesures ?', aide: 'On utilise la même lentille dans les deux cas.', conclusion: 'On attend la même valeur dans les deux cas, aux incertitudes de lecture près : l’élève trouve f′ ≈ 15 cm deux fois, sa conclusion est plausible.', options: [
-      V('la même valeur pour les deux couples, aux incertitudes de lecture près', 'Cette grandeur vaut 1/f′ : c’est une caractéristique de la lentille, qui ne change pas quand on déplace l’objet.'),
-      F('une valeur qui double quand l’objet est plus proche', 'Rien ne justifie une variation : la lentille est la même, sa distance focale ne dépend pas de la position de l’objet.'),
+      V('la même valeur pour les deux couples, aux incertitudes près', 'Cette grandeur vaut 1/f′ : c’est une caractéristique de la lentille, qui ne change pas quand on déplace l’objet.'),
+      F('une valeur qui double quand l’objet est plus proche de la lentille', 'Rien ne justifie une variation : la lentille est la même, sa distance focale ne dépend pas de la position de l’objet.'),
       F('OA′ égale à −OA pour chaque couple', 'OA′ = −OA seulement pour un objet à 2f′ (ici 30 cm) ; ce n’est pas ce que prévoit la relation en général.'),
     ] },
     ver: 'Premier couple : 1/24 + 1/40 = 8/120 = 1/15. Second couple : 1/30 + 1/30 = 2/30 = 1/15. Les deux couples donnent la même valeur, f′ = 15 cm : la relation est vérifiée, aux incertitudes de lecture près.',

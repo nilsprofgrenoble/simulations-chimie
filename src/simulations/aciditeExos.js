@@ -13,13 +13,13 @@ export const ACI_ANA = [
     enonce: 'On mesure le pH d’une solution aqueuse d’éthanol CH₃CH₂OH (pKa du couple voisin de 16), puis on remplace l’éthanol par de l’acide éthanoïque CH₃COOH (pKa voisin de 5), à la même concentration. Dans les deux molécules, l’atome H labile est celui du groupe O–H.', q: 'Que prévoit-on pour le pH de la solution ?', options: [
       F('il augmente, car le groupe O–H de l’acide éthanoïque est plus petit', 'La taille du groupe n’explique pas l’acidité, et l’acide éthanoïque est plus acide que l’éthanol : le pH ne peut pas augmenter.'),
       F('il ne change pas, car chaque molécule possède un groupe O–H', 'Avoir un groupe O–H ne suffit pas : l’aptitude à céder H⁺ dépend de la stabilité de la base conjuguée. Les pKa diffèrent d’environ 11 unités.'),
-      V('il diminue', 'Le pKa de l’acide éthanoïque est le plus petit : il cède H⁺ bien plus facilement que l’éthanol, la solution est plus acide.'),
+      V('il diminue : l’acide éthanoïque est plus acide', 'Le pKa de l’acide éthanoïque est le plus petit : il cède H⁺ bien plus facilement que l’éthanol, la solution est plus acide.'),
       F('on ne peut pas savoir sans connaître la masse molaire de chaque espèce', 'La comparaison des pKa suffit à prévoir quelle solution est la plus acide.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la molécule d’acide éthanoïque est plus petite que celle de l’éthanol', 'Les deux molécules ont deux atomes de carbone : la taille n’explique pas la différence d’acidité.'),
-      F('la liaison C–H de l’acide éthanoïque est plus polarisée', 'L’acidité vient du H du groupe O–H, pas d’une liaison C–H.'),
-      V('sa base conjuguée, l’ion éthanoate, est stabilisée par mésomérie : la charge est répartie sur deux atomes d’oxygène', 'Dans l’ion éthanolate, la charge reste sur un seul atome d’oxygène : cette base est moins stable.'),
+      F('la molécule d’acide éthanoïque est plus petite que celle de l’éthanol, donc plus mobile', 'Les deux molécules ont deux atomes de carbone : la taille n’explique pas la différence d’acidité.'),
+      F('la liaison C–H de l’acide éthanoïque est plus polarisée que celle de l’éthanol', 'L’acidité vient du H du groupe O–H, pas d’une liaison C–H.'),
+      V('l’ion éthanoate est stabilisé par mésomérie : charge répartie sur deux atomes d’oxygène', 'Dans l’ion éthanolate, la charge reste sur un seul atome d’oxygène : cette base est moins stable.'),
     ] } },
   { id: 'aci-ana-base', schema: { type: 'aciSchema' }, domaine: DOM, titre: 'Quelle base choisir ?',
     enonce: 'On ajoute, en quantité suffisante, l’une des espèces ci-dessous à une solution d’acide éthanoïque CH₃COOH (pKa du couple CH₃COOH/CH₃COO⁻ : 4,8).', q: 'Quelle espèce transforme presque totalement l’acide éthanoïque en ion éthanoate ?', options: [
@@ -31,7 +31,7 @@ export const ACI_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       F('plus le pKa du couple de la base est petit, plus la base est forte', 'C’est l’inverse : une base est d’autant plus forte que le pKa de son couple est grand.'),
       F('toutes les espèces chargées négativement captent H⁺ avec la même facilité', 'Cl⁻ et NO₃⁻ portent une charge négative mais ne captent pas H⁺ : tout dépend du pKa du couple.'),
-      V('le pKa du couple de la base (14) est nettement plus grand que celui de l’acide (4,8)', 'La base est assez forte pour prendre H⁺ à l’acide : l’équilibre est fortement déplacé vers les produits.'),
+      V('le pKa de la base (14) est bien plus grand que celui de l’acide (4,8)', 'La base est assez forte pour prendre H⁺ à l’acide : l’équilibre est fortement déplacé vers les produits.'),
     ] } },
 ];
 
@@ -41,14 +41,14 @@ export const ACI_VAL = [
     reperes: [['Structure', 'CH₃–C(=O)–OH'], ['Électronégativité de Pauling', 'H : 2,20 ; C : 2,55 ; O : 3,44']],
     estimation: { q: 'Parmi les 4 atomes H de CH₃COOH, combien sont liés à l’atome d’oxygène ?', aide: 'Écris la structure CH₃–C(=O)–OH et regarde à quel atome chacun des H est lié.', conclusion: 'Un seul H est lié à l’oxygène (O–H) : un seul atome H peut être labile. L’affirmation de l’élève est plausible.', options: [
       V('un seul : celui du groupe O–H', 'Les trois autres H sont liés à l’atome de carbone du groupe CH₃.'),
-      F('trois : ceux du groupe CH₃', 'Les H du CH₃ sont liés à un carbone, pas à l’oxygène.'),
-      F('les quatre', 'Seul le H du groupe –OH est lié à l’oxygène.'),
+      F('trois : ceux du groupe CH₃ (3 H)', 'Les H du CH₃ sont liés à un carbone, pas à l’oxygène.'),
+      F('les quatre : tous les H de la molécule', 'Seul le H du groupe –OH est lié à l’oxygène.'),
     ] },
     ver: 'Seul l’atome H du groupe O–H, lié à l’oxygène, est labile. Les trois H du CH₃ sont liés au carbone : leurs liaisons sont peu polarisées. L’acide éthanoïque est un monoacide.',
     q2: 'Pourquoi les H du groupe CH₃ ne sont-ils pas labiles ?',
     options: [
-      V('leur liaison C–H est peu polarisée', 'Ils ne partent pas facilement sous forme de H⁺ : la liaison O–H est beaucoup plus polarisée, c’est elle qui libère H⁺.'),
-      F('parce qu’ils sont trop nombreux pour partir tous ensemble', 'Le nombre de H n’intervient pas : c’est la polarisation de la liaison qui compte.'),
+      V('leur liaison C–H est très peu polarisée, contrairement à O–H', 'Ils ne partent pas facilement sous forme de H⁺ : la liaison O–H est beaucoup plus polarisée, c’est elle qui libère H⁺.'),
+      F('parce qu’ils sont trop nombreux pour partir tous ensemble en solution', 'Le nombre de H n’intervient pas : c’est la polarisation de la liaison qui compte.'),
       F('parce que le carbone du CH₃ est lié à un atome d’oxygène', 'Le carbone du CH₃ n’est lié à aucun oxygène : seul l’autre carbone l’est.'),
     ] }),
   P({ id: 'aci-val-meso', schema: { type: 'aciSchema' }, domaine: DOM, niveau: 2, titre: 'Pourquoi l’éthanol est moins acide', plausible: false,
@@ -56,8 +56,8 @@ export const ACI_VAL = [
     reperes: [['Acide conjugué de l’ion éthanolate', 'CH₃CH₂OH'], ['Acide conjugué de l’ion éthanoate', 'CH₃COOH']],
     estimation: { q: 'Pour chacun des deux ions, éthanolate CH₃CH₂O⁻ et éthanoate CH₃COO⁻, combien de formes mésomères peut-on écrire ?', aide: 'Cherche, dans chaque ion, un doublet de liaison qui pourrait « basculer » pour déplacer la charge – sur un autre atome.', conclusion: 'Seul l’ion éthanoate a plusieurs formes mésomères : c’est lui qui est stabilisé, donc l’acide éthanoïque est le plus acide. L’affirmation de l’élève n’est pas plausible.', options: [
       V('une pour l’éthanolate, deux pour l’éthanoate', 'Dans l’éthanoate, la double liaison peut être placée sur l’un ou l’autre des deux O ; dans l’éthanolate, la charge reste sur l’unique O.'),
-      F('deux pour chacun des deux ions', 'L’éthanolate n’a pas de double liaison C=O voisine pour délocaliser la charge : une seule forme.'),
-      F('une seule pour chacun des deux ions', 'L’ion éthanoate a deux atomes O équivalents : la charge peut être placée sur l’un ou sur l’autre.'),
+      F('deux pour chacun des deux ions, par symétrie', 'L’éthanolate n’a pas de double liaison C=O voisine pour délocaliser la charge : une seule forme.'),
+      F('une seule pour chacun des deux ions, sans mésomérie', 'L’ion éthanoate a deux atomes O équivalents : la charge peut être placée sur l’un ou sur l’autre.'),
     ] },
     ver: 'C’est l’inverse : l’ion éthanoate a deux formes mésomères (charge répartie sur deux O) ; l’ion éthanolate n’en a qu’une, sa charge reste sur un seul O. L’acide éthanoïque est donc le plus acide (pKa plus petit).',
     q2: 'Quelle est l’erreur de l’élève ?',

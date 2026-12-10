@@ -18,9 +18,9 @@ export const VPROC_ANA = [
       F('il ne change pas : le prix de l’appareil ne dépend pas de la quantité', 'Le prix de l’appareil est fixe, mais l’économie réalisée, elle, dépend de la quantité de solvant réutilisée.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('le coût de l’appareil augmente avec la masse de solvant distillée', 'Le texte donne un coût annuel fixe : seul l’achat évité de solvant neuf augmente avec la masse.'),
-      V('l’économie d’achat est proportionnelle à la masse, alors que le coût de l’appareil est fixe', '2 € par kg réutilisé : 60 € à 30 kg, 1 200 € à 600 kg, à comparer à 300 € par an.'),
-      F('seul l’effet sur l’environnement compte pour choisir, pas le coût', 'Le choix d’un procédé tient compte des impacts économiques autant que de l’environnement et du social.'),
+      F('le coût de l’appareil augmente avec la masse de solvant qu’il distille chaque année', 'Le texte donne un coût annuel fixe : seul l’achat évité de solvant neuf augmente avec la masse.'),
+      V('l’économie d’achat croît avec la masse, alors que le coût de l’appareil est fixe', '2 € par kg réutilisé : 60 € à 30 kg, 1 200 € à 600 kg, à comparer à 300 € par an.'),
+      F('seul l’effet sur l’environnement compte pour choisir, pas le coût de l’appareil', 'Le choix d’un procédé tient compte des impacts économiques autant que de l’environnement et du social.'),
     ] } },
   { id: 'vproc-ana-sale', schema: S, domaine: DOM, titre: 'Un solvant très sali',
     enonce: 'Un fût d’acétone usagée passe de 5 % à 45 % d’eau et de résidus. À ce taux, la distillation ne donne plus un solvant assez pur pour être réutilisé. Le conseil de direction donne la priorité à l’environnement.', q: 'Quelle voie retenir pour ce fût devenu très sali ?', options: [
@@ -30,9 +30,9 @@ export const VPROC_ANA = [
       V('brûler en récupérant la chaleur', 'C’est la meilleure voie restante : la chaleur récupérée remplace un combustible.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('plus un solvant est sali, plus il faut le distiller longtemps pour le récupérer', 'À 45 % d’eau et de résidus, la distillation ne donne plus un solvant assez pur, même en insistant.'),
-      V('la réutilisation devient impossible : parmi les voies restantes, la récupération de chaleur évite le plus d’impacts', 'Brûler avec récupération de chaleur remplace un combustible ; incinérer sans récupération perd cette chaleur.'),
-      F('avec 45 % d’eau, le solvant est dilué et peut aller à l’évier', 'Un solvant dilué reste un déchet dangereux : la dilution ne le rend pas rejetable.'),
+      F('plus un solvant est sali, plus il faut le distiller longtemps pour le récupérer entièrement', 'À 45 % d’eau et de résidus, la distillation ne donne plus un solvant assez pur, même en insistant.'),
+      V('la réutilisation est impossible : des voies restantes, la récupération de chaleur évite le plus d’impacts', 'Brûler avec récupération de chaleur remplace un combustible ; incinérer sans récupération perd cette chaleur.'),
+      F('avec 45 % d’eau, le solvant est dilué et peut donc aller à l’évier sans danger', 'Un solvant dilué reste un déchet dangereux : la dilution ne le rend pas rejetable.'),
     ] } },
 ];
 

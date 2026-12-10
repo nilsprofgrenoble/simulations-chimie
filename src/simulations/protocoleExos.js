@@ -22,7 +22,7 @@ export const PROT_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       F('l’eau réagit avec l’acide chlorhydrique et le neutralise, donc il faut en mettre peu', 'L’eau ne neutralise pas un acide : elle le dilue, et la dilution dégage de la chaleur.'),
       V('l’eau, présente en grande quantité, absorbe la chaleur dégagée et limite l’échauffement local', 'Verser l’acide dans l’eau répartit la chaleur dans un grand volume : pas de zone très chaude, donc peu de projections.'),
-      F('l’ordre n’a pas d’importance : on obtient la même solution, donc le même risque', 'La solution finale est la même, mais pas le risque : verser l’eau sur l’acide concentré provoque un échauffement brutal localisé.'),
+      F('l’ordre n’a pas d’importance : on obtient la même solution, donc le même risque, quelle que soit la façon de mélanger', 'La solution finale est la même, mais pas le risque : verser l’eau sur l’acide concentré provoque un échauffement brutal localisé.'),
     ] } },
   { id: 'prot-ana-secours', schema: S, domaine: DOM, titre: 'Que faire en cas de projection ?',
     enonce: 'Un élève reçoit une éclaboussure d’un liquide irritant sur le poignet, à travers sa manche. Il hésite : essuyer et continuer la manipulation, ou agir tout de suite. La gravité de la lésion augmente avec la durée de contact.', q: 'Quelle est la conduite à tenir ?', options: [
@@ -34,7 +34,7 @@ export const PROT_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       F('le produit est seulement irritant : on peut attendre sans risque', 'Un produit irritant agit tant qu’il est en contact avec la peau : attendre augmente la lésion.'),
       F('une crème protège la peau pendant le rinçage', 'Une crème n’est pas un geste de secours : elle retient le produit sur la peau.'),
-      V('la lésion augmente avec la durée de contact : il faut interrompre le contact au plus vite', 'Retirer le vêtement et rincer abondamment à l’eau élimine le produit et arrête l’action sur la peau.'),
+      V('la lésion augmente avec la durée de contact : il faut agir au plus vite', 'Retirer le vêtement et rincer abondamment à l’eau élimine le produit et arrête l’action sur la peau.'),
     ] } },
 ];
 
@@ -51,8 +51,8 @@ export const PROT_VAL = [
     q2: 'Pourquoi porte-t-on les lunettes même sans pictogramme ?',
     options: [
       V('une éclaboussure est toujours possible, même avec un produit peu dangereux', 'Une goutte peut sauter à tout moment : les lunettes protègent les yeux en permanence.'),
-      F('parce que tous les produits du laboratoire portent un pictogramme', 'Certains produits n’en portent pas : c’est justement le cas ici.'),
-      F('parce que les lunettes sont exigées seulement pendant l’agitation', 'Une projection peut arriver à tout moment, pas seulement pendant l’agitation.'),
+      F('parce que tous les produits du laboratoire portent un pictogramme de danger', 'Certains produits n’en portent pas : c’est justement le cas ici.'),
+      F('parce que les lunettes sont exigées seulement pendant l’agitation du mélange', 'Une projection peut arriver à tout moment, pas seulement pendant l’agitation.'),
     ] }),
   P({ id: 'prot-val-hotte', schema: S, domaine: DOM, niveau: 2, titre: '« Attention » ou « Danger » ?', plausible: true,
     enonce: 'L’étiquette du dichlorométhane porte la mention d’avertissement « Attention » (et non « Danger ») et la mention H351 : « Susceptible de provoquer le cancer ». Un élève affirme : « Même si c’est seulement “Attention”, je manipule mes 20 mL de dichlorométhane sous la hotte. »',
@@ -67,7 +67,7 @@ export const PROT_VAL = [
     options: [
       V('la mention H351 et la volatilité du produit, pas le mot « Attention »', 'La lecture des mentions H prime sur la mention d’avertissement.'),
       F('le mot « Danger », exigé pour travailler sous la hotte', 'Aucune règle ne réserve la hotte aux produits portant « Danger » : on lit les mentions H.'),
-      F('le pictogramme flamme, qui signale un risque d’incendie', 'Le dichlorométhane ne porte pas ce pictogramme : l’élève travaille sous la hotte à cause des vapeurs.'),
+      F('le pictogramme flamme, qui signale un risque d’incendie à proximité', 'Le dichlorométhane ne porte pas ce pictogramme : l’élève travaille sous la hotte à cause des vapeurs.'),
     ] }),
   P({ id: 'prot-val-plaque', schema: S, domaine: DOM, niveau: 2, titre: 'Une plaque sans flamme', plausible: false,
     enonce: 'Un élève pose un flacon de propanone (pictogramme flamme, P210) contre une plaque chauffante allumée. Il dit : « Ce n’est pas un bec : il n’y a pas de flamme, donc il n’y a aucun risque d’incendie. »',

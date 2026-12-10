@@ -30,9 +30,9 @@ export const TGPB_ANA = [
       F('il augmente : la lentille la plus convergente est maintenant tournée vers l’astre', 'La lentille la plus convergente est celle de plus petite distance focale. Placée en objectif, elle donne G = frac(40|800) = 0,05, et non un plus grand grossissement.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('G dépend de la somme des deux distances focales, qui ne change pas', 'G n’est pas une somme mais un rapport. La somme f′_obj + f′_oc est la distance entre les deux lentilles : elle ne change pas, mais ce n’est pas G.'),
-      V('G est le rapport de la distance focale de l’objectif à celle de l’oculaire : échanger les rôles inverse ce rapport', 'L’objectif est au numérateur de G, l’oculaire au dénominateur : échanger les lentilles remplace G par son inverse.'),
-      F('l’objectif sert seulement à recueillir la lumière : sa focale ne compte pas dans G', 'La focale de l’objectif intervient dans G : elle fixe la taille A₁B₁ = f′_obj × θ de l’image intermédiaire que l’oculaire regarde.'),
+      F('G dépend de la somme des deux distances focales, qui ne change pas quand on échange', 'G n’est pas une somme mais un rapport. La somme f′_obj + f′_oc est la distance entre les deux lentilles : elle ne change pas, mais ce n’est pas G.'),
+      V('G est le rapport des deux distances focales (objectif sur oculaire) : échanger les rôles inverse ce rapport', 'L’objectif est au numérateur de G, l’oculaire au dénominateur : échanger les lentilles remplace G par son inverse.'),
+      F('l’objectif sert seulement à recueillir la lumière : sa focale ne compte pas dans la valeur de G', 'La focale de l’objectif intervient dans G : elle fixe la taille A₁B₁ = f′_obj × θ de l’image intermédiaire que l’oculaire regarde.'),
     ] } },
   { id: 'lun-ana-image-intermediaire', domaine: DOM_LUN, titre: 'Un objectif de plus grande focale',
     ...presenter({ schema: { type: 'lunetteTG', montre: { ocu: true, noms: true }, apres: { montre: { ocu: true, noms: true, incl: true, plan: true, image: true, foyers: 1 } } },
@@ -46,7 +46,7 @@ export const TGPB_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('l’image intermédiaire ne dépend que de l’angle θ, pas de l’objectif', 'A₁B₁ = f′_obj × θ : elle dépend aussi de f′_obj, car le plan focal image est plus loin de l’objectif quand f′_obj augmente.'),
-      F('une focale plus grande rapproche l’image de l’objectif, donc elle est plus petite', 'Une focale plus grande éloigne le plan focal image de l’objectif, et l’image qui s’y forme est plus grande.'),
+      F('une focale plus grande rapproche l’image de l’objectif, donc l’image intermédiaire est plus petite', 'Une focale plus grande éloigne le plan focal image de l’objectif, et l’image qui s’y forme est plus grande.'),
       V('A₁B₁ = f′_obj × θ : à θ fixé, l’image est proportionnelle à la distance focale de l’objectif', 'Si f′_obj double, A₁B₁ double : la hauteur de l’image intermédiaire est proportionnelle à f′_obj.'),
     ] } },
   // ── Effet photoélectrique ──
@@ -60,7 +60,7 @@ export const TGPB_ANA = [
       F('la plaque, plus chauffée, libère ses électrons comme dans l’effet photoélectrique', 'L’échauffement ne remplace pas l’effet photoélectrique : celui-ci dépend de l’énergie d’un photon, pas de la puissance lumineuse reçue.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('il suffit que la plaque reçoive assez d’énergie au total pour arracher des électrons', 'C’est l’énergie d’un seul photon qui compte : l’énergie totale reçue ne se cumule pas sur un électron.'),
+      F('il suffit que la plaque reçoive assez d’énergie au total pour arracher des électrons, même avec des photons rouges', 'C’est l’énergie d’un seul photon qui compte : l’énergie totale reçue ne se cumule pas sur un électron.'),
       V('l’énergie hν d’un photon rouge est inférieure à W, et chaque électron n’absorbe qu’un photon', 'Le nombre de photons ne change pas l’énergie que reçoit un électron : sans hν supérieure à W, l’éjection est impossible.'),
       F('l’ultraviolet est plus intense que le rouge, donc il est plus efficace', 'Dans l’énoncé, l’ultraviolet est même très peu intense : seule compte l’énergie de chaque photon, pas l’intensité.'),
     ] } },
@@ -74,9 +74,9 @@ export const TGPB_ANA = [
       F('rien ne change tant que la fréquence est la même', 'Le nombre d’électrons éjectés par seconde est proportionnel au nombre de photons reçus : il double.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('plus d’intensité signifie des photons plus énergétiques', 'L’intensité change le nombre de photons par seconde, pas l’énergie de chacun, qui vaut hν et ne dépend que de la fréquence.'),
-      F('un électron peut absorber plusieurs photons pour gagner plus d’énergie', 'Dans le modèle du cours, un électron absorbe un seul photon : on ne cumule pas les énergies de plusieurs photons.'),
-      V('l’intensité fixe le nombre de photons par seconde ; l’énergie hν de chaque photon ne dépend que de la fréquence', 'Deux fois plus de photons éjectent deux fois plus d’électrons, chacun avec la même énergie cinétique maximale hν − W.'),
+      F('plus d’intensité signifie des photons plus énergétiques, donc des électrons plus rapides', 'L’intensité change le nombre de photons par seconde, pas l’énergie de chacun, qui vaut hν et ne dépend que de la fréquence.'),
+      F('un électron peut absorber plusieurs photons à la fois pour gagner plus d’énergie', 'Dans le modèle du cours, un électron absorbe un seul photon : on ne cumule pas les énergies de plusieurs photons.'),
+      V('l’intensité fixe le nombre de photons, pas l’énergie hν de chacun, qui ne dépend que de la fréquence', 'Deux fois plus de photons éjectent deux fois plus d’électrons, chacun avec la même énergie cinétique maximale hν − W.'),
     ] } },
   { id: 'pho-ana-frequence', domaine: DOM_PHOTONS, titre: 'De la lumière bleue à la lumière violette',
     ...presenter({ schema: { type: 'photoTG' },
@@ -130,8 +130,8 @@ export const TGPB_ANA = [
       F('C augmente ; q ne change pas car la tension est la même', 'La charge n’est pas fixée par la tension seule : q = C × u, et C a augmenté.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la charge ne dépend que de la tension appliquée, pas du capteur', 'Pour une même tension, un condensateur de capacité plus grande stocke plus de charge : q = C × u fait intervenir C.'),
-      V('plus de liquide entre les électrodes augmente C, et q = C × u suit C à tension fixée', 'La mesure de C permet de remonter à la hauteur de liquide : c’est le principe du capteur capacitif.'),
+      F('la charge ne dépend que de la tension appliquée, pas des caractéristiques du capteur', 'Pour une même tension, un condensateur de capacité plus grande stocke plus de charge : q = C × u fait intervenir C.'),
+      V('plus de liquide entre les électrodes augmente C, donc q = C × u augmente', 'La mesure de C permet de remonter à la hauteur de liquide : c’est le principe du capteur capacitif.'),
       F('le liquide devient conducteur et court-circuite les électrodes', 'Un liquide conducteur laisserait passer un courant permanent entre les électrodes : ce n’est pas le fonctionnement d’un condensateur, ici le liquide est isolant.'),
     ] } },
   { id: 'rc-ana-capteur-tau', domaine: DOM_RC, titre: 'Un capteur d’humidité dans un circuit RC',
@@ -172,7 +172,7 @@ export const TGPB_ANA = [
       F('la pression est plus faible dans B ; les molécules y sont plus agitées', 'Plus d’agitation signifie plus de chocs sur les parois, donc une pression plus grande.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la pression ne dépend que du nombre de molécules et du volume, identiques dans A et B', 'À n et V fixés, la température intervient aussi : P × V = n × R × T.'),
+      F('la pression ne dépend que du nombre de molécules et du volume, identiques dans A et B : P est la même', 'À n et V fixés, la température intervient aussi : P × V = n × R × T.'),
       V('à n et V fixés, P est proportionnelle à T : plus d’agitation, plus de chocs sur les parois', 'La température mesure l’agitation des molécules : plus elles sont agitées, plus la pression est grande.'),
       F('plus les molécules vont vite, moins elles frappent les parois', 'Des molécules plus rapides frappent les parois plus souvent et plus fort : la pression augmente.'),
     ] } },
@@ -187,8 +187,8 @@ export const TGPB_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('le modèle néglige le volume des molécules et leurs interactions, qui comptent à haute pression', 'À très haute pression, les molécules sont très proches : leur volume propre et leurs interactions ne sont plus négligeables.'),
-      F('la température augmente forcément pendant la compression', 'La compression est supposée à température constante : la limite du modèle est ailleurs, dans le volume propre des molécules.'),
-      F('la quantité de matière diminue pendant la compression', 'Dans un piston fermé, la quantité de matière reste constante : ce n’est pas la cause.'),
+      F('la température augmente forcément pendant la compression, donc P × V ne reste pas constant', 'La compression est supposée à température constante : la limite du modèle est ailleurs, dans le volume propre des molécules.'),
+      F('la quantité de matière diminue pendant la compression, donc P × V ne reste pas constant', 'Dans un piston fermé, la quantité de matière reste constante : ce n’est pas la cause.'),
     ] } },
   // ── Premier principe ──
   { id: 'pp1-ana-contributions', domaine: DOM_PP1, titre: 'Un glaçon qui fond à 0 °C',
@@ -215,7 +215,7 @@ export const TGPB_ANA = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       V('un gaz parfait n’a pas d’interactions entre molécules : seule l’agitation compte', 'Le modèle du gaz parfait néglige les interactions : U est la somme des énergies cinétiques microscopiques.'),
-      F('en chauffant à volume constant, les molécules se rapprochent et interagissent', 'À volume constant, la distance moyenne ne change pas ; et le modèle néglige de toute façon les interactions.'),
+      F('en chauffant à volume constant, les molécules se rapprochent et interagissent davantage', 'À volume constant, la distance moyenne ne change pas ; et le modèle néglige de toute façon les interactions.'),
       F('le travail est nul, donc l’énergie interne ne change pas', 'ΔU = W + Q = Q : le transfert thermique reçu fait augmenter U même si W = 0.'),
     ] } },
   // ── Modes de transfert thermique ──
@@ -230,7 +230,7 @@ export const TGPB_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       V('le transfert se fait par conduction, de proche en proche, et le bois conduit mal', 'La conduction est le transfert de proche en proche dans un solide, sans déplacement de matière ; elle dépend du matériau.'),
       F('le transfert se fait par convection : l’air chaud monte vers la poignée', 'La convection suppose un déplacement de fluide : dans une poignée solide, la matière ne se déplace pas.'),
-      F('le transfert se fait par rayonnement du feu, qui ne dépend pas du matériau', 'La poignée, éloignée du feu, en reçoit peu : l’échauffement vient de la conduction depuis le fond de la casserole.'),
+      F('le transfert se fait par rayonnement du feu, qui ne dépend pas du matériau de la poignée', 'La poignée, éloignée du feu, en reçoit peu : l’échauffement vient de la conduction depuis le fond de la casserole.'),
     ] } },
   { id: 'tht-ana-thermos', domaine: DOM_TRANSFERTS, titre: 'Une bouteille isolante sans vide',
     ...presenter({
@@ -260,7 +260,7 @@ export const TGPB_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       V('plus de puissance absorbée impose, à l’équilibre, plus de puissance émise : T augmente', 'À l’équilibre, σ T⁴ est égale à la puissance absorbée par m² : si celle-ci augmente, T augmente.'),
       F('l’albédo ne modifie que la puissance émise, pas celle qui est absorbée', 'L’albédo est la fraction réfléchie : il règle la puissance absorbée, proportionnelle à (1 − A).'),
-      F('une Terre plus sombre garde la même température, car l’équilibre est automatique', 'L’équilibre existe, mais il s’établit à une température plus élevée quand la puissance absorbée augmente.'),
+      F('une Terre plus sombre garde la même température, car l’équilibre est automatique, quel que soit l’albédo', 'L’équilibre existe, mais il s’établit à une température plus élevée quand la puissance absorbée augmente.'),
     ] } },
   { id: 'ter-ana-serre', domaine: DOM_TRANSFERTS, titre: 'Plus de gaz à effet de serre',
     ...presenter({ schema: { type: 'terreTG', serre: true },
@@ -298,9 +298,9 @@ export const TGPB_ANA = [
       F('un bleu de longueur d’onde 450 nm', 'Son énergie vaut environ 2,76 eV, supérieure au seuil : ces photons sont absorbés (l’excédent est perdu en chaleur).'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('les photons de plus grande longueur d’onde sont les plus énergétiques', 'C’est l’inverse : E = frac(h × c|λ) diminue quand λ augmente.'),
+      F('les photons de plus grande longueur d’onde sont les plus énergétiques, donc absorbés', 'C’est l’inverse : E = frac(h × c|λ) diminue quand λ augmente.'),
       F('le silicium n’absorbe que la lumière visible', 'Le critère est l’énergie d’un photon comparée au seuil, pas le domaine visible : le silicium absorbe aussi l’infrarouge proche, jusqu’à environ 1100 nm.'),
-      V('l’énergie d’un photon de 1400 nm est inférieure au seuil de 1,12 eV : il n’est pas absorbé', 'Un photon est absorbé seulement si son énergie atteint le seuil ; un grand nombre de photons trop peu énergétiques ne change rien.'),
+      V('un photon de 1400 nm a une énergie inférieure au seuil de 1,12 eV : il n’est pas absorbé', 'Un photon est absorbé seulement si son énergie atteint le seuil ; un grand nombre de photons trop peu énergétiques ne change rien.'),
     ] } },
   { id: 'cel-ana-exces', domaine: DOM_PHOTONS, titre: 'Photon bleu ou photon rouge : lequel chauffe le plus la cellule ?',
     ...presenter({ contexte: 'Une cellule en silicium (énergie seuil 1,12 eV) absorbe un photon bleu d’énergie 2,8 eV. On change la lumière : elle absorbe ensuite un photon rouge d’énergie 1,8 eV. Chaque photon absorbé libère un seul électron, qui emporte l’énergie du seuil.' }),
@@ -350,9 +350,9 @@ export const TGPB_ANA = [
       F('confondues : la droite ne dépend pas du métal', 'W intervient dans E_c,max = hν − W : la droite est décalée vers les grandes fréquences quand W augmente.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('la pente vaut W, elle dépend donc du métal', 'La droite E_c,max = hν − W a pour pente h, constante universelle, et pour valeur à l’origine −W : le métal agit sur la position de la droite, pas sur sa pente.'),
-      F('les deux droites sont confondues, car la lumière est la même', 'La lumière est la même, mais le métal change W : à même fréquence, E_c,max diffère.'),
-      V('E_c,max = hν − W : même pente h pour tous les métaux, et W ne fait que décaler la droite', 'Une droite d’équation hν − W : pente h (identique), seule la valeur de W change d’un métal à l’autre.'),
+      F('la pente vaut W, elle dépend donc du métal étudié', 'La droite E_c,max = hν − W a pour pente h, constante universelle, et pour valeur à l’origine −W : le métal agit sur la position de la droite, pas sur sa pente.'),
+      F('les deux droites sont confondues, car la lumière utilisée est la même', 'La lumière est la même, mais le métal change W : à même fréquence, E_c,max diffère.'),
+      V('E_c,max = hν − W : même pente h pour tous les métaux, seul W décale la droite', 'Une droite d’équation hν − W : pente h (identique), seule la valeur de W change d’un métal à l’autre.'),
     ] } },
 ];
 
@@ -539,7 +539,7 @@ export const TGPB_VAL = [
     reperes: [['Constante utile', 'h × c ≈ 1 240 eV·nm'], ['Électronvolt', '1 eV = 1,60×10⁻¹⁹ J']],
     estimation: { q: 'Une lumière de 400 nm (des photons d’environ 3 eV) éclaire du sodium (W = 2,3 eV). Quel ordre de grandeur attend-on pour l’énergie cinétique maximale des électrons éjectés ?', aide: 'Comparez l’énergie d’un photon à celle qu’il faut dépenser pour arracher l’électron.', conclusion: 'Le résultat annoncé (0,8 eV) correspond à l’ordre de grandeur attendu : il est plausible.', options: [
       F('environ 3 eV : toute l’énergie du photon', 'Une partie de l’énergie du photon sert à arracher l’électron au métal : il n’en reste pas la totalité.'),
-      V('moins de 1 eV : ce qui reste de l’énergie du photon une fois W dépensé', 'Le photon (environ 3 eV) dépense 2,3 eV pour extraire l’électron : il reste moins de 1 eV.'),
+      V('moins de 1 eV : ce qui reste de l’énergie du photon après W', 'Le photon (environ 3 eV) dépense 2,3 eV pour extraire l’électron : il reste moins de 1 eV.'),
       F('environ 5 eV : l’énergie du photon augmentée de W', 'L’électron ne peut pas repartir avec plus d’énergie que n’en apporte le photon.'),
     ] },
     ver: 'Le photon a une énergie hν ≈ frac(1240|400) = 3,1 eV, supérieure à W = 2,3 eV : des électrons sont éjectés, avec E_c,max = 3,1 − 2,3 = 0,8 eV. L’annonce est cohérente.',
@@ -613,7 +613,7 @@ export const TGPB_VAL = [
     ...presenter({ contexte: 'Un élève affirme : « 1,0 kg d’eau liquide à 0 °C et 1,0 kg de glace à 0 °C ont la même énergie interne, car la température est la même ».' }),
     reperes: [['Fusion de la glace', 'environ 334 kJ pour 1,0 kg, à température constante'], ['Température', 'liée à l’agitation des molécules']],
     estimation: { q: 'Quelle énergie faut-il fournir à 1,0 kg de glace à 0 °C pour obtenir 1,0 kg d’eau liquide à 0 °C ?', aide: 'Un glaçon qui fond absorbe de l’énergie sans que sa température change.', conclusion: 'L’énergie à fournir (environ 334 kJ) n’est pas nulle : les deux états n’ont pas la même énergie interne, l’affirmation n’est pas plausible.', options: [
-      F('aucune : la température ne change pas, donc rien à fournir', 'La fusion demande de l’énergie, même sans variation de température : elle sert à modifier les interactions.'),
+      F('aucune : la température ne change pas, donc il n’y a rien à fournir', 'La fusion demande de l’énergie, même sans variation de température : elle sert à modifier les interactions.'),
       V('de l’ordre de 300 kJ : la fusion consomme de l’énergie à température constante', 'La fusion de 1,0 kg de glace absorbe environ 334 kJ : l’eau liquide à 0 °C a plus d’énergie interne que la glace.'),
       F('environ 4 kJ, de quoi échauffer l’eau de 1 K', 'Échauffer 1 kg d’eau de 1 K demande environ 4 kJ, mais ici la température ne change pas : l’énergie sert à la fusion.'),
     ] },
@@ -658,9 +658,9 @@ export const TGPB_VAL = [
     ...presenter({ contexte: 'Pour Mars sans atmosphère (S₀ = 586 W·m⁻², albédo A = 0,25), un élève calcule :', suite: '« P_abs = frac((1 − 0,25) × 586|4) ≈ 110 W·m⁻² ; T = ⁴√[frac(110|5,67×10⁻⁸)] ≈ 210 K ».' }),
     reperes: [['Atmosphère de Mars', 'très ténue : effet de serre faible'], ['Terre sans atmosphère', 'environ 255 K']],
     estimation: { q: 'Quelle température d’équilibre attend-on pour Mars sans atmosphère ?', aide: 'Mars reçoit moins de puissance du Soleil que la Terre : elle est plus froide que la Terre sans atmosphère.', conclusion: 'Le résultat annoncé (210 K) correspond à l’ordre de grandeur attendu : il est plausible.', options: [
-      F('environ 300 K, plus chaude que la Terre', 'Mars reçoit moins de puissance que la Terre : elle ne peut pas être plus chaude.'),
+      F('environ 300 K, plus chaude que la Terre sans atmosphère', 'Mars reçoit moins de puissance que la Terre : elle ne peut pas être plus chaude.'),
       V('de l’ordre de 200 K, plus froide que la Terre sans atmosphère', 'La puissance absorbée est plus faible (environ 110 W·m⁻² contre 240 pour la Terre) : T est plus basse, autour de 210 K.'),
-      F('environ 20 K, presque le zéro absolu', 'Une puissance absorbée de plus de 100 W·m⁻² impose une température bien plus élevée : σ T⁴ doit l’égaler.'),
+      F('environ 20 K, presque le zéro absolu, car Mars est très loin du Soleil', 'Une puissance absorbée de plus de 100 W·m⁻² impose une température bien plus élevée : σ T⁴ doit l’égaler.'),
     ] },
     ver: 'P_abs = frac(0,75 × 586|4) ≈ 110 W·m⁻² ; T⁴ = frac(110|5,67×10⁻⁸) ≈ 1,9×10⁹ K⁴, d’où T ≈ 210 K. Ce résultat est proche de la température observée, ce qui est cohérent : l’atmosphère de Mars est trop ténue pour produire un effet de serre notable.',
     q2: 'Quel raisonnement est correct ?',
