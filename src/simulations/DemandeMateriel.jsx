@@ -34,7 +34,9 @@ function ListeLignes({ titre, aide, lignes, set, colonnes, vide, lecture }) {
       {lignes.map((l, i) => (
         <div key={i} data-ligne={titre} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: 6, alignItems: 'start', paddingBottom: 8, borderBottom: i < lignes.length - 1 ? `1px dashed ${KIT.bord}` : 'none' }}>
           <div style={{ display: 'grid', gap: 6, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))' }}>
-            {colonnes.map(([cle, lib]) => <input key={cle} aria-label={`${lib}, ligne ${i + 1}`} placeholder={lib} value={l[cle] || ''} maxLength={cle === 'nom' ? 120 : 60} onChange={e => maj(i, cle, e.target.value)} style={{ ...champ, width: '100%' }} />)}
+            {colonnes.map(([cle, lib, exemple]) => (
+              <label key={cle} style={{ display: 'grid', gap: 2, fontSize: 12.5, fontWeight: 700, color: GRIS }}>{lib}
+                <input aria-label={`${lib}, ligne ${i + 1}`} placeholder={exemple || ''} value={l[cle] || ''} maxLength={cle === 'nom' ? 120 : 60} onChange={e => maj(i, cle, e.target.value)} style={{ ...champ, width: '100%', fontWeight: 400, color: KIT.txt }} /></label>))}
           </div>
           <button type="button" aria-label={`Retirer la ligne ${i + 1}`} onClick={() => set(lignes.filter((_, k) => k !== i))} style={{ ...styleBouton(false), padding: '9px 10px', display: 'grid', placeItems: 'center' }}><Pic n="trash" t={16} /></button>
         </div>))}
@@ -74,9 +76,9 @@ export function FormDemande({ d, setD, dateDemande, onEnregistrer, onAnnuler, oc
           <textarea value={d.objectifs} maxLength={1000} onChange={e => set('objectifs')(e.target.value)} rows={2} style={{ ...champ, fontWeight: 400, resize: 'vertical' }} /></label>
       </div>
       <ListeLignes titre="Matériel et verrerie" aide="Précise les volumes et la quantité souhaitée. Exemple&nbsp;: pipette 20 mL (×3), spatule métallique (×1)."
-        lignes={verrerie} set={set('verrerie')} colonnes={[['nom', 'Article'], ['volume', 'Volume'], ['quantite', 'Quantité']]} vide={{ nom: '', volume: '', quantite: '' }} />
+        lignes={verrerie} set={set('verrerie')} colonnes={[['nom', 'Matériel', 'ex. : pipette jaugée'], ['volume', 'Volume ou taille', 'ex. : 20 mL'], ['quantite', 'Nombre', 'ex. : 3']]} vide={{ nom: '', volume: '', quantite: '' }} />
       <ListeLignes titre="Solutions et solides demandés" aide="Précise les quantités et, pour une solution, la concentration. Exemple&nbsp;: solution d’hydroxyde de sodium à C = 0,1 mol·L⁻¹, environ 500 mL."
-        lignes={solutions} set={set('solutions')} colonnes={[['nom', 'Produit'], ['conc', 'Concentration'], ['quantite', 'Quantité']]} vide={{ nom: '', conc: '', quantite: '' }} />
+        lignes={solutions} set={set('solutions')} colonnes={[['nom', 'Produit', 'ex. : hydroxyde de sodium'], ['conc', 'Concentration', 'ex. : 0,1 mol/L'], ['quantite', 'Quantité', 'ex. : 500 mL']]} vide={{ nom: '', conc: '', quantite: '' }} />
       <div style={{ ...carte, display: 'grid', gap: 8 }}>
         <b style={{ fontSize: 15, color: '#0c1a2e' }}>Schéma descriptif de la manipulation <span style={{ fontWeight: 500, color: GRIS }}>(imprimé au dos de la fiche)</span></b>
         {d.dessin
