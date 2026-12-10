@@ -1,8 +1,9 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, ORANGE_GUIDE, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./ajoutsDosesModele";
+import { ExportAjouts } from "./AjoutsDosesExport";
 import { SceneCourbeE, SceneDroite, SceneBarres, SceneEtalonnage } from "./AjoutsDosesScenes";
 import { SvgProtocole, Relation } from "./AjoutsDosesProtocole";
 import MesDonneesAjouts from "./AjoutsDosesMesDonnees";
@@ -62,6 +63,7 @@ export function SimulationAjoutsDoses() {
   const [hydro, setHydro] = useState(false), [bruit, setBruit] = useState(0.1), [graine, setGraine] = useState(5);
   const [Sutil, setSutil] = useState(M.S_DEF), [k, setK] = useState(1), [cleAjout, setCleAjout] = useState(0);
   const [vue, setVue] = useState('serie'), [vueG, setVueG] = useState('auto');
+  const refDroiteEx = useRef(null);
   // mes données
     const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
 
@@ -299,11 +301,12 @@ export function SimulationAjoutsDoses() {
               </div>
               <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6 }}>{AIDE[vg]}</div>
               {vg === 'E' && <div><SceneCourbeE vets={VETS_EX} Es={serie.Es} n={k}/></div>}
-              {vg === 'droite' && <><div><SceneDroite an={anEx}/></div>
+              {vg === 'droite' && <><div ref={refDroiteEx}><SceneDroite an={anEx}/></div>
                 <div data-equation-droite style={{ fontSize: 15.5, color: KIT.txt, lineHeight: 1.6, marginTop: 6, background: '#f0fdf4', border: '1.5px solid #86efac', borderRadius: 8, padding: '6px 10px' }}>
                   Équation de la droite : <strong style={{ whiteSpace: 'nowrap' }}>y = {nbs(anEx.a, 4)}·x + {nbs(anEx.b, 4)}</strong>
                   <span style={{ display: 'block', fontSize: 13.5, color: KIT.txt2 }}>Pente a = {nbs(anEx.a, 4)}{NB}mL/µg · ordonnée à l’origine b = {nbs(anEx.b, 4)}{NB}mL · r² = {nb(anEx.r2, 5)}</span>
-                </div></>}
+                </div>
+                <ExportAjouts an={anEx} nom="exploration (données simulées)" refGraphe={refDroiteEx}/></>}
               {vg === 'etal' && <div><SceneEtalonnage montreDecade={false} montreVrai echantillon={{ E: serie.Es[0], lu: 10 ** ((serie.Es[0] - M.K_DEF) / M.S_DEF), vrai: M.cLibre({ C0: serie.C0 }) }}/></div>}
               {vg === 'comparer' && <div><SceneBarres teneur={teneur} ppmEtal={ppmEt} ppmAjouts={ppmAj}/></div>}
             </div>;
