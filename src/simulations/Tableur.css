@@ -356,3 +356,29 @@ summary.tb-ge-sous { cursor: pointer; list-style: revert; padding: 2px 0; }
 .tb-ge-deux button { padding: 9px 4px; }
 .tb-ge-modele .gr-resultat { border: 0; padding: 0; background: none; }
 .tb-ge-sousligne .gr-in { box-sizing: border-box; }
+
+/* Encart « Où se cache mon incertitude ? » (onglet Modéliser, droite d'étalonnage) */
+.tb-inc { border: 1.5px solid #fdba74; border-radius: 12px; background: #fff7ed; padding: 8px 10px; }
+.tb-inc > summary { font-size: 14.5px; color: #9a3412; }
+.tb-inc-corps { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; font-weight: 400; }
+.tb-inc-intro { margin: 0; }
+.tb-inc-champ { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.tb-inc-court .gr-in { width: 7em; }
+.tb-inc-radios { border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+.tb-inc-radios legend { font-weight: 700; padding: 0 0 2px; }
+.tb-inc-radios label { display: flex; gap: 6px; align-items: baseline; }
+.tb-inc-plus { border-top: 1px dashed #fdba74; padding-top: 6px; }
+.tb-inc-plus > summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: #334155; }
+.tb-inc-grille { display: grid; gap: 8px; margin-top: 6px; }
+.tb-inc-grille label { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.tb-inc-deux { grid-template-columns: 1fr 1fr; }
+.tb-inc-res { display: flex; flex-direction: column; gap: 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; }
+.tb-inc-titre { font-size: 14.5px; font-weight: 700; color: #0f172a; margin-top: 2px; }
+.tb-inc-valeur { font-size: 19px; color: #9a3412; }
+.tb-inc-phrase { margin: 0; font-size: 13.5px; }
+.tb-inc-etsi { font-size: 13.5px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 6px 8px; }
+.tb-inc-verdict { margin: 0; padding: 6px 8px; border-radius: 8px; font-size: 13.5px; font-weight: 700; }
+.tb-inc-hyp { margin: 4px 0 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.tb-inc-grille > label { min-width: 0; }
+.tb-inc-grille .gr-in, .tb-inc-grille .gr-select { width: 100%; box-sizing: border-box; min-width: 0; }
+@media (max-width: 560px) { .tb-inc-deux { grid-template-columns: 1fr; } }

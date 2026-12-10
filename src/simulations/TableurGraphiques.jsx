@@ -14,6 +14,7 @@ import { ecrire, ecrireAvecIncertitude, lireNombre } from './grapheurModele';
 import { FONCTIONS_COLONNE } from './grapheurCalculs';
 import { analyserModele } from './modeleLibre';
 import { construireTangentes, indexProche, ecartPenteB } from '../methodeTangentes.js';
+import { EncartIncertitude } from './TableurIncertitude';
 import { Pic } from '../Pictos';
 import { axeSansUnite } from '../relectureScientifique';
 
@@ -469,6 +470,7 @@ export function EditeurGraphique({ g, calc, colonnes, maj, choix, setChoix, born
                   <Residus s={sr.s} r={sr.s.x.map((xx, i) => sr.s.y[i] - t.m.f(xx))} dedans={t.pl.dedans} sr={t.m.sr} cx={sr.cx} cy={sr.cy} logx={!!g.logx}/>
                   <HypothesesModele id={t.id} s={t.pl.sous} m={t.m} plage={{ ...t.pl, total: sr.s.x.length }}/>
                 </details>
+                {t.id === 'affine' && <EncartIncertitude g={g} t={t} sous={t.pl.sous} cx={sr.cx} cy={sr.cy} cle={cible} maj={maj}/>}
               </> : <p className="gr-avert">{t.erreur || 'Pas assez de points dans cette plage pour ce modèle.'}</p>}
             </section>
           </div>; })}
