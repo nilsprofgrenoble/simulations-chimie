@@ -30,6 +30,7 @@ import { COURS } from "../grapheurClasse";
 
 // La fiche d'un devoir de TP (documents, élèves, travaux, groupes) vient de l'ancienne page « Ma classe » : elle est chargée à la demande
 const FicheDevoirTP = lazy(() => import("./MaClasse").then(m => ({ default: m.FicheDevoir })));
+const ProjetsProf = lazy(() => import("./CahierProjet").then(m => ({ default: m.ProjetsProf })));
 
 const ROSE = ACCENT;   // une seule couleur d'action sur tout le site (voir ../theme.js)
 const DETAILS = ['exos', 'defis', 'sims'];
@@ -486,6 +487,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const ongletsListe = [
     { id: 'synthese', label: 'Accueil', icone: 'home' },
     { id: 'devoirs', label: 'Donner du travail', icone: 'pin' },
+    { id: 'projets', label: 'Projets', icone: 'book' },
     { id: 'eleves', label: `Élèves (${eleves.length})`, icone: 'users' },
     { id: 'stats', label: 'Statistiques', icone: 'chartup' },
     { id: 'reglages', label: 'Réglages', icone: 'gear' },
@@ -630,6 +632,7 @@ export function SimulationSuiviProf({ naviguer }) {
                 <button type="button" onClick={() => ouvrir('direct')} data-lancer-direct className="sp-filtre">Question en direct</button>
                 </div>} />
             </>)}
+          {onglet === 'projets' && <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><ProjetsProf key={classe.id} classe={classe} eleves={eleves} naviguer={naviguer} /></Suspense>}
           {onglet === 'reprendre' && <AReprendreProf eleves={eleves} lignes={lignes} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
           {onglet === 'eleves' && <ElevesProf onApercu={setApercu} classe={classe} eleves={eleves} lignes={lignes} aVerifier={aVerifier} exos={exos} defis={defis} etq={etq} proprio={proprio} onReinitialiser={reinitialiser} onSupprimer={supprimerEleve} />}
 
