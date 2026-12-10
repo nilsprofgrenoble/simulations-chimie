@@ -2723,6 +2723,27 @@ function genChmCalcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Pont diviseur : Us = E × frac(R|R + Rf), tension aux bornes du capteur.', 'Sans saturation : A × Us max ≤ 5 V, donc A max = frac(5|Us max).', 'Résolution = frac(q|s), avec s = sensibilité moyenne de l’ensemble capteur et conditionneur.'] };
 }
+// Sim 419 (1STL PCM) : pH = −log[H₃O⁺], [H₃O⁺] = 10^(−pH), [HO⁻] = Ke / [H₃O⁺]
+function genAb1Calcul() {
+  const m = tire([1.5, 2.0, 3.0, 4.0, 6.0, 8.0]), n = tire([2, 3, 4, 5]), h = m * 10 ** -n, pH = -Math.log10(h);
+  const p2 = tire([2.6, 3.4, 4.2, 5.8, 9.3, 10.7, 11.6]), h2 = 10 ** -p2, oh2 = 1e-14 / h2;
+  const sc = v => { const e = Math.floor(Math.log10(v)), mm = v / 10 ** e; return <>{FM.nbf(mm, 1)} × 10<sup>{e}</sup></>; };
+  const intro = <>Solutions aqueuses à 25{NB}°C, où Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10<sup>−14</sup>.</>;
+  const q1 = { id: 'a0', type: 'num', q: <>Une solution contient [H₃O⁺] = {sc(h)}{NB}mol/L. Quel est son <b>pH</b> ?</>, unite: '', vrai: pH, tolRel: 0.02, csMin: 2,
+    aide: <>pH = −log [H₃O⁺], avec [H₃O⁺] en mol/L.</>,
+    pieges: [[-pH, 'Attention au signe : pH = −log [H₃O⁺].'], [n, 'Le pH n’est égal à l’exposant que si le nombre devant la puissance de 10 vaut 1.']],
+    expl: <>pH = −log ({sc(h)}) = <b>{FM.nbf(pH, 1)}</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Une autre solution a un pH de {FM.nbf(p2, 1)}. Quelle est sa concentration <b>[H₃O⁺]</b>, en mol/L ?</>, unite: 'mol/L', vrai: h2, tolRel: 0.06, csMin: 2,
+    aide: <>[H₃O⁺] = 10<sup>−pH</sup>.</>,
+    pieges: [[10 ** p2, 'Il manque le signe moins dans l’exposant.'], [oh2, 'C’est [HO⁻] : la question porte sur [H₃O⁺].']],
+    expl: <>[H₃O⁺] = 10<sup>−{FM.nbf(p2, 1)}</sup> = <b>{sc(h2)}{NB}mol/L</b>.</> };
+  const q3 = { id: 'a2', type: 'num', q: <>Dans cette même solution de pH {FM.nbf(p2, 1)}, quelle est la concentration <b>[HO⁻]</b>, en mol/L ?</>, unite: 'mol/L', vrai: oh2, tolRel: 0.06, csMin: 2,
+    aide: <>[HO⁻] = <Frac haut={<>Ke</>} bas={<>[H₃O⁺]</>} />.</>,
+    pieges: [[h2, 'C’est [H₃O⁺] : utilisez Ke pour trouver [HO⁻].'], [1e-14 * h2, 'On divise Ke par [H₃O⁺], on ne multiplie pas.']],
+    expl: <>[HO⁻] = <Frac haut={<>1,0 × 10<sup>−14</sup></>} bas={<>{sc(h2)}</>} /> = <b>{sc(oh2)}{NB}mol/L</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
+}
 // Sim 416 (1STL) : persistance rétinienne : durée entre deux images, fréquence minimale pour une animation fluide, nombre d'images affichées
 function genOeil1Calcul() {
   const f = tire([8, 10, 12, 15, 24, 25, 30]), tau = 50, duree = tire([5, 10, 20, 30]);
@@ -8944,6 +8965,7 @@ const FAMILLES_BRUTES = [
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
+  { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
   { id: 'lent1-calcul', groupe: 'Formules', titre: 'Lentille mince : position, grandissement et focale par Bessel (première STL)', gen: genLent1Calcul, domaine: 'Lentille mince et focométrie' },

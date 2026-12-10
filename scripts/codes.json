@@ -3987,5 +3987,15 @@
  "77:plausible:lent1-val-projecteur": "VAL975",
  "77:plausible:lent1-val-virtuelle": "VAL976",
  "77:plausible:lent1-val-typea": "VAL977",
- "36:lent1-calcul": "REA346"
+ "36:lent1-calcul": "REA346",
+ "34:ab1-sapp-ph.0": "SAPP979",
+ "34:ab1-sapp-ph.1": "SAPP980",
+ "37:prevoir:ab1-ana-dilution": "ANA1689",
+ "37:prevoir:ab1-ana-force": "ANA1690",
+ "37:prevoir:ab1-ana-predominance": "ANA1691",
+ "37:prevoir:ab1-ana-tampon": "ANA1692",
+ "77:plausible:ab1-val-signe": "VAL978",
+ "77:plausible:ab1-val-eau": "VAL979",
+ "77:plausible:ab1-val-dilution-base": "VAL980",
+ "36:ab1-calcul": "REA347"
 }
