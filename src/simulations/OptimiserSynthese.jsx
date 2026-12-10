@@ -156,7 +156,7 @@ function etapesGuide() {
   return [
     { titre: "La mission", texte: <>La réaction d'estérification est <strong>lente</strong> et <strong>limitée par l'équilibre</strong> : à 40 °C, sans artifice, elle ne donne jamais plus de {fmt(g.xeq * 100, 0)} % d'ester en un temps raisonnable. Le service production veut mieux. </>,
       tache: { type: 'qcm', q: 'Que cherche-t-on à améliorer en priorité pour une synthèse industrielle ?', consigne: 'Choisissez la réponse la plus complète.',
-        options: ['La vitesse de la réaction uniquement', 'Le rendement de la synthèse uniquement', 'À la fois la vitesse, le rendement, le coût et l\'impact environnemental'],
+        options: ['La vitesse de la réaction uniquement, pour gagner du temps', 'Le rendement de la synthèse uniquement, pour limiter les pertes', 'Vitesse, rendement, coût et impact environnemental à la fois'],
         bonne: 2, indice: 'La chimie industrielle n\'a jamais un seul objectif : le meilleur protocole est un compromis (rendement, durée, coût, environnement).',
         expl: <>Fabriquer <em>vite</em>, <em>beaucoup</em>, <em>proprement</em> et <em>pas cher</em> : ces quatre objectifs ne s'obtiennent pas toujours avec les mêmes réglages. C'est tout l'enjeu du chapitre.</> } },
 
@@ -183,14 +183,14 @@ function etapesGuide() {
 
     { titre: "Pourquoi ça marche : les chocs efficaces", texte: <>À l'échelle microscopique, une transformation résulte de <strong>chocs efficaces</strong> entre réactifs : suffisamment énergétiques et bien orientés. Chauffer augmente l'agitation, donc l'énergie des chocs. Passez à l'écran Exploration pour voir la vue microscopique.</>,
       tache: { type: 'qcm', q: 'Pourquoi une élévation de température accélère-t-elle la réaction ?',
-        options: ['Les molécules deviennent plus nombreuses', 'Les chocs entre réactifs sont plus fréquents ET plus énergétiques', 'La constante d\'équilibre augmente beaucoup'],
+        options: ['Les molécules deviennent plus nombreuses dans le mélange', 'Les chocs entre réactifs sont plus fréquents ET plus énergétiques', 'La constante d\'équilibre augmente beaucoup, quelle que soit la réaction'],
         bonne: 1, indice: 'La température est une mesure de l\'agitation thermique : que devient le mouvement des entités ?',
         expl: <>Plus chaud = plus d'agitation = plus de chocs par seconde, et surtout des chocs qui dépassent plus souvent l'énergie d'activation. Attention : la température peut aussi déplacer l'équilibre, mais ici l'estérification est traitée athermique.</> } },
 
     { titre: "Facteur cinétique n° 2 : la concentration",
       texte: <>Deuxième levier : la <strong>concentration</strong> des réactifs. Plus les entités sont proches les unes des autres, plus les rencontres sont fréquentes.</>,
       tache: { type: 'qcm', q: 'On dilue le mélange réactionnel avec du solvant. Que devient la vitesse de réaction ?',
-        options: ['Elle augmente : il y a plus de liquide', 'Elle diminue : les entités réactives sont moins nombreuses par litre, les chocs se raréfient', 'Elle ne change pas : la quantité de matière est la même'],
+        options: ['Elle augmente : il y a plus de solvant pour que les entités circulent', 'Elle diminue : moins d\'entités réactives par litre, donc moins de chocs', 'Elle ne change pas : la quantité de matière totale reste la même'],
         bonne: 1, indice: 'La vitesse dépend du nombre de rencontres par unité de temps et de volume.',
         expl: <>Diluer écarte les réactifs : moins de chocs par litre et par seconde, réaction plus lente. À l'inverse, travailler concentré accélère (et diminue la quantité de solvant à traiter : bon point pour la chimie verte).</> } },
 
@@ -204,19 +204,19 @@ function etapesGuide() {
     { titre: "Catalyse homogène ou hétérogène", retenirTitre: 'À RETENIR : LES TROIS LEVIERS DE VITESSE', retenir: <FicheLeviers/>,
       texte: <>Le catalyseur peut être dans la même phase que les réactifs (catalyse <strong>homogène</strong>, ici l'acide dissous) ou dans une phase différente (catalyse <strong>hétérogène</strong>, par exemple une résine solide). </>,
       tache: { type: 'qcm', q: 'Un solide catalytique est plongé dans la solution réactionnelle. De quel type de catalyse s\'agit-il ?',
-        options: ['Homogène : tout est mélangé dans le même récipient', 'Hétérogène : le catalyseur solide et les réactifs liquides sont dans des phases différentes', 'Ce n\'est pas une catalyse : un solide ne peut pas catalyser'],
+        options: ['Homogène : tout est mélangé dans un même récipient, donc en une seule phase', 'Hétérogène : catalyseur solide et réactifs liquides, phases différentes', 'Ce n\'est pas une catalyse : un solide ne peut pas catalyser en solution'],
         bonne: 1, indice: 'Le critère est la phase (état physique), pas le récipient.',
         expl: <>Catalyse hétérogène : le catalyseur solide agit à sa surface. Bonus industriel : on le récupère par simple filtration (réutilisable, moins de déchets).</> } },
 
     { titre: "L'énergie d'activation", texte: <>Sur le <strong>profil réactionnel</strong> (énergie potentielle du système en fonction de l'avancement), le réactif doit franchir un col : l'<strong>énergie d'activation</strong>. Plus ce col est haut, plus la réaction est lente. Ici l'estérification est presque athermique : les produits sont à un niveau voisin de celui des réactifs, et c'est la constante d'équilibre K qui fixe l'état final. Le catalyseur ouvre un chemin avec un col plus bas : c'est ainsi qu'il accélère, sans rien apporter à l'état final.</>,
       tache: { type: 'qcm', q: 'Que modifie un catalyseur sur le profil réactionnel ?',
-        options: ['Il abaisse l\'énergie d\'activation, la différence d\'énergie entre réactifs et produits est inchangée', 'Il abaisse l\'énergie des produits : la réaction devient plus favorable', 'Il apporte de l\'énergie thermique au système'],
+        options: ['Il abaisse l\'énergie d\'activation, sans changer l\'écart d\'énergie réactifs-produits', 'Il abaisse l\'énergie des produits : la réaction devient plus favorable thermodynamiquement', 'Il apporte de l\'énergie thermique au système pour franchir la barrière'],
         bonne: 0, indice: 'Comparez les deux profils : le point de départ et le point d\'arrivée, puis la hauteur du col.',
         expl: <>Le catalyseur abaisse le col (énergie d'activation) : plus de chocs le franchissent, la réaction est plus rapide. Mais les états initial et final ne bougent pas : l'état d'équilibre, lui, ne change pas.</> } },
 
     { titre: "Le piège du chapitre", texte: <>Question redoutée en évaluation : le catalyseur accélère la réaction... mais change-t-il le rendement final ? Réfléchissez avant de répondre : que devient l'équilibre ?</>,
       tache: { type: 'qcm', q: 'On ajoute le catalyseur à la synthèse de référence. Que devient le rendement maximal (avancement à l\'équilibre) ?',
-        options: ['Il augmente : la réaction va plus loin puisqu\'elle est plus rapide', 'Il ne change pas : le catalyseur agit sur la vitesse, pas sur l\'état d\'équilibre', 'Il diminue : le catalyseur est consommé par la réaction'],
+        options: ['Il augmente : la réaction va plus loin puisqu\'elle est plus rapide', 'Il ne change pas : le catalyseur agit sur la vitesse, pas sur l\'équilibre', 'Il diminue : le catalyseur est consommé par la réaction et gêne les réactifs'],
         bonne: 1, indice: 'Le catalyseur est régénéré : il ne peut pas « consommer » du rendement. Sur le profil réactionnel, quels points n\'ont pas bougé ?',
         expl: <>LE piège du chapitre : le catalyseur fait gagner du <em>temps</em>, jamais du <em>rendement</em>. Accélérer (constante de vitesse k) et optimiser (avancement à l'équilibre) sont deux problèmes distincts, avec deux familles de leviers.</> } },
 
@@ -284,7 +284,7 @@ function defi() {
         detail: 'm = x_éq × M.' },
       { id: 'q5', type: 'qcm', bonne: 1,
         q: "Vrai ou faux : ajouter le catalyseur à ce protocole augmenterait le rendement maximal.",
-        options: ['Vrai : le catalyseur pousse la réaction plus loin', "Faux : le catalyseur agit sur la vitesse, pas sur l'équilibre"],
+        options: ['Vrai : le catalyseur pousse la réaction plus loin vers les produits', "Faux : le catalyseur agit sur la vitesse, pas sur l'équilibre"],
         detail: "Le catalyseur accélère l'atteinte de l'équilibre sans le déplacer." },
     ],
   };
