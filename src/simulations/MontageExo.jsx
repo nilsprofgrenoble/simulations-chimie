@@ -6,6 +6,8 @@
 // ════════════════════════════════════════════════════════════════════════════
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { scenario, niveaux as niveauxMarche } from './montageMarche.js';
+import { MarcheEffets, styleAnime } from './MontageMarche.jsx';
 import {
   LARG, HAUT, BANC, NOMS, creerPiece, ajouterLibre, poser, tourner, retirer, groupe, deplacerGroupe, chercherAccroche, translater, centre,
   pieceSvg, pinceSvg, couche, estTuyau, ancres, TUYAUX, boitePiece, boutTuyau, referenceMontage, ciblesLegende, cibleProche, legendeJuste, disposerLegendes, bilanLegende,
@@ -114,14 +116,35 @@ const IconePlein = ({ sortir }) => (
     {sortir ? <path d="M7 2 V7 H2 M13 2 V7 H18 M7 18 V13 H2 M13 18 V13 H18"/> : <path d="M2 7 V2 H7 M13 2 H18 V7 M2 13 V18 H7 M18 13 V18 H13"/>}
   </svg>);
 
-export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier, niveau, onNiveau, niveauBloque, onCalque }) {
+export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerifier, niveau, onNiveau, niveauBloque, onCalque, onMarche }) {
   const uid = useId().replace(/:/g, '');
   const svg = useRef(null), glis = useRef(null);
   const [hist, setHist] = useState([]), [fut, setFut] = useState([]);
   const pieces = useMemo(() => (val && val.pieces) || [], [val]), suivant = (val && val.n) || 1;
   const [apercu, setApercu] = useState(null), [halo, setHalo] = useState(null), [sel, setSel] = useState(null), [pose, setPose] = useState(null);
   const ref = useMemo(() => (voir ? referenceMontage(e) : null), [voir, e]);
-  const montrees = apercu || pieces;
+  // « Mettre en route le montage » : scénario joué à chaque essai (dernier.t), puis le message habituel
+  const [marche, setMarche] = useState(null), [tm, setTm] = useState(0);
+  const essai = dernier && dernier.t;
+  useEffect(() => {
+    if (!essai) return undefined;
+    const calme = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sc = scenario(e.regles, pieces);
+    setMarche({ sc, pieces, fin: false, n: essai }); setTm(0);   // eslint-disable-line react-hooks/set-state-in-effect
+    const t0 = Date.now(), d = (calme ? 0.6 : 1) * sc.duree * 1000;
+    const id = setInterval(() => { const k = (Date.now() - t0) / d; if (k >= 1) { clearInterval(id); setTm(1); setMarche(m => (m && m.n === essai ? { ...m, fin: true } : m)); } else setTm(k); }, 90);
+    return () => clearInterval(id);
+  }, [essai]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (marche && marche.pieces !== pieces) setMarche(null); }, [pieces, marche]);   // eslint-disable-line react-hooks/set-state-in-effect
+  const enRoute = !!marche && !marche.fin;
+  useEffect(() => { if (onMarche) onMarche(enRoute); }, [enRoute]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const passer = () => { setMarche(m => (m ? { ...m, fin: true } : null)); setTm(1); };
+  const animees = useMemo(() => {
+    if (!marche) return null;
+    const nv = niveauxMarche(marche.sc, marche.fin ? 1 : tm);
+    return pieces.map(p => (nv[p.uid] ? { ...p, ...Object.fromEntries(Object.entries(nv[p.uid]).filter(([, v]) => v != null)) } : p));
+  }, [marche, tm, pieces]);
+  const montrees = apercu || animees || pieces;
   // indices visuels : 1 = matériel utile entouré, 2 = ordre de construction, 3 = calque du montage correct
   const [indice, setIndice] = useState(0), [ouverts, setOuverts] = useState({ recipients: true }), calqueVu = useRef(false);
   const rang = useMemo(() => { const r = {}; (e.reference || []).forEach((x, i) => { (r[x[0]] = r[x[0]] || []).push(i + 1); }); return r; }, [e.reference]);
@@ -301,7 +324,7 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
         </div>
         : <div className="mx-reserve" role="list" aria-label="Matériel disponible">{e.pieces.map(bouton)}</div>}
       <div className="mx-cadre">
-        <svg ref={svg} tabIndex={-1} className="mx-svg mx-tactile sans-zoom" viewBox={`${V.x0} ${V.y0} ${V.W} ${V.H}`} role="img" aria-label="Paillasse : montage en cours"
+        <svg ref={svg} tabIndex={-1} className={`mx-svg mx-tactile sans-zoom${enRoute ? ' mx-en-route' : ''}`} viewBox={`${V.x0} ${V.y0} ${V.W} ${V.H}`} role="img" aria-label="Paillasse : montage en cours"
           onPointerMove={bouger} onPointerUp={fin} onPointerCancel={fin} onPointerDownCapture={() => { try { svg.current.focus({ preventScroll: true }); } catch { /* sans effet */ } }} onPointerDown={ev => {
             if (ev.target === svg.current || ev.target.dataset.fond) {
               setSel(null);
@@ -315,9 +338,11 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
             {trier(calque).map((p, i) => <g key={p.uid}><g dangerouslySetInnerHTML={svgHtml(p, `${uid}k${i}`)}/>{estTuyau(p) && <Bout p={p} l={calque}/>}</g>)}
             {calque.filter(p => p.v === 'potence').map((p, i) => <g key={`kc${p.uid}`} dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}kc${i}`) }}/>)}
           </g>}
+          <g className={marche && marche.sc.tremble && !marche.fin ? 'mx-a-tremble' : undefined}>
           {trier(montrees).map((p, i) => (
             <g key={p.uid} data-uid={p.uid} data-v={p.v} className={`mx-el${sel === p.uid ? ' mx-sel' : ''}${pose === p.uid ? ' mx-pose' : ''}`}
-              filter={rouges.has(p.uid) ? `url(#${uid}rouge)` : `url(#${uid}ombre)`} onPointerDown={ev => debut(ev, p.uid)}>
+              style={marche ? styleAnime(marche.sc.pcs[p.uid]) : undefined}
+              filter={rouges.has(p.uid) || (marche && marche.sc.pcs[p.uid]?.a === 'clignote') ? `url(#${uid}rouge)` : `url(#${uid}ombre)`} onPointerDown={ev => debut(ev, p.uid)}>
               <g dangerouslySetInnerHTML={svgHtml(p, `${uid}${i}`)}/>
               {!estTuyau(p) && (() => {   // zone de prise : le rectangle de la pièce, tourné avec elle (un réfrigérant incliné ne capte plus les clics autour de lui)
                 if (p.v === 'potence') { const t = p.x + p.w * (p.fx ? 0.6 : 0.4); return <rect className="mx-zone" x={t - 10} y={p.y} width="20" height={p.h} rx="6"/>; }   // la tige seule : la potence ne masque plus les pièces
@@ -327,9 +352,13 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
             </g>
           ))}
           {montrees.filter(p => p.v === 'potence').map((p, i) => <g key={`pi${p.uid}`} pointerEvents="none" dangerouslySetInnerHTML={{ __html: pinceSvg(p, `${uid}c${i}`) }}/>)}
+          </g>
+          {marche && <MarcheEffets key={marche.n} sc={marche.sc} t={marche.fin ? 1 : tm} uid={uid}/>}
           {montrees.flatMap(p => (estTuyau(p) ? [] : ancres(p).filter(a => a.k === 'eau' || a.k === 'vide' || a.k === 'prise')).map(a => <circle key={`${p.uid}-${a.n}`} data-eau={a.n} className={`mx-port${tuyauEnMain ? ' mx-port-actif' : ''}`} cx={a.x} cy={a.y} r="6"/>))}
           {halo && <circle className="mx-halo" cx={halo.x} cy={halo.y} r="13"/>}
         </svg>
+        {marche && <div key={marche.n} className={`mx-bandeau mx-bandeau-${marche.sc.ok ? 'ok' : ['probleme', 'froid', 'inutile'].includes(marche.sc.type) ? 'info' : 'ko'}`} role="status" data-montage-marche={marche.sc.type}>{marche.sc.texte}</div>}
+        {enRoute && <button type="button" className="mx-passer" onClick={passer} data-montage-passer>Passer l’animation</button>}
       </div>
       </div>
       <div className="mx-outils">
@@ -357,15 +386,15 @@ export function MontageEtape({ e, val, onChange, dernier, corrige, voir, onVerif
         {!plein && <button type="button" className="mx-btn-plein" onClick={entrer} data-montage-plein><IconePlein/>Plein écran</button>}
       </div>
       {indice > 0 && <div className="mx-indice-info" role="status" data-montage-indice-info={indice}>{infoIndice}</div>}
-      {dernier && (dernier.ok
-        ? <div className="mx-retour mx-ok" role="status">Montage correct : chaque pièce est à sa place.{plein && <button type="button" className="mx-suite" onClick={sortir}>Continuer l’exercice</button>}</div>
+      {dernier && !enRoute && (dernier.ok
+        ? <div className="mx-retour mx-ok" role="status">Montage correct : il fonctionne, chaque pièce est à sa place.{plein && <button type="button" className="mx-suite" onClick={sortir}>Continuer l’exercice</button>}</div>
         : <div className={`mx-retour${perime ? ' mx-perime' : ''}`} role="status" data-montage-retour={dernier.id}>
           <div className="mx-retour-titre">{dernier.n > 1 ? `Encore ${dernier.n} points à revoir. Commençons par celui-ci :` : 'Encore un point à revoir :'}</div>
           {msg && <div className="mx-retour-msg">{msg[Math.min(dernier.niveau, msg.length - 1)]}</div>}
-          <div className="mx-retour-pied">{perime ? 'Montage modifié : vérifiez à nouveau.' : dernier.niveau < 2 ? 'Si ce point reste à revoir, la prochaine vérification en dira plus.' : 'La pièce concernée est entourée de rouge.'}</div>
+          <div className="mx-retour-pied">{perime ? 'Montage modifié : remettez-le en route.' : dernier.niveau < 2 ? 'Si ce point reste à revoir, le prochain essai en dira plus.' : 'La pièce concernée est entourée de rouge.'}</div>
         </div>)}
       {plein && onVerifier && <div className="mx-plein-bas">
-        <button type="button" className="mx-verifier" onClick={onVerifier} data-montage-verifier>✓ Vérifier mon montage</button>
+        <button type="button" className="mx-verifier" onClick={onVerifier} disabled={enRoute} data-montage-verifier><svg viewBox="0 0 12 12" width="13" height="13" aria-hidden="true"><path d="M2.5 1.5 L10.5 6 L2.5 10.5 Z" fill="currentColor"/></svg>Mettre en route le montage</button>
       </div>}
       {ref && !plein && <div className="mx-ref">
         <div className="mx-ref-titre">Un montage correct</div>
