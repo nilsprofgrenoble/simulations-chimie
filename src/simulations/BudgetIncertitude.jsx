@@ -31,11 +31,15 @@ const mg = v => `${nb(v, 2)}${NB}mg`;
 const mi = t => <mi>{t}</mi>;
 const fr = (a, b) => <mfrac><mrow>{a}</mrow><mrow>{b}</mrow></mfrac>;
 const carre = x => <msup><mrow>{x}</mrow><mn>2</mn></msup>;
-const urel = id => <msub><mi>u</mi><mtext>{id}</mtext></msub>;
-const F_COMPOSEE = <Formule>{carre(fr(<><mi>u</mi><mo>(</mo><mi>m</mi><mo>)</mo></>, mi('m')))}<mo>=</mo>{carre(urel('éch'))}<mo>+</mo>{carre(urel('droite'))}<mo>+</mo>{carre(urel('mère'))}<mo>+</mo>{carre(urel('dil'))}</Formule>;
+const urel = id => <msub><mi>u</mi><mtext>r,{id}</mtext></msub>;          // incertitude RELATIVE d'une source (sans unité)
+const uabs = id => <><msub><mi>u</mi><mtext>{id}</mtext></msub><mo stretchy="false">(</mo><msub><mi>c</mi><mn>0</mn></msub><mo stretchy="false">)</mo></>;   // incertitude sur c₀, en mg/L
+const c0 = <msub><mi>c</mi><mn>0</mn></msub>;
+const F_COMPOSEE = <Formule>{carre(<><mo>(</mo>{fr(<><mi>u</mi><mo>(</mo><mi>m</mi><mo>)</mo></>, mi('m'))}<mo>)</mo></>)}<mo>=</mo>{carre(urel('éch'))}<mo>+</mo>{carre(urel('droite'))}<mo>+</mo>{carre(urel('mère'))}<mo>+</mo>{carre(urel('dil'))}</Formule>;
 const F_ELARGIE = <Formule><mi>U</mi><mo>=</mo><mi>k</mi><mo>×</mo><mi>u</mi><mo>(</mo><mi>m</mi><mo>)</mo></Formule>;
-const F_DROITE = <Formule><msub><mi>u</mi><mtext>droite</mtext></msub><mo>=</mo>{fr(mi('s'), mi('a'))}<msqrt><mrow>{fr(<mn>1</mn>, mi('n'))}<mo>+</mo>{fr(carre(<><mo>(</mo><msub><mi>c</mi><mn>0</mn></msub><mo>−</mo><mover><mi>c</mi><mo>¯</mo></mover><mo>)</mo></>), <msub><mi>S</mi><mtext>xx</mtext></msub>)}</mrow></msqrt></Formule>;
-const F_ECH = <Formule><msub><mi>u</mi><mtext>éch</mtext></msub><mo>=</mo>{fr(mi('s'), <><mi>a</mi><msqrt><mi>p</mi></msqrt></>)}</Formule>;
+const F_DROITE = <Formule>{uabs('droite')}<mo>=</mo>{fr(mi('s'), mi('a'))}<msqrt><mrow>{fr(<mn>1</mn>, mi('n'))}<mo>+</mo>{fr(carre(<><mo>(</mo>{c0}<mo>−</mo><mover><mi>c</mi><mo>¯</mo></mover><mo>)</mo></>), <msub><mi>S</mi><mtext>xx</mtext></msub>)}</mrow></msqrt></Formule>;
+const F_DROITE_R = <Formule>{urel('droite')}<mo>=</mo>{fr(uabs('droite'), c0)}</Formule>;
+const F_ECH = <Formule>{uabs('éch')}<mo>=</mo>{fr(mi('s'), <><mi>a</mi><msqrt><mi>p</mi></msqrt></>)}</Formule>;
+const F_ECH_R = <Formule>{urel('éch')}<mo>=</mo>{fr(uabs('éch'), c0)}</Formule>;
 
 // ---------- choix « Et si… ? » ----------
 const CHOIX = [
@@ -118,7 +122,7 @@ export function SimulationBudgetIncertitude() {
         expl: `La préparation unique de l’échantillon représente environ ${Math.round(B0.comps[0].part * 100)} % du total : c’est elle qu’il faudra soigner en priorité.`,
         indice: 'Lisez la largeur des morceaux colorés de la barre.' } },
     { id: 'carres', titre: 'Les incertitudes ne s’additionnent pas simplement',
-      texte: <>En valeur relative (u divisé par m), les quatre sources valent : {B0.comps.map((c, i) => <span key={c.id}>{i ? ' ; ' : ''}{c.nom.toLowerCase()} {nb(c.urel * 100, 2)}{NB}%</span>)}. Leur somme ferait {nb(B0.comps.reduce((t, c) => t + c.urel, 0) * 100, 2)}{NB}%, mais l’incertitude composée ne vaut que <strong>{nb(B0.urel * 100, 2)}{NB}%</strong>. La relation (fournie) utilisée par la simulation est :{F_COMPOSEE}</>,
+      texte: <>En valeur relative (u divisé par m), les quatre sources valent : {B0.comps.map((c, i) => <span key={c.id}>{i ? ' ; ' : ''}{c.nom.toLowerCase()} {nb(c.urel * 100, 2)}{NB}%</span>)}. Leur somme ferait {nb(B0.comps.reduce((t, c) => t + c.urel, 0) * 100, 2)}{NB}%, mais l’incertitude composée ne vaut que <strong>{nb(B0.urel * 100, 2)}{NB}%</strong>. La relation (fournie) utilisée par la simulation, où u<sub>r</sub> désigne l’incertitude relative d’une source (sans unité, comme u(m) divisée par m), est :{F_COMPOSEE}</>,
       tache: { type: 'qcm', q: 'Pourquoi le total est-il plus petit que la somme ?', ordreFixe: true, bonne: 2,
         options: ['Parce que la simulation arrondit les valeurs', 'Parce que les petites sources sont négligées', 'Parce que des erreurs indépendantes se compensent en partie : on additionne leurs carrés, pas leurs valeurs', 'Parce que la solution mère compte en moins'],
         expl: 'Des erreurs indépendantes ont peu de chances de tomber toutes du même côté en même temps. On additionne les carrés : la plus grosse source domine nettement le total.',
@@ -213,9 +217,11 @@ export function SimulationBudgetIncertitude() {
     <Section titre="Voir comment c’est calculé" ouvert={ouv.calcul} onBascule={() => setOuv(o => ({ ...o, calcul: !o.calcul }))}>
       <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
         <div>Masse de fer : m = c₀ × 20 × 0,250{NB}L, où c₀ (mg/L) est lue sur la droite A = a·c + b à partir de A₀.</div>
-        <div style={{ marginTop: 6 }}>Incertitudes relatives (u divisé par la valeur), combinées en carrés :</div>{F_COMPOSEE}
-        <div>Droite (s : écart-type des points autour de la droite ; c̄ : moyenne des étalons ; S<sub>xx</sub> : somme des carrés des écarts des étalons à c̄) :</div>{F_DROITE}
-        <div>Préparations de l’échantillon (p préparations indépendantes) :</div>{F_ECH}
+        <div style={{ marginTop: 6 }}>Les sources sont comparées en <strong>incertitudes relatives</strong> u<sub>r</sub> (une incertitude divisée par la valeur : un nombre <strong>sans unité</strong>, souvent écrit en %). Comme m = c<sub>0</sub> × F × V, l’incertitude relative de chaque facteur se reporte telle quelle sur m :</div>{F_COMPOSEE}
+        <div>Les deux membres sont sans unité. Ensuite u(m) = u<sub>r</sub> × m, en mg.</div>
+        <div>Droite (s : écart-type des points autour de la droite, sans unité comme l’absorbance ; a : pente, en L/mg ; c̄ : moyenne des étalons et S<sub>xx</sub> : somme des carrés des écarts des étalons à c̄, en mg/L et (mg/L)²). Le premier résultat est en mg/L ; divisé par c<sub>0</sub>, il devient sans unité :</div>{F_DROITE}{F_DROITE_R}
+        <div>Préparations de l’échantillon (p préparations indépendantes), même démarche :</div>{F_ECH}{F_ECH_R}
+        <div>Solution mère et verrerie : incertitudes relatives tirées des tolérances (une tolérance en mL divisée par √3 et par le volume en mL), donc déjà sans unité :</div>
         <div>Solution mère : pureté du sel de Mohr ± 1{NB}% (loi rectangulaire), pesée, fioles et pipettes ; étalon certifié : ± 2{NB}mg/L à k = 2 sur 1000{NB}mg/L, puis deux dilutions.</div>
         <div>Verrerie : tolérance de classe A divisée par √3 (loi rectangulaire) pour la fiole de 250{NB}mL (± 0,15{NB}mL), la pipette de 5{NB}mL (graduée ± 0,030{NB}mL, jaugée ± 0,015{NB}mL) et la fiole de 100{NB}mL (± 0,10{NB}mL).</div>
         <div style={{ marginTop: 6 }}>Incertitude élargie :</div>{F_ELARGIE}
