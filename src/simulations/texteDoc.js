@@ -40,7 +40,7 @@ function figSure0(f) {
   const leg = typeof f.leg === 'string' ? f.leg.slice(0, 120) : '';
   if (f.k === 'tab' && Array.isArray(f.rows)) {
     const rows0 = f.rows.slice(0, 60).map(r => (Array.isArray(r) ? r : []).slice(0, 12).map(c => String(c ?? '').slice(0, 200)));   // 200 caractères par case (une case fusionnée peut contenir une phrase)
-    if (!rows0.some(r => r.some(c => c !== ''))) return null;
+    if (!rows0.length) return null;   // un tableau vide est permis (il se remplit dans la page)
     const nc = Math.max(1, ...rows0.map(r => r.length)), rows = rows0.map(r => (r.length < nc ? [...r, ...Array(nc - r.length).fill('')] : r));
     const mg = fusionsSures(f.mg, rows.length, nc);   // cases fusionnées : [ligne, colonne, nb de lignes, nb de colonnes]
     return { k: 'tab', rows, ent: !!f.ent, leg, ...presentationSure(f, rows.length, nc), ...(mg.length ? { mg } : {}) };
@@ -143,7 +143,6 @@ function construireFig(doc, el, f) {
   }
   if (f.leg) { const l = doc.createElement('div'); l.className = 'tx-leg'; l.textContent = f.leg; el.appendChild(l); }
   if (f.k === 'dessin') { const m = doc.createElement('button'); m.type = 'button'; m.className = 'tx-fig-mod'; m.setAttribute('aria-label', 'Modifier ce dessin'); m.title = 'Modifier ce dessin (ou double-clic sur le dessin)'; m.textContent = '✎'; el.appendChild(m); }
-  if (f.k === 'tab') { const m = doc.createElement('button'); m.type = 'button'; m.className = 'tx-fig-mod'; m.setAttribute('aria-label', 'Modifier ou mettre en forme ce tableau'); m.title = 'Modifier ou mettre en forme ce tableau (taille du texte, alignement, gras, couleurs, bordures). Pour la largeur d’une colonne : tirez son bord.'; m.textContent = '✎'; el.appendChild(m); }
   if (f.src && f.src.d && f.src.o === 'tableur') {   // figure venue du tableur : lien vers son document d'origine (le grapheur a été retiré)
     const o = doc.createElement('button'); o.type = 'button'; o.className = 'tx-fig-src'; o.setAttribute('data-src-doc', f.src.d); o.setAttribute('data-src-outil', f.src.o);
     o.textContent = 'Ouvrir le tableur d’origine'; el.appendChild(o);
@@ -422,7 +421,7 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
     corps += `<${tag}${st}${di(id)}>${h}</${tag}>`;
   });
   fermerListe();
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{height:1.5em;border:1px solid #444;padding:3px 9px;text-align:right;overflow-wrap:anywhere}table.fig th{background:#eee}table.fig-h td,table.fig-h th,table.fig-n td,table.fig-n th{border:0;background:none}table.fig-h{border-top:1.5px solid #111;border-bottom:1.5px solid #111}table.fig-h tr+tr td{border-top:1px solid #bbb}table.fig-h th,table.fig-n th{border-bottom:1px solid #111}</style></head><body>${corps}</body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{height:1.5em;min-width:2.5em;border:1px solid #444;padding:3px 9px;text-align:right;overflow-wrap:anywhere}table.fig th{background:#eee}table.fig-h td,table.fig-h th,table.fig-n td,table.fig-n th{border:0;background:none}table.fig-h{border-top:1.5px solid #111;border-bottom:1.5px solid #111}table.fig-h tr+tr td{border-top:1px solid #bbb}table.fig-h th,table.fig-n th{border-bottom:1px solid #111}</style></head><body>${corps}</body></html>`;
 }
 
 // ── Parties imposées d'un modèle de compte rendu (v: 1) ─────────────────────

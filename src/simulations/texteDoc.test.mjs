@@ -23,7 +23,7 @@ ok(fusionner(base, moi, lui2).b[i1].h === 'un MODIFIÉ par moi', 'fusion : même
 const lui3 = structuredClone(base), id3 = 'nouv'; lui3.ordre.push(id3); lui3.b[id3] = { t: 'p', h: 'ajouté par lui' };
 const f3 = fusionner(base, moi, lui3); ok(f3.ordre.length === 3 && f3.b[i1].h === 'un MODIFIÉ par moi' && f3.b[id3].h === 'ajouté par lui', 'fusion : paragraphe ajouté par l’autre + ma modification');
 // ── figures (tableau du tableur, graphique du grapheur) ──
-ok(figSure({ k: 'tab', rows: [['x', 'y'], ['1', '2']], ent: true }).rows.length === 2 && figSure({ k: 'tab', rows: [[''], ['']] }) === null && figSure({ k: 'tab' }) === null, 'figSure : tableau valide / vide / absent');
+ok(figSure({ k: 'tab', rows: [['x', 'y'], ['1', '2']], ent: true }).rows.length === 2 && figSure({ k: 'tab', rows: [[''], ['']] }).rows.length === 2 && figSure({ k: 'tab', rows: [] }) === null && figSure({ k: 'tab' }) === null, 'figSure : tableau valide / vide / absent');
 ok(figSure({ k: 'img', svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>' }) && figSure({ k: 'img', svg: '<script>alert(1)</script>' }) === null && figSure({ k: 'img', svg: '<svg>' + 'x'.repeat(100000) }) === null && figSure({ k: 'autre' }) === null, 'figSure : svg seulement, taille limitée, types inconnus refusés');
 ok(figSure({ k: 'tab', rows: Array.from({ length: 100 }, () => Array(30).fill('a'.repeat(200))) }).rows.length === 60 && figSure({ k: 'tab', rows: Array.from({ length: 100 }, () => Array(30).fill('a'.repeat(200))) }).rows[0].length === 12, 'figSure : 60 lignes × 12 colonnes, 60 caractères par cellule');
 const dF = depuisBlocs([['p', 'Avant']]); const idF = nouvelId(); dF.ordre.push(idF); dF.b[idF] = { t: 'fig', f: { k: 'tab', rows: [['t', 'U'], ['0', '6,0']], ent: true, leg: 'Mesures' } };
