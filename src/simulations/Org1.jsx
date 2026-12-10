@@ -34,7 +34,7 @@ const MO = O.mol;
 const Lettre = ({ l, children }) => <div><div style={{ textAlign: 'center', fontWeight: 800, color: KIT.txt2, fontSize: 14 }}>{l}</div>{children}</div>;
 const Paire = ({ a, b, noms = true }) => <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, alignItems: 'end' }}>
   <Lettre l={noms ? `A : ${MO(a).nom}` : 'A'}><Topo m={MO(a)} max={220} /></Lettre><Lettre l={noms ? `B : ${MO(b).nom}` : 'B'}><Topo m={MO(b)} max={220} /></Lettre></div>;
-const CHIR = ['lactique', 'serine', 'cysteine', 'hydroxybutanal', 'glyceraldehyde', 'aminobutanoique', 'propan2ol', 'chloropentane', 'ethanol'];
+const CHIR = ['lactique', 'serine', 'cysteine', 'hydroxybutanal', 'glyceraldehyde', 'aminobutanoique', 'chloropentane', 'ethanol'];
 const cen = m => m.centres[0];
 const affDe = m => { const c = cen(m), vs = m.g.voisins[c].map(v => C.etiquette(m, c, v.j)); while (vs.length < 4) vs.push('H'); return C.affDepuis(m, c, { A: vs[0], B: vs[1], W: vs[2], D: vs[3] }); };
 const Vue3D = ({ m }) => <Suspense fallback={<div style={{ padding: 20, fontSize: 14, textAlign: 'center' }}>Chargement de la 3D…</div>}>
@@ -202,7 +202,7 @@ export function SimulationOrg1() {
       retenirTitre: 'Conformations', retenir: <><CarteConformations /><ul style={ULS}><li>Rotation autour d’une liaison simple : conformations de la même molécule.</li><li>Conformation décalée : groupes éloignés, la plus stable.</li></ul></>,
       texte: <>Vous savez reconnaître des isomères de chaîne, de position et de fonction, et dessiner en Cram différentes conformations d’une molécule. Parcours suivant : « 3. Carbone asymétrique et énantiomères ».</>, tache: null },
   ];
-  const LAC = C.parId('lactique'), PRO = C.parId('propan2ol');
+  const LAC = C.parId('lactique'), PRO = C.parId('chloropentane');
   const ETAPES3 = [
     { id: 'cstar', titre: 'Le carbone asymétrique',
       texte: <>Un <strong>carbone asymétrique</strong>, noté C*, est un carbone lié à <strong>quatre groupes d’atomes tous différents</strong>. Ci-contre, l’acide lactique (présent dans les muscles et le yaourt) en représentation de Cram.</>,
@@ -211,10 +211,10 @@ export function SimulationOrg1() {
         expl: 'Le carbone central est lié à H, CH₃, OH et COOH, quatre groupes différents : c’est un C*. Les carbones de CH₃ (trois H) et de COOH (double liaison) n’en sont pas.',
         indice: 'Cherchez un carbone entouré de quatre groupes tous différents.' } },
     { id: 'pas', titre: 'Pas toujours un C*',
-      texte: <>Le propan-2-ol (ci-contre) : son carbone central porte H, OH et deux groupes CH₃.</>,
-      tache: { type: 'qcm', q: 'Le carbone central du propan-2-ol est-il asymétrique ?', ordreFixe: true, bonne: 2,
-        options: ['Oui, car il porte un groupe hydroxyle –OH', 'Oui, car il est lié à quatre atomes', 'Non : deux de ses groupes sont identiques', 'Non, car il porte un atome d’hydrogène'],
-        expl: 'Deux groupes CH₃ identiques : les quatre groupes ne sont pas tous différents, le carbone n’est pas asymétrique.',
+      texte: <>Le 3-chloropentane (ci-contre) : son carbone central porte H, Cl et deux groupes éthyle CH₂–CH₃.</>,
+      tache: { type: 'qcm', q: 'Le carbone central du 3-chloropentane est-il asymétrique ?', ordreFixe: true, bonne: 2,
+        options: ['Oui, car il porte un atome de chlore', 'Oui, car il est lié à quatre atomes', 'Non : deux de ses groupes sont identiques', 'Non, car il porte un atome d’hydrogène'],
+        expl: 'Deux groupes éthyle identiques : les quatre groupes ne sont pas tous différents, le carbone n’est pas asymétrique.',
         indice: 'Les quatre groupes sont-ils tous différents ?' } },
     { id: 'miroir', titre: 'L’image dans un miroir',
       texte: <>Revenons à l’acide lactique. Affichez son <strong>image dans un miroir</strong> : le miroir inverse la gauche et la droite.</>,
@@ -232,10 +232,10 @@ export function SimulationOrg1() {
         expl: 'Deux molécules images l’une de l’autre dans un miroir et non superposables sont des énantiomères.',
         indice: 'Ce ne sont pas des conformations : aucune rotation ne passe de l’une à l’autre.' } },
     { id: 'chirale', titre: 'Repérer une molécule chirale',
-      texte: <>Voici trois molécules : l’éthanol CH₃–CH₂–OH, le propan-2-ol CH₃–CH(OH)–CH₃ et le 2-hydroxybutanal CH₃–CH₂–CH(OH)–CHO.</>,
+      texte: <>Voici trois molécules : l’éthanol CH₃–CH₂–OH, le 3-chloropentane CH₃–CH₂–CHCl–CH₂–CH₃ et le 2-hydroxybutanal CH₃–CH₂–CH(OH)–CHO.</>,
       tache: { type: 'qcm', q: 'Laquelle est chirale ?', ordreFixe: true, bonne: 2,
-        options: ['L’éthanol, qui porte un groupe OH', 'Le propan-2-ol, au carbone central', 'Le 2-hydroxybutanal', 'Aucune des trois molécules'],
-        expl: 'Dans le 2-hydroxybutanal, le carbone 2 porte H, OH, CHO et CH₂CH₃ : un C*, donc la molécule est chirale. L’éthanol et le propan-2-ol n’en ont pas.',
+        options: ['L’éthanol, qui porte un groupe OH', 'Le 3-chloropentane, au carbone central', 'Le 2-hydroxybutanal', 'Aucune des trois molécules'],
+        expl: 'Dans le 2-hydroxybutanal, le carbone 2 porte H, OH, CHO et CH₂CH₃ : un C*, donc la molécule est chirale. L’éthanol et le 3-chloropentane n’en ont pas.',
         indice: 'Cherchez un carbone lié à quatre groupes différents.' } },
     { id: 'prop', titre: 'Des propriétés différentes ?',
       retenirTitre: 'Énantiomères', retenir: <><CarteEnantiomeres /><ul style={ULS}><li>C* : quatre groupes différents ; un seul C* : molécule chirale.</li><li>Énantiomères : images dans un miroir, non superposables.</li></ul></>,
@@ -280,7 +280,7 @@ export function SimulationOrg1() {
     if (idE === 'pas') return b(<CramMiroir m={PRO} miroir={false} masquer />);
     if (idE === 'miroir') return b(<><CramMiroir m={LAC} miroir={mir} /><div style={{ textAlign: 'center', margin: 6 }}><button onClick={() => setMir(v => !v)} aria-pressed={mir} style={stylePetitBouton(mir, BLEU)}>{mir ? 'Masquer l’image' : 'Afficher l’image dans un miroir'}</button></div></>);
     if (idE === 'superpo' || idE === 'enantio') return b(<Vue3D m={LAC} />);
-    if (idE === 'chirale') return b(<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 6 }}>{['ethanol', 'propan2ol', 'hydroxybutanal'].map(k => <CramMiroir key={k} m={C.parId(k)} miroir={false} masquer />)}</div>);
+    if (idE === 'chirale') return b(<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 6 }}>{['ethanol', 'chloropentane', 'hydroxybutanal'].map(k => <CramMiroir key={k} m={C.parId(k)} miroir={false} masquer />)}</div>);
     return b(<CramMiroir m={LAC} />);
   }
 

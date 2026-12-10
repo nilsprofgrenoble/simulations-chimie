@@ -516,6 +516,10 @@ export default {
       refs: ['77:plausible:sol1-val-conc'] },
     { id: 'sol1-dilution', nom: 'Dilution et gamme étalon', capacite: 'Préparer une solution par dilution et une gamme étalon ; choisir la verrerie adaptée.',
       refs: ['37:prevoir:sol1-ana-dilution', '77:plausible:sol1-val-dilution'] },
+    { id: 'dis1-solvants', nom: 'Solvants, dissolution et bilan', capacite: 'Distinguer solvants polaires et apolaires ; décrire la dissolution d’un solide ionique (dispersion, solvatation) ; écrire l’équation de dissolution et en déduire les concentrations des ions.',
+      refs: ['37:prevoir:dis1-ana-graisse', '77:plausible:dis1-val-chlorure', '77:plausible:dis1-val-sulfate', '34:dis1-sapp-engrais', '36:dis1-calcul'] },
+    { id: 'dis1-solubilite', nom: 'Solubilité, température et pH', capacite: 'Définir la solubilité massique et molaire, une solution saturée ; prévoir l’influence de la température et du pH sur la solubilité.',
+      refs: ['37:prevoir:dis1-ana-refroidir', '37:prevoir:dis1-ana-amine', '77:plausible:dis1-val-nitrate'] },
   ],
   'stl1-pcm-acides-bases': [
     { id: 'ab1-ph', nom: 'pH et concentration en ions oxonium', capacite: 'Connaître la relation pH = −log[H₃O⁺] et l’utiliser pour estimer la valeur du pH ou de la concentration en ions H₃O⁺.',
