@@ -82,12 +82,14 @@ export function BandeauCours({ meta, statut }) {
     try {
       const liste = await COURS.mesDevoirs();
       const dv = (Array.isArray(liste) ? liste : []).find(x => x.id === c.devoir);
-      const cr = dv && (dv.docs || []).find(x => x.outil === 'texte' && x.mode !== 'lecture' && x.copie);
-      if (!cr) { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); return; }
-      const lu = await API.lire(cr.copie);
+      const crs = dv ? (dv.docs || []).filter(x => x.outil === 'texte' && x.mode !== 'lecture' && x.copie) : [];   // un TP peut avoir plusieurs documents texte : on les regarde tous
+      if (!crs.length) { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); return; }
+      const lus = await Promise.all(crs.map(x => API.lire(x.copie)));
+      const fusion = { ordre: [], b: {} };   // les documents texte du TP sont contrôlés comme un seul compte rendu
+      lus.forEach((l, k) => { const e = l && l.etat; if (!e || !Array.isArray(e.ordre)) return; for (const id of e.ordre) if (e.b && e.b[id]) { fusion.ordre.push(`${k}:${id}`); fusion.b[`${k}:${id}`] = e.b[id]; } });
       const maj = {};
       for (const o of ['tableur']) for (const d of ((await API.documents(o).catch(() => [])) || [])) maj[d.id] = { maj: Date.parse(d.maj), titre: d.titre };
-      setControle({ avert: avertissementsRendu(lu && lu.etat, maj) });
+      setControle({ avert: avertissementsRendu(fusion, maj) });
     } catch { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); }
   };
   const mode = MODES[c.mode];
