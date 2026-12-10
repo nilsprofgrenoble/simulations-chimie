@@ -335,6 +335,7 @@ const SimulationAjoutsDoses = paresseux(() => import("./simulations/AjoutsDoses"
 const SimulationChm = paresseux(() => import("./simulations/Chm"), "SimulationChm");
 const SimulationOeil1 = paresseux(() => import("./simulations/Oeil1"), "SimulationOeil1");
 const SimulationCouleur1 = paresseux(() => import("./simulations/Couleur1"), "SimulationCouleur1");
+const SimulationLentille1 = paresseux(() => import("./simulations/Lentille1"), "SimulationLentille1");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
 const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
@@ -884,6 +885,7 @@ const SIMULATIONS = [
   { id:375, label:"Chaîne de mesure en tout ou rien : alerte et régulation de température", niveau:"1STL", icon:"🌡️", color:"#0f766e", component: SimulationTor },
   { id:416, label:"L’œil : voir net, accommoder, corriger", niveau:"1STL", icon:"👁️", color:"#0e7490", component: SimulationOeil1 },
   { id:417, label:"Voir les couleurs : cônes, synthèses et filtres", niveau:"1STL", icon:"🎨", color:"#be185d", component: SimulationCouleur1 },
+  { id:414, label:"Lentille mince : images, focométrie et loupe", niveau:"1STL", icon:"🔍", color:"#0369a1", component: SimulationLentille1 },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

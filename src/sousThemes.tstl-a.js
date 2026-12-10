@@ -469,6 +469,14 @@ export default {
     { id: 'chm-reponse', nom: 'Temps de réponse à 90 %', capacite: 'Déterminer et exploiter le temps de réponse d’un capteur ou d’un ensemble capteur et conditionneur après un changement brusque de la grandeur d’entrée.',
       refs: ['77:plausible:chm-val-t90'] },
   ],
+  'stl1-image-photo': [
+    { id: 'lent1-image', nom: 'Former et calculer une image', capacite: 'Prévoir graphiquement une image ; relation de conjugaison et grandissement ; condition de projection.',
+      refs: ['37:prevoir:lent1-ana-eloigner', '77:plausible:lent1-val-projecteur', '34:lent1-sapp-diapo', '36:lent1-calcul'] },
+    { id: 'lent1-focometrie', nom: 'Mesurer une distance focale', capacite: 'Autocollimation et méthode de Bessel ; évaluation de type A ; comparer deux méthodes.',
+      refs: ['37:prevoir:lent1-ana-miroir', '37:prevoir:lent1-ana-bessel', '77:plausible:lent1-val-typea'] },
+    { id: 'lent1-loupe', nom: 'Image virtuelle et loupe', capacite: 'Expliquer pourquoi l’image donnée par une loupe n’est pas réelle.',
+      refs: ['37:prevoir:lent1-ana-loupe', '77:plausible:lent1-val-virtuelle'] },
+  ],
   'stl1-image-couleur': [
     { id: 'oeil1-modele', nom: 'Modèle optique de l’œil et vision nette', capacite: 'Décrire et exploiter un modèle optique simplifié de l’œil : vision nette, foyer au repos, accommodation.',
       refs: ['37:prevoir:oeil1-ana-accommodation', '77:plausible:oeil1-val-focale-repos'] },

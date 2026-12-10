@@ -3977,5 +3977,15 @@
  "77:plausible:coul1-val-blanc": "VAL972",
  "77:plausible:coul1-val-orange": "VAL973",
  "77:plausible:coul1-val-nuit": "VAL974",
- "36:coul1-calcul": "REA345"
+ "36:coul1-calcul": "REA345",
+ "34:lent1-sapp-diapo.0": "SAPP977",
+ "34:lent1-sapp-diapo.1": "SAPP978",
+ "37:prevoir:lent1-ana-eloigner": "ANA1685",
+ "37:prevoir:lent1-ana-miroir": "ANA1686",
+ "37:prevoir:lent1-ana-bessel": "ANA1687",
+ "37:prevoir:lent1-ana-loupe": "ANA1688",
+ "77:plausible:lent1-val-projecteur": "VAL975",
+ "77:plausible:lent1-val-virtuelle": "VAL976",
+ "77:plausible:lent1-val-typea": "VAL977",
+ "36:lent1-calcul": "REA346"
 }

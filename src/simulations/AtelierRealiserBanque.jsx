@@ -2743,6 +2743,26 @@ function genOeil1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Durée entre deux images : T = frac(1|f).', 'Persistance rétinienne ≈ 50 ms : il faut au moins 20 images par seconde pour une animation fluide.', 'Nombre d’images = f × durée.'] };
 }
+// Sim 414 (1STL) : lentille mince : position de l'image (conjugaison), grandissement, distance focale par la méthode de Bessel
+function genLent1Calcul() {
+  const f = tire([5, 8, 10, 12, 15, 20]), k = tire([1.5, 2, 2.5, 3, 4]), OA = -k * f, OAp = (OA * f) / (OA + f), g = OAp / OA;
+  const D = tire([60, 70, 80, 90]), fB = tire([8, 10, 12, 15].filter(x => D >= 4.5 * x)), d = Math.round(Math.sqrt(D * D - 4 * D * fB) * 10) / 10, fBes = (D * D - d * d) / (4 * D);
+  const intro = `Une lentille mince convergente de distance focale f′ = ${FM.nbf(f, 0)}${NB}cm donne l’image d’un objet placé à ${FM.nbf(-OA, 1)}${NB}cm devant elle (OA = −${FM.nbf(-OA, 1)}${NB}cm). Pour une autre lentille, la méthode de Bessel donne, avec un objet et un écran séparés de D = ${D}${NB}cm, un déplacement d = ${FM.nbf(d, 1)}${NB}cm entre les deux positions nettes.`;
+  const q1 = { id: 'l0', type: 'num', q: <>Calculez la position de l’image <b>OA′</b>, en cm (avec son signe).</>, unite: 'cm', vrai: OAp, tolRel: 0.02, csMin: 2,
+    aide: <><Frac haut={<>1</>} bas={<>OA′</>} /> = <Frac haut={<>1</>} bas={<>f′</>} /> + <Frac haut={<>1</>} bas={<>OA</>} />, avec OA négatif.</>,
+    pieges: [[-OAp, 'Le signe est faux : une image réelle se forme après la lentille (OA′ > 0).'], [(OA * f) / (OA - f), 'La relation est frac(1|OA′) − frac(1|OA) = frac(1|f′) : on retranche frac(1|OA).']],
+    expl: <>OA′ = <b>{FM.nbf(OAp, 1)}{NB}cm</b> : image réelle, après la lentille.</> };
+  const q2 = { id: 'l1', type: 'num', q: <>Calculez le <b>grandissement γ</b> (sans unité, avec son signe).</>, unite: '', vrai: g, tolRel: 0.02, csMin: 2,
+    aide: <>γ = <Frac haut={<>OA′</>} bas={<>OA</>} />.</>,
+    pieges: [[-g, 'Le signe compte : image réelle, donc renversée (γ < 0).'], [1 / g, 'Rapport inversé : γ = OA′ divisé par OA.']],
+    expl: <>γ = <Frac haut={<>{FM.nbf(OAp, 1)}</>} bas={<>{FM.nbf(OA, 1)}</>} /> = <b>{FM.nbf(g, 2)}</b>.</> };
+  const q3 = { id: 'l2', type: 'num', q: <>Calculez la distance focale de l’autre lentille par la <b>méthode de Bessel</b>, en cm.</>, unite: 'cm', vrai: fBes, tolRel: 0.02, csMin: 2,
+    aide: <>f′ = <Frac haut={<>D² − d²</>} bas={<>4 D</>} />.</>,
+    pieges: [[(D - d) ** 2 / (4 * D), 'Calculez D² et d² séparément : (D − d)² n’est pas D² − d².'], [(D * D - d * d) / D, 'Le dénominateur est 4 × D.']],
+    expl: <>f′ = <Frac haut={<>{D}² − {FM.nbf(d, 1)}²</>} bas={<>4 × {D}</>} /> = <b>{FM.nbf(fBes, 1)}{NB}cm</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['frac(1|OA′) − frac(1|OA) = frac(1|f′), distances algébriques.', 'γ = frac(OA′|OA).', 'Bessel : f′ = frac(D² − d²|4 D).'] };
+}
 // Sim 417 (1STL) : couleurs d'un écran : composante d'un logiciel (0 à 255) d'après un pourcentage, pourcentage d'après une composante, nombre de sous-pixels
 function genCoul1Calcul() {
   const pR = tire([20, 40, 60, 80]), nV = tire([51, 102, 153, 204]), L = tire([1280, 1920, 2560]), H = L === 1280 ? 720 : L === 1920 ? 1080 : 1440;
@@ -8926,6 +8946,7 @@ const FAMILLES_BRUTES = [
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
+  { id: 'lent1-calcul', groupe: 'Formules', titre: 'Lentille mince : position, grandissement et focale par Bessel (première STL)', gen: genLent1Calcul, domaine: 'Lentille mince et focométrie' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },
