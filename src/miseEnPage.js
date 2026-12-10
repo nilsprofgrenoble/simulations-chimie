@@ -18,7 +18,9 @@ export const LOGO_MAX = 40000;   // caractères de l'image du logo (réduite sur
 const TEXTE_MAX = 90;
 const BANDEAUX = ['plein', 'sobre', 'aucun'], LOGOS = ['paillasse', 'perso', 'aucun'], NUMEROS = ['xy', 'x', ''];
 
-export const MP_DEFAUT = { c: 'bleu', logo: 'paillasse', img: '', r: 3, bandeau: 'plein', haut: '', bas: '', logoBas: false, num: 'xy' };
+export const MP_DEFAUT = { c: 'bleu', logo: 'paillasse', img: '', r: 3, bandeau: 'plein', haut: '', bas: '', logoBas: false, num: 'xy',
+  // informations de l'en-tête de la première page (vides = automatiques) : titre, devoir, nom (et son intitulé), classe, ligne libre, date ; s… = afficher
+  titreEnt: '', devoirEnt: '', eleveEnt: '', etiqEleve: '', classeEnt: '', libre: '', sDevoir: true, sEleve: true, sDate: true };
 
 // Nettoie une mise en page venue du serveur (jamais confiance)
 export function assainirMp(mp) {
@@ -33,6 +35,8 @@ export function assainirMp(mp) {
     bandeau: BANDEAUX.includes(x.bandeau) ? x.bandeau : MP_DEFAUT.bandeau,
     haut: txt(x.haut), bas: txt(x.bas), logoBas: !!x.logoBas && (x.logo === 'paillasse' || (x.logo === 'perso' && !!img)),
     num: NUMEROS.includes(x.num) ? x.num : MP_DEFAUT.num,
+    titreEnt: txt(x.titreEnt), devoirEnt: txt(x.devoirEnt), eleveEnt: txt(x.eleveEnt), etiqEleve: txt(x.etiqEleve), classeEnt: txt(x.classeEnt), libre: txt(x.libre),
+    sDevoir: x.sDevoir !== false, sEleve: x.sEleve !== false, sDate: x.sDate !== false,
   };
 }
 
@@ -81,6 +85,7 @@ const CLE = 'paillasse-mise-en-page-v1';
 export function mpHabituelle() {
   try { const t = window.localStorage.getItem(CLE); return t ? assainirMp(JSON.parse(t)) : null; } catch { return null; }
 }
+// titre, devoir et nom de l'en-tête sont propres à chaque document : ils ne font pas partie de la mise en page habituelle
 export function enregistrerMpHabituelle(mp) {
-  try { window.localStorage.setItem(CLE, JSON.stringify(assainirMp(mp))); return true; } catch { return false; }
+  try { window.localStorage.setItem(CLE, JSON.stringify({ ...assainirMp(mp), titreEnt: '', devoirEnt: '', eleveEnt: '' })); return true; } catch { return false; }
 }

@@ -3,13 +3,13 @@ import { createPortal } from "react-dom";
 import { Pic } from "../Pictos";
 import { reduireImage } from "./texteImage";
 import { COULEURS_MEP, LOGO_MAX, assainirMp, mpHabituelle, enregistrerMpHabituelle, MP_DEFAUT } from "../miseEnPage";
-import { LOGO_SVG } from "../impression";
+import { LOGO_SVG, infosEntete } from "../impression";
 
 // Fenêtre « Mise en page » du traitement de texte : logo, couleur, en-tête, pied de page et numéros de page, avec un aperçu de la page.
 // mp : mise en page actuelle (nettoyée) ; changer(mp) l'enregistre dans le document.
 const ratioImage = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i.naturalWidth && i.naturalHeight ? i.naturalWidth / i.naturalHeight : 3); i.onerror = () => ok(3); i.src = src; });
 
-function Apercu({ mp, titre }) {
+function Apercu({ mp, titre, info }) {
   const k = COULEURS_MEP[mp.c];
   const logo = h => mp.logo === 'perso' && mp.img ? <img src={mp.img} alt="" style={{ height: h, maxWidth: h * 3.2, objectFit: 'contain' }}/>
     : mp.logo === 'paillasse' ? <span style={{ height: h, display: 'inline-flex' }} dangerouslySetInnerHTML={{ __html: LOGO_SVG.replace('class="cr-logo"', `height="${h}" width="${Math.round(h * 2.7)}"`) }}/> : null;
@@ -17,7 +17,7 @@ function Apercu({ mp, titre }) {
   return <div className="mep-page" aria-label="Aperçu de la première page" role="img" data-mep-apercu>
     <div className="mep-haut" style={{ color: k.c }}>{mp.haut}</div>
     {mp.bandeau !== 'aucun' && <div className={'mep-bandeau' + (mp.bandeau === 'sobre' ? ' mep-sobre' : '')} style={mp.bandeau === 'plein' ? { background: k.fond, borderTopColor: k.c, borderBottomColor: k.a } : { borderBottomColor: k.c }}>
-      {logo(22)}<div><b style={{ color: k.c }}>{titre || 'Compte rendu'}</b><div className="mep-infos">Devoir · Élève · Date</div></div></div>}
+      {logo(22)}<div><b style={{ color: k.c }}>{mp.titreEnt || titre || 'Compte rendu'}</b><div className="mep-infos">{[...infosEntete({ ...info, mp }).map(([k, v]) => (k ? k + ' ' : '') + v), ...(mp.sDate ? ['Date'] : [])].join(' · ') || '\u00a0'}</div></div></div>}
     <div className="mep-h2" style={{ color: k.c, borderBottomColor: k.a }}>Objectif</div>{lignes(3)}
     <div className="mep-h2" style={{ color: k.c, borderBottomColor: k.a }}>Résultats</div>{lignes(4)}
     <div className="mep-pied">
@@ -26,7 +26,7 @@ function Apercu({ mp, titre }) {
   </div>;
 }
 
-export default function TexteMiseEnPagePanneau({ mp, changer, fermer, titre }) {
+export default function TexteMiseEnPagePanneau({ mp, changer, fermer, titre, info }) {
   const fichier = useRef(null), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
   const maj = x => changer(assainirMp({ ...mp, ...x }));
   const importer = async ev => {
@@ -56,6 +56,19 @@ export default function TexteMiseEnPagePanneau({ mp, changer, fermer, titre }) {
             {[['plein', 'Bandeau de couleur'], ['sobre', 'Sobre (un filet)'], ['aucun', 'Aucun']].map(([v, n]) => <label key={v}><input type="radio" name="mep-bandeau" checked={mp.bandeau === v} onChange={() => maj({ bandeau: v })} data-mep-bandeau={v}/> {n}</label>)}
             <label className="mep-champ">Texte en haut de chaque page <input value={mp.haut} maxLength={90} onChange={e => maj({ haut: e.target.value })} placeholder="Ex. : BTS MDC 2 · TP dosage des fluorures" data-mep-haut/></label>
           </fieldset>
+          <fieldset><legend>Informations de l’en-tête</legend>
+            <label className="mep-champ">Titre <input value={mp.titreEnt} maxLength={90} onChange={e => maj({ titreEnt: e.target.value })} placeholder={titre || 'Titre du document'} data-mep-titre/></label>
+            <label><input type="checkbox" checked={mp.sEleve} onChange={e => maj({ sEleve: e.target.checked })} data-mep-s-eleve/> Afficher un nom</label>
+            {mp.sEleve && <>
+              <label className="mep-champ">Intitulé <input value={mp.etiqEleve} maxLength={40} onChange={e => maj({ etiqEleve: e.target.value })} placeholder="Élève (ou Auteur, Groupe, Nom…)" data-mep-etiq/></label>
+              <label className="mep-champ">Nom <input value={mp.eleveEnt} maxLength={90} onChange={e => maj({ eleveEnt: e.target.value })} placeholder={info && info.eleve ? info.eleve + ' (automatique)' : 'À écrire (rien par défaut)'} data-mep-nom/></label>
+            </>}
+            <label><input type="checkbox" checked={mp.sDevoir} onChange={e => maj({ sDevoir: e.target.checked })} data-mep-s-devoir/> Afficher le devoir</label>
+            {mp.sDevoir && <label className="mep-champ">Devoir <input value={mp.devoirEnt} maxLength={90} onChange={e => maj({ devoirEnt: e.target.value })} placeholder={info && info.devoir ? info.devoir + ' (automatique)' : 'Ex. : TP 3 – Dosage'} data-mep-devoir/></label>}
+            <label className="mep-champ">Classe <input value={mp.classeEnt} maxLength={90} onChange={e => maj({ classeEnt: e.target.value })} placeholder="Ex. : BTS MDC 2" data-mep-classe/></label>
+            <label className="mep-champ">Ligne libre <input value={mp.libre} maxLength={90} onChange={e => maj({ libre: e.target.value })} placeholder="Ex. : Groupe 2 · Binôme : …" data-mep-libre/></label>
+            <label><input type="checkbox" checked={mp.sDate} onChange={e => maj({ sDate: e.target.checked })} data-mep-s-date/> Afficher la date d’impression</label>
+          </fieldset>
           <fieldset><legend>Pied de page (chaque page)</legend>
             <label><input type="checkbox" checked={mp.logoBas} disabled={mp.logo === 'aucun'} onChange={e => maj({ logoBas: e.target.checked })} data-mep-logo-bas/> Logo en bas à gauche</label>
             <label className="mep-champ">Texte au centre <input value={mp.bas} maxLength={90} onChange={e => maj({ bas: e.target.value })} placeholder="Ex. : Lycée Argouges · Grenoble" data-mep-bas/></label>
@@ -63,7 +76,7 @@ export default function TexteMiseEnPagePanneau({ mp, changer, fermer, titre }) {
           </fieldset>
         </div>
         <div className="mep-droite">
-          <Apercu mp={mp} titre={titre}/>
+          <Apercu mp={mp} titre={titre} info={info}/>
           <p className="mep-note">Le pied de page et les numéros s’impriment avec Chrome et Edge. Firefox imprime à la place ses propres numéros.</p>
         </div>
       </div>
