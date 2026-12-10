@@ -2932,6 +2932,31 @@ function genRgbCalcul() {
   return { intro, questions: [q1, q2, q3], retenir: ['Procédé stable : T = Ta + G × Y en régime permanent.', 'Régulation P : T = frac(Ta + G × Kp × c|1 + G × Kp), ES = frac(c − Ta|1 + G × Kp) : il diminue quand Kp augmente, sans s’annuler.'] };
 }
 // Sim 371 (1STL) : notice d'un appareil « ± (p % de la lecture + n digits) » : demi-étendue, incertitude-type (loi uniforme) et comparaison à une valeur certifiée (écart < 2 u)
+// Sim 371 (1STL), instruments : incertitude-type d'une lecture sur graduation, type A d'une série, appareil numérique sur un calibre donné
+function genInsCalcul() {
+  const ins = tire([{ n: 'une burette', g: 'graduée', d: 0.05, u: 'mL', dd: 2 }, { n: 'une éprouvette', g: 'graduée', d: 1, u: 'mL', dd: 0 }, { n: 'un thermomètre à alcool', g: 'gradué', d: 0.5, u: '°C', dd: 1 }]);
+  const ug = ins.d / (2 * Math.sqrt(3));
+  const base = tire([9.85, 12.40, 15.65]), ecarts = tire([[0, 0.05, -0.05, 0.10, 0], [0.05, 0, -0.05, 0, 0.05], [-0.05, 0.05, 0.10, 0, -0.05]]);
+  const serie = ecarts.map(e => Math.round((base + e) * 100) / 100), n = serie.length, moy = serie.reduce((a, b) => a + b, 0) / n;
+  const s = Math.sqrt(serie.reduce((a, b) => a + (b - moy) ** 2, 0) / (n - 1)), uA = s / Math.sqrt(n);
+  const Lv = tire([0.874, 1.326, 1.718]), L20 = Math.round(Lv * 100) / 100, a20 = 0.005 * L20 + 3 * 0.01, u20 = a20 / Math.sqrt(3), u2 = (0.005 * Lv + 3 * 0.001) / Math.sqrt(3);
+  const f = (x, d) => FM.nbf(x, d);
+  const intro = `On lit une seule fois ${ins.n} ${ins.g} tous les ${f(ins.d, ins.dd)}${NB}${ins.u}. Ailleurs, on répète 5 fois le même titrage et on relève les volumes équivalents (mL) : ${serie.map(x => f(x, 2)).join(' ; ')}. Enfin, un voltmètre dont la notice indique ± (0,5${NB}% de la lecture + 3 digits) affiche ${f(Lv, 3)}${NB}V sur le calibre 2${NB}V (digit 0,001${NB}V) et ${f(L20, 2)}${NB}V sur le calibre 20${NB}V (digit 0,01${NB}V). Lecture et notice : loi uniforme ; série : mesures indépendantes.`;
+  const q1 = { id: 'i0', type: 'num', q: <>Quelle est l’<b>incertitude-type de lecture</b> sur {ins.n}, en {ins.u} ?</>, unite: ins.u, vrai: ug, tolRel: 0.03, csMin: 2,
+    aide: <>Demi-étendue a = demi-graduation ; u = <Frac haut={<>a</>} bas={<>√3</>} />.</>,
+    pieges: [[ins.d, 'C’est la graduation entière : prenez-en la moitié, puis divisez par √3.'], [ins.d / 2, 'C’est la demi-étendue a : divisez-la par √3.']],
+    expl: <>u = <Frac haut={<>{f(ins.d, ins.dd)}</>} bas={<>2√3</>} /> = <b>{f(ug, 3)}{NB}{ins.u}</b>.</> };
+  const q2 = { id: 'i1', type: 'num', q: <>Quelle est l’<b>incertitude-type de type A</b> sur le volume moyen, en mL ?</>, unite: 'mL', vrai: uA, tolRel: 0.04, csMin: 2,
+    aide: <>s : écart-type expérimental (calculatrice, division par n − 1) ; u = <Frac haut={<>s</>} bas={<>√n</>} /> avec n = 5.</>,
+    pieges: [[s, 'C’est l’écart-type d’une mesure : divisez par √5 pour la moyenne.'], [s / n, 'Le diviseur est √n, pas n.']],
+    expl: <>Moyenne {f(moy, 3)}{NB}mL ; s = {f(s, 3)}{NB}mL ; u = <Frac haut={<>{f(s, 3)}</>} bas={<>√5</>} /> = <b>{f(uA, 3)}{NB}mL</b>.</> };
+  const q3 = { id: 'i2', type: 'num', q: <>Quelle est l’<b>incertitude-type</b> de la tension lue sur le <b>calibre 20 V</b>, en V ?</>, unite: 'V', vrai: u20, tolRel: 0.03, csMin: 2,
+    aide: <>a = <Frac haut={<>0,5</>} bas={<>100</>} /> × lecture + 3 × (digit du calibre) ; u = <Frac haut={<>a</>} bas={<>√3</>} />.</>,
+    pieges: [[u2, 'C’est l’incertitude sur le calibre 2 V : ici un digit vaut 0,01 V.'], [a20, 'C’est la demi-étendue a : divisez-la par √3.']],
+    expl: <>a = <Frac haut={<>0,5</>} bas={<>100</>} /> × {f(L20, 2)} + 3 × 0,01 = {f(a20, 4)}{NB}V ; u = <b>{f(u20, 3)}{NB}V</b>, environ {f(u20 / u2, 0)} fois plus que sur le calibre 2 V : on choisit le plus petit calibre qui contient la valeur.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Graduation : u = frac(d|2√3).', 'Type A : u = frac(s|√n).', 'Notice : u = frac(a|√3) ; un calibre plus grand a un digit plus grand.'] };
+}
 function genJfiCalcul() {
   const cas = tire([
     { app: 'conductimètre', g: 'conductivité', u: 'µS/cm', L: [84.6, 112.3, 146.8, 171.5], pc: [1, 1.5, 2], nd: [1, 2, 3], q: 0.1, d: 1 },
@@ -9070,6 +9095,7 @@ const FAMILLES_BRUTES = [
   { id: 'bie-calcul', groupe: 'Formules', titre: 'Budget d’incertitude d’un dosage par étalonnage : incertitude composée, élargie et part d’une source (BTS)', gen: genBieCalcul, domaine: 'Budget d’incertitude d’un dosage par étalonnage' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
+  { id: 'jfi-ins-calcul', groupe: 'Formules', titre: 'Instruments de mesure : lecture d’une graduation, série répétée et voltmètre sur un calibre (première STL)', gen: genInsCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },

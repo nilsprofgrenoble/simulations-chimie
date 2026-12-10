@@ -450,6 +450,10 @@ export default {
       refs: ['34:jfi-sapp-notice'] },
     { id: 'jfi-compat', nom: 'Comparer un résultat à une valeur de référence', capacite: 'Comparer un résultat de mesure à une valeur de référence à l’aide de l’incertitude-type (écart et critère de compatibilité).',
       refs: ['37:prevoir:jfi-ana-compatibilite', '77:plausible:jfi-val-compatible-faux', '36:jfi-calcul'] },
+    { id: 'jfi-ins-choisir', nom: 'Choisir un instrument et son calibre', capacite: 'Choisir un instrument de mesure adapté (résolution, temps de réponse, étendue de mesure) et le calibre adapté ; estimer l’influence d’un changement de calibre sur l’incertitude-type.',
+      refs: ['37:prevoir:jfi-ana-ins-reponse', '37:prevoir:jfi-ana-ins-etendue', '37:prevoir:jfi-ana-ins-calibre', '34:jfi-sapp-ins-calibre'] },
+    { id: 'jfi-ins-incertitude', nom: 'Incertitude-type d’un instrument gradué, jaugé ou numérique', capacite: 'Évaluer l’incertitude-type d’un instrument gradué ou jaugé (type A, lecture, tolérance) et d’un instrument à affichage numérique à partir de la notice constructeur.',
+      refs: ['37:prevoir:jfi-ana-ins-jauge', '77:plausible:jfi-val-ins-multimetre', '77:plausible:jfi-val-ins-burette', '77:plausible:jfi-val-ins-repetee', '34:jfi-sapp-ins-pipette', '36:jfi-ins-calcul'] },
   ],
   'stl1-chaine-mesure': [
     { id: 'capt-entree-sortie', nom: 'Grandeurs d’entrée et de sortie d’un capteur', capacite: 'Identifier les grandeurs d’entrée et de sortie d’un capteur.',
