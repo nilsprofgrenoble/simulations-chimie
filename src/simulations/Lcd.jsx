@@ -101,7 +101,7 @@ export function SimulationLcd() {
   const ETAPES = [
     { id: 'couches', titre: 'Un point d’afficheur',
       texte: <>Un afficheur à cristaux liquides (calculatrice, montre, écran) est formé de zones qui sont <strong>claires</strong> ou <strong>sombres</strong>. La lumière d’un <strong>rétroéclairage</strong> traverse trois éléments : un <strong>polariseur</strong>, une cellule de <strong>cristal liquide</strong> et un <strong>analyseur</strong>. On les a déjà rencontrés : le polariseur et l’analyseur sont les filtres de la simulation précédente.</>,
-      tache: { type: 'qcm', q: 'Quel est le rôle du polariseur, placé à l’entrée ?', options: ['rendre la lumière polarisée rectilignement', 'produire la lumière', 'faire tourner la polarisation', 'colorer la lumière'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quel est le rôle du polariseur, placé à l’entrée ?', options: ['rendre la lumière polarisée rectilignement', 'produire la lumière à partir du courant électrique', 'faire tourner la polarisation de la lumière de 90°', 'colorer la lumière en rouge, vert ou bleu'], bonne: 0,
         expl: 'Le rétroéclairage envoie de la lumière naturelle. Le polariseur ne garde qu’une direction : la lumière devient polarisée rectilignement.', indice: 'Souvenez-vous de la lumière naturelle devant un polariseur.' } },
     { id: 'croises', titre: 'Deux filtres croisés',
       texte: <>Retirons d’abord le cristal liquide. Le polariseur est <strong>vertical</strong> et l’analyseur <strong>horizontal</strong> : les filtres sont <strong>croisés</strong>. Regardez la direction des petits traits jaunes avant et après l’analyseur.</>,
@@ -113,18 +113,18 @@ export function SimulationLcd() {
         expl: 'L’hélice fait faire un quart de tour aux molécules, et la polarisation suit : elle tourne de 90°, de verticale à horizontale.', indice: 'Comparez la direction des traits avant et après la cellule.' } },
     { id: 'clair', titre: 'Sans tension',
       texte: <>La lumière sort de la cellule polarisée <strong>horizontalement</strong>. L’analyseur, lui aussi horizontal, est placé juste derrière. L’écran est <strong>éclairé</strong> : la zone est <strong>claire</strong>.</>,
-      tache: { type: 'qcm', q: 'Pourquoi la lumière traverse-t-elle l’analyseur ?', options: ['sa polarisation est parallèle à l’axe de l’analyseur', 'elle est naturelle', 'l’analyseur est transparent', 'elle n’est pas polarisée'], bonne: 0,
+      tache: { type: 'qcm', q: 'Pourquoi la lumière traverse-t-elle l’analyseur ?', options: ['sa polarisation est parallèle à l’axe de l’analyseur', 'elle est naturelle, donc l’analyseur la laisse passer', 'l’analyseur est transparent à toutes les lumières visibles', 'elle n’est pas polarisée, donc rien ne la bloque'], bonne: 0,
         expl: 'Le cristal a tourné la polarisation de 90° : elle est maintenant dans la direction de l’axe de l’analyseur, qui la laisse passer.', indice: 'Comparez la direction de la lumière à la sortie du cristal avec l’axe de l’analyseur.' } },
     { id: 'tension', titre: 'On applique une tension',
       retenirTitre: 'À retenir : sans tension, zone claire', retenir: <><SvgSansTensionCarte/><ul style={ULS}>
         <li>Sans tension, le cristal liquide en <strong>hélice</strong> fait tourner la polarisation de <strong>90°</strong>.</li>
         <li>Filtres croisés : la lumière passe, la zone est <strong>claire</strong>.</li></ul></>,
       texte: <>Une <strong>tension</strong> est appliquée entre les deux plaques (les électrodes) : un <strong>champ électrique</strong> apparaît. Cliquez sur « <strong>Appliquer la tension</strong> » et regardez les molécules : elles <strong>s’alignent le long du champ</strong>, l’hélice disparaît.</>,
-      tache: { type: 'qcm', q: 'Sous tension, que devient la direction de polarisation en sortie du cristal ?', options: ['elle ne tourne plus : c’est celle du polariseur', 'elle tourne de 90°', 'elle tourne de 180°', 'la lumière devient naturelle'], bonne: 0,
+      tache: { type: 'qcm', q: 'Sous tension, que devient la direction de polarisation en sortie du cristal ?', options: ['elle ne tourne plus : c’est celle du polariseur', 'elle tourne encore de 90°, comme sans tension', 'elle tourne de 180° au passage du cristal', 'la lumière devient naturelle (non polarisée) en sortie'], bonne: 0,
         expl: 'Sans hélice, rien ne fait tourner la polarisation : elle reste verticale, comme à la sortie du polariseur.', indice: 'Regardez les traits jaunes dans la cellule quand les molécules sont alignées.' } },
     { id: 'sombre', titre: 'Sous tension : zone sombre',
       texte: <>La tension est maintenant appliquée (vous pouvez la retirer et la remettre avec le bouton). La lumière sort de la cellule polarisée <strong>verticalement</strong>, et l’analyseur est <strong>horizontal</strong>.</>,
-      tache: { type: 'qcm', q: 'Pourquoi la zone sous tension est-elle sombre ?', options: ['la polarisation est perpendiculaire à l’axe de l’analyseur : extinction', 'le cristal absorbe toute la lumière', 'la lampe s’éteint', 'l’analyseur tourne tout seul'], bonne: 0,
+      tache: { type: 'qcm', q: 'Pourquoi la zone sous tension est-elle sombre ?', options: ['sa polarisation est perpendiculaire à l’axe de l’analyseur : extinction', 'le cristal sous tension absorbe toute la lumière qui le traverse', 'la lampe s’éteint dès que la tension est appliquée', 'l’analyseur tourne tout seul sous l’effet de la tension'], bonne: 0,
         expl: 'La lumière vibre verticalement alors que l’analyseur ne laisse passer que l’horizontale : plus rien ne passe, la zone est sombre.', indice: 'Souvenez-vous des filtres croisés de l’étape 2.' } },
     { id: 'segments', titre: 'Écrire un chiffre',
       retenirTitre: 'À retenir : sous tension, zone sombre', retenir: <><SvgSousTensionCarte/><ul style={ULS}>

@@ -145,11 +145,11 @@ export function SimulationOem() {
         <li><strong>E = h f = {avecIndices('frac(hc|λ)')}</strong> : plus λ est petite, plus le photon est énergétique.</li>
         <li>L’énergie se donne en joules ou en électronvolts (1 eV = 1,60×10⁻¹⁹ J).</li></ul></>,
       texte: <>Un rayonnement est <strong>ionisant</strong> si l’énergie de ses photons est supérieure à environ <strong>10 eV</strong> : il peut alors arracher des électrons à la matière. Déplacez le repère et regardez l’énergie des photons selon le domaine.</>,
-      tache: { type: 'qcm', q: 'Lequel de ces rayonnements est ionisant ?', options: ['la lumière visible d’une lampe', 'les micro-ondes d’un four', 'les rayons X d’un appareil de radiographie', 'l’infrarouge d’un radiateur'], bonne: 2,
+      tache: { type: 'qcm', q: 'Lequel de ces rayonnements est ionisant ?', options: ['la lumière visible d’une lampe de bureau', 'les micro-ondes d’un four de cuisine', 'les rayons X d’une radiographie dentaire', 'l’infrarouge d’un radiateur électrique'], bonne: 2,
         expl: 'Les photons X ont des énergies de plusieurs centaines d’eV ou plus, bien au-dessus de 10 eV. Visible, micro-ondes et infrarouge ont des photons de moins de 3 eV.', indice: 'Placez le repère dans chaque domaine et comparez l’énergie à 10 eV.' } },
     { id: 'effets', titre: 'Chauffer sans ioniser',
       texte: <>Les photons des <strong>micro-ondes</strong> ont une énergie très inférieure à 10 eV, pourtant un four à micro-ondes chauffe les aliments. Placez le repère sur 12 cm et lisez l’énergie.</>,
-      tache: { type: 'qcm', q: 'Comment l’expliquer ?', options: ['les photons sont ionisants et brûlent les aliments', 'l’énergie absorbée par l’eau des aliments agite les molécules, sans arracher d’électrons', 'les micro-ondes ont une énergie supérieure à celle des rayons X', 'les aliments émettent eux-mêmes des rayons gamma'], bonne: 1,
+      tache: { type: 'qcm', q: 'Comment l’expliquer ?', options: ['les photons sont ionisants et brûlent les aliments de l’intérieur', 'l’énergie absorbée agite les molécules d’eau, sans arracher d’électrons', 'les micro-ondes ont une énergie de photon supérieure à celle des rayons X', 'les aliments émettent eux-mêmes des rayons gamma très faibles'], bonne: 1,
         expl: 'Les micro-ondes ne sont pas ionisantes : leur énergie, absorbée par les molécules d’eau, augmente l’agitation thermique et échauffe les aliments.', indice: 'Comparez l’énergie des photons au seuil de 10 eV, puis pensez à ce que devient l’énergie absorbée.' } },
     { id: 'indice', titre: 'L’indice d’un milieu transparent',
       retenirTitre: 'À retenir : effets d’un rayonnement', retenir: <><SvgIonisantCarte/><ul style={ULS}>

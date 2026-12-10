@@ -125,7 +125,7 @@ export function SimulationBiot() {
   const ETAPES = [
     { id: 'lumiere', titre: 'Un composé qui fait tourner la lumière',
       texte: <>Une lampe émet de la lumière qu’un <strong>polariseur</strong> rend « polarisée » : elle oscille dans un seul plan, ici <strong>vertical</strong> (les traits jaunes). Ce faisceau traverse une cuve contenant une solution de camphre, une molécule <strong>chirale</strong>. Le cadran de droite montre l’orientation du plan de polarisation à la sortie de la cuve. Observez les traits jaunes le long du faisceau.</>,
-      tache: { type: 'qcm', q: 'Que fait la solution chirale au plan de polarisation de la lumière ?', options: ['Elle le supprime : la lumière ne sort plus polarisée', 'Elle le laisse vertical et affaiblit seulement la lumière', 'Elle le fait tourner d’un angle α, appelé pouvoir rotatoire', 'Elle le divise en deux plans perpendiculaires'], bonne: 2,
+      tache: { type: 'qcm', q: 'Que fait la solution chirale au plan de polarisation de la lumière ?', options: ['Elle le supprime : la lumière ne sort plus polarisée', 'Elle le laisse vertical et affaiblit seulement la lumière', 'Elle le fait tourner d’un angle α, appelé pouvoir rotatoire', 'Elle le divise en deux plans perpendiculaires, un par énantiomère'], bonne: 2,
         expl: 'Un composé chiral est « optiquement actif » : il fait tourner le plan de polarisation d’un angle α, le pouvoir rotatoire, que l’on mesure avec un polarimètre.',
         indice: 'Comparez l’orientation des traits jaunes avant la cuve et après la cuve, puis regardez l’aiguille du cadran.' } },
     { id: 'sens', titre: 'Dextrogyre ou lévogyre ?',
@@ -166,7 +166,7 @@ export function SimulationBiot() {
       tache: { type: 'action', ok: okRacemique, consigne: okRacemique ? '✓ α = 0° : le plan de polarisation n’a pas tourné.' : 'Réglez la composition pour que α = 0°.' } },
     { id: 'racemique', titre: 'Pourquoi α = 0 ?',
       texte: <>Pour le mélange de 50 % de (+) et 50 % de (−), le cadran indique α = 0° : le plan de polarisation n’a pas tourné.</>,
-      tache: { type: 'qcm', q: 'Pourquoi le plan ne tourne-t-il pas ?', options: ['Les deux énantiomères se détruisent chimiquement et disparaissent', 'Leurs rotations opposées, en quantités égales, se compensent exactement', 'Le polarimètre ne sait pas mesurer un mélange', 'La solution est trop diluée pour faire tourner le plan'], bonne: 1,
+      tache: { type: 'qcm', q: 'Pourquoi le plan ne tourne-t-il pas ?', options: ['Les deux énantiomères se détruisent chimiquement et disparaissent du mélange', 'Leurs rotations opposées, en quantités égales, se compensent exactement', 'Le polarimètre ne sait pas mesurer un mélange de deux espèces', 'La solution est trop diluée pour faire tourner le plan'], bonne: 1,
         expl: '50 % de (+) donnent +x° et 50 % de (−) donnent −x° : la somme est nulle. Ce mélange 50/50 s’appelle un mélange racémique ; les deux molécules sont bien présentes, mais le mélange est optiquement inactif.',
         indice: 'Que vaut la rotation du (+) ? celle du (−) ? Que donne leur somme quand les quantités sont égales ?' } },
     { id: 'ee', titre: 'L’excès énantiomérique',
