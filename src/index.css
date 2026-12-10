@@ -311,6 +311,17 @@ html.mode-document .dock-btn { display: none !important; }   /* signalement et c
 [data-mode-document] .gr-devoir[data-cours-eleve] { padding: 3px 10px; margin: 0 0 4px; border-radius: 10px; gap: 2px; }
 [data-mode-document] .gr-devoir[data-cours-eleve] > .gr-devoir-ligne { font-size: 14px; gap: 2px 10px; }
 [data-mode-document] .gr-devoir[data-cours-eleve] [data-rendre-tp] { padding: 3px 12px !important; min-height: 28px; }
+/* Barre d'outils du tableur : une seule ligne sur un portable de 1366 px. « Ajouter au compte rendu » passe en icône (le texte reste dans l'info-bulle et pour les lecteurs d'écran) ;
+   « Graphique » aussi sous 1280 px. */
+@media (max-width: 1440px) {
+  [data-mode-document] .mo-droite .cr-bt-ajouter .tb-lib { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [data-mode-document] .mo-droite .cr-bt-ajouter { padding-left: 9px; padding-right: 9px; }
+}
+@media (max-width: 1279px) {
+  [data-mode-document] .mo-droite .tb-action:not([data-etendre-selection]) .tb-lib { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [data-mode-document] .mo-droite .tb-action:not([data-etendre-selection]) { padding-left: 9px; padding-right: 9px; }
+}
+html.cr-pousse [data-mode-document] .mo-droite :is(.tb-action:not([data-etendre-selection]), .cr-bt-ajouter) .tb-lib { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [data-mode-document] .cra-bandeau { padding: 4px 10px; margin: 0 0 4px; font-size: 13px; line-height: 1.35; gap: 4px 10px; border-radius: 10px; }
 [data-mode-document] .cra-bandeau .cra-principal { min-height: 30px; padding: 4px 12px; font-size: 13px; }
 [data-mode-document] .tb-formule { margin-bottom: 4px; }
