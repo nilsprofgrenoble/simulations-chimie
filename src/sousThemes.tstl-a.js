@@ -476,6 +476,10 @@ export default {
       refs: ['37:prevoir:oeil1-ana-myope-loin', '37:prevoir:oeil1-ana-correction', '77:plausible:oeil1-val-pp-hyper'] },
     { id: 'oeil1-persistance', nom: 'La persistance rétinienne', capacite: 'Citer des applications faisant appel à la persistance rétinienne et estimer l’ordre de grandeur de sa durée.',
       refs: ['37:prevoir:oeil1-ana-persistance', '77:plausible:oeil1-val-fps', '34:oeil1-sapp-persistance', '36:oeil1-calcul'] },
+    { id: 'coul1-additive', nom: 'Vision des couleurs et synthèse additive', capacite: 'Expliquer la perception des couleurs par les trois types de cônes ; synthèse additive et composantes d’une couleur.',
+      refs: ['77:plausible:coul1-val-blanc', '77:plausible:coul1-val-orange', '77:plausible:coul1-val-nuit', '37:prevoir:coul1-ana-daltonien', '34:coul1-sapp-composantes', '36:coul1-calcul'] },
+    { id: 'coul1-soustractive', nom: 'Couleur des objets, filtres et synthèse soustractive', capacite: 'Interpréter la couleur perçue d’un objet, l’effet d’un filtre, la synthèse soustractive.',
+      refs: ['37:prevoir:coul1-ana-eclairage', '37:prevoir:coul1-ana-filtre', '37:prevoir:coul1-ana-encres'] },
   ],
   'stl1-separation-purification': [
     { id: 'extrsolv-choix', nom: 'Choisir un solvant d’extraction', capacite: 'Justifier le choix d’un solvant d’extraction à l’aide de données tabulées (miscibilité avec l’eau, solubilité de l’espèce, sécurité).',
