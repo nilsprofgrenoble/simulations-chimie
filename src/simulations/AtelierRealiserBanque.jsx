@@ -2764,6 +2764,27 @@ function genOeil1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Durée entre deux images : T = frac(1|f).', 'Persistance rétinienne ≈ 50 ms : il faut au moins 20 images par seconde pour une animation fluide.', 'Nombre d’images = f × durée.'] };
 }
+// Sim 415 (1STL) : appareil photo : position du capteur (conjugaison, en mm), angle de champ, temps de pose équivalent
+function genApp1Calcul() {
+  const f = tire([35, 50, 85]), L = tire([1000, 2000, 5000]), s = (L * f) / (L - f);
+  const l = tire([36, 23.5]), fc = tire([24, 50, 100]), al = (2 * Math.atan(l / (2 * fc)) * 180) / Math.PI;
+  const [N1, N2] = tire([[8, 4], [5.6, 11], [4, 8], [11, 5.6]]), t1 = tire([4, 8, 16]), t2 = (t1 * N2 * N2) / (N1 * N1);
+  const intro = `Un objectif de focale f′ = ${f}${NB}mm photographie un objet à ${FM.nbf(L / 1000, 1)}${NB}m. Sur un autre appareil, le capteur mesure ℓ = ${FM.nbf(l, 1)}${NB}mm de large et l’objectif a une focale de ${fc}${NB}mm. Enfin, une photo est bien exposée à N = ${FM.nbf(N1, 1)} avec un temps de pose de ${t1}${NB}ms.`;
+  const q1 = { id: 'a0', type: 'num', q: <>À quelle distance de l’objectif doit être le capteur, en mm ?</>, unite: 'mm', vrai: s, tolRel: 0.001, csMin: 4,
+    aide: <><Frac haut={<>1</>} bas={<>OA′</>} /> = <Frac haut={<>1</>} bas={<>f′</>} /> + <Frac haut={<>1</>} bas={<>OA</>} />, avec OA = −{L}{NB}mm.</>,
+    pieges: [[f, 'C’est la position pour un objet à l’infini.'], [(L * f) / (L + f), 'Signe : OA est négatif.']],
+    expl: <>OA′ = <b>{FM.nbf(s, 2)}{NB}mm</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Calculez l’<b>angle de champ</b> horizontal (objet à l’infini), en degrés.</>, unite: '°', vrai: al, tolRel: 0.01, csMin: 2,
+    aide: <>tan(<Frac haut={<>α</>} bas={<>2</>} />) = <Frac haut={<>ℓ</>} bas={<>2 f′</>} /> ; calculatrice en degrés.</>,
+    pieges: [[al / 2, 'C’est la moitié de l’angle : doublez.'], [(al * Math.PI) / 180, 'Résultat en radians : la question demande des degrés.']],
+    expl: <>α = 2 × arctan(<Frac haut={<>{FM.nbf(l, 1)}</>} bas={<>2 × {fc}</>} />) = <b>{FM.nbf(al, 1)}°</b>.</> };
+  const q3 = { id: 'a2', type: 'num', q: <>Quel temps de pose, en ms, donne la même exposition à N = {FM.nbf(N2, 1)} ?</>, unite: 'ms', vrai: t2, tolRel: 0.02, csMin: 2,
+    aide: <>Même exposition : <Frac haut={<>t</>} bas={<>N²</>} /> reste constant.</>,
+    pieges: [[(t1 * N2) / N1, 'L’exposition varie comme 1/N² : utilisez le carré du rapport des N.'], [(t1 * N1 * N1) / (N2 * N2), 'Rapport inversé : en fermant (N plus grand), il faut poser plus longtemps.']],
+    expl: <>t = {t1} × <Frac haut={<>{FM.nbf(N2, 1)}²</>} bas={<>{FM.nbf(N1, 1)}²</>} /> = <b>{FM.nbf(t2, 1)}{NB}ms</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Mise au point : frac(1|OA′) − frac(1|OA) = frac(1|f′).', 'Angle de champ : tan(frac(α|2)) = frac(ℓ|2 f′).', 'Exposition : frac(t|N²) constant.'] };
+}
 // Sim 414 (1STL) : lentille mince : position de l'image (conjugaison), grandissement, distance focale par la méthode de Bessel
 function genLent1Calcul() {
   const f = tire([5, 8, 10, 12, 15, 20]), k = tire([1.5, 2, 2.5, 3, 4]), OA = -k * f, OAp = (OA * f) / (OA + f), g = OAp / OA;
@@ -8969,6 +8990,7 @@ const FAMILLES_BRUTES = [
   { id: 'oeil1-calcul', groupe: 'Formules', titre: 'Persistance rétinienne : durée entre deux images et animation fluide (première STL)', gen: genOeil1Calcul, domaine: 'L’œil : voir net et corriger' },
   { id: 'coul1-calcul', groupe: 'Formules', titre: 'Couleurs d’un écran : composantes de 0 à 255 et sous-pixels (première STL)', gen: genCoul1Calcul, domaine: 'Voir les couleurs' },
   { id: 'lent1-calcul', groupe: 'Formules', titre: 'Lentille mince : position, grandissement et focale par Bessel (première STL)', gen: genLent1Calcul, domaine: 'Lentille mince et focométrie' },
+  { id: 'app1-calcul', groupe: 'Formules', titre: 'Appareil photo : mise au point, angle de champ et temps de pose (première STL)', gen: genApp1Calcul, domaine: 'L’appareil photo numérique' },
   { id: 'tor1-calcul', groupe: 'Formules', titre: 'Alarme en tout ou rien : tension au seuil, quantum du CAN, seuil en nombre N (première STL)', gen: genTorCalcul, domaine: 'Chaîne de mesure en tout ou rien et régulation' },
   { id: 'eta1-calcul', groupe: 'Formules', titre: 'Étalonnage d’un pH-mètre : pH par le modèle, écart à un tampon, incertitude-type (première STL)', gen: genEta1Calcul, domaine: 'Étalonner un capteur ou une chaîne de mesure' },
   { id: 'biot-alpha', groupe: 'Formules', titre: 'Loi de Biot : pouvoir rotatoire, dilution et concentration (terminale STL)', gen: genBiotAlpha, domaine: 'Pouvoir rotatoire et loi de Biot' },

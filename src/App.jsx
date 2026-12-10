@@ -337,6 +337,7 @@ const SimulationOeil1 = paresseux(() => import("./simulations/Oeil1"), "Simulati
 const SimulationCouleur1 = paresseux(() => import("./simulations/Couleur1"), "SimulationCouleur1");
 const SimulationLentille1 = paresseux(() => import("./simulations/Lentille1"), "SimulationLentille1");
 const SimulationAb1 = paresseux(() => import("./simulations/Ab1"), "SimulationAb1");
+const SimulationAppareil1 = paresseux(() => import("./simulations/Appareil1"), "SimulationAppareil1");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
 const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
@@ -888,6 +889,7 @@ const SIMULATIONS = [
   { id:417, label:"Voir les couleurs : cônes, synthèses et filtres", niveau:"1STL", icon:"🎨", color:"#be185d", component: SimulationCouleur1 },
   { id:414, label:"Lentille mince : images, focométrie et loupe", niveau:"1STL", icon:"🔍", color:"#0369a1", component: SimulationLentille1 },
   { id:419, label:"Acides et bases en solution aqueuse", niveau:"1STL", icon:"🧪", color:"#0f766e", component: SimulationAb1 },
+  { id:415, label:"L’appareil photo numérique : mise au point, zoom, ouverture et capteur", niveau:"1STL", icon:"📷", color:"#0369a1", component: SimulationAppareil1 },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });

@@ -3997,5 +3997,15 @@
  "77:plausible:ab1-val-signe": "VAL978",
  "77:plausible:ab1-val-eau": "VAL979",
  "77:plausible:ab1-val-dilution-base": "VAL980",
- "36:ab1-calcul": "REA347"
+ "36:ab1-calcul": "REA347",
+ "34:app1-sapp-portrait.0": "SAPP981",
+ "34:app1-sapp-portrait.1": "SAPP982",
+ "37:prevoir:app1-ana-telephone": "ANA1693",
+ "37:prevoir:app1-ana-capteur": "ANA1694",
+ "37:prevoir:app1-ana-ouvrir": "ANA1695",
+ "37:prevoir:app1-ana-numerique": "ANA1696",
+ "77:plausible:app1-val-pixel": "VAL981",
+ "77:plausible:app1-val-champ": "VAL982",
+ "77:plausible:app1-val-pose": "VAL983",
+ "36:app1-calcul": "REA348"
 }
