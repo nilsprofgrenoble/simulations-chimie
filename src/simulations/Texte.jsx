@@ -7,6 +7,7 @@ import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
 import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
 import { rectSel, casesDuRect, fusionsTouchees, fusionner, separer, inserer as insererTab, supprimer as supprimerTab, carteFusions } from "./texteTableau";
+import { figDeTableau, celluleCouvrante, offsetDans, placerDans, texteCase } from "./texteTableauPage";
 import { lireDom, rendreDans, domConforme, assainirDoc, garderImposes, ajouterZonesLibres, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
 import { reduireImage } from "./texteImage";
 import EditeurDessin from "./EditeurDessin";
@@ -75,7 +76,7 @@ const AIDE = [
   'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Insertion › Symboles et unités » insère lettres grecques, flèches, ± × ° et unités courantes.',
   'Taille du texte : sélectionnez le texte puis choisissez sa taille (en points ; le texte normal fait 12 pt).',
   'Tableau : tirez le bord d’une colonne pour changer sa largeur (double-clic sur le bord : largeur automatique) ; ✎ ouvre la mise en forme du tableau (taille du texte, alignement des colonnes, gras, couleurs, bordures).',
-  'Fusionner des cases (✎ sur le tableau) : choisissez plusieurs cases en glissant de l’une à l’autre, ou clic sur la première puis Maj + clic sur la dernière (sur tablette : bouton « Étendre la sélection », puis touchez la dernière case), et cliquez sur « Fusionner ». « Séparer » les redécoupe. « + Ligne » et « + Colonne » ajoutent là où se trouve la sélection ; Entrée passe à la ligne dans une case.',
+  'Tableau dans la page : cliquez dans une case pour y écrire (Tabulation : case suivante ; après la dernière, une ligne est ajoutée ; Entrée : à la ligne dans la case ; Échap : sortir). Une barre « Tableau » apparaît au-dessus : lignes et colonnes, gras, Fusionner / Séparer, « Plus d’options… » (couleurs, bordures, légende). Plusieurs cases : glissez de l’une à l’autre, ou Maj + clic sur la dernière (sur tablette : « Plusieurs cases », puis touchez la dernière case).',
   'Image, dessin ou tableau à côté du texte : le bouton à droite de la figure la place à gauche du texte, puis à droite, puis en pleine ligne. Deux figures placées à gauche se mettent côte à côte ; tirez le coin d’une image pour régler la largeur de la colonne de texte qui reste.',
   'Menu « Insertion » : un graphique ou un tableau préparé dans le tableur (dans le tableur, bouton « Au compte rendu »), un tableau simple à saisir ici (✎ pour le modifier ensuite), une image (photo ou schéma, réduite automatiquement), un dessin, un saut de page, des symboles et unités.',
   'Pas de formules d’équations en deux dimensions (fractions, racines) : écrivez-les en ligne, par exemple (a + b) / c, avec indices et exposants.',
@@ -245,6 +246,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const touche = ev => {
     if (lecture) return;   // lecture seule : seules les touches de sélection et de copie du navigateur servent
     if (surToucheHistorique(h, ev, true)) { pousser(); return; }
+    const ca = caseActive.current; if (ca && ca.td && ca.td.contains(ev.target)) { toucheCase(ev, ca); return; }
     if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); pousser(); insererSaut(); return; }   // Ctrl+Entrée : saut de page (comme dans Word)
     if (ev.key === 'Enter' && !ev.shiftKey) {   // Entrée dans une puce vide : on sort de la liste
       const c = blocsChoisis()[0];
@@ -327,6 +329,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     if (lecture) return;
     const dt = ev.clipboardData || window.clipboardData; if (!dt) return;
     ev.preventDefault();
+    const ca = caseActive.current;
+    if (ca && ca.td && ca.td.contains(ev.target)) { document.execCommand('insertText', false, (dt.getData('text/plain') || '').replace(/\r\n?/g, '\n').replace(/\t/g, ' ')); return; }   // dans une case : texte seul
     const html = dt.getData('text/html') || '', txt = (dt.getData('text/plain') || '').replace(/\r\n?/g, '\n');
     const image = [...(dt.files || [])].find(f => /^image\//.test(f.type)) || [...(dt.items || [])].map(i => (i.kind === 'file' && /^image\//.test(i.type) ? i.getAsFile() : null)).find(Boolean);
     setMsg('');
@@ -398,6 +402,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   // Panneau « Tableau » : contenu, puis présentation (largeurs w, taille fs, alignement ca, bordures bo, mise en forme des cases st : voir texteDoc.js)
   const ouvrirTableau = () => setOutilIns(o => (o && o.type === 'tab' && !o.remplace ? null : { type: 'tab', cible: curseurCible(), remplace: null, rows: Array.from({ length: 3 }, () => ['', '', '']), ent: true, leg: '', ca: 'ccc', st: {}, mg: [], sel: { i: 0, j: 0, i2: 0, j2: 0 } }));
   const modifierTableau = id => {
+    if (caseActive.current && caseActive.current.td) caseActive.current.td.removeAttribute('contenteditable'); caseActive.current = null; setTabEdit(null);
     const bl = assainirDoc(doc).b[id], f = bl && bl.f && bl.f.k === 'tab' ? bl.f : null; if (!f) return;
     const nc = Math.max(1, ...f.rows.map(r => r.length));
     setOutilIns({ type: 'tab', cible: null, remplace: id, rows: f.rows.map(r => Array.from({ length: nc }, (_, j) => r[j] ?? '')), ent: f.ent, leg: f.leg || '',
@@ -482,9 +487,139 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', lacher); window.addEventListener('pointercancel', lacher);
     return true;
   };
+  // ── Tableau modifié directement dans la page : clic dans une case pour écrire ; Maj + clic, glisser ou « Étendre » pour choisir plusieurs cases ;
+  //    barre « Tableau » au-dessus de la page (lignes, colonnes, fusion, gras…). La case en cours devient une petite zone de texte (contenteditable
+  //    « plaintext-only ») dans la figure, qui reste non modifiable par ailleurs. Chaque frappe met à jour les données du tableau sans réafficher la page.
+  const caseActive = useRef(null);   // { td, id, i, j, off } : case en cours de saisie (off : position du curseur, pour la retrouver après un réaffichage)
+  const [tabEdit, setTabEdit] = useState(null);   // { id, sel: { i, j, i2, j2 }, etendre } : tableau dont la barre est affichée
+  const tabEditRef = useRef(null), bandeTab = useRef(null);
+  useLayoutEffect(() => { tabEditRef.current = tabEdit; });
+  const celluleDe = el => {
+    const td = el && el.closest && el.closest('.tx-tab td, .tx-tab th'); if (!td || !racine.current || !racine.current.contains(td)) return null;
+    const fig = td.closest('.tx-fig'); if (!fig || (verrou && fig.getAttribute('data-v') === '1')) return null;   // partie imposée du modèle : pas modifiable
+    return { td, id: fig.getAttribute('data-id'), i: td.parentElement.rowIndex, j: Number(td.getAttribute('data-c')) };
+  };
+  const desactiverCase = () => { const c = caseActive.current; if (c && c.td) c.td.removeAttribute('contenteditable'); caseActive.current = null; };
+  const activerCase = (td, id, i, j, off = null) => {
+    if (caseActive.current && caseActive.current.td && caseActive.current.td !== td) caseActive.current.td.removeAttribute('contenteditable');
+    td.setAttribute('contenteditable', 'plaintext-only');
+    caseActive.current = { td, id, i, j, off };
+    if (off !== null) { td.focus({ preventScroll: true }); placerDans(td, off); }
+  };
+  const fermerTabDirect = () => { desactiverCase(); setTabEdit(null); };
+  // frappe dans une case : seules les données du tableau changent (la page n'est pas réaffichée, le curseur reste en place)
+  const saisieCase = ev => {
+    const c = caseActive.current; if (!c || !c.td || ev.target !== c.td) return false;
+    const x = figDeTableau(docRef.current, c.id); if (!x) return true;
+    const t = texteCase(c.td), rows = x.f.rows.map((r, a) => (a === c.i ? r.map((v, b) => (b === c.j ? t : v)) : r));
+    const f = { ...x.f, rows }; delete f.src;   // données modifiées ici : le tableau ne suit plus le tableur
+    const cur = docRef.current, ap = { ...cur, b: { ...cur.b, [c.id]: { ...x, f } } };
+    if (JSON.stringify(ap).length > TAILLE_MAX) { setMsg('Le document est trop volumineux : ce texte ne peut pas être enregistré.'); return true; }
+    dernier.current = JSON.stringify({ ordre: ap.ordre, b: ap.b }); docRef.current = ap; setEtat(ap);
+    return true;
+  };
+  // action de la barre « Tableau » (texteTableau.js) : le tableau est réaffiché, la case choisie redevient active
+  const actionTab = op => {
+    const te = tabEditRef.current; if (!te) return;
+    const x = figDeTableau(docRef.current, te.id); if (!x) return;
+    const f = x.f, nc = f.rows[0].length, o = { rows: f.rows, st: f.st || {}, mg: f.mg || [], ca: (f.ca || 'd'.repeat(nc)).padEnd(nc, 'd'), w: f.w || null, sel: te.sel };
+    const res = op(o); if (!res || !Object.keys(res).length) return;
+    const n = { ...o, ...res };
+    if (n.rows.length > 30 || n.rows[0].length > 12) { setMsg('Un tableau a au plus 30 lignes et 12 colonnes.'); return; }
+    const g = { ...f, rows: n.rows, st: n.st, mg: n.mg, ca: n.ca, w: n.w };
+    if (!g.w) delete g.w; if (!Object.keys(g.st).length) delete g.st; if (!g.mg.length) delete g.mg; if (!/[gc]/.test(g.ca)) delete g.ca;
+    if (JSON.stringify(n.rows) !== JSON.stringify(f.rows)) delete g.src;
+    const fig = figSure(g); if (!fig) return;
+    const s = rectSel({ mg: fig.mg || [], sel: n.sel }), un = s.a === s.c && s.b === s.d && n.sel.i === (n.sel.i2 ?? n.sel.i) && n.sel.j === (n.sel.j2 ?? n.sel.j);
+    if (poserFigure(fig, null, te.id)) {
+      setTabEdit({ id: te.id, sel: n.sel });
+      const garder = un || op === fusionner;   // une seule case (ou la case fusionnée) : on peut continuer à y écrire
+      if (garder) caseActive.current = { td: null, id: te.id, i: s.a, j: s.b, off: null }; else desactiverCase();
+    }
+  };
+  const basculerCases = cle => o => {
+    const st = { ...o.st }, cs = casesDuRect(rectSel(o)), on = !cs.every(k => st[k] && st[k][cle]);
+    cs.forEach(k => { const x = { ...(st[k] || {}) }; if (on) x[cle] = 1; else delete x[cle]; if (Object.keys(x).length) st[k] = x; else delete st[k]; });
+    return { st };
+  };
+  const appuiCase = ev => {
+    if (lecture || ev.button > 0) return;
+    const c = celluleDe(ev.target);
+    if (!c) { if (tabEditRef.current || caseActive.current) fermerTabDirect(); return; }
+    const te = tabEditRef.current;
+    if (te && te.id === c.id && (ev.shiftKey || te.etendre)) {   // étendre la sélection jusqu'à cette case
+      ev.preventDefault(); desactiverCase(); window.getSelection().removeAllRanges();
+      setTabEdit({ id: c.id, sel: { ...te.sel, i2: c.i, j2: c.j } }); return;
+    }
+    activerCase(c.td, c.id, c.i, c.j);
+    setTabEdit({ id: c.id, sel: { i: c.i, j: c.j, i2: c.i, j2: c.j } });
+    const bouger = e => {   // glisser d'une case à l'autre : plusieurs cases choisies
+      const d = celluleDe(document.elementFromPoint(e.clientX, e.clientY)); if (!d || d.id !== c.id) return;
+      setTabEdit(s => { if (!s || s.id !== c.id || (s.sel.i2 === d.i && s.sel.j2 === d.j)) return s; return { ...s, sel: { ...s.sel, i2: d.i, j2: d.j } }; });
+      if (d.td !== c.td && caseActive.current) { desactiverCase(); window.getSelection().removeAllRanges(); }
+    };
+    const fin = () => { window.removeEventListener('pointermove', bouger); window.removeEventListener('pointerup', fin); window.removeEventListener('pointercancel', fin); };
+    window.addEventListener('pointermove', bouger); window.addEventListener('pointerup', fin); window.addEventListener('pointercancel', fin);
+    const px = ev.clientX, py = ev.clientY;   // le curseur va là où on a cliqué (la case n'était pas encore modifiable au moment du clic)
+    setTimeout(() => {
+      const a = caseActive.current; if (!a || a.td !== c.td) return;
+      if (document.activeElement !== c.td) c.td.focus({ preventScroll: true });
+      const p = document.caretRangeFromPoint ? document.caretRangeFromPoint(px, py) : null, q = !p && document.caretPositionFromPoint ? document.caretPositionFromPoint(px, py) : null;
+      const n = p ? p.startContainer : q && q.offsetNode, o = p ? p.startOffset : q && q.offset;
+      if (n && c.td.contains(n)) { const r = document.createRange(); r.setStart(n, o); r.collapse(true); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+      else placerDans(c.td, c.td.textContent.length);
+    }, 0);
+  };
+  const toucheCase = (ev, c) => {
+    if (ev.key === 'Escape') { ev.preventDefault(); const td = c.td; fermerTabDirect(); td.blur(); return; }
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); return; }
+    if ((ev.key === 'Home' || ev.key === 'End') && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); placerDans(c.td, ev.key === 'Home' ? 0 : texteCase(c.td).length); return; }   // sans cela, le curseur sortirait de la case
+    if ((ev.key === 'a' || ev.key === 'A') && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); const r = document.createRange(); r.selectNodeContents(c.td); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+    if (ev.key !== 'Tab') return;
+    ev.preventDefault();   // Tabulation : case suivante (Maj : précédente) ; après la dernière case, une ligne est ajoutée
+    const cases = [...c.td.closest('table').querySelectorAll('td, th')], k = cases.indexOf(c.td), suiv = cases[k + (ev.shiftKey ? -1 : 1)];
+    if (suiv) { const d = celluleDe(suiv); if (d) { activerCase(d.td, d.id, d.i, d.j, d.td.textContent.length); setTabEdit({ id: d.id, sel: { i: d.i, j: d.j, i2: d.i, j2: d.j } }); } return; }
+    if (ev.shiftKey) return;
+    const x = figDeTableau(docRef.current, c.id); if (!x || x.f.rows.length >= 30) return;
+    tabEditRef.current = { id: c.id, sel: { i: c.i, j: c.j, i2: c.i, j2: c.j } };
+    actionTab(o => { const r = insererTab(o, 0, o.rows.length); return { ...r, sel: { i: o.rows.length, j: 0, i2: o.rows.length, j2: 0 } }; });
+  };
+  // après chaque affichage : la case en cours est retrouvée (si la page a été réaffichée) et les cases choisies sont surlignées
+  useLayoutEffect(() => {
+    const el = racine.current; if (!el) return;
+    const c = caseActive.current;
+    if (c && (!c.td || !c.td.isConnected)) {
+      const td = celluleCouvrante(el, c.id, c.i, c.j);
+      if (td) activerCase(td, c.id, Number(td.parentElement.rowIndex), Number(td.getAttribute('data-c')), c.off ?? td.textContent.length); else caseActive.current = null;
+    }
+    el.querySelectorAll('.tx-case-sel').forEach(x => x.classList.remove('tx-case-sel'));
+    const te = tabEdit, x = te && figDeTableau(doc, te.id);
+    if (!x) return;
+    const fig = el.querySelector(`.tx-fig[data-id="${CSS.escape(te.id)}"]`); if (!fig) return;
+    const bd = bandeTab.current, cd = cadre.current;   // barre « Tableau » juste au-dessus du tableau (en dessous s'il n'y a pas la place)
+    if (bd && cd) {
+      const fr = (fig.querySelector('table') || fig).getBoundingClientRect(), cr = cd.getBoundingClientRect(), pr = el.getBoundingClientRect();
+      let top = fr.top - cr.top + cd.scrollTop - bd.offsetHeight - 6;
+      if (fr.top - bd.offsetHeight - 6 < Math.max(0, cr.top)) top = fr.bottom - cr.top + cd.scrollTop + 6;
+      bd.style.top = Math.round(top) + 'px'; bd.style.left = Math.round(Math.max(4, pr.left - cr.left)) + 'px'; bd.style.maxWidth = Math.round(Math.max(260, pr.width)) + 'px';
+    }
+    const r = rectSel({ mg: x.f.mg || [], sel: te.sel }); if (r.a === r.c && r.b === r.d) return;
+    fig.querySelectorAll('.tx-tab td, .tx-tab th').forEach(td => { const i = td.parentElement.rowIndex, j = Number(td.getAttribute('data-c')); if (i >= r.a && i <= r.c && j >= r.b && j <= r.d) td.classList.add('tx-case-sel'); });
+  });
+  useEffect(() => {
+    const sel = () => { const c = caseActive.current; if (!c || !c.td || !c.td.isConnected) return; const o = offsetDans(c.td); if (o !== null) c.off = o; };
+    const dehors = ev => {   // clic hors de la page et de la barre « Tableau » : on quitte le tableau
+      if (!tabEditRef.current && !caseActive.current) return;
+      const t = ev.target; if (t && t.closest && (t.closest('[data-tab-direct]') || (racine.current && racine.current.contains(t)))) return;
+      const c = caseActive.current; if (c && c.td) c.td.removeAttribute('contenteditable'); caseActive.current = null; setTabEdit(null);
+    };
+    document.addEventListener('selectionchange', sel); document.addEventListener('pointerdown', dehors, true);
+    return () => { document.removeEventListener('selectionchange', sel); document.removeEventListener('pointerdown', dehors, true); };
+  }, []);
   const appuiPage = ev => {
     if (tirerImage(ev)) return;
-    const b = bordColonne(ev); if (!b || ev.button > 0) return;
+    const b = bordColonne(ev); if (!b) { appuiCase(ev); return; }
+    if (ev.button > 0) return;
     const fig = figureDe(b.table); if (!fig) return;
     ev.preventDefault(); ev.stopPropagation();
     const larg = largeursColonnes(b.table), texteW = largeurTexte();
@@ -792,7 +927,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
             onFocus={() => { if (parSouris.current) { parSouris.current = false; return; } majTab(() => ({ sel: { i, j, i2: i, j2: j } })); }}
             style={{ width: sp && sp[1] > 1 ? `calc(${sp[1]} * 110px + ${sp[1] - 1} * 4px)` : undefined, fontWeight: x.b || (o.ent && i === 0) ? 800 : 400, fontStyle: x.i ? 'italic' : undefined, textDecoration: x.u ? 'underline' : undefined, color: x.fg, background: x.bg, textAlign: { g: 'left', c: 'center', d: 'right' }[ca[j]] }}
             onChange={ev => majTab(q => ({ rows: q.rows.map((rr, a) => (a === i ? rr.map((cc, b2) => (b2 === j ? ev.target.value : cc)) : rr)) }))}/></td>; })}</tr>)}</tbody></table></div>
-        {o.src && o.rows0 !== JSON.stringify(o.rows.map(r => r.map(c => c.trim()))) && <div className="gr-avert" role="status" data-tab-lien-perdu="1"><Pic n="warn"/> Ce tableau vient du tableur. Comme vous avez modifié ou réuni des cases, il ne sera plus mis à jour automatiquement depuis le tableur. (Mettre en forme, fusionner des cases vides ou ajouter des lignes vides ne change rien.)</div>}
+        {o.src && o.rows0 !== JSON.stringify(o.rows.map(r => r.map(c => c.trim()))) && <div className="gr-avert" role="status" data-tab-lien-perdu="1"><Pic n="warn"/> Ce tableau vient du tableur. Comme vous avez modifié ou réuni des cases, il ne sera plus mis à jour automatiquement depuis le tableur. (Changer seulement la mise en forme, ou fusionner des cases vides, garde le lien.)</div>}
         <div className="gr-ligne-btn">
           <button disabled={nbCases < 2} onClick={() => majTab(q => fusionner(q))} style={btn(false, '#0b4f94')} title="Réunir les cases sélectionnées en une seule (leurs textes sont mis bout à bout)" data-tab-fusionner="1">⊞ Fusionner</button>
           <button disabled={!aFusion} onClick={() => majTab(q => separer(q))} style={btn(false, '#0b4f94')} title="Redécouper les cases fusionnées sélectionnées" data-tab-separer="1">⊟ Séparer</button>
@@ -852,11 +987,37 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <button type="button" className="tx-auteurs-x" onClick={() => setQuiEcrit(false)} aria-label="Masquer qui a écrit quoi"><Pic n="x"/></button>
       </div>}
       <div className="tx-page-cadre" ref={cadre} data-mep style={{ '--tx-c': couleurMp.c, '--tx-a': couleurMp.a, '--tx-fond': couleurMp.fond }}>
+      {tabEdit && !lecture && (() => {
+        const x = figDeTableau(doc, tabEdit.id); if (!x) return null;
+        const f = x.f, o = { rows: f.rows, st: f.st || {}, mg: f.mg || [], sel: tabEdit.sel }, r = rectSel(o), cs = casesDuRect(r), n = cs.length, nl = f.rows.length, nc = f.rows[0].length;
+        const uneFusion = o.mg.some(([i, j, h2, l]) => i === r.a && j === r.b && i + h2 - 1 === r.c && j + l - 1 === r.d), tous = k => cs.every(c => o.st[c] && o.st[c][k]);
+        const bt = (txt, titre, fn, off = false, extra = {}) => <button type="button" className="tx-td-bt" title={titre} aria-label={titre} disabled={off} onClick={fn} {...extra}>{txt}</button>;
+        return <div ref={bandeTab} className="tx-tab-direct" role="toolbar" aria-label="Tableau" data-tab-direct="1" onMouseDown={ev => ev.preventDefault()}>
+          <span className="tx-td-nom"><b>Tableau</b> · {n === 1 || uneFusion ? `case L${r.a + 1} C${r.b + 1}${uneFusion ? ' (fusionnée)' : ''}` : `${n} cases`}</span>
+          {bt(tabEdit.etendre ? 'Touchez la dernière case…' : '⤢ Plusieurs cases', 'Choisir plusieurs cases : touchez ici, puis la dernière case (sur ordinateur : Maj + clic, ou glisser)', () => setTabEdit(s => ({ ...s, etendre: !s.etendre })), false, { 'aria-pressed': !!tabEdit.etendre, className: 'tx-td-bt' + (tabEdit.etendre ? ' tx-on' : ''), 'data-td-etendre': 1 })}
+          <span className="tb-sep"/>
+          {bt(<b>G</b>, 'Gras', () => actionTab(basculerCases('b')), false, { className: 'tx-td-bt' + (tous('b') ? ' tx-on' : '') })}
+          {bt(<i>I</i>, 'Italique', () => actionTab(basculerCases('i')), false, { className: 'tx-td-bt' + (tous('i') ? ' tx-on' : '') })}
+          {bt(<u>S</u>, 'Souligné', () => actionTab(basculerCases('u')), false, { className: 'tx-td-bt' + (tous('u') ? ' tx-on' : '') })}
+          <span className="tb-sep"/>
+          {bt('⊞ Fusionner', 'Réunir les cases choisies en une seule', () => actionTab(fusionner), n < 2 || uneFusion, { 'data-td-fusionner': 1 })}
+          {bt('⊟ Séparer', 'Redécouper la case fusionnée', () => actionTab(separer), !fusionsTouchees(o, r).length, { 'data-td-separer': 1 })}
+          <span className="tb-sep"/>
+          {bt('+ Ligne ↑', 'Ajouter une ligne au-dessus', () => actionTab(q => insererTab(q, 0, rectSel(q).a)), nl >= 30)}
+          {bt('+ Ligne ↓', 'Ajouter une ligne en dessous', () => actionTab(q => insererTab(q, 0, rectSel(q).c + 1)), nl >= 30, { 'data-td-ligne-dessous': 1 })}
+          {bt('+ Col. ←', 'Ajouter une colonne à gauche', () => actionTab(q => insererTab(q, 1, rectSel(q).b)), nc >= 12)}
+          {bt('+ Col. →', 'Ajouter une colonne à droite', () => actionTab(q => insererTab(q, 1, rectSel(q).d + 1)), nc >= 12)}
+          {bt('− Ligne', 'Supprimer la ou les lignes choisies', () => actionTab(q => { const y = rectSel(q); return supprimerTab(q, 0, y.a, y.c); }), r.c - r.a + 1 >= nl, { className: 'tx-td-bt tx-td-sup' })}
+          {bt('− Col.', 'Supprimer la ou les colonnes choisies', () => actionTab(q => { const y = rectSel(q); return supprimerTab(q, 1, y.b, y.d); }), r.d - r.b + 1 >= nc, { className: 'tx-td-bt tx-td-sup' })}
+          <span className="tb-sep"/>
+          {bt('Plus d’options…', 'Couleurs, taille du texte, bordures, alignement, légende', () => modifierTableau(tabEdit.id))}
+          {f.src && <span className="gr-note tx-td-avert">Ce tableau vient du tableur : changer ses cases ici coupe la mise à jour depuis le tableur.</span>}
+        </div>; })()}
         {(mp.bandeau !== 'aucun' || mp.haut.trim()) && <div className="tx-mep-tete" data-mep-ecran style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} onClick={surClicTitre} onDoubleClick={ev => { if (!lecture && !ev.target.closest('h1')) setPanneauMep(true); }} title={lecture ? undefined : 'Cliquez sur le titre pour le modifier ; double-clic ailleurs : mise en page'}>
           {mp.haut.trim() && <div className="tx-mep-haut">{mp.haut}</div>}
           <div dangerouslySetInnerHTML={{ __html: enteteCompteRendu({ ...infoImpression, titre: titreDoc, mp }) }}/></div>}
         <div ref={racine} className={'tx-page' + (verrou ? ' tx-verrou' : '')} style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
-          onInput={pousser} onClick={surClicPage} onKeyDown={touche} onPointerMove={survolPage} onPointerDown={appuiPage} onDoubleClick={doubleClicPage} onPointerLeave={() => { if (survolTab.current && !redim.current) { survolTab.current.classList.remove('tx-tab-redim'); survolTab.current = null; } }} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
+          onInput={ev => { if (!saisieCase(ev)) pousser(); }} onClick={surClicPage} onKeyDown={touche} onPointerMove={survolPage} onPointerDown={appuiPage} onDoubleClick={doubleClicPage} onPointerLeave={() => { if (survolTab.current && !redim.current) { survolTab.current.classList.remove('tx-tab-redim'); survolTab.current = null; } }} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
         {finsPage.map(f => <div key={f.cle} className={'tx-fin-page' + (f.dehors ? ' tx-fin-dehors' : '')} data-fin-page={f.page} style={{ top: f.top, left: f.left, width: f.width }} aria-hidden="true"><span>fin de la page {f.page}</span></div>)}
       </div>
