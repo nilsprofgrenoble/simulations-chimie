@@ -119,4 +119,14 @@ for (const ex of EXERCICES) for (const st of ex.construire().etapes.filter(x => 
   const inutile = N.expert.pieces.map(p => p[0]).find(v => !utiles.has(v) && !st.regles.some(r => r.id === `intrus-${v}`));
   if (inutile) { const r = N.expert.regles.find(x => x.id === `intrus-${inutile}`); ok(r && r.msgs.every(m => m.includes('«')), `${nm} : message générique pour ${inutile}`); }
 }
+// 9. récipient de recueil posé sous la sortie sans s'y emboîter (élévateur placé avant) : accepté ; loin de la sortie : refusé
+{
+  const e = etape('dist-montage-fractionnee'), l = ref(e), rf = l.find(p => p.v === 'refrigerant'), er = l.find(p => p.v === 'erlenmeyer');
+  const sansLien = l.map(p => (p.uid === rf.uid ? { ...p, liens: p.liens.filter(k => k.h !== er.uid) } : p));
+  ok(!echecs(e, sansLien).includes('recueil'), 'recueil : erlenmeyer sous la sortie du réfrigérant, sans emboîtement, accepté');
+  const loin = sansLien.map(p => (p.uid === er.uid ? translater(p, 90, 0) : p));
+  ok(echecs(e, loin).includes('recueil'), 'recueil : erlenmeyer à côté de la sortie refusé');
+  const bas = sansLien.map(p => (p.uid === er.uid ? translater(p, 0, 160) : p));
+  ok(echecs(e, bas).includes('recueil'), 'recueil : erlenmeyer bien trop bas refusé');
+}
 console.log(`montageExo : ${n} vérifications réussies`);

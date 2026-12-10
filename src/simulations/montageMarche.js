@@ -40,8 +40,8 @@ function recepteur(l, s, pt) {
   return sous[0] || null;
 }
 // sol sous un point : dessus de la première pièce rencontrée, sinon la paillasse
-function sol(l, s, pt) {
-  const ys = l.filter(p => p !== s && !estTuyau(p) && p.v !== 'potence').map(boitePiece).filter(b => pt.x > b.x && pt.x < b.x + b.w && b.y > pt.y + 2).map(b => b.y);
+function sol(l, s, pt, sansRecipient = false) {
+  const ys = l.filter(p => p !== s && !estTuyau(p) && p.v !== 'potence' && !(sansRecipient && interieur(p))).map(boitePiece).filter(b => pt.x > b.x && pt.x < b.x + b.w && b.y > pt.y + 2).map(b => b.y);
   return Math.min(BANC, ...ys);
 }
 // début du trajet d'une goutte dans une pièce qui verse : un peu au-dessus de sa pointe, le long de son axe
@@ -51,7 +51,7 @@ function depart(s) {
 }
 
 // ── fonctionnement « normal » : chaque partie du montage s'anime selon ce qui est branché ──
-function fonctionnement(l, { eau = true, gris = [] } = {}) {
+function fonctionnement(l, { eau = true, gris = [], horsRecipient = false } = {}) {
   const ef = [], niv = {}, pcs = {};
   const flacons = chauffees(l), chaud = flacons.length > 0;
   let distille = false;
@@ -81,7 +81,7 @@ function fonctionnement(l, { eau = true, gris = [] } = {}) {
   for (const s of sources) {
     if ((s.v === 'ampoule' || s.v === 'ampouleCoulee') && l.some(b => b.v === 'bouchon' && b.liens.some(k => k.h === s.uid))) continue;
     const pt = anc(s, 'pointe'); if (!pt) continue;
-    const d0 = depart(s), rec = recepteur(l, s, pt), coul = s.v === 'colonneChroma' ? '#facc15' : s.r || (flacons[0] && flacons[0].r) || '#bae6fd';
+    const d0 = depart(s), rec0 = recepteur(l, s, pt), rec = horsRecipient && rec0 !== 'conduit' && !flacons.includes(rec0) && (CONDENSEURS.has(s.v) || s.v === 'allongeVide') ? null : rec0, coul = s.v === 'colonneChroma' ? '#facc15' : s.r || (flacons[0] && flacons[0].r) || '#bae6fd';
     if (s.v === 'colonneChroma' && !(s.rot % 360)) {   // les deux bandes descendent dans la silice : la jaune (ferrocène, moins retenue) plus vite que l'orange
       const y = v => r1(local(s, 50, v).y), x = r1(local(s, 28, 0).x), w = r1(local(s, 72, 0).x - x);
       ef.push({ k: 'bandes', x, w, y0: y(35), y1: y(75), bandes: [{ c: '#ea580c', y: y(42), h: r1(y(47) - y(42)), dy: r1(y(62) - y(42)) }, { c: '#facc15', y: y(57), h: r1(y(61) - y(57)), dy: r1(y(75) - y(57)), sort: 1 }] });
@@ -98,7 +98,7 @@ function fonctionnement(l, { eau = true, gris = [] } = {}) {
       niv[rec.uid] = { n0, r: rec.r || coul, mode: plein };
       if (s.n != null && !CONDENSEURS.has(s.v)) niv[s.uid] = { n0: s.n, mode: 'baisse' };
     } else {
-      const y = sol(l, s, pt);
+      const y = sol(l, s, pt, horsRecipient);
       trajet.push([r1(pt.x), r1(y - 2)]);
       ef.push({ k: 'goutte', pts: trajet, c: coul }, { k: 'flaque', x: r1(pt.x), y: r1(y), rx: 34, c: coul });
     }
@@ -223,7 +223,7 @@ export function scenario(regles, l) {
       return sc('bascule', { ef: [{ k: 'eclats', x: r1(fo.x + 40), y: BANC, retard: 1.4 }], niv: {}, pcs });
     }
   }
-  if (id === 'recueil') return sc('flaque', fonctionnement(l));
+  if (id === 'recueil') return sc('flaque', fonctionnement(l, { horsRecipient: true }));
   if (id === 'intrus-bunsen') {
     const bu = l.find(p => p.v === 'bunsen'), base = chaud ? fonctionnement(l) : { ef: [], niv: {}, pcs: {} };
     if (bu) {
