@@ -158,7 +158,7 @@ export const COUVERTURE = [
     { th: 'Image', t: 'Image, couleur et vision : œil, synthèses additive et soustractive, filtres', e: 'ok', chap: 'stl1-image-couleur' },
     { th: 'Image', t: 'Images photographiques : lentille mince, appareil photographique, capteur CCD', e: 'ok', chap: 'stl1-image-photo' },
     { th: 'Image', t: 'Stockage et transmission d’une image numérique', e: 'ok', chap: 'stl1-image-numerique' },
-    { th: 'Instrumentation', t: 'Instruments de mesure : choix, notice, calibre, mesure par étalonnage', e: 'partiel', chap: 'stl1-instruments', reste: 'choisir un instrument (résolution, temps de réponse, étendue), exploiter une notice, incertitude-type d’un instrument gradué, jaugé ou à affichage numérique, changement de calibre' },
+    { th: 'Instrumentation', t: 'Instruments de mesure : choix, notice, calibre, mesure par étalonnage', e: 'ok', chap: 'stl1-instruments' },
     { th: 'Instrumentation', t: 'Chaîne de mesure : capteur, conditionneur, CAN', e: 'ok', chap: 'stl1-chaine-mesure' },
     { th: 'Instrumentation', t: 'Chaîne de mesure en tout ou rien, régulation de température', e: 'ok', chap: 'stl1-tout-ou-rien' },
   ] },

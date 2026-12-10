@@ -4047,5 +4047,17 @@
  "77:plausible:vsp1-val-doublets": "VAL993",
  "77:plausible:vsp1-val-of2": "VAL994",
  "77:plausible:vsp1-val-dodecane": "VAL995",
- "36:vsp1-calcul": "REA352"
+ "36:vsp1-calcul": "REA352",
+ "34:jfi-sapp-ins-calibre.0": "SAPP993",
+ "34:jfi-sapp-ins-calibre.1": "SAPP994",
+ "34:jfi-sapp-ins-pipette.0": "SAPP995",
+ "34:jfi-sapp-ins-pipette.1": "SAPP996",
+ "37:prevoir:jfi-ana-ins-reponse": "ANA1711",
+ "37:prevoir:jfi-ana-ins-etendue": "ANA1712",
+ "37:prevoir:jfi-ana-ins-calibre": "ANA1713",
+ "37:prevoir:jfi-ana-ins-jauge": "ANA1714",
+ "77:plausible:jfi-val-ins-multimetre": "VAL996",
+ "77:plausible:jfi-val-ins-burette": "VAL997",
+ "77:plausible:jfi-val-ins-repetee": "VAL998",
+ "36:jfi-ins-calcul": "REA353"
 }

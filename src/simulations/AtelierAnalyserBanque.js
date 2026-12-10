@@ -78,6 +78,7 @@ import { ETA1_ANA } from './hygroExos.js';
 import { TOR1_ANA } from './torExos.js';
 import { RGB_ANA } from './regulBainExos.js';
 import { JFI_ANA } from './jfiExos.js';
+import { INS1_ANA } from './insExos.js';
 import { CHM_ANA } from './chmExos.js';
 import { OEIL1_ANA } from './oeil1Exos.js';
 import { COUL1_ANA } from './coul1Exos.js';
@@ -8991,7 +8992,7 @@ export const PREVOIR = [
   ...ATT_ANA,
   ...NUM_ANA,
   ...POR_ANA,
-  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...CMP_ANA, ...BIE_ANA, ...AJD_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA, ...EXTRSOLV_ANA, ...DSIMPLE_ANA, ...RECRIST_ANA, ...CCMPUR_ANA, ...FUSION_ANA, ...RDTPUR_ANA, ...CAPT_ANA, ...ETA1_ANA, ...AB1_ANA, ...SOL1_ANA, ...VSP1_ANA, ...TOR1_ANA, ...RGB_ANA, ...JFI_ANA, ...CHM_ANA, ...OEIL1_ANA, ...COUL1_ANA, ...LENT1_ANA, ...APP1_ANA, ...NUM1_ANA, ...ALI1_ANA,
+  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...CMP_ANA, ...BIE_ANA, ...AJD_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA, ...EXTRSOLV_ANA, ...DSIMPLE_ANA, ...RECRIST_ANA, ...CCMPUR_ANA, ...FUSION_ANA, ...RDTPUR_ANA, ...CAPT_ANA, ...ETA1_ANA, ...AB1_ANA, ...SOL1_ANA, ...VSP1_ANA, ...TOR1_ANA, ...RGB_ANA, ...JFI_ANA, ...INS1_ANA, ...CHM_ANA, ...OEIL1_ANA, ...COUL1_ANA, ...LENT1_ANA, ...APP1_ANA, ...NUM1_ANA, ...ALI1_ANA,
   ...ONDES1G_ANA,
   ...NUC2GT_ANA,
   ...MAT2GT_ANA,
