@@ -149,7 +149,7 @@ export const COUVERTURE = [
   // ───────────────── Première STL : SPCL (sciences physiques et chimiques en laboratoire) ─────────────────
   // Programme : annexe 4 (spe645annexe422). Les simulations déjà existantes d'autres niveaux ne sont pas comptées tant que Nils n'a pas validé leur adéquation à la première STL.
   { id: '1STL-SPCL', niveau: '1STL', label: 'SPCL', parties: [
-    { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'partiel', chap: 'stl1-mesure-incertitudes', reste: 'incertitudes composées (sims à venir)' },
+    { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'ok', chap: 'stl1-mesure-incertitudes' },
     { th: 'Chimie et développement durable', t: 'Sécurité : règles, EPI, pictogrammes, phrases H et P, FDS, règlement CLP', e: 'ok', chap: 'stl1-securite' },
     { th: 'Chimie et développement durable', t: 'Chimie verte : principes, utilisation atomique, recyclage et élimination des substances', e: 'ok', chap: 'stl1-synthese-environnement' },
     { th: 'Chimie et développement durable', t: 'Techniques de synthèse, extraction, distillation, recristallisation, CCM et rendement', e: 'ok', chap: 'stl1-separation-purification' },
