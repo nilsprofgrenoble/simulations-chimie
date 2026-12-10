@@ -402,6 +402,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
   const [tactile] = useState(() => typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches || window.innerWidth < 760));
   const surMousedown = (ev, c, l) => {
     if (ev.button !== 0) return;
+    if (edit && edit.source === 'cellule' && edit.c === c && edit.l === l && ev.target.closest && ev.target.closest('.tb-cc-cel')) return;   // clic DANS le champ en cours de saisie : on place le curseur, on ne quitte pas l'édition
     setSelG(null);
     if (edit) {
       const finit = /[=+\-*/^(;:%&<>,]$/.test(edit.texte.trim()) && edit.texte.trim()[0] === '=';
@@ -1238,10 +1239,10 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
                 const sousDebord = debords.lignes[l] && debords.lignes[l].some(z => c >= z.de && c < z.a);   // quadrillage vertical masqué sous le texte qui dépasse
                 const styleDebord = deb ? { marginLeft: -deb.g, width: lgReelle(c) + deb.g + deb.d - 12, textAlign: deb.al, pointerEvents: 'none' } : null;
                 const styleSpan = styleDebord && !(fo && !r?.e) ? styleDebord : fo && !r?.e ? { fontWeight: fo.b ? 700 : undefined, fontSize: fo.ts || undefined, lineHeight: fo.ts ? 1.25 : undefined, fontStyle: fo.i ? 'italic' : undefined, textDecoration: fo.u ? 'underline' : undefined, color: fo.fg, textAlign: { g: 'left', c: 'center', d: 'right' }[fo.al], ...(fo.r ? { whiteSpace: 'normal', overflowWrap: 'anywhere', textOverflow: 'clip' } : fo.t ? { textOverflow: 'clip' } : null), ...styleDebord } : undefined;
-                return <td key={c} role="gridcell" data-tc={c} data-tl={l} {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(deb ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes + (masqueeC(c) ? ' tb-col-masquee' : '')} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
+                return <td key={c} role="gridcell" data-tc={c} data-tl={l} {...(sp || {})} aria-selected={enPlage(c, l)} aria-label={a} style={{ ...(deb ? { ...styleTd, overflow: 'visible' } : styleTd), ...(sousDebord ? { borderRightColor: 'transparent' } : null) }} className={classes + (enEdition ? ' tb-en-edition' : '') + (masqueeC(c) ? ' tb-col-masquee' : '')} title={r?.e ? `${r.e} : ${r.d}` : (cells[a] && cells[a][0] === '=' ? cells[a] : undefined)}
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
                   {enEdition
-                    ? <ChampColore inputRef={editRef} classe="tb-saisie" cadre="tb-cc-cel" texte={edit.texte} refs={refs} value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}
+                    ? <ChampColore inputRef={editRef} classe="tb-saisie" cadre="tb-cc-cel" styleCadre={{ minWidth: Math.min(520, Math.max(150, edit.texte.length * 9 + 24)) }} texte={edit.texte} refs={refs} value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}
                         onBlur={() => { const e = editCourant.current; if (e && e.c === c && e.l === l && e.source === 'cellule') valider(e.texte, c, l); }}/>
                     : <span style={styleSpan}>{texteDe(a, r)}</span>}
                   {derniere && <span className="tb-poignee" onMouseDown={ev => { ev.stopPropagation(); ev.preventDefault(); rempRef.current = { cible: { c, l } }; setRemplissage(rempRef.current); }} title="Tirer pour recopier"/>}
@@ -1298,7 +1299,7 @@ function DocumentTableur() {
 
 // Champ de saisie d'une formule dont chaque référence (B2, A1:A10…) est écrite de la couleur de ses cellules sur la feuille :
 // un calque coloré est posé derrière le champ, dont le texte devient transparent (le curseur et la sélection restent ceux du champ).
-function ChampColore({ inputRef, classe, cadre, texte, refs, ...props }) {
+function ChampColore({ inputRef, classe, cadre, styleCadre, texte, refs, ...props }) {
   const miroir = useRef(null);
   const interne = useRef(null);
   const ref = inputRef || interne;
@@ -1316,7 +1317,7 @@ function ChampColore({ inputRef, classe, cadre, texte, refs, ...props }) {
     if (p < texte.length) seg.push(<span key="fin">{texte.slice(p)}</span>);
   }
   return (
-    <span className={'tb-cc ' + cadre}>
+    <span className={'tb-cc ' + cadre} style={styleCadre}>
       {colore && <span ref={miroir} className={classe + ' tb-cc-m'} aria-hidden="true" data-formule-coloree="1">{seg}</span>}
       <input ref={ref} className={classe + (colore ? ' tb-cc-i' : '')} {...props} onScroll={sync} onKeyUp={e => { sync(); if (props.onKeyUp) props.onKeyUp(e); }} onSelect={sync}/>
     </span>
