@@ -23,6 +23,7 @@ const CONFIG = {
   422: { svg: 'Formule topologique', curseur: false },
   423: { curseur: false },
   424: { curseur: false },
+  425: { curseur: false },
   415: { svg: 'la photo : focale', curseur: false, sansCommande: true, n: 1 },
   410: { svg: 'Oscilloscope', curseur: false, n: 1 },
   342: { svg: 'Télescope de Newton', curseurN: 2 },

@@ -4086,5 +4086,14 @@
  "77:plausible:cin1-val-negatif": "VAL1005",
  "77:plausible:cin1-val-demi": "VAL1006",
  "77:plausible:cin1-val-equation": "VAL1007",
- "36:cin1-calcul": "REA356"
+ "36:cin1-calcul": "REA356",
+ "34:mvt1-sapp-skate.0": "SAPP1003",
+ "34:mvt1-sapp-skate.1": "SAPP1004",
+ "37:prevoir:mvt1-ana-tapis": "ANA1724",
+ "37:prevoir:mvt1-ana-pas": "ANA1725",
+ "37:prevoir:mvt1-ana-signe": "ANA1726",
+ "77:plausible:mvt1-val-bus": "VAL1008",
+ "77:plausible:mvt1-val-sprint": "VAL1009",
+ "77:plausible:mvt1-val-voiture": "VAL1010",
+ "36:mvt1-calcul": "REA357"
 }

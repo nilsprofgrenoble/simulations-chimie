@@ -2745,6 +2745,26 @@ function genAb1Calcul() {
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
 // Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
+function genMvt1Calcul() {
+  const dx = tire([14, 21, 28]), dtm = tire([4, 5, 6]), vkm = tire([18, 27, 36, 45]), dta = tire([4, 8]), x0 = tire([10, 12, 15]), v0 = tire([2, 3, 4]), pas = tire([0.5, 0.2]);
+  const vm = dx / dtm, a = vkm / 3.6 / dta, x1 = x0 + v0 * pas;
+  const intro = <>Un drone de livraison se déplace en ligne droite, à altitude constante. Il parcourt <b>{dx}{NB}m</b> en <b>{dtm}{NB}s</b> ; plus tard, il passe de l’arrêt à <b>{vkm}{NB}km/h</b> en <b>{dta}{NB}s</b>. Pour la méthode d’Euler : à la date t, x = {x0}{NB}m et v = {v0}{NB}m/s, avec un pas Δt = {FM.nbf(pas, 1)}{NB}s.</>;
+  const q1 = { id: 'm0', type: 'num', q: <>Quelle est sa <b>vitesse moyenne</b> sur les {dx}{NB}m, en m/s ?</>, unite: 'm/s', vrai: vm, tolRel: 0.02, csMin: 2,
+    aide: <>v(moy) = <Frac haut="Δx" bas="Δt" />.</>,
+    pieges: [[dx * dtm, 'On divise la distance par la durée.'], [dtm / dx, 'Fraction renversée.'], [vm * 3.6, 'La vitesse est demandée en m/s, pas en km/h.']],
+    expl: <>v(moy) = <Frac haut={String(dx)} bas={String(dtm)} /> = <b>{FM.nbf(vm, 1)}{NB}m/s</b>.</> };
+  const q2 = { id: 'm1', type: 'num', q: <>Quelle est son <b>accélération moyenne</b> au démarrage, en m/s² ?</>, unite: 'm/s²', vrai: a, tolRel: 0.02, csMin: 2,
+    aide: <>Convertissez d’abord {vkm}{NB}km/h en m/s (divisez par 3,6), puis a = <Frac haut="Δv" bas="Δt" />.</>,
+    pieges: [[vkm / dta, 'Convertissez la vitesse en m/s avant de diviser.'], [vkm * 3.6 / dta, 'Pour passer des km/h aux m/s, on divise par 3,6.']],
+    expl: <>{vkm}{NB}km/h = {FM.nbf(vkm / 3.6, 1)}{NB}m/s ; a = <Frac haut={FM.nbf(vkm / 3.6, 1)} bas={String(dta)} /> = <b>{FM.nbf(a, 2)}{NB}m/s²</b>.</> };
+  const q3 = { id: 'm2', type: 'num', q: <>Par la méthode d’Euler, quelle <b>position</b> prévoir à la date t + Δt, en m ?</>, unite: 'm', vrai: x1, tolRel: 0.02, csMin: 2,
+    aide: <>x(t + Δt) ≈ x(t) + v(t) × Δt.</>,
+    pieges: [[v0 * pas, 'C’est la distance parcourue pendant le pas : ajoutez la position de départ.'], [x0 + v0 / pas, 'On multiplie la vitesse par le pas.']],
+    expl: <>x ≈ {x0} + {v0} × {FM.nbf(pas, 1)} = <b>{FM.nbf(x1, 1)}{NB}m</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Vitesse moyenne : Δx divisé par Δt.', 'Accélération : Δv divisé par Δt, vitesse en m/s.', 'Euler : x(t + Δt) ≈ x(t) + v(t) × Δt.'] };
+}
+
 function genCin1Calcul() {
   const c0 = tire([12, 16, 20, 25]), tau = tire([8, 10, 12.5, 16]), t1 = tire([2, 4, 6]), dt = 2;
   const r3 = x => Number(x.toPrecision(3)), ca = r3(c0 * Math.exp(-t1 / tau)), cb = r3(c0 * Math.exp(-(t1 + dt) / tau));
@@ -9165,6 +9185,7 @@ const FAMILLES_BRUTES = [
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
+  { id: 'mvt1-calcul', groupe: 'Formules', titre: 'Vitesse moyenne, accélération et pas d’Euler (première STL)', gen: genMvt1Calcul, domaine: 'Mouvement rectiligne : vitesse, accélération, méthode d’Euler' },
   { id: 'cin1-calcul', groupe: 'Formules', titre: 'Vitesse de disparition et d’apparition (première STL)', gen: genCin1Calcul, domaine: 'Cinétique : vitesse, temps de demi-réaction, catalyse' },
   { id: 'dis1-calcul', groupe: 'Formules', titre: 'Dissolution d’un sel : concentrations et solubilité (première STL)', gen: genDis1Calcul, domaine: 'Solvants, dissolution et solubilité' },
   { id: 'org1-calcul', groupe: 'Formules', titre: 'Formule brute et masse molaire d’une molécule organique (première STL)', gen: genOrg1Calcul, domaine: 'Molécules organiques : formules, isomérie, énantiomérie' },

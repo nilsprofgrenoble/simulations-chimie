@@ -529,6 +529,14 @@ export default {
     { id: 'cin1-facteurs', nom: 'Facteurs cinétiques et catalyse', capacite: 'Mettre en évidence l’influence de la température ou des concentrations ; définir et identifier un catalyseur ; qualifier la nature de la catalyse.',
       refs: ['37:prevoir:cin1-ana-trempe', '37:prevoir:cin1-ana-courbes', '37:prevoir:cin1-ana-fin', '77:plausible:cin1-val-equation'] },
   ],
+  'stl1-pcm-mouvements': [
+    { id: 'mvt1-vitesse', nom: 'Référentiel et vitesse', capacite: 'Choisir un référentiel ; estimer des ordres de grandeur de vitesses ; faire le lien entre vitesse moyenne et vitesse associée au nombre dérivé.',
+      refs: ['37:prevoir:mvt1-ana-tapis', '77:plausible:mvt1-val-sprint', '34:mvt1-sapp-skate', '36:mvt1-calcul'] },
+    { id: 'mvt1-acceleration', nom: 'Accélération', capacite: 'Exploiter la relation entre vitesse et accélération dans le cas d’un mouvement rectiligne à accélération constante ; estimer des ordres de grandeur d’accélérations.',
+      refs: ['37:prevoir:mvt1-ana-signe', '77:plausible:mvt1-val-bus', '77:plausible:mvt1-val-voiture'] },
+    { id: 'mvt1-euler', nom: 'Méthode d’Euler', capacite: 'Exploiter une loi de vitesse pour construire une approximation des positions par incréments de temps ; expliquer l’influence de la valeur des incréments.',
+      refs: ['37:prevoir:mvt1-ana-pas'] },
+  ],
   'stl1-pcm-acides-bases': [
     { id: 'ab1-ph', nom: 'pH et concentration en ions oxonium', capacite: 'Connaître la relation pH = −log[H₃O⁺] et l’utiliser pour estimer la valeur du pH ou de la concentration en ions H₃O⁺.',
       refs: ['77:plausible:ab1-val-signe', '34:ab1-sapp-ph', '36:ab1-calcul'] },
