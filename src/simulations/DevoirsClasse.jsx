@@ -82,9 +82,14 @@ export function BandeauCours({ meta, statut }) {
     try {
       const liste = await COURS.mesDevoirs();
       const dv = (Array.isArray(liste) ? liste : []).find(x => x.id === c.devoir);
-      const crs = dv ? (dv.docs || []).filter(x => x.outil === 'texte' && x.mode !== 'lecture' && x.copie) : [];   // un TP peut avoir plusieurs documents texte : on les regarde tous
+      // un TP peut avoir plusieurs documents texte (copie individuelle ou document commun) : on les regarde tous
+      const crs = [];
+      for (const x of dv ? (dv.docs || []).filter(y => y.outil === 'texte' && y.mode !== 'lecture') : []) {
+        const esp = x.copie || (x.mode === 'commun' ? (await COURS.ouvrir(x.id).catch(() => null))?.espace : null);   // un document commun n'a pas de « copie » : on retrouve son espace
+        if (esp) crs.push(esp);
+      }
       if (!crs.length) { setControle(null); if (window.confirm('Rendre ce TP ? Toutes vos copies seront en lecture seule (vous pourrez annuler le rendu tant que votre professeur n’a pas répondu).')) agir(true); return; }
-      const lus = await Promise.all(crs.map(x => API.lire(x.copie)));
+      const lus = await Promise.all(crs.map(esp => API.lire(esp)));
       const fusion = { ordre: [], b: {} };   // les documents texte du TP sont contrôlés comme un seul compte rendu
       lus.forEach((l, k) => { const e = l && l.etat; if (!e || !Array.isArray(e.ordre)) return; for (const id of e.ordre) if (e.b && e.b[id]) { fusion.ordre.push(`${k}:${id}`); fusion.b[`${k}:${id}`] = e.b[id]; } });
       const maj = {};
