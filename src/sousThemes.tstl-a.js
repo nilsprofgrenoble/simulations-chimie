@@ -536,6 +536,12 @@ export default {
       refs: ['37:prevoir:mvt1-ana-signe', '77:plausible:mvt1-val-bus', '77:plausible:mvt1-val-voiture'] },
     { id: 'mvt1-euler', nom: 'Méthode d’Euler', capacite: 'Exploiter une loi de vitesse pour construire une approximation des positions par incréments de temps ; expliquer l’influence de la valeur des incréments.',
       refs: ['37:prevoir:mvt1-ana-pas'] },
+    { id: 'int1-newton', nom: 'Forces et lois de Newton', capacite: 'Établir un bilan de forces ; exploiter le principe d’inertie ; relier variation de vitesse et somme des forces ; citer et exploiter le poids et la force de gravitation.',
+      refs: ['37:prevoir:int1-ana-peniche', '37:prevoir:int1-ana-masse', '77:plausible:int1-val-poids', '36:int1-calcul'] },
+    { id: 'int1-chute', nom: 'Chute verticale', capacite: 'Caractériser une chute libre verticale (lois de vitesse et de position) ; expliquer l’effet d’un frottement et de la poussée d’Archimède.',
+      refs: ['37:prevoir:int1-ana-papier', '77:plausible:int1-val-balcon'] },
+    { id: 'int1-energie', nom: 'Énergie cinétique, travail et puissance', capacite: 'Exploiter énergie cinétique et travail d’une force constante ; associer variation d’énergie cinétique et travaux ; estimer une puissance moyenne.',
+      refs: ['77:plausible:int1-val-cycliste', '34:int1-sapp-kayak'] },
   ],
   'stl1-pcm-acides-bases': [
     { id: 'ab1-ph', nom: 'pH et concentration en ions oxonium', capacite: 'Connaître la relation pH = −log[H₃O⁺] et l’utiliser pour estimer la valeur du pH ou de la concentration en ions H₃O⁺.',
