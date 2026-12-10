@@ -910,4 +910,643 @@ const conductimetrie = {
   }),
 };
 
-export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark, ampoule, filtration, hydro, titrageColo, titragePh, ccm, dilution, conductimetrie];
+// ════════════ BTS MDC (référentiel S6 Synthèse) : montages du technicien de synthèse ════════════
+//  Chapitre BTS « Protocoles de synthèse : montages, extraction, purification » (chapitres.js : bts-protocoles).
+//  Capacités : identifier ou adapter le matériel nécessaire à la transformation ; mettre en œuvre une extraction (liquide-liquide : lavage, relargage ;
+//  solide-liquide) ; protocole de distillation à pression normale ou réduite, de recristallisation, de séparation par chromatographie sur colonne.
+const D_BTS = 'Montages de synthèse (BTS)';
+const TOL = '#fef3c7';
+const regleTenu = (v, nom) => R('tenu', A => A.tenu(v), [
+  `Si l’on retire le support, qu’est-ce qui retient ${nom} ?`,
+  `${nom[0].toUpperCase() + nom.slice(1)} doit être tenu par une pince fixée à une potence.`,
+  `Approchez la potence du col : sa pince s’y fixe.`], A => A.P(v).map(p => p.uid));
+const regleElevateurDe = v => R('elevateur', A => A.sur(v, 'elevateur', 'fond', 'plateau'), [
+  'En cas de problème, comment retirer le chauffage d’un seul geste, sans toucher à la verrerie ?',
+  'Le chauffe-ballon se pose sur un support élévateur : on l’abaisse pour arrêter aussitôt le chauffage.',
+  'Glissez le support élévateur sous le chauffe-ballon : le montage monte de lui-même.'], A => A.P(v).map(p => p.uid));
+
+// ── B1. Extraction solide-liquide au Soxhlet ──
+const btsSoxhlet = {
+  id: 'btsmont-soxhlet', domaine: D_BTS, niveau: 2, montage: true,
+  titre: 'Extraction solide-liquide : construire et légender un montage de Soxhlet',
+  construire: () => ({
+    enonce: 'On veut extraire l’huile de graines de tournesol broyées par le cyclohexane (température d’ébullition 81 °C). Les graines sont placées dans une cartouche de cellulose, à l’intérieur de l’extracteur ; le solvant est chauffé dans le ballon. L’huile n’est pas volatile. On veut épuiser le solide en utilisant le moins de solvant possible.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage d’extraction au Soxhlet. Attention : certaines pièces ne servent pas.',
+        aide: 'De bas en haut : support, chauffage, ballon de solvant, extracteur (avec la cartouche), puis ce qui condense les vapeurs. Pensez au maintien et à l’eau.',
+        pieces: [['ballon', { r: TOL, n: 0.4 }], ['chauffeBallon'], ['elevateur'], ['pierrePonce'], ['soxhlet', { r: '#fef9c3', n: 0.45 }], ['refrigerantBoules'], ['coude'], ['erlenmeyer'], ['ampoule', { r: TOL, n: 0.4 }], ['bouchon'], ['potence'], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Où chauffe-t-on le solvant ?', 'Il manque le ballon à fond rond qui contient le cyclohexane.', 'Ajoutez le ballon et posez-le dans le chauffe-ballon.']),
+          regleChauffage(),
+          regleIntrus('ampoule', [
+            'Sépare-t-on ici deux liquides non miscibles ?',
+            'L’ampoule à décanter sert à l’extraction liquide-liquide ; ici, on extrait une espèce d’un solide.',
+            'Retirez l’ampoule à décanter.']),
+          R('soxhlet', A => A.sur('soxhlet', 'ballon', 'pointe', 'col'), [
+            'Où place-t-on la cartouche de graines, pour qu’elle soit arrosée par le solvant condensé ?',
+            'L’extracteur de Soxhlet se fixe sur le col du ballon : la cartouche est dans sa chambre centrale.',
+            'Emboîtez le bas de l’extracteur dans le col du ballon.'], A => A.P('soxhlet').map(p => p.uid)),
+          regleIntrus('coude', [
+            'Le solvant doit-il quitter le montage, ou y circuler en boucle ?',
+            'La tête de distillation enverrait le solvant hors du montage : au Soxhlet, il revient sans cesse dans le ballon.',
+            'Retirez la tête de distillation.']),
+          R('refrigerant', A => A.sur('refrigerantBoules', 'soxhlet', 'pointe', 'col'), [
+            'Que deviennent les vapeurs de cyclohexane qui montent par le tube latéral de l’extracteur ?',
+            'Le réfrigérant à boules se place, vertical, sur le haut de l’extracteur : le solvant condensé retombe sur la cartouche.',
+            'Emboîtez le réfrigérant sur l’ouverture du haut de l’extracteur.'], A => A.P('refrigerantBoules').map(p => p.uid)),
+          regleIntrus('erlenmeyer', [
+            'Recueille-t-on un liquide hors du montage ?',
+            'Rien ne sort du montage : l’huile extraite s’accumule dans le ballon, avec le solvant.',
+            'Retirez l’erlenmeyer.']),
+          regleIntrus('bouchon', [
+            'Le montage est chauffé : le haut du réfrigérant peut-il être fermé ?',
+            'Pas de bouchon : fermé, le montage verrait sa pression augmenter et la verrerie pourrait éclater.',
+            'Retirez le bouchon.']),
+          reglePonce(),
+          R('tenu', A => A.tenu('ballon') || A.tenu('soxhlet') || A.tenu('refrigerantBoules'), [
+            'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le montage ?',
+            'Le montage doit être tenu par une pince fixée à une potence.',
+            'Approchez la potence du col du ballon : sa pince s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
+          regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 300]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: TOL, n: 0.4 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
+          ['pierrePonce', {}, ['sur', 'ballon', 'grain', 'dedans']], ['soxhlet', { r: '#fef9c3', n: 0.45 }, ['sur', 'ballon', 'pointe', 'col']], ['refrigerantBoules', {}, ['sur', 'soxhlet', 'pointe', 'col']],
+          ['potence', {}, ['potence', 'ballon']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'Suivez le solvant : il bout dans le ballon, monte en vapeur, se condense, retombe sur la cartouche, puis revient dans le ballon par le siphon.',
+        legendes: [
+          { id: 'ballon', txt: 'Ballon (solvant + huile extraite)', cible: 'ballon' }, { id: 'sox', txt: 'Extracteur de Soxhlet (cartouche de graines)', cible: 'soxhlet' },
+          { id: 'refri', txt: 'Réfrigérant à boules', cible: 'refrigerantBoules' }, { id: 'chauffe', txt: 'Chauffe-ballon', cible: 'chauffeBallon' },
+          { id: 'ein', txt: 'Entrée d’eau', cible: 'eauBas' }, { id: 'eout', txt: 'Sortie d’eau', cible: 'eauHaut' },
+          { id: 'x1', txt: 'Tête de distillation', cible: null }, { id: 'x2', txt: 'Distillat', cible: null },
+        ],
+        expl: 'Le cyclohexane bout dans le ballon ; ses vapeurs montent par le tube latéral de l’extracteur, se condensent dans le réfrigérant et retombent sur la cartouche. Quand le liquide atteint le haut du siphon, la chambre se vide dans le ballon, en emportant l’huile extraite.',
+      },
+      {
+        id: 'principe', titre: 'Le principe du Soxhlet', q: 'Pourquoi l’huile s’accumule-t-elle dans le ballon alors que le solide est toujours arrosé par du solvant pur ?',
+        aide: 'Comparez la volatilité du cyclohexane et celle de l’huile.',
+        o: [
+          V('Seul le cyclohexane se vaporise : ce qui retombe sur la cartouche est du solvant pur', 'L’huile, non volatile, reste dans le ballon ; chaque siphonnage y renvoie la solution d’huile. Le solide est toujours lavé par du solvant neuf, recyclé à chaque cycle, ce qui l’épuise efficacement.'),
+          F('Le réfrigérant retient l’huile au passage et ne laisse redescendre vers la cartouche que le solvant condensé', 'Le réfrigérant ne condense que des vapeurs : l’huile, non volatile, n’y parvient jamais.'),
+          F('La cartouche de cellulose laisse passer l’huile vers le ballon mais retient le solvant au contact des graines', 'La cartouche retient le solide broyé ; elle laisse passer la solution (solvant et huile).'),
+        ],
+      },
+      {
+        id: 'solvant', titre: 'Un intérêt environnemental', q: 'Par rapport à une macération des graines dans un grand volume de solvant chaud, quel est l’intérêt du Soxhlet ?',
+        aide: 'Combien de fois le même solvant sert-il ?',
+        o: [
+          F('L’extraction est beaucoup plus rapide, car le solvant est porté à ébullition au contact des graines', 'Une extraction au Soxhlet dure souvent plusieurs heures, et le solvant qui arrose la cartouche est tiède : son intérêt n’est pas la rapidité.'),
+          F('On peut utiliser un solvant dans lequel l’huile est peu soluble, puisqu’il passe de nombreuses fois', 'Il faut toujours un solvant qui dissout bien l’espèce à extraire.'),
+          V('Le même petit volume de solvant sert à chaque cycle : moins de solvant, moins de déchets', 'On épuise le solide avec beaucoup moins de solvant : c’est un moyen de choisir la quantité de solvant en minimisant l’impact environnemental.'),
+        ],
+      },
+    ],
+    retenir: ['Soxhlet : ballon de solvant chauffé, extracteur (cartouche de solide) sur le col, réfrigérant vertical au-dessus ; le solvant circule en boucle grâce au siphon.', 'L’espèce extraite, peu volatile, s’accumule dans le ballon ; le solide est toujours lavé par du solvant pur, avec un petit volume de solvant.'],
+  }),
+};
+
+// ── B2. Extraction liquide-liquide : lavage d'une phase organique (dichlorométhane) ──
+const btsLavage = {
+  id: 'btsmont-lavage-dcm', domaine: D_BTS, niveau: 2, montage: true,
+  titre: 'Extraction liquide-liquide : laver une phase organique plus dense que l’eau',
+  construire: () => ({
+    enonce: 'Le brut d’une synthèse d’acétate d’isoamyle contient encore de l’acide éthanoïque. On le dissout dans le dichlorométhane (densité 1,33, non miscible à l’eau), puis on le lave dans une ampoule à décanter avec une solution aqueuse d’hydrogénocarbonate de sodium (densité voisine de 1,0). Après décantation, on veut recueillir la phase organique.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Assemblez le montage qui permet de recueillir la phase organique. Attention : certaines pièces ne servent pas.',
+        aide: 'L’ampoule est tenue au-dessus du récipient qui recevra la phase soutirée ; pensez à ce qui laisse entrer l’air quand le liquide s’écoule.',
+        pieces: [['ampoule', { r: TOL, n: 0.3, r2: AQ, n2: 0.32 }], ['ampouleCoulee', { r: AQ, n: 0.5 }], ['potence'], ['erlenmeyer'], ['bouchon'], ['fioleVide'], ['chauffeBallon']],
+        regles: [
+          regleIntrus('ampouleCoulee', [
+            'L’ampoule de coulée sert à ajouter un réactif : convient-elle pour séparer deux phases ?',
+            'Pour séparer deux liquides non miscibles, on utilise l’ampoule à décanter.',
+            'Retirez l’ampoule de coulée.']),
+          R('ampoule', A => A.a('ampoule'), ['Dans quelle verrerie les deux phases se séparent-elles ?', 'Il manque l’ampoule à décanter.', 'Ajoutez l’ampoule à décanter.']),
+          R('tenu', A => A.tenu('ampoule'), [
+            'Qu’est-ce qui maintient l’ampoule pendant que le liquide s’écoule ?',
+            'L’ampoule à décanter est tenue par une pince (ou un anneau) fixée à une potence.',
+            'Approchez la potence du col de l’ampoule : sa pince s’y fixe.'], A => A.P('ampoule').map(p => p.uid)),
+          regleIntrus('fioleVide', [
+            'Doit-on aspirer le liquide à travers un filtre ?',
+            'La fiole à vide sert à la filtration sous vide ; ici, on sépare deux phases liquides par simple écoulement.',
+            'Retirez la fiole à vide.']),
+          R('recueil', A => A.sur('ampoule', 'erlenmeyer', 'pointe', 'col'), [
+            'Où recueille-t-on la phase organique soutirée ?',
+            'Un erlenmeyer, posé sous la douille de l’ampoule, recueille la phase organique (on y ajoutera ensuite l’agent desséchant).',
+            'Placez l’erlenmeyer sous la pointe de l’ampoule.'], A => [...A.P('ampoule'), ...A.P('erlenmeyer')].map(p => p.uid)),
+          R('bouchon', A => !A.sur('bouchon', 'ampoule', 'bouchon', 'col'), [
+            'Le liquide peut-il s’écouler si l’air ne peut pas entrer par le haut ?',
+            'Pour soutirer, on retire le bouchon : sinon une dépression se crée et le liquide coule mal, voire plus du tout.',
+            'Retirez le bouchon du haut de l’ampoule.'], A => A.P('bouchon').map(p => p.uid)),
+          regleIntrus('chauffeBallon', ['Faut-il chauffer pour séparer deux phases ?', 'Pas de chauffage : la séparation se fait par décantation, à froid (et le dichlorométhane bout à 40 °C).', 'Retirez le chauffe-ballon.']),
+          regleAir,
+        ],
+        reference: [['erlenmeyer', {}, ['banc', 320]], ['ampoule', { r: TOL, n: 0.3, r2: AQ, n2: 0.32 }, ['sur', 'erlenmeyer', 'pointe', 'col']], ['potence', {}, ['potence', 'ampoule']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'Comparez les densités : la phase la plus dense est en bas.',
+        legendes: [
+          { id: 'amp', txt: 'Ampoule à décanter', cible: 'ampoule' }, { id: 'org', txt: 'Phase organique (dichlorométhane + ester)', cible: 'phaseBas' },
+          { id: 'aq', txt: 'Phase aqueuse de lavage', cible: 'phaseHaut' }, { id: 'er', txt: 'Erlenmeyer (phase organique recueillie)', cible: 'erlenmeyer' },
+          { id: 'pot', txt: 'Potence', cible: 'potence' },
+          { id: 'x1', txt: 'Phase organique (au-dessus)', cible: null }, { id: 'x2', txt: 'Ampoule de coulée', cible: null },
+        ],
+        expl: 'Le dichlorométhane (densité 1,33) est plus dense que la phase aqueuse : la phase organique est en bas. On la soutire dans l’erlenmeyer ; la phase aqueuse de lavage reste dans l’ampoule.',
+      },
+      {
+        id: 'degazer', titre: 'Pendant le lavage', q: 'Pendant l’agitation avec la solution d’hydrogénocarbonate de sodium, on retourne régulièrement l’ampoule et on ouvre le robinet. Pourquoi ?',
+        aide: 'Que produit la réaction entre l’acide éthanoïque et les ions hydrogénocarbonate ?',
+        o: [
+          F('Pour laisser entrer l’air dans l’ampoule et accélérer ensuite la séparation des deux phases', 'La décantation se fait ensuite, ampoule posée ; on ouvre ici pour faire sortir un gaz, pas pour faire entrer de l’air.'),
+          V('Pour évacuer le dioxyde de carbone formé et éviter une surpression', 'L’acide réagit avec les ions hydrogénocarbonate : CH₃COOH + HCO₃⁻ → CH₃COO⁻ + CO₂ + H₂O. L’acide passe en phase aqueuse (ion éthanoate) et le gaz doit être évacué.'),
+          F('Pour laisser s’échapper les vapeurs de dichlorométhane, dont la température d’ébullition est basse', 'Le dichlorométhane est volatil, mais c’est un gaz formé par une réaction qui met l’ampoule en surpression.'),
+        ],
+      },
+      {
+        id: 'relargage', titre: 'Le relargage', q: 'Pour finir, on lave la phase organique avec de l’eau saturée en chlorure de sodium. Quel est l’intérêt de ce relargage ?',
+        aide: 'Pensez à la solubilité des espèces organiques dans une eau très salée.',
+        o: [
+          F('Le chlorure de sodium réagit avec l’acide éthanoïque restant et le fait passer en phase aqueuse', 'Le chlorure de sodium ne réagit pas : il agit par la solubilité, pas par une réaction.'),
+          F('Le sel sèche complètement la phase organique : plus besoin d’agent desséchant ensuite', 'Il retire une partie de l’eau, mais le séchage final se fait avec un agent desséchant (sulfate de magnésium anhydre, par exemple).'),
+          V('L’ester est moins soluble dans l’eau salée : on en perd moins', 'Les espèces organiques sont moins solubles dans une eau très salée : le relargage améliore le rendement de l’extraction et facilite la décantation.'),
+        ],
+      },
+    ],
+    retenir: ['Extraction liquide-liquide : la phase la plus dense est en bas ; avec le dichlorométhane (densité 1,33), c’est la phase organique.', 'Lavage à l’hydrogénocarbonate : on dégaze (CO₂) ; relargage à l’eau salée : moins de pertes en phase aqueuse ; puis séchage de la phase organique.'],
+  }),
+};
+
+// ── B3. Dean-Stark : protection d'une cétone en acétal, suivi par le volume d'eau ──
+const btsDeanStark = {
+  id: 'btsmont-deanstark-acetal', domaine: D_BTS, niveau: 2, montage: true,
+  titre: 'Protéger une cétone en acétal : montage de Dean-Stark et suivi de la transformation',
+  construire: () => ({
+    enonce: 'On protège le groupe carbonyle de la cyclohexanone (0,200 mol) en le transformant en acétal par l’éthane-1,2-diol (en excès), avec un catalyseur acide (APTS), dans le toluène chauffé à reflux. La transformation est limitée et forme de l’eau ; l’eau et le toluène distillent ensemble. L’eau n’est pas miscible au toluène (densité 0,87) et elle est plus dense que lui.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage qui élimine l’eau au fur et à mesure qu’elle se forme. Attention : certaines pièces ne servent pas.',
+        aide: 'Les vapeurs montent du ballon, se condensent et retombent dans un tube gradué : l’eau y reste, le toluène déborde et retourne dans le ballon.',
+        pieces: [['ballon', { r: TOL, n: 0.4 }], ['chauffeBallon'], ['elevateur'], ['pierrePonce'], ['deanStark', { r: '#60a5fa', n: 0.2 }], ['refrigerantBoules'], ['ampouleCoulee', { r: TOL, n: 0.5 }], ['coude'], ['bouchon'], ['potence'], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Dans quel récipient chauffe-t-on le mélange ?', 'Il manque le ballon à fond rond.', 'Ajoutez le ballon et posez-le dans le chauffe-ballon.']),
+          regleChauffage(),
+          regleIntrus('coude', [
+            'Le toluène doit-il quitter le montage, ou revenir dans le ballon ?',
+            'La tête de distillation enverrait les vapeurs hors du montage : ici, le toluène doit retourner dans le ballon.',
+            'Retirez la tête de distillation.']),
+          regleIntrus('ampouleCoulee', [
+            'Ajoute-t-on un réactif pendant le chauffage ?',
+            'Tous les réactifs sont introduits au départ : l’ampoule de coulée ne sert pas.',
+            'Retirez l’ampoule de coulée.']),
+          R('ds', A => A.sur('deanStark', 'ballon', 'pointe', 'col'), [
+            'Où l’eau formée est-elle recueillie et séparée du toluène ?',
+            'L’appareil de Dean-Stark se fixe sur le col du ballon.',
+            'Emboîtez le bas du bras gauche de l’appareil de Dean-Stark dans le col du ballon.'], A => A.P('deanStark').map(p => p.uid)),
+          R('refrigerant', A => A.sur('refrigerantBoules', 'deanStark', 'pointe', 'col'), [
+            'Que deviennent les vapeurs qui montent dans l’appareil de Dean-Stark ?',
+            'Le réfrigérant se place, vertical, au-dessus du tube gradué : les vapeurs condensées tombent dans le tube.',
+            'Emboîtez le réfrigérant sur l’ouverture du haut du tube gradué.'], A => A.P('refrigerantBoules').map(p => p.uid)),
+          regleIntrus('bouchon', [
+            'Le montage est chauffé : le haut du réfrigérant peut-il être fermé ?',
+            'Pas de bouchon : fermé, le montage verrait sa pression augmenter et la verrerie pourrait éclater.',
+            'Retirez le bouchon.']),
+          reglePonce(),
+          R('tenu', A => A.tenu('ballon') || A.tenu('refrigerantBoules'), [
+            'Si l’on abaisse le chauffe-ballon, qu’est-ce qui retient le montage ?',
+            'Le montage doit être tenu par une pince fixée à une potence.',
+            'Approchez la potence du col du ballon : sa pince s’y fixe.'], A => A.P('ballon').map(p => p.uid)),
+          regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 250]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: TOL, n: 0.4 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
+          ['pierrePonce', {}, ['sur', 'ballon', 'grain', 'dedans']], ['deanStark', { r: '#60a5fa', n: 0.2 }, ['sur', 'ballon', 'pointe', 'col']], ['refrigerantBoules', {}, ['sur', 'deanStark', 'pointe', 'col']],
+          ['potence', {}, ['potence', 'ballon']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'Suivez les vapeurs : du ballon vers le réfrigérant, puis dans le tube gradué.',
+        legendes: [
+          { id: 'ballon', txt: 'Ballon (cyclohexanone, diol, APTS, toluène)', cible: 'ballon' }, { id: 'ds', txt: 'Appareil de Dean-Stark (eau recueillie)', cible: 'deanStark' },
+          { id: 'refri', txt: 'Réfrigérant à boules', cible: 'refrigerantBoules' }, { id: 'chauffe', txt: 'Chauffe-ballon', cible: 'chauffeBallon' },
+          { id: 'ein', txt: 'Entrée d’eau', cible: 'eauBas' }, { id: 'eout', txt: 'Sortie d’eau', cible: 'eauHaut' },
+          { id: 'x1', txt: 'Ampoule de coulée', cible: null }, { id: 'x2', txt: 'Erlenmeyer (distillat)', cible: null },
+        ],
+        expl: 'Les vapeurs d’eau et de toluène montent par le bras de l’appareil, se condensent dans le réfrigérant et tombent dans le tube gradué : l’eau, plus dense, reste au fond ; le toluène déborde et retourne dans le ballon.',
+      },
+      {
+        id: 'suivi', titre: 'Suivre l’avancement', q: 'Comment sait-on, sans prélever le mélange, que la transformation est terminée ? (M(H₂O) = 18 g·mol⁻¹, masse volumique de l’eau : 1,0 g·mL⁻¹)',
+        aide: 'Chaque molécule d’acétal formée libère une molécule d’eau, recueillie dans le tube gradué.',
+        o: [
+          F('Quand le toluène ne déborde plus du tube gradué', 'Le toluène déborde tant qu’on chauffe : ce n’est pas un indicateur de fin de transformation.'),
+          V('Quand le volume d’eau recueilli n’augmente plus et atteint environ 3,6 mL', 'La cyclohexanone (0,200 mol) est le réactif limitant : il se forme au plus 0,200 mol d’eau, soit 3,6 g, c’est-à-dire 3,6 mL. Le volume d’eau recueilli mesure l’avancement.'),
+          F('Quand la température du mélange atteint 111 °C, la température d’ébullition du toluène', 'Le mélange bout déjà ; sa température ne dit pas où en est la transformation.'),
+        ],
+      },
+      {
+        id: 'equilibre', titre: 'L’intérêt du montage', q: 'Pourquoi élimine-t-on l’eau au fur et à mesure qu’elle se forme ?',
+        aide: 'L’eau est l’un des produits d’une transformation limitée.',
+        o: [
+          V('L’eau est un produit : l’éliminer déplace l’équilibre vers l’acétal', 'On empêche la réaction inverse (hydrolyse de l’acétal) : le rendement augmente. Avec l’excès de diol, c’est le second levier utilisé pour optimiser le rendement.'),
+          F('Éliminer l’eau rend la transformation plus rapide, car les réactifs sont plus concentrés', 'La vitesse dépend surtout de la température et du catalyseur ; éliminer l’eau agit sur l’état final.'),
+          F('L’eau détruirait peu à peu le catalyseur acide, qui ne pourrait plus agir', 'L’APTS reste un catalyseur en présence d’eau ; c’est l’équilibre qui est en jeu.'),
+        ],
+      },
+    ],
+    retenir: ['Dean-Stark : ballon chauffé, appareil de Dean-Stark sur le col, réfrigérant vertical au-dessus du tube gradué.', 'Éliminer l’eau formée déplace l’équilibre ; le volume d’eau recueilli permet de suivre l’avancement (fin quand il atteint la valeur attendue).'],
+  }),
+};
+
+// ── B4. Distillation fractionnée : recueillir les fractions ──
+const btsFractionnee = {
+  id: 'btsmont-fractionnee', domaine: D_BTS, niveau: 2, montage: true,
+  titre: 'Distillation fractionnée : choisir le matériel et recueillir les fractions',
+  construire: () => ({
+    enonce: 'On sépare un mélange de cyclohexane (température d’ébullition 81 °C) et de toluène (111 °C) par distillation fractionnée, à pression atmosphérique. On veut recueillir le cyclohexane le plus pur possible, puis une fraction intermédiaire, puis le toluène.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage de distillation fractionnée. Attention : certaines pièces ne servent pas.',
+        aide: 'Ballon chauffé, colonne, tête de distillation avec son thermomètre, réfrigérant incliné, puis récipient de recueil. Un seul des deux réfrigérants convient à un montage incliné.',
+        pieces: [['ballon', { r: MELANGE, n: 0.4 }], ['chauffeBallon'], ['elevateur', {}, 2], ['pierrePonce'], ['vigreux'], ['coude'], ['thermometre'], ['refrigerant'], ['refrigerantBoules'], ['erlenmeyer'], ['potence', {}, 2], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Dans quel récipient chauffe-t-on le mélange ?', 'Il manque le ballon à fond rond.', 'Ajoutez le ballon et posez-le dans le chauffe-ballon.']),
+          regleChauffage(),
+          R('colonne', A => A.sur('vigreux', 'ballon', 'pointe', 'col'), [
+            'Que faut-il entre le ballon et la tête de distillation pour multiplier les équilibres liquide-vapeur ?',
+            'Il manque la colonne de Vigreux, sur le col du ballon.',
+            'Emboîtez la colonne de Vigreux sur le col du ballon, puis la tête de distillation sur la colonne.'], A => A.P('vigreux').map(p => p.uid)),
+          regleTete('vigreux'), regleThermo,
+          regleIntrus('refrigerantBoules', [
+            'Incliné, un réfrigérant à boules laisse-t-il bien s’écouler le distillat ?',
+            'Le réfrigérant à boules s’utilise vertical, pour un reflux : incliné, le liquide condensé stagne dans les boules. Pour une distillation, on prend le réfrigérant droit.',
+            'Retirez le réfrigérant à boules et utilisez le réfrigérant droit.']),
+          regleRefriDist, regleRecueil, reglePonce(), regleTenusDist, regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: refDistillation(true),
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'En tête de colonne, la vapeur est la plus riche en l’espèce la plus volatile.',
+        legendes: [
+          { id: 'ballon', txt: 'Bouilleur (mélange à séparer)', cible: 'ballon' }, { id: 'col', txt: 'Colonne de Vigreux', cible: 'vigreux' },
+          { id: 'thermo', txt: 'Thermomètre (température de tête)', cible: 'thermometre' }, { id: 'refri', txt: 'Réfrigérant droit', cible: 'refrigerant' },
+          { id: 'erlen', txt: 'Première fraction (riche en cyclohexane)', cible: 'erlenmeyer' },
+          { id: 'ein', txt: 'Entrée d’eau', cible: 'eauBas' }, { id: 'eout', txt: 'Sortie d’eau', cible: 'eauHaut' },
+          { id: 'x1', txt: 'Réfrigérant à boules', cible: null }, { id: 'x2', txt: 'Première fraction (riche en toluène)', cible: null },
+        ],
+        expl: 'Dans la colonne, la vapeur s’enrichit en cyclohexane, le plus volatil : la première fraction recueillie en est riche. Le thermomètre mesure la température de tête.',
+      },
+      {
+        id: 'fractions', titre: 'Changer de récipient', q: 'La température de tête reste vers 81 °C, puis se met à monter. Que fait-on ?',
+        aide: 'Une température de tête stable indique qu’une seule espèce distille.',
+        o: [
+          F('On augmente fortement le chauffage pour atteindre plus vite le palier du toluène', 'Un chauffage trop fort réduit l’efficacité de la colonne et mélange les fractions.'),
+          V('On change de récipient : la fraction de cyclohexane est terminée', 'On recueille à part la fraction intermédiaire (un mélange) jusqu’au palier vers 111 °C. Chaque palier de température correspond à une espèce pratiquement pure.'),
+          F('On arrête la distillation : tout le cyclohexane est passé, et le reste du ballon ne nous intéresse pas', 'On veut aussi récupérer le toluène : on continue en changeant de récipient.'),
+        ],
+      },
+      {
+        id: 'doucement', titre: 'Chauffer doucement', q: 'Pourquoi chauffe-t-on doucement, et entoure-t-on parfois la colonne d’un isolant ?',
+        aide: 'La séparation se fait par une succession de condensations et de revaporisations dans la colonne.',
+        o: [
+          F('Pour éviter que les vapeurs de toluène s’enflamment au contact du chauffe-ballon', 'Le chauffe-ballon n’a pas de flamme ; la raison tient à l’efficacité de la séparation.'),
+          F('Pour laisser au thermomètre le temps de se mettre à la température de la vapeur', 'Le thermomètre suit vite la température de la vapeur ; ce n’est pas ce qui limite.'),
+          V('Pour multiplier les équilibres liquide-vapeur dans la colonne', 'Une partie de la vapeur se recondense et redescend : c’est l’idée du taux de reflux. Plus le liquide qui redescend est abondant par rapport au distillat, meilleure est la séparation (mais plus elle est lente).'),
+        ],
+      },
+    ],
+    retenir: ['Distillation fractionnée : colonne de Vigreux entre le ballon et la tête de distillation, réfrigérant droit incliné (jamais le réfrigérant à boules).', 'On change de récipient à chaque changement de palier de la température de tête ; un chauffage doux améliore la séparation.'],
+  }),
+};
+
+// ── B5. Réaction exothermique à l'abri de l'humidité : bain eau-glace, thermomètre, tube de garde ──
+const btsAcylation = {
+  id: 'btsmont-acylation-froid', domaine: D_BTS, niveau: 2, montage: true,
+  titre: 'Adapter le matériel : ajout à froid, à l’abri de l’humidité',
+  construire: () => ({
+    enonce: 'On prépare l’éthanoate de benzyle en ajoutant goutte à goutte du chlorure d’éthanoyle à une solution d’alcool benzylique et de triéthylamine dans le dichlorométhane anhydre (température d’ébullition 40 °C). La transformation est rapide et très exothermique : la température du milieu doit rester vers 0 °C. Le chlorure d’éthanoyle réagit aussi avec l’eau, même avec la vapeur d’eau de l’air.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage. Attention : certaines pièces ne servent pas.',
+        aide: 'Il faut refroidir, agiter, ajouter goutte à goutte, surveiller la température du milieu, et protéger le montage de l’humidité sans le fermer.',
+        pieces: [['tricol', { r: '#f1f5f9', n: 0.3 }], ['bainGlace'], ['agitateur'], ['barreau'], ['ampouleCoulee', { r: '#fef9c3', n: 0.55 }], ['thermometre'], ['tubeGarde'], ['chauffeBallon'], ['pierrePonce'], ['bouchon'], ['potence']],
+        regles: [
+          R('tricol', A => A.a('tricol'), ['Quel récipient permet d’ajouter, de mesurer et de protéger en même temps ?', 'Il faut un ballon à trois cols : le ballon tricol.', 'Ajoutez le ballon tricol.']),
+          regleIntrus('chauffeBallon', [
+            'La transformation libère beaucoup d’énergie thermique : faut-il chauffer ou refroidir ?',
+            'On ne chauffe pas : il faut évacuer l’énergie libérée pour rester vers 0 °C.',
+            'Retirez le chauffe-ballon : le ballon se place dans un bain eau-glace.']),
+          R('bain', A => A.sur('tricol', 'bainGlace', 'fond', 'plateau'), [
+            'Comment maintenir le milieu vers 0 °C ?',
+            'Le ballon tricol plonge dans un bain eau-glace.',
+            'Posez le ballon tricol dans le bain eau-glace.'], A => A.P('tricol').map(p => p.uid)),
+          R('agite', A => A.sur('bainGlace', 'agitateur', 'fond', 'plateau') && A.sur('barreau', 'tricol', 'grain', 'dedans'), [
+            'Comment répartir les gouttes ajoutées et l’énergie libérée dans tout le milieu ?',
+            'Il faut une agitation magnétique : un barreau aimanté dans le ballon, le bain posé sur l’agitateur.',
+            'Mettez le barreau aimanté dans le ballon et posez le bain sur l’agitateur magnétique.'], A => [...A.P('barreau'), ...A.P('bainGlace')].map(p => p.uid)),
+          regleIntrus('pierrePonce', [
+            'Le mélange est-il porté à ébullition ?',
+            'Pas d’ébullition ici : la pierre ponce ne sert pas, c’est l’agitation magnétique qui homogénéise.',
+            'Retirez la pierre ponce.']),
+          R('coulee', A => A.sur('ampouleCoulee', 'tricol', 'pointe', 'col'), [
+            'Comment ajouter le chlorure d’éthanoyle goutte à goutte sans ouvrir le montage ?',
+            'L’ampoule de coulée se fixe sur un col du ballon tricol.',
+            'Emboîtez l’ampoule de coulée sur un col du ballon tricol.'], A => A.P('ampouleCoulee').map(p => p.uid)),
+          R('thermo', A => A.sur('thermometre', 'tricol', 'pointe', 'col'), [
+            'Comment vérifier que le milieu reste vers 0 °C pendant l’ajout ?',
+            'Un thermomètre plonge dans le milieu réactionnel, par un col du ballon tricol.',
+            'Glissez le thermomètre dans un col libre du ballon tricol.'], A => A.P('thermometre').map(p => p.uid)),
+          regleIntrus('bouchon', [
+            'Peut-on fermer complètement un montage dans lequel on ajoute un liquide ?',
+            'Pas de bouchon : fermé, le montage serait mis en surpression par le liquide ajouté. Il reste ouvert sur l’extérieur, mais protégé de l’humidité.',
+            'Retirez le bouchon.']),
+          R('garde', A => A.sur('tubeGarde', 'tricol', 'pointe', 'col'), [
+            'Le troisième col doit laisser le montage à la pression atmosphérique : comment empêcher la vapeur d’eau de l’air d’entrer ?',
+            'Un tube de garde rempli de chlorure de calcium anhydre ferme le troisième col : l’air peut passer, la vapeur d’eau est retenue.',
+            'Emboîtez le tube de garde sur le col encore libre.'], A => A.P('tubeGarde').map(p => p.uid)),
+          R('col', A => A.a('tricol') && A.colsLibres('tricol').length === 0, [
+            'Reste-t-il un col ouvert par lequel l’humidité pourrait entrer ?',
+            'Les trois cols doivent être occupés : ampoule de coulée, thermomètre et tube de garde.',
+            'Placez une pièce sur le col resté libre.'], A => A.P('tricol').map(p => p.uid)),
+          regleTenu('tricol', 'le ballon tricol'), regleAir,
+        ],
+        reference: [['agitateur', {}, ['banc', 300]], ['bainGlace', {}, ['sur', 'agitateur', 'fond', 'plateau']], ['tricol', { r: '#f1f5f9', n: 0.3 }, ['sur', 'bainGlace', 'fond', 'plateau']],
+          ['barreau', {}, ['sur', 'tricol', 'grain', 'dedans']], ['tubeGarde', {}, ['sur', 'tricol', 'pointe', 'col', 0]], ['ampouleCoulee', { r: '#fef9c3', n: 0.55 }, ['sur', 'tricol', 'pointe', 'col', 2]],
+          ['thermometre', {}, ['sur', 'tricol', 'pointe', 'col', 1]], ['potence', {}, ['potence', 'tricol']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'Repérez ce qui refroidit, ce qui ajoute, ce qui mesure et ce qui protège.',
+        legendes: [
+          { id: 'tri', txt: 'Ballon tricol (alcool, triéthylamine, solvant)', cible: 'tricol' }, { id: 'bain', txt: 'Bain eau-glace', cible: 'bainGlace' },
+          { id: 'coul', txt: 'Ampoule de coulée (chlorure d’éthanoyle)', cible: 'ampouleCoulee' }, { id: 'garde', txt: 'Tube de garde (CaCl₂ anhydre)', cible: 'tubeGarde' },
+          { id: 'th', txt: 'Thermomètre plongeant', cible: 'thermometre' }, { id: 'ag', txt: 'Agitateur magnétique', cible: 'agitateur' },
+          { id: 'x1', txt: 'Réfrigérant à boules', cible: null }, { id: 'x2', txt: 'Chauffe-ballon', cible: null },
+        ],
+        expl: 'Le ballon tricol plonge dans le bain eau-glace, posé sur l’agitateur ; l’ampoule de coulée, le thermomètre (dans le milieu) et le tube de garde occupent les trois cols.',
+      },
+      {
+        id: 'froid', titre: 'Pourquoi tant de précautions ?', q: 'Pourquoi ajoute-t-on le chlorure d’éthanoyle goutte à goutte, dans un bain eau-glace, en surveillant la température du milieu ?',
+        aide: 'Que se passerait-il si toute l’énergie était libérée d’un coup ?',
+        o: [
+          V('Pour évacuer l’énergie libérée au fur et à mesure', 'On évite l’emballement de la transformation et l’ébullition du dichlorométhane (40 °C). L’ajout goutte à goutte règle la puissance libérée ; le thermomètre plongeant permet d’adapter le débit d’ajout.'),
+          F('Parce qu’à 0 °C la transformation est lente : on a le temps de surveiller son avancement', 'Au contraire, elle est rapide : c’est pour cela qu’on la ralentit et qu’on évacue l’énergie libérée.'),
+          F('Pour que le chlorure d’éthanoyle reste liquide dans l’ampoule de coulée pendant l’ajout', 'Il est liquide à température ambiante ; le refroidissement sert à maîtriser l’énergie libérée.'),
+        ],
+      },
+      {
+        id: 'garde', titre: 'Le tube de garde', q: 'Pourquoi ferme-t-on le troisième col par un tube de garde au chlorure de calcium plutôt que par un bouchon ?',
+        aide: 'Le montage doit rester à la pression atmosphérique, mais l’humidité de l’air ne doit pas atteindre le réactif.',
+        o: [
+          F('Le chlorure de calcium absorbe le chlorure d’hydrogène formé par la réaction, qui est un gaz toxique', 'Ici, c’est la triéthylamine qui capte le chlorure d’hydrogène ; le tube de garde vise la vapeur d’eau.'),
+          V('Le montage reste ouvert, mais la vapeur d’eau de l’air est retenue', 'Le chlorure de calcium anhydre retient la vapeur d’eau, qui hydrolyserait le chlorure d’éthanoyle. Un bouchon mettrait le montage en surpression ; un col ouvert laisserait entrer l’humidité.'),
+          F('Le tube de garde laisse entrer l’air, dont le dioxygène est nécessaire à la transformation', 'La transformation n’a pas besoin de dioxygène.'),
+        ],
+      },
+    ],
+    retenir: ['Transformation très exothermique : ajout goutte à goutte (ampoule de coulée), bain eau-glace, agitation, thermomètre plongeant dans le milieu.', 'Réactif sensible à l’eau : montage ouvert sur l’extérieur par un tube de garde (chlorure de calcium anhydre), jamais fermé par un bouchon.'],
+  }),
+};
+
+// ── B6. Distillation sous pression réduite ──
+const btsVide = {
+  id: 'btsmont-distillation-vide', domaine: D_BTS, niveau: 2, montage: true,
+  titre: 'Distillation sous pression réduite : construire le montage',
+  construire: () => ({
+    enonce: 'On purifie du benzaldéhyde, qui bout à 179 °C sous la pression atmosphérique et s’oxyde à chaud. Sous une pression d’environ 30 mbar, obtenue avec une trompe à eau, il distille vers 78 °C. Toute la verrerie qui subit le vide doit résister à la pression extérieure.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Choisissez le matériel et assemblez le montage de distillation sous pression réduite. Attention : certaines pièces ne servent pas.',
+        aide: 'C’est un montage de distillation simple, avec une allonge reliée à la trompe à eau entre le réfrigérant et un petit ballon récepteur. Sous vide, la pierre ponce ne régularise plus l’ébullition.',
+        pieces: [['ballon', { r: '#fef3c7', n: 0.35 }], ['chauffeAgitant'], ['elevateur', {}, 2], ['barreau'], ['pierrePonce'], ['coude'], ['thermometre'], ['refrigerant', { h: 170 }], ['allongeVide'], ['ballonPetit', { r: '#fef3c7', n: 0.2 }], ['erlenmeyer'], ['vide'], ['potence', {}, 2], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Dans quel récipient chauffe-t-on le liquide à distiller ?', 'Il manque le ballon à fond rond.', 'Ajoutez un ballon et posez-le dans le chauffe-ballon.']),
+          R('chauffage', A => A.sur('ballon', 'chauffeAgitant', 'fond', 'plateau'), [
+            'Comment le liquide est-il chauffé ?',
+            'Le ballon doit être posé dans le chauffe-ballon agitant.',
+            'Faites glisser le ballon dans le creux du chauffe-ballon : il s’y emboîte.']),
+          regleIntrus('pierrePonce', [
+            'Sous pression réduite, la pierre ponce régularise-t-elle encore l’ébullition ?',
+            'Non : l’air contenu dans ses pores est aspiré dès la mise sous vide. On régularise l’ébullition par agitation magnétique.',
+            'Retirez la pierre ponce et mettez un barreau aimanté dans le ballon.']),
+          R('barreau', A => A.sur('barreau', 'ballon', 'grain', 'dedans'), [
+            'Qu’est-ce qui évite les soubresauts d’ébullition sous vide ?',
+            'Un barreau aimanté, entraîné par le chauffe-ballon agitant, maintient une ébullition régulière.',
+            'Faites glisser le barreau aimanté au fond du ballon à distiller.'], A => A.P('barreau').map(p => p.uid)),
+          regleTete('ballon'), regleThermo, regleRefriDist,
+          R('allonge', A => A.sur('refrigerant', 'allongeVide', 'pointe', 'col'), [
+            'Comment relier la sortie du réfrigérant au récipient de recueil tout en raccordant le vide ?',
+            'Une allonge coudée à tubulure se fixe au bout du réfrigérant : sa tubulure latérale se relie à la trompe à eau.',
+            'Approchez l’allonge du bout du réfrigérant : elle s’y emboîte.'], A => A.P('allongeVide').map(p => p.uid)),
+          regleIntrus('erlenmeyer', [
+            'Un erlenmeyer à fond plat résiste-t-il à la pression extérieure quand on fait le vide ?',
+            'Sous vide, on n’utilise que de la verrerie à fond rond : un récipient à fond plat risque d’imploser.',
+            'Retirez l’erlenmeyer et recueillez le distillat dans le petit ballon.']),
+          R('recueil', A => A.sur('allongeVide', 'ballonPetit', 'pointe', 'col'), [
+            'Où tombe le distillat ?',
+            'Un petit ballon à fond rond, emboîté sous l’allonge, recueille le distillat.',
+            'Emboîtez le petit ballon sous la pointe de l’allonge, puis calez-le avec un support élévateur.'], A => A.P('allongeVide').map(p => p.uid)),
+          R('vide', A => A.branche('vide', 'allongeVide'), [
+            'Qu’est-ce qui abaisse la pression dans le montage ?',
+            'Le tuyau à vide relie la tubulure de l’allonge à la trompe à eau.',
+            'Approchez le bout du tuyau à vide (l’anneau) de la tubulure latérale de l’allonge.'], A => [...A.P('vide'), ...A.P('allongeVide')].map(p => p.uid)),
+          regleTenusDist, regleElevateurDe('chauffeAgitant'), regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 190]], ['chauffeAgitant', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: '#fef3c7', n: 0.35 }, ['sur', 'chauffeAgitant', 'fond', 'plateau']],
+          ['barreau', {}, ['sur', 'ballon', 'grain', 'dedans']], ['coude', {}, ['sur', 'ballon', 'pointe', 'col']], ['potence', {}, ['potence', 'ballon']],
+          ['thermometre', {}, ['sur', 'coude', 'pointe', 'col']], ['refrigerant', { h: 170 }, ['sur', 'coude', 'col', 'pointe', 1]], ['potence', {}, ['potence', 'refrigerant']],
+          ['allongeVide', {}, ['sur', 'refrigerant', 'col', 'pointe']], ['ballonPetit', { r: '#fef3c7', n: 0.2 }, ['sur', 'allongeVide', 'col', 'pointe']], ['elevateur', {}, ['elevateur', 'ballonPetit']],
+          ['vide', {}, ['port', 'allongeVide', 'vide']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'Suivez le benzaldéhyde : ballon chauffé, tête de distillation, réfrigérant, allonge, ballon récepteur.',
+        legendes: [
+          { id: 'tete', txt: 'Tête de distillation', cible: 'coude' }, { id: 'thermo', txt: 'Thermomètre', cible: 'thermometre' },
+          { id: 'refri', txt: 'Réfrigérant droit', cible: 'refrigerant' }, { id: 'all', txt: 'Allonge à tubulure (vers la trompe à eau)', cible: 'allongeVide' },
+          { id: 'chauffe', txt: 'Chauffe-ballon agitant', cible: 'chauffeAgitant' }, { id: 'rec', txt: 'Ballon récepteur (distillat)', cible: 'ballonPetit' },
+          { id: 'x1', txt: 'Pierre ponce', cible: null }, { id: 'x2', txt: 'Colonne de Vigreux', cible: null },
+        ],
+        expl: 'Le benzaldéhyde bout dans le ballon agité ; sa vapeur passe devant le thermomètre, se condense dans le réfrigérant et tombe, par l’allonge, dans le ballon récepteur. La tubulure de l’allonge est reliée à la trompe à eau.',
+      },
+      {
+        id: 'pourquoi', titre: 'Pourquoi réduire la pression ?', q: 'Pourquoi distille-t-on le benzaldéhyde sous pression réduite plutôt qu’à la pression atmosphérique ?',
+        aide: 'Comment la température d’ébullition dépend-elle de la pression ?',
+        o: [
+          V('Pour distiller à plus basse température, sans dégrader le benzaldéhyde', 'Sous pression réduite, la température d’ébullition est plus basse : vers 78 °C au lieu de 179 °C. C’est la méthode de choix pour les liquides qui bouillent haut ou qui se décomposent à chaud.'),
+          F('Pour que la distillation sépare beaucoup mieux le benzaldéhyde de ses impuretés', 'Ce n’est pas le but premier : la pression réduite sert surtout à distiller à plus basse température.'),
+          F('Pour aspirer plus vite le distillat depuis le réfrigérant jusque dans le ballon récepteur', 'La trompe ne « tire » pas le liquide : elle abaisse la pression dans tout le montage.'),
+        ],
+      },
+      {
+        id: 'fin', titre: 'Arrêter la distillation', q: 'Dans quel ordre arrête-t-on une distillation sous pression réduite ?',
+        aide: 'Que se passerait-il si l’air rentrait brusquement dans un montage encore très chaud ?',
+        o: [
+          F('On coupe d’abord la trompe à eau, puis on arrête le chauffage et on démonte', 'L’eau de la trompe risquerait de refluer dans le montage, et le benzaldéhyde chaud serait exposé à l’air.'),
+          F('On arrête tout en même temps : chauffage, trompe et circulation d’eau', 'L’ordre compte : on refroidit, on casse le vide, puis on arrête la trompe.'),
+          V('Chauffage arrêté, refroidissement, retour à la pression atmosphérique, puis trompe coupée', 'Si l’on coupait d’abord l’eau de la trompe, l’eau pourrait remonter dans le montage ; casser le vide à chaud exposerait le produit chaud à l’air.'),
+        ],
+      },
+    ],
+    retenir: ['Distillation sous pression réduite : allonge à tubulure reliée à la trompe à eau, ballon récepteur à fond rond (pas d’erlenmeyer), ébullition régularisée par agitation magnétique (pas de pierre ponce).', 'Sous pression réduite, la température d’ébullition baisse : on distille sans dégrader les espèces sensibles à la chaleur.'],
+  }),
+};
+
+// ── B7. Recristallisation : dissolution à chaud au reflux, puis cristallisation au bain eau-glace ──
+const btsRecrist = {
+  id: 'btsmont-recristallisation', domaine: D_BTS, niveau: 2, montage: true,
+  titre: 'Recristalliser un solide : dissolution à chaud, puis cristallisation',
+  construire: () => ({
+    enonce: 'On purifie de la dibenzalacétone brute par recristallisation dans l’éthanol (température d’ébullition 78 °C, inflammable). Elle est très soluble dans l’éthanol bouillant et peu soluble à froid ; les impuretés restent dissoutes à froid. On la dissout d’abord dans un minimum d’éthanol bouillant, puis on fait cristalliser.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Dissoudre à chaud', q: 'Assemblez le montage qui permet de dissoudre le solide dans l’éthanol bouillant sans perdre de solvant. Attention : certaines pièces ne servent pas.',
+        aide: 'On chauffe longtemps un solvant volatil et inflammable : c’est un chauffage à reflux.',
+        pieces: [['ballon', { r: '#fde68a', n: 0.3 }], ['chauffeBallon'], ['bunsen'], ['elevateur'], ['pierrePonce'], ['refrigerant'], ['coude'], ['potence'], ['eauIn'], ['eauOut']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Dans quel récipient dissout-on le solide ?', 'Il manque le ballon à fond rond.', 'Ajoutez le ballon et posez-le dans le chauffe-ballon.']),
+          regleIntrus('bunsen', [
+            'L’éthanol est inflammable : peut-on chauffer avec une flamme ?',
+            'Le bec Bunsen est à proscrire près de vapeurs inflammables.',
+            'Retirez le bec Bunsen : on chauffe avec le chauffe-ballon.']),
+          regleChauffage(),
+          regleIntrus('coude', [
+            'Veut-on recueillir l’éthanol hors du ballon ?',
+            'Non : on veut garder tout le solvant dans le ballon. La tête de distillation ne sert pas.',
+            'Retirez la tête de distillation.']),
+          R('refrigerant', A => A.sur('refrigerant', 'ballon', 'pointe', 'col'), [
+            'Que deviennent les vapeurs d’éthanol ?',
+            'Un réfrigérant vertical sur le col du ballon les condense et les renvoie dans le ballon.',
+            'Emboîtez le réfrigérant sur le col du ballon.'], A => A.P('refrigerant').map(p => p.uid)),
+          reglePonce(), regleTenu('ballon', 'le ballon'), regleElevateur, regleEauBranchee, regleEauSens, regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 300]], ['chauffeBallon', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: '#fde68a', n: 0.3 }, ['sur', 'chauffeBallon', 'fond', 'plateau']],
+          ['pierrePonce', {}, ['sur', 'ballon', 'grain', 'dedans']], ['refrigerant', {}, ['sur', 'ballon', 'pointe', 'col']], ['potence', {}, ['potence', 'ballon']], ['eauIn', {}, ['eau', 'bas']], ['eauOut', {}, ['eau', 'haut']]],
+      },
+      {
+        id: 'cristal', type: 'montage', titre: 'Faire cristalliser', q: 'La solution a refroidi lentement jusqu’à la température ambiante. Assemblez le montage qui termine la cristallisation. Attention : certaines pièces ne servent pas.',
+        aide: 'Plus la solution est froide, moins la dibenzalacétone y reste dissoute.',
+        pieces: [['ballon', { r: '#fde68a', n: 0.3 }], ['bainGlace'], ['elevateur'], ['chauffeBallon'], ['agitateur'], ['potence']],
+        regles: [
+          R('ballon', A => A.a('ballon'), ['Où se trouve la solution à faire cristalliser ?', 'Il manque le ballon.', 'Ajoutez le ballon.']),
+          regleIntrus('chauffeBallon', [
+            'Pour faire cristalliser, faut-il chauffer ou refroidir ?',
+            'On refroidit : la dibenzalacétone est peu soluble à froid.',
+            'Retirez le chauffe-ballon.']),
+          regleIntrus('agitateur', [
+            'Faut-il agiter pendant la cristallisation ?',
+            'Non : on laisse cristalliser au repos, l’agitation donne de petits cristaux qui retiennent davantage d’impuretés.',
+            'Retirez l’agitateur magnétique.']),
+          R('bain', A => A.sur('ballon', 'bainGlace', 'fond', 'plateau'), [
+            'Comment refroidir la solution vers 0 °C ?',
+            'Le ballon plonge dans un bain eau-glace.',
+            'Posez le ballon dans le bain eau-glace.'], A => A.P('ballon').map(p => p.uid)),
+          regleTenu('ballon', 'le ballon'), regleAir,
+        ],
+        reference: [['elevateur', {}, ['banc', 320]], ['bainGlace', {}, ['sur', 'elevateur', 'fond', 'plateau']], ['ballon', { r: '#fde68a', n: 0.3 }, ['sur', 'bainGlace', 'fond', 'plateau']], ['potence', {}, ['potence', 'ballon']]],
+      },
+      {
+        id: 'minimum', titre: 'Un minimum de solvant', q: 'Pourquoi dissout-on la dibenzalacétone dans le minimum d’éthanol bouillant ?',
+        aide: 'À froid, une petite partie du produit reste toujours dissoute dans le solvant.',
+        o: [
+          F('Pour que la solution arrive plus vite à ébullition et que la dissolution soit rapide', 'Le volume de solvant ne vise pas la rapidité : il décide de la quantité de produit perdue.'),
+          V('Pour perdre le moins de produit possible, resté dissous à froid', 'Plus il y a de solvant, plus il reste de produit dissous à froid : avec le minimum, on récupère le plus de cristaux (meilleur rendement). Les impuretés, en faible quantité, restent dissoutes même dans ce petit volume.'),
+          F('Pour que les impuretés cristallisent les premières et soient éliminées avant le produit', 'Ce sont au contraire les impuretés qui doivent rester en solution.'),
+        ],
+      },
+      {
+        id: 'lent', titre: 'Refroidir lentement', q: 'Pourquoi laisse-t-on d’abord refroidir lentement, avant de placer le ballon dans le bain eau-glace ?',
+        aide: 'Une croissance lente des cristaux laisse le temps aux impuretés de rester en solution.',
+        o: [
+          F('Pour éviter que le ballon, encore très chaud, ne casse au contact de la glace', 'Le choc thermique est à éviter, mais la raison principale est la pureté des cristaux.'),
+          F('Pour que l’éthanol s’évapore pendant l’attente et concentre la solution', 'Le réfrigérant a justement évité de perdre l’éthanol ; le refroidissement lent vise la qualité des cristaux.'),
+          V('Pour obtenir des cristaux plus gros et plus purs', 'Un refroidissement brutal piège des impuretés (et du solvant) dans de petits cristaux. Le bain eau-glace, ensuite, diminue encore la solubilité et améliore le rendement.'),
+        ],
+      },
+    ],
+    retenir: ['Recristallisation : dissolution dans le minimum de solvant bouillant (reflux si le solvant est volatil ou inflammable), refroidissement lent, puis bain eau-glace, enfin filtration sous vide.', 'Le produit doit être très soluble à chaud et peu soluble à froid ; les impuretés restent dissoutes à froid.'],
+  }),
+};
+
+// ── B8. Chromatographie sur colonne ──
+const btsColonne = {
+  id: 'btsmont-colonne', domaine: D_BTS, niveau: 2, montage: true,
+  titre: 'Séparer par chromatographie sur colonne',
+  construire: () => ({
+    enonce: 'On sépare un mélange de ferrocène (jaune-orangé, peu polaire) et d’acétylferrocène (rouge-orangé, plus polaire) sur une colonne de silice (polaire), avec un éluant peu polaire. La colonne est déjà remplie : coton, sable, silice, sable. On recueille l’éluat par fractions dans des tubes à essai.',
+    etapes: [
+      {
+        id: 'm', type: 'montage', titre: 'Construire le montage', q: 'Assemblez le montage de chromatographie sur colonne. Attention : certaines pièces ne servent pas.',
+        aide: 'La colonne est tenue verticalement, robinet en bas, au-dessus du récipient qui recueille la fraction.',
+        pieces: [['colonneChroma'], ['potence'], ['tube', { r: '#fde047', n: 0.3 }], ['buchner'], ['fioleVide'], ['cuveCcm', { r: '#fef9c3', n: 0.08 }]],
+        regles: [
+          R('colonne', A => A.a('colonneChroma'), ['Où se fait la séparation ?', 'Il manque la colonne de chromatographie.', 'Ajoutez la colonne de chromatographie.']),
+          R('tenu', A => A.tenu('colonneChroma'), [
+            'Qu’est-ce qui maintient la colonne bien verticale ?',
+            'La colonne est tenue par une pince fixée à une potence, bien verticale pour que les bandes restent horizontales.',
+            'Approchez la potence du haut de la colonne : sa pince s’y fixe.'], A => A.P('colonneChroma').map(p => p.uid)),
+          regleIntrus('buchner', [
+            'Doit-on filtrer un solide ?',
+            'L’entonnoir Büchner sert à la filtration sous vide : ici, l’éluant s’écoule par gravité à travers la silice.',
+            'Retirez l’entonnoir Büchner.']),
+          regleIntrus('fioleVide', [
+            'Recueille-t-on tout l’éluat dans un seul récipient ?',
+            'Non : on le recueille par fractions successives, dans des tubes à essai, pour séparer les espèces.',
+            'Retirez la fiole à vide.']),
+          regleIntrus('cuveCcm', [
+            'La cuve à chromatographie fait-elle partie de la séparation sur colonne ?',
+            'La cuve sert ensuite, pour contrôler chaque fraction par CCM ; elle ne fait pas partie du montage.',
+            'Retirez la cuve à chromatographie.']),
+          R('recueil', A => A.sur('colonneChroma', 'tube', 'pointe', 'col'), [
+            'Où recueille-t-on l’éluat qui sort de la colonne ?',
+            'Un tube à essai, placé sous la pointe de la colonne, recueille une fraction.',
+            'Placez un tube à essai sous la pointe de la colonne.'], A => A.P('colonneChroma').map(p => p.uid)),
+          regleAir,
+        ],
+        reference: [['tube', { r: '#fde047', n: 0.3 }, ['banc', 320]], ['colonneChroma', {}, ['sur', 'tube', 'pointe', 'col']], ['potence', {}, ['potence', 'colonneChroma']]],
+      },
+      {
+        id: 'leg', type: 'legendeMontage', source: 'm', titre: 'Légender le schéma',
+        q: 'Touchez une étiquette, puis l’endroit qu’elle désigne sur votre schéma. Deux étiquettes ne servent pas.',
+        aide: 'De haut en bas dans la colonne : éluant, sable, silice, sable, coton.',
+        legendes: [
+          { id: 'elu', txt: 'Éluant (phase mobile)', cible: 'eluant' }, { id: 'sil', txt: 'Silice (phase stationnaire)', cible: 'silice' },
+          { id: 'sab', txt: 'Sable (protège la surface de la silice)', cible: 'sable' }, { id: 'cot', txt: 'Coton (retient la silice)', cible: 'coton' },
+          { id: 'tube', txt: 'Tube à essai (fraction recueillie)', cible: 'tube' },
+          { id: 'x1', txt: 'Papier filtre', cible: null }, { id: 'x2', txt: 'Plaque de CCM', cible: null },
+        ],
+        expl: 'L’éluant (phase mobile) traverse la silice (phase stationnaire) ; le sable protège la surface de la silice quand on verse l’éluant, le coton la retient en bas. Les espèces descendent en bandes et sont recueillies par fractions.',
+      },
+      {
+        id: 'ordre', titre: 'Quelle espèce sort en premier ?', q: 'Quelle bande atteint le bas de la colonne en premier ?',
+        aide: 'Une espèce polaire interagit fortement avec la silice, polaire.',
+        o: [
+          V('Celle du ferrocène, le moins polaire', 'Peu polaire, le ferrocène interagit peu avec la silice et est entraîné plus vite par l’éluant peu polaire. L’acétylferrocène, plus polaire, est retenu plus longtemps ; on augmente souvent ensuite la polarité de l’éluant pour le faire sortir.'),
+          F('Celle de l’acétylferrocène, car sa molécule est plus grosse et plus lourde', 'Ce n’est pas la taille qui compte ici, mais les interactions avec la silice.'),
+          F('Les deux sortent ensemble : seule une CCM peut ensuite les séparer', 'La colonne sépare les espèces comme une CCM, mais en quantités préparatives.'),
+        ],
+      },
+      {
+        id: 'controle', titre: 'Contrôler les fractions', q: 'Comment vérifier qu’une fraction ne contient qu’une seule espèce ?',
+        aide: 'C’est la même phase stationnaire que la colonne, sur une plaque.',
+        o: [
+          F('En vérifiant que la fraction est bien colorée, de la couleur de l’espèce attendue', 'Une fraction colorée peut contenir deux espèces de couleurs voisines.'),
+          V('Par CCM : une seule tache, comme la référence', 'Une fraction pure ne donne qu’une seule tache, au même rapport frontal que l’espèce de référence. On regroupe ensuite les fractions identiques, puis on évapore le solvant.'),
+          F('En mesurant le volume de chaque fraction et en le comparant aux autres', 'Le volume ne renseigne pas sur la composition de la fraction.'),
+        ],
+      },
+    ],
+    retenir: ['Chromatographie sur colonne : colonne verticale tenue par une potence (coton, sable, silice, sable), éluant versé en haut, fractions recueillies dans des tubes à essai.', 'Sur silice, l’espèce la moins polaire sort en premier ; chaque fraction est contrôlée par CCM.'],
+  }),
+};
+
+export const EXERCICES = [reflux2gt, dsimple, fractionnee, coulee, deanStark, ampoule, filtration, hydro, titrageColo, titragePh, ccm, dilution, conductimetrie,
+  btsSoxhlet, btsLavage, btsDeanStark, btsFractionnee, btsAcylation, btsVide, btsRecrist, btsColonne];

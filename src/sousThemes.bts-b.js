@@ -29,6 +29,16 @@ export default {
   ],
 
   // ───────────────────────── S6 · Synthèse : produit majoritaire, facteurs cinétique et thermodynamique ─────────────────────────
+  'bts-protocoles': [
+    { id: 'proto-materiel', nom: 'Adapter le matériel à la transformation : à froid, à l’abri de l’humidité, en éliminant l’eau', capacite: 'Identifier ou adapter le matériel nécessaire à la transformation à réaliser ; choisir le(s) paramètre(s) qui permet(tent) d’augmenter le rendement d’une transformation.',
+      refs: ['34:btsmont-acylation-froid', '34:btsmont-deanstark-acetal'] },
+    { id: 'proto-extraction', nom: 'Extraire : liquide-liquide (lavage, relargage) et solide-liquide (Soxhlet)', capacite: 'Mettre en œuvre une extraction au laboratoire en respectant les règles de sécurité ; choisir la nature et la quantité d’un solvant d’extraction en minimisant les impacts environnementaux.',
+      refs: ['34:btsmont-lavage-dcm', '34:btsmont-soxhlet'] },
+    { id: 'proto-distillation', nom: 'Distiller à pression normale ou réduite', capacite: 'En respectant les règles de sécurité, proposer et mettre en œuvre, à l’aide de données physicochimiques, un protocole de distillation à pression normale ou réduite.',
+      refs: ['34:btsmont-fractionnee', '34:btsmont-distillation-vide'] },
+    { id: 'proto-purifier-solide', nom: 'Purifier : recristallisation et chromatographie sur colonne', capacite: 'Proposer et mettre en œuvre un protocole de recristallisation ou de séparation par chromatographie sur colonne ; choisir la méthode de purification la plus adaptée.',
+      refs: ['34:btsmont-recristallisation', '34:btsmont-colonne'] },
+  ],
   'bts-cinetique': [
     { id: 'allylique', nom: 'Deux produits d’un diène conjugué', capacite: 'Extraire d’un mécanisme les informations permettant d’expliquer la formation d’un produit d’intérêt et d’un sous-produit : carbocation allylique, addition 1,2 et addition 1,4.',
       refs: [...S('cinet-diene'), ...A('cinet-ana-non-conjugue')] },

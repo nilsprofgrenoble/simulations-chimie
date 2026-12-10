@@ -3949,5 +3949,13 @@
  "77:plausible:bie-val-somme": "VAL966",
  "77:plausible:bie-val-decision": "VAL967",
  "77:plausible:bie-val-ecriture-ok": "VAL968",
- "36:bie-calcul": "REA343"
+ "36:bie-calcul": "REA343",
+ "34:btsmont-soxhlet": "SAPP965",
+ "34:btsmont-lavage-dcm": "SAPP966",
+ "34:btsmont-deanstark-acetal": "SAPP967",
+ "34:btsmont-fractionnee": "SAPP968",
+ "34:btsmont-acylation-froid": "SAPP969",
+ "34:btsmont-distillation-vide": "SAPP970",
+ "34:btsmont-recristallisation": "SAPP971",
+ "34:btsmont-colonne": "SAPP972"
 }
