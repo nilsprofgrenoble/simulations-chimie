@@ -7430,7 +7430,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-niv-val-concert-duree', domaine: 'Niveau sonore (2GT)', niveau: 2, titre: 'Une soirée de 3 heures à 100 dB', plausible: false,
     enonce: 'Dans une salle, le niveau est de 100 dB. Un élève y reste 3 heures et affirme : « c’est dans les repères de prévention, puisque c’est de la musique ».',
-    reperes: [['Durée repère à 85 dB', '8 heures'], ['Durée repère à 91 dB', '2 heures'], ['Durée repère à 94 dB', '1 heure']],
+    reperes: [['Repère de prévention usuel à 85 dB', '8 heures'], ['Repère de prévention usuel à 91 dB', '2 heures'], ['Repère de prévention usuel à 94 dB', '1 heure']],
     estimation: { q: 'À 100 dB, quelle durée d’exposition reste dans les repères de prévention ?', aide: 'Entre 91 dB et 94 dB, la durée repère est divisée par 2 : continuez ainsi jusqu’à 100 dB.', conclusion: 'La durée repère à 100 dB est d’environ 15 minutes : 3 heures, c’est 12 fois plus long, l’affirmation n’est pas plausible.', options: [
       V('environ 15 minutes', 'À chaque tranche de 3 dB, la durée repère est divisée par 2 : 1 h à 94 dB, 30 min à 97 dB, 15 min à 100 dB.'),
       F('environ 1 heure, comme à 94 dB', 'À 100 dB, le niveau est plus élevé qu’à 94 dB : la durée repère est plus courte.'),
@@ -7445,7 +7445,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'son2gt-niv-val-casque-court', domaine: 'Niveau sonore (2GT)', niveau: 2, titre: 'Dix minutes de casque à 94 dB', plausible: true,
     enonce: 'Un élève écoute de la musique au casque à 94 dB pendant 10 minutes, puis fait une pause. Il affirme : « je reste dans les repères de prévention ».',
-    reperes: [['Durée repère à 85 dB', '8 heures'], ['Durée repère à 91 dB', '2 heures'], ['Durée repère à 97 dB', '30 minutes']],
+    reperes: [['Repère de prévention usuel à 85 dB', '8 heures'], ['Repère de prévention usuel à 91 dB', '2 heures'], ['Repère de prévention usuel à 97 dB', '30 minutes']],
     estimation: { q: 'À 94 dB, quelle durée d’exposition reste dans les repères de prévention ?', conclusion: 'La durée repère à 94 dB est d’environ 1 heure : 10 minutes est bien plus court, l’affirmation est plausible.', options: [
       V('environ 1 heure', '94 dB se situe entre 91 dB (2 h) et 97 dB (30 min) : la durée repère est d’environ 1 h.'),
       F('environ 10 minutes', 'Ce serait la durée repère d’un niveau bien plus élevé, au-dessus de 100 dB.'),
