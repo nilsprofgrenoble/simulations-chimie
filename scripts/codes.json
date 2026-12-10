@@ -4007,5 +4007,14 @@
  "77:plausible:app1-val-pixel": "VAL981",
  "77:plausible:app1-val-champ": "VAL982",
  "77:plausible:app1-val-pose": "VAL983",
- "36:app1-calcul": "REA348"
+ "36:app1-calcul": "REA348",
+ "34:sol1-sapp-colorant.0": "SAPP983",
+ "34:sol1-sapp-colorant.1": "SAPP984",
+ "37:prevoir:sol1-ana-isotopes": "ANA1697",
+ "37:prevoir:sol1-ana-dilution": "ANA1698",
+ "37:prevoir:sol1-ana-purete": "ANA1699",
+ "77:plausible:sol1-val-masse-molaire": "VAL984",
+ "77:plausible:sol1-val-conc": "VAL985",
+ "77:plausible:sol1-val-dilution": "VAL986",
+ "36:sol1-calcul": "REA349"
 }
