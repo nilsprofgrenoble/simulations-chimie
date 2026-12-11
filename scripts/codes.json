@@ -4122,5 +4122,17 @@
  "77:plausible:oem1-val-mobile": "VAL1017",
  "77:plausible:oem1-val-uv": "VAL1018",
  "77:plausible:oem1-val-laser": "VAL1019",
- "36:oem1-calcul": "REA360"
+ "36:oem1-calcul": "REA360",
+ "34:tit1-sapp-ammoniac.0": "SAPP1011",
+ "34:tit1-sapp-ammoniac.1": "SAPP1012",
+ "34:tit1-sapp-serie.0": "SAPP1013",
+ "34:tit1-sapp-serie.1": "SAPP1014",
+ "37:prevoir:tit1-ana-soude": "ANA1736",
+ "37:prevoir:tit1-ana-eau": "ANA1737",
+ "37:prevoir:tit1-ana-phE": "ANA1738",
+ "37:prevoir:tit1-ana-indic": "ANA1739",
+ "77:plausible:tit1-val-ve": "VAL1020",
+ "77:plausible:tit1-val-pka": "VAL1021",
+ "77:plausible:tit1-val-u": "VAL1022",
+ "36:tit1-calcul": "REA361"
 }
