@@ -2171,9 +2171,9 @@ const QUESTIONS_RADIOACTIVITE = [
   qcm('pra-fond', 'activite', 3, 'Un compteur Geiger placé près d’un échantillon indique 340 coups par minute, alors que sans échantillon il en indique 20. Quelle valeur attribue-t-on à l’échantillon ?',
     ['320 coups par minute', '340 coups par minute', '360 coups par minute', '17 coups par minute'], 0,
     'Le compteur enregistre aussi le rayonnement naturel ambiant : le bruit de fond. On le soustrait : 340 − 20 = 320 coups par minute.\nLe comptage dépend aussi de la géométrie (fraction du rayonnement détecté) : il ne donne pas directement l’activité en Bq.'),
-  qcm('pra-prot-alpha', 'protection', 2, 'Quelle protection suffit contre le rayonnement α émis par une source située à distance ?',
-    ['Une feuille de papier ou quelques centimètres d’air', 'Une plaque de plomb de plusieurs centimètres', 'Un mur de béton de 1 m', 'Aucune : il traverse tout'], 0,
-    'Les particules α sont lourdes et chargées : elles sont arrêtées par quelques centimètres d’air ou une feuille de papier. Le danger vient de l’ingestion ou de l’inhalation d’une source α.\nPour γ, il faut un écran dense épais (plomb, béton).'),
+  qcm('pra-prot-alpha', 'protection', 2, 'Quelle est la protection la plus légère qui suffit contre le rayonnement α émis par une source située à distance ?',
+    ['Une feuille de papier ou quelques centimètres d’air', 'Une plaque de plomb épaisse de plusieurs centimètres', 'Un mur de béton d’un mètre d’épaisseur', 'Aucune : il traverse toute la matière'], 0,
+    'Les particules α sont lourdes et chargées : elles sont arrêtées par quelques centimètres d’air ou une feuille de papier. Le plomb et le béton les arrêtent aussi, mais ce sont des protections inutilement lourdes. Le danger vient de l’ingestion ou de l’inhalation d’une source α.\nPour γ, il faut un écran dense épais (plomb, béton).'),
   qcm('pra-prot-gamma', 'protection', 2, 'Quelle protection est efficace pour atténuer fortement un rayonnement γ ?',
     ['Un écran épais de plomb ou de béton', 'Une simple feuille de papier', 'Une feuille d’aluminium de 1 mm d’épaisseur', 'Une vitre ordinaire de fenêtre'], 0,
     'Le rayonnement γ est très pénétrant : on l’atténue avec des matériaux denses et épais (plomb, béton). L’atténuation n’est jamais totale, elle est exponentielle avec l’épaisseur.\nLe papier arrête α ; une feuille d’aluminium de quelques mm arrête β.'),
@@ -4104,8 +4104,8 @@ const QUESTIONS_TG_GAZ = [
     ['Elle diminue', 'Elle augmente', 'Elle ne change pas', 'Elle devient nulle'], 0,
     'ρ = \\frac{P·M}{R·T} : à P constante, ρ diminue quand T augmente. L’air chaud est moins dense que l’air froid ambiant : la poussée d’Archimède l’emporte sur le poids et la montgolfière s’élève.'),
   qcm('tgg-limites', 'limites', 2, 'Dans quelles conditions le modèle du gaz parfait devient-il inadapté ?',
-    ['À haute pression ou près de la liquéfaction', 'À basse pression et à température élevée', 'Dans le vide, faute de molécules en nombre suffisant', 'Pour tous les gaz dès que la température dépasse 20 °C'], 0,
-    'À haute pression, les molécules sont proches : leur volume propre et leurs interactions ne sont plus négligeables. Près de la liquéfaction, les interactions attractives dominent.\nÀ basse pression et haute température, le modèle est très bon.'),
+    ['À haute pression ou à basse température', 'À basse pression et à température élevée', 'Dès que le gaz est enfermé dans un récipient', 'Pour tous les gaz dès que la température dépasse 20 °C'], 0,
+    'À haute pression, les molécules sont proches : leur volume propre et leurs interactions ne sont plus négligeables. À basse température, près de la liquéfaction, les interactions attractives dominent.\nÀ basse pression et haute température, le modèle est très bon. Le récipient n’y change rien : P·V = n·R·T décrit justement un gaz enfermé.'),
 ];
 
 export const THEMES_TG_ENERGIE = [['u', 'Énergie interne et premier principe'], ['tr', 'Transferts thermiques'], ['ref', 'Refroidissement et température de la Terre']];
