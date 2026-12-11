@@ -50,7 +50,7 @@ function Exploration() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }} role="tablist">{[['ola', 'Onde progressive'], ['sinus', 'Onde sinusoïdale'], ['son', 'Niveau sonore et audition']].map(([k, n]) => <button key={k} role="tab" aria-selected={ong === k} onClick={() => setOng(k)} style={stylePetitBouton(ong === k, BLEU)}>{n}</button>)}</div>
       {ong === 'ola' && <div className="ond1-ex">
         <div style={{ ...styleBoite, padding: 6 }}>
-          {type === 'trans' ? <Ola t={tO} c={c} suivi={25} /> : <Couches t={tO} f={0.8} c={c * 3} />}
+          {type === 'trans' ? <Ola t={tO} c={c} suivi={25} /> : <Couches t={tO} f={0.8} c={c * 6} />}
           <Chips items={[['t (s)', nb(tO, 2), '#334155'], ['position de la perturbation (m)', nb(Math.min(60, c * tO), 1), COUL.rouge], ['célérité (m/s)', nb(c, 0), BLEU]]} />
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
@@ -217,10 +217,10 @@ export function SimulationOnd1() {
   function sceneGuide() {
     if (parc === 1) {
       if (idE === 'ola' || idE === 'trans') return b(<><Ola t={1.6} c={12} suivi={19} /><Ola t={2.1} c={12} suivi={19} label="La même tribune un peu plus tard : la ola a avancé ; le spectateur orange s’est rassis à sa place." /></>);
-      if (idE === 'long') return b(<><Couches t={1.2} f={0.8} c={36} /><Couches t={1.6} f={0.8} c={36} compact label="La même tranche d’air un peu plus tard : les zones comprimées ont avancé ; la couche orange a seulement oscillé autour de sa position." /></>);
+      if (idE === 'long') return b(<><Couches t={8.0} f={0.8} c={36} /><Couches t={8.4} f={0.8} c={36} compact label="La même tranche d’air un peu plus tard : les zones comprimées ont avancé ; la couche orange a seulement oscillé autour de sa position." /></>);
       if (idE === 'cel') return b(<Ola t={1.0} c={12} marques={[[12, 'A'], [48, 'B']]} label="Tribune avec deux repères : A à 12 m et B à 48 m." />);
       if (idE === 'feu') return b(<svg viewBox="0 0 480 170" style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto', background: '#0f172a', borderRadius: 10 }} role="img" aria-label="Feu d’artifice au loin, de nuit, et un observateur : la lumière arrive presque tout de suite, le son 2,0 s plus tard."><circle cx="380" cy="50" r="6" fill="#fde047" />{Array.from({ length: 12 }, (_, i) => <line key={i} x1="380" y1="50" x2={380 + 30 * Math.cos(i / 12 * 2 * Math.PI)} y2={50 + 30 * Math.sin(i / 12 * 2 * Math.PI)} stroke={['#f472b6', '#60a5fa', '#fde047'][i % 3]} strokeWidth="2.5" />)}<rect x="0" y="140" width="480" height="30" fill="#1e293b" /><circle cx="60" cy="112" r="9" fill="#fde68a" /><rect x="53" y="121" width="14" height="20" rx="4" fill="#60a5fa" /><text x="220" y="100" fill="#e2e8f0" fontSize="14" textAnchor="middle">lumière : presque instantanée</text><text x="220" y="126" fill="#fdba74" fontSize="14" textAnchor="middle">son : 2,0 s plus tard</text></svg>);
-      if (idE === 'vide') return null;
+      if (idE === 'vide' || idE === 'bilan1') return null;
       return b(<svg viewBox="0 0 480 150" style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto', background: 'white', borderRadius: 10 }} role="img" aria-label="Long rail d’acier : un marteau frappe à gauche, une oreille écoute à droite, contre le rail."><rect x="20" y="90" width="440" height="14" fill="#94a3b8" stroke="#475569" /><rect x="20" y="104" width="440" height="6" fill="#64748b" /><rect x="26" y="40" width="10" height="44" fill="#a16207" transform="rotate(-20 31 84)" /><rect x="14" y="30" width="34" height="18" rx="3" fill="#334155" transform="rotate(-20 31 84)" /><ellipse cx="452" cy="80" rx="10" ry="14" fill="#fde68a" stroke="#334155" /><text x="240" y="134" fontSize="14" textAnchor="middle" fill="#475569">rail d’acier</text><text x="240" y="70" fontSize="14" textAnchor="middle" fill="#475569">air</text></svg>);
     }
     if (idE === 'f') return b(<Oscillo f={500} tMax={0.01} />);

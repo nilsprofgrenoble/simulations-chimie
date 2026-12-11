@@ -17,8 +17,8 @@ export const distanceEcho = (c, tau) => c * tau / 2;          // aller et retour
 
 // perturbation d'une file (onde progressive à une dimension) : impulsion de forme « bosse » de largeur L, centrée en x = c t
 export function bosse(x, t, c, L = 6, A = 1) { const u = (x - c * t) / L; return Math.abs(u) < 1 ? A * (1 + Math.cos(Math.PI * u)) / 2 : 0; }
-// onde sinusoïdale progressive : élongation y(x, t) = A cos(2π (t/T − x/λ)) pour x ≤ c t (front d'onde), 0 au-delà
-export function sinus(x, t, c, f, A = 1) { if (x > c * t) return 0; return A * Math.cos(2 * Math.PI * (f * t - x * f / c)); }
+// onde sinusoïdale progressive : élongation y(x, t) = A sin(2π (t/T − x/λ)) pour x ≤ c t (front d'onde), 0 au-delà
+export function sinus(x, t, c, f, A = 1) { if (x > c * t) return 0; return A * Math.sin(2 * Math.PI * (f * t - x * f / c)); }   // sinus : l'élongation part de 0 au front d'onde (pas de saut)
 
 // niveau sonore : repères usuels (dB) et seuils de risque (valeurs du code du travail et de la santé)
 export const REPERES = [
@@ -57,8 +57,8 @@ export function diagLambda(q, x) {
   const v = attenduLambda(q), c = milieu(q.mil).c;
   if (!Number.isFinite(x) || x <= 0) return { ok: false, msg: 'Entrez une longueur d’onde positive en m.' };
   if (Math.abs(x - v) <= 0.03 * v) return { ok: true, msg: `✓ λ = ${nbf(c, 0)} divisé par ${q.f} = ${nbf(v, v < 0.1 ? 4 : 3)} m.` };
-  if (Math.abs(x - c * q.f) <= 0.03 * c * q.f) return { ok: false, msg: 'λ = c × T = c divisé par f : on divise par la fréquence.' };
-  if (Math.abs(x - q.f / c) <= 0.03 * q.f / c) return { ok: false, msg: 'Fraction renversée : λ = c divisé par f.' };
+  if (Math.abs(x - c * q.f) <= 0.03 * c * q.f) return { ok: false, msg: 'λ = v × T = v divisé par f : on divise par la fréquence.' };
+  if (Math.abs(x - q.f / c) <= 0.03 * q.f / c) return { ok: false, msg: 'Fraction renversée : λ = v divisé par f.' };
   if (Math.abs(x * 1000 - v) <= 0.03 * v || Math.abs(x / 1000 - v) <= 0.03 * v) return { ok: false, msg: 'Vérifiez l’unité : la longueur d’onde est demandée en mètres.' };
-  return { ok: false, msg: 'λ = c divisé par f, avec c la célérité dans le milieu et f en Hz.' };
+  return { ok: false, msg: 'λ = v divisé par f, avec v la célérité dans le milieu et f en Hz.' };
 }
