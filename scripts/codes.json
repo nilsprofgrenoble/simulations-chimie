@@ -4113,5 +4113,14 @@
  "77:plausible:ond1-val-orage": "VAL1014",
  "77:plausible:ond1-val-chauvesouris": "VAL1015",
  "77:plausible:ond1-val-casque": "VAL1016",
- "36:ond1-calcul": "REA359"
+ "36:ond1-calcul": "REA359",
+ "34:oem1-sapp-feu.0": "SAPP1009",
+ "34:oem1-sapp-feu.1": "SAPP1010",
+ "37:prevoir:oem1-ana-frequence": "ANA1733",
+ "37:prevoir:oem1-ana-chaud": "ANA1734",
+ "37:prevoir:oem1-ana-complementaire": "ANA1735",
+ "77:plausible:oem1-val-mobile": "VAL1017",
+ "77:plausible:oem1-val-uv": "VAL1018",
+ "77:plausible:oem1-val-laser": "VAL1019",
+ "36:oem1-calcul": "REA360"
 }

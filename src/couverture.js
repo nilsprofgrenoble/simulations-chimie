@@ -15,7 +15,7 @@
 //  chap = chapitre du menu qui la traite (si ok ou partiel), reste = ce qui manque (si partiel).
 //  Le BTS n'a pas de barre : son référentiel n'est pas décliné ici au même niveau de détail.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '10 décembre 2026';
+export const DATE_COUVERTURE = '11 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -180,7 +180,7 @@ export const COUVERTURE = [
     { th: MVT, t: 'Interactions : forces, lois de Newton, chute libre et chute avec frottement', e: 'ok', chap: 'stl1-pcm-mouvements' },
     { th: MVT, t: 'Aspects énergétiques : énergie cinétique, travail, puissance moyenne', e: 'ok', chap: 'stl1-pcm-mouvements' },
     { th: OND, t: 'Ondes mécaniques : ondes progressives, son et ultrasons, niveau sonore, risque auditif', e: 'ok', chap: 'stl1-pcm-ondes' },
-    { th: OND, t: 'Ondes électromagnétiques : spectre, sources, spectres d’émission et d’absorption, photon', e: 'avenir' },
+    { th: OND, t: 'Ondes électromagnétiques : spectre, sources, spectres d’émission et d’absorption, photon', e: 'ok', chap: 'stl1-pcm-ondes' },
   ] },
 
   // ───────────────── Terminale STL : PCM (physique-chimie et mathématiques) ─────────────────

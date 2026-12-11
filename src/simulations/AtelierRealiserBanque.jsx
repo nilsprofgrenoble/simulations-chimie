@@ -2744,6 +2744,26 @@ function genAb1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
+// Sim 428 (1STL PCM) : longueur d'onde d'une onde radio, énergie d'un photon en eV, longueur d'onde d'une raie
+function genOem1Calcul() {
+  const fG = tire([0.9, 1.8, 2.45, 5.0]), lam = tire([365, 450, 520, 620, 700]), dE = tire([1.85, 2.10, 2.50, 2.90]);
+  const l1 = 3e8 / (fG * 1e9), E = 6.63e-34 * 3e8 / (lam * 1e-9) / 1.6e-19, l3 = 6.63e-34 * 3e8 / (dE * 1.6e-19) * 1e9;
+  const intro = <>Données : c = 3,00 × 10<sup>8</sup>{NB}m/s ; h = 6,63 × 10<sup>−34</sup>{NB}J·s ; 1{NB}eV = 1,60 × 10<sup>−19</sup>{NB}J. Une antenne émet à <b>{FM.nbf(fG, fG < 1 ? 1 : 2)}{NB}GHz</b>. Une LED émet une lumière de longueur d’onde <b>{lam}{NB}nm</b>. Un atome passe d’un niveau excité à un niveau inférieur situé <b>{FM.nbf(dE, 2)}{NB}eV</b> plus bas.</>;
+  const q1 = { id: 'e0', type: 'num', q: <>Quelle est la <b>longueur d’onde</b> émise par l’antenne, en m ?</>, unite: 'm', vrai: l1, tolRel: 0.02, csMin: 2,
+    aide: <>1 GHz = 10<sup>9</sup>{NB}Hz, puis λ = <Frac haut="c" bas="f" />.</>,
+    pieges: [[3e8 / fG, 'Convertissez les GHz en Hz (× 10⁹).'], [fG * 1e9 / 3e8, 'Fraction renversée : λ = c divisé par f.']],
+    expl: <>λ = <Frac haut="3,00 × 10⁸" bas={`${FM.nbf(fG, fG < 1 ? 1 : 2)} × 10⁹`} /> = <b>{FM.nbf(l1, 3)}{NB}m</b> (micro-ondes).</> };
+  const q2 = { id: 'e1', type: 'num', q: <>Quelle est l’<b>énergie d’un photon</b> de la LED, en eV ?</>, unite: 'eV', vrai: E, tolRel: 0.02, csMin: 2,
+    aide: <>E = h × <Frac haut="c" bas="λ" /> avec λ en m, puis division par 1,60 × 10<sup>−19</sup>.</>,
+    pieges: [[E * 1.6e-19, 'C’est la valeur en joules : divisez par 1,60 × 10⁻¹⁹.'], [E * 1e9, 'Convertissez λ en mètres (× 10⁻⁹).']],
+    expl: <>E = <Frac haut="6,63 × 10⁻³⁴ × 3,00 × 10⁸" bas={`${lam} × 10⁻⁹`} /> = {FM.nbf(E * 1.6, 2)} × 10<sup>−19</sup>{NB}J = <b>{FM.nbf(E, 2)}{NB}eV</b>.</> };
+  const q3 = { id: 'e2', type: 'num', q: <>Quelle est la <b>longueur d’onde de la raie</b> émise par l’atome, en nm ?</>, unite: 'nm', vrai: l3, tolRel: 0.02, csMin: 2,
+    aide: <>ΔE en joules, puis λ = <Frac haut="h × c" bas="ΔE" />, puis conversion en nm.</>,
+    pieges: [[l3 * 1e-9, 'Le résultat est demandé en nanomètres.'], [l3 * 1.6e-19 * 1.6e-19, 'Convertissez ΔE en joules (× 1,60 × 10⁻¹⁹).']],
+    expl: <>λ = <Frac haut="6,63 × 10⁻³⁴ × 3,00 × 10⁸" bas={`${FM.nbf(dE, 2)} × 1,60 × 10⁻¹⁹`} /> = <b>{FM.nbf(l3, 0)}{NB}nm</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['λ = c divisé par f, avec f en Hz.', 'E = h × f = h × c divisé par λ ; 1 eV = 1,60 × 10⁻¹⁹ J.', 'Raie : λ = h × c divisé par ΔE.'] };
+}
 // Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
 function genOnd1Calcul() {
   const D = tire([34, 51, 68, 85]), tau = tire([0.10, 0.15, 0.20]), f = tire([250, 400, 800, 1250]), te = tire([0.30, 0.50, 0.80]);
@@ -9226,6 +9246,7 @@ const FAMILLES_BRUTES = [
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
   { id: 'ond1-calcul', groupe: 'Formules', titre: 'Célérité, longueur d’onde et écho (première STL)', gen: genOnd1Calcul, domaine: 'Ondes mécaniques, son et audition' },
+  { id: 'oem1-calcul', groupe: 'Formules', titre: 'Longueur d’onde, énergie d’un photon et raie atomique (première STL)', gen: genOem1Calcul, domaine: 'Lumière : ondes électromagnétiques et photons' },
   { id: 'int1-calcul', groupe: 'Formules', titre: 'Poids, variation de vitesse et puissance (première STL)', gen: genInt1Calcul, domaine: 'Forces, chute verticale, énergie et puissance' },
   { id: 'mvt1-calcul', groupe: 'Formules', titre: 'Vitesse moyenne, accélération et pas d’Euler (première STL)', gen: genMvt1Calcul, domaine: 'Mouvement rectiligne : vitesse, accélération, méthode d’Euler' },
   { id: 'cin1-calcul', groupe: 'Formules', titre: 'Vitesse de disparition et d’apparition (première STL)', gen: genCin1Calcul, domaine: 'Cinétique : vitesse, temps de demi-réaction, catalyse' },

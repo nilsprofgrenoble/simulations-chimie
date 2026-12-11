@@ -550,6 +550,12 @@ export default {
       refs: ['37:prevoir:ond1-ana-frequence', '37:prevoir:ond1-ana-milieu', '77:plausible:ond1-val-chauvesouris', '34:ond1-sapp-sondeur'] },
     { id: 'ond1-audition', nom: 'Son, audition et risque', capacite: 'Citer les grandeurs qui influencent la perception (niveau sonore, fréquence) ; domaine audible ; risque auditif.',
       refs: ['77:plausible:ond1-val-casque'] },
+    { id: 'oem1-ondes', nom: 'Ondes électromagnétiques et spectre', capacite: 'Propagation dans le vide, célérité c ; relation entre longueur d’onde, célérité et fréquence ; classer les ondes électromagnétiques ; domaines d’utilisation.',
+      refs: ['77:plausible:oem1-val-mobile', '36:oem1-calcul'] },
+    { id: 'oem1-spectres', nom: 'Sources et spectres', capacite: 'Caractériser des sources lumineuses par leur spectre ; distinguer spectres d’émission et d’absorption, continus et de raies.',
+      refs: ['37:prevoir:oem1-ana-chaud', '37:prevoir:oem1-ana-complementaire', '77:plausible:oem1-val-laser'] },
+    { id: 'oem1-photon', nom: 'Photon et raies', capacite: 'Relation entre énergie du photon et fréquence ; classer selon l’énergie du photon ; interpréter des raies à l’aide de données tabulées.',
+      refs: ['37:prevoir:oem1-ana-frequence', '77:plausible:oem1-val-uv', '34:oem1-sapp-feu'] },
   ],
   'stl1-pcm-acides-bases': [
     { id: 'ab1-ph', nom: 'pH et concentration en ions oxonium', capacite: 'Connaître la relation pH = −log[H₃O⁺] et l’utiliser pour estimer la valeur du pH ou de la concentration en ions H₃O⁺.',
