@@ -69,7 +69,7 @@ export const ENTITES = [
   diatomique({ id: 'N2', nom: 'diazote', f: 'N₂', s1: 'N', s2: 'N', dist: 1.10, ordre: 3, lp1: 1, lp2: 1, lewis: L([[-30, 0], [30, 0]], [[180], [0]]) }),
   diatomique({ id: 'HCl', nom: 'chlorure d’hydrogène', f: 'HCl', s1: 'H', s2: 'Cl', dist: 1.27, ordre: 1, lp1: 0, lp2: 3, lewis: L([[-30, 0], [30, 0]], [[], [90, 270, 0]]) }),
   polyatomique({ id: 'H2O', nom: 'eau', f: 'H₂O', centre: 'O', ligands: [['H', 0.96, 1], ['H', 0.96, 1]], n: 2, m: 2, theta: 104.5, forme: 'coudée',
-    lewis: L([[0, 0], [-46, 0], [46, 0]], [[90, 270], [], []]),
+    lewis: L([[0, -8], [-38, 18], [38, 18]], [[60, 120], [], []]),   // coudée dès le schéma de Lewis : évite de suggérer une molécule linéaire
     cram: { c: [0, 0], liens: [{ s: 'H', x: -52, y: 38, st: 'plan' }, { s: 'H', x: 52, y: 38, st: 'plan' }] } }),
   polyatomique({ id: 'CO2', nom: 'dioxyde de carbone', f: 'CO₂', centre: 'C', ligands: [['O', 1.16, 2, 2], ['O', 1.16, 2, 2]], n: 2, m: 0, forme: 'linéaire',
     lewis: L([[0, 0], [-54, 0], [54, 0]], [[], [90, 270], [90, 270]]),
