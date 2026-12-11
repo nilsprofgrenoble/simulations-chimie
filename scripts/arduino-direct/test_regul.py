@@ -187,6 +187,11 @@ with sync_playwright() as pw:
     verif(pg.evaluate('essais.length') == 1 and pg.evaluate('essais[0].lignes.length') >= 99, 'le professeur récupère la séance précédente')
     pg.reload(); pg.wait_for_timeout(600)
     verif(not pg.locator('#seance').is_visible() and pg.evaluate('essais.length') == 1, 'rechargement juste après : reprise sans question')
+    pg.click('#seanceBouton'); pg.wait_for_timeout(500)
+    verif(pg.evaluate('essais.length') == 0 and pg.evaluate("localStorage.getItem('arduino-direct:Régulation de température')") is None and pg.evaluate("JSON.parse(localStorage.getItem('arduino-direct:Régulation de température:precedente')).essais[0].lignes.length") >= 99, 'bouton « Nouvelle séance » : page vide, mesures mises de côté')
+    pg.reload(); pg.wait_for_timeout(500)
+    verif(not pg.locator('#seance').is_visible() and pg.evaluate('essais.length') == 0, 'après « Nouvelle séance » : le groupe suivant arrive sur une page vide')
+    pg.screenshot(path=f'{OUT}/14_nouvelle_seance.png')
     verif(not err, 'aucune erreur JavaScript : ' + str(err[:3])); ctx.close()
 
     print('== 10. Démonstration du titrateur, téléphone, accueil')

@@ -352,7 +352,8 @@
           <button id="image" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>Graphique en image</button>
           <button id="imprimer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Imprimer le graphique</button>
           <button id="vers" class="large" disabled>Envoyer au tableur de la Paillasse (avec un compte)</button>
-          <button id="effacer" class="danger large" disabled>Tout effacer</button>
+          <button id="seanceBouton" disabled title="Met les mesures de côté (récupérables dans « Réglages du professeur ») et repart d'une page vide, pour le groupe suivant">Nouvelle séance</button>
+          <button id="effacer" class="danger" disabled>Tout effacer</button>
         </div>
         <span class="note petit" id="compteur">Aucune mesure pour l'instant.</span>
       </section>
@@ -640,7 +641,7 @@ const donneesActuelles = () => ({ essais: essais.map(e => ({ lignes: e.lignes, n
 function sauver() {
   if (modeDemo || seanceEnAttente) return;   // jamais de démonstration dans le stockage ; ne pas écraser une séance non encore choisie
   clearTimeout(sauveH);
-  sauveH = setTimeout(() => { try { localStorage.setItem(CLE, JSON.stringify(donneesActuelles())); } catch (_) {} }, 400);
+  sauveH = setTimeout(() => { try { if (essais.some(e => e.lignes.length)) localStorage.setItem(CLE, JSON.stringify(donneesActuelles())); else localStorage.removeItem(CLE); } catch (_) {} }, 400);
 }
 function charger(d) {
   essais = d.essais.filter(e => e.lignes.length); nbCol = d.nbCol || 0;
@@ -686,6 +687,7 @@ function compter() {
   const n = essais.reduce((s, e) => s + e.lignes.length, 0);
   $('compteur').textContent = !n ? 'Aucune mesure pour l’instant.' : `${n} mesure${n > 1 ? 's' : ''}` + (essais.length > 1 ? ` en ${essais.length} essais.` : '.') + (modeDemo ? ' (démonstration)' : '');
   $('vers').disabled = $('copier').disabled = $('telecharger').disabled = $('effacer').disabled = $('image').disabled = $('imprimer').disabled = $('note').disabled = !n;
+  $('seanceBouton').disabled = !n || modeDemo;
 }
 
 // ---------- axes et courbes ----------
@@ -1029,11 +1031,25 @@ $('effacer').onclick = () => {
     setTimeout(() => { $('effacer').textContent = 'Tout effacer'; }, 4000); return;
   }
   effacerArme = 0; $('effacer').textContent = 'Tout effacer';
-  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null;
-  $('brut').innerHTML = ''; afficherMessages(); $('carteValeurs').hidden = true;
-  if (montage) $('montage').innerHTML = montage.svg();
+  viderPage();
   if (!modeDemo) { try { localStorage.removeItem(CLE); } catch (_) {} }
-  tabSig = ''; compter(); majColonnes(); demanderTrace(); toast('Mesures effacées');
+  compter(); toast('Mesures effacées');
+};
+function viderPage() {
+  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null;
+  if (!reglage('colonnes')) $('titres').value = '';
+  $('brut').innerHTML = ''; afficherMessages(); $('carteValeurs').hidden = true; fermerNote();
+  if (montage) $('montage').innerHTML = montage.svg();
+  faits.mesurer = faits.garder = false; majEtapes();
+  tabSig = ''; majColonnes(); demanderTrace();
+}
+// « Nouvelle séance » (groupe suivant) : les mesures sont mises de côté, pas effacées ; récupérables dans les réglages du professeur
+$('seanceBouton').onclick = () => {
+  if (modeDemo || !essais.length) return;
+  clearTimeout(sauveH);
+  try { localStorage.setItem(CLE_PREC, JSON.stringify(donneesActuelles())); localStorage.removeItem(CLE); } catch (_) {}
+  viderPage(); compter(); majRecuperer(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('Nouvelle séance : les mesures précédentes sont mises de côté (Réglages du professeur › Récupérer).');
 };
 
 // ---------- tableau des mesures ----------
