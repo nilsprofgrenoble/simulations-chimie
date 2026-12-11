@@ -39,7 +39,7 @@ export function lireNombre(s) {
 // ---------- défis ----------
 const CAS_MESURE = [[1, 2.2], [1, 4.7], [1, 10], [2.2, 10], [1, 22], [4.7, 47], [10, 39]];
 export const VE_LISTE = [0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.8, 1];
-export const TOL_MESURE = 0.1;
+export const TOL_MESURE = 0.15;   // lecture à l'oscilloscope : une graduation (0,2 div) d'écart sur 2 divisions = 10 %, plus l'autre voie
 export function tirageDefiMesure(rnd = Math.random) {
   for (;;) {
     const [R1, R2] = CAS_MESURE[Math.floor(rnd() * CAS_MESURE.length)], A = gain(R1, R2);
@@ -55,7 +55,8 @@ export function diagDefiMesure(d) {
   if (Math.abs(x - 1 / d.A) <= TOL_MESURE / d.A) return { ok: false, msg: 'Rapport inversé : A = Vs divisé par Ve, plus grand que 1 pour un amplificateur.' };
   const rDiv = (d.A * d.c1) / d.c2;
   if (Math.abs(x - rDiv) <= TOL_MESURE * rDiv && Math.abs(rDiv - d.A) > TOL_MESURE * d.A) return { ok: false, msg: 'Vous avez comparé des nombres de divisions : multipliez chaque nombre de divisions par le calibre de sa voie (V/div).' };
-  return { ok: false, msg: `Lisez l’amplitude de chaque voie : divisions × calibre (voie 1 : ${nbf(d.c1, 2)}${NB}V/div ; voie 2 : ${nbf(d.c2, 2)}${NB}V/div), puis A = frac(Vs|Ve).` };
+  const cal = c => `${nbf(c, c < 1 ? (c < 0.1 ? 2 : 1) : 0)}${NB}V/div`;
+  return { ok: false, msg: `Valeur trop ${x > d.A ? 'grande' : 'petite'}. Lisez l’amplitude de chaque voie : divisions × calibre (voie 1 : ${cal(d.c1)} ; voie 2 : ${cal(d.c2)}), puis A = frac(Vs|Ve).` };
 }
 export const UMAX_LISTE = [0.17, 0.24, 0.3, 0.36, 0.45, 0.52, 0.62, 0.75, 0.42, 0.28];
 export function tirageDefiChoix(rnd = Math.random) {

@@ -40,13 +40,13 @@ export function Montage({ R1 = 1, R2 = 10, cacheA = false, satur = false, titre 
       {/* sortie */}
       <path d="M340,130 L480,130" stroke={satur ? K.sat : K.vs} strokeWidth="3" /><circle cx="410" cy="130" r="4" fill={K.fil} />
       <circle cx="480" cy="130" r="5" fill="white" stroke={K.vs} strokeWidth="2.5" />
-      <line x1="480" y1="135" x2="480" y2="282" stroke={K.vs} strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#alifl)" />
+      <line x1="480" y1="282" x2="480" y2="137" stroke={K.vs} strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#alifl)" />
       <Txt x={494} y={214} s={15 * kf} c={K.vs} a="start">Vs</Txt>
       {/* masse */}
       <line x1="24" y1="290" x2="500" y2="290" stroke={K.fil} strokeWidth="2.5" />
       <path d="M150,290 L150,298 M136,298 L164,298 M141,304 L159,304 M146,310 L154,310" stroke={K.fil} strokeWidth="2.5" />
       <defs><marker id="alifl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill={K.vs} /></marker></defs>
-      {!cacheA && <Txt x={420} y={110} s={14 * kf} c={K.gris} a="start">{`A = ${M.nbf(A, A < 10 ? 2 : 1)}`}</Txt>}
+      {!cacheA && <Txt x={420} y={110} s={14 * kf} c={K.gris} a="start">{`A = ${M.nbf(A, A < 10 ? 1 : 0)}`}</Txt>}
     </svg>);
 }
 
@@ -92,7 +92,7 @@ export function Carac({ A = 11, ve = null }) {
 }
 
 // ───────────── Jauge du CAN (0 à 5 V) ─────────────
-export function JaugeCan({ v = 0, umax = 0.4 }) {
+export function JaugeCan({ v = 0, umax = 0.4, cachePas = false }) {
   const f = Math.min(1.15, v / M.CAN_MAX), trop = v > M.CAN_MAX;
   return (
     <div style={{ fontSize: 14, color: K.txt }}>
@@ -100,7 +100,7 @@ export function JaugeCan({ v = 0, umax = 0.4 }) {
       <div style={{ position: 'relative', height: 18, borderRadius: 9, background: '#e2e8f0', overflow: 'hidden', marginTop: 4 }}>
         <div style={{ width: `${Math.min(100, f * 100)}%`, height: '100%', background: trop ? K.sat : K.ok }} />
       </div>
-      <div style={{ fontSize: 12.5, color: K.gris, marginTop: 3 }}>sans amplification : {M.nQuanta(umax)} pas du CAN pour toute la mesure ; avec : {M.nQuanta(Math.min(v, M.CAN_MAX))} pas</div>
+      {!cachePas && <div style={{ fontSize: 12.5, color: K.gris, marginTop: 3 }}>sans amplification : {M.nQuanta(umax)} pas du CAN pour toute la mesure ; avec : {M.nQuanta(Math.min(v, M.CAN_MAX))} pas</div>}
     </div>);
 }
 

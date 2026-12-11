@@ -99,8 +99,8 @@ export function SimulationAli1() {
       retenirTitre: 'L’amplificateur non inverseur', retenir: <><CarteAmpli />{F_A}<ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Ve sur l’entrée + ; R1 vers la masse, R2 vers la sortie.</li><li>A sans unité, plus grand que 1.</li></ul></>,
       texte: <>On remplace R2 par <strong>10{NB}kΩ</strong> (R1 = 1,0{NB}kΩ) et on envoie une tension sinusoïdale. L’oscilloscope affiche Ve (voie 1, orange) et Vs (voie 2, bleue). Lisez les amplitudes : nombre de divisions (du centre au sommet ; petites graduations de 0,2 division) × calibre de la voie.</>,
       tache: { type: 'num', q: 'Quel rapport d’amplification mesurez-vous ?', unite: '', vrai: 11, tol: 0.08, affiche: v => nb(v, 1), cs: 2, carnet: 'A mesuré (R2 = 10 kΩ)',
-        calcul: () => ['Ve : 3 divisions × 0,1 V/div = 0,30 V', 'Vs : environ 1,65 division × 2 V/div ≈ 3,3 V', 'A = frac(3,3|0,30) = 11 (lecture à quelques % près)'],
-        pieges: [[0.55, 'Vous avez comparé les nombres de divisions : chaque voie a son propre calibre.', 0.08], [1 / 11, 'Rapport inversé : A = Vs divisé par Ve.', 0.08]],
+        calcul: () => ['Ve : 3 divisions × 0,1 V/div = 0,30 V', 'Vs : environ 3,3 divisions × 1 V/div ≈ 3,3 V', 'A = frac(3,3|0,30) = 11 (lecture à quelques % près)'],
+        pieges: [[1.1, 'Vous avez comparé les nombres de divisions : chaque voie a son propre calibre.', 0.08], [1 / 11, 'Rapport inversé : A = Vs divisé par Ve.', 0.08]],
         expl: 'A ≈ 11, comme le prévoit 1 + frac(10|1,0) = 11.', indice: 'Amplitude = divisions (du centre au sommet) × calibre de la voie. Puis A = frac(Vs|Ve).' } },
     { id: 'ecart', titre: 'Mesure et calcul',
       texte: <>Au laboratoire, on trouve souvent A = 10,6 ou 11,3 au lieu de 11 exactement.</>,
@@ -155,10 +155,10 @@ export function SimulationAli1() {
     if (idE === 'role') return box(<><Montage R1={1} R2={10} cacheA /><JaugeCan v={UMAX} umax={UMAX} /></>);
     if (idE === 'schema') return box(<Montage R1={1} R2={4.7} cacheA />);
     if (idE === 'formule') return box(<Montage R1={1} R2={4.7} cacheA={!resolu} />);
-    if (idE === 'mesure' || idE === 'ecart') return box(<><Montage R1={1} R2={10} cacheA={idE === 'mesure' && !resolu} /><Oscillo ve={0.3} A={11} c1={0.1} c2={2} /></>);
+    if (idE === 'mesure' || idE === 'ecart') return box(<><Montage R1={1} R2={10} cacheA={idE === 'mesure' && !resolu} /><Oscillo ve={0.3} A={11} c1={0.1} c2={1} /></>);
     if (idE === 'saturer' || idE === 'satQ' || idE === 'veMax') return box(<><Oscillo ve={idE === 'saturer' ? st.ve : 1.6} A={11} c1={M.calibreAuto(idE === 'saturer' ? st.ve : 1.6)} c2={5} /><Carac A={11} ve={idE === 'saturer' ? st.ve : idE === 'veMax' && !resolu ? null : 1.6} /></>);
     if (idE === 'adapter') return box(<><Montage R1={1} R2={st.R2} satur={false} /><JaugeCan v={M.gain(1, st.R2) * UMAX} umax={UMAX} /></>);
-    return box(<><Montage R1={1} R2={10} /><JaugeCan v={11 * UMAX} umax={UMAX} /></>);
+    return box(<><Montage R1={1} R2={10} /><JaugeCan v={11 * UMAX} umax={UMAX} cachePas={idE === 'finesse' && !resolu} /></>);
   }
 
   // ---------- défis ----------
@@ -173,7 +173,7 @@ export function SimulationAli1() {
     </div>
     {defi.genre === 'mesure' ? <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />Défi : mesurer le rapport d’amplification</div>
-      <div style={lbl}>Les résistances de ce montage sont cachées. À partir de l’oscilloscope, déterminez A (à 10{NB}% près).</div>
+      <div style={lbl}>Les résistances de ce montage sont cachées. À partir de l’oscilloscope, déterminez A (à 15{NB}% près).</div>
       <label style={{ display: 'block', fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginTop: 6 }}>A =
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}><input value={defi.txt} onChange={ev => maj({ txt: ev.target.value })} inputMode="decimal" style={{ ...sel, width: 120 }} /></span></label>
       <IndiceDefi>Amplitude = nombre de divisions (du centre au sommet) × calibre de la voie ; A = frac(Vs|Ve).</IndiceDefi>
