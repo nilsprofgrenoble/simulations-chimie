@@ -73,7 +73,7 @@ function Exploration() {
         <div style={{ ...styleBoite, padding: 8 }}><Conformation phi={phi} /></div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
           <Curseur nom="Rotation autour de la liaison C–C" valeur={phi} onChange={setPhi} min={0} max={360} pas={5} unite="°" decimales={0} couleur="#ea580c" />
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[[0, 'éclipsée'], [60, 'décalée'], [180, 'décalée (Cl opposés)']].map(([v, l]) => <button key={v} onClick={() => setPhi(v)} style={stylePetitBouton(phi === v, BLEU)}>{l}</button>)}</div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[[0, 'éclipsée'], [60, 'décalée'], [180, 'décalée (Cl opposé à un H)']].map(([v, l]) => <button key={v} onClick={() => setPhi(v)} style={stylePetitBouton(phi === v, BLEU)}>{l}</button>)}</div>
           <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>Chloroéthane CH₃–CH₂Cl. Coin plein : vers vous ; hachures : derrière la feuille. Aucune liaison n’est rompue : c’est toujours la même molécule.</div>
         </div>
       </div>}
@@ -146,7 +146,7 @@ export function SimulationOrg1() {
       texte: <>Pour nommer : (1) la <strong>chaîne la plus longue</strong> contenant le groupe donne le radical (5 C : pent) ; (2) le groupe donne le <strong>suffixe</strong> (alcool : -ol) ; (3) on numérote pour donner au groupe le <strong>plus petit numéro</strong> ; (4) les ramifications sont des préfixes (méthyl). Ci-contre, la molécule de l’étape 3.</>,
       tache: { type: 'qcm', q: 'Quel est le nom de cette molécule ?', ordreFixe: true, bonne: 3,
         options: ['2-méthylpentan-4-ol', '4-méthylpentan-2-one', '2-méthylhexan-4-ol', '4-méthylpentan-2-ol'],
-        expl: 'Chaîne de 5 C (pentan), OH sur le carbone 2 en numérotant depuis la droite (-2-ol), méthyle sur le carbone 4 : 4-méthylpentan-2-ol.',
+        expl: 'Chaîne de 5 C (pentan), OH sur le carbone 2 en numérotant depuis la gauche, extrémité la plus proche du OH (-2-ol), méthyle sur le carbone 4 : 4-méthylpentan-2-ol.',
         indice: 'Numérotez de façon que le carbone portant OH ait le plus petit numéro.' } },
     { id: 'aamine', titre: 'Acide α-aminé et acide gras',
       texte: <>Deux molécules du vivant : A, la sérine (dans les protéines) ; B, l’acide palmitique (dans les graisses). Un <strong>acide α-aminé</strong> porte un groupe –NH₂ sur le carbone voisin du groupe –COOH ; un <strong>acide gras</strong> est un acide carboxylique à longue chaîne carbonée.</>,
@@ -241,7 +241,7 @@ export function SimulationOrg1() {
       retenirTitre: 'Énantiomères', retenir: <><CarteEnantiomeres /><ul style={ULS}><li>C* : quatre groupes différents ; un seul C* : molécule chirale.</li><li>Énantiomères : images dans un miroir, non superposables.</li></ul></>,
       texte: <>Deux énantiomères ont la même formule développée : seule leur disposition dans l’espace diffère.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire de leurs propriétés ?', ordreFixe: true, bonne: 1,
-        options: ['Tout est différent, même la température de fusion', 'Physique identique, biologie parfois différente', 'Tout est identique, y compris dans le vivant', 'Ils n’existent jamais tous les deux dans la nature'],
+        options: ['Tout est différent, même la température de fusion', 'Fusion et solubilité identiques, biologie parfois différente', 'Tout est identique, y compris dans le vivant', 'Ils n’existent jamais tous les deux dans la nature'],
         expl: 'Températures de changement d’état, solubilité… sont identiques ; mais les molécules du vivant, elles-mêmes chirales, les distinguent : odeurs, goûts ou effets de médicaments peuvent différer.',
         indice: 'Une main droite et une main gauche ont la même masse ; entrent-elles dans le même gant ?' } },
     { id: 'bilan3', titre: 'Le bilan du parcours 3',

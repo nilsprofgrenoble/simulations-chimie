@@ -83,7 +83,7 @@ export const ORG1_VAL = [
       V('non, pas forcément', 'Un récepteur chiral reçoit différemment les deux énantiomères.'),
       F('ils n’en ont aucune', 'Ce sont des molécules odorantes.'),
     ] },
-    ver: 'Plausible : deux énantiomères ont les mêmes propriétés physiques, mais des récepteurs olfactifs chiraux peuvent les percevoir différemment.',
+    ver: 'Plausible : deux énantiomères ont les mêmes propriétés physiques usuelles (températures de changement d’état, solubilité), mais des récepteurs olfactifs chiraux peuvent les percevoir différemment.',
     q2: 'Sur quoi repose la conclusion ?',
     options: [
       V('les récepteurs du vivant sont eux-mêmes chiraux', 'Comme une main droite dans un gant gauche.'),
