@@ -95,6 +95,7 @@ export function diagDefiTaille(d) {
   if (d.mode === 'rvb' && Math.abs(x - v / 3) <= TOL * v / 3) return { ok: false, msg: 'En RVB, chaque pixel est codé par trois nombres : 3 octets par pixel.' };
   if (d.mode === 'gris' && Math.abs(x - v * 3) <= TOL * v * 3) return { ok: false, msg: 'En niveaux de gris, un seul nombre (1 octet) par pixel.' };
   if (Math.abs(x - o) <= TOL * o || Math.abs(x - o / 1e3) <= TOL * o / 1e3) return { ok: false, msg: 'Le calcul est juste mais l’unité non : 1 Mo = 1 000 000 octets.' };
+  if (Math.abs(x - o / 1048576) <= TOL * o / 1048576) return { ok: false, msg: 'Vous avez divisé par 1 048 576 (Mio) : ici 1 Mo = 1 000 000 octets.' };
   return { ok: false, msg: 'Nombre de pixels = largeur × hauteur ; multipliez par le nombre d’octets par pixel, puis convertissez en Mo.' };
 }
 export function tirageDefiDuree(rnd = Math.random) {

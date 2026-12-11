@@ -153,7 +153,7 @@ export function SimulationNumerique1() {
         <div style={{ margin: '8px 0' }}>{F_DUREE}</div></>,
       tache: { type: 'num', q: 'Combien de temps dure l’envoi, en secondes ?', unite: 's', vrai: M.duree(6.22e6, 2e6), tol: 0.02, affiche: v => nb(v, 1), cs: 3, carnet: 'durée Bluetooth',
         calcul: () => ['taille = 6,22 × 10⁶ × 8 = 49,8 × 10⁶ bits', 't = frac(49,8 × 10⁶|2,0 × 10⁶) = 24,9 s'],
-        pieges: [[M.duree(6.22e6, 2e6) / 8, 'Le débit est en bits par seconde : convertissez d’abord la taille en bits (× 8).', 0.02], [3.11, 'C’est la taille divisée par le débit sans conversion en bits.', 0.02]],
+        pieges: [[M.duree(6.22e6, 2e6) / 8, 'Le débit est en bits par seconde : convertissez d’abord la taille en bits (× 8).', 0.02], [M.duree(6.22e6, 2e6) * 1000, 'Préfixes : M = 10⁶ pour les octets comme pour les bits.', 0.02]],
         expl: 't ≈ 25 s : patient… Compressée en JPEG (environ 10 fois plus légère), elle passerait en 2 à 3 s.', indice: 'Taille en bits, divisée par le débit en bit/s.' } },
     { id: 'choisir', titre: 'Choisir un mode de transmission',
       retenirTitre: 'Débit et durée', retenir: <><CarteDebits />{F_DUREE}<ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Taille en bits (1 octet = 8 bits) ; débit en bit/s.</li><li>Préfixes : k = 10³, M = 10⁶, G = 10⁹.</li></ul></>,
