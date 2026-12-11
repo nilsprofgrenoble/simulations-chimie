@@ -115,7 +115,7 @@ export const LENT1_SAPP = [
     gen: () => { const f = tire([8, 10, 12, 15]), d = tire([1.5, 1.6, 1.8]) * f; const OA = -Math.round(d * 10) / 10, OAp = (OA * f) / (OA + f); return { f, OA, OAp, g: OAp / OA, h: tire([2.4, 3.6]) }; },
     build: epure((p, k) => {
       const tokens = {
-        f: tok(`${String(p.f).replace('.', ',')} cm`, 'Distance focale de l’objectif', p.f, 'cm'), OA: tok(`${String(-p.OA).replace('.', ',')} cm`, 'Distance entre la diapositive et l’objectif', -p.OA, 'cm'),
+        f: tok(`${String(p.f).replace('.', ',')} cm`, 'Distance focale de l’objectif', p.f, 'cm'), 'bar(OA)': tok(`${String(-p.OA).replace('.', ',')} cm`, 'Distance entre la diapositive et l’objectif', -p.OA, 'cm'),
         h: tok(`${String(p.h).replace('.', ',')} cm`, 'Largeur de la diapositive', p.h, 'cm'), P: tok('250 W', 'Puissance de la lampe', 250, 'W'),
       };
       const raisons = { P: 'La puissance de la lampe change la luminosité, pas la position de l’image.', h: 'La largeur de la diapositive ne sert pas à placer l’image.' };
