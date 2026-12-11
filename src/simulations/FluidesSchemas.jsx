@@ -33,11 +33,11 @@ export const FPenteB = () => (
     <Lg x1={50} y1={106} x2={270} y2={40} c={BLEU} w={3}/>
     <circle cx="50" cy="106" r="5" fill={ORANGE}/><T x={58} y={124} c={ORANGE} w={800}>b = Patm</T>
     <Lg x1={150} y1={76} x2={230} y2={76} c={VERT} w={2}/><Lg x1={230} y1={76} x2={230} y2={52} c={VERT} w={2}/><T x={236} y={70} c={VERT} w={800}>a</T>
-    <T x={150} y={182} a="middle" w={800}>pente a = ρ × g</T><T x={150} y={204} a="middle" w={800} c={VERT}>ρ = a ÷ g   ;   b = Patm</T>
+    <T x={150} y={182} a="middle" w={800}>pente a = ρ × g</T><T x={150} y={204} a="middle" w={800} c={VERT}>ρ = a/g   ;   b = Patm</T>
   </Svg>);
 
 export const FMethodeH = () => {
-  const B = [['①', 'convertir la pression lue', 'P (Pa) = P (hPa) × 100'], ['②', 'isoler h dans P = a·h + b', 'h = (P − b) ÷ a'], ['③', 'convertir si on demande des cm', 'h (cm) = h (m) × 100']];
+  const B = [['①', 'convertir la pression lue', 'P (Pa) = P (hPa) × 100'], ['②', 'isoler h dans P = a·h + b', 'h = (P − b)/a'], ['③', 'convertir si on demande des cm', 'h (cm) = h (m) × 100']];
   return (
     <Svg h={226} aria="Méthode pour trouver la hauteur d'eau : convertir la pression lue en pascals, isoler h avec h égale P moins b, divisé par a, puis convertir en centimètres ; piège : oublier de retrancher b ou mélanger hectopascals et pascals ; l'embout au fond donne la hauteur d'eau">
       {B.map(([n, a, f], i) => <g key={i}><rect x="12" y={6 + i * 56} width="276" height="48" rx="8" fill="#eff6ff" stroke={BLEU} strokeWidth="1.6"/><T x={22} y={26 + i * 56} c={ORANGE} w={800}>{n}</T><T x={44} y={26 + i * 56} c={GRIS}>{a}</T><T x={44} y={46 + i * 56} w={800} c={BLEU}>{f}</T></g>)}
