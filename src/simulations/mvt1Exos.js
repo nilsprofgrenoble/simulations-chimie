@@ -103,7 +103,8 @@ const f2 = x => x.toFixed(2).replace('.', ',');
 export const MVT1_SAPP = [
   {
     id: 'mvt1-sapp-skate', domaine: DOM, titre: 'Une skateuse filmée', noms: ['Vitesse moyenne', 'Accélération moyenne'],
-    gen: () => { const dt = tire([0.2, 0.25]), x1 = tire([1.2, 1.5, 1.8]), dx = tire([0.6, 0.7, 0.8]), v1 = tire([2.0, 2.5, 3.0]), dv = tire([0.6, 0.9, 1.2]), D = tire([0.5, 1.0]); return { dt, x1, x2: x1 + dx, v1, v2: v1 + dv, D }; },
+    gen: () => { const dt = tire([0.2, 0.25]), x1 = tire([1.2, 1.5, 1.8]), dx = tire([0.6, 0.7, 0.8]), v1 = Math.ceil(10 * dx / dt) / 10 + tire([0, 0.5]),   // vitesse mesurée ensuite ≥ vitesse moyenne filmée (elle accélère)
+       dv = tire([0.6, 0.9, 1.2]), D = tire([0.5, 1.0]); return { dt, x1, x2: x1 + dx, v1, v2: v1 + dv, D }; },
     build: epure((p, k) => {
       const tokens = {
         dt: tok(`${f2(p.dt)} s`, 'Durée entre deux images', p.dt, 's'), x1: tok(`${f2(p.x1)} m`, 'Position sur une image', p.x1, 'm'), x2: tok(`${f2(p.x2)} m`, 'Position sur l’image suivante', p.x2, 'm'),
