@@ -174,7 +174,7 @@ export function SimulationAb1() {
       tache: { type: 'num', q: 'Dans ce cas, quel pH prévoit-on (−log C) ?', unite: '', vrai: -Math.log10(C_COMP), tol: 0.015, affiche: v => nb(v, 1), cs: 2, carnet: 'pH prévu si la réaction est totale',
         calcul: () => ['Réaction totale : [H₃O⁺] = C = 5,0 × 10⁻³ mol/L', 'pH = −log (5,0 × 10⁻³) = 2,3'],
         pieges: [[Math.log10(C_COMP), 'Attention au signe : pH = −log C.', 0.02]],
-        expl: 'pH prévu = −log (5,0 × 10⁻³) ≈ 2,3. Le pH-mètre affiche lui aussi 2,3 : la réaction de l’acide nitrique avec l’eau est totale. C’est un acide fort.', indice: 'pH = −log C avec C = 5,0 × 10⁻³.' } },
+        expl: 'pH prévu = −log (5,0 × 10⁻³) ≈ 2,3. Une mesure au pH-mètre donne bien 2,3 : la réaction de l’acide nitrique avec l’eau est totale. C’est un acide fort.', indice: 'pH = −log C avec C = 5,0 × 10⁻³.' } },
     { id: 'faible', titre: 'Un acide faible',
       texte: <>Comparez avec une solution d’<strong>acide éthanoïque</strong> de <strong>même concentration</strong> (5,0 × 10⁻³{NB}mol/L) : passez d’une solution à l’autre et regardez le pH et les espèces dissoutes.</>,
       tache: { type: 'qcm', q: 'Que montre la mesure pour l’acide éthanoïque ?', ordreFixe: true, bonne: 1,
@@ -224,7 +224,7 @@ export function SimulationAb1() {
         calcul: () => ['Mélange équimolaire : [forme acide] = [forme basique]', `pKa = pH mesuré = ${nb(CO2.pKa, 1)}`],
         pieges: [], expl: `pKa = ${nb(CO2.pKa, 1)} : c’est le pH du mélange où les deux formes ont la même concentration.`, indice: 'Le pKa est le pH du mélange équimolaire : lisez le pH-mètre.' } },
     { id: 'predo', titre: 'Quelle forme prédomine ?',
-      texte: <>Pour pH &lt; pKa, la forme acide <strong>prédomine</strong> (sa concentration est la plus grande) ; pour pH &gt; pKa, c’est la forme basique. Réglez le pH pour que les ions HCO₃⁻ soient au moins <strong>10 fois</strong> plus nombreux que le CO₂ dissous (soit plus de 91 % de forme basique).</>,
+      texte: <>Pour pH &lt; pKa, la forme acide <strong>prédomine</strong> (sa concentration est la plus grande) ; pour pH &gt; pKa, c’est la forme basique. Réglez le pH pour que les ions HCO₃⁻ soient au moins <strong>10 fois</strong> plus nombreux que le CO₂ dissous (soit environ 91 % de forme basique ou plus).</>,
       tache: { type: 'action', ok: okPred, consigne: okPred ? `✓ À pH ${nb(r.pHp, 1)}, HCO₃⁻ représente ${nb(pBasique * 100, 0)} % du couple.` : 'Déplacez le curseur du pH.', attente: okPred ? null : r.pHp > CO2.pKa ? 'HCO₃⁻ prédomine déjà, mais pas encore 10 fois plus : continuez.' : 'À ce pH, la forme acide prédomine encore ou les deux sont égales.' } },
     { id: 'predQ', titre: 'Lire un diagramme de prédominance',
       texte: <>Une solution d’ammoniac a un pH de <strong>10,5</strong>. Le couple NH₄⁺ / NH₃ a un pKa de 9,2.</>,
@@ -243,7 +243,7 @@ export function SimulationAb1() {
       texte: <>À gauche, 100{NB}mL d’eau ; à droite, 100{NB}mL d’une <strong>solution tampon</strong> (mélange équimolaire TRIS-H⁺ / TRIS à 0,10{NB}mol/L, pKa {nb(TRIS.pKa, 1)}). Ajoutez quelques gouttes d’acide fort ou de base forte dans les deux béchers.</>,
       tache: { type: 'qcm', q: 'Que constatez-vous ?', ordreFixe: true, bonne: 0,
         options: ['Le tampon varie très peu, l’eau beaucoup', 'Les deux pH varient de la même façon, de plusieurs unités', 'Le pH du tampon varie beaucoup plus que celui de l’eau', 'Aucun des deux pH ne varie'],
-        expl: 'Le même ajout fait varier le pH de l’eau de plusieurs unités, celui du tampon de quelques centièmes : la forme basique du tampon consomme l’acide ajouté, la forme acide consomme la base ajoutée.',
+        expl: 'Le même ajout fait varier le pH de l’eau de plusieurs unités, celui du tampon de moins de 0,2 : la forme basique du tampon consomme l’acide ajouté, la forme acide consomme la base ajoutée.',
         indice: 'Comparez les deux affichages avant et après les ajouts.' } },
     { id: 'proprietes', titre: 'Les propriétés d’un tampon',
       texte: <>Une solution tampon a un pH qui <strong>varie peu</strong> par ajout modéré d’acide ou de base, et aussi par <strong>dilution</strong> modérée.</>,
@@ -293,10 +293,11 @@ export function SimulationAb1() {
         return b(<><SchemaEtalonnage etal={r.etal} flacon={r.flacon} pHlu={lu} />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '6px 8px', justifyContent: 'center' }}>
             <button onClick={() => setR(o => ({ ...o, flacon: 7, etal: { t7: true, t4: false } }))} style={stylePetitBouton(r.etal.t7, '#15803d')}>Tampon pH 7 : valider</button>
-            <button onClick={() => setR(o => ({ ...o, flacon: 4, etal: { ...o.etal, t4: o.etal.t7 } }))} disabled={!r.etal.t7} style={stylePetitBouton(r.etal.t4, '#15803d')}>Tampon pH 4 : valider</button>
+            <button onClick={() => setR(o => ({ ...o, flacon: 4 }))} disabled={!r.etal.t7 || r.flacon === 4} style={stylePetitBouton(r.flacon === 4 && !r.etal.t4, '#0369a1')}>Plonger dans le tampon pH 4</button>
+            <button onClick={() => setR(o => ({ ...o, flacon: 4, etal: { ...o.etal, t4: o.etal.t7 } }))} disabled={!r.etal.t7 || r.flacon !== 4} style={stylePetitBouton(r.etal.t4, '#15803d')}>Tampon pH 4 : valider</button>
             <button onClick={() => setR(o => ({ ...o, flacon: 7, etal: { t7: false, t4: false } }))} style={stylePetitBouton(false, '#334155')}>Recommencer</button>
           </div>
-          <div style={{ fontSize: 13.5, color: KIT.txt2, margin: '0 8px 4px', textAlign: 'center' }}>Avant étalonnage, l’appareil peut afficher une valeur fausse de quelques dixièmes.</div></>);
+          <div style={{ fontSize: 13.5, color: KIT.txt2, margin: '0 8px 4px', textAlign: 'center' }}>{r.etal.t7 && !r.etal.t4 && r.flacon === 4 ? `Le décalage est corrigé (7,00), mais l’appareil lit ${nb(lu, 2)} dans le tampon de pH 4 : validez pour corriger la pente.` : 'Avant étalonnage, l’appareil peut afficher une valeur fausse de quelques dixièmes.'}</div></>);
       }
       return b(<><SchemaBronsted /><EchellePH /></>);
     }
@@ -351,7 +352,7 @@ export function SimulationAb1() {
     </div>
     {defi.genre === 'force' ? <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />Défi : acide ou base, fort ou faible ?</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Un flacon porte une étiquette effacée : on sait seulement que la concentration apportée de l’espèce dissoute est <strong>C = {sci(defi.C)}{NB}mol/L</strong> et qu’elle ne réagit qu’une fois avec l’eau. Le pH-mètre étalonné affiche <strong>{nb(defi.pHm, 1)}</strong>.</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Un flacon porte une étiquette effacée : on sait seulement que la concentration apportée de l’espèce dissoute est <strong>C = {sci(defi.C)}{NB}mol/L</strong> et qu’elle ne cède ou ne capte qu’un seul proton H⁺. Le pH-mètre étalonné affiche <strong>{nb(defi.pHm, 1)}</strong>.</div>
       <Choix nom="L’espèce dissoute est" valeur={defi.rep} onChange={v => maj({ rep: v })} options={[['', 'choisir…'], ['acide-fort', 'un acide fort'], ['acide-faible', 'un acide faible'], ['base-fort', 'une base forte'], ['base-faible', 'une base faible']]} />
       <IndiceDefi>Acide fort : pH = −log C. Base forte : [HO⁻] = C, donc pH = 14 + log C (avec Ke = 1,0 × 10⁻¹⁴). Une espèce faible donne un pH plus proche de 7.</IndiceDefi>
     </> : <>
@@ -370,7 +371,7 @@ export function SimulationAb1() {
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.dq.msg : `✗ ${defi.dq.msg}`}</div>}
     {defi.verifie && !defi.ok && defi.corr && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
       {defi.genre === 'force'
-        ? <>C’était <strong>{de.nom}</strong> ({de.f}), {de.type === 'acide' ? 'un acide' : 'une base'} <strong>{de.force}{de.type === 'base' && de.force === 'fort' ? 'e' : ''}</strong>. Une espèce forte de même concentration donnerait pH = {nb(de.type === 'acide' ? -Math.log10(defi.C) : 14 + Math.log10(defi.C), 1)} ; le pH mesuré est {de.force === 'fort' ? 'égal à cette valeur : réaction totale.' : 'plus proche de 7 : réaction non totale.'}</>
+        ? <>Espèce dissoute : <strong>{de.nom}</strong> ({de.f}), {de.type === 'acide' ? 'un acide' : 'une base'} <strong>{de.force}{de.type === 'base' && de.force === 'fort' ? 'e' : ''}</strong>. Une espèce forte de même concentration donnerait pH = {nb(de.type === 'acide' ? -Math.log10(defi.C) : 14 + Math.log10(defi.C), 1)} ; le pH mesuré est {de.force === 'fort' ? 'égal à cette valeur : réaction totale.' : 'plus proche de 7 : réaction non totale.'}</>
         : <>Réponse : <strong>{optPred.find(o => o[0] === M.bonnePred(defi))?.[1]}</strong>.</>}
     </div>}
   </div>);
@@ -384,6 +385,7 @@ export function SimulationAb1() {
       <li><strong>Solutions diluées à 25{NB}°C</strong> : on confond activité et concentration (en mol/L) ; Ke = 1,0 × 10⁻¹⁴. Au-delà de 0,1 mol/L environ, le pH réel s’écarte de ces valeurs.</li>
       <li><strong>pH calculé</strong> par la conservation des charges, eau comprise (le même calcul que les logiciels de chimie) ; les relations du cours, pH = −log [H₃O⁺] et Ke = [H₃O⁺] × [HO⁻], restent exactes dans ce modèle.</li>
       <li><strong>Acides et bases forts</strong> : réaction totale avec l’eau. L’acide sulfurique cède ses deux protons. <strong>Polyacides et polybases faibles</strong> (acide phosphorique, ion carbonate, ion phosphate) : seule la première réaction avec l’eau est prise en compte.</li>
+      <li><strong>Dioxyde de carbone dissous</strong> : au-delà d’environ 0,03{NB}mol/L (solubilité sous 1 bar à 25{NB}°C), il faut un flacon fermé sous pression, comme une eau gazeuse.</li>
       <li><strong>pKa</strong> : valeurs usuelles à 25{NB}°C arrondies au dixième (CH₃COOH 4,8 ; H₃PO₄ 2,1 ; CO₂, H₂O 6,4 ; NH₄⁺ 9,2 ; HCO₃⁻ 10,3 ; HPO₄²⁻ 12,4 ; TRIS-H⁺ 8,1 ; acide lactique 3,9 ; sérine 2,2 et 9,2). Les tables donnent parfois des valeurs voisines (± 0,1).</li>
       <li><strong>Particules dessinées</strong> : chaque pastille représente une petite quantité d’espèce ; seules les proportions sont respectées (arrondies, avec au moins une pastille quand une espèce est présente en petite quantité). L’eau, très majoritaire, n’est pas dessinée.</li>
       <li><strong>Prédominance</strong> : une forme « prédomine » si sa concentration est la plus grande ; elle est dix fois plus abondante que l’autre à une unité de pH du pKa. Dans le défi, un pH égal au pKa à moins de 0,05 près compte comme « parts égales ».</li>
