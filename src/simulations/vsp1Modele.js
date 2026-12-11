@@ -38,7 +38,7 @@ export const ESPECES = [
     lewis: L([[0, -4], [-46, -4], [46, -4], [0, 40]], [[90], [90, 270, 180], [90, 270, 0], [180, 0, 270]]), cram: CR3E(['F', 'F', 'F']) }),
   G.entite('NH3'),
   entite({ id: 'CH2Cl2', nom: 'dichlorométhane', f: 'CH₂Cl₂', centre: 'C', ligands: [['H', 1.09, 1], ['H', 1.09, 1], ['Cl', 1.77, 1, 3], ['Cl', 1.77, 1, 3]], n: 4, m: 0, forme: 'tétraédrique',
-    lewis: L([[0, 0], [0, -40], [0, 40], [-48, 0], [48, 0]], [[], [], [], [90, 270, 180], [90, 270, 0]]), cram: CR4(['H', 'H', 'Cl', 'Cl']) }),
+    lewis: L([[0, 0], [0, -40], [-48, 0], [48, 0], [0, 44]], [[], [], [], [90, 270, 0], [180, 0, 270]]), cram: CR4(['H', 'H', 'Cl', 'Cl']) }),
   G.entite('CH4'),
   G.entite('H2O'),
   entite({ id: 'OF2', nom: 'difluorure d’oxygène', f: 'OF₂', centre: 'O', ligands: [['F', 1.41, 1, 3], ['F', 1.41, 1, 3]], n: 2, m: 2, theta: 103, forme: 'coudée',

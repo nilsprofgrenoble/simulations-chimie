@@ -103,7 +103,7 @@ export function tirageDefiAcc(rnd = Math.random) {
 export function diagDefiAcc(d) {
   if (d.impossible) return d.possible ? { ok: false, msg: 'Pourtant, en réglant l’effort d’accommodation, l’image peut se former sur la rétine : essayez tout le curseur.' } : { ok: true, msg: '✓ Exact : même avec l’effort maximal (ou au repos), l’image ne se forme pas sur la rétine. Cet objet ne peut pas être vu net par cet œil sans correction.' };
   const C = cAccommode(d.x);
-  if (nette(d.D, d.L, C)) return { ok: true, msg: `✓ Image nette : f′ = ${nbf(fDeC(C), 2)} mm, effort d’accommodation ${nbf(d.x * 100, 0)} %.` };
+  if (nette(d.D, d.L, C)) return { ok: true, msg: `✓ Image nette : f′ = ${nbf(fDeC(C), 1)} mm, effort d’accommodation ${nbf(d.x * 100, 0)} %.` };
   if (!d.possible) return { ok: false, msg: 'Aucun réglage ne donne une image nette : cochez « Impossible de voir net ».' };
   return { ok: false, msg: ecartDelta(d.D, d.L, C) > 0 ? 'L’image se forme devant la rétine : le cristallin est trop convergent, diminuez l’effort.' : 'L’image se forme derrière la rétine : le cristallin n’est pas assez convergent, augmentez l’effort.' };
 }
