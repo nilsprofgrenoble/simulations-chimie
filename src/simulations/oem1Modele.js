@@ -108,7 +108,7 @@ export const ELEMENTS = [
 
 // ---------- défis ----------
 const FREQS = [
-  { f: 9.8e7, t: '98,0 MHz', ctx: 'un émetteur de radio FM' }, { f: 2.45e9, t: '2,45 GHz', ctx: 'une box Wi-Fi' },
+  { f: 9.8e7, t: '98,0 MHz', ctx: 'un émetteur de radio FM' }, { f: 3.5e9, t: '3,5 GHz', ctx: 'une antenne de téléphonie 5G' },
   { f: 5.0e9, t: '5,0 GHz', ctx: 'un radar météorologique' }, { f: 3.0e13, t: '3,0 × 10¹³ Hz', ctx: 'le rayonnement d’un corps humain' },
   { f: 5.0e14, t: '5,0 × 10¹⁴ Hz', ctx: 'une lumière orangée' }, { f: 7.5e14, t: '7,5 × 10¹⁴ Hz', ctx: 'une lumière violette' },
   { f: 1.2e15, t: '1,2 × 10¹⁵ Hz', ctx: 'une lampe à UV de désinfection' }, { f: 3.0e18, t: '3,0 × 10¹⁸ Hz', ctx: 'un appareil de radiographie' },

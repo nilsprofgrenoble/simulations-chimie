@@ -102,7 +102,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 export const OEM1_SAPP = [
   {
     id: 'oem1-sapp-feu', domaine: DOM, titre: 'Le vert d’un feu d’artifice', noms: ['Fréquence de la raie verte', 'Énergie d’un photon de la raie verte'],
-    gen: () => ({ lam: tire([524, 554]) }),
+    gen: () => ({ lam: tire([553, 554]) }),
     build: epure((p, k) => {
       const tokens = {
         lam: tok(`${p.lam} nm`, 'Longueur d’onde de la raie verte', p.lam * 1e-9, 'm'), c: tok('3,00 × 10⁸ m/s', 'Célérité de la lumière dans l’air', 3e8, 'm/s'),

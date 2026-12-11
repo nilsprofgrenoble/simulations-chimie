@@ -138,9 +138,9 @@ export function CarteSpectreEM() {
 export function CarteSpectres() {
   const B = (y, t, f) => <g><rect x="110" y={y} width="176" height="26" fill="#000" rx="3" />{Array.from({ length: 88 }, (_, i) => { const l = 400 + i * 4.6, v = f(l); return v > 0.02 ? <rect key={i} x={110 + i * 2} y={y} width="2.4" height="26" fill={M.couleurLam(l)} opacity={v} /> : null; })}<T x={102} y={y + 18} s={12.5} a="end">{t}</T></g>;
   return (
-    <svg viewBox="0 0 300 190" style={cs} role="img" aria-label="Trois spectres : continu (solide ou liquide chaud, toutes les couleurs), de raies d’émission (gaz excité, raies colorées sur fond noir), d’absorption (raies ou bandes noires sur fond coloré).">
+    <svg viewBox="0 0 300 190" style={cs} role="img" aria-label="Trois spectres : continu (corps chaud et dense, toutes les couleurs), de raies d’émission (gaz excité, raies colorées sur fond noir), d’absorption (raies ou bandes noires sur fond coloré).">
       <T x={150} y={20} s={14}>trois types de spectres</T>
-      {B(36, 'continu', () => 1)}<T x={198} y={78} s={11.5} c={COUL.txt2} w={600}>solide ou liquide chaud</T>
+      {B(36, 'continu', () => 1)}<T x={198} y={78} s={11.5} c={COUL.txt2} w={600}>corps chaud et dense</T>
       {B(88, 'raies d’émission', l => ([470, 512, 640].some(r => Math.abs(l - r) < 3) ? 1 : 0))}<T x={198} y={130} s={11.5} c={COUL.txt2} w={600}>gaz excité (lampe spectrale)</T>
       {B(140, 'absorption', l => ([470, 512, 640].some(r => Math.abs(l - r) < 3) ? 0 : 1))}<T x={198} y={182} s={11.5} c={COUL.txt2} w={600}>raies noires aux mêmes places</T>
     </svg>);
