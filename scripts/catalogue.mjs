@@ -83,6 +83,7 @@ const TACHES_FAMILLE = {
   '36:eta1-calcul': () => ['pH par le modèle d’étalonnage', 'écart à un étalon', 'incertitude-type sur le pH'],
   '36:chm1-calcul': () => ['tension maximale du pont', 'facteur d’amplification maximal', 'résolution de la mesure'],
   '36:ond1-calcul': () => ['célérité d’après distance et retard', 'longueur d’onde d’un son', 'distance par écho'],
+  '36:spc1-calcul': () => ['loi de Beer-Lambert', 'concentration par l’étalonnage', 'dilution'],
   '36:tit1-calcul': () => ['quantité de matière versée', 'relation à l’équivalence', 'incertitude-type de type A d’une série'],
   '36:oem1-calcul': () => ['longueur d’onde et fréquence', 'énergie d’un photon en eV', 'longueur d’onde d’un photon'],
   '36:int1-calcul': () => ['poids d’un objet chargé', 'variation de vitesse par la loi de Newton', 'puissance pour maintenir une vitesse'],
