@@ -57,12 +57,14 @@ export function SvgAntimousse({ d = 0.2 }) {
   const n = d <= 0.03 ? 0 : 1;                           // un seul exemple de gouttelette : le mécanisme reste lisible
   const dx = n === 1 ? [160] : [];
   const xs = []; for (let x = 22; x <= 300; x += 18) xs.push(x);
-  const PITCH = 100, E = 46;
+  const PITCH = 128, E = 46;
   const gw = 46;
-  const panneau = (k, legende, contenu) => {
-    const oy = 4 + k * PITCH, yT = oy + 30, yB = yT + E, yc = yT + E / 2;
+  const panneau = (k, legende, contenu, phrase) => {
+    const oy = 4 + k * PITCH, yT = oy + (phrase ? 50 : 30), yB = yT + E, yc = yT + E / 2;
     return <g key={k}>
       {T(8, oy + 11, legende, { size: 12.5, gras: true, anchor: 'start' })}
+      {phrase && T(8, oy + 27, phrase, { size: 11.5, fill: C.gris, anchor: 'start' })}
+      {T(318, yT - 4, 'air', { size: 11.5, fill: C.gris, anchor: 'end' })}{T(318, yB + 14, 'air', { size: 11.5, fill: C.gris, anchor: 'end' })}
       {contenu({ oy, yT, yB, yc })}
     </g>;
   };
@@ -77,13 +79,13 @@ export function SvgAntimousse({ d = 0.2 }) {
       {dx.map((c, i) => gout(c, yc, 9, 9, i))}
       {dx.length > 0 && T(dx[0] + 16, yc + 4, 'antimousse', { size: 12.5, gras: true, anchor: 'start', fill: C.orange, halo: true })}
       {n === 0 && T(160, yc + 4, 'eau', { size: 13, gras: true, fill: C.bleu })}
-    </g>)}
+    </g>, n === 0 ? null : 'insoluble et très hydrophobe, elle pénètre l’eau')}
     {n === 0 ? <g>{T(160, 4 + PITCH + 54, 'Réglez une dose d’antimousse (curseur)', { size: 12.5, fill: C.gris })}{T(160, 4 + PITCH + 72, 'pour voir comment il détruit la lamelle.', { size: 12.5, fill: C.gris })}</g> : <>
       {panneau(1, '② Il touche les deux surfaces : un pont', ({ yT, yB, yc }) => <g>
         <rect x="14" y={yT} width="292" height={E} fill={C.eau}/>
         {molecules(yT, yB, x => dx.every(c => Math.abs(x - c) > 24))}
         {dx.map((c, i) => gout(c, yc, 15, E / 2 + 9, i))}
-      </g>)}
+      </g>, 'l’eau de la lamelle n’accroche pas sur la goutte')}
       {panneau(2, '③ L’eau se retire : la lamelle éclate', ({ yT, yB, yc }) => {
         const bords = []; let x0 = 14;
         dx.forEach(c => { bords.push([x0, c - gw]); x0 = c + gw; }); bords.push([x0, 306]);
@@ -91,13 +93,13 @@ export function SvgAntimousse({ d = 0.2 }) {
           {bords.map(([a, b], i) => <rect key={i} x={a} y={yT} width={Math.max(0, b - a)} height={E} fill={C.eau}/>)}
           {molecules(yT, yB, x => dx.every(c => Math.abs(x - c) > gw + 4))}
           {dx.map((c, i) => <g key={i}>
-            {gout(c - gw - 7, yc, 7, 14, 'g')}
+            {gout(c - gw - 7, yc, 7, 14, 'g')}{gout(c + gw + 7, yc, 7, 14, 'd')}
             <line x1={c - gw - 18} y1={yc} x2={c - gw - 32} y2={yc} stroke={C.trait} strokeWidth="2.4"/><polygon points={`${c - gw - 38},${yc} ${c - gw - 30},${yc - 5} ${c - gw - 30},${yc + 5}`} fill={C.trait}/>
-            <line x1={c + gw + 5} y1={yc} x2={c + gw + 20} y2={yc} stroke={C.trait} strokeWidth="2.4"/><polygon points={`${c + gw + 26},${yc} ${c + gw + 18},${yc - 5} ${c + gw + 18},${yc + 5}`} fill={C.trait}/>
+            <line x1={c + gw + 18} y1={yc} x2={c + gw + 32} y2={yc} stroke={C.trait} strokeWidth="2.4"/><polygon points={`${c + gw + 38},${yc} ${c + gw + 30},${yc - 5} ${c + gw + 30},${yc + 5}`} fill={C.trait}/>
           </g>)}
-          {<g>{T(dx[0], yc - 2, 'les 2 bulles', { size: 12, fill: C.gris })}{T(dx[0], yc + 12, 'fusionnent', { size: 12, fill: C.gris })}</g>}
+          {<g>{T(dx[0], yc - 2, 'une seule', { size: 11.5, fill: C.gris, gras: true })}{T(dx[0], yc + 12, 'bulle d’air', { size: 11.5, fill: C.gris, gras: true })}</g>}
         </g>;
-      })}
+      }, 'la lamelle crève : les deux bulles n’en font plus qu’une')}
     </>}
     <circle cx="20" cy={4 + 3 * PITCH + 12} r="6" fill={C.orange} stroke="#7c2d12"/>{T(32, 4 + 3 * PITCH + 16, 'gouttelette d’antimousse (très hydrophobe)', { size: 12.5, anchor: 'start', fill: C.gris })}
   </>, 380);

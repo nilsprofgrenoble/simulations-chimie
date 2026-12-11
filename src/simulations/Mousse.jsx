@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useCallback } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, accepte, diagnostiquer, VoirCorrection } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./mousseModele";
 import { QCM } from "./mousseQcm";
@@ -103,10 +103,10 @@ export function SimulationMousse() {
       tache: { type: 'qcm', q: 'Quel changement diminue la stabilité d’une mousse de SDS ?', ...QCM.facteurs,
         expl: 'Les ions Ca²⁺ d’une eau dure interagissent avec le tensioactif anionique et affaiblissent le pouvoir moussant, d’où l’intérêt d’un séquestrant. Épaissir le milieu, utiliser un gaz peu soluble ou augmenter la concentration (jusqu’à 5 à 10 CMC) stabilisent au contraire la mousse.', indice: 'Testez chaque réglage et repérez celui qui fait baisser la demi-vie.' } },
     { id: 'antimousse-action', titre: 'Quand la mousse gêne : l’antimousse', focus: ['scene', 'curseur', 'mesures'],
-      texte: <>En lave-vaisselle, une mousse abondante gêne le rinçage : on ajoute un <strong>antimousse</strong>. C’est une substance très hydrophobe (HLB de 1 à 3), <strong>insoluble</strong> dans le milieu : huile de silicone, silice hydrophobe. Ajoutez-en (en % de la formule) jusqu’à ce que le <strong>plateau de Bikerman</strong> passe sous {M.H_PLATEAU_MAX} cm.</>,
+      texte: <>En lave-vaisselle, une mousse abondante gêne le rinçage : on ajoute un <strong>antimousse</strong>. C’est une substance très hydrophobe (HLB de 1 à 3 : le HLB mesure l’affinité pour l’eau ; faible = très hydrophobe), <strong>insoluble</strong> dans le milieu : huile de silicone, silice hydrophobe. Ajoutez-en (en % de la formule) jusqu’à ce que le <strong>plateau de Bikerman</strong> passe sous {M.H_PLATEAU_MAX} cm.</>,
       tache: { type: 'action', ok: M.plateauB(vie) <= M.H_PLATEAU_MAX, consigne: `Ajouter de l’antimousse pour que le plateau passe sous ${M.H_PLATEAU_MAX} cm` } },
     { id: 'antimousse-q', titre: 'Comment agit un antimousse ?', focus: ['scene'],
-      texte: <>Sur le schéma, la goutte d’antimousse est au contact de la lamelle. On distingue les <strong>antimousses</strong> (qui préviennent la formation de mousse) des <strong>démoussants</strong> (qui la détruisent une fois formée). Dans une peinture, on utilise par exemple un copolymère polyéther-siloxane avec de la silice.</>,
+      texte: <>Sur le schéma, la goutte d’antimousse est entrée dans la lamelle. On distingue les <strong>antimousses</strong> (qui préviennent la formation de mousse) des <strong>démoussants</strong> (qui la détruisent une fois formée). Dans une peinture, on utilise par exemple un copolymère polyéther-siloxane avec de la silice.</>,
       tache: { type: 'qcm', q: 'Quel est le mode d’action principal d’un antimousse ?', ...QCM.antimousse,
         expl: 'Un antimousse est insoluble et très hydrophobe : il pénètre dans la lamelle et désorganise les structures de tensioactif qui la stabilisent, ce qui la fait rompre. Il ne dissout pas le gaz et ne charge pas les bulles.', indice: 'Que fait une substance très hydrophobe et insoluble quand elle atteint la couche de tensioactif de la lamelle ?' } },
     { id: 'bilan', titre: 'Le bilan : former, stabiliser, détruire', focus: [],
@@ -143,7 +143,7 @@ export function SimulationMousse() {
     : sc === 'ethoxy' ? <><SvgFormulesTensio/><div style={{ marginTop: 8 }}><SvgComparaisonLamelles/></div></>
     : sc === 'supermoussant' ? <SvgLamelle type="sds" r={vie.r}/>
     : sc === 'facteurs' ? <SvgCourbeMousse mode="rm" e={eVie}/>
-    : ['antimousse-action', 'antimousse-q'].includes(sc) ? <SvgAntimousse d={vie.d}/>
+    : ['antimousse-action', 'antimousse-q'].includes(sc) ? <SvgAntimousse d={sc === 'antimousse-q' ? Math.max(vie.d, 0.1) : vie.d}/>
     : null;
   const MES_GUIDE = {
     'masse-num': [['Concentration visée', `${DOS.k} × CMC`], ['CMC du SDS', `${fr(M.CMC_SDS, 1)} mmol/L`], ['Masse molaire du SDS', `${fr(M.M_SDS, 1)} g/mol`], ['Volume de solution', `${DOS.V} mL`]],
@@ -178,7 +178,7 @@ export function SimulationMousse() {
   const choisirDefi = tp => { setTypeDefi(tp); nouveauDefi(tp); };
   const verifier = () => {
     let ok;
-    if (defi.kind === 'masse') { const a = lireNombre(defi.rep); ok = isFinite(a) && Math.abs(a - defi.vrai) <= 0.05 * defi.vrai; noterD(ok); }
+    if (defi.kind === 'masse') { const a = lireNombre(defi.rep); ok = accepte(a, defi.rep, defi.vrai, 0.05); noterD(ok); }
     else { ok = defi.v === defi.cas && defi.rem === defi.cas; noterG(ok); }
     setDefi(d => ({ ...d, verifie: true, ok }));
   };
@@ -220,7 +220,8 @@ export function SimulationMousse() {
       </div>
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
         {defi.ok ? '✓ Correct. ' : '✗ Pas tout à fait. '}
-        {defi.kind === 'masse' && <>n = {defi.k} × {fr(M.CMC_SDS, 1)}·10⁻³ × {fr(defi.V / 1000, 3)} ; m = n × {fr(M.M_SDS, 1)} = {fr(defi.vrai, 2)} g.</>}
+        {defi.kind === 'masse' && (() => { const corr = <>n = {defi.k} × {fr(M.CMC_SDS, 1)}·10⁻³ mol/L × {fr(defi.V / 1000, 3)} L ; m = n × {fr(M.M_SDS, 1)} g/mol = {fr(defi.vrai, 2)} g.</>;
+          return defi.ok ? <span style={{ fontWeight: 400 }}>{corr}</span> : <span style={{ fontWeight: 400 }}>{diagnostiquer(defi.rep, defi.vrai, { tol: 0.05, pieges: [[defi.vrai / defi.k, `Vous avez oublié le facteur ${defi.k} : la concentration visée est ${defi.k} fois la CMC.`], [defi.vrai * 1000 / defi.V, 'Vous avez oublié de multiplier par le volume (en L).']] })}<VoirCorrection>{corr}</VoirCorrection></span>; })()}
         {defi.kind === 'diagnostic' && <>{M.CAUSES[defi.cas]} : {M.REMEDES[defi.cas]}.</>}
       </div>}
     </div>);
@@ -308,7 +309,7 @@ export function SimulationMousse() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Modèle qualitatif</strong> : la hauteur initiale et la demi-vie sont des produits de facteurs simples (concentration, eau dure, additifs, gaz). Les courbes ont une forme simplifiée : hauteur constante un court instant puis décroissance exponentielle (Ross-Miles) ; montée exponentielle vers un plateau (Bikerman). Les effets sont réglés pour reproduire les tendances et les ordres de grandeur publiés (voir ci-dessous) ; les autres valeurs sont indicatives.</li>
       <li><strong>CMC</strong> : 8,2 mmol/L pour le SDS dans l’eau pure à 25 °C (valeur usuelle de la littérature). Pour un laureth sulfate de sodium, les valeurs publiées vont d’environ 1,5 à 4 mmol/L selon le nombre de groupes éthoxy, la pureté, la méthode et la présence de sels (par exemple 1,5 mmol/L pour un laureth-2 sulfate, 4,3 mmol/L pour un SLES commercial) : la simulation prend 3 mmol/L. La concentration est donnée en multiples de la CMC, donc ce choix change peu les résultats.</li>
-      <li><strong>Origine des valeurs de mousse</strong> : le SDS à 5 CMC a ici une demi-vie de 25 min en eau douce. C’est calé sur des essais publiés en eau du robinet (0,2 % de matière active), où la mousse garde 70 à 90 % de sa hauteur ou de son volume après 5 min (soit des demi-vies de 10 à 30 min environ). Dans ces mêmes essais, le laureth sulfate donne une hauteur initiale d’environ 5 % supérieure à celle du SDS et une rétention un peu meilleure : la simulation prend 19 cm contre 18 cm, et une demi-vie 1,3 fois plus longue en eau douce. Un écart de stabilité plus net n’apparaît que dans des conditions plus sévères (eau dure, salissures). Les résultats dépendent du protocole : seul le sens des effets est à retenir (sources : J. Soc. Cosmet. Chem., vol. 25, n° 11, et vol. 48, n° 5).</li>
+      <li><strong>Origine des valeurs de mousse</strong> : le SDS à 5 CMC a ici une demi-vie de 25 min en eau douce. C’est calé sur des essais publiés en eau du robinet (0,2 % de matière active), où la mousse garde 70 à 90 % de sa hauteur ou de son volume après 5 min (soit des demi-vies de 10 à 30 min environ). Dans ces mêmes essais, le laureth sulfate donne une hauteur initiale d’environ 5 % supérieure à celle du SDS et une rétention un peu meilleure : la simulation prend des hauteurs limites d’environ 19 cm contre 18 cm (à 5 CMC : environ 18 cm contre 17 cm), et une demi-vie 1,3 fois plus longue en eau douce. Un écart de stabilité plus net n’apparaît que dans des conditions plus sévères (eau dure, salissures). Les résultats dépendent du protocole : seul le sens des effets est à retenir (sources : J. Soc. Cosmet. Chem., vol. 25, n° 11, et vol. 48, n° 5).</li>
       <li><strong>Plateau de Bikerman</strong> : aucune mesure publiée n’a été trouvée pour ces deux tensioactifs. Le plateau est supposé proportionnel à la hauteur initiale et à la demi-vie de la mousse (hypothèse du modèle), et la durée de vie dynamique est prise 8 fois plus courte que la demi-vie statique pour que la courbe se lise bien : les valeurs sont illustratives.</li>
       <li><strong>Eau dure et additifs</strong> : seul Ca²⁺ est modélisé. Qu’un excès de calcium fasse chuter la moussabilité et la stabilité du SDS (précipitation du dodécylsulfate de calcium) est établi ; en revanche, l’avantage du laureth sulfate en eau dure est ici une hypothèse du modèle, d’ampleur non mesurée (le laureth sulfate reste sensible au calcium). Le dodécanol double la demi-vie à 10 % du SDS ; une quantité trop importante d’additif insoluble n’est pas décrite.</li>
       <li><strong>Antimousse</strong> : la dose efficace dépend du produit et de la formulation (par exemple, pour une émulsion de polyéther-siloxane avec silice, de l’ordre de 0,1 à 1 % de la formulation d’après une fiche technique). Selon le produit, l’antimousse s’ajoute dès l’empâtage ou à la dilution. Un antimousse peut aussi laisser des défauts dans un film (cratères) : non modélisé.</li>

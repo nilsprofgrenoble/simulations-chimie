@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, stylePetitBouton, Formule, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, accepte, diagnostiquer, stylePetitBouton, Formule, FormuleEnLigne } from "../commun";
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./chargeTensioactifsModele";
@@ -109,11 +109,11 @@ export function SimulationChargeTensioactifs() {
         </ul></>,
       texte: <>Voici le diagramme de prédominance de la dodécylbétaïne. Le groupe ammonium quaternaire est toujours +. Le groupe carboxyle, de pK<sub>a</sub> voisin de <strong>2</strong>, est neutre (COOH) en dessous de 2 et chargé − (COO⁻) au-dessus. Là où les deux charges sont présentes, la zone est violette.</>,
       tache: { type: 'qcm', q: 'Comment évolue la charge nette de la bétaïne de pH 0 à pH 14 ?', ...QCM.betaineAcide,
-        expl: 'La charge + est permanente. En milieu très acide (pH < 2), le carboxyle est neutre : charge nette +. Au-dessus de pH 2, il est −, la charge nette est nulle, et le reste jusqu’à pH 14. La bétaïne n’est jamais globalement négative.', indice: <>Le groupe + est toujours là ; le groupe − apparaît quand le pH dépasse le pK<sub>a</sub> du carboxylate.</> } },
+        expl: 'La charge + est permanente. En milieu très acide (pH < 2), le carboxyle est neutre : charge nette +. Au-dessus de pH 2, il devient −, et dès pH 3 environ la charge nette est nulle (ou presque) jusqu’à pH 14. La bétaïne n’est jamais globalement négative.', indice: <>Le groupe + est toujours là ; le groupe − apparaît quand le pH dépasse le pK<sub>a</sub> du carboxylate.</> } },
     { id: 'alanine', titre: 'Un zwitterionique dont le signe change', focus: ['scene'],
       texte: <>Voici la <strong>N-dodécyl-β-alanine</strong> R–NH₂⁺–CH₂CH₂–COO⁻, un autre tensioactif zwitterionique. Son groupe ammonium (pK<sub>a</sub> voisin de <strong>10,2</strong>) est + tant que le pH est plus faible. Son groupe carboxyle (pK<sub>a</sub> voisin de <strong>3,6</strong>) est − quand le pH est plus grand. Parcourez le pH de 0 à 14 et suivez la tête et le diagramme.</>,
       tache: { type: 'qcm', q: 'Comment varie la charge nette de cet amphotère quand le pH augmente ?', ...QCM.alanine,
-        expl: 'À pH inférieur à 3,6, seul l’ammonium est chargé (+). Entre 3,6 et 10,2, les deux groupes sont chargés (charge nette nulle). Au-dessus de 10,2, l’ammonium perd son H⁺ : il ne reste que le carboxylate (−). Le signe de la charge nette change avec le pH.', indice: 'Pour chaque zone de pH, dites si le groupe amine puis le groupe carboxyle sont chargés.' } },
+        expl: 'À pH inférieur à 3,6, seul l’ammonium est chargé (+). Entre 3,6 et 10,2 environ, les deux groupes sont chargés et la charge nette est proche de zéro (exactement nulle au point isoélectrique, vers pH 6,9). Au-dessus de 10,2, l’ammonium perd son H⁺ : il ne reste que le carboxylate (−). Le signe de la charge nette change avec le pH.', indice: 'Pour chaque zone de pH, dites si le groupe amine puis le groupe carboxyle sont chargés.' } },
     { id: 'distinguer', titre: 'Reconnaître un zwitterionique', focus: ['scene'],
       texte: <>Trois tensioactifs inconnus, A, B et C, sont décrits par leur diagramme de prédominance (bleu : charge +, rouge : charge −, violet : les deux). Les noms sont cachés : il faut raisonner sur les couleurs.</>,
       tache: { type: 'qcm', q: 'Lequel de ces trois diagrammes est celui d’un zwitterionique (amphotère) ?', ...QCM.distinguer,
@@ -156,7 +156,7 @@ export function SimulationChargeTensioactifs() {
     if (ni !== Math.min(guide.etape, IDS.length - 1) && PH_DEPART[IDS[ni]] != null) setPH(PH_DEPART[IDS[ni]]);
     setGuide(nv);
   };
-  const curseurVisible = enExplore || (enGuide && idE !== 'bilan');
+  const curseurVisible = enExplore || (enGuide && !['formules', 'formules-ex', 'melange', 'bilan'].includes(idE));
 
   // ---------- scènes du parcours ----------
   const bloc = (...c) => <div className="ct-col">{c}</div>;
@@ -189,7 +189,7 @@ export function SimulationChargeTensioactifs() {
   };
   const changerMode = md => { if (md === 'defi' && !defi) nouveauDefi(typeDefi); setMode(md); };
   const choisirDefi = tp => { setTypeDefi(tp); nouveauDefi(tp); };
-  const proche = (rep, vrai, tol = 0.05) => { const x = lireNombre(rep); return isFinite(x) && Math.abs(x - vrai) <= tol * Math.abs(vrai); };
+  const proche = (rep, vrai, tol = 0.05) => accepte(lireNombre(rep), rep, vrai, tol);
   const verifier = () => {
     let ok;
     if (defi.type === 'famille') { ok = defi.rep === defi.famille; noterF(ok); }
@@ -250,6 +250,7 @@ export function SimulationChargeTensioactifs() {
         {defi.ok ? '✓ Correct. ' : '✗ Pas tout à fait. '}
         {defi.type === 'famille' && `Réponse : ${defi.famille}. ${expliqueFamille(defi.e)}`}
         {defi.type === 'formule' && `Réponse : ${defi.famille}. ${corrigeFormule(defi)}`}
+        {!defi.ok && (defi.type === 'fraction' || defi.type === 'iso') && <div style={{ fontWeight: 400, marginBottom: 4 }}>{defi.type === 'fraction' ? diagnostiquer(defi.rep, defi.pct, { tol: 0.05, pieges: [[defi.pct / 100, 'Vous avez donné la fraction ; la question demande un pourcentage : multipliez par 100.', 0.05], [100 - defi.pct, 'C’est la part de la forme non ionisée : la question demande la part ionisée.', 0.03]] }) : diagnostiquer(defi.rep, defi.vrai, { tol: 0.05, pieges: [[defi.pKaAcide, 'C’est un seul des deux pKa : le point isoélectrique est leur moyenne.', 0.02], [defi.pKaBase, 'C’est un seul des deux pKa : le point isoélectrique est leur moyenne.', 0.02]] })}</div>}
         {defi.type === 'fraction' && <>pK<sub>a</sub> − pH = {fr(defi.pKa - defi.pH, 1)}, donc <FormuleEnLigne><msup><mn>10</mn><mrow><mo>{fr(defi.pKa - defi.pH, 1)}</mo></mrow></msup></FormuleEnLigne> = {sig2(10 ** (defi.pKa - defi.pH))} ; <FormuleEnLigne><mi>α</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>{sig2(10 ** (defi.pKa - defi.pH))}</mn></mrow></mfrac></FormuleEnLigne> = {fr(defi.vrai, 3)}, soit {sig2(defi.pct)} %.</>}
         {defi.type === 'iso' && <><FormuleEnLigne><mfrac><mrow><mn>{fr(defi.pKaAcide, 1)}</mn><mo>+</mo><mn>{fr(defi.pKaBase, 1)}</mn></mrow><mn>2</mn></mfrac></FormuleEnLigne> = {fr(defi.vrai, 2)}, soit pH ≈ {sig2(defi.vrai)}.</>}
       </div>}

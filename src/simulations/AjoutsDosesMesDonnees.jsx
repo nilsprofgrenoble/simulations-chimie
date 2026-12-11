@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { KIT, styleBouton, styleBoite, useEtatPersistant, lireNombre } from "../commun";
+import { KIT, styleBouton, styleBoite, useEtatPersistant, lireNombre, accepte } from "../commun";
 import { estProf, useSession } from "../serveur";
 import { Pic } from "../Pictos";
 import * as M from "./ajoutsDosesModele";
@@ -75,7 +75,7 @@ export default function MesDonneesAjouts() {
   const crit = M.criteresAjouts(an);
   // résultats attendus (corrigé) : C₀ = 1/a (mg/L) ; masse de F⁻ dans la fiole = C₀ × Vfiole (mg) ; teneur = masse ÷ m (mg/kg)
   const C0 = an ? an.C0 : NaN, mF = C0 * Vfiole / 1000, ten = mF / (m / 1000);
-  const juste = (k, vrai) => { const x = num(d.rep[k]); return Number.isFinite(x) && Math.abs(x / vrai - 1) <= 0.02; };
+  const juste = (k, vrai) => accepte(num(d.rep[k]), d.rep[k], vrai, 0.02);
   const verifier = k => setVerif(v => ({ ...v, [k]: juste(k, { C0, mF, ten }[k]) }));
 
   const txt = (x, bon) => (bon ? String(x).trim() : '');
@@ -176,7 +176,7 @@ export default function MesDonneesAjouts() {
     <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
       <Champ lab={lab} aria={typeof lab === 'string' ? lab : 'Concentration C0 de la fiole'} unite={unite} valeur={d.rep[k]} set={x => majRep(k, x)}/>
       <button onClick={() => verifier(k)} disabled={!d.rep[k]} style={styleBouton(true, '#15803d')}>Vérifier</button>
-      {verif[k] !== undefined && <span role="status" style={{ fontWeight: 700, color: verif[k] ? '#15803d' : '#dc2626', minHeight: 40, display: 'inline-flex', alignItems: 'center' }}>{verif[k] ? '✓ juste (à 2 % près)' : `✗ à revoir${aide ? ' : ' + aide : ''}`}</span>}
+      {verif[k] !== undefined && <span role="status" style={{ fontWeight: 700, color: verif[k] ? '#15803d' : '#dc2626', minHeight: 40, display: 'inline-flex', alignItems: 'center' }}>{verif[k] ? '✓ juste' : `✗ à revoir${aide ? ' : ' + aide : ''}`}</span>}
     </div>);
   const etape6 = an && (
     <Etape n="6" titre="À vous : finir l’analyse et conclure" aide="Le site ne donne pas ces résultats : calculez-les à partir de la pente a et de vos réglages, puis vérifiez chaque valeur.">

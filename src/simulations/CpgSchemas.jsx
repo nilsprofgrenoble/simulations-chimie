@@ -27,10 +27,10 @@ export const FPolarite = () => (
   <Svg h={216} aria="Effet de la polarité de la colonne : sur colonne apolaire, un alcool sort avant un hydrocarbure plus lourd, l'ordre suit la volatilité ; sur colonne polaire, l'alcool est retenu par liaisons hydrogène et sort après l'hydrocarbure">
     <T x={14} y={18} w={800}>colonne apolaire</T>
     <Lg x1={14} y1={80} x2={290} y2={80} c={GRIS} w={1.4}/><Pic cx={90} y0={80} h={46} l={9} c={ORANGE}/><Pic cx={190} y0={80} h={46} l={9} c={BLEU}/>
-    <T x={90} y={98} a="middle" c={ORANGE} w={700}>alcool</T><T x={190} y={98} a="middle" c={BLEU} w={700}>hydrocarbure</T>
+    <T x={90} y={98} a="middle" c={ORANGE} w={700}>alcool</T><T x={190} y={98} a="middle" c={BLEU} w={700}>hydrocarbure plus lourd</T>
     <T x={14} y={128} w={800}>colonne polaire</T>
     <Lg x1={14} y1={190} x2={290} y2={190} c={GRIS} w={1.4}/><Pic cx={80} y0={190} h={46} l={9} c={BLEU}/><Pic cx={214} y0={190} h={46} l={9} c={ORANGE}/>
-    <T x={80} y={206} a="middle" c={BLEU} w={700}>hydrocarbure</T><T x={214} y={206} a="middle" c={ORANGE} w={700}>alcool</T>
+    <T x={80} y={206} a="middle" c={BLEU} w={700}>hydrocarbure plus lourd</T><T x={214} y={206} a="middle" c={ORANGE} w={700}>alcool</T>
     <Fleche x1={110} y1={168} x2={186} y2={168} c={ORANGE} w={2}/>
   </Svg>);
 

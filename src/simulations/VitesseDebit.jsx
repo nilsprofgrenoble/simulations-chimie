@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Frac, Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, avecIndices, indicesProfond, lireNombre, proche } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, avecIndices, indicesProfond, lireNombre, proche , accepte, diagnostiquer, VoirCorrection} from "../commun";
 import { FLUIDES, rhoDe, facteurConv, sig, sciTxt, nf, Un, Chaine, ConvPrefixe, RhoLigne, AlerteRho } from "./DebitsFluides";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
@@ -271,7 +271,7 @@ export function SimulationVitesseDebit({ naviguer }) {
         expl: <>S₁ = {avecIndices('frac(π × 0,040²|4)')} ≈ 1,26 × 10⁻³ m².</> } },
     { id: 'qsi', titre: 'Le débit en m³·s⁻¹', focus: [],
       retenirTitre: 'La section d’un tuyau',
-      retenir: <><FSectionTuyau/>{puces(<>La section est l’aire de la coupe du tuyau, perpendiculaire à l’écoulement : ici un disque, S = π·D² ÷ 4.</>, <>On convertit tout en SI avec les puissances de 10 : 40 mm = 40 × 10⁻³ m ; 1 L = 10⁻³ m³ ; Q<sub>v</sub> en <strong>m³·s⁻¹</strong>, S en <strong>m²</strong>.</>)}</>,
+      retenir: <><FSectionTuyau/>{puces(<>La section est l’aire de la coupe du tuyau, perpendiculaire à l’écoulement : ici un disque, S = {avecIndices('π frac(D²|4)')}.</>, <>On convertit tout en SI avec les puissances de 10 : 40 mm = 40 × 10⁻³ m ; 1 L = 10⁻³ m³ ; Q<sub>v</sub> en <strong>m³·s⁻¹</strong>, S en <strong>m²</strong>.</>)}</>,
       texte: <>Pour que v sorte en m·s⁻¹, il faut aussi Q<sub>v</sub> en <strong>m³·s⁻¹</strong>. On part de Q<sub>v</sub> = 0,50 L·s⁻¹. Convertissez-le.</>,
       tache: { type: 'num', q: 'Q_v en m³·s⁻¹', unite: 'm³·s⁻¹', vrai: G.qsi, tol: 0.01, affiche: x => sciTxt(x, 2),
         indice: '1 L = 10⁻³ m³ (soit 1 m³ = 10³ L). Le litre est au numérateur de Q_v : on multiplie par une fraction qui a des L au dénominateur, pour qu’ils se simplifient.',
@@ -388,10 +388,10 @@ export function SimulationVitesseDebit({ naviguer }) {
     const d0 = FLUIDES[defi.fl].d, r0 = rhoDe(d0), qs = qSI(defi.q, defi.u);
     const sA = surface(defi.a), sB = surface(defi.b), vA = qs / sA, vB = qs / sB;
     const Q = [
-      { id: 'q1', q: <>Section S<sub>1</sub> du tuyau 1 (D<sub>1</sub> = {defi.a} mm), en <strong>m²</strong></>, unite: 'm²', vrai: sA, tol: 0.04, aff: sciTxt(sA, 2), indice: 'S = π frac(D²|4), avec D en mètres (1 mm = 10⁻³ m). Calculez D² avant de multiplier par π et de diviser par 4.', ch: chS(defi.a), nom: 'S_1', litt: litS(1), sci: true, nsf: 3 },
-      { id: 'q2', q: <>Vitesse v<sub>1</sub> du fluide dans le tuyau 1, en <strong>m·s⁻¹</strong></>, unite: 'm·s⁻¹', vrai: vA, tol: 0.06, aff: sig(vA, 2), indice: 'Q_v = v × S, donc v = frac(Q_v|S). Convertissez d’abord Q_v en m³·s⁻¹ : 1 L = 10⁻³ m³ ; 1 min = 60 s ; 1 h = 3 600 s.', ch: chV(qs, sA), nom: 'v_1', litt: 'Q_v × 1/S_1', sci: false, nsf: 2 },
-      { id: 'q3', q: <>Vitesse v<sub>2</sub> du fluide dans le tuyau 2 (D<sub>2</sub> = {defi.b} mm), en <strong>m·s⁻¹</strong></>, unite: 'm·s⁻¹', vrai: vB, tol: 0.06, aff: sig(vB, 2), indice: 'Même débit Q_v dans les deux tuyaux : v₂ = frac(Q_v|S₂), avec S₂ = π frac(D₂²|4) (D₂ en m).', ch: chV(qs, sB), nom: 'v_2', litt: 'Q_v × 1/S_2', sci: false, nsf: 2 },
-      { id: 'q4', q: <>Masse volumique ρ du fluide (en SI)</>, unite: 'kg·m⁻³', vrai: r0, tol: 0.002, aff: nf(r0), indice: 'ρ = d × ρ_eau, avec ρ_eau = 1 000 kg·m⁻³ : la densité d n’a pas d’unité.', ch: null },
+      { id: 'q1', q: <>Section S<sub>1</sub> du tuyau 1 (D<sub>1</sub> = {defi.a} mm), en <strong>m²</strong></>, unite: 'm²', vrai: sA, tol: 0.04, aff: sciTxt(sA, 2), pieges: [[sA * 1e6, 'Vous avez laissé D en mm : convertissez D en mètres (1 mm = 10⁻³ m) avant le calcul.'], [sA * 4, 'Vous avez oublié de diviser par 4 : S = π D²/4 (ou π r² avec le rayon).']], indice: 'S = π frac(D²|4), avec D en mètres (1 mm = 10⁻³ m). Calculez D² avant de multiplier par π et de diviser par 4.', ch: chS(defi.a), nom: 'S_1', litt: litS(1), sci: true, nsf: 3 },
+      { id: 'q2', q: <>Vitesse v<sub>1</sub> du fluide dans le tuyau 1, en <strong>m·s⁻¹</strong></>, unite: 'm·s⁻¹', vrai: vA, tol: 0.07, aff: sig(vA, 2), indice: 'Q_v = v × S, donc v = frac(Q_v|S). Convertissez d’abord Q_v en m³·s⁻¹ : 1 L = 10⁻³ m³ ; 1 min = 60 s ; 1 h = 3 600 s.', ch: chV(qs, sA), nom: 'v_1', litt: 'Q_v × 1/S_1', sci: false, nsf: 2 },
+      { id: 'q3', q: <>Vitesse v<sub>2</sub> du fluide dans le tuyau 2 (D<sub>2</sub> = {defi.b} mm), en <strong>m·s⁻¹</strong></>, unite: 'm·s⁻¹', vrai: vB, tol: 0.07, aff: sig(vB, 2), indice: 'Même débit Q_v dans les deux tuyaux : v₂ = frac(Q_v|S₂), avec S₂ = π frac(D₂²|4) (D₂ en m).', ch: chV(qs, sB), nom: 'v_2', litt: 'Q_v × 1/S_2', sci: false, nsf: 2 },
+      { id: 'q4', q: <>Masse volumique ρ du fluide (en SI)</>, unite: 'kg·m⁻³', vrai: r0, tol: 0.03, aff: nf(r0), indice: 'ρ = d × ρ_eau, avec ρ_eau = 1 000 kg·m⁻³ : la densité d n’a pas d’unité.', ch: null },
       { id: 'q5', q: <>Débit massique Q<sub>m</sub>, en <strong>kg·s⁻¹</strong></>, unite: 'kg·s⁻¹', vrai: r0 * qs, tol: 0.06, aff: sig(r0 * qs, 2), indice: 'Q_m = ρ × Q_v, avec ρ en kg·m⁻³ (question 4) et Q_v en m³·s⁻¹ : les m³ se simplifient.', ch: chQm(r0, qs), nom: 'Q_m', litt: 'ρ × Q_v', sci: false, nsf: 2 },
     ];
     return (
@@ -403,7 +403,7 @@ export function SimulationVitesseDebit({ naviguer }) {
         </div>
         <AlerteRho/>
         {Q.map((qu, k) => {
-          const rep = defi.reps[qu.id] || '', ok = proche(lireNombre(rep), qu.vrai, qu.tol);
+          const rep = defi.reps[qu.id] || '', ok = accepte(lireNombre(rep), rep, qu.vrai, qu.tol);
           return (
             <div key={qu.id} style={{ borderLeft: `3px solid ${defi.verifie ? (ok ? '#16a34a' : '#dc2626') : KIT.bord}`, paddingLeft: 8 }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{k + 1}. <span>{indicesProfond(qu.q)}</span></div>
@@ -413,7 +413,7 @@ export function SimulationVitesseDebit({ naviguer }) {
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{qu.unite}</span>
                 {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
-              {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {qu.aff} {qu.unite}</div>}
+              {defi.verifie && !ok && <><div style={{ fontSize: 13, color: '#b91c1c', marginTop: 3 }}>{avecIndices(diagnostiquer(rep, qu.vrai, { pieges: qu.pieges || [], tol: qu.tol }))}</div><VoirCorrection>Réponse attendue : {qu.aff} {qu.unite}. {avecIndices(qu.indice)}</VoirCorrection></>}
               {!ok && qu.indice && <IndiceDefi key={`${qu.id}-${defi.a}-${defi.b}-${defi.q}-${defi.u}-${defi.fl}`}>{avecIndices(qu.indice)}</IndiceDefi>}
               {defi.corr && qu.ch && <div style={{ marginTop: 6 }}><Chaine nom={qu.nom} litt={qu.litt} facteurs={qu.ch} nsf={qu.nsf} sci={qu.sci}/></div>}
               {defi.corr && !qu.ch && <div style={{ marginTop: 6 }}><RhoLigne d={d0}/></div>}
@@ -422,7 +422,7 @@ export function SimulationVitesseDebit({ naviguer }) {
           );
         })}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button onClick={() => { noterDefi(Q.every(qu => proche(lireNombre(defi.reps[qu.id] || ''), qu.vrai, qu.tol))); setDefi(df => ({ ...df, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
+          <button onClick={() => { noterDefi(Q.every(qu => accepte(lireNombre(defi.reps[qu.id] || ''), defi.reps[qu.id] || '', qu.vrai, qu.tol))); setDefi(df => ({ ...df, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
           {defi.verifie && <button onClick={() => setDefi(df => ({ ...df, corr: !df.corr }))} style={styleBouton(defi.corr, '#7e22ce')}>{defi.corr ? 'Masquer' : 'Voir'} les calculs avec les unités</button>}
           <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
         </div>

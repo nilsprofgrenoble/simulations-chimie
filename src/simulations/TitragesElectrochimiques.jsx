@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef, useMemo } from "react";
-import { TabBtn, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, ORANGE_GUIDE, avecIndices, fmt, lireNombre, proche, IndiceDefi, OngletExercices } from "../commun";
+import { TabBtn, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, ORANGE_GUIDE, avecIndices, fmt, lireNombre, proche, accepte, diagnostiquer, VoirCorrection, IndiceDefi, OngletExercices } from "../commun";
 import { Pic } from "../Pictos";
 import { FicheCourbeIE, FicheNernst, FicheSaut, FicheCourantImpose, FicheBiamperometrie, FicheCoupleLent, FicheChoixMethode } from "./TitragesElectrochimiquesFiches";
 
@@ -9,7 +9,7 @@ declarerDefis(SIM_ID, [['principal', 'Lire les courbes et choisir la méthode']]
 
 export function SchemaElectro({ mode, x, deltaEmV = 100, lentMsg = null, dyn = null }) {
   // Le modèle est maintenant continu : seuls l'instant exact de l'équivalence et l'absence de Fe³⁺ restent « mal définis »
-  const undef = x <= 0.001 || Math.abs(x - 1) <= 0.001;
+  const undef = x <= 0.001, aEq = Math.abs(x - 1) <= 0.001;
   const apresEq = x > 1.001;
   const fx = v => v.toFixed(Math.abs(v - 1) < 0.01 ? 4 : 2);
 
@@ -21,6 +21,7 @@ export function SchemaElectro({ mode, x, deltaEmV = 100, lentMsg = null, dyn = n
 
   const labelPotentiel = () => {
     if (undef) return { ligne1: "⚠ Potentiel E mal défini !", ligne2: "" };
+    if (aEq) return { ligne1: "À l’équivalence : E = (E°′(Fe) + E°′(Ce))/2", ligne2: `E = ${nernstFer()} V/ESH` };
     if (!apresEq) return {
       ligne1: "E°(Fe³⁺/Fe²⁺) + 0,06·log([Fe³⁺]/[Fe²⁺])",
       ligne2: `E = ${nernstFer()} V/ESH`
@@ -219,8 +220,8 @@ export function SchemaElectro({ mode, x, deltaEmV = 100, lentMsg = null, dyn = n
         <polygon points="56,82 64,82 60,92" fill="#c0392b"/>
         {/* Courant fil horizontal gauche */}
         <polygon points="98,32 98,40 88,36" fill="#c0392b"/>
-        {/* Courant fil horizontal droite — INVERSÉ (va vers la droite) */}
-        <polygon points="222,32 222,40 232,36" fill="#1a6eb5"/>
+        {/* Courant fil horizontal droite : il revient vers la borne − du générateur */}
+        <polygon points="232,32 232,40 222,36" fill="#1a6eb5"/>
 
         {/* ── Flèches électrons (verticales, pointillé, extérieur) ── */}
         {/* Gauche de EI1 : électrons montent */}
@@ -598,7 +599,7 @@ export function VueElectro({ plotlyReady, e, set, opts = {}, focus = [] }) {
             )}
           </div>
           {o.schema && (
-            <div style={{ flex: "0 0 420px", minWidth: 380, ...halo("schema") }}>
+            <div style={{ flex: "1 1 300px", maxWidth: 420, minWidth: 0, ...halo("schema") }}>
               <div style={{ ...cardStyle, height: "100%" }}>
                 <SchemaElectro mode={mode} x={x} deltaEmV={deltaEmV} lentMsg={lentMsg} dyn={dyn}/>
                 <div style={{ marginTop: 10, background: "white", border: "1px solid #cbd5e1", borderRadius: 8, padding: "8px 10px", fontSize: 14, color: "#0f172a", lineHeight: 1.5 }}>
@@ -808,7 +809,7 @@ function campagneLecture() {
 // ΔE valides : courant notable avant et après l'équivalence, nul à l'équivalence
 const SCENARIOS = {
   aucun: { eta: 0.25, cand: [10, 100, 800, 1200] },
-  fe2: { lent: "fe", eta: 0.2, cand: [100, 300, 500, 800] },
+  fe2: { lent: "fe", eta: 0.2, cand: [100, 200, 500, 800] },
   fe3: { lent: "fe", eta: 0.3, cand: [100, 300, 600, 1000] },
 };
 export function deltaValide(sc, dMV) {
@@ -836,10 +837,10 @@ function DefiElectro({ plotlyReady }) {
     Q = [
       { id: "pos", q: "À quel stade du titrage correspond cette courbe ?", choix: ["Avant l’équivalence", "À l’équivalence", "Après l’équivalence"], vrai: apres ? 2 : 0 },
       apres
-        ? { id: "r", q: "Rapport de la hauteur de la vague du Ce⁴⁺ (réduction, vers 1,44 V) à celle de la vague du Ce³⁺ (oxydation)", vrai: r, tol: 0.1, aff: fmt(r, 2) }
-        : { id: "r", q: "Rapport de la hauteur du palier de Fe³⁺ (réduction) à celle du palier de Fe²⁺ (oxydation)", vrai: r, tol: 0.1, aff: fmt(r, 2) },
-      { id: "x", q: "Avancement x du titrage", vrai: x, tol: 0.06, aff: fmt(x, 2) },
-      { id: "V", q: "Volume de solution de Ce⁴⁺ versé", vrai: V, tol: 0.07, aff: fmt(V, 1), u: "mL" },
+        ? { id: "r", q: "Rapport de la hauteur de la marche du Ce⁴⁺ (réduction, vers 1,44 V, en plus du palier de Fe³⁺) à celle de la vague du Ce³⁺ (oxydation)", vrai: r, tol: 0.15, aff: fmt(r, 2), pieges: [[r + 1, 'Vous avez lu le palier total : retirez la hauteur du palier de Fe³⁺ pour n’avoir que la marche du Ce⁴⁺.']], corr: `r = hauteur de la marche du Ce⁴⁺ / hauteur de la vague du Ce³⁺ = ${fmt(r, 2)}.` }
+        : { id: "r", q: "Rapport de la hauteur du palier de Fe³⁺ (réduction) à celle du palier de Fe²⁺ (oxydation)", vrai: r, tol: 0.15, aff: fmt(r, 2), corr: `r = hauteur du palier de Fe³⁺ / hauteur du palier de Fe²⁺ = ${fmt(r, 2)}.` },
+      { id: "x", q: "Avancement x du titrage", vrai: x, tol: 0.1, aff: fmt(x, 2), corr: apres ? `Après l’équivalence : x = 1 + r = ${fmt(x, 2)}.` : `Avant l’équivalence : [Fe³⁺]/[Fe²⁺] = r, donc x = r/(1 + r) = ${fmt(x, 2)}.` },
+      { id: "V", q: "Volume de solution de Ce⁴⁺ versé", vrai: V, tol: 0.1, aff: fmt(V, 1), u: "mL", corr: `V_éq = C(Fe) × V(Fe)/C(Ce) = ${fmt(CFe, 2)} × ${VFe}/${fmt(CCe, 2)} = ${fmt(Veq, 1)} mL ; V = x × V_éq = ${fmt(V, 1)} mL.` },
     ];
     vueOpts = { slider: false, reactions: false, modes: false, lent: false, suivi: false, schema: false, points: false };
     enonce = <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.55 }}>
@@ -849,20 +850,21 @@ function DefiElectro({ plotlyReady }) {
   } else {
     const sc = defi.sc;
     const [d1, d2, d3, d4] = sc.cand, bon = sc.cand.findIndex(d => deltaValide(sc, d));
-    const ordre = defi.ordre || (defi.ordre = melange([0, 1, 2, 3]));
+    const ordre = defi.ordre || (defi.ordre = melange([0, 1, 2, 3])), ordreW = defi.ordreW || (defi.ordreW = melange([0, 1, 2]));
+    const CHOIX_W = ["Le courant ne s’annulerait plus à l’équivalence", "Le courant limite de diffusion diminuerait fortement", "Le solvant serait toujours réduit sur la cathode"];
     Q = [
       { id: "pot", q: "La potentiométrie à courant nul permet-elle de suivre ce titrage de façon fiable ?", choix: ["Oui", "Non, le potentiel est mal défini (couple lent)"], vrai: sc.lent ? 1 : 0 },
       { id: "delta", q: "En biampérométrie, quelle tension ΔE imposée convient (courant notable avant et après l’équivalence, nul à l’équivalence) ?", choix: ordre.map(i => `${sc.cand[i]} mV`), vrai: ordre.indexOf(bon) },
-      { id: "why", q: "Pourquoi ne faut-il pas choisir une tension beaucoup plus grande ?", choix: ["Le courant ne s’annulerait plus à l’équivalence : la tension suffirait à oxyder Ce³⁺ et réduire Fe³⁺", "Le courant limite de diffusion diminuerait", "Le solvant serait toujours réduit"], vrai: 0 },
+      { id: "why", q: "Pourquoi ne faut-il pas choisir une tension beaucoup plus grande ?", choix: ordreW.map(i => CHOIX_W[i]), vrai: ordreW.indexOf(0) },
     ];
-    vueOpts = { slider: true, reactions: true, modes: true, delta: true, lent: true, lentChoix: [], etaSlider: false, suivi: true, schema: false, points: true };
+    vueOpts = { slider: true, reactions: true, modes: true, delta: true, lent: false, lentChoix: [], etaSlider: false, suivi: true, schema: false, points: true };
     enonce = <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.55 }}>
       On souhaite suivre le titrage de Fe²⁺ par Ce⁴⁺ avec des électrodes de platine {sc.lent ? <>dans une situation <strong>imaginaire</strong> où le couple Fe³⁺/Fe²⁺ serait <strong>lent</strong> (surtension d’environ {Math.round(sc.eta * 1000)} mV)</> : <>dans le cas où les deux couples sont <strong>rapides</strong></>}.
       Utilisez la simulation (curseur de x, mode de titrage, ΔE) pour choisir la méthode et la tension imposée.
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Dans cette situation, le caractère rapide ou lent du couple est une donnée.</div>
     </div>;
   }
-  const juste = q => q.choix ? defi.choix[q.id] === q.vrai : proche(lireNombre(defi.reps[q.id] || ""), q.vrai, q.tol);
+  const juste = q => q.choix ? defi.choix[q.id] === q.vrai : accepte(lireNombre(defi.reps[q.id] || ""), defi.reps[q.id] || "", q.vrai, q.tol);
   return (
     <div className="el-l1"><SuiviDefi cle={`${SIM_ID}:defi.principal`} etat={suiviDefi} />
       <div style={{ display: "flex", flexDirection: "column", gap: 10, minWidth: 0 }}>
@@ -895,7 +897,8 @@ function DefiElectro({ plotlyReady }) {
                   {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
                 </div>
               )}
-              {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.choix ? q.choix[q.vrai] : `${q.aff} ${q.u || ""}`}</div>}
+              {defi.verifie && !ok && (q.choix ? <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.choix[q.vrai]}</div>
+                : <><div style={{ fontSize: 13, color: "#b91c1c", marginTop: 3 }}>{diagnostiquer(defi.reps[q.id], q.vrai, { tol: q.tol, pieges: q.pieges || [] })}</div><VoirCorrection>{avecIndices(q.corr || "")} Réponse attendue : {q.aff} {q.u || ""}.</VoirCorrection></>)}
             </div>
           );
         })}

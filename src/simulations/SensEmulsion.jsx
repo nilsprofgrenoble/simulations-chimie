@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, FormuleEnLigne, accepte, diagnostiquer, VoirCorrection } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./sensEmulsionModele";
 import { QCM } from "./sensEmulsionQcm";
@@ -38,7 +38,7 @@ function expliqueSens(d) {
   else L.push('Colorants : sans microscope, on ne peut pas lire la coloration (les gouttes sont trop petites) : ce test ne permet pas de conclure.');
   const v = M.verdictConductivite(d.sigma);
   L.push(v === 'H/E' ? `Conductimétrie : ${lectureConduct(d.sigma)} est une valeur forte : phase aqueuse continue (H/E).`
-    : v === 'E/H' ? `Conductimétrie : ${lectureConduct(d.sigma)} est inférieure à 1 µS/cm : l’huile isolante est continue (E/H).`
+    : v === 'E/H' ? `Conductimétrie : la valeur affichée (${lectureConduct(d.sigma)}) est inférieure à 1 µS/cm : l’huile isolante est continue (E/H).`
     : `Conductimétrie : ${lectureConduct(d.sigma)} est faible, mais une phase aqueuse sans sel conduit aussi très peu : on ne peut pas conclure.`);
   return L.join(' ');
 }
@@ -130,7 +130,7 @@ export function SimulationSensEmulsion() {
     { id: 'ep-micro', titre: 'Pourquoi ? Regardez les gouttes', focus: ['scene'],
       texte: <>Voici la même mayonnaise, avec 150 mL d’huile dans 240 mL : les gouttes sont plus nombreuses dans le même volume. La bille tombe plus lentement que dans la préparation de départ.</>,
       tache: { type: 'qcm', q: 'Quand on ajoute de la phase dispersée, que se passe-t-il au niveau des gouttes ?', ...QCM.epMicro,
-        expl: 'Les gouttes se rapprochent et se serrent : il reste peu de phase continue entre elles, elle circule mal et l’émulsion s’écoule difficilement. La viscosité augmente de plus en plus vite quand la fraction approche 70 %.', indice: 'Comparez l’espace entre les gouttes à 55 % et à 62 % d’huile.' } },
+        expl: 'Les gouttes se rapprochent et se serrent : il reste peu de phase continue entre elles, elle circule mal et l’émulsion s’écoule difficilement. La viscosité augmente de plus en plus vite quand la fraction approche 70 %.', indice: 'Comparez avec la préparation de départ (55 % d’huile, étape précédente) : à 63 %, les gouttes sont-elles plus ou moins serrées ?' } },
     { id: 'ep-EH', titre: 'Une crème E/H trop fluide', focus: ['scene', 'boutons'],
       retenirTitre: 'À retenir : phase dispersée et viscosité', retenir: <>
         <SvgCarteMicro/>
@@ -138,7 +138,7 @@ export function SimulationSensEmulsion() {
           <li>L’émulsion est d’autant plus <strong>épaisse</strong> que la fraction de phase dispersée est <strong>grande</strong> : les gouttes se serrent et la phase continue ne circule presque plus entre elles.</li>
           <li>Au-delà de 74 % (empilement compact de sphères identiques), les gouttes doivent se déformer : l’émulsion est très épaisse, mais fragile.</li>
         </ul></>,
-      texte: <>Une crème cosmétique est une émulsion <strong>E/H</strong> : 200 mL dont <strong>60 mL d’eau</strong> (phase dispersée) dans de l’huile. Elle est trop fluide. Vous pouvez essayer les deux ajouts avec les boutons.</>,
+      texte: <>Une crème cosmétique est une émulsion <strong>E/H</strong> : 200 mL dont <strong>60 mL d’eau</strong> (phase dispersée) dans de l’huile (viscosité affichée dans « Données »). Pour un pot de crème, on la veut nettement plus épaisse. Vous pouvez essayer les deux ajouts avec les boutons.</>,
       tache: { type: 'qcm', q: 'Pour épaissir cette crème E/H, il faut ajouter…', ...QCM.epEH,
         expl: 'De l’eau, qui est ici la phase dispersée : elle serre les gouttes d’eau. Même règle que pour la mayonnaise, avec les phases inversées : on épaissit en ajoutant la phase dispersée, et ce n’est ni toujours l’huile, ni toujours l’eau.', indice: 'Quelle est la phase dispersée d’une émulsion E/H ?' } },
     { id: 'ep-calcul', titre: 'Calculer la nouvelle fraction', focus: ['scene'],
@@ -198,7 +198,7 @@ export function SimulationSensEmulsion() {
   const verifier = () => {
     let ok;
     if (defi.kind === 'sens') { ok = defi.rep === defi.type; noterS(ok); }
-    else { const x = lireNombre(defi.rep); ok = defi.phaseRep === defi.phase && isFinite(x) && Math.abs(x - defi.x) <= 0.03 * defi.x; noterE(ok); }
+    else { const x = lireNombre(defi.rep); ok = defi.phaseRep === defi.phase && accepte(x, defi.rep, defi.x, 0.03); noterE(ok); }
     setDefi(d => ({ ...d, verifie: true, ok }));
   };
   const selectStyle = { width: '100%', minHeight: 42, padding: '6px 8px', borderRadius: 10, border: `1.5px solid ${KIT.bord}`, fontSize: 15, background: 'white', color: KIT.txt };
@@ -235,7 +235,7 @@ export function SimulationSensEmulsion() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '8px 0', fontSize: 14 }}><span>Volume à ajouter :</span>
           <input value={defi.rep} aria-label="Volume à ajouter en millilitres" inputMode="decimal" onKeyDown={ev => ev.key === 'Enter' && document.getElementById('se-verif')?.click()} onChange={ev => setDefi(d => ({ ...d, rep: ev.target.value, verifie: false }))}
             style={{ width: 110, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${KIT.bord}`, fontSize: 14 }}/><span>mL</span></div>
-        <IndiceDefi cache={false}>On ajoute la phase <strong>dispersée</strong>. Si x est le volume ajouté, la fraction devient <FormuleEnLigne><mi>φ</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi mathvariant="normal">d</mi></msub><mo>+</mo><mi>x</mi></mrow><mrow><mi>V</mi><mo>+</mo><mi>x</mi></mrow></mfrac></FormuleEnLigne>. Résolvez en x. Les deux volumes augmentent de x. Résultat à 3 % près.</IndiceDefi>
+        <IndiceDefi cache={false}>On ajoute la phase <strong>dispersée</strong>. Si x est le volume ajouté, la fraction devient <FormuleEnLigne><mi>φ</mi><mo>=</mo><mfrac><mrow><msub><mi>V</mi><mi mathvariant="normal">d</mi></msub><mo>+</mo><mi>x</mi></mrow><mrow><mi>V</mi><mo>+</mo><mi>x</mi></mrow></mfrac></FormuleEnLigne>. Résolvez en x. Les deux volumes augmentent de x.</IndiceDefi>
       </>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button id="se-verif" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
@@ -244,7 +244,7 @@ export function SimulationSensEmulsion() {
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
         {defi.ok ? '✓ Correct. ' : '✗ Pas tout à fait. '}
         {defi.kind === 'sens' && <>Réponse : {M.nomType(defi.type)}. {expliqueSens(defi)}</>}
-        {defi.kind === 'epaissir' && <>Il faut ajouter de {nomPhase(defi.phase)}, la phase dispersée d’une émulsion {defi.e.type}. <FormuleEnLigne><mfrac><mrow><mn>{fr(defi.e.Vd, 0)}</mn><mo>+</mo><mi>x</mi></mrow><mrow><mn>{fr(defi.e.V, 0)}</mn><mo>+</mo><mi>x</mi></mrow></mfrac><mo>=</mo><mn>{fr(defi.phiCible, 2)}</mn></FormuleEnLigne>, donc <FormuleEnLigne><mi>x</mi><mo>=</mo><mfrac><mrow><mn>{fr(defi.phiCible, 2)}</mn><mo>×</mo><mn>{fr(defi.e.V, 0)}</mn><mo>−</mo><mn>{fr(defi.e.Vd, 0)}</mn></mrow><mrow><mn>1</mn><mo>−</mo><mn>{fr(defi.phiCible, 2)}</mn></mrow></mfrac></FormuleEnLigne> ≈ {fr(defi.x, 1)} mL.</>}
+        {defi.kind === 'epaissir' && (defi.ok ? <span style={{ fontWeight: 400 }}>Il faut ajouter de {nomPhase(defi.phase)}, la phase dispersée d’une émulsion {defi.e.type}. <FormuleEnLigne><mfrac><mrow><mn>{fr(defi.e.Vd, 0)}</mn><mo>+</mo><mi>x</mi></mrow><mrow><mn>{fr(defi.e.V, 0)}</mn><mo>+</mo><mi>x</mi></mrow></mfrac><mo>=</mo><mn>{fr(defi.phiCible, 2)}</mn></FormuleEnLigne>, donc <FormuleEnLigne><mi>x</mi><mo>=</mo><mfrac><mrow><mn>{fr(defi.phiCible, 2)}</mn><mo>×</mo><mn>{fr(defi.e.V, 0)}</mn><mo>−</mo><mn>{fr(defi.e.Vd, 0)}</mn></mrow><mrow><mn>1</mn><mo>−</mo><mn>{fr(defi.phiCible, 2)}</mn></mrow></mfrac></FormuleEnLigne> ≈ {fr(defi.x, defi.x >= 10 ? 0 : 1)} mL.</span> : <span style={{ fontWeight: 400 }}>{defi.phaseRep !== defi.phase ? <>Phase : pour épaissir une émulsion {defi.e.type}, on ajoute la phase <strong>dispersée</strong> (celle des gouttes), pas la phase continue. </> : <>Phase juste. </>}{defi.phaseRep === defi.phase && !accepte(lireNombre(defi.rep), defi.rep, defi.x, 0.03) && <>Volume : {diagnostiquer(defi.rep, defi.x, { tol: 0.03, pieges: [[defi.phiCible * defi.e.V - defi.e.Vd, 'Vous avez oublié que le volume total augmente aussi de x : la fraction vaut (Vd + x)/(V + x).', 0.03]] })}</>}<VoirCorrection>Il faut ajouter de {nomPhase(defi.phase)}, la phase dispersée d’une émulsion {defi.e.type}. <FormuleEnLigne><mfrac><mrow><mn>{fr(defi.e.Vd, 0)}</mn><mo>+</mo><mi>x</mi></mrow><mrow><mn>{fr(defi.e.V, 0)}</mn><mo>+</mo><mi>x</mi></mrow></mfrac><mo>=</mo><mn>{fr(defi.phiCible, 2)}</mn></FormuleEnLigne>, donc <FormuleEnLigne><mi>x</mi><mo>=</mo><mfrac><mrow><mn>{fr(defi.phiCible, 2)}</mn><mo>×</mo><mn>{fr(defi.e.V, 0)}</mn><mo>−</mo><mn>{fr(defi.e.Vd, 0)}</mn></mrow><mrow><mn>1</mn><mo>−</mo><mn>{fr(defi.phiCible, 2)}</mn></mrow></mfrac></FormuleEnLigne> ≈ {fr(defi.x, defi.x >= 10 ? 0 : 1)} mL.</VoirCorrection></span>)}
       </div>}
     </div>);
 
@@ -261,7 +261,7 @@ export function SimulationSensEmulsion() {
       <li><strong>Test de dilution</strong> : goutte déposée sans agiter ; il suppose une crème pas trop épaisse ni gélifiée, et ne convient pas aux émulsions multiples (E/H/E) sans croiser avec un autre test.</li>
       <li><strong>Colorants</strong> : le rouge Soudan (liposoluble) colore l’huile, le bleu de méthylène (hydrosoluble) colore l’eau. Dans la réalité, ils se partagent un peu entre les phases et peuvent se fixer sur le tensioactif : la lecture se fait au microscope sur le fond coloré, et il vaut mieux croiser avec la dilution.</li>
       <li><strong>Conductimétrie</strong> : ordres de grandeur. Phase aqueuse déminéralisée avec un peu de tensioactif ≈ 6 µS/cm, plus 126 µS/cm par mmol/L de chlorure de sodium. Pour une H/E, on prend σ = σ<sub>eau</sub> · 2(1 − φ)/(2 + φ) (sphères isolantes dans un milieu conducteur). Une E/H est donnée à moins de 1 µS/cm ; une E/H très riche en eau peut conduire par des canaux d’eau reliés (non modélisé).</li>
-      <li><strong>Viscosité</strong> : η = η<sub>continue</sub> · (1 − φ/0,74)<sup>−1,85</sup> (modèle de Krieger–Dougherty, hors référentiel), avec 74 % pour l’empilement compact de sphères identiques, η<sub>continue</sub> = 5 mPa·s pour la phase aqueuse d’une sauce et 60 mPa·s pour l’huile. Valable pour des gouttes sphériques, sans floculation ni épaississant, jusqu’à φ ≈ 70 % ; il surestime souvent l’épaisseur des fortes fractions. Une vraie mayonnaise est un fluide à seuil, de viscosité variable avec la vitesse : les valeurs sont des ordres de grandeur. Le temps de chute de la bille est schématique (proportionnel à la viscosité).</li>
+      <li><strong>Viscosité</strong> : η = η<sub>continue</sub> · (1 − φ/0,74)<sup>−1,85</sup> (modèle de Krieger–Dougherty, hors référentiel), avec 74 % pour l’empilement compact de sphères identiques, η<sub>continue</sub> = 5 mPa·s pour la phase aqueuse d’une sauce et 60 mPa·s pour l’huile. Valable pour des gouttes sphériques, sans floculation ni épaississant, jusqu’à φ ≈ 70 % ; il surestime souvent l’épaisseur des fortes fractions. Une vraie mayonnaise est un fluide à seuil, de viscosité variable avec la vitesse : les valeurs sont des ordres de grandeur. Les gouttes réelles, de tailles variées et désordonnées, se bloquent plutôt vers 64 % ; la coupe est dessinée avec des gouttes toutes égales. Le temps de chute de la bille est schématique (il croît avec la viscosité).</li>
       <li><strong>Épaissir par la phase dispersée</strong> suppose assez de tensioactif pour couvrir les gouttes et un ajout progressif sous agitation. On peut aussi épaissir en gélifiant la phase continue ou en réduisant la taille des gouttes : ces leviers ne sont pas modélisés ici. Au-delà de 75 à 80 % de phase dispersée, l’émulsion devient instable (coalescence, inversion de phase : hors référentiel).</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={!!ouv.hypo} onBascule={() => bascule('hypo')}>{hypotheses}</Section></div>);

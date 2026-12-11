@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect } from "react";
 import { Frac, Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, avecIndices, indicesProfond, fmt, lireNombre, proche } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, avecIndices, indicesProfond, fmt, lireNombre, proche, accepte, diagnostiquer, VoirCorrection} from "../commun";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
 import { FMesure, FDebit, FFractions, FConvDebit, FBilanDebit, FDensite, FUnitesRho, FDeuxVoies, FProportion, FMemeVolume, FHypoDebit } from "./DebitsSchemas";
@@ -397,7 +397,7 @@ export function SimulationDebits({ naviguer }) {
       tache: { type: 'qcm', indice: 'Un débit est une quantité par unité de temps : la masse est au numérateur, la durée au dénominateur.', q: 'Quelle relation donne Q_m à partir de m et Δt ?', options: ['Q_m = m / Δt', 'Q_m = m × Δt', 'Q_m = Δt / m'], bonne: 0,
         expl: 'Q_m = frac(m|Δt) : plus la masse recueillie est grande pour une même durée, plus le débit est grand. Son unité est une masse divisée par une durée : kg·s⁻¹, kg·h⁻¹…' } },
     { id: 'methode', titre: 'Écrire les unités dans le calcul', focus: [],
-      retenirTitre: 'Un débit : quantité ÷ durée',
+      retenirTitre: 'Un débit : quantité par unité de durée',
       retenir: <><FDebit/>{FQm}{FQv}{puces(<>Un débit dit « combien de fluide passe en <strong>une unité de temps</strong> » : le temps est au dénominateur.</>, <>Débit massique Q<sub>m</sub> en kg·s⁻¹, kg·h⁻¹, t·h⁻¹ ; débit volumique Q<sub>v</sub> en m³·s⁻¹, m³·h⁻¹, L·s⁻¹.</>, <>Ne pas confondre avec la <strong>vitesse</strong> du fluide dans le tuyau (en m·s⁻¹).</>)}</>,
       texte: <>
         <p style={{ margin: '0 0 8px' }}>Pour ne plus se tromper dans les conversions, on écrit les <strong>unités</strong> dans le calcul, comme des nombres. Elles se multiplient, se divisent et se <strong>simplifient</strong>.</p>
@@ -464,7 +464,7 @@ export function SimulationDebits({ naviguer }) {
       retenirTitre: 'Densité et masse volumique',
       retenir: <><FDensite/>{FDens}{puces(<>La masse volumique ρ se mesure en <strong>kg·m⁻³</strong> ; la densité d <strong>n’a pas d’unité</strong>.</>, <>d &gt; 1 : le fluide coule dans l’eau ; d &lt; 1 : il flotte dessus.</>)}</>,
       texte: <>Le <strong>débit volumique Q_v</strong> est le volume de fluide qui s’écoule par unité de temps (en m³·s⁻¹, L·s⁻¹, m³·h⁻¹…). Pour trouver la relation avec Q_m, <strong>regardez les unités</strong> : Q_m en kg·s⁻¹, Q_v en m³·s⁻¹, ρ en kg·m⁻³.</>,
-      tache: { type: 'qcm', indice: 'Écrivez les unités de chaque relation : kg·m⁻³ × m³·s⁻¹ donne-t-il bien des kg·s⁻¹ ?', q: 'Quelle relation est cohérente avec ces unités ?', options: ['Débit massique et masse volumique', 'Q_m = Q_v / ρ', 'Q_v = ρ × Q_m'], bonne: 0,
+      tache: { type: 'qcm', indice: 'Écrivez les unités de chaque relation : kg·m⁻³ × m³·s⁻¹ donne-t-il bien des kg·s⁻¹ ?', q: 'Quelle relation est cohérente avec ces unités ?', options: ['Q_m = Q_v / ρ', 'Q_m = ρ × Q_v', 'Q_v = ρ × Q_m'], bonne: 1,
         expl: 'kg·m⁻³ × m³·s⁻¹ = kg·s⁻¹ : les m³ se simplifient et il reste bien des kg·s⁻¹. Les deux autres relations donnent des unités qui ne correspondent pas à celles du premier membre.' } },
     { id: 'qvH', titre: 'Calculer Q_v en m³·h⁻¹', focus: [],
       retenirTitre: 'Débit massique et masse volumique',
@@ -490,7 +490,7 @@ export function SimulationDebits({ naviguer }) {
     { id: 'voie', titre: 'Une autre voie : mesurer le volume', focus: ['manip'],
       texte: <>On peut aussi calculer le <strong>volume V</strong> de vin recueilli. Rappel : Q_m = ρ × Q_v (débit massique = masse volumique × débit volumique) ; de même, la masse et le volume sont liés par m = ρ × V. Calculez V en <strong>litres</strong> à partir de m = 35,6760 kg et ρ = 991 kg·m⁻³.</>,
       tache: { type: 'num', indice: 'De m = ρ × V on tire V = frac(m|ρ). Le résultat sort en m³ (kg divisés par des kg·m⁻³) : convertissez-le ensuite en litres (1 m³ = 1 000 L).', q: 'Volume V de vin', unite: 'L', vrai: G_V_L, tol: 0.01, cs: 3, affiche: x => sig(x),
-        aide: 'Isolez V dans m = ρ × V : on obtient des m³ (kg ÷ kg·m⁻³), puis on convertit en L.',
+        aide: 'Isolez V dans m = ρ × V : on obtient des m³ (kg divisés par des kg·m⁻³), puis on convertit en L.',
         calcul: () => ['m = ρ × V, donc V = frac(m|ρ) (fluide incompressible).', `V = frac(${fmt(G_M, 4)} kg|${fmt(G_RHO, 0)} kg·m⁻³) = ${sig(G_M / G_RHO)} m³.`,
           `Conversion : ${sig(G_M / G_RHO)} m³ × 1 000 = ${sig(G_V_L)} L.`],
         pieges: [[G_M * G_RHO, 'Vous avez multiplié par ρ : m = ρ × V donc V = frac(m|ρ).'], [G_M / G_RHO, 'C’est un résultat en m³. Pour l’avoir en litres, multipliez par 1 000.']],
@@ -570,7 +570,7 @@ export function SimulationDebits({ naviguer }) {
     const Q = [
       { id: 'q1', q: <>Débit massique Q<sub>m</sub> en <strong>{uniteSimple(defi.c1)}</strong></>, unite: uniteSimple(defi.c1), vrai: v1, tol: 0.01, ch: ch1, nom: 'Q_m', indice: 'Q_m = frac(m|Δt). Écrivez les unités dans le calcul et multipliez par des fractions égales à 1 pour convertir la masse et la durée (1 kg = 1 000 g ; 1 min = 60 s ; 1 h = 3 600 s ; 1 t = 1 000 kg).' },
       { id: 'q2', q: <>Débit massique Q<sub>m</sub> en <strong>{uniteSimple(defi.c2)}</strong></>, unite: uniteSimple(defi.c2), vrai: v2, tol: 0.01, ch: ch2, nom: 'Q_m', indice: 'Même calcul que la question 1, avec d’autres unités : Q_m = frac(m|Δt), puis conversion de la masse et de la durée par des fractions égales à 1.' },
-      { id: 'q3', q: <>Masse volumique ρ du fluide (en SI)</>, unite: 'kg·m⁻³', vrai: r0, tol: 0.002, ch: null, indice: 'ρ = d × ρ_eau, avec ρ_eau = 1 000 kg·m⁻³. La densité n’a pas d’unité ; le résultat est en kg·m⁻³.' },
+      { id: 'q3', q: <>Masse volumique ρ du fluide (en SI)</>, unite: 'kg·m⁻³', vrai: r0, tol: 0.03, ch: null, indice: 'ρ = d × ρ_eau, avec ρ_eau = 1 000 kg·m⁻³. La densité n’a pas d’unité ; le résultat est en kg·m⁻³.' },
       { id: 'q4', q: <>Débit volumique Q<sub>v</sub> en <strong>{uniteSimple(defi.c3)}</strong> (déduit de Q<sub>m</sub> en {uniteSimple(defi.c1)})</>, unite: uniteSimple(defi.c3), vrai: vrai3, tol: 0.015, ch: ch3, nom: 'Q_v', indice: 'Q_v = frac(Q_m|ρ) : multipliez Q_m par frac(1 m³|ρ kg) pour que les kg se simplifient, puis convertissez (1 m³ = 1 000 L ; 1 h = 60 min = 3 600 s). Partez de la valeur de Q_m trouvée à la question 1, arrondie à 3 chiffres significatifs.' },
       { id: 'q5', q: <>Débit volumique Q<sub>v</sub> en <strong>{uniteSimple(defi.c4)}</strong> (déduit de Q<sub>m</sub> en {uniteSimple(defi.c2)})</>, unite: uniteSimple(defi.c4), vrai: vrai4, tol: 0.015, ch: ch4, nom: 'Q_v', indice: 'Même démarche que la question 4 : Q_v = frac(Q_m|ρ) avec la valeur de Q_m de la question 2, puis conversion des unités par des fractions égales à 1.' },
     ];
@@ -583,7 +583,7 @@ export function SimulationDebits({ naviguer }) {
         </div>
         <AlerteRho/>
         {Q.map((qu, k) => {
-          const rep = defi.reps[qu.id] || '', ok = proche(lireNombre(rep), qu.vrai, qu.tol);
+          const rep = defi.reps[qu.id] || '', ok = accepte(lireNombre(rep), rep, qu.vrai, qu.tol);
           return (
             <div key={qu.id} style={{ borderLeft: `3px solid ${defi.verifie ? (ok ? '#16a34a' : '#dc2626') : KIT.bord}`, paddingLeft: 8 }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{k + 1}. <span>{indicesProfond(qu.q)}</span></div>
@@ -596,14 +596,14 @@ export function SimulationDebits({ naviguer }) {
               {!ok && (defi.ind?.[qu.id]
                 ? <div style={{ fontSize: 13.5, color: KIT.txt, background: '#fffbeb', border: '1px solid #fcd34d', borderRadius: 6, padding: '6px 8px', marginTop: 5, lineHeight: 1.5 }}><Pic n="bulb"/>{indicesProfond(qu.indice)}</div>
                 : <button type="button" onClick={() => setDefi(df => ({ ...df, ind: { ...(df.ind || {}), [qu.id]: true } }))} style={{ ...stylePetitBouton(false), marginTop: 5 }}><Pic n="bulb"/>Indice</button>)}
-              {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {sig(qu.vrai)} {qu.unite}</div>}
+              {defi.verifie && !ok && <><div style={{ fontSize: 13, color: '#b91c1c', marginTop: 3 }}>{diagnostiquer(rep, qu.vrai, { tol: qu.tol, })} Donnez 3 chiffres significatifs.</div><VoirCorrection>Réponse attendue : {sig(qu.vrai)} {qu.unite}. {avecIndices(qu.indice)}</VoirCorrection></>}
               {defi.corr && qu.ch && <div style={{ marginTop: 6 }}><Ch1 nom={qu.nom} facteurs={qu.ch}/></div>}
               {defi.corr && !qu.ch && <div style={{ marginTop: 6 }}><RhoLigne d={d0}/></div>}
             </div>
           );
         })}
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button onClick={() => { noterDefi(Q.every(qu => proche(lireNombre(defi.reps[qu.id] || ''), qu.vrai, qu.tol))); setDefi(df => ({ ...df, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
+          <button onClick={() => { noterDefi(Q.every(qu => accepte(lireNombre(defi.reps[qu.id] || ''), defi.reps[qu.id] || '', qu.vrai, qu.tol))); setDefi(df => ({ ...df, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
           {defi.verifie && <button onClick={() => setDefi(df => ({ ...df, corr: !df.corr }))} style={styleBouton(defi.corr, '#7e22ce')}>{defi.corr ? 'Masquer' : 'Voir'} les calculs avec les unités</button>}
           <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
         </div>

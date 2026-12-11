@@ -41,7 +41,7 @@ export const FDebitVS = () => (
     <T x={40} y={100} a="middle" w={800} c={ORANGE}>S</T>
     <Fleche x1={44} y1={110} x2={228} y2={110} c={BLEU} w={2.4}/><TE x={136} y={128} a="middle" w={800} c={BLEU} parts={['L = v × Δt']}/>
     <TE x={150} y={156} a="middle" w={800} parts={['V = S × v × Δt']}/>
-    <TE x={150} y={178} a="middle" w={800} c={VERT} parts={['Q', '_v', ' = V ÷ Δt = v × S']}/>
+    <TE x={150} y={178} a="middle" w={800} c={VERT} parts={['Q', '_v', ' = V/Δt = v × S']}/>
     <T x={150} y={204} a="middle" c={GRIS}>m·s⁻¹ × m² = m³·s⁻¹</T>
   </Svg>);
 
@@ -54,7 +54,7 @@ export const FSectionTuyau = () => (
     <circle cx="80" cy="64" r="46" fill="#fdba74" opacity="0.6" stroke={ORANGE} strokeWidth="2.6"/>
     <Lg x1={34} y1={64} x2={126} y2={64} c={ENCRE} w={2}/><T x={80} y={58} a="middle" w={800}>D</T>
     <T x={80} y={88} a="middle" c={ORANGE} w={800}>S</T>
-    <TE x={150} y={50} w={800} parts={['S = π D² ÷ 4']}/><T x={150} y={72} c={GRIS}>= π R², avec D = 2 R</T>
+    <TE x={150} y={50} w={800} parts={['S = π D²/4']}/><T x={150} y={72} c={GRIS}>= π R², avec D = 2 R</T>
     <rect x="10" y="126" width="280" height="30" rx="6" fill="#fff" stroke={ORANGE} strokeWidth="1.8"/><T x={150} y={146} a="middle" w={800} c={ORANGE}>D toujours en mètres : m × m = m²</T>
     <T x={150} y={178} a="middle" c={GRIS}>D = 25 mm = 0,025 m</T><T x={150} y={197} a="middle" c={GRIS}>S ≈ 4,9 × 10⁻⁴ m²</T>
   </Svg>);
@@ -77,10 +77,10 @@ export const FConserv = () => (
 export const FSurDeux = () => (
   <Svg h={212} aria="Si le diamètre est divisé par 2, la section est divisée par 4 car elle est proportionnelle au carré du diamètre ; comme le débit reste le même, la vitesse est multipliée par 4 ; deux disques, l'un de diamètre D, l'autre de diamètre D divisé par 2, dont l'aire est quatre fois plus petite">
     <circle cx="80" cy="60" r="44" fill="#bae6fd" stroke={BLEU} strokeWidth="2.4"/><T x={80} y={65} a="middle" w={800} c={BLEU}>D</T>
-    <circle cx="220" cy="60" r="22" fill="#fdba74" stroke={ORANGE} strokeWidth="2.4"/><T x={220} y={65} a="middle" w={800} c={ORANGE}>D ÷ 2</T>
-    <T x={80} y={122} a="middle" c={GRIS}>aire S</T><T x={220} y={122} a="middle" c={GRIS}>aire S ÷ 4</T>
+    <circle cx="220" cy="60" r="22" fill="#fdba74" stroke={ORANGE} strokeWidth="2.4"/><T x={220} y={65} a="middle" w={800} c={ORANGE}>D/2</T>
+    <T x={80} y={122} a="middle" c={GRIS}>aire S</T><T x={220} y={122} a="middle" c={GRIS}>aire S/4</T>
     <Fleche x1={128} y1={60} x2={170} y2={60} c={GRIS} w={2.4}/>
-    <TE x={150} y={152} a="middle" w={800} parts={['S ∝ D² : D ÷ 2 → S ÷ 4']}/>
+    <TE x={150} y={152} a="middle" w={800} parts={['S ∝ D² : D/2 → S/4']}/>
     <TE x={150} y={176} a="middle" w={800} c={ORANGE} parts={['Q', '_v', ' constant : v × 4']}/>
     <T x={150} y={202} a="middle" c={GRIS}>prévoir sans calculer</T>
   </Svg>);
@@ -101,4 +101,4 @@ export const FHypoVD = () => (
 
 export const FBilanVD = () => (
   <Lignes aria="Méthode en cinq points : relier débit, vitesse et section, calculer la section avec le diamètre en mètres, utiliser la conservation du débit, passer au débit massique avec la masse volumique, arrondir à la fin avec 2 chiffres significatifs"
-    L={[['Relier', ['Q', '_v', ' = v × S']], ['Section', ['S = π D² ÷ 4, D en mètres']], ['Conserver', ['v₁S₁ = v₂S₂ (même débit)']], ['Débit massique', ['Q', '_m', ' = ρ × Q', '_v']], ['Arrondir à la fin', ['2 chiffres : comme D et Q', '_v']]]}/>);
+    L={[['Relier', ['Q', '_v', ' = v × S']], ['Section', ['S = π D²/4, D en mètres']], ['Conserver', ['v₁S₁ = v₂S₂ (même débit)']], ['Débit massique', ['Q', '_m', ' = ρ × Q', '_v']], ['Arrondir à la fin', ['2 chiffres : comme D et Q', '_v']]]}/>);
