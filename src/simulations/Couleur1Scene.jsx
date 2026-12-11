@@ -11,11 +11,11 @@ const Txt = ({ x, y, children, s = 15, c = K.txt, a = 'middle', w = 700 }) => <t
 export function GrapheCones({ marques = [], sans = null, valeurs = true, label }) {
   const x0 = 54, x1 = 466, y0 = 204, y1 = 40, X = l => x0 + (x1 - x0) * (l - M.LMIN) / (M.LMAX - M.LMIN), Y = p => y0 - (y0 - y1) * p / 100;
   const courbe = k => { const p = []; for (let l = M.LMIN; l <= M.LMAX; l += 2) p.push(`${X(l).toFixed(1)},${Y(100 * M.cone(k, l)).toFixed(1)}`); return p.join(' '); };
-  const pics = { S: 445, M: 545, L: 570 };
+  const pics = { S: 450, M: 550, L: 580 };
   const bandes = []; for (let l = M.LMIN; l < M.LMAX; l += 5) bandes.push(l);
   return (
-    <svg viewBox="0 0 480 270" style={stl()} role="img" aria-label={label || `Courbes de sensibilité des trois types de cônes en fonction de la longueur d’onde : S maximal vers 445 nm, M vers 545 nm, L vers 570 nm.${marques.length ? ` Repère${marques.length > 1 ? 's' : ''} à ${marques.map(m => m.lam).join(' et ')} nm.` : ''}${sans ? ` Cônes ${sans} absents.` : ''}`}>
-      <Txt x={x0} y={22} a="start" s={15} c={K.gris} w={600}>sensibilité (% du maximum)</Txt>
+    <svg viewBox="0 -18 480 288" style={stl()} role="img" aria-label={label || `Courbes de sensibilité des trois types de cônes en fonction de la longueur d’onde : S maximal vers 450 nm, M vers 550 nm, L vers 580 nm.${marques.length ? ` Repère${marques.length > 1 ? 's' : ''} à ${marques.map(m => m.lam).join(' et ')} nm.` : ''}${sans ? ` Cônes ${sans} absents.` : ''}`}>
+      <Txt x={x0} y={2} a="start" s={15} c={K.gris} w={600}>sensibilité (% du maximum)</Txt>
       {[0, 50, 100].map(p => <g key={p}><line x1={x0} x2={x1} y1={Y(p)} y2={Y(p)} stroke={p ? K.clair : K.axe} strokeWidth={p ? 1 : 1.5} /><Txt x={x0 - 6} y={Y(p) + 5} a="end" s={14} c={K.gris} w={600}>{p}</Txt></g>)}
       {bandes.map(l => <rect key={l} x={X(l)} y={212} width={X(l + 5) - X(l) + 0.6} height={12} fill={M.cssMono(l + 2.5)} />)}
       {[400, 450, 500, 550, 600, 650, 700].map(l => <g key={l}><line x1={X(l)} x2={X(l)} y1={y0} y2={y0 + 6} stroke={K.gris} strokeWidth="1.4" /><Txt x={X(l)} y={242} s={14} c={K.gris} w={600}>{l}</Txt></g>)}
@@ -28,7 +28,7 @@ export function GrapheCones({ marques = [], sans = null, valeurs = true, label }
         <line x1={X(m.lam)} x2={X(m.lam)} y1={y1 - 4} y2={y0} stroke={M.cssMono(m.lam)} strokeWidth="3" opacity="0.9" />
         {valeurs && ['S', 'M', 'L'].filter(k => k !== sans && M.cone(k, m.lam) > 0.02).map(k => { const p = 100 * M.cone(k, m.lam); return <g key={k}><circle cx={X(m.lam)} cy={Y(p)} r="5.5" fill={K[k]} stroke="white" strokeWidth="2" />
           <Txt x={X(m.lam) + (m.lam > 640 ? -10 : 10)} y={Y(p) + 5} a={m.lam > 640 ? 'end' : 'start'} s={14} c={K[k]}>{nb(p, 0)} %</Txt></g>; })}
-        <Txt x={X(m.lam)} y={y1 - 8} s={14} c={K.txt}>{m.lam} nm</Txt>
+        <Txt x={X(m.lam)} y={y1 - 24} s={14} c={K.txt}>{m.lam} nm</Txt>
       </g>)}
     </svg>);
 }
@@ -72,7 +72,7 @@ function Bandes({ x, y, c, titre }) {
   return (<g>
     <Txt x={x + 46} y={y - 8} s={13.5} c={K.gris} w={600}>{titre}</Txt>
     {[0, 1, 2].map(i => <g key={i}><rect x={x + 32 * i} y={y} width="26" height="26" rx="5" fill={c[i] > 0.05 ? ['#ef4444', '#22c55e', '#3b82f6'][i] : '#fff'} stroke="#94a3b8" strokeWidth="1.5" />
-      <Txt x={x + 32 * i + 13} y={y + 18} s={13} c={c[i] > 0.05 ? '#fff' : '#94a3b8'}>{'RVB'[i]}</Txt></g>)}
+      <Txt x={x + 32 * i + 13} y={y + 18} s={14} c={c[i] > 0.05 ? '#fff' : '#94a3b8'}>{'RVB'[i]}</Txt></g>)}
   </g>);
 }
 function FormeObjet({ forme, cx, cy, fill }) {
@@ -123,7 +123,7 @@ export function Soustractive({ c, m, j, label = 'encres' }) {
       <rect x="6" y="6" width="290" height="208" rx="12" fill="#fff" stroke="#cbd5e1" />
       <g style={{ isolation: 'isolate' }}>{d.map(([x, y, col, on, n]) => on ? <circle key={n} cx={x} cy={y} r="56" fill={col} style={{ mixBlendMode: 'multiply' }} /> : <circle key={n} cx={x} cy={y} r="56" fill="none" stroke="#cbd5e1" strokeDasharray="5 5" />)}</g>
       <Txt x={388} y={30} s={14} c={K.gris} w={600}>au centre, il reste</Txt>
-      {[0, 1, 2].map(i => <g key={i}><rect x={346 + 30 * i} y={42} width="26" height="26" rx="5" fill={reste[i] ? ['#ef4444', '#22c55e', '#3b82f6'][i] : '#fff'} stroke="#94a3b8" strokeWidth="1.5" /><Txt x={359 + 30 * i} y={60} s={13} c={reste[i] ? '#fff' : '#94a3b8'}>{'RVB'[i]}</Txt></g>)}
+      {[0, 1, 2].map(i => <g key={i}><rect x={346 + 30 * i} y={42} width="26" height="26" rx="5" fill={reste[i] ? ['#ef4444', '#22c55e', '#3b82f6'][i] : '#fff'} stroke="#94a3b8" strokeWidth="1.5" /><Txt x={359 + 30 * i} y={60} s={14} c={reste[i] ? '#fff' : '#94a3b8'}>{'RVB'[i]}</Txt></g>)}
       <rect x={356} y={86} width={64} height={44} rx="8" fill={M.cssRVB(...reste)} stroke="#cbd5e1" strokeWidth="2" />
       <Txt x={388} y={152} s={15} c={K.txt}>{B.nomCouleur(reste)}</Txt>
     </svg>);

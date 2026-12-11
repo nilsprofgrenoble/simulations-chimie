@@ -44,9 +44,9 @@ export const COUL1_ANA = [
       V('il faut absorber le rouge et le vert', 'Seul le bleu reste alors diffusé par le papier.'),
     ] } },
   { id: 'coul1-ana-daltonien', domaine: DOM, titre: 'Un voyant qui change de couleur',
-    enonce: 'Le voyant d’un chargeur passe du rouge au vert quand la batterie est pleine, sans changer de luminosité. Une personne n’a pas de cônes L (protanopie) ; ses cônes S sont presque insensibles à ces deux lumières.', q: 'Que remarque-t-elle quand le voyant change ?', options: [
+    enonce: 'Le voyant d’un chargeur passe du rouge au vert quand la batterie est pleine (pour un œil normal, sa luminosité ne change pas). Une personne n’a pas de cônes L (protanopie) ; ses cônes S sont presque insensibles à ces deux lumières.', q: 'Que remarque-t-elle quand le voyant change ?', options: [
       F('il passe nettement du rouge au vert', 'Il lui manque un des deux cônes qui permettent de comparer rouge et vert.'),
-      V('presque rien : il semble identique', 'Avec les seuls cônes M, rouge et vert ne diffèrent que par l’intensité.'),
+      V('la même teinte, seul l’éclat change', 'Avec les seuls cônes M, rouge et vert ne diffèrent que par l’intensité de la stimulation : le rouge lui paraît plus sombre.'),
       F('il s’éteint complètement, puis se rallume', 'Les cônes M réagissent aux deux lumières : le voyant reste visible.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
@@ -87,7 +87,7 @@ export const COUL1_VAL = [
       V('le vert en moins tire le jaune vers le rouge', 'Moins de vert que de rouge : on passe du jaune à l’orange.'),
       F('le bleu à 0 % donne toujours de l’orange', 'Sans bleu, on peut aussi obtenir rouge, jaune ou vert.'),
     ] }),
-  P({ id: 'coul1-val-nuit', domaine: DOM, niveau: 1, titre: 'Des couleurs au clair de lune', plausible: false,
+  P({ id: 'coul1-val-nuit', domaine: DOM, niveau: 1, titre: 'Des couleurs par une nuit noire', plausible: false,
     enonce: 'Un randonneur raconte : « par une nuit sans lune, j’ai bien vu que la tente de mon ami était rouge et la mienne verte ».',
     reperes: [['Vision de nuit', 'bâtonnets'], ['Types de bâtonnets', 'un seul']],
     estimation: { q: 'Que perçoit-on des couleurs dans la quasi-obscurité ?', aide: 'Quelles cellules fonctionnent quand la lumière est très faible ?', conclusion: 'Avec les seuls bâtonnets, d’un seul type, on ne distingue pas les couleurs : on voit en nuances de gris.', options: [
