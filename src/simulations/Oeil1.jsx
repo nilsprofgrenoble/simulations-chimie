@@ -142,7 +142,7 @@ export function SimulationOeil1() {
       texte: <>Pour voir net de près, l’œil fait un effort : le cristallin se <strong>bombe</strong>. C’est l’<strong>accommodation</strong>. Augmentez l’effort d’accommodation jusqu’à ce que l’image du point situé à 40{NB}cm soit nette.</>,
       tache: { type: 'action', ok: okAcc, consigne: okAcc ? '✓ Image nette : le cristallin s’est bombé.' : 'Déplacez le curseur « effort d’accommodation ».', attente: okAcc ? null : M.ecartDelta(400, M.L0, M.cAccommode(r.x)) > 0 ? 'Trop d’effort : l’image passe devant la rétine.' : 'Pas assez d’effort : l’image est encore derrière la rétine.' } },
     { id: 'sens', titre: 'Ce que change l’accommodation',
-      texte: <>Comparez : au repos, f′ = <strong>17,0{NB}mm</strong> ; pour voir net le point à 40{NB}cm, f′ = <strong>{nb(M.fDeC(C40), 2)}{NB}mm</strong>. Une lentille plus bombée fait converger les rayons plus près d’elle.</>,
+      texte: <>Comparez : au repos, f′ = <strong>17,0{NB}mm</strong> ; pour voir net le point à 40{NB}cm, f′ = <strong>{nb(M.fDeC(C40), 1)}{NB}mm</strong>. Une lentille plus bombée fait converger les rayons plus près d’elle.</>,
       tache: { type: 'qcm', q: 'Lors de l’accommodation, que devient le cristallin ?', ordreFixe: true, bonne: 0,
         options: ['Plus bombé : sa distance focale diminue', 'Plus plat : sa distance focale augmente', 'Il se rapproche un peu de la rétine', 'Il ne change pas : c’est la rétine qui avance'],
         expl: 'Le cristallin se déforme (il se bombe) ; il devient plus convergent et sa distance focale f′ diminue. La distance cristallin-rétine, elle, ne change pas.',
@@ -153,7 +153,7 @@ export function SimulationOeil1() {
       tache: { type: 'num', q: 'À quelle distance de l’œil se trouve le punctum proximum de cet œil (en cm) ?', unite: 'cm', vrai: PP_N, tol: 0.1, affiche: v => nb(v, 0), cs: 2, carnet: 'punctum proximum, œil sans défaut',
         calcul: () => ['On rapproche le point : l’image reste nette jusqu’à 25 cm environ, puis devient floue (effort d’accommodation de 100 %).'],
         pieges: [[PP_N / 100, 'Vérifiez l’unité : la réponse est demandée en centimètres.', 0.1]],
-        expl: 'L’image reste nette jusqu’à environ 25 cm : c’est le punctum proximum d’un œil jeune sans défaut.', indice: 'Regardez l’effort d’accommodation : quand il atteint 100 %, l’œil ne peut plus faire mieux.' } },
+        expl: 'L’image reste nette jusqu’à environ 25 cm : c’est le punctum proximum conventionnel d’un œil sans défaut (chez un adolescent, il est en réalité plus proche, vers 10 cm).', indice: 'Regardez l’effort d’accommodation : quand il atteint 100 %, l’œil ne peut plus faire mieux.' } },
     { id: 'pr', titre: 'Le point le plus éloigné vu net',
       texte: <>Le point le plus éloigné qu’un œil voit net, <strong>au repos</strong>, s’appelle le <strong>punctum remotum</strong>. On a vu à la deuxième étape que l’œil sans défaut au repos voit net un objet très éloigné.</>,
       tache: { type: 'qcm', q: 'Où est le punctum remotum d’un œil sans défaut ?', ordreFixe: true, bonne: 2,
@@ -203,7 +203,7 @@ export function SimulationOeil1() {
         pieges: [[PP_N, 'C’est le punctum proximum d’un œil normal : cherchez la distance la plus grande vue net par l’œil myope.', 0.1]],
         expl: `Au-delà de ${nb(PR_M, 0)} cm environ, l’image reste devant la rétine, même au repos : l’œil myope ne voit net que les objets assez proches.`, indice: 'Partez de loin et rapprochez lentement : notez la première distance où l’image devient nette (effort 0 %).' } },
     { id: 'myopeCorr', titre: 'Corriger la myopie',
-      texte: <>L’œil myope est <strong>trop convergent</strong> pour sa longueur. On pose sur l’œil une <strong>lentille de contact</strong> : sa vergence s’ajoute à celle du cristallin. Choisissez la lentille qui permet de voir net l’objet très éloigné, au repos.</>,
+      texte: <>L’œil myope est <strong>trop convergent</strong> pour sa longueur. On pose sur l’œil une <strong>lentille de contact</strong>. La <strong>vergence</strong> C = 1 divisé par f′ (en dioptries δ, f′ en mètres) mesure le pouvoir convergent d’une lentille : positive pour une lentille convergente, négative pour une divergente. Sa vergence s’ajoute à celle du cristallin. Choisissez la lentille qui permet de voir net l’objet très éloigné, au repos.</>,
       tache: { type: 'action', ok: okVM, consigne: okVM ? '✓ Avec une lentille divergente, l’image revient sur la rétine.' : 'Choisissez une lentille dans la liste.', attente: okVM ? null : r.verreM === 'convergente' ? 'Une lentille convergente rend l’ensemble encore plus convergent : l’image avance davantage.' : 'Sans lentille, l’image reste devant la rétine.' } },
     { id: 'hyper', titre: 'Un œil hypermétrope',
       texte: <>Un œil <strong>hypermétrope</strong> est <strong>trop court</strong> : sa rétine est à {nb(LH, 1)}{NB}mm du cristallin. Il regarde un objet très éloigné. Partez du repos, puis faites varier l’effort d’accommodation.</>,
@@ -283,7 +283,7 @@ export function SimulationOeil1() {
     </div>
     {defi.genre === 'oeil' ? <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : quel œil, quelle correction ?</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Une personne jeune passe un examen de la vue. Sans lunettes ni lentilles, son point le plus proche vu net est à <strong>{defi.pp}{NB}cm</strong> ; {defi.effortInfini ? <>elle voit net un objet très éloigné, mais <strong>seulement en faisant un effort d’accommodation</strong>.</> : defi.pr === null ? <>elle voit net un objet très éloigné <strong>sans effort</strong>.</> : <>elle ne voit net <strong>que jusqu’à {defi.pr}{NB}cm</strong> environ ; au-delà, tout est flou.</>}</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Une personne passe un examen de la vue. Sans lunettes ni lentilles, son point le plus proche vu net est à <strong>{defi.pp}{NB}cm</strong> ; {defi.effortInfini ? <>elle voit net un objet très éloigné, mais <strong>seulement en faisant un effort d’accommodation</strong>.</> : defi.pr === null ? <>elle voit net un objet très éloigné <strong>sans effort</strong>.</> : <>elle ne voit net <strong>que jusqu’à {defi.pr}{NB}cm</strong> environ ; au-delà, tout est flou.</>}</div>
       <div style={{ display: 'grid', gap: 8, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))' }}>
         <Choix nom="Son œil est" valeur={defi.repType} onChange={v => maj({ repType: v })} options={[['', 'choisir…'], ['normal', 'sans défaut'], ['myope', 'myope'], ['hyper', 'hypermétrope']]}/>
         <Choix nom="Lentille correctrice" valeur={defi.repVerre} onChange={v => maj({ repVerre: v })} options={[['', 'choisir…'], ['aucune', 'aucune'], ['convergente', 'convergente'], ['divergente', 'divergente']]}/>
@@ -291,7 +291,7 @@ export function SimulationOeil1() {
       <IndiceDefi>Œil sans défaut : net de 25 cm environ à l’infini, sans effort au loin. Myope : ne voit pas net au loin (trop convergent). Hypermétrope : doit accommoder même au loin et voit mal de près (pas assez convergent).</IndiceDefi>
     </> : <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : accommoder, ou dire que c’est impossible</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Un <strong>{M.YEUX[defi.oeil].nom}</strong> (rétine à {nb(defi.L, 1)}{NB}mm) regarde un point {defi.D >= INF ? <strong>très éloigné</strong> : <>situé à <strong>{M.distTexte(defi.D)}</strong></>}, sans lunettes. Réglez l’effort d’accommodation pour que l’image soit nette, ou cochez « Impossible de voir net ».</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Un <strong>{M.YEUX[defi.oeil].nom.replace(/ \((.*)\)$/, ', $1')}</strong> (rétine à {nb(defi.L, 1)}{NB}mm) regarde un point {defi.D >= INF ? <strong>très éloigné</strong> : <>situé à <strong>{M.distTexte(defi.D)}</strong></>}, sans lunettes. Réglez l’effort d’accommodation pour que l’image soit nette, ou cochez « Impossible de voir net ».</div>
       <Curseur nom="Effort d’accommodation" valeur={Math.round(defi.x * 100)} onChange={v => maj({ x: v / 100, impossible: false })} min={0} max={100} pas={1} unite={`${NB}%`} decimales={0} couleur="#b45309"/>
       <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, fontWeight: 700 }}><input type="checkbox" checked={defi.impossible} onChange={ev => maj({ impossible: ev.target.checked })} style={{ width: 22, height: 22 }}/>Impossible de voir net</label>
       <IndiceDefi>L’effort d’accommodation ne peut que rendre le cristallin plus convergent. Si l’image est devant la rétine même au repos, ou derrière même à 100 %, c’est impossible.</IndiceDefi>
@@ -315,8 +315,8 @@ export function SimulationOeil1() {
   // ---------- hypothèses ----------
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Œil réduit</strong> : lentille mince convergente (cornée et cristallin) et écran plan (rétine) à 17 mm ; valeurs arrondies d’un œil moyen. Lumière d’une seule couleur, rayons peu inclinés sur l’axe ; la distance de l’objet n’est pas à l’échelle sur le schéma.</li>
-      <li><strong>Accommodation</strong> : seule la distance focale du cristallin change, de 17,0 mm (repos) à {nb(M.fDeC(M.C0 + M.AMP), 2)} mm (effort maximal) ; amplitude choisie pour un punctum proximum de 25 cm (œil jeune). Elle diminue avec l’âge (presbytie, non traitée ici).</li>
+      <li><strong>Œil réduit</strong> : lentille mince convergente (cornée et cristallin) et écran plan (rétine) à 17 mm ; valeurs arrondies d’un œil moyen (l’œil réel est rempli de liquide ; on le remplace par une lentille dans l’air de même vergence, environ 60 δ). Lumière d’une seule couleur, rayons peu inclinés sur l’axe ; la distance de l’objet n’est pas à l’échelle sur le schéma.</li>
+      <li><strong>Accommodation</strong> : seule la distance focale du cristallin change, de 17,0 mm (repos) à {nb(M.fDeC(M.C0 + M.AMP), 2)} mm (effort maximal) ; amplitude de 4 δ, choisie pour un punctum proximum de 25 cm, valeur conventionnelle (un adolescent accommode beaucoup plus : punctum proximum vers 7 à 10 cm). Elle diminue avec l’âge (presbytie, non traitée ici).</li>
       <li><strong>Défauts</strong> : on les modélise par la seule longueur de l’œil (myope : 17,5 mm ; hypermétrope : 16,5 mm), le cristallin étant le même. Dans la réalité, la forme de la cornée et du cristallin intervient aussi.</li>
       <li><strong>Image nette</strong> : jugée nette si l’écart de vergence est au plus de 0,1 δ (critère de la simulation, plus strict que la tolérance réelle de l’œil). Les valeurs de punctum lues sur le schéma sont donc des valeurs approchées.</li>
       <li><strong>Lentille de contact</strong> : accolée au cristallin, sa vergence s’ajoute (C = frac(1|f′), en dioptries avec f′ en mètres). Valeurs arrondies au quart de dioptrie, comme chez l’opticien.</li>

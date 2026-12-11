@@ -119,7 +119,7 @@ export function SceneOeil1({ D, L = M.L0, Cc = M.C0, cv = 0, dp = M.DP_DEFAUT, e
       {/* légendes */}
       {etiq.cristallin !== false && <Txt x={XL} y={226} c={C.lent}>cristallin</Txt>}
       {etiq.retine !== false && <Txt x={W - 6} y={24} a="end" c={C.ret}>rétine</Txt>}
-      {cv !== 0 && <Txt x={XL - 24} y={24} a="end" c="#7c3aed">lentille de contact</Txt>}
+      {cv !== 0 && <Txt x={XL - 18} y={y0 + 4.6 * K + 24} a="end" c="#7c3aed">lentille de contact</Txt>}
       {etiq.iris && <Txt x={XL + 22} y={24} a="start" c={C.iris}>iris</Txt>}
       {legendeDistance && <Txt x={10} y={H - 10} a="start" s={15} c={C.txt} w={600}>{loin ? 'objet à l’infini' : `point A à ${M.distTexte(D)}`} (distance pas à l’échelle)</Txt>}
       <g><line x1={12} y1={20} x2={77} y2={20} stroke={C.txt} strokeWidth="3" /><line x1={12} y1={14} x2={12} y2={26} stroke={C.txt} strokeWidth="2" /><line x1={77} y1={14} x2={77} y2={26} stroke={C.txt} strokeWidth="2" /><Txt x={84} y={25} a="start" s={14} c={C.txt}>5{NB}mm (œil)</Txt></g>
@@ -130,7 +130,7 @@ export function SceneOeil1({ D, L = M.L0, Cc = M.C0, cv = 0, dp = M.DP_DEFAUT, e
 export function Persistance({ f, tau = M.TAU_PERSIST }) {
   const W = 480, H = 214, x0 = 20, x1 = 466, tmax = 300, Xt = t => x0 + (x1 - x0) * t / tmax;
   const T = 1000 / f, eclairs = []; for (let t = 10; t < tmax; t += T) eclairs.push(t);
-  const zones = []; eclairs.forEach(t => { const a = t, b = Math.min(tmax, t + 4 + tau); if (zones.length && a <= zones[zones.length - 1][1]) zones[zones.length - 1][1] = b; else zones.push([a, b]); });
+  const zones = []; eclairs.forEach(t => { const a = t, b = Math.min(tmax, t + tau); if (zones.length && a <= zones[zones.length - 1][1]) zones[zones.length - 1][1] = b; else zones.push([a, b]); });
   const cont = M.continue_(f);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={stl()} role="img" aria-label={`Chronogramme sur 300 millisecondes : ${eclairs.length} éclairs brefs, un toutes les ${nb(T, 0)} millisecondes. La sensation dure environ ${tau} millisecondes après chaque éclair : elle est ${cont ? 'continue' : 'hachée, avec des trous'}.`}>
@@ -214,7 +214,7 @@ export function CarteDefauts() {
       <Tc x={150} y={106} s={13.5} c={C.txt} w={500}>image devant la rétine : flou de loin</Tc>
       <Tc x={150} y={136} s={14.5}>Hypermétrope (œil trop court)</Tc>
       <Mini xo={null} xl={110} xr={196} y0={176} f={102} />
-      <Tc x={150} y={222} s={13.5} c={C.txt} w={500}>image derrière la rétine : flou de près</Tc>
+      <Tc x={150} y={222} s={13.5} c={C.txt} w={500}>au repos, image derrière la rétine : flou de près</Tc>
       <rect x="6" y="230" width="288" height="42" rx="10" fill="#f5f3ff" stroke="#7c3aed" strokeWidth="1.5" />
       <Tc x={150} y={248} s={13.5} c="#7c3aed">myope : lentille divergente</Tc><Tc x={150} y={265} s={13.5} c="#7c3aed">hypermétrope : lentille convergente</Tc>
     </svg>);
