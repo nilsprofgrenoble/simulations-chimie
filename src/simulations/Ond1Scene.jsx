@@ -28,14 +28,17 @@ export function Ola({ t = 2, c = 12, marques = [], suivi = null, label }) {
 }
 
 /** Tranche d'air traversée par un son (onde longitudinale) : couches de molécules comprimées puis détendues. */
-export function Couches({ t = 0, f = 1, c = 40, label, compact = false }) {
+export function Couches({ t = 0, f = 1, c = 40, label, compact = false, regle = false }) {
   const W = 480, n = 34, x0 = 36, dx = 12;
-  const pos = Array.from({ length: n }, (_, i) => { const xr = i * dx; return x0 + xr + 5 * M.sinus(xr, t, c, f); });
+  const pos = Array.from({ length: n }, (_, i) => { const xr = i * dx; return x0 + xr + (regle ? 16 : 5) * M.sinus(xr, t, c, f); });
+  const xf = x0 + Math.min(c * t, 400);   // front d'onde (vue à l'échelle)
   return (
-    <svg viewBox={`0 0 480 ${compact ? 150 : 176}`} style={stl(480)} role="img" aria-label={label || 'Son dans l’air : les couches de molécules vibrent d’avant en arrière, dans la direction de propagation ; des zones comprimées (surpression) et détendues se déplacent sans transport de matière.'}>
+    <svg viewBox={`0 ${regle ? -4 : 0} 480 ${compact ? 150 : regle ? 194 : 176}`} style={stl(480)} role="img" aria-label={label || 'Son dans l’air : les couches de molécules vibrent d’avant en arrière, dans la direction de propagation ; des zones comprimées (surpression) et détendues se déplacent sans transport de matière.'}>
       <rect x="8" y="30" width="26" height="90" rx="4" fill="#334155" /><path d="M 34 44 L 50 30 L 50 120 L 34 106 Z" fill="#64748b" />
       {pos.map((x, i) => Array.from({ length: 7 }, (_, j) => <circle key={`${i}-${j}`} cx={x + ((j * 7 + i * 3) % 5) - 2} cy={38 + j * 12} r="2.6" fill={i === 18 ? COUL.orange : '#1d4ed8'} opacity={i === 18 ? 1 : 0.75} />))}
-      <Fl x1={150} y1={140} x2={330} y2={140} c={COUL.rouge} /><T x={240} y={compact ? 128 : 164} s={14} c={COUL.rouge}>propagation</T>
+      <Fl x1={150} y1={regle ? 158 : 140} x2={330} y2={regle ? 158 : 140} c={COUL.rouge} /><T x={240} y={compact ? 128 : regle ? 180 : 164} s={14} c={COUL.rouge}>propagation</T>
+      {regle && t > 0 && c * t < 400 && <g><line x1={xf} x2={xf} y1={30} y2={116} stroke={COUL.rouge} strokeWidth="1.5" strokeDasharray="4 3" /><T x={Math.min(440, xf)} y={9} s={12.5} c={COUL.rouge} w={600}>front d’onde</T></g>}
+      {regle && <g><line x1={x0} x2={x0 + 396} y1={124} y2={124} stroke="#64748b" strokeWidth="1.5" />{[0, 0.5, 1].map(u => <line key={u} x1={x0 + u * 396} x2={x0 + u * 396} y1={119} y2={129} stroke="#64748b" strokeWidth="1.5" />)}<T x={x0} y={142} s={13} c={COUL.txt2} w={600}>0</T><T x={x0 + 198} y={142} s={13} c={COUL.txt2} w={600}>0,5 m</T><T x={x0 + 396} y={142} s={13} c={COUL.txt2} w={600}>1 m</T></g>}
       {!compact && <T x={X18(pos)} y={22} s={13.5} c={COUL.orange}>une couche suivie</T>}
     </svg>);
 }

@@ -42,7 +42,11 @@ function useTemps(actif, max, vitesse = 1) {
 function Exploration() {
   const [ong, setOng] = useState('ola');
   const [c, setC] = useState(12), [type, setType] = useState('trans');
-  const [tO, setTO, joueO, setJoueO] = useTemps(ong === 'ola', 5.5);
+  const [tO, setTO, joueO, setJoueO] = useTemps(ong === 'ola' && type === 'trans', 5.5);
+  // son vu de près : vraie échelle (tranche d'air de 1 m, c ≈ 340 m/s), date en ms, animation au ralenti (1 ms toutes les 2 s)
+  const [fS, setFS] = useState(680), cS = 340;
+  const [tS, setTS, joueS, setJoueS] = useTemps(ong === 'ola' && type === 'long', 3, 0.5);
+  const son = type === 'long', tps = son ? tS : tO, setTps = son ? setTS : setTO, joue = son ? joueS : joueO, setJoue = son ? setJoueS : setJoueO, tMaxE = son ? 3 : 5.5;
   const [f, setF] = useState(500), [mil, setMil] = useState('air');
   const [L, setL] = useState(70);
   const cm = M.milieu(mil).c, l = cm / f;
@@ -51,18 +55,25 @@ function Exploration() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }} role="tablist">{[['ola', 'Onde progressive'], ['sinus', 'Onde sinusoïdale'], ['son', 'Niveau sonore et audition']].map(([k, n]) => <button key={k} role="tab" aria-selected={ong === k} onClick={() => setOng(k)} style={stylePetitBouton(ong === k, BLEU)}>{n}</button>)}</div>
       {ong === 'ola' && <div className="ond1-ex">
         <div style={{ ...styleBoite, padding: 6 }}>
-          {type === 'trans' ? <Ola t={tO} c={c} suivi={25} /> : <Couches t={tO} f={0.8} c={c * 6} />}
-          <Chips items={[['t (s)', nb(tO, 2), '#334155'], ['position de la perturbation (m)', nb(Math.min(60, c * tO), 1), COUL.rouge], ['célérité (m/s)', nb(c, 0), BLEU]]} />
+          {!son ? <Ola t={tO} c={c} suivi={25} /> : <Couches t={tS} f={fS / 1000} c={cS * 0.396} regle />}
+          <Chips items={!son ? [['t (s)', nb(tO, 2), '#334155'], ['position de la perturbation (m)', nb(Math.min(60, c * tO), 1), COUL.rouge], ['célérité (m/s)', nb(c, 0), BLEU]]
+            : [['t (ms)', nb(tS, 2), '#334155'], ['position du front d’onde (m)', nb(Math.min(1, cS * tS / 1000), 2), COUL.rouge], ['célérité (m/s)', nb(cS, 0), BLEU]]} />
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
           <Choix nom="Onde" valeur={type} onChange={setType} options={[['trans', 'ola dans une tribune (transversale)'], ['long', 'son dans l’air, vu de près (longitudinale)']]} />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <button onClick={() => { if (tO >= 5.5) setTO(0); setJoueO(j => !j); }} style={styleBouton(true, '#15803d')}>{joueO ? '⏸ Pause' : '▶ Lancer'}</button>
-            <button onClick={() => { setTO(0); setJoueO(false); }} style={styleBouton(false)}>⟲ Rejouer</button>
+            <button onClick={() => { if (tps >= tMaxE) setTps(0); setJoue(j => !j); }} style={styleBouton(true, '#15803d')}>{joue ? '⏸ Pause' : '▶ Lancer'}</button>
+            <button onClick={() => { setTps(0); setJoue(false); }} style={styleBouton(false)}>⟲ Rejouer</button>
           </div>
-          <Curseur nom="Date t" valeur={tO} onChange={v => { setJoueO(false); setTO(v); }} min={0} max={5.5} pas={0.05} unite={`${NB}s`} decimales={2} couleur="#ea580c" />
-          <Curseur nom="Célérité de l’ola" valeur={c} onChange={setC} min={6} max={20} pas={1} unite={`${NB}m/s`} decimales={0} couleur="#0369a1" />
-          <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>Suivez le spectateur (ou la couche d’air) colorié en orange : il bouge sur place pendant que la perturbation avance. {reduit() ? 'Animation réduite : utilisez le curseur.' : ''}</div>
+          {!son ? <>
+            <Curseur nom="Date t" valeur={tO} onChange={v => { setJoueO(false); setTO(v); }} min={0} max={5.5} pas={0.05} unite={`${NB}s`} decimales={2} couleur="#ea580c" />
+            <Curseur nom="Célérité de l’ola" valeur={c} onChange={setC} min={6} max={20} pas={1} unite={`${NB}m/s`} decimales={0} couleur="#0369a1" />
+          </> : <>
+            <Curseur nom="Date t" valeur={tS} onChange={v => { setJoueS(false); setTS(v); }} min={0} max={3} pas={0.05} unite={`${NB}ms`} decimales={2} couleur="#ea580c" />
+            <Curseur nom="Fréquence du son" valeur={fS} onChange={setFS} min={340} max={1700} pas={170} unite={`${NB}Hz`} decimales={0} couleur="#0369a1" />
+          </>}
+          <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>{!son ? 'Suivez le spectateur colorié en orange : il se lève et se rassoit sur place pendant que la perturbation avance.'
+            : 'Tranche d’air de 1 m, au ralenti : le son (340 m/s) la traverse en 3 ms environ. Suivez la couche d’air orange : elle vibre sur place pendant que les zones comprimées avancent.'} {reduit() ? 'Animation réduite : utilisez le curseur.' : ''}</div>
         </div></div>}
       {ong === 'sinus' && <div className="ond1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>
@@ -274,7 +285,7 @@ export function SimulationOnd1() {
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Célérités</strong> du son à 20 °C (ordres de grandeur) : air 343{NB}m/s, eau 1 480{NB}m/s, acier environ 5 900{NB}m/s ; elles dépendent de la température et du matériau.</li>
-      <li><strong>Ola</strong> : modèle à une dimension, célérité constante ; dessin non à l’échelle. <strong>Son vu de près</strong> : schéma qualitatif, l’amplitude de vibration réelle est bien plus petite.</li>
+      <li><strong>Ola</strong> : modèle à une dimension, célérité constante ; dessin non à l’échelle. <strong>Son vu de près</strong> : tranche d’air de 1 m à l’échelle, célérité 340 m/s (air vers 15 °C), animation ralentie ; l’amplitude de vibration des couches est très exagérée (dans la réalité, bien moins d’un millimètre).</li>
       <li><strong>Lumière</strong> considérée comme instantanée devant le son (300 000 km/s).</li>
       <li><strong>Niveaux sonores</strong> : repères usuels ; le seuil de risque (environ 80 dB sur 8 h) dépend aussi de la durée d’exposition. Audiogrammes inventés mais typiques.</li>
     </ul>);
@@ -285,6 +296,7 @@ export function SimulationOnd1() {
         <li>Pour un même son, comment change λ quand on passe de l’air à l’eau ?</li>
         <li>Quelle fréquence donne une longueur d’onde de 1 m dans l’air ?</li>
         <li>Avec la ola à 20 m/s, combien de temps pour parcourir les 60 m ?</li>
+        <li>Son vu de près : à 680 Hz, combien de zones comprimées tiennent dans la tranche de 1 m ? Et à 1 360 Hz ?</li>
       </ul>)}
     </Section>);
   const retenirExplore = (
