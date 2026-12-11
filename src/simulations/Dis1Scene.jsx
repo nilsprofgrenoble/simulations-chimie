@@ -33,7 +33,9 @@ export function Dissolution({ soluteId = 'kcl', solvantId = 'eau', hydrat = true
   const W = 480, x0 = 110, x1 = 370, y0 = 40, y1 = 250, els = [];
   // positions des entités dissoutes
   if (ok) {
-    const ents = s.ionique ? s.ions.flatMap(([t, k, ch]) => Array.from({ length: k * 2 }, () => ({ t, ch }))) : Array.from({ length: 4 }, () => ({ t: 'S', ch: 0 }));
+    // ordre de départ : cations et anions alternés (au prorata de la formule), pas tous les cations d'abord
+    const ents = s.ionique ? s.ions.flatMap(([t, k, ch]) => Array.from({ length: k * 2 }, (_, j) => ({ t, ch, cle: (j + 0.5) / (k * 2) })))
+      .sort((a, b) => a.cle - b.cle || b.ch - a.ch) : Array.from({ length: 4 }, () => ({ t: 'S', ch: 0 }));
     const pos = [[160, 100], [300, 90], [230, 160], [150, 205], [320, 200], [240, 85], [200, 125], [290, 150]];
     // animation (t de 0 à 1) : chaque entité quitte à son tour le solide au fond du bécher, puis les molécules d'eau viennent l'entourer
     // cristal de départ : réseau en damier, cations et anions alternés (2 rangées au fond du bécher)
