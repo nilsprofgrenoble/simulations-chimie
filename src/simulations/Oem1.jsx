@@ -274,9 +274,10 @@ export function SimulationOem1() {
     </div>
     <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />{defi.genre === 'lambda' ? 'Défi : longueur d’onde et domaine' : 'Défi : énergie d’un photon'}</div>
     <div style={{ ...lbl, marginBottom: 8 }}>{defi.genre === 'lambda'
-      ? <>{defi.ctx.charAt(0).toUpperCase() + defi.ctx.slice(1)} émet une onde électromagnétique de fréquence <strong>f = {defi.t}</strong>. Quelle est sa longueur d’onde dans l’air ? (c = 3,00 × 10⁸{NB}m/s ; réponse en m, avec 2 chiffres significatifs, par exemple 3,0e-7.)</>
+      ? <>{defi.ctx.charAt(0).toUpperCase() + defi.ctx.slice(1)} émet une onde électromagnétique de fréquence <strong>f = {defi.t}</strong>. Quelle est sa longueur d’onde dans l’air ? À quel domaine du spectre appartient-elle ? (c = 3,00 × 10⁸{NB}m/s ; réponse en m, avec 2 chiffres significatifs, par exemple 3,0e-7.)</>
       : <>Une radiation a une longueur d’onde <strong>λ = {defi.lamNm}{NB}nm</strong> dans le vide. Quelle est l’énergie d’un de ses photons, en eV ? (h = 6,63 × 10⁻³⁴{NB}J·s ; c = 3,00 × 10⁸{NB}m/s ; 1{NB}eV = 1,60 × 10⁻¹⁹{NB}J ; 2 ou 3 chiffres significatifs.)</>}</div>
-    <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', fontWeight: 700 }}>Réponse : <input value={defi.rep} onChange={ev => maj({ rep: ev.target.value })} inputMode="decimal" aria-label={`Réponse en ${unite}`} style={{ ...sel, width: 130 }} /> {unite}</label>
+    <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', fontWeight: 700 }}>{defi.genre === 'lambda' ? 'λ :' : 'Réponse :'} <input value={defi.rep} onChange={ev => maj({ rep: ev.target.value })} inputMode="decimal" aria-label={`Réponse en ${unite}`} style={{ ...sel, width: 130 }} /> {unite}</label>
+    {defi.genre === 'lambda' && <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', fontWeight: 700, marginTop: 6 }}>Domaine : <select value={defi.repDom || ''} onChange={ev => maj({ repDom: ev.target.value })} style={{ ...sel, minHeight: 42 }}><option value="">choisir…</option>{M.DOMAINES.map(d => <option key={d.id} value={d.id}>{d.nom}</option>)}</select></label>}
     <IndiceDefi>{defi.genre === 'lambda' ? 'λ = c divisé par f, avec f en Hz (1 MHz = 10⁶ Hz ; 1 GHz = 10⁹ Hz). Écrivez par exemple 1,2e-6 pour 1,2 × 10⁻⁶.' : 'f = c divisé par λ (λ en m), E = h × f en J, puis division par 1,60 × 10⁻¹⁹ pour l’avoir en eV.'}</IndiceDefi>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
@@ -286,7 +287,7 @@ export function SimulationOem1() {
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.dq.msg : `✗ ${defi.dq.msg}`}</div>}
     {defi.verifie && !defi.ok && defi.corr && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
       {defi.genre === 'lambda'
-        ? <>λ = 3,00 × 10⁸ divisé par {defi.t.replace(' MHz', ' × 10⁶').replace(' GHz', ' × 10⁹')} = <strong>{sciT(M.attenduLambdaEM(defi), 2)}{NB}m</strong> : domaine {M.domaine(M.attenduLambdaEM(defi)).nom}.</>
+        ? <>λ = 3,00 × 10⁸ divisé par {defi.t.replace(' MHz', ' × 10⁶').replace(' GHz', ' × 10⁹').replace(' Hz', '')} = <strong>{sciT(M.attenduLambdaEM(defi), 2)}{NB}m</strong> : domaine {M.domaine(M.attenduLambdaEM(defi)).nom}.</>
         : <>f = 3,00 × 10⁸ divisé par ({defi.lamNm} × 10⁻⁹) = {sciT(M.C / (defi.lamNm * 1e-9), 3)}{NB}Hz ; E = h × f = {sciT(M.attenduPhoton(defi) * M.EV, 3)}{NB}J = <strong>{nb(M.attenduPhoton(defi), 2)}{NB}eV</strong>.</>}
     </div>}
   </div>);

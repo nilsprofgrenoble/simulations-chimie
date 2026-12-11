@@ -16,7 +16,9 @@ t(vis.length === 2 && Math.abs(vis[0] - 406) <= 2 && Math.abs(vis[1] - 772) <= 2
 t(M.RAIES_K.every(r => r.dE > 0 && r.lamNm > 0), 'raies positives');
 t(near(M.transition(2, 1).dE, 1.61) && near(M.transition(5, 1).lamNm, 406.2, 2e-3), 'transitions');
 for (let i = 0; i < 4000; i++) {
-  const q = M.tirageLambdaEM(), v = M.attenduLambdaEM(q); t(v > 0 && Number.isFinite(v), 'lam>0');
+  let q = M.tirageLambdaEM(); const v = M.attenduLambdaEM(q); t(v > 0 && Number.isFinite(v), 'lam>0');
+  const q0 = q; q = { ...q0, repDom: M.domaine(M.attenduLambdaEM(q0)).id };
+  t(!M.diagLambdaEM(q0, M.attenduLambdaEM(q0)).ok && !M.diagLambdaEM({ ...q0, repDom: q.repDom === 'radio' ? 'mo' : 'radio' }, M.attenduLambdaEM(q0)).ok, 'domaine exigé ' + q0.t);
   t(M.diagLambdaEM(q, v).ok && M.diagLambdaEM(q, v * 1.02).ok && !M.diagLambdaEM(q, v * 1.1).ok && !M.diagLambdaEM(q, NaN).ok && !M.diagLambdaEM(q, v * 1e9).ok, 'diag lam ' + q.t);
   // arrondi à 2 chiffres significatifs accepté
   const a2 = Number(v.toPrecision(2)); t(M.diagLambdaEM(q, a2).ok, 'lam 2cs ' + q.t);

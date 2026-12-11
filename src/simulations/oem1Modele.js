@@ -119,7 +119,11 @@ const proche = (x, v, r = 0.03) => Math.abs(x - v) <= r * Math.abs(v);
 export function diagLambdaEM(q, x) {
   const v = attenduLambdaEM(q);
   if (!Number.isFinite(x) || x <= 0) return { ok: false, msg: 'Entrez une longueur d’onde positive, en mètres (ex. 3,0e-7).' };
-  if (proche(x, v)) return { ok: true, msg: `✓ λ = ${sci(v, 2)} m : domaine ${domaine(v).nom}.` };
+  if (proche(x, v)) {
+    if (!q.repDom) return { ok: false, msg: 'Il manque le domaine : situez votre longueur d’onde sur le spectre électromagnétique et choisissez-le.' };
+    if (q.repDom !== domaine(v).id) return { ok: false, msg: `Votre longueur d’onde est juste, mais pas le domaine : comparez-la aux bornes (visible de 400 à 800 nm, micro-ondes de 1 mm à 1 m…).` };
+    return { ok: true, msg: `✓ λ = ${sci(v, 2)} m : domaine ${domaine(v).nom}.` };
+  }
   if (proche(x, C * q.f)) return { ok: false, msg: 'On divise la célérité par la fréquence : λ = c divisé par f.' };
   if (proche(x, q.f / C)) return { ok: false, msg: 'Fraction renversée : λ = c divisé par f.' };
   for (const k of [1e3, 1e6, 1e9, 1e-3, 1e-6, 1e-9]) if (proche(x, v * k)) return { ok: false, msg: 'Le résultat est demandé en mètres, avec c = 3,00 × 10⁸ m/s et f en Hz : vérifiez les puissances de 10.' };

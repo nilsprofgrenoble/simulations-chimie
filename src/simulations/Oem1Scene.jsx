@@ -96,7 +96,7 @@ export function Niveaux({ sel = null, mode = 'emission', valeurs = true, photon 
   const xt = sel ? 110 + 30 * (Math.max(0, M.TRANSITIONS.findIndex(([h, b]) => h === sel[0] && b === sel[1])) % 4) : 0;
   const cR = tr ? couleurRaie(tr.lamNm) : '#000';
   return (
-    <svg viewBox="0 0 420 270" style={stl(420)} role="img" aria-label={label || `Niveaux d’énergie de l’atome de potassium : E₁ = 0 eV (fondamental), E₂ = 1,61 eV, E₃ = 2,61 eV, E₄ = 2,67 eV, E₅ = 3,06 eV${tr ? ` ; ${mode === 'emission' ? 'émission' : 'absorption'} d’un photon entre E${sel[1]} et E${sel[0]}` : ''}.`}>
+    <svg viewBox="0 -22 420 292" style={stl(420)} role="img" aria-label={label || `Niveaux d’énergie de l’atome de potassium : E₁ = 0 eV (fondamental), E₂ = 1,61 eV, E₃ = 2,61 eV, E₄ = 2,67 eV, E₅ = 3,06 eV${tr ? ` ; ${mode === 'emission' ? 'émission' : 'absorption'} d’un photon entre E${sel[1]} et E${sel[0]}` : ''}.`}>
       <T x={170} y={22} s={13.5}>énergie de l’atome</T><Fl x1={30} y1={yB + 4} x2={30} y2={30} c={COUL.txt2} />
       {M.NIVEAUX.map(n => <line key={n.n} x1={xa} x2={xb} y1={Y(n.E)} y2={Y(n.E)} stroke={n.n === 1 ? COUL.txt : COUL.bleu} strokeWidth={n.n === 1 ? 3 : 2.2} />)}
       {lab.map(l => <g key={l.n}>{Math.abs(l.y - Y(l.E)) > 1 && <line x1={xb} x2={xb + 10} y1={Y(l.E)} y2={l.y - 4} stroke="#94a3b8" />}
@@ -124,12 +124,12 @@ export function CarteOEM() {
     </svg>);
 }
 export function CarteSpectreEM() {
-  const D = [['γ', '#7c3aed'], ['X', '#6366f1'], ['UV', '#a855f7'], ['vis.', null], ['IR', '#dc2626'], ['MO', '#ea580c'], ['radio', '#b45309']];
+  const D = [['γ', '#7c3aed'], ['X', '#6366f1'], ['UV', '#a855f7'], ['vis.', null], ['IR', '#dc2626'], ['micro-ondes', '#ea580c'], ['radio', '#b45309']];
   return (
     <svg viewBox="0 0 300 200" style={cs} role="img" aria-label="Domaines du spectre électromagnétique, des rayons gamma aux ondes radio : quand la longueur d’onde augmente, la fréquence et l’énergie du photon diminuent ; visible de 400 à 800 nm.">
       <defs><linearGradient id="oem1-arc3" x1="0" x2="1">{Array.from({ length: 12 }, (_, i) => <stop key={i} offset={i / 11} stopColor={M.couleurLam(400 + i * 36)} />)}</linearGradient></defs>
       <T x={150} y={20} s={14}>spectre électromagnétique</T>
-      {D.map(([n, c], i) => <g key={n}><rect x={12 + i * 40} y={40} width={38} height={34} rx="4" fill={c || 'url(#oem1-arc3)'} opacity={c ? 0.3 : 1} /><T x={31 + i * 40} y={63} s={12.5}>{n}</T></g>)}
+      {D.map(([n, c], i) => <g key={n}><rect x={12 + i * 40} y={40} width={38} height={34} rx="4" fill={c || 'url(#oem1-arc3)'} opacity={c ? 0.3 : 1} />{n === 'micro-ondes' ? <><T x={31 + i * 40} y={55} s={11}>micro-</T><T x={31 + i * 40} y={69} s={11}>ondes</T></> : <T x={31 + i * 40} y={63} s={12.5}>{n}</T>}</g>)}
       <Fl x1={20} y1={96} x2={282} y2={96} c={COUL.txt2} /><T x={150} y={116} s={12.5} c={COUL.txt2} w={600}>λ de plus en plus grande</T>
       <Fl x1={282} y1={134} x2={20} y2={134} c={COUL.violet} /><T x={150} y={154} s={12.5} c={COUL.violet} w={600}>f et énergie du photon plus grandes</T>
       <T x={150} y={184} s={13} w={600}>visible : 400 nm à 800 nm</T>
