@@ -73,7 +73,7 @@ export const SchemaDuree = () => (
     <rect x="114" y="20" width="76" height="40" rx="8" fill="#fff" stroke={ORANGE} strokeWidth="2.5"/><T x={152} y={45} a="middle" c={ORANGE} w={700}>2 ms</T>
     <T x={202} y={46} c={ENCRE} w={700}>=</T>
     <rect x="216" y="20" width="78" height="40" rx="8" fill="#dcfce7" stroke={VERT} strokeWidth="2.5"/><T x={255} y={45} a="middle" c={VERT} w={700}>8,19 s</T>
-    <T x={150} y={90} a="middle" c={GRIS}>8 192 ms ÷ 1 000 = 8,19 s</T><T x={150} y={110} a="middle" c={GRIS}>(exemple : delay(2))</T>
+    <T x={150} y={90} a="middle" c={GRIS}>8 192 ms = 8,19 s</T><T x={150} y={110} a="middle" c={GRIS}>(exemple : delay(2))</T>
   </Svg>);
 
 export const SchemaPasVsDemi = () => (
@@ -81,7 +81,7 @@ export const SchemaPasVsDemi = () => (
     <T x={6} y={28} c={ORANGE} w={700}>demi-pas</T>
     <rect x="86" y="12" width="204" height="22" fill="#fed7aa" stroke={ORANGE} strokeWidth="2"/><T x={188} y={28} a="middle" c={ORANGE} w={700}>N pas</T>
     <T x={6} y={64} c={VERT} w={700}>pas complet</T>
-    <rect x="86" y="48" width="102" height="22" fill="#bbf7d0" stroke={VERT} strokeWidth="2"/><T x={137} y={64} a="middle" c={VERT} w={700}>N ÷ 2 pas</T>
+    <rect x="86" y="48" width="102" height="22" fill="#bbf7d0" stroke={VERT} strokeWidth="2"/><T x={137} y={64} a="middle" c={VERT} w={700}>N/2 pas</T>
     <T x={150} y={104} a="middle" c={BLEU} w={700}>2 fois moins de pas = 2 fois plus rapide</T>
     <T x={150} y={124} a="middle" c={GRIS}>mais positionnement 2 fois moins fin</T>
   </Svg>);
