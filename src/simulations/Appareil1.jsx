@@ -90,7 +90,8 @@ export function SimulationAppareil1() {
   const guide = parc === 1 ? g1 : g2, setGuide = parc === 1 ? setG1 : setG2;
   const PLEIN = M.capteur('plein'), PIX = M.pixelUm(PLEIN), C12 = M.capteur('plein12'), PIX12 = M.pixelUm(C12);
   const okInf = tum(M.INF, 50, 4, st.sInf) <= PIX;
-  const okZoom = (st.f * 1.75) / 6000 >= 12;
+  // image de la personne (1,75 m à 6 m) ≥ la moitié des 24 mm de hauteur, sans sortir du cadre : f′ entre 41 et 82 mm
+  const okZoom = st.f * 1750 / 6000 >= 12 && st.f <= 82;
   const sP = M.sImage(PLANS.personne, 24), tArbre = tum(PLANS.arbre, 24, st.N, sP), okPdc = tArbre <= PIX12;
   const sProche = M.sImage(PLANS.personne, 50);
 
@@ -127,7 +128,7 @@ export function SimulationAppareil1() {
     { id: 'zoom', titre: 'Le zoom optique',
       texte: <>On garde l’appareil au même endroit et on change la <strong>focale</strong> (zoom optique). Réglez la focale pour que la <strong>personne</strong> (6{NB}m) occupe au moins la moitié de la hauteur de la photo.
         <div style={{ margin: '8px 0' }}><Curseur nom="Focale f′" valeur={st.f} onChange={v => setS('f', v)} min={18} max={300} pas={1} unite={`${NB}mm`} decimales={0} couleur="#7c3aed" /></div></>,
-      tache: { type: 'action', ok: okZoom, consigne: okZoom ? `✓ Avec f′ = ${st.f}${NB}mm, la personne occupe la moitié de la photo : plus la focale est longue, plus l’image est grande.` : 'Déplacez le curseur de la focale.', attente: okZoom ? null : 'Augmentez encore la focale.' } },
+      tache: { type: 'action', ok: okZoom, consigne: okZoom ? `✓ Avec f′ = ${st.f}${NB}mm, la personne occupe au moins la moitié de la hauteur de la photo : plus la focale est longue, plus l’image est grande.` : 'Déplacez le curseur de la focale.', attente: okZoom ? null : st.f < 41 ? 'Augmentez encore la focale.' : 'Trop zoomé : la personne ne tient plus dans la photo, diminuez la focale.' } },
     { id: 'champ', titre: 'L’angle de champ',
       texte: <>L’<strong>angle de champ</strong> α est l’angle sous lequel l’appareil « voit » la scène. Pour un objet à l’infini, le capteur est à f′ de l’objectif, et la largeur ℓ du capteur donne :
         <div style={{ margin: '8px 0' }}>{F_CHAMP}</div>Capteur plein format : <strong>ℓ = 36{NB}mm</strong> ; <strong>f′ = 50{NB}mm</strong>.</>,
@@ -169,15 +170,15 @@ export function SimulationAppareil1() {
         indice: 'Si N double, que devient D ? et l’aire de l’ouverture ?' } },
     { id: 'tempsPose', titre: 'Ouverture et temps de pose',
       texte: <>L’énergie reçue par le capteur (l’« exposition » H) est proportionnelle à l’éclairement et au <strong>temps de pose</strong> t :
-        <div style={{ margin: '8px 0' }}>{F_EXPO}</div>Une photo est bien exposée à <strong>N = 8</strong> avec <strong>t = 8{NB}ms</strong> (environ 1/125 s). On ouvre à <strong>N = 4</strong>.</>,
+        <div style={{ margin: '8px 0' }}>{F_EXPO}</div>Une photo est bien exposée à <strong>N = 8</strong> avec <strong>t = 8{NB}ms</strong> (soit 1/125 s). On ouvre à <strong>N = 4</strong>.</>,
       tache: { type: 'num', q: 'Quel temps de pose, en ms, donne la même exposition à N = 4 ?', unite: 'ms', vrai: 2, tol: 0.02, affiche: v => nb(v, 1), cs: 2, carnet: 't à N = 4',
         calcul: () => ['Même exposition : frac(t₁|N₁²) = frac(t₂|N₂²)', 't₂ = t₁ × frac(N₂²|N₁²) = 8 × frac(16|64) = 2 ms'],
         pieges: [[4, 'L’exposition varie comme 1/N² : N divisé par 2 laisse entrer 4 fois plus de lumière, il faut diviser t par 4.', 0.02], [32, 'C’est l’inverse : en ouvrant (N plus petit), il entre plus de lumière, le temps de pose doit diminuer.', 0.02]],
         expl: 't = 2 ms (1/500 s) : quatre fois plus de lumière, quatre fois moins longtemps.', indice: 'Gardez t divisé par N² constant.' } },
     { id: 'pdc', titre: 'La profondeur de champ',
-      texte: <>Mise au point sur la <strong>personne</strong> (6{NB}m), objectif de <strong>24{NB}mm</strong>, capteur plein format de 12 millions de pixels (photorécepteurs de {nb(PIX12, 0)}{NB}µm). L’<strong>arbre</strong> (25{NB}m) est flou. Un point est jugé net si sa tache ne dépasse pas un photorécepteur. Fermez le diaphragme (augmentez N) jusqu’à ce que l’arbre soit net aussi.
+      texte: <>Mise au point sur la <strong>personne</strong> (6{NB}m), objectif de <strong>24{NB}mm</strong>, capteur plein format de 12 millions de pixels (photorécepteurs de {nb(PIX12, 1)}{NB}µm). L’<strong>arbre</strong> (25{NB}m) est flou. Un point est jugé net si sa tache ne dépasse pas un photorécepteur. Fermez le diaphragme (augmentez N) jusqu’à ce que l’arbre soit net aussi.
         <div style={{ margin: '8px 0', maxWidth: 260 }}><Choix nom="Ouverture" valeur={String(st.N)} onChange={v => setS('N', Number(v))} options={OPT_N} /></div></>,
-      tache: { type: 'action', ok: okPdc, consigne: okPdc ? `✓ À N = ${st.N}, la tache de l’arbre (${nb(tArbre, 0)} µm) tient dans un photorécepteur : la zone nette s’étend jusqu’à l’arbre.` : 'Choisissez une autre ouverture.', attente: okPdc ? null : `Tache de l’arbre : ${nb(tArbre, 0)} µm, plus grande qu’un photorécepteur (${nb(PIX12, 0)} µm).` } },
+      tache: { type: 'action', ok: okPdc, consigne: okPdc ? `✓ À N = ${st.N}, la tache de l’arbre (${nb(tArbre, 1)} µm) tient dans un photorécepteur : la zone nette s’étend jusqu’à l’arbre.` : 'Choisissez une autre ouverture.', attente: okPdc ? null : `Tache de l’arbre : ${nb(tArbre, 1)} µm, plus grande qu’un photorécepteur (${nb(PIX12, 1)} µm).` } },
     { id: 'pdcQ', titre: 'Ce qui règle la profondeur de champ',
       texte: <>La <strong>profondeur de champ</strong> est l’étendue, devant et derrière l’objet visé, où la photo paraît nette.</>,
       tache: { type: 'qcm', q: 'Pour augmenter la profondeur de champ, il faut…', ordreFixe: true, bonne: 0,
@@ -192,11 +193,11 @@ export function SimulationAppareil1() {
         pieges: [[0.006, 'C’est en millimètres : 1 mm = 1 000 µm.', 0.02], [166.67, 'Rapport inversé : on divise la largeur du capteur par le nombre de pixels.', 0.02]],
         expl: 'Environ 6 µm, quelques fois moins que l’épaisseur d’un cheveu (≈ 70 µm). Sur un téléphone : environ 1 à 2 µm.', indice: 'Divisez la largeur du capteur par le nombre de pixels, puis convertissez en µm.' } },
     { id: 'pixelPdc', titre: 'Photorécepteurs et netteté',
-      texte: <>Deux capteurs de même taille : l’un de 12 millions de pixels (photorécepteurs de 9{NB}µm), l’autre de 24 millions (6{NB}µm). Même objectif, même réglage.</>,
+      texte: <>Deux capteurs de même taille : l’un de 12 millions de pixels (photorécepteurs de 8,5{NB}µm), l’autre de 24 millions (6{NB}µm). Même objectif, même réglage.</>,
       tache: { type: 'qcm', q: 'Avec lequel la zone nette (profondeur de champ) est-elle la plus grande ?', ordreFixe: true, bonne: 2,
         options: ['Celui de 24 millions de pixels', 'Les deux : la taille ne compte pas', 'Celui de 12 millions de pixels', 'Aucun : seule la focale compte'],
-        expl: 'Netteté approchée : une tache plus petite qu’un photorécepteur paraît nette. Avec des photorécepteurs plus grands (9 µm), des taches plus grandes restent « nettes » : la profondeur de champ est plus grande.',
-        indice: 'Une tache de 8 µm est-elle nette pour des photorécepteurs de 6 µm ? de 9 µm ?' } },
+        expl: 'Netteté approchée : une tache plus petite qu’un photorécepteur paraît nette. Avec des photorécepteurs plus grands (8,5 µm), des taches plus grandes restent « nettes » : la profondeur de champ est plus grande.',
+        indice: 'Une tache de 8 µm est-elle nette pour des photorécepteurs de 6 µm ? de 8,5 µm ?' } },
     { id: 'sensibilite', titre: 'Sensibilité et résolution',
       texte: <>Un fabricant met 48 millions de pixels sur un petit capteur de téléphone, au lieu de 12 millions.</>,
       tache: { type: 'qcm', q: 'Que gagne-t-on, et que perd-on ?', ordreFixe: true, bonne: 1,
@@ -235,7 +236,7 @@ export function SimulationAppareil1() {
     if (idE === 'eclairement' || idE === 'tempsPose') return box(<div className="a1-deux"><Photo f={50} cap="plein" Lmap={M.INF} N={4} t={1 / 500} titre="N = 4, 1/500 s" /><Photo f={50} cap="plein" Lmap={M.INF} N={8} t={1 / 500} titre="N = 8, 1/500 s" /></div>);
     if (idE === 'pdc' || idE === 'pdcQ') return box(<><Cote f={24} N={st.N} s={sP} pixUm={PIX12} points={[{ L: PLANS.personne, c: COUL.personne }, { L: PLANS.arbre, c: COUL.arbre }]} /><div className="a1-deux"><Detail tacheUm={tum(PLANS.personne, 24, st.N, sP)} pixUm={PIX12} titre="personne (6 m)" c={COUL.personne} /><Detail tacheUm={tArbre} pixUm={PIX12} titre="arbre (25 m)" c={COUL.arbre} /></div></>);
     if (idE === 'pixel' || idE === 'sensibilite' || idE === 'bilan2') return box(<CartePixel />);
-    return box(<div className="a1-deux"><Detail tacheUm={tum(PLANS.arbre, 24, 11, sP)} pixUm={6} titre="24 Mpx (6 µm)" c={COUL.arbre} /><Detail tacheUm={tum(PLANS.arbre, 24, 11, sP)} pixUm={9} titre="12 Mpx (9 µm)" c={COUL.arbre} /></div>);
+    return box(<div className="a1-deux"><Detail tacheUm={tum(PLANS.arbre, 24, 11, sP)} pixUm={6} titre="24 Mpx (6 µm)" c={COUL.arbre} /><Detail tacheUm={tum(PLANS.arbre, 24, 11, sP)} pixUm={PIX12} titre="12 Mpx (8,5 µm)" c={COUL.arbre} /></div>);
   }
 
   // ---------- défis ----------
@@ -282,9 +283,9 @@ export function SimulationAppareil1() {
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Objectif</strong> : une seule lentille mince (en réalité plusieurs lentilles), conditions de Gauss, sans aberrations ; diaphragme accolé à la lentille.</li>
-      <li><strong>Netteté approchée</strong> : un point est net si sa tache sur le capteur ne dépasse pas un photorécepteur (deux dans le défi) ; on ignore la diffraction, qui limite la netteté aux très grands N.</li>
+      <li><strong>Netteté approchée</strong> : un point est net si sa tache sur le capteur ne dépasse pas un photorécepteur (deux dans le défi) ; on ignore la diffraction ; en réalité, elle étale chaque point sur environ 1,3 × N µm et devient visible dès N ≈ 8 sur ces capteurs.</li>
       <li><strong>Photo affichée</strong> : flou dessiné à partir de la tache réelle, à l’échelle de la photo (souvent invisible à cette taille : regardez les détails agrandis). Scène : fleur à 2 m, personne à 6 m, arbre (8 m de haut) à 25 m, montagnes à l’infini ; appareil à 1,5 m du sol.</li>
-      <li><strong>Exposition</strong> : H proportionnelle à t divisé par N² (scène ensoleillée, 100 ISO ; « correcte » à N = 8 et 1/125 s, choix de la simulation) ; écart en « IL » (un IL = facteur 2).</li>
+      <li><strong>Exposition</strong> : H proportionnelle à t divisé par N² (ciel couvert, 100 ISO : « correcte » à N = 8 et 1/125 s, d’après la règle pratique des photographes ; en plein soleil ce serait N = 16) ; écart en « IL » (un IL = facteur 2).</li>
       <li><strong>Angle de champ</strong> : visée à l’infini (capteur à f′ de l’objectif).</li>
       <li><strong>Vue de côté</strong> : échelle très dilatée près du capteur ; longueurs non proportionnelles.</li>
     </ul>);

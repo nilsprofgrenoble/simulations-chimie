@@ -48,14 +48,14 @@ export const nOuverture = (f, D) => f / D;
 export const eclairementRel = N => 1 / (N * N);
 export const exposition = (t, N) => t / (N * N);
 export const ISO_REF = 100;
-// exposition « correcte » de la scène de la simulation : H = t/N² ≈ 1/(125 × 8²) à 100 ISO (ensoleillé) ; écart en « diaphs » (log2)
+// exposition « correcte » de la scène de la simulation : H = t/N² ≈ 1/(125 × 8²) à 100 ISO (ciel couvert) ; écart en « diaphs » (log2)
 export const H_OK = 1 / (125 * 64);
 export const ecartIL = (t, N, iso = 100) => Math.log2((exposition(t, N) * (iso / ISO_REF)) / H_OK);
 
 // capteurs (largeur × hauteur en mm, nombre de pixels en largeur)
 export const CAPTEURS = [
   { id: 'plein', nom: 'plein format, 24 Mpx (36 × 24 mm)', l: 36, h: 24, px: 6000 },
-  { id: 'plein12', nom: 'plein format, 12 Mpx (36 × 24 mm)', l: 36, h: 24, px: 4000 },
+  { id: 'plein12', nom: 'plein format, 12 Mpx (36 × 24 mm)', l: 36, h: 24, px: 4243 },
   { id: 'apsc', nom: 'APS-C (23,5 × 15,6 mm)', l: 23.5, h: 15.6, px: 6000 },
   { id: 'tel', nom: 'téléphone (6,4 × 4,8 mm)', l: 6.4, h: 4.8, px: 4000 },
 ];
@@ -94,7 +94,7 @@ export function diagDefiPoint(d) {
 }
 // défi 2 : choisir N et t pour une photo bien exposée ET nette de l'avant-plan à l'arrière-plan
 export function tirageDefiExpo(rnd = Math.random) {
-  const f = tire([24, 35], rnd), proche = tire([3000, 4000, 5000], rnd), loin = tire([8000, 10000, 15000], rnd);
+  const f = tire([24, 35], rnd), proche = tire(f === 35 ? [4000, 5000] : [3000, 4000, 5000], rnd), loin = tire([8000, 10000, 15000], rnd);
   return { f, proche, loin, cap: 'apsc', N: 1.4, t: 1 / 2000, map: Math.round(2 * proche * loin / (proche + loin)) };
 }
 export function diagDefiExpo(d) {

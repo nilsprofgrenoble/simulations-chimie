@@ -136,7 +136,7 @@ export function Stenope({ d = 1 }) {
   const ref = useRef(null), kf = useEtroit(ref, 560) ? 1.8 : 1;
   const xo = 90, xt = 360, xe = 560, ya = 130, H = 80, hi = (H * (xe - xt)) / (xt - xo), tr = 3 + d * 5;
   return (
-    <svg ref={ref} viewBox="0 0 700 250" style={{ width: '100%', maxWidth: 700, display: 'block', margin: '0 auto', background: '#f8fafc', borderRadius: 10 }} role="img" aria-label="Sténopé : boîte noire percée d’un petit trou ; l’image sur le fond est renversée ; plus le trou est grand, plus elle est floue.">
+    <svg ref={ref} viewBox="0 0 700 276" style={{ width: '100%', maxWidth: 700, display: 'block', margin: '0 auto', background: '#f8fafc', borderRadius: 10 }} role="img" aria-label="Sténopé : boîte noire percée d’un petit trou ; l’image sur le fond est renversée ; plus le trou est grand, plus elle est floue.">
       <rect x={xt} y={ya - 110} width={xe - xt + 8} height="220" fill="#1f2937" rx="6" />
       <rect x={xt - 4} y={ya - tr} width="10" height={2 * tr} fill="#f8fafc" />
       <rect x={xe} y={ya - 100} width="8" height="200" fill="#f1f5f9" />
@@ -145,8 +145,8 @@ export function Stenope({ d = 1 }) {
       {[-1, 1].map(k => <g key={k}><line x1={xo} y1={ya - H + 40} x2={xe} y2={ya + hi - 40 + k * tr * (xe - xo) / (xt - xo) * 0.5} stroke="#fde047" strokeWidth="1.4" /></g>)}
       <rect x={xe - 1} y={ya - 40 + 2} width="10" height={hi - 2} fill="#fb923c" opacity="0.9" />
       <Txt x={xo} y={ya + 64} s={14 * kf} c={K.proche}>objet</Txt>
-      <Txt x={xt} y={ya + 130} s={14 * kf} c={K.gris}>trou</Txt>
-      <Txt x={xe + 4} y={ya + 130} s={14 * kf} c={K.gris}>fond (écran)</Txt>
+      <Txt x={xt} y={ya + 138} s={14 * kf} c={K.gris}>trou</Txt>
+      <Txt x={xe + 4} y={ya + 138} s={14 * kf} c={K.gris}>fond (écran)</Txt>
     </svg>);
 }
 
