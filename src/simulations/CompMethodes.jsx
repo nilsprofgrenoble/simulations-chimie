@@ -141,7 +141,7 @@ export function SimulationCompMethodes() {
         calcul: () => ['Colonne ddl₁ = 1, ligne ddl₂ = 8 de la table à 5 % : Ftable = 5,32.'], pieges: [[M.fTable(1, 10), 'Vous avez lu la ligne ddl₂ = 10 : ddl₂ vaut N − k = 8.', 0.01], [M.fTable(8, 1) , 'Colonnes et lignes sont inversées : colonne ddl₁ = 1, ligne ddl₂ = 8.', 0.01]],
         expl: `Ftable = ${nb(FT_18, 2)} (ddl₁ = 1, ddl₂ = 8, risque de 5 %).`, indice: 'Colonne 1, puis descendez à la ligne 8 du tableau.' } },
     { id: 'comparer', titre: 'Comparer Fexp à Ftable',
-      texte: <>Vous avez Fexp = {nb(A_ECART.F, 2)} (donné par le test) et Ftable = {nb(FT_18, 2)} (lu dans la table). La cloche montre la répartition de F quand <strong>les deux méthodes sont en réalité identiques</strong> : la zone rouge regroupe les 5 % de cas les plus extrêmes.</>,
+      texte: <>Vous avez Fexp = {nb(A_ECART.F, 2)} (donné par le test) et Ftable = {nb(FT_18, 2)} (lu dans la table). La cloche montre la répartition de F quand <strong>les deux méthodes sont en réalité identiques</strong> : la zone rouge regroupe les 5 % de cas les plus extrêmes. On teste l’hypothèse H₀ « les deux méthodes ont la même valeur moyenne » ; α = 5 % est le risque de conclure à tort à un écart (risque de première espèce).</>,
       tache: { type: 'qcm', q: 'Quelle comparaison est exacte ?', ordreFixe: true, bonne: 2,
         options: ['Fexp < Ftable', 'Fexp = Ftable', 'Fexp > Ftable', 'Ces deux nombres ne se comparent pas'],
         expl: `Fexp = ${nb(A_ECART.F, 2)} est plus grand que Ftable = ${nb(FT_18, 2)} : Fexp est dans la zone rouge.`, indice: 'Comparez simplement les deux nombres.' } },
@@ -179,7 +179,7 @@ export function SimulationCompMethodes() {
       texte: <>Cette fois, la méthode automatisée donne un résultat <strong>2 % plus élevé</strong> que la manuelle : un écart réel, de l’ordre de ce qu’on voudrait détecter. Avec la même dispersion (2 %) et 5 essais par méthode, refaites 1 000 fois le TP.</>,
       tache: { type: 'action', ok: rep2ok, consigne: rep2ok ? '✓ Regardez la part de TP en rouge.' : 'Appuyez sur « Refaire 1 000 fois le TP ».', attente: rep2ok ? null : 'Le bouton est sous le schéma.' } },
     { id: 'detection', titre: 'Un vrai écart peut passer inaperçu',
-      texte: <>Ici l’écart de 2 % existe vraiment : un test idéal le verrait à chaque fois. En <strong>rouge</strong>, les TP qui le <strong>détectent</strong> (Fexp dépasse Ftable) ; en <strong>bleu</strong>, ceux qui passent à côté. Les 100 carrés résument la situation.</>,
+      texte: <>Ici l’écart de 2 % existe vraiment : un test idéal le verrait à chaque fois. Le manquer est le risque de seconde espèce β ; la part des TP qui le détectent est la puissance du test, 1 − β. En <strong>rouge</strong>, les TP qui le <strong>détectent</strong> (Fexp dépasse Ftable) ; en <strong>bleu</strong>, ceux qui passent à côté. Les 100 carrés résument la situation.</>,
       tache: { type: 'qcm', q: 'Sur 100 TP où l’écart de 2 % existe vraiment, combien le détectent (carrés rouges) ?', ordreFixe: true, bonne: BONNE_PUISS,
         options: ['Environ 5', 'Environ 30', 'Environ 60', 'Environ 95'],
         expl: `Environ 30 sur 100 (ici ${rep2 ? Math.round(rep2.part * 100) : nb(M.puissance(5, 2, 2) * 100, 0)}) : avec 5 essais et une dispersion de 2 %, environ 70 TP sur 100 ne voient pas l’écart. « Aucun écart mis en évidence » ne veut donc pas dire « méthodes équivalentes ».`,
@@ -188,7 +188,7 @@ export function SimulationCompMethodes() {
       texte: <>Pour mieux détecter l’écart de 2 % (dispersion de 2 %), il faut plus d’essais par méthode. Réglez n jusqu’à ce que la probabilité de détection atteigne <strong>80 %</strong>.</>,
       tache: { type: 'action', ok: ok80, consigne: ok80 ? `✓ Avec ${nP2} essais par méthode, l’écart est détecté dans ${nb(p80 * 100, 0)} % des cas.` : `Pour l’instant : ${nb(p80 * 100, 0)} % de détection avec ${nP2} essais.`, attente: ok80 ? null : 'Augmentez n avec le curseur.' } },
     { id: 'hypo', titre: 'Quand le test n’est plus fiable',
-      texte: <>Le test suppose, entre autres, des <strong>dispersions comparables</strong> entre les méthodes. Imaginez que le titrateur automatique donne des résultats quatre fois plus dispersés que la méthode manuelle.</>,
+      texte: <>Le test suppose, entre autres, des <strong>dispersions comparables</strong> entre les méthodes. Imaginez que le titrateur automatique donne des résultats une dizaine de fois plus dispersés que la méthode manuelle.</>,
       tache: { type: 'qcm', q: 'Que faire avant de conclure ?', ordreFixe: true, bonne: 2,
         options: ['Rien : le test fonctionne toujours, quelles que soient les dispersions', 'Supprimer les valeurs gênantes jusqu’à retrouver deux dispersions proches', 'Signaler que la condition n’est pas remplie et en chercher la cause', 'Doubler le risque à 10 % pour que le test passe quand même'],
         expl: 'Quand une méthode est bien plus dispersée, la comparaison par le test de Fisher n’est plus fiable. Il faut d’abord comprendre la dispersion (erreur de geste, de réglage, de réactif) plutôt que de retirer des points ou de changer le risque.',
@@ -243,7 +243,7 @@ export function SimulationCompMethodes() {
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.dq.msg : `✗ ${defi.dq.msg}`}</div>}
     {defi.verifie && !defi.ok && defi.corr && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
       {defi.genre === 'essais'
-        ? <>Avec {defi.nmin - 1} essais, le test détecte l’écart dans {nb(M.puissance(defi.nmin - 1, defi.biais, defi.disp) * 100, 0)} % des TP (moins de 80 %) ; avec {defi.nmin} essais, dans {nb(M.puissance(defi.nmin, defi.biais, defi.disp) * 100, 0)} %. La réponse est <strong>n = {defi.nmin}</strong>.</>
+        ? <>Avec {defi.nmin - 1} essais, le test détecte l’écart dans {M.pcAff(M.puissance(defi.nmin - 1, defi.biais, defi.disp))} % des TP (moins de 80 %) ; avec {defi.nmin} essais, dans {nb(M.puissance(defi.nmin, defi.biais, defi.disp) * 100, 0)} %. La réponse est <strong>n = {defi.nmin}</strong>.</>
         : <>{defi.bonne === 'douteux' ? <>Rapport des écarts-types : {nb(defi.a.rapportS, 1)}. Une méthode est bien plus dispersée que l’autre : la condition de dispersions comparables n’est pas remplie, la comparaison par le test n’est pas fiable.</> : <>Ftable (ddl₁ = {defi.a.d1}, ddl₂ = {defi.a.d2}) = {nb(M.fTable(defi.a.d1, defi.a.d2), 2)} ; Fexp = {nb(defi.a.F, 2)}. {defi.bonne === 'ecart' ? 'Fexp est plus grand : écart significatif.' : 'Fexp est plus petit : aucun écart mis en évidence.'}</>}</>}
     </div>}
   </div>);
@@ -303,7 +303,7 @@ export function SimulationCompMethodes() {
       <li><strong>Résultats « en cloche »</strong> : dans une méthode, les résultats se répartissent à peu près en cloche (loi normale) autour de leur moyenne. Avec 5 essais, cette hypothèse ne se vérifie pas vraiment : on la suppose raisonnable pour des titrages soignés.</li>
       <li><strong>Dispersions comparables</strong> : les méthodes ont une dispersion du même ordre. Ici, règle simple : le plus grand écart-type ne dépasse pas trois fois le plus petit (règle de ce site, pas une norme).</li>
       <li><strong>Le risque de 5 %</strong> est un choix, pas une loi de la nature : environ 5 TP sur 100 concluent à tort à un écart quand les méthodes sont identiques.</li>
-      <li><strong>Non significatif ne veut pas dire équivalent</strong> : avec peu d’essais ou une forte dispersion, le test ne voit pas un écart réel (risque de seconde espèce). La puissance du test calculée ici suppose les trois hypothèses précédentes et des groupes de même taille.</li>
+      <li><strong>Non significatif ne veut pas dire équivalent</strong> : avec peu d’essais ou une forte dispersion, le test ne voit pas un écart réel (risque de seconde espèce β ; la puissance 1 − β est la probabilité de détecter un écart réel). La puissance du test calculée ici suppose les trois hypothèses précédentes et des groupes de même taille.</li>
       <li><strong>Valeurs fictives</strong> : les jeux de données et la concentration de référence de 5,00{NB}mmol/L sont inventés. Le test ne dit pas laquelle des méthodes est juste : il faut comparer chaque moyenne à la valeur de référence.</li>
       <li><strong>Deux méthodes</strong> : l’analyse de variance de cette simulation compare deux méthodes ; pour trois méthodes ou plus, il faudrait des comparaisons deux à deux supplémentaires, non traitées ici.</li>
     </ul>);
@@ -331,7 +331,7 @@ export function SimulationCompMethodes() {
             <button onClick={() => setGraine(g => g + 1)} style={styleBouton(true, BLEU)}><Pic n="drop"/>Tirer une série</button>
             <button onClick={lancerRep} style={styleBouton(true, '#334155')}><Pic n="refresh"/>Refaire 1 000 fois</button>
           </div>
-          <div style={{ fontSize: 13.5, marginTop: 8, color: KIT.txt, lineHeight: 1.5 }}>Détection exacte de cet écart (calcul) : <strong>{nb(M.puissance(n, biais, disp) * 100, 0)}{NB}%</strong>{biais === 0 ? ' (sans écart réel, c’est le risque de fausse alarme)' : ''}.</div>
+          <div style={{ fontSize: 13.5, marginTop: 8, color: KIT.txt, lineHeight: 1.5 }}>Détection exacte de cet écart (calcul) : <strong>{M.pcAff(M.puissance(n, biais, disp))}{NB}%</strong>{biais === 0 ? ' (sans écart réel, c’est le risque de fausse alarme)' : ''}.</div>
         </div>
         {repEx && <div style={{ marginTop: 10 }}>{repAJour ? null : <div style={{ fontSize: 13, color: '#b45309', marginBottom: 4 }}>Réglages modifiés depuis ce tirage : relancez « Refaire 1 000 fois ».</div>}<SceneRepetition res={repEx} n={repEx.n}/></div>}
       </div>
