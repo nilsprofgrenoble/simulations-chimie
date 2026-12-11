@@ -150,7 +150,7 @@ export function SimulationPeinture({ plotlyReady }) {
         (extrait sec ES &gt; 50 %), et COV &lt; 30 g/L. La formule de référence est dans le cadre « Formule ».</>, tache: null },
     { id: 'roles', titre: 'Le rôle des matières premières', focus: ['formule'],
       texte: <>Chaque matière première a un rôle : solvant (eau), liant (la résine), pigment (TiO₂, qui donne l'opacité et le blanc), charge (CaCO₃), additifs.</>,
-      tache: { type: 'qcm', q: 'Quel est le rôle du DPnB ?', options: ['Agent de coalescence : il aide les particules de liant à fusionner pour former un film continu, puis s’évapore', 'Pigment', 'Dispersant : il aide à disperser les poudres'], bonne: 0, indice: "Le DPnB est un solvant peu volatil : à quel moment s’évapore-t-il, et que fait-il aux particules de liant avant de partir ?" } },
+      tache: { type: 'qcm', q: 'Quel est le rôle du DPnB ?', options: ['Dispersant : il sépare les grains des poudres', 'Agent de coalescence : il aide le liant à former un film', 'Pigment blanc : il donne l’opacité et la couleur au film sec'], bonne: 1, indice: "Le DPnB est un solvant peu volatil : à quel moment s’évapore-t-il, et que fait-il aux particules de liant avant de partir ?" } },
     { id: 'es', titre: 'L’extrait sec', focus: ['formule'],
       texte: <>L'extrait sec est la part de la masse qui reste après séchage : les pulvérulents, la partie sèche du liant (60 % pour la Vinnapas) et des additifs.
         Le DPnB, lui, est un volatil : il ne compte pas dans l'extrait sec. (Attention : l'outil tableur le compte à 100 %, ce qui donne 53,3 %.)</>,
@@ -181,7 +181,7 @@ export function SimulationPeinture({ plotlyReady }) {
         pieges: piegesLoin([[refMes.CPVC, 'Ce sont les prises d’huile mesurées. Ici, utilisez celles des fiches techniques (20 g et 14 g pour 100 g).']], refFiche.CPVC), indice: "La CPVC est la valeur du CPV pour laquelle le liant remplit juste les espaces entre les pulvérulents : elle se calcule à partir des prises d’huile des fiches." } },
     { id: 'prevision', titre: 'L’aspect prévu', focus: ['resultats'],
       texte: <>λ = frac(CPV|CPVC) = {fmt(refFiche.lambda, 2)}.</>,
-      tache: { type: 'qcm', q: 'D’après les fiches techniques, la peinture devrait être…', options: ['satinée (λ < 0,8), donc non conforme au cahier des charges', 'mate', 'poreuse'], bonne: 0, indice: "Calcule λ = frac(CPV|CPVC) avec les valeurs précédentes, puis compare-le à 0,8 et à 1 (cahier des charges)." } },
+      tache: { type: 'qcm', q: 'D’après les fiches techniques, la peinture devrait être…', options: ['mate (λ entre 0,8 et 1), donc conforme', 'poreuse (λ > 1), donc trop chargée', 'satinée (λ < 0,8), donc non conforme'], bonne: 2, indice: "Calcule λ = frac(CPV|CPVC) avec les valeurs précédentes, puis compare-le à 0,8 et à 1 (cahier des charges)." } },
     { id: 'surprise', titre: 'On fabrique, on applique… elle est mate !', focus: [],
       retenirTitre: 'À RETENIR : L’ASPECT D’UNE PEINTURE : λ',
       retenir: <>
@@ -190,7 +190,7 @@ export function SimulationPeinture({ plotlyReady }) {
         {puces(<>λ = CPV par rapport à CPVC, sans unité : brillant si λ &lt; 0,5 ; satiné ; <strong>mat si 0,8 ≤ λ ≤ 1</strong> ; film poreux si λ &gt; 1 (seuils indicatifs).</>, <>Plus λ est grand, moins il y a de liant par rapport aux pigments.</>)}
       </>,
       texte: <>La peinture fabriquée et appliquée est pourtant bien <strong>mate</strong>. La CPV est sûre : elle ne dépend que des masses et des masses volumiques.</>,
-      tache: { type: 'qcm', q: 'Que soupçonner ?', options: ['Les prises d’huile réelles de nos poudres sont plus grandes que celles des fiches : la CPVC réelle est plus basse', 'La CPV est fausse', 'L’applicateur s’est trompé'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que soupçonner ?', options: ['La CPV a été mal calculée à partir de la formule de départ', 'Nos poudres absorbent plus d’huile : CPVC plus basse', 'L’applicateur a passé une couche trop épaisse'], bonne: 1,
         expl: 'Une fiche technique décrit un produit type, parfois un autre grade ; un lot réel peut être très différent. Il faut le mesurer.', indice: "Si les prises d’huile réelles sont plus grandes que celles des fiches, la CPVC réelle augmente-t-elle ou diminue-t-elle ?" } },
     { id: 'mesureTio2', titre: 'Mesurer la prise d’huile du TiO₂', focus: ['mesure'],
       texte: <>Méthode à la spatule (ISO 787-5) : on ajoute l'huile de lin et on malaxe, jusqu'à obtenir une pâte lisse et cohérente, qui ne se brise pas. Utilisez le
@@ -238,7 +238,7 @@ export function SimulationPeinture({ plotlyReady }) {
         pieges: piegesLoin([[mTotCible, 'C’est la masse totale visée. L’eau est la différence avec la masse des autres matières premières.'], [mSecOrgal, 'C’est la masse sèche. Divisez-la par ES pour obtenir la masse totale, puis soustrayez les autres matières.']], eauOrgal), indice: "Fais le bilan de l’eau : celle qu’apporte la nouvelle résine (selon son extrait sec) et celle à ajouter pour retrouver la formule visée." } },
     { id: 'cpvcInchangee', titre: 'Et la CPVC ?', focus: ['resultats'],
       texte: <>La nouvelle formule s'affiche dans le cadre « Formule ».</>,
-      tache: { type: 'qcm', q: 'Pourquoi la CPVC ne change-t-elle pas avec la nouvelle résine ?', options: ['Elle ne dépend que des pulvérulents (leurs volumes et leurs prises d’huile)', 'Parce que la résine est la même', 'Elle change'], bonne: 0, indice: "De quoi dépend la CPVC : de la nature de la résine, ou des pulvérulents et de leurs prises d’huile ?" } },
+      tache: { type: 'qcm', q: 'Pourquoi la CPVC ne change-t-elle pas avec la nouvelle résine ?', options: ['Elle ne dépend que des poudres (volumes et prises d’huile)', 'Elle dépend surtout de la quantité de liant', 'Elle dépend surtout de la nature chimique de la résine choisie'], bonne: 0, indice: "De quoi dépend la CPVC : de la nature de la résine, ou des pulvérulents et de leurs prises d’huile ?" } },
     { id: 'coadisDiag', titre: 'Le problème de dispersion', focus: ['formule'],
       retenirTitre: 'À RETENIR : CHANGER DE RÉSINE À CPV CONSTANTE',
       retenir: <>
@@ -267,7 +267,7 @@ export function SimulationPeinture({ plotlyReady }) {
       texte: <>Un latex ne forme un film continu que si ses particules, une fois l'eau évaporée, se déforment et fusionnent : il faut que la température soit au-dessus
         de la <strong>TMFF</strong>. Vinnapas : TMFF ≈ 2 °C ; Orgal : TMFF ≈ 20 °C. Dans le cadre « Séchage », réglez T = 10 °C, mettez le DPnB à 0 (case « sans
         coalescent ») et lancez le séchage.</>,
-      tache: { type: 'qcm', q: 'Avec l’Orgal, sans coalescent, appliqué à 10 °C…', options: ['le film se fissure ou reste poudreux : les particules ne fusionnent pas', 'le film est parfait', 'la peinture devient brillante'], bonne: 0, indice: "La température minimale de formation du film (TMFF) de l’Orgal est-elle supérieure ou inférieure à 10 °C ? Que devient le film si les particules de liant ne fusionnent pas ?" } },
+      tache: { type: 'qcm', q: 'Avec l’Orgal, sans coalescent, appliqué à 10 °C…', options: ['le film est continu et parfaitement cohésif', 'le film devient brillant car il sèche beaucoup plus vite', 'le film se fissure : les particules ne fusionnent pas'], bonne: 2, indice: "La température minimale de formation du film (TMFF) de l’Orgal est-elle supérieure ou inférieure à 10 °C ? Que devient le film si les particules de liant ne fusionnent pas ?" } },
     { id: 'coalescent', titre: 'Le rôle de l’agent de coalescence', focus: ['sechage'],
       retenirTitre: 'À RETENIR : LA TEMPÉRATURE MINIMALE DE FORMATION DE FILM',
       retenir: <>
@@ -276,7 +276,7 @@ export function SimulationPeinture({ plotlyReady }) {
       </>,
       texte: <>Le DPnB ramollit temporairement les particules de liant : il abaisse la TMFF, puis s'évapore lentement. La fiche de la Vinnapas précise qu'elle « n'a besoin
         d'aucun agent de coalescence » (TMFF ≈ 2 °C).</>,
-      tache: { type: 'qcm', q: 'Que conclure pour la formule ?', options: ['Avec l’Orgal, le coalescent devient nécessaire ; avec la Vinnapas, il était superflu', 'Le coalescent est inutile dans les deux cas', 'Il faut le remplacer par de l’eau'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que conclure pour la formule ?', options: ['Le coalescent est inutile avec les deux résines', 'Avec l’Orgal, le coalescent devient nécessaire', 'Il faut remplacer le coalescent par de l’eau'], bonne: 1,
         expl: 'Le coalescent a un prix : c’est un COV. Il faut en mettre assez pour former le film à la température d’application la plus basse prévue, mais pas plus.', indice: "Compare la TMFF de chaque résine à la température d’application, avec et sans coalescent." } },
     { id: 'cov', titre: 'Les COV', focus: ['resultats'],
       retenirTitre: 'À RETENIR : L’AGENT DE COALESCENCE',
@@ -295,7 +295,7 @@ export function SimulationPeinture({ plotlyReady }) {
           [pOrgal.COV / 1000, 'Le résultat est demandé en g/L (et non en g/mL) : le volume doit être en litres.']], indice: "COV = masse de composés organiques volatils de la formule (coalescent notamment) ÷ volume de la formule, en g/L." } },
     { id: 'hypotheses', titre: 'Les hypothèses du modèle', focus: ['hypo'],
       texte: <>Lisez l'encadré « Hypothèses de travail ».</>,
-      tache: { type: 'qcm', q: 'Laquelle de ces affirmations est une hypothèse du calcul de la CPVC ?', options: ['Le liant se comporte comme l’huile de lin vis-à-vis des poudres', 'La CPVC est mesurée directement', 'Les additifs sont des pigments'], bonne: 0,
+      tache: { type: 'qcm', q: 'Laquelle de ces affirmations est une hypothèse du calcul de la CPVC ?', options: ['La CPVC se mesure directement sur le film sec, sans calcul', 'Les additifs comptent comme des pigments', 'Le liant mouille les poudres comme l’huile de lin'], bonne: 2,
         expl: 'D’où l’importance de vérifier l’aspect sur la peinture réelle : le calcul n’est qu’une prévision.', indice: "Une hypothèse est une simplification admise pour pouvoir calculer. Laquelle de ces affirmations est supposée plutôt que mesurée ?" } },
     { id: 'bravo1', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : FICHE TECHNIQUE ET MESURE',

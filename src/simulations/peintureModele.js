@@ -16,7 +16,7 @@ export const POUDRES = {
 export const ADDITIFS = {
   foamex: { nom: 'Foamex (antimousse)', es: 20, rho: 1.0 },
   coadis: { nom: 'Coadis BR3 (dispersant)', es: 40, rho: 1.22 },
-  dpnb: { nom: 'DPnB (agent de coalescence)', es: 0, rho: 0.91, cov: true },
+  dpnb: { nom: 'DPnB (éther de glycol)', es: 0, rho: 0.91, cov: true },
   thixol: { nom: 'Thixol 53L (épaississant pseudoplastique)', es: 30, rho: 1.06 },
   coapur: { nom: 'Coapur 3025 (épaississant newtonien)', es: 25, rho: 1.04 },
 };
