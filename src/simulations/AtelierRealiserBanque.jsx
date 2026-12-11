@@ -2745,6 +2745,26 @@ function genAb1Calcul() {
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
 // Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
+function genOnd1Calcul() {
+  const D = tire([34, 51, 68, 85]), tau = tire([0.10, 0.15, 0.20]), f = tire([250, 400, 800, 1250]), te = tire([0.30, 0.50, 0.80]);
+  const v = D / tau, l = 340 / f, d = 1500 * te / 2;
+  const intro = <>Trois mesures sur des ondes sonores. Un son parcourt <b>{D}{NB}m</b> avec un retard de <b>{FM.nbf(tau, 2)}{NB}s</b>. Un son de <b>{f}{NB}Hz</b> se propage dans l’air à 340{NB}m/s. Un sonar reçoit un écho <b>{FM.nbf(te, 2)}{NB}s</b> après l’émission, dans l’eau (1 500{NB}m/s).</>;
+  const q1 = { id: 'o0', type: 'num', q: <>Quelle est la <b>célérité</b> du premier son, en m/s ?</>, unite: 'm/s', vrai: v, tolRel: 0.02, csMin: 2,
+    aide: <>v = <Frac haut="d" bas="τ" />.</>,
+    pieges: [[D * tau, 'On divise la distance par le retard.'], [tau / D, 'Fraction renversée.']],
+    expl: <>v = <Frac haut={String(D)} bas={FM.nbf(tau, 2)} /> = <b>{FM.nbf(v, 0)}{NB}m/s</b>.</> };
+  const q2 = { id: 'o1', type: 'num', q: <>Quelle est la <b>longueur d’onde</b> du son de {f}{NB}Hz, en m ?</>, unite: 'm', vrai: l, tolRel: 0.02, csMin: 2,
+    aide: <>λ = <Frac haut="v" bas="f" />.</>,
+    pieges: [[340 * f, 'On divise la célérité par la fréquence.'], [f / 340, 'Fraction renversée.']],
+    expl: <>λ = <Frac haut="340" bas={String(f)} /> = <b>{FM.nbf(l, 3)}{NB}m</b>.</> };
+  const q3 = { id: 'o2', type: 'num', q: <>À quelle <b>distance</b> se trouve l’obstacle détecté par le sonar, en m ?</>, unite: 'm', vrai: d, tolRel: 0.02, csMin: 2,
+    aide: <>Aller et retour : d = <Frac haut="v × τ" bas="2" />.</>,
+    pieges: [[1500 * te, 'L’écho fait l’aller et le retour : divisez par 2.'], [340 * te / 2, 'Dans l’eau, la célérité vaut 1 500 m/s.']],
+    expl: <>d = <Frac haut={`1 500 × ${FM.nbf(te, 2)}`} bas="2" /> = <b>{FM.nbf(d, 0)}{NB}m</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Célérité : v = d divisé par τ.', 'Longueur d’onde : λ = v divisé par f.', 'Écho : d = v × τ divisé par 2.'] };
+}
+
 function genInt1Calcul() {
   const m = tire([12, 15, 18, 24]), F = tire([60, 75, 90]), f = tire([15, 24, 30]), dt = tire([1.5, 2, 2.5]), fr = tire([18, 22, 26]), v = tire([6, 7, 9]);
   const P = m * 9.8, d = (F - f) / m * dt, pu = fr * v;
@@ -9205,6 +9225,7 @@ const FAMILLES_BRUTES = [
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
+  { id: 'ond1-calcul', groupe: 'Formules', titre: 'Célérité, longueur d’onde et écho (première STL)', gen: genOnd1Calcul, domaine: 'Ondes mécaniques, son et audition' },
   { id: 'int1-calcul', groupe: 'Formules', titre: 'Poids, variation de vitesse et puissance (première STL)', gen: genInt1Calcul, domaine: 'Forces, chute verticale, énergie et puissance' },
   { id: 'mvt1-calcul', groupe: 'Formules', titre: 'Vitesse moyenne, accélération et pas d’Euler (première STL)', gen: genMvt1Calcul, domaine: 'Mouvement rectiligne : vitesse, accélération, méthode d’Euler' },
   { id: 'cin1-calcul', groupe: 'Formules', titre: 'Vitesse de disparition et d’apparition (première STL)', gen: genCin1Calcul, domaine: 'Cinétique : vitesse, temps de demi-réaction, catalyse' },

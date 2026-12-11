@@ -25,6 +25,7 @@ const CONFIG = {
   424: { curseur: false },
   425: { curseur: false },
   426: { curseur: false },
+  427: { curseur: false },
   415: { svg: 'la photo : focale', curseur: false, sansCommande: true, n: 1 },
   410: { svg: 'Oscilloscope', curseur: false, n: 1 },
   342: { svg: 'Télescope de Newton', curseurN: 2 },

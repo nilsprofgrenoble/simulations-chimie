@@ -4104,5 +4104,14 @@
  "77:plausible:int1-val-poids": "VAL1011",
  "77:plausible:int1-val-balcon": "VAL1012",
  "77:plausible:int1-val-cycliste": "VAL1013",
- "36:int1-calcul": "REA358"
+ "36:int1-calcul": "REA358",
+ "34:ond1-sapp-sondeur.0": "SAPP1007",
+ "34:ond1-sapp-sondeur.1": "SAPP1008",
+ "37:prevoir:ond1-ana-bouchon": "ANA1730",
+ "37:prevoir:ond1-ana-frequence": "ANA1731",
+ "37:prevoir:ond1-ana-milieu": "ANA1732",
+ "77:plausible:ond1-val-orage": "VAL1014",
+ "77:plausible:ond1-val-chauvesouris": "VAL1015",
+ "77:plausible:ond1-val-casque": "VAL1016",
+ "36:ond1-calcul": "REA359"
 }
