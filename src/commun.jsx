@@ -235,7 +235,7 @@ function exposantApres(t, f, avant) {
   return exp ? { exp, fin: i, paren } : (paren ? null : null);
 }
 function mathTexte(t, cle = 'm') {
-  const out = []; let dernier = 0, k = 0, m; const re = /frac\(|10\^\(|sqrt\(|vec\(([A-Za-zΔ]{1,2}(?:_[A-Za-z0-9]+)?)\)|([A-Za-zΔΦΩθλμπρσφωαβγδεηΣ]+)_([A-Za-zÀ-ÿ0-9−½]+)/g;
+  const out = []; let dernier = 0, k = 0, m; const re = /frac\(|10\^\(|sqrt\(|vec\(([A-Za-zΔ]{1,2}(?:_[A-Za-z0-9]+)?)\)|([A-Za-zΔΦΩθλμπρσφωαβγδεηΣ]+)_([A-Za-zÀ-ÿ0-9−½]+)|(?<![A-Za-z])bar\(([^()]*)\)/g;
   const txt = (x) => { if (x) out.push(<mtext key={`${cle}t${k++}`}>{x.replace(/ /g, '\u00a0')}</mtext>); };
   while ((m = re.exec(t))) {
     if (m[0] === 'frac(') {
@@ -264,6 +264,9 @@ function mathTexte(t, cle = 'm') {
       txt(t.slice(dernier, m.index));
       out.push(<msup key={`${cle}p${k++}`}><mn>10</mn><mrow>{mathTexte(t.slice(m.index + 4, f), `${cle}e${k}`)}</mrow></msup>);
       dernier = f + 1; re.lastIndex = dernier;
+    } else if (m[0].startsWith('bar(')) {
+      txt(t.slice(dernier, m.index));
+      out.push(<mi key={`${cle}b${k++}`} mathvariant="normal" style={{ textDecoration: 'overline', textDecorationThickness: '1.5px' }}>{m[4]}</mi>); dernier = m.index + m[0].length;
     } else if (m[0].startsWith('vec(')) {
       txt(t.slice(dernier, m.index));
       { const [b, i] = m[1].split('_'); out.push(<mover key={`${cle}v${k++}`}>{i ? <msub><mi>{b}</mi><mi>{i}</mi></msub> : <mi>{b}</mi>}<mo stretchy="false">→</mo></mover>); } dernier = m.index + m[0].length;
@@ -299,6 +302,11 @@ function avecMaths(t) {
 }
 export function avecIndices(t) {
   if (typeof t === 'string' && RE_MATHS.test(t)) return avecMaths(t);
+  // Distance algébrique : bar(OA′) = une seule barre au-dessus de tout le groupe de lettres
+  if (typeof t === 'string' && t.includes('bar(') && /(?<![A-Za-z])bar\([^()]*\)/.test(t)) {
+    const morceaux = t.split(/((?<![A-Za-z])bar\([^()]*\))/);
+    return <>{morceaux.map((x, i) => { const b = /^bar\(([^()]*)\)$/.exec(x); return b ? <span key={i} style={{ textDecoration: 'overline', textDecorationThickness: '1.5px', whiteSpace: 'nowrap' }}>{b[1]}</span> : <span key={i}>{avecIndices(x)}</span>; })}</>;
+  }
   if (typeof t === 'string' && t.includes('vec(') && (RE_VEC.lastIndex = 0, RE_VEC.test(t))) {
     const out = []; let dernier = 0, m; RE_VEC.lastIndex = 0;
     while ((m = RE_VEC.exec(t))) {
