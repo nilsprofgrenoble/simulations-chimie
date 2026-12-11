@@ -179,7 +179,7 @@ export const COUVERTURE = [
     { th: MVT, t: 'Mouvements : référentiel, vitesse, accélération, méthode d’Euler', e: 'ok', chap: 'stl1-pcm-mouvements' },
     { th: MVT, t: 'Interactions : forces, lois de Newton, chute libre et chute avec frottement', e: 'ok', chap: 'stl1-pcm-mouvements' },
     { th: MVT, t: 'Aspects énergétiques : énergie cinétique, travail, puissance moyenne', e: 'ok', chap: 'stl1-pcm-mouvements' },
-    { th: OND, t: 'Ondes mécaniques : ondes progressives, son et ultrasons, niveau sonore, risque auditif', e: 'avenir' },
+    { th: OND, t: 'Ondes mécaniques : ondes progressives, son et ultrasons, niveau sonore, risque auditif', e: 'ok', chap: 'stl1-pcm-ondes' },
     { th: OND, t: 'Ondes électromagnétiques : spectre, sources, spectres d’émission et d’absorption, photon', e: 'avenir' },
   ] },
 

@@ -543,6 +543,14 @@ export default {
     { id: 'int1-energie', nom: 'Énergie cinétique, travail et puissance', capacite: 'Exploiter énergie cinétique et travail d’une force constante ; associer variation d’énergie cinétique et travaux ; estimer une puissance moyenne.',
       refs: ['77:plausible:int1-val-cycliste', '34:int1-sapp-kayak'] },
   ],
+  'stl1-pcm-ondes': [
+    { id: 'ond1-progressive', nom: 'Ondes progressives et célérité', capacite: 'Citer des ondes mécaniques ; distinguer onde longitudinale et transversale ; exploiter la relation entre retard, distance et célérité ; ordre de grandeur de la célérité du son selon le milieu.',
+      refs: ['37:prevoir:ond1-ana-bouchon', '77:plausible:ond1-val-orage', '36:ond1-calcul'] },
+    { id: 'ond1-sinus', nom: 'Ondes sinusoïdales et temps de vol', capacite: 'Définir période, fréquence, longueur d’onde ; exploiter λ = v T ; déterminer une distance par temps de vol.',
+      refs: ['37:prevoir:ond1-ana-frequence', '37:prevoir:ond1-ana-milieu', '77:plausible:ond1-val-chauvesouris', '34:ond1-sapp-sondeur'] },
+    { id: 'ond1-audition', nom: 'Son, audition et risque', capacite: 'Citer les grandeurs qui influencent la perception (niveau sonore, fréquence) ; domaine audible ; risque auditif.',
+      refs: ['77:plausible:ond1-val-casque'] },
+  ],
   'stl1-pcm-acides-bases': [
     { id: 'ab1-ph', nom: 'pH et concentration en ions oxonium', capacite: 'Connaître la relation pH = −log[H₃O⁺] et l’utiliser pour estimer la valeur du pH ou de la concentration en ions H₃O⁺.',
       refs: ['77:plausible:ab1-val-signe', '34:ab1-sapp-ph', '36:ab1-calcul'] },
