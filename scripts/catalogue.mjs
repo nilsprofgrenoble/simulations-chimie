@@ -83,6 +83,7 @@ const TACHES_FAMILLE = {
   '36:eta1-calcul': () => ['pH par le modèle d’étalonnage', 'écart à un étalon', 'incertitude-type sur le pH'],
   '36:chm1-calcul': () => ['tension maximale du pont', 'facteur d’amplification maximal', 'résolution de la mesure'],
   '36:ond1-calcul': () => ['célérité d’après distance et retard', 'longueur d’onde d’un son', 'distance par écho'],
+  '36:oem1-calcul': () => ['longueur d’onde et fréquence', 'énergie d’un photon en eV', 'longueur d’onde d’un photon'],
   '36:int1-calcul': () => ['poids d’un objet chargé', 'variation de vitesse par la loi de Newton', 'puissance pour maintenir une vitesse'],
   '36:mvt1-calcul': () => ['vitesse moyenne d’un mobile', 'accélération moyenne avec conversion', 'position par un pas d’Euler'],
   '36:cin1-calcul': () => ['vitesse de disparition par la tangente', 'vitesse de disparition au tableur', 'vitesse d’apparition d’un produit'],
