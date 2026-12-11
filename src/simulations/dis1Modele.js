@@ -22,7 +22,8 @@ export const SOLUTES = [
 ];
 export const solute = id => SOLUTES.find(s => s.id === id) || SOLUTES[0];
 // soluble dans le solvant ? (règle qualitative : ionique ou très polaire → solvant polaire protique)
-export const sedissout = (s, sv) => (s.ionique ? sv.protique && sv.id === 'eau' : sv.polaire);
+// Les solutés de la liste (sels, saccharose) sont très polaires : seule l'eau les dissout notablement (le saccharose est quasi insoluble dans l'éthanol et l'éthanoate d'éthyle).
+export const sedissout = (s, sv) => sv.id === 'eau';
 
 // bilan de matière d'une dissolution totale : concentrations des ions (mol/L)
 export function concentrationsIons(s, n, VL) { return s.ions.map(([io, k]) => [io, k * n / VL]); }
@@ -55,8 +56,8 @@ export function tirageDefi(R = Math.random) {
   for (let k = 0; k < 100; k++) {
     const T = tire([10, 20, 30, 40, 50, 60], R), V = tire([50, 100, 200], R), m = tire([10, 20, 30, 40, 60, 80, 100, 150], R);
     const e = etat(m, V, T);
-    if (e.depot > 0 && e.depot < 1) continue;           // trop proche de la limite
-    if (!e.sature && e.max - m < 1) continue;
+    if (Math.abs(m - e.max) < 3 * V / 100 + 0.5) continue;   // trop proche de la limite : une lecture de courbe à ± 3 g pour 100 mL doit suffire
+    if (e.depot > 0 && Math.abs(e.max - e.depot) < 3 * V / 100 + 1) continue;   // masse dissoute ≈ masse déposée : le piège « masse dissoute » serait indiscernable
     return { T, V, m, rep: '', depotRep: '' };
   }
   return { T: 20, V: 100, m: 50, rep: '', depotRep: '' };
@@ -67,9 +68,12 @@ export function diagDefi(d, x) {
   if (d.rep !== bon) return { ok: false, msg: bon === 'sature' ? `La masse maximale dissoute vaut ${nbf(e.max, 1)} g : elle est dépassée, il reste du solide.` : `Jusqu’à ${nbf(e.max, 1)} g peuvent se dissoudre : tout se dissout.` };
   if (bon === 'non') return { ok: true, msg: `✓ Non saturée : ${d.m} g < ${nbf(e.max, 1)} g, tout se dissout.` };
   if (!Number.isFinite(x)) return { ok: false, msg: 'Saturée, c’est juste. Donnez maintenant la masse de solide non dissous (en g).' };
-  if (Math.abs(x - e.depot) <= Math.max(0.5, 0.03 * e.depot)) return { ok: true, msg: `✓ Saturée : ${nbf(e.depot, 1)} g restent au fond.` };
+  const tolL = Math.max(1, 3 * d.V / 100);   // s est LUE sur la courbe : ± 3 g pour 100 mL
+  if (Math.abs(x - e.depot) <= tolL) return { ok: true, msg: `✓ Saturée : environ ${nbf(e.depot, 1)} g restent au fond (s ≈ ${nbf(sKNO3(d.T), 1)} g pour 100 mL à ${d.T} °C).` };
   if (Math.abs(x - e.max) <= 0.5) return { ok: false, msg: 'C’est la masse qui se dissout : la masse déposée est ce qui dépasse.' };
-  return { ok: false, msg: 'Masse maximale dissoute = s × V (s en g pour 100 mL), puis masse déposée = m − masse dissoute.' };
+  const sLu = (d.m - x) * 100 / d.V;
+  if (x >= 0 && x < d.m && Math.abs(sLu - sKNO3(d.T)) < 15) return { ok: false, msg: `Votre réponse correspond à s ≈ ${nbf(sLu, 1)} g pour 100 mL ; à ${d.T} °C, la courbe donne une valeur ${sLu > sKNO3(d.T) ? 'plus petite' : 'plus grande'} : relisez la courbe à la verticale de ${d.T} °C.` };
+  return { ok: false, msg: `Lisez s à ${d.T} °C sur la courbe (en g pour 100 mL), puis masse dissoute = s × ${d.V} divisé par 100, et masse déposée = ${d.m} g − masse dissoute.` };
 }
 
 // défi « quel solvant ? » : eau (polaire) ou heptane (apolaire)

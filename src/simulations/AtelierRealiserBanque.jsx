@@ -2848,11 +2848,11 @@ function genCin1Calcul() {
 }
 
 function genDis1Calcul() {
-  const sel = tire([['carbonate de potassium', 'K₂CO₃', 138.2, 'K⁺', 'potassium', 2, 'K₂CO₃(s) → 2 K⁺(aq) + CO₃²⁻(aq)', 1110], ['sulfate de sodium', 'Na₂SO₄', 142.0, 'Na⁺', 'sodium', 2, 'Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq)', 195],
+  const sel = tire([['chlorure de potassium', 'KCl', 74.6, 'K⁺', 'potassium', 1, 'KCl(s) → K⁺(aq) + Cl⁻(aq)', 342], ['sulfate de sodium', 'Na₂SO₄', 142.0, 'Na⁺', 'sodium', 2, 'Na₂SO₄(s) → 2 Na⁺(aq) + SO₄²⁻(aq)', 195],
     ['sulfate de potassium', 'K₂SO₄', 174.3, 'K⁺', 'potassium', 2, 'K₂SO₄(s) → 2 K⁺(aq) + SO₄²⁻(aq)', 111], ['chlorure de magnésium', 'MgCl₂', 95.2, 'Cl⁻', 'chlorure', 2, 'MgCl₂(s) → Mg²⁺(aq) + 2 Cl⁻(aq)', 543]]);
   const [nom, f, M, ion, nIon, k, eq, s] = sel, V = tire([100, 250, 500]), n = tire([0.005, 0.010, 0.020, 0.025]), m = Math.round(n * M * 100) / 100;
   const c = m / M / (V / 1000), mMax = s * V / 1000;
-  const intro = <>On dissout totalement <b>{FM.nbf(m, 2)}{NB}g</b> de {nom} {f} (masse molaire {FM.nbf(M, 1)}{NB}g/mol) dans de l’eau et on complète à <b>{V},0{NB}mL</b>. Équation de dissolution : <b style={{ whiteSpace: 'nowrap' }}>{eq}</b>. À 20{NB}°C, la solubilité de ce sel vaut {s}{NB}g/L.</>;
+  const intro = <>On dissout totalement <b>{FM.nbf(m, 2)}{NB}g</b> de {nom} {f} (masse molaire {FM.nbf(M, 1)}{NB}g/mol) dans de l’eau et on complète à <b>{V},0{NB}mL</b>. Équation de dissolution : <b style={{ whiteSpace: 'nowrap' }}>{eq}</b>. À 20{NB}°C, on peut dissoudre au plus {s}{NB}g de ce sel par litre d’eau (on assimile ici le volume de la solution à celui de l’eau).</>;
   const q1 = { id: 'd0', type: 'num', q: <>Quelle est la <b>concentration en soluté apporté</b> c, en mol/L ?</>, unite: 'mol/L', vrai: c, tolRel: 0.02, csMin: 2,
     aide: <>c = <Frac haut="m" bas="M × V" />, avec V en litres.</>,
     pieges: [[c / 1000, 'Le volume doit être en litres.'], [m / M, 'C’est la quantité de matière : divisez encore par le volume.']],

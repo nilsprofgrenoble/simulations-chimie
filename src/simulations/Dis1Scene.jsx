@@ -22,7 +22,7 @@ const Sucre = ({ x, y }) => <g>
   <line x1={x - 6.6} y1={y - 6} x2={x + 7} y2={y - 3} stroke={COUL.vert} strokeWidth="2" />
   {[[x - 29, y - 13], [x - 29, y + 13], [x - 17, y + 19], [x + 28, y - 11], [x + 26, y + 15]].map(([a, c], k) => <circle key={k} cx={a} cy={c} r="3.2" fill="#ef4444" />)}
 </g>;
-const Ion = ({ x, y, t, ch, r = 15 }) => <g><circle cx={x} cy={y} r={r} fill={ch > 0 ? '#c7d2fe' : '#fde68a'} stroke="#475569" strokeWidth="1.3" /><text x={x} y={y + 5} textAnchor="middle" fontSize={t.length > 3 ? 11.5 : 13} fontWeight="800" fill={COUL.txt}>{t}</text></g>;
+const Ion = ({ x, y, t, ch, r = 15 }) => <g><circle cx={x} cy={y} r={r} fill={ch > 0 ? '#c7d2fe' : '#fde68a'} stroke="#475569" strokeWidth="1.3" /><text x={x} y={y + 5} textAnchor="middle" fontSize={t.length > 3 ? 13 : 14} fontWeight="800" fill={COUL.txt}>{t}</text></g>;
 
 // petit générateur pseudo-aléatoire reproductible
 const pseudo = graine => { let s = graine; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
@@ -64,7 +64,7 @@ export function CourbeKNO3({ T: Tc = 20, m = null, VmL = 100, label }) {
   const mm = m == null ? null : m * 100 / VmL;
   return (
     <svg viewBox={`0 0 ${W} 276`} style={stl(480)} role="img" aria-label={label || `Solubilité du nitrate de potassium en grammes pour 100 mL d’eau en fonction de la température, de 13 g à 0 °C à 169 g à 80 °C ; à ${Tc} °C : ${D.nbf(D.sKNO3(Tc), 1)} g.`}>
-      {[0, 40, 80, 120, 160].map(s => <g key={s}><line x1={x0} x2={x1} y1={Y(s)} y2={Y(s)} stroke="#e2e8f0" /><text x={x0 - 8} y={Y(s) + 5} textAnchor="end" fontSize="14" fill={COUL.txt2}>{s}</text></g>)}
+      {[0, 20, 40, 60, 80, 100, 120, 140, 160, 180].map(s => <g key={s}><line x1={x0} x2={x1} y1={Y(s)} y2={Y(s)} stroke={s % 40 ? '#f1f5f9' : '#e2e8f0'} />{s % 40 === 0 && <text x={x0 - 8} y={Y(s) + 5} textAnchor="end" fontSize="14" fill={COUL.txt2}>{s}</text>}</g>)}
       {[0, 20, 40, 60, 80].map(t => <g key={t}><line x1={X(t)} x2={X(t)} y1={y0} y2={y1} stroke="#f1f5f9" /><text x={X(t)} y={y1 + 20} textAnchor="middle" fontSize="14" fill={COUL.txt2}>{t}</text></g>)}
       <polygon points={`${pts} ${X(80)},${Y(0)} ${X(0)},${Y(0)}`} fill="#e0f2fe" opacity="0.6" />
       <polyline points={pts} fill="none" stroke={COUL.bleu} strokeWidth="3" />
@@ -101,7 +101,7 @@ export function CourbePH({ pH = 2, label }) {
   return (
     <svg viewBox={`0 0 ${W} 272`} style={stl(480)} role="img" aria-label={label || `Solubilité de l’acide salicylique en fonction du pH : environ 2 g/L tant que le pH est inférieur au pKa (3,0), puis elle augmente fortement quand la forme ion salicylate prédomine ; à pH ${D.nbf(pH, 1)} : ${D.nbf(D.sSali(pH), 1)} g/L.`}>
       <rect x={x0} y={y0} width={X(D.SALI.pKa) - x0} height={y1 - y0} fill="#fef3c7" opacity="0.6" /><rect x={X(D.SALI.pKa)} y={y0} width={x1 - X(D.SALI.pKa)} height={y1 - y0} fill="#dbeafe" opacity="0.6" />
-      <T x={(x0 + X(D.SALI.pKa)) / 2} y={y0 + 18} s={12.5} c={COUL.orange}>forme acide</T><T x={(X(D.SALI.pKa) + x1) / 2} y={y0 + 18} s={12.5} c={COUL.bleu}>ion salicylate (chargé)</T>
+      <T x={(x0 + X(D.SALI.pKa)) / 2} y={y0 + 18} s={14} c={COUL.orange}>forme acide</T><T x={(X(D.SALI.pKa) + x1) / 2} y={y0 + 18} s={14} c={COUL.bleu}>ion salicylate (chargé)</T>
       {[1, 10, 100].map(s => <g key={s}><line x1={x0} x2={x1} y1={Y(s)} y2={Y(s)} stroke="#e2e8f0" /><text x={x0 - 8} y={Y(s) + 5} textAnchor="end" fontSize="14" fill={COUL.txt2}>{s}</text></g>)}
       {[0, 2, 4, 6, 8].map(p => <text key={p} x={X(p)} y={y1 + 20} textAnchor="middle" fontSize="14" fill={COUL.txt2}>{p}</text>)}
       <polyline points={pts} fill="none" stroke={COUL.violet} strokeWidth="3" />
@@ -113,16 +113,16 @@ export function CourbePH({ pH = 2, label }) {
 
 /** Une molécule amphiphile : longue chaîne hydrophobe et tête ionique hydrophile. */
 export function Amphiphile({ label, legendes = true }) {
-  const pts = Array.from({ length: 12 }, (_, i) => [60 + i * 24, i % 2 ? 110 : 124]);
+  // ion laurate CH₃(CH₂)₁₀COO⁻ : 11 sommets de chaîne + le carbone du carboxylate = 12 carbones
+  const pts = Array.from({ length: 11 }, (_, i) => [60 + i * 24, i % 2 ? 110 : 124]), C = [324, 110];
   return (
     <svg viewBox="0 30 480 158" style={stl(480)} role="img" aria-label={label || 'Ion laurate, molécule amphiphile : une longue chaîne carbonée, partie hydrophobe (lipophile), et une tête carboxylate COO⁻, partie hydrophile (lipophobe).'}>
-      {legendes && <><rect x="48" y="92" width="280" height="48" rx="14" fill="#fef9c3" stroke="#a16207" strokeDasharray="5 4" /><rect x="340" y="76" width="96" height="78" rx="14" fill="#dbeafe" stroke={COUL.bleu} strokeDasharray="5 4" /></>}
-      <polyline points={pts.map(p => p.join(',')).join(' ')} fill="none" stroke={COUL.txt} strokeWidth="2.6" strokeLinejoin="round" />
-      <line x1={pts[11][0]} y1={pts[11][1]} x2="370" y2="124" stroke={COUL.txt} strokeWidth="2.6" />
-      <line x1="370" y1="124" x2="384" y2="98" stroke={COUL.txt} strokeWidth="2.4" /><line x1="375" y1="127" x2="389" y2="101" stroke={COUL.txt} strokeWidth="2.4" />
-      <line x1="370" y1="124" x2="398" y2="134" stroke={COUL.txt} strokeWidth="2.6" />
-      <text x="390" y="92" fontSize="17" fontWeight="800" fill={COUL.rouge}>O</text><text x="402" y="144" fontSize="17" fontWeight="800" fill={COUL.rouge}>O⁻</text>
-      {legendes && <><T x={188} y={170} s={19} c="#a16207">queue hydrophobe</T><T x={388} y={176} s={19} c={COUL.bleu}>tête hydrophile</T></>}
+      {legendes && <><rect x="48" y="92" width="262" height="48" rx="14" fill="#fef9c3" stroke="#a16207" strokeDasharray="5 4" /><rect x="314" y="58" width="112" height="96" rx="14" fill="#dbeafe" stroke={COUL.bleu} strokeDasharray="5 4" /></>}
+      <polyline points={[...pts, C].map(p => p.join(',')).join(' ')} fill="none" stroke={COUL.txt} strokeWidth="2.6" strokeLinejoin="round" />
+      <line x1={C[0]} y1={C[1]} x2={C[0] + 12} y2={C[1] - 26} stroke={COUL.txt} strokeWidth="2.4" /><line x1={C[0] + 5} y1={C[1] + 2} x2={C[0] + 17} y2={C[1] - 24} stroke={COUL.txt} strokeWidth="2.4" />
+      <line x1={C[0]} y1={C[1]} x2={C[0] + 26} y2={C[1] + 14} stroke={COUL.txt} strokeWidth="2.6" />
+      <text x={C[0] + 12} y={C[1] - 30} fontSize="17" fontWeight="800" fill={COUL.rouge}>O</text><text x={C[0] + 30} y={C[1] + 26} fontSize="17" fontWeight="800" fill={COUL.rouge}>O⁻</text>
+      {legendes && <><T x={180} y={170} s={19} c="#a16207">queue hydrophobe</T><T x={372} y={176} s={19} c={COUL.bleu}>tête hydrophile</T></>}
     </svg>);
 }
 

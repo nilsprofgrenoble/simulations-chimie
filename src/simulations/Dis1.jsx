@@ -261,9 +261,9 @@ export function SimulationDis1() {
   const aEssayer = (
     <Section titre="À essayer (questions pour explorer)" ouvert={ouv.essayer} onBascule={() => setOuv(o => ({ ...o, essayer: !o.essayer }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Le saccharose se dissout-il dans l’éthanol ? dans le toluène ?</li>
+        <li>Le saccharose se dissout-il dans l’eau ? dans le toluène ? dans le dichlorométhane ?</li>
         <li>À quelle température faut-il chauffer pour dissoudre 100 g de nitrate de potassium dans 100 mL d’eau ?</li>
-        <li>De combien la solubilité de l’acide salicylique est-elle multipliée entre pH 3 et pH 5 ?</li>
+        <li>De combien la solubilité de l’acide salicylique est-elle multipliée entre pH 3 et pH 4 ?</li>
       </ul>)}
     </Section>);
   const retenirExplore = (
