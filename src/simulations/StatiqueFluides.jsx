@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, Formule, avecIndices, fmt, lireNombre, proche } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, Formule, avecIndices, fmt, lireNombre, proche , accepte, diagnostiquer, VoirCorrection } from "../commun";
 import { polyReg, evalPoly } from "./QuantumCAN";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
@@ -286,7 +286,7 @@ export function SimulationStatiqueFluides({ plotlyReady }) {
             style={{ ...stylePetitBouton(false, '#334155'), marginTop: 6 }}><Pic n="search"/>Reporter ces points dans l’exploration (graphique P = f(h))</button>
         </div>
         {Q.map((qu, k) => {
-          const rep = defi.reps[qu.id] || '', ok = proche(lireNombre(rep), qu.vrai, qu.tol);
+          const rep = defi.reps[qu.id] || '', ok = accepte(lireNombre(rep), rep, qu.vrai, qu.tol);
           return (
             <div key={qu.id} style={{ borderLeft: `3px solid ${defi.verifie ? (ok ? '#16a34a' : '#dc2626') : KIT.bord}`, paddingLeft: 8 }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{k + 1}. {avecIndices(qu.q)}</div>
@@ -296,13 +296,13 @@ export function SimulationStatiqueFluides({ plotlyReady }) {
                 <span style={{ fontSize: 14, color: KIT.txt2 }}>{qu.unite}</span>
                 {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
-              {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {qu.aff} {qu.unite}</div>}
+              {defi.verifie && !ok && <><div style={{ fontSize: 13, color: '#b91c1c', marginTop: 3 }}>{diagnostiquer(rep, qu.vrai, { tol: qu.tol, pieges: qu.id === 'pr' ? [[rh * G * 0.25 / 100, 'Vous avez oublié d’ajouter la pression atmosphérique : P = Patm + ρ·g·h.', 0.02]] : qu.id === 'H' ? [[defi.H / 100, 'Votre résultat est en mètres : la réponse est demandée en cm.', 0.05]] : [] })}</div><VoirCorrection>{avecIndices(qu.indice)} Réponse attendue : {qu.aff} {qu.unite}.</VoirCorrection></>}
               {!ok && qu.indice && <IndiceDefi>{qu.indice}</IndiceDefi>}
             </div>
           );
         })}
         <div style={{ display: 'flex', gap: 6 }}>
-          <button onClick={() => { noterDefi(Q.every(qu => proche(lireNombre(defi.reps[qu.id] || ''), qu.vrai, qu.tol))); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
+          <button onClick={() => { noterDefi(Q.every(qu => accepte(lireNombre(defi.reps[qu.id] || ''), defi.reps[qu.id] || '', qu.vrai, qu.tol))); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
           <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
         </div>
       </div>

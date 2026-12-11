@@ -213,7 +213,7 @@ export function SimulationBoussole({ naviguer }) {
     { id: 'distance', titre: 'L’éloigner', focus: ['scene', 'mesures'],
       texte: <>Éloignez la boussole de l’aimant (par exemple à 20 cm, sur l’axe) et regardez comment change « Champ de l’aimant » dans « Mesures ».</>,
       tache: { type: 'qcm', q: 'Quand on éloigne la boussole de l’aimant, le champ de l’aimant…', options: ['diminue très vite', 'reste le même, à toute distance', 'augmente'], bonne: 0,
-        expl: 'Le champ d’un aimant diminue très vite avec la distance (environ 540 µT à 10 cm, 70 µT à 20 cm). Loin de l’aimant, c’est le champ de la Terre qui domine de nouveau.', indice: "Testez dans la simulation : comparez la valeur lue à 10 cm et à 20 cm." } },
+        expl: 'Le champ d’un aimant diminue très vite avec la distance (environ 540 µT à 10 cm, 68 µT à 20 cm). Loin de l’aimant, c’est le champ de la Terre qui domine de nouveau.', indice: "Testez dans la simulation : comparez la valeur lue à 10 cm et à 20 cm." } },
     { id: 'sens', titre: 'Retourner l’aimant', focus: ['scene', 'reglages', 'mesures'],
       retenirTitre: 'À RETENIR : LE CHAMP D’UN AIMANT',
       retenir: <>
@@ -283,7 +283,7 @@ export function SimulationBoussole({ naviguer }) {
   const defiRes = (() => {
     if (!defi || !defi.verifie) return null;
     const dAxe = Math.abs(pos.x * Math.cos(defi.th * Math.PI / 180) - pos.y * Math.sin(defi.th * Math.PI / 180));
-    const posOk = calme && dAxe < 0.012 && r >= 0.06 && r <= 0.14;
+    const posOk = calme && dAxe < 0.02 && r >= 0.06 && r <= 0.14;
     return { posOk, repOk: defi.rep === COTES[defi.th] };
   })();
   const voletDefi = defi && (
@@ -300,7 +300,7 @@ export function SimulationBoussole({ naviguer }) {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button onClick={() => {
           const dAxe = Math.abs(pos.x * Math.cos(defi.th * Math.PI / 180) - pos.y * Math.sin(defi.th * Math.PI / 180));
-          noterDefi(calme && dAxe < 0.012 && r >= 0.06 && r <= 0.14 && defi.rep === COTES[defi.th]); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
+          noterDefi(calme && dAxe < 0.02 && r >= 0.06 && r <= 0.14 && defi.rep === COTES[defi.th]); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
         <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
       </div>
       {defiRes && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5 }}>
@@ -340,7 +340,7 @@ export function SimulationBoussole({ naviguer }) {
   });
   const scene = (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
-      <svg ref={svgRef} viewBox="0 0 600 400" style={{ width: '100%', display: 'block', touchAction: 'none', background: '#f8fafc', borderRadius: 8 }}
+      <svg ref={svgRef} className="sans-zoom" viewBox="0 0 600 400" style={{ width: '100%', display: 'block', touchAction: 'none', background: '#f8fafc', borderRadius: 8 }}
         onPointerMove={e => { if (glisse.current) { const [x, y] = versScene(e); place(x, y); } }}
         onPointerUp={() => { glisse.current = false; }} onPointerLeave={() => { glisse.current = false; }}
         role="img" aria-label="Vue de dessus : un aimant au centre, une boussole que l’on peut déplacer">

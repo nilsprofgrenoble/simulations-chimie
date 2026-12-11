@@ -234,7 +234,7 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
     const moys_actifs = actifs.map(i=>moyennes[i]);
     const ybar = moys_actifs.reduce((a,b)=>a+b,0) / k;
     const s2L = moys_actifs.reduce((a,m)=>a+(m-ybar)**2,0)/(k-1) - s2r/n;
-    const s2R = s2L + s2r;
+    const s2R = Math.max(s2L, 0) + s2r;   // ISO 5725 : si s_L² < 0, s_L = 0 et s_R = s_r
     return {
       Sr: parseFloat(Math.sqrt(Math.max(s2r,0)).toFixed(4)),
       SR: parseFloat(Math.sqrt(Math.max(s2R,0)).toFixed(4)),
@@ -278,13 +278,13 @@ function ExplorationInterlabo({ plotlyReady, visible = true }) {
           <div style={{display:"flex",flexDirection:"column",gap:4}}>
             <span style={{fontSize:12,color:"#666"}}>Nombre de labos (p)</span>
             <input type="number" min="3" max="20" value={p}
-              onChange={e=>setP(parseInt(e.target.value))}
+              onChange={e=>{ const v = parseInt(e.target.value); setP(Number.isFinite(v) ? Math.min(20, Math.max(3, v)) : 3); setDonnees(null); setEtape("config"); }}
               style={{width:70,padding:"4px 8px",borderRadius:4,border:"1px solid #ccc",fontSize:13}}/>
           </div>
           <div style={{display:"flex",flexDirection:"column",gap:4}}>
             <span style={{fontSize:12,color:"#666"}}>Essais par labo (n)</span>
             <input type="number" min="2" max="6" value={n}
-              onChange={e=>setN(parseInt(e.target.value))}
+              onChange={e=>{ const v = parseInt(e.target.value); setN(Number.isFinite(v) ? Math.min(6, Math.max(2, v)) : 2); setDonnees(null); setEtape("config"); }}
               style={{width:70,padding:"4px 8px",borderRadius:4,border:"1px solid #ccc",fontSize:13}}/>
             <span style={{fontSize:10,color:"#999"}}>max 6 (table Cochran)</span>
           </div>
@@ -1047,7 +1047,9 @@ function HypothesesInterlabo({ defaut = true, focus = false }) {
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
           {li('Un échantillon homogène et stable,', 'envoyé à tous les laboratoires : les différences observées viennent de la méthode et des laboratoires, pas de l’échantillon.')}
           {li('Le modèle de la norme :', <>y<sub>ij</sub> = m + B<sub>i</sub> + e<sub>ij</sub>. Le résultat de l’essai j du laboratoire i est la valeur moyenne m, plus un écart propre au laboratoire B<sub>i</sub> (variance σ<sub>L</sub>²), plus un écart aléatoire e<sub>ij</sub> (variance σ<sub>r</sub>²).</>)}
-          {li(<>Les écarts aléatoires suivent une loi normale, de même variance σ<sub>r</sub>² dans tous les laboratoires.</>, 'C’est exactement ce que le test de Cochran vérifie : un laboratoire plus dispersé que les autres est suspect.')}
+          {li(<>Les écarts aléatoires suivent une loi normale</>, 'hypothèse admise par les deux tests (leurs valeurs critiques en dépendent), mais vérifiée par aucun des deux.')}
+          {li(<>Même variance σ<sub>r</sub>² dans tous les laboratoires :</>, 'c’est ce que contrôle le test de Cochran (un laboratoire plus dispersé que les autres est suspect). Avec 3 à 6 essais, l’écart-type de chaque laboratoire est lui-même très imprécis.')}
+          {li('Des laboratoires indépendants', 'les uns des autres (pas de méthode ni d’étalon communs qui biaiseraient tous les résultats dans le même sens).')}
           {li('Les moyennes des laboratoires suivent une loi normale.', 'Le test de Grubbs repère une moyenne trop éloignée des autres.')}
           {li('Des essais indépendants,', 'réalisés dans des conditions de répétabilité (même opérateur, même appareil, court intervalle de temps), et le même nombre n d’essais dans chaque laboratoire.')}
           {li('Au moins 8 laboratoires', 'sont recommandés par la norme ; les tests de Cochran et de Grubbs utilisent les tables de valeurs critiques de la norme (ici n ≤ 6 essais, p ≤ 20 laboratoires).')}
@@ -1479,9 +1481,10 @@ function DefiInterlabo() {
     { id: 'vg', q: 'Au premier passage, la moyenne la plus éloignée est…', choix: true, vrai: g1.verdict },
     ...(() => {
       const { y, srD, sRD } = defi, r = 2.8 * srD, ec = Math.abs(y[0] - y[1]), ok = ec <= r + 1e-9, mm = (y[0] + y[1]) / 2, U = 2 * sRD;
-      const E = ecritureResultat(mm, U), Ebad1 = ecritureResultat(mm, 2 * srD);
+      const E = ecritureResultat(mm, U), Ebad1 = ecritureResultat(mm, 2 * srD), Ebad2 = ecritureResultat(mm, U / 2);
       const bonne = `${E.m} ± ${E.U} mmol/L (k = 2)`;
-      const mal = [`${Ebad1.m} ± ${Ebad1.U} mmol/L (k = 2)`, `${mm.toFixed(E.d + 2).replace('.', ',')} ± ${(U).toFixed(E.d + 2).replace('.', ',')} mmol/L (k = 2)`];
+      const m0 = `${Ebad1.m} ± ${Ebad1.U} mmol/L (k = 2)`;
+      const mal = [m0 !== bonne ? m0 : `${Ebad2.m} ± ${Ebad2.U} mmol/L (k = 2)`, `${mm.toFixed(E.d + 2).replace('.', ',')} ± ${(U).toFixed(E.d + 2).replace('.', ',')} mmol/L (k = 2)`];
       const opts = defi.ordre === 1 ? [mal[0], bonne, mal[1]] : defi.ordre === 2 ? [mal[1], mal[0], bonne] : [bonne, mal[0], mal[1]];
       return [
         { id: 'r', q: 'Limite de répétabilité r = 2,8 × s_r', vrai: r, tol: 0.03, aff: fmt(r, 3), u: 'mmol/L' },

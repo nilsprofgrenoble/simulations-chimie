@@ -12,9 +12,11 @@ import { KIT } from "../commun";
 function rng(graine) { let a = graine >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 export function regimeFilm(lambda) {
-  if (lambda < 0.95) return { cle: 'inf', signe: '<', texte: 'CPV < CPVC', detail: lambda < 0.5 ? 'film brillant, non poreux' : 'film satiné, non poreux' };
-  if (lambda <= 1.05) return { cle: 'egal', signe: '=', texte: 'CPV = CPVC', detail: 'film mat, non poreux' };
-  return { cle: 'sup', signe: '>', texte: 'CPV > CPVC', detail: 'film mat, poreux, peu cohésif' };
+  // Mêmes seuils que aspect() du modèle (0,5 ; 0,8 ; 1) : le schéma ne contredit jamais le résultat affiché
+  const detail = lambda < 0.5 ? 'film brillant, non poreux' : lambda < 0.8 ? 'film satiné, non poreux' : lambda <= 1 ? 'film mat, non poreux' : 'film mat, poreux, peu cohésif';
+  if (lambda < 0.98) return { cle: 'inf', signe: '<', texte: 'CPV < CPVC', detail };
+  if (lambda <= 1.02) return { cle: 'egal', signe: '=', texte: 'CPV = CPVC', detail };
+  return { cle: 'sup', signe: '>', texte: 'CPV > CPVC', detail };
 }
 
 function construire(lambda) {

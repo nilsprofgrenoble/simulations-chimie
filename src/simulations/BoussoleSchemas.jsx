@@ -70,6 +70,6 @@ export const SchemaTrompe = () => (
     <polygon points="132,84 84,74 84,94" fill={ROUGE}/><polygon points="48,84 96,74 96,94" fill="#cbd5e1"/>
     <Arr x1={90} y1={40} x2={90} y2={14} c={BLEU} w={2.6}/><T x={100} y={22} c={BLEU}>nord</T>
     <rect x="212" y="52" width="70" height="64" rx="8" fill="#fed7aa" stroke={ORANGE} strokeWidth="2.5"/><T x={247} y={90} a="middle" c={ORANGE} w={700}>source</T>
-    <Arr x1={196} y1={84} x2={142} y2={84} c={ORANGE} w={3.4}/>
+    <Arr x1={142} y1={84} x2={204} y2={84} c={ORANGE} w={3.4}/>
     <T x={150} y={142} a="middle" c={ROUGE} w={700}>champ local ≫ champ terrestre</T>
   </Svg>);

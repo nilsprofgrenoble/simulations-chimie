@@ -67,7 +67,9 @@ export const densiteF = (x, d1, d2) => {
 };
 // Table de Fisher 5 % telle qu'elle est donnée aux élèves (valeurs arrondies à 2 décimales)
 export const DDL1_TABLE = [1, 2, 3, 4, 5, 6];
-export const DDL2_TABLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24, 30, 40, 60];
+// Pourcentage affiché : une décimale près du seuil de 80 % (79,65 % ne s'affiche pas « 80 % » quand il est refusé)
+export const pcAff = p => nbf(p * 100, Math.abs(p * 100 - 80) < 0.5 ? 1 : 0);
+export const DDL2_TABLE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 28, 30, 40, 60];
 export const fTable = (d1, d2) => Math.round(fCritique(d1, d2) * 100) / 100;
 
 // ---------- analyse de variance ----------
@@ -188,9 +190,9 @@ export const diagDefiEssais = d => {
   const x = Number(String(d.txt).replace(',', '.'));
   if (!Number.isFinite(x) || !Number.isInteger(x) || x < 2) return { ok: false, msg: 'Donnez un nombre entier d’essais par méthode (au moins 2).' };
   const p = puissance(x, d.biais, d.disp), pmoins = puissance(d.nmin - 1, d.biais, d.disp);
-  if (x === d.nmin) return { ok: true, msg: `✓ Avec ${x} essais par méthode, le test détecte l’écart dans ${nbf(p * 100, 0)} % des cas.` };
-  if (x < d.nmin) return { ok: false, msg: `Avec ${x} essais par méthode, le test ne détecte l’écart que dans ${nbf(p * 100, 0)} % des cas : c’est moins de 80 %.` };
-  return { ok: false, msg: `Avec ${x} essais, on détecte l’écart dans ${nbf(p * 100, 0)} % des cas, mais on peut faire moins : avec ${d.nmin - 1} essais on n’atteint que ${nbf(pmoins * 100, 0)} %.` };
+  if (x === d.nmin) return { ok: true, msg: `✓ Avec ${x} essais par méthode, le test détecte l’écart dans ${pcAff(p)} % des cas.` };
+  if (x < d.nmin) return { ok: false, msg: `Avec ${x} essais par méthode, le test ne détecte l’écart que dans ${pcAff(p)} % des cas : c’est moins de 80 %.` };
+  return { ok: false, msg: `Avec ${x} essais, on détecte l’écart dans ${pcAff(p)} % des cas, mais on peut faire moins : avec ${d.nmin - 1} essais on n’atteint que ${pcAff(pmoins)} %.` };
 };
 // Défi 2 : verdict sur un jeu tiré. Réponses : 'ecart' | 'pasEcart' | 'douteux' (dispersions trop différentes pour appliquer le test)
 export const tirageDefiVerdict = (rnd = Math.random) => {
