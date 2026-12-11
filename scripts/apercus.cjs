@@ -27,6 +27,7 @@ const CONFIG = {
   426: { curseur: false },
   427: { curseur: false },
   428: { curseur: false },
+  412: { svg: 'Spectrophotomètre', curseur: false, n: 1 },
   411: { svg: 'Courbe du pH', curseur: false, bouton: /Verser en continu/, n: 24, fps: 4 },
   415: { svg: 'la photo : focale', curseur: false, sansCommande: true, n: 1 },
   410: { svg: 'Oscilloscope', curseur: false, n: 1 },

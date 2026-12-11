@@ -2746,6 +2746,26 @@ function genAb1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
+// Sim 412 (1STL SPCL) : absorbance d'après la fraction transmise, concentration par la droite d'étalonnage, échantillon dilué
+function genSpc1Calcul() {
+  const tr = tire([0.20, 0.25, 0.40, 0.50, 0.63]), a = tire([0.0215, 0.0480, 0.129]), Ax = tire([0.31, 0.47, 0.58, 0.72]), d = tire([5, 10, 20]), Ad = tire([0.36, 0.44, 0.61]);
+  const A1 = -Math.log10(tr), C2 = Ax / a, C3 = Ad / a * d;
+  const intro = <>Spectrophotométrie, cuve de 1 cm. Droite d’étalonnage d’un colorant à λ<sub>max</sub> : <b>A = {FM.nbf(a, a < 0.1 ? 4 : 3)} × C</b>, avec C en µmol/L.</>;
+  const q1 = { id: 's0', type: 'num', q: <>Une solution ne transmet que <b>{FM.nbf(tr * 100, 0)}{NB}%</b> de la lumière (I = {FM.nbf(tr, 2)} × I<sub>0</sub>). Quelle est son <b>absorbance</b> ?</>, unite: '', vrai: A1, tolRel: 0.02, csMin: 2,
+    aide: <>A = log(<Frac haut="I₀" bas="I" />).</>,
+    pieges: [[-A1, 'A est positive : c’est log(I₀ divisé par I).'], [1 / tr, 'Il faut le logarithme du rapport.']],
+    expl: <>A = log(<Frac haut="1" bas={FM.nbf(tr, 2)} />) = <b>{FM.nbf(A1, 2)}</b>.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Un échantillon donne <b>A<sub>x</sub> = {FM.nbf(Ax, 2)}</b>. Quelle est sa <b>concentration</b>, en µmol/L ?</>, unite: 'µmol/L', vrai: C2, tolRel: 0.02, csMin: 2,
+    aide: <>C = <Frac haut="A" bas="k" />, k étant la pente de la droite.</>,
+    pieges: [[Ax * a, 'On divise A par la pente.'], [a / Ax, 'Fraction renversée.']],
+    expl: <>C = <Frac haut={FM.nbf(Ax, 2)} bas={FM.nbf(a, a < 0.1 ? 4 : 3)} /> = <b>{FM.nbf(C2, C2 < 10 ? 2 : 1)}{NB}µmol/L</b>.</> };
+  const q3 = { id: 's2', type: 'num', q: <>Un sirop trop coloré est dilué <b>{d} fois</b> ; la solution diluée donne A = {FM.nbf(Ad, 2)}. Quelle est la concentration du <b>sirop</b>, en µmol/L ?</>, unite: 'µmol/L', vrai: C3, tolRel: 0.02, csMin: 2,
+    aide: <>Concentration de la solution diluée par la droite, puis multiplication par le facteur de dilution.</>,
+    pieges: [[Ad / a, 'C’est la concentration de la solution diluée : multipliez par le facteur de dilution.'], [Ad / a / d, 'On multiplie par le facteur de dilution, on ne divise pas.']],
+    expl: <>C<sub>dil</sub> = <Frac haut={FM.nbf(Ad, 2)} bas={FM.nbf(a, a < 0.1 ? 4 : 3)} /> = {FM.nbf(Ad / a, 2)}{NB}µmol/L ; sirop : × {d} = <b>{FM.nbf(C3, 0)}{NB}µmol/L</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['A = log(frac(I₀|I)).', 'Loi de Beer-Lambert : A = k × C, donc C = frac(A|k) dans la gamme.', 'Solution trop concentrée : diluer, puis multiplier par le facteur de dilution.'] };
+}
 // Sim 411 (1STL SPCL) : quantité de titrant versée, concentration par l'équivalence, incertitude-type de type A
 function genTit1Calcul() {
   const Cb = tire([0.050, 0.100, 0.200]), Va = tire([10.0, 20.0]), VE = tire([8.4, 11.6, 13.2, 15.8, 17.4]), V1 = tire([3.0, 4.0, 5.0]);
@@ -9270,6 +9290,7 @@ const FAMILLES_BRUTES = [
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
   { id: 'ond1-calcul', groupe: 'Formules', titre: 'Célérité, longueur d’onde et écho (première STL)', gen: genOnd1Calcul, domaine: 'Ondes mécaniques, son et audition' },
+  { id: 'spc1-calcul', groupe: 'Formules', titre: 'Absorbance, droite d’étalonnage et dilution (première STL)', gen: genSpc1Calcul, domaine: 'Spectroscopies UV-visible et IR, dosage par étalonnage' },
   { id: 'tit1-calcul', groupe: 'Formules', titre: 'Titrage : quantité versée, concentration et incertitude de type A (première STL)', gen: genTit1Calcul, domaine: 'Titrage direct : équivalence et courbe pH-métrique' },
   { id: 'oem1-calcul', groupe: 'Formules', titre: 'Longueur d’onde, énergie d’un photon et raie atomique (première STL)', gen: genOem1Calcul, domaine: 'Lumière : ondes électromagnétiques et photons' },
   { id: 'int1-calcul', groupe: 'Formules', titre: 'Poids, variation de vitesse et puissance (première STL)', gen: genInt1Calcul, domaine: 'Forces, chute verticale, énergie et puissance' },
