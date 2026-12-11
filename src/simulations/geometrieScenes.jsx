@@ -70,7 +70,7 @@ export function Vue3D({ ent, lobes = null, showNL = false, charges = false, G = 
     const mx = (p0.x + p1.x) / 2, my = (p0.y + p1.y) / 2, ry = 10, rx = Math.max(len / 2, ry);
     elems.push({ z: (p0.z + p1.z) / 2, k: `l${k}`, el: <g key={`l${k}`} transform={`rotate(${arrondi(ang)} ${arrondi(mx)} ${arrondi(my)})`}>
       <ellipse cx={mx} cy={my} rx={rx} ry={ry} fill="#c4b5fd" fillOpacity="0.5" stroke="#6d28d9" strokeWidth="1.6"/>
-      <circle cx={mx - 3.5} cy={my} r="2.3" fill="#4c1d95"/><circle cx={mx + 3.5} cy={my} r="2.3" fill="#4c1d95"/></g> });
+      <line x1={mx} y1={my - 6} x2={mx} y2={my + 6} stroke="#4c1d95" strokeWidth="3" strokeLinecap="round"/></g> });   // doublet = un trait (convention du cours), jamais deux points
   });
   // atomes (les lettres sont dessinées dans une couche au-dessus de tout, pour rester lisibles sous les doublets)
   const qs = charges ? M.chargesPartielles(ent) : null;
