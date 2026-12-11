@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useMemo } from "react";
-import { cardStyle, fmt, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, Curseur, ORANGE_GUIDE, avecIndices, IndiceDefi, OngletExercices, Formule } from "../commun";
+import { cardStyle, fmt, lireNombre, proche, accepte, diagnostiquer, VoirCorrection, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, Curseur, ORANGE_GUIDE, avecIndices, IndiceDefi, OngletExercices, Formule } from "../commun";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
 import { FZ, FNormale, FMasque, FBorne, FIso, FBilanApt } from "./AptitudeSchemas";
@@ -260,7 +260,7 @@ function Hypotheses({ formules = ['ref'], consensus = false }) {
     L.push(li('robsimple', 'Une simplification', <>la norme ISO 13528 calcule une moyenne et un écart-type robustes par un algorithme itératif (l'« algorithme A »). Ici, on utilise la médiane et s* = 1,483 × MAD, plus simples à comprendre.</>));
   }
   if (f.includes('iso')) {
-    L.push(li('sigpt', 'σ_pt fixé à l’avance', 'par l’organisateur (exigence de la méthode, campagnes précédentes, étude de fidélité…), et non calculé avec les résultats que l’on juge.'));
+    L.push(li('sigpt', 'σ_pt fixé à l’avance', 'par l’organisateur (exigence de la méthode, campagnes précédentes, étude de fidélité…), avant d’examiner les résultats. S’il est tiré des participants eux-mêmes (écart-type robuste), il dépend d’eux et perd cet avantage.'));
     if (consensus) L.push(li('xptcons', 'Une valeur assignée assez sûre', <>ici, x<sub>pt</sub> est la médiane des participants : elle est elle-même incertaine, d'incertitude u(x<sub>pt</sub>) ≈ 1,25 s* / √p. La norme demande u(x<sub>pt</sub>) ≤ 0,3 σ<sub>pt</sub> ; sinon, la valeur assignée est trop incertaine pour juger les laboratoires.</>));
     else L.push(li('xptref', 'Une valeur assignée sûre', 'matériau de référence certifié, ou valeur de référence d’un laboratoire expert, dont l’incertitude est négligeable devant σ_pt.'));
   }
@@ -268,7 +268,7 @@ function Hypotheses({ formules = ['ref'], consensus = false }) {
 }
 
 // ════════════════ SIMULATION ════════════════
-const INDICE_Q = {"m": "Moyenne de tous les résultats des laboratoires.", "s": "Écart-type expérimental : division par n − 1.", "zk": "z = (résultat du laboratoire − x̄) ÷ s.", "zl": "z = (résultat − x_pt) ÷ σ_pt, avec les valeurs imposées par la norme ISO.", "b": "Le maximum de |z| vaut (n − 1)/√n pour n laboratoires."};
+const INDICE_Q = {"m": "Moyenne de tous les résultats des laboratoires.", "s": "Écart-type expérimental : division par n − 1.", "zk": "z = frac(résultat du laboratoire − x̄|s).", "zl": "z = frac(résultat − x_pt|σ_pt), avec les valeurs imposées par la norme ISO.", "b": "Le maximum de |z| vaut (n − 1)/√n pour n laboratoires."};
 export function SimulationAptitude() {
   const [mode, setMode] = useState(() => modeOuverture('aptitude-guide-v2'));
   useSignalerMode(mode);
@@ -351,7 +351,7 @@ export function SimulationAptitude() {
     { id: 'moyenne', titre: 'La formule du référentiel', focus: [],
       texte: <>Le référentiel et les « Repères pour la formation » utilisent{FZi}où x̄ et s sont la moyenne et
         l'écart-type expérimental des résultats de <strong>tous</strong> les laboratoires. Les résultats (mg/L) : {P.map(x => fmt(x, 1)).join(' ; ')}.</>,
-      tache: { type: 'num', q: 'Moyenne x̄', unite: 'mg/L', vrai: mP, tol: 0.002, affiche: x => fmt(x, 2),
+      tache: { type: 'num', q: 'Moyenne x̄', unite: 'mg/L', vrai: mP, tol: 0.01, affiche: x => fmt(x, 2),
         calcul: () => ['Moyenne : x̄ = (somme des résultats) / (nombre de laboratoires N).',
           `Somme = ${P.map(x => fmt(x, 1)).join(' + ')} = ${fmt(P.reduce((a, b) => a + b, 0), 1)} mg/L ; N = ${P.length}.`,
           `x̄ = frac(${fmt(P.reduce((a, b) => a + b, 0), 1)}|${P.length}) = ${fmt(mP, 2)} mg/L.`],
@@ -407,7 +407,7 @@ export function SimulationAptitude() {
       tache: { type: 'action', ok: formule === 'exclu', consigne: formule === 'exclu' ? null : 'Choisissez la formule « Labo évalué exclu ».' } },
     { id: 'exclu', titre: 'Le laboratoire 10, sans lui-même', focus: [],
       texte: <>Regardez son nouveau z-score dans le tableau.</>,
-      tache: { type: 'qcm', q: 'Avec cette formule, le laboratoire 10 est…', options: ['non satisfaisant', 'plutôt discutable', 'satisfaisant'], bonne: 0,
+      tache: { type: 'qcm', q: 'Avec cette formule, le laboratoire 10 est…', options: ['non satisfaisant', 'tout juste discutable', 'satisfaisant'], bonne: 0,
         expl: `Son z passe de ${fmt(zRef[9], 2)} à ${fmt(tousZ.exclu && PARCOURS.v === v ? tousZ.exclu[9] : NaN, 1)} : la même mesure, un tout autre verdict. Le choix de la formule n’est pas un détail.`, indice: "Recalculez z avec la référence et l’écart-type imposés par la formule, puis comparez à 2 et à 3." } },
     { id: 'borne', titre: 'Une limite mathématique', focus: ['alertes'],
       texte: <>Revenez à la formule du référentiel et lisez la première alerte. Avec p laboratoires, cette formule ne peut jamais donner |z| &gt; {avecIndices('frac(p − 1|√p)')}.</>,
@@ -415,11 +415,11 @@ export function SimulationAptitude() {
         expl: 'Avec 9 laboratoires, la borne tombe à 2,67 ; avec 5, à 1,79 : même « discutable » devient impossible. Il faut le savoir avant d’interpréter un essai à peu de participants.', indice: "Quand x̄ et s viennent des mêmes résultats, |z| est limité à (n − 1)/√n. Comparez ce maximum à 2 et à 3." } },
     { id: 'bilan2', titre: 'Le bilan', focus: [],
       retenirTitre: 'Une limite mathématique',
-      retenir: <><FBorne/>{puces(<>Si x̄ et s incluent le laboratoire évalué, |z| ne peut pas dépasser (p − 1) ÷ √p.</>, <>Avec peu de participants, certaines catégories sont impossibles à atteindre.</>)}</>,
+      retenir: <><FBorne/>{puces(<>Si x̄ et s incluent le laboratoire évalué, |z| ne peut pas dépasser frac(p − 1|√p).</>, <>Avec peu de participants, certaines catégories sont impossibles à atteindre.</>)}</>,
       texte: <>Vous avez vu que le seuil 2 et le seuil 3 supposent une loi normale, qu’un laboratoire aberrant peut se cacher dans x̄ et s, et que la formule du référentiel a une limite mathématique. Le parcours 3 présente les statistiques robustes et la norme ISO 13528.</>, tache: null },
     { id: 'robuste', titre: 'Des statistiques robustes', focus: ['formule'],
       texte: <>Choisissez « Médiane et MAD (robuste) » : la médiane remplace la moyenne, et s* = 1,483 × MAD remplace s (la MAD est la médiane des écarts absolus à la médiane). Une valeur aberrante les déplace très peu. Les résultats (mg/L) : {P.map(x => fmt(x, 1)).join(' ; ')}.</>,
-      tache: { type: 'num', q: 'Médiane des 10 résultats', unite: 'mg/L', vrai: medP, tol: 0.001, affiche: x => fmt(x, 2),
+      tache: { type: 'num', q: 'Médiane des 10 résultats', unite: 'mg/L', vrai: medP, tol: 0.01, affiche: x => fmt(x, 2),
         calcul: () => { const t = [...P].sort((a, b) => a - b), n = t.length;
           return [`On range les ${n} résultats par ordre croissant : ${t.map(x => fmt(x, 1)).join(' ; ')}.`,
             `N = ${n} est pair : la médiane est la moyenne des deux valeurs centrales (les ${n / 2}e et ${n / 2 + 1}e).`,
@@ -622,12 +622,19 @@ export function SimulationAptitude() {
     const zk = (vv[defi.k] - m) / s, zLoinRef = (vv[iLoin] - m) / s, zLoinIso = (vv[iLoin] - 24) / defi.sigma, zMax = (vv.length - 1) / Math.sqrt(vv.length);
     const catIso = categorie(zLoinIso).label;
     const Q = [
-      { id: 'm', q: 'Moyenne x̄', vrai: m, tol: 0.002, aff: fmt(m, 2) },
-      { id: 's', q: 'Écart-type expérimental s', vrai: s, tol: 0.02, aff: fmt(s, 2) },
-      { id: 'zk', q: `z-score du laboratoire ${defi.k + 1} (formule du référentiel)`, vrai: zk, tol: 0.04, aff: fmt(zk, 2) },
-      { id: 'zl', q: `Le laboratoire ${iLoin + 1} est le plus éloigné. Son z-score avec la formule ISO (x_pt = 24,0 mg/L, σ_pt = ${fmt(defi.sigma, 1)} mg/L)`, vrai: zLoinIso, tol: 0.03, aff: fmt(zLoinIso, 2) },
-      { id: 'b', q: `Avec ${vv.length} laboratoires, valeur maximale possible de |z| avec la formule du référentiel`, vrai: zMax, tol: 0.01, aff: fmt(zMax, 2) },
+      { id: 'm', q: 'Moyenne x̄', vrai: m, tol: 0.005, aff: fmt(m, 2), pieges: [[mediane(vv), 'C’est la médiane : la moyenne est la somme des résultats divisée par leur nombre.']],
+        corr: `x̄ = somme des ${vv.length} résultats / ${vv.length} = ${fmt(m, 3)} mg/L.` },
+      { id: 's', q: 'Écart-type expérimental s', vrai: s, tol: 0.04, aff: fmt(s, 2), pieges: [[ecartTypePop(vv), 'Vous avez divisé par n : l’écart-type expérimental divise par n − 1 (touche s_x ou σ_n−1 de la calculatrice).', 0.01]],
+        corr: `s = racine de [somme des (x − x̄)² / (${vv.length} − 1)] = ${fmt(s, 3)} mg/L (division par n − 1).` },
+      { id: 'zk', q: `z-score du laboratoire ${defi.k + 1} (formule du référentiel)`, vrai: zk, tol: 0.04, abs: 0.03, aff: fmt(zk, 2),
+        corr: `z = (x − x̄)/s = (${fmt(vv[defi.k], 1)} − ${fmt(m, 3)})/${fmt(s, 3)} = ${fmt(zk, 2)}.` },
+      { id: 'zl', q: `Le laboratoire ${iLoin + 1} est le plus éloigné. Son z-score avec la formule ISO (x_pt = 24,0 mg/L, σ_pt = ${fmt(defi.sigma, 1)} mg/L)`, vrai: zLoinIso, tol: 0.03, abs: 0.03, aff: fmt(zLoinIso, 2),
+        pieges: [[zLoinRef, 'C’est le z-score avec x̄ et s des participants : ici, utilisez x_pt = 24,0 mg/L et σ_pt donnés par l’organisateur.']],
+        corr: `z = (x − x_pt)/σ_pt = (${fmt(vv[iLoin], 1)} − 24,0)/${fmt(defi.sigma, 1)} = ${fmt(zLoinIso, 2)}.` },
+      { id: 'b', q: `Avec ${vv.length} laboratoires, valeur maximale possible de |z| avec la formule du référentiel`, vrai: zMax, tol: 0.03, aff: fmt(zMax, 2),
+        corr: `|z| max = (p − 1)/√p = (${vv.length} − 1)/√${vv.length} = ${fmt(zMax, 2)}.` },
     ];
+    const bonne = q => { const rep = defi.reps[q.id] || '', x = lireNombre(rep); return accepte(x, rep, q.vrai, q.tol) || (q.abs != null && isFinite(x) && Math.abs(x - q.vrai) <= q.abs); };
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 }}>
@@ -635,7 +642,7 @@ export function SimulationAptitude() {
           <div style={{ fontFamily: 'monospace', fontSize: 14, margin: '6px 0', background: 'white', border: `1px solid ${KIT.bord}`, borderRadius: 6, padding: '6px 8px' }}>{vv.map(x => fmt(x, 1)).join(' ; ')}</div>
         </div>
         {Q.map((q, k) => {
-          const rep = defi.reps[q.id] || '', ok = proche(lireNombre(rep), q.vrai, q.tol);
+          const rep = defi.reps[q.id] || '', ok = bonne(q);
           return (
             <div key={q.id} style={{ borderLeft: `3px solid ${defi.verifie ? (ok ? '#16a34a' : '#dc2626') : KIT.bord}`, paddingLeft: 8 }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{k + 1}. {avecIndices(q.q)}</div>
@@ -645,12 +652,13 @@ export function SimulationAptitude() {
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 110 }}/>
                 {defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
-              {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.aff}</div>}
+              {defi.verifie && !ok && <><div style={{ fontSize: 13, color: '#b91c1c', marginTop: 3 }}>{avecIndices(diagnostiquer(rep, q.vrai, { pieges: q.pieges || [], tol: q.tol }))}</div>
+                <VoirCorrection>{avecIndices(q.corr)} Réponse attendue : {q.aff}.</VoirCorrection></>}
             </div>
           );
         })}
         <div style={{ display: 'flex', gap: 6 }}>
-          <button onClick={() => { noterDefi(Q.every(q => proche(lireNombre(defi.reps[q.id] || ''), q.vrai, q.tol))); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
+          <button onClick={() => { noterDefi(Q.every(bonne)); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
           <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouvelle campagne</button>
         </div>
         {defi.verifie && <div style={{ fontSize: 13.5, color: KIT.txt, lineHeight: 1.5, background: 'white', border: `1px solid ${KIT.bord}`, borderRadius: 6, padding: '6px 8px' }}>
