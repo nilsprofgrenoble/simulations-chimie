@@ -309,6 +309,7 @@ export function SimulationDebits({ naviguer }) {
   const parc = parcBrut === 2 ? 2 : 1;
   const guide = parc === 2 ? g2 : g1, setGuide = parc === 2 ? setG2 : setG1;
   const [defi, setDefi] = useState(null);
+  const [niveauD, setNiveauD] = useState('base');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [fluide, setFluide] = useState('eau');
   const [ouv, setOuv] = useState(5);
@@ -567,15 +568,20 @@ export function SimulationDebits({ naviguer }) {
     const a1 = Number(v1.toPrecision(3)), a2 = Number(v2.toPrecision(3));
     const ch3 = chaineQv(a1, m1, t1, v3, t3, r0, sig(a1)), ch4 = chaineQv(a2, m2, t2, v4, t4, r0, sig(a2));
     const vrai3 = analyser(chaineQv(v1, m1, t1, v3, t3, r0)).valeur, vrai4 = analyser(chaineQv(v2, m2, t2, v4, t4, r0)).valeur;
-    const Q = [
+    const Qtous = [
       { id: 'q1', q: <>Débit massique Q<sub>m</sub> en <strong>{uniteSimple(defi.c1)}</strong></>, unite: uniteSimple(defi.c1), vrai: v1, tol: 0.01, ch: ch1, nom: 'Q_m', indice: 'Q_m = frac(m|Δt). Écrivez les unités dans le calcul et multipliez par des fractions égales à 1 pour convertir la masse et la durée (1 kg = 1 000 g ; 1 min = 60 s ; 1 h = 3 600 s ; 1 t = 1 000 kg).' },
       { id: 'q2', q: <>Débit massique Q<sub>m</sub> en <strong>{uniteSimple(defi.c2)}</strong></>, unite: uniteSimple(defi.c2), vrai: v2, tol: 0.01, ch: ch2, nom: 'Q_m', indice: 'Même calcul que la question 1, avec d’autres unités : Q_m = frac(m|Δt), puis conversion de la masse et de la durée par des fractions égales à 1.' },
       { id: 'q3', q: <>Masse volumique ρ du fluide (en SI)</>, unite: 'kg·m⁻³', vrai: r0, tol: 0.03, ch: null, indice: 'ρ = d × ρ_eau, avec ρ_eau = 1 000 kg·m⁻³. La densité n’a pas d’unité ; le résultat est en kg·m⁻³.' },
       { id: 'q4', q: <>Débit volumique Q<sub>v</sub> en <strong>{uniteSimple(defi.c3)}</strong> (déduit de Q<sub>m</sub> en {uniteSimple(defi.c1)})</>, unite: uniteSimple(defi.c3), vrai: vrai3, tol: 0.015, ch: ch3, nom: 'Q_v', indice: 'Q_v = frac(Q_m|ρ) : multipliez Q_m par frac(1 m³|ρ kg) pour que les kg se simplifient, puis convertissez (1 m³ = 1 000 L ; 1 h = 60 min = 3 600 s). Partez de la valeur de Q_m trouvée à la question 1, arrondie à 3 chiffres significatifs.' },
       { id: 'q5', q: <>Débit volumique Q<sub>v</sub> en <strong>{uniteSimple(defi.c4)}</strong> (déduit de Q<sub>m</sub> en {uniteSimple(defi.c2)})</>, unite: uniteSimple(defi.c4), vrai: vrai4, tol: 0.015, ch: ch4, nom: 'Q_v', indice: 'Même démarche que la question 4 : Q_v = frac(Q_m|ρ) avec la valeur de Q_m de la question 2, puis conversion des unités par des fractions égales à 1.' },
     ];
+    const Q = niveauD === 'base' ? Qtous.filter(qu => ['q1', 'q3', 'q4'].includes(qu.id)) : Qtous;
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button onClick={() => { setNiveauD('base'); setDefi(df => ({ ...df, verifie: false, corr: false })); }} style={stylePetitBouton(niveauD === 'base', '#0ea5e9')}>Niveau 1 : 3 questions</button>
+          <button onClick={() => { setNiveauD('complet'); setDefi(df => ({ ...df, verifie: false, corr: false })); }} style={stylePetitBouton(niveauD === 'complet', '#0ea5e9')}>Niveau 2 : 5 questions, plus de conversions</button>
+        </div>
         <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.6 }}>
           Une canalisation permet de remplir une cuve. On ouvre le robinet pendant <strong>{dtTxtD} {defi.uT}</strong> et on pèse le fluide recueilli : <strong>{mTxt} {defi.uM}</strong>.
           Le fluide est <strong>{FLUIDES[defi.fl].nom.toLowerCase()}</strong>, de densité <strong>d = {String(d0).replace('.', ',')}</strong>.

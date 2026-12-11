@@ -259,7 +259,16 @@ export function SimulationDosageEtalonnage() {
 
   function mesurer(m) {
     const g = graine * 31 + tirage * 7 + (m === 'fioles' ? 1 : 0) + (enDefi ? 999 : 0);
-    const d = mesurerGamme(T, volumes, m, g);
+    let d = mesurerGamme(T, volumes, m, g);
+    // Parcours guidé : on garde un tirage qui montre le contraste attendu (une même fiole injectée deux fois : F > F critique ;
+    // deux fioles indépendantes : F ≤ F critique), sinon l'élève pourrait ne voir aucune différence selon le hasard.
+    if (!enDefi) {
+      for (let k = 0; k < 80; k++) {
+        const f = regression(d.x, d.y).fisher;
+        if (!f || (m === 'injection' ? f.F > f.Fc : f.F <= f.Fc)) break;
+        d = mesurerGamme(T, volumes, m, g + 1000 * (k + 1));
+      }
+    }
     setMes(x => ({ ...x, [m]: d, actif: m, ech: null }));
     setTirage(t => t + 1);
   }
