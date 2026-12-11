@@ -128,12 +128,12 @@ export function SimulationOem1() {
       texte: <>Un <strong>système dispersif</strong> (prisme ou réseau) sépare les radiations d’une lumière : on obtient son <strong>spectre</strong>. Ci-contre : la lumière d’une lampe à incandescence, dont le filament métallique est porté à 2 800{NB}K.</>,
       tache: { type: 'qcm', q: 'Comment décrire ce spectre ?', ordreFixe: true, bonne: 0,
         options: ['Spectre continu : un solide chaud émet', 'Spectre de raies : quelques couleurs isolées', 'Spectre d’absorption, avec des raies noires', 'Une seule raie : lumière monochromatique'],
-        expl: 'Toutes les couleurs sont présentes, sans interruption : spectre continu. C’est le cas des solides et des liquides chauds (incandescence) ; plus la source est chaude, plus le spectre s’enrichit en bleu.',
+        expl: 'Toutes les couleurs sont présentes, sans interruption : spectre continu. C’est le cas des corps chauds et denses : solides, liquides, ou gaz sous forte pression comme le Soleil (incandescence) ; plus la source est chaude, plus le spectre s’enrichit en bleu.',
         indice: 'Y a-t-il des zones noires entre les couleurs ?' } },
     { id: 'raies', titre: 'Une lampe spectrale',
       texte: <>Ci-contre : le spectre d’une <strong>lampe spectrale au cadmium</strong>, utilisée au laboratoire pour étalonner les spectroscopes. On n’y voit que quelques raies colorées sur fond noir : c’est un <strong>spectre de raies d’émission</strong>.</>,
       tache: { type: 'qcm', q: 'Que contient une lampe spectrale ?', ordreFixe: true, bonne: 2,
-        options: ['Un filament de métal très chaud', 'Un liquide coloré qui filtre la lumière', 'Un gaz dont les atomes sont excités', 'Un solide porté à 5 800 K, comme le Soleil'],
+        options: ['Un filament de métal très chaud', 'Un liquide coloré qui filtre la lumière', 'Un gaz dont les atomes sont excités', 'Un corps dense très chaud, comme le Soleil'],
         expl: 'Dans un gaz, les atomes sont isolés : excités (décharge électrique), ils n’émettent que quelques radiations, caractéristiques de l’élément. Spectre de raies = gaz excité.',
         indice: 'Quel type de source donne un spectre continu ? Et l’autre type ?' } },
     { id: 'laser', titre: 'La lumière d’un laser',
@@ -155,7 +155,7 @@ export function SimulationOem1() {
         expl: 'La bande noire est vers 640 nm (orangé-rouge) : ces radiations sont absorbées. La solution transmet le reste, surtout le bleu-vert : elle paraît bleue (couleur complémentaire de celle absorbée).',
         indice: 'Où se trouve la bande sombre ? Une solution ne paraît pas de la couleur qu’elle absorbe.' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1',
-      retenirTitre: 'Spectres d’émission et d’absorption', retenir: <><CarteSpectres /><ul style={ULS}><li>Continu : solide ou liquide chaud ; raies : gaz excité ; laser : une seule raie.</li><li>Absorption : bandes ou raies noires sur le spectre de la lumière blanche.</li></ul></>,
+      retenirTitre: 'Spectres d’émission et d’absorption', retenir: <><CarteSpectres /><ul style={ULS}><li>Continu : corps chaud et dense (solide, liquide, Soleil) ; raies : gaz excité ; laser : une seule raie.</li><li>Absorption : bandes ou raies noires sur le spectre de la lumière blanche.</li></ul></>,
       texte: <>Vous savez qu’une onde électromagnétique se propage dans le vide à c = 3,00 × 10⁸ m/s, relier λ et f, classer les domaines, et reconnaître spectres continus, de raies et d’absorption. Parcours suivant : « 2. Photons et raies ».</>, tache: null },
   ];
   const ETAPES2 = [
@@ -185,7 +185,7 @@ export function SimulationOem1() {
         expl: 'Les rayons X ont la plus grande fréquence (la plus petite λ) : leurs photons sont les plus énergétiques, assez pour abîmer les cellules, d’où les précautions en radiologie.',
         indice: 'Repérez sur le spectre le domaine de plus grande fréquence.' } },
     { id: 'niveaux', titre: 'Des énergies bien précises',
-      texte: <>Ci-contre, les <strong>niveaux d’énergie</strong> de l’atome de potassium (valeurs de tables). L’état de plus basse énergie est l’<strong>état fondamental</strong> (E₁, pris à 0{NB}eV) ; les autres sont des états <strong>excités</strong>. L’énergie d’un atome est <strong>quantifiée</strong> (modèle de Bohr).</>,
+      texte: <>Ci-contre, les <strong>niveaux d’énergie</strong> de l’atome de potassium (valeurs de tables). L’état de plus basse énergie est l’<strong>état fondamental</strong> (E₁, pris à 0{NB}eV) ; les autres sont des états <strong>excités</strong>. L’énergie d’un atome est <strong>quantifiée</strong> (idée introduite par Bohr en 1913).</>,
       tache: { type: 'qcm', q: 'Un atome de potassium peut-il avoir une énergie de 2,00 eV ?', ordreFixe: true, bonne: 1,
         options: ['Oui, toute valeur entre 0 et 3,06 eV est permise', 'Non : son énergie est quantifiée', 'Oui, à condition de le chauffer assez fort', 'Non : un atome n’a jamais d’énergie'],
         expl: 'Seules les énergies des niveaux (0 ; 1,61 ; 2,61 ; 2,67 ; 3,06 eV…) sont possibles : 2,00 eV n’en fait pas partie.',
@@ -297,8 +297,8 @@ export function SimulationOem1() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Constantes</strong> : c = 3,00 × 10⁸{NB}m/s (vide, pratiquement aussi dans l’air), h = 6,63 × 10⁻³⁴{NB}J·s, 1{NB}eV = 1,60 × 10⁻¹⁹{NB}J. Résultats à 3 chiffres significatifs.</li>
       <li><strong>Limites des domaines</strong> : conventionnelles (elles varient d’un ouvrage à l’autre) ; visible d’environ 400 à 800{NB}nm.</li>
-      <li><strong>Spectres des sources et des colorants</strong> : formes simplifiées (incandescence par la loi du corps noir ; LED, bandes d’absorption) ; les couleurs affichées par l’écran sont approximatives.</li>
-      <li><strong>Potassium</strong> : niveaux arrondis à 0,01 eV ; seules les transitions réellement observées sont proposées (les autres sont très improbables, hors programme). Raie rouge réelle : 766-770 nm (doublet), arrondie ici à 772 nm par le calcul.</li>
+      <li><strong>Spectres des sources et des colorants</strong> : formes simplifiées (incandescence par la loi du corps noir ; LED, bandes d’absorption) ; les couleurs affichées par l’écran sont approximatives. Le Soleil est représenté par un corps noir à 5 800 K, sans ses raies d’absorption (raies de Fraunhofer).</li>
+      <li><strong>Potassium</strong> : niveaux arrondis à 0,01 eV ; seules les transitions réellement observées sont proposées (les autres sont très improbables, hors programme). Raies réelles (tables) : rouge 766,5 et 769,9 nm, violette 404,4 et 404,7 nm ; le calcul avec les constantes et les niveaux arrondis donne 772 nm et 406 nm.</li>
       <li><strong>Raies des éléments</strong> : valeurs principales de tables, arrondies au nm.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
@@ -314,7 +314,7 @@ export function SimulationOem1() {
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
         <li>Onde électromagnétique : se propage dans le vide à c = 3,00 × 10⁸ m/s ; λ = c divisé par f.</li>
-        <li>Spectre continu : solide ou liquide chaud ; spectre de raies : gaz excité ; laser : monochromatique.</li>
+        <li>Spectre continu : corps chaud et dense (solide, liquide, Soleil) ; spectre de raies : gaz excité ; laser : monochromatique.</li>
         <li>Photon : E = h × f ; énergie atomique quantifiée, E photon = ΔE.</li>
       </ul>)}
     </Section>);
