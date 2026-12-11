@@ -139,7 +139,7 @@ export function Topo({ m, aria, max = 420, L = 40, surligneGroupe = false, numer
 /** Représentation de Cram des deux carbones (axe C–C dans le plan), pour une rotation φ du carbone de droite. */
 export function Conformation({ phi, label, energie = true, legende = true, fz = 1 }) {
   const c = O.conformation(phi), S = 62, ox = 180, oy = 118;
-  const pr = p => [ox + (p[0] + 0.55 * p[2]) * S * 1.15, oy - (p[1] - 0.12 * p[2]) * S];   // projection oblique : la profondeur décale vers la droite
+  const pr = p => [ox + (p[0] + 0.7 * p[2]) * S * 1.15, oy - (p[1] - 0.15 * p[2]) * S];   // projection oblique : la profondeur décale vers la droite
   const liaison = (a, b, z, k) => {
     const [x1, y1] = pr(a), [x2, y2] = pr(b), d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d, nx = -uy, ny = ux, sx = x1 + ux * 11, sy = y1 + uy * 11, ex = x2 - ux * 11, ey = y2 - uy * 11;
     if (z > 0.35) return <polygon key={k} points={`${sx},${sy} ${ex + nx * 6.5},${ey + ny * 6.5} ${ex - nx * 6.5},${ey - ny * 6.5}`} fill={COUL.txt} />;

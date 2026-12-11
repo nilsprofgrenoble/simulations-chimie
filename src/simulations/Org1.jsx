@@ -286,12 +286,14 @@ export function SimulationOrg1() {
 
   // ---------- défis ----------
   const verifier = () => { const dq = O.diagDefi(defi); setDefi(d => ({ ...d, verifie: true, ok: dq.ok, dq })); (defi.genre === 'famille' ? noterA : noterB)(dq.ok); };
+  const sceneDefi = defi && (defi.genre === 'famille' ? <Topo m={MO(defi.id)} aria="Formule topologique de la molécule du défi." /> : <Paire a={defi.a} b={defi.b} noms={false} />);
   const voletDefi = defi && (<div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
       {[['famille', 'Quelle famille ?'], ['isomeres', 'Quelle isomérie ?']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
     </div>
     <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />{defi.genre === 'famille' ? 'Défi : à quelle famille appartient cette molécule ?' : 'Défi : quelle relation entre A et B ?'}</div>
-    <div style={{ ...lbl, marginBottom: 8 }}>{defi.genre === 'famille' ? 'Formule topologique ci-contre (les noms sont cachés).' : 'Deux formules topologiques ci-contre : sont-elles isomères, et de quel type ?'}</div>
+    <div style={{ ...lbl, marginBottom: 8 }}>{defi.genre === 'famille' ? 'Formule topologique de la molécule (les noms sont cachés).' : 'Deux formules topologiques A et B : sont-elles isomères, et de quel type ?'}</div>
+    <div className="org1-defi-tel" style={{ ...styleBoite, padding: 6 }}>{sceneDefi}</div>
     <Choix nom="Votre réponse" valeur={defi.rep} onChange={v => setDefi(d => ({ ...d, rep: v, verifie: false, corr: false }))} options={[['', 'choisir…'], ...(defi.genre === 'famille' ? Object.entries(O.FAMILLES).map(([k, f]) => [k, f.nom]) : [['chaîne', 'isomères de chaîne'], ['position', 'isomères de position'], ['fonction', 'isomères de fonction'], ['non isomères', 'pas isomères']])]} />
     <IndiceDefi>{defi.genre === 'famille' ? 'Repérez les atomes O et N : –OH seul (alcool), C=O en bout (aldéhyde) ou dans la chaîne (cétone), C=O et OH sur le même carbone (acide), –NH₂ (amine).' : 'Comparez d’abord les formules brutes (comptez C, H, O, N). Si elles sont égales : même famille ? même squelette ? même place du groupe ?'}</IndiceDefi>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
@@ -305,7 +307,6 @@ export function SimulationOrg1() {
         : <>A : {MO(defi.a).nom} ({O.bruteTexte(MO(defi.a))}) ; B : {MO(defi.b).nom} ({O.bruteTexte(MO(defi.b))}) : {O.bonneDefi(defi) === 'non isomères' ? 'formules brutes différentes, pas isomères' : `isomères de ${O.bonneDefi(defi)}`}.</>}
     </div>}
   </div>);
-  const sceneDefi = defi && (defi.genre === 'famille' ? <Topo m={MO(defi.id)} aria="Formule topologique de la molécule du défi." /> : <Paire a={defi.a} b={defi.b} noms={false} />);
 
   // ---------- hypothèses ----------
   const hypotheses = indicesProfond(
@@ -344,6 +345,7 @@ export function SimulationOrg1() {
         @media (max-width: 900px) { .org1-l1.cote { grid-template-columns: minmax(0, 1fr); } }
         .org1-ex { display: grid; gap: 10px; max-width: 980px; margin: 0 auto; grid-template-columns: minmax(0, 1fr); }
         @media (min-width: 860px) { .org1-ex { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
+        .org1-defi-tel { display: none; } @media (max-width: 900px) { .org1-defi-tel { display: block; margin-bottom: 8px; } .org1-defi-pc { display: none; } }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Molécules organiques : représenter, nommer, isomères et énantiomères</h2>
@@ -358,7 +360,7 @@ export function SimulationOrg1() {
         {enGuide ? <div><CarteParcours rang={parc} total={3} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin} /></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'famille' ? suiviA : suiviB} /></div>}</div> : null}
         <div>
           {enGuide && sceneGuide()}
-          {enDefi && defi && <div style={{ ...styleBoite, padding: 6 }}>{sceneDefi}</div>}
+          {enDefi && defi && <div className="org1-defi-pc" style={{ ...styleBoite, padding: 6 }}>{sceneDefi}</div>}
           {enDefi && <div style={{ marginTop: 10 }}>{panneauHypo}</div>}
         </div>
       </div>}
