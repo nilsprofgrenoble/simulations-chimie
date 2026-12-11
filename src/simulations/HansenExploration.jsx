@@ -105,7 +105,7 @@ const fmtPvap = v => (v < 0.01 ? '< 0,01' : fmt(v, v < 1 ? 2 : v < 10 ? 1 : 0));
 // ils utilisent exactement les mêmes sphères, les mêmes couleurs et les mêmes solvants.
 // poly, poly2 : { nom, d, p, h, R0 } ; SOLVANTS : { nom: { d: [δd, δp, δh], … } } ; cochesListe : noms des solvants à tracer ;
 // actifs : mélange [{ s, pct }] ; ptMel : point du mélange [δd, δp, δh] (ou null) ; totPct : somme des pct.
-export function GraphesHansen({ plotlyReady, vue = 'deux', noms = true, poly, poly2, deux = false, SOLVANTS, cochesListe, actifs = [], totPct = 0, ptMel = null, voirMel = true, hauteur = 430 }) {
+export function GraphesHansen({ plotlyReady, vue = 'deux', noms = true, poly, poly2, deux = false, SOLVANTS, cochesListe, actifs = [], totPct = 0, ptMel = null, voirMel = true, hauteur = 430, sansRed = false }) {
   const centre = [poly.d, poly.p, poly.h], R0 = poly.R0 > 0 ? poly.R0 : NaN;
   const centre2 = [poly2.d, poly2.p, poly2.h], R02 = poly2.R0 > 0 ? poly2.R0 : NaN;
   const nomA = poly.nom || 'Polymère 1', nomB = poly2.nom || 'Polymère 2';
@@ -146,7 +146,7 @@ export function GraphesHansen({ plotlyReady, vue = 'deux', noms = true, poly, po
             textfont: { color: C_B, size: 12 }, marker: { color: C_B, size: 7, symbol: 'diamond' }, hoverinfo: 'text', hovertext: [nomB] });
       }
       if (ptMel && voirMel) data.push({ type: 'scatter3d', mode: 'markers+text', name: 'Mélange', x: [2 * ptMel[0]], y: [ptMel[1]], z: [ptMel[2]], text: ['mélange'], textposition: 'bottom center',
-        marker: { color: C_MEL, size: 7, symbol: 'diamond', line: { color: KIT.txt, width: 2 } }, hoverinfo: 'text', hovertext: [deux ? `Mélange<br>RED ${nomA} = ${fmt(redMel, 2)}<br>RED ${nomB} = ${fmt(redMel2, 2)}` : `Mélange<br>RED = ${fmt(redMel, 2)}`] });
+        marker: { color: C_MEL, size: 7, symbol: 'diamond', line: { color: KIT.txt, width: 2 } }, hoverinfo: 'text', hovertext: [sansRed ? 'Mélange' : deux ? `Mélange<br>RED ${nomA} = ${fmt(redMel, 2)}<br>RED ${nomB} = ${fmt(redMel2, 2)}` : `Mélange<br>RED = ${fmt(redMel, 2)}`] });
       Plotly.react(ref3d.current, data, {
         margin: { l: 0, r: 0, b: 0, t: 0 }, paper_bgcolor: 'white', font: { color: KIT.txt, size: 12 }, showlegend: true, legend: { orientation: 'h', y: 0, font: { size: 11 } },
         scene: { aspectmode: 'data', dragmode: 'orbit', xaxis: { title: '2·δd (MPa½)' }, yaxis: { title: 'δp (MPa½)' }, zaxis: { title: 'δh (MPa½)' } },
@@ -172,7 +172,7 @@ export function GraphesHansen({ plotlyReady, vue = 'deux', noms = true, poly, po
         if (sv.length === 2) data.push({ type: 'scatter', mode: 'lines', x: sv.map(s => s[1]), y: sv.map(s => s[2]), line: { color: '#94a3b8', dash: 'dot', width: 2 }, showlegend: false, hoverinfo: 'skip' });
         else data.push({ type: 'scatter', mode: 'lines', x: [...sv, sv[0]].map(s => s[1]), y: [...sv, sv[0]].map(s => s[2]), line: { color: '#94a3b8', dash: 'dot', width: 2 }, showlegend: false, hoverinfo: 'skip' });
         actifs.forEach((x, i) => data.push({ type: 'scatter', mode: 'lines', x: [ptMel[1], sv[i][1]], y: [ptMel[2], sv[i][2]], line: { color: cols[i], width: 2.5 }, name: `${Math.round(x.pct / totPct * 100)} % ${x.s}`, hoverinfo: 'skip' }));
-        data.push({ type: 'scatter', mode: 'markers', x: [ptMel[1]], y: [ptMel[2]], marker: { color: C_MEL, size: 13, symbol: 'diamond', line: { color: KIT.txt, width: 2 } }, name: 'Mélange', hovertext: [`Mélange<br>RED = ${fmt(redMel, 2)}`], hoverinfo: 'text' });
+        data.push({ type: 'scatter', mode: 'markers', x: [ptMel[1]], y: [ptMel[2]], marker: { color: C_MEL, size: 13, symbol: 'diamond', line: { color: KIT.txt, width: 2 } }, name: 'Mélange', hovertext: [sansRed ? 'Mélange' : `Mélange<br>RED = ${fmt(redMel, 2)}`], hoverinfo: 'text' });
       }
       Plotly.react(ref2d.current, data, {
         xaxis: { title: { text: 'δp (MPa½)', standoff: 6 }, scaleanchor: 'y', scaleratio: 1, zeroline: false, gridcolor: '#eef2f7' },
