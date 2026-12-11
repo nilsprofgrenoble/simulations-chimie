@@ -2915,7 +2915,7 @@ function genVsp1Calcul() {
 }
 // Sim 420 (1STL PCM) : quantité de matière d'un solide impur, concentration c = n / V, volume de solution mère d'une dilution
 function genSol1Calcul() {
-  const cas = tire([['nitrate de potassium', 'KNO₃', 101.1], ['sulfate de magnésium', 'MgSO₄', 120.4], ['sulfate de sodium', 'Na₂SO₄', 142.1], ['chlorure de potassium', 'KCl', 74.6]]);
+  const cas = tire([['nitrate de potassium', 'KNO₃', 101.1], ['sulfate de magnésium', 'MgSO₄', 120.4], ['sulfate de sodium', 'Na₂SO₄', 142.0], ['chlorure de potassium', 'KCl', 74.6]]);
   const [nom, f, Mm] = cas, m = tire([1.20, 2.50, 3.75, 4.80, 6.40]), p = tire([0.90, 0.92, 0.95, 0.97]), V = tire([100, 200, 250, 500]);
   const n = m * p / Mm, c = n / (V / 1000), F = tire([5, 10, 20, 25]), Vf = tire([50, 100, 250].filter(x => x / F >= 2 && Number.isInteger(x / F))), Vm = Vf / F;
   const sc = v => { const e = Math.floor(Math.log10(v)), mm = v / 10 ** e; return e === 0 ? FM.nbf(v, 2) : <>{FM.nbf(mm, 2)} × 10<sup>{e}</sup></>; };

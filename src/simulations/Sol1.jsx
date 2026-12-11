@@ -182,11 +182,11 @@ export function SimulationSol1() {
         pieges: [[m_mas * 1000, 'Le volume doit être en litres (100,0 mL = 0,1000 L).', 0.02], [c_mas * V_mas, 'C’est la quantité de matière en mol : multipliez par M pour avoir la masse.', 0.02]],
         expl: `m = c × V × M = ${nb(m_mas, 3)} g.`, indice: 'D’abord n = c × V (V en L), puis m = n × M.' } },
     { id: 'dilution', titre: 'Diluer une solution',
-      texte: <>On dispose d’une solution <strong>mère</strong> de permanganate de potassium à <strong>c<sub>m</sub> = 1,00 × 10⁻³{NB}mol/L</strong>. On veut <strong>50,0{NB}mL</strong> de solution <strong>fille</strong> à <strong>c<sub>f</sub> = 1,00 × 10⁻⁴{NB}mol/L</strong>. La quantité de soluté prélevée dans la mère se retrouve dans la fille : c<sub>m</sub> × V<sub>m</sub> = c<sub>f</sub> × V<sub>f</sub>.</>,
-      tache: { type: 'num', q: 'Quel volume de solution mère V_m faut-il prélever (en mL) ?', unite: 'mL', vrai: 5, tol: 0.01, affiche: v => nb(v, 2), cs: 3, carnet: 'volume de mère',
-        calcul: () => ['V_m = frac(c_f × V_f|c_m)', '= frac(1,00 × 10⁻⁴ × 50,0|1,00 × 10⁻³) = 5,00 mL'],
+      texte: <>On dispose d’une solution <strong>mère</strong> de permanganate de potassium à <strong>c<sub>mère</sub> = 1,00 × 10⁻³{NB}mol/L</strong>. On veut <strong>50,0{NB}mL</strong> de solution <strong>fille</strong> à <strong>c<sub>fille</sub> = 1,00 × 10⁻⁴{NB}mol/L</strong>. La quantité de soluté prélevée dans la mère se retrouve dans la fille : c<sub>mère</sub> × V<sub>mère</sub> = c<sub>fille</sub> × V<sub>fille</sub>.</>,
+      tache: { type: 'num', q: 'Quel volume de solution mère V_mère faut-il prélever (en mL) ?', unite: 'mL', vrai: 5, tol: 0.01, affiche: v => nb(v, 2), cs: 3, carnet: 'volume de mère',
+        calcul: () => ['V_mère = frac(c_fille × V_fille|c_mère)', '= frac(1,00 × 10⁻⁴ × 50,0|1,00 × 10⁻³) = 5,00 mL'],
         pieges: [[500, 'Formule renversée : la mère est plus concentrée, on en prélève moins que le volume final.', 0.01], [0.5, 'Vérifiez les puissances de 10 : la mère est 10 fois plus concentrée que la fille.', 0.01]],
-        expl: 'V_m = 5,00 mL : facteur de dilution F = frac(c_m|c_f) = 10.', indice: 'La mère est 10 fois plus concentrée : on en prélève un dixième du volume final.' } },
+        expl: 'V_mère = 5,00 mL : facteur de dilution F = frac(c_mère|c_fille) = 10.', indice: 'La mère est 10 fois plus concentrée : on en prélève un dixième du volume final.' } },
     { id: 'pipette', titre: 'La verrerie de la dilution',
       texte: <>Il faut prélever précisément 5,00{NB}mL de solution mère, puis compléter à 50,0{NB}mL dans une fiole jaugée.</>,
       tache: { type: 'qcm', q: 'Avec quoi prélever les 5,00 mL de solution mère ?', ordreFixe: true, bonne: 1,
@@ -194,14 +194,14 @@ export function SimulationSol1() {
         expl: 'La pipette jaugée délivre un volume précis (incertitude de quelques centièmes de mL). Éprouvette et bécher sont bien moins précis ; une pipette Pasteur ne sert qu’à ajuster un niveau.',
         indice: 'Quel instrument possède un trait de jauge pour un volume unique ?' } },
     { id: 'gamme', titre: 'Une gamme étalon',
-      retenirTitre: 'Dilution', retenir: <><CarteDilution /><ul style={ULS}><li>c_m × V_m = c_f × V_f ; F = frac(c_m|c_f) = frac(V_f|V_m).</li><li>Pipette jaugée pour prélever, fiole jaugée pour compléter.</li></ul></>,
+      retenirTitre: 'Dilution', retenir: <><CarteDilution /><ul style={ULS}><li>c_mère × V_mère = c_fille × V_fille ; F = frac(c_mère|c_fille) = frac(V_fille|V_mère).</li><li>Pipette jaugée pour prélever, fiole jaugée pour compléter.</li></ul></>,
       texte: <>Une <strong>gamme étalon</strong> est une série de solutions de concentrations connues. À partir de la mère à 1,00 × 10⁻³{NB}mol/L, préparez cinq solutions de 50,0{NB}mL à 1,00 ; 2,00 ; 3,00 ; 4,00 et 5,00 × 10⁻⁴{NB}mol/L : choisissez le volume de mère de chaque fiole.</>,
       tache: { type: 'action', ok: okGamme, consigne: okGamme ? '✓ Gamme prête : couleur de plus en plus intense.' : 'Choisissez les cinq volumes.', attente: okGamme ? null : vgOk.some(v => v === false) ? 'Une fiole (✗) n’a pas la bonne concentration : le volume de mère vaut la concentration voulue multipliée par 50,0 mL, divisée par 1,00 × 10⁻³ mol/L.' : null } },
     { id: 'encadrer', titre: 'Encadrer une concentration inconnue',
       texte: <>Une solution X de permanganate de potassium, de concentration inconnue, est placée à côté de la gamme, dans une fiole identique. On compare les teintes.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire de la concentration de X ?', ordreFixe: true, bonne: 3,
-        options: ['Elle vaut exactement 3,00 × 10⁻⁴ mol/L, comme la fiole F3', 'Elle dépasse 5,00 × 10⁻⁴ mol/L, la plus forte de la gamme', 'On ne peut rien en dire sans une nouvelle pesée', 'Elle est comprise entre 3,00 et 4,00 × 10⁻⁴ mol/L'],
-        expl: 'X est plus foncée que F3 et plus claire que F4 : sa concentration est encadrée entre 3,00 et 4,00 × 10⁻⁴ mol/L. Pour une valeur précise, on mesurerait l’absorbance au spectrophotomètre.',
+        options: ['Elle vaut exactement 3,00 × 10⁻⁴ mol/L, comme la fiole S3', 'Elle dépasse 5,00 × 10⁻⁴ mol/L, la plus forte de la gamme', 'On ne peut rien en dire sans une nouvelle pesée', 'Elle est comprise entre 3,00 et 4,00 × 10⁻⁴ mol/L'],
+        expl: 'X est plus foncée que S3 et plus claire que S4 : sa concentration est encadrée entre 3,00 et 4,00 × 10⁻⁴ mol/L. Pour une valeur précise, on mesurerait l’absorbance au spectrophotomètre.',
         indice: 'Entre quelles fioles de la gamme se place la teinte de X ?' } },
     { id: 'bilan2', titre: 'Le bilan du parcours 2',
       retenirTitre: 'Gamme étalon', retenir: <><CarteGamme /><ul style={ULS}><li>Gamme étalon : dilutions d’une même mère, concentrations connues.</li><li>Une solution inconnue s’encadre entre deux étalons.</li></ul></>,
@@ -229,6 +229,7 @@ export function SimulationSol1() {
       if (idE === 'nm') return b(<svg viewBox="0 -10 300 120" style={{ width: '100%', maxWidth: 360, display: 'block', margin: '0 auto' }} role="img" aria-label="Balance affichant 0,395 g de permanganate de potassium."><Balance x={150} y={40} m={m1} label="permanganate de potassium pesé" /><circle cx="150" cy="30" r="7" fill="rgb(124,58,237)" /></svg>);
       if (idE === 'purete') return b(<svg viewBox="0 -10 300 120" style={{ width: '100%', maxWidth: 360, display: 'block', margin: '0 auto' }} role="img" aria-label="Balance affichant 5,300 g de carbonate de sodium, pureté 98 %."><Balance x={150} y={40} m={m_carb} label="Na₂CO₃ à 98 % (2 % d’impuretés)" /><circle cx="150" cy="30" r="8" fill="#f8fafc" stroke="#64748b" /></svg>);
       if (idE === 'liquide' || idE === 'nliq') return b(<svg viewBox="0 -10 300 224" style={{ width: "100%", maxWidth: 360, display: "block", margin: "0 auto" }} role="img" aria-label="Éprouvette de 25,0 mL d’éthanol."><path d="M 130 20 L 130 170 Q 130 180 140 180 L 160 180 Q 170 180 170 170 L 170 20" fill="none" stroke="#64748b" strokeWidth="2.6" /><rect x="132" y="60" width="36" height="118" rx="4" fill="#e0f2fe" />{[40, 60, 80, 100, 120, 140, 160].map(y => <line key={y} x1="160" x2="170" y1={y} y2={y} stroke="#94a3b8" />)}<line x1="118" x2="182" y1="186" y2="186" stroke="#94a3b8" strokeWidth="4" /><text x="185" y="64" fontSize="14" fontWeight="700" fill="#0f172a">25,0 mL</text><text x="150" y="202" textAnchor="middle" fontSize="14" fontWeight="700" fill="#0f172a">éthanol</text></svg>);
+      if (idE === 'bilan1') return null;
       return b(<Noyau Z={29} A={65} X="Cu" />);
     }
     if (idE === 'conc') return b(<Preparation seule s={KMN} m={m1} V={250} c={c_p2} etape={4} label="Fiole jaugée de 250,0 mL contenant la solution violette de permanganate de potassium." />);
@@ -243,7 +244,7 @@ export function SimulationSol1() {
     if (idE === 'pipette') return b(<Dilution s={KMN} cm={C_MERE} Vp={null} Vf={50} vm={`5,00${NB}mL`} label="Dilution : un volume de 5,00 mL de solution mère à prélever, puis à compléter à 50,0 mL dans une fiole jaugée." />);
     if (idE === 'gamme') return b(<><Gamme s={KMN} concs={r.vg.map(v => (v === '' ? 0 : C_MERE * Number(v) / V_FIL))} ok={vgOk} />
       <div style={{ display: 'grid', gap: 6, gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', margin: '6px 8px' }}>
-        {CIBLES.map((cb, i) => <Choix key={i} nom={`F${i + 1} : ${nb(cb * 1e4, 2)}`} valeur={r.vg[i]} onChange={v => setR(o => ({ ...o, vg: o.vg.map((x, j) => (j === i ? v : x)) }))} options={[['', 'volume ?'], ...[2, 5, 10, 15, 20, 25, 30].map(v => [String(v), `${v},0 mL`])]} />)}
+        {CIBLES.map((cb, i) => <Choix key={i} nom={`S${i + 1} : ${nb(cb * 1e4, 2)}`} valeur={r.vg[i]} onChange={v => setR(o => ({ ...o, vg: o.vg.map((x, j) => (j === i ? v : x)) }))} options={[['', 'volume ?'], ...[2, 5, 10, 15, 20, 25, 30].map(v => [String(v), `${v},0 mL`])]} />)}
       </div></>);
     if (idE === 'encadrer') return b(<Gamme s={KMN} concs={CIBLES} inconnue={X_INC} />);
     return b(<Gamme s={KMN} concs={CIBLES} />);
@@ -316,7 +317,7 @@ export function SimulationSol1() {
         <li>Isotopes : même Z, A différents ; M d’un élément = moyenne pondérée des isotopes.</li>
         <li>n = m sur M ; pureté : n = p × m sur M ; liquide : m = d × ρ(eau) × V.</li>
         <li>c = n sur V (mol/L) ; un solide ionique libère ses ions selon les coefficients de l’équation.</li>
-        <li>Dilution : c_m × V_m = c_f × V_f ; pipette jaugée et fiole jaugée.</li>
+        <li>Dilution : c_mère × V_mère = c_fille × V_fille ; pipette jaugée et fiole jaugée.</li>
         <li>Gamme étalon : solutions de concentrations connues pour encadrer une inconnue.</li>
       </ul>)}
     </Section>);
