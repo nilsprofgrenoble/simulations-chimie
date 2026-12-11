@@ -58,7 +58,7 @@ export const FVitesseTuyau = () => (
 
 export const FPertesCharge = () => (
   <Svg h={200} aria="Courbe de l'énergie volumique de l'eau le long du tuyau : elle baisse en pente régulière à cause du frottement et fait des marches vers le bas à chaque coude, vanne ou filtre ; cette énergie est perdue en chaleur">
-    <T x={150} y={16} a="middle" w={800}>l’énergie de l’eau baisse de A à B</T>
+    <T x={150} y={16} a="middle" w={800}>dans le tuyau, les pertes font baisser l’énergie</T>
     <Lg x1={36} y1={156} x2={288} y2={156} c={GRIS} w={2}/><Lg x1={36} y1={156} x2={36} y2={30} c={GRIS} w={2}/>
     <path d="M36,50 L96,64 V84 L156,96 V116 L216,128 V142 L280,150" fill="none" stroke={ORANGE} strokeWidth="3.4" strokeLinejoin="round"/>
     {[96, 156, 216].map(x => <Lg key={x} x1={x} y1={x === 96 ? 64 : x === 156 ? 96 : 128} x2={x} y2={x === 96 ? 84 : x === 156 ? 116 : 142} c={ROUGE} w={4}/>)}

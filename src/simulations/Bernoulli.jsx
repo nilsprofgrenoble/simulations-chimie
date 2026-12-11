@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect } from "react";
-import { Frac, Formule, cardStyle, CarteParcours, useEtatPersistant, ORANGE_GUIDE, OngletExercices, avecIndices } from "../commun";
+import { Frac, Formule, cardStyle, CarteParcours, useEtatPersistant, ORANGE_GUIDE, OngletExercices, avecIndices, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import { puces } from "./Travail";
 import { FTroisFormes, FIdentite, FVitesseTuyau, FPertesCharge, FBilanAB, FBilanBern } from "./BernoulliSchemas";
@@ -464,7 +464,7 @@ export function SimulationBernoulli({ plotlyReady }) {
         du tuyau D = <strong>{dMm} mm</strong>. Déterminez la vitesse v de l'eau dans le tuyau, de section S = {avecIndices('frac(π·D²|4)')}. Donnez la réponse avec <strong>2 chiffres significatifs</strong>.</>,
       tache: { type: 'num', q: 'Vitesse de l’eau dans le tuyau', unite: 'm·s⁻¹', vrai: r.v, tol: 0.05, detail: true,
         indice: 'Convertissez d’abord Q_V en m³·s⁻¹ (1 L·h⁻¹ = 1/3 600 000 m³·s⁻¹) et D en m, puis utilisez v = frac(Q_V|S).',
-        pieges: [[r.v * 4, 'S = π·D²/4 : n’oubliez pas le 4.'], [r.v / 4, 'S = π·D²/4, avec D le diamètre (et non le rayon).'], [r.v * 1000, 'Convertissez le débit en m³·s⁻¹.'], [r.v * 3600, 'Convertissez le débit en m³·s⁻¹ : divisez aussi par 3600.'],
+        pieges: [[r.v * 4, 'Le 4 est déjà dans S = π·D²/4 : ne divisez pas en plus D par 2.'], [r.v / 4, 'S = π·D²/4 : n’oubliez pas de diviser par 4 (D est le diamètre).'], [r.v * 1000, 'Convertissez le débit en m³·s⁻¹.'], [r.v * 3600, 'Convertissez le débit en m³·s⁻¹ : divisez aussi par 3600.'],
           ...piegesValides(r.v, 0.05, [[r.v * 3.6e6, 'Le débit n’a pas été converti : 1 L·h⁻¹ = 1/3 600 000 m³·s⁻¹ (÷ 1000 pour les L, ÷ 3600 pour les h).'],
             [r.v / 1e6, `Le diamètre doit être en m pour que S soit en m² : D = ${dMm} mm = ${bernFmt(dMm / 1000, 3)} m (et non ${dMm}).`]])],
         expl: <>Q<sub>V</sub> = {bernFmt(qvEff, 0)} L·h⁻¹ = {bernFmt(qvEff, 0)} × {avecIndices('frac(10⁻³|3)')} 600 m³·s⁻¹ = {bernSci(r.Q, 2)} m³·s⁻¹ ;
@@ -499,7 +499,7 @@ export function SimulationBernoulli({ plotlyReady }) {
           ...piegesValides(kpa(r.Epot), 0.05, [[BERN_G * dz / 1000, 'N’oubliez pas la masse volumique de l’eau : ρ = 1000 kg·m⁻³.']])],
         expl: <>ρ·g·z<sub>B</sub> = 1000 × 9,81 × {bernFmt(dz, 1)} = {bernFmt(r.Epot, 0)} Pa = <strong>{bernFmt(kpa(r.Epot), 2)} kPa</strong> (on divise par 1000 pour passer des Pa aux kPa).</> } },
     { titre: 'L’énergie de vitesse', survol: 'vB',
-      texte: <>Avec la vitesse calculée plus tôt (v<sub>B</sub> = {bernFmt(r.v, 2)} m·s⁻¹).</>,
+      texte: <>Avec la vitesse calculée plus tôt (v<sub>B</sub> = {bernFmt(r.v, 3)} m·s⁻¹).</>,
       tache: { type: 'num', q: '½·ρ·v_B², en kPa', unite: 'kPa', vrai: kpa(r.Ecin), tol: 0.05, detail: true,
         indice: <>½·ρ·v<sub>B</sub>² avec ρ en kg·m⁻³ et v<sub>B</sub> en m·s⁻¹ donne des Pa (÷ 1000 pour les kPa). Attention : la vitesse est au carré.</>,
         pieges: [[kpa(r.Ecin) * 2, 'N’oubliez pas le ½.'], [r.Ecin, 'La réponse est demandée en kPa.'], [kpa(r.Ecin) / r.v, 'La vitesse est au carré.'],
@@ -697,7 +697,9 @@ export function SimulationBernoulli({ plotlyReady }) {
       return <>surface très large : v<tspan dy="4" fontSize="10">A</tspan><tspan dy="-4"> ≈ 0</tspan></>;
     }
     if (surfB) return <>surface très large : v<tspan dy="4" fontSize="10">B</tspan><tspan dy="-4"> ≈ 0</tspan></>;
-    return <>v<tspan dy="4" fontSize="10">B</tspan><tspan dy="-4"> = {bernFmt(r.v, 2)} m·s⁻¹</tspan></>;
+    const idxV = ETAPES_GUIDE.findIndex(e => e.titre === 'La vitesse dans le tuyau');
+    const vConnue = !enGuide || idxV < 0 || guide.etape > idxV || !!(guide.reussies && guide.reussies[idxV]);
+    return <>v<tspan dy="4" fontSize="10">B</tspan><tspan dy="-4"> = {vConnue ? `${bernFmt(r.v, 2)} m·s⁻¹` : '?'}</tspan></>;
   };
 
   const schema = (
@@ -851,7 +853,7 @@ export function SimulationBernoulli({ plotlyReady }) {
 
   // ════════════════ EXERCICE : LES TROIS ÉTAPES DE LA MÉTHODE ════════════════
   const ok = (rep, vrai) => {
-    const x = parseFloat(String(rep ?? '').replace(',', '.'));
+    const x = lireNombre(rep ?? '');
     return isFinite(x) && Math.abs(x - vrai) <= Math.abs(vrai) * BERN_TOL;
   };
 
@@ -966,8 +968,9 @@ export function SimulationBernoulli({ plotlyReady }) {
   // ── Retours ciblés : reconnaît les erreurs classiques d'après la valeur fausse ──
   const proche = (a, b) => Math.abs(a - b) <= Math.abs(b) * BERN_TOL;
   function diagnostic(e) {
-    const x = parseFloat(String(reps[e.id] ?? '').replace(',', '.'));
-    if (!isFinite(x)) return 'Entrez une valeur numérique (virgule ou point).';
+    if (String(reps[e.id] ?? '').trim() === '') return '(à remplir)';
+    const x = lireNombre(reps[e.id] ?? '');
+    if (!isFinite(x)) return 'Ce n’est pas un nombre : écrivez par exemple 1,67e-4 ou 1,67×10^-4.';
     const v = e.vrai, id = e.id, V = Vx;
     const facteur = f => proche(x, v * f) || proche(x, v / f);
     const eta = exo.eta / 100;
