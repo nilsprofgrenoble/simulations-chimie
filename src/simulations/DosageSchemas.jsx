@@ -36,7 +36,7 @@ export const FRepet = () => (
 export const FOrdreGrandeur = () => (
   <Svg h={226} aria="De la teneur annoncée à la concentration injectée : la masse de crème multipliée par la teneur donne la masse de caféine attendue ; divisée par le volume de la fiole en litres, elle donne la concentration de la solution mère ; divisée par le facteur de dilution, elle donne la concentration injectée">
     {[['masse de crème', GRIS], ['masse de caféine', BLEU], ['C solution mère', BLEU], ['C injectée', VERT]].map(([t, c], i) => <Boite key={t} x={60} y={6 + i * 56} w={150} h={32} t={t} c={c}/>)}
-    {['× teneur annoncée', '÷ V de la fiole (en L)', '÷ F (dilution)'].map((t, i) => <g key={t}><Fleche x1={135} y1={40 + i * 56} x2={135} y2={60 + i * 56} c={ORANGE} w={2.4}/><T x={148} y={55 + i * 56} c={ORANGE} w={700}>{t}</T></g>)}
+    {['× teneur annoncée', '/ V de la fiole (en L)', '/ F (dilution)'].map((t, i) => <g key={t}><Fleche x1={135} y1={40 + i * 56} x2={135} y2={60 + i * 56} c={ORANGE} w={2.4}/><T x={148} y={55 + i * 56} c={ORANGE} w={700}>{t}</T></g>)}
   </Svg>);
 
 export const FDroite = () => (
@@ -82,7 +82,7 @@ export const FInversion = () => (
 export const FRemontee = () => (
   <Svg h={226} aria="De la concentration injectée à la teneur : on multiplie par le facteur de dilution pour obtenir la concentration de la solution mère, par le volume de la fiole en litres pour obtenir la masse de caféine, puis on divise par la masse de crème et on multiplie par 100">
     {[['C injectée', VERT], ['C solution mère', BLEU], ['masse de caféine', BLEU], ['teneur en %', ORANGE]].map(([t, c], i) => <Boite key={t} x={60} y={6 + i * 56} w={150} h={32} t={t} c={c}/>)}
-    {['× F (dilution)', '× V de la fiole (en L)', '÷ masse de crème × 100'].map((t, i) => <g key={t}><Fleche x1={135} y1={40 + i * 56} x2={135} y2={60 + i * 56} c={ORANGE} w={2.4}/><T x={148} y={55 + i * 56} c={ORANGE} w={700}>{t}</T></g>)}
+    {['× F (dilution)', '× V de la fiole (en L)', '/ masse, puis × 100'].map((t, i) => <g key={t}><Fleche x1={135} y1={40 + i * 56} x2={135} y2={60 + i * 56} c={ORANGE} w={2.4}/><T x={148} y={55 + i * 56} c={ORANGE} w={700}>{t}</T></g>)}
   </Svg>);
 
 export const FLimites = () => (
@@ -92,5 +92,5 @@ export const FLimites = () => (
     <Lg x1={40} y1={160} x2={240} y2={28} c={BLEU} w={2.6}/>
     <Lg x1={40} y1={134} x2={88} y2={134} c={GRIS} w={1.4} d="4 3"/><Lg x1={88} y1={134} x2={88} y2={160} c={GRIS} w={1.4} d="4 3"/><T x={88} y={178} a="middle" c={GRIS} w={800}>LD</T><T x={50} y={128} c={GRIS} w={700}>3 s(b)</T>
     <Lg x1={40} y1={78} x2={162} y2={78} c={ORANGE} w={1.4} d="4 3"/><Lg x1={162} y1={78} x2={162} y2={160} c={ORANGE} w={1.4} d="4 3"/><T x={162} y={178} a="middle" c={ORANGE} w={800}>LQ</T><T x={50} y={72} c={ORANGE} w={700}>10 s(b)</T>
-    <T x={150} y={202} a="middle" c={GRIS}>signal ÷ pente a = concentration</T>
+    <T x={150} y={202} a="middle" c={GRIS}>concentration = signal / pente a</T>
   </Svg>);

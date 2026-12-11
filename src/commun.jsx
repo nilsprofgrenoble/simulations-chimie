@@ -102,7 +102,7 @@ export const arrondiPerdu = (rep, vrai) => { const x = lireNombre(rep); return !
 // Nombre de chiffres significatifs d'une valeur saisie (« 1,26e-3 » → 3 ; « 0,00126 » → 3 ; « 1850 » → 3)
 export const nbCS = s => {
   const t = normaliserSaisie(s).replace(',', '.').replace(/(?:×|x|\*)10\^?(-?\d+)/i, 'e$1');
-  const m = t.match(/^[+-]?(\d*\.?\d*)(?:e[+-]?\d+)?$/i);
+  const m = t.match(/^[+-]?(\d*\.?\d*)(?:e[+-]?\d+)?(?![\d.])/i);   // une unité tapée après le nombre est ignorée
   if (!m) return 0;
   let d = m[1];
   const aPoint = d.includes('.');
@@ -342,6 +342,40 @@ export function indicesProfond(n) {
 }
 
 // Bouton « 💡 Indice » d'une question de défi, présenté comme dans les parcours guidés.
+// Retour diagnostique d'une réponse numérique de défi (relecture de déc. 2026) : jamais un « faux » sans explication.
+// pieges : [[valeur, message, tolérance relative facultative], …] (erreurs classiques propres à la question).
+export function diagnostiquer(rep, vrai, { pieges = [], tol = 0.02 } = {}) {
+  const brut = String(rep ?? '').trim();
+  if (!brut) return 'Pas de réponse : saisissez un nombre.';
+  const x = lireNombre(brut);
+  if (!isFinite(x)) return 'Ce n’est pas un nombre : écrivez par exemple 2,5 ou 2,5e-3 (sans unité).';
+  if (!isFinite(vrai)) return 'Réponse non attendue.';
+  for (const [v, m, t] of pieges) if (isFinite(v) && Math.abs(x - v) <= Math.max(Math.abs(v) * (t ?? Math.max(tol, 0.02)), 1e-12)) return m;
+  if (vrai !== 0 && x !== 0 && Math.sign(x) !== Math.sign(vrai) && Math.abs(Math.abs(x) - Math.abs(vrai)) <= Math.abs(vrai) * Math.max(tol, 0.05)) return 'La valeur est juste, mais le signe est inversé : revoyez l’ordre de la soustraction.';
+  if (vrai !== 0 && x !== 0) {
+    const r = Math.abs(x / vrai);
+    for (const k of [1000, 100, 10, 60, 3600]) {
+      if (Math.abs(r / k - 1) < 0.06) return `Votre résultat est environ ${k} fois trop grand : vérifiez les conversions d’unités.`;
+      if (Math.abs(r * k - 1) < 0.06) return `Votre résultat est environ ${k} fois trop petit : vérifiez les conversions d’unités.`;
+    }
+  }
+  if (vrai !== 0 && (Math.abs(x / vrai) > 3 || Math.abs(x / vrai) < 1 / 3)) return `${Math.abs(x) > Math.abs(vrai) ? 'Beaucoup trop grand' : 'Beaucoup trop petit'} : vérifiez les unités, les puissances de 10 et la formule utilisée.`;
+  const e = vrai !== 0 ? Math.round(Math.abs(x - vrai) / Math.abs(vrai) * 100) : null;
+  return `${x > vrai ? 'Trop grand' : 'Trop petit'}${e != null && e > 0 ? ` (écart d’environ ${e} %)` : ''} : refaites le calcul avec les données de l’énoncé.`;
+}
+// Bouton « Voir la correction » (affiché seulement après une réponse fausse) ; children = démarche avec les valeurs de l'élève.
+export function VoirCorrection({ children, visible = true }) {
+  const [ouvert, setOuvert] = useState(false);
+  if (!visible) return null;
+  return ouvert ? (
+    <div style={{ fontSize: 13.5, color: KIT.txt, background: '#fffbeb', border: '1.5px solid #f59e0b', borderRadius: 6, padding: '6px 8px', marginTop: 6, lineHeight: 1.55 }}>
+      <button onClick={() => setOuvert(false)} style={{ float: 'right', fontSize: 12, border: 'none', background: 'none', color: '#92400e', cursor: 'pointer', fontWeight: 700 }}>Masquer</button>
+      {indicesProfond(children)}</div>
+  ) : (
+    <button onClick={() => setOuvert(true)} style={{ fontSize: 13, padding: '4px 10px', borderRadius: 8, cursor: 'pointer', fontWeight: 700, marginTop: 6,
+      border: '1.5px solid #f59e0b', background: '#fffbeb', color: '#92400e' }}>Voir la correction</button>
+  );
+}
 // À placer sous la question : <IndiceDefi cache={ok}>formule, conversion, démarche (jamais le résultat)</IndiceDefi>
 // Il reste visible avant et après « Vérifier » tant que la réponse n'est pas juste (cache = réponse juste).
 export function IndiceDefi({ children, cache = false }) {

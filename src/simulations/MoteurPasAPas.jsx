@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef } from "react";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, avecIndices } from "../commun";
+  BoutonsModes, ORANGE_GUIDE, lireNombre, accepte, ARetenir, Curseur, LigneMesure, IndiceDefi, avecIndices } from "../commun";
 import { nf, NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import { SchemaStatorRotor, SchemaDemiPas, SchemaReducteur, SchemaDuree } from "./MoteurPasAPasSchemas";
@@ -146,8 +146,8 @@ function Reducteur({ n2 }) {
       </g>
       <g transform="translate(262 150)">
         <rect x="-62" y="-70" width="124" height="140" rx="12" fill="#f1f5f9" stroke="#64748b" strokeWidth="2" strokeDasharray="6 4"/>
-        <g transform={`translate(-22 -8) rotate(${thR / 8})`} fill="#94a3b8" stroke="#475569"><circle r="14"/>{dents(14, 8, '#475569')}</g>
-        <g transform={`translate(18 14) rotate(${-thR / 64})`} fill="#cbd5e1" stroke="#475569"><circle r="28"/>{dents(28, 16, '#475569')}</g>
+        <text y="-6" textAnchor="middle" fontSize="13" fill="#475569">engrenages</text>
+        <text y="16" textAnchor="middle" fontSize="13" fontWeight="700" fill="#475569">rapport 1/512</text>
         <text y="-78" textAnchor="middle" fontSize="13" fontWeight="700" fill="#0f172a">Réducteur à engrenages</text>
         <text y="96" textAnchor="middle" fontSize="13" fontWeight="700" fill="#334155">1 tour de l’axe = 512 tours du rotor</text>
       </g>
@@ -206,6 +206,8 @@ export function SimulationMoteurPasAPas({ naviguer }) {
           const a = -W0 * W0 * (Math.sin(st.th) * f.by - Math.cos(st.th) * f.bx) - 2 * ZETA * W0 * st.om;
           st.om += a * hh; st.th += st.om * hh;
         }
+        // Équilibre instable exact (bobine opposée) : une petite perturbation, comme dans la réalité
+        if (f.B > 0 && Math.abs(st.om) < 1e-3 && Math.cos(st.th - f.ang * Math.PI / 180) < -0.9998) st.th += 0.02;
         if (Math.abs(st.om) > 0.005) bouge = true;
       } else if (st.playing2) {
         st.n2 = Math.min(st.lim2, st.n2 + st.rate * dt);
@@ -247,7 +249,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
   const TOUTES = [
     { id: 'principe', titre: 'Le stator et le rotor', focus: ['schema'],
       texte: <>Le moteur pas à pas comporte une partie <strong>fixe</strong>, le <strong>stator</strong>, formé de 4 bobines placées à 90° les unes des autres, et une partie <strong>mobile</strong>, le <strong>rotor</strong>, qui est un aimant (pôle N rouge, pôle S bleu). Le microcontrôleur n’alimente que certaines bobines à la fois.</>,
-      tache: { type: 'qcm', q: 'Quelle pièce est fixe ?', options: ['le stator : les 4 bobines', 'le rotor : l’aimant', 'l’axe de sortie'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quelle pièce est fixe ?', options: ['le rotor : l’aimant qui tourne', 'le stator : ses 4 bobines', 'l’axe de sortie'], bonne: 1,
         expl: 'Les bobines sont fixes et c’est l’aimant (rotor) qui tourne, à l’intérieur.', indice: "Le stator est fixé au boîtier ; le rotor est la pièce qui tourne." } },
     { id: 'bobine1', titre: 'Alimenter la bobine 1', focus: ['schema', 'commandes'],
       retenirTitre: 'À RETENIR : STATOR ET ROTOR',
@@ -316,11 +318,11 @@ export function SimulationMoteurPasAPas({ naviguer }) {
         consigne: s.mode !== 'force' ? 'Choisissez « Force maximale »' : 'Lancez la lecture et attendez 4 pas' } },
     { id: 'champ', titre: 'Le champ de deux bobines', focus: ['mesures'],
       texte: <>Une seule bobine alimentée crée un champ. Avec <strong>deux bobines voisines</strong> alimentées en même temps, chacune crée son champ : ils s’ajoutent, et le champ résultant est dirigé entre les deux bobines. Regardez la valeur du champ résultant dans « Mesures ».</>,
-      tache: { type: 'qcm', q: 'Avec deux bobines voisines alimentées, le champ résultant est…', options: ['plus intense que celui d’une seule bobine', 'plus faible que celui d’une seule bobine', 'identique à celui d’une seule bobine'], bonne: 0,
+      tache: { type: 'qcm', q: 'Avec deux bobines voisines alimentées, le champ résultant est…', options: ['plus faible qu’avec une seule bobine', 'le même qu’avec une bobine', 'plus fort qu’avec une seule bobine'], bonne: 2,
         expl: 'Les champs des deux bobines s’ajoutent : le champ résultant est plus intense, donc le rotor est retenu plus fort et le moteur est plus puissant. Il est aussi dirigé entre les deux bobines, d’où le demi-pas.', indice: "Comparez, dans « Mesures », la valeur du champ avec une bobine et avec deux bobines." } },
     { id: 'boucle', titre: 'Le rotor est-il surveillé ?', focus: ['schema'],
       texte: <>Dans le montage étudié, aucun capteur ne mesure la position du rotor.</>,
-      tache: { type: 'qcm', q: 'Que fait le microcontrôleur ?', options: ['il compte les pas commandés et suppose que le rotor les a suivis (boucle ouverte)', 'il mesure l’angle réel et corrige', 'il ne commande qu’une seule bobine'], bonne: 0,
+      tache: { type: 'qcm', q: 'Que fait le microcontrôleur ?', options: ['il compte les pas commandés (boucle ouverte)', 'il mesure l’angle réel du rotor et corrige l’écart', 'il commande une seule bobine'], bonne: 0,
         expl: 'La commande est en boucle ouverte : si le moteur est trop chargé ou trop rapide, il peut perdre des pas sans que le programme le sache. Ici, le modèle suppose que le rotor suit toujours.', indice: "Le montage comporte-t-il un capteur qui mesure l’angle réel du rotor ?" } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       retenirTitre: 'À RETENIR : BOUCLE OUVERTE',
@@ -335,7 +337,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
       texte: <>Le rotor ne fait pas tourner directement l’axe de sortie : entre les deux, un <strong>réducteur à engrenages</strong> démultiplie le mouvement. Passez à la vue « Du rotor à l’axe ».</>,
       tache: { type: 'action', ok: vue === 'axe', label: 'Aller à la vue « Du rotor à l’axe »', faire: () => changerVue('axe'), consigne: 'Cliquez sur l’onglet « Du rotor à l’axe »' } },
     { id: 'n4096', titre: 'Combien de demi-pas pour un tour d’axe ?', focus: ['reducteur', 'compteurs'],
-      texte: <>La documentation du moteur indique : <strong>à chaque demi-pas du rotor, l’axe tourne de 0,0879°</strong> (valeur exacte : 5,625°/64). Lancez l’animation pour voir l’aiguille de l’axe avancer lentement : elle s’arrête à 360° (un tour d’axe), vous pouvez alors lire les compteurs, puis calculez.</>,
+      texte: <>La documentation du moteur indique : <strong>à chaque demi-pas du rotor, l’axe tourne de 0,0879°</strong> (valeur exacte : 5,625°/64). Choisissez « 512 tours/s » puis lancez l’animation pour voir l’aiguille de l’axe avancer : elle s’arrête à 360° (un tour d’axe), vous pouvez alors lire les compteurs, puis calculez.</>,
       tache: { type: 'num', q: 'Nombre de demi-pas pour que l’axe fasse un tour (360°)', unite: '', vrai: N_AXE, tol: 0.005, affiche: v => nf(v, 0), cs: 2,
         calcul: () => ['Un tour d’axe = 360° ; chaque demi-pas fait tourner l’axe de 0,0879°.',
           `Nombre de demi-pas = frac(360°|0,0879°) = ${nf(360 / 0.0879, 1)} ≈ ${nf(360 / ANG_AXE, 0)}.`,
@@ -360,7 +362,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
         pieges: [[4096, 'C’est le nombre de demi-pas : divisez par 8 pour avoir des tours.'],
           [N_AXE / 4, 'Vous avez divisé par 4 (pas complets). Ici on compte des demi-pas : il y en a 8 par tour du rotor.'],
           [N_AXE * 8, 'Vous avez multiplié par 8 au lieu de diviser : 8 demi-pas font un tour, donc le nombre de tours est plus petit que le nombre de demi-pas.']],
-        expl: 'frac(4096|8) = 512 tours du rotor pour un seul tour de l’axe : le rapport de réduction est de 1/512.', indice: "C’est le rapport de réduction : nombre de demi-pas d’un tour d’axe ÷ nombre de demi-pas d’un tour de rotor." } },
+        expl: 'frac(4096|8) = 512 tours du rotor pour un seul tour de l’axe : le rapport de réduction est de 1/512 dans ce modèle simplifié (sur le vrai moteur, rotor à plusieurs paires de pôles : 64 tours).', indice: "C’est le rapport de réduction : nombre de demi-pas d’un tour d’axe divisé par le nombre de demi-pas d’un tour de rotor." } },
     { id: 'duree', titre: 'Durée d’un tour d’axe', focus: ['compteurs'],
       texte: <>Le programme Arduino contient <code>delay(5)</code> : le microcontrôleur attend 5{NB}ms entre deux pas. Un tour d’axe demande {nf(N_AXE, 0)} demi-pas.</>,
       tache: { type: 'num', q: 'Durée d’un tour de l’axe en demi-pas', unite: 's', vrai: N_AXE * T_DELAY, tol: 0.01, affiche: v => nf(v, 2), cs: 4,
@@ -375,7 +377,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
       retenir: <>
         <SchemaDuree/>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Durée = nombre de pas × durée d’un pas (le délai du programme) ; convertir les ms en s (÷ 1 000).</li>
+          <li>Durée = nombre de pas × durée d’un pas (le délai du programme) ; convertir les ms en s (1 s = 1 000 ms).</li>
           <li>En pas complet, il faut deux fois moins de pas pour un même angle (deux fois moins de temps), mais le positionnement est deux fois moins fin.</li>
         </ul>
       </>,
@@ -425,7 +427,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
       <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.5 }}>On veut que l’<strong>axe</strong> du moteur tourne de <strong>{nf(defi.theta, defi.theta % 1 ? 1 : 0)}{NB}°</strong>, en <strong>{defi.m === 'demi' ? 'demi-pas' : 'pas complet'}</strong> avec <code>delay(5)</code>. Données : 4096 demi-pas par tour d’axe, 8 demi-pas par tour du rotor.</div>
       {sol.map(q => {
         const x = lireNombre(defi.reps[q.id]);
-        const bon = defi.verifie && isFinite(x) && proche(x, q.v, 0.01);
+        const bon = defi.verifie && isFinite(x) && accepte(x, defi.reps[q.id], q.v, 0.01);
         return (
           <div key={q.id} style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6, fontSize: 14 }}>
             <span style={{ minWidth: 190, color: KIT.txt }}>{q.q}</span>
@@ -436,9 +438,9 @@ export function SimulationMoteurPasAPas({ naviguer }) {
               : <span style={{ color: '#dc2626', fontWeight: 700 }}>✗ {nf(q.v, q.d)}{q.u ? NB + q.u : ''}</span>)}
           </div>);
       })}
-      <IndiceDefi cache={false}>Proportionnalité : nombre de demi-pas pour un tour d’axe × (angle ÷ 360°). En mode « pas complet », divisez par 2. Tours du rotor = demi-pas ÷ 8. Durée = nombre de pas × délai.</IndiceDefi>
+      <IndiceDefi cache={false}>Proportionnalité : nombre de demi-pas pour un tour d’axe × angle/360°. En mode « pas complet », divisez par 2. Tours du rotor = demi-pas/8. Durée = nombre de pas × délai.</IndiceDefi>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button onClick={() => { noterDefi(sol.every(q => proche(lireNombre(defi.reps[q.id]), q.v, 0.01))); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
+        <button onClick={() => { noterDefi(sol.every(q => accepte(lireNombre(defi.reps[q.id]), defi.reps[q.id], q.v, 0.01))); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
         <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
       </div>
     </div>);
@@ -450,7 +452,7 @@ export function SimulationMoteurPasAPas({ naviguer }) {
       <li><strong>Boucle ouverte</strong> : aucun capteur ne mesure la position du rotor ; le programme compte seulement les pas commandés.</li>
       <li><strong>Animation ralentie</strong> : un pas dure ici quelques dixièmes de seconde ; dans le programme Arduino, <code>delay(5)</code> fixe 5{NB}ms entre deux pas.</li>
       <li><strong>Champ des bobines</strong> : chaque bobine crée un champ de même intensité (unité 1) dirigé vers elle ; deux bobines voisines s’ajoutent comme des vecteurs.</li>
-      <li><strong>Réducteur</strong> : valeurs de la documentation, 5,625°/64 ≈ 0,0879° à chaque demi-pas ; avec le rotor à 2 pôles de ce modèle (8 demi-pas par tour), 4096 demi-pas correspondent à 512 tours du rotor. Le moteur réel est construit un peu différemment.</li>
+      <li><strong>Réducteur</strong> : valeurs de la documentation, 5,625°/64 ≈ 0,0879° à chaque demi-pas ; avec le rotor à 2 pôles de ce modèle (8 demi-pas par tour), 4096 demi-pas correspondent à 512 tours du rotor. <strong>Modèle simplifié</strong> : sur le vrai moteur (28BYJ-48), le rotor a plusieurs paires de pôles ; un demi-pas le fait tourner de 5,625° (et non 45°) et un tour d’axe correspond à 64 tours du rotor (réducteur 1/64). Les 4096 demi-pas par tour d’axe sont les mêmes.</li>
     </ul>);
   const panneauHypo = (
     <div style={styleBoite}>

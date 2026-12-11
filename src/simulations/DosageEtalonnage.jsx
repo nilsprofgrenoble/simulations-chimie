@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef } from "react";
-import { Formule, cardStyle, fmt, sci, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton,
+import { Formule, cardStyle, fmt, sci, lireNombre, proche, accepte, diagnostiquer, VoirCorrection, CarteParcours, useEtatPersistant, KIT, styleBouton,
   stylePetitBouton, styleBoite, Section, LigneMesure, ORANGE_GUIDE, IndiceDefi, OngletExercices } from "../commun";
 import { regression, rng, gauss, RISQUE_FISHER } from "./etalonnageModele";
 import { exporterRapportPDF } from "./etalonnagePDF";
@@ -270,7 +270,8 @@ export function SimulationDosageEtalonnage() {
   }
   // Changer de technique ou de mode efface les mesures (mais pas au chargement de la page : on peut reprendre un parcours)
   const premier = useRef(true);
-  useEffect(() => { if (premier.current) { premier.current = false; return; } setMes(x => ({ ...x, injection: null, fioles: null, actif: null, ech: null })); }, [techId, mode]);
+  useEffect(() => { if (!volumes.every(v => v >= T.vMin && v <= T.vMax)) setVolumes(T === TECHNIQUES.clhp ? [10, 20, 30, 40, 50] : T === TECHNIQUES.spectro ? [3, 6, 9, 12, 15] : [0.5, 1, 1.5, 2, 2.5]); if (premier.current) { premier.current = false; return; } setMes(x => ({ ...x, injection: null, fioles: null, actif: null, ech: null })); }, [techId, mode]);
+  useEffect(() => { setDefi(d => (d && d.verifie ? { ...d, verifie: false } : d)); }, [mes, volumes]);   // verdict jamais périmé
 
   // ── Valeurs attendues du parcours ──
   const mCafAtt = 5 / 100 * CREME.m * 1000;               // mg
@@ -288,9 +289,9 @@ export function SimulationDosageEtalonnage() {
       texte: <>On pèse 100,4 mg de caféine, que l'on dissout dans une fiole jaugée de 100 mL : c'est la solution S<sub>ref</sub>.</>,
       tache: { type: 'num', q: 'Concentration en masse de S_ref, en mg/L', unite: 'mg/L', vrai: 1004, tol: 0.002,
         calcul: () => ['Concentration en masse : C = frac(m|V).',
-          'Données : m = 100,4 mg ; V = 100 mL = 0,100 L (on convertit : 100 mL ÷ 1000 = 0,100 L).',
+          'Données : m = 100,4 mg ; V = 100 mL = 0,100 L (on convertit : 100 mL = frac(100|1000) L = 0,100 L).',
           `C = frac(100,4 mg|0,100 L) = ${sci(1004)} mg/L.`],
-        pieges: [[1.004, 'C’est en g/L : la réponse est demandée en mg/L.'], [100.4, 'Divisez par le volume en litres (100 mL = 0,100 L).']], indice: "Concentration = masse dissoute ÷ volume de la fiole. Convertissez les g en mg et les mL en L." } },
+        pieges: [[1.004, 'C’est en g/L : la réponse est demandée en mg/L.'], [100.4, 'Divisez par le volume en litres (100 mL = 0,100 L).']], indice: "Concentration = masse dissoute divisée par le volume de la fiole. Convertissez les g en mg et les mL en L." } },
     { id: 'masseAtt', titre: 'L’ordre de grandeur attendu (1)', focus: [],
       texte: <>Avant de préparer la gamme, il faut savoir où tombera l'échantillon. On pèse {fmt(CREME.m, 2)} g de crème, annoncée à 5 % de caféine.</>,
       tache: { type: 'num', q: 'Masse de caféine attendue dans la prise d’essai', unite: 'mg', vrai: mCafAtt, tol: 0.01,
@@ -303,7 +304,7 @@ export function SimulationDosageEtalonnage() {
       texte: <>La crème est mise en solution dans une fiole de 100 mL : c'est la solution S<sub>éch-mère</sub>. Elle contient toute la caféine de la prise d'essai ({sci(mCafAtt)} mg, calculée à l'étape précédente).</>,
       tache: { type: 'num', q: 'Concentration attendue de S_éch-mère', unite: 'mg/L', vrai: cMereAtt, tol: 0.01,
         calcul: () => ['Concentration en masse : C = frac(m|V), avec la masse de caféine trouvée à l’étape précédente.',
-          `m = ${sci(mCafAtt)} mg ; V = ${CREME.vFiole} mL = ${fmt(CREME.vFiole / 1000, 3)} L (conversion : mL ÷ 1000).`,
+          `m = ${sci(mCafAtt)} mg ; V = ${CREME.vFiole} mL = ${fmt(CREME.vFiole / 1000, 3)} L (1 L = 1000 mL).`,
           `C = frac(${sci(mCafAtt)} mg|${fmt(CREME.vFiole / 1000, 3)} L) = ${sci(cMereAtt)} mg/L.`],
         pieges: [[mCafAtt / CREME.vFiole, 'Le volume doit être en litres : 100 mL = 0,100 L. Ici, il est resté en mL.'],
           [mCafAtt / CREME.m, 'On divise par le volume de la fiole (100 mL = 0,100 L), pas par la masse de crème.']], indice: "Divisez la masse de caféine attendue par le volume de la fiole (en L)." } },
@@ -363,7 +364,7 @@ export function SimulationDosageEtalonnage() {
         aide: 'À lire dans « Exploitation » : a est la pente de la droite A = a × C + b (ce n’est ni l’ordonnée à l’origine b, ni R²).',
         pieges: reg ? piegesLoin([[reg.b, 'C’est l’ordonnée à l’origine b. La pente, c’est le coefficient a de A = a × C + b.'],
           [reg.R2, 'C’est le coefficient de détermination R², qui mesure l’alignement des points, pas la pente.']], reg.a) : [],
-        bloque: reg ? null : 'Mesurez d’abord la gamme.', indice: "Ordre de grandeur : signal d’un étalon ÷ sa concentration, si l’ordonnée à l’origine est petite." } },
+        bloque: reg ? null : 'Mesurez d’abord la gamme.', indice: "Ordre de grandeur : signal d’un étalon divisé par sa concentration, si l’ordonnée à l’origine est petite." } },
     { id: 'hypotheses', titre: 'Les hypothèses de la régression', focus: ['hypo'],
       retenirTitre: 'À RETENIR : LA DROITE D’ÉTALONNAGE',
       retenir: <>
@@ -444,8 +445,8 @@ export function SimulationDosageEtalonnage() {
       tache: { type: 'qcm', q: 'Quelle piste explorer en priorité ?', options: ['L’extraction : une crème se dissout mal, une partie de la caféine peut rester piégée ; on le vérifie avec un ajout dosé', 'Recommencer le dosage plusieurs fois jusqu’à trouver un écart inférieur à 5 % avec la valeur attendue, sans rien changer', 'Augmenter R² en retirant les points d’étalonnage qui s’écartent de la droite'], bonne: 0,
         expl: 'L’étalonnage externe suppose que la caféine de l’échantillon se comporte comme celle des étalons (pas d’effet de matrice). Un ajout dosé, ou un rendement d’extraction, le vérifie.', indice: "Qu’est-ce qui diffère entre une solution simple et une crème, avant l’injection ?" } },
     { id: 'ld', titre: 'Limites de détection et de quantification', focus: ['stats'],
-      texte: <>Comme dans l'activité, on prend LD = frac(3 × s(b)|a) et LQ = frac(10 × s(b)|a). s(b) (écart-type de l'ordonnée à l'origine) et a (pente) se lisent dans « Exploitation ». (D'autres conventions existent, par exemple avec s(y/x) ou à partir de blancs répétés.)</>,
-      tache: { type: 'num', q: 'Limite de quantification LQ', unite: 'mg/L', vrai: LQ ?? NaN, tol: 0.02, affiche: v => fmt(v, 3), bloque: LQ == null ? 'Mesurez d’abord la gamme.' : null,
+      texte: <>Comme dans l'activité, on prend LD = frac(3 × s(b)|a) et LQ = frac(10 × s(b)|a). s(b) (écart-type de l'ordonnée à l'origine) et a (pente) se lisent dans « Exploitation »{reg ? <> : ici s(b) = {fmt(reg.sb, 3)} et a = {fmt(reg.a, 3)}</> : null}. (D'autres conventions existent, par exemple avec s(y/x) ou à partir de blancs répétés.)</>,
+      tache: { type: 'num', q: 'Limite de quantification LQ', unite: 'mg/L', vrai: LQ ?? NaN, tol: 0.06, affiche: v => fmt(v, 3), bloque: LQ == null ? 'Mesurez d’abord la gamme.' : null,
         calcul: () => ['LQ = frac(10 × s(b)|a), où s(b) est l’écart-type de l’ordonnée à l’origine (donné par la régression, qui suppose des erreurs de loi normale et de même dispersion sur toute la gamme) et a la pente. La division par a convertit un signal en concentration.',
           `Valeurs lues dans « Exploitation » : s(b) = ${fmt(reg.sb, 4)} ; a = ${fmt(reg.a, 3)}.`,
           `LQ = frac(10 × ${fmt(reg.sb, 4)}|${fmt(reg.a, 3)}) = ${fmt(LQ, 3)} mg/L.`],
@@ -541,7 +542,7 @@ export function SimulationDosageEtalonnage() {
           {E.cInj != null && <>
             {!ext && <LigneMesure nom="Échantillon : signal moyen (2 mesures)" valeur={fmt(E.echMoy, E.T.dec)}/>}
             <LigneMesure nom={ext ? 'C(échantillon) = frac(y − b|a)' : 'C injectée = frac(A − b|a)'} valeur={passe('cEch') ? `${avecU(E.cInj, E.uC)} ${E.T.uC} (incertitude-type due à l'étalonnage)` : '?'} couleur="#dc2626"/>
-            {!ext && ((pourcent != null && vu('pourcent') && etape > idx('pourcent')) || (pourcent != null && !enGuide)) ? <LigneMesure nom="Teneur en caféine de la crème" valeur={`${fmt(pourcent, 2)} %`} couleur="#dc2626"/> : null}
+            {!ext && ((pourcent != null && vu('pourcent') && etape > idx('pourcent')) || (pourcent != null && !enGuide && !enDefi)) ? <LigneMesure nom="Teneur en caféine de la crème" valeur={`${fmt(pourcent, 2)} %`} couleur="#dc2626"/> : null}
             {E.cInj < E.LQ && <div style={{ fontSize: 12.5, color: '#b91c1c' }}>L'échantillon est sous la limite de quantification.</div>}
             {(E.cInj < Math.min(...E.x.filter(x => x > 0)) || E.cInj > Math.max(...E.x)) && <div style={{ fontSize: 12.5, color: '#b91c1c' }}>L'échantillon est hors de la gamme : le résultat est extrapolé.</div>}
           </>}
@@ -630,14 +631,15 @@ export function SimulationDosageEtalonnage() {
         <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>Teneur trouvée :</span>
         <input value={defi.rep} placeholder="?" aria-label="Teneur trouvée" onChange={e => { const v = e.target.value; setDefi(d => ({ ...d, rep: v, verifie: false })); }}
           style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 100 }}/> %
-        <button onClick={() => { noterDefi(pourcent != null && proche(lireNombre(defi.rep), pourcent, 0.02) && Math.abs(pourcent - defi.teneur) / defi.teneur <= 0.05); setDefi(d => ({ ...d, verifie: true })); }} disabled={pourcent == null} style={{ ...styleBouton(pourcent != null, '#16a34a'), opacity: pourcent != null ? 1 : 0.5 }}>✓ Vérifier</button>
+        <button onClick={() => { noterDefi(pourcent != null && accepte(lireNombre(defi.rep), defi.rep, pourcent, 0.02) && verif.cMin <= 0.02 * CREME.m * 10 && verif.cMax >= 0.06 * CREME.m * 10); setDefi(d => ({ ...d, verifie: true })); }} disabled={pourcent == null} style={{ ...styleBouton(pourcent != null, '#16a34a'), opacity: pourcent != null ? 1 : 0.5 }}>✓ Vérifier</button>
       </div>
       {defi.verifie && pourcent != null && (() => {
-        const okCalc = proche(lireNombre(defi.rep), pourcent, 0.02);
+        const okCalc = accepte(lireNombre(defi.rep), defi.rep, pourcent, 0.02);
         const couvre = verif.cMin <= 0.02 * CREME.m * 10 && verif.cMax >= 0.06 * CREME.m * 10;
         return <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.55, background: 'white', border: `1px solid ${KIT.bord}`, borderRadius: 6, padding: '6px 8px' }}>
-          {okCalc ? <><Pic n="ok"/></> : <><Pic n="ko"/></>} Calcul : votre gamme et votre mesure donnent {fmt(pourcent, 2)} %.<br/>
-          {Math.abs(pourcent - defi.teneur) / defi.teneur <= 0.05 ? <><Pic n="ok"/></> : <><Pic n="warn"/></>} Teneur réelle : {fmt(defi.teneur, 1)} % (écart de {fmt(Math.abs(pourcent - defi.teneur) / defi.teneur * 100, 1)} %).<br/>
+          {okCalc ? <><Pic n="ok"/> Calcul juste.</> : <><Pic n="ko"/> {diagnostiquer(defi.rep, pourcent, { pieges: [[pourcent / 100, 'Vous avez oublié de multiplier par 100 pour exprimer en pourcentage.'], [cInj, 'C’est la concentration injectée : remontez jusqu’à la teneur de la crème (dilution, fiole, masse).']] })}
+            <VoirCorrection>Teneur = frac(C_injectée × F × V_fiole|m_crème) × 100 = frac({fmt(cInj, 3)} mg/L × {facteur} × {fmt(CREME.vFiole / 1000, 3)} L|{fmt(CREME.m * 1000, 0)} mg) × 100 = <strong>{fmt(pourcent, 2)} %</strong>.</VoirCorrection></>}<br/>
+          {Math.abs(pourcent - defi.teneur) / defi.teneur <= 0.05 ? <><Pic n="ok"/></> : <><Pic n="warn"/></>} Teneur réelle de la crème : {fmt(defi.teneur, 1)} % (écart de {fmt(Math.abs(pourcent - defi.teneur) / defi.teneur * 100, 1)} %).<br/>
           {couvre ? <><Pic n="ok"/>Votre gamme couvre toute la plage possible.</> : <><Pic n="warn"/>Votre gamme ne couvre pas toute la plage possible (de 0,47 à 1,40 mg/L) : avec une autre crème, vous auriez dû extrapoler.</>}<br/>
           {mes.actif === 'fioles' ? <><Pic n="ok"/>Répétitions indépendantes : le test de Fisher est interprétable.</> : <><Pic n="warn"/>Répétitions sur la même fiole : le test de Fisher n’est pas fiable.</>}
         </div>;
@@ -695,7 +697,7 @@ export function SimulationDosageEtalonnage() {
         </div>}
         <div className="de-l1">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {blocGamme}
+            {vu('volume') && blocGamme}
             {blocExploitation}
           </div>
           {enGuide ? <div>
@@ -708,8 +710,7 @@ export function SimulationDosageEtalonnage() {
               : <div style={styleBoite}><div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt, marginBottom: 6 }}>À essayer</div>
                 <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
                   <li>Mesurez la même gamme avec une fiole injectée deux fois, puis avec deux fioles : que devient le test de Fisher ?</li>
-                  <li>Montez la gamme au-delà du domaine de linéarité : que montrent les résidus ?</li>
-                  <li>Prenez des volumes très petits : que deviennent R² et s(y/x) ?</li>
+                                    <li>Prenez des volumes très petits : que deviennent R² et s(y/x) ?</li>
                 </ul></div>}
         </div>
         <div className="de-l2">

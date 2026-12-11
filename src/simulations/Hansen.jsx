@@ -191,7 +191,7 @@ export function Simulation4({ plotlyReady }) {
         pieges: [[7.2 + 19.4, 'Vous avez additionné les deux δh : il faut les pondérer par les fractions (0,5 chacune), c’est une moyenne.'], [(7.2 + 19.4) / 2 * 0.5, 'La moyenne pondérée, c’est 0,5 × 7,2 + 0,5 × 19,4 : les deux fractions s’additionnent à 1.']], indice: "Pour un mélange, chaque paramètre est la moyenne des valeurs des solvants pondérée par leurs fractions volumiques." } },
     { id: 'red5050', titre: 'Ce mélange dissout-il la nitrocellulose ?', focus: ['mel'],
       retenirTitre: 'À RETENIR : LE POINT D’UN MÉLANGE', retenir: <FicheMelange/>,
-      texte: <>Ce mélange : δd = 15,8 ; δp = {fmt(m5050.p, 2)} ; δh = {fmt(m5050.h, 1)}.</>,
+      texte: <>Ce mélange : δd = 15,8 ; δp = {fmt(m5050.p, 2)} ; δh = {fmt(m5050.h, 1)}. Nitrocellulose (données du TP) : δd = 17 ; δp = 8,7 ; δh = 9,3 ; R₀ = 9,0 MPa½.</>,
       tache: { type: 'num', q: 'RED du mélange 50/50', unite: '', vrai: ra(PT, m5050) / PT.R0, tol: 0.02, affiche: x => fmt(x, 2),
         calcul: [`Paramètres du mélange (moyennes pondérées) : δd = ${fmt(m5050.d, 1)} ; δp = ${fmt(m5050.p, 2)} ; δh = ${fmt(m5050.h, 1)}.`, ...calculRa(PT, m5050, 'mélange 50/50'),
           `RED = frac(Ra|R₀) = frac(${fmt(ra(PT, m5050), 2)}|${fmt(PT.R0, 1)}) = ${fmt(ra(PT, m5050) / PT.R0, 2)}.`],
@@ -201,8 +201,8 @@ export function Simulation4({ plotlyReady }) {
         proportions dans le cadre « Mon mélange » pour obtenir RED ≤ 0,41.</>,
       tache: { type: 'action', ok: redMel <= 0.41 && polyId === 'tp', consigne: `RED actuel : ${fmt(redMel, 2)}${polyId !== 'tp' ? ' (revenez aux données du TP)' : ''}` } },
     { id: 'diluer', titre: 'Jusqu’où diluer ?', focus: ['mel'],
-      texte: <>Reprenez le mélange d'acétate d'éthyle et d'éthanol (sans autre solvant) : augmentez maintenant la part d'éthanol, jusqu'à ce que le mélange sorte de la sphère.</>,
-      tache: { type: 'num', q: 'Part maximale d’éthanol (en % du volume) pour rester dans la sphère', unite: '%', vrai: fMax * 100, tol: 0.03, affiche: x => fmt(x, 0),
+      texte: <>Reprenez le mélange d'acétate d'éthyle et d'éthanol (sans autre solvant) : augmentez maintenant la part d'éthanol, jusqu'à ce que le mélange sorte de la sphère. Les curseurs avancent par pas de 5 % : donnez la dernière part qui reste dans la sphère. (Acétate d’éthyle : 15,8 ; 5,3 ; 7,2. Éthanol : 15,8 ; 8,8 ; 19,4. Nitrocellulose : 17 ; 8,7 ; 9,3 ; R₀ = 9,0 MPa½.)</>,
+      tache: { type: 'num', q: 'Part maximale d’éthanol (en % du volume) pour rester dans la sphère', unite: '%', vrai: fMax * 100, tol: 0.045, affiche: x => fmt(x, 0),
         calcul: (() => {
           const E = SOLVANTS.ea, T = SOLVANTS.etoh, dP = T.p - E.p, dH = T.h - E.h, p0 = E.p - PT.p, h0 = E.h - PT.h, c0 = 4 * (E.d - PT.d) ** 2 + p0 * p0 + h0 * h0;
           const A = dP * dP + dH * dH, B = 2 * (p0 * dP + h0 * dH), C = c0 - PT.R0 ** 2;
@@ -213,7 +213,7 @@ export function Simulation4({ plotlyReady }) {
             `f = ${fmt(fMax, 3)}, soit environ ${fmt(fMax * 100, 0)} % d’éthanol. Autre méthode : dans la simulation, augmentez la part d’éthanol jusqu’à ce que le RED atteigne 1.`,
           ];
         })(),
-        pieges: [[50, 'À 50 % le RED vaut seulement 0,55 : on est encore bien dans la sphère. Cherchez la part où le RED atteint 1.']], indice: "Cherche la fraction d’éthanol pour laquelle le RED du mélange atteint 1 : essaie plusieurs compositions dans la simulation." } },
+        pieges: [[80, 'À 80 % le RED vaut environ 0,89 : vous pouvez encore ajouter de l’éthanol.', 0.02], [50, 'À 50 % le RED vaut seulement 0,55 : on est encore bien dans la sphère. Cherchez la part où le RED atteint 1.']], indice: "Cherche la fraction d’éthanol pour laquelle le RED du mélange atteint 1 : essaie plusieurs compositions dans la simulation." } },
     { id: 'marge', titre: 'Une marge de sécurité', focus: [],
       texte: <>Le modèle autorise jusqu'à {fmt(fMax * 100, 0)} % d'éthanol. Mais il ne décrit que le vernis au moment où il est dans le flacon.</>,
       tache: { type: 'qcm', q: 'Pourquoi ne pas formuler à la limite ?', options: ['La prévision est incertaine près de RED = 1, et la composition change au séchage', 'Parce que l’éthanol est un ester, donc moins bon solvant que ce que prédit sa distance de Hansen', 'Il n’y a aucune raison : la prévision de la sphère suffit à elle seule'], bonne: 0, indice: "Près de RED = 1, la prévision est incertaine, et le film sèche : la composition évolue. Pourquoi prévoir une marge ?" } },
@@ -290,7 +290,7 @@ export function Simulation4({ plotlyReady }) {
       </div>
       {!window.Plotly && <div style={{ fontSize: 13.5, color: KIT.txt2, padding: 20, textAlign: 'center' }}>Chargement des graphiques…</div>}
       <GraphesHansen plotlyReady={plotlyReady} vue={vue === 'carte' ? '2d' : '3d'} noms poly={{ nom: 'Nitrocellulose', d: P.d, p: P.p, h: P.h, R0: P.R0 }} poly2={{ nom: '', d: 0, p: 0, h: 0, R0: 0 }}
-        SOLVANTS={solvGraphes} cochesListe={points.map(x => cap(x.nom))} actifs={actifsGraphes} totPct={tot} ptMel={melGraphes} hauteur={380}/>
+        SOLVANTS={solvGraphes} cochesListe={points.map(x => cap(x.nom))} actifs={actifsGraphes} totPct={tot} ptMel={melGraphes} hauteur={380} sansRed={!passe('red5050')}/>
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4, lineHeight: 1.45 }}>
         {vue === 'carte' ? <>Projection : c’est l’« ombre » de la sphère sur le plan δp–δh. Un point dans le disque peut être hors de la sphère à cause de son δd : la couleur, elle, tient compte des trois paramètres (vert : RED &lt; 1). Survolez un point pour lire son RED.</>
           : <>Axes 2δd, δp et δh : avec le facteur 2 sur δd, le domaine de solubilité est une vraie sphère. Faites-la tourner avec la souris.</>}
@@ -367,6 +367,8 @@ export function Simulation4({ plotlyReady }) {
   const [etatExp, setEtatExp] = useState(null);
   const [sd, noterDefi] = useCompteurDefi();
   const [bilanDefi, setBilanDefi] = useState(null);      // critères évalués au moment de « Valider ma réponse »
+  const cleMelange = etatExp ? JSON.stringify([etatExp.melange?.map(x => [x.s, x.part]), etatExp.polyId, etatExp.poly2Id, etatExp.deux]) : '';
+  useEffect(() => { setBilanDefi(null); }, [cleMelange]);   // verdict jamais périmé : il porte sur le mélange au moment de « Valider »
   const [cleExp, setCleExp] = useState(0);                // change quand on recommence : l'exploration repart de sa configuration de départ
   function nouveauDefi(type = defi ? defi.type : 'form') { setDefi({ type, alcoolMin: [40, 50, 60][Math.floor(Math.random() * 3)] }); setBilanDefi(null); setEtatExp(null); setCleExp(k => k + 1); }
   // Critères du défi, évalués sur le mélange composé dans l'exploration libre
@@ -377,6 +379,8 @@ export function Simulation4({ plotlyReady }) {
     const C = [{ ok: bonsPoly, t: sel ? 'Polymères : nitrocellulose (données du TP) et PMMA, option « deux sphères » activée (ne les changez pas)' : 'Polymère : nitrocellulose (données du TP), à ne pas changer' }];
     if (!E.possible || !E.melange.length) return [...C, { ok: false, t: 'Aucun mélange composé : choisissez au moins deux solvants cochés.' }];
     C.push({ ok: bonsPoly && E.redMel < 0.9, t: `Dissout la nitrocellulose, avec une marge : RED du mélange < 0,9 (${fmt(E.redMel, 2)})` });
+    if (!sel) { const nb = E.melange.filter(x => x.part >= 0.1).length, ipa = E.melange.filter(x => /Isopropanol/.test(x.s)).reduce((a, x) => a + x.part, 0);
+      C.push({ ok: nb >= 2 && ipa <= 0.4, t: `Un vrai mélange : au moins deux solvants à 10 % ou plus, et pas plus de 40 % d’isopropanol (seul, il ne dissout pas la nitrocellulose) (${nb} solvant(s) ; isopropanol ${fmt(ipa * 100, 0)} %)` }); }
     if (sel) C.push({ ok: bonsPoly && E.redMel2 >= 1.2, t: `N’attaque pas le PMMA, avec une marge : RED pour le PMMA ≥ 1,2 (${E.redMel2 == null ? '—' : fmt(E.redMel2, 2)})` });
     else {
       const present = E.melange.filter(x => x.part >= 0.05 && x.pvap != null).sort((x, y) => x.pvap - y.pvap), dernier = present[0];

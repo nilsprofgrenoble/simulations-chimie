@@ -106,10 +106,10 @@ export function SvgVieillissement({ phen, etat, t, hist0, N0, r0, anim = true, a
 
 // ---------- crémage / sédimentation dans un tube ----------
 export function SvgCremage({ C: cr, t, nom = 'crémage' }) {
-  const TH = 200, X0 = 74, W = 118, Y0 = 36, NC = 10, PITCH = 9, haut = cr.monte;
+  const TH = 200, X0 = 74, W = 118, Y0 = 36, NC = 10, PITCH = 9, haut = cr.monte, immobile = !(Math.abs(cr.vMoy) > 1e-9);
   const pas = 5 / TH, rp = g => Math.min(6.5, 2.4 + g.r * 0.75);
   const pos = cr.gouttes.map(g => ({ g, p: M.positionCremage(cr, g, t, pas) }));
-  const arrivees = pos.filter(o => o.p.arrive).sort((a, b) => a.g.ta - b.g.ta), mobiles = pos.filter(o => !o.p.arrive);
+  const arrivees = immobile ? [] : pos.filter(o => o.p.arrive).sort((a, b) => a.g.ta - b.g.ta), mobiles = immobile ? cr.gouttes.map(g => ({ g, p: { y: g.y0 } })) : pos.filter(o => !o.p.arrive);
   const lignes = Math.ceil(arrivees.length / NC), hc = arrivees.length ? lignes * PITCH + 6 : 0;
   const yCouche = haut ? Y0 : Y0 + TH - hc;
   const place = (a, k) => { const col = k % NC, row = Math.floor(k / NC); return { x: X0 + 9 + col * (W - 18) / (NC - 1) + (row % 2 ? 4 : 0) - 2, y: haut ? Y0 + 7 + row * PITCH : Y0 + TH - 7 - row * PITCH, r: rp(a.g) }; };
@@ -125,10 +125,10 @@ export function SvgCremage({ C: cr, t, nom = 'crémage' }) {
     {[0, 0.25, 0.5, 0.75, 1].map(f => <g key={f}><line x1={X0 - 16} y1={Y0 + TH - f * TH} x2={X0 - 8} y2={Y0 + TH - f * TH} stroke={C.trait}/>{T(X0 - 20, Y0 + TH - f * TH + 4, fr(f * cr.hCm, f * cr.hCm % 1 ? 1 : 0), { size: 12, anchor: 'end' })}</g>)}
     {T(X0 - 20, Y0 - 12, 'cm', { size: 12, anchor: 'end', fill: C.gris })}
     {/* flèche du mouvement et vitesse */}
-    <g>{haut ? <><line x1="226" y1={Y0 + TH - 24} x2="226" y2={Y0 + 40} stroke={C.violet} strokeWidth="4"/><polygon points={`226,${Y0 + 28} 218,${Y0 + 44} 234,${Y0 + 44}`} fill={C.violet}/></>
+    {immobile ? <g>{T(244, Y0 + TH / 2 - 6, 'Δρ = 0 :', { size: 12.5, fill: C.violet, gras: true, anchor: 'start' })}{T(244, Y0 + TH / 2 + 12, 'aucun mouvement', { size: 12.5, fill: C.violet, gras: true, anchor: 'start' })}</g> : <g>{haut ? <><line x1="226" y1={Y0 + TH - 24} x2="226" y2={Y0 + 40} stroke={C.violet} strokeWidth="4"/><polygon points={`226,${Y0 + 28} 218,${Y0 + 44} 234,${Y0 + 44}`} fill={C.violet}/></>
       : <><line x1="226" y1={Y0 + 24} x2="226" y2={Y0 + TH - 40} stroke={C.violet} strokeWidth="4"/><polygon points={`226,${Y0 + TH - 28} 218,${Y0 + TH - 44} 234,${Y0 + TH - 44}`} fill={C.violet}/></>}
       {T(244, Y0 + TH / 2 - 14, 'les gouttes', { size: 12.5, fill: C.violet, gras: true, anchor: 'start' })}{T(244, Y0 + TH / 2 + 2, haut ? 'montent' : 'descendent', { size: 12.5, fill: C.violet, gras: true, anchor: 'start' })}
-      {T(244, Y0 + TH / 2 + 22, `≈ ${fr(vit, 1)} cm/jour`, { size: 12, fill: C.gris, anchor: 'start' })}</g>
+      {T(244, Y0 + TH / 2 + 22, `≈ ${fr(vit, 1)} cm/jour`, { size: 12, fill: C.gris, anchor: 'start' })}</g>}
     {hc > 0 && <g>
       <line x1={X0 + W + 10} y1={yCouche} x2={X0 + W + 10} y2={yCouche + hc} stroke={C.orange} strokeWidth="2"/>
       <line x1={X0 + W + 6} y1={yCouche} x2={X0 + W + 14} y2={yCouche} stroke={C.orange} strokeWidth="2"/><line x1={X0 + W + 6} y1={yCouche + hc} x2={X0 + W + 14} y2={yCouche + hc} stroke={C.orange} strokeWidth="2"/>
@@ -187,15 +187,15 @@ export function SvgCarteFlocCoal() {
     <text x="75" y="112" fontSize="18" textAnchor="middle" fill={C.gris} fontFamily="inherit">↓</text><text x="225" y="112" fontSize="18" textAnchor="middle" fill={C.gris} fontFamily="inherit">↓</text>
     <rect x="8" y="120" width="134" height="68" rx="8" fill={C.eau} stroke={C.trait} strokeWidth="2"/><rect x="158" y="120" width="134" height="68" rx="8" fill={C.eau} stroke={C.trait} strokeWidth="2"/>
     {[[52, 152], [72, 152], [62, 168], [112, 160]].map(([x, y], k) => <g key={k}>{g(x, y, 10, C.violet, 2.4)}</g>)}
-    {g(202, 156, 17, C.orange, 2.4)}{g(244, 158, 11, C.huileTr)}{g(268, 148, 9, C.huileTr)}
-    {T(75, 204, 'amas de gouttes intactes', { size: 12.5 })}{T(225, 204, 'gouttes plus grosses', { size: 12.5 })}
-    <rect x="12" y="214" width="126" height="34" rx="8" fill="#f5f3ff" stroke={C.violet} strokeWidth="1.5"/>{T(75, 235, 'réversible : on agite', { size: 13, gras: true, fill: C.violet })}
+    {g(204, 156, 12.6, C.orange, 2.4)}{g(244, 164, 10, C.huileTr)}{g(272, 146, 10, C.huileTr)}
+    {T(75, 204, 'amas de gouttes intactes', { size: 12.5 })}{T(225, 204, '2 gouttes → 1 plus grosse', { size: 12.5 })}
+    <rect x="10" y="214" width="130" height="34" rx="8" fill="#f5f3ff" stroke={C.violet} strokeWidth="1.5"/>{T(75, 235, 'réversible : agiter', { size: 13, gras: true, fill: C.violet })}
     <rect x="162" y="214" width="126" height="34" rx="8" fill="#fff7ed" stroke={C.orange} strokeWidth="1.5"/>{T(225, 235, 'irréversible', { size: 13, gras: true, fill: C.orange })}
   </>, 340);
 }
 export function SvgCarteOstwald() {
   const g = (x, y, r) => <circle cx={x} cy={y} r={r} fill={C.huile} stroke={C.huileTr} strokeWidth="1.5"/>;
-  return base(300, 252, 'mûrissement d’Ostwald : l’huile des petites gouttes diffuse à travers la phase continue vers les grosses ; les petites disparaissent, les grosses grossissent, sans contact entre gouttes', <>
+  return base(300, 260, 'mûrissement d’Ostwald : l’huile des petites gouttes diffuse à travers la phase continue vers les grosses ; les petites disparaissent, les grosses grossissent, sans contact entre gouttes', <>
     {T(150, 16, 'Mûrissement d’Ostwald (hors référentiel)', { size: 13.5, gras: true })}
     <rect x="8" y="26" width="284" height="84" rx="8" fill={C.eau} stroke={C.trait} strokeWidth="2"/>
     {g(38, 62, 9)}{g(232, 62, 28)}{g(110, 94, 12)}{g(162, 97, 8)}{g(270, 98, 7)}
@@ -205,10 +205,10 @@ export function SvgCarteOstwald() {
     {T(118, 50, 'huile dissoute dans l’eau', { size: 12, fill: C.orange, gras: true })}
     {T(38, 84, 'petite', { size: 12, fill: C.gris })}{T(232, 104, 'grosse', { size: 12, fill: C.gris })}
     <text x="150" y="132" fontSize="18" textAnchor="middle" fill={C.gris} fontFamily="inherit">↓ dans le temps</text>
-    <rect x="8" y="142" width="284" height="56" rx="8" fill={C.eau} stroke={C.trait} strokeWidth="2"/>
-    {g(100, 170, 26)}{g(210, 168, 28)}
-    {T(150, 214, 'les petites ont disparu, les grosses ont grossi', { size: 12.5 })}
-    {T(150, 233, 'gouttes sans jamais se toucher : huile qui diffuse', { size: 12.5, fill: C.orange, gras: true })}
+    <rect x="8" y="142" width="284" height="66" rx="8" fill={C.eau} stroke={C.trait} strokeWidth="2"/>
+    {g(110, 180, 9.6)}{g(222, 175, 29)}
+    {T(150, 224, 'les petites ont disparu, la grosse a grossi', { size: 12.5 })}
+    {T(150, 243, 'même volume d’huile, sans contact entre gouttes', { size: 12.5, fill: C.orange, gras: true })}
   </>, 340);
 }
 export function SvgCarteBilan() {
