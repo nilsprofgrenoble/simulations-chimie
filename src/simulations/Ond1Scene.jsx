@@ -35,7 +35,7 @@ export function Couches({ t = 0, f = 1, c = 40, label, compact = false }) {
     <svg viewBox={`0 0 480 ${compact ? 150 : 176}`} style={stl(480)} role="img" aria-label={label || 'Son dans l’air : les couches de molécules vibrent d’avant en arrière, dans la direction de propagation ; des zones comprimées (surpression) et détendues se déplacent sans transport de matière.'}>
       <rect x="8" y="30" width="26" height="90" rx="4" fill="#334155" /><path d="M 34 44 L 50 30 L 50 120 L 34 106 Z" fill="#64748b" />
       {pos.map((x, i) => Array.from({ length: 7 }, (_, j) => <circle key={`${i}-${j}`} cx={x + ((j * 7 + i * 3) % 5) - 2} cy={38 + j * 12} r="2.6" fill={i === 18 ? COUL.orange : '#1d4ed8'} opacity={i === 18 ? 1 : 0.75} />))}
-      <Fl x1={150} y1={140} x2={330} y2={140} c={COUL.rouge} /><T x={240} y={compact ? 136 : 164} s={12.5} c={COUL.rouge}>propagation</T>
+      <Fl x1={150} y1={140} x2={330} y2={140} c={COUL.rouge} /><T x={240} y={compact ? 128 : 164} s={12.5} c={COUL.rouge}>propagation</T>
       {!compact && <T x={X18(pos)} y={22} s={12} c={COUL.orange}>une couche suivie</T>}
     </svg>);
 }
@@ -118,7 +118,7 @@ export function CarteOnde() {
   return (
     <svg viewBox="0 0 300 220" style={cs} role="img" aria-label="Onde mécanique : propagation d’une perturbation dans un milieu matériel sans transport de matière ; transversale si la déformation est perpendiculaire à la propagation, longitudinale si elle lui est parallèle.">
       <T x={150} y={20} s={14}>onde mécanique</T>
-      <T x={150} y={42} s={12} c={COUL.txt2} w={600}>perturbation qui se propage, sans transport de matière</T>
+      <T x={150} y={42} s={12} c={COUL.txt2} w={600}>propagation sans transport de matière</T>
       <path d="M 20 96 L 90 96 Q 110 60 130 96 L 200 96" fill="none" stroke={COUL.bleu} strokeWidth="3" /><Fl x1={110} y1={92} x2={110} y2={62} c={COUL.orange} /><Fl x1={150} y1={110} x2={200} y2={110} c={COUL.rouge} />
       <T x={250} y={92} s={12.5} c={COUL.bleu}>transversale</T>
       {Array.from({ length: 18 }, (_, i) => <line key={i} x1={24 + i * 10 + (i > 6 && i < 11 ? -3 * (i - 6) + 6 : 0)} x2={24 + i * 10 + (i > 6 && i < 11 ? -3 * (i - 6) + 6 : 0)} y1="140" y2="168" stroke={COUL.bleu} strokeWidth="2" />)}
@@ -131,7 +131,8 @@ export function CarteCelerite() {
   return (
     <svg viewBox="0 0 300 214" style={cs} role="img" aria-label="Célérité : distance divisée par retard ; son dans l’air environ 340 m/s, dans l’eau environ 1 500 m/s, dans l’acier environ 6 000 m/s ; pas de son dans le vide.">
       <T x={150} y={20} s={14}>célérité v = d divisé par τ</T>
-      {[['air', 340, 46], ['eau', 1500, 120], ['acier', 6000, 240]].map(([n, v, w], i) => <g key={n}><T x={20} y={60 + i * 34} s={13} a="start">{n}</T><rect x="74" y={48 + i * 34} width={w * 0.85} height="16" rx="4" fill={COUL.bleu} opacity={0.4 + i * 0.25} /><T x={80 + w * 0.85} y={61 + i * 34} s={12} a="start" w={600}>{`≈ ${v} m/s`}</T></g>)}
+      {[['air', 340, '340'], ['eau', 1500, '1 500'], ['acier', 6000, '6 000']].map(([n, v, txt], i) => { const w = 150 * v / 6000;   // barres proportionnelles aux célérités
+        return <g key={n}><T x={20} y={60 + i * 34} s={13} a="start">{n}</T><rect x="64" y={48 + i * 34} width={w} height="16" rx="4" fill={COUL.bleu} opacity={0.4 + i * 0.25} /><T x={70 + w} y={61 + i * 34} s={12} a="start" w={600}>{`≈ ${txt} m/s`}</T></g>; })}
       <T x={150} y={172} s={12.5} w={600}>son : gaz &lt; liquide &lt; solide</T><T x={150} y={194} s={12.5} c={COUL.rouge} w={600}>pas de son dans le vide</T>
     </svg>);
 }
@@ -140,7 +141,7 @@ export function CarteLambda() {
     <svg viewBox="0 0 300 214" style={cs} role="img" aria-label="Onde sinusoïdale : période T dans le temps, longueur d’onde λ dans l’espace ; λ = v × T = v divisé par f ; f = 1 divisé par T.">
       <T x={150} y={20} s={14}>double périodicité</T>
       <path d={Array.from({ length: 61 }, (_, i) => `${i ? 'L' : 'M'} ${20 + i * 4.3} ${80 - 22 * Math.sin(i / 60 * 4 * Math.PI)}`).join(' ')} fill="none" stroke={COUL.violet} strokeWidth="2.6" />
-      <Fl x1={20} y1={114} x2={149} y2={114} c={COUL.orange} /><Fl x1={149} y1={114} x2={20} y2={114} c={COUL.orange} /><T x={85} y={130} s={12} c={COUL.orange}>T (dans le temps) ou λ (dans l’espace)</T>
+      <Fl x1={20} y1={114} x2={149} y2={114} c={COUL.orange} /><Fl x1={149} y1={114} x2={20} y2={114} c={COUL.orange} /><T x={150} y={132} s={12} c={COUL.orange}>T (temps) ou λ (espace)</T>
       <T x={150} y={164} s={14} c={COUL.bleu}>λ = v × T = v divisé par f</T><T x={150} y={190} s={12.5} w={600}>f = 1 divisé par T, en hertz (Hz)</T>
     </svg>);
 }

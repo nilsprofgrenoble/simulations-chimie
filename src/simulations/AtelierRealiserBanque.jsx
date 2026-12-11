@@ -2766,7 +2766,7 @@ function genOem1Calcul() {
 }
 // Sim 422 (1STL PCM) : nombre d'atomes H et de carbones d'après une formule semi-développée, masse molaire
 function genOnd1Calcul() {
-  const D = tire([34, 51, 68, 85]), tau = tire([0.10, 0.15, 0.20]), f = tire([250, 400, 800, 1250]), te = tire([0.30, 0.50, 0.80]);
+  const D = tire([34, 51, 68, 85]), tau = tire([0.10, 0.15, 0.20]), f = tire([200, 400, 800, 1250]), te = tire([0.30, 0.50, 0.80]);
   const v = D / tau, l = 340 / f, d = 1500 * te / 2;
   const intro = <>Trois mesures sur des ondes sonores. Un son parcourt <b>{D}{NB}m</b> avec un retard de <b>{FM.nbf(tau, 2)}{NB}s</b>. Un son de <b>{f}{NB}Hz</b> se propage dans l’air à 340{NB}m/s. Un sonar reçoit un écho <b>{FM.nbf(te, 2)}{NB}s</b> après l’émission, dans l’eau (1 500{NB}m/s).</>;
   const q1 = { id: 'o0', type: 'num', q: <>Quelle est la <b>célérité</b> du premier son, en m/s ?</>, unite: 'm/s', vrai: v, tolRel: 0.02, csMin: 2,
