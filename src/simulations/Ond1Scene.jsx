@@ -17,13 +17,13 @@ export function Ola({ t = 2, c = 12, marques = [], suivi = null, label }) {
   return (
     <svg viewBox="0 -6 480 220" style={stl(480)} role="img" aria-label={label || `Ola dans une tribune : la perturbation se trouve vers ${M.nbf(Math.min(60, c * t), 0)} m ; chaque spectateur se lève puis se rassoit sur place.`}>
       <rect x="0" y={base + 6} width={W} height="58" fill="#e2e8f0" />
-      {[0, 10, 20, 30, 40, 50, 60].map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={base + 8} y2={base + 16} stroke="#475569" /><text x={X(v)} y={base + 32} textAnchor="middle" fontSize="13.5" fill={COUL.txt2}>{v}</text></g>)}
-      <T x={466} y={base + 50} s={13} c={COUL.txt2} a="end" w={600}>x (m)</T>
+      {[0, 10, 20, 30, 40, 50, 60].map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={base + 8} y2={base + 16} stroke="#475569" /><text x={X(v)} y={base + 32} textAnchor="middle" fontSize="14.5" fill={COUL.txt2}>{v}</text></g>)}
+      <T x={466} y={base + 50} s={14} c={COUL.txt2} a="end" w={600}>x (m)</T>
       {Array.from({ length: 30 }, (_, i) => { const x = 1 + i * 2, h = M.bosse(x, t, c, 6) * 46, cx = X(x), suiv = suivi != null && Math.abs(x - suivi) < 1;
         return <g key={i}><rect x={cx - 6} y={base - 30 - h} width="12" height={30 + h * 0.6} rx="5" fill={suiv ? '#fdba74' : '#93c5fd'} stroke="#1e3a8a" strokeWidth="1" /><circle cx={cx} cy={base - 40 - h} r="7" fill="#fde68a" stroke="#1e3a8a" />
           {h > 20 && <g><line x1={cx - 5} y1={base - 26 - h} x2={cx - 10} y2={base - 56 - h} stroke="#1e3a8a" strokeWidth="2.5" /><line x1={cx + 5} y1={base - 26 - h} x2={cx + 10} y2={base - 56 - h} stroke="#1e3a8a" strokeWidth="2.5" /></g>}</g>; })}
-      {marques.map(([x, n], i) => <g key={i}><line x1={X(x)} x2={X(x)} y1={20} y2={base + 6} stroke={COUL.orange} strokeDasharray="4 3" /><T x={X(x)} y={16} s={13} c={COUL.orange}>{n}</T></g>)}
-      <Fl x1={X(Math.min(46, c * t)) + 14} y1={14} x2={X(Math.min(46, c * t)) + 54} y2={14} c={COUL.rouge} /><T x={X(Math.min(46, c * t)) + 60} y={18} s={12} c={COUL.rouge} a="start">propagation</T>
+      {marques.map(([x, n], i) => <g key={i}><line x1={X(x)} x2={X(x)} y1={20} y2={base + 6} stroke={COUL.orange} strokeDasharray="4 3" /><T x={X(x)} y={16} s={14} c={COUL.orange}>{n}</T></g>)}
+      <Fl x1={X(Math.min(46, c * t)) + 14} y1={14} x2={X(Math.min(46, c * t)) + 54} y2={14} c={COUL.rouge} /><T x={X(Math.min(46, c * t)) + 60} y={18} s={13.5} c={COUL.rouge} a="start">propagation</T>
     </svg>);
 }
 
@@ -35,8 +35,8 @@ export function Couches({ t = 0, f = 1, c = 40, label, compact = false }) {
     <svg viewBox={`0 0 480 ${compact ? 150 : 176}`} style={stl(480)} role="img" aria-label={label || 'Son dans l’air : les couches de molécules vibrent d’avant en arrière, dans la direction de propagation ; des zones comprimées (surpression) et détendues se déplacent sans transport de matière.'}>
       <rect x="8" y="30" width="26" height="90" rx="4" fill="#334155" /><path d="M 34 44 L 50 30 L 50 120 L 34 106 Z" fill="#64748b" />
       {pos.map((x, i) => Array.from({ length: 7 }, (_, j) => <circle key={`${i}-${j}`} cx={x + ((j * 7 + i * 3) % 5) - 2} cy={38 + j * 12} r="2.6" fill={i === 18 ? COUL.orange : '#1d4ed8'} opacity={i === 18 ? 1 : 0.75} />))}
-      <Fl x1={150} y1={140} x2={330} y2={140} c={COUL.rouge} /><T x={240} y={compact ? 128 : 164} s={12.5} c={COUL.rouge}>propagation</T>
-      {!compact && <T x={X18(pos)} y={22} s={12} c={COUL.orange}>une couche suivie</T>}
+      <Fl x1={150} y1={140} x2={330} y2={140} c={COUL.rouge} /><T x={240} y={compact ? 128 : 164} s={14} c={COUL.rouge}>propagation</T>
+      {!compact && <T x={X18(pos)} y={22} s={13.5} c={COUL.orange}>une couche suivie</T>}
     </svg>);
 }
 const X18 = pos => Math.min(430, Math.max(60, pos[18]));
@@ -51,7 +51,7 @@ export function Oscillo({ f = 500, tMax = 0.01, label, divT = 10 }) {
       {Array.from({ length: divT + 1 }, (_, i) => <line key={i} x1={x0 + i * (x1 - x0) / divT} x2={x0 + i * (x1 - x0) / divT} y1={y0} y2={y1} stroke="#334155" />)}
       {Array.from({ length: 9 }, (_, i) => <line key={`h${i}`} x1={x0} x2={x1} y1={y0 + i * (y1 - y0) / 8} y2={y0 + i * (y1 - y0) / 8} stroke="#334155" />)}
       <polyline points={pts} fill="none" stroke="#facc15" strokeWidth="2.6" />
-      <T x={(x0 + x1) / 2} y={204} s={13} c={COUL.txt2} w={600}>{`1 division = ${M.nbf(tMax / divT * 1000, tMax / divT * 1000 < 1 ? 2 : 1)} ms`}</T>
+      <T x={(x0 + x1) / 2} y={204} s={14} c={COUL.txt2} w={600}>{tMax / divT < 1e-4 ? `1 division = ${M.nbf(tMax / divT * 1e6, 0)} µs` : `1 division = ${M.nbf(tMax / divT * 1000, tMax / divT * 1000 < 1 ? 2 : 1)} ms`}</T>
     </svg>);
 }
 
@@ -64,8 +64,8 @@ export function Instantane({ c = 343, f = 500, xMax = 3, t = 1, lam = true, labe
   return (
     <svg viewBox="0 0 480 200" style={stl(480)} role="img" aria-label={label || `Photographie de l’onde à un instant : la même forme se répète tous les ${M.nbf(l, 2)} m (longueur d’onde).`}>
       <line x1={x0} x2={x1} y1={ym} y2={ym} stroke="#cbd5e1" />
-      {Array.from({ length: Math.floor(xMax / 0.5) + 1 }, (_, i) => i * 0.5).map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={150} y2={156} stroke="#475569" /><text x={X(v)} y={172} textAnchor="middle" fontSize="13" fill={COUL.txt2}>{M.nbf(v, 1)}</text></g>)}
-      <line x1={x0} x2={x1} y1={150} y2={150} stroke="#475569" /><T x={466} y={190} s={12.5} c={COUL.txt2} a="end" w={600}>x (m)</T>
+      {Array.from({ length: Math.floor(xMax / 0.5) + 1 }, (_, i) => i * 0.5).map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={150} y2={156} stroke="#475569" /><text x={X(v)} y={172} textAnchor="middle" fontSize="14" fill={COUL.txt2}>{M.nbf(v, 1)}</text></g>)}
+      <line x1={x0} x2={x1} y1={150} y2={150} stroke="#475569" /><T x={466} y={190} s={14} c={COUL.txt2} a="end" w={600}>x (m)</T><T x={x0} y={56} s={13} c={COUL.txt2} a="start" w={600}>surpression</T>
       <polyline points={pts} fill="none" stroke={COUL.violet} strokeWidth="3" />
       {lam && p0 + l <= xMax && <g><line x1={X(p0)} x2={X(p0)} y1={40} y2={ym} stroke={COUL.orange} strokeDasharray="4 3" /><line x1={X(p0 + l)} x2={X(p0 + l)} y1={40} y2={ym} stroke={COUL.orange} strokeDasharray="4 3" />
         <Fl x1={X(p0) + 2} y1={34} x2={X(p0 + l)} y2={34} c={COUL.orange} /><Fl x1={X(p0 + l) - 2} y1={34} x2={X(p0)} y2={34} c={COUL.orange} /><T x={(X(p0) + X(p0 + l)) / 2} y={26} s={14} c={COUL.orange}>λ</T></g>}
@@ -79,9 +79,9 @@ export function Sonar({ label }) {
       <rect x="0" y="40" width="480" height="160" fill="#bae6fd" /><rect x="0" y="196" width="480" height="34" fill="#a16207" opacity="0.6" />
       <path d="M 150 40 L 330 40 L 310 64 L 170 64 Z" fill="#334155" /><rect x="220" y="18" width="40" height="22" fill="#475569" />
       <Fl x1={228} y1={70} x2={228} y2={192} c={COUL.rouge} w={2.6} /><Fl x1={252} y1={192} x2={252} y2={70} c={COUL.vert} w={2.6} />
-      <T x={218} y={140} s={12.5} c={COUL.rouge} a="end">aller</T><T x={262} y={140} s={12.5} c={COUL.vert} a="start">retour (écho)</T>
+      <T x={218} y={140} s={14} c={COUL.rouge} a="end">aller</T><T x={262} y={140} s={14} c={COUL.vert} a="start">retour (écho)</T>
       <line x1="360" y1="64" x2="360" y2="196" stroke={COUL.txt2} /><line x1="352" y1="64" x2="368" y2="64" stroke={COUL.txt2} /><line x1="352" y1="196" x2="368" y2="196" stroke={COUL.txt2} />
-      <T x={372} y={134} s={13} c={COUL.txt2} a="start">profondeur d</T>
+      <T x={372} y={134} s={14} c={COUL.txt2} a="start">profondeur d</T>
     </svg>);
 }
 
@@ -91,9 +91,9 @@ export function EchelleDB({ marque = null, label }) {
   return (
     <svg viewBox="0 0 480 228" style={stl(480)} role="img" aria-label={label || 'Échelle des niveaux sonores, de 0 à 130 dB : vert sans risque jusqu’à 80 dB, orange risque au-delà, rouge douleur à partir de 120 dB.'}>
       <rect x={x0} y={Y(80)} width="26" height={y1 - Y(80)} fill="#86efac" /><rect x={x0} y={Y(120)} width="26" height={Y(80) - Y(120)} fill="#fdba74" /><rect x={x0} y={Y(130)} width="26" height={Y(120) - Y(130)} fill="#fca5a5" />
-      {[0, 20, 40, 60, 80, 100, 120].map(L => <g key={L}><line x1={x0 - 6} x2={x0} y1={Y(L)} y2={Y(L)} stroke="#475569" /><text x={x0 - 10} y={Y(L) + 5} textAnchor="end" fontSize="13.5" fill={COUL.txt2}>{L}</text></g>)}
-      <T x={30} y={14} s={12.5} c={COUL.txt2} a="start" w={600}>L (dB)</T>
-      {M.REPERES.map(r => <g key={r.nom}><line x1={x0 + 26} x2={x0 + 44} y1={Y(r.L)} y2={Y(r.L)} stroke="#94a3b8" /><T x={x0 + 50} y={Y(r.L) + 5} s={12.5} c={r.L >= 120 ? COUL.rouge : r.L >= 80 ? COUL.orange : COUL.txt} a="start" w={600}>{`${r.nom} · ${r.L} dB`}</T></g>)}
+      {[0, 20, 40, 60, 80, 100, 120].map(L => <g key={L}><line x1={x0 - 6} x2={x0} y1={Y(L)} y2={Y(L)} stroke="#475569" /><text x={x0 - 10} y={Y(L) + 5} textAnchor="end" fontSize="14.5" fill={COUL.txt2}>{L}</text></g>)}
+      <T x={30} y={14} s={14} c={COUL.txt2} a="start" w={600}>L (dB)</T>
+      {M.REPERES.map(r => <g key={r.nom}><line x1={x0 + 26} x2={x0 + 44} y1={Y(r.L)} y2={Y(r.L)} stroke="#94a3b8" /><T x={x0 + 50} y={Y(r.L) + 5} s={14} c={r.L >= 120 ? COUL.rouge : r.L >= 80 ? COUL.orange : COUL.txt} a="start" w={600}>{`${r.nom} · ${r.L} dB`}</T></g>)}
       {marque != null && <circle cx={x0 + 13} cy={Y(marque)} r="7" fill={COUL.bleu} stroke="white" strokeWidth="2" />}
     </svg>);
 }
@@ -104,12 +104,12 @@ export function Audiogramme({ courbes = ['normal'], label }) {
   const col = { normal: COUL.bleu, trauma: COUL.rouge };
   return (
     <svg viewBox="0 0 480 240" style={stl(480)} role="img" aria-label={label || 'Audiogramme : perte d’audition (en dB, vers le bas) en fonction de la fréquence, de 125 Hz à 8 000 Hz.'}>
-      {[0, 20, 40, 60, 80].map(p => <g key={p}><line x1={x0} x2={x1} y1={Y(p)} y2={Y(p)} stroke="#e2e8f0" /><text x={x0 - 8} y={Y(p) + 5} textAnchor="end" fontSize="13.5" fill={COUL.txt2}>{p}</text></g>)}
-      {M.FREQ_AUDIO.map(f => <g key={f}><line x1={X(f)} x2={X(f)} y1={y0} y2={y1} stroke="#f1f5f9" /><text x={X(f)} y={y1 + 18} textAnchor="middle" fontSize="12.5" fill={COUL.txt2}>{f >= 1000 ? `${f / 1000} k` : f}</text></g>)}
-      <rect x={x0} y={y0} width={x1 - x0} height={Y(20) - y0} fill="#dcfce7" opacity="0.5" /><T x={x1 - 4} y={Y(20) - 6} s={12} c={COUL.vert} a="end">audition normale</T>
+      {[0, 20, 40, 60, 80].map(p => <g key={p}><line x1={x0} x2={x1} y1={Y(p)} y2={Y(p)} stroke="#e2e8f0" /><text x={x0 - 8} y={Y(p) + 5} textAnchor="end" fontSize="14.5" fill={COUL.txt2}>{p}</text></g>)}
+      {M.FREQ_AUDIO.map(f => <g key={f}><line x1={X(f)} x2={X(f)} y1={y0} y2={y1} stroke="#f1f5f9" /><text x={X(f)} y={y1 + 18} textAnchor="middle" fontSize="14" fill={COUL.txt2}>{f >= 1000 ? `${f / 1000} k` : f}</text></g>)}
+      <rect x={x0} y={y0} width={x1 - x0} height={Y(20) - y0} fill="#dcfce7" opacity="0.5" /><T x={x1 - 4} y={Y(20) - 6} s={13.5} c={COUL.vert} a="end">audition normale</T>
       {courbes.map(k => <g key={k}><polyline points={M.FREQ_AUDIO.map((f, i) => `${X(f)},${Y(M.AUDIO[k][i])}`).join(' ')} fill="none" stroke={col[k]} strokeWidth="2.6" />{M.FREQ_AUDIO.map((f, i) => <circle key={f} cx={X(f)} cy={Y(M.AUDIO[k][i])} r="4.5" fill={col[k]} />)}</g>)}
-      <T x={14} y={20} s={12.5} c={COUL.txt2} a="start" w={600}>perte (dB)</T>
-      <text x={(x0 + x1) / 2} y={236} fontSize="13" fill={COUL.txt2} textAnchor="middle">fréquence (Hz, échelle logarithmique)</text>
+      <T x={14} y={20} s={14} c={COUL.txt2} a="start" w={600}>perte (dB)</T>
+      <text x={(x0 + x1) / 2} y={236} fontSize="14" fill={COUL.txt2} textAnchor="middle">fréquence (Hz, échelle logarithmique)</text>
     </svg>);
 }
 
