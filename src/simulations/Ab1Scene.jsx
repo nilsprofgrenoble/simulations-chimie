@@ -139,7 +139,7 @@ function Atome({ x, y, s, dnl = [], ch = null, c = COUL.txt, f = 20 }) {
     <text x={x} y={y + f * 0.36} textAnchor="middle" fontSize={f} fontWeight="700" fill={c}>{s}</text>
     {dnl.map(a => { const r = a * Math.PI / 180, ux = Math.cos(r), uy = Math.sin(r), cx = x + ux * 16, cy = y + uy * 16, px = -uy * 5.5, py = ux * 5.5;
       return <line key={a} x1={cx - px} y1={cy - py} x2={cx + px} y2={cy + py} stroke={c} strokeWidth="2.4" strokeLinecap="round" />; })}
-    {ch && <g><circle cx={x + 16} cy={y - 15} r="8" fill="white" stroke={c} strokeWidth="1.5" /><text x={x + 16} y={y - 10.5} textAnchor="middle" fontSize="13" fontWeight="800" fill={c}>{ch}</text></g>}
+    {ch && <g><circle cx={x + 16} cy={y - 15} r="8" fill="white" stroke={c} strokeWidth="1.5" /><text x={x + 16} y={y - 10.5} textAnchor="middle" fontSize="14" fontWeight="800" fill={c}>{ch}</text></g>}
   </g>;
 }
 const Liaison = ({ a, b, k = 13 }) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l; return <line x1={a[0] + ux * k} y1={a[1] + uy * k} x2={b[0] - ux * k} y2={b[1] - uy * k} stroke={COUL.txt} strokeWidth="2.4" strokeLinecap="round" />; };
@@ -196,7 +196,7 @@ export function SchemaEtalonnage({ etal, flacon, pHlu }) {
       <rect x="20" y="20" width="120" height="62" rx="10" fill="#1e293b" />
       <rect x="28" y="28" width="104" height="32" rx="5" fill="#ecfccb" />
       <text x="80" y="52" textAnchor="middle" fontSize="20" fontWeight="800" fontFamily="ui-monospace, monospace" fill="#14532d">{pHlu == null ? '— —' : nb(pHlu, 2)}</text>
-      <text x="80" y="75" textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#e2e8f0">{etal.t7 && etal.t4 ? 'étalonné' : 'non étalonné'}</text>
+      <text x="80" y="75" textAnchor="middle" fontSize="13" fontWeight="700" fill="#e2e8f0">{etal.t7 && etal.t4 ? 'étalonné' : 'non étalonné'}</text>
       {F(200, 7, flacon === 7)}{F(300, 4, flacon === 4)}
       <path d={`M 140 52 C 175 52, ${flacon === 4 ? 335 : 235} 20, ${flacon === 4 ? 335 : 235} 80`} fill="none" stroke="#334155" strokeWidth="2.5" />
       <T x={235} y={196} s={13} c={etal.t7 ? '#15803d' : COUL.txt2}>{etal.t7 ? '✓ fait' : '1ᵉʳ'}</T>

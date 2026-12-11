@@ -112,7 +112,7 @@ const sciTxt = v => { const e = Math.floor(Math.log10(v)), m = v / 10 ** e; retu
 // pH d'une solution à partir de [H₃O⁺], puis [HO⁻] par Ke
 export const AB1_SAPP = [
   {
-    id: 'ab1-sapp-ph', domaine: DOM, titre: 'Un bain de décapage de pièces métalliques', noms: ['pH du bain', 'Concentration en ions hydroxyde'],
+    id: 'ab1-sapp-ph', domaine: DOM, titre: 'Un bain de rinçage acide de pièces métalliques', noms: ['pH du bain', 'Concentration en ions hydroxyde'],
     gen: () => { const m = tire([2.0, 2.5, 4.0, 5.0, 8.0]), n = tire([3, 4]), h = m * 10 ** -n; return { m, n, h, V: tire([2, 5]), T: 25, pH: -Math.log10(h), oh: 1e-14 / h }; },
     build: epure((p, k) => {
       const tokens = {
@@ -121,7 +121,7 @@ export const AB1_SAPP = [
         cuve: tok('30 cm', 'Longueur de la cuve', 30, 'cm'),
       };
       const raisons = { V: 'Le pH ne dépend pas du volume du bain, seulement de la concentration.', cuve: 'La taille de la cuve n’intervient pas.', T: 'La température indique seulement que Ke vaut 1,0 × 10^(−14) : elle n’entre pas dans le calcul.' };
-      const debut = ['Une cuve de ', T('cuve'), ' de long contient ', T('V'), ' d’une solution acide de décapage, à ', T('T'), '. L’analyse donne ', T('h'), '. On rappelle que ', T('Ke'), '. '];
+      const debut = ['Une cuve de ', T('cuve'), ' de long contient ', T('V'), ' d’une solution acide de rinçage, à ', T('T'), '. L’analyse donne ', T('h'), '. On rappelle que ', T('Ke'), '. '];
       return k === 0
         ? { tokens, derivees: ['pH = −log [H₃O⁺]'], texte: [...debut, 'Quel est le pH du bain ?'], utiles: ['h'], raisons: { ...raisons, Ke: 'Ke ne sert pas à calculer le pH à partir de [H₃O⁺].' },
           cherche: { bonne: 'Le pH du bain', faux: ['La concentration en ions oxonium', 'La quantité d’acide dans la cuve', 'La constante Ke'] }, manque: null, solution: { txt: 'pH = −log [H₃O⁺]', val: p.pH, u: '' } }
