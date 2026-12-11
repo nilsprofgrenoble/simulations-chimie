@@ -2786,18 +2786,18 @@ function genOnd1Calcul() {
 }
 
 function genInt1Calcul() {
-  const m = tire([12, 15, 18, 24]), F = tire([60, 75, 90]), f = tire([15, 24, 30]), dt = tire([1.5, 2, 2.5]), fr = tire([18, 22, 26]), v = tire([6, 7, 9]);
+  const m = tire([20, 25, 40]), F = tire([40, 50, 60]), f = tire([10, 15, 20]), dt = tire([0.5, 1, 1.5]), fr = tire([18, 22, 26]), v = tire([6, 7, 9]);   // Δv ≤ 3,8 m/s : réaliste pour une trottinette
   const P = m * 9.8, d = (F - f) / m * dt, pu = fr * v;
   const intro = <>Une trottinette chargée a une masse de <b>{m}{NB}kg</b> (g = 9,8{NB}N/kg). Poussée avec <b>{F}{NB}N</b> contre un frottement de <b>{f}{NB}N</b>, elle accélère pendant <b>{FM.nbf(dt, 1)}{NB}s</b>. Plus tard, elle roule à <b>{v}{NB}m/s</b> constants contre un frottement de <b>{fr}{NB}N</b>.</>;
-  const q1 = { id: 'n0', type: 'num', q: <>Quel est le <b>poids</b> de la trottinette chargée, en N ?</>, unite: 'N', vrai: P, tolRel: 0.02, csMin: 2,
+  const q1 = { id: 'n0', type: 'num', q: <>Quel est le <b>poids</b> de la trottinette chargée, en N ?</>, unite: 'N', vrai: P, tolRel: 0.05, csMin: 2,
     aide: <>P = m × g.</>,
     pieges: [[m, 'C’est la masse : multipliez par g.'], [m / 9.8, 'On multiplie par g, on ne divise pas.']],
     expl: <>P = {m} × 9,8 = <b>{FM.nbf(P, 0)}{NB}N</b>.</> };
-  const q2 = { id: 'n1', type: 'num', q: <>De combien sa <b>vitesse augmente</b>-t-elle pendant l’accélération, en m/s ?</>, unite: 'm/s', vrai: d, tolRel: 0.02, csMin: 2,
+  const q2 = { id: 'n1', type: 'num', q: <>De combien sa <b>vitesse augmente</b>-t-elle pendant l’accélération, en m/s ?</>, unite: 'm/s', vrai: d, tolRel: 0.05, csMin: 2,
     aide: <>Δv ≈ <Frac haut="F − f" bas="m" /> × Δt.</>,
     pieges: [[F / m * dt, 'Le frottement s’oppose à la poussée : ΣF = F − f.'], [(F - f) / m, 'C’est l’accélération : multipliez par Δt.'], [(F + f) / m * dt, 'On soustrait le frottement.']],
     expl: <>Δv ≈ <Frac haut={`${F} − ${f}`} bas={String(m)} /> × {FM.nbf(dt, 1)} = <b>{FM.nbf(d, 2)}{NB}m/s</b>.</> };
-  const q3 = { id: 'n2', type: 'num', q: <>Quelle <b>puissance</b> faut-il pour maintenir {v}{NB}m/s, en W ?</>, unite: 'W', vrai: pu, tolRel: 0.02, csMin: 2,
+  const q3 = { id: 'n2', type: 'num', q: <>Quelle <b>puissance</b> faut-il pour maintenir {v}{NB}m/s, en W ?</>, unite: 'W', vrai: pu, tolRel: 0.05, csMin: 2,
     aide: <>À vitesse constante : 𝒫 = f × v.</>,
     pieges: [[fr / v, 'On multiplie f par v.'], [fr * v * v, 'C’est f × v, pas f × v².']],
     expl: <>𝒫 = {fr} × {v} = <b>{pu}{NB}W</b>.</> };
@@ -2809,7 +2809,7 @@ function genMvt1Calcul() {
   const dx = tire([14, 21, 28]), dtm = tire([4, 5, 6]), vkm = tire([18, 27, 36, 45]), dta = tire([4, 8]), x0 = tire([10, 12, 15]), v0 = tire([2, 3, 4]), pas = tire([0.5, 0.2]);
   const vm = dx / dtm, a = vkm / 3.6 / dta, x1 = x0 + v0 * pas;
   const intro = <>Un drone de livraison se déplace en ligne droite, à altitude constante. Il parcourt <b>{dx}{NB}m</b> en <b>{dtm}{NB}s</b> ; plus tard, il passe de l’arrêt à <b>{vkm}{NB}km/h</b> en <b>{dta}{NB}s</b>. Pour la méthode d’Euler : à la date t, x = {x0}{NB}m et v = {v0}{NB}m/s, avec un pas Δt = {FM.nbf(pas, 1)}{NB}s.</>;
-  const q1 = { id: 'm0', type: 'num', q: <>Quelle est sa <b>vitesse moyenne</b> sur les {dx}{NB}m, en m/s ?</>, unite: 'm/s', vrai: vm, tolRel: 0.02, csMin: 2,
+  const q1 = { id: 'm0', type: 'num', q: <>Quelle est sa <b>vitesse moyenne</b> sur les {dx}{NB}m, en m/s ?</>, unite: 'm/s', vrai: vm, tolRel: 0.05, csMin: 2,
     aide: <>v(moy) = <Frac haut="Δx" bas="Δt" />.</>,
     pieges: [[dx * dtm, 'On divise la distance par la durée.'], [dtm / dx, 'Fraction renversée.'], [vm * 3.6, 'La vitesse est demandée en m/s, pas en km/h.']],
     expl: <>v(moy) = <Frac haut={String(dx)} bas={String(dtm)} /> = <b>{FM.nbf(vm, 1)}{NB}m/s</b>.</> };

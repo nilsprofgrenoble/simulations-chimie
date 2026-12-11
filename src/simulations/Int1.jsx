@@ -161,7 +161,7 @@ export function SimulationInt1() {
         expl: 'z ≈ 11 m.', indice: 'z = ½ g t², avec t au carré.' } },
     { id: 'air', titre: 'Avec l’air',
       retenirTitre: 'Chute libre', retenir: <><CarteChute /><ul style={ULS}><li>Seul le poids : a = g, v = g t, z = ½ g t².</li><li>Modèle valable si les autres forces sont négligeables.</li></ul></>,
-      texte: <>On lâche ensemble, de la même hauteur, la bille d’acier (33{NB}g) et une balle en mousse de même taille environ (4{NB}g). Le graphique compare la vitesse de la balle en mousse (violet) au modèle de la chute libre (tirets).</>,
+      texte: <>On lâche ensemble, de la même hauteur, la bille d’acier (33{NB}g) et une balle en mousse plus grosse mais bien plus légère (4 g) (4{NB}g). Le graphique compare la vitesse de la balle en mousse (violet) au modèle de la chute libre (tirets).</>,
       tache: { type: 'qcm', q: 'Pourquoi la balle en mousse s’écarte-t-elle du modèle de la chute libre ?', ordreFixe: true, bonne: 3,
         options: ['Son poids augmente pendant la chute', 'La chute libre ne vaut que pour l’acier', 'L’air la pousse vers le bas pendant toute la chute', 'Le frottement de l’air n’est plus négligeable'],
         expl: 'Le frottement de l’air grandit avec la vitesse ; pour un objet léger, il devient vite comparable au poids : la chute n’est plus libre. Pour la bille d’acier, il reste négligeable sur quelques mètres.',
@@ -173,7 +173,7 @@ export function SimulationInt1() {
         expl: 'La poussée d’Archimède est verticale, vers le haut, et dépend du volume immergé et de la masse volumique du liquide, pas de la vitesse. Le frottement, lui aussi vers le haut, augmente avec la vitesse.',
         indice: 'Laquelle existe même si la bille est immobile dans l’huile ?' } },
     { id: 'limite', titre: 'La vitesse limite',
-      texte: <>La vitesse de la bille de verre augmente puis devient constante, au bout de quelques centièmes de seconde : c’est la <strong>vitesse limite</strong>.</>,
+      texte: <>La vitesse de la bille de verre augmente puis devient constante, au bout d’environ un centième de seconde : c’est la <strong>vitesse limite</strong>.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire des forces quand la vitesse limite est atteinte ?', ordreFixe: true, bonne: 2,
         options: ['Le poids est devenu nul', 'Le frottement a disparu', 'Elles se compensent : P = Π + f', 'Seule la poussée d’Archimède agit'],
         expl: 'Vitesse constante en ligne droite : les forces se compensent (principe d’inertie). Le frottement a grandi jusqu’à ce que Π + f égale P.',
@@ -202,13 +202,13 @@ export function SimulationInt1() {
         expl: 'cos 180° = −1 : W(f) = −f × AB < 0. Le frottement retire de l’énergie au système : son travail est résistant.',
         indice: 'Que vaut cos 180° ?' } },
     { id: 'wf', titre: 'Le travail de la force motrice',
-      texte: <>Au démarrage, le cycliste exerce sur la route (via le vélo) une force motrice équivalente à F = 100{NB}N, parallèle au déplacement (α = 0°), sur AB = 12,5{NB}m.</>,
+      texte: <>Au démarrage, on modélise l’action qui propulse le système {'{'}cycliste + vélo{'}'} par une force motrice constante F = 100{NB}N, horizontale, dans le sens du déplacement (α = 0°), sur AB = 12,5{NB}m.</>,
       tache: { type: 'num', q: 'Quel est le travail de cette force (en J) ?', unite: 'J', vrai: 1250, tol: 0.02, cs: 2, affiche: v => String(Math.round(v)), carnet: 'W(F) sur 12,5 m',
         calcul: () => ['W = F × AB × cos 0° = 100 × 12,5 × 1', 'W = 1 250 J'],
         pieges: [[8, 'On multiplie la force par la distance, on ne divise pas.', 0.02], [-1250, 'α = 0° : cos α = 1, le travail est moteur (positif).', 0.02]],
         expl: 'W(F) = 1 250 J.', indice: 'W = F × AB × cos α, avec cos 0° = 1.' } },
     { id: 'theoreme', titre: 'Bilan d’énergie',
-      texte: <>Sur ces 12,5{NB}m, le frottement (20{NB}N) a un travail de −250{NB}J ; le poids et la réaction de la route, perpendiculaires au déplacement, ont un travail nul. Travail de la force motrice : 1 250{NB}J. La <strong>variation d’énergie cinétique</strong> est égale à la somme des travaux des forces.</>,
+      texte: <>Sur ces 12,5{NB}m, les frottements (air, roulement : 20{NB}N en moyenne) ont un travail de −250{NB}J ; le poids et la réaction de la route, perpendiculaires au déplacement, ont un travail nul. Travail de la force motrice : 1 250{NB}J. La <strong>variation d’énergie cinétique</strong> est égale à la somme des travaux des forces.</>,
       tache: { type: 'qcm', q: 'Parti de l’arrêt, quelle énergie cinétique le cycliste atteint-il ?', ordreFixe: true, bonne: 3,
         options: ['1 250 J, le travail de la force motrice', '1 500 J, la somme des valeurs absolues', '250 J, le travail du frottement', '1 000 J, la somme des travaux'],
         expl: 'ΔEc = 1 250 − 250 = 1 000 J : le cycliste atteint 5,0 m/s (Ec = 1 000 J, étape 1).',
@@ -258,13 +258,13 @@ export function SimulationInt1() {
       return b(<><Chariot F={50} f={20} v={2} echelleH={2.4} /><GrapheV courbes={[{ pts: M.chariot({ tFin: 6 }), couleur: COUL.vert }]} tMax={6} vMax={6} tPas={1} vPas={1} label="Vitesse du chariot poussé : droite croissante." /></>);
     }
     if (parc === 2) {
-      if (idE === 'libre' || idE === 'v' || idE === 'z') return b(<><Colonne objet="bille" milieu="vide" t={idE === 'libre' ? 0.3 : 1.5} label={idE === 'libre' ? 'Bille d’acier en chute, seul son poids est représenté.' : 'Bille d’acier en chute libre, poids seul.'} />{idE !== 'libre' && <GrapheV courbes={[{ pts: [[0, 0], [1.5, 14.7]], couleur: COUL.bleu }]} tMax={1.5} vMax={15} tPas={0.5} vPas={5} label="Vitesse en chute libre : une droite partant de 0." />}</>);
+      if (idE === 'libre' || idE === 'v' || idE === 'z') return b(<><Colonne objet="bille" milieu="vide" t={idE === 'z' ? 1.5 : 0.3} label={idE === 'libre' ? 'Bille d’acier en chute, seul son poids est représenté.' : 'Bille d’acier en chute libre, poids seul.'} />{idE === 'z' && <GrapheV courbes={[{ pts: [[0, 0], [1.5, 14.7]], couleur: COUL.bleu }]} tMax={1.5} vMax={15} tPas={0.5} vPas={5} label="Vitesse en chute libre : une droite partant de 0." />}</>);
       if (idE === 'air') return b(<><Colonne objet="balle" milieu="air" t={1.2} /><GrapheV courbes={[{ pts: M.chute(M.OBJETS.balle, M.MILIEUX.air, 1.5).map(p => [p[0], p[1]]), couleur: COUL.violet }, { pts: [[0, 0], [1.5, 14.7]], couleur: COUL.bleu, tirets: true }]} tMax={1.5} vMax={15} tPas={0.5} vPas={5} label="Vitesse de la balle en mousse (courbe violette qui s’infléchit) et modèle de la chute libre (tirets bleus, droite)." /></>);
       return b(<><Colonne objet="verre" milieu="huile" t={idE === 'archi' ? 0.004 : 0.15} />{idE !== 'archi' && <GrapheV courbes={[{ pts: M.chute(verre, M.MILIEUX.huile, 0.08).map(p => [p[0], p[1]]), couleur: COUL.violet }]} tMax={0.08} vMax={0.02} tPas={0.02} vPas={0.005} label="Vitesse de la bille de verre dans l’huile : elle augmente puis devient constante, vers 0,013 m/s." />}</>);
     }
-    if (idE === 'ec' || idE === 'travail') return b(<Cycliste v={5} m={80} f={idE === 'ec' ? 0 : 15} label={idE === 'ec' ? 'Cycliste en ligne droite à 5,0 m/s.' : 'Cycliste ; le frottement de l’air est opposé au mouvement.'} />);
+    if (idE === 'ec' || idE === 'travail') return b(<Cycliste ec={idE !== 'ec'} v={5} m={80} f={idE === 'ec' ? 0 : 15} label={idE === 'ec' ? 'Cycliste en ligne droite à 5,0 m/s.' : 'Cycliste ; le frottement de l’air est opposé au mouvement.'} />);
     if (idE === 'double') return b(<Cycliste v={10} m={80} f={60} label="Cycliste à 10 m/s : frottement de l’air de 60 N opposé au mouvement." />);
-    return b(<Cycliste v={5} m={80} f={idE === 'pmaint' ? 15 : 20} />);
+    return b(<Cycliste ec={idE !== 'wf' && idE !== 'theoreme'} v={5} m={80} f={idE === 'pmaint' ? 15 : 20} />);
   }
 
   // ---------- défis ----------
@@ -300,7 +300,7 @@ export function SimulationInt1() {
         : defi.type === 'accel' ? <>ΔEc = ½ × {defi.m} × {defi.v}² = {nb(M.ec(defi.m, defi.v), 0)}{NB}J ; 𝒫 = {nb(M.ec(defi.m, defi.v), 0)} divisé par {defi.dt} = <strong>{nb(M.attenduPuissance(defi), 0)}{NB}W</strong>.</> : <>𝒫 = {defi.f} × {defi.v} = <strong>{nb(M.attenduPuissance(defi), 0)}{NB}W</strong>.</>}
     </div>}
   </div>);
-  const sceneDefi = defi && (defi.genre === 'newton' ? <Chariot F={defi.F} f={defi.f} m={defi.m} v={1} echelleH={1.4} noms /> : <Cycliste v={defi.v} m={defi.m || 80} f={defi.f || 0} label="Cycliste sur une route horizontale." />);
+  const sceneDefi = defi && (defi.genre === 'newton' ? <Chariot F={defi.F} f={defi.f} m={defi.m} v={1} echelleH={1.4} noms /> : <Cycliste ec={false} v={defi.v} m={defi.m || 80} f={defi.f || 0} label="Cycliste sur une route horizontale." />);
 
   // ---------- hypothèses ----------
   const hypotheses = indicesProfond(
@@ -308,7 +308,7 @@ export function SimulationInt1() {
       <li><strong>Point matériel</strong> et <strong>référentiel terrestre</strong> supposé galiléen (les lois de Newton y sont valables pour des durées courtes).</li>
       <li><strong>Chariot</strong> : frottement constant pendant le mouvement (modèle simple) ; valeurs inventées.</li>
       <li><strong>Chute dans l’air</strong> : frottement proportionnel au carré de la vitesse ; <strong>dans l’huile</strong> : frottement de Stokes f = 6π η r v (petite bille, mouvement lent), η = 1,0 Pa·s choisi pour l’huile ; g = 9,8 N/kg.</li>
-      <li><strong>Énergie</strong> : puissance « pour accélérer » calculée sans frottement ; « pour maintenir » : 𝒫 = f × v. Les puissances réelles d’un cycliste sont un peu plus grandes (rendement, roulement).</li>
+      <li><strong>Énergie</strong> : la force motrice est un modèle : c’est la route qui pousse la roue arrière vers l’avant, et l’énergie vient des muscles du cycliste. Puissance « pour accélérer » calculée sans frottement ; « pour maintenir » : 𝒫 = f × v. Les puissances réelles d’un cycliste sont un peu plus grandes (rendement, roulement).</li>
       <li><strong>Notations</strong> : P désigne le poids, 𝒫 la puissance moyenne.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);

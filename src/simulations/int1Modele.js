@@ -64,10 +64,12 @@ export function tirageNewton(R = Math.random) {
   return { m, F, f, dt, rep: '' };
 }
 export const attenduNewton = d => dv(d.F, d.f, d.m, d.dt);
+// Réponse acceptée : à 2 % de la valeur exacte, ou cette valeur correctement arrondie à 2 ou 3 chiffres significatifs (ex. 2,3 pour 2,25 ; 130 pour 125).
+const juste = (x, v) => Math.abs(x - v) <= 0.02 * Math.abs(v) || [2, 3].some(n => Math.abs(x - Number(v.toPrecision(n))) <= 1e-9 * Math.abs(v));
 export function diagNewton(d, x) {
   const v = attenduNewton(d);
   if (!Number.isFinite(x)) return { ok: false, msg: 'Entrez une variation de vitesse en m/s.' };
-  if (Math.abs(x - v) <= 0.02 * v) return { ok: true, msg: `✓ Δv ≈ (${d.F} − ${d.f}) divisé par ${d.m}, fois ${d.dt} s = ${nbf(v, 2)} m/s.` };
+  if (juste(x, v)) return { ok: true, msg: `✓ Δv ≈ (${d.F} − ${d.f}) divisé par ${d.m}, fois ${d.dt} s = ${nbf(v, 2)} m/s.` };
   if (Math.abs(x - d.F / d.m * d.dt) <= 0.02 * d.F / d.m * d.dt) return { ok: false, msg: 'Le frottement s’oppose à la poussée : la somme des forces vaut F − f.' };
   if (Math.abs(x - (d.F - d.f) / d.m) <= 0.02 * (d.F - d.f) / d.m) return { ok: false, msg: 'C’est l’accélération : multipliez par la durée Δt.' };
   if (Math.abs(x - (d.F + d.f) / d.m * d.dt) <= 0.02 * (d.F + d.f) / d.m * d.dt) return { ok: false, msg: 'Le frottement est opposé au mouvement : on soustrait, on n’ajoute pas.' };
@@ -82,7 +84,7 @@ export const attenduPuissance = d => (d.type === 'accel' ? puissanceAcceleration
 export function diagPuissance(d, x) {
   const p = attenduPuissance(d);
   if (!Number.isFinite(x)) return { ok: false, msg: 'Entrez une puissance en W.' };
-  if (Math.abs(x - p) <= 0.02 * p) return { ok: true, msg: `✓ 𝒫 ≈ ${nbf(p, 0)} W.` };
+  if (juste(x, p)) return { ok: true, msg: `✓ 𝒫 ≈ ${nbf(p, 0)} W.` };
   if (d.type === 'accel') {
     if (Math.abs(x - d.m * d.v / d.dt) <= 0.02 * d.m * d.v / d.dt) return { ok: false, msg: 'L’énergie cinétique vaut ½ m v² : n’oubliez ni le carré ni le ½.' };
     if (Math.abs(x - ec(d.m, d.v)) <= 0.02 * ec(d.m, d.v)) return { ok: false, msg: 'C’est l’énergie transférée : divisez par la durée pour obtenir une puissance.' };
