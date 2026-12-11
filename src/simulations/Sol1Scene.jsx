@@ -38,17 +38,23 @@ export function Noyau({ Z, A, X, label, montrerNombres = true }) {
 // ---------- verrerie ----------
 // fiole jaugée : volume affiché, remplissage (0 à 1, 1 = trait de jauge), couleur
 export function Fiole({ x, y, w = 70, V, rempl = 1, couleur = 'rgb(224,242,254)', titre, sous }) {
-  const cou = w * 0.2, h = w * 1.9, bulbe = w * 0.5, yb = y + h - bulbe, yt = y + h * 0.18;
-  const hauteurLiq = rempl >= 1 ? yt : rempl >= 0.6 ? yb - bulbe * 0.2 - (rempl - 0.6) / 0.4 * (yb - bulbe * 0.2 - yt) : yb + bulbe - rempl / 0.6 * bulbe * 1.8;
+  // fiole jaugée dessinée comme au labo : long col étroit (trait de jauge), panse ronde, fond plat
+  const h = w * 1.9, n = Math.max(3.5, w * 0.1), R = w / 2, yBase = y + h, yc = y + h * 0.5, yt = y + h * 0.18, f = R * 0.66, rc = R * 0.22;
+  const contour = `M ${x - n - 2} ${y} L ${x - n} ${y + 4} L ${x - n} ${yc} C ${x - n} ${yc + R * 0.5}, ${x - R} ${yc + R * 0.5}, ${x - R} ${yBase - R * 0.6}`
+    + ` C ${x - R} ${yBase - R * 0.3}, ${x - f - rc * 0.2} ${yBase}, ${x - f + rc} ${yBase} L ${x + f - rc} ${yBase}`
+    + ` C ${x + f + rc * 0.2} ${yBase}, ${x + R} ${yBase - R * 0.3}, ${x + R} ${yBase - R * 0.6} C ${x + R} ${yc + R * 0.5}, ${x + n} ${yc + R * 0.5}, ${x + n} ${yc} L ${x + n} ${y + 4} L ${x + n + 2} ${y}`;
+  const bas = yBase - 1, haut = yc + R * 0.15;   // niveau du liquide : panse remplie de bas en haut, puis col jusqu'au trait
+  const niveau = rempl >= 1 ? yt : bas - Math.min(1, rempl / 0.85) * (bas - haut);
   const id = `fio${Math.round(x)}${Math.round(y)}`;
   return <g>
-    <defs><clipPath id={id}><path d={`M ${x - cou / 2} ${y} L ${x - cou / 2} ${yb - bulbe * 0.75} C ${x - bulbe * 1.1} ${yb - bulbe * 0.4}, ${x - bulbe * 1.05} ${yb + bulbe}, ${x} ${yb + bulbe} C ${x + bulbe * 1.05} ${yb + bulbe}, ${x + bulbe * 1.1} ${yb - bulbe * 0.4}, ${x + cou / 2} ${yb - bulbe * 0.75} L ${x + cou / 2} ${y} Z`} /></clipPath></defs>
-    {rempl > 0 && <rect x={x - bulbe * 1.2} y={hauteurLiq} width={bulbe * 2.4} height={h} fill={couleur} clipPath={`url(#${id})`} />}
-    <path d={`M ${x - cou / 2} ${y} L ${x - cou / 2} ${yb - bulbe * 0.75} C ${x - bulbe * 1.1} ${yb - bulbe * 0.4}, ${x - bulbe * 1.05} ${yb + bulbe}, ${x} ${yb + bulbe} C ${x + bulbe * 1.05} ${yb + bulbe}, ${x + bulbe * 1.1} ${yb - bulbe * 0.4}, ${x + cou / 2} ${yb - bulbe * 0.75} L ${x + cou / 2} ${y}`} fill="none" stroke={COUL.verre} strokeWidth="2.6" strokeLinejoin="round" />
-    <line x1={x - cou / 2 - 4} x2={x + cou / 2 + 4} y1={yt} y2={yt} stroke="#0f172a" strokeWidth="2" />
-    {V != null && <T x={x} y={yb + bulbe * 0.35} s={Math.max(11, w * 0.17)}>{`${V}${NB}mL`}</T>}
-    {titre && <T x={x} y={yb + bulbe + 22} s={14}>{titre}</T>}
-    {sous && <T x={x} y={yb + bulbe + 40} s={12.5} c={COUL.txt2} w={600}>{sous}</T>}
+    <defs><clipPath id={id}><path d={contour + ' Z'} /></clipPath></defs>
+    {rempl > 0 && <rect x={x - R - 2} y={niveau} width={2 * R + 4} height={yBase - niveau + 2} fill={couleur} clipPath={`url(#${id})`} />}
+    <path d={contour} fill="none" stroke={COUL.verre} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+    <path d={`M ${x - R * 0.45} ${yc + R * 0.62} Q ${x - R * 0.78} ${yc + R * 0.75} ${x - R * 0.8} ${yBase - R * 0.75}`} fill="none" stroke="white" strokeWidth={Math.max(2, w * 0.04)} strokeLinecap="round" opacity="0.8" />
+    <line x1={x - n - 5} x2={x + n + 5} y1={yt} y2={yt} stroke="#0f172a" strokeWidth="2" />
+    {V != null && <T x={x} y={yBase - R * 0.3} s={Math.max(11, w * 0.17)}>{`${V}${NB}mL`}</T>}
+    {titre && <T x={x} y={yBase + 22} s={14}>{titre}</T>}
+    {sous && <T x={x} y={yBase + 40} s={12.5} c={COUL.txt2} w={600}>{sous}</T>}
   </g>;
 }
 export function Pipette({ x, y, h = 170, V, couleur = null }) {
@@ -78,12 +84,15 @@ export function Preparation({ s, m, V, c, etape = 4, label, seule = false }) {
   return (
     <svg viewBox={seule ? "120 30 240 240" : "0 -26 480 296"} style={stl(seule ? 260 : 480)} role="img" aria-label={label || `Préparation par dissolution : ${noms[etape]}. Masse ${S.nbf(m, 3)} g de ${s.nom}, fiole jaugée de ${V} mL.`}>
       {!seule && <Balance x={110} y={186} m={etape === 0 ? m : 0} label={etape === 0 ? 'peser le solide' : 'balance'} />}
-      {etape === 0 && m > 0 && <circle cx="110" cy="176" r="7" fill={s.couleur ? `rgb(${s.couleur.join(',')})` : '#e2e8f0'} stroke="#64748b" />}
-      {etape === 1 && <g><path d="M 330 26 L 380 26 L 361 60 L 361 80 L 349 80 L 349 60 Z" fill="#f1f5f9" stroke="#64748b" strokeWidth="2" /><circle cx="355" cy="38" r="6" fill={s.couleur ? `rgb(${s.couleur.join(',')})` : '#e2e8f0'} /><T x={410} y={46} s={12.5} a="start" c={COUL.txt2} w={600}>entonnoir</T></g>}
+      {etape === 0 && m > 0 && <g><path d="M 88 166 L 132 166 L 126 177 L 94 177 Z" fill="#f8fafc" stroke="#64748b" strokeWidth="1.5" strokeLinejoin="round" /><path d="M 98 167 Q 110 154 122 167 Z" fill={s.couleur ? `rgb(${s.couleur.join(',')})` : '#e2e8f0'} stroke="#64748b" strokeWidth="1" /></g>}
+      {etape === 1 && <g><path d="M 330 26 L 380 26 L 361 60 L 361 80 L 349 80 L 349 60 Z" fill="#f1f5f9" stroke="#64748b" strokeWidth="2" /><path d="M 346 50 Q 355 38 364 50 Z" fill={s.couleur ? `rgb(${s.couleur.join(',')})` : '#e2e8f0'} stroke="#64748b" strokeWidth="1" /><T x={410} y={46} s={12.5} a="start" c={COUL.txt2} w={600}>entonnoir</T></g>}
       <g transform={seule ? 'translate(-115 0)' : undefined}><Fiole x={355} y={70} w={86} V={V} rempl={rempl} couleur={coul} />
         {etape === 4 && <g><rect x={345} y={58} width={20} height={14} rx={3} fill="#475569" /><path d="M 322 50 A 36 20 0 1 1 388 50" fill="none" stroke={COUL.orange} strokeWidth="2.4" markerEnd="url(#sol1fo)" />{!seule && <T x={355} y={262} s={12.5} c={COUL.orange} w={600}>boucher, retourner plusieurs fois</T>}</g>}</g>
       {etape === 2 && <path d="M 322 250 a 33 9 0 1 0 66 0" fill="none" stroke="#0f172a" strokeWidth="2" markerEnd="url(#sol1fl)" />}
-      {etape === 3 && <g><line x1="404" x2="404" y1="40" y2="80" stroke={COUL.bleu} strokeWidth="2" /><text x="410" y="56" fontSize="12.5" fontWeight="600" fill={COUL.bleu}>eau goutte</text><text x="410" y="71" fontSize="12.5" fontWeight="600" fill={COUL.bleu}>à goutte</text></g>}
+      {etape === 3 && <g><path d="M 415 12 L 415 2 Q 415 -8 404 -5 L 364 44" fill="none" stroke="#475569" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="408" y="10" width="14" height="8" rx="2" fill="#475569" /><rect x="396" y="18" width="38" height="50" rx="10" fill="#e0f2fe" stroke="#64748b" strokeWidth="2" />
+        <circle cx="363" cy="53" r="2.6" fill={COUL.bleu} /><circle cx="363" cy="62" r="2.6" fill={COUL.bleu} />
+        <text x="427" y="85" fontSize="12.5" fontWeight="600" fill={COUL.bleu} textAnchor="middle">pissette</text><text x="427" y="100" fontSize="12.5" fontWeight="600" fill={COUL.bleu} textAnchor="middle" style={{ paintOrder: "stroke", stroke: "white", strokeWidth: 3 }}>goutte à goutte</text></g>}
       <defs><marker id="sol1fo" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={COUL.orange} /></marker><marker id="sol1fl" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f172a" /></marker></defs>
       {!seule && <T x={240} y={-6} s={16} c={COUL.orange}>{noms[etape]}</T>}
     </svg>);
@@ -93,13 +102,14 @@ export function Dilution({ s, cm, Vp, Vf, label, vm = '?' }) {
   const cf = Vp ? cm * Vp / Vf : 0;
   return (
     <svg viewBox="0 -20 480 290" style={stl(480)} role="img" aria-label={label || `Dilution : on prélève ${Vp} mL de solution mère avec une pipette jaugée et on complète à ${Vf} mL dans une fiole jaugée.`}>
-      <path d="M 40 120 L 40 230 Q 40 240 50 240 L 140 240 Q 150 240 150 230 L 150 120" fill="none" stroke={COUL.verre} strokeWidth="2.6" />
       <rect x="42" y="160" width="106" height="78" rx="6" fill={S.couleurSolution(s, cm)} />
+      <path d="M 34 114 Q 40 116 40 122 L 40 230 Q 40 240 50 240 L 140 240 Q 150 240 150 230 L 150 120" fill="none" stroke={COUL.verre} strokeWidth="2.6" strokeLinejoin="round" />
       <T x={95} y={262} s={14}>solution mère</T>
-      {Vp ? <><Pipette x={240} y={40} h={180} V={Vp} couleur={S.couleurSolution(s, cm)} />
-      <path d="M 160 150 Q 200 120 226 110" fill="none" stroke={COUL.orange} strokeWidth="2" strokeDasharray="5 4" />
-      <path d="M 256 110 Q 300 100 330 120" fill="none" stroke={COUL.orange} strokeWidth="2" strokeDasharray="5 4" /></>
-        : <><path d="M 160 150 Q 245 70 330 120" fill="none" stroke={COUL.orange} strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#sol1fd)" /><T x={245} y={80} s={14} c={COUL.orange}>V<tspan fontSize="11">m</tspan> = {vm}</T><defs><marker id="sol1fd" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={COUL.orange} /></marker></defs></>}
+      {Vp ? <><rect x={233} y={14} width={14} height={30} rx={6} fill="#94a3b8" stroke="#475569" strokeWidth="1.5" /><Pipette x={240} y={40} h={180} V={Vp} couleur={S.couleurSolution(s, cm)} />
+      <path d="M 150 140 Q 185 108 222 104" fill="none" stroke={COUL.orange} strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#sol1fd)" /><T x={176} y={98} s={12.5} c={COUL.orange} w={600}>prélever</T>
+      <path d="M 262 120 Q 300 96 334 104" fill="none" stroke={COUL.orange} strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#sol1fd)" /><T x={300} y={86} s={12.5} c={COUL.orange} w={600}>verser</T>
+      <defs><marker id="sol1fd" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={COUL.orange} /></marker></defs></>
+        : <><path d="M 160 150 Q 245 70 330 120" fill="none" stroke={COUL.orange} strokeWidth="2" strokeDasharray="5 4" markerEnd="url(#sol1fd)" /><T x={245} y={80} s={14} c={COUL.orange}>V mère = {vm}</T><defs><marker id="sol1fd" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={COUL.orange} /></marker></defs></>}
       <Fiole x={385} y={56} w={80} V={Vf} rempl={1} couleur={S.couleurSolution(s, cf)} />
       <T x={385} y={262} s={14}>solution fille</T>
     </svg>);
@@ -108,10 +118,10 @@ export function Dilution({ s, cm, Vp, Vf, label, vm = '?' }) {
 export function Gamme({ s, concs, inconnue = null, ok = null, label }) {
   const n = concs.length + (inconnue != null ? 1 : 0), pas = 440 / n;
   return (
-    <svg viewBox="0 -44 480 314" style={stl(480)} role="img" aria-label={label || `Gamme étalon de ${concs.length} solutions de ${s.nom}, de plus en plus colorées.`}>
+    <svg viewBox="0 -44 480 286" style={stl(480)} role="img" aria-label={label || `Gamme étalon de ${concs.length} solutions de ${s.nom}, de plus en plus colorées.`}>
       {concs.map((c, i) => <Fiole key={i} x={20 + pas * (i + 0.5)} y={30} w={Math.min(62, pas * 0.75)} V={null} rempl={c > 0 ? 1 : 0} couleur={S.couleurSolution(s, c)} titre={`S${i + 1}`} sous={c > 0 ? ec(c * 1e4, 3) : '?'} />)}
       {inconnue != null && <Fiole x={20 + pas * (concs.length + 0.5)} y={30} w={Math.min(62, pas * 0.75)} V={null} couleur={S.couleurSolution(s, inconnue)} titre="X" sous="?" />}
-      <T x={240} y={262} s={12.5} c={COUL.txt2} w={600}>concentrations en 10⁻⁴ mol/L</T>
+      <T x={240} y={230} s={12.5} c={COUL.txt2} w={600}>concentrations en 10⁻⁴ mol/L</T>
       {ok && ok.map((v, i) => v != null && <T key={i} x={20 + pas * (i + 0.5)} y={18} s={15} c={v ? COUL.vert : '#b91c1c'}>{v ? '✓' : '✗'}</T>)}
     </svg>);
 }
