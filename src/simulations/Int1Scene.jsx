@@ -75,17 +75,17 @@ export function GrapheV({ courbes, tMax, vMax, tPas = 0.5, vPas = 5, label, yNom
 }
 
 /** Cycliste stylisé sur une route, avec force de frottement de l'air et barres d'énergie. */
-export function Cycliste({ v = 5, m = 80, f = 15, label }) {
+export function Cycliste({ v = 5, m = 80, f = 15, label, ec = true }) {
   const E = M.ec(m, v), hE = Math.min(150, E / 2000 * 150);
   return (
-    <svg viewBox="0 0 480 220" style={stl(480)} role="img" aria-label={label || `Cycliste de ${m} kg avec son vélo à ${M.nbf(v, 1)} m/s : énergie cinétique ${M.nbf(E, 0)} J ; frottement de l’air ${M.nbf(f, 0)} N opposé au mouvement.`}>
+    <svg viewBox="0 0 480 220" style={stl(480)} role="img" aria-label={label || `Cycliste de ${m} kg avec son vélo à ${M.nbf(v, 1)} m/s${ec ? ` : énergie cinétique ${M.nbf(E, 0)} J` : ''} ; frottement de l’air ${M.nbf(f, 0)} N opposé au mouvement.`}>
       <rect x="0" y="176" width="480" height="44" fill="#e2e8f0" /><line x1="0" x2="480" y1="176" y2="176" stroke="#94a3b8" strokeWidth="2" />
       <circle cx="120" cy="150" r="24" fill="none" stroke="#0f172a" strokeWidth="3.5" /><circle cx="210" cy="150" r="24" fill="none" stroke="#0f172a" strokeWidth="3.5" />
       <path d="M 120 150 L 152 110 L 196 110 L 210 150 M 152 110 L 165 150 L 196 110 M 196 110 L 200 96 M 152 110 L 148 100" fill="none" stroke={COUL.bleu} strokeWidth="3.5" strokeLinejoin="round" />
       <circle cx="170" cy="56" r="11" fill="#fde68a" stroke="#334155" /><path d="M 166 68 L 156 100 L 165 150 M 158 90 L 198 98 M 156 100 L 176 128 L 170 150" fill="none" stroke="#334155" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
       <Vec x1={165} y1={30} x2={165 - Math.min(120, f * 4)} y2={30} c={COUL.rouge} nom="f" nx={165 - Math.min(120, f * 2)} ny={22} />
-      <rect x="380" y={170 - hE} width="40" height={hE} fill={COUL.orange} opacity="0.85" /><rect x="380" y="20" width="40" height="150" fill="none" stroke="#94a3b8" />
-      <T x={400} y={196} s={13} c={COUL.orange}>Ec = {M.nbf(E, 0)} J</T>
+      {ec && <><rect x="380" y={170 - hE} width="40" height={hE} fill={COUL.orange} opacity="0.85" /><rect x="380" y="20" width="40" height="150" fill="none" stroke="#94a3b8" />
+      <T x={400} y={196} s={13} c={COUL.orange}>Ec = {M.nbf(E, 0)} J</T></>}
     </svg>);
 }
 
@@ -127,7 +127,7 @@ export function CarteLimite() {
     <svg viewBox="0 0 300 216" style={cs} role="img" aria-label="Chute avec frottement : le frottement augmente avec la vitesse ; quand poids, poussée d’Archimède et frottement se compensent, la vitesse devient constante (vitesse limite).">
       <T x={150} y={20} s={14}>vitesse limite</T>
       <line x1="30" x2="290" y1="150" y2="150" stroke="#64748b" /><line x1="30" x2="30" y1="34" y2="150" stroke="#64748b" />
-      <line x1="30" y1="150" x2="140" y2="40" stroke={COUL.bleu} strokeWidth="2" strokeDasharray="6 4" /><path d="M 30 150 Q 90 70 170 66 L 290 66" fill="none" stroke={COUL.violet} strokeWidth="3" />
+      <line x1="30" y1="150" x2="140" y2="40" stroke={COUL.bleu} strokeWidth="2" strokeDasharray="6 4" /><path d="M 30 150 Q 112 72 180 66 L 290 66" fill="none" stroke={COUL.violet} strokeWidth="3" />
       <T x={110} y={46} s={12} c={COUL.bleu} a="end">chute libre</T><T x={200} y={58} s={12} c={COUL.violet} a="start">v limite</T>
       <T x={150} y={180} s={12.5} w={600}>P = Π + f : forces compensées</T><T x={150} y={200} s={12.5} w={600}>la vitesse ne change plus</T>
     </svg>);
@@ -139,7 +139,7 @@ export function CarteEnergie() {
       <T x={150} y={56} s={15} c={COUL.orange}>Ec = ½ × m × v²</T>
       <T x={150} y={88} s={14} c={COUL.txt} w={600}>ΔEc = somme des travaux W</T>
       <T x={150} y={118} s={14} c={COUL.txt} w={600}>W = F × AB × cos α</T>
-      <T x={150} y={150} s={14} c={COUL.bleu} w={600}>𝒫 = W divisé par Δt (en W)</T>
+      <T x={150} y={150} s={14} c={COUL.bleu} w={600}>𝒫 = W divisé par Δt (en watts)</T>
       <T x={150} y={182} s={13} c={COUL.rouge} w={600}>vitesse constante : 𝒫 = f × v</T>
     </svg>);
 }
