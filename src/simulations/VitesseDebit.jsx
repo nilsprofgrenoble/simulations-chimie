@@ -181,6 +181,7 @@ export function SimulationVitesseDebit({ naviguer }) {
   const parc = parcBrut === 2 ? 2 : 1;
   const guide = parc === 2 ? g2 : g1, setGuide = parc === 2 ? setG2 : setG1;
   const [defi, setDefi] = useState(null);
+  const [niveauD, setNiveauD] = useState('base');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [fluide, setFluide] = useState('eau');
   const [D1, setD1] = useState(40);
@@ -387,15 +388,21 @@ export function SimulationVitesseDebit({ naviguer }) {
   const voletDefi = defi && (() => {
     const d0 = FLUIDES[defi.fl].d, r0 = rhoDe(d0), qs = qSI(defi.q, defi.u);
     const sA = surface(defi.a), sB = surface(defi.b), vA = qs / sA, vB = qs / sB;
-    const Q = [
+    const Qtous = [
       { id: 'q1', q: <>Section S<sub>1</sub> du tuyau 1 (D<sub>1</sub> = {defi.a} mm), en <strong>m²</strong></>, unite: 'm²', vrai: sA, tol: 0.04, aff: sciTxt(sA, 2), pieges: [[sA * 1e6, 'Vous avez laissé D en mm : convertissez D en mètres (1 mm = 10⁻³ m) avant le calcul.'], [sA * 4, 'Vous avez oublié de diviser par 4 : S = π D²/4 (ou π r² avec le rayon).']], indice: 'S = π frac(D²|4), avec D en mètres (1 mm = 10⁻³ m). Calculez D² avant de multiplier par π et de diviser par 4.', ch: chS(defi.a), nom: 'S_1', litt: litS(1), sci: true, nsf: 3 },
       { id: 'q2', q: <>Vitesse v<sub>1</sub> du fluide dans le tuyau 1, en <strong>m·s⁻¹</strong></>, unite: 'm·s⁻¹', vrai: vA, tol: 0.07, aff: sig(vA, 2), indice: 'Q_v = v × S, donc v = frac(Q_v|S). Convertissez d’abord Q_v en m³·s⁻¹ : 1 L = 10⁻³ m³ ; 1 min = 60 s ; 1 h = 3 600 s.', ch: chV(qs, sA), nom: 'v_1', litt: 'Q_v × 1/S_1', sci: false, nsf: 2 },
       { id: 'q3', q: <>Vitesse v<sub>2</sub> du fluide dans le tuyau 2 (D<sub>2</sub> = {defi.b} mm), en <strong>m·s⁻¹</strong></>, unite: 'm·s⁻¹', vrai: vB, tol: 0.07, aff: sig(vB, 2), indice: 'Même débit Q_v dans les deux tuyaux : v₂ = frac(Q_v|S₂), avec S₂ = π frac(D₂²|4) (D₂ en m).', ch: chV(qs, sB), nom: 'v_2', litt: 'Q_v × 1/S_2', sci: false, nsf: 2 },
       { id: 'q4', q: <>Masse volumique ρ du fluide (en SI)</>, unite: 'kg·m⁻³', vrai: r0, tol: 0.03, aff: nf(r0), indice: 'ρ = d × ρ_eau, avec ρ_eau = 1 000 kg·m⁻³ : la densité d n’a pas d’unité.', ch: null },
       { id: 'q5', q: <>Débit massique Q<sub>m</sub>, en <strong>kg·s⁻¹</strong></>, unite: 'kg·s⁻¹', vrai: r0 * qs, tol: 0.06, aff: sig(r0 * qs, 2), indice: 'Q_m = ρ × Q_v, avec ρ en kg·m⁻³ (question 4) et Q_v en m³·s⁻¹ : les m³ se simplifient.', ch: chQm(r0, qs), nom: 'Q_m', litt: 'ρ × Q_v', sci: false, nsf: 2 },
     ];
+    const Q = niveauD === 'base' ? Qtous.filter(qu => ['q1', 'q2', 'q3'].includes(qu.id)) : Qtous;
+    const bascule = n => { setNiveauD(n); setDefi(df => ({ ...df, verifie: false, corr: false })); };
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button onClick={() => bascule('base')} style={stylePetitBouton(niveauD === 'base', '#0ea5e9')}>Niveau 1 : section et vitesses</button>
+          <button onClick={() => bascule('complet')} style={stylePetitBouton(niveauD === 'complet', '#0ea5e9')}>Niveau 2 : avec masse volumique et débit massique</button>
+        </div>
         <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.6 }}>
           Un tuyau de diamètre <strong>D<sub>1</sub> = {defi.a} mm</strong> se raccorde à un tuyau de diamètre <strong>D<sub>2</sub> = {defi.b} mm</strong>.
           Il transporte {FLUIDES[defi.fl].nom.toLowerCase()} (densité <strong>d = {String(d0).replace('.', ',')}</strong>) avec un débit volumique <strong>Q<sub>v</sub> = {sig(defi.q, 2)} {UNITE_Q[defi.u]}</strong>.

@@ -51,6 +51,7 @@ function analyseMemo(p, ids) {
   if (CACHE.cle !== cle) CACHE = { cle, val: analyse(p, ids) };
   return CACHE.val;
 }
+const I80 = (m, phase) => { const t = m.I[phase]; return Array.isArray(t) ? t[1] : t; };
 const trSeul = (p, id) => { const a = analyse({ ...p, panne: null }, [id]); return a.pics.length ? a.pics[0].tr : NaN; };
 
 // ---------- vue « colonne capillaire » : le gaz vecteur entraîne les molécules, le film les retient ----------
@@ -403,7 +404,7 @@ function nouveauDefi(type) {
     for (let n = 0; n < 300; n++) {
       const ids = melanger(SOLVANTS).slice(0, 4);
       const r = analyse({ ...PARAMS_DEFAUT, phase }, ids);
-      if (r.pics.length === 4 && r.pics.every((m, k) => !k || m.tr - r.pics[k - 1].tr > 0.15)) return { type, phase, mols: ids, reps: { ordre: [] }, verifie: false };
+      if (r.pics.length === 4 && r.pics.every((m, k) => !k || (m.tr - r.pics[k - 1].tr > 0.15 && I80(PAR_ID[m.id], phase) - I80(PAR_ID[r.pics[k - 1].id], phase) >= 15))) return { type, phase, mols: ids, reps: { ordre: [] }, verifie: false };
     }
     return { type, phase, mols: ['acet', 'etoh', 'tol', 'oxyl'], reps: { ordre: [] }, verifie: false };
   }
@@ -625,7 +626,7 @@ export function SimulationCPG() {
   function changerMode(md) { setMode(md); if (md === 'defi') lancer(defi ? defi.type : 'ordre'); else setP(q => (q.panne ? { ...q, panne: null } : q)); }
   const ordreVrai = a.pics.map(m => m.id);
   function evaluer(d) {
-    if (d.type === 'ordre') { const ok = JSON.stringify(d.reps.ordre) === JSON.stringify(ordreVrai); return { ok, ligne: ok ? 'Bon ordre !' : d.phase === 'apolaire' ? 'Pas encore : sur colonne apolaire, pensez d’abord aux températures d’ébullition (avec des écarts pour les alcools).' : 'Pas encore : sur colonne polaire, les composés capables de liaisons hydrogène (alcools) ou très polaires sont fortement retenus.' }; }
+    if (d.type === 'ordre') { const ok = JSON.stringify(d.reps.ordre) === JSON.stringify(ordreVrai); return { ok, ligne: ok ? 'Bon ordre !' : 'Pas encore : classez les composés par indice de rétention I croissant (le composé de plus petit I sort en premier). La température d’ébullition peut donner un autre ordre.' }; }
     if (d.type === 'identifier') {
       const ok = a.pics.every((m, i) => d.reps[LETTRES[i]] === m.id);
       return { ok, ligne: ok ? 'Tous les pics sont identifiés : même tR que l’étalon, dans les mêmes conditions.' : 'Comparez le tR de chaque pic (survol, zoom) à ceux des étalons. Attention : un étalon de la liste n’est pas dans l’échantillon.' };
@@ -647,11 +648,11 @@ export function SimulationCPG() {
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => lancer(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{prog[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
       {defi.type === 'ordre' && <>
-        <div style={txtD}><Pic n="target"/>Méthode : {conditions}. Cliquez les composés <strong>dans l’ordre où ils sortent</strong>. Le chromatogramme apparaît après la vérification.</div>
+        <div style={txtD}><Pic n="target"/>Méthode : {conditions}. Cliquez les composés <strong>dans l’ordre où ils sortent</strong>. La température d’ébullition est un bon guide sur colonne apolaire, mais <strong>pas toujours</strong> (et pas sur colonne polaire) : l’<strong>indice de rétention I</strong> sur cette colonne, lui, donne l’ordre (plus I est grand, plus le composé sort tard). Le chromatogramme apparaît après la vérification.</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>{ids.map(id => {
           const m = PAR_ID[id], rang = defi.reps.ordre.indexOf(id);
           return <button key={id} onClick={() => rep('ordre', rang >= 0 ? defi.reps.ordre.filter(x => x !== id) : [...defi.reps.ordre, id])} style={stylePetitBouton(rang >= 0, couleurs[id])}>
-            {rang >= 0 ? `${rang + 1}. ` : ''}{m.nom} <span style={{ opacity: 0.75, fontWeight: 400 }}>{m.famille}, téb {Math.round(m.teb)} °C</span></button>;
+            {rang >= 0 ? `${rang + 1}. ` : ''}{m.nom} <span style={{ opacity: 0.75, fontWeight: 400 }}>{m.famille}, téb {Math.round(m.teb)} °C, I ≈ {I80(m, defi.phase)}</span></button>;
         })}</div></>}
       {defi.type === 'identifier' && <>
         <div style={txtD}><Pic n="target"/>Méthode : {conditions}. On a injecté séparément quatre étalons ; l’échantillon n’en contient que <strong>trois</strong>. Identifiez chaque pic (survolez-le, zoomez si besoin).</div>
@@ -670,7 +671,7 @@ export function SimulationCPG() {
         <div style={txtD}><Pic n="target"/>Une analyse de routine (mélange {ids.map(i => PAR_ID[i].nom).join(', ')} ; méthode validée : {conditions}) donne ce chromatogramme. Observez l’appareil et le contrôle de routine (réinjectez si besoin), puis choisissez la <strong>cause la plus probable</strong>.</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
           {Object.entries(PANNES).map(([k, q]) => <button key={k} onClick={() => rep('cause', k)} style={stylePetitBouton(defi.reps.cause === k, '#0ea5e9')}>{q.nom}</button>)}</div></>}
-      {defi.type === 'ordre' && <IndiceDefi cache={reussi}>Classez d’abord les composés par température d’ébullition, puis tenez compte de la polarité de la colonne.</IndiceDefi>}
+      {defi.type === 'ordre' && <IndiceDefi cache={reussi}>Classez les composés par indice de rétention I croissant : c’est lui qui tient compte de la colonne. La température d’ébullition ne suffit pas toujours.</IndiceDefi>}
       {defi.type === 'identifier' && <IndiceDefi cache={reussi}>Associez chaque pic à l’étalon de même t_R ; l’étalon sans pic est absent.</IndiceDefi>}
       {defi.type === 'separer' && <IndiceDefi cache={reussi}>Changer de phase modifie la sélectivité ; une rampe de température raccourcit l’analyse. Surveillez la résolution.</IndiceDefi>}
       {defi.type === 'panne' && <IndiceDefi cache={reussi}>Comparez pression en tête, t_R, aires, ligne de base et forme des pics à la méthode validée.</IndiceDefi>}
