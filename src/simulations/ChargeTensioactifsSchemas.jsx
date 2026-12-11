@@ -125,23 +125,24 @@ export function SvgPredominance({ lignes, pH = null, avecPKa = true, legende = t
 
 // ---- deux gouttes d'huile stabilisées par un tensioactif : répulsion des gouttes selon la charge des têtes ----
 export function SvgGouttes({ id, pH }) {
-  const e = M.espece(id), g = M.etatGouttes(e, pH), W = 300, H = 190;
+  const e = M.espece(id), g = M.etatGouttes(e, pH), W = 300, H = 190, zw = g.repulsion === 'nulle' && M.coexistent(e, pH);
   const goutte = (cx, cy, r) => {
     const els = [<circle key="c" cx={cx} cy={cy} r={r} fill={C.huile} stroke={C.queue} strokeWidth="2"/>, T(cx, cy + 5, 'huile', { size: 13, fill: C.queue, gras: true })];
     for (let k = 0; k < M.NTETES; k++) {
       const a = (k / M.NTETES) * 2 * Math.PI, x1 = cx + Math.cos(a) * r, y1 = cy + Math.sin(a) * r, x2 = cx + Math.cos(a) * (r + 13), y2 = cy + Math.sin(a) * (r + 13);
       const charge = k < g.nCharges;
       els.push(<line key={`q${k}`} x1={x1} y1={y1} x2={x2 - Math.cos(a) * 5} y2={y2 - Math.sin(a) * 5} stroke={C.queue} strokeWidth="2.5"/>);
-      els.push(charge ? <g key={`t${k}`}>{disque(x2, y2, g.signe === '+' ? '+' : '−', 1, 8.5)}</g> : <circle key={`t${k}`} cx={x2} cy={y2} r="5.5" fill="white" stroke={C.zero} strokeWidth="2.5"/>);
+      els.push(zw ? <g key={`t${k}`}><circle cx={x2} cy={y2} r="7" fill="white" stroke={C.zero} strokeWidth="1.5"/>{T(x2, y2 + 4, '±', { size: 11, gras: true, fill: C.txt })}</g>
+        : charge ? <g key={`t${k}`}>{disque(x2, y2, g.signe === '+' ? '+' : '−', 1, 8.5)}</g> : <circle key={`t${k}`} cx={x2} cy={y2} r="5.5" fill="white" stroke={C.zero} strokeWidth="2.5"/>);
     }
     return els;
   };
   const dx = g.repulsion === 'nulle' ? 58 : 84;
-  return base(H, `deux gouttes d'huile dans l'eau, têtes du tensioactif ${e.court} à pH ${nf(pH, 1)} : ${g.repulsion === 'nulle' ? 'têtes sans charge, les gouttes se touchent' : 'têtes chargées, les gouttes se repoussent'}`, <>
+  return base(H, `deux gouttes d'huile dans l'eau, têtes du tensioactif ${e.court} à pH ${nf(pH, 1)} : ${zw ? 'chaque tête porte une charge + et une charge −, charge nette nulle : pas de répulsion, les gouttes se touchent' : g.repulsion === 'nulle' ? 'têtes sans charge, les gouttes se touchent' : 'têtes chargées, les gouttes se repoussent'}`, <>
     <rect x="0" y="0" width={W} height={H} rx="12" fill={C.eau}/>
     {goutte(150 - dx, 92, 30)}{goutte(150 + dx, 92, 30)}
     {g.repulsion === 'nulle'
-      ? <>{T(150, 156, 'têtes sans charge :', { size: 13.5, fill: C.moins, gras: true })}{T(150, 176, 'les gouttes se touchent (coalescence)', { size: 13, fill: C.moins, gras: true })}</>
+      ? <>{T(150, 156, zw ? 'deux charges par tête, charge nette nulle :' : 'têtes sans charge :', { size: zw ? 12.5 : 13.5, fill: C.moins, gras: true })}{T(150, 176, 'les gouttes se touchent (coalescence)', { size: 13, fill: C.moins, gras: true })}</>
       : <>{T(150, 156, g.repulsion === 'forte' ? 'têtes chargées : les gouttes se repoussent' : 'charge faible : répulsion limitée', { size: 13, fill: C.non, gras: true })}{T(150, 176, 'émulsion stabilisée', { size: 13.5, fill: C.non, gras: true })}</>}
     {T(150, 20, `${e.court} · pH ${nf(pH, 1)}`, { size: 14, gras: true })}
   </>);
