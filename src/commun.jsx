@@ -102,7 +102,7 @@ export const arrondiPerdu = (rep, vrai) => { const x = lireNombre(rep); return !
 // Nombre de chiffres significatifs d'une valeur saisie (« 1,26e-3 » → 3 ; « 0,00126 » → 3 ; « 1850 » → 3)
 export const nbCS = s => {
   const t = normaliserSaisie(s).replace(',', '.').replace(/(?:×|x|\*)10\^?(-?\d+)/i, 'e$1');
-  const m = t.match(/^[+-]?(\d*\.?\d*)(?:e[+-]?\d+)?$/i);
+  const m = t.match(/^[+-]?(\d*\.?\d*)(?:e[+-]?\d+)?(?![\d.])/i);   // une unité tapée après le nombre est ignorée
   if (!m) return 0;
   let d = m[1];
   const aPoint = d.includes('.');
@@ -359,6 +359,7 @@ export function diagnostiquer(rep, vrai, { pieges = [], tol = 0.02 } = {}) {
       if (Math.abs(r * k - 1) < 0.06) return `Votre résultat est environ ${k} fois trop petit : vérifiez les conversions d’unités.`;
     }
   }
+  if (vrai !== 0 && (Math.abs(x / vrai) > 3 || Math.abs(x / vrai) < 1 / 3)) return `${Math.abs(x) > Math.abs(vrai) ? 'Beaucoup trop grand' : 'Beaucoup trop petit'} : vérifiez les unités, les puissances de 10 et la formule utilisée.`;
   const e = vrai !== 0 ? Math.round(Math.abs(x - vrai) / Math.abs(vrai) * 100) : null;
   return `${x > vrai ? 'Trop grand' : 'Trop petit'}${e != null && e > 0 ? ` (écart d’environ ${e} %)` : ''} : refaites le calcul avec les données de l’énoncé.`;
 }

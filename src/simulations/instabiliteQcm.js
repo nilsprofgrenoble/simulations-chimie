@@ -25,7 +25,7 @@ export const QCM = {
     'Le mûrissement d’Ostwald : l’huile a diffusé vers les grosses gouttes'),
   coal: mk(3, 'Non : la fusion des gouttes est irréversible',
     'Oui : il suffit d’agiter pour séparer les gouttes fusionnées',
-    'Oui : le chauffage redonne leur taille d’origine aux gouttes',
+    'Non : il faut d’abord les faire floculer',
     'Oui, mais seulement si l’on ajoute de l’eau'),
   ostwald: mk(0, 'L’huile des petites gouttes diffuse jusqu’aux grosses',
     'Les petites gouttes se collent aux grosses puis fusionnent',

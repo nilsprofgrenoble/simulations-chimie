@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useRef, useEffect } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, FormuleEnLigne, accepte, diagnostiquer, VoirCorrection, avecIndices, sci } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./instabiliteModele";
 import { QCM } from "./instabiliteQcm";
@@ -78,7 +78,7 @@ export function SimulationInstabilite() {
   // ---------- parcours ----------
   const ETAPES = [
     { id: 'aire', titre: 'Pourquoi une émulsion vieillit', focus: ['scene'],
-      texte: <>Une émulsion contient des milliers de gouttes d’un liquide dans un autre non miscible. Quand on partage un volume d’huile en <strong>8 gouttes</strong> deux fois plus petites en rayon, l’aire de l’interface huile/eau est <strong>multipliée par 2</strong> : plus il y a d’interface, plus l’énergie du système est élevée. Une émulsion n’est donc <strong>pas à l’équilibre</strong> : même bien préparée, elle évolue avec le temps vers moins d’interface (animation : les petites gouttes fusionnent en une seule). Le tensioactif ralentit cette évolution mais ne l’arrête pas.</>,
+      texte: <>Une émulsion contient des milliards de gouttes d’un liquide dans un autre non miscible. Quand on partage un volume d’huile en <strong>8 gouttes</strong> deux fois plus petites en rayon, l’aire de l’interface huile/eau est <strong>multipliée par 2</strong> : plus il y a d’interface, plus l’énergie du système est élevée. Une émulsion n’est donc <strong>pas à l’équilibre</strong> : même bien préparée, elle évolue avec le temps vers moins d’interface (animation : les petites gouttes fusionnent en une seule). Le tensioactif ralentit cette évolution mais ne l’arrête pas.</>,
       tache: { type: 'qcm', q: 'Pourquoi une émulsion est-elle thermodynamiquement instable ?', ...QCM.aire,
         expl: 'Fabriquer l’émulsion crée beaucoup d’interface huile/eau, ce qui coûte de l’énergie : le système évolue spontanément vers moins d’interface (gouttes plus grosses, puis deux phases séparées). Les deux liquides restent non miscibles et le tensioactif ne se décompose pas ; il retarde seulement cette évolution.', indice: 'Comparez l’aire d’interface de 8 petites gouttes et d’une grosse goutte de même volume total.' } },
     { id: 'cremage', titre: 'Premier phénomène : le crémage', focus: ['scene', 'commandes'],
@@ -86,7 +86,7 @@ export function SimulationInstabilite() {
       tache: { type: 'qcm', q: 'Dans ce tube, que font les gouttes d’huile à 920 kg/m³ dans l’eau à 1 000 kg/m³ ?', ...QCM.cremage,
         expl: 'Plus légère que l’eau, l’huile subit une poussée d’Archimède supérieure à son poids : les gouttes montent (crémage) et forment une couche de crème en haut. Si les gouttes étaient plus denses que la phase continue, elles descendraient (sédimentation).', indice: 'Comparez la masse volumique des gouttes à celle de la phase continue : une goutte plus légère remonte.' } },
     { id: 'stokes', titre: 'Qui fait monter plus vite les gouttes ?', focus: ['scene', 'commandes'],
-      texte: <>Une goutte sphérique de rayon <em>r</em> qui monte lentement dans un liquide de viscosité <em>η</em> subit la force de frottement de Stokes. Sa vitesse est <FormuleEnLigne><mi>v</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>Δ</mo><mi>ρ</mi><mi>g</mi><msup><mi>r</mi><mn>2</mn></msup></mrow><mrow><mn>9</mn><mi>η</mi></mrow></mfrac></FormuleEnLigne> avec Δρ l’écart de masse volumique. Essayez le <strong>rayon moyen</strong> des gouttes avec le curseur, et regardez la vitesse moyenne affichée.</>,
+      texte: <>Une goutte sphérique de rayon <em>r</em> qui monte lentement dans un liquide de viscosité <em>η</em> subit la force de frottement de Stokes. Sa vitesse est <FormuleEnLigne><mi>v</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>Δ</mo><mi>ρ</mi><mi>g</mi><msup><mi>r</mi><mn>2</mn></msup></mrow><mrow><mn>9</mn><mi>η</mi></mrow></mfrac></FormuleEnLigne> avec Δρ l’écart de masse volumique (ρ<sub>continue</sub> − ρ<sub>gouttes</sub>) et g l’intensité de la pesanteur. C’est la vitesse limite, atteinte presque aussitôt ; la formule suppose des gouttes sphériques isolées (émulsion diluée), une phase continue newtonienne et un écoulement lent. Essayez le <strong>rayon moyen</strong> des gouttes avec le curseur, et regardez la vitesse moyenne affichée.</>,
       tache: { type: 'qcm', q: 'Si l’on divise le rayon des gouttes par 2, que devient la vitesse de crémage ?', ...QCM.stokes,
         expl: 'v est proportionnelle à r² : diviser r par 2 divise v par 2² = 4. Les petites gouttes crèment donc beaucoup moins vite, c’est pourquoi on cherche à fabriquer des gouttes fines.', indice: 'v est proportionnelle à r², pas à r.' } },
     { id: 'stokes-num', titre: 'Calculer une vitesse de crémage', focus: ['mesures'],
@@ -94,12 +94,12 @@ export function SimulationInstabilite() {
       tache: { type: 'num', q: 'Vitesse de montée v de cette goutte', unite: 'µm/s', vrai: M.vitesseUmS(2, 80, 2), tol: 0.05, affiche: v => fr(v, 2), cs: 2,
         calcul: () => ['r = 2 µm = 2×10⁻⁶ m ; η = 2 mPa·s = 2×10⁻³ Pa·s.', 'v = frac(2 × 80 × 9,81 × (2×10⁻⁶)²|9 × 2×10⁻³) = frac(6,28×10⁻⁹|1,8×10⁻²) ≈ 3,5×10⁻⁷ m/s.', 'Soit 0,35 µm/s : la goutte monte de 1,3 mm en une heure.'],
         pieges: [[M.vitesseUmS(4, 80, 2), 'Vous avez pris le diamètre (4 µm) à la place du rayon : la vitesse est alors 4 fois trop grande.'], [M.vitesseStokes(2, 80, 2), 'La valeur est en m/s : convertissez en µm/s (1 m/s = 10⁶ µm/s).'], [M.vitesseUmS(2, 80, 2) * 1000, 'La viscosité vaut 2×10⁻³ Pa·s : 2 mPa·s ne se met pas directement dans la formule.'], [M.vitesseUmS(2, 80, 2) / 1000, 'Attention à la conversion de la viscosité : 1 mPa·s = 10⁻³ Pa·s.']],
-        expl: 'v = 2Δρ g r² / (9η) ≈ 3,5×10⁻⁷ m/s, soit 0,35 µm/s : de l’ordre de 1 mm par heure. À cette vitesse, une crème de 10 cm se forme en une dizaine de jours.', indice: 'v = frac(2Δρ g r²|9η) avec r en m, η en Pa·s, Δρ en kg/m³ : le résultat est en m/s, à convertir en µm/s.' } },
+        expl: 'v = 2Δρ g r² / (9η) ≈ 3,5×10⁻⁷ m/s, soit 0,35 µm/s : de l’ordre de 1 mm par heure. À cette vitesse (environ 3 cm par jour), une crème de 10 cm se forme en trois à quatre jours.', indice: 'v = frac(2Δρ g r²|9η) avec r en m, η en Pa·s, Δρ en kg/m³ : le résultat est en m/s, à convertir en µm/s.' } },
     { id: 'remede-cremage', titre: 'Ralentir le crémage', focus: ['scene', 'commandes'],
       texte: <>Regardez la formule de Stokes : <em>v</em> diminue quand <em>r</em> diminue, quand Δρ diminue ou quand <em>η</em> augmente. Un nouveau curseur règle la <strong>viscosité de la phase continue</strong> (en mPa·s) : essayez-le, puis relancez le vieillissement. Les épaississants (gomme xanthane, par exemple) sont ajoutés à la phase aqueuse pour cela.</>,
       tache: { type: 'qcm', q: 'Quel est le moyen le plus simple de ralentir le crémage sans changer les gouttes ?', ...QCM.remede,
         expl: 'v est inversement proportionnelle à la viscosité de la phase continue : épaissir cette phase ralentit la montée des gouttes. Changer Δρ est peu praticable, et diluer ne règle rien. Le moyen complémentaire est de fabriquer des gouttes plus fines (homogénéisation).', indice: 'Dans la formule de Stokes, quelle grandeur de la phase continue figure au dénominateur ?' } },
-    { id: 'floc', titre: 'Deuxième phénomène : la floculation', focus: ['scene', 'commandes'],
+    { id: 'floc', titre: 'Deuxième instabilité : des gouttes qui s’accolent', focus: ['scene', 'commandes'],
       retenirTitre: 'À retenir : crémage et loi de Stokes', retenir: <>
         <SvgCarteStokes/>
         <ul style={puces}>
@@ -109,7 +109,7 @@ export function SimulationInstabilite() {
       texte: <>On regarde maintenant l’émulsion au <strong>microscope</strong> (champ de 60 × 45 µm) et à l’œil nu. Faites vieillir l’émulsion pendant 30 jours : les gouttes se rapprochent et <strong>s’accolent</strong> en amas (contour violet), sans que leurs films se rompent. Puis cliquez sur « Agiter » : que deviennent les amas ?</>,
       tache: { type: 'qcm', q: 'Au microscope, on voit des amas de gouttes accolées mais intactes, qui se défont sous agitation. De quel phénomène s’agit-il ?', ...QCM.floc,
         expl: 'Les gouttes se sont accolées sans fusionner : c’est la floculation, réversible puisque l’agitation sépare les amas. Les gouttes ont gardé leur taille, ce qui la distingue de la coalescence. La floculation accélère souvent le crémage (un amas monte plus vite qu’une goutte).', indice: 'Dans cette situation, chaque goutte a-t-elle gardé sa taille ?' } },
-    { id: 'coal', titre: 'Troisième phénomène : la coalescence', focus: ['scene', 'commandes'],
+    { id: 'coal', titre: 'Troisième instabilité : des gouttes qui se touchent', focus: ['scene', 'commandes'],
       texte: <>Ici, quand deux gouttes se touchent, le film de tensioactif qui les sépare <strong>se rompt</strong> : elles <strong>fusionnent</strong> (contour orange pendant la fusion) en une goutte plus grosse, de volume égal à la somme des deux. Faites vieillir 30 jours, puis cliquez sur « Agiter ».</>,
       tache: { type: 'qcm', q: 'Peut-on retrouver les petites gouttes d’origine en agitant l’émulsion après coalescence ?', ...QCM.coal,
         expl: 'La coalescence est irréversible : une fois le film rompu, les deux gouttes n’en forment qu’une, et l’agitation ne les sépare pas (seule une nouvelle homogénéisation, avec apport d’énergie, peut refaire des gouttes). Elle conduit à terme à une séparation des deux phases : on voit l’huile libre en surface.', indice: 'Pensez à deux gouttes d’eau qui se touchent sur une vitre : redeviennent-elles deux gouttes si l’on secoue ?' } },
@@ -165,7 +165,7 @@ export function SimulationInstabilite() {
   const setEtatGuide = v => {
     const nv = typeof v === 'function' ? v(guide) : v;
     const ni = Math.min(nv.etape, IDS.length - 1);
-    if (ni !== Math.min(guide.etape, IDS.length - 1)) { setVie(s => ({ ...s, phen: PHEN_ETAPE[IDS[ni]] ?? s.phen, t: 0 })); setNote(''); }
+    if (ni !== Math.min(guide.etape, IDS.length - 1)) { setLit(false); setVie(s => ({ ...s, phen: PHEN_ETAPE[IDS[ni]] ?? s.phen, t: 0 })); setNote(''); }
     setGuide(nv);
   };
 
@@ -247,7 +247,7 @@ export function SimulationInstabilite() {
   const choisirDefi = tp => { setTypeDefi(tp); nouveauDefi(tp); };
   const verifier = () => {
     let ok;
-    if (defi.kind === 'stokes') { const x = lireNombre(defi.rep); ok = isFinite(x) && Math.abs(x - defi.vrai) <= 0.05 * defi.vrai; noterS(ok); }
+    if (defi.kind === 'stokes') { const x = lireNombre(defi.rep); ok = accepte(x, defi.rep, defi.vrai, 0.08); noterS(ok); }
     else { ok = defi.phenRep === defi.phen && defi.remRep === defi.phen; noterD(ok); }
     setDefi(d => ({ ...d, verifie: true, ok }));
   };
@@ -263,7 +263,7 @@ export function SimulationInstabilite() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '8px 0', fontSize: 14 }}><span>Durée :</span>
           <input value={defi.rep} aria-label={`Durée en ${nomUnite[defi.unite]}`} inputMode="decimal" onKeyDown={ev => ev.key === 'Enter' && document.getElementById('in-verif')?.click()} onChange={ev => setDefi(d => ({ ...d, rep: ev.target.value, verifie: false }))}
             style={{ width: 110, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${KIT.bord}`, fontSize: 14 }}/><span>{defi.unite === 'j' ? 'jours' : defi.unite === 'h' ? 'heures' : 'minutes'}</span></div>
-        <IndiceDefi cache={false}>Calculez d’abord la vitesse <FormuleEnLigne><mi>v</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>Δ</mo><mi>ρ</mi><mi>g</mi><msup><mi>r</mi><mn>2</mn></msup></mrow><mrow><mn>9</mn><mi>η</mi></mrow></mfrac></FormuleEnLigne> en unités SI (r en m, η en Pa·s), puis la durée t = hauteur ÷ v, avec la hauteur en mètres. Résultat à 5 % près.</IndiceDefi>
+        <IndiceDefi cache={false}>Calculez d’abord la vitesse <FormuleEnLigne><mi>v</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>Δ</mo><mi>ρ</mi><mi>g</mi><msup><mi>r</mi><mn>2</mn></msup></mrow><mrow><mn>9</mn><mi>η</mi></mrow></mfrac></FormuleEnLigne> en unités SI (r en m, η en Pa·s), puis la durée t = frac(hauteur|v), avec la hauteur en mètres.</IndiceDefi>
       </>}
       {defi.kind === 'diagnostic' && <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : quel est le problème et comment le corriger ?</div>
@@ -285,7 +285,9 @@ export function SimulationInstabilite() {
       </div>
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
         {defi.ok ? '✓ Correct. ' : '✗ Pas tout à fait. '}
-        {defi.kind === 'stokes' && <>v = 2 × {defi.drho} × 9,81 × ({defi.rUm}×10⁻⁶)² ÷ (9 × {defi.eta}×10⁻³) = {fr(M.vitesseUmS(defi.rUm, defi.drho, defi.eta), 3)} µm/s, donc t = {fr(defi.h / 100, 2)} m ÷ v ≈ {fr(defi.vrai, 1)} {defi.unite === 'j' ? 'jours' : defi.unite === 'h' ? 'heures' : 'minutes'}.</>}
+        {defi.kind === 'stokes' && !defi.ok && <span style={{ fontWeight: 400 }}>{diagnostiquer(defi.rep, defi.vrai, { tol: 0.08, pieges: [[defi.vrai * (defi.unite === 'j' ? 86400 : defi.unite === 'h' ? 3600 : 60), 'Vous avez donné la durée en secondes : convertissez dans l’unité demandée.']] })}</span>}
+        {defi.kind === 'stokes' && (defi.ok ? <span style={{ fontWeight: 400 }}>{avecIndices(`v = frac(2 × ${defi.drho} × 9,81 × (${defi.rUm}×10⁻⁶)²|9 × ${defi.eta}×10⁻³) = ${sci(M.vitesseUmS(defi.rUm, defi.drho, defi.eta) * 1e-6)} m/s, donc t = frac(${fr(defi.h / 100, 2)} m|v) ≈ ${sci(defi.vrai, 3)} ${nomUnite[defi.unite]}.`)}</span>
+          : <VoirCorrection>{avecIndices(`v = frac(2 × ${defi.drho} × 9,81 × (${defi.rUm}×10⁻⁶)²|9 × ${defi.eta}×10⁻³) = ${sci(M.vitesseUmS(defi.rUm, defi.drho, defi.eta) * 1e-6)} m/s, donc t = frac(${fr(defi.h / 100, 2)} m|v) ≈ ${sci(defi.vrai, 3)} ${nomUnite[defi.unite]}.`)}</VoirCorrection>)}
         {defi.kind === 'diagnostic' && <>C’est du {defi.phen === 'cremage' ? 'crémage' : defi.phen === 'ostwald' ? 'mûrissement d’Ostwald' : defi.phen === 'floculation' ? 'floculation' : 'coalescence'} ; remède : {M.REMEDES[defi.phen]}.</>}
       </div>}
     </div>);
@@ -299,7 +301,7 @@ export function SimulationInstabilite() {
   // ---------- hypothèses ----------
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Échantillon schématique</strong> : le champ du microscope montre 40 gouttes de rayons voisins (moyenne 2,5 µm) à des positions fixes ; une vraie émulsion en contient des milliards, avec des tailles plus dispersées. Les durées sont des <strong>ordres de grandeur illustratifs</strong>, pas des mesures.</li>
+      <li><strong>Échantillon schématique</strong> : le champ du microscope montre 40 gouttes de rayons voisins (moyenne 2,4 µm) à des positions fixes ; une vraie émulsion en contient des milliards, avec des tailles plus dispersées. Les durées sont des <strong>ordres de grandeur illustratifs</strong>, pas des mesures.</li>
       <li><strong>Loi de Stokes</strong> : sphères rigides isolées, phase continue newtonienne, écoulement lent (nombre de Reynolds très inférieur à 1), émulsion diluée. Pour une émulsion concentrée, la montée est freinée (sédimentation entravée) ; les amas montent plus vite qu’une goutte. Le mouvement brownien, qui s’oppose au crémage pour des gouttes inférieures à 1 µm, n’est pas modélisé.</li>
       <li><strong>Floculation et coalescence</strong> : deux gouttes voisines se rencontrent à un instant aléatoire, d’autant plus tardif que la répulsion (floculation) ou la couverture (coalescence) est grande ; la loi (1 − x)² est qualitative. Les gouttes ne bougent que pour s’accoler ou fusionner.</li>
       <li><strong>Mûrissement d’Ostwald</strong> (hors référentiel) : le volume d’une goutte varie selon dv/dt = 3a (r/r<sub>c</sub> − 1), r<sub>c</sub> étant le rayon moyen des gouttes restantes ; le volume total d’huile est conservé. Pour une huile très peu soluble dans la phase continue (la plupart des huiles cosmétiques), le phénomène est lent ; il devient important pour une huile un peu soluble (certains alcanes, huiles essentielles).</li>
