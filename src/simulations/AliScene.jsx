@@ -22,7 +22,7 @@ export function Montage({ R1 = 1, R2 = 10, cacheA = false, satur = false, titre 
       {/* ALI */}
       <path d="M220,60 L220,200 L340,130 Z" fill="#f1f5f9" stroke={K.fil} strokeWidth="3" strokeLinejoin="round" />
       <Txt x={233} y={102} s={20 * kf} c={K.fil}>+</Txt><Txt x={233} y={172} s={20 * kf} c={K.fil}>−</Txt>
-      <Txt x={272} y={136} s={14 * kf} c={K.gris}>ALI</Txt>
+      <Txt x={272} y={130} s={18 * kf} c={K.fil}>∞</Txt><Txt x={272} y={148} s={11 * kf} c={K.gris}>ALI</Txt>
       <line x1="280" y1="95" x2="280" y2="52" stroke={K.gris} strokeWidth="1.5" /><Txt x={288} y={50} s={12.5 * kf} c={K.gris} a="start">+12 V</Txt>
       <line x1="280" y1="165" x2="280" y2="200" stroke={K.gris} strokeWidth="1.5" /><Txt x={288} y={204} s={12.5 * kf} c={K.gris} a="start">−12 V</Txt>
       {/* entrée + : source Ve */}
@@ -109,7 +109,7 @@ const Carte = ({ children, label, h = 150 }) => <svg viewBox={`0 0 300 ${h}`} st
 export function CarteAmpli() {
   return <Carte label="Amplificateur non inverseur : Ve sur l’entrée +, R1 entre l’entrée − et la masse, R2 entre la sortie et l’entrée − ; A égale Vs divisé par Ve, soit 1 plus R2 divisé par R1." h={150}>
     <path d="M110,25 L110,105 L175,65 Z" fill="#f1f5f9" stroke={K.fil} strokeWidth="2" />
-    <text x="117" y="50" fontSize="14" fill={K.fil}>+</text><text x="118" y="92" fontSize="14" fill={K.fil}>−</text>
+    <text x="117" y="50" fontSize="14" fill={K.fil}>+</text><text x="118" y="92" fontSize="14" fill={K.fil}>−</text><text x="140" y="71" fontSize="15" fontWeight="700" textAnchor="middle" fill={K.fil}>∞</text>
     <path d="M30,45 L110,45" stroke={K.ve} strokeWidth="2.5" /><text x="30" y="37" fontSize="14" fontWeight="700" fill={K.ve}>Ve</text>
     <path d="M110,88 L70,88 L70,96" stroke={K.fil} strokeWidth="2" fill="none" /><circle cx="95" cy="88" r="3" fill={K.fil} />
     <rect x="63" y="96" width="14" height="26" fill="white" stroke={K.fil} strokeWidth="2" /><text x="56" y="114" fontSize="13" fontWeight="700" textAnchor="end" fill={K.fil}>R1</text>

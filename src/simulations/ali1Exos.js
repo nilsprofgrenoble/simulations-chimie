@@ -116,7 +116,7 @@ export const ALI1_SAPP = [
     gen: () => { const [R1, R2] = tire([[1, 10], [1, 22], [2.2, 22], [1, 4.7]]), ve = tire([0.05, 0.1, 0.15]); const A = 1 + R2 / R1; return { R1, R2, ve, A, vs: A * ve }; },
     build: epure((p, k) => {
       const tokens = {
-        R1: tok(`R1 = ${nb(p.R1, 1)} kΩ`, 'Résistance entre l’entrée − et la masse', p.R1, 'kΩ'), R2: tok(`R2 = ${nb(p.R2, 1)} kΩ`, 'Résistance entre la sortie et l’entrée −', p.R2, 'kΩ'),
+        R1: tok(`R1 = ${nb(p.R1, p.R1 < 10 ? 1 : 0)} kΩ`, 'Résistance entre l’entrée − et la masse', p.R1, 'kΩ'), R2: tok(`R2 = ${nb(p.R2, p.R2 < 10 ? 1 : 0)} kΩ`, 'Résistance entre la sortie et l’entrée −', p.R2, 'kΩ'),
         ve: tok(`${nb(p.ve, 2)} V`, 'Tension du capteur pour la charge maximale', p.ve, 'V'), al: tok('± 12 V', 'Alimentation de l’ALI', 12, 'V'),
         m: tok('5 kg', 'Charge maximale de la balance', 5, 'kg'), can: tok('10 bits', 'Résolution du CAN', 10, 'bits'),
       };
