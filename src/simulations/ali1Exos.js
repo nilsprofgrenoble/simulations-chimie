@@ -44,7 +44,7 @@ export const ALI1_ANA = [
       V('la tension occupe 90 % de la plage du CAN', 'Plus de pas de 4,9 mV pour la même variation de lumière.'),
     ] } },
   { id: 'ali1-ana-alim', domaine: DOM, titre: 'Changer d’alimentation',
-    enonce: 'Un amplificateur de rapport A = 11 sature pour Ve = 1,2 V avec une alimentation de ± 12 V. On l’alimente maintenant en ± 5 V (sortie limitée vers ± 4 V).', q: 'Pour quelle amplitude de Ve la sortie sature-t-elle désormais ?', options: [
+    enonce: 'Un amplificateur de rapport A = 11 sature dès que Ve dépasse 1,0 V avec une alimentation de ± 12 V (sortie limitée vers ± 11 V). On l’alimente maintenant en ± 5 V (sortie limitée vers ± 4 V).', q: 'Pour quelle amplitude de Ve la sortie sature-t-elle désormais ?', options: [
       V('pour une Ve plus petite, vers 0,4 V', 'Vs plafonne vers 4 V : Ve max ≈ frac(4|11) ≈ 0,36 V.'),
       F('pour la même Ve, car A n’a pas changé', 'Le plafond de la sortie a baissé.'),
       F('jamais : une petite alimentation évite la saturation', 'C’est l’inverse : la sortie sature plus tôt.'),
