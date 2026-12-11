@@ -32,7 +32,7 @@ export function Chariot({ F = 50, f = 20, m = 30, v = 0, forces = ['P', 'R', 'F'
       {forces.includes('F') && F > 0 && <Vec x1={cx} y1={cy} x2={cx + F * kh} y2={cy} c={COUL.orange} nom={noms ? 'F' : null} nx={cx + F * kh / 2} ny={cy - 10} />}
       {forces.includes('f') && f > 0 && <Vec x1={cx} y1={cy} x2={cx - f * kh} y2={cy} c={COUL.rouge} nom={noms ? 'f' : null} nx={cx - f * kh / 2} ny={cy - 10} />}
       {v > 0 && <g><Vec x1={340} y1={30} x2={340 + Math.min(110, v * 30)} y2={30} c="#334155" w={2.4} /><T x={340} y={20} s={13} c={COUL.txt2} a="start">sens du mouvement</T></g>}
-      {valeurP && <T x={14} y={20} s={13} c={COUL.txt2} a="start" w={600}>P ≈ {M.nbf(P, 0)} N (non à l’échelle)</T>}
+      {valeurP && <T x={466} y={220} s={13} c={COUL.txt2} a="end" w={600}>P ≈ {M.nbf(P, 0)} N (non à l’échelle)</T>}
     </svg>);
 }
 
@@ -51,7 +51,7 @@ export function Colonne({ objet = 'bille', milieu = 'vide', t = 0.5, pts = null,
       <line x1="300" y1="40" x2="300" y2="220" stroke="#64748b" strokeWidth="1.5" /><path d="M 300 226 l -5 -10 l 10 0 z" fill="#64748b" /><T x={312} y={232} s={13} c={COUL.txt2} a="start">z</T>
       <circle cx={x} cy={y} r={objet === 'balle' ? 22 : objet === 'bille' ? 13 : 8} fill={objet === 'balle' ? '#fde68a' : objet === 'bille' ? '#94a3b8' : '#bae6fd'} stroke="#334155" strokeWidth="1.5" />
       <Vec x1={x} y1={y} x2={x} y2={y + L(fo.P)} c={COUL.bleu} nom={noms ? 'P' : null} nx={x - 20} ny={y + L(fo.P) - 2} />
-      {fo.Pi > ref * 0.01 && <Vec x1={x - 6} y1={y} x2={x - 6} y2={y - L(fo.Pi)} c={COUL.violet} nom={noms ? 'Π' : null} nx={x - 26} ny={y - L(fo.Pi) + 14} />}
+      {fo.Pi > ref * 0.08 && <Vec x1={x - 6} y1={y} x2={x - 6} y2={y - L(fo.Pi)} c={COUL.violet} nom={noms ? 'Π' : null} nx={x - 26} ny={y - L(fo.Pi) + 14} />}
       {fo.f > ref * 0.01 && <Vec x1={x + 6} y1={y} x2={x + 6} y2={y - L(fo.f)} c={COUL.rouge} nom={noms ? 'f' : null} nx={x + 26} ny={y - L(fo.f) + 14} />}
       <T x={390} y={110} s={13} c={COUL.txt2} w={600}>v = {M.nbf(v, v < 1 ? 3 : 1)} m/s</T>
       <T x={390} y={132} s={13} c={COUL.txt2} w={600}>t = {M.nbf(last[0], 2)} s</T>
@@ -61,7 +61,7 @@ export function Colonne({ objet = 'bille', milieu = 'vide', t = 0.5, pts = null,
 /** Graphe v(t) générique avec plusieurs courbes [{ pts: [[t, v]], couleur, tirets, nom }] */
 export function GrapheV({ courbes, tMax, vMax, tPas = 0.5, vPas = 5, label, yNom = 'v (m/s)' }) {
   const dec = p => (p >= 1 - 1e-9 ? 0 : p >= 0.1 - 1e-9 ? 1 : p >= 0.01 - 1e-9 ? 2 : 3);
-  const x0 = 58, x1 = 462, y0 = 22, y1 = 214, X = t => x0 + t / tMax * (x1 - x0), Y = v => y1 - Math.min(v, vMax * 1.03) / vMax * (y1 - y0);
+  const x0 = dec(vPas) >= 3 ? 70 : 58, x1 = 462, y0 = 22, y1 = 214, X = t => x0 + t / tMax * (x1 - x0), Y = v => y1 - Math.min(v, vMax * 1.03) / vMax * (y1 - y0);
   return (
     <svg viewBox="0 0 480 262" style={stl(480)} role="img" aria-label={label || 'Vitesse en fonction du temps.'}>
       {Array.from({ length: Math.floor(vMax / vPas + 1e-9) + 1 }, (_, i) => i * vPas).map(v => <g key={v}><line x1={x0} x2={x1} y1={Y(v)} y2={Y(v)} stroke="#e2e8f0" /><text x={x0 - 8} y={Y(v) + 5} textAnchor="end" fontSize="14" fill={COUL.txt2}>{M.nbf(v, dec(vPas))}</text></g>)}
