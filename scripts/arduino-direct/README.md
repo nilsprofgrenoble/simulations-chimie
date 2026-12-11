@@ -1,0 +1,9 @@
+# Tester la page « Arduino en direct » et les programmes RegulTemp sans carte
+
+- `carte_simulee.cjs` : fausse carte Web Serial (régulation A/B, titrateur, carte muette, mauvaise vitesse, rejeu de lignes).
+- `stub/` : mini-Arduino pour PC (enceinte chauffée, capteur en retard, relais) : il fait tourner les vrais fichiers `.ino` et produit leur sortie série.
+- `test_regul.py` : lance la page dans Chrome avec la carte simulée (régulation A et B, programmes originaux du TP, titrateur, diagnostics, téléphone). Variables : `CHROME`, `TMPDIR`. Les captures vont dans `$TMPDIR/arduino-direct-test/captures`.
+- `compiler_uno.sh` : compile les `.ino` pour une carte Uno avec avr-gcc et le noyau Arduino officiel (même compilateur que l'IDE ; pas un téléversement).
+- `originaux/` : programmes du TP tels que fournis (sans temps ni colonne chauffage), pour vérifier que la page les lit encore.
+
+Le modèle d'enceinte est qualitatif : il vérifie la logique des programmes, pas les valeurs réelles.

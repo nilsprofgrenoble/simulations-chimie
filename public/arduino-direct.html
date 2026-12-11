@@ -10,14 +10,14 @@
   :root { --bleu: #1d5c8c; --bleu-clair: #e8f1f8; --fond: #f4f6f9; --bord: #d5dde6; --texte: #1c2430; --doux: #5b6675; --vert: #1f7a35; --rouge: #b3261e; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--texte); background: var(--fond); font-size: 17px; }
-  header { background: #fff; border-bottom: 4px solid #f5a623; padding: 8px 20px; }
-  header .barre { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
-  header .logo img { height: 52px; display: block; }
+  header { background: #fff; border-bottom: 4px solid #f5a623; padding: 6px 20px; }
+  header .barre { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
+  header .logo img { height: 44px; display: block; }
   header .sep { width: 2px; align-self: stretch; background: #e3e8ee; }
   header h1 { font-size: 1.35rem; margin: 0; color: var(--bleu); }
   header p { margin: 2px 0 0; color: var(--doux); font-size: .9rem; }
   @media (max-width: 600px) { header .logo img { height: 38px; } header .sep { display: none; } header .barre { flex-wrap: wrap; gap: 6px 14px; } }
-  main { max-width: 1100px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
   .carte { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 16px 18px; }
   .carte h2 { font-size: 1.05rem; margin: 0 0 10px; }
   button { font: inherit; border-radius: 10px; border: 2px solid var(--bleu); background: #fff; color: var(--bleu); cursor: pointer; padding: 10px 16px; font-weight: 600; }
@@ -27,6 +27,71 @@
   button.plein:hover:not(:disabled) { background: #174b73; }
   button.danger { border-color: var(--rouge); color: var(--rouge); }
   button.danger:hover:not(:disabled) { background: #fde8e6; }
+
+  /* disposition : graphique à gauche, tableau et boutons à droite (écran large) */
+  #zoneMesures { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 1100px) { #zoneMesures { grid-template-columns: minmax(0, 1fr) 370px; align-items: start; } }
+  .colG, .colD { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  #carteValeurs h2, #messages h2 { margin-bottom: 4px; font-size: .9rem; color: var(--doux); }
+  #carteValeurs { padding: 10px 14px; }
+
+  /* programme Arduino */
+  details.prog { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 10px 18px; }
+  details.prog > summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+  #progOnglets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 6px; }
+  #progOnglets button { padding: 6px 14px; }
+  #progOnglets button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
+  #progConsigne { margin: 6px 0; font-size: .95rem; }
+  #progConsigne .jaune { background: #fff3bf; border-radius: 4px; padding: 1px 6px; font-weight: 700; }
+  #code { position: relative; background: #f6f8fa; border: 1px solid var(--bord); border-radius: 8px; font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .84rem; max-height: 270px; overflow: auto; padding: 4px 0; }
+  #code .l { display: flex; white-space: pre; line-height: 1.5; }
+  #code .f { flex: none; width: 1.4em; text-align: center; color: #e67700; font-weight: 700; user-select: none; }
+  #code .n { flex: none; width: 2.4em; text-align: right; padding-right: 12px; color: #8a94a1; user-select: none; }
+  #code .c { padding-right: 14px; }
+  #code .com { color: #5b6675; font-style: italic; }
+  #code .l.mod { background: #fff3bf; box-shadow: inset 4px 0 0 #f08c00; font-weight: 600; }
+  #progActions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  #progActions button { padding: 8px 14px; }
+
+  /* tableau des mesures */
+  #tabCarte { padding: 10px 12px; }
+  #tabCarte h2 { margin-bottom: 2px; }
+  #tabWrap { overflow: auto; max-height: clamp(200px, calc(100vh - 470px), 420px); border: 1px solid var(--bord); border-radius: 8px; margin-top: 6px; }
+  #tab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .9rem; }
+  #tab th { position: sticky; top: 0; background: #e8f1f8; text-align: right; padding: 5px 6px; font-weight: 600; font-size: .78rem; border-bottom: 1px solid var(--bord); }
+  #tab td { text-align: right; padding: 3px 6px; border-bottom: 1px solid #eef1f5; }
+  #tab th.note, #tab td.note { text-align: left; }
+  #tab td.note { font-weight: 600; color: #5f3dc4; min-width: 84px; max-width: 130px; white-space: normal; overflow-wrap: anywhere; }
+  #tab td.note button { border: 0; padding: 0 4px; margin-left: 4px; font-size: .85rem; color: var(--doux); background: transparent; }
+  #tab tr.avecNote td { background: #f3eefe; }
+  details.aideCarte { margin-top: 6px; font-size: .95rem; }
+  details.aideCarte > summary { cursor: pointer; font-weight: 600; color: var(--doux); }
+  details.aideCarte ul { margin: 6px 0 0; }
+  #zoneMesures { scroll-margin-top: 8px; }
+
+  /* boutons de sortie */
+  #actions h2 { margin-bottom: 8px; }
+  .grilleAct { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grilleAct button { padding: 8px 8px; font-size: .92rem; }
+  .grilleAct .large { grid-column: 1 / -1; }
+  #actions .note { display: block; margin-top: 8px; }
+  #sousGraphe { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  #sousGraphe button { padding: 6px 12px; font-size: .92rem; }
+
+  /* impression : seulement le titre et le graphique */
+  #titreImpression, #imgImpression { display: none; }
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    header, #carteProg, #carteBranchement, #commandes, #messages, #carteValeurs, .colD, details, #toast, #nonPris, #sousGraphe, #choixEssai, #zoneBranchement { display: none !important; }
+    main { padding: 0; max-width: none; }
+    #zoneMesures { display: block; }
+    .carte { border: 0; padding: 0; }
+    #titreImpression { display: block; font-weight: 700; font-size: 14pt; margin-bottom: 6px; }
+    #titreImpression .nom { font-weight: 400; font-size: 12pt; margin-top: 14px; }
+    #graphe { display: none !important; }
+    #imgImpression { display: block; width: 100%; height: auto; }
+  }
+
   button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
 
   /* branchement */
@@ -47,20 +112,21 @@
 
   /* dernières valeurs */
   #valeurs { display: flex; gap: 12px; flex-wrap: wrap; }
-  .tuile { flex: 1 1 150px; background: var(--bleu-clair); border-radius: 12px; padding: 10px 14px; border-left: 6px solid var(--bleu); }
+  .tuile { flex: 1 1 105px; background: var(--bleu-clair); border-radius: 12px; padding: 6px 12px; border-left: 6px solid var(--bleu); }
   .tuile .nom { font-size: .9rem; color: var(--doux); }
-  .tuile .val { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tuile .val { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .tuile.oui .val { color: var(--vert); }
   .tuile.non .val { color: var(--doux); }
 
   /* graphique */
-  #puces { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  #puces { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
   #puces .titre { color: var(--doux); font-size: .9rem; margin-right: 4px; }
   .puce { border-radius: 999px; padding: 6px 14px; font-size: .95rem; border-width: 2px; display: inline-flex; align-items: center; gap: 8px; }
   .puce .rond { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; }
   .puce[aria-pressed="true"] .rond { background: currentColor; }
   .puce[aria-pressed="false"] { color: #8a94a1 !important; border-color: #c9d1da !important; }
-  #graphe { width: 100%; height: 440px; display: block; }
+  #graphe { width: 100%; height: 400px; display: block; }
+  @media (min-width: 1100px) { #graphe { height: clamp(300px, calc(100vh - 270px), 560px); } }
   #choixEssai { display: none; align-items: center; gap: 8px; margin-left: auto; font-size: .95rem; }
   #choixEssai.visible { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; }
   #choixEssai button { padding: 4px 10px; font-size: .9rem; }
@@ -72,7 +138,6 @@
   #messages .ligne { font-size: 1.1rem; }
   #messages .ligne + .ligne { margin-top: 4px; }
 
-  #actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   #actions .note { color: var(--doux); font-size: .9rem; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c2430; color: #fff; padding: 12px 20px; border-radius: 10px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.visible { opacity: 1; }
@@ -102,13 +167,27 @@
 </div></header>
 
 <main>
+  <div id="titreImpression"><span id="titreImpressionTexte"></span><div class="nom">Nom(s) : ______________________________ &nbsp; Classe : ____________</div></div>
   <div id="nonPris" class="alerte" hidden>
     <strong>Cette page ne marche pas avec ce navigateur.</strong>
     Ouvrez-la avec <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> sur un ordinateur.
   </div>
 
+  <!-- 0. Programme Arduino (seulement si le lien de la page en indique : paramètre « programmes ») -->
+  <details class="prog" id="carteProg" hidden open>
+    <summary>1 · Le programme Arduino</summary>
+    <div id="progOnglets"></div>
+    <div id="progConsigne" class="petit"></div>
+    <div id="code" role="region" aria-label="Programme Arduino" tabindex="0"></div>
+    <div id="progActions">
+      <button id="copierProg" class="plein">Copier le programme</button>
+      <button id="telechargerProg">Télécharger (.ino)</button>
+      <span class="petit">Collez-le dans le logiciel Arduino, modifiez seulement les lignes jaunes, puis téléversez.</span>
+    </div>
+  </details>
+
   <!-- 1. Brancher -->
-  <section class="carte">
+  <section class="carte" id="carteBranchement">
     <div id="zoneBranchement">
       <button id="connecter" class="plein">Brancher la carte</button>
       <div style="flex:1; min-width:260px">
@@ -118,6 +197,16 @@
           <li>Cliquez sur « Brancher la carte ».</li>
           <li>Dans la petite fenêtre, cliquez sur la carte, puis sur « Connexion ».</li>
         </ol>
+        <details class="aideCarte" id="aide">
+          <summary>Ça ne marche pas ? Aide</summary>
+          <ul class="petit">
+          <li><strong>Fermez le moniteur série et le traceur série du logiciel Arduino</strong> : un seul programme à la fois peut lire la carte.</li>
+          <li>Rien ne s'affiche : le programme est-il bien téléversé (message « Téléversement terminé » dans le logiciel Arduino) ? Cliquez sur « Libérer la carte », téléversez, puis « Reprendre la carte ».</li>
+          <li>La vitesse doit être celle de <code>Serial.begin(…)</code> (9600 dans nos programmes) ; une vitesse fausse donne des caractères bizarres.</li>
+          <li>Dans la liste du navigateur, la carte s'appelle souvent « USB-SERIAL CH340 » ou « Arduino Uno (COM3) ».</li>
+          <li>La carte redémarre chaque fois qu'on la branche sur cette page : les mesures repartent de zéro, celles d'avant sont gardées dans un nouvel essai.</li>
+          </ul>
+        </details>
       </div>
     </div>
   </section>
@@ -128,35 +217,60 @@
     <div class="boutons" id="boutonsCommande"></div>
   </section>
 
-  <!-- 3. Dernière mesure -->
-  <section class="carte" id="carteValeurs" hidden>
-    <h2>Dernière mesure</h2>
-    <div id="valeurs"></div>
-  </section>
+  <div id="zoneMesures">
+    <div class="colG">
+      <!-- 3. Dernière mesure -->
+      <section class="carte" id="carteValeurs" hidden>
+        <h2>Dernière mesure</h2>
+        <div id="valeurs"></div>
+      </section>
 
-  <!-- 4. Messages de la carte -->
-  <section class="carte" id="messages" hidden aria-live="polite">
-    <h2>La carte dit :</h2>
-    <div id="message"></div>
-  </section>
+      <!-- 4. Messages de la carte -->
+      <section class="carte" id="messages" hidden aria-live="polite">
+        <h2>La carte dit :</h2>
+        <div id="message"></div>
+      </section>
 
-  <!-- 5. Graphique -->
-  <section class="carte">
-    <div id="puces"></div>
-    <canvas id="graphe" aria-label="Graphique des mesures"></canvas>
-  </section>
+      <!-- 5. Graphique -->
+      <section class="carte">
+        <div id="puces"></div>
+        <canvas id="graphe" aria-label="Graphique des mesures"></canvas>
+        <img id="imgImpression" alt="Graphique des mesures">
+        <div id="sousGraphe">
+          <button id="note" disabled title="Marque sur le graphique le moment où vous faites quelque chose (ex. : ouvrir la porte)">Noter un événement</button>
+          <span class="petit">Ex. : « porte ouverte ». Le trait apparaît sur le graphique, à l'instant du clic.</span>
+        </div>
+      </section>
+    </div>
 
-  <!-- 6. Récupérer -->
-  <section class="carte" id="actions">
-    <button id="vers" class="plein" disabled>Envoyer au tableur de la Paillasse</button>
-    <button id="copier" disabled>Copier les mesures</button>
-    <button id="effacer" class="danger" disabled>Tout effacer</button>
-    <span class="note" id="compteur">Aucune mesure pour l'instant.</span>
-  </section>
+    <div class="colD">
+      <!-- 6. Tableau des mesures -->
+      <section class="carte" id="tabCarte">
+        <h2>Tableau des mesures</h2>
+        <div class="petit" id="tabTitre">Aucune mesure pour l'instant.</div>
+        <div id="tabWrap" hidden><table id="tab"><thead><tr></tr></thead><tbody></tbody></table></div>
+      </section>
+
+      <!-- 7. Récupérer -->
+      <section class="carte" id="actions">
+        <h2>Garder les mesures</h2>
+        <div class="grilleAct">
+          <button id="copier" disabled>Copier les mesures</button>
+          <button id="telecharger" disabled>Télécharger (CSV)</button>
+          <button id="image" disabled>Enregistrer le graphique (image)</button>
+          <button id="imprimer" disabled>Imprimer le graphique</button>
+          <button id="vers" class="large" disabled>Envoyer au tableur de la Paillasse (option)</button>
+          <button id="effacer" class="danger large" disabled>Tout effacer</button>
+        </div>
+        <span class="note petit" id="compteur">Aucune mesure pour l'instant.</span>
+        <span class="note petit">La page marche sans compte : « Copier » ou « Télécharger » suffisent. L'envoi au tableur de la Paillasse demande de se connecter.</span>
+      </section>
+    </div>
+  </div>
 
   <!-- Réglages repliés -->
   <details class="reglages">
-    <summary>Réglages du professeur et aide</summary>
+    <summary>Réglages du professeur</summary>
     <div class="grille">
       <div>
         <label for="vitesse">Vitesse de la liaison (celle de <code>Serial.begin(…)</code>)</label>
@@ -174,25 +288,16 @@
         <label for="commande">Envoyer une autre commande</label>
         <div class="ligneBoutons"><input type="text" id="commande" placeholder="ex. : 2"><button id="envoyer">Envoyer</button></div>
       </div>
-      <div>
-        <label>Fichier des mesures</label>
-        <button id="telecharger" disabled>Télécharger (CSV)</button>
-      </div>
     </div>
     <h3 style="font-size:1rem; margin:16px 0 6px">Tout ce que la carte envoie</h3>
     <div id="brut"></div>
-    <h3 style="font-size:1rem; margin:16px 0 6px">Si ça ne marche pas</h3>
-    <ul class="petit">
-      <li><strong>Fermez le moniteur série et le traceur série du logiciel Arduino</strong> : un seul programme à la fois peut lire la carte.</li>
-      <li>La vitesse doit être celle de <code>Serial.begin(…)</code> ; une vitesse fausse donne des caractères bizarres.</li>
-      <li>Dans la liste du navigateur, la carte s'appelle souvent « USB-SERIAL CH340 » ou « Arduino Uno (COM3) ».</li>
-    </ul>
     <h3 style="font-size:1rem; margin:16px 0 6px">Ce que le programme Arduino doit envoyer</h3>
-    <p class="petit">Une ligne par mesure, avec <strong>uniquement des nombres</strong>, séparés par une tabulation ou un point-virgule (virgule décimale acceptée), ou par une virgule si les nombres ont un point décimal (<code>33.50,32.45</code>). Une première ligne de titres comme <code>t (s);T (°C)</code>, envoyée dans <code>setup()</code>, nomme les colonnes. Une colonne dont le nom contient « (0/1) » s'affiche en OUI / NON. Toute ligne avec des mots s'affiche dans « La carte dit ».</p>
+    <p class="petit">Une ligne par mesure, avec <strong>uniquement des nombres</strong>, séparés par une tabulation ou un point-virgule (virgule décimale acceptée), ou par une virgule si les nombres ont un point décimal (<code>33.50,32.45</code>). Une première ligne de titres comme <code>t (s);T (°C)</code>, envoyée dans <code>setup()</code>, nomme les colonnes. Une colonne dont le nom contient « (0/1) » s'affiche en OUI / NON (et en zones colorées sur le graphique). Toute ligne avec des mots s'affiche dans « La carte dit ».</p>
     <h3 style="font-size:1rem; margin:16px 0 6px">Préparer un lien pour les élèves</h3>
     <p class="petit">Ajoutez à l'adresse de la page un titre et des boutons de commande nommés, par exemple :<br>
       <code>arduino-direct.html?titre=Titrateur automatique&amp;cmd=2:Titrage classique|3:Titrage automatique|0:Arrêter</code><br>
       Chaque bouton envoie le caractère placé avant les deux-points. Le bouton dont la commande est 0 apparaît en rouge.</p>
+    <p class="petit">Pour proposer des programmes Arduino : déposer les fichiers <code>.ino</code> dans <code>public/programmes/</code> et ajouter <code>&amp;programmes=RegulTemp_A:Programme A|RegulTemp_B:Programme B</code> (nom du fichier, deux-points, nom affiché). Les lignes que l'élève doit modifier sont repérées dans le fichier par le commentaire <code>// &lt;&lt;&lt; À MODIFIER : …</code> : la page les surligne en jaune.</p>
   </details>
   <div id="toast" role="status"></div>
 </main>
@@ -225,6 +330,67 @@ if (commandes.length) {
 
 if (!pris) { $('nonPris').hidden = false; $('connecter').disabled = true; $('etapes').hidden = true; }
 
+// ---------- programmes Arduino proposés sur la page (paramètre « programmes » : fichier:Nom|fichier:Nom, dans public/programmes/) ----------
+const programmes = (params.get('programmes') || '').split('|').map(t => t.trim()).filter(Boolean).map(t => {
+  const i = t.indexOf(':'); return i > 0 ? { fichier: t.slice(0, i).trim(), nom: t.slice(i + 1).trim() } : { fichier: t, nom: t };
+}).filter(p => /^[\w-]+$/.test(p.fichier));
+let progActif = null;
+const progTextes = {};
+const RE_MODIF = /<<<\s*[ÀA]\s*MODIFIER/i;   // les lignes que l'élève doit modifier portent ce repère dans un commentaire
+function afficherCode(texte) {
+  const lignes = texte.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n'), mods = [];
+  $('code').innerHTML = lignes.map((l, i) => {
+    const mod = RE_MODIF.test(l); if (mod) mods.push(i + 1);
+    const k = l.indexOf('//');
+    const code = k >= 0 ? esc(l.slice(0, k)) + '<span class="com">' + esc(l.slice(k)) + '</span>' : esc(l);
+    return `<div class="l${mod ? ' mod' : ''}"><span class="f">${mod ? '►' : ''}</span><span class="n">${i + 1}</span><span class="c">${code || '&nbsp;'}</span></div>`;
+  }).join('');
+  $('progConsigne').innerHTML = mods.length
+    ? 'À modifier : ' + mods.map(n => `<span class="jaune">ligne ${n}</span>`).join(' et ') + ' (surlignée' + (mods.length > 1 ? 's' : '') + ' en jaune). Le reste du programme ne change pas.'
+    : 'Ce programme se copie tel quel.';
+}
+async function choisirProgramme(p) {
+  progActif = p;
+  document.querySelectorAll('#progOnglets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === p.fichier ? 'true' : 'false'));
+  $('copierProg').disabled = $('telechargerProg').disabled = true;
+  try {
+    if (progTextes[p.fichier] === undefined) {
+      const r = await fetch('programmes/' + p.fichier + '.ino', { cache: 'no-cache' });
+      const t = r.ok ? await r.text() : '';
+      if (!t || /^\s*<(!doctype|html)/i.test(t)) throw new Error('absent');
+      progTextes[p.fichier] = t;
+    }
+    if (progActif !== p) return;
+    afficherCode(progTextes[p.fichier]);
+    $('copierProg').disabled = $('telechargerProg').disabled = false;
+  } catch (_) {
+    if (progActif === p) { $('code').textContent = 'Le programme n’a pas pu être chargé : vérifiez la connexion à internet, puis rechargez la page.'; $('progConsigne').textContent = ''; }
+  }
+}
+if (programmes.length) {
+  $('carteProg').hidden = false;
+  if (programmes.length > 1) {
+    for (const p of programmes) {
+      const b = document.createElement('button'); b.textContent = p.nom; b.dataset.f = p.fichier; b.setAttribute('aria-pressed', 'false');
+      b.onclick = () => choisirProgramme(p); $('progOnglets').appendChild(b);
+    }
+  } else $('progOnglets').innerHTML = '<strong>' + esc(programmes[0].nom) + '</strong>';
+  $('etapes').innerHTML = '<li>Copiez le programme ci-dessus dans le logiciel Arduino. <strong>Modifiez seulement les lignes jaunes.</strong></li>' +
+    '<li>Choisissez la carte et le port (menu Outils), puis téléversez (flèche →). Fermez ensuite le moniteur série et le traceur série.</li>' +
+    '<li>Cliquez sur « Brancher la carte » (la carte redémarre).</li>' +
+    '<li>Dans la petite fenêtre, cliquez sur la carte, puis sur « Connexion ».</li>';
+  choisirProgramme(programmes[0]);
+}
+$('copierProg').onclick = async () => {
+  try { await navigator.clipboard.writeText(progTextes[progActif.fichier]); toast('Programme copié : collez-le dans le logiciel Arduino (Ctrl + V).'); }
+  catch (e) { toast('La copie n’a pas marché : utilisez « Télécharger ».'); }
+};
+$('telechargerProg').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([progTextes[progActif.fichier]], { type: 'text/plain;charset=utf-8' }));
+  a.download = progActif.fichier + '.ino'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
 // ---------- données ----------
 let essais = [];          // [{lignes: [{t, v: [nombres]}]}]
 let nbCol = 0, t0 = null;
@@ -255,7 +421,10 @@ const nomCol = i => { const t = $('titres').value.split(';').map(s => s.trim());
 const estOuiNon = i => /0\s*\/\s*1/.test(nomCol(i));
 const nomCourt = i => nomCol(i).replace(/\s*\(\s*0\s*\/\s*1\s*\)\s*/, '');
 
+let lignesRecues = 0, silenceH = 0, alerteSilence = false, nbIllisibles = 0, dejaDefile = false;
 function ajouterLigne(texte) {
+  lignesRecues++;
+  if (alerteSilence) { alerteSilence = false; etat('Carte prête : les mesures arrivent.', 'ok'); }
   const r = lire(texte);
   let classe = '';
   if (r.v) {
@@ -268,10 +437,12 @@ function ajouterLigne(texte) {
     const avant = nbCol; if (r.v.length > nbCol) nbCol = r.v.length;
     if (nbCol !== avant || essaiCourant().lignes.length <= 6) majColonnes();   // pas à chaque ligne : un clic en cours ne serait pas perdu
     majValeurs(r.v);
+    if (!dejaDefile) { dejaDefile = true; $('zoneMesures').scrollIntoView({ behavior: 'smooth', block: 'start' }); }   // graphique et tableau entiers à l'écran
   } else if (r.titres && $('titres').value.trim() === '') {
     $('titres').value = r.titres.join(';'); majColonnes(); classe = 'texte';
   } else {
     classe = 'texte';
+    if (/\uFFFD/.test(texte) && ++nbIllisibles === 3 && !essais.some(e => e.lignes.length)) etat('Caractères illisibles : la vitesse n’est pas la bonne. Elle doit être celle de Serial.begin(…) (9600 pour nos programmes) : voir « Réglages du professeur ».', 'erreur');
     messages.push(texte); if (messages.length > 4) messages.shift(); afficherMessages();
   }
   journal(texte, classe);
@@ -284,11 +455,19 @@ function afficherMessages() {
 }
 function majValeurs(v) {
   $('carteValeurs').hidden = false;
-  $('valeurs').innerHTML = v.map((x, i) => {
+  let html = v.map((x, i) => {
     const ouiNon = estOuiNon(i);
     const val = ouiNon ? (x ? 'OUI' : 'NON') : String(x).replace('.', ',');
     return `<div class="tuile${ouiNon ? (x ? ' oui' : ' non') : ''}" style="border-left-color:${ouiNon ? (x ? '#1f7a35' : '#9aa3ad') : couleurCol(i)}"><div class="nom">${esc(nomCourt(i))}</div><div class="val">${esc(val)}</div></div>`;
   }).join('');
+  // colonne OUI/NON (chauffage…) : nombre de changements d'état = commutations du relais (compare régulation à un et à deux seuils)
+  const iOn = v.findIndex((_, i) => estOuiNon(i));
+  if (iOn >= 0 && essais.length) {
+    const L = essaiCourant().lignes; let n = 0;
+    for (let r = 1; r < L.length; r++) if (L[r].v[iOn] !== L[r - 1].v[iOn]) n++;
+    html += `<div class="tuile" style="border-left-color:#5b6675"><div class="nom" title="Nombre de changements d'état de « ${esc(nomCourt(iOn))} » (ouvert ↔ fermé)">Commutations</div><div class="val">${n}</div></div>`;
+  }
+  $('valeurs').innerHTML = html;
 }
 function journal(texte, classe) {
   const brut = $('brut'), div = document.createElement('div');
@@ -303,7 +482,7 @@ let sauveH = 0;
 function sauver() {
   clearTimeout(sauveH);
   sauveH = setTimeout(() => {
-    try { localStorage.setItem(CLE, JSON.stringify({ essais: essais.map(e => ({ lignes: e.lignes, nom: e.nom })), nbCol, titres: $('titres').value, x: choixManuelX ? $('axeX').value : null, date: Date.now() })); } catch (_) {}
+    try { localStorage.setItem(CLE, JSON.stringify({ essais: essais.map(e => ({ lignes: e.lignes, nom: e.nom, notes: e.notes })), nbCol, titres: $('titres').value, x: choixManuelX ? $('axeX').value : null, date: Date.now() })); } catch (_) {}
   }, 400);
 }
 function restaurer() {
@@ -325,7 +504,7 @@ function compter() {
   sauver();
   const n = essais.reduce((s, e) => s + e.lignes.length, 0);
   $('compteur').textContent = !n ? 'Aucune mesure pour l’instant.' : `${n} mesure${n > 1 ? 's' : ''}` + (essais.length > 1 ? ` en ${essais.length} essais.` : '.');
-  $('vers').disabled = $('copier').disabled = $('telecharger').disabled = $('effacer').disabled = !n;
+  $('vers').disabled = $('copier').disabled = $('telecharger').disabled = $('effacer').disabled = $('image').disabled = $('imprimer').disabled = $('note').disabled = !n;
 }
 
 // ---------- axes et courbes ----------
@@ -342,7 +521,11 @@ function colonnesY() {
   const c = []; for (let i = 0; i < nbCol; i++) if (String(i) !== $('axeX').value) c.push(i);
   return c;
 }
-function couleurCol(i) { return COULEURS[i % COULEURS.length]; }
+const CHAUD = /chauff|lampe|relais|r[ée]sistance/i;   // colonne OUI/NON « chauffage » : zones en rouge pâle
+function couleurCol(i) { return estOuiNon(i) && CHAUD.test(nomCol(i)) ? '#e03131' : COULEURS[i % COULEURS.length]; }
+const uniteDe = col => { const m = /\(([^)]*)\)\s*$/.exec(nomCol(col)); return m ? m[1] : ''; };
+const baseDe = col => nomCourt(col).replace(/\s*\([^)]*\)\s*$/, '');
+const fr = x => String(Math.round(x * 100) / 100).replace('.', ',');
 
 function majColonnes() {
   const X = $('axeX'), anc = X.value;
@@ -363,7 +546,7 @@ function majPuces() {
     const b = document.createElement('button');
     b.className = 'puce'; b.style.color = couleurCol(i); b.style.borderColor = couleurCol(i);
     b.setAttribute('aria-pressed', cols.includes(i) ? 'true' : 'false');
-    b.innerHTML = estOuiNon(i) ? `<span class="bande"></span>${esc(nomCourt(i))} (zones colorées)` : `<span class="rond"></span>${esc(nomCourt(i))}`;
+    b.innerHTML = estOuiNon(i) ? `<span class="bande"></span>${esc(nomCourt(i))} ${CHAUD.test(nomCol(i)) ? '(zones rouges = allumé)' : '(zones colorées)'}` : `<span class="rond"></span>${esc(nomCourt(i))}`;
     b.title = cols.includes(i) ? 'Cliquer pour cacher cette courbe' : 'Cliquer pour afficher cette courbe';
     b.onclick = () => { const s = new Set(colonnesY()); if (s.has(i)) s.delete(i); else s.add(i); ySel = s; majPuces(); demanderTrace(); };
     P.appendChild(b);
@@ -430,11 +613,15 @@ async function connecter() {
     port = null; return;
   }
   actif = true; nouvelEssai = true;
+  lignesRecues = 0; nbIllisibles = 0; alerteSilence = false; clearTimeout(silenceH);
+  if (!commandes.length) silenceH = setTimeout(() => { if (port && !lignesRecues) { alerteSilence = true; etat('La carte est branchée mais n’envoie rien. Le programme est-il bien téléversé ? Voir « Ça ne marche pas ? ».', 'attente'); } }, 6000);
+  if (programmes.length) $('carteProg').open = false;   // la page gagne de la place pendant les mesures
   $('connecter').textContent = 'Libérer la carte (pour téléverser)'; $('connecter').classList.add('connecte'); $('etapes').hidden = true;
   etat('Carte branchée, elle démarre…', 'attente');
   setTimeout(() => {
     if (!port) return;
     boutonsCommande(true);
+    if ($('etat').className === 'erreur') return;
     etat(commandes.length ? 'Carte prête : choisissez ce qu’elle doit faire.' : 'Carte prête : les mesures arrivent.', 'ok');
   }, 2000);
   boucleLecture();
@@ -464,7 +651,8 @@ async function boucleLecture() {
 
 const avecDelai = (promesse, ms) => Promise.race([promesse, new Promise(r => setTimeout(r, ms))]);
 async function fermer() {
-  actif = false; boutonsCommande(false);
+  actif = false; boutonsCommande(false); clearTimeout(silenceH);
+  if (programmes.length) $('carteProg').open = true;   // on libère la carte pour téléverser : le programme redevient visible
   try { if (lecteur) await avecDelai(lecteur.cancel(), 1000); } catch (_) {}
   try { if (port) await avecDelai(port.close(), 1500); } catch (_) {}
   port = null; lecteur = null;
@@ -496,13 +684,15 @@ if (pris) navigator.serial.addEventListener('disconnect', ev => { if (ev.target 
 function tableau(sepCol, virgule) {
   const fmt = x => (x === undefined || Number.isNaN(x)) ? '' : (virgule ? String(x).replace('.', ',') : String(x));
   const avecT = nbCol < 2 || $('axeX').value === 't';   // pas de temps envoyé par la carte : on ajoute le temps de réception
-  const cols = k => [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i))].map(c => k === null ? c : c + ' ' + nomEssai(k).toLowerCase());
-  const rangs = l => [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i]))];
   const choix = essaisAffiches();
-  if (choix.length === 1) return [cols(null).join(sepCol), ...choix[0][1].lignes.map(l => rangs(l).join(sepCol))].join('\r\n');
+  const avecNote = choix.some(([, e]) => e.notes && e.notes.length);   // colonne « Événement » seulement s'il y a des notes
+  const noteDe = (e, r) => (e.notes || []).filter(n => n.i === r).map(n => String(n.texte).replace(/[;\t\r\n]+/g, ', ')).join(' / ');
+  const cols = k => [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i)), ...(avecNote ? ['Événement'] : [])].map(c => k === null ? c : c + ' ' + nomEssai(k).toLowerCase());
+  const rangs = (l, e, r) => [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i])), ...(avecNote ? [noteDe(e, r)] : [])];
+  if (choix.length === 1) return [cols(null).join(sepCol), ...choix[0][1].lignes.map((l, r) => rangs(l, choix[0][1], r).join(sepCol))].join('\r\n');
   const larg = cols(0).length, max = Math.max(...choix.map(([, e]) => e.lignes.length));
   const tete = choix.flatMap(([k]) => cols(k)).join(sepCol);
-  const corps = Array.from({ length: max }, (_, r) => choix.flatMap(([, e]) => e.lignes[r] ? rangs(e.lignes[r]) : Array(larg).fill('')).join(sepCol));
+  const corps = Array.from({ length: max }, (_, r) => choix.flatMap(([, e]) => e.lignes[r] ? rangs(e.lignes[r], e, r) : Array(larg).fill('')).join(sepCol));
   return [tete, ...corps].join('\r\n');
 }
 $('copier').onclick = async () => {
@@ -517,12 +707,13 @@ $('vers').onclick = () => {
   const noms = [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i))];
   const fmt = x => (x === undefined || Number.isNaN(x)) ? '' : String(x).replace('.', ',');
   const feuilles = essais.map((e, k) => {
-    const c = {}; noms.slice(0, 26).forEach((n, j) => { c[nomColonneTab(j) + '1'] = n; });
+    const avecNote = !!(e.notes && e.notes.length), nomsE = avecNote ? [...noms, 'Événement'] : noms;
+    const c = {}; nomsE.slice(0, 26).forEach((n, j) => { c[nomColonneTab(j) + '1'] = n; });
     e.lignes.slice(0, 999).forEach((l, r) => {
-      const vals = [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i]))];
+      const vals = [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i])), ...(avecNote ? [e.notes.filter(n => n.i === r).map(n => n.texte).join(' / ')] : [])];
       vals.slice(0, 26).forEach((v, j) => { if (v !== '') c[nomColonneTab(j) + (r + 2)] = v; });
     });
-    return { nom: nomEssai(k), c, nl: Math.max(30, e.lignes.length + 2), nc: Math.max(8, noms.length) };
+    return { nom: nomEssai(k), c, nl: Math.max(30, e.lignes.length + 2), nc: Math.max(8, nomsE.length) };
   }).filter(f => Object.keys(f.c).length > noms.length);
   if (!feuilles.length) { toast('Rien à envoyer pour l’instant.'); return; }
   try { localStorage.setItem('arduino-vers-tableur-v1', JSON.stringify({ v: 1, t: Date.now(), titre: $('titrePage').textContent, feuilles })); }
@@ -552,9 +743,81 @@ $('effacer').onclick = () => {
   compter(); majColonnes(); demanderTrace(); toast('Mesures effacées');
 };
 
+// ---------- tableau des mesures (même essai que le graphique : le dernier si « tous ») ----------
+let tabSig = '', tabN = 0;
+function essaiTableau() {
+  if (!essais.length) return -1;
+  if (essaiVu === 'tous' || essaiVu === 'dernier') return essais.length - 1;
+  return essais[Number(essaiVu)] ? Number(essaiVu) : essais.length - 1;
+}
+function majTableau() {
+  const k = essaiTableau(), W = $('tabWrap');
+  if (k < 0) { W.hidden = true; $('tabTitre').textContent = 'Aucune mesure pour l’instant.'; tabSig = ''; tabN = 0; return; }
+  const e = essais[k], avecT = nbCol < 2 || $('axeX').value === 't';
+  const noms = [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i))];
+  const avecNote = !!(e.notes && e.notes.length), sig = k + '|' + noms.join(';') + '|' + avecNote;
+  const enBas = W.hidden || W.scrollTop + W.clientHeight >= W.scrollHeight - 30;
+  W.hidden = false;
+  const tb = $('tab').tBodies[0];
+  if (sig !== tabSig || tabN > e.lignes.length) {
+    $('tab').tHead.rows[0].innerHTML = noms.map(n => `<th>${esc(n)}</th>`).join('') + (avecNote ? '<th class="note">Événement</th>' : '');
+    tb.innerHTML = ''; tabN = 0; tabSig = sig;
+  }
+  const fmt = x => (x === undefined || Number.isNaN(x)) ? '' : String(x).replace('.', ',');
+  let html = '';
+  for (let r = tabN; r < e.lignes.length; r++) {
+    const l = e.lignes[r], nt = avecNote ? e.notes.filter(n => n.i === r).map(n => n.texte).join(' / ') : '';
+    html += `<tr${nt ? ' class="avecNote"' : ''}>` + [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i]))].map(c => `<td>${c}</td>`).join('')
+      + (avecNote ? `<td class="note">${esc(nt)}${nt ? `<button type="button" data-r="${r}" aria-label="Supprimer cette note" title="Supprimer cette note">✕</button>` : ''}</td>` : '') + '</tr>';
+  }
+  tb.insertAdjacentHTML('beforeend', html); tabN = e.lignes.length;
+  $('tabTitre').textContent = nomEssai(k) + ' · ' + e.lignes.length + ' mesure' + (e.lignes.length > 1 ? 's' : '') + (essais.length > 1 ? ' (l’essai se choisit au-dessus du graphique)' : '');
+  if (enBas) W.scrollTop = W.scrollHeight;
+}
+$('tab').addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-r]'); if (!b) return;
+  const e = essais[essaiTableau()]; if (!e || !e.notes) return;
+  e.notes = e.notes.filter(n => n.i !== Number(b.dataset.r)); tabSig = ''; compter(); demanderTrace();
+});
+// noter un événement : trait annoté sur le graphique, ancré sur la dernière mesure reçue AU MOMENT du clic
+$('note').onclick = () => {
+  const e = essaiCourant();
+  if (!e || !e.lignes.length) { toast('Pas encore de mesure : branchez la carte.'); return; }
+  const i = e.lignes.length - 1;
+  const txt = window.prompt('Que faites-vous à cet instant ? (ex. : porte ouverte, ventilateur allumé)', '');
+  if (txt === null || !txt.trim()) return;
+  e.notes = e.notes || [];
+  const deja = e.notes.find(n => n.i === i), t = txt.trim().slice(0, 40);
+  if (deja) deja.texte = (deja.texte + ' / ' + t).slice(0, 60); else e.notes.push({ i, texte: t });
+  tabSig = ''; compter(); demanderTrace(); toast('Événement noté sur le graphique.');
+};
+
+// ---------- image et impression du graphique ----------
+function titreImage() {
+  const k = essaiTableau(), quand = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  return $('titrePage').textContent + (k >= 0 ? ' · ' + (essaiVu === 'tous' && essais.length > 1 ? 'tous les essais' : nomEssai(k)) : '') + ' · ' + quand;
+}
+function imageGraphe() {
+  tracer();
+  const c = $('graphe'), dpr = c.width / c.getBoundingClientRect().width, bande = Math.round(36 * dpr);
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height + bande;
+  const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height);
+  x.fillStyle = '#1c2430'; x.font = '600 ' + Math.round(16 * dpr) + 'px system-ui, Arial'; x.textBaseline = 'middle'; x.fillText(titreImage(), 14 * dpr, bande / 2);
+  x.drawImage(c, 0, bande); return o;
+}
+$('image').onclick = () => imageGraphe().toBlob(blob => {
+  if (!blob) { toast('L’image n’a pas pu être créée.'); return; }
+  const a = document.createElement('a'), d = new Date(), z = x => String(x).padStart(2, '0');
+  a.href = URL.createObjectURL(blob); a.download = `graphique-arduino-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}.png`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}, 'image/png');
+function preparerImpression() { tracer(); $('titreImpressionTexte').textContent = titreImage(); $('imgImpression').src = $('graphe').toDataURL('image/png'); }
+$('imprimer').onclick = async () => { preparerImpression(); try { await $('imgImpression').decode(); } catch (_) {} window.print(); };
+window.addEventListener('beforeprint', preparerImpression);   // aussi pour Ctrl + P
+
 // ---------- tracé ----------
 let traceDemande = false;
-function demanderTrace() { if (!traceDemande) { traceDemande = true; requestAnimationFrame(() => { traceDemande = false; tracer(); }); } }
+function demanderTrace() { if (!traceDemande) { traceDemande = true; requestAnimationFrame(() => { traceDemande = false; tracer(); majTableau(); }); } }
 window.addEventListener('resize', demanderTrace);
 
 function graduations(min, max, n) {
@@ -569,6 +832,7 @@ const ecrire = (x, pas) => x.toFixed(Math.max(0, -Math.floor(Math.log10(pas)))).
 
 function tracer() {
   const c = $('graphe'), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (r.width < 50) return;   // graphique masqué (impression) : rien à dessiner
   c.width = r.width * dpr; c.height = r.height * dpr;
   const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const W = r.width, H = r.height, g = 64, d = 18, h = 14, b = 50;
@@ -581,7 +845,7 @@ function tracer() {
   for (const [k, e] of choix) for (const col of cols.filter(c => !estOuiNon(c))) {
     const pts = e.lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, String(col))]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
     // plusieurs essais : même couleur par grandeur, essais anciens en pointillés plus clairs
-    if (pts.length) series.push({ pts, coul: couleurCol(col), nom: nomCourt(col) + (plusieurs ? ' · ' + nomEssai(k) : ''), ancien: plusieurs && k !== essais.length - 1, constante: pts.length > 2 && pts.every(p => p[1] === pts[0][1]) });
+    if (pts.length) series.push({ pts, col, coul: couleurCol(col), nom: nomCourt(col) + (plusieurs ? ' · ' + nomEssai(k) : ''), ancien: plusieurs && k !== essais.length - 1, constante: pts.length > 2 && pts.every(p => p[1] === pts[0][1]) });
   }
   if (!series.length && !bandes.some(bd => bd.pts.length)) {
     ctx.textAlign = 'center'; ctx.font = '16px system-ui, Arial';
@@ -617,13 +881,44 @@ function tracer() {
   ctx.fillStyle = '#1c2430'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.font = '600 14px system-ui, Arial';
   ctx.fillText($('axeX').selectedOptions[0]?.text || '', g + (W - g - d) / 2, H - 4);
   ctx.save(); ctx.translate(16, h + (H - h - b) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle';
-  ctx.fillText(cols.filter(c => !estOuiNon(c)).map(nomCourt).join(' ; '), 0, 0); ctx.restore();
+  // titre de l'axe vertical : les grandeurs mesurées (pas les droites constantes comme les seuils ou la consigne)
+  const colsY = []; for (const sr of series) if (!sr.constante && !colsY.includes(sr.col)) colsY.push(sr.col);
+  if (!colsY.length) for (const sr of series) if (!colsY.includes(sr.col)) colsY.push(sr.col);
+  ctx.fillText(colsY.map(nomCourt).join(' ; '), 0, 0); ctx.restore();
+  // bande d'hystérésis : entre deux droites constantes nommées « seuil » (régulation à deux seuils)
+  const seuils = series.filter(sr => sr.constante && !sr.ancien && /seuil/i.test(nomCol(sr.col)));
+  if (seuils.length === 2) {
+    const [v1, v2] = seuils.map(sr => sr.pts[0][1]).sort((p, q) => p - q), u = uniteDe(seuils[0].col);
+    ctx.fillStyle = 'rgba(46,164,79,.10)'; ctx.fillRect(g, Y(v2), W - g - d, Y(v1) - Y(v2));
+    if (Y(v1) - Y(v2) > 24) { ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2b6b3b'; ctx.fillText('Hystérésis : ' + fr(v2 - v1) + (u ? ' ' + u : ''), g + 8, (Y(v1) + Y(v2)) / 2); ctx.restore(); }
+  }
   for (const { pts, coul, ancien, constante } of series) {
     ctx.strokeStyle = coul; ctx.globalAlpha = ancien ? 0.45 : 1; ctx.lineWidth = constante ? 2 : 2.2; ctx.setLineDash(ancien || constante ? [8, 5] : []);
     ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
     ctx.setLineDash([]);
     if (!constante && pts.length <= 250) { const rr = pts.length <= 80 ? 3 : 2; ctx.fillStyle = coul; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Y(y), rr, 0, 2 * Math.PI); ctx.fill(); } }
     ctx.globalAlpha = 1;
+  }
+  // noms écrits sur les droites constantes (seuils, consigne…)
+  ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  for (const sr of series) if (sr.constante && !sr.ancien && /seuil|consigne|limite|cible|r[ée]f[ée]rence/i.test(nomCol(sr.col))) {
+    const v = sr.pts[0][1], u = uniteDe(sr.col), txt = baseDe(sr.col) + ' : ' + fr(v) + (u ? ' ' + u : '');
+    let y = Y(v) + (/bas|min/i.test(baseDe(sr.col)) ? 11 : -10); y = Math.min(Math.max(y, h + 8), H - b - 8);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(txt, W - d - 6, y); ctx.fillStyle = sr.coul; ctx.fillText(txt, W - d - 6, y);
+  }
+  ctx.restore();
+  // événements notés par l'élève (ex. « porte ouverte ») : trait vertical à l'instant noté
+  if (eD && eD.notes && eD.notes.length) {
+    ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    eD.notes.forEach((nt, j) => {
+      const l = eD.lignes[nt.i]; if (!l) return;
+      const xv = valeur(l, nt.i, cx); if (!Number.isFinite(xv)) return;
+      const px = X(xv); if (px < g || px > W - d) return;
+      ctx.strokeStyle = '#5f3dc4'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(px, h); ctx.lineTo(px, H - b); ctx.stroke(); ctx.setLineDash([]);
+      const droite = px + 10 + ctx.measureText(nt.texte).width > W - d, y = h + 12 + (j % 3) * 18, tx = droite ? px - 6 : px + 6;
+      ctx.textAlign = droite ? 'right' : 'left'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(nt.texte, tx, y); ctx.fillStyle = '#5f3dc4'; ctx.fillText(nt.texte, tx, y);
+    });
+    ctx.restore();
   }
   if (plusieurs) {   // légende en haut à gauche : trait plein = dernier essai, pointillés = essais précédents
     ctx.save(); ctx.font = '13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -660,7 +955,7 @@ let curseurPx = null;   // abscisse du curseur sur le graphique (pixels), null =
   c.addEventListener('pointermove', place); c.addEventListener('pointerdown', place);
   c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { curseurPx = null; demanderTrace(); } });   // au doigt, la lecture reste affichée jusqu'au toucher suivant
 }
-majColonnes(); restaurer(); tracer();
+majColonnes(); restaurer(); tracer(); majTableau();
 </script>
 </body>
 </html>
