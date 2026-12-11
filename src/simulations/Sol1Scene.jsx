@@ -125,7 +125,7 @@ export function CarteIsotopes() {
       <rect x="6" y="94" width="288" height="44" rx="10" fill="#f1f5f9" stroke="#64748b" strokeWidth="1.5" />
       <T x={150} y={113} s={14}>isotopes : même Z, A différents</T><T x={150} y={131} s={13} c={COUL.txt2} w={600}>(même élément, neutrons différents)</T>
       <rect x="6" y="146" width="288" height="54" rx="10" fill="#f0fdf4" stroke="#15803d" strokeWidth="1.5" />
-      <T x={150} y={168} s={14} c="#15803d">M de l’élément = moyenne des A</T><T x={150} y={189} s={13} c={COUL.txt} w={600}>pondérée par les abondances</T>
+      <T x={150} y={168} s={14} c="#15803d">M de l’élément ≈ moyenne des A</T><T x={150} y={189} s={13} c={COUL.txt} w={600}>pondérée par les abondances</T>
     </svg>);
 }
 export function CarteQuantite() {

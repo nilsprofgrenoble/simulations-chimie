@@ -14,7 +14,7 @@ export function ecrit(v, cs = 3) {
   let m = v / 10 ** e, ee = e; let ms = m.toFixed(cs - 1); if (Math.abs(Number(ms)) >= 10) { ee += 1; m = v / 10 ** ee; ms = m.toFixed(cs - 1); }
   return `${ms.replace('.', ',')} × 10${sup(ee)}`;
 }
-export const MA = { H: 1.0, C: 12.0, N: 14.0, O: 16.0, Na: 23.0, Mg: 24.3, S: 32.1, Cl: 35.5, K: 39.1, Mn: 54.9, Cu: 63.6 };
+export const MA = { H: 1.0, C: 12.0, N: 14.0, O: 16.0, Na: 23.0, Mg: 24.3, S: 32.1, Cl: 35.5, K: 39.1, Mn: 54.9, Cu: 63.5 };
 // masse molaire d'une formule donnée par ses éléments { C: 2, H: 6, O: 1 }
 export const masseMolaire = f => Object.entries(f).reduce((s, [el, k]) => s + MA[el] * k, 0);
 // isotopes du cuivre (Z = 29) : abondances naturelles (en %)
@@ -60,19 +60,19 @@ const tire = (t, R) => t[Math.floor(R() * t.length)];
 export function tirageDefiMasse(R = Math.random) {
   const s = tire(SOLUTES, R), V = tire([50, 100, 200, 250], R), k = tire([1, 2, 2.5, 4, 5], R);
   const c = s.cRef * k * (s.id === 'kmno4' || s.id === 'tartra' ? 10 : 1);
-  const p = tire([1, 1, 0.98, 0.99], R);
+  const p = tire([1, 1, 0.95, 0.98], R);   // un oubli de la pureté (écart ≥ 2 %) doit être repéré
   return { s: s.id, c, V, p, rep: '' };
 }
 export const vraiMasse = d => masseAPeser(d.c, d.V / 1000, M(solute(d.s)), d.p);
-// tolérance : 3 % (données à 3 chiffres significatifs)
+// tolérance : 1,2 % (données à 3 chiffres significatifs ; un arrondi correct s'écarte d'au plus 0,4 %)
 export function diagDefiMasse(d, x) {
   const v = vraiMasse(d);
   if (!Number.isFinite(x) || x <= 0) return { ok: false, msg: 'Saisissez une masse en grammes (exemple : 1,25).' };
   const r = x / v;
-  if (Math.abs(r - 1) <= 0.03) return { ok: true, msg: `✓ Exact : m ≈ ${ecrit(v, 3)} g.` };
-  if (Math.abs(r * 1000 - 1) <= 0.03 || Math.abs(r / 1000 - 1) <= 0.03) return { ok: false, msg: 'Erreur d’un facteur 1 000 : avez-vous converti le volume en litres ?' };
-  if (d.p < 1 && Math.abs(x / masseAPeser(d.c, d.V / 1000, M(solute(d.s))) - 1) <= 0.005) return { ok: false, msg: 'Presque : le solide n’est pas pur, il faut peser un peu plus (divisez par la pureté).' };
-  return { ok: false, msg: 'Revoyez la chaîne : n = c × V, puis m = n × M (et la pureté).' };
+  if (Math.abs(r - 1) <= 0.012) return { ok: true, msg: `✓ Exact : m ≈ ${ecrit(v, 3)} g.` };
+  if (Math.abs(r * 1000 - 1) <= 0.012 || Math.abs(r / 1000 - 1) <= 0.012) return { ok: false, msg: 'Erreur d’un facteur 1 000 : avez-vous converti le volume en litres ?' };
+  if (d.p < 1 && Math.abs(x / masseAPeser(d.c, d.V / 1000, M(solute(d.s))) - 1) <= 0.012) return { ok: false, msg: 'Presque : le solide n’est pas pur, il faut peser un peu plus (divisez par la pureté).' };
+  return { ok: false, msg: `Valeur trop ${r > 1 ? 'grande' : 'petite'} : revoyez la chaîne n = c × V (V en litres), puis m = n × M (M : somme des atomes de la formule), et la pureté.` };
 }
 // défi « dilution » : solution mère, concentration fille ; l'élève choisit pipette et fiole
 export function tirageDefiDilution(R = Math.random) {
@@ -87,6 +87,6 @@ export function tirageDefiDilution(R = Math.random) {
 export function diagDefiDilution(d) {
   if (!d.pip || !d.fiole) return { ok: false, msg: 'Choisissez une pipette jaugée et une fiole jaugée.' };
   const cf = d.cm * Number(d.pip) / Number(d.fiole);
-  if (Math.abs(cf / d.cf - 1) <= 0.005) return { ok: true, msg: `✓ Facteur de dilution ${nbf(Number(d.fiole) / Number(d.pip), 0)} : la fille a bien la concentration voulue.` };
+  if (Math.abs(cf / d.cf - 1) <= 0.005) return { ok: true, msg: `✓ Facteur de dilution ${nbf(Number(d.fiole) / Number(d.pip), Number.isInteger(Number(d.fiole) / Number(d.pip)) ? 0 : 1)} : la fille a bien la concentration voulue.` };
   return { ok: false, msg: cf > d.cf ? 'La solution fille serait trop concentrée : prélevez moins ou diluez dans une fiole plus grande.' : 'La solution fille serait trop diluée : prélevez plus ou prenez une fiole plus petite.' };
 }
