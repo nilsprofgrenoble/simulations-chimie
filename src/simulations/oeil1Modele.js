@@ -2,7 +2,7 @@
 // Œil réduit : lentille mince convergente (cornée + cristallin) de vergence C, rétine (écran) à la distance L derrière elle.
 // Calcul en vergences (dioptries, δ = m⁻¹) et en millimètres : un objet à la distance D (mm, devant l'œil) donne une image nette sur la rétine si
 //   C = 1000 / L + 1000 / D   (relation de conjugaison de la lentille mince, utilisée en interne seulement : jamais demandée à l'élève de 1STL dans cette simulation).
-// Accommodation : C varie de la vergence au repos C0 = 1000 / 17 δ (f′ = 17,0 mm) à C0 + amplitude (4 δ chez un jeune : punctum proximum à 25 cm).
+// Accommodation : C varie de la vergence au repos C0 = 1000 / 17 δ (f′ = 17,0 mm) à C0 + amplitude (4 δ, valeur conventionnelle : punctum proximum à 25 cm).
 // Défauts « axiaux » : l'œil myope est trop long (L > 17 mm), l'œil hypermétrope trop court (L < 17 mm), avec le même cristallin (simplification annoncée).
 // Lentille de contact correctrice : accolée au cristallin, sa vergence s'ajoute (lentilles minces accolées).
 // Image jugée nette si l'écart de vergence est au plus de 0,1 δ (choix de la simulation, plus strict que la profondeur de champ réelle de l’œil, de l’ordre de 0,3 δ).
@@ -82,7 +82,7 @@ export function diagDefiOeil(d) {
   if (!okT) {
     if (d.type === 'myope') return { ok: false, msg: 'Regardez le point le plus éloigné vu net : il n’est pas à l’infini. Quel œil ne voit pas net de loin ?' };
     if (d.type === 'hyper') return { ok: false, msg: 'Cet œil doit accommoder même pour voir à l’infini, et son point le plus proche est loin. Quel œil est trop court ?' };
-    return { ok: false, msg: 'Cet œil voit net de 25 cm à l’infini sans effort au loin : c’est la vision normale.' };
+    return { ok: false, msg: 'Point le plus proche vers 25 cm, vision nette au loin sans effort : y a-t-il vraiment un défaut ?' };
   }
   return { ok: false, msg: d.type === 'normal' ? 'Un œil sans défaut n’a besoin d’aucune lentille.' : d.type === 'myope' ? 'Le type est juste, mais l’œil myope est trop convergent : il faut diminuer la vergence, donc une lentille divergente.' : 'Le type est juste, mais l’œil hypermétrope n’est pas assez convergent : il faut ajouter une lentille convergente.' };
 }

@@ -32,7 +32,7 @@ export const OEIL1_ANA = [
       F('il n’a aucun défaut : il suffit d’accommoder', 'Accommoder rendrait le cristallin encore plus convergent : l’image avancerait encore.'),
     ] } },
   { id: 'oeil1-ana-correction', domaine: DOM, titre: 'Choisir le verre d’un hypermétrope',
-    enonce: 'Un adolescent hypermétrope doit accommoder même pour regarder au loin et ne voit pas net un livre à 25 cm. Un opticien lui propose une lentille de contact.', q: 'Quel type de lentille corrige ce défaut ?', options: [
+    enonce: 'Une personne hypermétrope doit accommoder même pour regarder au loin et ne voit pas net un livre à 25 cm. Un opticien lui propose une lentille de contact.', q: 'Quel type de lentille corrige ce défaut ?', options: [
       F('une lentille divergente', 'Elle rendrait l’ensemble moins convergent : l’image reculerait encore derrière la rétine.'),
       F('aucune : il suffit de plisser les yeux', 'Réduire l’ouverture rend la tache plus petite mais ne ramène pas l’image sur la rétine.'),
       V('une lentille convergente', 'Elle ajoute de la convergence : l’image revient sur la rétine sans effort au loin et à 25 cm avec effort.'),
@@ -72,8 +72,8 @@ export const OEIL1_VAL = [
       F('la distance focale au repos est nulle', 'Une lentille convergente a une distance focale positive : au repos, c’est 1,7 cm.'),
     ] }),
   P({ id: 'oeil1-val-pp-hyper', domaine: DOM, niveau: 2, titre: 'Le point proche d’un hypermétrope', plausible: false,
-    enonce: 'Une fiche de dépistage indique, pour un enfant hypermétrope non corrigé : « voit net à partir de 12 cm ».',
-    reperes: [['Punctum proximum d’un œil jeune sans défaut', 'environ 25 cm'], ['Œil hypermétrope', 'pas assez convergent, accommode même au loin']],
+    enonce: 'Dans le modèle de la simulation (œil sans défaut : punctum proximum à 25 cm), un élève modélise un œil hypermétrope non corrigé et annonce : « il voit net à partir de 12 cm ».',
+    reperes: [['Punctum proximum d’un œil sans défaut (valeur conventionnelle)', 'environ 25 cm'], ['Œil hypermétrope', 'pas assez convergent, accommode même au loin']],
     estimation: { q: 'Où attend-on le point le plus proche vu net par un œil hypermétrope ?', aide: 'L’hypermétrope dépense déjà une partie de son accommodation pour voir loin : il lui en reste moins pour voir de près.', conclusion: 'Le point proche d’un hypermétrope est plus loin que celui d’un œil sans défaut : au-delà de 25 cm. 12 cm n’est pas plausible.', options: [
       V('plus loin que 25 cm', 'Il lui reste moins d’accommodation pour voir de près.'),
       F('plus près que 25 cm', 'C’est plutôt le cas d’un œil myope, trop convergent.'),
