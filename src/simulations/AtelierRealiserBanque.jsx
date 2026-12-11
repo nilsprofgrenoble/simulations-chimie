@@ -2980,11 +2980,11 @@ function genAli1Calcul() {
   const [R1, R2] = tire([[1, 4.7], [1, 10], [2.2, 22], [1, 22], [4.7, 47], [1, 15]]), A = 1 + R2 / R1;
   const vsat = tire([11, 13.5]), alim = vsat === 11 ? 12 : 15, vm = vsat / A;
   const u = tire([0.15, 0.2, 0.25, 0.4, 0.5]), am = 5 / u;
-  const intro = `Un amplificateur non inverseur à ALI est alimenté en ± ${alim}${NB}V ; sa sortie sature à ± ${FM.nbf(vsat, 1)}${NB}V. Il utilise R1 = ${FM.nbf(R1, 1)}${NB}kΩ (entre l’entrée − et la masse) et R2 = ${FM.nbf(R2, 1)}${NB}kΩ (entre la sortie et l’entrée −). Dans une autre chaîne de mesure, un capteur donne au plus ${FM.nbf(u, 2)}${NB}V, numérisés par un CAN de pleine échelle 5${NB}V.`;
+  const intro = `Un amplificateur non inverseur à ALI est alimenté en ± ${alim}${NB}V ; sa sortie sature à ± ${FM.nbf(vsat, 1)}${NB}V. Il utilise R1 = ${FM.nbf(R1, R1 < 10 ? 1 : 0)}${NB}kΩ (entre l’entrée − et la masse) et R2 = ${FM.nbf(R2, R2 < 10 ? 1 : 0)}${NB}kΩ (entre la sortie et l’entrée −). Dans une autre chaîne de mesure, un capteur donne au plus ${FM.nbf(u, 2)}${NB}V, numérisés par un CAN de pleine échelle 5${NB}V.`;
   const q1 = { id: 'l0', type: 'num', q: <>Calculez le <b>rapport d’amplification</b> A du montage.</>, unite: '', vrai: A, tolRel: 0.01, csMin: 2,
     aide: <>A = 1 + <Frac haut={<>R<sub>2</sub></>} bas={<>R<sub>1</sub></>} /> (sans unité).</>,
     pieges: [[R2 / R1, 'Il manque le « 1 + » de la formule.'], [1 + R1 / R2, 'Rapport inversé : c’est R2 divisé par R1.']],
-    expl: <>A = 1 + <Frac haut={<>{FM.nbf(R2, 1)}</>} bas={<>{FM.nbf(R1, 1)}</>} /> = <b>{FM.nbf(A, 2)}</b>.</> };
+    expl: <>A = 1 + <Frac haut={<>{FM.nbf(R2, R2 < 10 ? 1 : 0)}</>} bas={<>{FM.nbf(R1, R1 < 10 ? 1 : 0)}</>} /> = <b>{FM.nbf(A, 2)}</b>.</> };
   const q2 = { id: 'l1', type: 'num', q: <>Quelle <b>amplitude maximale de Ve</b>, en V, ne fait pas saturer le montage ?</>, unite: 'V', vrai: vm, tolRel: 0.02, csMin: 2,
     aide: <>En régime linéaire Vs = A × Ve, et |Vs| reste sous la tension de saturation.</>,
     pieges: [[vsat * A, 'On divise la tension de saturation par A, on ne multiplie pas.'], [alim / A, 'La sortie plafonne à la tension de saturation, un peu sous l’alimentation.']],
