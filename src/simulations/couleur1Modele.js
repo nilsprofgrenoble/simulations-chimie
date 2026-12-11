@@ -76,8 +76,8 @@ export function cssColorant(centre) {
   return css(blanc.map((v, i) => v * 10 ** (-absorbance(LAMBDA[i], centre))));
 }
 // couleur absorbée (nom) selon le centre de la bande
-export function nomAbsorbe(c) { return c < 490 ? 'bleu' : c < 570 ? 'vert' : 'rouge'; }
-export function nomPercuColorant(c) { return c < 490 ? 'jaune' : c < 570 ? 'magenta' : 'cyan'; }
+export function nomAbsorbe(c) { return c < 480 ? 'bleu' : c < 500 ? 'bleu-vert' : c < 560 ? 'vert' : c < 590 ? 'jaune' : 'rouge'; }
+export function nomPercuColorant(c) { return c < 480 ? 'jaune' : c < 500 ? 'orange' : c < 560 ? 'magenta' : c < 590 ? 'violet' : c < 600 ? 'bleu' : 'cyan'; }
 
 // ---------- défi 1 : composantes (R, V, B) d'une couleur ----------
 export const CIBLES = [
@@ -109,5 +109,8 @@ export function tirageDefiObjet(rnd = Math.random) {
 export function diagDefiObjet(d) {
   if (!d.choix) return { ok: false, msg: 'Choisissez une couleur.' };
   if (d.choix === d.rep) return { ok: true, msg: `✓ L’objet reçoit : ${B.listeBandes(d.lumObjet)} ; il diffuse : ${B.listeBandes(B.traverse(d.lumObjet, d.o.v))}. Il paraît ${d.rep}.` };
+  const rien = d.lumObjet.every(x => x < 0.05);
+  if (rien) return { ok: false, msg: 'Le filtre arrête toute la lumière de la lampe : que reçoit l’objet ? Que peut-il alors diffuser ?' };
+  if (d.choix === B.couleurPercue(d.lumObjet, [1, 1, 1])) return { ok: false, msg: `C’est la couleur de la lumière qui arrive sur l’objet${d.f ? ' (après le filtre)' : ''}, pas celle qu’il diffuse : retirez les lumières qu’il absorbe.` };
   return { ok: false, msg: `Faites la liste des lumières qui arrivent sur l’objet${d.f ? ' (après le filtre)' : ''}, puis de celles qu’il diffuse.` };
 }
