@@ -98,6 +98,7 @@ import { OND1_VAL } from './ond1Exos.js';
 import { OEM1_VAL } from './oem1Exos.js';
 import { TIT1_VAL } from './tit1Exos.js';
 import { SPC1_VAL } from './spc1Exos.js';
+import { IDT1_VAL } from './idt1Exos.js';
 import { CLP_VAL } from './chutePlaneExos.js';
 import { NWR_VAL } from './newtonRectExos.js';
 import { MTR_VAL } from './modesTransfertExos.js';
@@ -7111,7 +7112,7 @@ export const PLAUSIBLES = [
   ...ATT_VAL,
   ...NUM_VAL,
   ...POR_VAL,
-  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL, ...CMP_VAL, ...BIE_VAL, ...AJD_VAL, ...ALC_VAL, ...ACI_VAL, ...ETQ_VAL, ...FDS_VAL, ...PROT_VAL, ...DCH_VAL, ...VPROC_VAL, ...EXTRSOLV_VAL, ...DSIMPLE_VAL, ...RECRIST_VAL, ...CCMPUR_VAL, ...FUSION_VAL, ...RDTPUR_VAL, ...CAPT_VAL, ...ETA1_VAL, ...AB1_VAL, ...SOL1_VAL, ...VSP1_VAL, ...ORG1_VAL, ...DIS1_VAL, ...CIN1_VAL, ...MVT1_VAL, ...INT1_VAL, ...OND1_VAL, ...OEM1_VAL, ...TIT1_VAL, ...SPC1_VAL, ...TOR1_VAL, ...RGB_VAL, ...JFI_VAL, ...INS1_VAL, ...CHM_VAL, ...OEIL1_VAL, ...COUL1_VAL, ...LENT1_VAL, ...APP1_VAL, ...NUM1_VAL, ...ALI1_VAL,
+  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL, ...CMP_VAL, ...BIE_VAL, ...AJD_VAL, ...ALC_VAL, ...ACI_VAL, ...ETQ_VAL, ...FDS_VAL, ...PROT_VAL, ...DCH_VAL, ...VPROC_VAL, ...EXTRSOLV_VAL, ...DSIMPLE_VAL, ...RECRIST_VAL, ...CCMPUR_VAL, ...FUSION_VAL, ...RDTPUR_VAL, ...CAPT_VAL, ...ETA1_VAL, ...AB1_VAL, ...SOL1_VAL, ...VSP1_VAL, ...ORG1_VAL, ...DIS1_VAL, ...CIN1_VAL, ...MVT1_VAL, ...INT1_VAL, ...OND1_VAL, ...OEM1_VAL, ...TIT1_VAL, ...SPC1_VAL, ...IDT1_VAL, ...TOR1_VAL, ...RGB_VAL, ...JFI_VAL, ...INS1_VAL, ...CHM_VAL, ...OEIL1_VAL, ...COUL1_VAL, ...LENT1_VAL, ...APP1_VAL, ...NUM1_VAL, ...ALI1_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,

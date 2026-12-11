@@ -2746,6 +2746,27 @@ function genAb1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
+// Sim 413 (1STL SPCL) : masse volumique par pesée, masse d'un volume, écart relatif à la table
+function genIdt1Calcul() {
+  const V = tire([10.0, 20.0, 25.0]), m0 = tire([15.84, 18.27, 21.06]), rho = tire([0.784, 0.789, 0.805, 0.998]), m1 = Math.round((m0 + rho * V) * 100) / 100;
+  const r1 = (m1 - m0) / V, V2 = tire([15.0, 40.0, 75.0]), rho2 = tire([0.779, 0.792, 1.26]), m2 = rho2 * V2;
+  const tab = tire([0.789, 0.805, 0.779]), mes = Math.round(tab * (1 + tire([-0.03, -0.02, 0.015, 0.025])) * 1000) / 1000, ec = Math.abs(mes - tab) / tab * 100;
+  const intro = <>Masse volumique : ρ = <Frac haut="m" bas="V" />, en g/mL.</>;
+  const q1 = { id: 'i0', type: 'num', q: <>Une fiole jaugée de <b>{FM.nbf(V, 1)}{NB}mL</b> pèse {FM.nbf(m0, 2)}{NB}g vide et {FM.nbf(m1, 2)}{NB}g pleine d’un liquide. Quelle est la <b>masse volumique</b> du liquide, en g/mL ?</>, unite: 'g/mL', vrai: r1, tolRel: 0.006, csMin: 3,
+    aide: <>Masse du liquide = fiole pleine − fiole vide, puis ρ = <Frac haut="m" bas="V" />.</>,
+    pieges: [[m1 / V, 'Retirez d’abord la masse de la fiole vide.'], [V / (m1 - m0), 'Fraction renversée.']],
+    expl: <>m = {FM.nbf(m1 - m0, 2)}{NB}g ; ρ = <Frac haut={FM.nbf(m1 - m0, 2)} bas={FM.nbf(V, 1)} /> = <b>{FM.nbf(r1, 3)}{NB}g/mL</b>.</> };
+  const q2 = { id: 'i1', type: 'num', q: <>Quelle est la <b>masse</b> de {FM.nbf(V2, 1)}{NB}mL d’un liquide de masse volumique {FM.nbf(rho2, rho2 > 1 ? 2 : 3)}{NB}g/mL, en g ?</>, unite: 'g', vrai: m2, tolRel: 0.01, csMin: 3,
+    aide: <>m = ρ × V.</>,
+    pieges: [[V2 / rho2, 'On multiplie ρ par V.'], [rho2 / V2, 'On multiplie ρ par V.']],
+    expl: <>m = {FM.nbf(rho2, rho2 > 1 ? 2 : 3)} × {FM.nbf(V2, 1)} = <b>{FM.nbf(m2, 1)}{NB}g</b>.</> };
+  const q3 = { id: 'i2', type: 'num', q: <>On mesure ρ = {FM.nbf(mes, 3)}{NB}g/mL pour un liquide dont la table donne {FM.nbf(tab, 3)}{NB}g/mL. Quel est l’<b>écart relatif</b>, en % ?</>, unite: '%', vrai: ec, tolRel: 0.05, csMin: 1,
+    aide: <>Écart relatif = <Frac haut="écart (sans le signe)" bas="valeur de la table" /> × 100.</>,
+    pieges: [[ec / 100, 'Multipliez par 100 pour l’obtenir en %.'], [Math.abs(mes - tab), 'C’est l’écart en g/mL : divisez par la valeur de la table.']],
+    expl: <>écart = {FM.nbf(Math.abs(mes - tab), 3)}{NB}g/mL ; <Frac haut={FM.nbf(Math.abs(mes - tab), 3)} bas={FM.nbf(tab, 3)} /> × 100 = <b>{FM.nbf(ec, 1)}{NB}%</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['ρ = frac(m|V) : masse du liquide = fiole pleine − fiole vide.', 'm = ρ × V.', 'Écart relatif = frac(écart|valeur de la table) × 100.'] };
+}
 // Sim 412 (1STL SPCL) : absorbance d'après la fraction transmise, concentration par la droite d'étalonnage, échantillon dilué
 function genSpc1Calcul() {
   const tr = tire([0.20, 0.25, 0.40, 0.50, 0.63]), a = tire([0.0215, 0.0480, 0.129]), Ax = tire([0.31, 0.47, 0.58, 0.72]), d = tire([5, 10, 20]), Ad = tire([0.36, 0.44, 0.61]);
@@ -9290,6 +9311,7 @@ const FAMILLES_BRUTES = [
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
   { id: 'ond1-calcul', groupe: 'Formules', titre: 'Célérité, longueur d’onde et écho (première STL)', gen: genOnd1Calcul, domaine: 'Ondes mécaniques, son et audition' },
+  { id: 'idt1-calcul', groupe: 'Formules', titre: 'Masse volumique, masse d’un volume et écart à la table (première STL)', gen: genIdt1Calcul, domaine: 'Identifier une espèce : tests, témoins, propriétés physiques' },
   { id: 'spc1-calcul', groupe: 'Formules', titre: 'Absorbance, droite d’étalonnage et dilution (première STL)', gen: genSpc1Calcul, domaine: 'Spectroscopies UV-visible et IR, dosage par étalonnage' },
   { id: 'tit1-calcul', groupe: 'Formules', titre: 'Titrage : quantité versée, concentration et incertitude de type A (première STL)', gen: genTit1Calcul, domaine: 'Titrage direct : équivalence et courbe pH-métrique' },
   { id: 'oem1-calcul', groupe: 'Formules', titre: 'Longueur d’onde, énergie d’un photon et raie atomique (première STL)', gen: genOem1Calcul, domaine: 'Lumière : ondes électromagnétiques et photons' },

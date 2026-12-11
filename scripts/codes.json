@@ -4146,5 +4146,17 @@
  "77:plausible:spc1-val-a": "VAL1023",
  "77:plausible:spc1-val-gamme": "VAL1024",
  "77:plausible:spc1-val-k": "VAL1025",
- "36:spc1-calcul": "REA362"
+ "36:spc1-calcul": "REA362",
+ "34:idt1-sapp-solvant.0": "SAPP1019",
+ "34:idt1-sapp-solvant.1": "SAPP1020",
+ "34:idt1-sapp-ebullition.0": "SAPP1021",
+ "34:idt1-sapp-ebullition.1": "SAPP1022",
+ "37:prevoir:idt1-ana-soude": "ANA1744",
+ "37:prevoir:idt1-ana-temoin": "ANA1745",
+ "37:prevoir:idt1-ana-palier": "ANA1746",
+ "37:prevoir:idt1-ana-rho": "ANA1747",
+ "77:plausible:idt1-val-absence": "VAL1026",
+ "77:plausible:idt1-val-rho": "VAL1027",
+ "77:plausible:idt1-val-teb": "VAL1028",
+ "36:idt1-calcul": "REA363"
 }
