@@ -60,8 +60,9 @@ function Exploration() {
           <Chips items={[['v (m/s)', nb(M.chute(o, mi, Math.max(0.01, tt)).slice(-1)[0][1], 3), COUL.violet], ['v limite (m/s)', Number.isFinite(vl) ? nb(vl, vl < 1 ? 4 : 1) : 'aucune', '#334155']]} />
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
-          <Choix nom="Objet" valeur={obj} onChange={setObj} options={Object.entries(M.OBJETS).map(([k, x]) => [k, x.nom])} />
-          <Choix nom="Milieu" valeur={mil} onChange={setMil} options={Object.entries(M.MILIEUX).map(([k, x]) => [k, x.nom])} />
+          <Choix nom="Objet" valeur={obj} onChange={v => { setObj(v); if (v === 'balle' && mil === 'huile') setMil('air'); }} options={Object.entries(M.OBJETS).map(([k, x]) => [k, x.nom])} />
+          <Choix nom="Milieu" valeur={mil} onChange={setMil} options={Object.entries(M.MILIEUX).filter(([k]) => !(obj === 'balle' && k === 'huile')).map(([k, x]) => [k, x.nom])} />
+          {obj === 'balle' && <div style={{ fontSize: 13, color: KIT.txt2 }}>La balle en mousse, moins dense que l’huile, y flotterait : ce milieu n’est pas proposé pour elle.</div>}
           <Curseur nom="Date" valeur={tt} onChange={setT} min={0} max={tMaxC} pas={tMaxC / 40} unite={`${NB}s`} decimales={tMaxC < 1 ? 3 : 2} couleur="#ea580c" />
           <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>Les flèches des forces sont à l’échelle du poids. Le frottement grandit avec la vitesse.</div>
         </div></div>}
@@ -119,7 +120,7 @@ export function SimulationInt1() {
         pieges: [[50 / 30, 'ΣF = F − f : le frottement compte.', 0.02], [900, 'On divise par la masse, on ne multiplie pas.', 0.02]],
         expl: 'a = 1,0 m/s², cohérent avec Δv = 2,0 m/s en 2,0 s.', indice: 'a = ΣF divisé par m.' } },
     { id: 'frein', titre: 'Retrouver une force',
-      texte: <>Le client lâche le chariot alors qu’il roule à 2,0{NB}m/s : il s’arrête régulièrement en 4,0{NB}s. Seul le frottement agit horizontalement. La loi de Newton permet de retrouver cette force à partir du mouvement.</>,
+      texte: <>Le client lâche le chariot (m = 30{NB}kg) alors qu’il roule à 2,0{NB}m/s : il s’arrête régulièrement en 4,0{NB}s. Seul le frottement agit horizontalement. La loi de Newton permet de retrouver cette force à partir du mouvement.</>,
       tache: { type: 'num', q: 'Quelle est la valeur du frottement pendant cet arrêt (en N) ?', unite: 'N', vrai: 15, tol: 0.03, cs: 2, carnet: 'f pendant l’arrêt',
         calcul: () => ['a = frac(0 − 2,0|4,0) = −0,50 m/s² (opposée au mouvement)', 'f = m × |a| = 30 × 0,50 = 15 N'],
         pieges: [[60, 'Calculez d’abord l’accélération : Δv divisé par Δt = 0,50 m/s².', 0.03], [0.5, 'C’est l’accélération : multipliez par la masse.', 0.03], [240, 'Divisez Δv par Δt (et non l’inverse).', 0.03]],
@@ -150,11 +151,11 @@ export function SimulationInt1() {
     { id: 'v', titre: 'La vitesse au cours de la chute',
       texte: <>En chute libre, sans vitesse initiale : a = g, donc la vitesse augmente régulièrement : v(t) = g × t (g = 9,8{NB}m/s²).</>,
       tache: { type: 'num', q: 'Quelle est la vitesse de la bille après 1,5 s de chute (en m/s) ?', unite: 'm/s', vrai: 14.7, tol: 0.02, cs: 2, carnet: 'v(1,5 s)',
-        calcul: () => ['v = g × t = 9,8 × 1,5', 'v ≈ 15 m/s'],
+        calcul: () => ['v = g × t = 9,8 × 1,5', 'v ≈ 15 m/s (14,7 m/s avant arrondi)'],
         pieges: [[6.53, 'On multiplie g par t, on ne divise pas.', 0.02], [11.0, 'C’est la distance parcourue, pas la vitesse.', 0.02]],
         expl: 'v ≈ 14,7 m/s (environ 53 km/h).', indice: 'v = g × t.' } },
     { id: 'z', titre: 'La distance parcourue',
-      texte: <>La position est une primitive de la vitesse : z(t) = ½ × g × t² (départ en z = 0, sans vitesse). Vitesse trouvée à 1,5{NB}s : 14,7{NB}m/s.</>,
+      texte: <>La position est une primitive de la vitesse : z(t) = ½ × g × t² (départ en z = 0, sans vitesse). On prend g = 9,8{NB}m/s².</>,
       tache: { type: 'num', q: 'Quelle distance la bille a-t-elle parcourue en 1,5 s (en m) ?', unite: 'm', vrai: 11.025, tol: 0.02, cs: 2, carnet: 'z(1,5 s)',
         calcul: () => ['z = ½ × 9,8 × 1,5²', 'z ≈ 11 m'],
         pieges: [[22.05, 'Le facteur ½ manque.', 0.02], [7.35, 'Le temps est au carré : 1,5² = 2,25.', 0.02], [14.7, 'C’est la vitesse.', 0.02]],
@@ -251,9 +252,9 @@ export function SimulationInt1() {
   function sceneGuide() {
     if (parc === 1) {
       if (idE === 'bilan') return b(<Chariot F={0} f={0} forces={[]} label="Chariot de supermarché immobile sur un sol horizontal." />);
-      if (idE === 'mru') return b(<Chariot F={20} f={20} v={1} forces={['P', 'R', 'F']} echelleH={2.4} label="Chariot poussé vers la droite par une force de 20 N, à vitesse constante ; poids et réaction du sol verticaux." />);
-      if (idE === 'dv' || idE === 'a') return b(<Chariot F={50} f={20} v={1} echelleH={2.4} label="Chariot poussé avec 50 N vers la droite, frottement de 20 N vers la gauche." />);
-      if (idE === 'frein') return b(<><Chariot F={0} f={15} v={1.5} forces={['P', 'R']} label="Chariot lâché qui roule vers la droite et ralentit." /><GrapheV courbes={[{ pts: [[0, 2], [4, 0], [5, 0]], couleur: COUL.vert }]} tMax={5} vMax={2.5} tPas={1} vPas={0.5} label="Vitesse du chariot lâché : de 2,0 m/s à 0 en 4,0 s, en ligne droite décroissante." /></>);
+      if (idE === 'mru') return b(<Chariot F={20} f={20} v={1} forces={['P', 'R', 'F']} echelleH={2.4} valeurP label="Chariot poussé vers la droite par une force de 20 N, à vitesse constante ; poids et réaction du sol verticaux." />);
+      if (idE === 'dv' || idE === 'a') return b(<Chariot F={50} f={20} v={1} echelleH={2.4} valeurP label="Chariot poussé avec 50 N vers la droite, frottement de 20 N vers la gauche." />);
+      if (idE === 'frein') return b(<><Chariot F={0} f={15} v={1.5} forces={['P', 'R', 'f']} echelleH={2.4} valeurP label="Chariot lâché qui roule vers la droite et ralentit : poids et réaction verticaux, frottement vers la gauche." /><GrapheV courbes={[{ pts: [[0, 2], [4, 0], [5, 0]], couleur: COUL.vert }]} tMax={5} vMax={2.5} tPas={1} vPas={0.5} label="Vitesse du chariot lâché : de 2,0 m/s à 0 en 4,0 s, en ligne droite décroissante." /></>);
       if (idE === 'poids' || idE === 'gravit') return b(<Chariot F={0} f={0} forces={['P', 'R']} label="Chariot immobile : poids vers le bas, réaction du sol vers le haut." />);
       return b(<><Chariot F={50} f={20} v={2} echelleH={2.4} /><GrapheV courbes={[{ pts: M.chariot({ tFin: 6 }), couleur: COUL.vert }]} tMax={6} vMax={6} tPas={1} vPas={1} label="Vitesse du chariot poussé : droite croissante." /></>);
     }
@@ -307,7 +308,7 @@ export function SimulationInt1() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Point matériel</strong> et <strong>référentiel terrestre</strong> supposé galiléen (les lois de Newton y sont valables pour des durées courtes).</li>
       <li><strong>Chariot</strong> : frottement constant pendant le mouvement (modèle simple) ; valeurs inventées.</li>
-      <li><strong>Chute dans l’air</strong> : frottement proportionnel au carré de la vitesse ; <strong>dans l’huile</strong> : frottement de Stokes f = 6π η r v (petite bille, mouvement lent), η = 1,0 Pa·s choisi pour l’huile ; g = 9,8 N/kg.</li>
+      <li><strong>Chute dans l’air</strong> : frottement proportionnel au carré de la vitesse ; <strong>dans l’huile</strong> : frottement de Stokes f = 6π η r v (petite bille, mouvement lent), η = 1,0 Pa·s choisi pour l’huile ; g = 9,8 N/kg. Pour la bille d’acier dans l’huile (rapide et dense), le nombre de Reynolds dépasse 1 : la loi de Stokes n’est alors qu’une approximation.</li>
       <li><strong>Énergie</strong> : la force motrice est un modèle : c’est la route qui pousse la roue arrière vers l’avant, et l’énergie vient des muscles du cycliste. Puissance « pour accélérer » calculée sans frottement ; « pour maintenir » : 𝒫 = f × v. Les puissances réelles d’un cycliste sont un peu plus grandes (rendement, roulement).</li>
       <li><strong>Notations</strong> : P désigne le poids, 𝒫 la puissance moyenne.</li>
     </ul>);
