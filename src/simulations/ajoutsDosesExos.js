@@ -99,10 +99,10 @@ export const AJD_VAL = [
       F('environ 1 015 mg/L', 'Ce serait oublier le facteur 100 : 1,015 mg dans 0,100 L donne 10,15 mg/L.'),
       F('environ 101 mg/L', 'La masse de pâte est de 0,70 g, soit 0,70 × 10⁻³ kg.'),
     ] },
-    ver: 'Les conversions sont correctes (g en kg, mL en L) et le résultat, à 1,5 % de l’étiquette, est compatible avec l’incertitude attendue (de l’ordre de 5 %).',
+    ver: 'Les conversions sont correctes (g en kg, mL en L) et le résultat, à 1,5 % de l’étiquette, est compatible avec l’incertitude typique de la méthode (quelques %).',
     q2: 'Pourquoi l’écart de 1,5 % à l’étiquette est-il acceptable ?',
     options: [
-      V('il est plus petit que l’incertitude élargie attendue (de l’ordre de 5 %)', 'Un écart plus petit que l’incertitude ne permet pas de conclure à une différence.'),
+      V('il est plus petit que l’incertitude typique de la méthode (quelques %)', 'Un écart plus petit que l’incertitude ne permet pas de conclure à une différence.'),
       F('parce que la méthode est exacte, donc elle ne peut pas s’écarter de l’étiquette', 'Aucune mesure n’est exacte : on compare l’écart à l’incertitude.'),
       F('parce que 1,5 % est toujours acceptable', 'L’acceptabilité dépend de l’incertitude du dosage, pas d’un pourcentage fixe.'),
     ] }),
