@@ -532,11 +532,11 @@ export function SimulationCPG() {
       texte: <>Deux composés <strong>co-éluent</strong> quand leur résolution est trop faible : leurs pics se confondent. On le voit à R<Ind>s</Ind> &lt; 1,5 dans le tableau, ou à un pic anormalement large.
         <ExempleResolu>Éthanol, acétonitrile, acétone et propan-2-ol, méthode de départ.<br/>
           Colonne apolaire : {ordreTxt(EX_COEL)} ; R<Ind>s</Ind> minimal = {v(rsDe(EX_COEL))}. L’acétonitrile, l’acétone et le propan-2-ol sortent ensemble.<br/>
-          On pourrait ralentir la montée en température : même avec 1 °C/min depuis 30 °C, R<Ind>s</Ind> minimal reste à {v(rsDe(EX_COEL, lent))}. Ces composés ont des <strong>volatilités voisines</strong> : le four ne peut pas les départager.<br/>
+          On pourrait ralentir la montée en température : même avec 1 °C/min depuis 30 °C, R<Ind>s</Ind> minimal reste à {v(rsDe(EX_COEL, lent))}. Ces composés ont, sur cette phase apolaire, des <strong>indices de rétention presque identiques</strong> (I ≈ 490 à 495, alors que leurs températures d’ébullition vont de 56 à 83 °C) : le four ne peut pas les départager.<br/>
           Colonne polaire : {ordreTxt(EX_COEL, { phase: 'polaire' })} ; R<Ind>s</Ind> minimal = {v(rsDe(EX_COEL, { phase: 'polaire' }))}. Les trois sont séparés parce que le PEG ne les retient pas de la même façon.</ExempleResolu>
         Pour séparer deux composés co-élués, il faut changer ce qui les distingue : la <strong>polarité de la colonne</strong>.</>,
-      tache: { type: 'qcm', q: 'Sur colonne apolaire, trois composés de volatilités voisines co-éluent. Que faut-il changer en priorité ?', options: ['la colonne, pour une phase de polarité différente', 'le débit du gaz vecteur', 'le rapport de division de l’injecteur'], bonne: 0,
-        expl: 'La séparation de composés de volatilités voisines dépend de la sélectivité de la phase, pas de la température ni du débit. Les réglages du four servent ensuite à ajuster la durée de l’analyse.', indice: "Des composés de volatilités voisines ne se séparent pas par leur volatilité. Quelle propriété de la colonne faut-il changer ?" } },
+      tache: { type: 'qcm', q: 'Sur colonne apolaire, trois composés de même indice de rétention co-éluent. Que faut-il changer en priorité ?', options: ['la colonne, pour une phase de polarité différente', 'le débit du gaz vecteur', 'le rapport de division de l’injecteur'], bonne: 0,
+        expl: 'La séparation de composés qui ont le même indice de rétention dépend surtout de la sélectivité de la phase, peu de la température, pas du débit. Les réglages du four servent ensuite à ajuster la durée de l’analyse.', indice: "Des composés de volatilités voisines ne se séparent pas par leur volatilité. Quelle propriété de la colonne faut-il changer ?" } },
     { id: 'colonne', titre: 'Choisir la colonne', focus: ['colonne', 'viz', 'resultats'],
       texte: <>À vous, avec un autre mélange difficile : butanone, hexane, acétate d’éthyle et chloroforme, quatre composés de volatilités voisines. {bouton('Mettre ce mélange (colonne apolaire)', () => mettre(VOISINS))} Sur colonne apolaire, deux pics se superposent. Passez sur la colonne <strong>polaire</strong> (PEG) et injectez à nouveau.</>,
       tache: { type: 'action', ok: memeMelange(VOISINS) && p.phase === 'polaire' && nbPics === 4 && rsMin >= SEUIL_RS[1], label: null,
@@ -565,7 +565,7 @@ export function SimulationCPG() {
       </>,
       texte: <>{bouton('Revenir au mélange de 5 composés (méthode de départ)', () => mettre(CINQ))} Le régulateur maintient un <strong>débit constant</strong> en ajustant la pression en tête de colonne : ≈ {Math.round(ref0)} kPa au départ. Changez le débit et regardez la pression, t<Ind>0</Ind> et les temps de rétention.</>,
       tache: { type: 'qcm', q: 'On passe de 1,2 à 2,4 mL/min. Que se passe-t-il ?', options: ['la pression en tête augmente et tous les composés sortent plus tôt', 'la pression diminue et les composés sortent plus tard', 'rien ne change : seule la température compte'], bonne: 0,
-        expl: 'Pour faire passer plus de gaz dans le même tube, il faut plus de pression. Le gaz va plus vite : t₀ et tous les t_R diminuent. Un débit trop élevé élargit un peu les pics ; on garde le débit de la méthode validée.', indice: "Un gaz plus rapide traverse la colonne plus vite, mais rencontre plus de résistance." } },
+        expl: 'Pour faire passer plus de gaz dans le même tube, il faut plus de pression. Le gaz va plus vite : t₀ et tous les t_R diminuent. Jusqu’à un débit optimal (ici vers 3 mL/min), un débit plus grand affine aussi les pics ; au-delà, ils s’élargissent de nouveau. On garde le débit de la méthode validée.', indice: "Un gaz plus rapide traverse la colonne plus vite, mais rencontre plus de résistance." } },
     { id: 'split', titre: 'Split ou splitless ?', focus: ['injecteur', 'viz'],
       texte: <>En mode <strong>split</strong>, la vanne de fuite évacue la plus grande partie de l’échantillon vaporisé : avec un rapport 1:100, environ 1 % seulement entre dans la colonne. Essayez 1:10, puis le mode <strong>splitless</strong>.</>,
       tache: { type: 'qcm', q: 'On passe du rapport de division 1:100 à 1:10. Les aires des pics…', options: ['sont multipliées par environ 9', 'sont divisées par 10', 'ne changent pas'], bonne: 0,
@@ -717,7 +717,7 @@ export function SimulationCPG() {
           {a.res.map((r, i) => { const c = classeRs(r.R); return (
             <div key={i} style={{ background: 'white', borderRadius: 8, padding: '5px 10px', fontSize: 13, border: `1.5px solid ${COUL_RS[c]}` }}>
               <span style={{ color: KIT.txt2 }}>{r.de.nom} / {r.a.nom} : </span>
-              <strong style={{ color: COUL_RS[c] }}>R<Ind>s</Ind> = {r.R > 20 ? '> 20' : v(r.R)} {c === 'ok' ? '✓' : c === 'lim' ? <><Pic n="warn"/></> : '✗'}</strong></div>); })}</div>}
+              <strong style={{ color: COUL_RS[c] }}>R<Ind>s</Ind> {r.R > 20 ? '> 20' : `= ${v(r.R)}`} {c === 'ok' ? '✓' : c === 'lim' ? <><Pic n="warn"/></> : '✗'}</strong></div>); })}</div>}
         <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 6 }}>R<Ind>s</Ind> = 1,18 (t<Ind>R2</Ind> − t<Ind>R1</Ind>) / (W<Ind>½,1</Ind> + W<Ind>½,2</Ind>) : <span style={{ color: COUL_RS.ok }}>✓ ≥ 1,5</span> séparés · <span style={{ color: COUL_RS.lim }}><Pic n="warn"/>1,0 à 1,5</span> partiellement · <span style={{ color: COUL_RS.non }}>✗ &lt; 1,0</span> superposés.</div>
       </Section>
     </div>);
