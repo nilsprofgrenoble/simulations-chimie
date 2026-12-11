@@ -128,14 +128,14 @@ export function diagDefiImage(d) {
   const x = lireNombre(d.rOAp), g = lireNombre(d.rG);
   if (!Number.isFinite(x) || !Number.isFinite(g)) return { ok: false, msg: 'Écrivez deux nombres (virgule acceptée), avec leur signe.' };
   const okX = Math.abs(x - d.OAp) <= TOL_IMAGE * Math.abs(d.OAp), okG = Math.abs(g - d.g) <= TOL_IMAGE * Math.abs(d.g);
-  if (okX && okG) return { ok: true, msg: `✓ OA′ = ${nbf(d.OAp)}${NB}cm et γ = ${nbf(d.g, 2)} : image ${d.OAp > 0 ? 'réelle, renversée' : 'virtuelle, droite'}, ${Math.abs(d.g) > 1 ? 'agrandie' : 'rétrécie'}.` };
-  if (!okX && Math.abs(x + d.OAp) <= TOL_IMAGE * Math.abs(d.OAp)) return { ok: false, msg: 'La valeur de OA′ est bonne mais son signe est faux : une image réelle est après la lentille (OA′ > 0), une image virtuelle avant (OA′ < 0).' };
+  if (okX && okG) return { ok: true, msg: `✓ O̅A̅′ = ${nbf(d.OAp)}${NB}cm et γ = ${nbf(d.g, 2)} : image ${d.OAp > 0 ? 'réelle, renversée' : 'virtuelle, droite'}, ${Math.abs(d.g) > 1 ? 'agrandie' : 'rétrécie'}.` };
+  if (!okX && Math.abs(x + d.OAp) <= TOL_IMAGE * Math.abs(d.OAp)) return { ok: false, msg: 'La valeur de O̅A̅′ est bonne mais son signe est faux : une image réelle est après la lentille (O̅A̅′ > 0), une image virtuelle avant (O̅A̅′ < 0).' };
   const faux = (d.OA * d.f) / (d.OA - d.f);
-  if (!okX && Math.abs(x - faux) <= TOL_IMAGE * Math.abs(faux)) return { ok: false, msg: 'Vous avez écrit frac(1|OA′) + frac(1|OA) = frac(1|f′) : la relation est frac(1|OA′) − frac(1|OA) = frac(1|f′), avec OA négatif.' };
-  if (okX && Math.abs(g + d.g) <= TOL_IMAGE * Math.abs(d.g)) return { ok: false, msg: 'OA′ est juste ; le grandissement a le mauvais signe : γ = frac(OA′|OA), avec OA négatif.' };
-  if (okX && Math.abs(g - 1 / d.g) <= TOL_IMAGE * Math.abs(1 / d.g)) return { ok: false, msg: 'OA′ est juste ; le grandissement est inversé : γ = frac(OA′|OA).' };
-  if (okX) return { ok: false, msg: 'OA′ est juste ; recalculez γ = frac(OA′|OA) avec vos valeurs.' };
-  return { ok: false, msg: 'OA′ est faux : isolez frac(1|OA′) = frac(1|f′) + frac(1|OA), sans oublier que OA est négatif.' };
+  if (!okX && Math.abs(x - faux) <= TOL_IMAGE * Math.abs(faux)) return { ok: false, msg: 'Vous avez écrit frac(1|O̅A̅′) + frac(1|O̅A̅) = frac(1|f′) : la relation est frac(1|O̅A̅′) − frac(1|O̅A̅) = frac(1|f′), avec O̅A̅ négatif.' };
+  if (okX && Math.abs(g + d.g) <= TOL_IMAGE * Math.abs(d.g)) return { ok: false, msg: 'O̅A̅′ est juste ; le grandissement a le mauvais signe : γ = frac(O̅A̅′|O̅A̅), avec O̅A̅ négatif.' };
+  if (okX && Math.abs(g - 1 / d.g) <= TOL_IMAGE * Math.abs(1 / d.g)) return { ok: false, msg: 'O̅A̅′ est juste ; le grandissement est inversé : γ = frac(O̅A̅′|O̅A̅).' };
+  if (okX) return { ok: false, msg: 'O̅A̅′ est juste ; recalculez γ = frac(O̅A̅′|O̅A̅) avec vos valeurs.' };
+  return { ok: false, msg: 'O̅A̅′ est faux : isolez frac(1|O̅A̅′) = frac(1|f′) + frac(1|O̅A̅), sans oublier que O̅A̅ est négatif.' };
 }
 
 export function tirageDefiFocale(rnd = Math.random) {
@@ -149,9 +149,9 @@ export function diagDefiFocale(d) {
   if (Math.abs(x - d.f) <= TOL_FOCALE * d.f) return { ok: true, msg: `✓ Bonne mesure : la focale vaut ${nbf(d.f)}${NB}cm (écart de ${nbf(100 * Math.abs(x - d.f) / d.f, 0)}${NB}%).` };
   const OA = 5 - d.xl, OAp = d.xs - d.xl;               // objet fixe à 5 cm sur le banc
   const net = nette(OA, d.f, OAp);
-  if (!net) return { ok: false, msg: 'L’image n’est pas nette sur l’écran : déplacez l’écran (ou la lentille) jusqu’à une image nette avant de mesurer OA et OA′.' };
+  if (!net) return { ok: false, msg: 'L’image n’est pas nette sur l’écran : déplacez l’écran (ou la lentille) jusqu’à une image nette avant de mesurer O̅A̅ et O̅A̅′.' };
   const fm = focale(OA, OAp);
   if (Math.abs(x - fm) <= TOL_FOCALE * d.f) return { ok: true, msg: `✓ Bonne mesure : la focale vaut ${nbf(d.f)}${NB}cm.` };
-  if (Math.abs(x - Math.abs(OAp)) < 0.5 || Math.abs(x + OA) < 0.5) return { ok: false, msg: 'Une seule distance ne suffit pas (sauf objet à l’infini) : utilisez la relation de conjugaison avec OA et OA′.' };
-  return { ok: false, msg: `Avec vos positions, OA = ${nbf(OA)}${NB}cm et OA′ = ${nbf(OAp)}${NB}cm : calculez f′ = frac(OA × OA′|OA − OA′).` };
+  if (Math.abs(x - Math.abs(OAp)) < 0.5 || Math.abs(x + OA) < 0.5) return { ok: false, msg: 'Une seule distance ne suffit pas (sauf objet à l’infini) : utilisez la relation de conjugaison avec O̅A̅ et O̅A̅′.' };
+  return { ok: false, msg: `Avec vos positions, O̅A̅ = ${nbf(OA)}${NB}cm et O̅A̅′ = ${nbf(OAp)}${NB}cm : calculez f′ = frac(O̅A̅ × O̅A̅′|O̅A̅ − O̅A̅′).` };
 }

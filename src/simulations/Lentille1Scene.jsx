@@ -138,7 +138,7 @@ export function Banc({ vue = [0, 100], xo = 0, xl = 30, xs = 60, f = 10, mode = 
       {/* cotes */}
       {cotes && mode !== 'infini' && <g>
         <line x1={xL} y1={60} x2={X(xo)} y2={60} stroke={K.obj} strokeWidth="1.6" markerEnd="url(#l1fl)" />
-        <Txt x={(xL + X(xo)) / 2} y={54} s={13.5 * kf} c={K.obj}>{`OA = ${M.nbf(OA)} cm`}</Txt>
+        <Txt x={(xL + X(xo)) / 2} y={54} s={13.5 * kf} c={K.obj}>{`O̅A̅ = ${M.nbf(OA)} cm`}</Txt>
       </g>}
       <defs><marker id="l1fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill={K.obj} /></marker></defs>
       {/* poignées */}
@@ -196,8 +196,8 @@ export function CarteRayons() {
 }
 const bar = t => <mi mathvariant="normal" style={{ textDecoration: "overline" }}>{t}</mi>;   // distance algébrique : barre au-dessus
 const FP = <mi mathvariant="normal">f′</mi>;
-export const F_CONJ = <Formule><mfrac><mn>1</mn>{bar('OA′')}</mfrac><mo>−</mo><mfrac><mn>1</mn>{bar('OA')}</mfrac><mo>=</mo><mfrac><mn>1</mn>{FP}</mfrac></Formule>;
-export const F_GAMMA = <Formule><mi>γ</mi><mo>=</mo><mfrac>{bar('A′B′')}{bar('AB')}</mfrac><mo>=</mo><mfrac>{bar('OA′')}{bar('OA')}</mfrac></Formule>;
+export const F_CONJ = <Formule><mfrac><mn>1</mn>{bar('O̅A̅′')}</mfrac><mo>−</mo><mfrac><mn>1</mn>{bar('O̅A̅')}</mfrac><mo>=</mo><mfrac><mn>1</mn>{FP}</mfrac></Formule>;
+export const F_GAMMA = <Formule><mi>γ</mi><mo>=</mo><mfrac>{bar('A̅′B̅′')}{bar('A̅B̅')}</mfrac><mo>=</mo><mfrac>{bar('O̅A̅′')}{bar('O̅A̅')}</mfrac></Formule>;
 export const F_BESSEL = <Formule>{FP}<mo>=</mo><mfrac><mrow><msup><mi>D</mi><mn>2</mn></msup><mo>−</mo><msup><mi>d</mi><mn>2</mn></msup></mrow><mrow><mn>4</mn><mi>D</mi></mrow></mfrac></Formule>;
 export const F_TYPEA = <Formule><mi>u</mi><mo>(</mo>{FP}<mo>)</mo><mo>=</mo><mfrac><msub><mi>s</mi><mi>exp</mi></msub><msqrt><mi>N</mi></msqrt></mfrac></Formule>;
 export function CarteSignes() {
@@ -205,8 +205,8 @@ export function CarteSignes() {
     <line x1="10" y1="70" x2="290" y2="70" stroke={K.axe} strokeWidth="1.5" /><path d="M282,64 L292,70 L282,76" fill="none" stroke={K.axe} strokeWidth="2" />
     <path d="M150,24 Q158,70 150,116 Q142,70 150,24 Z" fill="#bae6fd" stroke={K.lent} strokeWidth="1.6" />
     <line x1="50" y1="70" x2="50" y2="40" stroke={K.obj} strokeWidth="3" /><line x1="240" y1="70" x2="240" y2="96" stroke={K.img} strokeWidth="3" />
-    <text x="100" y="58" fontSize="14" fontWeight="700" fill={K.obj} textAnchor="middle">OA &lt; 0</text>
-    <text x="196" y="58" fontSize="14" fontWeight="700" fill={K.img} textAnchor="middle">OA′ &gt; 0</text>
+    <text x="100" y="58" fontSize="14" fontWeight="700" fill={K.obj} textAnchor="middle">O̅A̅ &lt; 0</text>
+    <text x="196" y="58" fontSize="14" fontWeight="700" fill={K.img} textAnchor="middle">O̅A̅′ &gt; 0</text>
     <text x="150" y="16" fontSize="13" fill={K.gris} textAnchor="middle">sens de la lumière →</text>
   </Carte>;
 }

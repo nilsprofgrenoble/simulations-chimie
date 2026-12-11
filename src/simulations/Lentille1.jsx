@@ -60,7 +60,7 @@ function Exploration() {
         <div><Banc {...p} rayons={ray} virtuel={p.mode === 'oeil'} deplacer={p.mode === 'ecran' ? ['o', 'l', 's'] : ['o', 'l']} onDeplacer={dep} pulse={touche ? null : 'l'} /></div>
         <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
           {vu}
-          <div>{p.mode !== 'infini' && <Puce n="OA" v={`${nb(OA)}${NB}cm`} c="#ea580c" />}{p.mode === 'ecran' && <Puce n="distance lentille-écran" v={`${nb(s)}${NB}cm`} />}</div>
+          <div>{p.mode !== 'infini' && <Puce n="O̅A̅" v={`${nb(OA)}${NB}cm`} c="#ea580c" />}{p.mode === 'ecran' && <Puce n="distance lentille-écran" v={`${nb(s)}${NB}cm`} />}</div>
           <div style={{ fontSize: 14, fontWeight: 700, color: p.mode === 'ecran' ? (d <= M.LAT ? '#15803d' : '#b45309') : KIT.txt2 }}>
             {p.mode === 'ecran' ? (OAp < 0 || OAp >= M.INF ? 'Aucune position de l’écran ne donne d’image nette.' : d <= M.LAT ? '✓ Image nette sur l’écran.' : 'Image floue : déplacez l’écran.')
               : p.mode === 'miroir' ? (M.netteAutocol(-OA, p.f) ? '✓ L’image revient nette dans le plan de l’objet.' : 'L’image qui revient est floue : déplacez la lentille.')
@@ -136,23 +136,23 @@ export function SimulationLentille1() {
       retenirTitre: 'Construire une image : trois rayons', retenir: <><CarteRayons /><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Parallèle à l’axe → ressort par F′ ; par O → non dévié ; par F → ressort parallèle.</li><li>Deux rayons suffisent pour trouver B′.</li></ul></>,
       texte: <>La position de l’image se calcule avec la <strong>relation de conjugaison</strong>. Les distances sont <strong>algébriques</strong> : l’axe est orienté dans le sens de la lumière, à partir de O. L’objet est avant la lentille, donc <Alg>OA</Alg> est négatif.
         <div style={{ margin: '8px 0' }}>{F_CONJ}</div>On a éloigné la lentille : <strong><Alg>OA</Alg> = −40{NB}cm</strong>, f′ = 10{NB}cm. L’écran est caché.</>,
-      tache: { type: 'num', q: 'Calculez la position de l’image OA′ (en cm, avec son signe).', unite: 'cm', vrai: 40 / 3, tol: 0.03, affiche: v => nb(v, 1), cs: 3, carnet: 'OA′ (objet à 40 cm)',
-        calcul: () => ['frac(1|OA′) = frac(1|f′) + frac(1|OA) = frac(1|10) + frac(1|−40) = 0,075 cm⁻¹', 'OA′ = frac(1|0,075) = 13,3 cm (positif : l’image est après la lentille, réelle).'],
-        pieges: [[8, 'Vous avez ajouté 1/OA au lieu de le retrancher : la relation est frac(1|OA′) − frac(1|OA) = frac(1|f′), avec OA = −40 cm.', 0.03], [-40 / 3, 'Le signe est faux : une image réelle se forme après la lentille, OA′ > 0.', 0.03], [0.075, 'C’est frac(1|OA′) : prenez l’inverse pour obtenir OA′.', 0.03]],
-        expl: 'OA′ = 13,3 cm : l’image réelle se forme à 13,3 cm après la lentille.', indice: 'Isolez frac(1|OA′) = frac(1|f′) + frac(1|OA), remplacez avec OA = −40 cm, puis prenez l’inverse.' } },
+      tache: { type: 'num', q: 'Calculez la position de l’image O̅A̅′ (en cm, avec son signe).', unite: 'cm', vrai: 40 / 3, tol: 0.03, affiche: v => nb(v, 1), cs: 3, carnet: 'O̅A̅′ (objet à 40 cm)',
+        calcul: () => ['frac(1|O̅A̅′) = frac(1|f′) + frac(1|O̅A̅) = frac(1|10) + frac(1|−40) = 0,075 cm⁻¹', 'O̅A̅′ = frac(1|0,075) = 13,3 cm (positif : l’image est après la lentille, réelle).'],
+        pieges: [[8, 'Vous avez ajouté 1/O̅A̅ au lieu de le retrancher : la relation est frac(1|O̅A̅′) − frac(1|O̅A̅) = frac(1|f′), avec O̅A̅ = −40 cm.', 0.03], [-40 / 3, 'Le signe est faux : une image réelle se forme après la lentille, O̅A̅′ > 0.', 0.03], [0.075, 'C’est frac(1|O̅A̅′) : prenez l’inverse pour obtenir O̅A̅′.', 0.03]],
+        expl: 'O̅A̅′ = 13,3 cm : l’image réelle se forme à 13,3 cm après la lentille.', indice: 'Isolez frac(1|O̅A̅′) = frac(1|f′) + frac(1|O̅A̅), remplacez avec O̅A̅ = −40 cm, puis prenez l’inverse.' } },
     { id: 'gamma', titre: 'Le grandissement',
       texte: <>Le <strong>grandissement</strong> γ compare l’image à l’objet (sans unité) :
         <div style={{ margin: '8px 0' }}>{F_GAMMA}</div>On vient de trouver <strong><Alg>OA′</Alg> = 13,3{NB}cm</strong> pour <strong><Alg>OA</Alg> = −40{NB}cm</strong>.</>,
       tache: { type: 'num', q: 'Calculez le grandissement γ (sans unité, avec son signe).', unite: '', vrai: -1 / 3, tol: 0.03, affiche: v => nb(v, 2), cs: 2, carnet: 'γ (objet à 40 cm)',
-        calcul: () => ['γ = frac(OA′|OA) = frac(13,3|−40) = −0,33'],
-        pieges: [[1 / 3, 'Le signe compte : OA est négatif, γ est négatif (image renversée).', 0.03], [-3, 'Rapport inversé : γ = OA′ divisé par OA.', 0.03]],
-        expl: 'γ = −0,33 : |γ| < 1, image rétrécie ; γ < 0, image renversée.', indice: 'Divisez OA′ par OA, en gardant les signes.' } },
+        calcul: () => ['γ = frac(O̅A̅′|O̅A̅) = frac(13,3|−40) = −0,33'],
+        pieges: [[1 / 3, 'Le signe compte : O̅A̅ est négatif, γ est négatif (image renversée).', 0.03], [-3, 'Rapport inversé : γ = O̅A̅′ divisé par O̅A̅.', 0.03]],
+        expl: 'γ = −0,33 : |γ| < 1, image rétrécie ; γ < 0, image renversée.', indice: 'Divisez O̅A̅′ par O̅A̅, en gardant les signes.' } },
     { id: 'taille', titre: 'La taille de l’image',
       texte: <>L’objet mesure <strong><Alg>AB</Alg> = 2,0{NB}cm</strong> (vers le haut). Le grandissement vaut <strong>γ = −0,33</strong>.</>,
-      tache: { type: 'num', q: 'Calculez A′B′ (en cm, avec son signe).', unite: 'cm', vrai: -2 / 3, tol: 0.04, affiche: v => nb(v, 2), cs: 2, carnet: 'A′B′ (objet à 40 cm)',
-        calcul: () => ['A′B′ = γ × AB = −0,33 × 2,0 = −0,67 cm', 'Le signe moins indique une image renversée.'],
-        pieges: [[2 / 3, 'Le signe indique le sens de l’image : ici elle est renversée, A′B′ < 0.', 0.04], [-6, 'Il faut multiplier AB par γ, pas diviser.', 0.04]],
-        expl: 'A′B′ = −0,67 cm : image renversée, trois fois plus petite que l’objet.', indice: 'A′B′ = γ × AB.' } },
+      tache: { type: 'num', q: 'Calculez A̅′B̅′ (en cm, avec son signe).', unite: 'cm', vrai: -2 / 3, tol: 0.04, affiche: v => nb(v, 2), cs: 2, carnet: 'A̅′B̅′ (objet à 40 cm)',
+        calcul: () => ['A̅′B̅′ = γ × A̅B̅ = −0,33 × 2,0 = −0,67 cm', 'Le signe moins indique une image renversée.'],
+        pieges: [[2 / 3, 'Le signe indique le sens de l’image : ici elle est renversée, A̅′B̅′ < 0.', 0.04], [-6, 'Il faut multiplier A̅B̅ par γ, pas diviser.', 0.04]],
+        expl: 'A̅′B̅′ = −0,67 cm : image renversée, trois fois plus petite que l’objet.', indice: 'A̅′B̅′ = γ × A̅B̅.' } },
     { id: 'projecteur', titre: 'Une image agrandie : le projecteur',
       retenirTitre: 'Conjugaison et grandissement', retenir: <><CarteSignes />{F_CONJ}{F_GAMMA}<ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Distances algébriques, comptées depuis O dans le sens de la lumière.</li><li>|γ| &gt; 1 : agrandie ; γ &lt; 0 : renversée.</li></ul></>,
       texte: <>Un projecteur donne une image <strong>agrandie</strong> sur un écran. Déplacez la <strong>lentille</strong> et l’<strong>écran</strong> pour obtenir une image nette <strong>plus grande que l’objet</strong>.</>,
@@ -160,7 +160,7 @@ export function SimulationLentille1() {
     { id: 'condition', titre: 'La condition pour projeter',
       texte: <>Essayez plusieurs positions de la lentille. Les foyers F et F′ sont marqués sur l’axe.</>,
       tache: { type: 'qcm', q: 'Où doit être l’objet pour qu’on obtienne une image sur un écran ?', ordreFixe: true, bonne: 3,
-        options: ['Entre le foyer objet F et la lentille', 'N’importe où devant la lentille', 'Exactement au foyer objet F', 'Avant le foyer objet F (|OA| > f′)'],
+        options: ['Entre le foyer objet F et la lentille', 'N’importe où devant la lentille', 'Exactement au foyer objet F', 'Avant le foyer objet F (|O̅A̅| > f′)'],
         expl: 'L’objet doit être plus loin de la lentille que le foyer F. Au foyer, les rayons ressortent parallèles (image à l’infini) ; entre F et la lentille, ils divergent : pas d’image sur un écran.',
         indice: 'Placez la lentille à moins de 10 cm de l’objet : trouvez-vous encore une image nette ?' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1',
@@ -246,16 +246,16 @@ export function SimulationLentille1() {
         indice: 'Regardez où se croisent les pointillés, et dans quel sens pointe la flèche B′.' } },
     { id: 'calcV', titre: 'La relation de conjugaison marche encore',
       texte: <>La lentille est à <strong>5{NB}cm</strong> de l’objet : <strong><Alg>OA</Alg> = −5{NB}cm</strong>, f′ = 10{NB}cm.<div style={{ margin: '8px 0' }}>{F_CONJ}</div></>,
-      tache: { type: 'num', q: 'Calculez OA′ (en cm, avec son signe).', unite: 'cm', vrai: -10, tol: 0.03, affiche: v => nb(v, 1), cs: 2, carnet: 'OA′ (loupe)',
-        calcul: () => ['frac(1|OA′) = frac(1|f′) + frac(1|OA) = frac(1|10) + frac(1|−5) = −0,10 cm⁻¹', 'OA′ = −10 cm : négatif, l’image est avant la lentille (virtuelle).'],
-        pieges: [[10, 'Le signe compte : OA′ négatif signifie que l’image est du côté de l’objet (virtuelle).', 0.03], [10 / 3, 'Vous avez ajouté 1/OA au lieu de le retrancher.', 0.03]],
-        expl: 'OA′ = −10 cm : l’image virtuelle est à 10 cm avant la lentille.', indice: 'Même calcul qu’au parcours 1 : frac(1|OA′) = frac(1|f′) + frac(1|OA).' } },
+      tache: { type: 'num', q: 'Calculez O̅A̅′ (en cm, avec son signe).', unite: 'cm', vrai: -10, tol: 0.03, affiche: v => nb(v, 1), cs: 2, carnet: 'O̅A̅′ (loupe)',
+        calcul: () => ['frac(1|O̅A̅′) = frac(1|f′) + frac(1|O̅A̅) = frac(1|10) + frac(1|−5) = −0,10 cm⁻¹', 'O̅A̅′ = −10 cm : négatif, l’image est avant la lentille (virtuelle).'],
+        pieges: [[10, 'Le signe compte : O̅A̅′ négatif signifie que l’image est du côté de l’objet (virtuelle).', 0.03], [10 / 3, 'Vous avez ajouté 1/O̅A̅ au lieu de le retrancher.', 0.03]],
+        expl: 'O̅A̅′ = −10 cm : l’image virtuelle est à 10 cm avant la lentille.', indice: 'Même calcul qu’au parcours 1 : frac(1|O̅A̅′) = frac(1|f′) + frac(1|O̅A̅).' } },
     { id: 'gammaV', titre: 'Le grandissement de la loupe',
       texte: <>On a trouvé <strong><Alg>OA′</Alg> = −10{NB}cm</strong> pour <strong><Alg>OA</Alg> = −5{NB}cm</strong>.</>,
       tache: { type: 'num', q: 'Calculez le grandissement γ.', unite: '', vrai: 2, tol: 0.03, affiche: v => nb(v, 1), cs: 2, carnet: 'γ (loupe)',
-        calcul: () => ['γ = frac(OA′|OA) = frac(−10|−5) = 2'],
-        pieges: [[-2, 'Deux nombres négatifs : leur quotient est positif (image droite).', 0.03], [0.5, 'Rapport inversé : γ = OA′ divisé par OA.', 0.03]],
-        expl: 'γ = 2 : image droite (γ > 0), deux fois plus grande (|γ| > 1).', indice: 'γ = OA′ divisé par OA, avec les signes.' } },
+        calcul: () => ['γ = frac(O̅A̅′|O̅A̅) = frac(−10|−5) = 2'],
+        pieges: [[-2, 'Deux nombres négatifs : leur quotient est positif (image droite).', 0.03], [0.5, 'Rapport inversé : γ = O̅A̅′ divisé par O̅A̅.', 0.03]],
+        expl: 'γ = 2 : image droite (γ > 0), deux fois plus grande (|γ| > 1).', indice: 'γ = O̅A̅′ divisé par O̅A̅, avec les signes.' } },
     { id: 'loupe', titre: 'L’effet loupe',
       texte: <>Déplacez l’objet et la lentille, en regardant ce que voit l’œil.</>,
       tache: { type: 'qcm', q: 'Où doit être l’objet pour que la lentille serve de loupe ?', ordreFixe: true, bonne: 2,
@@ -263,7 +263,7 @@ export function SimulationLentille1() {
         expl: 'Entre F et la lentille, l’image est virtuelle, droite et agrandie : c’est l’effet loupe. Au-delà de F, on obtient une image réelle, renversée.',
         indice: 'Comparez la distance objet-lentille à f′ = 10 cm quand l’œil voit une image droite.' } },
     { id: 'bilan3', titre: 'Le bilan du parcours 3',
-      retenirTitre: 'Image virtuelle : la loupe', retenir: <><CarteLoupe /><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Objet entre F et la lentille : image virtuelle, droite, agrandie (OA′ &lt; 0).</li><li>Elle se voit à l’œil mais ne se projette pas sur un écran.</li></ul></>,
+      retenirTitre: 'Image virtuelle : la loupe', retenir: <><CarteLoupe /><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Objet entre F et la lentille : image virtuelle, droite, agrandie (O̅A̅′ &lt; 0).</li><li>Elle se voit à l’œil mais ne se projette pas sur un écran.</li></ul></>,
       texte: <>Vous savez expliquer pourquoi l’image donnée par une loupe n’est pas réelle, la calculer avec la relation de conjugaison, et dire où placer l’objet pour un effet loupe. En exploration, essayez l’écran, le miroir et l’œil avec différentes lentilles ; en défi, calculez une image et mesurez une focale inconnue.</> },
   ];
   const ETAPES = [ETAPES1, ETAPES2, ETAPES3][parc - 1];
@@ -320,12 +320,12 @@ export function SimulationLentille1() {
       <div style={lbl}>Une lentille convergente de distance focale <strong>f′ = {nb(defi.f)}{NB}cm</strong> donne l’image d’un objet placé à <strong>{nb(-defi.OA)}{NB}cm</strong> devant elle. Calculez <Alg>OA′</Alg> (en cm) et le grandissement γ, avec leurs signes, à 3{NB}% près.</div>
       {champ(defi.rOAp, x => maj({ rOAp: x }), <>Position de l’image <Alg>OA′</Alg></>, 'cm')}
       {champ(defi.rG, x => maj({ rG: x }), 'Grandissement γ', '')}
-      <IndiceDefi>Écrivez d’abord <Alg>OA</Alg> avec son signe (négatif). Puis frac(1|OA′) = frac(1|f′) + frac(1|OA), et γ = frac(OA′|OA).</IndiceDefi>
+      <IndiceDefi>Écrivez d’abord <Alg>OA</Alg> avec son signe (négatif). Puis frac(1|O̅A̅′) = frac(1|f′) + frac(1|O̅A̅), et γ = frac(O̅A̅′|O̅A̅).</IndiceDefi>
     </> : <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />Défi : mesurer la distance focale d’une lentille inconnue</div>
       <div style={lbl}>Déplacez la lentille et l’écran sur le banc pour obtenir une image nette, lisez les positions, puis calculez f′ (à 8{NB}% près). Positions : objet {nb(5)}{NB}cm, lentille <strong>{nb(defi.xl)}{NB}cm</strong>, écran <strong>{nb(defi.xs)}{NB}cm</strong>.</div>
       {champ(defi.rep, x => maj({ rep: x }), 'Distance focale f′', 'cm')}
-      <IndiceDefi>Avec une image nette : <Alg>OA</Alg> = position de l’objet − position de la lentille, <Alg>OA′</Alg> = position de l’écran − position de la lentille. Puis f′ = OA × OA′ divisé par (OA − OA′), tiré de la relation de conjugaison.</IndiceDefi>
+      <IndiceDefi>Avec une image nette : <Alg>OA</Alg> = position de l’objet − position de la lentille, <Alg>OA′</Alg> = position de l’écran − position de la lentille. Puis f′ = O̅A̅ × O̅A̅′ divisé par (O̅A̅ − O̅A̅′), tiré de la relation de conjugaison.</IndiceDefi>
     </>}
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
@@ -334,7 +334,7 @@ export function SimulationLentille1() {
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.dq.msg : `✗ ${defi.dq.msg}`}</div>}
     {defi.verifie && !defi.ok && defi.corr && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
-      {defi.genre === 'image' ? <>OA = {nb(defi.OA)} cm ; {`frac(1|OA′) = frac(1|${nb(defi.f)}) + frac(1|${nb(defi.OA)})`} ; <strong>OA′ = {nb(defi.OAp)}{NB}cm</strong> ; <strong>γ = {nb(defi.g, 2)}</strong>.</>
+      {defi.genre === 'image' ? <>O̅A̅ = {nb(defi.OA)} cm ; {`frac(1|O̅A̅′) = frac(1|${nb(defi.f)}) + frac(1|${nb(defi.OA)})`} ; <strong>O̅A̅′ = {nb(defi.OAp)}{NB}cm</strong> ; <strong>γ = {nb(defi.g, 2)}</strong>.</>
         : <>La lentille cachée a une focale de <strong>{nb(defi.f)}{NB}cm</strong>. Avec la lentille à {nb(defi.xl)} cm, l’image nette serait à {nb(defi.xl + M.conj(5 - defi.xl, defi.f))} cm sur le banc.</>}
     </div>}
   </div>);
