@@ -109,7 +109,7 @@ export function Gamme({ s, concs, inconnue = null, ok = null, label }) {
   const n = concs.length + (inconnue != null ? 1 : 0), pas = 440 / n;
   return (
     <svg viewBox="0 -44 480 314" style={stl(480)} role="img" aria-label={label || `Gamme étalon de ${concs.length} solutions de ${s.nom}, de plus en plus colorées.`}>
-      {concs.map((c, i) => <Fiole key={i} x={20 + pas * (i + 0.5)} y={30} w={Math.min(62, pas * 0.75)} V={null} rempl={c > 0 ? 1 : 0} couleur={S.couleurSolution(s, c)} titre={`F${i + 1}`} sous={c > 0 ? ec(c * 1e4, 2) : '?'} />)}
+      {concs.map((c, i) => <Fiole key={i} x={20 + pas * (i + 0.5)} y={30} w={Math.min(62, pas * 0.75)} V={null} rempl={c > 0 ? 1 : 0} couleur={S.couleurSolution(s, c)} titre={`S${i + 1}`} sous={c > 0 ? ec(c * 1e4, 3) : '?'} />)}
       {inconnue != null && <Fiole x={20 + pas * (concs.length + 0.5)} y={30} w={Math.min(62, pas * 0.75)} V={null} couleur={S.couleurSolution(s, inconnue)} titre="X" sous="?" />}
       <T x={240} y={262} s={12.5} c={COUL.txt2} w={600}>concentrations en 10⁻⁴ mol/L</T>
       {ok && ok.map((v, i) => v != null && <T key={i} x={20 + pas * (i + 0.5)} y={18} s={15} c={v ? COUL.vert : '#b91c1c'}>{v ? '✓' : '✗'}</T>)}
@@ -121,7 +121,7 @@ export function CarteIsotopes() {
   return (
     <svg viewBox="0 0 300 206" style={cs} role="img" aria-label="Notation A Z X : A nombre de nucléons, Z nombre de protons, A − Z neutrons. Des isotopes ont le même Z et des A différents. Masse molaire d’un élément : moyenne des isotopes pondérée par leur abondance.">
       <Symbole x={100} y={50} A="A" Z="Z" X="X" s={40} />
-      <T x={130} y={34} s={13.5} a="start" c={COUL.n}>A nucléons</T><T x={130} y={56} s={13.5} a="start" c={COUL.p}>Z protons</T><T x={130} y={78} s={13.5} a="start" c={COUL.txt2}>A − Z neutrons</T>
+      <T x={142} y={34} s={13.5} a="start" c={COUL.n}>A nucléons</T><T x={142} y={56} s={13.5} a="start" c={COUL.p}>Z protons</T><T x={142} y={78} s={13.5} a="start" c={COUL.txt2}>A − Z neutrons</T>
       <rect x="6" y="94" width="288" height="44" rx="10" fill="#f1f5f9" stroke="#64748b" strokeWidth="1.5" />
       <T x={150} y={113} s={14}>isotopes : même Z, A différents</T><T x={150} y={131} s={13} c={COUL.txt2} w={600}>(même élément, neutrons différents)</T>
       <rect x="6" y="146" width="288" height="54" rx="10" fill="#f0fdf4" stroke="#15803d" strokeWidth="1.5" />
@@ -156,11 +156,11 @@ export function CarteDilution() {
   return (
     <svg viewBox="0 0 300 214" style={cs} role="img" aria-label="Dilution : la quantité de soluté prélevée dans la mère se retrouve dans la fille. c mère × V mère = c fille × V fille. Facteur de dilution F = c mère sur c fille = V fille sur V mère. Pipette jaugée pour prélever, fiole jaugée pour compléter.">
       <T x={150} y={26} s={14.5}>la quantité de soluté se conserve</T>
-      <T x={150} y={54} s={17}>c<tspan fontSize="12">m</tspan> × V<tspan fontSize="12">m</tspan> = c<tspan fontSize="12">f</tspan> × V<tspan fontSize="12">f</tspan></T>
+      <T x={150} y={54} s={17}>c<tspan fontSize="12" dy="4">mère</tspan><tspan dy="-4"> × V</tspan><tspan fontSize="12" dy="4">mère</tspan><tspan dy="-4"> = c</tspan><tspan fontSize="12" dy="4">fille</tspan><tspan dy="-4"> × V</tspan><tspan fontSize="12" dy="4">fille</tspan></T>
       <rect x="6" y="70" width="288" height="56" rx="10" fill="#fff7ed" stroke={COUL.orange} strokeWidth="1.5" />
-      <FormuleSvg x={150} y={104} s={16} parts={['F = ', { h: 'cm', b: 'cf' }, ' = ', { h: 'Vf', b: 'Vm' }]} />
+      <FormuleSvg x={150} y={104} s={16} parts={['F = ', { h: 'c mère', b: 'c fille' }, ' = ', { h: 'V fille', b: 'V mère' }]} />
       <rect x="6" y="134" width="288" height="72" rx="10" fill="#f0fdf4" stroke="#15803d" strokeWidth="1.5" />
-      <T x={150} y={158} s={14} c="#15803d">prélever : pipette jaugée</T><T x={150} y={180} s={14} c="#15803d">compléter : fiole jaugée</T><T x={150} y={199} s={12.5} c={COUL.txt2} w={600}>m : mère, f : fille</T>
+      <T x={150} y={158} s={14} c="#15803d">prélever : pipette jaugée</T><T x={150} y={180} s={14} c="#15803d">compléter : fiole jaugée</T>
     </svg>);
 }
 export function CarteGamme() {

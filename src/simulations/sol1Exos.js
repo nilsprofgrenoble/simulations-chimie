@@ -77,7 +77,7 @@ export const SOL1_VAL = [
     ] }),
   P({ id: 'sol1-val-dilution', domaine: DOM, niveau: 1, titre: 'Diluer vingt fois', plausible: true,
     enonce: 'Pour diluer 20 fois une solution, un technicien prélève 5,00 mL à la pipette jaugée et complète à 100,0 mL dans une fiole jaugée.',
-    reperes: [['Facteur de dilution', 'F = frac(V_f|V_m)']],
+    reperes: [['Facteur de dilution', 'F = frac(V_fille|V_mère)']],
     estimation: { q: 'Quel est le facteur de dilution de ce protocole ?', aide: 'Divisez le volume de la fiole par le volume prélevé.', options: [
       V('un facteur 20', '100,0 sur 5,00 = 20.'),
       F('un facteur 5', 'C’est le volume prélevé, pas le facteur.'),
@@ -86,7 +86,7 @@ export const SOL1_VAL = [
     ver: 'F = 100,0 divisé par 5,00 = 20 : le protocole dilue bien 20 fois, avec la verrerie de précision qui convient.',
     q2: 'Sur quoi repose la conclusion ?',
     options: [
-      V('F = frac(V_f|V_m) = 20', 'La quantité de soluté prélevée se retrouve dans un volume 20 fois plus grand.'),
+      V('F = frac(V_fille|V_mère) = 20', 'La quantité de soluté prélevée se retrouve dans un volume 20 fois plus grand.'),
       F('il faut toujours une fiole de 100 mL pour diluer', 'Toute fiole convient si le rapport des volumes vaut F.'),
       F('5,00 mL est le plus petit volume possible', 'Le choix du volume vient du facteur de dilution voulu, pas d’une limite.'),
     ] }),

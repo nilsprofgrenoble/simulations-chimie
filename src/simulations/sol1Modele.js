@@ -1,6 +1,6 @@
 // Modèle de la simulation 420 « Préparer une solution : masse molaire, quantité de matière, concentration » (première STL, PCM, Constitution de la matière).
 // Masses molaires atomiques usuelles (g/mol, une décimale) ; masse molaire d'un isotope prise égale à son nombre de masse A en g/mol (approximation annoncée).
-// Concentration en quantité de matière c = n / V ; dilution : la quantité de soluté prélevée se retrouve dans la fille (c_m × V_m = c_f × V_f).
+// Concentration en quantité de matière c = n / V ; dilution : la quantité de soluté prélevée se retrouve dans la fille (c_mère × V_mère = c_fille × V_fille).
 export const NB = ' ';
 export const nbf = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',').replace('-', '−') : '—');
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
