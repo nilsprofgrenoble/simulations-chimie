@@ -3018,24 +3018,25 @@ function genApp1Calcul() {
   return { intro, questions: [q1, q2, q3], retenir: ['Mise au point : frac(1|OA′) − frac(1|OA) = frac(1|f′).', 'Angle de champ : tan(frac(α|2)) = frac(ℓ|2 f′).', 'Exposition : frac(t|N²) constant.'] };
 }
 // Sim 414 (1STL) : lentille mince : position de l'image (conjugaison), grandissement, distance focale par la méthode de Bessel
+const BarAlg = ({ children }) => <span style={{ textDecoration: 'overline', textDecorationThickness: '1.5px' }}>{children}</span>;
 function genLent1Calcul() {
   const f = tire([5, 8, 10, 12, 15, 20]), k = tire([1.5, 2, 2.5, 3, 4]), OA = -k * f, OAp = (OA * f) / (OA + f), g = OAp / OA;
   const D = tire([60, 70, 80, 90]), fB = tire([8, 10, 12, 15].filter(x => D >= 4.5 * x)), d = Math.round(Math.sqrt(D * D - 4 * D * fB) * 10) / 10, fBes = (D * D - d * d) / (4 * D);
-  const intro = `Une lentille mince convergente de distance focale f′ = ${FM.nbf(f, 0)}${NB}cm donne l’image d’un objet placé à ${FM.nbf(-OA, 1)}${NB}cm devant elle (O̅A̅ = −${FM.nbf(-OA, 1)}${NB}cm). Pour une autre lentille, la méthode de Bessel donne, avec un objet et un écran séparés de D = ${D}${NB}cm, un déplacement d = ${FM.nbf(d, 1)}${NB}cm entre les deux positions nettes.`;
-  const q1 = { id: 'l0', type: 'num', q: <>Calculez la position de l’image <b>O̅A̅′</b>, en cm (avec son signe).</>, unite: 'cm', vrai: OAp, tolRel: 0.02, csMin: 2,
-    aide: <><Frac haut={<>1</>} bas={<>O̅A̅′</>} /> = <Frac haut={<>1</>} bas={<>f′</>} /> + <Frac haut={<>1</>} bas={<>O̅A̅</>} />, avec O̅A̅ négatif.</>,
-    pieges: [[-OAp, 'Le signe est faux : une image réelle se forme après la lentille (O̅A̅′ > 0).'], [(OA * f) / (OA - f), 'La relation est frac(1|O̅A̅′) − frac(1|O̅A̅) = frac(1|f′) : on retranche frac(1|O̅A̅).']],
-    expl: <>O̅A̅′ = <b>{FM.nbf(OAp, 1)}{NB}cm</b> : image réelle, après la lentille.</> };
+  const intro = `Une lentille mince convergente de distance focale f′ = ${FM.nbf(f, 0)}${NB}cm donne l’image d’un objet placé à ${FM.nbf(-OA, 1)}${NB}cm devant elle (bar(OA) = −${FM.nbf(-OA, 1)}${NB}cm). Pour une autre lentille, la méthode de Bessel donne, avec un objet et un écran séparés de D = ${D}${NB}cm, un déplacement d = ${FM.nbf(d, 1)}${NB}cm entre les deux positions nettes.`;
+  const q1 = { id: 'l0', type: 'num', q: <>Calculez la position de l’image <b><BarAlg>OA′</BarAlg></b>, en cm (avec son signe).</>, unite: 'cm', vrai: OAp, tolRel: 0.02, csMin: 2,
+    aide: <><Frac haut={<>1</>} bas={<><BarAlg>OA′</BarAlg></>} /> = <Frac haut={<>1</>} bas={<>f′</>} /> + <Frac haut={<>1</>} bas={<><BarAlg>OA</BarAlg></>} />, avec <BarAlg>OA</BarAlg> négatif.</>,
+    pieges: [[-OAp, 'Le signe est faux : une image réelle se forme après la lentille (bar(OA′) > 0).'], [(OA * f) / (OA - f), 'La relation est frac(1|bar(OA′)) − frac(1|bar(OA)) = frac(1|f′) : on retranche frac(1|bar(OA)).']],
+    expl: <><BarAlg>OA′</BarAlg> = <b>{FM.nbf(OAp, 1)}{NB}cm</b> : image réelle, après la lentille.</> };
   const q2 = { id: 'l1', type: 'num', q: <>Calculez le <b>grandissement γ</b> (sans unité, avec son signe).</>, unite: '', vrai: g, tolRel: 0.02, csMin: 2,
-    aide: <>γ = <Frac haut={<>O̅A̅′</>} bas={<>O̅A̅</>} />.</>,
-    pieges: [[-g, 'Le signe compte : image réelle, donc renversée (γ < 0).'], [1 / g, 'Rapport inversé : γ = O̅A̅′ divisé par O̅A̅.']],
+    aide: <>γ = <Frac haut={<><BarAlg>OA′</BarAlg></>} bas={<><BarAlg>OA</BarAlg></>} />.</>,
+    pieges: [[-g, 'Le signe compte : image réelle, donc renversée (γ < 0).'], [1 / g, 'Rapport inversé : γ = bar(OA′) divisé par bar(OA).']],
     expl: <>γ = <Frac haut={<>{FM.nbf(OAp, 1)}</>} bas={<>{FM.nbf(OA, 1)}</>} /> = <b>{FM.nbf(g, 2)}</b>.</> };
   const q3 = { id: 'l2', type: 'num', q: <>Calculez la distance focale de l’autre lentille par la <b>méthode de Bessel</b>, en cm.</>, unite: 'cm', vrai: fBes, tolRel: 0.02, csMin: 2,
     aide: <>f′ = <Frac haut={<>D² − d²</>} bas={<>4 D</>} />.</>,
     pieges: [[(D - d) ** 2 / (4 * D), 'Calculez D² et d² séparément : (D − d)² n’est pas D² − d².'], [(D * D - d * d) / D, 'Le dénominateur est 4 × D.']],
     expl: <>f′ = <Frac haut={<>{D}² − {FM.nbf(d, 1)}²</>} bas={<>4 × {D}</>} /> = <b>{FM.nbf(fBes, 1)}{NB}cm</b>.</> };
   filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3], retenir: ['frac(1|O̅A̅′) − frac(1|O̅A̅) = frac(1|f′), distances algébriques.', 'γ = frac(O̅A̅′|O̅A̅).', 'Bessel : f′ = frac(D² − d²|4 D).'] };
+  return { intro, questions: [q1, q2, q3], retenir: ['frac(1|bar(OA′)) − frac(1|bar(OA)) = frac(1|f′), distances algébriques.', 'γ = frac(bar(OA′)|bar(OA)).', 'Bessel : f′ = frac(D² − d²|4 D).'] };
 }
 // Sim 417 (1STL) : couleurs d'un écran : composante d'un logiciel (0 à 255) d'après un pourcentage, pourcentage d'après une composante, nombre de sous-pixels
 function genCoul1Calcul() {
