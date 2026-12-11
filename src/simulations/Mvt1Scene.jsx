@@ -49,7 +49,7 @@ export function Piste({ m, pts = null, t = null, xMax = 48, vec = false, marque 
 
 /** Graphe générique y(t) : courbe, points, sécante, tangente, curseur. */
 export function Graphe({ fn = null, pts = null, pts2 = null, tMax = 11, yMax = 50, yNom = 'x (m)', yPas = 10, tPas = 1, secante = null, tangente = null, curseur = null, label, escalier = false }) {
-  const W = 480, x0 = 60, x1 = 462, y0 = 22, y1 = 214, X = t => x0 + t / tMax * (x1 - x0), Y = v => y1 - v / yMax * (y1 - y0);
+  const W = 480, x0 = 60, x1 = 462, y0 = 36, y1 = 214, X = t => x0 + t / tMax * (x1 - x0), Y = v => y1 - v / yMax * (y1 - y0);
   const cl = v => Math.min(Math.max(v, -yMax * 0.02), yMax * 1.04);
   const courbe = fn ? Array.from({ length: 221 }, (_, i) => { const t = i / 220 * tMax; return `${X(t).toFixed(1)},${Y(cl(fn(t))).toFixed(1)}`; }).join(' ') : '';
   return (
