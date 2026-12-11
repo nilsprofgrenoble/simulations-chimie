@@ -3,47 +3,77 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <link rel="icon" href="favicon.png">
 <title>Mesures Arduino en direct · Paillasse virtuelle</title>
+<meta name="description" content="Brancher une carte Arduino sur la Paillasse virtuelle : programme à téléverser, mesures en direct en tableau et en graphique, montage animé, sans installer de logiciel ni créer de compte.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Paillasse virtuelle">
+<meta property="og:title" content="Une vraie chaîne de mesure branchée sur la Paillasse virtuelle">
+<meta property="og:description" content="Carte Arduino, capteur, relais : les mesures arrivent en direct dans le navigateur, en tableau et en graphique. Sans logiciel, sans compte. Démonstration sans carte.">
+<meta property="og:image" content="https://paillasse-virtuelle.fr/og-arduino-direct.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --bleu: #1d5c8c; --bleu-clair: #e8f1f8; --fond: #f4f6f9; --bord: #d5dde6; --texte: #1c2430; --doux: #5b6675; --vert: #1f7a35; --rouge: #b3261e; }
+  :root { --bleu: #1d5c8c; --bleu-f: #174b73; --bleu-clair: #e8f1f8; --orange: #f5a623; --fond: #f4f6f9; --bord: #d5dde6; --texte: #1c2430; --doux: #5b6675; --vert: #1f7a35; --rouge: #b3261e; --violet: #5f3dc4; --ombre: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; color: var(--texte); background: var(--fond); font-size: 17px; }
-  header { background: #fff; border-bottom: 4px solid #f5a623; padding: 6px 20px; }
-  header .barre { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texte); background: var(--fond); font-size: 16px; line-height: 1.45; }
+  header { background: #fff; border-bottom: 4px solid var(--orange); padding: 6px 20px; }
+  header .barre { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
   header .logo img { height: 44px; display: block; }
   header .sep { width: 2px; align-self: stretch; background: #e3e8ee; }
-  header h1 { font-size: 1.35rem; margin: 0; color: var(--bleu); }
-  header p { margin: 2px 0 0; color: var(--doux); font-size: .9rem; }
-  @media (max-width: 600px) { header .logo img { height: 38px; } header .sep { display: none; } header .barre { flex-wrap: wrap; gap: 6px 14px; } }
-  main { max-width: 1280px; margin: 0 auto; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
-  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 16px 18px; }
-  .carte h2 { font-size: 1.05rem; margin: 0 0 10px; }
-  button { font: inherit; border-radius: 10px; border: 2px solid var(--bleu); background: #fff; color: var(--bleu); cursor: pointer; padding: 10px 16px; font-weight: 600; }
+  header h1 { font-size: 1.3rem; margin: 0; color: var(--bleu); letter-spacing: -.01em; }
+  header p { margin: 1px 0 0; color: var(--doux); font-size: .9rem; }
+  header .droite { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  header .badge { font-size: .78rem; font-weight: 700; color: var(--bleu); background: var(--bleu-clair); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+  @media (max-width: 700px) { header .logo img { height: 36px; } header .sep, header .droite { display: none; } header .barre { flex-wrap: wrap; gap: 4px 12px; } header h1 { font-size: 1.15rem; } }
+  main { max-width: 1320px; margin: 0 auto; padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 16px; box-shadow: var(--ombre); }
+  .carte h2 { font-size: 1rem; margin: 0 0 8px; }
+  .num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--bleu); color: #fff; font-size: .8rem; margin-right: 8px; vertical-align: 1px; }
+  button { font: inherit; border-radius: 10px; border: 2px solid var(--bleu); background: #fff; color: var(--bleu); cursor: pointer; padding: 9px 15px; font-weight: 650; transition: background .12s, box-shadow .12s; }
   button:hover:not(:disabled) { background: var(--bleu-clair); }
   button:disabled { opacity: .4; cursor: default; }
   button.plein { background: var(--bleu); color: #fff; }
-  button.plein:hover:not(:disabled) { background: #174b73; }
+  button.plein:hover:not(:disabled) { background: var(--bleu-f); }
   button.danger { border-color: var(--rouge); color: var(--rouge); }
   button.danger:hover:not(:disabled) { background: #fde8e6; }
+  button.discret { border-color: transparent; background: transparent; padding: 6px 10px; }
+  button.discret:hover:not(:disabled) { background: var(--bleu-clair); }
+  button.demo { border-color: var(--orange); color: #9a5b00; }
+  button.demo:hover:not(:disabled) { background: #fff4dc; }
+  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+  .petit { color: var(--doux); font-size: .88rem; }
 
-  /* disposition : graphique à gauche, tableau et boutons à droite (écran large) */
-  #zoneMesures { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 1100px) { #zoneMesures { grid-template-columns: minmax(0, 1fr) 370px; align-items: start; } }
-  .colG, .colD { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  #carteValeurs h2, #messages h2 { margin-bottom: 4px; font-size: .9rem; color: var(--doux); }
-  #carteValeurs { padding: 10px 14px; }
+  /* étapes */
+  #etapesBar { display: flex; gap: 6px; flex-wrap: wrap; }
+  #etapesBar button { flex: 1 1 150px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--bord); background: #fff; color: var(--doux); padding: 7px 12px; border-radius: 12px; font-weight: 600; text-align: left; box-shadow: var(--ombre); }
+  #etapesBar .rond { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #c9d1da; font-size: .85rem; font-weight: 700; }
+  #etapesBar .txt small { display: block; font-weight: 500; font-size: .78rem; color: var(--doux); }
+  #etapesBar button.encours { border-color: var(--bleu); color: var(--texte); background: #fff; box-shadow: 0 0 0 3px var(--bleu-clair); }
+  #etapesBar button.encours .rond { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+  #etapesBar button.fait .rond { background: #2ea44f; border-color: #2ea44f; color: #fff; }
+  #etapesBar button.fait { color: var(--texte); }
+  @media (max-width: 700px) { #etapesBar button { flex-basis: 45%; } #etapesBar .txt small { display: none; } }
+
+  .alerte { background: #fff4dc; border: 1px solid #e8c56b; border-radius: 14px; padding: 14px 16px; }
+  .alerte .boutons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  #seance { border-left: 6px solid var(--orange); }
 
   /* programme Arduino */
-  details.prog { background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 10px 18px; }
-  details.prog > summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+  details.carte > summary { cursor: pointer; font-weight: 700; font-size: 1rem; list-style: none; display: flex; align-items: center; gap: 4px; }
+  details.carte > summary::-webkit-details-marker { display: none; }
+  details.carte > summary::after { content: '▾'; margin-left: auto; color: var(--doux); transition: transform .15s; }
+  details.carte:not([open]) > summary::after { transform: rotate(-90deg); }
   #progOnglets { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 6px; }
   #progOnglets button { padding: 6px 14px; }
   #progOnglets button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
   #progConsigne { margin: 6px 0; font-size: .95rem; }
   #progConsigne .jaune { background: #fff3bf; border-radius: 4px; padding: 1px 6px; font-weight: 700; }
-  #code { position: relative; background: #f6f8fa; border: 1px solid var(--bord); border-radius: 8px; font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .84rem; max-height: 270px; overflow: auto; padding: 4px 0; }
+  #code { position: relative; background: #f6f8fa; border: 1px solid var(--bord); border-radius: 10px; font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .84rem; max-height: 270px; overflow: auto; padding: 4px 0; }
   #code .l { display: flex; white-space: pre; line-height: 1.5; }
   #code .f { flex: none; width: 1.4em; text-align: center; color: #e67700; font-weight: 700; user-select: none; }
   #code .n { flex: none; width: 2.4em; text-align: right; padding-right: 12px; color: #8a94a1; user-select: none; }
@@ -53,97 +83,107 @@
   #progActions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
   #progActions button { padding: 8px 14px; }
 
-  /* tableau des mesures */
-  #tabCarte { padding: 10px 12px; }
-  #tabCarte h2 { margin-bottom: 2px; }
-  #tabWrap { overflow: auto; max-height: clamp(200px, calc(100vh - 470px), 420px); border: 1px solid var(--bord); border-radius: 8px; margin-top: 6px; }
-  #tab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .9rem; }
-  #tab th { position: sticky; top: 0; background: #e8f1f8; text-align: right; padding: 5px 6px; font-weight: 600; font-size: .78rem; border-bottom: 1px solid var(--bord); }
-  #tab td { text-align: right; padding: 3px 6px; border-bottom: 1px solid #eef1f5; }
-  #tab th.note, #tab td.note { text-align: left; }
-  #tab td.note { font-weight: 600; color: #5f3dc4; min-width: 84px; max-width: 130px; white-space: normal; overflow-wrap: anywhere; }
-  #tab td.note button { border: 0; padding: 0 4px; margin-left: 4px; font-size: .85rem; color: var(--doux); background: transparent; }
-  #tab tr.avecNote td { background: #f3eefe; }
-  details.aideCarte { margin-top: 6px; font-size: .95rem; }
-  details.aideCarte > summary { cursor: pointer; font-weight: 600; color: var(--doux); }
-  details.aideCarte ul { margin: 6px 0 0; }
-  #zoneMesures { scroll-margin-top: 8px; }
-
-  /* boutons de sortie */
-  #actions h2 { margin-bottom: 8px; }
-  .grilleAct { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .grilleAct button { padding: 8px 8px; font-size: .92rem; }
-  .grilleAct .large { grid-column: 1 / -1; }
-  #actions .note { display: block; margin-top: 8px; }
-  #sousGraphe { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-  #sousGraphe button { padding: 6px 12px; font-size: .92rem; }
-
-  /* impression : seulement le titre et le graphique */
-  #titreImpression, #imgImpression { display: none; }
-  @media print {
-    body { background: #fff; font-size: 12pt; }
-    header, #carteProg, #carteBranchement, #commandes, #messages, #carteValeurs, .colD, details, #toast, #nonPris, #sousGraphe, #choixEssai, #zoneBranchement { display: none !important; }
-    main { padding: 0; max-width: none; }
-    #zoneMesures { display: block; }
-    .carte { border: 0; padding: 0; }
-    #titreImpression { display: block; font-weight: 700; font-size: 14pt; margin-bottom: 6px; }
-    #titreImpression .nom { font-weight: 400; font-size: 12pt; margin-top: 14px; }
-    #graphe { display: none !important; }
-    #imgImpression { display: block; width: 100%; height: auto; }
-  }
-
-  button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
-
   /* branchement */
-  #zoneBranchement { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
-  #connecter { font-size: 1.2rem; padding: 16px 28px; min-width: 260px; }
-  #connecter.connecte { background: #fff; color: var(--rouge); border-color: var(--rouge); font-size: 1rem; padding: 10px 18px; min-width: 0; }
-  #etapes { margin: 0; padding-left: 22px; color: var(--doux); line-height: 1.6; font-size: .95rem; }
-  #etat { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  #zoneBranchement { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+  .colBoutons { display: flex; flex-direction: column; gap: 8px; min-width: 250px; }
+  #connecter { font-size: 1.15rem; padding: 14px 24px; }
+  #connecter.connecte { background: #fff; color: var(--rouge); border-color: var(--rouge); font-size: 1rem; padding: 10px 18px; }
+  #etapes { margin: 6px 0 0; padding-left: 22px; color: var(--doux); line-height: 1.6; font-size: .95rem; }
+  #etat { display: flex; align-items: center; gap: 10px; font-weight: 650; }
   #etat .voyant { width: 14px; height: 14px; border-radius: 50%; background: #9aa3ad; flex: none; }
-  #etat.ok .voyant { background: #2ea44f; box-shadow: 0 0 0 4px #d9f2df; }
+  #etat.ok .voyant { background: #2ea44f; box-shadow: 0 0 0 4px #d9f2df; animation: battre 1.6s ease-in-out infinite; }
   #etat.attente .voyant { background: #f0a500; }
   #etat.erreur { color: var(--rouge); }
   #etat.erreur .voyant { background: var(--rouge); }
-
-  /* commandes */
+  @keyframes battre { 50% { box-shadow: 0 0 0 7px #d9f2df; } }
+  details.aideCarte { margin-top: 6px; font-size: .95rem; }
+  details.aideCarte > summary { cursor: pointer; font-weight: 600; color: var(--doux); }
+  details.aideCarte ul { margin: 6px 0 0; }
   #commandes .boutons { display: flex; gap: 10px; flex-wrap: wrap; }
-  #commandes button { padding: 12px 18px; }
+  #commandes button { padding: 11px 17px; }
 
-  /* dernières valeurs */
-  #valeurs { display: flex; gap: 12px; flex-wrap: wrap; }
-  .tuile { flex: 1 1 105px; background: var(--bleu-clair); border-radius: 12px; padding: 6px 12px; border-left: 6px solid var(--bleu); }
-  .tuile .nom { font-size: .9rem; color: var(--doux); }
-  .tuile .val { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .tuile.oui .val { color: var(--vert); }
-  .tuile.non .val { color: var(--doux); }
+  /* bandeau démonstration */
+  #bandeauDemo { background: linear-gradient(90deg, #fff4dc, #fffaf0); border: 1px solid #e8c56b; border-radius: 14px; padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #bandeauDemo strong { color: #8a5a00; }
+  #bandeauDemo details { flex: 1 1 100%; font-size: .88rem; color: var(--doux); }
+  #bandeauDemo details summary { cursor: pointer; font-weight: 600; }
+  #bandeauDemo .droite { margin-left: auto; display: flex; gap: 8px; }
+
+  /* zone de mesure */
+  #zoneMesures { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); scroll-margin-top: 8px; }
+  @media (min-width: 1100px) { #zoneMesures { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; } }
+  .colG, .colD { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  #carteMontage { padding: 8px 14px 6px; }
+  #carteMontage > summary { font-size: .95rem; }
+  #carteMontage .direct { font-size: .75rem; font-weight: 700; color: #fff; background: #2ea44f; border-radius: 999px; padding: 1px 8px; margin-left: 8px; }
+  #carteMontage .direct.demo { background: var(--orange); }
+  #montage svg { width: 100%; height: auto; display: block; max-height: 230px; }
+  #messages { border-left: 6px solid #f0a500; padding: 10px 16px; }
+  #messages h2 { margin-bottom: 2px; font-size: .85rem; color: var(--doux); }
+  #messages .ligne { font-size: 1.05rem; }
 
   /* graphique */
-  #puces { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
-  #puces .titre { color: var(--doux); font-size: .9rem; margin-right: 4px; }
-  .puce { border-radius: 999px; padding: 6px 14px; font-size: .95rem; border-width: 2px; display: inline-flex; align-items: center; gap: 8px; }
-  .puce .rond { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; }
+  #barreGraphe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
+  #puces { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  #puces .titre { color: var(--doux); font-size: .85rem; margin-right: 2px; }
+  .puce { border-radius: 999px; padding: 4px 12px; font-size: .88rem; border-width: 2px; display: inline-flex; align-items: center; gap: 7px; }
+  .puce .rond { width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; }
   .puce[aria-pressed="true"] .rond { background: currentColor; }
   .puce[aria-pressed="false"] { color: #8a94a1 !important; border-color: #c9d1da !important; }
-  #graphe { width: 100%; height: 400px; display: block; }
-  @media (min-width: 1100px) { #graphe { height: clamp(300px, calc(100vh - 270px), 560px); } }
-  #choixEssai { display: none; align-items: center; gap: 8px; margin-left: auto; font-size: .95rem; }
-  #choixEssai.visible { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; }
-  #choixEssai button { padding: 4px 10px; font-size: .9rem; }
-  #graphe { touch-action: pan-y; cursor: crosshair; }
-  .puce .bande { width: 16px; height: 12px; border-radius: 3px; background: currentColor; opacity: .25; }
+  .puce .bande { width: 16px; height: 11px; border-radius: 3px; background: currentColor; opacity: .25; }
   .puce[aria-pressed="false"] .bande { opacity: .1; }
+  #choixEssai { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; font-size: .9rem; }
+  #choixEssai select { width: auto; }
+  #choixEssai button { padding: 3px 9px; font-size: .85rem; }
+  #graphe { width: 100%; height: 380px; display: block; touch-action: pan-y; cursor: crosshair; border-radius: 8px; }
+  #outils { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .segment { display: inline-flex; border: 2px solid var(--bleu); border-radius: 10px; overflow: hidden; }
+  .segment button { border: 0; border-radius: 0; padding: 6px 12px; font-size: .9rem; }
+  .segment button + button { border-left: 2px solid var(--bleu); }
+  .segment button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
+  #outils .aideOutil { flex: 1 1 200px; }
+  #note { margin-left: auto; padding: 6px 12px; font-size: .9rem; border-color: var(--violet); color: var(--violet); }
+  #note:hover:not(:disabled) { background: #f3f0ff; }
+  #formNote { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 10px; border-radius: 10px; background: #f3f0ff; border: 1px solid #d0bfff; }
+  #formNote[hidden] { display: none; }
+  #formNote input { flex: 1 1 220px; padding: 8px 10px; font: inherit; border: 1px solid #b197fc; border-radius: 8px; }
+  #formNote .chips { display: flex; gap: 6px; flex-wrap: wrap; flex-basis: 100%; }
+  #formNote .chips button { padding: 3px 10px; font-size: .85rem; border-width: 1px; border-color: #b197fc; color: var(--violet); border-radius: 999px; }
+  #formNote .qui { font-weight: 650; color: var(--violet); font-size: .9rem; }
 
-  #messages { border-left: 6px solid #f0a500; }
-  #messages .ligne { font-size: 1.1rem; }
-  #messages .ligne + .ligne { margin-top: 4px; }
+  /* dernière mesure */
+  #carteValeurs { padding: 10px 12px; }
+  #carteValeurs h2 { margin-bottom: 6px; font-size: .85rem; color: var(--doux); }
+  #valeurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .tuile { background: var(--bleu-clair); border-radius: 10px; padding: 5px 10px; border-left: 5px solid var(--bleu); min-height: 56px; }
+  .tuile .nom { font-size: .76rem; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tuile .val { font-size: 1.35rem; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .tuile.oui { background: #fff1e6; } .tuile.oui .val { color: #c2410c; }
+  .tuile.non .val { color: var(--doux); }
 
-  #actions .note { color: var(--doux); font-size: .9rem; }
-  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c2430; color: #fff; padding: 12px 20px; border-radius: 10px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; }
-  #toast.visible { opacity: 1; }
+  /* tableau */
+  #tabCarte { padding: 10px 12px; }
+  #tabCarte h2 { margin-bottom: 2px; }
+  #tabWrap { overflow: auto; max-height: 320px; border: 1px solid var(--bord); border-radius: 10px; margin-top: 6px; }
+  #tab { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .88rem; }
+  #tab th { position: sticky; top: 0; background: #e8f1f8; text-align: right; padding: 5px 6px; font-weight: 650; font-size: .76rem; border-bottom: 1px solid var(--bord); }
+  #tab td { text-align: right; padding: 3px 6px; border-bottom: 1px solid #eef1f5; }
+  #tab tr:nth-child(even) td { background: #fafbfd; }
+  #tab th.note, #tab td.note { text-align: left; }
+  #tab td.note { font-weight: 650; color: var(--violet); min-width: 84px; max-width: 130px; overflow-wrap: anywhere; }
+  #tab td.note button { border: 0; padding: 0 4px; margin-left: 4px; font-size: .85rem; color: var(--doux); background: transparent; }
+  #tab tr.avecNote td { background: #f3f0ff; }
 
-  .alerte { background: #fff4dc; border: 1px solid #e8c56b; border-radius: 12px; padding: 14px 16px; }
-  details.reglages { background: #fff; border: 1px dashed var(--bord); border-radius: 12px; padding: 10px 16px; font-size: .95rem; }
+  /* sorties */
+  #actions { padding: 12px; }
+  #actions h2 { margin-bottom: 8px; }
+  .grilleAct { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .grilleAct button { padding: 7px 8px; font-size: .88rem; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .grilleAct .large { grid-column: 1 / -1; }
+  .grilleAct svg { width: 16px; height: 16px; flex: none; }
+  #actions .note { display: block; margin-top: 8px; }
+
+  details.reglages { background: #fff; border: 1px dashed var(--bord); border-radius: 14px; padding: 10px 16px; font-size: .95rem; }
   details.reglages > summary { cursor: pointer; font-weight: 600; color: var(--doux); }
   .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 20px; margin-top: 12px; }
   label { display: block; font-size: .9rem; margin: 0 0 4px; color: var(--doux); }
@@ -154,28 +194,61 @@
   #brut { height: 160px; overflow-y: auto; font-family: ui-monospace, Consolas, monospace; font-size: .8rem; background: #f3f5f8; border-radius: 8px; padding: 6px 8px; white-space: pre; }
   #brut .texte { color: #1d5c8c; font-weight: 600; }
   #brut .envoi { color: #8a5a00; }
-  .petit { color: var(--doux); font-size: .88rem; }
-  pre { background: #1c2430; color: #d8e3ee; padding: 10px; border-radius: 8px; font-size: .8rem; overflow-x: auto; }
   code { font-size: .9em; }
+  footer { max-width: 1320px; margin: 4px auto 24px; padding: 0 16px; color: var(--doux); font-size: .85rem; display: flex; gap: 6px 18px; flex-wrap: wrap; }
+  footer a { color: var(--bleu); }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1c2430; color: #fff; padding: 12px 20px; border-radius: 10px; font-weight: 600; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; max-width: 90vw; }
+  #toast.visible { opacity: 1; }
+
+  /* impression : titre, nom, graphique */
+  #titreImpression, #imgImpression { display: none; }
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    header, footer, #etapesBar, #seance, #carteProg, #carteBranchement, #commandes, #messages, #bandeauDemo, #carteMontage, .colD, details, #toast, #nonPris, #outils, #formNote, #choixEssai { display: none !important; }
+    main { padding: 0; max-width: none; }
+    #zoneMesures { display: block; }
+    .carte { border: 0; padding: 0; box-shadow: none; }
+    #titreImpression { display: block; font-weight: 700; font-size: 14pt; margin-bottom: 6px; }
+    #titreImpression .nom { font-weight: 400; font-size: 12pt; margin-top: 14px; }
+    #graphe { display: none !important; }
+    #imgImpression { display: block; width: 100%; height: auto; }
+  }
 </style>
+<script src="experiences/catalogue.js"></script>
+<script src="experiences/montages.js"></script>
 </head>
 <body>
 <header><div class="barre">
   <a class="logo" href="/" title="Retour à la Paillasse virtuelle"><img src="logo.png" alt="Paillasse virtuelle"></a>
   <span class="sep"></span>
-  <div><h1 id="titrePage">Mesures Arduino en direct</h1><p>Tracer en direct les mesures d'une carte Arduino</p></div>
+  <div><h1 id="titrePage">Mesures Arduino en direct</h1><p id="sousTitre">Tracer en direct les mesures d'une carte Arduino</p></div>
+  <div class="droite"><span class="badge" id="niveau" hidden></span><a class="badge" href="experiences.html" style="text-decoration:none">Expériences connectées</a></div>
 </div></header>
 
 <main>
   <div id="titreImpression"><span id="titreImpressionTexte"></span><div class="nom">Nom(s) : ______________________________ &nbsp; Classe : ____________</div></div>
+
+  <nav id="etapesBar" aria-label="Les étapes"></nav>
+
   <div id="nonPris" class="alerte" hidden>
-    <strong>Cette page ne marche pas avec ce navigateur.</strong>
-    Ouvrez-la avec <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> sur un ordinateur.
+    <strong>Cette page pilote une carte Arduino branchée en USB.</strong>
+    Ouvrez-la sur un <strong>ordinateur</strong> avec <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong>.
+    <span id="nonPrisDemo" hidden>En attendant, regardez la démonstration : elle marche partout.</span>
+    <div class="boutons" id="nonPrisBoutons" hidden><button class="plein" data-demo>Voir la démonstration</button></div>
   </div>
 
-  <!-- 0. Programme Arduino (seulement si le lien de la page en indique : paramètre « programmes ») -->
-  <details class="prog" id="carteProg" hidden open>
-    <summary>1 · Le programme Arduino</summary>
+  <section id="seance" class="alerte" hidden>
+    <strong>Des mesures d’une séance précédente sont enregistrées sur cet ordinateur</strong> <span id="seanceInfo"></span>.
+    <div class="boutons">
+      <button class="plein" id="seanceNouvelle">Commencer une nouvelle séance</button>
+      <button id="seanceReprendre">Reprendre ces mesures</button>
+    </div>
+    <div class="petit" style="margin-top:6px">Une nouvelle séance met les anciennes mesures de côté : le professeur peut les récupérer (Réglages du professeur).</div>
+  </section>
+
+  <!-- Programme Arduino (fiche du TP ou paramètre « programmes ») -->
+  <details class="carte" id="carteProg" hidden open>
+    <summary><span class="num">1</span>Le programme Arduino</summary>
     <div id="progOnglets"></div>
     <div id="progConsigne" class="petit"></div>
     <div id="code" role="region" aria-label="Programme Arduino" tabindex="0"></div>
@@ -186,12 +259,16 @@
     </div>
   </details>
 
-  <!-- 1. Brancher -->
+  <!-- Brancher -->
   <section class="carte" id="carteBranchement">
+    <h2><span class="num" id="numBrancher">2</span>Brancher la carte</h2>
     <div id="zoneBranchement">
-      <button id="connecter" class="plein">Brancher la carte</button>
+      <div class="colBoutons">
+        <button id="connecter" class="plein">Brancher la carte</button>
+        <button id="boutonDemo" class="demo" data-demo hidden>Essayer sans carte (démonstration)</button>
+      </div>
       <div style="flex:1; min-width:260px">
-        <div id="etat"><span class="voyant"></span><span id="etatTexte">Carte non branchée</span></div>
+        <div id="etat" aria-live="polite"><span class="voyant"></span><span id="etatTexte">Carte non branchée</span></div>
         <ol id="etapes">
           <li>Branchez la carte Arduino sur l'ordinateur avec le câble USB.</li>
           <li>Cliquez sur « Brancher la carte ».</li>
@@ -200,75 +277,88 @@
         <details class="aideCarte" id="aide">
           <summary>Ça ne marche pas ? Aide</summary>
           <ul class="petit">
-          <li><strong>Fermez le moniteur série et le traceur série du logiciel Arduino</strong> : un seul programme à la fois peut lire la carte.</li>
-          <li>Rien ne s'affiche : le programme est-il bien téléversé (message « Téléversement terminé » dans le logiciel Arduino) ? Cliquez sur « Libérer la carte », téléversez, puis « Reprendre la carte ».</li>
-          <li>La vitesse doit être celle de <code>Serial.begin(…)</code> (9600 dans nos programmes) ; une vitesse fausse donne des caractères bizarres.</li>
-          <li>Dans la liste du navigateur, la carte s'appelle souvent « USB-SERIAL CH340 » ou « Arduino Uno (COM3) ».</li>
-          <li>La carte redémarre chaque fois qu'on la branche sur cette page : les mesures repartent de zéro, celles d'avant sont gardées dans un nouvel essai.</li>
+            <li><strong>Fermez le moniteur série et le traceur série du logiciel Arduino</strong> : un seul programme à la fois peut lire la carte.</li>
+            <li>Rien ne s'affiche : le programme est-il bien téléversé (message « Téléversement terminé » dans le logiciel Arduino) ? Cliquez sur « Libérer la carte », téléversez, puis « Reprendre la carte ».</li>
+            <li>La vitesse doit être celle de <code>Serial.begin(…)</code> (9600 dans nos programmes) ; une vitesse fausse donne des caractères bizarres.</li>
+            <li>La carte n'apparaît pas dans la liste : essayez un autre câble USB (certains ne font que charger) ; sur certains ordinateurs, les cartes compatibles demandent un pilote (« CH340 ») installé par l'informatique du lycée.</li>
+            <li>La carte redémarre chaque fois qu'on la branche sur cette page : les mesures repartent de zéro, celles d'avant sont gardées dans un autre essai.</li>
           </ul>
         </details>
       </div>
     </div>
   </section>
 
-  <!-- 2. Commandes (uniquement si le professeur les a prévues) -->
+  <!-- Commandes (si le professeur les a prévues) -->
   <section class="carte" id="commandes" hidden>
     <h2>Que doit faire la carte ?</h2>
     <div class="boutons" id="boutonsCommande"></div>
   </section>
 
+  <div id="bandeauDemo" hidden>
+    <span>🎬 <strong>Démonstration</strong> : mesures <strong>simulées</strong> par un modèle, pas une vraie carte.</span>
+    <span class="droite"><button id="demoRelancer" class="demo">Recommencer</button><button id="demoQuitter">Quitter la démonstration</button></span>
+    <details><summary>Hypothèses du modèle</summary><div id="demoHyp"></div></details>
+  </div>
+
   <div id="zoneMesures">
     <div class="colG">
-      <!-- 3. Dernière mesure -->
-      <section class="carte" id="carteValeurs" hidden>
-        <h2>Dernière mesure</h2>
-        <div id="valeurs"></div>
-      </section>
-
-      <!-- 4. Messages de la carte -->
       <section class="carte" id="messages" hidden aria-live="polite">
         <h2>La carte dit :</h2>
         <div id="message"></div>
       </section>
 
-      <!-- 5. Graphique -->
-      <section class="carte">
-        <div id="puces"></div>
+      <details class="carte" id="carteMontage" hidden open>
+        <summary>Le montage<span class="direct" id="montageDirect" hidden>en direct</span></summary>
+        <div id="montage"></div>
+      </details>
+
+      <section class="carte" id="carteGraphe">
+        <div id="barreGraphe"><div id="puces"></div></div>
         <canvas id="graphe" aria-label="Graphique des mesures"></canvas>
         <img id="imgImpression" alt="Graphique des mesures">
-        <div id="sousGraphe">
-          <button id="note" disabled title="Marque sur le graphique le moment où vous faites quelque chose (ex. : ouvrir la porte)">Noter un événement</button>
-          <span class="petit">Ex. : « porte ouverte ». Le trait apparaît sur le graphique, à l'instant du clic.</span>
+        <div id="outils">
+          <span class="segment" role="group" aria-label="Lire le graphique">
+            <button id="outilLire" aria-pressed="true">Lire une valeur</button><button id="outilEcart" aria-pressed="false">Mesurer un écart</button>
+          </span>
+          <span class="petit aideOutil" id="aideOutil">Passez la souris sur la courbe pour lire les valeurs.</span>
+          <button id="note" disabled title="Marque sur le graphique l'instant où vous faites quelque chose">✎ Noter un événement</button>
+        </div>
+        <div id="formNote" hidden>
+          <span class="qui" id="noteQuand"></span>
+          <input id="noteTexte" type="text" maxlength="40" placeholder="Que faites-vous ? (ex. : porte ouverte)" aria-label="Événement à noter">
+          <button class="plein" id="noteOk">Noter</button><button class="discret" id="noteAnnuler">Annuler</button>
+          <div class="chips" id="noteChips"></div>
         </div>
       </section>
     </div>
 
     <div class="colD">
-      <!-- 6. Tableau des mesures -->
+      <section class="carte" id="carteValeurs" hidden>
+        <h2>Dernière mesure</h2>
+        <div id="valeurs"></div>
+      </section>
+
       <section class="carte" id="tabCarte">
-        <h2>Tableau des mesures</h2>
+        <h2><span class="num" id="numMesurer">3</span>Tableau des mesures</h2>
         <div class="petit" id="tabTitre">Aucune mesure pour l'instant.</div>
         <div id="tabWrap" hidden><table id="tab"><thead><tr></tr></thead><tbody></tbody></table></div>
       </section>
 
-      <!-- 7. Récupérer -->
       <section class="carte" id="actions">
-        <h2>Garder les mesures</h2>
+        <h2><span class="num" id="numGarder">4</span>Garder les mesures</h2>
         <div class="grilleAct">
-          <button id="copier" disabled>Copier les mesures</button>
-          <button id="telecharger" disabled>Télécharger (CSV)</button>
-          <button id="image" disabled>Enregistrer le graphique (image)</button>
-          <button id="imprimer" disabled>Imprimer le graphique</button>
-          <button id="vers" class="large" disabled>Envoyer au tableur de la Paillasse (option)</button>
+          <button id="copier" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>Copier les mesures</button>
+          <button id="telecharger" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/></svg>Télécharger (CSV)</button>
+          <button id="image" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>Graphique en image</button>
+          <button id="imprimer" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Imprimer le graphique</button>
+          <button id="vers" class="large" disabled>Envoyer au tableur de la Paillasse (avec un compte)</button>
           <button id="effacer" class="danger large" disabled>Tout effacer</button>
         </div>
         <span class="note petit" id="compteur">Aucune mesure pour l'instant.</span>
-        <span class="note petit">La page marche sans compte : « Copier » ou « Télécharger » suffisent. L'envoi au tableur de la Paillasse demande de se connecter.</span>
       </section>
     </div>
   </div>
 
-  <!-- Réglages repliés -->
   <details class="reglages">
     <summary>Réglages du professeur</summary>
     <div class="grille">
@@ -288,19 +378,29 @@
         <label for="commande">Envoyer une autre commande</label>
         <div class="ligneBoutons"><input type="text" id="commande" placeholder="ex. : 2"><button id="envoyer">Envoyer</button></div>
       </div>
+      <div>
+        <label>Séance précédente (mise de côté)</label>
+        <button id="recuperer" disabled>Récupérer la séance précédente</button>
+        <div class="petit" id="recupererInfo">Aucune séance mise de côté sur cet ordinateur.</div>
+      </div>
     </div>
     <h3 style="font-size:1rem; margin:16px 0 6px">Tout ce que la carte envoie</h3>
     <div id="brut"></div>
     <h3 style="font-size:1rem; margin:16px 0 6px">Ce que le programme Arduino doit envoyer</h3>
     <p class="petit">Une ligne par mesure, avec <strong>uniquement des nombres</strong>, séparés par une tabulation ou un point-virgule (virgule décimale acceptée), ou par une virgule si les nombres ont un point décimal (<code>33.50,32.45</code>). Une première ligne de titres comme <code>t (s);T (°C)</code>, envoyée dans <code>setup()</code>, nomme les colonnes. Une colonne dont le nom contient « (0/1) » s'affiche en OUI / NON (et en zones colorées sur le graphique). Toute ligne avec des mots s'affiche dans « La carte dit ».</p>
     <h3 style="font-size:1rem; margin:16px 0 6px">Préparer un lien pour les élèves</h3>
-    <p class="petit">Ajoutez à l'adresse de la page un titre et des boutons de commande nommés, par exemple :<br>
+    <p class="petit">Le plus simple : une fiche par TP dans <code>public/experiences/catalogue.js</code>, puis le lien <code>arduino-direct.html?tp=regulation</code>. On peut aussi tout régler dans l'adresse :<br>
       <code>arduino-direct.html?titre=Titrateur automatique&amp;cmd=2:Titrage classique|3:Titrage automatique|0:Arrêter</code><br>
-      Chaque bouton envoie le caractère placé avant les deux-points. Le bouton dont la commande est 0 apparaît en rouge.</p>
-    <p class="petit">Pour proposer des programmes Arduino : déposer les fichiers <code>.ino</code> dans <code>public/programmes/</code> et ajouter <code>&amp;programmes=RegulTemp_A:Programme A|RegulTemp_B:Programme B</code> (nom du fichier, deux-points, nom affiché). Les lignes que l'élève doit modifier sont repérées dans le fichier par le commentaire <code>// &lt;&lt;&lt; À MODIFIER : …</code> : la page les surligne en jaune.</p>
+      Chaque bouton envoie le caractère placé avant les deux-points. Le bouton dont la commande est 0 apparaît en rouge.
+      Programmes : déposer les <code>.ino</code> dans <code>public/programmes/</code> et ajouter <code>&amp;programmes=RegulTemp_A:Programme A|RegulTemp_B:Programme B</code>. Les lignes repérées par <code>// &lt;&lt;&lt; À MODIFIER : …</code> sont surlignées en jaune.</p>
   </details>
   <div id="toast" role="status"></div>
 </main>
+<footer>
+  <span>© Paillasse virtuelle</span>
+  <span>Les mesures restent dans ce navigateur : rien n'est envoyé sur internet, sauf si vous choisissez « Envoyer au tableur ».</span>
+  <a href="experiences.html">Toutes les expériences connectées →</a>
+</footer>
 
 <script>
 "use strict";
@@ -309,12 +409,17 @@ const pris = 'serial' in navigator;
 const COULEURS = ['#1d5c8c', '#c2410c', '#2f7d32', '#7b3fa0', '#a16207', '#0e7490', '#be185d', '#4b5563'];
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-// ---------- réglages par l'adresse (préparés par le professeur) ----------
+// ---------- réglages : fiche du TP (?tp=…) puis paramètres de l'adresse (prioritaires) ----------
 const params = new URLSearchParams(location.search);
-if (params.get('titre')) { $('titrePage').textContent = params.get('titre'); document.title = params.get('titre') + ' · Paillasse virtuelle'; }
+const fiche = (window.EXPERIENCES || {})[params.get('tp') || ''] || {};
+const reglage = k => params.has(k) ? params.get(k) : (fiche[k] !== undefined ? fiche[k] : null);
+const titre = reglage('titre') || 'Mesures Arduino en direct';
+$('titrePage').textContent = titre; document.title = titre + ' · Paillasse virtuelle';
+if (reglage('sousTitre')) $('sousTitre').textContent = reglage('sousTitre');
+if (fiche.niveau) { $('niveau').textContent = fiche.niveau; $('niveau').hidden = false; }
 if (params.get('vitesse')) $('vitesse').value = params.get('vitesse');
-if (params.get('colonnes')) $('titres').value = params.get('colonnes');
-const commandes = (params.get('cmd') || '').split('|').map(s => s.trim()).filter(Boolean).map(s => {
+if (reglage('colonnes')) $('titres').value = reglage('colonnes');
+const commandes = (reglage('cmd') || '').split('|').map(s => s.trim()).filter(Boolean).map(s => {
   const i = s.indexOf(':'); return i > 0 ? { code: s.slice(0, i).trim(), nom: s.slice(i + 1).trim() } : { code: s, nom: s };
 });
 if (commandes.length) {
@@ -327,16 +432,20 @@ if (commandes.length) {
     $('boutonsCommande').appendChild(b);
   }
 }
+const montage = window.MONTAGES && window.MONTAGES[reglage('montage') || ''];
+const demoType = ['regulation', 'titrateur'].includes(fiche.demo) ? fiche.demo : null;   // « &demo=1 » dans l'adresse lance la démonstration
+const evenements = Array.isArray(fiche.evenements) ? fiche.evenements : [];
 
-if (!pris) { $('nonPris').hidden = false; $('connecter').disabled = true; $('etapes').hidden = true; }
-
-// ---------- programmes Arduino proposés sur la page (paramètre « programmes » : fichier:Nom|fichier:Nom, dans public/programmes/) ----------
-const programmes = (params.get('programmes') || '').split('|').map(t => t.trim()).filter(Boolean).map(t => {
+// ---------- programmes Arduino ----------
+let programmes;
+if (params.has('programmes')) programmes = params.get('programmes').split('|').map(t => t.trim()).filter(Boolean).map(t => {
   const i = t.indexOf(':'); return i > 0 ? { fichier: t.slice(0, i).trim(), nom: t.slice(i + 1).trim() } : { fichier: t, nom: t };
-}).filter(p => /^[\w-]+$/.test(p.fichier));
+});
+else programmes = Array.isArray(fiche.programmes) ? fiche.programmes : [];
+programmes = programmes.filter(p => /^[\w-]+$/.test(p.fichier));
 let progActif = null;
 const progTextes = {};
-const RE_MODIF = /<<<\s*[ÀA]\s*MODIFIER/i;   // les lignes que l'élève doit modifier portent ce repère dans un commentaire
+const RE_MODIF = /<<<\s*[ÀA]\s*MODIFIER/i;
 function afficherCode(texte) {
   const lignes = texte.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n'), mods = [];
   $('code').innerHTML = lignes.map((l, i) => {
@@ -375,48 +484,87 @@ if (programmes.length) {
       b.onclick = () => choisirProgramme(p); $('progOnglets').appendChild(b);
     }
   } else $('progOnglets').innerHTML = '<strong>' + esc(programmes[0].nom) + '</strong>';
-  $('etapes').innerHTML = '<li>Copiez le programme ci-dessus dans le logiciel Arduino. <strong>Modifiez seulement les lignes jaunes.</strong></li>' +
-    '<li>Choisissez la carte et le port (menu Outils), puis téléversez (flèche →). Fermez ensuite le moniteur série et le traceur série.</li>' +
+  $('etapes').innerHTML = '<li>Téléversez le programme ci-dessus avec le logiciel Arduino (menu Outils : choisir la carte et le port, puis flèche →). Fermez ensuite le moniteur série et le traceur série.</li>' +
     '<li>Cliquez sur « Brancher la carte » (la carte redémarre).</li>' +
     '<li>Dans la petite fenêtre, cliquez sur la carte, puis sur « Connexion ».</li>';
   choisirProgramme(programmes[0]);
+} else {
+  // pas de programme : les numéros des étapes commencent à « Brancher »
+  $('numBrancher').textContent = '1'; $('numMesurer').textContent = '2'; $('numGarder').textContent = '3';
 }
 $('copierProg').onclick = async () => {
-  try { await navigator.clipboard.writeText(progTextes[progActif.fichier]); toast('Programme copié : collez-le dans le logiciel Arduino (Ctrl + V).'); }
+  try { await navigator.clipboard.writeText(progTextes[progActif.fichier]); faits.prog = true; majEtapes(); toast('Programme copié : collez-le dans le logiciel Arduino (Ctrl + V).'); }
   catch (e) { toast('La copie n’a pas marché : utilisez « Télécharger ».'); }
 };
 $('telechargerProg').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([progTextes[progActif.fichier]], { type: 'text/plain;charset=utf-8' }));
   a.download = progActif.fichier + '.ino'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  faits.prog = true; majEtapes();
 };
 
-// ---------- données ----------
-let essais = [];          // [{lignes: [{t, v: [nombres]}]}]
-let nbCol = 0, t0 = null;
-let nouvelEssai = true;   // la prochaine mesure ouvre un nouvel essai
-let messages = [];        // messages reçus depuis la dernière commande
-let essaiVu = 'tous';     // 'dernier', 'tous' ou un numéro
-let choixManuelX = false, ySel = null;   // ySel : colonnes tracées (null = choix automatique)
+// ---------- montage ----------
+if (montage) {
+  $('carteMontage').hidden = false; $('montage').innerHTML = montage.svg();
+  try { if (localStorage.getItem('arduino-direct:montage-replie') === '1') $('carteMontage').open = false; } catch (_) {}
+  $('carteMontage').addEventListener('toggle', () => { try { localStorage.setItem('arduino-direct:montage-replie', $('carteMontage').open ? '0' : '1'); } catch (_) {} ajusterHauteurs(); });
+}
+let dernierRecu = 0;
+function majMontage() {
+  if (!montage || !essais.length) return;
+  const L = essaiCourant().lignes; if (!L.length) return;
+  const noms = Array.from({ length: nbCol }, (_, i) => nomCol(i));
+  montage.maj($('montage'), montage.etat(noms, L[L.length - 1].v, L, performance.now() - dernierRecu < 1500));
+}
 
-// Une ligne n'est une MESURE que si elle ne contient que des nombres. Tout le reste est un message.
+// ---------- navigateur sans Web Serial ----------
+if (!pris) {
+  $('nonPris').hidden = false; $('connecter').hidden = true; $('etapes').hidden = true; $('aide').hidden = true;
+  if (demoType) { $('nonPrisDemo').hidden = false; $('nonPrisBoutons').hidden = false; }
+}
+if (demoType) $('boutonDemo').hidden = false;
+
+// ---------- étapes ----------
+const faits = { prog: false, brancher: false, mesurer: false, garder: false };
+const ETAPES = [
+  ...(programmes.length ? [{ cle: 'prog', nom: 'Le programme', aide: 'copier, modifier, téléverser', cible: 'carteProg' }] : []),
+  { cle: 'brancher', nom: 'Brancher la carte', aide: 'ou essayer sans carte', cible: 'carteBranchement' },
+  { cle: 'mesurer', nom: 'Mesurer', aide: 'graphique et tableau', cible: 'zoneMesures' },
+  { cle: 'garder', nom: 'Garder les mesures', aide: 'copier, image, imprimer', cible: 'actions' }
+];
+function majEtapes() {
+  const enCours = ETAPES.findIndex(e => !faits[e.cle]);
+  $('etapesBar').innerHTML = ETAPES.map((e, i) => `<button type="button" data-cible="${e.cible}" class="${faits[e.cle] ? 'fait' : i === enCours ? 'encours' : ''}"${i === enCours ? ' aria-current="step"' : ''}><span class="rond">${faits[e.cle] ? '✓' : i + 1}</span><span class="txt">${esc(e.nom)}<small>${esc(e.aide)}</small></span></button>`).join('');
+}
+$('etapesBar').onclick = ev => {
+  const b = ev.target.closest('button[data-cible]'); if (!b) return;
+  const c = $(b.dataset.cible); if (c.tagName === 'DETAILS') c.open = true;
+  c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+majEtapes();
+
+// ---------- données ----------
+let essais = [];
+let nbCol = 0, t0 = null;
+let nouvelEssai = true;
+let messages = [];
+let essaiVu = 'tous';
+let choixManuelX = false, ySel = null;
+
 const CHAMP = /^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?$/;
 function lire(ligne) {
   const avecSep = /[;\t]/.test(ligne);
-  // sans « ; » ni tabulation : la virgule sépare les nombres s'ils ont un point décimal (« 33.50,32.45 ») ou s'il y a plusieurs virgules
   const virguleSep = !avecSep && (ligne.includes('.') || (ligne.match(/,/g) || []).length >= 2);
   const champs = ligne.trim().split(avecSep ? /\s*[;\t]\s*/ : virguleSep ? /\s*,\s*|\s+/ : /\s+/);
   if (champs.length && champs.every(c => CHAMP.test(c))) return { v: champs.map(c => Number(c.replace(',', '.'))) };
-  // format « nom:valeur » du traceur série d'Arduino : « T:32.45,Consigne:33.50 »
   const paires = ligne.trim().split(/\s*[,;\t]\s*|\s+(?=[^\s:]+:)/).map(c => c.match(/^([^:]+):\s*([-+]?[\d.,]+(?:[eE][-+]?\d+)?)$/));
   if (paires.length && paires.every(m => m && CHAMP.test(m[2]))) return { v: paires.map(m => Number(m[2].replace(',', '.'))), noms: paires.map(m => m[1].trim()) };
-  // ligne de titres : « V (mL);E (V) »
   if (avecSep && champs.length >= 2 && champs.every(c => /[A-Za-zÀ-ÿ]/.test(c))) return { titres: champs };
   return { texte: true };
 }
 
 const essaiCourant = () => essais[essais.length - 1];
-const nomEssai = i => (essais[i] && essais[i].nom) || 'Essai ' + (i + 1);   // nom donné par l'élève, sinon « Essai n »
+const nomEssai = i => (essais[i] && essais[i].nom) || 'Essai ' + (i + 1);
 const nomCol = i => { const t = $('titres').value.split(';').map(s => s.trim()); return t[i] ? t[i] : 'Mesure ' + (i + 1); };
 const estOuiNon = i => /0\s*\/\s*1/.test(nomCol(i));
 const nomCourt = i => nomCol(i).replace(/\s*\(\s*0\s*\/\s*1\s*\)\s*/, '');
@@ -429,20 +577,22 @@ function ajouterLigne(texte) {
   let classe = '';
   if (r.v) {
     if (nouvelEssai || !essais.length) {
-      if (!essais.length || essaiCourant().lignes.length) essais.push({ lignes: [] });
+      if (!essais.length || essaiCourant().lignes.length) essais.push({ lignes: [], ...(modeDemo ? { nom: 'Démonstration ' + (essais.length + 1) } : {}) });
       nouvelEssai = false; t0 = performance.now();
     }
-    essaiCourant().lignes.push({ t: (performance.now() - t0) / 1000, v: r.v });
+    essaiCourant().lignes.push({ t: (performance.now() - t0) / 1000 * (modeDemo ? DEMO_ACCEL : 1), v: r.v });
+    dernierRecu = performance.now();
     if (r.noms && $('titres').value.trim() === '') $('titres').value = r.noms.join(';');
     const avant = nbCol; if (r.v.length > nbCol) nbCol = r.v.length;
-    if (nbCol !== avant || essaiCourant().lignes.length <= 6) majColonnes();   // pas à chaque ligne : un clic en cours ne serait pas perdu
-    majValeurs(r.v);
-    if (!dejaDefile) { dejaDefile = true; $('zoneMesures').scrollIntoView({ behavior: 'smooth', block: 'start' }); }   // graphique et tableau entiers à l'écran
+    if (nbCol !== avant || essaiCourant().lignes.length <= 6) majColonnes();
+    majValeurs(r.v); majMontage();
+    if (!faits.mesurer) { faits.mesurer = true; faits.brancher = true; majEtapes(); }
+    if (!dejaDefile) { dejaDefile = true; $('zoneMesures').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   } else if (r.titres && $('titres').value.trim() === '') {
     $('titres').value = r.titres.join(';'); majColonnes(); classe = 'texte';
   } else {
     classe = 'texte';
-    if (/\uFFFD/.test(texte) && ++nbIllisibles === 3 && !essais.some(e => e.lignes.length)) etat('Caractères illisibles : la vitesse n’est pas la bonne. Elle doit être celle de Serial.begin(…) (9600 pour nos programmes) : voir « Réglages du professeur ».', 'erreur');
+    if (/�/.test(texte) && ++nbIllisibles === 3 && !essais.some(e => e.lignes.length)) etat('Caractères illisibles : la vitesse n’est pas la bonne. Elle doit être celle de Serial.begin(…) (9600 pour nos programmes) : voir « Réglages du professeur ».', 'erreur');
     messages.push(texte); if (messages.length > 4) messages.shift(); afficherMessages();
   }
   journal(texte, classe);
@@ -450,24 +600,27 @@ function ajouterLigne(texte) {
 }
 
 function afficherMessages() {
+  const avant = $('messages').hidden;
   $('messages').hidden = !messages.length;
   $('message').innerHTML = messages.map(t => `<div class="ligne">${esc(t)}</div>`).join('');
+  if (avant !== $('messages').hidden) ajusterHauteurs();
 }
 function majValeurs(v) {
+  const avant = $('carteValeurs').hidden;
   $('carteValeurs').hidden = false;
   let html = v.map((x, i) => {
     const ouiNon = estOuiNon(i);
     const val = ouiNon ? (x ? 'OUI' : 'NON') : String(x).replace('.', ',');
-    return `<div class="tuile${ouiNon ? (x ? ' oui' : ' non') : ''}" style="border-left-color:${ouiNon ? (x ? '#1f7a35' : '#9aa3ad') : couleurCol(i)}"><div class="nom">${esc(nomCourt(i))}</div><div class="val">${esc(val)}</div></div>`;
+    return `<div class="tuile${ouiNon ? (x ? ' oui' : ' non') : ''}" style="border-left-color:${ouiNon ? (x ? '#e8590c' : '#9aa3ad') : couleurCol(i)}"><div class="nom" title="${esc(nomCol(i))}">${esc(nomCourt(i))}</div><div class="val">${esc(val)}</div></div>`;
   }).join('');
-  // colonne OUI/NON (chauffage…) : nombre de changements d'état = commutations du relais (compare régulation à un et à deux seuils)
   const iOn = v.findIndex((_, i) => estOuiNon(i));
   if (iOn >= 0 && essais.length) {
     const L = essaiCourant().lignes; let n = 0;
     for (let r = 1; r < L.length; r++) if (L[r].v[iOn] !== L[r - 1].v[iOn]) n++;
-    html += `<div class="tuile" style="border-left-color:#5b6675"><div class="nom" title="Nombre de changements d'état de « ${esc(nomCourt(iOn))} » (ouvert ↔ fermé)">Commutations</div><div class="val">${n}</div></div>`;
+    html += `<div class="tuile" style="border-left-color:#5b6675"><div class="nom" title="Nombre de changements d'état de « ${esc(nomCourt(iOn))} » (ouvert ↔ fermé) dans cet essai">Commutations</div><div class="val">${n}</div></div>`;
   }
   $('valeurs').innerHTML = html;
+  if (avant) ajusterHauteurs();
 }
 function journal(texte, classe) {
   const brut = $('brut'), div = document.createElement('div');
@@ -476,39 +629,66 @@ function journal(texte, classe) {
   while (brut.childNodes.length > 400) brut.removeChild(brut.firstChild);
   brut.scrollTop = brut.scrollHeight;
 }
-// ---------- sauvegarde dans le navigateur (survit à la fermeture de l'onglet) ----------
-const CLE = 'arduino-direct:' + (params.get('titre') || '');
-let sauveH = 0;
+
+// ---------- sauvegarde dans le navigateur, séances ----------
+const CLE = 'arduino-direct:' + (reglage('titre') || '');
+const CLE_PREC = CLE + ':precedente';
+const REPRISE_AUTO_MS = 3 * 60 * 1000;   // rechargement ou redémarrage de la carte : on reprend sans demander
+let sauveH = 0, seanceEnAttente = false;
+const lireStock = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
+const donneesActuelles = () => ({ essais: essais.map(e => ({ lignes: e.lignes, nom: e.nom, notes: e.notes })), nbCol, titres: $('titres').value, x: choixManuelX ? $('axeX').value : null, date: Date.now() });
 function sauver() {
+  if (modeDemo || seanceEnAttente) return;   // jamais de démonstration dans le stockage ; ne pas écraser une séance non encore choisie
   clearTimeout(sauveH);
-  sauveH = setTimeout(() => {
-    try { localStorage.setItem(CLE, JSON.stringify({ essais: essais.map(e => ({ lignes: e.lignes, nom: e.nom, notes: e.notes })), nbCol, titres: $('titres').value, x: choixManuelX ? $('axeX').value : null, date: Date.now() })); } catch (_) {}
-  }, 400);
+  sauveH = setTimeout(() => { try { localStorage.setItem(CLE, JSON.stringify(donneesActuelles())); } catch (_) {} }, 400);
 }
+function charger(d) {
+  essais = d.essais.filter(e => e.lignes.length); nbCol = d.nbCol || 0;
+  if (d.titres) $('titres').value = d.titres;
+  choixManuelX = d.x !== null && d.x !== undefined;
+  majColonnes(); if (choixManuelX) { $('axeX').value = d.x; majPuces(); }
+  const der = essaiCourant(); if (der) { majValeurs(der.lignes[der.lignes.length - 1].v); majMontage(); }
+  faits.mesurer = faits.brancher = !!essais.length; majEtapes();
+  tabSig = ''; compter(); demanderTrace();
+}
+const resume = d => {
+  const n = d.essais.reduce((s, e) => s + e.lignes.length, 0), h = new Date(d.date);
+  return `(${d.essais.length} essai${d.essais.length > 1 ? 's' : ''}, ${n} mesures, le ${h.toLocaleDateString('fr-FR')} à ${h.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })})`;
+};
 function restaurer() {
-  try {
-    const d = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (!d || !d.essais || !d.essais.some(e => e.lignes.length)) return;
-    essais = d.essais.filter(e => e.lignes.length); nbCol = d.nbCol || 0;
-    if (!$('titres').value && d.titres) $('titres').value = d.titres;
-    if (d.x !== null && d.x !== undefined) { choixManuelX = true; }
-    majColonnes(); if (d.x !== null && d.x !== undefined) { $('axeX').value = d.x; majPuces(); }
-    const der = essaiCourant().lignes; majValeurs(der[der.length - 1].v);
-    compter();
-    const h = new Date(d.date);
-    toast('Mesures retrouvées (' + h.toLocaleDateString('fr-FR') + ' à ' + h.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ')');
-  } catch (_) {}
+  const d = lireStock(CLE);
+  if (!d || !d.essais || !d.essais.some(e => e.lignes.length)) return;
+  if (Date.now() - d.date < REPRISE_AUTO_MS) { charger(d); toast('Mesures retrouvées ' + resume(d)); return; }
+  seanceEnAttente = true; $('seance').hidden = false; $('seanceInfo').textContent = resume(d);
 }
+function nouvelleSeance(silence) {
+  const d = lireStock(CLE);
+  try { if (d) localStorage.setItem(CLE_PREC, JSON.stringify(d)); localStorage.removeItem(CLE); } catch (_) {}
+  seanceEnAttente = false; $('seance').hidden = true; majRecuperer();
+  if (!silence) toast('Nouvelle séance : les anciennes mesures sont mises de côté.');
+}
+$('seanceNouvelle').onclick = () => nouvelleSeance(false);
+$('seanceReprendre').onclick = () => { const d = lireStock(CLE); seanceEnAttente = false; $('seance').hidden = true; if (d) charger(d); };
+function majRecuperer() {
+  const p = lireStock(CLE_PREC);
+  $('recuperer').disabled = !p || modeDemo;
+  $('recupererInfo').textContent = p ? 'Mise de côté : ' + resume(p).slice(1, -1) + '. Les mesures affichées prendront sa place (et seront mises de côté à leur tour).' : 'Aucune séance mise de côté sur cet ordinateur.';
+}
+$('recuperer').onclick = () => {
+  const p = lireStock(CLE_PREC); if (!p) return;
+  const actuelles = essais.length ? donneesActuelles() : null;
+  try { if (actuelles) localStorage.setItem(CLE_PREC, JSON.stringify(actuelles)); else localStorage.removeItem(CLE_PREC); localStorage.setItem(CLE, JSON.stringify(p)); } catch (_) {}
+  seanceEnAttente = false; $('seance').hidden = true; essais = []; charger(p); majRecuperer(); toast('Séance précédente récupérée.');
+};
 
 function compter() {
   sauver();
   const n = essais.reduce((s, e) => s + e.lignes.length, 0);
-  $('compteur').textContent = !n ? 'Aucune mesure pour l’instant.' : `${n} mesure${n > 1 ? 's' : ''}` + (essais.length > 1 ? ` en ${essais.length} essais.` : '.');
+  $('compteur').textContent = !n ? 'Aucune mesure pour l’instant.' : `${n} mesure${n > 1 ? 's' : ''}` + (essais.length > 1 ? ` en ${essais.length} essais.` : '.') + (modeDemo ? ' (démonstration)' : '');
   $('vers').disabled = $('copier').disabled = $('telecharger').disabled = $('effacer').disabled = $('image').disabled = $('imprimer').disabled = $('note').disabled = !n;
 }
 
 // ---------- axes et courbes ----------
-// abscisse par défaut : la 1re colonne si elle augmente (temps, volume…), sinon le temps de réception
 function defautX() {
   if (nbCol < 2) return 't';
   const l = essais.length ? essaiCourant().lignes.slice(0, 6).map(r => r.v[0]) : [];
@@ -517,12 +697,11 @@ function defautX() {
 }
 function colonnesY() {
   if (ySel) return [...ySel].filter(i => i < nbCol).sort((a, b) => a - b);
-  // par défaut : tout sauf l'abscisse (les colonnes OUI/NON sont dessinées en bandes de fond)
   const c = []; for (let i = 0; i < nbCol; i++) if (String(i) !== $('axeX').value) c.push(i);
   return c;
 }
-const CHAUD = /chauff|lampe|relais|r[ée]sistance/i;   // colonne OUI/NON « chauffage » : zones en rouge pâle
-function couleurCol(i) { return estOuiNon(i) && CHAUD.test(nomCol(i)) ? '#e03131' : COULEURS[i % COULEURS.length]; }
+const CHAUD = /chauff|lampe|relais|r[ée]sistance/i;
+function couleurCol(i) { return estOuiNon(i) && CHAUD.test(nomCol(i)) ? '#e8590c' : COULEURS[i % COULEURS.length]; }
 const uniteDe = col => { const m = /\(([^)]*)\)\s*$/.exec(nomCol(col)); return m ? m[1] : ''; };
 const baseDe = col => nomCourt(col).replace(/\s*\([^)]*\)\s*$/, '');
 const fr = x => String(Math.round(x * 100) / 100).replace('.', ',');
@@ -539,6 +718,7 @@ function majColonnes() {
 function majPuces() {
   const P = $('puces'), cols = colonnesY();
   P.innerHTML = '';
+  const ancien = $('choixEssai'); if (ancien) ancien.remove();
   if (!nbCol) return;
   const t = document.createElement('span'); t.className = 'titre'; t.textContent = 'Courbes :'; P.appendChild(t);
   for (let i = 0; i < nbCol; i++) {
@@ -546,41 +726,39 @@ function majPuces() {
     const b = document.createElement('button');
     b.className = 'puce'; b.style.color = couleurCol(i); b.style.borderColor = couleurCol(i);
     b.setAttribute('aria-pressed', cols.includes(i) ? 'true' : 'false');
-    b.innerHTML = estOuiNon(i) ? `<span class="bande"></span>${esc(nomCourt(i))} ${CHAUD.test(nomCol(i)) ? '(zones rouges = allumé)' : '(zones colorées)'}` : `<span class="rond"></span>${esc(nomCourt(i))}`;
+    b.innerHTML = estOuiNon(i) ? `<span class="bande"></span>${esc(nomCourt(i))} ${CHAUD.test(nomCol(i)) ? '(zones orange = allumé)' : '(zones colorées)'}` : `<span class="rond"></span>${esc(nomCourt(i))}`;
     b.title = cols.includes(i) ? 'Cliquer pour cacher cette courbe' : 'Cliquer pour afficher cette courbe';
     b.onclick = () => { const s = new Set(colonnesY()); if (s.has(i)) s.delete(i); else s.add(i); ySel = s; majPuces(); demanderTrace(); };
     P.appendChild(b);
   }
-  // choix de l'essai, seulement s'il y en a plusieurs
   if (essais.length > 1) {
-    const z = document.createElement('span'); z.id = 'choixEssai'; z.className = 'visible';
+    const z = document.createElement('span'); z.id = 'choixEssai';
     const s = document.createElement('select'); s.setAttribute('aria-label', 'Essai affiché');
     essais.forEach((_, i) => s.add(new Option(nomEssai(i) + (i === essais.length - 1 ? ' (dernier)' : ''), i === essais.length - 1 ? 'dernier' : String(i))));
     s.add(new Option('Tous les essais', 'tous'));
     s.value = [...s.options].some(o => o.value === essaiVu) ? essaiVu : 'dernier';
-    s.onchange = () => { essaiVu = s.value; demanderTrace(); };
-    z.append('Afficher :', s);
-    // renommer / supprimer l'essai affiché (pas quand « tous » est choisi)
+    s.onchange = () => { essaiVu = s.value; ecartA = ecartB = null; tabSig = ''; demanderTrace(); };
+    z.append(s);
     const num = () => (!s.value || s.value === 'dernier') ? essais.length - 1 : Number(s.value);
     const bR = document.createElement('button'); bR.type = 'button'; bR.textContent = 'Renommer';
-    bR.title = 'Donner un nom à cet essai (ex. « bulle dans le tuyau »)';
-    bR.onclick = () => { const i = num(), n = window.prompt('Nom de cet essai :', nomEssai(i)); if (n === null) return; essais[i].nom = n.trim().slice(0, 30) || undefined; compter(); majPuces(); demanderTrace(); };
-    const bS = document.createElement('button'); bS.type = 'button'; bS.className = 'danger'; bS.textContent = 'Supprimer cet essai';
-    let armeS = 0;   // pas de boîte de dialogue : un second clic dans les 4 s confirme
+    bR.title = 'Donner un nom à cet essai (ex. « programme B, seuils 33 et 34 »)';
+    bR.onclick = () => { const i = num(), n = window.prompt('Nom de cet essai :', nomEssai(i)); if (n === null) return; essais[i].nom = n.trim().slice(0, 30) || undefined; tabSig = ''; compter(); majPuces(); demanderTrace(); };
+    const bS = document.createElement('button'); bS.type = 'button'; bS.className = 'danger'; bS.textContent = 'Supprimer';
+    let armeS = 0;
     bS.onclick = () => {
       const i = num();
-      if (Date.now() - armeS > 4000) { armeS = Date.now(); bS.textContent = 'Sûr ? Cliquez encore'; setTimeout(() => { bS.textContent = 'Supprimer cet essai'; }, 4000); return; }
+      if (Date.now() - armeS > 4000) { armeS = Date.now(); bS.textContent = 'Sûr ? Cliquez encore'; setTimeout(() => { bS.textContent = 'Supprimer'; }, 4000); return; }
       const dernier = i === essais.length - 1; essais.splice(i, 1);
-      if (dernier) nouvelEssai = true;   // une mesure qui arrive encore ne doit pas se glisser dans l'essai précédent
-      essaiVu = essais.length > 1 ? 'tous' : 'dernier'; compter(); majPuces(); demanderTrace(); toast('Essai supprimé.');
+      if (dernier) nouvelEssai = true;
+      essaiVu = essais.length > 1 ? 'tous' : 'dernier'; tabSig = ''; compter(); majPuces(); demanderTrace(); toast('Essai supprimé.');
     };
     const maj = () => { bR.hidden = bS.hidden = s.value === 'tous'; };
     s.addEventListener('change', maj); maj();
-    z.append(bR, bS); P.appendChild(z);
+    z.append(bR, bS); $('barreGraphe').appendChild(z);
   }
 }
-$('axeX').onchange = () => { choixManuelX = true; majPuces(); demanderTrace(); };
-$('titres').oninput = () => { majColonnes(); demanderTrace(); sauver(); };
+$('axeX').onchange = () => { choixManuelX = true; ecartA = ecartB = null; majPuces(); tabSig = ''; demanderTrace(); };
+$('titres').oninput = () => { majColonnes(); tabSig = ''; demanderTrace(); sauver(); };
 
 function essaisAffiches() {
   if (!essais.length) return [];
@@ -595,10 +773,12 @@ let port = null, lecteur = null, actif = false;
 function boutonsCommande(ok) { document.querySelectorAll('#boutonsCommande button, #envoyer').forEach(b => { b.disabled = !ok; }); }
 boutonsCommande(false);
 function etat(txt, classe) { $('etat').className = classe || ''; $('etatTexte').textContent = txt; }
-function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('visible'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('visible'), 2500); }
+function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('visible'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('visible'), 2800); }
 
-let dernierPort = null;   // carte déjà autorisée : on la reprend sans repasser par la liste
+let dernierPort = null;
 async function connecter() {
+  if (modeDemo) { quitterDemo(); await new Promise(r => setTimeout(r, 200)); }
+  if (seanceEnAttente) nouvelleSeance(true), toast('Nouvelle séance : les anciennes mesures sont mises de côté.');
   port = null;
   if (dernierPort) port = dernierPort;
   else { try { const ps = await navigator.serial.getPorts(); if (ps.length === 1) port = ps[0]; } catch (_) {} }
@@ -612,26 +792,32 @@ async function connecter() {
     etat('La carte est occupée : fermez le moniteur série du logiciel Arduino, ou attendez la fin du téléversement, puis recommencez.', 'erreur');
     port = null; return;
   }
+  demarrerLecture('Carte branchée, elle démarre…');
+}
+function demarrerLecture(texteEtat) {
   actif = true; nouvelEssai = true;
   lignesRecues = 0; nbIllisibles = 0; alerteSilence = false; clearTimeout(silenceH);
-  if (!commandes.length) silenceH = setTimeout(() => { if (port && !lignesRecues) { alerteSilence = true; etat('La carte est branchée mais n’envoie rien. Le programme est-il bien téléversé ? Voir « Ça ne marche pas ? ».', 'attente'); } }, 6000);
-  if (programmes.length) $('carteProg').open = false;   // la page gagne de la place pendant les mesures
-  $('connecter').textContent = 'Libérer la carte (pour téléverser)'; $('connecter').classList.add('connecte'); $('etapes').hidden = true;
-  etat('Carte branchée, elle démarre…', 'attente');
+  if (!commandes.length && !modeDemo) silenceH = setTimeout(() => { if (port && !lignesRecues) { alerteSilence = true; etat('La carte est branchée mais n’envoie rien. Le programme est-il bien téléversé ? Voir « Ça ne marche pas ? ».', 'attente'); } }, 6000);
+  if (programmes.length) { $('carteProg').open = false; if (!modeDemo) faits.prog = true; }
+  faits.brancher = true; majEtapes();
+  if (modeDemo) { $('connecter').textContent = 'Brancher la vraie carte'; $('connecter').classList.remove('connecte'); $('connecter').disabled = !pris; }   // la démonstration s'arrête d'elle-même quand on branche
+  else { $('connecter').textContent = 'Libérer la carte (pour téléverser)'; $('connecter').classList.add('connecte'); $('connecter').disabled = false; $('etapes').hidden = true; }
+  $('montageDirect').hidden = !montage; $('montageDirect').textContent = modeDemo ? 'démonstration' : 'en direct'; $('montageDirect').classList.toggle('demo', modeDemo);
+  etat(texteEtat, 'attente');
   setTimeout(() => {
     if (!port) return;
     boutonsCommande(true);
     if ($('etat').className === 'erreur') return;
-    etat(commandes.length ? 'Carte prête : choisissez ce qu’elle doit faire.' : 'Carte prête : les mesures arrivent.', 'ok');
-  }, 2000);
+    etat(modeDemo ? 'Démonstration en cours : les mesures simulées arrivent.' : commandes.length ? 'Carte prête : choisissez ce qu’elle doit faire.' : 'Carte prête : les mesures arrivent.', 'ok');
+  }, modeDemo ? 400 : 2000);
   boucleLecture();
 }
 
 async function boucleLecture() {
-  const decodeur = new TextDecoder();
+  const p = port, decodeur = new TextDecoder();
   let reste = '';
-  while (actif && port && port.readable) {
-    lecteur = port.readable.getReader();
+  while (actif && port === p && p && p.readable) {
+    lecteur = p.readable.getReader();
     try {
       for (;;) {
         const { value, done } = await lecteur.read();
@@ -646,24 +832,28 @@ async function boucleLecture() {
       actif = false;
     } finally { try { lecteur.releaseLock(); } catch (_) {} }
   }
-  await fermer();
+  await fermer(p);
 }
 
 const avecDelai = (promesse, ms) => Promise.race([promesse, new Promise(r => setTimeout(r, ms))]);
-async function fermer() {
+async function fermer(p) {
+  if (p && port !== p) { try { await avecDelai(p.close(), 1500); } catch (_) {} return; }   // un autre port a déjà pris la suite
   actif = false; boutonsCommande(false); clearTimeout(silenceH);
-  if (programmes.length) $('carteProg').open = true;   // on libère la carte pour téléverser : le programme redevient visible
+  const etaitDemo = port && port.demo;
   try { if (lecteur) await avecDelai(lecteur.cancel(), 1000); } catch (_) {}
   try { if (port) await avecDelai(port.close(), 1500); } catch (_) {}
-  port = null; lecteur = null;
+  port = null; lecteur = null; $('montageDirect').hidden = true;
+  if (programmes.length && !etaitDemo) $('carteProg').open = true;
   $('connecter').textContent = dernierPort ? 'Reprendre la carte' : 'Brancher la carte'; $('connecter').classList.remove('connecte');
-  if ($('etat').className !== 'erreur') etat('Carte libérée : vous pouvez téléverser. Puis cliquez sur « Reprendre la carte ». Vos mesures sont gardées.', '');
+  if (!pris) $('connecter').disabled = true;
+  if (etaitDemo) { if ($('etat').className !== 'erreur') etat('Démonstration arrêtée. Les mesures simulées restent affichées jusqu’à « Quitter la démonstration ».', ''); }
+  else if ($('etat').className !== 'erreur') etat('Carte libérée : vous pouvez téléverser. Puis cliquez sur « Reprendre la carte ». Vos mesures sont gardées.', '');
 }
 
 async function envoyer(code, nom) {
   if (!port || !port.writable || !code) return;
   try {
-    nouvelEssai = true; messages = []; afficherMessages();   // AVANT l'envoi : la réponse de la carte peut arriver très vite
+    nouvelEssai = true; messages = []; afficherMessages();
     const w = port.writable.getWriter();
     await w.write(new TextEncoder().encode(code + '\n'));
     w.releaseLock();
@@ -674,18 +864,122 @@ async function envoyer(code, nom) {
 $('envoyer').onclick = () => { envoyer($('commande').value.trim()); $('commande').value = ''; };
 $('commande').onkeydown = ev => { if (ev.key === 'Enter') $('envoyer').click(); };
 $('connecter').onclick = () => {
-  if (!port) { connecter(); return; }
+  if (!port || port.demo) { connecter(); return; }
   actif = false;
   if (lecteur) lecteur.cancel().catch(() => {}); else fermer();
 };
-if (pris) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === dernierPort) dernierPort = null; if (port) etat('La carte s’est débranchée. Vérifiez le câble, puis cliquez sur « Brancher la carte ».', 'erreur'); });
+if (pris) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === dernierPort) dernierPort = null; if (port && !port.demo) etat('La carte s’est débranchée. Vérifiez le câble, puis cliquez sur « Brancher la carte ».', 'erreur'); });
+
+// ---------- démonstration : une carte simulée, branchée comme une vraie ----------
+const DEMO_ACCEL = 30;   // une mesure (2 s) toutes les 67 ms : 30 minutes en 1 minute
+let modeDemo = false, sauvegardeReelle = null;
+const DEMO_HYP = {
+  regulation: 'Enceinte homogène (une seule température), capacité thermique 500 J/K ; pertes vers la pièce (20 °C) proportionnelles à l’écart de température, résistance thermique 1,2 K/W ; lampe de 25 W dont toute la puissance chauffe l’enceinte ; thermistance avec un temps de réponse d’environ 10 s ; conversion analogique-numérique 10 bits de l’Arduino et fonction d’étalonnage du TP ; relais idéal. Les seuils (ou la consigne) sont ceux du programme affiché. Temps accéléré 30 fois. Une vraie enceinte donnera d’autres valeurs.',
+  titrateur: 'Courbe en S de forme imposée (pas un calcul d’équilibre), équivalence vers 10 mL, saut de tension d’environ 0,5 V, bruit de quelques millivolts. Le titrage « automatique » verse plus finement près du saut. Temps accéléré.'
+};
+function lireValeurProg(nom, defaut) {
+  const t = progActif && progTextes[progActif.fichier];
+  const m = t && new RegExp('float\\s+' + nom + '\\s*=\\s*([-\\d.]+)').exec(t);
+  return m ? Number(m[1]) : defaut;
+}
+function creerPortDemo(type) {
+  const enc = new TextEncoder(); let file = [], attente = null, minuteur = null;
+  const ligne = s => { const b = enc.encode(s + '\r\n'); if (attente) { const r = attente; attente = null; r({ value: b, done: false }); } else file.push(b); };
+  let cmd = null;
+  const p = {
+    demo: true,
+    readable: { getReader() { return { read() { return file.length ? Promise.resolve({ value: file.shift(), done: false }) : new Promise(r => { attente = r; }); }, cancel() { if (attente) { const r = attente; attente = null; r({ done: true }); } return Promise.resolve(); }, releaseLock() {} }; } },
+    writable: { getWriter() { return { write(d) { cmd && cmd(new TextDecoder().decode(d).trim()); return Promise.resolve(); }, releaseLock() {} }; } },
+    async open() {}, async close() { clearInterval(minuteur); }
+  };
+  const pas = 2000 / DEMO_ACCEL;
+  if (type === 'regulation') {
+    const deuxSeuils = !progActif || /Seuil_bas/.test(progTextes[progActif.fichier] || '');
+    const bas = lireValeurProg('Seuil_bas', 32), haut = lireValeurProg('Seuil_haut', 35), cons = lireValeurProg('Temperature_consigne', 33.5);
+    const C = 500, R = 1.2, P = 25, Ta = 20, tauC = 10;
+    let T = 20.5, Tc = 20.5, ch = 0, t = 0;
+    // T mesurée comme par l'Arduino : U = f⁻¹(T), arrondie au quantum du CAN 10 bits, puis fonction d'étalonnage du TP
+    const f = u => -139 + 139 * u - 41.5 * u * u + 4.74 * u * u * u;
+    const mesure = Tv => { let a = 1, b = 4.6; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (f(m) < Tv) a = m; else b = m; } const N = Math.round((a + b) / 2 * 1023 / 5 + (Math.random() - .5) * 0.8); return f(5 * N / 1023); };
+    setTimeout(() => {
+      ligne(deuxSeuils ? 't (s);Seuil bas (°C);Seuil haut (°C);T (°C);Chauffage (0/1)' : 't (s);Consigne (°C);T (°C);Chauffage (0/1)');
+      const tick = () => {
+        const Tm = mesure(Tc);
+        if (deuxSeuils) { if (Tm < bas) ch = 1; if (Tm > haut) ch = 0; } else ch = Tm < cons ? 1 : 0;
+        ligne(deuxSeuils ? `${t.toFixed(1)};${bas.toFixed(1)};${haut.toFixed(1)};${Tm.toFixed(2)};${ch}` : `${t.toFixed(1)};${cons.toFixed(1)};${Tm.toFixed(2)};${ch}`);
+        for (let k = 0; k < 20; k++) { const dt = 0.1; T += (P * ch - (T - Ta) / R) / C * dt; Tc += (T - Tc) / tauC * dt; }
+        t += 2;
+        if (t > 3600) clearInterval(minuteur);
+      };
+      tick(); minuteur = setInterval(tick, pas);
+    }, 250);
+  } else {
+    let V = 0, enCours = false, auto = false;
+    const E = v => 0.40 + 0.5 / (1 + Math.exp(-(v - 10) * 2.2)) + (Math.random() - .5) * 0.006;
+    setTimeout(() => ligne('Titrateur prêt : choisissez une commande.'), 250);
+    cmd = c => {
+      if (c === '0') { enCours = false; ligne('Arrêt.'); return; }
+      if (c === '5') { ligne('Test de l’électrode : E = ' + E(0).toFixed(3) + ' V'); return; }
+      if (c === '1') { ligne('Étalonnage de la pompe : 1,00 mL versé en 12,4 s.'); return; }
+      if (c === '4') { ligne('Rinçage du tuyau…'); setTimeout(() => ligne('Rinçage terminé.'), 1500); return; }
+      if (c === '2' || c === '3') { V = 0; auto = c === '3'; enCours = true; ligne(auto ? 'Titrage automatique' : 'Titrage classique'); }
+    };
+    minuteur = setInterval(() => {
+      if (!enCours) return;
+      ligne(`${V.toFixed(2)};${E(V).toFixed(3)}`);
+      V += auto && Math.abs(V - 10) < 1.5 ? 0.1 : 0.5;
+      if (V > 16.01) { enCours = false; ligne('Titrage terminé.'); }
+    }, 220);
+  }
+  return p;
+}
+function lancerDemo() {
+  if (!demoType) return;
+  if (port && !port.demo) { toast('Libérez d’abord la vraie carte.'); return; }
+  if (!modeDemo) {
+    sauvegardeReelle = { essais, nbCol, titres: $('titres').value, choixManuelX, x: $('axeX').value, essaiVu, ySel, messages };
+    modeDemo = true;
+  }
+  essais = []; nbCol = 0; nouvelEssai = true; messages = []; essaiVu = 'tous'; ySel = null; choixManuelX = false; ecartA = ecartB = null; dejaDefile = false;
+  if (!reglage('colonnes')) $('titres').value = '';
+  afficherMessages(); $('carteValeurs').hidden = true; majColonnes(); tabSig = ''; compter(); majRecuperer();
+  $('bandeauDemo').hidden = false; $('demoHyp').textContent = DEMO_HYP[demoType]; $('seance').hidden = true; $('nonPrisBoutons').hidden = true;
+  if (montage) $('carteMontage').open = true;
+  port = creerPortDemo(demoType);
+  demarrerLecture('Démonstration : la carte simulée démarre…');
+}
+function quitterDemo() {
+  if (!modeDemo) return;
+  if (port && port.demo) {
+    const p = port; actif = false; if (lecteur) lecteur.cancel().catch(() => {}); port = null; lecteur = null; p.close();
+    boutonsCommande(false); $('montageDirect').hidden = true; $('connecter').classList.remove('connecte'); $('connecter').disabled = !pris;
+  }
+  $('connecter').textContent = dernierPort ? 'Reprendre la carte' : 'Brancher la carte';
+  if (seanceEnAttente) $('seance').hidden = false;
+  if (!pris && demoType) $('nonPrisBoutons').hidden = false;
+  modeDemo = false; $('bandeauDemo').hidden = true;
+  const s = sauvegardeReelle || { essais: [], nbCol: 0, titres: reglage('colonnes') || '', choixManuelX: false, essaiVu: 'tous', ySel: null, messages: [] };
+  essais = s.essais; nbCol = s.nbCol; $('titres').value = s.titres; choixManuelX = s.choixManuelX; essaiVu = s.essaiVu; ySel = s.ySel; messages = s.messages; ecartA = ecartB = null;
+  majColonnes(); if (s.choixManuelX && s.x) { $('axeX').value = s.x; majPuces(); }
+  afficherMessages();
+  const der = essais.length && essaiCourant(); $('carteValeurs').hidden = !der;
+  if (der) { majValeurs(der.lignes[der.lignes.length - 1].v); majMontage(); } else if (montage) $('montage').innerHTML = montage.svg();
+  tabSig = ''; compter(); majRecuperer(); demanderTrace();
+  etat(pris ? 'Carte non branchée' : 'Démonstration terminée.', '');
+  $('etapes').hidden = !pris;
+}
+async function demoParlante() { if (programmes.length > 1 && progActif === programmes[0]) await choisirProgramme(programmes[programmes.length - 1]); lancerDemo(); }
+$('boutonDemo').onclick = () => { lancerDemo(); $('zoneMesures').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('nonPrisBoutons').querySelector('button').onclick = () => { demoParlante(); $('zoneMesures').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('demoRelancer').onclick = () => { if (port && port.demo) { const p = port; actif = false; if (lecteur) lecteur.cancel().catch(() => {}); port = null; p.close(); } setTimeout(lancerDemo, 150); };
+$('demoQuitter').onclick = quitterDemo;
 
 // ---------- export ----------
 function tableau(sepCol, virgule) {
   const fmt = x => (x === undefined || Number.isNaN(x)) ? '' : (virgule ? String(x).replace('.', ',') : String(x));
-  const avecT = nbCol < 2 || $('axeX').value === 't';   // pas de temps envoyé par la carte : on ajoute le temps de réception
+  const avecT = nbCol < 2 || $('axeX').value === 't';
   const choix = essaisAffiches();
-  const avecNote = choix.some(([, e]) => e.notes && e.notes.length);   // colonne « Événement » seulement s'il y a des notes
+  const avecNote = choix.some(([, e]) => e.notes && e.notes.length);
   const noteDe = (e, r) => (e.notes || []).filter(n => n.i === r).map(n => String(n.texte).replace(/[;\t\r\n]+/g, ', ')).join(' / ');
   const cols = k => [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i)), ...(avecNote ? ['Événement'] : [])].map(c => k === null ? c : c + ' ' + nomEssai(k).toLowerCase());
   const rangs = (l, e, r) => [...(avecT ? [fmt(Math.round(l.t * 10) / 10)] : []), ...Array.from({ length: nbCol }, (_, i) => fmt(l.v[i])), ...(avecNote ? [noteDe(e, r)] : [])];
@@ -695,12 +989,11 @@ function tableau(sepCol, virgule) {
   const corps = Array.from({ length: max }, (_, r) => choix.flatMap(([, e]) => e.lignes[r] ? rangs(e.lignes[r], e, r) : Array(larg).fill('')).join(sepCol));
   return [tete, ...corps].join('\r\n');
 }
+const garde = () => { if (!faits.garder) { faits.garder = true; majEtapes(); } };
 $('copier').onclick = async () => {
-  try { await navigator.clipboard.writeText(tableau('\t', true)); const nb = essaisAffiches().length; toast((nb > 1 ? nb + ' essais copiés côte à côte' : 'Mesures copiées') + ' : collez dans le tableur avec Ctrl + V'); }
-  catch (e) { toast('La copie n’a pas marché : utilisez « Télécharger » dans les réglages.'); }
+  try { await navigator.clipboard.writeText(tableau('\t', true)); garde(); const nb = essaisAffiches().length; toast((nb > 1 ? nb + ' essais copiés côte à côte' : 'Mesures copiées') + ' : collez dans le tableur avec Ctrl + V'); }
+  catch (e) { toast('La copie n’a pas marché : utilisez « Télécharger (CSV) ».'); }
 };
-// Pont vers le tableur de la Paillasse : une feuille par essai (en-têtes en ligne 1, nombres avec la virgule décimale), déposée dans le navigateur
-// (même site) puis reprise une seule fois par le tableur à son ouverture (src/passerelleArduino.js). Le tableur s'ouvre dans un nouvel onglet : l'acquisition continue ici.
 const nomColonneTab = k => String.fromCharCode(65 + k);
 $('vers').onclick = () => {
   const avecT = nbCol < 2 || $('axeX').value === 't';
@@ -716,20 +1009,19 @@ $('vers').onclick = () => {
     return { nom: nomEssai(k), c, nl: Math.max(30, e.lignes.length + 2), nc: Math.max(8, nomsE.length) };
   }).filter(f => Object.keys(f.c).length > noms.length);
   if (!feuilles.length) { toast('Rien à envoyer pour l’instant.'); return; }
-  try { localStorage.setItem('arduino-vers-tableur-v1', JSON.stringify({ v: 1, t: Date.now(), titre: $('titrePage').textContent, feuilles })); }
+  try { localStorage.setItem('arduino-vers-tableur-v1', JSON.stringify({ v: 1, t: Date.now(), titre: $('titrePage').textContent + (modeDemo ? ' (démonstration)' : ''), feuilles })); }
   catch (e) { toast('L’envoi n’a pas marché : utilisez « Copier les mesures » puis collez dans le tableur.'); return; }
-  const w = window.open('/?sim=324', '_blank');
+  const w = window.open('/?sim=324', '_blank'); garde();
   toast(w ? feuilles.length + ' essai' + (feuilles.length > 1 ? 's' : '') + ' envoyé' + (feuilles.length > 1 ? 's' : '') + ' : le tableur s’ouvre dans un nouvel onglet (connectez-vous si on vous le demande).' : 'Le navigateur a bloqué la nouvelle fenêtre : autorisez-la, puis cliquez encore.');
 };
+const horodatage = () => { const d = new Date(), z = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}`; };
 $('telecharger').onclick = () => {
   const blob = new Blob(['﻿' + tableau(';', true)], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  const d = new Date(), z = x => String(x).padStart(2, '0');
-  a.download = `mesures-arduino-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}.csv`;
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  a.download = (modeDemo ? 'demonstration-' : 'mesures-arduino-') + horodatage() + '.csv';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); garde();
 };
-// pas de boîte de dialogue bloquante : un second clic dans les 4 s confirme
 let effacerArme = 0;
 $('effacer').onclick = () => {
   if (Date.now() - effacerArme > 4000) {
@@ -737,13 +1029,14 @@ $('effacer').onclick = () => {
     setTimeout(() => { $('effacer').textContent = 'Tout effacer'; }, 4000); return;
   }
   effacerArme = 0; $('effacer').textContent = 'Tout effacer';
-  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = [];
+  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null;
   $('brut').innerHTML = ''; afficherMessages(); $('carteValeurs').hidden = true;
-  try { localStorage.removeItem(CLE); } catch (_) {}
-  compter(); majColonnes(); demanderTrace(); toast('Mesures effacées');
+  if (montage) $('montage').innerHTML = montage.svg();
+  if (!modeDemo) { try { localStorage.removeItem(CLE); } catch (_) {} }
+  tabSig = ''; compter(); majColonnes(); demanderTrace(); toast('Mesures effacées');
 };
 
-// ---------- tableau des mesures (même essai que le graphique : le dernier si « tous ») ----------
+// ---------- tableau des mesures ----------
 let tabSig = '', tabN = 0;
 function essaiTableau() {
   if (!essais.length) return -1;
@@ -755,9 +1048,9 @@ function majTableau() {
   if (k < 0) { W.hidden = true; $('tabTitre').textContent = 'Aucune mesure pour l’instant.'; tabSig = ''; tabN = 0; return; }
   const e = essais[k], avecT = nbCol < 2 || $('axeX').value === 't';
   const noms = [...(avecT ? ['t (s)'] : []), ...Array.from({ length: nbCol }, (_, i) => nomCol(i))];
-  const avecNote = !!(e.notes && e.notes.length), sig = k + '|' + noms.join(';') + '|' + avecNote;
+  const avecNote = !!(e.notes && e.notes.length), sig = k + '|' + noms.join(';') + '|' + avecNote + '|' + (e.notes || []).length + '|' + modeDemo;
   const enBas = W.hidden || W.scrollTop + W.clientHeight >= W.scrollHeight - 30;
-  W.hidden = false;
+  const etaitCache = W.hidden; W.hidden = false;
   const tb = $('tab').tBodies[0];
   if (sig !== tabSig || tabN > e.lignes.length) {
     $('tab').tHead.rows[0].innerHTML = noms.map(n => `<th>${esc(n)}</th>`).join('') + (avecNote ? '<th class="note">Événement</th>' : '');
@@ -771,31 +1064,69 @@ function majTableau() {
       + (avecNote ? `<td class="note">${esc(nt)}${nt ? `<button type="button" data-r="${r}" aria-label="Supprimer cette note" title="Supprimer cette note">✕</button>` : ''}</td>` : '') + '</tr>';
   }
   tb.insertAdjacentHTML('beforeend', html); tabN = e.lignes.length;
-  $('tabTitre').textContent = nomEssai(k) + ' · ' + e.lignes.length + ' mesure' + (e.lignes.length > 1 ? 's' : '') + (essais.length > 1 ? ' (l’essai se choisit au-dessus du graphique)' : '');
+  $('tabTitre').textContent = nomEssai(k) + ' · ' + e.lignes.length + ' mesure' + (e.lignes.length > 1 ? 's' : '') + (essais.length > 1 ? ' (choisir l’essai au-dessus du graphique)' : '');
   if (enBas) W.scrollTop = W.scrollHeight;
+  if (etaitCache) ajusterHauteurs();
 }
 $('tab').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-r]'); if (!b) return;
   const e = essais[essaiTableau()]; if (!e || !e.notes) return;
   e.notes = e.notes.filter(n => n.i !== Number(b.dataset.r)); tabSig = ''; compter(); demanderTrace();
 });
-// noter un événement : trait annoté sur le graphique, ancré sur la dernière mesure reçue AU MOMENT du clic
+
+// ---------- noter un événement : l'instant est pris AU CLIC, le texte ensuite ----------
+let noteEnCours = null;
+$('noteChips').innerHTML = evenements.map(t => `<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+$('noteChips').hidden = !evenements.length;
 $('note').onclick = () => {
   const e = essaiCourant();
-  if (!e || !e.lignes.length) { toast('Pas encore de mesure : branchez la carte.'); return; }
-  const i = e.lignes.length - 1;
-  const txt = window.prompt('Que faites-vous à cet instant ? (ex. : porte ouverte, ventilateur allumé)', '');
-  if (txt === null || !txt.trim()) return;
-  e.notes = e.notes || [];
+  if (!e || !e.lignes.length) { toast('Pas encore de mesure.'); return; }
+  const i = e.lignes.length - 1, l = e.lignes[i];
+  noteEnCours = { e, i };
+  $('noteQuand').textContent = 'À t = ' + fr(l.t) + ' s :';
+  $('formNote').hidden = false; $('noteTexte').value = ''; $('noteTexte').focus(); ajusterHauteurs();
+};
+function validerNote(txt) {
+  if (!noteEnCours || !txt.trim()) return;
+  const { e, i } = noteEnCours; e.notes = e.notes || [];
   const deja = e.notes.find(n => n.i === i), t = txt.trim().slice(0, 40);
   if (deja) deja.texte = (deja.texte + ' / ' + t).slice(0, 60); else e.notes.push({ i, texte: t });
-  tabSig = ''; compter(); demanderTrace(); toast('Événement noté sur le graphique.');
-};
+  fermerNote(); tabSig = ''; compter(); demanderTrace(); toast('Événement noté sur le graphique.');
+}
+function fermerNote() { noteEnCours = null; $('formNote').hidden = true; ajusterHauteurs(); }
+$('noteOk').onclick = () => validerNote($('noteTexte').value);
+$('noteAnnuler').onclick = fermerNote;
+$('noteTexte').onkeydown = ev => { if (ev.key === 'Enter') validerNote($('noteTexte').value); if (ev.key === 'Escape') fermerNote(); };
+$('noteChips').onclick = ev => { const b = ev.target.closest('button[data-t]'); if (b) validerNote(b.dataset.t); };
 
-// ---------- image et impression du graphique ----------
+// ---------- outils de lecture du graphique ----------
+let outil = 'lire', ecartA = null, ecartB = null, curseurPx = null, curseurPy = null, repere = null;
+function choisirOutil(o) {
+  outil = o; ecartA = ecartB = null;
+  $('outilLire').setAttribute('aria-pressed', o === 'lire'); $('outilEcart').setAttribute('aria-pressed', o === 'ecart');
+  $('aideOutil').textContent = o === 'lire' ? 'Passez la souris sur la courbe pour lire les valeurs.' : 'Cliquez sur un premier point (A), puis sur un second (B) : l’écart s’affiche.';
+  demanderTrace();
+}
+$('outilLire').onclick = () => choisirOutil('lire');
+$('outilEcart').onclick = () => choisirOutil('ecart');
+// point mesuré le plus proche du pointeur (en pixels) sur les courbes tracées qui ne sont pas des droites constantes
+function pointProche(px, py) {
+  if (!repere) return null;
+  let best = null;
+  for (const s of repere.series) {
+    if (s.constante) continue;
+    for (const p of s.pts) {
+      const d = Math.hypot(repere.X(p[0]) - px, (repere.Y(p[1]) - py) * 0.35);
+      if (!best || d < best.d) best = { d, x: p[0], y: p[1], s };
+    }
+  }
+  return best;
+}
+
+// ---------- image et impression ----------
 function titreImage() {
   const k = essaiTableau(), quand = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-  return $('titrePage').textContent + (k >= 0 ? ' · ' + (essaiVu === 'tous' && essais.length > 1 ? 'tous les essais' : nomEssai(k)) : '') + ' · ' + quand;
+  return $('titrePage').textContent + (modeDemo ? ' (démonstration)' : '') + (k >= 0 ? ' · ' + (essaiVu === 'tous' && essais.length > 1 ? 'tous les essais' : nomEssai(k)) : '') + ' · ' + quand;
 }
 function imageGraphe() {
   tracer();
@@ -807,18 +1138,34 @@ function imageGraphe() {
 }
 $('image').onclick = () => imageGraphe().toBlob(blob => {
   if (!blob) { toast('L’image n’a pas pu être créée.'); return; }
-  const a = document.createElement('a'), d = new Date(), z = x => String(x).padStart(2, '0');
-  a.href = URL.createObjectURL(blob); a.download = `graphique-arduino-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}h${z(d.getMinutes())}.png`;
-  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = (modeDemo ? 'demonstration-' : 'graphique-arduino-') + horodatage() + '.png';
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); garde();
 }, 'image/png');
 function preparerImpression() { tracer(); $('titreImpressionTexte').textContent = titreImage(); $('imgImpression').src = $('graphe').toDataURL('image/png'); }
-$('imprimer').onclick = async () => { preparerImpression(); try { await $('imgImpression').decode(); } catch (_) {} window.print(); };
-window.addEventListener('beforeprint', preparerImpression);   // aussi pour Ctrl + P
+$('imprimer').onclick = async () => { preparerImpression(); try { await $('imgImpression').decode(); } catch (_) {} garde(); window.print(); };
+window.addEventListener('beforeprint', preparerImpression);
+
+// ---------- hauteurs : sur grand écran, graphique et tableau tiennent dans la fenêtre ----------
+function ajusterHauteurs() {
+  const c = $('graphe'), W = $('tabWrap');
+  if (innerWidth < 1100) { c.style.height = '380px'; W.style.maxHeight = '320px'; demanderTrace(); return; }
+  const gauche = document.querySelector('.colG'), droite = document.querySelector('.colD');
+  const autresG = gauche.offsetHeight - c.offsetHeight;
+  const hG = Math.max(260, Math.min(560, innerHeight - 24 - autresG));
+  if (Math.abs(hG - c.offsetHeight) > 2) c.style.height = hG + 'px';
+  if (!W.hidden) {
+    const autresD = droite.offsetHeight - W.offsetHeight;
+    const hD = Math.max(160, Math.min(620, innerHeight - 24 - autresD));
+    W.style.maxHeight = hD + 'px';
+  }
+  demanderTrace();
+}
+window.addEventListener('resize', ajusterHauteurs);
 
 // ---------- tracé ----------
 let traceDemande = false;
 function demanderTrace() { if (!traceDemande) { traceDemande = true; requestAnimationFrame(() => { traceDemande = false; tracer(); majTableau(); }); } }
-window.addEventListener('resize', demanderTrace);
 
 function graduations(min, max, n) {
   if (min === max) { min -= 1; max += 1; }
@@ -829,10 +1176,18 @@ function graduations(min, max, n) {
   return { min: debut, max: fin, g, pas };
 }
 const ecrire = (x, pas) => x.toFixed(Math.max(0, -Math.floor(Math.log10(pas)))).replace('.', ',');
+const uniteX = () => { const m = /\(([^)]*)\)\s*$/.exec($('axeX').selectedOptions[0]?.text || ''); return m ? m[1] : ''; };
+const nomX = () => ($('axeX').selectedOptions[0]?.text || 'x').replace(/\s*\(.*\)\s*$/, '');
+
+function fleche(ctx, x1, y1, x2, y2) {   // double flèche
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 7;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  for (const [x, y, s] of [[x1, y1, 1], [x2, y2, -1]]) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s * L * Math.cos(a - .45), y + s * L * Math.sin(a - .45)); ctx.lineTo(x + s * L * Math.cos(a + .45), y + s * L * Math.sin(a + .45)); ctx.closePath(); ctx.fill(); }
+}
 
 function tracer() {
   const c = $('graphe'), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  if (r.width < 50) return;   // graphique masqué (impression) : rien à dessiner
+  if (r.width < 50) return;
   c.width = r.width * dpr; c.height = r.height * dpr;
   const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const W = r.width, H = r.height, g = 64, d = 18, h = 14, b = 50;
@@ -840,19 +1195,23 @@ function tracer() {
   ctx.font = '14px system-ui, Arial'; ctx.fillStyle = '#5b6675';
   const cx = $('axeX').value, cols = colonnesY(), choix = essaisAffiches(), plusieurs = choix.length > 1;
   const series = [], bandes = [];
-  const [kD, eD] = choix[choix.length - 1] || [];
+  const [, eD] = choix[choix.length - 1] || [];
   if (eD) for (const col of cols.filter(estOuiNon)) bandes.push({ col, pts: eD.lignes.map((l, i) => [valeur(l, i, cx), l.v[col]]).filter(([x]) => Number.isFinite(x)) });
   for (const [k, e] of choix) for (const col of cols.filter(c => !estOuiNon(c))) {
     const pts = e.lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, String(col))]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
-    // plusieurs essais : même couleur par grandeur, essais anciens en pointillés plus clairs
     if (pts.length) series.push({ pts, col, coul: couleurCol(col), nom: nomCourt(col) + (plusieurs ? ' · ' + nomEssai(k) : ''), ancien: plusieurs && k !== essais.length - 1, constante: pts.length > 2 && pts.every(p => p[1] === pts[0][1]) });
   }
+  repere = null;
   if (!series.length && !bandes.some(bd => bd.pts.length)) {
-    ctx.textAlign = 'center'; ctx.font = '16px system-ui, Arial';
-    const msg = !pris ? 'Ouvrez cette page avec Google Chrome ou Microsoft Edge.'
-      : !port ? 'Branchez la carte : la courbe se tracera ici.'
-      : commandes.length ? 'Cliquez sur un bouton au-dessus pour lancer une mesure.' : 'En attente des mesures de la carte…';
-    ctx.fillText(msg, W / 2, H / 2);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#5b6675';
+    const msg = port ? (commandes.length && !modeDemo ? 'Cliquez sur un bouton de commande pour lancer une mesure.' : 'En attente des mesures…')
+      : demoType ? 'Branchez la carte, ou cliquez sur « Essayer sans carte » : la courbe se tracera ici.'
+      : pris ? 'Branchez la carte : la courbe se tracera ici.' : 'Ouvrez cette page avec Google Chrome ou Microsoft Edge sur un ordinateur.';
+    // repère vide, pour que la zone se lise déjà comme un graphique
+    ctx.strokeStyle = '#e6ebf1'; for (let k = 1; k < 5; k++) { const y = h + k * (H - h - b) / 5; ctx.beginPath(); ctx.moveTo(g, y); ctx.lineTo(W - d, y); ctx.stroke(); }
+    ctx.strokeStyle = '#c9d1da'; ctx.beginPath(); ctx.moveTo(g, h); ctx.lineTo(g, H - b); ctx.lineTo(W - d, H - b); ctx.stroke();
+    ctx.font = '600 16px system-ui, Arial'; ctx.fillStyle = 'rgba(255,255,255,.9)'; const wm = ctx.measureText(msg).width;
+    ctx.fillRect(W / 2 - wm / 2 - 14, H / 2 - 20, wm + 28, 40); ctx.fillStyle = '#5b6675'; ctx.textBaseline = 'middle'; ctx.fillText(msg, W / 2, H / 2);
     return;
   }
   const tous = series.flatMap(s => s.pts), xs = [...tous, ...bandes.flatMap(bd => bd.pts)].map(p => p[0]), ys = tous.length ? tous.map(p => p[1]) : [0, 1];
@@ -860,17 +1219,17 @@ function tracer() {
   const gy = graduations(Math.min(...ys), Math.max(...ys), Math.max(3, Math.floor((H - h - b) / 50)));
   const X = x => g + (x - gx.min) / (gx.max - gx.min) * (W - g - d);
   const Y = y => H - b - (y - gy.min) / (gy.max - gy.min) * (H - h - b);
+  repere = { X, Y, series, gx, gy, g, d, h, b, W, H };
   ctx.strokeStyle = '#e6ebf1'; ctx.lineWidth = 1;
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   for (const v of gx.g) { ctx.beginPath(); ctx.moveTo(X(v), h); ctx.lineTo(X(v), H - b); ctx.stroke(); ctx.fillText(ecrire(v, gx.pas), X(v), H - b + 6); }
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
   for (const v of gy.g) { ctx.beginPath(); ctx.moveTo(g, Y(v)); ctx.lineTo(W - d, Y(v)); ctx.stroke(); ctx.fillText(ecrire(v, gy.pas), g - 6, Y(v)); }
-  // bandes de fond : intervalles où une colonne OUI/NON vaut 1 (ex. chauffage allumé)
   for (const { col, pts } of bandes) {
-    ctx.fillStyle = couleurCol(col); ctx.globalAlpha = 0.16;
+    ctx.fillStyle = couleurCol(col); ctx.globalAlpha = 0.14;
     for (let i = 0; i < pts.length; i++) {
       if (!pts[i][1]) continue;
-      let j = i; while (j + 1 < pts.length && pts[j + 1][1]) j++;   // intervalle continu « 1 » : un seul rectangle
+      let j = i; while (j + 1 < pts.length && pts[j + 1][1]) j++;
       const x1 = X(pts[i][0]), x2 = j + 1 < pts.length ? X(pts[j + 1][0]) : X(pts[j][0]) + 3;
       ctx.fillRect(Math.min(x1, x2), h, Math.abs(x2 - x1), H - b - h);
       i = j;
@@ -881,11 +1240,9 @@ function tracer() {
   ctx.fillStyle = '#1c2430'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.font = '600 14px system-ui, Arial';
   ctx.fillText($('axeX').selectedOptions[0]?.text || '', g + (W - g - d) / 2, H - 4);
   ctx.save(); ctx.translate(16, h + (H - h - b) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle';
-  // titre de l'axe vertical : les grandeurs mesurées (pas les droites constantes comme les seuils ou la consigne)
   const colsY = []; for (const sr of series) if (!sr.constante && !colsY.includes(sr.col)) colsY.push(sr.col);
   if (!colsY.length) for (const sr of series) if (!colsY.includes(sr.col)) colsY.push(sr.col);
   ctx.fillText(colsY.map(nomCourt).join(' ; '), 0, 0); ctx.restore();
-  // bande d'hystérésis : entre deux droites constantes nommées « seuil » (régulation à deux seuils)
   const seuils = series.filter(sr => sr.constante && !sr.ancien && /seuil/i.test(nomCol(sr.col)));
   if (seuils.length === 2) {
     const [v1, v2] = seuils.map(sr => sr.pts[0][1]).sort((p, q) => p - q), u = uniteDe(seuils[0].col);
@@ -893,13 +1250,12 @@ function tracer() {
     if (Y(v1) - Y(v2) > 24) { ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2b6b3b'; ctx.fillText('Hystérésis : ' + fr(v2 - v1) + (u ? ' ' + u : ''), g + 8, (Y(v1) + Y(v2)) / 2); ctx.restore(); }
   }
   for (const { pts, coul, ancien, constante } of series) {
-    ctx.strokeStyle = coul; ctx.globalAlpha = ancien ? 0.45 : 1; ctx.lineWidth = constante ? 2 : 2.2; ctx.setLineDash(ancien || constante ? [8, 5] : []);
-    ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
+    ctx.strokeStyle = coul; ctx.globalAlpha = ancien ? 0.45 : 1; ctx.lineWidth = constante ? 2 : 2.4; ctx.setLineDash(ancien || constante ? [8, 5] : []);
+    ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
     ctx.setLineDash([]);
     if (!constante && pts.length <= 250) { const rr = pts.length <= 80 ? 3 : 2; ctx.fillStyle = coul; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Y(y), rr, 0, 2 * Math.PI); ctx.fill(); } }
     ctx.globalAlpha = 1;
   }
-  // noms écrits sur les droites constantes (seuils, consigne…)
   ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   for (const sr of series) if (sr.constante && !sr.ancien && /seuil|consigne|limite|cible|r[ée]f[ée]rence/i.test(nomCol(sr.col))) {
     const v = sr.pts[0][1], u = uniteDe(sr.col), txt = baseDe(sr.col) + ' : ' + fr(v) + (u ? ' ' + u : '');
@@ -907,7 +1263,6 @@ function tracer() {
     ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(txt, W - d - 6, y); ctx.fillStyle = sr.coul; ctx.fillText(txt, W - d - 6, y);
   }
   ctx.restore();
-  // événements notés par l'élève (ex. « porte ouverte ») : trait vertical à l'instant noté
   if (eD && eD.notes && eD.notes.length) {
     ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     eD.notes.forEach((nt, j) => {
@@ -920,7 +1275,7 @@ function tracer() {
     });
     ctx.restore();
   }
-  if (plusieurs) {   // légende en haut à gauche : trait plein = dernier essai, pointillés = essais précédents
+  if (plusieurs) {
     ctx.save(); ctx.font = '13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     const x0 = g + 10, wT = Math.max(ctx.measureText('essais précédents').width, ctx.measureText('dernier essai').width);
     ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(x0 - 6, h + 2, wT + 48, 40);
@@ -929,17 +1284,48 @@ function tracer() {
     ctx.setLineDash([6, 4]); ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(x0, h + 31); ctx.lineTo(x0 + 26, h + 31); ctx.stroke();
     ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.fillText('essais précédents', x0 + 34, h + 31); ctx.restore();
   }
-  // lecture des valeurs : trait vertical sous la souris (ou le doigt) et, pour chaque courbe, le point mesuré le plus proche en abscisse
+  const ux = uniteX(), nx = nomX();
+  // ----- outil « Mesurer un écart » : deux points A et B, Δx et Δy -----
+  if (outil === 'ecart') {
+    const marque = (p, lettre, coul) => {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      ctx.font = '700 14px system-ui, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff';
+      ctx.strokeText(lettre, X(p.x), Y(p.y) - 9); ctx.fillStyle = coul; ctx.fillText(lettre, X(p.x), Y(p.y) - 9);
+    };
+    const survol = curseurPx !== null ? pointProche(curseurPx, curseurPy) : null;
+    const B = ecartB || (ecartA && survol ? { x: survol.x, y: survol.y, s: survol.s, provisoire: true } : null);
+    ctx.save();
+    if (ecartA && B) {
+      const uy = uniteDe(ecartA.s.col), dx = B.x - ecartA.x, dy = B.y - ecartA.y;
+      ctx.globalAlpha = B.provisoire ? .55 : 1;
+      ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      for (const p of [ecartA, B]) { ctx.beginPath(); ctx.moveTo(X(p.x), h); ctx.lineTo(X(p.x), H - b); ctx.stroke(); ctx.beginPath(); ctx.moveTo(g, Y(p.y)); ctx.lineTo(W - d, Y(p.y)); ctx.stroke(); }
+      ctx.setLineDash([]); ctx.fillStyle = ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 2;
+      const yf = Math.min(Y(ecartA.y), Y(B.y)) - 26 < h + 4 ? Math.max(Y(ecartA.y), Y(B.y)) + 26 : Math.min(Y(ecartA.y), Y(B.y)) - 26;
+      if (Math.abs(X(B.x) - X(ecartA.x)) > 16) fleche(ctx, X(ecartA.x), yf, X(B.x), yf);
+      if (Math.abs(Y(B.y) - Y(ecartA.y)) > 16) fleche(ctx, X(B.x) + 18, Y(ecartA.y), X(B.x) + 18, Y(B.y));
+      const lignes = [{ t: 'Δ' + nx + ' = ' + ecrire(Math.abs(dx), gx.pas / 10) + (ux ? ' ' + ux : ''), c: '#d6336c' }, { t: 'Δ' + baseDe(ecartA.s.col) + ' = ' + ecrire(Math.abs(dy), gy.pas / 10) + (uy ? ' ' + uy : ''), c: '#d6336c' },
+        { t: 'A : ' + ecrire(ecartA.x, gx.pas / 10) + ' ; ' + ecrire(ecartA.y, gy.pas / 10) + '   B : ' + ecrire(B.x, gx.pas / 10) + ' ; ' + ecrire(B.y, gy.pas / 10), c: '#5b6675', petit: true }];
+      ctx.font = '700 15px system-ui, Arial'; const w = Math.max(...lignes.map(l => { ctx.font = l.petit ? '12px system-ui, Arial' : '700 15px system-ui, Arial'; return ctx.measureText(l.t).width; })) + 20;
+      const bx = Math.min(Math.max(g + 8, (X(ecartA.x) + X(B.x)) / 2 - w / 2), W - d - w - 4), by = h + 6;
+      ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.strokeStyle = '#f3a3bd'; ctx.lineWidth = 1.5; ctx.fillRect(bx, by, w, 66); ctx.strokeRect(bx, by, w, 66);
+      lignes.forEach((l, i) => { ctx.font = l.petit ? '12px system-ui, Arial' : '700 15px system-ui, Arial'; ctx.fillStyle = l.c; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(l.t, bx + 10, by + 14 + i * 20); });
+      ctx.globalAlpha = B.provisoire ? .55 : 1; marque(B, 'B', '#d6336c'); ctx.globalAlpha = 1;
+    } else if (survol) { ctx.globalAlpha = .5; marque(survol, 'A', '#d6336c'); ctx.globalAlpha = 1; }
+    if (ecartA) marque(ecartA, 'A', '#d6336c');
+    ctx.restore();
+    return;
+  }
+  // ----- outil « Lire une valeur » -----
   if (curseurPx !== null && curseurPx >= g && curseurPx <= W - d) {
     const xd = gx.min + (curseurPx - g) / (W - g - d) * (gx.max - gx.min);
     const lus = series.filter(s => !s.constante).map(s => { let m = s.pts[0]; for (const p of s.pts) if (Math.abs(p[0] - xd) < Math.abs(m[0] - xd)) m = p; return { s, p: m }; });
     if (lus.length) {
-      const xl = lus.reduce((a, b) => Math.abs(a.p[0] - xd) <= Math.abs(b.p[0] - xd) ? a : b).p[0];
+      const xl = lus.reduce((a, b2) => Math.abs(a.p[0] - xd) <= Math.abs(b2.p[0] - xd) ? a : b2).p[0];
       ctx.save(); ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(xl), h); ctx.lineTo(X(xl), H - b); ctx.stroke(); ctx.setLineDash([]);
       for (const { s, p } of lus) { ctx.fillStyle = '#fff'; ctx.strokeStyle = s.coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
       ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      const lignes = [{ t: ($('axeX').selectedOptions[0]?.text || 'x').replace(/\s*\(.*\)\s*$/, '') + ' = ' + ecrire(xl, gx.pas / 10) + (/\(([^)]*)\)/.exec($('axeX').selectedOptions[0]?.text || '') ? ' ' + /\(([^)]*)\)/.exec($('axeX').selectedOptions[0].text)[1] : ''), c: '#1c2430' },
-        ...lus.map(({ s, p }) => ({ t: s.nom + ' = ' + ecrire(p[1], gy.pas / 10), c: s.coul }))];
+      const lignes = [{ t: nx + ' = ' + ecrire(xl, gx.pas / 10) + (ux ? ' ' + ux : ''), c: '#1c2430' }, ...lus.map(({ s, p }) => ({ t: s.nom + ' = ' + ecrire(p[1], gy.pas / 10), c: s.coul }))];
       const w = Math.max(...lignes.map(l => ctx.measureText(l.t).width)) + 16, hh = lignes.length * 20 + 8;
       let bx = X(xl) + 12; if (bx + w > W - d) bx = X(xl) - 12 - w;
       const by = h + 4;
@@ -949,13 +1335,22 @@ function tracer() {
     }
   }
 }
-let curseurPx = null;   // abscisse du curseur sur le graphique (pixels), null = pas de lecture
 { const c = $('graphe');
-  const place = e => { curseurPx = e.clientX - c.getBoundingClientRect().left; demanderTrace(); };
-  c.addEventListener('pointermove', place); c.addEventListener('pointerdown', place);
-  c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { curseurPx = null; demanderTrace(); } });   // au doigt, la lecture reste affichée jusqu'au toucher suivant
+  const place = e => { const r = c.getBoundingClientRect(); curseurPx = e.clientX - r.left; curseurPy = e.clientY - r.top; demanderTrace(); };
+  c.addEventListener('pointermove', place);
+  c.addEventListener('pointerdown', e => {
+    place(e);
+    if (outil !== 'ecart') return;
+    const p = pointProche(curseurPx, curseurPy); if (!p) return;
+    if (!ecartA || ecartB) { ecartA = { x: p.x, y: p.y, s: p.s }; ecartB = null; $('aideOutil').textContent = 'Point A placé. Cliquez sur le point B.'; }
+    else { ecartB = { x: p.x, y: p.y, s: p.s }; $('aideOutil').textContent = 'Écart mesuré. Cliquez de nouveau pour recommencer.'; }
+    demanderTrace();
+  });
+  c.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { curseurPx = curseurPy = null; demanderTrace(); } });
 }
-majColonnes(); restaurer(); tracer(); majTableau();
+
+majColonnes(); restaurer(); majRecuperer(); ajusterHauteurs(); tracer(); majTableau();
+if (params.get('demo') === '1' && demoType) setTimeout(demoParlante, 300);
 </script>
 </body>
 </html>
