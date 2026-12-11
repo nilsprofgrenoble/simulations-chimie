@@ -16,6 +16,19 @@ export const Alg = ({ children }) => <span style={{ textDecoration: 'overline', 
 const X0 = 30, YA = 150, PY = 13;                            // x(cm) = X0 + PX·(cm − début de la vue) ; axe optique à YA ; 13 px par cm verticalement
 const Y = h => YA - PY * h;
 const clampY = y => Math.max(16, Math.min(282, y));
+// Segment de rayon coupé au bord du cadre (16 ≤ y ≤ 282) SANS changer sa pente : ramener une extrémité dans le cadre ferait passer le rayon à côté de F′ ou de B′.
+function Seg({ x1, y1, x2, y2, ...prop }) {
+  const lo = 16, hi = 282, dy = y2 - y1;
+  let t0 = 0, t1 = 1;
+  if (Math.abs(dy) < 1e-9) { if (y1 < lo || y1 > hi) return null; }
+  else {
+    const ta = (lo - y1) / dy, tb = (hi - y1) / dy;
+    t0 = Math.max(t0, Math.min(ta, tb)); t1 = Math.min(t1, Math.max(ta, tb));
+    if (t0 >= t1) return null;
+  }
+  const px = t => x1 + (x2 - x1) * t, py = t => y1 + dy * t;
+  return <line x1={px(t0)} y1={py(t0)} x2={px(t1)} y2={py(t1)} {...prop} />;
+}
 function Fleche({ x, h, c, tirets = false, larg = 3.5 }) {
   const y1 = clampY(Y(h)), haut = h >= 0;
   return <g>
@@ -48,9 +61,9 @@ export function Banc({ vue = [0, 100], xo = 0, xl = 30, xs = 60, f = 10, mode = 
       const c = K.r[i];
       const yEnd = M.yRayon(r, fin);
       raysEls.push(<g key={r.nom}>
-        <line x1={X(xo)} y1={Y(M.AB)} x2={xL} y2={clampY(Y(r.pL[1]))} stroke={c} strokeWidth="2" />
-        <line x1={xL} y1={clampY(Y(r.pL[1]))} x2={X(xl + fin)} y2={clampY(Y(yEnd))} stroke={c} strokeWidth="2" />
-        {virtuel && OAp < 0 && Math.abs(OAp) < 200 && <line x1={xL} y1={clampY(Y(r.pL[1]))} x2={X(xl + OAp)} y2={clampY(Y(g * M.AB))} stroke={c} strokeWidth="1.6" strokeDasharray="5 4" />}
+        <Seg x1={X(xo)} y1={Y(M.AB)} x2={xL} y2={Y(r.pL[1])} stroke={c} strokeWidth="2" />
+        <Seg x1={xL} y1={Y(r.pL[1])} x2={X(xl + fin)} y2={Y(yEnd)} stroke={c} strokeWidth="2" />
+        {virtuel && OAp < 0 && Math.abs(OAp) < 200 && <Seg x1={xL} y1={Y(r.pL[1])} x2={X(xl + OAp)} y2={Y(g * M.AB)} stroke={c} strokeWidth="1.6" strokeDasharray="5 4" />}
       </g>);
     });
   }
@@ -58,7 +71,7 @@ export function Banc({ vue = [0, 100], xo = 0, xl = 30, xs = 60, f = 10, mode = 
     [-1.6, 0, 1.6].forEach((h, i) => {
       const yEnd = h + (-h / f) * (BANCMAX - xl);
       raysEls.push(<g key={i}><line x1={X0} y1={Y(h)} x2={xL} y2={Y(h)} stroke={K.r[i]} strokeWidth="2" />
-        <line x1={xL} y1={Y(h)} x2={X(Math.min(BANCMAX, ecran ? xs : BANCMAX))} y2={clampY(Y(h + (-h / f) * ((ecran ? xs : BANCMAX) - xl)))} stroke={K.r[i]} strokeWidth="2" />{void yEnd}</g>);
+        <Seg x1={xL} y1={Y(h)} x2={X(Math.min(BANCMAX, ecran ? xs : BANCMAX))} y2={Y(h + (-h / f) * ((ecran ? xs : BANCMAX) - xl))} stroke={K.r[i]} strokeWidth="2" />{void yEnd}</g>);
     });
   }
   if (mode === 'miroir' && rayons) {
@@ -71,9 +84,9 @@ export function Banc({ vue = [0, 100], xo = 0, xl = 30, xs = 60, f = 10, mode = 
       const yObj = yL2 + s2 * x;
       raysEls.push(<g key={i}>
         <line x1={X(xo)} y1={YA} x2={xL} y2={Y(h)} stroke={K.r[i]} strokeWidth="2" />
-        <line x1={xL} y1={Y(h)} x2={X(xl + e)} y2={clampY(Y(yM))} stroke={K.r[i]} strokeWidth="2" />
-        <line x1={X(xl + e)} y1={clampY(Y(yM))} x2={xL} y2={clampY(Y(yL2))} stroke={K.r[i]} strokeWidth="2" strokeDasharray="7 3" />
-        <line x1={xL} y1={clampY(Y(yL2))} x2={X(xo)} y2={clampY(Y(yObj))} stroke={K.r[i]} strokeWidth="2" strokeDasharray="7 3" />
+        <Seg x1={xL} y1={Y(h)} x2={X(xl + e)} y2={Y(yM)} stroke={K.r[i]} strokeWidth="2" />
+        <Seg x1={X(xl + e)} y1={Y(yM)} x2={xL} y2={Y(yL2)} stroke={K.r[i]} strokeWidth="2" strokeDasharray="7 3" />
+        <Seg x1={xL} y1={Y(yL2)} x2={X(xo)} y2={Y(yObj)} stroke={K.r[i]} strokeWidth="2" strokeDasharray="7 3" />
       </g>);
     });
   }
@@ -181,7 +194,7 @@ export function CarteRayons() {
     <text x="150" y="186" fontSize="13" fill={K.gris} textAnchor="middle">trois rayons issus de B se croisent en B′</text>
   </Carte>;
 }
-const bar = t => <mi mathvariant="normal">{t}</mi>;
+const bar = t => <mi mathvariant="normal" style={{ textDecoration: "overline" }}>{t}</mi>;   // distance algébrique : barre au-dessus
 const FP = <mi mathvariant="normal">f′</mi>;
 export const F_CONJ = <Formule><mfrac><mn>1</mn>{bar('OA′')}</mfrac><mo>−</mo><mfrac><mn>1</mn>{bar('OA')}</mfrac><mo>=</mo><mfrac><mn>1</mn>{FP}</mfrac></Formule>;
 export const F_GAMMA = <Formule><mi>γ</mi><mo>=</mo><mfrac>{bar('A′B′')}{bar('AB')}</mfrac><mo>=</mo><mfrac>{bar('OA′')}{bar('OA')}</mfrac></Formule>;
