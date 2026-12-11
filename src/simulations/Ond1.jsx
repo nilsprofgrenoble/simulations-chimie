@@ -13,6 +13,7 @@ import { Chips, StyleAnim } from "./exploAnim";
 //  Capacités visées (jamais affichées) : partie « Ondes mécaniques » du programme de PCM de 1STL (annexe 3). Notions de la séquence 10 du Moodle PCM 1STL de
 //  Montpellier, sans ses situations ni valeurs (liste interdite : claude/suivi_voieA_1STL_PCM.md).
 // ====================================================
+const milliers = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');   // espace fine insécable des milliers
 const BLEU = '#0369a1', NB = M.NB, nb = M.nbf;
 const SIM_ID = 427, CLES = ['ond1-guide-p1', 'ond1-guide-p2'];
 declarerDefis(SIM_ID, [['celerite', 'Célérité, retard, distance'], ['lambda', 'Longueur d’onde']]);
@@ -113,7 +114,7 @@ export function SimulationOnd1() {
         expl: 'Déformation verticale (se lever), propagation horizontale : la ola est une onde transversale.',
         indice: 'Comparez la direction du mouvement des spectateurs et celle de la propagation.' } },
     { id: 'long', titre: 'Le son',
-      texte: <>Un haut-parleur fait vibrer l’air : les couches d’air se rapprochent puis s’écartent (ci-contre, vue de très près). Ces zones de <strong>surpression</strong> et de dépression, la <strong>pression acoustique</strong>, se propagent.</>,
+      texte: <>Un haut-parleur fait vibrer l’air : les couches d’air se rapprochent puis s’écartent (ci-contre, vue de très près). Ces zones de <strong>surpression</strong> et de dépression se propagent ; l’écart de pression par rapport à l’air au repos s’appelle la <strong>pression acoustique</strong>.</>,
       tache: { type: 'qcm', q: 'Quelle est la nature de l’onde sonore ?', ordreFixe: true, bonne: 3,
         options: ['Transversale : l’air monte et descend', 'Un transport d’air du haut-parleur à l’oreille', 'Une onde qui n’existe que dans les solides', 'Longitudinale : l’air vibre dans l’axe'],
         expl: 'Les couches d’air vibrent d’avant en arrière, parallèlement à la propagation : le son est une onde longitudinale. L’air ne voyage pas jusqu’à l’oreille.',
@@ -240,18 +241,20 @@ export function SimulationOnd1() {
   const maj = o => setDefi(d => ({ ...d, ...o, verifie: false, corr: false }));
   const md = defi ? M.milieu(defi.mil) : null;
   const enonceCel = defi && defi.genre === 'celerite' && (defi.type === 'celerite'
-    ? <>Un son parcourt <strong>{defi.D}{NB}m</strong> dans l’{md.id === 'air' ? 'air' : md.id === 'eau' ? 'eau' : 'acier'} avec un retard de <strong>{nb(defi.tau, 3)}{NB}s</strong>. Quelle est sa célérité ?</>
+    ? <>Un son parcourt <strong>{milliers(defi.D)}{NB}m</strong> dans un matériau inconnu avec un retard de <strong>{nb(defi.tau, 3)}{NB}s</strong>. Calculez sa célérité, puis identifiez le matériau dans la table.
+      <div style={{ ...styleBoite, padding: '6px 10px', marginTop: 6, maxWidth: 300 }}>{M.MILIEUX.map(m => <div key={m.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><span>{m.id === 'air' ? 'air (20 °C)' : m.id === 'eau' ? 'eau' : 'acier'}</span><strong>{milliers(m.c)}{NB}m/s</strong></div>)}</div></>
     : defi.type === 'retard'
-      ? <>Avec quel retard un son parcourt-il <strong>{defi.D}{NB}m</strong> dans l’{md.id === 'air' ? 'air' : md.id === 'eau' ? 'eau' : 'acier'} (célérité <strong>{md.c}{NB}m/s</strong>) ?</>
-      : <>Un son se propage dans l’{md.id === 'air' ? 'air' : md.id === 'eau' ? 'eau' : 'acier'} (célérité <strong>{md.c}{NB}m/s</strong>) avec un retard de <strong>{nb(defi.tau, 3)}{NB}s</strong>. Quelle distance a-t-il parcourue ?</>);
+      ? <>Avec quel retard un son parcourt-il <strong>{milliers(defi.D)}{NB}m</strong> dans l’{md.id === 'air' ? 'air' : md.id === 'eau' ? 'eau' : 'acier'} (célérité <strong>{milliers(md.c)}{NB}m/s</strong>) ?</>
+      : <>Un son se propage dans l’{md.id === 'air' ? 'air' : md.id === 'eau' ? 'eau' : 'acier'} (célérité <strong>{milliers(md.c)}{NB}m/s</strong>) avec un retard de <strong>{nb(defi.tau, 3)}{NB}s</strong>. Quelle distance a-t-il parcourue ?</>);
   const unite = defi && (defi.genre === 'lambda' ? 'm' : defi.type === 'celerite' ? 'm/s' : defi.type === 'retard' ? 's' : 'm');
   const voletDefi = defi && (<div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
       {[['celerite', 'Célérité, retard, distance'], ['lambda', 'Longueur d’onde']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
     </div>
     <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />{defi.genre === 'celerite' ? 'Défi : célérité, retard, distance' : 'Défi : longueur d’onde'}</div>
-    <div style={{ ...lbl, marginBottom: 8 }}>{defi.genre === 'celerite' ? enonceCel : <>Un son de fréquence <strong>{defi.f}{NB}Hz</strong> se propage dans l’{md.id === 'air' ? 'air' : md.id === 'eau' ? 'eau' : 'acier'} (célérité <strong>{md.c}{NB}m/s</strong>). Quelle est sa longueur d’onde ?</>}</div>
-    <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', fontWeight: 700 }}>Réponse : <input value={defi.rep} onChange={ev => maj({ rep: ev.target.value })} inputMode="decimal" aria-label={`Réponse en ${unite}`} style={{ ...sel, width: 120 }} /> {unite}</label>
+    <div style={{ ...lbl, marginBottom: 8 }}>{defi.genre === 'celerite' ? enonceCel : <>Un son de fréquence <strong>{milliers(defi.f)}{NB}Hz</strong> se propage dans l’{md.id === 'air' ? 'air' : md.id === 'eau' ? 'eau' : 'acier'} (célérité <strong>{milliers(md.c)}{NB}m/s</strong>). Quelle est sa longueur d’onde ?</>}</div>
+    {defi.genre === 'celerite' && defi.type === 'celerite' && <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', fontWeight: 700, marginBottom: 6 }}>Matériau : <select value={defi.repMil || ''} onChange={ev => maj({ repMil: ev.target.value })} style={{ ...sel, minHeight: 42 }}><option value="">choisir…</option><option value="air">air</option><option value="eau">eau</option><option value="acier">acier</option></select></label>}
+    <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', fontWeight: 700 }}>{defi.genre === 'celerite' && defi.type === 'celerite' ? 'Célérité :' : 'Réponse :'} <input value={defi.rep} onChange={ev => maj({ rep: ev.target.value })} inputMode="decimal" aria-label={`Réponse en ${unite}`} style={{ ...sel, width: 120 }} /> {unite}</label>
     <IndiceDefi>{defi.genre === 'celerite' ? 'v = d divisé par τ : isolez la grandeur demandée.' : 'λ = v divisé par f.'}</IndiceDefi>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
@@ -260,9 +263,9 @@ export function SimulationOnd1() {
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.dq.msg : `✗ ${defi.dq.msg}`}</div>}
     {defi.verifie && !defi.ok && defi.corr && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
-      {defi.genre === 'lambda' ? <>λ = {md.c} divisé par {defi.f} = <strong>{nb(M.attenduLambda(defi), M.attenduLambda(defi) < 0.1 ? 4 : 3)}{NB}m</strong>.</>
-        : defi.type === 'celerite' ? <>v = {defi.D} divisé par {nb(defi.tau, 3)} ≈ <strong>{nb(md.c, 0)}{NB}m/s</strong>.</>
-          : defi.type === 'retard' ? <>τ = {defi.D} divisé par {md.c} = <strong>{nb(defi.D / md.c, 3)}{NB}s</strong>.</> : <>d = {md.c} × {nb(defi.tau, 3)} ≈ <strong>{nb(defi.D, 0)}{NB}m</strong>.</>}
+      {defi.genre === 'lambda' ? <>λ = {milliers(md.c)} divisé par {milliers(defi.f)} = <strong>{nb(M.attenduLambda(defi), M.attenduLambda(defi) < 0.1 ? 4 : 3)}{NB}m</strong>.</>
+        : defi.type === 'celerite' ? <>v = {milliers(defi.D)} divisé par {nb(defi.tau, 3)} ≈ <strong>{milliers(md.c)}{NB}m/s</strong> : c’est la valeur de la table pour <strong>{md.id === 'air' ? 'l’air' : md.id === 'eau' ? 'l’eau' : 'l’acier'}</strong>.</>
+          : defi.type === 'retard' ? <>τ = {milliers(defi.D)} divisé par {milliers(md.c)} = <strong>{nb(defi.D / md.c, 3)}{NB}s</strong>.</> : <>d = {milliers(md.c)} × {nb(defi.tau, 3)} ≈ <strong>{milliers(defi.D)}{NB}m</strong>.</>}
     </div>}
   </div>);
   const sceneDefi = defi && (defi.genre === 'lambda' ? <Oscillo f={defi.f} tMax={defi.f >= 2000 ? 10 / defi.f : 0.01} label={`Son de fréquence ${defi.f} Hz enregistré par un micro.`} /> : <Couches t={1.2} f={0.8} c={36} compact label="Son se propageant dans un milieu matériel." />);

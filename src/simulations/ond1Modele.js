@@ -42,6 +42,12 @@ export function attenduCelerite(q) { const c = milieu(q.mil).c; return q.type ==
 export function diagCelerite(q, x) {
   const v = attenduCelerite(q), c = milieu(q.mil).c, u = q.type === 'celerite' ? 'm/s' : q.type === 'retard' ? 's' : 'm';
   if (!Number.isFinite(x) || x <= 0) return { ok: false, msg: `Entrez une valeur positive en ${u}.` };
+  // sous-type « célérité » : le milieu n'est pas nommé ; l'élève calcule v puis identifie le milieu dans la table
+  if (q.type === 'celerite' && Math.abs(x - v) <= 0.03 * v) {
+    if (!q.repMil) return { ok: false, msg: 'Il manque le matériau : comparez votre célérité aux valeurs de la table et choisissez-le.' };
+    if (q.repMil !== q.mil) return { ok: false, msg: `Votre célérité (${nbf(x, 0)} m/s) est juste, mais comparez-la aux valeurs de la table : ce n’est pas ce matériau.` };
+    return { ok: true, msg: `✓ v = ${nbf(c, 0)} m/s : c’est la célérité du son dans ${q.mil === 'air' ? 'l’air' : q.mil === 'eau' ? 'l’eau' : 'l’acier'}.` };
+  }
   if (Math.abs(x - v) <= 0.03 * v) return { ok: true, msg: `✓ ${q.type === 'celerite' ? `v = ${nbf(c, 0)} m/s` : q.type === 'retard' ? `τ = ${nbf(v, 3)} s` : `d = ${nbf(v, 0)} m`}.` };
   if (q.type === 'celerite' && Math.abs(x - q.tau / q.D) <= 0.03 * q.tau / q.D) return { ok: false, msg: 'Fraction renversée : v = distance divisée par retard.' };
   if (q.type === 'retard' && Math.abs(x - c / q.D) <= 0.03 * c / q.D) return { ok: false, msg: 'Fraction renversée : τ = distance divisée par célérité.' };

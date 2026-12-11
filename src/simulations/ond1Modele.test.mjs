@@ -9,7 +9,8 @@ t(M.risque(60) === 'sans risque' && M.risque(95) === 'risque' && M.risque(125) =
 t(M.audible(1000) && !M.audible(40000) && !M.audible(10), 'audible');
 for (let i = 0; i < 3000; i++) {
   const q = M.tirageCelerite(), v = M.attenduCelerite(q);
-  t(v > 0 && Number.isFinite(v), 'cel > 0'); t(M.diagCelerite(q, v).ok && !M.diagCelerite(q, v * 1.2).ok && !M.diagCelerite(q, NaN).ok, 'diag cel ' + JSON.stringify(q));
+  t(v > 0 && Number.isFinite(v), 'cel > 0'); const qm = { ...q, repMil: q.mil }; t(M.diagCelerite(qm, v).ok && !M.diagCelerite(qm, v * 1.2).ok && !M.diagCelerite(qm, NaN).ok, 'diag cel ' + JSON.stringify(q));
+  if (q.type === 'celerite') t(!M.diagCelerite(q, v).ok && !M.diagCelerite({ ...q, repMil: q.mil === 'air' ? 'eau' : 'air' }, v).ok, 'milieu exigé ' + JSON.stringify(q));
   const l = M.tirageLambda(), w = M.attenduLambda(l); t(w > 0, 'lambda > 0'); t(M.diagLambda(l, w).ok && !M.diagLambda(l, w * 1.2).ok && !M.diagLambda(l, -1).ok, 'diag lambda');
 }
 console.log(`${ok} réussis, ${ko} échecs`);
