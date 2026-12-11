@@ -2870,9 +2870,9 @@ function genDis1Calcul() {
 }
 
 function genOrg1Calcul() {
-  const mol = tire([['CH₃–CH₂–CH₂–CH₂–CHO', 'pentanal', 5, 10, 1, 0], ['CH₃–CO–CH₂–CH₂–CH₂–CH₃', 'hexan-2-one', 6, 12, 1, 0], ['CH₃–CH(CH₃)–CH₂–COOH', 'acide 3-méthylbutanoïque', 5, 10, 2, 0], ['CH₃–CH₂–CH₂–CH₂–CH₂–NH₂', 'pentan-1-amine', 5, 13, 0, 1], ['HOCH₂–CH(NH₂)–COOH', 'sérine', 3, 7, 3, 1]]);
+  const mol = tire([['CH₃–CH₂–CH₂–CH₂–CHO', 'le pentanal', 5, 10, 1, 0], ['CH₃–CO–CH₂–CH₂–CH₂–CH₃', 'l’hexan-2-one', 6, 12, 1, 0], ['CH₃–CH(CH₃)–CH₂–COOH', 'l’acide 3-méthylbutanoïque', 5, 10, 2, 0], ['CH₃–CH₂–CH₂–CH₂–CH₂–NH₂', 'la pentan-1-amine', 5, 13, 0, 1], ['HOCH₂–CH(NH₂)–COOH', 'la sérine', 3, 7, 3, 1]]);
   const [sd, nom, nC, nH, nO, nN] = mol, M = nC * 12.0 + nH * 1.0 + nO * 16.0 + nN * 14.0;
-  const intro = <>On étudie le {nom}, de formule semi-développée <b style={{ whiteSpace: 'nowrap' }}>{sd}</b>. Masses molaires : C 12,0 ; H 1,0 ; N 14,0 ; O 16,0 g/mol.</>;
+  const intro = <>On étudie {nom}, de formule semi-développée <b style={{ whiteSpace: 'nowrap' }}>{sd}</b>. Masses molaires : C 12,0 ; H 1,0 ; N 14,0 ; O 16,0 g/mol.</>;
   const q1 = { id: 'o0', type: 'num', q: <>Combien d’<b>atomes de carbone</b> compte la molécule ?</>, unite: 'atomes', vrai: nC, tolRel: 0.001, csMin: 1,
     aide: <>Comptez chaque C, ramifications (CH₃ entre parenthèses) et groupes CHO, CO, COOH compris.</>,
     pieges: [[nC - 1, 'N’oubliez pas le carbone du groupe caractéristique ou de la ramification.']],

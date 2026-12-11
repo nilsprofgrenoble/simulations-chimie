@@ -64,7 +64,7 @@ export function Developpee({ m, aria, max = 480, surligneGroupe = false }) {
   const pl = placer(m), ic = [];
   pl.forEach(({ k }) => ic.push(add(2 * k, 0, 'C')));
   for (let k = 0; k + 1 < m.n; k++) liens.push([ic[k], ic[k + 1], 1]);
-  pl.forEach(({ k, prises, libres }) => {
+  pl.forEach(({ k, p, prises, libres }) => {
     const c = 2 * k;
     prises.forEach(({ s, slot }) => {
       const cc = c + slot.dc, rr = slot.dr, g = s.t !== 'CH3';
@@ -73,7 +73,8 @@ export function Developpee({ m, aria, max = 480, surligneGroupe = false }) {
       else if (s.t === 'OH') { const j = add(cc, rr, 'O', g); liens.push([ic[k], j, 1]); const h = rr === 0 ? add(cc + slot.dc, 0, 'H', g) : add(cc, rr + Math.sign(rr), 'H', g); liens.push([j, h, 1]); }
       else if (s.t === 'NH2') { const j = add(cc, rr, 'N', g); liens.push([ic[k], j, 1]); const hs = rr === 0 ? [[cc + slot.dc, 0], [cc, -1]] : [[cc - 1, rr], [cc + 1, rr]]; hs.forEach(([a, b]) => liens.push([j, add(a, b, 'H', g), 1])); }
     });
-    libres.forEach(slot => liens.push([ic[k], add(c + slot.dc, slot.dr, 'H'), 1]));
+    // Autant de H que le carbone en porte réellement (une double liaison C=O occupe un emplacement mais compte pour deux liaisons).
+    libres.slice(0, O.hydrogenes(m, p)).forEach(slot => liens.push([ic[k], add(c + slot.dc, slot.dr, 'H'), 1]));
   });
   return <GrilleSvg nodes={nodes} liens={liens} colW={30} rowH={40} max={max} aria={aria || `Formule développée : ${O.semiLigne(m)}`} surligne={surligneGroupe ? n => n.g : null} />;
 }
@@ -105,8 +106,15 @@ export function Topo({ m, aria, max = 420, L = 40, surligneGroupe = false, numer
     else if (k === 0) dirs = [m.n > 1 ? 150 : 180, 270, 30];
     else if (k === m.n - 1) dirs = haut ? [30, 90, 270] : [330, 270, 90];
     else dirs = subs.length > 1 ? (haut ? [50, 130] : [230, 310]) : [haut ? 90 : 270];
-    if (k === m.n - 1 && m.n > 1) { const prev = pts[k - 1]; const ang = Math.atan2(-(y - prev[1]), x - prev[0]) / RAD; dirs = [ang, ang + 120, ang - 120]; }
-    if (k === 0 && m.n > 1) { const nx = pts[1]; const ang = Math.atan2(-(y - nx[1]), x - nx[0]) / RAD; dirs = [ang, ang + 120, ang - 120]; }
+    if (m.n > 1 && (k === 0 || k === m.n - 1)) {
+      // Carbone terminal trigonal : le 1er groupe prolonge le zigzag (à 120° de la liaison C–C, le carbone reste un sommet visible), le 2e à 120° des deux autres.
+      const nb = k === 0 ? pts[1] : pts[k - 1], angC = Math.atan2(-(nb[1] - y), nb[0] - x) / RAD;
+      const v = k === 0 ? -1 : m.n, vx = v * c30, vy = (((v % 2) + 2) % 2) ? -L / 2 : 0;
+      const zig = Math.atan2(-(vy - y), vx - x) / RAD;
+      const ecart = d => Math.abs((((d % 360) + 540) % 360) - 180);
+      const autre = ecart(zig - (angC - 120)) < 1 ? angC + 120 : angC - 120;
+      dirs = [zig, autre];
+    }
     const ord = [...subs].sort((a, b) => (a.t === 'O' ? -1 : b.t === 'O' ? 1 : 0));
     ord.forEach((s, i) => {
       const a = dirs[Math.min(i, dirs.length - 1)], ex = x + Math.cos(a * RAD) * L, ey = y - Math.sin(a * RAD) * L, g = s.t !== 'CH3';
@@ -129,7 +137,7 @@ export function Topo({ m, aria, max = 420, L = 40, surligneGroupe = false, numer
 
 // ---------- conformations du chloroéthane ----------
 /** Représentation de Cram des deux carbones (axe C–C dans le plan), pour une rotation φ du carbone de droite. */
-export function Conformation({ phi, label, energie = true, legende = true }) {
+export function Conformation({ phi, label, energie = true, legende = true, fz = 1 }) {
   const c = O.conformation(phi), S = 62, ox = 180, oy = 118;
   const pr = p => [ox + (p[0] + 0.55 * p[2]) * S * 1.15, oy - (p[1] - 0.12 * p[2]) * S];   // projection oblique : la profondeur décale vers la droite
   const liaison = (a, b, z, k) => {
@@ -145,8 +153,8 @@ export function Conformation({ phi, label, energie = true, legende = true }) {
     <svg viewBox={`0 ${energie ? -24 : 0} ${energie ? W : 330} ${energie ? 258 : 230}`} style={stl(energie ? 480 : 330)} role="img" aria-label={label || `Chloroéthane en représentation de Cram, rotation de ${Math.round(phi)}° autour de la liaison C–C : conformation ${type}.`}>
       {liaison(c.C1, c.C2, 0, 'cc')}
       {groupes.map((g, i) => liaison(g.C, g.p, g.p[2], `g${i}`))}
-      {groupes.map((g, i) => { const [x, y] = pr(g.p); return <text key={`t${i}`} x={x} y={y + 7} textAnchor="middle" fontSize={g.s === 'Cl' ? 19 : 18} fontWeight="800" fill={g.s === 'Cl' ? COUL.vert : COUL.txt} opacity={g.p[2] < -0.35 ? 0.75 : 1}>{g.s}</text>; })}
-      {[c.C1, c.C2].map((p, i) => { const [x, y] = pr(p); return <text key={`c${i}`} x={x} y={y + 7} textAnchor="middle" fontSize="20" fontWeight="800" fill={COUL.txt}>C</text>; })}
+      {groupes.map((g, i) => { const [x, y] = pr(g.p); return <text key={`t${i}`} x={x} y={y + 7} textAnchor="middle" fontSize={(g.s === 'Cl' ? 19 : 18) * fz} fontWeight="800" fill={g.s === 'Cl' ? COUL.vert : COUL.txt} opacity={g.p[2] < -0.35 ? 0.75 : 1}>{g.s}</text>; })}
+      {[c.C1, c.C2].map((p, i) => { const [x, y] = pr(p); return <text key={`c${i}`} x={x} y={y + 7} textAnchor="middle" fontSize={20 * fz} fontWeight="800" fill={COUL.txt}>C</text>; })}
       {legende && <T x={180} y={222} s={14} c={type === 'décalée' ? COUL.vert : type === 'éclipsée' ? COUL.rouge : COUL.txt2}>conformation {type}</T>}
       {energie && <g>
         <T x={gx + gw / 2} y={36} s={15} c={COUL.txt2} w={600}>énergie</T>
@@ -198,8 +206,8 @@ export function CarteConformations() {
   return (
     <svg viewBox="0 0 300 230" style={cs} role="img" aria-label="Conformations : par rotation autour d’une liaison simple, sans rupture de liaison, la molécule prend des formes différentes ; la conformation décalée est la plus stable, l’éclipsée la moins stable.">
       <T x={150} y={20} s={14}>rotation autour d’une liaison simple</T>
-      <g transform="translate(-28 18) scale(0.52)"><Conformation phi={0} energie={false} legende={false} label="" /></g>
-      <g transform="translate(128 18) scale(0.52)"><Conformation phi={60} energie={false} legende={false} label="" /></g>
+      <g transform="translate(-6 18) scale(0.47)"><Conformation phi={0} energie={false} legende={false} label="" fz={1.35} /></g>
+      <g transform="translate(146 18) scale(0.47)"><Conformation phi={60} energie={false} legende={false} label="" fz={1.35} /></g>
       <T x={70} y={140} s={13} c={COUL.rouge}>éclipsée</T><T x={226} y={140} s={13} c={COUL.vert}>décalée</T>
       <rect x="10" y="150" width="280" height="70" rx="10" fill="#f0fdf4" stroke={COUL.vert} strokeWidth="1.5" />
       <T x={150} y={174} s={13.5} c={COUL.vert}>décalée : la plus stable</T>
@@ -209,7 +217,7 @@ export function CarteConformations() {
 export function CarteEnantiomeres() {
   const m = C.parId('lactique'), c = m.centres[0], aff = C.affDepuis(m, c, { A: 'CH₃', B: 'COOH', W: 'OH', D: 'H' });
   return (
-    <div style={{ background: '#fff', borderRadius: 10, padding: 6, maxWidth: 340, margin: '0 auto' }}>
+    <div style={{ background: '#fff', borderRadius: 10, padding: 6, maxWidth: '100%', margin: '0 auto' }}>
       <div style={{ textAlign: 'center', fontWeight: 700, fontSize: 14, color: COUL.txt }}>C* : quatre groupes différents</div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, alignItems: 'end', borderBottom: '1px solid #e2e8f0' }}>
         <CramC mol={m} affs={[aff]} ariaLabel="Acide lactique en représentation de Cram" />

@@ -54,7 +54,7 @@ export default function Carbone3D({ mol, c, aff, rangs = false, miroir = false, 
     const taille = () => {
       const w = el.clientWidth || 300, h = el.clientHeight || 300;
       renderer.setSize(w, h, false); camera.aspect = w / h;
-      camera.position.z = (etat.current.zBase || 11) * (etat.current.zf || 1) * Math.max(1, 1.12 / camera.aspect);      // écran étroit : on recule pour que les étiquettes ne soient pas coupées
+      camera.position.z = (etat.current.zBase || 11) * (etat.current.zf || 1) * Math.max(1, (etat.current.lim || 1.12) / camera.aspect);      // écran étroit : on recule pour que les étiquettes ne soient pas coupées
       camera.updateProjectionMatrix(); demander();
     };
     etat.current.taille = taille;
@@ -96,7 +96,7 @@ export default function Carbone3D({ mol, c, aff, rangs = false, miroir = false, 
     while (contenu.children.length) {
       liberer(contenu.children.pop());
     }
-    s.zBase = miroir ? 13.5 : 11; s.taille?.();
+    s.zBase = miroir ? 13.5 : 11; s.lim = miroir ? 1.8 : 1.12; s.taille?.();
     const js = M.EMPLACEMENTS.map(e => aff[e]);
     const construire = (refl, dx) => {
       const g = new THREE.Group(); g.position.x = dx;
