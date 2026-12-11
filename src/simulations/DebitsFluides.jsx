@@ -371,7 +371,7 @@ export function SimulationDebits({ naviguer }) {
     { id: 'objectif', titre: 'Qu’est-ce qu’un débit ?', focus: ['manip'],
       texte: <>Une canalisation remplit une cuve de <strong>vin</strong> posée sur une balance. On veut caractériser l’écoulement : combien de fluide passe, et à quelle « vitesse » la cuve se remplit.</>,
       tache: { type: 'qcm', indice: 'Un débit répond à « combien de fluide par seconde (ou par minute, par heure) ? ». Regardez son unité, kg·s⁻¹ : c’est une masse divisée par une durée.', q: 'Que mesure un débit massique ?',
-        options: ['La masse de fluide qui s’écoule par unité de temps', 'La masse totale de fluide contenue dans le tuyau', 'La vitesse à laquelle avance le fluide dans le tuyau'], bonne: 0,
+        options: ['La masse totale de fluide contenue dans le tuyau', 'La masse de fluide qui s’écoule par unité de temps', 'La vitesse à laquelle avance le fluide dans le tuyau'], bonne: 1,
         expl: 'Un débit est toujours une quantité divisée par une durée : « combien en une seconde, une minute, une heure ». La vitesse du fluide est une autre grandeur, traitée dans la simulation suivante.' } },
     { id: 'regler', titre: 'Régler l’expérience', focus: ['manip'],
       texte: <>Fluide : le <strong>vin</strong>, robinet réglé sur 5, mesure de <strong>Δt = 5 min</strong> (le chronomètre s’arrête tout seul). Le temps est accéléré ×60 pour ne pas attendre cinq vraies minutes.</>,
@@ -395,7 +395,7 @@ export function SimulationDebits({ naviguer }) {
         expl: 'm = 35,6760 kg de vin en 5 min.' } },
     { id: 'relation', titre: 'Le débit massique', focus: ['manip'],
       texte: <>Un débit massique, noté <strong>Q_m</strong>, est la masse de fluide qui s’écoule par unité de temps.</>,
-      tache: { type: 'qcm', indice: 'Un débit est une quantité par unité de temps : la masse est au numérateur, la durée au dénominateur.', q: 'Quelle relation donne Q_m à partir de m et Δt ?', options: ['Q_m = m / Δt', 'Q_m = m × Δt', 'Q_m = Δt / m'], bonne: 0,
+      tache: { type: 'qcm', indice: 'Un débit est une quantité par unité de temps : la masse est au numérateur, la durée au dénominateur.', q: 'Quelle relation donne Q_m à partir de m et Δt ?', options: ['Q_m = m × Δt', 'Q_m = Δt / m', 'Q_m = m / Δt'], bonne: 2,
         expl: 'Q_m = frac(m|Δt) : plus la masse recueillie est grande pour une même durée, plus le débit est grand. Son unité est une masse divisée par une durée : kg·s⁻¹, kg·h⁻¹…' } },
     { id: 'methode', titre: 'Écrire les unités dans le calcul', focus: [],
       retenirTitre: 'Un débit : quantité par unité de durée',
@@ -447,7 +447,7 @@ export function SimulationDebits({ naviguer }) {
       retenir: <><FConvDebit/>{puces(<>Les unités se simplifient comme des fractions ; le temps est <strong>au dénominateur</strong> : de kg·s⁻¹ à kg·h⁻¹, on multiplie par 3&nbsp;600.</>, <>Un quotient garde <strong>autant de chiffres significatifs</strong> que la donnée la moins précise.</>)}</>,
       texte: <>Votre calculatrice donne bien plus de chiffres que la mesure n’en justifie. La masse est lue à 0,1 g près (35,6760 kg : 6 chiffres significatifs). Le chronomètre indique 05:00, soit 300 s <strong>à 1 s près</strong>.</>,
       tache: { type: 'qcm', indice: 'Un quotient ne peut pas être plus précis que la donnée la moins précise. Comptez les chiffres significatifs de la masse (35,6760 kg) et de la durée (300 s, connue à la seconde près).', q: 'Avec combien de chiffres significatifs doit-on donner Q_m ?',
-        options: ['3 : Δt = 300 s a 3 chiffres significatifs, moins que m', '6 : autant que la masse affichée, 35,6760 kg', '1 : autant que le « 5 » de 5 min'], bonne: 0,
+        options: ['6 : autant que la masse affichée, 35,6760 kg', '3 : autant que la durée, Δt = 300 s', '1 : autant que le « 5 » de 5 min'], bonne: 1,
         expl: 'Un quotient ne peut pas être plus précis que la donnée la moins précise. Ici c’est Δt (3 chiffres significatifs, puisque connue à la seconde près) : Q_m = 0,119 kg·s⁻¹. « 5 min » ne vaut pas « 5 » seul : le chronomètre donne 5 min 00 s. Pour une durée inférieure à 100 s (2 chiffres significatifs), on ne garderait que 2 chiffres.' } },
     { id: 'bilan1', titre: 'Le bilan', focus: [],
       texte: <>Vous savez mesurer un débit massique, écrire les unités dans le calcul pour convertir sans erreur et donner le bon nombre de chiffres significatifs. Passez au parcours 2 pour la masse volumique et le débit volumique.</>, tache: null },
@@ -465,7 +465,7 @@ export function SimulationDebits({ naviguer }) {
       retenirTitre: 'Densité et masse volumique',
       retenir: <><FDensite/>{FDens}{puces(<>La masse volumique ρ se mesure en <strong>kg·m⁻³</strong> ; la densité d <strong>n’a pas d’unité</strong>.</>, <>d &gt; 1 : le fluide coule dans l’eau ; d &lt; 1 : il flotte dessus.</>)}</>,
       texte: <>Le <strong>débit volumique Q_v</strong> est le volume de fluide qui s’écoule par unité de temps (en m³·s⁻¹, L·s⁻¹, m³·h⁻¹…). Pour trouver la relation avec Q_m, <strong>regardez les unités</strong> : Q_m en kg·s⁻¹, Q_v en m³·s⁻¹, ρ en kg·m⁻³.</>,
-      tache: { type: 'qcm', indice: 'Écrivez les unités de chaque relation : kg·m⁻³ × m³·s⁻¹ donne-t-il bien des kg·s⁻¹ ?', q: 'Quelle relation est cohérente avec ces unités ?', options: ['Q_m = Q_v / ρ', 'Q_m = ρ × Q_v', 'Q_v = ρ × Q_m'], bonne: 1,
+      tache: { type: 'qcm', indice: 'Écrivez les unités de chaque relation : kg·m⁻³ × m³·s⁻¹ donne-t-il bien des kg·s⁻¹ ?', q: 'Quelle relation est cohérente avec ces unités ?', options: ['Q_m = ρ × Q_v', 'Q_m = Q_v / ρ', 'Q_v = ρ × Q_m'], bonne: 0,
         expl: 'kg·m⁻³ × m³·s⁻¹ = kg·s⁻¹ : les m³ se simplifient et il reste bien des kg·s⁻¹. Les deux autres relations donnent des unités qui ne correspondent pas à celles du premier membre.' } },
     { id: 'qvH', titre: 'Calculer Q_v en m³·h⁻¹', focus: [],
       retenirTitre: 'Débit massique et masse volumique',
@@ -518,7 +518,7 @@ export function SimulationDebits({ naviguer }) {
         consigne: huileFaite ? null : (fluide === 'huile' && !run.ouvert ? 'Ouvrez le robinet pour refaire la mesure' : 'Puis ouvrez le robinet (même ouverture, même durée)') } },
     { id: 'compare', titre: 'Ce qui change, ce qui ne change pas', focus: ['manip'],
       texte: <>Avec l’huile, la cuve se remplit au même niveau qu’avec le vin (même graduation), mais la balance n’affiche pas la même masse.</>,
-      tache: { type: 'qcm', indice: 'Même niveau dans la cuve : même volume en 5 min. Comparez ensuite la masse d’un litre d’huile (d = 0,92) et celle d’un litre de vin (d = 0,991), sachant que Q_m = ρ × Q_v.', q: 'Que peut-on dire de Q_v et de Q_m ?', options: ['Q_v est inchangé ; Q_m est plus petit (l’huile est moins dense)', 'Q_m est inchangé ; Q_v est plus grand (l’huile est moins dense)', 'Q_v et Q_m sont tous les deux plus petits que pour le vin'], bonne: 0,
+      tache: { type: 'qcm', indice: 'Même niveau dans la cuve : même volume en 5 min. Comparez ensuite la masse d’un litre d’huile (d = 0,92) et celle d’un litre de vin (d = 0,991), sachant que Q_m = ρ × Q_v.', q: 'Que peut-on dire de Q_v et de Q_m ?', options: ['Q_m est inchangé ; Q_v est plus grand (l’huile est moins dense)', 'Q_v et Q_m sont tous les deux plus petits que pour le vin', 'Q_v est inchangé ; Q_m est plus petit (l’huile est moins dense)'], bonne: 2,
         expl: 'Même volume en 5 min : Q_v est inchangé. Mais chaque litre d’huile (920 kg·m⁻³) pèse moins qu’un litre de vin (991 kg·m⁻³) : Q_m = ρ·Q_v diminue. Ici environ 33,1 kg au lieu de 35,7 kg.' } },
     { id: 'hypotheses', titre: 'Sur quoi repose cette mesure ?', focus: ['hypo'],
       texte: <>Lisez l’encadré « Hypothèses de travail ».</>,
@@ -561,7 +561,7 @@ export function SimulationDebits({ naviguer }) {
     const d0 = FLUIDES[defi.fl].d, r0 = rhoDe(d0);
     const sep = s => s.split('/');
     const [m1, t1] = sep(defi.c1), [m2, t2] = sep(defi.c2), [v3, t3] = sep(defi.c3), [v4, t4] = sep(defi.c4);
-    const mTxt = defi.uM === 'kg' ? defi.m.toFixed(2).replace('.', ',') : sciTxt(defi.m, Math.max(3, String(Math.round(defi.m / 10)).length)), dtTxtD = defi.uT === 's' ? String(defi.dt) : sig(defi.dt, 3);
+    const mTxt = defi.uM === 'kg' ? defi.m.toFixed(2).replace('.', ',') : nf(defi.m), dtTxtD = defi.uT === 's' ? String(defi.dt) : sig(defi.dt, 3);
     const ch1 = chaineQm(defi.m, defi.uM, defi.dt, defi.uT, m1, t1, mTxt, dtTxtD);
     const ch2 = chaineQm(defi.m, defi.uM, defi.dt, defi.uT, m2, t2, mTxt, dtTxtD);
     const v1 = analyser(ch1).valeur, v2 = analyser(ch2).valeur;

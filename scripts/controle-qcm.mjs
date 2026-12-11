@@ -30,7 +30,9 @@ for (const f of fichiers) {
     const qcm = [];
     const re = /type:\s*'qcm'/g; let m;
     while ((m = re.exec(src))) {
-      const bloc = src.slice(m.index, m.index + 4000), b = bloc.match(/bonne:\s*(\d+)/), o = bloc.indexOf('options: [');
+      // le bloc s'arrête au QCM suivant : un QCM dont les options ne sont pas une liste de textes (fractions JSX, variable) n'emprunte pas celles du suivant
+      const rn = /type:\s*'qcm'/g; rn.lastIndex = m.index + 1; const suiv = rn.exec(src);
+      const bloc = src.slice(m.index, Math.min(m.index + 4000, suiv ? suiv.index : Infinity)), b = bloc.match(/bonne:\s*(\d+)/), o = bloc.indexOf('options: [');
       if (!b || o < 0) continue;
       const { out } = chaines(bloc, o + 'options: ['.length);
       const titre = (src.slice(Math.max(0, m.index - 600), m.index).match(/titre:\s*'([^']*)'(?![\s\S]*titre:)/) || [])[1] || '?';
