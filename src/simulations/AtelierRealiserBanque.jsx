@@ -121,7 +121,9 @@ export function verifier(q, rep) {
   const x = lireNombre(rep);
   if (!isFinite(x)) return { ok: false, msg: 'Entrez une valeur numérique (virgule ou point ; 1,5e-3 ou 1,5 × 10⁻³ pour une puissance de 10).' };
   const ncs = nbCS(rep), tolRel = q.tolRel ?? 0.006;
-  const bon = Math.abs(x - q.vrai) <= Math.abs(q.vrai) * tolRel + 1e-12 * Math.abs(q.vrai);
+  // juste : dans la tolérance, OU valeur exacte correctement arrondie au nombre de chiffres significatifs écrits (au moins 2) : un élève qui arrondit proprement n'est jamais compté faux
+  const arrondiPropre = !q.csExact && ncs >= Math.max(2, q.csMin || 2) && isFinite(q.vrai) && q.vrai !== 0 && Math.abs(x - Number(q.vrai.toPrecision(Math.min(ncs, 15)))) <= 1e-9 * Math.abs(q.vrai);
+  const bon = arrondiPropre || Math.abs(x - q.vrai) <= Math.abs(q.vrai) * tolRel + 1e-12 * Math.abs(q.vrai);
   if (bon) {
     // un entier terminé par des zéros (« 1800 ») a un nombre de chiffres significatifs ambigu : on ne l’exige pas
     const arr = Number(q.vrai.toPrecision(q.csExact || q.csMin || 3)), ambigu = Number.isInteger(arr) && Math.abs(arr) >= 10 && arr % 10 === 0;
