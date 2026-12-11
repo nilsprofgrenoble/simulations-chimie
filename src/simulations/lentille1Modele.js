@@ -114,6 +114,7 @@ export function tirageDefiImage(rnd = Math.random) {
   const OA = -Math.max(1, Math.round(k * f * 2) / 2);
   if (Math.abs(OA + f) < 0.5) return tirageDefiImage(rnd);
   const OAp = conj(OA, f);
+  if (OAp > 0 && 5 - OA + OAp > 95) return tirageDefiImage(rnd);   // image au-delà du banc : rayons sans croisement visible
   return { f, OA, OAp, g: gamma(OA, OAp), rOAp: '', rG: '' };
 }
 export function lireNombre(s) {
@@ -122,7 +123,7 @@ export function lireNombre(s) {
   if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return NaN;
   return Number(t);
 }
-export const TOL_IMAGE = 0.03;
+export const TOL_IMAGE = 0.051;   // accepte toute réponse juste arrondie à 2 chiffres significatifs (écart d'arrondi ≤ 5 %)
 export function diagDefiImage(d) {
   const x = lireNombre(d.rOAp), g = lireNombre(d.rG);
   if (!Number.isFinite(x) || !Number.isFinite(g)) return { ok: false, msg: 'Écrivez deux nombres (virgule acceptée), avec leur signe.' };

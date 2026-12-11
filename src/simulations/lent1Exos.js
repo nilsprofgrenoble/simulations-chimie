@@ -44,7 +44,7 @@ export const LENT1_ANA = [
       F('il faut d > D', 'd est toujours plus petit que D.'),
     ] } },
   { id: 'lent1-ana-loupe', domaine: DOM, titre: 'Une loupe qu’on éloigne',
-    enonce: 'On lit un petit texte avec une loupe de distance focale 8 cm, tenue à 4 cm du texte. On éloigne peu à peu la loupe, jusqu’à 6 cm du texte.', q: 'Comment évolue l’image vue à travers la loupe ?', options: [
+    enonce: 'On lit un petit texte avec une loupe de distance focale 8 cm, tenue à 4 cm du texte. On éloigne peu à peu la loupe, jusqu’à 6 cm du texte.', q: 'Comment évoluent la position et la taille A′B′ de l’image ?', options: [
       F('elle devient renversée', 'Tant que le texte reste entre F et la loupe, l’image est droite.'),
       V('elle reste droite et grossit', 'En s’approchant de F, l’image virtuelle s’éloigne et grandit.'),
       F('elle reste droite et rapetisse', 'C’est l’inverse quand on approche le texte du foyer.'),
@@ -95,7 +95,7 @@ export const LENT1_VAL = [
       F('environ 0,3 cm', 'C’est l’écart-type d’une seule mesure.'),
       F('environ 1 cm', 'Ce serait trois fois l’écart-type : bien trop grand.'),
     ] },
-    ver: 'u(f′) = frac(s|√N) = frac(0,30|√10) ≈ 0,09 cm. Le groupe a multiplié s par 3 au lieu de diviser par √10 : on écrirait f′ = (15,2 ± 0,1) cm.',
+    ver: 'u(f′) = frac(s|√N) = frac(0,30|√10) ≈ 0,09 cm. Le groupe a multiplié s par 3 au lieu de diviser par √10 : on écrirait f′ = 15,2 cm avec u(f′) = 0,1 cm.',
     q2: 'Sur quoi repose la conclusion ?',
     options: [
       V('u(f′) = frac(s|√N) ≈ 0,09 cm', 'L’incertitude sur la moyenne est plus petite que la dispersion d’une mesure.'),

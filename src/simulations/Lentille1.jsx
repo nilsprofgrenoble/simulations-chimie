@@ -207,7 +207,7 @@ export function SimulationLentille1() {
     { id: 'serie', titre: 'Deux séries de 10 mesures',
       texte: <>On a mesuré 10 fois f′ par chaque méthode (en cm) :
         <Tableau titre="Autocollimation" t={sA} dec={1} /><Tableau titre="Bessel" t={sB} dec={2} />
-        <div style={{ marginTop: 6 }}>Écart-type expérimental : <strong>s = {nb(sbA, 2)}{NB}cm</strong> (autocollimation) ; <strong>s = {nb(sbB, 2)}{NB}cm</strong> (Bessel).</div></>,
+        <div style={{ marginTop: 6 }}>Écart-type expérimental : <strong>s = {nb(sbA, 2)}{NB}cm</strong> (autocollimation) ; <strong>s = {nb(sbB, 3)}{NB}cm</strong> (Bessel).</div></>,
       tache: { type: 'qcm', q: 'Que montrent ces deux séries ?', ordreFixe: true, bonne: 3,
         options: ['L’autocollimation est la méthode la plus fidèle', 'Les deux méthodes sont aussi dispersées', 'On ne peut rien dire avec 10 mesures', 'Les mesures par Bessel sont moins dispersées'],
         expl: 'L’écart-type des mesures de Bessel est environ quatre fois plus petit : la méthode est plus fidèle (moins de dispersion).',
@@ -215,16 +215,16 @@ export function SimulationLentille1() {
     { id: 'incert', titre: 'L’incertitude-type (type A)',
       texte: <>Pour une série de N mesures indépendantes, l’incertitude-type sur la moyenne est :
         <div style={{ margin: '8px 0' }}>{F_TYPEA}</div>Méthode de Bessel : <strong>s<sub>exp</sub> = {nb(sbB, 3)}{NB}cm</strong>, <strong>N = 10</strong>.</>,
-      tache: { type: 'num', q: 'Calculez u(f′) pour la méthode de Bessel (en cm).', unite: 'cm', vrai: Number(nb(sbB, 3).replace(',', '.')) / Math.sqrt(10), tol: 0.04, affiche: v => nb(v, 3), cs: 2, carnet: 'u(f′) Bessel',
+      tache: { type: 'num', q: 'Calculez u(f′) pour la méthode de Bessel (en cm, avec deux chiffres significatifs).', unite: 'cm', vrai: Number(nb(sbB, 3).replace(',', '.')) / Math.sqrt(10), tol: 0.04, affiche: v => nb(v, 3), cs: 2, carnet: 'u(f′) Bessel',
         calcul: () => [`u(f′) = frac(s|√N) = frac(${nb(sbB, 3)}|√10) = ${nb(Number(nb(sbB, 3).replace(',', '.')) / Math.sqrt(10), 3)} cm`],
-        pieges: [[Number(nb(sbB, 3).replace(',', '.')) / 10, 'Divisez par √10 ≈ 3,16, pas par 10.', 0.04], [Number(nb(sbB, 3).replace(',', '.')), 'C’est l’écart-type d’une mesure : l’incertitude sur la moyenne de 10 mesures est plus petite (÷ √N).', 0.04]],
-        expl: `u(f′) ≈ ${nb(uB, 2)} cm : on écrirait f′ = (${nb(M.moyenne(sB), 2)} ± ${nb(uB, 2)}) cm.`, indice: 'Divisez l’écart-type par la racine carrée de 10.' } },
+        pieges: [[Number(nb(sbB, 3).replace(',', '.')) / 10, 'Divisez par √10 ≈ 3,16, pas par 10.', 0.04], [Number(nb(sbB, 3).replace(',', '.')), 'C’est l’écart-type d’une mesure : l’incertitude sur la moyenne de 10 mesures est plus petite (÷ √N).', 0.04], [0.03, 'Juste, mais gardez ici deux chiffres significatifs : on n’arrondit u (par excès, à un chiffre) qu’à l’écriture du résultat.', 0.05], [0.02, 'Gardez ici deux chiffres significatifs : on n’arrondit u (par excès, à un chiffre) qu’à l’écriture du résultat.', 0.05]],
+        expl: `u(f′) ≈ ${nb(uB, 2)} cm. Résultat : f′ = ${nb(M.moyenne(sB), 2)} cm avec u(f′) = ${nb(Math.ceil(uB * 100 - 1e-9) / 100, 2)} cm (incertitude-type arrondie par excès à un chiffre significatif).`, indice: 'Divisez l’écart-type par la racine carrée de 10.' } },
     { id: 'comparer', titre: 'Pourquoi Bessel est plus fidèle',
       retenirTitre: 'Bessel et incertitude de type A', retenir: <><CarteBessel />{F_BESSEL}{F_TYPEA}<ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Il faut D &gt; 4 f′.</li><li>Type A : écart-type de la série divisé par √N.</li></ul></>,
       texte: <>En autocollimation, on mesure une distance objet-lentille, lue à l’index du support. Avec Bessel, on mesure le <strong>déplacement d</strong> du même support entre deux positions.</>,
       tache: { type: 'qcm', q: 'Quelle erreur la méthode de Bessel élimine-t-elle ?', ordreFixe: true, bonne: 1,
         options: ['Le flou dû à la latitude de mise au point de l’image', 'Le décalage entre l’index du support et O', 'L’erreur de lecture de la distance D', 'La dispersion de la lumière blanche'],
-        expl: 'Le décalage entre l’index du support et le centre optique s’ajoute aux deux positions : il disparaît dans la différence d. La latitude de mise au point demeure, mais pèse peu dans la formule.',
+        expl: 'Le décalage entre l’index du support et le centre optique s’ajoute aux deux positions : il disparaît dans la différence d. La latitude de mise au point demeure, mais pèse peu dans la formule. S’il change à chaque remontage, ce décalage disperse les mesures d’autocollimation ; s’il est fixe, il les décale toutes : dans les deux cas, Bessel l’élimine.',
         indice: 'Si l’index est décalé de 3 mm par rapport à O, que devient ce décalage quand on fait la différence de deux positions ?' } },
     { id: 'bilan2', titre: 'Le bilan du parcours 2',
       texte: <>Vous savez mesurer une distance focale avec un objet éloigné, par autocollimation et par la méthode de Bessel, évaluer une incertitude-type de type A et comparer deux méthodes par la dispersion de leurs mesures. Parcours suivant : la loupe.</> },
@@ -233,7 +233,7 @@ export function SimulationLentille1() {
   const pv = etatEcran(P('virtuelle'));
   const ETAPES3 = [
     { id: 'virtuelle', titre: 'Un objet très proche de la lentille',
-      texte: <>La lentille (f′ = 10{NB}cm) est maintenant à <strong>6{NB}cm</strong> de l’objet, entre l’objet et son foyer image. Essayez de recueillir l’image en déplaçant l’<strong>écran</strong>.</>,
+      texte: <>La lentille (f′ = 10{NB}cm) est maintenant à <strong>6{NB}cm</strong> de l’objet. Essayez de recueillir l’image en déplaçant l’<strong>écran</strong>.</>,
       tache: { type: 'qcm', q: 'Peut-on recueillir l’image sur l’écran ?', ordreFixe: true, bonne: 3,
         options: ['Oui, mais très loin de la lentille, au bout du banc', 'Oui, juste derrière la lentille', 'Oui, mais elle est très floue', 'Non : la lumière qui sort diverge'],
         expl: 'L’objet est entre F et la lentille : les rayons ressortent divergents, ils ne se croisent nulle part après la lentille. Aucune image ne se forme sur un écran.',
@@ -351,7 +351,7 @@ export function SimulationLentille1() {
       <li><strong>Schéma</strong> : échelle horizontale du banc ; hauteurs agrandies pour la lisibilité.</li>
       <li><strong>Objet très éloigné</strong> : modélisé par un faisceau parallèle à l’axe (objet « à l’infini »).</li>
       <li><strong>Autocollimation</strong> : miroir plan proche de la lentille ; l’image revient dans le plan de l’objet seulement si l’objet est au foyer.</li>
-      <li><strong>Séries de mesures</strong> : valeurs simulées. Autocollimation : latitude de mise au point (± 2 mm) et position du centre optique dans le support, mal connue à chaque remontage. Bessel : seule la latitude de mise au point sur chaque position joue. On suppose les mesures indépendantes ; u = frac(s|√N).</li>
+      <li><strong>Séries de mesures</strong> : valeurs simulées. Autocollimation : latitude de mise au point (± 2 mm) et position du centre optique dans le support, mal connue à chaque remontage. Bessel : seule la latitude de mise au point sur chaque position joue. On suppose les mesures indépendantes et faites dans les mêmes conditions. s est l’écart-type expérimental (calculé avec N − 1) ; u = frac(s|√N) est l’incertitude-type sur la moyenne. Elle ne rend compte que des erreurs aléatoires : un décalage constant (erreur systématique) ne se voit pas dans la dispersion. Aucune loi (normale, Student) n’est utilisée : on n’élargit pas l’incertitude et on ne parle pas d’intervalle de confiance. Résultat écrit « valeur ; incertitude-type u », comme au lycée.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
   const aEssayer = (
