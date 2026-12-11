@@ -69,7 +69,7 @@ export const NUM1_VAL = [
     q2: 'Comment le justifier ?',
     options: [
       F('6 000 + 4 000 = 10 000 octets seulement', 'Le nombre de pixels est un produit.'),
-      F('24 × 10⁶ × 8 = 192 Mo', 'C’est en mégabits : 1 octet = 8 bits.'),
+      F('24 × 10⁶ × 3 × 8 = 576 Mo', 'C’est en mégabits : 1 octet = 8 bits, la taille demandée est en octets.'),
       V('24 × 10⁶ pixels × 3 octets = 72 Mo', 'Avec 1 Mo = 10⁶ octets.'),
     ] }),
   P({ id: 'num1-val-duree', domaine: DOM, niveau: 2, titre: 'Envoyer une vidéo par Bluetooth', plausible: false,
@@ -100,7 +100,7 @@ export const NUM1_VAL = [
     options: [
       V('256³ ≈ 1,68 × 10⁷', 'Chaque combinaison (R, V, B) est une couleur.'),
       F('3 × 256 = 768 couleurs', 'On multiplie les possibilités, on ne les additionne pas.'),
-      F('2⁸ × 3 = 768 couleurs', 'Les trois choix sont indépendants : produit 256 × 256 × 256.'),
+      F('2 × 8 × 3 = 48 couleurs', 'n bits donnent 2ⁿ valeurs, pas 2 × n ; et les trois choix se multiplient.'),
     ] }),
 ];
 
