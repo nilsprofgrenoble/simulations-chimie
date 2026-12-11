@@ -2970,7 +2970,7 @@ function genNum1Calcul() {
     expl: <>{l} × {h} × {opp} = {Math.round(o)} octets = <b>{FM.nbf(mo, 2)}{NB}Mo</b>.</> };
   const q3 = { id: 'n2', type: 'num', q: <>Quelle est la <b>durée</b> d’envoi de l’image, en s ?</>, unite: 's', vrai: t, tolRel: 0.02, csMin: 2,
     aide: <>t = <Frac haut={<>taille en bits</>} bas={<>débit en bit/s</>} />.</>,
-    pieges: [[t / 8, 'Convertissez la taille en bits (× 8).'], [mo / D, 'Convertissez les octets en bits : 1 octet = 8 bits.']],
+    pieges: [[t / 8, 'Convertissez la taille en bits (× 8).'], [t * 1e6, 'Le débit est en Mbit/s : 1 Mbit/s = 10⁶ bit/s.']],
     expl: <>t = <Frac haut={<>{FM.nbf(mo, 2)} × 10⁶ × 8</>} bas={<>{D} × 10⁶</>} /> = <b>{FM.nbf(t, 2)}{NB}s</b>.</> };
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['n bits : 2ⁿ valeurs.', 'Taille = largeur × hauteur × octets par pixel.', 't = frac(taille en bits|débit).'] };
