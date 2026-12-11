@@ -7,8 +7,8 @@ export const nbf = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d).replace('.',
 export const SOLVANTS = [
   { id: 'eau', nom: 'eau', f: 'H₂O', polaire: true, protique: true, miscibleEau: true },
   { id: 'ethanol', nom: 'éthanol', f: 'C₂H₅OH', polaire: true, protique: true, miscibleEau: true },
-  { id: 'acetEth', nom: 'éthanoate d’éthyle', f: 'C₄H₈O₂', polaire: true, protique: false, miscibleEau: false },
-  { id: 'dichloro', nom: 'dichlorométhane', f: 'CH₂Cl₂', polaire: true, protique: false, miscibleEau: false },
+  { id: 'acetEth', nom: 'éthanoate d’éthyle', f: 'C₄H₈O₂', polaire: true, peuPolaire: true, protique: false, miscibleEau: false },
+  { id: 'dichloro', nom: 'dichlorométhane', f: 'CH₂Cl₂', polaire: true, peuPolaire: true, protique: false, miscibleEau: false },
   { id: 'heptane', nom: 'heptane', f: 'C₇H₁₆', polaire: false, protique: false, miscibleEau: false },
   { id: 'toluene', nom: 'toluène', f: 'C₇H₈', polaire: false, protique: false, miscibleEau: false },
 ];

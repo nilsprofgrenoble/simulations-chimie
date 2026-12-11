@@ -1,5 +1,5 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, ORANGE_GUIDE, Curseur, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as D from "./dis1Modele";
@@ -37,16 +37,22 @@ function Exploration() {
   const [ong, setOng] = useState('diss'), [sid, setSid] = useState('kcl'), [svid, setSvid] = useState('eau'), [hy, setHy] = useState(true), [n, setN] = useState(0.02);
   const [T, setT] = useState(20), [m, setM] = useState(50), [pH, setPH] = useState(2);
   const s = D.solute(sid), sv = D.solvant(svid), ok = D.sedissout(s, sv), e = D.etat(m, 100, T);
+  // animation de la dissolution : t de 0 à 1 en 6 s (les ions quittent le solide un à un, puis l'eau les entoure)
+  const [tAnim, setTAnim] = useState(1), raf = useRef(0);
+  const lancer = () => { cancelAnimationFrame(raf.current); const t0 = performance.now(); const pas = now => { const u = Math.min(1, (now - t0) / 6000); setTAnim(u); if (u < 1) raf.current = requestAnimationFrame(pas); }; setTAnim(0); raf.current = requestAnimationFrame(pas); };
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  const arret = () => { cancelAnimationFrame(raf.current); setTAnim(1); };
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }} role="tablist">{[['diss', 'Dissolution'], ['sat', 'Saturation et température'], ['ph', 'Influence du pH']].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} onClick={() => setOng(k)} style={stylePetitBouton(ong === k, BLEU)}>{l}</button>)}</div>
       {ong === 'diss' && <div className="dis1-ex">
-        <div style={{ ...styleBoite, padding: 6 }}><Dissolution soluteId={sid} solvantId={svid} hydrat={hy} />
+        <div style={{ ...styleBoite, padding: 6 }}><Dissolution soluteId={sid} solvantId={svid} hydrat={hy} t={tAnim} />
+          {ok && <div style={{ textAlign: 'center', margin: '4px 0' }}><button onClick={lancer} disabled={tAnim < 1} style={{ ...stylePetitBouton(true, '#0369a1'), minHeight: 42 }}>{tAnim < 1 ? 'Dissolution en cours…' : '▶ Voir la dissolution pas à pas'}</button></div>}
           {ok && s.ionique && <Chips items={D.concentrationsIons(s, n, 0.25).map(([io, c]) => [`[${io}] (mol/L)`, nb(c, 3), BLEU])} />}</div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
-          <Choix nom="Soluté" valeur={sid} onChange={setSid} options={D.SOLUTES.map(x => [x.id, `${x.f} : ${x.nom}`])} />
-          <Choix nom="Solvant" valeur={svid} onChange={setSvid} options={D.SOLVANTS.map(x => [x.id, `${x.nom} (${x.polaire ? 'polaire' : 'apolaire'})`])} />
-          <button onClick={() => setHy(v => !v)} aria-pressed={hy} style={stylePetitBouton(hy, '#ef4444')}>Molécules d’eau autour des ions</button>
+          <Choix nom="Soluté" valeur={sid} onChange={v => { arret(); setSid(v); }} options={D.SOLUTES.map(x => [x.id, `${x.f} : ${x.nom}`])} />
+          <Choix nom="Solvant" valeur={svid} onChange={v => { arret(); setSvid(v); }} options={D.SOLVANTS.map(x => [x.id, `${x.nom} (${x.peuPolaire ? 'peu polaire, non miscible à l’eau' : x.polaire ? 'polaire' : 'apolaire'})`])} />
+          {s.ionique && svid === 'eau' && <button onClick={() => setHy(v => !v)} aria-pressed={hy} style={stylePetitBouton(hy, '#ef4444')}>Molécules d’eau autour des ions</button>}
           <div style={{ fontSize: 14, color: KIT.txt }}>Équation : <strong style={{ whiteSpace: 'nowrap' }}>{s.eq}</strong></div>
           {s.ionique && <Curseur nom="Quantité dissoute dans 250 mL" valeur={n} onChange={setN} min={0.005} max={0.1} pas={0.005} unite={`${NB}mol`} decimales={3} couleur="#ea580c" />}
         </div></div>}
@@ -86,7 +92,7 @@ export function SimulationDis1() {
       texte: <>Un <strong>solvant</strong> est le liquide dans lequel on dissout une espèce, le <strong>soluté</strong>. Un solvant est <strong>polaire</strong> si ses molécules sont polaires (liaisons polarisées, G⁺ et G⁻ distincts), <strong>apolaire</strong> sinon. Ci-contre, quatre solvants usuels du laboratoire.</>,
       tache: { type: 'qcm', q: 'Lequel de ces solvants est apolaire ?', ordreFixe: true, bonne: 3,
         options: ['L’eau, au groupe O–H', 'L’éthanol, au groupe O–H', 'L’éthanoate d’éthyle, au groupe C=O', 'L’heptane, seulement C et H'],
-        expl: 'L’heptane C₇H₁₆ ne contient que des liaisons C–C et C–H, non polarisées : il est apolaire. Eau et éthanol (O–H) et éthanoate d’éthyle (C=O, C–O) sont polaires.',
+        expl: 'L’heptane C₇H₁₆ ne contient que des liaisons C–C et C–H, non polarisées : il est apolaire. Eau et éthanol (O–H) sont polaires ; l’éthanoate d’éthyle (C=O, C–O) est peu polaire (il ne se mélange pas à l’eau).',
         indice: 'Cherchez la molécule qui n’a aucune liaison polarisée.' } },
     { id: 'kcl', titre: 'Dissoudre un solide ionique dans l’eau',
       retenirTitre: 'Solvants', retenir: <><CarteSolvants /><ul style={ULS}><li>Solvants polaires : eau, éthanol… ; apolaires : heptane, toluène…</li><li>Un soluté se dissout bien dans un solvant qui lui ressemble.</li></ul></>,
@@ -132,7 +138,7 @@ export function SimulationDis1() {
   ];
   const ETAPES2 = [
     { id: 'smass', titre: 'La solubilité',
-      texte: <>La <strong>solubilité</strong> s d’une espèce est la quantité maximale qu’on peut dissoudre dans un litre de solvant (on assimile ici le volume de la solution à celui de l’eau). À 20{NB}°C, on peut dissoudre au plus <strong>31,6{NB}g</strong> de nitrate de potassium KNO₃ dans <strong>100{NB}mL</strong> d’eau.</>,
+      texte: <>La <strong>solubilité</strong> s d’une espèce est la quantité maximale qu’on peut dissoudre par litre de solution (on assimile ici le volume de la solution à celui de l’eau). À 20{NB}°C, on peut dissoudre au plus <strong>31,6{NB}g</strong> de nitrate de potassium KNO₃ dans <strong>100{NB}mL</strong> d’eau.</>,
       tache: { type: 'num', q: 'Quelle est sa solubilité massique s (en g/L) ?', unite: 'g/L', vrai: sM, tol: 0.01, affiche: ent, cs: 3, carnet: 'solubilité massique de KNO₃ à 20 °C',
         calcul: () => ['100 mL = 0,100 L', 's = frac(31,6|0,100) = 316 g/L'],
         pieges: [[31.6, 'C’est la masse pour 100 mL : rapportez-la à 1 L.', 0.01], [3.16, 'Pour 1 L (10 fois plus que 100 mL), on multiplie par 10.', 0.01]],
@@ -251,7 +257,7 @@ export function SimulationDis1() {
   // ---------- hypothèses ----------
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Solubilités</strong> : valeurs de tables arrondies, exprimées pour 100 mL ou 1 L d’<strong>eau</strong> ; on assimile le volume de la solution à celui de l’eau (approximation d’autant moins bonne que la solution est concentrée).</li>
+      <li><strong>Solubilités</strong> : valeurs de tables arrondies (tables en g pour 100 g d’eau ; 100 g d’eau ≈ 100 mL), exprimées pour 100 mL ou 1 L d’<strong>eau</strong> ; on assimile le volume de la solution à celui de l’eau (approximation d’autant moins bonne que la solution est concentrée).</li>
       <li><strong>Courbe du nitrate de potassium</strong> : points de table tous les 10 °C, reliés par des segments ; lectures à quelques grammes près.</li>
       <li><strong>Influence du pH</strong> : on suppose que seule la forme acide a une solubilité limitée (2,2 g/L à 25 °C) et que la forme ionique reste dissoute ; le modèle est arrêté à 200 g/L.</li>
       <li><strong>Dissolution</strong> : schéma qualitatif (nombre et taille des ions et des molécules d’eau non à l’échelle).</li>

@@ -28,17 +28,28 @@ const Ion = ({ x, y, t, ch, r = 15 }) => <g><circle cx={x} cy={y} r={r} fill={ch
 const pseudo = graine => { let s = graine; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
 
 /** Bécher : dissolution (ions ou molécules dispersés, entourés de solvant) ou cristal intact au fond. */
-export function Dissolution({ soluteId = 'kcl', solvantId = 'eau', hydrat = true, legende = true, label }) {
+export function Dissolution({ soluteId = 'kcl', solvantId = 'eau', hydrat = true, legende = true, label, t = 1 }) {
   const s = D.solute(soluteId), sv = D.solvant(solvantId), ok = D.sedissout(s, sv), R = pseudo(7);
   const W = 480, x0 = 110, x1 = 370, y0 = 40, y1 = 250, els = [];
   // positions des entités dissoutes
   if (ok) {
     const ents = s.ionique ? s.ions.flatMap(([t, k, ch]) => Array.from({ length: k * 2 }, () => ({ t, ch }))) : Array.from({ length: 4 }, () => ({ t: 'S', ch: 0 }));
     const pos = [[160, 100], [300, 90], [230, 160], [150, 205], [320, 200], [240, 85], [200, 125], [290, 150]];
+    // animation (t de 0 à 1) : chaque entité quitte à son tour le solide au fond du bécher, puis les molécules d'eau viennent l'entourer
+    // cristal de départ : réseau en damier, cations et anions alternés (2 rangées au fond du bécher)
+    const nE = Math.min(8, ents.length), cols = nE <= 4 ? 2 : 4, slots = [];
+    for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) slots.push([c, r]);
+    const pairs = slots.filter(([c, r]) => (c + r) % 2 === 0), impairs = slots.filter(([c, r]) => (c + r) % 2 === 1);
+    const place = ents.slice(0, nE).map(e => (e.ch >= 0 ? (pairs.length ? pairs.shift() : impairs.shift()) : (impairs.length ? impairs.shift() : pairs.shift())));
+    const x0c = 240 - (cols - 1) * 15;
+    const cristal = (i, e) => (e.ch === 0 ? [168 + i * 48, 228] : [x0c + place[i][0] * 30, 228 - place[i][1] * 30]);
+    const lisse = u => u * u * (3 - 2 * u);
     ents.slice(0, 8).forEach((e, i) => {
-      const [x, y] = pos[i];
-      if (hydrat && sv.id === 'eau') [0, 90, 180, 270].forEach((a, j) => { const d = e.t.length > 3 ? 34 : 31, ex = x + Math.cos((a + 20 * i) * RAD) * d, ey = y - Math.sin((a + 20 * i) * RAD) * d;
-        const dir = Math.atan2(-(y - ey), x - ex) / RAD; els.push(<Eau key={`w${i}${j}`} x={ex} y={ey} ang={e.ch > 0 ? dir : e.ch < 0 ? dir + 128 : dir + 180 * (j % 2)} k={0.95} />); });
+      const p = Math.max(0, Math.min(1, (t - i * 0.08) / 0.3)), q = lisse(p), [cx, cy] = cristal(i, e), [fx, fy] = pos[i];
+      const x = cx + (fx - cx) * q, y = cy + (fy - cy) * q;
+      const hy = Math.max(0, Math.min(1, (p - 0.45) / 0.55));   // apparition progressive de la couche d'eau
+      if (hydrat && sv.id === 'eau' && hy > 0) [0, 90, 180, 270].forEach((a, j) => { const d = (e.t.length > 3 ? 34 : e.ch === 0 ? 44 : 31) * (1 + 1.2 * (1 - hy)), ex = x + Math.cos((a + 20 * i) * RAD) * d, ey = y - Math.sin((a + 20 * i) * RAD) * d;
+        const dir = Math.atan2(-(y - ey), x - ex) / RAD; els.push(<g key={`w${i}${j}`} opacity={hy}><Eau x={ex} y={ey} ang={e.ch > 0 ? dir : e.ch < 0 ? dir + 128 : dir + 180 * (j % 2)} k={0.95} /></g>); });
       els.push(e.ch === 0 ? <Sucre key={`e${i}`} x={x} y={y} /> : <Ion key={`e${i}`} x={x} y={y} t={e.t} ch={e.ch} r={e.t.length > 3 ? 18 : 14} />);
     });
   } else {
@@ -52,7 +63,7 @@ export function Dissolution({ soluteId = 'kcl', solvantId = 'eau', hydrat = true
       {els}
       <path d={`M ${x0} ${y0} L ${x0} ${y1} Q ${x0} ${y1 + 12} ${x0 + 12} ${y1 + 12} L ${x1 - 12} ${y1 + 12} Q ${x1} ${y1 + 12} ${x1} ${y1} L ${x1} ${y0}`} fill="none" stroke="#64748b" strokeWidth="3" />
       <T x={240} y={8} s={15}>{s.f} · solvant : {sv.nom}</T>
-      <T x={240} y={284} s={14} c={ok ? COUL.vert : COUL.rouge}>{ok ? (s.ionique ? 'dissous : ions dispersés et solvatés' : 'dissous : molécules entières dispersées') : 'non dissous : le solide reste au fond'}</T>
+      <T x={240} y={284} s={14} c={ok ? COUL.vert : COUL.rouge}>{ok && t < 1 ? 'dissolution en cours…' : ok ? (s.ionique ? 'dissous : ions dispersés et solvatés' : 'dissous : molécules entières dispersées') : 'non dissous : le solide reste au fond'}</T>
       {ok && s.ionique && hydrat && legende && sv.id === 'eau' && <g><T x={420} y={110} s={12.5} c={COUL.txt2} w={600}>O (δ−) vers</T><T x={420} y={126} s={12.5} c={COUL.txt2} w={600}>les cations</T><T x={420} y={170} s={12.5} c={COUL.txt2} w={600}>H (δ+) vers</T><T x={420} y={186} s={12.5} c={COUL.txt2} w={600}>les anions</T></g>}
     </svg>);
 }
@@ -128,15 +139,15 @@ export function Amphiphile({ label, legendes = true }) {
 
 // ================= cartes « À retenir » =================
 export function CarteSolvants() {
+  const bande = (y, h, fond, bord, titre, noms) => <g><rect x="8" y={y} width="284" height={h} rx="10" fill={fond} stroke={bord} /><T x={18} y={y + 20} s={13} c={bord} a="start">{titre}</T><T x={20} y={y + 40} s={12.5} w={600} a="start">{noms}</T></g>;
   return (
-    <svg viewBox="0 0 300 216" style={cs} role="img" aria-label="Solvants polaires usuels : eau, éthanol, éthanoate d’éthyle, dichlorométhane ; apolaires : heptane, toluène. Un soluté se dissout bien dans un solvant qui lui ressemble.">
+    <svg viewBox="0 0 300 246" style={cs} role="img" aria-label="Solvants polaires : eau, éthanol ; peu polaires, non miscibles à l’eau : éthanoate d’éthyle, dichlorométhane ; apolaires : heptane, toluène. Un soluté se dissout bien dans un solvant qui lui ressemble : ionique ou très polaire dans l’eau, apolaire dans un solvant apolaire.">
       <T x={150} y={20} s={14}>qui se ressemble s’assemble</T>
-      <rect x="8" y="34" width="138" height="132" rx="10" fill="#e0f2fe" stroke={COUL.bleu} /><rect x="154" y="34" width="138" height="132" rx="10" fill="#fef9c3" stroke="#a16207" />
-      <T x={77} y={56} s={14} c={COUL.bleu}>polaires</T><T x={223} y={56} s={14} c="#a16207">apolaires</T>
-      {['eau', 'éthanol', 'éthanoate d’éthyle', 'dichlorométhane'].map((n, i) => <T key={n} x={77} y={82 + i * 22} s={12.5} w={600}>{n}</T>)}
-      {['heptane', 'toluène', 'cyclo-alcanes'].map((n, i) => <T key={n} x={223} y={82 + i * 22} s={12.5} w={600}>{n}</T>)}
-      <T x={150} y={190} s={12.5} c={COUL.txt} w={600}>ionique ou polaire → solvant polaire</T>
-      <T x={150} y={208} s={12.5} c={COUL.txt} w={600}>apolaire → solvant apolaire</T>
+      {bande(32, 52, '#e0f2fe', COUL.bleu, 'polaires', 'eau, éthanol')}
+      {bande(90, 52, '#f1f5f9', '#475569', 'peu polaires (non miscibles à l’eau)', 'éthanoate d’éthyle, dichlorométhane')}
+      {bande(148, 52, '#fef9c3', '#a16207', 'apolaires', 'heptane, toluène, cyclo-alcanes')}
+      <T x={150} y={222} s={12.5} c={COUL.txt} w={600}>ionique ou très polaire → eau</T>
+      <T x={150} y={240} s={12.5} c={COUL.txt} w={600}>apolaire → solvant apolaire</T>
     </svg>);
 }
 export function CarteDissolution() {

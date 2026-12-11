@@ -110,7 +110,7 @@ export const DIS1_SAPP = [
         V: tok(`${p.V === 1000 ? '1,000 L' : `${p.V},0 mL`}`, 'Volume de la solution', p.V === 1000 ? 1 : p.V, p.V === 1000 ? 'L' : 'mL'),
         s: tok('111 g/L', 'Solubilité du sulfate de potassium à 20 °C', 111, 'g/L'), T: tok('20 °C', 'Température de l’eau', 20, '°C'),
       };
-      const raisons = { s: 'La masse dissoute est bien inférieure à la solubilité : tout est dissous, la solubilité ne sert pas au calcul.', T: 'La température ne sert pas au calcul.' };
+      const raisons = { s: 'La concentration en masse obtenue (au plus 52 g/L) reste inférieure à la solubilité (111 g/L) : tout est dissous ; la solubilité ne sert pas au calcul.', T: 'La température ne sert pas au calcul.' };
       const debut = ['Un jardinier prépare un engrais liquide : il dissout ', T('m'), ' de sulfate de potassium K₂SO₄ (masse molaire ', T('M'), ') dans de l’eau à ', T('T'), ' et complète à ', T('V'), '. La solubilité de ce sel à cette température est ', T('s'), '. Équation : K₂SO₄(s) → 2 K⁺(aq) + SO₄²⁻(aq). '];
       return k === 0
         ? { tokens, derivees: ['c = frac(m|M × V)'], texte: [...debut, 'Quelle est la concentration en soluté apporté de la solution ?'], utiles: ['m', 'M', 'V'], raisons,
