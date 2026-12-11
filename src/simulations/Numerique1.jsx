@@ -90,7 +90,7 @@ export function SimulationNumerique1() {
       tache: { type: 'qcm', q: 'Quel nombre code un pixel blanc en niveaux de gris sur 8 bits ?', ordreFixe: true, bonne: 2,
         options: ['0', '128', '255', '256'],
         expl: 'Sur 8 bits, on code 256 valeurs, de 0 (noir) à 255 (blanc). 128 est un gris moyen.',
-        indice: 'Regardez les pixels les plus clairs du tableau.' } },
+        indice: 'Sur 8 bits, on peut écrire 256 valeurs différentes en comptant 0 ; le blanc est la plus grande.' } },
     { id: 'niveaux', titre: 'Bits et nombre de niveaux',
       texte: <>Un nombre codé sur <strong>n bits</strong> peut prendre 2<sup>n</sup> valeurs. Avec moins de bits, il y a moins de gris possibles : l’image se « dégrade » par paliers. Essayez les codages ci-contre.
         <div style={{ margin: '8px 0', maxWidth: 260 }}><Choix nom="Bits par pixel" valeur={String(st.bits)} onChange={v => setS('bits', Number(v))} options={[1, 2, 3, 4, 8].map(b => [String(b), `${b} bit${b > 1 ? 's' : ''}`])} /></div></>,
@@ -209,7 +209,7 @@ export function SimulationNumerique1() {
     const C = 36;
     return (
       <svg viewBox={`0 0 ${M.L * C} ${M.H * C}`} style={{ width: '100%', maxWidth: 520, display: 'block', margin: '0 auto', borderRadius: 6 }} role="img" aria-label={`Image en niveaux de gris ; le pixel entouré vaut ${v}.`}>
-        {M.IMAGE.map((ligne, j) => ligne.map((p, i) => { const g = i === 12 && j === 2 ? v : M.gris(p); const c = couleurPixel([g, g, g], 'gris', 8); return <g key={`${i}-${j}`}><rect x={i * C} y={j * C} width={C} height={C} fill={`rgb(${c[0]},${c[0]},${c[0]})`} stroke="rgba(15,23,42,.2)" /><text x={i * C + C / 2} y={j * C + C / 2 + 5} textAnchor="middle" fontSize="12" fontWeight="700" fill={g > 140 ? '#0f172a' : 'white'}>{g}</text></g>; }))}
+        {M.IMAGE.map((ligne, j) => ligne.map((p, i) => { const g = i === 12 && j === 2 ? v : M.gris(p); const c = couleurPixel([g, g, g], 'gris', 8); return <g key={`${i}-${j}`}><rect x={i * C} y={j * C} width={C} height={C} fill={`rgb(${c[0]},${c[0]},${c[0]})`} stroke="rgba(15,23,42,.2)" /><text x={i * C + C / 2} y={j * C + C / 2 + 5} textAnchor="middle" fontSize="16" fontWeight="600" fill={g > 140 ? '#0f172a' : 'white'}>{g}</text></g>; }))}
         <rect x={12 * C + 1.5} y={2 * C + 1.5} width={C - 3} height={C - 3} fill="none" stroke="#ea580c" strokeWidth="4" />
       </svg>);
   }
@@ -233,7 +233,7 @@ export function SimulationNumerique1() {
       <IndiceDefi>Nombre de pixels = largeur × hauteur. Octets par pixel : 3 en RVB, 1 en gris (8 bits = 1 octet).</IndiceDefi>
     </> : <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />Défi : combien de temps pour l’envoyer ?</div>
-      <div style={lbl}>Un fichier de <strong>{M.tailleTexte(defi.o)}</strong> est envoyé par <strong>{M.mode(defi.m).nom}</strong>, de débit utile <strong>{M.debitTexte(M.mode(defi.m).d)}</strong>. Quelle est la durée de l’envoi, en secondes, à 2{NB}% près ?</div>
+      <div style={lbl}>Un fichier de <strong>{M.tailleTexte(defi.o)}</strong> est envoyé par <strong>{M.mode(defi.m).nom}</strong>, de débit utile <strong>{M.debitTexte(M.mode(defi.m).d)}</strong>. Quelle est la durée de l’envoi, en secondes, à 4{NB}% près ?</div>
       {champ('Durée', 's')}
       <IndiceDefi>{'Convertissez la taille en bits (1 octet = 8 bits) et le débit en bit/s (M = 10⁶, G = 10⁹), puis t = frac(taille en bits|débit).'}</IndiceDefi>
     </>}
@@ -245,7 +245,7 @@ export function SimulationNumerique1() {
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.dq.msg : `✗ ${defi.dq.msg}`}</div>}
     {defi.verifie && !defi.ok && defi.corr && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
       {defi.genre === 'taille' ? <>{M.nbE(defi.l)} × {M.nbE(defi.h)} × {defi.mode === 'rvb' ? 3 : 1} = {M.nbE(M.tailleOctets(defi.l, defi.h, M.bitsParPixel(defi.mode)))} octets = <strong>{nb(M.tailleOctets(defi.l, defi.h, M.bitsParPixel(defi.mode)) / M.MO, 2)}{NB}Mo</strong>.</>
-        : <>{M.tailleTexte(defi.o)} = {M.nbE(defi.o * 8)} bits ; t = <strong>{nb(M.duree(defi.o, M.mode(defi.m).d), 2)}{NB}s</strong> ({M.dureeTexte(M.duree(defi.o, M.mode(defi.m).d))}).</>}
+        : <>{M.tailleTexte(defi.o)} = {M.nbE(defi.o * 8)} bits ; t = bits divisés par le débit = <strong>{String(Number(M.duree(defi.o, M.mode(defi.m).d).toPrecision(3))).replace('.', ',')}{NB}s</strong> ({M.dureeTexte(M.duree(defi.o, M.mode(defi.m).d))}).</>}
     </div>}
   </div>);
   const sceneDefi = defi && (defi.genre === 'taille' ? <Grille codage={defi.mode} bits={8} /> : <Chaine canal={M.mode(defi.m).nom} actif={3} />);
@@ -256,7 +256,7 @@ export function SimulationNumerique1() {
       <li><strong>Tailles</strong> : images non compressées, sans en-tête de fichier ; 1 octet = 8 bits ; 1 ko = 10³ octets, 1 Mo = 10⁶ octets, 1 Go = 10⁹ octets (unités du Système international ; certains logiciels utilisent 1 024).</li>
       <li><strong>Niveaux de gris</strong> : gris = 0,299 R + 0,587 V + 0,114 B (pondération usuelle) ; avec b bits, 2ᵇ niveaux répartis de 0 à 255.</li>
       <li><strong>Formats</strong> : facteurs de compression typiques pour une photo (PNG : environ 2 fois plus léger, JPEG : environ 10 fois plus léger) ; ils dépendent beaucoup de l’image et des réglages.</li>
-      <li><strong>Débits</strong> : ordres de grandeur de débits utiles (réels, inférieurs aux débits annoncés) ; ils varient selon le matériel, la distance et le réseau.</li>
+      <li><strong>Débits</strong> : ordres de grandeur de débits utiles (réels, inférieurs aux débits annoncés) ; pour USB 3 et HDMI, débit nominal de la norme ; ils varient selon le matériel, la distance et le réseau.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
   const aEssayer = (

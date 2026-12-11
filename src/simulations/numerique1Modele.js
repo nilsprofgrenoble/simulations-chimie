@@ -101,10 +101,12 @@ export function tirageDefiDuree(rnd = Math.random) {
   const o = tire([2.4e6, 6.2e6, 25e6, 750e6, 3e9], rnd), m = tire(MODES.filter(x => x.id !== 'hdmi'), rnd);
   return { o, m: m.id, rep: '' };
 }
+export const TOL_DUREE = 0.04;   // les débits ont 2 chiffres significatifs : une réponse arrondie à 2 chiffres (1,7 pour 1,65) doit passer
+const cs3 = x => Number(x.toPrecision(3)).toString().replace('.', ',');
 export function diagDefiDuree(d) {
   const x = lireNombre(d.rep), t = duree(d.o, mode(d.m).d);
   if (!Number.isFinite(x) || x <= 0) return { ok: false, msg: 'Écrivez une durée positive, en secondes.' };
-  if (Math.abs(x - t) <= TOL * t) return { ok: true, msg: `✓ t = ${nbf(t, t < 10 ? 2 : 0)}${NB}s (soit ${dureeTexte(t)}).` };
+  if (Math.abs(x - t) <= TOL_DUREE * t) return { ok: true, msg: `✓ t = ${cs3(t)}${NB}s (soit ${dureeTexte(t)}).` };
   if (Math.abs(x - t / 8) <= TOL * t / 8) return { ok: false, msg: 'Le débit est en bits par seconde : convertissez d’abord la taille en bits (× 8).' };
   if (Math.abs(x - t * 1000) <= TOL * t * 1000 || Math.abs(x - t / 1000) <= TOL * t / 1000) return { ok: false, msg: 'Vérifiez les préfixes : M = 10⁶, G = 10⁹.' };
   return { ok: false, msg: 't = frac(taille en bits|débit) : convertissez la taille en bits et le débit en bit/s.' };

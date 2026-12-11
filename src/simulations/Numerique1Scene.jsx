@@ -22,7 +22,7 @@ export function Grille({ codage = 'rvb', bits = 8, nombres = false, sel = null, 
         const c = couleurPixel(p, codage, bits), lum = M.gris(c);
         return <g key={`${i}-${j}`} onClick={onSel ? () => onSel([i, j]) : undefined}>
           <rect x={i * C} y={j * C} width={C} height={C} fill={css(c)} stroke={nombres ? 'rgba(15,23,42,.25)' : 'none'} strokeWidth="1" />
-          {nombres && codage !== 'rvb' && <text x={i * C + C / 2} y={j * C + C / 2 + 5} textAnchor="middle" fontSize={bits > 4 ? 12 : 15} fontWeight="700" fill={lum > 140 ? '#0f172a' : 'white'}>{codage === 'nb' ? (lum > 128 ? 1 : 0) : M.code(M.gris(p), bits)}</text>}
+          {nombres && codage !== 'rvb' && <text x={i * C + C / 2} y={j * C + C / 2 + 5} textAnchor="middle" fontSize={bits > 4 ? 16 : 19} fontWeight="600" fill={lum > 140 ? '#0f172a' : 'white'}>{codage === 'nb' ? (lum > 128 ? 1 : 0) : M.code(M.gris(p), bits)}</text>}
         </g>;
       }))}
       {sel && <rect x={sel[0] * C + 1.5} y={sel[1] * C + 1.5} width={C - 3} height={C - 3} fill="none" stroke={K.orange} strokeWidth="4" />}
@@ -42,17 +42,19 @@ export function ValeursPixel({ p, codage, bits }) {
 // ───────────── Chaîne de transmission ─────────────
 const BLOCS = [['image', 'source'], ['codage', 'numérisation'], ['émetteur', ''], ['canal', ''], ['récepteur', ''], ['décodage', ''], ['écran', 'destinataire']];
 export function Chaine({ canal = 'onde radio', actif = null, masquer = [] }) {
-  const w = 90, g = 10, y = 30;
+  // deux rangées (4 + 3 blocs) : textes lisibles sur téléphone (≥ 10 px rendus à 390 px)
+  const w = 90, g = 10, pos = k => (k < 4 ? [6 + k * (w + g), 16] : [6 + (k - 4) * (w + g), 112]);
   return (
-    <svg viewBox="0 0 700 130" style={{ width: '100%', maxWidth: 700, display: 'block', margin: '0 auto', background: '#f8fafc', borderRadius: 10 }} role="img" aria-label={`Chaîne de transmission : image, codage, émetteur, canal (${canal}), récepteur, décodage, écran.`}>
+    <svg viewBox="0 0 400 200" style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto', background: '#f8fafc', borderRadius: 10 }} role="img" aria-label={`Chaîne de transmission : image, codage, émetteur, canal (${canal}), récepteur, décodage, écran.`}>
       <defs><marker id="nflc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill={K.gris} /></marker></defs>
-      {BLOCS.map(([n, s], k) => { const x = 8 + k * (w + g), on = actif === k, cache = masquer.includes(k); return <g key={k}>
-        <rect x={x} y={y} width={w} height="48" rx="8" fill={on ? '#ffedd5' : k === 3 ? '#e0f2fe' : 'white'} stroke={on ? K.orange : '#94a3b8'} strokeWidth={on ? 3 : 1.5} />
-        <text x={x + w / 2} y={y + 22} textAnchor="middle" fontSize="14" fontWeight="700" fill={K.txt}>{cache ? '?' : n}</text>
-        <text x={x + w / 2} y={y + 39} textAnchor="middle" fontSize="12" fill={K.gris}>{cache ? '' : k === 3 ? canal : s}</text>
-        {k < BLOCS.length - 1 && <line x1={x + w} y1={y + 24} x2={x + w + g - 1} y2={y + 24} stroke={K.gris} strokeWidth="2" markerEnd="url(#nflc)" />}
+      {BLOCS.map(([n, s], k) => { const [x, y] = pos(k), on = actif === k, cache = masquer.includes(k); return <g key={k}>
+        <rect x={x} y={y} width={w} height="52" rx="8" fill={on ? '#ffedd5' : k === 3 ? '#e0f2fe' : 'white'} stroke={on ? K.orange : '#94a3b8'} strokeWidth={on ? 3 : 1.5} />
+        <text x={x + w / 2} y={y + 23} textAnchor="middle" fontSize="15" fontWeight="700" fill={K.txt}>{cache ? '?' : n}</text>
+        <text x={x + w / 2} y={y + 42} textAnchor="middle" fontSize="13" fill={K.gris}>{cache ? '' : k === 3 ? canal : s}</text>
+        {k < BLOCS.length - 1 && k !== 3 && <line x1={x + w} y1={y + 26} x2={x + w + g - 1} y2={y + 26} stroke={K.gris} strokeWidth="2" markerEnd="url(#nflc)" />}
       </g>; })}
-      <text x="350" y="112" textAnchor="middle" fontSize="13" fill={K.gris}>des bits (0 et 1) circulent de l’émetteur au récepteur</text>
+      <path d="M 351 68 L 351 90 L 51 90 L 51 110" fill="none" stroke={K.gris} strokeWidth="2" markerEnd="url(#nflc)" />
+      <text x="200" y="190" textAnchor="middle" fontSize="13" fill={K.gris}>des bits (0 et 1) circulent de l’émetteur au récepteur</text>
     </svg>);
 }
 
