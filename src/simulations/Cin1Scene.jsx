@@ -20,7 +20,7 @@ export function Suivi({ courbes, tMax = 1200, produit = false, tangenteA = null,
   const tFinVis = tg ? Math.min(tg.tFin, tMax) : 0, cFinVis = tg ? tg.c + tg.pente * (tFinVis - tg.t0) : 0;
   const th = M.tDemi(k0);
   return (
-    <svg viewBox={`0 0 ${W} 280`} style={stl(480)} role="img" aria-label={label || `Concentration du cristal violet en fonction du temps : elle part de 20 µmol/L et diminue de plus en plus lentement${produit ? ', tandis que celle du produit augmente' : ''}.`}>
+    <svg viewBox={`0 0 ${W} 280`} style={stl(480)} role="img" aria-label={label || `Concentration du cristal violet en fonction du temps : elle part de 20 µmol·L⁻¹ et diminue de plus en plus lentement${produit ? ', tandis que celle du produit augmente' : ''}.`}>
       {(grilleFine ? [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22] : [0, 5, 10, 15, 20]).map(c => <line key={`g${c}`} x1={x0} x2={x1} y1={Y(c)} y2={Y(c)} stroke={c % 5 === 0 ? '#e2e8f0' : '#f1f5f9'} />)}
       {graduT.map(t => <line key={`v${t}`} x1={X(t)} x2={X(t)} y1={y0} y2={y1} stroke={grilleFine ? '#e2e8f0' : '#f1f5f9'} />)}
       {grilleFine && graduT.length > 1 && graduT.slice(0, -1).flatMap((t, i) => [1, 2, 3, 4].map(q => { const tq = t + q * (graduT[i + 1] - t) / 5; return <line key={`vf${i}-${q}`} x1={X(tq)} x2={X(tq)} y1={y0} y2={y1} stroke="#f1f5f9" />; }))}
@@ -34,7 +34,7 @@ export function Suivi({ courbes, tMax = 1200, produit = false, tangenteA = null,
       {tg && <g><line x1={X(tg.t0)} y1={Y(tg.c)} x2={X(tFinVis)} y2={Y(cFinVis)} stroke={COUL.rouge} strokeWidth="2.2" />{tg.t0 > 0 && <line x1={X(tg.t0) - (X(tFinVis) - X(tg.t0)) * 0.18} y1={Y(tg.c) - (Y(cFinVis) - Y(tg.c)) * 0.18} x2={X(tg.t0)} y2={Y(tg.c)} stroke={COUL.rouge} strokeWidth="2.2" />}
         <circle cx={X(tg.t0)} cy={Y(tg.c)} r="5.5" fill={COUL.rouge} />{tg.tFin <= tMax && <circle cx={X(tg.tFin)} cy={Y(0)} r="5" fill="white" stroke={COUL.rouge} strokeWidth="2" />}</g>}
       {marque != null && <circle cx={X(marque)} cy={Y(M.conc(marque, k0))} r="6" fill={COUL.orange} />}
-      <text x={16} y={(y0 + y1) / 2} fontSize="13.5" fill={COUL.txt2} textAnchor="middle" transform={`rotate(-90 16 ${(y0 + y1) / 2})`}>c (µmol/L)</text>
+      <text x={16} y={(y0 + y1) / 2} fontSize="13.5" fill={COUL.txt2} textAnchor="middle" transform={`rotate(-90 16 ${(y0 + y1) / 2})`}>c (µmol·L⁻¹)</text>
       <text x={(x0 + x1) / 2} y={272} fontSize="13.5" fill={COUL.txt2} textAnchor="middle">temps t (s)</text>
     </svg>);
 }
@@ -43,8 +43,8 @@ export function Suivi({ courbes, tMax = 1200, produit = false, tangenteA = null,
 export function Tableur({ tab, surligne = [], colV = false, label }) {
   const W = 480, n = tab.length, cw = (W - 120) / n;
   return (
-    <svg viewBox={`0 0 480 ${colV ? 140 : 100}`} style={stl(480)} role="img" aria-label={label || `Tableau de mesures : temps toutes les ${tab[1][0]} s et concentration du cristal violet en µmol/L.`}>
-      {['t (s)', 'c (µmol/L)', ...(colV ? ['v (µmol·L⁻¹·s⁻¹)'] : [])].map((h, r) => <g key={h}><rect x="4" y={10 + r * 42} width="112" height="40" fill="#e2e8f0" stroke="#94a3b8" /><text x="60" y={35 + r * 42} textAnchor="middle" fontSize={r === 2 ? 11 : 14} fontWeight="700" fill={COUL.txt}>{h}</text></g>)}
+    <svg viewBox={`0 0 480 ${colV ? 140 : 100}`} style={stl(480)} role="img" aria-label={label || `Tableau de mesures : temps toutes les ${tab[1][0]} s et concentration du cristal violet en µmol·L⁻¹.`}>
+      {['t (s)', 'c (µmol·L⁻¹)', ...(colV ? ['v (µmol·L⁻¹·s⁻¹)'] : [])].map((h, r) => <g key={h}><rect x="4" y={10 + r * 42} width="112" height="40" fill="#e2e8f0" stroke="#94a3b8" /><text x="60" y={35 + r * 42} textAnchor="middle" fontSize={r === 2 ? 11 : 14} fontWeight="700" fill={COUL.txt}>{h}</text></g>)}
       {tab.map(([t, c], i) => <g key={t}>
         <rect x={116 + i * cw} y="10" width={cw} height="40" fill={surligne.includes(i) ? '#fef3c7' : 'white'} stroke="#94a3b8" /><text x={116 + i * cw + cw / 2} y="35" textAnchor="middle" fontSize="14" fill={COUL.txt}>{t}</text>
         <rect x={116 + i * cw} y="52" width={cw} height="40" fill={surligne.includes(i) ? '#fef3c7' : 'white'} stroke="#94a3b8" /><text x={116 + i * cw + cw / 2} y="77" textAnchor="middle" fontSize="14" fill={COUL.txt}>{M.nbf(c, c >= 10 ? 1 : 2)}</text>

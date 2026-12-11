@@ -41,16 +41,16 @@ function Exploration() {
         <div style={{ ...styleBoite, padding: 6 }}>
           <div style={{ textAlign: 'center', fontSize: 15.5, fontWeight: 700, color: KIT.txt, margin: '4px 0' }}>{EQ}</div>
           <Suivi courbes={[{ k }, ...(ref ? [{ k: K0, couleur: '#94a3b8' }] : [])]} tMax={tMax} produit={prod} tangenteA={tt} demi={demi} />
-          <Chips items={[['t (s)', String(Math.round(tt)), '#334155'], ['c (µmol/L)', nb(M.conc(tt, k), 1), COUL.violet], [`v (${U})`, nb(M.vitesse(tt, k), 3), COUL.rouge], ['t½ (s)', String(Math.round(M.tDemi(k))), COUL.orange]]} />
+          <Chips items={[['t (s)', String(Math.round(tt)), '#334155'], ['c (µmol·L⁻¹)', nb(M.conc(tt, k), 1), COUL.violet], [`v (${U})`, nb(M.vitesse(tt, k), 3), COUL.rouge], ['t½ (s)', String(Math.round(M.tDemi(k))), COUL.orange]]} />
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
           <Curseur nom="Date de la tangente" valeur={tt} onChange={setT} min={0} max={tMax} pas={10} unite={`${NB}s`} decimales={0} couleur="#b91c1c" />
-          <Curseur nom="Concentration des ions HO⁻" valeur={ho} onChange={setHo} min={0.005} max={0.030} pas={0.005} unite={`${NB}mol/L`} decimales={3} couleur="#ea580c" />
+          <Curseur nom="Concentration des ions HO⁻" valeur={ho} onChange={setHo} min={0.005} max={0.030} pas={0.005} unite={`${NB}mol·L⁻¹`} decimales={3} couleur="#ea580c" />
           <Curseur nom="Température" valeur={Tc} onChange={setTc} min={5} max={45} pas={5} unite="°C" decimales={0} couleur="#ef4444" />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button onClick={() => setProd(v => !v)} aria-pressed={prod} style={stylePetitBouton(prod, COUL.bleu)}>Courbe du produit</button>
             <button onClick={() => setDemi(v => !v)} aria-pressed={demi} style={stylePetitBouton(demi, COUL.orange)}>Repère t½</button>
-            <button onClick={() => setRef(v => !v)} aria-pressed={ref} style={stylePetitBouton(ref, '#475569')}>Courbe de référence (0,010 mol/L ; 25 °C)</button>
+            <button onClick={() => setRef(v => !v)} aria-pressed={ref} style={stylePetitBouton(ref, '#475569')}>Courbe de référence (0,010 mol·L⁻¹ ; 25 °C)</button>
           </div>
           <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>La tangente (rouge) suit la date choisie : sa pente donne la vitesse de disparition du cristal violet.</div>
         </div></div>}
@@ -90,9 +90,9 @@ export function SimulationCin1() {
         expl: 'La rouille se forme en jours : son évolution se suit facilement. Précipitation, virage d’indicateur et explosion durent moins d’une seconde : réactions rapides.',
         indice: 'Laquelle peut-on suivre pendant longtemps ?' } },
     { id: 'courbes', titre: 'Réactif et produit',
-      texte: <>On suit la décoloration du cristal violet (CV⁺, violet) par les ions hydroxyde, en large excès : {EQ}. Un spectrophotomètre donne à chaque instant les concentrations (ci-contre, en µmol/L).</>,
+      texte: <>On suit la décoloration du cristal violet (CV⁺, violet) par les ions hydroxyde, en large excès : {EQ}. Un spectrophotomètre donne à chaque instant les concentrations (ci-contre, en µmol·L⁻¹).</>,
       tache: { type: 'qcm', q: 'Quelle courbe représente la concentration du produit CVOH ?', ordreFixe: true, bonne: 1,
-        options: ['La courbe violette, qui part de 20 µmol/L et descend', 'La courbe bleue, qui part de 0 et monte', 'Aucune : un produit garde une concentration constante', 'Les deux : elles décrivent la même espèce'],
+        options: ['La courbe violette, qui part de 20 µmol·L⁻¹ et descend', 'La courbe bleue, qui part de 0 et monte', 'Aucune : un produit garde une concentration constante', 'Les deux : elles décrivent la même espèce'],
         expl: 'Un produit se forme : sa concentration part de 0 et augmente. Celle d’un réactif diminue.',
         indice: 'Au départ, y a-t-il déjà du produit ?' } },
     { id: 'signe', titre: 'La vitesse de disparition',
@@ -103,13 +103,13 @@ export function SimulationCin1() {
         indice: 'La pente de la tangente est négative ; que donne son opposé ?' } },
     { id: 'v0', titre: 'La vitesse au départ',
       retenirTitre: 'Vitesse', retenir: <><CarteVitesse /><ul style={ULS}><li>Vitesse de disparition d’un réactif : v(t) = − dc/dt (opposé de la pente de la tangente).</li><li>Vitesse d’apparition d’un produit : + pente.</li></ul></>,
-      texte: <>La tangente à la courbe à t = 0 (en rouge) passe par les points (0{NB}s ; 20{NB}µmol/L) et (400{NB}s ; 0{NB}µmol/L).</>,
+      texte: <>La tangente à la courbe à t = 0 (en rouge) passe par les points (0{NB}s ; 20{NB}µmol·L⁻¹) et (400{NB}s ; 0{NB}µmol·L⁻¹).</>,
       tache: { type: 'num', q: `Quelle est la vitesse de disparition à t = 0 (en ${U}) ?`, unite: U, vrai: 0.05, tol: 0.03, cs: 2, carnet: 'v(0)',
         calcul: () => ['Pente de la tangente : frac(0 − 20|400 − 0) = −0,050 µmol·L⁻¹·s⁻¹', 'v(0) = −pente = 0,050 µmol·L⁻¹·s⁻¹'],
         pieges: [[-0.05, 'Une vitesse de disparition est l’opposé de la pente : elle est positive.', 0.03], [20, 'Il faut diviser la variation de concentration par la durée.', 0.03], [20 * 400, 'On divise par la durée, on ne multiplie pas.', 0.03]],
         expl: 'v(0) = 0,050 µmol·L⁻¹·s⁻¹.', indice: 'Pente = variation de c divisée par variation de t, entre les deux points de la tangente.' } },
     { id: 'v400', titre: 'La vitesse plus tard',
-      texte: <>Vitesse au départ (étape précédente) : 0,050{NB}µmol·L⁻¹·s⁻¹. La tangente à t = 400{NB}s passe maintenant par (400{NB}s ; 7,36{NB}µmol/L) et (800{NB}s ; 0{NB}µmol/L).</>,
+      texte: <>Vitesse au départ (étape précédente) : 0,050{NB}µmol·L⁻¹·s⁻¹. La tangente à t = 400{NB}s passe maintenant par (400{NB}s ; 7,36{NB}µmol·L⁻¹) et (800{NB}s ; 0{NB}µmol·L⁻¹).</>,
       tache: { type: 'num', q: `Quelle est la vitesse de disparition à t = 400 s (en ${U}) ?`, unite: U, vrai: 7.36 / 400, tol: 0.05, cs: 2, carnet: 'v(400 s)',
         calcul: () => ['Pente : frac(0 − 7,36|800 − 400) = −0,0184 µmol·L⁻¹·s⁻¹', 'v(400 s) = 0,018 µmol·L⁻¹·s⁻¹ : moins qu’au départ'],
         pieges: [[7.36 / 800, 'La durée à prendre est celle entre les deux points de la tangente : 800 − 400 = 400 s.', 0.05], [-7.36 / 400, 'L’opposé de la pente est positif.', 0.05]],
@@ -123,35 +123,35 @@ export function SimulationCin1() {
     { id: 'tableur', titre: 'Au tableur',
       texte: <>Sans tracer de tangente, un tableur donne une <strong>valeur approchée</strong> : v(t) ≈ − (c(t + Δt) − c(t)) divisé par Δt, avec les mesures prises toutes les Δt = 60{NB}s (ci-contre).</>,
       tache: { type: 'num', q: `Valeur approchée de la vitesse de disparition à t = 120 s (en ${U}) ?`, unite: U, vrai: vTab, tol: 0.05, cs: 2, carnet: 'v(120 s) au tableur',
-        calcul: () => ['c(120 s) = 14,8 µmol/L ; c(180 s) = 12,8 µmol/L', 'v ≈ − frac(12,8 − 14,8|60) = frac(2,0|60) = 0,033 µmol·L⁻¹·s⁻¹'],
+        calcul: () => ['c(120 s) = 14,8 µmol·L⁻¹ ; c(180 s) = 12,8 µmol·L⁻¹', 'v ≈ − frac(12,8 − 14,8|60) = frac(2,0|60) = 0,033 µmol·L⁻¹·s⁻¹'],
         pieges: [[-vTab, 'Le signe moins rend la vitesse de disparition positive.', 0.05], [2.0, 'Divisez la variation par Δt = 60 s.', 0.05], [2 / 120, 'Δt vaut 60 s (deux mesures successives), pas 120 s.', 0.05]],
         expl: 'v(120 s) ≈ 0,033 µmol·L⁻¹·s⁻¹ (valeur approchée).', indice: 'Prenez la ligne t = 120 s et la suivante, t = 180 s.' } },
     { id: 'demi', titre: 'Le temps de demi-réaction',
       retenirTitre: 'Au tableur', retenir: <><CarteTableur /><ul style={ULS}><li>Valeur approchée : écart de deux mesures successives divisé par Δt.</li><li>Pas de calcul possible pour la dernière mesure.</li></ul></>,
-      texte: <>Le <strong>temps de demi-réaction t½</strong> est la durée au bout de laquelle la concentration du réactif limitant (ici le cristal violet) vaut la <strong>moitié</strong> de sa valeur initiale. Lisez-le sur la courbe (c₀ = 20{NB}µmol/L).</>,
+      texte: <>Le <strong>temps de demi-réaction t½</strong> est la durée au bout de laquelle la concentration du réactif limitant (ici le cristal violet) vaut la <strong>moitié</strong> de sa valeur initiale. Lisez-le sur la courbe (c₀ = 20{NB}µmol·L⁻¹).</>,
       tache: { type: 'num', q: 'Quel est le temps de demi-réaction (en s) ?', unite: 's', vrai: th0, tol: 0.1, cs: 2, affiche: v => String(Math.round(v)), carnet: 't½',
-        calcul: () => ['c₀ / 2 = 10 µmol/L', 'La courbe passe par 10 µmol/L vers t ≈ 280 s'],
-        pieges: [[400, 'C’est la date où la tangente à l’origine coupe l’axe : lisez où la courbe vaut 10 µmol/L.', 0.08], [2 * th0, 'À cette date, il ne reste qu’un quart du réactif.', 0.08]],
-        expl: `t½ ≈ ${Math.round(th0)} s.`, indice: 'Cherchez la date où c = 10 µmol/L.' } },
+        calcul: () => ['c₀ / 2 = 10 µmol·L⁻¹', 'La courbe passe par 10 µmol·L⁻¹ vers t ≈ 280 s'],
+        pieges: [[400, 'C’est la date où la tangente à l’origine coupe l’axe : lisez où la courbe vaut 10 µmol·L⁻¹.', 0.08], [2 * th0, 'À cette date, il ne reste qu’un quart du réactif.', 0.08]],
+        expl: `t½ ≈ ${Math.round(th0)} s.`, indice: 'Cherchez la date où c = 10 µmol·L⁻¹.' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1',
       retenirTitre: 'Temps de demi-réaction', retenir: <><CarteDemi /><ul style={ULS}><li>t½ : la moitié du réactif limitant a disparu.</li><li>Pour un produit : la moitié de sa valeur finale est atteinte.</li></ul></>,
       texte: <>Vous savez distinguer réactions lentes et rapides, mesurer une vitesse de disparition par la tangente ou au tableur et lire un temps de demi-réaction. Parcours suivant : « 2. Facteurs cinétiques et catalyse ».</>, tache: null },
   ];
   const ETAPES2 = [
     { id: 'conc', titre: 'La concentration, facteur cinétique',
-      texte: <>On refait le suivi avec deux fois plus d’ions hydroxyde : 0,020{NB}mol/L (tirets) au lieu de 0,010{NB}mol/L (trait plein), à la même température.</>,
+      texte: <>On refait le suivi avec deux fois plus d’ions hydroxyde : 0,020{NB}mol·L⁻¹ (tirets) au lieu de 0,010{NB}mol·L⁻¹ (trait plein), à la même température.</>,
       tache: { type: 'qcm', q: 'Que montre la comparaison des deux courbes ?', ordreFixe: true, bonne: 2,
         options: ['La réaction est plus lente avec plus d’ions hydroxyde', 'La concentration des ions hydroxyde n’a pas d’effet', 'La réaction est plus rapide avec plus d’ions hydroxyde', 'Le cristal violet se décolore moins à la fin'],
         expl: 'La courbe en tirets descend plus vite : augmenter la concentration d’un réactif rend la réaction plus rapide. La concentration est un facteur cinétique.',
         indice: 'Quelle courbe descend le plus vite au départ ?' } },
     { id: 'demi2', titre: 'Et le temps de demi-réaction ?',
-      texte: <>Avec 0,010{NB}mol/L d’ions hydroxyde, t½ ≈ 280{NB}s (parcours 1). Lisez t½ sur la courbe en tirets (0,020{NB}mol/L).</>,
-      tache: { type: 'num', q: 'Temps de demi-réaction avec 0,020 mol/L d’ions hydroxyde (en s) ?', unite: 's', vrai: th2, tol: 0.1, cs: 2, affiche: v => String(Math.round(v)), carnet: 't½ à 0,020 mol/L',
-        calcul: () => ['On lit la date où la courbe en tirets vaut 10 µmol/L', 't½ ≈ 140 s : deux fois plus court'],
+      texte: <>Avec 0,010{NB}mol·L⁻¹ d’ions hydroxyde, t½ ≈ 280{NB}s (parcours 1). Lisez t½ sur la courbe en tirets (0,020{NB}mol·L⁻¹).</>,
+      tache: { type: 'num', q: 'Temps de demi-réaction avec 0,020 mol·L⁻¹ d’ions hydroxyde (en s) ?', unite: 's', vrai: th2, tol: 0.1, cs: 2, affiche: v => String(Math.round(v)), carnet: 't½ à 0,020 mol·L⁻¹',
+        calcul: () => ['On lit la date où la courbe en tirets vaut 10 µmol·L⁻¹', 't½ ≈ 140 s : deux fois plus court'],
         pieges: [[th0, 'C’est t½ de la courbe en trait plein.', 0.08], [2 * th0, 'Plus de réactif rend la réaction plus rapide : t½ diminue.', 0.08]],
-        expl: `t½ ≈ ${Math.round(th2)} s.`, indice: 'Lisez où la courbe en tirets coupe la ligne c = 10 µmol/L.' } },
+        expl: `t½ ≈ ${Math.round(th2)} s.`, indice: 'Lisez où la courbe en tirets coupe la ligne c = 10 µmol·L⁻¹.' } },
     { id: 'chaud', titre: 'La température',
-      texte: <>Faites varier la température du mélange (ions hydroxyde à 0,010{NB}mol/L) et comparez la courbe à celle à 25{NB}°C (en gris). Réglez au moins 35{NB}°C.<div style={{ marginTop: 8 }}><Curseur nom="Température" valeur={Tg} onChange={setTg} min={5} max={45} pas={5} unite="°C" decimales={0} couleur="#ef4444" /></div></>,
+      texte: <>Faites varier la température du mélange (ions hydroxyde à 0,010{NB}mol·L⁻¹) et comparez la courbe à celle à 25{NB}°C (en gris). Réglez au moins 35{NB}°C.<div style={{ marginTop: 8 }}><Curseur nom="Température" valeur={Tg} onChange={setTg} min={5} max={45} pas={5} unite="°C" decimales={0} couleur="#ef4444" /></div></>,
       tache: { type: 'action', ok: okChaud, consigne: okChaud ? `✓ À ${Tg} °C, t½ ≈ ${Math.round(M.tDemi(M.kDe(0.010, Tg)))} s contre 280 s à 25 °C : la réaction est plus rapide.` : 'Augmentez la température jusqu’à au moins 35 °C.', attente: null } },
     { id: 'frigo', titre: 'Ralentir une réaction',
       texte: <>La température et la concentration des réactifs sont deux <strong>facteurs cinétiques</strong>.</>,
@@ -199,14 +199,14 @@ export function SimulationCin1() {
   function sceneGuide() {
     if (parc === 1) {
       if (idE === 'lent') return null;
-      if (idE === 'courbes') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} produit nomsCourbes={[['courbe violette', COUL.violet, 330, 160], ['courbe bleue', COUL.bleu, 300, 56]]} label="Deux courbes en fonction du temps : une violette qui part de 20 µmol/L et descend, une bleue qui part de 0 et monte vers 20 µmol/L." /></>);
+      if (idE === 'courbes') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} produit nomsCourbes={[['courbe violette', COUL.violet, 330, 160], ['courbe bleue', COUL.bleu, 300, 56]]} label="Deux courbes en fonction du temps : une violette qui part de 20 µmol·L⁻¹ et descend, une bleue qui part de 0 et monte vers 20 µmol·L⁻¹." /></>);
       if (idE === 'signe') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={150} /></>);
       if (idE === 'v0') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={0} label="Courbe de la concentration du cristal violet et sa tangente à l’origine, qui coupe l’axe des temps à 400 s." /></>);
       if (idE === 'v400' || idE === 'pourquoi') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={400} label="Courbe de la concentration du cristal violet et sa tangente à 400 s, moins pentue que celle de l’origine." /></>);
       if (idE === 'tableur') return b(<>{eqTete}<Tableur tab={TAB.slice(0, 8)} surligne={[2, 3]} /></>);
-      return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} grilleFine demi={idE === 'bilan1'} label="Concentration du cristal violet en fonction du temps, de 20 µmol/L à environ 3 µmol/L à 800 s, avec un quadrillage tous les 2 µmol/L." /></>);
+      return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} grilleFine demi={idE === 'bilan1'} label="Concentration du cristal violet en fonction du temps, de 20 µmol·L⁻¹ à environ 3 µmol·L⁻¹ à 800 s, avec un quadrillage tous les 2 µmol·L⁻¹." /></>);
     }
-    if (idE === 'conc' || idE === 'demi2') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }, { k: K2, couleur: COUL.rouge }]} tMax={800} grilleFine={idE === 'demi2'} nomsCourbes={[['0,010 mol/L', COUL.violet, 330, 150], ['0,020 mol/L (tirets)', COUL.rouge, 110, 60]]} label="Deux courbes de décoloration : en trait plein avec 0,010 mol/L d’ions hydroxyde, en tirets avec 0,020 mol/L ; la courbe en tirets descend plus vite." /></>);
+    if (idE === 'conc' || idE === 'demi2') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }, { k: K2, couleur: COUL.rouge }]} tMax={800} grilleFine={idE === 'demi2'} nomsCourbes={[['0,010 mol·L⁻¹', COUL.violet, 330, 150], ['0,020 mol·L⁻¹ (tirets)', COUL.rouge, 110, 60]]} label="Deux courbes de décoloration : en trait plein avec 0,010 mol·L⁻¹ d’ions hydroxyde, en tirets avec 0,020 mol·L⁻¹ ; la courbe en tirets descend plus vite." /></>);
     if (idE === 'chaud' || idE === 'frigo') return b(<>{eqTete}<Suivi courbes={[{ k: M.kDe(0.010, Tg), couleur: COUL.rouge }, { k: K0, couleur: '#94a3b8' }]} tMax={Math.max(800, tMaxDe(M.kDe(0.010, Tg)))} nomsCourbes={[[`${Tg} °C`, COUL.rouge, 330, 120], ['25 °C (tirets gris)', '#64748b', 330, 96]]} label={`Courbe de décoloration à ${Tg} °C comparée à celle à 25 °C en tirets gris.`} /></>);
     if (idE === 'cata') return b(<Tubes ids={['aucun', 'fer']} />);
     if (idE === 'phase') return b(<Tubes ids={['aucun', 'fer', 'platine']} />);
@@ -225,9 +225,9 @@ export function SimulationCin1() {
     </div>
     {defi.genre === 'demi' ? <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />Défi : temps de demi-réaction</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Décoloration du cristal violet (c₀ = 20{NB}µmol/L) avec <strong>{nb(defi.ho, 3)}{NB}mol/L</strong> d’ions hydroxyde à <strong>{defi.T}{NB}°C</strong>. Lisez le temps de demi-réaction sur la courbe ci-contre.</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Décoloration du cristal violet (c₀ = 20{NB}µmol·L⁻¹) avec <strong>{nb(defi.ho, 3)}{NB}mol·L⁻¹</strong> d’ions hydroxyde à <strong>{defi.T}{NB}°C</strong>. Lisez le temps de demi-réaction sur la courbe ci-contre.</div>
       <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', fontWeight: 700 }}>t½ = <input value={defi.rep} onChange={ev => maj({ rep: ev.target.value })} inputMode="decimal" aria-label="Temps de demi-réaction, en secondes" style={{ ...sel, width: 110 }} /> s</label>
-      <IndiceDefi>Cherchez la date où la concentration vaut 10{NB}µmol/L (la moitié de 20). Une lecture à 10 % près suffit.</IndiceDefi>
+      <IndiceDefi>Cherchez la date où la concentration vaut 10{NB}µmol·L⁻¹ (la moitié de 20). Une lecture à 10 % près suffit.</IndiceDefi>
     </> : <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target" />Défi : quelle catalyse ?</div>
       <div style={{ ...lbl, marginBottom: 8 }}>{M.SITUATIONS[defi.k].txt}</div>
@@ -241,17 +241,17 @@ export function SimulationCin1() {
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.dq.msg : `✗ ${defi.dq.msg}`}</div>}
     {defi.verifie && !defi.ok && defi.corr && defi.genre === 'demi' && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
-      c₀ / 2 = 10{NB}µmol/L. La courbe passe par cette valeur vers <strong>t½ ≈ {Math.round(M.tDemi(defi.k))}{NB}s</strong> (lecture à 10 % près acceptée).
+      c₀ / 2 = 10{NB}µmol·L⁻¹. La courbe passe par cette valeur vers <strong>t½ ≈ {Math.round(M.tDemi(defi.k))}{NB}s</strong> (lecture à 10 % près acceptée).
     </div>}
   </div>);
   const sceneDefi = defi && (defi.genre === 'demi'
-    ? <Suivi courbes={[{ k: defi.k }]} tMax={tMaxDe(defi.k)} grilleFine label={`Concentration du cristal violet en fonction du temps, de 20 µmol/L à environ 1 µmol/L à ${tMaxDe(defi.k)} s, quadrillage tous les 2 µmol/L.`} />
+    ? <Suivi courbes={[{ k: defi.k }]} tMax={tMaxDe(defi.k)} grilleFine label={`Concentration du cristal violet en fonction du temps, de 20 µmol·L⁻¹ à environ 1 µmol·L⁻¹ à ${tMaxDe(defi.k)} s, quadrillage tous les 2 µmol·L⁻¹.`} />
     : <Tubes />);
 
   // ---------- hypothèses ----------
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Courbes de décoloration</strong> : données simulées par un modèle (décroissance exponentielle, ions hydroxyde en large excès) ; les valeurs (c₀ = 20{NB}µmol/L, t½ ≈ 280{NB}s à 25{NB}°C) sont des ordres de grandeur, pas des mesures. La loi de vitesse elle-même est étudiée en terminale.</li>
+      <li><strong>Courbes de décoloration</strong> : données simulées par un modèle (décroissance exponentielle, ions hydroxyde en large excès) ; les valeurs (c₀ = 20{NB}µmol·L⁻¹, t½ ≈ 280{NB}s à 25{NB}°C) sont des ordres de grandeur, pas des mesures. La loi de vitesse elle-même est étudiée en terminale.</li>
       <li><strong>Température</strong> : effet calculé par un modèle usuel (la vitesse double environ tous les 10{NB}°C) ; seul le sens de variation est à retenir.</li>
       <li><strong>Tangentes</strong> : tracées exactement ; à la main, la lecture d’une pente reste approximative (quelques %).</li>
       <li><strong>Tableur</strong> : la valeur approchée dépend de Δt ; plus Δt est petit, plus elle est proche du nombre dérivé.</li>

@@ -62,12 +62,12 @@ export const CIN1_VAL = [
       F('tracer la tangente au bon instant de la courbe', 'La tangente n’est pas en cause.'),
     ] }),
   P({ id: 'cin1-val-demi', domaine: DOM, niveau: 2, titre: 'Le temps de demi-réaction d’un produit', plausible: true,
-    enonce: 'Lors d’un suivi, la concentration d’un produit atteint 3,6 mmol/L en fin de réaction et vaut 1,8 mmol/L à t = 12 min. Une élève conclut : t½ = 12 min.',
-    reperes: [['Produit', 't½ : moitié de la valeur finale'], ['Valeur finale', '3,6 mmol/L']],
-    estimation: { q: 'Quelle concentration de produit correspond à t½ ?', aide: 'La moitié de la valeur finale.', conclusion: '3,6 divisé par 2 = 1,8 mmol/L, atteinte à 12 min.', options: [
-      V('1,8 mmol/L', 'La moitié de 3,6 mmol/L.'),
-      F('3,6 mmol/L', 'C’est la valeur finale.'),
-      F('0,9 mmol/L', 'C’est un quart de la valeur finale.'),
+    enonce: 'Lors d’un suivi, la concentration d’un produit atteint 3,6 mmol·L⁻¹ en fin de réaction et vaut 1,8 mmol·L⁻¹ à t = 12 min. Une élève conclut : t½ = 12 min.',
+    reperes: [['Produit', 't½ : moitié de la valeur finale'], ['Valeur finale', '3,6 mmol·L⁻¹']],
+    estimation: { q: 'Quelle concentration de produit correspond à t½ ?', aide: 'La moitié de la valeur finale.', conclusion: '3,6 divisé par 2 = 1,8 mmol·L⁻¹, atteinte à 12 min.', options: [
+      V('1,8 mmol·L⁻¹', 'La moitié de 3,6 mmol·L⁻¹.'),
+      F('3,6 mmol·L⁻¹', 'C’est la valeur finale.'),
+      F('0,9 mmol·L⁻¹', 'C’est un quart de la valeur finale.'),
     ] },
     ver: 'Plausible : pour un produit, t½ est la date où sa concentration atteint la moitié de sa valeur finale.',
     q2: 'Pourquoi peut-on utiliser le produit plutôt que le réactif ?',
@@ -105,7 +105,7 @@ export const CIN1_SAPP = [
     gen: () => { const c0 = tire([24, 30, 36, 40]), th = tire([20, 25, 30, 40]), c1 = c0 * Math.pow(0.5, 5 / th); return { c0, th, c1: Number(c1.toPrecision(3)), dt: 5 }; },
     build: epure((p, k) => {
       const tokens = {
-        c0: tok(`${p.c0} µmol/L`, 'Concentration du colorant au départ', p.c0, 'µmol/L'), c1: tok(`${String(p.c1).replace('.', ',')} µmol/L`, 'Concentration du colorant 5 min plus tard', p.c1, 'µmol/L'),
+        c0: tok(`${p.c0} µmol·L⁻¹`, 'Concentration du colorant au départ', p.c0, 'µmol·L⁻¹'), c1: tok(`${String(p.c1).replace('.', ',')} µmol·L⁻¹`, 'Concentration du colorant 5 min plus tard', p.c1, 'µmol·L⁻¹'),
         dt: tok('5 min', 'Durée entre les deux mesures', 5, 'min'), th: tok(`${p.th} min`, 'Durée pour que la concentration du colorant soit divisée par deux', p.th, 'min'),
         lam: tok('520 nm', 'Longueur d’onde de mesure du spectrophotomètre', 520, 'nm'), V: tok('33 cL', 'Volume de la bouteille', 33, 'cL'),
       };
@@ -115,7 +115,7 @@ export const CIN1_SAPP = [
         ? { tokens, derivees: ['v ≈ − frac(c₁ − c₀|Δt)'], texte: [...debut, 'Quelle est la valeur approchée de la vitesse de disparition du colorant pendant les 5 premières minutes ?'], utiles: ['c0', 'c1', 'dt'], raisons: { ...raisons, th: 'La durée de demi-réaction n’est pas utile pour ce calcul.' },
           cherche: { bonne: 'La vitesse de disparition (en µmol·L⁻¹·min⁻¹)', faux: ['Le temps de demi-réaction', 'La concentration finale', 'La longueur d’onde'] }, manque: null, solution: { txt: 'v ≈ − frac(c₁ − c₀|Δt)', val: (p.c0 - p.c1) / 5, u: 'µmol·L⁻¹·min⁻¹' } }
         : { tokens, derivees: ['c = frac(c₀|2) à t = t½'], texte: [...debut, 'Quelle est la concentration du colorant à la date t½ ?'], utiles: ['c0'], raisons: { ...raisons, c1: 'La mesure à 5 min ne sert pas ici.', dt: 'La durée entre les mesures ne sert pas ici.', th: 'La valeur de t½ ne change pas le calcul : à cette date, il reste la moitié du colorant.' },
-          cherche: { bonne: 'La concentration du colorant à t½ (en µmol/L)', faux: ['La vitesse de disparition', 'La concentration au départ', 'La durée t½'] }, manque: null, solution: { txt: 'c = frac(c₀|2)', val: p.c0 / 2, u: 'µmol/L' } };
+          cherche: { bonne: 'La concentration du colorant à t½ (en µmol·L⁻¹)', faux: ['La vitesse de disparition', 'La concentration au départ', 'La durée t½'] }, manque: null, solution: { txt: 'c = frac(c₀|2)', val: p.c0 / 2, u: 'µmol·L⁻¹' } };
     }),
   },
 ];
