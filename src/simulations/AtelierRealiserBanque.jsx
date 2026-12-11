@@ -2909,7 +2909,7 @@ function genVsp1Calcul() {
     pieges: [[Ec - Eh, 'On compare par un rapport, pas par une différence.'], [Eh / Ec, 'Le rapport est renversé.']],
     expl: <>Rapport = <Frac haut={<>{Ec}</>} bas={<>{Eh}</>} /> ≈ <b>{FM.nbf(r, 0)}</b>.</> };
   filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3], retenir: ['Doublets = frac(électrons de valence|2).', 'Liaison polarisée si Δχ > 0,4.', 'Une liaison covalente (quelques centaines de kJ/mol) est 10 à 30 fois plus forte qu’une liaison hydrogène.'] };
+  return { intro, questions: [q1, q2, q3], retenir: ['Doublets = frac(électrons de valence|2).', 'Liaison polarisée si Δχ > 0,4.', 'Une liaison covalente (quelques centaines de kJ/mol) est 10 à 35 fois plus forte qu’une liaison hydrogène.'] };
 }
 // Sim 420 (1STL PCM) : quantité de matière d'un solide impur, concentration c = n / V, volume de solution mère d'une dilution
 function genSol1Calcul() {

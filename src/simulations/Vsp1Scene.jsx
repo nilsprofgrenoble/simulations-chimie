@@ -2,6 +2,7 @@
 // Scènes et cartes de la simulation 421 « De la structure aux propriétés » (première STL, PCM).
 // Le modèle 3D, le schéma de Lewis plat et la représentation de Cram sont ceux de la sim 155 (geometrieScenes.jsx), réutilisés sans modification.
 // Ici : formes mésomères (nitrate, carbonate) et leur hybride, liaisons hydrogène, températures d'ébullition, cartes « À retenir ».
+import { useId } from "react";
 import * as V from "./vsp1Modele";
 
 const RAD = Math.PI / 180, MOINS = '−';
@@ -18,7 +19,7 @@ const Charge = ({ x, y, t, c }) => <g><circle cx={x} cy={y} r="8.5" fill="#fff" 
 // Flèches : doublet non liant de l'O(k+1) → liaison A–O(k+1) ; doublet π de A=O(k) → atome O(k) ; on obtient la forme k+1.
 const ANGS = [90, 210, 330];
 const pt = (x, y, a, r) => [x + Math.cos(a * RAD) * r, y - Math.sin(a * RAD) * r];
-function FormeAO3({ cx, cy, A, k = 0, hybride = false, chargeA = null, fleches = false, s = 1 }) {
+function FormeAO3({ cx, cy, A, k = 0, hybride = false, chargeA = null, fleches = false, s = 1, idFl = 'vspfl' }) {
   const R = 50 * s, els = [], fs = 21 * s;
   const O = ANGS.map(a => pt(cx, cy, a, R));
   ANGS.forEach((a, i) => {
@@ -40,23 +41,24 @@ function FormeAO3({ cx, cy, A, k = 0, hybride = false, chargeA = null, fleches =
   if (fleches && !hybride) {
     const j = (k + 1) % 3, aj = ANGS[j], sj = aj - 90, [xj, yj] = O[j];
     const p0 = pt(xj, yj, sj, 21 * s), mid = [(cx + xj) / 2, (cy + yj) / 2], p1 = pt(mid[0], mid[1], sj, 6), c1 = pt((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, sj, 22 * s);
-    els.push(<path key="f1" d={`M ${p0[0]} ${p0[1]} Q ${c1[0]} ${c1[1]} ${p1[0]} ${p1[1]}`} fill="none" stroke={COUL.orange} strokeWidth="2.2" markerEnd="url(#vspfl)" />);
+    els.push(<path key="f1" d={`M ${p0[0]} ${p0[1]} Q ${c1[0]} ${c1[1]} ${p1[0]} ${p1[1]}`} fill="none" stroke={COUL.orange} strokeWidth="2.2" markerEnd={`url(#${idFl})`} />);
     const ak = ANGS[k], sk = ak - 90, [xk, yk] = O[k], mk = [(cx + xk) / 2, (cy + yk) / 2];
     const q0 = pt(mk[0], mk[1], sk, 6), q1 = pt(xk, yk, ak - 70, 17 * s), c2 = pt((q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2, sk, 20 * s);
-    els.push(<path key="f2" d={`M ${q0[0]} ${q0[1]} Q ${c2[0]} ${c2[1]} ${q1[0]} ${q1[1]}`} fill="none" stroke={COUL.orange} strokeWidth="2.2" markerEnd="url(#vspfl)" />);
+    els.push(<path key="f2" d={`M ${q0[0]} ${q0[1]} Q ${c2[0]} ${c2[1]} ${q1[0]} ${q1[1]}`} fill="none" stroke={COUL.orange} strokeWidth="2.2" markerEnd={`url(#${idFl})`} />);
   }
   return <g>{els}</g>;
 }
-const DefsFl = () => <defs><marker id="vspfl" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={COUL.orange} /></marker></defs>;
+const DefsFl = ({ id }) => <defs><marker id={id} markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={COUL.orange} /></marker></defs>;
 
 /** Les trois formes mésomères d'un ion AO₃ (nitrate ou carbonate), avec ou sans l'hybride. */
 export function Mesomerie({ ion = 'NO3', formes = 3, hybride = false, fleches = true, label }) {
   const A = ion === 'NO3' ? 'N' : 'C', chA = ion === 'NO3' ? '+' : null, nom = ion === 'NO3' ? 'ion nitrate NO₃⁻' : 'ion carbonate CO₃²⁻';
+  const mk = 'fl' + useId().replace(/:/g, '');   // un identifiant de pointe par schéma : une carte repliée (largeur nulle) ne doit pas masquer les pointes des autres
   const n = Math.max(1, Math.min(3, formes)), W = 480, xs = n === 1 ? [240] : n === 2 ? [140, 340] : [82, 240, 398], sc = n === 1 ? 1.3 : 0.92;
   return (
     <svg viewBox={`0 -40 ${W} ${hybride ? 354 : 214}`} style={stl(480)} role="img" aria-label={label || `${n === 1 ? 'Une forme mésomère' : `${n} formes mésomères`} de l’${nom} : la double liaison et les charges négatives changent de place, les atomes restent fixes.${hybride ? ' En dessous, l’hybride : trois liaisons identiques.' : ''}`}>
-      <DefsFl />
-      {xs.map((x, i) => <g key={i}><FormeAO3 cx={x} cy={n === 1 ? 100 : 96} A={A} k={i} chargeA={chA} fleches={fleches && (n === 1 || i < n - 1)} s={sc} />
+      <DefsFl id={mk} />
+      {xs.map((x, i) => <g key={i}><FormeAO3 cx={x} cy={n === 1 ? 100 : 96} A={A} k={i} chargeA={chA} fleches={fleches && (n === 1 || i < n - 1)} s={sc} idFl={mk} />
         {i < n - 1 && <text x={(x + xs[i + 1]) / 2} y={62} textAnchor="middle" fontSize="20" fontWeight="800" fill={COUL.orange}>⟷</text>}</g>)}
       <T x={240} y={6} s={14} c={COUL.txt2} w={600}>{n > 1 ? 'formes mésomères : seuls des doublets se déplacent' : 'une forme de Lewis'}</T>
       {hybride && <g><line x1="40" x2="440" y1="178" y2="178" stroke="#e2e8f0" />
@@ -70,41 +72,46 @@ export function Mesomerie({ ion = 'NO3', formes = 3, hybride = false, fleches = 
 /** Molécules d'alcool (ou d'éther) en formule topologique simplifiée, avec les liaisons hydrogène possibles. */
 export function LiaisonsH({ espece = 'butanol', montrer = true, label }) {
   const alc = espece === 'butanol' || espece === 'eau';
-  const mol = (x, y, sens, key) => {
+  const ligne = (k, x1, y1, x2, y2) => <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke={COUL.txt} strokeWidth="2.4" strokeLinecap="round" />;
+  const mol = (x, y, sens, key, angD = null) => {
     const z = [[x, y], [x + 26 * sens, y - 15], [x + 52 * sens, y], [x + 78 * sens, y - 15]];
-    const els = z.slice(0, -1).map((p, i) => <line key={`${key}z${i}`} x1={p[0]} y1={p[1]} x2={z[i + 1][0]} y2={z[i + 1][1]} stroke={COUL.txt} strokeWidth="2.4" strokeLinecap="round" />);
+    const ox = x + 104 * sens, oy = y;
     if (alc) {
-      const ox = x + 104 * sens, oy = y;
-      els.push(<line key={`${key}co`} x1={z[3][0]} y1={z[3][1]} x2={ox - 8 * sens} y2={oy - 3} stroke={COUL.txt} strokeWidth="2.4" strokeLinecap="round" />);
+      // butan-1-ol : C–C–C–C–O–H (4 carbones)
+      const els = z.slice(0, -1).map((p, i) => ligne(`${key}z${i}`, p[0], p[1], z[i + 1][0], z[i + 1][1]));
+      els.push(ligne(`${key}co`, z[3][0], z[3][1], ox - 8 * sens, oy - 3));
       els.push(<text key={`${key}o`} x={ox} y={oy + 7} textAnchor="middle" fontSize="19" fontWeight="800" fill={COUL.rouge}>O</text>);
-      els.push(<line key={`${key}oh`} x1={ox + 5 * sens} y1={oy + 10} x2={ox + 14 * sens} y2={oy + 26} stroke={COUL.txt} strokeWidth="2.4" strokeLinecap="round" />);
+      els.push(ligne(`${key}oh`, ox + 5 * sens, oy + 10, ox + 14 * sens, oy + 26));
       els.push(<text key={`${key}h`} x={ox + 20 * sens} y={oy + 42} textAnchor="middle" fontSize="18" fontWeight="800" fill={COUL.bleu}>H</text>);
-      els.push(<Doublet key={`${key}d1`} x={ox} y={oy} ang={90} r={15} l={6} />, <Doublet key={`${key}d2`} x={ox} y={oy} ang={sens > 0 ? 20 : 160} r={15} l={6} />);
+      const [d1, d2] = angD || [90, sens > 0 ? 20 : 160];
+      els.push(<Doublet key={`${key}d1`} x={ox} y={oy} ang={d1} r={15} l={6} />, <Doublet key={`${key}d2`} x={ox} y={oy} ang={d2} r={15} l={6} />);
       return { els, O: [ox, oy], H: [ox + 20 * sens, oy + 36] };
     }
-    const ox = x + 104 * sens, oy = y;
-    els.push(<line key={`${key}co`} x1={z[3][0]} y1={z[3][1]} x2={ox - 8 * sens} y2={oy - 3} stroke={COUL.txt} strokeWidth="2.4" strokeLinecap="round" />);
+    // éthoxyéthane : C–C–O–C–C (2 carbones de chaque côté de O, C₄H₁₀O)
+    const els = [ligne(`${key}z2`, z[2][0], z[2][1], z[3][0], z[3][1]), ligne(`${key}co`, z[3][0], z[3][1], ox - 8 * sens, oy - 3)];
     els.push(<text key={`${key}o`} x={ox} y={oy + 7} textAnchor="middle" fontSize="19" fontWeight="800" fill={COUL.rouge}>O</text>);
-    els.push(<line key={`${key}oc`} x1={ox + 8 * sens} y1={oy - 3} x2={ox + 30 * sens} y2={oy - 15} stroke={COUL.txt} strokeWidth="2.4" strokeLinecap="round" />, <line key={`${key}cc`} x1={ox + 30 * sens} y1={oy - 15} x2={ox + 56 * sens} y2={oy} stroke={COUL.txt} strokeWidth="2.4" strokeLinecap="round" />);
+    els.push(ligne(`${key}oc`, ox + 8 * sens, oy - 3, ox + 30 * sens, oy - 15), ligne(`${key}cc`, ox + 30 * sens, oy - 15, ox + 56 * sens, oy));
     els.push(<Doublet key={`${key}d1`} x={ox} y={oy} ang={270} r={15} l={6} />, <Doublet key={`${key}d2`} x={ox} y={oy} ang={90} r={15} l={6} />);
     return { els, O: [ox, oy], H: null };
   };
-  const a = mol(40, 70, 1, 'a'), b = mol(alc ? 270 : 230, 150, 1, 'b');
+  // butan-1-ol : la 2e molécule est retournée, son atome O sous le H de la 1re, un doublet non liant tourné vers ce H
+  const angB = 125, a = mol(40, 70, 1, 'a'), b = alc ? mol(298, 140, -1, 'b', [angB, 195]) : mol(150, 150, 1, 'b');
   const hb = alc && montrer;
+  const fin = alc ? [b.O[0] + Math.cos(angB * RAD) * 21, b.O[1] - Math.sin(angB * RAD) * 21] : null;
   return (
     <svg viewBox="0 0 480 210" style={stl(480)} role="img" aria-label={label || (alc ? 'Deux molécules de butan-1-ol : l’atome H du groupe O–H de l’une est attiré par un doublet non liant de l’atome O de l’autre (liaison hydrogène, en pointillés).' : 'Deux molécules d’éthoxyéthane : aucun atome H n’est lié à l’atome O, pas de liaison hydrogène entre elles.')}>
       {a.els}{b.els}
-      {hb && <g><line x1={a.H[0] + 8} y1={a.H[1] + 4} x2={b.O[0] - 12} y2={b.O[1] - 8} stroke={COUL.orange} strokeWidth="2.6" strokeDasharray="5 5" />
-        <T x={(a.H[0] + b.O[0]) / 2 - 50} y={(a.H[1] + b.O[1]) / 2 + 30} s={14} c={COUL.orange} a="middle">liaison hydrogène</T>
-        <T x={a.H[0] - 22} y={a.H[1] + 14} s={13} c={COUL.bleu}>δ+</T><T x={b.O[0] - 24} y={b.O[1] + 24} s={13} c={COUL.rouge}>δ−</T></g>}
-      {!alc && <T x={240} y={200} s={14} c={COUL.txt2} w={600}>aucun H lié à O : pas de liaison hydrogène, seulement Van der Waals</T>}
+      {hb && <g><line x1={a.H[0] + 4} y1={a.H[1] + 6} x2={fin[0]} y2={fin[1]} stroke={COUL.orange} strokeWidth="2.6" strokeDasharray="5 4" />
+        <T x={92} y={150} s={14} c={COUL.orange} a="middle">liaison hydrogène</T>
+        <T x={a.H[0] - 22} y={a.H[1] + 14} s={13} c={COUL.bleu}>δ+</T><T x={b.O[0] + 22} y={b.O[1] + 26} s={13} c={COUL.rouge}>δ−</T></g>}
+      {!alc && <T x={240} y={200} s={14} c={COUL.txt2} w={600}>aucun H lié à O : pas de liaison hydrogène</T>}
       {alc && <T x={240} y={204} s={13} c={COUL.txt2} w={600}>{montrer ? 'H lié à O, attiré par un doublet non liant d’un O voisin' : 'molécules de butan-1-ol'}</T>}
     </svg>);
 }
 
 /** Températures d'ébullition d'une série de corps purs (barres) ; cache : id dont la valeur est masquée. */
 export function Ebullition({ serie = 'chaine', cache = null, label }) {
-  const S = V.SERIES[serie], L = S.ids.map(V.corps), W = 480, H = 280, x0 = 56, y0 = 226, hmax = 180, tmax = 160, tmin = 0;
+  const S = V.SERIES[serie], L = S.ids.map(V.corps), W = 480, H = 280, x0 = 56, y0 = 226, hmax = 180, tmax = 170, tmin = 0;
   const bw = Math.min(70, (W - x0 - 20) / L.length - 16), pas = (W - x0 - 20) / L.length;
   const y = t => y0 - (t - tmin) / (tmax - tmin) * hmax;
   return (
@@ -116,8 +123,8 @@ export function Ebullition({ serie = 'chaine', cache = null, label }) {
         return <g key={c.id}>
           {c.id === cache ? <rect x={cx - bw / 2} y={y0 - 60} width={bw} height={60} rx="5" fill="none" stroke={COUL.txt2} strokeDasharray="5 4" /> : <rect x={cx - bw / 2} y={y0 - h} width={bw} height={h} rx="5" fill={col} opacity="0.85" />}
           <T x={cx} y={c.id === cache ? y0 - 68 : y0 - h - 7} s={14}>{c.id === cache ? '?' : V.nbf(c.teb, 1)}</T>
-          <T x={cx} y={y0 + 18} s={12.5} w={600}>{c.nom}</T>
-          <T x={cx} y={y0 + 34} s={12} c={COUL.txt2} w={500}>{c.f}</T>
+          <T x={cx} y={y0 + 18} s={14} w={600}>{c.nom}</T>
+          <T x={cx} y={y0 + 35} s={14} c={COUL.txt2} w={500}>{c.f}</T>
         </g>; })}
       <line x1={x0} x2={W - 14} y1={y0} y2={y0} stroke={COUL.txt} strokeWidth="1.5" />
     </svg>);
@@ -158,10 +165,11 @@ export function CarteVSEPR() {
     </svg>);
 }
 export function CarteMesomerie() {
+  const mk = 'fl' + useId().replace(/:/g, '');
   return (
     <svg viewBox="0 -4 300 216" style={cs} role="img" aria-label="Mésomérie : plusieurs schémas de Lewis où seuls des doublets se déplacent (flèches courbes) ; l’entité réelle est l’hybride, ici trois liaisons identiques et une géométrie trigonale plane.">
-      <DefsFl />
-      <g transform="translate(-10 -6) scale(0.62)"><FormeAO3 cx={120} cy={110} A="N" k={0} chargeA="+" fleches /></g>
+      <DefsFl id={mk} />
+      <g transform="translate(-10 -6) scale(0.62)"><FormeAO3 cx={120} cy={110} A="N" k={0} chargeA="+" fleches idFl={mk} /></g>
       <text x={150} y={70} textAnchor="middle" fontSize="20" fontWeight="800" fill={COUL.orange}>⟷</text>
       <g transform="translate(118 -6) scale(0.62)"><FormeAO3 cx={180} cy={110} A="N" k={1} chargeA="+" /></g>
       <T x={150} y={128} s={13.5}>atomes fixes, doublets déplacés</T>

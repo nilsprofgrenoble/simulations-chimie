@@ -52,7 +52,7 @@ function Exploration() {
           <Chips items={[['type', V.notationAXE(e), '#0f172a'], ['géométrie', e.forme, BLEU], ['Δχ max', nb(dmax, 1), '#b45309'], ['molécule', p.polaire ? 'polaire' : 'apolaire', p.polaire ? '#b91c1c' : '#15803d']]} />
         </div>
         <div style={{ ...styleBoite, padding: 6 }}>
-          {ouv.meso ? <Mesomerie ion={ion} hybride={hyb} /> : ouv.coh ? <><Ebullition serie={serie} /><div style={{ marginTop: 8 }}><LiaisonsH espece={mol} /></div></> : <ChiBarres atomes={['H', 'C', 'N', 'O', 'F', 'Cl']} surligne={[...new Set(e.atomes.map(a => a.s))]} maxWidth={420} />}
+          {ouv.meso ? <Mesomerie ion={ion} hybride={hyb} /> : ouv.coh ? <><Ebullition serie={serie} /><div style={{ marginTop: 8 }}><LiaisonsH espece={mol} /></div></> : <ChiBarres atomes={['H', 'C', 'N', 'O', 'F', 'S', 'Cl']} surligne={[...new Set(e.atomes.map(a => a.s))]} maxWidth={420} />}
         </div>
       </div>
       <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start', alignSelf: 'start' }}>
@@ -155,13 +155,13 @@ export function SimulationVsp1() {
         expl: 'Les trois formes jouent le même rôle : les trois liaisons N–O sont identiques, intermédiaires entre une simple et une double. L’ion est trigonal plan (AX₃, angles de 120°).',
         indice: 'Les trois formes mésomères sont équivalentes : aucune liaison n’est privilégiée.' } },
     { id: 'carbonate', titre: 'L’ion carbonate',
-      retenirTitre: 'Mésomérie', retenir: <><CarteMesomerie /><ul style={ULS}><li>Formes mésomères : mêmes atomes, doublets déplacés (flèches courbes).</li><li>L’hybride a des liaisons identiques : NO₃⁻ et CO₃²⁻ sont trigonaux plans.</li></ul></>,
       texte: <>L’<strong>ion carbonate</strong> CO₃²⁻ a aussi trois formes mésomères (ci-contre) : une double liaison C=O et deux atomes O portant une charge ⊖.</>,
       tache: { type: 'qcm', q: 'Quelle est la géométrie de l’ion carbonate ?', ordreFixe: true, bonne: 0,
         options: ['Trigonale plane, trois liaisons C–O identiques', 'Pyramidale, à cause des deux charges négatives sur O', 'Tétraédrique, avec un doublet sur C', 'Coudée, une liaison plus courte'],
         expl: 'Le carbone est lié à trois O et ne porte aucun doublet non liant : AX₃, trigonal plan ; l’hybride rend les trois liaisons identiques.',
         indice: 'L’atome C porte-t-il un doublet non liant ?' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1',
+      retenirTitre: 'Mésomérie', retenir: <><CarteMesomerie /><ul style={ULS}><li>Formes mésomères : mêmes atomes, doublets déplacés (flèches courbes).</li><li>L’hybride a des liaisons identiques : NO₃⁻ et CO₃²⁻ sont trigonaux plans.</li></ul></>,
       texte: <>Vous savez compter les doublets d’un schéma de Lewis, trouver le type AXₙEₘ et la géométrie d’une entité, expliquer un angle réduit par un doublet non liant, traiter une double liaison et écrire les formes mésomères du nitrate et du carbonate. Parcours suivant : « 2. Polarité et interactions ».</>, tache: null },
   ];
 
@@ -189,11 +189,11 @@ export function SimulationVsp1() {
       texte: <>Revenons à NF₃, pyramidale (parcours 1). Le modèle montre les charges partielles : δ+ sur N, δ− sur chaque F.</>,
       tache: { type: 'qcm', q: 'La molécule NF₃ est-elle polaire ?', ordreFixe: true, bonne: 3,
         options: ['Non, les trois liaisons se compensent', 'Non, toutes ses liaisons sont identiques', 'Oui, car N porte un doublet non liant', 'Oui, G⁻ est sous N, distinct de G⁺'],
-        expl: 'G⁺ est sur N (sommet de la pyramide) ; G⁻ est au centre du triangle des trois F, en dessous : distincts, la molécule est polaire. C’est la géométrie qui décide.',
+        expl: 'G⁺ est sur N (sommet de la pyramide) ; G⁻ est au centre du triangle des trois F, en dessous : distincts, la molécule est polaire. C’est la géométrie qui décide. (En réalité NF₃ n’est que faiblement polaire : le doublet non liant de N compense en partie l’effet des liaisons.)',
         indice: 'Où est le centre des trois atomes F d’une pyramide dont N est le sommet ?' } },
     { id: 'choix', titre: 'Repérer une molécule polaire',
       retenirTitre: 'Polarité', retenir: <><CartePolarite /><ul style={ULS}><li>Liaison polarisée si Δχ &gt; 0,4 : δ− sur l’atome le plus électronégatif.</li><li>Molécule polaire si G⁺ et G⁻ sont distincts (la géométrie décide).</li></ul></>,
-      texte: <>Choisissez la seule molécule <strong>polaire</strong> parmi les trois : disulfure de carbone CS₂ (χ(S) = 2,6), méthane CH₄ et dichlorométhane CH₂Cl₂ (χ(Cl) = 3,0). Le modèle affiche G⁺ et G⁻.</>,
+      texte: <>Choisissez la seule molécule <strong>polaire</strong> parmi les trois : disulfure de carbone CS₂ (χ(S) = 2,6), méthane CH₄ et dichlorométhane CH₂Cl₂ (χ(Cl) = 3,0 ; rappel : χ(C) = 2,5 et χ(H) = 2,2). Le modèle affiche G⁺ et G⁻.</>,
       tache: { type: 'action', ok: okChoix, consigne: okChoix ? '✓ CH₂Cl₂ : liaisons C–Cl polarisées, G⁺ et G⁻ distincts.' : 'Cliquez sur une molécule.', attente: choixPol && !okChoix ? (choixPol === 'CS2' ? 'CS₂ : Δχ = 0,1, aucune liaison polarisée : apolaire.' : 'CH₄ : liaisons C–H non polarisées : apolaire.') : null } },
     { id: 'liaisonH', titre: 'Entre les molécules : la liaison hydrogène',
       texte: <>Des interactions attirent les molécules entre elles. Les <strong>interactions de Van der Waals</strong> existent entre toutes les molécules. La <strong>liaison hydrogène</strong> s’établit entre un atome H, lié à un atome très électronégatif (O, N ou F), et un doublet non liant d’un atome très électronégatif d’une autre molécule. Ci-contre, deux molécules de butan-1-ol.</>,
@@ -212,7 +212,7 @@ export function SimulationVsp1() {
       texte: <>Pour faire bouillir un liquide, il faut séparer ses molécules, donc vaincre les interactions entre elles. Voici les températures d’ébullition d’alcanes linéaires (apolaires : seulement Van der Waals). Celle du nonane, C₉H₂₀, est cachée.</>,
       tache: { type: 'qcm', q: 'Quelle température d’ébullition prévoir pour le nonane ?', ordreFixe: true, bonne: 0,
         options: ['Environ 150 °C', 'Environ 100 °C, comme l’eau', 'Environ 125 °C, comme l’octane', 'Environ 250 °C'],
-        expl: 'Chaque carbone de plus ajoute environ 25 à 30 °C : environ 150 °C (valeur des tables : 150,8 °C). Une chaîne plus longue offre plus de contacts de Van der Waals.',
+        expl: 'Chaque carbone de plus ajoute environ 25 à 33 °C : environ 150 °C (valeur des tables : 150,8 °C). Une chaîne plus longue offre plus de contacts de Van der Waals.',
         indice: 'De combien augmente la température d’un alcane au suivant ?' } },
     { id: 'ramif', titre: 'Les ramifications',
       texte: <>Ces trois alcanes ont la même formule brute C₅H₁₂ (ce sont des isomères) mais des chaînes plus ou moins <strong>ramifiées</strong>.</>,
@@ -246,7 +246,7 @@ export function SimulationVsp1() {
   function sceneGuide() {
     if (parc === 1) {
       if (idE === 'valence') return <Tableau titre="NF₃ : électrons de valence" lignes={[['azote N', '× 1', '5 électrons'], ['fluor F', '× 3', '7 électrons chacun']]} />;
-      if (idE === 'lewis' || idE === 'type' || idE === 'geom') return b(<Lewis ent={NF3} maxWidth={340} aria="Schéma de Lewis de NF₃ : l’azote lié à trois atomes de fluor par des liaisons simples ; trois doublets non liants sur chaque fluor et un sur l’azote." />);
+      if (idE === 'lewis' || idE === 'type' || idE === 'geom') return b(<Lewis ent={NF3} maxWidth={340} aria="Schéma de Lewis de NF₃ : l’azote lié à trois atomes de fluor par des liaisons simples, avec leurs doublets non liants." />);
       if (idE === 'vue3d') return b(<><Vue3D ent={NF3} showNL={nlVu} {...o3('NF3')} aria={`Modèle 3D de NF₃ : pyramide à base triangulaire, N au sommet${nlVu ? ', doublet non liant en violet au-dessus' : ''}.`} />
         <div style={{ textAlign: 'center', margin: 6 }}><button onClick={() => setNlVu(v => !v)} aria-pressed={nlVu} style={stylePetitBouton(nlVu, '#6d28d9')}>{nlVu ? 'Masquer' : 'Afficher'} le doublet non liant</button></div></>);
       if (idE === 'double') return b(<Lewis ent={CH2O} maxWidth={340} aria="Schéma de Lewis du méthanal : C lié à deux H par des liaisons simples et à O par une double liaison ; deux doublets non liants sur O." />);
