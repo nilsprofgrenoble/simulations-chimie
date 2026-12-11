@@ -84,7 +84,7 @@ export const CIN1_VAL = [
       F('parmi les produits, à droite de la flèche', 'Il serait alors formé.'),
       V('nulle part (au plus sur la flèche)', 'Il ne fait pas partie du bilan.'),
     ] },
-    ver: 'Pas plausible : un catalyseur n’apparaît pas dans l’équation ; de plus, celle de l’élève n’est pas équilibrée en charges.',
+    ver: 'Pas plausible : un catalyseur n’apparaît pas dans l’équation ; de plus, celle de l’élève n’est équilibrée ni en charges ni en élément fer.',
     q2: 'Quelle observation montre que Fe³⁺ n’est pas un réactif ?',
     options: [
       V('on le retrouve intact en fin de réaction', 'Il n’a pas été consommé.'),

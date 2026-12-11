@@ -29,7 +29,7 @@ export function vitesseApprochee(tab, i) {          // −(c(t+Δt) − c(t)) / 
 
 // ---------- catalyse : dismutation de l'eau oxygénée 2 H₂O₂ → 2 H₂O + O₂ ----------
 export const CATAS = [
-  { id: 'aucun', nom: 'sans catalyseur', phase: '—', type: null, kRel: 0.004 },
+  { id: 'aucun', nom: 'sans catalyseur', phase: '—', type: null, kRel: 0.0002 },
   { id: 'fer', nom: 'ions fer(III) Fe³⁺ (solution)', phase: 'liquide (dissous)', type: 'homogène', kRel: 0.35 },
   { id: 'platine', nom: 'fil de platine', phase: 'solide', type: 'hétérogène', kRel: 0.6 },
   { id: 'catalase', nom: 'catalase (enzyme d’un extrait de pomme de terre)', phase: 'protéine', type: 'enzymatique', kRel: 1 },
