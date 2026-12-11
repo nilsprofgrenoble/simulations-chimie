@@ -2746,6 +2746,27 @@ function genAb1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['pH = −log [H₃O⁺] et [H₃O⁺] = 10^(−pH), concentrations en mol/L.', 'Ke = [H₃O⁺] × [HO⁻] = 1,0 × 10^(−14) à 25 °C, donc [HO⁻] = frac(Ke|[H₃O⁺]).'] };
 }
+// Sim 411 (1STL SPCL) : quantité de titrant versée, concentration par l'équivalence, incertitude-type de type A
+function genTit1Calcul() {
+  const Cb = tire([0.050, 0.100, 0.200]), Va = tire([10.0, 20.0]), VE = tire([8.4, 11.6, 13.2, 15.8, 17.4]), V1 = tire([3.0, 4.0, 5.0]);
+  const Ca = Cb * VE / Va, n1 = Cb * V1, s = tire([0.06, 0.09, 0.12, 0.18]), n = tire([4, 9, 16]), u = s / Math.sqrt(n);
+  const fC = v => FM.nbf(v, v < 0.1 ? 3 : 2);
+  const intro = <>Titrage d’un acide AH par la soude (réaction support totale, 1 pour 1 : AH + HO⁻ → A⁻ + H₂O). Prise d’essai : <b>V<sub>A</sub> = {FM.nbf(Va, 1)}{NB}mL</b> ; soude : <b>C<sub>B</sub> = {fC(Cb)}{NB}mol/L</b>.</>;
+  const q1 = { id: 't0', type: 'num', q: <>Quelle quantité d’ions HO⁻ a-t-on versée après <b>{FM.nbf(V1, 1)}{NB}mL</b> de soude, en mmol ?</>, unite: 'mmol', vrai: n1, tolRel: 0.02, csMin: 2,
+    aide: <>n = C<sub>B</sub> × V ; mol/L × mL donne des mmol.</>,
+    pieges: [[n1 / 1000, 'Le résultat est demandé en mmol : mol/L × mL donne directement des mmol.'], [Cb / V1, 'On multiplie la concentration par le volume.']],
+    expl: <>n = {fC(Cb)} × {FM.nbf(V1, 1)} = <b>{FM.nbf(n1, 2)}{NB}mmol</b>.</> };
+  const q2 = { id: 't1', type: 'num', q: <>L’équivalence est obtenue pour <b>V<sub>E</sub> = {FM.nbf(VE, 1)}{NB}mL</b>. Quelle est la concentration <b>C<sub>A</sub></b> de l’acide, en mol/L ?</>, unite: 'mol/L', vrai: Ca, tolRel: 0.02, csMin: 2,
+    aide: <>À l’équivalence : C<sub>A</sub> × V<sub>A</sub> = C<sub>B</sub> × V<sub>E</sub>.</>,
+    pieges: [[Cb * Va / VE, 'Fraction renversée : C_A = C_B × V_E divisé par V_A.'], [Cb * VE, 'Divisez par le volume de la prise d’essai.']],
+    expl: <>C<sub>A</sub> = <Frac haut={`${fC(Cb)} × ${FM.nbf(VE, 1)}`} bas={FM.nbf(Va, 1)} /> = <b>{FM.nbf(Ca, 3)}{NB}mol/L</b>.</> };
+  const q3 = { id: 't2', type: 'num', q: <>{n} binômes ont mesuré V<sub>E</sub> ; l’écart-type expérimental de leurs valeurs vaut <b>s = {FM.nbf(s, 2)}{NB}mL</b>. Quelle est l’<b>incertitude-type de type A</b> sur la moyenne, en mL ?</>, unite: 'mL', vrai: u, tolRel: 0.03, csMin: 1,
+    aide: <>u(V̄) = <Frac haut="s" bas="√n" />.</>,
+    pieges: [[s / n, 'On divise par √n, pas par n.'], [s, 'C’est s : divisez par √n.']],
+    expl: <>u(V̄) = <Frac haut={FM.nbf(s, 2)} bas={`√${n}`} /> = <b>{FM.nbf(u, 3)}{NB}mL</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q1, q2, q3], retenir: ['Quantité versée : n = C × V (mol/L × mL = mmol).', 'Équivalence, réaction 1 pour 1 : C_A × V_A = C_B × V_E.', 'Type A : u(V̄) = frac(s|√n).'] };
+}
 // Sim 428 (1STL PCM) : longueur d'onde d'une onde radio, énergie d'un photon en eV, longueur d'onde d'une raie
 function genOem1Calcul() {
   const fG = tire([0.9, 1.8, 2.45, 5.0]), lam = tire([365, 450, 520, 620, 700]), dE = tire([1.85, 2.10, 2.50, 2.90]);
@@ -9249,6 +9270,7 @@ const FAMILLES_BRUTES = [
   { id: 'sol1-calcul', groupe: 'Formules', titre: 'Quantité de matière, concentration et dilution (première STL)', gen: genSol1Calcul, domaine: 'Masse molaire, quantité de matière et concentration' },
   { id: 'vsp1-calcul', groupe: 'Formules', titre: 'Doublets, électronégativité et énergies de liaison (première STL)', gen: genVsp1Calcul, domaine: 'Structure, polarité et interactions' },
   { id: 'ond1-calcul', groupe: 'Formules', titre: 'Célérité, longueur d’onde et écho (première STL)', gen: genOnd1Calcul, domaine: 'Ondes mécaniques, son et audition' },
+  { id: 'tit1-calcul', groupe: 'Formules', titre: 'Titrage : quantité versée, concentration et incertitude de type A (première STL)', gen: genTit1Calcul, domaine: 'Titrage direct : équivalence et courbe pH-métrique' },
   { id: 'oem1-calcul', groupe: 'Formules', titre: 'Longueur d’onde, énergie d’un photon et raie atomique (première STL)', gen: genOem1Calcul, domaine: 'Lumière : ondes électromagnétiques et photons' },
   { id: 'int1-calcul', groupe: 'Formules', titre: 'Poids, variation de vitesse et puissance (première STL)', gen: genInt1Calcul, domaine: 'Forces, chute verticale, énergie et puissance' },
   { id: 'mvt1-calcul', groupe: 'Formules', titre: 'Vitesse moyenne, accélération et pas d’Euler (première STL)', gen: genMvt1Calcul, domaine: 'Mouvement rectiligne : vitesse, accélération, méthode d’Euler' },

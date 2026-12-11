@@ -571,6 +571,16 @@ export default {
     { id: 'ab1-tampon', nom: 'Solutions tampons', capacite: 'Citer les propriétés d’une solution tampon.',
       refs: ['37:prevoir:ab1-ana-tampon'] },
   ],
+  'stl1-analyses': [
+    { id: 'tit1-equivalence', nom: 'Titrage et équivalence', capacite: 'Définir l’équivalence ; concentrations des espèces au cours du dosage (tableau d’avancement).',
+      refs: ['37:prevoir:tit1-ana-eau', '37:prevoir:tit1-ana-phE', '34:tit1-sapp-ammoniac'] },
+    { id: 'tit1-concentration', nom: 'Concentration inconnue et V_E', capacite: 'Déterminer la concentration d’une solution inconnue ; V_E sur une courbe pH-métrique.',
+      refs: ['37:prevoir:tit1-ana-soude', '77:plausible:tit1-val-ve', '36:tit1-calcul'] },
+    { id: 'tit1-pka-indic', nom: 'pKa et indicateur coloré', capacite: 'Estimer un pKa sur une courbe pH-métrique ; dosage par changement de couleur.',
+      refs: ['37:prevoir:tit1-ana-indic', '77:plausible:tit1-val-pka'] },
+    { id: 'tit1-methodes', nom: 'Comparer deux méthodes', capacite: 'Exploiter des incertitudes-types de type A pour comparer un dosage pH-métrique et un dosage avec indicateur coloré.',
+      refs: ['77:plausible:tit1-val-u', '34:tit1-sapp-serie'] },
+  ],
   'stl1-image-numerique': [
     { id: 'num1-codage', nom: 'Coder une image', capacite: 'Codage en niveaux de gris et RVB ; image = tableau de nombres.',
       refs: ['37:prevoir:num1-ana-bits', '77:plausible:num1-val-couleurs'] },

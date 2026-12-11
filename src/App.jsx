@@ -349,6 +349,7 @@ const SimulationMvt1 = paresseux(() => import("./simulations/Mvt1"), "Simulation
 const SimulationInt1 = paresseux(() => import("./simulations/Int1"), "SimulationInt1");
 const SimulationOnd1 = paresseux(() => import("./simulations/Ond1"), "SimulationOnd1");
 const SimulationOem1 = paresseux(() => import("./simulations/Oem1"), "SimulationOem1");
+const SimulationTit1 = paresseux(() => import("./simulations/Tit1"), "SimulationTit1");
 const SimulationJfi = paresseux(() => import("./simulations/Jfi"), "SimulationJfi");
 const SimulationRegulBain = paresseux(() => import("./simulations/RegulBain"), "SimulationRegulBain");
 const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"), "SimulationDistSimple");
@@ -912,6 +913,7 @@ const SIMULATIONS = [
   { id:426, label:"Forces et chute verticale : lois de Newton, frottements, puissance", niveau:"1STL", icon:"🪂", color:"#1d4ed8", component: SimulationInt1 },
   { id:427, label:"Ondes mécaniques et son : célérité, longueur d’onde, niveau sonore", niveau:"1STL", icon:"🔊", color:"#7e22ce", component: SimulationOnd1 },
   { id:428, label:"Lumière : spectre électromagnétique, sources et photons", niveau:"1STL", icon:"🌈", color:"#7e22ce", component: SimulationOem1 },
+  { id:411, label:"Titrage direct : équivalence, courbe pH-métrique et choix de la méthode", niveau:"1STL", icon:"⚗️", color:"#0369a1", component: SimulationTit1 },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
