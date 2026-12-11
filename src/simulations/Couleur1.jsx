@@ -312,7 +312,7 @@ export function SimulationCouleur1() {
         : <>L’objet reçoit : {B.listeBandes(defi.lumObjet)} ; il diffuse : {B.listeBandes(B.traverse(defi.lumObjet, defi.o.v))}. Il paraît <strong>{defi.rep}</strong>.</>}
     </div>}
   </div>);
-  const sceneDefi = defi && (defi.genre === 'rvb' ? <Ecran r={defi.r / 100} v={defi.v / 100} b={defi.b / 100}/> : (defi.verifie && defi.ok ? <SceneObjet lum={defi.l.v} filtre={defi.f} obj={defi.o}/> : <SceneObjet lum={defi.l.v} filtre={defi.f} obj={{ ...defi.o, v: [1, 1, 1], court: '?' }} montrerBandes={false}/>));
+  const sceneDefi = defi && (defi.genre === 'rvb' ? <Ecran r={defi.r / 100} v={defi.v / 100} b={defi.b / 100}/> : (defi.verifie && defi.ok ? <SceneObjet lum={defi.l.v} filtre={defi.f} obj={defi.o}/> : <SceneObjet lum={defi.l.v} filtre={defi.f} obj={defi.o} cache="diff" montrerBandes={false}/>));
 
   // ---------- hypothèses ----------
   const hypotheses = indicesProfond(
