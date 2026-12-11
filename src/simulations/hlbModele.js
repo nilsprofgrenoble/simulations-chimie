@@ -49,7 +49,7 @@ export const stabilite = (hlb, rhlb) => Math.exp(-(((hlb - rhlb) / LARGEUR) ** 2
 export const rayonGouttes = (hlb, rhlb) => 0.8 + 5.2 * (1 - stabilite(hlb, rhlb));
 export const verdictHLB = (hlb, rhlb, tol = 0.5) => (Math.abs(hlb - rhlb) <= tol ? 'adapte' : hlb < rhlb ? 'trop-lipophile' : 'trop-hydrophile');
 // Domaines d'emploi usuels (Griffin) : repères qualitatifs
-export const typeEmulsion = hlb => (hlb < 3 ? 'antimousse (hors émulsion)' : hlb < 7 ? 'émulsion E/H' : hlb < 8 ? 'zone intermédiaire (mouillant)' : hlb <= 18 ? 'émulsion H/E' : 'solubilisant');
+export const typeEmulsion = hlb => (hlb < 3 ? 'antimousse (hors émulsion)' : hlb < 6 ? 'émulsion E/H' : hlb < 8 ? 'zone intermédiaire (mouillant)' : 'émulsion H/E');
 
 // ---------- Défis ----------
 const choix = (L, r) => L[Math.floor(r() * L.length) % L.length];

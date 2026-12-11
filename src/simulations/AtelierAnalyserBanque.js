@@ -3757,7 +3757,7 @@ export const PREVOIR = [
       F('Un émulsifiant très hydrophile convient à tous les types d’émulsion', 'Erreur : le HLB de l’émulsifiant doit être adapté au type d’émulsion.'),
     ] } },
   { id: 'hlb-ana-limites', domaine: 'HLB requis et mélange d’émulsifiants', titre: 'Quand le HLB est bon mais l’émulsion instable',
-    enonce: 'Une émulsion H/E à 20 % d’huile est préparée avec un mélange d’émulsifiants de HLB égal au RHLB de l’huile, à 0,2 % en masse : elle coalesce rapidement. On la refait avec le même mélange (même HLB), en multipliant sa quantité par 25 (de 0,2 % à 5 % en masse).', q: 'Que prévoit-on pour la stabilité ?', options: [
+    enonce: 'Une émulsion H/E à 20 % d’huile est préparée avec un mélange d’émulsifiants de HLB égal au RHLB de l’huile, à 0,2 % en masse : elle coalesce rapidement. On la refait avec le même mélange (même HLB), en multipliant sa quantité par 10 (de 0,2 % à 2 % en masse, soit 10 % de la phase huileuse).', q: 'Que prévoit-on pour la stabilité ?', options: [
       F('elle reste la même : le HLB, inchangé, fixe seul la stabilité', 'Erreur : on croit que l’accord entre HLB et RHLB suffit, sans tenir compte de la quantité d’émulsifiant.'),
       F('elle est moins bonne : plus d’émulsifiant favorise la coalescence des gouttes', 'Erreur : on suppose qu’un excès d’émulsifiant déstabilise les gouttes, alors qu’il est loin d’être en excès ici.'),
       V('elle est nettement meilleure : assez d’émulsifiant pour couvrir les gouttes', 'Le HLB choisit le type d’émulsifiant ; la quantité doit suffire à couvrir l’interface.'),
@@ -3765,7 +3765,7 @@ export const PREVOIR = [
     ],
     justification: { q: 'Pourquoi ?', options: [
       F('Un HLB égal au RHLB garantit à lui seul une émulsion stable', 'Erreur : on oublie que la quantité d’émulsifiant doit aussi suffire.'),
-      V('Le HLB choisit l’émulsifiant adapté, mais la quantité doit suffire à recouvrir la surface des gouttes', '0,2 % est insuffisant pour 20 % d’huile ; 5 % couvre mieux la surface.'),
+      V('Le HLB choisit l’émulsifiant adapté, mais la quantité doit suffire à recouvrir la surface des gouttes', '0,2 % est insuffisant pour 20 % d’huile ; 2 % couvre mieux la surface.'),
       F('Au-delà de 0,2 %, l’émulsifiant en excès fait coalescer les gouttes', 'Erreur : on transforme un manque d’émulsifiant en excès.'),
     ] } },
   { id: 'susp-ana-charge-acide', domaine: 'Stabilité d’une suspension', titre: 'Charge de l’alumine quand le pH baisse',

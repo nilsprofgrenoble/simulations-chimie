@@ -1,6 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, FormuleEnLigne } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ORANGE_GUIDE, ARetenir, LigneMesure, IndiceDefi, lireNombre, FormuleEnLigne, diagnostiquer, VoirCorrection, avecIndices } from "../commun";
+const de = nom => (/^[aeéèêiouyh]/i.test(nom) && !/^h(?!uile)/i.test(nom) ? `d’${nom}` : `de ${nom}`);
 import { Pic } from "../Pictos";
 import * as M from "./hlbModele";
 import { QCM } from "./hlbQcm";
@@ -74,13 +75,13 @@ export function SimulationHlb() {
       texte: <>Une crème contient souvent plusieurs huiles et cires. Le RHLB de la phase huileuse est la <strong>moyenne des RHLB pondérée par les masses</strong>. Données : <strong>80 g</strong> d’huile minérale (RHLB 10) et <strong>20 g</strong> d’alcool cétylique (RHLB 15), pour une émulsion H/E.</>,
       tache: { type: 'num', q: 'RHLB de cette phase huileuse', unite: '', vrai: 11, tol: 0.03, affiche: v => fr(v, 1), cs: 2,
         calcul: () => ['Masse totale de la phase huileuse : 80 + 20 = 100 g ; fractions massiques : 0,80 et 0,20.', 'RHLB = 0,80 × 10 + 0,20 × 15 = 8,0 + 3,0 = 11,0.', 'Le résultat est compris entre 10 et 15 et plus proche de 10, car l’huile minérale domine en masse.'],
-        pieges: [[12.5, 'Vous avez fait la moyenne simple (10 + 15) ÷ 2 : il faut pondérer par les masses, l’huile minérale en a quatre fois plus.'], [25, 'Vous avez additionné les RHLB : il faut une moyenne pondérée, pas une somme.'], [13, 'Les fractions massiques sont 0,80 et 0,20 (pas 0,5 et 0,5) : l’huile minérale domine.']],
-        expl: 'RHLB = (80 × 10 + 20 × 15) ÷ 100 = 11,0 : on pondère chaque RHLB par la fraction massique de l’huile correspondante.', indice: 'RHLB = Σ (fraction massique × RHLB de chaque huile). Calculez d’abord les fractions massiques.' } },
+        pieges: [[12.5, 'Vous avez fait la moyenne simple frac(10 + 15|2) : il faut pondérer par les masses, l’huile minérale en a quatre fois plus.'], [25, 'Vous avez additionné les RHLB : il faut une moyenne pondérée, pas une somme.'], [14, 'Vous avez inversé les fractions : 0,80 va à l’huile minérale (RHLB 10), 0,20 à l’alcool cétylique (RHLB 15).', 0.01]],
+        expl: 'RHLB = frac(80 × 10 + 20 × 15|100) = 11,0 : on pondère chaque RHLB par la fraction massique de l’huile correspondante.', indice: 'RHLB = Σ (fraction massique × RHLB de chaque huile). Calculez d’abord les fractions massiques.' } },
     { id: 'melange', titre: 'HLB d’un mélange de deux émulsifiants', focus: ['mesures'],
       texte: <>Un seul émulsifiant n’a en général pas le bon HLB, mais on peut en <strong>mélanger deux</strong> : le HLB du mélange est la moyenne des HLB <strong>pondérée par les masses</strong> : {HLB_MEL} où <em>x</em> est la fraction massique de chaque émulsifiant. On mélange <strong>40 %</strong> de Span 80 (HLB 4,3) et <strong>60 %</strong> de Tween 80 (HLB 15,0).</>,
       tache: { type: 'num', q: 'HLB de ce mélange d’émulsifiants', unite: '', vrai: M.hlbMelange(15, 4.3, 0.6), tol: 0.03, affiche: v => fr(v, 1), cs: 2,
         calcul: () => ['HLB = 0,40 × 4,3 + 0,60 × 15,0.', 'HLB = 1,72 + 9,00 = 10,72, soit environ 10,7.', 'Le résultat est compris entre 4,3 et 15,0, plus proche du Tween 80 qui domine en masse.'],
-        pieges: [[9.65, 'Vous avez fait la moyenne simple (4,3 + 15) ÷ 2 : il faut pondérer par les fractions massiques 0,40 et 0,60.'], [19.3, 'Vous avez additionné les HLB : le HLB d’un mélange est une moyenne, pas une somme.']],
+        pieges: [[9.65, 'Vous avez fait la moyenne simple frac(4,3 + 15|2) : il faut pondérer par les fractions massiques 0,40 et 0,60.'], [19.3, 'Vous avez additionné les HLB : le HLB d’un mélange est une moyenne, pas une somme.'], [8.58, 'Fractions inversées : 0,40 est la part du Span 80 (HLB 4,3), 0,60 celle du Tween 80 (HLB 15).', 0.01]],
         expl: 'HLB = 0,40 × 4,3 + 0,60 × 15,0 ≈ 10,7 : le mélange est un peu plus hydrophile que le milieu de l’échelle parce que le Tween 80 domine.', indice: 'HLB du mélange = fraction de Span 80 × 4,3 + fraction de Tween 80 × 15,0.' } },
     { id: 'levier', titre: 'Régler le mélange pour atteindre le RHLB', focus: ['scene', 'curseur'],
       texte: <>La balance montre le mélange : le <strong>point d’équilibre</strong> est le HLB du mélange. La phase huileuse de la crème (80 g d’huile minérale, 20 g d’alcool cétylique) a un RHLB de <strong>11,0</strong> (repère rouge). Avec le curseur, réglez la part de <strong>Tween 80</strong> dans le mélange (le reste est du Span 80) pour amener le point d’équilibre à moins de <strong>0,2</strong> du repère.</>,
@@ -89,17 +90,17 @@ export function SimulationHlb() {
       texte: <>Plutôt que de chercher au curseur, on peut calculer. Si le mélange est fait de Tween 80 (HLB 15,0) et de Span 80 (HLB 4,3) et doit avoir un HLB de <strong>11,0</strong>, la fraction massique <em>x</em> de Tween 80 vérifie <FormuleEnLigne><mn>11,0</mn><mo>=</mo><mi>x</mi><mo>×</mo><mn>15,0</mn><mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo>)</mo><mo>×</mo><mn>4,3</mn></FormuleEnLigne>. (Méthode de la « croix » de Griffin : les parts sont 11,0 − 4,3 pour le Tween 80 et 15,0 − 11,0 pour le Span 80.)</>,
       tache: { type: 'num', q: 'Pourcentage massique de Tween 80 dans le mélange d’émulsifiants', unite: '%', vrai: X_CIBLE * 100, tol: 0.03, affiche: v => fr(v, 1), cs: 2,
         calcul: () => ['11,0 = 4,3 + x × (15,0 − 4,3), donc x = frac(11,0 − 4,3|15,0 − 4,3).', 'x = frac(6,7|10,7) ≈ 0,626.', 'Il faut donc environ 62,6 % de Tween 80 et 37,4 % de Span 80. Vérification : 0,626 × 15,0 + 0,374 × 4,3 ≈ 11,0.'],
-        pieges: [[37.4, 'C’est la part du Span 80 : l’énoncé demande celle du Tween 80.'], [50, 'Un mélange moitié-moitié donne 9,65, pas 11,0 : le mélange doit contenir plus de Tween 80.'], [67.0, 'Pensez à diviser par l’écart total 15,0 − 4,3 = 10,7, pas par 10.']],
-        expl: 'x = (11,0 − 4,3) ÷ (15,0 − 4,3) = 6,7 ÷ 10,7 ≈ 0,626 : 62,6 % de Tween 80. C’est exactement ce que fait la croix de Griffin : parts de Tween 80 = 6,7 et parts de Span 80 = 4,0.', indice: 'x = frac(RHLB − HLB du Span 80|HLB du Tween 80 − HLB du Span 80).' } },
+        pieges: [[0.626, 'x est une fraction : le pourcentage s’obtient en la multipliant par 100.', 0.02], [37.4, 'C’est la part du Span 80 : l’énoncé demande celle du Tween 80.'], [50, 'Un mélange moitié-moitié donne 9,65, pas 11,0 : le mélange doit contenir plus de Tween 80.'], [67.0, 'Pensez à diviser par l’écart total 15,0 − 4,3 = 10,7, pas par 10.']],
+        expl: 'x = frac(11,0 − 4,3|15,0 − 4,3) = frac(6,7|10,7) ≈ 0,626 : 62,6 % de Tween 80. C’est exactement ce que fait la croix de Griffin : parts de Tween 80 = 6,7 et parts de Span 80 = 4,0.', indice: 'x = frac(RHLB − HLB du Span 80|HLB du Tween 80 − HLB du Span 80).' } },
     { id: 'limite', titre: 'Une cible hors de portée', focus: ['scene'],
-      retenirTitre: 'À retenir : mélanger deux émulsifiants', retenir: <><SvgCarteMelange/><ul style={puces}><li>HLB du mélange = <strong>x₁ HLB₁ + x₂ HLB₂</strong> (fractions massiques) : règle empirique de Griffin, qui vaut surtout pour des <strong>non ioniques</strong>.</li><li>Pour viser un RHLB : <strong>x₁ = (RHLB − HLB₂) ÷ (HLB₁ − HLB₂)</strong>, avec un HLB₁ et un HLB₂ qui encadrent le RHLB.</li></ul></> ,
+      retenirTitre: 'À retenir : mélanger deux émulsifiants', retenir: <><SvgCarteMelange/><ul style={puces}><li>HLB du mélange = <strong>x₁ HLB₁ + x₂ HLB₂</strong> (fractions massiques) : règle empirique de Griffin, qui vaut surtout pour des <strong>non ioniques</strong>.</li><li>Pour viser un RHLB : <strong>x₁ = {avecIndices('frac(RHLB − HLB₂|HLB₁ − HLB₂)')}</strong>, avec un HLB₁ et un HLB₂ qui encadrent le RHLB.</li></ul></> ,
       texte: <>La balance ne peut placer son point d’équilibre qu’<strong>entre</strong> les deux HLB. Essayons deux émulsifiants très proches : le Span 80 (HLB 4,3) et le Span 60 (HLB 4,7), pour la même cible de 11,0.</>,
       tache: { type: 'qcm', q: 'Peut-on atteindre un HLB de 11,0 avec ces deux émulsifiants ?', ...QCM.limite,
         expl: 'Le HLB d’un mélange est toujours compris entre les HLB de ses constituants : ici entre 4,3 et 4,7. Pour viser 11,0, il faut deux émulsifiants dont les HLB encadrent 11,0 (par exemple 4,3 et 15,0).', indice: 'Le point d’équilibre d’une balance est toujours entre les deux masses.' } },
     { id: 'masses', titre: 'De la proportion à la pesée', focus: ['mesures'],
       texte: <>On prépare <strong>5,0 g</strong> de mélange d’émulsifiants pour la crème : il faut <strong>62,6 %</strong> de Tween 80 (HLB 15,0) et le reste de Span 80 (HLB 4,3).</>,
       tache: { type: 'num', q: 'Masse de Tween 80 à peser', unite: 'g', vrai: X_CIBLE * 5, tol: 0.03, affiche: v => fr(v, 2), cs: 2,
-        calcul: () => ['m(Tween 80) = 0,626 × 5,0 g ≈ 3,13 g.', 'm(Span 80) = 5,0 − 3,13 ≈ 1,87 g.', 'Vérification : HLB = (3,13 × 15,0 + 1,87 × 4,3) ÷ 5,0 ≈ 11,0.'],
+        calcul: () => ['m(Tween 80) = 0,626 × 5,0 g ≈ 3,13 g.', 'm(Span 80) = 5,0 − 3,13 ≈ 1,87 g.', 'Vérification : HLB = frac(3,13 × 15,0 + 1,87 × 4,3|5,0) ≈ 11,0.'],
         pieges: [[1.87, 'C’est la masse de Span 80 : on demande celle du Tween 80.'], [3.0, 'Le pourcentage est 62,6 % (pas 60 %) : 0,626 × 5,0 g ≈ 3,13 g.']],
         expl: 'La masse de Tween 80 est 0,626 × 5,0 g ≈ 3,13 g ; il reste 1,87 g de Span 80. Le mélange pesé a bien un HLB d’environ 11,0.', indice: 'masse = fraction massique × masse totale du mélange d’émulsifiants.' } },
     { id: 'diag', titre: 'Corriger une émulsion mal formulée', focus: ['scene'],
@@ -134,7 +135,7 @@ export function SimulationHlb() {
     echelle: () => <SvgEchelle marques={[SPAN80]}/>,
     sens: () => <SvgEchelle marques={[SPAN80, TWEEN80]}/>,
     rhlb: () => <SvgStabilite hlb={vie.h} rhlb={10}/>,
-    'rhlb-eh': () => <SvgStabilite hlb={vie.h} rhlb={rhlbSens}/>,
+    'rhlb-eh': () => <SvgStabilite hlb={vie.h} rhlb={rhlbSens} eh={vie.sens === 'EH'}/>,
     levier: () => <SvgBalance A={TWEEN80} B={SPAN80} xA={vie.xA} cible={RHLB_CIBLE}/>,
     croix: () => <SvgBalance A={TWEEN80} B={SPAN80} xA={vie.xA} cible={RHLB_CIBLE}/>,
     limite: () => <SvgEchelle marques={[SPAN80, SPAN60]} rhlb={RHLB_CIBLE}/>,
@@ -184,10 +185,10 @@ export function SimulationHlb() {
       </div>
       {defi.kind === 'composition' && <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : composer le mélange d’émulsifiants</div>
-        <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6, marginBottom: 6 }}>Une émulsion H/E a pour phase huileuse <strong>{defi.m1} g de {defi.h1.nom}</strong> (RHLB {fr(defi.h1.rhlb)}) et <strong>{defi.m2} g de {defi.h2.nom}</strong> (RHLB {fr(defi.h2.rhlb)}). On dispose de <strong>{defi.A.court}</strong> (HLB {fr(defi.A.hlb)}) et de <strong>{defi.B.court}</strong> (HLB {fr(defi.B.hlb)}), dont on prépare <strong>{defi.mEmul} g</strong> de mélange. Calculez le RHLB de la phase huileuse (arrondi à 0,1 près), puis la masse de {defi.A.court} à peser.</div>
+        <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6, marginBottom: 6 }}>Une émulsion H/E a pour phase huileuse <strong>{defi.m1} g {de(defi.h1.nom)}</strong> (RHLB {fr(defi.h1.rhlb)}) et <strong>{defi.m2} g {de(defi.h2.nom)}</strong> (RHLB {fr(defi.h2.rhlb)}). On dispose de <strong>{defi.A.court}</strong> (HLB {fr(defi.A.hlb)}) et de <strong>{defi.B.court}</strong> (HLB {fr(defi.B.hlb)}), dont on prépare <strong>{defi.mEmul} g</strong> de mélange. Calculez le RHLB de la phase huileuse (arrondi à 0,1 près), puis la masse de {defi.A.court} à peser.</div>
         {champ('hl-r1', 'RHLB de la phase huileuse :', defi.rep1, v => setDefi(d => ({ ...d, rep1: v, verifie: false })), '')}
         {champ('hl-r2', `Masse de ${defi.A.court} :`, defi.rep2, v => setDefi(d => ({ ...d, rep2: v, verifie: false })), 'g')}
-        <IndiceDefi cache={false}>1) RHLB = (m₁ × RHLB₁ + m₂ × RHLB₂) ÷ (m₁ + m₂). 2) Fraction de {defi.A.court} : x = (RHLB − HLB de {defi.B.court}) ÷ (HLB de {defi.A.court} − HLB de {defi.B.court}) ; puis masse = x × {defi.mEmul} g. Tolérance : 0,1 sur le RHLB, environ 5 % sur la masse.</IndiceDefi>
+        <IndiceDefi cache={false}>1) {avecIndices(`RHLB = frac(m₁ × RHLB₁ + m₂ × RHLB₂|m₁ + m₂)`)}. 2) Fraction de {defi.A.court} : {avecIndices(`x = frac(RHLB − HLB(${defi.B.court})|HLB(${defi.A.court}) − HLB(${defi.B.court}))`)} ; puis masse = x × {defi.mEmul} g.</IndiceDefi>
       </>}
       {defi.kind === 'diagnostic' && <>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : corriger un mélange d’émulsifiants</div>
@@ -206,7 +207,9 @@ export function SimulationHlb() {
       </div>
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
         {defi.ok ? '✓ Correct. ' : '✗ Pas tout à fait. '}
-        {defi.kind === 'composition' && <>RHLB = ({defi.m1} × {fr(defi.h1.rhlb)} + {defi.m2} × {fr(defi.h2.rhlb)}) ÷ {defi.m1 + defi.m2} ≈ {fr(defi.rhlb)} ; x({defi.A.court}) = ({fr(defi.rhlb)} − {fr(defi.B.hlb)}) ÷ ({fr(defi.A.hlb)} − {fr(defi.B.hlb)}) ≈ {fr(defi.x, 3)} ; masse = {fr(defi.mA, 2)} g de {defi.A.court} et {fr(defi.mB, 2)} g de {defi.B.court}.</>}
+        {defi.kind === 'composition' && (() => { const a = lireNombre(defi.rep1), b = lireNombre(defi.rep2), okA = isFinite(a) && Math.abs(a - defi.rhlb) <= 0.1, okB = isFinite(b) && Math.abs(b - defi.mA) <= 0.05 * defi.mA + 0.03 * defi.mEmul;
+          const corr = <>{avecIndices(`RHLB = frac(${defi.m1} × ${fr(defi.h1.rhlb)} + ${defi.m2} × ${fr(defi.h2.rhlb)}|${defi.m1 + defi.m2})`)} ≈ {fr(defi.rhlb)} ; {avecIndices(`x(${defi.A.court}) = frac(${fr(defi.rhlb)} − ${fr(defi.B.hlb)}|${fr(defi.A.hlb)} − ${fr(defi.B.hlb)})`)} ≈ {fr(defi.x, 3)} ; masse = {fr(defi.mA, 2)} g de {defi.A.court} et {fr(defi.mB, 2)} g de {defi.B.court}.</>;
+          return defi.ok ? <span style={{ fontWeight: 400 }}>{corr}</span> : <span style={{ fontWeight: 400 }}>RHLB : {okA ? 'correct. ' : <>{diagnostiquer(defi.rep1, defi.rhlb, { tol: 0.01, pieges: [[(defi.h1.rhlb + defi.h2.rhlb) / 2, 'C’est la moyenne simple : pondérez chaque RHLB par la masse de son huile.', 0.005]] })} </>}Masse : {okB ? 'correcte.' : <>{diagnostiquer(defi.rep2, defi.mA, { tol: 0.05, pieges: [[defi.mB, `C’est la masse de ${defi.B.court} : la question demande celle de ${defi.A.court}.`, 0.03]] })}</>}<VoirCorrection>{corr}</VoirCorrection></span>; })()}
         {defi.kind === 'diagnostic' && <>Le HLB du mélange ({fr(defi.hlb)}) est {defi.verdict === 'trop-lipophile' ? 'inférieur' : 'supérieur'} au RHLB ({fr(defi.rhlb)}) : {M.REMEDE_HLB[defi.verdict]}.</>}
       </div>}
     </div>);
@@ -254,7 +257,7 @@ export function SimulationHlb() {
       {enExplore && <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Du mélange d’émulsifiants à l’émulsion</div>}
       <SvgBalance A={A} B={B} xA={ex.xA} cible={rhlbEx}/>
       <div style={{ height: 8 }}/>
-      <SvgStabilite hlb={hEx} rhlb={rhlbEx}/>
+      {isFinite(rhlbEx) ? <SvgStabilite hlb={hEx} rhlb={rhlbEx} eh={!HEx}/> : <div style={{ fontSize: 14, color: KIT.txt2, padding: 12 }}>Choisissez une masse d’huile non nulle pour au moins une huile.</div>}
     </div>);
   const mesuresEx = enExplore && (
     <div style={styleBoite}>
@@ -288,7 +291,7 @@ export function SimulationHlb() {
         <li>HLB bas : émulsifiant lipophile, émulsion E/H ; HLB haut : hydrophile, émulsion H/E</li>
         <li>RHLB d’une huile : HLB qui donne l’émulsion la plus stable (dépend du sens)</li>
         <li>RHLB d’une phase huileuse et HLB d’un mélange : moyennes pondérées par les masses</li>
-        <li>Proportion pour viser un RHLB : x₁ = (RHLB − HLB₂) ÷ (HLB₁ − HLB₂)</li>
+        <li>Proportion pour viser un RHLB : x₁ = {avecIndices('frac(RHLB − HLB₂|HLB₁ − HLB₂)')}</li>
         <li>Les deux émulsifiants doivent encadrer le RHLB</li>
       </ul>
     </ARetenir>);
@@ -297,6 +300,7 @@ export function SimulationHlb() {
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Additivité du HLB</strong> : la moyenne pondérée par les masses est une règle empirique (Griffin), bien vérifiée pour des émulsifiants non ioniques de même famille chimique (ici esters de sorbitane et leurs dérivés éthoxylés). Elle est moins fiable avec des émulsifiants ioniques ou de familles très différentes.</li>
+      <li><strong>RHLB d’un mélange d’huiles</strong> : moyenne pondérée par les masses, règle empirique comme pour le HLB ; les cires et les huiles polaires peuvent s’en écarter. Les RHLB sont donnés pour une émulsion H/E sauf mention.</li>
       <li><strong>Valeurs tabulées</strong> : les HLB et les RHLB sont des valeurs usuelles de la littérature (déterminées par essais) ; elles varient d’environ une unité selon les sources et les conditions. Il est difficile de trouver des sources fiables en ligne, et le sens de l’émulsion associé à un RHLB n’est presque jamais précisé. Le RHLB dépend du sens de l’émulsion ; il n’est tabulé ici en E/H que pour l’huile minérale et la lanoline.</li>
       <li><strong>Stabilité et taille des gouttes</strong> : la courbe en cloche (maximum quand HLB = RHLB, largeur de l’ordre de 2 unités) et le rayon des gouttes sont des représentations <strong>qualitatives</strong>, pas des mesures.</li>
       <li><strong>Quantité d’émulsifiant</strong> : elle est supposée suffisante pour couvrir l’interface (de l’ordre de 5 à 10 % de la phase huileuse) ; le HLB choisit le <em>type</em> d’émulsifiant, pas la quantité. La température (inversion de phase), les huiles polaires et les cires peuvent faire dévier la méthode : elle donne un point de départ à valider par des essais.</li>

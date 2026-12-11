@@ -67,7 +67,8 @@ function champGouttes(r) {
     g.push({ x: (c + 0.5 + (alea(k) - 0.5) * 0.6) * cw, y: (l + 0.5 + (alea(k + 500) - 0.5) * 0.6) * ch, r: rv * (0.85 + 0.3 * alea(k + 900)) }); }
   return g;
 }
-export function SvgStabilite({ hlb, rhlb }) {
+export function SvgStabilite({ hlb, rhlb, eh = false }) {
+  const fond = eh ? C.huile : C.eau, goutte = eh ? C.eau : C.huile, bord = eh ? C.eauTr : C.huileTr;
   const r = M.rayonGouttes(hlb, rhlb), s = M.stabilite(hlb, rhlb), cx = h => 40 + h / 20 * 258;
   const pts = Array.from({ length: 41 }, (_, k) => { const h = k / 2; return `${cx(h).toFixed(1)},${(130 - M.stabilite(h, rhlb) * 80).toFixed(1)}`; }).join(' ');
   const ok = Math.abs(hlb - rhlb) <= 0.5;
@@ -81,13 +82,13 @@ export function SvgStabilite({ hlb, rhlb }) {
     <line x1={cx(rhlb)} y1="38" x2={cx(rhlb)} y2="130" stroke={C.rouge} strokeWidth="2" strokeDasharray="5 3"/>{T(Math.min(Math.max(cx(rhlb), 50), 280), 34, `RHLB ${fr(rhlb)}`, { size: 12.5, gras: true, fill: C.rouge })}
     <g style={{ ...mvt, transform: `translate(${cx(hlb)}px,0)` }}><circle cx="0" cy={130 - s * 80} r="7" fill="white" stroke={C.vert} strokeWidth="3.5"/></g>
     {T(160, 196, 'Au microscope', { size: 13.5, gras: true })}
-    <g transform="translate(20 206)"><clipPath id="hlb-cp"><rect width="170" height="104" rx="10"/></clipPath><rect width="170" height="104" rx="10" fill={C.eau}/>
-      <g clipPath="url(#hlb-cp)">{champGouttes(r).map((d, k) => <circle key={k} cx={d.x} cy={d.y} r={d.r} fill={C.huile} stroke={C.huileTr} strokeWidth={d.r < 5 ? 0.8 : 1.5}/>)}</g>
+    <g transform="translate(20 206)"><clipPath id="hlb-cp"><rect width="170" height="104" rx="10"/></clipPath><rect width="170" height="104" rx="10" fill={fond}/>
+      <g clipPath="url(#hlb-cp)">{champGouttes(r).map((d, k) => <circle key={k} cx={d.x} cy={d.y} r={d.r} fill={goutte} stroke={bord} strokeWidth={d.r < 5 ? 0.8 : 1.5}/>)}</g>
       <rect width="170" height="104" rx="10" fill="none" stroke={C.trait} strokeWidth="2"/></g>
-    {T(244, 232, 'rayon moyen', { size: 12.5, fill: C.gris })}{T(244, 250, `≈ ${fr(r)} µm`, { size: 14, gras: true })}
+    {T(244, 232, 'rayon (illustratif)', { size: 12.5, fill: C.gris })}{T(244, 250, `≈ ${fr(Math.max(1, Math.round(r)), 0)} µm`, { size: 14, gras: true })}
     {T(244, 276, ok ? 'fine et stable' : hlb < rhlb ? 'trop lipophile' : 'trop hydrophile', { size: 13, gras: true, fill: ok ? C.vert : C.rouge })}
     {!ok && T(244, 293, 'gouttes grosses', { size: 12.5, fill: C.gris })}
-    {T(160, 326, 'même volume d’huile : plus les gouttes sont petites,', { size: 12, fill: C.gris })}{T(160, 341, 'plus elles sont nombreuses', { size: 12, fill: C.gris })}{T(160, 360, `HLB du mélange ${fr(hlb)} · RHLB ${fr(rhlb)}`, { size: 12.5, gras: true })}
+    {T(160, 326, `${eh ? 'gouttes d’eau dans l’huile' : 'gouttes d’huile dans l’eau'} : plus elles sont petites,`, { size: 12, fill: C.gris })}{T(160, 341, 'plus elles sont nombreuses', { size: 12, fill: C.gris })}{T(160, 360, `HLB du mélange ${fr(hlb)} · RHLB ${fr(rhlb)}`, { size: 12.5, gras: true })}
   </>, 400);
 }
 
