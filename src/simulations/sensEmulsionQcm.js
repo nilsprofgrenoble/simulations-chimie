@@ -43,7 +43,7 @@ export const QCM = {
     'Les gouttes grossissent sans se rapprocher les unes des autres',
     'La phase continue devient plus visqueuse, goutte par goutte',
     'Le tensioactif forme un gel entre les gouttes qui se touchent'),
-  epEH: mk(3, 'de l’eau, qui est ici la phase dispersée',
+  epEH: mk(3, 'de l’eau : c’est la phase qui forme les gouttes',
     'de l’huile, car la phase continue épaissit toujours',
     'de l’eau, car ajouter de l’eau dilue toujours',
     'rien : une émulsion E/H ne peut pas s’épaissir'),
