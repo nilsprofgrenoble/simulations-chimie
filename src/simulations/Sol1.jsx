@@ -61,7 +61,7 @@ function Exploration() {
           <span style={{ fontSize: 13.5, color: KIT.txt2, flex: '1 1 220px' }}>{touche ? 'Changez la masse ou la fiole, puis relancez la préparation.' : <><span className="sol1-pulse" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 5, background: '#ea580c', marginRight: 6 }} />Cliquez sur « Préparer » pour voir les cinq gestes d’une dissolution.</>}</span>
           <button onClick={preparer} style={stylePetitBouton(false, BLEU)}>▶ Préparer</button>
         </div>
-        <Chips items={[['M (g/mol)', nb(Mm, 1), '#0f172a'], ['n (mol)', ec(n, 3), '#7c3aed'], ['c (mol/L)', ec(c, 3), BLEU], ...s.ions.slice(0, 1).map(([io, k]) => [`[${io}] (mol/L)`, ec(c * k, 3), '#b45309'])]} />
+        <Chips items={[['M (g/mol)', nb(Mm, 1), '#0f172a'], ['n (mol)', ec(n, 3), '#7c3aed'], ['c (mol/L)', ec(c, 3), BLEU], ...s.ions.slice(0, 2).map(([io, k]) => [`[${io}] (mol/L)`, ec(c * k, 3), '#b45309'])]} />
         <div style={{ ...styleBoite, padding: 6, marginTop: 10 }}>
           <Dilution s={s} cm={c} Vp={Vp} Vf={Vf} />
           <Chips items={[['facteur F', nb(Vf / Vp, Vf % Vp ? 1 : 0), '#0f172a'], ['c fille (mol/L)', ec(cf, 3), BLEU]]} />
@@ -71,7 +71,7 @@ function Exploration() {
         <Section titre={`Dissolution · ${s.f} · ${nb(m, 2)}${NB}g · ${V}${NB}mL`} ouvert={ouv.sol} onBascule={() => setOuv(o => ({ ...o, sol: !o.sol }))}>
           <div style={{ display: 'grid', gap: 8 }}>
             <Choix nom="Soluté" valeur={sid} onChange={v => { setSid(v); setTouche(true); setM(v === 'kmno4' ? 0.40 : v === 'tartra' ? 0.05 : 1.5); }} options={S.SOLUTES.map(x => [x.id, `${x.f} : ${x.nom}`])} />
-            <Curseur nom="Masse pesée" valeur={m} onChange={v => { setM(v); setTouche(true); }} min={sid === 'tartra' ? 0.01 : 0.05} max={sid === 'tartra' ? 0.5 : sid === 'kmno4' ? 2 : 20} pas={sid === 'tartra' ? 0.01 : 0.05} unite={`${NB}g`} decimales={2} couleur="#ea580c" />
+            <Curseur nom="Masse pesée" valeur={m} onChange={v => { setM(v); setTouche(true); }} min={sid === 'tartra' || sid === 'kmno4' ? 0.01 : 0.05} max={sid === 'tartra' ? 0.5 : sid === 'kmno4' ? 2 : 20} pas={sid === 'tartra' || sid === 'kmno4' ? 0.01 : 0.05} unite={`${NB}g`} decimales={2} couleur="#ea580c" />
             <Choix nom="Fiole jaugée" valeur={V} onChange={v => { setV(Number(v)); setTouche(true); }} options={S.VERRERIE.fioles.map(v => [v, `${v},0 mL`])} />
             <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}>Dissolution : <strong style={{ whiteSpace: 'nowrap' }}>{s.eq}</strong></div>
             <div style={{ fontSize: 13, color: KIT.txt2 }}>La couleur de la solution est d’autant plus intense que la concentration est grande (solutions colorées seulement).</div>
@@ -121,7 +121,7 @@ export function SimulationSol1() {
       tache: { type: 'num', q: 'Quelle est la masse molaire M(Cu) de l’élément cuivre (en g/mol) ?', unite: 'g/mol', vrai: M_CU, tol: 0.002, affiche: v => nb(v, 1), cs: 3, carnet: 'M(Cu)',
         calcul: () => ['M(Cu) = 0,692 × 63 + 0,308 × 65', '= 43,60 + 20,02 = 63,6 g/mol'],
         pieges: [[64, 'C’est la moyenne simple de 63 et 65 : il faut tenir compte des proportions.', 0.003], [6362, 'Les pourcentages s’utilisent divisés par 100 (69,2 % = 0,692).', 0.003]],
-        expl: 'M(Cu) = 0,692 × 63 + 0,308 × 65 ≈ 63,6 g/mol, la valeur du tableau périodique.', indice: 'Moyenne pondérée : chaque A multiplié par sa proportion (en fraction), puis on additionne.' } },
+        expl: 'M(Cu) = 0,692 × 63 + 0,308 × 65 ≈ 63,6 g/mol. Le tableau périodique donne 63,5 g/mol : l’écart vient de l’approximation « masse molaire d’un isotope = A ».', indice: 'Moyenne pondérée : chaque A multiplié par sa proportion (en fraction), puis on additionne.' } },
     { id: 'mesp', titre: 'La masse molaire d’une espèce',
       retenirTitre: 'Isotopes et masse molaire', retenir: <><CarteIsotopes /><ul style={ULS}><li>Isotopes : même Z, A différents ; A − Z neutrons.</li><li>M d’un élément : moyenne des isotopes pondérée par leurs abondances.</li></ul></>,
       texte: <>La masse molaire d’une espèce est la somme des masses molaires des atomes de sa formule. Le <strong>permanganate de potassium</strong> a pour formule KMnO₄. Données : M(K) = 39,1 ; M(Mn) = 54,9 ; M(O) = 16,0 (g/mol).</>,
@@ -173,7 +173,7 @@ export function SimulationSol1() {
         expl: '[Na⁺] = 2 c = 0,10 mol/L ; [SO₄²⁻] = c = 5,0 × 10⁻² mol/L.', indice: 'Regardez le nombre devant Na⁺ dans l’équation de dissolution.' } },
     { id: 'protocole', titre: 'Préparer une solution par dissolution',
       retenirTitre: 'Concentration', retenir: <><CarteConcentration /><ul style={ULS}><li>c = n sur V, en mol/L (V en litres).</li><li>Solide ionique : chaque ion a sa concentration (coefficients de l’équation).</li></ul></>,
-      texte: <>Voici les cinq gestes pour préparer une solution de concentration précise. Suivez-les un par un avec le bouton « Geste suivant » : peser sur une coupelle, transférer dans la <strong>fiole jaugée</strong> avec un entonnoir (en rinçant), dissoudre en remplissant aux deux tiers, compléter au <strong>trait de jauge</strong>, boucher et retourner.</>,
+      texte: <>Voici les cinq gestes pour préparer une solution de concentration précise. Suivez-les un par un avec le bouton « Geste suivant » : peser sur une coupelle, transférer dans la <strong>fiole jaugée</strong> avec un entonnoir (en rinçant), remplir aux deux tiers d’eau distillée et agiter jusqu’à dissolution complète, compléter au <strong>trait de jauge</strong> (bas du ménisque sur le trait), boucher et retourner plusieurs fois.</>,
       tache: { type: 'action', ok: okProto, consigne: okProto ? '✓ La solution est prête : le volume est celui de la fiole, à la précision du trait de jauge.' : 'Cliquez sur « Geste suivant ».', attente: null } },
     { id: 'masse', titre: 'Quelle masse peser ?',
       texte: <>On veut préparer <strong>100,0{NB}mL</strong> de solution de permanganate de potassium à <strong>c = 2,00 × 10⁻²{NB}mol/L</strong> (M = 158,0{NB}g/mol).</>,
@@ -283,7 +283,7 @@ export function SimulationSol1() {
     {defi.verifie && !defi.ok && defi.corr && <div style={{ marginTop: 8, padding: '8px 10px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #f59e0b', fontSize: 14, lineHeight: 1.6, color: KIT.txt }}>
       {defi.genre === 'masse'
         ? <>n = c × V = {ec(defi.c, 3)} × {nb(defi.V / 1000, 4)} = {ec(defi.c * defi.V / 1000, 3)}{NB}mol ; m = n × M{defi.p < 1 ? <> divisé par p</> : null} = <strong>{ec(S.vraiMasse(defi), 3)}{NB}g</strong>.</>
-        : <>F = {nb(defi.cm / defi.cf, 0)} : par exemple {S.VERRERIE.pipettes.flatMap(p => S.VERRERIE.fioles.map(f => [p, f])).filter(([p, f]) => Math.abs(defi.cm * p / f / defi.cf - 1) <= 0.005).map(([p, f]) => `${p} mL dans ${f} mL`).slice(0, 3).join(' ; ')}.</>}
+        : <>F = {nb(defi.cm / defi.cf, Number.isInteger(Number((defi.cm / defi.cf).toFixed(6))) ? 0 : 1)} : par exemple {S.VERRERIE.pipettes.flatMap(p => S.VERRERIE.fioles.map(f => [p, f])).filter(([p, f]) => Math.abs(defi.cm * p / f / defi.cf - 1) <= 0.005).map(([p, f]) => `${p} mL dans ${f} mL`).slice(0, 3).join(' ; ')}.</>}
     </div>}
   </div>);
   const sceneDefi = defi && (defi.genre === 'masse'
@@ -293,21 +293,21 @@ export function SimulationSol1() {
   // ---------- hypothèses ----------
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Masses molaires</strong> : valeurs usuelles arrondies au dixième (H 1,0 ; C 12,0 ; N 14,0 ; O 16,0 ; Na 23,0 ; Mg 24,3 ; S 32,1 ; Cl 35,5 ; K 39,1 ; Mn 54,9 g/mol). La masse molaire d’un isotope est prise égale à son nombre de masse A en g/mol (la vraie valeur en diffère de moins de 0,1 %).</li>
+      <li><strong>Masses molaires</strong> : valeurs usuelles arrondies au dixième (H 1,0 ; C 12,0 ; N 14,0 ; O 16,0 ; Na 23,0 ; Mg 24,3 ; S 32,1 ; Cl 35,5 ; K 39,1 ; Mn 54,9 g/mol). La masse molaire d’un isotope est prise égale à son nombre de masse A en g/mol (la vraie valeur en diffère d’environ 0,1 % : on trouve ainsi M(Cu) ≈ 63,6 au lieu de 63,5 g/mol).</li>
       <li><strong>Cuivre</strong> : abondances naturelles ⁶³Cu 69,2 % et ⁶⁵Cu 30,8 % (valeurs de référence arrondies).</li>
       <li><strong>Densités à 20{NB}°C</strong> : éthanol 0,789 ; glycérol 1,26 ; éthanoate d’éthyle 0,902 ; ρ(eau) = 1,00 g/mL.</li>
       <li><strong>Dissolution</strong> supposée totale (solution non saturée) ; le volume de la solution est celui de la fiole jaugée.</li>
-      <li><strong>Couleur</strong> : la teinte dessinée est proportionnelle à la concentration (solutions diluées), comme pour une comparaison à l’œil ; une mesure précise se fait au spectrophotomètre.</li>
+      <li><strong>Couleur</strong> : la teinte dessinée devient plus intense quand la concentration augmente (dessin simplifié : c’est l’absorbance, mesurée au spectrophotomètre, qui est proportionnelle à c) ; à l’œil, on ne peut qu’encadrer une concentration.</li>
       <li><strong>Verrerie</strong> : pipettes et fioles jaugées supposées exactes ; dans la réalité, chacune a une tolérance (quelques centièmes de mL pour une pipette de 5 mL).</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
   const aEssayer = (
     <Section titre="À essayer (questions pour explorer)" ouvert={ouv.essayer} onBascule={() => setOuv(o => ({ ...o, essayer: !o.essayer }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Même masse de permanganate, fiole de 50 mL puis de 500 mL : comment change la couleur ? Et c ?</li>
+        <li>0,02 g de permanganate, fiole de 500 mL puis de 50 mL : comment change la couleur ? Et c ?</li>
         <li>Chlorure de magnésium : comparez [Mg²⁺] et [Cl⁻]. Pourquoi ?</li>
         <li>Diluez la solution avec une pipette de 10 mL dans une fiole de 100 mL : que vaut le facteur de dilution ?</li>
-        <li>Tartrazine : pourquoi peser beaucoup moins que pour le sulfate de sodium pour obtenir une solution bien colorée ?</li>
+        <li>Tartrazine et permanganate : quelle masse faut-il pour que chacun donne une solution bien colorée dans 500 mL ?</li>
       </ul>)}
     </Section>);
   const retenirExplore = (
