@@ -2831,7 +2831,7 @@ function genCin1Calcul() {
   const c0 = tire([12, 16, 20, 25]), tau = tire([8, 10, 12.5, 16]), t1 = tire([2, 4, 6]), dt = 2;
   const r3 = x => Number(x.toPrecision(3)), ca = r3(c0 * Math.exp(-t1 / tau)), cb = r3(c0 * Math.exp(-(t1 + dt) / tau));
   const v0 = c0 / tau, va = (ca - cb) / dt;
-  const intro = <>Un réactif A se transforme lentement selon l’équation <b style={{ whiteSpace: 'nowrap' }}>A → 2 P</b>. Sa concentration vaut <b>{c0}{NB}mmol/L</b> au départ. La tangente à la courbe c<sub>A</sub>(t) à t = 0 coupe l’axe des temps à <b>{FM.nbf(tau, tau % 1 ? 1 : 0)}{NB}min</b>. Deux mesures du tableau : c<sub>A</sub> = {FM.nbf(ca, ca >= 10 ? 1 : 2)}{NB}mmol/L à t = {t1}{NB}min et c<sub>A</sub> = {FM.nbf(cb, cb >= 10 ? 1 : 2)}{NB}mmol/L à t = {t1 + dt}{NB}min.</>;
+  const intro = <>Un réactif A se transforme lentement selon l’équation <b style={{ whiteSpace: 'nowrap' }}>A → 2 P</b>. Sa concentration vaut <b>{c0}{NB}mmol·L⁻¹</b> au départ. La tangente à la courbe c<sub>A</sub>(t) à t = 0 coupe l’axe des temps à <b>{FM.nbf(tau, tau % 1 ? 1 : 0)}{NB}min</b>. Deux mesures du tableau : c<sub>A</sub> = {FM.nbf(ca, ca >= 10 ? 1 : 2)}{NB}mmol·L⁻¹ à t = {t1}{NB}min et c<sub>A</sub> = {FM.nbf(cb, cb >= 10 ? 1 : 2)}{NB}mmol·L⁻¹ à t = {t1 + dt}{NB}min.</>;
   const U = 'mmol·L⁻¹·min⁻¹';
   const q1 = { id: 'k0', type: 'num', q: <>Quelle est la <b>vitesse de disparition de A à t = 0</b>, en {U} ?</>, unite: U, vrai: v0, tolRel: 0.02, csMin: 2,
     aide: <>La tangente passe par (0 ; {c0}) et ({FM.nbf(tau, tau % 1 ? 1 : 0)} ; 0) : v = − pente.</>,

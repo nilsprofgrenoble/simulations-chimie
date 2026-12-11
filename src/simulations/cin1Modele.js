@@ -5,8 +5,8 @@
 export const NB = ' ';
 export const nbf = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',').replace('-', '−') : '—');
 
-export const C0 = 20;                  // µmol/L de cristal violet au départ
-export const K_REF = 2.5e-3;           // s⁻¹ pour [HO⁻] = 0,010 mol/L à 25 °C
+export const C0 = 20;                  // µmol·L⁻¹ de cristal violet au départ
+export const K_REF = 2.5e-3;           // s⁻¹ pour [HO⁻] = 0,010 mol·L⁻¹ à 25 °C
 export const EA = 55000, R = 8.314;    // J/mol, J/(mol·K)
 
 export function kDe(hoMol = 0.010, T = 25) {
@@ -47,7 +47,7 @@ export function tirageDemi(R = Math.random) {
 export function diagDemi(d, x) {
   const v = tDemi(d.k);
   if (!Number.isFinite(x) || x <= 0) return { ok: false, msg: 'Entrez une durée positive, en secondes.' };
-  if (Math.abs(x - v) <= 0.1 * v) return { ok: true, msg: `✓ t½ ≈ ${Math.round(v)} s : la concentration vaut alors 10 µmol/L, la moitié de 20 µmol/L.` };
+  if (Math.abs(x - v) <= 0.1 * v) return { ok: true, msg: `✓ t½ ≈ ${Math.round(v)} s : la concentration vaut alors 10 µmol·L⁻¹, la moitié de 20 µmol·L⁻¹.` };
   if (Math.abs(x - 1 / d.k) <= 0.1 / d.k) return { ok: false, msg: 'Vous avez lu le point où la tangente à l’origine coupe l’axe des temps : cherchez plutôt la date où la concentration vaut la moitié de sa valeur initiale.' };
   if (Math.abs(x - 2 * v) <= 0.15 * v) return { ok: false, msg: 'À cette date, il ne reste qu’un quart du réactif : t½ correspond à la moitié.' };
   return { ok: false, msg: x > v ? 'Trop grand : à cette date, il reste moins de la moitié du réactif.' : 'Trop petit : à cette date, il reste plus de la moitié du réactif.' };
