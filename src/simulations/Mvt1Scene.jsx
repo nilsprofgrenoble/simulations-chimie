@@ -85,8 +85,8 @@ export function CarteVitesse() {
       <T x={150} y={20} s={14}>vitesse moyenne et vitesse à t</T>
       <line x1="30" x2="290" y1="150" y2="150" stroke="#64748b" /><line x1="30" x2="30" y1="32" y2="150" stroke="#64748b" />
       <path d="M 30 150 Q 160 150 280 40" fill="none" stroke={COUL.violet} strokeWidth="3" />
-      <line x1="120" y1="139" x2="240" y2="74" stroke={COUL.bleu} strokeWidth="2" strokeDasharray="5 3" /><line x1="80" y1="156" x2="250" y2="104" stroke={COUL.rouge} strokeWidth="2" />
-      <T x={250} y={68} s={12} c={COUL.bleu} a="start">sécante</T><T x={250} y={120} s={12} c={COUL.rouge} a="start">tangente</T>
+      <line x1="120" y1="139" x2="240" y2="74" stroke={COUL.bleu} strokeWidth="2" strokeDasharray="5 3" /><line x1="70" y1="151.7" x2="200" y2="112" stroke={COUL.rouge} strokeWidth="2" /><circle cx="120" cy="136.5" r="3" fill={COUL.rouge} />
+      <T x={250} y={68} s={12} c={COUL.bleu} a="start">sécante</T><T x={204} y={126} s={12} c={COUL.rouge} a="start">tangente</T>
       <T x={150} y={178} s={12.5} w={600}>v(moy) = Δx divisé par Δt</T><T x={150} y={200} s={12.5} w={600}>v(t) = dx/dt : pente de la tangente</T>
     </svg>);
 }

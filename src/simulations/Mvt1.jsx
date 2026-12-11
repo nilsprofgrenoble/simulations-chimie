@@ -14,6 +14,15 @@ import { Chips, StyleAnim } from "./exploAnim";
 //  de Montpellier, sans ses situations ni valeurs (liste interdite : claude/suivi_voieA_1STL_PCM.md).
 // ====================================================
 const BLEU = '#0369a1', NB = M.NB, nb = M.nbf;
+// Pas Δt au choix parmi des valeurs qui divisent 3 s et 4 s : le calcul d'Euler tombe exactement sur la date annoncée (x(4,0 s), arrêt à 3,0 s).
+const PAS_DT = [1, 0.5, 0.2, 0.1];
+function PasDt({ valeur, onChange }) {
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <div style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Pas Δt</div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{PAS_DT.map(v => <button key={v} type="button" onClick={() => onChange(v)} style={stylePetitBouton(Math.abs(valeur - v) < 1e-9, '#ea580c')}>{String(v).replace('.', ',')}{NB}s</button>)}</div>
+    </div>);
+}
 const SIM_ID = 425, CLES = ['mvt1-guide-p1', 'mvt1-guide-p2'];
 declarerDefis(SIM_ID, [['chrono', 'Vitesse sur une chronophotographie'], ['euler', 'Positions par la méthode d’Euler']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
@@ -69,7 +78,7 @@ function Exploration() {
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
           <Choix nom="Loi de vitesse" valeur={loi} onChange={setLoi} options={Object.entries(LOIS).map(([k, l]) => [k, l.nom])} />
-          <Curseur nom="Pas Δt" valeur={dt} onChange={setDt} min={0.1} max={1} pas={0.1} unite={`${NB}s`} decimales={1} couleur="#ea580c" />
+          <PasDt valeur={dt} onChange={setDt} />
           <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>À chaque pas : x(t + Δt) ≈ x(t) + v(t) × Δt, avec la vitesse au début du pas.</div>
         </div></div>}
     </div>);
@@ -119,7 +128,7 @@ export function SimulationMvt1() {
       texte: <>Sur le graphique x(t) du démarrage, la droite bleue (sécante) relie les points à 2,0{NB}s et 4,0{NB}s : sa pente est la vitesse moyenne, 4,5{NB}m/s. La droite rouge est la <strong>tangente</strong> à la courbe à t = 2,0{NB}s : elle passe par (1,0{NB}s ; 0{NB}m) et (3,0{NB}s ; 6,0{NB}m). La vitesse à la date t est le <strong>nombre dérivé</strong> v = dx/dt : la pente de la tangente.</>,
       tache: { type: 'num', q: 'Quelle est la vitesse à t = 2,0 s (en m/s) ?', unite: 'm/s', vrai: 3, tol: 0.03, cs: 2, carnet: 'v(2,0 s)',
         calcul: () => ['Pente de la tangente : frac(6,0 − 0|3,0 − 1,0)', 'v(2,0 s) = 3,0 m/s'],
-        pieges: [[4.5, 'C’est la vitesse moyenne entre 2,0 et 4,0 s (sécante) : utilisez la tangente.', 0.03], [6, 'Divisez par la durée entre les deux points de la tangente : 2,0 s.', 0.03], [2, 'Pente = variation de x divisée par variation de t, pas l’inverse.', 0.03]],
+        pieges: [[4.5, 'C’est la vitesse moyenne entre 2,0 et 4,0 s (sécante) : utilisez la tangente.', 0.03], [6, 'Divisez par la durée entre les deux points de la tangente : 2,0 s.', 0.03], [1 / 3, 'Pente = variation de x divisée par variation de t, pas l’inverse.', 0.05]],
         expl: 'v(2,0 s) = 3,0 m/s.', indice: 'Pente = (x₂ − x₁) divisé par (t₂ − t₁) avec les deux points de la tangente.' } },
     { id: 'dt', titre: 'Vitesse moyenne ou vitesse à une date ?',
       texte: <>Vitesse à 2,0{NB}s : 3,0{NB}m/s ; vitesse moyenne entre 2,0 et 4,0{NB}s : 4,5{NB}m/s.</>,
@@ -171,7 +180,7 @@ export function SimulationMvt1() {
         indice: 'Pendant un pas, la vitesse réelle reste-t-elle égale à sa valeur de départ ?' } },
     { id: 'pas', titre: 'Réduire le pas',
       retenirTitre: 'Méthode d’Euler', retenir: <><CarteEuler /><ul style={ULS}><li>x(t + Δt) ≈ x(t) + v(t) × Δt, pas après pas.</li><li>Vitesse prise au début de chaque pas.</li></ul></>,
-      texte: <>Réduisez le pas Δt jusqu’à 0,2{NB}s ou moins et comparez la position calculée à 4,0{NB}s avec la vraie (12,0{NB}m).<div style={{ marginTop: 8 }}><Curseur nom="Pas Δt" valeur={dtg} onChange={setDtg} min={0.1} max={1} pas={0.1} unite={`${NB}s`} decimales={1} couleur="#ea580c" /></div></>,
+      texte: <>Réduisez le pas Δt à 0,2{NB}s ou moins et comparez la position calculée à 4,0{NB}s avec la vraie (12,0{NB}m).<div style={{ marginTop: 8 }}><PasDt valeur={dtg} onChange={setDtg} /></div></>,
       tache: { type: 'action', ok: okPas, consigne: okPas ? `✓ Avec Δt = ${nb(dtg, 1)} s : x(4,0 s) ≈ ${nb(euG[euG.length - 1][1], 2)} m, beaucoup plus proche de 12,0 m.` : `Avec Δt = ${nb(dtg, 1)} s : x(4,0 s) ≈ ${nb(euG[euG.length - 1][1], 2)} m. Réduisez encore le pas.`, attente: null } },
     { id: 'influence', titre: 'L’influence du pas',
       texte: <>Avec un pas plus petit, il faut plus de calculs (40 pas pour Δt = 0,1{NB}s au lieu de 4).</>,
@@ -251,7 +260,7 @@ export function SimulationMvt1() {
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Point matériel</strong> : la trottinette est réduite à un point ; mouvement rectiligne le long de l’axe Ox, étudié dans le <strong>référentiel terrestre</strong>.</li>
-      <li><strong>Mouvement modèle</strong> : accélérations constantes par phases (1,5{NB}m/s² au démarrage, −2,0{NB}m/s² au freinage) ; valeurs plausibles mais inventées.</li>
+      <li><strong>Mouvement modèle</strong> : accélérations constantes par phases (1,5{NB}m/s² au démarrage, −2,0{NB}m/s² au freinage : c’est la coordonnée aₓ sur l’axe Ox, de valeur (norme) 2,0{NB}m/s²) ; valeurs plausibles mais inventées.</li>
       <li><strong>Mesures</strong> : positions arrondies au centimètre ; une vraie chronophotographie a une incertitude de quelques centimètres.</li>
       <li><strong>Méthode d’Euler</strong> : on suppose la vitesse constante pendant chaque pas, égale à sa valeur au début du pas ; l’erreur diminue quand le pas diminue.</li>
     </ul>);

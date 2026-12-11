@@ -21,7 +21,7 @@ export function mouvement(profil = PROFILS.complet) {
     tFin, segs,
     x: tt => { const c = Math.min(Math.max(tt, 0), tFin), s = seg(c), u = c - s.t0; return s.x0 + s.v0 * u + s.a * u * u / 2; },
     v: tt => { const c = Math.min(Math.max(tt, 0), tFin), s = seg(c), u = c - s.t0; return Math.max(0, s.v0 + s.a * u); },
-    a: tt => { const c = Math.min(Math.max(tt, 0), tFin); return seg(c).a; },
+    a: tt => { const c = Math.min(Math.max(tt, 0), tFin), s = seg(c), u = c - s.t0; return s.v0 + s.a * u <= 1e-9 && s.a < 0 ? 0 : s.a; },   // à l'arrêt, plus d'accélération
   };
 }
 // positions relevées toutes les dt secondes (chronophotographie), arrondies au centimètre
@@ -43,10 +43,12 @@ export function tirageChrono(R = Math.random) {
 }
 export function pointsChrono(d) { return Array.from({ length: 9 }, (_, k) => { const t = k * d.dt; return [t, Math.round((d.v * t + d.a * t * t / 2) * 100) / 100]; }); }
 export function attenduChrono(d) { const p = pointsChrono(d); return vMoy(p[d.i][1], p[d.i + 1][1], p[d.i][0], p[d.i + 1][0]); }
+// réponse juste : à la tolérance près, ou valeur exacte correctement arrondie à 2 ou 3 chiffres significatifs (1,3 pour 1,26)
+const arrondiOk = (x, v) => [2, 3].some(n => Math.abs(x - Number(v.toPrecision(n))) <= 1e-9 * Math.abs(v));
 export function diagChrono(d, x) {
   const v = attenduChrono(d), p = pointsChrono(d), dx = p[d.i + 1][1] - p[d.i][1];
   if (!Number.isFinite(x)) return { ok: false, msg: 'Entrez une vitesse en m/s.' };
-  if (Math.abs(x - v) <= 0.03 * v + 1e-9) return { ok: true, msg: `✓ v(moy) = ${nbf(dx, 2)} m divisés par ${nbf(d.dt, 1)} s = ${nbf(v, 2)} m/s.` };
+  if (Math.abs(x - v) <= 0.03 * v + 1e-9 || arrondiOk(x, v)) return { ok: true, msg: `✓ v(moy) = ${nbf(dx, 2)} m divisés par ${nbf(d.dt, 1)} s = ${nbf(v, 2)} m/s.` };
   if (Math.abs(x - dx) <= 0.03 * dx) return { ok: false, msg: 'C’est la distance parcourue : divisez-la par la durée entre les deux images.' };
   if (Math.abs(x - kmh(v)) <= 0.03 * kmh(v)) return { ok: false, msg: 'Cette valeur est en km/h : la vitesse est demandée en m/s.' };
   if (Math.abs(x - dx * d.dt) <= 0.05 * dx * d.dt + 1e-9) return { ok: false, msg: 'On divise la distance par la durée, on ne la multiplie pas.' };
@@ -60,7 +62,7 @@ export function attenduEuler(d) { return euler(t => d.v0 + d.a * t, d.dt, d.n * 
 export function diagEuler(d, x) {
   const e = attenduEuler(d), T = d.n * d.dt, exact = d.v0 * T + d.a * T * T / 2;
   if (!Number.isFinite(x)) return { ok: false, msg: 'Entrez une position en m.' };
-  if (Math.abs(x - e) <= 0.02 * Math.max(e, 0.1)) return { ok: true, msg: `✓ Euler donne ${nbf(e, 2)} m (valeur exacte : ${nbf(exact, 2)} m ; l’écart vient du pas Δt).` };
+  if (Math.abs(x - e) <= 0.02 * Math.max(e, 0.1) || arrondiOk(x, e)) return { ok: true, msg: `✓ Euler donne ${nbf(e, 2)} m (valeur exacte : ${nbf(exact, 2)} m ; l’écart vient du pas Δt).` };
   if (Math.abs(x - exact) <= 0.02 * exact) return { ok: false, msg: 'C’est la valeur exacte : la méthode d’Euler, avec ce pas, donne un peu moins.' };
   const avecFin = euler(t => d.v0 + d.a * (t + d.dt), d.dt, T)[d.n][1];
   if (Math.abs(x - avecFin) <= 0.02 * avecFin) return { ok: false, msg: 'Pour chaque pas, prenez la vitesse au DÉBUT de l’intervalle, v(t), pas celle de la fin.' };
