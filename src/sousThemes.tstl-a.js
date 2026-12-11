@@ -572,6 +572,10 @@ export default {
       refs: ['37:prevoir:ab1-ana-tampon'] },
   ],
   'stl1-analyses': [
+    { id: 'idt1-tests', nom: 'Tests d’ions et témoins', capacite: 'Utiliser une banque de données pour exploiter les résultats d’une analyse qualitative d’ions ; détecter un ion, choisir un témoin pertinent.',
+      refs: ['37:prevoir:idt1-ana-soude', '37:prevoir:idt1-ana-temoin', '77:plausible:idt1-val-absence'] },
+    { id: 'idt1-physique', nom: 'Température d’ébullition et masse volumique', capacite: 'Évaluer la température d’un changement d’état et la masse volumique d’une espèce chimique.',
+      refs: ['37:prevoir:idt1-ana-palier', '37:prevoir:idt1-ana-rho', '77:plausible:idt1-val-rho', '77:plausible:idt1-val-teb', '34:idt1-sapp-solvant', '34:idt1-sapp-ebullition', '36:idt1-calcul'] },
     { id: 'spc1-structure', nom: 'Rayonnement, structure et couleur', capacite: 'Relier la structure moléculaire au type de rayonnement absorbé ; relier la couleur perçue à la longueur d’onde absorbée.',
       refs: ['37:prevoir:spc1-ana-couleur'] },
     { id: 'spc1-ir', nom: 'Spectres et banques de données', capacite: 'Utiliser des banques de données pour identifier ou confirmer des structures à partir de spectres.',

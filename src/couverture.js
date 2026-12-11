@@ -154,7 +154,7 @@ export const COUVERTURE = [
     { th: 'Chimie et développement durable', t: 'Chimie verte : principes, utilisation atomique, recyclage et élimination des substances', e: 'ok', chap: 'stl1-synthese-environnement' },
     { th: 'Chimie et développement durable', t: 'Techniques de synthèse, extraction, distillation, recristallisation, CCM et rendement', e: 'ok', chap: 'stl1-separation-purification' },
     { th: 'Chimie et développement durable', t: 'Réactions de synthèse : types, sites nucléophiles et électrophiles, hydrogène labile, alcools', e: 'ok', chap: 'stl1-reactions-synthese' },
-    { th: 'Chimie et développement durable', t: 'Analyses : tests d’identification, spectroscopies UV-visible et IR, Beer-Lambert, dosages', e: 'partiel', chap: 'stl1-analyses', reste: 'tests d’identification, propriétés physiques (températures de changement d’état, masse volumique)' },
+    { th: 'Chimie et développement durable', t: 'Analyses : tests d’identification, spectroscopies UV-visible et IR, Beer-Lambert, dosages', e: 'ok', chap: 'stl1-analyses' },
     { th: 'Image', t: 'Image, couleur et vision : œil, synthèses additive et soustractive, filtres', e: 'ok', chap: 'stl1-image-couleur' },
     { th: 'Image', t: 'Images photographiques : lentille mince, appareil photographique, capteur CCD', e: 'ok', chap: 'stl1-image-photo' },
     { th: 'Image', t: 'Stockage et transmission d’une image numérique', e: 'ok', chap: 'stl1-image-numerique' },
