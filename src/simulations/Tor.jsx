@@ -418,7 +418,7 @@ export function SimulationTor() {
         <li>Avec deux seuils fixés, comparez 250, 500 et 1 000 W : durée de la montée et température maximale de l’eau.</li>
         <li>Réglez les seuils à 59,5 et 60,5 °C : le relais commute-t-il plus ou moins souvent qu’à 37 °C ? Pourquoi ?</li>
       </ul>)}
-      <LienArduino titre="Régulation de température" texte="Avec une carte Arduino, un capteur de température et un relais, vous pouvez mesurer vous-même la courbe T = f(t) avec un seuil, puis avec deux seuils, et comparer le nombre de commutations."/>
+      <LienArduino tp="regulation" texte="Avec une carte Arduino, un capteur de température et un relais, vous pouvez mesurer vous-même la courbe T = f(t) avec un seuil, puis avec deux seuils, et comparer le nombre de commutations."/>
     </Section>);
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>

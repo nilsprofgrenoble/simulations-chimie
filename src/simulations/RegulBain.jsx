@@ -343,7 +343,7 @@ export function SimulationRegulBain() {
         <li>En tout ou rien, réglez l’écart entre les seuils à 0 puis à 3 °C : comparez les mises en marche par heure et l’oscillation.</li>
         <li>Ouvrez le couvercle (pertes de 6 W/°C) : comment change le gain statique du procédé ?</li>
       </ul>)}
-      <LienArduino titre="Régulation de température" texte="Avec une carte Arduino, un capteur de température et un relais, vous pouvez enregistrer la courbe T = f(t) d’une régulation en tout ou rien et la comparer à la simulation."/>
+      <LienArduino tp="regulation" texte="Avec une carte Arduino, un capteur de température et un relais, vous pouvez enregistrer la courbe T = f(t) d’une régulation en tout ou rien et la comparer à la simulation."/>
     </Section>);
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.png">
+<title>Expériences connectées · Paillasse virtuelle</title>
+<meta name="description" content="Brancher une vraie chaîne de mesure (capteur, carte Arduino) sur la Paillasse virtuelle : mesures en direct, tableau, graphique et montage animé dans le navigateur, sans logiciel ni compte.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Paillasse virtuelle">
+<meta property="og:url" content="https://paillasse-virtuelle.fr/experiences.html">
+<meta property="og:title" content="Expériences connectées : une vraie chaîne de mesure branchée sur la Paillasse virtuelle">
+<meta property="og:description" content="Capteur, carte Arduino, navigateur : les mesures arrivent en direct en tableau et en graphique, avec le montage animé. Sans logiciel, sans compte. Démonstrations sans carte.">
+<meta property="og:image" content="https://paillasse-virtuelle.fr/og-arduino-direct.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bleu: #1d5c8c; --bleu-f: #174b73; --bleu-clair: #e8f1f8; --orange: #f5a623; --fond: #f4f6f9; --bord: #d5dde6; --texte: #1c2430; --doux: #5b6675; --ombre: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texte); background: var(--fond); line-height: 1.5; }
+  header { background: #fff; border-bottom: 4px solid var(--orange); padding: 6px 20px; }
+  header .barre { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
+  header .logo img { height: 44px; display: block; }
+  header .sep { width: 2px; align-self: stretch; background: #e3e8ee; }
+  header h1 { font-size: 1.3rem; margin: 0; color: var(--bleu); }
+  header p { margin: 1px 0 0; color: var(--doux); font-size: .9rem; }
+  main { max-width: 1120px; margin: 0 auto; padding: 18px 16px 30px; }
+  .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 26px; align-items: center; margin-bottom: 26px; }
+  .hero h2 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 10px; letter-spacing: -.02em; }
+  .hero h2 em { font-style: normal; color: var(--bleu); }
+  .hero p { margin: 0 0 10px; color: #344054; font-size: 1.05rem; }
+  .points { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .points span { background: #fff; border: 1px solid var(--bord); border-radius: 999px; padding: 4px 12px; font-size: .9rem; font-weight: 600; }
+  .chaine { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; box-shadow: var(--ombre); }
+  .chaine svg { width: 100%; height: auto; display: block; }
+  @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } .hero h2 { font-size: 1.5rem; } }
+  h3.titreSection { font-size: 1.15rem; margin: 26px 0 12px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .exp { background: #fff; border: 1px solid var(--bord); border-radius: 16px; overflow: hidden; box-shadow: var(--ombre); display: flex; flex-direction: column; }
+  .exp .vignette { background: linear-gradient(180deg, #f8fbff, #eef3f8); padding: 10px 12px 4px; border-bottom: 1px solid var(--bord); }
+  .exp .vignette svg { width: 100%; height: auto; display: block; }
+  .exp .corps { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .exp h4 { margin: 0; font-size: 1.15rem; color: var(--bleu); }
+  .badge { align-self: flex-start; font-size: .78rem; font-weight: 700; color: var(--bleu); background: var(--bleu-clair); border-radius: 999px; padding: 2px 10px; }
+  .exp p { margin: 0; color: #344054; font-size: .95rem; }
+  .exp .boutons { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
+  a.btn { text-decoration: none; font-weight: 650; border-radius: 10px; border: 2px solid var(--bleu); padding: 8px 14px; color: var(--bleu); background: #fff; }
+  a.btn.plein { background: var(--bleu); color: #fff; }
+  a.btn.plein:hover { background: var(--bleu-f); }
+  a.btn.demo { border-color: var(--orange); color: #9a5b00; }
+  a.btn:hover { filter: brightness(.97); }
+  .trois { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .bloc { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 16px; box-shadow: var(--ombre); }
+  .bloc h4 { margin: 0 0 6px; font-size: 1rem; }
+  .bloc p, .bloc li { color: #344054; font-size: .93rem; margin: 0; }
+  .bloc ul { margin: 0; padding-left: 18px; }
+  .bloc a { color: var(--bleu); font-weight: 600; }
+  code { font-size: .88em; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+  footer { max-width: 1120px; margin: 0 auto 26px; padding: 0 16px; color: var(--doux); font-size: .85rem; }
+  footer a { color: var(--bleu); }
+  a:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+</style>
+<script src="experiences/catalogue.js"></script>
+<script src="experiences/montages.js"></script>
+</head>
+<body>
+<header><div class="barre">
+  <a class="logo" href="/" title="Retour à la Paillasse virtuelle"><img src="logo.png" alt="Paillasse virtuelle"></a>
+  <span class="sep"></span>
+  <div><h1>Expériences connectées</h1><p>Une vraie chaîne de mesure, branchée sur la Paillasse virtuelle</p></div>
+</div></header>
+<main>
+  <section class="hero">
+    <div>
+      <h2>Du <em>capteur</em> au <em>graphique</em>, en direct, dans le navigateur</h2>
+      <p>Une carte Arduino branchée en USB, un programme à téléverser : les mesures arrivent en direct sur la page, en tableau et en graphique, à côté du montage animé.</p>
+      <p>Les élèves lisent les valeurs au curseur, mesurent des écarts, notent ce qu’ils font, puis gardent leurs mesures (tableur, image, impression).</p>
+      <div class="points"><span>Sans logiciel à installer</span><span>Sans compte</span><span>Mesures gardées dans le navigateur</span><span>Démonstration sans carte</span></div>
+    </div>
+    <div class="chaine" aria-label="La chaîne : capteur, conditionneur, carte Arduino, navigateur, tableur">
+      <svg viewBox="0 0 520 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Capteur, carte Arduino, navigateur, tableur">
+        <style>.b{fill:#fff;stroke:#1d5c8c;stroke-width:2}.t{font:700 13px system-ui,Arial;fill:#1c2430;text-anchor:middle}.s{font:11px system-ui,Arial;fill:#5b6675;text-anchor:middle}.f{stroke:#f5a623;stroke-width:3;fill:none;marker-end:url(#fl)}</style>
+        <defs><marker id="fl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f5a623"/></marker></defs>
+        <rect class="b" x="6" y="44" width="100" height="64" rx="10"/><circle cx="56" cy="66" r="8" fill="#1c2430"/><text class="t" x="56" y="94">Capteur</text><text class="s" x="56" y="128">grandeur physique</text>
+        <path class="f" d="M108 76 H138"/>
+        <rect x="140" y="44" width="110" height="64" rx="10" fill="#00878f"/><text class="t" x="195" y="80" style="fill:#fff">Arduino</text><text class="s" x="195" y="128">mesure et commande</text>
+        <path class="f" d="M252 76 H282"/>
+        <rect class="b" x="284" y="40" width="110" height="72" rx="10"/><polyline points="296,96 312,88 324,70 338,78 352,60 366,72 382,56" fill="none" stroke="#1d5c8c" stroke-width="2.5"/><text class="s" x="339" y="128">la page, en direct</text>
+        <path class="f" d="M396 76 H426"/>
+        <rect class="b" x="428" y="44" width="86" height="64" rx="10"/><g stroke="#c9d1da"><line x1="440" y1="62" x2="502" y2="62"/><line x1="440" y1="76" x2="502" y2="76"/><line x1="440" y1="90" x2="502" y2="90"/><line x1="470" y1="52" x2="470" y2="100"/></g><text class="s" x="471" y="128">tableur, image</text>
+        <text class="s" x="260" y="160" style="font-style:italic">USB · le navigateur parle directement à la carte (Chrome ou Edge sur ordinateur)</text>
+      </svg>
+    </div>
+  </section>
+
+  <h3 class="titreSection">Les expériences</h3>
+  <div class="grille" id="liste"></div>
+
+  <h3 class="titreSection">Comment ça marche</h3>
+  <div class="trois">
+    <div class="bloc"><h4>Ce qu’il faut</h4><ul><li>Un ordinateur avec Google Chrome ou Microsoft Edge.</li><li>Une carte Arduino (ou compatible) et son câble USB.</li><li>Le logiciel Arduino pour téléverser le programme.</li></ul></div>
+    <div class="bloc"><h4>Pour l’élève</h4><p>La page guide en quatre étapes : le programme (avec les lignes à modifier en jaune), le branchement, la mesure, puis garder les mesures. Une aide répond aux pannes courantes.</p></div>
+    <div class="bloc"><h4>Pour le professeur</h4><p>Une fiche par TP (titre, programmes, boutons de commande, schéma du montage) et un lien court à donner aux élèves. N’importe quel programme qui envoie une ligne de nombres par mesure s’affiche aussi : <a href="arduino-direct.html">page libre</a>.</p></div>
+  </div>
+</main>
+<footer>© Paillasse virtuelle · Les mesures restent dans le navigateur : rien n’est envoyé sur internet, sauf si l’élève choisit de les envoyer au tableur de son compte. · <a href="/">Retour à la Paillasse virtuelle</a></footer>
+<script>
+"use strict";
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const E = window.EXPERIENCES || {}, M = window.MONTAGES || {};
+// les identifiants des schémas sont dupliqués entre vignettes : chaque SVG reçoit un suffixe unique
+document.getElementById('liste').innerHTML = Object.entries(E).map(([id, f], k) => {
+  const svg = M[f.montage] ? M[f.montage].svg().replace(/id="mg(\w+)"/g, `id="mg$1_${k}"`).replace(/url\(#mg(\w+)\)/g, `url(#mg$1_${k})`) : '';
+  return `<article class="exp">
+    ${svg ? `<div class="vignette">${svg}</div>` : ''}
+    <div class="corps">
+      <span class="badge">${esc(f.niveau || '')}</span>
+      <h4>${esc(f.titre)}</h4>
+      <p>${esc(f.description || f.sousTitre || '')}</p>
+      <div class="boutons">
+        <a class="btn plein" href="arduino-direct.html?tp=${encodeURIComponent(id)}">Ouvrir</a>
+        ${f.demo ? `<a class="btn demo" href="arduino-direct.html?tp=${encodeURIComponent(id)}&demo=1">Voir la démonstration</a>` : ''}
+      </div>
+    </div>
+  </article>`;
+}).join('');
+// vignettes : l'état « en marche », pour donner envie
+Object.entries(E).forEach(([, f], k) => {
+  const v = document.querySelectorAll('.vignette')[k]; if (!v || !M[f.montage]) return;
+  v.querySelectorAll('[id]').forEach(el => { el.id = el.id.replace(/_\d+$/, ''); });
+  if (f.montage === 'regulation') M.regulation.maj(v, { T: 33.42, chauffe: 1 });
+  if (f.montage === 'titrateur') M.titrateur.maj(v, { V: 9.5, E: 0.512, frac: 0.2, verse: false });
+  v.querySelectorAll('[id]').forEach(el => { el.id = el.id + '_' + k; });
+});
+</script>
+</body>
+</html>
