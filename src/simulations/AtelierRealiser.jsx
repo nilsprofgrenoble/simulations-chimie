@@ -1,3 +1,4 @@
+import CodeExo from '../CodeExo';
 import { useState, useMemo } from "react";
 import { CHAPITRES } from "../chapitres";
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, indicesProfond, attrTest, lireProgression, BandeauRetour, BandeauCompetence, Lettre, styleQuestion, styleCarteReponse } from "../commun";
@@ -87,7 +88,7 @@ function ExerciceRea({ id, titre, detail, entete, navigation, ch }) {
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       {entete}
-      <h2 style={{ margin: '0 0 4px', fontSize: 19, color: KIT.txt, fontWeight: 800 }}>{titre}</h2>
+      <h2 style={{ margin: '0 0 4px', fontSize: 19, color: KIT.txt, fontWeight: 800 }}>{titre}<CodeExo cle={`36:${id}`} /></h2>
       {detail && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10 }}>Tu calcules : {avecIndices(detail)}.</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
         {navigation}
