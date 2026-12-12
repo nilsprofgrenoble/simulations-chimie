@@ -4158,5 +4158,11 @@
  "77:plausible:idt1-val-absence": "VAL1026",
  "77:plausible:idt1-val-rho": "VAL1027",
  "77:plausible:idt1-val-teb": "VAL1028",
- "36:idt1-calcul": "REA363"
+ "36:idt1-calcul": "REA363",
+ "36:flu-iso1": "REA364",
+ "36:flu-iso2": "REA365",
+ "36:flu-iso3": "REA366",
+ "36:flu-conv": "REA367",
+ "36:flu-stat-conv": "REA368",
+ "36:flu-complet": "REA369"
 }
