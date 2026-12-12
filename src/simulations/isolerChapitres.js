@@ -70,6 +70,10 @@ const ALT = {
 
 const exposantsMax = q => Math.max(...Object.values(q).map(Math.abs));
 
+// Grandeurs à faire isoler : jamais celle qui est déjà isolée à gauche du « = » dans la relation affichée (sinon l'énoncé donne la réponse).
+// Les autres (« direct ») servent seulement à appliquer la relation telle qu'elle est écrite.
+export const aIsoler = f => f.iso.filter(i => !i.direct);
+
 export function creerFormule(s, H) {
   const spec = lireSpec(s);
   const { grandeurs } = spec;
@@ -130,7 +134,7 @@ export function creerFormule(s, H) {
       };
       return { donnees, vrai, calc: expression(spec, q, racine, valeurs), si: val, sansConversion, conversions: Object.entries(alt).map(([sym, a]) => ({ sym, ...a })) };
     };
-    return { cible, bonne, faux, unite: grandeurs[cible].unite, gen, hom: null };
+    return { cible, bonne, faux, unite: grandeurs[cible].unite, gen, hom: null, direct: cible === spec.gauche };
   });
   return { nom: spec.nom, iso };
 }

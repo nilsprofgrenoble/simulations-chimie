@@ -1,6 +1,6 @@
 import { Frac, FormuleEnLigne, avecIndices, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
-import { SPECS as SPECS_ISOLER, creerFormule } from './isolerChapitres.js';
+import { SPECS as SPECS_ISOLER, creerFormule, aIsoler } from './isolerChapitres.js';
 import * as M_CV from './chimieVerteModele.js';
 import * as M_TYR from './typeReactionModele.js';
 import * as M_ALC from './alcoolsModele.js';
@@ -409,7 +409,7 @@ const FORMULES_CH = {};
 const formulesDuChapitre = ch => (FORMULES_CH[ch] ||= (SPECS_ISOLER[ch] || []).map(sp => creerFormule(sp, { melange, alea, nb, csDe })));
 function genIsoler(ch) {
   const liste = ch && SPECS_ISOLER[ch] ? formulesDuChapitre(ch) : FORMULES;
-  const f = tire(liste), iso = tire(f.iso), g = iso.gen();
+  const f = tire(liste.filter(x => aIsoler(x).length)), iso = tire(aIsoler(f)), g = iso.gen();   // jamais la grandeur déjà isolée dans la relation affichée
   const opts = melange([iso.bonne, ...melange(iso.faux).slice(0, 2)]);
   const q1 = { id: 'i0', type: 'qcm', q: <>Pour la relation <b>{exprJSX(f.nom)}</b>, quelle est l’expression de <b>{symJSX(iso.cible)}</b> ?</>,
     options: opts.map(o => exprJSX(o)), bonne: opts.indexOf(iso.bonne),
@@ -426,7 +426,8 @@ function genIsoler(ch) {
     qs.push({ id: 'i2', type: 'qcm', q: <>Vérification d’homogénéité : dans quelle unité s’exprime {symJSX(iso.cible)} ?</>, options: o3, bonne: o3.indexOf(bonne),
       aide: 'Remplacez chaque grandeur par son unité dans l’expression et simplifiez.', expl: <>{iso.hom.join(' ; ')} : l’unité obtenue est <b>{bonne}</b>.</> });
   }
-  return { intro: 'Manipuler une relation : isoler la grandeur cherchée, puis faire l’application numérique avec les unités indiquées.', questions: qs,
+  // Formulaire fourni = la relation de départ seule (sans cela, il était déduit des indices et affichait l'expression à trouver)
+  return { intro: 'Manipuler une relation : isoler la grandeur cherchée, puis faire l’application numérique avec les unités indiquées.', formulaire: [f.nom], questions: qs,
     retenir: ['Isoler d’abord, calculer ensuite (expression littérale puis application numérique).', 'Même opération des deux côtés du signe égal.', 'Contrôler l’unité du résultat (homogénéité).'] };
 }
 
@@ -451,7 +452,7 @@ function genAppliquer(ch) {
     pieges: conv ? [[g.sansConversion, `Vous avez utilisé ${conv.sym} sans le convertir : écrivez-le d’abord en ${conv.unite}.`]] : [],
     aide: `Convertissez d’abord les données dans les unités de la relation, puis isolez ${iso.cible} : ${iso.bonne}.`,
     expl: <>{symJSX(iso.cible)} = {typeof g.calc === 'string' ? avecIndices(g.calc) : g.calc} = <b>{avecU(g.vrai, iso.unite)}</b>.</> });
-  return { intro: <>Relation du chapitre : <b>{exprJSX(f.nom)}</b>. Les données sont écrites comme dans un énoncé ou sur un appareil : pensez à vérifier leurs unités avant de calculer.</>, questions: qs,
+  return { formulaire: [f.nom], intro: <>Relation du chapitre : <b>{exprJSX(f.nom)}</b>. Les données sont écrites comme dans un énoncé ou sur un appareil : pensez à vérifier leurs unités avant de calculer.</>, questions: qs,
     retenir: ['Convertir chaque donnée dans l’unité de la relation avant de calculer.', 'Isoler la grandeur cherchée, puis faire l’application numérique.', 'Garder 3 chiffres significatifs au résultat.'] };
 }
 
@@ -1082,7 +1083,7 @@ function genQuantiteMatiere1G() {
     expl: <>m = ρ × V = {nb(e5.rho, 3)} × {nb(V5, 3)} = {nb(m5, 3)}{NB}g ; n = <Frac haut={<>{nb(m5, 3)}</>} bas={<>{nb(M5, 3)}</>} /> = <b>{avecU(n5, 'mol', 3)}</b>.</> };
   const e6 = QM.espece(tire(['ethanol', 'acetone', 'acideEthanoique', 'cyclohexane'])), M6 = QM.masseMolaire(e6), Me6 = QM.masseMolaire(QM.espece('eau')), ma6 = tire([9.0, 18.0, 27.0, 36.0]), mb6 = tire([10.0, 20.0, 23.0, 30.0]);
   const na6 = ma6 / Me6, nb6 = mb6 / M6, x6 = 100 * na6 / (na6 + nb6);
-  const q6 = { id: 'm5', type: 'num', q: <>Un mélange liquide contient <b>{nb(ma6, 3)}{NB}g d’eau</b> (M = {nb(Me6, 3)}{NB}g/mol) et <b>{nb(mb6, 3)}{NB}g de {e6.nom}</b> {QM.formuleTexte(e6)} (M = {nb(M6, 3)}{NB}g/mol). Calculez le pourcentage de molécules d’eau parmi toutes les molécules du mélange (part en nombre de molécules), en <b>%</b>.</>, unite: '%', vrai: x6, csMin: 2, tolRel: 0.01,
+  const q6 = { id: 'm5', type: 'num', q: <>Un mélange liquide contient <b>{nb(ma6, 3)}{NB}g d’eau</b> (M = {nb(Me6, 3)}{NB}g/mol) et <b>{nb(mb6, 3)}{NB}g de {e6.nom}</b> {QM.formuleTexte(e6)} (M = {nb(M6, 3)}{NB}g/mol). Calculez le pourcentage de molécules d’eau parmi toutes les molécules du mélange (part en nombre de molécules), en <b>%</b>.</>, unite: '%', vrai: x6, csMin: 2,
     aide: 'Calculez n pour chaque constituant (n = frac(m|M)), puis la part de l’eau : frac(n(eau)|n(eau) + n({e6.nom})). Le nombre de molécules est proportionnel à n.'.replace('{e6.nom}', e6.nom),
     pieges: [[100 * ma6 / (ma6 + mb6), 'C’est la part en masse : le nombre de molécules est proportionnel à la quantité de matière n = frac(m|M), pas à la masse.'], [100 * na6 / nb6, 'Vous avez comparé n(eau) à n(' + e6.nom + ') : il faut la part de l’eau dans le total, frac(n(eau)|n(eau) + n(' + e6.nom + ')).'], [100 * na6 / (na6 + nb6) / 100, 'Le résultat est demandé en pourcentage : multipliez la fraction par 100.']],
     expl: <>n(eau) = <Frac haut={<>{nb(ma6, 3)}</>} bas={<>{nb(Me6, 3)}</>} /> = {nb(na6, 3)}{NB}mol ; n({e6.nom}) = <Frac haut={<>{nb(mb6, 3)}</>} bas={<>{nb(M6, 3)}</>} /> = {nb(nb6, 3)}{NB}mol ; part de l’eau = <Frac haut={<>{nb(na6, 3)}</>} bas={<>{nb(na6, 3)} + {nb(nb6, 3)}</>} /> = <b>{avecU(x6, '%', 3)}</b>.</> };
@@ -1183,14 +1184,14 @@ function genRedox1G() {
   // 3. quantité d'oxydant qui réagit avec une quantité de réducteur (rapport des coefficients de l'équation)
   const t3 = tire(TRS), r3 = RX.equationDe(t3), red3 = RX.COUPLES[t3.couple2][1], ox3 = RX.COUPLES[t3.couple1][0], cR3 = r3.reactifs.find(([id]) => id === red3)[1], cO3 = r3.reactifs.find(([id]) => id === ox3)[1];
   const nR = donnee(n => n * cO3 / cR3), nO3 = nR * cO3 / cR3;
-  const q3 = { id: 'rx2', type: 'num', q: <>On étudie la réaction entre <b>{RX.texte(red3)}</b> (réducteur) et <b>{RX.texte(ox3)}</b> (oxydant). {couples(r3, t3)} Une quantité <b>{nb(nR, 2)}{NB}mmol</b> de {RX.texte(red3)} réagit. D’après l’équation de réaction (plus petits coefficients entiers), quelle quantité de <b>{RX.texte(ox3)}</b> est consommée, en <b>mmol</b> ?</>, unite: 'mmol', vrai: nO3, csMin: 2, tolRel: 0.01,
+  const q3 = { id: 'rx2', type: 'num', q: <>On étudie la réaction entre <b>{RX.texte(red3)}</b> (réducteur) et <b>{RX.texte(ox3)}</b> (oxydant). {couples(r3, t3)} Une quantité <b>{nb(nR, 2)}{NB}mmol</b> de {RX.texte(red3)} réagit. D’après l’équation de réaction (plus petits coefficients entiers), quelle quantité de <b>{RX.texte(ox3)}</b> est consommée, en <b>mmol</b> ?</>, unite: 'mmol', vrai: nO3, csMin: 2,
     aide: 'Établis d’abord l’équation de réaction : les coefficients de l’oxydant et du réducteur donnent le rapport de leurs quantités consommées (frac(n(oxydant)|coefficient de l’oxydant) = frac(n(réducteur)|coefficient du réducteur)).',
     pieges: garde(nO3, [[nR, 'Tu as supposé autant d’oxydant que de réducteur : le rapport des quantités est celui des coefficients de l’équation.'], [nR * cR3 / cO3, 'Le rapport est inversé : n(oxydant) = frac(n(réducteur) × coefficient de l’oxydant|coefficient du réducteur).'], [nR * cO3, 'Il faut aussi diviser par le coefficient du réducteur : frac(n(oxydant)|c(oxydant)) = frac(n(réducteur)|c(réducteur)).']]),
     expl: <>Équation : {RX.equationTxt(r3, false)}. n({RX.texte(ox3)}) = <Frac haut={<>n({RX.texte(red3)}) × {cO3}</>} bas={<>{cR3}</>} /> = <Frac haut={<>{nb(nR, 2)} × {cO3}</>} bas={<>{cR3}</>} /> = <b>{avecU(nO3, 'mmol', 2)}</b>.</> };
   // 4. quantité d'un produit formé à partir d'une quantité d'oxydant consommée
   const t4 = tire(TRS), r4 = RX.equationDe(t4), ox4 = RX.COUPLES[t4.couple1][0], cO4 = r4.reactifs.find(([id]) => id === ox4)[1];
   const prods = r4.produits.filter(([id]) => id !== 'H2O'), [idP, cP] = tire(prods), nO4 = donnee(n => n * cP / cO4), nP = nO4 * cP / cO4;
-  const q4 = { id: 'rx3', type: 'num', q: <>On étudie la réaction entre <b>{RX.texte(RX.COUPLES[t4.couple2][1])}</b> (réducteur) et <b>{RX.texte(ox4)}</b> (oxydant). {couples(r4, t4)} Une quantité <b>{nb(nO4, 2)}{NB}mmol</b> de {RX.texte(ox4)} est consommée. D’après l’équation de réaction (plus petits coefficients entiers), quelle quantité de <b>{RX.texte(idP)}</b> se forme, en <b>mmol</b> ?</>, unite: 'mmol', vrai: nP, csMin: 2, tolRel: 0.01,
+  const q4 = { id: 'rx3', type: 'num', q: <>On étudie la réaction entre <b>{RX.texte(RX.COUPLES[t4.couple2][1])}</b> (réducteur) et <b>{RX.texte(ox4)}</b> (oxydant). {couples(r4, t4)} Une quantité <b>{nb(nO4, 2)}{NB}mmol</b> de {RX.texte(ox4)} est consommée. D’après l’équation de réaction (plus petits coefficients entiers), quelle quantité de <b>{RX.texte(idP)}</b> se forme, en <b>mmol</b> ?</>, unite: 'mmol', vrai: nP, csMin: 2,
     aide: 'Établis d’abord l’équation de réaction : frac(n(produit)|coefficient du produit) = frac(n(oxydant)|coefficient de l’oxydant).',
     pieges: garde(nP, [[nO4, 'Tu as supposé autant de produit que d’oxydant consommé : le rapport des quantités est celui des coefficients de l’équation.'], [nO4 * cO4 / cP, 'Le rapport est inversé : n(produit) = n(oxydant) × frac(coefficient du produit|coefficient de l’oxydant).'], [nO4 * cP, 'Il faut aussi diviser par le coefficient de l’oxydant : frac(n(produit)|c(produit)) = frac(n(oxydant)|c(oxydant)).']]),
     expl: <>Équation : {RX.equationTxt(r4, false)}. n({RX.texte(idP)}) = <Frac haut={<>n({RX.texte(ox4)}) × {cP}</>} bas={<>{cO4}</>} /> = <Frac haut={<>{nb(nO4, 2)} × {cP}</>} bas={<>{cO4}</>} /> = <b>{avecU(nP, 'mmol', 2)}</b>.</> };
@@ -2238,7 +2239,7 @@ function genEquilibreTG() {
     expl: <>[A] = [B] = {nb(c0, 3)} − {nb(x, 3)} = {nb(c0 - x, 3)}{NB}mol/L ; K = <Frac haut={<>{nb(x, 3)}²</>} bas={<>{nb(c0 - x, 3)}²</>} /> = <b>{nb(K, 3)}</b>.</> };
   const c1 = tire([0.10, 0.20, 0.40]), x1 = c1 * tire([0.10, 0.25, 0.40, 0.60, 0.80]), V1 = tire([0.50, 1.00, 2.00]);
   const tau = x1 / c1;
-  const q3 = { id: 'e2', type: 'num', q: <>Dans <b>{nb(V1, 3)}{NB}L</b> d’eau, on part de <b>{nb(c1, 3)}{NB}mol/L</b> de A et de B, sans produit. À l’état final, [C] = <b>{nb(x1, 3)}{NB}mol/L</b>. Calculez le taux d’avancement final τ = <Frac haut={<>x<sub>f</sub></>} bas={<>x<sub>max</sub></>} /> (sans unité).</>, unite: '', vrai: tau, csMin: 2, tolRel: 0.01,
+  const q3 = { id: 'e2', type: 'num', q: <>Dans <b>{nb(V1, 3)}{NB}L</b> d’eau, on part de <b>{nb(c1, 3)}{NB}mol/L</b> de A et de B, sans produit. À l’état final, [C] = <b>{nb(x1, 3)}{NB}mol/L</b>. Calculez le taux d’avancement final τ = <Frac haut={<>x<sub>f</sub></>} bas={<>x<sub>max</sub></>} /> (sans unité).</>, unite: '', vrai: tau, csMin: 2,
     aide: 'x_max correspond à la disparition du réactif limitant : x_max = c₀ × V. L’avancement final est x_f = [C] × V. Le volume se simplifie.',
     pieges: [[1 / tau, 'Le rapport est inversé : τ = frac(x_f|x_max), et x_f ne dépasse pas x_max.'], [1 - tau, 'Vous avez calculé la part de réactif restante ; τ est la part de l’avancement maximal atteinte, frac(x_f|x_max).'], [100 * tau, 'τ est sans unité : 40 % s’écrit 0,40.'], [x1 / V1 / c1 * V1 * V1, 'Le volume se simplifie : τ = frac([C] × V|c₀ × V) = frac([C]|c₀).']],
     expl: <>x<sub>f</sub> = {nb(x1, 3)} × {nb(V1, 3)} = {nb(x1 * V1, 3)}{NB}mol ; x<sub>max</sub> = {nb(c1, 3)} × {nb(V1, 3)} = {nb(c1 * V1, 3)}{NB}mol ; τ = <b>{nb(tau, 2)}</b>.</> };
@@ -8853,13 +8854,13 @@ function genQuantiteMatiere2GT() {
     expl: <>{nb(kg1, 2)} kg = {nb(kg1 * 1000, 4)} g ; N = <Frac haut={<>{nb(kg1 * 1000, 4)}</>} bas={<>{nb(o1.m, 2)}</>} /> = <b>{avecU(N1, o1.pluriel, 4)}</b>.</> });
   // q2 : de n à N
   const a2 = QM2.entite(tire(['al', 'cu', 'fe'])), n2 = tire([0.50, 1.5, 2.0, 3.0, 4.0]), N2 = n2 * QM2.NA;
-  const q2 = filtre({ id: 'k1', type: 'num', q: <>On dispose de <b>{nb(n2, 2)}{NB}mol</b> d’atomes {a2.nom.replace(/^atome /, '')}. Combien d’atomes cela fait-il ? Écrivez le nombre qui multiplie 10²³. On donne N<sub>A</sub> = 6,02 × 10²³ mol⁻¹.</>, unite: '× 10²³ atomes', vrai: N2 / 1e23, csMin: 2, tolRel: 0.01,
+  const q2 = filtre({ id: 'k1', type: 'num', q: <>On dispose de <b>{nb(n2, 2)}{NB}mol</b> d’atomes {a2.nom.replace(/^atome /, '')}. Combien d’atomes cela fait-il ? Écrivez le nombre qui multiplie 10²³. On donne N<sub>A</sub> = 6,02 × 10²³ mol⁻¹.</>, unite: '× 10²³ atomes', vrai: N2 / 1e23, csMin: 2,
     aide: 'N = n × N_A : multipliez la quantité de matière par 6,02. La puissance 10²³ reste.',
     pieges: [[6.02, 'Vous avez recopié N_A : il faut multiplier par n (' + nb(n2, 2) + ' mol).'], [6.02 / n2, 'Vous avez divisé : pour passer de n à N, on multiplie par N_A.'], [n2 / 6.02, 'Vous avez divisé n par N_A : on multiplie.']],
     expl: <>N = n × N<sub>A</sub> = {nb(n2, 2)} × 6,02 × 10²³ = <b>{ecr(N2 / 1e23, 23)}</b> atomes.</> });
   // q3 : de N à n (N est donné avec 10²³ ou 10²⁴)
   const n3 = tire([0.25, 0.50, 1.5, 2.5, 3.0]), N3 = n3 * QM2.NA, e3 = dec(N3), a3 = Number((N3 / Math.pow(10, e3)).toPrecision(3)), N3a = a3 * Math.pow(10, e3), vrai3 = N3a / QM2.NA;
-  const q3 = filtre({ id: 'k2', type: 'num', q: <>Un échantillon contient <b>N = {ecr(a3, e3)}</b> entités. Quelle est sa quantité de matière, en <b>mol</b> ? (N<sub>A</sub> = 6,02 × 10²³ mol⁻¹)</>, unite: 'mol', vrai: vrai3, csMin: 2, tolRel: 0.01,
+  const q3 = filtre({ id: 'k2', type: 'num', q: <>Un échantillon contient <b>N = {ecr(a3, e3)}</b> entités. Quelle est sa quantité de matière, en <b>mol</b> ? (N<sub>A</sub> = 6,02 × 10²³ mol⁻¹)</>, unite: 'mol', vrai: vrai3, csMin: 2,
     aide: 'n = frac(N|N_A). Si N est écrit avec 10²⁴, écrivez-le d’abord avec 10²³ (1 × 10²⁴ = 10 × 10²³) avant de diviser.',
     pieges: [[a3 / 6.02, 'Vous avez divisé les nombres sans tenir compte de la différence des puissances de 10 (10²⁴ = 10 × 10²³).'], [a3 * 6.02, 'Vous avez multiplié : pour passer de N à n, on divise par N_A.']],
     expl: <>N = {ecr(a3, e3)} = {nb(N3a / 1e23, 4)} × 10²³ ; n = <Frac haut={<>N</>} bas={<>N<sub>A</sub></>} /> = <Frac haut={<>{nb(N3a / 1e23, 4)}</>} bas={<>6,02</>} /> = <b>{avecU(vrai3, 'mol', 3)}</b>.</> });
@@ -8867,7 +8868,7 @@ function genQuantiteMatiere2GT() {
   const e4 = QM2.entite(tire(['h2o', 'ch4', 'nh3', 'co2', 'ethanol'])), m4 = QM2.masseEntiteBrute(e4) / 1e-26;
   const donnees4 = [...new Set(e4.f.map(([a]) => a))].map(a => `m(${a}) = ${ecr(QM2.MASSE_ATOME[a] / Math.pow(10, dec(QM2.MASSE_ATOME[a])), dec(QM2.MASSE_ATOME[a]))}${NB}kg`).join(' ; ');
   const unefois4 = e4.f.reduce((t, [a]) => t + QM2.MASSE_ATOME[a], 0) / 1e-26, mantisses4 = e4.f.reduce((t, [a, k]) => t + k * QM2.MASSE_ATOME[a] / Math.pow(10, dec(QM2.MASSE_ATOME[a])), 0);
-  const q4 = filtre({ id: 'k3', type: 'num', q: <>La formule d’une {e4.nom} est <b>{QM2.formuleTexte(e4)}</b>. Données : {donnees4}. Calculez la masse d’une molécule. Écrivez le nombre qui multiplie 10⁻²⁶{NB}kg.</>, unite: '× 10⁻²⁶ kg', vrai: m4, csMin: 2, tolRel: 0.01,
+  const q4 = filtre({ id: 'k3', type: 'num', q: <>La formule d’une {e4.nom} est <b>{QM2.formuleTexte(e4)}</b>. Données : {donnees4}. Calculez la masse d’une molécule. Écrivez le nombre qui multiplie 10⁻²⁶{NB}kg.</>, unite: '× 10⁻²⁶ kg', vrai: m4, csMin: 2,
     aide: 'Multipliez la masse de chaque atome par son nombre d’atomes (l’indice dans la formule), puis additionnez. Pour additionner, mettez tous les termes avec la même puissance de 10 (par exemple 10⁻²⁶).',
     pieges: [[unefois4, 'Vous avez compté chaque atome une seule fois : il faut multiplier par le nombre d’atomes de la formule.'], [mantisses4, 'Vous avez additionné les nombres sans tenir compte des puissances de 10 : 10⁻²⁷ et 10⁻²⁶ ne sont pas égales.']],
     expl: <>{QM2.lignesMasse(e4).map(([, k, ma]) => `${k} × ${nb(ma / 1e-26, 3)} × 10⁻²⁶`).join(' + ')} = <b>{ecr(m4, -26)}{NB}kg</b>.</> });
@@ -9014,13 +9015,13 @@ function genPuissances2GT() {
     expl: <>{nb(a2, 2)} × 10{sup(p2)} g = {nb(a2, 2)} × 10{sup(p2)} × 10⁻³ kg = {nb(a2, 2)} × 10{sup(p2 - 3)} kg : la puissance de 10 est <b>10{sup(p2 - 3)}</b>, donc le nombre qui manque est <b>{p2 - 3}</b>.</> });
   // s3 : diviser deux nombres en écriture scientifique
   const [pp, qq] = tire([[-5, -26], [22, 23], [24, 23], [-4, -26], [-3, -26]]), a3 = tire([3.0, 6.0, 7.5, 9.0]), b3 = tire([2.0, 2.5, 3.0, 5.0]), r3 = a3 / b3;
-  const q3 = filtre({ id: 's2', type: 'num', q: <>Calculez <Frac haut={<>{nb(a3, 2)} × 10{sup(pp)}</>} bas={<>{nb(b3, 2)} × 10{sup(qq)}</>} />. Écrivez le nombre qui multiplie 10{sup(pp - qq)}.</>, unite: `× 10${sup(pp - qq)}`, vrai: r3, csMin: 2, tolRel: 0.01,
+  const q3 = filtre({ id: 's2', type: 'num', q: <>Calculez <Frac haut={<>{nb(a3, 2)} × 10{sup(pp)}</>} bas={<>{nb(b3, 2)} × 10{sup(qq)}</>} />. Écrivez le nombre qui multiplie 10{sup(pp - qq)}.</>, unite: `× 10${sup(pp - qq)}`, vrai: r3, csMin: 2,
     aide: 'On divise les nombres entre eux, et les puissances de 10 entre elles (on soustrait les nombres écrits en haut du 10).',
     pieges: [[a3 * b3, 'Vous avez multiplié : ici on divise.'], [b3 / a3, 'La division est à l’envers : le premier nombre est au numérateur.']],
     expl: <><Frac haut={<>{nb(a3, 2)}</>} bas={<>{nb(b3, 2)}</>} /> × <Frac haut={<>10{sup(pp)}</>} bas={<>10{sup(qq)}</>} /> = <b>{nb(r3, 3)} × 10{sup(pp - qq)}</b> (puissance de 10 : {pp} − ({qq}) = {pp - qq}).</> });
   // s4 : additionner avec deux puissances de 10 différentes
   const a4 = tire([3.34, 5.01, 6.68]), b4 = tire([2.66, 1.99, 2.33]), v4 = a4 / 10 + b4;
-  const q4 = filtre({ id: 's3', type: 'num', q: <>Une molécule contient des atomes dont les masses sont {nb(a4, 3)} × 10⁻²⁷{NB}kg et {nb(b4, 3)} × 10⁻²⁶{NB}kg. Calculez la somme des deux masses. Écrivez le nombre qui multiplie 10⁻²⁶{NB}kg.</>, unite: '× 10⁻²⁶ kg', vrai: v4, csMin: 2, tolRel: 0.01,
+  const q4 = filtre({ id: 's3', type: 'num', q: <>Une molécule contient des atomes dont les masses sont {nb(a4, 3)} × 10⁻²⁷{NB}kg et {nb(b4, 3)} × 10⁻²⁶{NB}kg. Calculez la somme des deux masses. Écrivez le nombre qui multiplie 10⁻²⁶{NB}kg.</>, unite: '× 10⁻²⁶ kg', vrai: v4, csMin: 2,
     aide: 'Pour additionner, il faut la même puissance de 10 : a × 10⁻²⁷ = frac(a|10) × 10⁻²⁶. Additionnez ensuite les nombres.',
     pieges: [[a4 + b4, 'Vous avez additionné les nombres sans tenir compte des puissances de 10 (10⁻²⁷ et 10⁻²⁶ sont différentes).'], [b4, 'Il manque la première masse : la somme comprend les deux termes.']],
     expl: <>{nb(a4, 3)} × 10⁻²⁷ = {nb(a4 / 10, 3)} × 10⁻²⁶ ; {nb(a4 / 10, 3)} + {nb(b4, 3)} = <b>{nb(v4, 3)}</b>, soit {nb(v4, 3)} × 10⁻²⁶ kg.</> });
@@ -9065,15 +9066,15 @@ function genReactifLimitant2GT() {
   const cEx = r.reactifs[iEx].coef, pr = r.produits[j];
   const contexte = <>On fait réagir <b>{nb(n[0], 2)}{NB}mol</b> {RL_DE[r.reactifs[0].id]} et <b>{nb(n[1], 2)}{NB}mol</b> {RL_DE[r.reactifs[1].id]}, selon l’équation {rlEquation(r)}. La transformation est totale.</>;
   const q1 = rlQcmLimitant(t, 'rl0', <>{contexte} Quel est le réactif limitant ?</>);
-  const q2 = { id: 'rl1', type: 'num', q: <>Même mélange : {nb(n[0], 2)}{NB}mol {RL_DE[r.reactifs[0].id]} et {nb(n[1], 2)}{NB}mol {RL_DE[r.reactifs[1].id]}. Pour chaque réactif, divisez la quantité de matière par son coefficient. Quel est le <b>nombre de recettes réalisées</b> par la transformation (le plus petit des deux résultats) ?</>, unite: 'recettes', vrai: b.rmin, csMin: 2, tolRel: 0.01,
+  const q2 = { id: 'rl1', type: 'num', q: <>Même mélange : {nb(n[0], 2)}{NB}mol {RL_DE[r.reactifs[0].id]} et {nb(n[1], 2)}{NB}mol {RL_DE[r.reactifs[1].id]}. Pour chaque réactif, divisez la quantité de matière par son coefficient. Quel est le <b>nombre de recettes réalisées</b> par la transformation (le plus petit des deux résultats) ?</>, unite: 'recettes', vrai: b.rmin, csMin: 2,
     aide: `Divisez chaque quantité de matière par son coefficient dans l’équation ${RL.equationTexte(r)} : le plus petit résultat est le nombre de recettes réalisées.`,
     pieges: rlPieges(b.rmin, [[b.rec[iEx], 'C’est le nombre de recettes permises par le réactif en excès : le réactif limitant en permet moins, et c’est lui qui décide.'], [n[iLim], 'Vous avez gardé la quantité de matière du limitant sans la diviser par son coefficient.'], [n[iEx], 'C’est la quantité de matière de l’autre réactif : il faut diviser chaque quantité par son coefficient et garder le plus petit résultat.']]),
     expl: <>{r.reactifs.map((e, i) => <span key={i}><Frac haut={<>{nb(n[i], 2)}</>} bas={<>{e.coef}</>} /> = {nb(b.rec[i], 2)}{i === 0 ? ' ; ' : '. '}</span>)}Le plus petit est <b>{nb(b.rmin, 2)}{NB}recette{b.rmin > 1 ? 's' : ''}</b>.</> };
-  const q3 = { id: 'rl2', type: 'num', q: <>Même mélange, avec {nb(b.rmin, 2)} recette{b.rmin > 1 ? 's' : ''} réalisée{b.rmin > 1 ? 's' : ''}. Quelle quantité de matière {RL_DE[r.reactifs[iEx].id]} (réactif en excès) reste-t-il à la fin, en <b>mol</b> ?</>, unite: 'mol', vrai: b.restes[iEx], csMin: 2, tolRel: 0.01,
+  const q3 = { id: 'rl2', type: 'num', q: <>Même mélange, avec {nb(b.rmin, 2)} recette{b.rmin > 1 ? 's' : ''} réalisée{b.rmin > 1 ? 's' : ''}. Quelle quantité de matière {RL_DE[r.reactifs[iEx].id]} (réactif en excès) reste-t-il à la fin, en <b>mol</b> ?</>, unite: 'mol', vrai: b.restes[iEx], csMin: 2,
     aide: `Le réactif en excès perd (coefficient × nombre de recettes). Calculez ce qui est consommé, puis retirez-le de la quantité de départ.`,
     pieges: rlPieges(b.restes[iEx], [[n[iEx], 'C’est la quantité de départ : une partie du réactif a été consommée.'], [n[iEx] - b.rmin, cEx > 1 ? 'Vous avez retiré le nombre de recettes sans le multiplier par le coefficient : il faut retirer (coefficient × nombre de recettes).' : 'Vérifiez la soustraction : quantité de départ − coefficient × nombre de recettes.'], [cEx * b.rmin, 'C’est la quantité consommée, pas celle qui reste : il faut la retirer de la quantité de départ.'], [b.rmin, 'C’est le nombre de recettes : il faut le multiplier par le coefficient, puis le retirer de la quantité de départ.']]),
     expl: <>Consommé : {cEx}{NB}×{NB}{nb(b.rmin, 2)} = {nb(cEx * b.rmin, 2)}{NB}mol. Reste : {nb(n[iEx], 2)} − {nb(cEx * b.rmin, 2)} = <b>{avecU(b.restes[iEx], 'mol', 2)}</b>.</> };
-  const q4 = { id: 'rl3', type: 'num', q: <>Même transformation ({nb(b.rmin, 2)} recette{b.rmin > 1 ? 's' : ''}). Quelle quantité de matière {RL_DE[pr.id]} se forme-t-il ? Réponse en <b>mol</b>.</>, unite: 'mol', vrai: b.produits[j], csMin: 2, tolRel: 0.01,
+  const q4 = { id: 'rl3', type: 'num', q: <>Même transformation ({nb(b.rmin, 2)} recette{b.rmin > 1 ? 's' : ''}). Quelle quantité de matière {RL_DE[pr.id]} se forme-t-il ? Réponse en <b>mol</b>.</>, unite: 'mol', vrai: b.produits[j], csMin: 2,
     aide: `La quantité de produit formée vaut (coefficient du produit dans l’équation) × (nombre de recettes réalisées).`,
     pieges: rlPieges(b.produits[j], [[b.rmin, pr.coef > 1 ? 'C’est le nombre de recettes : il faut le multiplier par le coefficient du produit.' : 'Vérifiez le coefficient du produit dans l’équation.'], [n[iLim], 'C’est la quantité de matière du réactif limitant au départ : on cherche la quantité de produit formée.'], [b.restes[iEx], 'C’est la quantité de réactif en excès qui reste, pas la quantité de produit formée.']]),
     expl: <>{pr.coef}{NB}×{NB}{nb(b.rmin, 2)} = <b>{avecU(b.produits[j], 'mol', 2)}</b> {RL_DE[pr.id]}.</> };
@@ -9088,7 +9089,7 @@ function genMasseReactifLimitant2GT() {
   const t = rlTirage(true), { r, n, b, iLim, iEx } = t, M = RL_M[r.id], m = Number((n[0] * M).toPrecision(3)), cEx = r.reactifs[iEx].coef;
   const nomA = r.reactifs[0], nomB = r.reactifs[1];
   const donnees = <>On fait réagir <b>{fm(m)}{NB}g</b> {RL_DE[nomA.id]} (masse molaire : <b>M{NB}={NB}{M}{NB}g·mol⁻¹</b>) et <b>{nb(n[1], 2)}{NB}mol</b> {RL_DE[nomB.id]}, selon l’équation {rlEquation(r)}. La transformation est totale.</>;
-  const q1 = { id: 'rm0', type: 'num', q: <>{donnees} Calculez la quantité de matière {RL_DE[nomA.id]} au départ (n = <Frac haut={<>m</>} bas={<>M</>} />), en <b>mol</b>.</>, unite: 'mol', vrai: n[0], csMin: 2, tolRel: 0.01,
+  const q1 = { id: 'rm0', type: 'num', q: <>{donnees} Calculez la quantité de matière {RL_DE[nomA.id]} au départ (n = <Frac haut={<>m</>} bas={<>M</>} />), en <b>mol</b>.</>, unite: 'mol', vrai: n[0], csMin: 2,
     aide: 'La quantité de matière est la masse divisée par la masse molaire : n = frac(m|M) (m en g, M en g/mol).',
     pieges: rlPieges(n[0], [[m * M, 'Vous avez multiplié la masse par la masse molaire : il faut la diviser (n = frac(m|M)).'], [M / m, 'Vous avez divisé la masse molaire par la masse : c’est n = frac(m|M).'], [m, 'C’est la masse en grammes : il faut la diviser par la masse molaire pour obtenir une quantité de matière.']]),
     expl: <>n = <Frac haut={<>{fm(m)}{NB}g</>} bas={<>{M}{NB}g·mol⁻¹</>} /> = <b>{avecU(n[0], 'mol', 2)}</b>.</> };
@@ -9097,7 +9098,7 @@ function genMasseReactifLimitant2GT() {
   const q2 = { id: 'rm1', type: 'qcm', q: <>La quantité de matière {RL_DE[nomA.id]} est donc {nb(n[0], 2)}{NB}mol ; il y a aussi {nb(n[1], 2)}{NB}mol {RL_DE[nomB.id]}. Quel est le réactif limitant ?</>, options: o2, bonne: o2.indexOf(opts.bonne),
     aide: 'Pour chaque réactif, divisez la quantité de matière par son coefficient dans l’équation : le plus petit résultat désigne le réactif limitant.',
     expl: <>{r.reactifs.map((e, i) => <span key={i}>{RL_NOMS[e.id]} : <Frac haut={<>{nb(n[i], 2)}</>} bas={<>{e.coef}</>} /> = {nb(b.rec[i], 2)}{i === 0 ? ' ; ' : '. '}</span>)}Le plus petit est {nb(b.rmin, 2)} : {RL_NOMS[r.reactifs[iLim].id]} est limitant.</> };
-  const q3 = { id: 'rm2', type: 'num', q: <>{nb(b.rmin, 2)} recette{b.rmin > 1 ? 's' : ''} sont réalisées. Quelle quantité de matière {RL_DE[r.reactifs[iEx].id]} (réactif en excès) reste-t-il à la fin, en <b>mol</b> ?</>, unite: 'mol', vrai: b.restes[iEx], csMin: 2, tolRel: 0.01,
+  const q3 = { id: 'rm2', type: 'num', q: <>{nb(b.rmin, 2)} recette{b.rmin > 1 ? 's' : ''} sont réalisées. Quelle quantité de matière {RL_DE[r.reactifs[iEx].id]} (réactif en excès) reste-t-il à la fin, en <b>mol</b> ?</>, unite: 'mol', vrai: b.restes[iEx], csMin: 2,
     aide: 'Quantité restante = quantité de départ − coefficient × nombre de recettes.',
     pieges: rlPieges(b.restes[iEx], [[n[iEx], 'C’est la quantité de départ : une partie du réactif a été consommée.'], [n[iEx] - b.rmin, cEx > 1 ? 'Il faut retirer (coefficient × nombre de recettes), pas seulement le nombre de recettes.' : 'Vérifiez la soustraction.'], [cEx * b.rmin, 'C’est la quantité consommée, pas celle qui reste.']]),
     expl: <>{nb(n[iEx], 2)} − {cEx}{NB}×{NB}{nb(b.rmin, 2)} = <b>{avecU(b.restes[iEx], 'mol', 2)}</b>.</> };
@@ -9195,7 +9196,7 @@ function genMesureVar2GT() {
     expl: <><Frac haut={<>{mvFr(T3, 1)}</>} bas={<>{N3}</>} /> = <b>{nb(un3, 3)}{NB}s</b>. Chronométrer plusieurs intervalles d’un coup partage le décalage dû à la main entre tous les intervalles.</> });
   // q4 : rapport de deux écarts-types
   const S4 = tire(MV_SITS), pet = tire(S4.petit), gro = Number((pet * tire(S4.gros)).toPrecision(2)), r4 = gro / pet;
-  const q4 = filtre({ id: 'k3', type: 'num', q: <>Pour mesurer les {S4.mes}, deux méthodes sont comparées sur une série de 20 mesures chacune : {S4.noms[0]} (écart-type <b>{mvSig(gro)}{NB}{S4.u}</b>) et {S4.noms[1]} (écart-type <b>{mvSig(pet)}{NB}{S4.u}</b>). Combien de fois la première série est-elle plus dispersée que la seconde ? (rapport des écarts-types)</>, unite: 'fois', vrai: r4, csMin: 2, tolRel: 0.01,
+  const q4 = filtre({ id: 'k3', type: 'num', q: <>Pour mesurer les {S4.mes}, deux méthodes sont comparées sur une série de 20 mesures chacune : {S4.noms[0]} (écart-type <b>{mvSig(gro)}{NB}{S4.u}</b>) et {S4.noms[1]} (écart-type <b>{mvSig(pet)}{NB}{S4.u}</b>). Combien de fois la première série est-elle plus dispersée que la seconde ? (rapport des écarts-types)</>, unite: 'fois', vrai: r4, csMin: 2,
     aide: 'Pour savoir combien de fois une grandeur est plus grande qu’une autre, on divise la plus grande par la plus petite.',
     pieges: [[1 / r4, 'La division est à l’envers : on divise le plus grand écart-type par le plus petit.'], [gro - pet, 'Vous avez fait une différence. On cherche « combien de fois » : il faut diviser.']],
     expl: <><Frac haut={<>{mvSig(gro)}</>} bas={<>{mvSig(pet)}</>} /> = <b>{nb(r4, 3)}</b> : la première série est environ {nb(r4, 2)} fois plus dispersée.</> });
@@ -9270,6 +9271,121 @@ function genMesureInc2GT() {
   return { intro: 'Des élèves répètent une mesure (pesée d’une pièce, durée d’une chute, concentration, longueur) et doivent annoncer un résultat honnête. Tu calcules la moyenne et l’incertitude-type u = frac(s|sqrt(n)), tu arrondis u et la valeur, tu prévois le nombre de mesures nécessaires et tu compares le résultat à une valeur de référence. Valeurs simulées (fictives).', questions: [q1, q2, q3, q4, q5, q6],
     retenir: ['u = frac(s|sqrt(n)) : pour diviser u par 2, il faut 4 fois plus de mesures (par k : k × k fois plus).', 'Résultat : (valeur ± u) unité ; u sur 1 chiffre significatif, arrondie vers le haut (2 si le premier est 1) ; la valeur s’arrête à la même décimale.', 'Compatible : la référence est dans la zone de m − u à m + u ; nettement en dehors : pas compatible. u ne détecte pas un instrument décalé.'] };
 }
+
+// ──────────────────────── Remédiation « Transport des fluides » (TSTL) : isoler, convertir, enchaîner ────────────────────────
+// Progression : isoler en une étape → en deux étapes (statique, Bernoulli) → avec conversions → problème complet.
+// Chaque valeur affichée est celle qui sert au calcul de la réponse attendue ; les pièges correspondent à une erreur d'élève nommée.
+const qcmExpr = (id, q, bonne, faux, aide, expl) => {
+  const opts = melange([bonne, ...faux]);
+  return { id, type: 'qcm', q, options: opts, bonne: opts.indexOf(bonne), aide, expl };
+};
+const SI3 = x => Number(x.toPrecision(3));
+
+// Un tirage n'est gardé que si chaque piège (erreur d'élève nommée) donne une valeur nettement différente de la bonne réponse et des autres pièges
+const sansAmbiguite = gen => () => {
+  let e;
+  for (let k = 0; k < 80; k++) {
+    e = gen();
+    if (e.questions.every(q => q.type !== 'num' || (q.pieges || []).every(([v], i, t) => Math.abs(v - q.vrai) > 0.03 * Math.abs(q.vrai) && t.every(([w], j) => j === i || Math.abs(v - w) > 0.03 * Math.abs(v))))) break;
+  }
+  return e;
+};
+
+// 1. Isoler en une étape
+const genFluIso1 = () => tire([
+  () => { const v = alea(0.5, 3, 2), S = alea(1.5, 9, 2) * 1e-3, Qv = SI3(v * S), vrai = Qv / S;
+    return { formulaire: ['Q_V = v·S'], figure: <Visuel schema={{ type: 'conduite' }} />,
+      intro: <>Dans une conduite, le débit volumique est lié à la vitesse d’écoulement v et à la section S : <b>Q<sub>V</sub> = v·S</b>. On connaît le débit et la section ; on cherche la vitesse.</>,
+      questions: [
+        qcmExpr('i0', <>Quelle est l’expression de <b>v</b> ?</>, 'v = frac(Q_V|S)', ['v = Q_V·S', 'v = frac(S|Q_V)'], 'Pour isoler v, divisez les deux membres par ce qui multiplie v.', <>On divise les deux membres par S : <b>v = {avecIndices('frac(Q_V|S)')}</b>.</>),
+        { id: 'i1', type: 'num', q: <>Calculez v pour Q<sub>V</sub> = <b>{nb(Qv)}{NB}m³·s⁻¹</b> et S = <b>{nb(S)}{NB}m²</b>.</>, unite: 'm·s⁻¹', vrai, csMin: 3,
+          pieges: [[Qv * S, 'Vous avez multiplié Q_V par S : pour trouver v, il faut diviser Q_V par S.'], [S / Qv, 'Vous avez divisé S par Q_V : l’expression est inversée.']],
+          aide: 'Les deux données sont déjà en unités SI : appliquez l’expression trouvée.', expl: <>v = <Frac haut={nb(Qv)} bas={nb(S)} /> = <b>{avecU(vrai, 'm·s⁻¹')}</b>.</> },
+      ] }; },
+  () => { const Qv = alea(1, 9, 2) * 1e-4, rho = tire([1000, 1030, 850, 1260]), Qm = SI3(rho * Qv), vrai = Qm / Qv;
+    return { formulaire: ['Q_m = ρ·Q_V'], figure: <Visuel schema={{ type: 'conduite' }} />,
+      intro: <>Le débit massique est lié au débit volumique et à la masse volumique : <b>Q<sub>m</sub> = ρ·Q<sub>V</sub></b>. On mesure les deux débits d’un liquide ; on cherche sa masse volumique.</>,
+      questions: [
+        qcmExpr('i0', <>Quelle est l’expression de <b>ρ</b> ?</>, 'ρ = frac(Q_m|Q_V)', ['ρ = Q_m·Q_V', 'ρ = frac(Q_V|Q_m)'], 'Pour isoler ρ, divisez les deux membres par ce qui multiplie ρ.', <>On divise les deux membres par Q<sub>V</sub> : <b>ρ = {avecIndices('frac(Q_m|Q_V)')}</b>.</>),
+        { id: 'i1', type: 'num', q: <>Calculez ρ pour Q<sub>m</sub> = <b>{nb(Qm)}{NB}kg·s⁻¹</b> et Q<sub>V</sub> = <b>{nb(Qv)}{NB}m³·s⁻¹</b>.</>, unite: 'kg·m⁻³', vrai, csMin: 3,
+          pieges: [[Qm * Qv, 'Vous avez multiplié les deux débits : pour trouver ρ, il faut diviser Q_m par Q_V.'], [Qv / Qm, 'Vous avez divisé Q_V par Q_m : l’expression est inversée.']],
+          aide: 'Les deux débits sont déjà en unités SI : appliquez l’expression trouvée.', expl: <>ρ = <Frac haut={nb(Qm)} bas={nb(Qv)} /> = <b>{avecU(vrai, 'kg·m⁻³')}</b>.</> },
+      ] }; },
+])();
+
+// 2. Isoler en deux étapes : statique des fluides
+const genFluIso2Statique = () => { const rho = tire([1000, 1030, 850, 1260]), g = 9.81, p0 = 101300, h = alea(0.6, 9, 2), p = Number((p0 + rho * g * h).toPrecision(4)), vrai = (p - p0) / (rho * g);
+  return { formulaire: ['p = p_0 + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
+    intro: <>Dans un liquide au repos, la pression à la profondeur h est <b>p = p<sub>0</sub> + ρ·g·h</b> (p<sub>0</sub> : pression à la surface). Un capteur au fond d’une cuve ouverte mesure p ; on cherche la hauteur de liquide.</>,
+    questions: [
+      qcmExpr('s0', <>Quelle est l’expression de <b>h</b> ?</>, 'h = frac(p − p_0|ρ·g)', ['h = frac(p + p_0|ρ·g)', 'h = p − frac(p_0|ρ·g)', 'h = frac(p|ρ·g)'], 'Deux étapes : d’abord isoler le terme qui contient h (soustraire p₀ aux deux membres), ensuite diviser.', <>On retire p<sub>0</sub> aux deux membres : p − p<sub>0</sub> = ρ·g·h ; puis on divise par ρ·g : <b>h = {avecIndices('frac(p − p_0|ρ·g)')}</b>.</>),
+      { id: 's1', type: 'num', q: <>Calculez h pour p = <b>{nb(p, 4)}{NB}Pa</b>, p<sub>0</sub> = <b>{nb(p0)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b> et g = 9,81{NB}N·kg⁻¹.</>, unite: 'm', vrai, csMin: 3,
+        pieges: [[p / (rho * g), 'Vous avez oublié de retrancher p₀ : la pression à la surface est déjà comprise dans p.'], [(p + p0) / (rho * g), 'Vous avez ajouté p₀ au lieu de le retrancher.'], [(p - p0) / rho, 'Vous avez oublié de diviser aussi par g.']],
+        aide: 'Calculez d’abord p − p₀ (en Pa), puis divisez le résultat par ρ·g.', expl: <>h = <Frac haut={`${nb(p, 4)} − ${nb(p0)}`} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(vrai, 'm')}</b>.</> },
+    ] }; };
+
+// 3. Isoler en deux étapes : Bernoulli (conduite horizontale, fluide parfait)
+const genFluIso3Bernoulli = () => { const rho = tire([1000, 1030, 850]), v1 = alea(0.4, 1.5, 2), v2 = alea(2, 4.5, 2), p1 = alea(1.5, 3, 3) * 1e5,
+    w1 = alea(0.5, 1.5, 2), w2 = alea(2.2, 4.5, 2), q1 = alea(1.8, 3, 3) * 1e5, q2 = Number((q1 + 0.5 * rho * (w1 * w1 - w2 * w2)).toPrecision(4)),
+    vrai1 = p1 + 0.5 * rho * (v1 * v1 - v2 * v2), vrai2 = Math.sqrt(w1 * w1 + 2 * (q1 - q2) / rho);
+  return { formulaire: ['p_1 + frac(1|2)·ρ·v_1² = p_2 + frac(1|2)·ρ·v_2²'], figure: <Visuel schema={{ type: 'venturi', rapport: 0.5 }} />,
+    intro: <>Dans une conduite horizontale, un fluide parfait incompressible obéit au théorème de Bernoulli : <b>p<sub>1</sub> + ½·ρ·v<sub>1</sub>² = p<sub>2</sub> + ½·ρ·v<sub>2</sub>²</b>. Hypothèses : écoulement permanent, sans frottement, fluide incompressible.</>,
+    questions: [
+      { id: 'b0', type: 'num', q: <>Eau de masse volumique ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>. En 1 : p<sub>1</sub> = <b>{nb(p1)}{NB}Pa</b>, v<sub>1</sub> = <b>{nb(v1)}{NB}m·s⁻¹</b>. En 2 : v<sub>2</sub> = <b>{nb(v2)}{NB}m·s⁻¹</b>. Calculez p<sub>2</sub>.</>, unite: 'Pa', vrai: vrai1, csMin: 3,
+        pieges: [[p1 + rho * (v1 * v1 - v2 * v2), 'Vous avez oublié le facteur ½ devant ρ·v².'], [p1 + 0.5 * rho * (v1 - v2), 'Vous avez oublié d’élever les vitesses au carré.'], [p1 + 0.5 * rho * (v2 * v2 - v1 * v1), 'Signe inversé : p₂ s’obtient en retranchant le terme de v₂ et en ajoutant celui de v₁.']],
+        aide: 'Isolez p₂ : passez ½·ρ·v₂² de l’autre côté, puis calculez les deux termes cinétiques.', expl: <>p<sub>2</sub> = p<sub>1</sub> + ½·ρ·(v<sub>1</sub>² − v<sub>2</sub>²) = {nb(p1)} + 0,5 × {nb(rho)} × ({nb(v1)}² − {nb(v2)}²) = <b>{avecU(vrai1, 'Pa')}</b>.</> },
+      { id: 'b1', type: 'num', q: <>Autre conduite, même eau (ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>) : q<sub>1</sub> = <b>{nb(q1)}{NB}Pa</b>, q<sub>2</sub> = <b>{nb(q2, 4)}{NB}Pa</b>, w<sub>1</sub> = <b>{nb(w1)}{NB}m·s⁻¹</b>. Calculez la vitesse w<sub>2</sub> en 2.</>, unite: 'm·s⁻¹', vrai: vrai2, csMin: 3,
+        pieges: [[vrai2 * vrai2, 'Vous avez donné w₂² : n’oubliez pas la racine carrée à la fin.'], [Math.sqrt(w1 * w1 + (q1 - q2) / rho), 'Vous avez oublié le facteur 2 en isolant w₂² (le ½ passe de l’autre côté).']],
+        aide: 'Isolez d’abord w₂², puis prenez la racine carrée : w₂² = w₁² + 2·(q₁ − q₂)/ρ.', expl: <>w<sub>2</sub> = {avecIndices('sqrt(w_1² + frac(2·(q_1 − q_2)|ρ))')} = <b>{avecU(vrai2, 'm·s⁻¹')}</b>.</> },
+    ] }; };
+
+// 4. Conversions : section d'une conduite, débit en L/min
+const genFluConv = () => { const d = tire([25, 32, 40, 50, 63, 80]), Ql = tire([12, 18, 30, 45, 60, 90, 150, 240]),
+    r = d * 1e-3 / 2, S = Math.PI * r * r, Qv = Ql * 1e-3 / 60;
+  return { formulaire: ['S = π·r²', 'r = frac(d|2)'], figure: <Visuel schema={{ type: 'conduite' }} />,
+    intro: <>Une conduite cylindrique a un diamètre intérieur <b>d = {d}{NB}mm</b> et débite <b>{Ql}{NB}L·min⁻¹</b>. Avant tout calcul de vitesse, on met les données en unités SI.</>,
+    questions: [
+      { id: 'c0', type: 'num', q: <>Rayon r de la conduite, en m.</>, unite: 'm', vrai: r, csMin: 2,
+        pieges: [[d * 1e-3, 'Vous avez converti le diamètre en mètres mais pas divisé par 2 : r = d/2.'], [d / 2, 'Pensez à convertir en mètres : 1 mm = 10⁻³ m.']],
+        aide: 'Deux gestes : r = d/2, puis mm → m.', expl: <>r = <Frac haut={`${d} mm`} bas="2" /> = {nb(d / 2, 3)} mm = <b>{avecU(r, 'm')}</b>.</> },
+      { id: 'c1', type: 'num', q: <>Section S de la conduite, en m².</>, unite: 'm²', vrai: S, csMin: 3,
+        pieges: [[Math.PI * d * d * 1e-6, 'Vous avez utilisé le diamètre d à la place du rayon r dans π·r².'], [Math.PI * Math.pow(d / 2, 2), 'Vous avez calculé en mm² : 1 mm² = 10⁻⁶ m² (et non 10⁻³).'], [Math.PI * r * r * 1e3, 'Facteur 10³ : 1 mm² = 10⁻⁶ m², pas 10⁻³ m².']],
+        aide: 'Reprenez le rayon en mètres, puis élevez-le au carré avant de multiplier par π.', expl: <>S = π × ({nb(r)} m)² = <b>{avecU(S, 'm²')}</b>. Si l’on calcule en mm², 1 mm² = 10⁻⁶ m².</> },
+      { id: 'c2', type: 'num', q: <>Débit volumique Q<sub>V</sub>, en m³·s⁻¹.</>, unite: 'm³·s⁻¹', vrai: Qv, csMin: 3,
+        pieges: [[Ql * 1e-3, 'Vous avez converti les litres en m³ mais pas les minutes en secondes (÷ 60).'], [Ql / 60, 'Vous avez converti les minutes en secondes mais pas les litres en m³ (1 L = 10⁻³ m³).']],
+        aide: '1 L = 10⁻³ m³ et 1 min = 60 s : deux conversions à enchaîner.', expl: <><Ch nom="Q_V" facteurs={[{ num: [nombre(Ql, 'L', 3)], den: [{ u: 'min' }] }, facteurK('L', 'm³', 1e-3, 'num'), facteurK('min', 's', 60, 'den')]} /></> },
+    ] }; };
+
+// 5. Statique avec conversion : pression en bar
+const genFluStatConv = () => { const rho = tire([1000, 1030, 850, 1260]), g = 9.81, h = alea(2, 15, 2), pBar = Number((1.013 + rho * g * h / 1e5).toPrecision(3)), p0 = 1.013,
+    dP = (pBar - p0) * 1e5, vrai = dP / (rho * g);
+  return { formulaire: ['p = p_0 + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
+    intro: <>Un manomètre placé au fond d’un réservoir ouvert indique une pression absolue <b>p = {nb(pBar)}{NB}bar</b>. La pression à la surface est la pression atmosphérique <b>p<sub>0</sub> = 1,013{NB}bar</b>. Le liquide a pour masse volumique <b>ρ = {nb(rho)}{NB}kg·m⁻³</b> (g = 9,81{NB}N·kg⁻¹). On cherche la hauteur de liquide.</>,
+    questions: [
+      { id: 'k0', type: 'num', q: <>Différence p − p<sub>0</sub>, en Pa.</>, unite: 'Pa', vrai: dP, csMin: 3,
+        pieges: [[pBar - p0, 'Vous avez gardé le résultat en bar : 1 bar = 10⁵ Pa.'], [(pBar - p0) * 1e3, 'Vous avez utilisé 1 bar = 10³ Pa : 1 bar = 10⁵ Pa.'], [(pBar + p0) * 1e5, 'Vous avez ajouté p₀ au lieu de le retrancher.']],
+        aide: 'Soustrayez les deux pressions dans la même unité, puis convertissez : 1 bar = 10⁵ Pa.', expl: <>p − p<sub>0</sub> = ({nb(pBar)} − 1,013) bar = {nb(pBar - p0, 3)} bar = <b>{avecU(dP, 'Pa', 3)}</b>.</> },
+      { id: 'k1', type: 'num', q: <>Hauteur h de liquide, en m.</>, unite: 'm', vrai, csMin: 2,
+        pieges: [[(pBar - p0) / (rho * g), 'Vous avez utilisé une pression en bar : la relation demande des pascals.']],
+        aide: 'Isolez h : h = (p − p₀)/(ρ·g), avec p − p₀ en Pa.', expl: <>h = <Frac haut={nb(dP, 3)} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(vrai, 'm', 3)}</b>.</> },
+    ] }; };
+
+// 6. Problème complet : vitesse à partir du débit et du diamètre, puis conservation du débit
+const genFluComplet = () => { const [d1, d2] = tire([[40, 32], [40, 25], [50, 40], [50, 32], [63, 50], [63, 40], [80, 63], [80, 50]]), v1 = alea(0.6, 1.5, 2), S1 = Math.PI * Math.pow(d1 * 1e-3 / 2, 2),
+    Ql = Number((v1 * S1 * 6e4).toPrecision(3)), Qv = Ql * 1e-3 / 60, S2 = Math.PI * Math.pow(d2 * 1e-3 / 2, 2), vA = Qv / S1, vB = Qv / S2;
+  return { formulaire: ['Q_V = v·S', 'S = π·r²'], figure: <Visuel schema={{ type: 'venturi', rapport: d2 / d1, simple: true }} />,
+    intro: <>Une pompe refoule de l’eau avec un débit de <b>{nb(Ql)}{NB}L·min⁻¹</b> dans une conduite de diamètre intérieur <b>d<sub>1</sub> = {d1}{NB}mm</b>. Plus loin, la conduite se rétrécit à un diamètre <b>d<sub>2</sub> = {d2}{NB}mm</b>. L’écoulement est permanent et l’eau est incompressible : le débit se conserve.</>,
+    questions: [
+      { id: 'p0', type: 'num', q: <>Section S<sub>1</sub> de la grande conduite, en m².</>, unite: 'm²', vrai: S1, csMin: 3,
+        pieges: [[Math.PI * d1 * d1 * 1e-6, 'Vous avez utilisé le diamètre à la place du rayon : r = d/2.'], [Math.PI * Math.pow(d1 / 2, 2), 'Calcul fait en mm² : 1 mm² = 10⁻⁶ m².']],
+        aide: 'r = d/2 en mètres, puis S = π·r².', expl: <>S<sub>1</sub> = π × ({nb(d1 * 5e-4, 3)} m)² = <b>{avecU(S1, 'm²')}</b>.</> },
+      { id: 'p1', type: 'num', q: <>Vitesse v<sub>1</sub> de l’eau dans la grande conduite, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vA, csMin: 3,
+        pieges: [[Ql * 1e-3 / S1, 'Vous n’avez pas converti les minutes en secondes : le débit doit être en m³·s⁻¹.'], [Ql / 60 / S1, 'Vous n’avez pas converti les litres en m³ : 1 L = 10⁻³ m³.'], [vA / 4, 'Section calculée avec d à la place de r : elle est 4 fois trop grande.']],
+        aide: 'Passez Q_V en m³·s⁻¹ (1 L = 10⁻³ m³ ; 1 min = 60 s), puis divisez par S₁.', expl: <>Q<sub>V</sub> = {nb(Ql)} × 10⁻³ / 60 = {nb(Qv)} m³·s⁻¹ ; v<sub>1</sub> = <Frac haut={nb(Qv)} bas={nb(S1)} /> = <b>{avecU(vA, 'm·s⁻¹')}</b>.</> },
+      { id: 'p2', type: 'num', q: <>Vitesse v<sub>2</sub> dans la partie rétrécie (d<sub>2</sub> = {d2}{NB}mm), en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vB, csMin: 3,
+        pieges: [[vA * d1 / d2, 'Les sections sont proportionnelles au carré des diamètres : le rapport d₁/d₂ doit être élevé au carré.'], [vA * d2 / d1, 'Rapport inversé : l’eau accélère dans la partie étroite.']],
+        aide: 'Le débit se conserve : v₁·S₁ = v₂·S₂. Calculez S₂ comme S₁, ou comparez les sections par le carré des diamètres.', expl: <>v<sub>2</sub> = <Frac haut={nb(Qv)} bas={nb(S2)} /> = <b>{avecU(vB, 'm·s⁻¹')}</b> (v<sub>1</sub>·S<sub>1</sub> = v<sub>2</sub>·S<sub>2</sub>).</> },
+    ] }; };
 
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
@@ -9612,6 +9728,12 @@ const FAMILLES_BRUTES = [
   // Conversions cachées dans un calcul : une famille par situation, chacune rattachée à un chapitre (REA9 reste le débit et la vitesse)
   { id: 'mixte', groupe: 'Unités', theme: 'cache', domaine: 'Transport des fluides', titre: 'Débit massique et vitesse dans une conduite : conversions cachées', gen: () => { const e = genMixte(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'cache-statique', groupe: 'Unités', theme: 'cache', domaine: 'Transport des fluides', titre: 'Pression dans un liquide au repos : PB = PA + ρ·g·(zA − zB), conversions cachées', gen: () => { const e = genCacheStatique(); return { ...e, retenir: RETENIR_MIXTE }; } },
+  { id: 'flu-iso1', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 1 : isoler en une étape (Qv = v·S ; Qm = ρ·Qv)', gen: sansAmbiguite(genFluIso1) },
+  { id: 'flu-iso2', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 2 : isoler en deux étapes dans p = p₀ + ρ·g·h (statique)', gen: sansAmbiguite(genFluIso2Statique) },
+  { id: 'flu-iso3', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 2 : isoler en deux étapes dans la relation de Bernoulli', gen: sansAmbiguite(genFluIso3Bernoulli) },
+  { id: 'flu-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : conversions (d en mm, S en m², Qv en L/min)', gen: sansAmbiguite(genFluConv) },
+  { id: 'flu-stat-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : hauteur de liquide à partir d’une pression en bar', gen: sansAmbiguite(genFluStatConv) },
+  { id: 'flu-complet', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : problème complet (vitesse à partir de Qv en L/min et d en mm)', gen: sansAmbiguite(genFluComplet) },
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
