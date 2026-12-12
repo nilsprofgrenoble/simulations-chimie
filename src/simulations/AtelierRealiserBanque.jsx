@@ -9526,36 +9526,36 @@ const genGuide = d => () => {
     for (const f of facteurs) val[f.s] = f.fixe !== undefined ? f.fixe : alea(f.min, f.max, 2);
     const t = d.terms.map(tm => tm.reduce((p, f) => p * val[f.s], 1)); val._T1 = t[0]; val._T2 = t[1];
     val._Y = Number((t[0] + d.sign * t[1]).toPrecision(3));
-    if (val._Y > 0 && t[0] > 0 && t[1] > 0) break;
+    if (val._Y > 0 && t[0] > 0 && t[1] > 0 && (d.sign === 1 ? val._Y > t[0] * 1.02 && val._Y > t[1] * 1.02 : t[0] > val._Y * 1.02)) break;
   }
-  const cible = tire(mod);
+  const cible = tire(d.cibles ? mod.filter(f => d.cibles.includes(f.s)) : mod);
   const iT = d.terms.findIndex(tm => tm.includes(cible)), autre = 1 - iT, s = d.sign;
   const autres = d.terms[iT].filter(f => f !== cible), D = autres.reduce((p, f) => p * val[f.s], 1), Ds = autres.map(f => f.s).join('·');
   const Ts = i => d.terms[i].map(f => f.s).join('·'), Tv = i => (i === 0 ? val._T1 : val._T2), Y = d.y.s, U = d.y.u;
   const tCible = iT === 0 ? (s === 1 ? val._Y - val._T2 : val._Y + val._T2) : (s === 1 ? val._Y - val._T1 : val._T1 - val._Y);
   const tAutre = Tv(autre), nCible = Ts(iT), nAutre = Ts(autre);
-  const fx = f => `${f.s} = ${nb(val[f.s])}${NB}${f.u}`;
+  const fx = f => `${f.s} = ${nb(val[f.s])}${f.u ? NB + f.u : ''}`;
   const etapes = [];
   const produitAutre = d.terms[autre].length > 1;
   // Temps « produit » : calculer le terme voisin quand c'est un produit
   if (produitAutre) {
     const fs = d.terms[autre], vals = fs.map(f => val[f.s]);
-    etapes.push({ type: 'num', q: <>Premier temps. {fs.map(fx).join(' ; ')}. Calculez <b>{avecIndices(nAutre)}</b>, en {U}.</>, unite: U, vrai: tAutre, csMin: 3,
+    etapes.push({ type: 'num', q: <>Premier temps. {fs.map(fx).join(' ; ')}. Calculez <b>{avecIndices(nAutre)}</b>{U ? <>, en {U}</> : null}.</>, unite: U, vrai: tAutre, csMin: 3,
       pieges: [[vals.reduce((p, v) => p + v, 0), 'Vous avez additionné les facteurs : ' + nAutre + ' est un produit.'], [vals.slice(1).reduce((p, v) => p * v, 1), 'Vous avez oublié un des facteurs du produit.']],
-      aide: `Multipliez ${fs.map(f => f.s).join(' × ')}.`, expl: <>{avecIndices(nAutre)} = {fs.map(f => nb(val[f.s])).join(' × ')} = <b>{avecU(tAutre, U)}</b>.</> });
+      aide: `Multipliez ${fs.map(f => f.s).join(' × ')}.`, expl: <>{avecIndices(nAutre)} = {fs.map(f => nb(val[f.s])).join(' × ')} = <b>{au(tAutre, U)}</b>.</> });
   }
   // Temps « somme ou différence » : on enlève le terme voisin (ou on retourne la différence)
   const opTxt = iT === 0 ? (s === 1 ? `${Y} − ${nAutre}` : `${Y} + ${nAutre}`) : (s === 1 ? `${Y} − ${nAutre}` : `${nAutre} − ${Y}`);
   const piegeSigne = iT === 0 ? (s === 1 ? val._Y + tAutre : val._Y - tAutre) : (s === 1 ? tAutre - val._Y : val._Y + tAutre);
   const piegeEnvers = iT === 0 ? tAutre - val._Y : (s === 1 ? tAutre - val._Y : val._Y - tAutre);
-  const donneesDeb = produitAutre ? <>Vous avez trouvé {avecIndices(nAutre)} = <b>{nbPa2(tAutre)}{NB}{U}</b>.</> : <>{fx(d.terms[autre][0])}.</>;
-  etapes.push({ type: 'num', q: <>{produitAutre ? 'Deuxième temps. ' : 'Premier temps. '}{donneesDeb} Avec {Y} = <b>{nb(val._Y, 3)}{NB}{U}</b>, calculez <b>{avecIndices(nCible)} = {avecIndices(opTxt)}</b>, en {U}.</>, unite: U, vrai: tCible, csMin: 3,
+  const donneesDeb = produitAutre ? <>Vous avez trouvé {avecIndices(nAutre)} = <b>{au(tAutre, U, 4)}</b>.</> : <>{fx(d.terms[autre][0])}.</>;
+  etapes.push({ type: 'num', q: <>{produitAutre ? 'Deuxième temps. ' : 'Premier temps. '}{donneesDeb} Avec {Y} = <b>{au(val._Y, U, 3)}</b>, calculez <b>{avecIndices(nCible)} = {avecIndices(opTxt)}</b>{U ? <>, en {U}</> : null}.</>, unite: U, vrai: tCible, csMin: 3,
     pieges: [[piegeSigne, 'Le signe est faux : on défait l’opération en faisant l’inverse (une addition se défait par une soustraction et inversement).'], [piegeEnvers, 'La différence est à l’envers : vérifiez quel nombre est le plus grand.'], [val._Y, 'Vous avez oublié d’enlever le terme voisin.']],
-    aide: `On défait l’addition ou la soustraction : ${nCible} = ${opTxt}.`, expl: <>{avecIndices(nCible)} = {avecIndices(opTxt)} = <b>{avecU(tCible, U)}</b>.</> });
+    aide: `On défait l’addition ou la soustraction : ${nCible} = ${opTxt}.`, expl: <>{avecIndices(nCible)} = {avecIndices(opTxt)} = <b>{au(tCible, U)}</b>.</> });
   // Temps « division » : isoler la grandeur cherchée dans le produit
   if (autres.length > 0) {
     const rang = etapes.length === 1 ? 'Deuxième temps. ' : 'Troisième temps. ';
-    etapes.push({ type: 'num', q: <>{rang}Vous avez trouvé {avecIndices(nCible)} = <b>{nbPa2(tCible)}{NB}{U}</b>. Avec {autres.map(fx).join(' ; ')}, calculez <b>{avecIndices(cible.s)}</b>, en {cible.u}.</>, unite: cible.u, vrai: tCible / D, csMin: 3,
+    etapes.push({ type: 'num', q: <>{rang}Vous avez trouvé {avecIndices(nCible)} = <b>{au(tCible, U, 4)}</b>. Avec {autres.map(fx).join(' ; ')}, calculez <b>{avecIndices(cible.s)}</b>, en {cible.u}.</>, unite: cible.u, vrai: tCible / D, csMin: 3,
       pieges: [[tCible * D, 'Vous avez multiplié : ' + cible.s + ' est multiplié par ' + Ds + ' dans le produit, on divise donc.'], ...(autres.length > 1 ? [[tCible / autres.map(f => val[f.s]).sort((x, y) => x - y)[0], 'Vous n’avez divisé que par un des facteurs : il faut diviser par ' + Ds + ' en entier.']] : [])],
       aide: `${cible.s} est multiplié par ${Ds} : on divise ${nCible} par ${Ds}.`, expl: <>{avecIndices(cible.s)} = <Frac haut={nbPa2(tCible)} bas={autres.map(f => nb(val[f.s])).join(' × ')} /> = <b>{avecU(tCible / D, cible.u)}</b>.</> });
   }
@@ -9566,16 +9566,29 @@ const genGuide = d => () => {
     questions };
 };
 const nbPa2 = x => nb(x, 4);
+const au = (x, u, cs = 3) => (u ? avecU(x, u, cs) : nb(x, cs));
 const AFFINES = [
   { id: 'aff-thermique', domaine: 'Transferts thermiques', titre: 'Niveau 2 : paroi plane (θi = θe + Φ·Rth) en deux temps guidés', capacite: 'Évaluer la puissance thermique échangée à travers une paroi plane',
     rel: 'θ_i = θ_e + Φ·R_th', y: { s: 'θ_i', u: '°C' }, sign: 1, contexte: 'Une paroi plane sépare l’intérieur d’un local (température θi) de l’extérieur (température θe). Le flux thermique Φ qui la traverse rencontre la résistance thermique Rth de la paroi.',
-    terms: [[{ s: 'θ_e', u: '°C', min: 0, max: 15 }], [{ s: 'Φ', u: 'W', min: 100, max: 900 }, { s: 'R_th', u: 'K·W⁻¹', min: 0.01, max: 0.04 }]] },
+    terms: [[{ s: 'θ_e', u: '°C', min: 1, max: 15 }], [{ s: 'Φ', u: 'W', min: 100, max: 900 }, { s: 'R_th', u: 'K·W⁻¹', min: 0.01, max: 0.04 }]] },
   { id: 'aff-meca', domaine: 'Travail du poids : moteur, résistant ou nul selon le trajet', titre: 'Niveau 2 : conservation de l’énergie mécanique (Em = Ec + m·g·h) en temps guidés', capacite: 'Exploiter la conservation de l’énergie mécanique',
     rel: 'E_m = E_c + m·g·h', y: { s: 'E_m', u: 'J' }, sign: 1, contexte: 'Un objet de masse m, lâché sans frottement, a une énergie mécanique constante Em. À la hauteur h, il possède l’énergie cinétique Ec et l’énergie potentielle de pesanteur m·g·h.',
     terms: [[{ s: 'E_c', u: 'J', min: 2, max: 400 }], [{ s: 'm', u: 'kg', min: 0.5, max: 20 }, { s: 'g', u: 'N·kg⁻¹', fixe: 9.81 }, { s: 'h', u: 'm', min: 1, max: 20 }]] },
   { id: 'aff-kohlrausch', domaine: 'Dosage par étalonnage conductimétrique', titre: 'Niveau 2 : conductivité d’un mélange de deux ions (σ = λ1·c1 + λ2·c2) en temps guidés', capacite: 'Calculer la conductivité d’une solution à partir des conductivités ioniques molaires',
     rel: 'σ = λ_1·c_1 + λ_2·c_2', y: { s: 'σ', u: 'mS·m⁻¹' }, sign: 1, contexte: 'Une solution ne contient que deux ions : sa conductivité σ est la somme des contributions de chaque ion (loi de Kohlrausch).',
     terms: [[{ s: 'λ_1', u: 'mS·m²·mol⁻¹', min: 5, max: 20 }, { s: 'c_1', u: 'mol·m⁻³', min: 2, max: 40 }], [{ s: 'λ_2', u: 'mS·m²·mol⁻¹', min: 5, max: 35 }, { s: 'c_2', u: 'mol·m⁻³', min: 2, max: 40 }]] },
+  { id: 'aff-source', chapitres: ['1g-electricite'], titre: 'Niveau 2 : pile réelle, tension aux bornes (U = E − r·I) en temps guidés', capacite: 'Modèle d’une source réelle de tension continue : source idéale en série avec une résistance',
+    rel: 'U = E − r·I', y: { s: 'U', u: 'V' }, sign: -1, contexte: 'Une pile réelle se modélise par une source idéale de tension E en série avec une résistance interne r. Quand elle débite un courant I, la tension U à ses bornes est plus faible que E.',
+    terms: [[{ s: 'E', u: 'V', min: 4.5, max: 12 }], [{ s: 'r', u: 'Ω', min: 0.5, max: 4 }, { s: 'I', u: 'A', min: 0.2, max: 1.5 }]] },
+  { id: 'aff-meca1g', chapitres: ['1g-energie-meca'], titre: 'Niveau 2 : conservation de l’énergie mécanique (Em = Ec + m·g·h) en temps guidés', capacite: 'Exploiter la conservation de l’énergie mécanique',
+    rel: 'E_m = E_c + m·g·h', y: { s: 'E_m', u: 'J' }, sign: 1, contexte: 'Un objet de masse m, lâché sans frottement, a une énergie mécanique constante Em. À la hauteur h, il possède l’énergie cinétique Ec et l’énergie potentielle de pesanteur m·g·h.',
+    terms: [[{ s: 'E_c', u: 'J', min: 2, max: 400 }], [{ s: 'm', u: 'kg', min: 0.5, max: 20 }, { s: 'g', u: 'N·kg⁻¹', fixe: 9.81 }, { s: 'h', u: 'm', min: 1, max: 20 }]] },
+  { id: 'aff-capteur', domaine: 'Capteur : caractéristique et sensibilité', titre: 'Niveau 2 : de la tension de sortie à la température mesurée (Us = U0 + S·θ) en temps guidés', capacite: 'Utiliser la caractéristique de transfert d’un ensemble capteur-conditionneur pour évaluer la grandeur d’entrée à partir de la grandeur de sortie',
+    cibles: ['θ', 'S'], rel: 'U_s = U_0 + S·θ', y: { s: 'U_s', u: 'mV' }, sign: 1, contexte: 'Un capteur de température suivi de son conditionneur a une caractéristique de transfert affine : la tension de sortie Us vaut U0 à 0 °C et augmente de S (sensibilité) par degré.',
+    schema: undefined, terms: [[{ s: 'U_0', u: 'mV', min: 200, max: 600 }], [{ s: 'S', u: 'mV·°C⁻¹', min: 5, max: 20 }, { s: 'θ', u: '°C', min: 10, max: 80 }]] },
+  { id: 'aff-etalonnage', domaine: 'Dosages par étalonnage (BTS)', titre: 'Niveau 2 : de l’absorbance à la concentration (A = a·c + b) en temps guidés', capacite: 'Exploiter une droite d’étalonnage pour déterminer une concentration (référentiel BTS non relu mot pour mot)',
+    cibles: ['c'], rel: 'A = a·c + b', y: { s: 'A', u: '' }, sign: 1, contexte: 'Une droite d’étalonnage relie l’absorbance A d’une solution à sa concentration c : la pente a et l’ordonnée à l’origine b (le « blanc ») sont déterminées avec des solutions étalons.',
+    terms: [[{ s: 'b', u: '', min: 0.05, max: 0.1 }], [{ s: 'a', u: 'L·mmol⁻¹', min: 8, max: 16 }, { s: 'c', u: 'mmol·L⁻¹', min: 0.02, max: 0.05 }]] },
 ];
 
 const FAMILLES_BRUTES = [
@@ -9930,9 +9943,7 @@ const FAMILLES_BRUTES = [
   { id: 'flu-bern-guide', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 3 : Bernoulli pas à pas (un terme à la fois)', gen: sansAmbiguite(genFluBernGuide) },
   { id: 'flu-somme-num', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 4 : P_B = P_A + ρ·g·h avec bar, hPa, mm', gen: sansAmbiguite(genFluSommeNum) },
   { id: 'flu-bern-num', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 5 : Bernoulli complet (L/min, mm, bar)', gen: sansAmbiguite(genFluBernNum) },
-  { id: 'aff-thermique', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-thermique').domaine, titre: AFFINES.find(x => x.id === 'aff-thermique').titre, gen: sansAmbiguite(genGuide(AFFINES.find(x => x.id === 'aff-thermique'))) },
-  { id: 'aff-meca', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-meca').domaine, titre: AFFINES.find(x => x.id === 'aff-meca').titre, gen: sansAmbiguite(genGuide(AFFINES.find(x => x.id === 'aff-meca'))) },
-  { id: 'aff-kohlrausch', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-kohlrausch').domaine, titre: AFFINES.find(x => x.id === 'aff-kohlrausch').titre, gen: sansAmbiguite(genGuide(AFFINES.find(x => x.id === 'aff-kohlrausch'))) },
+  ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
