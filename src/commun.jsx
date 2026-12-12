@@ -235,7 +235,7 @@ function exposantApres(t, f, avant) {
   return exp ? { exp, fin: i, paren } : (paren ? null : null);
 }
 function mathTexte(t, cle = 'm') {
-  const out = []; let dernier = 0, k = 0, m; const re = /frac\(|10\^\(|sqrt\(|vec\(([A-Za-zΔ]{1,2}(?:_[A-Za-z0-9]+)?)\)|([A-Za-zΔΦΩθλμπρσφωαβγδεηΣ]+)_([A-Za-zÀ-ÿ0-9−½]+)|(?<![A-Za-z])bar\(([^()]*)\)/g;
+  const out = []; let dernier = 0, k = 0, m; const re = /frac\(|10\^\(|(?<![A-Za-z])e\^\(|sqrt\(|vec\(([A-Za-zΔ]{1,2}(?:_[A-Za-z0-9]+)?)\)|([A-Za-zΔΦΩθλμπρσφωαβγδεηΣ]+)_([A-Za-zÀ-ÿ0-9−½]+)|(?<![A-Za-z])bar\(([^()]*)\)/g;
   const txt = (x) => { if (x) out.push(<mtext key={`${cle}t${k++}`}>{x.replace(/ /g, '\u00a0')}</mtext>); };
   while ((m = re.exec(t))) {
     if (m[0] === 'frac(') {
@@ -259,10 +259,10 @@ function mathTexte(t, cle = 'm') {
       txt(t.slice(dernier, m.index));
       out.push(<msqrt key={`${cle}q${k++}`}><mrow>{mathTexte(t.slice(m.index + 5, f), `${cle}r${k}`)}</mrow></msqrt>);
       dernier = f + 1; re.lastIndex = dernier;
-    } else if (m[0] === '10^(') {
-      const f = fermante(t, m.index + 3); if (f < 0) continue;
+    } else if (m[0] === '10^(' || m[0] === 'e^(') {
+      const dec = m[0] === 'e^(' ? 2 : 3, f = fermante(t, m.index + dec); if (f < 0) continue;
       txt(t.slice(dernier, m.index));
-      out.push(<msup key={`${cle}p${k++}`}><mn>10</mn><mrow>{mathTexte(t.slice(m.index + 4, f), `${cle}e${k}`)}</mrow></msup>);
+      out.push(<msup key={`${cle}p${k++}`}>{m[0] === 'e^(' ? <mi>e</mi> : <mn>10</mn>}<mrow>{mathTexte(t.slice(m.index + dec + 1, f), `${cle}e${k}`)}</mrow></msup>);
       dernier = f + 1; re.lastIndex = dernier;
     } else if (m[0].startsWith('bar(')) {
       txt(t.slice(dernier, m.index));
@@ -278,12 +278,12 @@ function mathTexte(t, cle = 'm') {
   txt(t.slice(dernier));
   return out;
 }
-const RE_MATHS = /frac\(|10\^\(|sqrt\(/;
+const RE_MATHS = /frac\(|10\^\(|(?<![A-Za-z])e\^\(|sqrt\(/;
 function avecMaths(t) {
   const out = []; let reste = t, k = 0;
   while (reste) {
     const m = RE_MATHS.exec(reste); if (!m) { out.push(<span key={`r${k++}`}>{avecIndices(reste)}</span>); break; }
-    const ouvre = m.index + (m[0] === '10^(' ? 3 : 4), f = fermante(reste, ouvre);
+    const ouvre = m.index + (m[0] === '10^(' ? 3 : m[0] === 'e^(' ? 2 : 4), f = fermante(reste, ouvre);
     if (f < 0) { out.push(<span key={`r${k++}`}>{avecIndices(reste)}</span>); break; }
     const exF = m[0] === 'frac(' ? exposantApres(reste, f, reste[m.index - 1]) : null;
     const debutTexte = exF && exF.paren ? m.index - 1 : m.index;
