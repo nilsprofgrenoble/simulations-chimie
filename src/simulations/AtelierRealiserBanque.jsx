@@ -9347,41 +9347,112 @@ const genFluConv = () => { const d = tire([25, 32, 40, 50, 63, 80]), Ql = tire([
     ] }; };
 
 // 5. Statique avec conversion : pression en bar
-const genFluStatConv = () => { const rho = tire([1000, 1030, 850, 1260]), g = 9.81, h = alea(2, 15, 2), pBar = Number((1.013 + rho * g * h / 1e5).toPrecision(3)), p0 = 1.013,
-    dP = (pBar - p0) * 1e5, vrai = dP / (rho * g);
-  return { formulaire: ['p = p_0 + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
-    intro: <>Un manomètre placé au fond d’un réservoir ouvert indique une pression absolue <b>p = {nb(pBar)}{NB}bar</b>. La pression à la surface est la pression atmosphérique <b>p<sub>0</sub> = 1,013{NB}bar</b>. Le liquide a pour masse volumique <b>ρ = {nb(rho)}{NB}kg·m⁻³</b> (g = 9,81{NB}N·kg⁻¹). On cherche la hauteur de liquide.</>,
-    questions: [
-      { id: 'k0', type: 'num', q: <>Différence p − p<sub>0</sub>, en Pa.</>, unite: 'Pa', vrai: dP, csMin: 3,
-        pieges: [[pBar - p0, 'Vous avez gardé le résultat en bar : 1 bar = 10⁵ Pa.'], [(pBar - p0) * 1e3, 'Vous avez utilisé 1 bar = 10³ Pa : 1 bar = 10⁵ Pa.'], [(pBar + p0) * 1e5, 'Vous avez ajouté p₀ au lieu de le retrancher.']],
-        aide: 'Soustrayez les deux pressions dans la même unité, puis convertissez : 1 bar = 10⁵ Pa.', expl: <>p − p<sub>0</sub> = ({nb(pBar)} − 1,013) bar = {nb(pBar - p0, 3)} bar = <b>{avecU(dP, 'Pa', 3)}</b>.</> },
-      { id: 'k1', type: 'num', q: <>Hauteur h de liquide, en m.</>, unite: 'm', vrai, csMin: 2,
-        pieges: [[(pBar - p0) / (rho * g), 'Vous avez utilisé une pression en bar : la relation demande des pascals.']],
-        aide: 'Isolez h : h = (p − p₀)/(ρ·g), avec p − p₀ en Pa.', expl: <>h = <Frac haut={nb(dP, 3)} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(vrai, 'm', 3)}</b>.</> },
-    ] }; };
-
-// 6. Problème complet : vitesse à partir du débit et du diamètre, puis conservation du débit
-const genFluComplet = () => { const [d1, d2] = tire([[40, 32], [40, 25], [50, 40], [50, 32], [63, 50], [63, 40], [80, 63], [80, 50]]), v1 = alea(0.6, 1.5, 2), S1 = Math.PI * Math.pow(d1 * 1e-3 / 2, 2),
-    Ql = Number((v1 * S1 * 6e4).toPrecision(3)), Qv = Ql * 1e-3 / 60, S2 = Math.PI * Math.pow(d2 * 1e-3 / 2, 2), vA = Qv / S1, vB = Qv / S2;
-  return { formulaire: ['Q_V = v·S', 'S = π·r²'], figure: <Visuel schema={{ type: 'venturi', rapport: d2 / d1, simple: true }} />,
-    intro: <>Une pompe refoule de l’eau avec un débit de <b>{nb(Ql)}{NB}L·min⁻¹</b> dans une conduite de diamètre intérieur <b>d<sub>1</sub> = {d1}{NB}mm</b>. Plus loin, la conduite se rétrécit à un diamètre <b>d<sub>2</sub> = {d2}{NB}mm</b>. L’écoulement est permanent et l’eau est incompressible : le débit se conserve.</>,
-    questions: [
-      { id: 'p0', type: 'num', q: <>Section S<sub>1</sub> de la grande conduite, en m².</>, unite: 'm²', vrai: S1, csMin: 3,
-        pieges: [[Math.PI * d1 * d1 * 1e-6, 'Vous avez utilisé le diamètre à la place du rayon : r = d/2.'], [Math.PI * Math.pow(d1 / 2, 2), 'Calcul fait en mm² : 1 mm² = 10⁻⁶ m².']],
-        aide: 'r = d/2 en mètres, puis S = π·r².', expl: <>S<sub>1</sub> = π × ({nb(d1 * 5e-4, 3)} m)² = <b>{avecU(S1, 'm²')}</b>.</> },
-      { id: 'p1', type: 'num', q: <>Vitesse v<sub>1</sub> de l’eau dans la grande conduite, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vA, csMin: 3,
-        pieges: [[Ql * 1e-3 / S1, 'Vous n’avez pas converti les minutes en secondes : le débit doit être en m³·s⁻¹.'], [Ql / 60 / S1, 'Vous n’avez pas converti les litres en m³ : 1 L = 10⁻³ m³.'], [vA / 4, 'Section calculée avec d à la place de r : elle est 4 fois trop grande.']],
-        aide: 'Passez Q_V en m³·s⁻¹ (1 L = 10⁻³ m³ ; 1 min = 60 s), puis divisez par S₁.', expl: <>Q<sub>V</sub> = {nb(Ql)} × 10⁻³ / 60 = {nb(Qv)} m³·s⁻¹ ; v<sub>1</sub> = <Frac haut={nb(Qv)} bas={nb(S1)} /> = <b>{avecU(vA, 'm·s⁻¹')}</b>.</> },
-      { id: 'p2', type: 'num', q: <>Vitesse v<sub>2</sub> dans la partie rétrécie (d<sub>2</sub> = {d2}{NB}mm), en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vB, csMin: 3,
-        pieges: [[vA * d1 / d2, 'Les sections sont proportionnelles au carré des diamètres : le rapport d₁/d₂ doit être élevé au carré.'], [vA * d2 / d1, 'Rapport inversé : l’eau accélère dans la partie étroite.']],
-        aide: 'Le débit se conserve : v₁·S₁ = v₂·S₂. Calculez S₂ comme S₁, ou comparez les sections par le carré des diamètres.', expl: <>v<sub>2</sub> = <Frac haut={nb(Qv)} bas={nb(S2)} /> = <b>{avecU(vB, 'm·s⁻¹')}</b> (v<sub>1</sub>·S<sub>1</sub> = v<sub>2</sub>·S<sub>2</sub>).</> },
-    ] }; };
-
 
 // 7. Sommes et produits mêlés : P_B = P_A + ρ·g·h et Bernoulli. Progression : déplacer le terme ajouté, puis diviser. Indice = l'ordre des opérations.
 const nbPa = x => { const r = Math.round(x * 10) / 10; return Number.isInteger(r) ? nb(r, String(Math.abs(r)).length) : nb(r, String(Math.trunc(Math.abs(r))).length + 1); };
 // ───────── Transport des fluides : paliers très progressifs avant « sommes et produits mêlés » (retour de Nils, 12/12) ─────────
 // Palier 1 : défaire UNE addition (P_B = P_A + ΔP), mots simples
+// ───────── Transport des fluides : la formule littérale d'abord, les calculs ensuite (retour de Nils, 12 déc.) ─────────
+//  Ordre de tous ces exercices : 1) la formule avec des lettres (QCM aux erreurs classiques, par exemple c = A − b/a au lieu de (A − b)/a) ;
+//  2) les conversions d'unités, une par donnée ; 3) UNE application numérique, avec la formule redonnée. Les pièges chiffrés sont les valeurs
+//  que donneraient les mauvaises formules.
+const convBar = (id, nom, v, vrai) => ({ id, type: 'num', q: <>Convertissez {nom} = <b>{nb(v)}{NB}bar</b> en pascals.</>, unite: 'Pa', vrai, csMin: 3,
+  pieges: [[v, 'Vous n’avez pas converti : 1 bar = 10⁵ Pa.'], [v * 1e3, '1 bar vaut 10⁵ Pa, et non 10³ Pa.']], aide: '1 bar = 10⁵ Pa : on décale la virgule de 5 rangs vers la droite.', expl: <>{nb(v)} × 10⁵ = <b>{avecU(vrai, 'Pa')}</b>.</> });
+const genFluStatConv = () => {
+  const rho = tire([1000, 1030, 850, 1260]), g = 9.81, h = alea(2, 15, 2), pBar = Number((1.013 + rho * g * h / 1e5).toPrecision(3)), pPa = Math.round(pBar * 1e5), p0Pa = 101300, dP = pPa - p0Pa, vrai = dP / (rho * g);
+  return { formulaire: ['p = p_0 + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
+    intro: <>Un manomètre placé au fond d’un réservoir ouvert indique une pression absolue <b>p = {nb(pBar)}{NB}bar</b>. La pression à la surface est la pression atmosphérique <b>p<sub>0</sub> = 1,013{NB}bar</b>. Le liquide a pour masse volumique <b>ρ = {nb(rho)}{NB}kg·m⁻³</b> (g = 9,81{NB}N·kg⁻¹). On cherche la hauteur h de liquide : on écrit la formule avec des lettres, puis on convertit, puis on calcule une seule fois.</>,
+    questions: [
+      qcmExpr('k0', <>Avec des lettres seulement, quelle est l’expression de <b>h</b> ?</>, 'h = frac(p − p_0|ρ·g)', ['h = p − frac(p_0|ρ·g)', 'h = frac(p|ρ·g) − p_0', 'h = frac(ρ·g|p − p_0)'],
+        'On enlève p₀ des deux côtés du signe =, puis on divise toute l’expression par ρ·g.', <>On enlève p<sub>0</sub>, puis on divise <b>toute</b> la différence par ρ·g : <b>{avecIndices('h = frac(p − p_0|ρ·g)')}</b>.</>),
+      convBar('k1', 'p', pBar, pPa), convBar('k2', <>p<sub>0</sub></>, 1.013, p0Pa),
+      { id: 'k3', type: 'num', q: <>Avec <b>{avecIndices('h = frac(p − p_0|ρ·g)')}</b>, p = <b>{nbPa(pPa)}{NB}Pa</b>, p<sub>0</sub> = <b>{nbPa(p0Pa)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b> et g = <b>9,81{NB}N·kg⁻¹</b>, calculez h, en m.</>, unite: 'm', vrai, csMin: 2,
+        pieges: [[pPa / (rho * g), 'Vous avez oublié de retrancher p₀.'], [pPa - p0Pa / (rho * g), 'Vous n’avez divisé que p₀ : la division par ρ·g porte sur toute la différence (p − p₀).'], [(pPa + p0Pa) / (rho * g), 'Le signe est faux : on retranche p₀, on ne l’ajoute pas.']],
+        aide: 'Remplacez chaque lettre par sa valeur, puis calculez en une seule fois : la barre de fraction vaut des parenthèses autour de p − p₀ et autour de ρ·g.', expl: <>h = <Frac haut={`${nbPa(pPa)} − ${nbPa(p0Pa)}`} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(vrai, 'm', 3)}</b>.</> },
+    ] };
+};
+const genFluComplet = () => {
+  const d1 = tire([40, 50, 63, 80]), v1 = alea(0.6, 1.5, 2), S1 = Math.PI * Math.pow(d1 * 1e-3 / 2, 2), Ql = Number((v1 * S1 * 6e4).toPrecision(3)), Qv = Number((Ql * 1e-3 / 60).toPrecision(3)), dm = d1 * 1e-3, vrai = 4 * Qv / (Math.PI * dm * dm);
+  return { formulaire: ['Q_V = v·S', 'S = π·r²'], figure: <Visuel schema={{ type: 'conduite' }} />,
+    intro: <>Une pompe refoule de l’eau avec un débit <b>Q<sub>V</sub> = {nb(Ql)}{NB}L·min⁻¹</b> dans une conduite de diamètre intérieur <b>d = {d1}{NB}mm</b> (le rayon est r = d/2). On cherche la vitesse v de l’eau : formule avec des lettres d’abord, conversions ensuite, un seul calcul à la fin.</>,
+    questions: [
+      qcmExpr('p0', <>Avec des lettres seulement, quelle est l’expression de <b>v</b> en fonction de Q<sub>V</sub> et du diamètre d ?</>, 'v = frac(4·Q_V|π·d²)', ['v = frac(Q_V|π·d²)', 'v = frac(4·Q_V|π·d)', 'v = frac(Q_V·d²|4·π)'],
+        'v = Q_V divisé par S. Remplacez S par π·r², puis r par d/2 : r² = d²/4.', <>S = π·r² = π·d²/4, donc <b>{avecIndices('v = frac(Q_V|S) = frac(4·Q_V|π·d²)')}</b>.</>),
+      { id: 'p1', type: 'num', q: <>Convertissez le débit <b>{nb(Ql)}{NB}L·min⁻¹</b> en m³·s⁻¹ (1 L = 10⁻³ m³ ; 1 min = 60 s).</>, unite: 'm³·s⁻¹', vrai: Qv, csMin: 3,
+        pieges: [[Ql * 1e-3, 'Vous avez converti les litres mais pas les minutes : 1 min = 60 s.'], [Ql / 60, 'Vous avez converti les minutes mais pas les litres : 1 L = 10⁻³ m³.']], aide: 'Litres en m³ (× 10⁻³), puis minutes en secondes (on divise par 60).', expl: <>{nb(Ql)} × 10⁻³ / 60 = <b>{avecU(Qv, 'm³·s⁻¹', 3)}</b>.</> },
+      { id: 'p2', type: 'num', q: <>Convertissez le diamètre <b>d = {d1}{NB}mm</b> en mètres.</>, unite: 'm', vrai: dm, csMin: 2,
+        pieges: [[d1, 'Vous n’avez pas converti : 1 mm = 10⁻³ m.'], [d1 * 1e-2, 'Vous avez converti comme des centimètres : 1 mm = 10⁻³ m.']], aide: '1 mm = 0,001 m.', expl: <>{d1} × 10⁻³ = <b>{avecU(dm, 'm')}</b>.</> },
+      { id: 'p3', type: 'num', q: <>Avec <b>{avecIndices('v = frac(4·Q_V|π·d²)')}</b>, Q<sub>V</sub> = <b>{avecU(Qv, 'm³·s⁻¹', 3)}</b> et d = <b>{avecU(dm, 'm', 2)}</b>, calculez v, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai, csMin: 3,
+        pieges: [[Qv / (Math.PI * dm * dm), 'Il manque le 4 au numérateur (r² = d²/4).'], [4 * Qv / (Math.PI * dm), 'Le diamètre doit être élevé au carré.'], [Qv / (Math.PI * dm * dm / 4) * 4, 'Le rayon n’est pas le diamètre : S = π·d²/4.']],
+        aide: 'Calculez d² d’abord, puis le dénominateur π × d², puis divisez 4 × Q_V par ce dénominateur.', expl: <>v = <Frac haut={`4 × ${nb(Qv)}`} bas={`π × ${nb(dm, 2)}²`} /> = <b>{avecU(vrai, 'm·s⁻¹')}</b>.</> },
+    ] };
+};
+const genFluSommeNum = () => {
+  const rho = tire([1000, 1030, 850, 1260]), g = 9.81;
+  if (Math.random() < 0.5) {   // chercher h à partir de P_B en bar et de P_A en hPa
+    const PAh = tire([1013, 1005, 998, 1020]), h = alea(1.5, 8, 2), PBbar = Number(((PAh * 100 + rho * g * h) / 1e5).toPrecision(4)), PBPa = Math.round(PBbar * 1e5), PAPa = PAh * 100, dP = PBPa - PAPa, vrai = dP / (rho * g);
+    return { formulaire: ['P_B = P_A + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
+      intro: <>Un capteur au fond d’un bassin ouvert indique <b>P<sub>B</sub> = {nb(PBbar, 4)}{NB}bar</b>. À la surface, la pression est la pression atmosphérique <b>P<sub>A</sub> = {nb(PAh)}{NB}hPa</b>. L’eau a pour masse volumique <b>ρ = {nb(rho)}{NB}kg·m⁻³</b> (g = 9,81{NB}N·kg⁻¹). On cherche la profondeur h : formule avec des lettres, puis conversions, puis un seul calcul.</>,
+      questions: [
+        qcmExpr('n0', <>Avec des lettres seulement, quelle est l’expression de <b>h</b> ?</>, 'h = frac(P_B − P_A|ρ·g)', ['h = P_B − frac(P_A|ρ·g)', 'h = frac(P_B|ρ·g) − P_A', 'h = frac(ρ·g|P_B − P_A)'],
+          'On enlève P_A des deux côtés du signe =, puis on divise toute l’expression par ρ·g.', <><b>{avecIndices('h = frac(P_B − P_A|ρ·g)')}</b> : on divise toute la différence par ρ·g, pas un seul terme.</>),
+        convBar('n1', <>P<sub>B</sub></>, PBbar, PBPa),
+        { id: 'n2', type: 'num', q: <>Convertissez P<sub>A</sub> = <b>{nb(PAh)}{NB}hPa</b> en pascals.</>, unite: 'Pa', vrai: PAPa, csMin: 3,
+          pieges: [[PAh, 'Vous n’avez pas converti : 1 hPa = 100 Pa.'], [PAh * 10, '1 hPa vaut 100 Pa, et non 10 Pa.']], aide: '1 hPa = 100 Pa.', expl: <>{nb(PAh)} × 100 = <b>{avecU(PAPa, 'Pa')}</b>.</> },
+        { id: 'n3', type: 'num', q: <>Avec <b>{avecIndices('h = frac(P_B − P_A|ρ·g)')}</b>, P<sub>B</sub> = <b>{nbPa(PBPa)}{NB}Pa</b>, P<sub>A</sub> = <b>{nbPa(PAPa)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b> et g = <b>9,81{NB}N·kg⁻¹</b>, calculez h, en m.</>, unite: 'm', vrai, csMin: 3,
+          pieges: [[PBPa / (rho * g), 'Vous avez oublié de retrancher P_A.'], [PBPa - PAPa / (rho * g), 'Vous n’avez divisé que P_A : la division par ρ·g porte sur toute la différence.'], [(PBPa + PAPa) / (rho * g), 'Le signe est faux : P_A se retranche.']],
+          aide: 'Remplacez chaque lettre par sa valeur et calculez en une seule fois, en gardant la différence P_B − P_A entre parenthèses.', expl: <>h = <Frac haut={`${nbPa(PBPa)} − ${nbPa(PAPa)}`} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(vrai, 'm')}</b>.</> },
+      ] };
+  }
+  const hmm = tire([120, 180, 250, 320, 450, 600]), h = hmm * 1e-3, PBbar = Number(((101300 + rho * g * h) / 1e5).toPrecision(4)), PBPa = Math.round(PBbar * 1e5), vrai = PBPa - rho * g * h;
+  return { formulaire: ['P_B = P_A + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
+    intro: <>Dans un manomètre, un liquide de masse volumique <b>ρ = {nb(rho)}{NB}kg·m⁻³</b> s’élève de <b>h = {hmm}{NB}mm</b> au-dessus du point A. La pression en B est <b>P<sub>B</sub> = {nb(PBbar, 4)}{NB}bar</b> (g = 9,81{NB}N·kg⁻¹). On cherche la pression P<sub>A</sub> : formule avec des lettres, puis conversions, puis un seul calcul.</>,
+    questions: [
+      qcmExpr('n0', <>Avec des lettres seulement, quelle est l’expression de <b>P<sub>A</sub></b> ?</>, 'P_A = P_B − ρ·g·h', ['P_A = P_B + ρ·g·h', 'P_A = ρ·g·h − P_B', 'P_A = frac(P_B|ρ·g·h)'],
+        'Une addition se défait par une soustraction : on enlève ρ·g·h des deux côtés du signe =.', <><b>{avecIndices('P_A = P_B − ρ·g·h')}</b>.</>),
+      convBar('n1', <>P<sub>B</sub></>, PBbar, PBPa),
+      { id: 'n2', type: 'num', q: <>Convertissez h = <b>{hmm}{NB}mm</b> en mètres.</>, unite: 'm', vrai: h, csMin: 2,
+        pieges: [[hmm, 'Vous n’avez pas converti : 1 mm = 10⁻³ m.'], [hmm * 1e-2, 'Vous avez converti comme des centimètres : 1 mm = 10⁻³ m.']], aide: '1 mm = 0,001 m.', expl: <>{hmm} × 10⁻³ = <b>{avecU(h, 'm')}</b>.</> },
+      { id: 'n3', type: 'num', q: <>Avec <b>{avecIndices('P_A = P_B − ρ·g·h')}</b>, P<sub>B</sub> = <b>{nbPa(PBPa)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, g = <b>9,81{NB}N·kg⁻¹</b> et h = <b>{avecU(h, 'm', 2)}</b>, calculez P<sub>A</sub>, en Pa.</>, unite: 'Pa', vrai, csMin: 3,
+        pieges: [[PBPa + rho * g * h, 'Le signe est faux : on retranche ρ·g·h.'], [rho * g * h - PBPa, 'La soustraction est à l’envers : c’est P_B − ρ·g·h.']],
+        aide: 'Calculez ρ × g × h, puis retranchez-le à P_B.', expl: <>P<sub>A</sub> = {nbPa(PBPa)} − {nb(rho)} × 9,81 × {nb(h, 2)} = <b>{avecU(vrai, 'Pa', 4)}</b>.</> },
+    ] };
+};
+const FAUX_BERN = (PA, rho, vA, vB) => [[PA + 0.5 * rho * (vB * vB - vA * vA), 'Le signe est faux : P_B = P_A + ½·ρ·(v_A² − v_B²) (la vitesse augmente, la pression baisse).'], [PA + rho * (vA * vA - vB * vB), 'Vous avez oublié le facteur ½.'], [PA + 0.5 * rho * Math.pow(vA - vB, 2), 'Vous avez élevé la différence au carré : chaque vitesse est élevée au carré séparément.']];
+const qcmBern = id => qcmExpr(id, <>Avec des lettres seulement, quelle est l’expression de <b>P<sub>B</sub></b> ?</>, 'P_B = P_A + frac(1|2)·ρ·(v_A² − v_B²)',
+  ['P_B = P_A + frac(1|2)·ρ·(v_B² − v_A²)', 'P_B = P_A + ρ·(v_A² − v_B²)', 'P_B = P_A + frac(1|2)·ρ·(v_A − v_B)²'],
+  'On passe le terme de B de l’autre côté du signe = (il change de signe), puis on regroupe : chaque vitesse est élevée au carré séparément.', <>P<sub>B</sub> = P<sub>A</sub> + ½·ρ·v<sub>A</sub>² − ½·ρ·v<sub>B</sub>² = <b>{avecIndices('P_A + frac(1|2)·ρ·(v_A² − v_B²)')}</b>.</>);
+const genFluBernGuide = () => {
+  const rho = tire([1000, 1030, 850]), vA = tire([0.5, 0.6, 0.8, 1.2, 1.4, 1.5]), vB = alea(3, 5, 2), PA = Math.round(alea(1, 2, 3) * 1e5), PB = PA + 0.5 * rho * (vA * vA - vB * vB);
+  return { formulaire: ['P_A + frac(1|2)·ρ·v_A² = P_B + frac(1|2)·ρ·v_B²'], figure: <Visuel schema={{ type: 'venturi', rapport: 0.5 }} />,
+    intro: <>Dans une conduite horizontale qui se rétrécit (A en amont, B au col), un liquide sans frottement obéit à <b>{avecIndices('P_A + frac(1|2)·ρ·v_A² = P_B + frac(1|2)·ρ·v_B²')}</b>. On cherche la pression P<sub>B</sub> au col : on écrit d’abord la formule avec des lettres, puis on calcule une seule fois.</>,
+    questions: [qcmBern('g0'),
+      { id: 'g1', type: 'num', q: <>Avec <b>{avecIndices('P_B = P_A + frac(1|2)·ρ·(v_A² − v_B²)')}</b>, P<sub>A</sub> = <b>{nbPa(PA)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, v<sub>A</sub> = <b>{nb(vA)}{NB}m·s⁻¹</b> et v<sub>B</sub> = <b>{nb(vB)}{NB}m·s⁻¹</b>, calculez P<sub>B</sub>, en Pa.</>, unite: 'Pa', vrai: PB, csMin: 3, pieges: FAUX_BERN(PA, rho, vA, vB),
+        aide: 'Calculez les deux carrés, faites la différence entre parenthèses, puis multipliez par ½ et par ρ, et ajoutez P_A.', expl: <>P<sub>B</sub> = {nbPa(PA)} + 0,5 × {nb(rho)} × ({nb(vA)}² − {nb(vB)}²) = <b>{avecU(PB, 'Pa', 4)}</b>.</> }] };
+};
+const genFluBernNum = () => {
+  const [d1, d2] = tire([[63, 32], [50, 25], [80, 40], [63, 30]]), rho = tire([1000, 1030, 850]), vA0 = alea(0.9, 1.8, 2), dA = d1 * 1e-3, dB = d2 * 1e-3,
+    SA = Math.PI * dA * dA / 4, Ql = Number((vA0 * SA * 6e4).toPrecision(3)), Qv = Number((Ql * 1e-3 / 60).toPrecision(3)), vA = 4 * Qv / (Math.PI * dA * dA), vB = 4 * Qv / (Math.PI * dB * dB),
+    PA = tire([120000, 140000, 150000, 160000, 180000]), PB = PA + 0.5 * rho * (vA * vA - vB * vB);
+  return { formulaire: ['Q_V = v·S', 'S = π·r²', 'P_A + frac(1|2)·ρ·v_A² = P_B + frac(1|2)·ρ·v_B²'], figure: <Visuel schema={{ type: 'venturi', rapport: d2 / d1 }} />,
+    intro: <>Une conduite horizontale passe d’un diamètre <b>d<sub>A</sub> = {d1}{NB}mm</b> à <b>d<sub>B</sub> = {d2}{NB}mm</b>. L’eau (ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>) y circule avec un débit de <b>{nb(Ql)}{NB}L·min⁻¹</b>. La pression en A est <b>P<sub>A</sub> = {nbPa(PA)}{NB}Pa</b> (fluide parfait, écoulement permanent). On cherche P<sub>B</sub>. Ordre du travail : les deux formules avec des lettres, les conversions, puis les calculs.</>,
+    questions: [
+      qcmExpr('b0', <>Avec des lettres seulement, quelle est l’expression de la vitesse <b>v</b> dans une section de diamètre d ?</>, 'v = frac(4·Q_V|π·d²)', ['v = frac(Q_V|π·d²)', 'v = frac(4·Q_V|π·d)', 'v = frac(Q_V·d²|4·π)'],
+        'v = Q_V divisé par S, avec S = π·r² et r = d/2.', <>S = π·d²/4, donc <b>{avecIndices('v = frac(4·Q_V|π·d²)')}</b>.</>),
+      qcmBern('b1'),
+      { id: 'b2', type: 'num', q: <>Convertissez le débit <b>{nb(Ql)}{NB}L·min⁻¹</b> en m³·s⁻¹.</>, unite: 'm³·s⁻¹', vrai: Qv, csMin: 3,
+        pieges: [[Ql * 1e-3, 'Vous avez converti les litres mais pas les minutes : 1 min = 60 s.'], [Ql / 60, 'Vous avez converti les minutes mais pas les litres : 1 L = 10⁻³ m³.']], aide: 'Litres en m³ (× 10⁻³), puis minutes en secondes (on divise par 60).', expl: <>{nb(Ql)} × 10⁻³ / 60 = <b>{avecU(Qv, 'm³·s⁻¹', 3)}</b>.</> },
+      { id: 'b3', type: 'num', q: <>Convertissez le diamètre d<sub>A</sub> = <b>{d1}{NB}mm</b> en mètres.</>, unite: 'm', vrai: dA, csMin: 2,
+        pieges: [[d1, 'Vous n’avez pas converti : 1 mm = 10⁻³ m.'], [d1 * 1e-2, 'Vous avez converti comme des centimètres : 1 mm = 10⁻³ m.']], aide: '1 mm = 0,001 m.', expl: <>{d1} × 10⁻³ = <b>{avecU(dA, 'm')}</b>.</> },
+      { id: 'b4', type: 'num', q: <>Avec <b>{avecIndices('v = frac(4·Q_V|π·d²)')}</b>, Q<sub>V</sub> = <b>{avecU(Qv, 'm³·s⁻¹', 3)}</b> et d<sub>A</sub> = <b>{avecU(dA, 'm', 2)}</b>, calculez v<sub>A</sub>, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vA, csMin: 3,
+        pieges: [[Qv / (Math.PI * dA * dA), 'Il manque le 4 au numérateur (r² = d²/4).'], [4 * Qv / (Math.PI * dA), 'Le diamètre doit être élevé au carré.']], aide: 'd² d’abord, puis π × d², puis 4 × Q_V divisé par ce résultat.', expl: <>v<sub>A</sub> = <Frac haut={`4 × ${nb(Qv)}`} bas={`π × ${nb(dA, 2)}²`} /> = <b>{avecU(vA, 'm·s⁻¹')}</b>.</> },
+      { id: 'b5', type: 'num', q: <>Même calcul en B, avec d<sub>B</sub> = <b>{d2}{NB}mm = {avecU(dB, 'm', 2)}</b> : calculez v<sub>B</sub>, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vB, csMin: 3,
+        pieges: [[vA * d1 / d2, 'Les sections sont proportionnelles au carré des diamètres : le rapport d_A/d_B doit être élevé au carré.'], [4 * Qv / (Math.PI * dB), 'Le diamètre doit être élevé au carré.']], aide: 'Même formule qu’en A, avec d_B.', expl: <>v<sub>B</sub> = <Frac haut={`4 × ${nb(Qv)}`} bas={`π × ${nb(dB, 2)}²`} /> = <b>{avecU(vB, 'm·s⁻¹')}</b>.</> },
+      { id: 'b6', type: 'num', q: <>Avec <b>{avecIndices('P_B = P_A + frac(1|2)·ρ·(v_A² − v_B²)')}</b>, v<sub>A</sub> = <b>{avecU(vA, 'm·s⁻¹', 3)}</b> et v<sub>B</sub> = <b>{avecU(vB, 'm·s⁻¹', 3)}</b>, calculez P<sub>B</sub>, en Pa.</>, unite: 'Pa', vrai: PB, csMin: 3, pieges: FAUX_BERN(PA, rho, vA, vB),
+        aide: 'Les deux carrés, la différence entre parenthèses, puis × ½ × ρ, puis + P_A.', expl: <>P<sub>B</sub> = {nbPa(PA)} + 0,5 × {nb(rho)} × ({nb(vA, 3)}² − {nb(vB, 3)}²) = <b>{avecU(PB, 'Pa', 4)}</b>.</> },
+    ] };
+};
+
 const genFluAdd1 = () => {
   const PA = tire([101300, 120000, 150000, 180000, 200000]), dP = alea(8000, 90000, 2), PB = PA + dP;
   const cible = tire(['P_A', 'ΔP']);
@@ -9403,33 +9474,6 @@ const genFluAdd1 = () => {
 };
 
 // Palier 2 : P_B = P_A + ρ·g·h en deux temps GUIDÉS (le résultat du premier temps est redonné pour le second)
-const genFluGuide = () => {
-  const cible = tire(['h', 'ρ', 'P_A']), rho = tire([1000, 1030, 850, 1260]), g = 9.81, PA = tire([101300, 120000, 150000]), h = alea(1, 9, 2), PB = Number((PA + rho * g * h).toPrecision(4)), dP = PB - PA;
-  const rel = 'P_B = P_A + ρ·g·h';
-  const donnees = <>ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, g = <b>9,81{NB}N·kg⁻¹</b></>;
-  let t1, t2;
-  if (cible === 'h') {
-    t1 = { id: 'g0', type: 'num', q: <>Premier temps. P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b> et P<sub>A</sub> = <b>{nbPa(PA)}{NB}Pa</b>. Calculez ρ·g·h = P<sub>B</sub> − P<sub>A</sub>, en Pa.</>, unite: 'Pa', vrai: dP, csMin: 3,
-      pieges: [[PB + PA, 'Vous avez additionné : on enlève P_A à P_B.'], [PA - PB, 'Soustraction à l’envers : c’est P_B − P_A.']], aide: 'On enlève P_A des deux côtés : ρ·g·h = P_B − P_A.', expl: <>ρ·g·h = {nbPa(PB)} − {nbPa(PA)} = <b>{avecU(dP, 'Pa')}</b>.</> };
-    t2 = { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé ρ·g·h = <b>{nbPa(dP)}{NB}Pa</b>. Avec {donnees}, calculez h, en m.</>, unite: 'm', vrai: dP / (rho * g), csMin: 3,
-      pieges: [[dP / rho, 'Vous avez oublié de diviser par g.'], [dP * rho * g, 'Vous avez multiplié : pour trouver h, on divise ρ·g·h par ρ·g.']], aide: 'h est multiplié par ρ et par g : on divise par ρ·g.', expl: <>h = <Frac haut={nbPa(dP)} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(dP / (rho * g), 'm')}</b>.</> };
-  } else if (cible === 'ρ') {
-    t1 = { id: 'g0', type: 'num', q: <>Premier temps. P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b> et P<sub>A</sub> = <b>{nbPa(PA)}{NB}Pa</b>. Calculez ρ·g·h = P<sub>B</sub> − P<sub>A</sub>, en Pa.</>, unite: 'Pa', vrai: dP, csMin: 3,
-      pieges: [[PB + PA, 'Vous avez additionné : on enlève P_A à P_B.'], [PA - PB, 'Soustraction à l’envers : c’est P_B − P_A.']], aide: 'On enlève P_A des deux côtés : ρ·g·h = P_B − P_A.', expl: <>ρ·g·h = {nbPa(PB)} − {nbPa(PA)} = <b>{avecU(dP, 'Pa')}</b>.</> };
-    t2 = { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé ρ·g·h = <b>{nbPa(dP)}{NB}Pa</b>. Avec g = <b>9,81{NB}N·kg⁻¹</b> et h = <b>{nb(h)}{NB}m</b>, calculez ρ, en kg·m⁻³.</>, unite: 'kg·m⁻³', vrai: dP / (g * h), csMin: 3,
-      pieges: [[dP / h, 'Vous avez oublié de diviser par g.'], [dP * g * h, 'Vous avez multiplié : pour trouver ρ, on divise ρ·g·h par g·h.']], aide: 'ρ est multiplié par g et par h : on divise par g·h.', expl: <>ρ = <Frac haut={nbPa(dP)} bas={`9,81 × ${nb(h)}`} /> = <b>{avecU(dP / (g * h), 'kg·m⁻³')}</b>.</> };
-  } else {
-    const t = rho * g * h;
-    t1 = { id: 'g0', type: 'num', q: <>Premier temps. Avec {donnees} et h = <b>{nb(h)}{NB}m</b>, calculez ρ·g·h, en Pa.</>, unite: 'Pa', vrai: t, csMin: 3,
-      pieges: [[rho * h, 'Vous avez oublié de multiplier par g.'], [rho * g, 'Vous avez oublié de multiplier par h.']], aide: 'Multipliez les trois nombres : ρ × g × h.', expl: <>ρ·g·h = {nb(rho)} × 9,81 × {nb(h)} = <b>{avecU(t, 'Pa')}</b>.</> };
-    t2 = { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé ρ·g·h = <b>{nbPa(t)}{NB}Pa</b>. Sachant que P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b>, calculez P<sub>A</sub>, en Pa.</>, unite: 'Pa', vrai: PB - t, csMin: 3,
-      pieges: [[PB + t, 'Vous avez additionné : on enlève ρ·g·h à P_B.'], [t - PB, 'Soustraction à l’envers : c’est P_B − ρ·g·h.']], aide: 'P_A = P_B − ρ·g·h.', expl: <>P<sub>A</sub> = {nbPa(PB)} − {nbPa(t)} = <b>{avecU(PB - t, 'Pa')}</b>.</> };
-  }
-  return { formulaire: [rel], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
-    intro: <>Dans un liquide au repos, un point B est plus profond qu’un point A d’une hauteur h : <b>P<sub>B</sub> = P<sub>A</sub> + ρ·g·h</b>. Pour trouver <b>{cible === 'P_A' ? <>P<sub>A</sub></> : cible}</b>, on travaille <b>en deux temps</b>, un calcul à la fois. Toutes les données sont déjà en unités SI.</>,
-    questions: [t1, t2] };
-};
-
 // Palier 3 : conversions de pression et de longueur SEULES (avant de les mêler au reste)
 const genFluConvP = () => {
   const bar = alea(0.8, 4.5, 3), hpa = tire([1013, 1008, 995, 1020, 985]), cm = alea(12, 95, 2), mm = alea(150, 950, 2), Pa = alea(110, 480, 3) * 1e3;
@@ -9450,72 +9494,7 @@ const genFluConvP = () => {
 };
 
 // Palier 3 : Bernoulli PAS À PAS (calculer chaque terme, puis P_B)
-const genFluBernGuide = () => {
-  const rho = tire([1000, 1030, 850]), vA = tire([0.5, 0.6, 0.8, 1.2, 1.4, 1.5]), vB = alea(3, 5, 2), PA = alea(1, 2, 3) * 1e5;
-  const tA = 0.5 * rho * vA * vA, tB = 0.5 * rho * vB * vB, PB = PA + tA - tB;
-  return { formulaire: ['P_A + frac(1|2)·ρ·v_A² = P_B + frac(1|2)·ρ·v_B²'], figure: <Visuel schema={{ type: 'venturi', rapport: 0.5 }} />,
-    intro: <>Dans une conduite horizontale qui se rétrécit (A en amont, B au col), un liquide sans frottement obéit à <b>P<sub>A</sub> + ½·ρ·v<sub>A</sub>² = P<sub>B</sub> + ½·ρ·v<sub>B</sub>²</b>. Le terme ½·ρ·v² est lui aussi une pression, en Pa. On calcule <b>un terme à la fois</b>, puis P<sub>B</sub>. Données : ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>.</>,
-    questions: [
-      { id: 'g0', type: 'num', q: <>Premier terme. Avec v<sub>A</sub> = <b>{nb(vA)}{NB}m·s⁻¹</b>, calculez ½·ρ·v<sub>A</sub>², en Pa.</>, unite: 'Pa', vrai: tA, csMin: 3,
-        pieges: [[rho * vA * vA, 'Vous avez oublié le facteur ½.'], [0.5 * rho * vA, 'Vous avez oublié d’élever la vitesse au carré.']], aide: 'Calculez d’abord v_A × v_A, puis multipliez par ρ, puis par ½.', expl: <>½ × {nb(rho)} × {nb(vA)}² = <b>{avecU(tA, 'Pa')}</b>.</> },
-      { id: 'g1', type: 'num', q: <>Deuxième terme. Avec v<sub>B</sub> = <b>{nb(vB)}{NB}m·s⁻¹</b>, calculez ½·ρ·v<sub>B</sub>², en Pa.</>, unite: 'Pa', vrai: tB, csMin: 3,
-        pieges: [[rho * vB * vB, 'Vous avez oublié le facteur ½.'], [0.5 * rho * vB, 'Vous avez oublié d’élever la vitesse au carré.']], aide: 'Même calcul qu’au premier terme, avec v_B.', expl: <>½ × {nb(rho)} × {nb(vB)}² = <b>{avecU(tB, 'Pa')}</b>.</> },
-      { id: 'g2', type: 'num', q: <>Pression au col. P<sub>A</sub> = <b>{nbPa(PA)}{NB}Pa</b>, ½·ρ·v<sub>A</sub>² = <b>{nbPa(tA)}{NB}Pa</b> et ½·ρ·v<sub>B</sub>² = <b>{nbPa(tB)}{NB}Pa</b>. Calculez P<sub>B</sub>, en Pa. (On a P<sub>B</sub> = P<sub>A</sub> + ½·ρ·v<sub>A</sub>² − ½·ρ·v<sub>B</sub>².)</>, unite: 'Pa', vrai: PB, csMin: 3,
-        pieges: [[PA + tB - tA, 'Les deux termes sont inversés : on ajoute celui de A et on retranche celui de B.'], [PA + tA + tB, 'Le terme de B se retranche, il ne s’ajoute pas.']], aide: 'Faites les opérations de gauche à droite : P_A + terme A, puis − terme B.', expl: <>P<sub>B</sub> = {nbPa(PA)} + {nbPa(tA)} − {nbPa(tB)} = <b>{avecU(PB, 'Pa')}</b>.</> },
-    ] };
-};
-
 // 8. Sommes et produits mêlés, avec conversions (bar, hPa, mm, cm, L/min)
-const genFluSommeNum = () => {
-  const rho = tire([1000, 1030, 850, 1260]), g = 9.81;
-  if (Math.random() < 0.5) {   // chercher h (cm) à partir de pressions en bar et hPa
-    const PAh = tire([1013, 1005, 998, 1020]), h = alea(1.5, 8, 2), PBbar = Number(((PAh * 100 + rho * g * h) / 1e5).toPrecision(4)), dP = PBbar * 1e5 - PAh * 100, vrai = dP / (rho * g);
-    return { formulaire: ['P_B = P_A + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
-      intro: <>Un capteur au fond d’un bassin ouvert indique <b>P<sub>B</sub> = {nb(PBbar, 4)}{NB}bar</b>. La pression à la surface est la pression atmosphérique <b>P<sub>A</sub> = {nb(PAh)}{NB}hPa</b>. L’eau (ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, g = 9,81{NB}N·kg⁻¹) a une profondeur h au-dessus du capteur.</>,
-      questions: [
-        { id: 'n0', type: 'num', q: <>P<sub>B</sub> − P<sub>A</sub>, en Pa.</>, unite: 'Pa', vrai: dP, csMin: 3,
-          pieges: [[PBbar - PAh, 'Les deux pressions ne sont pas dans la même unité : 1 bar = 10⁵ Pa et 1 hPa = 100 Pa. Convertissez avant de soustraire.'], [PBbar * 1e5 - PAh, 'P_A est en hPa : 1 hPa = 100 Pa (et non 1 Pa).'], [PBbar - PAh * 100, 'P_B est en bar : 1 bar = 10⁵ Pa.']],
-          aide: 'Mettez P_B et P_A en pascals (1 bar = 10⁵ Pa ; 1 hPa = 100 Pa), puis soustrayez.', expl: <>P<sub>B</sub> = {nb(PBbar, 4)} × 10⁵ = {nb(PBbar * 1e5, 4)} Pa ; P<sub>A</sub> = {nb(PAh)} × 100 = {nb(PAh * 100)} Pa ; P<sub>B</sub> − P<sub>A</sub> = <b>{avecU(dP, 'Pa')}</b>.</> },
-        { id: 'n1', type: 'num', q: <>Profondeur h, en m.</>, unite: 'm', vrai, csMin: 3,
-          pieges: [[(PBbar * 1e5) / (rho * g), 'Vous avez oublié de enlever P_A.'], [dP / rho, 'Vous avez oublié de diviser par g.'], [(PBbar * 1e5 + PAh * 100) / (rho * g), 'Signe : P_A se retranche.']],
-          aide: 'Ordre : 1) P_B − P_A (en Pa) ; 2) diviser par ρ·g.', expl: <>h = <Frac haut={nb(dP, 4)} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(vrai, 'm')}</b>.</> },
-      ] };
-  }
-  const PAh = tire([1013, 1005, 998, 1020]), hmm = tire([120, 180, 250, 320, 450, 600]), h = hmm * 1e-3, PBPa = PAh * 100 + rho * g * h, PBbar = PBPa / 1e5;
-  return { formulaire: ['P_B = P_A + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
-    intro: <>Dans un manomètre, un liquide de masse volumique <b>ρ = {nb(rho)}{NB}kg·m⁻³</b> s’élève de <b>h = {hmm}{NB}mm</b> au-dessus du point A, où la pression est la pression atmosphérique <b>P<sub>A</sub> = {nb(PAh)}{NB}hPa</b> (g = 9,81{NB}N·kg⁻¹). On cherche la pression P<sub>B</sub> au point B, en bar.</>,
-    questions: [
-      { id: 'n0', type: 'num', q: <>ρ·g·h, en Pa.</>, unite: 'Pa', vrai: rho * g * h, csMin: 3,
-        pieges: [[rho * g * hmm, 'h est en mm : 1 mm = 10⁻³ m.'], [rho * g * hmm * 1e-2, 'Vous avez converti les mm comme des cm : 1 mm = 10⁻³ m (et non 10⁻² m).']],
-        aide: 'Convertissez h en mètres avant de calculer ρ·g·h.', expl: <>h = {hmm} mm = {nb(h)} m ; ρ·g·h = {nb(rho)} × 9,81 × {nb(h)} = <b>{avecU(rho * g * h, 'Pa')}</b>.</> },
-      { id: 'n1', type: 'num', q: <>P<sub>B</sub>, en Pa.</>, unite: 'Pa', vrai: PBPa, csMin: 3,
-        pieges: [[PAh + rho * g * h, 'P_A est en hPa : 1 hPa = 100 Pa. Convertissez avant d’additionner.'], [PAh * 100 - rho * g * h, 'Signe : on ajoute ρ·g·h à P_A (B est plus profond).']],
-        aide: 'P_A en pascals (1 hPa = 100 Pa), puis ajoutez ρ·g·h.', expl: <>P<sub>B</sub> = {nb(PAh * 100)} + {nb(rho * g * h, 3)} = <b>{avecU(PBPa, 'Pa', 4)}</b>.</> },
-      { id: 'n2', type: 'num', q: <>P<sub>B</sub>, en bar.</>, unite: 'bar', vrai: PBbar, csMin: 3,
-        pieges: [[PBPa, 'Résultat laissé en Pa : 1 bar = 10⁵ Pa.'], [PBPa / 1e3, 'Vous avez utilisé 1 bar = 10³ Pa : 1 bar = 10⁵ Pa.']],
-        aide: '1 bar = 10⁵ Pa : on divise le nombre de pascals par 100 000.', expl: <>P<sub>B</sub> = <Frac haut={nb(PBPa, 4)} bas="10⁵" /> = <b>{avecU(PBbar, 'bar', 4)}</b>.</> },
-    ] };
-};
-
-const genFluBernNum = () => {
-  const [d1, d2] = tire([[63, 32], [50, 25], [80, 40], [63, 30]]), rho = tire([1000, 1030, 850]), vA0 = alea(0.9, 1.8, 2),
-    SA = Math.PI * Math.pow(d1 * 5e-4, 2), SB = Math.PI * Math.pow(d2 * 5e-4, 2), Ql = Number((vA0 * SA * 6e4).toPrecision(3)), Qv = Ql * 1e-3 / 60, vA = Qv / SA, vB = Qv / SB,
-    PAbar = alea(1.2, 2, 2), dPbern = 0.5 * rho * (vA * vA - vB * vB), PBbar = PAbar + dPbern / 1e5;
-  return { formulaire: ['Q_V = v·S', 'S = π·r²', 'P_A + frac(1|2)·ρ·v_A² = P_B + frac(1|2)·ρ·v_B²'], figure: <Visuel schema={{ type: 'venturi', rapport: d2 / d1 }} />,
-    intro: <>Une conduite horizontale passe d’un diamètre <b>d<sub>A</sub> = {d1}{NB}mm</b> à <b>d<sub>B</sub> = {d2}{NB}mm</b>. L’eau (ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>) y circule avec un débit de <b>{nb(Ql)}{NB}L·min⁻¹</b>. La pression en A est <b>P<sub>A</sub> = {nb(PAbar)}{NB}bar</b>. On cherche P<sub>B</sub> (A = point 1 en amont, B = point 2 au col ; fluide parfait, écoulement permanent).</>,
-    questions: [
-      { id: 'b0', type: 'num', q: <>Vitesse v<sub>A</sub> en A, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vA, csMin: 3,
-        pieges: [[Ql * 1e-3 / SA, 'Débit en L·min⁻¹ : il faut aussi convertir les minutes en secondes (divisé par 60).'], [Ql / 60 / SA, 'Débit : 1 L = 10⁻³ m³.'], [Qv / (Math.PI * d1 * d1 * 1e-6), 'Vous avez utilisé le diamètre à la place du rayon dans π·r².']],
-        aide: 'Q_V en m³·s⁻¹ ; S_A = π·r² avec r = d/2 en mètres ; v = Q_V/S.', expl: <>Q<sub>V</sub> = {nb(Ql)} × 10⁻³/60 = {nb(Qv)} m³·s⁻¹ ; S<sub>A</sub> = π × ({nb(d1 * 5e-4, 3)} m)² = {nb(SA)} m² ; v<sub>A</sub> = <b>{avecU(vA, 'm·s⁻¹')}</b>.</> },
-      { id: 'b1', type: 'num', q: <>Vitesse v<sub>B</sub> en B, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vB, csMin: 3,
-        pieges: [[vA * d1 / d2, 'Les sections sont proportionnelles au carré des diamètres : (d_A/d_B)².'], [Qv / (Math.PI * d2 * d2 * 1e-6), 'Vous avez utilisé le diamètre à la place du rayon dans π·r².']],
-        aide: 'Même démarche qu’en A avec d_B, ou conservation du débit : v_A·S_A = v_B·S_B.', expl: <>v<sub>B</sub> = <Frac haut={nb(Qv)} bas={nb(SB)} /> = <b>{avecU(vB, 'm·s⁻¹')}</b>.</> },
-      { id: 'b2', type: 'num', q: <>Pression P<sub>B</sub> en B, en bar.</>, unite: 'bar', vrai: PBbar, csMin: 3,
-        pieges: [[PAbar * 1e5 + dPbern, 'Résultat en Pa : la question demande des bar (1 bar = 10⁵ Pa).'], [PAbar + 0.5 * rho * (vB * vB - vA * vA) / 1e5, 'Signe : P_B = P_A + ½·ρ·(v_A² − v_B²).'], [PAbar + rho * (vA * vA - vB * vB) / 1e5, 'Vous avez oublié le facteur ½.'], [PAbar + dPbern, 'Mélange d’unités : ½·ρ·(v_A² − v_B²) est en Pa, P_A en bar. Convertissez avant d’additionner.']],
-        aide: 'Ordre : 1) ½·ρ·(v_A² − v_B²) en Pa ; 2) P_A en Pa ; 3) additionner ; 4) repasser en bar.', expl: <>P<sub>B</sub> = {nb(PAbar * 1e5)} + 0,5 × {nb(rho)} × ({nb(vA)}² − {nb(vB)}²) = {nb(PBbar * 1e5, 4)} Pa = <b>{avecU(PBbar, 'bar', 4)}</b>.</> },
-    ] };
-};
-
 
 // ── Générateur « somme et produit mêlés » GUIDÉ : Y = T1 + s·T2, chaque terme étant un produit de grandeurs.
 // Retour de Nils (12/12) : pas de QCM de vocabulaire ; on déroule UN calcul à la fois (produit du terme voisin, puis somme/différence, puis division),
@@ -9532,61 +9511,64 @@ const genGuide = d => () => {
   const iT = d.terms.findIndex(tm => tm.includes(cible)), autre = 1 - iT, s = d.sign;
   const autres = d.terms[iT].filter(f => f !== cible), D = autres.reduce((p, f) => p * val[f.s], 1), Ds = autres.map(f => f.s).join('·');
   const Ts = i => d.terms[i].map(f => f.s).join('·'), Tv = i => (i === 0 ? val._T1 : val._T2), Y = d.y.s, U = d.y.u;
-  const tCible = iT === 0 ? (s === 1 ? val._Y - val._T2 : val._Y + val._T2) : (s === 1 ? val._Y - val._T1 : val._T1 - val._Y);
   const tAutre = Tv(autre), nCible = Ts(iT), nAutre = Ts(autre);
   const fx = f => `${f.s} = ${nb(val[f.s])}${f.u ? NB + f.u : ''}`;
-  const etapes = [];
-  const produitAutre = d.terms[autre].length > 1;
-  // Temps « produit » : calculer le terme voisin quand c'est un produit
-  if (produitAutre) {
-    const fs = d.terms[autre], vals = fs.map(f => val[f.s]);
-    etapes.push({ type: 'num', q: <>Premier temps. {fs.map(fx).join(' ; ')}. Calculez <b>{avecIndices(nAutre)}</b>{U ? <>, en {U}</> : null}.</>, unite: U, vrai: tAutre, csMin: 3,
-      pieges: [[vals.reduce((p, v) => p + v, 0), 'Vous avez additionné les facteurs : ' + nAutre + ' est un produit.'], [vals.slice(1).reduce((p, v) => p * v, 1), 'Vous avez oublié un des facteurs du produit.']],
-      aide: `Multipliez ${fs.map(f => f.s).join(' × ')}.`, expl: <>{avecIndices(nAutre)} = {fs.map(f => nb(val[f.s])).join(' × ')} = <b>{au(tAutre, U)}</b>.</> });
-  }
-  // Temps « somme ou différence » : on enlève le terme voisin (ou on retourne la différence)
-  const opTxt = iT === 0 ? (s === 1 ? `${Y} − ${nAutre}` : `${Y} + ${nAutre}`) : (s === 1 ? `${Y} − ${nAutre}` : `${nAutre} − ${Y}`);
-  const piegeSigne = iT === 0 ? (s === 1 ? val._Y + tAutre : val._Y - tAutre) : (s === 1 ? tAutre - val._Y : val._Y + tAutre);
-  const piegeEnvers = iT === 0 ? tAutre - val._Y : (s === 1 ? tAutre - val._Y : val._Y - tAutre);
-  const donneesDeb = produitAutre ? <>Vous avez trouvé {avecIndices(nAutre)} = <b>{au(tAutre, U, 4)}</b>.</> : <>{fx(d.terms[autre][0])}.</>;
-  etapes.push({ type: 'num', q: <>{produitAutre ? 'Deuxième temps. ' : 'Premier temps. '}{donneesDeb} Avec {Y} = <b>{au(val._Y, U, 3)}</b>, calculez <b>{avecIndices(nCible)} = {avecIndices(opTxt)}</b>{U ? <>, en {U}</> : null}.</>, unite: U, vrai: tCible, csMin: 3,
-    pieges: [[piegeSigne, 'Le signe est faux : on défait l’opération en faisant l’inverse (une addition se défait par une soustraction et inversement).'], [piegeEnvers, 'La différence est à l’envers : vérifiez quel nombre est le plus grand.'], [val._Y, 'Vous avez oublié d’enlever le terme voisin.']],
-    aide: `On défait l’addition ou la soustraction : ${nCible} = ${opTxt}.`, expl: <>{avecIndices(nCible)} = {avecIndices(opTxt)} = <b>{au(tCible, U)}</b>.</> });
-  // Temps « division » : isoler la grandeur cherchée dans le produit
+  // Expression littérale du terme cherché : A op B (la formule d'abord, sans aucun nombre)
+  let As, Av, Bs, Bv, op;
+  if (iT === 0) { As = Y; Av = val._Y; Bs = nAutre; Bv = tAutre; op = s === 1 ? '−' : '+'; }
+  else if (s === 1) { As = Y; Av = val._Y; Bs = nAutre; Bv = tAutre; op = '−'; }
+  else { As = nAutre; Av = tAutre; Bs = Y; Bv = val._Y; op = '−'; }
+  const ap = (x, y) => (op === '−' ? x - y : x + y), tCible = ap(Av, Bv), rhs = `${As} ${op} ${Bs}`;
+  const fauxL1 = op === '−' ? [`${nCible} = ${As} + ${Bs}`, `${nCible} = ${Bs} − ${As}`] : [`${nCible} = ${As} − ${Bs}`, `${nCible} = ${Bs} − ${As}`];
+  const bonne1 = `${nCible} = ${rhs}`;
+  const qs = [];
+  qs.push(qcmExpr('g0', <>On cherche <b>{avecIndices(cible.s)}</b>. Avant de l’isoler, on isole le terme qui le contient. Avec des lettres seulement, quelle est l’expression de <b>{avecIndices(nCible)}</b> ?</>, bonne1, fauxL1,
+    'Pour défaire une addition ou une soustraction, on fait l’opération inverse des deux côtés du signe =. Attention à l’ordre dans une soustraction.',
+    <>On enlève (ou on ajoute) le même terme des deux côtés du signe = : <b>{avecIndices(bonne1)}</b>.</>));
+  const bonne2 = `${cible.s} = frac(${rhs}|${Ds})`;
+  const c1v = ap(Av, Bv / D), c2v = ap(Av / D, Bv);
   if (autres.length > 0) {
-    const rang = etapes.length === 1 ? 'Deuxième temps. ' : 'Troisième temps. ';
-    etapes.push({ type: 'num', q: <>{rang}Vous avez trouvé {avecIndices(nCible)} = <b>{au(tCible, U, 4)}</b>. Avec {autres.map(fx).join(' ; ')}, calculez <b>{avecIndices(cible.s)}</b>, en {cible.u}.</>, unite: cible.u, vrai: tCible / D, csMin: 3,
-      pieges: [[tCible * D, 'Vous avez multiplié : ' + cible.s + ' est multiplié par ' + Ds + ' dans le produit, on divise donc.'], ...(autres.length > 1 ? [[tCible / autres.map(f => val[f.s]).sort((x, y) => x - y)[0], 'Vous n’avez divisé que par un des facteurs : il faut diviser par ' + Ds + ' en entier.']] : [])],
-      aide: `${cible.s} est multiplié par ${Ds} : on divise ${nCible} par ${Ds}.`, expl: <>{avecIndices(cible.s)} = <Frac haut={nbPa2(tCible)} bas={autres.map(f => nb(val[f.s])).join(' × ')} /> = <b>{avecU(tCible / D, cible.u)}</b>.</> });
+    qs.push(qcmExpr('g1', <>Maintenant, avec des lettres seulement, quelle est l’expression de <b>{avecIndices(cible.s)}</b> ?</>, bonne2,
+      [`${cible.s} = ${As} ${op} frac(${Bs}|${Ds})`, `${cible.s} = frac(${As}|${Ds}) ${op} ${Bs}`, `${cible.s} = frac(${Ds}|${rhs})`],
+      `${cible.s} est multiplié par ${Ds} : on divise les deux côtés du signe = par ${Ds}, c’est-à-dire toute l’expression, pas un seul terme.`,
+      <>On divise <b>toute</b> l’expression par {avecIndices(Ds)} : <b>{avecIndices(bonne2)}</b>. Diviser un seul des deux termes est l’erreur la plus fréquente.</>));
   }
-  const questions = etapes.map((q, i) => ({ id: 'g' + i, ...q }));
-  const nbT = questions.length;
+  const donnees = [fx({ s: Y, u: U }) && `${Y} = ${au(val._Y, U, 3)}`, ...d.terms[autre].map(fx), ...autres.map(fx)].map((x, i) => <span key={i}>{i ? ' ; ' : ''}{avecIndices(x)}</span>);
+  const piegeSigne = op === '−' ? Av + Bv : Av - Bv, vrai = tCible / D;
+  const pieges = [[(autres.length ? piegeSigne / D : piegeSigne), 'Le signe est faux : une addition se défait par une soustraction et inversement.']];
+  if (autres.length) pieges.push([c1v, `Vous n’avez divisé qu’un seul terme : la division par ${Ds} porte sur toute l’expression (${rhs}).`], [c2v, `Vous n’avez divisé qu’un seul terme : la division par ${Ds} porte sur toute l’expression (${rhs}).`], [tCible, `Il manque la division par ${Ds}.`]);
+  qs.push({ id: autres.length ? 'g2' : 'g1', type: 'num', q: <>Voici la formule : <b>{avecIndices(autres.length ? bonne2 : bonne1)}</b>. Avec {donnees}, calculez <b>{avecIndices(cible.s)}</b>, en {cible.u}.</>, unite: cible.u, vrai, csMin: 3, pieges,
+    aide: 'Remplacez chaque lettre par sa valeur dans la formule, sans oublier les parenthèses de la division, puis calculez en une seule fois.',
+    expl: autres.length ? <>{avecIndices(cible.s)} = <Frac haut={`${nbPa2(Av)} ${op} ${nbPa2(Bv)}`} bas={autres.map(f => nb(val[f.s])).join(' × ')} /> = <b>{avecU(vrai, cible.u)}</b>.</> : <>{avecIndices(cible.s)} = {nbPa2(Av)} {op} {nbPa2(Bv)} = <b>{avecU(vrai, cible.u)}</b>.</> });
   return { formulaire: [d.rel], figure: d.schema ? <Visuel schema={d.schema} /> : undefined,
-    intro: <>{d.contexte} La relation est <b>{avecIndices(d.rel)}</b>. Pour trouver <b>{avecIndices(cible.s)}</b>, on travaille <b>en {nbT === 1 ? 'un seul' : nbT === 2 ? 'deux' : 'trois'} temps</b>, un calcul à la fois. Toutes les données sont déjà dans les unités du calcul.</>,
-    questions };
+    intro: <>{d.contexte} La relation est <b>{avecIndices(d.rel)}</b>. On écrit d’abord la formule avec des lettres seulement ; le calcul numérique ne se fait qu’à la fin, en une seule fois. Les données sont déjà dans les unités du calcul.</>,
+    questions: qs };
 };
 const nbPa2 = x => nb(x, 4);
 const au = (x, u, cs = 3) => (u ? avecU(x, u, cs) : nb(x, cs));
 const AFFINES = [
-  { id: 'aff-thermique', domaine: 'Transferts thermiques', titre: 'Niveau 2 : paroi plane (θi = θe + Φ·Rth) en deux temps guidés', capacite: 'Évaluer la puissance thermique échangée à travers une paroi plane',
+  { id: 'flu-guide', domaine: 'Transport des fluides', titre: 'Niveau 3 : P_B = P_A + ρ·g·h, formule d’abord, un seul calcul', capacite: 'Exploiter la relation fondamentale de la statique des fluides',
+    rel: 'P_B = P_A + ρ·g·h', y: { s: 'P_B', u: 'Pa' }, sign: 1, cibles: ['P_A', 'ρ', 'h'], schema: { type: 'cuve', capteur: false }, contexte: 'Dans un liquide au repos, la pression augmente avec la profondeur : un point B situé à la profondeur h sous un point A a une pression plus grande.',
+    terms: [[{ s: 'P_A', u: 'Pa', min: 1.0e5, max: 1.5e5 }], [{ s: 'ρ', u: 'kg·m⁻³', min: 850, max: 1300 }, { s: 'g', u: 'N·kg⁻¹', fixe: 9.81 }, { s: 'h', u: 'm', min: 1, max: 9 }]] },
+  { id: 'aff-thermique', domaine: 'Transferts thermiques', titre: 'Niveau 3 : paroi plane (θi = θe + Φ·Rth), formule d’abord, un seul calcul', capacite: 'Évaluer la puissance thermique échangée à travers une paroi plane',
     rel: 'θ_i = θ_e + Φ·R_th', y: { s: 'θ_i', u: '°C' }, sign: 1, contexte: 'Une paroi plane sépare l’intérieur d’un local (température θi) de l’extérieur (température θe). Le flux thermique Φ qui la traverse rencontre la résistance thermique Rth de la paroi.',
     terms: [[{ s: 'θ_e', u: '°C', min: 1, max: 15 }], [{ s: 'Φ', u: 'W', min: 100, max: 900 }, { s: 'R_th', u: 'K·W⁻¹', min: 0.01, max: 0.04 }]] },
-  { id: 'aff-meca', domaine: 'Travail du poids : moteur, résistant ou nul selon le trajet', titre: 'Niveau 2 : conservation de l’énergie mécanique (Em = Ec + m·g·h) en temps guidés', capacite: 'Exploiter la conservation de l’énergie mécanique',
+  { id: 'aff-meca', domaine: 'Travail du poids : moteur, résistant ou nul selon le trajet', titre: 'Niveau 3 : conservation de l’énergie mécanique (Em = Ec + m·g·h), formule d’abord, un seul calcul', capacite: 'Exploiter la conservation de l’énergie mécanique',
     rel: 'E_m = E_c + m·g·h', y: { s: 'E_m', u: 'J' }, sign: 1, contexte: 'Un objet de masse m, lâché sans frottement, a une énergie mécanique constante Em. À la hauteur h, il possède l’énergie cinétique Ec et l’énergie potentielle de pesanteur m·g·h.',
     terms: [[{ s: 'E_c', u: 'J', min: 2, max: 400 }], [{ s: 'm', u: 'kg', min: 0.5, max: 20 }, { s: 'g', u: 'N·kg⁻¹', fixe: 9.81 }, { s: 'h', u: 'm', min: 1, max: 20 }]] },
-  { id: 'aff-kohlrausch', domaine: 'Dosage par étalonnage conductimétrique', titre: 'Niveau 2 : conductivité d’un mélange de deux ions (σ = λ1·c1 + λ2·c2) en temps guidés', capacite: 'Calculer la conductivité d’une solution à partir des conductivités ioniques molaires',
+  { id: 'aff-kohlrausch', domaine: 'Dosage par étalonnage conductimétrique', titre: 'Niveau 3 : conductivité d’un mélange de deux ions (σ = λ1·c1 + λ2·c2), formule d’abord, un seul calcul', capacite: 'Calculer la conductivité d’une solution à partir des conductivités ioniques molaires',
     rel: 'σ = λ_1·c_1 + λ_2·c_2', y: { s: 'σ', u: 'mS·m⁻¹' }, sign: 1, contexte: 'Une solution ne contient que deux ions : sa conductivité σ est la somme des contributions de chaque ion (loi de Kohlrausch).',
     terms: [[{ s: 'λ_1', u: 'mS·m²·mol⁻¹', min: 5, max: 20 }, { s: 'c_1', u: 'mol·m⁻³', min: 2, max: 40 }], [{ s: 'λ_2', u: 'mS·m²·mol⁻¹', min: 5, max: 35 }, { s: 'c_2', u: 'mol·m⁻³', min: 2, max: 40 }]] },
-  { id: 'aff-source', chapitres: ['1g-electricite'], titre: 'Niveau 2 : pile réelle, tension aux bornes (U = E − r·I) en temps guidés', capacite: 'Modèle d’une source réelle de tension continue : source idéale en série avec une résistance',
+  { id: 'aff-source', chapitres: ['1g-electricite'], titre: 'Niveau 3 : pile réelle, tension aux bornes (U = E − r·I), formule d’abord, un seul calcul', capacite: 'Modèle d’une source réelle de tension continue : source idéale en série avec une résistance',
     rel: 'U = E − r·I', y: { s: 'U', u: 'V' }, sign: -1, contexte: 'Une pile réelle se modélise par une source idéale de tension E en série avec une résistance interne r. Quand elle débite un courant I, la tension U à ses bornes est plus faible que E.',
     terms: [[{ s: 'E', u: 'V', min: 4.5, max: 12 }], [{ s: 'r', u: 'Ω', min: 0.5, max: 4 }, { s: 'I', u: 'A', min: 0.2, max: 1.5 }]] },
-  { id: 'aff-meca1g', chapitres: ['1g-energie-meca'], titre: 'Niveau 2 : conservation de l’énergie mécanique (Em = Ec + m·g·h) en temps guidés', capacite: 'Exploiter la conservation de l’énergie mécanique',
+  { id: 'aff-meca1g', chapitres: ['1g-energie-meca'], titre: 'Niveau 3 : conservation de l’énergie mécanique (Em = Ec + m·g·h), formule d’abord, un seul calcul', capacite: 'Exploiter la conservation de l’énergie mécanique',
     rel: 'E_m = E_c + m·g·h', y: { s: 'E_m', u: 'J' }, sign: 1, contexte: 'Un objet de masse m, lâché sans frottement, a une énergie mécanique constante Em. À la hauteur h, il possède l’énergie cinétique Ec et l’énergie potentielle de pesanteur m·g·h.',
     terms: [[{ s: 'E_c', u: 'J', min: 2, max: 400 }], [{ s: 'm', u: 'kg', min: 0.5, max: 20 }, { s: 'g', u: 'N·kg⁻¹', fixe: 9.81 }, { s: 'h', u: 'm', min: 1, max: 20 }]] },
-  { id: 'aff-capteur', domaine: 'Capteur : caractéristique et sensibilité', titre: 'Niveau 2 : de la tension de sortie à la température mesurée (Us = U0 + S·θ) en temps guidés', capacite: 'Utiliser la caractéristique de transfert d’un ensemble capteur-conditionneur pour évaluer la grandeur d’entrée à partir de la grandeur de sortie',
+  { id: 'aff-capteur', domaine: 'Capteur : caractéristique et sensibilité', titre: 'Niveau 3 : de la tension de sortie à la température mesurée (Us = U0 + S·θ), formule d’abord, un seul calcul', capacite: 'Utiliser la caractéristique de transfert d’un ensemble capteur-conditionneur pour évaluer la grandeur d’entrée à partir de la grandeur de sortie',
     cibles: ['θ', 'S'], rel: 'U_s = U_0 + S·θ', y: { s: 'U_s', u: 'mV' }, sign: 1, contexte: 'Un capteur de température suivi de son conditionneur a une caractéristique de transfert affine : la tension de sortie Us vaut U0 à 0 °C et augmente de S (sensibilité) par degré.',
     schema: undefined, terms: [[{ s: 'U_0', u: 'mV', min: 200, max: 600 }], [{ s: 'S', u: 'mV·°C⁻¹', min: 5, max: 20 }, { s: 'θ', u: '°C', min: 10, max: 80 }]] },
-  { id: 'aff-etalonnage', domaine: 'Dosages par étalonnage (BTS)', titre: 'Niveau 2 : de l’absorbance à la concentration (A = a·c + b) en temps guidés', capacite: 'Exploiter une droite d’étalonnage pour déterminer une concentration (référentiel BTS non relu mot pour mot)',
+  { id: 'aff-etalonnage', domaine: 'Dosages par étalonnage (BTS)', titre: 'Niveau 3 : de l’absorbance à la concentration (A = a·c + b), formule d’abord, un seul calcul', capacite: 'Exploiter une droite d’étalonnage pour déterminer une concentration (référentiel BTS non relu mot pour mot)',
     cibles: ['c'], rel: 'A = a·c + b', y: { s: 'A', u: '' }, sign: 1, contexte: 'Une droite d’étalonnage relie l’absorbance A d’une solution à sa concentration c : la pente a et l’ordonnée à l’origine b (le « blanc ») sont déterminées avec des solutions étalons.',
     terms: [[{ s: 'b', u: '', min: 0.05, max: 0.1 }], [{ s: 'a', u: 'L·mmol⁻¹', min: 8, max: 16 }, { s: 'c', u: 'mmol·L⁻¹', min: 0.02, max: 0.05 }]] },
 ];
@@ -10381,14 +10363,13 @@ const FAMILLES_BRUTES = [
   { id: 'flu-iso1', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 1 : isoler en une étape (Qv = v·S ; Qm = ρ·Qv)', gen: sansAmbiguite(genFluIso1) },
   { id: 'flu-iso3', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : isoler en deux étapes dans la relation de Bernoulli', gen: sansAmbiguite(genFluIso3Bernoulli) },
   { id: 'flu-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : conversions (d en mm, S en m², Qv en L/min)', gen: sansAmbiguite(genFluConv) },
-  { id: 'flu-stat-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : hauteur de liquide à partir d’une pression en bar', gen: sansAmbiguite(genFluStatConv) },
-  { id: 'flu-complet', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : problème complet (vitesse à partir de Qv en L/min et d en mm)', gen: sansAmbiguite(genFluComplet) },
+  { id: 'flu-stat-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : hauteur de liquide à partir d’une pression en bar, formule d’abord', gen: sansAmbiguite(genFluStatConv) },
+  { id: 'flu-complet', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : vitesse à partir de Qv en L/min et d en mm, formule d’abord', gen: sansAmbiguite(genFluComplet) },
   { id: 'flu-add1', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 1 : défaire une addition (P_B = P_A + ΔP)', gen: sansAmbiguite(genFluAdd1) },
-  { id: 'flu-guide', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 2 : P_B = P_A + ρ·g·h en deux temps guidés', gen: sansAmbiguite(genFluGuide) },
   { id: 'flu-conv-p', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : convertir bar, hPa, cm et mm', gen: sansAmbiguite(genFluConvP) },
-  { id: 'flu-bern-guide', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 3 : Bernoulli pas à pas (un terme à la fois)', gen: sansAmbiguite(genFluBernGuide) },
-  { id: 'flu-somme-num', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 4 : P_B = P_A + ρ·g·h avec bar, hPa, mm', gen: sansAmbiguite(genFluSommeNum) },
-  { id: 'flu-bern-num', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 5 : Bernoulli complet (L/min, mm, bar)', gen: sansAmbiguite(genFluBernNum) },
+  { id: 'flu-bern-guide', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 3 : Bernoulli, formule d’abord, un seul calcul', gen: sansAmbiguite(genFluBernGuide) },
+  { id: 'flu-somme-num', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 4 : P_B = P_A + ρ·g·h avec bar, hPa, mm, formule d’abord', gen: sansAmbiguite(genFluSommeNum) },
+  { id: 'flu-bern-num', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 5 : Bernoulli complet, formule d’abord (L/min, mm)', gen: sansAmbiguite(genFluBernNum) },
   { id: 'rad-lambda', groupe: 'Formules', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Niveau 2 : constante λ et demi-vie, avec changement d’unité de temps (en deux temps guidés)', gen: sansAmbiguite(genRadLambda) },
   { id: 'rad-decroissance', groupe: 'Formules', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Niveau 3 : loi de décroissance radioactive : noyaux restants ou durée (en trois temps guidés)', gen: sansAmbiguite(genRadDecroissance) },
   { id: 'henderson', groupe: 'Formules', domaine: 'pH, pKa et diagramme de prédominance', titre: 'Niveau 3 : pH = pKa + log(base/acide) : calculer le pH ou le rapport (temps guidés)', gen: sansAmbiguite(genHenderson) },
@@ -10402,7 +10383,7 @@ const FAMILLES_BRUTES = [
   { id: 'chaleur-guide', groupe: 'Formules', domaine: 'Premier principe : énergie interne, transferts et bilan d’énergie', titre: 'Niveau 2 : Q = m·c·ΔT, avec ΔT et g → kg (temps guidés)', gen: sansAmbiguite(genChaleurGuide) },
   { id: 'incert-guide', groupe: 'Formules', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Niveau 2 : écart normalisé ou incertitude composée, en deux temps', gen: sansAmbiguite(genEcartIncert) },
   { id: 'son-guide', groupe: 'Formules', domaine: 'Intensité sonore, niveau d’intensité et atténuation', titre: 'Niveau 3 : L = 10·log(I/I₀) dans les deux sens (temps guidés)', gen: sansAmbiguite(genNiveauSon) },
-  { id: 'flu-bern-guide-tg', groupe: 'Formules', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Niveau 3 : Bernoulli pas à pas (un terme à la fois)', gen: sansAmbiguite(genFluBernGuide) },
+  { id: 'flu-bern-guide-tg', groupe: 'Formules', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Niveau 3 : Bernoulli, formule d’abord, un seul calcul', gen: sansAmbiguite(genFluBernGuide) },
   { id: 'conc-guide-2gt', groupe: 'Unités', domaine: 'Solutions et concentration', titre: 'Niveau 1 : concentration en masse, avec mg → g et mL → L (3 petits temps)', gen: sansAmbiguite(genConcMasse) },
   { id: 'dilution-guide-2gt', groupe: 'Formules', domaine: 'Solutions et concentration', titre: 'Niveau 2 : dilution, facteur puis concentration (2 petits temps)', gen: sansAmbiguite(genDilutionGuide) },
   { id: 'vitesse-guide-2gt', groupe: 'Unités', domaine: 'Mouvement et vitesse', titre: 'Niveau 2 : vitesse, avec km/h ↔ m/s ou km et min → m et s (petits temps)', gen: sansAmbiguite(genVitesseGuide) },

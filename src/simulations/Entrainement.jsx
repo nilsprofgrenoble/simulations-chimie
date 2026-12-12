@@ -5,7 +5,8 @@ import { ENONCES } from "./AtelierDonneesBanque";
 import { SITUATIONS } from "./AtelierSituationsBanque";
 import { SCENARIOS } from "./AtelierGraphiqueBanque";
 import { FAMILLES as FAM_REA } from "./AtelierRealiserBanque";
-import { typeDe } from "./realiserParcours";
+import Indices from "../Indices";
+import { typeDe, etapeDe, rangParcours, ETAPES } from "./realiserParcours";
 import { FAMILLES as FAM_ANA } from "./AtelierAnalyserBanque";
 import { FAMILLES as FAM_VAL } from "./AtelierValiderBanque";
 import { useSession, estEleve, estProf, toutLire, rest } from "../serveur";
@@ -161,6 +162,36 @@ function LigneExo({ e, prog, etoiles, ouvrir, montrerTheme }) {
       </span>
       <span className="en-exo-etat">{etoiles[e.cle] ? <Etoiles n={etoiles[e.cle]} /> : fait ? <PastilleFaite taille={24} /> : <Pic n="empty" t={24} style={{ margin: 0 }} />}</span>
     </button>);
+}
+
+// Calculs d'un chapitre en parcours : 1) isoler avec des lettres, 2) convertir, 3) calcul complet ; le reste est replié
+function ParcoursReaChapitre({ exos, prog, etoiles, ouvrir }) {
+  const lies = exos.map(e => { const f = FAM_REA.find(x => x.id === e.ex); return { e, ...(f ? etapeDe(f) : { etape: 0, phrase: '' }) }; });
+  const avec = lies.filter(x => x.etape).sort((a, b) => rangParcours(a.e.ex) - rangParcours(b.e.ex)), reste = lies.filter(x => !x.etape);
+  if (!avec.length) return <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{exos.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />)}</div>;
+  const premier = avec.find(x => !prog[x.e.cle]);
+  return (
+    <div data-parcours-etapes>
+      {ETAPES.map(et => {
+        const its = avec.filter(x => x.etape === et.n);
+        if (!its.length) return null;
+        return (
+          <div key={et.n} style={{ margin: '0 0 12px' }}>
+            <div style={{ fontSize: 14.5, fontWeight: 800, color: KIT.txt }}><span style={{ color: '#357f54' }}>Étape {et.n}</span> · {et.nom}</div>
+            <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 6px' }}>{et.sous}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {its.map(x => <div key={x.e.cle}>
+                {premier === x && <div data-commence-ici style={{ fontSize: 12, fontWeight: 800, color: '#357f54', textTransform: 'uppercase', letterSpacing: 0.4, margin: '2px 0' }}>Commence ici</div>}
+                <LigneExo e={{ ...x.e, titre: <Indices t={x.phrase || x.e.titre} /> }} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />
+              </div>)}
+            </div>
+          </div>);
+      })}
+      {reste.length > 0 && <details data-pour-sentrainer>
+        <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}>▸ Pour s’entraîner encore ({reste.length})</summary>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{reste.map(x => <LigneExo key={x.e.cle} e={{ ...x.e, titre: <Indices t={x.e.titre} /> }} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />)}</div>
+      </details>}
+    </div>);
 }
 
 // Carte d'un chapitre : pictogramme, titre, avancement en étoiles, badge « chapitre en cours » si le professeur l'a choisi
@@ -380,7 +411,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
       {exosRea.length > 0 && <section data-realiser-chapitre style={{ margin: '14px 0 6px' }}>
         <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 4px', fontFamily: TITRE_B }}>Réaliser : les calculs de ce chapitre</div>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 8px' }}>Pour t’entraîner sur les conversions d’unités et les calculs de ce chapitre ({nbFaits(exosRea)} / {exosRea.length} réussis).</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{exosRea.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>
+        <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />
       </section>}
       {auDela.length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
         <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="rocket"/> Pour aller plus loin : au-delà du programme ({auDela.length})</summary>

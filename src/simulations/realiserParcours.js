@@ -51,6 +51,29 @@ export function titreCourt(titre) {
   return i < 0 ? { court: net, detail: '' } : { court: net.slice(0, i).trim(), detail: net.slice(i + 3).trim() };
 }
 
+
+// Parcours en étapes d'un chapitre : 1) isoler avec des lettres, 2) convertir, 3) calcul complet (formule d'abord, un seul calcul à la fin).
+// Un exercice absent de la table (et sans « formule d’abord » dans son titre) reste dans « Pour s’entraîner encore ».
+export const ETAPES = [
+  { n: 1, nom: 'Isoler la grandeur', sous: 'Que des lettres, aucun nombre : on écrit la formule.' },
+  { n: 2, nom: 'Convertir les unités', sous: 'Mettre chaque donnée dans l’unité du calcul.' },
+  { n: 3, nom: 'Calculer : formule d’abord, chiffres à la fin', sous: 'On écrit la formule avec des lettres, on convertit, puis un seul calcul.' },
+];
+export const PARCOURS = {
+  'flu-iso1': [1, 'Isoler en une étape : le produit v·S ou ρ·Qv.'],
+  'flu-add1': [1, 'Défaire une addition : P_B = P_A + ΔP.'],
+  'flu-iso3': [1, 'Isoler dans la relation de Bernoulli, en deux étapes.'],
+  'flu-conv': [2, 'Diamètre en mm, section en m², débit en L/min.'],
+  'flu-guide': [3, 'Statique des fluides : P_B = P_A + ρ·g·h.'],
+  'flu-stat-conv': [3, 'Hauteur de liquide à partir d’une pression lue en bar.'],
+  'flu-complet': [3, 'Vitesse à partir d’un débit en L/min et d’un diamètre en mm.'],
+  'flu-bern-guide': [3, 'Bernoulli : la pression au col d’un rétrécissement.'],
+  'flu-bern-num': [3, 'Bernoulli complet : débit, vitesses, puis pression.'],
+  'flu-conv-p': [0, ''], 'flu-somme-num': [0, ''],   // doublons des étapes 2 et 3 : repliés dans « Pour s’entraîner encore »
+};
+export const rangParcours = id => { const i = Object.keys(PARCOURS).indexOf(id); return i < 0 ? 999 : i; };
+export const etapeDe = f => { const t = PARCOURS[f.id]; return t ? { etape: t[0], phrase: t[1] } : /formule d’abord/.test(f.titre) ? { etape: 3, phrase: '' } : { etape: 0, phrase: '' }; };
+
 // Une entrée par famille d'exercices : { id, cle, type, titre, detail, niveaux: ['1G'], chapitres: ['1g-champ'] }
 // Ordre des exercices transversaux : du plus simple au plus complexe (les exercices de chapitre gardent l'ordre de la banque, après eux)
 const ORDRE_TRANSVERSAL = ['simple', 'prefixes', 'puissances', 'composees', 'vitesses', 'mixte', 'cache-statique', 'cache-thermique'];
@@ -59,7 +82,7 @@ export function construireItems(familles) {
   return [...familles].sort((a, b) => rang(a.id) - rang(b.id)).map(f => {
     const chs = f.chapitres ? CHAPITRES.filter(c => f.chapitres.includes(c.id)) : CHAPITRES.filter(c => (f.domaine && c.domaines.includes(f.domaine) && !cleDans(`36:${f.id}`, c.hors || [])) || cleDans(`36:${f.id}`, c.ajouts || []));   // thème du chapitre, ajout explicite, ou liste de chapitres propre à la famille (f.chapitres), ou ajout explicite (chapitres.js)
     const { court, detail } = titreCourt(f.titre);
-    return { id: f.id, cle: `36:${f.id}`, type: typeDe(f), titre: court, detail, niveaux: [...new Set(chs.map(c => c.niveau))], chapitres: chs.map(c => c.id), theme: f.theme || '' };
+    return { id: f.id, cle: `36:${f.id}`, type: typeDe(f), titre: court, detail, niveaux: [...new Set(chs.map(c => c.niveau))], chapitres: chs.map(c => c.id), theme: f.theme || '', ...etapeDe(f) };
   });
 }
 
