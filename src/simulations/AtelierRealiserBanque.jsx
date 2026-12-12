@@ -9591,6 +9591,104 @@ const AFFINES = [
     terms: [[{ s: 'b', u: '', min: 0.05, max: 0.1 }], [{ s: 'a', u: 'L·mmol⁻¹', min: 8, max: 16 }, { s: 'c', u: 'mmol·L⁻¹', min: 0.02, max: 0.05 }]] },
 ];
 
+// ───────── Exponentielle et logarithme, EN TEMPS GUIDÉS (TSTL : radioactivité, pH et pKa) ─────────
+// Un calcul à la fois ; le résultat du temps précédent est redonné au suivant. Erreurs nommées : ln / log, signe de l'exposant, e^x / 10^x, oubli du facteur initial.
+const ISOTOPES = [{ n: 'l’iode 131', th: 8.02, u: 'j', f: 86400 }, { n: 'le technétium 99m', th: 6.01, u: 'h', f: 3600 }, { n: 'le cobalt 60', th: 5.27, u: 'an', f: 3.156e7 }];
+const genRadLambda = () => {
+  const iso = tire(ISOTOPES), th = iso.th, u = iso.u, f = iso.f, uu = u + '⁻¹';
+  if (Math.random() < 0.5) {
+    const l1 = Math.LN2 / th, ls = l1 / f, f2 = u === 'j' ? 3600 : 86400;
+    return { formulaire: ['λ = frac(ln 2|t_½)'], intro: <>{iso.n[0].toUpperCase() + iso.n.slice(1)} a un temps de demi-vie <b>t<sub>½</sub> = {nb(th)}{NB}{u === 'an' ? 'ans' : u}</b>. On cherche la constante radioactive λ, d’abord dans l’unité de t<sub>½</sub>, puis en s⁻¹ : λ = {avecIndices('frac(ln 2|t_½)')}.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Calculez λ = ln 2 / t<sub>½</sub>, en {uu}. (ln 2 ≈ 0,693)</>, unite: uu, vrai: l1, csMin: 3,
+          pieges: [[Math.LN2 * th, 'Vous avez multiplié : λ s’obtient en divisant ln 2 par t½.'], [1 / th, 'Vous avez oublié ln 2 : λ = ln 2 / t½.'], [Math.log10(2) / th, 'Vous avez pris log 2 ≈ 0,301 au lieu de ln 2 ≈ 0,693.']], aide: 'Divisez 0,693 par t½.', expl: <>λ = <Frac haut="0,693" bas={nb(th)} /> = <b>{avecU(l1, uu)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé λ = <b>{avecU(l1, uu, 4)}</b>. Convertissez-la en s⁻¹ (1 {u === 'an' ? 'an ≈ 3,156 × 10⁷' : u === 'j' ? 'j = 86 400' : 'h = 3 600'} s).</>, unite: 's⁻¹', vrai: ls, csMin: 3,
+          pieges: [[l1 * f, 'Vous avez multiplié : une grandeur « par ' + u + ' » devient plus petite « par seconde », on divise.'], [l1 / f2, 'Mauvais facteur de conversion : ' + (u === 'an' ? 'une année ne vaut pas 86 400 s.' : u === 'j' ? 'un jour ne vaut pas 3 600 s.' : 'une heure ne vaut pas 86 400 s.')]], aide: 'λ est un nombre de désintégrations par unité de temps : divisez par le nombre de secondes.', expl: <>λ = {nb(l1, 4)} ÷ {nb(f, 4)} = <b>{avecU(ls, 's⁻¹')}</b>.</> },
+      ] };
+  }
+  const ls = Number((Math.LN2 / (th * f)).toPrecision(3)), ts = Math.LN2 / ls, tu = ts / f;
+  return { formulaire: ['t½ = frac(ln 2|λ)'], intro: <>On mesure pour {iso.n} une constante radioactive <b>λ = {avecU(ls, 's⁻¹')}</b>. On cherche son temps de demi-vie : t<sub>½</sub> = {avecIndices('frac(ln 2|λ)')}, d’abord en secondes, puis en {u === 'an' ? 'ans' : u === 'j' ? 'jours' : 'heures'}.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Premier temps. Calculez t<sub>½</sub> = ln 2 / λ, en s. (ln 2 ≈ 0,693)</>, unite: 's', vrai: ts, csMin: 3,
+        pieges: [[Math.LN2 * ls, 'Vous avez multiplié : t½ s’obtient en divisant ln 2 par λ.'], [1 / ls, 'Vous avez oublié ln 2 : t½ = ln 2 / λ.'], [Math.log10(2) / ls, 'Vous avez pris log 2 ≈ 0,301 au lieu de ln 2 ≈ 0,693.']], aide: 'Divisez 0,693 par λ.', expl: <>t<sub>½</sub> = <Frac haut="0,693" bas={nb(ls)} /> = <b>{avecU(ts, 's')}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé t<sub>½</sub> = <b>{avecU(ts, 's', 4)}</b>. Convertissez-le en {u === 'an' ? 'ans (1 an ≈ 3,156 × 10⁷ s)' : u === 'j' ? 'jours (1 j = 86 400 s)' : 'heures (1 h = 3 600 s)'}.</>, unite: u === 'an' ? 'an' : u, vrai: tu, csMin: 3,
+        pieges: [[ts * f, 'Vous avez multiplié : des secondes se convertissent en ' + (u === 'an' ? 'ans' : u === 'j' ? 'jours' : 'heures') + ' en divisant.'], [ts / (u === 'j' ? 3600 : 86400), 'Mauvais facteur de conversion.']], aide: 'Divisez par le nombre de secondes d’une unité.', expl: <>t<sub>½</sub> = {nb(ts, 4)} ÷ {nb(f, 4)} = <b>{avecU(tu, u)}</b>.</> },
+    ] };
+};
+
+const genRadDecroissance = () => {
+  const iso = tire(ISOTOPES), u = iso.u, uu = u + '⁻¹', lam = Number((Math.LN2 / iso.th).toPrecision(3)), N0 = alea(2, 9, 2) * 1e9;
+  const form = 'N = N_0·e^(−λ·t)';
+  if (Math.random() < 0.55) {
+    const t = alea(iso.th * 0.6, iso.th * 3.5, 2), x = lam * t, e = Math.exp(-x), N = N0 * e;
+    return { formulaire: [form], intro: <>Un échantillon de {iso.n} contient <b>N₀ = {nb(N0)}</b> noyaux radioactifs (λ = <b>{avecU(lam, uu)}</b>). Pour trouver le nombre N de noyaux restants au bout de <b>t = {nb(t)}{NB}{u === 'an' ? 'ans' : u}</b>, on applique <b>N = N₀·e<sup>−λ·t</sup></b> en trois temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Calculez le produit λ·t (sans unité).</>, unite: '', vrai: x, csMin: 3,
+          pieges: [[lam / t, 'Vous avez divisé : on multiplie λ par t.'], [t / lam, 'Vous avez divisé t par λ : on multiplie.']], aide: 'λ·t : un simple produit. Les unités de temps se compensent.', expl: <>λ·t = {nb(lam)} × {nb(t)} = <b>{nb(x, 3)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé λ·t = <b>{nb(x, 4)}</b>. Calculez e<sup>−λ·t</sup> (touche « e<sup>x</sup> » de la calculatrice, avec −λ·t).</>, unite: '', vrai: e, csMin: 3,
+          pieges: [[Math.exp(x), 'Vous avez oublié le signe moins de l’exposant : une population qui décroît a un facteur inférieur à 1.'], [Math.pow(10, -x), 'Vous avez utilisé 10^x (touche « 10^x ») : ici c’est l’exponentielle e^x.'], [1 - e, 'Vous avez calculé la fraction de noyaux disparus, pas celle des noyaux restants.']], aide: 'Calculatrice : e^(−x) avec x = λ·t. Le résultat est entre 0 et 1.', expl: <>e<sup>−{nb(x, 4)}</sup> = <b>{nb(e, 3)}</b>.</> },
+        { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé e<sup>−λ·t</sup> = <b>{nb(e, 4)}</b>. Calculez N = N₀ × e<sup>−λ·t</sup>.</>, unite: 'noyaux', vrai: N, csMin: 3,
+          pieges: [[e, 'Vous avez oublié de multiplier par N₀ : e^(−λt) est une fraction, pas un nombre de noyaux.'], [N0 * (1 - e), 'C’est le nombre de noyaux désintégrés ; on demande ceux qui restent.']], aide: 'N = N₀ × le facteur trouvé.', expl: <>N = {nb(N0)} × {nb(e, 4)} = <b>{nb(N, 3)}</b>{NB}noyaux.</> },
+      ] };
+  }
+  const fr = tire([0.5, 0.3, 0.2, 0.1, 0.05]), N = Number((N0 * fr).toPrecision(2)), r = N0 / N, L = Math.log(r), t = L / lam;
+  return { formulaire: ['t = frac(1|λ)·ln(frac(N_0|N))'], intro: <>Un échantillon de {iso.n} contient au départ <b>N₀ = {nb(N0)}</b> noyaux radioactifs (λ = <b>{avecU(lam, uu)}</b>). On cherche la durée au bout de laquelle il n’en reste que <b>N = {nb(N)}</b> : on isole t dans N = N₀·e<sup>−λ·t</sup>, soit <b>{avecIndices('t = frac(1|λ)·ln(frac(N_0|N))')}</b>, en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Premier temps. Calculez le rapport N₀ / N.</>, unite: '', vrai: r, csMin: 3,
+        pieges: [[N / N0, 'Rapport à l’envers : c’est N₀ divisé par N (supérieur à 1).']], aide: 'Divisez le nombre de noyaux de départ par le nombre restant.', expl: <>N₀ / N = {nb(N0)} ÷ {nb(N)} = <b>{nb(r, 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé N₀ / N = <b>{nb(r, 4)}</b>. Calculez ln(N₀ / N) (touche « ln »).</>, unite: '', vrai: L, csMin: 3,
+        pieges: [[Math.log10(r), 'Vous avez utilisé « log » (base 10) : la loi de décroissance demande le logarithme népérien « ln ».'], [r, 'Vous n’avez pas appliqué le logarithme.']], aide: 'Touche « ln » de la calculatrice (pas « log »).', expl: <>ln({nb(r, 4)}) = <b>{nb(L, 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé ln(N₀ / N) = <b>{nb(L, 4)}</b>. Avec λ = <b>{avecU(lam, uu)}</b>, calculez t.</>, unite: u === 'an' ? 'ans' : u, vrai: t, csMin: 3,
+        pieges: [[L * lam, 'Vous avez multiplié par λ : on divise ln(N₀/N) par λ.'], [Math.log10(r) / lam, 'Vous avez utilisé log au lieu de ln.']], aide: 't = ln(N₀/N) ÷ λ.', expl: <>t = <Frac haut={nb(L, 4)} bas={nb(lam)} /> = <b>{avecU(t, u === 'an' ? 'ans' : u)}</b>.</> },
+    ] };
+};
+
+const COUPLES = [{ a: 'CH₃COOH', b: 'CH₃COO⁻', pKa: 4.76, nom: 'acide éthanoïque / ion éthanoate' }, { a: 'NH₄⁺', b: 'NH₃', pKa: 9.25, nom: 'ion ammonium / ammoniac' }, { a: 'HCOOH', b: 'HCOO⁻', pKa: 3.75, nom: 'acide méthanoïque / ion méthanoate' }];
+const genHenderson = () => {
+  const c = tire(COUPLES), pKa = c.pKa;
+  if (Math.random() < 0.55) {
+    const AH = alea(10, 50, 2), r0 = tire([0.2, 0.4, 2.5, 4, 5]), A = Number((AH * r0).toPrecision(2)), r = A / AH, L = Math.log10(r), pH = pKa + L;
+    return { formulaire: ['pH = pKa + log(frac([base]|[acide]))'], intro: <>Une solution contient le couple {c.nom} (pKa = <b>{pKa.toFixed(2).replace('.', ',')}</b>) avec [{c.a}] = <b>{nb(AH)}{NB}mmol·L⁻¹</b> et [{c.b}] = <b>{nb(A)}{NB}mmol·L⁻¹</b>. On calcule son pH par <b>{avecIndices(`pH = pKa + log(frac([${c.b}]|[${c.a}]))`)}</b>, en trois temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Calculez le rapport [{c.b}] / [{c.a}] (base sur acide).</>, unite: '', vrai: r, csMin: 2,
+          pieges: [[AH / A, 'Rapport à l’envers : la base est au numérateur, l’acide au dénominateur.']], aide: 'Divisez la concentration de la base par celle de l’acide.', expl: <>{nb(A)} ÷ {nb(AH)} = <b>{nb(r, 3)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé le rapport <b>{nb(r, 3)}</b>. Calculez son logarithme décimal (touche « log »).</>, unite: '', vrai: L, csMin: 2,
+          pieges: [[Math.log(r), 'Vous avez utilisé « ln » : la relation du pH utilise le logarithme décimal « log ».'], [-L, 'Signe inversé : le rapport base/acide est ' + (r > 1 ? 'supérieur' : 'inférieur') + ' à 1, donc son log est ' + (r > 1 ? 'positif.' : 'négatif.')]], aide: 'Touche « log » (base 10).', expl: <>log({nb(r, 3)}) = <b>{nb(L, 3)}</b>.</> },
+        { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé log = <b>{nb(L, 3)}</b>. Calculez le pH = pKa + log.</>, unite: '', vrai: pH, csMin: 3,
+          pieges: [[pKa - L, 'Vous avez soustrait : pH = pKa + log(base/acide).'], [pKa + r, 'Vous avez ajouté le rapport au lieu de son logarithme.']], aide: 'Additionnez le pKa et le logarithme (avec son signe).', expl: <>pH = {pKa.toFixed(2).replace('.', ',')} + ({nb(L, 3)}) = <b>{nb(pH, 3)}</b>.</> },
+      ] };
+  }
+  const d = tire([-1.2, -0.7, -0.3, 0.4, 0.8, 1.3]), pH = Number((pKa + d).toFixed(2)), dd = pH - pKa, r = Math.pow(10, dd);
+  return { formulaire: ['pH = pKa + log(frac([base]|[acide]))'], intro: <>Une solution du couple {c.nom} (pKa = <b>{pKa.toFixed(2).replace('.', ',')}</b>) a un pH mesuré de <b>{nb(pH, 3)}</b>. On cherche le rapport [{c.b}] / [{c.a}] : on isole le logarithme (pH − pKa), puis on utilise la touche « 10<sup>x</sup> ».</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Premier temps. Calculez pH − pKa = log([{c.b}] / [{c.a}]).</>, unite: '', vrai: dd, csMin: 2,
+        pieges: [[-dd, 'Signe inversé : on calcule pH − pKa (et non pKa − pH).'], [pH + pKa, 'Vous avez additionné : on retranche le pKa au pH.']], aide: 'pH − pKa, avec son signe.', expl: <>pH − pKa = {nb(pH, 3)} − {pKa.toFixed(2).replace('.', ',')} = <b>{nb(dd, 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé log([{c.b}] / [{c.a}]) = <b>{nb(dd, 3)}</b>. Calculez le rapport [{c.b}] / [{c.a}] (touche « 10<sup>x</sup> »).</>, unite: '', vrai: r, csMin: 2,
+        pieges: [[Math.exp(dd), 'Vous avez utilisé e^x : l’inverse de « log » est « 10^x ».'], [Math.pow(10, -dd), 'Signe de l’exposant inversé : le rapport vaut 10 à la puissance (pH − pKa).'], [dd, 'Vous avez gardé le logarithme : il faut passer à 10^x.']], aide: 'Rapport = 10^(pH − pKa).', expl: <>[{c.b}] / [{c.a}] = 10<sup>{nb(dd, 3)}</sup> = <b>{nb(r, 3)}</b>.</> },
+    ] };
+};
+
+const genPhLog = () => {
+  if (Math.random() < 0.5) {
+    const m = alea(1.2, 9.5, 2), k = tire([2, 3, 4, 5]), c = m * Math.pow(10, -k), L = Math.log10(c), pH = -L;
+    return { formulaire: ['pH = −log [H₃O⁺]'], intro: <>Dans une solution, [H₃O⁺] = <b>{avecU(c, 'mol·L⁻¹', 2)}</b>. On cherche le pH = −log [H₃O⁺], en deux temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Calculez log [H₃O⁺] (touche « log »).</>, unite: '', vrai: L, csMin: 2,
+          pieges: [[Math.log(c), 'Vous avez utilisé « ln » : le pH est défini avec le logarithme décimal « log ».'], [-L, 'Vous avez déjà changé le signe : ce sera le second temps (le log d’un nombre inférieur à 1 est négatif).']], aide: 'Touche « log » appliquée à la concentration en mol·L⁻¹.', expl: <>log({nb(c, 2)}) = <b>{nb(L, 3)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé log [H₃O⁺] = <b>{nb(L, 3)}</b>. Calculez le pH.</>, unite: '', vrai: pH, csMin: 2,
+          pieges: [[L, 'Vous avez oublié le signe moins : pH = −log [H₃O⁺].']], aide: 'pH = −(le logarithme trouvé).', expl: <>pH = −({nb(L, 3)}) = <b>{nb(pH, 3)}</b>.</> },
+      ] };
+  }
+  const pH = Number(alea(2, 6.5, 2).toFixed(1)), c = Math.pow(10, -pH);
+  return { formulaire: ['[H₃O⁺] = 10^(−pH)'], intro: <>Une solution a un pH de <b>{nb(pH, 2)}</b>. On cherche [H₃O⁺] = 10<sup>−pH</sup>, en deux temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Premier temps. Calculez l’exposant −pH.</>, unite: '', vrai: -pH, csMin: 2,
+        pieges: [[pH, 'Vous avez oublié le signe moins : l’exposant est −pH.']], aide: 'L’exposant est l’opposé du pH.', expl: <>−pH = <b>{nb(-pH, 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé l’exposant <b>{nb(-pH, 2)}</b>. Calculez [H₃O⁺] = 10<sup>{nb(-pH, 2)}</sup>, en mol·L⁻¹ (touche « 10<sup>x</sup> »).</>, unite: 'mol·L⁻¹', vrai: c, csMin: 2,
+        pieges: [[Math.exp(-pH), 'Vous avez utilisé e^x : l’inverse de « log » est « 10^x ».'], [Math.pow(10, pH), 'Signe de l’exposant oublié : [H₃O⁺] est inférieur à 1 mol·L⁻¹ pour un pH positif.']], aide: 'Touche « 10^x » avec l’exposant négatif.', expl: <>10<sup>{nb(-pH, 2)}</sup> = <b>{avecU(c, 'mol·L⁻¹', 2)}</b>.</> },
+    ] };
+};
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -9943,6 +10041,10 @@ const FAMILLES_BRUTES = [
   { id: 'flu-bern-guide', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 3 : Bernoulli pas à pas (un terme à la fois)', gen: sansAmbiguite(genFluBernGuide) },
   { id: 'flu-somme-num', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 4 : P_B = P_A + ρ·g·h avec bar, hPa, mm', gen: sansAmbiguite(genFluSommeNum) },
   { id: 'flu-bern-num', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 5 : Bernoulli complet (L/min, mm, bar)', gen: sansAmbiguite(genFluBernNum) },
+  { id: 'rad-lambda', groupe: 'Formules', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Niveau 2 : constante λ et demi-vie, avec changement d’unité de temps (en deux temps guidés)', gen: sansAmbiguite(genRadLambda) },
+  { id: 'rad-decroissance', groupe: 'Formules', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Niveau 3 : loi de décroissance radioactive : noyaux restants ou durée (en trois temps guidés)', gen: sansAmbiguite(genRadDecroissance) },
+  { id: 'henderson', groupe: 'Formules', domaine: 'pH, pKa et diagramme de prédominance', titre: 'Niveau 3 : pH = pKa + log(base/acide) : calculer le pH ou le rapport (temps guidés)', gen: sansAmbiguite(genHenderson) },
+  { id: 'ph-log', groupe: 'Formules', domaine: 'Acide faible, coefficient de dissociation et Ka', titre: 'Niveau 2 : du pH à [H₃O⁺] et inversement (en deux temps)', gen: sansAmbiguite(genPhLog) },
   ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },

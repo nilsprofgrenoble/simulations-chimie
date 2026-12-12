@@ -4179,5 +4179,9 @@
  "36:aff-source": "REA381",
  "36:aff-meca1g": "REA382",
  "36:aff-capteur": "REA383",
- "36:aff-etalonnage": "REA384"
+ "36:aff-etalonnage": "REA384",
+ "36:rad-lambda": "REA385",
+ "36:rad-decroissance": "REA386",
+ "36:henderson": "REA387",
+ "36:ph-log": "REA388"
 }
