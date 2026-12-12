@@ -9945,6 +9945,53 @@ const genRendementGuide = () => {
     ] };
 };
 
+// ───────── TSTL énergie électrique et ondes, 1G lentille, 1STL pont diviseur (temps guidés) ─────────
+const genKwhGuide = () => {
+  const P = tire([800, 1200, 1500, 2000, 2300]), tmin = tire([20, 30, 45, 90, 150]), th = tmin / 60, Wh = P * th, kWh = Wh / 1000;
+  return { formulaire: ['E = P × Δt', '1 kW·h = 1 000 W·h'], intro: <>Un radiateur de puissance <b>P = {nb(P)}{NB}W</b> fonctionne pendant <b>{nb(tmin)}{NB}min</b>. On cherche l’énergie consommée en kW·h, en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez la durée {nb(tmin)}{NB}min en heures.</>, unite: 'h', vrai: th, csMin: 3, pieges: [[tmin * 60, 'Vous avez multiplié : une heure est plus longue qu’une minute, donc on divise par 60.'], [tmin / 100, '1 h = 60 min, pas 100 min.']], aide: 'Divisez les minutes par 60.', expl: <>{nb(tmin)} / 60 = <b>{avecU(th, 'h', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec P = {nb(P)}{NB}W et Δt = <b>{avecU(th, 'h', 3)}</b>, calculez E = P × Δt, en W·h.</>, unite: 'W·h', vrai: Wh, csMin: 3, pieges: [[P * tmin, 'La durée est restée en minutes : il faut des heures.'], [P / th, 'Vous avez divisé : E = P × Δt.']], aide: 'Multipliez la puissance par la durée en heures.', expl: <>E = {nb(P)} × {nb(th, 3)} = <b>{avecU(Wh, 'W·h', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Convertissez E = <b>{avecU(Wh, 'W·h', 3)}</b> en kW·h.</>, unite: 'kW·h', vrai: kWh, csMin: 3, pieges: [[Wh * 1000, 'Vous avez multiplié : un kilowatt-heure est plus grand qu’un watt-heure, donc on divise par 1 000.'], [Wh / 100, '1 kW·h = 1 000 W·h, pas 100.']], aide: 'Divisez par 1 000.', expl: <>{nb(Wh, 3)} / 1 000 = <b>{avecU(kWh, 'kW·h', 3)}</b>.</> },
+    ] };
+};
+const genJouleGuide = () => {
+  const mA = tire([50, 80, 120, 200, 350]), I = mA / 1000, R = tire([47, 100, 220, 470]), I2 = I * I, P = R * I2;
+  return { formulaire: ['P = R × I²'], intro: <>Un conducteur ohmique de <b>R = {nb(R)}{NB}Ω</b> est parcouru par un courant de <b>{nb(mA)}{NB}mA</b>. On cherche la puissance dissipée par effet Joule en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez l’intensité {nb(mA)}{NB}mA en A.</>, unite: 'A', vrai: I, csMin: 2, pieges: [[mA * 1000, 'Vous avez multiplié : on divise par 1 000.'], [mA / 100, '1 A = 1 000 mA, pas 100.']], aide: 'Divisez par 1 000.', expl: <>{nb(mA)} / 1 000 = <b>{avecU(I, 'A', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec I = <b>{avecU(I, 'A', 2)}</b>, calculez I² (en A², écriture scientifique acceptée).</>, unite: 'A²', vrai: I2, csMin: 3, pieges: [[2 * I, 'Vous avez doublé I : I² = I × I.'], [I2 / I, 'Vous avez divisé au lieu de multiplier I par lui-même.']], aide: 'I × I.', expl: <>I² = {nb(I, 2)} × {nb(I, 2)} = <b>{avecU(I2, 'A²', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec I² = <b>{avecU(I2, 'A²', 3)}</b> et R = {nb(R)}{NB}Ω, calculez P = R × I², en W.</>, unite: 'W', vrai: P, csMin: 3, pieges: [[R * I, 'Vous avez oublié le carré : P = R × I².'], [R * mA * mA, 'L’intensité est restée en mA : il faut des ampères.']], aide: 'Multipliez R par I².', expl: <>P = {nb(R)} × {nb(I2, 3)} = <b>{avecU(P, 'W', 3)}</b>.</> },
+    ] };
+};
+const genOndeGuide = () => {
+  const Tms = tire([2, 4, 5, 8, 10, 20]), v = tire([2, 5, 10, 20, 50]), T = Tms / 1000, f = 1 / T, lam = v / f;
+  return { formulaire: ['f = frac(1|T)', 'λ = frac(v|f)'], intro: <>Une onde progressive sinusoïdale a une période <b>T = {nb(Tms)}{NB}ms</b> et une célérité <b>v = {nb(v)}{NB}m/s</b>. On cherche sa longueur d’onde en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez la période {nb(Tms)}{NB}ms en s.</>, unite: 's', vrai: T, csMin: 2, pieges: [[Tms * 1000, 'Vous avez multiplié : on divise par 1 000.'], [Tms / 100, '1 s = 1 000 ms, pas 100.']], aide: 'Divisez par 1 000.', expl: <>{nb(Tms)} / 1 000 = <b>{avecU(T, 's', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec T = <b>{avecU(T, 's', 2)}</b>, calculez la fréquence f = <Frac haut="1" bas="T" />, en Hz.</>, unite: 'Hz', vrai: f, csMin: 3, pieges: [[T, 'Vous avez gardé T : f = 1 divisé par T.'], [1 / Tms, 'La période est restée en ms : il faut des secondes.']], aide: 'Divisez 1 par T (en s).', expl: <>f = <Frac haut="1" bas={nb(T, 2)} /> = <b>{avecU(f, 'Hz', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec f = <b>{avecU(f, 'Hz', 3)}</b> et v = {nb(v)}{NB}m/s, calculez λ = <Frac haut="v" bas="f" />, en m.</>, unite: 'm', vrai: lam, csMin: 3, pieges: [[v * f, 'Vous avez multiplié : λ = v divisée par f.'], [f / v, 'Fraction à l’envers : λ = v divisée par f.']], aide: 'Divisez la célérité par la fréquence.', expl: <>λ = <Frac haut={nb(v)} bas={nb(f, 3)} /> = <b>{avecU(lam, 'm', 3)}</b>.</> },
+    ] };
+};
+const genLentilleGuide = () => {
+  const fp = tire([10, 15, 20]), x = tire([30, 40, 50, 60]), inv_f = 1 / fp, inv_oa = -1 / x, inv_oap = inv_f + inv_oa, oap = 1 / inv_oap;
+  return { formulaire: ['frac(1|OA′) − frac(1|OA) = frac(1|f′)'], intro: <>Une lentille mince convergente a pour distance focale <b>f′ = {nb(fp)}{NB}cm</b>. Un objet est placé à <b>{nb(x)}{NB}cm</b> avant la lentille : sa position algébrique vaut <b>OA = −{nb(x)}{NB}cm</b>. On cherche la position OA′ de l’image avec la relation de conjugaison, écrite 1/OA′ = 1/OA + 1/f′, en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Calculez 1/OA, en cm⁻¹, avec OA = −{nb(x)}{NB}cm (le signe compte).</>, unite: 'cm⁻¹', vrai: inv_oa, csMin: 3, pieges: [[-inv_oa, 'Vous avez oublié le signe : OA est négatif, donc 1/OA aussi.'], [-x, 'Vous avez donné OA, pas son inverse.']], aide: 'Calculez 1 divisé par (−OA en cm), le résultat est négatif.', expl: <>1/OA = 1 / (−{nb(x)}) = <b>{avecU(inv_oa, 'cm⁻¹', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec 1/OA = <b>{nb(inv_oa, 4)}{NB}cm⁻¹</b> et 1/f′ = {nb(inv_f, 4)}{NB}cm⁻¹, calculez 1/OA′ = 1/OA + 1/f′, en cm⁻¹.</>, unite: 'cm⁻¹', vrai: inv_oap, csMin: 3, pieges: [[inv_f - inv_oa, 'Vous avez soustrait le terme négatif : 1/OA′ = 1/OA + 1/f′ avec 1/OA négatif.'], [inv_oa - inv_f, 'Vous avez inversé l’ordre : 1/OA′ = 1/OA + 1/f′.']], aide: 'Additionnez 1/OA (négatif) et 1/f′.', expl: <>1/OA′ = {nb(inv_oa, 4)} + {nb(inv_f, 4)} = <b>{avecU(inv_oap, 'cm⁻¹', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Vous avez trouvé 1/OA′ = <b>{nb(inv_oap, 4)}{NB}cm⁻¹</b>. Calculez OA′, en cm.</>, unite: 'cm', vrai: oap, csMin: 3, pieges: [[inv_oap, 'Vous avez donné 1/OA′ : il faut encore prendre l’inverse.'], [-oap, 'Le signe est inversé : une image réelle est de l’autre côté de la lentille, OA′ est positif.']], aide: 'OA′ = 1 divisé par 1/OA′.', expl: <>OA′ = 1 / {nb(inv_oap, 4)} = <b>{avecU(oap, 'cm', 3)}</b>.</> },
+    ] };
+};
+const genPontGuide = () => {
+  const E = tire([3.3, 5, 9, 12]), R1 = tire([1, 2.2, 4.7, 10]), R2 = tire([3.3, 6.8, 15, 22]), Rs = R1 + R2, num = E * R2, Us = num / Rs;
+  return { formulaire: ['U_s = E × frac(R_2|R_1 + R_2)'], intro: <>Un pont diviseur de tension est alimenté par <b>E = {nb(E)}{NB}V</b>, avec <b>R₁ = {nb(R1)}{NB}kΩ</b> et <b>R₂ = {nb(R2)}{NB}kΩ</b> en série. La tension de sortie U<sub>s</sub> est prise aux bornes de R₂. On la calcule en trois temps (les résistances restent en kΩ).</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Calculez R₁ + R₂, en kΩ.</>, unite: 'kΩ', vrai: Rs, csMin: 2, pieges: [[R2, 'Vous n’avez gardé que R₂ : on additionne les deux résistances.'], [R1 * R2, 'Vous avez multiplié : en série, on additionne.']], aide: 'Additionnez R₁ et R₂.', expl: <>{nb(R1)} + {nb(R2)} = <b>{avecU(Rs, 'kΩ', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Calculez E × R₂, avec E = {nb(E)}{NB}V et R₂ = {nb(R2)}{NB}kΩ (résultat en V·kΩ).</>, unite: 'V·kΩ', vrai: num, csMin: 3, pieges: [[E * R1, 'Vous avez pris R₁ : la sortie est aux bornes de R₂.'], [E / R2, 'Vous avez divisé : on multiplie E par R₂.']], aide: 'Multipliez E par R₂.', expl: <>{nb(E)} × {nb(R2)} = <b>{avecU(num, 'V·kΩ', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec E × R₂ = <b>{avecU(num, 'V·kΩ', 3)}</b> et R₁ + R₂ = <b>{avecU(Rs, 'kΩ', 3)}</b>, calculez U<sub>s</sub> = <Frac haut="E × R₂" bas="R₁ + R₂" />, en V.</>, unite: 'V', vrai: Us, csMin: 3, pieges: [[num / R2, 'Vous avez divisé par R₂ seul : il faut diviser par R₁ + R₂.'], [E * R1 / Rs, 'Vous avez pris R₁ au numérateur : la sortie est aux bornes de R₂.'], [num * Rs, 'Vous avez multiplié : on divise par R₁ + R₂.']], aide: 'Divisez le premier résultat par la somme R₁ + R₂.', expl: <>U<sub>s</sub> = <Frac haut={nb(num, 3)} bas={nb(Rs, 3)} /> = <b>{avecU(Us, 'V', 3)}</b>.</> },
+    ] };
+};
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -10327,6 +10374,11 @@ const FAMILLES_BRUTES = [
   { id: 'mole-conc-1stl', groupe: 'Unités', domaine: 'Masse molaire, quantité de matière et concentration', titre: 'Niveau 2 : de la masse dissoute à la concentration, avec mL → L (3 temps guidés)', gen: sansAmbiguite(genMoleConc) },
   { id: 'titrage-guide-1g', groupe: 'Formules', domaine: 'Titrage direct', titre: 'Niveau 3 : titrage, de V_E en mL à la concentration (3 temps guidés)', gen: sansAmbiguite(genTitrageGuide) },
   { id: 'rendement-guide-1g', groupe: 'Formules', domaine: 'Synthèse et rendement', titre: 'Niveau 3 : rendement d’une synthèse, de la masse de réactif à η (3 temps guidés)', gen: sansAmbiguite(genRendementGuide) },
+  { id: 'kwh-guide', groupe: 'Unités', domaine: 'Effet Joule : puissance, énergie thermique et pertes', titre: 'Niveau 2 : énergie en kW·h, des minutes aux heures (3 temps guidés)', gen: sansAmbiguite(genKwhGuide) },
+  { id: 'joule-guide', groupe: 'Unités', domaine: 'Effet Joule : puissance, énergie thermique et pertes', titre: 'Niveau 3 : P = R·I² avec des mA (3 temps guidés)', gen: sansAmbiguite(genJouleGuide) },
+  { id: 'onde-guide', groupe: 'Unités', domaine: 'Ondes progressives sinusoïdales', titre: 'Niveau 3 : longueur d’onde à partir de la période en ms (3 temps guidés)', gen: sansAmbiguite(genOndeGuide) },
+  { id: 'lentille-guide', groupe: 'Formules', domaine: 'Lentille mince', titre: 'Niveau 3 : relation de conjugaison pas à pas, avec le signe de OA (3 temps guidés)', gen: sansAmbiguite(genLentilleGuide) },
+  { id: 'pont-guide', groupe: 'Formules', domaine: 'Conditionner et numériser un signal', titre: 'Niveau 3 : tension de sortie d’un pont diviseur (3 temps guidés)', gen: sansAmbiguite(genPontGuide) },
   ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
