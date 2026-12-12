@@ -4209,5 +4209,10 @@
  "36:mole-conc-1g": "REA411",
  "36:mole-conc-1stl": "REA412",
  "36:titrage-guide-1g": "REA413",
- "36:rendement-guide-1g": "REA414"
+ "36:rendement-guide-1g": "REA414",
+ "36:kwh-guide": "REA415",
+ "36:joule-guide": "REA416",
+ "36:onde-guide": "REA417",
+ "36:lentille-guide": "REA418",
+ "36:pont-guide": "REA419"
 }

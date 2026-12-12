@@ -31,7 +31,7 @@ export default {
   ],
   '1g-lentille': [
     { id: 'position', nom: 'Où se forme l’image ?', capacite: 'Exploiter la relation de conjugaison (fournie) pour déterminer la position de l’image d’un objet-plan réel ; réaliser une mise au point.',
-      refs: ['34:lum1-projecteur', '37:prevoir:lum1-mise-au-point', '77:plausible:lum1-val-conjugaison'] },
+      refs: ['36:lentille-guide', '34:lum1-projecteur', '37:prevoir:lum1-mise-au-point', '77:plausible:lum1-val-conjugaison'] },
     { id: 'grandissement', nom: 'Taille et sens de l’image', capacite: 'Exploiter la relation de grandissement (fournie) pour déterminer la taille et le sens de l’image.',
       refs: ['37:prevoir:lum1-grandissement-image-reelle', '77:plausible:lum1-val-grandissement', '77:plausible:lum1-val-grandissement-inverse'] },
     { id: 'virtuelle', nom: 'Image réelle ou image virtuelle', capacite: 'Déterminer les caractéristiques de l’image : réelle ou virtuelle, droite ou renversée, selon la position de l’objet par rapport au foyer.',
