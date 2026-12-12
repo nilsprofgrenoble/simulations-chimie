@@ -10,6 +10,8 @@ import { cheminMenu, itemsDuNoeud, itemsDuType, niveauxDuType, chapitresDuNiveau
 import { SEL_VIDE } from './selectionParcours';
 import { sousThemesDe, dansSousTheme } from './sousThemes';
 import { IllustrationType } from './IllustrationsTypes';
+import Indices from './Indices';
+import { ETAPES } from './simulations/realiserParcours';
 
 const niveauLabel = k => NIVEAUX_CHAPITRES.find(n => n.key === k)?.label || k;
 
@@ -126,6 +128,40 @@ function LigneExo({ it, fait, ouvrir, couleur }) {
       {fait && <span role="img" aria-label="Déjà travaillé" style={{ flex: 'none', color: '#1f9d6b', fontWeight: 800, fontSize: 18 }}>✓</span>}
     </button>);
 }
+// ── Parcours en étapes d'un chapitre (items portant etape 1, 2 ou 3) ──
+function LigneEtape({ it, fait, ouvrir, couleur, debut }) {
+  return (
+    <button type="button" data-exo={it.id} onClick={() => ouvrir(it)} className="pc-ligne" style={{ ...carte(false, couleur), minHeight: 56, border: `1px solid ${debut ? couleur : KIT.bord}`, background: fait ? '#f1fbf8' : '#fff' }}>
+      <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        {debut && <span data-commence-ici style={{ fontSize: 12, fontWeight: 800, color: couleur, textTransform: 'uppercase', letterSpacing: 0.4 }}>Commence ici</span>}
+        <span style={{ fontWeight: 700, fontSize: 14.5, lineHeight: 1.35 }}><Indices t={it.phrase || it.detail || it.titre} /></span>
+        <span style={{ fontSize: 12.5, color: KIT.txt2 }}>{it.titre}</span>
+      </span>
+      {fait && <span role="img" aria-label="Réussi" style={{ flex: 'none', color: '#1f9d6b', fontWeight: 800, fontSize: 18 }}>✓</span>}
+    </button>);
+}
+function ParcoursEtapes({ liste, prog, ouvrir, couleur }) {
+  const avec = liste.filter(i => i.etape), reste = liste.filter(i => !i.etape);
+  const premier = avec.find(i => !prog[i.cle]);
+  return (
+    <div data-parcours-etapes style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      {ETAPES.map(e => {
+        const its = avec.filter(i => i.etape === e.n);
+        if (!its.length) return null;
+        return (
+          <section key={e.n} aria-label={e.nom}>
+            <h3 style={{ margin: '14px 0 2px', fontSize: 16, fontWeight: 800, color: KIT.txt, display: 'flex', gap: 8, alignItems: 'baseline' }}><span style={{ color: couleur }}>Étape {e.n}</span><span>{e.nom}</span></h3>
+            <p style={{ margin: '0 0 8px', fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45 }}>{e.sous}</p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{its.map(it => <LigneEtape key={it.id} it={it} fait={!!prog[it.cle]} ouvrir={ouvrir} couleur={couleur} debut={premier === it} />)}</div>
+          </section>);
+      })}
+      {reste.length > 0 &&
+        <details data-pour-sentrainer style={{ marginTop: 10 }}>
+          <summary style={{ cursor: 'pointer', fontSize: 14.5, fontWeight: 800, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}>Pour s’entraîner encore ({reste.length})</summary>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{reste.map(it => <LigneExo key={it.id} it={it} fait={!!prog[it.cle]} ouvrir={ouvrir} couleur={couleur} />)}</div>
+        </details>}
+    </div>);
+}
 function ListeExos({ liste, prog, ouvrir, couleur, groupes, chapChoisi }) {
   if (!liste.length) return <div style={{ fontSize: 14, color: KIT.txt2 }}>Aucun exercice de ce type pour cette sélection.</div>;
   // Un chapitre est choisi : ses exercices d'abord, les autres chapitres (rien n'est supprimé) sous un titre replié
@@ -133,13 +169,16 @@ function ListeExos({ liste, prog, ouvrir, couleur, groupes, chapChoisi }) {
     const autres = groupes.filter(g => g.cle !== chapChoisi);
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={groupes.filter(g => g.cle === chapChoisi)} />
+        {groupes.find(g => g.cle === chapChoisi).items.some(i => i.etape)
+          ? <ParcoursEtapes liste={groupes.find(g => g.cle === chapChoisi).items} prog={prog} ouvrir={ouvrir} couleur={couleur} />
+          : <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={groupes.filter(g => g.cle === chapChoisi)} />}
         <details data-autres-chapitres>
           <summary style={{ cursor: 'pointer', fontSize: 14.5, fontWeight: 800, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}>Autres chapitres ({autres.length})</summary>
           <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={autres} />
         </details>
       </div>);
   }
+  if (chapChoisi && groupes && groupes.length === 1 && groupes[0].cle === chapChoisi && groupes[0].items.some(i => i.etape)) return <ParcoursEtapes liste={groupes[0].items} prog={prog} ouvrir={ouvrir} couleur={couleur} />;
   if (!groupes) return <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{liste.map(it => <LigneExo key={it.id} it={it} fait={!!prog[it.cle]} ouvrir={ouvrir} couleur={couleur} />)}</div>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -225,7 +264,7 @@ function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
   const groupes = parNiveau ? regrouper(liste, chapitres, sel.niv, sel.ens) : null;
   const chapExos = sel.ch ? filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens, ch: sel.ch }) : [];
   const themes = sel.ch ? sousThemesDe(sel.ch).map(st => ({ st, its: chapExos.filter(i => dansSousTheme(i.cle, st)) })).filter(x => x.its.length) : [];
-  const attendThemeChoix = themes.length > 0 && !sel.st;   // chapitre rangé en thèmes : on fait choisir le thème avant d'afficher des exercices
+  const attendThemeChoix = themes.length > 0 && !sel.st && !chapExos.some(i => i.etape);   // chapitre rangé en thèmes : on fait choisir le thème avant d'afficher des exercices
   let k = 0;   // numéro d'étape : les étapes affichées se suivent (l'enseignement n'existe que pour certains niveaux)
   return (
     <div style={{ maxWidth: 760 }}>
