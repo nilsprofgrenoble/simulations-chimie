@@ -4168,5 +4168,8 @@
  "36:flu-somme-iso": "REA370",
  "36:flu-bern-iso": "REA371",
  "36:flu-somme-num": "REA372",
- "36:flu-bern-num": "REA373"
+ "36:flu-bern-num": "REA373",
+ "36:aff-thermique": "REA374",
+ "36:aff-meca": "REA375",
+ "36:aff-kohlrausch": "REA376"
 }

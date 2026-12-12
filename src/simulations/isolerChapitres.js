@@ -194,7 +194,7 @@ export const SPECS = {
   'tstl-cristallisation': [`η = m_c/m_th | η - ; m_c g 5 80 ; m_th g 85 120`, `ρ = m/V | ρ g·mL⁻¹ ; m g 5 80 ; V mL 5 100`],
   'tstl-distillation': [`n = m/M | n mol ; m g 1 80 ; M g·mol⁻¹ 18 180`, `x = n_i/n_t | x - ; n_i mol 0.1 4 ; n_t mol 4.1 10`],
   'tstl-ondes': [`v = λ·f | v m·s⁻¹ ; λ m 0.1 50 ; f Hz 0.5 50`],
-  'tstl-ondes-observer': [`C = 1/f | C δ ; f m 0.02 0.5`, `G = f_1/f_2 | G - ; f_1 m 0.5 2 ; f_2 m 0.01 0.05`],
+  'tstl-ondes-observer': [`G = f_1/f_2 | G - ; f_1 m 0.5 2 ; f_2 m 0.01 0.05`],
   'tstl-ondes-oscillateurs': [`f = 1/T | f Hz ; T s 0.001 2`, `E = k·x²/2 | E J ; k N·m⁻¹ 5 200 ; x m 0.01 0.2`],
   'tstl-ondes-stationnaires': [`f_n = n·v/(2·L) | f_n Hz ; n - 1 6 int ; v m·s⁻¹ 100 400 ; L m 0.3 2`, `λ_n = 2·L/n | λ_n m ; L m 0.3 2 ; n - 1 6 int`],
   'tstl-ondes-rayonnement': [`λ_max = b/T | λ_max m ; b m·K =2.898e-3 ; T K 300 6000`],
