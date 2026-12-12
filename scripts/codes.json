@@ -4164,5 +4164,9 @@
  "36:flu-iso3": "REA366",
  "36:flu-conv": "REA367",
  "36:flu-stat-conv": "REA368",
- "36:flu-complet": "REA369"
+ "36:flu-complet": "REA369",
+ "36:flu-somme-iso": "REA370",
+ "36:flu-bern-iso": "REA371",
+ "36:flu-somme-num": "REA372",
+ "36:flu-bern-num": "REA373"
 }
