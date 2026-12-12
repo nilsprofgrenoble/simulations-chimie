@@ -1,6 +1,6 @@
 // Test du moteur « Isoler une grandeur » par chapitre (node src/simulations/isolerChapitres.test.mjs)
 import assert from 'node:assert/strict';
-import { SPECS, creerFormule, lireSpec, isoler } from './isolerChapitres.js';
+import { SPECS, creerFormule, lireSpec, isoler, aIsoler } from './isolerChapitres.js';
 const melange = t => [...t].sort(() => Math.random() - 0.5);
 const alea = (a, b, cs = 3) => Number((a + Math.random() * (b - a)).toPrecision(cs));
 const csDe = x => String(x).replace(/^0\.0*|\./g, '').replace(/e.*/, '').length || 1;
@@ -24,6 +24,8 @@ let nbRel = 0, nbIso = 0;
 for (const [ch, liste] of Object.entries(SPECS)) for (const s of liste) {
   const f = creerFormule(s, H), spec = lireSpec(s); nbRel++;
   assert.ok(f.iso.length >= 2, `${ch} : ${s} : au moins deux grandeurs isolables`);
+  assert.ok(aIsoler(f).length >= 1, `${ch} : ${s} : au moins une grandeur à isoler`);
+  assert.ok(aIsoler(f).every(i => i.cible !== spec.gauche), `${ch} : ${s} : la grandeur demandée ne doit pas être déjà isolée à gauche du « = »`);
   for (const it of f.iso) {
     nbIso++;
     assert.equal(new Set([it.bonne, ...it.faux]).size, 3, `${ch} : ${s} → ${it.cible} : 3 propositions distinctes (${it.bonne} | ${it.faux})`);

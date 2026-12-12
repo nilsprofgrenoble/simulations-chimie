@@ -126,8 +126,20 @@ function LigneExo({ it, fait, ouvrir, couleur }) {
       {fait && <span role="img" aria-label="Déjà travaillé" style={{ flex: 'none', color: '#1f9d6b', fontWeight: 800, fontSize: 18 }}>✓</span>}
     </button>);
 }
-function ListeExos({ liste, prog, ouvrir, couleur, groupes }) {
+function ListeExos({ liste, prog, ouvrir, couleur, groupes, chapChoisi }) {
   if (!liste.length) return <div style={{ fontSize: 14, color: KIT.txt2 }}>Aucun exercice de ce type pour cette sélection.</div>;
+  // Un chapitre est choisi : ses exercices d'abord, les autres chapitres (rien n'est supprimé) sous un titre replié
+  if (groupes && chapChoisi && groupes.some(g => g.cle === chapChoisi) && groupes.some(g => g.cle !== chapChoisi)) {
+    const autres = groupes.filter(g => g.cle !== chapChoisi);
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={groupes.filter(g => g.cle === chapChoisi)} />
+        <details data-autres-chapitres>
+          <summary style={{ cursor: 'pointer', fontSize: 14.5, fontWeight: 800, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}>Autres chapitres ({autres.length})</summary>
+          <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={autres} />
+        </details>
+      </div>);
+  }
   if (!groupes) return <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{liste.map(it => <LigneExo key={it.id} it={it} fait={!!prog[it.cle]} ouvrir={ouvrir} couleur={couleur} />)}</div>;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -261,7 +273,7 @@ function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
           <Etape n={sel.niv ? ++k : null} titre={sel.niv ? 'Ton exercice' : 'Les exercices'} couleur={couleur} />
           <div style={{ margin: '-4px 0 10px', fontSize: 13.5, color: KIT.txt2 }}>{liste.length} exercice{liste.length > 1 ? 's' : ''}</div></>}
       </>}
-      {!attendThemeChoix && <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={groupes} />}
+      {!attendThemeChoix && <ListeExos liste={liste} prog={prog} ouvrir={ouvrir} couleur={couleur} groupes={groupes} chapChoisi={sel.ch} />}
     </div>);
 }
 
