@@ -9314,16 +9314,6 @@ const genFluIso1 = () => tire([
 ])();
 
 // 2. Isoler en deux étapes : statique des fluides
-const genFluIso2Statique = () => { const rho = tire([1000, 1030, 850, 1260]), g = 9.81, p0 = 101300, h = alea(0.6, 9, 2), p = Number((p0 + rho * g * h).toPrecision(4)), vrai = (p - p0) / (rho * g);
-  return { formulaire: ['p = p_0 + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
-    intro: <>Dans un liquide au repos, la pression à la profondeur h est <b>p = p<sub>0</sub> + ρ·g·h</b> (p<sub>0</sub> : pression à la surface). Un capteur au fond d’une cuve ouverte mesure p ; on cherche la hauteur de liquide.</>,
-    questions: [
-      qcmExpr('s0', <>Quelle est l’expression de <b>h</b> ?</>, 'h = frac(p − p_0|ρ·g)', ['h = frac(p + p_0|ρ·g)', 'h = p − frac(p_0|ρ·g)', 'h = frac(p|ρ·g)'], 'Deux étapes : d’abord isoler le terme qui contient h (soustraire p₀ aux deux membres), ensuite diviser.', <>On retire p<sub>0</sub> aux deux membres : p − p<sub>0</sub> = ρ·g·h ; puis on divise par ρ·g : <b>h = {avecIndices('frac(p − p_0|ρ·g)')}</b>.</>),
-      { id: 's1', type: 'num', q: <>Calculez h pour p = <b>{nb(p, 4)}{NB}Pa</b>, p<sub>0</sub> = <b>{nb(p0)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b> et g = 9,81{NB}N·kg⁻¹.</>, unite: 'm', vrai, csMin: 3,
-        pieges: [[p / (rho * g), 'Vous avez oublié de retrancher p₀ : la pression à la surface est déjà comprise dans p.'], [(p + p0) / (rho * g), 'Vous avez ajouté p₀ au lieu de le retrancher.'], [(p - p0) / rho, 'Vous avez oublié de diviser aussi par g.']],
-        aide: 'Calculez d’abord p − p₀ (en Pa), puis divisez le résultat par ρ·g.', expl: <>h = <Frac haut={`${nb(p, 4)} − ${nb(p0)}`} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(vrai, 'm')}</b>.</> },
-    ] }; };
-
 // 3. Isoler en deux étapes : Bernoulli (conduite horizontale, fluide parfait)
 const genFluIso3Bernoulli = () => { const rho = tire([1000, 1030, 850]), v1 = alea(0.4, 1.5, 2), v2 = alea(2, 4.5, 2), p1 = alea(1.5, 3, 3) * 1e5,
     w1 = alea(0.5, 1.5, 2), w2 = alea(2.2, 4.5, 2), q1 = alea(1.8, 3, 3) * 1e5, q2 = Number((q1 + 0.5 * rho * (w1 * w1 - w2 * w2)).toPrecision(4)),
@@ -9475,80 +9465,6 @@ const genFluBernGuide = () => {
     ] };
 };
 
-const genFluSommeIso = () => {
-  const forme = tire([0, 1]), cible = tire(['h', 'ρ', 'P_A']);
-  const relation = forme === 0 ? 'P_B = P_A + ρ·g·h' : 'P_B − P_A = ρ·g·h';
-  const rho = tire([1000, 1030, 850, 1260, 13600]), g = 9.81, PA = 101300, h = alea(1, 9, 2), PB = Number((PA + rho * g * h).toPrecision(4));
-  const dP = PB - PA;
-  let q1, q2, q3;
-  if (cible === 'h') {
-    q1 = qcmExpr('o0', <>Pour isoler <b>h</b>, quelle est la <b>première</b> opération ?</>, 'Enlever P_A des deux côtés du signe = : il reste ρ·g·h seul d’un côté',
-      ['Diviser P_A par ρ·g, puis le enlever à P_B', 'Diviser les deux côtés par ρ·g avant de toucher à P_A'], 'D’abord ce qui est ajouté (une addition se défait par une soustraction), ensuite seulement ce qui multiplie h.', 'On défait d’abord l’addition en enlevant P_A des deux côtés : P_B − P_A = ρ·g·h. Puis on divise par ρ·g.');
-    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>h</b> ?</>, 'h = frac(P_B − P_A|ρ·g)', ['h = P_B − frac(P_A|ρ·g)', 'h = frac(P_B + P_A|ρ·g)', 'h = frac(P_A − P_B|ρ·g)'], 'Une fois P_A enlevé des deux côtés, il reste ρ·g·h = P_B − P_A : divisez TOUT le côté gauche… et celui de droite.',
-      <><b>h = {avecIndices('frac(P_B − P_A|ρ·g)')}</b>. Erreurs fréquentes : diviser seulement P_A (parenthèses oubliées), ajouter au lieu de enlever, ou inverser le signe de P_B − P_A.</>);
-    q3 = { id: 'o2', type: 'num', q: <>P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b>, P<sub>A</sub> = <b>{nbPa(PA)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, g = 9,81{NB}N·kg⁻¹. Calculez h.</>, unite: 'm', vrai: dP / (rho * g), csMin: 3,
-      pieges: [[PB - PA / (rho * g), 'Parenthèses oubliées : vous avez divisé P_A seul. Il faut diviser (P_B − P_A).'], [(PB + PA) / (rho * g), 'Signe : P_A se retranche.'], [dP / rho, 'Vous avez oublié de diviser par g.']],
-      aide: 'Ordre des opérations : 1) P_B − P_A ; 2) diviser le résultat par ρ·g.', expl: <>h = <Frac haut={`${nbPa(PB)} − ${nbPa(PA)}`} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(dP / (rho * g), 'm')}</b>.</> };
-  } else if (cible === 'ρ') {
-    q1 = qcmExpr('o0', <>Pour isoler <b>ρ</b>, quelle est la <b>première</b> opération ?</>, 'Enlever P_A des deux côtés du signe = : il reste ρ·g·h seul d’un côté',
-      ['Diviser P_A par g·h, puis le enlever à P_B', 'Diviser les deux côtés par g·h avant de toucher à P_A'], 'D’abord ce qui est ajouté, ensuite seulement ce qui multiplie ρ.', 'On défait d’abord l’addition : P_B − P_A = ρ·g·h. Puis on divise par g·h.');
-    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>ρ</b> ?</>, 'ρ = frac(P_B − P_A|g·h)', ['ρ = P_B − frac(P_A|g·h)', 'ρ = frac(P_B + P_A|g·h)', 'ρ = frac(P_A − P_B|g·h)'], 'Après avoir enlevé P_A, divisez toute la différence P_B − P_A par g·h.',
-      <><b>ρ = {avecIndices('frac(P_B − P_A|g·h)')}</b>. Erreurs fréquentes : division d’un seul terme, signe + au lieu de −, différence à l’envers.</>);
-    q3 = { id: 'o2', type: 'num', q: <>P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b>, P<sub>A</sub> = <b>{nbPa(PA)}{NB}Pa</b>, h = <b>{nb(h)}{NB}m</b>, g = 9,81{NB}N·kg⁻¹. Calculez ρ.</>, unite: 'kg·m⁻³', vrai: dP / (g * h), csMin: 3,
-      pieges: [[PB - PA / (g * h), 'Parenthèses oubliées : vous avez divisé P_A seul. Il faut diviser (P_B − P_A).'], [(PB + PA) / (g * h), 'Signe : P_A se retranche.'], [dP / h, 'Vous avez oublié de diviser par g.']],
-      aide: 'Ordre des opérations : 1) P_B − P_A ; 2) diviser le résultat par g·h.', expl: <>ρ = <Frac haut={`${nbPa(PB)} − ${nbPa(PA)}`} bas={`9,81 × ${nb(h)}`} /> = <b>{avecU(dP / (g * h), 'kg·m⁻³')}</b>.</> };
-  } else {
-    q1 = qcmExpr('o0', <>Pour isoler <b>P<sub>A</sub></b>, quelle est la <b>première</b> opération ?</>, 'Faire passer ρ·g·h de l’autre côté du signe = (en l’enlevant à P_B)',
-      ['Diviser les deux côtés par ρ·g·h', 'Enlever P_B des deux côtés puis tout diviser par ρ·g'], 'P_A est ajouté à ρ·g·h : il n’y a rien à diviser, seulement à déplacer un terme.', 'P_A n’est pas multiplié : on déplace simplement le terme ρ·g·h, ce qui donne P_A = P_B − ρ·g·h.');
-    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>P<sub>A</sub></b> ?</>, 'P_A = P_B − ρ·g·h', ['P_A = P_B + ρ·g·h', 'P_A = ρ·g·h − P_B', 'P_A = frac(P_B|ρ·g·h)'], 'Déplacer un terme ajouté, c’est le soustraire de l’autre côté.',
-      <><b>P<sub>A</sub> = P<sub>B</sub> − ρ·g·h</b>. Erreurs fréquentes : garder le signe +, inverser la différence, diviser alors qu’il n’y a pas de produit à défaire.</>);
-    q3 = { id: 'o2', type: 'num', q: <>P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, h = <b>{nb(h)}{NB}m</b>, g = 9,81{NB}N·kg⁻¹. Calculez P<sub>A</sub>.</>, unite: 'Pa', vrai: PB - rho * g * h, csMin: 3,
-      pieges: [[PB + rho * g * h, 'Signe : P_A = P_B − ρ·g·h (on retranche).'], [rho * g * h - PB, 'Différence à l’envers : P_A = P_B − ρ·g·h.']],
-      aide: 'Ordre des opérations : 1) calculer ρ·g·h ; 2) le enlever à P_B.', expl: <>P<sub>A</sub> = {nbPa(PB)} − {nb(rho)} × 9,81 × {nb(h)} = <b>{avecU(PB - rho * g * h, 'Pa')}</b>.</> };
-  }
-  return { formulaire: [relation], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
-    intro: <>Deux points A et B d’un liquide au repos (masse volumique ρ), B étant plus profond que A de la hauteur h : <b>{forme === 0 ? <>P<sub>B</sub> = P<sub>A</sub> + ρ·g·h</> : <>P<sub>B</sub> − P<sub>A</sub> = ρ·g·h</>}</b>. Pour trouver une grandeur, on défait les opérations dans l’ordre inverse : d’abord l’addition (« + P_A »), puis la multiplication. « Isoler » une grandeur, c’est l’écrire seule d’un côté du signe =.</>,
-    questions: [q1, q2, q3] };
-};
-
-const genFluBernIso = () => {
-  const cible = tire(['P_A', 'ρ', 'v_B']), rho = tire([1000, 1030, 850]), vA = alea(0.4, 1.5, 2), vB = alea(2, 4.5, 2), PA = alea(1.5, 3, 3) * 1e5,
-    PB = Number((PA + 0.5 * rho * (vA * vA - vB * vB)).toPrecision(4)), dv2 = vB * vB - vA * vA, dP = PA - PB;
-  const rel = 'P_A + frac(1|2)·ρ·v_A² = P_B + frac(1|2)·ρ·v_B²';
-  let q1, q2, q3;
-  if (cible === 'P_A') {
-    q1 = qcmExpr('o0', <>Pour isoler <b>P<sub>A</sub></b>, quelle est la <b>première</b> opération ?</>, 'Enlever ½·ρ·v_A² des deux côtés du signe =',
-      ['Diviser les deux côtés par ½·ρ pour simplifier', 'Enlever P_B des deux côtés du signe ='], 'P_A est ajouté à un terme cinétique : on déplace ce terme, on ne divise rien.', 'P_A + ½·ρ·v_A² = … : on retranche ½·ρ·v_A² des deux côtés.');
-    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>P<sub>A</sub></b> ?</>, 'P_A = P_B + frac(1|2)·ρ·(v_B² − v_A²)', ['P_A = P_B + frac(1|2)·ρ·(v_A² − v_B²)', 'P_A = P_B + frac(1|2)·ρ·v_B² − v_A²', 'P_A = P_B + ρ·(v_B² − v_A²)'], 'Regroupez les deux termes cinétiques sous la même parenthèse : ½·ρ·(…).',
-      <><b>P<sub>A</sub> = P<sub>B</sub> + ½·ρ·(v<sub>B</sub>² − v<sub>A</sub>²)</b>. Erreurs fréquentes : signe de la différence inversé, parenthèses oubliées (le ½·ρ ne multiplie que v_B²), facteur ½ oublié.</>);
-    const vrai = PB + 0.5 * rho * dv2;
-    q3 = { id: 'o2', type: 'num', q: <>ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b>, v<sub>A</sub> = <b>{nb(vA)}{NB}m·s⁻¹</b>, v<sub>B</sub> = <b>{nb(vB)}{NB}m·s⁻¹</b>. Calculez P<sub>A</sub>.</>, unite: 'Pa', vrai, csMin: 3,
-      pieges: [[PB + 0.5 * rho * (vA * vA - vB * vB), 'Signe : c’est (v_B² − v_A²), pas l’inverse.'], [PB + 0.5 * rho * vB * vB - vA * vA, 'Parenthèses oubliées : ½·ρ multiplie (v_B² − v_A²) en entier.'], [PB + rho * dv2, 'Vous avez oublié le facteur ½.']],
-      aide: 'Ordre : 1) v_B² − v_A² ; 2) multiplier par ½·ρ ; 3) ajouter P_B.', expl: <>P<sub>A</sub> = {nbPa(PB)} + 0,5 × {nb(rho)} × ({nb(vB)}² − {nb(vA)}²) = <b>{avecU(vrai, 'Pa')}</b>.</> };
-  } else if (cible === 'ρ') {
-    q1 = qcmExpr('o0', <>Pour isoler <b>ρ</b>, quelle est la <b>première</b> opération ?</>, 'Regrouper les termes en P d’un côté et les termes en ρ de l’autre',
-      ['Diviser chaque terme par ρ, un par un', 'Multiplier par 2 seulement le terme de gauche'], 'ρ apparaît dans deux termes : il faut d’abord les rassembler (factoriser) avant de diviser.', 'On écrit P_A − P_B = ½·ρ·(v_B² − v_A²). Ensuite seulement, on divise.');
-    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>ρ</b> ?</>, 'ρ = frac(2·(P_A − P_B)|v_B² − v_A²)', ['ρ = frac(2·P_A − P_B|v_B² − v_A²)', 'ρ = frac(P_A − P_B|v_B² − v_A²)', 'ρ = frac(2·(P_B − P_A)|v_B² − v_A²)'], 'Le 2 multiplie toute la différence de pressions, et on divise par toute la différence de v².',
-      <><b>ρ = {avecIndices('frac(2·(P_A − P_B)|v_B² − v_A²)')}</b>. Erreurs fréquentes : parenthèses oubliées (le 2 ne multiplie que P_A), facteur 2 oublié, différence de pressions à l’envers.</>);
-    const vrai = 2 * dP / dv2;
-    q3 = { id: 'o2', type: 'num', q: <>P<sub>A</sub> = <b>{nbPa(PA)}{NB}Pa</b>, P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b>, v<sub>A</sub> = <b>{nb(vA)}{NB}m·s⁻¹</b>, v<sub>B</sub> = <b>{nb(vB)}{NB}m·s⁻¹</b>. Calculez ρ.</>, unite: 'kg·m⁻³', vrai, csMin: 3, tolRel: 0.02,
-      pieges: [[(2 * PA - PB) / dv2, 'Parenthèses oubliées : le 2 multiplie (P_A − P_B) en entier.'], [dP / dv2, 'Vous avez oublié le facteur 2.'], [-vrai, 'Différence de pressions à l’envers.']],
-      aide: 'Ordre : 1) P_A − P_B ; 2) multiplier par 2 ; 3) diviser par (v_B² − v_A²).', expl: <>ρ = <Frac haut={`2 × (${nbPa(PA)} − ${nbPa(PB)})`} bas={`${nb(vB)}² − ${nb(vA)}²`} /> = <b>{avecU(vrai, 'kg·m⁻³')}</b>.</> };
-  } else {
-    q1 = qcmExpr('o0', <>Pour isoler <b>v<sub>B</sub></b>, quelle est la <b>première</b> opération ?</>, 'Isoler le terme ½·ρ·v_B² (déplacer les autres termes)',
-      ['Prendre tout de suite la racine carrée des deux côtés du signe =', 'Diviser seulement P_B par ½·ρ'], 'La racine carrée ne se prend qu’à la fin, quand v_B² est seul d’un côté.', 'On isole d’abord ½·ρ·v_B², puis v_B², et on prend la racine en dernier.');
-    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>v<sub>B</sub></b> ?</>, 'v_B = sqrt(v_A² + frac(2·(P_A − P_B)|ρ))', ['v_B = v_A + sqrt(frac(2·(P_A − P_B)|ρ))', 'v_B = sqrt(v_A² + frac(P_A − P_B|ρ))', 'v_B = sqrt(v_A² − frac(2·(P_A − P_B)|ρ))'], 'v_B² = v_A² + 2·(P_A − P_B)/ρ : la racine porte sur toute la somme.',
-      <><b>v<sub>B</sub> = {avecIndices('sqrt(v_A² + frac(2·(P_A − P_B)|ρ))')}</b>. Erreurs fréquentes : racine d’un seul terme, facteur 2 oublié, signe inversé.</>);
-    const vrai = Math.sqrt(vA * vA + 2 * dP / rho);
-    q3 = { id: 'o2', type: 'num', q: <>ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, P<sub>A</sub> = <b>{nbPa(PA)}{NB}Pa</b>, P<sub>B</sub> = <b>{nbPa(PB)}{NB}Pa</b>, v<sub>A</sub> = <b>{nb(vA)}{NB}m·s⁻¹</b>. Calculez v<sub>B</sub>.</>, unite: 'm·s⁻¹', vrai, csMin: 3, tolRel: 0.01,
-      pieges: [[vA + Math.sqrt(2 * dP / rho), 'Racine d’un seul terme : la racine porte sur toute la somme v_A² + 2·(P_A − P_B)/ρ.'], [Math.sqrt(vA * vA + dP / rho), 'Vous avez oublié le facteur 2.'], [vrai * vrai, 'Vous avez donné v_B² : n’oubliez pas la racine carrée.']],
-      aide: 'Ordre : 1) P_A − P_B ; 2) × 2 ÷ ρ ; 3) ajouter v_A² ; 4) racine carrée.', expl: <>v<sub>B</sub> = {avecIndices('sqrt(v_A² + frac(2·(P_A − P_B)|ρ))')} = <b>{avecU(vrai, 'm·s⁻¹')}</b>.</> };
-  }
-  return { formulaire: [rel], figure: <Visuel schema={{ type: 'venturi', rapport: 0.5 }} />,
-    intro: <>Dans une conduite horizontale qui se rétrécit (A = point 1 en amont, B = point 2 au col ; fluide parfait incompressible, écoulement permanent, sans frottement) : <b>P<sub>A</sub> + ½·ρ·v<sub>A</sub>² = P<sub>B</sub> + ½·ρ·v<sub>B</sub>²</b>. Ici sommes et produits sont mêlés : on cherche d’abord à rassembler, puis à diviser, puis (si besoin) à prendre la racine.</>,
-    questions: [q1, q2, q3] };
-};
-
 // 8. Sommes et produits mêlés, avec conversions (bar, hPa, mm, cm, L/min)
 const genFluSommeNum = () => {
   const rho = tire([1000, 1030, 850, 1260]), g = 9.81;
@@ -9601,63 +9517,63 @@ const genFluBernNum = () => {
 };
 
 
-// ── Générateur « somme et produit mêlés » : Y = T1 + s·T2, chaque terme étant un produit de grandeurs (le plus souvent un seul facteur pour le terme A).
-// Progression : déplacer l'autre terme, puis diviser ; erreurs nommées : parenthèses oubliées, signe, oubli du terme ; indice = ordre des opérations.
-const genAffine = d => () => {
-  const facteurs = d.terms.flat(), vars = {}, mod = facteurs.filter(f => f.fixe === undefined);
-  const val = {};
+// ── Générateur « somme et produit mêlés » GUIDÉ : Y = T1 + s·T2, chaque terme étant un produit de grandeurs.
+// Retour de Nils (12/12) : pas de QCM de vocabulaire ; on déroule UN calcul à la fois (produit du terme voisin, puis somme/différence, puis division),
+// le résultat du temps précédent étant redonné au suivant. Erreurs nommées : signe, différence à l'envers, oubli d'un facteur, oubli de diviser.
+const genGuide = d => () => {
+  const facteurs = d.terms.flat(), mod = facteurs.filter(f => f.fixe === undefined), val = {};
   for (let k = 0; k < 60; k++) {
     for (const f of facteurs) val[f.s] = f.fixe !== undefined ? f.fixe : alea(f.min, f.max, 2);
     const t = d.terms.map(tm => tm.reduce((p, f) => p * val[f.s], 1)); val._T1 = t[0]; val._T2 = t[1];
-    val._Y = t[0] + d.sign * t[1];
+    val._Y = Number((t[0] + d.sign * t[1]).toPrecision(3));
     if (val._Y > 0 && t[0] > 0 && t[1] > 0) break;
   }
-  const cible = tire(mod.filter(f => d.terms.flat().length));
-  const iT = d.terms.findIndex(tm => tm.includes(cible)), autre = 1 - iT;
+  const cible = tire(mod);
+  const iT = d.terms.findIndex(tm => tm.includes(cible)), autre = 1 - iT, s = d.sign;
   const autres = d.terms[iT].filter(f => f !== cible), D = autres.reduce((p, f) => p * val[f.s], 1), Ds = autres.map(f => f.s).join('·');
-  const Ts = i => d.terms[i].map(f => f.s).join('·'), Tv = i => (i === 0 ? val._T1 : val._T2), Y = d.y.s;
-  // numérateur exact selon le terme visé et le signe : a op b, avec a, b parmi Y, T1, T2
-  const s = d.sign;
-  const cas = iT === 0 ? (s === 1 ? ['Y', '−', 'T2'] : ['Y', '+', 'T2']) : (s === 1 ? ['Y', '−', 'T1'] : ['T1', '−', 'Y']);
-  const nom = k => (k === 'Y' ? Y : Ts(k === 'T1' ? 0 : 1)), vv = k => (k === 'Y' ? val._Y : Tv(k === 'T1' ? 0 : 1));
-  const op = (a, o, b) => (o === '−' ? vv(a) - vv(b) : vv(a) + vv(b));
-  const [a, o, b] = cas, o2 = o === '−' ? '+' : '−';
-  const vrai = op(a, o, b) / D, sans = autres.length === 0;
-  const nm = (x, y, z) => `${nom(x)} ${y} ${nom(z)}`;
-  const bonneExp = sans ? `${cible.s} = ${nm(a, o, b)}` : `${cible.s} = frac(${nm(a, o, b)}|${Ds})`;
-  const fauxExp = sans
-    ? [`${cible.s} = ${nm(a, o2, b)}`, `${cible.s} = ${nm(b, o, a)}`, `${cible.s} = frac(${nom(a)}|${nom(b)})`]
-    : [`${cible.s} = ${nom(a)} ${o} frac(${nom(b)}|${Ds})`, `${cible.s} = frac(${nm(a, o2, b)}|${Ds})`, `${cible.s} = frac(${nm(b, o, a)}|${Ds})`];
-  const autreT = Ts(autre);
-  const q1 = sans
-    ? qcmExpr('o0', <>Pour isoler <b>{avecIndices(cible.s)}</b>, quelle est la <b>première</b> opération ?</>, `Faire passer ${autreT} de l’autre côté du signe =`,
-        [`Diviser les deux côtés du signe = par ${autreT}`, `Multiplier les deux côtés du signe = par ${autreT}`], `${cible.s} est seulement ajouté ou enlevé : il n’y a rien à diviser, on déplace un terme.`, `${cible.s} n’est pas multiplié : on déplace simplement l’autre terme, en changeant son signe.`)
-    : qcmExpr('o0', <>Pour isoler <b>{avecIndices(cible.s)}</b>, quelle est la <b>première</b> opération ?</>, `Faire passer ${autreT} de l’autre côté, pour isoler le produit ${Ts(iT)}`,
-        [`Diviser ${autreT} par ${Ds}, puis le faire passer de l’autre côté`, `Multiplier les deux côtés du signe = par ${Ds}`], 'D’abord le terme qui est ajouté ou enlevé (une addition se défait par une soustraction), ensuite seulement le facteur qui multiplie.', `On défait d’abord l’addition ou la soustraction, ce qui isole ${Ts(iT)}. On divise par ${Ds} ensuite, en une seule fois, tout le membre.`);
-  const q2 = qcmExpr('o1', <>Quelle est l’expression de <b>{avecIndices(cible.s)}</b> ?</>, bonneExp, fauxExp,
-    sans ? 'Déplacer un terme, c’est l’ajouter ou l’enlever de l’autre côté : son signe change.' : `Après avoir déplacé l’autre terme, divisez TOUT ce qui reste de l’autre côté par ${Ds}.`,
-    <><b>{avecIndices(bonneExp)}</b>.{sans ? ' Erreurs fréquentes : garder le même signe, inverser la différence, diviser alors qu’il n’y a pas de produit.' : ' Erreurs fréquentes : parenthèses oubliées (on ne divise qu’un terme), signe inversé, différence à l’envers.'}</>);
-  const donnees = [...facteurs.filter(f => f !== cible && f.fixe === undefined).map(f => `${f.s} = ${nb(val[f.s])}${NB}${f.u}`), `${Y} = ${nb(val._Y, 3)}${NB}${d.y.u}`];
-  const fixes = facteurs.filter(f => f.fixe !== undefined).map(f => `${f.s} = ${nb(f.fixe)}${NB}${f.u}`);
-  const pv = x => Number(x.toPrecision(6));
-  const pieges = sans
-    ? [[vv(a) + (o === '−' ? 1 : -1) * vv(b), 'Signe : en déplaçant un terme de l’autre côté de l’égalité, son signe change.'], [vv(b) - vv(a) * (o === '−' ? 1 : -1), 'Différence à l’envers : vérifiez quel membre contient la grandeur cherchée.'], [vv(a), 'Vous avez oublié de déplacer l’autre terme.']]
-    : [[vv(a) - vv(b) / D * (o === '−' ? 1 : -1), 'Parenthèses oubliées : vous avez divisé un seul terme. Il faut diviser toute la différence (ou la somme) par ' + Ds + '.'], [(vv(a) + (o === '−' ? 1 : -1) * vv(b)) / D, 'Signe : le terme déplacé de l’autre côté change de signe.'], [vv(a) / D, 'Vous avez oublié de déplacer l’autre terme avant de diviser.']];
-  const q3 = { id: 'o2', type: 'num', q: <>{donnees.join(' ; ')}{fixes.length ? ` ; ${fixes.join(' ; ')}` : ''}. Calculez <b>{avecIndices(cible.s)}</b>.</>, unite: cible.u, vrai: pv(vrai), csMin: 3, pieges: pieges.map(([v, m]) => [pv(v), m]),
-    aide: sans ? `Un seul calcul : déplacez ${autreT} de l’autre côté de l’égalité.` : `Ordre des opérations : 1) déplacer ${autreT} (${nom(a)} ${o} ${nom(b)}) ; 2) diviser le résultat par ${Ds}.`,
-    expl: <>{avecIndices(cible.s)} = {sans ? <>{nb(vv(a), 3)} {o} {nb(vv(b), 3)}</> : <Frac haut={`${nb(vv(a), 3)} ${o} ${nb(vv(b), 3)}`} bas={nb(D, 3)} />} = <b>{avecU(vrai, cible.u)}</b>.</> };
+  const Ts = i => d.terms[i].map(f => f.s).join('·'), Tv = i => (i === 0 ? val._T1 : val._T2), Y = d.y.s, U = d.y.u;
+  const tCible = iT === 0 ? (s === 1 ? val._Y - val._T2 : val._Y + val._T2) : (s === 1 ? val._Y - val._T1 : val._T1 - val._Y);
+  const tAutre = Tv(autre), nCible = Ts(iT), nAutre = Ts(autre);
+  const fx = f => `${f.s} = ${nb(val[f.s])}${NB}${f.u}`;
+  const etapes = [];
+  const produitAutre = d.terms[autre].length > 1;
+  // Temps « produit » : calculer le terme voisin quand c'est un produit
+  if (produitAutre) {
+    const fs = d.terms[autre], vals = fs.map(f => val[f.s]);
+    etapes.push({ type: 'num', q: <>Premier temps. {fs.map(fx).join(' ; ')}. Calculez <b>{avecIndices(nAutre)}</b>, en {U}.</>, unite: U, vrai: tAutre, csMin: 3,
+      pieges: [[vals.reduce((p, v) => p + v, 0), 'Vous avez additionné les facteurs : ' + nAutre + ' est un produit.'], [vals.slice(1).reduce((p, v) => p * v, 1), 'Vous avez oublié un des facteurs du produit.']],
+      aide: `Multipliez ${fs.map(f => f.s).join(' × ')}.`, expl: <>{avecIndices(nAutre)} = {fs.map(f => nb(val[f.s])).join(' × ')} = <b>{avecU(tAutre, U)}</b>.</> });
+  }
+  // Temps « somme ou différence » : on enlève le terme voisin (ou on retourne la différence)
+  const opTxt = iT === 0 ? (s === 1 ? `${Y} − ${nAutre}` : `${Y} + ${nAutre}`) : (s === 1 ? `${Y} − ${nAutre}` : `${nAutre} − ${Y}`);
+  const piegeSigne = iT === 0 ? (s === 1 ? val._Y + tAutre : val._Y - tAutre) : (s === 1 ? tAutre - val._Y : val._Y + tAutre);
+  const piegeEnvers = iT === 0 ? tAutre - val._Y : (s === 1 ? tAutre - val._Y : val._Y - tAutre);
+  const donneesDeb = produitAutre ? <>Vous avez trouvé {avecIndices(nAutre)} = <b>{nbPa2(tAutre)}{NB}{U}</b>.</> : <>{fx(d.terms[autre][0])}.</>;
+  etapes.push({ type: 'num', q: <>{produitAutre ? 'Deuxième temps. ' : 'Premier temps. '}{donneesDeb} Avec {Y} = <b>{nb(val._Y, 3)}{NB}{U}</b>, calculez <b>{avecIndices(nCible)} = {avecIndices(opTxt)}</b>, en {U}.</>, unite: U, vrai: tCible, csMin: 3,
+    pieges: [[piegeSigne, 'Le signe est faux : on défait l’opération en faisant l’inverse (une addition se défait par une soustraction et inversement).'], [piegeEnvers, 'La différence est à l’envers : vérifiez quel nombre est le plus grand.'], [val._Y, 'Vous avez oublié d’enlever le terme voisin.']],
+    aide: `On défait l’addition ou la soustraction : ${nCible} = ${opTxt}.`, expl: <>{avecIndices(nCible)} = {avecIndices(opTxt)} = <b>{avecU(tCible, U)}</b>.</> });
+  // Temps « division » : isoler la grandeur cherchée dans le produit
+  if (autres.length > 0) {
+    const rang = etapes.length === 1 ? 'Deuxième temps. ' : 'Troisième temps. ';
+    etapes.push({ type: 'num', q: <>{rang}Vous avez trouvé {avecIndices(nCible)} = <b>{nbPa2(tCible)}{NB}{U}</b>. Avec {autres.map(fx).join(' ; ')}, calculez <b>{avecIndices(cible.s)}</b>, en {cible.u}.</>, unite: cible.u, vrai: tCible / D, csMin: 3,
+      pieges: [[tCible * D, 'Vous avez multiplié : ' + cible.s + ' est multiplié par ' + Ds + ' dans le produit, on divise donc.'], ...(autres.length > 1 ? [[tCible / autres.map(f => val[f.s]).sort((x, y) => x - y)[0], 'Vous n’avez divisé que par un des facteurs : il faut diviser par ' + Ds + ' en entier.']] : [])],
+      aide: `${cible.s} est multiplié par ${Ds} : on divise ${nCible} par ${Ds}.`, expl: <>{avecIndices(cible.s)} = <Frac haut={nbPa2(tCible)} bas={autres.map(f => nb(val[f.s])).join(' × ')} /> = <b>{avecU(tCible / D, cible.u)}</b>.</> });
+  }
+  const questions = etapes.map((q, i) => ({ id: 'g' + i, ...q }));
+  const nbT = questions.length;
   return { formulaire: [d.rel], figure: d.schema ? <Visuel schema={d.schema} /> : undefined,
-    intro: <>{d.contexte} La relation est <b>{avecIndices(d.rel)}</b> : pour trouver une grandeur, on défait les opérations dans l’ordre inverse : d’abord l’addition ou la soustraction, puis la multiplication. « Isoler » une grandeur, c’est l’écrire seule d’un côté du signe =.</>,
-    questions: [q1, q2, q3] };
+    intro: <>{d.contexte} La relation est <b>{avecIndices(d.rel)}</b>. Pour trouver <b>{avecIndices(cible.s)}</b>, on travaille <b>en {nbT === 1 ? 'un seul' : nbT === 2 ? 'deux' : 'trois'} temps</b>, un calcul à la fois. Toutes les données sont déjà dans les unités du calcul.</>,
+    questions };
 };
+const nbPa2 = x => nb(x, 4);
 const AFFINES = [
-  { id: 'aff-thermique', domaine: 'Transferts thermiques', titre: 'Niveau 2 : paroi plane, température de l’autre face (θi = θe + Φ·Rth)', capacite: 'Évaluer la puissance thermique échangée à travers une paroi plane',
+  { id: 'aff-thermique', domaine: 'Transferts thermiques', titre: 'Niveau 2 : paroi plane (θi = θe + Φ·Rth) en deux temps guidés', capacite: 'Évaluer la puissance thermique échangée à travers une paroi plane',
     rel: 'θ_i = θ_e + Φ·R_th', y: { s: 'θ_i', u: '°C' }, sign: 1, contexte: 'Une paroi plane sépare l’intérieur d’un local (température θi) de l’extérieur (température θe). Le flux thermique Φ qui la traverse rencontre la résistance thermique Rth de la paroi.',
     terms: [[{ s: 'θ_e', u: '°C', min: 0, max: 15 }], [{ s: 'Φ', u: 'W', min: 100, max: 900 }, { s: 'R_th', u: 'K·W⁻¹', min: 0.01, max: 0.04 }]] },
-  { id: 'aff-meca', domaine: 'Travail du poids : moteur, résistant ou nul selon le trajet', titre: 'Niveau 2 : conservation de l’énergie mécanique (Em = Ec + m·g·h)', capacite: 'Exploiter la conservation de l’énergie mécanique',
+  { id: 'aff-meca', domaine: 'Travail du poids : moteur, résistant ou nul selon le trajet', titre: 'Niveau 2 : conservation de l’énergie mécanique (Em = Ec + m·g·h) en temps guidés', capacite: 'Exploiter la conservation de l’énergie mécanique',
     rel: 'E_m = E_c + m·g·h', y: { s: 'E_m', u: 'J' }, sign: 1, contexte: 'Un objet de masse m, lâché sans frottement, a une énergie mécanique constante Em. À la hauteur h, il possède l’énergie cinétique Ec et l’énergie potentielle de pesanteur m·g·h.',
     terms: [[{ s: 'E_c', u: 'J', min: 2, max: 400 }], [{ s: 'm', u: 'kg', min: 0.5, max: 20 }, { s: 'g', u: 'N·kg⁻¹', fixe: 9.81 }, { s: 'h', u: 'm', min: 1, max: 20 }]] },
-  { id: 'aff-kohlrausch', domaine: 'Dosage par étalonnage conductimétrique', titre: 'Niveau 2 : conductivité d’un mélange de deux ions (σ = λ1·c1 + λ2·c2)', capacite: 'Calculer la conductivité d’une solution à partir des conductivités ioniques molaires',
+  { id: 'aff-kohlrausch', domaine: 'Dosage par étalonnage conductimétrique', titre: 'Niveau 2 : conductivité d’un mélange de deux ions (σ = λ1·c1 + λ2·c2) en temps guidés', capacite: 'Calculer la conductivité d’une solution à partir des conductivités ioniques molaires',
     rel: 'σ = λ_1·c_1 + λ_2·c_2', y: { s: 'σ', u: 'mS·m⁻¹' }, sign: 1, contexte: 'Une solution ne contient que deux ions : sa conductivité σ est la somme des contributions de chaque ion (loi de Kohlrausch).',
     terms: [[{ s: 'λ_1', u: 'mS·m²·mol⁻¹', min: 5, max: 20 }, { s: 'c_1', u: 'mol·m⁻³', min: 2, max: 40 }], [{ s: 'λ_2', u: 'mS·m²·mol⁻¹', min: 5, max: 35 }, { s: 'c_2', u: 'mol·m⁻³', min: 2, max: 40 }]] },
 ];
@@ -10004,7 +9920,6 @@ const FAMILLES_BRUTES = [
   { id: 'mixte', groupe: 'Unités', theme: 'cache', domaine: 'Transport des fluides', titre: 'Débit massique et vitesse dans une conduite : conversions cachées', gen: () => { const e = genMixte(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'cache-statique', groupe: 'Unités', theme: 'cache', domaine: 'Transport des fluides', titre: 'Pression dans un liquide au repos : PB = PA + ρ·g·(zA − zB), conversions cachées', gen: () => { const e = genCacheStatique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'flu-iso1', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 1 : isoler en une étape (Qv = v·S ; Qm = ρ·Qv)', gen: sansAmbiguite(genFluIso1) },
-  { id: 'flu-iso2', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 2 : isoler en deux étapes dans p = p₀ + ρ·g·h (statique)', gen: sansAmbiguite(genFluIso2Statique) },
   { id: 'flu-iso3', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : isoler en deux étapes dans la relation de Bernoulli', gen: sansAmbiguite(genFluIso3Bernoulli) },
   { id: 'flu-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : conversions (d en mm, S en m², Qv en L/min)', gen: sansAmbiguite(genFluConv) },
   { id: 'flu-stat-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : hauteur de liquide à partir d’une pression en bar', gen: sansAmbiguite(genFluStatConv) },
@@ -10013,13 +9928,11 @@ const FAMILLES_BRUTES = [
   { id: 'flu-guide', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 2 : P_B = P_A + ρ·g·h en deux temps guidés', gen: sansAmbiguite(genFluGuide) },
   { id: 'flu-conv-p', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : convertir bar, hPa, cm et mm', gen: sansAmbiguite(genFluConvP) },
   { id: 'flu-bern-guide', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 3 : Bernoulli pas à pas (un terme à la fois)', gen: sansAmbiguite(genFluBernGuide) },
-  { id: 'flu-somme-iso', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 3 : choisir l’ordre des opérations dans P_B = P_A + ρ·g·h', gen: sansAmbiguite(genFluSommeIso) },
-  { id: 'flu-bern-iso', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : choisir l’ordre des opérations dans Bernoulli (P_A, ρ ou v_B)', gen: sansAmbiguite(genFluBernIso) },
   { id: 'flu-somme-num', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 4 : P_B = P_A + ρ·g·h avec bar, hPa, mm', gen: sansAmbiguite(genFluSommeNum) },
   { id: 'flu-bern-num', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 5 : Bernoulli complet (L/min, mm, bar)', gen: sansAmbiguite(genFluBernNum) },
-  { id: 'aff-thermique', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-thermique').domaine, titre: AFFINES.find(x => x.id === 'aff-thermique').titre, gen: sansAmbiguite(genAffine(AFFINES.find(x => x.id === 'aff-thermique'))) },
-  { id: 'aff-meca', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-meca').domaine, titre: AFFINES.find(x => x.id === 'aff-meca').titre, gen: sansAmbiguite(genAffine(AFFINES.find(x => x.id === 'aff-meca'))) },
-  { id: 'aff-kohlrausch', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-kohlrausch').domaine, titre: AFFINES.find(x => x.id === 'aff-kohlrausch').titre, gen: sansAmbiguite(genAffine(AFFINES.find(x => x.id === 'aff-kohlrausch'))) },
+  { id: 'aff-thermique', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-thermique').domaine, titre: AFFINES.find(x => x.id === 'aff-thermique').titre, gen: sansAmbiguite(genGuide(AFFINES.find(x => x.id === 'aff-thermique'))) },
+  { id: 'aff-meca', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-meca').domaine, titre: AFFINES.find(x => x.id === 'aff-meca').titre, gen: sansAmbiguite(genGuide(AFFINES.find(x => x.id === 'aff-meca'))) },
+  { id: 'aff-kohlrausch', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-kohlrausch').domaine, titre: AFFINES.find(x => x.id === 'aff-kohlrausch').titre, gen: sansAmbiguite(genGuide(AFFINES.find(x => x.id === 'aff-kohlrausch'))) },
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
