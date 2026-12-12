@@ -4214,5 +4214,8 @@
  "36:joule-guide": "REA416",
  "36:onde-guide": "REA417",
  "36:lentille-guide": "REA418",
- "36:pont-guide": "REA419"
+ "36:pont-guide": "REA419",
+ "36:ali-guide": "REA420",
+ "36:can-guide": "REA421",
+ "36:grav-guide-2gt": "REA422"
 }

@@ -13,7 +13,7 @@ export default {
     { id: 'contact-distance', nom: 'Actions à distance, actions de contact', capacite: 'Distinguer les actions à distance (gravitation, poids) des actions de contact (support, fil) et repérer les forces qui s’exercent sur un objet.',
       refs: ['37:prevoir:frc-liste-forces-lustre', '37:prevoir:frc-inventaire-balle'] },
     { id: 'gravitation', nom: 'L’attraction de gravitation', capacite: 'Utiliser l’expression de la force d’interaction gravitationnelle F = G·m₁·m₂ / d² : comment elle change quand la masse ou la distance change.',
-      refs: ['34:gravi.0', '37:relation:ch-grav', '37:prevoir:ch-d-double', '37:prevoir:ch-m-double', '77:plausible:gravitation-eleves'] },
+      refs: ['36:grav-guide-2gt', '34:gravi.0', '37:relation:ch-grav', '37:prevoir:ch-d-double', '37:prevoir:ch-m-double', '77:plausible:gravitation-eleves'] },
     { id: 'poids', nom: 'Le poids d’un objet', capacite: 'Utiliser l’expression du poids P = m × g, approché par l’attraction de la planète sur l’objet ; ne pas confondre masse et poids.',
       refs: ['36:poids-guide-2gt', '34:poids2', '35:poids-planete', '37:prevoir:frc-masse-poids-lune', '37:prevoir:frc-poids-proportionnel', '77:plausible:frc-poids-pomme', '77:plausible:frc-poids-rover', '77:plausible:poids-lune'] },
     { id: 'support', nom: 'La force d’un support', capacite: 'Représenter qualitativement la force exercée par un support (table, sol) dans une situation d’équilibre simple.',
