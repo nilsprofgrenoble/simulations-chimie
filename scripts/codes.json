@@ -4183,5 +4183,15 @@
  "36:rad-lambda": "REA385",
  "36:rad-decroissance": "REA386",
  "36:henderson": "REA387",
- "36:ph-log": "REA388"
+ "36:ph-log": "REA388",
+ "36:rad-lambda-tg": "REA389",
+ "36:rad-decroissance-tg": "REA390",
+ "36:henderson-tg": "REA391",
+ "36:ph-log-tg": "REA392",
+ "36:rc-guide": "REA393",
+ "36:gaz-guide": "REA394",
+ "36:chaleur-guide": "REA395",
+ "36:incert-guide": "REA396",
+ "36:son-guide": "REA397",
+ "36:flu-bern-guide-tg": "REA398"
 }

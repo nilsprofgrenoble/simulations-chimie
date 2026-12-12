@@ -31,7 +31,7 @@ export default {
     { id: 'doppler', nom: 'L’effet Doppler', capacite: 'Exploiter le décalage Doppler δf = f_e·v / c pour déterminer une vitesse ; prévoir le sens du décalage de fréquence.',
       refs: DOPPLER },
     { id: 'niveau-sonore', nom: 'Intensité et niveau sonore', capacite: 'Relier l’intensité sonore et le niveau d’intensité L = 10 log (I / I₀) ; exploiter l’atténuation avec la distance et par absorption.',
-      refs: ['36:dop-calcul', '36:dopg-calcul', '34:isn-sapp-niveau', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '37:prevoir:isn-ana-distance', '37:prevoir:isn-ana-facteur', '37:prevoir:isn-ana-champ-libre',
+      refs: ['36:son-guide', '36:dop-calcul', '36:dopg-calcul', '34:isn-sapp-niveau', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '37:prevoir:isn-ana-distance', '37:prevoir:isn-ana-facteur', '37:prevoir:isn-ana-champ-libre',
         '77:plausible:son-deux-sources-niveau', '77:plausible:isn-val-somme', '77:plausible:isn-val-niveau', '77:plausible:isn-val-distance'] },
   ],
   'tstl-ondes': [
