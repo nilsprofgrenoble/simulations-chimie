@@ -45,7 +45,7 @@ export default {
     { id: 'modes', nom: 'Conduction, convection, rayonnement', capacite: 'Décrire qualitativement les trois modes de transfert thermique ; classer des matériaux selon leur conductivité thermique.',
       refs: ['37:prevoir:therm-prev-modes', '77:plausible:therm-val-isolant'] },
     { id: 'paroi', nom: 'Résistance thermique d’une paroi', capacite: 'Exploiter la résistance thermique d’une paroi plane, déterminer celle d’une paroi à plusieurs couches et évaluer la puissance thermique qui la traverse.',
-      refs: ['34:paroi', '37:hypothese:paroi', '37:prevoir:epaisseur', '37:prevoir:surface', '37:prevoir:therm-prev-serie', '37:relation:vitrage', '77:plausible:therm-lambda-faux', '37:probleme:chambrefroide'] },
+      refs: ['34:paroi', '36:aff-thermique', '37:hypothese:paroi', '37:prevoir:epaisseur', '37:prevoir:surface', '37:prevoir:therm-prev-serie', '37:relation:vitrage', '77:plausible:therm-lambda-faux', '37:probleme:chambrefroide'] },
     { id: 'energie', nom: 'Énergie et puissance pour chauffer', capacite: 'Évaluer l’énergie et la puissance thermique nécessaires pour chauffer un fluide sans changement d’état (Q = m·c·Δθ).',
       refs: ['37:probleme:chauffeeau', '37:relation:resistance', '37:hypothese:chauffage', '37:prevoir:masse', '77:plausible:chauffer-eau', '77:plausible:chauffer-eau-faux', '77:plausible:therm-cuve-ok', '77:compat:c-eau', '77:compat:energie-chauffage'] },
     { id: 'melange', nom: 'Mélanges, changements d’état et pertes', capacite: 'Faire le bilan thermique d’un système avec mélange, changement d’état ou pertes (principe de conservation de l’énergie).',

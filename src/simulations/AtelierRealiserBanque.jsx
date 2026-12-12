@@ -9514,6 +9514,68 @@ const genFluBernNum = () => {
     ] };
 };
 
+
+// ── Générateur « somme et produit mêlés » : Y = T1 + s·T2, chaque terme étant un produit de grandeurs (le plus souvent un seul facteur pour le terme A).
+// Progression : déplacer l'autre terme, puis diviser ; erreurs nommées : parenthèses oubliées, signe, oubli du terme ; indice = ordre des opérations.
+const genAffine = d => () => {
+  const facteurs = d.terms.flat(), vars = {}, mod = facteurs.filter(f => f.fixe === undefined);
+  const val = {};
+  for (let k = 0; k < 60; k++) {
+    for (const f of facteurs) val[f.s] = f.fixe !== undefined ? f.fixe : alea(f.min, f.max, 2);
+    const t = d.terms.map(tm => tm.reduce((p, f) => p * val[f.s], 1)); val._T1 = t[0]; val._T2 = t[1];
+    val._Y = t[0] + d.sign * t[1];
+    if (val._Y > 0 && t[0] > 0 && t[1] > 0) break;
+  }
+  const cible = tire(mod.filter(f => d.terms.flat().length));
+  const iT = d.terms.findIndex(tm => tm.includes(cible)), autre = 1 - iT;
+  const autres = d.terms[iT].filter(f => f !== cible), D = autres.reduce((p, f) => p * val[f.s], 1), Ds = autres.map(f => f.s).join('·');
+  const Ts = i => d.terms[i].map(f => f.s).join('·'), Tv = i => (i === 0 ? val._T1 : val._T2), Y = d.y.s;
+  // numérateur exact selon le terme visé et le signe : a op b, avec a, b parmi Y, T1, T2
+  const s = d.sign;
+  const cas = iT === 0 ? (s === 1 ? ['Y', '−', 'T2'] : ['Y', '+', 'T2']) : (s === 1 ? ['Y', '−', 'T1'] : ['T1', '−', 'Y']);
+  const nom = k => (k === 'Y' ? Y : Ts(k === 'T1' ? 0 : 1)), vv = k => (k === 'Y' ? val._Y : Tv(k === 'T1' ? 0 : 1));
+  const op = (a, o, b) => (o === '−' ? vv(a) - vv(b) : vv(a) + vv(b));
+  const [a, o, b] = cas, o2 = o === '−' ? '+' : '−';
+  const vrai = op(a, o, b) / D, sans = autres.length === 0;
+  const nm = (x, y, z) => `${nom(x)} ${y} ${nom(z)}`;
+  const bonneExp = sans ? `${cible.s} = ${nm(a, o, b)}` : `${cible.s} = frac(${nm(a, o, b)}|${Ds})`;
+  const fauxExp = sans
+    ? [`${cible.s} = ${nm(a, o2, b)}`, `${cible.s} = ${nm(b, o, a)}`, `${cible.s} = frac(${nom(a)}|${nom(b)})`]
+    : [`${cible.s} = ${nom(a)} ${o} frac(${nom(b)}|${Ds})`, `${cible.s} = frac(${nm(a, o2, b)}|${Ds})`, `${cible.s} = frac(${nm(b, o, a)}|${Ds})`];
+  const autreT = Ts(autre);
+  const q1 = sans
+    ? qcmExpr('o0', <>Pour isoler <b>{avecIndices(cible.s)}</b>, quelle est la <b>première</b> opération ?</>, `Déplacer le terme ${autreT} de l’autre côté de l’égalité`,
+        [`Diviser les deux membres par ${autreT}`, `Multiplier les deux membres par ${autreT}`], `${cible.s} est seulement ajouté ou retranché : il n’y a rien à diviser, on déplace un terme.`, `${cible.s} n’est pas multiplié : on déplace simplement l’autre terme, en changeant son signe.`)
+    : qcmExpr('o0', <>Pour isoler <b>{avecIndices(cible.s)}</b>, quelle est la <b>première</b> opération ?</>, `Déplacer le terme ${autreT} de l’autre côté, pour isoler le produit ${Ts(iT)}`,
+        [`Diviser ${autreT} par ${Ds}, puis le déplacer`, `Multiplier les deux membres par ${Ds}`], 'D’abord le terme qui est ajouté ou retranché (une addition se défait par une soustraction), ensuite seulement le facteur qui multiplie.', `On défait d’abord l’addition ou la soustraction, ce qui isole ${Ts(iT)}. On divise par ${Ds} ensuite, en une seule fois, tout le membre.`);
+  const q2 = qcmExpr('o1', <>Quelle est l’expression de <b>{avecIndices(cible.s)}</b> ?</>, bonneExp, fauxExp,
+    sans ? 'Déplacer un terme, c’est l’ajouter ou le retrancher de l’autre côté : son signe change.' : `Après avoir déplacé l’autre terme, divisez TOUT le membre obtenu par ${Ds}.`,
+    <><b>{avecIndices(bonneExp)}</b>.{sans ? ' Erreurs fréquentes : garder le même signe, inverser la différence, diviser alors qu’il n’y a pas de produit.' : ' Erreurs fréquentes : parenthèses oubliées (on ne divise qu’un terme), signe inversé, différence à l’envers.'}</>);
+  const donnees = [...facteurs.filter(f => f !== cible && f.fixe === undefined).map(f => `${f.s} = ${nb(val[f.s])}${NB}${f.u}`), `${Y} = ${nb(val._Y, 3)}${NB}${d.y.u}`];
+  const fixes = facteurs.filter(f => f.fixe !== undefined).map(f => `${f.s} = ${nb(f.fixe)}${NB}${f.u}`);
+  const pv = x => Number(x.toPrecision(6));
+  const pieges = sans
+    ? [[vv(a) + (o === '−' ? 1 : -1) * vv(b), 'Signe : en déplaçant un terme de l’autre côté de l’égalité, son signe change.'], [vv(b) - vv(a) * (o === '−' ? 1 : -1), 'Différence à l’envers : vérifiez quel membre contient la grandeur cherchée.'], [vv(a), 'Vous avez oublié de déplacer l’autre terme.']]
+    : [[vv(a) - vv(b) / D * (o === '−' ? 1 : -1), 'Parenthèses oubliées : vous avez divisé un seul terme. Il faut diviser toute la différence (ou la somme) par ' + Ds + '.'], [(vv(a) + (o === '−' ? 1 : -1) * vv(b)) / D, 'Signe : le terme déplacé de l’autre côté change de signe.'], [vv(a) / D, 'Vous avez oublié de déplacer l’autre terme avant de diviser.']];
+  const q3 = { id: 'o2', type: 'num', q: <>{donnees.join(' ; ')}{fixes.length ? ` ; ${fixes.join(' ; ')}` : ''}. Calculez <b>{avecIndices(cible.s)}</b>.</>, unite: cible.u, vrai: pv(vrai), csMin: 3, pieges: pieges.map(([v, m]) => [pv(v), m]),
+    aide: sans ? `Un seul calcul : déplacez ${autreT} de l’autre côté de l’égalité.` : `Ordre des opérations : 1) déplacer ${autreT} (${nom(a)} ${o} ${nom(b)}) ; 2) diviser le résultat par ${Ds}.`,
+    expl: <>{avecIndices(cible.s)} = {sans ? <>{nb(vv(a), 3)} {o} {nb(vv(b), 3)}</> : <Frac haut={`${nb(vv(a), 3)} ${o} ${nb(vv(b), 3)}`} bas={nb(D, 3)} />} = <b>{avecU(vrai, cible.u)}</b>.</> };
+  return { formulaire: [d.rel], figure: d.schema ? <Visuel schema={d.schema} /> : undefined,
+    intro: <>{d.contexte} La relation est <b>{avecIndices(d.rel)}</b> : une somme (ou une différence) et un produit sont mêlés. On défait d’abord l’addition ou la soustraction, puis la multiplication.</>,
+    questions: [q1, q2, q3] };
+};
+const AFFINES = [
+  { id: 'aff-thermique', domaine: 'Transferts thermiques', titre: 'Niveau 2 : paroi plane, température de l’autre face (θi = θe + Φ·Rth)', capacite: 'Évaluer la puissance thermique échangée à travers une paroi plane',
+    rel: 'θ_i = θ_e + Φ·R_th', y: { s: 'θ_i', u: '°C' }, sign: 1, contexte: 'Une paroi plane sépare l’intérieur d’un local (température θi) de l’extérieur (température θe). Le flux thermique Φ qui la traverse rencontre la résistance thermique Rth de la paroi.',
+    terms: [[{ s: 'θ_e', u: '°C', min: 0, max: 15 }], [{ s: 'Φ', u: 'W', min: 100, max: 900 }, { s: 'R_th', u: 'K·W⁻¹', min: 0.01, max: 0.04 }]] },
+  { id: 'aff-meca', domaine: 'Travail du poids : moteur, résistant ou nul selon le trajet', titre: 'Niveau 2 : conservation de l’énergie mécanique (Em = Ec + m·g·h)', capacite: 'Exploiter la conservation de l’énergie mécanique',
+    rel: 'E_m = E_c + m·g·h', y: { s: 'E_m', u: 'J' }, sign: 1, contexte: 'Un objet de masse m, lâché sans frottement, a une énergie mécanique constante Em. À la hauteur h, il possède l’énergie cinétique Ec et l’énergie potentielle de pesanteur m·g·h.',
+    terms: [[{ s: 'E_c', u: 'J', min: 2, max: 400 }], [{ s: 'm', u: 'kg', min: 0.5, max: 20 }, { s: 'g', u: 'N·kg⁻¹', fixe: 9.81 }, { s: 'h', u: 'm', min: 1, max: 20 }]] },
+  { id: 'aff-kohlrausch', domaine: 'Dosage par étalonnage conductimétrique', titre: 'Niveau 2 : conductivité d’un mélange de deux ions (σ = λ1·c1 + λ2·c2)', capacite: 'Calculer la conductivité d’une solution à partir des conductivités ioniques molaires',
+    rel: 'σ = λ_1·c_1 + λ_2·c_2', y: { s: 'σ', u: 'mS·m⁻¹' }, sign: 1, contexte: 'Une solution ne contient que deux ions : sa conductivité σ est la somme des contributions de chaque ion (loi de Kohlrausch).',
+    terms: [[{ s: 'λ_1', u: 'mS·m²·mol⁻¹', min: 5, max: 20 }, { s: 'c_1', u: 'mol·m⁻³', min: 2, max: 40 }], [{ s: 'λ_2', u: 'mS·m²·mol⁻¹', min: 5, max: 35 }, { s: 'c_2', u: 'mol·m⁻³', min: 2, max: 40 }]] },
+];
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -9865,6 +9927,9 @@ const FAMILLES_BRUTES = [
   { id: 'flu-bern-iso', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 2 : isoler P_A, ρ ou v_B dans la relation de Bernoulli (sommes et produits mêlés)', gen: sansAmbiguite(genFluBernIso) },
   { id: 'flu-somme-num', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : P_B = P_A + ρ·g·h avec bar, hPa, mm', gen: sansAmbiguite(genFluSommeNum) },
   { id: 'flu-bern-num', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : Bernoulli complet (L/min, mm, bar)', gen: sansAmbiguite(genFluBernNum) },
+  { id: 'aff-thermique', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-thermique').domaine, titre: AFFINES.find(x => x.id === 'aff-thermique').titre, gen: sansAmbiguite(genAffine(AFFINES.find(x => x.id === 'aff-thermique'))) },
+  { id: 'aff-meca', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-meca').domaine, titre: AFFINES.find(x => x.id === 'aff-meca').titre, gen: sansAmbiguite(genAffine(AFFINES.find(x => x.id === 'aff-meca'))) },
+  { id: 'aff-kohlrausch', groupe: 'Formules', domaine: AFFINES.find(x => x.id === 'aff-kohlrausch').domaine, titre: AFFINES.find(x => x.id === 'aff-kohlrausch').titre, gen: sansAmbiguite(genAffine(AFFINES.find(x => x.id === 'aff-kohlrausch'))) },
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
