@@ -9387,6 +9387,133 @@ const genFluComplet = () => { const [d1, d2] = tire([[40, 32], [40, 25], [50, 40
         aide: 'Le débit se conserve : v₁·S₁ = v₂·S₂. Calculez S₂ comme S₁, ou comparez les sections par le carré des diamètres.', expl: <>v<sub>2</sub> = <Frac haut={nb(Qv)} bas={nb(S2)} /> = <b>{avecU(vB, 'm·s⁻¹')}</b> (v<sub>1</sub>·S<sub>1</sub> = v<sub>2</sub>·S<sub>2</sub>).</> },
     ] }; };
 
+
+// 7. Sommes et produits mêlés : P_B = P_A + ρ·g·h et Bernoulli. Progression : déplacer le terme ajouté, puis diviser. Indice = l'ordre des opérations.
+const genFluSommeIso = () => {
+  const forme = tire([0, 1]), cible = tire(['h', 'ρ', 'P_A']);
+  const relation = forme === 0 ? 'P_B = P_A + ρ·g·h' : 'P_B − P_A = ρ·g·h';
+  const rho = tire([1000, 1030, 850, 1260, 13600]), g = 9.81, PA = 101300, h = alea(1, 9, 2), PB = Number((PA + rho * g * h).toPrecision(4));
+  const dP = PB - PA;
+  let q1, q2, q3;
+  if (cible === 'h') {
+    q1 = qcmExpr('o0', <>Pour isoler <b>h</b>, quelle est la <b>première</b> opération ?</>, 'Retrancher P_A aux deux membres : on isole le terme ρ·g·h',
+      ['Diviser P_A par ρ·g, puis le retrancher à P_B', 'Diviser les deux membres par ρ·g avant de toucher à P_A'], 'D’abord le terme qui est ajouté (une addition se défait par une soustraction), ensuite seulement le facteur qui multiplie h.', 'On défait d’abord l’addition : P_B − P_A = ρ·g·h. Puis on divise par ρ·g.');
+    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>h</b> ?</>, 'h = frac(P_B − P_A|ρ·g)', ['h = P_B − frac(P_A|ρ·g)', 'h = frac(P_B + P_A|ρ·g)', 'h = frac(P_A − P_B|ρ·g)'], 'Une fois P_A retranché des deux côtés, il reste ρ·g·h = P_B − P_A : divisez TOUT le membre de gauche… et celui de droite.',
+      <><b>h = {avecIndices('frac(P_B − P_A|ρ·g)')}</b>. Erreurs fréquentes : diviser seulement P_A (parenthèses oubliées), ajouter au lieu de retrancher, ou inverser le signe de P_B − P_A.</>);
+    q3 = { id: 'o2', type: 'num', q: <>P<sub>B</sub> = <b>{nb(PB, 4)}{NB}Pa</b>, P<sub>A</sub> = <b>{nb(PA)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, g = 9,81{NB}N·kg⁻¹. Calculez h.</>, unite: 'm', vrai: dP / (rho * g), csMin: 3,
+      pieges: [[PB - PA / (rho * g), 'Parenthèses oubliées : vous avez divisé P_A seul. Il faut diviser (P_B − P_A).'], [(PB + PA) / (rho * g), 'Signe : P_A se retranche.'], [dP / rho, 'Vous avez oublié de diviser par g.']],
+      aide: 'Ordre des opérations : 1) P_B − P_A ; 2) diviser le résultat par ρ·g.', expl: <>h = <Frac haut={`${nb(PB, 4)} − ${nb(PA)}`} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(dP / (rho * g), 'm')}</b>.</> };
+  } else if (cible === 'ρ') {
+    q1 = qcmExpr('o0', <>Pour isoler <b>ρ</b>, quelle est la <b>première</b> opération ?</>, 'Retrancher P_A aux deux membres : on isole le terme ρ·g·h',
+      ['Diviser P_A par g·h, puis le retrancher à P_B', 'Diviser les deux membres par g·h avant de toucher à P_A'], 'D’abord le terme qui est ajouté, ensuite seulement les facteurs qui multiplient ρ.', 'On défait d’abord l’addition : P_B − P_A = ρ·g·h. Puis on divise par g·h.');
+    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>ρ</b> ?</>, 'ρ = frac(P_B − P_A|g·h)', ['ρ = P_B − frac(P_A|g·h)', 'ρ = frac(P_B + P_A|g·h)', 'ρ = frac(P_A − P_B|g·h)'], 'Après avoir retranché P_A, divisez le membre complet P_B − P_A par g·h.',
+      <><b>ρ = {avecIndices('frac(P_B − P_A|g·h)')}</b>. Erreurs fréquentes : division d’un seul terme, signe + au lieu de −, différence à l’envers.</>);
+    q3 = { id: 'o2', type: 'num', q: <>P<sub>B</sub> = <b>{nb(PB, 4)}{NB}Pa</b>, P<sub>A</sub> = <b>{nb(PA)}{NB}Pa</b>, h = <b>{nb(h)}{NB}m</b>, g = 9,81{NB}N·kg⁻¹. Calculez ρ.</>, unite: 'kg·m⁻³', vrai: dP / (g * h), csMin: 3,
+      pieges: [[PB - PA / (g * h), 'Parenthèses oubliées : vous avez divisé P_A seul. Il faut diviser (P_B − P_A).'], [(PB + PA) / (g * h), 'Signe : P_A se retranche.'], [dP / h, 'Vous avez oublié de diviser par g.']],
+      aide: 'Ordre des opérations : 1) P_B − P_A ; 2) diviser le résultat par g·h.', expl: <>ρ = <Frac haut={`${nb(PB, 4)} − ${nb(PA)}`} bas={`9,81 × ${nb(h)}`} /> = <b>{avecU(dP / (g * h), 'kg·m⁻³')}</b>.</> };
+  } else {
+    q1 = qcmExpr('o0', <>Pour isoler <b>P<sub>A</sub></b>, quelle est la <b>première</b> opération ?</>, 'Passer le terme ρ·g·h de l’autre côté (le retrancher à P_B)',
+      ['Diviser les deux membres par ρ·g·h', 'Retrancher P_B aux deux membres puis tout diviser par ρ·g'], 'P_A est ajouté à ρ·g·h : il n’y a rien à diviser, seulement à déplacer un terme.', 'P_A n’est pas multiplié : on déplace simplement le terme ρ·g·h, ce qui donne P_A = P_B − ρ·g·h.');
+    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>P<sub>A</sub></b> ?</>, 'P_A = P_B − ρ·g·h', ['P_A = P_B + ρ·g·h', 'P_A = ρ·g·h − P_B', 'P_A = frac(P_B|ρ·g·h)'], 'Déplacer un terme ajouté, c’est le soustraire de l’autre côté.',
+      <><b>P<sub>A</sub> = P<sub>B</sub> − ρ·g·h</b>. Erreurs fréquentes : garder le signe +, inverser la différence, diviser alors qu’il n’y a pas de produit à défaire.</>);
+    q3 = { id: 'o2', type: 'num', q: <>P<sub>B</sub> = <b>{nb(PB, 4)}{NB}Pa</b>, ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, h = <b>{nb(h)}{NB}m</b>, g = 9,81{NB}N·kg⁻¹. Calculez P<sub>A</sub>.</>, unite: 'Pa', vrai: PB - rho * g * h, csMin: 3,
+      pieges: [[PB + rho * g * h, 'Signe : P_A = P_B − ρ·g·h (on retranche).'], [rho * g * h - PB, 'Différence à l’envers : P_A = P_B − ρ·g·h.']],
+      aide: 'Ordre des opérations : 1) calculer ρ·g·h ; 2) le retrancher à P_B.', expl: <>P<sub>A</sub> = {nb(PB, 4)} − {nb(rho)} × 9,81 × {nb(h)} = <b>{avecU(PB - rho * g * h, 'Pa')}</b>.</> };
+  }
+  return { formulaire: [relation], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
+    intro: <>Deux points A et B d’un liquide au repos (masse volumique ρ), B étant plus profond que A de la hauteur h : <b>{forme === 0 ? <>P<sub>B</sub> = P<sub>A</sub> + ρ·g·h</> : <>P<sub>B</sub> − P<sub>A</sub> = ρ·g·h</>}</b>. Ici les additions et les multiplications sont mêlées : on les défait dans l’ordre inverse de celui où elles ont été faites.</>,
+    questions: [q1, q2, q3] };
+};
+
+const genFluBernIso = () => {
+  const cible = tire(['P_A', 'ρ', 'v_B']), rho = tire([1000, 1030, 850]), vA = alea(0.4, 1.5, 2), vB = alea(2, 4.5, 2), PA = alea(1.5, 3, 3) * 1e5,
+    PB = Number((PA + 0.5 * rho * (vA * vA - vB * vB)).toPrecision(4)), dv2 = vB * vB - vA * vA, dP = PA - PB;
+  const rel = 'P_A + frac(1|2)·ρ·v_A² = P_B + frac(1|2)·ρ·v_B²';
+  let q1, q2, q3;
+  if (cible === 'P_A') {
+    q1 = qcmExpr('o0', <>Pour isoler <b>P<sub>A</sub></b>, quelle est la <b>première</b> opération ?</>, 'Retrancher ½·ρ·v_A² aux deux membres',
+      ['Diviser les deux membres par ½·ρ pour simplifier', 'Retrancher P_B aux deux membres'], 'P_A est ajouté à un terme cinétique : on déplace ce terme, on ne divise rien.', 'P_A + ½·ρ·v_A² = … : on retranche ½·ρ·v_A² des deux côtés.');
+    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>P<sub>A</sub></b> ?</>, 'P_A = P_B + frac(1|2)·ρ·(v_B² − v_A²)', ['P_A = P_B + frac(1|2)·ρ·(v_A² − v_B²)', 'P_A = P_B + frac(1|2)·ρ·v_B² − v_A²', 'P_A = P_B + ρ·(v_B² − v_A²)'], 'Regroupez les deux termes cinétiques sous la même parenthèse : ½·ρ·(…).',
+      <><b>P<sub>A</sub> = P<sub>B</sub> + ½·ρ·(v<sub>B</sub>² − v<sub>A</sub>²)</b>. Erreurs fréquentes : signe de la différence inversé, parenthèses oubliées (le ½·ρ ne multiplie que v_B²), facteur ½ oublié.</>);
+    const vrai = PB + 0.5 * rho * dv2;
+    q3 = { id: 'o2', type: 'num', q: <>ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, P<sub>B</sub> = <b>{nb(PB, 4)}{NB}Pa</b>, v<sub>A</sub> = <b>{nb(vA)}{NB}m·s⁻¹</b>, v<sub>B</sub> = <b>{nb(vB)}{NB}m·s⁻¹</b>. Calculez P<sub>A</sub>.</>, unite: 'Pa', vrai, csMin: 3,
+      pieges: [[PB + 0.5 * rho * (vA * vA - vB * vB), 'Signe : c’est (v_B² − v_A²), pas l’inverse.'], [PB + 0.5 * rho * vB * vB - vA * vA, 'Parenthèses oubliées : ½·ρ multiplie (v_B² − v_A²) en entier.'], [PB + rho * dv2, 'Vous avez oublié le facteur ½.']],
+      aide: 'Ordre : 1) v_B² − v_A² ; 2) multiplier par ½·ρ ; 3) ajouter P_B.', expl: <>P<sub>A</sub> = {nb(PB, 4)} + 0,5 × {nb(rho)} × ({nb(vB)}² − {nb(vA)}²) = <b>{avecU(vrai, 'Pa')}</b>.</> };
+  } else if (cible === 'ρ') {
+    q1 = qcmExpr('o0', <>Pour isoler <b>ρ</b>, quelle est la <b>première</b> opération ?</>, 'Regrouper les termes en P d’un côté et les termes en ρ de l’autre',
+      ['Diviser chaque terme par ρ, un par un', 'Multiplier par 2 seulement le terme de gauche'], 'ρ apparaît dans deux termes : il faut d’abord les rassembler (factoriser) avant de diviser.', 'On écrit P_A − P_B = ½·ρ·(v_B² − v_A²). Ensuite seulement, on divise.');
+    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>ρ</b> ?</>, 'ρ = frac(2·(P_A − P_B)|v_B² − v_A²)', ['ρ = frac(2·P_A − P_B|v_B² − v_A²)', 'ρ = frac(P_A − P_B|v_B² − v_A²)', 'ρ = frac(2·(P_B − P_A)|v_B² − v_A²)'], 'Le 2 multiplie toute la différence de pressions, et on divise par toute la différence de v².',
+      <><b>ρ = {avecIndices('frac(2·(P_A − P_B)|v_B² − v_A²)')}</b>. Erreurs fréquentes : parenthèses oubliées (le 2 ne multiplie que P_A), facteur 2 oublié, différence de pressions à l’envers.</>);
+    const vrai = 2 * dP / dv2;
+    q3 = { id: 'o2', type: 'num', q: <>P<sub>A</sub> = <b>{nb(PA)}{NB}Pa</b>, P<sub>B</sub> = <b>{nb(PB, 4)}{NB}Pa</b>, v<sub>A</sub> = <b>{nb(vA)}{NB}m·s⁻¹</b>, v<sub>B</sub> = <b>{nb(vB)}{NB}m·s⁻¹</b>. Calculez ρ.</>, unite: 'kg·m⁻³', vrai, csMin: 3, tolRel: 0.02,
+      pieges: [[(2 * PA - PB) / dv2, 'Parenthèses oubliées : le 2 multiplie (P_A − P_B) en entier.'], [dP / dv2, 'Vous avez oublié le facteur 2.'], [-vrai, 'Différence de pressions à l’envers.']],
+      aide: 'Ordre : 1) P_A − P_B ; 2) multiplier par 2 ; 3) diviser par (v_B² − v_A²).', expl: <>ρ = <Frac haut={`2 × (${nb(PA)} − ${nb(PB, 4)})`} bas={`${nb(vB)}² − ${nb(vA)}²`} /> = <b>{avecU(vrai, 'kg·m⁻³')}</b>.</> };
+  } else {
+    q1 = qcmExpr('o0', <>Pour isoler <b>v<sub>B</sub></b>, quelle est la <b>première</b> opération ?</>, 'Isoler le terme ½·ρ·v_B² (déplacer les autres termes)',
+      ['Prendre tout de suite la racine carrée des deux membres', 'Diviser seulement P_B par ½·ρ'], 'La racine carrée ne se prend qu’à la fin, quand v_B² est seul d’un côté.', 'On isole d’abord ½·ρ·v_B², puis v_B², et on prend la racine en dernier.');
+    q2 = qcmExpr('o1', <>Quelle est l’expression de <b>v<sub>B</sub></b> ?</>, 'v_B = sqrt(v_A² + frac(2·(P_A − P_B)|ρ))', ['v_B = v_A + sqrt(frac(2·(P_A − P_B)|ρ))', 'v_B = sqrt(v_A² + frac(P_A − P_B|ρ))', 'v_B = sqrt(v_A² − frac(2·(P_A − P_B)|ρ))'], 'v_B² = v_A² + 2·(P_A − P_B)/ρ : la racine porte sur toute la somme.',
+      <><b>v<sub>B</sub> = {avecIndices('sqrt(v_A² + frac(2·(P_A − P_B)|ρ))')}</b>. Erreurs fréquentes : racine d’un seul terme, facteur 2 oublié, signe inversé.</>);
+    const vrai = Math.sqrt(vA * vA + 2 * dP / rho);
+    q3 = { id: 'o2', type: 'num', q: <>ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, P<sub>A</sub> = <b>{nb(PA)}{NB}Pa</b>, P<sub>B</sub> = <b>{nb(PB, 4)}{NB}Pa</b>, v<sub>A</sub> = <b>{nb(vA)}{NB}m·s⁻¹</b>. Calculez v<sub>B</sub>.</>, unite: 'm·s⁻¹', vrai, csMin: 3, tolRel: 0.01,
+      pieges: [[vA + Math.sqrt(2 * dP / rho), 'Racine d’un seul terme : la racine porte sur toute la somme v_A² + 2·(P_A − P_B)/ρ.'], [Math.sqrt(vA * vA + dP / rho), 'Vous avez oublié le facteur 2.'], [vrai * vrai, 'Vous avez donné v_B² : n’oubliez pas la racine carrée.']],
+      aide: 'Ordre : 1) P_A − P_B ; 2) × 2 ÷ ρ ; 3) ajouter v_A² ; 4) racine carrée.', expl: <>v<sub>B</sub> = {avecIndices('sqrt(v_A² + frac(2·(P_A − P_B)|ρ))')} = <b>{avecU(vrai, 'm·s⁻¹')}</b>.</> };
+  }
+  return { formulaire: [rel], figure: <Visuel schema={{ type: 'venturi', rapport: 0.5 }} />,
+    intro: <>Dans une conduite horizontale qui se rétrécit (A = point 1 en amont, B = point 2 au col ; fluide parfait incompressible, écoulement permanent, sans frottement) : <b>P<sub>A</sub> + ½·ρ·v<sub>A</sub>² = P<sub>B</sub> + ½·ρ·v<sub>B</sub>²</b>. Ici sommes et produits sont mêlés : on cherche d’abord à rassembler, puis à diviser, puis (si besoin) à prendre la racine.</>,
+    questions: [q1, q2, q3] };
+};
+
+// 8. Sommes et produits mêlés, avec conversions (bar, hPa, mm, cm, L/min)
+const genFluSommeNum = () => {
+  const rho = tire([1000, 1030, 850, 1260]), g = 9.81;
+  if (Math.random() < 0.5) {   // chercher h (cm) à partir de pressions en bar et hPa
+    const PAh = tire([1013, 1005, 998, 1020]), h = alea(1.5, 8, 2), PBbar = Number(((PAh * 100 + rho * g * h) / 1e5).toPrecision(4)), dP = PBbar * 1e5 - PAh * 100, vrai = dP / (rho * g);
+    return { formulaire: ['P_B = P_A + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
+      intro: <>Un capteur au fond d’un bassin ouvert indique <b>P<sub>B</sub> = {nb(PBbar, 4)}{NB}bar</b>. La pression à la surface est la pression atmosphérique <b>P<sub>A</sub> = {nb(PAh)}{NB}hPa</b>. L’eau (ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, g = 9,81{NB}N·kg⁻¹) a une profondeur h au-dessus du capteur.</>,
+      questions: [
+        { id: 'n0', type: 'num', q: <>P<sub>B</sub> − P<sub>A</sub>, en Pa.</>, unite: 'Pa', vrai: dP, csMin: 3,
+          pieges: [[PBbar - PAh, 'Les deux pressions ne sont pas dans la même unité : 1 bar = 10⁵ Pa et 1 hPa = 100 Pa. Convertissez avant de soustraire.'], [PBbar * 1e5 - PAh, 'P_A est en hPa : 1 hPa = 100 Pa (et non 1 Pa).'], [PBbar - PAh * 100, 'P_B est en bar : 1 bar = 10⁵ Pa.']],
+          aide: 'Mettez P_B et P_A en pascals (1 bar = 10⁵ Pa ; 1 hPa = 100 Pa), puis soustrayez.', expl: <>P<sub>B</sub> = {nb(PBbar, 4)} × 10⁵ = {nb(PBbar * 1e5, 4)} Pa ; P<sub>A</sub> = {nb(PAh)} × 100 = {nb(PAh * 100)} Pa ; P<sub>B</sub> − P<sub>A</sub> = <b>{avecU(dP, 'Pa')}</b>.</> },
+        { id: 'n1', type: 'num', q: <>Profondeur h, en m.</>, unite: 'm', vrai, csMin: 3,
+          pieges: [[(PBbar * 1e5) / (rho * g), 'Vous avez oublié de retrancher P_A.'], [dP / rho, 'Vous avez oublié de diviser par g.'], [(PBbar * 1e5 + PAh * 100) / (rho * g), 'Signe : P_A se retranche.']],
+          aide: 'Ordre : 1) P_B − P_A (en Pa) ; 2) diviser par ρ·g.', expl: <>h = <Frac haut={nb(dP, 4)} bas={`${nb(rho)} × 9,81`} /> = <b>{avecU(vrai, 'm')}</b>.</> },
+      ] };
+  }
+  const PAh = tire([1013, 1005, 998, 1020]), hmm = tire([120, 180, 250, 320, 450, 600]), h = hmm * 1e-3, PBPa = PAh * 100 + rho * g * h, PBbar = PBPa / 1e5;
+  return { formulaire: ['P_B = P_A + ρ·g·h'], figure: <Visuel schema={{ type: 'cuve', capteur: false }} />,
+    intro: <>Dans un manomètre, un liquide de masse volumique <b>ρ = {nb(rho)}{NB}kg·m⁻³</b> s’élève de <b>h = {hmm}{NB}mm</b> au-dessus du point A, où la pression est la pression atmosphérique <b>P<sub>A</sub> = {nb(PAh)}{NB}hPa</b> (g = 9,81{NB}N·kg⁻¹). On cherche la pression P<sub>B</sub> au point B, en bar.</>,
+    questions: [
+      { id: 'n0', type: 'num', q: <>ρ·g·h, en Pa.</>, unite: 'Pa', vrai: rho * g * h, csMin: 3,
+        pieges: [[rho * g * hmm, 'h est en mm : 1 mm = 10⁻³ m.'], [rho * g * hmm * 1e-2, 'Vous avez converti les mm comme des cm : 1 mm = 10⁻³ m (et non 10⁻² m).']],
+        aide: 'Convertissez h en mètres avant de calculer ρ·g·h.', expl: <>h = {hmm} mm = {nb(h)} m ; ρ·g·h = {nb(rho)} × 9,81 × {nb(h)} = <b>{avecU(rho * g * h, 'Pa')}</b>.</> },
+      { id: 'n1', type: 'num', q: <>P<sub>B</sub>, en Pa.</>, unite: 'Pa', vrai: PBPa, csMin: 3,
+        pieges: [[PAh + rho * g * h, 'P_A est en hPa : 1 hPa = 100 Pa. Convertissez avant d’additionner.'], [PAh * 100 - rho * g * h, 'Signe : on ajoute ρ·g·h à P_A (B est plus profond).']],
+        aide: 'P_A en pascals (1 hPa = 100 Pa), puis ajoutez ρ·g·h.', expl: <>P<sub>B</sub> = {nb(PAh * 100)} + {nb(rho * g * h, 3)} = <b>{avecU(PBPa, 'Pa', 4)}</b>.</> },
+      { id: 'n2', type: 'num', q: <>P<sub>B</sub>, en bar.</>, unite: 'bar', vrai: PBbar, csMin: 3,
+        pieges: [[PBPa, 'Résultat laissé en Pa : 1 bar = 10⁵ Pa.'], [PBPa / 1e3, 'Vous avez utilisé 1 bar = 10³ Pa : 1 bar = 10⁵ Pa.']],
+        aide: '1 bar = 10⁵ Pa : on divise le nombre de pascals par 100 000.', expl: <>P<sub>B</sub> = <Frac haut={nb(PBPa, 4)} bas="10⁵" /> = <b>{avecU(PBbar, 'bar', 4)}</b>.</> },
+    ] };
+};
+
+const genFluBernNum = () => {
+  const [d1, d2] = tire([[63, 32], [50, 25], [80, 40], [63, 30]]), rho = tire([1000, 1030, 850]), vA0 = alea(0.9, 1.8, 2),
+    SA = Math.PI * Math.pow(d1 * 5e-4, 2), SB = Math.PI * Math.pow(d2 * 5e-4, 2), Ql = Number((vA0 * SA * 6e4).toPrecision(3)), Qv = Ql * 1e-3 / 60, vA = Qv / SA, vB = Qv / SB,
+    PAbar = alea(1.2, 2, 2), dPbern = 0.5 * rho * (vA * vA - vB * vB), PBbar = PAbar + dPbern / 1e5;
+  return { formulaire: ['Q_V = v·S', 'S = π·r²', 'P_A + frac(1|2)·ρ·v_A² = P_B + frac(1|2)·ρ·v_B²'], figure: <Visuel schema={{ type: 'venturi', rapport: d2 / d1 }} />,
+    intro: <>Une conduite horizontale passe d’un diamètre <b>d<sub>A</sub> = {d1}{NB}mm</b> à <b>d<sub>B</sub> = {d2}{NB}mm</b>. L’eau (ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>) y circule avec un débit de <b>{nb(Ql)}{NB}L·min⁻¹</b>. La pression en A est <b>P<sub>A</sub> = {nb(PAbar)}{NB}bar</b>. On cherche P<sub>B</sub> (A = point 1 en amont, B = point 2 au col ; fluide parfait, écoulement permanent).</>,
+    questions: [
+      { id: 'b0', type: 'num', q: <>Vitesse v<sub>A</sub> en A, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vA, csMin: 3,
+        pieges: [[Ql * 1e-3 / SA, 'Débit en L·min⁻¹ : il faut aussi convertir les minutes en secondes (÷ 60).'], [Ql / 60 / SA, 'Débit : 1 L = 10⁻³ m³.'], [Qv / (Math.PI * d1 * d1 * 1e-6), 'Vous avez utilisé le diamètre à la place du rayon dans π·r².']],
+        aide: 'Q_V en m³·s⁻¹ ; S_A = π·r² avec r = d/2 en mètres ; v = Q_V/S.', expl: <>Q<sub>V</sub> = {nb(Ql)} × 10⁻³/60 = {nb(Qv)} m³·s⁻¹ ; S<sub>A</sub> = π × ({nb(d1 * 5e-4, 3)} m)² = {nb(SA)} m² ; v<sub>A</sub> = <b>{avecU(vA, 'm·s⁻¹')}</b>.</> },
+      { id: 'b1', type: 'num', q: <>Vitesse v<sub>B</sub> en B, en m·s⁻¹.</>, unite: 'm·s⁻¹', vrai: vB, csMin: 3,
+        pieges: [[vA * d1 / d2, 'Les sections sont proportionnelles au carré des diamètres : (d_A/d_B)².'], [Qv / (Math.PI * d2 * d2 * 1e-6), 'Vous avez utilisé le diamètre à la place du rayon dans π·r².']],
+        aide: 'Même démarche qu’en A avec d_B, ou conservation du débit : v_A·S_A = v_B·S_B.', expl: <>v<sub>B</sub> = <Frac haut={nb(Qv)} bas={nb(SB)} /> = <b>{avecU(vB, 'm·s⁻¹')}</b>.</> },
+      { id: 'b2', type: 'num', q: <>Pression P<sub>B</sub> en B, en bar.</>, unite: 'bar', vrai: PBbar, csMin: 3,
+        pieges: [[PAbar * 1e5 + dPbern, 'Résultat en Pa : la question demande des bar (1 bar = 10⁵ Pa).'], [PAbar + 0.5 * rho * (vB * vB - vA * vA) / 1e5, 'Signe : P_B = P_A + ½·ρ·(v_A² − v_B²).'], [PAbar + rho * (vA * vA - vB * vB) / 1e5, 'Vous avez oublié le facteur ½.'], [PAbar + dPbern, 'Mélange d’unités : ½·ρ·(v_A² − v_B²) est en Pa, P_A en bar. Convertissez avant d’additionner.']],
+        aide: 'Ordre : 1) ½·ρ·(v_A² − v_B²) en Pa ; 2) P_A en Pa ; 3) additionner ; 4) repasser en bar.', expl: <>P<sub>B</sub> = {nb(PAbar * 1e5)} + 0,5 × {nb(rho)} × ({nb(vA)}² − {nb(vB)}²) = {nb(PBbar * 1e5, 4)} Pa = <b>{avecU(PBbar, 'bar', 4)}</b>.</> },
+    ] };
+};
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -9734,6 +9861,10 @@ const FAMILLES_BRUTES = [
   { id: 'flu-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : conversions (d en mm, S en m², Qv en L/min)', gen: sansAmbiguite(genFluConv) },
   { id: 'flu-stat-conv', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : hauteur de liquide à partir d’une pression en bar', gen: sansAmbiguite(genFluStatConv) },
   { id: 'flu-complet', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : problème complet (vitesse à partir de Qv en L/min et d en mm)', gen: sansAmbiguite(genFluComplet) },
+  { id: 'flu-somme-iso', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 2 : isoler h, ρ ou P_A quand addition et multiplication sont mêlées (P_B = P_A + ρ·g·h)', gen: sansAmbiguite(genFluSommeIso) },
+  { id: 'flu-bern-iso', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 2 : isoler P_A, ρ ou v_B dans la relation de Bernoulli (sommes et produits mêlés)', gen: sansAmbiguite(genFluBernIso) },
+  { id: 'flu-somme-num', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : P_B = P_A + ρ·g·h avec bar, hPa, mm', gen: sansAmbiguite(genFluSommeNum) },
+  { id: 'flu-bern-num', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : Bernoulli complet (L/min, mm, bar)', gen: sansAmbiguite(genFluBernNum) },
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
   { id: 'pont-diviseur', groupe: 'Graphiques et capteurs', titre: 'Application numérique : pont diviseur de tension', gen: genPont, domaine: 'Transmission de signaux numériques' },
