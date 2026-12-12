@@ -6,6 +6,7 @@ import { SITUATIONS } from "./AtelierSituationsBanque";
 import { SCENARIOS } from "./AtelierGraphiqueBanque";
 import { FAMILLES as FAM_REA } from "./AtelierRealiserBanque";
 import Indices from "../Indices";
+import CodeExo from "../CodeExo";
 import { typeDe, etapeDe, rangParcours, ETAPES } from "./realiserParcours";
 import { FAMILLES as FAM_ANA } from "./AtelierAnalyserBanque";
 import { FAMILLES as FAM_VAL } from "./AtelierValiderBanque";
@@ -182,7 +183,7 @@ function ParcoursReaChapitre({ exos, prog, etoiles, ouvrir }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {its.map(x => <div key={x.e.cle}>
                 {premier === x && <div data-commence-ici style={{ fontSize: 12, fontWeight: 800, color: '#357f54', textTransform: 'uppercase', letterSpacing: 0.4, margin: '2px 0' }}>Commence ici</div>}
-                <LigneExo e={{ ...x.e, titre: <Indices t={x.phrase || x.e.titre} /> }} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />
+                <LigneExo e={{ ...x.e, titre: <><Indices t={x.phrase || x.e.titre} /><CodeExo cle={x.e.cle} /></> }} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />
               </div>)}
             </div>
           </div>);

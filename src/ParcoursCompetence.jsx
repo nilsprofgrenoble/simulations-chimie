@@ -11,7 +11,8 @@ import { SEL_VIDE } from './selectionParcours';
 import { sousThemesDe, dansSousTheme } from './sousThemes';
 import { IllustrationType } from './IllustrationsTypes';
 import Indices from './Indices';
-import { ETAPES } from './simulations/realiserParcours';
+import CodeExo from './CodeExo';
+import { ETAPES, rangParcours } from './simulations/realiserParcours';
 
 const niveauLabel = k => NIVEAUX_CHAPITRES.find(n => n.key === k)?.label || k;
 
@@ -135,13 +136,13 @@ function LigneEtape({ it, fait, ouvrir, couleur, debut }) {
       <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
         {debut && <span data-commence-ici style={{ fontSize: 12, fontWeight: 800, color: couleur, textTransform: 'uppercase', letterSpacing: 0.4 }}>Commence ici</span>}
         <span style={{ fontWeight: 700, fontSize: 14.5, lineHeight: 1.35 }}><Indices t={it.phrase || it.detail || it.titre} /></span>
-        <span style={{ fontSize: 12.5, color: KIT.txt2 }}>{it.titre}</span>
+        <span style={{ fontSize: 12.5, color: KIT.txt2 }}>{it.titre}<CodeExo cle={it.cle} /></span>
       </span>
       {fait && <span role="img" aria-label="Réussi" style={{ flex: 'none', color: '#1f9d6b', fontWeight: 800, fontSize: 18 }}>✓</span>}
     </button>);
 }
 function ParcoursEtapes({ liste, prog, ouvrir, couleur }) {
-  const avec = liste.filter(i => i.etape), reste = liste.filter(i => !i.etape);
+  const avec = liste.filter(i => i.etape).sort((a, b) => rangParcours(a.id) - rangParcours(b.id)), reste = liste.filter(i => !i.etape);
   const premier = avec.find(i => !prog[i.cle]);
   return (
     <div data-parcours-etapes style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -265,6 +266,7 @@ function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
   const chapExos = sel.ch ? filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens, ch: sel.ch }) : [];
   const themes = sel.ch ? sousThemesDe(sel.ch).map(st => ({ st, its: chapExos.filter(i => dansSousTheme(i.cle, st)) })).filter(x => x.its.length) : [];
   const attendThemeChoix = themes.length > 0 && !sel.st && !chapExos.some(i => i.etape);   // chapitre rangé en thèmes : on fait choisir le thème avant d'afficher des exercices
+  const attendSansTheme = chapExos.some(i => i.etape);   // chapitre au parcours en étapes : pas de choix de thème
   let k = 0;   // numéro d'étape : les étapes affichées se suivent (l'enseignement n'existe que pour certains niveaux)
   return (
     <div style={{ maxWidth: 760 }}>
@@ -292,7 +294,7 @@ function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
               <option value="">Tous les chapitres · {filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens }).length}</option>
               {chs.map(({ chap, n }) => <option key={chap.id} value={chap.id}>{nomChapitre(chap)} · {n}</option>)}
             </ChampListe>}
-          {sel.ch && themes.length > 0 &&
+          {sel.ch && themes.length > 0 && !attendSansTheme &&
             <ChampListe n={++k} titre="Ton thème" couleur={couleur} data-champ="theme" value={sel.st}
               onChange={v => setSel({ ...sel, st: v, ex: '' })}>
               <option value="">Choisis un thème…</option>
