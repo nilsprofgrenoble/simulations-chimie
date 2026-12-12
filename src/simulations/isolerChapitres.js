@@ -144,15 +144,13 @@ export function creerFormule(s, H) {
 const Ncte = 'N_A mol⁻¹ =6.02e23', G = 'g N·kg⁻¹ =9.81', C = 'c m·s⁻¹ =3.00e8', Hp = 'h J·s =6.63e-34';
 export const SPECS = {
   // ── Seconde
-  '2gt-microscopique': [`n = m/M | n mol ; m g 1 80 ; M g·mol⁻¹ 12 180`, `N = n·N_A | N - ; n mol 0.01 5 ; ${Ncte}`],
-  '2gt-solutions': [`ρ = m/V | ρ g·mL⁻¹ ; m g 5 80 ; V mL 5 100`, `c = n/V | c mol·L⁻¹ ; n mol 0.005 0.5 ; V L 0.05 2`, `t = m/V | t g·L⁻¹ ; m g 0.5 40 ; V L 0.05 2`, `c_f = c_i·V_i/V_f | c_f mol·L⁻¹ ; c_i mol·L⁻¹ 0.5 5 ; V_i mL 1 25 ; V_f mL 50 500`],
-  '2gt-transformation-chimique': [`n = m/M | n mol ; m g 1 80 ; M g·mol⁻¹ 12 180`, `n = c·V | n mol ; c mol·L⁻¹ 0.01 2 ; V L 0.02 1`],
+  '2gt-microscopique': [`N = m/m_ent | N - ; m g 0.5 20 ; m_ent g =2.0e-23`, `N = n·N_A | N - ; n mol 0.01 5 ; ${Ncte}`],
+  '2gt-solutions': [`ρ = m/V | ρ g·mL⁻¹ ; m g 5 80 ; V mL 5 100`, `t = m/V | t g·L⁻¹ ; m g 0.5 40 ; V L 0.05 2`, `t_f = t_i·V_i/V_f | t_f g·L⁻¹ ; t_i g·L⁻¹ 10 100 ; V_i mL 1 25 ; V_f mL 50 500`],
   '2gt-forces': [`P = m·g | P N ; m kg 0.1 80 ; ${G}`, `F = G·m_A·m_B/d² | F N ; G N·m²·kg⁻² =6.67e-11 ; m_A kg 1e2 1e6 ; m_B kg 1e2 1e6 ; d m 1 100`],
   '2gt-mouvement': [`v = d/t | v m·s⁻¹ ; d m 5 500 ; t s 1 60`],
-  '2gt-lumiere': [`n = c/v | n - ; ${C} ; v m·s⁻¹ 1.5e8 2.5e8`],
   '2gt-transformation-physique': [`Q = m·L | Q J ; m kg 0.05 2 ; L J·kg⁻¹ 2.0e5 2.3e6`],
   '2gt-son': [`f = 1/T | f Hz ; T s 0.001 0.02`, `v = d/t | v m·s⁻¹ ; d m 50 1000 ; t s 0.2 3`],
-  '2gt-circuits': [`U = R·I | U V ; R Ω 10 1000 ; I A 0.01 0.5`, `P = U·I | P W ; U V 1.5 12 ; I A 0.05 2`, `E = P·t | E J ; P W 2 100 ; t s 10 3600`],
+  '2gt-circuits': [`U = R·I | U V ; R Ω 10 1000 ; I A 0.01 0.5`],
   // ── Première générale
   '1g-evolution': [`n = c·V | n mol ; c mol·L⁻¹ 0.01 2 ; V L 0.02 1`, `c_A = c_B·V_E/V_A | c_A mol·L⁻¹ ; c_B mol·L⁻¹ 0.01 0.2 ; V_E mL 5 25 ; V_A mL 10 20`],
   '1g-champ': [`F = k·q_A·q_B/d² | F N ; k N·m²·C⁻² =9.0e9 ; q_A C 1e-9 1e-6 ; q_B C 1e-9 1e-6 ; d m 0.05 1`, `F = q·E | F N ; q C 1e-9 1e-6 ; E V·m⁻¹ 1e2 1e5`],
@@ -161,10 +159,10 @@ export const SPECS = {
   '1g-synthese': [`η = m_exp/m_max | η - ; m_exp g 0.5 8 ; m_max g 8.1 12`, `n = m/M | n mol ; m g 1 80 ; M g·mol⁻¹ 12 180`],
   '1g-organique': [`n = m/M | n mol ; m g 1 80 ; M g·mol⁻¹ 12 180`, `ρ = m/V | ρ g·mL⁻¹ ; m g 5 80 ; V mL 5 100`],
   '1g-electricite': [`P = U·I | P W ; U V 1.5 230 ; I A 0.05 10`, `E = P·t | E J ; P W 2 2000 ; t s 10 3600`, `P = R·I² | P W ; R Ω 10 1000 ; I A 0.01 0.5`, `P = U²/R | P W ; U V 1.5 230 ; R Ω 10 1000`],
-  '1g-energie-meca': [`E_c = m·v²/2 | E_c J ; m kg 0.1 1500 ; v m·s⁻¹ 1 30`, `E_pp = m·g·h | E_pp J ; m kg 0.1 100 ; ${G} ; h m 0.5 50`, `P = W/t | P W ; W J 10 5000 ; t s 1 60`],
+  '1g-energie-meca': [`E_c = m·v²/2 | E_c J ; m kg 0.1 1500 ; v m·s⁻¹ 1 30`, `E_pp = m·g·h | E_pp J ; m kg 0.1 100 ; ${G} ; h m 0.5 50`],
   '1g-mouvement': [`v = d/t | v m·s⁻¹ ; d m 5 500 ; t s 1 60`],
   'ondes-meca': [`v = d/Δt | v m·s⁻¹ ; d m 5 500 ; Δt s 0.01 2`, `v = λ/T | v m·s⁻¹ ; λ m 0.1 50 ; T s 0.1 5`, `v = λ·f | v m·s⁻¹ ; λ m 0.1 50 ; f Hz 0.5 50`],
-  '1g-lentille': [`C = 1/f | C δ ; f m 0.05 0.5`, `γ = h_i/h_o | γ - ; h_i cm 0.5 12 ; h_o cm 1 10`],
+  '1g-lentille': [`γ = h_i/h_o | γ - ; h_i cm 0.5 12 ; h_o cm 1 10`],
   '1g-lumiere': [`E = h·c/λ | E J ; ${Hp} ; ${C} ; λ m 4e-7 7e-7`, `ν = c/λ | ν Hz ; ${C} ; λ m 4e-7 7e-7`],
   // ── Terminale générale
   'tg-composition': [`σ = λ·c | σ S·m⁻¹ ; λ S·m²·mol⁻¹ 0.005 0.05 ; c mol·m⁻³ 1 20`, `A = ε·ℓ·c | A - ; ε L·mol⁻¹·cm⁻¹ 1000 20000 ; ℓ cm 0.5 2 ; c mol·L⁻¹ 1e-5 1e-4`],
@@ -176,7 +174,7 @@ export const SPECS = {
   'tg-fluides': [`ΔP = ρ·g·h | ΔP Pa ; ρ kg·m⁻³ 800 13600 ; ${G} ; h m 0.2 10`, `Q_V = v·S | Q_V m³·s⁻¹ ; v m·s⁻¹ 0.3 4 ; S m² 2e-5 4e-3`, `Π = ρ·V·g | Π N ; ρ kg·m⁻³ 800 1300 ; V m³ 1e-4 1e-2 ; ${G}`, `Q_V = V/Δt | Q_V m³·s⁻¹ ; V m³ 1e-3 1e-1 ; Δt s 5 120`],
   'tg-ondes': [`θ = λ/a | θ rad ; λ m 4e-7 7e-7 ; a m 1e-5 1e-4`, `i = λ·D/b | i m ; λ m 4e-7 7e-7 ; D m 1 3 ; b m 2e-4 1e-3`, `v = λ·f | v m·s⁻¹ ; λ m 0.1 50 ; f Hz 0.5 50`],
   'tg-images-photons': [`E = h·c/λ | E J ; ${Hp} ; ${C} ; λ m 4e-7 7e-7`, `G = f_1/f_2 | G - ; f_1 m 0.5 2 ; f_2 m 0.01 0.05`],
-  'tg-circuit-rc': [`τ = R·C | τ s ; R Ω 100 1e5 ; C F 1e-6 1e-3`, `q = C·U | q C ; C F 1e-6 1e-3 ; U V 1 12`, `E = C·U²/2 | E J ; C F 1e-6 1e-3 ; U V 1 12`],
+  'tg-circuit-rc': [`τ = R·C | τ s ; R Ω 100 1e5 ; C F 1e-6 1e-3`, `q = C·U | q C ; C F 1e-6 1e-3 ; U V 1 12`],
   'tg-gaz-parfait': [`P = n·R·T/V | P Pa ; n mol 0.01 2 ; R J·mol⁻¹·K⁻¹ =8.31 ; T K 250 400 ; V m³ 1e-3 5e-2`],
   'tg-bilans-energie': [`Q = m·c·ΔT | Q J ; m kg 0.1 5 ; c J·kg⁻¹·K⁻¹ 385 4180 ; ΔT K 2 60`, `Φ = Δθ/R_th | Φ W ; Δθ K 5 40 ; R_th K·W⁻¹ 0.05 2`],
   // ── Terminale STL
@@ -191,8 +189,7 @@ export const SPECS = {
   'tstl-pcm-energie': [`η = E_u/E_a | η - ; E_u J 10 900 ; E_a J 950 2000`, `E = P·t | E J ; P W 2 2000 ; t s 10 3600`],
   'tstl-pcm-energie-mecanique': [`W = F·d | W J ; F N 1 500 ; d m 0.5 50`, `E_pp = m·g·h | E_pp J ; m kg 0.1 100 ; ${G} ; h m 0.5 50`, `E_c = m·v²/2 | E_c J ; m kg 0.1 1500 ; v m·s⁻¹ 1 30`],
   'tstl-signaux': [`A = u_s/u_e | A - ; u_s V 0.5 10 ; u_e V 0.01 0.5`, `D = N/Δt | D bit·s⁻¹ ; N bit 1e3 1e6 ; Δt s 1 100`],
-  'tstl-controle': [`K = Δs/Δe | K - ; Δs V 0.1 10 ; Δe V 0.05 2`],
-  'tstl-thermique': [`Φ = h·S·ΔT | Φ W ; h W·m⁻²·K⁻¹ 5 500 ; S m² 0.1 10 ; ΔT K 2 60`, `Φ = Δθ/R_th | Φ W ; Δθ K 5 40 ; R_th K·W⁻¹ 0.05 2`, `Q = m·c·ΔT | Q J ; m kg 0.1 5 ; c J·kg⁻¹·K⁻¹ 385 4180 ; ΔT K 2 60`],
+  'tstl-thermique': [`Φ = K·S·ΔT_m | Φ W ; K W·m⁻²·K⁻¹ 50 1500 ; S m² 0.1 10 ; ΔT_m K 2 60`, `Φ = Δθ/R_th | Φ W ; Δθ K 5 40 ; R_th K·W⁻¹ 0.05 2`, `Q = m·c·ΔT | Q J ; m kg 0.1 5 ; c J·kg⁻¹·K⁻¹ 385 4180 ; ΔT K 2 60`],
   'tstl-fluides': [`ΔP = ρ·g·h | ΔP Pa ; ρ kg·m⁻³ 800 13600 ; ${G} ; h m 0.2 10`, `Q_V = v·S | Q_V m³·s⁻¹ ; v m·s⁻¹ 0.3 4 ; S m² 2e-5 4e-3`, `Q_m = ρ·Q_V | Q_m kg·s⁻¹ ; ρ kg·m⁻³ 800 1300 ; Q_V m³·s⁻¹ 1e-4 1e-2`, `P_h = Q_V·ΔP | P_h W ; Q_V m³·s⁻¹ 1e-4 1e-2 ; ΔP Pa 1e4 5e5`],
   'tstl-cristallisation': [`η = m_c/m_th | η - ; m_c g 5 80 ; m_th g 85 120`, `ρ = m/V | ρ g·mL⁻¹ ; m g 5 80 ; V mL 5 100`],
   'tstl-distillation': [`n = m/M | n mol ; m g 1 80 ; M g·mol⁻¹ 18 180`, `x = n_i/n_t | x - ; n_i mol 0.1 4 ; n_t mol 4.1 10`],
@@ -213,13 +210,11 @@ export const SPECS = {
   'tstl-synthese-organique': [`η = m_exp/m_th | η - ; m_exp g 0.5 8 ; m_th g 8.1 12`, `n = m/M | n mol ; m g 1 80 ; M g·mol⁻¹ 18 180`, `ρ = m/V | ρ g·mL⁻¹ ; m g 5 80 ; V mL 5 100`],
   // ── Chapitres ajoutés le 10/12/2026 (relations tirées des capacités exigibles ou des simulations du chapitre ; Δm = |m − m_ref| est donné dans l'énoncé)
   '1g-combustions': [`Q = n·E_m | Q kJ ; n mol 0.1 5 ; E_m kJ·mol⁻¹ 200 2800`, `Q = m·PCM | Q MJ ; m kg 0.1 5 ; PCM MJ·kg⁻¹ 20 55`],
-  '1g-mesure': [`E_N = Δm/u | E_N - ; Δm g 0.001 0.05 ; u g 0.005 0.03`, `u_r = u/x | u_r - ; u g 0.001 0.02 ; x g 1 50`],
   'tg-mesure': [`E_N = Δm/u | E_N - ; Δm g 0.001 0.05 ; u g 0.005 0.03`, `u_r = u/x | u_r - ; u g 0.001 0.02 ; x g 1 50`],
   'tstl-mesure': [`E_N = Δm/u | E_N - ; Δm g 0.001 0.05 ; u g 0.005 0.03`, `u_r = u/x | u_r - ; u g 0.001 0.02 ; x g 1 50`],
-  'stl1-mesure-incertitudes': [`E_N = Δm/u | E_N - ; Δm g 0.001 0.05 ; u g 0.005 0.03`, `u_r = u/x | u_r - ; u g 0.001 0.02 ; x g 1 50`],
+  'stl1-mesure-incertitudes': [`E_N = Δm/u | E_N - ; Δm g 0.001 0.05 ; u g 0.005 0.03`],
   'bts-mesures': [`z = Δx/σ | z - ; Δx mg 0.5 10 ; σ mg 0.5 5`, `u_r = u/x | u_r - ; u mg 0.5 5 ; x mg 50 500`],
-  'tstl-regulation': [`K = Δs/Δe | K - ; Δs V 0.1 10 ; Δe V 0.05 2`, `t = Δθ/v | t s ; Δθ °C 1 10 ; v °C·s⁻¹ 0.1 2`],
-  'stl1-tout-ou-rien': [`S = Δs/Δg | S mV·K⁻¹ ; Δs mV 5 500 ; Δg K 1 50`, `t = Δθ/v | t s ; Δθ °C 1 10 ; v °C·s⁻¹ 0.1 2`],
+  'tstl-regulation': [`K = Δs/Δe | K - ; Δs V 0.1 10 ; Δe V 0.05 2`],
   'tstl-ondes-stockage': [`δ = 2·p | δ m ; p m 1e-7 3e-7`, `λ_m = λ/n | λ_m m ; λ m 4.5e-7 7e-7 ; n - 1.4 1.7`],
   'bts-cristallo': [`m = Z·M/N_A | m g ; Z - 1 8 int ; M g·mol⁻¹ 20 200 ; ${Ncte}`, `ρ = Z·M/(N_A·V) | ρ g·cm⁻³ ; Z - 1 8 int ; M g·mol⁻¹ 20 200 ; ${Ncte} ; V cm³ 5e-23 3e-22`],
   'bts-rheologie': [`τ = η·γ̇ | τ Pa ; η Pa·s 0.01 50 ; γ̇ s⁻¹ 1 1000`, `ν = η/ρ | ν m²·s⁻¹ ; η Pa·s 1e-3 1 ; ρ kg·m⁻³ 800 1500`],
@@ -240,7 +235,7 @@ export const SPECS = {
   // ── BTS
   'bts-spectro': [`A = ε·ℓ·c | A - ; ε L·mol⁻¹·cm⁻¹ 1000 20000 ; ℓ cm 0.5 2 ; c mol·L⁻¹ 1e-5 1e-4`, `ν = c/λ | ν Hz ; ${C} ; λ m 2e-7 8e-7`],
   'bts-etalonnage': [`A = ε·ℓ·c | A - ; ε L·mol⁻¹·cm⁻¹ 1000 20000 ; ℓ cm 0.5 2 ; c mol·L⁻¹ 1e-5 1e-4`, `c_f = c_i·V_i/V_f | c_f mol·L⁻¹ ; c_i mol·L⁻¹ 0.01 0.5 ; V_i mL 1 25 ; V_f mL 50 500`],
-  'bts-titrages': [`c_A = c_B·V_E/V_A | c_A mol·L⁻¹ ; c_B mol·L⁻¹ 0.01 0.2 ; V_E mL 5 25 ; V_A mL 10 20`, `Q = I·Δt | Q C ; I A 0.01 2 ; Δt s 60 3600`],
+  'bts-titrages': [`c_A = c_B·V_E/V_A | c_A mol·L⁻¹ ; c_B mol·L⁻¹ 0.01 0.2 ; V_E mL 5 25 ; V_A mL 10 20`],
   'bts-chromatographie': [`N = 16·t_R²/w² | N - ; t_R min 2 20 ; w min 0.1 1`, `H = L/N | H mm ; L mm 100 300 ; N - 2000 20000`],
   'bts-milieux-disperses': [`v = 2·r²·Δρ·g/(9·η) | v m·s⁻¹ ; r m 1e-7 1e-5 ; Δρ kg·m⁻³ 10 300 ; ${G} ; η Pa·s 1e-3 1e-1`],
 };
