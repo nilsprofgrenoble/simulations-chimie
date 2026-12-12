@@ -5,7 +5,7 @@ export default {
     { id: 'acide-base', nom: 'Transferts de H⁺ : couples et équations', capacite: 'Identifier un couple acide-base, écrire l’équation d’une réaction acide-base et représenter un ion ou une molécule par son schéma de Lewis.',
       refs: ['36:brn-calcul', '34:brn-sapp-lewis', '34:brn-sapp-melange', '37:prevoir:brn-ana-soude', '77:plausible:brn-val-equation', '77:plausible:brn-val-lewis'] },
     { id: 'ph', nom: 'pH et concentration en ions oxonium', capacite: 'Relier le pH à la concentration en ions oxonium, exprimer un résultat avec le bon nombre de chiffres significatifs et prévoir l’effet d’une dilution.',
-      refs: ['36:phc-calcul', '34:phc-ph-hcl', '34:phc-dilution-ph', '37:prevoir:phc-dilution-facteur', '37:prevoir:phc-comparer-ph', '37:prevoir:phc-ecrire-resultat', '77:plausible:phc-val-signe', '77:plausible:phc-val-dilution'] },
+      refs: ['36:ph-log-tg', '36:phc-calcul', '34:phc-ph-hcl', '34:phc-dilution-ph', '37:prevoir:phc-dilution-facteur', '37:prevoir:phc-comparer-ph', '37:prevoir:phc-ecrire-resultat', '77:plausible:phc-val-signe', '77:plausible:phc-val-dilution'] },
     { id: 'kohlrausch', nom: 'Conductivité d’une solution ionique', capacite: 'Calculer la conductivité d’une solution avec la loi de Kohlrausch et connaître son domaine de validité.',
       refs: ['36:cdt-calcul', '34:cdt-sapp-sel', '37:prevoir:cdt-ana-domaine', '77:plausible:cdt-val-unite', '77:plausible:cmp-cdt-val-ions'] },
     { id: 'etalonnage-cdt', nom: 'Doser par étalonnage conductimétrique', capacite: 'Utiliser la constante de cellule et une droite d’étalonnage pour déterminer une concentration par conductimétrie.',

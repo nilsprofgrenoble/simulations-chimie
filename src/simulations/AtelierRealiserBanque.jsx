@@ -9689,6 +9689,110 @@ const genPhLog = () => {
     ] };
 };
 
+// ───────── Terminale générale : mêmes calculs en temps guidés (RC, gaz parfait, énergie, incertitudes, niveau sonore) ─────────
+const genRC = () => {
+  const R = tire([1, 2.2, 4.7, 10, 22]), C = tire([1, 2.2, 4.7, 10, 22, 47]), tauMs = R * C, mode = tire(['tau', 'decharge', 'charge']);
+  if (mode === 'tau') {
+    const Ro = R * 1e3, Cf = C * 1e-6, tau = Ro * Cf;
+    return { formulaire: ['τ = R·C'], intro: <>Un condensateur de capacité <b>C = {nb(C)}{NB}µF</b> est associé à un conducteur ohmique de résistance <b>R = {nb(R)}{NB}kΩ</b>. Pour calculer le temps caractéristique τ = R·C <b>en secondes</b>, on convertit d’abord chaque donnée dans l’unité SI, puis on multiplie : trois temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Convertissez R = {nb(R)}{NB}kΩ en ohms.</>, unite: 'Ω', vrai: Ro, csMin: 2, pieges: [[R * 1e6, 'Vous avez utilisé 1 kΩ = 10⁶ Ω : 1 kΩ = 10³ Ω.'], [R, 'Vous n’avez pas converti : 1 kΩ = 1 000 Ω.']], aide: '1 kΩ = 10³ Ω.', expl: <>{nb(R)} × 10³ = <b>{avecU(Ro, 'Ω', 2)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Deuxième temps. Convertissez C = {nb(C)}{NB}µF en farads.</>, unite: 'F', vrai: Cf, csMin: 2, pieges: [[C * 1e-3, 'Vous avez utilisé 1 µF = 10⁻³ F : 1 µF = 10⁻⁶ F.'], [C * 1e-9, 'Vous avez utilisé 1 µF = 10⁻⁹ F : 1 µF = 10⁻⁶ F.']], aide: '1 µF = 10⁻⁶ F.', expl: <>{nb(C)} × 10⁻⁶ = <b>{avecU(Cf, 'F', 2)}</b>.</> },
+        { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé R = <b>{avecU(Ro, 'Ω', 2)}</b> et C = <b>{avecU(Cf, 'F', 2)}</b>. Calculez τ = R·C, en s.</>, unite: 's', vrai: tau, csMin: 2, pieges: [[Ro / Cf, 'Vous avez divisé : τ = R × C.'], [R * C, 'Vous avez multiplié les valeurs non converties (kΩ × µF) : le résultat serait en ms, pas en s.']], aide: 'Multipliez les deux valeurs en unités SI.', expl: <>τ = {nb(Ro, 2)} × {nb(Cf, 2)} = <b>{avecU(tau, 's', 2)}</b>.</> },
+      ] };
+  }
+  const E = tire([5, 6, 9, 12]), t = alea(tauMs * 0.4, tauMs * 3, 2), x = t / tauMs, e = Math.exp(-x);
+  if (mode === 'decharge') {
+    const u = E * e;
+    return { formulaire: ['u_C(t) = E·e^(−t/τ)'], intro: <>Un condensateur chargé sous <b>E = {nb(E)}{NB}V</b> se décharge dans un conducteur ohmique ; le temps caractéristique vaut <b>τ = {nb(tauMs)}{NB}ms</b>. Pour trouver la tension u<sub>C</sub> à t = <b>{nb(t)}{NB}ms</b>, on applique <b>u<sub>C</sub> = E·e<sup>−t/τ</sup></b> en trois temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Calculez t / τ (sans unité : les ms se simplifient).</>, unite: '', vrai: x, csMin: 3, pieges: [[tauMs / t, 'Rapport à l’envers : c’est t divisé par τ.'], [t * tauMs, 'Vous avez multiplié : on divise t par τ.']], aide: 'Divisez t par τ, dans la même unité.', expl: <>t / τ = {nb(t)} ÷ {nb(tauMs)} = <b>{nb(x, 3)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé t / τ = <b>{nb(x, 4)}</b>. Calculez e<sup>−t/τ</sup> (touche « e<sup>x</sup> » avec l’exposant négatif).</>, unite: '', vrai: e, csMin: 3, pieges: [[Math.exp(x), 'Vous avez oublié le signe moins de l’exposant : en décharge, le facteur est inférieur à 1.'], [Math.pow(10, -x), 'Vous avez utilisé 10^x au lieu de e^x.'], [1 - e, 'Vous avez calculé 1 − e^(−t/τ) : c’est la formule de la charge.']], aide: 'e^(−x) avec x = t/τ ; le résultat est entre 0 et 1.', expl: <>e<sup>−{nb(x, 4)}</sup> = <b>{nb(e, 3)}</b>.</> },
+        { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé e<sup>−t/τ</sup> = <b>{nb(e, 4)}</b>. Calculez u<sub>C</sub> = E × e<sup>−t/τ</sup>, en V.</>, unite: 'V', vrai: u, csMin: 3, pieges: [[e, 'Vous avez oublié de multiplier par E.'], [E * (1 - e), 'Vous avez calculé la tension de charge E·(1 − e^(−t/τ)).']], aide: 'u_C = E × le facteur trouvé.', expl: <>u<sub>C</sub> = {nb(E)} × {nb(e, 4)} = <b>{avecU(u, 'V')}</b>.</> },
+      ] };
+  }
+  const u = E * (1 - e);
+  return { formulaire: ['u_C(t) = E·(1 − e^(−t/τ))'], intro: <>Un condensateur initialement déchargé est chargé par une source de tension <b>E = {nb(E)}{NB}V</b> ; le temps caractéristique vaut <b>τ = {nb(tauMs)}{NB}ms</b>. Pour trouver u<sub>C</sub> à t = <b>{nb(t)}{NB}ms</b>, on applique <b>u<sub>C</sub> = E·(1 − e<sup>−t/τ</sup>)</b> en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Premier temps. Calculez t / τ (sans unité).</>, unite: '', vrai: x, csMin: 3, pieges: [[tauMs / t, 'Rapport à l’envers : c’est t divisé par τ.'], [t * tauMs, 'Vous avez multiplié : on divise t par τ.']], aide: 'Divisez t par τ, dans la même unité.', expl: <>t / τ = {nb(t)} ÷ {nb(tauMs)} = <b>{nb(x, 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé t / τ = <b>{nb(x, 4)}</b>. Calculez e<sup>−t/τ</sup>.</>, unite: '', vrai: e, csMin: 3, pieges: [[Math.exp(x), 'Vous avez oublié le signe moins de l’exposant.'], [Math.pow(10, -x), 'Vous avez utilisé 10^x au lieu de e^x.'], [1 - e, 'Vous avez déjà calculé 1 − e^(−t/τ) : ce sera le dernier temps.']], aide: 'e^(−x) avec x = t/τ.', expl: <>e<sup>−{nb(x, 4)}</sup> = <b>{nb(e, 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé e<sup>−t/τ</sup> = <b>{nb(e, 4)}</b>. Calculez u<sub>C</sub> = E × (1 − e<sup>−t/τ</sup>), en V.</>, unite: 'V', vrai: u, csMin: 3, pieges: [[E * e, 'Vous avez calculé E·e^(−t/τ) : c’est la formule de la décharge.'], [E - e, 'Parenthèses oubliées : on multiplie E par (1 − e^(−t/τ)) en entier.'], [E, 'Vous avez oublié le facteur (1 − e^(−t/τ)).']], aide: 'D’abord 1 − le facteur trouvé, puis × E.', expl: <>u<sub>C</sub> = {nb(E)} × (1 − {nb(e, 4)}) = <b>{avecU(u, 'V')}</b>.</> },
+    ] };
+};
+
+const genGazGuide = () => {
+  const n = alea(0.5, 3, 2), th = tire([15, 20, 25, 37, 100]), VL = alea(5, 40, 2), R = 8.314, T = th + 273.15, V = VL / 1000;
+  const form = ['P·V = n·R·T', 'T(K) = θ(°C) + 273,15', '1 L = 10⁻³ m³'];
+  const q1 = { id: 'g0', type: 'num', q: <>Premier temps. La température est <b>θ = {nb(th)}{NB}°C</b>. Convertissez-la en kelvins.</>, unite: 'K', vrai: T, csMin: 3, pieges: [[th, 'Vous avez gardé la valeur en °C : dans P·V = nRT, T s’exprime en kelvins.'], [th - 273.15, 'Vous avez retranché 273,15 : T(K) = θ + 273,15.']], aide: 'T = θ + 273,15.', expl: <>T = {nb(th)} + 273,15 = <b>{avecU(T, 'K')}</b>.</> };
+  const q2 = { id: 'g1', type: 'num', q: <>Deuxième temps. Le volume est <b>V = {nb(VL)}{NB}L</b>. Convertissez-le en m³.</>, unite: 'm³', vrai: V, csMin: 2, pieges: [[VL * 1000, 'Vous avez multiplié par 1 000 : 1 L = 10⁻³ m³, donc on divise.'], [VL / 100, 'Vous avez divisé par 100 : 1 L = 10⁻³ m³.']], aide: '1 L = 10⁻³ m³.', expl: <>{nb(VL)} × 10⁻³ = <b>{avecU(V, 'm³', 2)}</b>.</> };
+  if (Math.random() < 0.5) {
+    const P = n * R * T / V;
+    return { formulaire: form, intro: <>Un gaz parfait (<b>n = {nb(n)}{NB}mol</b>, R = 8,314{NB}J·mol⁻¹·K⁻¹) est à <b>{nb(th)}{NB}°C</b> dans un récipient de <b>{nb(VL)}{NB}L</b>. On cherche sa pression avec P = frac(n·R·T|V), en trois temps.</>,
+      questions: [q1, q2, { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé T = <b>{nb(T, 4)}{NB}K</b> et V = <b>{nb(V, 3)}{NB}m³</b>. Calculez P = n·R·T / V, en Pa.</>, unite: 'Pa', vrai: P, csMin: 3, pieges: [[n * R * T / VL, 'Le volume n’est pas en m³ : P serait mille fois trop petite.'], [n * T / V, 'Vous avez oublié R.'], [n * R * th / V, 'Vous avez utilisé la température en °C : il faut des kelvins.']], aide: 'P = n × R × T ÷ V (tout en unités SI).', expl: <>P = <Frac haut={`${nb(n)} × 8,314 × ${nb(T, 4)}`} bas={nb(V, 3)} /> = <b>{avecU(P, 'Pa')}</b>.</> }] };
+  }
+  const Pk = alea(80, 400, 2), P = Pk * 1e3, nn = P * V / (R * T);
+  return { formulaire: ['P·V = n·R·T', 'T(K) = θ(°C) + 273,15', '1 L = 10⁻³ m³', '1 kPa = 10³ Pa'], intro: <>Un gaz parfait (R = 8,314{NB}J·mol⁻¹·K⁻¹) est à <b>{nb(th)}{NB}°C</b>, sous <b>{nb(Pk)}{NB}kPa</b>, dans un récipient de <b>{nb(VL)}{NB}L</b>. On cherche sa quantité de matière avec n = frac(P·V|R·T), en quatre temps.</>,
+    questions: [q1, q2, { id: 'g2', type: 'num', q: <>Troisième temps. Convertissez la pression <b>P = {nb(Pk)}{NB}kPa</b> en pascals.</>, unite: 'Pa', vrai: P, csMin: 2, pieges: [[Pk * 100, 'Vous avez utilisé 1 kPa = 100 Pa : 1 kPa = 1 000 Pa.'], [Pk, 'Vous n’avez pas converti.']], aide: '1 kPa = 10³ Pa.', expl: <>{nb(Pk)} × 10³ = <b>{avecU(P, 'Pa', 2)}</b>.</> },
+      { id: 'g3', type: 'num', q: <>Quatrième temps. Vous avez trouvé T = <b>{nb(T, 4)}{NB}K</b>, V = <b>{nb(V, 3)}{NB}m³</b> et P = <b>{nb(P, 3)}{NB}Pa</b>. Calculez n = P·V / (R·T), en mol.</>, unite: 'mol', vrai: nn, csMin: 3, pieges: [[P * V * R * T, 'Vous avez multiplié par R·T : n = P·V divisé par R·T.'], [P * V / R, 'Vous avez oublié de diviser par T.'], [P * V / (R * th), 'Vous avez utilisé la température en °C.']], aide: 'n = P × V ÷ (R × T), tout en unités SI.', expl: <>n = <Frac haut={`${nb(P, 3)} × ${nb(V, 3)}`} bas={`8,314 × ${nb(T, 4)}`} /> = <b>{avecU(nn, 'mol')}</b>.</> }] };
+};
+
+const genChaleurGuide = () => {
+  const mat = tire([{ n: 'l’eau', c: 4180 }, { n: 'l’aluminium', c: 897 }, { n: 'le cuivre', c: 385 }]), mg = alea(100, 900, 2), m = mg / 1000, ti = tire([10, 15, 20, 25]), tf = ti + tire([15, 25, 40, 55]);
+  if (Math.random() < 0.55) {
+    const dT = tf - ti, Q = m * mat.c * dT;
+    return { formulaire: ['Q = m·c·ΔT'], intro: <>On chauffe <b>{nb(mg)}{NB}g</b> d’{mat.n === 'l’eau' ? 'eau' : mat.n.replace('l’', '')} (c = <b>{nb(mat.c)}{NB}J·kg⁻¹·K⁻¹</b>) de <b>{nb(ti)}{NB}°C</b> à <b>{nb(tf)}{NB}°C</b>. L’énergie reçue est Q = m·c·ΔT ; on la calcule en trois temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Calculez la variation de température ΔT = θ<sub>finale</sub> − θ<sub>initiale</sub>, en K (un écart en °C est égal à un écart en K).</>, unite: 'K', vrai: dT, csMin: 2, pieges: [[ti - tf, 'Différence à l’envers : ΔT = finale − initiale.'], [tf + ti, 'Vous avez additionné : ΔT est une différence.']], aide: 'ΔT = θ_finale − θ_initiale.', expl: <>ΔT = {nb(tf)} − {nb(ti)} = <b>{avecU(dT, 'K')}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Deuxième temps. Convertissez la masse <b>{nb(mg)}{NB}g</b> en kg.</>, unite: 'kg', vrai: m, csMin: 2, pieges: [[mg * 1000, 'Vous avez multiplié par 1 000 : 1 g = 10⁻³ kg.'], [mg / 100, 'Vous avez divisé par 100 : 1 kg = 1 000 g.']], aide: '1 g = 10⁻³ kg.', expl: <>{nb(mg)} × 10⁻³ = <b>{avecU(m, 'kg', 2)}</b>.</> },
+        { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé ΔT = <b>{nb(dT)}{NB}K</b> et m = <b>{avecU(m, 'kg', 2)}</b>. Calculez Q = m·c·ΔT, en J.</>, unite: 'J', vrai: Q, csMin: 3, pieges: [[mg * mat.c * dT, 'La masse est restée en grammes : il faut des kilogrammes.'], [m * mat.c, 'Vous avez oublié ΔT.'], [m * dT, 'Vous avez oublié c.']], aide: 'Multipliez m, c et ΔT (unités SI).', expl: <>Q = {nb(m, 2)} × {nb(mat.c)} × {nb(dT)} = <b>{avecU(Q, 'J')}</b>.</> },
+      ] };
+  }
+  const dT = tf - ti, Q = Number((m * mat.c * dT).toPrecision(3)), dT2 = Q / (m * mat.c);
+  return { formulaire: ['Q = m·c·ΔT'], intro: <>Un bloc de {mat.n.replace('l’', '')} de masse <b>{nb(mg)}{NB}g</b> (c = <b>{nb(mat.c)}{NB}J·kg⁻¹·K⁻¹</b>), initialement à <b>{nb(ti)}{NB}°C</b>, reçoit une énergie <b>Q = {nb(Q)}{NB}J</b>. On cherche sa température finale en isolant ΔT = frac(Q|m·c), en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Premier temps. Convertissez la masse <b>{nb(mg)}{NB}g</b> en kg.</>, unite: 'kg', vrai: m, csMin: 2, pieges: [[mg * 1000, 'Vous avez multiplié par 1 000 : 1 g = 10⁻³ kg.'], [mg / 100, 'Vous avez divisé par 100.']], aide: '1 g = 10⁻³ kg.', expl: <>{nb(mg)} × 10⁻³ = <b>{avecU(m, 'kg', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Deuxième temps. Avec m = <b>{avecU(m, 'kg', 2)}</b>, calculez ΔT = Q / (m·c), en K.</>, unite: 'K', vrai: dT2, csMin: 3, pieges: [[Q / m * mat.c, 'Parenthèses oubliées : on divise Q par le produit m·c en entier.'], [Q * m * mat.c, 'Vous avez multiplié : ΔT = Q divisé par m·c.'], [Q / mat.c, 'Vous avez oublié de diviser par m.']], aide: 'Calculez d’abord m × c, puis divisez Q par ce produit.', expl: <>ΔT = <Frac haut={nb(Q)} bas={`${nb(m, 2)} × ${nb(mat.c)}`} /> = <b>{avecU(dT2, 'K')}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé ΔT = <b>{nb(dT2, 3)}{NB}K</b>. Sachant que θ<sub>initiale</sub> = <b>{nb(ti)}{NB}°C</b>, calculez θ<sub>finale</sub>, en °C.</>, unite: '°C', vrai: ti + dT2, csMin: 3, pieges: [[dT2, 'Vous avez donné ΔT : il faut ajouter la température initiale.'], [ti - dT2, 'La température augmente : θ_finale = θ_initiale + ΔT.']], aide: 'θ_finale = θ_initiale + ΔT.', expl: <>θ<sub>finale</sub> = {nb(ti)} + {nb(dT2, 3)} = <b>{avecU(ti + dT2, '°C')}</b>.</> },
+    ] };
+};
+
+const genEcartIncert = () => {
+  if (Math.random() < 0.5) {
+    const ref = alea(95, 105, 4), u = alea(0.2, 0.9, 2), k = tire([0.6, 1.2, 1.8, 2.5, 3.4]), signe = tire([1, -1]), mes = Number((ref + signe * k * u).toPrecision(4)), d = mes - ref, ad = Math.abs(d), z = ad / u;
+    return { formulaire: ['E_N = frac(écart entre m_mes et m_réf|u(m))'], intro: <>On mesure une masse : <b>m<sub>mes</sub> = {nb(mes, 4)}{NB}mg</b>, d’incertitude-type <b>u(m) = {nb(u)}{NB}mg</b>. La valeur de référence est <b>m<sub>réf</sub> = {nb(ref, 4)}{NB}mg</b>. Pour comparer, on calcule l’écart normalisé E<sub>N</sub> = {avecIndices('frac(écart|u(m))')}, où l’écart est |m<sub>mes</sub> − m<sub>réf</sub>|, en deux temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Calculez l’écart |m<sub>mes</sub> − m<sub>réf</sub>|, en mg (la valeur absolue est toujours positive).</>, unite: 'mg', vrai: ad, csMin: 2, pieges: [...(d < 0 ? [[d, 'Vous avez gardé le signe négatif : on prend la valeur absolue de la différence.']] : []), [mes + ref, 'Vous avez additionné : on soustrait.']], aide: 'Soustrayez, puis gardez la valeur positive.', expl: <>|{nb(mes, 4)} − {nb(ref, 4)}| = <b>{avecU(ad, 'mg', 2)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé un écart de <b>{avecU(ad, 'mg', 2)}</b>. Avec u(m) = <b>{nb(u)}{NB}mg</b>, calculez E<sub>N</sub> (sans unité).</>, unite: '', vrai: z, csMin: 2, pieges: [[ad * u, 'Vous avez multiplié : E_N = écart divisé par u(m).'], [u / ad, 'Rapport à l’envers : c’est l’écart divisé par u(m).']], aide: 'E_N = écart ÷ u(m).', expl: <>E<sub>N</sub> = <Frac haut={nb(ad, 2)} bas={nb(u)} /> = <b>{nb(z, 2)}</b>.</> },
+      ] };
+  }
+  const u1 = alea(0.2, 0.8, 2), u2 = alea(0.2, 0.8, 2), s = u1 * u1 + u2 * u2, uc = Math.sqrt(s);
+  return { formulaire: ['u(m) = √(u₁² + u₂²)'], intro: <>Une masse est obtenue par différence de deux pesées, d’incertitudes-types <b>u₁ = {nb(u1)}{NB}mg</b> et <b>u₂ = {nb(u2)}{NB}mg</b>. Les deux pesées étant indépendantes, l’incertitude-type composée vaut u = {avecIndices('sqrt(u_1² + u_2²)')} : deux temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Premier temps. Calculez u₁² + u₂², en mg².</>, unite: 'mg²', vrai: s, csMin: 2, pieges: [[(u1 + u2) ** 2, 'Vous avez élevé la somme au carré : on additionne les carrés u₁² et u₂².'], [u1 + u2, 'Vous avez additionné u₁ et u₂ sans les élever au carré.']], aide: 'Élevez chacune au carré, puis additionnez.', expl: <>{nb(u1)}² + {nb(u2)}² = <b>{nb(s, 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé u₁² + u₂² = <b>{nb(s, 3)}{NB}mg²</b>. Calculez u = √(u₁² + u₂²), en mg.</>, unite: 'mg', vrai: uc, csMin: 2, pieges: [[s, 'Vous avez oublié la racine carrée.'], [s / 2, 'Vous avez divisé par 2 au lieu de prendre la racine carrée.']], aide: 'Touche « racine carrée » de la calculatrice.', expl: <>u = √{nb(s, 3)} = <b>{avecU(uc, 'mg', 2)}</b>.</> },
+    ] };
+};
+
+const genNiveauSon = () => {
+  const I0 = 1e-12;
+  if (Math.random() < 0.55) {
+    const m = alea(1.2, 9.5, 2), k = tire([3, 4, 5, 6, 7, 8]), I = m * Math.pow(10, -k), r = I / I0, lg = Math.log10(r), L = 10 * lg;
+    return { formulaire: ['L = 10·log(frac(I|I_0))'], intro: <>Une source produit une intensité sonore <b>I = {avecU(I, 'W·m⁻²', 2)}</b>. Avec I₀ = 1,0 × 10⁻¹²{NB}W·m⁻², on calcule le niveau sonore par <b>{avecIndices('L = 10·log(frac(I|I_0))')}</b> en trois temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Premier temps. Calculez le rapport I / I₀ (écriture scientifique acceptée).</>, unite: '', vrai: r, csMin: 2, pieges: [[I0 / I, 'Rapport à l’envers : c’est I divisé par I₀.'], [I * I0, 'Vous avez multiplié : on divise I par I₀.']], aide: 'Divisez I par I₀ (en W·m⁻²).', expl: <>I / I₀ = {nb(I, 2)} ÷ 1,0 × 10⁻¹² = <b>{nb(r, 3)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé I / I₀ = <b>{nb(r, 3)}</b>. Calculez son logarithme décimal (touche « log »).</>, unite: '', vrai: lg, csMin: 2, pieges: [[Math.log(r), 'Vous avez utilisé « ln » : le niveau sonore utilise le logarithme décimal « log ».'], [r, 'Vous n’avez pas appliqué le logarithme.']], aide: 'Touche « log » (base 10).', expl: <>log({nb(r, 3)}) = <b>{nb(lg, 3)}</b>.</> },
+        { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé log(I / I₀) = <b>{nb(lg, 3)}</b>. Calculez L = 10 × log(I / I₀), en dB.</>, unite: 'dB', vrai: L, csMin: 2, pieges: [[lg, 'Vous avez oublié le facteur 10.'], [20 * lg, 'Vous avez utilisé le facteur 20 : pour une intensité, c’est 10.']], aide: 'Multipliez le logarithme par 10.', expl: <>L = 10 × {nb(lg, 3)} = <b>{avecU(L, 'dB', 2)}</b>.</> },
+      ] };
+  }
+  const L = tire([35, 45, 55, 62, 74, 83, 91]), x = L / 10, y = Math.pow(10, x), I = y * I0;
+  return { formulaire: ['I = I_0·10^(L/10)'], intro: <>Un sonomètre indique un niveau sonore <b>L = {nb(L)}{NB}dB</b>. On cherche l’intensité sonore I avec I₀ = 1,0 × 10⁻¹²{NB}W·m⁻² : on isole I dans L = 10·log(I / I₀), soit <b>I = I₀ × 10<sup>L/10</sup></b>, en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Premier temps. Calculez L / 10.</>, unite: '', vrai: x, csMin: 2, pieges: [[L * 10, 'Vous avez multiplié : on divise L par 10.']], aide: 'Divisez le niveau en dB par 10.', expl: <>L / 10 = {nb(L)} ÷ 10 = <b>{nb(x, 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Deuxième temps. Vous avez trouvé L / 10 = <b>{nb(x, 3)}</b>. Calculez 10<sup>{nb(x, 3)}</sup> (touche « 10<sup>x</sup> », écriture scientifique acceptée).</>, unite: '', vrai: y, csMin: 2, pieges: [[Math.exp(x), 'Vous avez utilisé e^x : l’inverse de « log » est « 10^x ».'], [x, 'Vous n’avez pas appliqué 10^x.']], aide: 'Touche « 10^x » avec l’exposant trouvé.', expl: <>10<sup>{nb(x, 3)}</sup> = <b>{nb(y, 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Troisième temps. Vous avez trouvé 10<sup>L/10</sup> = <b>{nb(y, 3)}</b>. Calculez I = I₀ × 10<sup>L/10</sup>, en W·m⁻² (écriture scientifique acceptée).</>, unite: 'W·m⁻²', vrai: I, csMin: 2, pieges: [[y, 'Vous avez oublié de multiplier par I₀.'], [y / I0, 'Vous avez divisé par I₀ : on multiplie.']], aide: 'I = I₀ × le facteur trouvé.', expl: <>I = 1,0 × 10⁻¹² × {nb(y, 3)} = <b>{avecU(I, 'W·m⁻²', 2)}</b>.</> },
+    ] };
+};
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -10045,6 +10149,16 @@ const FAMILLES_BRUTES = [
   { id: 'rad-decroissance', groupe: 'Formules', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Niveau 3 : loi de décroissance radioactive : noyaux restants ou durée (en trois temps guidés)', gen: sansAmbiguite(genRadDecroissance) },
   { id: 'henderson', groupe: 'Formules', domaine: 'pH, pKa et diagramme de prédominance', titre: 'Niveau 3 : pH = pKa + log(base/acide) : calculer le pH ou le rapport (temps guidés)', gen: sansAmbiguite(genHenderson) },
   { id: 'ph-log', groupe: 'Formules', domaine: 'Acide faible, coefficient de dissociation et Ka', titre: 'Niveau 2 : du pH à [H₃O⁺] et inversement (en deux temps)', gen: sansAmbiguite(genPhLog) },
+  { id: 'rad-lambda-tg', groupe: 'Formules', domaine: 'Radioactivité : décroissance et demi-vie', titre: 'Niveau 2 : constante λ et demi-vie, avec changement d’unité de temps (en deux temps guidés)', gen: sansAmbiguite(genRadLambda) },
+  { id: 'rad-decroissance-tg', groupe: 'Formules', domaine: 'Radioactivité : décroissance et demi-vie', titre: 'Niveau 3 : loi de décroissance radioactive : noyaux restants ou durée (en trois temps guidés)', gen: sansAmbiguite(genRadDecroissance) },
+  { id: 'henderson-tg', groupe: 'Formules', domaine: 'Force des acides et des bases : Ka et tampon', titre: 'Niveau 3 : pH = pKa + log(base/acide) : calculer le pH ou le rapport (temps guidés)', gen: sansAmbiguite(genHenderson) },
+  { id: 'ph-log-tg', groupe: 'Formules', domaine: 'pH et concentration en ions oxonium', titre: 'Niveau 2 : du pH à [H₃O⁺] et inversement (en deux temps)', gen: sansAmbiguite(genPhLog) },
+  { id: 'rc-guide', groupe: 'Formules', domaine: 'Circuit RC : charge et décharge d’un condensateur', titre: 'Niveau 3 : circuit RC : τ = R·C, charge et décharge (temps guidés)', gen: sansAmbiguite(genRC) },
+  { id: 'gaz-guide', groupe: 'Unités', domaine: 'Gaz parfait : équation d’état et limites du modèle', titre: 'Niveau 3 : P·V = n·R·T avec °C → K et L → m³ (temps guidés)', gen: sansAmbiguite(genGazGuide) },
+  { id: 'chaleur-guide', groupe: 'Formules', domaine: 'Premier principe : énergie interne, transferts et bilan d’énergie', titre: 'Niveau 2 : Q = m·c·ΔT, avec ΔT et g → kg (temps guidés)', gen: sansAmbiguite(genChaleurGuide) },
+  { id: 'incert-guide', groupe: 'Formules', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Niveau 2 : écart normalisé ou incertitude composée, en deux temps', gen: sansAmbiguite(genEcartIncert) },
+  { id: 'son-guide', groupe: 'Formules', domaine: 'Intensité sonore, niveau d’intensité et atténuation', titre: 'Niveau 3 : L = 10·log(I/I₀) dans les deux sens (temps guidés)', gen: sansAmbiguite(genNiveauSon) },
+  { id: 'flu-bern-guide-tg', groupe: 'Formules', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Niveau 3 : Bernoulli pas à pas (un terme à la fois)', gen: sansAmbiguite(genFluBernGuide) },
   ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },

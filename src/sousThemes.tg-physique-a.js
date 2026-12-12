@@ -47,7 +47,7 @@ export default {
     { id: 'debit', nom: 'Débit volumique et vitesse d’un fluide', capacite: 'Exploiter la conservation du débit volumique d’un fluide incompressible pour déterminer une vitesse.',
       refs: ['36:ber-calcul', '34:ber-sapp-venturi.0', '37:prevoir:ber-ana-debit', '77:plausible:ber-val-debit', '77:plausible:ber-val-elargissement'] },
     { id: 'bernoulli', nom: 'La relation de Bernoulli', capacite: 'Exploiter la relation de Bernoulli, fournie, pour étudier qualitativement puis quantitativement l’écoulement permanent d’un fluide incompressible.',
-      refs: ['34:ber-sapp-venturi.1', '37:prevoir:ber-ana-section', '77:plausible:ber-val-bernoulli'] },
+      refs: ['36:flu-bern-guide-tg', '34:ber-sapp-venturi.1', '37:prevoir:ber-ana-section', '77:plausible:ber-val-bernoulli'] },
     { id: 'venturi', nom: 'L’effet Venturi', capacite: 'Relier le rétrécissement d’une conduite, la vitesse du fluide et sa pression (effet Venturi).',
       refs: ['37:prevoir:ber-ana-venturi', '37:prevoir:ber-ana-venturi-debit', '77:plausible:ber-val-venturi'] },
     { id: 'torricelli', nom: 'Vidange d’un réservoir', capacite: 'Appliquer la relation de Bernoulli à la vidange d’un grand réservoir ouvert pour exprimer la vitesse de sortie.',
