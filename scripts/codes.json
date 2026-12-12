@@ -4175,5 +4175,9 @@
  "36:flu-add1": "REA377",
  "36:flu-guide": "REA378",
  "36:flu-conv-p": "REA379",
- "36:flu-bern-guide": "REA380"
+ "36:flu-bern-guide": "REA380",
+ "36:aff-source": "REA381",
+ "36:aff-meca1g": "REA382",
+ "36:aff-capteur": "REA383",
+ "36:aff-etalonnage": "REA384"
 }

@@ -459,7 +459,7 @@ export default {
     { id: 'capt-entree-sortie', nom: 'Grandeurs d’entrée et de sortie d’un capteur', capacite: 'Identifier les grandeurs d’entrée et de sortie d’un capteur.',
       refs: ['37:prevoir:capt-ana-entree'] },
     { id: 'capt-caracteristique', nom: 'Exploiter une caractéristique de transfert', capacite: 'Exploiter une caractéristique de transfert d’un capteur : modèle affine, lecture de l’entrée à partir de la sortie, étendue de mesure.',
-      refs: ['37:prevoir:capt-ana-affine', '37:prevoir:capt-ana-sature', '77:plausible:capt-val-niveau-ok'] },
+      refs: ['36:aff-capteur', '37:prevoir:capt-ana-affine', '37:prevoir:capt-ana-sature', '77:plausible:capt-val-niveau-ok'] },
     { id: 'capt-sensibilite', nom: 'Définir et estimer la sensibilité', capacite: 'Définir et estimer la sensibilité d’un capteur à partir de sa caractéristique de transfert.',
       refs: ['77:plausible:capt-val-rapport', '34:capt-sapp-sens', '36:capt-calcul'] },
     { id: 'capt-incertitudes', nom: 'Relier les incertitudes-types par la sensibilité', capacite: 'Évaluer la grandeur d’entrée à partir de la grandeur de sortie et relier leurs incertitudes-types à l’aide de la sensibilité.',

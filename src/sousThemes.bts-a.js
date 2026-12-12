@@ -59,7 +59,7 @@ export default {
     { id: 'beer', nom: 'Absorbance et loi de Beer-Lambert', capacite: 'Utiliser la loi de Beer-Lambert pour doser une espèce, en connaissant son domaine de validité.',
       refs: ['34:beer', '37:hypothese:beer', A('absorbance'), Vp('absorbance-5')] },
     { id: 'droite', nom: 'Droite d’étalonnage', capacite: 'Concevoir et exploiter un dosage par étalonnage mettant en œuvre une mesure d’absorbance.',
-      refs: ['35:beer', '37:relation:etalonnage', A('dosage-gamme')] },
+      refs: ['35:beer', '36:aff-etalonnage', '37:relation:etalonnage', A('dosage-gamme')] },
     { id: 'conductimetrie', nom: 'Dosage par étalonnage conductimétrique', capacite: 'Concevoir, réaliser et exploiter un dosage par étalonnage mettant en œuvre une mesure de conductance (loi de Kohlrausch).',
       refs: [A('dosage-cond-proportion'), A('dosage-cond-temperature'), Vp('dosage-cond-unite-faux')] },
     { id: 'electrode', nom: 'Électrode spécifique et force ionique', capacite: 'Concevoir et exploiter un dosage par étalonnage mettant en œuvre une électrode spécifique, à force ionique donnée.',
