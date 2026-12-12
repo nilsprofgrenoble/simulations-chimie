@@ -4199,5 +4199,11 @@
  "36:vitesse-guide-2gt": "REA401",
  "36:poids-guide-2gt": "REA402",
  "36:etat-guide-2gt": "REA403",
- "36:ohm-guide-2gt": "REA404"
+ "36:ohm-guide-2gt": "REA404",
+ "36:electro-guide": "REA405",
+ "36:batterie-guide": "REA406",
+ "36:chaudiere-guide": "REA407",
+ "36:paroi-guide": "REA408",
+ "36:corde-guide": "REA409",
+ "36:photo-guide": "REA410"
 }
