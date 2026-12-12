@@ -9854,6 +9854,66 @@ const genOhmGuide = () => {
     ] };
 };
 
+// ───────── TSTL : calculs à plusieurs temps (électrolyse, batterie, chaudière, paroi, corde, panneau) ─────────
+const genElectroGuide = () => {
+  const M0 = tire([{ n: 'cuivre', d: 'du cuivre', M: 63.5, z: 2 }, { n: 'argent', d: 'de l’argent', M: 107.9, z: 1 }, { n: 'zinc', d: 'du zinc', M: 65.4, z: 2 }, { n: 'nickel', d: 'du nickel', M: 58.7, z: 2 }]), I = tire([0.5, 0.8, 1, 1.5, 2, 2.5]), tmin = tire([20, 30, 45, 60, 90]), F = 96500;
+  const ts = tmin * 60, Q = I * ts, ne = Q / F, m = ne * M0.M / M0.z;
+  return { formulaire: ['Q = I·Δt', 'n_e = frac(Q|F)', 'F = 96 500 C·mol⁻¹'], intro: <>Pour déposer {M0.d} (M = <b>{nb(M0.M)}{NB}g·mol⁻¹</b>, chaque ion échange <b>z = {M0.z}</b> électron{M0.z > 1 ? 's' : ''}), on fait passer un courant de <b>{nb(I)}{NB}A</b> pendant <b>{nb(tmin)}{NB}min</b>. On cherche la masse déposée en quatre temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez la durée {nb(tmin)}{NB}min en secondes.</>, unite: 's', vrai: ts, csMin: 2, pieges: [[tmin, 'Vous n’avez pas converti : 1 min = 60 s.'], [tmin * 100, '1 min = 60 s, pas 100 s.']], aide: 'Multipliez les minutes par 60.', expl: <>{nb(tmin)} × 60 = <b>{avecU(ts, 's', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>La durée est <b>{avecU(ts, 's', 2)}</b> et I = {nb(I)}{NB}A. Calculez la quantité d’électricité Q = I·Δt, en C.</>, unite: 'C', vrai: Q, csMin: 3, pieges: [[I * tmin, 'La durée est restée en minutes : il faut des secondes.'], [ts / I, 'Vous avez divisé : Q = I × Δt.']], aide: 'Q = I × Δt (Δt en secondes).', expl: <>Q = {nb(I)} × {nb(ts, 3)} = <b>{avecU(Q, 'C')}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec Q = <b>{avecU(Q, 'C')}</b>, calculez la quantité d’électrons échangés n<sub>e</sub> = <Frac haut="Q" bas="F" />, en mol.</>, unite: 'mol', vrai: ne, csMin: 3, pieges: [[Q * F, 'Vous avez multiplié : n_e = Q divisée par F.'], [F / Q, 'Fraction à l’envers : n_e = Q divisée par F.']], aide: 'Divisez Q par F = 96 500 C·mol⁻¹.', expl: <>n<sub>e</sub> = <Frac haut={nb(Q, 3)} bas="96 500" /> = <b>{avecU(ne, 'mol')}</b>.</> },
+      { id: 'g3', type: 'num', q: <>Avec n<sub>e</sub> = <b>{avecU(ne, 'mol')}</b>, il se dépose n = n<sub>e</sub>/{M0.z} mole{M0.z > 1 ? 's' : ''} de métal. Calculez la masse m = n × M, en g.</>, unite: 'g', vrai: m, csMin: 3, pieges: [[ne * M0.M, 'Vous avez oublié de diviser n_e par z : chaque atome demande ' + M0.z + ' électron(s).'], [ne / M0.z / M0.M, 'Vous avez divisé par M : m = n × M.']].filter(p => M0.z > 1 || p[1].startsWith('Vous avez divisé par M')), aide: 'n = n_e / z, puis m = n × M.', expl: <>m = <Frac haut={`${nb(ne, 3)}`} bas={`${M0.z}`} /> × {nb(M0.M)} = <b>{avecU(m, 'g')}</b>.</> },
+    ] };
+};
+const genBatterieGuide = () => {
+  const mAh = tire([2000, 2500, 3000, 4000, 5000]), U = tire([3.6, 3.7, 7.4, 12]), P = tire([2, 3, 4, 5, 8]), C = mAh / 1000, E = U * C, t = E / P;
+  return { formulaire: ['E = U × C', 't = frac(E|P)'], intro: <>Une batterie porte l’inscription <b>{nb(mAh)}{NB}mA·h</b> sous <b>{nb(U)}{NB}V</b>. Elle alimente un appareil de puissance <b>{nb(P)}{NB}W</b>. On cherche la durée de fonctionnement en trois temps : capacité en A·h, énergie en W·h, durée en h.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez la capacité {nb(mAh)}{NB}mA·h en A·h.</>, unite: 'A·h', vrai: C, csMin: 2, pieges: [[mAh * 1000, 'Vous avez multiplié : un ampère est plus gros qu’un milliampère, donc on divise par 1 000.'], [mAh / 100, '1 A = 1 000 mA, pas 100.']], aide: 'Divisez par 1 000.', expl: <>{nb(mAh)} / 1 000 = <b>{avecU(C, 'A·h', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>La capacité est <b>{avecU(C, 'A·h', 2)}</b> sous U = {nb(U)}{NB}V. Calculez l’énergie E = U × C, en W·h.</>, unite: 'W·h', vrai: E, csMin: 3, pieges: [[C / U, 'Vous avez divisé : E = U × C.'], [U * mAh, 'La capacité est restée en mA·h : il faut des A·h.']], aide: 'Multipliez la tension par la capacité (en A·h).', expl: <>E = {nb(U)} × {nb(C, 2)} = <b>{avecU(E, 'W·h')}</b>.</> },
+      { id: 'g2', type: 'num', q: <>L’énergie disponible est <b>{avecU(E, 'W·h')}</b> et l’appareil consomme P = {nb(P)}{NB}W. Calculez la durée t = <Frac haut="E" bas="P" />, en h.</>, unite: 'h', vrai: t, csMin: 3, pieges: [[P / E, 'Fraction à l’envers : t = E divisée par P.'], [E * P, 'Vous avez multiplié : t = E divisée par P.']], aide: 'Divisez l’énergie par la puissance.', expl: <>t = <Frac haut={nb(E, 3)} bas={nb(P)} /> = <b>{avecU(t, 'h')}</b>.</> },
+    ] };
+};
+const genChaudiereGuide = () => {
+  const qL = tire([6, 9, 12, 15, 18, 24]), te = tire([10, 12, 15]), ts = tire([50, 55, 60, 65]), c = 4180, qm = qL / 60, dT = ts - te, Phi = qm * c * dT / 1000;
+  return { formulaire: ['Φ = q_m·c·ΔT', 'c(eau) = 4 180 J·kg⁻¹·K⁻¹', '1 L d’eau = 1 kg'], intro: <>Une chaudière chauffe de l’eau (c = <b>4 180{NB}J·kg⁻¹·K⁻¹</b>) avec un débit de <b>{nb(qL)}{NB}L/min</b>, de <b>{nb(te)}{NB}°C</b> à <b>{nb(ts)}{NB}°C</b>. On cherche la puissance Φ = q<sub>m</sub>·c·ΔT, en kW, en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez le débit {nb(qL)}{NB}L/min en kg/s (1 L d’eau = 1 kg ; 1 min = 60 s).</>, unite: 'kg/s', vrai: qm, csMin: 2, pieges: [[qL * 60, 'Vous avez multiplié par 60 : 1 min = 60 s, donc on divise.'], [qL, 'Vous n’avez pas converti les minutes en secondes.']], aide: 'Divisez par 60.', expl: <>{nb(qL)} / 60 = <b>{avecU(qm, 'kg/s', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Calculez l’écart de température ΔT = θ<sub>sortie</sub> − θ<sub>entrée</sub>, en K.</>, unite: 'K', vrai: dT, csMin: 2, pieges: [[te - ts, 'Différence à l’envers : sortie moins entrée.'], [ts + te, 'Vous avez additionné : ΔT est une différence.']], aide: 'θ_sortie − θ_entrée.', expl: <>ΔT = {nb(ts)} − {nb(te)} = <b>{avecU(dT, 'K')}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec q<sub>m</sub> = <b>{avecU(qm, 'kg/s', 3)}</b> et ΔT = <b>{nb(dT)}{NB}K</b>, calculez Φ = q<sub>m</sub>·c·ΔT, en kW.</>, unite: 'kW', vrai: Phi, csMin: 3, pieges: [[Phi * 1000, 'C’est la valeur en watts : on demande des kilowatts (divisez par 1 000).'], [qL * c * dT / 1000, 'Le débit est resté en L/min : il faut des kg/s.'], [qm * dT / 1000, 'Vous avez oublié c.']], aide: 'Multipliez q_m, c et ΔT, puis divisez par 1 000 pour les kW.', expl: <>Φ = {nb(qm, 3)} × 4 180 × {nb(dT)} = {nb(Phi * 1000, 3)}{NB}W = <b>{avecU(Phi, 'kW', 3)}</b>.</> },
+    ] };
+};
+const MATERIAUX = [{ n: 'brique', l: 0.84, e: [15, 20, 25] }, { n: 'béton', l: 1.7, e: [15, 20] }, { n: 'laine de verre', l: 0.04, e: [8, 10, 12] }, { n: 'plâtre', l: 0.35, e: [1, 1.3, 2] }];
+const genParoiGuide = () => {
+  const [a, b] = [...MATERIAUX].sort(() => Math.random() - 0.5).slice(0, 2), e1 = tire(a.e), e2 = tire(b.e), S = tire([8, 10, 12, 15]), dth = tire([15, 18, 20, 22]);
+  const R1 = (e1 / 100) / (a.l * S), R2 = (e2 / 100) / (b.l * S), Phi = dth / (R1 + R2);
+  return { formulaire: ['R_th = frac(e|λ·S)', 'R_totale = R₁ + R₂', 'Φ = frac(Δθ|R_totale)'], intro: <>Un mur de surface <b>S = {nb(S)}{NB}m²</b> est fait de deux couches : {a.n} (<b>{nb(e1)}{NB}cm</b>, λ = <b>{nb(a.l)}{NB}W·m⁻¹·K⁻¹</b>) et {b.n} (<b>{nb(e2)}{NB}cm</b>, λ = <b>{nb(b.l)}{NB}W·m⁻¹·K⁻¹</b>). L’écart de température entre les deux faces est <b>Δθ = {nb(dth)}{NB}K</b>. On cherche le flux thermique en trois temps ; les épaisseurs sont à convertir en m.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Résistance thermique de la couche de {a.n} : R₁ = <Frac haut="e" bas="λ·S" />, en K/W (e en m).</>, unite: 'K/W', vrai: R1, csMin: 2, pieges: [[e1 / (a.l * S), 'L’épaisseur est restée en cm : il faut des mètres.'], [(e1 / 100) * a.l / S, 'Fraction mal posée : R = e divisée par (λ × S).'], [(e1 / 100) / a.l, 'Vous avez oublié de diviser par S.']], aide: 'Convertissez e en m, puis divisez par λ × S.', expl: <>R₁ = <Frac haut={nb(e1 / 100, 2)} bas={`${nb(a.l)} × ${nb(S)}`} /> = <b>{avecU(R1, 'K/W', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Même calcul pour la couche de {b.n} : R₂ = <Frac haut="e" bas="λ·S" />, en K/W.</>, unite: 'K/W', vrai: R2, csMin: 2, pieges: [[e2 / (b.l * S), 'L’épaisseur est restée en cm : il faut des mètres.'], [(e2 / 100) / b.l, 'Vous avez oublié de diviser par S.']], aide: 'Convertissez e en m, puis divisez par λ × S.', expl: <>R₂ = <Frac haut={nb(e2 / 100, 2)} bas={`${nb(b.l)} × ${nb(S)}`} /> = <b>{avecU(R2, 'K/W', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Les deux couches sont traversées l’une après l’autre : R<sub>totale</sub> = R₁ + R₂ = <b>{nb(R1 + R2, 3)}{NB}K/W</b>. Calculez le flux Φ = <Frac haut="Δθ" bas="R_totale" />, en W.</>, unite: 'W', vrai: Phi, csMin: 3, pieges: [[dth / R1, 'Vous avez oublié la couche de ' + b.n + ' : on divise par R₁ + R₂.'], [dth / R2, 'Vous avez oublié la couche de ' + a.n + ' : on divise par R₁ + R₂.'], [dth * (R1 + R2), 'Vous avez multiplié : Φ = Δθ divisé par R_totale.']], aide: 'Divisez Δθ par la résistance totale.', expl: <>Φ = <Frac haut={nb(dth)} bas={nb(R1 + R2, 3)} /> = <b>{avecU(Phi, 'W', 3)}</b>.</> },
+    ] };
+};
+const genCordeGuide = () => {
+  const Lcm = tire([40, 50, 60, 65, 80, 100]), n = tire([1, 2, 3, 4]), v = tire([120, 150, 200, 240, 300]), L = Lcm / 100, lam = 2 * L / n, f = v / lam;
+  return { formulaire: ['λ_n = frac(2·L|n)', 'f_n = frac(v|λ_n)'], intro: <>Une corde de longueur <b>L = {nb(Lcm)}{NB}cm</b>, fixée à ses deux extrémités, vibre sur son mode <b>n = {n}</b> (n fuseaux). La célérité de l’onde est <b>v = {nb(v)}{NB}m/s</b>. On cherche la fréquence de vibration en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez la longueur {nb(Lcm)}{NB}cm en m.</>, unite: 'm', vrai: L, csMin: 2, pieges: [[Lcm, 'Vous n’avez pas converti : 1 m = 100 cm.'], [Lcm / 10, '1 m = 100 cm, pas 10 cm.']], aide: 'Divisez par 100.', expl: <>{nb(Lcm)} / 100 = <b>{avecU(L, 'm', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec L = <b>{avecU(L, 'm', 2)}</b> et n = {n}, calculez la longueur d’onde λ<sub>n</sub> = <Frac haut="2·L" bas="n" />, en m.</>, unite: 'm', vrai: lam, csMin: 2, pieges: [[L / n, 'Vous avez oublié le 2 : λ = 2L divisé par n.'], [2 * L * n, 'Vous avez multiplié par n : on divise par n.']], aide: 'Doublez L, puis divisez par n.', expl: <>λ<sub>n</sub> = <Frac haut={`2 × ${nb(L, 2)}`} bas={`${n}`} /> = <b>{avecU(lam, 'm', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec λ<sub>n</sub> = <b>{avecU(lam, 'm', 3)}</b> et v = {nb(v)}{NB}m/s, calculez la fréquence f<sub>n</sub> = <Frac haut="v" bas="λ_n" />, en Hz.</>, unite: 'Hz', vrai: f, csMin: 3, pieges: [[v * lam, 'Vous avez multiplié : f = v divisée par λ.'], [lam / v, 'Fraction à l’envers : f = v divisée par λ.']], aide: 'Divisez la célérité par la longueur d’onde.', expl: <>f<sub>n</sub> = <Frac haut={nb(v)} bas={nb(lam, 3)} /> = <b>{avecU(f, 'Hz', 3)}</b>.</> },
+    ] };
+};
+const genPhotoGuide = () => {
+  const Scm = tire([150, 200, 300, 400, 600]), E = tire([600, 800, 900, 1000]), S = Scm / 1e4, Pa = E * S, eta0 = tire([14, 16, 18, 20, 22]), Pu = Number((eta0 / 100 * Pa).toPrecision(2)), eta = Pu / Pa * 100;
+  return { formulaire: ['P_a = E × S', 'η = frac(P_u|P_a)'], intro: <>Un panneau photovoltaïque de surface <b>S = {nb(Scm)}{NB}cm²</b> reçoit un éclairement <b>E = {nb(E)}{NB}W/m²</b> et fournit une puissance utile <b>P<sub>u</sub> = {nb(Pu, 2)}{NB}W</b>. On cherche son rendement en pourcentage, en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez la surface {nb(Scm)}{NB}cm² en m² (1 m² = 10 000 cm²).</>, unite: 'm²', vrai: S, csMin: 2, pieges: [[Scm / 100, 'Vous avez divisé par 100 : 1 m² = 100 × 100 cm² = 10 000 cm².'], [Scm * 1e4, 'Vous avez multiplié : un m² est plus grand qu’un cm², on divise.']], aide: 'Divisez par 10 000.', expl: <>{nb(Scm)} / 10 000 = <b>{avecU(S, 'm²', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec S = <b>{avecU(S, 'm²', 3)}</b> et E = {nb(E)}{NB}W/m², calculez la puissance reçue P<sub>a</sub> = E × S, en W.</>, unite: 'W', vrai: Pa, csMin: 3, pieges: [[E * Scm, 'La surface est restée en cm² : il faut des m².'], [E / S, 'Vous avez divisé : P_a = E × S.']], aide: 'Multipliez l’éclairement par la surface (en m²).', expl: <>P<sub>a</sub> = {nb(E)} × {nb(S, 3)} = <b>{avecU(Pa, 'W', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec P<sub>a</sub> = <b>{avecU(Pa, 'W', 3)}</b> et P<sub>u</sub> = {nb(Pu, 2)}{NB}W, calculez le rendement η = <Frac haut="P_u" bas="P_a" /> en %.</>, unite: '%', vrai: eta, csMin: 2, pieges: [[eta / 100, 'Vous avez donné une fraction : en pourcentage, multipliez par 100.'], [Pa / Pu * 100, 'Fraction à l’envers : η = P_u divisée par P_a.']], aide: 'P_u divisée par P_a, puis × 100.', expl: <>η = <Frac haut={nb(Pu, 2)} bas={nb(Pa, 3)} /> = {nb(eta / 100, 3)} = <b>{avecU(eta, '%', 2)}</b>.</> },
+    ] };
+};
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -10226,6 +10286,12 @@ const FAMILLES_BRUTES = [
   { id: 'poids-guide-2gt', groupe: 'Unités', domaine: 'Forces et principe d’inertie', titre: 'Niveau 1 : poids P = m × g, avec g → kg (2 petits temps)', gen: sansAmbiguite(genPoidsGuide) },
   { id: 'etat-guide-2gt', groupe: 'Formules', domaine: 'Changement d’état (2GT)', titre: 'Niveau 2 : énergie E = m × L, avec g → kg (2 petits temps)', gen: sansAmbiguite(genChangementEtat) },
   { id: 'ohm-guide-2gt', groupe: 'Unités', domaine: 'Circuits électriques', titre: 'Niveau 1 : loi d’Ohm U = R × I, avec mA → A (2 petits temps)', gen: sansAmbiguite(genOhmGuide) },
+  { id: 'electro-guide', groupe: 'Formules', domaine: 'Électrodéposition : électricité et rendement', titre: 'Niveau 3 : masse déposée, de la durée en minutes à la masse (4 temps guidés)', gen: sansAmbiguite(genElectroGuide) },
+  { id: 'batterie-guide', groupe: 'Unités', domaine: 'Batterie : énergie disponible et durée de fonctionnement', titre: 'Niveau 3 : batterie, de mA·h à la durée de fonctionnement (temps guidés)', gen: sansAmbiguite(genBatterieGuide) },
+  { id: 'chaudiere-guide', groupe: 'Unités', domaine: 'Transferts thermiques', titre: 'Niveau 3 : puissance d’une chaudière Φ = q_m·c·ΔT, du débit en L/min aux kW', gen: sansAmbiguite(genChaudiereGuide) },
+  { id: 'paroi-guide', groupe: 'Formules', domaine: 'Transferts thermiques', titre: 'Niveau 3 : flux à travers une paroi à deux couches (temps guidés)', gen: sansAmbiguite(genParoiGuide) },
+  { id: 'corde-guide', groupe: 'Formules', domaine: 'Corde vibrante', titre: 'Niveau 3 : fréquence d’un mode propre de corde (temps guidés)', gen: sansAmbiguite(genCordeGuide) },
+  { id: 'photo-guide', groupe: 'Unités', domaine: 'Panneau photovoltaïque : rendement et bilan énergétique', titre: 'Niveau 3 : rendement d’un panneau, de cm² au pourcentage (temps guidés)', gen: sansAmbiguite(genPhotoGuide) },
   ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
