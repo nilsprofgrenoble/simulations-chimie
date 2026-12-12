@@ -4193,5 +4193,11 @@
  "36:chaleur-guide": "REA395",
  "36:incert-guide": "REA396",
  "36:son-guide": "REA397",
- "36:flu-bern-guide-tg": "REA398"
+ "36:flu-bern-guide-tg": "REA398",
+ "36:conc-guide-2gt": "REA399",
+ "36:dilution-guide-2gt": "REA400",
+ "36:vitesse-guide-2gt": "REA401",
+ "36:poids-guide-2gt": "REA402",
+ "36:etat-guide-2gt": "REA403",
+ "36:ohm-guide-2gt": "REA404"
 }

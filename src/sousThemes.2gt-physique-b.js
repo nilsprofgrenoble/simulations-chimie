@@ -48,7 +48,7 @@ export default {
     { id: 'caracteristique', nom: 'La caractéristique d’un dipôle', capacite: 'Exploiter la caractéristique tension-courant d’un dipôle : reconnaître un comportement ohmique, lire le point de fonctionnement, identifier une situation de proportionnalité.',
       refs: ['37:prevoir:cir2gt-ana-ohmique', '37:prevoir:ene-pente-caracteristique', '77:plausible:cir2gt-val-lampe-ohm', '77:plausible:cir2gt-val-lampe-ohm-ok'] },
     { id: 'ohm', nom: 'La loi d’Ohm', capacite: 'Utiliser la loi d’Ohm U = R × I pour un résistor : calculer une tension ou une intensité, prévoir l’effet d’un changement de U ou de R.',
-      refs: ['34:ohm2', '37:prevoir:cir-ohm-tension-double', '37:prevoir:cir-ohm-resistance-double', '77:plausible:cir-ohm-kohm'] },
+      refs: ['36:ohm-guide-2gt', '34:ohm2', '37:prevoir:cir-ohm-tension-double', '37:prevoir:cir-ohm-resistance-double', '77:plausible:cir-ohm-kohm'] },
     { id: 'capteurs', nom: 'Les capteurs résistifs et leur courbe d’étalonnage', capacite: 'Citer des exemples de capteurs électriques résistifs (CTN, photorésistance) ; produire et utiliser une courbe d’étalonnage reliant la résistance à la température ou à l’éclairement.',
       refs: ['35:ctn', '35:photoresistance', '37:prevoir:cir2gt-ana-photoresistance', '77:plausible:cir2gt-val-ctn'] },
   ],

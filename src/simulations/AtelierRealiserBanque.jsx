@@ -9793,6 +9793,67 @@ const genNiveauSon = () => {
     ] };
 };
 
+// ───────── Seconde : conversions et calculs en tout petits temps, mots simples, sans log ni racine ─────────
+const genConcMasse = () => {
+  const mg = tire([250, 400, 500, 750, 900, 1200, 1500]), g = mg / 1000, VmL = tire([100, 200, 250, 500]), VL = VmL / 1000, t = g / VL;
+  return { formulaire: ['t = frac(m|V)'], intro: <>Pour préparer une boisson, on dissout <b>{nb(mg)}{NB}mg</b> de sucre dans de l’eau, pour obtenir <b>{nb(VmL)}{NB}mL</b> de solution. On veut la concentration en masse <b>t</b> en g/L. Il faut d’abord des g et des L, puis diviser : trois petits temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Combien de grammes font {nb(mg)}{NB}mg ?</>, unite: 'g', vrai: g, csMin: 2, pieges: [[mg * 1000, 'Vous avez multiplié : un gramme est plus gros qu’un milligramme, donc le nombre de grammes est plus petit. 1 g = 1 000 mg.'], [mg / 100, 'Il y a 1 000 mg dans 1 g, pas 100.']], aide: 'On divise par 1 000.', expl: <>{nb(mg)} ÷ 1 000 = <b>{avecU(g, 'g', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Combien de litres font {nb(VmL)}{NB}mL ?</>, unite: 'L', vrai: VL, csMin: 2, pieges: [[VmL * 1000, 'Vous avez multiplié : un litre est plus gros qu’un millilitre. 1 L = 1 000 mL.'], [VmL / 100, 'Il y a 1 000 mL dans 1 L, pas 100.']], aide: 'On divise par 1 000.', expl: <>{nb(VmL)} ÷ 1 000 = <b>{avecU(VL, 'L', 2)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Il y a <b>{avecU(g, 'g', 2)}</b> de sucre dans <b>{avecU(VL, 'L', 2)}</b> de solution. Calculez t = m divisé par V, en g/L.</>, unite: 'g/L', vrai: t, csMin: 2, pieges: [[VL / g, 'Vous avez divisé le volume par la masse : on divise la masse par le volume.'], [g * VL, 'Vous avez multiplié : on divise la masse par le volume.']], aide: 'masse ÷ volume.', expl: <>t = {nb(g, 2)} ÷ {nb(VL, 2)} = <b>{avecU(t, 'g/L', 2)}</b>.</> },
+    ] };
+};
+const genDilutionGuide = () => {
+  const ti = tire([20, 40, 50, 80, 100]), Vi = tire([5, 10, 20, 25]), Vf = tire([100, 200, 250, 500]), f = Vf / Vi, tf = ti / f;
+  return { formulaire: ['t_f = frac(t_i|F)', 'F = frac(V_f|V_i)'], intro: <>On prélève <b>{nb(Vi)}{NB}mL</b> d’une solution à <b>{nb(ti)}{NB}g/L</b> et on complète avec de l’eau jusqu’à <b>{nb(Vf)}{NB}mL</b>. La solution est diluée. On cherche sa concentration en deux temps : le facteur de dilution, puis la nouvelle concentration.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Le facteur de dilution F, c’est le volume final divisé par le volume prélevé. Calculez F (sans unité).</>, unite: '', vrai: f, csMin: 2, pieges: [[Vi / Vf, 'Vous avez divisé à l’envers : on divise le volume final par le volume prélevé.'], [Vf - Vi, 'Vous avez soustrait : on divise.']], aide: 'volume final ÷ volume prélevé.', expl: <>F = {nb(Vf)} ÷ {nb(Vi)} = <b>{nb(f, 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Le facteur de dilution est F = <b>{nb(f, 3)}</b>. La solution est F fois moins concentrée. Calculez sa concentration, en g/L.</>, unite: 'g/L', vrai: tf, csMin: 2, pieges: [[ti * f, 'Vous avez multiplié : une solution diluée est moins concentrée, donc on divise.'], [ti - f, 'Vous avez soustrait : on divise par F.']], aide: 'concentration de départ ÷ F.', expl: <>t = {nb(ti)} ÷ {nb(f, 3)} = <b>{avecU(tf, 'g/L', 2)}</b>.</> },
+    ] };
+};
+const genVitesseGuide = () => {
+  const mode = tire(['kmh', 'ms']);
+  if (mode === 'kmh') {
+    const kmh = tire([18, 36, 54, 72, 90, 108, 126]), ms = kmh / 3.6;
+    return { formulaire: ['v(m/s) = frac(v(km/h)|3,6)'], intro: <>Une voiture roule à <b>{nb(kmh)}{NB}km/h</b>. On veut sa vitesse en m/s. Il y a 1 000 m dans 1 km et 3 600 s dans 1 h : deux petits temps.</>,
+      questions: [
+        { id: 'g0', type: 'num', q: <>Combien de mètres la voiture parcourt-elle en 1 heure ?</>, unite: 'm', vrai: kmh * 1000, csMin: 2, pieges: [[kmh, 'Vous n’avez pas converti : 1 km = 1 000 m.'], [kmh / 1000, 'Vous avez divisé : un kilomètre contient plus de mètres, donc on multiplie par 1 000.']], aide: 'Multipliez les km par 1 000.', expl: <>{nb(kmh)} × 1 000 = <b>{avecU(kmh * 1000, 'm', 2)}</b>.</> },
+        { id: 'g1', type: 'num', q: <>La voiture parcourt <b>{avecU(kmh * 1000, 'm', 2)}</b> en 1 heure, soit 3 600 s. Calculez sa vitesse en m/s (distance ÷ durée).</>, unite: 'm/s', vrai: ms, csMin: 2, pieges: [[kmh * 1000 * 3600, 'Vous avez multiplié : une vitesse, c’est la distance divisée par la durée.'], [3600 / (kmh * 1000), 'Vous avez divisé à l’envers : distance ÷ durée.']], aide: 'distance ÷ 3 600.', expl: <>v = {nb(kmh * 1000, 2)} ÷ 3 600 = <b>{avecU(ms, 'm/s', 3)}</b>.</> },
+      ] };
+  }
+  const dkm = tire([3, 5, 6, 9, 12]), tmin = tire([20, 30, 40, 45, 60]), dm = dkm * 1000, ts = tmin * 60, v = dm / ts;
+  return { formulaire: ['v = frac(d|t)'], intro: <>Un coureur parcourt <b>{nb(dkm)}{NB}km</b> en <b>{nb(tmin)}{NB}min</b>. On veut sa vitesse moyenne en m/s. Il faut des mètres et des secondes : trois petits temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Combien de mètres font {nb(dkm)}{NB}km ?</>, unite: 'm', vrai: dm, csMin: 2, pieges: [[dkm, 'Vous n’avez pas converti : 1 km = 1 000 m.'], [dkm * 100, '1 km = 1 000 m, pas 100 m.']], aide: 'Multipliez par 1 000.', expl: <>{nb(dkm)} × 1 000 = <b>{avecU(dm, 'm', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Combien de secondes font {nb(tmin)}{NB}min ?</>, unite: 's', vrai: ts, csMin: 2, pieges: [[tmin, 'Vous n’avez pas converti : 1 min = 60 s.'], [tmin * 100, '1 min = 60 s, pas 100 s.']], aide: 'Multipliez par 60.', expl: <>{nb(tmin)} × 60 = <b>{avecU(ts, 's', 2)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Le coureur parcourt <b>{avecU(dm, 'm', 2)}</b> en <b>{avecU(ts, 's', 2)}</b>. Calculez sa vitesse en m/s (distance ÷ durée).</>, unite: 'm/s', vrai: v, csMin: 2, pieges: [[ts / dm, 'Vous avez divisé à l’envers : distance ÷ durée.'], [dm * ts, 'Vous avez multiplié : on divise la distance par la durée.']], aide: 'distance ÷ durée.', expl: <>v = {nb(dm, 2)} ÷ {nb(ts, 2)} = <b>{avecU(v, 'm/s', 3)}</b>.</> },
+    ] };
+};
+const genPoidsGuide = () => {
+  const mg = tire([250, 500, 750, 1200, 1500, 2500]), m = mg / 1000, astre = tire([{ n: 'sur la Terre', g: 9.8 }, { n: 'sur la Lune', g: 1.6 }]), P = m * astre.g;
+  return { formulaire: ['P = m × g'], intro: <>Un objet de masse <b>{nb(mg)}{NB}g</b> est posé {astre.n}, où <b>g = {nb(astre.g)}{NB}N/kg</b>. On calcule son poids P = m × g, avec la masse en kg : deux petits temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Combien de kilogrammes font {nb(mg)}{NB}g ?</>, unite: 'kg', vrai: m, csMin: 2, pieges: [[mg * 1000, 'Vous avez multiplié : un kilogramme est plus gros qu’un gramme, donc on divise. 1 kg = 1 000 g.'], [mg / 100, '1 kg = 1 000 g, pas 100 g.']], aide: 'On divise par 1 000.', expl: <>{nb(mg)} ÷ 1 000 = <b>{avecU(m, 'kg', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>La masse est <b>{avecU(m, 'kg', 2)}</b> et g = {nb(astre.g)}{NB}N/kg. Calculez le poids P = m × g, en N.</>, unite: 'N', vrai: P, csMin: 2, pieges: [[mg * astre.g, 'La masse est restée en grammes : il faut des kilogrammes.'], [astre.g / m, 'Vous avez divisé : on multiplie la masse par g.']], aide: 'masse (en kg) × g.', expl: <>P = {nb(m, 2)} × {nb(astre.g)} = <b>{avecU(P, 'N', 2)}</b>.</> },
+    ] };
+};
+const genChangementEtat = () => {
+  const mat = tire([{ n: 'de la glace qui fond', L: 334000, t: '3,34 × 10⁵' }, { n: 'de l’eau qui s’évapore', L: 2260000, t: '2,26 × 10⁶' }]), mg = tire([50, 100, 200, 250, 500]), m = mg / 1000, E = m * mat.L;
+  return { formulaire: ['E = m × L'], intro: <>On fait changer d’état <b>{nb(mg)}{NB}g</b> {mat.n}. Pour cela, chaque kilogramme demande <b>L = {mat.t}{NB}J/kg</b>. L’énergie nécessaire est E = m × L, avec la masse en kg : deux petits temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Combien de kilogrammes font {nb(mg)}{NB}g ?</>, unite: 'kg', vrai: m, csMin: 2, pieges: [[mg * 1000, 'Vous avez multiplié : on divise par 1 000.'], [mg / 100, '1 kg = 1 000 g, pas 100 g.']], aide: 'On divise par 1 000.', expl: <>{nb(mg)} ÷ 1 000 = <b>{avecU(m, 'kg', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>La masse est <b>{avecU(m, 'kg', 2)}</b> et L = {mat.t}{NB}J/kg. Calculez E = m × L, en J (écriture scientifique acceptée).</>, unite: 'J', vrai: E, csMin: 2, pieges: [[mg * mat.L, 'La masse est restée en grammes : il faut des kilogrammes.'], [mat.L / m, 'Vous avez divisé : on multiplie la masse par L.']], aide: 'masse (en kg) × L.', expl: <>E = {nb(m, 2)} × {mat.t} = <b>{avecU(E, 'J', 2)}</b>.</> },
+    ] };
+};
+const genOhmGuide = () => {
+  const mA = tire([20, 50, 80, 120, 250, 400]), I = mA / 1000, R = tire([47, 100, 220, 330, 470]), U = R * I;
+  return { formulaire: ['U = R × I'], intro: <>Un résistor de <b>R = {nb(R)}{NB}Ω</b> est traversé par un courant de <b>{nb(mA)}{NB}mA</b>. On calcule la tension à ses bornes avec U = R × I, l’intensité devant être en A : deux petits temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Combien d’ampères font {nb(mA)}{NB}mA ?</>, unite: 'A', vrai: I, csMin: 2, pieges: [[mA * 1000, 'Vous avez multiplié : un ampère est plus gros qu’un milliampère, donc on divise. 1 A = 1 000 mA.'], [mA / 100, '1 A = 1 000 mA, pas 100 mA.']], aide: 'On divise par 1 000.', expl: <>{nb(mA)} ÷ 1 000 = <b>{avecU(I, 'A', 2)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>L’intensité est <b>{avecU(I, 'A', 2)}</b> et R = {nb(R)}{NB}Ω. Calculez U = R × I, en V.</>, unite: 'V', vrai: U, csMin: 2, pieges: [[R * mA, 'L’intensité est restée en mA : il faut des ampères.'], [R / I, 'Vous avez divisé : U = R × I.']], aide: 'R × I (I en ampères).', expl: <>U = {nb(R)} × {nb(I, 2)} = <b>{avecU(U, 'V', 2)}</b>.</> },
+    ] };
+};
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -10159,6 +10220,12 @@ const FAMILLES_BRUTES = [
   { id: 'incert-guide', groupe: 'Formules', domaine: 'Incertitudes-types composées et comparaison à une valeur de référence', titre: 'Niveau 2 : écart normalisé ou incertitude composée, en deux temps', gen: sansAmbiguite(genEcartIncert) },
   { id: 'son-guide', groupe: 'Formules', domaine: 'Intensité sonore, niveau d’intensité et atténuation', titre: 'Niveau 3 : L = 10·log(I/I₀) dans les deux sens (temps guidés)', gen: sansAmbiguite(genNiveauSon) },
   { id: 'flu-bern-guide-tg', groupe: 'Formules', domaine: 'Écoulement d’un fluide : débit, relation de Bernoulli et effet Venturi', titre: 'Niveau 3 : Bernoulli pas à pas (un terme à la fois)', gen: sansAmbiguite(genFluBernGuide) },
+  { id: 'conc-guide-2gt', groupe: 'Unités', domaine: 'Solutions et concentration', titre: 'Niveau 1 : concentration en masse, avec mg → g et mL → L (3 petits temps)', gen: sansAmbiguite(genConcMasse) },
+  { id: 'dilution-guide-2gt', groupe: 'Formules', domaine: 'Solutions et concentration', titre: 'Niveau 2 : dilution, facteur puis concentration (2 petits temps)', gen: sansAmbiguite(genDilutionGuide) },
+  { id: 'vitesse-guide-2gt', groupe: 'Unités', domaine: 'Mouvement et vitesse', titre: 'Niveau 2 : vitesse, avec km/h ↔ m/s ou km et min → m et s (petits temps)', gen: sansAmbiguite(genVitesseGuide) },
+  { id: 'poids-guide-2gt', groupe: 'Unités', domaine: 'Forces et principe d’inertie', titre: 'Niveau 1 : poids P = m × g, avec g → kg (2 petits temps)', gen: sansAmbiguite(genPoidsGuide) },
+  { id: 'etat-guide-2gt', groupe: 'Formules', domaine: 'Changement d’état (2GT)', titre: 'Niveau 2 : énergie E = m × L, avec g → kg (2 petits temps)', gen: sansAmbiguite(genChangementEtat) },
+  { id: 'ohm-guide-2gt', groupe: 'Unités', domaine: 'Circuits électriques', titre: 'Niveau 1 : loi d’Ohm U = R × I, avec mA → A (2 petits temps)', gen: sansAmbiguite(genOhmGuide) },
   ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },

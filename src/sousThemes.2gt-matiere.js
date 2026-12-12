@@ -48,9 +48,9 @@ export default {
       refs: ['34:ccm2gt-montage-cuve', ...S('ccm2gt-sapp-comparer', 'ccm2gt-sapp-colorant'), ...A('ccm2gt-ana-inconnue', 'ccm2gt-ana-niveau', 'ccm2gt-ana-concentre', 'ccm2gt-ana-crayon'),
         ...Va('ccm2gt-val-rf-sup1', 'ccm2gt-val-rf-ok', 'ccm2gt-val-prouve', 'ccm2gt-val-differentes')] },
     { id: 'solutions', nom: 'Solvant, soluté et concentration en masse', capacite: 'Identifier le soluté et le solvant ; déterminer la concentration en masse d’un soluté à partir d’une préparation par dissolution ; notion de concentration maximale (saturation).',
-      refs: [...S('conc2'), ...A('sol-masse-double', 'sol-volume-double', 'sol-masse-conservee', 'sol-saturation')] },
+      refs: ['36:conc-guide-2gt', ...S('conc2'), ...A('sol-masse-double', 'sol-volume-double', 'sol-masse-conservee', 'sol-saturation')] },
     { id: 'dilution', nom: 'Dilution et verrerie', capacite: 'Déterminer la concentration en masse d’une solution obtenue par dilution ; choisir la verrerie adaptée pour préparer une solution par dissolution ou par dilution.',
-      refs: ['34:dil2gt-montage-verrerie', ...A('sol-dilution-facteur', 'mat2gt-ana-fiole'), ...Va('sol-dilution-val', 'sol-dilutions-successives-ok')] },
+      refs: ['36:dilution-guide-2gt', '34:dil2gt-montage-verrerie', ...A('sol-dilution-facteur', 'mat2gt-ana-fiole'), ...Va('sol-dilution-val', 'sol-dilutions-successives-ok')] },
     { id: 'etalonnage', nom: 'Doser par étalonnage', capacite: 'Déterminer une concentration en masse à l’aide d’une gamme d’étalonnage (échelle de teintes, mesure de masse volumique).',
       refs: [...A('sol-echelle-teintes', 'mat2gt-ana-teintes-encadrer', 'mat2gt-ana-etalonnage-rho'), ...Va('mat2gt-val-teinte-hors')] },
   ],
@@ -84,7 +84,7 @@ export default {
     { id: 'transfert', nom: 'Qui donne, qui reçoit de l’énergie ?', capacite: 'Identifier le sens du transfert thermique lors d’un changement d’état et le relier aux termes endothermique et exothermique.',
       refs: [...A('etat2gt-ana-peau', 'mat2gt-ana-exo-buee'), ...Va('etat2gt-val-solidification-ok')] },
     { id: 'energie', nom: 'Énergie et masse : E = m × L', capacite: 'Exploiter la relation entre l’énergie transférée lors d’un changement d’état et l’énergie massique de changement d’état ; relier l’énergie à la masse de l’espèce qui change d’état.',
-      refs: [...S('etat2gt-sapp-glacon', 'etat2gt-sapp-ethanol'), ...A('etat2gt-ana-masse', 'etat2gt-ana-corps'), ...Va('etat2gt-val-glacon-grammes', 'etat2gt-val-vapeur-moins')] },
+      refs: ['36:etat-guide-2gt', ...S('etat2gt-sapp-glacon', 'etat2gt-sapp-ethanol'), ...A('etat2gt-ana-masse', 'etat2gt-ana-corps'), ...Va('etat2gt-val-glacon-grammes', 'etat2gt-val-vapeur-moins')] },
   ],
 
   // ─────────────── Transformation nucléaire (C)
