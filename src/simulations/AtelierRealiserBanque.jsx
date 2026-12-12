@@ -9992,6 +9992,51 @@ const genPontGuide = () => {
     ] };
 };
 
+// Dernier lot guidé : amplificateur non inverseur (1STL), CAN (1STL), gravitation (2GT)
+const sciTxt = (x, cs = 2) => { const e = Math.floor(Math.log10(Math.abs(x)) + 1e-12); return `${nb(x / 10 ** e, cs)}${NB}×${NB}10${sup(e)}`; };
+const genAliGuide = () => {
+  const [R1, R2] = tire([[1, 4.7], [1, 10], [2.2, 10], [2.2, 22], [4.7, 22], [4.7, 47], [10, 47], [1, 15], [3.3, 33], [2.2, 15]]);
+  const r = R2 / R1, A = 1 + r, veMv = tire([100, 150, 200, 250, 300]), ve = veMv / 1000, Vs = A * ve;
+  return { formulaire: ['A = 1 + frac(R_2|R_1)', 'V_s = A × V_e'],
+    intro: <>Un capteur délivre une tension <b>V<sub>e</sub> = {nb(veMv)}{NB}mV</b>. On l’amplifie avec un montage non inverseur à ALI, avec <b>R₁ = {nb(R1)}{NB}kΩ</b> (entre l’entrée − et la masse) et <b>R₂ = {nb(R2)}{NB}kΩ</b> (entre la sortie et l’entrée −). On suppose l’ALI idéal et non saturé. On calcule la tension de sortie V<sub>s</sub> en quatre temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Calculez le rapport <Frac haut="R₂" bas="R₁" /> (R₁ et R₂ sont en kΩ : le rapport n’a pas d’unité).</>, unite: '', vrai: r, csMin: 2, pieges: [[R1 / R2, 'Rapport à l’envers : R₂ est en haut, R₁ en bas.'], [R2 - R1, 'Vous avez soustrait : il faut diviser R₂ par R₁.']], aide: 'Divisez la valeur de R₂ par celle de R₁.', expl: <><Frac haut={nb(R2)} bas={nb(R1)} /> = <b>{nb(r, 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec <Frac haut="R₂" bas="R₁" /> = <b>{nb(r, 3)}</b>, calculez le rapport d’amplification A = 1 + <Frac haut="R₂" bas="R₁" />.</>, unite: '', vrai: A, csMin: 2, pieges: [[r, 'Il manque le « 1 + » de la formule.'], [1 + R1 / R2, 'Rapport inversé : c’est R₂ divisé par R₁.']], aide: 'Ajoutez 1 au résultat précédent.', expl: <>A = 1 + {nb(r, 3)} = <b>{nb(A, 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Convertissez V<sub>e</sub> = {nb(veMv)}{NB}mV en volts.</>, unite: 'V', vrai: ve, csMin: 2, pieges: [[veMv, 'Vous n’avez pas converti : 1 mV = 0,001 V.'], [veMv / 100, '1 mV = 0,001 V, pas 0,01 V.']], aide: '1 V = 1000 mV : divisez par 1000.', expl: <>{nb(veMv)} mV = {nb(veMv)} × 10⁻³ V = <b>{avecU(ve, 'V', 3)}</b>.</> },
+      { id: 'g3', type: 'num', q: <>Avec A = <b>{nb(A, 3)}</b> et V<sub>e</sub> = <b>{avecU(ve, 'V', 3)}</b>, calculez V<sub>s</sub> = A × V<sub>e</sub>, en V.</>, unite: 'V', vrai: Vs, csMin: 3, pieges: [[A * veMv, 'Vous avez gardé la tension d’entrée en mV : utilisez la valeur en volts.'], [ve / A, 'Vous avez divisé : on multiplie la tension d’entrée par A.'], [r * ve, 'Vous avez utilisé R₂ divisé par R₁ au lieu de A.']], aide: 'Multipliez A par la tension d’entrée (en volts).', expl: <>V<sub>s</sub> = {nb(A, 3)} × {nb(ve, 3)} = <b>{avecU(Vs, 'V', 3)}</b>.</> },
+    ] };
+};
+const genCanGuide = () => {
+  const n = tire([8, 10, 12]), PE = tire([3.3, 5]), k = 2 ** n - 1, qmv = PE / k * 1000, q4 = Number(qmv.toPrecision(4));
+  let Uv, N, f;
+  do {
+    const cible = Math.round((0.15 + 0.7 * Math.random()) * k);
+    Uv = Number((((cible + 0.1 + Math.random() * 0.3) * PE) / k).toFixed(3));
+    const x = Uv * 1000 / qmv, x4 = Uv * 1000 / q4;
+    N = Math.floor(x); f = x - N;
+    if (Math.floor(x4) !== N) f = 1;
+  } while (!(f > 0.08 && f < 0.42));
+  const cs = String(N).length;
+  return { formulaire: ['q = frac(PE|2ⁿ − 1)', 'N = frac(U|q)'],
+    intro: <>Un microcontrôleur numérise la tension d’un capteur avec un <b>CAN de n = {n} bits</b> et de <b>pleine échelle PE = {nb(PE)}{NB}V</b>. Le quantum q est la pleine échelle divisée par le nombre d’intervalles 2ⁿ − 1. Le nombre N affiché est la partie entière de U divisé par q. On cherche N pour <b>U = {nb(Uv, 4)}{NB}V</b>, en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Calculez le nombre d’intervalles 2ⁿ − 1 pour n = {n}.</>, unite: '', vrai: k, csMin: String(k).length, pieges: [[n * n, 'Vous avez calculé n × n : 2ⁿ, c’est 2 multiplié n fois par lui-même.'], [2 * n, 'Vous avez calculé 2 × n : 2ⁿ, c’est 2 multiplié n fois par lui-même.']], aide: 'Calculez 2ⁿ puis retirez 1.', expl: <>2<sup>{n}</sup> = {nb(2 ** n)} ; 2<sup>{n}</sup> − 1 = <b>{nb(k)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec 2ⁿ − 1 = <b>{nb(k)}</b> et PE = {nb(PE)}{NB}V, calculez le quantum q = <Frac haut="PE" bas="2ⁿ − 1" />, en mV.</>, unite: 'mV', vrai: qmv, csMin: 3, pieges: [[qmv / 1000, 'Résultat en V : on demande des mV (1 V = 1000 mV).'], [PE * k, 'Vous avez multiplié : le quantum est la pleine échelle divisée par le nombre d’intervalles.']], aide: 'Divisez PE par le résultat précédent, puis passez des V aux mV (× 1000).', expl: <>q = <Frac haut={nb(PE)} bas={nb(k)} /> = {nb(PE / k, 4)} V = <b>{avecU(qmv, 'mV', 3)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec q = <b>{nb(q4, 4)}{NB}mV</b> et U = <b>{nb(Uv, 4)}{NB}V</b>, calculez N = <Frac haut="U" bas="q" /> et gardez la partie entière.</>, unite: '', vrai: N, csMin: cs, pieges: [[N / 1000, 'U est en V et q en mV : convertissez U en mV (× 1000) avant de diviser.'], [Math.floor(Uv * q4), 'Vous avez multiplié : N est U divisé par q.']], aide: 'Mettez U en mV (× 1000), divisez par q, puis supprimez les décimales.', expl: <>U = {nb(Uv * 1000, 4)} mV ; N = <Frac haut={nb(Uv * 1000, 4)} bas={nb(q4, 4)} /> = {nb(Uv * 1000 / q4, 5)}, donc N = <b>{nb(N)}</b>.</> },
+    ] };
+};
+const genGravGuide = () => {
+  const mA = tire([1500, 2000, 3000, 5000]), mB = tire([2000, 4000, 6000, 8000]), d = tire([5, 10, 20, 40]), G = 6.67e-11;
+  const prod = mA * mB, d2 = d * d, F = G * prod / d2;
+  return { formulaire: ['F = G × frac(m_A × m_B|d²)'],
+    intro: <>Deux camions de masses <b>m<sub>A</sub> = {nb(mA)}{NB}kg</b> et <b>m<sub>B</sub> = {nb(mB)}{NB}kg</b> sont à <b>d = {nb(d)}{NB}m</b> l’un de l’autre. On calcule la force de gravitation entre eux en trois temps. Les résultats peuvent s’écrire en notation scientifique (par exemple 4,5e-8). On donne G = 6,67 × 10⁻¹¹ N·m²·kg⁻².</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Calculez m<sub>A</sub> × m<sub>B</sub>, en kg².</>, unite: 'kg²', vrai: prod, csMin: 2, pieges: [[mA + mB, 'Vous avez additionné : le produit des masses est une multiplication.']], aide: 'Multipliez la masse A par la masse B.', expl: <>{nb(mA)} × {nb(mB)} = <b>{sciTxt(prod)}{NB}kg²</b>.</> },
+      { id: 'g1', type: 'num', q: <>Calculez d², avec d = {nb(d)}{NB}m, en m².</>, unite: 'm²', vrai: d2, csMin: 2, pieges: [[2 * d, 'Vous avez doublé : d² = d × d, pas 2 × d.']], aide: 'd² s’écrit d × d.', expl: <>{nb(d)} × {nb(d)} = <b>{nb(d2)}{NB}m²</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec m<sub>A</sub> × m<sub>B</sub> = <b>{sciTxt(prod)}{NB}kg²</b> et d² = <b>{nb(d2)}{NB}m²</b>, calculez F = G × <Frac haut={<>m<sub>A</sub> × m<sub>B</sub></>} bas="d²" />, en N (notation scientifique, par exemple 4,5e-8).</>, unite: 'N', vrai: F, csMin: 2, pieges: [[G * prod / d, 'Il manque le carré : on divise par d², pas par d.'], [G * prod * d2, 'Vous avez multiplié par d² : on divise.'], [prod / d2, 'Vous avez oublié G dans le calcul.']], aide: 'Divisez le premier résultat par le deuxième, puis multipliez par G.', expl: <>F = 6,67 × 10⁻¹¹ × <Frac haut={sciTxt(prod)} bas={nb(d2)} /> = <b>{avecU(F, 'N', 2)}</b>. La force est minuscule : la gravitation n’est sensible que si une masse est énorme.</> },
+    ] };
+};
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -10379,6 +10424,9 @@ const FAMILLES_BRUTES = [
   { id: 'onde-guide', groupe: 'Unités', domaine: 'Ondes progressives sinusoïdales', titre: 'Niveau 3 : longueur d’onde à partir de la période en ms (3 temps guidés)', gen: sansAmbiguite(genOndeGuide) },
   { id: 'lentille-guide', groupe: 'Formules', domaine: 'Lentille mince', titre: 'Niveau 3 : relation de conjugaison pas à pas, avec le signe de OA (3 temps guidés)', gen: sansAmbiguite(genLentilleGuide) },
   { id: 'pont-guide', groupe: 'Formules', domaine: 'Conditionner et numériser un signal', titre: 'Niveau 3 : tension de sortie d’un pont diviseur (3 temps guidés)', gen: sansAmbiguite(genPontGuide) },
+  { id: 'ali-guide', groupe: 'Formules', domaine: 'Amplifier avec un ALI', titre: 'Niveau 3 : amplificateur non inverseur, rapport d’amplification et tension de sortie (4 temps guidés)', gen: sansAmbiguite(genAliGuide) },
+  { id: 'can-guide', groupe: 'Formules', domaine: 'Conditionner et numériser un signal', titre: 'Niveau 3 : CAN, quantum puis nombre N affiché (3 temps guidés)', gen: sansAmbiguite(genCanGuide) },
+  { id: 'grav-guide-2gt', groupe: 'Unités', domaine: 'Forces et principe d’inertie', titre: 'Niveau 3 : force de gravitation entre deux objets, en notation scientifique (3 temps guidés)', gen: sansAmbiguite(genGravGuide) },
   ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },
