@@ -4205,5 +4205,9 @@
  "36:chaudiere-guide": "REA407",
  "36:paroi-guide": "REA408",
  "36:corde-guide": "REA409",
- "36:photo-guide": "REA410"
+ "36:photo-guide": "REA410",
+ "36:mole-conc-1g": "REA411",
+ "36:mole-conc-1stl": "REA412",
+ "36:titrage-guide-1g": "REA413",
+ "36:rendement-guide-1g": "REA414"
 }

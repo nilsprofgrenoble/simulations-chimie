@@ -9914,6 +9914,37 @@ const genPhotoGuide = () => {
     ] };
 };
 
+// ───────── 1G et 1STL : quantité de matière, concentration, titrage, rendement (temps guidés) ─────────
+const SOLUTES = [{ n: 'chlorure de sodium', M: 58.5 }, { n: 'glucose', M: 180 }, { n: 'saccharose', M: 342 }, { n: 'sulfate de cuivre anhydre', M: 159.6 }, { n: 'chlorure de potassium', M: 74.6 }];
+const genMoleConc = () => {
+  const so = tire(SOLUTES), m = tire([0.5, 1, 1.5, 2, 3, 4, 5]), VmL = tire([100, 200, 250, 500]), n = m / so.M, VL = VmL / 1000, c = n / VL;
+  return { formulaire: ['n = frac(m|M)', 'c = frac(n|V)'], intro: <>On dissout <b>{nb(m)}{NB}g</b> de {so.n} (M = <b>{nb(so.M)}{NB}g·mol⁻¹</b>) dans de l’eau, pour obtenir <b>{nb(VmL)}{NB}mL</b> de solution. On cherche la concentration en quantité de matière en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Calculez la quantité de matière n = <Frac haut="m" bas="M" />, en mol.</>, unite: 'mol', vrai: n, csMin: 3, pieges: [[m * so.M, 'Vous avez multiplié : n = m divisée par M.'], [so.M / m, 'Fraction à l’envers : n = m divisée par M.']], aide: 'Divisez la masse par la masse molaire.', expl: <>n = <Frac haut={nb(m)} bas={nb(so.M)} /> = <b>{avecU(n, 'mol', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Convertissez le volume {nb(VmL)}{NB}mL en L.</>, unite: 'L', vrai: VL, csMin: 2, pieges: [[VmL * 1000, 'Vous avez multiplié : un litre est plus gros qu’un millilitre, donc on divise par 1 000.'], [VmL / 100, '1 L = 1 000 mL, pas 100.']], aide: 'Divisez par 1 000.', expl: <>{nb(VmL)} / 1 000 = <b>{avecU(VL, 'L', 2)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>Avec n = <b>{avecU(n, 'mol', 3)}</b> et V = <b>{avecU(VL, 'L', 2)}</b>, calculez c = <Frac haut="n" bas="V" />, en mol·L⁻¹.</>, unite: 'mol·L⁻¹', vrai: c, csMin: 3, pieges: [[n / VmL, 'Le volume est resté en mL : il faut des litres.'], [VL / n, 'Fraction à l’envers : c = n divisée par V.'], [n * VL, 'Vous avez multiplié : c = n divisée par V.']], aide: 'Divisez la quantité de matière par le volume en litres.', expl: <>c = <Frac haut={nb(n, 3)} bas={nb(VL, 2)} /> = <b>{avecU(c, 'mol·L⁻¹', 3)}</b>.</> },
+    ] };
+};
+const genTitrageGuide = () => {
+  const cB = tire([0.05, 0.1, 0.2]), VE = tire([8.5, 10.4, 12.2, 14.8, 16.3, 18.6]), VA = tire([10, 20, 25]), VEL = VE / 1000, nE = cB * VEL, VAL = VA / 1000, cA = nE / VAL;
+  return { formulaire: ['n = c × V', 'n_A = n_B', 'c = frac(n|V)'], intro: <>On dose <b>{nb(VA)}{NB}mL</b> d’une solution d’acide A par une solution de base B de concentration <b>c<sub>B</sub> = {nb(cB)}{NB}mol·L⁻¹</b>. L’équivalence est atteinte pour <b>V<sub>E</sub> = {nb(VE)}{NB}mL</b> de base versée. À l’équivalence, la quantité d’acide n<sub>A</sub> est égale à la quantité de base versée n<sub>B</sub> (une mole d’acide pour une mole de base). On cherche c<sub>A</sub> en trois temps, avec des volumes en L.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Convertissez V<sub>E</sub> = {nb(VE)}{NB}mL en L.</>, unite: 'L', vrai: VEL, csMin: 2, pieges: [[VE * 1000, 'Vous avez multiplié : on divise par 1 000.'], [VE / 100, '1 L = 1 000 mL, pas 100.']], aide: 'Divisez par 1 000.', expl: <>{nb(VE)} / 1 000 = <b>{avecU(VEL, 'L', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Calculez la quantité de base versée à l’équivalence : n<sub>B</sub> = c<sub>B</sub> × V<sub>E</sub>, avec V<sub>E</sub> = <b>{avecU(VEL, 'L', 3)}</b>, en mol. Elle est égale à la quantité d’acide n<sub>A</sub>.</>, unite: 'mol', vrai: nE, csMin: 2, pieges: [[cB * VE, 'Le volume est resté en mL : il faut des litres.'], [cB / VEL, 'Vous avez divisé : n = c × V.']], aide: 'Multipliez c_B par V_E (en L).', expl: <>n = {nb(cB)} × {nb(VEL, 3)} = <b>{avecU(nE, 'mol', 2)}</b>.</> },
+      { id: 'g2', type: 'num', q: <>L’acide dosé a un volume V<sub>A</sub> = {nb(VA)}{NB}mL = <b>{avecU(VAL, 'L', 2)}</b>. Avec n<sub>A</sub> = <b>{avecU(nE, 'mol', 2)}</b>, calculez c<sub>A</sub> = <Frac haut="n_A" bas="V_A" />, en mol·L⁻¹.</>, unite: 'mol·L⁻¹', vrai: cA, csMin: 2, pieges: [[nE / VA, 'Le volume est resté en mL : il faut des litres.'], [cB, 'Vous avez gardé c_B : la concentration de A se calcule avec n_A et V_A.'], [VAL / nE, 'Fraction à l’envers : c = n divisée par V.']], aide: 'Divisez n_A par V_A (en L).', expl: <>c<sub>A</sub> = <Frac haut={nb(nE, 2)} bas={nb(VAL, 2)} /> = <b>{avecU(cA, 'mol·L⁻¹', 2)}</b>.</> },
+    ] };
+};
+const REND = [{ r: 'acide salicylique', Mr: 138, p: 'aspirine', Mp: 180 }, { r: 'acide benzoïque', Mr: 122, p: 'benzoate de méthyle', Mp: 136 }, { r: 'éthanol', Mr: 46, p: 'éthanoate d’éthyle', Mp: 88 }];
+const genRendementGuide = () => {
+  const so = tire(REND), m = tire([2, 3, 4, 5, 6, 8]), n = m / so.Mr, mmax = n * so.Mp, e0 = tire([55, 62, 70, 78, 85]), mexp = Number((e0 / 100 * mmax).toPrecision(2)), eta = mexp / mmax * 100;
+  return { formulaire: ['n = frac(m|M)', 'm_max = n × M(produit)', 'η = frac(m_exp|m_max)'], intro: <>On part de <b>{nb(m)}{NB}g</b> de {so.r} (M = <b>{nb(so.Mr)}{NB}g·mol⁻¹</b>, réactif limitant) pour former du produit {so.p} (M = <b>{nb(so.Mp)}{NB}g·mol⁻¹</b>), une mole de produit pour une mole de réactif. On obtient <b>{nb(mexp, 2)}{NB}g</b> de produit. On cherche le rendement en trois temps.</>,
+    questions: [
+      { id: 'g0', type: 'num', q: <>Calculez la quantité de réactif n = <Frac haut="m" bas="M" />, en mol.</>, unite: 'mol', vrai: n, csMin: 3, pieges: [[m * so.Mr, 'Vous avez multiplié : n = m divisée par M.'], [m / so.Mp, 'Vous avez utilisé la masse molaire du produit : ici c’est celle du réactif.']], aide: 'Divisez la masse de réactif par sa masse molaire.', expl: <>n = <Frac haut={nb(m)} bas={nb(so.Mr)} /> = <b>{avecU(n, 'mol', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Avec n = <b>{avecU(n, 'mol', 3)}</b>, on pourrait former au maximum la même quantité de produit. Calculez sa masse maximale m<sub>max</sub> = n × M(produit), en g.</>, unite: 'g', vrai: mmax, csMin: 3, pieges: [[n / so.Mp, 'Vous avez divisé : m = n × M.'], [n * so.Mr, 'Vous avez pris la masse molaire du réactif : il faut celle du produit.']], aide: 'Multipliez n par la masse molaire du produit.', expl: <>m<sub>max</sub> = {nb(n, 3)} × {nb(so.Mp)} = <b>{avecU(mmax, 'g', 3)}</b>.</> },
+      { id: 'g3', type: 'num', q: <>Avec m<sub>max</sub> = <b>{avecU(mmax, 'g', 3)}</b> et m<sub>exp</sub> = {nb(mexp, 2)}{NB}g, calculez le rendement η = <Frac haut="m_exp" bas="m_max" /> en %.</>, unite: '%', vrai: eta, csMin: 2, pieges: [[eta / 100, 'Vous avez donné une fraction : en pourcentage, multipliez par 100.'], [mmax / mexp * 100, 'Fraction à l’envers : η = m_exp divisée par m_max.']], aide: 'Divisez la masse obtenue par la masse maximale, puis × 100.', expl: <>η = <Frac haut={nb(mexp, 2)} bas={nb(mmax, 3)} /> = {nb(eta / 100, 3)} = <b>{avecU(eta, '%', 2)}</b>.</> },
+    ] };
+};
+
 const FAMILLES_BRUTES = [
   { id: 'titrage-direct', groupe: 'Formules', titre: 'Titrage direct du diiode par le thiosulfate : équivalence, concentration, masse (1re spé)', gen: genTitrageDirect, domaine: 'Titrage direct' },
   { id: 'vecteur-somme', groupe: 'Vecteurs', titre: 'Somme de deux vecteurs (forces)', gen: genSomme },
@@ -10292,6 +10323,10 @@ const FAMILLES_BRUTES = [
   { id: 'paroi-guide', groupe: 'Formules', domaine: 'Transferts thermiques', titre: 'Niveau 3 : flux à travers une paroi à deux couches (temps guidés)', gen: sansAmbiguite(genParoiGuide) },
   { id: 'corde-guide', groupe: 'Formules', domaine: 'Corde vibrante', titre: 'Niveau 3 : fréquence d’un mode propre de corde (temps guidés)', gen: sansAmbiguite(genCordeGuide) },
   { id: 'photo-guide', groupe: 'Unités', domaine: 'Panneau photovoltaïque : rendement et bilan énergétique', titre: 'Niveau 3 : rendement d’un panneau, de cm² au pourcentage (temps guidés)', gen: sansAmbiguite(genPhotoGuide) },
+  { id: 'mole-conc-1g', groupe: 'Unités', domaine: 'Concentration en quantité de matière : dissolution et dilution', titre: 'Niveau 2 : de la masse dissoute à la concentration, avec mL → L (3 temps guidés)', gen: sansAmbiguite(genMoleConc) },
+  { id: 'mole-conc-1stl', groupe: 'Unités', domaine: 'Masse molaire, quantité de matière et concentration', titre: 'Niveau 2 : de la masse dissoute à la concentration, avec mL → L (3 temps guidés)', gen: sansAmbiguite(genMoleConc) },
+  { id: 'titrage-guide-1g', groupe: 'Formules', domaine: 'Titrage direct', titre: 'Niveau 3 : titrage, de V_E en mL à la concentration (3 temps guidés)', gen: sansAmbiguite(genTitrageGuide) },
+  { id: 'rendement-guide-1g', groupe: 'Formules', domaine: 'Synthèse et rendement', titre: 'Niveau 3 : rendement d’une synthèse, de la masse de réactif à η (3 temps guidés)', gen: sansAmbiguite(genRendementGuide) },
   ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },

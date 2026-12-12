@@ -513,7 +513,7 @@ export default {
     { id: 'sol1-quantite', nom: 'Quantité de matière, pureté et densité', capacite: 'Déterminer une quantité de matière à partir d’une masse, d’une pureté ou d’un volume de liquide (masse volumique, densité).',
       refs: ['37:prevoir:sol1-ana-purete', '34:sol1-sapp-colorant', '36:sol1-calcul'] },
     { id: 'sol1-concentration', nom: 'Concentration et préparation par dissolution', capacite: 'Déterminer une concentration en quantité de matière ; préparer une solution de concentration donnée par dissolution.',
-      refs: ['77:plausible:sol1-val-conc'] },
+      refs: ['36:mole-conc-1stl', '77:plausible:sol1-val-conc'] },
     { id: 'sol1-dilution', nom: 'Dilution et gamme étalon', capacite: 'Préparer une solution par dilution et une gamme étalon ; choisir la verrerie adaptée.',
       refs: ['37:prevoir:sol1-ana-dilution', '77:plausible:sol1-val-dilution'] },
     { id: 'dis1-solvants', nom: 'Solvants, dissolution et bilan', capacite: 'Distinguer solvants polaires et apolaires ; décrire la dissolution d’un solide ionique (dispersion, solvatation) ; écrire l’équation de dissolution et en déduire les concentrations des ions.',

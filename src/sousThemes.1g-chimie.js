@@ -72,7 +72,7 @@ export default {
     { id: 'purification', nom: 'Purifier un solide : la recristallisation', capacite: 'Justifier, à partir des propriétés physico-chimiques du produit, le choix et la mise en œuvre d’une méthode de purification (recristallisation).',
       refs: ['37:prevoir:syn-recristal-choix-solvant', '37:prevoir:syn-recristal-volume'] },
     { id: 'rendement', nom: 'Le rendement d’une synthèse', capacite: 'Déterminer, à partir d’un protocole et de données expérimentales, le rendement d’une synthèse (réactif limitant, quantité maximale).',
-      refs: ['36:syn1g-calcul', '37:prevoir:syn-limitant', '37:prevoir:syn-rendement-reference', '77:plausible:syn-val-rendement', '77:plausible:syn-val-rendement-ok'] },
+      refs: ['36:rendement-guide-1g', '36:syn1g-calcul', '37:prevoir:syn-limitant', '37:prevoir:syn-rendement-reference', '77:plausible:syn-val-rendement', '77:plausible:syn-val-rendement-ok'] },
     { id: 'analyse', nom: 'Analyser le produit : CCM et température de fusion', capacite: 'Analyser un produit synthétisé (identification, pureté) : rapport frontal en CCM, comparaison à des références, température de fusion.',
       refs: ['37:prevoir:ccm-rf', '37:prevoir:ccm-comparer', '37:prevoir:ccm-tf-pur', '77:plausible:ccm-val-rf'] },
   ],
