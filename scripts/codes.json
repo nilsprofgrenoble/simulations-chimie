@@ -4171,5 +4171,9 @@
  "36:flu-bern-num": "REA373",
  "36:aff-thermique": "REA374",
  "36:aff-meca": "REA375",
- "36:aff-kohlrausch": "REA376"
+ "36:aff-kohlrausch": "REA376",
+ "36:flu-add1": "REA377",
+ "36:flu-guide": "REA378",
+ "36:flu-conv-p": "REA379",
+ "36:flu-bern-guide": "REA380"
 }
