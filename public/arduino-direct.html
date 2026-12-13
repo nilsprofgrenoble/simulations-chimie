@@ -142,7 +142,9 @@
   .segment button + button { border-left: 2px solid var(--bleu); }
   .segment button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
   #outils .aideOutil { flex: 1 1 200px; }
-  #note { margin-left: auto; padding: 6px 12px; font-size: .9rem; border-color: var(--violet); color: var(--violet); }
+  #pause { margin-left: auto; padding: 6px 12px; font-size: .9rem; }
+  #pause.enPause { background: var(--orange); border-color: var(--orange); color: #1c2430; font-weight: 700; }
+  #note { padding: 6px 12px; font-size: .9rem; border-color: var(--violet); color: var(--violet); }
   #note:hover:not(:disabled) { background: #f3f0ff; }
   #formNote { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 10px; border-radius: 10px; background: #f3f0ff; border: 1px solid #d0bfff; }
   #formNote[hidden] { display: none; }
@@ -321,6 +323,7 @@
             <button id="outilLire" aria-pressed="true">Lire une valeur</button><button id="outilEcart" aria-pressed="false">Mesurer un écart</button>
           </span>
           <span class="petit aideOutil" id="aideOutil">Passez la souris sur la courbe pour lire les valeurs.</span>
+          <button id="pause" disabled title="Suspend l'enregistrement des mesures (la carte continue) : pratique pour imprimer le graphique ou envoyer les données au tableur. À la reprise, la courbe continue et une note « Pause de … » est inscrite.">Pause</button>
           <button id="note" disabled title="Marque sur le graphique l'instant où vous faites quelque chose">✎ Noter un événement</button>
         </div>
         <div id="formNote" hidden>
@@ -573,7 +576,28 @@ const nomCourt = i => nomCol(i).replace(/\s*\(\s*0\s*\/\s*1\s*\)\s*/, '');
 let lignesRecues = 0, silenceH = 0, alerteSilence = false, nbIllisibles = 0, dejaDefile = false;
 let titresMemo = '';            // noms des colonnes vus une fois : la carte ne les envoie que dans setup(), ils doivent survivre à « Tout effacer »
 let ignorerPremiere = false;    // après une connexion, la première ligne peut être coupée au début
-let recentes = [];              // dernières mesures reçues (pour écarter celles qui précèdent une ligne de titres)
+let recentes = [];
+let enPause = false, debutPause = 0, noterReprise = null;   // pause : les mesures reçues sont ignorées ; à la reprise, une note « Pause de X s »
+function formaterDuree(s) { s = Math.round(s); return s < 120 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : ''); }
+function majBoutonPause() {
+  const b = $('pause'); if (!b) return;
+  b.disabled = !port;
+  b.textContent = enPause ? 'Reprendre' : 'Pause'; b.classList.toggle('enPause', enPause);
+}
+function basculerPause(sansNote) {
+  if (!port && !enPause) return;
+  if (!enPause) {
+    enPause = true; debutPause = performance.now();
+    etat('En pause : la carte continue, mais la page n’enregistre plus. Cliquez sur « Reprendre » pour continuer.', 'attente');
+  } else {
+    enPause = false;
+    const duree = (performance.now() - debutPause) / 1000 * (modeDemo ? DEMO_ACCEL : 1);
+    if (!sansNote && essais.length && essaiCourant().lignes.length) noterReprise = 'Pause de ' + formaterDuree(duree);
+    if (port) etat(modeDemo ? 'Démonstration en cours : les mesures simulées arrivent.' : 'Carte prête : les mesures arrivent.', 'ok');
+  }
+  majBoutonPause(); compter();
+}
+$('pause').onclick = () => basculerPause(false);              // dernières mesures reçues (pour écarter celles qui précèdent une ligne de titres)
 const nomTemps = i => /^\s*(t|temps|time)\s*(\(|$)/i.test(nomCol(i));
 function colonneTemps0() {      // la 1re colonne est-elle un temps (nom ou valeurs croissantes) ?
   if (nbCol < 2) return false;
@@ -586,6 +610,7 @@ function colonneTemps0() {      // la 1re colonne est-elle un temps (nom ou vale
 function ajouterLigne(brut) {
   lignesRecues++;
   if (alerteSilence) { alerteSilence = false; etat('Carte prête : les mesures arrivent.', 'ok'); }
+  if (enPause) { const t = brut.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim(); if (t) journal(t + '   (en pause : ignorée)', 'texte'); return; }
   const texte = brut.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '').trim();   // octets parasites : jamais de carrés vides à l'écran
   if (!texte) return;
   const r = lire(texte);
@@ -612,6 +637,7 @@ function ajouterLigne(brut) {
     if (r.noms) { const n = r.noms.join(';'); if ($('titres').value.trim() === '' || $('titres').value === titresMemo) $('titres').value = n; titresMemo = n; }
     const avant = nbCol; if (r.v.length > nbCol) nbCol = r.v.length;
     if (nbCol !== avant || essaiCourant().lignes.length <= 6) majColonnes();
+    if (noterReprise) { const e = essaiCourant(); e.notes = e.notes || []; e.notes.push({ i: e.lignes.length - 1, texte: noterReprise }); noterReprise = null; tabSig = ''; }
     majValeurs(r.v); majMontage();
     if (!faits.mesurer) { faits.mesurer = true; faits.brancher = true; majEtapes(); }
     if (!dejaDefile) { dejaDefile = true; $('zoneMesures').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -833,7 +859,7 @@ async function connecter() {
   demarrerLecture('Carte branchée, elle démarre…');
 }
 function demarrerLecture(texteEtat) {
-  actif = true; nouvelEssai = true; ignorerPremiere = !modeDemo; recentes = [];
+  actif = true; nouvelEssai = true; ignorerPremiere = !modeDemo; recentes = []; enPause = false; noterReprise = null; majBoutonPause();
   lignesRecues = 0; nbIllisibles = 0; alerteSilence = false; clearTimeout(silenceH);
   if (!commandes.length && !modeDemo) silenceH = setTimeout(() => { if (port && !lignesRecues) { alerteSilence = true; etat('La carte est branchée mais n’envoie rien. Le programme est-il bien téléversé ? Voir « Ça ne marche pas ? ».', 'attente'); } }, 6000);
   if (programmes.length) { $('carteProg').open = false; if (!modeDemo) faits.prog = true; }
@@ -876,7 +902,7 @@ async function boucleLecture() {
 const avecDelai = (promesse, ms) => Promise.race([promesse, new Promise(r => setTimeout(r, ms))]);
 async function fermer(p) {
   if (p && port !== p) { try { await avecDelai(p.close(), 1500); } catch (_) {} return; }   // un autre port a déjà pris la suite
-  actif = false; boutonsCommande(false); clearTimeout(silenceH);
+  actif = false; boutonsCommande(false); clearTimeout(silenceH); enPause = false; noterReprise = null; setTimeout(majBoutonPause, 0);
   const etaitDemo = port && port.demo;
   try { if (lecteur) await avecDelai(lecteur.cancel(), 1000); } catch (_) {}
   try { if (port) await avecDelai(port.close(), 1500); } catch (_) {}
@@ -890,6 +916,7 @@ async function fermer(p) {
 
 async function envoyer(code, nom) {
   if (!port || !port.writable || !code) return;
+  if (enPause) basculerPause(true);   // une commande relance l'enregistrement
   try {
     nouvelEssai = true; messages = []; afficherMessages();
     const w = port.writable.getWriter();
@@ -995,7 +1022,7 @@ function quitterDemo() {
   $('connecter').textContent = dernierPort ? 'Reprendre la carte' : 'Brancher la carte';
   if (seanceEnAttente) $('seance').hidden = false;
   if (!pris && demoType) $('nonPrisBoutons').hidden = false;
-  modeDemo = false; $('bandeauDemo').hidden = true;
+  modeDemo = false; $('bandeauDemo').hidden = true; enPause = false; noterReprise = null; majBoutonPause();
   const s = sauvegardeReelle || { essais: [], nbCol: 0, titres: reglage('colonnes') || '', choixManuelX: false, essaiVu: 'tous', ySel: null, messages: [] };
   essais = s.essais; nbCol = s.nbCol; $('titres').value = s.titres; titresMemo = s.titresMemo || s.titres || ''; choixManuelX = s.choixManuelX; essaiVu = s.essaiVu; ySel = s.ySel; messages = s.messages; ecartA = ecartB = null;
   majColonnes(); if (s.choixManuelX && s.x) { $('axeX').value = s.x; majPuces(); }
@@ -1072,7 +1099,7 @@ $('effacer').onclick = () => {
   compter(); toast('Mesures effacées');
 };
 function viderPage() {
-  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null; recentes = [];
+  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null; recentes = []; enPause = false; noterReprise = null; majBoutonPause();
   if (!reglage('colonnes')) $('titres').value = titresMemo;   // la carte n'envoie les titres qu'une fois : on les garde
   $('brut').innerHTML = ''; afficherMessages(); $('carteValeurs').hidden = true; fermerNote();
   if (montage) $('montage').innerHTML = montage.svg();
