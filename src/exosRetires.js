@@ -35,5 +35,8 @@ export const RETIRES = new Set([
   '36:predo-beer', '36:tpt-potentiel-calcul', '36:sev-qr-calcul', '36:kcd-ka-calcul', '37:prevoir:sev-ana-dilution',
   // Pertes de charge : formule de Darcy (λ·L/d·½ρv²) hors programme, extrapolation ∝ Q³
   '77:plausible:flu-pertes-conduite', '77:plausible:flu-pertes-conduite-ok', '37:prevoir:pertes',
+  // Transport des fluides (revue du 13 déc. 2026 après le DS, accord de Nils) : comparaisons d'incertitudes hors capacités du chapitre (VAL120, VAL115),
+  // Torricelli + écart normalisé (VAL137) ; doublon moins bon de REA380 sans formule littérale d'abord (REA366)
+  '77:compat:debit-2methodes', '77:compat:rho-eau', '77:compat:flu-jet-torricelli', '36:flu-iso3',
 ]);
 export const sansRetires = (prefixe, familles) => familles.map(f => ({ ...f, liste: f.liste.filter(x => !RETIRES.has(`${prefixe}:${f.id}:${x.id}`)) })).filter(f => f.liste.length);
