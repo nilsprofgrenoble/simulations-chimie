@@ -560,7 +560,7 @@ function lire(ligne) {
   if (champs.length && champs.every(c => CHAMP.test(c))) return { v: champs.map(c => Number(c.replace(',', '.'))) };
   const paires = ligne.trim().split(/\s*[,;\t]\s*|\s+(?=[^\s:]+:)/).map(c => c.match(/^([^:]+):\s*([-+]?[\d.,]+(?:[eE][-+]?\d+)?)$/));
   if (paires.length && paires.every(m => m && CHAMP.test(m[2]))) return { v: paires.map(m => Number(m[2].replace(',', '.'))), noms: paires.map(m => m[1].trim()) };
-  if (avecSep && champs.length >= 2 && champs.every(c => /[A-Za-zÀ-ÿ]/.test(c))) return { titres: champs };
+  if (avecSep && champs.length >= 2 && champs.every(c => /[A-Za-zÀ-ÿ]/.test(c))) return { titres: [champs[0].replace(/^[\d.,]+(?=[A-Za-zÀ-ÿ])/, ''), ...champs.slice(1)] };   // « 3t (s) » = bout de la ligne précédente collé devant le titre
   return { texte: true };
 }
 
@@ -571,30 +571,63 @@ const estOuiNon = i => /0\s*\/\s*1/.test(nomCol(i));
 const nomCourt = i => nomCol(i).replace(/\s*\(\s*0\s*\/\s*1\s*\)\s*/, '');
 
 let lignesRecues = 0, silenceH = 0, alerteSilence = false, nbIllisibles = 0, dejaDefile = false;
-function ajouterLigne(texte) {
+let titresMemo = '';            // noms des colonnes vus une fois : la carte ne les envoie que dans setup(), ils doivent survivre à « Tout effacer »
+let ignorerPremiere = false;    // après une connexion, la première ligne peut être coupée au début
+let recentes = [];              // dernières mesures reçues (pour écarter celles qui précèdent une ligne de titres)
+const nomTemps = i => /^\s*(t|temps|time)\s*(\(|$)/i.test(nomCol(i));
+function colonneTemps0() {      // la 1re colonne est-elle un temps (nom ou valeurs croissantes) ?
+  if (nbCol < 2) return false;
+  if (nomTemps(0)) return true;
+  const L = essais.length ? essaiCourant().lignes : [];
+  if (L.length < 3) return false;
+  const d = L.slice(-4).map(r => r.v[0]);
+  return d.every((x, i) => !i || x > d[i - 1]);
+}
+function ajouterLigne(brut) {
   lignesRecues++;
   if (alerteSilence) { alerteSilence = false; etat('Carte prête : les mesures arrivent.', 'ok'); }
+  const texte = brut.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '').trim();   // octets parasites : jamais de carrés vides à l'écran
+  if (!texte) return;
   const r = lire(texte);
   let classe = '';
+  if (ignorerPremiere) {
+    ignorerPremiere = false;
+    if (r.v || (r.titres && !/^[A-Za-zÀ-ÿ]/.test(r.titres[0]))) { journal(texte + '   (début de ligne perdu : ignorée)', 'texte'); return; }
+  }
   if (r.v) {
+    if (!nouvelEssai && essais.length && r.v.length >= 2 && colonneTemps0()) {   // le temps revient en arrière : la carte a redémarré
+      const L = essaiCourant().lignes;
+      if (L.length && r.v[0] < L[L.length - 1].v[0]) {
+        if (L.length === 1) { L.pop(); t0 = performance.now(); }   // une seule ligne avant : c'était un reste, pas un essai
+        else { nouvelEssai = true; toast('La carte a redémarré : nouvel essai.'); }
+      }
+    }
     if (nouvelEssai || !essais.length) {
       if (!essais.length || essaiCourant().lignes.length) essais.push({ lignes: [], ...(modeDemo ? { nom: 'Démonstration ' + (essais.length + 1) } : {}) });
       nouvelEssai = false; t0 = performance.now();
     }
-    essaiCourant().lignes.push({ t: (performance.now() - t0) / 1000 * (modeDemo ? DEMO_ACCEL : 1), v: r.v });
-    dernierRecu = performance.now();
-    if (r.noms && $('titres').value.trim() === '') $('titres').value = r.noms.join(';');
+    const lg = { t: (performance.now() - t0) / 1000 * (modeDemo ? DEMO_ACCEL : 1), v: r.v };
+    essaiCourant().lignes.push(lg);
+    dernierRecu = performance.now(); recentes.push({ l: lg, at: dernierRecu }); if (recentes.length > 20) recentes.shift();
+    if (r.noms) { const n = r.noms.join(';'); if ($('titres').value.trim() === '' || $('titres').value === titresMemo) $('titres').value = n; titresMemo = n; }
     const avant = nbCol; if (r.v.length > nbCol) nbCol = r.v.length;
     if (nbCol !== avant || essaiCourant().lignes.length <= 6) majColonnes();
     majValeurs(r.v); majMontage();
     if (!faits.mesurer) { faits.mesurer = true; faits.brancher = true; majEtapes(); }
     if (!dejaDefile) { dejaDefile = true; $('zoneMesures').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-  } else if (r.titres && $('titres').value.trim() === '') {
-    $('titres').value = r.titres.join(';'); majColonnes(); classe = 'texte';
+  } else if (r.titres) {
+    // ligne de titres = la carte vient de démarrer : les mesures reçues juste avant sont des restes, la suite est un nouvel essai
+    const e = essais.length ? essaiCourant() : null, maintenant = performance.now();
+    while (e && recentes.length && e.lignes[e.lignes.length - 1] === recentes[recentes.length - 1].l && maintenant - recentes[recentes.length - 1].at < 800) { e.lignes.pop(); recentes.pop(); }
+    if (e && !e.lignes.length) essais.pop();
+    nouvelEssai = true;
+    const n = r.titres.join(';');
+    if ($('titres').value.trim() === '' || $('titres').value === titresMemo) $('titres').value = n;
+    titresMemo = n; majColonnes(); classe = 'texte';
   } else {
     classe = 'texte';
     if (/�/.test(texte) && ++nbIllisibles === 3 && !essais.some(e => e.lignes.length)) etat('Caractères illisibles : la vitesse n’est pas la bonne. Elle doit être celle de Serial.begin(…) (9600 pour nos programmes) : voir « Réglages du professeur ».', 'erreur');
-    messages.push(texte); if (messages.length > 4) messages.shift(); afficherMessages();
+    if (/[A-Za-zÀ-ÿ0-9]/.test(texte)) { messages.push(texte); if (messages.length > 4) messages.shift(); afficherMessages(); }
   }
   journal(texte, classe);
   compter(); demanderTrace();
@@ -645,7 +678,7 @@ function sauver() {
 }
 function charger(d) {
   essais = d.essais.filter(e => e.lignes.length); nbCol = d.nbCol || 0;
-  if (d.titres) $('titres').value = d.titres;
+  if (d.titres) { $('titres').value = d.titres.replace(/^[\d.,]+(?=[A-Za-zÀ-ÿ])/, ''); titresMemo = $('titres').value; }
   choixManuelX = d.x !== null && d.x !== undefined;
   majColonnes(); if (choixManuelX) { $('axeX').value = d.x; majPuces(); }
   const der = essaiCourant(); if (der) { majValeurs(der.lignes[der.lignes.length - 1].v); majMontage(); }
@@ -693,9 +726,12 @@ function compter() {
 // ---------- axes et courbes ----------
 function defautX() {
   if (nbCol < 2) return 't';
+  if (nomTemps(0)) return '0';   // colonne nommée « t », « temps » : c'est l'axe, même si une ligne est aberrante
   const l = essais.length ? essaiCourant().lignes.slice(0, 6).map(r => r.v[0]) : [];
   if (l.length < 2) return '0';
-  return l.every((x, i) => !i || x >= l[i - 1]) && l[l.length - 1] > l[0] ? '0' : 't';
+  if (l.every((x, i) => !i || x >= l[i - 1]) && l[l.length - 1] > l[0]) return '0';
+  const m = l.slice(1);   // une première ligne aberrante (coupée au début) ne doit pas faire perdre l'axe du temps
+  return m.length >= 3 && m.every((x, i) => !i || x >= m[i - 1]) && m[m.length - 1] > m[0] ? '0' : 't';
 }
 function colonnesY() {
   if (ySel) return [...ySel].filter(i => i < nbCol).sort((a, b) => a - b);
@@ -797,7 +833,7 @@ async function connecter() {
   demarrerLecture('Carte branchée, elle démarre…');
 }
 function demarrerLecture(texteEtat) {
-  actif = true; nouvelEssai = true;
+  actif = true; nouvelEssai = true; ignorerPremiere = !modeDemo; recentes = [];
   lignesRecues = 0; nbIllisibles = 0; alerteSilence = false; clearTimeout(silenceH);
   if (!commandes.length && !modeDemo) silenceH = setTimeout(() => { if (port && !lignesRecues) { alerteSilence = true; etat('La carte est branchée mais n’envoie rien. Le programme est-il bien téléversé ? Voir « Ça ne marche pas ? ».', 'attente'); } }, 6000);
   if (programmes.length) { $('carteProg').open = false; if (!modeDemo) faits.prog = true; }
@@ -939,11 +975,11 @@ function lancerDemo() {
   if (!demoType) return;
   if (port && !port.demo) { toast('Libérez d’abord la vraie carte.'); return; }
   if (!modeDemo) {
-    sauvegardeReelle = { essais, nbCol, titres: $('titres').value, choixManuelX, x: $('axeX').value, essaiVu, ySel, messages };
+    sauvegardeReelle = { essais, nbCol, titresMemo, titres: $('titres').value, choixManuelX, x: $('axeX').value, essaiVu, ySel, messages };
     modeDemo = true;
   }
   essais = []; nbCol = 0; nouvelEssai = true; messages = []; essaiVu = 'tous'; ySel = null; choixManuelX = false; ecartA = ecartB = null; dejaDefile = false;
-  if (!reglage('colonnes')) $('titres').value = '';
+  titresMemo = ''; if (!reglage('colonnes')) $('titres').value = '';
   afficherMessages(); $('carteValeurs').hidden = true; majColonnes(); tabSig = ''; compter(); majRecuperer();
   $('bandeauDemo').hidden = false; $('demoHyp').textContent = DEMO_HYP[demoType]; $('seance').hidden = true; $('nonPrisBoutons').hidden = true;
   if (montage) $('carteMontage').open = true;
@@ -961,7 +997,7 @@ function quitterDemo() {
   if (!pris && demoType) $('nonPrisBoutons').hidden = false;
   modeDemo = false; $('bandeauDemo').hidden = true;
   const s = sauvegardeReelle || { essais: [], nbCol: 0, titres: reglage('colonnes') || '', choixManuelX: false, essaiVu: 'tous', ySel: null, messages: [] };
-  essais = s.essais; nbCol = s.nbCol; $('titres').value = s.titres; choixManuelX = s.choixManuelX; essaiVu = s.essaiVu; ySel = s.ySel; messages = s.messages; ecartA = ecartB = null;
+  essais = s.essais; nbCol = s.nbCol; $('titres').value = s.titres; titresMemo = s.titresMemo || s.titres || ''; choixManuelX = s.choixManuelX; essaiVu = s.essaiVu; ySel = s.ySel; messages = s.messages; ecartA = ecartB = null;
   majColonnes(); if (s.choixManuelX && s.x) { $('axeX').value = s.x; majPuces(); }
   afficherMessages();
   const der = essais.length && essaiCourant(); $('carteValeurs').hidden = !der;
@@ -1036,8 +1072,8 @@ $('effacer').onclick = () => {
   compter(); toast('Mesures effacées');
 };
 function viderPage() {
-  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null;
-  if (!reglage('colonnes')) $('titres').value = '';
+  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null; recentes = [];
+  if (!reglage('colonnes')) $('titres').value = titresMemo;   // la carte n'envoie les titres qu'une fois : on les garde
   $('brut').innerHTML = ''; afficherMessages(); $('carteValeurs').hidden = true; fermerNote();
   if (montage) $('montage').innerHTML = montage.svg();
   faits.mesurer = faits.garder = false; majEtapes();

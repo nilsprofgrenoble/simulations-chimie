@@ -37,8 +37,11 @@
     }
     function demarrer() {
       if (opt.lignes) {    // rejeu : lignes déjà produites (ex. par le vrai programme .ino compilé sur PC)
-        let k = 0, dep = opt.lignes.slice();
-        setTimeout(() => { minuteur = setInterval(() => { if (k < dep.length) ligne(dep[k++]); }, pasMs); }, 300);
+        let k = 0, dep = opt.lignes.slice(), pause = 0;    // « #attendre 1500 » dans la liste = silence de 1500 ms (carte qui redémarre)
+        setTimeout(() => { minuteur = setInterval(() => {
+          if (pause > 0) { pause -= pasMs; return; }
+          if (k < dep.length) { const m = /^#attendre (\d+)$/.exec(dep[k]); if (m) { pause = Number(m[1]); k++; } else if (dep[k].startsWith('#brut ')) { pousser(dep[k++].slice(6)); } else ligne(dep[k++]); }
+        }, pasMs); }, 300);
         return;
       }
       if (opt.muette) return;   // carte qui n'envoie rien

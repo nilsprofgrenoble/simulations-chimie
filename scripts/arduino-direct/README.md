@@ -7,3 +7,5 @@
 - `originaux/` : programmes du TP tels que fournis (sans temps ni colonne chauffage), pour vérifier que la page les lit encore.
 
 Le modèle d'enceinte est qualitatif : il vérifie la logique des programmes, pas les valeurs réelles.
+
+- `test_lignes_coupees.py` : ligne coupée au début, titres collés (« 3t (s) »), titres gardés après « Tout effacer » / « Nouvelle séance », carte redémarrée en cours de séance (nouvel essai), octets parasites. Dans `lignes` de la carte simulée : `#attendre 1500` = silence de 1500 ms, `#brut texte` = texte sans fin de ligne.
