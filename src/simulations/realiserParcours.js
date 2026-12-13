@@ -76,7 +76,7 @@ export const PARCOURS = {
   'flu-conv-p': [0, ''], 'flu-somme-num': [0, ''],   // doublons des étapes 2 et 3 : repliés dans « Pour s’entraîner encore »
 };
 export const rangParcours = id => { const i = Object.keys(PARCOURS).indexOf(id); return i < 0 ? 999 : i; };
-export const etapeDe = f => { const t = PARCOURS[f.id]; if (!t && f.id.startsWith('conv-')) return { etape: 2, phrase: '' }; return t ? { etape: t[0], phrase: t[1] } : /formule d’abord/.test(f.titre) ? { etape: 3, phrase: '' } : { etape: 0, phrase: '' }; };
+export const etapeDe = f => { const t = PARCOURS[f.id]; if (!t && typeDe(f) === 'unites') return { etape: 2, phrase: '' }; return t ? { etape: t[0], phrase: t[1] } : /formule d’abord/.test(f.titre) ? { etape: 3, phrase: '' } : { etape: 0, phrase: '' }; };
 
 // Une entrée par famille d'exercices : { id, cle, type, titre, detail, niveaux: ['1G'], chapitres: ['1g-champ'] }
 // Ordre des exercices transversaux : du plus simple au plus complexe (les exercices de chapitre gardent l'ordre de la banque, après eux)
