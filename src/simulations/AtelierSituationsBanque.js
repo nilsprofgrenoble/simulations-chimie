@@ -28,6 +28,7 @@ import { EXERCICES as EX_DISL } from './exosDistillationLegende.js';
 import { EXERCICES as EX_MONT } from './exosMontages.js';
 import { EXERCICES as EX_ELEL } from './exosElectrolyseLegende.js';
 import { EXERCICES as EX_REGL, EXERCICES_2 as EX_REGL2 } from './exosRegulationLegende.js';
+import { TORB_SIT } from './torBainExos.js';
 const tire = t => t[Math.floor(Math.random() * t.length)];
 const V = (t, e) => [t, true, e];
 const F = (t, e) => [t, false, e];
@@ -227,13 +228,35 @@ const SITUATIONS_BASE = [
   },
 ];
 
-const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...EX_REGL, ...EX_REGL2, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
+const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
 export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`));
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)
+// Unités au choix (facultatif, champ « unites » : [[nom, facteur, message ?], …]) : l'élève choisit l'unité dans une liste (clé « id_u » des valeurs).
+//   facteur : valeur dans cette unité = facteur × valeur de référence (vrai, tolAbs et pieges sont dans la 1re unité) ; null = unité qui ne convient pas (message diagnostique).
+//   pieges : [[valeur de référence d'une erreur classique, message], …] ; tolAbs : écart accepté (lecture décalée d'une graduation), dans la 1re unité.
+const lireVal = s => Number(String(s ?? '').trim().replace(',', '.').replace(/\s/g, ''));
+const tolChamp = c => (c.tolAbs ?? Math.abs(c.vrai) * (c.tol ?? 0)) + 1e-9;
 export const champOk = (champ, valeurs) => {
-  const x = Number(String(valeurs[champ.id] ?? '').trim().replace(',', '.').replace(/\s/g, ''));
+  const x = lireVal(valeurs[champ.id]);
   if (!isFinite(x) || String(valeurs[champ.id] ?? '').trim() === '') return false;
+  if (champ.unites) {
+    const u = champ.unites.find(t => t[0] === valeurs[`${champ.id}_u`]);
+    return !!u && u[1] != null && Math.abs(x / u[1] - champ.vrai) <= tolChamp(champ);
+  }
   const cibles = [champ.vrai, ...(champ.ok ? champ.ok(valeurs) : [])];
   return cibles.some(c => Math.abs(x - c) <= Math.max(Math.abs(c) * champ.tol, c === 0 ? 1e-9 : 0) + (champ.u === '' ? 1 : 0));
+};
+// Retour diagnostique d'un champ à unités au choix resté faux (null si rien de précis à dire).
+export const diagChamp = (champ, valeurs) => {
+  if (!champ.unites || champOk(champ, valeurs)) return null;
+  const brut = String(valeurs[champ.id] ?? '').trim(), x = lireVal(brut), nom = valeurs[`${champ.id}_u`];
+  if (brut === '' || !isFinite(x)) return 'Écrivez une valeur (avec une virgule si besoin).';
+  if (!nom) return 'Choisissez l’unité : un nombre sans unité ne veut rien dire.';
+  const u = champ.unites.find(t => t[0] === nom);
+  if (!u || u[1] == null) return (u && u[2]) || `L’unité « ${nom} » ne convient pas à cette grandeur.`;
+  const autre = champ.unites.find(t => t[1] != null && t[0] !== nom && Math.abs(x / t[1] - champ.vrai) <= tolChamp(champ));
+  if (autre) return `Avec l’unité « ${autre[0]} », cette valeur serait juste : vérifiez l’unité choisie.`;
+  const p = (champ.pieges || []).find(([c]) => Math.abs(x / u[1] - c) <= tolChamp(champ));
+  return p ? p[1] : null;
 };
