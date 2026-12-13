@@ -9475,6 +9475,42 @@ const genFluAdd1 = () => {
     questions: [q1, q2, q3] };
 };
 
+// Pompe : isoler P_hyd dans Bernoulli avec pompe (DS TSTL de Nils, déc. 2026 : Q10 à 31 %). Trois gestes LITTÉRAUX puis un seul calcul :
+// 1) appliquer les hypothèses ; 2) isoler le BLOC P_hyd/Q_V (traité comme une seule lettre) ; 3) décoder le bloc. Erreurs nommées des copies :
+// pertes oubliées ou soustraites, signe changé sans changer de côté, division au lieu de soustraction, parenthèses oubliées, kPa non convertis.
+const genFluPompeBloc = () => {
+  const sit = tire([
+    { a: 'la surface de l’eau d’un puits', b: 'la sortie de la conduite, au-dessus d’une cuve de stockage' },
+    { a: 'la surface de l’eau d’un puits', b: 'la sortie de la conduite, au-dessus d’un réservoir' },
+    { a: 'la surface de l’eau d’un puits', b: 'la sortie de la conduite, en haut d’un château d’eau' },
+  ]);
+  const rho = 1000, g = 9.81, dz = tire([12, 18, 25, 32, 40]), Qv = tire([4.0e-4, 5.0e-4, 6.0e-4, 8.0e-4, 1.2e-3]), dpk = tire([30, 45, 55, 70, 85]), dp = dpk * 1e3;
+  const bloc = rho * g * dz + dp, vrai = Qv * bloc;
+  const H = 'frac(P_hyd|Q_V)';
+  return { formulaire: ['P_A + ρ·g·z_A + frac(1|2)·ρ·v_A² + frac(P_hyd|Q_V) − Δp_charges = P_B + ρ·g·z_B + frac(1|2)·ρ·v_B²'], figure: <Visuel schema={{ type: 'pompe' }} />,
+    intro: <>Une pompe remonte de l’eau (ρ = <b>{nb(rho)}{NB}kg·m⁻³</b>, g = 9,81{NB}N·kg⁻¹) du point A, à {sit.a}, au point B, à {sit.b}. B est <b>{dz}{NB}m</b> plus haut que A : z<sub>B</sub> − z<sub>A</sub> = {dz}{NB}m (la hauteur h du schéma). Le débit est <b>Q<sub>V</sub> = {avecU(Qv, 'm³·s⁻¹', 2)}</b> et les pertes de charge du circuit valent <b>Δp<sub>charges</sub> = {dpk}{NB}kPa</b>. Hypothèses : P<sub>A</sub> = P<sub>B</sub> (air libre), v<sub>A</sub> ≈ 0, et le terme {avecIndices('frac(1|2)·ρ·v_B²')} est négligeable. On cherche la puissance hydraulique P<sub>hyd</sub> : formule avec des lettres d’abord, un seul calcul à la fin.</>,
+    questions: [
+      qcmExpr('w0', <>On applique les hypothèses à la relation du formulaire. Quelle égalité reste-t-il{NB}?</>, `ρ·g·z_A + ${H} − Δp_charges = ρ·g·z_B`,
+        [`ρ·g·z_A + ${H} = ρ·g·z_B`, `${H} − Δp_charges = ρ·g·z_B`, `P_A + ρ·g·z_A + ${H} = ρ·g·z_B − Δp_charges`],
+        'P_A et P_B sont égaux : ils se barrent. v_A ≈ 0 : son terme disparaît. Le terme en v_B est négligé. Les pertes de charge, elles, restent.',
+        <>P<sub>A</sub> et P<sub>B</sub> se barrent, les deux termes de vitesse disparaissent ; les pertes de charge restent à leur place : <b>{avecIndices(`ρ·g·z_A + ${H} − Δp_charges = ρ·g·z_B`)}</b>.</>),
+      qcmExpr('w1', <>On isole le bloc <b>{avecIndices(H)}</b>, comme s’il s’agissait d’une seule lettre. Quelle expression obtient-on{NB}?</>, `${H} = ρ·g·(z_B − z_A) + Δp_charges`,
+        [`${H} = ρ·g·(z_B − z_A) − Δp_charges`, `${H} = ρ·g·(z_A − z_B) + Δp_charges`, `${H} = frac(ρ·g·z_B|ρ·g·z_A) + Δp_charges`],
+        'Pour enlever un terme d’un côté, on fait l’opération inverse des deux côtés : « + ρ·g·z_A » devient « − ρ·g·z_A » de l’autre côté, « − Δp_charges » devient « + Δp_charges ». On ne divise pas : on soustrait.',
+        <>On enlève ρ·g·z<sub>A</sub> des deux côtés (il passe de l’autre côté avec un signe −) et on ajoute Δp<sub>charges</sub> des deux côtés (il passe avec un signe +) : <b>{avecIndices(`${H} = ρ·g·(z_B − z_A) + Δp_charges`)}</b>. Un terme ne change de signe que s’il change de côté.</>),
+      qcmExpr('w2', <>On libère P<sub>hyd</sub> du bloc. Quelle est l’expression de <b>P<sub>hyd</sub></b>{NB}?</>, 'P_hyd = Q_V·(ρ·g·(z_B − z_A) + Δp_charges)',
+        ['P_hyd = frac(ρ·g·(z_B − z_A) + Δp_charges|Q_V)', 'P_hyd = Q_V·ρ·g·(z_B − z_A) + Δp_charges', 'P_hyd = frac(Q_V|ρ·g·(z_B − z_A) + Δp_charges)'],
+        'P_hyd est divisé par Q_V : pour le libérer, on multiplie les deux côtés par Q_V. Le côté droit entier est multiplié : parenthèses obligatoires.',
+        <>On multiplie les deux côtés par Q<sub>V</sub>, et tout le côté droit est multiplié : <b>{avecIndices('P_hyd = Q_V·(ρ·g·(z_B − z_A) + Δp_charges)')}</b>.</>),
+      { id: 'w3', type: 'num', q: <>Convertissez Δp<sub>charges</sub> = <b>{dpk}{NB}kPa</b> en pascals.</>, unite: 'Pa', vrai: dp, csMin: 2,
+        pieges: [[dpk, 'Vous n’avez pas converti : 1 kPa = 1 000 Pa.'], [dpk * 1e5, 'Vous avez utilisé le facteur du bar : 1 kPa = 1 000 Pa.']], aide: '1 kPa = 1 000 Pa = 10³ Pa.', expl: <>{dpk} × 10³ = <b>{avecU(dp, 'Pa', 2)}</b>.</> },
+      { id: 'w4', type: 'num', q: <>Avec <b>{avecIndices('P_hyd = Q_V·(ρ·g·(z_B − z_A) + Δp_charges)')}</b>, calculez P<sub>hyd</sub>, en W.</>, unite: 'W', vrai, csMin: 2,
+        pieges: [[Qv * rho * g * dz, 'Vous avez oublié les pertes de charge : la pompe doit aussi les compenser.'], [Qv * (rho * g * dz - dp), 'Les pertes de charge s’ajoutent : la pompe doit fournir de quoi monter l’eau ET compenser les pertes.'], [bloc / Qv, 'Vous avez divisé par Q_V : il faut multiplier.'], [Qv * (rho * g * dz + dpk), 'Les kPa n’ont pas été convertis en Pa.'], [Qv * rho * g * dz + dp, 'Parenthèses oubliées : Q_V multiplie toute la somme.']],
+        aide: 'Calculez d’abord ρ × g × (z_B − z_A), ajoutez Δp_charges en Pa, puis multipliez le tout par Q_V.',
+        expl: <>P<sub>hyd</sub> = {nb(Qv, 2)} × ({nb(rho)} × 9,81 × {dz} + {nbPa(dp)}) = {nb(Qv, 2)} × {nbPa(Math.round(bloc))} = <b>{avecU(vrai, 'W')}</b>.</> },
+    ] };
+};
+
 // Palier 2 : P_B = P_A + ρ·g·h en deux temps GUIDÉS (le résultat du premier temps est redonné pour le second)
 // Palier 3 : conversions de pression et de longueur SEULES (avant de les mêler au reste)
 const genFluConvP = () => {
@@ -10294,6 +10330,7 @@ const FAMILLES_BRUTES = [
   { id: 'flu-conv-p', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 3 : convertir bar, hPa, cm et mm', gen: sansAmbiguite(genFluConvP) },
   { id: 'flu-bern-guide', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 3 : Bernoulli, formule d’abord, un seul calcul', gen: sansAmbiguite(genFluBernGuide) },
   { id: 'flu-somme-num', groupe: 'Unités', domaine: 'Transport des fluides', titre: 'Niveau 4 : P_B = P_A + ρ·g·h avec bar, hPa, mm, formule d’abord', gen: sansAmbiguite(genFluSommeNum) },
+  { id: 'flu-pompe-bloc', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 4 : pompe, isoler P_hyd dans Bernoulli (formule d’abord)', gen: sansAmbiguite(genFluPompeBloc) },
   { id: 'flu-bern-num', groupe: 'Formules', domaine: 'Transport des fluides', titre: 'Niveau 5 : Bernoulli complet, formule d’abord (L/min, mm)', gen: sansAmbiguite(genFluBernNum) },
   { id: 'rad-lambda', groupe: 'Formules', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Niveau 2 : constante λ et demi-vie, avec changement d’unité de temps', gen: sansAmbiguite(genRadLambda) },
   { id: 'rad-decroissance', groupe: 'Formules', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Niveau 3 : loi de décroissance radioactive : noyaux restants ou durée, formule d’abord', gen: sansAmbiguite(genRadDecroissance) },

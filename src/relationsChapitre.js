@@ -458,6 +458,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "m = n·M",
   ],
   'tstl-fluides': [
+    // Bernoulli avec pompe et pertes de charge : « Exploiter le théorème de Bernoulli avec une pompe » (REA423, 13 déc. 2026)
+    "P_A + ρ·g·z_A + frac(1|2)·ρ·v_A² + frac(P_hyd|Q_V) − Δp_charges = P_B + ρ·g·z_B + frac(1|2)·ρ·v_B²",
     "p_1 + frac(1|2)·ρ·v_1² = p_2 + frac(1|2)·ρ·v_2²",
     "S = π·r²",
     "r = frac(d|2)",

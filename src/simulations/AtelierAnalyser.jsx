@@ -145,6 +145,45 @@ function Ordre({ dem, perm, seq, setSeq, chk, vu }) {
     </div>);
 }
 
+// ── « Barrer » : l'élève barre des PAIRES de termes (un de chaque côté du signe =) ──
+function diagBarrer(b, sel) {
+  const faux = b.paires.find(p => !!sel[p.id] && !b.egales.includes(p.id));
+  if (faux) return { ok: false, msg: b.pourquoi[faux.id] };
+  const manque = b.paires.find(p => !sel[p.id] && b.egales.includes(p.id));
+  if (manque) return { ok: false, msg: 'Il reste au moins une paire de termes égaux à barrer. Regardez le schéma : les deux points sont-ils à la même altitude ? L’eau a-t-elle la même vitesse en 1 et en 2 ?' };
+  return { ok: true, msg: '' };
+}
+function Barrer({ b, sel, chk, ok, vu, toggle }) {
+  const montre = vu ? Object.fromEntries(b.paires.map(p => [p.id, b.egales.includes(p.id)])) : sel;
+  const terme = (p, cote, k) => {
+    const barre = !!montre[p.id];
+    const faux = chk && !ok && !!sel[p.id] && !b.egales.includes(p.id);   // seulement les paires barrées à tort : ne pas dévoiler celles qui manquent
+    return (
+      <span key={p.id + cote} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+        {k > 0 && <span style={{ color: KIT.txt2 }}>+</span>}
+        <button type="button" onClick={() => !vu && !(chk && ok) && toggle(p.id)} aria-pressed={barre}
+          aria-label={`${barre ? 'Débarrer' : 'Barrer'} la paire ${p.g} et ${p.d}`}
+          style={{ font: 'inherit', fontSize: 17, padding: '4px 8px', borderRadius: 8, cursor: vu || (chk && ok) ? 'default' : 'pointer',
+            background: barre ? '#f1f5f9' : 'white', border: `1.5px solid ${faux ? ROUGE : barre ? '#94a3b8' : '#0ea5e9'}`,
+            color: barre ? '#94a3b8' : KIT.txt, textDecoration: barre ? 'line-through' : 'none', textDecorationColor: ROUGE, textDecorationThickness: 2 }}>
+          {T(cote === 'g' ? p.g : p.d)}
+        </button>
+      </span>);
+  };
+  return (
+    <div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 6px', padding: '10px 8px', background: '#f8fafc', borderRadius: 10, lineHeight: 1.4 }}>
+        {b.paires.map((p, k) => terme(p, 'g', k))}
+        {b.perte && <span style={{ fontSize: 17, padding: '0 4px' }}>{T(b.perte)}</span>}
+        <span style={{ fontSize: 19, fontWeight: 800, padding: '0 6px' }}>=</span>
+        {b.paires.map((p, k) => terme(p, 'd', k))}
+      </div>
+      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Un clic barre le terme et son partenaire de l’autre côté ; un second clic le rétablit.</div>
+      {((chk && ok) || vu) && b.reste && <div style={{ marginTop: 8, fontSize: 15.5 }}>Il reste : <b>{T(b.reste)}</b></div>}
+      {vu && <ul style={{ margin: '6px 0 0', paddingLeft: 20, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{b.paires.map(p => <li key={p.id}>{T(b.pourquoi[p.id])}</li>)}</ul>}
+    </div>);
+}
+
 // ── Étapes d'un exercice ──
 function etapesDe(fam, it) {
   // La démarche complète ne refait plus « que cherche-t-on » ni le tri des données : ces deux gestes sont travaillés en S'APP (audit du 04/12/2026).
@@ -155,6 +194,13 @@ function etapesDe(fam, it) {
     { id: 'demarche', type: 'ordre', titre: 'Ordonner la démarche', dem: it.demarche },
   ];
   if (fam === 'hypothese') return [{ id: 'h', type: 'multi', titre: 'Hypothèses nécessaires', q: 'Cochez toutes les hypothèses nécessaires, et seulement elles.', o: it.options }];
+  // « Barrer, comparer, conclure » (déc. 2026) : raisonner sur une égalité sans calculer
+  if (it.barrer) return [
+    { id: 'b', type: 'barrer', titre: 'Barrer les termes égaux', q: it.barrer.consigne, b: it.barrer },
+    ...(it.comparer ? [{ id: 'c', type: 'qcm', titre: 'Comparer ce qui reste', q: it.comparer.q, o: it.comparer.options }] : []),
+    { id: 'q', type: 'qcm', titre: 'Conclure', q: it.q, o: it.options },
+    ...(it.justification ? [{ id: 'j', type: 'qcm', titre: 'Justifier', q: it.justification.q, o: it.justification.options }] : []),
+  ];
   const premiere = { id: 'q', type: 'qcm', titre: fam === 'relation' ? 'Choisir la relation' : fam === 'algorithme' ? (it.titreEtape || 'Compléter l’algorithme') : (fam === 'mouvement' || fam === 'champ') ? 'Reconnaître sur le schéma' : 'Prévoir', q: it.q, o: it.options };
   // Prévoir PUIS justifier (champ facultatif « justification » : { q, options }) : ce qui distingue une prévision comprise d'un coup de chance.
   return it.justification ? [premiere, { id: 'j', type: 'qcm', titre: 'Justifier', q: it.justification.q, o: it.justification.options }] : [premiere];
@@ -184,6 +230,7 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
       const bons = o.filter((x, i) => x[1] && sel[i]).length, trop = o.filter((x, i) => !x[1] && sel[i]).length, manque = o.filter((x, i) => x[1] && !sel[i]).length;
       return { ok: okMulti(o, sel), msg: [trop && `${trop} réponse${trop > 1 ? 's' : ''} en trop`, manque && `il en manque ${manque}`].filter(Boolean).join(', ') + (bons && (trop || manque) ? ` (${bons} juste${bons > 1 ? 's' : ''})` : '') };
     }
+    if (e.type === 'barrer') return diagBarrer(e.b, r || {});
     if (e.type === 'tri') {
       const t = r || {}, nonRep = e.d.filter((_, i) => t[i] == null).length, faux = e.d.filter((x, i) => t[i] != null && t[i] !== x[1]).length;
       return { ok: okTri(e.d, t), msg: nonRep ? `${nonRep} donnée${nonRep > 1 ? 's' : ''} non classée${nonRep > 1 ? 's' : ''}.` : faux ? `${faux} donnée${faux > 1 ? 's' : ''} mal classée${faux > 1 ? 's' : ''} (en rouge).` : '' };
@@ -207,8 +254,9 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
         {e.type === 'multi' && <Multi o={e.o} perm={perms[e.id]} sel={rep[e.id] || {}} chk={c && detail(e)} vu={v}
           toggle={i => majRep(e.id, { ...(rep[e.id] || {}), [i]: !(rep[e.id] || {})[i] })}/>}
         {e.type === 'tri' && <Tri d={e.d} rep={rep[e.id] || {}} chk={c && detail(e)} vu={v} set={(i, x) => majRep(e.id, { ...(rep[e.id] || {}), [i]: x })}/>}
+        {e.type === 'barrer' && <Barrer b={e.b} sel={rep[e.id] || {}} chk={c} ok={r.ok} vu={v} toggle={id => majRep(e.id, { ...(rep[e.id] || {}), [id]: !(rep[e.id] || {})[id] })}/>}
         {e.type === 'ordre' && <Ordre dem={e.dem} perm={perms[e.id]} seq={rep[e.id] || []} chk={c} vu={v} setSeq={s => majRep(e.id, s)}/>}
-        {c && <Verdict ok={r.ok}>{r.ok ? 'Bravo !' : 'Pas encore.'}{!r.ok && r.msg ? <span style={{ fontWeight: 500, color: KIT.txt }}> {T(e.type === 'qcm' || detail(e) ? r.msg : 'Relisez la question et vérifiez chaque proposition.')}</span> : null}</Verdict>}
+        {c && <Verdict ok={r.ok}>{r.ok ? 'Bravo !' : 'Pas encore.'}{!r.ok && r.msg ? <span style={{ fontWeight: 500, color: KIT.txt }}> {T(e.type === 'qcm' || e.type === 'barrer' || detail(e) ? r.msg : 'Relisez la question et vérifiez chaque proposition.')}</span> : null}</Verdict>}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
           {!(c && r.ok) && <button onClick={() => { suivi.etape(r.ok); setEssais(x => ({ ...x, [e.id]: (x[e.id] || 0) + 1 })); setChk(x => ({ ...x, [e.id]: true })); }} style={styleBouton(true, '#16a34a')}>✓ Corriger</button>}
           {c && !v && (r.ok || aRepondu(e)) && <button onClick={() => { if (!r.ok) suivi.vue(); setVu(x => ({ ...x, [e.id]: true })); }} style={lien}>{r.ok ? 'voir toutes les explications' : 'voir la correction'}</button>}
