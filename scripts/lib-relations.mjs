@@ -8,7 +8,7 @@ const INDICES = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '�
 const EXPOSANTS = { '²': '2', '³': '3', '⁻¹': '-1', '⁻²': '-2', 'ⁿ': 'n' };
 const FONCTIONS = new Set(['ln', 'log', 'exp', 'sqrt', 'sin', 'cos', 'tan', 'arcsin', 'arccos', 'arctan', 'abs']);
 const UNITES = new Set(['K', '°C', 'V', 'A', 'W', 'J', 'N', 'Pa', 'm', 's', 'kg', 'g', 'L', 'mL', 'mol', 'Hz', 'kW', 'kJ', 'mV', 'mA', 'min', 'h', 'cm', 'mm', 'km', 'bar', 'hPa', 'kPa', 'MPa', 'eV', 'Ω', 'S', 'T', 'mT', 'µT', 'dB', 'rad', '°']);
-const MOTS_FR = new Set(['le', 'la', 'les', 'de', 'du', 'des', 'et', 'ou', 'en', 'au', 'aux', 'un', 'une', 'par', 'sur', 'est', 'que', 'qui', 'pour', 'donc', 'soit', 'avec', 'sans', 'alors', 'puis', 'dans', 'si', 'on', 'il', 'elle', 'ce', 'cet', 'cette', 'se', 'ne', 'pas', 'plus', 'moins', 'car', 'mais', 'où', 'quand', 'comme', 'vaut', 'soit', 'avec', 'donne', 'cherche', 'calcule', 'calculez', 'sachant', 'chez', 'fois']);
+const MOTS_FR = new Set(['n’est', "n'est", "l'", 'le', 'la', 'les', 'de', 'du', 'des', 'et', 'ou', 'en', 'au', 'aux', 'un', 'une', 'par', 'sur', 'est', 'que', 'qui', 'pour', 'donc', 'soit', 'avec', 'sans', 'alors', 'puis', 'dans', 'si', 'on', 'il', 'elle', 'ce', 'cet', 'cette', 'se', 'ne', 'pas', 'plus', 'moins', 'car', 'mais', 'où', 'quand', 'comme', 'vaut', 'soit', 'avec', 'donne', 'cherche', 'calcule', 'calculez', 'sachant', 'chez', 'fois']);
 
 // ── Texte brut d'un nœud React (ou d'une chaîne) : fractions en frac(haut|bas), indices en _x, exposants en ^(x) ──
 export function texteDe(n) {
@@ -165,7 +165,7 @@ function signature(n, acc) {
 const constantesUsuelles = new Set([1, 2, 3.6, 10, 100, 1000, 60, 3600, 0.5]);
 
 // Lit « L = R » ; renvoie { gauche, droite, monome, cle, symboles, fonctions, additif, texte } ou null si illisible
-const SYMBOLE_UNITE = /^(?:[kmµMcdhG]?(?:m|g|s|L|W|J|N|Pa|V|A|K|Hz|eV|Ω|S|T|C|F|H|t|bar|mol|min|h|°C|rad|dB|Bq)|kW|eau|an|ans)(?:_.*)?$/;
+const SYMBOLE_UNITE = /^(?:[kmµMcdhG]?(?:m|g|s|L|W|J|N|Pa|V|A|K|Hz|eV|Ω|S|T|C|F|H|t|bar|mol|min|h|°C|rad|dB|Bq)|kW|eau|an|ans|u)(?:_.*)?$/;
 export function lireRelation(txt) {
   const morceaux = nettoie(txt).split('=');
   if (morceaux.length < 2) return null;
