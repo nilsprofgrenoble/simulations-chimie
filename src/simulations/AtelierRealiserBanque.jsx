@@ -3121,25 +3121,27 @@ function genCoul1Calcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Chaque lumière d’un pixel est codée de 0 (éteinte) à 255 (100 %).', 'nombre = frac(pourcentage × 255|100).', 'Un pixel = trois sous-pixels rouge, vert, bleu.'] };
 }
-// Sim 384 (TSTL) : bain chauffé régulé en P : gain statique du procédé, température et écart statique au point de fonctionnement
+// Sim 384 (TSTL) : bain chauffé régulé en P : caractéristique statique du procédé (T = Ta + G × Y), commande nécessaire, écart statique, commande du régulateur
 function genRgbCalcul() {
-  const Pm = tire([200, 300, 400]), k = tire([4, 5]), Ta = tire([15, 20, 25]), c = tire([40, 45, 50, 55]), Kp = tire([5, 10, 20]);
-  const G = Pm / (100 * k), T = (Ta + G * Kp * c) / (1 + G * Kp), ES = c - T;
-  const intro = `Un bain d'eau est chauffé par une résistance de ${Pm}${NB}W maximum, commandée de 0 à 100${NB}% (commande Y). Il perd ${k}${NB}W par degré d'écart avec la pièce, qui est à ${Ta}${NB}°C. En régime permanent, sa température vaut T = Ta + G × Y, où G est le gain statique du bain. Il est régulé par un régulateur proportionnel (Y = Kp × (consigne − T)) avec Kp = ${Kp}${NB}%/°C et une consigne de ${c}${NB}°C.`;
-  const q1 = { id: 'g0', type: 'num', q: <>Quel est le <b>gain statique G</b> du bain, en °C par % de commande ?</>, unite: '°C/%', vrai: G, tolRel: 0.02, csMin: 2,
-    aide: <>À Y = 100 %, la puissance fournie est la puissance maximale : à l’équilibre, elle égale les pertes k × (T − Ta). G = <Frac haut={<>T − Ta</>} bas={<>100</>} />.</>,
-    pieges: [[Pm / k, 'Vous avez calculé l’écart de température pour 100 % de puissance : divisez-le par 100 pour avoir G par %.'], [k / Pm, 'Rapport à l’envers : G = frac(Pmax|100 × k).']],
-    expl: <>G = <Frac haut={<>{Pm}</>} bas={<>100 × {k}</>} /> = <b>{FM.nbf(G, 2)}{NB}°C/%</b>.</> };
-  const q2 = { id: 'g1', type: 'num', q: <>Quelle est la <b>température T</b> du bain au point de fonctionnement, en °C ?</>, unite: '°C', vrai: T, tolRel: 0.01, csMin: 3,
-    aide: <>T = Ta + G × Y et Y = Kp × (c − T) : T = <Frac haut={<>Ta + G × Kp × c</>} bas={<>1 + G × Kp</>} />.</>,
-    pieges: [[c, 'C’est la consigne : avec un régulateur P, la température n’atteint pas la consigne.']],
-    expl: <>T = <Frac haut={<>{Ta} + {FM.nbf(G, 2)} × {Kp} × {c}</>} bas={<>1 + {FM.nbf(G, 2)} × {Kp}</>} /> = <b>{FM.nbf(T, 1)}{NB}°C</b>.</> };
-  const q3 = { id: 'g2', type: 'num', q: <>Quel est l’<b>écart statique ES</b>, en °C ?</>, unite: '°C', vrai: ES, tolRel: 0.05, csMin: 2,
-    aide: <>ES = consigne − température au point de fonctionnement.</>,
-    pieges: [[T, 'C’est la température d’équilibre : ES = consigne − T.']],
-    expl: <>ES = {c} − {FM.nbf(T, 1)} = <b>{FM.nbf(ES, 1)}{NB}°C</b>.</> };
+  let G, Ta, c; do { G = tire([0.4, 0.5]); Ta = tire([15, 20, 25]); c = tire([40, 45, 50, 55]); } while ((c - Ta) / G > 90);
+  const Kp = tire([10, 20]);
+  const Ynec = (c - Ta) / G, T = Math.round(10 * (Ta + G * Kp * c) / (1 + G * Kp)) / 10, ES = Math.round(10 * (c - T)) / 10, Y = Kp * ES;
+  const g = FM.nbf(G, 2), t = FM.nbf(T, 1), es = FM.nbf(ES, 1);
+  const intro = `Un bain d'eau est chauffé par une résistance commandée de 0 à 100${NB}% (commande Y), dans une pièce à Ta = ${Ta}${NB}°C. Sa caractéristique statique est une droite : en régime permanent, T = Ta + G × Y avec G = ${g}${NB}°C/%. La consigne est c = ${c}${NB}°C. Le bain est régulé par un régulateur proportionnel : Y = Kp × (c − T), avec Kp = ${Kp}${NB}%/°C. En régime permanent, on mesure T = ${t}${NB}°C.`;
+  const q1 = { id: 'g0', type: 'num', q: <>Quelle <b>commande Y</b> faudrait-il pour que le bain soit <b>exactement à la consigne</b>, en % ?</>, unite: '%', vrai: Ynec, tolRel: 0.02, csMin: 2,
+    aide: <>Écrivez T = Ta + G × Y avec T = c, puis isolez Y : Y = <Frac haut={<>c − Ta</>} bas={<>G</>} />.</>,
+    pieges: [[c / G, 'Vous avez oublié la température de la pièce : à Y = 0, le bain est déjà à Ta. Y = frac(c − Ta|G).'], [(c - Ta) * G, 'Il faut diviser par G, pas multiplier : Y = frac(c − Ta|G).']],
+    expl: <>Y = <Frac haut={<>{c} − {Ta}</>} bas={<>{g}</>} /> = <b>{FM.nbf(Ynec, 0)}{NB}%</b>.</> };
+  const q2 = { id: 'g1', type: 'num', q: <>Quel est l’<b>écart statique ES</b>, en °C ?</>, unite: '°C', vrai: ES, tolRel: 0.05, csMin: 2,
+    aide: <>ES = c − T, avec T la température mesurée en régime permanent.</>,
+    pieges: [[T, 'C’est la température mesurée : ES = c − T.'], [c - Ta, 'C’est l’écart entre la consigne et la pièce : ES = c − T.']],
+    expl: <>ES = {c} − {t} = <b>{es}{NB}°C</b> : avec un régulateur P, le bain reste sous la consigne.</> };
+  const q3 = { id: 'g2', type: 'num', q: <>Quelle <b>commande Y</b> le régulateur envoie-t-il en régime permanent, en % ?</>, unite: '%', vrai: Y, tolRel: 0.05, csMin: 2,
+    aide: <>Y = Kp × ES.</>,
+    pieges: [[Kp * c, 'Le régulateur multiplie l’écart, pas la consigne : Y = Kp × ES.'], [ES / Kp, 'Il faut multiplier par Kp : Y = Kp × ES.']],
+    expl: <>Y = {Kp} × {es} = <b>{FM.nbf(Y, 0)}{NB}%</b> : un peu moins que les {FM.nbf(Ynec, 0)}{NB}% nécessaires pour atteindre la consigne. Le régulateur P a besoin d’un écart pour produire sa commande : c’est l’origine de l’écart statique.</> };
   filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3], retenir: ['Procédé stable : T = Ta + G × Y en régime permanent.', 'Régulation P : T = frac(Ta + G × Kp × c|1 + G × Kp), ES = frac(c − Ta|1 + G × Kp) : il diminue quand Kp augmente, sans s’annuler.'] };
+  return { intro, questions: [q1, q2, q3], retenir: ['Procédé stable : T = Ta + G × Y en régime permanent (caractéristique statique).', 'Régulateur P : Y = Kp × (c − T) ; ES = c − T n’est jamais nul, il diminue quand Kp augmente.'] };
 }
 // Sim 371 (1STL) : notice d'un appareil « ± (p % de la lecture + n digits) » : demi-étendue, incertitude-type (loi uniforme) et comparaison à une valeur certifiée (écart < 2 u)
 // Sim 371 (1STL), instruments : incertitude-type d'une lecture sur graduation, type A d'une série, appareil numérique sur un calibre donné
@@ -9974,7 +9976,7 @@ const FAMILLES_BRUTES = [
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
   { id: 'bie-calcul', groupe: 'Formules', titre: 'Budget d’incertitude d’un dosage par étalonnage : incertitude composée, élargie et part d’une source (BTS)', gen: genBieCalcul, domaine: 'Budget d’incertitude d’un dosage par étalonnage' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
-  { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : gain statique, point de fonctionnement et écart statique (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
+  { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : commande nécessaire, écart statique et commande du régulateur (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-ins-calcul', groupe: 'Formules', titre: 'Instruments de mesure : lecture d’une graduation, série répétée et voltmètre sur un calibre (première STL)', gen: genInsCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },

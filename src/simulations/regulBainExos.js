@@ -78,24 +78,39 @@ const NBSP = s => s.replace(/ /g, ' ');
 const T = id => ({ t: id });
 const tok = (aff, quoi, val, u) => ({ aff: NBSP(aff), quoi, use: { val, u } });
 const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.fromEntries(Object.entries(b.tokens).filter(([k]) => b.texte.some(t => t && t.t === k))) }; };
-// bain : puissance perdue à l'équilibre = k (T − Ta) ; commande nécessaire Y = 100 × pertes / Pmax
+// bain : caractéristique statique T = Ta + G × Y (procédé stable) ; commande nécessaire Y = (Tc − Ta) / G ; écart statique ES = Tc − T
+const virg = (x, d) => x.toFixed(d).replace('.', ',');
 export const RGB_SAPP = [
   {
-    id: 'rgb-sapp-commande', domaine: DOM, titre: 'Commande nécessaire pour tenir un bain à sa consigne', noms: ['Puissance perdue', 'Commande Y'],
-    gen: () => { const Pm = tire([250, 300, 400]), k = tire([3, 4, 5]), Ta = tire([15, 20, 25]), Tc = tire([40, 45, 50, 55]); return { Pm, k, Ta, Tc, pertes: k * (Tc - Ta), Y: 100 * k * (Tc - Ta) / Pm }; },
+    id: 'rgb-sapp-commande', domaine: DOM, titre: 'Bain régulé : commande nécessaire et écart statique', noms: ['Commande nécessaire', 'Écart statique'],
+    gen: () => {
+      let G, Ta, Tc; do { G = tire([0.4, 0.5]); Ta = tire([15, 20, 25]); Tc = tire([40, 45, 50, 55]); } while ((Tc - Ta) / G > 90);
+      const Kp = tire([10, 20]);
+      const Tm = Math.round(10 * (Ta + G * Kp * Tc) / (1 + G * Kp)) / 10;
+      return { G, Ta, Tc, Kp, Tm, Y: (Tc - Ta) / G, ES: Math.round(10 * (Tc - Tm)) / 10 };
+    },
     build: epure((p, q) => {
       const tokens = {
-        Pm: tok(`${p.Pm} W`, 'Puissance maximale de la résistance', p.Pm, 'W'), k: tok(`${p.k} W par °C`, 'Pertes du bain par degré d’écart', p.k, 'W/°C'),
-        Ta: tok(`${p.Ta} °C`, 'Température de la pièce', p.Ta, '°C'), Tc: tok(`${p.Tc} °C`, 'Température de consigne', p.Tc, '°C'),
-        m: tok('1 L', 'Volume d’eau du bain', 1, 'L'), Ts: tok('20 s', 'Constante de temps de la sonde', 20, 's'),
+        G: tok(`${virg(p.G, 2)} °C`, 'Gain statique du bain (pente de sa caractéristique statique)', p.G, '°C/%'),
+        Ta: tok(`${p.Ta} °C`, 'Température de la pièce (perturbation)', p.Ta, '°C'), Tc: tok(`${p.Tc} °C`, 'Température de consigne', p.Tc, '°C'),
+        Tm: tok(`${virg(p.Tm, 1)} °C`, 'Température mesurée en régime permanent avec le régulateur P', p.Tm, '°C'),
+        Pm: tok('200 W', 'Puissance maximale de la résistance', 200, 'W'), Ts: tok('20 s', 'Constante de temps de la sonde', 20, 's'),
+        m: tok('1 L', 'Volume d’eau du bain', 1, 'L'),
       };
-      const raisons = { m: 'Le volume d’eau fixe la durée de la montée, pas la puissance perdue à l’équilibre.', Ts: 'La sonde règle la rapidité de la mesure, pas le bilan de puissance à l’équilibre.' };
-      const debut = ['Un bain de ', T('m'), ' est maintenu à ', T('Tc'), ' dans une pièce à ', T('Ta'), '. Il perd ', T('k'), ' d’écart avec la pièce. Une résistance de ', T('Pm'), ' maximum est commandée de 0 à 100 %, avec une sonde de constante de temps ', T('Ts'), '. '];
+      const raisons = {
+        m: 'Le volume d’eau fixe la durée de la montée en température, pas le régime permanent.',
+        Ts: 'La sonde règle la rapidité de la mesure, pas la valeur atteinte en régime permanent.',
+        Pm: 'La caractéristique statique relie déjà directement la commande Y à la température : la puissance de la résistance ne sert pas.',
+      };
+      const debut = ['Un bain de ', T('m'), ' est chauffé par une résistance de ', T('Pm'), ' commandée de 0 à 100 % (commande Y), et mesuré par une sonde de constante de temps ', T('Ts'), '. Sa caractéristique statique, relevée dans une pièce à ', T('Ta'), ', est une droite : en régime permanent, chaque % de commande élève la température du bain de ', T('G'), ' au-dessus de celle de la pièce. La consigne est de ', T('Tc'), '. '];
       return q === 0
-        ? { tokens, derivees: ['P_pertes = k × (T − Ta)'], texte: [...debut, 'Quelle puissance faut-il fournir au bain, à l’équilibre ?'], utiles: ['k', 'Tc', 'Ta'],
-          raisons: { ...raisons, Pm: 'La puissance maximale sert à calculer la commande, pas la puissance perdue.' }, cherche: { bonne: 'La puissance à fournir à l’équilibre (en W)', faux: ['La commande Y en %', 'La puissance maximale de la résistance', 'La durée de la montée'] }, manque: null, solution: { txt: 'P = k × (Tc − Ta)', val: p.pertes, u: 'W' } }
-        : { tokens, derivees: ['P_pertes = k × (T − Ta)', 'Y = frac(100 × P_pertes|Pmax)'], texte: [...debut, 'Quelle commande Y (en %) maintient le bain à sa consigne ?'], utiles: ['k', 'Tc', 'Ta', 'Pm'],
-          raisons, cherche: { bonne: 'La commande Y nécessaire (en %)', faux: ['La puissance perdue à l’équilibre', 'La puissance maximale de la résistance', 'La température de la pièce'] }, manque: null, solution: { txt: 'Y = frac(100 × k × (Tc − Ta)|Pmax)', val: p.Y, u: '%' } };
+        ? { tokens, derivees: [], texte: [...debut, 'Quelle commande Y faut-il envoyer à la résistance pour que le bain se stabilise exactement à la consigne ?'], utiles: ['G', 'Ta', 'Tc'],
+          raisons, cherche: { bonne: 'La commande Y nécessaire au point de fonctionnement (en %)', faux: ['L’écart statique (en °C)', 'La température atteinte avec Y = 100 % (en °C)', 'Le temps de réponse de la régulation (en s)'] }, manque: null,
+          solution: { txt: 'Y = frac(Tc − Ta|G)', val: p.Y, u: '%' } }
+        : { tokens, derivees: [], texte: [...debut, 'Le bain est régulé par un régulateur proportionnel (P). En régime permanent, la sonde mesure ', T('Tm'), '. ', 'Quel est l’écart statique de cette régulation ?'], utiles: ['Tc', 'Tm'],
+          raisons: { ...raisons, G: 'Le gain du bain explique pourquoi la température s’arrête là, mais l’écart statique se déduit directement de la mesure.', Ta: 'La température de la pièce influe sur le point de fonctionnement, mais l’écart statique se déduit directement de la mesure.' },
+          cherche: { bonne: 'L’écart statique entre la consigne et la mesure (en °C)', faux: ['La commande Y envoyée par le régulateur (en %)', 'L’écart entre le bain et la pièce (en °C)', 'Le dépassement après un échelon (en %)'] }, manque: null,
+          solution: { txt: 'ES = Tc − T', val: p.ES, u: '°C' } };
     }),
   },
 ];
