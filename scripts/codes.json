@@ -4217,5 +4217,15 @@
  "36:pont-guide": "REA419",
  "36:ali-guide": "REA420",
  "36:can-guide": "REA421",
- "36:grav-guide-2gt": "REA422"
+ "36:grav-guide-2gt": "REA422",
+ "37:prevoir:barrer-reducteur": "ANA1748",
+ "37:prevoir:barrer-elargissement": "ANA1749",
+ "37:prevoir:barrer-montee": "ANA1750",
+ "37:prevoir:barrer-repos": "ANA1751",
+ "37:prevoir:barrer-pertes": "ANA1752",
+ "36:flu-pompe-bloc": "REA423",
+ "37:prevoir:role-pompe": "ANA1753",
+ "77:plausible:conclure-debit-pompe": "VAL1029",
+ "77:plausible:conclure-rendement-pompe": "VAL1030",
+ "77:plausible:conclure-vitesse-conduite": "VAL1031"
 }
