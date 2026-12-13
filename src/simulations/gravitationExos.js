@@ -98,7 +98,7 @@ const epure = f => (p, q) => { const b = f(p, q); return { ...b, tokens: Object.
 const GC = 6.67e-11;
 export const GRV_SAPP = [
   {
-    id: 'grv-sapp-force', masquees: [1], domaine: DOM, titre: 'Deux blocs qui s’attirent : valeur de la force', noms: ['Force gravitationnelle entre les deux blocs', 'Force si la distance est doublée'],
+    id: 'grv-sapp-force', masquees: [0, 1], domaine: DOM, titre: 'Deux blocs qui s’attirent : valeur de la force', noms: ['Force gravitationnelle entre les deux blocs', 'Force si la distance est doublée'],
     gen: () => ({ m1: tire([500, 800, 1000, 1500]), m2: tire([500, 1000, 2000]), d: tire([1, 2, 3]), c: tire([20, 25, 30]) }),
     build: epure((p, q) => {
       const tokens = {
@@ -119,7 +119,7 @@ export const GRV_SAPP = [
     }),
   },
   {
-    id: 'grv-sapp-poids', domaine: DOM, titre: 'Planète inventée : intensité de pesanteur et poids', noms: ['Intensité de pesanteur à la surface', 'Poids de l’objet à la surface'],
+    id: 'grv-sapp-poids', masquees: [0, 1], domaine: DOM, titre: 'Planète inventée : intensité de pesanteur et poids', noms: ['Intensité de pesanteur à la surface', 'Poids de l’objet à la surface'],
     gen: () => { for (;;) { const M = tire([2, 3, 4, 5, 8]), R = tire([2, 3, 4, 5]), g = GC * M * 1e23 / (R * R * 1e12), rho = M * 1e23 / (4 / 3 * Math.PI * (R * 1e6) ** 3); if (g > 1.5 && rho >= 2500 && rho <= 8000) return { M, R, m: tire([40, 50, 60, 80]), h: tire([100, 200, 300]), rho: Math.round(rho / 100) * 100 }; } },
     build: epure((p, q) => {
       const tokens = {

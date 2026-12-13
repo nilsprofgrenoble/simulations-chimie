@@ -10,20 +10,8 @@ export const FAMILLES_GENERIQUES = ['36:isoler', '36:appliquer']
 // Cas douteux : relation utilisée par des exercices alors que le programme du niveau ne la demande pas clairement, ou que le tri du 12 déc. l'a retirée de SPECS
 // alors qu'une simulation entière s'appuie dessus. Le contrôle les signale à part (non bloquant). À trancher par Nils ; rien n'est supprimé.
 export const CAS_DOUTEUX = {
-  'tstl-ondes-telescope': {
-    'θ = 1,22 frac(λ|D)': 'relation retirée de « Isoler » le 12 déc., mais la simulation 343 et ses exercices sont construits dessus',
-    'D = 1,22 frac(λ|α)': 'même relation',
-  },
-  'tstl-pcm-mouvements': {
-    'F = frac(G · m_A · m_B|d²)': 'loi de gravitation : capacité de 1re ; le programme PCM de TSTL ne cite que la force électrostatique',
-    'g = frac(G · M|R²)': 'champ de gravitation : même remarque',
-    'P = frac(m · G · M|R²)': 'poids et gravitation : même remarque',
-  },
   'tstl-thermique': {
-    'COP_max = T_c/(T_c - T_f)': 'COP maximal de Carnot : le programme demande de définir le COP et de l’évaluer « à partir d’une documentation », sans cette expression',
-  },
-  'tstl-regulation': {
-    'T = T_0 + (T_f - T_0)·(1 - e^(-t/τ))': 'réponse d’un capteur du premier ordre : pas dans les capacités de la régulation (temps de réponse = chaîne de mesure)',
+    'COP_max = T_c/(T_c - T_f)': 'COP maximal de Carnot (SAPP122-123) : Nils, 13 déc. : « ok dans l’idée mais pas très intéressant », cible pas de compétence précise ; gardés, à ne pas développer',
   },
   'bts-solubilite': {
     'RED = Ra / R₀': 'paramètres de Hansen : référentiel BTS non relu mot pour mot',
@@ -40,6 +28,12 @@ export const CAS_DOUTEUX = {
 
 // Relations au programme de leur chapitre, retrouvées dans les capacités exigibles lors du tri du 13 déc. 2026 (suivi_controle_relations.md).
 export const RELATIONS_COMPLEMENTAIRES = {
+  // Validé par Nils le 13 déc. : tache de diffraction d'un télescope (SAPP795, 796, 798)
+  'tstl-ondes-telescope': [
+    "θ = 1,22 frac(λ|D)",
+    "D = 1,22 frac(λ|α)",
+    "G = frac(ε|α)",
+  ],
   '1g-champ': [
     "F = frac(G·m₁·m₂|d²)",
     "g = frac(G·M|d²)",
@@ -523,9 +517,6 @@ export const RELATIONS_COMPLEMENTAIRES = {
   'tstl-ondes-stockage': [
     "tan θ = (d / 2) / D",
     "p = λ / sin θ",
-  ],
-  'tstl-ondes-telescope': [
-    "G = frac(ε|α)",
   ],
   'tstl-ondes-transmission': [
     "Δf = frac(f₀|Q)",
