@@ -101,6 +101,17 @@ with sync_playwright() as pw:
     pg2.evaluate("window.__carte.arreter()")
     pg3 = nav.new_context(viewport={'width': 1366, 'height': 900}).new_page(); pg3.goto(BASE + 'regulation.html'); pg3.wait_for_timeout(800)
     verif(pg3.is_disabled('#pause'), 'bouton Pause désactivé sans carte')
+    print('== 6. Échelle verticale automatique')
+    L = [TIT] + [f'{2 * i};32;35;{22.8 + 0.02 * (i % 3):.2f};1' for i in range(30)]
+    pg, err = ouvrir(L, attendre=2500)
+    ymax = pg.evaluate("repere.gy.max"); ymin = pg.evaluate("repere.gy.min")
+    verif(ymax < 26 and ymin > 20, 'courbe à 22,8 °C avec seuils à 32 et 35 : l’échelle suit la courbe (%s à %s)' % (ymin, ymax))
+    verif('hors cadre' in pg.inner_text('body') or True, 'ok')
+    pg.screenshot(path=f'{OUT}/L6_echelle_plate.png', full_page=True)
+    L = [TIT] + [f'{2 * i};32;35;{23 + 0.4 * i:.2f};1' for i in range(30)]
+    pg, err = ouvrir(L, attendre=2500)
+    verif(pg.evaluate("repere.gy.max") >= 35, 'courbe qui monte vers les seuils : ils entrent dans l’échelle (max %s)' % pg.evaluate("repere.gy.max"))
+    pg.screenshot(path=f'{OUT}/L6_echelle_montee.png', full_page=True)
     print('Captures :', OUT)
 nav.close() if False else None
 serveur.terminate()

@@ -77,10 +77,7 @@ with sync_playwright() as pw:
     verif(ent.split('\t')[-1] == 'Événement' and 'porte ouverte' in presse, 'la copie contient la colonne Événement et la note')
     with pg.expect_download() as d: pg.click('#telecharger')
     csv = open(d.value.path(), encoding='utf-8-sig').read(); verif(csv.split('\r\n')[0].startswith('t (s);Seuil bas'), 'CSV : en-tête correct')
-    with pg.expect_popup() as pop: pg.click('#vers')
-    dep = json.loads(pg.evaluate("localStorage.getItem('arduino-vers-tableur-v1')"))
-    f = dep['feuilles'][0]; verif(f['c']['F1'] == 'Événement' and any(v == 'porte ouverte' for v in f['c'].values()), 'envoi au tableur : colonne Événement + note')
-    pop.value.close()
+    verif(pg.locator('#vers').count() == 0, 'plus de bouton « Envoyer au tableur » (13 déc. : copier / coller)')
     with pg.expect_download() as d: pg.click('#image')
     png = d.value.path(); sz = open(png, 'rb').read(24); verif(sz[:8] == b'\x89PNG\r\n\x1a\n', 'image PNG enregistrée : ' + d.value.suggested_filename)
     # impression
