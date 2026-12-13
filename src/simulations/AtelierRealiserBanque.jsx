@@ -9716,7 +9716,7 @@ const sciTxt = (x, cs = 2) => { const e = Math.floor(Math.log10(Math.abs(x)) + 1
 const genGravGuide = () => {
   const mA = tire([1500, 2000, 3000, 5000]), mB = tire([2000, 4000, 6000, 8000]), d = tire([5, 10, 20, 40]), G = 6.67e-11;
   const prod = mA * mB, d2 = d * d, F = G * prod / d2;
-  return { formulaire: ['F = G × frac(m_A × m_B|d²)'],
+  return { formulaire: undefined,
     intro: <>Deux camions de masses <b>m<sub>A</sub> = {nb(mA)}{NB}kg</b> et <b>m<sub>B</sub> = {nb(mB)}{NB}kg</b> sont à <b>d = {nb(d)}{NB}m</b> l’un de l’autre. On écrit d’abord la formule avec des lettres, puis on calcule la force de gravitation entre eux en trois temps. Les résultats peuvent s’écrire en notation scientifique (par exemple 4,5e-8). On donne G = 6,67 × 10⁻¹¹ N·m²·kg⁻².</>,
     questions: [
       QL('l0', <>Avec des lettres seulement, quelle est l’expression de la force <b>F</b> ?</>, 'F = G × frac(m_A × m_B|d²)', ['F = G × frac(m_A × m_B|d)', 'F = G × frac(m_A + m_B|d²)', 'F = frac(G × m_A × m_B|d) × d'], 'La force est proportionnelle au produit des masses et diminue avec le carré de la distance.', 'Le produit des masses est au numérateur, la distance au carré au dénominateur : F = G × m_A × m_B / d².'),
@@ -9727,7 +9727,16 @@ const genGravGuide = () => {
 };
 
 // ───────── Formule littérale d'abord, un seul calcul à la fin (retour de Nils, 12 déc.) : tous les chapitres hors fluides ─────────
-const ASSEMBLE = (intro, formulaire, figure, litt, conv, an) => ({ formulaire, figure, intro: <>{intro} On écrit d’abord la formule avec des lettres ; le calcul numérique ne se fait qu’à la fin, en une seule fois.</>, questions: [...litt, ...conv, an] });
+// Le formulaire ne doit jamais contenir la bonne réponse d'un QCM « expression littérale » : on l'en retire (retour de Nils, 13 déc., REA396)
+const SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3' };
+const nz = x => (typeof x === 'string' ? x.replace(/[\s\u00a0_]/g, '').replace(/[₀-₃]/g, c => SUBS[c]) : null);
+const sansReponse = (formulaire, litt) => {
+  if (!formulaire) return formulaire;
+  const bons = litt.filter(q => q.type === 'qcm').map(q => nz(q.options[q.bonne]));
+  const reste = formulaire.filter(f => !bons.includes(nz(f)));
+  return reste.length ? reste : undefined;
+};
+const ASSEMBLE = (intro, formulaire, figure, litt, conv, an) => ({ formulaire: sansReponse(formulaire, litt), figure, intro: <>{intro} On écrit d’abord la formule avec des lettres ; le calcul numérique ne se fait qu’à la fin, en une seule fois.</>, questions: [...litt, ...conv, an] });
 const QL = (id, q, bonne, faux, aide, expl) => qcmExpr(id, q, bonne, faux, aide, expl);
 const QC = (id, q, unite, vrai, brut, aide, expl, extra = [], csMin = 2) => ({ id, type: 'num', q, unite, vrai, csMin, pieges: [[brut, 'Vous n’avez pas converti.'], ...extra], aide, expl });
 const QA = (id, formule, cible, unite, vrai, pieges, aide, expl, csMin = 3) => ({ id, type: 'num', q: <>Avec <b>{avecIndices(formule)}</b> et les données de l’énoncé (dans les unités du calcul), calculez <b>{avecIndices(cible)}</b>{unite ? <>, en {unite}</> : null}.</>, unite, vrai, csMin, pieges, aide, expl });
@@ -9856,7 +9865,7 @@ const genJouleGuide = () => {
 };
 const genOndeGuide = () => {
   const Tms = tire([2, 4, 5, 10, 20, 25]), T = Tms / 1000, v = tire([1.5, 2, 3, 5, 340]), lam = v * T;
-  return ASSEMBLE(<>Une onde progressive sinusoïdale a une période <b>T = {nb(Tms)}{NB}ms</b> et une célérité <b>v = {nb(v)}{NB}m·s⁻¹</b>. On cherche sa longueur d’onde, en m, sachant que f = 1 / T et λ = v / f.</>, ['f = frac(1|T)', 'λ = frac(v|f)'], undefined,
+  return ASSEMBLE(<>Une onde progressive sinusoïdale a une période <b>T = {nb(Tms)}{NB}ms</b> et une célérité <b>v = {nb(v)}{NB}m·s⁻¹</b>. On cherche sa longueur d’onde, en m.</>, ['f = frac(1|T)', 'λ = frac(v|f)'], undefined,
     [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>λ</b> en fonction de v et de T ?</>, 'λ = v·T', ['λ = frac(v|T)', 'λ = frac(T|v)', 'λ = v·T²'], 'λ = v divisé par f, et f = 1 divisé par T : diviser par 1/T revient à multiplier par T.', <>λ = <Frac haut="v" bas="f" /> et f = <Frac haut="1" bas="T" />, donc <b>{avecIndices('λ = v·T')}</b>.</>)],
     [QC('c0', <>Convertissez la période {nb(Tms)}{NB}ms en s.</>, 's', T, Tms, '1 ms = 10⁻³ s.', <>{nb(Tms)} × 10⁻³ = <b>{avecU(T, 's', 2)}</b>.</>, [[Tms * 1e-6, 'Vous avez utilisé 1 ms = 10⁻⁶ s : 1 ms = 10⁻³ s.']])],
     QA('a0', 'λ = v·T', 'λ', 'm', lam, [[v / T, 'Vous avez divisé v par T : c’est v multiplié par T.'], [T / v, 'Fraction à l’envers.'], [v * Tms, 'La période est restée en ms : il faut des secondes.']], 'Multipliez v par T (en s).', <>λ = {nb(v)} × {nb(T)} = <b>{avecU(lam, 'm', 3)}</b>.</>));
