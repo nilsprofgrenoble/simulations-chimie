@@ -7,7 +7,8 @@
 //   • code : code court à imprimer sur la fiche de l'élève (SAPP/ANA/REA/VAL + numéro pour un exercice, SIM + numéro pour une simulation), saisi sur le site dans « Code ».
 //   • difficulte (1 à 3) : « Valider » = niveau écrit à la main dans la banque ; « Analyser » et « S'approprier » = ESTIMATION déduite de la structure
 //     (Analyser : prévoir = 1, relation/hypothèses/schémas = 2, problème complet = 3 ; énoncé à données : nombre de grandeurs à calculer ; graphique : proportionnelle = 1, affine ou courbe = 2).
-//     « Réaliser » : pas de difficulté. Valeur indicative, à ne pas lire comme une mesure.
+//     « Réaliser » : « Niveau N » du titre, sinon estimation par le nombre de conversions et de formules à isoler (voir savoirFaireREA). Valeur indicative, à ne pas lire comme une mesure.
+//   • taches d'un « Réaliser » : savoir-faire de calcul (isoler une grandeur, saisie calculatrice, conversion d’unités, chiffres significatifs, tracer une courbe), jugés sur les questions (voir savoirFaireREA).
 //   • simulations_liees : les simulations du ou des chapitres de l'exercice (ids de lignes « simulation » de ce fichier, séparés par « | »). C'est l'association au niveau du chapitre.
 //   • description : une à deux phrases tirées de l'énoncé ; titre : unique parmi les exercices (le script échoue sinon).
 import { createServer } from 'vite'
@@ -238,18 +239,135 @@ const TACHES_FAMILLE = {
   '36:edp-masse': () => ['quantité d’électricité traversée', 'quantité d’électrons échangée', 'masse théorique de métal déposé'], '36:edp-rend': () => ['masse théorique de métal', 'rendement d’un dépôt', 'cause d’un rendement inférieur à 100 %'],
   '36:lcd-pixel': () => ['direction à la sortie du cristal', 'angle de l’analyseur pour une zone sombre', 'état d’une zone sans tension'], '36:lcd-seg': () => ['segments sous tension', 'segments de deux chiffres', 'segments sans tension'],
   '36:pol-ext': () => ['angle d’extinction d’un analyseur', 'rotation de l’analyseur', 'effet de deux filtres'], '36:pol-malus': () => ['angle entre polarisation et axe', 'intensité transmise (loi de Malus)'],
+  '36:dilution-guide-2gt': () => ['dilution'],   // F = Vf / Vp puis c = c₀ / F : aucun savoir-faire de calcul, mais il faut une étiquette de tâche
   '36:isn-calcul': () => ['intensité sonore et niveau', 'atténuation géométrique et par absorption', 'puissances de 10', 'isoler une grandeur'],
 }
-const TACHES_MOTS = [[/carbone asymétrique|C\*|chiral/i, 'carbone asymétrique'], [/priorité|CIP|numéro atomique|voisins/i, 'règles de priorité CIP'], [/configuration|\bR\b ou \bS\b|miroir/i, 'configuration R/S'], [/Cram|coin plein/i, 'représentation de Cram'], [/pont diviseur|diviseur de tension/i, 'pont diviseur'], [/temps de réponse|échelon/i, 'temps de réponse'], [/\bquantum|convertisseur|\bCAN\b|\bbits?\b|analogique-numérique/i, 'conversion analogique-numérique'],
+// CAN : seulement si l'exercice travaille vraiment le convertisseur (nombre N, nombre de bits, quantum ou résolution, plage de tension, lecture par un microcontrôleur).
+// Bornes de mots Unicode (flag u) : avec \b, « débit » contenait « bit » (é n'est pas une lettre pour \b) ; « convertisseur » seul désigne souvent un convertisseur d'énergie ;
+// « bits » seul relève aussi du codage d'une image ou d'un fichier : il ne compte qu'avec une numérisation ou un convertisseur.
+// Pour un « Réaliser », le texte examiné comprend l'énoncé tiré (introduction, questions, aides, corrigés), car son titre seul ne dit pas tout.
+// PAS_CAN : exercices où le CAN n'est qu'un élément du décor (la question porte sur autre chose ; vérifié à la main).
+const PAS_CAN = new Set(['37:probleme:echant',   // Enregistrer des vibrations : Shannon et place en mémoire (l'énoncé dit lui-même que le quantum n'est pas en cause)
+  '37:hypothese:pontdiv',                          // Pont diviseur de tension : hypothèses du pont (le CAN n'est que la charge branchée en sortie)
+  '37:hypothese:sig-hyp-moyennage'])               // Moyenner pour réduire le bruit : statistique d'une série (écart-type de la moyenne)
+const estCAN = t => /analogique[- ]numérique|(?<![\p{L}\p{N}])CAN(?![\p{L}\p{N}])|(?<![\p{L}])quantum|analogRead|microcontrôleur|entrée analogique|convert\p{L}* (cette |la )?tension en (un )?nombre/iu.test(t)
+  || (/(?<![\p{L}])bits?(?![\p{L}])/u.test(t) && /numéris|convertisseur/iu.test(t))
+  || (/convertisseur/iu.test(t) && /capteur/iu.test(t))
+const TACHES_MOTS = [[/carbone asymétrique|C\*|chiral/i, 'carbone asymétrique'], [/priorité|CIP|numéro atomique|voisins/i, 'règles de priorité CIP'], [/configuration|\bR\b ou \bS\b|miroir/i, 'configuration R/S'], [/Cram|coin plein/i, 'représentation de Cram'], [/pont diviseur|diviseur de tension/i, 'pont diviseur'], [/temps de réponse|échelon/i, 'temps de réponse'], [estCAN, 'conversion analogique-numérique'],
   [/arduino|digitalWrite|analogRead/i, 'instruction Arduino'], [/incertitude|écart-type|élargi/i, 'incertitudes'], [/rendement|(?<!tableau )bilan/i, 'bilan et rendement'],
   [/vitesse volumique/i, 'vitesse volumique'], [/demi-réaction/i, 'temps de demi-réaction'], [/ordre 1|constante k|constante de vitesse/i, 'loi d’ordre 1'],
   [/pente|coefficient directeur|ordonnée à l’origine/i, 'pente et ordonnée à l’origine'], [/tracer/i, 'tracer une courbe']]
-function tachesDe(e, titre, description) {
+function tachesDe(e, titre, description, texteCAN = '') {
   const m = e.cle.split(':'), cle = e.atelier === 34 || e.atelier === 35 ? e.atelier : e.atelier === 36 ? `36:${m[1]}` : `${e.atelier}:${m[1]}`
   const f = TACHES_FAMILLE[cle] || (cle.startsWith('36:conv-') ? () => ['conversion d’unités'] : undefined)   // conversions proposées une par une (« L·h⁻¹ en m³·s⁻¹ »)
   const base = f ? f(m[2] || m[1] || '') : []
-  const mots = TACHES_MOTS.filter(([re]) => re.test(`${titre} ${description}`)).map(([, t]) => t)
-  return [...new Set([...base, ...mots])]
+  const texte = `${titre} ${description}`, mots = TACHES_MOTS.filter(([re]) => (typeof re === 'function' ? re(`${texte} ${texteCAN}`) : re.test(texte))).map(([, t]) => t)
+  return [...new Set([...base, ...mots])].filter(x => x !== 'conversion analogique-numérique' || !PAS_CAN.has(e.cle))
+}
+
+// ── Savoir-faire de calcul des exercices « Réaliser » (colonne taches) et difficulté (colonne difficulte) ──────────────────────────
+// Jugés d'après ce que chaque question fait faire à l'élève (énoncé, aide, pièges diagnostiqués, corrigé), pas d'après le titre.
+// On tire un énoncé de chaque famille (tirage reproductible), puis :
+//   • « isoler une grandeur » : QCM de formule littérale (« avec des lettres seulement »), ou aide/piège qui fait isoler (« isolez », « donc X = frac(…) », « inversez ») ;
+//     une relation donnée déjà sous la forme utile (« λ = frac(v|f) ») ne compte pas ;
+//   • « saisie calculatrice » : puissance de 10, carré ou cube, racine, log, exp, 10ˣ, fonction trigonométrique, quotient dont le haut ou le bas est une somme
+//     ou une différence (parenthèses, priorités), ou aide qui parle de touche, de calculatrice ou de mode degré ;
+//   • « conversion d’unités » : aide, piège ou corrigé qui fait convertir (« en litres », « 1 mL = », « 3 600 », « + 273 »…) ; famille du groupe « Unités » ;
+//     une « énergie convertie », un pourcentage ou un « vous avez converti » (conversion inutile) ne comptent pas ;
+//   • « chiffres significatifs » : seulement si l'élève doit décider ou appliquer lui-même la règle (compter, arrondir) ; un nombre de chiffres imposé dans la question ne compte pas ;
+//   • « tracer une courbe » : question de tracé.
+// SF_CORRECTIONS : décisions relues à la main là où la règle se trompe (raison en commentaire). Une nouvelle famille est classée par la règle seule.
+// Difficulté (1 à 3) : « Niveau N » dans le titre → niveaux 1-2 : 1 ; niveau 3 : 2 ; niveaux 4-5 : 3. Sinon estimation : aucune conversion ni formule à isoler → 1 ;
+// une conversion ou une formule à isoler → 2 ; plusieurs conversions différentes dans des étapes enchaînées (3 questions ou plus), ou conversion + formule à isoler sur 3 questions ou plus → 3.
+const SF = { iso: 'isoler une grandeur', sai: 'saisie calculatrice', conv: 'conversion d’unités', cs: 'chiffres significatifs', trace: 'tracer une courbe' }
+const SF_LISTE = Object.values(SF)
+const RE_SF_SAISIE = new RegExp([String.raw`(?<=[\d)])[²³⁴](?![⁻⁺])`, String.raw`\^\(`, String.raw`√|root\(|\blog\b|\bln\b|\bexp\b|10\^|10ˣ|\bsin\b|\bcos\b|\btan\b|\be\^`,
+  String.raw`\d\s?×\s?10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]`, String.raw`\(([^()]*[\d,]\s?[+−]\s?[\d,][^()]*)\)/\(|/\(([^()]*[\d,]\s?[+−]\s?[\d,][^()]*)\)`,
+  String.raw`\([\d,]+\s?[+−]\s?[\d,]+\)\s?×|×\s?\([\d,]+\s?[+−]\s?[\d,]+\)`].join('|'))
+const RE_SF_TOUCHE = /touche|calculatrice|mode degr|tan⁻¹|arctan|sin⁻¹|cos⁻¹/
+const RE_SF_CONV = /(?<![Vv]ous avez )convert(?!ie)(?!issez-le sur)|(?<!sans |pas de )conversion(?! des pourcentages)|(?<!déjà en )unités SI|\b1 ?(mL|L|cm|mm|km|h|min|g|kg|t|kJ|kW|bar|m³|dm³|dm|µm|nm|ms|µs|GHz|MHz|kHz|mrad|mJ|mW|mg|µg|mmol|nC|µC|kPa|hPa|MPa|Wh|kWh|eV|Mo|ko|octet|kΩ|MΩ|mA|µA|mV|kV|µF|nF|pF) ?=|en (litres?|mètres? cubes?|mètres?|secondes?|kelvins?|kilogrammes?|pascals?|joules?|watts?)\b|10⁻³ ?(m|L|kg)\b|10⁻⁶ ?m/i
+// Unité convertie (pour compter les conversions différentes d'un exercice : « 1 cm² = … » et « 1 mA = … » font deux conversions)
+const RE_SF_UNITE = /\b1 ?(mL|L|cm[²³]?|mm[²³]?|km|h|min|g|kg|t|kJ|kW|bar|m[²³]|dm³|dm|µm|nm|ms|µs|GHz|MHz|kHz|mrad|mJ|mW|mg|µg|mmol|nC|µC|kPa|hPa|MPa|Wh|kWh|eV|Mo|ko|octet|kΩ|MΩ|mA|µA|mV|kV|µF|nF|pF) ?=|en (litres?|mètres? cubes?|mètres? carrés|m²|m³|mètres?|secondes?|kelvins?|kilogrammes?|pascals?|joules?|watts?|ampères?|radians?|décimètres?|nanomètres?|centimètres?|millimètres?)\b|(?<![\d,])3 ?600(?![\d,])|\+ ?273(?![\d,])/gi
+const RE_SF_CONV_NOMBRES = /(?<![\d,  ])3 ?600(?![\d,])|\+ ?273(?![\d,])|× ?1 ?000(?![\d,])|÷ ?1 ?000(?![\d,])|par 1 ?000(?![\d,])/   // facteurs de conversion : seulement dans l'aide ou les pièges (dans un corrigé, « × 1000 » peut être une masse volumique)
+const RE_SF_ISOLER = /isol|exprim(ez|er) [^.]{0,30}en fonction|formule littérale|réarrang|inversez|réciproque|(donc|d’où|donne) [A-Za-zΔλθσρηΦτγµ][\w′₀-₉²³,()·[\]⁺⁻]{0,12} ?= ?(\(|frac|[A-Za-zΔλθσρηΦτγµ√])/i
+const RE_SF_CS = /Arrondissez|Écrivez [^.]{0,40}(avec la règle|chiffres? significatifs?)|le moins précis|bien arrondie|(adapté|correct|cohérent|bon) nombre de chiffres significatifs|combien de chiffres significatifs/i
+const SF_CORRECTIONS = {
+  'oeil-loupe': { plus: ['iso', 'sai'] },            // 1/OA′ = 1/f′ + 1/OA puis « pensez à inverser » : isoler OA′ et saisir des inverses
+  'dop-prof': { plus: ['iso'] },                     // 2p = λm / 2, donc p = λm / 4
+  'extrac-partage': { plus: ['sai'] },               // 10^(pKa − pH) et frac(D·r|1 + D·r)
+  'pvr-dimension': { plus: ['conv'] },               // S en m² → cm² (× 10 000)
+  'hess-calcul': { plus: ['conv'] },                 // masse en kg → g, énergie en kJ → MJ
+  'ench-changement': { plus: ['iso'] },              // ΔH = m·L : on cherche m
+  'rmn-int': { moins: ['cs'] },                      // « arrondissez à l’entier » le nombre de H : ce ne sont pas des chiffres significatifs
+  'fonctions': { plus: ['sai'] },                    // touche tan⁻¹
+  'calculatrice': { plus: ['sai'] },
+  'cs': { plus: ['cs'] },
+  'trace-courbe': { plus: ['trace'] },
+}
+const DIFF_UNITES = { simple: 1, prefixes: 1, composees: 2, mixte: 3, 'cache-statique': 3, 'cache-thermique': 3 }
+const texteJSX = (n, p = 0) => {
+  if (n == null || typeof n === 'boolean' || p > 40) return ''
+  if (typeof n === 'string' || typeof n === 'number') return String(n)
+  if (Array.isArray(n)) return n.map(x => texteJSX(x, p + 1)).join('')
+  const pr = n.props
+  if (!pr) return ''
+  if (pr.haut !== undefined || pr.bas !== undefined) return `(${texteJSX(pr.haut, p + 1)})/(${texteJSX(pr.bas, p + 1)})`
+  if (typeof n.type === 'function') { try { return texteJSX(n.type(pr), p + 1) } catch { return '' } }
+  const ch = Array.isArray(pr.children) ? pr.children : [pr.children]
+  if (n.type === 'mfrac') return `(${texteJSX(ch[0], p + 1)})/(${texteJSX(ch[1], p + 1)})`
+  if (n.type === 'msqrt') return `√(${texteJSX(pr.children, p + 1)})`
+  if (n.type === 'msup') return `${texteJSX(ch[0], p + 1)}^(${texteJSX(ch[1], p + 1)})`
+  if (n.type === 'msub') return `${texteJSX(ch[0], p + 1)}_${texteJSX(ch[1], p + 1)}`
+  return texteJSX(pr.children, p + 1)
+}
+// Plusieurs énoncés sont tirés au hasard dans une même famille (valeurs, voire relation) : on en tire 5 et on garde, pour chaque savoir-faire, le nombre
+// médian de questions concernées (un savoir-faire n'est retenu que s'il est travaillé dans au moins 3 tirages sur 5).
+function savoirFaireREA(f) {
+  const tirages = Array.from({ length: 5 }, () => unTirageREA(f)), med = k => tirages.map(x => x.nb[k]).sort((a, b) => a - b)[2]
+  const nb = Object.fromEntries([...Object.keys(SF), 'convDistinctes'].map(k => [k, med(k)])), nNum = tirages[0].nNum
+  const corr = SF_CORRECTIONS[f.id] || {}
+  for (const k of corr.plus || []) nb[k] = Math.max(nb[k], 1)
+  for (const k of corr.moins || []) nb[k] = 0
+  const niv = f.titre.match(/Niveau (\d)/)
+  const difficulte = niv ? (+niv[1] <= 2 ? 1 : +niv[1] === 3 ? 2 : 3)
+    : DIFF_UNITES[f.id] ?? (f.groupe === 'Unités' || f.id.startsWith('conv-') ? 2
+      : !nb.conv && !nb.iso ? 1
+      : (nb.convDistinctes >= 2 && nNum >= 3) || (nb.conv && nb.iso && nNum >= 3) ? 3 : 2)
+  return { taches: Object.keys(SF).filter(k => nb[k]).map(k => SF[k]), difficulte, texte: tirages[0].texte }
+}
+function unTirageREA(f) {
+  const r = f.gen(), nb = { iso: 0, sai: 0, conv: 0, cs: 0, trace: 0 }, convs = new Set()
+  const t = x => texteJSX(x).replace(/\s+/g, ' ')
+  const qs = (r.questions || []).map(q => ({ type: q.type, q: t(q.q), aide: t(q.aide), expl: t(q.expl), options: (q.options || []).map(t).join(' | '),
+    pieges: (q.pieges || []).map(x => (x && typeof x === 'object' ? t(x.msg ?? x.texte ?? x.m ?? x[1] ?? '') : '')).join(' / ') }))
+  const contexte = t(r.intro)
+  for (const q of qs) {
+    if (q.type === 'qcm') {
+      if (RE_SF_CS.test(q.q) || /chiffres significatifs possède/.test(q.q)) nb.cs++
+      if ((q.options.match(/=/g) || []).length >= 2 && (/lettres seulement|expression|formule littérale|isol/i.test(q.q) || (/\)\/\(|\/|×|frac/.test(q.options) && /[A-Za-zΔλθρη\])]\s?=/.test(q.options)))) nb.iso++
+      continue
+    }
+    if (q.type === 'trace') nb.trace++
+    const mc = `${q.aide} ¦ ${q.pieges} ¦ ${q.expl}`.match(RE_SF_CONV) || `${q.aide} ¦ ${q.pieges}`.match(RE_SF_CONV_NOMBRES)
+    // Conversion visible seulement dans le corrigé : « (450×10⁻⁹ m) » alors que l'énoncé donnait « 450 nm »
+    const vue = [...q.expl.matchAll(/(\d[\d,]*) ?× ?10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+) ?(m|s|g|kg|Pa|J|W|Hz|L|A|V|mol)(?![\p{L}])/gu)]
+      .find(x => !contexte.includes(x[0]) && new RegExp(`(?<![\\d,])${x[1]} ?(n|µ|m|c|k|M|G|h|d)\\p{L}*`, 'u').test(`${contexte} ${q.q}`))
+    if (mc || vue) {
+      nb.conv++
+      // une clé par question : l'unité de « 1 X = … » si elle est écrite, sinon « en X », sinon l'unité vue dans le corrigé
+      const unites = [...`${q.aide} ¦ ${q.expl}`.matchAll(RE_SF_UNITE)]
+      const cle = unites.find(x => x[1])?.[1] ?? unites.find(x => x[2])?.[2] ?? unites[0]?.[0] ?? vue?.[3] ?? '?'
+      convs.add(cle.toLowerCase().replace(/s$/, ''))
+    }
+    // « Calculez pKa, sachant que pH = pKa + log(r) » : la relation est donnée pour une autre grandeur que celle demandée
+    const sq = q.q.match(/sachant que ([^=.]{1,25}?) ?=/), demandeSujet = sq && new RegExp(`(calcul\\p{L}*|quel\\p{L}*|déterminez|donnez) [^?.]{0,40}${sq[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'iu').test(q.q.slice(0, sq.index))
+    if (RE_SF_ISOLER.test(`${q.aide} ¦ ${q.pieges}`) || (sq && !demandeSujet)) nb.iso++
+    if (RE_SF_SAISIE.test(`${q.expl} ¦ ${q.q}`) || RE_SF_TOUCHE.test(q.aide)) nb.sai++
+    if (RE_SF_CS.test(q.q + q.aide)) nb.cs++
+  }
+  if (f.groupe === 'Unités' || f.id.startsWith('conv-')) nb.conv = Math.max(nb.conv, 1)
+  nb.convDistinctes = convs.size
+  return { nb, nNum: qs.filter(q => q.type === 'num').length, texte: [t(r.intro), ...qs.map(q => `${q.q} ${q.aide} ${q.expl}`)].join(' ') }
 }
 
 const SITE = 'https://paillasse-virtuelle.fr/'
@@ -280,7 +398,7 @@ try {
   const nettoie = s => String(s ?? '').replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+/u, '').trim()
   const noms = cs => cs.map(c => nettoie(c.label)).join(' | ')
   const niveaux = cs => [...new Set(cs.map(c => c.niveau))].join(' | ')
-  const probleme = []
+  const probleme = [], sansSF = []
 
   // Une ou deux phrases au plus, coupées proprement (fin de phrase, sinon fin de mot)
   const court = (t, n = 230) => {
@@ -318,6 +436,13 @@ try {
     try { const r = sit.construire(); info[`34:${sit.id}`] = { difficulte: sit.niveau, description: court(`${r.enonce} ${r.etapes[0].q}`) } }
     catch (err) { probleme.push(`${sit.id} : situation non construite (${err.message})`) }
   }
+  // Savoir-faire et difficulté des « Réaliser » : tirage à part (graine sauvegardée puis rendue) pour ne rien changer aux autres lignes du fichier
+  const graineAvant = graine; graine = 2026
+  for (const f of FAM_REA) {
+    try { Object.assign(info[`36:${f.id}`], savoirFaireREA(f)) }
+    catch (err) { probleme.push(`36:${f.id} : savoir-faire non calculés (${err.message})`) }
+  }
+  graine = graineAvant
 
   // Attribution des codes (les exercices déjà codés ne changent jamais)
   const codes = existsSync(FICHIER_CODES) ? JSON.parse(readFileSync(FICHIER_CODES, 'utf8')) : {}
@@ -347,7 +472,7 @@ try {
     lignes.push({ type: 'exercice', id: e.cle, lien: `${SITE}?sim=${e.atelier}&ex=${e.ex}`, code: codes[e.cle],
       niveau: transversal ? 'tous' : niveaux(cs), difficulte: e.niveau || inf.difficulte || '', chapitre: transversal ? 'tous chapitres' : noms(cs),
       competence: COMP[e.comp], theme: e.domaine, titre: e.titre, description: inf.description || '', simulations_liees: liees.join(' | '),
-      taches: (() => { const t = tachesDe(e, e.titre, inf.description || ''); if (!t.length) probleme.push(`${e.cle} : aucune étiquette de tâche`); t.forEach(x => { if (!TACHES_VOC.includes(x)) probleme.push(`${e.cle} : étiquette « ${x} » hors vocabulaire`) }); return t.join(' | ') })() })
+      taches: (() => { const t0 = tachesDe(e, e.titre, inf.description || '', inf.texte || ''), t = e.atelier === 36 && inf.taches ? [...t0.filter(x => !SF_LISTE.includes(x)), ...inf.taches] : t0; if (!t.length) probleme.push(`${e.cle} : aucune étiquette de tâche`); if (e.atelier === 36 && inf.taches && !inf.taches.length) sansSF.push(`${codes[e.cle]} ${e.titre}`); t.forEach(x => { if (!TACHES_VOC.includes(x)) probleme.push(`${e.cle} : étiquette « ${x} » hors vocabulaire`) }); return t.join(' | ') })() })
   }
 
   const COLS = ['type', 'id', 'lien', 'niveau', 'chapitre', 'competence', 'difficulte', 'theme', 'titre', 'description', 'simulations_liees', 'code', 'taches']
@@ -361,6 +486,7 @@ try {
   console.log(`${nbSim} simulations, ${lignes.length - nbSim} exercices.`)
   const sansDesc = lignes.filter(l => l.type === 'simulation' && !l.description).map(l => l.titre)
   if (sansDesc.length) console.log(`Sans description (${sansDesc.length}) : ${sansDesc.join(' ; ')}`)
+  if (sansSF.length) console.log(`« Réaliser » sans savoir-faire de calcul (${sansSF.length}) : ${sansSF.join(' ; ')}`)
   if (probleme.length) { console.error('PROBLÈME :\n' + probleme.join('\n')); process.exitCode = 1 }
   if (verifier) {
     if (!existsSync(SORTIE) || readFileSync(SORTIE, 'utf8') !== csv) { console.error('public/catalogue.csv est périmé : lancer « node scripts/catalogue.mjs ».'); process.exitCode = 1 }
