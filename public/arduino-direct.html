@@ -576,7 +576,7 @@ const nomCourt = i => nomCol(i).replace(/\s*\(\s*0\s*\/\s*1\s*\)\s*/, '');
 let lignesRecues = 0, silenceH = 0, alerteSilence = false, nbIllisibles = 0, dejaDefile = false;
 let titresMemo = '';            // noms des colonnes vus une fois : la carte ne les envoie que dans setup(), ils doivent survivre à « Tout effacer »
 let ignorerPremiere = false;    // après une connexion, la première ligne peut être coupée au début
-let recentes = [];
+let recentes = [], apresRedemarrage = false;
 let enPause = false, debutPause = 0, noterReprise = null;   // pause : les mesures reçues sont ignorées ; à la reprise, une note « Pause de X s »
 function formaterDuree(s) { s = Math.round(s); return s < 120 ? s + ' s' : Math.floor(s / 60) + ' min' + (s % 60 ? ' ' + (s % 60) + ' s' : ''); }
 function majBoutonPause() {
@@ -624,12 +624,14 @@ function ajouterLigne(brut) {
       const L = essaiCourant().lignes;
       if (L.length && r.v[0] < L[L.length - 1].v[0]) {
         if (L.length === 1) { L.pop(); t0 = performance.now(); }   // une seule ligne avant : c'était un reste, pas un essai
-        else { nouvelEssai = true; toast('La carte a redémarré : nouvel essai.'); }
+        else { nouvelEssai = true; apresRedemarrage = true; toast('La carte a redémarré : nouvel essai (les essais précédents restent dans la liste au-dessus du graphique).'); }
       }
     }
     if (nouvelEssai || !essais.length) {
       if (!essais.length || essaiCourant().lignes.length) essais.push({ lignes: [], ...(modeDemo ? { nom: 'Démonstration ' + (essais.length + 1) } : {}) });
       nouvelEssai = false; t0 = performance.now();
+      if (apresRedemarrage && essais.length > 1) essaiVu = 'dernier';   // l'axe suit l'essai en cours, pas l'ancien (ex. t jusqu'à 900 s)
+      apresRedemarrage = false;
     }
     const lg = { t: (performance.now() - t0) / 1000 * (modeDemo ? DEMO_ACCEL : 1), v: r.v };
     essaiCourant().lignes.push(lg);
@@ -646,7 +648,7 @@ function ajouterLigne(brut) {
     const e = essais.length ? essaiCourant() : null, maintenant = performance.now();
     while (e && recentes.length && e.lignes[e.lignes.length - 1] === recentes[recentes.length - 1].l && maintenant - recentes[recentes.length - 1].at < 800) { e.lignes.pop(); recentes.pop(); }
     if (e && !e.lignes.length) essais.pop();
-    nouvelEssai = true;
+    nouvelEssai = true; apresRedemarrage = true;
     const n = r.titres.join(';');
     if ($('titres').value.trim() === '' || $('titres').value === titresMemo) $('titres').value = n;
     titresMemo = n; majColonnes(); classe = 'texte';
