@@ -4227,5 +4227,13 @@
  "37:prevoir:role-pompe": "ANA1753",
  "77:plausible:conclure-debit-pompe": "VAL1029",
  "77:plausible:conclure-rendement-pompe": "VAL1030",
- "77:plausible:conclure-vitesse-conduite": "VAL1031"
+ "77:plausible:conclure-vitesse-conduite": "VAL1031",
+ "34:rgb-tor-sapp-lecture": "SAPP1023",
+ "37:prevoir:rgb-tor-ana-regle": "ANA1754",
+ "37:prevoir:rgb-tor-ana-chronogramme": "ANA1755",
+ "37:prevoir:rgb-tor-ana-sonde-lente": "ANA1756",
+ "37:prevoir:rgb-tor-ana-else": "ANA1757",
+ "77:plausible:rgb-tor-val-cahier": "VAL1032",
+ "77:plausible:rgb-tor-val-un-seuil": "VAL1033",
+ "77:plausible:rgb-tor-val-meme-temperature": "VAL1034"
 }

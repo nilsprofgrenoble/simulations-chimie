@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE, ARetenir, avecIndices, attrTest } from "../commun";
 import { useSuivi } from "../suivi";
 import { Pic } from "../Pictos";
-import { mel, champOk } from "./AtelierSituationsBanque";
+import { mel, champOk, diagChamp } from "./AtelierSituationsBanque";
 import { Visuel, EnonceLisible } from "./SchemasC1";
 import LegendeHorizontale from "./LegendeHorizontale";
 import { MontageEtape, LegendeMontageEtape } from "./MontageExo";
@@ -148,9 +148,17 @@ export function SituationCarte({ def }) {
                       <input aria-label={c.lib} inputMode="decimal" placeholder="?" value={(rep[e.id] || {})[c.id] ?? ''}
                         onChange={x => { const v = x.target.value; setRep(r => ({ ...r, [e.id]: { ...(r[e.id] || {}), [c.id]: v } })); setChk(k => ({ ...k, [e.id]: false })); }}
                         style={{ width: 90, fontSize: 14, padding: '4px 6px', borderRadius: 6, border: `1.5px solid ${KIT.bord}` }}/>
-                      <span style={{ fontSize: 14, color: KIT.txt2 }}>{T(c.u)}</span>
+                      {c.unites
+                        ? <select aria-label={`Unité : ${c.lib}`} data-unite={c.id} value={(rep[e.id] || {})[`${c.id}_u`] ?? ''}
+                          onChange={x => { const v = x.target.value; setRep(r => ({ ...r, [e.id]: { ...(r[e.id] || {}), [`${c.id}_u`]: v } })); setChk(k => ({ ...k, [e.id]: false })); }}
+                          style={{ fontSize: 14, padding: '4px 4px', borderRadius: 6, border: `1.5px solid ${KIT.bord}`, background: 'white' }}>
+                          <option value="">unité ?</option>
+                          {c.unites.map(([n]) => <option key={n} value={n}>{n}</option>)}
+                        </select>
+                        : <span style={{ fontSize: 14, color: KIT.txt2 }}>{T(c.u)}</span>}
                       {corrigee && <span style={{ fontWeight: 700, color: bonChamp ? VERT : ROUGE }}>{bonChamp ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
-                      {corrigee && !bonChamp && voir && <span style={{ fontSize: 13, color: '#075985' }}>→ {Number(c.vrai).toLocaleString('fr-FR', { maximumFractionDigits: c.u === '' ? 0 : 2 })} {c.u}</span>}
+                      {corrigee && !bonChamp && voir && <span style={{ fontSize: 13, color: '#075985' }}>→ {Number(c.vrai).toLocaleString('fr-FR', { maximumFractionDigits: c.u === '' ? 0 : 2 })} {c.unites ? c.unites[0][0] : c.u}</span>}
+                      {corrigee && !bonChamp && !voir && diagChamp(c, tous) && <div data-diag={c.id} style={{ flexBasis: '100%', fontSize: 13.5, color: '#991b1b', lineHeight: 1.45 }}>{T(diagChamp(c, tous))}</div>}
                     </div>);
                 })}
                 {corrigee && <Verdict ok={bon}>{bon ? 'Toutes les valeurs sont justes.' : 'Au moins une valeur est à revoir (relation utilisée, unité, arrondi).'}</Verdict>}
