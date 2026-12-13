@@ -3555,7 +3555,7 @@ export const ENONCES = [
           utiles: ['n1', 'n2', 'i1'],
           raisons: { as: 'Cet angle est mesuré avec la surface, pas avec la normale : la loi utilise l’angle d’incidence, mesuré par rapport à la normale.', lam: 'Les indices sont déjà donnés pour cette radiation : la longueur d’onde n’apparaît pas dans la loi n₁ sin i₁ = n₂ sin i₂.' },
           cherche: { bonne: 'L’angle de réfraction i₂ dans le second milieu (en °)', faux: ['L’angle de réflexion (en °)', 'La déviation i₁ − i₂ du rayon (en °)', 'La vitesse de la lumière dans le second milieu (en m·s⁻¹)'] },
-          manque: null, solution: { txt: 'sin i₂ = n₁ × sin frac(i₁|n₂) ; on en déduit i₂ avec la touche sin⁻¹ de la calculatrice (mode degrés)', val: p.i2, u: '°' } };
+          manque: null, solution: { txt: 'sin i₂ = frac(n₁ × sin i₁|n₂) ; on en déduit i₂ avec la touche sin⁻¹ de la calculatrice (mode degrés)', val: p.i2, u: '°' } };
       }
       tokens.i2 = tok(`${nb(p.i2, 1)}°`, 'Angle de réfraction', p.i2, '°');
       return { tokens, derivees: [],
