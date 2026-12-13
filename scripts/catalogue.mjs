@@ -304,6 +304,8 @@ const SF_CORRECTIONS = {
   'cs': { plus: ['cs'] },
   'trace-courbe': { plus: ['trace'] },
 }
+// Conversions proposées une par une (« conv-… ») : niveau 1 si une seule unité change (L en m³, h en s), niveau 2 si deux unités changent (L·min⁻¹ en m³·s⁻¹)
+const NB_UNITES_CONV = {}
 const DIFF_UNITES = { simple: 1, prefixes: 1, composees: 2, mixte: 3, 'cache-statique': 3, 'cache-thermique': 3 }
 const texteJSX = (n, p = 0) => {
   if (n == null || typeof n === 'boolean' || p > 40) return ''
@@ -330,7 +332,7 @@ function savoirFaireREA(f) {
   for (const k of corr.moins || []) nb[k] = 0
   const niv = f.titre.match(/Niveau (\d)/)
   const difficulte = niv ? (+niv[1] <= 2 ? 1 : +niv[1] === 3 ? 2 : 3)
-    : DIFF_UNITES[f.id] ?? (f.groupe === 'Unités' || f.id.startsWith('conv-') ? 2
+    : DIFF_UNITES[f.id] ?? (NB_UNITES_CONV[f.id] === 1 ? 1 : f.groupe === 'Unités' || f.id.startsWith('conv-') ? 2
       : !nb.conv && !nb.iso ? 1
       : (nb.convDistinctes >= 2 && nNum >= 3) || (nb.conv && nb.iso && nNum >= 3) ? 3 : 2)
   return { taches: Object.keys(SF).filter(k => nb[k]).map(k => SF[k]), difficulte, texte: tirages[0].texte }
@@ -387,7 +389,8 @@ try {
   const { SITUATIONS } = await vite.ssrLoadModule('/src/simulations/AtelierSituationsBanque.js')
   const { FAMILLES: FAM_ANA } = await vite.ssrLoadModule('/src/simulations/AtelierAnalyserBanque.js')
   const { FAMILLES: FAM_VAL } = await vite.ssrLoadModule('/src/simulations/AtelierValiderBanque.js')
-  const { FAMILLES: FAM_REA } = await vite.ssrLoadModule('/src/simulations/AtelierRealiserBanque.jsx')
+  const { FAMILLES: FAM_REA, CONVERSIONS_CHOISIES } = await vite.ssrLoadModule('/src/simulations/AtelierRealiserBanque.jsx')
+  for (const c of CONVERSIONS_CHOISIES) NB_UNITES_CONV[`conv-${c.id}`] = c.num.length + c.den.length
 
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8')
   const sims = [...app.matchAll(/\{\s*id:\s*(\d+),\s*label:\s*"([^"]+)"[\s\S]{0,160}?niveau:\s*"([A-Z0-9]+)"/g)]
