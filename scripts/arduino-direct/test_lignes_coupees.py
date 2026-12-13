@@ -67,6 +67,9 @@ with sync_playwright() as pw:
     verif('2 essais' in pg.inner_text('#compteur'), 'sans ligne de titres (t = 8, 10, 12 puis 0, 2, 4…) : 2 essais (%s)' % pg.inner_text('#compteur'))
     verif(ths(pg).count('t (s)') == 1 and axe(pg) == 't (s)', 'axe = t (s), pas de temps de réception (%s)' % ths(pg))
     pg.screenshot(path=f'{OUT}/L3_redemarrage.png', full_page=True)
+    L = ['t (s);T (°C)'] + [f'{900 + 2 * i};26.{i}' for i in range(4)] + ['#attendre 800'] + [f'{2 * i};27.{i}' for i in range(6)]
+    pg, err = ouvrir(L, attendre=3500)
+    verif(pg.evaluate("essaiVu") == 'dernier' and pg.evaluate("repere.gx.max") <= 20, 'après un redémarrage, le graphique suit le dernier essai (axe jusqu’à %s)' % pg.evaluate("repere.gx.max"))
     L = ['t (s);T (°C)', '372;26.0', '0;26.1', '2;26.2', '4;26.3', '6;26.4', '8;26.5']
     pg, err = ouvrir(L, attendre=3000)
     verif('2 essais' not in pg.inner_text('#compteur') and axe(pg) == 't (s)', 'une ligne aberrante seule (372 puis 0, 2, 4…) n’ouvre pas un essai à un point (%s)' % pg.inner_text('#compteur'))
