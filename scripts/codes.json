@@ -4249,5 +4249,7 @@
  "37:prevoir:aud-ana-lire-criteres": "ANA1765",
  "37:prevoir:aud-ana-condenseur": "ANA1766",
  "37:prevoir:aud-ana-echangeur-k": "ANA1767",
- "37:prevoir:aud-ana-pouvoir-separateur": "ANA1768"
+ "37:prevoir:aud-ana-pouvoir-separateur": "ANA1768",
+ "37:prevoir:aud-ana-titrage-indirect": "ANA1769",
+ "37:prevoir:aud-ana-polyacide-equivalence": "ANA1770"
 }
