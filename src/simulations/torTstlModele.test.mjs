@@ -10,14 +10,14 @@ const un = run({ type: 'un', c: 30 }), d1 = run({ type: 'deux', bas: 29, haut: 3
 const d2 = run({ type: 'deux', bas: 28, haut: 32 }), dnc = run({ type: 'deux', bas: 30, haut: 32 });
 const p80 = run({ type: 'deux', bas: 29, haut: 31 }, 80), p25 = run({ type: 'deux', bas: 29, haut: 31 }, 25);
 // un seuil : relais qui claque (plusieurs centaines de mises en marche par heure), température très proche du seuil
-ok(un.b.parHeure > 300, `un seuil : beaucoup de mises en marche (${un.b.parHeure})`);
+ok(un.b.parHeure > 100, `un seuil : beaucoup de mises en marche (${un.b.parHeure})`);
 ok(un.b.amplitude < 0.5, 'un seuil : oscillation très petite');
 // deux seuils : très peu de mises en marche, oscillation plus grande ; elle croît avec l'écart des seuils
 ok(d1.b.parHeure < 15 && d05.b.parHeure < 30, 'deux seuils : peu de mises en marche');
 ok(d05.b.amplitude < d1.b.amplitude && d1.b.amplitude < d2.b.amplitude, 'amplitude croissante avec l’écart');
 ok(d05.b.parHeure > d1.b.parHeure && d1.b.parHeure >= d2.b.parHeure, 'mises en marche décroissantes avec l’écart');
 // retard de la sonde : l'enceinte dépasse le seuil haut et passe sous le seuil bas
-ok(d1.b.Tmax > 31 && d1.b.Tmin < 29, 'dépassements dus au retard');
+ok(d1.b.Tmax > 31 && d1.b.Tmin < 29, 'dépassements dus à l’inertie de la lampe');
 // seuils centrés : moyenne ≈ consigne (± 0,3) ; seuils non centrés : moyenne décalée vers le haut
 ok(Math.abs(d1.b.Tmoy - 30) < 0.3, `seuils centrés : moyenne ${d1.b.Tmoy}`);
 ok(dnc.b.Tmoy > 30.8, `seuils 30 et 32 : moyenne ${dnc.b.Tmoy}`);
@@ -45,7 +45,7 @@ for (let i = 0; i < 300; i++) {
   ok(bon.ok, `la solution proposée est acceptée (${JSON.stringify(d)})`);
   cas.ok++;
 }
-const d = { c: 30, tol: 1, maxH: 12, P: 25, bas: NaN, haut: NaN };
+const d = { c: 30, tol: 1, maxH: 12, P: 40, bas: NaN, haut: NaN };
 ok(!M.diagDefi(d).ok && /deux seuils/.test(M.diagDefi(d).msg), 'seuils non écrits');
 ok(/supérieur/.test(M.diagDefi({ ...d, bas: 31, haut: 29 }).msg), 'seuils inversés');
 const trop = M.diagDefi({ ...d, bas: 29.9, haut: 30.1 }); ok(!trop.ok && /écartez/.test(trop.msg), 'seuils trop proches : trop de mises en marche');

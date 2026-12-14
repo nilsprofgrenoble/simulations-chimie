@@ -11,7 +11,9 @@ const halo = { stroke: '#ffffff', strokeWidth: 3.5, paintOrder: 'stroke' };
 const couleurAir = T => { const k = Math.max(0, Math.min(1, (T - 18) / 22)); const r = Math.round(224 + k * (254 - 224)), g = Math.round(242 + k * (215 - 242)), b = Math.round(254 + k * (170 - 254)); return `rgb(${r},${g},${b})`; };
 
 // ---------- enceinte chauffée par une lampe, relais, microcontrôleur ----------
-export function EnceinteScene({ T, m, y, P, aria }) {
+export function EnceinteScene({ T, m, y, P, aria, lampe, voyant }) {
+  // lampe : fraction de la puissance réellement cédée (0 à 1), inertielle ; sans elle, la lampe suit directement le relais
+  const chaud = lampe === undefined ? !!y : lampe > 0.12, lum = lampe === undefined ? 1 : Math.min(1, lampe);
   return (
     <svg viewBox="0 0 400 262" width="100%" role="img" aria-label={aria} style={{ display: 'block', maxWidth: 480, margin: '0 auto' }}>
       <defs>
@@ -27,10 +29,10 @@ export function EnceinteScene({ T, m, y, P, aria }) {
       {[48, 84, 120].map(x => <g key={x}><ellipse cx={x + 12} cy="124" rx="13" ry="6" fill="#fff" stroke="#94a3b8"/><ellipse cx={x + 12} cy="122" rx="9" ry="3" fill="#bbf7d0"/></g>)}
       {/* lampe chauffante au fond */}
       <rect x="95" y="203" width="20" height="14" rx="3" fill="#475569"/>
-      <circle cx="105" cy="194" r="15" fill={y ? 'url(#tt-lampe)' : '#e5e7eb'} stroke={y ? '#b45309' : '#64748b'} strokeWidth="1.8"/>
-      <path d="M 98 198 q 3 -10 7 0 t 7 0" fill="none" stroke={y ? '#b45309' : '#64748b'} strokeWidth="1.6"/>
-      {y === 1 && <circle className="tr-lueur" cx="105" cy="194" r="25" fill="#fde047" opacity="0.35"/>}
-      {y === 1 && [64, 86, 105, 126, 148].map((x, i) => <path key={x} className="tr-bulle" style={{ animationDelay: `${-i * 0.33}s` }} d={`M ${x} 176 q 5 -6 0 -12`} fill="none" stroke={ORANGE} strokeWidth="2.2" strokeLinecap="round" opacity="0.8"/>)}
+      <circle cx="105" cy="194" r="15" fill={chaud ? 'url(#tt-lampe)' : '#e5e7eb'} stroke={chaud ? '#b45309' : '#64748b'} strokeWidth="1.8" opacity={chaud ? 0.55 + 0.45 * lum : 1}/>
+      <path d="M 98 198 q 3 -10 7 0 t 7 0" fill="none" stroke={chaud ? '#b45309' : '#64748b'} strokeWidth="1.6"/>
+      {chaud && <circle className="tr-lueur" cx="105" cy="194" r="25" fill="#fde047" opacity={0.12 + 0.28 * lum}/>}
+      {chaud && [64, 86, 105, 126, 148].map((x, i) => <path key={x} className="tr-bulle" style={{ animationDelay: `${-i * 0.33}s` }} d={`M ${x} 176 q 5 -6 0 -12`} fill="none" stroke={ORANGE} strokeWidth="2.2" strokeLinecap="round" opacity="0.8"/>)}
       {/* sonde (thermistance) */}
       <circle cx="152" cy="86" r="6" fill="#475569" stroke="#0f172a"/>
       <path d="M 152 80 V 62 Q 152 52 164 52 H 196 Q 210 52 210 44" fill="none" stroke="#111827" strokeWidth="2.2"/>
@@ -41,6 +43,9 @@ export function EnceinteScene({ T, m, y, P, aria }) {
       <rect x="220" y="42" width="94" height="28" rx="4" fill="#1f2937"/>
       <text x="267" y="62" textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="ui-monospace, monospace" fill="#bef264">{`${nb(m, 1)} °C`}</text>
       <text x="267" y="90" textAnchor="middle" fontSize="12.5" fontWeight="700" fill="#dcfce7">microcontrôleur</text>
+      {voyant !== undefined && <g><circle cx="360" cy="58" r="14" fill={voyant ? '#ef4444' : '#e5e7eb'} stroke={voyant ? '#991b1b' : '#64748b'} strokeWidth="2"/>
+        {voyant && <circle className="tr-lueur" cx="360" cy="58" r="22" fill="#ef4444" opacity="0.28"/>}
+        <text x="360" y="90" textAnchor="middle" fontSize="12.5" fontWeight="800" fill={voyant ? ROUGE : GRIS} {...halo}>{voyant ? 'allumé' : 'voyant'}</text></g>}
       {/* relais */}
       <path d="M 267 100 V 132" stroke="#111827" strokeWidth="2.2"/>
       <g filter="url(#tt-ombre)"><rect x="222" y="132" width="90" height="64" rx="8" fill="#e0f2fe" stroke="#0369a1" strokeWidth="1.6"/></g>
