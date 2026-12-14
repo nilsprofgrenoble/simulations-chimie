@@ -104,4 +104,51 @@ export const AUD_ANA = [
       F('le maximum atteint par la courbe, car c’est la valeur la plus visible sur le relevé', 'Le maximum sert seulement à mesurer le dépassement. Les deux autres critères partent de la valeur stabilisée.'),
       F('la consigne, car c’est elle que le régulateur cherche à atteindre dans tous les cas', 'En régulation proportionnelle la mesure ne rejoint pas la consigne : l’écart statique est justement l’écart qui subsiste.'),
     ] } },
+  // TSTL · Thermique : « Évaluer la puissance thermique échangée entre deux fluides avec ou sans changement d’état (vaporisation ou condensation). »
+  // Erreur visée : appliquer q·c·Δθ à une vapeur qui se condense à température constante (puissance trouvée nulle, ou calculée avec un écart de température inventé).
+  { id: 'aud-ana-condenseur', domaine: 'Transferts thermiques', titre: 'Un condenseur : puissance cédée par la vapeur',
+    ...presenter({
+      contexte: NB('Dans un échangeur, de la vapeur d’eau à 100 °C entre à la pression atmosphérique et ressort entièrement liquide, toujours à 100 °C. Les pertes sont négligées.'),
+      liste: [
+        ['Débit massique de vapeur', NB('0,020 kg·s⁻¹')],
+        ['Énergie libérée par la condensation', NB('2 257 kJ par kg de vapeur condensée')],
+        ['Capacité thermique massique de l’eau liquide', NB('4,18 kJ·kg⁻¹·K⁻¹')],
+      ],
+      question: 'Quelle est la puissance thermique cédée par la vapeur ?',
+    }),
+    q: 'Quelle est la puissance thermique cédée par la vapeur ?',
+    options: [
+      V('environ 45 kW', 'Chaque kilogramme condensé libère 2 257 kJ : 0,020 kg·s⁻¹ × 2 257 kJ·kg⁻¹ ≈ 45 kJ·s⁻¹, soit 45 kW.'),
+      F('0 W, car la température de l’eau ne change pas', 'La température ne change pas, mais l’énergie libérée par le changement d’état est importante. Le produit q·c·Δθ ne s’applique qu’en l’absence de changement d’état.'),
+      F('environ 8,4 kW', 'Ce résultat correspond à un échauffement de 100 K avec c = 4,18 kJ·kg⁻¹·K⁻¹ : l’eau ne se refroidit pas ici, elle se condense à 100 °C.'),
+      F('environ 450 kW', 'Un facteur 10 est perdu dans le calcul : 0,020 × 2 257 donne 45, pas 450.'),
+    ],
+    justification: { q: 'Quelle relation faut-il appliquer ?', options: [
+      V('P = q_m × énergie de condensation par kg', 'Pendant le changement d’état, la température reste constante : c’est l’énergie du changement d’état par kg qui donne la puissance cédée.'),
+      F('P = q_m × c × Δθ, comme toujours', 'Cette relation suppose une variation de température et aucun changement d’état. Ici Δθ = 0 : elle donnerait zéro.'),
+      F('P = q_m × c × 100, car l’eau part de 100 °C et cède sa chaleur à l’extérieur', 'La valeur 100 °C est une température, pas un écart de température : l’eau reste à 100 °C avant et après.'),
+    ] } },
+
+  // TSTL · Thermique : « Exploiter la relation entre la puissance thermique et l’écart de température moyen [...] ; estimer un coefficient global d’échange. »
+  // Erreur visée : croire que la puissance échangée est fixée par les débits seuls et ne dépend pas de K.
+  { id: 'aud-ana-echangeur-k', domaine: 'Transferts thermiques', titre: 'Un échangeur qui s’entartre : que devient la puissance ?',
+    ...presenter({
+      contexte: NB('Un échangeur transfère de la chaleur entre deux fluides avec la relation P = K × S × ΔT_ml (K : coefficient global d’échange ; S : surface ; ΔT_ml : écart de température moyen entre les deux fluides). Au fil des mois, du tartre se dépose sur les parois : K diminue de moitié.'),
+      liste: [
+        ['Hypothèse', 'S et ΔT_ml restent inchangés'],
+      ],
+      question: 'Que devient la puissance échangée ?',
+    }),
+    q: 'Que devient la puissance échangée ?',
+    options: [
+      V('elle est divisée par 2, comme K', 'P est proportionnelle à K quand S et ΔT_ml ne changent pas : K divisé par 2, donc P divisée par 2.'),
+      F('elle ne change pas, car les débits restent les mêmes', 'Les débits fixent ce que les fluides peuvent échanger, mais la puissance réellement transférée dépend de K, S et ΔT_ml.'),
+      F('elle est multipliée par 2', 'Un dépôt de tartre gêne le transfert : K baisse, et P baisse avec lui.'),
+      F('elle est divisée par 4', 'P est proportionnelle à K, pas à K². Diviser K par 2 divise P par 2.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('P est proportionnelle à K quand S et ΔT_ml ne changent pas', 'Dans P = K × S × ΔT_ml, K est un facteur simple : le diviser par 2 divise P par 2.'),
+      F('le dépôt de tartre ne change que la température des fluides, pas la puissance', 'Le tartre agit sur le transfert lui-même, donc sur K, et par conséquent sur la puissance échangée.'),
+      F('P est inversement proportionnelle à K : plus K est petit, plus P est grand', 'Dans la relation P = K × S × ΔT_ml, K multiplie : plus il est petit, plus P est petite.'),
+    ] } },
 ];
