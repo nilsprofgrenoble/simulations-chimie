@@ -331,4 +331,84 @@ export const AUD_ANA = [
       F('un groupe C=O est lié à un atome d’oxygène', 'Ce critère est aussi vrai pour un ester : il ne suffit pas, il faut regarder ce qui est lié à cet oxygène.'),
       F('la formule contient plusieurs atomes d’oxygène', 'Le nombre d’atomes d’oxygène ne suffit pas : le critère est la liaison de l’oxygène à deux groupes C=O.'),
     ] } },
+
+  // TSTL · PCM, radioactivité : « Écrire l’équation d’une réaction nucléaire en utilisant les lois de conservation de la charge électrique et du nombre de nucléons. » (émission β⁺)
+  // Erreur visée : traiter une émission β⁺ comme une émission β⁻ (le numéro atomique augmente au lieu de diminuer).
+  { id: 'aud-ana-beta-plus', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Le carbone 11, émetteur β⁺ : quel noyau fils ?',
+    ...presenter({
+      contexte: 'Le carbone 11, de symbole ¹¹₆C, est un émetteur β⁺ utilisé en imagerie médicale. Lors de la désintégration, le noyau émet un positron, particule de charge +e et de nombre de nucléons 0. Numéros atomiques utiles : B (Z = 5), C (Z = 6), N (Z = 7).',
+      question: 'Quel est le noyau fils ?',
+    }),
+    q: 'Quel est le noyau fils ?',
+    options: [
+      V('le bore 11, ¹¹₅B', 'Le nombre de nucléons se conserve (11) et la charge se conserve : 6 = Z + 1, donc Z = 5. Le noyau fils est le bore 11.'),
+      F('l’azote 11, ¹¹₇N', 'C’est le noyau fils d’une émission β⁻ (un électron est émis, Z augmente de 1). Ici un positron est émis : Z diminue de 1.'),
+      F('le carbone 10, ¹⁰₆C', 'Le nombre de nucléons se conserve : il reste égal à 11 dans le noyau fils, car le positron n’a aucun nucléon.'),
+      F('le bore 10, ¹⁰₅B', 'Le numéro atomique 5 est bon, mais le nombre de nucléons doit rester égal à 11.'),
+    ],
+    justification: { q: 'Quelle règle permet de conclure ?', options: [
+      V('conservation de la charge et du nombre de nucléons : Z diminue de 1', 'La charge du noyau père (6) se répartit entre le noyau fils (Z) et le positron (+1) : Z = 6 − 1 = 5.'),
+      F('le positron emporte un nucléon, donc A diminue de 1', 'Un positron est une particule sans nucléon : le nombre de nucléons du noyau fils ne change pas.'),
+      F('une émission β⁺ augmente toujours Z de 1, comme une émission β⁻', 'Dans une émission β⁻, Z augmente de 1 ; dans une émission β⁺, il diminue de 1 : le signe de la charge émise change tout.'),
+    ] } },
+
+  // TSTL · PCM, radioactivité : même capacité (émission α).
+  // Erreur visée : oublier que l’émission α retire 4 nucléons et 2 charges (confusion avec la perte d’un seul proton ou d’un seul nucléon).
+  { id: 'aud-ana-alpha', domaine: 'Radioactivité : désintégrations, loi de décroissance et activité', titre: 'Le radium 226, émetteur α : quel noyau fils ?',
+    ...presenter({
+      contexte: 'Le radium 226, ²²⁶₈₈Ra, est un émetteur α. Une particule α est un noyau d’hélium, ⁴₂He. Numéros atomiques utiles : Ra (Z = 88), Rn (Z = 86), Fr (Z = 87), Th (Z = 90).',
+      question: 'Quel est le noyau fils ?',
+    }),
+    q: 'Quel est le noyau fils ?',
+    options: [
+      V('le radon 222, ²²²₈₆Rn', 'La particule α emporte 4 nucléons et 2 charges : A = 226 − 4 = 222 et Z = 88 − 2 = 86.'),
+      F('le francium 222, ²²²₈₇Fr', 'Le nombre de nucléons est bon (222), mais l’émission α retire 2 charges : Z = 86, pas 87.'),
+      F('le radon 224, ²²⁴₈₆Rn', 'La particule α emporte 4 nucléons : A = 222, et non 224.'),
+      F('le thorium 230, ²³⁰₉₀Th', 'Les nombres augmentent ici au lieu de diminuer : le noyau fils a moins de nucléons et moins de charge que le noyau père.'),
+    ],
+    justification: { q: 'Comment procède-t-on ?', options: [
+      V('on retranche 4 à A et 2 à Z', 'La conservation du nombre de nucléons et de la charge impose de soustraire ceux de la particule α, ⁴₂He.'),
+      F('on retranche 2 à A et 4 à Z', 'C’est l’inverse : la particule α a 4 nucléons (A) et 2 charges (Z).'),
+      F('on retranche 4 à A seulement, car Z ne change pas', 'La particule α a aussi une charge : le numéro atomique diminue de 2.'),
+    ] } },
+
+  // TSTL · PCM, énergie mécanique : « Exploiter des documents pour estimer l’énergie stockée dans un réservoir d’énergie mécanique ou la puissance moyenne disponible. » (retenue d’eau)
+  // Erreur visée : raisonner par addition au lieu de produit (volume doublé et hauteur divisée par deux : on croit que l’énergie « se compense » à moitié ou double).
+  { id: 'aud-ana-retenue', domaine: 'Énergie et puissance disponibles dans un réservoir mécanique', titre: 'Deux retenues d’eau : laquelle stocke le plus d’énergie ?',
+    ...presenter({
+      contexte: 'Un document indique que l’énergie potentielle stockée dans une retenue d’eau vaut E = ρ·V·g·h, avec ρ la masse volumique de l’eau, V le volume d’eau, g l’intensité de la pesanteur et h la hauteur de chute de l’eau jusqu’aux turbines. Une retenue A contient un volume V à une hauteur h. Une retenue B contient un volume 2V, mais à une hauteur de chute égale à h/2.',
+      question: 'Comment se compare l’énergie stockée dans la retenue B à celle de la retenue A ?',
+    }),
+    q: 'Comment se compare l’énergie stockée dans la retenue B à celle de la retenue A ?',
+    options: [
+      V('elle est égale', 'Le produit V·h est le même : 2V × h/2 = V·h. Les deux retenues stockent la même énergie.'),
+      F('elle est deux fois plus grande, car le volume double', 'Le volume double, mais la hauteur de chute est divisée par 2 : les deux effets se compensent dans le produit V·h.'),
+      F('elle est deux fois plus petite, car la hauteur est divisée par 2', 'La hauteur est divisée par 2, mais le volume double : il faut tenir compte des deux grandeurs, qui interviennent en produit.'),
+      F('elle est quatre fois plus grande, car 2 × 2 = 4', 'La hauteur diminue : le facteur sur h est 1/2 et non 2, donc le produit vaut 2 × 1/2 = 1.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('E est proportionnelle au produit V × h, et 2 × 1/2 = 1', 'Quand deux grandeurs interviennent en produit, leurs facteurs de variation se multiplient : ici 2 × 1/2 = 1.'),
+      F('E est proportionnelle à la somme de V et de h', 'La formule du document contient un produit ρ·V·g·h, pas une somme.'),
+      F('E ne dépend que du volume d’eau, la hauteur étant secondaire', 'La hauteur de chute figure dans la formule : sans hauteur, l’eau ne stocke aucune énergie potentielle utile.'),
+    ] } },
+
+  // TSTL · PCM, énergie mécanique : même capacité (puissance moyenne disponible dans un écoulement d’air).
+  // Erreur visée : croire que la puissance du vent est proportionnelle à sa vitesse (au lieu de v³).
+  { id: 'aud-ana-eolienne', domaine: 'Énergie et puissance disponibles dans un réservoir mécanique', titre: 'Une éolienne et un vent deux fois plus rapide',
+    ...presenter({
+      contexte: 'Un document indique que la puissance moyenne disponible dans le vent qui traverse le rotor d’une éolienne est P = ½·ρ·S·v³, avec ρ la masse volumique de l’air, S la surface balayée par les pales et v la vitesse du vent. Une éolienne passe d’un vent de vitesse v à un vent de vitesse 2v, la surface balayée restant la même.',
+      question: 'Par quel facteur la puissance disponible est-elle multipliée ?',
+    }),
+    q: 'Par quel facteur la puissance disponible est-elle multipliée ?',
+    options: [
+      V('par 8', 'P est proportionnelle à v³ : en doublant v, on multiplie P par 2³ = 8.'),
+      F('par 2, comme la vitesse', 'La puissance n’est pas proportionnelle à v : elle l’est à v³, d’après la formule du document.'),
+      F('par 4, comme le carré de la vitesse', 'C’est le facteur d’une grandeur proportionnelle à v² (comme l’énergie cinétique d’un corps) ; ici P est proportionnelle à v³.'),
+      F('par 6, car 2 + 2 + 2 = 6', 'Un exposant 3 signifie trois facteurs multipliés, 2 × 2 × 2, et non trois termes additionnés.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('v est élevée au cube : 2 × 2 × 2 = 8', 'Dans un cube, la vitesse intervient trois fois en facteur : le facteur de multiplication du vent est lui aussi élevé au cube.'),
+      F('la puissance suit la vitesse : doubler v double P', 'Cela supposerait une proportionnalité directe, que la formule du document ne donne pas.'),
+      F('l’exposant 3 compte pour trois fois l’énergie cinétique d’une particule d’air', 'L’exposant vient de l’énergie cinétique (en v²) multipliée par le débit d’air (en v) : ce n’est pas un simple facteur 3.'),
+    ] } },
 ];

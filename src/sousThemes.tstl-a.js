@@ -205,7 +205,7 @@ export default {
   ],
   'tstl-pcm-radioactivite': [
     { id: 'rad-types', nom: 'Types de radioactivité et équations de désintégration', capacite: 'Définir les radioactivités α, β⁻, β⁺ et l’émission γ, et écrire l’équation d’une réaction nucléaire avec les lois de conservation du nombre de nucléons et de la charge.',
-      refs: ['37:prevoir:rpm-ana-type'] },
+      refs: ['37:prevoir:rpm-ana-type', '37:prevoir:aud-ana-beta-plus', '37:prevoir:aud-ana-alpha'] },
     { id: 'rad-loi', nom: 'Loi de décroissance, constante λ et demi-vie', capacite: 'Interpréter dN = −λ N dt, exploiter la loi de décroissance, définir la demi-vie et relier λ à t½.',
       refs: ['36:rad-lambda', '36:rad-decroissance', '37:prevoir:rpm-ana-lambda', '37:prevoir:rpm-ana-fraction', '77:plausible:rpm-val-lambda', ] },
     { id: 'rad-activite', nom: 'Activité et comptage', capacite: 'Définir l’activité et le becquerel, calculer A = λ N et exploiter les données d’un appareil de comptage.',
@@ -253,7 +253,7 @@ export default {
     { id: 'graphique-xt', nom: 'Lire une vitesse sur un graphique x(t)', capacite: 'Exploiter un graphique de la position en fonction du temps : vitesse moyenne (pente de la corde) et vitesse à un instant (pente de la tangente), signe de la vitesse.',
       refs: ['34:pxt-sapp-droite', '34:pxt-sapp-tangente', '37:prevoir:pxt-ana-corde', '37:prevoir:pxt-ana-plat', '77:plausible:pxt-val-pente', '77:plausible:pxt-val-signe'] },
     { id: 'gravitation-poids', nom: 'Gravitation et poids', capacite: 'Exploiter l’expression de la force d’interaction gravitationnelle entre deux corps, et celle du poids P = m g ; distinguer masse et poids.',
-      refs: ['34:grv-sapp-force', '34:grv-sapp-poids', '37:prevoir:grv-ana-reciproque', '37:prevoir:grv-ana-distance', '37:prevoir:grv-ana-masse', '37:prevoir:grv-ana-altitude', '77:plausible:grv-val-force', '77:plausible:grv-val-poids'] },
+      refs: ['37:prevoir:grv-ana-reciproque', '37:prevoir:grv-ana-distance', '37:prevoir:grv-ana-masse', '37:prevoir:grv-ana-altitude', '77:plausible:grv-val-force', '77:plausible:grv-val-poids'] },
     { id: 'champ-force-elec', nom: 'Champ et force électrostatiques entre deux armatures', capacite: 'Caractériser le champ entre deux armatures planes (sens, E = U ÷ d) et exploiter la relation F = q E (valeur, sens selon le signe de la charge).',
       refs: ['34:chel-sapp-champ', '37:prevoir:chel-ana-polarite', '37:prevoir:chel-ana-distance', '37:prevoir:chel-ana-signe', '37:prevoir:chel-ana-position', '77:plausible:chel-val-champ', '77:plausible:chel-val-force'] },
     { id: 'newton-rect', nom: 'Bilan des forces et lois de Newton sur un mouvement rectiligne', capacite: 'Faire le bilan des forces sur un système, calculer leur somme, appliquer ΣF = m a, le principe d’inertie et les actions réciproques sur un mouvement rectiligne.',
@@ -329,7 +329,7 @@ export default {
     { id: 'stabilite-produit-majoritaire', nom: 'Stabilité des intermédiaires et produit majoritaire', capacite: 'Comparer la stabilité de carbocations et de carbanions pour interpréter le produit majoritaire d’un mécanisme fourni.',
       refs: ['37:prevoir:sta-ana-cations', '37:prevoir:sta-ana-attracteur', '37:prevoir:sta-ana-majoritaire', '77:plausible:sta-val-tertiaire', '34:sta-sapp-classe', ] },
     { id: 'fds', nom: 'Chercher et exploiter une fiche de données de sécurité', capacite: 'Chercher et exploiter une FDS et repérer les données relatives à la toxicité des espèces chimiques.',
-      refs: ['37:prevoir:fds-ana-rubrique', '37:prevoir:fds-ana-dl50', '37:prevoir:fds-ana-vlep', '37:prevoir:fds-ana-masse', '37:prevoir:fds-ana-eliminer', '77:plausible:fds-val-dl50', '77:plausible:fds-val-vlep', '77:plausible:fds-val-evier', '34:fds-sapp-vlep', '34:fds-sapp-dose', '36:fds-vlep', '36:fds-dose'] },
+      refs: ['37:prevoir:fds-ana-rubrique', '37:prevoir:fds-ana-vlep', '37:prevoir:fds-ana-masse', '77:plausible:fds-val-dl50', '77:plausible:fds-val-vlep', '77:plausible:fds-val-evier', '34:fds-sapp-vlep', '36:fds-vlep', '36:fds-dose'] },
   ],
   'tstl-mesure': [
     { id: 'type-A', nom: 'Série de mesures : incertitude-type de type A', capacite: 'Évaluer l’incertitude-type de type A d’une série de mesures répétées et prévoir l’effet du nombre de mesures et de la dispersion.',
@@ -406,6 +406,8 @@ export default {
       refs: ['34:chh-sapp-vitesse', '34:chh-sapp-frott', '37:prevoir:chh-ana-masse', '37:prevoir:chh-ana-hauteur', '37:prevoir:chh-ana-trajet', '37:prevoir:chh-ana-frott', '77:plausible:chh-val-masse', '77:plausible:chh-val-frott'] },
     { id: 'flipper', nom: 'Flipper : vitesse d’éjection minimale', capacite: 'Exploiter la conservation de l’énergie mécanique pour déterminer la hauteur atteinte et la vitesse minimale pour atteindre le haut d’une rampe ; utiliser la variation de l’énergie mécanique pour tenir compte du travail d’une force de frottement constante.',
       refs: ['34:flp-sapp-hauteur', '34:flp-sapp-vmin', '37:prevoir:flp-ana-angle', '37:prevoir:flp-ana-frott', '77:plausible:flp-val-hauteur', '77:plausible:flp-val-vmin'] },
+    { id: 'reservoir', nom: 'Énergie et puissance disponibles dans un réservoir mécanique', capacite: 'Exploiter des documents pour estimer l’énergie stockée dans un réservoir d’énergie mécanique ou la puissance moyenne disponible.',
+      refs: ['37:prevoir:aud-ana-retenue', '37:prevoir:aud-ana-eolienne'] },
   ],
   'stl1-securite': [
     { id: 'etq-lire', nom: 'Lire les pictogrammes, les mentions de danger (H) et les conseils de prudence (P)', capacite: 'Analyser et respecter les consignes de sécurité données à l’aide des pictogrammes de sécurité et des phrases H et P.',
