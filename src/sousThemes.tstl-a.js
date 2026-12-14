@@ -338,6 +338,10 @@ export default {
       refs: ['34:compatS', '37:hypothese:compatibilite-hyp', '77:compat:volume-pipette', '77:compat:etalonnage-ph', '77:compat:deux-series', '77:compat:vitesse-son-salle', '77:compat:mes-etalonnage-sonde'] },
     { id: 'erreurs-systematiques', nom: 'Erreur systématique, étalonnage et dérive', capacite: 'Distinguer erreur systématique et dispersion, et reconnaître l’effet d’un mauvais réglage ou d’une dérive.',
       refs: ['37:prevoir:decalage-constant', '37:prevoir:mes-prevoir-biais-repetitions', '77:plausible:mes-derive-balance'] },
+    { id: 'justesse-fidelite', nom: 'Comparer deux protocoles : justesse et fidélité', capacite: 'Exploiter la dispersion de séries de mesures indépendantes pour comparer plusieurs protocoles de mesure d’une grandeur physique en termes de justesse et de fidélité.',
+      refs: ['37:prevoir:aud-ana-justesse-fidelite'] },
+    { id: 'materiel', nom: 'Choisir le matériel adapté à la précision attendue', capacite: 'Identifier le matériel adapté à la précision attendue.',
+      refs: ['37:prevoir:aud-ana-materiel-precision'] },
   ],
   'tstl-pcm-energie-electrique': [
     { id: 'puissance', nom: 'Puissance électrique fournie et loi d’Ohm', capacite: 'Calculer la puissance électrique fournie par un générateur (P = U × I), appliquer la loi d’Ohm et en déduire une énergie.',

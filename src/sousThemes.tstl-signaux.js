@@ -3,7 +3,7 @@
 export default {
   'tstl-signaux': [
     { id: 'capteur', nom: 'Les caractéristiques d’un capteur', capacite: 'Exploiter la caractéristique d’un capteur (sensibilité, courbe d’étalonnage) et choisir un modèle adapté.',
-      refs: ['37:relation:sig-rel-sensibilite', '35:photoresistance', '35:ctn', '77:decision:modele-ctn', '77:decision:modele-photoresistance'] },
+      refs: ['37:relation:sig-rel-sensibilite', '35:photoresistance', '35:ctn', '77:decision:modele-ctn', '77:decision:modele-photoresistance', '37:prevoir:aud-ana-choisir-capteur'] },
     { id: 'reponse', nom: 'Le temps de réponse d’un capteur', capacite: 'Exploiter le temps de réponse d’un capteur et juger s’il respecte un cahier des charges.',
       refs: ['36:temps-reponse', '35:capteur', '34:reponse-tunnel-entree', '34:reponse-fumee', '34:reponse-regulation', '37:prevoir:sig-prev-rampe-retard',
         '77:decision:conforme-phares', '77:decision:conforme-fumee', '77:decision:conforme-marge', '77:decision:conforme-strict'] },
