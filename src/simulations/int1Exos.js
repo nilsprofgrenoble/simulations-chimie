@@ -50,7 +50,7 @@ export const INT1_VAL = [
     enonce: 'Sur une étiquette d’exercice, on lit : « ce sac de farine a un poids de 5 kg ».',
     reperes: [['Poids', 'une force, en newtons'], ['g', '9,8 N/kg']],
     estimation: { q: 'Quel est le poids d’un objet de masse 5 kg ?', aide: 'P = m × g.', conclusion: 'P ≈ 5 × 9,8 ≈ 49 N : 5 kg est sa masse.', options: [
-      V('environ 49 N', '5 × 9,8.'),
+      V('environ 49 N', 'P = m × g = 5 × 9,8 ≈ 49 N : le poids se mesure en newtons.'),
       F('environ 5 N', 'On a oublié de multiplier par g.'),
       F('exactement 5 kg', 'C’est une masse, pas une force.'),
     ] },

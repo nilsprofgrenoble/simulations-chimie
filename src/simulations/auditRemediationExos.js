@@ -411,4 +411,24 @@ export const AUD_ANA = [
       F('la puissance suit la vitesse : doubler v double P', 'Cela supposerait une proportionnalité directe, que la formule du document ne donne pas.'),
       F('l’exposant 3 compte pour trois fois l’énergie cinétique d’une particule d’air', 'L’exposant vient de l’énergie cinétique (en v²) multipliée par le débit d’air (en v) : ce n’est pas un simple facteur 3.'),
     ] } },
+
+  // TG · Composition, transferts de H⁺ : « Identifier le caractère amphotère d’une espèce chimique. »
+  // Erreur visée : croire qu’une espèce est soit un acide, soit une base, alors que l’ion hydrogénocarbonate figure dans deux couples, une fois comme base et une fois comme acide.
+  { id: 'aud-ana-amphotere', domaine: 'Transferts de H⁺ : acides carboxyliques, amines et leurs formes conjuguées', titre: 'L’ion hydrogénocarbonate : acide ou base ?',
+    ...presenter({
+      contexte: 'Dans l’eau, l’ion hydrogénocarbonate HCO₃⁻ intervient dans deux couples acide-base : CO₂, H₂O / HCO₃⁻ et HCO₃⁻ / CO₃²⁻.',
+      question: 'Quel est le caractère acido-basique de l’ion HCO₃⁻ ?',
+    }),
+    q: 'Quel est le caractère acido-basique de l’ion HCO₃⁻ ?',
+    options: [
+      V('il est amphotère : base dans un couple, acide dans l’autre', 'Dans CO₂, H₂O / HCO₃⁻ il est la base, car il peut capter H⁺ ; dans HCO₃⁻ / CO₃²⁻ il est l’acide, car il peut céder H⁺.'),
+      F('il est seulement une base, car il porte une charge négative', 'La charge négative ne suffit pas à décider : ce qui compte, c’est d’être le capteur ou le donneur de H⁺ dans chaque couple, et ici il est les deux.'),
+      F('il est seulement un acide, car il contient un atome d’hydrogène', 'Il peut bien céder son H⁺ (couple HCO₃⁻ / CO₃²⁻), mais il peut aussi en capter un (couple CO₂, H₂O / HCO₃⁻) : il n’est pas seulement acide.'),
+      F('il n’est ni acide ni base, car il figure dans deux couples', 'Figurer dans deux couples ne l’empêche pas d’être acide ou base : il joue simplement chacun des deux rôles selon le couple considéré.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('selon le couple, il peut capter ou céder un ion hydrogène H⁺', 'Une espèce qui est la base d’un couple et l’acide d’un autre couple est dite amphotère.'),
+      F('il capte toujours deux ions hydrogène à la fois', 'Un transfert met en jeu un seul ion H⁺ à la fois : HCO₃⁻ capte un H⁺ pour donner CO₂, H₂O, ou cède un H⁺ pour donner CO₃²⁻.'),
+      F('il garde le même rôle quel que soit le partenaire qui réagit avec lui', 'Le rôle d’une espèce amphotère dépend du partenaire : face à un acide plus fort elle est base, face à une base plus forte elle est acide.'),
+    ] } },
 ];
