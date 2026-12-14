@@ -175,7 +175,15 @@ function ParcoursReaChapitre({ exos, prog, etoiles, ouvrir }) {
     <div data-parcours-etapes>
       {ETAPES.map(et => {
         const its = avec.filter(x => x.etape === et.n);
-        if (!its.length) return null;
+        if (!its.length) {
+          // étape sans exercice dans ce chapitre : on le dit, pour que la numérotation ne paraisse pas sauter
+          if (!avec.some(x => x.etape > et.n)) return null;
+          return (
+            <div key={et.n} data-etape-vide style={{ margin: '0 0 12px' }}>
+              <div style={{ fontSize: 14.5, fontWeight: 800, color: KIT.txt }}><span style={{ color: '#357f54' }}>Étape {et.n}</span> · {et.nom}</div>
+              <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 6px' }}>{et.n === 2 ? 'Pas d’exercice séparé dans ce chapitre : les conversions d’unités sont incluses dans l’étape suivante. Pour t’entraîner seulement sur les conversions, ouvre « Pour t’aider à calculer » plus bas.' : 'Pas d’exercice séparé pour cette étape dans ce chapitre.'}</div>
+            </div>);
+        }
         return (
           <div key={et.n} style={{ margin: '0 0 12px' }}>
             <div style={{ fontSize: 14.5, fontWeight: 800, color: KIT.txt }}><span style={{ color: '#357f54' }}>Étape {et.n}</span> · {et.nom}</div>

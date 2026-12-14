@@ -148,7 +148,15 @@ function ParcoursEtapes({ liste, prog, ouvrir, couleur }) {
     <div data-parcours-etapes style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       {ETAPES.map(e => {
         const its = avec.filter(i => i.etape === e.n);
-        if (!its.length) return null;
+        if (!its.length) {
+          // étape sans exercice dans ce chapitre : on le dit, pour que la numérotation ne paraisse pas sauter
+          if (!avec.some(i => i.etape > e.n)) return null;
+          return (
+            <section key={e.n} aria-label={e.nom} data-etape-vide>
+              <h3 style={{ margin: '14px 0 2px', fontSize: 16, fontWeight: 800, color: KIT.txt, display: 'flex', gap: 8, alignItems: 'baseline' }}><span style={{ color: couleur }}>Étape {e.n}</span><span>{e.nom}</span></h3>
+              <p style={{ margin: '0 0 8px', fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45 }}>{e.n === 2 ? 'Pas d’exercice séparé dans ce chapitre : les conversions d’unités sont incluses dans l’étape suivante. Pour t’entraîner seulement sur les conversions, ouvre « Pour t’aider à calculer » plus bas.' : 'Pas d’exercice séparé pour cette étape dans ce chapitre.'}</p>
+            </section>);
+        }
         return (
           <section key={e.n} aria-label={e.nom}>
             <h3 style={{ margin: '14px 0 2px', fontSize: 16, fontWeight: 800, color: KIT.txt, display: 'flex', gap: 8, alignItems: 'baseline' }}><span style={{ color: couleur }}>Étape {e.n}</span><span>{e.nom}</span></h3>
