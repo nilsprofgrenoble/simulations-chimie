@@ -4235,5 +4235,12 @@
  "37:prevoir:rgb-tor-ana-else": "ANA1757",
  "77:plausible:rgb-tor-val-cahier": "VAL1032",
  "77:plausible:rgb-tor-val-un-seuil": "VAL1033",
- "77:plausible:rgb-tor-val-meme-temperature": "VAL1034"
+ "77:plausible:rgb-tor-val-meme-temperature": "VAL1034",
+ "34:tor2-sapp-seuils": "SAPP1024",
+ "37:prevoir:tor2-ana-centrage": "ANA1758",
+ "37:prevoir:tor2-ana-ecart": "ANA1759",
+ "37:prevoir:tor2-ana-detection": "ANA1760",
+ "37:prevoir:tor2-ana-puissance": "ANA1761",
+ "77:plausible:tor2-val-seuils-proches": "VAL1035",
+ "77:plausible:tor2-val-moyenne": "VAL1036"
 }
