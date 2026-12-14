@@ -4251,5 +4251,7 @@
  "37:prevoir:aud-ana-echangeur-k": "ANA1767",
  "37:prevoir:aud-ana-pouvoir-separateur": "ANA1768",
  "37:prevoir:aud-ana-titrage-indirect": "ANA1769",
- "37:prevoir:aud-ana-polyacide-equivalence": "ANA1770"
+ "37:prevoir:aud-ana-polyacide-equivalence": "ANA1770",
+ "37:prevoir:aud-ana-sens-qr": "ANA1771",
+ "37:prevoir:aud-ana-test-aldehyde": "ANA1772"
 }

@@ -220,4 +220,44 @@ export const AUD_ANA = [
       F('le pH est supérieur à pKA₁, donc la forme la plus basique prédomine', 'Dépasser pKA₁ fait seulement passer de H₃PO₄ à H₂PO₄⁻ ; il faut dépasser pKA₂ puis pKA₃ pour aller plus loin.'),
       F('à une équivalence, il ne reste que l’acide de départ', 'À l’équivalence, l’acide de départ a réagi : c’est la forme formée par cette première réaction qui prédomine.'),
     ] } },
+
+  // TSTL · Chimie, oxydo-réduction : « Prévoir le sens d’évolution spontanée d’une réaction d’oxydo-réduction à l’aide des potentiels des couples mis en jeu ou de la valeur du quotient de réaction. »
+  // Erreur visée : décider du sens avec les seuls potentiels standards (oxydant le plus fort) sans comparer le quotient de réaction à K.
+  { id: 'aud-ana-sens-qr', domaine: 'Sens d’évolution en oxydo-réduction', titre: 'Ions argent et ions fer(II) : dans quel sens évolue le mélange ?',
+    ...presenter({
+      contexte: 'On considère la réaction Ag⁺ + Fe²⁺ ⇌ Ag(s) + Fe³⁺. Les potentiels standards sont E°(Ag⁺/Ag) = 0,80 V et E°(Fe³⁺/Fe²⁺) = 0,77 V. À 25 °C, la constante d’équilibre de cette réaction vaut K = 3. On prépare un mélange dont les concentrations donnent un quotient de réaction initial Qr = 1×10³.',
+      question: 'Dans quel sens évolue spontanément ce mélange ?',
+    }),
+    q: 'Dans quel sens évolue spontanément ce mélange ?',
+    options: [
+      V('dans le sens inverse : Fe³⁺ oxyde l’argent métallique', 'Qr = 1×10³ est supérieur à K = 3 : le système évolue pour diminuer Qr, donc dans le sens inverse, vers Ag⁺ et Fe²⁺.'),
+      F('dans le sens direct, car Ag⁺ est l’oxydant du couple de potentiel le plus élevé', 'Les potentiels standards donnent K, pas le sens de ce mélange : il faut comparer Qr à K. Ici Qr dépasse K.'),
+      F('dans le sens direct, car K est supérieur à 1', 'K > 1 dit seulement que l’équilibre favorise les produits : un mélange déjà très riche en produits peut évoluer en sens inverse.'),
+      F('il n’évolue pas : Qr et K sont tous les deux positifs', 'Le système est à l’équilibre seulement si Qr = K, ce qui n’est pas le cas ici.'),
+    ],
+    justification: { q: 'Quelle comparaison permet de conclure ?', options: [
+      V('Qr = 1×10³ est supérieur à K = 3', 'Qr > K : trop de produits par rapport à l’équilibre, la transformation inverse est spontanée.'),
+      F('E°(Ag⁺/Ag) est supérieur à E°(Fe³⁺/Fe²⁺)', 'Cette comparaison permet d’estimer K, mais elle ne tient pas compte de la composition réelle du mélange.'),
+      F('K est supérieur à 1, donc le sens direct est toujours favorisé', 'K décrit l’état d’équilibre ; le sens d’évolution dépend de la position de Qr par rapport à K.'),
+    ] } },
+
+  // TSTL · Chimie, oxydo-réduction : « Connaître les tests d’identification des aldéhydes (liqueur de Fehling et miroir d’argent). »
+  // Erreur visée : attribuer le résultat positif du test à la cétone, ou croire que Fehling ne distingue pas aldéhyde et cétone.
+  { id: 'aud-ana-test-aldehyde', domaine: 'Équations en milieu acide ou basique', titre: 'Propanal ou propanone : que dit le test de Fehling ?',
+    ...presenter({
+      contexte: 'Deux flacons non étiquetés contiennent l’un du propanal (un aldéhyde), l’autre de la propanone (une cétone). On verse un peu de chaque liquide dans de la liqueur de Fehling, puis on chauffe. Le flacon 1 donne un précipité rouge brique ; le flacon 2 ne donne rien : la solution reste bleue.',
+      question: 'Que peut-on conclure ?',
+    }),
+    q: 'Que peut-on conclure ?',
+    options: [
+      V('le flacon 1 contient le propanal, l’aldéhyde', 'Seuls les aldéhydes réduisent les ions cuivre(II) de la liqueur de Fehling en oxyde de cuivre(I), précipité rouge brique.'),
+      F('le flacon 1 contient la propanone, qui a réagi', 'C’est l’inverse : une cétone ne réagit pas avec la liqueur de Fehling, la solution reste bleue.'),
+      F('on ne peut rien conclure, car les deux composés ont un groupe carbonyle', 'Les deux ont un groupe C=O, mais seul l’aldéhyde est oxydé par Fehling : le test sert justement à les distinguer.'),
+      F('le précipité rouge brique est de l’argent, qui prouve la présence d’un aldéhyde', 'Le miroir d’argent est un autre test, avec les ions argent ; avec Fehling, le précipité est de l’oxyde de cuivre(I).'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('seul l’aldéhyde est oxydé par les ions cuivre(II) de la liqueur', 'L’aldéhyde est oxydé en ion carboxylate, les ions cuivre(II) sont réduits en Cu₂O : on voit le précipité.'),
+      F('les cétones sont plus faciles à oxyder que les aldéhydes', 'Les aldéhydes s’oxydent facilement ; les cétones ne s’oxydent pas dans ces conditions, d’où le test.'),
+      F('la liqueur de Fehling réagit avec tout composé carbonylé', 'Si c’était vrai, le flacon 2 donnerait aussi un précipité : le test est spécifique de l’aldéhyde.'),
+    ] } },
 ];
