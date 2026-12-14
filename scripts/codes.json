@@ -4245,5 +4245,6 @@
  "77:plausible:tor2-val-moyenne": "VAL1036",
  "37:prevoir:aud-ana-choisir-capteur": "ANA1762",
  "37:prevoir:aud-ana-justesse-fidelite": "ANA1763",
- "37:prevoir:aud-ana-materiel-precision": "ANA1764"
+ "37:prevoir:aud-ana-materiel-precision": "ANA1764",
+ "37:prevoir:aud-ana-lire-criteres": "ANA1765"
 }

@@ -81,4 +81,27 @@ export const AUD_ANA = [
       F('le plus gros est le plus précis', 'La précision dépend du type d’instrument et de sa fabrication, pas de sa taille : le bécher est le plus grand et le moins précis.'),
       F('un instrument gradué est plus précis qu’un instrument jaugé', 'C’est l’inverse : une verrerie jaugée (un seul trait) est plus précise qu’une verrerie graduée.'),
     ] } },
+  // TSTL · Régulation : « Mesurer les critères de performance en boucle fermée [...] : l’écart statique, le temps de réponse à 5 % et la valeur du premier dépassement. »
+  // Erreur visée : lire les trois critères sur un relevé en confondant maximum et valeur finale, première entrée dans la bande et entrée définitive, dépassement rapporté à la consigne ou à la variation totale.
+  { id: 'aud-ana-lire-criteres', domaine: 'Régulation', titre: 'Lire les trois critères sur un relevé après un échelon de consigne',
+    ...presenter({
+      contexte: NB('Un four est régulé en proportionnel. À t = 0, la consigne passe de 40 °C à 50 °C. On relève la température, qui se stabilise ensuite. Conventions : écart statique = consigne − valeur stabilisée ; temps de réponse à 5 % = instant après lequel la mesure reste dans ± 5 % de la variation totale (variation totale = valeur stabilisée − valeur initiale) autour de la valeur stabilisée ; premier dépassement = (maximum − valeur stabilisée) en % de la variation totale.'),
+      liste: [
+        ['t (min)', '0 ; 1 ; 2 ; 3 ; 4 ; 5 ; 6 ; 7 ; 8 ; 10 ; 15'],
+        ['T (°C)', '40,0 ; 45,5 ; 49,0 ; 50,1 ; 50,2 ; 49,9 ; 49,7 ; 49,3 ; 49,1 ; 49,0 ; 49,0'],
+      ],
+      question: 'Quelles valeurs lit-on pour les trois critères ?',
+    }),
+    q: 'Quelles valeurs lit-on pour les trois critères ?',
+    options: [
+      V('écart statique 1,0 K ; t5 % = 7 min ; premier dépassement 13 %', 'La valeur stabilisée est 49,0 °C : écart statique 50 − 49 = 1,0 K. Bande à ± 5 % de 9,0 °C, soit 48,55 à 49,45 °C : la mesure y reste à partir de 7 min. Dépassement : (50,2 − 49,0) / 9,0 ≈ 13 %.'),
+      F('écart statique 1,0 K ; t5 % = 2 min ; premier dépassement 13 %', 'À 2 min la mesure entre dans la bande, puis en ressort (50,1 °C, 50,2 °C, 49,7 °C). Le temps de réponse est l’instant après lequel elle y reste : 7 min.'),
+      F('écart statique 1,0 K ; t5 % = 7 min ; premier dépassement 2,4 %', 'Le dépassement de 1,2 °C est ici rapporté à la consigne (50 °C). Il se rapporte à la variation totale (9,0 °C) : environ 13 %.'),
+      F('écart statique 0,2 K ; t5 % = 7 min ; premier dépassement 13 %', 'Ici l’écart est calculé avec le maximum (50,2 °C) : c’est le dépassement. L’écart statique se calcule avec la valeur stabilisée : 49,0 °C, donc 1,0 K.'),
+    ],
+    justification: { q: 'Quelle valeur sert de référence pour ces lectures ?', options: [
+      V('la valeur stabilisée, pour les trois critères', 'La bande à ± 5 %, le dépassement et l’écart statique se lisent par rapport à la valeur atteinte en régime permanent, pas par rapport au maximum.'),
+      F('le maximum atteint par la courbe, car c’est la valeur la plus visible sur le relevé', 'Le maximum sert seulement à mesurer le dépassement. Les deux autres critères partent de la valeur stabilisée.'),
+      F('la consigne, car c’est elle que le régulateur cherche à atteindre dans tous les cas', 'En régulation proportionnelle la mesure ne rejoint pas la consigne : l’écart statique est justement l’écart qui subsiste.'),
+    ] } },
 ];
