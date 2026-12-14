@@ -40,7 +40,7 @@
         let k = 0, dep = opt.lignes.slice(), pause = 0;    // « #attendre 1500 » dans la liste = silence de 1500 ms (carte qui redémarre)
         setTimeout(() => { minuteur = setInterval(() => {
           if (pause > 0) { pause -= pasMs; return; }
-          if (k < dep.length) { const m = /^#attendre (\d+)$/.exec(dep[k]); if (m) { pause = Number(m[1]); k++; } else if (dep[k].startsWith('#brut ')) { pousser(dep[k++].slice(6)); } else ligne(dep[k++]); }
+          if (k < dep.length) { const m = /^#attendre (\d+)$/.exec(dep[k]); if (m) { pause = Number(m[1]); k++; } else if (dep[k].startsWith('#hex ')) { pousserOctets(new Uint8Array(dep[k++].slice(5).trim().split(/\s+/).map(h => parseInt(h, 16)))); } else if (dep[k].startsWith('#brut ')) { pousser(dep[k++].slice(6)); } else ligne(dep[k++]); }
         }, pasMs); }, 300);
         return;
       }

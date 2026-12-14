@@ -9,3 +9,4 @@
 Le modèle d'enceinte est qualitatif : il vérifie la logique des programmes, pas les valeurs réelles.
 
 - `test_lignes_coupees.py` : ligne coupée au début, titres collés (« 3t (s) »), titres gardés après « Tout effacer » / « Nouvelle séance », carte redémarrée en cours de séance (nouvel essai), octets parasites. Dans `lignes` de la carte simulée : `#attendre 1500` = silence de 1500 ms, `#brut texte` = texte sans fin de ligne.
+- `test_degre.py` : symbole « ° » des titres (UTF-8 normal, UTF-8 coupé entre deux paquets, programme enregistré en Windows-1252, ligne coupée) : tableau, tuiles, titres gardés, copie, CSV, image, impression, et avertissement de mauvaise vitesse conservé. Dans `lignes` de la carte simulée : `#hex 74 20 ...` = octets bruts.
