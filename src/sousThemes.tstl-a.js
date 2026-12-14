@@ -34,6 +34,10 @@ export default {
       refs: ['37:prevoir:oem-ana-indice', '77:plausible:oem-val-lambda', '36:oem-indice'] },
     { id: 'photometrie-flux', nom: 'Flux lumineux et éclairement lumineux : φlum = φén × K × V(λ)', capacite: 'Associer les grandeurs photométriques à la sensibilité de l’œil : calculer un flux lumineux et un éclairement lumineux à partir de V(λ).',
       refs: ['37:prevoir:phm-ana-surface', '77:plausible:phm-val-lux', '36:phm-flux'] },
+    { id: 'laser-eclairement', nom: 'Faisceau laser : flux et éclairement', capacite: 'Relier le flux énergétique d’un faisceau laser et l’éclairement énergétique.',
+      refs: ['37:prevoir:las-ana-diametre', '37:prevoir:las-ana-distance', '77:plausible:las-val-section'] },
+    { id: 'laser-exposition', nom: 'Énergie reçue, durée d’exposition et norme', capacite: 'Relier l’énergie transportée, le flux d’énergie et la durée d’exposition ; exploiter une norme pour estimer une durée maximale d’exposition.',
+      refs: ['37:prevoir:las-ana-flux', '37:prevoir:las-ana-duree', '77:plausible:las-val-energie'] },
   ],
   'tstl-ondes-refraction': [
     { id: 'snell-reflexion', nom: 'Lois de Snell-Descartes : réflexion et réfraction', capacite: 'Citer et exploiter les lois de Snell-Descartes.',
