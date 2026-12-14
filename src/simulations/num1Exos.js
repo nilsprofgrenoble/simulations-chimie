@@ -92,7 +92,7 @@ export const NUM1_VAL = [
     reperes: [['Bits par couleur', '8'], ['Couleurs primaires', '3']],
     estimation: { q: 'Combien de valeurs possibles pour chaque couleur primaire ?', aide: '8 bits : 2⁸.', conclusion: '256 valeurs pour R, V et B : 256³ ≈ 16,8 millions de couleurs.', options: [
       F('8', 'Ce sont les bits, pas les valeurs.'),
-      V('256', '2⁸ = 256.'),
+      V('256', 'Avec 8 bits, on compte 2⁸ = 256 valeurs, de 0 à 255.'),
       F('768', 'C’est 3 × 256 : on demande les valeurs d’une seule couleur primaire.'),
     ] },
     ver: '256 × 256 × 256 = 16 777 216 couleurs : plus de 16 millions. L’affirmation est plausible.',
