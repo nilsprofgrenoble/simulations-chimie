@@ -71,6 +71,7 @@ import { CCMPUR_ANA } from './ccmpurExos.js';
 import { FUSION_ANA } from './fusionExos.js';
 import { RDTPUR_ANA } from './rdtpurExos.js';
 import { CAPT_ANA } from './capteurExos.js';
+import { AUD_ANA } from './auditRemediationExos.js';
 import { CMP_ANA } from './compMethodesExos.js';
 import { BIE_ANA } from './budgetEtalonnageExos.js';
 import { AJD_ANA } from './ajoutsDosesExos.js';
@@ -9005,7 +9006,7 @@ export const PREVOIR = [
   ...ATT_ANA,
   ...NUM_ANA,
   ...POR_ANA,
-  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...CMP_ANA, ...BIE_ANA, ...AJD_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA, ...EXTRSOLV_ANA, ...DSIMPLE_ANA, ...RECRIST_ANA, ...CCMPUR_ANA, ...FUSION_ANA, ...RDTPUR_ANA, ...CAPT_ANA, ...ETA1_ANA, ...AB1_ANA, ...SOL1_ANA, ...VSP1_ANA, ...ORG1_ANA, ...DIS1_ANA, ...CIN1_ANA, ...MVT1_ANA, ...INT1_ANA, ...OND1_ANA, ...OEM1_ANA, ...TIT1_ANA, ...SPC1_ANA, ...IDT1_ANA, ...TOR1_ANA, ...RGB_ANA, ...TORB_ANA, ...TORS_ANA, ...BARRER_ANA, ...JFI_ANA, ...INS1_ANA, ...CHM_ANA, ...OEIL1_ANA, ...COUL1_ANA, ...LENT1_ANA, ...APP1_ANA, ...NUM1_ANA, ...ALI1_ANA,
+  ...FIB_ANA, ...MIR_ANA, ...TEL_ANA, ...RES_ANA, ...POL_ANA, ...LCD_ANA, ...DOP_ANA, ...CAP_ANA, ...PAS_ANA, ...ELT_ANA, ...EDP_ANA, ...CV_ANA, ...CMP_ANA, ...BIE_ANA, ...AJD_ANA, ...TYR_ANA, ...ALC_ANA, ...ACI_ANA, ...ETQ_ANA, ...FDS_ANA, ...PROT_ANA, ...DCH_ANA, ...VPROC_ANA, ...EXTRSOLV_ANA, ...DSIMPLE_ANA, ...RECRIST_ANA, ...CCMPUR_ANA, ...FUSION_ANA, ...RDTPUR_ANA, ...CAPT_ANA, ...AUD_ANA, ...ETA1_ANA, ...AB1_ANA, ...SOL1_ANA, ...VSP1_ANA, ...ORG1_ANA, ...DIS1_ANA, ...CIN1_ANA, ...MVT1_ANA, ...INT1_ANA, ...OND1_ANA, ...OEM1_ANA, ...TIT1_ANA, ...SPC1_ANA, ...IDT1_ANA, ...TOR1_ANA, ...RGB_ANA, ...TORB_ANA, ...TORS_ANA, ...BARRER_ANA, ...JFI_ANA, ...INS1_ANA, ...CHM_ANA, ...OEIL1_ANA, ...COUL1_ANA, ...LENT1_ANA, ...APP1_ANA, ...NUM1_ANA, ...ALI1_ANA,
   ...ONDES1G_ANA,
   ...NUC2GT_ANA,
   ...MAT2GT_ANA,

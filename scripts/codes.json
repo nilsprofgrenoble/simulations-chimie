@@ -4242,5 +4242,8 @@
  "37:prevoir:tor2-ana-detection": "ANA1760",
  "37:prevoir:tor2-ana-puissance": "ANA1761",
  "77:plausible:tor2-val-seuils-proches": "VAL1035",
- "77:plausible:tor2-val-moyenne": "VAL1036"
+ "77:plausible:tor2-val-moyenne": "VAL1036",
+ "37:prevoir:aud-ana-choisir-capteur": "ANA1762",
+ "37:prevoir:aud-ana-justesse-fidelite": "ANA1763",
+ "37:prevoir:aud-ana-materiel-precision": "ANA1764"
 }
