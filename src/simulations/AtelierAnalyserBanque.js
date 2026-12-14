@@ -393,8 +393,8 @@ export const PROBLEMES = [
     retenir: ['Shannon : f_e > 2 × f_max.', 'Taille des données = f_e × Δt × (octets par échantillon).'],
   },
   {
-    id: 'niveauTOR', domaine: 'Régulation', titre: 'Durée d’un cycle de régulation tout ou rien',
-    ...presenter({ contexte: 'Une cuve se vide en continu. Une pompe commandée en tout ou rien la remplit : elle démarre quand le niveau descend à un seuil bas et s’arrête quand il atteint un seuil haut.', liste: [['Section de la cuve', '0,80 m²'], ['Débit de soutirage (vidange)', '1,2 m³·h⁻¹'], ['Puissance de la pompe', '0,55 kW'], ['Débit de la pompe', '2,0 m³·h⁻¹'], ['Seuil de démarrage', 'niveau de 1,00 m (en descendant)'], ['Seuil d’arrêt', 'niveau de 1,10 m'], ['Hauteur de la cuve', '2,0 m'], ['Recommandation du constructeur', 'éviter les phases de marche de moins de 5 min']], question: 'Ce réglage convient-il ?' }),
+    id: 'niveauTOR', domaine: 'Régulation', titre: 'Durée d’un cycle de régulation tout ou rien (difficile)',
+    ...presenter({ contexte: '★★★ Exercice difficile : un problème complet, à mener pas à pas (grandeur cherchée, données, relations, hypothèses). Une cuve se vide en continu. Une pompe commandée en tout ou rien la remplit : elle démarre quand le niveau descend à un seuil bas et s’arrête quand il atteint un seuil haut.', liste: [['Section de la cuve', '0,80 m²'], ['Débit de soutirage (vidange)', '1,2 m³·h⁻¹'], ['Puissance de la pompe', '0,55 kW'], ['Débit de la pompe', '2,0 m³·h⁻¹'], ['Seuil de démarrage', 'niveau de 1,00 m (en descendant)'], ['Seuil d’arrêt', 'niveau de 1,10 m'], ['Hauteur de la cuve', '2,0 m'], ['Recommandation du constructeur', 'éviter les phases de marche de moins de 5 min']], question: 'Ce réglage convient-il ?' }),
     cherche: { q: 'Quelle grandeur faut-il déterminer pour répondre ?', options: [
       V('La durée d’une phase de marche de la pompe, pour la comparer à 5 min', 'Le critère du constructeur porte sur cette durée.'),
       F('La durée nécessaire pour remplir toute la cuve', 'La pompe ne remplit que la tranche comprise entre 1,00 m et 1,10 m.'),
