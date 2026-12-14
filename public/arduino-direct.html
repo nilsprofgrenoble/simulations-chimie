@@ -705,7 +705,7 @@ function sauver() {
 }
 function charger(d) {
   essais = d.essais.filter(e => e.lignes.length); nbCol = d.nbCol || 0;
-  if (d.titres) { $('titres').value = d.titres.replace(/^[\d.,]+(?=[A-Za-zÀ-ÿ])/, ''); titresMemo = $('titres').value; }
+  if (d.titres) { $('titres').value = d.titres.replace(/^[\d.,]+(?=[A-Za-zÀ-ÿ])/, '').replace(/\ufffd(?=[CF]\))/g, '°'); titresMemo = $('titres').value; }   // titres enregistrés avant la correction du « ° » réparés
   choixManuelX = d.x !== null && d.x !== undefined;
   majColonnes(); if (choixManuelX) { $('axeX').value = d.x; majPuces(); }
   const der = essaiCourant(); if (der) { majValeurs(der.lignes[der.lignes.length - 1].v); majMontage(); }
@@ -878,19 +878,33 @@ function demarrerLecture(texteEtat) {
   boucleLecture();
 }
 
+// Une ligne reçue = des octets. UTF-8 d'abord (« ° » = 2 octets) ; si ce n'est pas de l'UTF-8 valide (programme enregistré en Windows-1252 / Latin-1 :
+// « ° » = 1 octet 0xB0), on relit la ligne en Windows-1252. Une ligne pleine d'octets au hasard (mauvaise vitesse) garde ses « � », ce qui déclenche l'avertissement de vitesse.
+const decodeurUtf8 = new TextDecoder('utf-8', { fatal: true }), decodeurLatin = new TextDecoder('windows-1252'), decodeurSouple = new TextDecoder('utf-8');
+function decoderLigne(o) {
+  try { return decodeurUtf8.decode(o); } catch (_) {}
+  let hauts = 0, controle = 0;
+  for (const b of o) { if (b >= 0x80) hauts++; else if (b < 0x20 && b !== 9) controle++; }
+  if (!controle && hauts <= Math.max(3, o.length * 0.15)) return decodeurLatin.decode(o);
+  return decodeurSouple.decode(o);
+}
 async function boucleLecture() {
-  const p = port, decodeur = new TextDecoder();
-  let reste = '';
+  const p = port;
+  let tampon = new Uint8Array(0);
   while (actif && port === p && p && p.readable) {
     lecteur = p.readable.getReader();
     try {
       for (;;) {
         const { value, done } = await lecteur.read();
         if (done) break;
-        reste += decodeur.decode(value, { stream: true });
-        const morceaux = reste.split(/\r?\n|\r/);
-        reste = morceaux.pop();
-        for (const m of morceaux) if (m.trim()) ajouterLigne(m.trim());
+        const nouveau = new Uint8Array(tampon.length + value.length); nouveau.set(tampon); nouveau.set(value, tampon.length); tampon = nouveau;
+        let debut = 0;
+        for (let i = 0; i < tampon.length; i++) if (tampon[i] === 10 || tampon[i] === 13) {
+          if (i > debut) { const m = decoderLigne(tampon.subarray(debut, i)).trim(); if (m) ajouterLigne(m); }
+          debut = i + 1;
+        }
+        tampon = tampon.slice(debut);
+        if (tampon.length > 4096) tampon = tampon.slice(-1024);   // jamais de fin de ligne : on ne garde pas tout
       }
     } catch (e) {
       if (actif) etat('La carte s’est débranchée. Vérifiez le câble, puis cliquez sur « Brancher la carte ».', 'erreur');
