@@ -27,7 +27,7 @@ export default {
     { id: 'criteres', nom: 'Précision, rapidité, stabilité', capacite: 'Citer les trois critères de performance d’une boucle (précision, rapidité, stabilité) et comparer une régulation discontinue et une régulation continue.',
       refs: ['77:plausible:reg-oscillations-croissantes', '37:prevoir:reg-prev-tor-continue', '37:prevoir:reg-prev-criteres'] },
     { id: 'rapidite', nom: 'Temps de réponse à 5 %', capacite: 'Mesurer le temps de réponse à 5 % à partir de la réponse à un échelon ; cas d’un système du premier ordre (t₅ % ≈ 3τ).',
-      refs: ['34:premord', '37:relation:temps-reponse', '37:hypothese:premier-ordre', '37:prevoir:reponse', '37:probleme:capteur-assez-rapide', '77:plausible:tps-reponse', '77:plausible:reg-courbe-3tau-ok', '77:compat:tr-modele'] },
+      refs: ['34:premord', '37:relation:temps-reponse', '37:hypothese:premier-ordre', '37:prevoir:reponse', '37:probleme:capteur-assez-rapide', '37:prevoir:aud-ana-lire-criteres', '77:plausible:tps-reponse', '77:plausible:reg-courbe-3tau-ok', '77:compat:tr-modele'] },
     { id: 'p', nom: 'Correction proportionnelle : l’écart statique', capacite: 'Exploiter la caractéristique statique du procédé et celle du régulateur P pour déterminer le point de fonctionnement et en déduire l’écart statique.',
       refs: ['34:regulP.1', '34:regulP.2', '37:relation:commande-P', '37:hypothese:regulation-P', '37:prevoir:gain', '37:prevoir:reg-bande-proportionnelle', '37:probleme:ecart-acceptable',
         '77:plausible:reg-ecart-gain', '77:compat:reg-ecart-four-modele'] },
