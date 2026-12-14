@@ -329,6 +329,7 @@ const SimulationExtractionSolv = paresseux(() => import("./simulations/Extractio
 const SimulationCapteur = paresseux(() => import("./simulations/Capteur"), "SimulationCapteur");
 const SimulationHygro = paresseux(() => import("./simulations/Hygro"), "SimulationHygro");
 const SimulationTor = paresseux(() => import("./simulations/Tor"), "SimulationTor");
+const SimulationTorTstl = paresseux(() => import("./simulations/TorTstl"), "SimulationTorTstl");
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
 const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
 const SimulationAjoutsDoses = paresseux(() => import("./simulations/AjoutsDoses"), "SimulationAjoutsDoses");
@@ -919,6 +920,7 @@ const SIMULATIONS = [
   { id:412, label:"Spectroscopies UV-visible et IR, dosage par étalonnage", niveau:"1STL", icon:"🌈", color:"#0369a1", component: SimulationSpc1 },
   { id:413, label:"Identifier une espèce : tests d’ions, témoins, température d’ébullition et masse volumique", niveau:"1STL", icon:"🔎", color:"#0369a1", component: SimulationIdt1 },
   { id:310, label:"Radioactivité : désintégrations, loi de décroissance et activité", niveau:"TSTL", icon:"☢️", color:"#b45309", component: SimulationRadPcm },
+  { id:429, label:"Régulation tout ou rien : seuils, hystérésis et courbe T(t)", niveau:"TSTL", icon:"🌡️", color:"#0f766e", component: SimulationTorTstl },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
 

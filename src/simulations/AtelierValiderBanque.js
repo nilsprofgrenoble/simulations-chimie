@@ -79,6 +79,7 @@ import { TOR1_VAL } from './torExos.js';
 import { RGB_VAL } from './regulBainExos.js';
 import { CONCLURE_VAL } from './conclureFluidesExos.js';
 import { TORB_VAL } from './torBainExos.js';
+import { TORS_VAL } from './torTstlExos.js';
 import { JFI_VAL } from './jfiExos.js';
 import { INS1_VAL } from './insExos.js';
 import { CHM_VAL } from './chmExos.js';
@@ -7114,7 +7115,7 @@ export const PLAUSIBLES = [
   ...ATT_VAL,
   ...NUM_VAL,
   ...POR_VAL,
-  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL, ...CMP_VAL, ...BIE_VAL, ...AJD_VAL, ...ALC_VAL, ...ACI_VAL, ...ETQ_VAL, ...FDS_VAL, ...PROT_VAL, ...DCH_VAL, ...VPROC_VAL, ...EXTRSOLV_VAL, ...DSIMPLE_VAL, ...RECRIST_VAL, ...CCMPUR_VAL, ...FUSION_VAL, ...RDTPUR_VAL, ...CAPT_VAL, ...ETA1_VAL, ...AB1_VAL, ...SOL1_VAL, ...VSP1_VAL, ...ORG1_VAL, ...DIS1_VAL, ...CIN1_VAL, ...MVT1_VAL, ...INT1_VAL, ...OND1_VAL, ...OEM1_VAL, ...TIT1_VAL, ...SPC1_VAL, ...IDT1_VAL, ...TOR1_VAL, ...RGB_VAL, ...TORB_VAL, ...CONCLURE_VAL, ...JFI_VAL, ...INS1_VAL, ...CHM_VAL, ...OEIL1_VAL, ...COUL1_VAL, ...LENT1_VAL, ...APP1_VAL, ...NUM1_VAL, ...ALI1_VAL,
+  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL, ...CMP_VAL, ...BIE_VAL, ...AJD_VAL, ...ALC_VAL, ...ACI_VAL, ...ETQ_VAL, ...FDS_VAL, ...PROT_VAL, ...DCH_VAL, ...VPROC_VAL, ...EXTRSOLV_VAL, ...DSIMPLE_VAL, ...RECRIST_VAL, ...CCMPUR_VAL, ...FUSION_VAL, ...RDTPUR_VAL, ...CAPT_VAL, ...ETA1_VAL, ...AB1_VAL, ...SOL1_VAL, ...VSP1_VAL, ...ORG1_VAL, ...DIS1_VAL, ...CIN1_VAL, ...MVT1_VAL, ...INT1_VAL, ...OND1_VAL, ...OEM1_VAL, ...TIT1_VAL, ...SPC1_VAL, ...IDT1_VAL, ...TOR1_VAL, ...RGB_VAL, ...TORB_VAL, ...TORS_VAL, ...CONCLURE_VAL, ...JFI_VAL, ...INS1_VAL, ...CHM_VAL, ...OEIL1_VAL, ...COUL1_VAL, ...LENT1_VAL, ...APP1_VAL, ...NUM1_VAL, ...ALI1_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,

@@ -141,7 +141,7 @@ export function GrapheTOR({ xmin, xmax, regle = null, points = [], libX = 'T (°
 }
 
 // ---------- chronogrammes T(t) et Y(t) ----------
-export function GrapheTemps({ images, tCur, duree, seuils = [], tmin = 18, tmax = 45, aria, mesure = true, secondes = false }) {
+export function GrapheTemps({ images, tCur, duree, seuils = [], tmin = 18, tmax = 45, aria, mesure = true, secondes = false, libEau = 'eau' }) {
   const X0 = 52, X1 = 386, A0 = 196, A1 = 18, B0 = 262, B1 = 222;
   const X = t => X0 + t / duree * (X1 - X0), Y = T => A0 - (T - tmin) / (tmax - tmin) * (A0 - A1);
   const vis = images.filter(f => f.t <= tCur);
@@ -149,7 +149,7 @@ export function GrapheTemps({ images, tCur, duree, seuils = [], tmin = 18, tmax 
   let cr = ''; vis.forEach((f, i) => { const yy = f.y ? B1 : B0; cr += i ? ` H ${X(f.t).toFixed(1)} V ${yy}` : `M ${X(f.t).toFixed(1)} ${yy}`; });
   const pasT = (tmax - tmin) > 20 ? 5 : (tmax - tmin) > 8 ? 2 : 1;
   const gt = []; for (let T = Math.ceil(tmin / pasT) * pasT; T <= tmax; T += pasT) gt.push(T);
-  const div = secondes ? 1 : 60, pasMin = secondes ? (duree > 90 ? 20 : 10) : duree > 1800 ? 10 : 5;
+  const div = secondes ? 1 : 60, pasMin = secondes ? (duree > 90 ? 20 : 10) : duree > 2700 ? 10 : 5;
   const gx = []; for (let mn = 0; mn <= duree / div + 1e-9; mn += pasMin) gx.push(mn);
   const der = vis[vis.length - 1];
   return (
@@ -170,7 +170,7 @@ export function GrapheTemps({ images, tCur, duree, seuils = [], tmin = 18, tmax 
       <path d={cr} fill="none" stroke={VERT} strokeWidth="2"/>
       <text x={X0 + 6} y={B1 - 6} fontSize="13" fontWeight="800" fill={VERT} {...halo}>{secondes ? 'alarme' : 'commande du relais'}</text>
       {der && <circle cx={X(der.t)} cy={Y(Math.max(tmin, Math.min(tmax, der.T)))} r="4.5" fill={BLEU}/>}
-      <text x={X0 + 92} y={A1 + 2} fontSize="12.5" fontWeight="700" fill={BLEU}>{mesure ? '— eau' : '— température mesurée'}</text>
+      <text x={X0 + 92} y={A1 + 2} fontSize="12.5" fontWeight="700" fill={BLEU}>{mesure ? `— ${libEau}` : '— température mesurée'}</text>
       {mesure && <text x={X0 + 150} y={A1 + 2} fontSize="12.5" fontWeight="700" fill={ORANGE}>— mesure de la sonde</text>}
     </svg>);
 }
@@ -202,6 +202,28 @@ export function CodeTor({ variante, valeurs, onChange, editable = false }) {
       {'        '}alarme.on(){'\n'}
       {'    '}<span className="k">else</span>:{'\n'}
       {'        '}alarme.off(){'\n'}
+      {'    '}sleep(1)
+    </pre>);
+  if (variante === 'un') return (
+    <pre className="tr-code" aria-label="Programme de régulation à un seuil">
+      <span className="k">SEUIL</span> = {champ('seuil', 'Valeur du seuil en °C')}        <span className="c"># en °C</span>{'\n'}
+      <span className="k">while</span> True:{'\n'}
+      {'    '}T = mesure()                 <span className="c"># température lue par la sonde</span>{'\n'}
+      {'    '}<span className="k">if</span> T {'<'} SEUIL:{'\n'}
+      {'        '}relais.on()               <span className="c"># on chauffe</span>{'\n'}
+      {'    '}<span className="k">else</span>:{'\n'}
+      {'        '}relais.off()              <span className="c"># on arrête</span>{'\n'}
+      {'    '}sleep(1)
+    </pre>);
+  if (variante === 'detect') return (
+    <pre className="tr-code" aria-label="Programme de détection à seuil programmable">
+      <span className="k">SEUIL_ALERTE</span> = {champ('seuil', 'Valeur du seuil d’alerte en °C')}   <span className="c"># en °C</span>{'\n'}
+      <span className="k">while</span> True:{'\n'}
+      {'    '}T = mesure()                 <span className="c"># température lue par la sonde</span>{'\n'}
+      {'    '}<span className="k">if</span> T {'>'} SEUIL_ALERTE:{'\n'}
+      {'        '}voyant.on()               <span className="c"># signal d’avertissement</span>{'\n'}
+      {'    '}<span className="k">else</span>:{'\n'}
+      {'        '}voyant.off(){'\n'}
       {'    '}sleep(1)
     </pre>);
   return (

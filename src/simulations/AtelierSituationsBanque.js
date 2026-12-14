@@ -29,6 +29,7 @@ import { EXERCICES as EX_MONT } from './exosMontages.js';
 import { EXERCICES as EX_ELEL } from './exosElectrolyseLegende.js';
 import { EXERCICES as EX_REGL, EXERCICES_2 as EX_REGL2 } from './exosRegulationLegende.js';
 import { TORB_SIT } from './torBainExos.js';
+import { TORS_SIT } from './torTstlExos.js';
 const tire = t => t[Math.floor(Math.random() * t.length)];
 const V = (t, e) => [t, true, e];
 const F = (t, e) => [t, false, e];
@@ -228,7 +229,7 @@ const SITUATIONS_BASE = [
   },
 ];
 
-const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
+const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
 export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`));
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)
