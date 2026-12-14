@@ -175,4 +175,49 @@ export const AUD_ANA = [
       F('plus de plateaux théoriques donnent un volume de distillat plus grand', 'Le pouvoir séparateur décrit la pureté du distillat, pas le volume recueilli : ce sont deux grandeurs différentes.'),
       F('une colonne plus compliquée chauffe plus vite le mélange et améliore la séparation', 'La colonne ne sert pas à chauffer : la vitesse de chauffe est la même dans les trois cas, seule la séparation change.'),
     ] } },
+
+  // TSTL · Chimie, acides et bases : « Déterminer la concentration d’une espèce à l’aide de données d’un titrage indirect, les étapes de la démarche étant explicitées. »
+  // Erreur visée : croire que la soude versée dose directement l’espèce cherchée (le carbonate), alors qu’elle dose l’acide resté en excès.
+  { id: 'aud-ana-titrage-indirect', domaine: 'Acides et bases', titre: 'Un comprimé antiacide : que dose la soude ?',
+    ...presenter({
+      contexte: 'Un comprimé antiacide contient du carbonate de calcium. On l’écrase et on ajoute 50,0 mL d’acide chlorhydrique à 0,200 mol/L, en excès : le carbonate réagit avec l’acide. Quand la réaction est terminée, on titre l’acide chlorhydrique resté dans le mélange par de la soude à 0,100 mol/L. L’équivalence est atteinte pour 30,0 mL de soude versés.',
+      question: 'Que mesure le volume de soude versé ?',
+    }),
+    q: 'Que mesure le volume de soude versé ?',
+    options: [
+      V('la quantité d’acide chlorhydrique restant après le comprimé', 'La soude réagit avec les ions oxonium encore présents après l’attaque du comprimé : elle dose l’acide resté en excès, pas le carbonate.'),
+      F('la quantité de carbonate de calcium contenue dans le comprimé', 'La soude ne réagit pas avec le carbonate de calcium dans cette étape : elle ne le dose donc pas directement, c’est pour cela que le titrage est indirect.'),
+      F('la quantité totale d’acide chlorhydrique introduite au départ', 'La quantité introduite se calcule avec le volume et la concentration de la solution acide ; la soude, elle, ne voit que l’acide resté après la réaction avec le comprimé.'),
+      F('la quantité d’acide chlorhydrique consommée par le comprimé', 'C’est la grandeur que l’on veut obtenir, mais elle n’est pas mesurée directement : la soude dose ce qui reste.'),
+    ],
+    justification: { q: 'Comment en déduire la quantité d’acide qui a réagi avec le comprimé ?', options: [
+      V('en retranchant l’acide resté de la quantité d’acide introduite', 'L’acide introduit est connu (volume et concentration) ; l’acide resté vient du titrage ; la différence est la quantité qui a réagi avec le carbonate.'),
+      F('en prenant la quantité de soude versée à l’équivalence', 'La quantité de soude donne l’acide resté, pas l’acide consommé par le comprimé : il manque la soustraction avec la quantité introduite.'),
+      F('en additionnant la quantité de soude et celle d’acide introduite', 'L’addition n’a pas de sens ici : l’acide qui a réagi avec le comprimé est ce qui manque à l’acide introduit.'),
+    ] } },
+
+  // TSTL · Chimie, acides et bases : « Utiliser un diagramme de distribution des espèces pour exploiter une courbe de titrage impliquant un polyacide ou une polybase. »
+  // Erreur visée : penser qu’à la première équivalence il ne reste que l’acide de départ, ou aller directement à la forme la plus basique.
+  { id: 'aud-ana-polyacide-equivalence', domaine: 'Acides et bases', titre: 'Acide phosphorique : que contient la solution à la première équivalence ?',
+    ...presenter({
+      contexte: 'On titre une solution d’acide phosphorique H₃PO₄ par de la soude. La courbe de pH présente deux sauts : le premier correspond à la première équivalence, pour un pH voisin de 4,7. Les pKA des trois couples de l’acide phosphorique sont indiqués ci-dessous.',
+      liste: [
+        ['H₃PO₄ / H₂PO₄⁻', 'pKA₁ = 2,1'],
+        ['H₂PO₄⁻ / HPO₄²⁻', 'pKA₂ = 7,2'],
+        ['HPO₄²⁻ / PO₄³⁻', 'pKA₃ = 12,4'],
+      ],
+      question: 'Quelle espèce prédomine à la première équivalence ?',
+    }),
+    q: 'Quelle espèce prédomine à la première équivalence ?',
+    options: [
+      V('H₂PO₄⁻, la base du premier couple', 'Le pH de 4,7 est compris entre pKA₁ (2,1) et pKA₂ (7,2) : c’est le domaine de prédominance de H₂PO₄⁻.'),
+      F('H₃PO₄, l’acide de départ', 'À pH = 4,7, on est au-dessus de pKA₁ = 2,1 : la forme H₃PO₄ n’est plus majoritaire, elle a presque entièrement réagi avec la soude.'),
+      F('HPO₄²⁻, la deuxième base', 'HPO₄²⁻ prédomine au-dessus de pKA₂ = 7,2, donc après le deuxième saut de la courbe et non au premier.'),
+      F('PO₄³⁻, la forme la plus basique', 'PO₄³⁻ ne prédomine qu’au-dessus de pKA₃ = 12,4 : ce pH n’est pas atteint à la première équivalence.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le pH est compris entre deux pKA consécutifs, pKA₁ et pKA₂', 'Entre pKA₁ et pKA₂, la forme prédominante est celle qui se trouve entre les deux couples : H₂PO₄⁻.'),
+      F('le pH est supérieur à pKA₁, donc la forme la plus basique prédomine', 'Dépasser pKA₁ fait seulement passer de H₃PO₄ à H₂PO₄⁻ ; il faut dépasser pKA₂ puis pKA₃ pour aller plus loin.'),
+      F('à une équivalence, il ne reste que l’acide de départ', 'À l’équivalence, l’acide de départ a réagi : c’est la forme formée par cette première réaction qui prédomine.'),
+    ] } },
 ];
