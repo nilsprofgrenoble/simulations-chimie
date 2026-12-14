@@ -4253,5 +4253,8 @@
  "37:prevoir:aud-ana-titrage-indirect": "ANA1769",
  "37:prevoir:aud-ana-polyacide-equivalence": "ANA1770",
  "37:prevoir:aud-ana-sens-qr": "ANA1771",
- "37:prevoir:aud-ana-test-aldehyde": "ANA1772"
+ "37:prevoir:aud-ana-test-aldehyde": "ANA1772",
+ "37:prevoir:aud-ana-uv-banque": "ANA1773",
+ "37:prevoir:aud-ana-saponification": "ANA1774",
+ "37:prevoir:aud-ana-fonctions-acyle": "ANA1775"
 }

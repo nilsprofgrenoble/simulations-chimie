@@ -260,4 +260,75 @@ export const AUD_ANA = [
       F('les cétones sont plus faciles à oxyder que les aldéhydes', 'Les aldéhydes s’oxydent facilement ; les cétones ne s’oxydent pas dans ces conditions, d’où le test.'),
       F('la liqueur de Fehling réagit avec tout composé carbonylé', 'Si c’était vrai, le flacon 2 donnerait aussi un précipité : le test est spécifique de l’aldéhyde.'),
     ] } },
+
+  // TSTL · Chimie, spectroscopies : « Identifier ou confirmer des structures à partir de spectres UV-Visible, IR ou RMN en utilisant des banques de données. »
+  // Erreur visée : choisir la molécule d’après un critère sans rapport avec la banque (la plus simple, la première de la liste) au lieu de comparer la position du maximum d’absorption.
+  { id: 'aud-ana-uv-banque', domaine: 'Spectroscopies UV-visible et infrarouge : énergie, identification et dosage', titre: 'Un hydrocarbure inconnu : l’identifier par son spectre UV',
+    ...presenter({
+      contexte: 'Un hydrocarbure à chaîne ouverte, inconnu, présente dans l’ultraviolet un seul maximum d’absorption, à 256 nm. Une banque de données donne la position du maximum d’absorption de trois candidats.',
+      liste: [
+        ['éthène', 'λmax = 165 nm'],
+        ['buta-1,3-diène', 'λmax = 217 nm'],
+        ['hexa-1,3,5-triène', 'λmax = 258 nm'],
+      ],
+      question: 'Quel candidat est le plus compatible avec le spectre ?',
+    }),
+    q: 'Quel candidat est le plus compatible avec le spectre ?',
+    options: [
+      V('l’hexa-1,3,5-triène, de maximum d’absorption voisin', 'Son maximum (258 nm) est le plus proche de la valeur mesurée (256 nm) : les autres candidats s’en écartent de plus de 35 nm.'),
+      F('le buta-1,3-diène, car le candidat le plus simple est le plus probable', 'La simplicité de la molécule ne compte pas : on compare la position du maximum mesuré à celle de la banque, et 217 nm est loin de 256 nm.'),
+      F('l’éthène, car c’est le plus petit des trois', 'Son maximum (165 nm) est très éloigné de 256 nm : la taille de la molécule n’est pas le critère.'),
+      F('aucun, car aucun maximum de la banque n’est exactement égal à 256 nm', 'Une mesure s’accompagne d’une incertitude : un écart de 2 nm est compatible avec 258 nm, alors que 217 nm ou 165 nm sont exclus.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('on retient la valeur de la banque la plus proche de la mesure', 'Identifier avec une banque de données revient à comparer la mesure aux valeurs tabulées, en tenant compte de l’incertitude.'),
+      F('on retient la plus petite valeur de la banque, la moins chargée en énergie', 'Choisir par la taille de la valeur ne repose sur rien : seule la proximité avec la mesure permet d’identifier le composé.'),
+      F('une valeur mesurée doit être identique à la valeur de la banque', 'Les mesures ont une incertitude : on conclut à la compatibilité, pas à l’égalité parfaite.'),
+    ] } },
+
+  // TSTL · Chimie, synthèses : « Écrire l’équation d’hydrolyse d’un ester ou d’un amide en milieu acide ou en milieu basique. »
+  // Erreur visée : écrire l’acide carboxylique comme produit en milieu basique, alors que la soude le transforme en ion carboxylate.
+  { id: 'aud-ana-saponification', domaine: 'Synthèse organique', titre: 'Hydrolyser un ester avec de la soude : quels produits ?',
+    ...presenter({
+      contexte: 'On chauffe à reflux de l’éthanoate d’éthyle, CH₃–CO–O–CH₂–CH₃, avec une solution d’hydroxyde de sodium en excès. La réaction est une hydrolyse en milieu basique, appelée saponification.',
+      question: 'Quels produits obtient-on à la fin de la réaction ?',
+    }),
+    q: 'Quels produits obtient-on à la fin de la réaction ?',
+    options: [
+      V('l’ion éthanoate et l’éthanol', 'En milieu basique, l’ester donne un alcool (éthanol) et un ion carboxylate (éthanoate), car l’acide formé réagit avec HO⁻.'),
+      F('l’acide éthanoïque et l’éthanol', 'C’est le résultat de l’hydrolyse en milieu acide. Avec la soude en excès, l’acide éthanoïque formé réagit avec HO⁻ et donne l’ion éthanoate.'),
+      F('l’éthanal et l’acide éthanoïque', 'L’éthanal n’apparaît pas : l’hydrolyse coupe la liaison entre le groupe C=O et l’atome d’oxygène, sans oxyder l’alcool.'),
+      F('aucun : l’ester ne réagit pas avec une base', 'Une base forte hydrolyse un ester : c’est le principe de la saponification, utilisée pour fabriquer les savons.'),
+    ],
+    justification: { q: 'Pourquoi ne trouve-t-on pas l’acide carboxylique ?', options: [
+      V('HO⁻ en excès transforme l’acide formé en ion carboxylate', 'L’acide éthanoïque est un acide, HO⁻ une base forte : la réaction acide-base entre les deux est totale, ce qui rend la saponification totale.'),
+      F('l’acide est détruit par la chaleur', 'Le chauffage accélère la réaction, il ne détruit pas l’acide : c’est la soude qui le transforme.'),
+      F('HO⁻ est un catalyseur : il n’intervient pas dans les produits', 'HO⁻ est consommé : il se retrouve dans l’ion carboxylate. Ce n’est pas un catalyseur mais un réactif.'),
+    ] } },
+
+  // TSTL · Chimie, synthèses : « Identifier les fonctions ester, anhydride d’acide, amide et chlorure d’acyle dans une formule chimique. »
+  // Erreur visée : prendre un anhydride d’acide pour un ester (un O relié à un C=O), sans voir le deuxième groupe C=O.
+  { id: 'aud-ana-fonctions-acyle', domaine: 'Synthèse organique', titre: 'Quel composé est un anhydride d’acide ?',
+    ...presenter({
+      contexte: 'Quatre composés dérivés de l’acide éthanoïque sont représentés.',
+      liste: [
+        ['A', 'CH₃–CO–O–CH₂–CH₃'],
+        ['B', 'CH₃–CO–NH–CH₃'],
+        ['C', 'CH₃–CO–Cl'],
+        ['D', 'CH₃–CO–O–CO–CH₃'],
+      ],
+      question: 'Quel composé est un anhydride d’acide ?',
+    }),
+    q: 'Quel composé est un anhydride d’acide ?',
+    options: [
+      V('le composé D, CH₃–CO–O–CO–CH₃', 'Dans D, un atome d’oxygène relie deux groupes C=O : c’est la signature d’un anhydride d’acide.'),
+      F('le composé A, CH₃–CO–O–CH₂–CH₃', 'A est un ester : l’atome d’oxygène relie un groupe C=O à un groupe alkyle (CH₂–CH₃), pas à un second groupe C=O.'),
+      F('le composé B, CH₃–CO–NH–CH₃', 'B est un amide : le groupe C=O est lié à un atome d’azote.'),
+      F('le composé C, CH₃–CO–Cl', 'C est un chlorure d’acyle : le groupe C=O est lié à un atome de chlore.'),
+    ],
+    justification: { q: 'Quel critère permet de conclure ?', options: [
+      V('un atome d’oxygène relie deux groupes C=O', 'Les deux groupes acyle, de part et d’autre de l’oxygène, caractérisent l’anhydride d’acide.'),
+      F('un groupe C=O est lié à un atome d’oxygène', 'Ce critère est aussi vrai pour un ester : il ne suffit pas, il faut regarder ce qui est lié à cet oxygène.'),
+      F('la formule contient plusieurs atomes d’oxygène', 'Le nombre d’atomes d’oxygène ne suffit pas : le critère est la liaison de l’oxygène à deux groupes C=O.'),
+    ] } },
 ];
