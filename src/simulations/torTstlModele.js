@@ -1,38 +1,46 @@
 // Modèle de la simulation 429 « Régulation tout ou rien : seuils, hystérésis et courbe T(t) » (terminale STL, SPCL, Systèmes et procédés).
 // Situation : une enceinte (incubateur de laboratoire) chauffée par une lampe, commandée en tout ou rien par un relais.
 // Hypothèses (affichées dans la simulation) :
-//   - bilan thermique de l'air et des parois : C dT/dt = y·P − K (T − Ta), avec C = 1 500 J/K (capacité thermique équivalente), K = 1,0 W/K
-//     (pertes vers la salle), Ta = 18 °C ; y = 1 relais fermé, 0 relais ouvert ; température de l'enceinte supposée uniforme ;
-//   - sonde du 1er ordre (retard τ = 15 s) ; mesure lue chaque seconde par le microcontrôleur, avec une petite fluctuation (bruit ≈ 0,1 °C) ;
-//   - relais idéal (aucun délai), lampe qui chauffe dès qu'elle est alimentée ;
+//   - bilan thermique de l'air et des parois : C dT/dt = Pl − K (T − Ta), avec C = 1 500 J/K (capacité thermique équivalente), K = 1,0 W/K
+//     (pertes vers la salle), Ta = 18 °C ; température de l'enceinte supposée uniforme ;
+//   - inertie de la lampe (cause principale du retard de la régulation) : la puissance Pl cédée à l'air suit celle du relais avec un retard du
+//     1er ordre, τL = 40 s (le verre et le support de la lampe chauffent et refroidissent lentement : coupée, la lampe reste chaude un moment ;
+//     allumée, elle met du temps à chauffer l'air) : τL dPl/dt = y·P − Pl, y = 1 relais fermé, 0 relais ouvert ;
+//   - sonde du 1er ordre, peu inertielle (τ = 5 s) ; mesure lue toutes les 5 s (sleep(5)) par le microcontrôleur, avec une petite fluctuation (≈ 0,1 °C) ;
+//   - relais idéal (aucun délai) ;
 //   - règle à un seuil : y = 1 si mesure < seuil, sinon 0 ; règle à deux seuils : y = 1 si mesure < seuil bas, y = 0 si mesure > seuil haut,
 //     sinon y ne change pas (hystérésis).
 // Ce modèle ne sert qu'à la simulation : les exercices ne s'appuient jamais sur lui (ils lisent des enregistrements « types »).
 import { NB, nbf, lireNb, bruit } from './torModele.js';
 export { NB, nbf, lireNb };
 
-export const CTH = 1500, KP = 1.0, TA = 18, TAU_S = 15, DT = 0.5;
+export const CTH = 1500, KP = 1.0, TA = 18, TAU_S = 5, TAU_L = 40, DT = 0.5, PAS_MES = 5;
 export const PUISSANCES = [25, 40, 80];
 export const DUREE = 2400;                       // 40 min simulées
 export const DEPUIS = 900;                       // grandeurs utiles mesurées après la première montée (15 min)
 
+// un pas de temps de la physique (état e = {T, Ts, Pl}) ; y = commande du relais (0 ou 1)
+export function pas(e, y, P, dt = DT) {
+  return { T: e.T + dt * (e.Pl - KP * (e.T - TA)) / CTH, Ts: e.Ts + dt * (e.T - e.Ts) / TAU_S, Pl: e.Pl + dt * (y * P - e.Pl) / TAU_L };
+}
 // regle : { type: 'un', c } ou { type: 'deux', bas, haut } ; renvoie une image par seconde
 export function simuler({ P = 40, regle, duree = DUREE, T0 = TA, bruitAmp = 1 }) {
-  let T = T0, Ts = T0, y = 0;
+  let e = { T: T0, Ts: T0, Pl: 0 }, y = 0, m = T0;
   const images = [], marches = [];
   const pasCommande = Math.round(1 / DT);
   for (let i = 0; i <= duree / DT; i++) {
     const t = i * DT;
-    if (i % pasCommande === 0) {
-      const m = Ts + bruitAmp * bruit(t);
-      const avant = y;
-      if (regle.type === 'un') y = m < regle.c ? 1 : 0;
-      else if (m < regle.bas) y = 1; else if (m > regle.haut) y = 0;
-      if (y === 1 && avant === 0) marches.push(t);
-      images.push({ t, T, Ts, m, y });
+    if (i % pasCommande === 0) {                       // une image par seconde ; la sonde est lue toutes les PAS_MES secondes
+      if (t % PAS_MES === 0) {
+        m = e.Ts + bruitAmp * bruit(t);
+        const avant = y;
+        if (regle.type === 'un') y = m < regle.c ? 1 : 0;
+        else if (m < regle.bas) y = 1; else if (m > regle.haut) y = 0;
+        if (y === 1 && avant === 0) marches.push(t);
+      }
+      images.push({ t, T: e.T, Ts: e.Ts, m, y, Pl: e.Pl / P });
     }
-    T += DT * (y * P - KP * (T - TA)) / CTH;
-    Ts += DT * (T - Ts) / TAU_S;
+    e = pas(e, y, P);
   }
   return { images, marches };
 }
@@ -87,6 +95,6 @@ export function diagDefi(d) {
   const resume = `La température varie de ${nbf(r.Tmin, 1)} à ${nbf(r.Tmax, 1)} °C, avec ${nbf(r.parHeure, 0)} mises en marche par heure.`;
   if (dansBande && peu) return { ok: true, msg: `✓ Cahier des charges respecté. ${resume}`, r };
   if (!dansBande && !peu) return { ok: false, msg: `${resume} La température sort de la bande et le relais commute trop : centrez les seuils sur ${nbf(d.c, 0)} °C et ajustez leur écart.`, r };
-  if (!dansBande) return { ok: false, msg: `${resume} La température sort de la bande ${nbf(d.c - d.tol, 1)} à ${nbf(d.c + d.tol, 1)} °C : rapprochez les seuils (ou centrez-les mieux), en tenant compte du dépassement dû au retard de la sonde.`, r };
+  if (!dansBande) return { ok: false, msg: `${resume} La température sort de la bande ${nbf(d.c - d.tol, 1)} à ${nbf(d.c + d.tol, 1)} °C : rapprochez les seuils (ou centrez-les mieux), en tenant compte du dépassement dû à l’inertie de la lampe.`, r };
   return { ok: false, msg: `${resume} C’est plus que ${d.maxH} par heure : écartez un peu les seuils pour que le relais commute moins souvent.`, r };
 }

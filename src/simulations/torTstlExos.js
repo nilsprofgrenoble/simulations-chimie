@@ -32,11 +32,11 @@ export const TORS_SIT = [
             F('Les deux en dessous de 30\u00a0°C, par exemple 28 et 29\u00a0°C', 'Le milieu serait 28,5\u00a0°C : la moyenne serait sous la consigne.'),
           ] },
         { id: 'ecart', titre: 'Quel écart entre les seuils', q: 'On veut limiter les mises en marche du relais, tout en gardant la température entre 28 et 32\u00a0°C. Quel écart faut-il choisir entre les deux seuils ?',
-          aide: 'Un écart plus grand réduit les commutations mais agrandit l’oscillation ; le retard de la sonde fait dépasser un peu les seuils.',
+          aide: 'Un écart plus grand réduit les commutations mais agrandit l’oscillation ; l’inertie de la lampe (encore chaude après la coupure) fait dépasser un peu les seuils.',
           o: [
             F('Le plus petit possible, 0,2\u00a0°C : très précis', 'Avec des seuils presque confondus, le relais bascule sans arrêt : c’est presque un seul seuil.'),
             F('Le plus grand possible, 10\u00a0°C : le relais ne bascule presque plus', 'La température sortirait largement de la bande de 28 à 32\u00a0°C.'),
-            V('Un écart de 2 à 3\u00a0°C : les dépassements restent dans la bande', 'Les seuils doivent être un peu à l’intérieur de la bande : le retard de la sonde les fait dépasser.'),
+            V('Un écart de 2 à 3\u00a0°C : les dépassements restent dans la bande', 'Les seuils doivent être un peu à l’intérieur de la bande : l’inertie de la lampe les fait dépasser.'),
           ] },
       ],
       retenir: ['Seuils centrés sur la consigne : température moyenne égale à la consigne.', 'Seuils écartés : moins de commutations mais oscillation plus grande ; la bande exigée fixe l’écart maximal.'],
@@ -93,17 +93,17 @@ export const TORS_ANA = [
       F('Le voyant s’allume quand la température est exactement égale au seuil', 'Le test « T > SEUIL_ALERTE » est vrai pour toute mesure au-dessus du seuil.'),
     ] } },
 
-  // [TOR] Erreur visée : « une lampe plus puissante régule mieux » (oubli du dépassement dû au retard de la sonde).
+  // [TOR] Erreur visée : « une lampe plus puissante régule mieux » (oubli du dépassement dû à l’inertie de la lampe).
   { id: 'tor2-ana-puissance', domaine: DOM, titre: 'Une lampe plus puissante',
-    ...presenter({ contexte: `${CTX} Seuils à 29 et 31\u00a0°C. On remplace la lampe de 40\u00a0W par une lampe de 80\u00a0W. La sonde réagit avec un retard ; rien d’autre ne change.` }),
-    q: 'Quand la température monte, la mesure atteint le seuil haut et le relais s’ouvre. Avec la lampe de 80\u00a0W, l’air est alors…', options: [
-      F('moins chaud qu’avec la lampe de 40\u00a0W, car la lampe chauffe plus vite que l’autre', 'Plus de puissance, c’est une montée plus rapide, donc un air plus avancé quand la mesure arrive au seuil.'),
-      V('plus chaud : il dépasse davantage le seuil haut', 'La sonde est en retard : pendant ce retard, l’air continue de monter, et plus vite avec 80\u00a0W.'),
-      F('exactement à 31\u00a0°C, car le seuil est le même', 'Le seuil porte sur la mesure de la sonde, pas sur la température réelle de l’air.'),
+    ...presenter({ contexte: `${CTX} Seuils à 29 et 31\u00a0°C. On remplace la lampe de 40\u00a0W par une lampe de 80\u00a0W. La lampe reste chaude un moment après la coupure et met du temps à chauffer à l’allumage ; rien d’autre ne change.` }),
+    q: 'Quand la température monte, la mesure atteint le seuil haut et le relais s’ouvre. Avec la lampe de 80\u00a0W, la température de l’air va ensuite…', options: [
+      F('monter moins haut qu’avec la lampe de 40\u00a0W, car elle chauffe plus vite', 'Plus de puissance, c’est plus de chaleur encore cédée par la lampe après la coupure : la montée continue davantage.'),
+      V('monter davantage : il dépasse plus le seuil haut', 'La lampe reste chaude après la coupure et continue de chauffer l’air ; avec 80\u00a0W elle garde plus de chaleur à céder.'),
+      F('s’arrêter exactement à 31\u00a0°C, car le seuil est le même', 'Le relais s’ouvre à 31\u00a0°C, mais la lampe, encore chaude, continue de chauffer l’air un moment.'),
     ],
     justification: { q: 'Comment en tenir compte ?', options: [
       F('Il faut toujours choisir la lampe la plus puissante possible', 'Une lampe plus puissante dépasse davantage les seuils : ce n’est pas toujours un avantage.'),
-      V('Le dépassement grandit : on rapproche les seuils de la consigne', 'Le dépassement vient du retard de la sonde ; il croît avec la vitesse de montée.'),
+      V('Le dépassement grandit : on rapproche les seuils de la consigne', 'Le dépassement vient de l’inertie de la lampe ; il croît avec sa puissance.'),
       F('Il faut retarder la mesure pour que le relais bascule plus tard', 'Cela augmenterait encore le dépassement.'),
     ] } },
 ];
@@ -113,18 +113,18 @@ export const TORS_VAL = [
   // Erreur visée : ne vérifier qu'un critère sur deux (bande respectée, mais commutations trop nombreuses).
   P({ id: 'tor2-val-seuils-proches', domaine: DOM, niveau: 2, titre: 'Des seuils très proches : conforme ?', plausible: false,
     ...presenter({ contexte: `${CTX} On teste des seuils à 29,5 et 30,5\u00a0°C pendant 40 minutes.`,
-      liste: [['Cahier des charges', 'température comprise entre 29 et 31\u00a0°C ; au plus 12 mises en marche du relais par heure'], ['Résultat de l’essai', 'température entre 29,4 et 30,7\u00a0°C ; 17 mises en marche par heure']],
-      suite: 'Un élève conclut : « La température reste entre 29 et 31\u00a0°C : le cahier des charges est respecté. »' }),
-    reperes: [['Critères', 'température dans la bande ET au plus 12 mises en marche par heure']],
+      liste: [['Cahier des charges', 'température comprise entre 28,5 et 31,5\u00a0°C ; au plus 6 mises en marche du relais par heure'], ['Résultat de l’essai', 'température entre 29,4 et 31,0\u00a0°C ; 10 mises en marche par heure']],
+      suite: 'Un élève conclut : « La température reste entre 28,5 et 31,5\u00a0°C : le cahier des charges est respecté. »' }),
+    reperes: [['Critères', 'température dans la bande ET au plus 6 mises en marche par heure']],
     estimation: { q: 'Combien de critères le cahier des charges impose-t-il, et combien l’élève en a-t-il vérifié ?', aide: 'Relisez le cahier des charges : y a-t-il une ou deux conditions ?', conclusion: 'Deux critères sont imposés (la bande de température et le nombre de mises en marche) ; l’élève n’en a vérifié qu’un : sa conclusion n’est pas plausible.', options: [
       F('un seul critère imposé, et il est vérifié', 'Le cahier des charges comporte la bande de température et le nombre de mises en marche par heure : deux critères.'),
       V('deux critères, un seul vérifié', 'Il a regardé la température, pas le nombre de mises en marche du relais.'),
       F('deux critères imposés, qui sont tous les deux vérifiés', 'Il n’a rien dit du nombre de mises en marche par heure.'),
     ] },
-    ver: 'Température : 29,4 à 30,7\u00a0°C, dans la bande de 29 à 31\u00a0°C : premier critère respecté. Mises en marche : 17 par heure, plus que 12 : second critère non respecté. Le cahier des charges n’est donc pas respecté : des seuils trop proches font basculer le relais trop souvent et l’usent. Il faut écarter un peu les seuils, tout en gardant la température dans la bande.',
+    ver: 'Température : 29,4 à 31,0\u00a0°C, dans la bande de 28,5 à 31,5\u00a0°C : premier critère respecté. Mises en marche : 10 par heure, plus que 6 : second critère non respecté. Le cahier des charges n’est donc pas respecté : des seuils trop proches font basculer le relais trop souvent et l’usent. Il faut écarter un peu les seuils, tout en gardant la température dans la bande.',
     q2: 'Quelle erreur l’élève a-t-il faite ?',
     options: [
-      F('Il a mal lu la température : elle sort de la bande', 'Sa lecture est juste : la température reste bien entre 29 et 31\u00a0°C.'),
+      F('Il a mal lu la température : elle sort de la bande', 'Sa lecture est juste : la température reste bien entre 28,5 et 31,5\u00a0°C.'),
       V('Il n’a vérifié qu’un critère sur deux', 'Une conclusion se justifie par tous les critères du cahier des charges.'),
       F('Il aurait dû comparer la température aux seuils programmés', 'Les seuils sont des réglages ; le critère à respecter est celui du cahier des charges.'),
     ] }),
@@ -144,6 +144,6 @@ export const TORS_VAL = [
     options: [
       V('Il a pris la consigne pour la moyenne, sans regarder les seuils', 'Le programme ne contient pas la consigne : la moyenne dépend du milieu des seuils.'),
       F('Il a confondu la température moyenne et la température maximale atteinte', 'Il ne parle pas du maximum : son erreur est de croire que la moyenne égale la consigne.'),
-      F('Il a oublié que la sonde réagit en retard', 'Le retard dépasse un peu les seuils, mais n’explique pas l’écart d’environ 1\u00a0°C.'),
+      F('Il a oublié que la lampe reste chaude après la coupure', 'Cette inertie dépasse un peu les seuils, mais n’explique pas l’écart d’environ 1\u00a0°C.'),
     ] }),
 ];
