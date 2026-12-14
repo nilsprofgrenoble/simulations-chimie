@@ -151,4 +151,28 @@ export const AUD_ANA = [
       F('le dépôt de tartre ne change que la température des fluides, pas la puissance', 'Le tartre agit sur le transfert lui-même, donc sur K, et par conséquent sur la puissance échangée.'),
       F('P est inversement proportionnelle à K : plus K est petit, plus P est grand', 'Dans la relation P = K × S × ΔT_ml, K multiplie : plus il est petit, plus P est petite.'),
     ] } },
+  // TSTL · Distillation : « Identifier les paramètres agissant sur le pouvoir séparateur des colonnes en exploitant une documentation. »
+  // Erreur visée : confondre pouvoir séparateur (pureté du distillat) et quantité recueillie, ou ne regarder que la longueur de la colonne.
+  { id: 'aud-ana-pouvoir-separateur', domaine: 'Distillation', titre: 'Choisir la colonne qui sépare le mieux l’éthanol de l’eau',
+    ...presenter({
+      contexte: NB('On veut un distillat le plus riche possible en éthanol à partir d’un mélange eau–éthanol, avec le même ballon et la même vitesse de chauffe. La documentation du fabricant donne le nombre de plateaux théoriques de trois colonnes.'),
+      liste: [
+        ['Colonne de Vigreux de 15 cm', '2 plateaux théoriques'],
+        ['Colonne de Vigreux de 30 cm', '4 plateaux théoriques'],
+        ['Colonne de 30 cm garnie d’anneaux de verre', '8 plateaux théoriques'],
+      ],
+      question: 'Quelle colonne faut-il choisir ?',
+    }),
+    q: 'Quelle colonne faut-il choisir ?',
+    options: [
+      V('la colonne de 30 cm garnie d’anneaux', 'C’est celle qui a le plus de plateaux théoriques (8) : le distillat sera le plus riche en éthanol.'),
+      F('la colonne de Vigreux de 30 cm, car elle est la plus longue', 'La longueur n’est pas le seul paramètre : à longueur égale, la colonne garnie a deux fois plus de plateaux (8 contre 4).'),
+      F('la colonne de Vigreux de 15 cm, car la vapeur la traverse plus vite', 'Une colonne courte laisse peu de plateaux (2) : la vapeur est moins enrichie en éthanol.'),
+      F('aucune, la colonne ne change pas la composition du distillat', 'La colonne multiplie les équilibres liquide–vapeur successifs : c’est elle qui permet d’obtenir un distillat plus riche que dans une distillation simple.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('plus de plateaux théoriques, plus d’enrichissements successifs en éthanol', 'Chaque plateau théorique correspond à un équilibre liquide–vapeur : la vapeur s’enrichit un peu plus en constituant volatil à chaque plateau.'),
+      F('plus de plateaux théoriques donnent un volume de distillat plus grand', 'Le pouvoir séparateur décrit la pureté du distillat, pas le volume recueilli : ce sont deux grandeurs différentes.'),
+      F('une colonne plus compliquée chauffe plus vite le mélange et améliore la séparation', 'La colonne ne sert pas à chauffer : la vitesse de chauffe est la même dans les trois cas, seule la séparation change.'),
+    ] } },
 ];
