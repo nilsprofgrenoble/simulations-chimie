@@ -197,12 +197,12 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
   // Quatre entrées : « Simulations » (les niveaux), « S'entraîner » (exercices par compétence et jeux), « Mes outils » (comptes connectés), « Mes devoirs » (élèves)
   const menusSims = menus.filter(m => !['OUTILS', 'COMP', 'JEUX'].includes(m.key));
   const menuOutils = menus.find(m => m.key === 'OUTILS');
-  // « S'entraîner » : les exercices par compétence (dont « Je m'entraîne ! », en premier) et les jeux. Ce ne sont pas des simulations : menu à part.
+  // « S'entraîner » : « Je m'entraîne ! » (niveau → chapitre → la page du chapitre) et les jeux. Ce ne sont pas des simulations : menu à part.
   const menuComp = menus.find(m => m.key === 'COMP'), menuJeux = menus.find(m => m.key === 'JEUX');
   const simsComp = menuComp?.groupes.flatMap(g => g.sims || []) || [];
   const menuEntrainer = (menuComp || menuJeux) ? { key: 'ENTR', label: "S'entraîner", groupes: [
     ...(simsComp.some(x => x.id === 38) ? [{ label: 'Réviser un chapitre', sims: simsComp.filter(x => x.id === 38) }] : []),
-    ...(simsComp.some(x => x.id !== 38) ? [{ label: 'Travailler une compétence', sims: simsComp.filter(x => x.id !== 38) }] : []),
+    // Les pages S'APP, ANA, REA et VAL ne sont plus au menu (décision du 15 déc.) : elles restent ouvertes par lien, par code et depuis le bas de « Je m'entraîne »
     ...(menuJeux ? menuJeux.groupes.map(g => ({ ...g, label: 'Jouer' })) : []),
   ] } : null;
   const entrainerActif = niveauActif === 'COMP' || [81, 113, 290, 291].includes(activeId);   // les jeux (liste JEUX_IDS d'App.jsx) sont rangés dans « S'entraîner »
