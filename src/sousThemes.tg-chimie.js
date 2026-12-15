@@ -28,7 +28,7 @@ export default {
     { id: 'familles', nom: 'Esters, amines, amides, halogénoalcanes', capacite: 'Reconnaître les familles fonctionnelles (esters, amines, amides, halogénoalcanes) et nommer ces espèces à l’aide des règles de nomenclature fournies.',
       refs: ['37:prevoir:pol-ana-classe-amine', '37:prevoir:pol-ana-nom-amide', '37:prevoir:pol-ana-halogenoalcane', '77:plausible:pol-val-nom-inverse'] },
     { id: 'polymeres', nom: 'Polymères', capacite: 'Identifier le motif d’un polymère à partir de sa formule ; citer des polymères naturels et synthétiques et des utilisations courantes.',
-      refs: ['34:pol-sapp-pvc', '37:prevoir:pol-ana-motif-cl', '37:prevoir:pol-ana-monomere', '77:plausible:pol-val-naturel', '36:pol-calcul'] },
+      refs: ['34:pol-sapp-pvc', '37:prevoir:pol-ana-motif-cl', '37:prevoir:pol-ana-monomere', '36:pol-calcul'] },
     { id: 'optimisation', nom: 'Optimiser une étape : vitesse et rendement', capacite: 'Identifier, dans un protocole, les opérations qui optimisent la vitesse de formation d’un produit ; justifier l’augmentation du rendement par un excès d’un réactif ou l’élimination d’un produit.',
       refs: ['34:opt-sapp-rendement', '34:opt-sapp-exces', '37:prevoir:opt-ana-catalyseur', '37:prevoir:opt-ana-exces', '37:prevoir:opt-ana-protocole', '77:plausible:opt-val-nmax', '77:plausible:opt-val-ok', '77:plausible:opt-val-catalyseur', '36:opt-calcul', '37:relation:syn-rel-python-rendement'] },
     { id: 'strategie', nom: 'Enchaîner des étapes : types de réactions', capacite: 'Élaborer une séquence réactionnelle de synthèse à partir d’une banque de réactions ; identifier des réactions d’oxydo-réduction, acide-base, de substitution, d’addition, d’élimination ; calculer le rendement global.',
@@ -42,7 +42,7 @@ export default {
   ],
   'tg-mesure': [
     { id: 'variabilite', nom: 'Variabilité d’une mesure', capacite: 'Exploiter une série de mesures indépendantes (histogramme, moyenne, écart-type) ; discuter l’influence de l’instrument et du protocole ; évaluer qualitativement la dispersion.',
-      refs: ['37:prevoir:dispersion-double', '37:prevoir:decalage-constant', '37:prevoir:mes-ana-histogramme', '77:plausible:mes-val-ecart-type', '77:plausible:mes-derive-balance'] },
+      refs: ['37:prevoir:dispersion-double', '37:prevoir:mes-ana-histogramme', '77:plausible:mes-val-ecart-type', '77:plausible:mes-derive-balance'] },
     { id: 'typeA', nom: 'Incertitude-type de type A', capacite: 'Définir qualitativement une incertitude-type ; l’évaluer par une approche statistique (type A) : u = s / √n.',
       refs: ['34:incertA.0', '37:relation:incertitude-type-A', '37:hypothese:type-A', '37:probleme:nombre-mesures', '37:prevoir:quatre-fois-plus', '77:plausible:u-plus-grand-que-s', '77:plausible:u-moyenne-ok'] },
     { id: 'typeB', nom: 'Incertitude-type de type B', capacite: 'Évaluer une incertitude-type par une approche non statistique (type B) : tolérance, résolution, graduation.',

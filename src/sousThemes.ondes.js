@@ -16,7 +16,7 @@ const RESEAU = ['34:ondReseau', '37:relation:ond-rel-reseau-lambda', '37:hypothe
   
   '77:plausible:ond-reseau-sinus-superieur-un', '77:plausible:ond-reseau-pas-ok', '77:plausible:ond-spectro-angle-ok', '77:compat:ond-reseau-laser-vert'];
 const DOPPLER = ['34:dop-chariot', '34:dopg-laser', '37:hypothese:ond-hyp-doppler', '37:prevoir:dop-sens', '37:prevoir:dop-proportion',
-  '37:prevoir:dopg-derriere', '37:prevoir:dopg-limite', '37:prevoir:dopg-lumiere', '77:plausible:dop-val-vitesse'];
+  '37:prevoir:dopg-lumiere', '77:plausible:dop-val-vitesse'];
 const ECHO = ['34:ondEcho', '37:prevoir:e2d-eventail',
   '37:prevoir:e2d-profondeur-apparente', '77:plausible:ech-profondeur-sans-moitie', '77:plausible:e2d-frequence-double-profondeur'];
 
@@ -31,7 +31,7 @@ export default {
     { id: 'doppler', nom: 'L’effet Doppler', capacite: 'Exploiter le décalage Doppler δf = f_e·v / c pour déterminer une vitesse ; prévoir le sens du décalage de fréquence.',
       refs: DOPPLER },
     { id: 'niveau-sonore', nom: 'Intensité et niveau sonore', capacite: 'Relier l’intensité sonore et le niveau d’intensité L = 10 log (I / I₀) ; exploiter l’atténuation avec la distance et par absorption.',
-      refs: ['36:son-guide', '36:dop-calcul', '36:dopg-calcul', '34:isn-sapp-niveau', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '37:prevoir:isn-ana-distance', '37:prevoir:isn-ana-facteur', '37:prevoir:isn-ana-champ-libre',
+      refs: ['36:son-guide', '36:dop-calcul', '34:isn-sapp-niveau', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '37:prevoir:isn-ana-distance', '37:prevoir:isn-ana-facteur', '37:prevoir:isn-ana-champ-libre',
         '77:plausible:son-deux-sources-niveau', '77:plausible:isn-val-somme', '77:plausible:isn-val-niveau', '77:plausible:isn-val-distance'] },
   ],
   'tstl-ondes': [
@@ -44,7 +44,7 @@ export default {
     { id: 'doppler', nom: 'L’effet Doppler', capacite: 'Exploiter le décalage Doppler δf = f_e·v / c pour déterminer une vitesse ; prévoir le sens du décalage de fréquence.',
       refs: DOPPLER },
     { id: 'son', nom: 'Le son : hauteur, timbre et niveau sonore', capacite: 'Distinguer hauteur et timbre ; relier l’intensité sonore au niveau en décibels et prévoir l’effet d’une distance ou d’une source de plus.',
-      refs: ['36:dop-calcul', '36:dopg-calcul', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '77:plausible:son-deux-sources-niveau'] },
+      refs: ['36:dop-calcul', '37:relation:ond-rel-niveau-intensite', '37:prevoir:son-distance-niveau', '37:prevoir:son-sources-identiques', '77:plausible:son-deux-sources-niveau'] },
     { id: 'onde-sinus', nom: 'Onde progressive sinusoïdale : périodicités, longueur d’onde et photon', capacite: 'Caractériser une onde progressive sinusoïdale par sa fréquence, sa période, sa longueur d’onde et sa célérité ; distinguer périodicité temporelle et spatiale ; exploiter λ = v·T ; exploiter E = h·f pour un photon.',
       refs: ['36:onde-guide', '37:prevoir:ondsi-ana-photo', '37:prevoir:ondsi-ana-freq', '37:prevoir:ondsi-ana-milieu', '77:plausible:ondsi-val-ultrason', '36:ondsi-relations'] },
     { id: 'onde-puissance', nom: 'Puissance moyenne et amplitude', capacite: 'Exprimer la relation de proportionnalité entre la puissance moyenne transportée par une onde et le carré de l’amplitude du signal.',
