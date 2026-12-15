@@ -97,7 +97,7 @@ export function VieDeClasse({ lignes, apercu, rafraichir = 0 }) {
           <span className="vc-fin" aria-hidden="true">{atteint ? <Pic n="trophy" t={26}/> : <Pic n="globe" t={26}/>}</span>
         </div>
         <div style={{ fontSize: 14, opacity: .9 }}>
-          <b>{Math.min(reussites, objectif)}</b> sur {objectif} exercices réussis par la classe ({effectif} élèves). Chacun compte pour {MAX_PAR_ELEVE} au plus :
+          <b>{Math.min(reussites, objectif)}</b> sur {objectif} exercices réussis par la classe ({effectif} élève{effectif > 1 ? 's' : ''}). Chacun compte pour {MAX_PAR_ELEVE} au plus :
           c’est l’effort de tous qui fait avancer la fusée.
           {prog.reussis > 0 && <> Toi, cette semaine : <b>{Math.min(prog.reussis, MAX_PAR_ELEVE)}</b> <Pic n="dumbbell"/></>}
         </div>
