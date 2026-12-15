@@ -158,6 +158,19 @@
     const trouve = re => noms.findIndex(n => re.test(n));
     return { bas: trouve(/seuil\s*bas/i), haut: trouve(/seuil\s*haut/i), h: trouve(/^h\s*(\(|$)/i), p: trouve(/pompe/i) };
   }
+  // dernière mesure où une condition était vraie (elle ne dure qu'une mesure : on la garde sous les yeux)
+  function dernierDecl(L, c) {
+    const noms = document.getElementById('titres').value.split(';').map(x => x.trim());
+    const ct = noms.findIndex(n => /^t\s*(\(|$)/i.test(n));
+    for (let i = L.length - 2; i >= 0; i--) {
+      const v = L[i].v, hh = Number(v[c.h]), b = Number(v[c.bas]), H = Number(v[c.haut]);
+      if (![hh, b, H].every(Number.isFinite) || hh < -2 || hh > 30) continue;
+      const quand = ct >= 0 && Number.isFinite(Number(v[ct])) ? ' à t = ' + fr(Number(v[ct])) + ' s' : '';
+      if (hh < b) return '<br><small>Dernière condition vraie' + quand + ' : h = ' + fr(hh) + ' &lt; ' + fr(b) + ' cm → pompe mise en marche.</small>';
+      if (hh > H) return '<br><small>Dernière condition vraie' + quand + ' : h = ' + fr(hh) + ' &gt; ' + fr(H) + ' cm → pompe arrêtée.</small>';
+    }
+    return '';
+  }
   async function majN() {
     const ess = (typeof essais !== 'undefined' && essais.length) ? essais[essais.length - 1] : null;
     const c = colonnesN(), ok = c.bas >= 0 && c.haut >= 0 && c.h >= 0 && c.p >= 0;
@@ -191,7 +204,7 @@
     else if (allume && eteint) msg('alerte', '<strong>D’après les mesures reçues</strong> : h = ' + t + ' vérifie les deux conditions (le seuil bas est au-dessus du seuil haut !) : la pompe est arrêtée par la dernière.');
     else if (allume) msg('allume', '<strong>D’après les mesures reçues</strong> : h = ' + t + ' &lt; ' + fr(bas) + ' cm → le bloc qui <strong>met la pompe en marche</strong> s’exécute.');
     else if (eteint) msg('eteint', '<strong>D’après les mesures reçues</strong> : h = ' + t + ' &gt; ' + fr(haut) + ' cm → le bloc qui <strong>arrête la pompe</strong> s’exécute.');
-    else msg('garde', '<strong>D’après les mesures reçues</strong> : h = ' + t + (bas === haut ? ' est égale au seuil' : ' est entre ' + fr(bas) + ' et ' + fr(haut) + ' cm') + ' → <strong>aucune condition n’est vraie</strong> : la pompe garde son état (elle est ' + etatP + ').');
+    else msg('garde', '<strong>D’après les mesures reçues</strong> : h = ' + t + (bas === haut ? ' est égale au seuil' : ' est entre ' + fr(bas) + ' et ' + fr(haut) + ' cm') + ' → <strong>aucune condition n’est vraie</strong> : la pompe garde son état (elle est ' + etatP + ').' + dernierDecl(L, c));
     const classeDe = i => { for (const z of ['mesure', 'secu', 'allume', 'eteint']) if (i >= d.zones[z][0] && i <= d.zones[z][1]) return z; return ''; };
     const actifs = { mesure: true, secu, allume, eteint };
     const badge = i => {
