@@ -1,6 +1,27 @@
 // Exercices retirés des parcours après revue de conformité au programme (TSTL) : la clé est celle du suivi (« 37:prevoir:id », « 77:plausible:id », « 36:id »).
 // Retrait réversible : l'exercice reste dans le code, il n'est simplement plus proposé ; son code affiché ne change pas.
 export const RETIRES = new Set([
+  // Tri du 15 déc. 2026 (règle de Nils : sans phrase exacte du programme, énoncé ambigu ou science douteuse = retiré ; réversible)
+  // 2GT : durées de reflux, masse de poudre / nombre d'essais (aucune capacité)
+  '34:syn2gt-sapp-duree', '34:test2gt-sapp-poudre',
+  // TG : tampon chiffré, polymère (nombre de motifs), pH d'un acide faible par formule, dilution d'acide faible, doublon de dilution, tampon dilué
+  '34:tmp-sapp-ajout', '34:tmp-sapp-prepa', '36:tmp-calcul', '34:pol-sapp-pvc', '77:plausible:pol-val-naturel',
+  '34:ab-acf-sapp-ph', '37:relation:ab-rel-ph-acide-faible', '37:hypothese:ab-hyp-ph-acide-faible', '77:plausible:ab-ph-formule-base', '77:plausible:ab-acf-ph-trop-bas',
+  '36:ab-acf-rea-dilution', '37:prevoir:ab-dilution-acide-faible', '77:plausible:ab-ph-equivalence-ok', '37:prevoir:ab-tamp-ana-dilution', '37:prevoir:tmp-ana-dilution',
+  // Extraction : coefficient de distribution et passes successives
+  '34:extrac-sapp-distrib', '34:extrac-sapp-passes', '36:extrac-partage', '77:plausible:extrac-val-pH',
+  // Régulation, signaux, mesure : bande proportionnelle, hystérésis, Shannon, sonde du 1er ordre, décalage constant, gain
+  '37:prevoir:reg-bande-proportionnelle', '37:prevoir:reg-hysteresis-double', '37:prevoir:sig-prev-repliement', '77:plausible:sig-shannon-insuffisant', '37:prevoir:sig-prev-rampe-retard', '37:prevoir:decalage-constant', '37:prevoir:gain',
+  // Sommateur, plage du CAN, saturation
+  '37:prevoir:amp-ana-negatif', '37:prevoir:amp-ana-continu', '34:amp-sapp-plage', '77:plausible:amp-val-sat', '36:amp-decalage',
+  // Cristallisation sous pression, deux mesures de champ, effet Doppler (limites), calcul Doppler
+  '77:plausible:crist-buchner-pression', '77:compat:deux-mesures-champ', '37:prevoir:dopg-derriere', '37:prevoir:dopg-limite', '36:dopg-calcul',
+  // 1STL : énergie et durée de chauffe du bain (aucune capacité thermique en 1STL)
+  '34:tor1-sapp-montee',
+  // Gravitation et poids en TSTL PCM (loi de gravitation non citée ; poids : aucune phrase propre à la terminale)
+  '37:prevoir:grv-ana-reciproque', '37:prevoir:grv-ana-distance', '37:prevoir:grv-ana-masse', '37:prevoir:grv-ana-altitude', '77:plausible:grv-val-force', '77:plausible:grv-val-poids', '36:grv-force', '36:grv-poids',
+  // Loi de Malus (SAPP801/802), retirée sur la règle du 15 déc. malgré le balisage « pour aller plus loin » du 10 déc.
+  '34:pol-sapp-malus',
   // Loi de Malus ; modulation d'amplitude et circuit RLC accordé (sélectivité) ; formule d'une tache de diffraction pour un disque optique
   '36:pol-malus', '37:prevoir:por-ana-modul', '37:prevoir:por-ana-accord', '37:prevoir:por-ana-voisine', '77:plausible:por-val-accord', '36:por-accord', '36:por-selectivite',
   '36:cap-diam', '36:cap-rap', '77:plausible:cap-val-on',
