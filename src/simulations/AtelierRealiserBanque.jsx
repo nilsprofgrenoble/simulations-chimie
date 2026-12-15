@@ -1,4 +1,4 @@
-import { Frac, FormuleEnLigne, avecIndices, lireNombre, nbCS } from "../commun";
+import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
 import { SPECS as SPECS_ISOLER, creerFormule, aIsoler } from './isolerChapitres.js';
 import * as M_CV from './chimieVerteModele.js';
@@ -9587,7 +9587,7 @@ const AFFINES = [
   { id: 'aff-capteur', domaine: 'Capteur : caractéristique et sensibilité', titre: 'Niveau 3 : de la tension de sortie à la température mesurée (Us = U0 + S·θ), formule d’abord, un seul calcul', capacite: 'Utiliser la caractéristique de transfert d’un ensemble capteur-conditionneur pour évaluer la grandeur d’entrée à partir de la grandeur de sortie',
     cibles: ['θ', 'S'], rel: 'U_s = U_0 + S·θ', y: { s: 'U_s', u: 'mV' }, sign: 1, contexte: 'Un capteur de température suivi de son conditionneur a une caractéristique de transfert affine : la tension de sortie Us vaut U0 à 0 °C et augmente de S (sensibilité) par degré.',
     schema: undefined, terms: [[{ s: 'U_0', u: 'mV', min: 200, max: 600 }], [{ s: 'S', u: 'mV·°C⁻¹', min: 5, max: 20 }, { s: 'θ', u: '°C', min: 10, max: 80 }]] },
-  { id: 'aff-etalonnage', domaine: 'Dosages par étalonnage (BTS)', titre: 'Niveau 3 : de l’absorbance à la concentration (A = a·c + b), formule d’abord, un seul calcul', capacite: 'Exploiter une droite d’étalonnage pour déterminer une concentration (référentiel BTS non relu mot pour mot)',
+  { id: 'aff-etalonnage', domaine: 'Dosages par étalonnage (BTS)', titre: 'Niveau 3 : de l’absorbance à la concentration (A = a·c + b), formule d’abord, un seul calcul', capacite: 'Exploiter une droite d’étalonnage pour déterminer une concentration (référentiel BTS S3 et S5 : « Exploiter une courbe d’étalonnage »)',
     cibles: ['c'], rel: 'A = a·c + b', y: { s: 'A', u: '' }, sign: 1, contexte: 'Une droite d’étalonnage relie l’absorbance A d’une solution à sa concentration c : la pente a et l’ordonnée à l’origine b (le « blanc ») sont déterminées avec des solutions étalons.',
     terms: [[{ s: 'b', u: '', min: 0.05, max: 0.1 }], [{ s: 'a', u: 'L·mmol⁻¹', min: 8, max: 16 }, { s: 'c', u: 'mmol·L⁻¹', min: 0.02, max: 0.05 }]] },
 ];
@@ -9839,12 +9839,12 @@ const genChaleurGuide = () => {
 const genEcartIncert = () => {
   if (Math.random() < 0.5) {
     const u1 = alea(0.1, 0.5, 2), u2 = alea(0.3, 0.9, 2), u = Math.sqrt(u1 * u1 + u2 * u2);
-    return ASSEMBLE(<>Une masse est obtenue par différence de deux pesées, d’incertitudes-types <b>u₁ = {nb(u1)}{NB}mg</b> et <b>u₂ = {nb(u2)}{NB}mg</b>. Les deux pesées sont indépendantes. On cherche l’incertitude-type composée u, en mg.</>, ['u = √(u₁² + u₂²)'], undefined,
+    return ASSEMBLE(<>Une masse est obtenue par différence de deux pesées, d’incertitudes-types <b>u₁ = {nb(u1)}{NB}mg</b> et <b>u₂ = {nb(u2)}{NB}mg</b>. Les deux pesées sont indépendantes. On cherche l’incertitude-type composée u, en mg.</>, [], undefined,
       [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>u</b> ?</>, 'u = √(u_1² + u_2²)', ['u = u_1 + u_2', 'u = √(u_1 + u_2)', 'u = u_1² + u_2²'], 'Pour des grandeurs indépendantes, on additionne les carrés, puis on prend la racine carrée de la somme.', <>Les incertitudes indépendantes se composent « en quadrature » : <b>{avecIndices('u = √(u_1² + u_2²)')}</b>.</>)], [],
       QA('a0', 'u = √(u_1² + u_2²)', 'u', 'mg', u, [[u1 + u2, 'Vous avez additionné les incertitudes : il faut additionner leurs carrés.'], [Math.sqrt(u1 + u2), 'Vous avez pris la racine de la somme des incertitudes, pas des carrés.'], [u1 * u1 + u2 * u2, 'Vous avez oublié la racine carrée.']], 'Calculez u₁² et u₂², additionnez, puis touche « √ ».', <>u = √({nb(u1)}² + {nb(u2)}²) = <b>{avecU(u, 'mg', 3)}</b>.</>));
   }
   const um = alea(0.2, 0.9, 2), ref = alea(95, 105, 4), signe = tire([1, -1]), mes = Number((ref + signe * um * tire([1.3, 1.8, 2.4, 3.1])).toPrecision(4)), EN = Math.abs(mes - ref) / um;
-  return ASSEMBLE(<>On mesure une masse <b>m<sub>mes</sub> = {nb(mes, 4)}{NB}mg</b>, d’incertitude-type <b>u(m) = {nb(um)}{NB}mg</b>. La valeur de référence est <b>m<sub>réf</sub> = {nb(ref, 4)}{NB}mg</b>. On cherche l’écart normalisé E<sub>N</sub> (sans unité).</>, ['E_N = frac(∣m_mes − m_réf∣|u(m))'], undefined,
+  return ASSEMBLE(<>On mesure une masse <b>m<sub>mes</sub> = {nb(mes, 4)}{NB}mg</b>, d’incertitude-type <b>u(m) = {nb(um)}{NB}mg</b>. La valeur de référence est <b>m<sub>réf</sub> = {nb(ref, 4)}{NB}mg</b>. On cherche l’écart normalisé E<sub>N</sub> (sans unité).</>, [], undefined,
     [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>E<sub>N</sub></b> ?</>, 'E_N = frac(∣m_mes − m_réf∣|u(m))', ['E_N = ∣m_mes − m_réf∣·u(m)', 'E_N = frac(∣m_mes − m_réf∣|m_réf)', 'E_N = frac(u(m)|∣m_mes − m_réf∣)'], 'L’écart normalisé compare l’écart (en valeur absolue) à l’incertitude-type : écart divisé par u(m).', <>On divise l’écart ∣m<sub>mes</sub> − m<sub>réf</sub>∣ par u(m) : <b>{avecIndices('E_N = frac(∣m_mes − m_réf∣|u(m))')}</b>.</>)], [],
     QA('a0', 'E_N = frac(∣m_mes − m_réf∣|u(m))', 'E_N', '', EN, [[Math.abs(mes - ref) * um, 'Vous avez multiplié par u(m) : il faut diviser.'], [Math.abs(mes - ref) / ref, 'Vous avez divisé par la valeur de référence : il faut diviser par u(m).'], [um / Math.abs(mes - ref), 'Fraction à l’envers : écart divisé par u(m).']], 'Calculez l’écart en valeur absolue, puis divisez par u(m).', <>E<sub>N</sub> = <Frac haut={`∣${nb(mes, 4)} − ${nb(ref, 4)}∣`} bas={nb(um)} /> = <b>{nb(EN, 3)}</b>.</>));
 };
@@ -9959,6 +9959,177 @@ const genCordeGuide = () => {
     [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>f<sub>n</sub></b> en fonction de n, v et L ?</>, 'f_n = frac(n·v|2·L)', ['f_n = frac(v|2·n·L)', 'f_n = frac(2·L·v|n)', 'f_n = frac(n·v|L)'], 'f = v divisée par λ, et λ = 2L / n : diviser par une fraction revient à multiplier par son inverse.', <>f<sub>n</sub> = <Frac haut="v" bas="λ_n" /> avec λ<sub>n</sub> = <Frac haut="2·L" bas="n" /> : <b>{avecIndices('f_n = frac(n·v|2·L)')}</b>.</>)],
     [QC('c0', <>Convertissez la longueur {nb(Lcm)}{NB}cm en m.</>, 'm', L, Lcm, '1 m = 100 cm : on divise par 100.', <>{nb(Lcm)} / 100 = <b>{avecU(L, 'm', 2)}</b>.</>, [[Lcm / 1000, 'Vous avez divisé par 1 000 : 1 m = 100 cm.']])],
     QA('a0', 'f_n = frac(n·v|2·L)', 'f_n', 'Hz', f, [[v / (2 * n * L), 'Le n est au dénominateur : il doit être au numérateur.'], [2 * L * v / n, 'Fraction à l’envers : n·v au numérateur, 2·L au dénominateur.'], [n * v / L, 'Vous avez oublié le 2 : la longueur d’onde vaut 2L / n.']], 'Calculez n × v au numérateur, 2 × L (en m) au dénominateur.', <>f<sub>n</sub> = <Frac haut={`${n} × ${nb(v)}`} bas={`2 × ${nb(L)}`} /> = <b>{avecU(f, 'Hz', 3)}</b>.</>));
+};
+
+// ───────── Remédiation maths BTS (15 déc. 2026) : isoler, convertir, exp/log, sur le modèle des familles hors BTS ─────────
+// Chaque relation est nommée dans le référentiel BTS Métiers de la chimie (phrase exacte notée dans claude/suivi_remediation_maths_bts.md).
+const assembleBts = (intro, ...suite) => ASSEMBLE(indicesProfond(intro), ...suite);
+const R_GAZ = 8.314;
+// 1. Loi de Beer-Lambert (S5 : « Absorbance ; loi de Beer-Lambert »)
+const genBtsBeer = () => {
+  const A = alea(0.2, 0.9, 2), eps = alea(1500, 20000, 2);
+  if (Math.random() < 0.5) {
+    const lmm = tire([5, 10, 20, 40]), l = lmm / 10, c = A / (eps * l);
+    return assembleBts(<>Une solution colorée placée dans une cuve de <b>ℓ = {lmm}{NB}mm</b> a une absorbance <b>A = {nb(A)}</b> à la longueur d’onde du maximum d’absorption, où ε = <b>{nb(eps)}{NB}L·mol⁻¹·cm⁻¹</b>. La loi de Beer-Lambert s’écrit A = ε·ℓ·c. On cherche la concentration c.</>, ['A = ε·ℓ·c'], undefined,
+      [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>c</b> ?</>, 'c = frac(A|ε·ℓ)', ['c = frac(ε·ℓ|A)', 'c = A·ε·ℓ', 'c = frac(A·ε|ℓ)'], 'c est multipliée par ε et par ℓ : on divise les deux côtés du signe = par ε·ℓ, c’est-à-dire par le produit entier.', <>On divise les deux côtés par ε·ℓ : <b>{avecIndices('c = frac(A|ε·ℓ)')}</b>.</>)],
+      [QC('c0', <>Convertissez ℓ = <b>{lmm}{NB}mm</b> en centimètres (ε est donné en L·mol⁻¹·<b>cm</b>⁻¹).</>, 'cm', l, lmm, '1 cm = 10 mm.', <>{lmm} mm = <Frac haut={String(lmm)} bas="10" /> = <b>{nb(l, 2)}{NB}cm</b>.</>, [[lmm * 0.01, 'Vous avez utilisé le facteur du mètre : 1 mm = 0,1 cm.']])],
+      QA('a0', 'c = frac(A|ε·ℓ)', 'c', 'mol·L⁻¹', c, [[A / (eps * lmm), 'Vous avez gardé ℓ en millimètres : ε est en cm⁻¹, il faut ℓ en cm.'], [eps * l / A, 'Le quotient est à l’envers.'], [A * eps * l, 'Vous avez multiplié par ε·ℓ au lieu de diviser.']], 'Calculez d’abord le produit ε·ℓ, puis divisez A par ce produit.', <>c = <Frac haut={nb(A)} bas={`${nb(eps)} × ${nb(l, 2)}`} /> = <b>{avecU(c, 'mol·L⁻¹', 2)}</b>.</>, 2));
+  }
+  const cu = alea(5, 60, 2), c = cu * 1e-6, l = A / (eps * c);
+  return assembleBts(<>Une solution a une concentration <b>c = {nb(cu)}{NB}µmol·L⁻¹</b> et une absorbance <b>A = {nb(A)}</b> avec ε = <b>{nb(eps)}{NB}L·mol⁻¹·cm⁻¹</b>. La loi de Beer-Lambert s’écrit A = ε·ℓ·c. On cherche la longueur ℓ de la cuve.</>, ['A = ε·ℓ·c'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>ℓ</b> ?</>, 'ℓ = frac(A|ε·c)', ['ℓ = frac(ε·c|A)', 'ℓ = A·ε·c', 'ℓ = frac(A·ε|c)'], 'ℓ est multipliée par ε et par c : on divise les deux côtés par le produit ε·c.', <>On divise les deux côtés par ε·c : <b>{avecIndices('ℓ = frac(A|ε·c)')}</b>.</>)],
+    [QC('c0', <>Convertissez c = <b>{nb(cu)}{NB}µmol·L⁻¹</b> en mol·L⁻¹ (ε contient des mol⁻¹).</>, 'mol·L⁻¹', c, cu, '1 µmol = 10⁻⁶ mol.', <>{nb(cu)} × 10⁻⁶ = <b>{avecU(c, 'mol·L⁻¹', 2)}</b>.</>, [[cu * 1e-3, 'Vous avez utilisé le facteur du milli : 1 µmol = 10⁻⁶ mol.']])],
+    QA('a0', 'ℓ = frac(A|ε·c)', 'ℓ', 'cm', l, [[A / (eps * cu), 'Vous n’avez pas converti c en mol·L⁻¹.'], [eps * c / A, 'Le quotient est à l’envers.'], [A * eps * c, 'Vous avez multiplié par ε·c au lieu de diviser.']], 'Calculez le produit ε·c, puis divisez A par ce produit.', <>ℓ = <Frac haut={nb(A)} bas={`${nb(eps)} × ${sciTxt(c, 2)}`} /> = <b>{avecU(l, 'cm', 2)}</b>.</>, 2));
+};
+// 2. Dilution (S5 : « Préparer une solution … par dissolution ou dilution »)
+const genBtsDilution = () => {
+  const ci = tire([0.50, 1.0, 2.0, 0.20]), Vf = tire([50, 100, 200, 250]);
+  if (Math.random() < 0.55) {
+    const cfm = tire([2.0, 4.0, 5.0, 8.0, 10, 20]), cf = cfm * 1e-3, Vi = cf * Vf / ci;
+    if (!(Vi > 0.4)) return genBtsDilution();
+    return assembleBts(<>On prépare <b>V_f = {Vf}{NB}mL</b> d’une solution étalon de concentration <b>c_f = {nb(cfm)}{NB}mmol·L⁻¹</b> par dilution d’une solution mère de concentration <b>c_i = {nb(ci)}{NB}mol·L⁻¹</b>. La quantité de matière se conserve : c_i·V_i = c_f·V_f. On cherche le volume V_i de solution mère à prélever.</>, ['c_i·V_i = c_f·V_f'], undefined,
+      [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>V_i</b> ?</>, 'V_i = frac(c_f·V_f|c_i)', ['V_i = frac(c_i|c_f·V_f)', 'V_i = frac(c_i·V_f|c_f)', 'V_i = c_f·V_f·c_i'], 'V_i est multiplié par c_i : on divise les deux côtés du signe = par c_i.', <>On divise les deux côtés par c<sub>i</sub> : <b>{avecIndices('V_i = frac(c_f·V_f|c_i)')}</b>.</>)],
+      [QC('c0', <>Convertissez c_f = <b>{nb(cfm)}{NB}mmol·L⁻¹</b> en mol·L⁻¹.</>, 'mol·L⁻¹', cf, cfm, '1 mmol = 10⁻³ mol.', <>{nb(cfm)} × 10⁻³ = <b>{avecU(cf, 'mol·L⁻¹', 2)}</b>.</>, [[cfm * 1e-6, 'Vous avez utilisé le facteur du micro : 1 mmol = 10⁻³ mol.']])],
+      QA('a0', 'V_i = frac(c_f·V_f|c_i)', 'V_i', 'mL', Vi, [[cfm * Vf / ci, 'Vous n’avez pas converti c_f en mol·L⁻¹.'], [ci / (cf * Vf), 'Le quotient est à l’envers.'], [cf * Vf * ci, 'Vous avez multiplié par c_i au lieu de diviser.']], 'Multipliez c_f par V_f, puis divisez par c_i (V_f reste en mL : le volume trouvé est aussi en mL).', <>V<sub>i</sub> = <Frac haut={`${sciTxt(cf, 2)} × ${Vf}`} bas={nb(ci)} /> = <b>{avecU(Vi, 'mL', 2)}</b>.</>, 2));
+  }
+  const Viu = tire([200, 500, 800, 250]), Vi = Viu / 1000, Vf2 = tire([50, 100, 250]), cf = ci * Vi / Vf2;
+  return assembleBts(<>On prélève <b>V_i = {Viu}{NB}µL</b> d’une solution mère de concentration <b>c_i = {nb(ci)}{NB}mol·L⁻¹</b>, qu’on complète à <b>V_f = {Vf2}{NB}mL</b>. La quantité de matière se conserve : c_i·V_i = c_f·V_f. On cherche la concentration c_f obtenue.</>, ['c_i·V_i = c_f·V_f'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>c_f</b> ?</>, 'c_f = frac(c_i·V_i|V_f)', ['c_f = frac(V_f|c_i·V_i)', 'c_f = frac(c_i·V_f|V_i)', 'c_f = c_i·V_i·V_f'], 'c_f est multipliée par V_f : on divise les deux côtés du signe = par V_f.', <>On divise les deux côtés par V<sub>f</sub> : <b>{avecIndices('c_f = frac(c_i·V_i|V_f)')}</b>.</>)],
+    [QC('c0', <>Convertissez V_i = <b>{Viu}{NB}µL</b> en mL (V_f est en mL).</>, 'mL', Vi, Viu, '1 mL = 1 000 µL.', <>{Viu} µL = <Frac haut={String(Viu)} bas="1 000" /> mL = <b>{avecU(Vi, 'mL', 2)}</b>.</>, [[Viu * 1e-6, 'Vous avez utilisé 1 µL = 10⁻⁶ mL.']])],
+    QA('a0', 'c_f = frac(c_i·V_i|V_f)', 'c_f', 'mol·L⁻¹', cf, [[ci * Viu / Vf2, 'Vous n’avez pas converti V_i en mL.'], [Vf2 / (ci * Vi), 'Le quotient est à l’envers.'], [ci * Vi * Vf2, 'Vous avez multiplié par V_f au lieu de diviser.']], 'Multipliez c_i par V_i (en mL), puis divisez par V_f (en mL).', <>c<sub>f</sub> = <Frac haut={`${nb(ci)} × ${nb(Vi, 2)}`} bas={nb(Vf2)} /> = <b>{avecU(cf, 'mol·L⁻¹', 2)}</b>.</>, 2));
+};
+// 3. Équivalence d’un dosage (S5 : « Exploiter une courbe de titrage ou des valeurs de volumes versés aux équivalences … la concentration »)
+const genBtsEquiv = () => {
+  const r = tire([{ A: 'des ions fer(II) Fe²⁺', B: 'permanganate de potassium (MnO₄⁻)', k: 5, rel: 'c_A·V_A = 5·c_B·V_E', rA: 'c_A = frac(5·c_B·V_E|V_A)', f: ['c_A = frac(c_B·V_E|5·V_A)', 'c_A = frac(5·V_A|c_B·V_E)', 'c_A = 5·c_B·V_E·V_A'], note: 'Une mole de MnO₄⁻ réagit avec cinq moles de Fe²⁺.' },
+    { A: 'de l’acide éthanoïque', B: 'd’hydroxyde de sodium (HO⁻)', k: 1, rel: 'c_A·V_A = c_B·V_E', rA: 'c_A = frac(c_B·V_E|V_A)', f: ['c_A = frac(c_B·V_A|V_E)', 'c_A = frac(V_A|c_B·V_E)', 'c_A = c_B·V_E·V_A'], note: 'Une mole d’acide réagit avec une mole d’ions HO⁻.' }]);
+  const cBm = tire([10, 20, 50, 100]), cB = cBm * 1e-3, VA = tire([10.0, 20.0, 25.0]), VE = alea(8, 24, 3), cA = r.k * cB * VE / VA;
+  return assembleBts(<>On dose <b>V_A = {nb(VA)}{NB}mL</b> de solution contenant {r.A}, par une solution {r.B} à <b>c_B = {nb(cBm)}{NB}mmol·L⁻¹</b>. L’équivalence est repérée pour un volume versé <b>V_E = {nb(VE)}{NB}mL</b>. {r.note} À l’équivalence : <b>{avecIndices(r.rel)}</b>. On cherche la concentration c_A.</>, [r.rel], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>c_A</b> ?</>, r.rA, r.f, 'c_A est multipliée par V_A : on divise les deux côtés du signe = par V_A, c’est-à-dire toute l’expression de droite.', <>On divise les deux côtés par V<sub>A</sub> : <b>{avecIndices(r.rA)}</b>.</>)],
+    [QC('c0', <>Convertissez c_B = <b>{nb(cBm)}{NB}mmol·L⁻¹</b> en mol·L⁻¹.</>, 'mol·L⁻¹', cB, cBm, '1 mmol = 10⁻³ mol.', <>{nb(cBm)} × 10⁻³ = <b>{avecU(cB, 'mol·L⁻¹', 2)}</b>.</>, [[cBm * 1e-6, 'Vous avez utilisé le facteur du micro : 1 mmol = 10⁻³ mol.']])],
+    QA('a0', r.rA, 'c_A', 'mol·L⁻¹', cA, [[r.k * cBm * VE / VA, 'Vous n’avez pas converti c_B en mol·L⁻¹.'], [cB * VE / VA, 'Il manque le coefficient ' + r.k + ' de l’équation de dosage.'], [r.k * cB * VA / VE, 'V_E et V_A sont inversés.']].filter(([v]) => Math.abs(v - cA) > 1e-12), 'Multipliez c_B par V_E (les deux volumes en mL), puis divisez par V_A.', <>c<sub>A</sub> = <Frac haut={`${r.k > 1 ? r.k + ' × ' : ''}${sciTxt(cB, 2)} × ${nb(VE)}`} bas={nb(VA)} /> = <b>{avecU(cA, 'mol·L⁻¹', 2)}</b>.</>, 2));
+};
+// 4. Loi d’Arrhénius (S6 : « Loi d’Arrhénius », « énergie d’activation »)
+const genBtsArrhenius = () => {
+  const A0 = tire([1e8, 5e9, 2e10, 1e12]), Ea = alea(40, 90, 2), T = tire([25, 40, 60, 80, 100]), TK = T + 273.15;
+  if (Math.random() < 0.55) {
+    const k = A0 * Math.exp(-Ea * 1e3 / (R_GAZ * TK));
+    return assembleBts(<>Pour une réaction, le facteur préexponentiel vaut <b>A = {sciTxt(A0, 2)}{NB}s⁻¹</b> et l’énergie d’activation <b>E_a = {nb(Ea)}{NB}kJ·mol⁻¹</b>. La loi d’Arrhénius relie k à A, E_a, R = 8,314 J·mol⁻¹·K⁻¹ et T (formulaire). On cherche la constante de vitesse k à <b>{T}{NB}°C</b>.</>, ['ln k = ln A − frac(E_a|R·T)'], undefined,
+      [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>k</b> ?</>, 'k = A·e^(−E_a/(R·T))', ['k = A·e^(E_a/(R·T))', 'k = A·frac(E_a|R·T)', 'k = A·e^(−E_a·R·T)'], 'L’énergie d’activation freine la réaction : l’exposant est négatif, et on multiplie A par cette exponentielle.', <>La loi d’Arrhénius s’écrit <b>{avecIndices('k = A·e^(−E_a/(R·T))')}</b> : l’exposant est négatif.</>)],
+      [QC('c0', <>Convertissez E_a = <b>{nb(Ea)}{NB}kJ·mol⁻¹</b> en J·mol⁻¹ (R est en J).</>, 'J·mol⁻¹', Ea * 1e3, Ea, '1 kJ = 1 000 J.', <>{nb(Ea)} × 1 000 = <b>{avecU(Ea * 1e3, 'J·mol⁻¹', 2)}</b>.</>, []),
+       QC('c1', <>Convertissez la température <b>{T}{NB}°C</b> en kelvins.</>, 'K', TK, T, 'T (K) = θ (°C) + 273,15.', <>{T} + 273,15 = <b>{avecU(TK, 'K', 3)}</b>.</>, [], 3)],
+      QA('a0', 'k = A·e^(−E_a/(R·T))', 'k', 's⁻¹', k, [[A0 * Math.exp(Ea * 1e3 / (R_GAZ * TK)), 'Vous avez oublié le signe moins de l’exposant : k serait plus grand que A.'], [A0 * Math.exp(-Ea * 1e3 / (R_GAZ * T)), 'Vous avez gardé T en °C : il faut des kelvins.'], [A0 * Math.exp(-Ea / (R_GAZ * TK)), 'Vous avez gardé E_a en kJ·mol⁻¹ : il faut des J·mol⁻¹.']], 'Calculez d’abord l’exposant E_a / (R × T) avec les bonnes unités (le résultat n’a pas d’unité), puis la touche « eˣ » avec le signe moins, puis multipliez par A.', <>k = {sciTxt(A0, 2)} × e<sup>−{nb(Ea * 1e3, 2)} / ({nb(R_GAZ, 4)} × {nb(TK, 5)})</sup> = <b>{avecU(k, 's⁻¹', 2)}</b>.</>, 2));
+  }
+  const k = Number((A0 * Math.exp(-Ea * 1e3 / (R_GAZ * TK))).toPrecision(2)), Ean = R_GAZ * TK * Math.log(A0 / k) / 1e3;
+  return assembleBts(<>Pour une réaction à <b>{T}{NB}°C</b>, on mesure <b>k = {nb(k, 2)}{NB}s⁻¹</b>. Le facteur préexponentiel vaut <b>A = {sciTxt(A0, 2)}{NB}s⁻¹</b>. La loi d’Arrhénius s’écrit {avecIndices('k = A·e^(−E_a/(R·T))')}, avec R = 8,314 J·mol⁻¹·K⁻¹. On cherche l’énergie d’activation E_a.</>, ['k = A·e^(−E_a/(R·T))'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>E_a</b> ?</>, 'E_a = R·T·ln(frac(A|k))', ['E_a = R·T·ln(frac(k|A))', 'E_a = −R·T·ln(A·k)', 'E_a = frac(ln(frac(A|k))|R·T)'], 'On divise par A, on prend le logarithme népérien des deux côtés, puis on multiplie par −R·T : le signe moins retourne le rapport.', <>k / A = e<sup>−E_a/(R·T)</sup>, donc ln(k / A) = −E<sub>a</sub> / (R·T), d’où <b>{avecIndices('E_a = R·T·ln(frac(A|k))')}</b>.</>)],
+    [QC('c0', <>Convertissez la température <b>{T}{NB}°C</b> en kelvins.</>, 'K', TK, T, 'T (K) = θ (°C) + 273,15.', <>{T} + 273,15 = <b>{avecU(TK, 'K', 3)}</b>.</>, [], 3)],
+    QA('a0', 'E_a = R·T·ln(frac(A|k))', 'E_a', 'kJ·mol⁻¹', Ean, [[-Ean, 'Le rapport est à l’envers (k / A) : le résultat serait négatif.'], [R_GAZ * T * Math.log(A0 / k) / 1e3, 'Vous avez gardé T en °C : il faut des kelvins.'], [R_GAZ * TK * Math.log(A0 / k), 'Le résultat est en J·mol⁻¹ : divisez par 1 000 pour l’avoir en kJ·mol⁻¹.'], [R_GAZ * TK * Math.log10(A0 / k) / 1e3, 'Vous avez utilisé « log » : il faut « ln », le logarithme népérien.']], 'Calculez A / k, puis « ln », puis multipliez par R et par T (en K). Le résultat est en J·mol⁻¹ : convertissez-le en kJ·mol⁻¹.', <>E<sub>a</sub> = {nb(R_GAZ, 4)} × {nb(TK, 5)} × ln(<Frac haut={sciTxt(A0, 2)} bas={sciTxt(k, 2)} />) = {nb(Ean * 1e3, 3)} J·mol⁻¹ = <b>{avecU(Ean, 'kJ·mol⁻¹', 3)}</b>.</>, 3));
+};
+// 5. Enthalpie libre standard et constante d’équilibre (S6 : « Relier l’enthalpie libre standard de réaction à la constante thermodynamique d’équilibre »)
+const genBtsKeq = () => {
+  const T = tire([25, 50, 80, 100]), TK = T + 273.15;
+  if (Math.random() < 0.5) {
+    const G = tire([-35, -22, -12, -5, 6, 14, 25]), K = Math.exp(-G * 1e3 / (R_GAZ * TK));
+    return assembleBts(<>Pour une réaction à <b>{T}{NB}°C</b>, l’enthalpie libre standard de réaction vaut <b>Δ<sub>r</sub>G° = {nb(G)}{NB}kJ·mol⁻¹</b>. Elle est reliée à la constante d’équilibre K° par Δ<sub>r</sub>G° = −R·T·ln K°, avec R = 8,314 J·mol⁻¹·K⁻¹. On cherche K°.</>, ['ΔG° = −R·T·ln K°'], undefined,
+      [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>K°</b> ?</>, 'K° = e^(−ΔG°/(R·T))', ['K° = e^(ΔG°/(R·T))', 'K° = −frac(ΔG°|R·T)', 'K° = ln(−frac(ΔG°|R·T))'], 'On divise par −R·T, puis on applique la fonction exponentielle aux deux côtés pour défaire ln.', <>ln K° = −ΔG° / (R·T), donc <b>{avecIndices('K° = e^(−ΔG°/(R·T))')}</b>.</>)],
+      [QC('c0', <>Convertissez ΔG° = <b>{nb(G)}{NB}kJ·mol⁻¹</b> en J·mol⁻¹.</>, 'J·mol⁻¹', G * 1e3, G, '1 kJ = 1 000 J.', <>{nb(G)} × 1 000 = <b>{avecU(G * 1e3, 'J·mol⁻¹', 2)}</b>.</>, []),
+       QC('c1', <>Convertissez la température <b>{T}{NB}°C</b> en kelvins.</>, 'K', TK, T, 'T (K) = θ (°C) + 273,15.', <>{T} + 273,15 = <b>{avecU(TK, 'K', 3)}</b>.</>, [], 3)],
+      QA('a0', 'K° = e^(−ΔG°/(R·T))', 'K°', '', K, [[1 / K, 'Vous avez oublié le signe moins de l’exposant.'], [Math.exp(-G / (R_GAZ * TK)), 'Vous avez gardé ΔG° en kJ·mol⁻¹ : il faut des J·mol⁻¹.'], [Math.exp(-G * 1e3 / (R_GAZ * T)), 'Vous avez gardé T en °C : il faut des kelvins.']], 'Calculez l’exposant −ΔG° / (R × T) avec les bonnes unités, puis la touche « eˣ ».', <>K° = e<sup>−({nb(G * 1e3, 2)}) / ({nb(R_GAZ, 4)} × {nb(TK, 5)})</sup> = <b>{nb(K, 3)}</b>.</>, 2));
+  }
+  const K = tire([5, 20, 100, 1000, 5000, 1e5]), G = -R_GAZ * TK * Math.log(K) / 1e3;
+  return assembleBts(<>Pour une réaction à <b>{T}{NB}°C</b>, la constante d’équilibre vaut <b>K° = {sciTxt(K, 2)}</b>. On la relie à l’enthalpie libre standard de réaction par la loi du formulaire, avec R = 8,314 J·mol⁻¹·K⁻¹. On cherche Δ<sub>r</sub>G°.</>, ['K° = e^(−ΔG°/(R·T))'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>ΔG°</b> ?</>, 'ΔG° = −R·T·ln K°', ['ΔG° = R·T·ln K°', 'ΔG° = −R·T·log K°', 'ΔG° = −frac(R·T|ln K°)'], 'On prend le logarithme népérien des deux côtés (il défait l’exponentielle), puis on multiplie par −R·T.', <>ln K° = −ΔG° / (R·T), d’où <b>{avecIndices('ΔG° = −R·T·ln K°')}</b>.</>)],
+    [QC('c0', <>Convertissez la température <b>{T}{NB}°C</b> en kelvins.</>, 'K', TK, T, 'T (K) = θ (°C) + 273,15.', <>{T} + 273,15 = <b>{avecU(TK, 'K', 3)}</b>.</>, [], 3)],
+    QA('a0', 'ΔG° = −R·T·ln K°', 'ΔG°', 'kJ·mol⁻¹', G, [[-G, 'Vous avez oublié le signe moins : une réaction avec K° > 1 a un ΔG° négatif.'], [-R_GAZ * T * Math.log(K) / 1e3, 'Vous avez gardé T en °C : il faut des kelvins.'], [-R_GAZ * TK * Math.log(K), 'Le résultat est en J·mol⁻¹ : divisez par 1 000 pour l’avoir en kJ·mol⁻¹.'], [-R_GAZ * TK * Math.log10(K) / 1e3, 'Vous avez utilisé « log » : il faut « ln ».']], 'Calculez ln K° avec la touche « ln », multipliez par R et par T (en K), changez le signe, puis convertissez en kJ·mol⁻¹.', <>ΔG° = −{nb(R_GAZ, 4)} × {nb(TK, 5)} × ln({sciTxt(K, 2)}) = {nb(G * 1e3, 3)} J·mol⁻¹ = <b>{avecU(G, 'kJ·mol⁻¹', 3)}</b>.</>, 3));
+};
+
+// 6. Loi de Fox (S7 : « Appliquer la loi de Fox pour obtenir un produit de température de transition vitreuse donnée »)
+const genBtsFox = () => {
+  const T1 = tire([-60, -40, -20, 5]), T2 = tire([60, 80, 100, 105]), w1 = tire([0.2, 0.3, 0.4, 0.5, 0.6, 0.7]), K1 = T1 + 273.15, K2 = T2 + 273.15;
+  const Tg = 1 / (w1 / K1 + (1 - w1) / K2);
+  return assembleBts(<>Un copolymère est formé d’un monomère de température de transition vitreuse <b>T_g1 = {T1}{NB}°C</b> (fraction massique <b>w₁ = {nb(w1)}</b>) et d’un monomère de <b>T_g2 = {T2}{NB}°C</b> (fraction massique w₂ = 1 − w₁). La loi de Fox s’écrit {avecIndices('frac(1|T_g) = frac(w_1|T_g1) + frac(w_2|T_g2)')}, avec les températures en kelvins. On cherche la température de transition vitreuse T_g du copolymère.</>, ['frac(1|T_g) = frac(w_1|T_g1) + frac(w_2|T_g2)'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>T_g</b> ?</>, 'T_g = frac(1|frac(w_1|T_g1) + frac(w_2|T_g2))', ['T_g = frac(w_1|T_g1) + frac(w_2|T_g2)', 'T_g = frac(T_g1|w_1) + frac(T_g2|w_2)', 'T_g = frac(1|frac(w_1|T_g1)) + frac(1|frac(w_2|T_g2))'], 'La loi de Fox donne l’inverse de T_g : il faut donc prendre l’inverse de toute la somme, pas la somme des inverses.', <>La loi donne 1 / T<sub>g</sub> : T<sub>g</sub> est l’inverse de la somme, <b>{avecIndices('T_g = frac(1|frac(w_1|T_g1) + frac(w_2|T_g2))')}</b>.</>)],
+    [QC('c0', <>Convertissez T_g1 = <b>{T1}{NB}°C</b> en kelvins.</>, 'K', K1, T1, 'T (K) = θ (°C) + 273,15.', <>{T1} + 273,15 = <b>{avecU(K1, 'K', 4)}</b>.</>, [], 4),
+     QC('c1', <>Convertissez T_g2 = <b>{T2}{NB}°C</b> en kelvins.</>, 'K', K2, T2, 'T (K) = θ (°C) + 273,15.', <>{T2} + 273,15 = <b>{avecU(K2, 'K', 4)}</b>.</>, [], 4)],
+    QA('a0', 'T_g = frac(1|frac(w_1|T_g1) + frac(w_2|T_g2))', 'T_g', 'K', Tg, [[w1 * K1 + (1 - w1) * K2, 'Vous avez fait la moyenne pondérée des températures : la loi de Fox pondère les inverses.'], [w1 / K1 + (1 - w1) / K2, 'Vous avez calculé 1 / T_g : il faut encore prendre l’inverse.'], [1 / (w1 / T1 + (1 - w1) / T2), 'Vous avez gardé les températures en °C : il faut des kelvins.']].filter(([v]) => isFinite(v)), 'Calculez w₁ / T_g1 + w₂ / T_g2 avec les kelvins, puis prenez l’inverse (touche « 1/x » ou « x⁻¹ »).', <>T<sub>g</sub> = <Frac haut="1" bas={`${nb(w1)} / ${nb(K1, 4)} + ${nb(1 - w1)} / ${nb(K2, 4)}`} /> = <b>{avecU(Tg, 'K', 3)}</b>.</>, 3));
+};
+// 7. HLB d’un mélange d’émulsifiants (S7 : « méthode du RHLB (HLB requis) »)
+const genBtsHlb = () => {
+  const hA = tire([14, 15, 16.7, 12]), hB = tire([2, 4.3, 1.8, 3.5]);
+  if (Math.random() < 0.5) {
+    const mA = tire([3, 4, 5, 6]), mB = tire([2, 3, 4, 5]), xA = mA / (mA + mB), HL = xA * hA + (1 - xA) * hB;
+    return assembleBts(<>On mélange <b>{mA}{NB}g</b> d’un émulsifiant hydrophile (HLB₁ = <b>{nb(hA)}</b>) et <b>{mB}{NB}g</b> d’un émulsifiant lipophile (HLB₂ = <b>{nb(hB)}</b>). Le HLB du mélange est la moyenne pondérée par les fractions massiques : HLB = x₁·HLB₁ + (1 − x₁)·HLB₂. On cherche le HLB du mélange.</>, ['HLB = x_1·HLB_1 + (1 − x_1)·HLB_2'], undefined,
+      [QL('l0', <>Avec des lettres seulement, quelle est l’expression de la fraction massique <b>x₁</b> ?</>, 'x_1 = frac(m_1|m_1 + m_2)', ['x_1 = frac(m_1|m_2)', 'x_1 = frac(m_1 + m_2|m_1)', 'x_1 = m_1 + m_2'], 'Une fraction massique est la masse de l’espèce divisée par la masse totale du mélange.', <>La masse totale est m<sub>1</sub> + m<sub>2</sub> : <b>{avecIndices('x_1 = frac(m_1|m_1 + m_2)')}</b>.</>)],
+      [QC('c0', <>Calculez la fraction massique x₁ de l’émulsifiant hydrophile (nombre sans unité).</>, '', xA, mA / mB, 'Divisez m₁ par la masse totale m₁ + m₂.', <>x<sub>1</sub> = <Frac haut={String(mA)} bas={`${mA} + ${mB}`} /> = <b>{nb(xA, 3)}</b>.</>, [[mA, 'Vous avez gardé la masse : la fraction est un nombre inférieur à 1.']], 3)],
+      QA('a0', 'HLB = x_1·HLB_1 + (1 − x_1)·HLB_2', 'HLB', '', HL, [[(hA + hB) / 2, 'Vous avez fait la moyenne simple : il faut pondérer par les fractions massiques.'], [xA * hB + (1 - xA) * hA, 'Les fractions sont inversées : x₁ multiplie HLB₁.'], [xA * hA, 'Il manque le terme du second émulsifiant.']], 'Calculez x₁·HLB₁, puis (1 − x₁)·HLB₂, puis additionnez.', <>HLB = {nb(xA, 3)} × {nb(hA)} + {nb(1 - xA, 3)} × {nb(hB)} = <b>{nb(HL, 3)}</b>.</>, 3));
+  }
+  const req = alea(hB + 2.5, hA - 2.5, 2), xA = (req - hB) / (hA - hB);
+  return assembleBts(<>Une formulation demande un HLB requis de <b>{nb(req)}</b>. On dispose d’un émulsifiant hydrophile (HLB₁ = <b>{nb(hA)}</b>) et d’un émulsifiant lipophile (HLB₂ = <b>{nb(hB)}</b>). Avec x₁ la fraction massique du premier, HLB = x₁·HLB₁ + (1 − x₁)·HLB₂. On cherche x₁.</>, ['HLB = x_1·HLB_1 + (1 − x_1)·HLB_2'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>x₁</b> ?</>, 'x_1 = frac(HLB − HLB_2|HLB_1 − HLB_2)', ['x_1 = frac(HLB|HLB_1 − HLB_2)', 'x_1 = frac(HLB − HLB_2|HLB_1)', 'x_1 = frac(HLB_1 − HLB_2|HLB − HLB_2)'], 'On développe, on isole le terme en x₁ : x₁·(HLB₁ − HLB₂) = HLB − HLB₂, puis on divise par la parenthèse entière.', <>HLB − HLB<sub>2</sub> = x<sub>1</sub>·(HLB<sub>1</sub> − HLB<sub>2</sub>), donc <b>{avecIndices('x_1 = frac(HLB − HLB_2|HLB_1 − HLB_2)')}</b>.</>)], [],
+    QA('a0', 'x_1 = frac(HLB − HLB_2|HLB_1 − HLB_2)', 'x_1', '', xA, [[req / (hA - hB), 'Il manque HLB₂ au numérateur.'], [1 - xA, 'Vous avez calculé la fraction du second émulsifiant.'], [(req - hB) / hA, 'Il manque HLB₂ au dénominateur.']], 'Calculez le numérateur et le dénominateur séparément (avec des parenthèses), puis divisez.', <>x<sub>1</sub> = <Frac haut={`${nb(req)} − ${nb(hB)}`} bas={`${nb(hA)} − ${nb(hB)}`} /> = <b>{nb(xA, 3)}</b>, soit {nb(xA * 100, 3)} % de l’émulsifiant hydrophile.</>, 3));
+};
+// 8. Loi de Young-Dupré (S7 : « Appliquer la loi de Young-Dupré pour déterminer un critère simple de mouillage »)
+const genBtsYoung = () => {
+  const g = tire([72, 50, 40, 30, 25]), th = tire([20, 35, 50, 65, 80, 110]), rad = Math.PI / 180;
+  if (Math.random() < 0.5) {
+    const W = g * (1 + Math.cos(th * rad));
+    return assembleBts(<>Une goutte d’un liquide de tension superficielle <b>γ_LV = {nb(g)}{NB}mN·m⁻¹</b> forme sur une surface un angle de contact <b>θ = {th}{NB}°</b>. La loi de Young-Dupré donne le travail d’adhésion W_a = γ_LV·(1 + cos θ). On cherche W_a.</>, ['W_a = γ_LV·(1 + cos θ)'], undefined, [], [],
+      QA('a0', 'W_a = γ_LV·(1 + cos θ)', 'W_a', 'mN·m⁻¹', W, [[g * Math.cos(th * rad), 'Vous avez oublié le « 1 + » : la parenthèse vaut 1 + cos θ.'], [g * (1 + Math.cos(th)), 'Votre calculatrice est en radians : passez-la en degrés.'], [g + Math.cos(th * rad), 'Parenthèses oubliées : γ_LV multiplie toute la parenthèse.']], 'Calculatrice en degrés : calculez cos θ, ajoutez 1, puis multipliez par γ_LV.', <>W<sub>a</sub> = {nb(g)} × (1 + cos {th}°) = {nb(g)} × {nb(1 + Math.cos(th * rad), 4)} = <b>{avecU(W, 'mN·m⁻¹', 3)}</b>.</>, 3));
+  }
+  const W = Number((g * (1 + Math.cos(th * rad))).toPrecision(3)), thv = Math.acos(W / g - 1) / rad;
+  return assembleBts(<>Un liquide de tension superficielle <b>γ_LV = {nb(g)}{NB}mN·m⁻¹</b> a, sur une surface, un travail d’adhésion <b>W_a = {nb(W, 3)}{NB}mN·m⁻¹</b>. La loi de Young-Dupré s’écrit W_a = γ_LV·(1 + cos θ). On cherche l’angle de contact θ.</>, ['W_a = γ_LV·(1 + cos θ)'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>θ</b> ?</>, 'θ = arccos(frac(W_a|γ_LV) − 1)', ['θ = arccos(frac(W_a|γ_LV − 1))', 'θ = arccos(frac(W_a|γ_LV)) − 1', 'θ = frac(W_a|γ_LV) − 1'], 'On isole d’abord cos θ (divisez par γ_LV, retranchez 1), puis on applique la fonction arccos aux deux côtés.', <>cos θ = W<sub>a</sub>/γ<sub>LV</sub> − 1, puis <b>{avecIndices('θ = arccos(frac(W_a|γ_LV) − 1)')}</b>.</>)], [],
+    QA('a0', 'θ = arccos(frac(W_a|γ_LV) − 1)', 'θ', '°', thv, [[Math.acos(W / g - 1), 'Votre calculatrice est en radians : passez-la en degrés.'], [Math.acos(W / (g - 1)) / rad, 'Parenthèses oubliées : on retranche 1 au rapport W_a / γ_LV, pas à γ_LV.'], [Math.acos(1 - W / g) / rad, 'Le signe est faux : cos θ = W_a / γ_LV − 1.']].filter(([v]) => isFinite(v)), 'Calculez W_a / γ_LV, retranchez 1, puis touche « arccos » (cos⁻¹), calculatrice en degrés.', <>θ = arccos(<Frac haut={nb(W, 3)} bas={nb(g)} /> − 1) = arccos({nb(W / g - 1, 3)}) = <b>{avecU(thv, '°', 3)}</b>.</>, 2));
+};
+// 9. Loi de Kohlrausch (S5 : « Conductance, conductivité d’une solution ; loi de Kohlrausch »)
+const genBtsKohlrausch = () => {
+  const sel = tire([{ n: 'chlorure de sodium', l: 12.6 + 7.63 }, { n: 'chlorure de potassium', l: 14.9 + 7.63 }, { n: 'nitrate de sodium', l: 5.01 + 7.14 }]), lam = Number(sel.l.toPrecision(3));
+  if (Math.random() < 0.5) {
+    const cm = tire([1.0, 2.0, 5.0, 8.0, 10]), c = cm, sig = lam * c;
+    return assembleBts(<>Une solution de {sel.n} a une concentration <b>c = {nb(cm)}{NB}mmol·L⁻¹</b>. La somme des conductivités molaires ioniques vaut <b>λ = {nb(lam)}{NB}mS·m²·mol⁻¹</b>. La loi de Kohlrausch donne σ = λ·c, avec c en mol·m⁻³. On cherche la conductivité σ.</>, ['σ = λ·c'], undefined, [],
+      [QC('c0', <>Convertissez c = <b>{nb(cm)}{NB}mmol·L⁻¹</b> en mol·m⁻³ (1 L = 10⁻³ m³).</>, 'mol·m⁻³', c, cm * 1e-3, '1 mmol·L⁻¹ = 10⁻³ mol pour 10⁻³ m³ = 1 mol·m⁻³.', <>{nb(cm)} × 10⁻³ mol pour 10⁻³ m³ : <b>{avecU(c, 'mol·m⁻³', 2)}</b> : le nombre ne change pas.</>, [[cm * 1e3, 'Vous avez compté 1 mmol·L⁻¹ = 1 000 mol·m⁻³ : le milli et le litre se compensent.']])],
+      QA('a0', 'σ = λ·c', 'σ', 'mS·m⁻¹', sig, [[lam * cm * 1e-3, 'Vous avez gardé c en mol·L⁻¹ : il faut des mol·m⁻³.'], [lam * cm * 1e3, 'Vous avez multiplié par 1 000 en trop : 1 mmol·L⁻¹ = 1 mol·m⁻³.'], [lam / c, 'Vous avez divisé au lieu de multiplier.']], 'Multipliez λ (en mS·m²·mol⁻¹) par c (en mol·m⁻³) : le résultat est en mS·m⁻¹.', <>σ = {nb(lam)} × {nb(c, 2)} = <b>{avecU(sig, 'mS·m⁻¹', 3)}</b>.</>, 3));
+  }
+  const sig = tire([10, 25, 60, 120, 250]), c = sig / lam, cmol = c * 1e-3;
+  return assembleBts(<>Une solution de {sel.n} a une conductivité <b>σ = {nb(sig)}{NB}mS·m⁻¹</b>. La somme des conductivités molaires ioniques vaut <b>λ = {nb(lam)}{NB}mS·m²·mol⁻¹</b>. La loi de Kohlrausch donne σ = λ·c, avec c en mol·m⁻³. On cherche la concentration c.</>, ['σ = λ·c'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>c</b> ?</>, 'c = frac(σ|λ)', ['c = frac(λ|σ)', 'c = σ·λ', 'c = σ − λ'], 'c est multipliée par λ : on divise les deux côtés du signe = par λ.', <>On divise les deux côtés par λ : <b>{avecIndices('c = frac(σ|λ)')}</b>.</>)],
+    [],
+    QA('a0', 'c = frac(σ|λ)', 'c', 'mol·m⁻³', c, [[lam / sig, 'Le quotient est à l’envers.'], [sig * lam, 'Vous avez multiplié au lieu de diviser.'], [cmol, 'Le résultat est en mol·m⁻³ : ne le divisez pas par 1 000.']], 'Divisez σ par λ : les mS se simplifient, il reste des mol·m⁻³.', <>c = <Frac haut={nb(sig)} bas={nb(lam)} /> = <b>{avecU(c, 'mol·m⁻³', 3)}</b>, soit {sciTxt(cmol, 3)} mol·L⁻¹.</>, 3));
+};
+// 10. Z-score (S5 : « Réaliser un essai d’aptitude et en exploiter les résultats pour évaluer le Z-score à l’aide d’une méthode fournie »)
+const genBtsZ = () => {
+  const xref = alea(2, 90, 3), s = Number((xref * tire([0.03, 0.05, 0.08])).toPrecision(2)), z0 = tire([-2.4, -1.5, -0.6, 0.8, 1.7, 2.6]);
+  if (Math.random() < 0.5) {
+    const xlab = Number((xref + z0 * s).toPrecision(3)), z = (xlab - xref) / s;
+    return assembleBts(<>Dans un essai d’aptitude, la valeur assignée est <b>x_ref = {nb(xref)}{NB}mg·L⁻¹</b>, l’écart-type d’aptitude vaut <b>σ_apt = {nb(s)}{NB}mg·L⁻¹</b> et un laboratoire a trouvé <b>x_lab = {nb(xlab, 3)}{NB}mg·L⁻¹</b>. La méthode fournie : {avecIndices('z = frac(x_lab − x_ref|σ_apt)')}. On cherche le Z-score du laboratoire.</>, ['z = frac(x_lab − x_ref|σ_apt)'], undefined, [], [],
+      QA('a0', 'z = frac(x_lab − x_ref|σ_apt)', 'z', '', z, [[(xref - xlab) / s, 'Vous avez soustrait dans l’autre sens : x_lab − x_ref, pas l’inverse.'], [xlab - xref, 'Il manque la division par σ_apt.'], [xlab - xref / s, 'Parenthèses oubliées : la division porte sur toute la différence x_lab − x_ref.']], 'Calculez la différence x_lab − x_ref (avec son signe), puis divisez par σ_apt.', <>z = <Frac haut={`${nb(xlab, 3)} − ${nb(xref)}`} bas={nb(s)} /> = <b>{nb(z, 2)}</b>.</>, 2));
+  }
+  const z = z0, xlab = xref + z * s;
+  return assembleBts(<>Dans un essai d’aptitude, la valeur assignée est <b>x_ref = {nb(xref)}{NB}mg·L⁻¹</b> et l’écart-type d’aptitude vaut <b>σ_apt = {nb(s)}{NB}mg·L⁻¹</b>. Un laboratoire obtient un Z-score <b>z = {nb(z)}</b>, avec {avecIndices('z = frac(x_lab − x_ref|σ_apt)')}. On cherche le résultat x_lab du laboratoire.</>, ['z = frac(x_lab − x_ref|σ_apt)'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>x_lab</b> ?</>, 'x_lab = x_ref + z·σ_apt', ['x_lab = x_ref − z·σ_apt', 'x_lab = frac(x_ref + z|σ_apt)', 'x_lab = z·σ_apt'], 'On multiplie les deux côtés par σ_apt, puis on ajoute x_ref des deux côtés.', <>z·σ<sub>apt</sub> = x<sub>lab</sub> − x<sub>ref</sub>, donc <b>{avecIndices('x_lab = x_ref + z·σ_apt')}</b>.</>)], [],
+    QA('a0', 'x_lab = x_ref + z·σ_apt', 'x_lab', 'mg·L⁻¹', xlab, [[xref - z * s, 'Le signe est faux : z négatif signifie un résultat inférieur à la valeur assignée.'], [(xref + z) / s, 'Parenthèses mal placées : σ_apt multiplie z seulement.'], [z * s, 'Vous avez oublié d’ajouter x_ref.']], 'Calculez z·σ_apt (avec le signe de z), puis ajoutez x_ref.', <>x<sub>lab</sub> = {nb(xref)} + ({nb(z)}) × {nb(s)} = <b>{avecU(xlab, 'mg·L⁻¹', 3)}</b>.</>, 3));
+};
+// 11. Incertitude élargie (S5 : « Relier l’incertitude-type à l’incertitude élargie »)
+const genBtsUelargie = () => {
+  const u = alea(0.5, 9, 2), k = tire([2, 3]), U = k * u, nivo = k === 2 ? '95' : '99';
+  if (Math.random() < 0.5)
+    return assembleBts(<>Une incertitude-type de <b>u = {nb(u)}{NB}mmol·L⁻¹</b> est associée à une mesure. On l’élargit avec un facteur <b>k = {k}</b> (niveau de confiance d’environ {nivo} %) : U = k·u. On cherche l’incertitude élargie U.</>, ['U = k·u'], undefined, [], [],
+      QA('a0', 'U = k·u', 'U', 'mmol·L⁻¹', U, [[u / k, 'Vous avez divisé : élargir une incertitude la multiplie par k.'], [u + k, 'Vous avez additionné : U = k × u.'], [u * k * k, 'Vous avez appliqué k deux fois.']], 'Multipliez u par k.', <>U = {k} × {nb(u)} = <b>{avecU(U, 'mmol·L⁻¹', 2)}</b>.</>, 2));
+  return assembleBts(<>Un résultat est donné avec une incertitude élargie <b>U = {nb(U, 2)}{NB}mmol·L⁻¹</b> pour un facteur d’élargissement <b>k = {k}</b> (niveau de confiance d’environ {nivo} %). On a U = k·u. On cherche l’incertitude-type u.</>, ['U = k·u'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>u</b> ?</>, 'u = frac(U|k)', ['u = frac(k|U)', 'u = U·k', 'u = U − k'], 'u est multipliée par k : on divise les deux côtés par k.', <>On divise les deux côtés par k : <b>{avecIndices('u = frac(U|k)')}</b>.</>)], [],
+    QA('a0', 'u = frac(U|k)', 'u', 'mmol·L⁻¹', u, [[U * k, 'Vous avez multiplié : pour revenir à l’incertitude-type, on divise par k.'], [U - k, 'Vous avez soustrait : u = U / k.'], [k / U, 'Le quotient est à l’envers.']], 'Divisez U par k.', <>u = <Frac haut={nb(U, 2)} bas={String(k)} /> = <b>{avecU(u, 'mmol·L⁻¹', 2)}</b>.</>, 2));
+};
+// 12. Rendement (S6 : « Déterminer un rendement de synthèse »)
+const genBtsRendement = () => {
+  const mth = tire([2.50, 4.00, 10.0, 25.0, 50.0]), eta = tire([35, 48, 62, 75, 84, 91]), mexp = Number((mth * eta / 100).toPrecision(3));
+  if (Math.random() < 0.5)
+    return assembleBts(<>Une synthèse devrait fournir, d’après l’équation de réaction, une masse maximale <b>m_th = {nb(mth)}{NB}g</b> de produit. On isole <b>m_exp = {nb(mexp * 1000, 3)}{NB}mg</b>. Le rendement est {avecIndices('η = frac(m_exp|m_th)')}. On cherche η, en %.</>, ['η = frac(m_exp|m_th)'], undefined, [],
+      [QC('c0', <>Convertissez m_exp = <b>{nb(mexp * 1000, 3)}{NB}mg</b> en grammes.</>, 'g', mexp, mexp * 1000, '1 g = 1 000 mg.', <><Frac haut={nb(mexp * 1000, 3)} bas="1 000" /> = <b>{avecU(mexp, 'g', 3)}</b>.</>, [], 3)],
+      QA('a0', 'η = frac(m_exp|m_th)', 'η', '%', mexp / mth * 100, [[mexp / mth, 'Le rendement est demandé en % : multipliez le rapport par 100.'], [mth / mexp * 100, 'Le rapport est à l’envers : m_exp au numérateur.'], [mexp * 1000 / mth / 100, 'Vous n’avez pas converti m_exp en grammes.']], 'Divisez m_exp par m_th (même unité), puis multipliez par 100 pour l’avoir en %.', <>η = <Frac haut={nb(mexp, 3)} bas={nb(mth)} /> × 100 = <b>{avecU(mexp / mth * 100, '%', 3)}</b>.</>, 2));
+  return assembleBts(<>Une synthèse a un rendement <b>η = {eta}{NB}%</b>. D’après l’équation de réaction, on peut former au maximum <b>m_th = {nb(mth)}{NB}g</b> de produit. Avec {avecIndices('η = frac(m_exp|m_th)')}, on cherche la masse m_exp obtenue, en mg.</>, ['η = frac(m_exp|m_th)'], undefined,
+    [QL('l0', <>Avec des lettres seulement, quelle est l’expression de <b>m_exp</b> ?</>, 'm_exp = η·m_th', ['m_exp = frac(η|m_th)', 'm_exp = frac(m_th|η)', 'm_exp = η + m_th'], 'On multiplie les deux côtés du signe = par m_th.', <>On multiplie les deux côtés par m<sub>th</sub> : <b>{avecIndices('m_exp = η·m_th')}</b>.</>)],
+    [QC('c0', <>Convertissez le rendement η = <b>{eta}{NB}%</b> en nombre sans unité.</>, '', eta / 100, eta, '1 % = 0,01.', <><Frac haut={String(eta)} bas="100" /> = <b>{nb(eta / 100, 2)}</b>.</>, [], 2)],
+    QA('a0', 'm_exp = η·m_th', 'm_exp', 'mg', mexp * 1000, [[mth * eta * 1000, 'Vous avez utilisé η en % : il faut 0,' + eta + '.'], [mexp, 'Le résultat est en grammes : multipliez par 1 000 pour l’avoir en mg.'], [mth / (eta / 100) * 1000, 'Vous avez divisé par η au lieu de multiplier.']], 'Multipliez m_th par η (nombre sans unité), puis convertissez les grammes en mg.', <>m<sub>exp</sub> = {nb(eta / 100, 2)} × {nb(mth)} g = {nb(mexp, 3)} g = <b>{avecU(mexp * 1000, 'mg', 3)}</b>.</>, 3));
 };
 
 const FAMILLES_BRUTES = [
@@ -10351,6 +10522,18 @@ const FAMILLES_BRUTES = [
   { id: 'ali-guide', groupe: 'Formules', domaine: 'Amplifier avec un ALI', titre: 'Niveau 3 : amplificateur non inverseur, rapport d’amplification et tension de sortie, formule d’abord', gen: sansAmbiguite(genAliGuide) },
   { id: 'can-guide', groupe: 'Formules', domaine: 'Conditionner et numériser un signal', titre: 'Niveau 3 : CAN, quantum puis nombre N affiché, formule d’abord', gen: sansAmbiguite(genCanGuide) },
   { id: 'grav-guide-2gt', groupe: 'Unités', domaine: 'Forces et principe d’inertie', titre: 'Niveau 3 : force de gravitation entre deux objets, en notation scientifique', gen: sansAmbiguite(genGravGuide) },
+  { id: 'bts-beer-guide', groupe: 'Formules', domaine: 'Dosages par étalonnage (BTS)', titre: 'Niveau 3 : loi de Beer-Lambert (A = ε·ℓ·c), concentration ou longueur de cuve, formule d’abord', gen: sansAmbiguite(genBtsBeer) },
+  { id: 'bts-dilution-guide', groupe: 'Formules', domaine: 'Dosages par étalonnage (BTS)', titre: 'Niveau 3 : dilution (ci·Vi = cf·Vf), volume à prélever ou concentration obtenue, formule d’abord', gen: sansAmbiguite(genBtsDilution) },
+  { id: 'bts-equiv-guide', groupe: 'Formules', domaine: 'Titrages (BTS)', titre: 'Niveau 3 : dosage à l’équivalence, concentration du dosé avec son coefficient, formule d’abord', gen: sansAmbiguite(genBtsEquiv) },
+  { id: 'bts-kohlrausch-guide', groupe: 'Formules', domaine: 'Dosages par étalonnage (BTS)', titre: 'Niveau 3 : loi de Kohlrausch (σ = λ·c), conductivité ou concentration, formule d’abord', gen: sansAmbiguite(genBtsKohlrausch) },
+  { id: 'bts-zscore-guide', groupe: 'Formules', domaine: 'Mesures et contrôles (BTS)', titre: 'Niveau 3 : Z-score d’un essai d’aptitude, formule d’abord', gen: sansAmbiguite(genBtsZ) },
+  { id: 'bts-uelargie-guide', groupe: 'Formules', domaine: 'Mesures et contrôles (BTS)', titre: 'Niveau 3 : incertitude élargie (U = k·u), formule d’abord', gen: sansAmbiguite(genBtsUelargie) },
+  { id: 'bts-arrhenius-guide', groupe: 'Formules', domaine: 'Contrôle cinétique et thermodynamique (BTS)', titre: 'Niveau 3 : loi d’Arrhénius, constante de vitesse ou énergie d’activation, exponentielle et logarithme', gen: sansAmbiguite(genBtsArrhenius) },
+  { id: 'bts-keq-guide', groupe: 'Formules', domaine: 'Contrôle cinétique et thermodynamique (BTS)', titre: 'Niveau 3 : ΔrG° = −R·T·ln K°, enthalpie libre standard et constante d’équilibre, exponentielle et logarithme', gen: sansAmbiguite(genBtsKeq) },
+  { id: 'bts-rendement-guide', groupe: 'Formules', domaine: 'Montages de synthèse (BTS)', titre: 'Niveau 3 : rendement d’une synthèse (η = m_exp / m_th), formule d’abord', gen: sansAmbiguite(genBtsRendement) },
+  { id: 'bts-fox-guide', groupe: 'Formules', domaine: 'Séchage', titre: 'Niveau 3 : loi de Fox, température de transition vitreuse d’un copolymère, formule d’abord', gen: sansAmbiguite(genBtsFox) },
+  { id: 'bts-hlb-guide', groupe: 'Formules', domaine: 'HLB requis et mélange d’émulsifiants', titre: 'Niveau 3 : HLB d’un mélange d’émulsifiants, formule d’abord', gen: sansAmbiguite(genBtsHlb) },
+  { id: 'bts-young-guide', groupe: 'Formules', domaine: 'Mouillage : tension superficielle, angle de contact, tension critique', titre: 'Niveau 3 : loi de Young-Dupré (W = γ·(1 + cos θ)), formule d’abord', gen: sansAmbiguite(genBtsYoung) },
   ...AFFINES.map(d => ({ id: d.id, groupe: 'Formules', ...(d.domaine ? { domaine: d.domaine } : {}), ...(d.chapitres ? { chapitres: d.chapitres } : {}), titre: d.titre, gen: sansAmbiguite(genGuide(d)) })),
   { id: 'cache-thermique', groupe: 'Unités', theme: 'cache', domaine: 'Transferts thermiques', titre: 'Puissance échangée par un fluide : P = qm·cp·ΔT, conversions cachées', gen: () => { const e = genCacheThermique(); return { ...e, retenir: RETENIR_MIXTE }; } },
   { id: 'trace-courbe', groupe: 'Graphiques et capteurs', titre: 'Tracer une courbe à partir d’un tableau', gen: genTrace },

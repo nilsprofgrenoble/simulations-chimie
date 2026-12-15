@@ -27,6 +27,9 @@ export const CAS_DOUTEUX = {
 };
 
 // Relations au programme de leur chapitre, retrouvées dans les capacités exigibles lors du tri du 13 déc. 2026 (suivi_controle_relations.md).
+// Relations BTS ajoutées le 15 déc. 2026 (remédiation maths BTS), chacune retrouvée dans le référentiel BTS Métiers de la chimie :
+//   σ = λ·c : « loi de Kohlrausch » (S5) ; z : « évaluer le Z-score à l'aide d'une méthode fournie » (S5) ; k = A·e^(−Ea/RT) : « Loi d'Arrhénius » et « énergie d'activation » (S6) ;
+//   ΔG° = −RT ln K° : « Relier l'enthalpie libre standard de réaction à la constante thermodynamique d'équilibre » (S6) ; HLB du mélange : « méthode du RHLB (HLB requis) » (S7) ; W = γ(1 + cos θ) : « Loi de Young-Dupré » (S7).
 export const RELATIONS_COMPLEMENTAIRES = {
   // Validé par Nils le 13 déc. : tache de diffraction d'un télescope (SAPP795, 796, 798)
   'tstl-ondes-telescope': [
@@ -135,6 +138,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "CH₂ = CH-CH=CH₂",
     "CH₃-CH(Cl)-CH = CH₂",
     "CH₃-CH = CH-CH₂Cl",
+    "k = A·e^(−E_a/(R·T))",
+    "ΔG° = −R·T·ln K°",
+    "K° = e^(−ΔG°/(R·T))",
+    "ln k = ln A − frac(E_a|R·T)",
   ],
   'bts-couleur-produire': [
     "T = T₁ · T₂",
@@ -143,6 +150,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
   'bts-etalonnage': [
     "A = a·c + b",
     "C₀ = frac(1|a)",
+    "σ = λ·c",
   ],
   'bts-mecanismes': [
     "v = k·[RBr]",
@@ -151,6 +159,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
   'bts-mesures': [
     "ddl₂ = N - k",
     "U = k · frac(u|m) · m",
+    "z = frac(x_lab − x_ref|σ_apt)",
   ],
   'bts-plans': [
     "x_C = frac(m_C|m_A + m_B + m_C)",
@@ -169,6 +178,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
   ],
   'bts-titrages': [
     "m = c₀·V_f·M",
+    "c_A·V_A = 5·c_B·V_E",
   ],
   'ondes-meca': [
     "d = c · Δt",
@@ -660,5 +670,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "COP = Q_f / W",
     "T_c = -247,15 K",
     "T_f = -271,15 K",
+  ],
+  'bts-tensioactifs': [
+    "HLB = x_1·HLB_1 + (1 − x_1)·HLB_2",
+  ],
+  'bts-mouillage': [
+    "W_a = γ_LV·(1 + cos θ)",
   ],
 };

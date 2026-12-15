@@ -4267,5 +4267,17 @@
  "37:prevoir:aud-ana-eq-relation": "ANA1783",
  "37:prevoir:aud-ana-solvatation-cation": "ANA1784",
  "37:prevoir:aud-ana-dissociation": "ANA1785",
- "37:prevoir:aud-ana-aldehyde-cetone": "ANA1786"
+ "37:prevoir:aud-ana-aldehyde-cetone": "ANA1786",
+ "36:bts-beer-guide": "REA424",
+ "36:bts-dilution-guide": "REA425",
+ "36:bts-equiv-guide": "REA426",
+ "36:bts-kohlrausch-guide": "REA427",
+ "36:bts-zscore-guide": "REA428",
+ "36:bts-uelargie-guide": "REA429",
+ "36:bts-arrhenius-guide": "REA430",
+ "36:bts-keq-guide": "REA431",
+ "36:bts-rendement-guide": "REA432",
+ "36:bts-fox-guide": "REA433",
+ "36:bts-hlb-guide": "REA434",
+ "36:bts-young-guide": "REA435"
 }
