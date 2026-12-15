@@ -165,8 +165,117 @@
     }
   };
 
+  // ---------------- château d'eau : régulation de niveau ----------------
+  // Jerricane (réservoir) sur un support, robinet de puisage qui coule dans la bassine, pompe 12 V dans la bassine,
+  // tube du MPX5010DP qui plonge au fond du réservoir, relais sur D6 (Base Shield). Échelle : 4 px par cm d'eau.
+  const J_BAS = 176, PX_CM = 4;
+  MONTAGES.chateau = {
+    svg() {
+      return `<svg viewBox="0 0 800 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma du montage : carte Arduino, MPX5010DP et son tube plongé dans le réservoir, relais, alimentation 12 V, pompe dans la bassine, robinet de puisage">${style}
+      <defs>
+        <clipPath id="mgClipJ"><path d="M546 40 h88 a6 6 0 0 1 6 6 v124 a6 6 0 0 1 -6 6 h-88 a6 6 0 0 1 -6 -6 v-124 a6 6 0 0 1 6 -6 z"/></clipPath>
+        <linearGradient id="mgGEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#74c0fc"/><stop offset="1" stop-color="#339af0"/></linearGradient>
+        <linearGradient id="mgGJer" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f8f9fa"/><stop offset=".5" stop-color="#ffffff"/><stop offset="1" stop-color="#e9ecef"/></linearGradient>
+      </defs>
+      ${ordinateur}
+      ${arduino([[84, 'A1'], [148, 'D6']])}
+      <!-- MPX5010DP : deux entrées de pression ; l'une reliée au tube, l'autre à l'air libre -->
+      <path class="fil" d="M300 84 H332" stroke="#1c2430" stroke-width="2"/>
+      <rect x="332" y="56" width="62" height="46" rx="5" fill="#1971c2"/>
+      <rect x="346" y="64" width="34" height="30" rx="3" fill="#212529"/>
+      <rect x="394" y="64" width="12" height="7" rx="2" fill="#495057"/><rect x="394" y="85" width="12" height="7" rx="2" fill="#495057"/>
+      <text x="363" y="118" class="et">MPX5010DP</text>
+      <text x="412" y="96" class="et2" style="text-anchor:start;font-size:10px">air</text>
+      <!-- tube transparent du MPX jusqu'au fond du réservoir -->
+      <path class="fil" d="M406 67.5 H470 V9 H575 V170" stroke="#adb5bd" stroke-width="6"/>
+      <path class="fil" d="M406 67.5 H470 V9 H575 V170" stroke="#f1f3f5" stroke-width="3"/>
+      <!-- relais -->
+      <path class="fil" d="M300 148 H350" stroke="#1c2430" stroke-width="2"/>
+      <rect x="350" y="124" width="92" height="72" rx="7" fill="#2f6fb3"/>
+      <text x="396" y="141" class="carte" style="font-size:13px">relais</text>
+      <rect x="360" y="150" width="72" height="34" rx="4" fill="#fff"/>
+      <circle cx="372" cy="170" r="3.5" fill="#1c2430"/><circle cx="418" cy="170" r="3.5" fill="#1c2430"/>
+      <text x="372" y="181" class="et2" style="font-size:9px">C</text><text x="418" y="181" class="et2" style="font-size:9px">NO</text>
+      <line id="mgBras" x1="372" y1="170" x2="417" y2="170" stroke="#1c2430" stroke-width="3" stroke-linecap="round" transform="rotate(-24 372 170)" style="transition:transform .15s"/>
+      <text id="mgRelais" x="411" y="212" class="et2">—</text>
+      <!-- alimentation 12 V -->
+      <rect x="456" y="162" width="64" height="40" rx="6" fill="#495057"/>
+      <text x="488" y="187" class="carte" style="font-size:14px">12 V</text>
+      <!-- circuit de la pompe : + → C ; NO → pompe → − -->
+      <g id="mgCircuit" class="anim" stroke="#adb5bd" stroke-width="2.6">
+        <path class="fil" d="M372 170 V226 H466 V202"/>
+        <path class="fil" d="M418 170 H446 V150 H530 V226 H756 V216"/>
+        <path class="fil" d="M510 202 V234 H772 V216"/>
+      </g>
+      <!-- support et réservoir (jerricane) -->
+      <rect x="548" y="182" width="84" height="40" rx="3" fill="#dee2e6" stroke="#adb5bd"/>
+      <text x="590" y="206" class="et2">support</text>
+      <path d="M552 40 q-2 -14 14 -14 h18 q16 0 14 14" fill="none" stroke="#adb5bd" stroke-width="5"/>
+      <rect x="600" y="28" width="20" height="14" rx="2" fill="#e9ecef" stroke="#adb5bd" stroke-width="1.5"/>
+      <path d="M546 40 h88 a6 6 0 0 1 6 6 v124 a6 6 0 0 1 -6 6 h-88 a6 6 0 0 1 -6 -6 v-124 a6 6 0 0 1 6 -6 z" fill="url(#mgGJer)"/>
+      <g clip-path="url(#mgClipJ)">
+        <rect id="mgEau" class="anim" x="540" y="${J_BAS}" width="100" height="0" fill="url(#mgGEau)" opacity=".85" style="transition:y .3s,height .3s"/>
+        <path id="mgJet" class="anim" d="M610 40 C 610 70, 612 90, 612 176" stroke="#4dabf7" stroke-width="4" fill="none" opacity="0" stroke-dasharray="6 6"/>
+        <g id="mgSeuils"></g>
+      </g>
+      <path d="M546 40 h88 a6 6 0 0 1 6 6 v124 a6 6 0 0 1 -6 6 h-88 a6 6 0 0 1 -6 -6 v-124 a6 6 0 0 1 6 -6 z" fill="none" stroke="#868e96" stroke-width="2"/>
+      <circle cx="575" cy="171" r="3" fill="#868e96"/>
+      <text x="556" y="58" class="et2" style="text-anchor:start">réservoir</text>
+      <g id="mgEtiqSeuils"></g>
+      <!-- robinet de puisage et filet d'eau vers la bassine -->
+      <rect x="640" y="160" width="20" height="8" rx="2" fill="#2b8a3e"/><rect x="654" y="153" width="6" height="22" rx="2" fill="#2b8a3e"/>
+      <path id="mgFilet" class="anim" d="M657 175 C 657 186, 659 194, 660 204" stroke="#4dabf7" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+      <text x="664" y="150" class="et2" style="text-anchor:start">robinet</text>
+      <!-- bassine, pompe 12 V et tuyau de remplissage -->
+      <path d="M646 200 h146 l-8 32 h-130 z" fill="#e7f5ff" stroke="#868e96" stroke-width="2"/>
+      <rect x="650" y="206" width="138" height="22" fill="#a5d8ff" opacity=".7"/>
+      <text x="690" y="224" class="et2">bassine</text>
+      <rect x="752" y="198" width="24" height="18" rx="4" fill="#343a40"/>
+      <text x="740" y="194" class="et2" style="text-anchor:end">pompe</text>
+      <path class="fil" d="M764 198 V14 H610 V34" stroke="#adb5bd" stroke-width="6"/>
+      <path id="mgTuyau" class="fil anim" d="M764 198 V14 H610 V34" stroke="#f1f3f5" stroke-width="3" stroke-dasharray="7 5"/>
+      <!-- afficheur -->
+      <rect x="664" y="38" width="88" height="46" rx="7" fill="#1c2430"/>
+      <text id="mgAffN" x="671" y="51" class="affN">h mesurée (cm)</text>
+      <text id="mgH" x="708" y="76" class="aff" style="font-size:20px">—</text>
+      <text x="20" y="236" class="note">Schéma simplifié : alimentations de la carte et du MPX5010DP non dessinées.</text>
+    </svg>`;
+    },
+    // etat : { h, pompe (1, 0 ou null), bas, haut (seuils envoyés par la carte, ou null) }
+    maj(r, etat) {
+      const q = id => r.querySelector('#' + id);
+      if (!q('mgH')) return;
+      // programme d'étalonnage (pas de colonne h) : l'afficheur montre la tension, l'embout est dans l'éprouvette
+      const etal = !Number.isFinite(etat.h) && Number.isFinite(etat.V);
+      q('mgAffN').textContent = etal ? 'Vpression (V)' : 'h mesurée (cm)';
+      q('mgH').textContent = etal ? fr(etat.V, 3) : fr(etat.h, 2);
+      const h = Number.isFinite(etat.h) ? Math.max(0, Math.min(34, etat.h)) : 0, y = J_BAS - h * PX_CM;
+      q('mgEau').setAttribute('y', y); q('mgEau').setAttribute('height', J_BAS - y);
+      const on = etat.pompe === 1, connu = etat.pompe === 0 || etat.pompe === 1;
+      q('mgBras').setAttribute('transform', on ? 'rotate(0 372 170)' : 'rotate(-24 372 170)');
+      q('mgRelais').textContent = !connu ? '—' : on ? 'contact fermé' : 'contact ouvert';
+      q('mgCircuit').setAttribute('stroke', on ? '#f08c00' : '#adb5bd');
+      q('mgTuyau').setAttribute('stroke', on ? '#4dabf7' : '#f1f3f5');
+      q('mgTuyau').style.animation = on ? 'mgCoule .5s linear infinite' : 'none';
+      q('mgJet').setAttribute('opacity', on ? '1' : '0');
+      q('mgJet').style.animation = on ? 'mgCoule .5s linear infinite' : 'none';
+      q('mgFilet').setAttribute('opacity', h > 0.5 ? '1' : '0');
+      q('mgFilet').style.animation = h > 0.5 ? 'mgCoule .6s linear infinite' : 'none';
+      // seuils : traits pointillés dans le réservoir, valeurs à droite
+      const S = [etat.bas, etat.haut].filter(Number.isFinite), uniques = [...new Set(S)];
+      q('mgSeuils').innerHTML = uniques.map(v => `<line x1="540" x2="640" y1="${J_BAS - v * PX_CM}" y2="${J_BAS - v * PX_CM}" stroke="#c2410c" stroke-width="1.4" stroke-dasharray="5 4"/>`).join('');
+      q('mgEtiqSeuils').innerHTML = uniques.map((v, i) => `<text x="644" y="${J_BAS - v * PX_CM + (uniques.length > 1 ? (i ? -2 : 9) : 4)}" class="et2" style="text-anchor:start;fill:#c2410c;font-size:10px">${fr(v, 1)}</text>`).join('');
+    },
+    etat(noms, v) {
+      const i = re => noms.findIndex(n => re.test(n));
+      const ih = i(/^\s*h\b/i), ip = i(/pompe|0\s*\/\s*1/i), ib = i(/seuil\s*bas/i), iH = i(/seuil\s*haut/i);
+      const iV = i(/^\s*V/i);
+      return { V: iV >= 0 ? v[iV] : null, h: ih >= 0 ? v[ih] : null, pompe: ip >= 0 ? (v[ip] ? 1 : 0) : null, bas: ib >= 0 ? v[ib] : null, haut: iH >= 0 ? v[iH] : null };
+    }
+  };
+
   const css = document.createElement('style');
-  css.textContent = '@keyframes mgTourne { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { #mgRotor { animation: none !important; } }';
+  css.textContent = '@keyframes mgTourne { to { transform: rotate(360deg); } } @keyframes mgCoule { to { stroke-dashoffset: -12; } } @media (prefers-reduced-motion: reduce) { #mgRotor, #mgTuyau, #mgJet, #mgFilet { animation: none !important; } }';
   document.head.appendChild(css);
   window.MONTAGES = MONTAGES;
 })();

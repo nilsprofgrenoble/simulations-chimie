@@ -299,6 +299,7 @@
   <div id="bandeauDemo" hidden>
     <span>🎬 <strong>Démonstration</strong> : mesures <strong>simulées</strong> par un modèle, pas une vraie carte.</span>
     <span class="droite"><button id="demoRelancer" class="demo">Recommencer</button><button id="demoQuitter">Quitter la démonstration</button></span>
+    <span id="demoSeuils" class="segment" role="group" aria-label="Programme simulé" hidden><button data-m="deux" aria-pressed="true">Deux seuils (19 / 20 cm)</button><button data-m="un" aria-pressed="false">Un seuil (19,5 cm)</button></span>
     <details><summary>Hypothèses du modèle</summary><div id="demoHyp"></div></details>
   </div>
 
@@ -436,7 +437,7 @@ if (commandes.length) {
   }
 }
 const montage = window.MONTAGES && window.MONTAGES[reglage('montage') || ''];
-const demoType = ['regulation', 'titrateur'].includes(fiche.demo) ? fiche.demo : null;   // « &demo=1 » dans l'adresse lance la démonstration
+const demoType = ['regulation', 'titrateur', 'chateau'].includes(fiche.demo) ? fiche.demo : null;   // « &demo=1 » dans l'adresse lance la démonstration
 const evenements = Array.isArray(fiche.evenements) ? fiche.evenements : [];
 
 // ---------- programmes Arduino ----------
@@ -654,7 +655,7 @@ function ajouterLigne(brut) {
   } else {
     classe = 'texte';
     if (/�/.test(texte) && ++nbIllisibles === 3 && !essais.some(e => e.lignes.length)) etat('Caractères illisibles : la vitesse n’est pas la bonne. Elle doit être celle de Serial.begin(…) (9600 pour nos programmes) : voir « Réglages du professeur ».', 'erreur');
-    if (/[A-Za-zÀ-ÿ0-9]/.test(texte)) { messages.push(texte); if (messages.length > 4) messages.shift(); afficherMessages(); }
+    if (/[A-Za-zÀ-ÿ0-9]/.test(texte) && texte !== messages[messages.length - 1]) { messages.push(texte); if (messages.length > 4) messages.shift(); afficherMessages(); }
   }
   journal(texte, classe);
   compter(); demanderTrace();
@@ -726,6 +727,7 @@ function nouvelleSeance(silence) {
   const d = lireStock(CLE);
   try { if (d) localStorage.setItem(CLE_PREC, JSON.stringify(d)); localStorage.removeItem(CLE); } catch (_) {}
   seanceEnAttente = false; $('seance').hidden = true; majRecuperer();
+  window.dispatchEvent(new Event('arduino-direct:nouvelle-seance'));
   if (!silence) toast('Nouvelle séance : les anciennes mesures sont mises de côté.');
 }
 $('seanceNouvelle').onclick = () => nouvelleSeance(false);
@@ -953,8 +955,10 @@ if (pris) navigator.serial.addEventListener('disconnect', ev => { if (ev.target 
 // ---------- démonstration : une carte simulée, branchée comme une vraie ----------
 const DEMO_ACCEL = 30;   // une mesure (2 s) toutes les 67 ms : 30 minutes en 1 minute
 let modeDemo = false, sauvegardeReelle = null;
+let demoChateau = 'deux';   // château d'eau : programme simulé à deux seuils (19 / 20 cm) ou à un seuil (19,5 cm)
 const DEMO_HYP = {
   regulation: 'Enceinte homogène (une seule température), capacité thermique 500 J/K ; pertes vers la pièce (20 °C) proportionnelles à l’écart de température, résistance thermique 1,2 K/W ; lampe de 25 W dont toute la puissance chauffe l’enceinte ; thermistance avec un temps de réponse d’environ 10 s ; conversion analogique-numérique 10 bits de l’Arduino et fonction d’étalonnage du TP ; relais idéal. Les seuils (ou la consigne) sont ceux du programme affiché. Temps accéléré 30 fois. Une vraie enceinte donnera d’autres valeurs.',
+  chateau: 'Réservoir (jerricane de 15 L) de section constante 400 cm² (valeur supposée) ; pompe de débit constant 2,0 L/min quand le relais est fermé ; robinet de puisage dont le débit est proportionnel à √h (vidange de Torricelli), réglé à 1,0 L/min pour h = 19,5 cm ; petites vagues (± 1 mm) quand la pompe verse. Capteur MPX5010DP : Vpression = 0,20 V + 0,45 V/kPa × Δp, avec Δp = ρ·g·h (fiche technique, ρ = 1 000 kg/m³) ; conversion 10 bits de l’Arduino, à un pas près ; la carte simulée calcule h avec cette relation théorique. Relais idéal. Régulation : seuils 19 et 20 cm (ou un seul seuil à 19,5 cm), une mesure toutes les 0,5 s, temps accéléré 5 fois. Étalonnage : l’embout descend de 5 cm toutes les 6 s, en temps réel. Une vraie maquette donnera d’autres valeurs.',
   titrateur: 'Courbe en S de forme imposée (pas un calcul d’équilibre), équivalence vers 10 mL, saut de tension d’environ 0,5 V, bruit de quelques millivolts. Le titrage « automatique » verse plus finement près du saut. Temps accéléré.'
 };
 function lireValeurProg(nom, defaut) {
@@ -973,7 +977,41 @@ function creerPortDemo(type) {
     async open() {}, async close() { clearInterval(minuteur); }
   };
   const pas = 2000 / DEMO_ACCEL;
-  if (type === 'regulation') {
+  if (type === 'chateau') {
+    // capteur MPX5010DP : V = 0,2 + 0,45 × ρgh (kPa) ; ρg = 0,0981 kPa/cm ; CAN 10 bits à un pas près
+    const versV = h => Math.round((0.2 + 0.045 * 0.981 * Math.max(0, h)) * 1023 / 5 + (Math.floor(Math.random() * 3) - 1)) * 5 / 1023;
+    const versH = V => (V - 0.2) / (0.045 * 0.981);
+    const etal = progActif && /Etalonnage/i.test(progActif.fichier);
+    if (etal) {
+      let t = 0;
+      setTimeout(() => {
+        ligne('t (s);Vpression (V)');
+        minuteur = setInterval(() => {
+          const k = Math.floor(t / 6) % 8, frac = (t % 6) / 6, prof = 5 * k + (frac < 0.17 ? -5 * (1 - frac / 0.17) : 0);   // descend de 5 cm en 1 s, puis reste 5 s
+          let V = 0; for (let i = 0; i < 50; i++) V += versV(Math.max(0, prof)); V /= 50;
+          ligne(`${t.toFixed(1)};${V.toFixed(3)}`); t += 0.5;
+        }, 500);
+      }, 250);
+    } else {
+      const S = 400, Qp = 2000 / 60, k = (1000 / 60) / Math.sqrt(19.5), ACC = 5;
+      let h = 17, pm = 0, t = 0, mode = demoChateau;
+      const seuils = () => mode === 'un' ? [19.5, 19.5] : [lireValeurProg('Seuil_bas', 19), lireValeurProg('Seuil_haut', 20)];
+      const titres = () => ligne('t (s);Seuil bas (cm);Seuil haut (cm);h (cm);Pompe (0/1)');
+      p.changer = m => { mode = m; t = 0; titres(); };
+      setTimeout(() => {
+        titres();
+        minuteur = setInterval(() => {
+          const [bas, haut] = seuils();
+          const hm = versH(versV(h + (pm ? 0.1 * Math.sin(t * 6.5) : 0)));
+          if (hm < bas) pm = 1; if (hm > haut) pm = 0;
+          ligne(`${t.toFixed(1)};${bas.toFixed(1)};${haut.toFixed(1)};${hm.toFixed(2)};${pm}`);
+          for (let i = 0; i < 10; i++) h += (Qp * pm - k * Math.sqrt(Math.max(0, h))) / S * 0.05;
+          t += 0.5;
+          if (t > 1800) clearInterval(minuteur);
+        }, 500 / ACC);
+      }, 250);
+    }
+  } else if (type === 'regulation') {
     const deuxSeuils = !progActif || /Seuil_bas/.test(progTextes[progActif.fichier] || '');
     const bas = lireValeurProg('Seuil_bas', 32), haut = lireValeurProg('Seuil_haut', 35), cons = lireValeurProg('Temperature_consigne', 33.5);
     const C = 500, R = 1.2, P = 25, Ta = 20, tauC = 10;
@@ -1023,7 +1061,8 @@ function lancerDemo() {
   essais = []; nbCol = 0; nouvelEssai = true; messages = []; essaiVu = 'tous'; ySel = null; choixManuelX = false; ecartA = ecartB = null; dejaDefile = false;
   titresMemo = ''; if (!reglage('colonnes')) $('titres').value = '';
   afficherMessages(); $('carteValeurs').hidden = true; majColonnes(); tabSig = ''; compter(); majRecuperer();
-  $('bandeauDemo').hidden = false; $('demoHyp').textContent = DEMO_HYP[demoType]; $('seance').hidden = true; $('nonPrisBoutons').hidden = true;
+  $('bandeauDemo').hidden = false; $('demoHyp').textContent = DEMO_HYP[demoType];
+  $('demoSeuils').hidden = !(demoType === 'chateau' && !(progActif && /Etalonnage/i.test(progActif.fichier))); $('seance').hidden = true; $('nonPrisBoutons').hidden = true;
   if (montage) $('carteMontage').open = true;
   port = creerPortDemo(demoType);
   demarrerLecture('Démonstration : la carte simulée démarre…');
@@ -1053,6 +1092,12 @@ $('boutonDemo').onclick = () => { lancerDemo(); $('zoneMesures').scrollIntoView(
 $('nonPrisBoutons').querySelector('button').onclick = () => { demoParlante(); $('zoneMesures').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('demoRelancer').onclick = () => { if (port && port.demo) { const p = port; actif = false; if (lecteur) lecteur.cancel().catch(() => {}); port = null; p.close(); } setTimeout(lancerDemo, 150); };
 $('demoQuitter').onclick = quitterDemo;
+$('demoSeuils').querySelectorAll('button').forEach(b => { b.onclick = () => {
+  if (demoChateau === b.dataset.m) return;
+  demoChateau = b.dataset.m;
+  $('demoSeuils').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  if (port && port.demo && port.changer) { port.changer(demoChateau); toast(demoChateau === 'un' ? 'La carte simulée redémarre avec un seul seuil : nouvel essai.' : 'La carte simulée redémarre avec deux seuils : nouvel essai.'); }
+}; });
 
 // ---------- export ----------
 function tableau(sepCol, virgule) {
@@ -1106,7 +1151,7 @@ $('seanceBouton').onclick = () => {
   if (modeDemo || !essais.length) return;
   clearTimeout(sauveH);
   try { localStorage.setItem(CLE_PREC, JSON.stringify(donneesActuelles())); localStorage.removeItem(CLE); } catch (_) {}
-  viderPage(); compter(); majRecuperer(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  viderPage(); compter(); majRecuperer(); window.dispatchEvent(new Event('arduino-direct:nouvelle-seance')); window.scrollTo({ top: 0, behavior: 'smooth' });
   toast('Nouvelle séance : les mesures précédentes sont mises de côté (Réglages du professeur › Récupérer).');
 };
 
@@ -1225,7 +1270,8 @@ function ajusterHauteurs() {
   const c = $('graphe'), W = $('tabWrap');
   if (innerWidth < 1100) { c.style.height = '380px'; W.style.maxHeight = '320px'; demanderTrace(); return; }
   const gauche = document.querySelector('.colG'), droite = document.querySelector('.colD');
-  const autresG = gauche.offsetHeight - c.offsetHeight;
+  const sous = [...gauche.querySelectorAll(':scope > .apresGraphe')].reduce((t, e) => t + (e.hidden ? 0 : e.offsetHeight + 12), 0);
+  const autresG = gauche.offsetHeight - c.offsetHeight - sous;
   const hG = Math.max(260, Math.min(560, innerHeight - 24 - autresG));
   if (Math.abs(hG - c.offsetHeight) > 2) c.style.height = hG + 'px';
   if (!W.hidden) {
@@ -1440,8 +1486,10 @@ function tracer() {
 
 majColonnes(); restaurer(); majRecuperer(); ajusterHauteurs(); tracer(); majTableau();
 if (params.get('demo') === '1' && demoType) setTimeout(demoParlante, 300);
-// essai caché « Code en direct » (retrait : supprimer ces deux lignes et le fichier arduino-direct-essai-code.js)
-if (params.get('essai') === 'code') { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js'; document.body.appendChild(s); }
+// « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
+if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js'; document.body.appendChild(s); }
+// tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
+if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js'; document.body.appendChild(s); }
 </script>
 </body>
 </html>

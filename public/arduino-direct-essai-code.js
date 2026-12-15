@@ -1,12 +1,15 @@
-// ESSAI « Code en direct » (caché) : chargé par arduino-direct.html seulement si l'adresse contient ?essai=code.
-// Pour le retirer sans laisser de trace : supprimer ce fichier + le test scripts/arduino-direct/test_codedirect.py
-// + les 2 lignes « essai=code » à la fin de arduino-direct.html.
+// « Code en direct » : chargé par arduino-direct.html si l'adresse contient ?essai=code (régulation de température, essai caché)
+// ou si la fiche du TP le demande (codeDirect: 'niveau' pour le château d'eau, affiché d'office).
+// Tests : scripts/arduino-direct/test_codedirect.py (température) et test_chateau.py (château d'eau).
 //
 // Principe : la page ne voit pas la ligne du programme que la carte exécute. Elle déduit la partie « active » du programme
 // à partir des mesures reçues (T, seuils ou consigne envoyés par la carte, colonne Chauffage 0/1). Rien n'est ajouté dans les .ino.
 // Limite : si un élève change la structure du programme (autre condition, autre règle), le surlignage ne suit pas.
+// Profil « niveau » (château d'eau, fiche chateau) : chargé d'office par la fiche (codeDirect: 'niveau'), sans badge « essai ».
+/* global fiche, essais, messages, progActif, esc */
 (function () {
-  const FICHIER = { A: 'RegulTemp_A', B: 'RegulTemp_B' };
+  const NIVEAU = typeof fiche !== 'undefined' && fiche && fiche.codeDirect === 'niveau';
+  const FICHIER = NIVEAU ? { N: 'Regulation_niveau' } : { A: 'RegulTemp_A', B: 'RegulTemp_B' };
   const fr = x => (Math.round(x * 100) / 100).toString().replace('.', ',');
   const st = document.createElement('style');
   st.textContent = `
@@ -18,19 +21,27 @@
   #cdCode .l .c { flex: 1; } #cdCode .com { color: #6b7785; }
   #cdCode .l.actif-allume { background: #ffd8a8; border-left-color: #e8590c; font-weight: 600; }
   #cdCode .l.actif-eteint { background: #bfdbfe; border-left-color: #1c64c8; font-weight: 600; }
+  #cdCode .l.actif-mesure { background: #e7f5ff; border-left-color: #1c7ed6; }
+  #cdCode .badge.mesure { background: #1c7ed6; color: #fff; }
   #cdCode .l.actif-secu { background: #ffc9c9; border-left-color: #c92a2a; font-weight: 600; }
   #cdCode .l.pasactif { opacity: .5; }
-  #cdCode .badge { margin-left: 16px; font: 600 .75rem system-ui, sans-serif; padding: 0 8px; border-radius: 9px; align-self: center; white-space: nowrap; }
+  #cdCode .badge { position: sticky; right: 8px; box-shadow: 0 0 0 3px #f8fafc; margin-left: 16px; font: 600 .75rem system-ui, sans-serif; padding: 0 8px; border-radius: 9px; align-self: center; white-space: nowrap; }
   #cdCode .badge.vrai { background: #2ea44f; color: #fff; } #cdCode .badge.faux { background: #e5e9ee; color: #55606d; }
   #cdCode .garde { display: none; background: #fff3bf; border-left-color: #f08c00; font-weight: 600; color: #7a4a00; font-family: system-ui, sans-serif; }
   #cdCode .garde.on { display: flex; }
   #carteCodeDirect .limite { margin-top: 8px; }
+  @media (max-width: 700px) { #cdCode .badge { position: static; } }
   @media print { #carteCodeDirect { display: none !important; } }`;
   document.head.appendChild(st);
 
   const carte = document.createElement('section');
-  carte.className = 'carte'; carte.id = 'carteCodeDirect';
-  carte.innerHTML = '<h2>Code en direct<span class="essaiBadge">essai</span></h2>' +
+  carte.className = 'carte apresGraphe'; carte.id = 'carteCodeDirect';
+  carte.innerHTML = NIVEAU ? '<h2>Le programme en direct</h2>' +
+    '<div class="petit">Quelle partie du programme la carte exécute-t-elle en ce moment ? <strong>D’après les mesures reçues</strong> (hauteur d’eau, seuils envoyés par la carte, état de la pompe).</div>' +
+    '<div id="cdMessage">En attente des mesures du programme de régulation…</div><div id="cdCode" hidden></div>' +
+    '<div class="petit limite"><strong>Limite :</strong> la page ne voit pas la ligne que la carte exécute : elle la déduit des mesures. Les seuils sont lus dans ce que la carte envoie, donc si vous les changez, le surlignage suit. ' +
+    'Mais si vous changez la <em>structure</em> du programme (autre condition, autre règle), le surlignage ne suit plus.</div>'
+    : '<h2>Code en direct<span class="essaiBadge">essai</span></h2>' +
     '<div class="petit">Quelle partie du programme travaille en ce moment ? <strong>D’après les mesures reçues</strong> (température, seuils envoyés par la carte, état du chauffage).</div>' +
     '<div id="cdMessage">En attente des mesures…</div><div id="cdCode" hidden></div>' +
     '<div class="petit limite"><strong>Limite :</strong> la page ne voit pas la ligne que la carte exécute : elle la déduit des mesures. Les seuils sont lus dans ce que la carte envoie, donc si vous les changez, le surlignage suit. ' +
@@ -131,5 +142,75 @@
       return h;
     }).join('');
   }
-  setInterval(maj, 400);
+  // ---------- profil « niveau » : château d'eau (programme Regulation_niveau) ----------
+  function decouperN(texte) {
+    const L = texte.replace(/\r\n?/g, '\n').split('\n');
+    const deb = L.findIndex(l => /MesureA1\s*=\s*analogRead/.test(l)), fin0 = L.findIndex(l => /une ligne par mesure/.test(l));
+    if (deb < 0 || fin0 < 0) return null;
+    let fin = fin0 - 1; while (fin > deb && !L[fin].trim()) fin--;
+    const ex = L.slice(deb, fin + 1), rel = (re, depuis = 0) => { for (let i = depuis; i < ex.length; i++) if (re.test(ex[i])) return i; return -1; };
+    const eq = rel(/HauteurEau\s*=/), s = rel(/if \(HauteurEau < -2/), e1 = rel(/^\s*} else {/), a = rel(/if \(HauteurEau < Seuil_bas\)/), ea = rel(/^\s*}\s*$/, a), b = rel(/if \(HauteurEau > Seuil_haut\)/), eb = rel(/^\s*}\s*$/, b);
+    if ([eq, s, e1, a, ea, b, eb].some(i => i < 0)) return null;
+    return { ex, eq, zones: { mesure: [0, eq], secu: [s, e1 - 1], allume: [a, ea], eteint: [b, eb] }, conds: { secu: s, allume: a, eteint: b, fin: eb } };
+  }
+  function colonnesN() {
+    const noms = document.getElementById('titres').value.split(';').map(s => s.trim());
+    const trouve = re => noms.findIndex(n => re.test(n));
+    return { bas: trouve(/seuil\s*bas/i), haut: trouve(/seuil\s*haut/i), h: trouve(/^h\s*(\(|$)/i), p: trouve(/pompe/i) };
+  }
+  async function majN() {
+    const ess = (typeof essais !== 'undefined' && essais.length) ? essais[essais.length - 1] : null;
+    const c = colonnesN(), ok = c.bas >= 0 && c.haut >= 0 && c.h >= 0 && c.p >= 0;
+    const progRegul = typeof progActif !== 'undefined' && progActif && progActif.fichier === FICHIER.N;
+    carte.hidden = !ok && !progRegul;
+    if (!ess || !ess.lignes.length || !ok) { if (sig !== 'attente') { sig = 'attente'; msg('', 'En attente des mesures du programme de régulation…'); document.getElementById('cdCode').hidden = true; } return; }
+    const L = ess.lignes, v = L[L.length - 1].v, prec = L.length > 1 ? L[L.length - 2].v : null;
+    const h = Number(v[c.h]), p = Number(v[c.p]), bas = Number(v[c.bas]), haut = Number(v[c.haut]);
+    if (![h, p, bas, haut].every(Number.isFinite)) return;
+    const dernierMsg = (typeof messages !== 'undefined' && messages.length) ? messages[messages.length - 1] : '';
+    const horsPlage = h < -2 || h > 30;
+    // arrêt de sécurité (pompe qui tournait sans que le niveau monte) : la carte l'a écrit, et la pompe reste arrêtée sous le seuil bas
+    const arret = !horsPlage && /SECURITE/i.test(dernierMsg) && p === 0 && h < bas;
+    const secu = horsPlage || arret;
+    const allume = !secu && h < bas, eteint = !secu && h > haut, garde = !secu && !allume && !eteint;
+    const attendu = secu ? 0 : eteint ? 0 : allume ? 1 : (prec ? Number(prec[c.p]) : null);
+    const incoherent = attendu !== null && attendu !== p;
+    const s2 = ['N', h, bas, haut, p, incoherent, arret, L.length > 1].join('|');
+    if (s2 === sig) return; sig = s2;
+    const texte = await charger('N');
+    const cd = document.getElementById('cdCode');
+    if (!texte) { msg('alerte', 'Le programme n’a pas pu être chargé.'); cd.hidden = true; return; }
+    if (!disposition.N) disposition.N = decouperN(texte);
+    const d = disposition.N;
+    if (!d) { msg('alerte', 'Le programme n’a pas la forme attendue : surlignage impossible.'); cd.hidden = true; return; }
+    cd.hidden = false;
+    const t = fr(h) + ' cm', etatP = p ? 'en marche' : 'arrêtée';
+    if (incoherent) msg('alerte', 'Attention : les mesures ne correspondent pas à ce code (h = ' + t + ', pompe ' + etatP + '). Le programme a-t-il été modifié ? Le surlignage n’est alors pas fiable.');
+    else if (horsPlage) msg('secu', '<strong>D’après les mesures reçues</strong> : h = ' + t + ' est hors de −2 à 30 cm → bloc de sécurité : la pompe est arrêtée. L’équation d’étalonnage est-elle juste ? Le tube est-il branché ?');
+    else if (arret) msg('secu', '<strong>D’après les mesures reçues</strong> : la carte a signalé un arrêt de sécurité (la pompe tournait sans que le niveau monte) → la pompe reste arrêtée jusqu’au RESET de la carte.');
+    else if (allume && eteint) msg('alerte', '<strong>D’après les mesures reçues</strong> : h = ' + t + ' vérifie les deux conditions (le seuil bas est au-dessus du seuil haut !) : la pompe est arrêtée par la dernière.');
+    else if (allume) msg('allume', '<strong>D’après les mesures reçues</strong> : h = ' + t + ' &lt; ' + fr(bas) + ' cm → le bloc qui <strong>met la pompe en marche</strong> s’exécute.');
+    else if (eteint) msg('eteint', '<strong>D’après les mesures reçues</strong> : h = ' + t + ' &gt; ' + fr(haut) + ' cm → le bloc qui <strong>arrête la pompe</strong> s’exécute.');
+    else msg('garde', '<strong>D’après les mesures reçues</strong> : h = ' + t + (bas === haut ? ' est égale au seuil' : ' est entre ' + fr(bas) + ' et ' + fr(haut) + ' cm') + ' → <strong>aucune condition n’est vraie</strong> : la pompe garde son état (elle est ' + etatP + ').');
+    const classeDe = i => { for (const z of ['mesure', 'secu', 'allume', 'eteint']) if (i >= d.zones[z][0] && i <= d.zones[z][1]) return z; return ''; };
+    const actifs = { mesure: true, secu, allume, eteint };
+    const badge = i => {
+      if (i === d.eq) return `<span class="badge mesure">h = ${fr(h)} cm</span>`;
+      if (incoherent) return '';
+      if (i === d.conds.secu) return `<span class="badge ${secu ? 'vrai' : 'faux'}">${horsPlage ? 'h hors de −2 à 30' : arret ? 'arrêt de sécurité' : 'mesure anormale'} : ${secu ? 'vrai' : 'faux'}</span>`;
+      if (i === d.conds.allume) return `<span class="badge ${h < bas ? 'vrai' : 'faux'}">${fr(h)} &lt; ${fr(bas)} : ${h < bas ? 'vrai' : 'faux'}</span>`;
+      if (i === d.conds.eteint) return `<span class="badge ${h > haut ? 'vrai' : 'faux'}">${fr(h)} &gt; ${fr(haut)} : ${h > haut ? 'vrai' : 'faux'}</span>`;
+      return '';
+    };
+    cd.innerHTML = d.ex.map((l, i) => {
+      const z = classeDe(i), kk = l.indexOf('//');
+      const code = kk >= 0 ? esc(l.slice(0, kk)) + '<span class="com">' + esc(l.slice(kk)) + '</span>' : esc(l);
+      const actif = z === 'mesure' || (!incoherent && z && actifs[z]);
+      const cls = 'l' + (actif ? ' actif-' + z : (!incoherent && z ? ' pasactif' : ''));
+      let html = `<div class="${cls}"><span class="c">${code || '&nbsp;'}</span>${badge(i)}</div>`;
+      if (i === d.conds.fin) html += `<div class="l garde${garde && !incoherent ? ' on' : ''}"><span class="c">→ aucune condition vraie : la pompe garde son état (${etatP})</span></div>`;
+      return html;
+    }).join('');
+  }
+  setInterval(NIVEAU ? majN : maj, 400);
 })();

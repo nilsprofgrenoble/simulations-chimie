@@ -207,7 +207,7 @@ with sync_playwright() as pw:
     pg.screenshot(path=f'{OUT}/12_mobile_demo.png', full_page=True); verif(not err, 'aucune erreur JavaScript : ' + str(err[:3])); ctx.close()
     ctx, pg, err = nouvelle(1366, 768)
     pg.goto(BASE + 'experiences.html'); pg.wait_for_timeout(500)
-    verif(pg.locator('.exp').count() == 2, 'accueil « Expériences connectées » : 2 fiches')
+    verif(pg.locator('.exp').count() == 3, 'accueil « Expériences connectées » : 3 fiches (régulation, château d’eau, titrateur)')
     pg.screenshot(path=f'{OUT}/13_accueil.png', full_page=True); verif(not err, 'aucune erreur JavaScript : ' + str(err[:3])); ctx.close()
     nav.close()
 serveur.terminate()

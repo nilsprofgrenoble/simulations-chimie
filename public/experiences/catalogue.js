@@ -1,6 +1,7 @@
 // Expériences connectées de la Paillasse virtuelle : une fiche par TP (lue par arduino-direct.html?tp=<id> et par experiences.html).
 // Champs : titre, sousTitre, niveau, description (accueil), programmes [{ fichier (dans public/programmes/, sans .ino), nom }],
-// cmd (boutons « code:Nom|… »), colonnes (« A;B »), montage et demo (clés de montages.js / du mode démo), evenements (suggestions de notes).
+// cmd (boutons « code:Nom|… »), colonnes (« A;B »), montage et demo (clés de montages.js / du mode démo), evenements (suggestions de notes),
+// codeDirect ('niveau' : carte « Le programme en direct »), etalonnage ({ programme, x, y } : tableau saisi par l'élève + droite modélisée).
 // Pour ajouter un TP : une nouvelle fiche ici (+ un schéma dans montages.js si on veut le montage en direct). Les anciens liens à paramètres marchent toujours.
 window.EXPERIENCES = {
   regulation: {
@@ -15,6 +16,21 @@ window.EXPERIENCES = {
     montage: 'regulation',
     demo: 'regulation',
     evenements: ['porte ouverte', 'porte refermée', 'ventilateur allumé', 'ventilateur éteint', 'enceinte couverte']
+  },
+  chateau: {
+    titre: 'Régulation de niveau : le château d’eau',
+    sousTitre: 'Un réservoir rempli par une pompe, commandée en tout ou rien par une carte Arduino et un capteur de pression',
+    niveau: 'Terminale STL · SPCL',
+    description: 'L’élève étalonne le capteur de pression (il saisit lui-même h et V, trace et modélise), écrit l’équation et les seuils dans le programme, puis compare la régulation à un seuil et à deux seuils, en voyant en direct la partie du programme qui s’exécute.',
+    programmes: [
+      { fichier: 'Etalonnage_pression', nom: 'Programme 1 · étalonnage du capteur' },
+      { fichier: 'Regulation_niveau', nom: 'Programme 2 · régulation tout ou rien' }
+    ],
+    montage: 'chateau',
+    demo: 'chateau',
+    codeDirect: 'niveau',
+    etalonnage: { programme: 'Etalonnage_pression', x: { nom: 'Vpression', unite: 'V' }, y: { nom: 'h', unite: 'cm' } },
+    evenements: ['robinet plus ouvert', 'robinet moins ouvert', 'robinet fermé', 'eau ajoutée', 'tube du capteur débranché']
   },
   titrateur: {
     titre: 'Titrateur automatique',
