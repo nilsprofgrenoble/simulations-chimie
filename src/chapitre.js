@@ -36,6 +36,13 @@ export const exosReaDuChapitre = (exos, chap) => {
   return exos.filter(e => e.comp === 'REA' && !cleDans(e.cle, hors) && ((c.domaines || []).includes(e.domaine) || cleDans(e.cle, ajouts) || (c.id && (e.chapitres || []).includes(c.id))));
 };
 
+// TOUS les exercices de la page d'un chapitre (thèmes S'APP, ANA, VAL + calculs REA du chapitre, sans doublon ; hors « au-delà du programme » et hors calculs valables
+// pour tous les chapitres) : c'est ce nombre que montrent la carte du chapitre (« Je m'entraîne »), l'en-tête de la page et le suivi du professeur, quelle que soit la porte d'entrée.
+export const exosPageChapitre = (exos, chap) => {
+  const vus = new Set();
+  return [...exosDuChapitre(exos, chap), ...exosReaDuChapitre(exos, chap)].filter(e => !vus.has(e.cle) && vus.add(e.cle));
+};
+
 // exosChap : exercices du chapitre ; etoilesDe(cle) → 0 (pas réussi) à 3
 // Renvoie { exo, raison: 'nouveau' | 'ameliorer', etoiles } ou null si tout est à 3 étoiles (ou chapitre vide)
 // hasard (facultatif, renvoie un nombre dans [0 ; 1[) : parmi les exercices jamais réussis de même niveau, on en tire un au sort (variations d'un sous-thème)

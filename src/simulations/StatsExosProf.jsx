@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { CHAPITRES } from "../chapitres";
-import { exosDuChapitre, exosReaDuChapitre } from "../chapitre";
+import { exosPageChapitre } from "../chapitre";
 import { AvecPicto, Pic, sansEmoji } from "../Pictos";
 import { formatDuree, formatDate } from "./Compte";
 import { tempsParSimulation, MODES } from "../suivi";
@@ -96,7 +96,7 @@ export function StatsExosProf({ eleves, parEleve, exos, chapitresEnCours = [], n
   const N = eleves.length;
 
   const chapitres = useMemo(() => CHAPITRES.map(c => {
-    const vus = new Set(), liste = [...exosDuChapitre(exos, c), ...exosReaDuChapitre(exos, c)].filter(e => !vus.has(e.cle) && vus.add(e.cle));
+    const liste = exosPageChapitre(exos, c);   // même liste (et même nombre) que la page du chapitre
     const lignes = liste.map(x => {
       const par = eleves.map(e => { const a = parEleve.get(e.user_id)?.get(x.cle); return { uid: e.user_id, id: e.identifiant, a, s: etatDe(a) }; });
       const n = { ok: 0, essai: 0, corr: 0, rien: 0 }; par.forEach(p => { n[p.s]++; });

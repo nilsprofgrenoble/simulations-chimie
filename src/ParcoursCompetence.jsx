@@ -36,7 +36,7 @@ export function FilAriane({ code, couleur, types, chapitres, sel, setSel, dansEx
         {etapesCh.map((e, i) => (
           <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             {e.chapitre
-              ? <button type="button" onClick={() => ouvrirChapitre(ch.id)} style={{ background: 'none', border: 'none', padding: '8px 2px', minHeight: 36, cursor: 'pointer', color: couleur, fontWeight: 800, textDecoration: 'underline', fontFamily: 'inherit', fontSize: 13.5 }}>{e.l}</button>
+              ? <button type="button" onClick={() => { if (code === 'REA') { try { const f = JSON.parse(window.sessionStorage.getItem('chapitre-focus') || 'null'); if (!f || f.chap !== ch.id) window.sessionStorage.setItem('chapitre-focus', JSON.stringify({ chap: ch.id, rea: true })); } catch { /* sans mémorisation */ } } ouvrirChapitre(ch.id); }} style={{ background: 'none', border: 'none', padding: '8px 2px', minHeight: 36, cursor: 'pointer', color: couleur, fontWeight: 800, textDecoration: 'underline', fontFamily: 'inherit', fontSize: 13.5 }}>{e.l}</button>
               : <span aria-current={i === etapesCh.length - 1 ? 'page' : undefined} style={{ fontWeight: i === etapesCh.length - 1 ? 800 : 600, color: i === etapesCh.length - 1 ? KIT.txt : KIT.txt2, padding: '8px 2px' }}>{e.l}</span>}
             {i < etapesCh.length - 1 && <span aria-hidden="true" style={{ color: '#94a3b8' }}>›</span>}
           </span>))}
@@ -286,15 +286,18 @@ function EcranMenu({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
 }
 
 // ── Écran 2 : un type choisi ──
-function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir }) {
+function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir, listeDuChapitre }) {
   if (type.menu) return <EcranMenu couleur={couleur} type={type} items={items} chapitres={chapitres} prog={prog} sel={sel} setSel={setSel} ouvrir={ouvrir} />;
   const parNiveau = type.filtre === 'niveau';
-  const liste = filtrer(items, sel);
+  // listeDuChapitre (REA « Isoler une grandeur », « Effectuer un calcul ») : un chapitre choisi montre EXACTEMENT la liste des 3 étapes de la page du chapitre
+  // (même exercices, même nombre, même « Commence ici »), et non les seuls exercices de ce type
+  const parChapitreCommun = !!(listeDuChapitre && parNiveau);
+  const chapExos = sel.ch ? (parChapitreCommun ? listeDuChapitre(sel.ch) : filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens, ch: sel.ch })) : [];
+  const liste = parChapitreCommun && sel.ch ? chapExos : filtrer(items, sel);
   const niveaux = parNiveau ? niveauxDuType(items, type.id) : [];
   const enss = parNiveau && sel.niv ? enseignementsDuNiveauType(items, type.id, sel.niv) : [];
-  const chs = parNiveau && sel.niv ? chapitresDuNiveauType(items, type.id, sel.niv, sel.ens) : [];
-  const groupes = parNiveau ? regrouper(liste, chapitres, sel.niv, sel.ens) : null;
-  const chapExos = sel.ch ? filtrer(items, { type: type.id, niv: sel.niv, ens: sel.ens, ch: sel.ch }) : [];
+  const chs = parNiveau && sel.niv ? chapitresDuNiveauType(items, type.id, sel.niv, sel.ens).map(x => (parChapitreCommun ? { ...x, n: listeDuChapitre(x.chap.id).length } : x)) : [];
+  const groupes = parChapitreCommun && sel.ch ? [{ cle: sel.ch, titre: nomChapitre(chapitres.find(c => c.id === sel.ch) || { label: '' }), items: chapExos }] : parNiveau ? regrouper(liste, chapitres, sel.niv, sel.ens) : null;
   const themes = sel.ch ? sousThemesDe(sel.ch).map(st => ({ st, its: chapExos.filter(i => dansSousTheme(i.cle, st)) })).filter(x => x.its.length) : [];
   const attendThemeChoix = themes.length > 0 && !sel.st && !chapExos.some(i => i.etape);   // chapitre rangé en thèmes : on fait choisir le thème avant d'afficher des exercices
   const attendSansTheme = chapExos.some(i => i.etape);   // chapitre au parcours en étapes : pas de choix de thème
@@ -351,7 +354,7 @@ function EcranType({ couleur, type, items, chapitres, prog, sel, setSel, ouvrir 
 
 // ── Composant public : tout l'avant-exercice ──
 //  sel / setSel : sélection courante ; items : exercices rangés (realiserParcours.construireItems) ; ouvrir(it) : ouvre l'exercice
-export function ParcoursCompetence({ code, titre, intro, couleur, types, items, chapitres, prog, sel, setSel, ouvrir }) {
+export function ParcoursCompetence({ code, titre, intro, couleur, types, items, chapitres, prog, sel, setSel, ouvrir, listeDuChapitre }) {
   const type = types.find(t => t.id === sel.type);
   const choisirType = (t, its) => {
     if (its.length === 1 && !t.filtre) ouvrir(its[0], { ...SEL_VIDE, type: t.id });      // un seul exercice : inutile de faire choisir
@@ -368,7 +371,7 @@ export function ParcoursCompetence({ code, titre, intro, couleur, types, items, 
       <h2 style={{ margin: '0 0 6px', fontSize: 20, color: KIT.txt, fontWeight: 800 }}>{type ? type.nom : titre}</h2>
       {!type && <p style={{ margin: '0 0 12px', fontSize: 14, color: KIT.txt2, lineHeight: 1.55 }}>{intro}</p>}
       {type
-        ? <EcranType couleur={couleur} type={type} items={items} chapitres={chapitres} prog={prog} sel={sel} setSel={setSel} ouvrir={it => ouvrir(it, sel)} />
+        ? <EcranType couleur={couleur} type={type} items={items} chapitres={chapitres} prog={prog} sel={sel} setSel={setSel} ouvrir={it => ouvrir(it, sel)} listeDuChapitre={listeDuChapitre} />
         : <EcranTypes couleur={couleur} types={types} items={items} prog={prog} choisir={choisirType} />}
     </div>);
 }
