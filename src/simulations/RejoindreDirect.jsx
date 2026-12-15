@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { styleBouton } from "../commun";
 import { Pic } from "../Pictos";
+import { Calculatrice } from "../Calculatrice";
 import { Panneau, STYLE_ANIM_DIRECT } from "./BandeauDirect";
 import { ClassementDirect } from "./ClassementDirect";
 import { rejoindreAvecCode, questionCouranteInvite, repondreInvite, codeLisible } from "./direct";
@@ -127,6 +128,10 @@ function Rejoindre() {
   if (!place) return <Saisie codeInitial={codeLisible(codeDeLAdresse())} message={message} onRejoint={rejoint} />;
   if (data?.fin) return <Fin fin={data} onAutre={autre} />;
   const q = data?.question;
-  if (!q || (q.etat === 'corrigee' && ferme === q.id)) return <Attente place={place} titre={data?.titre || place.titre} />;
-  return <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} repondreFn={(id, rep) => repondreInvite(place.jeton, id, rep)} />;
+  const attente = !q || (q.etat === 'corrigee' && ferme === q.id);
+  // Calculatrice au-dessus de l'écran plein écran pendant une question (elle reste montée : même historique d'une question à l'autre)
+  return <>
+    {attente ? <Attente place={place} titre={data?.titre || place.titre} /> : <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} repondreFn={(id, rep) => repondreInvite(place.jeton, id, rep)} />}
+    <Calculatrice activeId={attente ? 0 : 1} placement="haut" />
+  </>;
 }

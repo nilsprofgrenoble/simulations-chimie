@@ -42,7 +42,7 @@ export function BarreAction({ q, rang, total, nbRep, nbEleves, suivante, action,
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <b style={{ fontSize: 17 }}>Question {rang + 1} sur {total}</b>
           <span style={{ padding: '2px 10px', borderRadius: 10, fontWeight: 800, fontSize: 13, color: fg, background: bg }}>{lib}</span>
-          {q.etat === 'ouverte' && <b data-compteur-reponses style={{ fontSize: 15, color: ACCENT }}>{nbRep} / {nbEleves} ont répondu</b>}
+          {q.etat === 'ouverte' && <b data-compteur-reponses style={{ fontSize: 15, color: ACCENT }}>{nbEleves ? `${nbRep} / ${nbEleves} ont répondu` : `${nbRep} réponse${nbRep > 1 ? 's' : ''}`}</b>}
         </div>
         <p data-consigne style={{ margin: '4px 0 0', fontSize: 14.5, color: KIT.txt, lineHeight: 1.45 }}>{consigneBarre({ q, nbRep, nbEleves, suivante })}</p>
       </div>
