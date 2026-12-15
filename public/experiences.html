@@ -131,6 +131,7 @@ Object.entries(E).forEach(([, f], k) => {
   const v = document.querySelectorAll('.vignette')[k]; if (!v || !M[f.montage]) return;
   v.querySelectorAll('[id]').forEach(el => { el.id = el.id.replace(/_\d+$/, ''); });
   if (f.montage === 'regulation') M.regulation.maj(v, { T: 33.42, chauffe: 1 });
+  if (f.montage === 'chateau') M.chateau.maj(v, { h: 19.42, pompe: 1, bas: 19, haut: 20 });
   if (f.montage === 'titrateur') M.titrateur.maj(v, { V: 9.5, E: 0.512, frac: 0.2, verse: false });
   v.querySelectorAll('[id]').forEach(el => { el.id = el.id + '_' + k; });
 });
