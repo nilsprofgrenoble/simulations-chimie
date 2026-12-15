@@ -10514,7 +10514,7 @@ export const ALGORITHMES = [
       F('La DEL est allumée de façon stable', 'Elle ne serait stable que si un seul test était vrai : ici, les deux le sont.'),
       F('La DEL est éteinte de façon stable', 'Elle ne serait stable que si un seul test était vrai : ici, les deux le sont.'),
     ] },
-  { id: 'fl1g-statique-profondeur-double', domaine: 'Statique des fluides : pression et profondeur', titre: 'Un plongeur descend deux fois plus bas', titreEtape: 'Prévoir',
+  { id: 'fl1g-statique-profondeur-double', domaine: 'Statique des fluides : pression et profondeur', titre: 'Un plongeur descend deux fois plus bas', titreEtape: 'Prévoir', typeParcours: 'prevoir', familleTitre: 'Prévoir sans calculer', familleAide: 'Raisonner sur la relation (proportionnalité, carré, racine) sans faire le calcul.',
     enonce: 'Un plongeur descend de 5 m à 10 m de profondeur dans un lac d’eau douce. On rappelle que la pression absolue à la profondeur h est P = P_atm + ρ·g·h, avec P_atm ≈ 1,0 bar.',
     q: 'Quand la profondeur double, la pression absolue qu’il subit…', options: [
       V('est multipliée par moins de 2', 'P_atm ne change pas : à 5 m, P ≈ 1,0 + 0,5 = 1,5 bar ; à 10 m, P ≈ 1,0 + 1,0 = 2,0 bar. Le terme ρ·g·h double, pas la somme.'),
@@ -10527,7 +10527,7 @@ export const ALGORITHMES = [
       F('la pression absolue est proportionnelle à la profondeur', 'La pression absolue ne vaut pas zéro à la surface : elle est de P_atm, donc elle n’est pas proportionnelle à h.'),
       F('la pression varie comme le carré de la profondeur', 'Dans un liquide incompressible au repos, la pression varie de façon affine avec h, jamais avec h².'),
     ] } },
-  { id: 'fl1g-statique-forme-bidon', domaine: 'Statique des fluides : pression et profondeur', titre: 'Un bidon étroit et une grande piscine', titreEtape: 'Prévoir',
+  { id: 'fl1g-statique-forme-bidon', domaine: 'Statique des fluides : pression et profondeur', titre: 'Un bidon étroit et une grande piscine', titreEtape: 'Prévoir', typeParcours: 'prevoir', familleTitre: 'Prévoir sans calculer', familleAide: 'Raisonner sur la relation (proportionnalité, carré, racine) sans faire le calcul.',
     enonce: 'On remplit d’eau un bidon étroit et une grande piscine, jusqu’à 2,0 m de hauteur dans chacun. Une sonde est posée au fond de chaque récipient. On rappelle P_B − P_A = ρ·g·(z_A − z_B).',
     q: 'La pression au fond du bidon, par rapport à celle au fond de la piscine, est…', options: [
       V('la même', 'La relation ne contient ni la forme du récipient ni la quantité d’eau : z_A − z_B = 2,0 m dans les deux cas, donc la même pression.'),
@@ -10540,7 +10540,7 @@ export const ALGORITHMES = [
       F('plus il y a d’eau, plus la pression au fond est grande', 'La quantité d’eau détermine le poids total, pas la pression à une profondeur donnée : ce sont la hauteur et ρ qui comptent.'),
       F('plus le récipient est étroit, plus l’eau est comprimée', 'Dans un liquide incompressible, la largeur du récipient ne change pas la pression à une profondeur donnée.'),
     ] } },
-  { id: 'fl1g-statique-mercure', domaine: 'Statique des fluides : pression et profondeur', titre: 'On remplace l’eau par du mercure', titreEtape: 'Prévoir',
+  { id: 'fl1g-statique-mercure', domaine: 'Statique des fluides : pression et profondeur', titre: 'On remplace l’eau par du mercure', titreEtape: 'Prévoir', typeParcours: 'prevoir', familleTitre: 'Prévoir sans calculer', familleAide: 'Raisonner sur la relation (proportionnalité, carré, racine) sans faire le calcul.',
     enonce: 'À 0,50 m de profondeur dans de l’eau (ρ = 1,0 × 10³ kg·m⁻³), on mesure la pression due au liquide, ρ·g·h. On remplace l’eau par du mercure (ρ = 1,36 × 10⁴ kg·m⁻³), avec le même g et la même profondeur.',
     q: 'La pression due au liquide est alors…', options: [
       V('environ 14 fois plus grande', 'ρ·g·h est proportionnelle à ρ, à g et h identiques : frac(1,36 × 10⁴|1,0 × 10³) ≈ 14. Environ 0,67 bar dans le mercure contre 0,049 bar dans l’eau.'),
@@ -10553,7 +10553,7 @@ export const ALGORITHMES = [
       F('à la même profondeur, tous les liquides exercent la même pression', 'La profondeur n’est pas seule en cause : ρ intervient dans ρ·g·h.'),
       F('un liquide plus dense est plus difficile à comprimer, donc la pression est plus faible', 'La compressibilité n’intervient pas dans ce modèle de fluide incompressible : la pression dépend du poids de la colonne.'),
     ] } },
-  { id: 'fl1g-statique-axe-signe', domaine: 'Statique des fluides : pression et profondeur', titre: 'On passe d’un point A à un point B plus haut', titreEtape: 'Prévoir',
+  { id: 'fl1g-statique-axe-signe', domaine: 'Statique des fluides : pression et profondeur', titre: 'On passe d’un point A à un point B plus haut', titreEtape: 'Prévoir', typeParcours: 'prevoir', familleTitre: 'Prévoir sans calculer', familleAide: 'Raisonner sur la relation (proportionnalité, carré, racine) sans faire le calcul.',
     enonce: 'Dans un liquide au repos, l’axe vertical z est orienté vers le haut. On passe d’un point A à un point B situé au-dessus de A. On rappelle P_B − P_A = ρ·g·(z_A − z_B).',
     q: 'Le signe de la différence P_B − P_A est…', options: [
       V('négatif', 'B est plus haut que A donc z_B > z_A et z_A − z_B < 0. La pression est plus faible en B, plus haut, qu’en A.'),

@@ -4261,5 +4261,11 @@
  "37:prevoir:aud-ana-alpha": "ANA1777",
  "37:prevoir:aud-ana-retenue": "ANA1778",
  "37:prevoir:aud-ana-eolienne": "ANA1779",
- "37:prevoir:aud-ana-amphotere": "ANA1780"
+ "37:prevoir:aud-ana-amphotere": "ANA1780",
+ "37:prevoir:aud-ana-eq-couleur": "ANA1781",
+ "37:prevoir:aud-ana-eq-apres": "ANA1782",
+ "37:prevoir:aud-ana-eq-relation": "ANA1783",
+ "37:prevoir:aud-ana-solvatation-cation": "ANA1784",
+ "37:prevoir:aud-ana-dissociation": "ANA1785",
+ "37:prevoir:aud-ana-aldehyde-cetone": "ANA1786"
 }
