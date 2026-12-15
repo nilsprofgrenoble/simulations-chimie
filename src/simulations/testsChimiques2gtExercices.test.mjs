@@ -18,7 +18,7 @@ try {
   const placesBonne = {};
   for (let t = 0; t < 6000; t++) {
     const e = fam.gen(), T = e.questions.map(q => txt(q.q).replace(/[  ]/g, ' '));
-    ok(e.questions.length === 5 && T.every(s => !/_|\^|÷|undefined|NaN/.test(s) && !/ \/ /.test(s)), `texte affiché : ${T.join(' | ')}`);
+    ok(e.questions.length === 3 && T.every(s => !/_|\^|÷|undefined|NaN/.test(s) && !/ \/ /.test(s)), `texte affiché : ${T.join(' | ')}`);
     for (const q of e.questions) {
       if (q.type === 'qcm') {
         ok(q.options.length === 4 && new Set(q.options).size === 4, `QCM ${q.id} : 4 options distinctes`);
@@ -37,15 +37,12 @@ try {
       ok(R.verifier(q, '0').ok === false, 'zéro refusé');
     }
     // refait les calculs à partir du texte affiché
-    const n2 = num(T[2].match(/ces (\d) gaz/)[1]); ok(e.questions[2].vrai === n2 - 1, `q2 : ${T[2]}`);
-    const m3 = num(T[3].match(/gaz de (\d) tubes/)[1]), n3 = num(T[3].match(/l’un de (\d) gaz possibles/)[1]), t3 = num(T[3].match(/dure (\d) min/)[1]);
-    ok(e.questions[3].vrai === m3 * (n3 - 1) * t3, `q3 : ${T[3]}`);
     // q0 : les quatre options ont toutes un réactif et une observation
     ok(e.questions[0].options.every(o => / : /.test(o)), 'q0 : options réactif : observation');
     // q4 : la phrase de la bonne réponse cohérente avec les résultats des deux tests affichés
-    const q4 = e.questions[4], bonne4 = q4.options[q4.bonne], eau = /de l’eau est positif|test de l’eau est positif/.test(T[4]), co2 = /dioxyde de carbone est positif/.test(T[4]);
+    const q4 = e.questions[2], bonne4 = q4.options[q4.bonne], eau = /de l’eau est positif|test de l’eau est positif/.test(T[2]), co2 = /dioxyde de carbone est positif/.test(T[2]);
     const attendu = eau && co2 ? 'eau et dioxyde de carbone détectés tous les deux' : eau ? 'eau détectée, pas de dioxyde de carbone détecté' : co2 ? 'dioxyde de carbone détecté, pas d’eau détectée' : 'ni eau ni dioxyde de carbone détectés';
-    ok(bonne4 === attendu, `q4 : ${T[4]} -> ${bonne4}`);
+    ok(bonne4 === attendu, `q4 : ${T[2]} -> ${bonne4}`);
   }
   console.log(`REA : 6 000 tirages, ${nbPieges} pièges contrôlés ; QCM : bonne réponse la plus courte ${plusCourtes}/${nbQcm}`);
   ok(plusCourtes / nbQcm < 0.5, 'la bonne réponse est trop souvent la plus courte');

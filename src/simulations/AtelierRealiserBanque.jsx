@@ -2092,28 +2092,13 @@ function genTests2GT() {
   // q1 : lire une observation (cas pièges compris)
   const o1 = tire(M_TEST.OBSERVATIONS), opts1 = test2gtOptions(o1.bonne, o1.faux);
   const q1 = { id: 't1', type: 'qcm', q: <>{o1.texte} {o1.q}</>, options: opts1, bonne: opts1.indexOf(o1.bonne), aide: o1.indice, expl: <>{o1.expl}</> };
-  // q2 : nombre maximal de tests pour n gaz possibles
-  const n2 = tire([2, 3, 4]), gaz2 = melange(['h2', 'o2', 'co2', 'n2']).slice(0, n2), v2 = M_TEST.testsNecessaires(n2);
-  const q2 = { id: 't2', type: 'num', q: <>Un tube contient un seul gaz pur, l’un de ces <b>{n2} gaz</b> : {gaz2.map(g => TEST2GT_GAZ[g]).join(', ')}. Chaque test est positif pour un seul de ces gaz, et le dernier gaz restant se déduit par élimination. Combien de tests faut-il faire, <b>au maximum</b>, pour identifier le gaz ?</>,
-    unite: 'tests', vrai: v2, tolRel: 0,
-    aide: 'Après chaque test négatif, un gaz est éliminé. Quand il n’en reste qu’un, on n’a pas besoin de le tester.',
-    pieges: [[n2, 'Le dernier gaz se déduit par élimination : on n’a pas besoin de le tester.'], [2 * n2, 'Chaque gaz n’a pas besoin d’être testé deux fois : un test négatif suffit pour l’éliminer.']],
-    expl: <>Avec {n2} gaz possibles, {n2 - 1} tests suffisent : le dernier gaz se déduit par élimination. Réponse : <b>{avecU(v2, 'tests', 1)}</b>.</> };
-  // q3 : durée maximale pour plusieurs tubes
-  const n3 = tire([3, 4]), t3 = tire([2, 3, 5]), m3 = tire([2, 3, 4]), v3 = m3 * (n3 - 1) * t3;
-  const q3 = { id: 't3', type: 'num', q: <>Un technicien doit identifier le gaz de <b>{m3} tubes</b>, un après l’autre. Chaque tube contient un seul gaz pur, l’un de <b>{n3} gaz possibles</b> (même règle : un test positif pour un seul gaz, le dernier se déduit). Chaque test dure <b>{t3}{NB}min</b>. Quelle durée maximale faut-il prévoir pour l’ensemble ?</>,
-    unite: 'min', vrai: v3, tolRel: 0,
-    aide: 'Pour un tube : (nombre de gaz − 1) tests. Multipliez par la durée d’un test, puis par le nombre de tubes.',
-    pieges: [[(n3 - 1) * t3, 'C’est la durée pour un seul tube : il y a ' + m3 + ' tubes.'], [m3 * n3 * t3, 'On n’a pas besoin de tester tous les gaz : le dernier se déduit par élimination.'], [m3 * (n3 - 1), 'Il faut multiplier par la durée d’un test, ' + t3 + ' min.']],
-    expl: <>Un tube : {n3 - 1} tests de {t3}{NB}min. Pour {m3} tubes : {m3} × {n3 - 1} × {t3} = <b>{avecU(v3, 'min', 2)}</b>.</> };
-  [q2, q3].forEach(q => { q.pieges = q.pieges.filter(([x]) => isFinite(x) && x !== q.vrai); });
   // q4 : deux espèces en même temps (la bonne réponse n'est jamais la plus longue)
   const cand = TEST2GT_MELANGE.filter(c => c.t.length < Math.max(...TEST2GT_MELANGE.map(x => x.t.length))), c4 = tire(cand), opts4 = melange(TEST2GT_MELANGE.map(c => c.t));
   const q4 = { id: 't4', type: 'qcm', q: <>Sur un même échantillon, le test de l’eau est <b>{c4.e ? 'positif' : 'négatif'}</b> et le test du dioxyde de carbone est <b>{c4.c ? 'positif' : 'négatif'}</b>. Quelle conclusion est justifiée ?</>, options: opts4, bonne: opts4.indexOf(c4.t),
     aide: 'Chaque test met en évidence une seule espèce : un test positif signale sa présence, un test négatif signale seulement qu’elle n’est pas détectée.',
     expl: <>Chaque test regarde son espèce : <b>{c4.t}</b>. Plusieurs tests peuvent être positifs dans un mélange.</> };
-  return { intro: 'Un technicien de laboratoire identifie des espèces à l’aide de tests chimiques. Il choisit le réactif, lit ce qu’il observe, puis prévoit le nombre de tests et le temps qu’il lui faut pour reconnaître un gaz inconnu.', questions: [q0, q1, q2, q3, q4],
-    retenir: ['Eau : poudre blanche qui devient bleue ; CO₂ : eau de chaux qui se trouble ; O₂ : braise qui se rallume ; H₂ : « pop » à la flamme (par le professeur).', 'Parmi n gaz possibles, n − 1 tests suffisent : le dernier gaz se déduit par élimination.', 'Un test négatif ne prouve pas à lui seul l’absence ; une flamme éteinte n’est pas un test ; plusieurs tests positifs : un mélange.'] };
+  return { intro: 'Un technicien de laboratoire identifie des espèces à l’aide de tests chimiques. Il choisit le réactif, lit ce qu’il observe, puis tire la bonne conclusion quand deux tests sont faits sur le même échantillon.', questions: [q0, q1, q4],
+    retenir: ['Eau : poudre blanche qui devient bleue ; CO₂ : eau de chaux qui se trouble ; O₂ : braise qui se rallume ; H₂ : « pop » à la flamme (par le professeur).', 'Un test négatif ne prouve pas à lui seul l’absence ; une flamme éteinte n’est pas un test ; plusieurs tests positifs : un mélange.'] };
 }
 
 // ───────────── Chromatographie sur couche mince (2GT) : rapport frontal (complément), distance parcourue, conversions et comparaison de hauteurs ─────────────
@@ -4647,22 +4632,18 @@ function genAbAcfPh() {
     pf = Math.round(-Math.log10(C) * 100) / 100; pw = Math.round(0.5 * (pKa - Math.log10(C)) * 100) / 100; tau = cs2(10 ** -pw / C);
     if (Math.abs(0.5 * (pKa - Math.log10(C)) - AB.pH({ C, pKas: [pKa] })) < 0.02 && dist10([pf, pw, tau, C]) || k > 500) break;
   }
-  const Cs = nbF(C, 2), pK = nbF(pKa, 1);
-  const intro = `Au laboratoire de contrôle, une technicienne prépare deux béchers à la même concentration C = ${Cs}${NB}mol/L, à 25${NB}°C : l’un d’acide fort HX, l’autre d’acide faible AH (pKa = ${pK}). Elle veut prévoir leur pH avant de les mesurer avec un pH-mètre.`;
+  const Cs = nbF(C, 2);
+  const intro = `Au laboratoire de contrôle, une technicienne prépare deux béchers à la même concentration C = ${Cs}${NB}mol/L, à 25${NB}°C : l’un d’acide fort HX, l’autre d’acide faible AH. Elle calcule le pH du premier, puis mesure celui du second avec un pH-mètre.`;
   const q1 = { id: 'a0', type: 'num', q: <>Calculez le pH de la solution d’acide <b>fort</b> (2 chiffres significatifs).</>, unite: '', vrai: pf, tolRel: 0.012, csMin: 2,
     aide: 'Un acide fort réagit totalement : [H₃O⁺] = C, donc pH = −log C.',
-    pieges: [[C, 'C’est la concentration : le pH est −log C.'], [pw, 'C’est la formule de l’acide faible ; ici l’acide est fort : pH = −log C.'], [10 ** -pf, 'C’est [H₃O⁺] ; on demande le pH.']],
+    pieges: [[C, 'C’est la concentration : le pH est −log C.'], [pw, 'C’est le pH mesuré pour l’acide faible ; ici l’acide est fort : pH = −log C.'], [10 ** -pf, 'C’est [H₃O⁺] ; on demande le pH.']],
     expl: <>pH = −log({Cs}) = <b>{nbF(pf, 2)}</b>.</> };
-  const q2 = { id: 'a1', type: 'num', q: <>Calculez le pH de la solution d’acide <b>faible</b> (pKa = {pK}, 2 chiffres significatifs).</>, unite: '', vrai: pw, tolRel: 0.012, csMin: 2,
-    aide: 'Acide faible : pH = ½ × (pKa − log C).',
-    pieges: [[pf, 'C’est le pH de l’acide fort de même concentration ; l’acide faible est moins dissocié, son pH est plus élevé.'], [pKa - Math.log10(C), 'Il manque le facteur ½ : pH = ½ × (pKa − log C).'], [0.5 * (pKa + Math.log10(C)), 'Le signe de log C est inversé : pH = ½ × (pKa − log C).']],
-    expl: <>pH = ½ × ({pK} − log {Cs}) = <b>{nbF(pw, 2)}</b>.</> };
-  const q3 = { id: 'a2', type: 'num', q: <>Avec un pH de {nbF(pw, 2)}, calculez le taux d’avancement <b>τ</b> de la réaction de l’acide faible avec l’eau (sans unité, 2 chiffres significatifs).</>, unite: '', vrai: tau, tolRel: 0.05, csMin: 2,
+  const q3 = { id: 'a2', type: 'num', q: <>Pour l’acide faible, la technicienne mesure un pH de {nbF(pw, 2)}. Calculez le taux d’avancement <b>τ</b> de sa réaction avec l’eau (sans unité, 2 chiffres significatifs).</>, unite: '', vrai: tau, tolRel: 0.05, csMin: 2,
     aide: <>[H₃O⁺] = 10<sup>−pH</sup> puis τ = {avecIndices('frac([H₃O⁺]|C)')}.</>,
     pieges: [[10 ** -pw, 'C’est [H₃O⁺] ; il faut la diviser par C.'], [tau * 100, 'C’est un pourcentage : on demande τ sans unité (0,0xx).'], [C / 10 ** -pw, 'Le quotient est inversé : τ = [H₃O⁺] divisé par C.']],
     expl: <>[H₃O⁺] = 10<sup>−{nbF(pw, 2)}</sup> ; τ = {avecIndices(`frac(10^(−${nbF(pw, 2)})|${Cs})`)} = <b>{sig2(tau)}</b>.</> };
-  filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3], retenir: ['Acide fort : pH = −log C. Acide faible : pH = ½ × (pKa − log C).', 'À même concentration, l’acide faible a un pH plus élevé que l’acide fort.', 'τ = frac([H₃O⁺]|C) est petit pour un acide faible.'] };
+  filtrer([q1, q3]);
+  return { intro, questions: [q1, q3], retenir: ['Acide fort : pH = −log C.', 'Acide faible : on mesure le pH, puis τ = frac([H₃O⁺]|C), petit pour un acide faible.', 'À même concentration, l’acide faible a un pH plus élevé que l’acide fort.'] };
 }
 function genAbAcfDilution() {
   let pKa, C0, f, pw0, pw1, C1;
@@ -10110,7 +10091,7 @@ const FAMILLES_BRUTES = [
   { id: 'filt-coupure', groupe: 'Formules', titre: 'Filtre : fréquence de coupure et bande passante (terminale STL)', gen: genFiltCoupure, domaine: 'Filtrage et amplification de tension' },
   { id: 'tsol-cristal', groupe: 'Formules', titre: 'Refroidir une solution saturée : masses dissoute et déposée, rendement (terminale STL)', gen: genTsolCristal, domaine: 'Solubilité, température et recristallisation' },
   { id: 'tsol-eau', groupe: 'Formules', titre: 'Recristallisation : eau minimale et masse de cristaux (terminale STL)', gen: genTsolEau, domaine: 'Solubilité, température et recristallisation' },
-  { id: 'ab-acf-rea-ph', groupe: 'Formules', titre: 'pH d’un acide fort et d’un acide faible', gen: genAbAcfPh, domaine: 'Acides et bases' },
+  { id: 'ab-acf-rea-ph', groupe: 'Formules', titre: 'pH d’un acide fort ; taux d’avancement d’un acide faible', gen: genAbAcfPh, domaine: 'Acides et bases' },
   { id: 'ab-acf-rea-dilution', groupe: 'Formules', titre: 'Diluer un acide faible : pH avant et après', gen: genAbAcfDilution, domaine: 'Acides et bases' },
   { id: 'ab-pred-rea-rapport', groupe: 'Formules', titre: 'Concentrations des deux formes d’un couple selon le pH', gen: genAbPredRapport, domaine: 'Acides et bases' },
   { id: 'ab-pred-rea-pka', groupe: 'Formules', titre: 'Retrouver un pKa à partir du pH et d’un rapport', gen: genAbPredPka, domaine: 'Acides et bases' },
@@ -10220,7 +10201,7 @@ const FAMILLES_BRUTES = [
   { id: 'etat2gt-calcul', groupe: 'Formules', titre: 'Changement d’état : équation, sens du transfert, E = m × L, masse et conversion des grammes en kilogrammes (2GT)', gen: genEtat2GT, domaine: 'Changement d’état (2GT)' },
   { id: 'nuc2gt-calcul', groupe: 'Formules', titre: 'Transformation nucléaire : neutrons et nucléons d’un noyau, nature d’une transformation, fusion ou fission, neutrons libérés, chaîne d’une centrale (2GT)', gen: genNucleaire2GT, domaine: 'Transformation nucléaire (2GT)' },
   { id: 'img2gt-calcul', groupe: 'Formules', titre: 'Image par une lentille : rayon particulier, hauteur de l’image, grandissement par les tailles et par Thalès, conversion cm–m (2GT)', gen: genImage2GT, domaine: 'Image par une lentille (2GT)' },
-  { id: 'test2gt-calcul', groupe: 'Formules', titre: 'Tests chimiques : réactif et observation, lecture d’une observation, nombre de tests pour identifier un gaz, durée et deux espèces à la fois (2GT)', gen: genTests2GT, domaine: 'Tests chimiques (2GT)' },
+  { id: 'test2gt-calcul', groupe: 'Formules', titre: 'Tests chimiques : réactif et observation, lecture d’une observation et deux espèces à la fois (2GT)', gen: genTests2GT, domaine: 'Tests chimiques (2GT)' },
   { id: 'ccm2gt-calcul', groupe: 'Formules', titre: 'Chromatographie sur couche mince : rapport frontal, distance parcourue, conversions et comparaison de hauteurs (2GT)', gen: genCcm2GT, domaine: 'Chromatographie sur couche mince (2GT)' },
   { id: 'syn2gt-calcul', groupe: 'Formules', titre: 'Synthèse et reflux : quantités de liquides d’un protocole, masse volumique, capacité du ballon et identification d’un liquide (2GT)', gen: genSynthese2GT, domaine: 'Synthèse et reflux (2GT)' },
   { id: 'lewis1g-calcul', groupe: 'Formules', titre: 'Schéma de Lewis : électrons de valence, doublets, doublets non liants et charge d’un atome (1G)', gen: genLewis1G, domaine: 'Schéma de Lewis des molécules et des ions' },

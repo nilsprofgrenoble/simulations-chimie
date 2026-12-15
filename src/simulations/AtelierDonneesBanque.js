@@ -2769,7 +2769,7 @@ export const ENONCES = [
         manque: null, solution: { txt: 'P = λ·S·ΔT / e', val: P, u: 'W' } };
       tokens.dur = tok(`${p.dur} heures`, 'Durée', p.dur, 'h');
       tokens.Pr = tok(`${nb(p.Pr, 1)} kW`, 'Puissance nominale du radiateur', p.Pr * 1000, 'W');
-      return { tokens, derivees, texte: [...debut, 'Un radiateur de ', T('Pr'), ' compense les pertes. Quel est le coût de l’énergie perdue en ', T('dur'), ' ?'],
+      return { tokens, derivees, texte: [...debut, 'Un radiateur électrique de ', T('Pr'), ' (puissance nominale) maintient la température intérieure en compensant exactement les pertes du mur : il fonctionne par intermittence, pas à pleine puissance en permanence. Quel est le coût de l’énergie perdue en ', T('dur'), ' ?'],
         utiles: ['L', 'h', 'e', 'lam', 'Ti', 'Te', 'prix', 'dur'],
         raisons: { an: 'La date de construction n’intervient ni dans la puissance perdue ni dans son coût.', Pr: 'La puissance nominale du radiateur ne sert pas : ce qui compte est la puissance réellement perdue par le mur, que le chauffage compense.' },
         cherche: { bonne: 'Le coût de l’énergie thermique perdue (en €)', faux: ['La puissance thermique P perdue par le mur (en W)', 'La résistance thermique R_th du mur (en K·W⁻¹)', 'L’énergie thermique perdue pendant cette durée (en kWh)'] },
