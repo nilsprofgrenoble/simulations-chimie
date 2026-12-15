@@ -19,7 +19,7 @@ import { SceneEssai } from "./EssaiScene";
 import { pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
-  seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite, codeLisible } from "./direct";
+  seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite, presentsDe, codeLisible } from "./direct";
 import { CarteCode, BadgeCode, CodeContenu } from "./CodeDirect";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -30,7 +30,7 @@ import { CarteCode, BadgeCode, CodeContenu } from "./CodeDirect";
 //  influenceraient les élèves). Le site interroge le serveur toutes les 2 s tant qu'une question est ouverte.
 // ═══════════════════════════════════════════════════════════════════════════
 // L'API du serveur, regroupée pour pouvoir la remplacer par celle de la séance d'essai (directEssai.js)
-const API_REEL = { seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite };
+const API_REEL = { seanceActive, creerSeance, terminerSeance, classementDe, seancesPreparees, lancerSeance, majSeance, supprimerSeance, questionsDe, ajouterQuestion, majQuestion, supprimerQuestion, reponsesDe, invitesDe, retirerInvite, presentsDe };
 const ACCENT = '#0b4f94', VERT = '#15803d', GRIS = '#475569', ETAPES_FINIES = 4;   // ruban entièrement coché
 const champ = { padding: '8px 10px', fontSize: 14.5, borderRadius: 12, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box', font: 'inherit' };
 const ETATS = { prete: ['Prête', '#475569', '#e2e8f0'], ouverte: ['Ouverte', '#14532d', '#bbf7d0'], fermee: ['Fermée', '#7c2d12', '#fed7aa'], corrigee: ['Corrigée', '#1e3a8a', '#bfdbfe'] };
@@ -165,7 +165,7 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   const histoQcm = q.type === 'qcm' ? <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div> : null;
   const avancement = (
     <div aria-live="polite">
-      <div style={{ fontSize: 'clamp(20px, min(calc(3 * var(--pw, 1vw)), calc(4.4 * var(--ph, 1vh))), 44px)', fontWeight: 800, marginBottom: 6 }}>{n} / {nbEleves} ont répondu</div>
+      <div style={{ fontSize: 'clamp(20px, min(calc(3 * var(--pw, 1vw)), calc(4.4 * var(--ph, 1vh))), 44px)', fontWeight: 800, marginBottom: 6 }}>{nbEleves ? `${n} / ${nbEleves} ont répondu` : `${n} réponse${n > 1 ? 's' : ''}`}</div>
       <div style={{ height: 'clamp(12px, calc(2.2 * var(--ph, 1vh)), 22px)', background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
     </div>);
   const ecran = (
@@ -428,7 +428,7 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
   return (
     <section data-pilotage aria-label="Réponses de la classe" style={{ ...styleBoite, margin: '12px 0', border: `2px solid ${ACCENT}` }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', alignItems: 'baseline' }}>
-        <b style={{ fontSize: 17 }}>{repondus.length} / {eleves.length} ont répondu</b>
+        <b style={{ fontSize: 17 }}>{eleves.length ? `${repondus.length} / ${eleves.length} ont répondu` : `${repondus.length} réponse${repondus.length > 1 ? 's' : ''}`}</b>
         {onDonnee && q.donnee && q.etat !== 'corrigee' && <button type="button" onClick={onDonnee} disabled={occupe} style={styleBouton(!!q.donnee_visible, ACCENT)}>{q.donnee_visible ? 'Masquer la formule aux élèves' : 'Montrer la formule aux élèves'}</button>}
         <small style={{ color: '#b45309', fontWeight: 700 }}>Écran du professeur : ne pas projeter cette page (utilisez « Au tableau »)</small>
       </div>
@@ -464,7 +464,7 @@ function CarteTableau({ titre, code, nb, classeNom, onTableau, occupe }) {
       </ol>
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
         <button type="button" data-passer-tableau onClick={onTableau} disabled={occupe} style={{ ...styleBouton(true, ACCENT), fontSize: 18, padding: '14px 28px', borderRadius: 14, display: 'inline-flex', alignItems: 'center', gap: 10 }}><Pic n="projector" t={24} style={{ '--ia': '#ffc857' }} />Passer au tableau</button>
-        {code && <span data-code-resume style={{ fontSize: 15, color: GRIS }}>Code <b style={{ color: '#0f172a', fontSize: 19, letterSpacing: '0.05em' }}>{codeLisible(code)}</b> · {nb === 0 ? 'aucun élève encore' : `${nb} élève${nb > 1 ? 's' : ''} arrivé${nb > 1 ? 's' : ''}`}</span>}
+        <span data-code-resume style={{ fontSize: 15, color: GRIS }}>{code && <>Code <b style={{ color: '#0f172a', fontSize: 19, letterSpacing: '0.05em' }}>{codeLisible(code)}</b> · </>}{nb === 0 ? 'aucun élève connecté pour l’instant' : `${nb} élève${nb > 1 ? 's' : ''} connecté${nb > 1 ? 's' : ''}`}</span>
       </div>
     </section>);
 }
@@ -518,7 +518,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const focus = questions.find(q => q.id === focusId) || ouverte || null;
   const focusIdReel = focus?.id, focusEtat = focus?.etat;
   const codeActif = !!seance?.avec_code && !seance?.preparee;   // séance avec code (supabase/51) : des élèves sans compte peuvent répondre
-  const reponses = repBrutes.qid === focusIdReel ? repBrutes.rows : [];     // jamais les réponses d'une autre question
+  const reponses = useMemo(() => (repBrutes.qid === focusIdReel ? repBrutes.rows : []), [repBrutes, focusIdReel]);     // jamais les réponses d'une autre question
   // Les réponses arrivent toutes les 2 s tant que la question est ouverte (une seule lecture si elle est fermée)
   useEffect(() => {
     if (!focusIdReel) return undefined;
@@ -542,7 +542,22 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     lire(); const t = setInterval(lire, 3000);
     return () => { vivant = false; clearInterval(t); };
   }, [A, seanceId, codeActif]);
-  const tous = useMemo(() => [...eleves, ...invites.map(i => ({ user_id: i.id, identifiant: `Élève ${i.numero}`, invite: true }))], [eleves, invites]);
+  // Élèves avec compte réellement connectés (supabase/69) : leur écran signale sa présence toutes les 10 s. Le total « n / N » ne compte que ceux-là (plus ceux qui ont répondu) :
+  // si les élèves rejoignent tous avec le code, la classe entière n'est plus comptée. null = script 69 absent (ou essai) : toute la classe, comme avant.
+  const [presents, setPresents] = useState(null);
+  useEffect(() => {
+    if (!seanceId || !A.presentsDe || sansClasse) { setPresents(null); return undefined; }
+    let vivant = true;
+    const lire = async () => { if (document.hidden) return; const l = await A.presentsDe(seanceId); if (vivant) setPresents(l ? new Set(l) : null); };
+    lire(); const t = setInterval(lire, 3000);
+    return () => { vivant = false; clearInterval(t); };
+  }, [A, seanceId, sansClasse]);
+  const elevesConnectes = useMemo(() => {
+    if (!presents) return eleves;
+    const ont = new Set(reponses.map(r => r.user_id));
+    return eleves.filter(e => presents.has(e.user_id) || ont.has(e.user_id));
+  }, [eleves, presents, reponses]);
+  const tous = useMemo(() => [...elevesConnectes, ...invites.map(i => ({ user_id: i.id, identifiant: `Élève ${i.numero}`, invite: true }))], [elevesConnectes, invites]);
   const ajouterCode = () => agir(async () => { setSeance(await A.majSeance(seance.id, { avec_code: true })); });
   const retirer = id => { if (!window.confirm('Retirer cet élève sans compte de la séance ? Ses réponses seront effacées.')) return; agir(async () => { await A.retirerInvite(id); setInvites(l => l.filter(x => x.id !== id)); }); };
   useEffect(() => {
@@ -737,7 +752,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       {essai && <BandeauEssai nbEleves={nbFictifs} onQuitter={() => onEssai(false)} libQuitter={publicEssai?.libQuitter} />}
       {!brouillon && <style>{'[data-signaler],[data-calculatrice-bouton]{display:none!important}'}</style>}
       {/* Séance lancée, rien d'ouvert encore : une seule chose à faire, passer au tableau (le code d'abord, puis la question 1) */}
-      {pasCommence && <CarteTableau titre={seance.titre} code={codeActif ? seance.code : null} nb={invites.length} classeNom={sansClasse ? null : classe.nom} onTableau={passerAuTableau} occupe={occupe} />}
+      {pasCommence && <CarteTableau titre={seance.titre} code={codeActif ? seance.code : null} nb={tous.length} classeNom={sansClasse ? null : classe.nom} onTableau={passerAuTableau} occupe={occupe} />}
       {codeActif && seance.code && !pasCommence && <CarteCode code={seance.code} invites={invites} onRetirer={retirer} occupe={occupe} />}
       {point && !pasCommence && <BarreAction q={cq} rang={point.rang} total={point.total} nbRep={focus && focus.id === cq.id ? reponses.length : 0} nbEleves={tous.length} suivante={sv} action={action} secondaire={secondaireBarre} onProjeter={() => { setFocusId(cq.id); setDiapoCode(false); setProjection(true); }} occupe={occupe} />}
       {brouillon && <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>

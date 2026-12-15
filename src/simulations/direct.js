@@ -35,6 +35,9 @@ export const retirerInvite = id => rest(`direct_invites?id=eq.${id}`, { method: 
 
 // ── Serveur : élève (deux fonctions seulement) ──
 export const questionCourante = () => rest('rpc/direct_courante', { method: 'POST', corps: {} });
+// Présence (supabase/69) : l'élève connecté signale qu'il est là ; l'enseignant lit les élèves vus dans les 30 dernières secondes (null si le script 69 n'est pas installé)
+export const signalerPresence = () => rest('rpc/direct_presence_ping', { method: 'POST', corps: {} });
+export const presentsDe = async seanceId => { try { return await rest('rpc/direct_presents', { method: 'POST', corps: { p_seance: seanceId } }); } catch { return null; } };
 export const repondre = (questionId, { choix = null, valeur = null }) =>
   rest('rpc/direct_repondre', { method: 'POST', corps: { p_question: questionId, p_choix: choix, p_valeur: valeur } });
 

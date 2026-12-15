@@ -5,10 +5,11 @@ import { rest } from "../serveur";
 import { BoutonConseil } from "./SeancesDirectEleve";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
-import { LETTRES, COULEURS_LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe } from "./direct";
+import { LETTRES, COULEURS_LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe, signalerPresence } from "./direct";
 import { ClassementDirect } from "./ClassementDirect";
 import { PseudoRapide } from "./PseudoRapide";
 import { Pic } from "../Pictos";
+import { Calculatrice } from "../Calculatrice";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « QUESTION EN DIRECT » côté élève (supabase/26-questions-direct.sql) : un panneau en bas de l'écran apparaît quand le
@@ -78,7 +79,7 @@ export function BandeauDirect({ naviguer }) {
 
   useEffect(() => {
     if (!eleve) return undefined;
-    let vivant = true, timer = null, enCours = false, arret = false, avait = false;
+    let vivant = true, timer = null, enCours = false, arret = false, avait = false, dernierSigne = 0;
     const tour = async () => {
       if (!vivant || enCours || arret) return;
       enCours = true; clearTimeout(timer);
@@ -88,7 +89,11 @@ export function BandeauDirect({ naviguer }) {
           const d = await questionCourante();
           if (vivant) {
             setData(d); delai = d?.seance ? 2500 : 15000;
-            if (d?.seance) avait = true;
+            if (d?.seance) {
+              avait = true;
+              // « je suis là » toutes les 10 s : l'enseignant ne compte dans le total que les élèves réellement connectés (supabase/69 ; sans effet si le script n'est pas installé)
+              if (Date.now() - dernierSigne > 10000) { dernierSigne = Date.now(); signalerPresence().catch(() => {}); }
+            }
             else if (avait) {                                  // la séance vient d'être terminée : étoiles et conseils calculés par le serveur
               avait = false;
               setTimeout(async () => {
@@ -121,9 +126,13 @@ export function BandeauDirect({ naviguer }) {
   if (!data?.seance) return null;
   const q = data.question;
   if (masque) return null;
-  if (!q || (q.etat === 'corrigee' && ferme === q.id)) return <Attente titre={data.titre} onMasquer={() => setMasque(true)} />;
+  const attente = !q || (q.etat === 'corrigee' && ferme === q.id);
+  // La calculatrice reste montée (même historique d'une question à l'autre) et passe au-dessus de l'écran plein écran ; visible seulement pendant une question
   // key : une nouvelle question repart d'un écran vide
-  return <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} onMasquer={() => setMasque(true)} />;
+  return <>
+    {attente ? <Attente titre={data.titre} onMasquer={() => setMasque(true)} /> : <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} onMasquer={() => setMasque(true)} />}
+    <Calculatrice activeId={attente ? 0 : 1} placement="haut" />
+  </>;
 }
 
 // Écran de la question sur le téléphone de l'élève : plein écran, immersif (rien de l'appli derrière).

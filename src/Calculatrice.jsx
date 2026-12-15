@@ -74,7 +74,8 @@ const NUM = [
 const FLECHES = [['◀', 'g', 'curseur à gauche'], ['▲', 'h', 'curseur vers le haut'], ['▼', 'b', 'curseur vers le bas'], ['▶', 'd', 'curseur à droite']];
 const chars = txt => [...txt];
 
-export function Calculatrice({ activeId }) {
+// placement « haut » : sur l'écran plein écran des Questions en direct (élève), au-dessus de tout, bouton rond en haut au centre pour ne pas gêner les réponses ni le bouton « Continuer »
+export function Calculatrice({ activeId, placement }) {
   const [ouvert, setOuvert] = useState(false), [ed, setEd] = useState(vide()), [hist, setHist] = useState([]), [msg, setMsg] = useState('');
   const [angle, setAngle] = useState(() => (lire('calc-angle', 'deg') === 'rad' ? 'rad' : 'deg'));
   const [cs, setCs] = useState(() => { const n = parseInt(lire('calc-cs', '0'), 10); return n >= 2 && n <= 8 ? n : 0; });
@@ -136,18 +137,21 @@ export function Calculatrice({ activeId }) {
   const surColler = e => { e.preventDefault(); const txt = (e.clipboardData?.getData('text') || '').replace(/\s+/g, '').replace(/\//g, '÷'); if (txt) maj(s => insererTexte(s, depuisTexte(txt))); };
 
   if (!(activeId > 0)) return null;
+  const haut = placement === 'haut';
   const lisible = serialiser(ed.t);
   return (
     <>
       <style>{STYLE_CSS}</style>
-      <button ref={bouton} type="button" data-calculatrice-bouton className="dock-btn dock-d" onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} aria-haspopup="dialog"
-        style={{ position: 'fixed', right: 10, bottom: 10, zIndex: 40, background: ouvert ? '#0b4f94' : 'rgba(255,255,255,.95)', color: ouvert ? '#fff' : '#475569', border: '1px solid #cbd5e1', borderRadius: 999,
-          padding: '7px 12px', font: '700 13px inherit', fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 1px 4px rgba(15,23,42,.15)' }}>
-        <Pic n="calc"/>Calculatrice
+      <button ref={bouton} type="button" data-calculatrice-bouton className={haut ? undefined : 'dock-btn dock-d'} onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} aria-haspopup="dialog"
+        title={haut ? 'Calculatrice' : undefined} aria-label={haut ? 'Calculatrice' : undefined}
+        style={{ position: 'fixed', ...(haut ? { top: 'calc(6px + env(safe-area-inset-top))', left: '50%', transform: 'translateX(-50%)', zIndex: 2700, width: 44, height: 44, minHeight: 0, padding: 0, display: 'grid', placeItems: 'center', fontSize: 22 } : { right: 10, bottom: 10, zIndex: 40, padding: '7px 12px' }),
+          background: ouvert ? '#0b4f94' : 'rgba(255,255,255,.95)', color: ouvert ? '#fff' : '#475569', border: '1px solid #cbd5e1', borderRadius: 999,
+          font: '700 13px inherit', fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 1px 4px rgba(15,23,42,.15)' }}>
+        <Pic n="calc"/>{haut ? null : 'Calculatrice'}
       </button>
       {ouvert && (
-        <div role="dialog" aria-label="Calculatrice scientifique" data-calculatrice className="dock-panneau"
-          style={{ position: 'fixed', right: 8, bottom: 52, zIndex: 41, width: 'min(344px, calc(100vw - 16px))', maxHeight: 'calc(100dvh - 70px)', overflowY: 'auto', boxSizing: 'border-box', background: '#fff', border: '1px solid #cbd5e1',
+        <div role="dialog" aria-label="Calculatrice scientifique" data-calculatrice className={haut ? undefined : 'dock-panneau'}
+          style={{ position: 'fixed', ...(haut ? { left: '50%', transform: 'translateX(-50%)', top: 'calc(56px + env(safe-area-inset-top))', zIndex: 2701, maxHeight: 'calc(100dvh - 66px - env(safe-area-inset-top))' } : { right: 8, bottom: 52, zIndex: 41, maxHeight: 'calc(100dvh - 70px)' }), width: 'min(344px, calc(100vw - 16px))', overflowY: 'auto', boxSizing: 'border-box', background: '#fff', border: '1px solid #cbd5e1',
             borderRadius: 18, padding: 10, boxShadow: '0 8px 28px rgba(15,23,42,.28)', color: KIT.txt, fontFamily: 'inherit' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
             <b style={{ fontSize: 14, flex: 1, whiteSpace: 'nowrap' }}><Pic n="calc"/></b>
