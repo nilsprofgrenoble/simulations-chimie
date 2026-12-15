@@ -5,6 +5,7 @@ import { Pic } from "../Pictos";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { BilanDirectProf } from "./BilanDirectProf";
 import { ClassementDirect } from "./ClassementDirect";
+import { ClassementDirectTitres } from "./ClassementDirectTitres";
 import { FigureDirect } from "./DirectFigures";
 import { CarteEnonce, CaseReponse } from "./EcranEnonce";
 import { ApercuEleveDirect } from "./ApercuEleveDirect";
@@ -632,7 +633,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       await A.terminerSeance(seance.id);
       if (essai) marquerEssaiFait(); else noterEvenement('direct_classement');
       let lignes = []; try { lignes = await A.classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
-      setFinal({ lignes: lignes || [] }); setProjection(false);
+      setFinal({ lignes: lignes || [], seanceId: seance.id }); setProjection(false);
     });
   };
   const fermerFinal = () => { if (essai) setEssaiFini(true); setFinal(null); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); };
@@ -828,7 +829,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           <div style={{ maxWidth: 900, width: '100%', margin: '0 auto' }}>
             <div style={{ fontSize: 'clamp(20px, calc(2.2 * var(--pw, 1vw)), 30px)', fontWeight: 800, color: GRIS, marginBottom: 14 }}>{essai ? 'Fin de la séance : voici ce que verrait la classe' : 'Séance terminée : bravo à toute la classe !'}</div>
             {final.lignes.length > 0
-              ? <ClassementDirect lignes={final.lignes} gros />
+              ? (essai || !classeId ? <ClassementDirect lignes={final.lignes} gros /> : <ClassementDirectTitres lignes={final.lignes} classeId={classeId} seanceId={final.seanceId} gros />)
               : <p style={{ fontSize: 'clamp(20px, calc(2.4 * var(--pw, 1vw)), 32px)', color: GRIS }}>Aucun classement à afficher : aucun élève n’a répondu.</p>}
           </div>
           <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer et revenir au bilan'}</button>

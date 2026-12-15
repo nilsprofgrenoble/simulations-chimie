@@ -14,6 +14,7 @@ import { ClassementClasse } from "./ClassementClasse";
 import { CarteClassement } from "./CarteClassement";
 import { FOND_BLOC, TEXTE2, BORDURE } from "../theme";
 import { Pic, Emo } from "../Pictos";
+import { useStatsDirect } from "../directEleve";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  L'ESPACE ÉLÈVE (« Mon profil »), par étapes : voir ../profil.js pour les règles.
@@ -130,7 +131,8 @@ import { CarteProjetEleve } from './CahierProjet';
 
 export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }) {
   const items = useMemo(() => [...tousLesExercices(), ...etiquettesDefis().map(d => ({ cle: d.cle, comp: 'DÉFI', titre: d.titre, sim: d.sim }))], []);
-  const A = useMemo(() => analyser(items, lignes), [items, lignes]);
+  const direct = useStatsDirect(!!apercu);
+  const A = useMemo(() => analyser(items, lignes, undefined, direct), [items, lignes, direct]);
   const devoirs = useDevoirs(apercu?.devoirs);
   const devoirsTP = useDevoirsTP(apercu ? [] : undefined);
   const etape = etapeEleve(A, lignes);
@@ -207,7 +209,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
                 <button className="ee-lien" onClick={() => naviguer(38)}>Compétences →</button>
               </div>)}
             {fiches}
-            {etape > 0 && <CarteClassement apercu={!!apercu} version={vPseudo} allerChoisir={() => { setOnglet('classe'); window.scrollTo?.({ top: 0 }); }} />}
+            {etape > 0 && <CarteClassement apercu={!!apercu} version={vPseudo} onChange={() => setVPseudo(v => v + 1)} allerChoisir={() => { setOnglet('classe'); window.scrollTo?.({ top: 0 }); }} />}
             <Carnet lignes={lignes} naviguer={naviguer} parties={{ hero: false, vide: false, revoir: true, revoirToujours: etape === 0, revoirMax: 2, objectifs: false, competences: false, badges: false, regularite: false }} />
           </>)}
 

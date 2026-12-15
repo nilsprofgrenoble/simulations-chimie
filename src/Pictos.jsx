@@ -150,6 +150,12 @@ const ICONES_BASE = {
   projector: C('<rect class="a" x="2.5" y="9.5" width="19" height="8.5" rx="2.5"/><rect x="2.5" y="9.5" width="19" height="8.5" rx="2.5"/><circle cx="16" cy="13.75" r="2.4"/><path d="M6 13.75h4M6 18v2M18 18v2M13 7.2l-1-3M16 7.2V3.8M19 7.2l1-3"/>'),
   qr: C('<rect class="a" x="4" y="4" width="5.5" height="5.5" rx="1"/><rect class="a" x="14.5" y="4" width="5.5" height="5.5" rx="1"/><rect class="a" x="4" y="14.5" width="5.5" height="5.5" rx="1"/><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><path d="M14 14h2.5v2.5M20.5 14v2M14 20.5h2M18.5 18.5h2v2"/>'),
   userplus: C('<circle class="a" cx="10" cy="8" r="3.8"/><circle cx="10" cy="8" r="3.8"/><path d="M2.8 20.5c0-4.1 3.2-6.7 7.2-6.7s7.2 2.6 7.2 6.7M19 6.5v6M16 9.5h6"/>'),
+  // ── badges et titres du direct (15 déc.) ──
+  stars3: C('<g transform="translate(6.8 0.6) scale(0.5)"><path class="a" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></g><g transform="translate(0.6 11) scale(0.5)"><path class="a" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></g><g transform="translate(13 11) scale(0.5)"><path class="a" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></g>'),
+  checkring: C('<circle class="a" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="9"/><path d="M7.8 12.4l3 3 5.6-6.6"/>'),
+  laurel: C('<path d="M12 21.5c-5.2 0-8.7-4-8.7-9.6M12 21.5c5.2 0 8.7-4 8.7-9.6"/><ellipse class="a" cx="4.6" cy="16" rx="1.5" ry="2.7" transform="rotate(35 4.6 16)"/><ellipse class="a" cx="3.9" cy="11" rx="1.5" ry="2.7" transform="rotate(8 3.9 11)"/><ellipse class="a" cx="5.9" cy="6.4" rx="1.5" ry="2.7" transform="rotate(-28 5.9 6.4)"/><ellipse class="a" cx="19.4" cy="16" rx="1.5" ry="2.7" transform="rotate(-35 19.4 16)"/><ellipse class="a" cx="20.1" cy="11" rx="1.5" ry="2.7" transform="rotate(-8 20.1 11)"/><ellipse class="a" cx="18.1" cy="6.4" rx="1.5" ry="2.7" transform="rotate(28 18.1 6.4)"/><ellipse cx="4.6" cy="16" rx="1.5" ry="2.7" transform="rotate(35 4.6 16)"/><ellipse cx="3.9" cy="11" rx="1.5" ry="2.7" transform="rotate(8 3.9 11)"/><ellipse cx="5.9" cy="6.4" rx="1.5" ry="2.7" transform="rotate(-28 5.9 6.4)"/><ellipse cx="19.4" cy="16" rx="1.5" ry="2.7" transform="rotate(-35 19.4 16)"/><ellipse cx="20.1" cy="11" rx="1.5" ry="2.7" transform="rotate(-8 20.1 11)"/><ellipse cx="18.1" cy="6.4" rx="1.5" ry="2.7" transform="rotate(28 18.1 6.4)"/><path d="M12 6.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>'),
+  hare: C('<ellipse class="a" cx="9" cy="6.5" rx="1.9" ry="4.6" transform="rotate(-8 9 6.5)"/><ellipse class="a" cx="15" cy="6.5" rx="1.9" ry="4.6" transform="rotate(8 15 6.5)"/><ellipse cx="9" cy="6.5" rx="1.9" ry="4.6" transform="rotate(-8 9 6.5)"/><ellipse cx="15" cy="6.5" rx="1.9" ry="4.6" transform="rotate(8 15 6.5)"/><circle class="a" cx="12" cy="15" r="5.6"/><circle cx="12" cy="15" r="5.6"/><circle cx="10" cy="14" r=".9" fill="currentColor"/><circle cx="14" cy="14" r=".9" fill="currentColor"/><path d="M11 16.8l1 .8 1-.8"/>'),
+  turtle: C('<path class="a" d="M3.5 16.5a8.5 7 0 0 1 17 0z"/><path d="M3.5 16.5a8.5 7 0 0 1 17 0zM8 16.5l1.3-5M12 16.5V9.8M16 16.5l-1.3-5M6.5 16.5v2.6M17.5 16.5v2.6"/><path class="a" d="M20.5 13.6a2.1 2.1 0 1 1 .1 3.2z"/><path d="M20.5 13.6a2.1 2.1 0 1 1 .1 3.2"/>'),
   empty: C('<circle cx="12" cy="12" r="9" opacity=".45"/>'),
 };
 // + les pictogrammes des pseudos (src/pictosPseudos.js)
@@ -192,7 +198,7 @@ export function Pic({ n, t, style }) {
 
 // Pictogramme pour un emoji connu (sinon l'emoji lui-même).
 export function Emo({ e, t, style }) {
-  const nom = EMOJIS[normaliser(e)];
+  const nom = EMOJIS[normaliser(e)] || (ICONES[e] ? e : null);          // un nom de pictogramme est accepté tel quel (badges : « stars3 »)
   return nom ? <Pic n={nom} t={t} style={style}/> : <>{e}</>;
 }
 // Texte sans emoji en tête (pour les <option> d'une liste déroulante, qui ne peuvent pas contenir de dessin).

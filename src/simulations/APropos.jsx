@@ -101,7 +101,7 @@ export function SimulationAPropos() {
           <div>
             <h4>Classements</h4>
             <p>Un élève peut, s’il le choisit (case à cocher, décochée par défaut, modifiable à tout moment), apparaître dans le classement public du site : seuls s’affichent alors un pseudo tiré d’une liste (jamais un nom), le nom de son établissement, le nom de sa classe et ses scores.</p>
-            <p>Le classement propre à une classe n’est visible que des élèves de cette classe et de leur professeur, et seulement pour ceux qui ont choisi un pseudo et coché la case. Lors d’une séance de questions en direct, le classement projeté en fin de séance n’affiche que les pseudos choisis ; un élève sans pseudo y apparaît comme « Élève anonyme ».</p>
+            <p>Le classement propre à une classe n’est visible que des élèves de cette classe et de leur professeur, et seulement pour ceux qui ont choisi de montrer leur pseudo à leur classe : soit en cochant la case dans « Ma classe », soit en cliquant sur un pseudo proposé sur la carte « Choisis ton pseudo », qui le dit en toutes lettres avant le clic. L’élève peut se retirer à tout moment. Les petits titres donnés après une séance de questions en direct (laurier, lièvre, tortue) sont calculés à partir des réponses de la séance, sans donnée de plus, et ne s’affichent que pour ces pseudos visibles, aux seuls élèves de la classe et à leur professeur. Lors d’une séance de questions en direct, le classement projeté en fin de séance n’affiche que les pseudos choisis ; un élève sans pseudo y apparaît comme « Élève anonyme ».</p>
           </div>
           <div>
             <h4>Durée de conservation</h4>
