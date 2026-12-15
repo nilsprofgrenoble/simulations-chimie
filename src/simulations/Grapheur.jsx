@@ -63,8 +63,9 @@ function axe(vals, log, o) {
 const W0 = 360, H0 = 270, ML0 = 46, MR = 12, MT = 12, MB = 42, MR_DROITE = 62;
 
 // Repère d'un point de mesure : rond, carré, losange, triangle (on ne distingue pas les courbes par la seule couleur)
-function Marque({ forme, x, y, couleur, plein = true, r = 4 }) {
-  const f = plein ? couleur : 'white', st = plein ? 'white' : couleur, sw = plein ? 1.5 : 2.2;
+// contour = false : points serrés (beaucoup de mesures) : sans liseré blanc, sinon chaque point efface le précédent et la courbe disparaît
+function Marque({ forme, x, y, couleur, plein = true, r = 4, contour = true }) {
+  const f = plein ? couleur : 'white', st = plein ? (contour ? 'white' : 'none') : couleur, sw = plein ? 1.5 : 2.2;
   if (forme === 'x') return <g stroke={couleur} strokeWidth={2.2} strokeLinecap="round"><line x1={x - r} y1={y - r} x2={x + r} y2={y + r}/><line x1={x - r} y1={y + r} x2={x + r} y2={y - r}/></g>;   // point écarté (aberrant)
   if (forme === 1) return <rect x={x - r} y={y - r} width={2 * r} height={2 * r} fill={f} stroke={st} strokeWidth={sw}/>;
   if (forme === 2) return <polygon points={`${x},${y - r * 1.3} ${x + r * 1.3},${y} ${x},${y + r * 1.3} ${x - r * 1.3},${y}`} fill={f} stroke={st} strokeWidth={sw}/>;
@@ -267,13 +268,15 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
           fond = <g clipPath={`url(#gr-zone-${gid})`}>{ordre.map(i => { const yy = borne(py(c.s.y[i])); return <rect key={i} x={px(c.s.x[i]) - lb / 2} y={Math.min(yy, y0)} width={lb} height={Math.abs(yy - y0)} fill={c.couleur} fillOpacity="0.5" stroke={c.couleur} strokeWidth="1.2"><title>{info(i)}</title></rect>; })}</g>;
         }
         const avecPoints = c.mode === 'nuage' || ((c.mode === 'segments' || c.mode === 'lissee') && c.pts);
+        const serres = idxs[k].length * 8 > (W - ML - MRd);   // moins de 8 px par point en moyenne : petits points pleins
+
         return <g key={c.key} clipPath={echelles ? `url(#gr-zonep-${gid})` : undefined}>{fond}
           {c.principale && idxs[k].map(i => c.s.u[i] > 0 && <g key={`u${i}`} stroke={c.couleur} strokeWidth="1.6">
             <line x1={px(c.s.x[i])} x2={px(c.s.x[i])} y1={borne(py(c.s.y[i] + c.s.u[i]))} y2={borne(py(bas(c, i)))}/>
             <line x1={px(c.s.x[i]) - 4} x2={px(c.s.x[i]) + 4} y1={borne(py(c.s.y[i] + c.s.u[i]))} y2={borne(py(c.s.y[i] + c.s.u[i]))}/>
             <line x1={px(c.s.x[i]) - 4} x2={px(c.s.x[i]) + 4} y1={borne(py(bas(c, i)))} y2={borne(py(bas(c, i)))}/></g>)}
           {idxs[k].map(i => <g key={i}>
-            {avecPoints && <Marque forme={c.forme} x={px(c.s.x[i])} y={py(c.s.y[i])} couleur={c.couleur} plein={!(c.principale && bornes && bornes.dedans[i] === false)}/>}
+            {avecPoints && <Marque forme={c.forme} x={px(c.s.x[i])} y={py(c.s.y[i])} couleur={c.couleur} plein={!(c.principale && bornes && bornes.dedans[i] === false)} r={serres ? 2 : 4} contour={!serres}/>}
             {avecPoints && <title>{info(i)}</title>}</g>)}
         </g>;
       })}
