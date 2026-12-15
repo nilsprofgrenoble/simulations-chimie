@@ -3,7 +3,7 @@
 export const RETIRES = new Set([
   // Complément du 15 déc. (soir) : CO₂ dissous chiffré (loi de Henry, hors programme), tampon après ajout et préparation par rapport (Henderson non au programme),
   // Euler avec poussée d'Archimède, RMN (règle des n+1, intégration) sans phrase retrouvée, vecteurs vitesse et accélération (TG) sans phrase TG retrouvée, déchets chiffrés
-  '34:co2dis-sapp-eau', '34:co2dis-sapp-milieu', '34:tampstl-sapp-ajout', '36:tampstl-ajout', '36:tampstl-prepa',
+  '34:tampstl-sapp-prepa', '34:co2dis-sapp-eau', '34:co2dis-sapp-milieu', '34:tampstl-sapp-ajout', '36:tampstl-ajout', '36:tampstl-prepa',
   '77:plausible:eul-val-euler', '36:eul-pas', '37:prevoir:rmns-ana-multiplicite', '36:rmn-int', '36:vac-calcul', '34:str-sapp-dechets',
   // Tri du 15 déc. 2026 (règle de Nils : sans phrase exacte du programme, énoncé ambigu ou science douteuse = retiré ; réversible)
   // 2GT : durées de reflux, masse de poudre / nombre d'essais (aucune capacité)
