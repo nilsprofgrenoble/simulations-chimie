@@ -270,7 +270,7 @@ export function SimulationEssaiClasse({ naviguer }) {
   return (
     <div style={{ maxWidth: 1180, margin: '0 auto' }} data-essai-classe>
       {phase === 'accueil' && <AccueilClasse onCommencer={() => { setPartie(p => p + 1); setPhase('scene'); }}
-        autre={prof ? { texte: 'Déjà prêt\u00a0?', lib: 'Ouvrir mes classes', fn: versVraie } : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie }} />}
+        autre={prof ? { texte: 'Déjà prêt\u00a0?', lib: 'Mes classes', fn: versVraie } : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie }} />}
       {phase === 'scene' && <>
         <BandeauEssai nbEleves={NB_COMPTES_ESSAI} onQuitter={() => naviguer(prof ? 40 : 105)} />
         <SceneClasse key={partie} onFin={() => setPhase('fin')} />

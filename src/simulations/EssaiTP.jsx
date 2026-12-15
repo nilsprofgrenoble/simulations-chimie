@@ -399,7 +399,7 @@ function FinTP({ prof, onVraie, onRefaire, onDevoirs }) {
         { icone: 'file', titre: 'Préparez votre TP', texte: 'Ouvrez un tableur ou un texte dans « Mes documents », puis « Donner en TP ».' },
       ]} />
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button type="button" data-vraie-classe-tp onClick={onVraie} style={{ ...grosBouton(VERT), flex: '1 1 260px', maxWidth: 440, justifyContent: 'center' }}><Pic n={prof ? 'users' : 'userplus'} style={{ '--ia': '#86efac' }} />{prof ? 'Ouvrir mes classes' : 'Créer mon compte enseignant'}</button>
+        <button type="button" data-vraie-classe-tp onClick={onVraie} style={{ ...grosBouton(VERT), flex: '1 1 260px', maxWidth: 440, justifyContent: 'center' }}><Pic n={prof ? 'users' : 'userplus'} style={{ '--ia': '#86efac' }} />{prof ? 'Mes classes' : 'Créer mon compte enseignant'}</button>
         <button type="button" data-refaire-essai-tp onClick={onRefaire} style={lien}>Refaire l’essai</button>
         <button type="button" onClick={onDevoirs} style={lien}>Essayer aussi les devoirs</button>
       </div>
@@ -414,7 +414,7 @@ export function SimulationEssaiTP({ naviguer }) {
   return (
     <div style={{ maxWidth: 1180, margin: '0 auto' }} data-essai-tp>
       {phase === 'accueil' && <AccueilTP onCommencer={() => { setPartie(p => p + 1); setPhase('scene'); }}
-        autre={prof ? { texte: 'Déjà prêt\u00a0?', lib: 'Ouvrir mes classes', fn: versVraie } : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie }} />}
+        autre={prof ? { texte: 'Déjà prêt\u00a0?', lib: 'Mes classes', fn: versVraie } : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie }} />}
       {phase === 'scene' && <>
         <BandeauEssai nbEleves={NB_ELEVES_ESSAI_TP} onQuitter={() => naviguer(prof ? 40 : 105)} />
         <SceneTP key={partie} onFin={() => setPhase('fin')} />
