@@ -59,11 +59,18 @@ function ChoixDocument({ dejaLa, ajouter, fermer, occupe = false, erreur = '' })
 
 // Trois pastilles de mode + la phrase d'aide du mode choisi
 function ChoixMode({ mode, setMode, nom, verrou }) {
+  // Deux choix usuels en vue ; « Modifiable par tous » (rarement voulu) est rangé dans « Autres options », ouvert si c'est le mode du document
+  const choix = ([k, m]) => <label key={k} className={`mc-mode${mode === k ? ' mc-mode-actif' : ''}${verrou && mode !== k ? ' mc-mode-off' : ''}`} title={m.aide}>
+    <input type="radio" name={nom} value={k} checked={mode === k} disabled={verrou && mode !== k} onChange={() => setMode(k)}/>
+    <span aria-hidden="true"><Pic n={ICONE_MODE[k]}/></span> {m.nom}
+  </label>;
+  const entrees = Object.entries(MODES);
   return <div className="mc-modes" role="radiogroup" aria-label="Ce que font les élèves avec ce document">
-    {Object.entries(MODES).map(([k, m]) => <label key={k} className={`mc-mode${mode === k ? ' mc-mode-actif' : ''}${verrou && mode !== k ? ' mc-mode-off' : ''}`} title={m.aide}>
-      <input type="radio" name={nom} value={k} checked={mode === k} disabled={verrou && mode !== k} onChange={() => setMode(k)}/>
-      <span aria-hidden="true"><Pic n={ICONE_MODE[k]}/></span> {m.nom}
-    </label>)}
+    {entrees.filter(([k]) => k !== 'commun').map(choix)}
+    {entrees.filter(([k]) => k === 'commun').map(e => <details key="autres" className="mc-autres-modes" data-autres-options open={mode === 'commun' || undefined} style={{ display: 'inline-block' }}>
+      <summary style={{ cursor: 'pointer', fontSize: 13.5, padding: '6px 4px' }}>Autres options</summary>
+      {choix(e)}
+    </details>)}
     <span className="mc-aide">{MODES[mode].aide}{verrou ? ` (des élèves y travaillent déjà : mode figé${mode === 'copie' ? ' ; pour qu’un groupe partage une seule copie, onglet « Groupes »' : ''})` : ''}</span>
   </div>;
 }

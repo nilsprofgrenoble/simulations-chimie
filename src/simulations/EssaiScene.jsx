@@ -111,16 +111,16 @@ export function SceneEssai({ tableau, q, avancer, secondaire, occupe, reponses, 
     ? <button type="button" data-essai-continuer onClick={onFinir} style={{ ...styleBouton(true, ACCENT), fontSize: 18, padding: '13px 26px', borderRadius: 14 }}>Continuer</button>
     : avancer && (
       <>
-        <button type="button" data-action-principale onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '13px 26px', borderRadius: 14, flex: large ? 'none' : '1 1 auto' }}>{avancer.lib}</button>
+        <button type="button" data-action-principale onClick={avancer.fn || undefined} disabled={occupe || !avancer.fn} style={{ ...styleBouton(true, avancer.couleur), fontSize: 18, padding: '13px 26px', borderRadius: 14, flex: large ? '0 1 460px' : '1 1 auto' }}>{avancer.lib}</button>
         {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
       </>);
   const colTableau = (
     <div style={{ minWidth: 0 }}>
       <Etiquette icone="projector" titre="Au tableau" sous="Ce que voit toute la classe si vous vidéoprojetez l’écran, sans aucun nom d’élève" />
-      <EcranVirtuel petit={!large}>{final ? ecranFinal : tableau(!large)}</EcranVirtuel>
-      {/* Sur grand écran, les boutons sont sur la projection elle-même (comme en classe) ; « Continuer » de fin, lui, reste dessous */}
+      <EcranVirtuel petit={!large}>{final ? ecranFinal : tableau(true)}</EcranVirtuel>
+      {/* Le gros bouton de l'étape est collé en bas de l'écran, sur ordinateur comme sur téléphone (sous la ligne de flottaison, on ne le trouvait pas) ; « Continuer » de fin reste sous la projection */}
       {large && final && <div data-commandes-essai style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 18, }}>{boutons}</div>}
-      {large && !final && <p style={{ margin: '16px 0 0', fontSize: 14, color: GRIS, lineHeight: 1.5, display: 'flex', gap: 8 }}><span style={{ color: ACCENT, flex: 'none' }}><Pic n="bulb" t={20} /></span><span>En classe, l’écran de votre ordinateur est souvent recopié sur le vidéoprojecteur&nbsp;: la classe voit exactement ceci, boutons compris. Vous pilotez la séance depuis cet écran.</span></p>}
+      {large && !final && <p style={{ margin: '16px 0 0', fontSize: 14, color: GRIS, lineHeight: 1.5, display: 'flex', gap: 8 }}><span style={{ color: ACCENT, flex: 'none' }}><Pic n="bulb" t={20} /></span><span>En classe, l’écran de votre ordinateur est souvent recopié sur le vidéoprojecteur&nbsp;: la classe voit exactement ceci. Vous pilotez la séance avec le gros bouton en bas de l’écran.</span></p>}
     </div>);
   const colTel = (
     <div style={{ minWidth: 0 }}>
@@ -131,6 +131,6 @@ export function SceneEssai({ tableau, q, avancer, secondaire, occupe, reponses, 
     <div ref={ref} data-scene-essai={large ? 'large' : 'etroite'} style={{ boxSizing: 'border-box', width: 'min(1120px, calc(100vw - 24px))', marginLeft: 'calc(50% - min(560px, 50vw - 12px))', display: 'grid', gridTemplateColumns: large ? 'minmax(0, 1fr) 300px' : 'minmax(0, 1fr)', gap: large ? 28 : 26, alignItems: 'start', padding: large ? '20px 22px 24px' : '14px 4px 18px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 20 }}>
       {colTableau}{colTel}
       {/* Téléphone : les boutons restent collés en bas de l'écran, qu'on regarde le tableau ou le téléphone de l'élève */}
-      {!large && <div data-commandes-essai style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', position: 'sticky', bottom: 0, zIndex: 5, background: '#fff', padding: '10px 4px 12px', borderTop: `1px solid ${KIT.bord}` }}>{boutons}</div>}
+      {(!large || !final) && <div data-commandes-essai style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: large ? 'center' : 'flex-start', position: 'sticky', bottom: 0, zIndex: 5, background: '#fff', padding: '10px 4px 12px', borderTop: `1px solid ${KIT.bord}` }}>{boutons}</div>}
     </div>);
 }

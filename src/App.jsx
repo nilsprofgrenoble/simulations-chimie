@@ -987,7 +987,9 @@ function construireMenus() {
   });
 }
 const MENUS_TOUS = construireMenus();
-const menusVisibles = (jeux, admin) => MENUS_TOUS.filter(m => (m.key !== "JEUX" || jeux) && (m.key !== "OUTILS" || admin));
+// « Pas encore couvert » (parties du programme sans simulation) ne sert qu'à l'administrateur : un visiteur ne le voit pas
+const sansAvenir = m => ({ ...m, groupes: m.groupes ? m.groupes.filter(g => !g.avenir && !g.avenirItems) : m.groupes });
+const menusVisibles = (jeux, admin) => MENUS_TOUS.filter(m => (m.key !== "JEUX" || jeux) && (m.key !== "OUTILS" || admin)).map(m => admin ? m : sansAvenir(m));
 
 
 // ============================================================

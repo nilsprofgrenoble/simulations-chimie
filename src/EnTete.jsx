@@ -3,6 +3,7 @@ import { LogoPaillasse } from "./Logo";
 import { ACCENT, ACCENT_CLAIR, TEXTE, TEXTE2, BORDURE } from "./theme";
 import { Pic, Emo, AvecPicto } from "./Pictos";
 import { allerChapitre } from "./chapitres";
+import { contexteMemorise } from "./parcoursCommun";
 import { jeuOuvert } from "./simulations/jeuxVisibles";
 import { JEUX_CATALOGUE } from "./simulations/jeuxCatalogue";
 import { SaisieCode } from "./SaisieCode";
@@ -38,7 +39,8 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
   const [ouvert, setOuvert] = useState(null);        // clé du menu déroulé (grand écran) ou 'mobile'
   const [accordeon, setAccordeon] = useState(null);  // niveau déplié dans le menu mobile
   const [niveauMobile, setNiveauMobile] = useState(null);   // niveau déplié dans « Simulations » (menu mobile)
-  const [selSims, setSelSims] = useState(null);       // niveau choisi dans le grand menu « Simulations » (null : celui de la page affichée)
+  const [selSims, setSelSimsBrut] = useState(() => { try { return window.localStorage.getItem('menu-niveau-v1') || null; } catch { return null; } });   // niveau du menu : le dernier choisi (ou, à défaut, celui de « Je m'entraîne »)
+  const setSelSims = k => { setSelSimsBrut(k); try { window.localStorage.setItem('menu-niveau-v1', k); } catch { /* non mémorisé */ } };       // niveau choisi dans le grand menu « Simulations » (null : celui de la page affichée)
   const [rubriquesOuvertes, setRubriquesOuvertes] = useState({});  // « niveau|rubrique » → true/false (choix de l'utilisateur) ; sinon dépliée seulement si elle contient la simulation affichée
   const [large, setLarge] = useState(() => window.innerWidth >= 1000);
   const ref = useRef(null);
@@ -205,7 +207,8 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
   ] } : null;
   const entrainerActif = niveauActif === 'COMP' || [81, 113, 290, 291].includes(activeId);   // les jeux (liste JEUX_IDS d'App.jsx) sont rangés dans « S'entraîner »
   const simActif = menusSims.some(m => m.key === niveauActif);
-  const cleSims = menusSims.some(m => m.key === selSims) ? selSims : (menusSims.some(m => m.key === niveauActif) ? niveauActif : menusSims[0]?.key);
+  const nivMemo = contexteMemorise().niv;
+  const cleSims = menusSims.some(m => m.key === selSims) ? selSims : (menusSims.some(m => m.key === niveauActif) ? niveauActif : (menusSims.some(m => m.key === nivMemo) ? nivMemo : menusSims[0]?.key));
   const menuSimsChoisi = menusSims.find(m => m.key === cleSims);
   const eleve = estEleve(session);
   const menuOuvert = ouvert === 'SIMS' ? null : [...menus, menuEntrainer].find(m => m && m.key === ouvert);

@@ -5,7 +5,7 @@
 //  le lien de la sélection à envoyer à une classe.
 // ═══════════════════════════════════════════════════════════════════════════
 import { KIT } from './commun';
-import { NIVEAUX_CHAPITRES } from './chapitres';
+import { NIVEAUX_CHAPITRES, ouvrirChapitre } from './chapitres';
 import { cheminMenu, itemsDuNoeud, itemsDuType, niveauxDuType, chapitresDuNiveauType, filtrer, difficultesDuType, enseignementsDuNiveauType, enseignementDe, ENSEIGNEMENTS, nomChapitre, contexteMemorise } from './parcoursCommun';
 import { SEL_VIDE } from './selectionParcours';
 import { sousThemesDe, dansSousTheme } from './sousThemes';
@@ -19,6 +19,29 @@ const niveauLabel = k => NIVEAUX_CHAPITRES.find(n => n.key === k)?.label || k;
 // ── Fil d'Ariane : chaque étape ramène à l'écran correspondant ──
 export function FilAriane({ code, couleur, types, chapitres, sel, setSel, dansExercice = false }) {
   const t = types.find(x => x.id === sel.type), ch = chapitres.find(c => c.id === sel.ch);
+  // Dans un exercice dont on connaît le chapitre : « TSTL · SPCL › Transport des fluides › La pompe › Type d'exercice ».
+  // Le chapitre (et son thème) ramènent à la PAGE DU CHAPITRE, le chemin principal ; le reste du fil n'est que du repère, sans lien.
+  if (dansExercice && ch) {
+    const nivCh = sel.niv || ch.niveau || '', ensCh = (ENSEIGNEMENTS[nivCh] || []).find(e => e.key === (sel.ens || enseignementDe(ch)));
+    const stCh = sel.st ? (t && t.menu ? null : sousThemesDe(ch.id).find(x => x.id === sel.st)) : null;
+    const repere = [niveauLabel(nivCh), ensCh?.label].filter(Boolean).join(' · ');
+    const etapesCh = [
+      repere && { l: repere },
+      { l: nomChapitre(ch), chapitre: true },
+      stCh && { l: stCh.nom, chapitre: true },
+      t && { l: t.nom },
+    ].filter(Boolean);
+    return (
+      <nav aria-label="Où je suis" data-fil-chapitre style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 6px', fontSize: 13.5, margin: '0 0 10px' }}>
+        {etapesCh.map((e, i) => (
+          <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            {e.chapitre
+              ? <button type="button" onClick={() => ouvrirChapitre(ch.id)} style={{ background: 'none', border: 'none', padding: '8px 2px', minHeight: 36, cursor: 'pointer', color: couleur, fontWeight: 800, textDecoration: 'underline', fontFamily: 'inherit', fontSize: 13.5 }}>{e.l}</button>
+              : <span aria-current={i === etapesCh.length - 1 ? 'page' : undefined} style={{ fontWeight: i === etapesCh.length - 1 ? 800 : 600, color: i === etapesCh.length - 1 ? KIT.txt : KIT.txt2, padding: '8px 2px' }}>{e.l}</span>}
+            {i < etapesCh.length - 1 && <span aria-hidden="true" style={{ color: '#94a3b8' }}>›</span>}
+          </span>))}
+      </nav>);
+  }
   const etapes = [{ l: code, v: { ...SEL_VIDE } }];
   if (t) etapes.push({ l: t.nom, v: { type: t.id, niv: '', ens: '', ch: '', st: '', ex: '' } });
   if (t && t.menu && sel.st) cheminMenu(t.menu, sel.st).forEach(n => etapes.push({ l: n.nom, v: { type: t.id, niv: '', ens: '', ch: '', st: n.id, ex: '' } }));
