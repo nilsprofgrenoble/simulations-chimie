@@ -19,6 +19,7 @@ import { ChapitreClasse } from "./ChapitreClasse";
 import { PartageClasse } from "./PartageClasse";
 import { EtablissementClasse } from "./EtablissementClasse";
 import { OuvrirClassement } from "./OuvrirClassement";
+import { EncartEngagement } from "./EncartEngagement";
 import { synchroniserClesValides } from "../syncCles";
 import { ComptesProf, ClassesAdmin, SignalementsAdmin } from "./ComptesProf";
 import { ApercuEleve } from "./ApercuEleve";
@@ -675,6 +676,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
           {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => !estGardee(c, anPurge)) && (
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
+          {onglet === 'synthese' && <EncartEngagement key={`eng-${classe.id}`} classe={classe} occupe={occupe} onOuvrir={() => basculerClassement(true)} />}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} onPlusTard={() => setBandeauMasque(true)} />)}
 

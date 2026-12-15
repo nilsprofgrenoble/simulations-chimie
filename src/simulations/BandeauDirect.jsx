@@ -6,7 +6,7 @@ import { BoutonConseil } from "./SeancesDirectEleve";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { FigureDirect } from "./DirectFigures";
 import { LETTRES, COULEURS_LETTRES, lireNombre, ecrireNombre, questionCourante, repondre, mesBilans, mesConseils, messageBilan, classementDe, signalerPresence } from "./direct";
-import { ClassementDirect } from "./ClassementDirect";
+import { ClassementDirectTitres } from "./ClassementDirectTitres";
 import { PseudoRapide } from "./PseudoRapide";
 import { Pic } from "../Pictos";
 import { Calculatrice } from "../Calculatrice";
@@ -283,7 +283,7 @@ function FinSeance({ fin, naviguer, onFermer }) {
           <div><div style={{ fontSize: 19, fontWeight: 800 }}>{messageBilan(bilan)}</div>
             <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div></div>
         </div>
-        <ClassementDirect lignes={top} />
+        <ClassementDirectTitres lignes={top} classeId={bilan.classe_id} seanceId={bilan.seance_id} />
         <div style={{ display: 'flex', justifyContent: 'center' }}><PseudoRapide onChange={() => setVersionTop(v => v + 1)} /></div>
         {liste.length > 0 && (
           <div data-direct-conseils style={{ background: '#f1f5f9', borderRadius: 14, padding: '10px 14px' }}>

@@ -4,6 +4,7 @@ import { Etoiles, styleBoite, stylePetitBouton } from '../commun';
 import { sousThemesDe } from '../sousThemes';
 import { seancesTerminees, bilansDeSeance, conseilsDeSeance, retirerConseil, classementDe, conserverSeance, supprimerSeances, majSeance, copierSeance } from './direct';
 import { ClassementDirect } from './ClassementDirect';
+import { FichePseudo } from './EncartEngagement';
 
 const MOIS = [[1, '1 mois'], [3, '3 mois'], [6, '6 mois'], [12, '1 an']];
 const dateCourte = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -16,6 +17,7 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) 
     return () => { vivant = false; };
   }, [classeId, rafraichir, rech]);
   const [maj, setMaj] = useState(0);
+  const [fiche, setFiche] = useState(false);
   useEffect(() => {
     if (!choix) return undefined;
     let vivant = true;
@@ -32,6 +34,7 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) 
     agir(() => supprimerSeances([s.id]), 'Séance supprimée.');
   };
   const reutiliser = s => agir(async () => { const r = await copierSeance(classeId, s.id, `${s.titre} (copie)`); onReutiliser?.(); setInfo(`Séance préparée « ${r.seance.titre} » créée avec ${r.nb} question${r.nb > 1 ? 's' : ''} : retrouvez-la dans « Séances préparées ».`); });
+  const anonymes = (data?.id === choix ? data.top : []).filter(l => (l.adj === null || l.adj === undefined) && !l.numero).length;     // comptes sans pseudo visible dans le top 5
   const limite = new Date(); limite.setMonth(limite.getMonth() - age);
   const anciennes = (liste || []).filter(s => !s.conservee && new Date(s.cree_le) < limite);
   const nettoyer = () => {
@@ -77,6 +80,11 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) 
       {data?.id === choix && data.top?.length > 0 && (
         <div style={{ display: 'grid', gap: 8, maxWidth: 440 }}>
           <ClassementDirect lignes={data.top} />
+          {anonymes > 0 && (
+            <div data-rappel-pseudo style={{ background: '#fff7ed', border: '1px solid #fdba74', borderRadius: 12, padding: '8px 12px', fontSize: 14, lineHeight: 1.5 }}>
+              {anonymes} élève{anonymes > 1 ? 's' : ''} de ce top 5 {anonymes > 1 ? 'n’ont' : 'n’a'} pas choisi de pseudo visible : {anonymes > 1 ? 'ils apparaissent' : 'il apparaît'} comme « Élève anonyme » et {anonymes > 1 ? 'ne peuvent' : 'ne peut'} pas porter de titre.{' '}
+              <button type="button" onClick={() => setFiche(true)} style={{ border: 'none', background: 'none', padding: 0, font: 'inherit', fontWeight: 800, color: '#c2410c', textDecoration: 'underline', cursor: 'pointer' }}>Inviter mes élèves à choisir leur pseudo ▶</button>
+            </div>)}
           <div><button type="button" onClick={() => setProjete(true)} style={{ border: '1.5px solid #cbd5e1', background: '#fff', borderRadius: 10, padding: '6px 14px', fontWeight: 700, cursor: 'pointer' }}>Projeter le classement</button></div>
         </div>)}
       {projete && data?.top?.length > 0 && (
@@ -84,6 +92,7 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) 
           <div style={{ maxWidth: 900, margin: '0 auto' }}><ClassementDirect lignes={data.top} gros /></div>
           <button type="button" onClick={() => setProjete(false)} style={{ position: 'fixed', right: 14, bottom: 14, border: '1.5px solid #cbd5e1', background: '#fff', borderRadius: 10, padding: '8px 16px', fontWeight: 700, cursor: 'pointer' }}>Fermer</button>
         </div>)}
+      {fiche && <FichePseudo lien={`${window.location.origin}${import.meta.env.BASE_URL}`} onFermer={() => setFiche(false)} />}
       {err && <div role="alert" style={{ color: '#b91c1c' }}>{err}</div>}
       {data?.id === choix && !lignes.length && <p style={{ margin: 0, color: '#64748b' }}>Aucun élève n’a répondu pendant cette séance.</p>}
       {lignes.length > 0 && (

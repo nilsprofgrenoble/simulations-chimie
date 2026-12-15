@@ -8,6 +8,7 @@ import { Etoiles } from "../commun";
 import { ACCENT } from "../theme";
 import { Pic, Emo } from "../Pictos";
 import { imageNiveau } from "../imagesNiveaux";
+import { useStatsDirect } from "../directEleve";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « MON CARNET » : l'espace élève (étoiles, niveau, compétences, badges, prochains objectifs).
@@ -51,7 +52,8 @@ export function Carnet({ lignes, naviguer, parties }) {
   const [mont, setMont] = useState(false);
   useEffect(() => { const t = setTimeout(() => setMont(true), 80); return () => clearTimeout(t); }, []);
   const items = useMemo(() => [...tousLesExercices(), ...etiquettesDefis().map(d => ({ cle: d.cle, comp: 'DÉFI', titre: d.titre, sim: d.sim }))], []);
-  const A = useMemo(() => analyser(items, lignes), [items, lignes]);
+  const direct = useStatsDirect();
+  const A = useMemo(() => analyser(items, lignes, undefined, direct), [items, lignes, direct]);
   const niveauxEleve = useNiveauxEleve(items, A.d);
   const obj = useMemo(() => objectifs(items, A, niveauxEleve), [items, A, niveauxEleve]);
   const rev = useMemo(() => aRevoir(items, lignes), [items, lignes]);

@@ -76,7 +76,8 @@ export function semaines(lignes, maintenant = new Date(), nb = 8) {
 // ── Analyse complète ──
 //  items  : [{ cle, comp, titre, ... }]  tous les exercices et défis existants
 //  lignes : lignes de la table « activites » de l'élève (y compris « sim:… », pour le temps passé)
-export function analyser(items, lignes, maintenant = new Date()) {
+//  direct : { seances, sans_faute, victoires } de l'élève aux Questions en direct (fonction serveur mes_stats_direct, script 70) ou null
+export function analyser(items, lignes, maintenant = new Date(), direct = null) {
   const parCle = new Map();
   [...lignes].sort((a, b) => String(a.debut || a.maj || '').localeCompare(String(b.debut || b.maj || ''))).forEach(l => {
     if (!parCle.has(l.cle)) parCle.set(l.cle, []);
@@ -117,10 +118,11 @@ export function analyser(items, lignes, maintenant = new Date()) {
     reussis: reussisExo + reussisDefi, reussisExo, reussisDefi, triples: nb(x => x.etoiles === 3), sansIndice: nb(x => x.sansIndice && x.reussi),
     perseverants: nb(x => x.persevere), ameliores: nb(x => x.ameliore), compsTouchees, nbSims, nbSemaines,
     expertes: comps.filter(c => c.palier.n === 4).length,
+    directSeances: direct?.seances || 0, directSansFaute: direct?.sans_faute || 0, directVictoires: direct?.victoires || 0,
   };
   const BADGES = [
     { id: 'premiere', icone: '🌟', nom: 'Première étoile', desc: 'Réussir ton premier exercice', val: stat.reussis, cible: 1 },
-    { id: 'sansfilet', icone: '✨', nom: 'Sans filet', desc: 'Décrocher les 3 étoiles d’un exercice', val: stat.triples, cible: 1 },
+    { id: 'sansfilet', icone: 'stars3', nom: 'Sans filet', desc: 'Décrocher les 3 étoiles d’un exercice', val: stat.triples, cible: 1 },
     { id: 'persev', icone: '💪', nom: 'Persévérant·e', desc: 'Réussir un exercice après 3 essais ou plus : on apprend de ses erreurs', val: stat.perseverants, cible: 1 },
     { id: 'remise', icone: '🔁', nom: 'Remise en jeu', desc: 'Refaire un exercice pour gagner une étoile de plus', val: stat.ameliores, cible: 1 },
     { id: 'sansindice', icone: '🧠', nom: 'Sans indice', desc: 'Réussir 5 exercices sans regarder la correction', val: stat.sansIndice, cible: 5 },
@@ -129,6 +131,9 @@ export function analyser(items, lignes, maintenant = new Date()) {
     { id: 'explorateur', icone: '🔭', nom: 'Explorateur·rice', desc: 'Passer au moins une minute sur 5 simulations différentes', val: stat.nbSims, cible: 5 },
     { id: 'regulier', icone: '📅', nom: 'Régulier·ère', desc: 'Travailler pendant 3 semaines différentes', val: stat.nbSemaines, cible: 3 },
     { id: 'perfect', icone: '💎', nom: 'Perfectionniste', desc: 'Décrocher les 3 étoiles sur 10 exercices', val: stat.triples, cible: 10 },
+    { id: 'fideledirect', icone: '📡', nom: 'Fidèle du direct', desc: 'Participer à 5 séances de Questions en direct', val: stat.directSeances, cible: 5 },
+    { id: 'sansfautedirect', icone: 'checkring', nom: 'Sans faute en direct', desc: 'Répondre juste à toutes les questions d’une séance de direct (5 questions au moins)', val: stat.directSansFaute, cible: 1 },
+    { id: 'vainqueurdirect', icone: 'laurel', nom: 'Vainqueur du direct', desc: 'Gagner 3 séances de Questions en direct', val: stat.directVictoires, cible: 3 },
     { id: 'maitre', icone: '🏆', nom: 'Maîtrise', desc: 'Atteindre le palier Expert·e dans une compétence', val: stat.expertes, cible: 1 },
   ].map(b => ({ ...b, ok: b.val >= b.cible, val: Math.min(b.val, b.cible) }));
 

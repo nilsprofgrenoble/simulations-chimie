@@ -3,6 +3,8 @@ import { rest, useSession } from "../serveur";
 import { LAMES, libelleScore, medaille, lignesDe, jourLundi, estMoiClasse } from "../classement";
 import { pseudo, pseudoValide } from "../classe";
 import { Pic, Emo } from "../Pictos";
+import { useTitresClasse, titreDe } from "../directEleve";
+import { PastilleTitre, BandeauTitres } from "./TitresDirect";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « CLASSEMENT DE LA CLASSE » (espace élève, onglet « Ma classe ») : le même calcul que le classement public, mais visible
@@ -41,6 +43,7 @@ export function ClassementClasse({ apercu = false, rafraichir = 0 }) {
   const [donnees, setDonnees] = useState(null);        // null : chargement, fermé ou indisponible → rien à montrer
   const [moi, setMoi] = useState(null);
   const [code, setCode] = useState('etoiles'), [tout, setTout] = useState(false);
+  const titres = useTitresClasse(apercu ? null : classeId);        // laurier, lièvre, tortue du dernier direct (script 70) ; null si rien
 
   useEffect(() => {
     if (apercu || !classeId) return undefined;
@@ -77,6 +80,7 @@ export function ClassementClasse({ apercu = false, rafraichir = 0 }) {
             <span aria-hidden="true"><Emo e={l.icone}/></span>{l.titre}
           </button>))}
       </div>
+      <BandeauTitres titres={titres} />
       <p className="cc-regle">{lame.sous}{lame.code === 'semaine' && lundi ? ` (depuis lundi ${lundi})` : ''}</p>
       {lignes.length === 0
         ? <div className="cc-vide">Personne n’est encore dans ce classement.<br />Sois le premier ou la première !</div>
@@ -87,7 +91,7 @@ export function ClassementClasse({ apercu = false, rafraichir = 0 }) {
               return (
                 <li key={`${l.adj}|${l.nom}`} className={`cc-ligne${m ? ' cc-moi' : ''}`}>
                   <span className="cc-rang" aria-label={`Rang ${l.rang}`}>{med ? <Pic n="medal" t={26} style={{ '--ia': med.couleur }}/> : l.rang}</span>
-                  <span className="cc-pseudo"><span aria-hidden="true"><Emo e={p.icone}/></span>{p.texte}{m && <b className="cc-toi">toi</b>}</span>
+                  <span className="cc-pseudo"><span aria-hidden="true"><Emo e={p.icone}/></span>{p.texte}<PastilleTitre titre={titreDe(titres, l)}/>{m && <b className="cc-toi">toi</b>}</span>
                   <span className="cc-score">{libelleScore(lame, l.score)}</span>
                 </li>);
             })}
