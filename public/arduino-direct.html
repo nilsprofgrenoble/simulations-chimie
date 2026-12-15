@@ -141,7 +141,7 @@
   .segment button { border: 0; border-radius: 0; padding: 6px 12px; font-size: .9rem; }
   .segment button + button { border-left: 2px solid var(--bleu); }
   .segment button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
-  #outils .aideOutil { flex: 1 1 200px; }
+  #outils .aideOutil { flex: 1 1 100%; order: 9; }
   #pause { margin-left: auto; padding: 6px 12px; font-size: .9rem; }
   #pause.enPause { background: var(--orange); border-color: var(--orange); color: #1c2430; font-weight: 700; }
   #note { padding: 6px 12px; font-size: .9rem; border-color: var(--violet); color: var(--violet); }
@@ -321,7 +321,7 @@
         <img id="imgImpression" alt="Graphique des mesures">
         <div id="outils">
           <span class="segment" role="group" aria-label="Lire le graphique">
-            <button id="outilLire" aria-pressed="true">Lire une valeur</button><button id="outilEcart" aria-pressed="false">Mesurer un écart</button>
+            <button id="outilLire" aria-pressed="true">Lire une valeur</button><button id="outilEcart" aria-pressed="false" title="Cliquez sur A puis sur B. La boîte de mesure se déplace en la faisant glisser.">Mesurer un écart</button><button id="outilNote" aria-pressed="false" title="Cliquez sur un point de la courbe pour y noter un événement, même après la mesure">✎ Noter sur la courbe</button>
           </span>
           <span class="petit aideOutil" id="aideOutil">Passez la souris sur la courbe pour lire les valeurs.</span>
           <button id="pause" disabled title="Suspend l'enregistrement des mesures (la carte continue) : pratique pour imprimer le graphique ou envoyer les données au tableur. À la reprise, la courbe continue et une note « Pause de … » est inscrite.">Pause</button>
@@ -1212,22 +1212,24 @@ function validerNote(txt) {
   if (deja) deja.texte = (deja.texte + ' / ' + t).slice(0, 60); else e.notes.push({ i, texte: t });
   fermerNote(); tabSig = ''; compter(); demanderTrace(); toast('Événement noté sur le graphique.');
 }
-function fermerNote() { noteEnCours = null; $('formNote').hidden = true; ajusterHauteurs(); }
+function fermerNote() { noteEnCours = null; demanderTrace(); $('formNote').hidden = true; ajusterHauteurs(); }
 $('noteOk').onclick = () => validerNote($('noteTexte').value);
 $('noteAnnuler').onclick = fermerNote;
 $('noteTexte').onkeydown = ev => { if (ev.key === 'Enter') validerNote($('noteTexte').value); if (ev.key === 'Escape') fermerNote(); };
 $('noteChips').onclick = ev => { const b = ev.target.closest('button[data-t]'); if (b) validerNote(b.dataset.t); };
 
 // ---------- outils de lecture du graphique ----------
+let boiteManuelle = null, boiteAuto = null, boiteRect = null, boiteGlisse = null;
 let outil = 'lire', ecartA = null, ecartB = null, curseurPx = null, curseurPy = null, repere = null;
 function choisirOutil(o) {
-  outil = o; ecartA = ecartB = null;
-  $('outilLire').setAttribute('aria-pressed', o === 'lire'); $('outilEcart').setAttribute('aria-pressed', o === 'ecart');
-  $('aideOutil').textContent = o === 'lire' ? 'Passez la souris sur la courbe pour lire les valeurs.' : 'Cliquez sur un premier point (A), puis sur un second (B) : l’écart s’affiche.';
+  outil = o; ecartA = ecartB = null; boiteManuelle = boiteAuto = boiteRect = null;
+  $('outilLire').setAttribute('aria-pressed', o === 'lire'); $('outilEcart').setAttribute('aria-pressed', o === 'ecart'); $('outilNote').setAttribute('aria-pressed', o === 'note');
+  $('aideOutil').textContent = o === 'lire' ? 'Passez la souris sur la courbe pour lire les valeurs.' : o === 'note' ? 'Cliquez sur un point de la courbe pour y noter un événement.' : 'Cliquez sur un premier point (A), puis sur un second (B) : l’écart s’affiche.';
   demanderTrace();
 }
 $('outilLire').onclick = () => choisirOutil('lire');
 $('outilEcart').onclick = () => choisirOutil('ecart');
+$('outilNote').onclick = () => choisirOutil('note');
 // point mesuré le plus proche du pointeur (en pixels) sur les courbes tracées qui ne sont pas des droites constantes
 function pointProche(px, py) {
   if (!repere) return null;
@@ -1236,7 +1238,7 @@ function pointProche(px, py) {
     if (s.constante) continue;
     for (const p of s.pts) {
       const d = Math.hypot(repere.X(p[0]) - px, (repere.Y(p[1]) - py) * 0.35);
-      if (!best || d < best.d) best = { d, x: p[0], y: p[1], s };
+      if (!best || d < best.d) best = { d, x: p[0], y: p[1], i: p[2], s, e: s.e };
     }
   }
   return best;
@@ -1318,8 +1320,8 @@ function tracer() {
   const [, eD] = choix[choix.length - 1] || [];
   if (eD) for (const col of cols.filter(estOuiNon)) bandes.push({ col, pts: eD.lignes.map((l, i) => [valeur(l, i, cx), l.v[col]]).filter(([x]) => Number.isFinite(x)) });
   for (const [k, e] of choix) for (const col of cols.filter(c => !estOuiNon(c))) {
-    const pts = e.lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, String(col))]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
-    if (pts.length) series.push({ pts, col, coul: couleurCol(col), nom: nomCourt(col) + (plusieurs ? ' · ' + nomEssai(k) : ''), ancien: plusieurs && k !== essais.length - 1, constante: pts.length > 2 && pts.every(p => p[1] === pts[0][1]) });
+    const pts = e.lignes.map((l, i) => [valeur(l, i, cx), valeur(l, i, String(col)), i]).filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+    if (pts.length) series.push({ e, pts, col, coul: couleurCol(col), nom: nomCourt(col) + (plusieurs ? ' · ' + nomEssai(k) : ''), ancien: plusieurs && k !== essais.length - 1, constante: pts.length > 2 && pts.every(p => p[1] === pts[0][1]) });
   }
   repere = null;
   if (!series.length && !bandes.some(bd => bd.pts.length)) {
@@ -1398,10 +1400,10 @@ function tracer() {
     ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.strokeText(txt, W - d - 6, y); ctx.fillStyle = sr.coul; ctx.fillText(txt, W - d - 6, y);
   }
   ctx.restore();
-  if (eD && eD.notes && eD.notes.length) {
-    ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    eD.notes.forEach((nt, j) => {
-      const l = eD.lignes[nt.i]; if (!l) return;
+  for (const [k, eN] of choix) if (eN.notes && eN.notes.length) {
+    ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.globalAlpha = k === essais.length - 1 ? 1 : 0.55;
+    eN.notes.forEach((nt, j) => {
+      const l = eN.lignes[nt.i]; if (!l) return;
       const xv = valeur(l, nt.i, cx); if (!Number.isFinite(xv)) return;
       const px = X(xv); if (px < g || px > W - d) return;
       ctx.strokeStyle = '#5f3dc4'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(px, h); ctx.lineTo(px, H - b); ctx.stroke(); ctx.setLineDash([]);
@@ -1442,13 +1444,32 @@ function tracer() {
       const lignes = [{ t: 'Δ' + nx + ' = ' + ecrire(Math.abs(dx), gx.pas / 10) + (ux ? ' ' + ux : ''), c: '#d6336c' }, { t: 'Δ' + baseDe(ecartA.s.col) + ' = ' + ecrire(Math.abs(dy), gy.pas / 10) + (uy ? ' ' + uy : ''), c: '#d6336c' },
         { t: 'A : ' + ecrire(ecartA.x, gx.pas / 10) + ' ; ' + ecrire(ecartA.y, gy.pas / 10) + '   B : ' + ecrire(B.x, gx.pas / 10) + ' ; ' + ecrire(B.y, gy.pas / 10), c: '#5b6675', petit: true }];
       ctx.font = '700 15px system-ui, Arial'; const w = Math.max(...lignes.map(l => { ctx.font = l.petit ? '12px system-ui, Arial' : '700 15px system-ui, Arial'; return ctx.measureText(l.t).width; })) + 20;
-      const bx = Math.min(Math.max(g + 8, (X(ecartA.x) + X(B.x)) / 2 - w / 2), W - d - w - 4), by = h + 6;
-      ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.strokeStyle = '#f3a3bd'; ctx.lineWidth = 1.5; ctx.fillRect(bx, by, w, 66); ctx.strokeRect(bx, by, w, 66);
+      const bh = 66, mx = Math.min(Math.max(g + 8, (X(ecartA.x) + X(B.x)) / 2 - w / 2), W - d - w - 4);
+      // la boîte se place là où elle gêne le moins (ni sur la courbe, ni sur A et B) ; l'élève peut aussi la faire glisser
+      const gene = ([x, y]) => { let n = 0;
+        for (const sr of series) if (!sr.constante) for (const q of sr.pts) { const qx = X(q[0]), qy = Y(q[1]); if (qx >= x - 4 && qx <= x + w + 4 && qy >= y - 4 && qy <= y + bh + 4) n++; }
+        for (const m of [[X(ecartA.x), Y(ecartA.y)], [X(B.x), Y(B.y)]]) if (m[0] >= x - 14 && m[0] <= x + w + 14 && m[1] >= y - 26 && m[1] <= y + bh + 14) n += 1000;
+        return n; };
+      const hautY = h + 6, basY = H - b - bh - 6, xg = g + 8, xd = W - d - w - 4;
+      const cands = [[mx, hautY], [mx, basY], [xg, hautY], [xd, hautY], [xg, basY], [xd, basY], [mx, h + (H - h - b - bh) * .5], [xg, h + (H - h - b - bh) * .5], [xd, h + (H - h - b - bh) * .5]];
+      let choisi = cands[0], mieux = Infinity; for (const c2 of cands) { const sc = gene(c2); if (sc < mieux) { mieux = sc; choisi = c2; } }
+      if (boiteAuto && gene(boiteAuto) <= mieux) choisi = boiteAuto; boiteAuto = choisi;
+      let [bx, by] = boiteManuelle ? [boiteManuelle.x, boiteManuelle.y] : choisi;
+      bx = Math.min(Math.max(g, bx), W - d - w); by = Math.min(Math.max(h, by), H - b - bh); boiteRect = { x: bx, y: by, w, h: bh };
+      ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.strokeStyle = '#f3a3bd'; ctx.lineWidth = 1.5; ctx.fillRect(bx, by, w, bh); ctx.strokeRect(bx, by, w, bh);
       lignes.forEach((l, i) => { ctx.font = l.petit ? '12px system-ui, Arial' : '700 15px system-ui, Arial'; ctx.fillStyle = l.c; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(l.t, bx + 10, by + 14 + i * 20); });
       ctx.globalAlpha = B.provisoire ? .55 : 1; marque(B, 'B', '#d6336c'); ctx.globalAlpha = 1;
     } else if (survol) { ctx.globalAlpha = .5; marque(survol, 'A', '#d6336c'); ctx.globalAlpha = 1; }
     if (ecartA) marque(ecartA, 'A', '#d6336c');
     ctx.restore();
+    return;
+  }
+  // ----- outil « Noter sur la courbe » : repère le point visé ; le texte se saisit dans le formulaire sous le graphique -----
+  if (outil === 'note') {
+    const anneau = (pt, coul, al) => { ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = '#fff'; ctx.strokeStyle = coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(pt.x), Y(pt.y), 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore(); };
+    const survol = curseurPx !== null ? pointProche(curseurPx, curseurPy) : null;
+    if (survol && !(noteEnCours && noteEnCours.e === survol.e && noteEnCours.i === survol.i)) anneau(survol, '#5f3dc4', .55);
+    if (noteEnCours) for (const sr of series) if (!sr.constante && sr.e === noteEnCours.e) { const q = sr.pts.find(z => z[2] === noteEnCours.i); if (q) { anneau({ x: q[0], y: q[1] }, '#5f3dc4', 1); break; } }
     return;
   }
   // ----- outil « Lire une valeur » -----
@@ -1471,13 +1492,31 @@ function tracer() {
   }
 }
 { const c = $('graphe');
-  const place = e => { const r = c.getBoundingClientRect(); curseurPx = e.clientX - r.left; curseurPy = e.clientY - r.top; demanderTrace(); };
+  const dansBoite = (px, py) => outil === 'ecart' && boiteRect && px >= boiteRect.x && px <= boiteRect.x + boiteRect.w && py >= boiteRect.y && py <= boiteRect.y + boiteRect.h;
+  const place = e => {
+    const r = c.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (boiteGlisse) { boiteManuelle = { x: px - boiteGlisse.dx, y: py - boiteGlisse.dy }; demanderTrace(); return; }
+    c.style.cursor = dansBoite(px, py) ? 'grab' : '';
+    if (dansBoite(px, py)) return;   // au-dessus de la boîte : on garde le point B provisoire
+    curseurPx = px; curseurPy = py; demanderTrace();
+  };
   c.addEventListener('pointermove', place);
+  c.addEventListener('pointerup', () => { boiteGlisse = null; });
   c.addEventListener('pointerdown', e => {
+    const r = c.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (dansBoite(px, py)) { boiteGlisse = { dx: px - boiteRect.x, dy: py - boiteRect.y }; try { c.setPointerCapture(e.pointerId); } catch (_) {} return; }
     place(e);
+    if (outil === 'note') {
+      const p = pointProche(curseurPx, curseurPy); if (!p || !p.e) return;
+      const l = p.e.lignes[p.i]; if (!l) return;
+      noteEnCours = { e: p.e, i: p.i };
+      $('noteQuand').textContent = 'À t = ' + fr(l.t) + ' s :';
+      $('formNote').hidden = false; $('noteTexte').value = ''; $('noteTexte').focus(); ajusterHauteurs(); demanderTrace();
+      return;
+    }
     if (outil !== 'ecart') return;
     const p = pointProche(curseurPx, curseurPy); if (!p) return;
-    if (!ecartA || ecartB) { ecartA = { x: p.x, y: p.y, s: p.s }; ecartB = null; $('aideOutil').textContent = 'Point A placé. Cliquez sur le point B.'; }
+    if (!ecartA || ecartB) { ecartA = { x: p.x, y: p.y, s: p.s }; ecartB = null; boiteManuelle = boiteAuto = null; $('aideOutil').textContent = 'Point A placé. Cliquez sur le point B.'; }
     else { ecartB = { x: p.x, y: p.y, s: p.s }; $('aideOutil').textContent = 'Écart mesuré. Cliquez de nouveau pour recommencer.'; }
     demanderTrace();
   });

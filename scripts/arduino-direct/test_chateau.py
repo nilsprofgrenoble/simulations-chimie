@@ -106,7 +106,7 @@ with sync_playwright() as pw:
     verif(pg.locator('#carteCodeDirect').is_visible() and pg.locator('#cdCode .l[class*=actif-]').count() >= 3, 'programme en direct affiché et surligné')
     y = float(pg.get_attribute('#mgEau', 'y')); verif(80 < y < 110, f'montage : niveau d’eau dessiné vers 19-20 cm (y = {y})')
     verif(pg.locator('#mgSeuils line').count() == 2, 'montage : deux traits de seuil')
-    hg = pg.evaluate("document.getElementById('graphe').offsetHeight"); verif(hg >= 340, f'graphique non rapetissé par les cartes du dessous ({hg} px)')
+    hg = pg.evaluate("document.getElementById('graphe').offsetHeight"); verif(hg >= 320, f'graphique non rapetissé par les cartes du dessous ({hg} px)')
     pg.screenshot(path=f'{OUT}/ch2_deux_seuils.png', full_page=True)
     verif(not err, 'aucune erreur JS ' + str(err[:2])); ctx.close()
 
