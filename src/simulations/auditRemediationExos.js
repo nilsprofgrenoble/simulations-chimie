@@ -431,4 +431,123 @@ export const AUD_ANA = [
       F('il capte toujours deux ions hydrogène à la fois', 'Un transfert met en jeu un seul ion H⁺ à la fois : HCO₃⁻ capte un H⁺ pour donner CO₂, H₂O, ou cède un H⁺ pour donner CO₃²⁻.'),
       F('il garde le même rôle quel que soit le partenaire qui réagit avec lui', 'Le rôle d’une espèce amphotère dépend du partenaire : face à un acide plus fort elle est base, face à une base plus forte elle est acide.'),
     ] } },
+  // 1G · Titrage direct : « Expliquer ou prévoir le changement de couleur observé à l’équivalence d’un titrage mettant en jeu une espèce colorée. »
+  // Erreur visée : croire que la couleur violette du titrant apparaît dès les premières gouttes, alors qu’il est consommé tant que l’espèce titrée est en défaut.
+  { id: 'aud-ana-eq-couleur', domaine: 'Titrage direct', titre: 'Permanganate dans le fer(II) : quand la couleur reste-t-elle ?',
+    ...presenter({
+      contexte: 'On verse peu à peu du permanganate de potassium violet (ions MnO₄⁻, le titrant) dans des ions fer(II) Fe²⁺ en milieu acide ; les autres ions sont presque incolores. MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O.',
+      question: 'Que voit-on dans le bécher au fil des ajouts ?',
+    }),
+    q: 'Que voit-on dans le bécher au fil des ajouts ?',
+    options: [
+      V('incolore avant l’équivalence, puis une teinte violette qui persiste', 'Avant l’équivalence, chaque goutte de MnO₄⁻ réagit aussitôt avec Fe²⁺ et se décolore. Après l’équivalence, il n’y a plus de Fe²⁺ : le MnO₄⁻ versé reste et colore la solution.'),
+      F('violette dès la première goutte, car le titrant est violet', 'Le titrant est violet dans le flacon, mais dans le bécher il est consommé dès qu’il tombe, tant qu’il reste du fer(II) à oxyder.'),
+      F('incolore à l’équivalence, puis violette avant l’équivalence', 'C’est l’ordre inverse : la solution est incolore avant l’équivalence (le titrant disparaît à mesure), et violette seulement après.'),
+      F('violette de plus en plus intense depuis le début jusqu’à l’équivalence', 'La couleur n’augmente pas progressivement : le titrant versé ne s’accumule pas tant qu’il reste de l’espèce titrée.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('avant l’équivalence, le titrant est le réactif limitant : il est consommé', 'Le permanganate versé trouve encore du fer(II) et réagit : il n’en reste pas pour colorer la solution.'),
+      F('avant l’équivalence, le titrant est en excès et colore la solution', 'C’est l’inverse : avant l’équivalence, il manque du titrant pour consommer tout le fer(II). L’excès de titrant, et donc la couleur, n’apparaît qu’après.'),
+      F('à l’équivalence, le fer(II) devient violet en s’oxydant au contact du titrant', 'Les ions fer(III) formés sont presque incolores à ces concentrations : le violet vient uniquement du permanganate en excès.'),
+    ] } },
+
+  // 1G · Titrage direct : « Relier l’équivalence au changement de réactif limitant et à l’introduction des réactifs en proportions stœchiométriques. »
+  // Erreur visée : croire que le titrant est toujours le réactif limitant, y compris après l’équivalence.
+  { id: 'aud-ana-eq-apres', domaine: 'Titrage direct', titre: 'Après l’équivalence : qui est limitant ?',
+    ...presenter({
+      contexte: 'On titre des ions fer(II) Fe²⁺ (espèce titrée) par une solution de permanganate de potassium MnO₄⁻ (titrant). La réaction est totale et rapide. On a versé un volume supérieur au volume équivalent.',
+      question: 'Que peut-on dire des réactifs dans le bécher ?',
+    }),
+    q: 'Que peut-on dire des réactifs dans le bécher ?',
+    options: [
+      V('le fer(II) est le réactif limitant, le permanganate est en excès', 'Au-delà de l’équivalence, tout le fer(II) a réagi. Ce qu’on ajoute encore, le MnO₄⁻, ne trouve plus rien à oxyder et reste dans le bécher.'),
+      F('le permanganate est le réactif limitant, puisque c’est lui qu’on verse', 'Le titrant est limitant avant l’équivalence seulement. Après, il est en excès : c’est l’espèce titrée qui a disparu.'),
+      F('les deux réactifs sont limitants : ils sont tous deux épuisés', 'Les deux réactifs ne sont épuisés ensemble qu’exactement à l’équivalence. Au-delà, un seul est épuisé.'),
+      F('aucun réactif n’est limitant, car la réaction s’est arrêtée', 'Il y a toujours un réactif limitant dans une transformation totale : la réaction s’arrête justement quand il est épuisé.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à l’équivalence le limitant change : on passe du titrant à l’espèce titrée', 'Avant l’équivalence, c’est le titrant qui manque ; à l’équivalence, les deux sont épuisés ; après, c’est l’espèce titrée.'),
+      F('le réactif qu’on verse est toujours le limitant, quel que soit le volume', 'Cela dépend du volume versé : si on en ajoute trop, il devient le réactif en excès.'),
+      F('le réactif limitant est celui qui a le plus grand coefficient dans l’équation', 'Le limitant dépend des quantités de matière et des coefficients ensemble, pas du seul coefficient.'),
+    ] } },
+
+  // 1G · Titrage direct : « Établir la relation entre les quantités de matière de réactifs introduites pour atteindre l’équivalence. »
+  // Erreur visée : écrire n(Fe²⁺) = n(MnO₄⁻) en oubliant le coefficient de l’équation, ou le mettre du mauvais côté.
+  { id: 'aud-ana-eq-relation', domaine: 'Titrage direct', titre: 'Relation à l’équivalence avec un coefficient 5',
+    ...presenter({
+      contexte: 'L’équation du titrage des ions fer(II) par les ions permanganate est MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O. À l’équivalence, on a versé une quantité n(MnO₄⁻) de titrant.',
+      question: 'Quelle relation lie la quantité initiale de fer(II) n(Fe²⁺) à n(MnO₄⁻) versée ?',
+    }),
+    q: 'Quelle relation lie la quantité initiale de fer(II) n(Fe²⁺) à n(MnO₄⁻) versée ?',
+    options: [
+      V('n(Fe²⁺) = 5 × n(MnO₄⁻)', 'Une mole de MnO₄⁻ réagit avec 5 moles de Fe²⁺ : à l’équivalence, il y a 5 fois plus de fer(II) que de permanganate versé.'),
+      F('n(Fe²⁺) = n(MnO₄⁻)', 'Cette égalité ne vaudrait que si les coefficients étaient égaux à 1. Ici l’équation en met 5 devant Fe²⁺.'),
+      F('n(MnO₄⁻) = 5 × n(Fe²⁺)', 'Le facteur 5 est inversé : c’est le fer(II), le réactif au coefficient 5, qui est 5 fois plus abondant.'),
+      F('n(Fe²⁺) = 8 × n(MnO₄⁻)', 'Le 8 est le coefficient des ions H⁺, présents en excès en milieu acide, et non celui de Fe²⁺.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à l’équivalence les réactifs sont dans les proportions de l’équation', 'On a frac(n(Fe²⁺)|5) = frac(n(MnO₄⁻)|1) : chaque quantité divisée par son coefficient donne la même valeur.'),
+      F('à l’équivalence les deux réactifs sont toujours en quantités égales', 'Ce n’est vrai que pour des coefficients égaux : ce sont les proportions de l’équation qui comptent.'),
+      F('à l’équivalence le titrant est introduit en excès par rapport au titré', 'L’excès de titrant apparaît après l’équivalence : à l’équivalence, aucun des deux réactifs ne reste.'),
+    ] } },
+
+  // 1G · Cohésion et solubilité : « Expliquer la capacité de l’eau à dissocier une espèce ionique et à solvater les ions. »
+  // Erreur visée : croire que les molécules d’eau entourent un cation avec leurs atomes d’hydrogène.
+  { id: 'aud-ana-solvatation-cation', domaine: 'Cohésion et solubilité', titre: 'L’eau autour d’un ion sodium',
+    ...presenter({
+      contexte: 'Dans la molécule d’eau, l’atome d’oxygène porte une charge partielle négative δ− et chaque atome d’hydrogène une charge partielle positive δ+. Un ion sodium Na⁺ est dissous dans l’eau.',
+      question: 'Comment les molécules d’eau s’orientent-elles autour de l’ion Na⁺ ?',
+    }),
+    q: 'Comment les molécules d’eau s’orientent-elles autour de l’ion Na⁺ ?',
+    options: [
+      V('l’atome d’oxygène tourné vers l’ion', 'La charge positive de Na⁺ attire le côté négatif de la molécule d’eau, donc l’atome d’oxygène.'),
+      F('les atomes d’hydrogène tournés vers l’ion', 'Les atomes d’hydrogène portent δ+, comme l’ion : ils seraient repoussés. Ce sont eux qui se tournent vers un anion.'),
+      F('au hasard : une molécule neutre n’a pas d’orientation', 'La molécule d’eau est globalement neutre mais polaire : ses charges partielles lui donnent une orientation.'),
+      F('les deux atomes d’hydrogène et l’oxygène à égale distance', 'Une molécule polaire coudée ne peut pas se placer ainsi : ses deux côtés ne portent pas la même charge.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('des charges de signes opposés s’attirent', 'Na⁺ est positif et attire le pôle δ− de la molécule : c’est la solvatation du cation.'),
+      F('l’atome d’oxygène est plus gros que les atomes d’hydrogène', 'La taille n’intervient pas : c’est le signe de la charge partielle qui décide du côté tourné vers l’ion.'),
+      F('une molécule d’eau forme une liaison covalente avec l’ion', 'L’interaction ion–molécule polaire est électrique et bien plus faible qu’une liaison covalente : les molécules d’eau ne sont pas liées à l’ion.'),
+    ] } },
+
+  // 1G · Cohésion et solubilité : « Expliquer la capacité de l’eau à dissocier une espèce ionique et à solvater les ions. »
+  // Erreur visée : imaginer que le cristal de sel est fait de molécules NaCl et que l’eau « casse la molécule ».
+  { id: 'aud-ana-dissociation', domaine: 'Cohésion et solubilité', titre: 'Que fait l’eau au cristal de sel ?',
+    ...presenter({
+      contexte: 'Un cristal de chlorure de sodium NaCl est un empilement d’ions Na⁺ et Cl⁻. On le plonge dans l’eau, où il disparaît peu à peu.',
+      question: 'Que se passe-t-il à l’échelle microscopique ?',
+    }),
+    q: 'Que se passe-t-il à l’échelle microscopique ?',
+    options: [
+      V('les ions sont séparés puis entourés de molécules d’eau', 'L’eau dissocie le cristal : chaque ion quitte l’empilement et se retrouve entouré de molécules d’eau (solvatation).'),
+      F('l’eau casse des liaisons covalentes entre atomes de sodium et de chlore', 'Le cristal ne contient pas de molécules NaCl ni de liaisons covalentes Na–Cl : il est tenu par l’attraction entre ions de signes opposés.'),
+      F('le sel fond, comme un glaçon qui se transforme en eau', 'Une fusion ne mélange rien : ici, deux espèces se mélangent. Le sel dissous est dispersé dans l’eau, il n’a pas changé d’état.'),
+      F('l’eau réagit avec le sel pour former de nouvelles espèces chimiques', 'Les ions Na⁺ et Cl⁻ étaient déjà dans le cristal. Ils se retrouvent tels quels en solution, entourés d’eau.'),
+    ],
+    justification: { q: 'Pourquoi l’eau y parvient-elle ?', options: [
+      V('l’eau polaire interagit avec les ions et compense l’attraction du cristal', 'En s’orientant autour de chaque ion, les molécules d’eau créent des interactions qui permettent à l’ion de quitter le cristal.'),
+      F('l’eau est un liquide : elle écarte mécaniquement les ions du cristal, comme un solvant quelconque', 'Le simple fait d’être liquide ne suffit pas : un solvant apolaire comme le cyclohexane ne dissout pas le sel.'),
+      F('l’eau chauffe le cristal jusqu’à sa fusion', 'La dissolution se produit même à froid : elle ne dépend pas d’une élévation de température.'),
+    ] } },
+
+  // 1G · Chimie organique : « Identifier, à partir d’une formule semi-développée, les groupes caractéristiques associés aux familles de composés : alcool, aldéhyde, cétone et acide carboxylique. »
+  // Erreur visée : ranger dans la même famille deux molécules qui ont le groupe C=O, sans regarder si l’atome de carbone est lié à un hydrogène en bout de chaîne.
+  { id: 'aud-ana-aldehyde-cetone', domaine: 'Chimie organique', titre: 'Même formule brute, même famille ?',
+    ...presenter({
+      contexte: 'Deux molécules ont la même formule brute C₃H₆O : CH₃–CH₂–CHO (molécule 1) et CH₃–CO–CH₃ (molécule 2). Dans les deux, un atome de carbone est lié à un atome d’oxygène par une double liaison C=O.',
+      question: 'Ces deux molécules sont-elles de la même famille ?',
+    }),
+    q: 'Ces deux molécules sont-elles de la même famille ?',
+    options: [
+      V('non : la 1 est un aldéhyde, la 2 est une cétone', 'Dans un aldéhyde, le C=O est en bout de chaîne, sur un carbone lié à un hydrogène ; dans une cétone, il est au milieu de la chaîne, entre deux carbones.'),
+      F('oui : toutes deux sont des aldéhydes, car elles ont un groupe C=O', 'Le C=O ne suffit pas à nommer la famille : sa position dans la chaîne distingue l’aldéhyde de la cétone.'),
+      F('oui : toutes deux sont des cétones, car elles ont la même formule brute', 'La formule brute ne donne pas la famille : deux molécules peuvent avoir les mêmes atomes, mais assemblés autrement.'),
+      F('non : la 1 est un acide carboxylique, la 2 est un alcool', 'Il n’y a ni groupe –COOH ni groupe –OH dans ces molécules : l’oxygène n’est lié que par une double liaison à un carbone.'),
+    ],
+    justification: { q: 'Comment les distinguer ?', options: [
+      V('en regardant si le carbone du C=O est lié à un H en bout de chaîne', 'Dans –CHO, le carbone du C=O porte un H et termine la chaîne : c’est l’aldéhyde. Dans –CO–, il est lié à deux carbones : c’est la cétone.'),
+      F('en comptant le nombre d’atomes de carbone et d’hydrogène de chaque molécule', 'Les deux molécules ont 3 atomes de carbone : ce nombre ne permet pas de les distinguer.'),
+      F('en cherchant la présence d’un atome d’oxygène dans chaque molécule', 'Les deux molécules contiennent un seul atome d’oxygène : sa présence ne les distingue pas, c’est sa place dans la chaîne.'),
+    ] } },
 ];

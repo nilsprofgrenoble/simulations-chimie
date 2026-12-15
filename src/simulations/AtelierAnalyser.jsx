@@ -287,7 +287,7 @@ function ExerciceAna({ fam, it, entete, navigation, naviguer, suivantExo }) {
       `}</style>
       {entete}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>{navigation}</div>
-      <BandeauCompetence nom="Analyser" aide={famille.aide} couleur="#c2410c"/>
+      <BandeauCompetence nom="Analyser" aide={it.familleAide ?? famille.aide} couleur="#c2410c"/>
       <div className={fam === 'probleme' ? 'ata-l1' : ''} style={fam === 'probleme' ? {} : { maxWidth: 760, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {fam === 'probleme' ? <div className="ata-g">{enonce}{methode}</div> : enonce}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
