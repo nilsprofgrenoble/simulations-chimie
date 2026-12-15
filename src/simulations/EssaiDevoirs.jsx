@@ -257,7 +257,7 @@ function FinDevoirs({ prof, items, onVraie, onRefaire, onDirect }) {
         { icone: 'pin', titre: 'Donnez un devoir', texte: 'Depuis « Mes classes », ou le bouton « Donner en devoir » en haut de chaque simulation.' },
       ]} />
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button type="button" data-vraie-classe onClick={onVraie} style={{ ...grosBouton(VERT), flex: '1 1 260px', maxWidth: 440, justifyContent: 'center' }}><Pic n={prof ? 'users' : 'userplus'} style={{ '--ia': '#86efac' }} />{prof ? 'Ouvrir mes classes' : 'Créer mon compte enseignant'}</button>
+        <button type="button" data-vraie-classe onClick={onVraie} style={{ ...grosBouton(VERT), flex: '1 1 260px', maxWidth: 440, justifyContent: 'center' }}><Pic n={prof ? 'users' : 'userplus'} style={{ '--ia': '#86efac' }} />{prof ? 'Mes classes' : 'Créer mon compte enseignant'}</button>
         <button type="button" data-refaire-essai-devoirs onClick={onRefaire} style={lien}>Refaire l’essai</button>
         <button type="button" onClick={onDirect} style={lien}>Essayer aussi les questions en direct</button>
       </div>
@@ -279,7 +279,7 @@ export function SimulationEssaiDevoirs({ naviguer }) {
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto' }} data-essai-devoirs>
       {phase === 'accueil' && <AccueilDevoirs choix={<ChoixChapitre valeur={chapitre} onChoisir={choisir} items={items} />} onCommencer={() => { setPartie(p => p + 1); setPhase('scene'); }}
-        autre={prof ? { texte: 'Déjà prêt\u00a0?', lib: 'Ouvrir mes classes', fn: versVraie } : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie }} />}
+        autre={prof ? { texte: 'Déjà prêt\u00a0?', lib: 'Mes classes', fn: versVraie } : { texte: 'Déjà convaincu\u00a0?', lib: 'Créer mon compte enseignant', fn: versVraie }} />}
       {phase === 'scene' && <>
         <BandeauEssai nbEleves={NB_ELEVES_ESSAI_DEVOIRS} onQuitter={quitter} />
         <SceneDevoirs key={partie} chapitre={chapitre} items={items} onFin={() => setPhase('fin')} />

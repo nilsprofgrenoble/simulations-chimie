@@ -81,7 +81,7 @@ function Connexion({ sansInscription = false, sansProf = false }) {
               <span>Rester connecté sur cet appareil <b>(appareil personnel uniquement, jamais sur un ordinateur partagé du lycée)</b></span>
             </label>
             {msg && <div role="alert" style={{ color: '#ffd9d9', fontSize: 14, fontWeight: 700 }}><Pic n="ko"/>{msg}</div>}
-            <div style={{ fontSize: 13, color: '#d3e3f6' }}>{sansInscription ? 'Mot de passe oublié ? Remplissez le formulaire de création ci-dessus : vous recevrez un lien pour en choisir un nouveau.' : 'Mot de passe oublié ? Demande à ton professeur : il peut t’en donner un nouveau en quelques secondes.'}</div>
+            <div style={{ fontSize: 13, color: '#d3e3f6' }}>{sansInscription ? 'Mot de passe oublié ? Remplissez le formulaire de création de compte enseignant (même adresse) : vous recevrez un lien pour en choisir un nouveau.' : 'Mot de passe oublié ? Demande à ton professeur : il peut t’en donner un nouveau en quelques secondes.'}</div>
             <button type="submit" disabled={inactif} style={{ padding: '14px 22px', borderRadius: 14, border: 'none', fontWeight: 800, fontSize: 16, fontFamily: 'inherit', color: inactif ? '#e3edf8' : '#3a2500',
               background: inactif ? '#5f88b5' : '#f5a31a', cursor: inactif ? 'default' : 'pointer' }}>{attente ? 'Connexion…' : 'Me connecter'}</button>
           </form>
@@ -119,7 +119,7 @@ const roleDeLAdresse = () => { try { return new URLSearchParams(window.location.
 function ChoixProfil({ role, onChoix }) {
   const cartes = [
     { cle: 'eleve', icone: 'user', titre: 'Je suis élève', texte: 'J’ai un identifiant donné par mon professeur.', fond: '#fdeccb' },
-    { cle: 'prof', icone: 'users', titre: 'Je suis enseignant·e', texte: 'Je crée mon compte ou je me connecte.', fond: '#dce9f7' },
+    { cle: 'prof', icone: 'users', titre: 'Je suis enseignant·e', texte: 'Je me connecte ou je crée mon compte.', fond: '#dce9f7' },
   ];
   return (
     <div role="group" aria-label="Qui êtes-vous ?" data-choix-profil style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12, marginBottom: 20 }}>
@@ -271,10 +271,12 @@ export function SimulationCompte({ naviguer }) {
       {!sess?.profil && !depuisEssai && <ChoixProfil role={role} onChoix={choisirRole} />}
       {!sess?.profil && !depuisEssai && role === 'prof' && (
         <div style={{ display: 'grid', gap: 20 }}>
-          {INSCRIPTION_PROF_VISIBLE && <p style={{ margin: 0, fontSize: 15, color: KIT.txt }}>Déjà inscrit·e ? <button type="button" data-aller-connexion onClick={() => document.getElementById('deja-inscrit')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{ all: 'unset', cursor: 'pointer', color: ACCENT, fontWeight: 800, textDecoration: 'underline' }}>Aller à la connexion</button></p>}
-          {INSCRIPTION_PROF_VISIBLE ? <InscriptionProf /> : <ContactEnseignant />}
-          {INSCRIPTION_PROF_VISIBLE && <h2 id="deja-inscrit" style={{ margin: '6px 0 -8px', fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà inscrit·e ? Connectez-vous</h2>}
-          {INSCRIPTION_PROF_VISIBLE ? <Connexion sansInscription /> : <Connexion sansProf />}
+          {/* Le cas le plus fréquent est celui du collègue qui revient : la connexion est en premier, la création de compte en dessous */}
+          {INSCRIPTION_PROF_VISIBLE && <h2 id="deja-inscrit" style={{ margin: '0 0 -8px', fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà inscrit·e ? Connectez-vous</h2>}
+          {INSCRIPTION_PROF_VISIBLE ? <Connexion sansInscription /> : null}
+          {INSCRIPTION_PROF_VISIBLE && <p style={{ margin: 0, fontSize: 15, color: KIT.txt }}>Pas encore de compte ? <button type="button" data-aller-creation onClick={() => document.getElementById('creer-compte')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{ all: 'unset', cursor: 'pointer', color: ACCENT, fontWeight: 800, textDecoration: 'underline' }}>Créer mon compte enseignant</button></p>}
+          <div id="creer-compte">{INSCRIPTION_PROF_VISIBLE ? <InscriptionProf /> : <ContactEnseignant />}</div>
+          {!INSCRIPTION_PROF_VISIBLE && <Connexion sansProf />}
         </div>)}
       {!sess?.profil && !depuisEssai && role === 'eleve' && <Connexion sansProf />}
       {!sess?.profil && depuisEssai && <Connexion sansInscription />}

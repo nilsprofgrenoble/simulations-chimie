@@ -54,7 +54,7 @@ function CodeUnique({ onStart, onCode, simulations }) {
         <input id="am-code-seance" value={v} onChange={e => { setV(e.target.value.slice(0, 12)); setMsg(''); }} autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} enterKeyHint="go" placeholder="123 456 ou SIM132" aria-describedby={msg ? 'am-code-msg' : undefined} />
         <button type="submit" className="am-bouton am-bouton-or">Ouvrir</button>
       </div>
-      {msg ? <div role="alert" id="am-code-msg" className="am-erreur">{msg}</div> : <p className="am-aide-code">Au tableau, sur une fiche ou dans un devoir : 6 chiffres pour une séance en direct, lettres et numéro pour une simulation ou un exercice.</p>}
+      {msg ? <div role="alert" id="am-code-msg" className="am-erreur">{msg}</div> : <p className="am-aide-code"><span className="am-aide-longue">Au tableau, sur une fiche ou dans un devoir : 6 chiffres pour une séance en direct, lettres et numéro pour une simulation ou un exercice.</span><span className="am-aide-courte">6 chiffres : séance en direct · lettres + numéro : simulation ou exercice</span></p>}
     </form>
   );
 }
@@ -75,23 +75,9 @@ function Chapitres({ niveau, onStart }) {
   );
 }
 
-function Essais({ onStart }) {
-  return (
-    <div className="am-essais" data-essais-sans-compte>
-      <span className="am-etiquette am-etiquette-or">Enseignant·e · première visite</span>
-      <b>Essayer sans compte, en 2 minutes</b>
-      <span className="am-essais-note">Une classe imaginaire : rien n’est enregistré, vous voyez ce que verront vos élèves.</span>
-      <span className="am-essais-actions">
-        <button type="button" className="am-bouton am-bouton-clair" onClick={() => onStart(349)} data-essai-direct-accueil>Questions en direct</button>
-        <button type="button" className="am-bouton am-bouton-clair" onClick={() => onStart(357)} data-essai-devoirs-accueil>Donner un devoir</button>
-      </span>
-    </div>
-  );
-}
-
 function Connecte({ profil, onStart }) {
-  if (profil?.role === 'prof') return <button type="button" className="am-bouton" onClick={() => onStart(40)} data-classes>Ouvrir mes classes</button>;
-  if (profil) return <button type="button" className="am-bouton" onClick={() => onStart(39)}>Mon profil et mes devoirs</button>;
+  if (profil?.role === 'prof') return <button type="button" className="am-bouton" onClick={() => onStart(40)} data-classes>Mes classes</button>;
+  if (profil) return <button type="button" className="am-bouton" onClick={() => onStart(39)}>Mes devoirs et mon profil</button>;
   return null;
 }
 
@@ -139,12 +125,17 @@ function Carrousel({ onStart, profil }) {
       texte: 'Manipuler, se tromper, recommencer : simulations, exercices et fiches de la seconde au post-bac.', pastille: 'Ouvert à tous',
       actions: [{ t: 'Choisir mon niveau', f: () => { const e = document.getElementById('titre-niveaux'); if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }] },
     { cle: 'direct', titre: 'Questions en direct', sous: 'Toute la classe répond, en une minute', gif: directAnim, jpg: directFixe, alt: 'Animation : une question projetée au tableau, les réponses des élèves sur leur téléphone, puis le classement',
-      texte: 'Une question au tableau, les élèves répondent sur leur téléphone avec un code, sans compte. Réponses et classement s’affichent en direct.', pastille: prof ? 'Disponible' : 'Essai sans compte',
-      actions: prof ? [{ t: 'Essayer une séance', f: () => onStart(349) }, { t: 'Mes classes', f: () => onStart(40) }] : [{ t: 'Essayer sans compte', f: () => onStart(349) }, { t: 'Rejoindre avec un code', f: () => onStart(352) }] },
+      texte: prof || eleve
+        ? 'Une question au tableau, les élèves répondent sur leur téléphone avec un code, sans compte. Réponses et classement s’affichent en direct.'
+        : 'Une question au tableau ; les élèves répondent sur leur téléphone, sans compte. Vous : compte enseignant gratuit, créé en 2 min.',
+      pastille: prof || eleve ? 'Disponible' : 'Élèves sans compte',
+      actions: prof ? [{ t: 'Essayer une séance', f: () => onStart(349) }, { t: 'Mes classes', f: () => onStart(40) }]
+        : eleve ? [{ t: 'Rejoindre avec un code', f: () => onStart(352) }]
+        : [{ t: 'Essayer (2 min)', f: () => onStart(349) }, { t: 'Rejoindre avec un code', f: () => onStart(352) }] },
     { cle: 'classe', titre: 'Exploiter ses mesures en classe', sous: 'TP, tableur et devoirs rendus', gif: mesuresAnim, jpg: mesuresFixe, alt: 'Animation : des mesures de tension et d’intensité saisies dans le tableur, les points qui apparaissent dans le graphique, puis la droite de modélisation avec son coefficient k = 0,22',
       texte: 'Recevoir un TP à compléter, saisir et tracer ses mesures dans le tableur, rédiger son compte rendu, le rendre et lire le retour de l’enseignant.', pastille: profil ? 'Disponible' : 'Avec un compte',
       actions: profil
-        ? [{ t: eleve ? 'Mes devoirs' : 'Mon espace enseignant', f: () => onStart(eleve ? 39 : 40) }, { t: 'Tableur', f: () => onStart(324) }]
+        ? [{ t: eleve ? 'Mes devoirs' : 'Mes classes', f: () => onStart(eleve ? 39 : 40) }, { t: 'Tableur', f: () => onStart(324) }]
         : [{ t: 'Donner un devoir (essai)', f: () => onStart(357) }, { t: 'Voir ce que ça permet', f: () => onStart(105) }] },
   ];
   const piste = useRef(null);
@@ -191,7 +182,7 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
   const profil = session?.profil;
   const [niv, setNiv] = useState(null);
   return (
-    <div className="am am-a">
+    <div className={`am am-a${profil ? ' am-connecte' : ''}`}>
       <header className="am-titre"><h1>Paillasse virtuelle</h1><p>Simulations et exercices, devoirs, questions en direct et outils de mesure, de la Seconde au post-bac.</p></header>
       <section className="am-porte am-porte-code" aria-label="Élève : rejoindre une séance" style={{ gridArea: 'code' }}>
         <span className="am-etiquette">Élève</span>
@@ -215,7 +206,6 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
           })}
         </div>
         {niv ? <Chapitres niveau={niv} onStart={onStart} /> : <p className="am-aide">Touchez votre niveau pour voir ses chapitres, puis un chapitre pour ouvrir sa première simulation.</p>}
-        <Essais onStart={onStart} />
       </section>
       <section className="am-porte am-porte-compte" aria-label="J’ai un compte" style={{ gridArea: 'compte' }}>
         <h2>J’ai un compte</h2>
