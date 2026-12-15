@@ -243,12 +243,14 @@ function ApercuQuestion({ q }) {
 
 // ── Séances préparées à l'avance (brouillons) ──
 function Brouillons({ liste, onOuvrir, onLancer, onSupprimer, occupe }) {
-  if (!liste?.length) return null;
+  // une séance préparée sans aucune question n'a rien à montrer : on ne l'affiche pas
+  const utiles = (liste || []).filter(b => (b.direct_questions?.[0]?.count ?? 0) > 0);
+  if (!utiles.length) return null;
   return (
-    <div data-brouillons style={{ ...styleBoite, display: 'grid', gap: 8, maxWidth: 640, marginTop: 12 }}>
-      <b style={{ fontSize: 16 }}>Séances préparées</b>
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
-        {liste.map(b => {
+    <details data-brouillons style={{ ...styleBoite, maxWidth: 640, marginTop: 12 }}>
+      <summary style={{ cursor: 'pointer', fontSize: 16, fontWeight: 700 }}>Séances préparées ({utiles.length})</summary>
+      <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'grid', gap: 8 }}>
+        {utiles.map(b => {
           const n = b.direct_questions?.[0]?.count ?? 0;
           return (
             <li key={b.id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', borderTop: `1px solid ${KIT.bord}`, paddingTop: 8 }}>
@@ -259,7 +261,7 @@ function Brouillons({ liste, onOuvrir, onLancer, onSupprimer, occupe }) {
             </li>);
         })}
       </ul>
-    </div>);
+    </details>);
 }
 
 // ── Formulaire d'ajout d'une question ──

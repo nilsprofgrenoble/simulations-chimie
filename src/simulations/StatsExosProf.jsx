@@ -201,8 +201,12 @@ export function StatsExosProf({ eleves, parEleve, exos, chapitresEnCours = [], n
       </>) : (<>
       <Legende />
       {actifs.length === 0 && <div className="se-carte se-petit">Aucun exercice n’a encore été travaillé par cette classe. Les résultats apparaîtront ici dès que les élèves s’entraîneront.</div>}
-      <div className="se-liste">
-        {actifs.map(x => (
+      {(() => {
+        // chapitre en cours et niveau de la classe d'abord ; les autres niveaux sont repliés
+        const nivClasse = new Set(actifs.filter(x => x.enCours).map(x => x.c.niveau));
+        const premiers = nivClasse.size ? actifs.filter(x => nivClasse.has(x.c.niveau)) : actifs;
+        const autres = nivClasse.size ? actifs.filter(x => !nivClasse.has(x.c.niveau)) : [];
+        const carte = x => (
           <button key={x.c.id} type="button" className={`se-carte${x.enCours ? ' cours' : ''}`} onClick={() => setChap(x.c.id)} data-chapitre={x.c.id}>
             <div className="se-titre"><span><AvecPicto texte={x.c.label} /></span>
               <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{x.enCours && <span className="se-pastille cours">Chapitre en cours</span>}{x.aReprendre && <span className="se-pastille rep">À reprendre</span>}</span></div>
@@ -210,8 +214,12 @@ export function StatsExosProf({ eleves, parEleve, exos, chapitresEnCours = [], n
             <div className="se-petit">{x.travaillesL.length
               ? <>{pluriel(x.travaillesL.length, 'exercice travaillé', 'exercices travaillés')} sur {x.lignes.length} · {pluriel(x.nbActifs, 'élève actif', 'élèves actifs')} sur {N} · <b>{Math.round(100 * x.tot.ok / ((x.tot.ok + x.tot.essai + x.tot.corr + x.tot.rien) || 1))} %</b> réussi</>
               : 'Pas encore travaillé par la classe'}</div>
-          </button>))}
-      </div>
+          </button>);
+        return (<>
+          <div className="se-liste">{premiers.map(carte)}</div>
+          {autres.length > 0 && <details className="se-plus" data-autres-niveaux><summary>Autres niveaux ({autres.length})</summary><div className="se-liste">{autres.map(carte)}</div></details>}
+        </>);
+      })()}
       </>)}
       {sans > 0 && <p className="se-bas">{pluriel(sans, 'autre chapitre', 'autres chapitres')} du catalogue sans activité de la classe.</p>}
       <p className="se-bas"><Pic n="info" /> Les résultats viennent du navigateur des élèves : c’est une aide à la décision, pas une mesure exacte. « % réussi » = part des élèves qui ont réussi, sur l’ensemble des exercices travaillés du chapitre (pas abordé compris).</p>

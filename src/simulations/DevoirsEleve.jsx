@@ -52,7 +52,7 @@ function CarteDevoir({ d, a, par, naviguer, maintenant, lignes }) {
           <div key={cle} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, opacity: fait ? 0.7 : 1 }}>
             <span aria-label={fait ? 'fait' : 'à faire'} style={{ fontSize: 17 }}><Pic n={fait ? 'ok' : 'empty'}/></span>
             <span style={{ flex: 1, textDecoration: fait ? 'line-through' : 'none', color: '#1e293b' }}>
-              {it ? <><b style={{ color: '#64748b' }}>{it.comp === 'DÉFI' ? 'Défi' : it.comp === 'SIM' ? 'Simulation' : it.comp} ·</b> {it.titre}</> : <i>Exercice introuvable (retiré du site ?)</i>}
+              {it ? <><b style={{ color: '#64748b' }}>{it.comp === 'DÉFI' ? 'Défi' : it.comp === 'SIM' ? 'Simulation' : motComp(it.comp)} ·</b> {it.titre}</> : <i>Exercice introuvable (retiré du site ?)</i>}
               {it && estCleSim(cle) && !fait && <span data-etat-sim style={{ display: 'block', fontSize: 12.5, color: '#64748b', textDecoration: 'none' }}>{etatSim(lignes, cle, d.cree_le)}</span>}</span>
             {it && !fait && <button className="dv-btn" onClick={() => { retenirNiveauImpose(it, cle); return it.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it.sim); }}>Y aller <Pic n="play"/></button>}
           </div>); })}
@@ -77,7 +77,7 @@ function CarteDevoirPasAPas({ d, a, par, naviguer, maintenant, lignes }) {
   const libelle = e => (e.type === 'guide' ? <><b>Parcours guidé</b> · {nomSim(e)}<span data-etat-sim style={{ display: 'block', fontSize: 12.5, color: '#64748b' }}>
         {e.parcoursFaits > 0 && e.parcoursTotal > 1 ? `${e.parcoursFaits} parcours terminé${e.parcoursFaits > 1 ? 's' : ''} sur ${e.parcoursTotal}` : 'Suis les étapes'} : va jusqu’au bilan de chaque parcours</span></>
     : e.type === 'defi' ? <><b>Défi</b> · {e.unique ? titreDe(e.cle) || e.cle : nomSim(e)}<span style={{ display: 'block', fontSize: 12.5, color: '#64748b' }}>Ouvre l’onglet « Défi » de la simulation et réussis-en un.</span></>
-      : <>{par.get(cleBase(e.cle)) ? <><b style={{ color: '#64748b' }}>{par.get(cleBase(e.cle)).comp} ·</b> {par.get(cleBase(e.cle)).titre}</> : <i>Exercice introuvable (retiré du site ?)</i>}</>);
+      : <>{par.get(cleBase(e.cle)) ? <><b style={{ color: '#64748b' }}>{motComp(par.get(cleBase(e.cle)).comp)} ·</b> {par.get(cleBase(e.cle)).titre}</> : <i>Exercice introuvable (retiré du site ?)</i>}</>);
   return (
     <div className="dv-carte" data-pas-a-pas style={{ borderLeft: `5px solid ${a.termine ? '#16a34a' : ton.bord}` }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -104,6 +104,10 @@ function CarteDevoirPasAPas({ d, a, par, naviguer, maintenant, lignes }) {
 
 // devoirsApercu : liste fictive (aperçu élève du professeur) : rien n'est lu sur le serveur.
 // Les devoirs de l'élève (null pendant le chargement) ; devoirsApercu : liste fictive, rien n'est lu sur le serveur
+// mots entiers à la place des codes S'APP / ANA / REA / VAL
+const MOTS_COMP = { "S'APP": 'S’approprier', 'S’APP': 'S’approprier', ANA: 'Analyser', REA: 'Réaliser', VAL: 'Valider' };
+const motComp = c => MOTS_COMP[c] || c;
+
 export function useDevoirs(devoirsApercu) {
   const [devoirs, setDevoirs] = useState(devoirsApercu ?? null), [relire, setRelire] = useState(0);
   useEffect(() => {

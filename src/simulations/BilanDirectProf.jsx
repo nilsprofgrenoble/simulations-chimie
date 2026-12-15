@@ -49,9 +49,10 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) 
   const basculer = async c => { try { await retirerConseil(c.id, !c.retire); setMaj(m => m + 1); } catch { setErr('Modification impossible.'); } };
   const lignes = data?.id === choix ? [...data.b].sort((a, b) => b.nb_justes - a.nb_justes || a.temps_justes_s - b.temps_justes_s || nom(a.user_id).localeCompare(nom(b.user_id), 'fr')) : [];
   return (
-    <div data-bilan-direct style={{ ...styleBoite, display: 'grid', gap: 8, maxWidth: 760, marginTop: 12 }}>
+    <details data-bilan-direct style={{ ...styleBoite, maxWidth: 760, marginTop: 12 }}>
+      <summary style={{ cursor: 'pointer', fontSize: 17, fontWeight: 700 }}>Séances terminées et bilans ({liste.length})</summary>
+      <div style={{ display: 'grid', gap: 8, marginTop: 8 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
-        <b style={{ fontSize: 17 }}>Séances terminées et bilans</b>
         <span style={{ color: '#64748b', fontSize: 13.5 }}>{liste.length} séance{liste.length > 1 ? 's' : ''} · {liste.filter(s => s.conservee).length} conservée{liste.filter(s => s.conservee).length > 1 ? 's' : ''} · 100 séances au maximum par classe (les séances préparées comptent aussi)</span>
       </div>
       <div data-archives role="listbox" aria-label="Séances terminées" style={{ display: 'grid', gap: 4, maxHeight: 300, overflowY: 'auto', border: '1px solid #e2e8f0', borderRadius: 12, padding: 6, background: '#fff' }}>
@@ -112,5 +113,6 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) 
                 </div>))}</td>
             </tr>))}</tbody>
         </table>)}
-    </div>);
+      </div>
+    </details>);
 }
