@@ -153,7 +153,7 @@ export default {
     { id: 'rmn-integration', nom: 'Intégration et nombre de H par signal', capacite: 'Déduire le nombre de protons de chaque signal à partir de la courbe d’intégration.',
       refs: ['77:plausible:rmns-val-integration'] },
     { id: 'rmn-attribuer', nom: 'Multiplicité et attribution des signaux', capacite: 'Attribuer les signaux d’un spectre RMN aux protons d’une molécule donnée (nombre de voisins, règle des n + 1).',
-      refs: ['37:prevoir:rmns-ana-multiplicite', '77:plausible:rmns-val-attribution'] },
+      refs: ['77:plausible:rmns-val-attribution'] },
     { id: 'uv-energie-photon', nom: 'Énergie d’un photon et longueur d’onde', capacite: 'Relier l’énergie d’un photon et la longueur d’onde du rayonnement (E = h c / λ) pour interpréter l’interaction lumière-matière.',
       refs: ['37:prevoir:uvs-ana-energie', '77:plausible:uvs-val-energie', ] },
     { id: 'ir-identifier', nom: 'Identifier ou confirmer une structure avec un spectre IR', capacite: 'Identifier ou confirmer une structure à partir d’un spectre UV-visible ou infrarouge et de données tabulées.',
@@ -245,7 +245,7 @@ export default {
   ],
   'tstl-pcm-mouvements': [
     { id: 'derivees', nom: 'Vitesse et accélération : dériver la position', capacite: 'Déterminer les coordonnées du vecteur vitesse et du vecteur accélération à partir de x(t) et de y(t), par dérivation.',
-      refs: ['36:vac-calcul', '34:vac-sapp-derivee', '37:prevoir:vac-ana-polynome', '77:plausible:vac-val-derivee'] },
+      refs: ['34:vac-sapp-derivee', '37:prevoir:vac-ana-polynome', '77:plausible:vac-val-derivee'] },
     { id: 'chronophoto', nom: 'Vitesse et accélération d’après des positions', capacite: 'Exploiter un tableau de positions pour déterminer des coordonnées approchées de la vitesse et de l’accélération.',
       refs: ['34:vac-sapp-chrono', '37:mouvement:vac-ana-sommet', '77:plausible:vac-val-signe'] },
     { id: 'rectilignes', nom: 'L’accélération des mouvements rectilignes', capacite: 'Caractériser l’accélération d’un mouvement rectiligne, rectiligne uniforme ou uniformément accéléré (sens de a par rapport à v).',
@@ -261,7 +261,7 @@ export default {
     { id: 'chute-visqueuse', nom: 'Chute avec frottement visqueux : vitesse limite et constante de temps', capacite: 'Exploiter les régimes transitoire et permanent d’une chute avec frottement fluide : vitesse limite, constante de temps, effet de la masse et du coefficient de frottement.',
       refs: ['34:fvi-sapp-vlim', '34:fvi-sapp-tau', '37:prevoir:fvi-ana-depart', '37:prevoir:fvi-ana-masse', '37:prevoir:fvi-ana-tau', '77:plausible:fvi-val-vlim', '77:plausible:fvi-val-tau'] },
     { id: 'euler-chute', nom: 'Équation différentielle de la chute et méthode d’Euler', capacite: 'Établir l’équation différentielle d’une chute avec poussée d’Archimède et frottement, en déduire la vitesse limite, et résoudre par la méthode d’Euler en discutant le pas.',
-      refs: ['37:prevoir:eul-ana-euler', '37:prevoir:eul-ana-pas', '77:plausible:eul-val-euler'] },
+      refs: ['37:prevoir:eul-ana-euler', '37:prevoir:eul-ana-pas'] },
   ],
   'tstl-acides-bases': [
     { id: 'ph-fort', nom: 'pH d’un acide fort ou d’une base forte, dilution', capacite: 'Estimer le pH d’une solution d’acide fort ou de base forte et prévoir l’effet d’une dilution.',
