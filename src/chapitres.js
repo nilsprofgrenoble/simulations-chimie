@@ -186,6 +186,8 @@ export function allerChapitre(naviguer, id, depuis) {
 // La fonction de navigation de l'application, confiée ici pour que les boutons communs (onglet « Exercices ») puissent s'en servir
 let naviguerApp = null;
 export const confierNavigation = f => { naviguerApp = f; };
+// Ouvre la page du chapitre (fil d'Ariane d'un exercice : « TSTL › Transport des fluides » ramène à la page du chapitre)
+export const ouvrirChapitre = id => { if (naviguerApp) { allerChapitre(naviguerApp, id); window.scrollTo({ top: 0 }); } };
 export const ouvrirExercicesDeSim = simId => { const c = chapitresDeSim(Number(simId))[0]; if (c && naviguerApp) { allerChapitre(naviguerApp, c.id, Number(simId)); window.scrollTo({ top: 0 }); } };
 // Bouton discret « retour au menu du chapitre » des simulations : la page du chapitre (?chap=…&sim=82) du premier chapitre qui contient la simulation
 export const chapitreDeRetour = simId => chapitresDeSim(Number(simId))[0] || null;

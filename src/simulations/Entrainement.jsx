@@ -6,7 +6,7 @@ import { SITUATIONS } from "./AtelierSituationsBanque";
 import { SCENARIOS } from "./AtelierGraphiqueBanque";
 import { FAMILLES as FAM_REA } from "./AtelierRealiserBanque";
 import Indices from "../Indices";
-import CodeExo from "../CodeExo";
+import { PuceCode } from "../CodeExo";
 import { typeDe, etapeDe, rangParcours, ETAPES } from "./realiserParcours";
 import { FAMILLES as FAM_ANA } from "./AtelierAnalyserBanque";
 import { FAMILLES as FAM_VAL } from "./AtelierValiderBanque";
@@ -158,7 +158,7 @@ function LigneExo({ e, prog, etoiles, ouvrir, montrerTheme }) {
   return (
     <button type="button" className="en-exo" data-cle={e.cle} data-fait={fait || undefined} onClick={() => ouvrir(e)}>
       <span className="en-exo-corps">
-        <span className="en-exo-tete"><span className="en-pastille" style={{ background: c.couleur }}>{e.comp}</span>{montrerTheme && <span className="en-exo-theme">{e.domaine}</span>}</span>
+        <span className="en-exo-tete"><span className="en-pastille" style={{ background: c.couleur }}>{e.comp}</span><PuceCode cle={e.cle} />{montrerTheme && <span className="en-exo-theme">{e.domaine}</span>}</span>
         <span className="en-exo-titre">{e.titre}{estAuDela(e.cle) && <span data-au-dela style={{ marginLeft: 8, padding: '0 6px', borderRadius: 6, background: '#fef3c7', border: '1px solid #f59e0b', color: '#92400e', fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap' }}><Pic n="rocket"/> Au-delà du programme</span>}</span>
       </span>
       <span className="en-exo-etat">{etoiles[e.cle] ? <Etoiles n={etoiles[e.cle]} /> : fait ? <PastilleFaite taille={24} /> : <Pic n="empty" t={24} style={{ margin: 0 }} />}</span>
@@ -191,7 +191,7 @@ function ParcoursReaChapitre({ exos, prog, etoiles, ouvrir }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {its.map(x => <div key={x.e.cle}>
                 {premier === x && <div data-commence-ici style={{ fontSize: 12, fontWeight: 800, color: '#357f54', textTransform: 'uppercase', letterSpacing: 0.4, margin: '2px 0' }}>Commence ici</div>}
-                <LigneExo e={{ ...x.e, titre: <><Indices t={x.phrase || x.e.titre} /><CodeExo cle={x.e.cle} /></> }} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />
+                <LigneExo e={{ ...x.e, titre: <Indices t={x.phrase || x.e.titre} /> }} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />
               </div>)}
             </div>
           </div>);
