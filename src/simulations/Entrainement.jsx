@@ -11,21 +11,19 @@ import { typeDe, etapeDe, rangParcours, ETAPES } from "./realiserParcours";
 import { FAMILLES as FAM_ANA } from "./AtelierAnalyserBanque";
 import { FAMILLES as FAM_VAL } from "./AtelierValiderBanque";
 import { useSession, estEleve, estProf, toutLire, rest } from "../serveur";
-import { exosDuChapitre, exosAuDela, exosCalcul, exosReaDuChapitre, prochainExercice, avancementChapitre } from "../chapitre";
+import { exosDuChapitre, exosAuDela, exosCalcul, exosReaDuChapitre, exosPageChapitre, prochainExercice, avancementChapitre } from "../chapitre";
 import { estAuDela } from "../auDela";
 import { repartir } from "../sousThemes";
 import { NIVEAUX_CHAPITRES, CHAPITRES, chapitresDuNiveau, chapitreDe, chapitresDe, domainesDe, allerChapitre } from "../chapitres";
 import { nomsSim } from "../suivi";
 import { BANQUE_DIRECT } from "./directBanque";
 import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCommun";
-import { exosDeSim, EXOS_DE_SIM } from "../exosDeSim";
+import { exosDeSim } from "../exosDeSim";
 import { Pic } from "../Pictos";
 const VignettesMontages = lazy(() => import("./VignettesMontages"));
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
 import { jeuOuvert } from "./jeuxVisibles";
 import { JEUX_CATALOGUE } from "./jeuxCatalogue";
-import { ListeIllustree, LigneIllustree, VignetteAvancement } from "../ParcoursCompetence";
-import { IllustrationType } from "../IllustrationsTypes";
 import { apercuSim } from "../apercusSims";
 
 const ROSE = '#0b4f94';   // bleu Blocs (ancien rose)
@@ -147,6 +145,20 @@ const CSS_EN = `
   .en-chip[aria-pressed="true"] { background:var(--bleu); border-color:var(--bleu); color:#fff; }
   .en-tous { margin-top:10px; padding:2px 14px 12px; border:1px solid var(--bord); border-radius:18px; background:#fff; }
   .en-tous > summary { min-height:48px; display:flex; align-items:center; cursor:pointer; font-weight:800; color:var(--txt); }
+  .en-themes { display:flex; flex-direction:column; gap:8px; max-width:760px; margin:0 0 8px; }
+  .en-theme { border:1px solid var(--bord); border-left:5px solid #9db8d6; border-radius:12px; background:#fff; scroll-margin-top:84px; }
+  .en-theme[data-ouvert] { border-left-color:var(--bleu); }
+  .en-theme-tete { display:flex; align-items:center; gap:10px; width:100%; min-height:64px; padding:12px 14px; text-align:left; border:none; border-radius:12px; background:transparent; color:var(--txt); font:inherit; cursor:pointer; }
+  .en-theme-tete:hover { background:#f6f9fd; }
+  .en-theme-tete:focus-visible { outline:3px solid var(--bleu); outline-offset:2px; }
+  .en-theme-corps { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+  .en-theme-nom { font:800 16px/1.3 Outfit,Inter,sans-serif; color:var(--bleu); }
+  .en-theme-cap { font-size:13px; line-height:1.4; color:var(--txt2); }
+  .en-theme-pied { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:12.5px; color:var(--txt2); }
+  .en-theme-fleche { flex:none; color:var(--txt2); font-size:24px; line-height:1; transition:transform .2s; }
+  .en-theme[data-ouvert] .en-theme-fleche { transform:rotate(90deg); }
+  .en-theme-liste { display:flex; flex-direction:column; gap:4px; padding:0 10px 10px; }
+  @media (max-width:600px) { .en-theme-liste { padding:0 6px 8px; } }
   .en-pied { margin:18px 0 0; font-size:12px; line-height:1.5; color:var(--txt2); }
   .en-pied button { background:none; border:none; padding:6px 0; color:var(--txt2); text-decoration:underline; cursor:pointer; font-size:12px; }
 `;
@@ -158,7 +170,7 @@ function LigneExo({ e, prog, etoiles, ouvrir, montrerTheme }) {
   return (
     <button type="button" className="en-exo" data-cle={e.cle} data-fait={fait || undefined} onClick={() => ouvrir(e)}>
       <span className="en-exo-corps">
-        <span className="en-exo-tete"><span className="en-pastille" style={{ background: c.couleur }}>{e.comp}</span><PuceCode cle={e.cle} />{montrerTheme && <span className="en-exo-theme">{e.domaine}</span>}</span>
+        <span className="en-exo-tete"><span className="en-pastille" style={{ background: c.couleur }}>{e.comp}</span><PuceCode cle={`${e.atelier}:${e.ex}`} />{montrerTheme && <span className="en-exo-theme">{e.domaine}</span>}</span>
         <span className="en-exo-titre">{e.titre}{estAuDela(e.cle) && <span data-au-dela style={{ marginLeft: 8, padding: '0 6px', borderRadius: 6, background: '#fef3c7', border: '1px solid #f59e0b', color: '#92400e', fontSize: 11.5, fontWeight: 700, whiteSpace: 'nowrap' }}><Pic n="rocket"/> Au-delà du programme</span>}</span>
       </span>
       <span className="en-exo-etat">{etoiles[e.cle] ? <Etoiles n={etoiles[e.cle]} /> : fait ? <PastilleFaite taille={24} /> : <Pic n="empty" t={24} style={{ margin: 0 }} />}</span>
@@ -208,7 +220,7 @@ function CarteChapitre({ c, ouvert, enCours, av, onClick }) {
   const pct = av.max ? (100 * av.etoiles) / av.max : 0;
   const titre = (c.label || '').replace(/^[^\p{L}\p{N}]+/u, '');   // sans l'émoji de tête : certains appareils l'affichent en case vide
   return (
-    <button type="button" className="en-chap" data-chapitre-id={c.id} data-ouvert={ouvert || undefined} data-en-cours={enCours || undefined} aria-expanded={ouvert} onClick={onClick}>
+    <button type="button" className="en-chap" data-chapitre-id={c.id} data-ouvert={ouvert || undefined} data-en-cours={enCours || undefined} onClick={onClick}>
       <span className="en-chap-corps">
         {enCours && <span className="en-chap-badge">Chapitre en cours</span>}
         <span className="en-chap-titre">{titre}</span>
@@ -256,95 +268,76 @@ function useProgressionEleve() {
   return { sess, eleve, prog, setProg, etoilesSrv, etoilesDe, nbFaits, chapsEnCours, idsEnCours: chapsEnCours.map(c => c.id) };
 }
 
-// Contenu d'un chapitre : ses simulations, l'exercice conseillé et ses exercices rangés par compétence
-// Exercices en lien avec UNE simulation (arrivée par l'onglet « Exercices » d'une simulation) : l'exercice à faire d'abord, puis la liste courte
-function ExosDeSimulation({ simId, exos, ctx, naviguer }) {
-  const { prog, etoilesSrv, etoilesDe, nbFaits } = ctx;
-  const liste = useMemo(() => exosDeSim(exos, simId), [exos, simId]);
-  const ouvrir = e => naviguer(e.atelier, e.ex);
-  const conseil = liste.length ? prochainExercice(liste, etoilesDe) : null;
-  const nom = nomsSim[simId] || `la simulation ${simId}`;
-  return (
-    <section data-exos-simulation={simId} style={{ margin: '14px 0 10px', padding: '18px 18px', border: `2px solid ${ROSE}`, borderRadius: 26, background: 'white' }}>
-      <button onClick={() => naviguer(simId)} style={{ ...stylePetitBouton, marginBottom: 10 }}>← Retour à la simulation</button>
-      <h3 style={{ margin: '0 0 4px', color: ROSE, fontFamily: TITRE_B, fontSize: 20 }}>Pour continuer après « {nom} »</h3>
-      {liste.length === 0
-        ? <p style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5, margin: '6px 0 0' }}>Il n’y a pas encore d’exercice rattaché précisément à cette simulation. Tu peux travailler sur le thème du chapitre, plus bas.</p>
-        : <>
-          <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 10 }}>{liste.length} exercice{liste.length > 1 ? 's' : ''} directement liés à cette simulation · {nbFaits(liste)} réussi{nbFaits(liste) > 1 ? 's' : ''}</div>
-          {conseil && <div data-conseil className="en-conseil" style={{ padding: '14px 16px', display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
-            <div style={{ flex: 1, minWidth: 200 }}>
-              <div style={{ fontSize: 12.5, fontWeight: 800, color: '#92400e', letterSpacing: 0.5 }}><Pic n="arrow"/>{conseil.raison === 'nouveau' ? 'COMMENCE PAR' : 'POUR VISER LES 3 ÉTOILES'}</div>
-              <div style={{ fontWeight: 800, color: KIT.txt, fontSize: 16, fontFamily: TITRE_B }}>{conseil.exo.comp} · {conseil.exo.titre.replace(/^[^—]*— /, '')}</div>
-            </div>
-            <button onClick={() => ouvrir(conseil.exo)} style={{ background: ORANGE_B, color: '#1b2b3a', border: 'none', borderRadius: 999, padding: '10px 20px', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>Y aller <Pic n="play"/></button>
-          </div>}
-          <div data-liste-exos-sim style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            {["S'APP", 'ANA', 'VAL'].flatMap(code => liste.filter(e => e.comp === code)).map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}
-          </div>
-        </>}
-    </section>);
+// ── Page d'un chapitre : LE chemin principal (Je m'entraîne, menu Simulations, onglet Exercices d'une simulation, fil d'Ariane d'un exercice y mènent tous) ──
+// Ordre : simulations → filtre par compétence → thèmes (dépliés sur place, exercices directement, badge et code sur chaque ligne) → les 3 étapes REA du chapitre
+// → au-delà du programme → « Pour t'aider à calculer » (replié, calculs valables pour tous les chapitres).
+const ORDRE_BADGES = ["S'APP", 'ANA', 'REA', 'VAL'];
+const trierParComp = L => [...L].sort((a, b) => ORDRE_BADGES.indexOf(a.comp) - ORDRE_BADGES.indexOf(b.comp));
+
+// Indication laissée par le fil d'Ariane d'un exercice (voir ParcoursCompetence.jsx) : le thème ou les calculs REA à montrer en arrivant sur la page du chapitre
+function lireFocusChapitre(chapId) {
+  try {
+    const f = JSON.parse(window.sessionStorage.getItem('chapitre-focus') || 'null');
+    window.sessionStorage.removeItem('chapitre-focus');
+    return f && f.chap === chapId ? f : null;
+  } catch { return null; }
 }
 
-// Un sous-thème du chapitre : une ligne de la liste illustrée (même présentation que l'écran « S'APP : s'approprier un énoncé ») ; elle ouvre le choix de la compétence à travailler
-function CarteSousTheme({ st, exos, etoilesDe, onChoisir }) {
-  const av = avancementChapitre(exos, etoilesDe), fini = av.reussis === av.total;
-  const comps = ["S'APP", 'ANA', 'VAL'].filter(code => exos.some(e => e.comp === code));
+// Un thème du chapitre : un bouton qui déplie ses exercices sur place (plus de page intermédiaire « Quelle compétence ? »)
+function BlocTheme({ id, titre, capacite, exos, tous, ouvert, basculer, prog, etoiles, etoilesDe, ouvrir, lieSim }) {
+  const av = avancementChapitre(tous, etoilesDe), fini = av.total > 0 && av.reussis === av.total;
+  const comps = ORDRE_BADGES.filter(code => exos.some(e => e.comp === code));
   return (
-    <LigneIllustree data-st={st.id} fait={fini} titre={st.nom} couleur={ROSE} texte={st.capacite} onClick={onChoisir}
-      pied={<>
-        {comps.map(code => <span key={code} className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === code).couleur }}>{code}</span>)}
-        <span>{exos.length} exercice{exos.length > 1 ? 's' : ''} · {av.reussis} réussi{av.reussis > 1 ? 's' : ''}</span>
-      </>}
-      vignette={<VignetteAvancement faits={av.reussis} total={av.total} couleur={ROSE} />} />);
-}
-
-// Illustration de chaque compétence (celles de l'écran des types d'exercices)
-const ILLUSTRATION_COMPETENCE = { "S'APP": 'donnees', ANA: 'probleme', REA: 'calcul', VAL: 'plausible' };
-
-// Un sous-thème choisi : on annonce les compétences qu'on peut y travailler, l'élève en choisit une (rien ne se lance sans son choix)
-function ChoixCompetence({ theme, etoilesDe, nbFaits, ouvrir, retour, listes }) {
-  const { st, exos } = theme;
-  const lignes = ["S'APP", 'ANA', 'VAL'].map(code => ({ cc: COMPETENCES.find(x => x.code === code), L: exos.filter(e => e.comp === code) })).filter(x => x.L.length);
-  const conseille = lignes.find(x => nbFaits(x.L) < x.L.length)?.cc.code;
-  return (
-    <div data-choix-competence={st.id} style={{ margin: '4px 0 12px' }}>
-      <button type="button" className="en-retour" onClick={retour}>‹ Tous les thèmes du chapitre</button>
-      <h4 style={{ margin: '6px 0 2px', fontFamily: TITRE_B, fontSize: 20, color: KIT.txt }}>{st.nom}</h4>
-      <p style={{ margin: '0 0 10px', fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45 }}>{st.capacite}</p>
-      <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}>Quelle compétence veux-tu travailler ?</div>
-      <ListeIllustree>
-        {lignes.map(({ cc, L }) => {
-          const f = nbFaits(L), c = prochainExercice(L, etoilesDe)?.exo || L[0];
-          return (
-            <LigneIllustree key={cc.code} data-comp-choix={cc.code} couleur={cc.couleur} onClick={() => ouvrir(c)}
-              titre={<>{cc.code} · {cc.nom}{conseille === cc.code && <span className="en-reco">conseillé</span>}</>}
-              texte={cc.but}
-              pied={`${L.length} exercice${L.length > 1 ? 's' : ''} · ${f} réussi${f > 1 ? 's' : ''}`}
-              vignette={<IllustrationType id={ILLUSTRATION_COMPETENCE[cc.code]} couleur={cc.couleur} />} />);
-        })}
-      </ListeIllustree>
-      <details style={{ marginTop: 8 }}>
-        <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}>Voir tous les exercices de ce thème ({exos.length})</summary>
-        {listes(exos)}
-      </details>
+    <div data-theme-id={id} className="en-theme" data-ouvert={ouvert || undefined}>
+      <button type="button" className="en-theme-tete" aria-expanded={ouvert} onClick={basculer}>
+        <span className="en-theme-corps">
+          <span className="en-theme-nom">{titre}{fini && <span style={{ marginLeft: 6 }}><PastilleFaite taille={18} /></span>}</span>
+          {capacite && <span className="en-theme-cap">{capacite}</span>}
+          <span className="en-theme-pied">
+            {comps.map(code => <span key={code} className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === code).couleur }}>{code}</span>)}
+            <span>{exos.length} exercice{exos.length > 1 ? 's' : ''} · {av.reussis} réussi{av.reussis > 1 ? 's' : ''}{exos.length !== tous.length ? ` (sur ${tous.length} au total)` : ''}</span>
+            {lieSim && <span className="en-reco">lié à ta simulation</span>}
+          </span>
+        </span>
+        <span aria-hidden="true" className="en-theme-fleche">›</span>
+      </button>
+      {ouvert && <div className="en-theme-liste">{trierParComp(exos).map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />)}</div>}
     </div>);
 }
 
-function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
+function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
   const { prog, etoilesSrv, etoilesDe, nbFaits, idsEnCours } = ctx;
   // Exercice propre à une liste de chapitres (ex. « Isoler une grandeur ») : on ouvre la version de CE chapitre (niveau et chapitre dans l'adresse)
-  const ouvrir = e => {
+  // où = thème de l'exercice (ou « rea ») : retenu pour que le retour à la page (fil d'Ariane, bouton « précédent ») redéplie ce thème
+  const ouvrir = (e, ou) => {
+    try { if (ou) window.sessionStorage.setItem('chapitre-focus', JSON.stringify({ chap: c.id, ...(ou === 'rea' ? { rea: true } : { st: ou }) })); } catch { /* sans mémorisation */ }
     naviguer(e.atelier, e.ex);
     if (e.chapitres) { try { const u = new URL(window.location.href); u.searchParams.set('type', typeDe({ id: e.ex })); u.searchParams.set('niv', c.niveau); u.searchParams.set('ch', c.id); window.history.replaceState(null, '', u.toString()); } catch { /* adresse non modifiable */ } }
   };
-  const exosChap = exosDuChapitre(exos, c), av = avancementChapitre(exosChap, etoilesDe), conseil = exosChap.length ? prochainExercice(exosChap, etoilesDe) : null;
+  const exosChap = exosDuChapitre(exos, c), exosRea = exosReaDuChapitre(exos, c);
+  const exosPage = exosPageChapitre(exos, c), av = avancementChapitre(exosPage, etoilesDe), conseil = exosPage.length ? prochainExercice(exosPage, etoilesDe) : null;
   const enCours = idsEnCours.includes(c.id);
   const validees = useSimsValidees(c.id);
   const admin = !!useSession()?.profil?.admin;
   const { themes, autres } = repartir(exosChap, c.id);
   const auDela = exosAuDela(exos, c);
-  const exosRea = exosReaDuChapitre(exos, c);   // calculs et conversions d'unités propres à ce chapitre
+  // Calculs valables pour tous les chapitres (conversions, chiffres significatifs, calculatrice…) : ceux qui ne sont rattachés à aucun chapitre
+  const aidesCalcul = useMemo(() => { const ici = new Set(exosRea.map(e => e.cle)); return exosCalcul(exos).filter(e => !ici.has(e.cle) && e.domaine === TRANSVERSAL && !e.chapitres); }, [exos, exosRea]);
+  const [aideOuverte, setAideOuverte] = useState(false);
+  // Arrivée par l'onglet « Exercices » d'une simulation : les thèmes qui contiennent ses exercices sont dépliés ; arrivée par le fil d'Ariane d'un exercice : son thème (ou les calculs REA)
+  const liesSim = useMemo(() => (depuis ? new Set(exosDeSim(exos, depuis).map(e => e.cle)) : null), [exos, depuis]);
+  const themesSim = liesSim ? themes.filter(t => t.exos.some(e => liesSim.has(e.cle))).map(t => t.st.id) : [];
+  const [focus] = useState(() => lireFocusChapitre(c.id));
+  const [ouverts, setOuverts] = useState(() => new Set([...themesSim, ...(focus && focus.st ? [focus.st] : [])]));
+  const basculer = id => setOuverts(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const [filtre, setFiltre] = useState('toutes');
+  const parFiltre = L => (filtre === 'toutes' ? L : L.filter(e => e.comp === filtre));
+  useEffect(() => {          // on amène à l'écran le thème déplié (ou les calculs REA) au lieu de laisser l'élève les chercher
+    const cible = focus && focus.rea ? '[data-realiser-chapitre]' : themesSim[0] ? `[data-theme-id="${themesSim[0]}"]` : focus && focus.st ? `[data-theme-id="${focus.st}"]` : null;
+    if (!cible) return undefined;
+    const t = setTimeout(() => document.querySelector(cible)?.scrollIntoView({ block: 'start' }), 120);
+    return () => clearTimeout(t);
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // Carte d'une simulation : petite animation (image fixe si l'appareil réduit les animations), sinon pictogramme
   const boutonSim = id => {
     const ap = apercuSim(id), nom = nomsSim[id] || `Simulation ${id}`;
@@ -356,8 +349,6 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
         <span className="en-simcarte-nom"><span>{nom}</span>{validees.has(String(id)) ? <PastilleFaite taille={18} /> : <span aria-hidden="true" style={{ fontSize: 12 }}><Pic n="play"/></span>}</span>
       </button>);
   };
-  const [stOuvert, setStOuvert] = useState(null);
-  const themeOuvert = themes.find(t => t.st.id === stOuvert) || null;
   const listesCompetences = L0 => ['S\'APP', 'ANA', 'VAL'].map(code => {
     const L = L0.filter(e => e.comp === code);
     const cc = COMPETENCES.find(x => x.code === code);
@@ -367,12 +358,23 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{L.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>
       </div>);
   });
+  const compsPage = ORDRE_BADGES.map(code => ({ code, n: exosPage.filter(e => e.comp === code).length })).filter(x => x.n > 0);
+  const voirRea = (filtre === 'toutes' || filtre === 'REA') && exosRea.length > 0;
+  const nomSim = depuis ? (nomsSim[depuis] || `la simulation ${depuis}`) : '';
+  const themeSimNoms = themes.filter(t => themesSim.includes(t.st.id)).map(t => `« ${t.st.nom} »`);
   return (
     <section data-chapitre style={{ margin: '14px 0 18px', padding: '18px 18px', border: `1px solid ${BORD_B}`, borderRadius: 26, background: 'white' }}>
       {!sansTitre && <h3 style={{ margin: '0 0 4px', color: ROSE, fontFamily: TITRE_B }}><Pic n="book"/>{c.label}</h3>}
-      <div style={{ fontSize: 13, color: KIT.txt2, marginBottom: 8 }}>
-        {enCours ? 'Chapitre choisi par ton professeur. ' : ''}{exosChap.length > 0 ? `${av.reussis} exercice${av.reussis > 1 ? 's' : ''} réussi${av.reussis > 1 ? 's' : ''} sur ${av.total} · ${av.etoiles} ★ sur ${av.max}` : 'Pas encore d’exercice de remédiation sur ce chapitre : commence par les simulations.'}
+      <div data-compte-chapitre={exosPage.length} style={{ fontSize: 13, color: KIT.txt2, marginBottom: 8 }}>
+        {enCours ? 'Chapitre choisi par ton professeur. ' : ''}{exosPage.length > 0 ? `${exosPage.length} exercice${exosPage.length > 1 ? 's' : ''} · ${av.reussis} réussi${av.reussis > 1 ? 's' : ''} · ${av.etoiles} ★ sur ${av.max}` : 'Pas encore d’exercice de remédiation sur ce chapitre : commence par les simulations.'}
       </div>
+      {depuis && (
+        <div data-venu-de-sim={depuis} className="en-conseil" style={{ padding: '12px 14px', margin: '0 0 12px', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ flex: '1 1 240px', fontSize: 14, color: KIT.txt, lineHeight: 1.45 }}>
+            Tu viens de « {nomSim} ». {themeSimNoms.length ? <>Ses exercices sont dans {themeSimNoms.length > 1 ? 'les thèmes' : 'le thème'} {themeSimNoms.join(', ')}, déplié{themeSimNoms.length > 1 ? 's' : ''} plus bas.</> : <>Voici tous les exercices du chapitre.</>}
+          </span>
+          <button type="button" onClick={() => naviguer(depuis)} style={{ ...stylePetitBouton(false), whiteSpace: 'nowrap' }}>← Retour à la simulation</button>
+        </div>)}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
@@ -399,37 +401,42 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre }) {
           </div>
           <button onClick={() => naviguer(id)} style={{ background: ORANGE_B, color: '#1b2b3a', border: 'none', borderRadius: 999, padding: '10px 20px', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>Jouer <Pic n="play"/></button>
         </div>); })}
-      {exosChap.length > 0 && <div style={{ height: 10, borderRadius: 5, background: '#e6edf5', marginBottom: 14 }} role="progressbar" aria-valuemin={0} aria-valuemax={av.max} aria-valuenow={av.etoiles} aria-label="Étoiles gagnées dans le chapitre">
+      {exosPage.length > 0 && <div style={{ height: 10, borderRadius: 5, background: '#e6edf5', marginBottom: 14 }} role="progressbar" aria-valuemin={0} aria-valuemax={av.max} aria-valuenow={av.etoiles} aria-label="Étoiles gagnées dans le chapitre">
         <div style={{ height: 10, borderRadius: 5, background: TEAL_B, width: `${av.max ? (100 * av.etoiles) / av.max : 0}%` }} />
       </div>}
-      {exosChap.length > 0 && !themeOuvert && !conseil && (
+      {exosPage.length > 0 && !conseil && (
         <div style={{ ...styleBoite, background: '#ecfaf7', border: `1px solid ${TEAL_B}`, borderRadius: 22, marginBottom: 12 }}><Pic n="party"/><b>Tout le chapitre est réussi avec 3 étoiles !</b> Passe à un autre chapitre, ou refais un exercice pour t’entraîner.</div>
       )}
-      {themeOuvert && <ChoixCompetence theme={themeOuvert} etoilesDe={etoilesDe} nbFaits={nbFaits} ouvrir={ouvrir} retour={() => setStOuvert(null)} listes={listesCompetences} />}
-      {!themeOuvert && themes.length > 0 && (
-        <div data-sous-themes style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}>Choisis un thème du chapitre</div>
-          <ListeIllustree>{themes.map(t => <CarteSousTheme key={t.st.id} st={t.st} exos={t.exos} etoilesDe={etoilesDe} onChoisir={() => setStOuvert(t.st.id)} />)}</ListeIllustree>
-        </div>)}
-      {themeOuvert ? null : themes.length > 0
-        ? <details data-tous-exercices style={{ marginBottom: 6 }}>
-            <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}>{autres.length ? `▸ Autres exercices (${autres.length})` : `▸ Voir la liste complète des exercices (${exosChap.length})`}</summary>
-            {autres.length ? listesCompetences(autres) : listesCompetences(exosChap)}
-          </details>
-        : listesCompetences(exosChap)}
-      {exosRea.length > 0 && <section data-realiser-chapitre style={{ margin: '14px 0 6px' }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 4px', fontFamily: TITRE_B }}>Réaliser : les calculs de ce chapitre</div>
-        <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 8px' }}>Pour t’entraîner sur les conversions d’unités et les calculs de ce chapitre ({nbFaits(exosRea)} / {exosRea.length} réussis).</div>
-        <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />
+      {exosPage.length > 0 && <>
+        <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '4px 0 6px', fontFamily: TITRE_B }}>Les exercices du chapitre</div>
+        {compsPage.length > 1 && <div className="en-chips" role="group" aria-label="Montrer une seule compétence" data-filtre-competence>
+          <button type="button" className="en-chip" aria-pressed={filtre === 'toutes'} onClick={() => setFiltre('toutes')}>Toutes · {exosPage.length}</button>
+          {compsPage.map(x => <button key={x.code} type="button" className="en-chip" data-filtre={x.code} aria-pressed={filtre === x.code} onClick={() => setFiltre(x.code)}>{x.code} · {x.n}</button>)}
+        </div>}
+      </>}
+      {themes.length > 0 ? (
+        <div data-sous-themes className="en-themes">
+          {themes.map(t => { const L = parFiltre(t.exos); return L.length > 0 && (
+            <BlocTheme key={t.st.id} id={t.st.id} titre={t.st.nom} capacite={t.st.capacite} exos={L} tous={t.exos} ouvert={ouverts.has(t.st.id)} basculer={() => basculer(t.st.id)}
+              prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, t.st.id)} lieSim={themesSim.includes(t.st.id)} />); })}
+          {parFiltre(autres).length > 0 &&
+            <BlocTheme id="autres" titre="Autres exercices du chapitre" exos={parFiltre(autres)} tous={autres} ouvert={ouverts.has('autres')} basculer={() => basculer('autres')}
+              prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, 'autres')} />}
+        </div>)
+        : <div data-liste-chapitre>{listesCompetences(parFiltre(exosChap))}</div>}
+      {voirRea && <section data-realiser-chapitre style={{ margin: '14px 0 6px', scrollMarginTop: 84 }}>
+        <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 4px', fontFamily: TITRE_B }}><span className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === 'REA').couleur, marginRight: 6 }}>REA</span>Réaliser : les calculs de ce chapitre, en 3 étapes</div>
+        <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 8px' }}>Isoler la grandeur, convertir les unités, puis calculer ({nbFaits(exosRea)} / {exosRea.length} réussis).</div>
+        <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
       </section>}
-      {auDela.length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
-        <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="rocket"/> Pour aller plus loin : au-delà du programme ({auDela.length})</summary>
+      {parFiltre(auDela).length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
+        <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="rocket"/> Pour aller plus loin : au-delà du programme ({parFiltre(auDela).length})</summary>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>Ces exercices dépassent le programme de ton niveau. Ils ne comptent pas dans l’avancement du chapitre : ils sont là si tu veux aller plus loin.</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{auDela.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{parFiltre(auDela).map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>
       </details>}
-      {exosChap.length > 0 && <details style={{ marginTop: 6 }}>
-        <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt }}><Pic n="abacus"/>Pour t’aider à calculer (REA, valable pour tous les chapitres) <span style={{ fontWeight: 600, color: KIT.txt2 }}>({nbFaits(exosCalcul(exos))} / {exosCalcul(exos).length} réussis)</span></summary>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>{exosCalcul(exos).map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>
+      {exosPage.length > 0 && aidesCalcul.length > 0 && (filtre === 'toutes' || filtre === 'REA') && <details data-aide-calcul style={{ marginTop: 6 }} onToggle={ev => setAideOuverte(ev.currentTarget.open)}>
+        <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="abacus"/>Pour t’aider à calculer : conversions, chiffres significatifs, calculatrice <span style={{ fontWeight: 600, color: KIT.txt2, marginLeft: 4 }}>({aidesCalcul.length}, valables pour tous les chapitres)</span></summary>
+        {aideOuverte && <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>{aidesCalcul.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} />)}</div>}
       </details>}
     </section>);
 }
@@ -445,10 +452,10 @@ export function SimulationChapitre({ naviguer }) {
   const niveau = c && NIVEAUX_CHAPITRES.find(n => n.key === c.niveau);
   const autres = c ? chapitresDuNiveau(c.niveau).filter(x => x.id !== c.id) : [];
   const aller = id => allerChapitre(naviguer, id);
-  const depuis = (() => { try { const v = parseInt(new URLSearchParams(window.location.search).get('depuis')); return c && c.sims.includes(v) && v in EXOS_DE_SIM ? v : null; } catch { return null; } })();
+  const depuis = (() => { try { const v = parseInt(new URLSearchParams(window.location.search).get('depuis')); return c && c.sims.includes(v) ? v : null; } catch { return null; } })();
   const cartes = l => (
     <div data-chapitres className="en-grille">
-      {l.map(x => <CarteChapitre key={x.id} c={x} ouvert={false} enCours={ctx.idsEnCours.includes(x.id)} av={avancementChapitre(exosDuChapitre(exos, x), ctx.etoilesDe)} onClick={() => aller(x.id)} />)}
+      {l.map(x => <CarteChapitre key={x.id} c={x} ouvert={false} enCours={ctx.idsEnCours.includes(x.id)} av={avancementChapitre(exosPageChapitre(exos, x), ctx.etoilesDe)} onClick={() => aller(x.id)} />)}
     </div>);
   return (
     <div className="en" style={{ ...cardStyle, maxWidth: 1000, margin: '0 auto' }} data-page-chapitre={c?.id || 'index'}>
@@ -464,13 +471,7 @@ export function SimulationChapitre({ naviguer }) {
               <span style={{ flex: '1 1 260px', fontSize: 14, color: KIT.txt }}><b>Questions en direct</b> : {BANQUE_DIRECT[c.id].questions.length} questions courtes prêtes pour ce chapitre, à poser à la classe et à projeter.</span>
               <button type="button" onClick={() => { try { window.sessionStorage.setItem('direct-preset', c.id); } catch { /* sans mémorisation : l'onglet s'ouvre sans la banque dépliée */ } naviguer(40); }} style={{ padding: '8px 16px', borderRadius: 999, border: 'none', background: '#0b4f94', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Ouvrir les questions en direct</button>
             </div>)}
-          {depuis ? <>
-            <ExosDeSimulation simId={depuis} exos={exos} ctx={ctx} naviguer={naviguer} />
-            <details open={exosDeSim(exos, depuis).length === 0} style={{ margin: '8px 0' }}>
-              <summary style={{ cursor: 'pointer', fontSize: 15, fontWeight: 800, color: KIT.txt }}>Tous les exercices du chapitre « {c.label} »</summary>
-              <DetailChapitre c={c} exos={exos} ctx={ctx} naviguer={naviguer} sansTitre />
-            </details>
-          </> : <DetailChapitre c={c} exos={exos} ctx={ctx} naviguer={naviguer} sansTitre />}
+          <DetailChapitre key={`${c.id}:${depuis || ''}`} c={c} exos={exos} ctx={ctx} naviguer={naviguer} sansTitre depuis={depuis} />
           {autres.length > 0 && <>
             <h3 style={{ margin: '10px 0 0', color: KIT.txt }}>Les autres chapitres de {niveau?.label}</h3>
             {cartes(autres)}
@@ -487,13 +488,10 @@ export function SimulationChapitre({ naviguer }) {
 
 export function SimulationEntrainement({ naviguer }) {
   const [niveauChoisi, setNiveauChoisi] = useEtatPersistant('entrainement-niveau-v1', null);
-  const [chapChoisi, setChapChoisi] = useState(undefined);      // undefined : pas de choix de l'élève (on ouvre le chapitre en cours) ; null : tout replié
-  const [comp, setComp] = useState('toutes');
   const [ens, setEns] = useEtatPersistant('entrainement-ens-v1', '');                       // enseignement (TSTL : PCM ou une partie de SPCL) ; vide = tous
   const ctx = useProgressionEleve();
-  const { sess, eleve, prog, setProg, etoilesSrv, etoilesDe, nbFaits, chapsEnCours, idsEnCours } = ctx;
+  const { sess, eleve, setProg, etoilesDe, nbFaits, chapsEnCours, idsEnCours } = ctx;
   const exos = useMemo(() => tousLesExercices(), []);
-  const ouvrir = e => naviguer(e.atelier, e.ex);
   const effacer = () => {
     if (!window.confirm('Effacer la progression mémorisée sur cet appareil ?')) return;
     try { window.localStorage.removeItem('progression-ateliers-v1'); } catch { /* indisponible */ }
@@ -506,41 +504,28 @@ export function SimulationEntrainement({ naviguer }) {
   const enseignements = ENSEIGNEMENTS[niveau] || [];
   const ensValide = enseignements.some(e => e.key === ens) ? ens : '';
   const chapsNiveau = niveau === 'tous' ? CHAPITRES : niveau ? chapitresNiveauEns(niveau, ensValide) : [];
-  const ouvertId = chapChoisi !== undefined ? chapChoisi : (chapsNiveau.find(c => idsEnCours.includes(c.id))?.id ?? null);
-  const exosDe = c => exosDuChapitre(exos, c);
+  // Même liste (et même nombre d'exercices) que la page du chapitre, où mène chaque carte
+  const exosDe = c => exosPageChapitre(exos, c);
 
-  // Exercices du niveau (pour la partie « par compétence ») : thèmes des chapitres du niveau + calcul transversal
+  // Exercices du niveau, pour les compteurs des quatre compétences (lien discret en bas de page)
   const exosN = (() => {
     if (!niveau || niveau === 'tous') return exos;
     const ds = domainesDe(chapitresNiveauEns(niveau, ensValide));
     return exos.filter(e => e.domaine === TRANSVERSAL || ds.includes(e.domaine));
   })();
-  const liste = exosN.filter(e => comp === 'toutes' || e.comp === comp);
-
-  const [mode, setMode] = useEtatPersistant('entrainement-mode-v1', 'chapitre');   // « chapitre » ou « competence »
-  const modeValide = mode === 'competence' ? 'competence' : 'chapitre';
-  useEffect(() => {          // quand on touche un chapitre, on le ramène en haut de l'écran (son détail s'ouvre juste dessous)
-    if (!chapChoisi) return;
-    const t = setTimeout(() => document.querySelector(`[data-chapitre-id="${chapChoisi}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
-    return () => clearTimeout(t);
-  }, [chapChoisi]);
   const nomNiveau = NIVEAUX_CHAPITRES.find(n => n.key === niveau)?.label;
 
-  // Les cartes de chapitres ; le détail du chapitre ouvert s'insère juste sous sa carte (et non tout en bas de la page)
+  // Les cartes de chapitres : chacune ouvre LA page du chapitre (la même que depuis le menu Simulations ou l'onglet Exercices d'une simulation)
   const cartes = l => (
     <div data-chapitres className="en-grille">
-      {l.flatMap(c => {
-        const ouvert = ouvertId === c.id;
-        const carte = <CarteChapitre key={c.id} c={c} ouvert={ouvert} enCours={idsEnCours.includes(c.id)} av={avancementChapitre(exosDe(c), etoilesDe)}
-          onClick={() => setChapChoisi(ouvert ? null : c.id)} />;
-        return ouvert ? [carte, <div key={`${c.id}-detail`} className="en-detail"><DetailChapitre c={c} exos={exos} ctx={ctx} naviguer={naviguer} sansTitre /></div>] : [carte];
-      })}
+      {l.map(c => <CarteChapitre key={c.id} c={c} ouvert={false} enCours={idsEnCours.includes(c.id)} av={avancementChapitre(exosDe(c), etoilesDe)}
+        onClick={() => { allerChapitre(naviguer, c.id); window.scrollTo({ top: 0 }); }} />)}
     </div>);
 
   return (
     <div className="en" style={{ ...cardStyle, maxWidth: 1000, margin: '0 auto' }}>
       <CssEntrainement />
-      <p className="en-sous" style={{ marginTop: 0 }}>Travaille par chapitre ou par compétence : des simulations pour comprendre, des exercices pour t’entraîner.</p>
+      <p className="en-sous" style={{ marginTop: 0 }}>Choisis ton chapitre : des simulations pour comprendre, des exercices pour t’entraîner.</p>
 
       <div data-compte className="en-compte">
         {eleve ? <><Pic n="users"/><span>Connecté·e : <b>{sess.profil.identifiant}</b>. Ta progression te suit d’un appareil à l’autre.</span></>
@@ -560,25 +545,25 @@ export function SimulationEntrainement({ naviguer }) {
 
       <section data-niveaux>
         <h3 className="en-etape">1 · Je suis en…</h3>
-        <select className="en-menu" aria-label="Mon niveau" data-menu-niveau value={niveau || ''} onChange={ev => { if (ev.target.value) { setNiveauChoisi(ev.target.value); setEns(''); setChapChoisi(undefined); } }}>
+        <select className="en-menu" aria-label="Mon niveau" data-menu-niveau value={niveau || ''} onChange={ev => { if (ev.target.value) { setNiveauChoisi(ev.target.value); setEns(''); } }}>
           {!niveau && <option value="">Choisis ton niveau…</option>}
           {NIVEAUX_CHAPITRES.map(n => <option key={n.key} value={n.key}>{n.label}</option>)}
           <option value="tous">Tous les niveaux</option>
         </select>
         <div role="group" aria-label="Mon niveau" className="en-niveaux avec-menu">
-          {NIVEAUX_CHAPITRES.map(n => <button key={n.key} type="button" className="en-niv" data-niveau={n.key} aria-pressed={niveau === n.key} onClick={() => { setNiveauChoisi(n.key); setEns(''); setChapChoisi(undefined); }}>{n.label}</button>)}
-          <button type="button" className="en-niv tous" data-niveau="tous" aria-pressed={niveau === 'tous'} onClick={() => { setNiveauChoisi('tous'); setEns(''); setChapChoisi(undefined); }}>Voir tous les niveaux</button>
+          {NIVEAUX_CHAPITRES.map(n => <button key={n.key} type="button" className="en-niv" data-niveau={n.key} aria-pressed={niveau === n.key} onClick={() => { setNiveauChoisi(n.key); setEns(''); }}>{n.label}</button>)}
+          <button type="button" className="en-niv tous" data-niveau="tous" aria-pressed={niveau === 'tous'} onClick={() => { setNiveauChoisi('tous'); setEns(''); }}>Voir tous les niveaux</button>
         </div>
         {enseignements.length > 0 && (
           <div data-enseignements>
             <h4 className="en-etape" style={{ margin: '14px 0 6px' }}>Mon enseignement</h4>
-            <select className="en-menu" aria-label="Mon enseignement" data-menu-ens value={ensValide} onChange={ev => { setEns(ev.target.value); setChapChoisi(undefined); }}>
+            <select className="en-menu" aria-label="Mon enseignement" data-menu-ens value={ensValide} onChange={ev => { setEns(ev.target.value); }}>
               <option value="">Tous</option>
               {enseignements.map(e => <option key={e.key} value={e.key}>{e.label}</option>)}
             </select>
             <div role="group" aria-label="Mon enseignement" className="en-niveaux avec-menu">
-              <button type="button" className="en-niv" data-ens="tous" aria-pressed={!ensValide} onClick={() => { setEns(''); setChapChoisi(undefined); }}>Tous</button>
-              {enseignements.map(e => <button key={e.key} type="button" className="en-niv" data-ens={e.key} aria-pressed={ensValide === e.key} onClick={() => { setEns(e.key); setChapChoisi(undefined); }}>{e.label}</button>)}
+              <button type="button" className="en-niv" data-ens="tous" aria-pressed={!ensValide} onClick={() => { setEns(''); }}>Tous</button>
+              {enseignements.map(e => <button key={e.key} type="button" className="en-niv" data-ens={e.key} aria-pressed={ensValide === e.key} onClick={() => { setEns(e.key); }}>{e.label}</button>)}
             </div>
           </div>)}
       </section>
@@ -587,50 +572,22 @@ export function SimulationEntrainement({ naviguer }) {
 
       {niveau && (
         <>
-          <h3 className="en-etape">2 · Je choisis comment travailler</h3>
-          <div className="en-modes" role="tablist" aria-label="Façon de travailler">
-            <button type="button" role="tab" className="en-mode" aria-selected={modeValide === 'chapitre'} onClick={() => setMode('chapitre')}><Pic n="book"/>Par chapitre</button>
-            <button type="button" role="tab" className="en-mode" aria-selected={modeValide === 'competence'} onClick={() => setMode('competence')}><Pic n="target"/>Par compétence</button>
-          </div>
-
-          {modeValide === 'chapitre' && (
-            <section data-chapitres-niveau>
-              <p className="en-sous" style={{ fontSize: 14 }}>Touche un chapitre : tu y trouves ses simulations et ses exercices, rangés par compétence.</p>
-              {niveau === 'tous'
-                ? NIVEAUX_CHAPITRES.map(n => <div key={n.key}><h4 className="en-etape" style={{ margin: '16px 0 0' }}>{n.label}</h4>{cartes(chapitresDuNiveau(n.key))}</div>)
-                : cartes(chapsNiveau)}
-            </section>)}
-
-          {modeValide === 'competence' && (
-            <section data-autres>
-              <p className="en-sous" style={{ fontSize: 14 }}>Une compétence à la fois{niveau !== 'tous' ? ` (niveau ${nomNiveau})` : ''}. L’ordre conseillé : S’APP → ANA → REA → VAL.</p>
-              <ListeIllustree data-comps>
-                {COMPETENCES.map(c => {
-                  const mes = exosN.filter(e => e.comp === c.code), nb = nbFaits(mes);
-                  return (
-                    <LigneIllustree key={c.code} data-comp={c.code} couleur={c.couleur} fait={mes.length > 0 && nb === mes.length}
-                      titre={`${c.code} · ${c.nom}`} texte={<>{c.but}{c.types && <><br />{c.types}</>}</>}
-                      pied={c.dispo ? <>
-                        <span>{nb} exercice{nb > 1 ? 's' : ''} réussi{nb > 1 ? 's' : ''} sur {mes.length}</span>
-                        <span className="en-barre" aria-hidden="true" style={{ width: 90 }}><span style={{ width: `${mes.length ? 100 * nb / mes.length : 0}%`, background: c.couleur }} /></span>
-                      </> : <span>Bientôt</span>}
-                      vignette={<IllustrationType id={ILLUSTRATION_COMPETENCE[c.code]} couleur={c.couleur} />}
-                      onClick={() => { if (c.dispo) naviguer(c.ateliers[0].id); }} />);
-                })}
-              </ListeIllustree>
-
-              <details className="en-tous">
-                <summary>Voir tous les exercices{niveau !== 'tous' ? ' de mon niveau' : ''} ({exosN.length})</summary>
-                <div className="en-chips" role="group" aria-label="Filtrer par compétence">
-                  <button type="button" className="en-chip" aria-pressed={comp === 'toutes'} onClick={() => setComp('toutes')}>Toutes</button>
-                  {COMPETENCES.filter(c => c.dispo).map(c => <button key={c.code} type="button" className="en-chip" aria-pressed={comp === c.code} onClick={() => setComp(c.code)}>{c.code}</button>)}
-                </div>
-                <div style={{ fontSize: 12.5, color: KIT.txt2, marginBottom: 8 }}>{liste.length} exercice{liste.length > 1 ? 's' : ''} · {nbFaits(liste)} réussi{nbFaits(liste) > 1 ? 's' : ''}</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {liste.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoilesSrv} ouvrir={ouvrir} montrerTheme />)}
-                </div>
-              </details>
-            </section>)}
+          <h3 className="en-etape">2 · Je choisis mon chapitre</h3>
+          <section data-chapitres-niveau>
+            <p className="en-sous" style={{ fontSize: 14 }}>Touche un chapitre : sa page rassemble ses simulations et tous ses exercices, rangés par thème, avec la compétence et le code de chacun.</p>
+            {niveau === 'tous'
+              ? NIVEAUX_CHAPITRES.map(n => <div key={n.key}><h4 className="en-etape" style={{ margin: '16px 0 0' }}>{n.label}</h4>{cartes(chapitresDuNiveau(n.key))}</div>)
+              : cartes(chapsNiveau)}
+          </section>
+          {/* Les quatre pages par compétence restent accessibles (liens, codes, devoirs) : un lien discret, replié, au lieu d'un onglet */}
+          <details data-par-competence className="en-tous" style={{ marginTop: 16 }}>
+            <summary>Travailler une seule compétence sur tout {niveau !== 'tous' ? `le niveau ${nomNiveau}` : 'le site'}</summary>
+            <p className="en-sous" style={{ fontSize: 13.5, margin: '0 0 8px' }}>Sur la page d’un chapitre, les boutons S’APP, ANA, REA et VAL font la même chose pour ce seul chapitre.</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {COMPETENCES.map(cc => { const mes = exosN.filter(e => e.comp === cc.code), nb = nbFaits(mes); return (
+                <button key={cc.code} type="button" data-comp={cc.code} className="en-chip" style={{ borderColor: cc.couleur, color: cc.couleur }} onClick={() => naviguer(cc.ateliers[0].id)}>{cc.code} · {cc.nom} ({nb} / {mes.length})</button>); })}
+            </div>
+          </details>
         </>)}
 
       <p className="en-pied">

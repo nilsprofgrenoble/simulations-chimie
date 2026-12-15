@@ -5,7 +5,8 @@ import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite, ORANGE_GUIDE
 import { ParcoursCompetence, FilAriane } from "../ParcoursCompetence";
 import { SEL_VIDE, lireSelection, ecrireSelection } from "../selectionParcours";
 import { sanitiser, itemsDuNoeud } from "../parcoursCommun";
-import { TYPES_REA, construireItems, filtrer } from "./realiserParcours";
+import { TYPES_REA, construireItems, filtrer, rangParcours } from "./realiserParcours";
+import { exosReaDuChapitre } from "../chapitre";
 import { useSuivi } from "../suivi";
 import { txtVec } from "./FigureVecteurs";
 import { FAMILLES, verifier, reponseAttendue } from "./AtelierRealiserBanque";
@@ -114,6 +115,15 @@ const COULEUR_REA = '#357f54';
 const INTRO_REA = 'Mener un calcul sans se tromper. Choisis d’abord le type d’exercice dont tu as besoin.';
 export function SimulationAtelierRealiser() {
   const items = useMemo(() => construireItems(FAMILLES), []);
+  // Calculs d'un chapitre : la MÊME fonction que la page du chapitre (exosReaDuChapitre), dans l'ordre des 3 étapes → mêmes exercices, même nombre, quelle que soit la porte
+  const listeDuChapitre = useMemo(() => {
+    const exos = FAMILLES.map(f => ({ cle: `36:${f.id}`, comp: 'REA', domaine: f.domaine || 'Tous thèmes (transversal)', ...(f.chapitres ? { chapitres: f.chapitres } : {}) }));
+    const parChap = new Map(CHAPITRES.map(c => {
+      const cles = new Set(exosReaDuChapitre(exos, c).map(e => e.cle));
+      return [c.id, items.filter(i => cles.has(i.cle)).sort((a, b) => (a.etape || 9) - (b.etape || 9) || rangParcours(a.id) - rangParcours(b.id))];
+    }));
+    return ch => parChap.get(ch) || [];
+  }, [items]);
   const [sel, setSelBrut] = useState(() => sanitiser(lireSelection(), items, TYPES_REA));
   const setSel = s => {
     const net = { ...SEL_VIDE, ...s }; setSelBrut(net); ecrireSelection(net);
@@ -124,17 +134,19 @@ export function SimulationAtelierRealiser() {
   if (!sel.ex) {
     return (
       <div style={{ ...cardStyle, textAlign: 'left' }}>
-        <ParcoursCompetence code="REA" titre="REA : réaliser" intro={INTRO_REA} couleur={COULEUR_REA} types={TYPES_REA} items={items} chapitres={CHAPITRES} prog={prog} sel={sel} setSel={setSel} ouvrir={ouvrir} />
+        <ParcoursCompetence code="REA" titre="REA : réaliser" intro={INTRO_REA} couleur={COULEUR_REA} types={TYPES_REA} items={items} chapitres={CHAPITRES} prog={prog} sel={sel} setSel={setSel} ouvrir={ouvrir} listeDuChapitre={listeDuChapitre} />
       </div>);
   }
   const it = items.find(i => i.id === sel.ex);
   const defType = TYPES_REA.find(t => t.id === it.type);
-  const liste = defType.menu && sel.st ? itemsDuNoeud(items, it.type, defType.menu, sel.st) : filtrer(items, { type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st });
+  const listeCh = sel.ch ? listeDuChapitre(sel.ch) : [];   // exercice d'un chapitre : précédent / suivant suivent les 3 étapes du chapitre
+  const liste = listeCh.some(i => i.id === it.id) ? listeCh : defType.menu && sel.st ? itemsDuNoeud(items, it.type, defType.menu, sel.st) : filtrer(items, { type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st });
   const pos = liste.findIndex(i => i.id === it.id);
-  const aller = i => setSel({ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st, ex: liste[i].id });
+  const dansChapitre = liste === listeCh;
+  const aller = i => setSel({ type: liste[i].type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: dansChapitre ? '' : sel.st, ex: liste[i].id });
   const navigation = (
     <>
-      <button onClick={() => setSel({ type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st, ex: '' })} aria-label="Retour à la liste" style={stylePetitBouton(false)}>☰ Liste</button>
+      <button onClick={() => setSel(dansChapitre ? { type: 'calcul', niv: sel.niv || CHAPITRES.find(c => c.id === sel.ch)?.niveau || '', ens: sel.ens, ch: sel.ch, st: '', ex: '' } : { type: it.type, niv: sel.niv, ens: sel.ens, ch: sel.ch, st: sel.st, ex: '' })} aria-label="Retour à la liste" style={stylePetitBouton(false)}>☰ Liste</button>
       {pos > 0 && <button onClick={() => aller(pos - 1)} aria-label="Exercice précédent" style={stylePetitBouton(false)}>◀</button>}
       {pos >= 0 && pos < liste.length - 1 && <button onClick={() => aller(pos + 1)} aria-label="Exercice suivant" style={stylePetitBouton(false)}><Pic n="play"/></button>}
     </>);
