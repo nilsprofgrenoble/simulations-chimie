@@ -8672,12 +8672,12 @@ function genChiraliteReperer() {
     aide: 'Un C* est lié à 4 groupes tous différents (n’oubliez pas les atomes H). Un CH₃, un CH₂ ou un carbone lié à deux groupes identiques ne l’est pas.',
     pieges: [[S.n + 1, 'Recomptez : un carbone CH₃ ou CH₂ n’est jamais asymétrique, car il porte au moins deux H identiques.']],
     expl: <>{S.n ? <>Un seul carbone est lié à 4 groupes différents : il y a <b>1</b> C*.</> : <>Aucun carbone n’est lié à 4 groupes différents : il y a <b>0</b> C*.</>}</> };
-  const opts = ['oui : un C* et aucun axe, plan ou centre de symétrie', 'non : il n’y a aucun carbone asymétrique'];
-  const q2 = { id: 'cr1', type: 'qcm', q: <>La molécule <b>{S.f}</b> est-elle chirale (on admet qu’elle n’a ni axe, ni plan, ni centre de symétrie quand elle a un C*) ?</>, options: [chirale ? opts[0] : opts[1], chirale ? opts[1] : opts[0], 'on ne peut pas savoir sans connaître les numéros atomiques'], bonne: 0, aide: 'Une molécule est chirale si elle possède au moins un C* et aucun élément de symétrie.',
-    expl: <>{chirale ? 'Elle a un C* et aucun élément de symétrie : elle est chirale.' : 'Elle n’a pas de C* : elle n’est pas chirale.'}</> };
+  const opts = ['oui : un C* et aucun plan ni centre de symétrie', 'non : il n’y a aucun carbone asymétrique'];
+  const q2 = { id: 'cr1', type: 'qcm', q: <>La molécule <b>{S.f}</b> est-elle chirale (on admet qu’elle n’a ni plan ni centre de symétrie quand elle a un C*) ?</>, options: [chirale ? opts[0] : opts[1], chirale ? opts[1] : opts[0], 'on ne peut pas savoir sans connaître les numéros atomiques'], bonne: 0, aide: 'Une molécule est chirale si elle possède au moins un C* et ni plan ni centre de symétrie.',
+    expl: <>{chirale ? 'Elle a un C* et ni plan ni centre de symétrie : elle est chirale.' : 'Elle n’a pas de C* : elle n’est pas chirale.'}</> };
   [q1].forEach(q => { q.pieges = q.pieges.filter(([v2]) => Math.abs(v2 - q.vrai) > 0.5); });
   return { intro: 'Un chimiste veut savoir si une molécule qu’il envisage de synthétiser existera sous deux formes images l’une de l’autre dans un miroir. Il commence par chercher ses carbones asymétriques.', questions: [q1, q2],
-    retenir: ['Un carbone asymétrique (C*) est lié à 4 atomes ou groupes tous différents.', 'Une molécule est chirale si elle a au moins un C* et aucun axe, plan ou centre de symétrie.', 'Un CH₂ ou un CH₃ n’est jamais asymétrique.'] };
+    retenir: ['Un carbone asymétrique (C*) est lié à 4 atomes ou groupes tous différents.', 'Une molécule est chirale si elle a au moins un C* et aucun plan ni centre de symétrie.', 'Un CH₂ ou un CH₃ n’est jamais asymétrique.'] };
 }
 // ───────── Configuration absolue R/S (TSTL, PCM) ─────────
 function genChiralitePriorites() {

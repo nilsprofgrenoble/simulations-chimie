@@ -116,15 +116,15 @@ function SimulationBase({ partie }) {
   const TOUTES = [
     { id: 'vis', titre: 'Un objet et son image', sc: 'vis', focus: ['scene'], depart: dep({}),
       texte: <>Voici un <strong>ressort en hélice</strong> et <strong>son image dans un miroir</strong> (le trait bleu est le miroir). Les deux ressorts se ressemblent beaucoup : l’un est l’image de l’autre. On se demande s’ils sont <strong>identiques</strong>, c’est-à-dire si l’on peut poser exactement l’un sur l’autre en le tournant ou en le déplaçant, sans le déformer.</>,
-      tache: { type: 'qcm', q: 'Peut-on superposer le ressort et son image dans le miroir, en les tournant ?', options: ['non : leurs hélices sont de sens opposés', 'oui : il suffit de retourner l’image du ressort', 'oui : les deux ressorts ont la même taille', 'oui : le miroir ne modifie jamais un objet'], bonne: 0,
-        indice: 'Suivez le trait épais (côté face) : monte-t-il vers la droite ou vers la gauche dans chaque ressort ?', expl: 'Dans un ressort, le trait de face monte vers la droite ; dans l’image il monte vers la gauche. En tournant le ressort, on ne change jamais ce sens d’enroulement : les deux objets sont différents.' } },
+      tache: { type: 'qcm', q: 'Peut-on superposer le ressort et son image dans le miroir, en les tournant ?', options: ['oui : il suffit de retourner l’image du ressort', 'oui : les deux ressorts ont la même taille', 'oui : le miroir ne modifie jamais un objet', 'non : leurs hélices sont de sens opposés'], bonne: 3,
+        indice: 'Suivez le trait épais (côté face) : monte-t-il vers la droite ou vers la gauche dans chaque ressort ?', expl: 'Dans le ressort de gauche, le trait de face monte vers la gauche ; dans l’image il monte vers la droite. En tournant le ressort, on ne change jamais ce sens d’enroulement : les deux objets sont différents.' } },
     { id: 'chirale', titre: 'Le mot « chiral »', sc: 'vis', focus: [], depart: null,
       texte: <>Un objet est dit <strong>chiral</strong> quand il n’est <strong>pas superposable à son image dans un miroir</strong>. Votre main droite est chirale : son image dans un miroir ressemble à une main gauche, qu’on ne peut pas superposer à la main droite. Au contraire, un verre ou un ballon sont superposables à leur image : ils ne sont pas chiraux.</>,
-      tache: { type: 'qcm', q: 'Quel objet est chiral ?', options: ['une main', 'un ballon', 'un verre', 'une règle plate'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quel objet est chiral ?', options: ['un ballon', 'une main', 'un verre', 'une règle plate'], bonne: 1,
         indice: 'Cherchez l’objet dont l’image dans un miroir n’est pas le même objet : il existe une version « droite » et une version « gauche ».', expl: 'Il existe une main droite et une main gauche, différentes. Un ballon, un verre ou une règle plate sont identiques à leur image.' } },
     { id: 'cram', titre: 'Dessiner une molécule dans l’espace', sc: 'cram', focus: ['scene'], depart: dep({ id: 'lactique', aff: A_LAC }),
       texte: <>Une molécule est un objet en trois dimensions, mais la feuille n’en a que deux. Pour dessiner l’espace, on utilise la <strong>représentation de Cram</strong> : le carbone est au centre, un <strong>trait plein</strong> est dans le plan de la feuille, un <strong>coin plein</strong> pointe <strong>vers vous</strong> (devant la feuille) et des <strong>tirets</strong> partent <strong>vers l’arrière</strong>. Voici l’acide lactique : le groupe CH₃ est dessiné avec un coin plein. La <strong>vue 3D</strong> montre la vraie molécule : faites-la tourner avec le doigt ou la souris, la feuille grisée est celle du dessin (le bouton « Dessin » ramène la représentation de Cram).</>,
-      tache: { type: 'qcm', q: 'Où se trouve le groupe CH₃ par rapport à la feuille ?', options: ['devant la feuille, vers l’observateur', 'derrière la feuille, loin de l’observateur', 'dans le plan de la feuille, comme un trait plein', 'à l’intérieur de l’atome de carbone'], bonne: 0,
+      tache: { type: 'qcm', q: 'Où se trouve le groupe CH₃ par rapport à la feuille ?', options: ['derrière la feuille, loin de l’observateur', 'dans le plan de la feuille, comme un trait plein', 'devant la feuille, vers l’observateur', 'à l’intérieur de l’atome de carbone'], bonne: 2,
         indice: 'Le coin plein est large du côté du groupe : il « sort » de la feuille vers vous.', expl: 'Le coin plein indique que la liaison C–CH₃ est dirigée vers l’observateur : le groupe CH₃ est devant la feuille. Les tirets, eux, indiquent un groupe derrière.' } },
     { id: 'quatre', titre: 'Quatre liaisons', sc: 'cram', focus: ['scene'], depart: null,
       texte: <>Un atome de carbone forme toujours <strong>4 liaisons</strong>. Sur le dessin de l’acide lactique, regardez le carbone du centre : chaque liaison le relie à un groupe, y compris l’atome d’hydrogène <strong>H</strong>, qu’on dessine ici pour ne rien oublier.</>,
@@ -139,24 +139,24 @@ function SimulationBase({ partie }) {
         expl: '4 groupes différents : le carbone central est asymétrique (C*).', indice: 'Comparez OH, COOH, CH₃ et H deux à deux : y en a-t-il deux identiques ?' } },
     { id: 'achiral', titre: 'Quand il n’y a pas de C*', sc: 'cram', focus: ['scene'], depart: dep({ id: 'propan2ol', aff: A_PRO }),
       texte: <>Regardez maintenant le propan-2-ol, CH₃–CH(OH)–CH₃. Son carbone central est lié à deux groupes <strong>CH₃</strong>, de la même couleur, puis à OH et à H.</>,
-      tache: { type: 'qcm', q: 'Le carbone central du propan-2-ol est-il asymétrique ?', options: ['non, il porte deux groupes CH₃ identiques', 'oui, car un carbone porte toujours 4 liaisons', 'oui, car il porte à la fois OH et H', 'non, car il ne porte aucun atome d’hydrogène'], bonne: 0,
+      tache: { type: 'qcm', q: 'Le carbone central du propan-2-ol est-il asymétrique ?', options: ['oui, car un carbone porte toujours 4 liaisons', 'oui, car il porte à la fois OH et H', 'non, car il ne porte aucun atome d’hydrogène', 'non, il porte deux groupes CH₃ identiques'], bonne: 3,
         indice: 'Pour être asymétrique, le carbone doit porter 4 groupes tous différents.', expl: 'Le carbone porte deux groupes identiques (CH₃) : il n’est pas asymétrique. Cette molécule n’est pas chirale.' } },
     { id: 'choisir', titre: 'Reconnaître un C*', sc: 'formule', focus: [], depart: null,
       texte: <>Voici quatre molécules écrites en formule semi-développée. Pour chacune, cherchez un carbone lié à 4 groupes différents (n’oubliez pas les H).</>,
       tache: { type: 'qcm', q: 'Laquelle possède un carbone asymétrique ?', options: ['CH₃–CHCl–COOH', 'CH₃–CH₂–OH', 'H₂N–CH₂–COOH', 'CH₃CH₂–CHCl–CH₂CH₃'], bonne: 0,
-        indice: 'Un CH₂ porte deux H identiques : il ne peut pas être asymétrique. Le C* doit aussi avoir deux groupes carbonés différents.', expl: 'Le carbone de CHCl dans CH₃–CHCl–COOH est lié à CH₃, Cl, COOH et H : 4 groupes différents. Dans CH₃CH₂–CHCl–CH₂CH₃, il porte deux groupes éthyle identiques ; les deux autres molécules n’ont que des CH₂ ou des groupes répétés.' } },
+        indice: 'Un CH₂ porte deux H identiques : il ne peut pas être asymétrique. Le C* doit être lié à quatre groupes tous différents, H compris.', expl: 'Le carbone de CHCl dans CH₃–CHCl–COOH est lié à CH₃, Cl, COOH et H : 4 groupes différents. Dans CH₃CH₂–CHCl–CH₂CH₃, il porte deux groupes éthyle identiques ; les deux autres molécules n’ont que des CH₂ ou des groupes répétés.' } },
     { id: 'miroir-cram', titre: 'L’image dans un miroir', sc: 'miroir', focus: ['scene', 'reglages'], depart: dep({ id: 'lactique', aff: A_LAC }),
       texte: <>Revenons à l’acide lactique. Cochez « Afficher l’image dans un miroir » : le dessin de droite est l’image de la molécule dans un miroir vertical (les groupes de gauche et de droite sont échangés, le coin plein reste un coin plein).</>,
       tache: { type: 'action', ok: enGuide && P.miroir, consigne: 'Affichez l’image de la molécule dans un miroir.' } },
     { id: 'miroir-q', titre: 'Superposables ou non ?', sc: 'miroir', focus: ['scene'], depart: dep({ id: 'lactique', aff: A_LAC, miroir: true }),
       texte: <>On ne peut pas superposer les deux dessins : en tournant la molécule de gauche, on ne retrouve jamais celle de droite, comme pour les deux ressorts. Une molécule qui n’est pas superposable à son image dans un miroir a un nom.</>,
-      tache: { type: 'qcm', q: 'Comment appelle-t-on une molécule non superposable à son image dans un miroir ?', options: ['une molécule chirale', 'une molécule achirale', 'une molécule asymétrique', 'une molécule symétrique'], bonne: 0,
+      tache: { type: 'qcm', q: 'Comment appelle-t-on une molécule non superposable à son image dans un miroir ?', options: ['une molécule achirale', 'une molécule chirale', 'une molécule polaire', 'une molécule symétrique'], bonne: 1,
         indice: 'On a utilisé ce mot pour la main droite et la main gauche.', expl: 'Une molécule non superposable à son image est chirale. Une molécule qui possède un seul carbone asymétrique est chirale. La relation entre une molécule chirale et son image dans un miroir s’appelle l’énantiomérie : ces deux molécules sont des énantiomères.' } },
     { id: 'symetrie', titre: 'Un plan de symétrie : la molécule est achirale', sc: 'miroir', focus: ['scene'], depart: dep({ id: 'propan2ol', aff: A_PRO, miroir: true }),
       retenirTitre: 'À RETENIR : OBJET CHIRAL ET IMAGE', retenir: FICHES.miroir,
-      texte: <>Voici le propan-2-ol et son image dans un miroir : on peut les superposer, la molécule est <strong>achirale</strong>. Elle possède un <strong>plan de symétrie</strong> qui passe par C, O et H et sépare les deux groupes CH₃. Une molécule qui possède un <strong>axe</strong>, un <strong>plan</strong> ou un <strong>centre de symétrie</strong> est superposable à son image : elle n’est pas chirale, même si elle contient des carbones asymétriques.</>,
-      tache: { type: 'qcm', q: 'Quelles conditions rendent une molécule chirale ?', options: ['un C* et aucun élément de symétrie', 'au moins un C*, même si elle a un plan de symétrie', 'aucun C* et un plan de symétrie', 'un plan de symétrie, quel que soit le reste'], bonne: 0,
-        indice: 'Le propan-2-ol, avec son plan de symétrie, est superposable à son image : la symétrie empêche la chiralité.', expl: 'Une molécule est chirale si elle a au moins un carbone asymétrique et aucun axe, plan ou centre de symétrie. Un élément de symétrie la rend superposable à son image, donc achirale.' } },
+      texte: <>Voici le propan-2-ol et son image dans un miroir : on peut les superposer, la molécule est <strong>achirale</strong>. Elle possède un <strong>plan de symétrie</strong> qui passe par C, O et H et sépare les deux groupes CH₃. Une molécule qui possède un <strong>plan</strong> ou un <strong>centre de symétrie</strong> est superposable à son image : elle n’est pas chirale, même si elle contient des carbones asymétriques.</>,
+      tache: { type: 'qcm', q: 'Quelles conditions rendent une molécule chirale ?', options: ['au moins un C*, même si elle a un plan de symétrie', 'aucun C* et un plan de symétrie', 'un C* et ni plan ni centre de symétrie', 'un plan de symétrie, quel que soit le reste'], bonne: 2,
+        indice: 'Le propan-2-ol, avec son plan de symétrie, est superposable à son image : la symétrie empêche la chiralité.', expl: 'Une molécule est chirale si elle a au moins un carbone asymétrique et aucun plan ni centre de symétrie. Un plan ou un centre de symétrie la rend superposable à son image, donc achirale.' } },
     { id: 'bravo1', titre: 'Bravo ! Le bilan de la chiralité', sc: 'cram', focus: [], depart: dep({ id: 'lactique', aff: A_LAC }),
       retenirTitre: 'À RETENIR : C* ET MOLÉCULE CHIRALE', retenir: FICHES.asym,
       texte: <>Vous savez dessiner une molécule en représentation de Cram, repérer un <strong>carbone asymétrique</strong> et dire si une molécule est <strong>chirale</strong>. La suite, « Configuration absolue R/S », apprend à <strong>décrire</strong> une molécule chirale : classer ses groupes (règles CIP) et lire la lettre R ou S. Essayez l’exploration, puis les défis.</>, tache: null },
@@ -175,7 +175,7 @@ function SimulationBase({ partie }) {
       tache: { type: 'action', ok: enGuide && P.clics.length >= 3, consigne: 'Cliquez sur les groupes dans l’ordre de priorité : 1, 2, 3.' } },
     { id: 'egalite', titre: 'Égalité : on regarde plus loin', sc: 'cram', focus: ['scene'], depart: dep({ id: 'bromochloropropane', aff: A_BCP, rangs: true }),
       texte: <>Que faire si deux groupes sont liés au C* par le même atome ? Exemple avec le 2-bromo-1-chloropropane : <strong>CH₃</strong> et <strong>CH₂Cl</strong> commencent tous deux par un carbone. On regarde alors les <strong>atomes voisins</strong> de ce carbone : (Cl, H, H) pour CH₂Cl et (H, H, H) pour CH₃. On compare dans l’ordre du plus grand Z : Cl l’emporte sur H, donc <strong>CH₂Cl est prioritaire sur CH₃</strong>. Classement : 1 = Br, 2 = CH₂Cl, 3 = CH₃, 4 = H.</>,
-      tache: { type: 'qcm', q: 'Quels sont les atomes voisins du carbone de CH₂Cl ?', options: ['Cl, H, H', 'H, H, H', 'C, Cl, H', 'Cl, Cl, H'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quels sont les atomes voisins du carbone de CH₂Cl ?', options: ['H, H, H', 'C, Cl, H', 'Cl, Cl, H', 'Cl, H, H'], bonne: 3,
         indice: 'CH₂Cl : le carbone est lié à 2 H, à 1 Cl, et au C* (qu’on ne compte pas : on en vient).', expl: 'Le carbone de CH₂Cl est lié à Cl, H et H (en plus du C* d’où l’on part).' } },
     { id: 'egalite-q', titre: 'À vous : CH₂OH ou CH₃ ?', sc: 'cram', focus: ['scene'], depart: dep({ id: 'aminopropanol', aff: A_AMP }),
       texte: <>Dans le 2-aminopropan-1-ol, les groupes <strong>CH₃</strong> et <strong>CH₂OH</strong> commencent tous deux par un carbone (Z = 6). Voisins du carbone de CH₃ : (H, H, H). Voisins du carbone de CH₂OH : (O, H, H).</>,
@@ -196,7 +196,7 @@ function SimulationBase({ partie }) {
       tache: { type: 'action', ok: enGuide && P.t >= 0.99, consigne: 'Cliquez sur « Placer le n°4 derrière » (ou, avec « Dessin », amenez le curseur « Tourner la molécule » à 100 %).' } },
     { id: 'sens', titre: 'Le sens de rotation 1 → 2 → 3', sc: 'axe', focus: ['scene'], depart: dep({ id: 'aminobutanoique', aff: A_ALA, rangs: true, t: 1, fleche: true }),
       texte: <>La flèche relie 1 → 2 → 3 : elle tourne dans le sens {M.sensDansLAxe(MO('aminobutanoique').g, cen(MO('aminobutanoique')), A_ALA) === 'horaire' ? 'des aiguilles d’une montre (horaire)' : 'inverse des aiguilles d’une montre (antihoraire)'}. Règle : sens <strong>horaire</strong> ⇒ configuration <strong>R</strong> (du latin rectus, « droit ») ; sens <strong>antihoraire</strong> ⇒ configuration <strong>S</strong> (sinister, « gauche »).</>,
-      tache: { type: 'qcm', q: 'Quelle est la configuration de cette molécule d’acide 2-aminobutanoïque ?', options: CONF_ALA === 'R' ? ['R : sens horaire', 'S : la flèche tourne dans le sens horaire', 'S : la flèche tourne dans le sens inverse', 'on ne peut pas le dire sans calcul'] : ['S : sens inverse', 'R : la flèche tourne dans le sens inverse', 'R : la flèche tourne dans le sens horaire', 'on ne peut pas le dire sans calcul'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quelle est la configuration de cette molécule d’acide 2-aminobutanoïque ?', options: CONF_ALA === 'R' ? ['S : la flèche tourne dans le sens horaire', 'on ne peut pas le dire sans calcul', 'R : sens horaire', 'S : la flèche tourne dans le sens inverse'] : ['R : la flèche tourne dans le sens inverse', 'on ne peut pas le dire sans calcul', 'S : sens inverse', 'R : la flèche tourne dans le sens horaire'], bonne: 2,
         indice: 'Horaire = R ; antihoraire = S. Regardez le sens dans lequel la flèche tourne.', expl: `Sens ${CONF_ALA === 'R' ? 'horaire' : 'antihoraire'} avec le groupe 4 derrière : configuration ${CONF_ALA}.` } },
     { id: 'lire1', titre: 'À vous : lire la configuration', sc: 'axe', focus: ['scene'], depart: dep({ id: 'aminobutanoique', aff: A_ALA2, rangs: true, t: 1 }),
       texte: <>Autre molécule d’acide 2-aminobutanoïque, vue directement depuis l’axe C → 4 (le groupe 4 est caché derrière). Suivez 1 → 2 → 3 avec votre doigt.</>,
@@ -210,7 +210,7 @@ function SimulationBase({ partie }) {
     { id: 'h-devant', titre: 'Quand le n°4 est devant', sc: 'cram', focus: ['scene'], depart: dep({ id: 'bromochloropropane', aff: A_DEV, rangs: true }),
       texte: <>Ici le groupe n°4 (H) est en <strong>coin plein</strong> : il est <strong>devant</strong>, on le regarde de son côté, ce qui <strong>inverse</strong> le sens apparent. Astuce : on lit 1 → 2 → 3 sur le dessin, puis on <strong>inverse</strong> la lettre. Si le sens lu est horaire, la configuration est S ; s’il est antihoraire, elle est R. En vue 3D, tournez la molécule : tant que le n°4 est devant, le message sous la figure vous prévient que la lecture est à l’envers ; cliquez sur « Placer le n°4 derrière » pour vérifier.</>,
       tache: { type: 'qcm', q: 'Quelle est la configuration de ce 2-bromo-1-chloropropane ?',
-        options: [`${CONF_DEV} : sens lu ${sensDe(M.inverse(CONF_DEV))}, puis lettre inversée`, `${M.inverse(CONF_DEV)} : sens lu ${sensDe(M.inverse(CONF_DEV))}, lecture directe, sans inversion`, `${M.inverse(CONF_DEV)} : sens lu ${sensDe(CONF_DEV)}, puis lettre inversée`, `${CONF_DEV} : sens lu ${sensDe(CONF_DEV)}, lecture directe, sans inversion`], bonne: 0,
+        options: [`${M.inverse(CONF_DEV)} : sens lu ${sensDe(M.inverse(CONF_DEV))}, lecture directe, sans inversion`, `${CONF_DEV} : sens lu ${sensDe(M.inverse(CONF_DEV))}, puis lettre inversée`, `${M.inverse(CONF_DEV)} : sens lu ${sensDe(CONF_DEV)}, puis lettre inversée`, `${CONF_DEV} : sens lu ${sensDe(CONF_DEV)}, lecture directe, sans inversion`], bonne: 1,
         indice: 'Lisez le sens sur le dessin, puis inversez la lettre parce que le n°4 est devant.', expl: `Le n°4 est devant : le sens lu est ${CONF_DEV === 'R' ? 'antihoraire' : 'horaire'} et la configuration est l’inverse de ce qu’on lirait : ${CONF_DEV}.` } },
     { id: 'inverse', titre: 'L’image dans un miroir inverse R et S', sc: 'miroir', focus: ['scene', 'reglages'], depart: dep({ id: 'bromochloropropane', aff: A_DEV, rangs: true, miroir: true }),
       texte: <>La molécule de l’étape précédente est <strong>{CONF_DEV}</strong>. Le dessin de droite est son image dans un miroir : les groupes de gauche et de droite sont échangés.</>,
@@ -259,15 +259,16 @@ function SimulationBase({ partie }) {
   const nouveauDefi = t => setDefi(tirages[t]());
   function changerMode(md) { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); }
   function choisirDefi(t) { setTypeDefi(t); nouveauDefi(t); }
-  const majDefi = patch => setDefi(x => ({ ...x, ...patch, verifie: false }));
+  const majDefi = patch => setDefi(x => ({ ...x, ...patch, verifie: false, vide: false }));
   const dm = defi ? MO(defi.mid) : null;
   const verifierDefi = () => {
     let ok;
     if (defi.type === 'rs') ok = defi.rep === M.configuration(dm.g, cen(dm), defi.aff);
     else if (defi.type === 'cram') ok = M.configuration(dm.g, cen(dm), defi.aff) === defi.cible;
     else if (defi.type === 'chirale') ok = defi.rep === defi.vrai;
-    else { const x = lireNombre(defi.reps.r); ok = isFinite(x) && proche(x, defi.vrai, 0); }
-    setDefi(x => ({ ...x, verifie: true, ok }));
+    else { const x = lireNombre(defi.reps.r); if (!isFinite(x)) { setDefi(d => ({ ...d, verifie: false, vide: true })); return; } ok = proche(x, defi.vrai, 0); }
+    if (defi.type === 'chirale' && defi.rep === null) { setDefi(d => ({ ...d, verifie: false, vide: true })); return; }
+    setDefi(x => ({ ...x, verifie: true, vide: false, ok }));
     ({ rs: noterR, cram: noterC, nasym: noterN, chirale: noterH })[defi.type](ok);
   };
   const echangerDefi = cle => majDefi({ aff: M.echanger(defi.aff, ...PAIRES[cle]) });
@@ -281,7 +282,7 @@ function SimulationBase({ partie }) {
         {defi.type === 'rs' && <>Voici <strong>{dm.nom}</strong> en représentation de Cram (le bouton « Vue 3D » permet de la tourner). Classez les groupes du C* avec les règles CIP, puis choisissez la configuration du carbone : <strong>R</strong> ou <strong>S</strong>.</>}
         {defi.type === 'cram' && <>Voici <strong>{dm.nom}</strong>. Avec les boutons, échangez des groupes pour obtenir la configuration <strong>{defi.cible}</strong>, puis cliquez sur « Vérifier ».</>}
         {defi.type === 'nasym' && <>Voici la formule semi-développée de <strong>{dm.nom}</strong> : <strong style={{ fontFamily: 'monospace', fontSize: 16 }}>{dm.semi}</strong>. Comptez les carbones asymétriques (n’oubliez pas les atomes H).</>}
-        {defi.type === 'chirale' && <>Voici la formule semi-développée de <strong>{dm.nom}</strong> : <strong style={{ fontFamily: 'monospace', fontSize: 16 }}>{dm.semi}</strong>. On admet qu’elle n’a ni axe, ni plan, ni centre de symétrie quand elle possède un C*. Est-elle chirale ?</>}
+        {defi.type === 'chirale' && <>Voici la formule semi-développée de <strong>{dm.nom}</strong> : <strong style={{ fontFamily: 'monospace', fontSize: 16 }}>{dm.semi}</strong>. On admet qu’elle n’a ni plan ni centre de symétrie quand elle possède un C*. Est-elle chirale ?</>}
       </div>
       {defi.type === 'rs' && <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>{['R', 'S'].map(l => <button key={l} onClick={() => majDefi({ rep: l })} aria-pressed={defi.rep === l} style={{ ...stylePetitBouton(defi.rep === l, '#0369a1'), minWidth: 64, fontSize: 18 }}>{l}</button>)}</div>}
       {defi.type === 'cram' && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>{Object.keys(PAIRES).map(k => <button key={k} onClick={() => echangerDefi(k)} style={stylePetitBouton(false)}>{NOMS_PAIRES[k]}</button>)}</div>}
@@ -299,21 +300,29 @@ function SimulationBase({ partie }) {
         : <button type="button" onClick={() => majDefi({ rangs: true })} style={{ fontSize: 13, padding: '4px 10px', borderRadius: 8, cursor: 'pointer', fontWeight: 700, marginTop: 4, border: '1.5px solid #fcd34d', background: '#fffbeb', color: '#92400e' }}><Pic n="bulb"/>Indice : afficher les priorités</button>)}
       {defi.type === 'cram' && <IndiceDefi cache={false}>Chaque échange de deux groupes inverse la configuration. Déterminez d’abord la configuration actuelle (cochez « Afficher les priorités » si besoin).</IndiceDefi>}
       {defi.type === 'nasym' && <IndiceDefi cache={false}>Un C* est lié à 4 groupes tous différents. Un carbone CH₂, CH₃ ou lié à deux groupes identiques n’est pas asymétrique.</IndiceDefi>}
-      {defi.type === 'chirale' && <IndiceDefi cache={false}>Cherchez un carbone lié à 4 groupes tous différents (H compris) : s’il y en a au moins un et qu’aucun élément de symétrie n’existe, la molécule est chirale.</IndiceDefi>}
+      {defi.type === 'chirale' && <IndiceDefi cache={false}>Cherchez un carbone lié à 4 groupes tous différents (H compris) : s’il y en a au moins un et qu’il n’y a ni plan ni centre de symétrie, la molécule est chirale.</IndiceDefi>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button id="ch-verif" onClick={verifierDefi} style={styleBouton(true, '#15803d')}>Vérifier</button>
         <button onClick={() => nouveauDefi(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
       </div>
+      {defi.vide && !defi.verifie && <div role="status" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, color: '#b45309' }}>Répondez d’abord à la question, puis cliquez sur Vérifier.</div>}
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
         {avecIndices(defi.ok ? (defi.type === 'chirale' ? `✓ Correct : la molécule ${defi.vrai ? 'est chirale' : 'n’est pas chirale'}.` : defi.type === 'nasym' ? `✓ Correct : ${defi.vrai} carbone${defi.vrai > 1 ? 's' : ''} asymétrique${defi.vrai > 1 ? 's' : ''}.` : `✓ Correct : configuration ${M.configuration(dm.g, cen(dm), defi.aff)}.`)
-          : defi.type === 'chirale' ? '✗ Vérifiez : cherchez un carbone lié à 4 groupes tous différents (H compris).' : defi.type === 'nasym' ? '✗ Vérifiez : un C* porte 4 groupes différents (H compris).' : defi.type === 'cram' ? '✗ La configuration obtenue n’est pas celle demandée : échangez deux groupes.' : '✗ Vérifiez le classement des groupes, la position du n°4 (devant : on inverse) et le sens de 1 → 2 → 3.')}
+          : defi.type === 'chirale' ? (defi.rep === true ? '✗ Vous avez répondu « chirale » : or la molécule n’a aucun carbone lié à 4 groupes tous différents (H compris).' : '✗ Vous avez répondu « pas chirale » : or la molécule a au moins un carbone lié à 4 groupes tous différents (H compris), et on admet qu’elle n’a ni plan ni centre de symétrie.') : defi.type === 'nasym' ? (() => { const x = lireNombre(defi.reps.r); return `✗ Vous avez trouvé ${x} carbone${x > 1 ? 's' : ''} asymétrique${x > 1 ? 's' : ''} : c’est ${x > defi.vrai ? 'trop' : 'trop peu'}. ${x > defi.vrai ? 'Un CH₂, un CH₃ ou un carbone lié à deux groupes identiques n’est pas asymétrique.' : 'Écrivez les H autour de chaque carbone : un C* a 4 groupes tous différents, H compris.'}`; })() : defi.type === 'cram' ? '✗ La configuration obtenue n’est pas celle demandée : échangez deux groupes.' : '✗ Vérifiez le classement des groupes, la position du n°4 (devant : on inverse) et le sens de 1 → 2 → 3.')}
       </div>}
+      {defi.verifie && !defi.ok && (defi.type === 'nasym' || defi.type === 'chirale') && (defi.corr
+        ? <div style={{ marginTop: 6, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>{avecIndices(defi.type === 'nasym'
+          ? `${dm.nom} (${dm.semi}) : ${defi.vrai} carbone${defi.vrai > 1 ? 's' : ''} asymétrique${defi.vrai > 1 ? 's' : ''}. Un C* est lié à 4 groupes tous différents (H compris) ; un CH₂, un CH₃ ou un carbone lié à deux groupes identiques ne l’est pas.`
+          : `${dm.nom} (${dm.semi}) : ${defi.vrai ? 'elle a au moins un carbone asymétrique et, on l’admet, ni plan ni centre de symétrie : elle est chirale.' : 'elle n’a aucun carbone lié à 4 groupes tous différents : elle est achirale.'}`)}</div>
+        : <button onClick={() => setDefi(x => ({ ...x, corr: true }))} style={{ ...styleBouton(false), marginTop: 6 }}>Voir la correction</button>)}
     </div>);
 
   // ════════════════ HYPOTHÈSES ════════════════
   const hypotheses = indicesProfond(p1 ? (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Critère de chiralité du programme</strong> : une molécule est chirale si elle possède au moins un carbone asymétrique et aucun axe, plan ou centre de symétrie. Pour les molécules du catalogue, un seul C* suffit.</li>
+      <li><strong>Critère de chiralité du programme</strong> : une molécule est chirale si elle possède au moins un carbone asymétrique et aucun plan ni centre de symétrie. Pour les molécules du catalogue, un seul C* suffit.</li>
+      <li><strong>Conformation</strong> : on apprécie la chiralité sur la molécule dont les liaisons simples tournent librement (conformation moyenne) ; le plan de symétrie du propan-2-ol n’existe que dans certaines conformations, et cela suffit pour qu’elle soit achirale.</li>
+      <li><strong>Limite du critère du C*</strong> : une molécule peut être chirale sans carbone asymétrique (chiralité axiale ou hélicoïdale, comme le ressort de l’étape 1) : c’est hors programme, et le critère n’est utilisé ici que pour les molécules du catalogue.</li>
       <li><strong>Molécules</strong> : chaînes ouvertes, tous les H sont dessinés autour du carbone étudié. Le composé méso (deux carbones asymétriques compensés par un plan de symétrie) est traité dans la simulation « Stéréoisomères ».</li>
       <li><strong>Dessin de Cram</strong> : convention de perspective (coin plein vers l’observateur, tirets vers l’arrière). Les angles ne sont pas à l’échelle ; la molécule réelle est un tétraèdre.</li>
       <li><strong>Image dans un miroir</strong> : le dessin de droite échange la gauche et la droite ; on le compare à la molécule de gauche pour savoir si elles sont superposables.</li>
@@ -413,7 +422,7 @@ function SimulationBase({ partie }) {
   const echanger = cle => (chaine ? null : maj({ aff: M.echanger(P.aff, ...PAIRES[cle]), clics: [] }));
   const flip = i => maj({ flips: P.flips.map((f, k) => (k === i ? !f : f)) });
   const choisirMol = id => { const mm = MO(id); maj({ id, aff: M.toutesLesAff(mm, cen(mm))[0], flips: [false, false], cv: 0, clics: [], miroir: false }); };
-  const resume = `${m.nom.replace(/ \(.*\)/, '')}${chaine ? '' : conf ? ` · ${conf}` : ''}`;
+  const resume = `${m.nom.replace(/ \(.*\)/, '')}${chaine || p1 ? '' : conf ? ` · ${conf}` : ''}`;
   const reglMol = (
     <Section titre={`Molécule : ${resume}`} ouvert={molOuv} onBascule={() => setMolOuv(o => !o)}>
       <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Choisir une molécule
@@ -479,7 +488,7 @@ function SimulationBase({ partie }) {
     <ARetenir>
       {p1 ? <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>C* : carbone lié à 4 groupes tous différents ; une molécule qui en a un seul est chirale</li>
-        <li>chirale : non superposable à son image dans un miroir (au moins un C* et aucun élément de symétrie)</li>
+        <li>chirale : non superposable à son image dans un miroir (au moins un C* et ni plan ni centre de symétrie)</li>
         <li>Cram : trait plein dans le plan, coin plein devant, tirets derrière</li>
       </ul> : <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
         <li>priorités CIP : Z de l’atome lié, puis les voisins ; double liaison comptée deux fois</li>
