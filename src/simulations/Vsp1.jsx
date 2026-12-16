@@ -45,18 +45,18 @@ function Exploration() {
   const dmax = Math.max(...L.map(l => l.d));
   return (
     <div className="vsp1-ex">
-      <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-        <div style={{ ...styleBoite, padding: 6 }}>
+      <div className="vsp1-ex-g" style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
+        <div className="vsp1-o1" style={{ ...styleBoite, padding: 6 }}>
           {vue === '3d' ? <Vue3D key={id} ent={e} showNL={nl} charges={ch} G={gg} {...o3(e.id)} aria={`Modèle 3D de ${e.nom} ${e.f} : ${e.forme}${nl && e.m ? `, ${e.m} doublet${e.m > 1 ? 's' : ''} non liant${e.m > 1 ? 's' : ''} en violet` : ''}.`} />
             : vue === 'lewis' ? <Lewis ent={e} maxWidth={340} /> : <Cram ent={e} maxWidth={340} />}
           <Chips items={[['type', V.notationAXE(e), '#0f172a'], ['géométrie', e.forme, BLEU], ['Δχ max', nb(dmax, 1), '#b45309'], ['molécule', p.polaire ? 'polaire' : 'apolaire', p.polaire ? '#b91c1c' : '#15803d']]} />
         </div>
-        <div style={{ ...styleBoite, padding: 6 }}>
+        <div className="vsp1-o3" style={{ ...styleBoite, padding: 6 }}>
           {ouv.meso ? <Mesomerie ion={ion} hybride={hyb} /> : ouv.coh ? <><Ebullition serie={serie} /><div style={{ marginTop: 8 }}><LiaisonsH espece={mol} /></div></> : <ChiBarres atomes={['H', 'C', 'N', 'O', 'F', 'S', 'Cl']} surligne={[...new Set(e.atomes.map(a => a.s))]} maxWidth={420} />}
         </div>
       </div>
-      <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start', alignSelf: 'start' }}>
-        <Section titre={`Molécule · ${e.f} · ${V.notationAXE(e)}`} ouvert={ouv.mol} onBascule={() => setOuv(o => ({ ...o, mol: !o.mol }))}>
+      <div className="vsp1-ex-d" style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start', alignSelf: 'start' }}>
+        <div className="vsp1-o2"><Section titre={`Molécule · ${e.f} · ${V.notationAXE(e)}`} ouvert={ouv.mol} onBascule={() => setOuv(o => ({ ...o, mol: !o.mol }))}>
           <div style={{ display: 'grid', gap: 8 }}>
             <Choix nom="Molécule" valeur={id} onChange={setId} options={V.ESPECES.map(x => [x.id, `${x.f} : ${x.nom}`])} />
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} role="group" aria-label="Représentation">
@@ -69,8 +69,8 @@ function Exploration() {
             </div>}
             <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.5 }}>{V.electronsValence(e)} électrons de valence, soit {V.doubletsTotal(e)} doublets : {V.doubletsLiants(e)} liants et {V.doubletsNonLiants(e)} non liants. Liaisons : {L.map(l => `${l.a}–${l.b} (Δχ = ${nb(l.d, 1)}, ${l.t === 'non' ? 'non polarisée' : 'polarisée'})`).filter((x, i, t) => t.indexOf(x) === i).join(' ; ')}.</div>
           </div>
-        </Section>
-        <Section titre={`Mésomérie · ${ion === 'NO3' ? 'NO₃⁻' : 'CO₃²⁻'}`} ouvert={ouv.meso} onBascule={() => setOuv(o => ({ ...o, meso: !o.meso, coh: false }))}>
+        </Section></div>
+        <div className="vsp1-o4"><Section titre={`Mésomérie · ${ion === 'NO3' ? 'NO₃⁻' : 'CO₃²⁻'}`} ouvert={ouv.meso} onBascule={() => setOuv(o => ({ ...o, meso: !o.meso, coh: false }))}>
           <div style={{ display: 'grid', gap: 8 }}>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {[['NO3', 'ion nitrate'], ['CO3', 'ion carbonate']].map(([k, l]) => <button key={k} onClick={() => setIon(k)} aria-pressed={ion === k} style={stylePetitBouton(ion === k, BLEU)}>{l}</button>)}
@@ -78,15 +78,15 @@ function Exploration() {
             </div>
             <div style={{ fontSize: 13, color: KIT.txt2 }}>Les flèches courbes montrent le déplacement des doublets d’une forme à la suivante.</div>
           </div>
-        </Section>
-        <Section titre="Cohésion · températures d’ébullition" ouvert={ouv.coh} onBascule={() => setOuv(o => ({ ...o, coh: !o.coh, meso: false }))}>
+        </Section></div>
+        <div className="vsp1-o5"><Section titre="Cohésion · températures d’ébullition" ouvert={ouv.coh} onBascule={() => setOuv(o => ({ ...o, coh: !o.coh, meso: false }))}>
           <div style={{ display: 'grid', gap: 8 }}>
             <Choix nom="Série comparée" valeur={serie} onChange={setSerie} options={Object.entries(V.SERIES).map(([k, s]) => [k, s.titre])} />
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {[['butanol', 'butan-1-ol'], ['ether', 'éthoxyéthane']].map(([k, l]) => <button key={k} onClick={() => setMol(k)} aria-pressed={mol === k} style={stylePetitBouton(mol === k, '#c2410c')}>{l}</button>)}
             </div>
           </div>
-        </Section>
+        </Section></div>
       </div>
     </div>);
 }
@@ -332,6 +332,11 @@ export function SimulationVsp1() {
         @media (max-width: 900px) { .vsp1-l1.cote { grid-template-columns: minmax(0, 1fr); } }
         .vsp1-ex { display: grid; gap: 10px; max-width: 980px; margin: 0 auto; grid-template-columns: minmax(0, 1fr); }
         @media (min-width: 860px) { .vsp1-ex { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+        /* Téléphone : le choix de la molécule et de la représentation se place juste sous la molécule (puis le tableau des χ, puis les autres réglages) */
+        @media (max-width: 859px) {
+          .vsp1-ex-g, .vsp1-ex-d { display: contents !important; }
+          .vsp1-o1 { order: 1; } .vsp1-o2 { order: 2; } .vsp1-o3 { order: 3; } .vsp1-o4 { order: 4; } .vsp1-o5 { order: 5; }
+        }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>De la structure aux propriétés : géométrie, polarité, interactions</h2>
