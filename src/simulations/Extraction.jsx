@@ -1,6 +1,6 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useId } from "react";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, lireNombre, proche, IndiceDefi, indicesProfond, Formule } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, lireNombre, proche, IndiceDefi, VoirCorrection, indicesProfond, Formule } from "../commun";
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import { nbf, tire, ROUGE, VERT, BLEU, ORANGE } from "./Travail";
@@ -12,7 +12,7 @@ declarerDefis(SIM_ID, [['densite', 'Calculer la densité d’un solvant']]);
 
 // ---------- ampoule à décanter (poire, bouchon, robinet, bécher) ----------
 const CONTOUR = "M142,40 L142,62 C142,62 70,95 70,160 C70,215 120,238 143,246 L143,284 L157,284 L157,246 C180,238 230,215 230,160 C230,95 158,62 158,62 L158,40 Z";
-const C_EAU = '#bfdbfe', C_ORG = '#fefce8', C_I2_EAU = '#c2823a', C_I2_ORG = '#8b5cf6';
+const C_EAU = '#bfdbfe', C_ORG = '#fefce8', C_I2_EAU = '#c2823a', C_I2_ORG = '#8b5cf6', C_I2_ETHER = '#92400e';
 const Y_HAUT = 104, Y_INT = 176, Y_BAS = 284;
 function Ampoule({ solvant, soluteCle, etat = 'avant', drain = 0, bouchon = true, ouvert = false, titre, cache = null }) {
   const id = useId().replace(/:/g, ''), bi = E.biphasique(solvant), so = soluteCle ? E.SOLUTES[soluteCle] : null;
@@ -23,7 +23,7 @@ function Ampoule({ solvant, soluteCle, etat = 'avant', drain = 0, bouchon = true
     if (!diiode) return base;
     if (!apres) return nom === 'eau' ? C_I2_EAU : base;
     if (!bi) return C_I2_EAU;
-    return nom === 'eau' ? (lieu === 'eau' ? C_I2_EAU : C_EAU) : (lieu === 'organique' ? C_I2_ORG : base);
+    return nom === 'eau' ? (lieu === 'eau' ? C_I2_EAU : C_EAU) : (lieu === 'organique' ? (solvant === 'ether' ? C_I2_ETHER : C_I2_ORG) : base);
   };
   const top = Y_HAUT + drain * (Y_BAS - Y_INT), inter = Math.min(Y_BAS, Y_INT + drain * (Y_BAS - Y_INT));
   const flux = ouvert && drain < 1.15 && bouchon === false;
@@ -75,7 +75,7 @@ function Manip({ sol, sute, onOk }) {
   const init = { bouchon: true, etat: 'avant', pression: false, ouvert: false, drain: 0, msg: 'L’ampoule contient l’eau et le solvant. Commencez : bouchon en place, on agite pour mettre les liquides en contact.', ok: null };
   const [s, setS] = useState(init);
   useEffect(() => { setS(init); }, [sol, sute]);   // eslint-disable-line
-  useEffect(() => { if (!s.ouvert) return; const t = setInterval(() => setS(x => ({ ...x, drain: Math.min(1.15, x.drain + 0.012) })), 40); return () => clearInterval(t); }, [s.ouvert]);
+  useEffect(() => { if (!s.ouvert) return; const t = setInterval(() => setS(x => ({ ...x, drain: Math.min(1.15, x.drain + 0.008) })), 40); return () => clearInterval(t); }, [s.ouvert]);
   const say = (msg, plus = {}) => setS(x => ({ ...x, msg, ...plus }));
   const bi = E.biphasique(sol), haut = bi && E.phaseSuperieure(sol), bas = bi && E.phaseInferieure(sol), lieu = sute ? E.oùSoluté(sute, sol) : null;
   const agiter = () => !bi ? say('Avec l’éthanol, il n’y a qu’une seule phase : rien à séparer. Choisissez un solvant non miscible.')
@@ -84,13 +84,13 @@ function Manip({ sol, sute, onOk }) {
     : say('Vous agitez : les deux liquides se divisent en fines gouttes et le soluté passe d’une phase à l’autre. La pression monte dans l’ampoule.', { etat: 'agite', pression: true, ouvert: false });
   const degazer = () => !s.bouchon ? say('Le bouchon est déjà retiré : plus de pression.') : s.etat === 'avant' ? say('Rien à dégazer pour l’instant : agitez d’abord.') : s.pression ? say('Pshhh… vous évacuez les gaz en ouvrant le robinet, ampoule retournée. Fermez-le avant de ré-agiter.', { pression: false }) : say('Il n’y a plus de surpression.');
   const decanter = () => s.etat === 'avant' ? say('Il n’y a rien à décanter : agitez d’abord.') : s.etat === 'decante' ? say('Les phases sont déjà séparées.')
-    : say(`On pose l’ampoule sur son support : les phases se séparent, ${lib(bas)} en bas (le plus dense), ${lib(haut)} en haut.${sute ? (lieu === 'organique' ? ` Le ${E.SOLUTES[sute].nom} est maintenant dans la phase organique.` : ` Le ${E.SOLUTES[sute].nom} reste dans l’eau.`) : ''}${s.pression ? ' Pensez à dégazer.' : ''}`, { etat: 'decante' });
+    : say(`On pose l’ampoule sur son support : les phases se séparent, ${lia(bas)} en bas (le plus dense), ${lia(haut)} en haut.${sute ? (lieu === 'organique' ? ` Le ${E.SOLUTES[sute].nom} est maintenant dans la phase organique.` : ` Le ${E.SOLUTES[sute].nom} reste dans l’eau.`) : ''}${s.pression ? ' Pensez à dégazer.' : ''}`, { etat: 'decante' });
   const bouchon = () => s.bouchon ? say('Bouchon retiré : l’air peut maintenant entrer dans l’ampoule.', { bouchon: false, pression: false }) : say('Bouchon remis.', { bouchon: true });
   const robinet = () => {
     if (s.ouvert) {
       const d = s.drain;
-      const m = d < 0.93 ? `Trop tôt : il reste de la phase inférieure (${lib(bas)}) dans l’ampoule.` : d <= 1.04 ? `✓ Bien fermé à temps : le bécher contient la phase inférieure (${lib(bas)}), sans mélange. ${bas === 'eau' ? `Le soluté est dans la phase supérieure : on la récupère par le haut de l’ampoule.` : `${sute ? 'La phase violette' : 'La phase organique'} est celle qui contient le soluté.`}` : 'Trop tard : un peu de phase supérieure est passée dans le bécher, qui contient maintenant un mélange.';
-      const bon = d >= 0.93 && d <= 1.04; if (bon && onOk) onOk();
+      const m = d < 0.9 ? `Trop tôt : il reste de la phase inférieure (${lib(bas)}) dans l’ampoule.` : d <= 1.06 ? `✓ Bien fermé à temps : le bécher contient la phase inférieure (${lib(bas)}), sans mélange.${sute ? ` ${(lieu === 'eau') === (bas === 'eau') ? `Le ${E.SOLUTES[sute].nom} est dans le bécher (${lieu === 'eau' ? 'phase aqueuse' : sol === 'ether' ? 'phase organique, brune' : 'phase organique, violette'}).` : `Le ${E.SOLUTES[sute].nom} est resté dans l’ampoule, dans la phase supérieure : on la récupère par le haut.`}` : ''}` : 'Trop tard : un peu de phase supérieure est passée dans le bécher, qui contient maintenant un mélange.';
+      const bon = d >= 0.9 && d <= 1.06; if (bon && onOk) onOk();
       return say(m, { ouvert: false, ok: bon });
     }
     if (!bi) return say('Une seule phase : rien à soutirer.');
@@ -111,6 +111,7 @@ function Manip({ sol, sute, onOk }) {
     </div>);
 }
 const lib = k => E.SOLVANTS[k].nom;
+const lia = k => k === 'eau' ? 'l’eau' : k === 'ether' ? 'l’éther diéthylique' : `le ${E.SOLVANTS[k].nom}`;   // avec l’article
 export function SimulationExtraction() {
   const [mode, setMode] = useState(() => modeOuverture('ext-guide-v1'));
   useSignalerMode(mode);
@@ -145,7 +146,7 @@ export function SimulationExtraction() {
       tache: qcm('Lequel de ces solvants ne convient pas ?', ['l’éthanol : il est miscible avec l’eau', 'le cyclohexane : il est moins dense que l’eau', 'le dichlorométhane : il est plus dense que l’eau'], 'La position (haut ou bas) importe peu pour le choix : l’essentiel est la non-miscibilité avec l’eau et la bonne solubilité du diiode. L’éthanol ne donne qu’une phase.', 'Le solvant doit donner deux phases avec l’eau.') },
     { id: 'gestes', titre: 'Les gestes', vue: { s: 'dichloromethane', so: 'diiode', ag: true, cache: 'phases' }, retenirTitre: 'À RETENIR : LE SOLVANT EXTRACTEUR',
       retenir: <FicheCriteres/>,
-      texte: <>Le diiode est extrait par le dichlorométhane (d = 1,33). Après décantation, vous voulez récupérer la phase organique violette.</>,
+      texte: <>Le diiode est extrait par le dichlorométhane (d = 1,33). Après décantation, vous voulez récupérer la phase organique violette. (En vrai : sous la hotte, avec gants et lunettes, car le dichlorométhane est suspecté d’être cancérogène.)</>,
       tache: qcm('Où se trouve la phase organique et comment la recueillir ?', ['en bas : on ouvre le robinet (bouchon retiré) et on la soutire', 'en haut : on ouvre le robinet pour la soutirer', 'en bas : on la verse par le haut de l’ampoule'], 'Le dichlorométhane est plus dense que l’eau : il est en bas. On retire le bouchon, on ouvre le robinet et on le soutire.', 'Qui est en bas : phase de d = 1,33 ou d = 1,00 ?') },
     { id: 'realiser', titre: 'Réalisez l’extraction', vue: { manip: true },
       texte: <>Le dichlorométhane (d = 1,33) et la solution aqueuse de diiode sont dans l’ampoule. Enchaînez les gestes avec les boutons, dans le bon ordre. Fermez le robinet quand l’interface entre la phase violette et la phase incolore arrive juste au robinet.</>,
@@ -168,17 +169,18 @@ export function SimulationExtraction() {
   const finParcours = (<span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
     <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
     <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0369a1')}><Pic n="target"/>Défi</button></span>);
-  const verifier = () => { const x = lireNombre(defi.reps.r), ok = isFinite(x) && proche(x, defi.vrai, 0.05); setDefi(d => ({ ...d, verifie: true, ok })); noterP(ok); };
+  const verifier = () => { const x = lireNombre(defi.reps.r), ok = isFinite(x) && proche(x, defi.vrai, 0.05); setDefi(d => ({ ...d, verifie: true, ok, corr: false })); noterP(ok); };
   const voletDefi = defi && (<div>
     <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : densité d’un solvant</div>
-    <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>On pèse {nbf(defi.V, 0)}{NB}mL de <strong>{lib(defi.cle)}</strong> : {nbf(defi.m, 2)}{NB}g. Calculez la densité d (ρ<sub>eau</sub> = 1,00{NB}g·mL⁻¹), puis dites si ce solvant sera en haut ou en bas de l’ampoule avec l’eau. Réponse avec 3 chiffres significatifs.</div>
+    <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>On pèse {nbf(defi.V, 0)}{NB}mL de <strong>{lib(defi.cle)}</strong> : {nbf(defi.m, 2)}{NB}g. Calculez la densité d (ρ<sub>eau</sub> = 1,00{NB}g·mL⁻¹). Réponse avec 3 chiffres significatifs.</div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0', fontSize: 14 }}><span>d =</span>
       <input value={defi.reps.r ?? ''} aria-label="Densité" onKeyDown={e => e.key === 'Enter' && document.getElementById('ext-verif')?.click()} onChange={e => setDefi(d => ({ ...d, reps: { r: e.target.value }, verifie: false }))} style={{ width: 90, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defi.verifie ? (defi.ok ? '#15803d' : '#dc2626') : KIT.bord}`, fontSize: 14 }}/></div>
     <IndiceDefi cache={false}>{'ρ = m ÷ V (g/mL) ; d = ρ ÷ ρ(eau) avec ρ(eau) = 1,00 g/mL.'}</IndiceDefi>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><button id="ext-verif" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button><button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button></div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
-      {defi.ok ? `✓ Correct : d ≈ ${nbf(defi.vrai, 2)}. Le ${lib(defi.cle)} est ${E.SOLVANTS[defi.cle].d < 1 ? 'au-dessus' : 'en dessous'} de l’eau.` : '✗ Vérifiez : ρ = m ÷ V, puis divisez par 1,00 g/mL.'}</div>}
-    <div style={{ marginTop: 8 }}><Ampoule solvant={defi.cle} titre="Ampoule du défi" cache={defi.verifie && defi.ok ? null : 'd'}/></div>
+      {defi.ok ? `✓ Correct : d ≈ ${nbf(defi.vrai, 2)}. Le ${lib(defi.cle)} est ${E.SOLVANTS[defi.cle].d < 1 ? 'au-dessus' : 'en dessous'} de l’eau.` : (() => { const x = lireNombre(defi.reps.r); return !isFinite(x) ? '✗ Ce n’est pas un nombre : écrivez par exemple 1,33.' : proche(x, defi.V / defi.m, 0.05) ? '✗ Vous avez divisé le volume par la masse : il faut diviser la masse par le volume (ρ = m ÷ V).' : proche(x, defi.m, 0.05) ? `✗ ${nbf(defi.m, 2)} est la masse, pas la densité : divisez-la par le volume ${nbf(defi.V, 0)} mL.` : x > defi.vrai ? '✗ Votre valeur est trop grande : vérifiez le calcul m ÷ V.' : '✗ Votre valeur est trop petite : vérifiez le calcul m ÷ V.'; })()}</div>}
+    {defi.verifie && !defi.ok && <VoirCorrection>ρ = m ÷ V = {nbf(defi.m, 2)} ÷ {nbf(defi.V, 0)} = {nbf(defi.vrai, 3)} g·mL⁻¹ ; d = ρ ÷ ρ<sub>eau</sub> = {nbf(defi.vrai, 3)} ÷ 1,00 = <b>{nbf(defi.vrai, 2)}</b>. Comme d {E.SOLVANTS[defi.cle].d < 1 ? '< 1' : '> 1'}, le {lib(defi.cle)} se place {E.SOLVANTS[defi.cle].d < 1 ? 'au-dessus' : 'en dessous'} de l’eau.</VoirCorrection>}
+    <div style={{ marginTop: 8 }}><Ampoule solvant={defi.cle} titre="Ampoule du défi" cache={defi.verifie && defi.ok ? null : 'phases'}/></div>
   </div>);
   const [vT, setVT] = useState(30), [nExt, setNExt] = useState(1), [sExt, setSExt] = useState('dichloromethane'), [sousExp, setSousExp] = useState('ampoule');
   const Kx = E.K_DIIODE[sExt], VEAU = 50, pct = n => 100 * E.fractionExtraite(Kx, VEAU, vT, n);
@@ -187,7 +189,7 @@ export function SimulationExtraction() {
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }} role="group" aria-label="Solvant extracteur">{['cyclohexane', 'dichloromethane', 'ether'].map(k => <button key={k} onClick={() => setSExt(k)} aria-pressed={sExt === k} style={stylePetitBouton(sExt === k, BLEU)}>{lib(k)}</button>)}</div>
     <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14, color: KIT.txt }}><span style={{ flex: '1 1 160px' }}>Volume total d’extractant</span><input type="range" min="10" max="60" step="5" value={vT} onChange={e => setVT(parseInt(e.target.value))} aria-label="Volume total d’extractant" style={{ flex: '2 1 140px', minHeight: 32 }}/><strong>{vT}{NB}mL</strong></label>
     <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14, color: KIT.txt }}><span style={{ flex: '1 1 160px' }}>Nombre d’extractions</span><div style={{ display: 'flex', gap: 4 }} role="group" aria-label="Nombre d’extractions">{[1, 2, 3, 4].map(n => <button key={n} onClick={() => setNExt(n)} aria-pressed={nExt === n} style={{ ...stylePetitBouton(nExt === n, ROUGE), minWidth: 36 }}>{n}</button>)}</div></label>
-    <div role="status" aria-live="polite" style={{ fontSize: 14, color: KIT.txt, marginTop: 8, lineHeight: 1.6 }}>{nExt} extraction{nExt > 1 ? 's' : ''} de {nbf(vT / nExt, 1)}{NB}mL : <strong>{nbf(pct(nExt), 1)}{NB}%</strong> du diiode passe dans le {lib(sExt)} ; il reste {nbf(100 - pct(nExt), 1)}{NB}% dans l’eau.</div>
+    <div role="status" aria-live="polite" style={{ fontSize: 14, color: KIT.txt, marginTop: 8, lineHeight: 1.6 }}>{nExt} extraction{nExt > 1 ? 's' : ''} de {nbf(vT / nExt, 1)}{NB}mL : <strong>{nbf(pct(nExt), 1)}{NB}%</strong> du diiode passe dans {lia(sExt)} ; il reste {nbf(100 - pct(nExt), 1)}{NB}% dans l’eau.</div>
     <div style={{ marginTop: 8 }}>{[1, 2, 3, 4].map(n => <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: KIT.txt, marginBottom: 4 }}><span style={{ width: 90 }}>{n} × {nbf(vT / n, 1)}{NB}mL</span><div style={{ flex: 1, background: '#e2e8f0', borderRadius: 4, height: 16 }}><div style={{ width: `${pct(n)}%`, background: n === nExt ? ROUGE : BLEU, height: 16, borderRadius: 4 }}/></div><span style={{ width: 52, textAlign: 'right' }}>{nbf(pct(n), 1)}{NB}%</span></div>)}</div>
     <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4 }}>Constat : pour le même volume total, <strong>fractionner</strong> extrait davantage. Mais chaque extraction demande du temps : on s’arrête quand le gain devient faible.</div>
   </div>);
