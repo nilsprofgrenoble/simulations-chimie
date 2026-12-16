@@ -1,12 +1,16 @@
 // « Séance express » : à partir d’un chapitre, 5 questions prêtes à ouvrir, sans rien choisir.
 // Principe : questions qualitatives d'abord (rythme vif, lisibles au tableau), une par capacité du programme à tour de rôle
 // (on balaie le chapitre au lieu de s'attarder sur un point), puis rangées de la plus facile à la plus difficile.
+// `points` (facultatif) : ensemble de points du programme (clés de `chapitre.themes`) déjà traités en classe ; la séance ne tire que dedans.
+// Vide ou absent = tout le chapitre.
 // Fonction pure : l'aléa est injecté pour les tests.
 export const NB_EXPRESS = 5;
 
-export function selectionExpress(chapitre, { n = NB_EXPRESS, deja = new Set(), hasard = Math.random } = {}) {
+export function selectionExpress(chapitre, { n = NB_EXPRESS, deja = new Set(), hasard = Math.random, points = null } = {}) {
   if (!chapitre || !Array.isArray(chapitre.questions)) return [];
-  const libres = chapitre.questions.filter(q => !deja.has(q.enonce));
+  const pointDe = Object.fromEntries((chapitre.capacites || []).map(c => [c[0], c[2]]));
+  const dansPoints = q => !points || !points.size || points.has(pointDe[q.cap]);
+  const libres = chapitre.questions.filter(q => !deja.has(q.enonce) && dansPoints(q));
   const melange = t => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(hasard() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ordreCap = (chapitre.capacites || []).map(c => c[0]);
   const choisies = [];

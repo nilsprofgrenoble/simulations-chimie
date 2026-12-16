@@ -119,7 +119,7 @@ export function Comptes({ classe, comptes, onFermer, onSuite, integre = false, s
       </div>
       {onSuite && <div data-suite-premiere-classe style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #fde68a' }}>
         <div style={{ fontWeight: 800, color: '#14532d', marginBottom: 4 }}>Étape suivante : votre première séance</div>
-        <div style={{ fontSize: 13.5, color: '#92400e', marginBottom: 8 }}>Choisissez votre chapitre : 5 questions prêtes à poser en direct, sans rien préparer. Les élèves répondent avec le téléphone et l’identifiant de leur fiche.</div>
+        <div style={{ fontSize: 13.5, color: '#92400e', marginBottom: 8 }}>Choisissez votre chapitre, puis vos questions en 2 minutes, ou laissez-nous en tirer 5 sur ce que vous avez déjà traité. Les élèves répondent avec le téléphone et l’identifiant de leur fiche.</div>
         <button onClick={onSuite} style={styleBouton(true, '#0b4f94')}>Lancer ma première séance express</button>
       </div>}
       <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #fde68a', fontSize: 13.5, color: '#92400e' }}>

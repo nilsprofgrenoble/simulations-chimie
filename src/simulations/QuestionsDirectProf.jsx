@@ -17,6 +17,7 @@ import { selectionExpress, NB_EXPRESS } from "./directExpress";
 import { CarteAvantLancer, BarreAction } from "./DirectRuban";
 import { AccueilEssai, BandeauEssai, ConseilEssai, FinEssai } from "./EssaiParcours";
 import { SceneEssai } from "./EssaiScene";
+import { lirePoints, ecrirePoints, basculerPoint, nbParPoint } from "./directPoints";
 import { pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
 import { LETTRES, COULEURS_LETTRES, TOLERANCE_DEFAUT_PCT, lireNombre, estJuste, melanger, repartitionQcm, statsNum, ecrireNombre, graduations,
@@ -339,13 +340,14 @@ function FormQuestion({ onAjouter, occupe }) {
 
 // ── Banque de questions : un chapitre du menu = une série de questions courtes, rangées par capacité exigible du programme ──
 const NIVEAUX_Q = ['', 'facile', 'moyen', 'difficile'];
-function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
+function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, points, chapitrePoints }) {
   const chapitres = Object.entries(BANQUE_DIRECT);
   const [chap, setChap] = useState(BANQUE_DIRECT[chapitreInitial] ? chapitreInitial : chapitres[0]?.[0] || ''), [choisies, setChoisies] = useState(() => new Set()), [msg, setMsg] = useState('');
   const [theme, setTheme] = useState(''), [niv, setNiv] = useState(''), [genre, setGenre] = useState(''), [vueEleve, setVueEleve] = useState(null);
   const B0 = BANQUE_DIRECT[chap];
   if (!B0) return null;
   const B = B0;
+  const pointsActifs = chap === chapitrePoints && points && points.size ? points : null;   // points traités cochés : les autres sont repliés, jamais cachés
   const deja = bq => dejaPresentes.has(bq.enonce);
   const capTheme = Object.fromEntries(B.capacites.map(c => [c[0], c[2]]));
   const visibles = B.questions.filter(q => (!theme || capTheme[q.cap] === theme) && (!niv || String(q.niv) === niv) && (!genre || (genre === 'calcul') === (q.type === 'num')));
@@ -384,7 +386,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
             Tout sélectionner ({ajoutables.length})
           </label>
           <span style={{ color: GRIS, fontSize: 13.5 }}>{visibles.length} question{visibles.length > 1 ? 's' : ''} affichée{visibles.length > 1 ? 's' : ''} sur {B.questions.length}</span>
-          <button type="button" data-ajout-express disabled={occupe || !ajoutables.length} onClick={() => ajouter(selectionExpress(B0, { deja: dejaPresentes }))} style={{ ...styleBouton(false, ACCENT), marginLeft: 'auto' }}>+ {NB_EXPRESS} questions variées</button>
+          <button type="button" data-ajout-express disabled={occupe || !ajoutables.length} onClick={() => ajouter(selectionExpress(B0, { deja: dejaPresentes, points: pointsActifs }))} style={{ ...styleBouton(false, ACCENT), marginLeft: 'auto' }}>+ {NB_EXPRESS} questions variées</button>
           <button type="button" disabled={occupe || !aAjouter.length} onClick={() => ajouter(aAjouter)} style={styleBouton(true, ACCENT)}>Ajouter la sélection ({aAjouter.length})</button>
         </div>
         {msg && <div role="status" style={{ color: msg.includes('ajout') ? VERT : '#b91c1c', fontWeight: 700 }}>{msg}</div>}
@@ -393,9 +395,11 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
         {B.capacites.map(([cle, texte]) => {
           const qs = visibles.filter(q => q.cap === cle);
           if (!qs.length) return null;
+          const replie = !!pointsActifs && !pointsActifs.has(capTheme[cle]);
           return (
-            <section key={cle} aria-label={texte} style={{ borderTop: `1px solid ${KIT.bord}`, paddingTop: 8 }}>
-              <div style={{ fontSize: 13.5, color: '#0b4f94', fontWeight: 800, marginBottom: 6 }}>{texte}</div>
+            <section key={cle} aria-label={texte} data-point-replie={replie || undefined} style={{ borderTop: `1px solid ${KIT.bord}`, paddingTop: 8 }}>
+              <details open={!replie || undefined}>
+              <summary style={{ fontSize: 13.5, color: '#0b4f94', fontWeight: 800, marginBottom: 6, cursor: replie ? 'pointer' : 'default', listStyle: replie ? undefined : 'none' }}>{texte}{replie && <span style={{ color: GRIS, fontWeight: 600 }}> (point non traité, {qs.length} question{qs.length > 1 ? 's' : ''})</span>}</summary>
               <div style={{ display: 'grid', gap: 8 }}>
                 {qs.map(q => (
                   <div key={q.id} style={{ display: 'grid', gridTemplateColumns: '24px 1fr', gap: 8, alignItems: 'start', opacity: deja(q) ? 0.55 : 1, borderLeft: `5px solid ${q.type === 'num' ? '#f59e0b' : '#60a5fa'}`, paddingLeft: 8 }}>
@@ -415,6 +419,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial }) {
                     </div>
                   </div>))}
               </div>
+              </details>
             </section>);
         })}
       </div>
@@ -493,6 +498,11 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const classeId = classe.id;
   const sansClasse = !essai && !classeId;            // séance avec code, sans classe (supabase/51) : élèves sans compte uniquement
   const [avecCode, setAvecCode] = useState(!essai);   // code de séance proposé d'office (à décocher si tous les élèves ont un identifiant)
+  // Points du programme déjà traités (P0) : gardés dans le navigateur de l'enseignant, par classe et chapitre (ou par chapitre pour une séance avec code sans classe)
+  const [points, setPoints] = useState(() => lirePoints(lireMemo, classeId, chapExpress, BANQUE_DIRECT[chapExpress]));
+  const [modeComposer, setModeComposer] = useState(false);
+  useEffect(() => { setPoints(lirePoints(lireMemo, classeId, chapExpress, BANQUE_DIRECT[chapExpress])); }, [classeId, chapExpress]);
+  const changerPoints = n => { setPoints(n); ecrirePoints(ecrireMemo, classeId, chapExpress, n); };
   const [invites, setInvites] = useState([]);       // élèves sans compte qui ont rejoint avec le code (« Élève 7 »)
 
   const agir = useCallback(async f => { setErreur(''); setOccupe(true); occupeRef.current = true; try { return await f(); } catch (e) { setErreur(messageErreur(e)); return false; } finally { occupeRef.current = false; setOccupe(false); } }, []);
@@ -593,7 +603,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     if (!essai) noterEvenement('direct_express');
     ecrireMemo(MEMO_CHAPITRE, chapExpress);
     const s = await A.creerSeance(classeId, B.titre, false, avecCode); const rows = [];
-    for (const [i, bq] of selectionExpress(B).entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
+    for (const [i, bq] of selectionExpress(B, { points }).entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
     if (!essai) marquerDejaLance();
     setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(null); setExpressFait(true);
   });
@@ -666,7 +676,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   }
   if (!seance) {
     const B = BANQUE_DIRECT[chapExpress];
-    const nbChoisies = B ? Math.min(NB_EXPRESS, B.questions.length) : 0;
+    const nbChoisies = B ? selectionExpress(B, { points }).length : 0;
+    const parPoint = nbParPoint(B), toutLeProgramme = !points.size;
     return (
       <>
       {!sansClasse && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} dejaServeur={dejaLanceServeur} />}
@@ -681,29 +692,44 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         <div style={{ display: 'grid', gap: 6 }}>
           <b style={{ fontSize: 15 }}>Choisissez le chapitre</b>
           <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />
-          <span data-express-explication style={{ color: GRIS, fontSize: 14, lineHeight: 1.45 }}>{nbChoisies < (B?.questions.length || 0) ? `Nous retenons ${nbChoisies} de ces questions` : `Les ${nbChoisies} questions sont retenues`}, une par point du programme, de la plus facile à la plus difficile. Vous pourrez en retirer ou en ajouter.</span>
         </div>
+        {B && <fieldset data-points-traites style={{ margin: 0, padding: '10px 12px', border: `1px solid ${KIT.bord}`, borderRadius: 12, display: 'grid', gap: 6, minWidth: 0 }}>
+          <legend style={{ fontWeight: 800, fontSize: 15, padding: '0 6px' }}>Points déjà traités en classe</legend>
+          <label data-point-tout style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14.5, cursor: 'pointer', fontWeight: 800 }}>
+            <input type="checkbox" checked={toutLeProgramme} onChange={() => changerPoints(new Set())} style={{ width: 20, height: 20, marginTop: 1, accentColor: ACCENT, flex: 'none' }} />
+            <span>Tout le programme du chapitre</span>
+          </label>
+          {B.themes.map(([cle, libelle]) => <label key={cle} data-point={cle} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14.5, cursor: 'pointer', lineHeight: 1.4 }}>
+            <input type="checkbox" checked={points.has(cle)} onChange={() => changerPoints(basculerPoint(points, cle))} style={{ width: 20, height: 20, marginTop: 1, accentColor: ACCENT, flex: 'none' }} />
+            <span>{libelle} <span style={{ color: GRIS }}>({parPoint[cle] || 0})</span></span>
+          </label>)}
+          <span data-express-explication style={{ color: GRIS, fontSize: 13.5, lineHeight: 1.45 }}>{toutLeProgramme ? 'Cochez les points déjà vus : la séance express ne posera que des questions dessus, et « Composer ma séance » repliera les autres. ' : 'La séance express ne posera que des questions sur les points cochés. '}Ce choix est gardé sur cet ordinateur{sansClasse ? ' pour ce chapitre' : ' pour cette classe et ce chapitre'}.</span>
+        </fieldset>}
         {!sansClasse && <label data-avec-code style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14.5, lineHeight: 1.45, cursor: 'pointer' }}>
           <input type="checkbox" checked={avecCode} onChange={e => setAvecCode(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1, accentColor: ACCENT, flex: 'none' }} />
           <span><b>Ouvrir aussi avec un code</b> (affiché en grand au tableau) : les élèves qui n’ont pas leur identifiant rejoignent sans compte (« Élève 7 », sans étoiles ni bilan). Décochez si toute la classe a son identifiant.</span>
         </label>}
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
-        <div style={{ display: 'grid', gap: 6 }}>
-          <button type="button" data-lancer-express onClick={lancerExpress} disabled={occupe || !!erreur || !nbChoisies} style={{ ...styleBouton(true, ACCENT), fontSize: 17, padding: '13px 22px', borderRadius: 14, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><Pic n="play" />Lancer la séance ({nbChoisies} questions)</button>
-          {sansClasse && <span style={{ fontSize: 13.5, color: GRIS, textAlign: 'center' }}>Le code s’affiche dès le lancement : projetez-le, vos élèves le tapent sur <b>paillasse-virtuelle.fr/direct</b>.</span>}
+        <div data-deux-choix style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
+          <button type="button" data-composer-ma-seance aria-expanded={modeComposer} onClick={() => setModeComposer(m => !m)} disabled={occupe} style={{ ...styleBouton(false, ACCENT), minHeight: 92, padding: '12px 16px', borderRadius: 14, display: 'grid', gap: 3, alignContent: 'center', textAlign: 'left', border: `2px solid ${ACCENT}` }}>
+            <b style={{ fontSize: 17 }}><Pic n="book" />Composer ma séance</b>
+            <span style={{ fontSize: 13.5, fontWeight: 500 }}>Je choisis mes questions dans la banque ou j’écris les miennes.</span>
+          </button>
+          <button type="button" data-lancer-express onClick={lancerExpress} disabled={occupe || !!erreur || !nbChoisies} style={{ ...styleBouton(true, ACCENT), minHeight: 92, padding: '12px 16px', borderRadius: 14, display: 'grid', gap: 3, alignContent: 'center', textAlign: 'left', border: `2px solid ${ACCENT}` }}>
+            <b style={{ fontSize: 17 }}><Pic n="play" />Séance express</b>
+            <span style={{ fontSize: 13.5, fontWeight: 500 }}>{nbChoisies} question{nbChoisies > 1 ? 's' : ''} tirées {toutLeProgramme ? 'sur tout le chapitre' : 'sur les points cochés'}, prêtes à ouvrir.</span>
+          </button>
         </div>
-        <details data-composer style={{ borderTop: `1px solid ${KIT.bord}`, paddingTop: 10 }}>
-          <summary style={{ cursor: 'pointer', fontWeight: 700, color: ACCENT, fontSize: 14.5 }}>Ou composer la séance moi-même</summary>
-          <div data-direct style={{ display: 'grid', gap: 10, marginTop: 10 }}>
-            <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14 }}>Vous partez d’une séance vide et vous piochez dans la banque, ou vous écrivez vos questions (QCM ou réponse numérique).</p>
-            <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Lancer une séance vide</button>
-              <button type="button" data-preparer onClick={preparer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Préparer sans lancer</button>
-            </div>
-            <p style={{ margin: 0, color: GRIS, fontSize: 13.5 }}>« Préparer sans lancer » crée une séance que les élèves ne voient pas : vous y ajoutez et relisez les questions depuis chez vous, puis vous la lancez en classe en un clic.</p>
+        {sansClasse && <span style={{ fontSize: 13.5, color: GRIS, textAlign: 'center' }}>Le code s’affiche dès le lancement : projetez-le, vos élèves le tapent sur <b>paillasse-virtuelle.fr/direct</b>.</span>}
+        {modeComposer && <div data-composer data-direct style={{ display: 'grid', gap: 10, borderTop: `1px solid ${KIT.bord}`, paddingTop: 10 }}>
+          <p style={{ margin: 0, color: GRIS, lineHeight: 1.5, fontSize: 14 }}>Vous partez d’une séance vide et vous piochez dans la banque{toutLeProgramme ? '' : ' (les points non cochés y sont repliés, pas cachés)'}, ou vous écrivez vos questions (QCM ou réponse numérique).</p>
+          <label style={{ display: 'grid', gap: 4, fontWeight: 700, fontSize: 14 }}>Nom de la séance<input value={titre} onChange={e => setTitre(e.target.value)} maxLength={80} style={champ} /></label>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" onClick={lancer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Lancer une séance vide</button>
+            <button type="button" data-preparer onClick={preparer} disabled={occupe || !!erreur} style={styleBouton(false, ACCENT)}>Préparer sans lancer</button>
           </div>
-        </details>
+          <p style={{ margin: 0, color: GRIS, fontSize: 13.5 }}>« Préparer sans lancer » crée une séance que les élèves ne voient pas : vous y ajoutez et relisez les questions depuis chez vous, puis vous la lancez en classe en un clic.</p>
+        </div>}
       </section>
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
       {!sansClasse && <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} />}
@@ -807,7 +833,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       {/* Ajouter des questions : replié tant que la séance en a déjà (séance express), pour garder l'écran lisible */}
       {!essai && <details data-ajouter-questions open={!questions.length || undefined} style={{ margin: '4px 0 0' }}>
         <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 15, padding: '8px 0' }}><Pic n="plus"/>Ajouter des questions (banque ou les vôtres)</summary>
-        <BanqueDirect chapitreInitial={expressFait ? chapExpress : chapitre} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
+        <BanqueDirect chapitreInitial={expressFait ? chapExpress : chapitre} points={points} chapitrePoints={chapExpress} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
         <FormQuestion onAjouter={ajouter} occupe={occupe} />
       </details>}
       {!brouillon && (
