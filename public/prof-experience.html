@@ -9,22 +9,31 @@
 <style>
   :root { --bleu: #1d5c8c; --bleu-f: #174b73; --bleu-clair: #e8f1f8; --orange: #f5a623; --fond: #f4f6f9; --bord: #d5dde6; --texte: #1c2430; --doux: #5b6675; --ombre: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texte); background: var(--fond); line-height: 1.5; }
+  body { margin: 0; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif; font-size: 16px; font-weight: 400; color: #2b3544; background: var(--fond); line-height: 1.6; }
+  strong, b { font-weight: 600; }
   header { background: #fff; border-bottom: 4px solid var(--orange); padding: 6px 20px; }
   header .barre { max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
   header .logo img { height: 44px; display: block; }
   header .sep { width: 2px; align-self: stretch; background: #e3e8ee; }
-  header h1 { font-size: 1.3rem; margin: 0; color: var(--bleu); }
+  header h1 { font-size: 1.3rem; font-weight: 600; margin: 0; color: var(--bleu); }
   header p { margin: 1px 0 0; color: var(--doux); font-size: .9rem; }
   main { max-width: 960px; margin: 0 auto; padding: 18px 16px 30px; }
-  h2 { font-size: 1.15rem; margin: 26px 0 10px; color: var(--bleu); }
+  h2 { font-size: 1.2rem; font-weight: 600; margin: 30px 0 10px; color: var(--bleu); }
   .carte { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 18px; box-shadow: var(--ombre); }
   .carte ul { margin: 0; padding-left: 20px; }
-  .carte li { margin: 4px 0; }
+  .carte li { margin: 6px 0; font-weight: 400; }
   .carte p { margin: 6px 0; }
-  .schema svg { width: 100%; height: auto; display: block; }
+  .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+  .photos figure { margin: 0; background: #fff; border: 1px solid var(--bord); border-radius: 14px; overflow: hidden; box-shadow: var(--ombre); }
+  .photos img { width: 100%; height: 300px; object-fit: contain; background: #f1f4f8; display: block; cursor: zoom-in; }
+  .photos figcaption { padding: 10px 14px 12px; font-size: .92rem; color: #475467; }
+  .refs td:first-child { white-space: normal; width: auto; }
+  .refs td { font-size: .95rem; }
+  .refs .ref { color: #475467; }
+  #agrandie { position: fixed; inset: 0; background: rgba(16,24,40,.85); display: none; align-items: center; justify-content: center; z-index: 10; cursor: zoom-out; padding: 14px; }
+  #agrandie img { max-width: 100%; max-height: 100%; border-radius: 8px; background: #fff; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  a.btn, button.btn { font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; border-radius: 10px; border: 2px solid var(--bleu); padding: 7px 14px; color: var(--bleu); background: #fff; }
+  a.btn, button.btn { font: inherit; font-weight: 600; font-size: .95rem; text-decoration: none; cursor: pointer; border-radius: 10px; border: 2px solid var(--bleu); padding: 7px 14px; color: var(--bleu); background: #fff; }
   a.btn.plein { background: var(--bleu); color: #fff; }
   .prog { margin: 0 0 16px; }
   .prog h3 { font-size: 1rem; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -32,7 +41,7 @@
   pre .mod { background: #5c4a00; color: #fff3bf; display: block; }
   table { border-collapse: collapse; width: 100%; }
   td { padding: 6px 8px; border-top: 1px solid var(--bord); vertical-align: top; }
-  td:first-child { white-space: nowrap; font-weight: 700; color: var(--bleu); width: 1%; }
+  td:first-child { white-space: nowrap; font-weight: 600; color: var(--bleu); width: 1%; }
   .doux { color: var(--doux); font-size: .88rem; }
   .avert { background: #fff8e6; border: 1px solid #f0d58c; border-radius: 12px; padding: 10px 14px; margin-top: 14px; }
   code { font-size: .88em; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
@@ -80,7 +89,10 @@ if (!f || !f.prof) {
     </div>
     <h2>Matériel par poste</h2>
     <div class="carte">${liste(p.materiel || [])}</div>
-    ${M[f.montage] ? `<h2>Montage</h2><div class="carte schema">${M[f.montage].svg()}${p.cablage ? liste(p.cablage) : ''}</div>` : ''}
+    ${p.references && p.references.length ? `<h2>Références pour commander</h2><div class="carte"><table class="refs">${p.references.map(r => `<tr><td><a href="${esc(r.lien)}" target="_blank" rel="noopener">${esc(r.nom)}</a>${r.note ? `<div class="doux">${esc(r.note)}</div>` : ''}</td><td class="ref">${esc(r.ref)}</td></tr>`).join('')}</table><p class="doux">Fournisseur : Gotronic (les autres éléments sont du matériel courant de laboratoire).</p></div>` : ''}
+    <h2>Montage</h2>
+    <div class="carte">${p.cablage ? liste(p.cablage) : ''}</div>
+    ${p.photos && p.photos.length ? `<div class="photos" style="margin-top:14px">${p.photos.map(q => `<figure><img src="${esc(q.src)}" alt="${esc(q.legende)}" loading="lazy"><figcaption>${esc(q.legende)}</figcaption></figure>`).join('')}</div>` : (M[f.montage] ? `<div class="carte" style="margin-top:14px">${M[f.montage].svg()}</div>` : '')}
     <h2>Programmes</h2>
     <div class="carte" id="programmes"><p class="doux">Chargement…</p></div>
     ${p.aModifier ? `<p class="doux">Lignes à modifier par les élèves : ${esc(p.aModifier)}</p>` : ''}
@@ -88,7 +100,10 @@ if (!f || !f.prof) {
     <div class="carte">${liste([...(p.pieges || []), ...generique])}</div>
     ${p.deroule ? `<h2>Déroulé possible de la séance</h2><div class="carte"><table>${p.deroule.map(([d, a]) => `<tr><td>${esc(d)}</td><td>${esc(a)}</td></tr>`).join('')}</table>${p.noteDeroule ? `<p class="doux">${esc(p.noteDeroule)}</p>` : ''}</div>` : ''}
     ${p.corrige ? `<div class="avert">${esc(p.corrige)}</div>` : ''}`;
-  if (M[f.montage] && f.montage === 'regulation') M.regulation.maj(racine.querySelector('.schema'), { T: 33.4, chauffe: 1 });
+  // clic sur une photo : agrandissement
+  const gd = document.createElement('div'); gd.id = 'agrandie'; gd.innerHTML = '<img alt="">'; document.body.appendChild(gd);
+  gd.addEventListener('click', () => { gd.style.display = 'none'; });
+  racine.querySelectorAll('.photos img').forEach(im => im.addEventListener('click', () => { gd.querySelector('img').src = im.src; gd.style.display = 'flex'; }));
 
   const zone = document.getElementById('programmes');
   const progs = f.programmes || [];

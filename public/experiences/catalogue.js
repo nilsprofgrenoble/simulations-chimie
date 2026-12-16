@@ -17,24 +17,39 @@ window.EXPERIENCES = {
     demo: 'regulation',
     evenements: ['porte ouverte', 'porte refermée', 'ventilateur allumé', 'ventilateur éteint', 'enceinte couverte'],
     // Fiche professeur (prof-experience.html?tp=regulation) : jamais de corrigé ici, la page est publique.
+    // references : { nom, ref, lien, note } ; photos : { src, legende } (images dans public/experiences/img/)
     prof: {
       materiel: [
-        'Une carte Arduino avec son Base Shield et un câble USB',
-        'Un module relais (Grove) sur la sortie D7',
-        'Une thermistance et une résistance r de 10 kΩ (pont diviseur lu sur l’entrée A0)',
-        'Une lampe 12 V 25 W et son alimentation 12 V, placées dans une enceinte isolante',
+        'Une carte Arduino (type Uno) et son câble USB',
+        '3 fils Arduino mâle/mâle et 2 fils Arduino mâle/femelle',
+        'Un module relais Grove et son Base Shield (ou un autre relais)',
+        'Une CTN de 10 kΩ, protégée si possible par des gaines rétractables',
+        'Une résistance de 10 kΩ',
+        'Une alimentation 12 V (l’alimentation noire réglable du lycée ne fournit pas assez de puissance, même réglée sur 12 V)',
+        'Une enceinte plastique avec une ampoule 12 V à l’intérieur, et deux fils : un terminé comme un fil Arduino, l’autre par une fiche banane',
+        'Un fil électrique avec un adaptateur pour l’alimentation 12 V (fiche banane amovible)',
         'Facultatif (perturbation) : un ventilateur placé à distance fixe, la même pour tous les postes',
         'Un ordinateur avec Chrome ou Edge par poste'
       ],
+      references: [
+        { nom: 'Module relais Grove', ref: 'Seeed 103020005 · Gotronic 31371', lien: 'https://www.gotronic.fr/art-module-relais-grove-103020005-19046.htm', note: 'Se branche sur une sortie digitale du Base Shield ; se ferme au niveau HIGH.' },
+        { nom: 'Grove Base Shield (v2)', ref: 'Seeed 103030000 · Gotronic 31243', lien: 'https://www.gotronic.fr/art-module-grove-base-shield-103030000-19068.htm', note: 'Se superpose à la carte Arduino (Uno R3 ou R4, Leonardo).' }
+      ],
       cablage: [
-        'Pont diviseur : la résistance r de 10 kΩ puis la thermistance (dans l’enceinte) ; la tension est lue sur A0.',
-        'Relais : commande sur D7 ; l’alimentation 12 V arrive sur la borne C du relais et la lampe est branchée entre la borne NO et le moins de l’alimentation.',
-        'Le schéma ci-dessus suit la même disposition ; les alimentations de la carte et du pont diviseur n’y sont pas dessinées.'
+        'Mesure : la CTN est branchée entre 5 V et l’entrée A0, la résistance r de 10 kΩ entre A0 et GND (la CTN est donc du côté 5 V).',
+        'Commande : le module relais est branché sur la sortie digitale D7 du Base Shield.',
+        'Puissance : le relais ferme le circuit entre l’alimentation 12 V et l’ampoule placée dans l’enceinte.'
+      ],
+      photos: [
+        { src: 'experiences/img/regulation-montage-vue-dessus.jpg', legende: 'Le montage vu de dessus : carte Arduino avec son Base Shield et le relais, CTN, enceinte avec l’ampoule, alimentation 12 V.' },
+        { src: 'experiences/img/regulation-relais-baseshield.png', legende: 'Le module relais Grove, relié à une sortie digitale du Base Shield superposé à la carte Arduino.' },
+        { src: 'experiences/img/regulation-cablage-ctn.png', legende: 'Le pont diviseur de la mesure : CTN entre 5 V et A0, résistance r de 10 kΩ entre A0 et GND.' },
+        { src: 'experiences/img/regulation-montage-arduino.jpg', legende: 'Un poste en place : la page de la Paillasse virtuelle s’affiche sur l’écran.' }
       ],
       aModifier: 'Programme A : la ligne Temperature_consigne (33,5 °C au départ). Programme B : les lignes Seuil_bas (32 °C) et Seuil_haut (35 °C).',
       pieges: [
         'Les seuils doivent rester entre 5 °C et 45 °C : au-delà, le programme coupe le chauffage (sécurité en cas de capteur débranché) et la page affiche « température anormale ».',
-        'Programme B : Seuil_bas doit être inférieur à Seuil_haut (la carte l’écrit sinon dans la fenêtre des messages).',
+        'Programme B : Seuil_bas doit être inférieur à Seuil_haut (sinon la carte l’écrit dans la fenêtre des messages).',
         'Deux groupes à la suite : l’enceinte du second groupe démarre chaude. Aérer quelques minutes entre les deux, ou faire noter la température de départ.',
         'Chaque groupe clique sur « Nouvelle séance » en arrivant : les mesures précédentes sont mises de côté et restent récupérables dans « Réglages du professeur ».'
       ],
