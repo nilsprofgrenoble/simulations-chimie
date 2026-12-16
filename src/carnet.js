@@ -32,13 +32,16 @@ export const PALIERS = [
   { n: 3, nom: 'Solide', icone: '🌳', seuil: 0.45 },
   { n: 4, nom: 'Expert·e', icone: '🏆', seuil: 0.75 },
 ];
+// Au-delà de ce nombre d'étoiles restantes, on ne montre pas le chiffre : « encore 825 ★ » décourage (audit UX, rang 22)
+export const RESTE_ATTEIGNABLE = 50;
 export function palier(etoiles, max) {
-  if (!max) return { ...PALIERS[0], suivant: null, reste: 0, frac: 0 };
+  if (!max) return { ...PALIERS[0], suivant: null, reste: 0, frac: 0, atteignable: false };
   const f = etoiles / max;
   const n = etoiles <= 0 ? 0 : f >= PALIERS[4].seuil ? 4 : f >= PALIERS[3].seuil ? 3 : f >= PALIERS[2].seuil ? 2 : 1;
   const suivant = n < 4 ? PALIERS[n + 1] : null;
   const cible = suivant ? Math.max(etoiles + 1, Math.ceil(suivant.seuil * max - 1e-9)) : null;
-  return { ...PALIERS[n], suivant, reste: cible ? cible - etoiles : 0, frac: Math.min(1, f) };
+  const reste = cible ? cible - etoiles : 0;
+  return { ...PALIERS[n], suivant, reste, frac: Math.min(1, f), atteignable: !!suivant && reste <= RESTE_ATTEIGNABLE };
 }
 
 // ── Niveau général : il faut 3·n·(n−1)/2 étoiles pour atteindre le niveau n (3, 9, 18, 30, 45…) ──

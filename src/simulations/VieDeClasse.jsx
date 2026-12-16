@@ -97,9 +97,13 @@ export function VieDeClasse({ lignes, apercu, rafraichir = 0 }) {
           <span className="vc-fin" aria-hidden="true">{atteint ? <Pic n="trophy" t={26}/> : <Pic n="globe" t={26}/>}</span>
         </div>
         <div style={{ fontSize: 14, opacity: .9 }}>
-          <b>{Math.min(reussites, objectif)}</b> sur {objectif} exercices réussis par la classe ({effectif} élève{effectif > 1 ? 's' : ''}). Chacun compte pour {MAX_PAR_ELEVE} au plus :
+          <b>{Math.min(reussites, objectif)}</b> sur {objectif} exercices réussis par la classe. Chacun compte pour {MAX_PAR_ELEVE} au plus :
           c’est l’effort de tous qui fait avancer la fusée.
           {prog.reussis > 0 && <> Toi, cette semaine : <b>{Math.min(prog.reussis, MAX_PAR_ELEVE)}</b> <Pic n="dumbbell"/></>}
+        </div>
+        {/* le serveur compte TOUS les comptes élève de la classe (supabase/05 : classe_semaine), qu'ils montrent leur pseudo ou non */}
+        <div data-eleves-comptes style={{ fontSize: 13, opacity: .85, marginTop: 6 }}>
+          Sont comptés : les <b>{effectif} élève{effectif > 1 ? 's' : ''}</b> de ta classe, même ceux qui n’ont encore rien fait cette semaine, qu’ils montrent leur pseudo ou non.
         </div>
       </div>
 

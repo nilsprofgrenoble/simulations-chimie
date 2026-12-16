@@ -215,7 +215,9 @@ export function Carnet({ lignes, naviguer, parties }) {
                     {[20, 45, 75].map(s => <span key={s} style={{ position: 'absolute', left: `${s}%`, top: 0, bottom: 0, width: 2, background: '#fff' }} />)}
                   </div>
                   <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 6 }}>
-                    {p.suivant ? <>Encore <b>{p.reste} ★</b> pour le palier <b><Emo e={p.suivant.icone}/>{p.suivant.nom}</b></> : <b style={{ color: c.couleur }}>Palier maximum atteint !</b>}
+                    {!p.suivant ? <b style={{ color: c.couleur }}>Palier maximum atteint !</b>
+                      : p.atteignable ? <>Encore <b>{p.reste} ★</b> pour le palier <b><Emo e={p.suivant.icone}/>{p.suivant.nom}</b></>
+                      : <span data-palier-lointain>Chaque étoile te rapproche du palier <b><Emo e={p.suivant.icone}/>{p.suivant.nom}</b>.</span>}
                   </div>
                 </>)}
             </div>); })}
