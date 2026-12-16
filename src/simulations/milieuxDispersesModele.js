@@ -16,7 +16,7 @@ export const NOMS_TYPES = ['mousse', 'mousse solide', 'aérosol', 'émulsion', '
 export const INSTAB = {
   'mousse': { pb: 'drainage du liquide entre les bulles, puis éclatement des bulles', cause: 'bulles de gaz bien plus légères que le liquide ; films liquides très minces et fragiles' },
   'émulsion': { pb: 'crémage ou sédimentation, floculation, coalescence', cause: 'différence de masse volumique, gouttes trop grosses, faible viscosité, attractions entre gouttes' },
-  'suspension': { pb: 'sédimentation, floculation', cause: 'particules plus denses que le liquide, grosses particules, attractions de van der Waals entre particules' },
+  'suspension': { pb: 'sédimentation, floculation', cause: 'particules de masse volumique différente de celle du liquide (plus denses : sédimentation ; moins denses : crémage), grosses particules, attractions de van der Waals entre particules' },
   'aérosol': { pb: 'dépôt des gouttes ou des particules (sédimentation), fusion des gouttes ou agglomération des particules', cause: 'gouttes ou particules bien plus denses que le gaz, gaz très peu visqueux' },
   'mousse solide': { pb: 'très stable : la matrice solide fige la dispersion', cause: 'phase continue solide : les bulles ne peuvent plus se déplacer' },
   'émulsion solide': { pb: 'très stable : la matrice solide fige la dispersion', cause: 'phase continue solide (ou semi-solide) : les gouttes ne peuvent plus se déplacer' },
@@ -41,7 +41,7 @@ export const produitsDe = (disp, cont) => PRODUITS.filter(p => p.disp === disp &
 
 // Problèmes et causes (défi de diagnostic)
 export const PROBLEMES = { cremage: 'crémage', sedimentation: 'sédimentation', floculation: 'floculation', coalescence: 'coalescence' };
-export const CAUSES = { densite: 'une différence de masse volumique entre les deux phases', attraction: 'des attractions entre objets dispersés (van der Waals, liaisons hydrogène) que rien ne compense', film: 'une interface mal protégée : le film entre deux gouttes se rompt' };
+export const CAUSES = { densite: 'une différence de masse volumique entre les deux phases', attraction: 'des attractions entre objets dispersés (van der Waals, liaisons hydrogène) que rien ne compense', film: 'une interface mal protégée (tensioactif insuffisant) : le film entre deux gouttes se rompt', taille: 'la taille des objets dispersés : plus ils sont gros, plus ils montent ou descendent vite (v proportionnelle à r²)', viscosite: 'une phase continue trop fluide : la vitesse de crémage ou de sédimentation varie en sens inverse de la viscosité' };
 export const CAUSE_DE = { cremage: 'densite', sedimentation: 'densite', floculation: 'attraction', coalescence: 'film' };
 export const SITUATIONS = [
   { pb: 'cremage', texte: 'Dans un flacon de lait cru laissé au repos, une couche blanche et épaisse de crème monte à la surface.' },
@@ -50,10 +50,12 @@ export const SITUATIONS = [
   { pb: 'sedimentation', texte: 'Dans un verre d’eau boueuse laissé au repos, les grains de terre tombent et le liquide s’éclaircit par le haut.' },
   { pb: 'floculation', texte: 'Au microscope, des particules de pigment forment des amas en flocons ; chaque particule garde sa forme et les amas se défont en agitant.' },
   { pb: 'floculation', texte: 'Des gouttelettes d’huile se collent en grappes sans fusionner ; une agitation douce les sépare de nouveau.' },
+  { pb: 'cremage', cause: 'taille', texte: 'Deux laits ont la même composition, mais les globules gras de l’un sont beaucoup plus gros que ceux de l’autre : la crème se forme en quelques heures dans le premier et presque pas dans le second.' },
+  { pb: 'sedimentation', cause: 'viscosite', texte: 'Une même poudre fine tombe au fond en quelques minutes dans de l’eau, mais reste en suspension plusieurs jours dans un sirop très visqueux.' },
   { pb: 'coalescence', texte: 'Une mayonnaise « tranche » : de grosses gouttes d’huile apparaissent et l’huile se sépare en nappe, de façon irréversible.' },
   { pb: 'coalescence', texte: 'Dans une émulsion mal stabilisée, deux gouttes voisines fusionnent en une goutte plus grosse, et le phénomène continue.' },
 ];
-export function tirageDiagnostic(rng = Math.random) { const s = SITUATIONS[Math.floor(rng() * SITUATIONS.length)]; return { ...s, cause: CAUSE_DE[s.pb] }; }
+export function tirageDiagnostic(rng = Math.random) { const s = SITUATIONS[Math.floor(rng() * SITUATIONS.length)]; return { ...s, cause: s.cause || CAUSE_DE[s.pb] }; }
 export function tirageClasser(rng = Math.random) { return PRODUITS[Math.floor(rng() * PRODUITS.length)]; }
 export function verifieClasser(p, disp, cont, type) { return disp === p.disp && cont === p.cont && type === typeDe(p.disp, p.cont); }
 export function verifieDiagnostic(s, pb, cause) { return pb === s.pb && cause === s.cause; }
