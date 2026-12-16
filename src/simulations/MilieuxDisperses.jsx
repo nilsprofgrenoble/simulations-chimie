@@ -73,7 +73,7 @@ export function SimulationMilieuxDisperses() {
       texte: <>La taille des objets compte aussi. On parle de <strong>dispersion colloïdale</strong> quand les objets font, dans au moins une direction, environ <strong>1 nm à 1 µm</strong> (définition de l’IUPAC). Un <strong>latex</strong> (de peinture par exemple) est formé de billes de polymère de l’ordre de 250 nm de diamètre (valeur illustrative) dispersées dans l’eau. Plus les objets sont petits, plus l’agitation thermique les maintient dispersés.</>,
       tache: { type: 'num', q: 'Diamètre d’une bille de latex de 250 nm, exprimé en micromètres', unite: 'µm', vrai: 0.25, tol: 0.02, affiche: v => fr(v, 2), cs: 2,
         calcul: () => ['1 µm = 1000 nm, donc 1 nm = 10⁻³ µm.', '250 nm = 250 × 10⁻³ µm = 0,25 µm.', 'Cette valeur est comprise entre 1 nm et 1 µm : la dispersion est colloïdale.'],
-        pieges: [[250, 'Vous n’avez pas converti : 1 µm = 1000 nm, donc le nombre en µm est 1000 fois plus petit.'], [0.025, 'Décalage d’une puissance de 10 : 250 nm = 250 ÷ 1000 µm.'], [0.00025, 'Vous avez divisé deux fois par 1000 : 250 nm ÷ 1000 = 0,25 µm.']],
+        pieges: [[250, 'Vous n’avez pas converti : 1 µm = 1000 nm, donc le nombre en µm est 1000 fois plus petit.'], [0.025, 'Décalage d’une puissance de 10 : 250 nm = 250 divisés par 1000 µm.'], [0.00025, 'Vous avez divisé deux fois par 1000 : 250 nm divisés par 1000 = 0,25 µm.']],
         expl: '250 nm = 0,25 µm : c’est dans le domaine colloïdal (de 1 nm à 1 µm).', indice: '1 µm = 1000 nm : on divise le nombre de nm par 1000.' } },
     { id: 'classer', titre: 'Classer les produits du chariot', focus: ['scene', 'curseur', 'mesures'],
       texte: <>Parmi les produits du chariot, un seul type correspond à des gouttelettes ou des particules <strong>dans l’air</strong>. Choisissez dans la liste un produit qui est un <strong>aérosol</strong> en vous aidant de la description de ses phases.</>,
@@ -85,7 +85,7 @@ export function SimulationMilieuxDisperses() {
     { id: 'densite', titre: 'Ce qui fait monter ou descendre les objets : masse volumique, taille, viscosité', focus: ['scene'],
       texte: <>Pour le crémage et la sédimentation, trois facteurs jouent : la <strong>différence de masse volumique</strong> entre les deux phases (plus elle est grande, plus le mouvement est rapide), la <strong>taille</strong> des objets (les gros vont plus vite) et la <strong>viscosité</strong> de la phase continue (un milieu épais freine). C’est la loi de Stokes, vue avec les émulsions : la vitesse augmente avec le carré du rayon et diminue quand la viscosité augmente.</>,
       tache: { type: 'qcm', q: 'Laquelle de ces actions ralentit le crémage d’une émulsion ?', ...QCM.densite,
-        expl: 'La vitesse de crémage varie comme le carré du rayon : des gouttes plus petites montent beaucoup plus lentement. Une plus grande différence de masse volumique ou une viscosité plus faible l’accélérerait.', indice: 'v est proportionnelle à r² × (différence de masse volumique) ÷ (viscosité).' } },
+        expl: 'La vitesse de crémage varie comme le carré du rayon : des gouttes plus petites montent beaucoup plus lentement. Une plus grande différence de masse volumique ou une viscosité plus faible l’accélérerait.', indice: 'v est proportionnelle à r² × (différence de masse volumique), et inversement proportionnelle à la viscosité.' } },
     { id: 'vdw', titre: 'Pourquoi des particules s’agglomèrent : van der Waals et liaison hydrogène', focus: ['scene'],
       texte: <>La <strong>floculation</strong> vient d’<strong>attractions</strong> entre les objets dispersés. Entre deux particules de même nature, les <strong>forces de van der Waals</strong> (interactions de dispersion et de polarisation) sont toujours attractives ; à courte distance elles les collent. Des <strong>liaisons hydrogène</strong> peuvent aussi relier des surfaces portant des groupes –OH (silice, cellulose). Pour éviter l’agglomération, il faut une répulsion (charges, polymères adsorbés), vue dans les simulations sur la stabilisation.</>,
       tache: { type: 'qcm', q: 'Pourquoi des particules de pigment s’agglomèrent-elles si on ne fait rien ?', ...QCM.vdw,
@@ -93,7 +93,7 @@ export function SimulationMilieuxDisperses() {
     { id: 'diagnostic', titre: 'Diagnostiquer une mayonnaise qui tranche', focus: ['scene'],
       texte: <>Une mayonnaise « tranche » : de grosses gouttes d’huile apparaissent, puis l’huile se sépare en nappe. En remuant, on ne retrouve pas la mayonnaise d’origine.</>,
       tache: { type: 'qcm', q: 'Quel phénomène explique ce que l’on observe ?', ...QCM.diagnostic,
-        expl: 'Des gouttes qui fusionnent en gouttes plus grosses, de façon irréversible (on ne retrouve pas l’état initial en remuant), c’est de la coalescence : le film d’interface entre les gouttes s’est rompu.', indice: 'Une floculation se défait en agitant ; une fusion de gouttes, non.' } },
+        expl: 'Des gouttes qui fusionnent en gouttes plus grosses, de façon irréversible (on ne retrouve pas l’état initial en remuant), c’est de la coalescence : l’interface est mal protégée (tensioactif insuffisant), le film entre les gouttes s’est rompu.', indice: 'Une floculation se défait en agitant ; une fusion de gouttes, non.' } },
     { id: 'bilan', titre: 'Le bilan : types de milieux dispersés et causes d’instabilité', focus: [],
       retenirTitre: 'À retenir : les problèmes de stabilité', retenir: <>
         <SvgCarteProblemes/>
@@ -165,7 +165,7 @@ export function SimulationMilieuxDisperses() {
         <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6, marginBottom: 6 }}>{defi.s.texte}</div>
         {selecteur('md-pb', 'Problème observé', defi.pb, ev => maj({ pb: ev.target.value }), Object.entries(M.PROBLEMES).map(([id, nom]) => ({ id, nom })), 'Choisir…')}
         {selecteur('md-ca', 'Cause principale', defi.cause, ev => maj({ cause: ev.target.value }), Object.entries(M.CAUSES).map(([id, nom]) => ({ id, nom })), 'Choisir…')}
-        <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Une phase dispersée qui monte ou descend relève d’une différence de masse volumique ; des amas réversibles viennent d’attractions entre objets ; une fusion irréversible de gouttes vient d’un film d’interface qui se rompt.</IndiceDefi></div>
+        <div style={{ marginTop: 8 }}><IndiceDefi cache={false}>Une phase dispersée qui monte ou descend relève d’une différence de masse volumique ; des amas réversibles viennent d’attractions entre objets ; une fusion irréversible de gouttes vient d’un film d’interface qui se rompt ; si seule la taille des objets ou la viscosité change entre deux situations, c’est la loi de Stokes (v proportionnelle à r², et inversement proportionnelle à la viscosité) qui explique la différence.</IndiceDefi></div>
       </>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
         <button id="md-verif" onClick={verifier} disabled={defi.kind === 'classer' ? !(defi.d && defi.c && defi.t) : !(defi.pb && defi.cause)} style={styleBouton(true, '#15803d')}>Vérifier</button>
@@ -173,6 +173,8 @@ export function SimulationMilieuxDisperses() {
       </div>
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
         {defi.ok ? '✓ Correct. ' : '✗ Pas tout à fait. '}
+        {!defi.ok && defi.kind === 'classer' && <>Phase dispersée : {defi.d === defi.p.disp ? 'juste' : 'à revoir'} ; phase continue : {defi.c === defi.p.cont ? 'juste' : 'à revoir'} ; type : {defi.t === M.typeDe(defi.p.disp, defi.p.cont) ? 'juste' : 'à revoir'}. </>}
+        {!defi.ok && defi.kind === 'diagnostic' && <>Problème : {defi.pb === defi.s.pb ? 'juste' : 'à revoir'} ; cause : {defi.cause === defi.s.cause ? 'juste' : 'à revoir'}. </>}
         {defi.kind === 'classer' && <>{defi.p.nom} : {defi.p.detail} ; phase dispersée : {defi.p.disp}, phase continue : {defi.p.cont}, soit {M.typeDe(defi.p.disp, defi.p.cont)}.</>}
         {defi.kind === 'diagnostic' && <>{M.PROBLEMES[defi.s.pb]}, dû à {M.CAUSES[defi.s.cause]}.</>}
       </div>}
@@ -236,6 +238,7 @@ export function SimulationMilieuxDisperses() {
       <li><strong>Taille</strong> : le domaine colloïdal correspond à des dimensions d’environ 1 nm à 1 µm dans au moins une direction (définition de l’IUPAC, Gold Book « colloidal »). La limite avec les suspensions et émulsions grossières est conventionnelle. La taille de 250 nm d’un latex est une valeur illustrative.</li>
       <li><strong>Émulsion solide</strong> : le beurre est classé ici comme gouttelettes d’eau dans une matière grasse partiellement cristallisée ; la frontière entre solide et liquide très visqueux est une simplification.</li>
       <li><strong>Stabilité</strong> : les phénomènes de crémage, sédimentation, floculation et coalescence sont décrits qualitativement ; la loi de Stokes (vitesse proportionnelle à r² et à la différence de masse volumique, inversement proportionnelle à la viscosité) suppose des objets sphériques, isolés et un milieu peu concentré. Dans un solide ou un milieu très visqueux, les objets sont figés : le milieu est stable à l’échelle de temps usuelle, ce qui ne l’empêche pas de vieillir autrement.</li>
+      <li><strong>Floculation</strong> : supposée faible et réversible par agitation ; des attractions fortes peuvent donner une agglomération irréversible (coagulation), non traitée ici.</li>
       <li><strong>Forces d’attraction</strong> : les forces de van der Waals (dispersion, polarisation) sont attractives entre particules de même nature ; la répulsion électrostatique et stérique qui les compense est étudiée dans les simulations sur la stabilisation (charge de surface, dispersants, tensioactifs).</li>
       <li><strong>Hors modèle</strong> : mûrissement d’Ostwald, drainage détaillé des mousses, rhéologie, gels.</li>
     </ul>);
