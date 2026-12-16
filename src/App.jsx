@@ -1288,11 +1288,15 @@ export default function App() {
             maxWidth: 1100, margin: "0 auto", width: "100%", boxSizing: "border-box",
           }}>
             <span aria-hidden="true" className="barre-titre-ico" style={{ width: 56, height: 56, borderRadius: 18, background: [324, 325].includes(activeId) ? 'transparent' : `${active.color}22`, color: active.color, "--ia": `${active.color}55`, display: "grid", placeItems: "center", flexShrink: 0 }}>{({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId] ? <IconeFichier type={({ 124: 'grapheur', 324: 'tableur', 325: 'texte' })[activeId]} t={44}/> : <Emo e={active.icon} t={34}/>}</span>
+            <div className="barre-titre-bloc" style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
             <h1 className="barre-titre-h1" style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
                 {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : active.label}
               </span>
             </h1>
+            {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
+            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={`Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>Niveau {active.niveau}</div>}
+            </div>
             {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={donnerDevoir} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
                 <Pic n="pin"/>{activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}

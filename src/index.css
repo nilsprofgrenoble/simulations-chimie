@@ -216,6 +216,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: #0b4f94; }
   .barre-titre-ico { width: 36px !important; height: 36px !important; border-radius: 12px !important; overflow: hidden; }
   .barre-titre-ico > * { transform: scale(.78); }
   .barre-titre-h1 { font-size: 20px !important; line-height: 1.15 !important; flex: 1 1 140px !important; }
+  .barre-titre-bloc { flex: 1 1 140px !important; }
+  .barre-titre-niveau { font-size: 12px !important; margin-top: 4px !important; }
   .barre-titre-partage { padding: 0 10px !important; min-width: 40px; height: 40px; justify-content: center; }
   .barre-titre-partage .txt-partage { display: none; }
   .barre-titre-devoir { padding: 6px 11px !important; font-size: 12.5px !important; }
