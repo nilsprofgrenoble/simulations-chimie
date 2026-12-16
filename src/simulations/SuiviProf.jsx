@@ -16,7 +16,7 @@ import { StatsExosProf, StatsSimsProf, StatsDefisProf } from "./StatsExosProf";
 import { chapitresDe } from "../chapitres";
 import { SyntheseProf } from "./SyntheseProf";
 import { ChapitreClasse } from "./ChapitreClasse";
-import { PartageClasse } from "./PartageClasse";
+import { PartageClasse, EquipeClasse } from "./PartageClasse";
 import { EtablissementClasse } from "./EtablissementClasse";
 import { OuvrirClassement } from "./OuvrirClassement";
 import { EncartEngagement } from "./EncartEngagement";
@@ -135,6 +135,16 @@ const css = `
   .sp { max-width: 1100px; margin: 0 auto; text-align: left; }
   /* En-tête : le nom de la classe en titre, un menu discret pour le reste */
   .sp-tete-page { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
+  .sp-equipe { display: inline-flex; align-items: center; gap: 8px; }
+  .sp-initiales { display: inline-flex; }
+  .sp-initiales > span { width: 32px; height: 32px; margin-left: -7px; border-radius: 50%; border: 2px solid #fff; background: #fff4dd; color: #8a4b00; display: grid; place-items: center; font: 800 12.5px Inter, system-ui, sans-serif; }
+  .sp-initiales > span:first-child { margin-left: 0; }
+  .sp-initiales > span.moi { background: #dce9f7; color: #0b4f94; }
+  .sp-inviter { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #0b4f94; background: #fff; color: #0b4f94; border-radius: 999px; padding: 7px 14px; font: 700 14.5px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  .sp-inviter:hover, .sp-inviter[aria-expanded="true"] { background: #eef4fb; }
+  .sp-inviter:focus-visible { outline: 3px solid #0b4f94; outline-offset: 2px; }
+  .sp-equipe-panneau { flex-basis: 100%; order: 5; background: #fff; border: 1.5px solid #0b4f94; border-radius: 16px; padding: 12px 14px; }
+  .sp-equipe-panneau > div[data-partage] { margin: 8px 0 0 !important; border: 0 !important; padding: 0 !important; background: none !important; }
   .sp-select { appearance: none; -webkit-appearance: none; border: 1px solid #d5dfeb; border-radius: 999px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230c1a2e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center; padding: 8px 36px 8px 16px; font: 800 18px Outfit, Inter, system-ui, sans-serif; color: #0c1a2e; max-width: 100%; cursor: pointer; }
   .sp-select:hover { border-color: #0b4f94; }
   .sp-menu { position: relative; margin-left: auto; height: 40px; }
@@ -217,8 +227,9 @@ const css = `
   @media (max-width: 480px) { .sp-menu { margin-left: 0; } .sp-menu-liste { right: 0; left: auto; min-width: min(250px, calc(100vw - 32px)); } }
   /* Téléphone : le menu du compte se réduit à côté de la classe ; les onglets deviennent une grille de 3 × 2 cases à pictogramme */
   @media (max-width: 560px) {
-    .sp-tete-page { flex-wrap: nowrap; }
-    .sp-select { flex: 1 1 auto; min-width: 0; }
+    .sp-tete-page { flex-wrap: wrap; row-gap: 8px; }
+    .sp-select { flex: 1 1 0; min-width: 0; }
+    .sp-equipe { order: 4; flex-basis: 100%; }
     .sp-menu > summary { padding: 0 12px; }
     .sp-menu > summary .sp-menu-txt { display: none; }
     .sp-onglets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; border-bottom: 0; margin: 12px 0 16px; }
@@ -580,6 +591,7 @@ export function SimulationSuiviProf({ naviguer }) {
           {!classes.length && <option value="">{classesLues ? 'Aucune classe' : 'Chargement…'}</option>}
           {classes.map(c => <option key={c.id} value={c.id}>{c.nom}{moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
         </select>
+        {classe && <EquipeClasse key={classe.id} classe={classe} proprio={proprio} occupe={occupe} proteger={proteger} setMsg={setMsg} onQuitte={async () => { setClasseId(''); await chargerClasses(); }} />}
         <details className="sp-menu" data-menu-classe>
           <summary aria-label="Mon compte et outils"><Pic n="user"/><span className="sp-menu-txt">Mon compte et outils</span> <span aria-hidden="true">▾</span></summary>
           <div className="sp-menu-liste">

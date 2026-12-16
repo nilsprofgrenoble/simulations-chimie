@@ -1287,7 +1287,8 @@ export default function App() {
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={donnerDevoir} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
                 <Pic n="pin"/>{activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}
-            <button onClick={partager} className="barre-titre-partage" aria-label="Partager le lien de cette page" style={{
+            {/* Mes classes (n° 40) : espace privé, le bouton « Partager » (le lien de la page) s'y confondait avec le partage de la classe (audit UX, rang 24) */}
+            {activeId !== 40 && <button onClick={partager} className="barre-titre-partage" aria-label="Partager le lien de cette page" style={{
               display:"flex", alignItems:"center", gap:6,
               padding:"8px 16px", borderRadius:999, border:"1.5px solid #d5dfeb",
               background: copyMsg ? "#2a9d8f" : "#ffffff",
@@ -1297,7 +1298,7 @@ export default function App() {
               whiteSpace:"nowrap",
             }}>
               {copyMsg ? '✓ ' + copyMsg : <><Pic n="link"/><span className="txt-partage">Partager</span></>}
-            </button>
+            </button>}
           </div>
         )}
 
