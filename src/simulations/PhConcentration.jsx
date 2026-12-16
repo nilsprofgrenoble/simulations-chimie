@@ -28,7 +28,7 @@ const tire = t => t[Math.floor(Math.random() * t.length)];
 const CONCS = [0.1, 0.05, 0.03, 0.02, 0.01, 0.005, 0.003, 0.002, 0.001, 0.0005, 0.0001];   // concentrations de départ proposées (mol·L⁻¹)
 const PRESET = { i: 4, k: 0 };
 const IDS = ['solution', 'def', 'ph1', 'mant', 'inverse', 'dil', 'prevoir', 'serie', 'protocole', 'fact100', 'graphe', 'limite1', 'limite2', 'bravo'];
-const SCENES = { solution: 1e-2, def: 1e-2, ph1: 1e-2, mant: 4.0e-3, inverse: M.concDePH(3.40) };    // concentration de S₀ imposée aux premières étapes
+const SCENES = { solution: 1e-2, def: 1e-2, ph1: 1e-2, mant: 4.0e-3, inverse: M.concDePH(3.40), fact100: 4.0e-3 };    // concentration de S₀ imposée aux premières étapes
 const Sk = k => <>S<sub>{k}</sub></>;
 
 // ---------- formules ----------
@@ -133,10 +133,10 @@ export function SimulationPhConcentration() {
 
   // ---------- grandeurs effectives ----------
   const C0 = enGuide ? (SCENES[idE] ?? 1e-2) : CONCS[ti.i];
-  const k = dd ? 0 : (suitSerie ? ti.k : 0);
+  const k = dd || (enGuide && idE === 'fact100') ? 0 : (suitSerie ? ti.k : 0);
   const Ck = M.concApres(C0, k), lignes = M.serie(C0, k);
   const pHlu = M.pHMesure(Ck), logC = M.pHDeConc(Ck);
-  const montrerPH = enGuide ? ({ solution: false, def: false, ph1: okEtape, mant: okEtape, inverse: true, dil: k === 0, prevoir: k === 0 || okEtape }[idE] ?? true) : true;
+  const montrerPH = enGuide ? ({ solution: false, def: false, ph1: okEtape, mant: okEtape, inverse: true, dil: k === 0, prevoir: k === 0 || okEtape, fact100: okEtape }[idE] ?? true) : true;
   const montrerC = enGuide ? !(idE === 'inverse' && !okEtape) : true;
 
   // ---------- états attendus (rétablissements du parcours) ----------
@@ -155,15 +155,15 @@ export function SimulationPhConcentration() {
         indice: 'Combien d’ions H₃O⁺ une molécule HCl fournit-elle quand elle réagit totalement avec l’eau ?' } },
     { id: 'def', titre: 'Définition du pH', focus: ['scene'],
       texte: <>Le <strong>pH</strong> d’une solution aqueuse se définit par :{FORM_PH}où <em>c</em>° = 1{NB}mol·L⁻¹ est la concentration standard et « log » le logarithme décimal (log 10<sup>n</sup> = n). On calcule avec [H₃O⁺] en mol·L⁻¹.</>,
-      tache: { type: 'qcm', q: 'Pourquoi divise-t-on [H₃O⁺] par c° dans cette définition ?', options: ['pour obtenir un nombre sans unité : on ne prend le log que d’un nombre', 'pour convertir la concentration en moles par mètre cube, unité du SI', 'pour que le pH reste toujours compris entre 0 et 14, quelle que soit C'], bonne: 0,
+      tache: { type: 'qcm', q: 'Pourquoi divise-t-on [H₃O⁺] par c° dans cette définition ?', options: ['pour convertir la concentration en moles par mètre cube, unité du SI', 'pour obtenir un nombre sans unité : on ne prend le log que d’un nombre', 'pour que le pH reste toujours compris entre 0 et 14, quelle que soit C'], bonne: 1,
         expl: 'On ne calcule le logarithme que d’un nombre sans unité : [H₃O⁺] / c° n’a pas d’unité. Comme c° = 1 mol·L⁻¹, la valeur numérique ne change pas : on peut calculer directement avec [H₃O⁺] exprimée en mol·L⁻¹.',
         indice: 'Quelle condition doit remplir le nombre dont on prend le logarithme ?' } },
     { id: 'ph1', titre: 'Calculer un pH', focus: ['scene', 'mesures'],
-      texte: <>La solution de l’étape 1 a pour concentration en ions oxonium [H₃O⁺] = 1,0{NB}×{NB}10⁻²{NB}mol·L⁻¹. Calculez son pH ; le pH-mètre indiquera la valeur après votre réponse.</>,
-      tache: { type: 'num', q: 'pH de la solution', unite: '', vrai: 2.0, tol: 0.02, affiche: v => nbf(v, 1), carnet: 'pH de la solution à 1,0 × 10⁻² mol·L⁻¹',
-        calcul: () => ['[H₃O⁺] / c° = 1,0 × 10⁻² / 1 = 1,0 × 10⁻² (nombre sans unité).', 'log(10⁻²) = −2, donc pH = −(−2) = 2,0.'],
+      texte: <>La solution de l’étape 1 a pour concentration en ions oxonium [H₃O⁺] = 1,0{NB}×{NB}10⁻²{NB}mol·L⁻¹. Calculez son pH avec <strong>2 décimales</strong> ; le pH-mètre indiquera la valeur après votre réponse.</>,
+      tache: { type: 'num', q: 'pH de la solution', unite: '', vrai: 2.0, tol: 0.02, affiche: v => nbf(v, 2), cs: 3, carnet: 'pH de la solution à 1,0 × 10⁻² mol·L⁻¹',
+        calcul: () => ['[H₃O⁺] / c° = 1,0 × 10⁻² / 1 = 1,0 × 10⁻² (nombre sans unité).', 'log(10⁻²) = −2, donc pH = −(−2) = 2,00 (2 décimales, car [H₃O⁺] a 2 chiffres significatifs).'],
         pieges: [[-2, 'Le pH est −log([H₃O⁺]/c°) : il y a un signe moins devant le logarithme.'], [0.01, 'Vous avez recopié [H₃O⁺] : le pH est −log de cette valeur.']],
-        expl: 'pH = −log(1,0 × 10⁻²) = 2,0.', indice: 'log(10ⁿ) = n : quel est l’exposant de 10 dans 1,0 × 10⁻² ?' } },
+        expl: 'pH = −log(1,0 × 10⁻²) = 2,00.', indice: 'log(10ⁿ) = n : quel est l’exposant de 10 dans 1,0 × 10⁻² ?' } },
     { id: 'mant', titre: 'Quand ce n’est pas une puissance de 10', focus: ['scene', 'mesures'],
       texte: <>Une autre solution d’acide chlorhydrique a pour concentration [H₃O⁺] = 4,0{NB}×{NB}10⁻³{NB}mol·L⁻¹. Le nombre n’est plus une puissance de dix exacte : utilisez la touche <em>log</em> de la calculatrice. Donnez le pH avec <strong>2 décimales</strong> (autant que [H₃O⁺] a de chiffres significatifs).</>,
       tache: { type: 'num', q: 'pH de la solution', unite: '', vrai: M.pHDeConc(4.0e-3), tol: 0.01, affiche: v => nbf(v, 2), cs: 3, carnet: 'pH de la solution à 4,0 × 10⁻³ mol·L⁻¹',
@@ -180,12 +180,12 @@ export function SimulationPhConcentration() {
     { id: 'dil', titre: 'Diluer d’un facteur 10', focus: ['reglages', 'scene'],
       retenirTitre: 'À RETENIR : DU [H₃O⁺] AU pH, ET INVERSEMENT',
       retenir: <><SvgRelation/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li><strong>[H₃O⁺] = 10⁻ⁿ mol·L⁻¹ ⇒ pH = n</strong> ; sinon, touche <em>log</em> (et <em>10<sup>x</sup></em> dans l’autre sens).</li><li>Plus [H₃O⁺] est grande, plus le pH est petit.</li><li>Autant de décimales pour le pH que de chiffres significatifs pour [H₃O⁺].</li></ul></>,
-      texte: <>Pour <strong>tester</strong> la relation, on prépare des solutions par <strong>dilutions successives d’un facteur 10</strong> : on prélève 10,0{NB}mL de la solution à la pipette jaugée, on les place dans une fiole jaugée de 100{NB}mL et on complète avec de l’eau distillée. Appelons {Sk(0)} la solution de départ (<em>C</em> = 1,0{NB}×{NB}10⁻²{NB}mol·L⁻¹, pH = 2,0). Le bouton de dilution est apparu dans les réglages : préparez {Sk(1)}, obtenue en diluant {Sk(0)}.</>,
+      texte: <>Pour <strong>tester</strong> la relation, on prépare des solutions par <strong>dilutions successives d’un facteur 10</strong> : on prélève 10,0{NB}mL de la solution à la pipette jaugée, on les place dans une fiole jaugée de 100{NB}mL et on complète avec de l’eau distillée. Appelons {Sk(0)} la solution de départ (<em>C</em> = 1,0{NB}×{NB}10⁻²{NB}mol·L⁻¹, pH = 2,00). Le bouton de dilution est apparu dans les réglages : préparez {Sk(1)}, obtenue en diluant {Sk(0)}.</>,
       tache: { type: 'action', ok: ti.k >= 1, label: 'Préparer S₁ (diluer d’un facteur 10)', faire: () => setT({ k: 1 }), consigne: 'Diluez une fois d’un facteur 10 pour obtenir S1' } },
     { id: 'prevoir', titre: 'Prévoir le pH après dilution', focus: ['scene'],
-      texte: <>{Sk(1)} est dix fois moins concentrée que {Sk(0)} : [H₃O⁺] est passée de 1,0{NB}×{NB}10⁻² à 1,0{NB}×{NB}10⁻³{NB}mol·L⁻¹. Avant de lire le pH-mètre, faites une prévision. Rappel : le pH de {Sk(0)} est 2,0.</>,
-      tache: { type: 'qcm', q: 'Le pH de S₁ sera…', options: ['3,0 : le pH a augmenté de 1 unité', '2,1 : le pH a augmenté de 0,1 unité', '0,20 : le pH a été divisé par 10', '20 : le pH a été multiplié par 10'], bonne: 0, bloque,
-        expl: `pH(S₁) = −log(1,0 × 10⁻³) = ${nbf(phS1, 1)} : diluer d’un facteur 10 divise [H₃O⁺] par 10, ce qui augmente le pH de 1 (log 10 = 1). Le pH-mètre le confirme.`,
+      texte: <>{Sk(1)} est dix fois moins concentrée que {Sk(0)} : [H₃O⁺] est passée de 1,0{NB}×{NB}10⁻² à 1,0{NB}×{NB}10⁻³{NB}mol·L⁻¹. Avant de lire le pH-mètre, faites une prévision. Rappel : le pH de {Sk(0)} est 2,00.</>,
+      tache: { type: 'qcm', q: 'Le pH de S₁ sera…', options: ['2,10 : le pH a augmenté de 0,1 unité', '0,20 : le pH a été divisé par 10', '3,00 : le pH a augmenté de 1 unité', '20 : le pH a été multiplié par 10'], bonne: 2, bloque,
+        expl: `pH(S₁) = −log(1,0 × 10⁻³) = ${nbf(phS1, 2)} : diluer d’un facteur 10 divise [H₃O⁺] par 10, ce qui augmente le pH de 1 (log 10 = 1). Le pH-mètre le confirme.`,
         indice: 'Calculez le pH de S₁ à partir de [H₃O⁺] = 1,0 × 10⁻³ mol·L⁻¹ et comparez-le à celui de S₀.' } },
     { id: 'serie', titre: 'La série de dilutions', focus: ['reglages', 'scene'],
       retenirTitre: 'À RETENIR : DILUER D’UN FACTEUR F AJOUTE log F AU pH',
@@ -205,7 +205,7 @@ export function SimulationPhConcentration() {
         expl: 'pH = 2,40 + log 100 = 4,40.', indice: 'Un facteur 100 = deux dilutions d’un facteur 10 : de combien le pH change-t-il à chaque dilution ?' } },
     { id: 'graphe', titre: 'Tester la relation', focus: ['graphe'],
       texte: <>Le graphe du pH lu en fonction de −log(<em>C</em>/c°) apparaît pour les solutions {Sk(0)} à {Sk(4)}. Si la relation pH = −log(<em>C</em>/c°) est vraie, les points sont alignés sur la droite pointillée (y = x).</>,
-      tache: { type: 'qcm', q: 'Que montre l’alignement des cinq points sur la droite pointillée ?', options: ['le pH lu est égal à −log(C/c°) à 0,05 près : relation vérifiée', 'le pH est proportionnel à la concentration C : il double si C double', 'le pH ne dépend pas de la concentration : les points sont alignés'], bonne: 0, bloque,
+      tache: { type: 'qcm', q: 'Que montre l’alignement des cinq points sur la droite pointillée ?', options: ['le pH est proportionnel à la concentration C : il double si C double', 'le pH lu est égal à −log(C/c°) à 0,05 près : relation vérifiée', 'le pH ne dépend pas de la concentration : les points sont alignés'], bonne: 1, bloque,
         expl: 'Les points (−log(C/c°) ; pH lu) sont sur la droite y = x : pente 1, ordonnée à l’origine 0. Le pH est une fonction logarithmique de C, pas proportionnelle : diviser C par 10 ajoute 1 au pH.',
         indice: 'Si les points sont sur la droite y = x, que valent pH lu et −log(C/c°) l’un par rapport à l’autre ?' } },
     { id: 'limite1', titre: 'Des solutions encore plus diluées', focus: ['reglages', 'scene', 'graphe'],
@@ -213,7 +213,7 @@ export function SimulationPhConcentration() {
       tache: { type: 'action', ok: ti.k >= 6, label: 'Préparer S₅ et S₆', faire: () => setT({ k: 6 }), consigne: 'Diluez jusqu’à S6 (6 dilutions au total)' } },
     { id: 'limite2', titre: 'Les limites de la relation', focus: ['graphe', 'mesures'],
       texte: <>Pour {Sk(6)} (<em>C</em> = 1,0{NB}×{NB}10⁻⁸{NB}mol·L⁻¹), la relation donnerait pH = 8,00 ; or le pH-mètre indique {nbf(M.pHMesure(1e-8), 2)}. Une solution d’acide ne peut pas avoir un pH supérieur à 7.</>,
-      tache: { type: 'qcm', q: 'Pourquoi la relation pH = −log(C/c°) ne s’applique-t-elle plus à S₆ ?', options: ['l’eau apporte déjà environ 10⁻⁷ mol·L⁻¹ d’ions H₃O⁺, non négligeables devant 10⁻⁸ mol·L⁻¹', 'le pH-mètre s’est déréglé en cours de série : il faudrait le réétalonner avant de poursuivre', 'l’acide chlorhydrique devient une base lorsqu’il est trop dilué, ce qui fait monter le pH'], bonne: 0, bloque,
+      tache: { type: 'qcm', q: 'Pourquoi la relation pH = −log(C/c°) ne s’applique-t-elle plus à S₆ ?', options: ['le pH-mètre s’est déréglé en cours de série : il faudrait le réétalonner avant de poursuivre', 'l’acide chlorhydrique devient une base lorsqu’il est trop dilué, ce qui fait monter le pH', 'l’eau apporte déjà environ 10⁻⁷ mol·L⁻¹ d’ions H₃O⁺, non négligeables devant 10⁻⁸ mol·L⁻¹'], bonne: 2, bloque,
         expl: 'Dans l’eau pure à 25 °C, [H₃O⁺] = 10⁻⁷ mol·L⁻¹ (autoprotolyse de l’eau). Quand C devient comparable à cette valeur, ces ions ne sont plus négligeables : [H₃O⁺] ≠ C et pH = −log C n’est plus valable. Une solution d’acide garde un pH inférieur à 7.',
         indice: 'Combien d’ions H₃O⁺ contient déjà l’eau pure ? Comparez à 1,0 × 10⁻⁸ mol·L⁻¹.' } },
     { id: 'bravo', titre: 'Bilan', focus: [],
@@ -231,7 +231,7 @@ export function SimulationPhConcentration() {
     const liste = M.serie(C, 4).map(l => (l.k === j ? { ...l, pHMes: M.arrondi(l.pHMes + delta, 2) } : l));
     return { type, C, j, lignes: liste, vrai: M.pHDeConc(M.concApres(C, j)), sel: null };
   };
-  const nouveauDefi = type => { setDefi({ ...donneesDefi(type), type, reps: {}, verifie: false }); setT({ k: 0 }); };
+  const nouveauDefi = type => { setDefi({ ...donneesDefi(type), type, reps: {}, verifie: false, corr: false }); setT({ k: 0 }); };
   function changerMode(md) {
     setMode(md);
     if (md === 'defi' && !defi) nouveauDefi(typeDefi);
@@ -279,6 +279,10 @@ export function SimulationPhConcentration() {
         {defi.type === 'conc'
           ? (defi.ok ? `✓ Correct. [H₃O⁺] = 10^(−${nbf(defi.pH, 2)}) = ${sciC(M.concDePH(defi.pH))} mol·L⁻¹.` : (proche(lireNombre(defi.reps.v), 10 ** defi.pH, 0.06) ? '✗ Le signe de l’exposant est faux : [H₃O⁺] = 10^(−pH).' : '✗ Vérifiez : [H₃O⁺] = c° × 10^(−pH), avec c° = 1 mol·L⁻¹ et le signe moins devant le pH.'))
           : <>{defi.okLigne ? '✓ Bonne mesure repérée.' : '✗ Cherchez la mesure qui ne respecte pas « dilution × 10 ⇒ pH + 1 ».'}{' '}{defi.okPh ? `✓ pH attendu correct (${nbf(defi.vrai, 2)}).` : '✗ pH attendu : calculez −log(C/c°) pour la solution choisie.'}</>}
+        {!defi.ok && !defi.corr && <div><button onClick={() => setDefi(d => ({ ...d, corr: true }))} style={{ ...styleBouton(false), marginTop: 6 }}>Voir la correction</button></div>}
+        {!defi.ok && defi.corr && <div style={{ fontWeight: 600, color: KIT.txt, marginTop: 6, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px' }}>{defi.type === 'conc'
+          ? `[H₃O⁺] = c° × 10^(−pH) = 10^(−${nbf(defi.pH, 2)}) = ${sciC(M.concDePH(defi.pH))} mol·L⁻¹ (2 chiffres significatifs, car le pH a 2 décimales).`
+          : `La solution S${defi.j} a pour concentration ${sciC(M.concApres(defi.C, defi.j))} mol·L⁻¹ : son pH attendu est −log(${sciC(M.concApres(defi.C, defi.j))}) = ${nbf(defi.vrai, 2)}. Le pH augmente de 1 à chaque dilution d’un facteur 10 : la mesure de S${defi.j} rompt cette régularité.`}</div>}
       </div>}
     </div>);
 
@@ -313,7 +317,7 @@ export function SimulationPhConcentration() {
     </div>);
 
   // ---------- réglages ----------
-  const peutDiluer = !dd && (explore || (enGuide && deja('dil')));
+  const peutDiluer = !dd && (explore || (enGuide && deja('dil') && idE !== 'fact100'));
   const reglages = (
     <div style={{ ...styleBoite, ...cadre('reglages') }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Réglages</div>
@@ -337,7 +341,7 @@ export function SimulationPhConcentration() {
     <div style={{ ...styleBoite, ...cadre('mesures') }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Mesures</div>
       {montrerC && !dd && <LigneMesure nom="Concentration apportée C" valeur={`${explore ? concTxt(Ck) : sciC(Ck)}${NB}mol·L⁻¹`}/>}
-      {(!enGuide || (apres('solution') && montrerC)) && !dd && <LigneMesure nom="[H₃O⁺] (acide fort : = C)" valeur={`${explore ? concTxt(Ck) : sciC(Ck)}${NB}mol·L⁻¹`}/>}
+      {(!enGuide || (apres('solution') && montrerC)) && !dd && <LigneMesure nom={M.relationValable(Ck) ? '[H₃O⁺] (acide fort : = C)' : '[H₃O⁺] (calcul complet, différente de C)'} valeur={`${(() => { const H = M.relationValable(Ck) ? Ck : (Ck + Math.sqrt(Ck * Ck + 4e-14)) / 2; return explore ? concTxt(H) : sciC(H); })()}${NB}mol·L⁻¹`}/>}
       {(montrerPH || dd) && <LigneMesure nom="pH lu" valeur={nbf(dd ? dd.pH : pHlu, 2)} couleur="#b45309"/>}
       {!dd && suitSerie && (!enGuide || deja('dil')) && <LigneMesure nom="Dilutions réalisées" valeur={`${k}`}/>}
       {!dd && suitSerie && (!enGuide || deja('dil')) && k > 0 && <LigneMesure nom="Facteur de dilution total" valeur={`10${sup(k)}`}/>}
@@ -348,7 +352,7 @@ export function SimulationPhConcentration() {
     </div>);
 
   // ---------- tableau et graphe ----------
-  const tableau = !dd && ((enGuide && deja('serie')) || explore) && (
+  const tableau = !dd && !(enGuide && idE === 'fact100') && ((enGuide && deja('serie')) || explore) && (
     <div style={{ ...styleBoite, ...cadre('graphe') }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Solutions de la série</div>
       <TableSerie lignes={lignes} colLog={!enGuide || deja('graphe')} colPH={!enGuide || apres('protocole')} kSel={k}/>
@@ -417,7 +421,7 @@ export function SimulationPhConcentration() {
         </div>
       </div>
       {explore && <div className="phc-l2">{aEssayer}{retenirExplore}</div>}
-      {!enDefi && (!enGuide || deja('bravo')) && <div className="phc-l2">{panneauHypo}</div>}
+      {!enDefi && (!enGuide || deja('dil')) && <div className="phc-l2">{panneauHypo}</div>}
     </div>
   );
 }

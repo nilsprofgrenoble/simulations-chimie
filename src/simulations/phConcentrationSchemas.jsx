@@ -45,9 +45,9 @@ export function SvgRelation() {
 
 // ---- 2. Une dilution d'un facteur 10 ajoute 1 au pH
 export function SvgDilution10() {
-  const col = [{ cx: 62, c: '10⁻³', ph: '3,0', n: 0.4 }, { cx: 180, c: '10⁻⁴', ph: '4,0', n: 0.6 }, { cx: 298, c: '10⁻⁵', ph: '5,0', n: 0.8 }];
+  const col = [{ cx: 62, c: '10⁻³', ph: '3,00', n: 0.4 }, { cx: 180, c: '10⁻⁴', ph: '4,00', n: 0.6 }, { cx: 298, c: '10⁻⁵', ph: '5,00', n: 0.8 }];
   return (
-    <svg viewBox="0 0 360 252" role="img" aria-label="Trois béchers de solutions d'acide chlorhydrique de concentrations dix puissance moins trois, moins quatre et moins cinq mole par litre ; entre deux béchers la solution est diluée d'un facteur dix et le pH augmente de un : pH 3,0, 4,0, 5,0. Idée fausse : dix fois moins concentré donc pH divisé par dix. Vrai : le pH augmente de un" style={stl}>
+    <svg viewBox="0 0 360 252" role="img" aria-label="Trois béchers de solutions d'acide chlorhydrique de concentrations dix puissance moins trois, moins quatre et moins cinq mole par litre ; entre deux béchers la solution est diluée d'un facteur dix et le pH augmente de un : pH 3,00, 4,00, 5,00. Idée fausse : dix fois moins concentré donc pH divisé par dix. Vrai : le pH augmente de un" style={stl}>
       <text x="180" y="20" fontSize="16" fontWeight="700" fill="#0f172a" textAnchor="middle">HCl dilué d’un facteur 10</text>
       {col.map(k => (<g key={k.cx}>
         <Bec x={k.cx - 28} y={50} w={56} h={64} niveau={k.n}/>
