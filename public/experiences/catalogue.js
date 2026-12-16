@@ -33,7 +33,8 @@ window.EXPERIENCES = {
       ],
       references: [
         { nom: 'Module relais Grove', ref: 'Seeed 103020005 · Gotronic 31371', lien: 'https://www.gotronic.fr/art-module-relais-grove-103020005-19046.htm', note: 'Se branche sur une sortie digitale du Base Shield ; se ferme au niveau HIGH.' },
-        { nom: 'Grove Base Shield (v2)', ref: 'Seeed 103030000 · Gotronic 31243', lien: 'https://www.gotronic.fr/art-module-grove-base-shield-103030000-19068.htm', note: 'Se superpose à la carte Arduino (Uno R3 ou R4, Leonardo).' }
+        { nom: 'Grove Base Shield (v2)', ref: 'Seeed 103030000 · Gotronic 31243', lien: 'https://www.gotronic.fr/art-module-grove-base-shield-103030000-19068.htm', note: 'Se superpose à la carte Arduino (Uno R3 ou R4, Leonardo).' },
+        { nom: 'Thermistance CTN 10 kΩ', ref: 'CTN 10 kΩ (référence constructeur non précisée)' }
       ],
       cablage: [
         'Mesure : la CTN est branchée entre 5 V et l’entrée A0, la résistance r de 10 kΩ entre A0 et GND (la CTN est donc du côté 5 V).',
@@ -130,8 +131,8 @@ window.EXPERIENCES = {
       materiel: [
         'Une carte Arduino et une platine d’essai (breadboard)',
         'Un module relais Grove et son Base Shield',
-        'Une mini pompe péristaltique à courant continu, alimentée en 6 V',
-        'Une alimentation continue 12 V – 6 V (utilisée sur 6 V) et une alimentation continue 1 – 5 V',
+        'Une mini pompe péristaltique à moteur à courant continu',
+        'Une alimentation continue variable pour le moteur de la pompe (en pratique 6 V ou 4,5 V)',
         '5 fils Arduino mâle/mâle, 2 fils mâle/femelle, 1 fil électrique rouge, 3 fils avec adaptateur (fiche banane amovible) et 4 pinces crocodiles',
         'Une électrode de platine et une électrode de référence, avec leurs fils à fiche banane, et un porte-électrode',
         'Un agitateur magnétique et son barreau, un bécher forme haute de 150 mL',
@@ -140,10 +141,10 @@ window.EXPERIENCES = {
       references: [
         { nom: 'Module relais Grove', ref: 'Seeed 103020005 · Gotronic 31371', lien: 'https://www.gotronic.fr/art-module-relais-grove-103020005-19046.htm' },
         { nom: 'Grove Base Shield (v2)', ref: 'Seeed 103030000 · Gotronic 31243', lien: 'https://www.gotronic.fr/art-module-grove-base-shield-103030000-19068.htm' },
-        { nom: 'Mini pompe péristaltique, 6 V', ref: 'Velleman VMA447 · Gotronic', lien: 'https://www.gotronic.fr/art-mini-pompe-peristaltique-vma447-31217.htm' }
+        { nom: 'Mini pompe péristaltique (moteur DC)', ref: 'Velleman VMA447 · Gotronic', lien: 'https://www.gotronic.fr/art-mini-pompe-peristaltique-vma447-31217.htm' }
       ],
       cablage: [
-        'Commande : le module relais est branché sur la sortie digitale D7 du Base Shield ; il alimente la pompe péristaltique.',
+        'Commande : le module relais est branché sur la sortie digitale D7 du Base Shield ; il ferme le circuit entre l’alimentation variable (6 V ou 4,5 V) et le moteur de la pompe péristaltique.',
         'Mesure : l’électrode de platine est reliée à l’entrée analogique A0 (broche_electrode dans le programme).'
       ],
       aModifier: 'Les lignes marquées « À MODIFIER » : a (volume délivré par impulsion, à déterminer par l’étalonnage de la pompe), C1, V1, tension_equivalence et Veq_attendu.',
