@@ -4289,5 +4289,15 @@
  "77:plausible:cct-val-remesure": "VAL1037",
  "77:plausible:cct-val-limites-ok": "VAL1038",
  "77:plausible:cct-val-recalcul": "VAL1039",
- "36:cct-calcul": "REA436"
+ "36:cct-calcul": "REA436",
+ "34:dur-sapp-th.0": "SAPP1027",
+ "34:dur-sapp-th.1": "SAPP1028",
+ "37:prevoir:dur-ana-denticite": "ANA1791",
+ "37:prevoir:dur-ana-ca-seul": "ANA1792",
+ "37:prevoir:dur-ana-prise": "ANA1793",
+ "37:prevoir:dur-ana-sans-mg": "ANA1794",
+ "77:plausible:dur-val-unite": "VAL1040",
+ "77:plausible:dur-val-mg-ok": "VAL1041",
+ "77:plausible:dur-val-depasse": "VAL1042",
+ "36:dur-calcul": "REA437"
 }

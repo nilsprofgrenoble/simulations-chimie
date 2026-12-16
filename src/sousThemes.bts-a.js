@@ -35,7 +35,7 @@ export default {
     { id: 'precipitation', nom: 'Titrage par précipitation', capacite: 'Exploiter un titrage avec réaction support de précipitation suivi par conductimétrie, potentiométrie ou indicateur de fin de réaction.',
       refs: [A('tit-prec-mohr'), A('tit-prec-conduct'), Vp('tit-prec-eau-salee')] },
     { id: 'complexation', nom: 'Titrage par complexation', capacite: 'Interpréter le repérage de l’équivalence avec un indicateur de fin de réaction et identifier les caractéristiques du milieu qui influencent la complexation.',
-      refs: [A('tit-cplx-indicateur'), A('tit-cplx-ph'), Vp('tit-cplx-eau-dure')] },
+      refs: [A('tit-cplx-indicateur'), A('tit-cplx-ph'), Vp('tit-cplx-eau-dure'), A('dur-ana-denticite'), A('dur-ana-ca-seul'), A('dur-ana-prise'), A('dur-ana-sans-mg'), Vp('dur-val-unite'), Vp('dur-val-mg-ok'), Vp('dur-val-depasse'), '34:dur-sapp-th', '36:dur-calcul'] },
     { id: 'potentiometrie', nom: 'Titrage rédox suivi par potentiométrie', capacite: 'Exploiter un titrage avec réaction support d’oxydoréduction suivi par potentiométrie (relation de Nernst, couple qui impose le potentiel).',
       refs: [A('elc-demi-equivalence'), A('elc-apres-equivalence'), Vp('elc-equivalence-hors-intervalle'), Vp('elc-demi-equivalence-ok')] },
     { id: 'courant-impose', nom: 'Courbes courant-potentiel et titrages à courant imposé', capacite: 'Justifier les choix de courant ou de tension dans un protocole en utilisant les courbes courant-potentiel (courant limite, domaine d’inertie du solvant).',
