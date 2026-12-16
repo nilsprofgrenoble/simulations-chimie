@@ -184,6 +184,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
   'bts-titrages': [
     "m = c₀·V_f·M",
     "c_A·V_A = 5·c_B·V_E",
+    // titrage par complexation (dureté), sim 431
+    "[Ca²⁺] + [Mg²⁺] = frac(c × V_E|V₀)",
+    "TH = frac(c × V_E|V₀ × 1,0 × 10⁻⁴)",
+    "[Mg²⁺] = frac(c × (V₁ − V₂)|V₀)",
   ],
   'ondes-meca': [
     "d = c · Δt",

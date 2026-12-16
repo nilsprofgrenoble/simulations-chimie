@@ -3292,6 +3292,35 @@ function genBieCalcul() {
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q1, q2, q3, q4], retenir: ['Sources indépendantes : on additionne les carrés des incertitudes relatives, puis on prend la racine.', 'u(m) = incertitude relative × m ; U = k × u(m), écrite avec 2 chiffres significatifs.', 'La part d’une source = son carré sur la somme des carrés : on agit sur la plus grosse.'] };
 }
+// Sim 431 (BTS) : dureté d'une eau par l'EDTA : relation à l'équivalence, concentration Ca²⁺ + Mg²⁺, TH, magnésium par différence (mol/L puis mg/L)
+function genDurCalcul() {
+  const V0 = tire([50.0, 100.0]), c = tire([0.0100, 0.0200]), V1 = tire([9.6, 11.2, 12.8, 14.4, 16.0, 17.6]), V2 = Math.round(V1 * tire([0.6, 0.65, 0.7, 0.75]) * 10) / 10;
+  const tot = c * V1 / V0, th = tot * 1e4, mg = c * (V1 - V2) / V0, mgm = mg * 24.3 * 1000;
+  const g = (v, d) => FM.nbf(v, d), sci = v => `${FM.nbf(v / 10 ** Math.floor(Math.log10(v)), 2)} × 10${['⁻⁴', '⁻³', '⁻²'][Math.floor(Math.log10(v)) + 4] || ''}`;
+  const intro = `On titre une eau par l’EDTA à c = ${g(c, 4)}${NB}mol/L (réaction 1 ion pour 1 EDTA). Prise d’essai V₀ = ${g(V0, 1)}${NB}mL. À pH 10 (NET), V₁ = ${g(V1, 1)}${NB}mL ; sur une autre prise de même volume, à pH 12-13 (Mg(OH)₂ précipité), V₂ = ${g(V2, 1)}${NB}mL. Données : 1${NB}°f = 1,0 × 10⁻⁴${NB}mol/L ; M(Mg) = 24,3${NB}g/mol.`;
+  const bonne0 = '[Ca²⁺] + [Mg²⁺] = frac(c × V₁|V₀)';
+  const o0 = melange([bonne0, '[Ca²⁺] + [Mg²⁺] = frac(c × V₀|V₁)', '[Ca²⁺] + [Mg²⁺] = c × V₁ × V₀', '[Ca²⁺] + [Mg²⁺] = frac(c × V₂|V₀)']);
+  const q0 = { id: 'd0', type: 'qcm', q: <>Quelle relation donne la <b>concentration totale</b> en ions Ca²⁺ et Mg²⁺ ?</>, options: o0, bonne: o0.indexOf(bonne0),
+    aide: 'À l’équivalence à pH 10 : c × V₁ = ([Ca²⁺] + [Mg²⁺]) × V₀ ; isolez la concentration.', expl: <>c × V₁ = ([Ca²⁺] + [Mg²⁺]) × V₀, donc [Ca²⁺] + [Mg²⁺] = <Frac haut={<>c × V₁</>} bas={<>V₀</>} />. (V₂ ne dose que le calcium.)</> };
+  const q1 = { id: 'd1', type: 'num', q: <>Quelle est la concentration <b>[Ca²⁺] + [Mg²⁺]</b>, en mol/L ?</>, unite: 'mol/L', vrai: tot, tolRel: 0.02, csMin: 3,
+    aide: 'Les deux volumes sont en mL : leur rapport est sans unité.',
+    pieges: [[c * V0 / V1, 'Volumes inversés : V₁ au numérateur, V₀ au dénominateur.'], [tot * 1000, 'C’est en mmol/L : la réponse est demandée en mol/L.'], [c * V2 / V0, 'C’est le calcium seul (V₂).']],
+    expl: <><Frac haut={<>{g(c, 4)} × {g(V1, 1)}</>} bas={<>{g(V0, 1)}</>} /> = <b>{sci(tot)}{NB}mol/L</b>.</> };
+  const q2 = { id: 'd2', type: 'num', q: <>Quel est le <b>titre hydrotimétrique</b> TH, en °f ?</>, unite: '°f', vrai: th, tolRel: 0.02, csMin: 3,
+    aide: 'TH = concentration en mol/L divisée par 1,0 × 10⁻⁴ mol/L.',
+    pieges: [[tot * 1000, 'C’est la concentration en mmol/L : 1 °f vaut 0,1 mmol/L.'], [tot * 1e-4, 'Il faut diviser par 1,0 × 10⁻⁴, pas multiplier.']],
+    expl: <>TH = <Frac haut={<>{sci(tot)}</>} bas={<>1,0 × 10⁻⁴</>} /> = <b>{g(th, 1)}{NB}°f</b>.</> };
+  const q3 = { id: 'd3', type: 'num', q: <>Quelle est la concentration <b>[Mg²⁺]</b>, en mol/L ?</>, unite: 'mol/L', vrai: mg, tolRel: 0.03, csMin: 2,
+    aide: 'Le magnésium correspond au volume V₁ − V₂ : [Mg²⁺] = frac(c × (V₁ − V₂)|V₀).',
+    pieges: [[c * V2 / V0, 'C’est le calcium (V₂).'], [tot, 'C’est Ca²⁺ + Mg²⁺ (V₁) : retranchez le calcium.']],
+    expl: <><Frac haut={<>{g(c, 4)} × ({g(V1, 1)} − {g(V2, 1)})</>} bas={<>{g(V0, 1)}</>} /> = <b>{sci(mg)}{NB}mol/L</b>.</> };
+  const q4 = { id: 'd4', type: 'num', q: <>Quelle est la concentration en masse des ions Mg²⁺, en <b>mg/L</b> ?</>, unite: 'mg/L', vrai: mgm, tolRel: 0.03, csMin: 2,
+    aide: 'Concentration en masse = [Mg²⁺] × M(Mg) (en g/L), puis × 1 000 pour des mg/L.',
+    pieges: [[mgm / 1000, 'C’est en g/L : 1 g/L = 1 000 mg/L.'], [mg * 40.1 * 1000, 'C’est la masse molaire du calcium : M(Mg) = 24,3 g/mol.']],
+    expl: <>{sci(mg)} × 24,3 = {FM.nbf(mgm / 1000, 4)}{NB}g/L = <b>{g(mgm, 1)}{NB}mg/L</b>.</> };
+  filtrer([q1, q2, q3, q4]);
+  return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['À l’équivalence : c × V_E = ([Ca²⁺] + [Mg²⁺]) × V₀ (un ion pour un EDTA).', 'TH (°f) = concentration en mol/L divisée par 1,0 × 10⁻⁴ ; le magnésium correspond à V₁ − V₂.'] };
+}
 // Sim 430 (BTS) : carte de contrôle d'un appareil avec un matériau de référence : relation d'une limite, limites de surveillance et d'action, écart en écarts-types, décision
 function genCctCalcul() {
   const m = tire([12.0, 25.0, 40.0, 50.0, 80.0]), s = tire([0.20, 0.25, 0.30, 0.40, 0.50, 0.60]), z = tire([2.5, -2.5, 3.5, -3.5, 1.5, -1.5]);
@@ -10192,6 +10221,7 @@ const FAMILLES_BRUTES = [
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'ajd-calcul', groupe: 'Formules', titre: 'Ajouts dosés : dilution, droite, concentration de la fiole et teneur (BTS)', gen: genAjdCalcul, domaine: 'Ajouts dosés avec une électrode spécifique' },
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
+  { id: 'dur-calcul', groupe: 'Formules', titre: 'Dureté d’une eau par l’EDTA : relation à l’équivalence, TH et magnésium par différence (BTS)', gen: genDurCalcul, domaine: 'Titrage par complexation : dureté d’une eau' },
   { id: 'cct-calcul', groupe: 'Formules', titre: 'Carte de contrôle : relation d’une limite, limites de surveillance et d’action, écart en écarts-types (BTS)', gen: genCctCalcul, domaine: 'Carte de contrôle et matériau de référence' },
   { id: 'bie-calcul', groupe: 'Formules', titre: 'Budget d’incertitude d’un dosage par étalonnage : incertitude composée, élargie et part d’une source (BTS)', gen: genBieCalcul, domaine: 'Budget d’incertitude d’un dosage par étalonnage' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
