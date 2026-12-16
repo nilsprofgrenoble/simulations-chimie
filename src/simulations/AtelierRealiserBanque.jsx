@@ -3292,6 +3292,32 @@ function genBieCalcul() {
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q1, q2, q3, q4], retenir: ['Sources indépendantes : on additionne les carrés des incertitudes relatives, puis on prend la racine.', 'u(m) = incertitude relative × m ; U = k × u(m), écrite avec 2 chiffres significatifs.', 'La part d’une source = son carré sur la somme des carrés : on agit sur la plus grosse.'] };
 }
+// Sim 432 (BTS) : tolérance, capabilité (relation fournie C_m = IT / (4 U)) et décision de conformité
+function genTcpCalcul() {
+  const [c, t, quoi] = tire([[500, 25, 'paracétamol'], [250, 10, 'vitamine C'], [400, 20, 'ibuprofène'], [1000, 50, 'acide acétylsalicylique']]);
+  const u = Math.round(t * tire([0.06, 0.08, 0.1, 0.12, 0.16, 0.2, 0.25]) * 10) / 10, U = 2 * u, it = 2 * t, cm = it / (4 * U);
+  const lti = c - t, lts = c + t, cas = tire(['conforme', 'doute', 'non']);
+  const x = cas === 'conforme' ? Math.round(c + tire([-1, 1]) * Math.max(0, t - U) * 0.5) : cas === 'doute' ? Math.round(lts - U * 0.4) : Math.round(lts + U * 1.6);
+  const dec = (x - U >= lti && x + U <= lts) ? 'conforme' : (x + U < lti || x - U > lts) ? 'non' : 'doute';
+  const g = v => FM.nbf(v, Number.isInteger(v) ? 0 : 1);
+  const intro = `Des comprimés doivent contenir ${c}${NB}mg ± ${t}${NB}mg d’${quoi}. La méthode de dosage a une incertitude-type u = ${g(u)}${NB}mg ; on prend U = 2 × u. Relation fournie par le laboratoire : C_m = frac(IT|4 × U), capable si C_m ≥ 1. Règle de décision : conforme si tout l’intervalle x − U à x + U est dans la tolérance, non conforme s’il est entièrement dehors, zone de doute sinon. Un comprimé donne x = ${x}${NB}mg.`;
+  const b0 = 'IT = LTS − LTI', o0 = melange([b0, 'IT = LTS + LTI', 'IT = frac(LTS|LTI)', 'IT = LTS − cible']);
+  const q0 = { id: 't0', type: 'qcm', q: <>Quelle relation donne l’<b>intervalle de tolérance</b> IT ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'L’intervalle de tolérance va de la limite inférieure à la limite supérieure.', expl: <>IT = LTS − LTI : la largeur entre les deux limites ({lti} et {lts}{NB}mg).</> };
+  const q1 = { id: 't1', type: 'num', q: <>Que vaut <b>IT</b>, en mg ?</>, unite: 'mg', vrai: it, tolRel: 0.004, csMin: 2,
+    aide: 'LTS = cible + tolérance ; LTI = cible − tolérance.', pieges: [[t, 'C’est la demi-largeur (± t) : IT va de LTI à LTS.'], [lts + lti, 'On soustrait les limites.']],
+    expl: <>IT = {lts} − {lti} = <b>{it}{NB}mg</b>.</> };
+  const q2 = { id: 't2', type: 'num', q: <>Que vaut l’<b>incertitude élargie U</b>, en mg ?</>, unite: 'mg', vrai: U, tolRel: 0.01, csMin: 2,
+    aide: 'U = 2 × u.', pieges: [[u, 'C’est l’incertitude-type u : multipliez par 2.'], [4 * u, 'Vous avez multiplié par 4 : U = 2 × u.']],
+    expl: <>U = 2 × {g(u)} = <b>{g(U)}{NB}mg</b>.</> };
+  const q3 = { id: 't3', type: 'num', q: <>Que vaut l’<b>indice de capabilité</b> C<sub>m</sub> ?</>, unite: '', vrai: cm, tolRel: 0.03, csMin: 2,
+    aide: <>C<sub>m</sub> = <Frac haut={<>IT</>} bas={<>4 × U</>} /> : calculez d’abord 4 × U.</>, pieges: [[it / (4 * u), 'Vous avez utilisé u : la relation utilise U = 2 × u.'], [it / U, 'Vous avez oublié le facteur 4.'], [4 * U / it, 'Le rapport est inversé.']],
+    expl: <>C<sub>m</sub> = <Frac haut={<>{it}</>} bas={<>4 × {g(U)}</>} /> = <b>{FM.nbf(cm, 2)}</b> : {cm >= 1 ? 'capable' : 'pas capable'}.</> };
+  const D = { conforme: 'conforme', doute: 'zone de doute', non: 'non conforme' }, o4 = melange(['conforme', 'zone de doute', 'non conforme']);
+  const q4 = { id: 't4', type: 'qcm', q: <>Quelle est la décision pour x = {x}{NB}mg ?</>, options: o4, bonne: o4.indexOf(D[dec]),
+    aide: 'Calculez x − U et x + U, puis placez-les par rapport à LTI et LTS.', expl: <>Intervalle : {g(x - U)} à {g(x + U)}{NB}mg ; tolérance : {lti} à {lts}{NB}mg → <b>{D[dec]}</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['IT = LTS − LTI ; U = 2 × u ; capabilité (relation fournie) : C_m = frac(IT|4 × U) ≥ 1.', 'Décision : on compare tout l’intervalle x − U à x + U à la tolérance.'] };
+}
 // Sim 431 (BTS) : dureté d'une eau par l'EDTA : relation à l'équivalence, concentration Ca²⁺ + Mg²⁺, TH, magnésium par différence (mol/L puis mg/L)
 function genDurCalcul() {
   const V0 = tire([50.0, 100.0]), c = tire([0.0100, 0.0200]), V1 = tire([9.6, 11.2, 12.8, 14.4, 16.0, 17.6]), V2 = Math.round(V1 * tire([0.6, 0.65, 0.7, 0.75]) * 10) / 10;
@@ -10221,6 +10247,7 @@ const FAMILLES_BRUTES = [
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'ajd-calcul', groupe: 'Formules', titre: 'Ajouts dosés : dilution, droite, concentration de la fiole et teneur (BTS)', gen: genAjdCalcul, domaine: 'Ajouts dosés avec une électrode spécifique' },
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
+  { id: 'tcp-calcul', groupe: 'Formules', titre: 'Tolérance et capabilité : intervalle de tolérance, incertitude élargie, indice de capabilité, décision (BTS)', gen: genTcpCalcul, domaine: 'Tolérance, capabilité et décision de conformité' },
   { id: 'dur-calcul', groupe: 'Formules', titre: 'Dureté d’une eau par l’EDTA : relation à l’équivalence, TH et magnésium par différence (BTS)', gen: genDurCalcul, domaine: 'Titrage par complexation : dureté d’une eau' },
   { id: 'cct-calcul', groupe: 'Formules', titre: 'Carte de contrôle : relation d’une limite, limites de surveillance et d’action, écart en écarts-types (BTS)', gen: genCctCalcul, domaine: 'Carte de contrôle et matériau de référence' },
   { id: 'bie-calcul', groupe: 'Formules', titre: 'Budget d’incertitude d’un dosage par étalonnage : incertitude composée, élargie et part d’une source (BTS)', gen: genBieCalcul, domaine: 'Budget d’incertitude d’un dosage par étalonnage' },

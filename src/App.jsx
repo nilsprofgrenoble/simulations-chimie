@@ -332,6 +332,7 @@ const SimulationTor = paresseux(() => import("./simulations/Tor"), "SimulationTo
 const SimulationTorTstl = paresseux(() => import("./simulations/TorTstl"), "SimulationTorTstl");
 const SimulationCarteControle = paresseux(() => import("./simulations/CarteControle"), "SimulationCarteControle");
 const SimulationDurete = paresseux(() => import("./simulations/Durete"), "SimulationDurete");
+const SimulationCapabilite = paresseux(() => import("./simulations/Capabilite"), "SimulationCapabilite");
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
 const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
 const SimulationAjoutsDoses = paresseux(() => import("./simulations/AjoutsDoses"), "SimulationAjoutsDoses");
@@ -925,6 +926,7 @@ const SIMULATIONS = [
   { id:429, label:"Régulation tout ou rien : seuils, hystérésis et courbe T(t)", niveau:"TSTL", icon:"🌡️", color:"#0f766e", component: SimulationTorTstl },
   { id:430, label:"Carte de contrôle : suivre un appareil avec un matériau de référence", niveau:"BTS", icon:"📉", color:"#0369a1", component: SimulationCarteControle },
   { id:431, label:"Dureté d’une eau : titrage complexométrique par l’EDTA", niveau:"BTS", icon:"💧", color:"#7c3aed", component: SimulationDurete },
+  { id:432, label:"Tolérance, capabilité et décision de conformité", niveau:"BTS", icon:"⚖️", color:"#15803d", component: SimulationCapabilite },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
 
