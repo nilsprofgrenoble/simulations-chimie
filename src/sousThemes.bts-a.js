@@ -11,7 +11,7 @@ export default {
     { id: 'chaine', nom: 'Choisir une chaîne de mesure', capacite: 'Choisir une chaîne de mesure adaptée au cahier des charges (étendue, sensibilité, temps de réponse, résolution).',
       refs: [A('mes-bts-chaine-etendue'), A('mes-bts-temps-reponse'), Vp('mes-bts-resolution-faux')] },
     { id: 'qualification', nom: 'Matériau de référence et carte de contrôle', capacite: 'Utiliser un matériau de référence et une carte de contrôle pour suivre un appareillage ; identifier les non-conformités selon des règles de décision.',
-      refs: [A('mes-bts-materiau-reference'), A('mes-bts-carte-limite-action'), Vp('mes-bts-carte-tendance')] },
+      refs: [A('mes-bts-materiau-reference'), A('mes-bts-carte-limite-action'), Vp('mes-bts-carte-tendance'), A('cct-ana-point-surv'), A('cct-ana-suite'), A('cct-ana-dispersion'), A('cct-ana-mr-certifie'), Vp('cct-val-remesure'), Vp('cct-val-limites-ok'), Vp('cct-val-recalcul'), '34:cct-sapp-limites', '36:cct-calcul'] },
     { id: 'comparer-methodes', nom: 'Comparer deux méthodes : analyse de variance', capacite: 'Comparer deux méthodes d’analyse par une analyse de variance : Fexp, degrés de liberté, Ftable, conclusion avec un risque de 5 % et limites du test.',
       refs: [A('cmp-ana-dispersion'), A('cmp-ana-essais'), A('cmp-ana-risque'), Vp('cmp-val-equivalent'), Vp('cmp-val-ddl'), Vp('cmp-val-ddl-ok'), '34:cmp-sapp-ddl', '34:cmp-sapp-ecart', '36:cmp-calcul'] },
     { id: 'budget', nom: 'Budget d’incertitude : où agir ?', capacite: 'Comparer, à l’aide d’une relation fournie, le poids relatif des différentes sources d’erreurs afin d’optimiser le processus de mesure ou d’identifier les causes de non-conformité.',

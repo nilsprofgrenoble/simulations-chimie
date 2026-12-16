@@ -297,6 +297,7 @@ export const EXOS_DE_SIM = {
   375: [/(^|\.)tor1-/, /plausible\.tor1-/],
   384: [/(^|\.)rgb-/, /plausible\.rgb-/],
   429: [/(^|\.)tor2-/, /plausible\.tor2-/, /(^|\.)rgb-tor-/, /plausible\.rgb-tor-/, /niveauTOR|reg-hysteresis-double|algo-entre-seuils|algo-pourquoi-deux/],
+  430: [/(^|\.)cct-(ana|val|sapp|calcul)(-|\.|$)/],   // Carte de contrôle : suivre un appareil avec un matériau de référence (BTS)
   308: [/uvs-ana-ir-ester$/, /uvs-ana-oxydation$/, /plausible\.uvs-val-ir$/],
   307: [/uvs-ana-energie$/, /uvs-ana-lambdamax$/, /plausible\.uvs-val-energie$/, /plausible\.uvs-val-etalonnage$/, /(^|\.)uvs-sapp-/],
   270: [/(^|\.)fvi-/, /plausible\.fvi-/, /(^|\.)eul-/, /plausible\.eul-/],

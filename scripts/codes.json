@@ -4279,5 +4279,15 @@
  "36:bts-rendement-guide": "REA432",
  "36:bts-fox-guide": "REA433",
  "36:bts-hlb-guide": "REA434",
- "36:bts-young-guide": "REA435"
+ "36:bts-young-guide": "REA435",
+ "34:cct-sapp-limites.0": "SAPP1025",
+ "34:cct-sapp-limites.1": "SAPP1026",
+ "37:prevoir:cct-ana-point-surv": "ANA1787",
+ "37:prevoir:cct-ana-suite": "ANA1788",
+ "37:prevoir:cct-ana-dispersion": "ANA1789",
+ "37:prevoir:cct-ana-mr-certifie": "ANA1790",
+ "77:plausible:cct-val-remesure": "VAL1037",
+ "77:plausible:cct-val-limites-ok": "VAL1038",
+ "77:plausible:cct-val-recalcul": "VAL1039",
+ "36:cct-calcul": "REA436"
 }
