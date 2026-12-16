@@ -16,6 +16,8 @@ import { FOND_BLOC, TEXTE2, BORDURE } from "../theme";
 import { Pic, Emo } from "../Pictos";
 import { useStatsDirect } from "../directEleve";
 import { useMesProfesseurs } from "../equipeClasse";
+import { useChapitreEnCours } from "../niveauEleve";
+import { allerChapitre } from "../chapitres";
 
 // « Tes professeurs sur la Paillasse » (onglet Ma classe) : les professeurs de la classe qui l'utilisent (audit UX, rang 25)
 function MesProfesseurs({ actif }) {
@@ -87,6 +89,7 @@ function useNouveauPalier(etiquette, actif) {
 
 function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) {
   const [mont, setMont] = useState(false);
+  const chapEnCours = useChapitreEnCours(!apercu);   // classe avec un chapitre en cours : « Commencer à m'entraîner » devient « Continuer : … »
   useEffect(() => { const t = setTimeout(() => setMont(true), 80); return () => clearTimeout(t); }, []);
   const { niveau } = A;
   const nom = etape === 0 ? 'Bienvenue' : niveau.titre, icone = etape === 0 ? <><Pic n="star"/></> : iconeNiveau(niveau.n);
@@ -125,8 +128,9 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
                 ? prochaines.map(p => (
                     <button key={p.sim} className="ee-cta" data-cta-premiere onClick={() => naviguer(Number(p.sim))}>
                       {nomsSim[p.sim] || `Simulation ${p.sim}`} ▶</button>))
-                : <button className="ee-cta" data-cta-premiere onClick={() => (prochaine ? naviguer(Number(prochaine.sim)) : naviguer(38))}>
-                    {prochaine ? 'Faire la 1ʳᵉ simulation ▶' : 'Commencer à m’entraîner ▶'}</button>}
+                : <button className="ee-cta" data-cta-premiere data-continuer={!prochaine && chapEnCours ? chapEnCours.id : undefined}
+                    onClick={() => (prochaine ? naviguer(Number(prochaine.sim)) : chapEnCours ? allerChapitre(naviguer, chapEnCours.id) : naviguer(38))}>
+                    {prochaine ? 'Faire la 1ʳᵉ simulation ▶' : chapEnCours ? `Continuer : ${chapEnCours.label.replace(/^[^\p{L}\p{N}]+/u, '')} ▶` : 'Commencer à m’entraîner ▶'}</button>}
             </div>)}
         </div>
       </div>
