@@ -10,11 +10,17 @@ export function SvgTitrage({ V, Vmax = 25, coul, nom, goutte = 0, cE = 0.01, V0 
   const bx = 132, bTop = 18, bBas = 214, bw = 22;                     // burette
   const yNiv = bTop + 6 + (bBas - bTop - 12) * Math.min(1, V / Vmax);  // niveau du liquide
   const grad = [];
-  for (let k = 0; k <= Vmax; k++) { const y = bTop + 6 + (bBas - bTop - 12) * k / Vmax; grad.push(<line key={k} x1={bx + bw - (k % 5 ? 6 : 11)} x2={bx + bw} y1={y} y2={y} stroke={GRIS} strokeWidth={k % 5 ? 0.8 : 1.4}/>); if (k % 5 === 0) grad.push(<text key={'t' + k} x={bx - 4} y={y + 4} textAnchor="end" fontSize="11.5" fill={GRIS}>{k}</text>); }
-  const ey = 300, hLiq = 34 + Math.min(18, V * 0.6);                  // erlenmeyer
+  for (let k = 0; k <= Vmax; k++) { const y = bTop + 6 + (bBas - bTop - 12) * k / Vmax; grad.push(<line key={k} x1={bx + bw - (k % 5 ? 6 : 11)} x2={bx + bw} y1={y} y2={y} stroke={GRIS} strokeWidth={k % 5 ? 0.8 : 1.4}/>); if (k % 5 === 0) grad.push(<text key={'t' + k} x={bx - 4} y={y + 4} textAnchor="end" fontSize="13" fill={GRIS}>{k}</text>); }
+  // erlenmeyer centré sous la burette : rebord yR, col de demi-largeur nh jusqu'à yN, fond plat yB de demi-largeur bh
+  const cxE = bx + bw / 2, nh = 12, yR = 242, yN = 278, yB = 350, bh = 62, rc = 8, ep = 5;
+  const pente = (bh - nh) / (yB - yN);
+  const flanc = s => `L${cxE + s * (bh - pente * rc)} ${yB - rc} Q${cxE + s * bh} ${yB} ${cxE + s * (bh - rc - 2)} ${yB}`;
+  const erlOuvert = `M${cxE - nh} ${yR + ep} V${yN - 4} Q${cxE - nh} ${yN + 1} ${cxE - nh - 4} ${yN + 7} ${flanc(-1)} H${cxE + bh - rc - 2} Q${cxE + bh} ${yB} ${cxE + bh - pente * rc} ${yB - rc} L${cxE + nh + 4} ${yN + 7} Q${cxE + nh} ${yN + 1} ${cxE + nh} ${yN - 4} V${yR + ep}`;
+  const erlFerme = erlOuvert + ' Z';
+  const hLiq = 30 + Math.min(16, V * 0.5);                            // hauteur du liquide
   const cliquable = !!onClic;
   return (
-    <svg viewBox="0 0 330 380" width="100%" role="img" aria-label={`Titrage : burette d’EDTA à ${nbf(cE, 4)} mol/L, ${nbf(V, 2)} mL versés ; dans l’erlenmeyer, ${V0} mL d’eau, tampon de pH ${pH} et noir ériochrome T. Couleur : ${nom}.`}
+    <svg viewBox="0 0 330 384" width="100%" role="img" aria-label={`Titrage : burette d’EDTA à ${nbf(cE, 4)} mol/L, ${nbf(V, 2)} mL versés ; dans l’erlenmeyer, ${V0} mL d’eau, tampon de pH ${pH} et noir ériochrome T. Couleur : ${nom}.`}
       style={{ display: 'block', maxWidth: 340, margin: '0 auto', cursor: cliquable ? 'pointer' : 'default' }}
       onClick={cliquable ? onClic : undefined} tabIndex={cliquable ? 0 : undefined} onKeyDown={cliquable ? ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onClic(); } } : undefined}>
       <defs>
@@ -22,7 +28,7 @@ export function SvgTitrage({ V, Vmax = 25, coul, nom, goutte = 0, cE = 0.01, V0 
         <filter id="du-ombre" x="-20%" y="-10%" width="140%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="3" floodOpacity="0.16"/></filter>
       </defs>
       {/* potence */}
-      <rect x="40" y="356" width="250" height="10" rx="4" fill="#94a3b8"/><rect x="58" y="12" width="7" height="346" rx="3" fill="#94a3b8"/>
+      <rect x="40" y="366" width="250" height="10" rx="4" fill="#94a3b8"/><rect x="58" y="12" width="7" height="356" rx="3" fill="#94a3b8"/>
       <rect x="62" y="46" width="72" height="7" rx="3" fill="#94a3b8"/><rect x="124" y="40" width="16" height="18" rx="3" fill="#64748b"/>
       {/* burette */}
       <rect x={bx} y={yNiv} width={bw} height={bBas - yNiv} fill="#f8fafc" stroke="none"/>
@@ -39,21 +45,23 @@ export function SvgTitrage({ V, Vmax = 25, coul, nom, goutte = 0, cE = 0.01, V0 
       <text x={bx + bw + 12} y={bTop + 48} fontSize="13" fontWeight="700" fill={BLEU}>EDTA</text>
       <text x={bx + bw + 12} y={bTop + 64} fontSize="12.5" fill={INK}>{nbf(cE, 4)} mol/L</text>
       <path d={`M${bx + bw + 2} ${yNiv} l7 -5 v10 z`} fill={BLEU}/>
-      {/* erlenmeyer */}
-      <g filter="url(#du-ombre)">
-        <path d={`M${bx - 2} ${ey - 52} h${bw + 4} v26 l38 64 a8 8 0 0 1 -7 12 h-106 a8 8 0 0 1 -7 -12 l38 -64 z`} fill="#fff" stroke="#64748b" strokeWidth="1.5"/>
-      </g>
-      <clipPath id="du-erl"><path d={`M${bx - 2} ${ey - 52} h${bw + 4} v26 l38 64 a8 8 0 0 1 -7 12 h-106 a8 8 0 0 1 -7 -12 l38 -64 z`}/></clipPath>
-      <rect x={bx - 80} y={ey + 50 - hLiq} width="200" height={hLiq} fill={coul} clipPath="url(#du-erl)" style={{ transition: 'fill 0.35s' }}/>
-      <path d={`M${bx - 2} ${ey - 52} h${bw + 4} v26 l38 64 a8 8 0 0 1 -7 12 h-106 a8 8 0 0 1 -7 -12 l38 -64 z`} fill="url(#du-verre)" stroke="#64748b" strokeWidth="1.5"/>
-      <rect x={bx - 8} y={ey + 40} width="40" height="6" rx="3" fill="#f8fafc" stroke="#94a3b8" className="du-barreau"/>
+      {/* erlenmeyer : col droit avec rebord, flancs coniques symétriques, fond plat aux coins arrondis */}
+      <defs><clipPath id="du-erl"><path d={erlFerme}/></clipPath></defs>
+      <path d={erlFerme} fill="#fff" filter="url(#du-ombre)"/>
+      <rect x={cxE - 60} y={yB - hLiq} width="120" height={hLiq + 2} fill={coul} clipPath="url(#du-erl)" style={{ transition: 'fill 0.35s' }}/>
+      <line x1={cxE - 60} x2={cxE + 60} y1={yB - hLiq} y2={yB - hLiq} stroke="#0f172a" strokeOpacity="0.22" strokeWidth="1.5" clipPath="url(#du-erl)"/>
+      <path d={erlFerme} fill="url(#du-verre)" stroke="none"/>
+      <path d={erlOuvert} fill="none" stroke="#475569" strokeWidth="2" strokeLinejoin="round"/>
+      <path d={`M${cxE - nh - 7} ${yN + 14} L${cxE - bh + 12} ${yB - 12}`} stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.8"/>
+      <rect x={cxE - nh - 3} y={yR} width={2 * nh + 6} height="5" rx="2.5" fill="#f1f5f9" stroke="#475569" strokeWidth="1.6"/>
+      <rect x={cxE - 17} y={yB - 9} width="34" height="6" rx="3" fill="#f8fafc" stroke="#94a3b8" className="du-barreau"/>
       {/* agitateur */}
-      <rect x={bx - 66} y={ey + 52} width="154" height="22" rx="6" fill="#cbd5e1" stroke="#94a3b8"/><circle cx={bx + 66} cy={ey + 63} r="6" fill="#fff" stroke="#94a3b8"/>
-      <text x={bx + 106} y={ey - 34} fontSize="12.5" fontWeight="700" fill={INK}>eau {V0} mL</text>
-      <text x={bx + 106} y={ey - 18} fontSize="12" fill={GRIS}>+ tampon pH {pH}</text>
-      <text x={bx + 106} y={ey - 2} fontSize="12" fill={GRIS}>+ NET</text>
-      <text x={bx + 106} y={ey + 22} fontSize="12.5" fontWeight="700" fill={INK}>couleur :</text>
-      <text x={bx + 106} y={ey + 38} fontSize="12.5" fontWeight="700" fill={INK}>{nom.replace(' (virage en cours)', '')}</text>
+      <rect x={cxE - 77} y={yB + 2} width="154" height="22" rx="6" fill="#cbd5e1" stroke="#94a3b8"/><circle cx={cxE + 55} cy={yB + 13} r="6" fill="#fff" stroke="#94a3b8"/>
+      <text x={cxE + bh + 8} y={yN - 8} fontSize="14" fontWeight="700" fill={INK}>eau {V0} mL</text>
+      <text x={cxE + bh + 8} y={yN + 9} fontSize="13.5" fill={GRIS}>+ tampon pH {pH}</text>
+      <text x={cxE + bh + 8} y={yN + 26} fontSize="13.5" fill={GRIS}>+ NET</text>
+      <text x={cxE + bh + 8} y={yN + 50} fontSize="14" fontWeight="700" fill={INK}>couleur :</text>
+      <text x={cxE + bh + 8} y={yN + 67} fontSize="14" fontWeight="700" fill={INK}>{nom.replace(' (virage en cours)', '')}</text>
       {cliquable && <g className={pulse ? 'du-pulse' : undefined}><circle cx={bx + bw + 30} cy={bBas + 24} r="14" fill={ORANGE}/><text x={bx + bw + 30} y={bBas + 29} textAnchor="middle" fontSize="14" fontWeight="700" fill="#fff">+</text></g>}
     </svg>);
 }
@@ -61,23 +69,32 @@ export function SvgTitrage({ V, Vmax = 25, coul, nom, goutte = 0, cE = 0.01, V0 
 // ───────────────────────── Courbe pM = f(V), colorée par la couleur de la solution ─────────────────────────
 // pts : courbe complète ; V : volume versé (la courbe s'arrête là) ; VE : volume équivalent à marquer (ou null) ; etroit
 export function SvgCourbe({ pts, V, VE = null, Vmax, etroit = false, titre = 'pM = − log([Ca²⁺] + [Mg²⁺]) au cours du titrage', Vvir = null }) {
-  const W = etroit ? 400 : 560, H = 290, x0 = 46, x1 = W - 16, y0 = 40, y1 = H - 44, pMax = 9, pMin = 2;
+  // Textes agrandis (16 déc., retour de Nils : lisibles au téléphone et au vidéoprojecteur) : la largeur du dessin est réduite
+  // au téléphone pour que les textes y restent grands, et le titre passe sur deux lignes s'il est trop long.
+  const W = etroit ? 380 : 560, fs = etroit ? 19 : 17, fsT = etroit ? 19 : 18;
+  const maxCar = Math.floor((W - 20) / (fsT * 0.56));
+  const lignes = [];
+  if (titre.length <= maxCar) lignes.push(titre);
+  else { const k = titre.indexOf(' : ') > 0 && titre.indexOf(' : ') <= maxCar ? titre.indexOf(' : ') + 2 : titre.lastIndexOf(' ', maxCar); lignes.push(titre.slice(0, k).trim(), titre.slice(k).trim()); }
+  const y0 = 26 + lignes.length * (fsT + 5), H = y0 + (etroit ? 230 : 250) + 58, x0 = etroit ? 46 : 50, x1 = W - 18, y1 = H - 56, pMax = 9, pMin = 2;
   const X = v => x0 + v / Vmax * (x1 - x0), Y = p => y0 + (pMax - Math.max(pMin, Math.min(pMax, p))) / (pMax - pMin) * (y1 - y0);
   const vus = pts.filter(q => q.V <= V + 1e-9);
   const pasV = Vmax > 20 ? 5 : 2;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${titre}. Volume versé : ${nbf(V, 2)} mL.${VE != null ? ` Équivalence à ${nbf(VE, 1)} mL.` : ''}`} style={{ display: 'block', maxWidth: etroit ? 480 : 560, margin: '0 auto', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0' }}>
-      <text x={x0 - 30} y="22" fontSize={etroit ? 14 : 14.5} fontWeight="700" fill={INK}>{titre}</text>
+    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${titre}. Volume versé : ${nbf(V, 2)} mL.${VE != null ? ` Équivalence à ${nbf(VE, 1)} mL.` : ''}`} style={{ display: 'block', maxWidth: etroit ? 520 : 600, margin: '0 auto', background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0' }}>
+      {lignes.map((l, i) => <text key={i} x="12" y={8 + (i + 1) * (fsT + 4)} fontSize={fsT} fontWeight="700" fill={INK}>{l}</text>)}
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="none" stroke="#cbd5e1"/>
-      {[2, 3, 4, 5, 6, 7, 8, 9].map(p => <g key={p}><line x1={x0} x2={x1} y1={Y(p)} y2={Y(p)} stroke="#f1f5f9"/><text x={x0 - 6} y={Y(p) + 4} textAnchor="end" fontSize="13" fill={GRIS}>{p}</text></g>)}
-      {Array.from({ length: Math.floor(Vmax / pasV) + 1 }, (_, i) => i * pasV).map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={y1} y2={y1 + 5} stroke={GRIS}/><text x={X(v)} y={y1 + 19} textAnchor="middle" fontSize="13" fill={GRIS}>{v}</text></g>)}
-      <text x={(x0 + x1) / 2} y={H - 6} textAnchor="middle" fontSize="13" fill={GRIS}>V d’EDTA versé (mL)</text>
-      <text x={x0 + 4} y={y0 + 16} fontSize="13" fill={GRIS}>pM</text>
-      {Vvir != null && <g><rect x={X(Vvir) - 3} y={y0} width="6" height={y1 - y0} fill="#c4b5fd" opacity="0.5"/></g>}
-      {VE != null && <g><line x1={X(VE)} x2={X(VE)} y1={y0} y2={y1} stroke={ORANGE} strokeWidth="2" strokeDasharray="6 4"/>
-        <text x={X(VE) + (X(VE) > (x0 + x1) / 2 ? -6 : 6)} y={y1 - 10} textAnchor={X(VE) > (x0 + x1) / 2 ? 'end' : 'start'} fontSize="13" fontWeight="700" fill="#c2410c" style={halo}>équivalence : {nbf(VE, 1)} mL</text></g>}
-      {vus.slice(1).map((q, i) => <line key={i} x1={X(vus[i].V)} y1={Y(vus[i].pM)} x2={X(q.V)} y2={Y(q.pM)} stroke={q.coul} strokeWidth="4.5" strokeLinecap="round"/>)}
-      {vus.length > 0 && <circle cx={X(vus[vus.length - 1].V)} cy={Y(vus[vus.length - 1].pM)} r="6" fill="#fff" stroke={INK} strokeWidth="2"/>}
+      {[2, 3, 4, 5, 6, 7, 8, 9].map(p => <g key={p}><line x1={x0} x2={x1} y1={Y(p)} y2={Y(p)} stroke="#eef2f6"/><text x={x0 - 7} y={Y(p) + fs * 0.35} textAnchor="end" fontSize={fs} fontWeight="600" fill={GRIS}>{p}</text></g>)}
+      {Array.from({ length: Math.floor(Vmax / pasV) + 1 }, (_, i) => i * pasV).map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={y1} y2={y1 + 6} stroke={GRIS}/><text x={X(v)} y={y1 + 8 + fs} textAnchor="middle" fontSize={fs} fontWeight="600" fill={GRIS}>{v}</text></g>)}
+      <text x={(x0 + x1) / 2} y={H - 9} textAnchor="middle" fontSize={fs} fontWeight="700" fill={INK}>V d’EDTA versé (mL)</text>
+      <text x={x0 + 6} y={y0 + fs + 3} fontSize={fs} fontWeight="800" fill={INK} style={halo}>pM</text>
+      {Vvir != null && <g><rect x={X(Vvir) - 4} y={y0} width="8" height={y1 - y0} fill="#c4b5fd" opacity="0.55"/></g>}
+      {VE != null && <g><line x1={X(VE)} x2={X(VE)} y1={y0} y2={y1} stroke={ORANGE} strokeWidth="2.5" strokeDasharray="7 4"/>
+        {/* étiquette sur deux lignes : en bas à droite du trait (zone vide après le saut), sinon en haut à gauche */}
+        {(() => { const larg = fs * 0.6 * 11, droite = X(VE) + 8 + larg < x1, xe = droite ? X(VE) + 8 : X(VE) - 8, ye = droite ? y1 - fs * 1.5 : y0 + fs * 2.3;
+          return <text x={xe} y={ye} textAnchor={droite ? 'start' : 'end'} fontSize={fs} fontWeight="800" fill="#c2410c" style={halo}><tspan x={xe}>équivalence</tspan><tspan x={xe} dy={fs * 1.15}>{nbf(VE, 1)} mL</tspan></text>; })()}</g>}
+      {vus.slice(1).map((q, i) => <line key={i} x1={X(vus[i].V)} y1={Y(vus[i].pM)} x2={X(q.V)} y2={Y(q.pM)} stroke={q.coul} strokeWidth="5" strokeLinecap="round"/>)}
+      {vus.length > 0 && <circle cx={X(vus[vus.length - 1].V)} cy={Y(vus[vus.length - 1].pM)} r="7" fill="#fff" stroke={INK} strokeWidth="2.2"/>}
     </svg>);
 }
 

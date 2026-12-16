@@ -5,6 +5,7 @@ import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import * as M from "./dureteEdtaModele";
 import { SvgTitrage, SvgCourbe, SvgComplexe } from "./DureteScenes";
+import { Complexe3D } from "./DureteComplexe3D";
 import { SvgRetenirUnPourUn, SvgRetenirIndicateur, SvgRetenirDegre, SvgRetenirPH, SvgRetenirCalcium } from "./DureteSchemas";
 
 // ====================================================
@@ -49,6 +50,7 @@ export function SimulationDurete() {
   const [guide, setGuide] = useEtatPersistant(CLE, VIDE);
   const [Vg, setVg] = useEtatPersistant('dur-guide-V', 0);
   const [hypoOuv, setHypoOuv] = useState(false);
+  const [vue2D, setVue2D] = useState(false);                              // parcours, étape 1 : modèle 3D (par défaut) ou schéma à plat
   const [ouv, setOuv] = useState({ essayer: false, retenir: false });
   const refL = useRef(null), etroit = useEtroit(refL, 560);
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
@@ -70,7 +72,7 @@ export function SimulationDurete() {
       tache: { type: 'qcm', q: 'Sur le schéma, par combien d’atomes l’EDTA se lie-t-il à l’ion central ?', ordreFixe: true, bonne: 3,
         options: ['1 : c’est un ligand monodenté', '2 : un par atome d’azote', '4 : un par groupe carboxylate', '6 : c’est un ligand hexadenté'],
         expl: 'L’EDTA se lie par 6 atomes : ses 2 atomes d’azote et 4 atomes d’oxygène (un par groupe carboxylate). Un ligand qui se lie par plusieurs atomes est polydenté ; avec 6 atomes, on dit hexadenté. C’est ce qui rend ses complexes très stables.',
-        indice: 'Comptez les traits violets en pointillés qui partent de l’ion central.' } },
+        indice: 'Comptez les traits violets en pointillés qui partent de l’ion central (faites tourner le modèle pour bien les voir tous).' } },
     { id: 'equation', titre: 'La réaction support du titrage',
       retenirTitre: 'Un ligand hexadenté', retenir: <><SvgComplexe/><ul style={ULS}><li>Complexe : un ion central entouré de ligands.</li><li>L’EDTA se lie par 6 atomes (2 N, 4 O) : ligand polydenté, hexadenté.</li></ul></>,
       texte: <>La burette contient l’EDTA sous la forme H<sub>2</sub>Y<sup>2−</sup>. L’équation de la réaction support est écrite en haut de l’écran ; elle est la même pour Mg<sup>2+</sup>. L’erlenmeyer contient V<sub>0</sub> = 50,0{NB}mL d’eau.</>,
@@ -230,7 +232,12 @@ export function SimulationDurete() {
 
   // ---------- scènes ----------
   const sceneGuide = () => {
-    if (idE === 'edta') return <SvgComplexe grand/>;
+    if (idE === 'edta') return <div style={{ display: 'grid', gap: 8 }}>
+      {vue2D ? <SvgComplexe grand/> : <Complexe3D h={etroit ? 300 : 320}/>}
+      <div role="group" aria-label="Représentation du complexe" style={{ display: 'flex', gap: 6, justifyContent: 'center' }}>
+        <button onClick={() => setVue2D(false)} aria-pressed={!vue2D} style={{ ...stylePetitBouton(!vue2D, '#7c3aed'), minHeight: 42, fontSize: 15 }}>Modèle 3D</button>
+        <button onClick={() => setVue2D(true)} aria-pressed={vue2D} style={{ ...stylePetitBouton(vue2D, '#7c3aed'), minHeight: 42, fontSize: 15 }}>Schéma à plat</button>
+      </div></div>;
     if (idE === 'equation' || idE === 'tampon') return <SvgTitrage V={0} coul={M.couleur(M.etat({ ...P0, V: 0 }))} nom={M.nomCouleur(M.etat({ ...P0, V: 0 }))}/>;
     if (idE === 'verser') return <div style={{ display: 'grid', gap: 8 }}>
       <SvgTitrage V={Vg} coul={M.couleur(eG)} nom={M.nomCouleur(eG)} goutte={Vg} onClic={() => verserG(0.05)} pulse={Vg === 0 && !reduit}/>
@@ -248,11 +255,11 @@ export function SimulationDurete() {
 
   const exploration = (
     <div className="dur-ex">
-      <div className="dur-a" style={{ display: 'grid', gap: 8 }}>
+      <div className="dur-a" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
         {Vx === 0 && !auto && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Cliquez sur la burette pour verser une goutte, ou lancez le titrage.</div>}
-        <div style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr' : 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr' : 'minmax(0, 0.8fr) minmax(0, 1.3fr)', gap: 8, alignItems: 'center' }}>
           <SvgTitrage V={Vx} Vmax={VmaxEx} coul={M.couleur(eEx)} nom={M.nomCouleur(eEx)} goutte={Vx} pH={pH} onClic={() => setVx(v => r2(Math.min(VmaxEx, v + 0.05)))} pulse={Vx === 0 && !reduit}/>
-          <SvgCourbe pts={courbeEx} V={Vx} Vmax={VmaxEx} VE={voirE ? M.VEq(pEx) : null} Vvir={voirE ? vvEx : null} etroit={etroit}/>
+          <SvgCourbe pts={courbeEx} V={Vx} Vmax={VmaxEx} VE={voirE ? M.VEq(pEx) : null} Vvir={voirE ? vvEx : null} etroit/>
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
           {enMarche ? <button onClick={() => setAuto(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
@@ -281,6 +288,11 @@ export function SimulationDurete() {
           <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Prise d’essai 50,0{NB}mL ; EDTA à 0,0100{NB}mol/L. Changer un réglage vide la burette.</div>
           <label style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', marginTop: 8, minHeight: 40 }}><input type="checkbox" checked={voirE} onChange={() => setVoirE(v => !v)}/>Montrer l’équivalence et le virage sur la courbe</label>
           {voirE && <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}>Équivalence : {nb(M.VEq(pEx), 2)}{NB}mL · virage du NET : {vvEx === 0 ? 'dès le début (déjà bleu)' : vvEx == null ? 'aucun' : `${nb(vvEx, 2)} mL`}</div>}
+        </div>
+        <div style={styleBoite}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Le complexe formé, en 3D</div>
+          <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, marginBottom: 6 }}>Chaque ion Ca<sup>2+</sup> ou Mg<sup>2+</sup> dosé est enfermé par une molécule d’EDTA, liée par 6 atomes : faites-le tourner.</div>
+          <Complexe3D choixIon h={300}/>
         </div>
       </div>
     </div>);
