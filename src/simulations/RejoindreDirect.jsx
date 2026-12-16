@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { styleBouton } from "../commun";
 import { Pic } from "../Pictos";
@@ -6,12 +6,19 @@ import { Calculatrice } from "../Calculatrice";
 import { Panneau, STYLE_ANIM_DIRECT } from "./BandeauDirect";
 import { ClassementDirect } from "./ClassementDirect";
 import { rejoindreAvecCode, questionCouranteInvite, repondreInvite, codeLisible } from "./direct";
+import { chapitreDe, ouvrirChapitre } from "../chapitres";
+import { memoriserQuestion, lireMemo, changerDeSeance, nettoyerMemoDirect, questionsRatees } from "./memoDirect";
+import { apparier, chapitreDominant, choisirEncore, indexBanque, questionRejeuMemo, questionRejeuBanque } from "./rejeuDirect";
+import { RejeuDirect } from "./RejeuDirect";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  PAGE 352 — « REJOINDRE UNE SÉANCE » (paillasse-virtuelle.fr/direct), ouverte à tous, SANS compte (supabase/51).
 //  L'élève tape le code affiché au tableau (ou scanne le QR code : le code est déjà rempli). Il reçoit un numéro
 //  (« Élève 7 ») et un jeton secret gardé par ce navigateur, pour retrouver sa place s'il recharge la page.
 //  Aucun nom, aucun pseudo n'est demandé. Pas d'étoiles ni de conseils : ils exigent un compte.
+//  Fin de séance (P1, 16 déc. 2026) : l'élève peut continuer seul, sur son téléphone et sans rien envoyer : refaire ses questions
+//  ratées, encore quelques questions des mêmes points du programme, ou les exercices du chapitre. Les questions corrigées sont gardées
+//  sur le téléphone jusqu'au soir (memoDirect.js) ; la banque de questions n'est chargée qu'au clic (rejeuDirect.js, RejeuDirect.jsx).
 // ═══════════════════════════════════════════════════════════════════════════
 const ACCENT = '#0b4f94';
 const CLE = 'paillasse-direct-invite';
@@ -69,7 +76,64 @@ function Attente({ place, titre }) {
     </section>);
 }
 
-function Fin({ fin, onAutre }) {
+const grosBouton = (plein, couleur) => ({ ...styleBouton(plein, couleur), minHeight: 52, fontSize: 16, width: '100%', borderRadius: 16 });
+
+function Fin({ fin, cle, onAutre }) {
+  // Questions corrigées gardées sur ce téléphone pendant la séance (absentes en navigation privée : alors ni « ratées » ni « encore »)
+  const memo = useMemo(() => { const m = lireMemo(); return m && m.cle === cle ? m : null; }, [cle]);
+  const ratees = useMemo(() => questionsRatees(memo), [memo]);
+  const toutJuste = fin.nb_questions > 0 && fin.nb_justes === fin.nb_questions;
+  const [ecran, setEcran] = useState(null), [occupe, setOccupe] = useState(false), [note, setNote] = useState('');
+  const [resolu, setResolu] = useState(null), [epuise, setEpuise] = useState(false), [offertes, setOffertes] = useState(() => new Set());
+  const banque = useRef(null);
+
+  // Retrouve les questions de la séance dans la banque (par leur énoncé) : leur chapitre et leurs points du programme. Questions écrites à la main : pas dans la banque.
+  // Le morceau de code « directBanque » (~1 Mo) est de toute façon déjà téléchargé à l'ouverture de /direct/ (il partage son fichier avec le code de correction
+  // de BandeauDirect) ; l'import dynamique ne coûte donc rien de plus. S'il devenait un fichier à part, il ne serait chargé qu'ici, à la fin de la séance.
+  const charger = () => {
+    if (!banque.current) {
+      banque.current = import('./directBanque').then(B => {
+        const appariees = apparier(memo.questions, indexBanque(B.BANQUE_DIRECT, B.separerDonnee), B.BANQUE_DIRECT, memo.titre);
+        const chapitre = chapitreDominant(appariees, id => !!chapitreDe(id));
+        setResolu({ horsBanque: appariees.length === 0, chapitre });
+        return { B, appariees, chapitre };
+      }).catch(e => { banque.current = null; throw e; });
+    }
+    return banque.current;
+  };
+  useEffect(() => { if (memo && memo.questions.length) charger().catch(() => {}); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const lancer = async travail => {
+    setNote(''); setOccupe(true);
+    try { await travail(); }
+    catch { setNote('Impossible de charger les questions. Vérifie ta connexion et réessaie.'); }
+    setOccupe(false);
+  };
+
+  const rejouerRatees = () => lancer(async () => {
+    let r = null;
+    if (ratees.some(q => q.type === 'num')) { try { r = await charger(); } catch { r = null; } }   // tolérance exacte des calculs ; à défaut 2 %
+    const bqDe = new Map((r?.appariees || []).map(a => [a.mq.id, a.bq]));
+    setEcran({ n: Date.now(), genre: 'ratees', questions: ratees.map(mq => questionRejeuMemo(mq, bqDe.get(mq.id))) });
+  });
+  const encore = () => lancer(async () => {
+    const r = await charger();
+    const res = choisirEncore(r.B.BANQUE_DIRECT, r.appariees, { offertes });
+    if (!res.questions.length) { setEpuise(true); setNote('Tu as fait le tour des questions de ces points du programme.'); return; }
+    setOffertes(o => new Set([...o, ...res.questions.map(q => `${q.chapitre}/${q.id}`)]));
+    setEcran({ n: Date.now(), genre: 'encore', questions: res.questions.map(bq => questionRejeuBanque(bq, r.B.versQuestion)) });
+  });
+  const exercices = () => lancer(async () => {
+    const r = await charger();
+    if (r.chapitre) ouvrirChapitre(r.chapitre);
+  });
+
+  if (ecran) return <RejeuDirect key={ecran.n} questions={ecran.questions} etiquette={ecran.genre === 'ratees' ? 'À REFAIRE' : 'ENCORE'} onTerminer={() => setEcran(null)} />;
+
+  // Boutons 2 et 3 : seulement si les questions de la séance viennent de la banque (sinon on ne saurait pas quoi proposer) et s'il reste des questions / un chapitre
+  const peutContinuer = !!memo && memo.questions.length > 0;
+  const bancaire = !!resolu && !resolu.horsBanque;
+  const montrerEncore = bancaire && !epuise;
+  const montrerChapitre = bancaire && !!resolu.chapitre;
   return (
     <section data-direct-fin role="dialog" aria-label="Bilan de la séance" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: 'linear-gradient(180deg,#14532d 0,#15803d 190px,#f1f5f9 190px)', overflow: 'auto', padding: 'calc(18px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
       <div style={{ maxWidth: 640, margin: '0 auto', display: 'grid', gap: 12 }}>
@@ -82,7 +146,15 @@ function Fin({ fin, onAutre }) {
           {fin.classement?.length ? <ClassementDirect lignes={fin.classement} /> : <span style={{ color: '#475569' }}>Pas de classement pour cette séance.</span>}
         </div>
         <p style={{ margin: 0, color: '#334155', fontSize: 14.5, lineHeight: 1.5 }}>Sans compte, tes réponses ne sont pas gardées : elles sont effacées une heure après la séance. Avec un compte donné par ton professeur, tu gagnerais des étoiles et des conseils pour retravailler.</p>
-        <div><button type="button" onClick={onAutre} style={styleBouton(true, ACCENT)}>Rejoindre une autre séance</button></div>
+        <div data-fin-suite style={{ display: 'grid', gap: 10, marginTop: 4 }}>
+          {ratees.length > 0 && <button type="button" data-rejouer-ratees disabled={occupe} onClick={rejouerRatees} style={grosBouton(true, ACCENT)}>Rejouer mes questions ratées ({ratees.length})</button>}
+          {toutJuste && <div data-tout-juste style={{ background: '#dcfce7', color: '#14532d', fontWeight: 800, borderRadius: 16, padding: '13px 16px', textAlign: 'center', fontSize: 16 }}><Pic n="party"/> Tout juste, bravo !</div>}
+          {montrerEncore && <button type="button" data-encore-questions disabled={occupe} onClick={encore} style={grosBouton(true, '#15803d')}>{occupe ? 'Chargement…' : 'Encore quelques questions'}</button>}
+          {montrerChapitre && <button type="button" data-exercices-chapitre disabled={occupe} onClick={exercices} style={grosBouton(false, ACCENT)}>Les exercices de ce chapitre</button>}
+          {note && <div role="status" style={{ color: '#475569', fontSize: 14, textAlign: 'center' }}>{note}</div>}
+          {peutContinuer && <div style={{ color: '#64748b', fontSize: 13, textAlign: 'center', lineHeight: 1.45 }}>Tes questions restent sur ton téléphone jusqu’à ce soir pour que tu puisses les refaire. Elles ne sont envoyées à personne.</div>}
+          <button type="button" onClick={onAutre} style={grosBouton(false, '#475569')}>Rejoindre une autre séance</button>
+        </div>
       </div>
     </section>);
 }
@@ -96,10 +168,12 @@ function Rejoindre() {
   const [place, setPlace] = useState(() => { const p = lirePlace(), c = codeDeLAdresse(); return p && (!c || c === p.code) ? p : null; });
   const [data, setData] = useState(null), [ferme, setFerme] = useState(null), [message, setMessage] = useState('');
   const rafraichir = useRef(() => {});
+  useEffect(() => { nettoyerMemoDirect(); }, []);       // une entrée périmée de la veille est effacée dès qu'on ouvre cette page
 
   useEffect(() => {
     if (!place) return undefined;
     let vivant = true, timer = null, enCours = false;
+    const cle = place.jeton.slice(0, 8), gardees = new Set();
     const tour = async () => {
       if (!vivant || enCours) return;
       enCours = true; clearTimeout(timer);
@@ -110,6 +184,9 @@ function Rejoindre() {
           if (!vivant) return;
           if (d?.inconnu) { ecrirePlace(null); setPlace(null); setData(null); setMessage('La séance est terminée ou ta place a expiré : retape le code affiché au tableau.'); enCours = false; return; }
           setData(d); if (d?.fin) delai = 30000;
+          // Question corrigée : gardée sur ce téléphone seulement (une fois par question) pour la refaire après la séance
+          const qc = d?.question;
+          if (qc?.etat === 'corrigee') { const sig = `${qc.id}|${JSON.stringify(qc.ma_reponse)}`; if (!gardees.has(sig)) { gardees.add(sig); memoriserQuestion({ cle, titre: d.titre, numero: d.numero }, qc); } }
         } catch { delai = 5000; }
       }
       enCours = false;
@@ -122,11 +199,11 @@ function Rejoindre() {
     return () => { vivant = false; clearTimeout(timer); document.removeEventListener('visibilitychange', visible); };
   }, [place]);
 
-  const rejoint = p => { ecrirePlace(p); setMessage(''); setData(null); setPlace(p); };
+  const rejoint = p => { ecrirePlace(p); changerDeSeance(p.jeton.slice(0, 8)); setMessage(''); setData(null); setPlace(p); };
   const autre = () => { ecrirePlace(null); setPlace(null); setData(null); setMessage(''); };
 
   if (!place) return <Saisie codeInitial={codeLisible(codeDeLAdresse())} message={message} onRejoint={rejoint} />;
-  if (data?.fin) return <Fin fin={data} onAutre={autre} />;
+  if (data?.fin) return <Fin fin={data} cle={place.jeton.slice(0, 8)} onAutre={autre} />;
   const q = data?.question;
   const attente = !q || (q.etat === 'corrigee' && ferme === q.id);
   // Calculatrice au-dessus de l'écran plein écran pendant une question (elle reste montée : même historique d'une question à l'autre)

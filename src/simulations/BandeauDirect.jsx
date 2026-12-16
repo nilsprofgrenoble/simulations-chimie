@@ -137,7 +137,8 @@ export function BandeauDirect({ naviguer }) {
 
 // Écran de la question sur le téléphone de l'élève : plein écran, immersif (rien de l'appli derrière).
 // `simule` (aperçu du professeur) : fonction appelée à la place de l'envoi au serveur ; l'écran remplit alors le cadre du téléphone simulé.
-export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn }) {
+// `etiquette` / `libSortie` (facultatifs) : écran de rejeu après la séance (pas « EN DIRECT ») ; sans effet pour les autres usages.
+export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn, etiquette, libSortie }) {
   const [saisie, setSaisie] = useState(''), [msg, setMsg] = useState(''), [envoi, setEnvoi] = useState(false);
   useVerrou(!simule);
   const envoyer = async rep => {
@@ -170,10 +171,10 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn
       {/* En-tête : EN DIRECT + état + sortie discrète */}
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: `calc(10px + ${simule ? '0px' : 'env(safe-area-inset-top)'}) 14px 6px`, flex: '0 0 auto' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.16)', borderRadius: 999, padding: '5px 12px', fontWeight: 800, fontSize: 12.5, letterSpacing: .6 }}>
-          <span className={ouverte ? 'dir-pouls' : undefined} style={{ width: 9, height: 9, borderRadius: 99, background: ouverte ? '#f87171' : '#cbd5e1', display: 'inline-block' }} />
-          {ouverte ? 'EN DIRECT' : q.etat === 'fermee' ? 'RÉPONSES CLOSES' : 'CORRECTION'}
+          <span className={ouverte && !etiquette ? 'dir-pouls' : undefined} style={{ width: 9, height: 9, borderRadius: 99, background: etiquette ? '#cbd5e1' : ouverte ? '#f87171' : '#cbd5e1', display: 'inline-block' }} />
+          {etiquette || (ouverte ? 'EN DIRECT' : q.etat === 'fermee' ? 'RÉPONSES CLOSES' : 'CORRECTION')}
         </div>
-        {!simule && onMasquer && <button type="button" onClick={onMasquer} aria-label="Revenir au site" style={{ background: 'transparent', color: 'rgba(255,255,255,.7)', border: 'none', fontSize: 13, padding: '6px 8px', cursor: 'pointer' }}>Revenir au site ✕</button>}
+        {!simule && onMasquer && <button type="button" onClick={onMasquer} aria-label={libSortie || 'Revenir au site'} style={{ background: 'transparent', color: 'rgba(255,255,255,.7)', border: 'none', fontSize: 13, padding: '6px 8px', cursor: 'pointer' }}>{libSortie || 'Revenir au site'} ✕</button>}
       </header>
 
       {/* Contenu défilant */}
