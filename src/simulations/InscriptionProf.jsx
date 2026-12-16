@@ -18,7 +18,7 @@ const etiquette = { fontSize: 14, fontWeight: 700, color: TEXTE };
 const titre = { margin: '0 0 6px', fontSize: 19, fontWeight: 800, color: TEXTE, fontFamily: "'Outfit', sans-serif" };
 
 // Formulaire « Je suis enseignant·e : créer mon compte »
-export function InscriptionProf({ depuisEssai = false }) {
+export function InscriptionProf({ depuisEssai = false, invitation = false }) {
   const [nom, setNom] = useState(''), [email, setEmail] = useState(''), [piege, setPiege] = useState('');
   const [msg, setMsg] = useState(''), [attente, setAttente] = useState(false), [envoye, setEnvoye] = useState('');
   const valider = async e => {
@@ -46,7 +46,9 @@ export function InscriptionProf({ depuisEssai = false }) {
   return (
     <section style={LAME} aria-labelledby={depuisEssai ? undefined : 'titre-prof'} aria-label={depuisEssai ? 'Créer mon compte enseignant' : undefined}>
       {/* Depuis l'essai, le grand titre de la page (« Créer mon compte enseignant ») fait déjà office de titre : pas de second titre */}
-      {!depuisEssai && <h2 id="titre-prof" style={titre}><Pic n="board"/>Vous êtes enseignant·e ?</h2>}
+      {!depuisEssai && <h2 id="titre-prof" style={titre}><Pic n="board"/>{invitation ? 'Rejoindre la classe de votre collègue' : 'Vous êtes enseignant·e ?'}</h2>}
+      {invitation && <p data-invitation-recue style={{ margin: '0 0 10px', padding: '10px 12px', background: '#eef6ff', border: '1px solid #bcd6f2', borderRadius: 12, fontSize: 15, color: TEXTE, lineHeight: 1.55 }}>
+        Un collègue vous a invité·e dans sa classe. Créez votre compte avec <b>l’adresse qui a reçu l’invitation</b>, cliquez sur le lien que vous recevrez par mail, puis ouvrez <b>« Mes classes »</b> : la classe vous y attend.</p>}
       {depuisEssai ? <p style={{ margin: '0 0 12px', fontSize: 15, color: TEXTE2, lineHeight: 1.6 }}>
         Deux minutes et c’est gratuit : votre nom et votre <b>adresse académique</b> (prenom.nom@ac-…fr), puis un lien par mail pour choisir votre mot de passe. Ensuite, vous revenez directement à la préparation de votre séance.
       </p> : <p style={{ margin: '0 0 12px', fontSize: 14.5, color: TEXTE2, lineHeight: 1.6 }}>

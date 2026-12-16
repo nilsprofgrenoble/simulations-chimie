@@ -35,4 +35,4 @@ grant execute on function public.mes_professeurs() to authenticated;
 
 -- Vérification : doit afficher « prof_id » puis « mes_professeurs »
 select column_name as verification from information_schema.columns where table_schema = 'public' and table_name = 'devoirs' and column_name = 'prof_id'
-union all select 'mes_professeurs' where to_regproc('public.mes_professeurs()') is not null;
+union all select 'mes_professeurs' where to_regprocedure('public.mes_professeurs()') is not null;
