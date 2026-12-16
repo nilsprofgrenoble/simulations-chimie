@@ -15,12 +15,12 @@ const teinte = S => (S.ions.cu >= 1e-3 ? '#bae6fd' : S.ions.fe3 >= 1e-3 ? '#fde6
 const GRAINS = (() => { let s = 0.37; const R = () => { s = (s * 9301 + 0.49297) % 1; return s; }; return Array.from({ length: 40 }, () => [R(), R()]); })();
 
 // Un tube à essais : sol (solution), reac (réactif ajouté ou null)
-function Tube({ x, S, reac, titre, sousTitre, f }) {
+function Tube({ x, S, reac, titre, sousTitre, f, neutre }) {
   const pr = reac ? M.tester(S, reac) : [], y0 = 60, h = 170, w = 46, liq = y0 + 70;
   return <g>
     <rect x={x} y={y0} width={w} height={h} rx="0" fill="#fff" opacity="0.6" />
     <path d={`M ${x} ${y0} L ${x} ${y0 + h - 23} A 23 23 0 0 0 ${x + w} ${y0 + h - 23} L ${x + w} ${y0}`} fill="none" stroke={COUL.txt} strokeWidth="2.2" />
-    <path d={`M ${x + 1.5} ${liq} L ${x + 1.5} ${y0 + h - 23} A 21.5 21.5 0 0 0 ${x + w - 1.5} ${y0 + h - 23} L ${x + w - 1.5} ${liq} Z`} fill={teinte(S)} />
+    <path d={`M ${x + 1.5} ${liq} L ${x + 1.5} ${y0 + h - 23} A 21.5 21.5 0 0 0 ${x + w - 1.5} ${y0 + h - 23} L ${x + w - 1.5} ${liq} Z`} fill={neutre ? '#e0f2fe' : teinte(S)} />
     {pr.map((p, k) => <g key={p.ion} className={reac ? 'idt1-chute' : ''}>
       <path d={`M ${x + 2} ${liq + 10} L ${x + 2} ${y0 + h - 23} A 21 21 0 0 0 ${x + w - 2} ${y0 + h - 23} L ${x + w - 2} ${liq + 10} Z`} fill={p.coul === '#ffffff' || p.coul === '#f8fafc' ? '#f1f5f9' : p.coul} opacity={p.coul === '#ffffff' || p.coul === '#f8fafc' ? 0.75 + 0.2 * p.abondance : 0.25 + 0.35 * p.abondance} />
       {GRAINS.slice(0, Math.round(12 + 26 * p.abondance)).map(([a, b], i) => <circle key={i} cx={x + 6 + a * (w - 12)} cy={y0 + h - 6 - b * (30 + 30 * p.abondance) - k * 6} r="2.6" fill={p.coul} stroke={p.coul === '#ffffff' || p.coul === '#f8fafc' ? '#475569' : 'none'} strokeWidth="0.9" />)}
@@ -39,7 +39,7 @@ export function Tubes({ tubes, reac = null, label }) {
     <svg viewBox="0 0 480 300" style={stl(480)} role="img" aria-label={label || `Tubes à essais${reac ? ` après ajout de ${M.reactif(reac).nom}` : ''} : ${tubes.map(t => `${t.titre} ${reac ? (M.tester(t.sol, reac).length ? 'précipité' : 'pas de précipité') : ''}`).join(', ')}.`}>
       <rect x="0" y="236" width="480" height="10" fill="#cbd5e1" />
       {reac && <T x={240} y={24} s={14 * f} c={COUL.a}>réactif ajouté : {M.reactif(reac).nom}</T>}
-      {tubes.map((t, k) => <Tube key={k} x={pasX * k + pasX / 2 - 23} S={typeof t.sol === 'string' ? M.solution(t.sol) : t.sol} reac={reac} titre={t.titre} sousTitre={t.sousTitre} f={f} />)}
+      {tubes.map((t, k) => <Tube key={k} x={pasX * k + pasX / 2 - 23} S={typeof t.sol === 'string' ? M.solution(t.sol) : t.sol} reac={reac} titre={t.titre} sousTitre={t.sousTitre} f={f} neutre={t.neutre} />)}
     </svg>);
 }
 
