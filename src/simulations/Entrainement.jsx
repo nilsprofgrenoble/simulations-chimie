@@ -186,20 +186,11 @@ function ParcoursReaChapitre({ exos, prog, etoiles, ouvrir }) {
   const premier = avec.find(x => !prog[x.e.cle]);
   return (
     <div data-parcours-etapes>
-      {ETAPES.map(et => {
+      {ETAPES.filter(et => avec.some(x => x.etape === et.n)).map((et, k) => {
         const its = avec.filter(x => x.etape === et.n);
-        if (!its.length) {
-          // étape sans exercice dans ce chapitre : on le dit, pour que la numérotation ne paraisse pas sauter
-          if (!avec.some(x => x.etape > et.n)) return null;
-          return (
-            <div key={et.n} data-etape-vide style={{ margin: '0 0 12px' }}>
-              <div style={{ fontSize: 14.5, fontWeight: 800, color: KIT.txt }}><span style={{ color: '#357f54' }}>Étape {et.n}</span> · {et.nom}</div>
-              <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 6px' }}>{et.n === 2 ? 'Pas d’exercice séparé dans ce chapitre : les conversions d’unités sont incluses dans l’étape suivante. Pour t’entraîner seulement sur les conversions, ouvre « Pour t’aider à calculer » plus bas.' : 'Pas d’exercice séparé pour cette étape dans ce chapitre.'}</div>
-            </div>);
-        }
         return (
           <div key={et.n} style={{ margin: '0 0 12px' }}>
-            <div style={{ fontSize: 14.5, fontWeight: 800, color: KIT.txt }}><span style={{ color: '#357f54' }}>Étape {et.n}</span> · {et.nom}</div>
+            <div style={{ fontSize: 14.5, fontWeight: 800, color: KIT.txt }}><span style={{ color: '#357f54' }}>Étape {k + 1}</span> · {et.nom}</div>
             <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 6px' }}>{et.sous}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {its.map(x => <div key={x.e.cle}>
@@ -332,6 +323,8 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
   const [ouverts, setOuverts] = useState(() => new Set([...themesSim, ...(focus && focus.st ? [focus.st] : [])]));
   const basculer = id => setOuverts(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const [filtre, setFiltre] = useState('toutes');
+  const [reaOuvert, setReaOuvert] = useState(() => !!(focus && focus.rea));   // calculs REA repliés au départ, sauf arrivée depuis un exercice REA
+  const choisirFiltre = f => { setFiltre(f); if (f === 'REA') setReaOuvert(true); };
   const parFiltre = L => (filtre === 'toutes' ? L : L.filter(e => e.comp === filtre));
   useEffect(() => {          // on amène à l'écran le thème déplié (ou les calculs REA) au lieu de laisser l'élève les chercher
     const cible = focus && focus.rea ? '[data-realiser-chapitre]' : themesSim[0] ? `[data-theme-id="${themesSim[0]}"]` : focus && focus.st ? `[data-theme-id="${focus.st}"]` : null;
@@ -376,6 +369,34 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
           </span>
           <button type="button" onClick={() => naviguer(depuis)} style={{ ...stylePetitBouton(false), whiteSpace: 'nowrap' }}>← Retour à la simulation</button>
         </div>)}
+      {exosPage.length > 0 && <div style={{ height: 10, borderRadius: 5, background: '#e6edf5', marginBottom: 14 }} role="progressbar" aria-valuemin={0} aria-valuemax={av.max} aria-valuenow={av.etoiles} aria-label="Étoiles gagnées dans le chapitre">
+        <div style={{ height: 10, borderRadius: 5, background: TEAL_B, width: `${av.max ? (100 * av.etoiles) / av.max : 0}%` }} />
+      </div>}
+      {exosPage.length > 0 && !conseil && (
+        <div style={{ ...styleBoite, background: '#ecfaf7', border: `1px solid ${TEAL_B}`, borderRadius: 22, marginBottom: 12 }}><Pic n="party"/><b>Tout le chapitre est réussi avec 3 étoiles !</b> Passe à un autre chapitre, ou refais un exercice pour t’entraîner.</div>
+      )}
+      {exosPage.length > 0 && <>
+        <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '4px 0 6px', fontFamily: TITRE_B }}>Les exercices du chapitre</div>
+        {compsPage.length > 1 && <div className="en-chips" role="group" aria-label="Montrer une seule compétence" data-filtre-competence>
+          <button type="button" className="en-chip" aria-pressed={filtre === 'toutes'} onClick={() => choisirFiltre('toutes')}>Toutes · {exosPage.length}</button>
+          {compsPage.map(x => <button key={x.code} type="button" className="en-chip" data-filtre={x.code} aria-pressed={filtre === x.code} onClick={() => choisirFiltre(x.code)}>{x.code} · {x.n}</button>)}
+        </div>}
+      </>}
+      {themes.length > 0 ? (
+        <div data-sous-themes className="en-themes">
+          {themes.map(t => { const L = parFiltre(t.exos); return L.length > 0 && (
+            <BlocTheme key={t.st.id} id={t.st.id} titre={t.st.nom} capacite={t.st.capacite} exos={L} tous={t.exos} ouvert={ouverts.has(t.st.id)} basculer={() => basculer(t.st.id)}
+              prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, t.st.id)} lieSim={themesSim.includes(t.st.id)} />); })}
+          {parFiltre(autres).length > 0 &&
+            <BlocTheme id="autres" titre="Autres exercices du chapitre" exos={parFiltre(autres)} tous={autres} ouvert={ouverts.has('autres')} basculer={() => basculer('autres')}
+              prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, 'autres')} />}
+        </div>)
+        : <div data-liste-chapitre>{listesCompetences(parFiltre(exosChap))}</div>}
+      {voirRea && <details data-realiser-chapitre open={reaOuvert} onToggle={ev => setReaOuvert(ev.currentTarget.open)} style={{ margin: '10px 0 6px', scrollMarginTop: 84 }}>
+        <summary style={{ cursor: 'pointer', fontSize: 15, fontWeight: 800, color: KIT.txt, minHeight: 44, padding: '8px 0', lineHeight: 1.5, fontFamily: TITRE_B }}><span className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === 'REA').couleur, marginRight: 6 }}>REA</span>Réaliser : les calculs de ce chapitre <span style={{ fontWeight: 600, fontSize: 13.5, color: KIT.txt2, marginLeft: 4, whiteSpace: 'nowrap' }}>{nbFaits(exosRea)} / {exosRea.length} réussis</span></summary>
+        <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>On isole la grandeur avec des lettres, on convertit les unités, puis on calcule.</div>
+        <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
+      </details>}
       {c.sims.length > 0 && (
         <div data-sims-chapitre style={{ marginBottom: 12 }}>
           <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
@@ -402,34 +423,6 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
           </div>
           <button onClick={() => naviguer(id)} style={{ background: ORANGE_B, color: '#1b2b3a', border: 'none', borderRadius: 999, padding: '10px 20px', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>Jouer <Pic n="play"/></button>
         </div>); })}
-      {exosPage.length > 0 && <div style={{ height: 10, borderRadius: 5, background: '#e6edf5', marginBottom: 14 }} role="progressbar" aria-valuemin={0} aria-valuemax={av.max} aria-valuenow={av.etoiles} aria-label="Étoiles gagnées dans le chapitre">
-        <div style={{ height: 10, borderRadius: 5, background: TEAL_B, width: `${av.max ? (100 * av.etoiles) / av.max : 0}%` }} />
-      </div>}
-      {exosPage.length > 0 && !conseil && (
-        <div style={{ ...styleBoite, background: '#ecfaf7', border: `1px solid ${TEAL_B}`, borderRadius: 22, marginBottom: 12 }}><Pic n="party"/><b>Tout le chapitre est réussi avec 3 étoiles !</b> Passe à un autre chapitre, ou refais un exercice pour t’entraîner.</div>
-      )}
-      {exosPage.length > 0 && <>
-        <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '4px 0 6px', fontFamily: TITRE_B }}>Les exercices du chapitre</div>
-        {compsPage.length > 1 && <div className="en-chips" role="group" aria-label="Montrer une seule compétence" data-filtre-competence>
-          <button type="button" className="en-chip" aria-pressed={filtre === 'toutes'} onClick={() => setFiltre('toutes')}>Toutes · {exosPage.length}</button>
-          {compsPage.map(x => <button key={x.code} type="button" className="en-chip" data-filtre={x.code} aria-pressed={filtre === x.code} onClick={() => setFiltre(x.code)}>{x.code} · {x.n}</button>)}
-        </div>}
-      </>}
-      {themes.length > 0 ? (
-        <div data-sous-themes className="en-themes">
-          {themes.map(t => { const L = parFiltre(t.exos); return L.length > 0 && (
-            <BlocTheme key={t.st.id} id={t.st.id} titre={t.st.nom} capacite={t.st.capacite} exos={L} tous={t.exos} ouvert={ouverts.has(t.st.id)} basculer={() => basculer(t.st.id)}
-              prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, t.st.id)} lieSim={themesSim.includes(t.st.id)} />); })}
-          {parFiltre(autres).length > 0 &&
-            <BlocTheme id="autres" titre="Autres exercices du chapitre" exos={parFiltre(autres)} tous={autres} ouvert={ouverts.has('autres')} basculer={() => basculer('autres')}
-              prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, 'autres')} />}
-        </div>)
-        : <div data-liste-chapitre>{listesCompetences(parFiltre(exosChap))}</div>}
-      {voirRea && <section data-realiser-chapitre style={{ margin: '14px 0 6px', scrollMarginTop: 84 }}>
-        <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 4px', fontFamily: TITRE_B }}><span className="en-pastille" style={{ background: COMPETENCES.find(x => x.code === 'REA').couleur, marginRight: 6 }}>REA</span>Réaliser : les calculs de ce chapitre, en 3 étapes</div>
-        <div style={{ fontSize: 13, color: KIT.txt2, margin: '0 0 8px' }}>Isoler la grandeur, convertir les unités, puis calculer ({nbFaits(exosRea)} / {exosRea.length} réussis).</div>
-        <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
-      </section>}
       {parFiltre(auDela).length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
         <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="rocket"/> Pour aller plus loin : au-delà du programme ({parFiltre(auDela).length})</summary>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>Ces exercices dépassent le programme de ton niveau. Ils ne comptent pas dans l’avancement du chapitre : ils sont là si tu veux aller plus loin.</div>
@@ -451,7 +444,6 @@ export function SimulationChapitre({ naviguer }) {
   const idChap = (() => { try { return new URLSearchParams(window.location.search).get('chap'); } catch { return null; } })();
   const c = chapitreDe(idChap);
   const niveau = c && NIVEAUX_CHAPITRES.find(n => n.key === c.niveau);
-  const autres = c ? chapitresDuNiveau(c.niveau).filter(x => x.id !== c.id) : [];
   const aller = id => allerChapitre(naviguer, id);
   const depuis = (() => { try { const v = parseInt(new URLSearchParams(window.location.search).get('depuis')); return c && c.sims.includes(v) ? v : null; } catch { return null; } })();
   const cartes = l => (
@@ -473,10 +465,6 @@ export function SimulationChapitre({ naviguer }) {
               <button type="button" onClick={() => { try { window.sessionStorage.setItem('direct-preset', c.id); } catch { /* sans mémorisation : l'onglet s'ouvre sans la banque dépliée */ } naviguer(40); }} style={{ padding: '8px 16px', borderRadius: 999, border: 'none', background: '#0b4f94', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Ouvrir les questions en direct</button>
             </div>)}
           <DetailChapitre key={`${c.id}:${depuis || ''}`} c={c} exos={exos} ctx={ctx} naviguer={naviguer} sansTitre depuis={depuis} />
-          {autres.length > 0 && <>
-            <h3 style={{ margin: '10px 0 0', color: KIT.txt }}>Les autres chapitres de {niveau?.label}</h3>
-            {cartes(autres)}
-          </>}
         </>
       ) : (
         <>
