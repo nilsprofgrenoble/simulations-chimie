@@ -137,7 +137,8 @@ export function BandeauDirect({ naviguer }) {
 
 // Écran de la question sur le téléphone de l'élève : plein écran, immersif (rien de l'appli derrière).
 // `simule` (aperçu du professeur) : fonction appelée à la place de l'envoi au serveur ; l'écran remplit alors le cadre du téléphone simulé.
-export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn }) {
+// `etiquette` / `libContinuer` : pour rejouer des questions déjà corrigées (RejeuDirect.jsx), où rien n'est « en direct »
+export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn, etiquette, libContinuer }) {
   const [saisie, setSaisie] = useState(''), [msg, setMsg] = useState(''), [envoi, setEnvoi] = useState(false);
   useVerrou(!simule);
   const envoyer = async rep => {
@@ -170,8 +171,8 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn
       {/* En-tête : EN DIRECT + état + sortie discrète */}
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: `calc(10px + ${simule ? '0px' : 'env(safe-area-inset-top)'}) 14px 6px`, flex: '0 0 auto' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(255,255,255,.16)', borderRadius: 999, padding: '5px 12px', fontWeight: 800, fontSize: 12.5, letterSpacing: .6 }}>
-          <span className={ouverte ? 'dir-pouls' : undefined} style={{ width: 9, height: 9, borderRadius: 99, background: ouverte ? '#f87171' : '#cbd5e1', display: 'inline-block' }} />
-          {ouverte ? 'EN DIRECT' : q.etat === 'fermee' ? 'RÉPONSES CLOSES' : 'CORRECTION'}
+          <span className={ouverte && !etiquette ? 'dir-pouls' : undefined} style={{ width: 9, height: 9, borderRadius: 99, background: ouverte && !etiquette ? '#f87171' : '#cbd5e1', display: 'inline-block' }} />
+          {etiquette || (ouverte ? 'EN DIRECT' : q.etat === 'fermee' ? 'RÉPONSES CLOSES' : 'CORRECTION')}
         </div>
         {!simule && onMasquer && <button type="button" onClick={onMasquer} aria-label="Revenir au site" style={{ background: 'transparent', color: 'rgba(255,255,255,.7)', border: 'none', fontSize: 13, padding: '6px 8px', cursor: 'pointer' }}>Revenir au site ✕</button>}
       </header>
@@ -250,7 +251,7 @@ export function Panneau({ q, rafraichir, onFermer, onMasquer, simule, repondreFn
           ? <div style={{ fontWeight: 800, fontSize: 16 }}>✓ Réponse envoyée ({maTexte})<div style={{ fontWeight: 400, fontSize: 13.5, opacity: .85 }}>Tu peux encore la changer tant que la question est ouverte.</div></div>
           : <div style={{ fontSize: 16, fontWeight: 700 }}>{q.type === 'num' ? 'Écris ta valeur puis envoie-la.' : 'Touche ta réponse.'}</div>)}
         {q.etat === 'fermee' && <div style={{ fontSize: 16 }}><b>{ma ? `Réponse enregistrée (${maTexte}).` : 'Tu n’as pas répondu.'}</b><div style={{ fontSize: 13.5, opacity: .85 }}>Regarde le tableau : la correction arrive.</div></div>}
-        {corrigee && <button type="button" onClick={onFermer} style={{ width: '100%', minHeight: 54, borderRadius: 16, border: 'none', background: '#fff', color: '#0f172a', fontSize: 18, fontWeight: 800, cursor: 'pointer' }}>Continuer</button>}
+        {corrigee && <button type="button" onClick={onFermer} style={{ width: '100%', minHeight: 54, borderRadius: 16, border: 'none', background: '#fff', color: '#0f172a', fontSize: 18, fontWeight: 800, cursor: 'pointer' }}>{libContinuer || 'Continuer'}</button>}
       </footer>
     </section>);
 }

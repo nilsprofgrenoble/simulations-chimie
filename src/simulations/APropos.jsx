@@ -116,6 +116,7 @@ export function SimulationAPropos() {
           <div>
             <h4>Questions en direct, sans compte</h4>
             <p>Pour une séance « avec code », l’élève n’a pas besoin de compte : il tape le code affiché par son professeur et reçoit simplement un numéro (« Élève 3 »), sans nom, sans pseudo, sans adresse. Ses réponses ne servent qu’à la séance (affichage des résultats et classement du moment) et sont effacées automatiquement une heure après la fin de la séance. Aucun bilan nominatif n’est conservé pour ces élèves.</p>
+            <p>Après une séance avec code, les questions de la séance restent sur le téléphone de l’élève jusqu’au soir pour qu’il puisse les refaire ; elles ne sont envoyées à personne et s’effacent d’elles-mêmes.</p>
           </div>
           <div>
             <h4>Adresses IP et hébergement</h4>
