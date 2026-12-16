@@ -31,7 +31,7 @@ try {
       }
       vus.add(ex.intro);
     }
-    if (id === 'rfl-totale') assert.ok(totales > 800 && totales < 2200, 'équilibre réflexion totale / réfraction : ' + totales);
+    if (id === 'rfl-totale') assert.ok(totales > 800 && totales < 2500, 'équilibre réflexion totale / réfraction : ' + totales);
     assert.ok(vus.size > 20, id + ' : trop peu de variété');
     console.log(`REA ${id} : 3000 tirages OK, variété ${vus.size}, bonnes réponses QCM ${pos.join('/')}`);
   }

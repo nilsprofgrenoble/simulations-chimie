@@ -94,7 +94,7 @@ const Cad = ({ h, titre, children }) => (
     <svg viewBox={`0 0 480 ${h}`} style={{ width: '100%', display: 'block' }} role="img" aria-label={titre}>{children}</svg>
   </div>);
 const Rayon = ({ x0, y0, x1, y1, col = LASER, dash, op = 1, w = 3.4 }) => { const a = Math.atan2(y1 - y0, x1 - x0), L = 11, W = 5.5, bx = x1 - L * Math.cos(a), by = y1 - L * Math.sin(a); return (<g opacity={op}><line x1={x0} y1={y0} x2={bx} y2={by} stroke={col} strokeWidth={w} strokeDasharray={dash} strokeLinecap="round"/><polygon points={`${x1},${y1} ${bx - W * Math.sin(a)},${by + W * Math.cos(a)} ${bx + W * Math.sin(a)},${by - W * Math.cos(a)}`} fill={col}/></g>); };
-// 'snell' : un rayon traverse une interface ; 'limite' : rayon rasant (n < n′) ; 'totale' : rayon qui reste dans le milieu 1 (n > n′) ; 'deux' : deux interfaces voisines sans valeurs
+// 'snell' : un rayon traverse une interface ; 'limite' : rayon rasant (n < n′) ; 'totale' : rayon incident seul, du milieu 1 vers un milieu moins réfringent (n > n′) ; 'deux' : deux interfaces voisines sans valeurs
 export function RflSchema({ type2: type = 'snell' }) {
   const fondInt = (yI, h, n1, n2) => (<g><rect x="20" y="16" width="440" height={yI - 16} fill="#0ea5e9" opacity={0.05 + 0.2 * (n1 - 1) / 1.4}/><rect x="20" y={yI} width="440" height={h - 16 - yI} fill="#0ea5e9" opacity={0.05 + 0.2 * (n2 - 1) / 1.4}/><line x1="20" x2="460" y1={yI} y2={yI} stroke="#475569" strokeWidth="2.6"/><line x1="240" x2="240" y1="16" y2={h - 16} stroke="#1e293b" strokeWidth="1.4" strokeDasharray="6 5"/></g>);
   if (type === 'limite') return (
@@ -104,9 +104,9 @@ export function RflSchema({ type2: type = 'snell' }) {
       <text x="40" y="132" fontSize="14" fontWeight="800" fill="#334155">milieu 1 : n</text><text x="40" y="198" fontSize="14" fontWeight="800" fill="#334155">{'milieu 2 : n′ (n < n′)'}</text>
     </Cad>);
   if (type === 'totale') return (
-    <Cad h={220} titre="Un rayon arrive sur la surface qui sépare un milieu d’indice élevé d’un milieu d’indice plus faible ; seul un rayon réfléchi est dessiné">
+    <Cad h={220} titre="Un rayon arrive sur la surface qui sépare un milieu d’indice élevé d’un milieu d’indice plus faible ; seul le rayon incident est dessiné">
       {fondInt(110, 220, 1.6, 1)}
-      <Rayon x0="120" y0="30" x1="240" y1="110"/><Rayon x0="240" y0="110" x1="360" y1="30"/>
+      <Rayon x0="120" y0="30" x1="240" y1="110"/><line x1="240" y1="40" x2="240" y2="180" stroke="#64748b" strokeWidth="1.5" strokeDasharray="5 4"/><text x="250" y="52" fontSize="13" fill="#64748b">normale</text>
       <text x="30" y="40" fontSize="14" fontWeight="800" fill="#334155">milieu 1 : n</text><text x="30" y="204" fontSize="14" fontWeight="800" fill="#334155">{'milieu 2 : n′ (n > n′)'}</text>
     </Cad>);
   if (type === 'deux') return (
