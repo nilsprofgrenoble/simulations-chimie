@@ -216,8 +216,8 @@
     #imgImpression { display: block; width: 100%; height: auto; }
   }
 </style>
-<script src="experiences/catalogue.js?v=20261216b"></script>
-<script src="experiences/montages.js?v=20261216b"></script>
+<script src="experiences/catalogue.js?v=20261216c"></script>
+<script src="experiences/montages.js?v=20261216c"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -944,12 +944,17 @@ async function envoyer(code, nom) {
   if (!port || !port.writable || !code) return;
   if (enPause) basculerPause(true);   // une commande relance l'enregistrement
   try {
-    nouvelEssai = true; messages = []; afficherMessages();
+    // Seules les commandes qui lancent une acquisition ouvrent un nouvel essai (fiche : essaiPour) ; « Arrêter », le test, le rinçage… ne touchent ni aux mesures ni aux messages
+    const ouvre = Array.isArray(fiche.essaiPour) ? fiche.essaiPour.includes(code) : !(code === '0' || /arr[eê]t|stop/i.test(nom || ''));
+    if (ouvre) {
+      if (essais.length && essais[essais.length - 1].lignes.length) toast('Nouvel essai : les mesures précédentes sont gardées (liste « Essai » au-dessus du graphique).');
+      nouvelEssai = true; messages = []; afficherMessages();
+    }
     const w = port.writable.getWriter();
     await w.write(new TextEncoder().encode(code + ({ aucune: '', nl: '\n', crnl: '\r\n' }[$('finLigne').value] ?? '\n')));
     w.releaseLock();
     journal('→ commande envoyée : ' + code, 'envoi');
-    toast('Envoyé : ' + (nom || code));
+    if (!ouvre) toast('Envoyé : ' + (nom || code));
   } catch (e) { etat('La commande n’est pas partie. Débranchez puis rebranchez la carte.', 'erreur'); }
 }
 // Fin de ligne : fiche (fin: 'aucune' | 'nl' | 'crnl') ou adresse (&fin=aucune), puis choix mémorisé sur l'ordinateur.
@@ -1543,9 +1548,9 @@ function tracer() {
 majColonnes(); restaurer(); majRecuperer(); ajusterHauteurs(); tracer(); majTableau();
 if (params.get('demo') === '1' && demoType) setTimeout(demoParlante, 300);
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
-if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216b'; document.body.appendChild(s); }
+if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
-if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js?v=20261216b'; document.body.appendChild(s); }
+if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js?v=20261216c'; document.body.appendChild(s); }
 </script>
 </body>
 </html>
