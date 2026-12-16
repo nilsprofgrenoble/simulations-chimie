@@ -128,7 +128,7 @@ export function SimulationIdt1() {
       retenirTitre: 'Témoins', retenir: <><CarteTemoin /><ul style={ULS}><li>Témoin négatif (sans l’ion) : rien ne doit se former.</li><li>Témoin positif (avec l’ion) : le test doit réussir.</li></ul></>,
       texte: <>Une eau très peu chargée ne donne <strong>aucun précipité</strong> avec le nitrate d’argent, alors que le témoin positif (chlorure de sodium) en donne un.</>,
       tache: { type: 'qcm', q: 'Peut-on conclure que cette eau ne contient aucun ion chlorure ?', ordreFixe: true, bonne: 1,
-        options: ['Oui : sans précipité, il n’y a aucun ion chlorure', 'Non : il peut y en avoir trop peu pour que le précipité se voie', 'Non : le nitrate d’argent ne détecte jamais les ions chlorure', 'Oui, puisque le témoin positif a réagi'],
+        options: ['Oui : sans précipité, il n’y a aucun ion chlorure', 'Non : il peut y en avoir trop peu pour le voir', 'Non : le nitrate d’argent ne détecte jamais les ions chlorure dans une eau', 'Oui, puisque le témoin positif a réagi'],
         expl: 'Chaque test a une limite de détection : en dessous d’une certaine concentration, le précipité est invisible. On conclut seulement que la concentration en ions chlorure est inférieure à cette limite.',
         indice: 'Un précipité très peu abondant est-il toujours visible ?' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1',
@@ -144,12 +144,12 @@ export function SimulationIdt1() {
       tache: { type: 'num', q: 'Quelle température d’ébullition lisez-vous (en °C) ?', unite: '°C', vrai: TEB_LU, tol: 0.015, cs: 2, affiche: v => nb(v, 1), carnet: 'θ éb du liquide inconnu',
         calcul: () => ['Palier horizontal de la courbe', `θéb ≈ ${nb(TEB_LU, 1)} °C`],
         pieges: [[20, 'C’est la température de départ : lisez la hauteur du palier.']],
-        expl: `Le palier est vers ${nb(TEB_LU, 1)} °C. Le thermomètre est gradué tous les 1 °C : on garde une incertitude d’environ 1 °C sur cette lecture.`,
+        expl: `Le palier est vers ${nb(TEB_LU, 1)} °C. La lecture sur la courbe et sur le thermomètre se fait à environ 1,5 °C près : on garde cette incertitude.`,
         indice: 'Lisez sur l’axe vertical la hauteur de la partie horizontale de la courbe.' } },
     { id: 'candidats', titre: 'Les candidats de la table',
       texte: <>Avec l’incertitude de la mesure, on retient θ<sub>éb</sub> entre <strong>78 et 81{NB}°C</strong>. Comparez à la table.</>,
       tache: { type: 'qcm', q: 'Quels liquides de la table restent possibles ?', ordreFixe: true, bonne: 2,
-        options: ['Seulement l’éthanol', 'L’eau et le méthanol', 'L’éthanol, la butanone et le cyclohexane', 'Aucun : la valeur n’est pas dans la table'],
+        options: ['Seulement l’éthanol, qui bout à 78 °C', 'L’eau et le méthanol, qui bouillent plus loin', 'L’éthanol, la butanone et le cyclohexane', 'Aucun : la valeur lue n’est pas dans la table du site'],
         expl: 'Éthanol (78 °C), butanone (80 °C) et cyclohexane (81 °C) sont tous compatibles : une seule mesure ne suffit pas à conclure. Il faut une autre propriété physique.',
         indice: 'Repérez toutes les températures comprises entre 78 et 81 °C.' } },
     { id: 'pesee', titre: 'Peser un volume connu',
@@ -191,7 +191,7 @@ export function SimulationIdt1() {
     if (parc === 1) {
       if (idE === 'banque') return b(<BanqueTests />);
       if (idE === 'tester' || idE === 'conclure') return b(<>
-        <Tubes reac={r.reac} tubes={[{ sol: 'source', titre: 'eau de source', sousTitre: r.reac ? 'nouveau tube' : 'avant le test' }]} />
+        <Tubes reac={r.reac} tubes={[{ sol: 'source', neutre: true, titre: 'eau de source', sousTitre: r.reac ? 'nouveau tube' : 'avant le test' }]} />
         {idE === 'tester' && boutonsTests(tester, r.reac)}
         <Resultats sol="source" faits={idE === 'conclure' ? TROIS : r.faits} /><BanqueTests /></>);
       if (idE === 'temoin') return b(<Tubes reac="ag" tubes={[{ sol: 'robinet', titre: 'échantillon', sousTitre: 'eau du robinet' }, { sol: 'eau', titre: 'tube 2', sousTitre: 'eau distillée' }]} />);
@@ -239,7 +239,7 @@ export function SimulationIdt1() {
     {defi.verifie && !toutOk && <VoirCorrection>Ions présents : {vrais.map(i => `${M.ion(i).f} (${M.reactif(M.ion(i).reactif).nom.split(' (')[0]} : ${M.ion(i).obs})`).join(' ; ')}.</VoirCorrection>}
   </div>);
   const sceneDefi = defi && (<>
-    <Tubes reac={defi.reac} tubes={[{ sol: SD, titre: 'eau inconnue', sousTitre: defi.reac ? 'nouveau tube' : 'avant le test' }, { sol: 'eau', titre: 'témoin −', sousTitre: 'eau distillée' }]} />
+    <Tubes reac={defi.reac} tubes={[{ sol: SD, neutre: true, titre: 'eau inconnue', sousTitre: defi.reac ? 'nouveau tube' : 'avant le test' }, { sol: 'eau', titre: 'témoin −', sousTitre: 'eau distillée' }]} />
     {boutonsTests(re => setDefi(d => ({ ...d, reac: re, faits: d.faits.includes(re) ? d.faits : [...d.faits, re], verifie: false })), defi.reac, ['ag', 'ba', 'oh', 'ox'])}
     <Resultats sol={SD} faits={defi.faits} /><BanqueTests />
   </>);
@@ -250,7 +250,7 @@ export function SimulationIdt1() {
       <li><strong>Banque de tests simplifiée</strong> : seuls six ions sont recherchés et chaque réactif ne réagit qu’avec les ions indiqués. En réalité, d’autres ions peuvent aussi précipiter (par exemple le carbonate avec le baryum, le magnésium avec la soude) : c’est pourquoi on utilise des témoins et plusieurs tests.</li>
       <li><strong>Limite de détection</strong> : un précipité n’est visible qu’au-dessus d’une concentration seuil, fixée ici entre 2 × 10⁻⁴ et 5 × 10⁻⁴ mol/L selon l’ion (ordres de grandeur). L’abondance dessinée croît avec la concentration.</li>
       <li><strong>Échantillons</strong> : eaux inventées (compositions plausibles, non mesurées). Le fer d’une eau de source est supposé à l’état fer(III).</li>
-      <li><strong>Température d’ébullition</strong> : liquide pur, pression 1 bar ; thermomètre gradué tous les 1 °C (incertitude de lecture de l’ordre de 1 °C) ; légères fluctuations sur le palier.</li>
+      <li><strong>Température d’ébullition</strong> : liquide pur, pression 1 bar ; lecture du thermomètre et de la courbe à environ 1,5 °C près ; légères fluctuations sur le palier ; puissance de chauffe supposée constante, courbe schématique.</li>
       <li><strong>Masse volumique</strong> : valeurs des tables à 20 °C ; incertitude retenue (0,004 g/mL) d’après la tolérance de la fiole jaugée, la résolution de la balance (0,01 g) et le remplissage au trait ; on ne la calcule pas ici.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);

@@ -113,20 +113,20 @@ export const IDT1_SAPP = [
   // masse volumique d'un solvant récupéré
   {
     id: 'idt1-sapp-solvant', domaine: DOM, titre: 'Un solvant de nettoyage récupéré', noms: ['Masse du liquide', 'Masse volumique du liquide'],
-    gen: () => { const m0 = tire([18.42, 20.15, 22.67]), rho = tire([0.784, 0.792, 0.805]), V = tire([10.0, 25.0]); const m = rho * V; return { m0, m1: Math.round((m0 + m) * 100) / 100, V, rho }; },
+    gen: () => { const m0 = tire([18.42, 20.15, 22.67]), [rho, teb] = tire([[0.784, 56], [0.792, 65], [0.805, 80]]), V = tire([10.0, 25.0]); const m = rho * V; return { m0, m1: Math.round((m0 + m) * 100) / 100, V, rho, teb }; },
     build: epure((p, k) => {
       const m = p.m1 - p.m0;
       const tokens = {
         m0: tok(`${f2(p.m0, 2)} g`, 'Masse de la fiole vide', p.m0, 'g'), m1: tok(`${f2(p.m1, 2)} g`, 'Masse de la fiole pleine', p.m1, 'g'),
-        V: tok(`${f2(p.V, 1)} mL`, 'Volume de la fiole jaugée', p.V, 'mL'), T: tok('20 °C', 'Température du laboratoire', 20, '°C'), teb: tok('environ 80 °C', 'Température d’ébullition estimée', 80, '°C'),
+        V: tok(`${f2(p.V, 1)} mL`, 'Volume de la fiole jaugée', p.V, 'mL'), T: tok('20 °C', 'Température du laboratoire', 20, '°C'), teb: tok(`environ ${p.teb} °C`, 'Température d’ébullition estimée', p.teb, '°C'),
       };
       const raisons = { T: 'La température indique seulement les conditions de la mesure.', teb: 'La température d’ébullition est une autre propriété : elle ne sert pas à ce calcul.' };
       const debut = ['Un atelier récupère un solvant de nettoyage dont l’étiquette est illisible ; il bout à ', T('teb'), '. Au laboratoire, à ', T('T'), ', une fiole jaugée de ', T('V'), ' pèse ', T('m0'), ' vide et sèche, et ', T('m1'), ' remplie de solvant jusqu’au trait de jauge. '];
       return k === 0
-        ? { tokens, derivees: ['m = m_pleine − m_vide'], texte: [...debut, 'Quelle est la masse du solvant contenu dans la fiole ?'], utiles: ['m0', 'm1'], raisons: { ...raisons, V: 'Le volume ne sert pas à calculer la masse du solvant.' },
-          cherche: { bonne: 'La masse du solvant (g)', faux: ['La masse volumique', 'La masse de la fiole pleine', 'Le volume de la fiole'] }, manque: null, solution: { txt: 'm = m_pleine − m_vide', val: m, u: 'g' } }
-        : { tokens, derivees: ['ρ = frac(m_pleine − m_vide|V)'], texte: [...debut, 'Quelle est la masse volumique du solvant ?'], utiles: ['m0', 'm1', 'V'], raisons,
-          cherche: { bonne: 'La masse volumique (g/mL)', faux: ['La masse du solvant', 'La température d’ébullition', 'Le volume'] }, manque: null, solution: { txt: 'ρ = frac(m_pleine − m_vide|V)', val: m / p.V, u: 'g/mL' } };
+        ? { tokens, derivees: ['m = m₂ − m₁ (m₁ : fiole vide, m₂ : fiole pleine)'], texte: [...debut, 'Quelle est la masse du solvant contenu dans la fiole ?'], utiles: ['m0', 'm1'], raisons: { ...raisons, V: 'Le volume ne sert pas à calculer la masse du solvant.' },
+          cherche: { bonne: 'La masse du solvant (g)', faux: ['La masse volumique', 'La masse de la fiole pleine', 'Le volume de la fiole'] }, manque: null, solution: { txt: 'm = m₂ − m₁', val: m, u: 'g' } }
+        : { tokens, derivees: ['m₁ : fiole vide, m₂ : fiole pleine, ρ = frac(m₂ − m₁|V)'], texte: [...debut, 'Quelle est la masse volumique du solvant ?'], utiles: ['m0', 'm1', 'V'], raisons,
+          cherche: { bonne: 'La masse volumique (g/mL)', faux: ['La masse du solvant', 'La température d’ébullition', 'Le volume'] }, manque: null, solution: { txt: 'ρ = frac(m₂ − m₁|V)', val: m / p.V, u: 'g/mL' } };
     }),
   },
   // température d'ébullition lue et écart à la table
@@ -141,10 +141,10 @@ export const IDT1_SAPP = [
       const raisons = { t: 'La durée du palier dépend de la quantité chauffée, pas de l’espèce.', V: 'Le volume chauffé ne change pas la température du palier.', P: 'La pression précise les conditions : elle est la même que dans la table.' };
       const debut = ['On chauffe ', T('V'), ' de ', p.nom, ' sous ', T('P'), '. La température reste à ', T('lu'), ' pendant ', T('t'), '. La table indique ', T('teb'), '. '];
       return k === 0
-        ? { tokens, derivees: ['écart = θ_lue − θ_table (sans le signe)'], texte: [...debut, 'Quel est l’écart entre la valeur lue et la valeur de la table ?'], utiles: ['lu', 'teb'], raisons,
-          cherche: { bonne: 'L’écart (en °C)', faux: ['La durée du palier', 'La température de la table', 'Le volume chauffé'] }, manque: null, solution: { txt: 'écart = θ_lue − θ_table (sans le signe)', val: Math.abs(p.lu - p.teb), u: '°C' } }
-        : { tokens, derivees: ['écart = θ_lue − θ_table (sans le signe)', 'écart relatif = frac(écart|θ_table) × 100'], texte: [...debut, 'Quel est l’écart relatif, en pourcentage, à la valeur de la table ?'], utiles: ['lu', 'teb'], raisons,
-          cherche: { bonne: 'L’écart relatif (%)', faux: ['L’écart en °C', 'La durée du palier', 'La pression'] }, manque: null, solution: { txt: 'écart relatif = frac(écart|θ_table) × 100', val: Math.abs(p.lu - p.teb) / p.teb * 100, u: '%' } };
+        ? { tokens, derivees: ['θ : valeur lue, θ₀ : valeur de la table, δ = |θ − θ₀|'], texte: [...debut, 'Quel est l’écart entre la valeur lue et la valeur de la table ?'], utiles: ['lu', 'teb'], raisons,
+          cherche: { bonne: 'L’écart (en °C)', faux: ['La durée du palier', 'La température de la table', 'Le volume chauffé'] }, manque: null, solution: { txt: 'θ : valeur lue, θ₀ : valeur de la table, δ = |θ − θ₀|', val: Math.abs(p.lu - p.teb), u: '°C' } }
+        : { tokens, derivees: ['θ : valeur lue, θ₀ : valeur de la table, δ = |θ − θ₀|', 'δ = |θ − θ₀| ; écart relatif = frac(δ|θ₀) × 100'], texte: [...debut, 'Quel est l’écart relatif, en pourcentage, à la valeur de la table ?'], utiles: ['lu', 'teb'], raisons,
+          cherche: { bonne: 'L’écart relatif (%)', faux: ['L’écart en °C', 'La durée du palier', 'La pression'] }, manque: null, solution: { txt: 'δ = |θ − θ₀| ; écart relatif = frac(δ|θ₀) × 100', val: Math.abs(p.lu - p.teb) / p.teb * 100, u: '%' } };
     }),
   },
 ];
