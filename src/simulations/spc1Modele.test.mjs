@@ -6,7 +6,7 @@ ok(Math.abs(M.absorbanceVraie('e133', 1e-5, 630) - 1.3) < 0.01, 'Beer-Lambert E1
 ok(Math.abs(M.absorbanceVraie('e133', 1e-5, 630, 2) - 2.6) < 0.02, 'cuve double');
 ok(Math.abs(M.absorbanceLue(0.5) - 0.5) < 0.01 && M.absorbanceLue(3) < 2.6, 'lumière parasite');
 for (let A = 0; A < 5; A += 0.01) ok(Number.isFinite(M.absorbanceLue(A)) && M.absorbanceLue(A) <= A + 1e-9, 'A lue ≤ A vraie ' + A);
-ok(M.complementaire(630).percue === 'bleu' && M.complementaire(430).percue === 'jaune-vert', 'couleurs');
+ok(M.complementaire(630).percue === 'bleu' && M.complementaire(430).percue === 'jaune', 'couleurs');
 const g = M.mesureGamme(); ok(Math.abs(M.penteOrigine(g) - 0.129) < 0.002, 'pente gamme');
 for (const m of M.MOLECULES_IR) for (let s = 500; s <= 4000; s += 10) { const t = M.transmittanceIR(m, s); ok(t > 0 && t <= 100, 'T IR ' + m.id); }
 ok(M.transmittanceIR('propanone', 1715) < 20 && M.transmittanceIR('propanone', 3350) > 80, 'propanone : C=O sans O–H');

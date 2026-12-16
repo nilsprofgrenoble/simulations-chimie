@@ -70,7 +70,7 @@ export function SpectreUV({ courbes, lam = null, Amax = null, domaines = false, 
 }
 
 // ---------- droite d'étalonnage ----------
-export function DroiteEtalonnage({ pts, pente = null, Ax = null, Cx = null, cmax = 10, amax = 1.4, unite = 'µmol/L', points2 = [], label }) {
+export function DroiteEtalonnage({ pts, pente = null, Ax = null, Cx = null, cmax = 10, amax = 1.4, unite = 'µmol/L', points2 = [], ligneA = null, label }) {
   const e = estEtroit() ? 1.3 : 1, x0 = 56, x1 = 462, y0 = 232, y1 = 22;
   const X = c => x0 + (x1 - x0) * c / cmax, Y = a => y0 - (y0 - y1) * a / amax;
   const pasC = cmax > 20 ? 10 : 2, pasA = amax > 1.6 ? 0.5 : 0.2;
@@ -83,6 +83,7 @@ export function DroiteEtalonnage({ pts, pente = null, Ax = null, Cx = null, cmax
       <T x={x1} y={y0 + 42} s={12.5 * e} a="end" c={COUL.txt2} w={600}>concentration C ({unite})</T>
       {pente != null && <line x1={X(0)} y1={Y(0)} x2={X(Math.min(cmax, amax / pente))} y2={Y(Math.min(cmax * pente, amax))} stroke={COUL.a} strokeWidth="2" opacity="0.7" />}
       {pts.map(([c, a], i) => <circle key={i} cx={X(c)} cy={Y(a)} r="5" fill={COUL.a} />)}
+      {ligneA != null && <g><line x1={x0} x2={x1} y1={Y(Math.min(ligneA, amax))} y2={Y(Math.min(ligneA, amax))} stroke="#dc2626" strokeWidth="2.2" strokeDasharray="6 4" /><T x={x0 + 8} y={Y(Math.min(ligneA, amax)) + 15} s={13 * e} a="start" c="#dc2626">A du sirop : hors gamme</T></g>}
       {points2.map(([c, a], i) => <g key={i}><circle cx={X(c)} cy={Y(Math.min(a, amax))} r="6" fill="#fff" stroke="#dc2626" strokeWidth="2.5" /></g>)}
       {Ax != null && <g>
         <line x1={x0} x2={Cx != null ? X(Cx) : x1} y1={Y(Ax)} y2={Y(Ax)} stroke={COUL.or} strokeWidth="2" strokeDasharray="6 4" />
@@ -141,7 +142,7 @@ export function CarteIR() {
   return (
     <svg viewBox="0 0 300 178" style={cs} role="img" aria-label="Spectre infrarouge, du plus grand nombre d’onde au plus petit : O–H large vers 3200 à 3400 cm⁻¹ ; C–H vers 2900 ; C=O fine et forte vers 1700. On compare aux tables pour identifier les groupes caractéristiques.">
       <line x1="16" x2="290" y1="34" y2="34" stroke={COUL.txt2} />
-      <path d="M 16 34 L 44 34 Q 62 110 82 34 L 96 34 L 100 72 L 104 34 L 172 34 L 176 120 L 180 34 L 290 34" fill="none" stroke={COUL.ir} strokeWidth="2.4" />
+      <path d="M 16 34 L 44 34 Q 62 110 82 34 L 96 34 L 100 72 L 104 34 L 191 34 L 195 120 L 199 34 L 290 34" fill="none" stroke={COUL.ir} strokeWidth="2.4" />
       <T x={62} y={130} s={12.5} c={COUL.ir}>O–H</T><T x={62} y={146} s={11.5} c={COUL.txt2} w={600}>large</T>
       <T x={102} y={92} s={12.5} c={COUL.ir}>C–H</T>
       <T x={176} y={140} s={12.5} c={COUL.ir}>C=O</T><T x={176} y={156} s={11.5} c={COUL.txt2} w={600}>fine, forte</T>
