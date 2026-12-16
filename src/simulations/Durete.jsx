@@ -209,6 +209,7 @@ export function SimulationDurete() {
       <li><strong>Couleurs</strong> : calculées à partir des formes de l’indicateur (complexe rose violacé, NET libre bleu à pH 10). Le rendu à l’écran n’est qu’une approximation de la teinte réelle.</li>
       <li><strong>Calcium seul</strong> : à pH 12 à 13, Mg(OH)<sub>2</sub> précipite ; on utilise un autre indicateur (le NET n’est plus adapté à ce pH). Ce second titrage n’est pas simulé, son volume est donné.</li>
       <li><strong>Sans magnésium</strong> (exploration) : le complexe Ca–NET est peu stable, le virage est progressif et un peu précoce. C’est pourquoi on ajoute souvent un peu de complexe Mg–EDTA dans le tampon : cet ajout n’est pas simulé.</li>
+      <li><strong>Complexe en 3D</strong> : modèle simplifié et idéalisé, pas une structure mesurée. L’ion est au centre d’un octaèdre parfait formé par les 6 atomes liés (2 N voisins, 4 O) ; atomes d’hydrogène non dessinés ; tailles des ions dans le rapport des rayons ioniques (Ca<sup>2+</sup> plus gros que Mg<sup>2+</sup>). Dans la réalité, l’octaèdre est déformé et l’ion Ca<sup>2+</sup>, assez gros, peut fixer en plus une molécule d’eau.</li>
       <li><strong>pH du modèle limité à 7-10</strong> : au-delà de 10, l’hydroxyde de magnésium peut commencer à précipiter et le NET libre devient orangé ; ces cas ne sont pas simulés.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
