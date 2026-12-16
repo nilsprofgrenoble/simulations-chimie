@@ -15,6 +15,23 @@ import { CarteClassement } from "./CarteClassement";
 import { FOND_BLOC, TEXTE2, BORDURE } from "../theme";
 import { Pic, Emo } from "../Pictos";
 import { useStatsDirect } from "../directEleve";
+import { useMesProfesseurs } from "../equipeClasse";
+
+// « Tes professeurs sur la Paillasse » (onglet Ma classe) : les professeurs de la classe qui l'utilisent (audit UX, rang 25)
+function MesProfesseurs({ actif }) {
+  const profs = useMesProfesseurs(actif);
+  if (!profs.length) return null;
+  const ini = n => String(n).trim().split(/[\s-]+/).filter(Boolean).map(m => m[0]).join('').slice(0, 2).toUpperCase();
+  return (
+    <section data-mes-professeurs style={{ background: '#fff', border: '1px solid #e3eaf3', borderRadius: 18, padding: '14px 18px', margin: '0 0 14px' }}>
+      <h3 style={{ margin: '0 0 8px', font: '800 17px Outfit, Inter, sans-serif', color: '#0c1a2e' }}>{profs.length > 1 ? 'Tes professeurs sur la Paillasse' : 'Ton professeur sur la Paillasse'}</h3>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
+        {profs.map(p => <span key={p.prof_id} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15, color: '#1e293b' }}>
+          <span aria-hidden="true" style={{ width: 30, height: 30, borderRadius: '50%', background: '#fff4dd', color: '#8a4b00', display: 'grid', placeItems: 'center', font: '800 12.5px Inter, sans-serif' }}>{ini(p.nom)}</span>{p.nom}</span>)}
+      </div>
+      {profs.length > 1 && <p style={{ margin: '8px 0 0', fontSize: 13.5, color: '#475569', lineHeight: 1.45 }}>Un seul identifiant pour tous : chacun te donne ses devoirs et ses questions en direct ici.</p>}
+    </section>);
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  L'ESPACE ÉLÈVE (« Mon profil »), par étapes : voir ../profil.js pour les règles.
@@ -227,6 +244,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
 
         {actif === 'classe' && (
           <>
+            <MesProfesseurs actif={!apercu} />
             <MonPseudo naviguer={naviguer} expliquerSiFerme apercu={apercu ? { moi: apercu.classe?.moi ?? null } : false} onChange={() => setVPseudo(v => v + 1)} />
             <ClassementClasse apercu={!!apercu} rafraichir={vPseudo} />
             <VieDeClasse lignes={lignes} apercu={apercu?.classe} rafraichir={vPseudo} />

@@ -26,6 +26,11 @@ export function useDevoirsTP(apercu) {
   return liste;
 }
 
+// « Donné par … » sous le titre d'un devoir, quand la classe a plusieurs professeurs (audit UX, rang 25)
+export function DonnePar({ nom }) {
+  return nom ? <div data-donne-par style={{ fontSize: 13, color: '#475569', margin: '2px 0 0' }}>Donné par <b style={{ color: '#334155' }}>{nom}</b></div> : null;
+}
+
 // Étiquette qui distingue la nature d'un devoir (même présentation côté élève et côté professeur)
 export function Etiquette({ type, court = false }) {
   const tp = type === 'tp';
@@ -53,7 +58,7 @@ function documentAReprendre(docs) {
   return aFaire.find(x => !x.commence) || aFaire[aFaire.length - 1] || (docs || [])[0] || null;
 }
 // ouvrir : remplace l'ouverture réelle d'un document (essai public du TP, page 358)
-export function CarteTP({ d, naviguer, par, lignes, ouvrir = null }) {
+export function CarteTP({ d, naviguer, par, lignes, ouvrir = null, auteur = null }) {
   const st = etatDevoirEleve(d), retard = enRetard(d), fini = st === 'rendu' || st === 'corrige';
   const [occupe, setOccupe] = useState(false), [erreur, setErreur] = useState('');
   const docs = Array.isArray(d.docs) ? d.docs : [], suite = documentAReprendre(docs), commence = docs.some(x => x.mode !== 'lecture' && x.commence);
@@ -72,6 +77,7 @@ export function CarteTP({ d, naviguer, par, lignes, ouvrir = null }) {
         <div style={{ fontWeight: 800, fontSize: 16, color: '#0f172a', flex: 1, minWidth: 160 }}><Pic n={fini ? 'party' : 'pin'}/>{d.titre}</div>
         <Etiquette type="tp" />
       </div>
+      <DonnePar nom={auteur} />
       <div style={{ color: '#475569', fontSize: 14, margin: '8px 0' }}>
         {LIBELLE_TP[st]}{d.echeance ? ` · à rendre pour le ${dateHeure(d.echeance)}${retard && !fini ? ' (en retard)' : ''}` : ''}
         {d.groupe && d.groupe.length > 0 ? ` · en groupe avec ${d.groupe.join(', ')}` : ''}

@@ -6,6 +6,9 @@ import { rest } from "./serveur";
 //   • table « devoirs » absente (06 pas appliqué)                                           → { dispo: false }
 export async function lireDevoirs(classeId, limite) {
   const fin = `&classe_id=eq.${classeId}&order=cree_le.desc${limite ? `&limit=${limite}` : ''}`;
+  // supabase/71 appliqué : on lit aussi l'auteur du devoir (prof_id)
+  try { return { liste: await rest(`devoirs?select=id,titre,cles,echeance,cree_le,eleves,prof_id${fin}`), dispo: true, cible: true, erreur: '' }; }
+  catch { /* colonne « prof_id » absente : on réessaie sans */ }
   try { return { liste: await rest(`devoirs?select=id,titre,cles,echeance,cree_le,eleves${fin}`), dispo: true, cible: true, erreur: '' }; }
   catch { /* colonne « eleves » absente, ou autre problème : on réessaie sans */ }
   try { return { liste: await rest(`devoirs?select=id,titre,cles,echeance,cree_le${fin}`), dispo: true, cible: false, erreur: '' }; }
