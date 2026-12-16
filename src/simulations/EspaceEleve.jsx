@@ -97,7 +97,7 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
   const texte = etape === 0
     ? (prochaines.length > 1 ? <>Tes professeurs te proposent de commencer par ces {prochaines.length} simulations : suis leurs parcours guidés.</> : prochaine ? <>Ton professeur te propose de commencer par <b>{titreSim}</b> : suis son parcours guidé.</> : <>Réussis ton premier exercice pour gagner ta première étoile ★</>)
     : A.stat.reussis === 0 ? <>Parcours guidé terminé, bravo ! Réussis un exercice ou un défi pour faire monter la jauge.</>
-      : <><b>{A.stat.reussis}</b> réussite{A.stat.reussis > 1 ? 's' : ''} : encore <b>{niveau.reste} ★</b> pour devenir <b>{suivant}</b>.</>;
+      : <>Encore <b>{niveau.reste} ★</b> pour devenir <b>{suivant}</b>.</>;     // un seul compteur : les étoiles (audit UX, rang 22)
   return (
     <section data-profil data-etape={etape} aria-label="Mon profil">
       {ruban && (
