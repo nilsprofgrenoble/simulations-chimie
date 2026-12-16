@@ -54,7 +54,7 @@
   async function charger(k) {
     if (textes[k] !== undefined) return textes[k];
     try {
-      const r = await fetch('programmes/' + FICHIER[k] + '.ino', { cache: 'no-cache' });
+      const r = await fetch('programmes/' + FICHIER[k] + '.ino?t=' + Date.now(), { cache: 'no-store' });
       const t = r.ok ? await r.text() : ''; textes[k] = /^\s*<(!doctype|html)/i.test(t) ? '' : t;
     } catch (_) { textes[k] = ''; }
     return textes[k];

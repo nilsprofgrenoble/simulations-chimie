@@ -216,8 +216,8 @@
     #imgImpression { display: block; width: 100%; height: auto; }
   }
 </style>
-<script src="experiences/catalogue.js"></script>
-<script src="experiences/montages.js"></script>
+<script src="experiences/catalogue.js?v=20261216b"></script>
+<script src="experiences/montages.js?v=20261216b"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -477,7 +477,7 @@ async function choisirProgramme(p) {
   $('copierProg').disabled = $('telechargerProg').disabled = true;
   try {
     if (progTextes[p.fichier] === undefined) {
-      const r = await fetch('programmes/' + p.fichier + '.ino', { cache: 'no-cache' });
+      const r = await fetch('programmes/' + p.fichier + '.ino?t=' + Date.now(), { cache: 'no-store' });
       const t = r.ok ? await r.text() : '';
       if (!t || /^\s*<(!doctype|html)/i.test(t)) throw new Error('absent');
       progTextes[p.fichier] = t;
@@ -1543,9 +1543,9 @@ function tracer() {
 majColonnes(); restaurer(); majRecuperer(); ajusterHauteurs(); tracer(); majTableau();
 if (params.get('demo') === '1' && demoType) setTimeout(demoParlante, 300);
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
-if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js'; document.body.appendChild(s); }
+if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216b'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
-if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js'; document.body.appendChild(s); }
+if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js?v=20261216b'; document.body.appendChild(s); }
 </script>
 </body>
 </html>
