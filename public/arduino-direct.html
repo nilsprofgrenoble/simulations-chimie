@@ -216,8 +216,8 @@
     #imgImpression { display: block; width: 100%; height: auto; }
   }
 </style>
-<script src="experiences/catalogue.js?v=20261216f"></script>
-<script src="experiences/montages.js?v=20261216f"></script>
+<script src="experiences/catalogue.js?v=20261216g"></script>
+<script src="experiences/montages.js?v=20261216g"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -1553,6 +1553,8 @@ if (params.get('demo') === '1' && demoType) setTimeout(demoParlante, 300);
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
 if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js?v=20261216c'; document.body.appendChild(s); }
+// « Comparer à un modèle » : les mesures partent en direct vers la simulation de la Paillasse (fiche avec « modele »)
+if (fiche.modele) { const s = document.createElement('script'); s.src = 'experiences/modele-direct.js?v=20261216f'; document.body.appendChild(s); }
 </script>
 </body>
 </html>

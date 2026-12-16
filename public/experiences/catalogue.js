@@ -1,7 +1,7 @@
 // Expériences connectées de la Paillasse virtuelle : une fiche par TP (lue par arduino-direct.html?tp=<id> et par experiences.html).
 // Champs : titre, sousTitre, niveau, description (accueil), programmes [{ fichier (dans public/programmes/, sans .ino), nom }],
 // cmd (boutons « code:Nom|… »), colonnes (« A;B »), montage et demo (clés de montages.js / du mode démo), evenements (suggestions de notes),
-// codeDirect ('niveau' : carte « Le programme en direct »), etalonnage ({ programme, x, y } : tableau saisi par l'élève + droite modélisée).
+// codeDirect ('niveau' : carte « Le programme en direct »), modele ({ sim, libelle } : bouton « Comparer à un modèle »), etalonnage ({ programme, x, y } : tableau saisi par l'élève + droite modélisée).
 // Pour ajouter un TP : une nouvelle fiche ici (+ un schéma dans montages.js si on veut le montage en direct). Les anciens liens à paramètres marchent toujours.
 window.EXPERIENCES = {
   regulation: {
@@ -79,6 +79,7 @@ window.EXPERIENCES = {
     montage: 'chateau',
     demo: 'chateau',
     codeDirect: 'niveau',
+    modele: { sim: 435, libelle: 'Comparer à un modèle' },   // bouton qui ouvre la simulation 435 : les mesures y arrivent en direct (experiences/modele-direct.js)
     etalonnage: { programme: 'Etalonnage_pression', x: { nom: 'Vpression', unite: 'V' }, y: { nom: 'h', unite: 'cm' } },
     evenements: ['robinet plus ouvert', 'robinet moins ouvert', 'robinet fermé', 'eau ajoutée', 'tube du capteur débranché'],
     prof: {
