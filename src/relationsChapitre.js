@@ -160,6 +160,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "ddl₂ = N - k",
     "U = k · frac(u|m) · m",
     "z = frac(x_lab − x_ref|σ_apt)",
+    // carte de contrôle (S5 : « Utiliser une carte de contrôle pour réaliser le suivi périodique d'un appareillage… »), sim 430
+    "LSA = m + 3 · s",
+    "LIA = m - 3 · s",
+    "LSS = m + 2 · s",
+    "LIS = m - 2 · s",
   ],
   'bts-plans': [
     "x_C = frac(m_C|m_A + m_B + m_C)",

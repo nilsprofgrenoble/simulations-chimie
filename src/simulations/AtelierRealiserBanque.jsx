@@ -3292,6 +3292,36 @@ function genBieCalcul() {
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q1, q2, q3, q4], retenir: ['Sources indépendantes : on additionne les carrés des incertitudes relatives, puis on prend la racine.', 'u(m) = incertitude relative × m ; U = k × u(m), écrite avec 2 chiffres significatifs.', 'La part d’une source = son carré sur la somme des carrés : on agit sur la plus grosse.'] };
 }
+// Sim 430 (BTS) : carte de contrôle d'un appareil avec un matériau de référence : relation d'une limite, limites de surveillance et d'action, écart en écarts-types, décision
+function genCctCalcul() {
+  const m = tire([12.0, 25.0, 40.0, 50.0, 80.0]), s = tire([0.20, 0.25, 0.30, 0.40, 0.50, 0.60]), z = tire([2.5, -2.5, 3.5, -3.5, 1.5, -1.5]);
+  const x = Math.round((m + z * s) * 100) / 100, zc = (x - m) / s, LSS = m + 2 * s, LIA = m - 3 * s;
+  const g1 = v => FM.nbf(v, 1), g2 = v => FM.nbf(v, 2);
+  const intro = `Un laboratoire suit son appareil avec un matériau de référence (MR) mesuré chaque soir. La période préparatoire (20 résultats sans anomalie) a donné une moyenne m = ${g1(m)}${NB}mg/L et un écart-type s = ${g2(s)}${NB}mg/L. Les limites de surveillance sont à 2 écarts-types de m, les limites d’action à 3 écarts-types. Ce soir, le MR donne ${g2(x)}${NB}mg/L.`;
+  const o0 = melange(['LSA = m + 3 × s', 'LSA = m + 2 × s', 'LSA = 3 × (m + s)', 'LSA = 3 × m + s']);
+  const q0 = { id: 'c0', type: 'qcm', q: <>Quelle relation donne la <b>limite supérieure d’action</b> LSA ?</>, options: o0, bonne: o0.indexOf('LSA = m + 3 × s'),
+    aide: 'Les limites d’action sont à 3 écarts-types de la moyenne m : seul s est multiplié par 3.',
+    expl: <>LSA = m + 3 × s : on s’écarte de m de trois écarts-types. (m + 2 × s est la limite de surveillance.)</> };
+  const q1 = { id: 'c1', type: 'num', q: <>Quelle est la <b>limite supérieure de surveillance</b> LSS, en mg/L ?</>, unite: 'mg/L', vrai: LSS, tolRel: 0.004, csMin: 3,
+    aide: 'LSS = m + 2 × s : multipliez s par 2, puis ajoutez m.',
+    pieges: [[m + s, 'Vous avez ajouté un seul écart-type : la surveillance est à 2 × s.'], [m + 3 * s, 'C’est la limite d’action (3 × s) : la surveillance est à 2 × s.'], [2 * (m + s), 'Seul s est multiplié par 2.']],
+    expl: <>LSS = {g1(m)} + 2 × {g2(s)} = <b>{g2(LSS)}{NB}mg/L</b>.</> };
+  const q2 = { id: 'c2', type: 'num', q: <>Quelle est la <b>limite inférieure d’action</b> LIA, en mg/L ?</>, unite: 'mg/L', vrai: LIA, tolRel: 0.004, csMin: 3,
+    aide: 'LIA = m − 3 × s.',
+    pieges: [[m - 2 * s, 'C’est la limite de surveillance (2 × s) : l’action est à 3 × s.'], [m + 3 * s, 'C’est la limite supérieure : on retranche 3 × s.'], [3 * (m - s), 'Seul s est multiplié par 3.']],
+    expl: <>LIA = {g1(m)} − 3 × {g2(s)} = <b>{g2(LIA)}{NB}mg/L</b>.</> };
+  const q3 = { id: 'c3', type: 'num', q: <>À combien d’<b>écarts-types</b> de m se trouve le résultat de ce soir (avec son signe : positif au-dessus de m) ?</>, unite: '', vrai: zc, tolRel: 0.02, csMin: 2,
+    aide: <>écart en écarts-types = <Frac haut={<>résultat − m</>} bas={<>s</>} />.</>,
+    pieges: [[x - m, 'C’est l’écart en mg/L : divisez-le par s pour l’exprimer en écarts-types.'], [-zc, 'Le signe est inversé : calculez résultat − m.']],
+    expl: <><Frac haut={<>{g2(x)} − {g1(m)}</>} bas={<>{g2(s)}</>} /> = <b>{FM.nbf(zc, 1)}</b> écart(s)-type(s).</> };
+  const zones = ['entre les limites de surveillance', 'en zone de surveillance', 'au-delà d’une limite d’action'], bz = Math.abs(zc) > 3 ? 2 : Math.abs(zc) > 2 ? 1 : 0;
+  const o4 = melange([...zones]);
+  const q4 = { id: 'c4', type: 'qcm', q: <>Ce résultat est donc…</>, options: o4, bonne: o4.indexOf(zones[bz]),
+    aide: 'Comparez la valeur absolue de l’écart en écarts-types à 2 (surveillance) et à 3 (action).',
+    expl: <>|{FM.nbf(zc, 1)}| {bz === 0 ? 'est inférieur à 2' : bz === 1 ? 'est entre 2 et 3' : 'dépasse 3'} : le résultat est {zones[bz]}{bz === 2 ? ' : on arrête, on cherche la cause et on corrige' : bz === 1 ? ' : un point isolé est un avertissement' : ''}.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['Limites de surveillance : m ± 2 × s ; limites d’action : m ± 3 × s (m et s de la période préparatoire).', 'Écart en écarts-types = frac(résultat − m|s) : au-delà de 2, surveillance ; au-delà de 3, action.'] };
+}
 function genBiotAlpha() {
   const A = tire([44, 50, 60]), Lc = tire([15, 20, 25, 30]), C = tire([0.04, 0.05, 0.08, 0.1, 0.12, 0.15, 0.2]), L = Lc / 10, alpha = A * L * C, k = tire([0.5, 1.5, 2]);
   const g = v => FM.nbf(v, 2), g1 = v => FM.nbf(v, 1), a2 = alpha * k, C2 = C * k;
@@ -10162,6 +10192,7 @@ const FAMILLES_BRUTES = [
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'ajd-calcul', groupe: 'Formules', titre: 'Ajouts dosés : dilution, droite, concentration de la fiole et teneur (BTS)', gen: genAjdCalcul, domaine: 'Ajouts dosés avec une électrode spécifique' },
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
+  { id: 'cct-calcul', groupe: 'Formules', titre: 'Carte de contrôle : relation d’une limite, limites de surveillance et d’action, écart en écarts-types (BTS)', gen: genCctCalcul, domaine: 'Carte de contrôle et matériau de référence' },
   { id: 'bie-calcul', groupe: 'Formules', titre: 'Budget d’incertitude d’un dosage par étalonnage : incertitude composée, élargie et part d’une source (BTS)', gen: genBieCalcul, domaine: 'Budget d’incertitude d’un dosage par étalonnage' },
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : commande nécessaire, écart statique et commande du régulateur (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
