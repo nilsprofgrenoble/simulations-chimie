@@ -383,6 +383,11 @@
         <div class="ligneBoutons"><input type="text" id="commande" placeholder="ex. : 2"><button id="envoyer">Envoyer</button></div>
       </div>
       <div>
+        <label for="finLigne">Fin de ligne des commandes (comme le moniteur série)</label>
+        <select id="finLigne"><option value="aucune">Pas de fin de ligne</option><option value="nl">Nouvelle ligne</option><option value="crnl">Les deux (NL et CR)</option></select>
+        <div class="petit">Si un bouton relance la même action en boucle ou si « Arrêter » ne répond pas, essayez « Pas de fin de ligne » (réglage gardé sur cet ordinateur).</div>
+      </div>
+      <div>
         <label>Séance précédente (mise de côté)</label>
         <button id="recuperer" disabled>Récupérer la séance précédente</button>
         <div class="petit" id="recupererInfo">Aucune séance mise de côté sur cet ordinateur.</div>
@@ -937,12 +942,20 @@ async function envoyer(code, nom) {
   try {
     nouvelEssai = true; messages = []; afficherMessages();
     const w = port.writable.getWriter();
-    await w.write(new TextEncoder().encode(code + '\n'));
+    await w.write(new TextEncoder().encode(code + ({ aucune: '', nl: '\n', crnl: '\r\n' }[$('finLigne').value] ?? '\n')));
     w.releaseLock();
     journal('→ commande envoyée : ' + code, 'envoi');
     toast('Envoyé : ' + (nom || code));
   } catch (e) { etat('La commande n’est pas partie. Débranchez puis rebranchez la carte.', 'erreur'); }
 }
+// Fin de ligne : fiche (fin: 'aucune' | 'nl' | 'crnl') ou adresse (&fin=aucune), puis choix mémorisé sur l'ordinateur.
+(() => {
+  const cleFin = 'arduino-direct:fin-ligne:' + (params.get('tp') || document.title);
+  let v = reglage('fin') || 'nl';
+  try { v = localStorage.getItem(cleFin) || v; } catch (_) {}
+  $('finLigne').value = ['aucune', 'nl', 'crnl'].includes(v) ? v : 'nl';
+  $('finLigne').onchange = () => { try { localStorage.setItem(cleFin, $('finLigne').value); } catch (_) {} toast('Fin de ligne : ' + $('finLigne').selectedOptions[0].textContent); };
+})();
 $('envoyer').onclick = () => { envoyer($('commande').value.trim()); $('commande').value = ''; };
 $('commande').onkeydown = ev => { if (ev.key === 'Enter') $('envoyer').click(); };
 $('connecter').onclick = () => {

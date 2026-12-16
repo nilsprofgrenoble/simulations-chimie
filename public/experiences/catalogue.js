@@ -39,6 +39,7 @@ window.EXPERIENCES = {
     description: 'La carte verse la solution titrante avec une pompe et mesure la tension entre les électrodes : la courbe de titrage se trace en direct, prête pour le tableur.',
     cmd: "5:Tester l'électrode|1:Étalonnage de la pompe|2:Titrage classique|3:Titrage automatique|4:Rinçage|0:Arrêter",
     colonnes: 'V (mL);E (V)',
+    fin: 'aucune',   // commandes envoyées sans fin de ligne (comme « Pas de fin de ligne » du moniteur série) : un \n en trop était lu par le programme (boucle, « Arrêter » sans effet)
     montage: 'titrateur',
     demo: 'titrateur',
     evenements: ['bulle dans le tuyau', 'ajout d’eau', 'agitation modifiée']
