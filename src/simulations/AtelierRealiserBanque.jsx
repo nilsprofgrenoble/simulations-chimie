@@ -1,4 +1,5 @@
 import { tirageJustesse, nomRisque, tCrit } from './justesseModele.js';
+import { tirageBilan, bilan as bilanRect, reflux as refluxRect } from './rectifModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
 import { SPECS as SPECS_ISOLER, creerFormule, aIsoler } from './isolerChapitres.js';
@@ -3318,6 +3319,27 @@ function genTcpCalcul() {
     aide: 'Calculez x − U et x + U, puis placez-les par rapport à LTI et LTS.', expl: <>Intervalle : {g(x - U)} à {g(x + U)}{NB}mg ; tolérance : {lti} à {lts}{NB}mg → <b>{D[dec]}</b>.</> };
   filtrer([q1, q2, q3]);
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['IT = LTS − LTI ; U = 2 × u ; capabilité (relation fournie) : C_m = frac(IT|4 × U) ≥ 1.', 'Décision : on compare tout l’intervalle x − U à x + U à la tolérance.'] };
+}
+// Sim 434 (BTS) : rectification continue : bilan global, bilan sur le constituant volatil, débits D et W, taux de reflux, débits de liquide et de vapeur en tête (condenseur total, régime permanent)
+function genRectCalcul() {
+  const t = tirageBilan(Math.random), R = tire([1.5, 2, 2.5, 3, 4]), bl = bilanRect(t), rf = refluxRect({ D: bl.D, R, F: t.F }), g = (v, k = 1) => FM.nbf(v, k);
+  const intro = `Une colonne de rectification continue, en régime permanent, sépare un mélange de ${t.m.leger} (le plus volatil) et de ${t.m.lourd}. Alimentation : F = ${g(t.F, 0)}${NB}kmol/h, fraction molaire en ${t.m.leger} z_F = ${g(t.zF, 2)}. On vise x_D = ${g(t.xD, 2)} dans le distillat et x_W = ${g(t.xW, 2)} dans le résidu, avec un taux de reflux R = ${g(R, 1)}. Le condenseur est total.`;
+  const b0 = 'F·z_F = D·x_D + W·x_W', o0 = melange([b0, 'z_F = x_D + x_W', 'F·z_F = D·x_W + W·x_D', 'F·z_F = D + W']);
+  const q0 = { id: 'r0', type: 'qcm', q: <>Quel est le <b>bilan sur le constituant le plus volatil</b> ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Pour chaque courant : débit total × fraction molaire du volatil. Entrée d’un côté, deux sorties de l’autre.', expl: <>Le volatil qui entre, F·z<sub>F</sub>, est égal à celui qui sort en tête, D·x<sub>D</sub>, plus celui qui sort en pied, W·x<sub>W</sub>.</> };
+  const q1 = { id: 'r1', type: 'num', q: <>Que vaut le débit de distillat <b>D</b>, en kmol/h ?</>, unite: 'kmol/h', vrai: bl.D, tolRel: 0.02, csMin: 3,
+    aide: <>D = F·<Frac haut={<>z<sub>F</sub> − x<sub>W</sub></>} bas={<>x<sub>D</sub> − x<sub>W</sub></>} />.</>, pieges: [[t.F * (t.zF - t.xW) / (t.xD - t.zF), 'Les écarts sont inversés : numérateur z_F − x_W, dénominateur x_D − x_W.'], [t.F * t.zF / t.xD, 'Il faut tenir compte du volatil qui sort aussi par le résidu.']],
+    expl: <>D = {g(t.F, 0)} × <Frac haut={<>{g(t.zF - t.xW, 2)}</>} bas={<>{g(t.xD - t.xW, 2)}</>} /> = <b>{g(bl.D, 1)}{NB}kmol/h</b>.</> };
+  const q2 = { id: 'r2', type: 'num', q: <>Que vaut le débit de résidu <b>W</b>, en kmol/h ?</>, unite: 'kmol/h', vrai: bl.W, tolRel: 0.02, csMin: 3,
+    aide: <>Tout ce qui entre ressort : F = D + W. Utilisez D = {g(bl.D, 1)}{NB}kmol/h.</>, pieges: [[bl.D, 'C’est le distillat D : le résidu est ce qui reste de F.'], [t.F + bl.D, 'Vous avez additionné : W = F − D.']],
+    expl: <>W = F − D = {g(t.F, 0)} − {g(bl.D, 1)} = <b>{g(bl.W, 1)}{NB}kmol/h</b>.</> };
+  const q3 = { id: 'r3', type: 'num', q: <>Que vaut le débit de liquide renvoyé <b>L</b>, en kmol/h ?</>, unite: 'kmol/h', vrai: rf.L, tolRel: 0.02, csMin: 3,
+    aide: <>R = <Frac haut={<>L</>} bas={<>D</>} />, donc L = R·D, avec D = {g(bl.D, 1)}{NB}kmol/h.</>, pieges: [[bl.D / R, 'Vous avez divisé D par R : L = R·D.'], [R + bl.D, 'Vous avez additionné R et D : on multiplie.']],
+    expl: <>L = R·D = {g(R, 1)} × {g(bl.D, 1)} = <b>{g(rf.L, 1)}{NB}kmol/h</b>.</> };
+  const q4 = { id: 'r4', type: 'num', q: <>Que vaut le débit de vapeur <b>V</b> en tête, en kmol/h ?</>, unite: 'kmol/h', vrai: rf.V, tolRel: 0.02, csMin: 3,
+    aide: <>Condenseur total : toute la vapeur est condensée, V = L + D, avec L = {g(rf.L, 1)}{NB}kmol/h.</>, pieges: [[rf.L, 'C’est L seul : la vapeur condensée donne aussi le distillat D.'], [R * bl.D * 2, 'Vous avez compté deux fois le reflux : V = L + D.']],
+    expl: <>V = L + D = {g(rf.L, 1)} + {g(bl.D, 1)} = <b>{g(rf.V, 1)}{NB}kmol/h</b>.</> };
+  filtrer([q1, q2, q3, q4]);
+  return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['Bilans : F = D + W et F·z_F = D·x_D + W·x_W ; on en tire D = F·frac(z_F − x_W|x_D − x_W), puis W = F − D.', 'Reflux : R = frac(L|D), donc L = R·D ; condenseur total : V = L + D.'] };
 }
 // Sim 433 (BTS) : justesse d'une méthode (test de Student sur un matériau de référence) ; critère fourni dans l'énoncé, valeur critique donnée par la table (ν = n − 1)
 function genJvtCalcul() {
@@ -10269,6 +10291,7 @@ const FAMILLES_BRUTES = [
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'ajd-calcul', groupe: 'Formules', titre: 'Ajouts dosés : dilution, droite, concentration de la fiole et teneur (BTS)', gen: genAjdCalcul, domaine: 'Ajouts dosés avec une électrode spécifique' },
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
+  { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
   { id: 'jvt-calcul', groupe: 'Formules', titre: 'Justesse d’une méthode : écart réduit t, valeur critique de Student, décision (BTS)', gen: genJvtCalcul, domaine: 'Justesse et valeurs aberrantes' },
   { id: 'tcp-calcul', groupe: 'Formules', titre: 'Tolérance et capabilité : intervalle de tolérance, incertitude élargie, indice de capabilité, décision (BTS)', gen: genTcpCalcul, domaine: 'Tolérance, capabilité et décision de conformité' },
   { id: 'dur-calcul', groupe: 'Formules', titre: 'Dureté d’une eau par l’EDTA : relation à l’équivalence, TH et magnésium par différence (BTS)', gen: genDurCalcul, domaine: 'Titrage par complexation : dureté d’une eau' },

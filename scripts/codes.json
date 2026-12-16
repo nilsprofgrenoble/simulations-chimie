@@ -4319,5 +4319,16 @@
  "77:plausible:jvt-val-non-rejet": "VAL1046",
  "77:plausible:jvt-val-sans-racine": "VAL1047",
  "77:plausible:jvt-val-dixon-ok": "VAL1048",
- "36:jvt-calcul": "REA439"
+ "36:jvt-calcul": "REA439",
+ "34:rect-sapp-bilan.0": "SAPP1033",
+ "34:rect-sapp-bilan.1": "SAPP1034",
+ "37:prevoir:rect-ana-purete": "ANA1803",
+ "37:prevoir:rect-ana-reflux": "ANA1804",
+ "37:prevoir:rect-ana-alimentation": "ANA1805",
+ "37:prevoir:rect-ana-richesse": "ANA1806",
+ "77:plausible:rect-val-ecarts": "VAL1049",
+ "77:plausible:rect-val-ferme": "VAL1050",
+ "77:plausible:rect-val-vapeur": "VAL1051",
+ "77:plausible:rect-val-taux": "VAL1052",
+ "36:rect-calcul": "REA440"
 }
