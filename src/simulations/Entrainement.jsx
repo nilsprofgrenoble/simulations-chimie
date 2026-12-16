@@ -369,6 +369,32 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
           </span>
           <button type="button" onClick={() => naviguer(depuis)} style={{ ...stylePetitBouton(false), whiteSpace: 'nowrap' }}>← Retour à la simulation</button>
         </div>)}
+      {c.sims.length > 0 && (
+        <div data-sims-chapitre style={{ marginBottom: 12 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
+          <div className="en-sims">
+            {c.sims.filter(id => !(c.simsAudela || []).includes(id)).map(boutonSim)}
+          </div>
+          {(c.simsAudela || []).length > 0 && <details data-sims-plus-loin style={{ marginTop: 8 }}>
+            <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, minHeight: 44, display: 'flex', alignItems: 'center' }}>▸ <Pic n="rocket"/>Pour aller plus loin : {c.simsAudela.length} simulation{c.simsAudela.length > 1 ? 's' : ''} d’application</summary>
+            <div className="en-sims" style={{ marginTop: 6 }}>{c.simsAudela.map(boutonSim)}</div>
+          </details>}
+        </div>)}
+      {c.sims.length === 0 && exosChap.some(e => e.montage) && (
+        <div data-montages-chap style={{ marginBottom: 12 }}>
+          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les montages du chapitre</div>
+          <Suspense fallback={<div className="en-sims" style={{ minHeight: 120 }}/>}><VignettesMontages exos={exosChap.filter(e => e.montage)} prog={prog} ouvrir={ouvrir}/></Suspense>
+        </div>)}
+      {(c.jeux || []).filter(id => jeuOuvert(id, admin)).map(id => { const j = JEUX_CATALOGUE[id]; return j && (
+        <div key={id} data-jeu-chapitre={id} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 14px', padding: '12px 14px', borderRadius: 20, border: `1.5px solid ${j.couleur}`, background: '#fff8ec' }}>
+          <span aria-hidden="true" style={{ flex: 'none', width: 48, height: 48, borderRadius: 16, background: j.couleur, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>{j.icone}</span>
+          <div style={{ flex: 1, minWidth: 200 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: '#92400e', letterSpacing: 0.5 }}><Pic n="gamepad"/> JOUER POUR S’ENTRAÎNER</div>
+            <div style={{ fontWeight: 800, color: KIT.txt, fontSize: 16, fontFamily: TITRE_B }}>{j.nom}</div>
+            <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.45 }}>{j.accroche} <i>({j.savoir})</i></div>
+          </div>
+          <button onClick={() => naviguer(id)} style={{ background: ORANGE_B, color: '#1b2b3a', border: 'none', borderRadius: 999, padding: '10px 20px', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>Jouer <Pic n="play"/></button>
+        </div>); })}
       {exosPage.length > 0 && <div style={{ height: 10, borderRadius: 5, background: '#e6edf5', marginBottom: 14 }} role="progressbar" aria-valuemin={0} aria-valuemax={av.max} aria-valuenow={av.etoiles} aria-label="Étoiles gagnées dans le chapitre">
         <div style={{ height: 10, borderRadius: 5, background: TEAL_B, width: `${av.max ? (100 * av.etoiles) / av.max : 0}%` }} />
       </div>}
@@ -397,32 +423,6 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>On isole la grandeur avec des lettres, on convertit les unités, puis on calcule.</div>
         <ParcoursReaChapitre exos={exosRea} prog={prog} etoiles={etoilesSrv} ouvrir={e => ouvrir(e, 'rea')} />
       </details>}
-      {c.sims.length > 0 && (
-        <div data-sims-chapitre style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les simulations du chapitre</div>
-          <div className="en-sims">
-            {c.sims.filter(id => !(c.simsAudela || []).includes(id)).map(boutonSim)}
-          </div>
-          {(c.simsAudela || []).length > 0 && <details data-sims-plus-loin style={{ marginTop: 8 }}>
-            <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, minHeight: 44, display: 'flex', alignItems: 'center' }}>▸ <Pic n="rocket"/>Pour aller plus loin : {c.simsAudela.length} simulation{c.simsAudela.length > 1 ? 's' : ''} d’application</summary>
-            <div className="en-sims" style={{ marginTop: 6 }}>{c.simsAudela.map(boutonSim)}</div>
-          </details>}
-        </div>)}
-      {c.sims.length === 0 && exosChap.some(e => e.montage) && (
-        <div data-montages-chap style={{ marginBottom: 12 }}>
-          <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '0 0 8px', fontFamily: TITRE_B }}><Pic n="testtube"/>Les montages du chapitre</div>
-          <Suspense fallback={<div className="en-sims" style={{ minHeight: 120 }}/>}><VignettesMontages exos={exosChap.filter(e => e.montage)} prog={prog} ouvrir={ouvrir}/></Suspense>
-        </div>)}
-      {(c.jeux || []).filter(id => jeuOuvert(id, admin)).map(id => { const j = JEUX_CATALOGUE[id]; return j && (
-        <div key={id} data-jeu-chapitre={id} style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', margin: '0 0 14px', padding: '12px 14px', borderRadius: 20, border: `1.5px solid ${j.couleur}`, background: '#fff8ec' }}>
-          <span aria-hidden="true" style={{ flex: 'none', width: 48, height: 48, borderRadius: 16, background: j.couleur, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 26 }}>{j.icone}</span>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 800, color: '#92400e', letterSpacing: 0.5 }}><Pic n="gamepad"/> JOUER POUR S’ENTRAÎNER</div>
-            <div style={{ fontWeight: 800, color: KIT.txt, fontSize: 16, fontFamily: TITRE_B }}>{j.nom}</div>
-            <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.45 }}>{j.accroche} <i>({j.savoir})</i></div>
-          </div>
-          <button onClick={() => naviguer(id)} style={{ background: ORANGE_B, color: '#1b2b3a', border: 'none', borderRadius: 999, padding: '10px 20px', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>Jouer <Pic n="play"/></button>
-        </div>); })}
       {parFiltre(auDela).length > 0 && <details data-au-dela-bloc style={{ marginTop: 6 }}>
         <summary style={{ cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: KIT.txt, minHeight: 44, display: 'flex', alignItems: 'center' }}><Pic n="rocket"/> Pour aller plus loin : au-delà du programme ({parFiltre(auDela).length})</summary>
         <div style={{ fontSize: 13, color: KIT.txt2, margin: '4px 0 8px' }}>Ces exercices dépassent le programme de ton niveau. Ils ne comptent pas dans l’avancement du chapitre : ils sont là si tu veux aller plus loin.</div>
