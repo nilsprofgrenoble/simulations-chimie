@@ -1098,7 +1098,7 @@ export const PLAUSIBLES = [
     ] }),
   P({ id: 'chir-val-ethanol', domaine: 'Chiralité et carbone asymétrique', niveau: 1, titre: 'L’éthanol est-il chiral ?', plausible: true,
     enonce: 'Un élève étudie l’éthanol, CH₃–CH₂–OH. Il écrit : « le carbone du CH₃ porte trois H identiques ; le carbone du CH₂ porte deux H identiques ; aucun carbone n’est lié à quatre groupes différents, donc la molécule n’est pas chirale. »',
-    reperes: [['Carbone asymétrique (C*)', 'lié à 4 atomes ou groupes tous différents'], ['Molécule chirale', 'au moins un C* et aucun axe, plan ou centre de symétrie']],
+    reperes: [['Carbone asymétrique (C*)', 'lié à 4 atomes ou groupes tous différents'], ['Molécule chirale', 'au moins un C* et aucun plan ni centre de symétrie']],
     estimation: { q: 'Un carbone qui porte deux atomes H peut-il être asymétrique ?', aide: 'Un C* doit être lié à quatre atomes ou groupes tous différents.', conclusion: 'Un carbone qui porte deux H identiques n’est pas asymétrique : le raisonnement de l’élève est plausible.', options: [
       V('non : deux de ses quatre groupes sont identiques', 'Les quatre groupes doivent tous être différents.'),
       F('oui : un atome H est toujours différent des autres groupes', 'Deux H sont identiques entre eux : c’est cette égalité qui empêche d’être asymétrique.'),

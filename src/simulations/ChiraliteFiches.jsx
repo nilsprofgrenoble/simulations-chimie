@@ -133,7 +133,7 @@ export const FICHES = {
       <><strong>Mémo</strong> : « main droite et main gauche : images l’une de l’autre, jamais superposables ».</>)}</>,
   asym: <><CarteAsym/>
     {puces(<>Un <strong>carbone asymétrique</strong> (noté C*) est lié à <strong>4 atomes ou groupes tous différents</strong>.</>,
-      <>Une molécule est <strong>chirale</strong> si elle a au moins un C* et aucun axe, plan ou centre de symétrie : un seul C* suffit.</>,
+      <>Une molécule est <strong>chirale</strong> si elle a au moins un C* et aucun plan ni centre de symétrie : un seul C* suffit.</>,
       <><strong>Mémo</strong> : « 4 groupes différents = C* ; 2 groupes pareils = pas de C* ».</>)}</>,
   cram: <><CarteCram/>
     {puces(<>Le carbone est <strong>au centre</strong> : il a toujours <strong>4 liaisons</strong>, y compris vers H.</>,
