@@ -1,11 +1,11 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, Curseur, ORANGE_GUIDE, Frac, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as S from "./sol1Modele";
 import { Noyau, Preparation, Dilution, Gamme, Balance, CarteIsotopes, CarteQuantite, CarteConcentration, CarteDilution, CarteGamme } from "./Sol1Scene";
 import { Chips, StyleAnim } from "./exploAnim";
-import { reduitMouvement } from "./hookHorloge";
+import { AnimationDissolution } from "./Sol1Animation";
 
 // ====================================================
 // SIM 420 — « Préparer une solution : masse molaire, quantité de matière, concentration » (première STL, PCM, Constitution de la matière, Solvants et solutés).
@@ -43,24 +43,16 @@ const Tableau = ({ lignes, titre }) => <div style={{ ...styleBoite, padding: 8 }
 
 // ---------- exploration ----------
 function Exploration() {
-  const [sid, setSid] = useState('kmno4'), [m, setM] = useState(0.40), [V, setV] = useState(250), [etape, setEtape] = useState(4), [touche, setTouche] = useState(false);
+  const [sid, setSid] = useState('kmno4'), [m, setM] = useState(0.40), [V, setV] = useState(250), [touche, setTouche] = useState(false);
   const [Vp, setVp] = useState(10), [Vf, setVf] = useState(100);
   const [ouv, setOuv] = useState({ sol: true, dil: false });
   const s = S.solute(sid), Mm = S.M(s), n = m / Mm, c = n / (V / 1000), cf = c * Vp / Vf;
-  useEffect(() => {
-    if (etape >= 4) return undefined;
-    const t = setTimeout(() => setEtape(e => Math.min(4, e + 1)), reduitMouvement() ? 10 : 950);
-    return () => clearTimeout(t);
-  }, [etape]);
-  const preparer = () => { setTouche(true); setEtape(reduitMouvement() ? 4 : 0); };
   return (
     <div className="sol1-ex">
       <div style={{ ...styleBoite, padding: 6 }}>
-        <Preparation s={s} m={m} V={V} c={c} etape={etape} />
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '6px 8px' }}>
-          <span style={{ fontSize: 13.5, color: KIT.txt2, flex: '1 1 220px' }}>{touche ? 'Changez la masse ou la fiole, puis relancez la préparation.' : <><span className="sol1-pulse" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 5, background: '#ea580c', marginRight: 6 }} />Cliquez sur « Préparer » pour voir les cinq gestes d’une dissolution.</>}</span>
-          <button onClick={preparer} style={stylePetitBouton(false, BLEU)}>▶ Préparer</button>
-        </div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, margin: '2px 6px 6px', lineHeight: 1.45 }}>Animation : les cinq gestes d’une dissolution, pas à pas. Pause, retour à un geste et vitesse sous le dessin.</div>
+        <AnimationDissolution s={s} m={m} V={V} c={c} />
+        <div style={{ fontSize: 13.5, color: KIT.txt2, margin: '6px 8px' }}>{touche ? 'Les valeurs suivent vos réglages : relancez l’animation pour revoir la préparation.' : 'Changez le soluté, la masse ou la fiole à droite : l’animation et les valeurs suivent.'}</div>
         <Chips items={[['M (g/mol)', nb(Mm, 1), '#0f172a'], ['n (mol)', ec(n, 3), '#7c3aed'], ['c (mol/L)', ec(c, 3), BLEU], ...s.ions.slice(0, 2).map(([io, k]) => [`[${io}] (mol/L)`, ec(c * k, 3), '#b45309'])]} />
         <div style={{ ...styleBoite, padding: 6, marginTop: 10 }}>
           <Dilution s={s} cm={c} Vp={Vp} Vf={Vf} />
@@ -173,7 +165,7 @@ export function SimulationSol1() {
         expl: '[Na⁺] = 2 c = 0,10 mol/L ; [SO₄²⁻] = c = 5,0 × 10⁻² mol/L.', indice: 'Regardez le nombre devant Na⁺ dans l’équation de dissolution.' } },
     { id: 'protocole', titre: 'Préparer une solution par dissolution',
       retenirTitre: 'Concentration', retenir: <><CarteConcentration /><ul style={ULS}><li>c = n sur V, en mol/L (V en litres).</li><li>Solide ionique : chaque ion a sa concentration (coefficients de l’équation).</li></ul></>,
-      texte: <>Voici les cinq gestes pour préparer une solution de concentration précise. Suivez-les un par un avec le bouton « Geste suivant » : peser sur une coupelle, transférer dans la <strong>fiole jaugée</strong> avec un entonnoir (en rinçant), remplir aux deux tiers d’eau distillée et agiter jusqu’à dissolution complète, compléter au <strong>trait de jauge</strong> (bas du ménisque sur le trait), boucher et retourner plusieurs fois.</>,
+      texte: <>Voici les cinq gestes pour préparer une solution de concentration précise. Chaque geste est animé ; passez au suivant avec le bouton « Geste suivant » : peser le solide dans une <strong>capsule de pesée</strong> posée sur la balance tarée ; le transférer dans la <strong>fiole jaugée</strong> avec un entonnoir, puis <strong>rincer la capsule et l’entonnoir</strong> à l’eau distillée ; remplir aux deux tiers et agiter jusqu’à dissolution complète ; compléter jusqu’au <strong>trait de jauge</strong>, en finissant goutte à goutte (bas du ménisque sur le trait, œil à sa hauteur) ; boucher et retourner plusieurs fois.</>,
       tache: { type: 'action', ok: okProto, consigne: okProto ? '✓ La solution est prête : le volume est celui de la fiole, à la précision du trait de jauge.' : 'Cliquez sur « Geste suivant ».', attente: null } },
     { id: 'masse', titre: 'Quelle masse peser ?',
       texte: <>On veut préparer <strong>100,0{NB}mL</strong> de solution de permanganate de potassium à <strong>c = 2,00 × 10⁻²{NB}mol/L</strong> (M = 158,0{NB}g/mol).</>,
@@ -237,8 +229,8 @@ export function SimulationSol1() {
       <path d="M 70 20 L 70 196 Q 70 208 82 208 L 338 208 Q 350 208 350 196 L 350 20" fill="none" stroke="#64748b" strokeWidth="2.6" /><rect x="72" y="44" width="276" height="162" rx="8" fill="#eff6ff" />
       {[[110, 80, 'Na⁺'], [178, 120, 'SO₄²⁻'], [240, 70, 'Na⁺'], [300, 150, 'Na⁺'], [292, 92, 'SO₄²⁻'], [116, 172, 'Na⁺'], [226, 178, 'Na⁺'], [108, 128, 'SO₄²⁻'], [318, 186, 'Na⁺']].map(([x, y, t], i) => <g key={i}><circle cx={x} cy={y} r={t === 'Na⁺' ? 17 : 23} fill={t === 'Na⁺' ? '#fde68a' : '#c7d2fe'} stroke="#64748b" /><text x={x} y={y + 5} textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0f172a">{t}</text></g>)}
       <text x="210" y="34" textAnchor="middle" fontSize="13" fontWeight="600" fill="#475569">eau (molécules non dessinées)</text></svg>);
-    if (idE === 'protocole') return b(<><Preparation s={KMN} m={m1} V={250} c={c_p2} etape={r.etape} />
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', margin: '6px 8px' }}><button onClick={() => set('etape', Math.min(4, r.etape + 1))} disabled={r.etape >= 4} style={stylePetitBouton(false, BLEU)}>Geste suivant ▶</button><button onClick={() => set('etape', 0)} style={stylePetitBouton(false, '#334155')}>Recommencer</button></div></>);
+    if (idE === 'protocole') return b(<><AnimationDissolution mode="geste" geste={r.etape} s={KMN} m={m1} V={250} c={c_p2} />
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', margin: '8px 8px 4px', paddingTop: 8, borderTop: `1px solid ${KIT.bord}` }}><button onClick={() => set('etape', Math.min(4, r.etape + 1))} disabled={r.etape >= 4} style={stylePetitBouton(false, BLEU)}>Geste suivant ▶</button><button onClick={() => set('etape', 0)} style={stylePetitBouton(false, '#334155')}>Recommencer</button></div></>);
     if (idE === 'masse') return b(<Preparation s={KMN} m={0} V={100} c={c_mas} etape={0} label="Balance et fiole jaugée de 100,0 mL vide." />);
     if (idE === 'dilution') return b(<Dilution s={KMN} cm={C_MERE} Vp={null} Vf={50} label="Dilution : prélever un volume de solution mère et compléter à 50,0 mL." />);
     if (idE === 'pipette') return b(<Dilution s={KMN} cm={C_MERE} Vp={null} Vf={50} vm={`5,00${NB}mL`} label="Dilution : un volume de 5,00 mL de solution mère à prélever, puis à compléter à 50,0 mL dans une fiole jaugée." />);
