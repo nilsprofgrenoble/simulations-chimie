@@ -23,14 +23,14 @@ const PANNES = {
 };
 const CAUSES = [
   ['humide', 'Le solide est encore humide (séchage trop court)', 'Un solide humide perdrait de la masse en repassant à l’étuve.'],
-  ['soude', 'Il reste de la soude (lavage insuffisant)', 'Des eaux de lavage encore basiques (pH nettement supérieur à 7).'],
+  ['soude', 'Il reste de la soude (lavage insuffisant)', 'Des eaux de lavage encore basiques (pH encore supérieur à 10).'],
   ['exces', 'Un réactif était en excès (pesées non stœchiométriques)', 'Des pesées éloignées du rapport 1 : 1, et une tache de réactif en CCM.'],
   ['solvant', 'Trop d’éthanol à la recristallisation', 'Un très gros volume d’éthanol, et un rendement très faible.'],
   ['peu', 'Pas assez d’éthanol à la recristallisation', 'Très peu d’éthanol, et des impuretés piégées dans les cristaux.'],
 ];
 const ACTIONS = [
   ['etuve', 'Remettre à l’étuve et repeser jusqu’à masse constante'],
-  ['laver', 'Relaver à l’eau glacée jusqu’à des eaux de lavage proches de la neutralité'],
+  ['laver', 'Relaver à l’eau glacée jusqu’à un pH inférieur à 10'],
   ['stoechio', 'Refaire la synthèse en pesant les réactifs en proportions stœchiométriques, puis recristalliser'],
   ['evaporer', 'Recristalliser à nouveau avec le volume d’éthanol chaud minimal (ajouté mL par mL)'],
   ['plus', 'Recristalliser à nouveau avec nettement plus d’éthanol chaud'],
@@ -52,7 +52,7 @@ export function Depanneur() {
     const bloc = (titre, contenu) => <div key={k} style={{ border: `1px solid ${KIT.bord}`, borderRadius: 8, padding: 10, background: '#fff' }}><div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{titre}</div>{contenu}</div>;
     const txt = c => <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}>{c}</div>;
     if (k === 'repeser') return bloc('Repesée après 10 min d’étuve', txt(<>Avant : <strong>{g(r.m)}</strong>. Après : <strong>{g(r10.m)}</strong>.</>));
-    if (k === 'ph') return bloc('pH de la dernière eau de lavage', txt(<>Papier pH : <strong>{nbf(r.ph, 1)}</strong>{r.ph > 10 ? '' : ' (eau pratiquement neutre)'}.</>));
+    if (k === 'ph') return bloc('pH de la dernière eau de lavage', txt(<>Papier pH : <strong>{nbf(r.ph, 1)}</strong>{r.ph > 10 ? '' : ' (pH < 10 : lavage suffisant)'}.</>));
     if (k === 'ccm') return bloc('CCM du produit (élué)', <Plaque p={T.plaqueTP(r)} etat="eluee" titre="Plaque de CCM du produit"/>);
     if (k === 'kofler') return bloc('Banc Kofler', <><Kofler tf={tf} largeur={fus.largeur > 1.5 ? 1 : 0}/>{txt(<>Fusion de <strong>{nbf(fus.debut, 0)}</strong> à <strong>{nbf(fus.fin, 0)}{NB}°C</strong> (littérature : {C.TF_LIT}{NB}°C, u = {C.U_TF}{NB}°C).</>)}</>);
     if (k === 'pesees') return bloc('Cahier : pesées', txt(<>Anisaldéhyde : <strong>{g(pan.p.m1)}</strong> ; 4’-méthylacétophénone : <strong>{g(pan.p.m2)}</strong>. Masse théorique de chalcone : <strong>{g(r.b.mth)}</strong>.</>));
