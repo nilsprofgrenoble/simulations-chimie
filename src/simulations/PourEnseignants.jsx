@@ -91,7 +91,7 @@ export function SimulationPourEnseignants({ naviguer }) {
       <section className="pe-direct" aria-labelledby="pe-direct-titre">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcSet={imgDirectFixe} />
-          <img src={imgDirect} width="880" height="608" loading="lazy" alt="Séance de questions en direct : l’écran du professeur, la question ouverte aux élèves, la projection au tableau, la correction, puis le top 5 de la séance." />
+          <img src={imgDirect} width="880" height="608" loading="lazy" alt="Une séance de questions en direct, pas à pas : Mes classes et l’onglet Questions en direct, le code affiché en grand au tableau, les élèves qui rejoignent, la question avec le nombre de réponses, la correction, puis le top 5 de la séance. Classe et élèves imaginaires." />
         </picture>
         <div>
           <h2 id="pe-direct-titre">Questions en direct : une séance en une minute</h2>
