@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { KIT, stylePetitBouton } from "../commun";
 import { lireDevoirs } from "../devoirsServeur";
 import { suiviClasse } from "../devoirs";
+import { codeDe } from "../codeDe";
 import { agreger, formatDuree, formatDate } from "./Compte";
 import { ACCENT, ACCENT_CLAIR } from "../theme";
 import { estSimulation, estDefi, tempsParSimulation } from "../suivi";
@@ -157,11 +158,16 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
                   <div style={{ fontWeight: 800, fontFamily: 'Outfit, Inter, sans-serif', fontSize: 16, margin: '12px 0 4px' }}>Exercices et défis</div>
                   {!x.detail.length ? <i style={{ color: KIT.txt2, fontSize: 13.5 }}>Aucun exercice ni défi travaillé.</i> : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                      {[...x.detail].sort((a, b) => (b.derniere || '').localeCompare(a.derniere || '')).map(a => (
+                      {[...x.detail].filter(a => etq[a.cle]).sort((a, b) => (b.derniere || '').localeCompare(a.derniere || '')).map(a => (
                         <div key={a.cle} style={{ display: 'flex', gap: '2px 10px', flexWrap: 'wrap', alignItems: 'baseline', fontSize: 13 }}>
                           <span style={{ flex: '1 1 220px' }}>{a.reussi ? <><Pic n="ok"/></> : '⬜'} <b>{etq[a.cle]?.comp}</b> {etq[a.cle]?.titre || <i style={{ color: KIT.txt2 }}>exercice retiré ou renommé depuis sur le site</i>}</span>
                           <span style={{ color: KIT.txt2, whiteSpace: 'nowrap' }}>{a.essais} essai{a.essais > 1 ? 's' : ''} · {formatDuree(a.duree)} · {formatDate(a.derniere)}</span>
                         </div>))}
+                      {(() => { const perdus = x.detail.filter(a => !etq[a.cle]); return perdus.length > 0 && (
+                        <details data-exos-retires style={{ fontSize: 13, color: KIT.txt2 }}>
+                          <summary style={{ cursor: 'pointer' }}>{perdus.length} exercice{perdus.length > 1 ? 's' : ''} retiré{perdus.length > 1 ? 's' : ''} du site depuis (masqué{perdus.length > 1 ? 's' : ''})</summary>
+                          <div style={{ margin: '4px 0 0 4px' }}>{perdus.map(a => <div key={a.cle}>{a.reussi ? <Pic n="ok"/> : '⬜'} {codeDe(a.cle) || 'ancien exercice'} · {formatDate(a.derniere)}</div>)}</div>
+                        </details>); })()}
                     </div>)}
                   {x.signaux.suspect && (
                     <div role="note" style={{ margin: '10px 0 0', padding: '8px 12px', borderRadius: 12, background: '#fef2f2', border: '1px solid #fecaca', fontSize: 13.5 }}>
