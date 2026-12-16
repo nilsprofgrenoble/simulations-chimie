@@ -10,6 +10,9 @@ import { chiffresSignificatifs, rectSel, casesDuRect, fusionsTouchees, fusionner
 import { figDeTableau, celluleCouvrante, offsetDans, placerDans, texteCase } from "./texteTableauPage";
 import { lireDom, rendreDans, domConforme, assainirDoc, garderImposes, ajouterZonesLibres, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
 import { reduireImage } from "./texteImage";
+import { remplirEquations } from "./texteDoc";
+import { decoderEq, encoderEq, eqVersTexte, eqVersHtml, depuisLineaire, CSS_EQ } from "./texteEquation";
+import { PanneauEquation } from "./TexteEquationPanneau";
 import EditeurDessin from "./EditeurDessin";
 import { lireFigures, retirerFigure, lireInsertionAuto, effacerInsertionAuto } from "../passerelle";
 import { aller as allerOutil } from "../ouvertureFenetre";
@@ -39,7 +42,7 @@ import { useIconeOnglet, typeDocument } from "../iconeOnglet";
 //  Comme le grapheur et le tableur : « Mon document » est enregistré dans le compte de l'élève (visible de son professeur, en lecture seule) et peut
 //  être partagé et modifié en direct avec des camarades de la même classe (grapheurClasse.js, supabase/35-grapheur-texte.sql).
 //  Indices / exposants, symboles et unités, tableaux simples saisis ici, images importées (réduites sur l'appareil), figures venues du tableur et du grapheur.
-//  Modèle du document et nettoyage : texteDoc.js. Limites (voir l'aide) : pas de formules d'équations en 2D. Collage : mise en forme gardée après nettoyage (coller), tableaux et images collés repris.
+//  Modèle du document et nettoyage : texteDoc.js. Équations (fractions, exposants, indices, racines) : texteEquation.js et TexteEquationPanneau.jsx. Collage : mise en forme gardée après nettoyage (coller), tableaux et images collés repris.
 // ====================================================
 const CLE_OUTIL = 'texte-outil-v1';
 const LARGEUR_COTE = 42;   // largeur (% de la page) d'une image mise à côté du texte la première fois
@@ -82,7 +85,8 @@ const AIDE = [
   'Barre « Tableau » (au-dessus du tableau) : ajouter ou supprimer des lignes et des colonnes, Fusionner / Séparer, bordures, légende. Plusieurs cases : glissez de l’une à l’autre, ou Maj + clic sur la dernière (sur tablette : « Choisir plusieurs cases », puis touchez la dernière).',
   'Image, dessin ou tableau à côté du texte : le bouton à droite de la figure la place à gauche du texte, puis à droite, puis en pleine ligne. Deux figures placées à gauche se mettent côte à côte ; tirez le coin d’une image pour régler la largeur de la colonne de texte qui reste.',
   'Menu « Insertion » : un graphique ou un tableau préparé dans le tableur (dans le tableur, bouton « Au compte rendu »), un tableau simple à saisir ici (✎ pour le modifier ensuite), une image (photo ou schéma, réduite automatiquement), un dessin, un saut de page, des symboles et unités.',
-  'Pas de formules d’équations en deux dimensions (fractions, racines) : écrivez-les en ligne, par exemple (a + b) / c, avec indices et exposants.',
+  'Équation (bouton « Équation » ou Insertion › Équation) : vraies fractions, exposants, indices et racines. Au clavier : / fraction, ^ exposant, _ indice, flèches pour se déplacer, Entrée pour valider. Cliquez sur une équation pour la modifier.',
+  'Transformer un texte en équation : sélectionnez par exemple « c = n / V » ou « (a + b) / 2 », puis cliquez sur « Équation » : les / deviennent de vraies barres de fraction.',
   'Le document est enregistré automatiquement dans votre compte (votre professeur peut le lire). Un document partagé est modifié en direct : si deux personnes écrivent dans le même paragraphe au même moment, la modification la plus récente est gardée ; des paragraphes différents se combinent.',
 ];
 
@@ -136,6 +140,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const [outilIns, setOutilIns] = useState(null);   // « symboles » | { type:'tab', cible, remplace, rows, ent, leg } | { type:'photo', cible, src, leg }
   const fichierImage = useRef(null);
   const [dessin, setDessin] = useState(null);   // éditeur de dessin ouvert : { cible, remplace, f }
+  const [eqEd, setEqEd] = useState(null);   // éditeur d'équation ouvert : { t: jetons, remp: équation de la page à remplacer, conversion: texte sélectionné transformé }
+  const plageEq = useRef(null);   // endroit de la page où l'équation sera insérée (gardé : le curseur passe dans l'éditeur d'équation)
 
   // document → écran (seulement si le document a changé ailleurs que dans la page : camarade, modèle, professeur…)
   useLayoutEffect(() => {
@@ -171,6 +177,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   // écran → document
   const pousser = useCallback(() => {
     const el = racine.current; if (!el || lecture) return;
+    remplirEquations(el);   // équation arrivée sans son dessin (collage, glisser) : dessinée
     let e = lireDom(el, docRef.current);
     if (!domConforme(el, e)) { const pos = lireSelection(el); rendreDans(el, e, verrou); poserSelection(el, pos); }
     const json = JSON.stringify(e);
@@ -308,7 +315,10 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const al = { c: ' data-al="c"', d: ' data-al="d"', j: ' data-al="j"' };
     const morceau = blocs.length === 1 && blocs[0].t === 'p' && !figs.length ? blocs[0].h
       : blocs.map(x => `<div class="tx-b" data-id="${nouvelId()}" data-t="${x.t}"${al[x.al] || ''}>${x.h || '<br>'}</div>`).join('');
-    document.execCommand('insertHTML', false, morceau);
+    let morceauRendu = morceau;
+    if (morceau.includes('data-eq=')) { const tpl = document.createElement('template'); tpl.innerHTML = morceau; remplirEquations(tpl.content); morceauRendu = tpl.innerHTML; }   // équations collées : dessinées avant d'entrer dans la page
+    document.execCommand('insertHTML', false, morceauRendu);
+    remplirEquations(racine.current);
     // relecture de la page : les marques deviennent les tableaux collés (placés après leur paragraphe)
     const el = racine.current; let d = lireDom(el, docRef.current);
     if (figs.length) {
@@ -661,8 +671,88 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   };
   const validerImage = () => { if (poserFigure({ k: 'photo', src: outilIns.src, leg: outilIns.leg.trim() }, outilIns.cible, null)) setOutilIns(null); };
   const insererSymbole = t => { racine.current.focus(); document.execCommand('insertText', false, t); pousser(); };
+  // ── Équations ──
+  const blocDe = n => { const el = racine.current; let e = n && (n.nodeType === 1 ? n : n.parentNode); while (e && e.parentNode !== el) e = e.parentNode; return e && e.parentNode === el ? e : null; };
+  // texte sélectionné → forme linéaire (indices et exposants du texte gardés : H₂O, m²), puis jetons d'équation
+  const lineaireDe = n => {
+    if (n.nodeType === 3) return n.data.replace(/\u200b/g, '');
+    if (n.nodeType !== 1 && n.nodeType !== 11) return '';
+    if (n.nodeType === 1 && n.hasAttribute('data-eq')) { const t = decoderEq(n.getAttribute('data-eq')); return t ? eqVersTexte(t) : ''; }
+    if (n.nodeName === 'BR') return ' ';
+    const k = [...n.childNodes].map(lineaireDe).join(''), va = n.style ? n.style.verticalAlign : '';
+    if (n.nodeName === 'SUB' || va === 'sub') return k ? `_(${k})` : '';
+    if (n.nodeName === 'SUP' || va === 'super') return k ? `^(${k})` : '';
+    return k;
+  };
+  const ouvrirEquation = (remp = null) => {
+    if (lecture) return;
+    const el = racine.current; if (!el) return;
+    setOutilIns(null); setMsg('');
+    if (remp) { plageEq.current = null; setEqEd({ t: decoderEq(remp.getAttribute('data-eq')) || [], remp, cle: Date.now() }); return; }
+    const s = window.getSelection();
+    let r = s && s.rangeCount && el.contains(s.getRangeAt(0).startContainer) && el.contains(s.getRangeAt(0).endContainer) ? s.getRangeAt(0).cloneRange() : null;
+    const bA = r && blocDe(r.startContainer), bB = r && blocDe(r.endContainer);
+    if (r && (!bA || bA.getAttribute('data-t') === 'fig' || bA.getAttribute('contenteditable') === 'false')) { setMsg('Placez le curseur dans le texte (pas dans un tableau, une figure ou une partie imposée) avant d’insérer une équation.'); return; }
+    let t = [];
+    if (r && !r.collapsed) {
+      const lin = bA === bB ? lineaireDe(r.cloneContents()).replace(/\s+/g, ' ').trim() : '';
+      if (lin && lin.length <= 200) t = depuisLineaire(lin); else r.collapse(false);   // sélection sur plusieurs paragraphes ou trop longue : on insère après
+    }
+    plageEq.current = r;
+    setEqEd({ t, remp: null, conversion: t.length > 0, cle: Date.now() });
+  };
+  // curseur juste après l'équation (on peut continuer d'écrire)
+  const curseurApres = x => { const el = racine.current; if (!el || !x.parentNode) return; el.focus({ preventScroll: true }); const r = document.createRange(); r.setStartAfter(x); r.collapse(true); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); };
+  const validerEquation = t => {
+    const el = racine.current, ed = eqEd; setEqEd(null);
+    if (!el || !ed) return;
+    h.etape(() => {
+      if (ed.remp && el.contains(ed.remp)) {
+        if (!t.length) ed.remp.remove();
+        else { ed.remp.setAttribute('data-eq', encoderEq(t)); remplirEquations(ed.remp.parentNode); curseurApres(ed.remp); }
+      } else if (t.length) {
+        const sp = document.createElement('span'); sp.setAttribute('data-eq', encoderEq(t));
+        let r = plageEq.current;
+        if (!r || !el.contains(r.startContainer)) {   // pas de curseur dans la page : à la fin du dernier paragraphe de texte
+          const b = [...el.children].reverse().find(c => c.getAttribute('data-t') !== 'fig' && c.getAttribute('contenteditable') !== 'false');
+          if (!b) { setMsg('Aucun paragraphe où placer l’équation.'); return; }
+          r = document.createRange(); r.selectNodeContents(b); r.collapse(false);
+          if (b.lastChild && b.lastChild.nodeName === 'BR') r.setStartBefore(b.lastChild);
+        }
+        r.deleteContents();
+        // jamais dans un indice, un exposant ou une autre équation : juste après
+        for (let a = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentNode; a && a !== el && a.parentNode !== el; a = a.parentNode) if (/^(SUB|SUP)$/.test(a.nodeName) || (a.hasAttribute && a.hasAttribute('data-eq'))) { r.setStartAfter(a); r.collapse(true); }
+        r.insertNode(sp);
+        remplirEquations(sp.parentNode);
+        curseurApres(sp);
+      }
+      pousser();
+    });
+  };
+  // Annuler : retour dans la page, là où était le curseur (la sélection est gardée)
+  const fermerEquation = () => {
+    const ed = eqEd, el = racine.current; setEqEd(null);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    const r = ed && ed.remp && el.contains(ed.remp) ? null : plageEq.current;
+    if (ed && ed.remp && el.contains(ed.remp)) curseurApres(ed.remp);
+    else if (r && el.contains(r.startContainer)) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  };
+  const supprimerEquation = () => { const ed = eqEd; setEqEd(null); if (ed && ed.remp && racine.current && racine.current.contains(ed.remp)) h.etape(() => { ed.remp.remove(); pousser(); }); };
+  // tant que l'éditeur est ouvert, un clic ailleurs dans la page déplace l'endroit d'insertion
+  useEffect(() => {
+    if (!eqEd || eqEd.remp) return undefined;
+    const f = () => { const el = racine.current, s = window.getSelection(); if (el && s && s.rangeCount && el.contains(s.getRangeAt(0).startContainer)) plageEq.current = s.getRangeAt(0).cloneRange(); };
+    document.addEventListener('selectionchange', f); return () => document.removeEventListener('selectionchange', f);
+  }, [eqEd]);
   const surClicPage = ev => {   // croix d'une figure
     if (lecture) return;
+    const eqEl = ev.target.closest && ev.target.closest('span[data-eq]');
+    if (eqEl && racine.current && racine.current.contains(eqEl)) {   // équation : on la rouvre dans l'éditeur (sauf dans une partie imposée)
+      const bl = blocDe(eqEl);
+      if (bl && bl.getAttribute('contenteditable') !== 'false') ouvrirEquation(eqEl);
+      return;
+    }
     const srcBt = ev.target.closest && ev.target.closest('.tx-fig-src');
     if (srcBt) {   // document d'origine d'une figure : toujours dans un nouvel onglet (le compte rendu reste ouvert ici)
       const o = srcBt.getAttribute('data-src-outil'), d0 = srcBt.getAttribute('data-src-doc');
@@ -797,14 +887,15 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <MenuDocContenu/>
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
           {!lecture && <Item ic="🎨" t="Mise en page (logo, en-tête, numéros de page)…" onClick={() => setPanneauMep(true)}/>}
-          <Item ic="⬇" t="Télécharger en Word (.doc)" onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document'), 'application/msword')}/>
+          <Item ic="⬇" t="Télécharger en Word (.doc)" onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document', { word: true }), 'application/msword')}/>
           <Item ic="⬇" t="Télécharger en texte (.txt)" onClick={() => telecharger('document.txt', texteBrut(doc), 'text/plain')}/>
           <Titre t="Insérer un modèle de document"/>
           {Object.entries(MODELES).map(([k, m]) => <Item key={k} ic="▤" t={m.nom} onClick={() => inserer(k)}/>)}
         </Menu>
-        <Menu nom="Insertion" icone="➕" aide="Graphique ou tableau du tableur, tableau, image, dessin, saut de page, symboles">
+        <Menu nom="Insertion" icone="➕" aide="Graphique ou tableau du tableur, équation, tableau, image, dessin, saut de page, symboles">
           <Item ic="📈" t="Graphique ou tableau du tableur" onClick={() => { setOutilIns(null); ouvrirFigures(); }}/>
-          <Item ic="Ω" t="Symboles et unités" onClick={() => setOutilIns(o => (o === 'symboles' ? null : 'symboles'))}/>
+          <Item ic="½" t="Équation (fractions, exposants, indices)" onClick={() => ouvrirEquation()}/>
+          <Item ic="Ω" t="Symboles et unités" onClick={() => { setEqEd(null); setOutilIns(o => (o === 'symboles' ? null : 'symboles')); }}/>
           <Item ic="▦" t="Tableau à saisir ici" onClick={ouvrirTableau}/>
           <Item ic="🖼" t="Image (photo, schéma)…" onClick={ouvrirImage}/>
           <Item ic="✏" t="Dessin (formes, flèches, verrerie…)" onClick={ouvrirDessin}/>
@@ -841,7 +932,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     return { f, o, r, cs, tous: k => cs.every(c => o.st[c] && o.st[c][k]), al: als.size === 1 ? [...als][0] : null };
   })();
   return (
-    <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (planOuvert ? ' tx-avec-plan' : '') + (lecture ? ' tx-lecture' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
+    <div ref={conteneur} className={'gr-racine tx-racine' + (plein ? ' mo-plein' : '') + (planOuvert ? ' tx-avec-plan' : '') + (lecture ? ' tx-lecture' : '') + (eqEd ? ' tx-eq-ouvert' : '')} style={{ ...cardStyle, textAlign: 'left' }} data-traitement-texte="1" data-lecture-copiable={lecture ? '1' : undefined}>
       <div className="mo-entete">{entete}<EtatEnregistrement statut={statutSauvegarde}/></div>
       <div className="tx-sticky mo-barres">
       {menusPlace ? createPortal(menus, menusPlace) : menus}
@@ -863,6 +954,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Bt titre="Souligné (Ctrl+U)" on={() => (tabCtx ? actionTab(basculerCases('u')) : commande('underline'))} actif={tabCtx ? tabCtx.tous('u') : barre.u} style={{ textDecoration: 'underline' }}>S</Bt>
         <Bt titre="Indice : petit chiffre en bas (H₂O)" on={() => commande('subscript')} off={!!tabCtx} actif={barre.sub}><span className="tx-ie" aria-label="Indice">x<span className="tx-ie-b tx-ie-bas">2</span></span></Bt>
         <Bt titre="Exposant : petit chiffre en haut (m², mol·L⁻¹)" on={() => commande('superscript')} off={!!tabCtx} actif={barre.sup}><span className="tx-ie" aria-label="Exposant">x<span className="tx-ie-b tx-ie-haut">2</span></span></Bt>
+        <Bt titre="Équation : vraies fractions, exposants, indices (sélectionnez « a / b » pour le transformer)" on={() => ouvrirEquation()} off={!!tabCtx} actif={!!eqEd}><span className="tx-eq tx-eq-ico" aria-hidden="true" dangerouslySetInnerHTML={{ __html: eqVersHtml(['FO', 'a', 'FS', 'b', 'FC']) }}/> Équation</Bt>
         <span className="tb-sep"/>
         <Menu compact nom={<span style={{ fontWeight: 800, borderBottom: '3px solid #dc2626' }}>A</span>} aide="Couleur du texte">
           <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte">{COULEURS_TEXTE.map(([n, c]) => <button type="button" key={c} onClick={() => (tabCtx ? actionTab(colorerCases('fg', c === '#111827' ? 0 : c)) : commande('foreColor', c))} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
@@ -887,6 +979,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <button type="button" className={'tb-bt' + (aide ? ' tb-bt-on' : '')} aria-expanded={aide} onClick={() => setAide(a => !a)} title="Aide du texte" aria-label="Aide">?</button>
       </div>
       </div>
+      <style>{CSS_EQ}</style>
+      {eqEd && <PanneauEquation key={eqEd.cle} initial={eqEd.t} modification={!!eqEd.remp} conversion={!!eqEd.conversion} cible={eqEd.remp || plageEq.current} onValider={validerEquation} onSupprimer={supprimerEquation} onFermer={fermerEquation}/>}
       {outilIns === 'symboles' && <div className="tx-inserer" data-symboles="1" role="region" aria-label="Symboles et unités" onMouseDown={ev => ev.preventDefault()}>
         <div className="tx-inserer-tete"><b className="tx-inserer-titre-bloc">Symboles et unités</b>
           <button type="button" className="tx-inserer-x" onClick={() => setOutilIns(null)} aria-label="Fermer les symboles" title="Fermer">✕</button></div>
