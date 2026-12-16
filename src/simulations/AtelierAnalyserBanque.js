@@ -5049,7 +5049,7 @@ export const PREVOIR = [
       F('à une fréquence inférieure, car l’onde se propage plus lentement', 'La célérité de l’onde ne dépend que du milieu : elle ne change pas quand l’émetteur bouge.'),
     ],
     justification: { q: 'Pourquoi les fronts d’onde arrivent-ils plus espacés ?', options: [
-      F('Entre deux fronts émis, l’émetteur s’est éloigné : le second front part plus loin du récepteur', 'La distance entre deux fronts reçus vaut λ + v·T_e, plus grande que λ : la fréquence reçue est plus petite.'),
+      V('Entre deux fronts émis, l’émetteur s’est éloigné : le second front part plus loin du récepteur', 'La distance entre deux fronts reçus vaut λ + v·T_e, plus grande que λ : la fréquence reçue est plus petite.'),
       F('L’onde se propage moins vite quand l’émetteur s’éloigne du récepteur', 'La célérité ne dépend que du milieu de propagation : elle reste la même.'),
       F('L’émetteur diminue lui-même sa fréquence d’émission quand il s’éloigne', 'La fréquence émise est fixée par l’émetteur : c’est le mouvement relatif qui modifie la fréquence reçue.'),
     ] } },
@@ -5061,7 +5061,7 @@ export const PREVOIR = [
       F('240 Hz, car δf varie comme v²', 'Il faudrait que δf soit proportionnel à v² ; ici δf est proportionnel à v.'),
     ],
     justification: { q: 'Pourquoi le décalage double-t-il ?', options: [
-      F('δf = frac(f_e × v|c) est proportionnel à la vitesse v, à f_e et c fixés', 'Pour v très inférieure à c, doubler v double δf.'),
+      V('δf = frac(f_e × v|c) est proportionnel à la vitesse v, à f_e et c fixés', 'Pour v très inférieure à c, doubler v double δf.'),
       F('δf dépend du carré de la vitesse, comme une énergie cinétique', 'δf est proportionnel à v et non à v² : l’énergie cinétique n’intervient pas ici.'),
       F('δf ne dépend que de la fréquence émise et pas de la vitesse de l’émetteur', 'Un émetteur immobile ne produit aucun décalage : δf dépend de la vitesse.'),
     ] } },
@@ -5073,7 +5073,7 @@ export const PREVOIR = [
       F('f_e, car l’émetteur garde la même fréquence', 'La fréquence d’émission ne change pas, mais la fréquence reçue dépend du mouvement relatif.'),
     ],
     justification: { q: 'Comment établir ce résultat ?', options: [
-      F('Derrière l’émetteur, deux fronts reçus sont séparés de λ_B = (c + v)·T_e, plus que c·T_e', 'f_B = frac(c|λ_B) = frac(f_e × c|c + v) : la fréquence reçue est plus petite que f_e.'),
+      V('Derrière l’émetteur, deux fronts reçus sont séparés de λ_B = (c + v)·T_e, plus que c·T_e', 'f_B = frac(c|λ_B) = frac(f_e × c|c + v) : la fréquence reçue est plus petite que f_e.'),
       F('On retranche simplement à f_e le décalage approché frac(f_e × v|c)', 'Cette approximation demande v très inférieure à c : avec v = frac(c|4), elle ne s’applique pas.'),
       F('Derrière l’émetteur, les fronts arrivent plus serrés : la fréquence reçue augmente', 'Quand l’émetteur s’éloigne, les fronts d’onde sont plus espacés derrière lui : la fréquence diminue.'),
     ] } },
@@ -5085,7 +5085,7 @@ export const PREVOIR = [
       F('f_e, car le milieu ne change pas', 'La célérité ne change pas, mais la longueur d’onde devant l’émetteur est divisée par 2 : la fréquence reçue double.'),
     ],
     justification: { q: 'Quelle expression faut-il utiliser ?', options: [
-      F('L’expression exacte f_r = frac(f_e × c|c − v), car v n’est pas très inférieure à c', 'L’approximation δf = frac(f_e × v|c) suppose v très inférieure à c : ce n’est pas le cas pour v = frac(c|2).'),
+      V('L’expression exacte f_r = frac(f_e × c|c − v), car v n’est pas très inférieure à c', 'L’approximation δf = frac(f_e × v|c) suppose v très inférieure à c : ce n’est pas le cas pour v = frac(c|2).'),
       F('L’expression approchée, car l’émetteur se déplace en ligne droite', 'Le caractère rectiligne du mouvement ne justifie pas l’approximation : celle-ci demande v très inférieure à c.'),
       F('L’une ou l’autre, car elles donnent le même résultat quelle que soit la vitesse', 'Les deux expressions ne coïncident que pour v très inférieure à c : ici elles diffèrent (2 f_e contre 1,5 f_e).'),
     ] } },
@@ -5097,7 +5097,7 @@ export const PREVOIR = [
       F('nul pour la lumière, car elle ne subit pas l’effet Doppler', 'Les ondes lumineuses subissent aussi l’effet Doppler ; il est seulement très petit en valeur relative.'),
     ],
     justification: { q: 'Pourquoi cette différence entre son et lumière ?', options: [
-      F('Le rapport frac(δf|f_e) vaut frac(v|c), et c est environ 10⁶ fois plus grande pour la lumière', 'À vitesse égale, le décalage relatif est donc environ un million de fois plus petit.'),
+      V('Le rapport frac(δf|f_e) vaut frac(v|c), et c est environ 10⁶ fois plus grande pour la lumière', 'À vitesse égale, le décalage relatif est donc environ un million de fois plus petit.'),
       F('La lumière ne subit pas l’effet Doppler, contrairement au son', 'Toute onde subit l’effet Doppler : il est seulement très faible pour la lumière aux vitesses usuelles.'),
       F('La fréquence de la lumière est beaucoup plus grande, ce qui amplifie le décalage relatif', 'f_e disparaît dans le rapport frac(δf|f_e) : la fréquence ne modifie pas le décalage relatif.'),
     ] } },
@@ -6017,10 +6017,10 @@ export const PREVOIR = [
       V('v_x proportionnelle à t ; a_x constante, non nulle', 'v_x = frac(dx|dt) = 2k t, proportionnelle à t ; puis a_x = frac(dv_x|dt) = 2k, constante. Chaque dérivation abaisse d’une unité la puissance de t.'),
       F('v_x constante ; a_x nulle : mouvement uniforme', 'Une vitesse constante correspondrait à une position de la forme x(t) = x_0 + v t. Ici x varie comme t² : v_x augmente avec t.'),
       F('v_x proportionnelle à t² ; a_x proportionnelle à t', 'C’est la position x qui est proportionnelle à t². La dérivée de t² est 2t : v_x est proportionnelle à t, et a_x est constante.'),
-      F('v_x proportionnelle à t ; a_x proportionnelle à t', 'v_x = 2k t est bien proportionnelle à t, mais sa dérivée 2k est une constante : a_x ne dépend pas de t.'),
+      F('v_x proportionnelle à t ; a_x proportionnelle à t, non nulle', 'v_x = 2k t est bien proportionnelle à t, mais sa dérivée 2k est une constante : a_x ne dépend pas de t.'),
     ],
     justification: { q: 'Comment obtenir v_x et a_x ?', options: [
-      F('On dérive deux fois : v_x = 2k t puis a_x = 2k', 'Chaque dérivation par rapport au temps abaisse d’une unité la puissance de t.'),
+      V('On dérive deux fois : v_x = 2k t puis a_x = 2k', 'Chaque dérivation par rapport au temps abaisse d’une unité la puissance de t.'),
       F('La vitesse est constante, car la position ne contient qu’une seule constante k', 'k est un coefficient de la position, pas une vitesse : x varie avec t², donc v_x varie.'),
       F('v_x et a_x varient comme x, puisqu’elles en dérivent', 'Dériver abaisse la puissance de t : v_x et a_x ne varient pas comme x.'),
     ] } },
@@ -7030,7 +7030,7 @@ export const PREVOIR = [
       F('Il diminue de 3 dB, car I est divisée par 2', 'L’intensité varie comme frac(1|r²) : elle est divisée par 4 (et non par 2), soit 6 dB de moins.'),
     ],
     justification: { q: 'Pourquoi le niveau diminue-t-il de cette valeur ?', options: [
-      F('I varie comme frac(1|r²) : doubler r divise I par 4, et L diminue de 10 log 4', 'Le niveau est logarithmique : 10 log 4 ≈ 6 dB.'),
+      V('I varie comme frac(1|r²) : doubler r divise I par 4, et L diminue de 10 log 4', 'Le niveau est logarithmique : 10 log 4 ≈ 6 dB.'),
       F('I est divisée par 2 quand r double, donc L diminue de 3 dB', 'I varie comme frac(1|r²) : elle est divisée par 4 et non par 2.'),
       F('Le niveau est proportionnel à la distance, donc divisé par 2', 'Le niveau dépend du logarithme de l’intensité : il n’est pas proportionnel à la distance.'),
     ] } },
@@ -7041,7 +7041,7 @@ export const PREVOIR = [
       F('70 dB, car deux sons identiques ne s’ajoutent pas', 'Deux sources identiques délivrent le double de la puissance : l’intensité double et le niveau augmente de 3 dB.'),
     ],
     justification: { q: 'Pourquoi ce niveau ?', options: [
-      F('Les intensités s’additionnent : I double, et L augmente de 10 log 2 ≈ 3 dB', 'Le niveau en décibels est une échelle logarithmique.'),
+      V('Les intensités s’additionnent : I double, et L augmente de 10 log 2 ≈ 3 dB', 'Le niveau en décibels est une échelle logarithmique.'),
       F('Les niveaux en décibels s’additionnent : 70 + 70', 'Seules les intensités s’additionnent, pas les niveaux.'),
       F('Deux sons identiques se superposent sans s’ajouter : le niveau reste le même', 'Deux sources identiques délivrent deux fois la puissance : l’intensité double.'),
     ] } },
@@ -7052,7 +7052,7 @@ export const PREVOIR = [
       F('À des profondeurs différentes, car les angles de tir sont différents', 'À retard identique, la distance parcourue est identique : seule la direction change.'),
     ],
     justification: { q: 'Qu’est-ce qui fixe la position d’un écho sur l’image ?', options: [
-      F('Le retard donne la distance à la sonde, l’angle de tir donne la direction', 'Deux échos de même retard sont à la même distance : ils se placent sur un arc de cercle centré sur la sonde.'),
+      V('Le retard donne la distance à la sonde, l’angle de tir donne la direction', 'Deux échos de même retard sont à la même distance : ils se placent sur un arc de cercle centré sur la sonde.'),
       F('Le retard donne la profondeur verticale, quelle que soit la direction du tir', 'Le retard donne la distance parcourue le long de la direction de tir, pas une profondeur verticale.'),
       F('L’amplitude de l’écho fixe sa distance à la sonde', 'L’amplitude renseigne sur la nature de l’interface (la clarté du point), pas sur sa position.'),
     ] } },
@@ -7063,7 +7063,7 @@ export const PREVOIR = [
       F('Exacte : l’appareil mesure directement la profondeur, quel que soit le milieu', 'L’appareil mesure un retard, et en déduit une profondeur avec une célérité supposée.'),
     ],
     justification: { q: 'Pourquoi la profondeur affichée est-elle faussée ?', options: [
-      F('L’appareil convertit le retard avec une célérité supposée trop grande pour la graisse', 'Dans la graisse l’onde va moins vite : le retard est plus long, la profondeur calculée est surestimée.'),
+      V('L’appareil convertit le retard avec une célérité supposée trop grande pour la graisse', 'Dans la graisse l’onde va moins vite : le retard est plus long, la profondeur calculée est surestimée.'),
       F('La graisse absorbe l’onde, ce qui décale l’écho dans le temps', 'L’absorption diminue l’amplitude de l’écho, pas son retard.'),
       F('Le retard est mesuré avec une erreur aléatoire pouvant aller dans les deux sens', 'L’erreur vient d’un modèle supposé (célérité unique), toujours dans le même sens, et non d’un bruit de mesure.'),
     ] } },
@@ -7374,7 +7374,7 @@ export const PREVOIR = [
       F('multipliée par 4', 'L varie comme 1/a et non comme 1/a² : diviser a par 2 multiplie L par 2.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('La largeur de la tache est inversement proportionnelle à celle de la fente : L = frac(2·λ·D|a)', 'Fente deux fois plus étroite : tache deux fois plus large.'),
+      V('La largeur de la tache est inversement proportionnelle à celle de la fente : L = frac(2·λ·D|a)', 'Fente deux fois plus étroite : tache deux fois plus large.'),
       F('Plus la fente est étroite, moins il passe de lumière : la tache rétrécit', 'La quantité de lumière ne fixe pas la largeur : la diffraction étale d’autant plus la lumière que l’ouverture est petite.'),
       F('La largeur de la tache varie comme frac(1|a²), donc elle est multipliée par 4', 'L = frac(2·λ·D|a) varie comme frac(1|a) : diviser a par 2 multiplie L par 2.'),
     ] } },
@@ -7386,7 +7386,7 @@ export const PREVOIR = [
       F('de même largeur : seule la couleur change', 'La largeur dépend de la longueur d’onde (L = frac(2·λ·D|a)) : la couleur n’est pas la seule chose qui change.'),
     ],
     justification: { q: 'Pourquoi la tache est-elle plus étroite ?', options: [
-      F('L est proportionnelle à λ, et le violet a une longueur d’onde plus courte que le rouge', 'L = frac(2·λ·D|a) : plus λ est petite, plus la tache est étroite.'),
+      V('L est proportionnelle à λ, et le violet a une longueur d’onde plus courte que le rouge', 'L = frac(2·λ·D|a) : plus λ est petite, plus la tache est étroite.'),
       F('L est inversement proportionnelle à λ : une longueur d’onde plus courte étale davantage la lumière', 'L est proportionnelle à λ : c’est la plus grande longueur d’onde qui est la plus diffractée.'),
       F('La largeur de la tache ne dépend que de la fente et pas de la lumière utilisée', 'L dépend de λ (L = frac(2·λ·D|a)) et pas seulement de a.'),
     ] } },
@@ -7398,7 +7398,7 @@ export const PREVOIR = [
       F('θ divisé par 3 et L inchangée', 'Ni l’un ni l’autre : θ ne dépend pas de D, et L = 2·θ·D est proportionnelle à D.'),
     ],
     justification: { q: 'Pourquoi L change-t-elle alors que θ ne change pas ?', options: [
-      F('θ = frac(λ|a) ne dépend que de λ et de a, alors que L = 2·θ·D est proportionnelle à D', 'Reculer l’écran projette le même faisceau plus loin : sa largeur augmente.'),
+      V('θ = frac(λ|a) ne dépend que de λ et de a, alors que L = 2·θ·D est proportionnelle à D', 'Reculer l’écran projette le même faisceau plus loin : sa largeur augmente.'),
       F('L’angle θ dépend de la distance D : il augmente quand l’écran recule', 'θ est fixé par la lumière et la fente ; D n’intervient que dans la largeur projetée.'),
       F('La lumière diverge davantage sur un plus long parcours, donc l’angle θ augmente', 'Le faisceau diffracté garde la même ouverture angulaire ; seule sa largeur projetée augmente avec D.'),
     ] } },
@@ -7410,7 +7410,7 @@ export const PREVOIR = [
       F('Dans aucun cas : la diffraction ne concerne que la lumière et pas l’eau', 'La diffraction concerne tous les types d’ondes (ondes à la surface de l’eau, sons, lumière…). La cuve à ondes sert justement à la mettre en évidence.'),
     ],
     justification: { q: 'Quel critère faut-il utiliser ?', options: [
-      F('Comparer la largeur de l’ouverture à la longueur d’onde, par le rapport frac(λ|a)', 'Plus frac(λ|a) est grand, plus l’onde s’étale derrière l’ouverture.'),
+      V('Comparer la largeur de l’ouverture à la longueur d’onde, par le rapport frac(λ|a)', 'Plus frac(λ|a) est grand, plus l’onde s’étale derrière l’ouverture.'),
       F('Comparer la quantité d’onde transmise : plus l’ouverture est large, plus l’onde s’étale', 'Une grande ouverture laisse passer beaucoup d’onde mais l’étale peu : c’est frac(λ|a) qui décide.'),
       F('Aucun critère : la diffraction ne dépend pas de la largeur de l’ouverture', 'L’angle de diffraction θ = frac(λ|a) dépend de a : plus a est petit, plus θ est grand.'),
     ] } },
@@ -7422,7 +7422,7 @@ export const PREVOIR = [
       F('multiplié par 4', 'i varie comme 1/l et non comme 1/l² : diviser l par 2 multiplie i par 2.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('i = frac(λ·D|l) est inversement proportionnelle à l', 'Fentes deux fois plus proches : franges deux fois plus espacées.'),
+      V('i = frac(λ·D|l) est inversement proportionnelle à l', 'Fentes deux fois plus proches : franges deux fois plus espacées.'),
       F('La distance entre les fentes ne joue pas : i ne dépend que de λ et de D', 'i = frac(λ·D|l) dépend aussi de l : le rapprocher modifie l’interfrange.'),
       F('i = frac(λ·D|l²) : diviser l par 2 multiplie i par 4', 'i varie comme frac(1|l) et non comme frac(1|l²) : le facteur est 2.'),
     ] } },
@@ -7434,7 +7434,7 @@ export const PREVOIR = [
       F('plus espacées : l’interfrange est multiplié par (frac(650|532))² ≈ 1,5', 'Le sens est bon, mais i est proportionnelle à λ et non à λ² : le facteur est frac(650|532) ≈ 1,2.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('i est proportionnelle à λ, et le rouge a la plus grande longueur d’onde', 'i = frac(λ·D|l) : λ passe de 532 à 650 nm, donc i est multiplié par frac(650|532).'),
+      V('i est proportionnelle à λ, et le rouge a la plus grande longueur d’onde', 'i = frac(λ·D|l) : λ passe de 532 à 650 nm, donc i est multiplié par frac(650|532).'),
       F('i est inversement proportionnelle à λ : le rouge, de plus grande λ, donne des franges plus serrées', 'i = frac(λ·D|l) est proportionnelle à λ, et non inversement proportionnelle.'),
       F('La couleur ne modifie que l’aspect des franges, pas leur position', 'La position des franges dépend de λ : i = frac(λ·D|l).'),
     ] } },
@@ -7446,7 +7446,7 @@ export const PREVOIR = [
       F('la moitié de celle d’une onde seule', 'Pour des ondes de même amplitude en opposition de phase, la somme est exactement nulle, pas réduite de moitié.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('Un retard de 2,5 T décale les ondes d’une demi-période : l’une est maximale quand l’autre est minimale', 'Deux ondes de même amplitude en opposition de phase s’annulent : τ = (k + ½)·T.'),
+      V('Un retard de 2,5 T décale les ondes d’une demi-période : l’une est maximale quand l’autre est minimale', 'Deux ondes de même amplitude en opposition de phase s’annulent : τ = (k + ½)·T.'),
       F('2,5 T est proche de 3 T, entier : les ondes sont presque en phase', 'Seul un retard exactement entier donne un renforcement ; 2,5 T est à mi-chemin entre 2 T et 3 T.'),
       F('Les amplitudes des deux ondes s’ajoutent toujours, quel que soit le retard', 'L’amplitude résultante dépend du retard : elle varie de 0 au double de l’amplitude d’une onde seule.'),
     ] } },
@@ -7458,7 +7458,7 @@ export const PREVOIR = [
       F('inchangé', 'Le pas du réseau intervient directement : sin θ₁ = frac(λ|a).'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('sin θ₁ = frac(λ|a) varie en sens inverse du pas, qui est divisé par 4', 'Pas de 10 µm à 2,5 µm : sin θ₁ est multiplié par 4.'),
+      V('sin θ₁ = frac(λ|a) varie en sens inverse du pas, qui est divisé par 4', 'Pas de 10 µm à 2,5 µm : sin θ₁ est multiplié par 4.'),
       F('Plus de traits donne plus de lumière dans l’ordre 1 mais ne change pas son angle', 'L’angle dépend du pas : sin θ₁ = frac(λ|a).'),
       F('sin θ₁ est proportionnel au pas, qui est divisé par 4 : il est donc divisé par 4', 'sin θ₁ = frac(λ|a) varie en sens inverse du pas, pas dans le même sens.'),
     ] } },
@@ -7470,7 +7470,7 @@ export const PREVOIR = [
       F('aucune couleur en particulier : toutes les couleurs sont au même endroit', 'Les couleurs sont déviées d’angles différents puisque sin θ₁ = frac(λ|a) dépend de λ. C’est ce qui permet de séparer les couleurs.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      F('sin θ₁ = frac(λ|a) augmente avec λ : le violet, de plus courte longueur d’onde, est le moins dévié', 'Le rouge, de plus grande longueur d’onde, est le plus éloigné du centre.'),
+      V('sin θ₁ = frac(λ|a) augmente avec λ : le violet, de plus courte longueur d’onde, est le moins dévié', 'Le rouge, de plus grande longueur d’onde, est le plus éloigné du centre.'),
       F('Comme dans un prisme, le violet est le plus dévié, donc le plus éloigné du centre', 'Un réseau classe les couleurs à l’inverse d’un prisme : l’angle y croît avec la longueur d’onde.'),
       F('Le vert, au milieu du spectre, est toujours la couleur la plus proche du centre', 'Aucune couleur n’est au centre par sa position dans le spectre : l’angle croît avec λ.'),
     ] } },

@@ -23,7 +23,7 @@ export const MOUVEMENTS = {
   unif: { id: 'unif', nom: 'Chariot à vitesse constante', court: 'Mouvement rectiligne uniforme', dim: 2, layout: 'ligne', N: 8, tau: 1.0, taus: [0.5, 1.0, 2.0], unite: 'm',
     x: t => 3 + 5 * t, y: () => 0, vx: () => 5, vy: () => 0, ax: () => 0, ay: () => 0,
     formule: 'x(t) = 3,0 + 5,0 t', note: 'Les points sont équidistants : la vitesse est constante.' },
-  parabole: { id: 'parabole', nom: 'Balle lancée (exemple de coordonnées x(t) et y(t))', court: 'Mouvement dans un plan (exemple)', dim: 2, layout: 'plan', N: 6, tau: 0.2, taus: [0.1, 0.2, 0.3], unite: 'm',
+  parabole: { id: 'parabole', nom: 'Balle lancée (exemple de coordonnées x(t) et y(t))', court: 'Mouvement dans un plan (exemple)', dim: 2, layout: 'plan', N: 6, tau: 0.2, taus: [0.1, 0.2], unite: 'm',
     x: t => 4 * t, y: t => 6 * t - 4.9 * t * t, vx: () => 4, vy: t => 6 - 9.8 * t, ax: () => 0, ay: () => -9.8,
     formule: 'x(t) = 4,0 t et y(t) = 6,0 t − 4,9 t²', note: 'Deux coordonnées : x(t) donne vx constante, y(t) donne vy qui diminue puis change de signe.' },
   sinus: { id: 'sinus', nom: 'Mobile qui va et vient (oscillation)', court: 'Va-et-vient : l’accélération varie', dim: 2, layout: 'etage', N: 8, tau: 1.0, taus: [0.5, 1.0, 2.0], unite: 'm', approx: true,
