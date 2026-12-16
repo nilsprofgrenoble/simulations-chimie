@@ -42,7 +42,7 @@ export default {
     { id: 'masse-volumique', nom: 'La masse volumique', capacite: 'Déterminer et comparer des masses volumiques (eau liquide, autres corps purs et mélanges) ; distinguer la masse volumique d’un échantillon et la concentration en masse d’un soluté.',
       refs: [...S('rho2'), ...A('sol-huile-eau', 'mat2gt-ana-rho-ou-t'), ...Va('sol-masse-volumique-unite')] },
     { id: 'tests', nom: 'Les tests chimiques (eau, gaz)', capacite: 'Citer et mettre en œuvre les tests chimiques courants de présence d’eau, de dihydrogène, de dioxygène et de dioxyde de carbone ; en tirer une conclusion correcte.',
-      refs: [...S('test2gt-sapp-gaz-inconnu', 'test2gt-sapp-poudre'), ...A('test2gt-ana-ethanol', 'test2gt-ana-allumette', 'test2gt-ana-pop-buee'),
+      refs: [...S('test2gt-sapp-gaz-inconnu'), ...A('test2gt-ana-ethanol', 'test2gt-ana-allumette', 'test2gt-ana-pop-buee'),
         ...Va('test2gt-val-eau-pure', 'test2gt-val-air-co2', 'test2gt-val-pop', 'test2gt-val-braise-co2', 'test2gt-val-bougie-deux')] },
     { id: 'ccm', nom: 'La chromatographie sur couche mince', capacite: 'Réaliser et exploiter une chromatographie sur couche mince (rapport frontal) pour identifier une espèce ou comparer une espèce synthétisée et une espèce extraite de la nature.',
       refs: ['34:ccm2gt-montage-cuve', ...S('ccm2gt-sapp-comparer', 'ccm2gt-sapp-colorant'), ...A('ccm2gt-ana-inconnue', 'ccm2gt-ana-niveau', 'ccm2gt-ana-concentre', 'ccm2gt-ana-crayon'),
@@ -69,7 +69,7 @@ export default {
     { id: 'energie', nom: 'Exothermique ou endothermique ?', capacite: 'Suivre l’évolution d’une température pour déterminer le caractère endothermique ou exothermique d’une transformation chimique ; étudier l’influence de la masse du réactif limitant.',
       refs: [...A('eq2gt-ana-endothermique', 'rl2gt-exces-energie'), ...Va('mat2gt-val-exo-sens', 'rl2gt-energie-triple')] },
     { id: 'reflux', nom: 'Synthèse et montage à reflux', capacite: 'Réaliser le schéma légendé d’un montage à reflux et le mettre en œuvre pour synthétiser une espèce présente dans la nature (sécurité, sens de l’eau, durées, choix du ballon).',
-      refs: [...S('syn2gt-schema-montage', 'syn2gt-sapp-ballon', 'syn2gt-sapp-duree'), ...A('syn2gt-ana-sans-refrigerant', 'syn2gt-ana-eau-haut', 'syn2gt-ana-bouche', 'syn2gt-ana-pierre'),
+      refs: [...S('syn2gt-schema-montage', 'syn2gt-sapp-ballon'), ...A('syn2gt-ana-sans-refrigerant', 'syn2gt-ana-eau-haut', 'syn2gt-ana-bouche', 'syn2gt-ana-pierre'),
         ...Va('syn2gt-val-eau-bas', 'syn2gt-val-chauffer')] },
   ],
 

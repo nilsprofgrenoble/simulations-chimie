@@ -30,7 +30,7 @@ export default {
     { id: 'amp-gain', nom: 'Amplifier une tension : le facteur d’amplification', capacite: 'Exploiter le facteur d’amplification d’un montage amplificateur : Us = A × Ue, signe de A (montage inverseur).',
       refs: ['77:plausible:amp-val-gain', '34:amp-sapp-gain', '36:amp-gain'] },
     { id: 'amp-can', nom: 'Adapter un signal à la plage du CAN : écrêtage, saturation, tension continue', capacite: 'Choisir le facteur d’amplification et la tension continue pour adapter un signal à la plage d’entrée d’un convertisseur analogique-numérique.',
-      refs: ['37:prevoir:amp-ana-ecretage', '37:prevoir:amp-ana-sat', '34:amp-sapp-plage'] },
+      refs: ['37:prevoir:amp-ana-ecretage', '37:prevoir:amp-ana-sat'] },
     { id: 'programme', nom: 'Programmer la carte : instructions et seuils', capacite: 'Écrire ou compléter un algorithme de traitement du signal (instructions Arduino, seuils, états).',
       refs: ['34:arduino-allumer', '34:arduino-bouton', '34:arduino-tension', '34:arduino-afficher', '37:algorithme:algo-allumage', '37:algorithme:algo-entre-seuils', '37:algorithme:algo-pourquoi-deux',
         '37:algorithme:algo-sens-inverse', '37:algorithme:algo-seuils-inverses'] },

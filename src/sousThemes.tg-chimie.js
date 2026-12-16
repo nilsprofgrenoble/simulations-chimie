@@ -28,7 +28,7 @@ export default {
     { id: 'familles', nom: 'Esters, amines, amides, halogénoalcanes', capacite: 'Reconnaître les familles fonctionnelles (esters, amines, amides, halogénoalcanes) et nommer ces espèces à l’aide des règles de nomenclature fournies.',
       refs: ['37:prevoir:pol-ana-classe-amine', '37:prevoir:pol-ana-nom-amide', '37:prevoir:pol-ana-halogenoalcane', '77:plausible:pol-val-nom-inverse'] },
     { id: 'polymeres', nom: 'Polymères', capacite: 'Identifier le motif d’un polymère à partir de sa formule ; citer des polymères naturels et synthétiques et des utilisations courantes.',
-      refs: ['34:pol-sapp-pvc', '37:prevoir:pol-ana-motif-cl', '37:prevoir:pol-ana-monomere', '36:pol-calcul'] },
+      refs: ['37:prevoir:pol-ana-motif-cl', '37:prevoir:pol-ana-monomere', '36:pol-calcul'] },
     { id: 'optimisation', nom: 'Optimiser une étape : vitesse et rendement', capacite: 'Identifier, dans un protocole, les opérations qui optimisent la vitesse de formation d’un produit ; justifier l’augmentation du rendement par un excès d’un réactif ou l’élimination d’un produit.',
       refs: ['34:opt-sapp-rendement', '34:opt-sapp-exces', '37:prevoir:opt-ana-catalyseur', '37:prevoir:opt-ana-exces', '37:prevoir:opt-ana-protocole', '77:plausible:opt-val-nmax', '77:plausible:opt-val-ok', '77:plausible:opt-val-catalyseur', '36:opt-calcul', '37:relation:syn-rel-python-rendement'] },
     { id: 'strategie', nom: 'Enchaîner des étapes : types de réactions', capacite: 'Élaborer une séquence réactionnelle de synthèse à partir d’une banque de réactions ; identifier des réactions d’oxydo-réduction, acide-base, de substitution, d’addition, d’élimination ; calculer le rendement global.',
@@ -38,7 +38,7 @@ export default {
     { id: 'protection', nom: 'Protection et déprotection', capacite: 'Identifier des étapes de protection / déprotection et justifier leur intérêt, à partir d’une banque de réactions.',
       refs: ['37:prevoir:str-ana-protection', '37:prevoir:str-ana-deprotection', '77:plausible:str-val-protection'] },
     { id: 'eco', nom: 'Synthèses écoresponsables', capacite: 'Discuter l’impact environnemental d’une synthèse et proposer des améliorations à l’aide de données fournies (énergie, sous-produits, réactifs et solvants).',
-      refs: ['34:str-sapp-dechets', '37:prevoir:str-ana-eco-solvant', '77:plausible:str-val-eco'] },
+      refs: ['37:prevoir:str-ana-eco-solvant', '77:plausible:str-val-eco'] },
   ],
   'tg-mesure': [
     { id: 'variabilite', nom: 'Variabilité d’une mesure', capacite: 'Exploiter une série de mesures indépendantes (histogramme, moyenne, écart-type) ; discuter l’influence de l’instrument et du protocole ; évaluer qualitativement la dispersion.',

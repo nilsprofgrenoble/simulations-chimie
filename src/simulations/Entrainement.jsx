@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { cardStyle, KIT, stylePetitBouton, styleBoite, lireProgression, Etoiles, useEtatPersistant } from "../commun";
 import { etoilesSeance } from "../carnet";
 import { ENONCES } from "./AtelierDonneesBanque";
+import { RETIRES } from "../exosRetires";
 import { SITUATIONS } from "./AtelierSituationsBanque";
 import { SCENARIOS } from "./AtelierGraphiqueBanque";
 import { FAMILLES as FAM_REA } from "./AtelierRealiserBanque";
@@ -54,7 +55,7 @@ const COMPETENCES = [
 // Tous les exercices, avec leur clé de progression (voir noterReussite dans les ateliers)
 export function tousLesExercices() {
   const L = [];
-  ENONCES.forEach(e => e.noms.forEach((n, q) => (e.masquees || []).includes(q) || L.push({ atelier: 34, comp: "S'APP", cle: `34:${e.id}.${q}`, ex: `${e.id}.${q}`, domaine: e.domaine, titre: `${e.titre} — ${n}` })));
+  ENONCES.forEach(e => e.noms.forEach((n, q) => (e.masquees || []).includes(q) || RETIRES.has(`34:${e.id}`) || L.push({ atelier: 34, comp: "S'APP", cle: `34:${e.id}.${q}`, ex: `${e.id}.${q}`, domaine: e.domaine, titre: `${e.titre} — ${n}` })));
   SITUATIONS.forEach(s => L.push({ atelier: 34, comp: "S'APP", cle: `34:${s.id}`, ex: s.id, domaine: s.domaine, ...(s.montage ? { montage: true } : {}), titre: `${s.montage ? 'Schématiser un montage' : 'Comprendre une situation'} — ${s.titre}` }));
   SCENARIOS.forEach(s => L.push({ atelier: 35, comp: "S'APP", cle: `35:${s.id}`, ex: s.id, domaine: s.domaine, titre: titreGraphique(s) }));
   FAM_ANA.forEach(f => f.liste.forEach(it => L.push({ atelier: 37, comp: 'ANA', cle: `37:${f.id}:${it.id}`, ex: `${f.id}.${it.id}`, domaine: it.domaine, titre: `${it.familleTitre ?? f.titre} — ${it.titre}` })));
