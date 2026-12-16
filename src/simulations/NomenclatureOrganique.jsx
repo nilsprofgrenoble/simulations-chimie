@@ -180,7 +180,7 @@ export function SimulationNomenclatureOrganique() {
   //  (jamais celle dont la réponse est demandée) ; ctrl : commandes du constructeur visibles (elles s'accumulent d'une étape à l'autre).
   const qcmNom = (m, indice, prio) => {
     const mal = O.mauvaisNoms(m).sort((a, b) => (prio && prio.test(b[1]) ? 1 : 0) - (prio && prio.test(a[1]) ? 1 : 0)).slice(0, 2);
-    return { type: 'qcm', q: 'Quel est le nom de cette molécule ?', options: [O.nom(m), ...mal.map(x => x[0])], bonne: 0, indice,
+    return { type: 'qcm', q: 'Quel est le nom de cette molécule ?', options: mal.length > 1 ? [mal[0][0], O.nom(m), mal[1][0]] : [O.nom(m), ...mal.map(x => x[0])], bonne: mal.length > 1 ? 1 : 0, indice,
       expl: `${O.nom(m)}. Attention : « ${mal[0][0]} » est faux, car ${mal[0][1]}.` };
   };
   const construire = (nomCible, label) => ({ type: 'action', ok: nomCons === nomCible, label: 'Construire pour moi', consigne: label || `Construisez : ${nomCible}`,
@@ -201,11 +201,11 @@ export function SimulationNomenclatureOrganique() {
     { id: 'limite', titre: 'Pourquoi une formule semi-développée ?', focus: ['scene'], fiche: ['brute'],
       scene: [{ m: R('propan-1-ol'), legende: 'A' }, { m: R('propan-2-ol'), flip: true, legende: 'B' }],
       texte: <>Les deux molécules A et B ont la <strong>même formule brute</strong>, C₃H₈O. Pourtant ce sont deux composés différents, qui n’ont pas les mêmes propriétés.</>,
-      tache: { type: 'qcm', q: 'Pourquoi la formule semi-développée est-elle plus informative que la formule brute ?', options: ['elle montre comment les atomes sont liés entre eux', 'elle donne la forme exacte de la molécule dans l’espace', 'elle indique le nombre d’atomes de chaque élément, ce que ne fait pas la formule brute'], bonne: 0, indice: 'Comparez A et B : qu’est-ce qui change, alors que la formule brute est la même ?',
+      tache: { type: 'qcm', q: 'Pourquoi la formule semi-développée est-elle plus informative que la formule brute ?', options: ['elle donne la forme exacte de la molécule dans l’espace', 'elle montre comment les atomes sont liés entre eux', 'elle indique le nombre d’atomes de chaque élément, ce que ne fait pas la formule brute'], bonne: 1, indice: 'Comparez A et B : qu’est-ce qui change, alors que la formule brute est la même ?',
         expl: 'La formule brute ne dit pas comment les atomes sont liés : A et B n’ont pas le même enchaînement. La formule semi-développée est « plane » : elle ne montre pas la géométrie réelle en 3 dimensions (les atomes de carbone ne sont pas alignés).' } },
     { id: 'chaine', titre: 'La chaîne carbonée', focus: ['scene'], fiche: ['brute'], scene: [{ m: R('2-méthylbutane'), legende: 'A' }, { m: R('pentane'), legende: 'B' }],
       texte: <>Les atomes de carbone sont liés entre eux : ils forment la <strong>chaîne carbonée</strong>. Elle est <strong>linéaire</strong> si chaque carbone est lié à 2 autres carbones au plus, <strong>ramifiée</strong> si un carbone au moins est lié à 3 autres carbones. Elle est <strong>saturée</strong> quand elle ne contient que des liaisons simples C–C.</>,
-      tache: { type: 'qcm', q: 'Quelle molécule a une chaîne carbonée ramifiée ?', options: ['A', 'B', 'les deux'], bonne: 0, indice: 'Cherchez un carbone lié à 3 autres carbones.',
+      tache: { type: 'qcm', q: 'Quelle molécule a une chaîne carbonée ramifiée ?', options: ['B', 'les deux', 'A'], bonne: 2, indice: 'Cherchez un carbone lié à 3 autres carbones.',
         expl: 'Dans A, un carbone de la ligne horizontale porte un groupe CH₃ en plus : il est lié à 3 carbones, la chaîne est ramifiée. B est une chaîne linéaire de 5 carbones.' } },
     { id: 'alcanes', titre: 'Les alcanes', focus: ['scene'], fiche: ['brute', 'chaine'],
       scene: [{ m: R('pentane'), legende: 'A' }, { m: R('éthanol'), legende: 'B' }, { m: R('2-méthylbutane'), legende: 'C' }],
@@ -215,7 +215,7 @@ export function SimulationNomenclatureOrganique() {
     { id: 'prefixes', titre: 'Nommer un alcane linéaire', focus: ['scene'], scene: [{ m: R('pentane') }],
 
       texte: <>Le nom d’un alcane linéaire s’obtient en accolant un <strong>préfixe</strong>, qui dépend du nombre d’atomes de carbone, et la terminaison <strong>« ane »</strong>. Préfixes : 1 C <strong>méth</strong>, 2 C <strong>éth</strong>, 3 C <strong>prop</strong>, 4 C <strong>but</strong>, 5 C <strong>pent</strong>, 6 C <strong>hex</strong>.</>,
-      tache: { type: 'qcm', q: 'Quel est le nom de cet alcane ?', options: ['pentane', 'butane', 'hexane'], bonne: 0, indice: 'Comptez les atomes de carbone, puis cherchez le préfixe dans la liste de l’énoncé.',
+      tache: { type: 'qcm', q: 'Quel est le nom de cet alcane ?', options: ['butane', 'pentane', 'hexane'], bonne: 1, indice: 'Comptez les atomes de carbone, puis cherchez le préfixe dans la liste de l’énoncé.',
         expl: '5 atomes de carbone : préfixe « pent », terminaison « ane » : pentane.' } },
     { id: 'principale', titre: 'Alcane ramifié : la chaîne principale', focus: ['scene'], scene: [{ m: R('3-méthylhexane'), flip: true }],
       retenirTitre: 'À RETENIR : PRÉFIXES DES ALCANES',
@@ -234,7 +234,7 @@ export function SimulationNomenclatureOrganique() {
     { id: 'substituant', titre: 'Nommer la ramification', focus: ['scene'], scene: [{ m: R('3-éthylhexane'), chaine: true, surligner: 'sub' }],
 
       texte: <><strong>Étape 3 : nommer chaque ramification.</strong> La chaîne principale est surlignée en jaune ; la ramification est entourée en bleu. Une ramification s’appelle un <strong>substituant</strong> : on lui donne le nom de l’alcane correspondant, avec la terminaison « yl ».</>,
-      tache: { type: 'qcm', q: 'Comment s’appelle ce substituant (formé de 2 atomes de carbone) ?', options: ['éthyle', 'méthyle', 'propyle'], bonne: 0, indice: 'Il compte 2 carbones : préfixe « éth », terminaison « yl ».',
+      tache: { type: 'qcm', q: 'Comment s’appelle ce substituant (formé de 2 atomes de carbone) ?', options: ['méthyle', 'propyle', 'éthyle'], bonne: 2, indice: 'Il compte 2 carbones : préfixe « éth », terminaison « yl ».',
         expl: 'Un substituant de 2 carbones, –CH₂–CH₃, s’appelle éthyle.' } },
     { id: 'assembler', titre: 'Assembler le nom', focus: ['scene'], scene: [{ m: R('3-méthylhexane'), flip: true, chaine: true, numeros: ['g', 'd'] }],
       texte: <><strong>Étape 4 : assembler.</strong> Le nom s’écrit : numéro du substituant, tiret, nom du substituant (sans le « e » final), puis nom de l’alcane de la chaîne principale. Ici la chaîne principale compte 6 carbones et la ramification est un méthyle.</>,
@@ -259,7 +259,7 @@ export function SimulationNomenclatureOrganique() {
     { id: 'carbonyle', titre: 'Le groupe carbonyle : aldéhydes et cétones', focus: ['scene'], fiche: ['brute'],
       scene: [{ m: R('propanal'), surligner: 'groupe', legende: 'A' }, { m: R('propanone'), flip: true, surligner: 'groupe', legende: 'B' }],
       texte: <>Dans A et B, le groupe entouré est le <strong>groupe carbonyle C=O</strong>. Si le carbonyle est en <strong>bout de chaîne</strong> (lié à un atome H), le composé est un <strong>aldéhyde</strong>. Si le carbonyle est <strong>au milieu de la chaîne</strong> (lié à deux carbones), c’est une <strong>cétone</strong>.</>,
-      tache: { type: 'qcm', q: 'Laquelle de ces deux molécules est un aldéhyde ?', options: ['A', 'B'], bonne: 0, indice: 'Un aldéhyde a son groupe C=O en bout de chaîne, lié à un H.',
+      tache: { type: 'qcm', q: 'Laquelle de ces deux molécules est un aldéhyde ?', options: ['B', 'A'], bonne: 1, indice: 'Un aldéhyde a son groupe C=O en bout de chaîne, lié à un H.',
         expl: 'A est un aldéhyde (C=O en bout de chaîne, lié à H). B est une cétone : son C=O est lié à deux atomes de carbone.' } },
     { id: 'carboxyle', titre: 'Le groupe carboxyle : les acides carboxyliques', focus: ['scene'], scene: [{ m: R('acide éthanoïque'), surligner: 'groupe' }],
       texte: <>Le groupe entouré réunit un carbonyle C=O et un groupe hydroxyle –OH sur le <strong>même carbone</strong> : c’est le <strong>groupe carboxyle –COOH</strong>. Les composés qui le portent sont des <strong>acides carboxyliques</strong>.</>,
@@ -269,7 +269,7 @@ export function SimulationNomenclatureOrganique() {
     { id: 'famille', titre: 'Reconnaître une famille', focus: ['scene'], fiche: ['brute'],
       scene: [{ m: R('butan-2-ol'), legende: 'A' }, { m: R('butanal'), flip: true, legende: 'B' }, { m: R('butanone'), legende: 'C' }, { m: R('acide butanoïque'), flip: true, legende: 'D' }],
       texte: <>Ces quatre molécules ont toutes une chaîne de 4 carbones. Seul change le groupe caractéristique, donc la <strong>famille</strong>.</>,
-      tache: { type: 'qcm', q: 'Laquelle est une cétone ?', options: ['C', 'A', 'B', 'D'], bonne: 0, indice: 'Cherchez un C=O au milieu de la chaîne, lié à deux carbones.',
+      tache: { type: 'qcm', q: 'Laquelle est une cétone ?', options: ['A', 'B', 'D', 'C'], bonne: 3, indice: 'Cherchez un C=O au milieu de la chaîne, lié à deux carbones.',
         expl: 'C est une cétone : son groupe C=O est au milieu de la chaîne, lié à deux carbones. A est un alcool, B un aldéhyde, D un acide carboxylique.' } },
     { id: 'num-alcool', titre: 'Nommer un alcool : le numéro', focus: ['scene'], scene: [{ m: R('butan-2-ol'), flip: true, chaine: true, surligner: 'groupe', numeros: ['g', 'd'] }],
       retenirTitre: 'À RETENIR : LES FAMILLES',
@@ -346,7 +346,7 @@ export function SimulationNomenclatureOrganique() {
       res = O.nom(ch) === O.nom(d.m) ? { ok: true } : { ok: false, msg: `Pas celle-là : la formule choisie est celle de ${O.nom(ch)}.${O.brute(ch).C === O.brute(d.m).C && O.brute(ch).H === O.brute(d.m).H && O.brute(ch).O === O.brute(d.m).O ? ' Elle a la même formule brute que la bonne réponse, mais pas le même enchaînement d’atomes.' : ''}` };
     } else if (d.type === 'groupe') {
       const f = O.famille(d.m), gOk = (d.reps.groupe || '') === (f.groupe ? f.groupe.cle : 'aucun'), fOk = (d.reps.famille || '') === f.cle;
-      res = gOk && fOk ? { ok: true } : { ok: false, msg: !gOk && !fOk ? 'Ni le groupe, ni la famille ne sont justes.' : !gOk ? 'La famille est juste, mais pas le groupe caractéristique.' : 'Le groupe est juste, mais pas la famille : un carbonyle en bout de chaîne donne un aldéhyde, au milieu une cétone.', gOk, fOk };
+      res = gOk && fOk ? { ok: true } : { ok: false, msg: !gOk && !fOk ? 'Ni le groupe, ni la famille ne sont justes.' : !gOk ? 'La famille est juste, mais pas le groupe caractéristique.' : (f.groupe && f.groupe.cle === 'hydroxyle' ? 'Le groupe est juste, mais pas la famille : un groupe –OH sur un carbone qui ne porte pas de C=O donne un alcool.' : f.groupe && f.groupe.cle === 'carboxyle' ? 'Le groupe est juste, mais pas la famille : un groupe –COOH caractérise un acide carboxylique.' : 'Le groupe est juste, mais pas la famille : un carbonyle en bout de chaîne donne un aldéhyde, au milieu une cétone.'), gOk, fOk };
     } else {
       const ok = O.comparerBrute(d.reps.brute, d.m), x = O.lireBrute(d.reps.brute);
       res = ok ? { ok: true } : { ok: false, msg: !x ? 'Écrivez la formule avec les symboles C, H et O suivis du nombre d’atomes, par exemple C3H8O.' : 'Pas encore. Comptez les C (chaîne et ramifications), les H (règle des 4 liaisons : 4 − nombre de liaisons sur chaque carbone) et les O.' };
@@ -422,7 +422,7 @@ export function SimulationNomenclatureOrganique() {
       ) : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center', minHeight: 120 }}>
           {elements.map((e, i) => (
-            <figure key={i} style={{ margin: 0, flex: elements.length > 2 ? '1 1 calc(50% - 10px)' : '1 1 220px', minWidth: 0, textAlign: 'center' }}>
+            <figure key={i} style={{ margin: 0, flex: elements.length > 2 ? '1 1 240px' : '1 1 220px', minWidth: 0, textAlign: 'center' }}>
               <Mol m={e.m} flip={!!e.flip} surligner={e.surligner || null} chaine={!!e.chaine} numeros={e.numeros || []} masqueH={!!e.masqueH} max={elements.length > 1 ? 280 : 460}/>
               {e.legende && <figcaption style={{ fontSize: 14, fontWeight: 700, color: KIT.txt2, marginTop: 2 }}>{e.legende}</figcaption>}
             </figure>))}
@@ -501,7 +501,7 @@ export function SimulationNomenclatureOrganique() {
         <li>Choisissez une chaîne de 5 carbones et déplacez le groupe –OH du carbone 1 au carbone 3 : comment le nom évolue-t-il ? Et la formule brute ?</li>
         <li>Avec le même nombre de carbones, comparez un aldéhyde et une cétone : mêmes atomes, mêmes formules brutes ? Quelle différence dans le dessin ?</li>
         <li>Affichez les numéros dans les deux sens (→ et ←) sur un alcool à 5 carbones dont le groupe est au carbone 4 : quel sens faut-il retenir ?</li>
-        <li>Retrouvez les molécules a à n de la fiche de cours avec les boutons de lettres, et nommez-les avant de lire la fiche d’identité.</li>
+        <li>Retrouvez les molécules proposées par les boutons de lettres, et nommez-les avant de lire la fiche d’identité.</li>
       </ul>
     </div>);
   const retenir = (

@@ -65,7 +65,7 @@ function prefixeSubs(subs) {
     .map(([L, ps]) => `${ps.sort((a, b) => a - b).join(',')}-${DI[ps.length]}${nomSub(L)}`).join('-');
 }
 function assembler(n, subs, g, loc) {
-  const base = PREF[n - 1];
+  const base = PREF[n - 1] || ['hept', 'oct'][n - 7];   // au-delà de 6 C : affichage seulement (hors des chaînes étudiées)
   if (!g) return (subs.length ? prefixeSubs(subs) : '') + base + 'ane';
   if (g === 'OH') return base + 'an' + (n >= 3 ? `-${loc}-` : '') + 'ol';
   if (g === 'CHO') return base + 'anal';
@@ -265,8 +265,8 @@ export const retrouver = n => PAR_NOM.get(n) || null;
 export const memeMolecule = (a, b) => nom(a) === nom(b);
 
 // ---------- vérification d'une saisie ----------
-const normaliser = s => sansAccent(String(s).toLowerCase()).replace(/[‐-―_]/g, '-').replace(/[’'`]/g, '')
-  .replace(/\s*-\s*/g, '-').replace(/\s*,\s*/g, ',').replace(/\s+/g, ' ').trim();
+const normaliser = s => sansAccent(String(s).toLowerCase()).replace(/[‐-―−_]/g, '-').replace(/[’'`]/g, '')
+  .replace(/\s*-\s*/g, '-').replace(/\s*,\s*/g, ',').replace(/\s+/g, ' ').replace(/[.;]+$/, '').trim();
 const sansPonct = s => s.replace(/[\s,-]/g, '');
 // 'ok' : nom juste ; 'ponctuation' : bon nom, mais tirets, virgules ou espaces à revoir ; 'faux'
 export function comparerNom(saisie, m) {
