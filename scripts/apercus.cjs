@@ -20,6 +20,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // region : {x,y,w,h} en pixels de page (fenêtre 1100 px, page non défilée) filmée à la place du schéma ; curseurN : rang du curseur à balayer ;
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
+  434: { svg: 'Une colonne dont on règle', curseur: false, n: 24, fps: 6 },
   433: { svg: 'Une série de mesures', bouton: 'Nouvelle série', curseur: false, n: 24, fps: 6 },
   432: { svg: 'Comprimés', bouton: 'Produire et doser', curseur: false, n: 24, fps: 6 },
   431: { svg: 'Titrage', bouton: 'Verser en continu', curseur: false, n: 48, fps: 8, attente: 12300 },

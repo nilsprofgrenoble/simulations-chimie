@@ -156,6 +156,14 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "v = k·[RBr]",
     "v = k·[RBr]·[B]",
   ],
+  'bts-protocoles': [
+    // rectification (« Effectuer un bilan de matière sur un procédé de rectification. »), sim 434
+    "F = D + W",
+    "F·z_F = D·x_D + W·x_W",
+    "D = F · frac(z_F − x_W|x_D − x_W)",
+    "R = frac(L|D)",
+    "V = L + D",
+  ],
   'bts-mesures': [
     "ddl₂ = N - k",
     "U = k · frac(u|m) · m",

@@ -38,6 +38,8 @@ export default {
       refs: ['34:btsmont-fractionnee', '34:btsmont-distillation-vide'] },
     { id: 'proto-purifier-solide', nom: 'Purifier : recristallisation et chromatographie sur colonne', capacite: 'Proposer et mettre en œuvre un protocole de recristallisation ou de séparation par chromatographie sur colonne ; choisir la méthode de purification la plus adaptée.',
       refs: ['36:bts-rendement-guide', '34:btsmont-recristallisation', '34:btsmont-colonne'] },
+    { id: 'proto-rectification', nom: 'Rectifier : bilans de matière, débits et taux de reflux', capacite: 'Adapter un protocole de purification d’une espèce chimique par distillation afin de proposer une opération de rectification discontinue ou continue à l’échelle industrielle. ; Effectuer un bilan de matière sur un procédé de rectification.',
+      refs: ['37:prevoir:rect-ana-purete', '37:prevoir:rect-ana-reflux', '37:prevoir:rect-ana-alimentation', '37:prevoir:rect-ana-richesse', '77:plausible:rect-val-ecarts', '77:plausible:rect-val-ferme', '77:plausible:rect-val-vapeur', '77:plausible:rect-val-taux', '34:rect-sapp-bilan', '36:rect-calcul'] },
   ],
   'bts-cinetique': [
     { id: 'allylique', nom: 'Deux produits d’un diène conjugué', capacite: 'Extraire d’un mécanisme les informations permettant d’expliquer la formation d’un produit d’intérêt et d’un sous-produit : carbocation allylique, addition 1,2 et addition 1,4.',

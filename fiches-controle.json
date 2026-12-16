@@ -1,14 +1,8 @@
 {
- "185": {
+ "434": {
   "min": 0,
-  "petits": 64,
+  "petits": 35,
   "debordent": 0,
   "schemas": 6
- },
- "398": {
-  "min": 0,
-  "petits": 26,
-  "debordent": 0,
-  "schemas": 5
  }
 }
