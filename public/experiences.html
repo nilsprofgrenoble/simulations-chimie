@@ -62,8 +62,8 @@
   footer a { color: var(--bleu); }
   a:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
 </style>
-<script src="experiences/catalogue.js"></script>
-<script src="experiences/montages.js"></script>
+<script src="experiences/catalogue.js?v=20261216d"></script>
+<script src="experiences/montages.js?v=20261216d"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -122,6 +122,7 @@ document.getElementById('liste').innerHTML = Object.entries(E).map(([id, f], k) 
       <div class="boutons">
         <a class="btn plein" href="arduino-direct.html?tp=${encodeURIComponent(id)}">Ouvrir</a>
         ${f.demo ? `<a class="btn demo" href="arduino-direct.html?tp=${encodeURIComponent(id)}&demo=1">Voir la démonstration</a>` : ''}
+        ${f.prof ? `<a class="btn" href="prof-experience.html?tp=${encodeURIComponent(id)}">Fiche professeur</a>` : ''}
       </div>
     </div>
   </article>`;
