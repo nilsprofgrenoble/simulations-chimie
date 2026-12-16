@@ -17,6 +17,8 @@ import { selectionExpress, NB_EXPRESS } from "./directExpress";
 import { CarteAvantLancer, BarreAction } from "./DirectRuban";
 import { AccueilEssai, BandeauEssai, ConseilEssai, FinEssai } from "./EssaiParcours";
 import { SceneEssai } from "./EssaiScene";
+import { moinsReussies, dejaPosees, lireCode, memoriserCode, jjmm, SEUIL_REUSSITE } from "./directDerniere";
+import { historiqueClasse, statsDeSeance } from "./directHistorique";
 import { lirePoints, ecrirePoints, basculerPoint, nbParPoint } from "./directPoints";
 import { pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo } from "./directEtapes";
 import { noterEvenement } from "../defisProfServeur";
@@ -477,7 +479,7 @@ function CarteTableau({ titre, code, nb, classeNom, onTableau, occupe }) {
     </section>);
 }
 
-function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs, dejaLanceServeur }) {
+function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs, dejaLanceServeur, classes }) {
   const A = useMemo(() => (essai ? creerApiEssai({ nb: nbFictifs }) : API_REEL), [essai, nbFictifs]);
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
@@ -501,6 +503,24 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   // Points du programme déjà traités (P0) : gardés dans le navigateur de l'enseignant, par classe et chapitre (ou par chapitre pour une séance avec code sans classe)
   const [points, setPoints] = useState(() => lirePoints(lireMemo, classeId, chapExpress, BANQUE_DIRECT[chapExpress]));
   const [modeComposer, setModeComposer] = useState(false);
+  // Dernière séance de la classe sur ce chapitre (P2) : pourcentages par question, jamais un élève. Séance avec code sans classe : ce que ce navigateur a gardé.
+  const [histo, setHisto] = useState(null), [inclureRatees, setInclureRatees] = useState(false);
+  useEffect(() => {
+    let vivant = true;
+    if (essai || seance !== null) return undefined;
+    if (sansClasse) { Promise.resolve(lireCode(lireMemo, chapExpress)).then(h => { if (vivant) setHisto(h ? { t: h.t, stats: h.stats, poses: [] } : null); }); return () => { vivant = false; }; }
+    historiqueClasse(classeId, chapExpress).then(h => { if (vivant) setHisto(h ? { t: h.t, stats: h.stats, poses: h.poses } : null); }).catch(() => { if (vivant) setHisto(null); });
+    return () => { vivant = false; };
+  }, [essai, sansClasse, classeId, chapExpress, seance]);
+  const choisirChapitre = id => { setChapExpress(id); setInclureRatees(false); setHisto(null); };
+  const ratees = useMemo(() => moinsReussies(histo?.stats, BANQUE_DIRECT[chapExpress]), [histo, chapExpress]);
+  const dejaClasse = useMemo(() => (histo?.poses?.length ? dejaPosees(histo.poses, BANQUE_DIRECT[chapExpress]) : { deja: new Set(), vues: null }), [histo, chapExpress]);
+  // Les questions les moins réussies (si la case est cochée), puis le complément de la séance express : jamais une question déjà posée à la classe tant qu'il en reste
+  const tirageExpress = B => {
+    const rr = inclureRatees && B ? ratees.map(r => r.bq) : [];
+    const deja = new Set([...dejaClasse.deja, ...rr.map(q => q.enonce)]);
+    return [...rr, ...selectionExpress(B, { n: NB_EXPRESS - rr.length, points, deja, vues: dejaClasse.vues })];
+  };
   useEffect(() => { setPoints(lirePoints(lireMemo, classeId, chapExpress, BANQUE_DIRECT[chapExpress])); }, [classeId, chapExpress]);
   const changerPoints = n => { setPoints(n); ecrirePoints(ecrireMemo, classeId, chapExpress, n); };
   const [invites, setInvites] = useState([]);       // élèves sans compte qui ont rejoint avec le code (« Élève 7 »)
@@ -593,8 +613,15 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
 
   const basculerDonnee = q => agir(async () => { remplacer(await A.majQuestion(q.id, { donnee_visible: !q.donnee_visible })); });
   const remplacer = row => setQuestions(qs => qs.map(q => (q.id === row.id ? row : q)));
+  // « Composer ma séance » : la séance part vide, sauf si la case des questions les moins réussies est cochée
+  const ajouterRatees = async s => {
+    const rows = [];
+    if (!inclureRatees) return rows;
+    for (const [i, r] of ratees.entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(r.bq), ordre: i + 1 }));
+    return rows;
+  };
   const lancer = () => agir(async () => {
-    const s = await A.creerSeance(classeId, titre.trim() || 'Séance', false, avecCode); setSeance(s); setQuestions([]);   // essai compris : l'étape « Choisir » se fait pour de vrai
+    const s = await A.creerSeance(classeId, titre.trim() || 'Séance', false, avecCode); setSeance(s); setQuestions(await ajouterRatees(s));   // essai compris : l'étape « Choisir » se fait pour de vrai
     if (!essai) marquerDejaLance();
   });
   // Séance express : un chapitre, un clic → séance nommée d'après le chapitre, 5 questions variées déjà rangées, prête à ouvrir
@@ -603,7 +630,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     if (!essai) noterEvenement('direct_express');
     ecrireMemo(MEMO_CHAPITRE, chapExpress);
     const s = await A.creerSeance(classeId, B.titre, false, avecCode); const rows = [];
-    for (const [i, bq] of selectionExpress(B, { points }).entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
+    for (const [i, bq] of tirageExpress(B).entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
     if (!essai) marquerDejaLance();
     setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(null); setExpressFait(true);
   });
@@ -620,7 +647,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   const rechargerBrouillons = async () => { try { setBrouillons(await A.seancesPreparees(classeId)); } catch { /* liste conservée */ } };
   const preparer = () => agir(async () => {
     if (!essai) noterEvenement('direct_prepare');
-    const s = await A.creerSeance(classeId, titre.trim() || 'Séance', true, avecCode); setSeance(s); setQuestions([]); setApercus(new Set()); });
+    const s = await A.creerSeance(classeId, titre.trim() || 'Séance', true, avecCode); setSeance(s); setQuestions(await ajouterRatees(s)); setApercus(new Set()); });
   const ouvrirBrouillon = b => agir(async () => { const qs = await A.questionsDe(b.id); setSeance(b); setQuestions(qs); setApercus(new Set()); setFocusId(null); });
   const quitterBrouillon = () => agir(async () => { setSeance(null); setQuestions([]); await rechargerBrouillons(); });
   const lancerBrouillon = b => agir(async () => {
@@ -638,10 +665,16 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     const [a, b] = [await A.majQuestion(q.id, { ordre: o2 }), await A.majQuestion(v.id, { ordre: o1 })];
     setQuestions(qs => qs.map(x => (x.id === a.id ? a : x.id === b.id ? b : x)).sort((x, y) => x.ordre - y.ordre));
   });
-  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
+  // Séance avec code sans classe : on ne garde, dans CE navigateur, que le pourcentage de réussite de chaque question (aucun élève), pour proposer les moins réussies la prochaine fois
+  const garderReussites = async () => {
+    if (!sansClasse || essai) return;
+    try { const parChap = await statsDeSeance(questions, A.reponsesDe); for (const [chap, st] of Object.entries(parChap)) memoriserCode(ecrireMemo, chap, st); } catch { /* sans mémorisation */ }
+  };
+  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await garderReussites(); await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const terminerEtClasser = () => {
     if (!essai && !window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
     agir(async () => {
+      await garderReussites();
       await A.terminerSeance(seance.id);
       if (essai) marquerEssaiFait(); else noterEvenement('direct_classement');
       let lignes = []; try { lignes = await A.classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
@@ -676,7 +709,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   }
   if (!seance) {
     const B = BANQUE_DIRECT[chapExpress];
-    const nbChoisies = B ? selectionExpress(B, { points }).length : 0;
+    const nbChoisies = B ? tirageExpress(B).length : 0;
     const parPoint = nbParPoint(B), toutLeProgramme = !points.size;
     return (
       <>
@@ -691,7 +724,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         </div>
         <div style={{ display: 'grid', gap: 6 }}>
           <b style={{ fontSize: 15 }}>Choisissez le chapitre</b>
-          <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />
+          <ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={choisirChapitre} />
         </div>
         {B && <fieldset data-points-traites style={{ margin: 0, padding: '10px 12px', border: `1px solid ${KIT.bord}`, borderRadius: 12, display: 'grid', gap: 6, minWidth: 0 }}>
           <legend style={{ fontWeight: 800, fontSize: 15, padding: '0 6px' }}>Points déjà traités en classe</legend>
@@ -710,6 +743,10 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           <span><b>Ouvrir aussi avec un code</b> (affiché en grand au tableau) : les élèves qui n’ont pas leur identifiant rejoignent sans compte (« Élève 7 », sans étoiles ni bilan). Décochez si toute la classe a son identifiant.</span>
         </label>}
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
+        {ratees.length > 0 && <label data-ratees style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 14.5, lineHeight: 1.45, cursor: 'pointer' }}>
+          <input type="checkbox" checked={inclureRatees} onChange={e => setInclureRatees(e.target.checked)} style={{ width: 20, height: 20, marginTop: 1, accentColor: ACCENT, flex: 'none' }} />
+          <span><b>Inclure les questions les moins réussies de la dernière séance (le {jjmm(histo.t)})</b>{' '}: {ratees.length === 1 ? 'une question réussie' : `${ratees.length} questions réussies`} à moins de {SEUIL_REUSSITE} % ({ratees.map(r => `${r.pct} %`).join(' et ')}). Elles sont ajoutées à la séance ; vous pouvez les retirer une à une.</span>
+        </label>}
         <div data-deux-choix style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
           <button type="button" data-composer-ma-seance aria-expanded={modeComposer} onClick={() => setModeComposer(m => !m)} disabled={occupe} style={{ ...styleBouton(false, ACCENT), minHeight: 92, padding: '12px 16px', borderRadius: 14, display: 'grid', gap: 3, alignContent: 'center', textAlign: 'left', border: `2px solid ${ACCENT}` }}>
             <b style={{ fontSize: 17 }}><Pic n="book" />Composer ma séance</b>
@@ -732,7 +769,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         </div>}
       </section>
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
-      {!sansClasse && <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} />}
+      {!sansClasse && <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}
       </>);
   }
   const idx = focus ? questions.findIndex(x => x.id === focus.id) : -1;
@@ -869,12 +906,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
 
 // Point d'entrée : séance réelle, ou séance d'essai (élèves fictifs, rien d'enregistré) choisie depuis la carte « Avant votre première séance »
 // dejaLanceServeur : le compte a déjà lancé une vraie séance (défi « direct_lance » du serveur) : l'aide « Avant votre première séance » se réduit, quel que soit l'appareil
-export function QuestionsDirectProf({ classe, eleves, chapitre, essaiPublic, dejaLanceServeur }) {
+export function QuestionsDirectProf({ classe, eleves, chapitre, essaiPublic, dejaLanceServeur, classes }) {
   // essaiPublic : page ouverte à tous (sans compte) : la séance d'essai est la seule possible ; « quitter » et « vraie séance » mènent ailleurs (voir EssaiDirect.jsx)
   // « Y aller » du défi « Essayer sans élèves » : l'essai démarre directement
   const [essai, setEssai] = useState(() => { if (essaiPublic) return true; try { const v = window.sessionStorage.getItem('direct-essai-auto') === '1'; window.sessionStorage.removeItem('direct-essai-auto'); if (v) noterEvenement('direct_essai'); return v; } catch { return false; } });
   const regler = v => { if (essaiPublic && !v) { essaiPublic.sortir(); return; } if (v && !essaiPublic) noterEvenement('direct_essai'); setEssai(v); };
   const nbFictifs = NB_ELEVES_ESSAI;   // taille de la classe fictive (réglable avant de lancer l'essai)
   const fictifs = useMemo(() => elevesFictifs(nbFictifs), [nbFictifs]);
-  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? fictifs : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} nbFictifs={nbFictifs} dejaLanceServeur={dejaLanceServeur} />;
+  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? fictifs : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} nbFictifs={nbFictifs} dejaLanceServeur={dejaLanceServeur} classes={classes} />;
 }
