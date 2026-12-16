@@ -105,8 +105,8 @@ export function FicheMajoritaire() {
     <div>
       <svg viewBox="0 0 300 150" style={svgStyle} role="img" aria-label="Exemple avec un écart de 5 kilojoules par mole entre les deux états de transition : la voie la plus rapide donne environ 88 pour cent du produit majoritaire et 12 pour cent du minoritaire ; règle de Markovnikov : H sur le carbone le plus hydrogéné, Br sur le plus substitué">
         <T x={150} y={16} a="middle" w={800}>exemple : ΔE(ET₁) = 5 kJ·mol⁻¹</T>
-        <rect x="10" y="26" width="212" height="34" fill="#bbf7d0" stroke={VERT} strokeWidth="2"/><rect x="222" y="26" width="68" height="34" fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/>
-        <T x={116} y={48} a="middle" c={VERT} w={800}>majoritaire ≈ 88 %</T><T x={256} y={48} a="middle" c={GRIS} w={700}>12 %</T>
+        <rect x="10" y="26" width="246" height="34" fill="#bbf7d0" stroke={VERT} strokeWidth="2"/><rect x="256" y="26" width="34" height="34" fill="#e2e8f0" stroke={GRIS} strokeWidth="2"/>
+        <T x={133} y={48} a="middle" c={VERT} w={800}>majoritaire ≈ 88 %</T><T x={273} y={48} a="middle" c={GRIS} w={700}>12 %</T>
         <T x={150} y={82} a="middle" c={GRIS}>minoritaire ne veut pas dire nul</T>
         <rect x="10" y="94" width="134" height="50" rx="6" fill="#ffedd5" stroke={ORANGE} strokeWidth="2"/><T x={77} y={114} a="middle" c={ORANGE} w={700}>H → C le plus</T><T x={77} y={132} a="middle" c={ORANGE} w={700}>hydrogéné</T>
         <rect x="156" y="94" width="134" height="50" rx="6" fill="#e8f1fa" stroke={BLEU} strokeWidth="2"/><T x={223} y={114} a="middle" c={BLEU} w={700}>Br → C le plus</T><T x={223} y={132} a="middle" c={BLEU} w={700}>substitué</T>
