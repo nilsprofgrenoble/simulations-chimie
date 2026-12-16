@@ -4309,5 +4309,15 @@
  "77:plausible:tcp-val-cible": "VAL1043",
  "77:plausible:tcp-val-cm-ok": "VAL1044",
  "77:plausible:tcp-val-soustraire": "VAL1045",
- "36:tcp-calcul": "REA438"
+ "36:tcp-calcul": "REA438",
+ "34:jvt-sapp-student.0": "SAPP1031",
+ "34:jvt-sapp-student.1": "SAPP1032",
+ "37:prevoir:jvt-ana-systematique": "ANA1799",
+ "37:prevoir:jvt-ana-effectif": "ANA1800",
+ "37:prevoir:jvt-ana-risque": "ANA1801",
+ "37:prevoir:jvt-ana-dixon": "ANA1802",
+ "77:plausible:jvt-val-non-rejet": "VAL1046",
+ "77:plausible:jvt-val-sans-racine": "VAL1047",
+ "77:plausible:jvt-val-dixon-ok": "VAL1048",
+ "36:jvt-calcul": "REA439"
 }

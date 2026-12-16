@@ -170,6 +170,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "U_max = frac(IT|4)",
     "IT = LTS − LTI",
     "U = k × u",
+    // justesse et valeurs aberrantes (S5 « Valider la justesse d'une méthode selon un critère fourni »), sim 433 ; critère fourni dans chaque énoncé
+    "t = frac(Δ|u)",
+    "u = frac(s|√n)",
+    "ν = n − 1",
+    "r = frac(x_s − x_v|x_max − x_min)",
   ],
   'bts-plans': [
     "x_C = frac(m_C|m_A + m_B + m_C)",

@@ -1,3 +1,4 @@
+import { tirageJustesse, nomRisque, tCrit } from './justesseModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
 import { SPECS as SPECS_ISOLER, creerFormule, aIsoler } from './isolerChapitres.js';
@@ -3317,6 +3318,27 @@ function genTcpCalcul() {
     aide: 'Calculez x − U et x + U, puis placez-les par rapport à LTI et LTS.', expl: <>Intervalle : {g(x - U)} à {g(x + U)}{NB}mg ; tolérance : {lti} à {lts}{NB}mg → <b>{D[dec]}</b>.</> };
   filtrer([q1, q2, q3]);
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['IT = LTS − LTI ; U = 2 × u ; capabilité (relation fournie) : C_m = frac(IT|4 × U) ≥ 1.', 'Décision : on compare tout l’intervalle x − U à x + U à la tolérance.'] };
+}
+// Sim 433 (BTS) : justesse d'une méthode (test de Student sur un matériau de référence) ; critère fourni dans l'énoncé, valeur critique donnée par la table (ν = n − 1)
+function genJvtCalcul() {
+  const d = tirageJustesse(Math.random), g = (v, k = d.dm) => FM.nbf(v, k), ec = Math.abs(d.m - d.xref), u = d.s / Math.sqrt(d.n), nu = d.n - 1;
+  const intro = `Un matériau de référence certifié (${d.quoi}) a pour valeur x_ref = ${g(d.xref)}${NB}${d.unite}. Le laboratoire le dose ${d.n} fois : moyenne x̄ = ${g(d.m)}${NB}${d.unite}, écart-type s = ${g(d.s)}${NB}${d.unite}. On teste la justesse au risque ${nomRisque(d.alpha)} (test bilatéral de Student, mesures indépendantes de loi normale, valeur de référence prise comme exacte). Critère fourni : écart e = |x̄ − x_ref|, t = frac(e|u) avec u = frac(s|√n) ; rejet si t dépasse la valeur critique t_c de la table (ν = n − 1 degrés de liberté).`;
+  const b0 = 't = frac(e|u), u = frac(s|√n)', o0 = melange([b0, 't = frac(e|s)', 't = frac(e × √n|s)', 't = frac(u|e), u = frac(s|√n)']);
+  const q0 = { id: 'j0', type: 'qcm', q: <>Parmi ces écritures, laquelle est <b>le critère fourni</b> ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'L’écart e est comparé à l’incertitude-type de la moyenne u.', expl: <>On divise l’écart e = |x̄ − x<sub>ref</sub>| par l’incertitude-type de la moyenne u = <Frac haut="s" bas="√n" />.</> };
+  const q1 = { id: 'j1', type: 'num', q: <>Que vaut l’<b>incertitude-type de la moyenne</b> u, en {d.unite} ?</>, unite: d.unite, vrai: u, tolRel: 0.02, csMin: 2,
+    aide: <>Calculez √{d.n}, puis divisez s par ce nombre.</>, pieges: [[d.s, 'C’est s : divisez-le par √n.'], [d.s / d.n, 'Vous avez divisé par n : il faut diviser par √n.']],
+    expl: <>u = <Frac haut={<>{g(d.s)}</>} bas={<>√{d.n}</>} /> = <b>{FM.nbf(u, 3)}{NB}{d.unite}</b>.</> };
+  const q2 = { id: 'j2', type: 'num', q: <>Que vaut la statistique <b>t</b> ?</>, unite: '', vrai: d.t, tolRel: 0.04, csMin: 2,
+    aide: <>t = <Frac haut={<>e</>} bas={<>u</>} /> : l’écart e = |x̄ − x<sub>ref</sub>| = {g(ec)}{NB}{d.unite} est au numérateur.</>, pieges: [[ec / d.s, 'Vous avez divisé par s : le dénominateur est l’incertitude-type de la moyenne u.'], [u / ec, 'Le rapport est inversé.'], [ec / (d.s / d.n), 'Vous avez divisé s par n : il faut diviser par √n.']],
+    expl: <>t = <Frac haut={<>{g(ec)}</>} bas={<>{FM.nbf(u, 3)}</>} /> = <b>{FM.nbf(d.t, 2)}</b> (sans unité).</> };
+  const q3 = { id: 'j3', type: 'num', q: <>Quelle <b>valeur critique t<sub>c</sub></b> lit-on dans la table de Student (ν = n − 1, risque {nomRisque(d.alpha)}, bilatéral) ?</>, unite: '', vrai: d.tc, tolRel: 0.002, csMin: 3,
+    aide: <>ν = {d.n} − 1 : lisez la ligne de ν et la colonne du risque.</>, pieges: [[tCrit(d.alpha, d.n), `Ligne ν = ${d.n} : ici ν = n − 1 = ${nu}.`], [tCrit(d.alpha === 0.05 ? 0.01 : 0.05, nu), 'Colonne d’un autre risque : lisez celle du risque choisi.']],
+    expl: <>ν = {nu} ; t<sub>c</sub> = <b>{FM.nbf(d.tc, 3)}</b>.</> };
+  const D = { sig: 'écart significatif, on rejette', non: 'écart non significatif, pas de rejet' }, o4 = melange([D.sig, D.non, 'justesse démontrée, la méthode est juste']);
+  const q4 = { id: 'j4', type: 'qcm', q: <>Quelle est la <b>décision</b> ?</>, options: o4, bonne: o4.indexOf(d.rejet ? D.sig : D.non),
+    aide: 'Comparez t à t_c. Ne pas rejeter ne démontre pas la justesse.', expl: <>t = {FM.nbf(d.t, 2)} {d.rejet ? '>' : '<'} t<sub>c</sub> = {FM.nbf(d.tc, 3)} : <b>{d.rejet ? D.sig : D.non}</b>. Ne pas rejeter ne démontre pas que la méthode est juste.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['Justesse : t = frac(e|u), avec e = |x̄ − x_ref| et u = frac(s|√n), comparé à t_c (ν = n − 1, risque α) ; rejet si t > t_c.', 'Ne pas rejeter ne démontre pas la justesse, surtout avec peu de mesures.'] };
 }
 // Sim 431 (BTS) : dureté d'une eau par l'EDTA : relation à l'équivalence, concentration Ca²⁺ + Mg²⁺, TH, magnésium par différence (mol/L puis mg/L)
 function genDurCalcul() {
@@ -10247,6 +10269,7 @@ const FAMILLES_BRUTES = [
   { id: 'amp-decalage', groupe: 'Formules', titre: 'Tension continue ajoutée : centrer un signal dans la plage du CAN (terminale STL)', gen: genAmpDecalage, domaine: 'Filtrage et amplification de tension' },
   { id: 'ajd-calcul', groupe: 'Formules', titre: 'Ajouts dosés : dilution, droite, concentration de la fiole et teneur (BTS)', gen: genAjdCalcul, domaine: 'Ajouts dosés avec une électrode spécifique' },
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
+  { id: 'jvt-calcul', groupe: 'Formules', titre: 'Justesse d’une méthode : écart réduit t, valeur critique de Student, décision (BTS)', gen: genJvtCalcul, domaine: 'Justesse et valeurs aberrantes' },
   { id: 'tcp-calcul', groupe: 'Formules', titre: 'Tolérance et capabilité : intervalle de tolérance, incertitude élargie, indice de capabilité, décision (BTS)', gen: genTcpCalcul, domaine: 'Tolérance, capabilité et décision de conformité' },
   { id: 'dur-calcul', groupe: 'Formules', titre: 'Dureté d’une eau par l’EDTA : relation à l’équivalence, TH et magnésium par différence (BTS)', gen: genDurCalcul, domaine: 'Titrage par complexation : dureté d’une eau' },
   { id: 'cct-calcul', groupe: 'Formules', titre: 'Carte de contrôle : relation d’une limite, limites de surveillance et d’action, écart en écarts-types (BTS)', gen: genCctCalcul, domaine: 'Carte de contrôle et matériau de référence' },
