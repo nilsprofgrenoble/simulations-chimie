@@ -31,7 +31,7 @@ export function sortie(bits, T, dt, n = 400) {
   return { ech, lus, erreurs: lus.filter((b, k) => b !== bits[k]).length, entree: x };
 }
 // ---------- Défi 1 : angle d’acceptance ----------
-export const TOL_ACC = 0.04;
+export const TOL_ACC = 0.06;
 export function tirageDefiAcceptance() {
   const nc = [1.46, 1.48, 1.50, 1.52, 1.55, 1.58][Math.floor(Math.random() * 6)], ecart = [0.01, 0.015, 0.02, 0.03, 0.04][Math.floor(Math.random() * 5)];
   const ng = Math.round((nc - ecart) * 1000) / 1000;
