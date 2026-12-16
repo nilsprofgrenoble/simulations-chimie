@@ -26,6 +26,8 @@ export default {
       refs: ['36:bts-uelargie-guide', A('inc-bts-elargie'), Vc('vinaigre-etiquette'), Vc('aspirine-comprime'), Vc('deux-methodes-conc')] },
     { id: 'capabilite', nom: 'Tolérance et variabilité de la mesure', capacite: 'Distinguer la variabilité du processus de fabrication de celle du processus de mesure ; relier l’incertitude de la méthode à la tolérance.',
       refs: [A('cap-bts-variabilite'), A('cap-bts-tolerance'), A('tcp-ana-meme-produit'), A('tcp-ana-fab'), A('tcp-ana-cible'), A('tcp-ana-doute'), Vp('tcp-val-cible'), Vp('tcp-val-cm-ok'), Vp('tcp-val-soustraire'), '34:tcp-sapp-capabilite', '36:tcp-calcul'] },
+    { id: 'justesse', nom: 'Justesse et valeurs aberrantes', capacite: 'Valider la justesse d’une méthode selon un critère fourni (matériau de référence, test de Student) ; repérer une valeur aberrante (test de Dixon) et en tirer la bonne décision.',
+      refs: [A('jvt-ana-systematique'), A('jvt-ana-effectif'), A('jvt-ana-risque'), A('jvt-ana-dixon'), Vp('jvt-val-non-rejet'), Vp('jvt-val-sans-racine'), Vp('jvt-val-dixon-ok'), '34:jvt-sapp-student', '36:jvt-calcul'] },
   ],
   'bts-titrages': [
     { id: 'acide-base', nom: 'Titrage acido-basique : de V_E à la concentration', capacite: 'Exploiter des volumes versés à l’équivalence pour déterminer la quantité de matière, la concentration ou le titre d’une espèce en solution.',
