@@ -85,6 +85,7 @@ export function SimulationPourEnseignants({ naviguer }) {
           <span className="pe-num" aria-hidden="true">3</span>
           <h3>Pas de compte pour s’entraîner</h3>
           <p>Un élève peut faire les simulations et les exercices sans rien créer : sa progression est mémorisée sur son appareil. Un compte (un identifiant que vous lui donnez, sans nom ni adresse mail) ne sert que pour les devoirs, le suivi de classe et les Questions en direct avec étoiles.</p>
+          <p data-remise-a-niveau>Un élève peut aussi <b>se remettre à niveau seul</b> : « <a href={`${base}?sim=38`} onClick={e => { e.preventDefault(); naviguer(38); }}>Je m’entraîne</a> » le mène au chapitre voulu, avec ses simulations et ses exercices, chacun portant un code (SAPP, ANA, REA, VAL) que vous pouvez noter sur une fiche.</p>
         </section>
       </div>
 
