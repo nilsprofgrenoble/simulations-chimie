@@ -136,38 +136,51 @@ export function FCisaillement({ maxWidth = 320 }) {
   );
 }
 
-// Rhéomètre rotatif, géométrie cône-plan : le moteur impose la rotation N du cône, le capteur mesure le couple C.
-// `rot` (0 à 1) épaissit la flèche de rotation quand on augmente la vitesse.
-export function FViscosimetre({ maxWidth = 320, rot = 0.3 }) {
+// Viscosimètre rotatif Lamy RM100+ avec son système de mesure MS-R3 (schéma de principe, pas à l'échelle) :
+// le moteur impose la rotation N du mobile MK-R3 (en fourche) plongé dans l'échantillon du godet MB-3 ; la pièce ST-R centre le mobile ;
+// le capteur mesure le couple C. `rot` (0 à 1) épaissit la flèche de rotation quand on augmente le gradient.
+export function FViscosimetre({ maxWidth = 340, rot = 0.3 }) {
   const ep = 2 + rot * 4;
   return (
-    <Svg aria="Rhéomètre rotatif à géométrie cône-plan : la tête contient le moteur, qui impose la vitesse de rotation N du cône, et le capteur, qui mesure le couple C ; l'échantillon forme une couche mince entre le cône mobile et la plaque fixe" vb="0 0 300 236" maxWidth={maxWidth}>
+    <Svg aria="Viscosimètre rotatif à système de mesure MS-R3 : la tête contient le moteur, qui impose la vitesse de rotation N, et le capteur, qui mesure le couple C ; le mobile MK-R3 en fourche est centré par la pièce ST-R et plonge dans l'échantillon contenu dans le godet MB-3" vb="0 0 340 232" maxWidth={maxWidth}>
       {/* tête de mesure */}
-      <rect x="96" y="10" width="108" height="46" rx="8" fill="#e2e8f0" stroke="#475569" strokeWidth="1.6" />
-      <text x="150" y="29" fontSize="14" fontWeight="700" textAnchor="middle" fill={NOIR}>moteur</text>
-      <text x="150" y="47" fontSize="14" fontWeight="700" textAnchor="middle" fill={NOIR}>capteur</text>
-      <text x="212" y="30" fontSize="14" fontWeight="800" fill={ORANGE}>impose N</text>
-      <text x="212" y="48" fontSize="14" fontWeight="800" fill={BLEU}>mesure C</text>
-      {/* axe et cône */}
-      <rect x="144" y="56" width="12" height="48" fill="#94a3b8" stroke="#475569" />
-      <rect x="86" y="140" width="128" height="18" fill="#fde68a" />
-      <polygon points="86,140 150,158 214,140 214,104 86,104" fill="#64748b" stroke="#334155" strokeWidth="1.6" strokeLinejoin="round" />
-      <text x="150" y="128" fontSize="14" fontWeight="700" textAnchor="middle" fill="#fff">cône mobile</text>
-      {/* plaque fixe */}
-      <rect x="66" y="158" width="168" height="16" rx="2" fill="#cbd5e1" stroke="#475569" strokeWidth="1.6" />
-      <text x="150" y="192" fontSize="14" textAnchor="middle" fill={NOIR}>plaque fixe</text>
+      <rect x="116" y="10" width="108" height="46" rx="8" fill="#e2e8f0" stroke="#475569" strokeWidth="1.6" />
+      <text x="170" y="29" fontSize="14" fontWeight="700" textAnchor="middle" fill={NOIR}>moteur</text>
+      <text x="170" y="47" fontSize="14" fontWeight="700" textAnchor="middle" fill={NOIR}>capteur</text>
+      <text x="232" y="30" fontSize="14" fontWeight="800" fill={ORANGE}>impose N</text>
+      <text x="232" y="48" fontSize="14" fontWeight="800" fill={BLEU}>mesure C</text>
+      {/* godet MB-3 et échantillon */}
+      <path d="M106 142 H234 V182 a6 6 0 0 1 -6 6 H112 a6 6 0 0 1 -6 -6 Z" fill="#fde68a" />
+      <path d="M104 114 V182 a8 8 0 0 0 8 8 H228 a8 8 0 0 0 8 -8 V114" fill="none" stroke="#475569" strokeWidth="2.4" strokeLinejoin="round" />
+      {/* axe et mobile MK-R3 en fourche : une traverse et deux lames plongées dans l'échantillon */}
+      <rect x="164" y="56" width="12" height="74" fill="#94a3b8" stroke="#475569" />
+      <rect x="134" y="128" width="72" height="10" rx="2" fill="#64748b" stroke="#334155" strokeWidth="1.6" />
+      <rect x="134" y="138" width="14" height="38" rx="2" fill="#64748b" stroke="#334155" strokeWidth="1.6" />
+      <rect x="192" y="138" width="14" height="38" rx="2" fill="#64748b" stroke="#334155" strokeWidth="1.6" />
+      {/* pièce de centrage ST-R posée sur le godet */}
+      <rect x="92" y="106" width="156" height="8" rx="2" fill="#cbd5e1" stroke="#475569" strokeWidth="1.6" />
       {/* rotation : arc + pointe pleine alignée sur la tangente de l'arc */}
-      <path d="M118 84 Q150 62 178 80" fill="none" stroke={ORANGE} strokeWidth={ep} strokeLinecap="round" />
+      <path d="M138 86 Q170 64 198 82" fill="none" stroke={ORANGE} strokeWidth={ep} strokeLinecap="round" />
       {(() => {
         const tx = 28 / Math.hypot(28, 18), ty = 18 / Math.hypot(28, 18), k = Math.max(1, ep / 3.2);
-        const bx = 178 + (ep / 2 + 2) * tx, by = 80 + (ep / 2 + 2) * ty; // pointe, juste après la fin de l'arc
+        const bx = 198 + (ep / 2 + 2) * tx, by = 82 + (ep / 2 + 2) * ty; // pointe, juste après la fin de l'arc
         const cx = bx - 13 * k * tx, cy = by - 13 * k * ty, nx = -ty, ny = tx, w = 6.5 * k;
         return <polygon points={`${bx.toFixed(1)},${by.toFixed(1)} ${(cx + w * nx).toFixed(1)},${(cy + w * ny).toFixed(1)} ${(cx - w * nx).toFixed(1)},${(cy - w * ny).toFixed(1)}`} fill={ORANGE} />;
       })()}
-      <text x="106" y="80" fontSize="15" fontWeight="800" fill={ORANGE}>N</text>
+      <text x="124" y="84" fontSize="15" fontWeight="800" textAnchor="end" fill={ORANGE}>N</text>
+      {/* noms des pièces */}
+      <text x="84" y="86" fontSize="14" textAnchor="end" fill={NOIR}>centrage</text>
+      <text x="84" y="102" fontSize="14" fontWeight="700" textAnchor="end" fill={NOIR}>ST-R</text>
+      <line x1="88" y1="98" x2="98" y2="107" stroke={NOIR} strokeWidth="1.2" />
+      <text x="94" y="148" fontSize="14" textAnchor="end" fill={NOIR}>mobile</text>
+      <text x="94" y="164" fontSize="14" fontWeight="700" textAnchor="end" fill={NOIR}>MK-R3</text>
+      <text x="94" y="180" fontSize="14" textAnchor="end" fill={NOIR}>en fourche</text>
+      <line x1="98" y1="158" x2="134" y2="158" stroke={NOIR} strokeWidth="1.2" />
+      <text x="244" y="164" fontSize="14" fill={NOIR}>godet</text>
+      <text x="244" y="180" fontSize="14" fontWeight="700" fill={NOIR}>MB-3</text>
       {/* légende échantillon */}
       <rect x="40" y="206" width="14" height="14" fill="#fde68a" stroke="#475569" />
-      <text x="62" y="218" fontSize="14" fill={NOIR}>échantillon : couche mince cisaillée</text>
+      <text x="62" y="218" fontSize="14" fill={NOIR}>échantillon cisaillé par le mobile</text>
     </Svg>
   );
 }

@@ -184,7 +184,7 @@ export const EXERCICES = [
       const pA = Math.round(perte('A')), pB = Math.round(perte('B'));
       const pk = Math.round(perte(k));
       return {
-        enonce: 'Deux peintures du commerce ont été mesurées au viscosimètre LAMY RM100+ (mobile MS-R3, environ 22 °C) : le gradient de vitesse monte de 1 à 300 s⁻¹ (aller), puis redescend de 300 à 1 s⁻¹ (retour), avec 2 s par palier. Tableau des viscosités mesurées, en mPa·s.',
+        enonce: 'Deux peintures du commerce ont été mesurées au viscosimètre LAMY RM100+ (système de mesure MS-R3, environ 22 °C) : le gradient de vitesse monte de 1 à 300 s⁻¹ (aller), puis redescend de 300 à 1 s⁻¹ (retour), avec 2 s par palier. Tableau des viscosités mesurées, en mPa·s.',
         tableau: { entetes: ['γ̇ (s⁻¹)', 'A aller', 'A retour', 'B aller', 'B retour'], lignes: [1, 10, 40, 300].map(ligne) },
         etapes: [
           { id: 'profil', titre: 'Comportement', q: 'Quel est le comportement des deux peintures sur la montée (aller) ?',

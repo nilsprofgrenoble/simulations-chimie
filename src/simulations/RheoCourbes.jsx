@@ -1,7 +1,7 @@
 // Vue — simulation « Courbes d'écoulement et de viscosité : lire un rhéogramme » (BTS MDC, formulation).
 // Modèle pur : rheoCourbesModele.js ; test : rheoCourbesModele.test.mjs ; exercices : BanqueRheologieBTS.js.
 // Parcours guidé progressif (au plus trois zones d'information à l'écran), exploration allégée, défi « fluide mystère ».
-// Données des peintures A et B : mesures réelles de Nils (viscosimètre Lamy RM 100+, mobile MSR3, rampe aller-retour).
+// Données des peintures A et B : mesures réelles de Nils (viscosimètre Lamy RM 100+, système de mesure MS-R3, rampe aller-retour).
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
@@ -183,7 +183,7 @@ function Hypotheses() {
         <>Écoulement <strong>laminaire et homogène</strong>, sans glissement sur les parois, <strong>température constante</strong> : la viscosité d’un produit réel dépend aussi de la température.</>,
         <>Le <strong>seuil d’écoulement est apparent</strong> : un produit réel garde une viscosité très grande, mais finie, sous le seuil. Sa valeur dépend de la technique de mesure et des gradients atteints ; avec le viscosimètre seul (pas sous 1 s⁻¹), elle ne peut être qu’<strong>extrapolée</strong> vers γ̇ → 0 ; aux très bas gradients, on la lit sur un <strong>palier</strong> de contrainte.</>,
         <>La <strong>thixotropie</strong> est décrite par un seul paramètre de structure (destruction proportionnelle à γ̇, reconstruction lente au repos) : une représentation simple, qui reproduit la boucle aller-retour sans prétendre décrire tous les produits.</>,
-        <>Les mesures des peintures A et B sont <strong>réelles</strong> (viscosimètre Lamy RM 100+, mobile MSR3, température ambiante ≈ 22,5 °C), à raison d’une mesure par palier de 2 s : aucune incertitude n’est annoncée, les écarts de quelques pour cent ne sont pas interprétés.</>,
+        <>Les mesures des peintures A et B sont <strong>réelles</strong> (viscosimètre Lamy RM 100+, système de mesure MS-R3, température ambiante ≈ 22,5 °C), à raison d’une mesure par palier de 2 s : aucune incertitude n’est annoncée, les écarts de quelques pour cent ne sont pas interprétés.</>,
         <>Les points de <strong>rhéomètre</strong> (γ̇ de 0,001 à 0,5 s⁻¹) sont <strong>simulés</strong> : inventés à partir d’un modèle cohérent avec les mesures réelles, avec un petit bruit. Ils illustrent ce que donnerait un rhéomètre ; ce ne sont pas des mesures.</>,
       )}
     </div>
@@ -638,7 +638,7 @@ export function SimulationRheoCourbes() {
   const [gi, setGi] = useState(2);
   const [fluide, setFluide] = useState("glycerol");
   const [giX, setGiX] = useState(4);
-  const [rpm, setRpm] = useState(100);
+  const [gdVisco, setGdVisco] = useState(100);
   const [logX, setLogX] = useState(false);
   const [logY, setLogY] = useState(false);
   const [ouvHyp, setOuvHyp] = useState(false);
@@ -675,7 +675,7 @@ export function SimulationRheoCourbes() {
         </div>
         {puces(<>γ̇ en <strong>s⁻¹</strong>, τ en <strong>Pa</strong>, η en <strong>Pa·s</strong> (1 Pa·s = 1 000 mPa·s).</>, <>La <strong>viscosité cinématique</strong> ν = {avecIndices('frac(η|ρ)')} s’exprime en m²·s⁻¹ (ρ : masse volumique).</>)}
       </>,
-      texte: "Dans un viscosimètre ou un rhéomètre rotatif, le moteur impose la vitesse de rotation N : elle fixe le gradient γ̇ (pour le mobile MSR3 de ton viscosimètre, γ̇ = 0,30 × N, avec N en tr/min). Le capteur mesure ce qu’il faut fournir pour maintenir cette rotation. Déplace le curseur de vitesse.",
+      texte: "Dans un viscosimètre rotatif comme ton Lamy RM 100+, le moteur fait tourner le mobile : la vitesse de rotation N fixe le gradient γ̇. Le capteur mesure ce qu’il faut fournir pour maintenir cette rotation. L’appareil affiche lui-même le résultat : aucune conversion à faire à la main. Déplace le curseur de gradient.",
       tache: {
         type: "qcm", q: "Pour obtenir la contrainte τ, quelle grandeur le viscosimètre mesure-t-il ?",
         options: ["Le couple exercé sur le mobile", "La température de l’échantillon", "La masse volumique du fluide", "La durée d’un tour du mobile"], bonne: 0,
@@ -834,13 +834,13 @@ export function SimulationRheoCourbes() {
     if (e === 0) return <FCisaillement />;
     if (e === 1) return (
       <div>
-        <FViscosimetre rot={rpm / 1000} />
+        <FViscosimetre rot={gdVisco / 300} />
         <label style={{ display: "block", fontSize: 14, fontWeight: 700, color: KIT.txt2 }}>
-          Vitesse de rotation N = <span style={{ color: KIT.txt }}>{rpm}{NB}tr/min</span>
-          <input type="range" min={0} max={1000} step={10} value={rpm} onChange={(ev) => setRpm(parseInt(ev.target.value, 10))} aria-label="Vitesse de rotation"
+          Gradient de vitesse réglé : γ̇ = <span style={{ color: KIT.txt }}>{gdVisco}{NB}s⁻¹</span>
+          <input type="range" min={10} max={300} step={10} value={gdVisco} onChange={(ev) => setGdVisco(parseInt(ev.target.value, 10))} aria-label="Gradient de vitesse"
             style={{ width: "100%", display: "block", minHeight: 30, accentColor: "#0284c7" }} />
         </label>
-        <LigneMesure nom="γ̇ = 0,30 × N" valeur={`${fmt(0.3 * rpm, 0)}${NB}s⁻¹`} />
+        <LigneMesure nom="τ et η" valeur="affichés par l’appareil" />
       </div>
     );
     if (e >= 2 && e <= 5) {
