@@ -162,12 +162,13 @@ export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp
         .dv { margin: 12px 0 6px; }
         .dv h3 { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #0f172a; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
         .dv h3 small { font-size: 13px; font-weight: 600; color: #64748b; }
-        .dv-carte { background: #fff; border: 1px solid #e3eaf3; border-radius: 18px; padding: 16px 18px; margin-bottom: 10px; }
+        .dv-carte { background: #fff; border: 1px solid #e3eaf3; border-radius: 18px; padding: 16px 18px; margin-bottom: 10px; overflow-wrap: anywhere; }
         .dv-puce { border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 700; white-space: nowrap; }
         .dv-barre { height: 9px; border-radius: 6px; background: #e2e8f0; overflow: hidden; margin-top: 10px; }
         .dv-barre > i { display: block; height: 100%; border-radius: 6px; transition: width 1s cubic-bezier(.2,.8,.2,1); }
         .dv-btn-gros { font-size: 15px; padding: 11px 20px; }
-        .dv-doc { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #cfdcec; background: #fff; border-radius: 12px; padding: 6px 12px 6px 8px; cursor: pointer; font: 700 14px Inter, system-ui, sans-serif; color: #0c1a2e; text-align: left; min-height: 44px; }
+        .dv-doc { display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #cfdcec; background: #fff; border-radius: 12px; padding: 6px 12px 6px 8px; cursor: pointer; font: 700 14px Inter, system-ui, sans-serif; color: #0c1a2e; text-align: left; min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+        .dv-doc > span { min-width: 0; }
         .dv-doc small { display: block; font: 500 12px Inter, sans-serif; color: #64748b; }
         .dv-doc:hover:not(:disabled) { background: #eef4fb; border-color: #0b4f94; }
         .dv-suite { font-size: 13px; color: #64748b; }
@@ -182,8 +183,9 @@ export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp
           <summary style={{ cursor: 'pointer', fontWeight: 700, color: '#334155', fontSize: 14.5 }}>Voir les {ouverts.length - max} autre{ouverts.length - max > 1 ? 's' : ''} devoir{ouverts.length - max > 1 ? 's' : ''}</summary>
           <div style={{ marginTop: 8 }}>{ouverts.slice(max).map(rendre)}</div>
         </details>)}
+      {ouverts.length === 0 && <p data-rien-a-faire style={{ margin: '6px 0 10px', fontSize: 15.5, fontWeight: 700, color: '#166534' }}><Pic n="party"/>Rien à faire pour l’instant : tout est fait, bravo !</p>}
       {finis.length > 0 && (
-        <details style={{ marginBottom: 6 }} open={ouverts.length === 0}>
+        <details data-devoirs-termines style={{ marginBottom: 6 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 700, color: '#166534', fontSize: 14.5 }}><Pic n="ok"/>Devoirs terminés ({finis.length})</summary>
           <div style={{ marginTop: 8 }}>{finis.map(rendre)}</div>
         </details>)}
