@@ -419,7 +419,8 @@ const COULEURS = ['#1d5c8c', '#c2410c', '#2f7d32', '#7b3fa0', '#a16207', '#0e749
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // ---------- réglages : fiche du TP (?tp=…) puis paramètres de l'adresse (prioritaires) ----------
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams();   // noms de paramètres sans majuscules : « ?TP=titrateur » = « ?tp=titrateur »
+new URLSearchParams(location.search).forEach((v, k) => params.append(k.toLowerCase(), k.toLowerCase() === 'tp' ? v.trim().toLowerCase() : v));
 // Anciens liens sans « tp= » (ex. ?titre=Titrateur automatique&cmd=…) : la fiche dont le titre correspond est utilisée, et ses boutons et programmes remplacent ceux de l'adresse
 const ficheAncienLien = !params.get('tp') && params.get('titre') ? Object.values(window.EXPERIENCES || {}).find(f => f.titre && f.titre.toLowerCase() === params.get('titre').trim().toLowerCase()) : null;
 const fiche = ficheAncienLien || (window.EXPERIENCES || {})[params.get('tp') || ''] || {};
