@@ -12,7 +12,7 @@ import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
-import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, CHAPITRE_ESSAI, questionsEssai } from "./directEssai";
+import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, CHAPITRE_ESSAI, questionsEssai, questionsPartagees } from "./directEssai";
 import { selectionExpress, NB_EXPRESS } from "./directExpress";
 import { CarteAvantLancer, BarreAction } from "./DirectRuban";
 import { AccueilEssai, BandeauEssai, ConseilEssai, FinEssai } from "./EssaiParcours";
@@ -479,7 +479,7 @@ function CarteTableau({ titre, code, nb, classeNom, onTableau, occupe }) {
     </section>);
 }
 
-function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs, dejaLanceServeur, classes }) {
+function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publicEssai, nbFictifs, dejaLanceServeur, classes, essaiPartage }) {
   const A = useMemo(() => (essai ? creerApiEssai({ nb: nbFictifs }) : API_REEL), [essai, nbFictifs]);
   useEffect(() => () => { if (A.arreter) A.arreter(); }, [A]);
   const [seance, setSeance] = useState(undefined), [questions, setQuestions] = useState([]), [focusId, setFocusId] = useState(null), [repBrutes, setReponses] = useState({ qid: null, rows: [] });
@@ -494,6 +494,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   // Chapitre proposé d'office : celui demandé (page de chapitre), sinon le chapitre en cours de la classe, sinon le dernier choisi sur cet appareil
   const [chapExpress, setChapExpress] = useState(() => {
     const enCours = (!essai && (classe?.chapitres || []).find(k => BANQUE_DIRECT[k])) || '';
+    if (essai && essaiPartage) return essaiPartage.chapitre;   // lien d'un collègue : son chapitre, ses questions
     return BANQUE_DIRECT[chapitre] ? chapitre : enCours || (BANQUE_DIRECT[lireMemo(MEMO_CHAPITRE)] ? lireMemo(MEMO_CHAPITRE) : CHAPITRE_ESSAI);
   });
   const [mesReponses, setMesReponses] = useState({}), [vusTel, setVusTel] = useState(() => new Set());   // essai : réponses de l'élève 1 (l'enseignant) et corrections déjà lues sur son téléphone
@@ -636,10 +637,11 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   });
   // Essai : trois questions faciles, déjà prêtes ; la séance démarre aussitôt
   // Essai : trois questions du chapitre choisi ; la première est déjà au tableau
+  const questionsDeLEssai = chap => (essaiPartage && chap === essaiPartage.chapitre ? questionsPartagees(chap, essaiPartage.ids) : questionsEssai(chap));
   const commencerEssai = () => agir(async () => {
     ecrireMemo(MEMO_CHAPITRE, chapExpress);
     const s = await A.creerSeance(classeId, BANQUE_DIRECT[chapExpress]?.titre || 'Séance d’essai', false, false); const rows = [];
-    for (const [i, q] of questionsEssai(chapExpress).entries()) rows.push(await A.ajouterQuestion(s.id, { ...q, ordre: i + 1 }));
+    for (const [i, q] of questionsDeLEssai(chapExpress).entries()) rows.push(await A.ajouterQuestion(s.id, { ...q, ordre: i + 1 }));
     setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(rows[0]?.id || null); setMesReponses({}); setVusTel(new Set());
     try { document.querySelector('[data-bandeau-essai]')?.scrollIntoView?.({ block: 'start' }); } catch { /* sans défilement */ }
   });
@@ -703,12 +705,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   if (seance === undefined) return <p style={{ color: GRIS }}>Chargement…</p>;
   if (!seance && essai) {
     // Essai : un accueil (ce qui va se passer, un bouton), puis à la fin le bravo et le chemin vers une vraie séance
-    if (essaiFini) return <><style>{STYLE_ESSAI}</style><FinEssai chapitre={BANQUE_DIRECT[chapExpress]?.titre} prof={publicEssai ? publicEssai.prof : true} nbExpress={NB_EXPRESS} onVraie={publicEssai ? publicEssai.versVraie : () => onEssai(false)} libVraie={publicEssai?.libVraie || 'Préparer ma vraie séance'} onRefaire={() => setEssaiFini(false)} /></>;
+    if (essaiFini) return <><style>{STYLE_ESSAI}</style><FinEssai chapitre={BANQUE_DIRECT[chapExpress]?.titre} prof={publicEssai ? publicEssai.prof : true} nbExpress={essaiPartage && chapExpress === essaiPartage.chapitre ? essaiPartage.ids.length : NB_EXPRESS} onVraie={publicEssai ? publicEssai.versVraie : () => onEssai(false)} libVraie={publicEssai?.libVraie || 'Préparer ma vraie séance'} onRefaire={() => setEssaiFini(false)} /></>;
     return (
       <>
         <style>{STYLE_ESSAI}</style>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
-        <AccueilEssai choixChapitre={<ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />} nbQuestions={questionsEssai(chapExpress).length} nbEleves={nbFictifs} onCommencer={commencerEssai} occupe={occupe} autre={publicEssai?.autre || { texte: 'Envie d’arrêter ?', lib: 'Revenir à mes séances', fn: () => onEssai(false) }} />
+        <AccueilEssai choixChapitre={<ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />} nbQuestions={questionsDeLEssai(chapExpress).length} nbEleves={nbFictifs} onCommencer={commencerEssai} occupe={occupe} autre={publicEssai?.autre || { texte: 'Envie d’arrêter ?', lib: 'Revenir à mes séances', fn: () => onEssai(false) }} />
       </>);
   }
   if (!seance) {
@@ -773,7 +775,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         </div>}
       </section>
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
-      {!sansClasse && <BilanDirectProf classeId={classeId} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}
+      {!sansClasse && <BilanDirectProf classeId={classeId} classeNom={classe.nom} eleves={eleves} rafraichir={seance} onReutiliser={rechargerBrouillons} autresClasses={(classes || []).filter(c => c.id && c.id !== classeId)} />}
       </>);
   }
   const idx = focus ? questions.findIndex(x => x.id === focus.id) : -1;
@@ -911,12 +913,12 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
 
 // Point d'entrée : séance réelle, ou séance d'essai (élèves fictifs, rien d'enregistré) choisie depuis la carte « Avant votre première séance »
 // dejaLanceServeur : le compte a déjà lancé une vraie séance (défi « direct_lance » du serveur) : l'aide « Avant votre première séance » se réduit, quel que soit l'appareil
-export function QuestionsDirectProf({ classe, eleves, chapitre, essaiPublic, dejaLanceServeur, classes }) {
+export function QuestionsDirectProf({ classe, eleves, chapitre, essaiPublic, dejaLanceServeur, classes, essaiPartage }) {
   // essaiPublic : page ouverte à tous (sans compte) : la séance d'essai est la seule possible ; « quitter » et « vraie séance » mènent ailleurs (voir EssaiDirect.jsx)
   // « Y aller » du défi « Essayer sans élèves » : l'essai démarre directement
   const [essai, setEssai] = useState(() => { if (essaiPublic) return true; try { const v = window.sessionStorage.getItem('direct-essai-auto') === '1'; window.sessionStorage.removeItem('direct-essai-auto'); if (v) noterEvenement('direct_essai'); return v; } catch { return false; } });
   const regler = v => { if (essaiPublic && !v) { essaiPublic.sortir(); return; } if (v && !essaiPublic) noterEvenement('direct_essai'); setEssai(v); };
   const nbFictifs = NB_ELEVES_ESSAI;   // taille de la classe fictive (réglable avant de lancer l'essai)
   const fictifs = useMemo(() => elevesFictifs(nbFictifs), [nbFictifs]);
-  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? fictifs : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} nbFictifs={nbFictifs} dejaLanceServeur={dejaLanceServeur} classes={classes} />;
+  return <QuestionsDirectInterne key={essai ? 'essai' : 'reel'} classe={classe} eleves={essai ? fictifs : eleves} chapitre={essai ? undefined : chapitre} essai={essai} onEssai={regler} publicEssai={essaiPublic} nbFictifs={nbFictifs} dejaLanceServeur={dejaLanceServeur} classes={classes} essaiPartage={essaiPublic ? essaiPartage : undefined} />;
 }

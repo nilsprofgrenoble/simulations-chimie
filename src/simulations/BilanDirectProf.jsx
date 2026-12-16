@@ -2,20 +2,29 @@
 import { useState, useEffect } from 'react';
 import { Etoiles, styleBoite, stylePetitBouton } from '../commun';
 import { sousThemesDe } from '../sousThemes';
-import { seancesTerminees, bilansDeSeance, conseilsDeSeance, retirerConseil, classementDe, conserverSeance, supprimerSeances, majSeance, copierSeance } from './direct';
+import { BANQUE_DIRECT } from './directBanque';
+import { identifiantsBanque, lienPartage, courrielPartage } from './directPartage';
+import { seancesTerminees, questionsDe, bilansDeSeance, conseilsDeSeance, retirerConseil, classementDe, conserverSeance, supprimerSeances, majSeance, copierSeance } from './direct';
 import { ClassementDirect } from './ClassementDirect';
 import { FichePseudo } from './EncartEngagement';
 
 const MOIS = [[1, '1 mois'], [3, '3 mois'], [6, '6 mois'], [12, '1 an']];
 const dateCourte = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser, autresClasses = [] }) {
+export function BilanDirectProf({ classeId, classeNom, eleves, rafraichir, onReutiliser, autresClasses = [] }) {
   const [liste, setListe] = useState(null), [choix, setChoix] = useState(null), [data, setData] = useState(null), [err, setErr] = useState(''), [projete, setProjete] = useState(false), [info, setInfo] = useState(''), [occupe, setOccupe] = useState(false), [age, setAge] = useState(3), [rech, setRech] = useState(0);
   useEffect(() => {
     let vivant = true;
     seancesTerminees(classeId).then(l => { if (vivant) { setListe(l); setChoix(c => (l.some(x => x.id === c) ? c : l[0]?.id ?? null)); } }).catch(() => { if (vivant) setListe([]); });
     return () => { vivant = false; };
   }, [classeId, rafraichir, rech]);
+  const [partage, setPartage] = useState(null);   // { id, chapitre, ids } : questions de la banque de la séance choisie, pour « Envoyer cette séance à un collègue »
+  useEffect(() => {
+    if (!choix) return undefined;
+    let vivant = true;
+    questionsDe(choix).then(qs => { if (vivant) { const r = identifiantsBanque(qs, BANQUE_DIRECT); setPartage(r ? { id: choix, ...r } : null); } }).catch(() => { if (vivant) setPartage(null); });
+    return () => { vivant = false; };
+  }, [choix]);
   const [maj, setMaj] = useState(0), [versOu, setVersOu] = useState(null);   // séance dont on choisit où la refaire
   const [fiche, setFiche] = useState(false);
   useEffect(() => {
@@ -83,6 +92,11 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser, au
             </div>);
         })}
       </div>
+      {partage && partage.id === choix && (
+        <div data-envoyer-collegue style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+          <a href={courrielPartage(classeNom, lienPartage(`${window.location.origin}${import.meta.env.BASE_URL}`, partage)).href} style={{ ...stylePetitBouton(false, '#0b4f94'), textDecoration: 'none', display: 'inline-block' }}>Envoyer cette séance à un collègue</a>
+          <span style={{ color: '#64748b', fontSize: 13 }}>Ouvre votre messagerie avec un message prêt : rien n’est envoyé par le site. Le lien ne contient que les questions de la banque, aucun élève.</span>
+        </div>)}
       <div data-nettoyage style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 14 }}>
         <span>Nettoyer :</span>
         <label>supprimer les séances non conservées de plus de{' '}
