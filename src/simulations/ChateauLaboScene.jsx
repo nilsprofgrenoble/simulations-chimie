@@ -105,9 +105,10 @@ const plusProche = (t, x) => {                       // indice du point de t le 
 export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'lire', onOrigine, ecart, onEcart, tCur = null, seuilsModele = null, heq = null, masquerMesures = false, etroit = false, pulse = false, aria }) {
   const ref = useRef(null);
   const [survol, setSurvol] = useState(null);
-  const F = etroit ? 1.7 : 1;
-  const H = etroit ? 470 : 400;
-  const gx = (etroit ? 74 : 64), gd = 18, gh = 38, gb = (etroit ? 108 : 86);
+  const F = etroit ? 1.95 : 1;
+  const H = etroit ? 500 : 400;
+  const fs = 13 * F, hB = etroit ? 16 : 12;
+  const gx = (etroit ? 84 : 64), gd = 18, gh = etroit ? 46 : 38, gb = Math.round(fs * 2.85 + hB * 2 + 14);
   const pw = W - gx - gd, ph = H - gh - gb;
   const avant = Math.max(5, 0.06 * duree);
   const xmin = -avant, xmax = duree;
@@ -132,7 +133,7 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
   }
   const dModele = modele && modele.t.length ? modele.t.filter(r => r <= xmax).map((r, i) => `${i ? 'L' : 'M'}${X(r).toFixed(1)} ${Y(f(modele.h[i])).toFixed(1)}`).join('') : '';
   // bandes « pompe » (mesure et modèle) sous le graphique
-  const yBande = gh + ph + (etroit ? 46 : 36), hB = etroit ? 16 : 12;
+  const yBande = gh + ph + fs * 2.85;
   const bandes = (t, u, decal) => {
     if (!t || !u) return null;
     const r = []; let debut = null;
@@ -160,7 +161,6 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
     if (outil === 'origine' && onOrigine) onOrigine(p.t);
     else if (outil === 'ecart' && onEcart) onEcart(!ecart || !ecart.A || ecart.B ? { A: p, B: null } : { A: ecart.A, B: p });
   };
-  const fs = 13 * F;
   const A = ecart && ecart.A, B = ecart && ecart.B;
   const pa = A ? { x: X(A.t - t0), y: Y(f(A.h)) } : null, pb = B ? { x: X(B.t - t0), y: Y(f(B.h)) } : null;
   const dt = A && B ? B.t - A.t : null, dv = A && B ? f(B.h) - f(A.h) : null;
@@ -174,8 +174,8 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
       <rect x={gx} y={gh} width={pw} height={ph} fill="#fbfdff" stroke="#cbd5e1"/>
       {gY.r.map(v => <g key={`y${v}`}><line x1={gx} x2={gx + pw} y1={Y(v)} y2={Y(v)} stroke={COUL.grille}/><text x={gx - 7} y={Y(v) + fs * 0.35} textAnchor="end" fontSize={fs} fill={COUL.txt2}>{nbf(v, gY.pas < 1 ? 1 : 0)}</text></g>)}
       {gX.r.map(v => <g key={`x${v}`}><line x1={X(v)} x2={X(v)} y1={gh} y2={gh + ph} stroke={COUL.grille}/><text x={X(v)} y={gh + ph + fs * 1.25} textAnchor="middle" fontSize={fs} fill={COUL.txt2}>{nbf(v, 0)}</text></g>)}
-      <text x={gx + pw} y={gh + ph + fs * 2.5} textAnchor="end" fontSize={fs} fontWeight="700" fill={COUL.txt}>t (s) depuis l’origine</text>
-      <text x={gx - 8} y={gh - 12} textAnchor="middle" fontSize={fs} fontWeight="700" fill={COUL.txt}>{racine ? '√h (√cm)' : 'h (cm)'}</text>
+      <text x={gx + pw} y={gh + ph + fs * 2.35} textAnchor="end" fontSize={fs} fontWeight="700" fill={COUL.txt}>t (s) depuis l’origine</text>
+      <text x={etroit ? gx + 60 : gx - 8} y={gh - 12} textAnchor="middle" fontSize={fs} fontWeight="700" fill={COUL.txt}>{racine ? '√h (√cm)' : 'h (cm)'}</text>
       {/* origine */}
       <line x1={X(0)} x2={X(0)} y1={gh} y2={gh + ph} stroke="#0f172a" strokeWidth="1.6" strokeDasharray="5 4"/>
       <text x={X(0) + 5} y={gh + ph - 6} fontSize={fs * 0.95} fontWeight="700" fill="#0f172a">origine</text>
@@ -201,7 +201,7 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
       {/* bandes de la pompe */}
       {bM && <g><text x={gx - 7} y={yBande + hB - 1} textAnchor="end" fontSize={fs * 0.85} fill={COUL.txt2}>pompe</text>
         <rect x={gx} y={yBande} width={pw} height={hB} fill="#f1f5f9"/>{bM.map(([a, b], i) => <rect key={i} x={X(a)} y={yBande} width={Math.max(1, X(b) - X(a))} height={hB} fill={COUL.pompe}/>)}</g>}
-      {bMod && <g><text x={gx - 7} y={yBande + hB * 2.3} textAnchor="end" fontSize={fs * 0.85} fill={COUL.mod}>modèle</text>
+      {bMod && <g><text x={gx - 7} y={yBande + hB + fs * 0.85 + 2} textAnchor="end" fontSize={fs * 0.85} fill={COUL.mod}>modèle</text>
         {bMod.map(([a, b], i) => <rect key={i} x={X(a)} y={yBande + hB + 4} width={Math.max(1, X(b) - X(a))} height={hB * 0.55} fill={COUL.mod} opacity=".75"/>)}</g>}
       {/* légende et valeurs lues */}
       <g fontSize={fs} fontWeight="700">
@@ -271,5 +271,20 @@ export function SvgTorCuve() {
       <polyline points={dents.map(p => p.join(',')).join(' ')} fill="none" stroke={COUL.mes} strokeWidth="3" strokeLinejoin="round"/>
       {[[40, 92], [150, 202]].map(([a, b]) => <rect key={a} x={a} y="142" width={b - a} height="9" fill={COUL.pompe}/>)}
       <text x="40" y="166" fontSize="12.5" fill={COUL.txt2}>pompe en marche</text>
+    </svg>);
+}
+export function SvgComparer() {
+  const pts = [];
+  for (let i = 0; i <= 22; i++) { const t = i / 22; pts.push([60 + 220 * t, 120 - 92 * (1 - (1 - t) ** 2) + (i % 3 - 1) * 2.2]); }
+  return (
+    <svg viewBox="0 0 300 160" role="img" aria-label="Comparer un modèle à la mesure : l’origine des temps est placée au début d’une phase ; la courbe du modèle part du point mesuré et doit recouvrir les points." style={carte}>
+      <line x1="34" y1="132" x2="286" y2="132" stroke="#334155" strokeWidth="1.5"/><line x1="34" y1="132" x2="34" y2="14" stroke="#334155" strokeWidth="1.5"/>
+      <text x="40" y="24" fontSize="13.5" fontWeight="700" fill="#0f172a">h</text><text x="280" y="152" textAnchor="end" fontSize="13" fontWeight="700" fill="#0f172a">t</text>
+      <line x1="60" y1="18" x2="60" y2="132" stroke="#0f172a" strokeWidth="1.5" strokeDasharray="5 4"/>
+      <text x="64" y="146" fontSize="12.5" fontWeight="700" fill="#0f172a">origine</text>
+      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill={COUL.mes}/>)}
+      <path d="M60 120 Q140 26 280 28" fill="none" stroke={COUL.mod} strokeWidth="3"/>
+      <text x="196" y="58" fontSize="12.5" fontWeight="700" fill={COUL.mod}>modèle</text>
+      <text x="170" y="104" fontSize="12.5" fontWeight="700" fill={COUL.mes}>mesures</text>
     </svg>);
 }

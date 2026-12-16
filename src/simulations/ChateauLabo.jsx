@@ -4,7 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./chateauLaboModele";
 import { useMesuresArduino } from "./chateauLaboMesures";
-import { SceneCuve, GrapheBanc, StyleChateau, SvgDebitPente, SvgVidange, SvgEquilibre, SvgTorCuve } from "./ChateauLaboScene";
+import { SceneCuve, GrapheBanc, StyleChateau, SvgDebitPente, SvgVidange, SvgEquilibre, SvgTorCuve, SvgComparer } from "./ChateauLaboScene";
 import { useEtroit } from "./exploAnim";
 import { reduitMouvement } from "./hookHorloge";
 
@@ -30,7 +30,7 @@ const DEMO = M.essaisDemo();
 const INIT = { source: 'demo', essai: 0, t0: 0, duree: 0, vue: 'h', outil: 'lire', ecart: null, recouvre: false, voirEcart: false,
   S: M.DEFAUT.S, Qp: M.DEFAUT.Qp, sortie: 'torricelli', k: M.DEFAUT.k, Q0: M.DEFAUT.Q0, hR: 0, robinet: false, commande: 'marche', bas: 5, haut: 24, h0: 4 };
 const TOUT = new Set(['scene', 'graphe', 'source', 'essai', 'origine', 'ecart', 'vue', 'duree', 'commande', 'robinet', 'sortie', 'Qp', 'k', 'Q0', 'seuils', 'S', 'ecartMoyen', 'lecture']);
-const DUREES = [[0, 'jusqu’à la fin'], [120, '2 min'], [300, '5 min'], [600, '10 min'], [1200, '20 min'], [1800, '30 min']];
+const DUREES = [[0, 'jusqu’à la fin'], [120, '2 min'], [300, '5 min'], [600, '10 min'], [900, '15 min'], [1200, '20 min'], [1800, '30 min']];
 const tpDeLUrl = () => { try { return new URLSearchParams(window.location.search).get('tp') || ''; } catch { return ''; } };
 
 // ---------- données à comparer : source → série de mesures de l'essai choisi ----------
@@ -316,16 +316,16 @@ export function SimulationChateauLabo() {
         consigne: !debutVidange ? 'Placez l’origine au début de la vidange.' : B.sortie !== 'torricelli' || !B.robinet || B.commande !== 'arret' ? 'Modèle : pompe arrêtée, robinet ouvert, vidange par le robinet.' : B.recouvre ? '✓ Modèle réglé à la main.' : 'Réglez k, puis cochez « Les deux courbes se recouvrent ».' },
       extra: recouvre },
     { id: 'racine', titre: 'Une droite cachée', vis: vis('scene', 'origine', 'commande', 'robinet', 'sortie', 'k', 'vue', 'duree', 'ecart'),
-      retenirTitre: 'Vidange par un robinet',
-      retenir: <><SvgVidange/><Formule>{'Q_s = k·sqrt(h)'}</Formule><ul style={ULS}>
-        <li>Plus il y a d’eau au-dessus du robinet, plus elle sort vite : la vidange <strong>ralentit</strong>.</li>
-        <li>Vidange seule : c’est √h qui décroît en droite, pas h.</li></ul></>,
       texte: <>Dans « Grandeur tracée », choisissez <strong>√h</strong> : le graphique montre maintenant la racine carrée de la hauteur, pour les mesures comme pour le modèle.</>,
       tache: { type: 'qcm', q: 'Pendant la vidange seule, comment se placent les points de √h ?', ordreFixe: true, bonne: 0,
         options: ['Sur une droite qui descend', 'Sur une courbe qui ralentit encore plus', 'Sur une droite horizontale', 'Ils sont trop dispersés pour conclure'],
         expl: 'Avec Q_s = k·√h, on montre que √h diminue proportionnellement au temps (pente frac(k|2S)). Des points alignés en √h confirment ce modèle ; une droite en h l’aurait réfuté.',
         bloque: B.vue === 'racine' ? null : 'Choisissez « √h » dans « Grandeur tracée ».', indice: 'Choisissez « √h », puis comparez les points à une règle posée sur l’écran.' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1', vis: vis('scene', 'origine', 'commande', 'robinet', 'sortie', 'k', 'Qp', 'vue', 'duree', 'source', 'essai'),
+      retenirTitre: 'Vidange par un robinet',
+      retenir: <><SvgVidange/><Formule>{'Q_s = k·sqrt(h)'}</Formule><ul style={ULS}>
+        <li>Plus il y a d’eau au-dessus du robinet, plus elle sort vite : la vidange <strong>ralentit</strong>.</li>
+        <li>Vidange seule : c’est √h qui décroît en droite, pas h.</li></ul></>,
       texte: <>Vous savez mesurer le débit d’une pompe sur un enregistrement (Q_p = S·frac(Δh|Δt), robinet fermé), et choisir entre deux modèles de vidange en les confrontant aux mesures : le débit de sortie n’est pas constant, il suit k·√h. Un modèle se <strong>choisit</strong> en le comparant aux mesures, et ses paramètres se <strong>règlent</strong> à la main. Parcours suivant : « 2. L’équilibre naturel ».</>,
       tache: null },
   ];
@@ -348,7 +348,7 @@ export function SimulationChateauLabo() {
       retenirTitre: 'L’équilibre naturel',
       retenir: <><SvgEquilibre/><Formule>{'h_éq = (frac(Q_p|k))²'}</Formule><ul style={ULS}>
         <li>Sans régulation, le niveau se stabilise quand le débit de sortie égale le débit de la pompe.</li>
-        <li>Robinet plus ouvert (k plus grand) : équilibre plus bas.</li></ul></>,
+        <li>Il ne dépend pas de la hauteur de départ, seulement de la pompe et du robinet.</li></ul></>,
       texte: <>Mesures de l’essai 2 (démonstration) : pompe toujours en marche, robinet plus ouvert. Modèle : pompe en marche, robinet ouvert, vidange par le robinet, Q_p = {nb(qpRef, 1)}{NB}mL/s et k = {nb(K2, 1)}. La ligne verte pointillée est la hauteur d’équilibre du modèle : le niveau mesuré s’en approche-t-il ? Retouchez k si besoin, puis cochez la case quand les courbes se recouvrent.</>,
       tache: { type: 'action', label: 'Rétablir : essai 2, pompe en marche, robinet ouvert', faire: prep({ essai: 1, t0: 0, duree: 0, commande: 'marche', robinet: true, sortie: 'torricelli', Qp: Math.round(qpRef * 2) / 2, k: K2 }),
         ok: !!debutEssai2 && B.commande === 'marche' && B.robinet && B.sortie === 'torricelli' && B.recouvre,
@@ -369,13 +369,13 @@ export function SimulationChateauLabo() {
   const unSeuil = B.commande === 'tor' && B.bas === B.haut;
   const ETAPES3 = [
     { id: 'torModele', titre: 'Le modèle régule à son tour', vis: vis('scene', 'origine', 'commande', 'seuils', 'robinet', 'sortie', 'Qp', 'k', 'duree', 'source', 'essai'),
-      texte: <>Essai 1 de démonstration, après l’ouverture du robinet : le programme de la carte régule en tout ou rien avec un <strong>seuil bas</strong> et un <strong>seuil haut</strong> (lignes pointillées). Donnez au modèle la commande « tout ou rien » et les mêmes seuils que le programme{Number.isFinite(sb) ? ` (${nb(sb, 1)} et ${nb(sh, 1)} cm)` : ''}, robinet ouvert, vidange par le robinet, avec vos Q_p et k du parcours 1. Placez l’origine au début d’une descente (démonstration : t ≈ 300 s).</>,
-      tache: { type: 'action', label: 'Rétablir : essai 1 à partir de 300 s', faire: prep({ essai: 0, t0: 300, duree: 0, commande: 'tor', robinet: true, sortie: 'torricelli', bas: 5, haut: 24 }),
+      texte: <>Essai 1 de démonstration, après l’ouverture du robinet : le programme de la carte régule en tout ou rien avec un <strong>seuil bas</strong> et un <strong>seuil haut</strong> (lignes pointillées). Donnez au modèle la commande « tout ou rien » et les mêmes seuils que le programme{Number.isFinite(sb) ? ` (${nb(sb, 1)} et ${nb(sh, 1)} cm)` : ''}, robinet ouvert, vidange par le robinet, avec vos Q_p et k du parcours 1 (démonstration : Q_p ≈ 31 mL/s et k ≈ 3). Placez l’origine au début d’une descente (démonstration : t ≈ 300 s).</>,
+      tache: { type: 'action', label: 'Rétablir : essai 1 à partir de 300 s', faire: prep({ essai: 0, t0: 300, duree: 0, commande: 'tor', robinet: true, sortie: 'torricelli', bas: 5, haut: 24, Qp: Math.round(qpRef * 2) / 2, k: M.DEMO_POSTE.k1 }),
         ok: B.commande === 'tor' && B.robinet && B.sortie === 'torricelli' && seuilsCopies && debutVidange,
         consigne: B.commande !== 'tor' ? 'Pompe du modèle : « tout ou rien ».' : !seuilsCopies ? 'Mettez au modèle les seuils du programme.' : !debutVidange ? 'Placez l’origine au début d’une descente.' : '✓ Comparez les cycles du modèle et de la mesure.' } },
     { id: 'torDurees', titre: 'Montée et descente', vis: vis('scene', 'origine', 'ecart', 'commande', 'seuils', 'robinet', 'sortie', 'Qp', 'k', 'duree', 'source', 'essai'),
       retenirTitre: 'Comparer un modèle à la mesure',
-      retenir: <><ul style={ULS}>
+      retenir: <><SvgComparer/><ul style={ULS}>
         <li>On place l’origine au début d’une phase, le modèle part de la hauteur mesurée.</li>
         <li>On règle les paramètres à la main ; un écart qui reste révèle une <strong>hypothèse</strong> à revoir (section, robinet, pompe).</li></ul></>,
       texte: <>Avec « Mesurer un écart », comparez la durée d’une montée (pompe en marche) et celle d’une descente, entre les deux seuils.</>,
@@ -397,7 +397,7 @@ export function SimulationChateauLabo() {
         expl: 'Au-dessus du seuil on coupe, en dessous on remet en marche : la moindre vague ou fluctuation de la mesure fait basculer le relais à presque chaque mesure (toutes les 0,5 s). Le relais s’use très vite. Deux seuils écartés évitent cela.',
         bloque: unSeuil ? null : 'Donnez au modèle un seul seuil (seuil bas = seuil haut), ou « Rétablir » ci-dessous.',
         indice: 'Regardez la bande orange « pompe » : combien de fois change-t-elle en une minute ?' },
-      bouton: { label: 'Rétablir : essai 3, un seuil à 15 cm', faire: prep({ essai: 2, t0: 150, duree: 120, commande: 'tor', robinet: true, sortie: 'torricelli', bas: 15, haut: 15 }) } },
+      bouton: { label: 'Rétablir : essai 3, un seuil à 15 cm', faire: prep({ essai: 2, t0: 150, duree: 120, commande: 'tor', robinet: true, sortie: 'torricelli', bas: 15, haut: 15, Qp: Math.round(qpRef * 2) / 2, k: M.DEMO_POSTE.k1 }) } },
     { id: 'bilan3', titre: 'Le bilan du parcours 3', vis: TOUT,
       retenirTitre: 'Tout ou rien sur un château d’eau',
       retenir: <><SvgTorCuve/><ul style={ULS}>
@@ -437,7 +437,7 @@ export function SimulationChateauLabo() {
     <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : retrouver les réglages d’un poste</div>
     <div style={{ fontSize: 14.5, lineHeight: 1.55, color: KIT.txt, marginBottom: 8 }}>Sur ce poste, de section S = <strong>{defi.S}{NB}cm²</strong>, la pompe a rempli la cuve robinet fermé jusqu’à {defi.haut}{NB}cm, puis elle s’est arrêtée et on a ouvert le robinet à t = {defi.tOuvre}{NB}s. Réglez le modèle sur ces mesures, puis donnez le débit de la pompe <strong>Q_p</strong> (en mL/s) et le réglage du robinet <strong>k</strong> (en mL·s⁻¹·cm⁻¹ᐟ²), à 10 % près.</div>
     <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-      {[['qp', 'Q_p =', 'mL/s'], ['k', 'k =', 'mL·s⁻¹·cm⁻¹ᐟ²']].map(([c, l, u]) => <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 15 }}>{indicesProfond(l)}
+      {[['qp', 'Q_p =', 'mL/s'], ['k', 'k =', 'mL·s⁻¹·cm⁻¹ᐟ²']].map(([c, l, u]) => <label key={c} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 15 }}><span>{avecIndices(l)}</span>
         <input value={defi.rep[c]} onChange={e => setDefi(d => ({ ...d, rep: { ...d.rep, [c]: e.target.value }, verifie: false, corr: false }))} aria-label={c === 'qp' ? 'Débit de la pompe' : 'Réglage du robinet k'} inputMode="decimal"
           style={{ width: 100, fontSize: 15, padding: '6px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 8 }}/>{u}</label>)}
     </div>
@@ -445,10 +445,9 @@ export function SimulationChateauLabo() {
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifierDefi} style={styleBouton(true, '#15803d')}>Vérifier</button>
       <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
-      {defi.verifie && !defi.ok && <button onClick={() => setDefi(d => ({ ...d, corr: !d.corr }))} style={styleBouton(false, '#b45309')}>{defi.corr ? 'Masquer la correction' : 'Voir la correction'}</button>}
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{indicesProfond(defi.ok ? defi.msg : `✗ ${defi.msg}`)}</div>}
-    <VoirCorrection visible={defi.verifie && !defi.ok && defi.corr}>
+    <VoirCorrection visible={defi.verifie && !defi.ok}>
       <div style={{ fontSize: 14, lineHeight: 1.6 }}>{indicesProfond(<>Remplissage : pente frac(Q_p|S) = {nb(defi.Qp / defi.S, 4)}{NB}cm/s, donc Q_p = {defi.S} × {nb(defi.Qp / defi.S, 4)} = <strong>{nb(defi.Qp, 1)}{NB}mL/s</strong>. Vidange de {defi.haut} à 4 cm en {nb(M.dureeVidange(defi.haut, 4, { S: defi.S, k: defi.k, hR: 0 }), 0)}{NB}s : t = frac(2S(√h_1 − √h_2)|k), donc <strong>k = {nb(defi.k, 2)}</strong>. Hypothèses : section constante, débit de pompe constant, robinet au niveau du zéro du capteur.</>)}</div>
     </VoirCorrection>
   </div>);
