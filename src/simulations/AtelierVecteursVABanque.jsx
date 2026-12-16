@@ -46,8 +46,8 @@ export const VAC_ANA = [
     enonce: 'Une balle est lancée en l’air ; on la photographie à intervalles de temps égaux (axe Ox horizontal, axe Oy vertical vers le haut). Le point M3 est le point le plus haut atteint.',
     figure: <FigMv id="parabole" aria="Chronophotographie d’une balle lancée : les points, numérotés de 0 à 6, montent puis redescendent en avançant vers la droite ; le point 3 est le plus haut ; axes Ox horizontal et Oy vertical gradués en mètres"/>,
     q: 'Que peut-on dire des vecteurs vitesse et accélération en M3 ?', options: [
-      V('vec(v) horizontal ; vec(a) vertical vers le bas', 'Horizontalement, les points sont équidistants : v_x est constant (non nul) et a_x = 0. Verticalement, v_y passe de positif à négatif : a_y est négatif. En M3, v_y = 0 mais vec(v) n’est pas nul et vec(a) est dirigé vers le bas.'),
-      F('vec(v) est nul car la balle s’arrête en haut', 'Seule la coordonnée v_y est nulle en M3 : la balle continue d’avancer horizontalement, donc v_x ≠ 0 et vec(v) n’est pas nul.'),
+      V('vec(v) horizontal ; vec(a) vertical vers le bas', 'Horizontalement, les points sont équidistants : v_x est constant (non nul) et a_x = 0. Verticalement, v_y passe de positif à négatif : a_y est négatif. En M3, le point le plus haut, v_y est presque nulle (elle change de signe) mais v_x ne l’est pas : vec(v) est quasi horizontal, non nul, et vec(a) est dirigé vers le bas.'),
+      F('vec(v) est nul car la balle s’arrête en haut', 'Au point le plus haut, seule la coordonnée v_y est (presque) nulle : la balle continue d’avancer horizontalement, donc v_x ≠ 0 et vec(v) n’est pas nul.'),
       F('vec(a) est nul car la balle ne monte ni ne descend', 'Un instant sans montée ni descente ne signifie pas que v_y est constante : elle change de signe, donc a_y ≠ 0 et vec(a) n’est pas nul.'),
       F('vec(v) et vec(a) sont tous deux horizontaux', 'vec(v) l’est, mais pas vec(a) : la coordonnée v_x est constante (a_x = 0) alors que v_y varie (a_y ≠ 0).'),
     ] },

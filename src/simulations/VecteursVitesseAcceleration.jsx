@@ -110,10 +110,10 @@ export function SimulationVecteursVA() {
         pieges: [[2.0, 'Il manque un facteur 2 : v_x(3), v_x(5) et a_x(4) se calculent chacun en divisant par 2τ = 2,0 s.'], [-1.0, 'Vérifiez le signe : v_x(5) est plus grande que v_x(3), donc la variation est positive.'], [4.0, 'Il faut diviser par 2τ, pas multiplier par 2τ.']],
         expl: 'a_x(4) ≈ frac(7,0 − 5,0|2 × 1,0) = 1,0 m/s².', indice: 'Calculez d’abord v_x(3) avec x_2 et x_4, puis v_x(5) avec x_4 et x_6 (même formule qu’avant). Ensuite faites v_x(5) − v_x(3), divisé par 2τ.' } },
     { id: 'sens', titre: 'Direction et sens du vecteur accélération', focus: ['scene'],
-      texte: <>Revenons à la voiture qui démarre : ses vecteurs vitesse s’allongent de point en point. Le vecteur accélération (flèche en tirets orange) sera tracé au-dessus de chaque vecteur vitesse quand vous aurez répondu.</>,
+      texte: <>Revenons à la voiture qui démarre : ses vecteurs vitesse s’allongent de point en point. Le vecteur accélération (flèche en tirets orange) sera tracé sous la rangée des vecteurs vitesse, plus près de la route, quand vous aurez répondu. Pour trouver son sens, on s’intéresse à la <strong>variation du vecteur vitesse</strong> entre M_3 et M_5, notée vec(Δv) = vec(v)_5 − vec(v)_3 : le vecteur accélération a la direction et le sens de vec(Δv).</>,
       tache: { type: 'qcm', q: 'Quelle est la direction et le sens du vecteur accélération vec(a) au point M_4 ?', ...Q.sens,
         expl: 'La variation vec(Δv) = vec(v)_5 − vec(v)_3 est dirigée comme vec(v) (la vitesse augmente, sans changer de direction) : vec(a) a la même direction et le même sens que vec(v). C’est cohérent avec a_x = +1,0 m/s² et v_x > 0.',
-        indice: 'Construisez la variation vec(Δv) : la vitesse après est plus longue que la vitesse avant, sur la même droite. Dans quel sens va vec(Δv) ?' } },
+        indice: 'Imaginez la variation vec(Δv) = vec(v)_5 − vec(v)_3 : la vitesse après est plus longue que la vitesse avant, sur la même droite. Dans quel sens va vec(Δv) ?' } },
     { id: 'freine', titre: 'Une voiture qui freine', focus: ['scene'],
       retenirTitre: 'À RETENIR : LE VECTEUR ACCÉLÉRATION',
       retenir: <>
@@ -190,9 +190,23 @@ export function SimulationVecteursVA() {
   function choisirDefi(t) { setTypeDefi(t); nouveauDefi(t); }
   const procheTol = (x, v, t) => isFinite(x) && Math.abs(x - v) <= t * Math.abs(v);
   const TOL = 0.06;
+  // retour diagnostique : on dit laquelle des réponses est à revoir et, pour une valeur, le piège probable
+  const diagA = (x, v, nom) => {
+    if (!isFinite(x)) return `${nom} : écrivez un nombre (par exemple 1,5).`;
+    if (procheTol(x, v, TOL)) return null;
+    if (v !== 0 && procheTol(x, 2 * v, 0.03)) return `${nom} : le double de la valeur attendue. Vérifiez que vous divisez bien par 2τ (et pas par τ) pour chaque vitesse, et par 2τ encore pour l’accélération.`;
+    if (v !== 0 && procheTol(x, v / 2, 0.03)) return `${nom} : la moitié de la valeur attendue. Il ne faut pas diviser deux fois de trop : revoyez le facteur 2τ.`;
+    if (v !== 0 && procheTol(x, -v, 0.03)) return `${nom} : le bon nombre mais le signe est à revoir (vitesse après − vitesse avant).`;
+    return `${nom} : ${x > v ? 'trop grande' : 'trop petite'} (écart d’environ ${Math.round(Math.abs(x - v) / Math.abs(v) * 100)} %). Refaites le calcul avec vos propres valeurs.`;
+  };
   const verifier = () => {
-    if (defi.type === 'chrono') { const ok = procheTol(lireNombre(defi.reps.a), defi.ak, TOL) && defi.reps.sens === defi.sens; setDefi(d => ({ ...d, verifie: true, ok, essais: (d.essais || 0) + 1 })); noterC(ok); }
-    else { const ok = procheTol(lireNombre(defi.reps.a), defi.a, TOL) && procheTol(lireNombre(defi.reps.t), defi.t0, TOL); setDefi(d => ({ ...d, verifie: true, ok, essais: (d.essais || 0) + 1 })); noterD(ok); }
+    if (defi.type === 'chrono') {
+      const x = lireNombre(defi.reps.a), lignes = [diagA(x, defi.ak, 'a_x'), !defi.reps.sens ? 'Choisissez si le mobile accélère ou ralentit.' : defi.reps.sens === defi.sens ? null : 'Accélère ou ralentit : à revoir (comparez le signe de v_x et celui de a_x).'].filter(Boolean);
+      const ok = lignes.length === 0; setDefi(d => ({ ...d, verifie: true, ok, lignes, corr: d.corr && !ok, essais: (d.essais || 0) + 1 })); noterC(ok);
+    } else {
+      const lignes = [diagA(lireNombre(defi.reps.a), defi.a, 'a_x'), diagA(lireNombre(defi.reps.t), defi.t0, 't_0')].filter(Boolean);
+      const ok = lignes.length === 0; setDefi(d => ({ ...d, verifie: true, ok, lignes, corr: d.corr && !ok, essais: (d.essais || 0) + 1 })); noterD(ok);
+    }
   };
   const lbl = { fontSize: 14, color: KIT.txt, lineHeight: 1.5 };
   const champ = (cle, nom, unite, id) => (
@@ -202,9 +216,10 @@ export function SimulationVecteursVA() {
         style={{ width: 90, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defi.verifie ? (defi.ok ? '#15803d' : '#dc2626') : KIT.bord}`, fontSize: 14 }}/>{unite && <span>{unite}</span>}
     </div>);
   const tableauDefi = dd && dd.type === 'chrono' && (
-    <table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%', fontFamily: 'monospace', marginBottom: 8 }}><tbody>
-      <tr><td style={{ padding: '2px 4px', color: KIT.txt2 }}>i</td>{dd.pts.map(p => <td key={p.i} style={{ padding: '2px 3px', textAlign: 'right' }}>{p.i}</td>)}</tr>
-      <tr><td style={{ padding: '2px 4px', color: KIT.txt2 }}>x{NB}(m)</td>{dd.pts.map(p => <td key={p.i} style={{ padding: '2px 3px', textAlign: 'right', fontWeight: 700 }}>{nbf(p.x, Math.abs(p.x * 10 - Math.round(p.x * 10)) < 1e-9 ? 1 : 2)}</td>)}</tr></tbody></table>);
+    <div>{[dd.pts.slice(0, 4), dd.pts.slice(4)].filter(g => g.length).map((g, n) => (
+      <table key={n} style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%', maxWidth: 360, fontFamily: 'monospace', marginBottom: 6 }}><tbody>
+        <tr><td style={{ padding: '2px 4px', color: KIT.txt2, width: 62 }}>i</td>{g.map(p => <td key={p.i} style={{ padding: '2px 3px', textAlign: 'right' }}>{p.i}</td>)}</tr>
+        <tr><td style={{ padding: '2px 4px', color: KIT.txt2 }}>x{NB}(m)</td>{g.map(p => <td key={p.i} style={{ padding: '2px 3px', textAlign: 'right', fontWeight: 700 }}>{nbf(p.x, Math.abs(p.x * 10 - Math.round(p.x * 10)) < 1e-9 ? 1 : 2)}</td>)}</tr></tbody></table>))}</div>);
   const solutionDefi = !defi ? '' : defi.type === 'chrono'
     ? `v_x(${defi.k - 1}) = frac(${nbf(defi.pts[defi.k].x, 2)} − ${nbf(defi.pts[defi.k - 2].x, 2)}|2 × ${nbf(defi.tau, 1)}) = ${nbf(M.vitesseApprochee(defi.pts, defi.k - 1, defi.tau).x, 2)} m/s ; v_x(${defi.k + 1}) = frac(${nbf(defi.pts[defi.k + 2].x, 2)} − ${nbf(defi.pts[defi.k].x, 2)}|2 × ${nbf(defi.tau, 1)}) = ${nbf(M.vitesseApprochee(defi.pts, defi.k + 1, defi.tau).x, 2)} m/s ; a_x(${defi.k}) = frac(v_x(${defi.k + 1}) − v_x(${defi.k - 1})|2 × ${nbf(defi.tau, 1)}) = ${nbf(defi.ak, 1)} m/s² ; v_x(${defi.k}) = ${nbf(defi.vk, 1)} m/s : ${defi.sens === 'acc' ? 'v_x et a_x ont le même signe, le mobile accélère' : defi.sens === 'ral' ? 'v_x et a_x sont de signes contraires, le mobile ralentit' : 'a_x est nul, le mobile ne fait ni l’un ni l’autre'} (marge acceptée : 6 % de la valeur).`
     : `v_x(t) = ${nbf(2 * defi.A, 1)} t ${defi.B < 0 ? '−' : '+'} ${nbf(Math.abs(defi.B), 2)} ; a_x = ${nbf(defi.a, 1)} m/s² ; v_x = 0 pour t_0 = frac(${nbf(-defi.B, 2)}|${nbf(2 * defi.A, 1)}) = ${nbf(defi.t0, 2)} s (marge acceptée : 6 % de la valeur).`;
@@ -238,9 +253,9 @@ export function SimulationVecteursVA() {
         <button onClick={() => nouveauDefi(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
       </div>
       {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.7, color: defi.ok ? '#15803d' : '#dc2626' }}>
-        {avecIndices(defi.ok || (defi.essais || 0) >= 2
-          ? (defi.ok ? '✓ Correct. ' : '✗ Pas tout à fait. ') + solutionDefi
-          : '✗ Pas tout à fait. Reprenez le calcul (l’indice peut vous aider) : la solution détaillée s’affichera après un deuxième essai.')}
+        {defi.ok ? avecIndices('✓ Correct. ' + solutionDefi) : <>{(defi.lignes || []).map((l, k) => <div key={k}>✗ {avecIndices(l)}</div>)}
+          {!defi.corr && <button onClick={() => setDefi(d => ({ ...d, corr: true }))} style={{ ...styleBouton(false), marginTop: 6 }}>Voir la correction</button>}
+          {defi.corr && <div style={{ fontWeight: 600, color: KIT.txt, marginTop: 6, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px' }}>{avecIndices(solutionDefi)}</div>}</>}
       </div>}
     </div>);
   // ---------- défi : scène des positions seules (aucun vecteur : l'accélération est à trouver) ----------
@@ -389,7 +404,7 @@ export function SimulationVecteursVA() {
         <div>{retenirExplore}</div>
         <div>{panneauHypo}</div>
       </div>}
-      {enGuide && idx >= IDS.indexOf('bilan') && <div style={{ marginBottom: 12 }}>{panneauHypo}</div>}
+      {enGuide && idx >= IDS.indexOf('vitesse') && <div style={{ marginBottom: 12 }}>{panneauHypo}</div>}
     </div>
   );
 }

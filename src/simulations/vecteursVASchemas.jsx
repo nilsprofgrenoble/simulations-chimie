@@ -291,7 +291,7 @@ export function SvgCaracteriserCarte() {
         <g><L x={216} y={62} segs={[{ t: 'a', c: C.orange }, 'sur la droite']}/><Tx x="216" y="88" w="700" c={C.gris}>ici sens opposé</Tx></g>)}
       {ligne(126, 'rectiligne uniforme', [30, 70, 110, 150, 190], [110, 160], null,
         <g><L x={216} y={180} segs={[{ t: 'a', c: C.orange }, '=', { t: '0', c: C.orange }]}/><L x={216} y={206} segs={[{ t: 'v' }, 'constant']}/></g>)}
-      {ligne(244, 'rectiligne uniformément accéléré', [30, 44, 72, 116, 176], [116, 166], [116, 156],
+      {ligne(244, 'rectiligne uniformément accéléré', [30, 46, 78, 126, 190], [126, 176], [126, 166],
         <g><L x={216} y={298} segs={[{ t: 'a', c: C.orange }, 'constant,']}/><Tx x="216" y="324" w="700">non nul</Tx></g>)}
     </Svg>);
 }
