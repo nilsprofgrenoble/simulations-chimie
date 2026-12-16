@@ -102,10 +102,13 @@ function Outils({ onStart, energyUrl }) {
 }
 
 
-// Image animée chargée seulement quand on arrive dessus (et image fixe si l'appareil réduit les animations)
+// Image fixe légère affichée tout de suite (plus de cadre gris) ; l'animation prend sa place quand elle est chargée et que la carte est visible.
+// Sur un appareil qui réduit les animations, l'image fixe reste.
 function ImageParesseuse({ gif, fixe, alt }) {
   const ref = useRef(null);
   const [vue, setVue] = useState(() => typeof IntersectionObserver === 'undefined');   // sans observateur : on charge tout de suite
+  const [animPrete, setAnimPrete] = useState(false);
+  const calme = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return undefined;
@@ -113,8 +116,15 @@ function ImageParesseuse({ gif, fixe, alt }) {
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const calme = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return <div className="ab-cap" ref={ref}>{vue && <img src={calme ? fixe : gif} alt={alt} width="720" height="326" style={{ display: 'block' }} />}</div>;
+  useEffect(() => {
+    if (!vue || calme) return undefined;
+    let annule = false;
+    const im = new Image();
+    im.onload = () => { if (!annule) setAnimPrete(true); };
+    im.src = gif;
+    return () => { annule = true; };
+  }, [vue, calme, gif]);
+  return <div className="ab-cap" ref={ref}><img src={animPrete && !calme ? gif : fixe} alt={alt} width="720" height="326" style={{ display: 'block' }} /></div>;
 }
 
 // Trois cartes animées : ce qu'on fait avec la Paillasse. Sur téléphone, une carte à la fois (la suivante dépasse) ; points de navigation.
