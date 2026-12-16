@@ -1,11 +1,12 @@
 // ═════════════════════════════════════════════════════════════════
 //  ÉDITEUR MATHÉMATIQUE de la calculatrice (saisie « 2D » façon NumWorks : fractions, exposants, racines).
 //  L'expression est une liste PLATE de jetons ; le curseur est un indice entre deux jetons. Un caractère = un jeton d'un caractère.
-//  Structures : FO … FS … FC (fraction : numérateur FS dénominateur), PO … PC (exposant), RO … RC (racine carrée).
+//  Structures : FO … FS … FC (fraction : numérateur FS dénominateur), PO … PC (exposant), RO … RC (racine carrée),
+//  IO … IC (indice : seulement dans l'éditeur d'équations du traitement de texte, texteEquation.js ; la calculatrice n'en crée jamais).
 //  Fonctions pures : chaque opération renvoie un nouvel état { t, c }. Tout est testé dans editeurMaths.test.mjs.
 // ═════════════════════════════════════════════════════════════════
-export const OUVRANTS = { FO: 'FC', PO: 'PC', RO: 'RC' };
-const FERMANTS = ['FC', 'PC', 'RC'], OUVERTS = ['FO', 'PO', 'RO'];
+export const OUVRANTS = { FO: 'FC', PO: 'PC', RO: 'RC', IO: 'IC' };
+export const FERMANTS = ['FC', 'PC', 'RC', 'IC'], OUVERTS = ['FO', 'PO', 'RO', 'IO'];
 const estStructure = x => x.length === 2;
 export const vide = () => ({ t: [], c: 0 });
 const normaliser = ch => (ch === '*' ? '×' : ch === '-' ? '−' : ch);
@@ -48,7 +49,7 @@ function debutTerme(t, c) {
     return k;
   };
   let j = c;
-  if (j > 0 && t[j - 1] === 'PC') { const o = ouvrantDe(t, j - 1); if (o >= 0) j = o; }
+  while (j > 0 && (t[j - 1] === 'PC' || t[j - 1] === 'IC')) { const o = ouvrantDe(t, j - 1); if (o < 0) break; j = o; }   // x₂³ : l'exposant et l'indice suivent leur base
   return base(j);
 }
 
@@ -63,6 +64,11 @@ export function puissance(s, contenu = [], sortir = false) {
   return sortir ? { ...r, c: r.c + 1 } : r;
 }
 export function racine(s) { return insererTexte(s, ['RO', 'RC'], 1); }
+// indice (éditeur d'équations) : même fonctionnement que l'exposant
+export function indice(s, contenu = [], sortir = false) {
+  const r = insererTexte(s, ['IO', ...contenu, 'IC'], 1 + contenu.length);
+  return sortir ? { ...r, c: r.c + 1 } : r;
+}
 
 // ── Puissances de 10 et sortie automatique de l'exposant ──
 const MOT_FONCTION = /(sin|cos|tan|asin|acos|atan|arcsin|arccos|arctan|ln|log|lg|exp|sqrt|racine)$/;

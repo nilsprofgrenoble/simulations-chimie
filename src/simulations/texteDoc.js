@@ -2,7 +2,8 @@
 //  TRAITEMENT DE TEXTE : modèle du document et nettoyage (page 325).
 //  Un document est une suite de BLOCS (paragraphes) : { ordre: [id…], b: { id: { t, al?, h } } }
 //    t  = 'p' (texte), 'h1' 'h2' 'h3' (titres), 'ul' (puce), 'ol' (liste numérotée) ;  al = 'c' centré, 'd' droite, 'j' justifié (absent = gauche) ;
-//    h  = contenu du paragraphe en HTML très restreint : <b> <i> <u> <sub> <sup> <br> et <span style="color:#rrggbb;background-color:#rrggbb;font-size:Npt"> (tailles de TAILLES_TEXTE).
+//    h  = contenu du paragraphe en HTML très restreint : <b> <i> <u> <sub> <sup> <br> et <span style="color:#rrggbb;background-color:#rrggbb;font-size:Npt"> (tailles de TAILLES_TEXTE),
+//         et les équations <span class="tx-eq" data-eq="CODE"></span> (vides : leur dessin est refait à partir du code contrôlé, texteEquation.js).
 //  Pourquoi par blocs : deux élèves qui modifient des paragraphes différents voient leurs modifications fusionnées (grapheurFusion.js, champ par champ).
 //  Sécurité : le document d'un camarade ou d'un élève est affiché chez un autre élève ou chez le professeur ; tout contenu est donc RECONSTRUIT
 //  à partir d'une liste blanche de balises (jamais injecté tel quel) avant d'être mis à l'écran.
@@ -10,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 import { dessinSur, dessinVersSvg } from './texteDessin.js';
 import { fusionsSures, carteFusions } from './texteTableau.js';
+import { decoderEq, encoderEq, eqVersHtml, eqVersTexte, remplacerEqHtml, eqEnTexte, CSS_EQ } from './texteEquation.js';
 export const TYPES = ['p', 'h1', 'h2', 'h3', 'ul', 'ol'];
 export const ALIGNEMENTS = ['c', 'd', 'j'];
 export const BLOCS_MAX = 800;
@@ -213,6 +215,11 @@ function copierEnLigne(src, dst, doc) {
     const tag = n.tagName;
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEMPLATE' || tag === 'NOSCRIPT' || tag === 'IFRAME' || tag === 'OBJECT') return;   // contenu jamais gardé
     if (tag === 'BR') { dst.appendChild(doc.createElement('br')); return; }
+    if (tag === 'SPAN' && n.hasAttribute('data-eq')) {   // équation : seul son code (contrôlé) est gardé, jamais son contenu
+      const t = decoderEq(n.getAttribute('data-eq'));
+      if (t) { const e = doc.createElement('span'); e.className = 'tx-eq'; e.setAttribute('data-eq', encoderEq(t)); dst.appendChild(e); }
+      return;
+    }
     if (TAGS_FORMAT.has(tag)) {
       const { fg, bg, pt, sub, sup, gras, ital, sou } = formatsDe(n);
       let tete = null, queue = null;
@@ -239,6 +246,23 @@ export function nettoyerHtml(h) {
 function suiteSansBrFinal(div) {
   while (div.lastChild && div.lastChild.nodeName === 'BR') div.removeChild(div.lastChild);
   return div.innerHTML;
+}
+
+// Dessine les équations d'un morceau de page (rangées vides dans le document) : contenu non modifiable au clavier, refait à partir du code contrôlé.
+// Un clic sur l'équation la rouvre dans l'éditeur d'équations (Texte.jsx).
+export function remplirEquations(racine) {
+  racine.querySelectorAll('span[data-eq]').forEach(x => {
+    if (x.parentElement && x.parentElement.closest('span[data-eq]')) return;
+    const code = x.getAttribute('data-eq'), t = decoderEq(code);
+    if (!t) { x.remove(); return; }
+    if (x.getAttribute('contenteditable') !== 'false') x.setAttribute('contenteditable', 'false');
+    // dessin déjà fait et intact ? (« Effacer la mise en forme » ou le gras du navigateur peuvent l'abîmer : il est alors refait)
+    if (x.getAttribute('data-rendu') === code && x.firstChild && x.innerHTML === x.eqRendu) return;
+    x.className = 'tx-eq'; x.setAttribute('data-rendu', code); x.removeAttribute('style');
+    x.setAttribute('role', 'img'); x.setAttribute('aria-label', 'Équation : ' + eqVersTexte(t)); x.title = 'Cliquer pour modifier l’équation';
+    x.innerHTML = eqVersHtml(t);   // construit à partir des jetons contrôlés, tous les caractères échappés
+    x.eqRendu = x.innerHTML;
+  });
 }
 
 // ── DOM → document ───────────────────────────────────────────────────────────
@@ -314,6 +338,7 @@ export function rendreDans(racine, etat, verrou = false) {
     if (bl.v) { el.setAttribute('data-v', '1'); if (verrou) el.setAttribute('contenteditable', 'false'); }
     const t = doc.createElement('template'); t.innerHTML = nettoyerHtml(bl.h);
     el.appendChild(t.content);
+    remplirEquations(el);
     if (!el.firstChild) el.appendChild(doc.createElement('br'));
     frag.appendChild(el);
   });
@@ -362,7 +387,7 @@ export function poserSelection(racine, pos) {
 
 // ── Sans DOM : statistiques et exports ───────────────────────────────────────
 const entites = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&nbsp;': ' ', '&quot;': '"', '&#39;': "'" };
-export const enTexteBrut = h => String(h || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|nbsp|quot|#39);/g, m => entites[m]);
+export const enTexteBrut = h => eqEnTexte(h).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|nbsp|quot|#39);/g, m => entites[m]);
 export function texteBrut(e) {
   if (!docValide(e)) return '';
   let n = 0;
@@ -383,7 +408,8 @@ const STYLE_IMPR = 'body{font-family:Calibri,Arial,sans-serif;font-size:12pt;lin
 // Nombre de blocs côte à côte pour un long tableau imprimé (jusqu'à 18 lignes : un seul bloc)
 export const blocsTableau = n => (n <= 18 ? 1 : n <= 36 ? 2 : n <= 80 ? 3 : 4);
 // ids : chaque bloc porte son identifiant (data-id) : sert à repérer où tombent les fins de page (texteMiseEnPage.js)
-export function versHtml(e, titre = 'Document', { decouper = false, ids = false } = {}) {
+// word : export Word (.doc) : les équations y sont écrites en ligne, (a+b)/c, avec exposants et indices (Word n'affiche pas les fractions empilées du site)
+export function versHtml(e, titre = 'Document', { decouper = false, ids = false, word = false } = {}) {
   if (!docValide(e)) return '';
   const di = id => (ids ? ` data-id="${String(id).replace(/[^\w-]/g, '')}"` : '');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -426,14 +452,14 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false 
       if (ids || f.fl) corps += '</div>';
       return;
     }
-    const bl = e.b[id] || { t: 'p', h: '' }, st = bl.al ? ` style="text-align:${al[bl.al]}"` : '', h = bl.h || '<br>';
+    const bl = e.b[id] || { t: 'p', h: '' }, st = bl.al ? ` style="text-align:${al[bl.al]}"` : '', h = remplacerEqHtml(bl.h, word) || '<br>';
     if (bl.t === 'ul' || bl.t === 'ol') { if (liste !== bl.t) { fermerListe(); corps += `<${bl.t}>`; liste = bl.t; } corps += `<li${st}${di(id)}>${h}</li>`; return; }
     fermerListe();
     const tag = /^h[123]$/.test(bl.t) ? bl.t : 'p';
     corps += `<${tag}${st}${di(id)}>${h}</${tag}>`;
   });
   fermerListe();
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{height:1.5em;min-width:2.5em;border:1px solid #444;padding:3px 9px;text-align:right;overflow-wrap:anywhere}table.fig th{background:#eee}table.fig-h td,table.fig-h th,table.fig-n td,table.fig-n th{border:0;background:none}table.fig-h{border-top:1.5px solid #111;border-bottom:1.5px solid #111}table.fig-h tr+tr td{border-top:1px solid #bbb}table.fig-h th,table.fig-n th{border-bottom:1px solid #111}</style></head><body>${corps}</body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(titre)}</title><style>${STYLE_IMPR}${CSS_EQ}table.fig{border-collapse:collapse;margin:8px auto}table.fig td,table.fig th{height:1.5em;min-width:2.5em;border:1px solid #444;padding:3px 9px;text-align:right;overflow-wrap:anywhere}table.fig th{background:#eee}table.fig-h td,table.fig-h th,table.fig-n td,table.fig-n th{border:0;background:none}table.fig-h{border-top:1.5px solid #111;border-bottom:1.5px solid #111}table.fig-h tr+tr td{border-top:1px solid #bbb}table.fig-h th,table.fig-n th{border-bottom:1px solid #111}</style></head><body>${corps}</body></html>`;
 }
 
 // ── Parties imposées d'un modèle de compte rendu (v: 1) ─────────────────────
