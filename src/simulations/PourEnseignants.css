@@ -58,4 +58,12 @@
 .pe-parcours .ap-carte p { margin-bottom: 8px; }
 @media (max-width: 760px) { .pe-parcours { grid-template-columns: minmax(0, 1fr); } }
 
-#sans-compte, #avec-classe { scroll-margin-top: 84px; }   /* sous l’en-tête du site quand on arrive par un lien d’ancre */
+/* Toute l'équipe sur la même classe : schéma à gauche, texte à droite */
+.pe-equipe { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 26px; align-items: center; background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 26px; }
+.pe-equipe-schema { width: 100%; max-width: 320px; height: auto; margin: 0 auto; display: block; }
+.pe-equipe h2 { font: 800 clamp(22px, 3vw, 28px)/1.15 'Outfit', sans-serif; letter-spacing: -.02em; margin: 12px 0 10px; color: #0c1a2e; }
+.pe-equipe p { margin: 0 0 10px; color: #3d4d63; font-size: 16px; line-height: 1.6; }
+.pe-equipe .ap-bouton { margin-top: 10px; }
+@media (max-width: 900px) { .pe-equipe { grid-template-columns: minmax(0, 1fr); padding: 18px; border-radius: 22px; } .pe-equipe-schema { max-width: 240px; } }
+
+#sans-compte, #avec-classe, #equipe { scroll-margin-top: 84px; }   /* sous l’en-tête du site quand on arrive par un lien d’ancre */

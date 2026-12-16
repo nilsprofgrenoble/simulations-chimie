@@ -59,7 +59,7 @@ export function SimulationPourEnseignants({ naviguer }) {
           <section className="pe-voie pe-voie-compte" aria-labelledby="pe-voie-2">
             <span className="pe-voie-etiq">Avec un compte · gratuit</span>
             <h2 id="pe-voie-2">Classes, devoirs, TP et suivi</h2>
-            <p>Vous créez vos classes, vous donnez du travail et vous voyez qui l’a fait.</p>
+            <p>Vous créez vos classes, vous donnez du travail et vous voyez qui l’a fait. Seul ou avec toute l’équipe de la classe.</p>
             <div className="pe-actions">
               <a className="ap-bouton" href="#avec-classe" data-voir-classe>Voir ce qu’on fait avec une classe</a>
               <a className="ap-bouton pe-sec" {...lienCompte}>Créer mon compte enseignant</a>
@@ -147,6 +147,34 @@ export function SimulationPourEnseignants({ naviguer }) {
           <a className="ap-bouton pe-sec" href={`${base}trajectoire.html`}>Découvrir Trajectoire</a>
         </li>
       </ol>
+
+      {/* 4 · Partage entre collègues : le meilleur moteur d'adoption (de collègue à collègue, dans le même lycée) */}
+      <section className="pe-equipe" id="equipe" aria-labelledby="pe-equipe-titre" data-pe-equipe>
+        <svg className="pe-equipe-schema" viewBox="0 0 300 220" role="img" aria-label="Une seule classe au centre, quatre professeurs autour, les mêmes élèves pour tous.">
+          <g stroke="#9fb7d3" strokeWidth="2" strokeDasharray="5 5">
+            <line x1="150" y1="110" x2="58" y2="40"/><line x1="150" y1="110" x2="242" y2="40"/><line x1="150" y1="110" x2="58" y2="180"/><line x1="150" y1="110" x2="242" y2="180"/>
+          </g>
+          <rect x="95" y="78" width="110" height="64" rx="16" fill="#0b4f94"/>
+          <text x="150" y="104" textAnchor="middle" fill="#fff" style={{ font: "800 17px 'Outfit', sans-serif" }}>TSTL 1</text>
+          <text x="150" y="126" textAnchor="middle" fill="#dbe8f7" style={{ font: '600 12.5px Inter, sans-serif' }}>mêmes élèves</text>
+          {[[58, 40, 'Ondes'], [242, 40, 'SP'], [58, 180, 'CDD'], [242, 180, 'PCM']].map(([x, y, t]) => (
+            <g key={t}>
+              <circle cx={x} cy={y} r="27" fill="#fff4dd" stroke="#f5a31a" strokeWidth="2.5"/>
+              <text x={x} y={y + 5} textAnchor="middle" fill="#8a4b00" style={{ font: "800 14px 'Outfit', sans-serif" }}>{t}</text>
+            </g>))}
+        </svg>
+        <div>
+          <span className="pe-pastille">STL · BTS</span>
+          <h2 id="pe-equipe-titre">Toute l’équipe sur la même classe</h2>
+          <p>En STL, les professeurs d’une classe (ondes, systèmes et procédés, chimie et développement durable, PCM) suivent les mêmes élèves avec les mêmes comptes. En BTS, cours et TP ensemble. <b>Les élèves n’ont qu’un identifiant</b>, quel que soit le nombre de professeurs.</p>
+          <ul className="pe-liste">
+            <li>Vous invitez un collègue avec son adresse : il voit la classe, ses élèves et leurs résultats, donne ses devoirs et lance ses questions en direct.</li>
+            <li>Il lui faut un compte enseignant (gratuit, deux minutes avec son adresse académique).</li>
+            <li>Seul le professeur qui a créé la classe peut la supprimer, la renommer ou retirer un collègue.</li>
+          </ul>
+          <a className="ap-bouton" data-essai-equipe-lien {...lienEssaiClasse}>Essayer : créer et partager une classe (2 min)</a>
+        </div>
+      </section>
 
       <section className="pe-compte" id="pe-compte" aria-labelledby="pe-compte-titre">
         <div>

@@ -6,6 +6,8 @@
 export const NB_COMPTES_ESSAI = 30;
 export const NOM_CLASSE_ESSAI = 'TSTL 1';
 export const PREFIXE_ESSAI = 'essai';
+// Collègue fictif invité au 4e temps (domaine réservé « exemple » : l'adresse n'existe pas, rien n'est envoyé)
+export const COLLEGUE_ESSAI = { nom: 'Camille Martin', initiales: 'CM', email: 'camille.martin@ac-exemple.fr' };
 export const CONS = 'bcdfghjklmnprstvz', VOY = 'aeiou';   // mêmes lettres que les vrais mots de passe
 
 // Générateur pseudo-aléatoire à graine : mêmes mots de passe à chaque essai
