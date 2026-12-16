@@ -42,7 +42,7 @@ export function couleurLambda(l) {
 export const domaine = l => (l < 400 ? 'UV' : l <= 800 ? 'visible' : 'IR');
 // Couleur absorbée et couleur perçue (cercle chromatique simplifié du site, bornes arrondies)
 export const CERCLE = [
-  [400, 435, 'violet', 'jaune-vert'], [435, 490, 'bleu', 'jaune-orangé'], [490, 560, 'vert', 'rouge-magenta'], [560, 590, 'jaune', 'bleu-violet'], [590, 640, 'orange-rouge', 'bleu'], [640, 750, 'rouge', 'bleu-vert'],
+  [400, 435, 'violet', 'jaune'], [435, 490, 'bleu', 'jaune-orangé'], [490, 560, 'vert', 'rouge-magenta'], [560, 590, 'jaune', 'bleu-violet'], [590, 640, 'orange-rouge', 'bleu'], [640, 750, 'rouge', 'bleu-vert'],
 ];
 export const complementaire = l => { const z = CERCLE.find(([a, b]) => l >= a && l < b); return z ? { absorbee: z[2], percue: z[3] } : null; };
 

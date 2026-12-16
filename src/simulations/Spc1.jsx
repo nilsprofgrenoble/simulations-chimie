@@ -102,7 +102,7 @@ export function SimulationSpc1() {
 
   const ETAPES1 = [
     { id: 'domaines', titre: 'UV, visible, infrarouge',
-      texte: <>Une molécule absorbe certaines radiations. Dans l’<strong>ultraviolet</strong> (UV, environ 190 à 400{NB}nm) et le <strong>visible</strong> (400 à 800{NB}nm), l’énergie absorbée modifie l’état des <strong>électrons</strong>. Dans l’<strong>infrarouge moyen</strong> (longueurs d’onde de 2,5 à 25{NB}µm environ), elle fait <strong>vibrer les liaisons</strong>.</>,
+      texte: <>Une molécule absorbe certaines radiations. Dans l’<strong>ultraviolet</strong> (UV, environ 190 à 400{NB}nm) et le <strong>visible</strong> (400 à 800{NB}nm), l’énergie absorbée modifie l’état des <strong>électrons</strong> (l’UV lointain, sous 190 nm, existe aussi : l’éthène y absorbe vers 170 nm). Dans l’<strong>infrarouge moyen</strong> (longueurs d’onde de 2,5 à 25{NB}µm environ), elle fait <strong>vibrer les liaisons</strong>.</>,
       tache: { type: 'qcm', q: 'Quel rayonnement fait vibrer les liaisons d’une molécule ?', ordreFixe: true, bonne: 2,
         options: ['Les rayons UV, de longueur d’onde inférieure à 400 nm', 'La lumière visible, de 400 à 800 nm', 'L’infrarouge moyen', 'Les ondes radio de la bande FM, vers 100 MHz'],
         expl: 'L’infrarouge moyen fait vibrer les liaisons : chaque type de liaison absorbe à des nombres d’onde caractéristiques. UV et visible agissent sur les électrons.',
@@ -130,7 +130,7 @@ export function SimulationSpc1() {
       texte: <>Deux spectres, A et B, ont été enregistrés pour deux colorants, l’un jaune, l’autre rouge.</>,
       tache: { type: 'qcm', q: 'Quel spectre est celui du colorant jaune ?', ordreFixe: true, bonne: 0,
         options: ['Le spectre A, maximal vers 430 nm', 'Le spectre B, maximal vers 500 nm', 'Celui qui absorbe le plus le jaune, vers 580 nm', 'Impossible à dire sans connaître les concentrations'],
-        expl: 'Une solution jaune absorbe le violet-bleu (vers 430 nm), complémentaire du jaune : c’est le spectre A (tartrazine E102). Le spectre B absorbe le bleu-vert : la solution paraît rouge.',
+        expl: 'Une solution jaune absorbe le violet-bleu (vers 430 nm), complémentaire du jaune : c’est le spectre A (tartrazine E102). Le spectre B absorbe le vert : la solution paraît rouge.',
         indice: 'Quelle couleur est opposée au jaune sur le cercle chromatique ?' } },
     { id: 'ir', titre: 'Un spectre infrarouge',
       retenirTitre: 'Couleur perçue', retenir: <><CarteCouleur /><ul style={ULS}><li>Couleur perçue = couleur complémentaire de la couleur la plus absorbée.</li><li>Une espèce incolore n’absorbe pas dans le visible.</li></ul></>,
@@ -140,16 +140,16 @@ export function SimulationSpc1() {
         expl: 'La table donne O–H (alcool) entre 3200 et 3400 cm⁻¹, bande forte et large : c’est le groupe hydroxyle de l’éthanol. Les bandes vers 2900 cm⁻¹ sont dues aux liaisons C–H.',
         indice: 'Cherchez dans la table la liaison dont l’intervalle contient 3350 cm⁻¹ et dont la bande est large.' } },
     { id: 'famille', titre: 'Identifier une famille',
-      texte: <>Voici le spectre infrarouge d’un liquide inconnu, à analyser avec la table.</>,
+      texte: <>Voici le spectre infrarouge d’un liquide de formule brute C₃H₆O, à analyser avec la table.</>,
       tache: { type: 'qcm', q: 'À quelle famille appartient-il ?', ordreFixe: true, bonne: 2,
-        options: ['Un alcool : il y a une bande vers 3000 cm⁻¹', 'Un acide carboxylique : il y a une bande C=O', 'Une cétone : bande C=O sans bande O–H', 'Une amine : la bande vers 1715 cm⁻¹ est due à N–H'],
-        expl: 'Bande forte et fine vers 1715 cm⁻¹ : C=O. Pas de bande large entre 2500 et 3400 cm⁻¹ : pas de O–H. C’est une cétone (ici la propanone). Un acide carboxylique aurait aussi une très large bande O–H.',
+        options: ['Un alcool : il y a une bande vers 3000 cm⁻¹', 'Un acide carboxylique : il y a une bande C=O', 'Carbonylée sans O–H : cétone possible', 'Une amine : la bande vers 1715 cm⁻¹ est due à N–H'],
+        expl: 'Bande forte et fine vers 1715 cm⁻¹ : C=O. Pas de bande large entre 2500 et 3400 cm⁻¹ : pas de O–H. Avec la formule brute C₃H₆O, c’est compatible avec une cétone (ici la propanone). Les bandes de l’empreinte, comme celle vers 1220 cm⁻¹, ne sont pas à interpréter ici. Un acide carboxylique aurait aussi une très large bande O–H.',
         indice: 'Repérez d’abord la bande la plus forte, puis vérifiez s’il y a une bande large au-dessus de 2500 cm⁻¹.' } },
     { id: 'synthese', titre: 'Confirmer un produit de synthèse',
       texte: <>On fait réagir l’acide propanoïque avec le méthanol pour obtenir un <strong>ester</strong>, le propanoate de méthyle CH₃–CH₂–COO–CH₃. Comparez le spectre du réactif et celui du produit obtenu.</>,
-      tache: { type: 'qcm', q: 'Le spectre du produit confirme-t-il la formation de l’ester ?', ordreFixe: true, bonne: 1,
-        options: ['Non : il y a toujours une bande C=O, donc l’acide reste', 'Oui : la très large bande O–H a disparu, la bande C=O est là', 'Non : un ester n’absorbe pas en infrarouge', 'Oui : le produit absorbe dans le visible, il est coloré'],
-        expl: 'L’ester garde la liaison C=O (vers 1740 cm⁻¹) et présente une forte bande C–O vers 1200 cm⁻¹, mais il n’a plus de groupe O–H : la très large bande de l’acide entre 2500 et 3200 cm⁻¹ a disparu. Le spectre confirme la structure.',
+      tache: { type: 'qcm', q: 'Le spectre du produit est-il compatible avec la formation de l’ester ?', ordreFixe: true, bonne: 1,
+        options: ['Non : il y a toujours une bande C=O, donc l’acide reste', 'Oui : la très large bande O–H a disparu, la bande C=O est là', 'Non : un ester n’absorbe pas du tout en infrarouge', 'Oui : le produit absorbe dans le visible, il est coloré'],
+        expl: 'L’ester garde la liaison C=O (vers 1740 cm⁻¹) et présente une forte bande C–O vers 1200 cm⁻¹, mais il n’a plus de groupe O–H : la très large bande de l’acide entre 2500 et 3200 cm⁻¹ a disparu. Le spectre est compatible avec la formation de l’ester ; avec la table, il la rend très probable.',
         indice: 'Quelle liaison possède l’acide carboxylique et pas l’ester ?' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1',
       retenirTitre: 'Spectre infrarouge', retenir: <><CarteIR /><ul style={ULS}><li>Infrarouge moyen : transmittance en fonction du nombre d’onde, de 4000 à 400–600 cm⁻¹.</li><li>O–H large, C–H vers 2900, C=O forte et fine vers 1700 : comparer à une table.</li></ul></>,
@@ -170,21 +170,21 @@ export function SimulationSpc1() {
       texte: <>On a préparé une <strong>gamme</strong> de 5 solutions étalons par dilution d’une solution mère de E133 à 10,0{NB}µmol/L (5,0 ; 10,0 ; 20,0 ; 30,0 et 40,0{NB}mL complétés à 50,0{NB}mL en fiole jaugée) : de 1,0 à 8,0{NB}µmol/L. Mesurez leur absorbance à 630{NB}nm.</>,
       tache: { type: 'action', ok: r.nMes >= 5, consigne: r.nMes >= 5 ? '✓ Les 5 étalons sont mesurés.' : `Étalons mesurés : ${r.nMes} sur 5.`, attente: null } },
     { id: 'loi', titre: 'La loi de Beer-Lambert',
-      texte: <>Le tableur trace A en fonction de C et propose la modélisation <strong>A = {nb(PENTE, 3)} × C</strong> (C en µmol/L), une droite qui passe par l’origine et par tous les points.</>,
+      texte: <>Le tableur trace A en fonction de C et propose la modélisation <strong>A = {nb(PENTE, 3)} × C</strong> (C en µmol/L), une droite qui passe par l’origine et très près de tous les points.</>,
       tache: { type: 'qcm', q: 'Que montre cette courbe d’étalonnage ?', ordreFixe: true, bonne: 0,
-        options: ['A est proportionnelle à C : la loi de Beer-Lambert est vérifiée', 'A diminue quand C augmente', 'A ne dépend pas de C, seulement de λ', 'A est proportionnelle à λ : la droite donne la couleur'],
+        options: ['A est proportionnelle à C : la loi de Beer-Lambert est vérifiée', 'A diminue quand C augmente : la solution devient plus claire', 'A ne dépend pas de C, seulement de la longueur d’onde λ', 'A est proportionnelle à λ : la droite donne la couleur perçue'],
         expl: `Une droite passant par l’origine traduit la proportionnalité : A = k × C, loi de Beer-Lambert. Ici k = ${nb(PENTE, 3)} L/µmol, soit ${nb(PENTE * 10, 2)} × 10⁵ L/mol.`,
         indice: 'Une droite qui passe par l’origine traduit quelle relation entre A et C ?' } },
     { id: 'k', titre: 'De quoi dépend k ?',
       texte: <>Dans A = k × C, le coefficient k s’exprime en L/mol (ou L/µmol). On a mesuré k avec une cuve de 1{NB}cm, à 630{NB}nm, dans l’eau.</>,
       tache: { type: 'qcm', q: 'De quoi dépend le coefficient k ?', ordreFixe: true, bonne: 2,
-        options: ['De la concentration de la solution', 'Uniquement de l’espèce chimique dissoute', 'De l’espèce, du solvant, de λ et de la longueur de la cuve', 'De la couleur de la cuve et de l’éclairage de la salle'],
+        options: ['Uniquement de la concentration de la solution étudiée', 'Uniquement de l’espèce chimique qui est dissoute', 'De l’espèce, du solvant, de λ et de la cuve', 'De la couleur de la cuve et de l’éclairage de la salle'],
         expl: 'k dépend de l’espèce, du solvant, de la longueur d’onde et de la longueur de cuve traversée (k double si la cuve est deux fois plus longue). Il ne dépend pas de C : c’est le coefficient de proportionnalité.',
         indice: 'Changez λ ou la cuve en exploration : la pente de la droite change-t-elle ?' } },
     { id: 'cx', titre: 'Doser la boisson',
       retenirTitre: 'Loi de Beer-Lambert', retenir: <><CarteBeer /><ul style={ULS}><li>A = log(frac(I₀|I)) = k × C, pour une solution limpide et diluée.</li><li>k dépend de l’espèce, du solvant, de λ et de la longueur de la cuve.</li></ul></>,
       texte: <>Mesurez l’absorbance de la boisson (même cuve, λ = 630{NB}nm), puis utilisez la droite d’étalonnage A = {nb(PENTE, 3)} × C (C en µmol/L).</>,
-      tache: { type: 'num', q: 'Quelle est la concentration en E133 de la boisson (en µmol/L) ?', unite: 'µmol/L', vrai: AX / PENTE, tol: 0.03, cs: 2, carnet: 'C de E133 dans la boisson',
+      tache: { type: 'num', q: 'Quelle est la concentration en E133 de la boisson (en µmol/L) ?', unite: 'µmol/L', vrai: AX / PENTE, tol: 0.10, cs: 2, carnet: 'C de E133 dans la boisson',
         bloque: r.mesX ? null : 'Mesurez d’abord l’absorbance de la boisson.',
         calcul: () => [`Aₓ = ${nb(AX, 3)}`, `Cₓ = frac(Aₓ|k) = frac(${nb(AX, 3)}|${nb(PENTE, 3)})`, `Cₓ = ${nb(AX / PENTE, 2)} µmol/L`],
         pieges: [[AX * PENTE, 'On divise A par k (et non l’inverse).'], [PENTE / AX, 'Fraction renversée : C = A divisé par k.']],
@@ -251,7 +251,7 @@ export function SimulationSpc1() {
       <Spectrophotometre lam={630} A={r.mesX ? AX : null} coul={M.couleurPercue('e133', CX_VRAI)} cuve="boisson" />
       <div style={{ margin: '4px 8px' }}><button onClick={() => set('mesX', true)} disabled={r.mesX} style={stylePetitBouton(r.mesX, BLEU)}>{r.mesX ? 'Boisson mesurée' : 'Mesurer la boisson'}</button></div>
       <DroiteEtalonnage pts={GAMME} pente={PENTE} Ax={r.mesX ? AX : null} /></>);
-    if (idE === 'limite') return b(<DroiteEtalonnage pts={GAMME} pente={PENTE} points2={[[10, A_SIROP]]} amax={2.6} cmax={10} label={`Courbe d’étalonnage et absorbance du sirop, ${nb(A_SIROP, 2)}, au-dessus de la gamme (cercle rouge à droite).`} />);
+    if (idE === 'limite') return b(<DroiteEtalonnage pts={GAMME} pente={PENTE} ligneA={A_SIROP} amax={2.6} cmax={10} label={`Courbe d’étalonnage et absorbance du sirop, ${nb(A_SIROP, 2)}, au-dessus de la gamme (cercle rouge à droite).`} />);
     return b(<DroiteEtalonnage pts={GAMME} pente={PENTE} Ax={AX} Cx={AX / PENTE} />);
   }
 
@@ -261,7 +261,7 @@ export function SimulationSpc1() {
   const pD = defi && M.penteOrigine(gD), AxD = defi && r3(M.absorbanceLue(M.absorbanceVraie(dc, defi.Cmu * 1e-6, defi.lam)));
   const vraiD = defi && (pD > 0 ? AxD / pD : NaN);
   const xD = defi ? lireNombre(defi.rep) : NaN;
-  const okC = defi && Number.isFinite(vraiD) && (accepte(xD, defi.rep, defi.Cmu, 0.05) || accepte(xD, defi.rep, vraiD, 0.04));
+  const okC = defi && Number.isFinite(vraiD) && (accepte(xD, defi.rep, defi.Cmu, 0.10) || accepte(xD, defi.rep, vraiD, 0.10));
   const okCol = defi && defi.col === defi.c;
   const toutOk = okC && okCol;
   const assezA = defi && AxD >= 0.1;
