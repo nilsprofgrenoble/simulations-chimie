@@ -420,7 +420,10 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 // ---------- réglages : fiche du TP (?tp=…) puis paramètres de l'adresse (prioritaires) ----------
 const params = new URLSearchParams(location.search);
-const fiche = (window.EXPERIENCES || {})[params.get('tp') || ''] || {};
+// Anciens liens sans « tp= » (ex. ?titre=Titrateur automatique&cmd=…) : la fiche dont le titre correspond est utilisée, et ses boutons et programmes remplacent ceux de l'adresse
+const ficheAncienLien = !params.get('tp') && params.get('titre') ? Object.values(window.EXPERIENCES || {}).find(f => f.titre && f.titre.toLowerCase() === params.get('titre').trim().toLowerCase()) : null;
+const fiche = ficheAncienLien || (window.EXPERIENCES || {})[params.get('tp') || ''] || {};
+if (ficheAncienLien) ['cmd', 'programmes'].forEach(k => params.delete(k));
 const reglage = k => params.has(k) ? params.get(k) : (fiche[k] !== undefined ? fiche[k] : null);
 const titre = reglage('titre') || 'Mesures Arduino en direct';
 $('titrePage').textContent = titre; document.title = titre + ' · Paillasse virtuelle';
