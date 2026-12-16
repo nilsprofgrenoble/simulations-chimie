@@ -81,9 +81,18 @@ export function PartageClasse({ classe, proprio, occupe, proteger, onQuitte, set
           <input type="email" value={email} onChange={e => { setEmail(e.target.value); setSansCompte(null); }} placeholder="adresse du collègue (prenom.nom@ac-…)" style={{ ...champ, flex: '1 1 240px', minWidth: 0 }} aria-label="Adresse email du collègue" autoFocus={autoFocus} data-email-collegue />
           <button type="submit" style={styleBouton(true, '#0b4f94')} disabled={occupe || !email.trim()} data-inviter-collegue>Inviter</button>
         </form>)}
+      {peutInviter && !sansCompte && <div data-rien-ne-part style={{ margin: '8px 0 4px', lineHeight: 1.5 }}>
+        <b>Rien ne part sans votre accord.</b>
+        <ul style={{ margin: '2px 0 0', paddingLeft: 18 }}>
+          <li>Votre collègue a déjà un compte : il rejoint la classe aussitôt, sans mail.</li>
+          <li>Il n’a pas de compte : le site vous montre le mail d’invitation, qui ne part que si vous cliquez sur « Envoyer l’invitation ».</li>
+        </ul>
+        <ApercuMail nom={sess?.profil?.nom} classe={classe.nom} />
+      </div>}
       {peutInviter && sansCompte && (v72 && sansCompte.academique
         ? <div data-envoyer-invitation role="status" style={{ margin: '8px 0', padding: '10px 12px', background: '#fff8ea', border: '1px solid #f2d9a6', borderRadius: 10, lineHeight: 1.5 }}>
             <b>{sansCompte.email}</b> n’a pas encore de compte enseignant. Le site peut lui envoyer <b>un mail d’invitation de votre part</b> (« {sess?.profil?.nom || 'Vous'} vous invite dans la classe « {classe.nom} » ») avec le lien pour créer son compte : il trouvera ensuite la classe dans « Mes classes ».
+            <ApercuMail nom={sess?.profil?.nom} classe={classe.nom} />
             <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <button type="button" onClick={e => inviter(e, true)} disabled={occupe} data-envoyer-invitation-bouton style={{ ...styleBouton(true, '#0b4f94'), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Pic n="mail"/>Envoyer l’invitation</button>
               <button type="button" onClick={() => setSansCompte(null)} style={styleBouton(false, '#475569')}>Annuler</button>
@@ -94,12 +103,36 @@ export function PartageClasse({ classe, proprio, occupe, proteger, onQuitte, set
       {!proprio && (
         <button onClick={quitter} style={{ ...styleBouton(false, '#475569'), marginTop: 6 }} disabled={occupe}>Quitter cette classe</button>
       )}
-      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
-        {proprio ? <>Chaque professeur de la classe voit les élèves et leurs résultats, donne ses devoirs, choisit son chapitre en cours, invite un collègue, ajoute des comptes et réinitialise des mots de passe.
-          Vous seul·e pouvez <b>supprimer la classe ou un compte élève, la renommer, retirer un collègue ou passer la classe</b> à un collègue.</>
-          : <>Vous êtes co-professeur·e : vous pouvez inviter un collègue, mais pas supprimer la classe ni un compte élève, ni la renommer, ni retirer un collègue.</>}
+      <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 10, lineHeight: 1.5 }} data-droits-classe>
+        {proprio ? <>
+          <div><b style={{ color: KIT.txt }}>Chaque professeur de la classe</b> : voit les élèves et leurs résultats · donne ses devoirs · choisit son chapitre en cours · ajoute des comptes élèves et réinitialise un mot de passe · invite un collègue.</div>
+          <div style={{ marginTop: 4 }}><b style={{ color: KIT.txt }}>Vous seul·e</b> : renommer ou supprimer la classe · supprimer un compte élève · retirer un collègue · passer la classe à un collègue.</div>
+        </> : <>
+          <div><b style={{ color: KIT.txt }}>Vous pouvez</b> : voir les élèves et leurs résultats · donner vos devoirs · choisir votre chapitre en cours · ajouter des comptes élèves et réinitialiser un mot de passe · inviter un collègue.</div>
+          <div style={{ marginTop: 4 }}><b style={{ color: KIT.txt }}>Seul·e le ou la propriétaire</b> : renommer ou supprimer la classe · supprimer un compte élève · retirer un collègue · passer la classe à un collègue.</div>
+        </>}
       </div>
     </div>);
+}
+
+// Aperçu du mail d'invitation envoyé par le site (texte repris de supabase/72-invitations-classe.sql ; le lien réel figure dans le mail).
+function ApercuMail({ nom, classe }) {
+  const qui = nom || 'Un collègue';
+  return (
+    <details data-apercu-mail style={{ marginTop: 6 }}>
+      <summary style={{ cursor: 'pointer', color: '#0b4f94', fontWeight: 600 }}>Voir le mail qui sera envoyé</summary>
+      <div style={{ marginTop: 6, padding: '8px 10px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: 13, lineHeight: 1.5, color: KIT.txt }}>
+        <div><b>Objet :</b> {qui} vous invite dans la classe « {classe} » sur la Paillasse virtuelle</div>
+        <p style={{ margin: '6px 0' }}>Bonjour,</p>
+        <p style={{ margin: '6px 0' }}>{qui} utilise la Paillasse virtuelle avec la classe « {classe} » et vous invite à la suivre avec lui ou elle : vous verrez les mêmes élèves (un seul identifiant pour eux) et leurs résultats, et vous pourrez leur donner vos devoirs et lancer vos questions en direct.</p>
+        <ol style={{ margin: '6px 0', paddingLeft: 18 }}>
+          <li>Créez votre compte enseignant avec CETTE adresse (gratuit, deux minutes) : <i>lien</i></li>
+          <li>Cliquez sur le lien de confirmation que vous recevrez, choisissez votre mot de passe.</li>
+          <li>Ouvrez « Mes classes » : la classe « {classe} » y est déjà.</li>
+        </ol>
+        <p style={{ margin: '6px 0 0' }}>Cette invitation est valable 14 jours. Si vous ne connaissez pas {nom || 'cette personne'}, ignorez ce message : sans action de votre part, rien n’est créé.</p>
+      </div>
+    </details>);
 }
 
 // Collègue sans compte : le professeur lui écrit lui-même, depuis sa propre messagerie (rien n'est envoyé par le site).
@@ -136,7 +169,7 @@ export function EquipeClasse({ classe, proprio, occupe, proteger, setMsg, onQuit
       </div>
       {ouvert && <div className="sp-equipe-panneau" data-equipe-panneau>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-          <span style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Toute l’équipe de la classe sur les mêmes comptes élèves : en STL les professeurs de chaque enseignement, en BTS cours et TP.</span>
+          <span style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Une classe, une équipe : tous ses professeurs travaillent sur les mêmes comptes élèves. En STL par exemple : PCM, Ondes, CDD, Systèmes et procédés. En BTS : Synthèse, Analyse, Formulation.</span>
           <button type="button" onClick={() => setOuvert(false)} aria-label="Fermer" style={{ border: 0, background: 'none', fontSize: 22, lineHeight: 1, cursor: 'pointer', color: KIT.txt2 }}>×</button>
         </div>
         <PartageClasse key={classe.id} classe={classe} proprio={proprio} occupe={occupe} proteger={proteger} setMsg={setMsg} onQuitte={onQuitte} onChange={lire} autoFocus />
