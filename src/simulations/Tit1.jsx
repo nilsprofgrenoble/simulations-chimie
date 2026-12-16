@@ -87,7 +87,7 @@ function Exploration() {
             <button onClick={() => act(() => setDer(x => !x))} aria-pressed={der} style={stylePetitBouton(der, COUL.der)}>{der ? 'Masquer la dérivée' : 'Afficher la dérivée dpH/dV'}</button>
           </div>
           <Chips items={[['V versé', `${nb(Vb, 1)}${NB}mL`, '#0f172a'], ['pH', nb(ph, 2), COUL.ph], ['équivalence prévue', Number.isFinite(VE) && VE <= M.VMAX ? `${nb(VE, 1)}${NB}mL` : 'hors burette', '#15803d'], ['couleur', I.a == null ? '—' : M.cote(ph, I) === 'acide' ? 'teinte acide' : M.cote(ph, I) === 'basique' ? 'teinte basique' : 'zone de virage', COUL.ind]]} />
-          <BarresQuantites q={q} label={`Quantités : acide restant ${nb(q.AH, 2)} mmol, base formée ${nb(q.A, 2)} mmol, ions hydroxyde en excès ${nb(q.OH, 2)} mmol.`} />
+          <BarresQuantites q={q} label={`Quantités : acide restant ${nb(q.AH, 2)} mmol, produit formé (base conjuguée ou eau) ${nb(q.A, 2)} mmol, ions hydroxyde en excès ${nb(q.OH, 2)} mmol.`} />
         </div>
         <div className="tit1-b" style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, gridTemplateColumns: 'minmax(0, 1fr)', alignContent: 'start', alignSelf: 'start' }}>
           <Section titre={`Solution titrée · ${a.nom} · ${nb(Ca, 2)}${NB}mol/L · ${Va}${NB}mL`} ouvert={ouv.sol} onBascule={() => setOuv(o => ({ ...o, sol: !o.sol }))}>
@@ -192,9 +192,9 @@ export function SimulationTit1() {
     { id: 'indic', titre: 'Choisir un indicateur coloré',
       retenirTitre: 'La courbe pH-métrique', retenir: <><CarteCourbe /><ul style={ULS}><li>V<sub>E</sub> : milieu du saut de pH, maximum de la dérivée dpH/dV.</li><li>Acide faible titré : pH ≈ pKa à la demi-équivalence.</li></ul></>,
       texte: <>On veut refaire le titrage sans pH-mètre, avec un <strong>indicateur coloré</strong> qui change de couleur dans sa <strong>zone de virage</strong>. Ici, le pH à l’équivalence vaut environ <strong>{nb(PH_E, 1)}</strong>. Indicateurs disponibles : rouge de méthyle (4,2 à 6,2) ; bleu de bromothymol (6,0 à 7,6) ; phénolphtaléine (8,2 à 10,0) ; jaune d’alizarine R (10,1 à 12,0).</>,
-      tache: { type: 'qcm', q: 'Quel indicateur choisir ?', ordreFixe: true, bonne: 2,
+      tache: { type: 'qcm', q: 'Quel indicateur choisir (sa zone de virage doit contenir le pH à l’équivalence) ?', ordreFixe: true, bonne: 2,
         options: ['Le rouge de méthyle, qui vire en milieu acide', 'Le bleu de bromothymol, qui vire autour de 7', 'La phénolphtaléine', 'Le jaune d’alizarine R, qui vire en milieu très basique'],
-        expl: `On choisit l’indicateur dont la zone de virage contient le pH à l’équivalence (${nb(PH_E, 1)}) : la phénolphtaléine, incolore puis rose. Cette règle n’est pas une frontière absolue : tout indicateur dont la zone est entièrement dans le saut de pH donne un virage net.`,
+        expl: `On choisit l’indicateur dont la zone de virage contient le pH à l’équivalence (${nb(PH_E, 1)}) : la phénolphtaléine, incolore puis rose. Cette règle n’est pas une frontière absolue : tout indicateur dont la zone est entièrement dans le saut de pH donne un virage net. Le bleu de bromothymol (6,0 à 7,6) ne contient pas ce pH : son virage tombe très près de l’équivalence pour ce dosage concentré, mais ce ne serait plus vrai avec une solution plus diluée.`,
         indice: 'Repérez la zone de virage qui contient le pH à l’équivalence.' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1',
       texte: <>Vous savez décrire un titrage, suivre les quantités et les concentrations au cours du dosage, définir l’équivalence, lire V<sub>E</sub> sur une courbe pH-métrique, calculer une concentration inconnue (ici 1,50{NB}mol/L d’acide lactique dans le détartrant), estimer un pKa et choisir un indicateur. Parcours suivant : « 2. Indicateur coloré ou pH-mètre ? ».</>, tache: null },
@@ -208,7 +208,7 @@ export function SimulationTit1() {
       texte: <>Dans les deux méthodes, on ajuste le trait de jauge de la pipette, on lit la burette, et la concentration de la soude n’est connue qu’à une incertitude près. Une source d’erreur s’ajoute avec l’indicateur.</>,
       tache: { type: 'qcm', q: 'Quelle source d’erreur ne concerne que le dosage avec indicateur ?', ordreFixe: true, bonne: 1,
         options: ['L’ajustement du ménisque au trait de jauge de la pipette', 'Le repérage du changement de couleur par l’œil', 'La lecture du volume versé sur les graduations de la burette', 'La concentration de la soude'],
-        expl: 'Repérer la teinte qui persiste dépend de l’œil, de l’éclairage et de la taille des gouttes : on dépasse souvent l’équivalence d’une ou deux gouttes. Les trois autres sources d’erreur existent aussi avec le pH-mètre.',
+        expl: 'Repérer la teinte qui persiste dépend de l’œil, de l’éclairage et de la taille des gouttes : on dépasse souvent l’équivalence d’une à trois gouttes. Les trois autres sources d’erreur existent aussi avec le pH-mètre.',
         indice: 'Qu’est-ce que le pH-mètre n’a pas besoin de faire ?' } },
     { id: 'series', titre: 'Dix binômes, deux méthodes',
       texte: <>Dix binômes ont fait les deux dosages sur la même solution. Les histogrammes montrent leurs volumes équivalents (lus au 0,05{NB}mL près).</>,
@@ -218,7 +218,7 @@ export function SimulationTit1() {
         indice: 'Fidélité = valeurs proches les unes des autres.' } },
     { id: 'u', titre: 'L’incertitude-type de type A',
       texte: <>Le tableur donne, pour chaque série de n = 10 valeurs, la moyenne V̄ et l’écart-type expérimental s. Pour l’indicateur : V̄ = {nb(ST_IND.m, 2)}{NB}mL et s = {nb(ST_IND.s, 2)}{NB}mL. L’incertitude-type de la moyenne (type A) vaut u(V̄) = <Frac haut="s" bas="√n" />.</>,
-      tache: { type: 'num', q: 'Que vaut u(V̄) pour le dosage avec indicateur (en mL) ?', unite: 'mL', vrai: r2(ST_IND.s) / Math.sqrt(10), tol: 0.04, cs: 2, carnet: 'u(V̄) indicateur',
+      tache: { type: 'num', q: 'Que vaut u(V̄) pour le dosage avec indicateur (en mL) ?', unite: 'mL', vrai: r2(ST_IND.s) / Math.sqrt(10), tol: 0.06, cs: 2, carnet: 'u(V̄) indicateur',
         calcul: () => [`u(V̄) = frac(s|√n) = frac(${nb(ST_IND.s, 2)}|√10)`, `u(V̄) = ${nb(r2(ST_IND.s) / Math.sqrt(10), 3)} mL ≈ ${nb(r2(ST_IND.s) / Math.sqrt(10), 2)} mL`],
         pieges: [[r2(ST_IND.s), 'C’est s : divisez-le par √n.'], [r2(ST_IND.s) / 10, 'Vous avez divisé par n : le diviseur est √10 ≈ 3,16.']],
         expl: `u(V̄) = frac(${nb(ST_IND.s, 2)}|√10) ≈ ${nb(r2(ST_IND.s) / Math.sqrt(10), 2)} mL. Hypothèses : valeurs indépendantes, obtenues dans les mêmes conditions.`,
@@ -327,7 +327,7 @@ export function SimulationTit1() {
       <button onClick={nouveauDefi} style={styleBouton(false)}><Pic n="refresh" />Nouveau défi</button>
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: toutOk ? '#15803d' : '#dc2626' }}>
-      {toutOk ? <>✓ Bravo : V<sub>E</sub> = {nb(defi.VE, 1)}{NB}mL, C<sub>A</sub> = {nb(defi.Ca, 3)}{NB}mol/L, pKa = {nb(defi.pKa, 1)}.</> : <ul style={{ margin: 0, paddingLeft: 18 }}>{!okVE && <li>V<sub>E</sub> : {indicesProfond(diagVE)}</li>}{!okC && <li>C<sub>A</sub> : {indicesProfond(diagC)}</li>}{!okPka && <li>pKa : {diagP}</li>}</ul>}</div>}
+      {toutOk ? <>✓ Bravo : V<sub>E</sub> = {nb(defi.VE, 1)}{NB}mL, C<sub>A</sub> = {nb(defi.Ca, defi.Ca < 0.1 ? 4 : 3)}{NB}mol/L, pKa = {nb(defi.pKa, 1)}.</> : <ul style={{ margin: 0, paddingLeft: 18 }}>{!okVE && <li>V<sub>E</sub> : {indicesProfond(diagVE)}</li>}{!okC && <li>C<sub>A</sub> : {indicesProfond(diagC)}</li>}{!okPka && <li>pKa : {diagP}</li>}</ul>}</div>}
     {defi.verifie && !toutOk && <VoirCorrection>V<sub>E</sub> = {nb(defi.VE, 1)}{NB}mL (maximum de la dérivée). C<sub>A</sub> = <Frac haut={`${nb(defi.Cb, 3)} × ${nb(defi.VE, 1)}`} bas={nb(defi.Va, 1)} /> = {nb(defi.Ca, 3)}{NB}mol/L. pH à {nb(defi.VE / 2, 2)}{NB}mL : {nb(M.pH({ ...pD, Vb: defi.VE / 2 }), 1)}, donc pKa ≈ {nb(defi.pKa, 1)}.</VoirCorrection>}
   </div>);
   const sceneDefi = defi && (<>
@@ -347,6 +347,7 @@ export function SimulationTit1() {
       <li><strong>Détartrant</strong> : situation inventée ; seul l’acide lactique y réagit avec la soude. <strong>Volumes</strong> additifs ; on n’ajoute pas d’eau dans l’erlenmeyer dans le parcours (le volume total sert au calcul des concentrations).</li>
       <li><strong>Points de mesure</strong> : tous les 0,5{NB}mL, resserrés à 0,1{NB}mL autour du saut (parcours et exploration) ; tous les 0,2{NB}mL dans le défi. La dérivée est calculée à partir de ces points, comme le fait un logiciel d’acquisition.</li>
       <li><strong>Indicateur coloré</strong> : teinte calculée d’après la proportion de sa forme basique (pK de l’indicateur au milieu de la zone de virage). La règle « zone de virage contenant le pH à l’équivalence » n’est pas une frontière absolue.</li>
+      <li><strong>Incertitudes</strong> : seule la composante de type A est prise en compte ; les incertitudes de type B (graduation de la burette, pipette, concentration de la soude), communes aux deux méthodes, sont négligées dans la comparaison. Le facteur 2 des intervalles V̄ ± 2u suppose une distribution proche de la loi normale. Le pH-mètre est supposé étalonné et sans erreur de lecture, et le CO₂ dissous est ignoré.</li>
       <li><strong>Séries des 10 binômes</strong> : fabriquées par ordinateur (loi normale, valeurs arrondies à 0,05{NB}mL comme une lecture de burette) ; pH-mètre : écart-type 0,05{NB}mL autour de V<sub>E</sub> ; indicateur : écart-type 0,15{NB}mL et dépassement moyen de 0,10{NB}mL (virage repéré une ou deux gouttes trop tard). Type A : s est l’écart-type expérimental (division par n − 1), u(V̄) = frac(s|√n), valeurs supposées indépendantes ; la formule n’exige pas la loi normale. Critère de compatibilité : intervalles V̄ ± 2u qui se recouvrent.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);

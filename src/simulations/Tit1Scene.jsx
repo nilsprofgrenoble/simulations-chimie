@@ -86,7 +86,7 @@ export function BarresQuantites({ q, label, sansValeurs = false }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={stl(480)} role="img" aria-label={label || 'Quantités de matière dans l’erlenmeyer.'}>
       {barre(16, q.AH, '#fca5a5', 'acide restant')}
-      {barre(60, q.A, '#c4b5fd', 'A⁻ formé')}
+      {barre(60, q.A, '#c4b5fd', 'produit formé')}
       {barre(104, q.OH, '#93c5fd', 'HO⁻ en excès')}
     </svg>);
 }
