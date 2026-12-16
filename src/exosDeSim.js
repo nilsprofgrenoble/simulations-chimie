@@ -301,7 +301,8 @@ export const EXOS_DE_SIM = {
   431: [/(^|\.)dur-(ana|val|sapp|calcul)(-|\.|$)/, /tit-cplx-/],   // Dureté d’une eau : titrage complexométrique par l’EDTA (BTS)
   432: [/(^|\.)tcp-(ana|val|sapp|calcul)(-|\.|$)/, /cap-bts-/],
   433: [/(^|\.)jvt-(ana|val|sapp|calcul)(-|\.|$)/],
-  434: [/(^|\.)rect-(ana|val|sapp|calcul)(-|\.|$)/],   // Rectification et bilan de matière (BTS)   // Tolérance, capabilité et décision de conformité (BTS)
+  434: [/(^|\.)rect-(ana|val|sapp|calcul)(-|\.|$)/],
+  435: [/(^|\.)chl-(ana|val|sapp|calcul)(-|\.|$)/],   // Le château d’eau du labo : modèle et mesure (TSTL)   // Rectification et bilan de matière (BTS)   // Tolérance, capabilité et décision de conformité (BTS)
   308: [/uvs-ana-ir-ester$/, /uvs-ana-oxydation$/, /plausible\.uvs-val-ir$/],
   307: [/uvs-ana-energie$/, /uvs-ana-lambdamax$/, /plausible\.uvs-val-energie$/, /plausible\.uvs-val-etalonnage$/, /(^|\.)uvs-sapp-/],
   270: [/(^|\.)fvi-/, /plausible\.fvi-/, /(^|\.)eul-/, /plausible\.eul-/],

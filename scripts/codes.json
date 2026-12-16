@@ -4330,5 +4330,17 @@
  "77:plausible:rect-val-ferme": "VAL1050",
  "77:plausible:rect-val-vapeur": "VAL1051",
  "77:plausible:rect-val-taux": "VAL1052",
- "36:rect-calcul": "REA440"
+ "36:rect-calcul": "REA440",
+ "34:chl-sapp-pompe.0": "SAPP1035",
+ "34:chl-sapp-pompe.1": "SAPP1036",
+ "34:chl-sapp-equilibre.0": "SAPP1037",
+ "34:chl-sapp-equilibre.1": "SAPP1038",
+ "37:prevoir:chl-ana-section": "ANA1807",
+ "37:prevoir:chl-ana-vidange": "ANA1808",
+ "37:prevoir:chl-ana-equilibre": "ANA1809",
+ "37:prevoir:chl-ana-seuils": "ANA1810",
+ "77:plausible:chl-val-debit": "VAL1053",
+ "77:plausible:chl-val-tor": "VAL1054",
+ "36:chl-calcul-debit": "REA441",
+ "36:chl-calcul-equilibre": "REA442"
 }

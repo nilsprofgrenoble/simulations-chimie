@@ -335,6 +335,7 @@ const SimulationDurete = paresseux(() => import("./simulations/Durete"), "Simula
 const SimulationCapabilite = paresseux(() => import("./simulations/Capabilite"), "SimulationCapabilite");
 const SimulationJustesse = paresseux(() => import("./simulations/Justesse"), "SimulationJustesse");
 const SimulationRectification = paresseux(() => import("./simulations/Rectification"), "SimulationRectification");
+const SimulationChateauLabo = paresseux(() => import("./simulations/ChateauLabo"), "SimulationChateauLabo");
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
 const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
 const SimulationAjoutsDoses = paresseux(() => import("./simulations/AjoutsDoses"), "SimulationAjoutsDoses");
@@ -931,6 +932,7 @@ const SIMULATIONS = [
   { id:432, label:"Tolérance, capabilité et décision de conformité", niveau:"BTS", icon:"⚖️", color:"#15803d", component: SimulationCapabilite },
   { id:433, label:"Justesse et valeurs aberrantes (tests de Student et de Dixon)", niveau:"BTS", icon:"🎯", color:"#0369a1", component: SimulationJustesse },
   { id:434, label:"Rectification et bilan de matière", niveau:"BTS", icon:"🏭", color:"#b45309", component: SimulationRectification },
+  { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
 
