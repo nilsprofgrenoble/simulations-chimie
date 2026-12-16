@@ -1,7 +1,9 @@
 /* Traitement de texte (page 325) */
 @media (min-width: 700px) { .tx-sticky { position: sticky; top: 0; z-index: 3; } }
 .tx-compte { white-space: nowrap; }
-.tx-pal { grid-template-columns: repeat(6, 26px); }
+.tx-pal { grid-template-columns: repeat(6, 38px); gap: 8px; padding: 8px; }
+.tx-pal .tb-pastille { width: 38px; height: 38px; border-radius: 8px; }
+.tx-pal .tb-pastille:hover, .tx-pal .tb-pastille:focus-visible { outline-width: 3px; }
 .tx-racine.mo-plein { display: flex; flex-direction: column; }
 .tx-racine.mo-plein > * { flex-shrink: 0; }
 .tx-racine.mo-plein > .tx-page-cadre { flex: 1 1 0; min-height: 240px; overflow: auto; }
@@ -37,7 +39,7 @@
 .tx-img { max-width: 100%; height: auto; }
 .tx-leg { font-size: .85em; font-style: italic; margin-top: 3px; color: #334155; }
 .tx-fig-sup { position: absolute; top: 2px; right: 2px; border: 1px solid #cbd5e1; background: #fff; border-radius: 6px; width: 24px; height: 24px; cursor: pointer; line-height: 1; color: #b91c1c; padding: 0; }
-.tx-inserer { background: #f8fafc; border: 1px solid #d5dfeb; border-radius: 8px; padding: 8px; margin: 6px 0; display: grid; gap: 6px; }
+.tx-inserer { align-content: start; background: #f8fafc; border: 1px solid #d5dfeb; border-radius: 8px; padding: 8px; margin: 6px 0; display: grid; gap: 6px; }
 .tx-inserer-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
 .tx-inserer img { max-height: 70px; max-width: 140px; border: 1px solid #e2e8f0; background: #fff; }
 @media print { .tx-fig-sup { display: none; } }
@@ -273,3 +275,14 @@ body.tx-img-en-cours, body.tx-img-en-cours * { cursor: nwse-resize !important; -
 .tx-tab-direct .tx-td-avert { font: 12px Inter, sans-serif; color: #92400e; background: #fef3c7; border-radius: 6px; padding: 3px 8px; }
 .tx-td-champ .gr-in { height: 28px !important; min-height: 0 !important; padding: 2px 8px !important; }
 .tx-tab td, .tx-tab th { min-width: 3.2em; }
+
+/* bandeau « Symboles et unités » : croix de fermeture en haut à droite */
+.tx-inserer-tete { display: flex; align-items: center; justify-content: space-between; }
+.tx-inserer-x { font-size: 18px; line-height: 1; font-weight: 700; border: 0; background: transparent; cursor: pointer; padding: 6px; border-radius: 8px; color: #4a5b73; min-width: 36px; min-height: 36px; }
+.tx-inserer-x:hover, .tx-inserer-x:focus-visible { background: #e2e8f0; }
+
+/* boutons Indice / Exposant : le petit chiffre est en couleur et nettement en bas ou en haut */
+.tx-ie { display: inline-block; font-size: 17px; font-weight: 700; line-height: 1; padding: 6px 2px 6px 3px; }
+.tx-ie-b { display: inline-block; font-size: 11px; font-weight: 900; color: #1d4ed8; position: relative; margin-left: 1px; }
+.tx-ie-bas { top: 7px; }
+.tx-ie-haut { top: -8px; }

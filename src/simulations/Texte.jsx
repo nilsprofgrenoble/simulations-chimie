@@ -43,8 +43,10 @@ import { useIconeOnglet, typeDocument } from "../iconeOnglet";
 // ====================================================
 const CLE_OUTIL = 'texte-outil-v1';
 const LARGEUR_COTE = 42;   // largeur (% de la page) d'une image mise à côté du texte la première fois
-const COULEURS_TEXTE = [['Noir', '#111827'], ['Rouge', '#dc2626'], ['Orange', '#ea580c'], ['Vert', '#15803d'], ['Bleu', '#1d4ed8'], ['Violet', '#7c3aed']];
-const COULEURS_SURLIGNE = [['Jaune', '#fef08a'], ['Vert clair', '#bbf7d0'], ['Bleu clair', '#bfdbfe'], ['Rose', '#fbcfe8'], ['Aucun surlignage', 'transparent']];
+const COULEURS_TEXTE = [['Noir', '#111827'], ['Gris', '#64748b'], ['Marron', '#78350f'], ['Rouge', '#dc2626'], ['Orange', '#ea580c'], ['Jaune foncé', '#a16207'],
+  ['Vert', '#15803d'], ['Turquoise', '#0f766e'], ['Bleu ciel', '#0284c7'], ['Bleu', '#1d4ed8'], ['Violet', '#7c3aed'], ['Rose', '#db2777']];
+const COULEURS_SURLIGNE = [['Jaune', '#fef08a'], ['Jaune vif', '#fde047'], ['Orange clair', '#fed7aa'], ['Rouge clair', '#fecaca'], ['Rose', '#fbcfe8'], ['Violet clair', '#ddd6fe'],
+  ['Bleu clair', '#bfdbfe'], ['Turquoise clair', '#99f6e4'], ['Vert clair', '#bbf7d0'], ['Vert vif', '#86efac'], ['Gris clair', '#e2e8f0'], ['Aucun surlignage', 'transparent']];
 const SYMBOLES = [
   ['Lettres grecques', ['α', 'β', 'γ', 'δ', 'Δ', 'ε', 'θ', 'λ', 'μ', 'ν', 'π', 'ρ', 'σ', 'τ', 'φ', 'ω', 'Ω']],
   ['Signes', ['±', '×', '÷', '·', '≈', '≠', '≤', '≥', '→', '⇌', '⇄', '∞', '√', '°', '%', '‰', 'µ']],
@@ -859,8 +861,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Bt titre="Gras (Ctrl+B)" on={() => (tabCtx ? actionTab(basculerCases('b')) : commande('bold'))} actif={tabCtx ? tabCtx.tous('b') : barre.b} style={{ fontWeight: 900 }}>G</Bt>
         <Bt titre="Italique (Ctrl+I)" on={() => (tabCtx ? actionTab(basculerCases('i')) : commande('italic'))} actif={tabCtx ? tabCtx.tous('i') : barre.i} style={{ fontStyle: 'italic' }}>I</Bt>
         <Bt titre="Souligné (Ctrl+U)" on={() => (tabCtx ? actionTab(basculerCases('u')) : commande('underline'))} actif={tabCtx ? tabCtx.tous('u') : barre.u} style={{ textDecoration: 'underline' }}>S</Bt>
-        <Bt titre="Indice (H₂O)" on={() => commande('subscript')} off={!!tabCtx} actif={barre.sub}>x<sub>2</sub></Bt>
-        <Bt titre="Exposant (m², mol·L⁻¹)" on={() => commande('superscript')} off={!!tabCtx} actif={barre.sup}>x<sup>2</sup></Bt>
+        <Bt titre="Indice : petit chiffre en bas (H₂O)" on={() => commande('subscript')} off={!!tabCtx} actif={barre.sub}><span className="tx-ie" aria-label="Indice">x<span className="tx-ie-b tx-ie-bas">2</span></span></Bt>
+        <Bt titre="Exposant : petit chiffre en haut (m², mol·L⁻¹)" on={() => commande('superscript')} off={!!tabCtx} actif={barre.sup}><span className="tx-ie" aria-label="Exposant">x<span className="tx-ie-b tx-ie-haut">2</span></span></Bt>
         <span className="tb-sep"/>
         <Menu compact nom={<span style={{ fontWeight: 800, borderBottom: '3px solid #dc2626' }}>A</span>} aide="Couleur du texte">
           <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte">{COULEURS_TEXTE.map(([n, c]) => <button type="button" key={c} onClick={() => (tabCtx ? actionTab(colorerCases('fg', c === '#111827' ? 0 : c)) : commande('foreColor', c))} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
@@ -886,6 +888,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       </div>
       </div>
       {outilIns === 'symboles' && <div className="tx-inserer" data-symboles="1" role="region" aria-label="Symboles et unités" onMouseDown={ev => ev.preventDefault()}>
+        <div className="tx-inserer-tete"><b className="tx-inserer-titre-bloc">Symboles et unités</b>
+          <button type="button" className="tx-inserer-x" onClick={() => setOutilIns(null)} aria-label="Fermer les symboles" title="Fermer">✕</button></div>
         {SYMBOLES.map(([nom, liste]) => <div key={nom} className="tx-symboles-ligne"><span className="gr-note">{nom}</span>
           {liste.map(t => <button key={t} onClick={() => insererSymbole(t)} style={btn(false, '#475569')} aria-label={`Insérer ${t}`}>{t}</button>)}</div>)}
       </div>}
