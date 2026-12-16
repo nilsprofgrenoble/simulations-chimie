@@ -1,14 +1,14 @@
 // Schémas des cartes « À retenir » de la simulation 434 « Rectification et bilan de matière » (viewBox 300 de large, texte ≥ 12,5).
+import { Fleche } from './rectifFleche';
 const BLEU = '#0369a1', ORANGE = '#ea580c', ORANGEF = '#c2410c', VERT = '#15803d', GRIS = '#475569', INK = '#0f172a', VIOLET = '#7c3aed';
 const Cadre = ({ h, label, children }) => (
   <svg viewBox={`0 0 300 ${h}`} width="100%" role="img" aria-label={label} style={{ display: 'block', maxWidth: 320, margin: '0 auto' }}>
-    <defs><marker id="rcA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={GRIS}/></marker>
-      <marker id="rcO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={ORANGE}/></marker></defs>
     <rect x="1.5" y="1.5" width="297" height={h - 3} rx="12" fill="#f8fafc" stroke="#e2e8f0"/>{children}</svg>);
 const Sub = ({ children }) => <tspan fontSize="0.74em" dy="0.32em">{children}</tspan>;
 const Back = () => <tspan dy="-0.32em">{"​"}</tspan>;
 const Col = ({ x = 100, y = 20, h = 130 }) => <rect x={x} y={y} width="56" height={h} rx="8" fill="#f1f5f9" stroke={GRIS} strokeWidth="2"/>;
-const A = ({ d, o }) => <path d={d} fill="none" stroke={o ? ORANGE : GRIS} strokeWidth="3.4" strokeLinejoin="round" markerEnd={o ? 'url(#rcO)' : 'url(#rcA)'}/>;
+// flèches : même pointe partout (11 de long, 12 de large), trait 3,4 ; couleur grise, orange (o) ou au choix (c)
+const A = ({ d, o, c }) => <Fleche d={d} couleur={c || (o ? ORANGE : GRIS)} w={3.4} tete={[11, 6]}/>;
 
 // 1. Bilan global : ce qui entre = ce qui sort
 export const SvgRetenirGlobal = () => (
@@ -36,7 +36,7 @@ export const SvgRetenirResoudre = () => (
   <Cadre h={176} label="Deux bilans, un sur le débit total et un sur le constituant volatil, forment un système de deux équations à deux inconnues D et W : on les résout, on trouve D puis W.">
     <rect x="16" y="18" width="268" height="40" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="150" y="44" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={INK}>F = D + W</text>
     <rect x="16" y="68" width="268" height="40" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="150" y="94" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={INK}>F·z<Sub>F</Sub><Back/> = D·x<Sub>D</Sub><Back/> + W·x<Sub>W</Sub><Back/></text>
-    <path d="M150 112 V136" stroke={ORANGE} strokeWidth="3.4" markerEnd="url(#rcO)"/>
+    <A o d="M150 112 V136"/>
     <text x="150" y="162" textAnchor="middle" fontSize="14" fontWeight="700" fill={ORANGEF}>deux équations : on trouve D et W</text>
   </Cadre>);
 
@@ -58,7 +58,7 @@ export const SvgRetenirReflux = () => (
 export const SvgRetenirDebits = () => (
   <Cadre h={170} label="Au condenseur total, toute la vapeur V est condensée : une partie L retourne dans la colonne, le reste D est soutiré. Le débit de vapeur est donc V égal à L plus D.">
     <rect x="20" y="30" width="86" height="40" rx="8" fill="#fff" stroke={BLEU} strokeWidth="2"/><text x="63" y="56" textAnchor="middle" fontSize="15" fontWeight="700" fill={BLEU}>V</text>
-    <path d="M110 50 H140" stroke={GRIS} strokeWidth="3" markerEnd="url(#rcA)"/>
+    <A d="M110 50 H140"/>
     <rect x="144" y="14" width="64" height="30" rx="7" fill="#fff" stroke={ORANGE} strokeWidth="2"/><text x="176" y="35" textAnchor="middle" fontSize="14" fontWeight="700" fill={ORANGEF}>L</text>
     <rect x="144" y="56" width="64" height="30" rx="7" fill="#fff" stroke={GRIS} strokeWidth="2"/><text x="176" y="77" textAnchor="middle" fontSize="14" fontWeight="700" fill={INK}>D</text>
     <text x="216" y="35" fontSize="12.5" fill={GRIS}>retourne</text><text x="216" y="77" fontSize="12.5" fill={GRIS}>soutiré</text>
@@ -70,7 +70,7 @@ export const SvgRetenirDebits = () => (
 export const SvgRetenirCompromis = () => (
   <Cadre h={176} label="Quand on augmente le taux de reflux, le distillat est plus pur mais le débit de vapeur augmente : il faut davantage d’énergie au bouilleur. Le taux de reflux est un compromis.">
     <text x="150" y="26" textAnchor="middle" fontSize="14.5" fontWeight="700" fill={INK}>R augmente</text>
-    <path d="M110 36 L72 74" stroke={VERT} strokeWidth="3.4" markerEnd="url(#rcA)"/><path d="M190 36 L228 74" stroke={ORANGE} strokeWidth="3.4" markerEnd="url(#rcO)"/>
+    <A c={VERT} d="M110 36 L72 74"/><A o d="M190 36 L228 74"/>
     <rect x="16" y="80" width="116" height="52" rx="9" fill="#fff" stroke={VERT} strokeWidth="2"/><text x="74" y="103" textAnchor="middle" fontSize="13" fontWeight="700" fill={VERT}>séparation</text><text x="74" y="122" textAnchor="middle" fontSize="13" fontWeight="700" fill={VERT}>meilleure</text>
     <rect x="168" y="80" width="116" height="52" rx="9" fill="#fff" stroke={ORANGE} strokeWidth="2"/><text x="226" y="103" textAnchor="middle" fontSize="13" fontWeight="700" fill={ORANGEF}>V plus grand</text><text x="226" y="122" textAnchor="middle" fontSize="13" fontWeight="700" fill={ORANGEF}>plus d’énergie</text>
     <text x="150" y="160" textAnchor="middle" fontSize="12.5" fill={GRIS}>on cherche le meilleur compromis</text>

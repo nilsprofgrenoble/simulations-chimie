@@ -1,6 +1,6 @@
 // Scènes de la simulation 434 « Rectification et bilan de matière » : schéma d'une colonne de rectification continue (flux et compositions)
 // et barres de bilan (le constituant le plus volatil entre et sort : F·z_F = D·x_D + W·x_W).
-import { useId } from 'react';
+import { Fleche } from './rectifFleche';
 
 const INK = '#0f172a', GRIS = '#475569', BLEU = '#0369a1', ORANGE = '#ea580c', ORANGEF = '#c2410c', VERT = '#15803d', VIOLET = '#7c3aed';
 const halo = { paintOrder: 'stroke', stroke: '#fff', strokeWidth: 3.5, strokeLinejoin: 'round' };
@@ -12,15 +12,14 @@ const eps = (q, ref) => (q > 0 && ref > 0 ? 2.6 + 4.4 * Math.min(1, q / ref) : 4
 // v : textes affichés ({F, zF, xD, xW, D, W, L, V, Lb, Vb}) ; une clé absente ou null = lettre seule ou rien selon `lettres`.
 // q : débits numériques pour l'épaisseur des flèches ; foc : flux à surligner en orange ; montre : { reflux, bas, compo }.
 export function SvgColonne({ v = {}, q = null, foc = [], montre = {}, titre = 'Colonne de rectification continue', etroit = false }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, ''), { reflux = false, bas = false, compo = true } = montre, ref = q ? q.F : 0;
+  const { reflux = false, bas = false, compo = true } = montre, ref = q ? q.F : 0;
   const c = k => (foc.includes(k) ? ORANGE : GRIS), tc = k => (foc.includes(k) ? ORANGEF : INK), w = k => (q && q[k] != null ? eps(q[k], ref) : 4), fs = etroit ? 16 : 13.5;
-  const mk = k => <marker key={k} id={`${id}${k}`} viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill={c(k)}/></marker>;
-  const ar = (k, d) => <path d={d} fill="none" stroke={c(k)} strokeWidth={w(k)} strokeLinejoin="round" markerEnd={`url(#${id}${k})`}/>;
+  // pointes de même taille pour toutes les flèches (plus larges que le trait le plus épais, 7)
+  const ar = (k, d) => <Fleche d={d} couleur={c(k)} w={w(k)} tete={[14, 8]}/>;
   const txt = (x, y, k, lettre, sub, val, anchor = 'start') => <text x={x} y={y} textAnchor={anchor} fontSize={fs} fontWeight="700" fill={tc(k)} style={halo}>{lettre}{sub ? <Sub>{sub}</Sub> : null}{sub ? <Back/> : null}{val != null && val !== '' ? ` = ${val}` : ''}</text>;
   const aria = `${titre} : l’alimentation F entre au milieu, le distillat D sort en tête après le condenseur, le résidu W sort en pied par le bouilleur${reflux ? ' ; une partie du liquide condensé L retourne en tête et la vapeur V monte' : ''}.`;
   return (
     <svg {...cadre(480, 304)} role="img" aria-label={aria}>
-      <defs>{['F', 'D', 'W', 'L', 'V', 'Lb', 'Vb'].map(mk)}</defs>
       {!etroit && <text x="14" y="20" fontSize="14.5" fontWeight="700" fill={INK}>{titre}</text>}
       <rect x="130" y="36" width="70" height="216" rx="10" fill="#f1f5f9" stroke={GRIS} strokeWidth="2"/>
       {[56, 84, 112, 168, 196, 224].map(y => <line key={y} x1="136" x2="194" y1={y} y2={y} stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="5 3"/>)}
