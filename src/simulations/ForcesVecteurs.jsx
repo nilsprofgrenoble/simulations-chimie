@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suivi";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, IndiceDefi, avecIndices } from "../commun";
+  BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, accepte, IndiceDefi, avecIndices } from "../commun";
 import { G, ASTRES, astre, gravite, forceGrav, fr, sci, PX_CM, ECHELLES, caracteristiques, conforme } from "./forcesModele";
 import { DefsMeca, FondCiel, CaisseBois, Pousseur, Patineur } from './MecaDecor';
 import { Pic, AvecPicto } from "../Pictos";
@@ -90,7 +90,7 @@ function PlancheForce({ scene, vec, setVec, editable, echelle, fantome, aide = t
   for (let y = 0; y <= H; y += PX_CM) lignes.push(<line key={`y${y}`} x1="0" y1={y} x2={W} y2={y} stroke="#e2e8f0" strokeWidth="1"/>);
   const F = vec.L * echelle;
   return (
-    <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${sc.titre}. Vecteur force de ${vec.L} cm à l’échelle 1 cm pour ${echelle} N`}
+    <svg ref={svg} viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${sc.titre}. Vecteur force à l’échelle 1 cm pour ${echelle} N`}
       style={{ maxWidth: 480, margin: '0 auto', display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10, touchAction: 'none', userSelect: 'none' }}
       onPointerMove={e => { if (drag.current && editable) mettre(e); }} onPointerUp={() => { drag.current = false; }} onPointerCancel={() => { drag.current = false; }}>
       <DefsMeca/>
@@ -255,7 +255,7 @@ function evaluerDefi(d, vec) {
       [r.okL, r.okL ? 'Longueur correcte.' : `Longueur : ${fr(d.F, 0)} N à l’échelle 1 cm ↔ ${d.echelle} N donne ${fr(d.F / d.echelle, 1)} cm (tu as ${fr(vec.L, 2)} cm).`],
       [r.okAng, r.okAng ? 'Direction et sens corrects.' : 'Direction ou sens incorrect : relis la consigne.']] };
   }
-  const x = lireNombre(d.reps.F), v = attendu(d), ok = Number.isFinite(x) && proche(x, v, 0.03);
+  const x = lireNombre(d.reps.F), v = attendu(d), ok = Number.isFinite(x) && accepte(x, d.reps.F, v, d.type === 'lire' ? 0.10 : 0.03);
   return { ok, lignes: [[ok, ok ? `Correct : ${fr(v, v < 10 ? 2 : 1)} N.` : d.type === 'lire' ? 'Mesure la longueur de la flèche (en cm) puis multiplie par le nombre de newtons que représente 1 cm.' : 'Pas encore : revois la formule P = m × g (ou F = G × M × m / R²) et les unités.']] };
 }
 function VoletDefi({ defi, setDefi, changerType, vec }) {
@@ -271,8 +271,8 @@ function VoletDefi({ defi, setDefi, changerType, vec }) {
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
         {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => changerType(t)} style={stylePetitBouton(defi.type === t, '#0ea5e9')}>{lireProgression()[`${SIM}:defi.${t}`] ? <><Pic n="ok"/></> : ''}{l}</button>)}</div>
-      {defi.type === 'lire' && <><div style={txt}><Pic n="target"/>{sc.titre}. Le vecteur représente la force <Fn a={sc.auteur} r={sc.receveur}/>. À l’échelle <strong>1 cm ↔ {defi.echelle} N</strong>, quelle est son intensité ?</div>{saisie}</>}
-      {defi.type === 'tracer' && <div style={txt}><Pic n="target"/>{sc.titre}. Trace le vecteur de la force <Fn a={sc.auteur} r={sc.receveur}/> : intensité <strong>{fr(defi.F, 0)} N</strong>, direction et sens :{' '}
+      {defi.type === 'lire' && <><div style={txt}><Pic n="target"/>{sc.titre}. Le vecteur représente la force <Fn a={sc.auteur} r={sc.receveur} vec/>. À l’échelle <strong>1 cm ↔ {defi.echelle} N</strong>, quelle est son intensité ?</div>{saisie}</>}
+      {defi.type === 'tracer' && <div style={txt}><Pic n="target"/>{sc.titre}. Trace le vecteur de la force <Fn a={sc.auteur} r={sc.receveur} vec/> : intensité <strong>{fr(defi.F, 0)} N</strong>, direction et sens :{' '}
         <strong>{caracteristiques(...Object.values(dxdy(1, defi.ang)), 1).direction}, {caracteristiques(...Object.values(dxdy(1, defi.ang)), 1).sens}</strong>. Échelle : <strong>1 cm ↔ {defi.echelle} N</strong>, point d’application : {sc.pointTxt}.</div>}
       {defi.type === 'poids' && <><div style={txt}><Pic n="target"/>Quel est le poids d’un objet de <strong>{fr(defi.m, defi.m < 1 ? 1 : 0)} kg</strong> à la surface de {a.nom} ?{' '}
         {defi.variante === 'g' ? <>Donnée : à la surface, g = {fr(gravite(a), 1)} N/kg.</> : <>Données : G = {sci(G)} N·m²·kg⁻², M = {sci(a.M)} kg, R = {sci(a.R)} m : calcule la force F = G × M × m / R².</>}</div>{saisie}</>}
@@ -336,7 +336,7 @@ export function SimulationForcesVecteurs() {
       texte: <>Une action mécanique peut s’exercer <strong>par contact</strong> (la main touche la caisse, le sol soutient la caisse, un fil tire un objet) ou <strong>à distance</strong> (la Terre attire une pomme sans la toucher, un aimant attire un clou).
         <ExempleResolu>Un livre est posé sur une table. La <strong>table</strong> exerce sur lui une action <strong>de contact</strong> (le support le pousse vers le haut). La <strong>Terre</strong> exerce sur lui une action <strong>à distance</strong> (son poids, vers le bas). Un seau suspendu à une corde : la corde le tire (contact), la Terre l’attire (à distance).</ExempleResolu>
         À vous : un aimant attire une bille d’acier posée à 5 cm de lui.</>,
-      tache: { type: 'qcm', q: 'L’action de l’aimant sur la bille d’acier est une action…', options: ['à distance', 'de contact', 'nulle', 'de contact, car la bille est posée sur la table'], bonne: 0, expl: 'L’aimant ne touche pas la bille : c’est une action à distance, comme l’attraction de la Terre sur une pomme.', indice: 'L’aimant touche-t-il la bille ? Compare avec la Terre, qui attire une pomme sans la toucher.' } },
+      tache: { type: 'qcm', q: 'L’action de l’aimant sur la bille d’acier est une action…', options: ['de contact', 'à distance', 'nulle', 'de contact, car la bille est posée sur la table'], bonne: 1, expl: 'L’aimant ne touche pas la bille : c’est une action à distance, comme l’attraction de la Terre sur une pomme.', indice: 'L’aimant touche-t-il la bille ? Compare avec la Terre, qui attire une pomme sans la toucher.' } },
     { id: 'force', titre: 'On modélise l’action par une force', depart: () => voirVec('caisse', 100, 3, 0),
       texte: <>En physique, on <strong>modélise</strong> une action mécanique par une <strong>force</strong>, représentée par un <strong>vecteur</strong> (une flèche). Une force est caractérisée par <strong>4 informations</strong> : son <strong>point d’application</strong>, sa <strong>direction</strong>, son <strong>sens</strong>, son <strong>intensité</strong> (en newtons, N). La <strong>longueur</strong> de la flèche est proportionnelle à l’intensité : il faut une <strong>échelle</strong>.
         <ExempleResolu>Un homme pousse une caisse avec une force de 300 N, horizontale, vers la droite. Échelle : <strong>1 cm ↔ 100 N</strong>. Longueur de la flèche : {avecIndices('frac(300|100)')} = <strong>3 cm</strong>. La flèche part du point de contact.
@@ -366,7 +366,7 @@ export function SimulationForcesVecteurs() {
       texte: <>Inversement, on peut <strong>retrouver l’intensité</strong> d’une force à partir de la longueur de sa flèche : intensité = longueur (en cm) × valeur d’1 cm.
         <ExempleResolu>Avec l’échelle 1 cm ↔ 100 N, une flèche de 3 cm représente 3 × 100 = 300 N.</ExempleResolu>
         À vous : utilisez la grille (1 carreau = 1 cm) pour mesurer la flèche du tir. Échelle : <strong>1 cm ↔ 40 N</strong>.</>,
-      tache: { type: 'num', q: 'Quelle est l’intensité de la force exercée par le pied sur le ballon ?', unite: 'N', vrai: 100, tol: 0.03, affiche: x => String(x),
+      tache: { type: 'num', q: 'Quelle est l’intensité de la force exercée par le pied sur le ballon ?', unite: 'N', vrai: 100, tol: 0.08, affiche: x => String(x),
         pieges: [[2.5, 'C’est la longueur de la flèche en cm. Multipliez-la par 40 N/cm.'], [40, 'C’est l’échelle (N pour 1 cm). Il faut la multiplier par la longueur de la flèche.'], [40 / 2.5, 'Il ne faut pas diviser : intensité = longueur (en cm) × valeur d’1 cm.']],
         calcul: () => [
           'Je mesure la flèche avec la grille (1 carreau = 1 cm) : elle mesure 2,5 cm.',
@@ -376,7 +376,7 @@ export function SimulationForcesVecteurs() {
     { id: 'notation', titre: 'Intensité ou vecteur ?', depart: null,
       texte: <>On distingue la <strong>force</strong> (le vecteur, avec une flèche : <Vec/>) et son <strong>intensité</strong> (un nombre en newtons : F). La force exercée par l’auteur <em>a</em> sur le receveur <em>r</em> se note <Fn a="a" r="r" vec/>, et son intensité <Fn a="a" r="r"/>.
         <ExempleResolu>Intensité de la force de la main sur la porte : F<sub>main/porte</sub> = 5 N. On n’écrit pas « <Vec/> = 5 N » : un vecteur n’est pas égal à un nombre.</ExempleResolu></>,
-      tache: { type: 'qcm', q: 'Laquelle de ces écritures est correcte ?', options: ['F = 5 N', <span key="v1"><Vec/> = 5 N</span>, 'F = 5', <span key="v2"><Vec/> = 5 N/m</span>], bonne: 0, expl: 'L’intensité est un nombre avec une unité : F = 5 N. Le vecteur force a une direction et un sens, il n’est pas égal à un nombre.', indice: "L’intensité d’une force est un nombre suivi d’une unité. Quelle est l’unité d’une force ? Un vecteur, lui, a aussi une direction et un sens : peut-il être égal à un simple nombre ?" } },
+      tache: { type: 'qcm', q: 'Laquelle de ces écritures est correcte ?', options: ['F = 5 N', <span key="v1"><Vec/> = 5 N</span>, 'F = 5 (sans unité)', <span key="v2"><Vec/> = 5 N/m</span>], bonne: 0, expl: 'L’intensité est un nombre avec une unité : F = 5 N. Le vecteur force a une direction et un sens, il n’est pas égal à un nombre.', indice: "L’intensité d’une force est un nombre suivi d’une unité. Quelle est l’unité d’une force ? Un vecteur, lui, a aussi une direction et un sens : peut-il être égal à un simple nombre ?" } },
     { id: 'oblique', titre: 'Une force oblique', depart: () => voirVec('ballon', 50, 0, 30),
       texte: <>Une force n’est pas toujours horizontale ou verticale. L’angle indique la <strong>direction</strong>, la pointe de la flèche le <strong>sens</strong>.
         <ExempleResolu>Un tir à 30° vers le haut et la droite, de 150 N, échelle 1 cm ↔ 50 N : longueur = {avecIndices('frac(150|50)')} = 3 cm, la flèche fait 30° avec l’horizontale.</ExempleResolu>
@@ -418,7 +418,7 @@ export function SimulationForcesVecteurs() {
     { id: 'recip2', titre: 'Deux patineurs', depart: () => { setAtelier('recip'); setRecip({ scene: 'patin', F: 60, mA: 80, mB: 45, montrer: 'une' }); },
       texte: <>On pourrait croire que le plus lourd pousse plus fort. Faux ! Quand A pousse B, <strong>B pousse A autant</strong>, quelle que soit leur masse. Ce qui change, c’est l’<strong>effet</strong> : le plus léger recule plus vite.
         <ExempleResolu>Si A (80 kg) pousse B (45 kg) avec 20 N, alors B pousse A avec 20 N dans l’autre sens.</ExempleResolu></>,
-      tache: { type: 'qcm', q: 'A pousse B avec une force de 60 N. Que dit le principe des actions réciproques ?', options: ['B exerce sur A une force de 60 N, de sens opposé', 'B exerce sur A une force de 60 N, de même sens', 'B exerce sur A une force plus petite car B est plus léger', 'B n’exerce aucune force sur A'], bonne: 0, expl: 'Les deux forces ont même intensité (60 N) et des sens opposés.', indice: "Principe des actions réciproques : compare l’intensité, la direction et le sens des deux forces, sans te soucier de la masse des objets." } },
+      tache: { type: 'qcm', q: 'A pousse B avec une force de 60 N. Que dit le principe des actions réciproques ?', options: ['B exerce sur A une force de 60 N, de même sens', 'B exerce sur A une force plus petite car B est plus léger', 'B exerce sur A une force de 60 N, de sens opposé', 'B n’exerce aucune force sur A'], bonne: 2, expl: 'Les deux forces ont même intensité (60 N) et des sens opposés.', indice: "Principe des actions réciproques : compare l’intensité, la direction et le sens des deux forces, sans te soucier de la masse des objets." } },
     { id: 'poids1', titre: 'Le poids : une action à distance', depart: () => voirPoids('terre', 0.5, 0),
       retenirTitre: 'À RETENIR : ACTIONS RÉCIPROQUES',
       retenir: <>
@@ -461,12 +461,12 @@ export function SimulationForcesVecteurs() {
     { id: 'grav', titre: 'L’interaction gravitationnelle', depart: () => voirPoids('terre', 1, 0),
       texte: <>Deux objets de masses m<sub>A</sub> et m<sub>B</sub>, dont les centres sont distants de d, s’attirent avec des forces de même intensité : <strong>F = {avecIndices('frac(G × m_A × m_B|d²)')}</strong>, avec G = {sci(G)} N·m²·kg⁻². Le poids est cette force pour un objet proche de la surface d’un astre. En <strong>vecteurs</strong>, la force exercée par A sur B est dirigée vers A : <Fn a="A" r="B" vec/> = − ({avecIndices('frac(G × m_A × m_B|d²)')}) <Vec c="u"/>, avec <Vec c="u"/> le vecteur de longueur 1 dirigé de A vers B.
         <ExempleResolu>Si la distance d <strong>double</strong>, d² est multiplié par 4 : la force est <strong>divisée par 4</strong>. Regardez la valeur de g quand vous augmentez l’altitude.</ExempleResolu></>,
-      tache: { type: 'qcm', q: 'Si la distance entre deux astres est multipliée par 3, la force gravitationnelle…', options: ['est divisée par 9', 'est divisée par 3', 'est multipliée par 3', 'ne change pas'], bonne: 0, expl: 'F est proportionnelle à 1/d² : d × 3 donne frac(F|9).', indice: "La force gravitationnelle est F = frac(G × M × m|d²). Essaie avec une distance d, puis avec 3 d : que devient le dénominateur ?" } },
+      tache: { type: 'qcm', q: 'Si la distance entre deux astres est multipliée par 3, la force gravitationnelle…', options: ['est divisée par 3', 'est multipliée par 3', 'ne change pas', 'est divisée par 9'], bonne: 3, expl: 'F est proportionnelle à 1/d² : d × 3 donne frac(F|9).', indice: "La force gravitationnelle est F = frac(G × M × m|d²). Essaie avec une distance d, puis avec 3 d : que devient le dénominateur ?" } },
     { id: 'iss', titre: '★ La Station spatiale : le poids disparaît-il ?', depart: () => voirPoids('terre', 1, 400),
       texte: <>La Station spatiale internationale orbite à 400 km d’altitude. Les astronautes « flottent » : a-t-on <em>plus de gravité</em> là-haut ? Regardez avec l’altitude réglée à 400 km…
         <ExempleResolu>À la surface, g = 9,8 N/kg. À 400 km, g = {avecIndices('frac(G M|(R + h)²)')} ≈ 8,7 N/kg : la gravité n’a presque pas diminué. Les astronautes flottent parce que la station et eux <strong>tombent ensemble</strong> autour de la Terre (chute libre), pas parce que la gravité a disparu.</ExempleResolu></>,
-      tache: { type: 'num', q: 'Quelle est la force exercée par la Terre sur un objet de 1 kg à 400 km d’altitude ? (regardez la simulation)', unite: 'N', vrai: 8.7, tol: 0.03, affiche: x => fr(x, 1),
-        pieges: [[gravite(astre('terre'), 0), 'C’est la valeur au sol (g = 9,8 N/kg). À 400 km, on est plus loin du centre de la Terre : la distance à utiliser est R + h.'],
+      tache: { type: 'num', q: 'Quelle est la force exercée par la Terre sur un objet de 2 kg à 400 km d’altitude ? (regardez la simulation)', unite: 'N', vrai: 17.4, tol: 0.03, affiche: x => fr(x, 1),
+        pieges: [[8.7, 'C’est la valeur pour 1 kg (le g de la simulation) : multipliez par la masse de 2 kg.'], [gravite(astre('terre'), 0), 'C’est la valeur au sol (g = 9,8 N/kg). À 400 km, on est plus loin du centre de la Terre : la distance à utiliser est R + h.'],
           [0, 'La gravité n’a pas disparu à 400 km : elle vaut encore presque autant qu’au sol. Les astronautes flottent parce qu’ils tombent (chute libre).']],
         calcul: () => {
           const T = astre('terre'), d = T.R + 4e5, g = gravite(T, 4e5);
@@ -474,23 +474,23 @@ export function SimulationForcesVecteurs() {
             'La force de la Terre sur l’objet est son poids à cette altitude : F = m × g, avec g = frac(G × M|(R + h)²) (Terre supposée sphérique).',
             `Distance au centre de la Terre : R + h = 6 378 km + 400 km = 6 778 km = ${sci(d, 3)} m (on convertit en mètres).`,
             `g = frac(G × M|(R + h)²) = frac(${sci(G, 2)} × ${sci(T.M, 2)}|(${sci(d, 3)})²) = ${fr(g, 1)} N/kg.`,
-            `F = m × g = 1 × ${fr(g, 1)} = ${fr(g, 1)} N.`];
+            `F = m × g = 2 × ${fr(g, 1)} = ${fr(2 * g, 1)} N.`];
         },
-        expl: 'F = frac(G M m|(R + h)²) ≈ 8,7 N : presque autant qu’au sol (9,8 N). L’impesanteur vient de la chute libre.', indice: "Cette force est le poids de l’objet : P = m × g. Lis la valeur de g à 400 km dans la simulation (curseur d’altitude)." } },
+        expl: 'F = frac(G M m|(R + h)²) ≈ 17,4 N pour 2 kg, soit 8,7 N par kilogramme : presque autant qu’au sol (9,8 N par kilogramme). L’impesanteur vient de la chute libre.', indice: "Cette force est le poids de l’objet : P = m × g. Lis la valeur de g à 400 km dans la simulation (curseur d’altitude)." } },
     { id: 'fin', titre: 'Bravo ! Le bilan', depart: null,
       retenirTitre: 'À RETENIR : LA GRAVITATION',
       retenir: <>
         <Schema aria="Deux astres A et B s’attirent avec deux forces de même intensité, de sens opposés, dirigées l’une vers l’autre ; d est la distance entre leurs centres" h={190}>
-          <circle cx="66" cy="64" r="30" fill="#bfdbfe" stroke={NOIR} strokeWidth="2"/><T x={66} y={70} a="middle" s={18} w={800}>A</T>
-          <circle cx="296" cy="64" r="20" fill="#fecaca" stroke={NOIR} strokeWidth="2"/><T x={296} y={70} a="middle" s={18} w={800}>B</T>
-          <Fl x1={96} y1={64} x2={166} y2={64} c="#c2410c" w={4}/><Fl x1={276} y1={64} x2={206} y2={64} c="#0072b2" w={4}/>
+          <circle cx="66" cy="64" r="30" fill="#bfdbfe" stroke={NOIR} strokeWidth="2"/><T x={66} y={54} a="middle" s={18} w={800}>A</T>
+          <circle cx="296" cy="64" r="20" fill="#fecaca" stroke={NOIR} strokeWidth="2"/><T x={296} y={56} a="middle" s={18} w={800}>B</T>
+          <Fl x1={66} y1={64} x2={156} y2={64} c="#c2410c" w={4}/><Fl x1={296} y1={64} x2={206} y2={64} c="#0072b2" w={4}/>
           <TV x={110} y={50} c="#c2410c" s={16}>F</TV><T x={123} y={55} s={15} c="#c2410c" w={700}>B/A</T>
           <TV x={226} y={50} c="#0072b2" s={16}>F</TV><T x={239} y={55} s={15} c="#0072b2" w={700}>A/B</T>
           <line x1="66" y1="118" x2="296" y2="118" stroke={NOIR} strokeWidth="1.5"/><line x1="66" y1="110" x2="66" y2="126" stroke={NOIR} strokeWidth="1.5"/><line x1="296" y1="110" x2="296" y2="126" stroke={NOIR} strokeWidth="1.5"/>
           <T x={181} y={112} a="middle" s={16} w={700}>d (centre à centre)</T>
           <T x={180} y={156} a="middle" s={15} c="#b91c1c" w={700}>d × 2 ⇒ F ÷ 4</T><T x={180} y={178} a="middle" s={15} c="#b91c1c" w={700}>d × 10 ⇒ F ÷ 100</T>
         </Schema>
-        <Cle>Plus c’est loin, moins ça attire : F est divisée par d².</Cle>
+        <Cle>Plus c’est loin, moins ça attire : F est inversement proportionnelle à d².</Cle>
         <Formule><mi>F</mi><mo>=</mo><mfrac><mrow><mi>G</mi><mo>×</mo><msub><mi>m</mi><mtext>A</mtext></msub><mo>×</mo><msub><mi>m</mi><mtext>B</mtext></msub></mrow><msup><mi>d</mi><mn>2</mn></msup></mfrac></Formule>
         <Formule><mi>G</mi><mo>=</mo><mn>6,67</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup><mtext> N·m²·kg⁻²</mtext></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>

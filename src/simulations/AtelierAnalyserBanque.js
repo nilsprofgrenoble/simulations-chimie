@@ -2594,7 +2594,7 @@ export const PREVOIR = [
       F('sans air, les objets tombent plus vite sur la Lune', 'On néglige aussi l’air sur Terre : l’air n’explique pas la différence.'),
     ] } },
   { id: 'frc-vecteur-sens', domaine: 'Forces et principe d’inertie', titre: 'Le vecteur de la force d’une corde',
-    enonce: 'Une enfant, debout à droite d’une luge posée sur la neige, tire la luge vers elle avec une corde horizontale : on représente la force de la corde sur la luge par un vecteur. L’enfant change ensuite de côté : il passe à gauche de la luge et tire de la même façon.', q: 'Par rapport au premier vecteur, le nouveau vecteur de la force de la corde sur la luge…', options: [
+    enonce: 'Un enfant, debout à droite d’une luge posée sur la neige, tire la luge vers lui avec une corde horizontale : on représente la force de la corde sur la luge par un vecteur. L’enfant change ensuite de côté : il passe à gauche de la luge et tire de la même façon.', q: 'Par rapport au premier vecteur, le nouveau vecteur de la force de la corde sur la luge…', options: [
       V('est de même direction, de sens opposé, et part toujours de la luge', 'La corde reste horizontale (même direction) mais la traction se fait maintenant vers la gauche : le sens est opposé. On dessine la flèche à partir de l’objet sur lequel la force s’exerce : la luge.'),
       F('est identique : la corde est toujours horizontale', 'La direction est la même, mais le sens dépend du côté où se trouve l’enfant qui tire : il s’inverse.'),
       F('part maintenant de l’enfant, puisque c’est lui qui tire', 'Un vecteur force part de l’objet qui subit la force : ici la luge, pas l’enfant.'),
