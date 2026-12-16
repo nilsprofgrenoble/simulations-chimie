@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, LigneMesure, fmt, lireNombre, proche, IndiceDefi, avecIndices } from "../commun";
+  BoutonsModes, LigneMesure, fmt, lireNombre, proche, accepte, diagnostiquer, VoirCorrection, IndiceDefi, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
 import { copierFigure } from "../copieGraphique";
 import { compacterSvg } from "../compteRendu";
@@ -539,6 +539,13 @@ Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même 
 // ---------------------------------------------------------------------------
 // Défi : « fluide mystère » tiré au hasard
 // ---------------------------------------------------------------------------
+const RAISON_TYPE = {
+  newtonien: "La courbe de montée est une droite qui passe par l’origine : τ est proportionnel à γ̇, la viscosité est constante.",
+  "plastique-ideal": "La courbe de montée est une droite qui ne passe pas par l’origine : il faut dépasser un seuil τ₀ pour que le fluide s’écoule, puis τ croît proportionnellement à γ̇.",
+  "plastique-non-ideal": "La courbe de montée ne passe pas par l’origine (seuil) et s’incurve vers le bas : η diminue quand γ̇ augmente.",
+  pseudoplastique: "La courbe de montée passe par l’origine et s’incurve vers le bas : η diminue quand γ̇ augmente, sans seuil.",
+  rheoepaississant: "La courbe de montée passe par l’origine et s’incurve vers le haut : η augmente quand γ̇ augmente.",
+};
 function VoletDefi({ onValide }) {
   const nouveau = () => ({ f: tirerFluideMystere(), permut: Math.floor(Math.random() * 5) });
   const [t, setT] = useState(nouveau);
@@ -553,7 +560,7 @@ function VoletDefi({ onValide }) {
   const justes = {
     type: qType === types.bonne,
     thixo: qThixo === bonneThixo,
-    eta: proche(lireNombre(saisie), f.etaVraie, 0.05),
+    eta: accepte(lireNombre(saisie), saisie, f.etaVraie, 0.05),
   };
   const tous = justes.type && justes.thixo && justes.eta;
   const reinit = () => { setT(nouveau()); setQType(null); setQThixo(null); setSaisie(""); setVerifie(false); };
@@ -568,7 +575,7 @@ function VoletDefi({ onValide }) {
           {verifie && i === bonne ? "✓ " : val === i && verifie ? "✗ " : ""}{o}
         </button>
       ))}
-      {verifie && <div style={{ fontSize: 13.5, color: justes[cle] ? "#15803d" : "#b91c1c" }}>{justes[cle] ? "Bien vu !" : "La bonne réponse est signalée en vert."}</div>}
+      {verifie && <div style={{ fontSize: 13.5, color: justes[cle] ? "#15803d" : "#b91c1c" }}>{justes[cle] ? "Bien vu !" : `La bonne réponse est signalée en vert. ${cle === "type" ? RAISON_TYPE[f.type] : f.thixotrope ? "Ici le retour passe nettement sous l’aller : la structure détruite à la montée ne se reforme pas aussitôt, le fluide est thixotrope." : "Ici le retour se superpose à l’aller : la structure se reforme aussi vite qu’elle se détruit, le fluide n’est pas thixotrope."}`}</div>}
       <IndiceDefi cache={verifie && justes[cle]}>{indice}</IndiceDefi>
     </div>
   );
@@ -604,7 +611,8 @@ function VoletDefi({ onValide }) {
               placeholder="Réponse" style={{ padding: "6px 8px", borderRadius: 8, border: "1px solid #cbd5e1", width: 140, fontSize: 16 }} />
             <span style={{ fontSize: 13, color: KIT.txt2 }}>Pa·s, 2 chiffres significatifs</span>
           </div>
-          {verifie && <div style={{ fontSize: 13.5, color: justes.eta ? "#15803d" : "#b91c1c" }}>{justes.eta ? "Bien vu !" : `Attendu : environ ${fmt(f.etaVraie, 2)}${NB}Pa·s.`}</div>}
+          {verifie && <div style={{ fontSize: 13.5, color: justes.eta ? "#15803d" : "#b91c1c" }}>{justes.eta ? "Bien vu !" : diagnostiquer(saisie, f.etaVraie, { tol: 0.05, pieges: [[f.etaVraie * 1000, "Votre valeur est en mPa·s : la réponse est demandée en Pa·s (1 Pa·s = 1 000 mPa·s)."], [1 / f.etaVraie, "Vous avez calculé γ̇ ÷ τ : la viscosité est η = τ ÷ γ̇."], ...f.gammas.filter((g) => g !== f.gq).map((g) => [f.aller[f.gammas.indexOf(g)] / g, `Vous avez pris la ligne γ̇ = ${g} s⁻¹ : il faut lire τ pour γ̇ = ${f.gq} s⁻¹.`]), [f.retour[f.gammas.indexOf(f.gq)] / f.gq, "Vous avez lu τ à la descente : la consigne demande la valeur de la montée."]] })}</div>}
+          {verifie && !justes.eta && <VoirCorrection>η = τ ÷ γ̇ = {fmt(f.aller[f.gammas.indexOf(f.gq)], 3)} Pa ÷ {f.gq}{NB}s⁻¹ = <b>{fmt(f.etaVraie, 2)}{NB}Pa·s</b> (τ lu à la montée dans le tableau).</VoirCorrection>}
           <IndiceDefi cache={verifie && justes.eta}>
             η = τ / γ̇ : lis τ à la montée dans le tableau pour ce gradient, divise par γ̇. Une réponse à 5 % près est acceptée (arrondi à 2 chiffres significatifs).
           </IndiceDefi>
@@ -742,7 +750,7 @@ export function SimulationRheoCourbes() {
         type: "num", q: "Rapport frac(η(1 s⁻¹)|η(300 s⁻¹)) de la peinture B", unite: "(sans unité)", vrai: 28000 / 816, tol: 0.05, affiche: (v) => fmt(v, 1), cs: 2,
         calcul: () => ["Données lues : η(1 s⁻¹) = 28 000 mPa·s et η(300 s⁻¹) = 816 mPa·s (même unité, le rapport n’a pas d’unité).", `Rapport = 28 000 ÷ 816 ≈ ${fmt(28000 / 816, 1)}.`],
         pieges: [[816 / 28000, "Vous avez inversé le rapport : il faut η à 1 s⁻¹ divisée par η à 300 s⁻¹."]],
-        expl: <>La viscosité de la peinture B est divisée par environ 34 entre 1 et 300 s⁻¹ (pour la A, par environ 21) : les deux peintures sont <strong>rhéofluidifiantes</strong>. La courbe de B ne part pas de l’origine : un <em>seuil apparent</em> de l’ordre de 13 Pa (extrapolé : à confirmer aux très bas gradients, à l’étape suivante) en ferait un plastique non idéal, alors que celui de A est faible.</>,
+        expl: <>La viscosité de la peinture B est divisée par environ 34 entre 1 et 300 s⁻¹ (pour la A, par environ 21) : les deux peintures sont <strong>rhéofluidifiantes</strong>. La courbe de B ne part pas de l’origine : un <em>seuil apparent</em> de l’ordre de 14 Pa (extrapolé : à confirmer aux très bas gradients, à l’étape suivante) en ferait un plastique non idéal, alors que celui de A est faible.</>,
         indice: "Lis les deux viscosités dans l’énoncé : « η(1 s⁻¹) = 28 000 mPa·s et η(300 s⁻¹) = 816 mPa·s ». Un rapport de deux grandeurs de même unité n’a pas d’unité.",
       },
     },
@@ -753,7 +761,7 @@ export function SimulationRheoCourbes() {
       </>,
       tache: {
         type: "num", q: "Palier de contrainte de la peinture B quand γ̇ tend vers 0 (moyenne des trois valeurs données)", unite: "Pa", vrai: SEUIL_B_LU, tol: 0.06, affiche: (v) => fmt(v, 1), cs: 3,
-        calcul: () => [`Moyenne = (${nombreFr(TAU_RHEO.B[0])} + ${nombreFr(TAU_RHEO.B[1])} + ${nombreFr(TAU_RHEO.B[2])}) ÷ 3 = ${nombreFr(SEUIL_B_LU)} Pa.`, "Cette valeur est le seuil d’écoulement apparent τ₀ de la peinture B."],
+        calcul: () => [`Moyenne = (${nombreFr(TAU_RHEO.B[0])} + ${nombreFr(TAU_RHEO.B[1])} + ${nombreFr(TAU_RHEO.B[2])}) ÷ 3 = ${nombreFr(SEUIL_B_LU)} Pa.`, "Ce palier, de l’ordre de 14 Pa, est le seuil d’écoulement apparent τ₀ de la peinture B (un modèle ajusté donne une valeur voisine, 13,5 Pa : la lecture directe du palier est un peu supérieure)."],
         pieges: [[TAU_RHEO.B[0] + TAU_RHEO.B[1] + TAU_RHEO.B[2], "Vous avez additionné les trois valeurs : divisez par 3 pour la moyenne."], [0, "La contrainte ne tend pas vers zéro : la courbe reste sur un palier."]],
         expl: <>Aux très bas gradients, la contrainte de B ne tend <strong>pas vers 0</strong> : elle reste sur un <strong>palier d’environ {fmt(SEUIL_B_LU, 0)}{NB}Pa</strong>. C’est la <strong>contrainte seuil</strong> apparente τ₀ : en dessous, la peinture ne coule pas, ce qui l’empêche de couler sur le mur ou de sédimenter dans le pot. Avec le seul viscosimètre, on ne pouvait que l’<em>extrapoler</em> : des seuils de 10 à 15 Pa ajustent aussi bien les mesures à γ̇ ≥ 1 s⁻¹.</>,
         indice: "Additionne les trois contraintes, puis divise par 3. Le résultat est en Pa.",

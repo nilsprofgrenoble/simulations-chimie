@@ -118,8 +118,8 @@ export function FCisaillement({ maxWidth = 320 }) {
       <rect x="70" y="176" width="200" height="14" fill="#cbd5e1" stroke="#475569" />
       <rect x="70" y="54" width="200" height="122" fill="#fde68a" opacity="0.45" />
       {[0, 1, 2, 3].map((i) => {
-        const y = 78 + i * 28, v = 150 - i * 36;
-        return <Fl key={i} x1={70} y1={y} x2={70 + v * 0.6 + 20} y2={y} c={BLEU} w={2.4} />;
+        const y = 78 + i * 28, v = (176 - y) * 108 / 122;   // la pointe suit le profil linéaire (nul au plan fixe)
+        return <Fl key={i} x1={70} y1={y} x2={70 + v} y2={y} c={BLEU} w={2.4} />;
       })}
       <line x1="70" y1="176" x2="178" y2="54" stroke={NOIR} strokeDasharray="4 3" strokeWidth="1.5" />
       <Fl x1={150} y1={30} x2={240} y2={30} c={ROUGE} w={3.5} />
@@ -131,6 +131,7 @@ export function FCisaillement({ maxWidth = 320 }) {
       <text x="26" y="120" fontSize="16" fontWeight="700" fill={NOIR}>e</text>
       <text x="186" y="170" fontSize="14" fontWeight="700" fill={NOIR}>aire S</text>
       <text x="80" y="212" fontSize="14" fill={GRIS}>plan fixe</text>
+      <text x="150" y="212" fontSize="13" fill={GRIS}>e : épaisseur de fluide</text>
     </Svg>
   );
 }
