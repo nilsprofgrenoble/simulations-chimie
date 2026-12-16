@@ -1,10 +1,9 @@
 // Exercices ANA, VAL et S'APP de la simulation 435 « Le château d'eau du labo : modèle et mesure » (terminale STL, SPCL, Systèmes et procédés).
-// Préfixe : chl-. Les REA sont les familles « chl-calcul-debit » et « chl-calcul-equilibre » d'AtelierRealiserBanque.jsx.
+// Préfixe : chl-. Les REA sont les familles « chl-calcul-debit » et « chl-calcul-cycle » d'AtelierRealiserBanque.jsx.
 // Les chiffres sont donnés dans les énoncés, jamais tirés du modèle caché de la simulation (leçon de SAPP919).
 // Capacités exigibles visées (programme de SPCL de terminale STL, texte du BO) :
 //   [DEBIT]  « Exprimer la relation entre le débit volumique d’un fluide et sa vitesse d’écoulement. » et
 //            « Exploiter la conservation du débit pour des écoulements permanents incompressibles. » (transport des fluides : le niveau monte de Q/S par seconde)
-//   [BERN]   « Exploiter le théorème de Bernoulli pour un fluide incompressible. » (la vidange par un robinet en est une conséquence, donnée comme relation)
 //   [TOR]    « Tracer et exploiter l’évolution temporelle des grandeurs utiles pour des régulations TOR à un seuil et à deux seuils de basculement fixés. »
 //   [NIVEAU] capacité expérimentale « Concevoir et mettre en œuvre un protocole pour estimer la hauteur de liquide dans un réservoir. »
 import { presenter } from './presenter.js';
@@ -34,34 +33,35 @@ export const CHL_ANA = [
       F('Q_p = v seul : la section ne compte pas pour un débit', 'Un débit volumique s’exprime en mL/s : il faut une section pour passer d’une vitesse à un débit.'),
     ] } },
 
-  // [BERN] Erreur visée : « la vidange se fait en droite », donc la seconde moitié dure autant que la première.
-  { id: 'chl-ana-vidange', domaine: DOM, titre: 'La seconde moitié de la vidange',
-    ...presenter({ contexte: `${CTX} La pompe est arrêtée, on ouvre le robinet : la cuve se vide. Le niveau passe de 20${NB}cm à 10${NB}cm en une durée t₁, puis de 10${NB}cm à 0${NB}cm (au niveau du robinet) en une durée t₂.` }),
-    q: 'Comment se compare t₂ à t₁ ?', options: [
-      F('t₂ = t₁ : autant d’eau dans chaque moitié', 'Les volumes sont égaux, mais l’eau ne sort pas au même débit dans les deux moitiés.'),
-      F('t₂ < t₁ : il reste moins d’eau, elle part plus vite', 'Il reste moins d’eau au-dessus du robinet : elle sort moins vite, pas plus vite.'),
-      V('t₂ > t₁ : la vidange ralentit en fin de course', 'Moins il y a d’eau au-dessus du robinet, plus elle sort lentement : la seconde moitié dure plus longtemps.'),
-      F('On ne peut rien prévoir sans connaître la section', 'La section change les durées, mais pas leur ordre : la vidange ralentit toujours.'),
+  // [TOR][DEBIT] Erreur visée : « ouvrir le robinet accélère tout » ou « ne change que la descente ».
+  { id: 'chl-ana-robinet', domaine: DOM, titre: 'Ouvrir davantage le robinet',
+    ...presenter({ contexte: `${CTX} Régulation à deux seuils, 19 et 20\u00a0cm. Une montée (pompe en marche) dure 9\u00a0s et une descente (pompe arrêtée) 9\u00a0s. On ouvre un peu plus le robinet, sans toucher à la pompe ni aux seuils.` }),
+    q: 'Que deviennent les durées de montée et de descente ?', options: [
+      F('Les deux durées diminuent, car l’eau circule plus vite', 'La descente accélère, mais la montée ralentit : la cuve gagne moins d’eau quand le robinet est plus ouvert.'),
+      V('La montée dure plus longtemps, la descente moins', 'Pendant la montée, la cuve gagne Q_p − Q_s, qui diminue ; pendant la descente, elle perd Q_s, qui augmente.'),
+      F('Seule la descente change ; la montée ne dépend que de la pompe', 'Le robinet reste ouvert pendant la montée : il retire de l’eau pendant que la pompe en ajoute.'),
+      F('Rien ne change : ce sont les seuils qui fixent les durées', 'Les seuils fixent la hauteur à parcourir, pas la vitesse à laquelle le niveau la parcourt.'),
     ],
-    justification: { q: 'Pourquoi ?', options: [
-      F('Le capteur de pression mesure moins bien les petites hauteurs d’eau', 'Le capteur n’agit pas sur la vidange.'),
-      V('L’eau sort plus vite quand la hauteur d’eau est grande', 'D’après le théorème de Bernoulli, l’eau sort d’autant plus vite que la hauteur d’eau est grande : le débit de sortie diminue pendant la vidange.'),
-      F('Le robinet se referme tout seul', 'Le robinet garde la même ouverture ; c’est la hauteur d’eau qui change.'),
+    justification: { q: 'Quelle écriture le montre ?', options: [
+      V('Montée à frac(Q_p − Q_s|S), descente à frac(Q_s|S)', 'Q_s plus grand : la vitesse de montée diminue et celle de descente augmente.'),
+      F('Montée et descente à frac(Q_p|S)', 'Pompe arrêtée, Q_p n’intervient pas ; pendant la montée, le robinet retire Q_s.'),
+      F('Montée à frac(Q_p + Q_s|S) : le robinet ouvert s’ajoute à la pompe, descente à frac(Q_s|S)', 'Le robinet retire de l’eau : son débit se retranche pendant la montée.'),
     ] } },
 
-  // [BERN][DEBIT] Erreur visée : « avec la pompe en marche, le niveau monte toujours » ou « le robinet plus ouvert vide la cuve ».
-  { id: 'chl-ana-equilibre', domaine: DOM, titre: 'Ouvrir davantage le robinet',
-    ...presenter({ contexte: `${CTX} Sans régulation : la pompe tourne en continu et le robinet est ouvert. Le niveau s’est stabilisé à 16${NB}cm. On ouvre alors un peu plus le robinet, sans toucher à la pompe.` }),
+  // [TOR] Erreur visée : « la carte coupe la pompe exactement au seuil ».
+  { id: 'chl-ana-mesure', domaine: DOM, titre: 'Mesurer moins souvent',
+    ...presenter({ contexte: `${CTX} Régulation à deux seuils, 19 et 20\u00a0cm. Le programme lit h toutes les 0,5\u00a0s ; le niveau dépasse alors chaque seuil d’environ 0,15\u00a0cm. On modifie le programme pour lire h toutes les 3\u00a0s seulement.`,
+      code: 'delay(3000);   // au lieu de delay(500)' }),
     q: 'Que va faire le niveau ?', options: [
-      F('Descendre jusqu’à ce que la cuve soit vide', 'La pompe tourne toujours : quand le niveau baisse, le débit de sortie diminue, jusqu’à égaler à nouveau celui de la pompe.'),
-      V('Descendre, puis se stabiliser plus bas qu’avant', 'Le niveau baisse jusqu’à ce que le débit de sortie redevienne égal au débit de la pompe : ce nouvel équilibre est plus bas.'),
-      F('Rester à 16 cm, car le débit de la pompe n’a pas changé', 'Juste après l’ouverture, il sort plus d’eau qu’il n’en entre : le niveau ne peut pas rester le même.'),
-      F('Monter, car le robinet ouvert aspire l’eau de la pompe', 'Le robinet laisse sortir l’eau : il ne fait pas monter le niveau.'),
+      F('Rester entre 19 et 20 cm, exactement comme avant', 'Entre deux lectures, la carte ne voit pas le niveau franchir le seuil : la pompe continue plus longtemps.'),
+      F('Dépasser moins les seuils, car il y a moins de mesures bruitées', 'Moins de lectures, c’est une réaction plus tardive : le dépassement augmente.'),
+      V('Dépasser davantage les seuils, des deux côtés', 'Jusqu’à 3 s peuvent s’écouler entre le passage du seuil et la lecture : la pompe continue (ou reste arrêtée) pendant ce temps.'),
+      F('Ne plus jamais atteindre le seuil haut', 'Le niveau monte toujours tant que la pompe tourne : il atteint le seuil, puis le dépasse.'),
     ],
-    justification: { q: 'Quand le niveau est-il stable ?', options: [
-      V('Quand il sort autant d’eau qu’il en entre', 'Alors S·frac(dh|dt) = Q_p − Q_s = 0 : le niveau ne varie plus.'),
-      F('Quand la pompe s’arrête enfin de tourner', 'Ici la pompe ne s’arrête jamais : il n’y a pas de régulation.'),
-      F('Quand la cuve est pleine jusqu’au bord du haut', 'Le robinet reste ouvert ; l’équilibre vient de l’égalité des débits.'),
+    justification: { q: 'De combien le niveau peut-il dépasser le seuil haut pendant une montée à 0,1 cm/s ?', options: [
+      F('De 0,1 cm au plus, quelle que soit la durée entre deux lectures', 'Le dépassement grandit avec la durée entre deux lectures.'),
+      V('D’environ 0,3 cm : 0,1 cm/s pendant au plus 3 s', 'Dépassement ≈ vitesse de montée × durée entre deux lectures, sans compter les vagues et le retard de la pompe.'),
+      F('De 3 cm : la durée entre deux lectures, en secondes', 'Il faut multiplier par la vitesse de montée : 0,1 cm/s × 3 s.'),
     ] } },
 
   // [TOR] Erreur visée : écarter les seuils ne change que l’amplitude, ou rend les cycles plus courts.
@@ -100,22 +100,22 @@ export const CHL_VAL = [
       F('Il a seulement mal converti les secondes en minutes', 'Le problème n’est pas l’unité de temps : il manque un facteur 400.'),
     ] }),
 
-  // [TOR][BERN] Erreur visée : croire qu'une régulation à deux seuils oscille toujours.
-  P({ id: 'chl-val-tor', domaine: DOM, niveau: 2, titre: 'Une régulation qui ne coupe jamais la pompe ?', plausible: false,
-    ...presenter({ contexte: `${CTX} Essai sans régulation, robinet ouvert : pompe en continu, le niveau s’est stabilisé à 18${NB}cm. On garde le même robinet et on programme une régulation à deux seuils, 10 et 22${NB}cm.`,
-      suite: '« La pompe va s’arrêter à 22 cm, puis repartir à 10 cm : le niveau oscillera entre les deux seuils. »' }),
-    reperes: [['Niveau stable, pompe en continu', `18${NB}cm`], ['Seuil haut', `22${NB}cm`]],
-    estimation: { q: 'Pompe en marche, robinet ouvert, le niveau peut-il dépasser 18 cm ?', aide: 'Que vaut le débit de sortie quand le niveau atteint 18 cm ?', conclusion: `À 18${NB}cm, le robinet laisse sortir autant d’eau que la pompe en apporte : le niveau ne peut pas monter plus haut, donc il n’atteint jamais 22${NB}cm.`, options: [
-      F('Oui, s’il part de plus bas, il prend de l’élan', 'Le niveau d’une cuve n’a pas d’élan : il monte tant que le débit d’entrée dépasse celui de sortie.'),
-      V('Non : à 18 cm, il sort autant qu’il entre', 'C’est la hauteur d’équilibre : au-dessus, il sortirait plus d’eau qu’il n’en entre.'),
-      F('Oui, car la pompe reste en marche tout le temps', 'La pompe était déjà en marche lors de l’essai sans régulation, et le niveau s’est arrêté à 18 cm.'),
+  // [TOR] Erreur visée : la période réduite à la seule montée.
+  P({ id: 'chl-val-periode', domaine: DOM, niveau: 2, titre: 'La période d’une régulation de niveau', plausible: false,
+    ...presenter({ contexte: `${CTX} Seuils à 19 et 20\u00a0cm. Sur l’enregistrement, le niveau monte à 0,10\u00a0cm/s quand la pompe tourne et descend à 0,12\u00a0cm/s quand elle est arrêtée.`,
+      suite: `Un élève prévoit : « La pompe redémarre toutes les frac(1 cm|0,10 cm/s) = 10\u00a0s. »` }),
+    reperes: [['Écart des seuils', `1\u00a0cm`], ['Montée', `0,10\u00a0cm/s`], ['Descente', `0,12\u00a0cm/s`]],
+    estimation: { q: 'Combien de temps dure une descente d’un seuil à l’autre ?', aide: 'Durée = hauteur parcourue divisée par la vitesse.', conclusion: 'Une descente dure environ 8 s : une période comprend une montée (10 s) et une descente (8 s), soit environ 18 s, pas 10 s.', options: [
+      F('0,12 s, la vitesse de descente', 'C’est une vitesse en cm/s, pas une durée.'),
+      V('Environ 8 s', 'frac(1 cm|0,12 cm/s) ≈ 8,3 s.'),
+      F('Environ 12 s, comme la vitesse', 'Il faut diviser la hauteur par la vitesse : frac(1|0,12) ≈ 8,3 s.'),
     ] },
-    ver: `Le niveau monte jusqu’à 18${NB}cm, hauteur d’équilibre où le débit de sortie égale le débit de la pompe, puis s’y stabilise. Il n’atteint jamais le seuil haut de 22${NB}cm : la pompe ne s’arrête jamais. Pour qu’elle oscille, il faut un seuil haut sous 18${NB}cm, ou fermer un peu le robinet.`,
-    q2: 'Quelle condition l’élève a-t-il oublié de vérifier ?',
+    ver: `Montée : frac(1|0,10) = 10\u00a0s ; descente : frac(1|0,12) ≈ 8\u00a0s. La pompe redémarre à chaque fin de descente : la période vaut environ 18\u00a0s. Sur un vrai poste, elle est même un peu plus longue, car le niveau dépasse un peu les seuils.`,
+    q2: 'Quelle erreur l’élève a-t-il faite ?',
     options: [
-      F('Que le seuil bas soit plus petit que le seuil haut', 'C’est le cas ici (10 < 22 cm) : le problème est ailleurs.'),
-      V('Que la hauteur d’équilibre dépasse bien le seuil haut', 'Sinon le niveau se fige à l’équilibre sous le seuil haut, pompe toujours en marche.'),
-      F('Que la pompe soit assez lente pour ne pas dépasser 22 cm', 'Une pompe plus lente abaisserait encore l’équilibre.'),
+      V('Il n’a compté que la montée, pas la descente', 'Une période contient une montée et une descente entre les deux seuils.'),
+      F('Il a utilisé la vitesse de descente au lieu de celle de montée', 'Il a bien pris la vitesse de montée ; il lui manque la descente.'),
+      F('Il aurait dû multiplier la hauteur par la vitesse', 'Une durée est une hauteur divisée par une vitesse : son calcul de la montée est juste.'),
     ] }),
 ];
 
@@ -153,25 +153,25 @@ export const CHL_SAPP = [
     }),
   },
   {
-    id: 'chl-sapp-equilibre', domaine: DOM, titre: 'Château d’eau : choisir les données de l’équilibre', noms: ['Réglage du robinet k', 'Hauteur d’équilibre'],
+    id: 'chl-sapp-cycle', domaine: DOM, titre: 'Château d’eau : choisir les données d’un cycle', noms: ['Débit qui sort par le robinet', 'Période de la régulation'],
     gen: () => {
-      const h = tire([9, 16, 25]), k = tire([7, 8, 9]), Qs = k * Math.sqrt(h), Qp = tire([24, 28, 32]);
-      return { h, k, Qs, Qp, S: tire([300, 400, 500]), theta: tire([18, 20, 22]), haut: tire([20, 24]) };
+      const vm = tire([0.08, 0.10, 0.12]), vd = tire([0.10, 0.12, 0.15]), bas = tire([18, 19]), ecart = tire([1, 2]);
+      return { vm, vd, bas, haut: bas + ecart, S: tire([300, 400, 500]), U: tire([0.92, 1.05, 1.18]), d: 500 };
     },
     build: epure((p, q) => {
-      const k = p.Qs / Math.sqrt(p.h), heq = (p.Qp / k) ** 2;
+      const Qs = p.S * p.vd, Tper = (p.haut - p.bas) / p.vm + (p.haut - p.bas) / p.vd;
       const tokens = {
-        Qp: tok(`${p.Qp} mL/s`, 'Débit de la pompe', p.Qp, 'mL/s'), Qs: tok(`${nbf(p.Qs, 1)} mL/s`, 'Débit sortant mesuré pendant une vidange', p.Qs, 'mL/s'),
-        h: tok(`${p.h} cm`, 'Hauteur d’eau au-dessus du robinet à cet instant', p.h, 'cm'), S: tok(`${p.S} cm²`, 'Section de la cuve', p.S, 'cm²'),
-        theta: tok(`${p.theta} °C`, 'Température de l’eau', p.theta, '°C'), haut: tok(`${p.haut} cm`, 'Seuil haut du programme', p.haut, 'cm'),
+        vm: tok(`${nbf(p.vm, 2)} cm/s`, 'Vitesse de montée du niveau (pompe en marche)', p.vm, 'cm/s'), vd: tok(`${nbf(p.vd, 2)} cm/s`, 'Vitesse de descente du niveau (pompe arrêtée)', p.vd, 'cm/s'),
+        bas: tok(`${p.bas} cm`, 'Seuil bas', p.bas, 'cm'), haut: tok(`${p.haut} cm`, 'Seuil haut', p.haut, 'cm'),
+        S: tok(`${p.S} cm²`, 'Section de la cuve', p.S, 'cm²'), U: tok(`${nbf(p.U, 2)} V`, 'Tension du capteur au seuil bas', p.U, 'V'), d: tok(`${p.d} ms`, 'Durée entre deux lectures du capteur', p.d, 'ms'),
       };
-      const raisons = { S: 'L’équilibre ne dépend pas de la section : elle change seulement la durée pour l’atteindre.', theta: 'La température de l’eau n’intervient pas dans le modèle de vidange.', haut: 'Le seuil haut sert à juger la régulation, pas à calculer k ni l’équilibre.' };
-      const texte = ['Une cuve de section ', T('S'), ' est vidée par un robinet ; le débit sortant suit Q_s = k·√h, où h est la hauteur d’eau au-dessus du robinet. Pendant une vidange seule, on a mesuré un débit sortant de ', T('Qs'), ' quand h valait ', T('h'), '. La pompe débite ', T('Qp'), ', l’eau est à ', T('theta'), ' et le seuil haut du programme est ', T('haut'), '.'];
+      const raisons = { U: 'La tension du capteur a déjà servi à calculer h : on travaille avec les hauteurs.', d: 'La durée entre deux lectures explique les dépassements, mais n’entre pas dans ce calcul.' };
+      const texte = ['Une cuve de section ', T('S'), ' est régulée en tout ou rien entre le seuil bas ', T('bas'), ' et le seuil haut ', T('haut'), ', robinet ouvert. Sur l’enregistrement, le niveau monte à ', T('vm'), ' pompe en marche et descend à ', T('vd'), ' pompe arrêtée. Au seuil bas, le capteur donne ', T('U'), ' ; la carte lit le capteur toutes les ', T('d'), '.'];
       return q === 0
-        ? { tokens, derivees: ['Q_s = k·√h'], texte: [...texte, ' Quel est le réglage k du robinet ?'], utiles: ['Qs', 'h'], raisons: { ...raisons, Qp: 'Le débit de la pompe n’intervient pas dans une vidange seule.' },
-          cherche: { bonne: 'Le réglage du robinet k (mL·s⁻¹·cm⁻¹ᐟ²)', faux: ['Le débit de la pompe Q_p', 'La hauteur d’équilibre h_éq', 'La vitesse de sortie de l’eau'] }, manque: null, solution: { txt: 'k = frac(Q_s|√h)', val: k, u: 'mL·s⁻¹·cm⁻¹ᐟ²' } }
-        : { tokens, derivees: ['Q_s = k·√h', 'h_éq = frac(Q_p²|k²)'], texte: [...texte, ' Pompe en continu et robinet ouvert, à quelle hauteur le niveau se stabilise-t-il ?'], utiles: ['Qs', 'h', 'Qp'], raisons,
-          cherche: { bonne: 'La hauteur d’équilibre h_éq (cm)', faux: ['Le réglage du robinet k', 'Le débit sortant Q_s', 'La hauteur de la cuve'] }, manque: null, solution: { txt: 'h_éq = frac(Q_p²|k²), avec k = frac(Q_s|√h)', val: heq, u: 'cm' } };
+        ? { tokens, derivees: ['Q_s = S·v'], texte: [...texte, ' Quel débit sort par le robinet ?'], utiles: ['S', 'vd'], raisons: { ...raisons, vm: 'Pompe en marche, le niveau gagne Q_p − Q_s : la vitesse de montée ne donne pas Q_s seul.', bas: 'Les seuils ne servent pas à calculer un débit.', haut: 'Les seuils ne servent pas à calculer un débit.' },
+          cherche: { bonne: 'Le débit qui sort par le robinet Q_s (mL/s)', faux: ['Le débit de la pompe Q_p', 'La vitesse de descente du niveau', 'La durée d’une descente'] }, manque: null, solution: { txt: 'Q_s = S·v, avec v la vitesse de descente', val: Qs, u: 'mL/s' } }
+        : { tokens, derivees: ['Δt = frac(Δh|v)'], texte: [...texte, ' Quelle est la période de la régulation (durée d’une montée et d’une descente) ?'], utiles: ['bas', 'haut', 'vm', 'vd'], raisons: { ...raisons, S: 'La période se calcule avec les vitesses du niveau : la section n’intervient pas.' },
+          cherche: { bonne: 'La période T de la régulation (s)', faux: ['La durée d’une montée seule', 'Le débit de la pompe', 'La fréquence des lectures du capteur'] }, manque: null, solution: { txt: 'T = frac(Δh|v_m) + frac(Δh|v_d), avec Δh l’écart des seuils', val: Tper, u: 's' } };
     }),
   },
 ];

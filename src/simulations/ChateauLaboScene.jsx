@@ -52,9 +52,9 @@ export function SceneCuve({ h = 0, u = 0, robinet = false, qs = 0, bas = null, h
       {hv > 0.05 && <rect className={u ? 'chl-vague' : undefined} x={X0 + 2} y={y(hv)} width={L - 4} height={Math.max(0, YB - y(hv) - 1)} rx="6" fill="url(#chl-eau)" opacity=".92"/>}
       {hv > 0.05 && <line x1={X0 + 2} x2={X0 + L - 2} y1={y(hv)} y2={y(hv)} stroke="#e0f2fe" strokeWidth="2"/>}
       {Number.isFinite(haut) && <g><line x1={X0} x2={X0 + L} y1={y(haut)} y2={y(haut)} stroke={COUL.haut} strokeWidth="2.2" strokeDasharray="7 5"/>
-        <text x={X0 + 6} y={y(haut) - 5} fontSize="14" fontWeight="700" fill={COUL.haut}>{bas === haut ? 'seuil' : 'seuil haut'}</text></g>}
+        <text x={X0 + 6} y={y(haut) - 5} fontSize="14" fontWeight="700" fill={COUL.haut} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{bas === haut ? 'seuil' : 'seuil haut'}</text></g>}
       {Number.isFinite(bas) && bas !== haut && <g><line x1={X0} x2={X0 + L} y1={y(bas)} y2={y(bas)} stroke={COUL.bas} strokeWidth="2.2" strokeDasharray="7 5"/>
-        <text x={X0 + 6} y={y(bas) - 5} fontSize="14" fontWeight="700" fill={COUL.bas}>seuil bas</text></g>}
+        <text x={X0 + 6} y={Number.isFinite(haut) && Math.abs(y(bas) - y(haut)) < 22 ? y(bas) + 17 : y(bas) - 5} fontSize="14" fontWeight="700" fill={COUL.bas} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">seuil bas</text></g>}
       {Number.isFinite(heq) && heq < H_MAX && <g><line x1={X0} x2={X0 + L} y1={y(heq)} y2={y(heq)} stroke={COUL.eq} strokeWidth="2.6" strokeDasharray="2 4"/>
         <text x={X0 + L - 6} y={y(heq) - 5} textAnchor="end" fontSize="14" fontWeight="700" fill={COUL.eq}>équilibre</text></g>}
       {/* règle graduée */}
@@ -113,17 +113,21 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
   const avant = Math.max(5, 0.06 * duree);
   const xmin = -avant, xmax = duree;
   const racine = vue === 'racine', f = v => (racine ? Math.sqrt(Math.max(0, v)) : v);
-  // hauteur maximale à afficher
-  let hm = 10;
+  // échelle verticale : de 0 à la hauteur maximale, ou resserrée autour des mesures quand le niveau reste dans une bande étroite (régulation)
+  let hMin = Infinity, hMax = -Infinity;
   const tMes = serie ? serie.t : [];
-  if (serie && !masquerMesures) for (let i = 0; i < tMes.length; i++) { const r = tMes[i] - t0; if (r >= xmin && r <= xmax && serie.h[i] > hm) hm = serie.h[i]; }
-  if (modele) for (const v of modele.h) if (v > hm) hm = v;
-  if (seuilsModele) hm = Math.max(hm, seuilsModele[1]);
-  if (Number.isFinite(heq) && heq < 40) hm = Math.max(hm, heq);
-  hm = Math.min(40, Math.ceil((hm + 1.5) / 5) * 5);
+  const prend = v => { if (Number.isFinite(v)) { if (v < hMin) hMin = v; if (v > hMax) hMax = v; } };
+  if (serie && !masquerMesures) for (let i = 0; i < tMes.length; i++) { const r = tMes[i] - t0; if (r >= xmin && r <= xmax) prend(serie.h[i]); }
+  if (modele) for (let i = 0; i < modele.t.length; i++) if (modele.t[i] <= xmax) prend(modele.h[i]);
+  if (seuilsModele) seuilsModele.forEach(prend);
+  if (Number.isFinite(heq) && heq < 40) prend(heq);
+  if (!Number.isFinite(hMin)) { hMin = 0; hMax = 10; }
+  const serre = !racine && hMax - hMin <= 8 && hMin >= 3;
+  const ymin = serre ? Math.max(0, Math.floor(hMin - 0.6)) : 0;
+  const hm = serre ? Math.max(ymin + 2, Math.ceil(hMax + 0.6)) : Math.min(40, Math.ceil((Math.max(10, hMax) + 1.5) / 5) * 5);
   const ymax = racine ? Math.ceil(Math.sqrt(hm)) : hm;
-  const X = r => gx + (r - xmin) / (xmax - xmin) * pw, Y = v => gh + ph - Math.max(0, Math.min(1.02, v / ymax)) * ph;
-  const gX = graduations(xmax, etroit ? 4 : 6), gY = graduations(ymax, 5);
+  const X = r => gx + (r - xmin) / (xmax - xmin) * pw, Y = v => gh + ph - Math.max(-0.02, Math.min(1.02, (v - ymin) / (ymax - ymin))) * ph;
+  const gX = graduations(xmax, etroit ? 4 : 6), gY0 = graduations(ymax - ymin, 5), gY = { pas: gY0.pas, r: gY0.r.map(v => Math.round((v + ymin) * 1e6) / 1e6) };
   // points mesurés dans la fenêtre (au plus ~450 dessinés)
   const pts = [];
   if (serie && !masquerMesures) {
@@ -205,8 +209,8 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
         {bMod.map(([a, b], i) => <rect key={i} x={X(a)} y={yBande + hB + 4} width={Math.max(1, X(b) - X(a))} height={hB * 0.55} fill={COUL.mod} opacity=".75"/>)}</g>}
       {/* légende et valeurs lues */}
       <g fontSize={fs} fontWeight="700">
-        {!masquerMesures && serie && <><circle cx={gx + pw - (etroit ? 230 : 190)} cy={gh - 16} r="5" fill={COUL.mes}/><text x={gx + pw - (etroit ? 220 : 180)} y={gh - 11} fill={COUL.mes}>mesures</text></>}
-        {modele && <><line x1={gx + pw - (etroit ? 110 : 90)} x2={gx + pw - (etroit ? 84 : 66)} y1={gh - 16} y2={gh - 16} stroke={COUL.mod} strokeWidth="4"/><text x={gx + pw - (etroit ? 78 : 60)} y={gh - 11} fill={COUL.mod}>modèle</text></>}
+        {!masquerMesures && serie && <><circle cx={gx + pw - (etroit ? 430 : 190)} cy={gh - 16} r="5" fill={COUL.mes}/><text x={gx + pw - (etroit ? 420 : 180)} y={gh - 11} fill={COUL.mes}>mesures</text></>}
+        {modele && <><line x1={gx + pw - (etroit ? 300 : 90)} x2={gx + pw - (etroit ? 274 : 66)} y1={gh - 16} y2={gh - 16} stroke={COUL.mod} strokeWidth="4"/><text x={gx + pw - (etroit ? 268 : 60)} y={gh - 11} fill={COUL.mod}>modèle</text></>}
       </g>
       {survol && outil === 'lire' && <text x={gx + 10} y={gh + fs * 1.4} fontSize={fs} fill={COUL.txt}>
         <tspan fontWeight="700">t = {nbf(survol.t - t0, 1)}{NB}s</tspan><tspan fill={COUL.mes}>{'  '}mesure : {racine ? `√h = ${nbf(f(survol.h), 2)}` : `h = ${nbf(survol.h, 2)}${NB}cm`}</tspan>
@@ -224,39 +228,17 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
 
 // ───────────────────────── schémas des cartes « À retenir » ─────────────────────────
 const carte = { width: '100%', maxWidth: 320, display: 'block', margin: '4px auto 6px' };
-export function SvgDebitPente() {
+export function SvgPentes() {
   return (
-    <svg viewBox="0 0 300 170" role="img" aria-label="Remplissage robinet fermé : la hauteur monte en droite ; la pente est Δh divisé par Δt, et le débit de la pompe vaut la section fois la pente." style={carte}>
+    <svg viewBox="0 0 300 170" role="img" aria-label="Régulation tout ou rien : le niveau monte à la vitesse v_m quand la pompe est en marche et descend à la vitesse v_d quand elle est arrêtée." style={carte}>
       <line x1="34" y1="140" x2="286" y2="140" stroke="#334155" strokeWidth="1.5"/><line x1="34" y1="140" x2="34" y2="14" stroke="#334155" strokeWidth="1.5"/>
-      <text x="40" y="24" fontSize="13" fontWeight="700" fill="#0f172a">h</text><text x="280" y="160" textAnchor="end" fontSize="13" fontWeight="700" fill="#0f172a">t</text>
-      <line x1="40" y1="130" x2="270" y2="30" stroke={COUL.mes} strokeWidth="3"/>
-      <path d="M100 104 H210 V56" fill="none" stroke="#0f172a" strokeWidth="1.6" strokeDasharray="5 4"/>
-      <text x="155" y="122" textAnchor="middle" fontSize="13.5" fontWeight="700" fill="#0f172a">Δt</text>
-      <text x="218" y="86" fontSize="13.5" fontWeight="700" fill="#0f172a">Δh</text>
-      <text x="246" y="128" textAnchor="end" fontSize="12.5" fill={COUL.txt2}>robinet fermé</text>
-    </svg>);
-}
-export function SvgVidange() {
-  return (
-    <svg viewBox="0 0 300 160" role="img" aria-label="Vidange par le robinet : h décroît en ralentissant, tandis que la racine de h décroît en droite." style={carte}>
-      {[[14, 'h'], [160, '√h']].map(([x0, n]) => <g key={n}>
-        <line x1={x0 + 14} y1="126" x2={x0 + 132} y2="126" stroke="#334155" strokeWidth="1.5"/><line x1={x0 + 14} y1="126" x2={x0 + 14} y2="16" stroke="#334155" strokeWidth="1.5"/>
-        <text x={x0 + 20} y="26" fontSize="13.5" fontWeight="700" fill="#0f172a">{n}</text><text x={x0 + 130} y="146" textAnchor="end" fontSize="13" fontWeight="700" fill="#0f172a">t</text></g>)}
-      <path d="M30 30 Q66 96 140 118" fill="none" stroke={COUL.mes} strokeWidth="3"/>
-      <line x1="176" y1="34" x2="286" y2="116" stroke={COUL.mes} strokeWidth="3"/>
-      <text x="86" y="60" fontSize="12.5" fill={COUL.txt2}>ralentit</text>
-      <text x="240" y="62" fontSize="12.5" fill={COUL.txt2}>droite</text>
-    </svg>);
-}
-export function SvgEquilibre() {
-  return (
-    <svg viewBox="0 0 300 160" role="img" aria-label="Pompe en marche et robinet ouvert : le niveau monte puis se stabilise à la hauteur d’équilibre, où le débit sortant égale le débit de la pompe." style={carte}>
-      <line x1="34" y1="132" x2="286" y2="132" stroke="#334155" strokeWidth="1.5"/><line x1="34" y1="132" x2="34" y2="14" stroke="#334155" strokeWidth="1.5"/>
-      <text x="40" y="24" fontSize="13.5" fontWeight="700" fill="#0f172a">h</text><text x="280" y="152" textAnchor="end" fontSize="13" fontWeight="700" fill="#0f172a">t</text>
-      <line x1="34" y1="46" x2="286" y2="46" stroke={COUL.eq} strokeWidth="2.2" strokeDasharray="3 5"/>
-      <text x="282" y="38" textAnchor="end" fontSize="13.5" fontWeight="700" fill={COUL.eq}>équilibre</text>
-      <path d="M36 122 C90 70 140 52 280 48" fill="none" stroke={COUL.mes} strokeWidth="3"/>
-      <text x="150" y="104" fontSize="12.5" fill={COUL.txt2}>pompe en marche,</text><text x="150" y="120" fontSize="12.5" fill={COUL.txt2}>robinet ouvert</text>
+      <text x="40" y="24" fontSize="13.5" fontWeight="700" fill="#0f172a">h</text><text x="280" y="160" textAnchor="end" fontSize="13" fontWeight="700" fill="#0f172a">t</text>
+      <polyline points="50,110 130,40 230,110" fill="none" stroke={COUL.mes} strokeWidth="3" strokeLinejoin="round"/>
+      <rect x="50" y="124" width="80" height="9" fill={COUL.pompe}/>
+      <text x="64" y="68" fontSize="13.5" fontWeight="700" fill="#0f172a">v</text><text x="73" y="72" fontSize="10.5" fontWeight="700" fill="#0f172a">m</text>
+      <text x="190" y="68" fontSize="13.5" fontWeight="700" fill="#0f172a">v</text><text x="199" y="72" fontSize="10.5" fontWeight="700" fill="#0f172a">d</text>
+      <text x="90" y="100" textAnchor="middle" fontSize="12" fill={COUL.txt2}>pompe en marche</text>
+      <text x="180" y="100" fontSize="12" fill={COUL.txt2}>pompe arrêtée</text>
     </svg>);
 }
 export function SvgTorCuve() {

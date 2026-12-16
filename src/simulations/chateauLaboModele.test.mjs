@@ -98,28 +98,32 @@ ok(M.debitSortie(8, { ...base, sortie: 'constant' }) === 15, 'débit constant');
   const s = M.simuler({ ...base, robinet: false }, { h0: 0, duree: 100, commande: 'mesure', uDe: t => (t < 50 ? 1 : 0) });
   proche(s.h[s.h.length - 1], 30 / 400 * 50, 0.02, 'la pompe du modèle suit la mesure');
 }
-// 9. essais de démonstration : forme attendue, déterministes, valeurs cachées retrouvables
+// 9. essais de démonstration : calés sur l'enregistrement réel du TP (période ≈ 23 s, niveau 18,8 à 20,2 cm), déterministes
 {
   const E = M.essaisDemo(), E2 = M.essaisDemo();
   ok(E.length === 3 && JSON.stringify(E) === JSON.stringify(E2), 'démonstration déterministe');
   const col = M.colonnes(M.TITRES_DEMO);
   ok(col.t === 0 && col.h === 3 && col.pompe === 4 && col.bas === 1 && col.haut === 2, 'colonnes reconnues');
   const s1 = M.serieDepuis(E[0], col);
-  // pente du remplissage (robinet fermé, 50 s → 200 s) × S = Qp à 2 % près
-  const i1 = s1.t.indexOf(50), i2 = s1.t.indexOf(200);
-  proche((s1.h[i2] - s1.h[i1]) / 150 * 400, M.DEMO_POSTE.Qp, 0.03, 'démo : Qp retrouvé par la pente');
-  ok(Math.max(...s1.h) < 24.6 && Math.max(...s1.h) > 23.8, 'démo : arrêt au seuil haut 24 cm');
-  ok(s1.h.every(x => x > -0.5 && x < M.H_MAX), 'démo : hauteurs plausibles');
-  const s2 = M.serieDepuis(E[1], col), fin = s2.h.slice(-100).reduce((a, b) => a + b, 0) / 100;
-  proche(fin, (M.DEMO_POSTE.Qp / M.DEMO_POSTE.k2) ** 2, 0.03, 'démo : équilibre naturel');
+  const marches = s1.t.filter((t, i) => i && s1.u[i] === 1 && s1.u[i - 1] === 0);
+  const per = (marches[marches.length - 1] - marches[0]) / (marches.length - 1);
+  ok(per > 19 && per < 26, `démo : période comme en TP (${per.toFixed(1)} s)`);
+  const apres = s1.h.slice(100);
+  ok(Math.min(...apres) > 18.5 && Math.min(...apres) < 18.95 && Math.max(...apres) > 20.05 && Math.max(...apres) < 20.4, 'démo : le niveau dépasse un peu les seuils');
+  // pente de descente (pompe arrêtée) ≈ 0,115 cm/s, de montée ≈ 0,11 cm/s : Qs ≈ 46 mL/s, Qp ≈ 92 mL/s
+  const vd = M.DEMO_POSTE.k * Math.sqrt(19.5) / M.DEMO_POSTE.S, vm = (M.DEMO_POSTE.Qp - M.DEMO_POSTE.k * Math.sqrt(19.5)) / M.DEMO_POSTE.S;
+  ok(vd > 0.105 && vd < 0.125 && vm > 0.1 && vm < 0.13, 'démo : pentes du vrai TP');
+  const s3 = M.serieDepuis(E[2], col); let c = 0; for (let i = 1; i < s3.u.length; i++) if (s3.u[i] !== s3.u[i - 1]) c++;
+  ok(c > 30, `démo : un seul seuil, le relais claque (${c} commutations en 2 min)`);
 }
-// 10. défi : valeurs bornées, mesures cohérentes, Qp retrouvable
+// 10. défi : valeurs bornées, plusieurs cycles, Qp et Qs retrouvables par les pentes
 for (let i = 0; i < 300; i++) {
   const d = M.tirageDefi(M.graine(i + 1));
-  ok(d.Qp >= 22 && d.Qp <= 40 && d.k >= 3 && d.k <= 8, 'défi borné');
+  ok(d.Qp >= 60 && d.Qp <= 110 && d.Qs >= 0.35 * d.Qp - 1 && d.Qs <= 0.6 * d.Qp + 1, 'défi borné');
   const col = M.colonnes(M.TITRES_DEMO), s = M.serieDepuis({ lignes: d.lignes }, col);
-  ok(Math.max(...s.h) <= d.haut + 0.6 && Math.min(...s.h) >= 0, 'défi : niveau entre 0 et le seuil haut');
-  ok(s.h[s.h.length - 1] < 4, 'défi : la vidange va jusqu’en bas');
+  let m = 0; for (let k = 1; k < s.u.length; k++) if (s.u[k] === 1 && s.u[k - 1] === 0) m++;
+  ok(m >= 2, 'défi : au moins deux cycles');
+  ok(Math.max(...s.h) < d.haut + 0.8 && Math.min(...s.h.slice(40)) > d.bas - 1.2, 'défi : niveau autour des seuils');
 }
 // 11. lecture d'un fichier CSV de la page (BOM, « ; », virgule décimale, deux essais)
 {

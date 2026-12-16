@@ -664,12 +664,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
     // Château d'eau du labo (sim 435, 16 déc. 2026, demandé par Nils) : le TP de régulation de niveau réinvestit le transport des fluides.
     //   « Exprimer la relation entre le débit volumique d’un fluide et sa vitesse d’écoulement » et « Exploiter la conservation du débit » :
     //   le niveau d'une cuve de section S monte à la vitesse frac(Δh|Δt), donc Q_p = S·frac(Δh|Δt) (robinet fermé) ; section d'un pavé S = L·l.
-    //   « Exploiter le théorème de Bernoulli pour un fluide incompressible » : vidange par un robinet Q_s = k·√h (relation DONNÉE dans les énoncés),
-    //   d'où l'équilibre k·√h_éq = Q_p et h_éq = (frac(Q_p|k))².
+    //   Régulation tout ou rien, robinet ouvert : le niveau monte à frac(Q_p − Q_s|S) et descend à v = frac(Q_s|S) ; durée = frac(Δh|v).
     "Q_p = S·frac(Δh|Δt)",
     "S = L·l",
-    "Q_s = k·sqrt(h)",
-    "Q_p = k·sqrt(h_eq)",   // h_éq dans les énoncés (l’outil de contrôle ne lit pas les lettres accentuées)
+    "Q_s = S·v",
+    "Δt = frac(Δh|v)",
+    "T = frac(Δh|v_m) + frac(Δh|v_d)",
     "Y = frac(Q_p|Q_max) · 100",
     "Y = frac(Tc - Ta|G)",
     "ES = Tc - T",

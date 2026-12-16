@@ -116,35 +116,38 @@ export function ecartMoyen(sim, tm, hm) {
 const SENS = 0.45 * 0.0981;                // V par cm d'eau : 0,45 V/kPa (fiche technique) × 0,0981 kPa/cm (ρ·g)
 const versV = (h, r) => Math.round((0.2 + SENS * Math.max(0, h)) * 1023 / 5 + (r - 0.5) * 1.6) * 5 / 1023;
 const versH = V => (V - 0.2) / SENS;
-export function simulerPoste({ S = 400, Qp = 31, hR = 0, h0 = 4, bas = 5, haut = 24, evenements = [{ t: 0, k: 0 }], duree = 1200, rnd = Math.random }) {
-  const lignes = [];
+// retard : la pompe met environ 1,5 s à faire couler l'eau dans la cuve (tuyau à remplir) et à s'arrêter (valeur choisie pour retrouver
+// les dépassements des seuils observés en TP, d'environ 0,15 cm).
+export function simulerPoste({ S = 400, Qp = 31, hR = 0, h0 = 4, bas = 5, haut = 24, evenements = [{ t: 0, k: 0 }], duree = 1200, retard = 1.5, rnd = Math.random }) {
+  const lignes = [], hist = [];
   let x = h0, u = 0, k = 0;
   const ev = evenements.slice().sort((a, b) => a.t - b.t);
-  const nSous = Math.round(PAS_MES / DT);
+  const nSous = Math.round(PAS_MES / DT), nRetard = Math.round(retard / PAS_MES);
   for (let i = 0; i * PAS_MES <= duree + 1e-9; i++) {
     const tt = i * PAS_MES;
     for (const e of ev) if (e.t <= tt + 1e-9) k = e.k;
-    const vague = u ? 0.1 * Math.sin(tt * 6.5) : 0;
+    const uEff = i >= nRetard ? hist[i - nRetard] : 0;
+    const vague = uEff ? 0.1 * Math.sin(tt * 6.5) : 0;
     const hm = Math.round(versH(versV(x + vague, rnd())) * 100) / 100;
     if (hm < bas) u = 1; if (hm > haut) u = 0;
+    hist.push(u);
     lignes.push([Math.round(tt * 10) / 10, bas, haut, hm, u]);
     const p = { S, Qp, sortie: 'torricelli', k, hR, robinet: k > 0, hMax: H_MAX };
-    for (let s = 0; s < nSous; s++) x = pasRK4(x, u, p, DT);
+    for (let st = 0; st < nSous; st++) x = pasRK4(x, uEff, p, DT);
   }
   return lignes;
 }
-// Les trois essais de démonstration (même poste : S = 400 cm², Qp = 31 mL/s) ; renvoie le format de la page « Arduino en direct »
-export const DEMO_POSTE = { S: 400, Qp: 31, k1: 3.0, k2: 7.8 };
+// Les trois essais de démonstration, calés sur un vrai enregistrement du TP (deux seuils 19 et 20 cm, mesure toutes les 0,5 s) :
+// niveau qui monte d'environ 0,11 cm/s et descend d'environ 0,115 cm/s près de 19,5 cm, période d'environ 23 s, dépassements d'environ 0,15 cm.
+// Section supposée 400 cm² (à remplacer par celle du jerrican) : pompe 92 mL/s, robinet k = 10,4 (environ 46 mL/s vers 19,5 cm).
+export const DEMO_POSTE = { S: 400, Qp: 92, k: 10.4 };
 export const TITRES_DEMO = 't (s);Seuil bas (cm);Seuil haut (cm);h (cm);Pompe (0/1)';
 export function essaisDemo(rnd = graine(7)) {
-  const P = DEMO_POSTE;
+  const P = DEMO_POSTE, ev = [{ t: 0, k: P.k }];
   return [
-    { nom: 'Essai 1 · seuils 5 et 24 cm (robinet fermé, puis ouvert à t = 300 s)',
-      lignes: simulerPoste({ S: P.S, Qp: P.Qp, h0: 4, bas: 5, haut: 24, evenements: [{ t: 0, k: 0 }, { t: 300, k: P.k1 }], duree: 2150, rnd }) },
-    { nom: 'Essai 2 · pompe toujours en marche, robinet plus ouvert',
-      lignes: simulerPoste({ S: P.S, Qp: P.Qp, h0: 3, bas: 34, haut: 34, evenements: [{ t: 0, k: P.k2 }], duree: 1800, rnd }) },
-    { nom: 'Essai 3 · un seul seuil à 15 cm',
-      lignes: simulerPoste({ S: P.S, Qp: P.Qp, h0: 4, bas: 15, haut: 15, evenements: [{ t: 0, k: P.k1 }], duree: 700, rnd }) },
+    { nom: 'Essai 1 · deux seuils, 19 et 20 cm', lignes: simulerPoste({ S: P.S, Qp: P.Qp, h0: 17, bas: 19, haut: 20, evenements: ev, duree: 240, rnd }) },
+    { nom: 'Essai 2 · deux seuils écartés, 15 et 25 cm', lignes: simulerPoste({ S: P.S, Qp: P.Qp, h0: 13, bas: 15, haut: 25, evenements: ev, duree: 600, rnd }) },
+    { nom: 'Essai 3 · un seul seuil à 20 cm', lignes: simulerPoste({ S: P.S, Qp: P.Qp, h0: 18, bas: 20, haut: 20, evenements: ev, duree: 120, rnd }) },
   ];
 }
 // générateur pseudo-aléatoire à graine (mêmes mesures de démonstration à chaque ouverture)
@@ -153,17 +156,19 @@ export function graine(s) {
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-// ───────────── Défi : un poste « mystère » (remplissage robinet fermé, puis vidange seule) ─────────────
+// ───────────── Défi : un poste « mystère » régulé à deux seuils (18 et 22 cm) : retrouver Qp et Qs ─────────────
+// Qs « vrai » = débit du robinet au milieu de la bande (20 cm) : sur 4 cm, il ne varie que d'environ ± 5 %.
 export function tirageDefi(rnd = Math.random) {
-  const Qp = Math.round((22 + 18 * rnd()) * 2) / 2;          // 22 à 40 mL/s
-  const k = Math.round((3 + 5 * rnd()) * 10) / 10;            // 3 à 8 mL·s⁻¹·cm^-½
   const S = [300, 400, 500][Math.floor(rnd() * 3)];
-  const haut = [20, 22, 24][Math.floor(rnd() * 3)];
-  const tOuvre = Math.ceil(S * (haut - 0.5) / Qp / 10) * 10 + 30; // le robinet s'ouvre (et la pompe est arrêtée) après le plateau
-  const lignes = simulerPoste({ S, Qp, h0: 0.5, bas: 1, haut, evenements: [{ t: 0, k: 0 }, { t: tOuvre, k }], duree: tOuvre + dureeVidange(haut, 2.5, { S, k, hR: 0 }) + 20, rnd });
-  return { Qp, k, S, haut, tOuvre, lignes };
+  const Qp = Math.round(60 + 50 * rnd());                       // 60 à 110 mL/s
+  const Qs = Math.round(Qp * (0.35 + 0.25 * rnd()));            // 35 à 60 % de Qp
+  const k = Qs / Math.sqrt(20), bas = 18, haut = 22, h0 = 16;
+  const periode = (haut - bas) * S / (Qp - Qs) + (haut - bas) * S / Qs;
+  const duree = Math.min(900, Math.ceil(((bas - h0) * S / (Qp - Qs) + 3 * periode) / 10) * 10);
+  const lignes = simulerPoste({ S, Qp, h0, bas, haut, evenements: [{ t: 0, k }], duree, rnd });
+  return { Qp, Qs, S, bas, haut, lignes };
 }
-// tolérance des réponses du défi : valeurs trouvées en réglant le modèle à la main (lecture de courbe) → 10 %
+// tolérance des réponses du défi : pentes lues sur des mesures au quantum près → 10 %
 export const TOL_DEFI = 0.10;
 
 // ───────────── lecture des mesures reçues (colonnes de la page « Arduino en direct ») ─────────────
