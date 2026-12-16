@@ -22,7 +22,7 @@ export const NIVEAUX_CHAPITRES = [
 
 // Champ facultatif « simsAudela » d'un chapitre : ids de simulations (déjà dans « sims ») rangées dans un bloc replié « Pour aller plus loin » du menu et de la page du chapitre (illustrations supplémentaires d'un même point du programme).
 // Simulations temporairement masquées du menu et de l'accueil (accessibles par ?sim=N) ; vide = tout est visible
-export const SIMS_HORS_MENU = new Set([]);
+export const SIMS_HORS_MENU = new Set([435]);   // 435 : château d’eau, ouverte depuis la page Arduino (« Comparer à un modèle ») ; hors du menu Régulation (Nils, 16 déc. 2026)
 
 export const CHAPITRES = [
   { id: '2gt-microscopique', niveau: '2GT', rubrique: 'Constitution et transformations de la matière', label: '⚛️ Modéliser la matière à l’échelle microscopique', sims: [57, 58, 178, 202], domaines: ['Matière à l’échelle microscopique', 'Quantité de matière (2GT)', 'Noyau de l’atome (2GT)'] },

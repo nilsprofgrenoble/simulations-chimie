@@ -4342,5 +4342,11 @@
  "77:plausible:chl-val-debit": "VAL1053",
  "77:plausible:chl-val-tor": "VAL1054",
  "36:chl-calcul-debit": "REA441",
- "36:chl-calcul-equilibre": "REA442"
+ "36:chl-calcul-equilibre": "REA442",
+ "34:chl-sapp-cycle.0": "SAPP1039",
+ "34:chl-sapp-cycle.1": "SAPP1040",
+ "37:prevoir:chl-ana-robinet": "ANA1811",
+ "37:prevoir:chl-ana-mesure": "ANA1812",
+ "77:plausible:chl-val-periode": "VAL1055",
+ "36:chl-calcul-cycle": "REA443"
 }

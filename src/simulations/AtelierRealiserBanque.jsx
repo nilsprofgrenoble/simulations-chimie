@@ -3364,25 +3364,33 @@ function genChlDebit() {
   filtrer([q1, q2, q3]);
   return { intro, formulaire: ['S = L·l'], questions: [q0, q1, q2, q3], retenir: ['Robinet fermé : Q_p = S·frac(Δh|Δt) ; la pente frac(Δh|Δt) du niveau est une vitesse (cm/s).', 'S en cm², h en cm, t en s : le débit sort en cm³/s, c’est-à-dire en mL/s.'] };
 }
-// Sim 435 (TSTL) : château d'eau, vidange par un robinet (Q_s = k·√h, relation donnée), réglage k, hauteur d'équilibre et condition sur le seuil haut
-function genChlEquilibre() {
-  const h = tire([9, 16, 25]), k = tire([6, 7, 8, 9]), Qs = k * Math.sqrt(h), Qp = tire([24, 28, 32]), heq = (Qp / k) ** 2;
-  const haut = tire([Math.round(heq) - 4, Math.round(heq) + 4]), g = (v, d = 1) => FM.nbf(v, d), s = heq > haut;
-  const intro = `Une cuve est vidée par un robinet placé en bas ; le débit sortant suit Q_s = k·√h, où h est la hauteur d’eau au-dessus du robinet (relation donnée, conséquence du théorème de Bernoulli). Pendant une vidange seule, on mesure Q_s = ${g(Qs, 1)}${NB}mL/s quand h = ${h}${NB}cm. La pompe débite Q_p = ${Qp}${NB}mL/s.`;
-  const b0 = 'k·√h_éq = Q_p', o0 = melange([b0, 'k·√h_éq = 0', 'h_éq = Q_p', 'k = Q_p']);
-  const q0 = { id: 'e0', type: 'qcm', q: <>Pompe en continu et robinet ouvert, quelle égalité traduit l’<b>équilibre</b> du niveau ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'À l’équilibre, le niveau ne varie plus : il sort autant d’eau qu’il en entre.', expl: <>S·<Frac haut="dh" bas="dt" /> = Q<sub>p</sub> − Q<sub>s</sub> = 0, donc k·√h<sub>éq</sub> = Q<sub>p</sub>.</> };
-  const q1 = { id: 'e1', type: 'num', q: <>Que vaut le <b>réglage du robinet</b> k, en mL·s⁻¹·cm⁻¹ᐟ² ?</>, unite: 'mL·s⁻¹·cm⁻¹ᐟ²', vrai: k, tolRel: 0.03, csMin: 2,
-    aide: <>k = <Frac haut={<>Q<sub>s</sub></>} bas="√h" />, avec √{h} = {Math.sqrt(h)}.</>, pieges: [[Qs / h, 'Il faut diviser par √h, pas par h.'], [Qs * Math.sqrt(h), 'Il faut diviser par √h, pas multiplier.']],
-    expl: <>k = <Frac haut={g(Qs, 1)} bas={<>√{h}</>} /> = <b>{g(k, 1)}</b>{NB}mL·s⁻¹·cm⁻¹ᐟ².</> };
-  const q2 = { id: 'e2', type: 'num', q: <>À quelle <b>hauteur d’équilibre</b> h<sub>éq</sub> le niveau se stabilise-t-il, en cm ?</>, unite: 'cm', vrai: heq, tolRel: 0.04, csMin: 2,
-    aide: <>√h<sub>éq</sub> = <Frac haut={<>Q<sub>p</sub></>} bas="k" />, puis on élève au carré : h<sub>éq</sub> = (<Frac haut={<>Q<sub>p</sub></>} bas="k" />)².</>,
-    pieges: [[Qp / k, 'C’est √h_éq : il reste à élever au carré.'], [Math.sqrt(Qp / k), 'Il faut élever frac(Q_p|k) au carré, pas en prendre la racine.'], [(k / Qp) ** 2, 'Le rapport est inversé : Q_p au numérateur.']],
-    expl: <>h<sub>éq</sub> = (<Frac haut={Qp} bas={g(k, 1)} />)² = <b>{g(heq, 1)}{NB}cm</b>.</> };
-  const D = { oui: 'oui, le niveau atteint le seuil haut', non: 'non, la pompe ne s’arrête jamais' }, o3 = melange([D.oui, D.non, 'impossible à dire sans la section']);
-  const q3 = { id: 'e3', type: 'qcm', q: <>On régule en tout ou rien avec un <b>seuil haut de {haut}{NB}cm</b>, même robinet. La pompe s’arrêtera-t-elle ?</>, options: o3, bonne: o3.indexOf(s ? D.oui : D.non),
-    aide: 'Pompe en marche, le niveau ne peut pas dépasser la hauteur d’équilibre.', expl: <>h<sub>éq</sub> = {g(heq, 1)}{NB}cm {s ? '>' : '<'} {haut}{NB}cm : <b>{s ? D.oui : D.non}</b>.{s ? null : <> Le niveau se fige à h<sub>éq</sub>, sous le seuil haut.</>} La section ne change que les durées.</> };
-  filtrer([q1, q2]);
-  return { intro, formulaire: ['Q_s = k·sqrt(h)'], questions: [q0, q1, q2, q3], retenir: ['Vidange par un robinet : Q_s = k·√h ; à l’équilibre, Q_s = Q_p, d’où h_éq = (frac(Q_p|k))².', 'En tout ou rien, la pompe ne s’arrête que si h_éq dépasse le seuil haut.'] };
+// Sim 435 (TSTL) : château d'eau régulé en tout ou rien, robinet ouvert : débit du robinet (descente), débit de la pompe (montée), période des cycles
+function genChlCycle() {
+  let S, vd, vm, ecart, dtd, dtm, Qs, Qp, T;
+  do {
+    S = tire([300, 400, 500]); vd = tire([0.08, 0.10, 0.12, 0.15]); vm = tire([0.06, 0.08, 0.10, 0.12]); ecart = tire([1, 2]);
+    dtd = tire([6, 8, 10]); dtm = tire([6, 8, 10]);
+    Qs = S * vd; Qp = S * vm + Qs; T = ecart / vm + ecart / vd;
+  } while (Math.abs(T - Qs) < 0.15 * Qs || Math.abs(T - Qp) < 0.15 * Qp || Math.abs(Qp - 2 * Qs) < 0.05 * Qs);   // jamais deux réponses voisines
+  const g = (v, k = 1) => FM.nbf(v, k), dhd = Math.round(vd * dtd * 100) / 100, dhm = Math.round(vm * dtm * 100) / 100;
+  const bas = tire([18, 19]), haut = bas + ecart;
+  const intro = `Une cuve de section S = ${S}${NB}cm² est régulée en tout ou rien entre ${bas} et ${haut}${NB}cm ; le robinet de sortie reste ouvert. Sur l’enregistrement, pendant une descente (pompe arrêtée), le niveau baisse de ${g(dhd, 2)}${NB}cm en ${dtd}${NB}s ; pendant une montée (pompe en marche), il monte de ${g(dhm, 2)}${NB}cm en ${dtm}${NB}s. On suppose les deux débits constants sur la bande des seuils et l’eau incompressible.`;
+  const b0 = 'S·frac(Δh|Δt) = Q_p − Q_s', o0 = melange([b0, 'S·frac(Δh|Δt) = Q_p', 'S·frac(Δh|Δt) = Q_p + Q_s', 'S·frac(Δh|Δt) = Q_s']);
+  const q0 = { id: 'c0', type: 'qcm', q: <>Pendant une <b>montée</b>, robinet ouvert, quelle relation lie la pente du niveau aux débits ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Chaque seconde, la pompe ajoute Q_p et le robinet retire Q_s.', expl: <>La cuve gagne Q<sub>p</sub> − Q<sub>s</sub> chaque seconde : S·<Frac haut="Δh" bas="Δt" /> = Q<sub>p</sub> − Q<sub>s</sub>.</> };
+  const q1 = { id: 'c1', type: 'num', q: <>Que vaut le <b>débit du robinet</b> Q<sub>s</sub>, en mL/s ?</>, unite: 'mL/s', vrai: Qs, tolRel: 0.03, csMin: 2,
+    aide: <>Pompe arrêtée, seul le robinet vide la cuve : Q<sub>s</sub> = S·<Frac haut="|Δh|" bas="Δt" /> (1 cm³ = 1 mL).</>,
+    pieges: [[vd, 'C’est la vitesse de descente en cm/s : multipliez-la par S.'], [S * dtd / dhd, 'Le rapport est inversé : |Δh| au numérateur.']],
+    expl: <>Q<sub>s</sub> = {S} × <Frac haut={g(dhd, 2)} bas={dtd} /> = <b>{g(Qs, 0)}{NB}mL/s</b>.</> };
+  const q2 = { id: 'c2', type: 'num', q: <>Que vaut le <b>débit de la pompe</b> Q<sub>p</sub>, en mL/s ?</>, unite: 'mL/s', vrai: Qp, tolRel: 0.03, csMin: 2,
+    aide: <>Pendant la montée, S·<Frac haut="Δh" bas="Δt" /> = Q<sub>p</sub> − Q<sub>s</sub> : ajoutez Q<sub>s</sub>.</>,
+    pieges: [[S * vm, 'C’est Q_p − Q_s : ajoutez le débit du robinet.'], [S * vm - Qs, 'Il faut ajouter Q_s, pas le retrancher.']],
+    expl: <>Q<sub>p</sub> = {S} × <Frac haut={g(dhm, 2)} bas={dtm} /> + {g(Qs, 0)} = <b>{g(Qp, 0)}{NB}mL/s</b>.</> };
+  const q3 = { id: 'c3', type: 'num', q: <>En négligeant le dépassement des seuils, que vaut la <b>période</b> des cycles (une montée et une descente), en s ?</>, unite: 's', vrai: T, tolRel: 0.04, csMin: 2,
+    aide: <>Le niveau parcourt {ecart}{NB}cm en montant puis {ecart}{NB}cm en descendant : durée = <Frac haut="hauteur" bas="vitesse" /> pour chacune.</>,
+    pieges: [[ecart / vm, 'C’est la montée seule : ajoutez la durée de la descente.'], [ecart / vd, 'C’est la descente seule : ajoutez la durée de la montée.'], [ecart * (vm + vd), 'Une durée est une hauteur divisée par une vitesse.']],
+    expl: <>Montée : <Frac haut={ecart} bas={g(vm, 2)} /> = {g(ecart / vm, 1)}{NB}s ; descente : <Frac haut={ecart} bas={g(vd, 2)} /> = {g(ecart / vd, 1)}{NB}s ; T = <b>{g(T, 1)}{NB}s</b>. Un vrai poste a une période un peu plus longue : le niveau dépasse les seuils.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q0, q1, q2, q3], retenir: ['Robinet ouvert : montée à frac(Q_p − Q_s|S), descente à frac(Q_s|S).', 'Période = durée de montée + durée de descente entre les deux seuils.'] };
 }
 // Sim 433 (BTS) : justesse d'une méthode (test de Student sur un matériau de référence) ; critère fourni dans l'énoncé, valeur critique donnée par la table (ν = n − 1)
 function genJvtCalcul() {
@@ -10335,7 +10343,7 @@ const FAMILLES_BRUTES = [
   { id: 'ajd-calcul', groupe: 'Formules', titre: 'Ajouts dosés : dilution, droite, concentration de la fiole et teneur (BTS)', gen: genAjdCalcul, domaine: 'Ajouts dosés avec une électrode spécifique' },
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
   { id: 'chl-calcul-debit', groupe: 'Formules', titre: 'Château d’eau : section d’une cuve, débit d’une pompe d’après la montée du niveau, durée jusqu’au seuil haut (terminale STL)', gen: genChlDebit, domaine: 'Château d’eau : modèle et mesure' },
-  { id: 'chl-calcul-equilibre', groupe: 'Formules', titre: 'Château d’eau : réglage du robinet, hauteur d’équilibre et arrêt de la pompe en tout ou rien (terminale STL)', gen: genChlEquilibre, domaine: 'Château d’eau : modèle et mesure' },
+  { id: 'chl-calcul-cycle', groupe: 'Formules', titre: 'Château d’eau régulé en tout ou rien : débits du robinet et de la pompe d’après les pentes, période des cycles (terminale STL)', gen: genChlCycle, domaine: 'Château d’eau : modèle et mesure' },
   { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
   { id: 'jvt-calcul', groupe: 'Formules', titre: 'Justesse d’une méthode : écart réduit t, valeur critique de Student, décision (BTS)', gen: genJvtCalcul, domaine: 'Justesse et valeurs aberrantes' },
   { id: 'tcp-calcul', groupe: 'Formules', titre: 'Tolérance et capabilité : intervalle de tolérance, incertitude élargie, indice de capabilité, décision (BTS)', gen: genTcpCalcul, domaine: 'Tolérance, capabilité et décision de conformité' },
