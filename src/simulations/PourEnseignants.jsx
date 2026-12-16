@@ -98,7 +98,7 @@ export function SimulationPourEnseignants({ naviguer }) {
           <h2 id="pe-direct-titre">Questions en direct : une séance en une minute</h2>
           <p>Vous posez une question à toute la classe, les élèves répondent sur leur téléphone, et vous projetez les résultats au tableau <b>sans aucun nom</b>. En fin de séance, un top 5 s’affiche avec des numéros (« Élève 7 ») ou le pseudo choisi par les élèves qui ont un compte.</p>
           <ul className="pe-liste">
-            <li><b>Avec un code</b> affiché au tableau : le plus rapide, rien à préparer, <b>aucun compte pour les élèves</b> (votre compte enseignant, gratuit, suffit pour lancer la séance).</li>
+            <li><b>Avec un code</b> affiché au tableau : le plus rapide, rien à écrire (choisissez vos questions en 2 minutes, ou laissez-nous en tirer 5 sur ce que vous avez déjà traité), <b>aucun compte pour les élèves</b> (votre compte enseignant, gratuit, suffit pour lancer la séance).</li>
             <li><b>Avec leur identifiant</b> (une fiche à imprimer, deux minutes en début de cours) : les élèves gagnent des étoiles et des conseils.</li>
           </ul>
           <a className="ap-bouton" {...lienEssai}>Essayer une séance (2 minutes)</a>
