@@ -9,14 +9,14 @@ import { FichePseudo } from './EncartEngagement';
 const MOIS = [[1, '1 mois'], [3, '3 mois'], [6, '6 mois'], [12, '1 an']];
 const dateCourte = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) {
+export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser, autresClasses = [] }) {
   const [liste, setListe] = useState(null), [choix, setChoix] = useState(null), [data, setData] = useState(null), [err, setErr] = useState(''), [projete, setProjete] = useState(false), [info, setInfo] = useState(''), [occupe, setOccupe] = useState(false), [age, setAge] = useState(3), [rech, setRech] = useState(0);
   useEffect(() => {
     let vivant = true;
     seancesTerminees(classeId).then(l => { if (vivant) { setListe(l); setChoix(c => (l.some(x => x.id === c) ? c : l[0]?.id ?? null)); } }).catch(() => { if (vivant) setListe([]); });
     return () => { vivant = false; };
   }, [classeId, rafraichir, rech]);
-  const [maj, setMaj] = useState(0);
+  const [maj, setMaj] = useState(0), [versOu, setVersOu] = useState(null);   // séance dont on choisit où la refaire
   const [fiche, setFiche] = useState(false);
   useEffect(() => {
     if (!choix) return undefined;
@@ -34,6 +34,12 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) 
     agir(() => supprimerSeances([s.id]), 'Séance supprimée.');
   };
   const reutiliser = s => agir(async () => { const r = await copierSeance(classeId, s.id, `${s.titre} (copie)`); onReutiliser?.(); setInfo(`Séance préparée « ${r.seance.titre} » créée avec ${r.nb} question${r.nb > 1 ? 's' : ''} : retrouvez-la dans « Séances préparées ».`); });
+  // « La même dans une autre classe » (ou avec un code) : mêmes questions, nouvelle séance préparée là où l'on veut ; la classe d'origine n'est pas touchée
+  const memeAilleurs = (s, cible) => agir(async () => {
+    const r = await copierSeance(cible.id || null, s.id, `${s.titre} (copie)`);
+    setVersOu(null);
+    setInfo(`Séance préparée « ${r.seance.titre} » créée avec ${r.nb} question${r.nb > 1 ? 's' : ''} pour ${cible.id ? `« ${cible.nom} »` : 'une séance avec code'} : ${cible.id ? 'ouvrez cette classe, onglet « Questions en direct », rubrique « Séances préparées »' : 'onglet « Questions en direct », bouton « Avec un code (sans compte) », rubrique « Séances préparées »'}.`);
+  });
   const anonymes = (data?.id === choix ? data.top : []).filter(l => (l.adj === null || l.adj === undefined) && !l.numero).length;     // comptes sans pseudo visible dans le top 5
   const limite = new Date(); limite.setMonth(limite.getMonth() - age);
   const anciennes = (liste || []).filter(s => !s.conservee && new Date(s.cree_le) < limite);
@@ -66,6 +72,12 @@ export function BilanDirectProf({ classeId, eleves, rafraichir, onReutiliser }) 
                 <b>{s.titre}</b><div style={{ color: '#64748b', fontSize: 13 }}>{dateCourte(s.cree_le)} · {nbq} question{nbq > 1 ? 's' : ''}</div>
               </button>
               <button type="button" onClick={() => reutiliser(s)} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Copier ses questions dans une nouvelle séance préparée">Réutiliser</button>
+              <button type="button" data-meme-ailleurs aria-expanded={versOu === s.id} onClick={() => setVersOu(v => (v === s.id ? null : s.id))} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')} title="Les mêmes questions dans une autre de vos classes, ou avec un code">La même dans une autre classe</button>
+              {versOu === s.id && <div data-meme-ailleurs-choix style={{ flex: '1 1 100%', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: 13.5, paddingLeft: 30 }}>
+                <span style={{ color: '#475569' }}>Créer la séance préparée pour :</span>
+                {autresClasses.map(c => <button key={c.id} type="button" onClick={() => memeAilleurs(s, c)} disabled={occupe} style={stylePetitBouton(false, '#0b4f94')}>{c.nom}</button>)}
+                <button type="button" data-meme-code onClick={() => memeAilleurs(s, { id: null })} disabled={occupe} style={stylePetitBouton(false, '#475569')}>Avec un code (sans compte)</button>
+              </div>}
               <button type="button" onClick={() => renommer(s)} disabled={occupe} style={stylePetitBouton(false, '#475569')}>Renommer</button>
               <button type="button" onClick={() => supprimer(s)} disabled={occupe || !!s.conservee} title={s.conservee ? 'Retirez d’abord la conservation (★)' : undefined} style={{ ...stylePetitBouton(false, '#b91c1c'), opacity: s.conservee ? 0.4 : 1 }}>Supprimer</button>
             </div>);

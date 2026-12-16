@@ -686,7 +686,7 @@ export function SimulationSuiviProf({ naviguer }) {
               </div>
               {directCode
                 ? <QuestionsDirectProf key="code" classe={{ id: null, nom: 'Séance avec code', chapitres: classe.chapitres || [] }} eleves={[]} />
-                : <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} chapitre={directInit || undefined} dejaLanceServeur={dejaLanceServeur} />}
+                : <QuestionsDirectProf key={classe.id} classe={classe} eleves={eleves} classes={classes} chapitre={directInit || undefined} dejaLanceServeur={dejaLanceServeur} />}
             </div>)}
           {onglet === 'reprendre' && <p style={{ margin: '0 2px 12px' }}><button onClick={() => ouvrir('synthese')} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 800, fontSize: 15, cursor: 'pointer', textDecoration: 'underline' }}>← Retour à la vue d’ensemble</button></p>}
           {actif === 'stats' && <p data-resultats-aide style={{ margin: '0 2px 10px', fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Les résultats de toute la classe, exercice par exercice. Pour suivre un élève en particulier : onglet <button type="button" className="sp-lien" onClick={() => ouvrir('eleves')}>Élèves</button>.</p>}
