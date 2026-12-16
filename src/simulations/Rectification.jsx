@@ -5,6 +5,7 @@ import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import * as M from "./rectifModele";
 import { SvgColonne, SvgBarresBilan } from "./RectifScenes";
+import { AnimationRectif } from "./RectifAnimation";
 import { SvgRetenirGlobal, SvgRetenirVolatil, SvgRetenirResoudre, SvgRetenirReflux, SvgRetenirDebits, SvgRetenirCompromis } from "./RectifSchemas";
 
 // ====================================================
@@ -205,16 +206,18 @@ export function SimulationRectification() {
     </Section>);
 
   // ---------- scènes ----------
+  // débits de la situation du parcours (densité des bulles et gouttes de l'animation ; les valeurs ne sont affichées qu'une fois calculées)
+  const Q0 = { F: 200, D: 75, W: 125, L: 225, V: 300, Lb: 425, Vb: 300 };
   const sceneGuide = () => {
     const V0 = { F: '200', zF: '0,40', xD: '0,90', xW: '0,10' };
-    if (idE === 'colonne') return <SvgColonne v={V0} etroit={etroit}/>;
+    if (idE === 'colonne') return <AnimationRectif key="anim-colonne" v={V0} q={Q0} titre="Une colonne de rectification en marche"/>;
     if (idE === 'global') return <SvgColonne v={V0} foc={['F', 'D', 'W']} etroit={etroit}/>;
     if (idE === 'volatil' || idE === 'entree') return <div style={{ display: 'grid', gap: 8 }}><SvgColonne v={V0} etroit={etroit}/><SvgBarresBilan b={{ F: 200, zF: 0.4, D: 75, xD: 0.9, W: 125, xW: 0.1 }} montre={{ sortie: false }} etroit={etroit} titre="Le constituant volatil qui entre"/></div>;
     if (idE === 'D') return <SvgColonne v={V0} foc={['D']} etroit={etroit}/>;
     if (idE === 'W') return <SvgColonne v={{ ...V0, D: '75' }} foc={['W']} etroit={etroit}/>;
     if (idE === 'ferme') return <SvgColonne v={{ ...V0, D: '75', W: '125' }} foc={['W']} etroit={etroit}/>;
     if (idE === 'tau') return <SvgBarresBilan b={{ F: 200, zF: 0.4, D: 75, xD: 0.9, W: 125, xW: 0.1 }} etroit={etroit} titre="Le volatil entre dans F et sort dans D et W"/>;
-    if (idE === 'reflux') return <SvgColonne v={{ ...V0, D: '75', W: '125' }} montre={{ reflux: true }} foc={['L']} etroit={etroit}/>;
+    if (idE === 'reflux') return <AnimationRectif key="anim-reflux" v={{ ...V0, D: '75', W: '125' }} q={Q0} de={2} a={5} titre="Condenseur, reflux et distillat"/>;
     if (idE === 'L') return <SvgColonne v={{ ...V0, D: '75', W: '125' }} montre={{ reflux: true }} foc={['L']} etroit={etroit}/>;
     if (idE === 'V') return <SvgColonne v={{ ...V0, D: '75', W: '125', L: '225' }} montre={{ reflux: true }} foc={['V']} etroit={etroit}/>;
     if (idE === 'effet') return <SvgColonne v={{ ...V0, D: '75', W: '125', L: '225', V: '300' }} montre={{ reflux: true }} foc={['V']} etroit={etroit}/>;
@@ -225,6 +228,7 @@ export function SimulationRectification() {
   const exploration = (
     <div className="rct-ex">
       <div className="rct-a" style={{ display: 'grid', gap: 8 }}>
+        {bE && <AnimationRectif v={{ F: nb(P.F, 0), zF: f2(P.zF), xD: f2(P.xD), xW: f2(P.xW), D: g1(bE.D), W: g1(bE.W), L: g1(rE.L), V: g1(rE.V), Lb: g1(rE.Lbas), Vb: g1(rE.Vbas) }} q={{ F: P.F, D: bE.D, W: bE.W, L: rE.L, V: rE.V, Lb: rE.Lbas, Vb: rE.Vbas }} titre="La colonne en marche (bulles et gouttes proportionnelles aux débits)"/>}
         {!touche && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Changez une composition ou le taux de reflux : les débits se recalculent.</div>}
         {bE
           ? <div style={{ position: 'relative' }}><SvgColonne v={{ F: nb(P.F, 0), zF: f2(P.zF), xD: f2(P.xD), xW: f2(P.xW), D: g1(bE.D), W: g1(bE.W), L: g1(rE.L), V: g1(rE.V), Lb: g1(rE.Lbas), Vb: g1(rE.Vbas) }} q={{ F: P.F, D: bE.D, W: bE.W, L: rE.L, V: rE.V, Lb: rE.Lbas, Vb: rE.Vbas }} montre={{ reflux: true, bas: true }} etroit={etroit} titre="Une colonne dont on règle le cahier des charges"/></div>
