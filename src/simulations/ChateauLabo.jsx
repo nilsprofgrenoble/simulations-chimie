@@ -108,7 +108,7 @@ function EtatCarte({ live }) {
 }
 
 // ---------- le banc de comparaison : graphique + panneaux (vis : éléments visibles) ----------
-function Banc({ B, setB, D, R, live, vis = TOUT, setFichier, tCur = null, etroit, masquerMesures = false, extra = null, pulse = false }) {
+function Banc({ B, setB, D, R, live, vis = TOUT, setFichier, tCur = null, etroit, masquerMesures = false, extra = null, pulse = false, rendu = null }) {
   const v = k => vis.has(k);
   const maj = patch => setB(b => ({ ...b, ...patch }));
   const { serie } = D;
@@ -171,24 +171,26 @@ function Banc({ B, setB, D, R, live, vis = TOUT, setFichier, tCur = null, etroit
     </div>);
   const lignesInfo = [];
   if (serie && Number.isFinite(R.h0)) lignesInfo.push(`Le modèle part de h = ${nb(R.h0, 2)} cm, la hauteur mesurée à l’origine.`);
+  const blocGraphe = v('graphe') && (
+    <div style={{ ...styleBoite, padding: 6 }}>
+      {message && <div style={{ fontSize: 14.5, color: '#9a3412', fontWeight: 700, margin: '4px 8px 6px' }}>{message}</div>}
+      <GrapheBanc serie={serie} t0={R.t0} modele={R.modele} duree={R.duree} vue={B.vue} outil={B.outil}
+        onOrigine={t => maj({ t0: t, outil: 'lire', ecart: null, origineMise: true })} ecart={B.ecart} onEcart={e => maj({ ecart: e })}
+        tCur={tCur} seuilsModele={B.commande === 'tor' ? [B.bas, B.haut] : null} heq={v('heq') && B.robinet && B.sortie === 'torricelli' ? R.heq : null}
+        masquerMesures={masquerMesures} etroit={etroit} pulse={pulse}/>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', margin: '4px 8px', fontSize: 13.5, color: KIT.txt2 }}>
+        {lignesInfo.map((l, i) => <span key={i}>{l}</span>)}
+        {v('ecartMoyen') && serie && <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+          <input type="checkbox" checked={B.voirEcart} onChange={e => maj({ voirEcart: e.target.checked })} style={{ width: 18, height: 18 }}/>Afficher l’écart moyen modèle–mesure</label>}
+        {v('ecartMoyen') && B.voirEcart && Number.isFinite(R.em) && <strong style={{ color: KIT.txt }}>écart moyen : {nb(R.em, 2)}{NB}cm</strong>}
+      </div>
+    </div>);
+  // parcours guidé : le graphique et les panneaux sont rendus séparément (au téléphone, le graphique reste collé en bas de l'écran pendant les réglages)
+  if (rendu === 'graphe') return blocGraphe || null;
+  if (rendu === 'panneaux') return <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'minmax(0, 1fr)' }}>{panneauMesures}{panneauModele}</div>;
   return (
     <div className="chl-banc">
-      <div className="chl-g">
-        {v('graphe') && <div style={{ ...styleBoite, padding: 6 }}>
-          {message && <div style={{ fontSize: 14.5, color: '#9a3412', fontWeight: 700, margin: '4px 8px 6px' }}>{message}</div>}
-          <GrapheBanc serie={serie} t0={R.t0} modele={R.modele} duree={R.duree} vue={B.vue} outil={B.outil}
-            onOrigine={t => maj({ t0: t, outil: 'lire', ecart: null, origineMise: true })} ecart={B.ecart} onEcart={e => maj({ ecart: e })}
-            tCur={tCur} seuilsModele={B.commande === 'tor' ? [B.bas, B.haut] : null} heq={v('heq') && B.robinet && B.sortie === 'torricelli' ? R.heq : null}
-            masquerMesures={masquerMesures} etroit={etroit} pulse={pulse}/>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', margin: '4px 8px', fontSize: 13.5, color: KIT.txt2 }}>
-            {lignesInfo.map((l, i) => <span key={i}>{l}</span>)}
-            {v('ecartMoyen') && serie && <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-              <input type="checkbox" checked={B.voirEcart} onChange={e => maj({ voirEcart: e.target.checked })} style={{ width: 18, height: 18 }}/>Afficher l’écart moyen modèle–mesure</label>}
-            {v('ecartMoyen') && B.voirEcart && Number.isFinite(R.em) && <strong style={{ color: KIT.txt }}>écart moyen : {nb(R.em, 2)}{NB}cm</strong>}
-          </div>
-        </div>}
-        {panneauMesures}
-      </div>
+      <div className="chl-g">{blocGraphe}{panneauMesures}</div>
       <div className="chl-d">{panneauModele}</div>
     </div>);
 }
@@ -306,7 +308,6 @@ export function SimulationChateauLabo() {
       tache: { type: 'qcm', q: 'Une droite peut-elle recouvrir toute la vidange ?', ordreFixe: true, bonne: 2,
         options: ['Oui : il suffit de bien régler Q_0', 'Oui, mais seulement si on prend un débit Q_0 nul', 'Non : la descente ralentit quand h baisse', 'Non : la descente accélère quand le niveau baisse'],
         expl: 'Les mesures forment une courbe : la pente diminue quand h diminue. Le débit de sortie n’est donc pas constant : il diminue avec la hauteur d’eau au-dessus du robinet.',
-        bloque: debutVidange && B.commande === 'arret' && B.robinet && B.sortie === 'constant' ? null : 'Placez l’origine au début de la vidange, puis réglez le modèle : pompe arrêtée, robinet ouvert, débit constant (ou « Rétablir » ci-dessous).',
         indice: 'Regardez la fin de la vidange : la droite passe-t-elle au-dessus ou au-dessous des points ?' },
       bouton: { label: 'Rétablir : début de la vidange, débit constant', faire: prep({ essai: 0, t0: 300, duree: 900, commande: 'arret', robinet: true, sortie: 'constant' }) } },
     { id: 'torricelli', titre: 'La vidange par le robinet', vis: vis('scene', 'origine', 'commande', 'robinet', 'sortie', 'k', 'Q0', 'duree', 'source', 'essai'),
@@ -320,7 +321,7 @@ export function SimulationChateauLabo() {
       tache: { type: 'qcm', q: 'Pendant la vidange seule, comment se placent les points de √h ?', ordreFixe: true, bonne: 0,
         options: ['Sur une droite qui descend', 'Sur une courbe qui ralentit encore plus', 'Sur une droite horizontale', 'Ils sont trop dispersés pour conclure'],
         expl: 'Avec Q_s = k·√h, on montre que √h diminue proportionnellement au temps (pente frac(k|2S)). Des points alignés en √h confirment ce modèle ; une droite en h l’aurait réfuté.',
-        bloque: B.vue === 'racine' ? null : 'Choisissez « √h » dans « Grandeur tracée ».', indice: 'Choisissez « √h », puis comparez les points à une règle posée sur l’écran.' } },
+        indice: 'Choisissez « √h », puis comparez les points à une règle posée sur l’écran.' } },
     { id: 'bilan1', titre: 'Le bilan du parcours 1', vis: vis('scene', 'origine', 'commande', 'robinet', 'sortie', 'k', 'Qp', 'vue', 'duree', 'source', 'essai'),
       retenirTitre: 'Vidange par un robinet',
       retenir: <><SvgVidange/><Formule>{'Q_s = k·sqrt(h)'}</Formule><ul style={ULS}>
@@ -366,7 +367,6 @@ export function SimulationChateauLabo() {
   // ───────────── Parcours 3 : tout ou rien ─────────────
   const sb = s ? s.bas : NaN, sh = s ? s.haut : NaN;
   const seuilsCopies = Number.isFinite(sb) && Number.isFinite(sh) && Math.abs(B.bas - sb) <= 0.5 && Math.abs(B.haut - sh) <= 0.5;
-  const unSeuil = B.commande === 'tor' && B.bas === B.haut;
   const ETAPES3 = [
     { id: 'torModele', titre: 'Le modèle régule à son tour', vis: vis('scene', 'origine', 'commande', 'seuils', 'robinet', 'sortie', 'Qp', 'k', 'duree', 'source', 'essai'),
       texte: <>Essai 1 de démonstration, après l’ouverture du robinet : le programme de la carte régule en tout ou rien avec un <strong>seuil bas</strong> et un <strong>seuil haut</strong> (lignes pointillées). Donnez au modèle la commande « tout ou rien » et les mêmes seuils que le programme{Number.isFinite(sb) ? ` (${nb(sb, 1)} et ${nb(sh, 1)} cm)` : ''}, robinet ouvert, vidange par le robinet, avec vos Q_p et k du parcours 1 (démonstration : Q_p ≈ 31 mL/s et k ≈ 3). Placez l’origine au début d’une descente (démonstration : t ≈ 300 s).</>,
@@ -388,14 +388,12 @@ export function SimulationChateauLabo() {
       tache: { type: 'qcm', q: 'Que fait alors la régulation ?', ordreFixe: true, bonne: 3,
         options: ['Elle oscille plus vite qu’avant entre les deux seuils', 'Elle s’arrête : la pompe ne redémarre plus jamais', 'Elle oscille alors autour du seuil bas', 'La pompe tourne sans fin, h se fige à h_éq'],
         expl: 'Le niveau ne peut pas dépasser h_éq, même pompe en marche : il n’atteint jamais le seuil haut, donc la pompe ne s’arrête plus. Une régulation TOR suppose que la pompe puisse remplir plus vite que le robinet ne vide.',
-        bloque: B.commande === 'tor' && B.robinet && B.sortie === 'torricelli' && Number.isFinite(R.heq) && R.heq < B.haut ? null : 'Régulation à deux seuils, robinet ouvert : augmentez k jusqu’à ce que la ligne verte passe sous le seuil haut.',
         indice: 'Le niveau peut-il monter au-dessus de la hauteur d’équilibre ?' } },
     { id: 'torUn', titre: 'Un seul seuil', vis: vis('scene', 'origine', 'commande', 'seuils', 'robinet', 'sortie', 'Qp', 'k', 'duree', 'source', 'essai'),
       texte: <>Essai 3 de démonstration : le programme n’a qu’un <strong>seul seuil</strong> (seuil bas = seuil haut = 15 cm). Mettez le même seuil au modèle, puis regardez la bande « pompe » sous le graphique une fois le seuil atteint (durée affichée : 2 min, origine vers t = 150 s).</>,
       tache: { type: 'qcm', q: 'Que fait la pompe une fois le seuil atteint ?', ordreFixe: true, bonne: 0,
         options: ['Elle s’arrête et repart sans cesse', 'Elle s’arrête pour de bon : le niveau est atteint', 'Elle tourne sans arrêt, car le robinet est ouvert', 'Elle ralentit pour garder exactement le niveau voulu'],
         expl: 'Au-dessus du seuil on coupe, en dessous on remet en marche : la moindre vague ou fluctuation de la mesure fait basculer le relais à presque chaque mesure (toutes les 0,5 s). Le relais s’use très vite. Deux seuils écartés évitent cela.',
-        bloque: unSeuil ? null : 'Donnez au modèle un seul seuil (seuil bas = seuil haut), ou « Rétablir » ci-dessous.',
         indice: 'Regardez la bande orange « pompe » : combien de fois change-t-elle en une minute ?' },
       bouton: { label: 'Rétablir : essai 3, un seuil à 15 cm', faire: prep({ essai: 2, t0: 150, duree: 120, commande: 'tor', robinet: true, sortie: 'torricelli', bas: 15, haut: 15, Qp: Math.round(qpRef * 2) / 2, k: M.DEMO_POSTE.k1 }) } },
     { id: 'bilan3', titre: 'Le bilan du parcours 3', vis: TOUT,
@@ -486,19 +484,15 @@ export function SimulationChateauLabo() {
   const lienArduino = <div style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5, marginTop: 10, padding: '8px 12px', borderRadius: 12, background: '#f0f9ff', border: '1px solid #bae6fd' }}>
     En TP : ouvrez la page <a href="arduino-direct.html?tp=chateau" target="paillasse-arduino">Arduino en direct · château d’eau</a>, branchez la carte, puis cliquez sur « Comparer à un modèle » : vos mesures arrivent ici en direct.</div>;
 
-  // banc du parcours : éléments visibles de l'étape ; un bouton « Rétablir » pour les étapes à QCM bloqué
-  const banGuide = et && (
-    <div>
-      <Banc B={B} setB={setB} D={D} R={R} live={live} vis={et.vis} setFichier={setFichier} etroit={etroit} masquerMesures={!!et.masquer} extra={et.extra || null}/>
-      {et.bouton && <div style={{ marginTop: 8 }}><button onClick={et.bouton.faire} style={styleBouton(false, '#0f766e')}>{et.bouton.label}</button></div>}
-    </div>);
-
+  // banc du parcours : éléments visibles de l'étape (graphique et panneaux dans deux branches séparées)
+  const propsBanc = { B, setB, D, R, live, vis: et.vis, setFichier, etroit, masquerMesures: !!et.masquer, extra: et.extra || null };
   return (
     <div ref={ref} style={{ ...cardStyle, textAlign: 'left' }}>
       <StyleChateau/>
       <style>{`
         .chl-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
-        @media (min-width: 1000px) { .chl-l1 { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.5fr); } }
+        @media (min-width: 1000px) { .chl-l1 { grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.5fr); }
+          .chl-guide > .chl-carte { grid-column: 1; grid-row: 1 / span 2; } .chl-guide > .chl-gr { grid-column: 2; grid-row: 1; } .chl-guide > .chl-pa { grid-column: 2; grid-row: 2; } }
         .chl-banc { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
         .chl-g { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
         @media (min-width: 1180px) { .chl-ex .chl-banc { grid-template-columns: minmax(0, 1fr) 330px; align-items: start; } }
@@ -514,12 +508,16 @@ export function SimulationChateauLabo() {
           <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Parcours :</span>
           {[[1, '1. Le débit de la pompe'], [2, '2. L’équilibre naturel'], [3, '3. Tout ou rien']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2, g3][k - 1].etape > 0 ? ` (étape ${[g1, g2, g3][k - 1].etape + 1})` : ''}</button>)}
         </div>
-        <div className="chl-l1">
-          <div>
+        <div className="chl-l1 chl-guide">
+          <div className="chl-carte">
             <CarteParcours rang={parc} total={3} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/>
-            {et.vis.has('scene') && et.vis.has('graphe') && <div style={{ marginTop: 10 }}><SceneAnimee B={B} R={R} A={A} live={live} D={D}/></div>}
+            {et.vis.has('scene') && et.vis.has('graphe') && !etroit && <div style={{ marginTop: 10 }}><SceneAnimee B={B} R={R} A={A} live={live} D={D}/></div>}
           </div>
-          <div>{et.vis.has('graphe') ? banGuide : <SceneAnimee B={B} R={R} A={A} live={live} D={D}/>}</div>
+          <div className="chl-gr">{et.vis.has('graphe') ? <Banc {...propsBanc} rendu="graphe"/> : <SceneAnimee B={B} R={R} A={A} live={live} D={D}/>}</div>
+          <div className="chl-pa">
+            <Banc {...propsBanc} rendu="panneaux"/>
+            {et.bouton && <div style={{ marginTop: 8 }}><button onClick={et.bouton.faire} style={styleBouton(false, '#0f766e')}>{et.bouton.label}</button></div>}
+          </div>
         </div>
         {idx >= ETAPES.length - 1 && <>{lienArduino}{panneauHypo}</>}
       </>}

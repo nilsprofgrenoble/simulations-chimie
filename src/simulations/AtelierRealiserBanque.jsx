@@ -3362,7 +3362,7 @@ function genChlDebit() {
     pieges: [[S * haut / q, 'Vous avez compté la montée depuis le fond : il reste seulement h_haut − h₂.'], [(haut - h2) / q, 'Il manque la section : le volume à remplir est S·Δh.']],
     expl: <>Δt = <Frac haut={<>{S} × {g(haut - h2)}</>} bas={g(q, 1)} /> = <b>{g(tHaut, 0)}{NB}s</b>.</> };
   filtrer([q1, q2, q3]);
-  return { intro, formulaire: ['S = L·l', 'Q_p = S·frac(Δh|Δt)'], questions: [q0, q1, q2, q3], retenir: ['Robinet fermé : Q_p = S·frac(Δh|Δt) ; la pente frac(Δh|Δt) du niveau est une vitesse (cm/s).', 'S en cm², h en cm, t en s : le débit sort en cm³/s, c’est-à-dire en mL/s.'] };
+  return { intro, formulaire: ['S = L·l'], questions: [q0, q1, q2, q3], retenir: ['Robinet fermé : Q_p = S·frac(Δh|Δt) ; la pente frac(Δh|Δt) du niveau est une vitesse (cm/s).', 'S en cm², h en cm, t en s : le débit sort en cm³/s, c’est-à-dire en mL/s.'] };
 }
 // Sim 435 (TSTL) : château d'eau, vidange par un robinet (Q_s = k·√h, relation donnée), réglage k, hauteur d'équilibre et condition sur le seuil haut
 function genChlEquilibre() {
@@ -3382,7 +3382,7 @@ function genChlEquilibre() {
   const q3 = { id: 'e3', type: 'qcm', q: <>On régule en tout ou rien avec un <b>seuil haut de {haut}{NB}cm</b>, même robinet. La pompe s’arrêtera-t-elle ?</>, options: o3, bonne: o3.indexOf(s ? D.oui : D.non),
     aide: 'Pompe en marche, le niveau ne peut pas dépasser la hauteur d’équilibre.', expl: <>h<sub>éq</sub> = {g(heq, 1)}{NB}cm {s ? '>' : '<'} {haut}{NB}cm : <b>{s ? D.oui : D.non}</b>.{s ? null : <> Le niveau se fige à h<sub>éq</sub>, sous le seuil haut.</>} La section ne change que les durées.</> };
   filtrer([q1, q2]);
-  return { intro, formulaire: ['Q_s = k·sqrt(h)', 'h_éq = frac(Q_p²|k²)'], questions: [q0, q1, q2, q3], retenir: ['Vidange par un robinet : Q_s = k·√h ; à l’équilibre, Q_s = Q_p, d’où h_éq = (frac(Q_p|k))².', 'En tout ou rien, la pompe ne s’arrête que si h_éq dépasse le seuil haut.'] };
+  return { intro, formulaire: ['Q_s = k·sqrt(h)'], questions: [q0, q1, q2, q3], retenir: ['Vidange par un robinet : Q_s = k·√h ; à l’équilibre, Q_s = Q_p, d’où h_éq = (frac(Q_p|k))².', 'En tout ou rien, la pompe ne s’arrête que si h_éq dépasse le seuil haut.'] };
 }
 // Sim 433 (BTS) : justesse d'une méthode (test de Student sur un matériau de référence) ; critère fourni dans l'énoncé, valeur critique donnée par la table (ν = n − 1)
 function genJvtCalcul() {
