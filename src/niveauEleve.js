@@ -38,3 +38,17 @@ export function useNiveauxEleve(items, d) {
     return deClasse.size ? deClasse : niveauxDepuisReussites(items, d);
   }, [choisi, chapitres, items, d]);
 }
+
+// Chapitre en cours de la classe de l'élève connecté (le premier choisi par son professeur), ou null : lu comme dans « Je m'entraîne » (classes.chapitres)
+export function useChapitreEnCours(actif = true) {
+  const sess = useSession();
+  const classeId = actif && sess?.profil?.role === 'eleve' ? sess.profil.classe_id : null;
+  const [ids, setIds] = useState([]);
+  useEffect(() => {
+    if (!classeId) return undefined;
+    let vivant = true;
+    rest(`classes?select=chapitres&id=eq.${classeId}`).then(r => { if (vivant) setIds(r[0]?.chapitres || []); }).catch(() => {});
+    return () => { vivant = false; };
+  }, [classeId]);
+  return useMemo(() => (classeId ? ids.map(chapitreDe).find(Boolean) || null : null), [classeId, ids]);
+}
