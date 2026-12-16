@@ -240,7 +240,7 @@ function TuileFiches({ naviguer }) {
 }
 
 // Onglet « Mon compte » de l'espace élève : qui je suis, mot de passe, déconnexion
-function ReglagesEleve({ sess }) {
+function ReglagesEleve({ sess, naviguer }) {
   return (
     <section data-reglages-eleve aria-label="Mon compte" style={{ background: '#fff', border: '1px solid #d5dfeb', borderRadius: 22, padding: 22, textAlign: 'left' }}>
       <h3 style={{ margin: '0 0 10px', font: "800 22px Outfit, Inter, sans-serif", color: '#0c1a2e' }}><Pic n="gear"/>Mon compte</h3>
@@ -249,6 +249,8 @@ function ReglagesEleve({ sess }) {
         {sess.profil.classe ? <><br />Classe : <b style={{ color: KIT.txt }}>{sess.profil.classe}</b></> : null}
       </div>
       <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
+        {/* « Tous mes documents » : rangé ici (et dans « Mon espace » de l'en-tête), plus sur la carte du TP (audit UX, rang 22) */}
+        <button onClick={() => naviguer(326)} data-tous-docs style={{ ...styleBouton(false, '#0b4f94'), fontSize: 14 }}><Pic n="folder"/>Tous mes documents</button>
         <MotDePasse />
         <button onClick={deconnexion} style={{ ...styleBouton(false, '#475569'), fontSize: 14 }}>Se déconnecter</button>
       </div>
@@ -283,7 +285,7 @@ export function SimulationCompte({ naviguer }) {
         </div>)}
       {!sess?.profil && !depuisEssai && role === 'eleve' && <Connexion sansProf />}
       {!sess?.profil && depuisEssai && <Connexion sansInscription />}
-      {estEleve(sess) && <MesResultats naviguer={naviguer} reglages={<ReglagesEleve sess={sess} />} />}
+      {estEleve(sess) && <MesResultats naviguer={naviguer} reglages={<ReglagesEleve sess={sess} naviguer={naviguer} />} />}
       {estProf(sess) && (
         <>
           {depuisEssai && (

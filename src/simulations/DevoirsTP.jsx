@@ -100,7 +100,6 @@ export function CarteTP({ d, naviguer, par, lignes, ouvrir = null, auteur = null
           ? <button type="button" disabled={occupe} onClick={() => ouvrirDoc(suite)} data-ouvrir-tp="1" className="dv-btn dv-btn-gros">{commence ? 'Reprendre mon TP' : 'Commencer mon TP'} ▶</button>
           : <button type="button" onClick={() => naviguer(326)} data-ouvrir-tp="1" className="dv-btn dv-btn-gros">{fini ? 'Voir le TP' : 'Ouvrir le TP'} ▶</button>}
         {suite && !fini && <span className="dv-suite" data-suite-tp>Ouvre : {suite.titre}</span>}
-        <button type="button" onClick={() => naviguer(326)} className="dv-lien" data-tous-docs>Tous mes documents</button>
       </div>
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontSize: 13.5, marginTop: 6 }}>{erreur}</div>}
     </div>
