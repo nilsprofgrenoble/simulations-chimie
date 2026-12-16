@@ -169,6 +169,7 @@ export function SimulationPourEnseignants({ naviguer }) {
           <p>En STL, les professeurs d’une classe (ondes, systèmes et procédés, chimie et développement durable, PCM) suivent les mêmes élèves avec les mêmes comptes. En BTS, cours et TP ensemble. <b>Les élèves n’ont qu’un identifiant</b>, quel que soit le nombre de professeurs.</p>
           <ul className="pe-liste">
             <li>Vous invitez un collègue avec son adresse : il voit la classe, ses élèves et leurs résultats, donne ses devoirs et lance ses questions en direct.</li>
+            <li>Chaque devoir dit quel professeur l’a donné, et les élèves voient la liste de leurs professeurs sur le site.</li>
             <li>Il lui faut un compte enseignant (gratuit, deux minutes avec son adresse académique).</li>
             <li>Seul le professeur qui a créé la classe peut la supprimer, la renommer ou retirer un collègue.</li>
           </ul>

@@ -13,6 +13,7 @@ import { codeDe } from "../codeDe";
 import { Etiquette, urlActivite } from "./DevoirsTP";
 import { dateHeure } from "../devoirsClasse";
 import { MenuContexte } from "./ExplorateurDocuments";
+import { useProfsClasse, auteurDevoir, estMonDevoir } from "../equipeClasse";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « DEVOIRS » du suivi professeur : créer un devoir pour la classe choisie (titre, exercices, date limite),
@@ -61,6 +62,10 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
   const [recherDev, setRecherDev] = useState(''), [tri, setTri] = useState('echeance'), [menu, setMenu] = useState(null);
   const [ouvert, setOuvert] = useState(!!preset), [erreur, setErreur] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false), [version, setVersion] = useState(0);
   const items = useMemo(() => catalogueDevoirs(), []);
+  // Classe partagée : qui a donné quel devoir, et filtre « Les miens / Toute l'équipe » (audit UX, rang 25 ; rien dans les essais)
+  const profs = useProfsClasse(classe.id, api === API_SERVEUR), equipe = profs.length >= 2;
+  const [miens, setMiens] = useState(false);
+  const qui = d => { if (!equipe) return null; const n = auteurDevoir(d, profs); return n ? (estMonDevoir(d, profs) ? 'donné par vous' : `donné par ${n}`) : null; };
   const par = useMemo(() => new Map(items.map(i => [i.cle, i])), [items]);
 
   useEffect(() => {
@@ -116,6 +121,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
     const infos = [
       brouillon ? 'Brouillon' : `${d.rendus} / ${d.eleves} rendu${d.rendus > 1 ? 's' : ''}${d.corriges > 0 ? ` · ${d.corriges} corrigé${d.corriges > 1 ? 's' : ''}` : ''}`,
       d.echeance ? dateHeure(d.echeance) : 'Sans date limite',
+      qui(d),
       Array.isArray(d.cles) && d.cles.length > 0 ? (sa ? `${sa.termines} / ${sa.effectif} ont fait les ${d.cles.length} activité${d.cles.length > 1 ? 's' : ''}` : `${d.cles.length} activité${d.cles.length > 1 ? 's' : ''} de simulation`) : null,
     ].filter(Boolean);
     return (
@@ -139,7 +145,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
   ].sort((a, b) => (ech(a) === ech(b) ? 0 : ech(a) < ech(b) ? -1 : 1));
   const sansAccent = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const q = sansAccent(recherDev.trim());
-  const affichee = liste.filter(x => !q || sansAccent(x.d.titre).includes(q))
+  const affichee = liste.filter(x => (!q || sansAccent(x.d.titre).includes(q)) && (!miens || estMonDevoir(x.d, profs)))
     .sort(tri === 'titre' ? (a, b) => a.d.titre.localeCompare(b.d.titre, 'fr') : tri === 'recent' ? (a, b) => new Date(b.d.cree_le || 0) - new Date(a.d.cree_le || 0) : () => 0);
   return (
     <div>
@@ -265,6 +271,11 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
         <select value={tri} onChange={e => setTri(e.target.value)} aria-label="Trier les devoirs" data-tri-devoirs className="dp-tri">
           <option value="echeance">Date limite proche d’abord</option><option value="recent">Plus récents d’abord</option><option value="titre">Titre (A → Z)</option></select>
       </div>}
+      {devoirs && equipe && liste.length > 0 && <div className="sp-mode" role="group" aria-label="Devoirs de qui ?" data-filtre-equipe style={{ margin: '0 0 10px' }}>
+        <button type="button" aria-pressed={!miens} onClick={() => setMiens(false)} data-equipe-tous>Toute l’équipe</button>
+        <button type="button" aria-pressed={miens} onClick={() => setMiens(true)} data-equipe-miens>Les miens</button>
+      </div>}
+      {devoirs && miens && affichee.length === 0 && liste.length > 0 && <div style={{ ...styleBoite, fontSize: 14 }}>Vous n’avez pas encore donné de devoir à cette classe.</div>}
       {devoirs && q && affichee.length === 0 && liste.length > 0 && <div style={{ ...styleBoite, fontSize: 14 }}>Aucun devoir ne correspond à « {recherDev} ».</div>}
       {devoirs && liste.length === 0 && <div style={{ ...styleBoite, fontSize: 14 }}>{filtre === 'tous' ? 'Aucun devoir pour cette classe pour l’instant.' : 'Aucun devoir de ce type pour cette classe.'}</div>}
       {affichee.map(({ nature, d }) => {
@@ -278,7 +289,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
               <span style={{ flex: 1 }} />
               <button type="button" className="dp-plus" onClick={e => ouvrirMenu(e, itemsSim(d))} disabled={occupe} aria-label={`Plus d’actions pour ${d.titre}`} title="Plus d’actions" data-plus-devoir={d.id}>⋮</button>
             </div>
-            <div className="dp-meta"><span style={{ color: COULEURS[info.ton], fontWeight: 700 }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span> · <b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait</div>
+            <div className="dp-meta"><span style={{ color: COULEURS[info.ton], fontWeight: 700 }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span> · <b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait{qui(d) ? ` · ${qui(d)}` : ''}</div>
             <details style={{ marginTop: 6 }} open={suiviOuvert || undefined} data-suivi-devoir>
               <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#0b4f94' }}>Voir qui a fait quoi</summary>
               <div style={{ overflowX: 'auto', marginTop: 6, ...(simple ? { maxHeight: 280, overflowY: 'auto' } : {}) }}>
