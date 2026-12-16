@@ -108,7 +108,7 @@ export const EXERCICES = [
             aide: 'Le carbone qui reçoit H utilise le doublet π ; l\'autre carbone de la double liaison perd sa part de ce doublet.',
             o: [V(`Sur ${v.c}`, `${cH} reçoit H grâce au doublet π ; ${v.c}, qui n’en reçoit plus sa part, n’a plus que 6 électrons : il porte la charge +.`),
               F(`Sur ${cH}`, `${cH} vient de se lier à H : il garde 8 électrons, la charge + est sur l’autre carbone de la double liaison.`),
-              F('Sur l\'atome de brome', 'Br est encore dans HBr à ce stade (puis il devient l\'ion Br⁻, chargé −).')] },
+              F('Sur l\'atome de brome', 'Br est déjà devenu l\'ion Br⁻, chargé −, à l\'écart du carbocation : ce n\'est pas lui qui porte la charge +.')] },
           { id: 'formule', titre: 'La formule du carbocation', q: 'Quelle est la formule du carbocation formé ?',
             aide: 'Ajoutez H sur le carbone indiqué, transformez la double liaison en liaison simple et placez la charge + sur l\'autre carbone.',
             o: [V(v.cat, `H est fixé sur ${cH}, la charge + est sur ${v.c}.`),

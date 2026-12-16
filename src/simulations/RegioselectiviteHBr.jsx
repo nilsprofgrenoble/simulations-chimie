@@ -95,13 +95,17 @@ function MolAnim({ a, v, u, numC }) {
   const Hdep = plus(Ch, dH, 64), Hfin = plus(Ch, dH, 30);
   const Brdep = plus(Hdep, dH, 30), Brmid = plus(Cc, dC, 58), Brfin = plus(Cc, dC, 30);
   const H = mixP(Hdep, Hfin, seg(u, 0, 0.24));
+  // Br part de H, s'écarte sur le côté (il ne traverse pas la zone où H se lie à C) puis rejoint la zone du carbocation
+  const perp = [-dH[1], dH[0]], sgn = (perp[0] * (Brmid[0] - Brdep[0]) + perp[1] * (Brmid[1] - Brdep[1])) >= 0 ? 1 : -1;
+  const Brvia = [Brdep[0] + perp[0] * sgn * 36 + dH[0] * 10, Brdep[1] + perp[1] * sgn * 36 + dH[1] * 10];
   let Br = mixP(Brdep, plus(Brdep, dH, 8), seg(u, 0, 0.2));
-  Br = mixP(Br, Brmid, seg(u, 0.2, 0.46));
+  Br = mixP(Br, Brvia, seg(u, 0.2, 0.34));
+  Br = mixP(Br, Brmid, seg(u, 0.34, 0.5));
   Br = mixP(Br, Brfin, seg(u, 0.5, 0.78));
   const piOp = 1 - seg(u, 0.1, 0.45), hbr = 1 - seg(u, 0.15, 0.4), liaisonH = seg(u, 0.08, 0.28), liaisonBr = seg(u, 0.6, 0.82);
   const charge = seg(u, 0.3, 0.45) * (1 - seg(u, 0.7, 0.92));
   const brIon = seg(u, 0.4, 0.46) * (1 - seg(u, 0.7, 0.8));
-  const pts = [...ids.map(i => C[i]), Hdep, Brdep, Brmid];
+  const pts = [...ids.map(i => C[i]), Hdep, Brdep, Brmid, Brvia];
   const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
   const x0 = Math.min(...xs) - 40, x1 = Math.max(...xs) + 40, y0 = Math.min(...ys) - 40, y1 = Math.max(...ys) + 40;
   const [cx, cy] = C[v.c], ch = Ch;
@@ -132,12 +136,14 @@ function MolAnim({ a, v, u, numC }) {
       <text x={Br[0]} y={Br[1] + 5} fontSize={16} fontWeight="700" textAnchor="middle" fill={BRUN}>Br{brIon > 0.5 && <tspan fontSize="11" dy="-7">−</tspan>}</text>
       {numC && ids.filter(i => i !== 'm' && !(charge > 0.3 && i === v.c)).map(i => { const [rx, ry] = dirNum(i); return <text key={i} x={C[i][0] + rx * 16} y={C[i][1] + ry * 16 + 4.5} fontSize={13} fontWeight="700" textAnchor="middle" fill={VIOLET}>{i}</text>; })}
       {f1 && <FlecheCourbe de={mid} vers={[H[0], H[1]]} courbe={dH[1] > 0 ? -1 : 1} couleur="#b91c1c" />}
+      {f1 && <FlecheCourbe de={[(H[0] + Br[0]) / 2, (H[1] + Br[1]) / 2]} vers={[Br[0] - dH[0] * 2, Br[1] - dH[1] * 2]} courbe={dH[1] > 0 ? 1 : -1} couleur="#b91c1c" />}
+      {brIon > 0.5 && [45, 135, 225, 315].map(g => { const t = g * Math.PI / 180, ux = Math.cos(t), uy = Math.sin(t); return <line key={g} x1={Br[0] + ux * 11} y1={Br[1] + 1 + uy * 11} x2={Br[0] + ux * 17} y2={Br[1] + 1 + uy * 17} stroke={BRUN} strokeWidth={2.4} strokeLinecap="round" />; })}
       {f2 && <FlecheCourbe de={[Br[0] + (Cc[0] - Br[0]) * 0.2, Br[1] + (Cc[1] - Br[1]) * 0.2]} vers={[Cc[0] + dC[0] * 14, Cc[1] + dC[1] * 14]} courbe={1} couleur="#b91c1c" />}
     </svg>);
 }
 
 // ── Profil d'énergie à deux voies ──
-function ProfilRegio({ a, sel, setSel, montrerE, u, vAnim }) {
+function ProfilRegio({ a, sel, setSel, montrerE, u, vAnim, masquerEcart }) {
   const [A, B] = voies(a), W = 360, H = 250, gx = 48, gy = 14, gw = W - gx - 14, gh = H - gy - 34;
   const Emin = -90, Emax = 125, X = x => gx + x * gw, Y = e => gy + (1 - (e - Emin) / (Emax - Emin)) * gh;
   const chemin = pts => {
@@ -179,7 +185,7 @@ function ProfilRegio({ a, sel, setSel, montrerE, u, vAnim }) {
       <text x={X(1)} y={Y(E_PRODUIT) + 15} fontSize={11} fill={KIT.txt2} textAnchor="end">produit</text>
       <text x={X(0) + 4} y={Y(0) + 15} fontSize={11} fill={KIT.txt2}>réactifs</text>
       {bille && <circle cx={bille[0]} cy={bille[1]} r={7} fill="#f59e0b" stroke="white" strokeWidth={2} />}
-      {ecart > 0 && <g>
+      {ecart > 0 && !masquerEcart && <g>
         <line x1={X(0.41)} y1={Y(A.ET1)} x2={X(0.41)} y2={Y(B.ET1)} stroke="#475569" strokeWidth={1.5} />
         <line x1={X(0.39)} y1={Y(A.ET1)} x2={X(0.43)} y2={Y(A.ET1)} stroke="#475569" /><line x1={X(0.39)} y1={Y(B.ET1)} x2={X(0.43)} y2={Y(B.ET1)} stroke="#475569" />
         <text x={X(0.45)} y={(Y(A.ET1) + Y(B.ET1)) / 2 + 4} fontSize={11} fontWeight="700" fill="#334155">Δ = {ecart} kJ/mol</text></g>}
@@ -210,13 +216,13 @@ function etapesGuide(alc, setAlc, u, setU, choisirVoie) {
       tache: { type: 'qcm', q: 'Combien de produits d’addition différents peut-on écrire avec le propène et HBr ?', options: ['Un seul, le 2-bromopropane uniquement', 'Deux : 1-bromopropane et 2-bromopropane', 'Trois, dont un produit de substitution radicalaire'], bonne: 1, indice: 'Br peut se fixer sur C1 ou sur C2.', expl: <>Si H se fixe sur C2, Br se fixe sur C1 (1-bromopropane) ; si H se fixe sur C1, Br se fixe sur C2 (2-bromopropane). Une réaction qui favorise l'un de ces isomères de constitution est dite <strong>régiosélective</strong>.</> } },
     { titre: 'Où est la charge + ?',
       texte: <>À l'étape 1, le doublet π attaque H. Le carbone qui <strong>ne reçoit pas</strong> H perd sa part de la liaison π : il devient un carbocation, porteur de la charge +.</>,
-      tache: { type: 'qcm', q: 'Si H se fixe sur C1 du propène, sur quel carbone se trouve la charge + ?', options: ['Sur C1', 'Sur C2', 'Sur C3'], bonne: 1, indice: 'La charge + est sur l’autre carbone de la double liaison.', expl: <>C1 reçoit H : c'est C2, l'autre carbone de la double liaison, qui n'a plus que 6 électrons de valence.</> } },
+      tache: { type: 'qcm', q: 'Si H se fixe sur C1 du propène, sur quel carbone se trouve la charge + ?', options: ['Sur C2', 'Sur C1', 'Sur C3'], bonne: 0, indice: 'La charge + est sur l’autre carbone de la double liaison.', expl: <>C1 reçoit H : c'est C2, l'autre carbone de la double liaison, qui n'a plus que 6 électrons de valence.</> } },
     { titre: 'Suivre la voie 1', texte: <>Vérifie ta réponse en animant la voie 1 : lance la lecture ou place la bille sur le <strong>carbocation</strong>. H se fixe sur C1, la liaison H–Br se rompt et la charge + apparaît. Les flèches rouges montrent le déplacement des doublets.</>,
       retenirTitre: 'À RETENIR : DEUX VOIES POSSIBLES', retenir: <FicheDeuxVoies/>,
       tache: { type: 'action', ok: Math.abs(u - 0.45) < 0.04, label: 'Le faire pour moi', faire: () => { choisirVoie('A'); setU(0.45); }, consigne: 'Place la bille sur le carbocation (creux du profil, voie 1).', indice: 'Utilise le bouton « Carbocation » sous le schéma ou fais glisser le curseur.' } },
     { titre: 'Classer les carbocations',
       texte: <>On classe un carbocation d'après le nombre d'atomes de carbone liés au C⁺ : <strong>primaire</strong> (1), <strong>secondaire</strong> (2), <strong>tertiaire</strong> (3). Les cartes indiquent ce nombre.</>,
-      tache: { type: 'qcm', q: 'Quelle est la classe du carbocation formé quand H se fixe sur C1 du propène ?', options: ['Primaire, du type CH₃CH₂CH₂⁺', 'Secondaire', 'Tertiaire, du type (CH₃)₃C⁺'], bonne: 1, indice: 'Compte les carbones liés à C2 (celui qui porte la charge).', expl: <>C2 est lié à C1 et à C3 : deux carbones, donc carbocation secondaire. Dans l'autre voie, C1⁺ n'est lié qu'à C2 : primaire.</> } },
+      tache: { type: 'qcm', q: 'Quelle est la classe du carbocation formé quand H se fixe sur C1 du propène ?', options: ['Primaire, du type CH₃CH₂CH₂⁺', 'Tertiaire, du type (CH₃)₃C⁺', 'Secondaire'], bonne: 2, indice: 'Compte les carbones liés à C2 (celui qui porte la charge).', expl: <>C2 est lié à C1 et à C3 : deux carbones, donc carbocation secondaire. Dans l'autre voie, C1⁺ n'est lié qu'à C2 : primaire.</> } },
     { titre: 'Pourquoi le secondaire est plus stable',
       retenirTitre: 'À RETENIR : CLASSE D’UN CARBOCATION', retenir: <FicheClasse/>,
       texte: <>Les groupes alkyle <strong>donnent</strong> de la densité électronique au carbone chargé (effet inductif donneur, et hyperconjugaison). Plus il y en a, plus la charge + est « diluée » et plus le carbocation est stable, donc plus bas en énergie.</>,
@@ -228,13 +234,13 @@ function etapesGuide(alc, setAlc, u, setU, choisirVoie) {
     { titre: 'Le produit majoritaire',
       retenirTitre: 'À RETENIR : LIRE LES BARRIÈRES', retenir: <FicheBarrieres/>,
       texte: <>La voie la plus basse est la plus rapide : c'est elle qui donne le produit <strong>majoritaire</strong> (contrôle cinétique). La proportion est calculée à 298 K avec la loi d'Arrhenius.</>,
-      tache: { type: 'qcm', q: 'Quel est le produit majoritaire de l’addition de HBr sur le propène ?', options: ['Le 1-bromopropane', 'Le 2-bromopropane', 'Les deux en quantités égales'], bonne: 1, indice: 'Le produit majoritaire vient du carbocation le plus stable.', expl: <>Le carbocation secondaire (en C2) conduit au 2-bromopropane, formé à environ 99,8 %. C'est ce que résume la règle de Markovnikov.</> } },
+      tache: { type: 'qcm', q: 'Quel est le produit majoritaire de l’addition de HBr sur le propène ?', options: ['Le 2-bromopropane', 'Le 1-bromopropane', 'Les deux en quantités égales'], bonne: 0, indice: 'Le produit majoritaire vient du carbocation le plus stable.', expl: <>Le carbocation secondaire (en C2) conduit au 2-bromopropane, formé à environ 99,8 %. C'est ce que résume la règle de Markovnikov.</> } },
     { titre: 'Avec le but-1-ène', texte: <>Même raisonnement avec une chaîne plus longue.</>, retenirTitre: 'À RETENIR : PRODUIT MAJORITAIRE', retenir: <FicheMajoritaire/>, tache: choisir('but1ene', 'but-1-ène') },
     { titre: 'But-1-ène : le produit', texte: <>Le but-1-ène CH₃–CH₂–CH=CH₂ présente la même dissymétrie que le propène.</>,
-      tache: { type: 'qcm', q: 'Quel produit est majoritaire avec le but-1-ène ?', options: ['Le 1-bromobutane', 'Le 2-bromobutane', 'Le 1-bromo-2-méthylpropane'], bonne: 1, indice: 'Cherche le carbocation secondaire (C⁺ lié à 2 carbones).', expl: <>Le carbocation secondaire en C2 donne le 2-bromobutane. (Il est de plus chiral : un mélange racémique est obtenu, comme dans la simulation TSTL.)</> } },
+      tache: { type: 'qcm', q: 'Quel produit est majoritaire avec le but-1-ène ?', options: ['Le 1-bromobutane', 'Le 1-bromo-2-méthylpropane', 'Le 2-bromobutane'], bonne: 2, indice: 'Cherche le carbocation secondaire (C⁺ lié à 2 carbones).', expl: <>Le carbocation secondaire en C2 donne le 2-bromobutane. (Il est de plus chiral : un mélange racémique est obtenu, comme dans la simulation TSTL.)</> } },
     { titre: 'Un alcène plus substitué', texte: <>Le 2-méthylprop-1-ène possède deux groupes méthyle sur C2.</>, tache: choisir('mpropene', '2-méthylprop-1-ène') },
     { titre: 'Primaire contre tertiaire', texte: <>Observe les deux cartes : un carbocation tertiaire est en compétition avec un primaire.</>,
-      tache: { type: 'qcm', q: 'Pourquoi le carbocation tertiaire se forme-t-il beaucoup plus vite ici ?', options: ['Il est lié à 3 groupes alkyle donneurs : plus stable, ET₁ plus bas', 'Il possède plus de liaisons C–H, donc il est plus réactif', 'La charge + du carbone est plus petite que dans le carbocation primaire'], bonne: 0, indice: 'Pense à l’effet des groupes alkyle sur la charge +.', expl: <>L'écart de barrière est de 25 kJ/mol : la voie tertiaire est plus rapide d'un facteur ~25 000. Le produit minoritaire est à peine détectable.</> } },
+      tache: { type: 'qcm', q: 'Pourquoi le carbocation tertiaire se forme-t-il beaucoup plus vite ici ?', options: ['Il est lié à 3 groupes alkyle donneurs : plus stable, ET₁ plus bas', 'Il possède plus de liaisons C–H, donc il est plus réactif', 'La charge + du carbone est plus petite que dans le carbocation primaire'], bonne: 0, indice: 'Pense à l’effet des groupes alkyle sur la charge +.', expl: <>L'écart de barrière est de 25 kJ/mol : la voie tertiaire est plus rapide d'un facteur ~24 000. Le produit minoritaire est à peine détectable.</> } },
     { titre: 'Bilan', texte: <>Tu sais prévoir le produit majoritaire d'une addition de HBr sur un alcène dissymétrique.</>,
       retenirTitre: 'À RETENIR : LA MÉTHODE', retenir: <FicheMethodeHBr/> },
   ];
@@ -245,14 +251,15 @@ function alea(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 
 function melange(arr, r) { const a = arr.map((v, i) => [v, i]); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function defi(seed = Math.floor(Math.random() * 1e9)) {
   const r = alea(seed), a = ALCENES[Math.floor(r() * ALCENES.length)], [A, B] = voies(a), pr = proportions(a);
-  const noms = melange(ALCENES.flatMap(x => voies(x).map(v => v.produit)).filter((n, i, t) => t.indexOf(n) === i && n !== A.produit && n !== B.produit).slice(0, 8).map(n => [n, 0]), r).slice(0, 1);
-  const prod = melange([[A.produit, A.produit === pr.majeure.produit ? 1 : 0], [B.produit, B.produit === pr.majeure.produit ? 1 : 0], ...noms], r);
+  const autres = ALCENES.flatMap(x => voies(x).map(v => v.produit)).filter((n, i, t) => t.indexOf(n) === i && n !== A.produit && n !== B.produit).slice(0, 8);
+  const nomAutre = melange(autres, r)[0][0];     // un seul nom de produit (texte), pas un couple
+  const prod = melange([[A.produit, A.produit === pr.majeure.produit ? 1 : 0], [B.produit, B.produit === pr.majeure.produit ? 1 : 0], [nomAutre, 0]], r);
   const classes = melange([['Primaire', 1], ['Secondaire', 2], ['Tertiaire', 3]], r);
   const q1 = { id: 'classe', type: 'qcm', q: `Pour le ${a.nom} (${a.semi}), quelle est la classe du carbocation le plus stable que l’on peut former ?`, options: classes.map(([[t]]) => t), bonne: classes.findIndex(([[, c]]) => c === pr.majeure.classe), detail: `Le carbocation le plus stable est celui lié au plus de carbones : ici ${NOM_CLASSE[pr.majeure.classe]} (C${pr.majeure.c}⁺).` };
   const q2 = { id: 'majo', type: 'qcm', q: `Quel est le produit majoritaire de l’addition de HBr sur le ${a.nom} ?`, options: prod.map(([[t]]) => t), bonne: prod.findIndex(([[, e]]) => e === 1), detail: `Br se fixe sur C${pr.majeure.c}, le carbone qui portait la charge + du carbocation le plus stable : ${pr.majeure.produit}.` };
   const q3 = { id: 'ecart', type: 'num', q: `Quelle est la différence d’énergie entre les deux états de transition ET₁ (voie 1 et voie 2) pour le ${a.nom} ?`, unite: 'kJ/mol', vrai: pr.ecart, tol: 0.02, detail: `|ET₁(voie 2) − ET₁(voie 1)| = |${B.ET1} − ${A.ET1}| = ${pr.ecart} kJ/mol.` };
   const q4 = { id: 'ea', type: 'num', q: `Quelle est l’énergie d’activation de l’étape 1 pour la voie qui donne le produit majoritaire (${pr.majeure.produit}) ?`, unite: 'kJ/mol', vrai: pr.majeure.ET1, tol: 0.02, detail: `Ea = ET₁ − E(réactifs) = ${pr.majeure.ET1} − 0 = ${pr.majeure.ET1} kJ/mol.` };
-  return { Q: [q1, q2, q3, q4], reps: {}, verifie: false };
+  return { Q: [q1, q2, q3, q4], reps: {}, verifie: false, alc: a.id };
 }
 const INDICE_Q = {
   classe: 'Compte les carbones liés à C⁺ : 1 → primaire, 2 → secondaire, 3 → tertiaire.',
@@ -297,11 +304,17 @@ export function SimulationRegioselectiviteHBr() {
     return () => cancelAnimationFrame(raf);
   }, [lecture]);
   const [df, setDf] = useState(() => defi());
+  useEffect(() => { if (mode === 'defi') { setAlc(df.alc); setSel(null); setU(0); setLecture(false); } }, [mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nouveauDf = () => { const d = defi(); setDf(d); setAlc(d.alc); setSel(null); setU(0); setLecture(false); };
   const [hypoOuv, setHypoOuv] = useState(false);
   const a = alcene(alc), [A, B] = voies(a), pr = proportions(a);
   const vAnim = sel ? voies(a).find(x => x.cle === sel) : pr.majeure;
   const etapes = etapesGuide(alc, k => { setAlc(k); setSel(null); setU(0); }, u, k => { setLecture(false); setU(k); }, setSel);
   const finParcours = guide.etape >= etapes.length;
+  // chaque étape du parcours suppose un alcène précis : on le rétablit à l'entrée de l'étape (reprise après rechargement comprise)
+  const ALC_ETAPE = { 'Un alcène dissymétrique': 'propene', 'Où est la charge + ?': 'propene', 'Suivre la voie 1': 'propene', 'Classer les carbocations': 'propene', 'Pourquoi le secondaire est plus stable': 'propene', 'Lire les deux barrières': 'propene', 'Le produit majoritaire': 'propene', 'But-1-ène : le produit': 'but1ene', 'Primaire contre tertiaire': 'mpropene' };
+  const alcEtape = mode === 'guide' ? ALC_ETAPE[etapes[guide.etape]?.titre] : null;
+  useEffect(() => { if (alcEtape) { setAlc(alcEtape); setSel(null); setU(0); setLecture(false); } }, [alcEtape, guide.etape]); // eslint-disable-line react-hooks/exhaustive-deps
   const juste = q => q.type === 'num' ? proche(lireNombre(df.reps[q.id] ?? ''), q.vrai, q.tol) : df.reps[q.id] === q.bonne;
 
   const visuel = (
@@ -323,7 +336,7 @@ export function SimulationRegioselectiviteHBr() {
         <CarteVoie a={a} v={A} p={pr.A} numC={numC} sel={sel} setSel={setSel} majeure={pr.majeure.cle === 'A' && !pr.egales} />
         <CarteVoie a={a} v={B} p={pr.B} numC={numC} sel={sel} setSel={setSel} majeure={pr.majeure.cle === 'B' && !pr.egales} />
       </div>
-      <ProfilRegio a={a} sel={sel} setSel={setSel} montrerE={montrerE} u={u} vAnim={vAnim} />
+      <ProfilRegio a={a} sel={sel} setSel={setSel} montrerE={montrerE} u={u} vAnim={vAnim} masquerEcart={mode === 'defi' || (mode === 'guide' && (etapes[guide.etape]?.titre || '') === 'Lire les deux barrières')} />
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 13, color: KIT.txt }}>
         <label><input type="checkbox" checked={montrerE} onChange={e => setMontrerE(e.target.checked)} /> Montrer les énergies</label>
         <label><input type="checkbox" checked={numC} onChange={e => setNumC(e.target.checked)} /> Numéroter les carbones</label>
@@ -333,7 +346,7 @@ export function SimulationRegioselectiviteHBr() {
 
   const voletDefi = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.6 }}>Utilise les cartes et le profil d'énergie (carbocations, barrières) pour répondre. Change d'alcène avec les boutons si besoin.</div>
+      <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.6 }}>Utilise les cartes et le profil d'énergie (carbocations, barrières) pour répondre. L'alcène du défi est <strong>{alcene(df.alc).nom}</strong> : il est affiché à l'écran (ne le change pas, les questions portent sur lui).</div>
       {df.Q.map((q, k) => {
         const ok = juste(q);
         return (
@@ -358,7 +371,7 @@ export function SimulationRegioselectiviteHBr() {
       })}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         <button onClick={() => { noterDefi(df.Q.every(juste)); setDf(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
-        <button onClick={() => setDf(defi())} style={styleBouton(false)}><Pic n="refresh" />Nouvelles données</button>
+        <button onClick={nouveauDf} style={styleBouton(false)}><Pic n="refresh" />Nouvelles données</button>
         {df.verifie && <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>{df.Q.filter(juste).length} / {df.Q.length} réponses justes</span>}
       </div>
     </div>
@@ -382,7 +395,7 @@ export function SimulationRegioselectiviteHBr() {
             <LigneMesure nom={`Produit majoritaire (${T} K)`} valeur={`${pct(Math.max(pr.A, pr.B))} %`} couleur="#16a34a" />
             <div style={{ fontSize: 13.5, color: KIT.txt, marginTop: 8, lineHeight: 1.55 }}>
               {pr.egales ? 'Les deux carbocations ont la même stabilité : on obtient un mélange équimolaire.'
-                : <>Le carbocation <strong>{NOM_CLASSE[pr.majeure.classe]}</strong> (C{pr.majeure.c}⁺) est plus stable que le {NOM_CLASSE[pr.mineure.classe]} : sa barrière est plus basse de {pr.ecart} kJ/mol, il se forme environ <strong>{pr.rapport >= 1000 ? `${Math.round(pr.rapport / 100) * 100}`.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : Math.round(pr.rapport)} fois plus vite</strong>. Produit majoritaire : <strong>{pr.majeure.produit}</strong>.</>}
+                : <>Le carbocation <strong>{NOM_CLASSE[pr.majeure.classe]}</strong> (C{pr.majeure.c}⁺) est plus stable que le {NOM_CLASSE[pr.mineure.classe]} : sa barrière est plus basse de {pr.ecart} kJ/mol, il se forme environ <strong>{(() => { const n = Number(pr.rapport.toPrecision(2)); return pr.rapport >= 1000 ? `${n}`.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : n; })()} fois plus vite</strong>. Produit majoritaire : <strong>{pr.majeure.produit}</strong>.</>}
             </div>
           </div>}
           {mode === 'defi' && <div style={styleBoite}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.principal`} etat={suiviDefi} /></div>}
