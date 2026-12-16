@@ -10,6 +10,8 @@ import { ClassementDirectTitres } from "./ClassementDirectTitres";
 import { PseudoRapide } from "./PseudoRapide";
 import { Pic } from "../Pictos";
 import { Calculatrice } from "../Calculatrice";
+import { chapitreDe } from "../chapitres";
+import { bilanProgres } from "./progresDirect";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « QUESTION EN DIRECT » côté élève (supabase/26-questions-direct.sql) : un panneau en bas de l'écran apparaît quand le
@@ -76,6 +78,7 @@ export function BandeauDirect({ naviguer }) {
   const eleve = estEleve(sess);
   const [data, setData] = useState(null), [ferme, setFerme] = useState(null), [fin, setFin] = useState(null), [masque, setMasque] = useState(false), [vu, setVu] = useState(null);
   const rafraichir = useRef(() => {});
+  const questionsVues = useRef(new Map());   // questions corrigées vues pendant la séance (pour retrouver le chapitre à la fin) ; jamais envoyées
 
   useEffect(() => {
     if (!eleve) return undefined;
@@ -90,6 +93,8 @@ export function BandeauDirect({ naviguer }) {
           if (vivant) {
             setData(d); delai = d?.seance ? 2500 : 15000;
             if (d?.seance) {
+              if (!avait) questionsVues.current = new Map();
+              if (d.question?.etat === 'corrigee') questionsVues.current.set(d.question.id, { id: d.question.id, type: d.question.type, enonce: d.question.enonce, choix: d.question.choix ?? null });
               avait = true;
               // « je suis là » toutes les 10 s : l'enseignant ne compte dans le total que les élèves réellement connectés (supabase/69 ; sans effet si le script n'est pas installé)
               if (Date.now() - dernierSigne > 10000) { dernierSigne = Date.now(); signalerPresence().catch(() => {}); }
@@ -100,7 +105,7 @@ export function BandeauDirect({ naviguer }) {
                 try {
                   const [bs, cs] = await Promise.all([mesBilans(), mesConseils()]);
                   const b0 = bs[0];
-                  if (vivant && b0 && Date.now() - new Date(b0.cree_le).getTime() < 10 * 60 * 1000) setFin({ bilan: b0, conseils: cs.filter(c => c.seance_id === b0.seance_id) });
+                  if (vivant && b0 && Date.now() - new Date(b0.cree_le).getTime() < 10 * 60 * 1000) setFin({ bilan: b0, conseils: cs.filter(c => c.seance_id === b0.seance_id), vues: [...questionsVues.current.values()] });
                 } catch { /* pas de bilan : sans importance */ }
               }, 1500);
             }
@@ -271,6 +276,17 @@ function FinSeance({ fin, naviguer, onFermer }) {
     }).catch(() => {});
     return () => { vivant = false; };
   }, [conseils]);
+  // Progrès : le chapitre de la séance se retrouve en comparant les questions vues à la banque (le serveur ne le donne pas) ; la phrase n'apparaît que si le résultat est meilleur ou égal
+  const [phrase, setPhrase] = useState(null);
+  useEffect(() => {
+    let vivant = true;
+    if (!fin.vues?.length || !(bilan.nb_questions > 0)) return undefined;
+    Promise.all([import('./directBanque'), import('./rejeuDirect')]).then(([B, R]) => {
+      const chap = R.chapitreDominant(R.apparier(fin.vues, R.indexBanque(B.BANQUE_DIRECT, B.separerDonnee), B.BANQUE_DIRECT, bilan.titre), id => !!chapitreDe(id));
+      if (vivant && chap) setPhrase(bilanProgres({ chapitre: chap, cle: bilan.seance_id, justes: bilan.nb_justes, total: bilan.nb_questions }));
+    }).catch(() => {});
+    return () => { vivant = false; };
+  }, [fin.vues, bilan]);
   const liste = conseils.filter(c => noms[c.id]);
   return (
     <section data-direct-fin data-direct-immersif role="dialog" aria-label="Bilan de la séance" style={{ position: 'fixed', inset: 0, height: '100dvh', zIndex: 2600, background: 'linear-gradient(180deg,#14532d 0,#15803d 190px,#f1f5f9 190px)', overflow: 'auto', textAlign: 'left', padding: 'calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))', boxSizing: 'border-box' }}>
@@ -282,7 +298,8 @@ function FinSeance({ fin, naviguer, onFermer }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', color: '#fff', marginBottom: 8 }}>
           {bilan.etoiles > 0 ? <span style={{ fontSize: 34 }}><Etoiles n={bilan.etoiles} /></span> : <span style={{ fontSize: 34 }} aria-hidden="true"><Pic n="sprout"/></span>}
           <div><div style={{ fontSize: 19, fontWeight: 800 }}>{messageBilan(bilan)}</div>
-            <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div></div>
+            <div style={{ color: 'rgba(255,255,255,.92)', fontSize: 14.5 }}>Tu as répondu à {bilan.nb_repondues} question{bilan.nb_repondues > 1 ? 's' : ''} sur {bilan.nb_questions} et réussi {bilan.nb_justes}.{bilan.etoiles > 0 ? ` ${bilan.etoiles} étoile${bilan.etoiles > 1 ? 's' : ''} ajoutée${bilan.etoiles > 1 ? 's' : ''} à ton compte.` : ''}</div>
+            {phrase && <div data-progres style={{ color: '#fff', fontSize: 15.5, fontWeight: 800, marginTop: 2 }}>{phrase}</div>}</div>
         </div>
         <ClassementDirectTitres lignes={top} classeId={bilan.classe_id} seanceId={bilan.seance_id} />
         <div style={{ display: 'flex', justifyContent: 'center' }}><PseudoRapide onChange={() => setVersionTop(v => v + 1)} /></div>

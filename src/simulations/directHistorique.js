@@ -16,7 +16,7 @@ export async function historiqueClasse(classeId, chapitre) {
   const stats = [];
   for (const q of qs.filter(x => x.seance_id === derniere.id)) {
     const t = tauxQuestion(q, await reponsesDe(q.id, true));
-    stats.push({ enonce: q.enonce, pct: t.pct, nb: t.nb });
+    stats.push({ enonce: q.enonce, pct: t.pct, nb: t.nb, justes: t.justes });
   }
   return { t: date[derniere.id], stats, poses: qs.map(q => ({ enonce: q.enonce, t: date[q.seance_id] })) };
 }
@@ -27,7 +27,7 @@ export async function statsDeSeance(questions, lireReponses) {
   for (const q of questions) {
     if (!q.chapitre) continue;
     const t = tauxQuestion(q, await lireReponses(q.id, true));
-    (parChapitre[q.chapitre] ||= []).push({ enonce: q.enonce, pct: t.pct, nb: t.nb });
+    (parChapitre[q.chapitre] ||= []).push({ enonce: q.enonce, pct: t.pct, nb: t.nb, justes: t.justes });
   }
   return parChapitre;
 }
