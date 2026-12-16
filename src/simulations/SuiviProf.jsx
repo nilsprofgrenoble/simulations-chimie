@@ -386,6 +386,11 @@ export function SimulationSuiviProf({ naviguer }) {
 
   const chargerClasses = useCallback(async (choisir) => {
     let c;
+    // Invitations reçues (supabase/72) : à la première visite, le collègue invité rejoint les classes (adresse confirmée seulement)
+    try {
+      const rejointes = await rest('rpc/accepter_invitations', { method: 'POST', corps: {} });
+      if (Array.isArray(rejointes) && rejointes.length) setMsg(`Bienvenue : vous faites maintenant partie de ${rejointes.map(r => `la classe « ${r.classe} » (invitation de ${r.invite_par})`).join(', ')}.`);
+    } catch { /* script 72 absent : rien à faire */ }
     try { c = await rest('classes?select=id,nom,prefixe,prof_id,vie_classe,chapitres&order=cree_le'); setVieDispo(true); setChapDispo(true); }
     catch {
       setChapDispo(false);                                                                          // supabase/07-chapitre-et-ciblage.sql pas encore appliqué
@@ -400,6 +405,11 @@ export function SimulationSuiviProf({ naviguer }) {
     try { const cc = await rest('classes?select=id,classement_classe'); c = c.map(x => ({ ...x, classement_classe: cc.find(t => t.id === x.id)?.classement_classe !== false })); setClassDispo(true); } catch { setClassDispo(false); }
     // « conservee_purge » (supabase/52-classes-conservees.sql) : lecture facultative
     try { const cp = await rest('classes?select=id,conservee_purge,deux_ans,cree_le,jamais_purgee'); c = c.map(x => { const t = cp.find(y => y.id === x.id) || {}; return { ...x, conservee_purge: t.conservee_purge ?? null, deux_ans: !!t.deux_ans, cree_le: t.cree_le || '', jamais_purgee: !!t.jamais_purgee }; }); setConservDispo(true); } catch { setConservDispo(false); }
+    // Chapitre en cours : chaque professeur a le sien (supabase/73) ; classes.chapitres est la réunion, vue par les élèves
+    try {
+      const miens = await rest('classes_chapitres_prof?select=classe_id,chapitres');
+      c = c.map(x => ({ ...x, chapitresEquipe: x.chapitres || [], chapitres: miens.find(m => m.classe_id === x.id)?.chapitres || [] }));
+    } catch { /* script 73 absent : un seul chapitre par classe, comme avant */ }
     setClasses(c); setClassesLues(true);
     setClasseId(cur => choisir || (!cur && retourInit && c.some(x => x.id === retourInit.classe) ? retourInit.classe : c.some(x => x.id === cur) ? cur : c[0]?.id || ''));
   }, [retourInit]);
@@ -519,7 +529,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const choisirChapitres = liste => proteger(async () => {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { chapitres: liste } });
     setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, chapitres: liste } : c)));
-    setMsg(liste.length ? `Chapitre en cours : ${chapitresDe(liste).map(c => c.label).join(' · ')}. Les élèves de la classe le voient dans « Je m’entraîne ».` : 'Aucun chapitre en cours : les élèves voient la liste complète.');
+    setMsg(liste.length ? `Votre chapitre en cours : ${chapitresDe(liste).map(c => c.label).join(' · ')}. Les élèves de la classe le voient dans « Je m’entraîne ».` : 'Aucun chapitre en cours pour vous.');
   });
   const ouvrir = o => { setPreset(null); setOnglet(o); };
   const mesClasses = classes.filter(c => !c.prof_id || !moiId || c.prof_id === moiId);        // les miennes (pas celles où je suis co-professeur)
@@ -591,7 +601,7 @@ export function SimulationSuiviProf({ naviguer }) {
           {!classes.length && <option value="">{classesLues ? 'Aucune classe' : 'Chargement…'}</option>}
           {classes.map(c => <option key={c.id} value={c.id}>{c.nom}{moiId && c.prof_id && c.prof_id !== moiId ? ' · partagée' : ''}</option>)}
         </select>
-        {classe && <EquipeClasse key={classe.id} classe={classe} proprio={proprio} occupe={occupe} proteger={proteger} setMsg={setMsg} onQuitte={async () => { setClasseId(''); await chargerClasses(); }} />}
+        {classe && <EquipeClasse key={classe.id} classe={classe} proprio={proprio} occupe={occupe} proteger={proteger} setMsg={setMsg} onQuitte={async garder => { if (!garder) setClasseId(''); await chargerClasses(); }} />}
         <details className="sp-menu" data-menu-classe>
           <summary aria-label="Mon compte et outils"><Pic n="user"/><span className="sp-menu-txt">Mon compte et outils</span> <span aria-hidden="true">▾</span></summary>
           <div className="sp-menu-liste">
@@ -760,6 +770,8 @@ export function SimulationSuiviProf({ naviguer }) {
                 <details className="sp-bloc sp-repli" id="sp-chapitres" data-chapitres-repli>
                   <summary><h4><Pic n="book"/>Chapitre en cours <small>{(classe.chapitres || []).length ? `${classe.chapitres.length} choisi${classe.chapitres.length > 1 ? 's' : ''}` : 'aucun : liste complète'}</small></h4></summary>
                   <ChapitreClasse classe={classe} dispo={chapDispo} occupe={occupe} onChoix={choisirChapitres} />
+                  {(() => { const autres = chapitresDe((classe.chapitresEquipe || []).filter(k => !(classe.chapitres || []).includes(k))); return autres.length > 0 && (
+                    <p className="sp-sous" data-chapitres-equipe style={{ marginTop: 8 }}>Chaque professeur de la classe choisit le sien. Les élèves voient aussi ceux de vos collègues : {autres.map(c => c.label).join(' · ')}.</p>); })()}
                 </details>
 
                 <div className="sp-bloc" id="sp-vie">
@@ -804,9 +816,9 @@ export function SimulationSuiviProf({ naviguer }) {
               <section className="sp-carte" id="sp-partage">
                 <div className="sp-tete"><span className="sp-puce"><Pic n="link"/></span><div>
                   <h3>Partager la classe avec un collègue</h3>
-                  <p className="sp-sous">Un collègue ayant un compte professeur peut suivre la classe avec vous.</p>
+                  <p className="sp-sous">Toute l’équipe sur la même classe : chaque professeur invite ses collègues (un mail part s’ils n’ont pas encore de compte).</p>
                 </div></div>
-                <PartageClasse classe={classe} proprio={proprio} occupe={occupe} proteger={proteger} setMsg={setMsg} onQuitte={async () => { setClasseId(''); await chargerClasses(); }} />
+                <PartageClasse classe={classe} proprio={proprio} occupe={occupe} proteger={proteger} setMsg={setMsg} onQuitte={async garder => { if (!garder) setClasseId(''); await chargerClasses(); }} />
               </section>
 
               {conservDispo && (

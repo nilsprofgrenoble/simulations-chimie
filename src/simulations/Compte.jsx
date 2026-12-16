@@ -255,9 +255,12 @@ function ReglagesEleve({ sess }) {
     </section>);
 }
 
+// Lien du mail d'invitation d'un collègue (supabase/72) : « …/?sim=39&profil=prof&invitation=1 »
+const INVITATION_RECUE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('invitation') === '1';
+
 export function SimulationCompte({ naviguer }) {
   const sess = useSession();
-  const depuisEssai = INSCRIPTION_PROF_VISIBLE && premiereSeanceDemandee();
+  const depuisEssai = INSCRIPTION_PROF_VISIBLE && (premiereSeanceDemandee() || INVITATION_RECUE);
   const [role, setRole] = useState(roleDeLAdresse);
   const choisirRole = r => {
     setRole(r);
@@ -267,7 +270,7 @@ export function SimulationCompte({ naviguer }) {
     <div style={{ ...(sess?.profil && !estEleve(sess) ? cardStyle : {}), maxWidth: sess?.profil ? 900 : 940, margin: '0 auto' }}>
       {!sess?.profil && getLienAuth() && <BienvenueProf />}
       {/* Venu de l'essai des questions en direct : la création du compte enseignant passe en premier */}
-      {!sess?.profil && depuisEssai && <div style={{ display: 'grid', gap: 20, marginBottom: 20 }}><InscriptionProf depuisEssai /><h2 style={{ margin: '6px 0 -8px', fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà un compte enseignant ? Connectez-vous</h2></div>}
+      {!sess?.profil && depuisEssai && <div style={{ display: 'grid', gap: 20, marginBottom: 20 }}>{INVITATION_RECUE ? <InscriptionProf invitation /> : <InscriptionProf depuisEssai />}<h2 style={{ margin: '6px 0 -8px', fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà un compte enseignant ? Connectez-vous</h2></div>}
       {!sess?.profil && !depuisEssai && <ChoixProfil role={role} onChoix={choisirRole} />}
       {!sess?.profil && !depuisEssai && role === 'prof' && (
         <div style={{ display: 'grid', gap: 20 }}>

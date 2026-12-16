@@ -5,15 +5,21 @@ import { rest, fonctionComptes, useSession } from "../serveur";
 
 const champ = { padding: '7px 9px', fontSize: 14, borderRadius: 8, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box' };
 
-// Professeurs d'une classe : le propriétaire peut la partager avec un collègue (qui a déjà un compte professeur) ;
-// un co-professeur voit la classe, assigne des devoirs et réinitialise des mots de passe, mais ne peut ni la supprimer,
-// ni supprimer un élève, ni la renommer, ni la partager. Il peut la quitter. (supabase/09-partage-classe.sql)
+// Professeurs d'une classe (supabase/09, 72 et 74) :
+//  • tout professeur de la classe invite un collègue : déjà inscrit → il rejoint la classe ; sans compte (adresse académique) →
+//    bouton « Envoyer l'invitation » (clic explicite) : un mail dit qui invite et dans quelle classe ;
+//  • le propriétaire seul retire un collègue, renomme ou supprime la classe, et peut la « passer » à un co-professeur ;
+//  • un co-professeur peut quitter la classe.
+// Sans le script 72 : repli sur l'ancien partage (fonction « comptes », propriétaire seulement).
 export function PartageClasse({ classe, proprio, occupe, proteger, onQuitte, setMsg, onChange, autoFocus = false }) {
-  const [profs, setProfs] = useState(null), [dispo, setDispo] = useState(true), [email, setEmail] = useState(''), [sansCompte, setSansCompte] = useState('');
+  const [profs, setProfs] = useState(null), [dispo, setDispo] = useState(true), [email, setEmail] = useState('');
+  const [sansCompte, setSansCompte] = useState(null), [invitations, setInvitations] = useState([]), [v72, setV72] = useState(true);
   const sess = useSession();
   const charger = useCallback(async () => {
     try { setProfs(await rest('rpc/profs_classe', { method: 'POST', corps: { c: classe.id } })); setDispo(true); }
     catch { setDispo(false); }                       // supabase/09-partage-classe.sql pas encore appliqué
+    try { setInvitations(await rest('rpc/mes_invitations', { method: 'POST', corps: { c: classe.id } })); setV72(true); }
+    catch { setInvitations([]); setV72(false); }     // supabase/72 absent
     if (onChange) onChange();
   }, [classe.id, onChange]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -24,50 +30,74 @@ export function PartageClasse({ classe, proprio, occupe, proteger, onQuitte, set
       <Pic n="users"/><b>Partager la classe avec un collègue</b> : disponible après avoir exécuté <code>supabase/09-partage-classe.sql</code> dans Supabase (SQL Editor → Run).
     </div>);
 
-  const partager = e => {
-    e.preventDefault();
-    const adresse = email.trim();
-    setSansCompte('');
+  const peutInviter = proprio || v72;
+  const inviter = (e, envoyer = false) => {
+    e?.preventDefault?.();
+    const adresse = String((envoyer ? sansCompte?.email : email) || '').trim();
+    if (!envoyer) setSansCompte(null);
     proteger(async () => {
-      try { await fonctionComptes('partager', { classe_id: classe.id, email: adresse }); }
-      catch (err) { if (err.statut === 404) { setSansCompte(adresse); return; } throw err; }   // pas encore de compte : on propose de lui écrire soi-même
-      setEmail(''); await charger(); setMsg('Classe partagée : votre collègue la voit dans « Mes classes ».');
+      if (!v72) {                                     // ancien partage
+        try { await fonctionComptes('partager', { classe_id: classe.id, email: adresse }); }
+        catch (err) { if (err.statut === 404) { setSansCompte({ email: adresse, academique: false }); return; } throw err; }
+        setEmail(''); await charger(); setMsg('Votre collègue fait maintenant partie de la classe : il la voit dans « Mes classes ».'); return;
+      }
+      const r = await rest('rpc/inviter_collegue', { method: 'POST', corps: { c: classe.id, e: adresse, envoyer } });
+      if (r?.statut === 'sans_compte') { setSansCompte({ email: adresse, academique: !!r.academique }); return; }
+      setEmail(''); setSansCompte(null); await charger(); setMsg(r?.message || 'C’est fait.');
     });
   };
+  const annuler = i => proteger(async () => { await rest('rpc/annuler_invitation', { method: 'POST', corps: { i: i.id } }); await charger(); setMsg('Invitation annulée.'); });
   const retirer = p => {
     if (!window.confirm(`Retirer ${p.nom} de la classe « ${classe.nom} » ? Il ou elle ne la verra plus (les élèves et leurs données ne changent pas).`)) return;
     proteger(async () => { await fonctionComptes('retirer_prof', { classe_id: classe.id, prof_id: p.prof_id }); await charger(); setMsg(`${p.nom} n’a plus accès à la classe.`); });
   };
+  const passer = p => {
+    if (!window.confirm(`Passer la classe « ${classe.nom} » à ${p.nom} ?\n\n${p.nom} en devient propriétaire (renommer, supprimer, retirer un collègue, recevoir les mails de fin d’année). Vous restez co-professeur·e de la classe. Les élèves ne voient aucun changement.`)) return;
+    proteger(async () => { const r = await rest('rpc/passer_classe', { method: 'POST', corps: { c: classe.id, nouveau: p.prof_id } }); await onQuitte(classe.id); setMsg(r?.message || 'Classe passée.'); });
+  };
   const quitter = () => {
-    if (!window.confirm(`Quitter la classe « ${classe.nom} » ? Vous ne la verrez plus ; le propriétaire pourra la partager de nouveau.`)) return;
+    if (!window.confirm(`Quitter la classe « ${classe.nom} » ? Vous ne la verrez plus ; un professeur de la classe pourra vous inviter de nouveau.`)) return;
     proteger(async () => { await fonctionComptes('quitter_classe', { classe_id: classe.id }); await onQuitte(); setMsg('Vous avez quitté la classe.'); });
   };
+  const petit = { marginLeft: 8, padding: '2px 8px', fontSize: 12.5 };
 
   return (
     <div style={{ ...styleBoite, margin: '6px 0 8px', fontSize: 13.5 }} data-partage>
       <div style={{ fontWeight: 700, color: KIT.txt, marginBottom: 4 }}><Pic n="users"/>Professeurs de la classe</div>
       {!profs && <span style={{ color: KIT.txt2 }}>Chargement…</span>}
-      {profs && <ul style={{ margin: '0 0 6px', paddingLeft: 18, lineHeight: 1.7 }}>
+      {profs && <ul style={{ margin: '0 0 6px', paddingLeft: 18, lineHeight: 1.9 }}>
         {profs.map(p => <li key={p.prof_id}>
           <b>{p.nom}</b>{p.moi ? ' (vous)' : ''} — {p.proprietaire ? 'propriétaire' : 'co-professeur·e'}
-          {proprio && !p.proprietaire && <button onClick={() => retirer(p)} disabled={occupe} style={{ ...styleBouton(false, '#b91c1c'), marginLeft: 8, padding: '2px 8px', fontSize: 12.5 }}>Retirer</button>}
+          {proprio && !p.proprietaire && v72 && <button onClick={() => passer(p)} disabled={occupe} data-passer-classe style={{ ...styleBouton(false, '#0b4f94'), ...petit }}>Lui passer la classe</button>}
+          {proprio && !p.proprietaire && <button onClick={() => retirer(p)} disabled={occupe} style={{ ...styleBouton(false, '#b91c1c'), ...petit }}>Retirer</button>}
+        </li>)}
+        {invitations.map(i => <li key={i.id} data-invitation-attente style={{ color: KIT.txt2 }}>
+          {i.email} — invité·e le {new Date(i.cree_le).toLocaleDateString('fr-FR')}, compte pas encore créé
+          <button onClick={() => annuler(i)} disabled={occupe} style={{ ...styleBouton(false, '#475569'), ...petit }}>Annuler</button>
         </li>)}
       </ul>}
-      {proprio ? (
-        <form onSubmit={partager} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input type="email" value={email} onChange={e => { setEmail(e.target.value); setSansCompte(''); }} placeholder="adresse du collègue (prenom.nom@ac-…)" style={{ ...champ, flex: '1 1 240px', minWidth: 0 }} aria-label="Adresse email du collègue" autoFocus={autoFocus} data-email-collegue />
+      {peutInviter && (
+        <form onSubmit={inviter} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <input type="email" value={email} onChange={e => { setEmail(e.target.value); setSansCompte(null); }} placeholder="adresse du collègue (prenom.nom@ac-…)" style={{ ...champ, flex: '1 1 240px', minWidth: 0 }} aria-label="Adresse email du collègue" autoFocus={autoFocus} data-email-collegue />
           <button type="submit" style={styleBouton(true, '#0b4f94')} disabled={occupe || !email.trim()} data-inviter-collegue>Inviter</button>
-        </form>
-      ) : null}
-      {proprio && sansCompte && <InviterParMail classe={classe} email={sansCompte} nom={sess?.profil?.nom || ''} />}
-      {!proprio && profs && <p data-demander-proprio style={{ margin: '0 0 8px' }}>Pour inviter un collègue, demandez-le à <b>{profs.find(p => p.proprietaire)?.nom || 'le propriétaire de la classe'}</b>, qui a créé la classe.</p>}
+        </form>)}
+      {peutInviter && sansCompte && (v72 && sansCompte.academique
+        ? <div data-envoyer-invitation role="status" style={{ margin: '8px 0', padding: '10px 12px', background: '#fff8ea', border: '1px solid #f2d9a6', borderRadius: 10, lineHeight: 1.5 }}>
+            <b>{sansCompte.email}</b> n’a pas encore de compte enseignant. Le site peut lui envoyer <b>un mail d’invitation de votre part</b> (« {sess?.profil?.nom || 'Vous'} vous invite dans la classe « {classe.nom} » ») avec le lien pour créer son compte : il trouvera ensuite la classe dans « Mes classes ».
+            <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" onClick={e => inviter(e, true)} disabled={occupe} data-envoyer-invitation-bouton style={{ ...styleBouton(true, '#0b4f94'), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Pic n="mail"/>Envoyer l’invitation</button>
+              <button type="button" onClick={() => setSansCompte(null)} style={styleBouton(false, '#475569')}>Annuler</button>
+            </div>
+          </div>
+        : <InviterParMail classe={classe} email={sansCompte.email} nom={sess?.profil?.nom || ''} />)}
+      {!peutInviter && profs && <p data-demander-proprio style={{ margin: '0 0 8px' }}>Pour inviter un collègue, demandez-le à <b>{profs.find(p => p.proprietaire)?.nom || 'le propriétaire de la classe'}</b>, qui a créé la classe.</p>}
       {!proprio && (
-        <button onClick={quitter} style={styleBouton(false, '#475569')} disabled={occupe}>Quitter cette classe</button>
+        <button onClick={quitter} style={{ ...styleBouton(false, '#475569'), marginTop: 6 }} disabled={occupe}>Quitter cette classe</button>
       )}
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
-        {proprio ? <>Un co-professeur voit les élèves et leurs résultats, assigne des devoirs, règle le chapitre et la vie de classe, ajoute des comptes et réinitialise des mots de passe.
-          Il ne peut <b>ni supprimer la classe ni un compte élève, ni la renommer, ni la partager</b>. Votre collègue doit avoir un compte enseignant sur le site (gratuit, deux minutes avec son adresse académique).</>
-          : <>Vous êtes co-professeur·e : vous ne pouvez pas supprimer la classe ni un compte élève, ni la renommer ou la partager.</>}
+        {proprio ? <>Chaque professeur de la classe voit les élèves et leurs résultats, donne ses devoirs, choisit son chapitre en cours, invite un collègue, ajoute des comptes et réinitialise des mots de passe.
+          Vous seul·e pouvez <b>supprimer la classe ou un compte élève, la renommer, retirer un collègue ou passer la classe</b> à un collègue.</>
+          : <>Vous êtes co-professeur·e : vous pouvez inviter un collègue, mais pas supprimer la classe ni un compte élève, ni la renommer, ni retirer un collègue.</>}
       </div>
     </div>);
 }
@@ -80,7 +110,7 @@ function InviterParMail({ classe, email, nom }) {
   const corps = `Bonjour,\n\nJ'utilise la Paillasse virtuelle avec la classe ${classe.nom} et je voudrais la partager avec toi : tu verrais les mêmes élèves (un seul identifiant pour eux), leurs résultats, et tu pourrais leur donner tes devoirs et lancer tes questions en direct.\n\n1. Crée ton compte enseignant (gratuit, deux minutes avec ton adresse académique) : ${lien}\n2. Dis-le-moi : je t'ajoute à la classe.\n\n${nom || ''}`;
   return (
     <div data-inviter-par-mail role="status" style={{ margin: '8px 0', padding: '10px 12px', background: '#fff8ea', border: '1px solid #f2d9a6', borderRadius: 10, lineHeight: 1.5 }}>
-      <b>{email}</b> n’a pas encore de compte enseignant sur le site. Écrivez-lui depuis votre messagerie : le message est prêt, avec le lien pour créer son compte. Dès qu’il l’a créé, invitez-le ici.
+      <b>{email}</b> n’a pas encore de compte enseignant sur le site, et le site n’envoie d’invitation qu’aux adresses académiques. Écrivez-lui depuis votre messagerie : le message est prêt, avec le lien pour créer son compte. Dès qu’il l’a créé, invitez-le ici.
       <div style={{ marginTop: 8 }}><a data-mail-collegue href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`} style={{ ...styleBouton(true, '#0b4f94'), display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}><Pic n="mail"/>Écrire à mon collègue</a></div>
     </div>);
 }

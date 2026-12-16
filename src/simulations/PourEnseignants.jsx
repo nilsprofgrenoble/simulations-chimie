@@ -168,10 +168,10 @@ export function SimulationPourEnseignants({ naviguer }) {
           <h2 id="pe-equipe-titre">Toute l’équipe sur la même classe</h2>
           <p>En STL, les professeurs d’une classe (ondes, systèmes et procédés, chimie et développement durable, PCM) suivent les mêmes élèves avec les mêmes comptes. En BTS, cours et TP ensemble. <b>Les élèves n’ont qu’un identifiant</b>, quel que soit le nombre de professeurs.</p>
           <ul className="pe-liste">
-            <li>Vous invitez un collègue avec son adresse : il voit la classe, ses élèves et leurs résultats, donne ses devoirs et lance ses questions en direct.</li>
+            <li>Vous invitez un collègue avec son adresse : il voit la classe, ses élèves et leurs résultats, donne ses devoirs, choisit son chapitre en cours et lance ses questions en direct. Il peut inviter les autres à son tour.</li>
             <li>Chaque devoir dit quel professeur l’a donné, et les élèves voient la liste de leurs professeurs sur le site.</li>
-            <li>Il lui faut un compte enseignant (gratuit, deux minutes avec son adresse académique).</li>
-            <li>Seul le professeur qui a créé la classe peut la supprimer, la renommer ou retirer un collègue.</li>
+            <li>Pas encore de compte ? Il reçoit un mail d’invitation de votre part et crée le sien en deux minutes avec son adresse académique.</li>
+            <li>Seul le professeur qui a créé la classe peut la supprimer, la renommer ou retirer un collègue ; il peut aussi la passer à un collègue (départ, changement de service).</li>
           </ul>
           <a className="ap-bouton" data-essai-equipe-lien {...lienEssaiClasse}>Essayer : créer et partager une classe (2 min)</a>
         </div>

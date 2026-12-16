@@ -186,7 +186,7 @@ function SceneClasse({ onFin }) {
     fiches: { texte: <>C’est la feuille qui s’imprime : une fiche par élève, avec son QR code, à découper et distribuer. Les élèves n’ont rien à créer ni à retenir. Distribuez-en une, puis passez au téléphone.</>, action: { lib: <>Un élève scanne sa fiche <Pic n="next" /></>, fn: scanner } },
     scan: { texte: <>Le QR code a ouvert la page de connexion, avec l’identifiant déjà rempli. L’élève {premier ? premier.identifiant : ''} n’a plus que son mot de passe à taper : cliquez sur {g('Taper le mot de passe de la fiche')}, puis sur {g('Me connecter')}.</> },
     connecte: { texte: <>Il est connecté : voilà sa page {g('Mes devoirs')}, vide pour l’instant. Dernier temps : en STL ou en BTS, plusieurs professeurs ont la même classe.</>, action: { lib: <>Partager avec un collègue <Pic n="next" /></>, fn: () => setEtape('partager') } },
-    partager: { texte: <>Cliquez sur {g('Inviter un collègue')}, à côté du nom de la classe. Son adresse est déjà tapée : cliquez sur {g('Inviter')}. (Votre collègue doit avoir créé son compte enseignant.)</> },
+    partager: { texte: <>Cliquez sur {g('Inviter un collègue')}, à côté du nom de la classe. Son adresse est déjà tapée : cliquez sur {g('Inviter')}. S’il n’a pas encore de compte, le site lui envoie un mail d’invitation de votre part.</> },
     partage: { texte: <>{COLLEGUE_ESSAI.nom} voit maintenant la classe, ses élèves et leurs résultats ; elle donne ses devoirs et lance ses questions en direct. Les élèves gardent <b>un seul identifiant</b> et voient que vous utilisez tous les deux le site.</>, action: { lib: 'Terminer l’essai', fn: onFin, couleur: VERT } },
   };
   const ecranTel = etape === 'partage' ? 'classe' : ['connecte', 'partager'].includes(etape) ? 'devoirs' : etape === 'scan' ? 'connexion' : etape === 'fiches' ? 'fiche' : 'attente';
@@ -231,7 +231,7 @@ function SceneClasse({ onFin }) {
                   <li><b>Vous</b> : propriétaire</li>
                   <li><b>{COLLEGUE_ESSAI.nom}</b> : co-professeur·e</li>
                 </ul>)}
-              <p style={{ margin: '12px 0 0', fontSize: 13.5, color: GRIS, lineHeight: 1.5 }}>Un co-professeur voit les élèves et leurs résultats, donne des devoirs, règle le chapitre et réinitialise des mots de passe. Il ne peut ni supprimer la classe, ni la renommer, ni retirer un collègue. <i>Collègue d’exemple : aucune invitation n’est envoyée.</i></p>
+              <p style={{ margin: '12px 0 0', fontSize: 13.5, color: GRIS, lineHeight: 1.5 }}>Un co-professeur voit les élèves et leurs résultats, donne ses devoirs, choisit son chapitre en cours et invite à son tour. Il ne peut ni supprimer la classe, ni la renommer, ni retirer un collègue. <i>Collègue d’exemple : aucune invitation n’est envoyée.</i></p>
             </div>)}
           {!enPartage && (etape === 'fiches' || coteTel) && (
             <div data-apercu-fiches>
