@@ -92,7 +92,7 @@ export function FicheCriteres() {
         <g>
           <path d="M42,158 L42,170 L28,198 L56,198 L42,170" fill="#f1f5f9" stroke={GRIS} strokeWidth="2" strokeLinejoin="round"/>
           <path d="M34,152 C30,146 38,144 34,138 M44,152 C40,146 48,144 44,138 M54,152 C50,146 58,144 54,138" fill="none" stroke={ORANGE} strokeWidth="2" strokeLinecap="round"/>
-          <T x={78} y={172} w={800} c={ORANGE}>3. facile à éliminer</T><T x={78} y={190}>(volatil, peu toxique)</T>
+          <T x={78} y={172} w={800} c={ORANGE}>3. facile à éliminer</T><T x={78} y={190}>(volatil, peu dangereux)</T>
         </g>
       </svg>
       <ul style={liste}>
@@ -133,6 +133,7 @@ export function FicheGestes() {
       <ul style={liste}>
         <li><em>Agiter, dégazer, décanter, puis soutirer : toujours dans cet ordre.</em></li>
         <li><strong>Dégazer :</strong> ampoule retournée, robinet vers le haut, pour évacuer la surpression.</li>
+        <li><strong>Sécurité :</strong> on travaille sous la hotte, loin de toute flamme, avec gants et lunettes : le dichlorométhane est suspecté d’être cancérogène ; le cyclohexane et l’éther sont très inflammables.</li>
         <li><strong>Avant d’ouvrir le robinet :</strong> retirer le bouchon, sinon rien ne coule. On soutire la phase du <strong>bas</strong> ; celle du haut se récupère par le haut.</li>
       </ul>
     </div>
