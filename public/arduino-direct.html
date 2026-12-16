@@ -216,8 +216,8 @@
     #imgImpression { display: block; width: 100%; height: auto; }
   }
 </style>
-<script src="experiences/catalogue.js?v=20261216c"></script>
-<script src="experiences/montages.js?v=20261216c"></script>
+<script src="experiences/catalogue.js?v=20261216d"></script>
+<script src="experiences/montages.js?v=20261216d"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -365,6 +365,7 @@
 
   <details class="reglages">
     <summary>Réglages du professeur</summary>
+    <p id="ficheProf" class="petit" hidden style="margin:8px 0 0"><a href="#" id="ficheProfLien">Fiche professeur de ce TP</a> : matériel, montage, programmes à copier, points de vigilance, déroulé.</p>
     <div class="grille">
       <div>
         <label for="vitesse">Vitesse de la liaison (celle de <code>Serial.begin(…)</code>)</label>
@@ -426,6 +427,7 @@ const ficheAncienLien = !params.get('tp') && params.get('titre') ? Object.values
 const fiche = ficheAncienLien || (window.EXPERIENCES || {})[params.get('tp') || ''] || {};
 if (ficheAncienLien) ['cmd', 'programmes'].forEach(k => params.delete(k));
 const reglage = k => params.has(k) ? params.get(k) : (fiche[k] !== undefined ? fiche[k] : null);
+if (fiche.prof) { const l = $('ficheProfLien'); l.href = 'prof-experience.html?tp=' + encodeURIComponent(Object.keys(window.EXPERIENCES).find(k => window.EXPERIENCES[k] === fiche)); $('ficheProf').hidden = false; }
 const titre = reglage('titre') || 'Mesures Arduino en direct';
 $('titrePage').textContent = titre; document.title = titre + ' · Paillasse virtuelle';
 if (reglage('sousTitre')) $('sousTitre').textContent = reglage('sousTitre');

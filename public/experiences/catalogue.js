@@ -15,7 +15,41 @@ window.EXPERIENCES = {
     ],
     montage: 'regulation',
     demo: 'regulation',
-    evenements: ['porte ouverte', 'porte refermée', 'ventilateur allumé', 'ventilateur éteint', 'enceinte couverte']
+    evenements: ['porte ouverte', 'porte refermée', 'ventilateur allumé', 'ventilateur éteint', 'enceinte couverte'],
+    // Fiche professeur (prof-experience.html?tp=regulation) : jamais de corrigé ici, la page est publique.
+    prof: {
+      materiel: [
+        'Une carte Arduino avec son Base Shield et un câble USB',
+        'Un module relais (Grove) sur la sortie D7',
+        'Une thermistance et une résistance r de 10 kΩ (pont diviseur lu sur l’entrée A0)',
+        'Une lampe 12 V 25 W et son alimentation 12 V, placées dans une enceinte isolante',
+        'Facultatif (perturbation) : un ventilateur placé à distance fixe, la même pour tous les postes',
+        'Un ordinateur avec Chrome ou Edge par poste'
+      ],
+      cablage: [
+        'Pont diviseur : la résistance r de 10 kΩ puis la thermistance (dans l’enceinte) ; la tension est lue sur A0.',
+        'Relais : commande sur D7 ; l’alimentation 12 V arrive sur la borne C du relais et la lampe est branchée entre la borne NO et le moins de l’alimentation.',
+        'Le schéma ci-dessus suit la même disposition ; les alimentations de la carte et du pont diviseur n’y sont pas dessinées.'
+      ],
+      aModifier: 'Programme A : la ligne Temperature_consigne (33,5 °C au départ). Programme B : les lignes Seuil_bas (32 °C) et Seuil_haut (35 °C).',
+      pieges: [
+        'Les seuils doivent rester entre 5 °C et 45 °C : au-delà, le programme coupe le chauffage (sécurité en cas de capteur débranché) et la page affiche « température anormale ».',
+        'Programme B : Seuil_bas doit être inférieur à Seuil_haut (la carte l’écrit sinon dans la fenêtre des messages).',
+        'Deux groupes à la suite : l’enceinte du second groupe démarre chaude. Aérer quelques minutes entre les deux, ou faire noter la température de départ.',
+        'Chaque groupe clique sur « Nouvelle séance » en arrivant : les mesures précédentes sont mises de côté et restent récupérables dans « Réglages du professeur ».'
+      ],
+      deroule: [
+        ['10 min', 'Contexte, lecture du schéma, « Nouvelle séance », grandeurs de la boucle (classe entière)'],
+        ['15 min', 'Programme A (un seuil) : la montée en température est longue, les élèves complètent le schéma du relais et lisent le programme pendant l’attente'],
+        ['25 min', 'Programme B (deux seuils) : prévoir la courbe au brouillon, puis la comparer à la mesure sur au moins deux cycles'],
+        ['15 min', 'Influence des seuils : deux couples de seuils l’un après l’autre, sans nouvelle montée'],
+        ['15 min', 'Perturbation (ventilateur ou porte), avec « Noter un événement »'],
+        ['15 min', 'Cahier des charges, choix de seuils, bilan et dépôt des fichiers'],
+        ['15 min', 'Marge']
+      ],
+      noteDeroule: 'Durées estimées à partir du modèle de la page (mode « Essayer sans carte »), à recaler avec la durée réelle de chauffe de votre enceinte.',
+      corrige: 'Le corrigé n’est pas publié sur cette page, qui est accessible aux élèves : gardez-le dans votre document professeur.'
+    }
   },
   chateau: {
     titre: 'Régulation de niveau : le château d’eau',

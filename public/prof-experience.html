@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<title>Fiche professeur · Expériences connectées · Paillasse virtuelle</title>
+<style>
+  :root { --bleu: #1d5c8c; --bleu-f: #174b73; --bleu-clair: #e8f1f8; --orange: #f5a623; --fond: #f4f6f9; --bord: #d5dde6; --texte: #1c2430; --doux: #5b6675; --ombre: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--texte); background: var(--fond); line-height: 1.5; }
+  header { background: #fff; border-bottom: 4px solid var(--orange); padding: 6px 20px; }
+  header .barre { max-width: 960px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
+  header .logo img { height: 44px; display: block; }
+  header .sep { width: 2px; align-self: stretch; background: #e3e8ee; }
+  header h1 { font-size: 1.3rem; margin: 0; color: var(--bleu); }
+  header p { margin: 1px 0 0; color: var(--doux); font-size: .9rem; }
+  main { max-width: 960px; margin: 0 auto; padding: 18px 16px 30px; }
+  h2 { font-size: 1.15rem; margin: 26px 0 10px; color: var(--bleu); }
+  .carte { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 18px; box-shadow: var(--ombre); }
+  .carte ul { margin: 0; padding-left: 20px; }
+  .carte li { margin: 4px 0; }
+  .carte p { margin: 6px 0; }
+  .schema svg { width: 100%; height: auto; display: block; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  a.btn, button.btn { font: inherit; font-weight: 650; text-decoration: none; cursor: pointer; border-radius: 10px; border: 2px solid var(--bleu); padding: 7px 14px; color: var(--bleu); background: #fff; }
+  a.btn.plein { background: var(--bleu); color: #fff; }
+  .prog { margin: 0 0 16px; }
+  .prog h3 { font-size: 1rem; margin: 0 0 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  pre { margin: 0; background: #1c2430; color: #e9eef5; border-radius: 10px; padding: 12px 14px; overflow: auto; font: .82rem/1.45 ui-monospace, Consolas, monospace; max-height: 420px; }
+  pre .mod { background: #5c4a00; color: #fff3bf; display: block; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 6px 8px; border-top: 1px solid var(--bord); vertical-align: top; }
+  td:first-child { white-space: nowrap; font-weight: 700; color: var(--bleu); width: 1%; }
+  .doux { color: var(--doux); font-size: .88rem; }
+  .avert { background: #fff8e6; border: 1px solid #f0d58c; border-radius: 12px; padding: 10px 14px; margin-top: 14px; }
+  code { font-size: .88em; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+  a { color: var(--bleu); }
+  a:focus-visible, button:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
+  @media print { header, .actions, button { display: none !important; } body { background: #fff; } .carte { box-shadow: none; break-inside: avoid; } pre { max-height: none; background: #fff; color: #000; border: 1px solid #999; } pre .mod { background: #ffec99; color: #000; } }
+</style>
+<script src="experiences/catalogue.js?v=20261216d"></script>
+<script src="experiences/montages.js?v=20261216d"></script>
+</head>
+<body>
+<header><div class="barre">
+  <a class="logo" href="/" title="Retour à la Paillasse virtuelle"><img src="logo.png" alt="Paillasse virtuelle"></a>
+  <span class="sep"></span>
+  <div><h1 id="titre">Fiche professeur</h1><p id="sousTitre">Expériences connectées</p></div>
+</div></header>
+<main id="contenu"></main>
+<script>
+"use strict";
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const id = (new URLSearchParams(location.search).get('tp') || '').toLowerCase();
+const f = (window.EXPERIENCES || {})[id];
+const racine = document.getElementById('contenu');
+const liste = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+
+if (!f || !f.prof) {
+  racine.innerHTML = '<div class="carte"><p>Pas de fiche professeur pour cette expérience pour l’instant.</p><p><a href="experiences.html">← Toutes les expériences connectées</a></p></div>';
+} else {
+  const p = f.prof, M = window.MONTAGES || {};
+  document.title = 'Fiche professeur · ' + f.titre + ' · Paillasse virtuelle';
+  document.getElementById('titre').textContent = 'Fiche professeur · ' + f.titre;
+  document.getElementById('sousTitre').textContent = f.niveau || '';
+  const generique = [
+    'Chrome ou Edge sur ordinateur : Safari (Mac, iPad, iPhone) ne sait pas parler à la carte, Firefox non plus par défaut. Sur ces appareils, seule la démonstration sans carte fonctionne.',
+    'Le moniteur série de l’IDE Arduino doit être fermé : la carte ne peut être lue que par une seule fenêtre à la fois. Pour téléverser un programme, cliquer d’abord sur « Libérer la carte » dans la page, puis « Reprendre la carte » ensuite.',
+    'Si des caractères illisibles apparaissent, la vitesse n’est pas la bonne : elle doit être celle de Serial.begin(…) (9600 pour nos programmes), réglable dans « Réglages du professeur ».',
+    'Les mesures restent dans le navigateur du poste (rien n’est envoyé sur internet) : demander aux élèves de les envoyer au tableur, d’enregistrer l’image ou d’imprimer avant de quitter la page.'
+  ];
+  racine.innerHTML = `
+    <div class="actions" style="margin:0 0 6px">
+      <a class="btn plein" href="arduino-direct.html?tp=${encodeURIComponent(id)}">Page des élèves</a>
+      ${f.demo ? `<a class="btn" href="arduino-direct.html?tp=${encodeURIComponent(id)}&demo=1">Démonstration sans carte</a>` : ''}
+      <button class="btn" type="button" onclick="window.print()">Imprimer</button>
+      <a class="btn" href="experiences.html">Toutes les expériences</a>
+    </div>
+    <h2>Matériel par poste</h2>
+    <div class="carte">${liste(p.materiel || [])}</div>
+    ${M[f.montage] ? `<h2>Montage</h2><div class="carte schema">${M[f.montage].svg()}${p.cablage ? liste(p.cablage) : ''}</div>` : ''}
+    <h2>Programmes</h2>
+    <div class="carte" id="programmes"><p class="doux">Chargement…</p></div>
+    ${p.aModifier ? `<p class="doux">Lignes à modifier par les élèves : ${esc(p.aModifier)}</p>` : ''}
+    <h2>Points de vigilance</h2>
+    <div class="carte">${liste([...(p.pieges || []), ...generique])}</div>
+    ${p.deroule ? `<h2>Déroulé possible de la séance</h2><div class="carte"><table>${p.deroule.map(([d, a]) => `<tr><td>${esc(d)}</td><td>${esc(a)}</td></tr>`).join('')}</table>${p.noteDeroule ? `<p class="doux">${esc(p.noteDeroule)}</p>` : ''}</div>` : ''}
+    ${p.corrige ? `<div class="avert">${esc(p.corrige)}</div>` : ''}`;
+  if (M[f.montage] && f.montage === 'regulation') M.regulation.maj(racine.querySelector('.schema'), { T: 33.4, chauffe: 1 });
+
+  const zone = document.getElementById('programmes');
+  const progs = f.programmes || [];
+  Promise.all(progs.map(async q => {
+    try { const r = await fetch('programmes/' + q.fichier + '.ino', { cache: 'no-store' }); if (!r.ok) throw 0; return { ...q, texte: await r.text() }; }
+    catch (e) { return { ...q, texte: null }; }
+  })).then(rs => {
+    zone.innerHTML = rs.map((q, k) => `<div class="prog"><h3><span>${esc(q.nom)}</span>
+        <span><button class="btn" type="button" data-copie="${k}">Copier le code</button> <a class="btn" href="programmes/${encodeURIComponent(q.fichier)}.ino" download>Télécharger le .ino</a></span></h3>
+        <pre>${q.texte === null ? 'Programme introuvable.' : q.texte.split('\n').map(l => /<<<\s*À MODIFIER/i.test(l) ? `<span class="mod">${esc(l)}</span>` : esc(l) + '\n').join('')}</pre></div>`).join('') || '<p class="doux">Aucun programme déposé pour ce TP.</p>';
+    zone.querySelectorAll('[data-copie]').forEach(b => b.addEventListener('click', async () => {
+      const t = rs[+b.dataset.copie].texte; if (t === null) return;
+      try { await navigator.clipboard.writeText(t); b.textContent = 'Copié ✓'; } catch (e) { b.textContent = 'Copie impossible'; }
+      setTimeout(() => { b.textContent = 'Copier le code'; }, 1800);
+    }));
+  });
+}
+</script>
+</body>
+</html>
