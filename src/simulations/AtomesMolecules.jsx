@@ -185,7 +185,8 @@ function nouveauDefi(type, prec) {
     let c; do { c = alea(IONS_CONFIG); } while (prec && prec.type === 'config' && c[0] === prec.Z);
     const [Z, q] = c, n = Z - q;
     const options = [...new Set([configTxt(n), configTxt(Z), configTxt(Z + q), configTxt(n + (q > 0 ? 2 : -2) > 0 ? n + (q > 0 ? 2 : -2) : n + 1)])];
-    for (let k = 1; options.length < 4; k++) { const t = configTxt(n + k); if (!options.includes(t)) options.push(t); }
+    // distracteurs voisins (n ± k), boucle bornée : configTxt plafonne à 20 électrons
+    for (let k = 1; options.length < 4 && k <= 8; k++) for (const m of [n + k, n - k]) { if (options.length >= 4 || m < 1 || m > 20) continue; const t = configTxt(m); if (!options.includes(t)) options.push(t); }
     return { ...base, Z, q, options: options.sort(() => Math.random() - 0.5) };
   }
   let id; do { id = alea(MOLECULES_DEFI); } while (prec && prec.type === 'lewis' && id === prec.id);
@@ -249,7 +250,7 @@ function VoletDefi({ defi, setDefi, changerType, ion, analyse, planche }) {
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'ion' && (() => { const p = ionProbable(defi.Z), Ei = etatEntite(defi.Z, defi.Z - p.q);
           return <>{E.nom} (Z = {defi.Z}) : {configTxt(defi.Z)}, soit {valence(defi.Z)} électron{valence(defi.Z) > 1 ? 's' : ''} de valence. Le plus simple est de {p.q > 0 ? `perdre ${pl(p.q, 'électron')}` : `gagner ${pl(-p.q, 'électron')}`} :
-            on obtient <strong>{Ei.formule}</strong> ({configTxt(Ei.n)}), la configuration {de(Ei.gaz.sym === 'He' ? 'l’hélium' : Ei.gaz.sym === 'Ne' ? 'néon' : 'l’argon').replace('de l’', 'de l’')} ({Ei.gaz.sym}).</>; })()}
+            on obtient <strong>{Ei.formule}</strong> ({configTxt(Ei.n)}), la configuration {Ei.gaz.sym === 'He' ? 'de l’hélium' : Ei.gaz.sym === 'Ne' ? 'du néon' : 'de l’argon'} ({Ei.gaz.sym}).</>; })()}
         {defi.type === 'config' && <>L’ion {ionTxt(E.sym, defi.q)} a {defi.Z} {defi.q > 0 ? '−' : '+'} {Math.abs(defi.q)} = <strong>{defi.Z - defi.q} électrons</strong> : <strong>{configTxt(defi.Z - defi.q)}</strong>, comme le gaz noble <strong>{GAZ_NOBLES.find(g => g.n === defi.Z - defi.q).sym}</strong>.</>}
         {defi.type === 'lewis' && <>Une solution correcte est affichée sur le schéma ci-dessus ({m.atomes.length > 3 ? 'il peut en exister d’autres' : 'liaisons et doublets non liants'}). Règle : chaque atome doit avoir 8 électrons autour de lui (2 pour H), c’est-à-dire liaisons + doublets non liants = 4 (1 liaison pour H).</>}
       </div>}
@@ -281,6 +282,8 @@ export function SimulationAtomesMolecules() {
   const atomes = moleculeDe(molEff.id).atomes;
   const analyse = analyserLewis(atomes, molEff.bonds, molEff.lp);
   const E = etatEntite(ion.Z, ion.n);
+  // verdict du défi : il porte sur l’état au moment de « Vérifier » ; il disparaît dès que l’élève modifie l’ion ou le schéma
+  useEffect(() => { setDefi(d => (d && d.verifie ? { ...d, verifie: false } : d)); }, [ion.n, ion.Z, mol.bonds, mol.lp]);
   const analyseEleve = analyserLewis(moleculeDe(mol.id).atomes, mol.bonds, mol.lp);      // le défi est jugé sur le schéma de l'élève, jamais sur la solution affichée
 
   // — actions sur l'atelier « ions » —
@@ -354,7 +357,7 @@ export function SimulationAtomesMolecules() {
     { id: 'vocab', titre: 'Cation ou anion ?', depart: () => voirAtome(12, 10),
       texte: <>Retiens : <strong>cation</strong> = charge <strong>positive</strong> (l’atome a perdu des électrons) ; <strong>anion</strong> = charge <strong>négative</strong> (l’atome a gagné des électrons). La charge, c’est le nombre d’électrons perdus (+) ou gagnés (−).
         <ExempleResolu>Mg²⁺ : le magnésium (Z = 12) a perdu 2 électrons : 12 − 2 = 10 électrons, comme le néon. C’est un <strong>cation</strong>.</ExempleResolu></>,
-      tache: { type: 'qcm', q: 'L’ion chlorure Cl⁻ est…', options: ['un anion : il a gagné 1 électron', 'un cation : il a gagné 1 électron', 'un cation : il a perdu 1 électron', 'un anion : il a perdu 1 électron'], bonne: 0,
+      tache: { type: 'qcm', q: 'L’ion chlorure Cl⁻ est…', options: ['un cation : il a gagné 1 électron', 'un anion : il a gagné 1 électron', 'un cation : il a perdu 1 électron', 'un anion : il a perdu 1 électron'], bonne: 1,
         expl: 'La charge est négative (−) : c’est un anion. Le chlore (17 électrons) a gagné 1 électron : 18 électrons, comme l’argon.', indice: "Un électron porte une charge négative. Un ion de charge négative a-t-il gagné ou perdu des électrons ? Un anion est un ion négatif, un cation un ion positif." } },
     { id: 'proche', titre: 'Quel ion ? Le plus simple !', depart: () => voirAtome(16),
       retenirTitre: 'À RETENIR : CATIONS ET ANIONS',
@@ -363,7 +366,7 @@ export function SimulationAtomesMolecules() {
         <ExempleResolu>Le soufre (Z = 16) a 6 électrons de valence. Perdre 6 électrons ? Trop. Gagner 2 : il a alors 18 électrons comme l’argon. Il devient <strong>S²⁻</strong>.
           {bouton('Voir le soufre', () => voirAtome(16))}</ExempleResolu>
         À vous : le <strong>magnésium</strong> (2 électrons de valence).</>,
-      tache: { type: 'qcm', q: 'Quel ion forme le plus simplement le magnésium (Z = 12) ?', options: ['Mg²⁺', 'Mg²⁻', 'Mg⁶⁺', 'Mg⁺'], bonne: 0,
+      tache: { type: 'qcm', q: 'Quel ion forme le plus simplement le magnésium (Z = 12) ?', options: ['Mg²⁻', 'Mg⁶⁺', 'Mg²⁺', 'Mg⁺'], bonne: 2,
         expl: 'Le magnésium a 2 électrons de valence : en perdre 2 est le plus simple. Il reste 10 électrons, comme le néon : Mg²⁺.', indice: "Cherche le nombre d’électrons de valence du magnésium (Z = 12). Pour avoir une couche externe pleine, il gagne ou perd le moins d’électrons possible. Déduis-en la charge de l’ion." } },
     { id: 'essentiel1', titre: 'À retenir : les ions', depart: null,
       texte: <ARetenir><ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
@@ -376,14 +379,14 @@ export function SimulationAtomesMolecules() {
         <strong>Mode d’emploi</strong> : cliquez sur un atome, puis sur l’autre : leurs deux électrons s’apparient dans un ovale. Un clic de plus sur la même paire : un deuxième doublet (liaison double), puis un troisième, puis la liaison disparaît.</>,
       tache: { type: 'action', ok: molOk('H2'), consigne: 'Faites s’apparier les deux électrons des atomes d’hydrogène : les deux atomes doivent afficher ✓.' } },
     { id: 'hcl', titre: 'Doublets liants et non liants : HCl', depart: () => voirMol('HCl', 'electrons'),
-      texte: <>Dans le chlorure d’hydrogène HCl, le chlore a 7 électrons de valence, dont <strong>un seul est célibataire</strong>. H et Cl mettent en commun leur électron célibataire : un <strong>doublet liant</strong>. Les 6 autres électrons de Cl étaient déjà appariés entre eux : ce sont <strong>3 doublets non liants</strong>, qui restent sur Cl sans être partagés.
+      texte: <>Dans le chlorure d’hydrogène HCl, le chlore a 7 électrons de valence, qui sont d’abord dessinés <strong>séparés</strong> sur le schéma. Un seul d’entre eux servira à la liaison : H et Cl mettent en commun un électron, ce qui forme un <strong>doublet liant</strong>. Les 6 autres électrons de Cl s’apparient deux par deux : ce sont <strong>3 doublets non liants</strong>, qui restent sur Cl sans être partagés.
         <ExempleResolu>Chlore : 7 électrons de valence = 1 (dans le doublet liant) + 3 × 2 (doublets non liants).<br/>Électrons « vus » par Cl : 2 (doublet liant) + 6 = <strong>8</strong> : octet ✓.<br/>Électrons « vus » par H : 2 (doublet liant) : couche n = 1 pleine, duet ✓.</ExempleResolu>
-        À vous : reliez H et Cl, puis sélectionnez Cl et cliquez sur « ＋ doublet non liant » : deux électrons célibataires de Cl s’apparient. Recommencez jusqu’à ce qu’il n’en reste plus.</>,
-      tache: { type: 'action', ok: molOk('HCl'), consigne: 'Complétez HCl jusqu’à ce que les deux atomes affichent ✓ (plus aucun électron célibataire).' } },
+        À vous : reliez H et Cl, puis sélectionnez Cl et cliquez sur « ＋ doublet non liant » : deux électrons séparés de Cl s’apparient en un doublet. Recommencez jusqu’à ce qu’il ne reste plus qu’un seul électron isolé sur Cl (celui de la liaison).</>,
+      tache: { type: 'action', ok: molOk('HCl'), consigne: 'Complétez HCl jusqu’à ce que les deux atomes affichent ✓ (3 doublets non liants sur Cl).' } },
     { id: 'o2', titre: 'Deux doublets liants : O₂', depart: () => voirMol('O2', 'electrons'),
       retenirTitre: 'À RETENIR : DOUBLETS LIANTS ET NON LIANTS',
       retenir: <FicheDoublets/>,
-      texte: <>L’oxygène a 6 électrons de valence : <strong>2 sont célibataires</strong> (et 2 doublets déjà formés). Chaque atome O met en commun ses <strong>2 électrons célibataires</strong> avec l’autre : cela fait <strong>2 doublets liants</strong>, une <strong>liaison double</strong>.
+      texte: <>L’oxygène a 6 électrons de valence : <strong>2 serviront aux liaisons</strong> et les 4 autres s’apparient en 2 doublets non liants. Chaque atome O met en commun <strong>2 électrons</strong> avec l’autre : cela fait <strong>2 doublets liants</strong>, une <strong>liaison double</strong>.
         <ExempleResolu>Chaque oxygène : 6 électrons de valence = 2 (dans les doublets liants) + 2 × 2 (2 doublets non liants). Électrons vus : 4 + 4 = <strong>8</strong> : octet ✓.</ExempleResolu>
         À vous : construisez O₂ (double liaison : cliquez deux fois sur la même paire d’atomes), puis ajoutez les doublets non liants.</>,
       tache: { type: 'action', ok: molOk('O2'), consigne: 'Construisez O₂ : 2 doublets liants et 2 doublets non liants sur chaque atome.' } },
@@ -392,7 +395,7 @@ export function SimulationAtomesMolecules() {
         <ExempleResolu>HCl : H — Cl avec 3 tirets autour de Cl. Le tiret <em>entre</em> deux atomes est un <strong>doublet liant</strong> (la liaison covalente). Les tirets <em>sur</em> un atome sont des <strong>doublets non liants</strong>.
           {bouton('Revoir avec les électrons', () => voirMol('HCl', 'electrons', true))}{' '}{bouton('Revenir aux tirets', () => voirMol('HCl', 'tirets', true))}</ExempleResolu>
         Désormais, à vous de dessiner directement des tirets.</>,
-      tache: { type: 'qcm', q: 'Dans un schéma de Lewis, un tiret placé sur le seul atome de chlore (pas entre deux atomes) représente…', options: ['un doublet non liant (2 électrons)', 'un doublet liant (2 électrons partagés)', 'un électron célibataire', 'une liaison double'], bonne: 0,
+      tache: { type: 'qcm', q: 'Dans un schéma de Lewis, un tiret placé sur le seul atome de chlore (pas entre deux atomes) représente…', options: ['un doublet liant (2 électrons partagés)', 'un électron célibataire', 'une liaison double', 'un doublet non liant (2 électrons)'], bonne: 3,
         expl: 'Un tiret entre deux atomes = doublet liant ; un tiret sur un seul atome = doublet non liant. Dans les deux cas, ce sont 2 électrons.', indice: "Un tiret entre deux atomes représente des électrons partagés par ces deux atomes. Ici, le tiret touche un seul atome : est-il partagé avec un autre atome ?" } },
     { id: 'regle', titre: 'Combien de liaisons par atome ?', depart: () => voirAtome(7),
       retenirTitre: 'À RETENIR : LE SCHÉMA DE LEWIS',
@@ -497,6 +500,8 @@ export function SimulationAtomesMolecules() {
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>« e⁻ autour » = 2 × liaisons + 2 × doublets non liants : il doit valoir 8 (2 pour H). Les électrons de valence sont tous placés quand liaisons + 2 × doublets non liants = e⁻ de valence.</div>
     </div>);
 
+  // pendant une question portant sur le bilan (valence, stabilité), on ne l’affiche pas : l’élève doit le trouver lui-même
+  const masqueBilan = (enDefi && defi && defi.type === 'ion') || (enGuide && ['valence', 'manque'].includes(ETAPES[guide.etape]?.id));
   const panneauIon = (
     <div style={styleBoite}>
       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'flex-start' }}>
@@ -514,13 +519,13 @@ export function SimulationAtomesMolecules() {
           {(ion.n >= Math.min(ion.Z + 3, 20) || ion.n <= Math.max(0, ion.Z - 3)) && <div style={{ fontSize: 13.5, color: ORANGE, fontWeight: 700, marginBottom: 8 }}>{ion.n >= Math.min(ion.Z + 3, 20) ? (ion.Z + 3 > 20 ? 'On ne peut pas ajouter d’électron : ce modèle s’arrête à 20 électrons (au-delà, il faudrait une sous-couche qui n’est pas au programme).' : 'On ne peut pas ajouter d’autre électron : ce serait un ion qui n’existe pas en pratique.') : 'On ne peut pas retirer d’autre électron : ce serait un ion qui n’existe pas en pratique.'}</div>}
           <table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%' }}><tbody>
             {[['Numéro atomique Z (protons)', ion.Z], ['Nombre d’électrons', ion.n], ['Charge', E.q === 0 ? '0 (atome neutre)' : `${E.q > 0 ? '+' : '−'}${Math.abs(E.q)}${E.q > 0 ? ' (cation)' : ' (anion)'}`],
-              ['Configuration électronique', E.config], ['Couche de valence', E.n ? E.configVal : '—'], ['Électrons de valence', E.valence]].map(([l, v]) => (
+              ['Configuration électronique', E.config], ['Couche de valence', E.n ? E.configVal : '—'], ...(masqueBilan ? [] : [['Électrons de valence', E.valence]])].map(([l, v]) => (
               <tr key={l} style={{ borderTop: '1px solid #e2e8f0' }}><td style={{ padding: '3px 6px 3px 0', color: KIT.txt2, fontWeight: 600 }}>{l}</td><td style={{ padding: '3px 0', fontWeight: 700 }}>{v}</td></tr>))}</tbody></table>
-          <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 8, fontSize: 14.5, lineHeight: 1.5,
+          {!masqueBilan && <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 8, fontSize: 14.5, lineHeight: 1.5,
             background: E.stable ? '#f0fdf4' : '#fffbeb', border: `1.5px ${E.stable ? 'solid' : 'dashed'} ${E.stable ? '#86efac' : '#fcd34d'}`, color: KIT.txt }}>
             {E.stable ? <><Pic n="ok"/><strong>Stable</strong> : même configuration que le gaz noble <strong>{E.gaz.sym}</strong> ({E.n} électrons).</>
               : ion.n === 0 ? <><Pic n="warn"/>Plus aucun électron : c’est l’ion H⁺, un cas particulier (le noyau seul).</>
-                : <><Pic n="warn"/><strong>Pas stable</strong> : la couche de valence n’est pas pleine ({E.valence} électron{E.valence > 1 ? 's' : ''}).</>}</div>
+                : <><Pic n="warn"/><strong>Pas stable</strong> : la couche de valence n’est pas pleine ({E.valence} électron{E.valence > 1 ? 's' : ''}).</>}</div>}
         </div>
       </div>
     </div>);
