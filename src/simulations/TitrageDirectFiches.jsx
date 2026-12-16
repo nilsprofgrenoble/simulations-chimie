@@ -40,7 +40,7 @@ export function FichePrecis() {
       </svg>
       <ul style={liste}>
         <li>Le <strong>thiodène</strong> (empois d’amidon) forme avec le diiode un composé <strong>bleu très foncé</strong> : visible même pour très peu de diiode.</li>
-        <li>On l’ajoute <strong>près de l’équivalence</strong> (environ 1 mL avant), quand la solution est jaune pâle.</li>
+        <li>On l’ajoute <strong>près de l’équivalence</strong> (environ 1 mL avant), quand la solution est jaune-orangé.</li>
         <li><em>La couleur disparaît brutalement : c’est le repère de V<sub>B,e</sub>.</em></li>
       </ul>
     </div>
@@ -95,7 +95,7 @@ export function FicheRelation() {
         <text x="126" y="68" textAnchor="middle" fontSize="17" fontWeight="700" fill="#92400e">1 I₂</text>
         <line x1="20" y1="82" x2="380" y2="82" stroke="#cbd5e1" strokeWidth="1.5"/>
         <text x="200" y="108" textAnchor="middle" fontSize="18" fill={ENCRE}>8,0 mmol de S₂O₃²⁻ versées</text>
-        <text x="200" y="130" textAnchor="middle" fontSize="18" fontWeight="700" fill="#92400e">→ 8,0 ÷ 2 = 4,0 mmol de I₂ titrées</text>
+        <text x="200" y="130" textAnchor="middle" fontSize="18" fontWeight="700" fill="#92400e">→ la moitié : 4,0 mmol de I₂ titrées</text>
       </svg>
       <Formule><mfrac><mrow><mi>n</mi><mo>(</mo><msub><mtext>I</mtext><mn>2</mn></msub><mo>)</mo></mrow><mn>1</mn></mfrac><mo>=</mo><mfrac><mrow><mi>n</mi><mo>(</mo><mtext>S₂O₃²⁻</mtext><mo>)</mo></mrow><mn>2</mn></mfrac></Formule>
       <ul style={liste}>
@@ -128,10 +128,10 @@ export function FicheChaine() {
         <Etiq x={130} y={40}>× c<Ind>B</Ind></Etiq>
         <Boite x={150} y={30} w={100} t1="n(S₂O₃²⁻)" t2="versée"/>
         <Fleche x1={250} x2={290} y={52}/>
-        <Etiq x={270} y={40}>÷ 2</Etiq>
+        <Etiq x={270} y={40}>moitié</Etiq>
         <Boite x={290} y={30} w={100} t1="n(I₂)" t2="titrée"/>
                 <line x1="340" y1="74" x2="340" y2="108" stroke={ORANGE} strokeWidth="2.5"/><polygon points="340,116 334,104 346,104" fill={ORANGE}/>
-        <text x="352" y="98" fontSize="17" fontWeight="700" fill={ORANGE}>÷ V<Ind>A</Ind></text>
+        <text x="352" y="98" fontSize="17" fontWeight="700" fill={ORANGE}>par V<Ind>A</Ind></text>
         <Boite x={290} y={120} w={100} t1={<>c<Ind>A</Ind></>} t2="mol·L⁻¹"/>
         <Fleche x1={290} x2={150} y={142}/>
         <Etiq x={220} y={132}>× V × M</Etiq>
@@ -140,7 +140,7 @@ export function FicheChaine() {
       </svg>
       <Formule><msub><mi>c</mi><mi>A</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>c</mi><mi>B</mi></msub><mo>×</mo><msub><mi>V</mi><mrow><mi>B</mi><mo>,</mo><mi>e</mi></mrow></msub></mrow><mrow><mn>2</mn><mo>×</mo><msub><mi>V</mi><mi>A</mi></msub></mrow></mfrac></Formule>
       <ul style={liste}>
-        <li>Les volumes V<sub>B,e</sub> et V<sub>A</sub> sont dans la <strong>même unité</strong> : le rapport est sans unité.</li>
+        <li>Dans la formule littérale, V<sub>B,e</sub> et V<sub>A</sub> sont dans la <strong>même unité</strong> (le rapport est sans unité) ; dans le calcul pas à pas, on convertit en litres.</li>
         <li><em>Chaque calcul = une flèche : on ne saute pas d’étape.</em></li>
       </ul>
     </div>

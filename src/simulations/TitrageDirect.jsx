@@ -1,7 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { nouveauDefiLugol } from "./tiragesAnciens";
 import { useState, useEffect, useRef } from "react";
-import { Formule, cardStyle, fmt, sci, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, avecIndices, IndiceDefi, OngletExercices } from "../commun";
+import { Formule, cardStyle, fmt, sci, lireNombre, proche, accepte, diagnostiquer, VoirCorrection, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, LigneMesure, Curseur, ORANGE_GUIDE, avecIndices, IndiceDefi, OngletExercices } from "../commun";
 import { V_BURETTE, seuilVisible, couleurSolution, ContexteBanc, SchemaBurette, OutilTitrageGeneral } from "./titrageCommun";
 import { Pic, AvecPicto } from "../Pictos";
 import { M_I2, ETIQUETTE, modeleLugol, erlenLugol } from "./titrageDirectModele";
@@ -10,10 +10,12 @@ import { FichePrecis, FicheEquivalence, FicheRelation, FicheChaine, FicheConform
 const SIM_ID = 2;
 declarerDefis(SIM_ID, [['principal', 'Doser le diiode (concentration, masse)']]);
 
+// « oui », « Oui. », « conforme », « oui, conforme » → oui ; « non », « non conforme », « pas conforme » → non
+const lireVerdict = t => { const x = (t || '').trim().toLowerCase(); return /\bnon\b|\bpas\b/.test(x) ? 'non' : /\boui\b|conforme/.test(x) ? 'oui' : ''; };
 const reussiTitrageDirect = d => {
   const cVrai = d.Vmes != null ? 0.05 * d.Vmes / 2 / 10 : d.t * 10 / M_I2, mVrai = cVrai * 0.1 * M_I2;
-  const conf = d.type !== 'controle' || (d.reps.conf || '').trim().toLowerCase() === (Math.abs(d.t - 1) <= 0.05 ? 'oui' : 'non');
-  return d.Vmes != null && proche(lireNombre(d.reps.c || ''), cVrai, 0.05) && proche(lireNombre(d.reps.m || ''), mVrai, 0.05) && conf;
+  const conf = d.type !== 'controle' || lireVerdict(d.reps.conf) === (Math.abs(d.t - 1) <= 0.05 ? 'oui' : 'non');
+  return d.Vmes != null && accepte(lireNombre(d.reps.c || ''), d.reps.c || '', cVrai, 0.05) && accepte(lireNombre(d.reps.m || ''), d.reps.m || '', mVrai, 0.05) && conf;
 };
 
 // ====================================================
@@ -45,8 +47,9 @@ export function Simulation2() {
   const params = enGuide ? {} : enDefi && defi ? { t: defi.t } : { t: tExp, VA: VAExp, cB: cBExp };
   const mod = modeleLugol(params);
   const er = erlenLugol(mod, VB);
-  const coul = couleurSolution(er.cI2, thiodene, mod.cA * 0.99);
-  const visible = er.cI2 > seuilVisible(thiodene);
+  const coul = couleurSolution(thiodene || er.cI2 > 6e-5 ? er.cI2 : 0, thiodene, mod.cA * 0.99);
+  const seuilEcran = thiodene ? seuilVisible(true) : 6e-5;          // sans thiodène, la teinte jaune pâle disparaît vers 0,05 mmol/L
+  const visible = er.cI2 > seuilEcran;
 
   // Écoulement de la burette (0,6 mL/s robinet ouvert)
   const refOuvert = useRef(ouvert); refOuvert.current = ouvert;
@@ -104,7 +107,7 @@ export function Simulation2() {
         <Formule><mtext>2 S₂O₃²⁻</mtext><mo>+</mo><mtext>I₂</mtext><mo>→</mo><mtext>S₄O₆²⁻</mtext><mo>+</mo><mtext>2 I⁻</mtext></Formule>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li><strong>Titrage direct</strong> : une réaction <strong>rapide</strong>, <strong>totale</strong> et <strong>unique</strong> entre la solution titrante (burette, concentration connue) et l’espèce à doser (erlenmeyer).</li>
-          <li>Un premier titrage <strong>rapide</strong> donne une valeur approchée de V<sub>B,e</sub> ; on le refait <strong>goutte à goutte</strong> (1 goutte ≈ 0,05 mL) autour de cette valeur.</li>
+          <li>Un premier titrage <strong>rapide</strong> donne une valeur approchée de V<sub>B,e</sub> ; on le refait <strong>goutte à goutte</strong> (1 goutte ≈ 0,05 mL, soit une demi-graduation) autour de cette valeur.</li>
         </ul>
       </>,
       texte: <>Les commandes sont apparues. Versez le thiosulfate assez vite (robinet ouvert), et arrêtez dès que la solution est
@@ -116,21 +119,21 @@ export function Simulation2() {
       tache: { type: 'action', ok: sit.verif && situationsOk(sit), consigne: sit.verif && situationsOk(sit) ? null : 'Remplissez le tableau, puis vérifiez.' } },
     { id: 'equiv', titre: 'L’équivalence', focus: [],
       texte: <>À l'équivalence, les deux réactifs sont limitants : il n'en reste plus aucun.</>,
-      tache: { type: 'qcm', q: 'Qu’est-ce que l’équivalence ?', options: ['Le moment où tout le diiode a juste été consommé par le thiosulfate', 'Le moment où la burette est vide, quelle que soit la quantité versée', 'Le moment où l’on a versé le même volume de thiosulfate que de Lugol'], bonne: 0,
+      tache: { type: 'qcm', q: 'Qu’est-ce que l’équivalence ?', options: ['Le moment où la burette est vide, quelle que soit la quantité versée', 'Le moment où tout le diiode a juste été consommé par le thiosulfate', 'Le moment où l’on a versé le même volume de thiosulfate que de Lugol'], bonne: 1,
         expl: 'À l’équivalence, les réactifs ont été introduits dans les proportions stœchiométriques.', indice: "À l’équivalence, les réactifs ont été introduits dans les proportions de l’équation de la réaction. Qu’est-ce qui vient juste de réagir complètement ?" } },
     { id: 'precis', titre: 'Un titrage précis', focus: ['burette', 'erlen'],
       retenirTitre: 'À RETENIR : L’INDICATEUR DE FIN DE RÉACTION',
       retenir: <FichePrecis/>,
-      texte: <>Nouveau titrage. Versez rapidement jusqu'à environ <strong>{mes.Vrapide != null ? `${fmt(Math.max(0, mes.Vrapide - 1), 1)} mL` : 'V_B,e − 1 mL'}</strong>,
+      texte: <>Nouveau titrage. Versez rapidement jusqu'à environ <strong>{mes.Vrapide != null ? `${fmt(Math.max(0, mes.Vrapide - 1.5), 1)} mL` : 'V_B,e − 1,5 mL'}</strong>,
         puis ajoutez le <strong>thiodène</strong> : il forme avec le diiode un composé bleu très foncé, qui disparaît brutalement à l'équivalence.
-        Finissez <strong>goutte à goutte</strong> (1 goutte ≈ 0,05 mL ≈ 1 graduation), puis cliquez sur « C'est l'équivalence ! ».</>,
+        Finissez <strong>goutte à goutte</strong> (1 goutte ≈ 0,05 mL, soit une demi-graduation), puis cliquez sur « C'est l'équivalence ! ».</>,
       tache: { type: 'action', ok: mes.Ve != null, consigne: mes.Ve != null ? `✅ V_B,e = ${fmt(mes.Ve, 2)} mL` : `Versé : ${fmt(VB, 2)} mL${thiodene ? ' ; thiodène ajouté' : ''}` } },
     { id: 'relation', titre: 'La relation à l’équivalence', focus: [],
       retenirTitre: 'À RETENIR : AVANT, À ET APRÈS L’ÉQUIVALENCE',
       retenir: <FicheEquivalence/>,
       texte: <>À l'équivalence, les quantités de matière sont liées par les coefficients de l'équation :
         <Formule><mfrac><mrow><msub><mi>n</mi><mtext>initial</mtext></msub><mo>(</mo><msub><mtext>I</mtext><mn>2</mn></msub><mo>)</mo></mrow><mn>1</mn></mfrac><mo>=</mo><mfrac><mrow><msub><mi>n</mi><mtext>versé,e</mtext></msub><mo>(</mo><mtext>S₂O₃²⁻</mtext><mo>)</mo></mrow><mn>2</mn></mfrac></Formule></>,
-      tache: { type: 'qcm', q: 'Pourquoi divise-t-on n(S₂O₃²⁻) par 2 ?', options: ['Il faut 2 ions thiosulfate pour 1 molécule de diiode', 'Parce que la burette de 25 mL n’est remplie qu’à moitié', 'Parce que le thiosulfate est dilué lors du mélange'], bonne: 0, indice: "Regarde les coefficients de l’équation de titrage : combien d’ions S₂O₃²⁻ réagissent avec une molécule de I₂ ?" } },
+      tache: { type: 'qcm', q: 'Pourquoi divise-t-on n(S₂O₃²⁻) par 2 ?', options: ['Parce que la burette de 25 mL n’est remplie qu’à moitié', 'Parce que le thiosulfate est dilué lors du mélange', 'Il faut 2 ions thiosulfate pour 1 molécule de diiode'], bonne: 2, indice: "Regarde les coefficients de l’équation de titrage : combien d’ions S₂O₃²⁻ réagissent avec une molécule de I₂ ?" } },
     { id: 'nThio', titre: 'Le thiosulfate versé', focus: ['burette'],
       retenirTitre: 'À RETENIR : LA RELATION À L’ÉQUIVALENCE',
       retenir: <FicheRelation/>,
@@ -313,8 +316,13 @@ export function Simulation2() {
           ...(defi.type === 'controle' ? [{ id: 'conf', q: 'Le flacon est-il conforme ? (oui ou non)', unite: '' }] : [])].map((q, k) => {
           const cVrai = defi.Vmes != null ? 0.05 * defi.Vmes / 2 / 10 : defi.t * 10 / M_I2;
           const vrai = q.id === 'c' ? cVrai : cVrai * 0.1 * M_I2;
-          const ok = q.id === 'conf' ? (defi.reps.conf || '').trim().toLowerCase() === (Math.abs(defi.t - 1) <= 0.05 ? 'oui' : 'non')
-            : proche(lireNombre(defi.reps[q.id] || ''), vrai, 0.05);
+          const attenduConf = Math.abs(defi.t - 1) <= 0.05 ? 'oui' : 'non';
+          const ok = q.id === 'conf' ? lireVerdict(defi.reps.conf) === attenduConf
+            : accepte(lireNombre(defi.reps[q.id] || ''), defi.reps[q.id] || '', vrai, 0.05);
+          const piegesQ = q.id === 'c' ? [[2 * cVrai, 'Vous avez oublié de diviser par 2 : 2 S₂O₃²⁻ réagissent avec 1 I₂, donc n(I₂) = n(S₂O₃²⁻) / 2.'], [cVrai / 2, 'Vous avez divisé deux fois par 2, ou multiplié n(S₂O₃²⁻) par 2 : n(I₂) = n(S₂O₃²⁻) / 2.'], [cVrai / 10, 'Vous avez divisé par 100 mL au lieu de 10,0 mL : c’est le volume V_A prélevé qui compte.'], [cVrai * 10, 'Vous avez divisé par 1 mL au lieu de 10,0 mL : c_A = n(I₂) / V_A, avec V_A = 10,0 mL.']]
+            : q.id === 'm' ? [[vrai * 10, 'Vous avez pris 1 L au lieu de 100 mL : la masse demandée est celle de 100 mL de Lugol.'], [vrai / 2, 'M(I₂) vaut 253,8 g/mol : I₂ contient deux atomes d’iode (2 × 126,9).'], [vrai * 2, 'Vérifiez le facteur 2 : il est déjà pris en compte dans la concentration c_A.']] : [];
+          const diag = q.id === 'conf' ? (lireVerdict(defi.reps.conf) === '' ? 'Répondez par « oui » ou « non ».' : 'Comparez la masse trouvée à celle de l’étiquette (1,00 g) : l’écart relatif doit être inférieur à 5 %.')
+            : diagnostiquer(defi.reps[q.id] || '', vrai, { pieges: piegesQ, tol: 0.05 });
           return (
             <div key={q.id} style={{ borderLeft: `3px solid ${defi.verifie ? (ok ? '#16a34a' : '#dc2626') : KIT.bord}`, paddingLeft: 8 }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{k + 1}. {avecIndices(q.q)}</div>
@@ -324,7 +332,12 @@ export function Simulation2() {
                   style={{ fontSize: 14, padding: '4px 8px', border: `1.5px solid ${KIT.bord}`, borderRadius: 6, width: 120 }}/>
                 <span style={{ fontSize: 13, color: KIT.txt2 }}>{q.unite}</span>{defi.verifie && <span>{ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}</span>}
               </div>
-              {defi.verifie && !ok && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 3 }}>Réponse attendue : {q.id === 'conf' ? (Math.abs(defi.t - 1) <= 0.05 ? 'oui' : 'non') : `${q.id === 'c' ? sci(vrai, 3) : fmt(vrai, 3)} ${q.unite}`}</div>}
+              {defi.verifie && !ok && <div style={{ fontSize: 13, color: '#b91c1c', marginTop: 3, lineHeight: 1.5 }}>{diag}
+                <VoirCorrection>{q.id === 'conf'
+                  ? <>La masse trouvée est m = {fmt(cVrai * 0.1 * M_I2, 3)} g pour 100 mL ; l’étiquette annonce 1,00 g, tolérance 5 % (de 0,95 g à 1,05 g). Le flacon est donc <b>{attenduConf === 'oui' ? 'conforme' : 'non conforme'}</b>.</>
+                  : q.id === 'c'
+                    ? <>n(S₂O₃²⁻) = c_B × V_B,e = 0,0500 × {fmt(defi.Vmes / 1000, 5)} = {sci(0.05 * defi.Vmes / 1000, 3)} mol ; n(I₂) = n(S₂O₃²⁻) / 2 = {sci(0.05 * defi.Vmes / 2000, 3)} mol ; c_A = n(I₂) / V_A = {sci(0.05 * defi.Vmes / 2000, 3)} / 0,0100 = <b>{sci(vrai, 3)} mol/L</b>.</>
+                    : <>m = c_A × 0,100 L × M(I₂) = {sci(cVrai, 3)} × 0,100 × 253,8 = <b>{fmt(vrai, 3)} g</b>.</>}</VoirCorrection></div>}
             </div>
           );
         })}
@@ -338,7 +351,8 @@ export function Simulation2() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
       <li><strong>Réaction de titrage</strong> : 2 S₂O₃²⁻ + I₂ → S₄O₆²⁻ + 2 I⁻ est <strong>rapide, totale et unique</strong>. Sans cela, le volume équivalent ne se repère pas nettement.</li>
       <li><strong>Données supposées exactes</strong> : c<sub>B</sub> (thiosulfate) et V<sub>A</sub> (pipette jaugée). En réalité elles ont une incertitude, qui s’ajoute à celle de la lecture de V<sub>B,e</sub>.</li>
-      <li><strong>Lecture de la burette</strong> à une goutte près (≈ 0,05 mL) : c’est la principale source d’incertitude sur c<sub>A</sub> (≈ 0,3 % pour V<sub>B,e</sub> ≈ 16 mL).</li>
+      <li><strong>Lecture de la burette</strong> à une goutte près (≈ 0,05 mL) : c’est une source d’incertitude sur c<sub>A</sub> (≈ 0,3 % pour V<sub>B,e</sub> ≈ 16 mL), du même ordre que celles de c<sub>B</sub> et de V<sub>A</sub>.</li>
+      <li><strong>Diiode et ions iodure</strong> : dans le Lugol, le diiode est dissous grâce aux ions iodure (ion triiodure I₃⁻) ; on le modélise par I₂. Solution aqueuse diluée, à température ambiante, milieu proche du neutre (le thiosulfate se décompose en milieu acide). L’ajout de titrant dilue le mélange mais ne change pas les quantités de matière : seule la relation à l’équivalence compte.</li>
       <li><strong>Lugol homogène</strong> : la concentration est la même dans toute la bouteille, donc dans les 10,0 mL prélevés comme dans les 100 mL de l’étiquette.</li>
       <li><strong>Seul le diiode est coloré</strong> ; le thiodène ne modifie pas la quantité de diiode qui réagit. Pas de perte de diiode par évaporation pendant le titrage.</li>
       <li><strong>Tolérance de 5 %</strong> : on juge la conformité à l’étiquette avec cette tolérance, qui englobe les erreurs de mesure habituelles.</li>
@@ -389,7 +403,7 @@ export function Simulation2() {
               burette={!enGuide && <>le thiosulfate de sodium (2 Na⁺ + S₂O₃²⁻), à c<sub>B</sub> = {mode === 'explore' ? fmt(cBExp, 4) : '0,0500'} mol/L.</>}
               equations={[['Réaction support du titrage (rapide, totale)', <>2 S₂O₃²⁻<sub>(aq)</sub> + I₂<sub>(aq)</sub> → S₄O₆²⁻<sub>(aq)</sub> + 2 I⁻<sub>(aq)</sub></>]]}/>
             <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
-              Le zoom permet de lire le volume versé au dixième de millilitre ; la burette est graduée tous les 0,05 mL, soit environ une goutte.
+              Le zoom permet de lire le volume versé au dixième de millilitre ; la burette est graduée tous les 0,1 mL ; une goutte (≈ 0,05 mL) vaut une demi-graduation.
             </div>
           </div>
           {enGuide ? <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/>
