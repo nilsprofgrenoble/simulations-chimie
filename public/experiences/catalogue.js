@@ -37,7 +37,10 @@ window.EXPERIENCES = {
     sousTitre: 'Un titrage piloté par une carte Arduino : pompe, électrodes et courbe E = f(V)',
     niveau: 'BTS Métiers de la chimie',
     description: 'La carte verse la solution titrante avec une pompe et mesure la tension entre les électrodes : la courbe de titrage se trace en direct, prête pour le tableur.',
-    cmd: "5:Tester l'électrode|1:Étalonnage de la pompe|2:Titrage classique|3:Titrage automatique|4:Rinçage|0:Arrêter",
+    programmes: [
+      { fichier: 'Titrateur', nom: 'Programme du titrateur (version élève)' }
+    ],
+    cmd: "5:Tester l'électrode|1:Étalonnage de la pompe|2:Titrage classique|3:Titrage automatique (seuil Eeq)|6:Titrage automatique (dérivée)|4:Rinçage|0:Arrêter",
     colonnes: 'V (mL);E (V)',
     fin: 'aucune',   // commandes envoyées sans fin de ligne (comme « Pas de fin de ligne » du moniteur série) : un \n en trop était lu par le programme (boucle, « Arrêter » sans effet)
     montage: 'titrateur',

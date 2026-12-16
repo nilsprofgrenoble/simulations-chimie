@@ -1053,7 +1053,7 @@ function creerPortDemo(type) {
       if (c === '5') { ligne('Test de l’électrode : E = ' + E(0).toFixed(3) + ' V'); return; }
       if (c === '1') { ligne('Étalonnage de la pompe : 1,00 mL versé en 12,4 s.'); return; }
       if (c === '4') { ligne('Rinçage du tuyau…'); setTimeout(() => ligne('Rinçage terminé.'), 1500); return; }
-      if (c === '2' || c === '3') { V = 0; auto = c === '3'; enCours = true; ligne(auto ? 'Titrage automatique' : 'Titrage classique'); }
+      if (c === '2' || c === '3' || c === '6') { V = 0; auto = c !== '2'; enCours = true; ligne(c === '6' ? 'Titrage automatique (dérivée)' : auto ? 'Titrage automatique' : 'Titrage classique'); }
     };
     minuteur = setInterval(() => {
       if (!enCours) return;
