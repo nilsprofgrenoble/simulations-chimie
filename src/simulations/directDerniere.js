@@ -51,16 +51,29 @@ export function dejaPosees(poses, B) {
 // ── Mémoire locale d'une séance avec code sans classe : un pourcentage par question, par chapitre (aucun élève) ──
 const cleCode = chapitre => `paillasse-direct-derniere:code:${chapitre}`;
 export function memoriserCode(ecrire, chapitre, stats, quand = Date.now()) {
-  const q = (stats || []).filter(s => s && s.pct !== null).map(s => [s.enonce, s.pct, s.nb]);
+  const q = (stats || []).filter(s => s && s.pct !== null).map(s => [s.enonce, s.pct, s.nb, s.justes ?? Math.round(s.pct * s.nb / 100)]);
   ecrire(cleCode(chapitre), q.length ? JSON.stringify({ t: quand, q }) : null);
 }
 export function lireCode(lire, chapitre) {
   try {
     const o = JSON.parse(lire(cleCode(chapitre)) || 'null');
     if (!o || !Array.isArray(o.q)) return null;
-    return { t: Number(o.t) || 0, stats: o.q.map(([enonce, pct, nb]) => ({ enonce, pct, nb })) };
+    return { t: Number(o.t) || 0, stats: o.q.map(([enonce, pct, nb, justes]) => ({ enonce, pct, nb, justes: justes ?? Math.round(pct * nb / 100) })) };
   } catch { return null; }
 }
 
 // Date courte « jj/mm »
 export const jjmm = t => new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+
+// ── Progrès de la classe (P5) : pourcentage de bonnes réponses de toute la séance, jamais un nom ──
+export function pctClasse(stats) {
+  let j = 0, n = 0;
+  for (const s of stats || []) if (s && s.nb > 0) { j += s.justes ?? Math.round(s.pct * s.nb / 100); n += s.nb; }
+  return n ? Math.round((100 * j) / n) : null;
+}
+// « La classe : 72 % de bonnes réponses (dernière séance sur ce chapitre : 58 %) » ; la parenthèse seulement si la séance précédente existe et que le résultat est meilleur ou égal
+export function phraseClasse(pct, precedent) {
+  if (pct === null || pct === undefined) return null;
+  const base = `La classe : ${pct} % de bonnes réponses`;
+  return precedent !== null && precedent !== undefined && pct >= precedent ? `${base} (dernière séance sur ce chapitre : ${precedent} %)` : base;
+}

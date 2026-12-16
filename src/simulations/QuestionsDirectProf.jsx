@@ -17,7 +17,7 @@ import { selectionExpress, NB_EXPRESS } from "./directExpress";
 import { CarteAvantLancer, BarreAction } from "./DirectRuban";
 import { AccueilEssai, BandeauEssai, ConseilEssai, FinEssai } from "./EssaiParcours";
 import { SceneEssai } from "./EssaiScene";
-import { moinsReussies, dejaPosees, lireCode, memoriserCode, jjmm, SEUIL_REUSSITE } from "./directDerniere";
+import { moinsReussies, dejaPosees, lireCode, memoriserCode, jjmm, pctClasse, phraseClasse, SEUIL_REUSSITE } from "./directDerniere";
 import { historiqueClasse, statsDeSeance } from "./directHistorique";
 import { lirePoints, ecrirePoints, basculerPoint, nbParPoint } from "./directPoints";
 import { pointDeSeance, marquerDejaLance, marquerEssaiFait, lireMemo, ecrireMemo } from "./directEtapes";
@@ -508,8 +508,8 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   useEffect(() => {
     let vivant = true;
     if (essai || seance !== null) return undefined;
-    if (sansClasse) { Promise.resolve(lireCode(lireMemo, chapExpress)).then(h => { if (vivant) setHisto(h ? { t: h.t, stats: h.stats, poses: [] } : null); }); return () => { vivant = false; }; }
-    historiqueClasse(classeId, chapExpress).then(h => { if (vivant) setHisto(h ? { t: h.t, stats: h.stats, poses: h.poses } : null); }).catch(() => { if (vivant) setHisto(null); });
+    if (sansClasse) { Promise.resolve(lireCode(lireMemo, chapExpress)).then(h => { if (vivant) setHisto(h ? { chap: chapExpress, t: h.t, stats: h.stats, poses: [] } : null); }); return () => { vivant = false; }; }
+    historiqueClasse(classeId, chapExpress).then(h => { if (vivant) setHisto(h ? { chap: chapExpress, t: h.t, stats: h.stats, poses: h.poses } : null); }).catch(() => { if (vivant) setHisto(null); });
     return () => { vivant = false; };
   }, [essai, sansClasse, classeId, chapExpress, seance]);
   const choisirChapitre = id => { setChapExpress(id); setInclureRatees(false); setHisto(null); };
@@ -666,19 +666,23 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     setQuestions(qs => qs.map(x => (x.id === a.id ? a : x.id === b.id ? b : x)).sort((x, y) => x.ordre - y.ordre));
   });
   // Séance avec code sans classe : on ne garde, dans CE navigateur, que le pourcentage de réussite de chaque question (aucun élève), pour proposer les moins réussies la prochaine fois
-  const garderReussites = async () => {
-    if (!sansClasse || essai) return;
-    try { const parChap = await statsDeSeance(questions, A.reponsesDe); for (const [chap, st] of Object.entries(parChap)) memoriserCode(ecrireMemo, chap, st); } catch { /* sans mémorisation */ }
+  const statsSeance = async () => { if (essai) return {}; try { return await statsDeSeance(questions, A.reponsesDe); } catch { return {}; } };
+  const garderReussites = parChap => { if (!sansClasse || essai) return; try { for (const [chap, st] of Object.entries(parChap)) memoriserCode(ecrireMemo, chap, st); } catch { /* sans mémorisation */ } };
+  // « La classe : 72 % de bonnes réponses (dernière séance sur ce chapitre : 58 %) » : un pourcentage pour toute la classe, jamais un nom ; la parenthèse seulement si c'est mieux ou égal
+  const phraseDeLaClasse = parChap => {
+    const chap = Object.keys(parChap).sort((a, b) => parChap[b].length - parChap[a].length)[0];
+    if (!chap) return null;
+    return phraseClasse(pctClasse(parChap[chap]), histo && histo.chap === chap ? pctClasse(histo.stats) : null);
   };
-  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { await garderReussites(); await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
+  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { garderReussites(await statsSeance()); await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const terminerEtClasser = () => {
     if (!essai && !window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
     agir(async () => {
-      await garderReussites();
+      const parChap = await statsSeance(); garderReussites(parChap);
       await A.terminerSeance(seance.id);
       if (essai) marquerEssaiFait(); else noterEvenement('direct_classement');
       let lignes = []; try { lignes = await A.classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
-      setFinal({ lignes: lignes || [], seanceId: seance.id }); setProjection(false);
+      setFinal({ lignes: lignes || [], seanceId: seance.id, classe: phraseDeLaClasse(parChap) }); setProjection(false);
     });
   };
   const fermerFinal = () => { if (essai) setEssaiFini(true); setFinal(null); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); };
@@ -896,6 +900,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
             {final.lignes.length > 0
               ? (essai || !classeId ? <ClassementDirect lignes={final.lignes} gros /> : <ClassementDirectTitres lignes={final.lignes} classeId={classeId} seanceId={final.seanceId} gros />)
               : <p style={{ fontSize: 'clamp(20px, calc(2.4 * var(--pw, 1vw)), 32px)', color: GRIS }}>Aucun classement à afficher : aucun élève n’a répondu.</p>}
+            {final.classe && <p data-progres-classe style={{ margin: '18px 0 0', fontSize: 'clamp(18px, calc(2 * var(--pw, 1vw)), 28px)', fontWeight: 800, color: '#14532d' }}>{final.classe}</p>}
           </div>
           <button type="button" onClick={fermerFinal} style={{ position: 'fixed', right: 14, bottom: 14, ...styleBouton(true, ACCENT), fontSize: 18, padding: '10px 22px' }}>{essai ? 'Continuer' : 'Fermer et revenir au bilan'}</button>
         </div>, document.body)}

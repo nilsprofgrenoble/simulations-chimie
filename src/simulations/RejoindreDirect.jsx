@@ -10,6 +10,7 @@ import { chapitreDe, ouvrirChapitre } from "../chapitres";
 import { memoriserQuestion, lireMemo, changerDeSeance, nettoyerMemoDirect, questionsRatees } from "./memoDirect";
 import { apparier, chapitreDominant, choisirEncore, indexBanque, questionRejeuMemo, questionRejeuBanque } from "./rejeuDirect";
 import { RejeuDirect } from "./RejeuDirect";
+import { bilanProgres } from "./progresDirect";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  PAGE 352 — « REJOINDRE UNE SÉANCE » (paillasse-virtuelle.fr/direct), ouverte à tous, SANS compte (supabase/51).
@@ -84,6 +85,7 @@ function Fin({ fin, cle, onAutre }) {
   const ratees = useMemo(() => questionsRatees(memo), [memo]);
   const toutJuste = fin.nb_questions > 0 && fin.nb_justes === fin.nb_questions;
   const [ecran, setEcran] = useState(null), [occupe, setOccupe] = useState(false), [note, setNote] = useState('');
+  const [phrase, setPhrase] = useState(null);   // « 4 sur 5. La dernière fois sur ce chapitre : 2 sur 5. » : seulement si c'est mieux ou égal (progresDirect.js)
   const [resolu, setResolu] = useState(null), [epuise, setEpuise] = useState(false), [offertes, setOffertes] = useState(() => new Set());
   const banque = useRef(null);
 
@@ -96,6 +98,7 @@ function Fin({ fin, cle, onAutre }) {
         const appariees = apparier(memo.questions, indexBanque(B.BANQUE_DIRECT, B.separerDonnee), B.BANQUE_DIRECT, memo.titre);
         const chapitre = chapitreDominant(appariees, id => !!chapitreDe(id));
         setResolu({ horsBanque: appariees.length === 0, chapitre });
+        if (chapitre) setPhrase(bilanProgres({ chapitre, cle, justes: fin.nb_justes, total: fin.nb_questions }));
         return { B, appariees, chapitre };
       }).catch(e => { banque.current = null; throw e; });
     }
@@ -141,6 +144,7 @@ function Fin({ fin, cle, onAutre }) {
         <div style={{ color: '#fff', marginBottom: 14 }}>
           <div style={{ fontSize: 22, fontWeight: 800 }}><Pic n="party"/> Merci, élève {fin.numero} !</div>
           <div style={{ fontSize: 15.5, opacity: .95 }}>Tu as répondu à {fin.nb_repondues} question{fin.nb_repondues > 1 ? 's' : ''} sur {fin.nb_questions} et réussi {fin.nb_justes}.</div>
+          {phrase && <div data-progres style={{ fontSize: 15.5, fontWeight: 800, marginTop: 4 }}>{phrase}</div>}
         </div>
         <div style={{ background: '#fff', borderRadius: 16, padding: '12px 14px' }}>
           {fin.classement?.length ? <ClassementDirect lignes={fin.classement} /> : <span style={{ color: '#475569' }}>Pas de classement pour cette séance.</span>}

@@ -55,9 +55,20 @@ assert.equal(lireCode(lire, 'c'), null);
 memoriserCode(ecrire, 'c', [st(q1, 40), { enonce: 'x', pct: null, nb: 0 }], 1765900000000);
 const lu = lireCode(lire, 'c');
 assert.equal(lu.stats.length, 1);
-assert.deepEqual(lu.stats[0], { enonce: e(q1), pct: 40, nb: 20 });
+assert.deepEqual(lu.stats[0], { enonce: e(q1), pct: 40, nb: 20, justes: 8 });
 assert.ok(!JSON.stringify([...m.values()]).match(/user|élève|invite/i), 'aucun élève dans la mémoire');
 m.set('paillasse-direct-derniere:code:c', '{abîmé'); assert.equal(lireCode(lire, 'c'), null);
 assert.equal(lireCode(() => { throw new Error('privé'); }, 'c'), null);
 assert.match(jjmm(new Date(2026, 11, 3)), /^03\/12$/);
-console.log('directDerniere : OK');
+// progrès de la classe
+import('./directDerniere.js').then(({ pctClasse, phraseClasse }) => {
+  assert.equal(pctClasse([]), null);
+  assert.equal(pctClasse([{ pct: 100, nb: 10, justes: 10 }, { pct: 50, nb: 10, justes: 5 }]), 75);
+  assert.equal(pctClasse([{ pct: 0, nb: 0, justes: 0 }]), null);
+  assert.equal(phraseClasse(72, 58), 'La classe : 72 % de bonnes réponses (dernière séance sur ce chapitre : 58 %)');
+  assert.equal(phraseClasse(58, 58), 'La classe : 58 % de bonnes réponses (dernière séance sur ce chapitre : 58 %)', 'égal : on le dit');
+  assert.equal(phraseClasse(50, 58), 'La classe : 50 % de bonnes réponses', 'moins bien : jamais comparé');
+  assert.equal(phraseClasse(72, null), 'La classe : 72 % de bonnes réponses', 'pas de séance précédente');
+  assert.equal(phraseClasse(null, 5), null);
+  console.log('directDerniere : OK');
+});

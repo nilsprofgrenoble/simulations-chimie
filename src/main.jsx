@@ -13,11 +13,13 @@ import App from './App.jsx'
 import { GardeRacine } from './GardeRacine.jsx'
 import { demarrerSynchro } from './etatsParcours.js'
 import { nettoyerMemoDirect } from './simulations/memoDirect.js'
+import { nettoyerProgres } from './simulations/progresDirect.js'
 
 // Progression des parcours : un élève connecté la retrouve sur n'importe quel appareil (voir etatsParcours.js)
 demarrerSynchro()
 // Questions d'une séance avec code gardées sur ce téléphone jusqu'au soir : une entrée périmée est effacée dès l'ouverture du site (voir memoDirect.js)
 nettoyerMemoDirect()
+nettoyerProgres()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
