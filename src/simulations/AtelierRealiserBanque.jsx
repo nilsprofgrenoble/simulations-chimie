@@ -3860,7 +3860,7 @@ function genRflRefraction() {
 }
 function genRflTotale() {
   const [n1, n2, m1, m2] = tire(RFL_MIL_DEPUIS), R = Math.PI / 180, lim = Math.asin(n2 / n1) / R;
-  const sens = tire([-1, 1]), i = Math.round(Math.max(15, Math.min(80, lim + sens * tire([5, 8, 12, 15])))), tot = i > lim, nmax = n1 * Math.sin(i * R);
+  const sens = tire([-1, 1]), iMin = Math.ceil(Math.asin(Math.min(1, 1.05 / n1)) / R), i0 = Math.round(Math.max(15, Math.min(80, lim + sens * tire([5, 8, 12, 15])))), i = i0 >= iMin ? i0 : iMin <= lim - 3.6 ? iMin : Math.ceil(lim + 4), tot = i > lim, nmax = n1 * Math.sin(i * R);
   const g1 = x => FM.nbf(x, 1), g2 = x => FM.nbf(x, 2);
   const intro = `Un rayon lumineux se propage dans ${m1} (indice n = ${g2(n1)}) et arrive sur la surface plane qui le sépare de ${m2} (indice n′ = ${g2(n2)}). L’angle d’incidence est i = ${i}${NB}°.`;
   const q1 = { id: 't0', type: 'num', q: <>Quel est l’<b>angle limite</b> d’incidence i<sub>lim</sub>, en degrés ?</>, unite: '°', vrai: lim, tolRel: 0.03, csMin: 2,
@@ -10586,7 +10586,7 @@ const SCHEMAS_REA = {
   'phm-flux': { type: 'phmMur', type2: 'une' }, 'phm-eclairement': { type: 'phmMur', type2: 'une' },
   'ecl-eta': { type: 'eclLampes', type2: 'doc' }, 'ecl-comparer': { type: 'eclLampes', type2: 'doc' },
   'oem-photon': { type: 'oemSchema', type2: 'photon' }, 'oem-indice': { type: 'oemSchema', type2: 'milieu' },
-  'rfl-refraction': { type: 'rflSchema', type2: 'snell' }, 'rfl-totale': { type: 'rflSchema', type2: 'limite' },
+  'rfl-refraction': { type: 'rflSchema', type2: 'snell' }, 'rfl-totale': { type: 'rflSchema', type2: 'totale' },
   'ind-refraction': { type: 'indSchema', type2: 'montage' },
   'rfc-dosage': { type: 'rfcSchema', type2: 'droite' }, 'rfc-conforme': { type: 'rfcSchema', type2: 'droite' },
   'att-libre': { type: 'attSchema', type2: 'libre' }, 'att-guide': { type: 'attSchema', type2: 'guide' },

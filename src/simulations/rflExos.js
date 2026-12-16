@@ -29,7 +29,7 @@ export const RFL_ANA = [
     justification: { q: 'Pourquoi ?', options: [
       V('de l’air vers l’eau, sin r = frac(sin i|1,33) reste inférieur à 1 : le rayon réfracté existe', 'La lumière va vers un milieu plus réfringent.'),
       F('quand i approche 90°, toute la lumière est réfléchie par la surface de l’eau', 'Erreur : la réflexion totale n’existe que vers un milieu moins réfringent.'),
-      F('une eau calme se comporte comme un miroir pour l’incidence rasante, quel que soit l’indice', 'Erreur : une partie de la lumière est bien réfléchie, mais l’autre pénètre dans l’eau.'),
+      F('toute la lumière est réfléchie, puisque l’incidence est rasante', 'Erreur : une partie de la lumière est réfléchie, mais pour un passage vers un milieu plus réfringent, une autre partie pénètre toujours dans l’eau.'),
     ] } },
   { id: 'rfl-ana-piege', schema: { type: 'rflSchema', type2: 'deux' }, domaine: DOM, titre: 'Qui piège le mieux la lumière ?',
     enonce: 'Trois blocs transparents, en eau (n = 1,33), en verre (n = 1,52) et en diamant (n = 2,42), sont chacun entourés d’air. De la lumière, à l’intérieur de chaque bloc, arrive sur la surface qui le sépare de l’air. On augmente l’angle d’incidence.', q: 'Pour quel bloc la lumière est-elle totalement réfléchie pour les plus petits angles d’incidence ?', options: [
@@ -39,7 +39,7 @@ export const RFL_ANA = [
       F('pour les trois à la même incidence', 'Erreur : croire que l’angle limite ne dépend pas du bloc.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('sin(i lim) = frac(1,00|n) : plus n est grand, plus l’angle limite est petit', 'Pour l’eau 49°, le verre 41°, le diamant 25°.'),
+      V('sin(i lim) = frac(1,00|n) : plus n est grand, plus l’angle limite est petit', 'Pour l’eau 49°, le verre 41°, le diamant 24°.'),
       F('plus un milieu est dense, plus il laisse passer la lumière sans la réfléchir', 'Erreur : confondre densité et indice ; la question porte sur la réflexion à l’interface.'),
       F('l’angle limite est le même, 90°, pour tous les milieux transparents', 'Erreur : 90° est l’angle d’incidence maximal, pas l’angle limite.'),
     ] } },
@@ -48,7 +48,7 @@ export const RFL_ANA = [
 export const RFL_VAL = [
   P({ id: 'rfl-val-arcsin', schema: { type: 'rflSchema', type2: 'limite' }, domaine: DOM, niveau: 2, titre: 'Une calculatrice qui affiche une erreur', plausible: false,
     enonce: 'Un élève cherche l’angle limite pour un rayon qui passe de l’air (n = 1,00) dans l’eau (n′ = 1,33). Il calcule arcsin(frac(n′|n)) = arcsin(1,33) : la calculatrice affiche « erreur ». Il conclut : « il y a réflexion totale dans l’eau pour les grands angles d’incidence ».',
-    reperes: [['Eau vue de l’air', 'on voit toujours le fond d’une piscine, même sous incidence rasante']],
+    reperes: [['Eau vue de l’air', 'de l’air vers l’eau, un rayon réfracté existe pour toute incidence (r ≤ 49°)']],
     estimation: { q: 'Quel angle limite attend-on pour de la lumière qui passe de l’air dans l’eau ?', aide: 'Y a-t-il des angles d’incidence pour lesquels aucun rayon ne pénètre dans l’eau ?', conclusion: 'Pour de l’air vers l’eau, aucun angle limite n’existe : la conclusion « réflexion totale dans l’eau » n’est pas plausible.', options: [
       V('aucun : de l’air vers l’eau, un rayon réfracté existe toujours', 'Le rayon va vers un milieu plus réfringent : la réflexion totale ne peut pas se produire.'),
       F('environ 49°, comme pour la lumière qui sort de l’eau vers l’air', 'Erreur : reprendre la valeur de l’eau vers l’air, qui correspond au sens inverse.'),
@@ -110,7 +110,7 @@ export const RFL_SAPP = [
   },
   {
     id: 'rfl-sapp-limite', masquees: [0, 1], schema: () => ({ type: 'rflSchema', type2: 'totale' }), domaine: DOM, titre: 'Angle limite et indice du second milieu', noms: ['Angle limite d’incidence', 'Indice maximal du milieu 2'],
-    gen: () => { const [n1, n2, m1, m2] = tire(PAIRES_DEPUIS); return { n1, n2, m1, m2, i: tire([30, 40, 50, 60]), L: tire([4.0, 6.0, 8.0]), e: tire([1, 2, 3]) }; },
+    gen: () => { const [n1, n2, m1, m2] = tire(PAIRES_DEPUIS); return { n1, n2, m1, m2, i: tire([30, 40, 50, 60].filter(x => n1 * Math.sin(x * Math.PI / 180) >= 1.05).concat([70, 80])), L: tire([4.0, 6.0, 8.0]), e: tire([1, 2, 3]) }; },
     build: epure((p, q) => {
       const tokens = {
         n1: tok(`n = ${nf(p.n1, 2)}`, 'Indice du milieu 1', p.n1, ''), n2: tok(`n′ = ${nf(p.n2, 2)}`, 'Indice du milieu 2', p.n2, ''), i: tok(`${p.i}°`, 'Angle d’incidence', p.i, '°'),
