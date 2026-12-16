@@ -124,7 +124,7 @@ function ApercuMail({ nom, classe }) {
       <div style={{ marginTop: 6, padding: '8px 10px', background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: 13, lineHeight: 1.5, color: KIT.txt }}>
         <div><b>Objet :</b> {qui} vous invite dans la classe « {classe} » sur la Paillasse virtuelle</div>
         <p style={{ margin: '6px 0' }}>Bonjour,</p>
-        <p style={{ margin: '6px 0' }}>{qui} utilise la Paillasse virtuelle avec la classe « {classe} » et vous invite à la suivre avec lui ou elle : vous verrez les mêmes élèves (un seul identifiant pour eux) et leurs résultats, et vous pourrez leur donner vos devoirs et lancer vos questions en direct.</p>
+        <p style={{ margin: '6px 0' }}>{qui} vous invite à rejoindre l’équipe de la classe « {classe} » sur la Paillasse virtuelle. Vous travaillerez sur les mêmes comptes élèves : vous verrez leurs résultats, vous pourrez leur donner vos devoirs et lancer vos propres questions en direct.</p>
         <ol style={{ margin: '6px 0', paddingLeft: 18 }}>
           <li>Créez votre compte enseignant avec CETTE adresse (gratuit, deux minutes) : <i>lien</i></li>
           <li>Cliquez sur le lien de confirmation que vous recevrez, choisissez votre mot de passe.</li>
