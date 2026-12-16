@@ -1,19 +1,21 @@
 import { Pic } from "../Pictos";
 import { useState, useEffect, useCallback } from "react";
 import { KIT, styleBouton, styleBoite } from "../commun";
-import { rest, fonctionComptes } from "../serveur";
+import { rest, fonctionComptes, useSession } from "../serveur";
 
 const champ = { padding: '7px 9px', fontSize: 14, borderRadius: 8, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box' };
 
 // Professeurs d'une classe : le propriétaire peut la partager avec un collègue (qui a déjà un compte professeur) ;
 // un co-professeur voit la classe, assigne des devoirs et réinitialise des mots de passe, mais ne peut ni la supprimer,
 // ni supprimer un élève, ni la renommer, ni la partager. Il peut la quitter. (supabase/09-partage-classe.sql)
-export function PartageClasse({ classe, proprio, occupe, proteger, onQuitte, setMsg }) {
-  const [profs, setProfs] = useState(null), [dispo, setDispo] = useState(true), [email, setEmail] = useState('');
+export function PartageClasse({ classe, proprio, occupe, proteger, onQuitte, setMsg, onChange, autoFocus = false }) {
+  const [profs, setProfs] = useState(null), [dispo, setDispo] = useState(true), [email, setEmail] = useState(''), [sansCompte, setSansCompte] = useState('');
+  const sess = useSession();
   const charger = useCallback(async () => {
     try { setProfs(await rest('rpc/profs_classe', { method: 'POST', corps: { c: classe.id } })); setDispo(true); }
     catch { setDispo(false); }                       // supabase/09-partage-classe.sql pas encore appliqué
-  }, [classe.id]);
+    if (onChange) onChange();
+  }, [classe.id, onChange]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setProfs(null); charger(); }, [charger]);
 
@@ -24,7 +26,13 @@ export function PartageClasse({ classe, proprio, occupe, proteger, onQuitte, set
 
   const partager = e => {
     e.preventDefault();
-    proteger(async () => { await fonctionComptes('partager', { classe_id: classe.id, email }); setEmail(''); await charger(); setMsg('Classe partagée : votre collègue la voit dans son suivi.'); });
+    const adresse = email.trim();
+    setSansCompte('');
+    proteger(async () => {
+      try { await fonctionComptes('partager', { classe_id: classe.id, email: adresse }); }
+      catch (err) { if (err.statut === 404) { setSansCompte(adresse); return; } throw err; }   // pas encore de compte : on propose de lui écrire soi-même
+      setEmail(''); await charger(); setMsg('Classe partagée : votre collègue la voit dans « Mes classes ».');
+    });
   };
   const retirer = p => {
     if (!window.confirm(`Retirer ${p.nom} de la classe « ${classe.nom} » ? Il ou elle ne la verra plus (les élèves et leurs données ne changent pas).`)) return;
@@ -47,16 +55,61 @@ export function PartageClasse({ classe, proprio, occupe, proteger, onQuitte, set
       </ul>}
       {proprio ? (
         <form onSubmit={partager} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="adresse du collègue (compte professeur)" style={{ ...champ, minWidth: 260 }} aria-label="Adresse email du collègue" />
-          <button type="submit" style={styleBouton(false, '#475569')} disabled={occupe || !email.trim()}>Partager la classe</button>
+          <input type="email" value={email} onChange={e => { setEmail(e.target.value); setSansCompte(''); }} placeholder="adresse du collègue (prenom.nom@ac-…)" style={{ ...champ, flex: '1 1 240px', minWidth: 0 }} aria-label="Adresse email du collègue" autoFocus={autoFocus} data-email-collegue />
+          <button type="submit" style={styleBouton(true, '#0b4f94')} disabled={occupe || !email.trim()} data-inviter-collegue>Inviter</button>
         </form>
-      ) : (
+      ) : null}
+      {proprio && sansCompte && <InviterParMail classe={classe} email={sansCompte} nom={sess?.profil?.nom || ''} />}
+      {!proprio && profs && <p data-demander-proprio style={{ margin: '0 0 8px' }}>Pour inviter un collègue, demandez-le à <b>{profs.find(p => p.proprietaire)?.nom || 'le propriétaire de la classe'}</b>, qui a créé la classe.</p>}
+      {!proprio && (
         <button onClick={quitter} style={styleBouton(false, '#475569')} disabled={occupe}>Quitter cette classe</button>
       )}
       <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
         {proprio ? <>Un co-professeur voit les élèves et leurs résultats, assigne des devoirs, règle le chapitre et la vie de classe, ajoute des comptes et réinitialise des mots de passe.
-          Il ne peut <b>ni supprimer la classe ni un compte élève, ni la renommer, ni la partager</b>. Votre collègue doit déjà avoir un compte professeur sur le site.</>
+          Il ne peut <b>ni supprimer la classe ni un compte élève, ni la renommer, ni la partager</b>. Votre collègue doit avoir un compte enseignant sur le site (gratuit, deux minutes avec son adresse académique).</>
           : <>Vous êtes co-professeur·e : vous ne pouvez pas supprimer la classe ni un compte élève, ni la renommer ou la partager.</>}
       </div>
     </div>);
+}
+
+// Collègue sans compte : le professeur lui écrit lui-même, depuis sa propre messagerie (rien n'est envoyé par le site).
+// Le message dit qui invite et dans quelle classe ; le lien mène à la création du compte enseignant.
+function InviterParMail({ classe, email, nom }) {
+  const lien = `${window.location.origin}${import.meta.env.BASE_URL}?sim=39`;
+  const sujet = `Notre classe ${classe.nom} sur la Paillasse virtuelle`;
+  const corps = `Bonjour,\n\nJ'utilise la Paillasse virtuelle avec la classe ${classe.nom} et je voudrais la partager avec toi : tu verrais les mêmes élèves (un seul identifiant pour eux), leurs résultats, et tu pourrais leur donner tes devoirs et lancer tes questions en direct.\n\n1. Crée ton compte enseignant (gratuit, deux minutes avec ton adresse académique) : ${lien}\n2. Dis-le-moi : je t'ajoute à la classe.\n\n${nom || ''}`;
+  return (
+    <div data-inviter-par-mail role="status" style={{ margin: '8px 0', padding: '10px 12px', background: '#fff8ea', border: '1px solid #f2d9a6', borderRadius: 10, lineHeight: 1.5 }}>
+      <b>{email}</b> n’a pas encore de compte enseignant sur le site. Écrivez-lui depuis votre messagerie : le message est prêt, avec le lien pour créer son compte. Dès qu’il l’a créé, invitez-le ici.
+      <div style={{ marginTop: 8 }}><a data-mail-collegue href={`mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`} style={{ ...styleBouton(true, '#0b4f94'), display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}><Pic n="mail"/>Écrire à mon collègue</a></div>
+    </div>);
+}
+
+// En-tête de « Mes classes » : initiales des professeurs de la classe et bouton « Inviter un collègue » (audit UX, rang 24).
+// Le panneau qui s'ouvre reprend PartageClasse (mêmes droits : seul le propriétaire invite pour l'instant).
+const initiales = nom => String(nom || '?').trim().split(/[\s-]+/).filter(Boolean).map(m => m[0]).join('').slice(0, 2).toUpperCase() || '?';
+export function EquipeClasse({ classe, proprio, occupe, proteger, setMsg, onQuitte }) {
+  const [profs, setProfs] = useState(null), [ouvert, setOuvert] = useState(false);
+  const lire = useCallback(() => { rest('rpc/profs_classe', { method: 'POST', corps: { c: classe.id } }).then(setProfs).catch(() => setProfs([])); }, [classe.id]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setProfs(null); setOuvert(false); lire(); }, [lire]);
+  const liste = profs || [];
+  const visibles = liste.slice(0, 4), reste = liste.length - visibles.length;
+  return (
+    <>
+      <div className="sp-equipe" data-equipe-classe>
+        {liste.length > 0 && <span className="sp-initiales" aria-label={`Professeurs de la classe : ${liste.map(p => p.nom).join(', ')}`} title={liste.map(p => `${p.nom}${p.proprietaire ? ' (propriétaire)' : ''}`).join('\n')}>
+          {visibles.map(p => <span key={p.prof_id} aria-hidden="true" className={p.moi ? 'moi' : ''}>{initiales(p.nom)}</span>)}
+          {reste > 0 && <span aria-hidden="true">+{reste}</span>}
+        </span>}
+        <button type="button" className="sp-inviter" aria-expanded={ouvert} onClick={() => setOuvert(v => !v)} data-inviter-ouvrir><Pic n="userplus"/>Inviter un collègue</button>
+      </div>
+      {ouvert && <div className="sp-equipe-panneau" data-equipe-panneau>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
+          <span style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5 }}>Toute l’équipe de la classe sur les mêmes comptes élèves : en STL les professeurs de chaque enseignement, en BTS cours et TP.</span>
+          <button type="button" onClick={() => setOuvert(false)} aria-label="Fermer" style={{ border: 0, background: 'none', fontSize: 22, lineHeight: 1, cursor: 'pointer', color: KIT.txt2 }}>×</button>
+        </div>
+        <PartageClasse key={classe.id} classe={classe} proprio={proprio} occupe={occupe} proteger={proteger} setMsg={setMsg} onQuitte={onQuitte} onChange={lire} autoFocus />
+      </div>}
+    </>);
 }
