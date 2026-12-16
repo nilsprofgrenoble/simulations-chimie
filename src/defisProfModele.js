@@ -44,13 +44,13 @@ export const DEFIS = [
   { cle: 'classe_active', palier: 4, titre: 'Avoir la moitié de la classe active sur 30 jours', aide: 'Un devoir régulier et des Questions en direct font l’essentiel.' },
   { cle: 'classement_public', palier: 4, titre: 'Ouvrir le classement public', aide: 'Onglet « Réglages » → « Établissement et classement public » : indiquez l’établissement de la classe.' },
   { cle: 'devoir_cible', palier: 5, titre: 'Donner un devoir à quelques élèves seulement', aide: 'Dans le formulaire de devoir : choisissez les élèves concernés.' },
-  { cle: 'direct_prepare', palier: 5, titre: 'Préparer une séance en direct à l’avance', aide: 'Onglet « Questions en direct » → « Ou composer la séance moi-même » → « Préparer sans lancer ».' },
+  { cle: 'direct_prepare', palier: 5, titre: 'Préparer une séance en direct à l’avance', aide: 'Onglet « Questions en direct » → « Composer ma séance » → « Préparer sans lancer ».' },
   { cle: 'tp_rendre', palier: 5, titre: 'Publier un TP à rendre', aide: 'Onglet « Donner du travail », menu « Nouveau devoir », puis « TP à rendre ».' },
   { cle: 'compte_rendu', palier: 5, titre: 'Ajouter un compte rendu à un TP', aide: 'Dans la fiche du TP : carte « Compte rendu à compléter ».' },
   { cle: 'devoir_donnees', palier: 5, titre: 'Donner un devoir avec le Tableur', aide: 'Fiche du TP : ajoutez un document Tableur.' },
   { cle: 'groupes', palier: 5, titre: 'Former des binômes', aide: 'Fiche du TP, onglet « Groupes ».' },
   { cle: 'retour', palier: 5, titre: 'Rédiger un retour sur une copie', aide: 'Fiche du TP, copie d’un élève rendue : commentaire et niveau.' },
-  { cle: 'collegue', palier: 5, titre: 'Partager ma classe avec un collègue', aide: 'Onglet « Réglages » → « Partager la classe avec un collègue ».' },
+  { cle: 'collegue', palier: 5, titre: 'Partager ma classe avec un collègue', aide: 'Bouton « Inviter un collègue », en haut de « Mes classes », à côté du nom de la classe.' },
   { cle: 'signalement', palier: 6, titre: 'Signaler un problème ou une idée', aide: 'Bouton « Un problème ? » en bas de page : un retour direct à l’auteur du site.' },
 ];
 

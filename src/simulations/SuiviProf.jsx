@@ -9,6 +9,7 @@ import { estSimulation, estDefi, etiquettesDefis, tempsParSimulation, MODES } fr
 import { tousLesExercices } from "./Entrainement";
 import { DevoirsProf } from "./DevoirsProf";
 import { QuestionsDirectProf } from "./QuestionsDirectProf";
+import { SeanceRecue } from "./SeanceRecue";
 import { CarteDefis, MonParcours, RubanPalier } from "./DefisProf";
 import { useDefisProf, noterEvenement } from "../defisProfServeur";
 import { AReprendreProf } from "./AReprendreProf";
@@ -639,6 +640,7 @@ export function SimulationSuiviProf({ naviguer }) {
       {!seanceCode && !invite && !classes.length && classesLues && !occupe && <p data-bienvenue style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Mettons en route votre première classe : donnez-lui un nom, c’est tout ce qu’il faut pour commencer.</p>}
 
 
+      {!invite && <SeanceRecue />}
       {!invite && (formClasse || (!seanceCode && !classes.length && classesLues && !occupe)) && (
         <form onSubmit={creerClasse} style={{ ...styleBoite, margin: '14px 0 0', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <label style={{ fontSize: 13, fontWeight: 700 }}>Nom de la classe<br />

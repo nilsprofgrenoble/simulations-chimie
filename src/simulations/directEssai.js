@@ -49,6 +49,12 @@ export const questionsEssai = (chapitre = CHAPITRE_ESSAI) => {
   return choisies.map(q => versQuestion(q));
 };
 
+// Essai ouvert depuis le lien d'un collègue (« Envoyer cette séance à un collègue ») : mêmes questions de la banque, dans l'ordre du lien
+export const questionsPartagees = (chapitre, ids) => {
+  const B = BANQUE_DIRECT[chapitre];
+  return (B ? ids.map(id => B.questions.find(q => q.id === id)).filter(Boolean) : []).map(q => versQuestion(q));
+};
+
 // L'élève 1, c'est l'enseignant : il répond lui-même sur le téléphone dessiné à côté du tableau. Les autres répondent seuls.
 export const ID_VOUS = 'essai-1';
 
