@@ -88,10 +88,10 @@ export function FicheInteractions() {
 const Lab = ({ X, f, n, p, y, anchor = 'middle' }) => <g><text x={X(f)} y={y} textAnchor={anchor} fontSize="17" fontWeight="700" fill={ENCRE}>{n}</text><text x={X(f)} y={y + 16} textAnchor={anchor} fontSize="15.5" fill={GRIS}>{p} %</text></g>;
 export function FichePolarite() {
   const X = f => 24 + f / 0.9 * 352;
-  const up0 = [[0.10, 'Soudan', 10], [0.60, 'carminique', 60], [0.89, 'eau', 89]], up1 = [[0.74, 'méthanol', 74]], down = [[0.35, 'octanol', 35], [0.67, 'éthanol', 67]];
+  const up0 = [[0.09, 'Soudan', 9], [0.59, 'carminique', 59], [0.89, 'eau', 89]], up1 = [[0.74, 'méthanol', 74]], down = [[0.35, 'octanol', 35], [0.65, 'éthanol', 65]];
   return (
     <div>
-      <svg viewBox="0 0 400 200" style={svgStyle} role="img" aria-label="Échelle de polarité de l’apolaire au polaire : rouge Soudan 10 pour cent, octanol 35, acide carminique 60, éthanol 67, méthanol 74, eau environ 89 pour cent de part polaire de la cohésion">
+      <svg viewBox="0 0 400 200" style={svgStyle} role="img" aria-label="Échelle de polarité de l’apolaire au polaire : rouge Soudan 9 pour cent, octanol 35, acide carminique 59, éthanol 65, méthanol 74, eau environ 89 pour cent de part polaire de la cohésion">
         <defs><linearGradient id="gpol" x1="0" x2="1"><stop offset="0" stopColor="#fcd34d"/><stop offset="1" stopColor="#3b82f6"/></linearGradient></defs>
         <rect x="14" y="98" width="372" height="18" rx="9" fill="url(#gpol)"/>
         <line x1={X(0.74)} y1="56" x2={X(0.74)} y2="98" stroke="#94a3b8" strokeWidth="1.5"/>
