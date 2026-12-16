@@ -31,7 +31,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const tolF = m => Math.max(0.05, 0.0083 * m);   // newtons : en dessous, la vitesse varie de moins de 0,05 m/s en 6 s
 const T_MAX = 6;
 const SOLS = [[0, 'Sans frottement (coussin d’air)'], [0.1, 'Sol glissant'], [0.2, 'Sol normal'], [0.3, 'Sol rugueux']];
-const nomSol = mu => (SOLS.find(s => s[0] === mu) || [0, `μ = ${mu}`])[1].toLowerCase();
+const nomSol = mu => (SOLS.find(s => s[0] === mu) || [0, `μ = ${String(Math.round(mu * 100) / 100).replace('.', ',')}`])[1].toLowerCase();
 const DEFAUT = { m: 25, F: 0, mu: 0.2, v0: 1 };
 const g = 9.8;
 const Vec = ({ c = 'F' }) => <span style={{ position: 'relative', display: 'inline-block', fontStyle: 'italic' }}>{c}<span aria-hidden="true" style={{ position: 'absolute', left: '0.1em', top: '-0.5em', fontSize: '0.8em', fontStyle: 'normal', lineHeight: 1 }}>→</span></span>;
@@ -134,7 +134,7 @@ function SchemaCas({ cas }) {
       </svg>);
   }
   if (cas === 'parachute') return (
-    <svg viewBox="0 0 420 260" width="100%" role="img" aria-label="Un parachutiste en descente verticale : trois positions régulièrement espacées, le vecteur vitesse garde la même longueur" style={cadre}>
+    <svg viewBox="0 0 420 290" width="100%" role="img" aria-label="Un parachutiste en descente verticale : trois positions régulièrement espacées, le vecteur vitesse garde la même longueur" style={cadre}>
       {[24, 112, 200].map((y, k) => <g key={y} opacity={k < 2 ? 0.55 : 1}>
         <path d={`M 130 ${y + 36} A 38 38 0 0 1 206 ${y + 36} Z`} fill="#fde68a" stroke={NOIR} strokeWidth="2"/>
         <line x1="130" y1={y + 36} x2="168" y2={y + 66} stroke={NOIR} strokeWidth="1.5"/><line x1="206" y1={y + 36} x2="168" y2={y + 66} stroke={NOIR} strokeWidth="1.5"/>
@@ -143,10 +143,10 @@ function SchemaCas({ cas }) {
       <text x="300" y="150" fontSize="14" fill="#475569">vitesse limite :</text><text x="300" y="168" fontSize="14" fill="#475569">mêmes écarts,</text><text x="300" y="186" fontSize="14" fill="#475569">mêmes flèches</text>
     </svg>);
   return (
-    <svg viewBox="0 0 420 250" width="100%" role="img" aria-label="Un astronaute en orbite autour de la Terre : trois positions, le poids est la seule force, orientée vers le centre de la Terre ; le vecteur vitesse change de direction" style={{ ...cadre, background: '#0b1630' }}>
+    <svg viewBox="0 0 420 275" width="100%" role="img" aria-label="Un astronaute en orbite autour de la Terre : trois positions, le poids est la seule force, orientée vers le centre de la Terre ; le vecteur vitesse change de direction" style={{ ...cadre, background: '#0b1630' }}>
       <circle cx="210" cy="360" r="170" fill="#2563eb" stroke="#93c5fd" strokeWidth="2"/>
       <text x="210" y="238" textAnchor="middle" fontSize="15" fontWeight="700" fill="#fff">Terre</text>
-      <path d="M 40 180 A 190 190 0 0 1 380 180" fill="none" stroke="#fde68a" strokeWidth="1.8" strokeDasharray="6 6"/>
+      <path d="M 20 360 A 190 190 0 0 1 400 360" fill="none" stroke="#fde68a" strokeWidth="1.8" strokeDasharray="6 6"/>
       {[-125, -90, -55].map(a => { const r = a * Math.PI / 180, X = 210 + 190 * Math.cos(r), Y = 360 + 190 * Math.sin(r), vx = -Math.sin(r) * 50, vy = Math.cos(r) * 50, px2 = -Math.cos(r) * 42, py2 = -Math.sin(r) * 42;
         return <g key={a}><circle cx={X} cy={Y} r="7" fill="#e2e8f0" stroke="#fff" strokeWidth="1.5"/>
           <Fl x1={X} y1={Y} x2={X + vx} y2={Y + vy} c="#7dd3fc" w={3.5}/><Fl x1={X} y1={Y} x2={X + px2} y2={Y + py2} c="#fca5a5" w={3.5}/>
@@ -214,8 +214,8 @@ const SchemaApplique = () => (
     <path d="M 50 54 A 40 40 0 0 1 130 54 Z" fill="#fde68a" stroke={NOIR} strokeWidth="2"/>
     <line x1="50" y1="54" x2="90" y2="104" stroke={NOIR} strokeWidth="1.5"/><line x1="130" y1="54" x2="90" y2="104" stroke={NOIR} strokeWidth="1.5"/>
     <circle cx="90" cy="104" r="4" fill={NOIR}/>
-    <Fl x1={90} y1={104} x2={90} y2={72} c="#0072b2" w={3.5}/><Fl x1={90} y1={104} x2={90} y2={150} c="#c2410c" w={3.5}/>
-    <TV x={100} y={92} c="#0072b2" s={16} halo>f</TV><TV x={100} y={142} c="#c2410c" s={16}>P</TV>
+    <Fl x1={90} y1={104} x2={90} y2={58} c="#a16207" w={3.5}/><Fl x1={90} y1={104} x2={90} y2={150} c="#c2410c" w={3.5}/>
+    <TV x={100} y={86} c="#a16207" s={16} halo>f</TV><TV x={100} y={142} c="#c2410c" s={16}>P</TV>
     <T x={90} y={176} a="middle" s={15} c={VERT} w={700}>vitesse constante</T><TL x={42} y={202} s={16} segs={['Σ', { v: 'F' }, ' = ', { v: '0' }]}/>
     <circle cx="272" cy="96" r="5" fill={NOIR}/><Fl x1={272} y1={96} x2={272} y2={146} c="#c2410c" w={3.5}/><Fl x1={272} y1={96} x2={332} y2={96} c={BLEU} w={3.5}/>
     <TV x={284} y={134} c="#c2410c" s={16}>P</TV><TV x={316} y={84} c={BLEU} s={16}>v</TV>
@@ -240,11 +240,11 @@ function evaluerDefi(d, P) {
     const faux = d.sel.filter(s => !b.vrai.includes(s)), manque = b.vrai.filter(s => !d.sel.includes(s));
     const nom = id => FORCES_CANDIDATES.find(c => c[0] === id)[1].split(' (')[0].toLowerCase();
     return { ok: o1 && o2, lignes: [
-      [o1, o1 ? 'Liste des forces correcte.' : faux.includes('lancer') ? 'Après le lancer, aucune « force du lancer » ne s’exerce : l’objet continue grâce à son inertie (la main n’est plus en contact).' : faux.length ? 'Une des forces cochées ne s’exerce pas sur l’objet.' : `Il manque : ${manque.map(nom).join(', ')}.`],
+      [o1, o1 ? 'Liste des forces correcte.' : faux.includes('lancer') ? 'Aucune « force du lancer » ne s’exerce une fois l’objet lâché : seule la main, au contact, exerce une force ; l’objet continue grâce à son inertie.' : faux.length ? 'Une des forces cochées ne s’exerce pas sur l’objet.' : `Il manque : ${manque.map(nom).join(', ')}.`],
       [o2, o2 ? 'Bonne réponse sur la compensation.' : b.compensent ? 'Ici les forces se compensent : la vitesse est constante (ou nulle).' : 'Ici les forces ne se compensent pas : la vitesse varie.']] };
   }
   if (d.type === 'regler') {
-    const ok = Math.abs(P.F - d.f) <= 1.0001;
+    const ok = Math.abs(P.F - d.f) <= 0.5;
     return { ok, lignes: [[ok, ok ? 'La poussée compense les frottements : la vitesse reste constante.' : P.F < d.f ? 'La poussée est trop faible : les frottements l’emportent, la caisse ralentit.' : 'La poussée est trop forte : la caisse accélère.']] };
   }
   const p = PREVOIR[d.k], o1 = d.reps.comp === p.compensent, o2 = d.reps.mvt === p.mvt;
@@ -342,7 +342,7 @@ export function SimulationPrincipeInertie() {
         <ExempleResolu>Un livre de <strong>2 kg</strong> est posé sur une table. Il ne s’enfonce pas et ne s’envole pas : verticalement, <strong>poids et réaction se compensent</strong> (même direction, sens opposés, même intensité). Donc R = P = m × g = 2 × 9,8 = <strong>19,6 N</strong>.
           {bouton('Voir la caisse de 20 kg', () => voir({ m: 20, mu: 0, F: 0, v0: 1 }, 3))}</ExempleResolu>
         À vous : la caisse de 20 kg (g = 9,8 N/kg).</>,
-      tache: { type: 'num', q: 'Quelle est l’intensité de la réaction du sol sur la caisse de 20 kg ?', unite: 'N', vrai: 196, tol: 0.05, affiche: x => String(x), pieges: [[20, 'C’est la masse en kg. La réaction vaut m × g.'], [19.6, 'Vérifiez l’ordre de grandeur : 20 × 9,8.'], [20 / 9.8, 'On multiplie : P = m × g (on ne divise pas la masse par g).']],
+      tache: { type: 'num', q: 'Quelle est l’intensité de la réaction du sol sur la caisse de 20 kg ?', unite: 'N', vrai: 196, tol: 0.05, affiche: x => String(x), pieges: [[20, 'C’est la masse en kg. La réaction vaut m × g.'], [19.6, '19,6 N est la valeur du livre de 2 kg de l’exemple ; ici la masse est de 20 kg : 20 × 9,8.'], [20 / 9.8, 'On multiplie : P = m × g (on ne divise pas la masse par g).']],
         calcul: () => [
           'Verticalement, la caisse ne monte ni ne descend : le poids P et la réaction R se compensent. Elles ont donc la même intensité : R = P.',
           'Le poids se calcule avec P = m × g, avec m = 20 kg et g = 9,8 N/kg.',
@@ -376,7 +376,7 @@ export function SimulationPrincipeInertie() {
       texte: <>Sur un sol avec frottements, il faut pousser pour que la caisse garde sa vitesse. Pourquoi ? Pour <strong>compenser</strong> les frottements : la poussée ne sert pas à « faire avancer », mais à annuler les frottements.
         <ExempleResolu>La caisse part à 1 m/s. Sans poussée, les frottements la freinent jusqu’à l’arrêt.</ExempleResolu>
         À vous : sur ce sol, les frottements valent toujours <strong>49 N</strong>. Réglez la poussée pour que la caisse garde une vitesse constante de 1 m/s.</>,
-      tache: { type: 'action', ok: enGuide && P.m === 25 && P.mu === 0.2 && P.v0 === 1 && Math.abs(P.F - 49) <= 1.0001, consigne: 'Réglez la poussée F (curseur ou boutons − et +) pour que la résultante soit nulle et que la vitesse reste constante.' } },
+      tache: { type: 'action', ok: enGuide && P.m === 25 && P.mu === 0.2 && P.v0 === 1 && Math.abs(P.F - 49) < 0.5, consigne: 'Réglez la poussée F (curseur ou boutons − et +) pour que la résultante soit nulle et que la vitesse reste constante.' } },
     { id: 'accelere', titre: 'Quand les forces ne se compensent pas', vis: V2, depart: () => voir({ m: 25, mu: 0.2, F: 49, v0: 1 }, 6),
       texte: <>Si la poussée est <strong>plus grande</strong> que les frottements, la résultante n’est plus nulle : elle est dirigée vers l’avant et la <strong>vitesse augmente</strong>.
         <ExempleResolu>Avec une poussée de 100 N et des frottements de 49 N, la résultante vaut 51 N vers la droite : la vitesse augmente. Plus la résultante est grande, plus la vitesse varie vite.
@@ -387,9 +387,9 @@ export function SimulationPrincipeInertie() {
       texte: <>On lance la caisse à 2 m/s, sans la pousser. Elle ralentit puis s’arrête. Contrairement à ce qu’on croit souvent, ce n’est pas parce que « la force du lancer s’épuise » : il n’y en a plus.
         <ExempleResolu>Un cycliste arrête de pédaler sur une route horizontale : il ralentit peu à peu. La vitesse varie, donc les forces ne se compensent pas : rien ne compense les frottements (de l’air et de la route).</ExempleResolu>
         À vous : regardez les flèches de la caisse lancée.</>,
-      tache: { type: 'qcm', q: 'Pourquoi la caisse ralentit-elle ?', options: ['Les frottements ne sont compensés par aucune force', 'Il n’y a plus aucune force qui s’exerce sur la caisse', 'La force du lancer s’est épuisée petit à petit', 'Le poids de la caisse diminue peu à peu'], bonne: 0, expl: 'Les frottements sont la seule force horizontale : la résultante n’est pas nulle, la vitesse diminue.', indice: "Principe d’inertie : la vitesse ne change que si les forces ne se compensent pas. Quelles forces horizontales s’exercent sur la caisse une fois lancée ?" } },
+      tache: { type: 'qcm', q: 'Pourquoi la caisse ralentit-elle ?', options: ['Il n’y a plus aucune force qui s’exerce sur la caisse', 'Les frottements ne sont compensés par aucune force', 'La force du lancer s’est épuisée petit à petit', 'Le poids de la caisse diminue peu à peu'], bonne: 1, expl: 'Les frottements sont la seule force horizontale : la résultante n’est pas nulle, la vitesse diminue.', indice: "Principe d’inertie : la vitesse ne change que si les forces ne se compensent pas. Quelles forces horizontales s’exercent sur la caisse une fois lancée ?" } },
     { id: 'principe', titre: 'Le principe d’inertie', vis: V2, depart: null,
-      texte: <>Vous venez de le vérifier plusieurs fois : c’est le <strong>principe d’inertie</strong>. Si les forces qui s’exercent sur un système <strong>se compensent</strong> (<Vec c="ΣF"/> = <Vec c="0"/>), alors il est <strong>immobile</strong> ou en <strong>mouvement rectiligne uniforme</strong>. Et dans l’autre sens : si la <strong>vitesse varie</strong> (valeur ou direction), les forces <strong>ne se compensent pas</strong>. Il n’est donc pas nécessaire d’avoir une force pour entretenir un mouvement.</>, tache: null },
+      texte: <>Vous venez de le vérifier plusieurs fois : c’est le <strong>principe d’inertie</strong>. Si les forces qui s’exercent sur un système <strong>se compensent</strong> (<Vec c="ΣF"/> = <Vec c="0"/>), alors il est <strong>immobile</strong> ou en <strong>mouvement rectiligne uniforme</strong>. Réciproquement, si un système est <strong>immobile</strong> ou en <strong>mouvement rectiligne uniforme</strong>, les forces qui s’exercent sur lui <strong>se compensent</strong> ; autrement dit, si la <strong>vitesse varie</strong> (valeur ou direction), les forces <strong>ne se compensent pas</strong>. Il n’est donc pas nécessaire d’avoir une force pour entretenir un mouvement.</>, tache: null },
     { id: 'voiture', titre: 'Une voiture sur l’autoroute', vis: V2, cas: 'voiture', depart: null,
       retenirTitre: 'À RETENIR : LE PRINCIPE D’INERTIE',
       retenir: <>
@@ -397,17 +397,17 @@ export function SimulationPrincipeInertie() {
         <Cle>Forces compensées ⇔ immobile ou vitesse constante en ligne droite.</Cle>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Si <Vec c="ΣF"/> = <Vec c="0"/>, le système est <strong>immobile</strong> ou en <strong>mouvement rectiligne uniforme</strong>.</li>
-          <li><strong>Dans les deux sens :</strong> si la vitesse varie, les forces ne se compensent pas. Aucune force n’est nécessaire pour <em>entretenir</em> un mouvement.</li> <li>Si <Vec c="ΣF"/> ≠ <Vec c="0"/>, la <strong>vitesse varie</strong> (valeur ou direction) : une caisse lancée s’arrête à cause des <strong>frottements</strong>, pas parce que « la force du lancer s’épuise ».</li>
+          <li><strong>Réciproque :</strong> immobile ou en mouvement rectiligne uniforme ⇒ les forces se compensent ; donc si la vitesse varie, elles ne se compensent pas. Aucune force n’est nécessaire pour <em>entretenir</em> un mouvement.</li> <li>Si <Vec c="ΣF"/> ≠ <Vec c="0"/>, la <strong>vitesse varie</strong> (valeur ou direction) : une caisse lancée s’arrête à cause des <strong>frottements</strong>, pas parce que « la force du lancer s’épuise ».</li>
         </ul>
       </>,
       texte: <>Appliquons le principe d’inertie. Une voiture roule à 90 km/h en ligne droite sur une route horizontale. Quatre forces s’exercent sur elle : le poids, la réaction de la route, la <strong>force motrice</strong> (la route pousse la voiture vers l’avant quand les roues tournent) et les frottements (air et route).
         <ExempleResolu>Un train roule à 160 km/h en ligne droite sur une voie horizontale. Vitesse constante et trajectoire droite : les forces se compensent. Verticalement, le poids compense la réaction de la voie. Horizontalement, la force motrice du train compense les frottements.</ExempleResolu></>,
-      tache: { type: 'qcm', q: 'La voiture roule à 90 km/h en ligne droite. Que peut-on dire de la force motrice et des frottements ?', options: ['Elles se compensent : même intensité, sens opposés', 'La force motrice est plus grande, sinon la voiture n’avancerait pas', 'Les frottements sont plus grands, sinon la voiture accélérerait', 'Il n’y a ni force motrice ni frottements : elle avance toute seule'], bonne: 0, expl: 'Vitesse constante en ligne droite : vec(ΣF) = vec(0), donc la force motrice compense exactement les frottements.', indice: "Le mouvement est rectiligne et uniforme. Que dit le principe d’inertie des forces dans ce cas ? Applique-le aux forces horizontales." } },
+      tache: { type: 'qcm', q: 'La voiture roule à 90 km/h en ligne droite. Que peut-on dire de la force motrice et des frottements ?', options: ['La force motrice est plus grande, sinon la voiture n’avancerait pas', 'Les frottements sont plus grands, sinon la voiture accélérerait', 'Elles se compensent : même intensité, sens opposés', 'Il n’y a ni force motrice ni frottements : elle avance toute seule'], bonne: 2, expl: 'Vitesse constante en ligne droite : vec(ΣF) = vec(0), donc la force motrice compense exactement les frottements.', indice: "Le mouvement est rectiligne et uniforme. Que dit le principe d’inertie des forces dans ce cas ? Applique-le aux forces horizontales." } },
     { id: 'virage', titre: 'Un virage à valeur de vitesse constante', vis: V2, cas: 'virage', depart: null,
       texte: <>Attention : la vitesse est un <strong>vecteur</strong> (valeur, direction, sens). Elle est constante seulement si sa valeur <em>et</em> sa direction ne changent pas.
         <ExempleResolu>Un cycliste roule à 20 km/h sur une piste circulaire. La valeur de sa vitesse ne change pas, mais la <strong>direction</strong> de sa vitesse change à chaque instant : le vecteur vitesse varie. Les forces qui s’exercent sur lui ne se compensent donc pas.</ExempleResolu>
         À vous : une voiture prend un virage à 50 km/h.</>,
-      tache: { type: 'qcm', q: 'Dans un virage à valeur de vitesse constante, les forces sur la voiture…', options: ['ne se compensent pas, car la direction de v change', 'se compensent, car la valeur de v est constante', 'sont nulles, car la voiture roule vite', 'ont une résultante dirigée vers l’arrière du véhicule'], bonne: 0, expl: 'La direction de la vitesse change : le vecteur vitesse varie, donc les forces ne se compensent pas.', indice: "Le principe d’inertie concerne un mouvement rectiligne uniforme. Dans un virage, la direction de la vitesse change-t-elle ? Le mouvement est-il rectiligne ?" } },
+      tache: { type: 'qcm', q: 'Dans un virage à valeur de vitesse constante, les forces sur la voiture…', options: ['se compensent, car la valeur de v est constante', 'sont nulles, car la voiture roule vite', 'ont une résultante dirigée vers l’arrière du véhicule', 'ne se compensent pas, car la direction de v change'], bonne: 3, expl: 'La direction de la vitesse change : le vecteur vitesse varie, donc les forces ne se compensent pas.', indice: "Le principe d’inertie concerne un mouvement rectiligne uniforme. Dans un virage, la direction de la vitesse change-t-elle ? Le mouvement est-il rectiligne ?" } },
     { id: 'parachute', titre: 'Un parachutiste', vis: V2, cas: 'parachute', depart: null,
       texte: <>Un parachutiste saute. Au début, il accélère : les frottements de l’air sont faibles. Plus il va vite, plus les frottements augmentent. Puis sa vitesse n’augmente plus : il a atteint sa <strong>vitesse limite</strong>.
         <ExempleResolu>Un ascenseur monte à vitesse constante, en ligne droite. Les forces se compensent : le poids (vers le bas) est compensé par la force du câble (vers le haut), de même intensité.</ExempleResolu></>,
@@ -415,7 +415,7 @@ export function SimulationPrincipeInertie() {
     { id: 'iss', titre: '★ Les astronautes de la Station spatiale', vis: V2, cas: 'iss', depart: null,
       texte: <>À 400 km d’altitude, l’attraction de la Terre est encore forte (environ 90 % de sa valeur au sol). Les astronautes flottent pourtant. Seule force : le poids (l’attraction de la Terre). Ils sont en <strong>chute libre</strong> autour de la Terre.
         <ExempleResolu>Une pierre est lâchée (frottements négligés) : une seule force s’exerce sur elle, son poids. Elle ne peut pas être compensée : la vitesse varie, la pierre tombe de plus en plus vite.</ExempleResolu></>,
-      tache: { type: 'qcm', q: 'Pour un astronaute en orbite, soumis seulement à l’attraction de la Terre, les forces…', options: ['ne se compensent pas (une seule force)', 'se compensent', 'sont nulles', 'ont une résultante nulle car la gravité a disparu'], bonne: 0, expl: 'Une seule force ne peut pas se compenser elle-même : la vitesse varie (la direction change), comme le prévoit le principe d’inertie.', indice: "Combien de forces s’exercent sur l’astronaute ? Que faut-il (au minimum) pour que des forces se compensent ?" } },
+      tache: { type: 'qcm', q: 'Pour un astronaute en orbite, soumis seulement à l’attraction de la Terre, les forces…', options: ['se compensent', 'ne se compensent pas (une seule force)', 'sont nulles', 'ont une résultante nulle car la gravité a disparu'], bonne: 1, expl: 'Une seule force ne peut pas se compenser elle-même : la vitesse varie (la direction change), comme le prévoit le principe d’inertie.', indice: "Combien de forces s’exercent sur l’astronaute ? Que faut-il (au minimum) pour que des forces se compensent ?" } },
     { id: 'fin', titre: 'Bravo ! Le bilan', vis: V2, depart: null,
       texte: <>Bravo : vous savez appliquer le principe d’inertie. Résumé : forces qui <strong>se compensent</strong> (<Vec c="ΣF"/> = <Vec c="0"/>) ⇒ vitesse constante (repos ou mouvement rectiligne uniforme) ; vitesse qui <strong>varie</strong> ⇒ forces qui ne se compensent pas ; pas besoin de force pour <em>entretenir</em> un mouvement, mais les frottements, eux, le freinent.</>, tache: null },
   ];
@@ -436,7 +436,7 @@ export function SimulationPrincipeInertie() {
   // ════════════════ PANNEAUX ════════════════
   const verdict = compense(res, P.m)
     ? <div style={{ color: VERT, fontWeight: 700 }}><Pic n="ok"/>Les forces se compensent (<Vec c="ΣF"/> = <Vec c="0"/>) : {Math.abs(vT) < 1e-6 ? 'la caisse est immobile.' : `la vitesse est constante (${fr(vT, 2)} m/s) : mouvement rectiligne uniforme.`}</div>
-    : <div style={{ color: ORANGE, fontWeight: 700 }}><Pic n="warn"/>Les forces ne se compensent pas (résultante de {fr(Math.abs(res.x), 0)} N) : la vitesse {res.x * (Math.abs(vT) < 1e-6 ? 1 : vT) > 0 ? 'augmente' : 'diminue'}.</div>;
+    : <div style={{ color: ORANGE, fontWeight: 700 }}><Pic n="warn"/>Les forces ne se compensent pas (résultante de {fr(Math.abs(res.x), 0)} N) : la vitesse {(Math.abs(vT) < 1e-6 || res.x * vT > 0) ? 'augmente' : 'diminue'}.</div>;
   const aide = { fontSize: 12.5, color: KIT.txt2, fontWeight: 400, display: 'block', lineHeight: 1.4 };
   const change = d => setP(p => ({ ...p, F: clamp(Math.round((p.F + d) * 10) / 10, -150, 150) }));
   const controlePousse = pas => (
@@ -485,10 +485,10 @@ export function SimulationPrincipeInertie() {
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.55 }}>
       <li><strong>Système = la caisse</strong>, modélisée par un <strong>point matériel G</strong> (ses dimensions n’interviennent pas) : toutes les forces sont donc dessinées depuis G. L’option « points de contact réels » (exploration) montre où elles s’exercent vraiment : la réaction et les frottements au contact du sol, la poussée sur la face poussée.</li>
-      <li><strong>Référentiel terrestre</strong>, supposé galiléen : le principe d’inertie s’y applique.</li>
+      <li><strong>Référentiel galiléen</strong> : le principe d’inertie s’applique dans un référentiel supposé galiléen, ici la Terre pour les caisses et les véhicules, et le référentiel centré sur la Terre pour la Station spatiale (les astronautes y sont en chute libre autour de la Terre ; dans le référentiel de la station, qui tourne avec eux, ils « flottent »).</li>
       <li><strong>Frottements solides</strong> de valeur constante f = μ·m·g (μ : nombre sans unité qui dépend du sol), opposés au mouvement. On néglige les frottements de l’air (sauf dans les exemples du parcours). Le coefficient μ est supposé le même au repos et en mouvement. Le programme de seconde ne demande pas de manipuler μ : on donne directement la valeur de f.</li>
       <li><strong>Calcul du mouvement</strong> : pour animer la caisse, la simulation utilise un calcul numérique de la vitesse, hors programme de seconde. Vous n’avez qu’à observer la vitesse : le programme n’exige que le principe d’inertie.</li>
-      <li><strong>Seuil de compensation</strong> : on considère que les forces se compensent si la résultante est inférieure à un petit seuil (de 0,05 N à 0,5 N selon la masse du solide) : en dessous, la vitesse varie de moins de 0,05 m/s en 6 s, ce qui est invisible à l’écran. Dans le défi « Régler la poussée », la poussée est acceptée à 1 N près (le curseur avance par pas de 1 N).</li>
+      <li><strong>Seuil de compensation</strong> : on considère que les forces se compensent si la résultante est inférieure à un petit seuil (de 0,05 N à 0,5 N selon la masse du solide) : en dessous, la vitesse varie de moins de 0,05 m/s en 6 s, ce qui est invisible à l’écran. Dans le défi « Régler la poussée », la poussée doit être égale à l’intensité des frottements : le curseur avance par pas de 1 N, donc cette valeur exacte est atteignable.</li>
       <li><strong>g = 9,8 N/kg</strong>. Le poids et la réaction du sol sont toujours égaux (le sol ne s’enfonce pas).</li>
     </ul>);
   const panneauHypo = <div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>;
