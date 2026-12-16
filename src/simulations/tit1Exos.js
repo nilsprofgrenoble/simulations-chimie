@@ -62,7 +62,7 @@ export const TIT1_VAL = [
     estimation: { q: 'Quel ordre de grandeur attend-on pour V_E ?', aide: 'V_E = C_A × V_A divisé par C_B.', conclusion: 'On attend environ 10 mL : 1,0 mL est dix fois trop petit.', options: [
       V('environ 10 mL', 'frac(0,05 × 20,0|0,100) = 10 mL.'),
       F('environ 1 mL', 'Ce serait le cas avec une soude dix fois plus concentrée.'),
-      F('environ 40 mL', 'Il faudrait une soude deux fois moins concentrée que l’acide.'),
+      F('environ 40 mL', 'Il faudrait une soude à 0,025 mol/L, quatre fois moins concentrée que l’acide.'),
     ] },
     ver: 'V_E ≈ frac(0,05 × 20,0|0,100) ≈ 10 mL. La valeur 1,0 mL n’est pas plausible : virage repéré bien trop tôt, ou lecture fausse de la burette.',
     q2: 'Quelle erreur peut expliquer cette valeur ?',
@@ -113,19 +113,19 @@ export const TIT1_SAPP = [
   // titrage d'une solution d'ammoniac de nettoyage par l'acide chlorhydrique
   {
     id: 'tit1-sapp-ammoniac', domaine: DOM, titre: 'L’ammoniac d’un produit de nettoyage', noms: ['Concentration de la solution d’ammoniac', 'Quantité d’ammoniac titrée'],
-    gen: () => { const Ca = tire([0.100, 0.0500]), Vb = tire([10.0, 20.0]), C = tire([0.0400, 0.0600, 0.0800]), VE = C * Vb / Ca; return { Ca, Vb, C, VE }; },
+    gen: () => { let Ca, Vb, C, VE; do { Ca = tire([0.100, 0.0500]); Vb = tire([10.0, 20.0]); C = tire([0.0400, 0.0600, 0.0800]); VE = C * Vb / Ca; } while (VE > 24); return { Ca, Vb, C, VE }; },
     build: epure((p, k) => {
       const tokens = {
         Ca: tok(`${f2(p.Ca, p.Ca < 0.1 ? 4 : 3)} mol/L`, 'Concentration de l’acide chlorhydrique (titrant)', p.Ca, 'mol/L'), Vb: tok(`${f2(p.Vb, 1)} mL`, 'Volume de la prise d’essai', p.Vb, 'mL'),
-        VE: tok(`${f2(p.VE, 1)} mL`, 'Volume à l’équivalence', p.VE, 'mL'), pH: tok('pH = 5,3', 'pH à l’équivalence', 5.3, ''), eau: tok('40 mL', 'Volume d’eau distillée ajouté', 40, 'mL'),
+        VE: tok(`${f2(p.VE, 1)} mL`, 'Volume à l’équivalence', p.VE, 'mL'), pH: tok('pH = 5,5', 'pH à l’équivalence', 5.5, ''), eau: tok('40 mL', 'Volume d’eau distillée ajouté', 40, 'mL'),
       };
       const raisons = { pH: 'Le pH à l’équivalence sert à choisir un indicateur, pas à calculer la concentration.', eau: 'L’eau ajoutée ne change pas la quantité d’ammoniac.' };
       const debut = ['On titre une prise d’essai de ', T('Vb'), ' d’une solution d’ammoniac NH₃ (diluée à partir d’un produit de nettoyage) par une solution d’acide chlorhydrique de concentration ', T('Ca'), '. On ajoute ', T('eau'), ' d’eau distillée pour immerger la sonde. Réaction support (totale) : NH₃ + H₃O⁺ → NH₄⁺ + H₂O. On trouve ', T('VE'), ' ; le pH-mètre indique ', T('pH'), ' à l’équivalence. '];
       return k === 0
-        ? { tokens, derivees: ['C = frac(C_a × V_E|V)'], texte: [...debut, 'Quelle est la concentration de la solution d’ammoniac titrée ?'], utiles: ['Ca', 'VE', 'Vb'], raisons,
-          cherche: { bonne: 'La concentration en ammoniac (mol/L)', faux: ['Le pH à l’équivalence', 'La concentration de l’acide chlorhydrique', 'Le volume d’eau ajouté'] }, manque: null, solution: { txt: 'C = frac(C_a × V_E|V)', val: p.C, u: 'mol/L' } }
-        : { tokens, derivees: ['n = C_a × V_E'], texte: [...debut, 'Quelle quantité d’ammoniac contenait la prise d’essai ?'], utiles: ['Ca', 'VE'], raisons: { ...raisons, Vb: 'À l’équivalence, n(NH₃) = n(H₃O⁺) versée : le volume de la prise d’essai n’est pas nécessaire.' },
-          cherche: { bonne: 'La quantité d’ammoniac (mmol)', faux: ['La concentration de l’ammoniac', 'La quantité d’ions NH₄⁺ à la fin', 'Le volume à l’équivalence'] }, manque: null, solution: { txt: 'n = C_a × V_E', val: p.Ca * p.VE, u: 'mmol' } };
+        ? { tokens, derivees: ['C_A = frac(C_B × V_E|V_A)'], texte: [...debut, 'Quelle est la concentration de la solution d’ammoniac titrée ?'], utiles: ['Ca', 'VE', 'Vb'], raisons,
+          cherche: { bonne: 'La concentration en ammoniac (mol/L)', faux: ['Le pH à l’équivalence', 'La concentration de l’acide chlorhydrique', 'Le volume d’eau ajouté'] }, manque: null, solution: { txt: 'C = frac(C_B × V_E|V)', val: p.C, u: 'mol/L' } }
+        : { tokens, derivees: ['n = C_B × V_E'], texte: [...debut, 'Quelle quantité d’ammoniac contenait la prise d’essai ?'], utiles: ['Ca', 'VE'], raisons: { ...raisons, Vb: 'À l’équivalence, n(NH₃) = n(H₃O⁺) versée : le volume de la prise d’essai n’est pas nécessaire.' },
+          cherche: { bonne: 'La quantité d’ammoniac (mmol)', faux: ['La concentration de l’ammoniac', 'La quantité d’ions NH₄⁺ à la fin', 'Le volume à l’équivalence'] }, manque: null, solution: { txt: 'n = C_B × V_E', val: p.Ca * p.VE, u: 'mmol' } };
     }),
   },
   // comparer deux méthodes : incertitude de type A d'une série de volumes équivalents
