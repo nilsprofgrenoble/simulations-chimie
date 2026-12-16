@@ -85,7 +85,7 @@ export default {
   // ───────────────────────── S7 · Formulation : propriétés rhéologiques ─────────────────────────
   'bts-rheologie': [
     { id: 'grandeurs', nom: 'Gradient, contrainte et viscosité', capacite: 'Gradient de vitesse, contrainte de cisaillement, viscosité dynamique : mettre en œuvre une méthode de contrôle de la rhéologie (viscosimétrie).',
-      refs: [...S('rhc-sapp-viscosimetre'), ...A('rhc-ana-newton'), ...VV('rhc-val-conversion'), ...R('rhc-calcul')] },
+      refs: [...A('rhc-ana-newton'), ...VV('rhc-val-conversion'), ...R('rhc-calcul')] },
     { id: 'comportements', nom: 'Reconnaître le comportement d’un fluide', capacite: 'Identifier à partir de rhéogrammes (courbe de viscosité, courbe d’écoulement) les comportements : newtonien, plastique idéal, plastique non idéal, pseudoplastique, rhéoépaississant.',
       refs: [...A('rhc-ana-pseudo', 'rhc-ana-seuil', 'rhc-ana-droite-seuil', 'rhc-ana-palier'), ...VV('rhc-val-newtonienne', 'rhc-val-seuil-extrapole')] },
     { id: 'thixotropie', nom: 'La thixotropie : montée et descente', capacite: 'Identifier à partir de rhéogrammes le comportement thixotrope (boucle aller-retour : la viscosité au retour est plus faible).',

@@ -162,31 +162,6 @@ const epure = (f) => (p, q) => { const b = f(p, q); const dans = ([k]) => b.text
 
 export const RHC_SAPP = [
   {
-    id: 'rhc-sapp-viscosimetre', domaine: DOM, titre: 'Un viscosimètre rotatif : quelle donnée utiliser ?', noms: ['Viscosité dynamique de l’échantillon', 'Gradient de vitesse imposé par le moteur'],
-    gen: () => { const N = tire([10, 50, 100, 200, 500, 1000]); const tau = tire([12, 25, 48, 90, 150, 240]); return { N, g: Math.round(0.3 * N * 10) / 10, tau, C: tire([0.2, 0.4, 0.8, 1.5, 2.4]), T: tire([21.8, 22.5, 23.1]) }; },
-    build: epure((p, q) => {
-      const tokens = {
-        N: tok(`${p.N}${NB}tr/min`, 'Vitesse de rotation du mobile', p.N, 'tr/min'),
-        g: tok(`${String(p.g).replace('.', ',')}${NB}s⁻¹`, 'Gradient de vitesse imposé', p.g, 's⁻¹'),
-        tau: tok(`${p.tau}${NB}Pa`, 'Contrainte de cisaillement mesurée', p.tau, 'Pa'),
-        C: tok(`${String(p.C).replace('.', ',')}${NB}mN·m`, 'Couple mesuré par le capteur', p.C, 'mN·m'),
-        T: tok(`${String(p.T).replace('.', ',')}${NB}°C`, 'Température de l’échantillon', p.T, '°C'),
-        k: tok('0,30', 'Coefficient du mobile : γ̇ = 0,30 × N', 0.3, 's⁻¹ par tr/min'),
-      };
-      const debut = ['Un viscosimètre rotatif fait tourner un mobile à la vitesse ', T('N'), '. Pour ce mobile, γ̇ = ', T('k'), ' × N, avec N en tr/min. Le capteur indique un couple ', T('C'), ', ce qui correspond à une contrainte ', T('tau'), ' ; l’échantillon est à ', T('T'), '. '];
-      if (q === 0) {
-        return { tokens, derivees: [], texte: [...debut, 'Le gradient de vitesse imposé est ', T('g'), '. Quelle est la viscosité dynamique de l’échantillon ?'], utiles: ['tau', 'g'],
-          raisons: { N: 'La vitesse de rotation fixe le gradient, mais le gradient est déjà donné : on n’a pas besoin de N pour calculer η.', C: 'Le couple a déjà été converti en contrainte τ : on utilise τ, pas le couple.', T: 'La température ne figure pas dans la relation η = frac(τ|γ̇).', k: 'Le coefficient sert à passer de N à γ̇ ; ici γ̇ est donné.' },
-          cherche: { bonne: 'La viscosité dynamique de l’échantillon', faux: ['La contrainte de cisaillement qui correspond au couple', 'La vitesse de rotation à imposer', 'La viscosité cinématique de l’échantillon'] },
-          manque: null, solution: { txt: 'La viscosité est la contrainte divisée par le gradient : η = frac(τ|γ̇)', val: (p.tau / p.g) * 1000, u: 'mPa·s' } };
-      }
-      return { tokens, derivees: [], texte: [...debut, 'Quel gradient de vitesse le moteur impose-t-il à l’échantillon ?'], utiles: ['N', 'k'],
-        raisons: { tau: 'La contrainte donne accès à la viscosité, pas au gradient imposé par le moteur.', C: 'Le couple mesuré dépend de l’échantillon ; le gradient est fixé par le moteur.', T: 'La température ne fixe pas le gradient imposé.' },
-        cherche: { bonne: 'Le gradient de vitesse imposé par le moteur', faux: ['La contrainte de cisaillement de l’échantillon', 'La viscosité dynamique de l’échantillon', 'Le couple exercé sur le mobile'] },
-        manque: null, solution: { txt: 'Pour ce mobile, γ̇ = 0,30 × N, avec N en tr/min', val: p.g, u: 's⁻¹' } };
-    }),
-  },
-  {
     id: 'rhc-sapp-perte', domaine: DOM, titre: 'Montée et descente de γ̇ : quelles viscosités comparer ?', noms: ['Perte relative de viscosité', 'Écart de viscosité entre montée et descente'],
     gen: () => {
       const a = tire([18290, 28049, 12548, 17608]); const pc = tire([14, 19, 26, 31]);
