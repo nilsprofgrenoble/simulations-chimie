@@ -106,7 +106,13 @@ export function ecartRelatif(gammas, taus, p) {
 const arrondi3 = (x) => Number(x.toPrecision(3));
 const alea = (rng, a, b) => a + rng() * (b - a);
 
+// Le tirage est refait tant que la courbe d'aller n'est pas strictement croissante (une courbe d'écoulement avec maximum n'est pas au programme).
 export function tirerFluideMystere(rng = Math.random) {
+  let f = tirerUnFluide(rng);
+  for (let k = 0; k < 200 && f.aller.some((v, i) => i > 0 && v <= f.aller[i - 1]); k++) f = tirerUnFluide(rng);
+  return f;
+}
+function tirerUnFluide(rng) {
   const type = TYPES[Math.floor(rng() * TYPES.length)].id;
   // Seuls les produits structurés (pseudoplastique, plastique non idéal) peuvent être thixotropes dans ce modèle.
   const structure = type === 'pseudoplastique' || type === 'plastique-non-ideal';
