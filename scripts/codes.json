@@ -4299,5 +4299,15 @@
  "77:plausible:dur-val-unite": "VAL1040",
  "77:plausible:dur-val-mg-ok": "VAL1041",
  "77:plausible:dur-val-depasse": "VAL1042",
- "36:dur-calcul": "REA437"
+ "36:dur-calcul": "REA437",
+ "34:tcp-sapp-capabilite.0": "SAPP1029",
+ "34:tcp-sapp-capabilite.1": "SAPP1030",
+ "37:prevoir:tcp-ana-meme-produit": "ANA1795",
+ "37:prevoir:tcp-ana-fab": "ANA1796",
+ "37:prevoir:tcp-ana-cible": "ANA1797",
+ "37:prevoir:tcp-ana-doute": "ANA1798",
+ "77:plausible:tcp-val-cible": "VAL1043",
+ "77:plausible:tcp-val-cm-ok": "VAL1044",
+ "77:plausible:tcp-val-soustraire": "VAL1045",
+ "36:tcp-calcul": "REA438"
 }

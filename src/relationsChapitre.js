@@ -165,6 +165,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "LIA = m - 3 · s",
     "LSS = m + 2 · s",
     "LIS = m - 2 · s",
+    // tolérance et capabilité (S5 « Relier la capabilité… à la tolérance et à l'incertitude cible »), sim 432 ; relation fournie dans chaque énoncé
+    "C_m = frac(IT|4 × U)",
+    "U_max = frac(IT|4)",
+    "IT = LTS − LTI",
+    "U = k × u",
   ],
   'bts-plans': [
     "x_C = frac(m_C|m_A + m_B + m_C)",
