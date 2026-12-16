@@ -49,8 +49,8 @@
   a:focus-visible, button:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
   @media print { header, .actions, button { display: none !important; } body { background: #fff; } .carte { box-shadow: none; break-inside: avoid; } pre { max-height: none; background: #fff; color: #000; border: 1px solid #999; } pre .mod { background: #ffec99; color: #000; } }
 </style>
-<script src="experiences/catalogue.js?v=20261216d"></script>
-<script src="experiences/montages.js?v=20261216d"></script>
+<script src="experiences/catalogue.js?v=20261216e"></script>
+<script src="experiences/montages.js?v=20261216e"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -89,10 +89,10 @@ if (!f || !f.prof) {
     </div>
     <h2>Matériel par poste</h2>
     <div class="carte">${liste(p.materiel || [])}</div>
-    ${p.references && p.references.length ? `<h2>Références pour commander</h2><div class="carte"><table class="refs">${p.references.map(r => `<tr><td><a href="${esc(r.lien)}" target="_blank" rel="noopener">${esc(r.nom)}</a>${r.note ? `<div class="doux">${esc(r.note)}</div>` : ''}</td><td class="ref">${esc(r.ref)}</td></tr>`).join('')}</table><p class="doux">Fournisseur : Gotronic (les autres éléments sont du matériel courant de laboratoire).</p></div>` : ''}
+    ${p.references && p.references.length ? `<h2>Références</h2><div class="carte"><table class="refs">${p.references.map(r => `<tr><td>${r.lien ? `<a href="${esc(r.lien)}" target="_blank" rel="noopener">${esc(r.nom)}</a>` : esc(r.nom)}${r.note ? `<div class="doux">${esc(r.note)}</div>` : ''}</td><td class="ref">${esc(r.ref)}</td></tr>`).join('')}</table><p class="doux">Le reste est du matériel courant de laboratoire.</p></div>` : ''}
     <h2>Montage</h2>
     <div class="carte">${p.cablage ? liste(p.cablage) : ''}</div>
-    ${p.photos && p.photos.length ? `<div class="photos" style="margin-top:14px">${p.photos.map(q => `<figure><img src="${esc(q.src)}" alt="${esc(q.legende)}" loading="lazy"><figcaption>${esc(q.legende)}</figcaption></figure>`).join('')}</div>` : (M[f.montage] ? `<div class="carte" style="margin-top:14px">${M[f.montage].svg()}</div>` : '')}
+    ${p.photos && p.photos.length ? `<div class="photos" style="margin-top:14px">${p.photos.map(q => `<figure><img src="${esc(q.src)}" alt="${esc(q.legende)}" loading="lazy"><figcaption>${esc(q.legende)}</figcaption></figure>`).join('')}</div>` : (M[f.montage] ? `<div class="carte schema" style="margin-top:14px">${M[f.montage].svg()}<p class="doux">Schéma de principe (pas encore de photos pour ce TP).</p></div>` : '')}
     <h2>Programmes</h2>
     <div class="carte" id="programmes"><p class="doux">Chargement…</p></div>
     ${p.aModifier ? `<p class="doux">Lignes à modifier par les élèves : ${esc(p.aModifier)}</p>` : ''}
@@ -100,6 +100,11 @@ if (!f || !f.prof) {
     <div class="carte">${liste([...(p.pieges || []), ...generique])}</div>
     ${p.deroule ? `<h2>Déroulé possible de la séance</h2><div class="carte"><table>${p.deroule.map(([d, a]) => `<tr><td>${esc(d)}</td><td>${esc(a)}</td></tr>`).join('')}</table>${p.noteDeroule ? `<p class="doux">${esc(p.noteDeroule)}</p>` : ''}</div>` : ''}
     ${p.corrige ? `<div class="avert">${esc(p.corrige)}</div>` : ''}`;
+  const sch = racine.querySelector('.schema');
+  if (sch && M[f.montage]) {
+    const ex = { regulation: { T: 33.4, chauffe: 1 }, chateau: { h: 19.4, pompe: 1, bas: 19, haut: 20 }, titrateur: { V: 9.5, E: 0.512, frac: 0.2, verse: false } }[f.montage];
+    if (ex) M[f.montage].maj(sch, ex);
+  }
   // clic sur une photo : agrandissement
   const gd = document.createElement('div'); gd.id = 'agrandie'; gd.innerHTML = '<img alt="">'; document.body.appendChild(gd);
   gd.addEventListener('click', () => { gd.style.display = 'none'; });

@@ -79,7 +79,37 @@ window.EXPERIENCES = {
     demo: 'chateau',
     codeDirect: 'niveau',
     etalonnage: { programme: 'Etalonnage_pression', x: { nom: 'Vpression', unite: 'V' }, y: { nom: 'h', unite: 'cm' } },
-    evenements: ['robinet plus ouvert', 'robinet moins ouvert', 'robinet fermé', 'eau ajoutée', 'tube du capteur débranché']
+    evenements: ['robinet plus ouvert', 'robinet moins ouvert', 'robinet fermé', 'eau ajoutée', 'tube du capteur débranché'],
+    prof: {
+      materiel: [
+        'Une carte Arduino et ses fils',
+        'Un module relais Grove et son Base Shield (les modèles récents, comme pour la régulation de température)',
+        'Un capteur de pression MPX5010DP, un tuyau transparent et des fils électriques le long du tuyau pour le rigidifier',
+        'Un jerrican alimentaire de 15 L avec robinet (à la place du réservoir plastique des anciennes photos)',
+        'Une pompe 12 V, posée dans une bassine',
+        'Une alimentation 12 V, des fils et des fiches bananes',
+        'Une éprouvette graduée pour étalonner le capteur (graduations tous les 5 cm)',
+        'Un chronomètre'
+      ],
+      references: [
+        { nom: 'Jerrican alimentaire 15 L avec robinet (Diall)', ref: 'Castorama', lien: 'https://www.castorama.fr/jerrican-alimentaire-15-l-diall-avec-robinet/3454975928437_CAFR.prd' },
+        { nom: 'Module relais Grove', ref: 'Seeed 103020005 · Gotronic 31371', lien: 'https://www.gotronic.fr/art-module-relais-grove-103020005-19046.htm' },
+        { nom: 'Grove Base Shield (v2)', ref: 'Seeed 103030000 · Gotronic 31243', lien: 'https://www.gotronic.fr/art-module-grove-base-shield-103030000-19068.htm' },
+        { nom: 'Capteur de pression différentielle', ref: 'MPX5010DP' }
+      ],
+      cablage: [
+        'Mesure : le capteur MPX5010DP est alimenté en 5 V ; sa tension de sortie est lue sur l’entrée A1. Son tuyau plonge au fond du réservoir.',
+        'Commande : le module relais est branché sur la sortie digitale D6 du Base Shield ; il alimente la pompe 12 V.',
+        'La pompe prélève l’eau de la bassine et remplit le jerrican.'
+      ],
+      aModifier: 'Programme 2 : les lignes Seuil_bas, Seuil_haut et l’équation de HauteurEau sont volontairement laissées vides, à remplir par les élèves : le programme ne compile pas tant qu’elles sont vides. Un seul seuil : mettre la même valeur aux deux seuils.',
+      pieges: [
+        'Sécurité du programme 2 : si la pompe tourne depuis 60 s sans que le niveau monte d’au moins 0,3 cm (tube du capteur débranché ou plié), la carte arrête tout jusqu’à l’appui sur RESET. Elle arrête aussi tout si la hauteur calculée sort de l’intervalle −2 à 30 cm.',
+        'Le tuyau du capteur doit rester rigide et sans pli : c’est le rôle des fils électriques fixés le long du tuyau.',
+        'L’étalonnage se fait avec le programme 1 : l’élève note la tension pour chaque profondeur de l’embout dans l’éprouvette, trace h = f(V) et modélise lui-même. La page ne prend aucun point à sa place.'
+      ],
+      corrige: 'Le corrigé n’est pas publié sur cette page, qui est accessible aux élèves : gardez-le dans votre document professeur.'
+    }
   },
   titrateur: {
     titre: 'Titrateur automatique',
@@ -95,6 +125,35 @@ window.EXPERIENCES = {
     fin: 'aucune',   // commandes envoyées sans fin de ligne (comme « Pas de fin de ligne » du moniteur série) : un \n en trop était lu par le programme (boucle, « Arrêter » sans effet)
     montage: 'titrateur',
     demo: 'titrateur',
-    evenements: ['bulle dans le tuyau', 'ajout d’eau', 'agitation modifiée']
+    evenements: ['bulle dans le tuyau', 'ajout d’eau', 'agitation modifiée'],
+    prof: {
+      materiel: [
+        'Une carte Arduino et une platine d’essai (breadboard)',
+        'Un module relais Grove et son Base Shield',
+        'Une mini pompe péristaltique à courant continu, alimentée en 6 V',
+        'Une alimentation continue 12 V – 6 V (utilisée sur 6 V) et une alimentation continue 1 – 5 V',
+        '5 fils Arduino mâle/mâle, 2 fils mâle/femelle, 1 fil électrique rouge, 3 fils avec adaptateur (fiche banane amovible) et 4 pinces crocodiles',
+        'Une électrode de platine et une électrode de référence, avec leurs fils à fiche banane, et un porte-électrode',
+        'Un agitateur magnétique et son barreau, un bécher forme haute de 150 mL',
+        'Un flacon de solution titrante (permanganate de potassium) et un bidon pour récupérer les déchets contenant du permanganate'
+      ],
+      references: [
+        { nom: 'Module relais Grove', ref: 'Seeed 103020005 · Gotronic 31371', lien: 'https://www.gotronic.fr/art-module-relais-grove-103020005-19046.htm' },
+        { nom: 'Grove Base Shield (v2)', ref: 'Seeed 103030000 · Gotronic 31243', lien: 'https://www.gotronic.fr/art-module-grove-base-shield-103030000-19068.htm' },
+        { nom: 'Mini pompe péristaltique, 6 V', ref: 'Velleman VMA447 · Gotronic', lien: 'https://www.gotronic.fr/art-mini-pompe-peristaltique-vma447-31217.htm' }
+      ],
+      cablage: [
+        'Commande : le module relais est branché sur la sortie digitale D7 du Base Shield ; il alimente la pompe péristaltique.',
+        'Mesure : l’électrode de platine est reliée à l’entrée analogique A0 (broche_electrode dans le programme).'
+      ],
+      aModifier: 'Les lignes marquées « À MODIFIER » : a (volume délivré par impulsion, à déterminer par l’étalonnage de la pompe), C1, V1, tension_equivalence et Veq_attendu.',
+      pieges: [
+        'L’étalonnage de la pompe se fait avec la commande 1 : 20 impulsions séparées de 10 s, la masse étant relevée après chaque impulsion (balance au 0,01 g).',
+        'Le titrage s’arrête de lui-même à 20 mL versés (volume_max, sécurité). La commande 0 arrête la pompe et interrompt le programme en cours.',
+        'Les commandes 3 et 6 sont des titrages automatiques : par seuil (Eeq) pour 3, par maximum de la dérivée dE/dV pour 6, qui n’a pas besoin de Eeq.',
+        'Les déchets contenant du permanganate vont dans le bidon prévu à cet effet, pas à l’évier.'
+      ],
+      corrige: 'Le corrigé n’est pas publié sur cette page, qui est accessible aux élèves : gardez-le dans votre document professeur.'
+    }
   }
 };
