@@ -28,6 +28,8 @@ import { GuideProf, GuideEleveProf, BoutonsGuideEleve } from "./GuideProf";
 import { Pic } from "../Pictos";
 import { premiereSeanceDemandee, oublierPremiereSeance } from "./directEtapes";
 import { ElevesProf } from "./ElevesProf";
+import { definirPseudos } from "../carnetEleves";
+import { pseudo as pseudoTexte, pseudoValide } from "../classe";
 import { COURS } from "../grapheurClasse";
 
 // La fiche d'un devoir de TP (documents, élèves, travaux, groupes) vient de l'ancienne page « Ma classe » : elle est chargée à la demande
@@ -415,9 +417,15 @@ export function SimulationSuiviProf({ naviguer }) {
     setClasseId(cur => choisir || (!cur && retourInit && c.some(x => x.id === retourInit.classe) ? retourInit.classe : c.some(x => x.id === cur) ? cur : c[0]?.id || ''));
   }, [retourInit]);
   const chargerClasse = useCallback(async id => {
-    if (!id) { setEleves([]); setLignes([]); setAVerifier([]); return; }
+    if (!id) { setEleves([]); setLignes([]); setAVerifier([]); definirPseudos({}); return; }
     const el = await rest(`eleves?select=user_id,identifiant&classe_id=eq.${id}&order=identifiant`);
     setEleves(el);
+    // Pseudos choisis par les élèves : affichés à côté de l'identifiant (et du prénom du carnet) ; lecture facultative, sans bruit si elle échoue
+    try {
+      const ps = await rest(`pseudos?select=user_id,adj,nom&classe_id=eq.${id}`);
+      const idDe = new Map(el.map(e => [e.user_id, e.identifiant]));
+      definirPseudos(Object.fromEntries(ps.filter(p => idDe.has(p.user_id) && pseudoValide(p.adj, p.nom)).map(p => [idDe.get(p.user_id), pseudoTexte(p.adj, p.nom).texte])));
+    } catch { definirPseudos({}); }
     setLignes(el.length ? await toutLire(`activites?select=user_id,cle,reussi,essais,corrections_vues,duree_s,maj&user_id=in.(${el.map(e => e.user_id).join(',')})`) : []);
     // Réussites « à vérifier » repérées par la base (supabase/61) : lecture facultative, sans bruit si le serveur ne sait pas répondre
     try { setAVerifier(el.length ? await toutLire(`activites?select=id,user_id,cle,maj,a_verifier&reussi=is.true&a_verifier=not.is.null&user_id=in.(${el.map(e => e.user_id).join(',')})`) : []); }
@@ -427,6 +435,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
   useEffect(() => { if (prof) proteger(() => chargerClasses().finally(() => setClassesLues(true))); }, [prof, proteger, chargerClasses]);
   useEffect(() => { if (prof) proteger(() => chargerClasse(classeId)); }, [prof, classeId, proteger, chargerClasse]);
+  useEffect(() => () => definirPseudos({}), []);   // les pseudos ne restent jamais en mémoire hors de « Mes classes »
   // met à jour la liste des exercices valides du classement public (supabase/14-classement-durci.sql) : sans bruit, une fois par visite
   useEffect(() => { if (prof) synchroniserClesValides([...exos.map(e => e.cle), ...defis.map(d => d.cle)]); }, [prof, exos, defis]);
 

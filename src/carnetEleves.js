@@ -31,12 +31,33 @@ const abonner = f => {
   window.addEventListener('storage', surStockage);
   return () => { abonnes.delete(f); window.removeEventListener('storage', surStockage); };
 };
-const vide = {};
-export const useCarnet = () => useSyncExternalStore(abonner, carnet, () => vide);
 
-// « Camille » pour le pseudo « bts-03 » si le carnet le connaît, sinon le pseudo seul
+// PSEUDOS CHOISIS PAR LES ÉLÈVES (vue du professeur seulement) : identifiant → « Savon Intrépide ».
+// Remplis par « Mes classes » (le serveur ne renvoie à un professeur que les pseudos de ses propres élèves),
+// gardés en mémoire seulement (jamais écrits dans le navigateur) et vidés dès qu'on quitte « Mes classes ».
+const PSEUDOS = Symbol('pseudos');
+let pseudos = new Map();
+export function definirPseudos(map) {
+  pseudos = new Map(Object.entries(map || {}).map(([i, t]) => [norme(i), String(t || '').trim()]).filter(([i, t]) => i && t));
+  abonnes.forEach(f => f());
+}
+
+// Le « snapshot » change d'identité quand le carnet OU les pseudos changent (sinon React ne réaffiche pas).
+let vueCache = null, carnetVu = null, vuePseudos = null;
+export const vueCarnet = () => {
+  const c = carnet();
+  if (!vueCache || carnetVu !== c || vuePseudos !== pseudos) { vueCache = Object.assign({}, c, { [PSEUDOS]: pseudos }); carnetVu = c; vuePseudos = pseudos; }
+  return vueCache;
+};
+const vide = { [PSEUDOS]: new Map() };
+export const useCarnet = () => useSyncExternalStore(abonner, vueCarnet, () => vide);
+
+// « Camille » pour l'identifiant « bts-03 » si le carnet le connaît, sinon l'identifiant seul
 export const prenomDe = (c, id) => c[norme(id)] || '';
-export const nomAffiche = (c, id) => { const p = prenomDe(c, id); return p ? `${p} (${id})` : id; };
+// Pseudo choisi par l'élève (« Savon Intrépide »), ou '' (élève qui n'en a pas choisi, ou vue élève)
+export const pseudoDe = (c, id) => (c && c[PSEUDOS] && c[PSEUDOS].get(norme(id))) || '';
+// « Camille (bts-03) · Savon Intrépide » : prénom du carnet, identifiant, puis pseudo choisi par l'élève
+export const nomAffiche = (c, id) => { const p = prenomDe(c, id), s = pseudoDe(c, id), base = p ? `${p} (${id})` : id; return s ? `${base} · ${s}` : base; };
 
 // Liste collée depuis un tableur ou un traitement de texte : un élève par ligne, le pseudo d'abord, puis le prénom.
 // Séparateurs acceptés : tabulation, point-virgule, virgule, ou simple espace.

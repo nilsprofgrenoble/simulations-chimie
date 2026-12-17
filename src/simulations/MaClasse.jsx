@@ -6,7 +6,7 @@ import { trame, TRAME } from "../compteRendu";
 import { lancerEssai } from "./compteRenduEssai";
 import ChoixActivites from "./ChoixActivites";
 import CarnetPrenoms from "./CarnetPrenoms";
-import { useCarnet, nomAffiche } from "../carnetEleves";
+import { useCarnet, nomAffiche, pseudoDe } from "../carnetEleves";
 import { tirer, lettreDe } from "../tirageGroupes";
 import { MenuContexte } from "./ExplorateurDocuments";
 import { assainirMp, cssMiseEnPage, mpHabituelle } from "../miseEnPage";
@@ -437,7 +437,7 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
   const r = resumeEleves(detail.eleves);
   const sansAccent = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), qE = sansAccent(rech.trim());
   const RANG = { rendu: 0, renvoye: 1, en_cours: 2, ouvert: 3, afaire: 4, corrige: 5 };
-  const visibles = filtrer(detail.eleves, filtre).filter(e => !qE || sansAccent(`${e.identifiant} ${carnetT[e.identifiant.toLowerCase()] || ''}`).includes(qE))
+  const visibles = filtrer(detail.eleves, filtre).filter(e => !qE || sansAccent(`${e.identifiant} ${carnetT[e.identifiant.toLowerCase()] || ''} ${pseudoDe(carnetT, e.identifiant)}`).includes(qE))
     .sort(tri === 'etat' ? (a, b) => RANG[etatEleve(a)] - RANG[etatEleve(b)] : tri === 'prenom' ? (a, b) => (carnetT[a.identifiant.toLowerCase()] || a.identifiant).localeCompare(carnetT[b.identifiant.toLowerCase()] || b.identifiant, 'fr') : () => 0);
   const ouvrirMenu = (ev, e) => {
     ev.preventDefault();
@@ -497,7 +497,7 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
         <tbody>{visibles.map(e => {
           const st = etatEleve(e), retard = enRetard({ echeance: detail.echeance, rendu_le: e.rendu_le }) && st !== 'corrige';
           return <tr key={e.eleve} data-ligne-eleve={e.identifiant} onContextMenu={ev => ouvrirMenu(ev, e)}>
-            <td><b>{carnetT[e.identifiant.toLowerCase()] || e.identifiant}</b>{carnetT[e.identifiant.toLowerCase()] && <span className="gr-note"> ({e.identifiant})</span>}{e.groupe && <span className="mc-groupe-pastille" data-groupe-lettre={lettreGroupe(detail.eleves, e.groupe)} title="Travaille en groupe"> · groupe {lettreGroupe(detail.eleves, e.groupe)}</span>}</td>
+            <td><b>{carnetT[e.identifiant.toLowerCase()] || e.identifiant}</b>{carnetT[e.identifiant.toLowerCase()] && <span className="gr-note"> ({e.identifiant})</span>}{pseudoDe(carnetT, e.identifiant) && <span className="gr-note" data-eleve-pseudo> · {pseudoDe(carnetT, e.identifiant)}</span>}{e.groupe && <span className="mc-groupe-pastille" data-groupe-lettre={lettreGroupe(detail.eleves, e.groupe)} title="Travaille en groupe"> · groupe {lettreGroupe(detail.eleves, e.groupe)}</span>}</td>
             <td><Pastille etat={st}/>{retard && <span className="mc-retard"> en retard</span>}{e.rendu_le && <div className="gr-note">rendu le {dateHeure(e.rendu_le)}</div>}</td>
             {copies.map(x => {
               const c = e.copies && e.copies[x.id], ec = etatCopie(c), actif = vue && vue.copie === c?.id;

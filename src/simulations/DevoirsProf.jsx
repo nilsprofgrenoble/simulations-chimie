@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { KIT, styleBouton, styleBoite } from "../commun";
+import { useCarnet, nomAffiche } from "../carnetEleves";
 import { rest } from "../serveur";
 import { lireDevoirs } from "../devoirsServeur";
 import { ORDRE_DOMAINES } from "./ordreDomaines";
@@ -55,6 +56,7 @@ const API_SERVEUR = {
   supprimer: id => rest(`devoirs?id=eq.${id}`, { method: 'DELETE' }),
 };
 export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supprimerTP, filtre = 'tous', barre, sansCorrection, api = API_SERVEUR, suiviOuvert = false, simple = false }) {
+  const carnetD = useCarnet();
   const [devoirs, setDevoirs] = useState(null), [dispo, setDispo] = useState(true), [cible, setCible] = useState(true);
   const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(preset?.echeance || ''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
   const [theme, setTheme] = useState(preset?.theme || (preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous'));
@@ -257,7 +259,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
           <div role="group" aria-label="Élèves visés" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {eleves.map(e => { const on = visés.includes(e.user_id); return (
               <label key={e.user_id} style={{ display: 'inline-flex', gap: 5, alignItems: 'center', padding: '3px 9px', borderRadius: 999, border: `1px solid ${on ? ROSE : KIT.bord}`, background: on ? '#eaf2fb' : '#fff', fontSize: 13.5, cursor: 'pointer' }}>
-                <input type="checkbox" checked={on} onChange={() => basculeEleve(e.user_id)} style={{ accentColor: '#0b4f94' }} />{e.identifiant}
+                <input type="checkbox" checked={on} onChange={() => basculeEleve(e.user_id)} style={{ accentColor: '#0b4f94' }} />{nomAffiche(carnetD, e.identifiant)}
               </label>); })}
           </div>)}
         <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Un exercice compte comme <b>fait</b> s’il est <b>réussi après la création du devoir</b> (un exercice réussi avant doit donc être refait : pratique pour des révisions). Une <b>simulation</b> compte comme <b>faite</b> quand l’élève a atteint le <b>bilan de chaque parcours guidé</b> de la simulation <b>et</b> un défi réussi quand le site suit les défis de la simulation (c’est le cas de certaines seulement ; pour les autres, le parcours guidé seul est vérifié) : c’est mesuré dans le navigateur de l’élève, donc une aide à l’organisation et non une preuve.</div>
@@ -299,7 +301,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
                     <th style={{ padding: '4px 8px', color: KIT.txt2 }}>Total</th></tr></thead>
                   <tbody>{s.parEleve.map(x => (
                     <tr key={x.eleve.user_id} style={{ borderTop: `1px solid ${KIT.bord}` }}>
-                      <td style={{ padding: '4px 8px', whiteSpace: 'nowrap' }}>{x.eleve.identifiant}</td>
+                      <td style={{ padding: '4px 8px', whiteSpace: 'nowrap' }}>{nomAffiche(carnetD, x.eleve.identifiant)}</td>
                       {x.faits.map((f, i) => <td key={i} style={{ padding: '4px 8px', textAlign: 'center' }}>{f ? <><Pic n="ok"/></> : '·'}</td>)}
                       <td style={{ padding: '4px 8px', textAlign: 'center', fontWeight: 700, color: x.termine ? '#15803d' : KIT.txt }}>{x.nb}/{x.total}</td>
                     </tr>))}</tbody>

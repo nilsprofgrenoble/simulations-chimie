@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
+import { useCarnet, nomAffiche } from "../carnetEleves";
 import { Pic } from "../Pictos";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { BilanDirectProf } from "./BilanDirectProf";
@@ -431,6 +432,7 @@ function BanqueDirect({ onAjouter, dejaPresentes, occupe, chapitreInitial, point
 
 // ── Pilotage d'une question (écran du professeur : identifiants visibles, ne pas projeter) ──
 function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
+  const carnetP = useCarnet();
   const parId = new Map(eleves.map(e => [e.user_id, e.identifiant]));
   const repondus = reponses.map(r => ({ ...r, id: parId.get(r.user_id) || '?' })).sort((a, b) => a.id.localeCompare(b.id));
   const ont = new Set(reponses.map(r => r.user_id)), absents = eleves.filter(e => !ont.has(e.user_id));
@@ -445,9 +447,9 @@ function Pilotage({ q, reponses, eleves, onDonnee, occupe }) {
       {q.type === 'qcm' ? <div style={{ margin: '10px 0' }}><Histo q={q} comptes={repartitionQcm(reponses, q.choix.length)} total={repondus.length} marquer /></div>
         : <div style={{ margin: '10px 0' }}><PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer /></div>}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        {repondus.map(r => <span key={r.user_id} style={{ padding: '3px 9px', borderRadius: 10, fontSize: 13.5, fontWeight: 700, background: estJuste(q, r) ? '#dcfce7' : '#fee2e2', color: estJuste(q, r) ? '#14532d' : '#7f1d1d' }}>{r.id} : {affiche(r)} {estJuste(q, r) ? '✓' : '✗'}</span>)}
+        {repondus.map(r => <span key={r.user_id} style={{ padding: '3px 9px', borderRadius: 10, fontSize: 13.5, fontWeight: 700, background: estJuste(q, r) ? '#dcfce7' : '#fee2e2', color: estJuste(q, r) ? '#14532d' : '#7f1d1d' }}>{nomAffiche(carnetP, r.id)} : {affiche(r)} {estJuste(q, r) ? '✓' : '✗'}</span>)}
       </div>
-      {absents.length > 0 && <p style={{ margin: '10px 0 0', fontSize: 13.5, color: GRIS }}><b>Pas encore répondu :</b> {absents.map(e => e.identifiant).join(', ')}</p>}
+      {absents.length > 0 && <p style={{ margin: '10px 0 0', fontSize: 13.5, color: GRIS }}><b>Pas encore répondu :</b> {absents.map(e => nomAffiche(carnetP, e.identifiant)).join(', ')}</p>}
     </section>);
 }
 

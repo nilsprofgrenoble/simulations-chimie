@@ -6,6 +6,7 @@ import { CONVENTIONS_RELECTURE } from "../relectureScientifique";
 import { useSession, estEleve } from "../serveur";
 import { etatDevoirEleve } from "../devoirsClasse";
 import { stylePetitBouton } from "../commun";
+import { useCarnet, nomAffiche } from "../carnetEleves";
 import { statutDevoir, LIBELLE_STATUT, COULEUR_STATUT, enRetard, dateHeure, resumeSuivi, actifMaintenant, filtrerSuivi, FILTRES_SUIVI, copieVoisine } from "../devoirsClasse";
 import "./Grapheur.css";
 import { Emo, Pic } from "../Pictos";
@@ -237,6 +238,7 @@ export function RetourProf({ copie, devoir, surChangement }) {
 
 // Professeur : tableau de suivi d'un devoir (une ligne par élève de la classe) ; « Ouvrir » affiche la copie sous le tableau
 export function SuiviDevoir({ modele, outil, surChangement }) {
+  const carnetS = useCarnet();
   const [lignes, setLignes] = useState(undefined), [ouvert, setOuvert] = useState(null), [erreur, setErreur] = useState(''), [filtre, setFiltre] = useState('tous'), [direct, setDirect] = useState(true), [, forcer] = useState(0);
   const charger = useCallback(async () => { try { setLignes(await API.devoirSuivi(modele.id)); setErreur(''); } catch (e) { setErreur(e.message || 'Suivi indisponible.'); } }, [modele.id]);
   useEffect(() => { const t = setTimeout(charger, 0); return () => clearTimeout(t); }, [charger]);
@@ -259,7 +261,7 @@ export function SuiviDevoir({ modele, outil, surChangement }) {
       <table>
         <thead><tr><th>Élève</th><th>État</th><th>Dernière modif.</th><th>Niveau</th><th></th></tr></thead>
         <tbody>{visibles.map(l => <tr key={l.eleve}>
-          <td>{actifMaintenant(l) && <span className="gr-actif" title="Modifie sa copie en ce moment" aria-label="en train de travailler">●</span>} {l.identifiant}</td>
+          <td>{actifMaintenant(l) && <span className="gr-actif" title="Modifie sa copie en ce moment" aria-label="en train de travailler">●</span>} {nomAffiche(carnetS, l.identifiant)}</td>
           <td><PastilleStatut ligne={{ ...l, echeance: modele.echeance }}/></td>
           <td>{l.copie ? dateHeure(l.maj) : ''}</td>
           <td>{l.niveau || ''}</td>
