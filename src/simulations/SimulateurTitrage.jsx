@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KIT, lireNombre, useEtatPersistant } from "../commun";
+import { useSession } from "../serveur";
 import { CLE_ARDUINO } from "../passerelleArduino";
 import { useMesuresArduino } from "./chateauLaboMesures";
 import { SOURCES, SYSTEMES, trouver } from "./simTitrageCatalogue";
@@ -279,6 +280,7 @@ export function SimulateurTitrage() {
     const q = pointUnique(p, curseur, exclus), rep = repartitionPoint(q);
     return { q, ph: q.pH, rep, val: fabriqueVal(p, grandeur, E.corrige, electrode, E.ref, px)(q) };
   }, [p, curseur, exclus, grandeur, E.corrige, electrode, E.ref, px]);
+  const sansCompte = !useSession()?.profil;   // le tableur demande un compte : sans compte, « Copier le tableau » reste possible
   const flash = t => { setMsg(t); setTimeout(() => setMsg(''), 5000); };
 
   const majBecher = (i, f) => maj({ becher: E.becher.map((x, j) => (j === i ? { ...x, ...f } : x)) });
@@ -410,6 +412,7 @@ export function SimulateurTitrage() {
               <button type="button" data-vers-tableur="1" disabled={!p} onClick={versTableur} style={{ border: 0, background: ACCENT, color: '#fff', borderRadius: 12, padding: '11px 18px', fontWeight: 800, fontSize: 16, cursor: 'pointer', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Ouvrir dans le tableur</button>
               <button type="button" data-copier="1" disabled={!p} onClick={copier} style={{ ...petitBouton, padding: '10px 14px', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Copier le tableau</button>
             </div>
+            {sansCompte && <p data-tableur-compte="1" style={{ margin: '8px 0 0', fontSize: 13.5, lineHeight: 1.45, color: '#475569' }}><span aria-hidden="true">🔒 </span>Le tableur demande un compte (élève ou enseignant). Sans compte, « Copier le tableau » fonctionne : collez-le dans le tableur de votre choix.</p>}
             <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, fontSize: 14 }}>
               <label>Un point tous les{' '}<select value={E.pas} onChange={ev => maj({ pas: Number(ev.target.value) })} style={{ fontSize: 14, borderRadius: 6 }}>{[0.05, 0.1, 0.2, 0.5, 1].map(v => <option key={v} value={v}>{virgule(v)} mL</option>)}</select></label>
               <label><input type="checkbox" checked={E.expDer} onChange={ev => maj({ expDer: ev.target.checked })}/> colonne dérivée</label>
