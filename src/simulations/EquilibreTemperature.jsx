@@ -35,7 +35,7 @@ export function SimulationEquilibreTemperature() {
   const [suiviT, noterT] = useCompteurDefi(), [suiviK, noterK] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE, VIDE);
   const [hypoOuv, setHypoOuv] = useState(false);
-  const [ouv, setOuv] = useState({ essayer: false, retenir: false, autres: false });
+  const [ouv, setOuv] = useState({ essayer: false, retenir: false, autres: false, precis: false });
   const refL = useRef(null), etroit = useEtroit(refL, 560);
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
 
@@ -208,8 +208,8 @@ export function SimulationEquilibreTemperature() {
   const exploration = (
     <div className="eqt-ex">
       <div className="eqt-a" style={{ display: 'grid', gap: 8 }}>
-        <ReacteurAnime T={Tk} P={P.Pb} titre="Synthèse du méthanol : chauffez, comprimez" etroit={etroit}/>
-        {!touche && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Changez la température ou la pression : les molécules se forment ou se défont jusqu’au nouvel équilibre.</div>}
+        <ReacteurAnime T={Tk} P={P.Pb} titre="Synthèse du méthanol : chauffez, comprimez" etroit={etroit} invite={!touche} onReglage={o => { setTouche(true); setP(x => ({ ...x, ...o })); }}/>
+        {!touche && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Faites glisser le liquide du thermomètre ou tournez l’aiguille du manomètre : les molécules se forment ou se défont jusqu’au nouvel équilibre.</div>}
         <div role="status" style={{ ...styleBoite, padding: '8px 12px' }}>
           {ligne(<>Δ<sub>r</sub>G° à {Tk}{NB}K</>, `${nb(dGx, 1)} kJ/mol`, dGx < 0 ? '#15803d' : '#dc2626')}
           {ligne('K°', sci(eq.K))}
@@ -220,9 +220,12 @@ export function SimulationEquilibreTemperature() {
       </div>
       <div className="eqt-c" style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
         <div style={styleBoite}>
-          {selectChamp('Température', 'Tc', [25, 100, 150, 200, 250, 300, 350, 400, 450], v => `${v} °C (${v + 273} K)`)}
-          {selectChamp('Pression', 'Pb', [1, 10, 50, 100, 200], v => `${v} bar`)}
-          <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>1 mol de CO et 2 mol de H₂ au départ. Les molécules dessinées sont des « paquets » ; leur nombre suit le rendement à l’équilibre.</div>
+          <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}><strong>{P.Tc} °C</strong> ({P.Tc + 273} K) sous <strong>{P.Pb} bar</strong>. Réglez-les sur le thermomètre et le manomètre du réacteur.</div>
+          <div style={{ marginTop: 6, fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>1 mol de CO et 2 mol de H₂ au départ. Les molécules dessinées sont des « paquets » ; leur nombre suit le rendement à l’équilibre.</div>
+          <Section titre="Réglage précis" ouvert={ouv.precis} onBascule={() => setOuv(o => ({ ...o, precis: !o.precis }))}>
+            {selectChamp('Température', 'Tc', M.LISTE_TC, v => `${v} °C (${v + 273} K)`)}
+            {selectChamp('Pression', 'Pb', M.LISTE_P, v => `${v} bar`)}
+          </Section>
         </div>
         <div style={styleBoite}>
           <Section titre={`Autres réactions : ${rx.nom}`} ouvert={ouv.autres} onBascule={() => setOuv(o => ({ ...o, autres: !o.autres }))}>

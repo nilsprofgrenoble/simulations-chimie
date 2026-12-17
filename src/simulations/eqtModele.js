@@ -6,6 +6,9 @@
 // Synthèse du méthanol CO(g) + 2 H₂(g) = CH₃OH(g) : composition à l'équilibre à T et P pour 1 mol CO + 2 mol H₂ au départ.
 export { NB, nbf, mulberry32, hasard } from './capabiliteModele.js';
 export const R = 8.314;
+// valeurs proposées par le thermomètre (°C) et le manomètre (bar) de l'exploration
+export const LISTE_TC = Array.from({ length: 18 }, (_, i) => 25 * (i + 1));
+export const LISTE_P = [1, 2, 5, 10, 20, 30, 50, 75, 100, 125, 150, 175, 200];
 // écriture scientifique lisible : 2,6 × 10⁴ (entre 0,01 et 9 999 : écriture décimale)
 const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 const nbfx = (v, d) => v.toFixed(d).replace('.', ',');
