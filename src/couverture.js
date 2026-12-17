@@ -13,9 +13,11 @@
 //
 //  Champs d'une partie : t = intitulé, th = thème du programme, e = état ('ok' | 'partiel' | 'avenir'),
 //  chap = chapitre du menu qui la traite (si ok ou partiel), reste = ce qui manque (si partiel).
-//  Le BTS n'a pas de barre : son référentiel n'est pas décliné ici au même niveau de détail.
+//  BTS Métiers de la chimie (depuis le 17 déc. 2026) : une barre par module de physique-chimie du référentiel (S5 Analyse, S6 Synthèse,
+//  S7 Formulation) ; une partie = une question du référentiel (« Comment… ? »), regroupée quand deux questions vont ensemble.
+//  QHSSE (S4) n'est pas compté : il est transversal et traité dans les autres simulations.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '11 décembre 2026';
+export const DATE_COUVERTURE = '17 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -198,6 +200,50 @@ export const COUVERTURE = [
     { th: NRJ, t: 'Énergie chimique : enthalpie, loi de Hess, pouvoir calorifique', e: 'ok', chap: 'tstl-pcm-energie-chimique' },
     { th: NRJ, t: 'Énergie électrique : puissance, effet Joule, piles et accumulateurs', e: 'ok', chap: 'tstl-pcm-energie-electrique' },
     { th: NRJ, t: 'Énergie et ondes : flux, éclairement, panneau photovoltaïque, laser', e: 'ok', chap: 'tstl-pcm-energie-ondes' },
+  ] },
+  // ───────────────── BTS Métiers de la chimie (référentiel, annexe I.b : S5, S6, S7) ─────────────────
+  // Seules les simulations rangées dans les chapitres BTS sont comptées (pas celles des autres niveaux).
+  { id: 'BTS-S5', niveau: 'BTS', label: 'Analyse', parties: [
+    { th: 'Mesures et fiabilité', t: 'Choisir et mettre en œuvre une chaîne de mesure', e: 'avenir' },
+    { th: 'Mesures et fiabilité', t: 'Garantir un processus d’analyse : matériau de référence, carte de contrôle, essais d’aptitude', e: 'ok', chap: 'bts-mesures' },
+    { th: 'Mesures et fiabilité', t: 'Valider une méthode : linéarité, limites, fidélité, justesse', e: 'ok', chap: 'bts-mesures' },
+    { th: 'Mesures et fiabilité', t: 'Plans d’expériences', e: 'ok', chap: 'bts-plans' },
+    { th: 'Mesures et fiabilité', t: 'Décider de l’acceptabilité d’un résultat : incertitude, tolérance, capabilité', e: 'ok', chap: 'bts-mesures' },
+    { th: 'Identifier', t: 'Reconnaître une espèce : grandeurs physiques caractéristiques', e: 'avenir' },
+    { th: 'Identifier', t: 'Chromatographies et spectrométrie de masse', e: 'ok', chap: 'bts-chromatographie' },
+    { th: 'Identifier', t: 'Interaction lumière-matière, spectroscopies infrarouge et UV-visible', e: 'ok', chap: 'bts-spectro' },
+    { th: 'Identifier', t: 'Spectroscopie de résonance magnétique nucléaire', e: 'ok', chap: 'bts-rmn' },
+    { th: 'Identifier', t: 'Spectrométries d’absorption et d’émission, spectrofluorimétrie', e: 'ok', chap: 'bts-spectro' },
+    { th: 'Identifier', t: 'Diffraction et structures cristallines', e: 'ok', chap: 'bts-cristallo' },
+    { th: 'Doser', t: 'Matériel, notices et préparation des solutions', e: 'avenir' },
+    { th: 'Doser', t: 'Dosages par étalonnage, étalon interne, ajouts dosés', e: 'ok', chap: 'bts-etalonnage' },
+    { th: 'Doser', t: 'Titrages : suivis pH-métrique, conductimétrique, potentiométrique, complexométrique', e: 'ok', chap: 'bts-titrages' },
+  ] },
+  { id: 'BTS-S6', niveau: 'BTS', label: 'Synthèse', parties: [
+    { th: 'Protocoles', t: 'Analyser et mettre en œuvre un protocole de synthèse : montages, sécurité, rendement', e: 'partiel', chap: 'bts-protocoles', reste: 'montages et rendement traités par des exercices, sans simulation propre' },
+    { th: 'Protocoles', t: 'Choisir un solvant : dissolution, synthèse, purification, précipitation', e: 'avenir' },
+    { th: 'Protocoles', t: 'Extraction et purification : extraction, distillations, rectification, cristallisation', e: 'partiel', chap: 'bts-protocoles', reste: 'extraction solide-liquide, distillation sous pression réduite, cristallisation industrielle, chromatographie sur colonne' },
+    { th: 'Réactivité', t: 'Mécanismes réactionnels', e: 'ok', chap: 'bts-mecanismes' },
+    { th: 'Réactivité', t: 'Sélectivités et schéma de synthèse multi-étapes', e: 'partiel', chap: 'bts-selectivites', reste: 'schéma multi-étapes, groupes protecteurs, stratégie stéréosélective' },
+    { th: 'Optimiser', t: 'Aspects thermodynamiques : enthalpie, entropie, enthalpie libre, constante d’équilibre', e: 'ok', chap: 'bts-cinetique' },
+    { th: 'Optimiser', t: 'Aspects cinétiques : suivi cinétique, facteurs cinétiques', e: 'partiel', chap: 'bts-cinetique', reste: 'suivi cinétique et facteurs cinétiques (seul le contrôle cinétique ou thermodynamique est traité)' },
+    { th: 'Optimiser', t: 'Catalyse homogène, hétérogène, enzymatique', e: 'avenir' },
+    { th: 'Polymères', t: 'Polymères : polymérisation, structure, propriétés, thermogramme', e: 'ok', chap: 'bts-polymeres' },
+  ] },
+  { id: 'BTS-S7', niveau: 'BTS', label: 'Formulation', parties: [
+    { th: 'Fabriquer', t: 'Techniques de fabrication : matières premières, composition, appareils', e: 'avenir' },
+    { th: 'Milieux dispersés', t: 'Milieux dispersés et leur stabilité', e: 'ok', chap: 'bts-milieux-disperses' },
+    { th: 'Milieux dispersés', t: 'Tensioactifs : CMC, HLB, microémulsions, mousses', e: 'ok', chap: 'bts-tensioactifs' },
+    { th: 'Propriétés', t: 'Solubiliser des matières premières : solvants, paramètres de solubilité, volatilité', e: 'partiel', chap: 'bts-solubilite', reste: 'volatilité des solvants et séchage' },
+    { th: 'Propriétés', t: 'Mouillage', e: 'ok', chap: 'bts-mouillage' },
+    { th: 'Propriétés', t: 'Rhéologie', e: 'ok', chap: 'bts-rheologie' },
+    { th: 'Propriétés', t: 'Formation des films', e: 'ok', chap: 'bts-films' },
+    { th: 'Propriétés', t: 'Protection des supports : rayonnements, eau, corrosion', e: 'avenir' },
+    { th: 'Couleur', t: 'Produire des couleurs', e: 'ok', chap: 'bts-couleur-produire' },
+    { th: 'Couleur', t: 'Mesurer des couleurs', e: 'ok', chap: 'bts-couleur-mesurer' },
+    { th: 'Matériaux', t: 'Adhésion : mécanismes, tests d’adhérence', e: 'avenir' },
+    { th: 'Matériaux', t: 'Résistance mécanique d’un matériau', e: 'avenir' },
+    { th: 'Matériaux', t: 'Longévité d’un produit formulé : vieillissement, conservation', e: 'avenir' },
   ] },
 ];
 
