@@ -5,7 +5,7 @@ import { Pic } from "../Pictos";
 // Boucle de régulation à compléter, disposée à l'horizontale comme dans les annales : les titres sont donnés, l'élève dépose les éléments
 // de la situation (étiquettes) dans les cadres « … ». Glisser-déposer (souris ou doigt) ; sinon toucher une étiquette puis toucher un cadre.
 // zones : [{ id, bonne }] ; termes : [[id, texte]] ; valeur : { idZone: idTerme } ; onChange(nouvelleValeur)
-const W = 700, H_BOUCLE = 350, H_CHAINE = 230, H_ECH = 270, H_DIST = 300, H_ELEC = 330, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
+const W = 700, H_BOUCLE = 350, H_CHAINE = 230, H_ECH = 270, H_DIST = 300, H_ELEC = 330, H_CORDE = 350, H_PILE = 384, H_REFR = 350, ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ROUGE = '#b91c1c';
 // Emplacement des cadres, en unités du dessin (x, y, largeur, hauteur)
 const CADRES_BOUCLE = {
   consigne: [4, 162, 84, 48], regulateur: [98, 136, 104, 50], actionneur: [292, 136, 104, 50],
@@ -15,6 +15,14 @@ const CADRES_BOUCLE = {
 const CADRES_ECH = { chE: [6, 62, 112, 46], chS: [582, 62, 112, 46], frE: [582, 166, 112, 46], frS: [6, 166, 112, 46] };
 const CADRES_DIST = { ballon: [30, 252, 150, 40], colonne: [150, 78, 140, 40], thermo: [262, 4, 130, 34], refrigerant: [330, 158, 150, 40], recepteur: [530, 252, 150, 40] };
 const CADRES_ELEC = { anode: [30, 112, 170, 46], cathode: [500, 112, 170, 46], oxy: [14, 276, 334, 44], red: [352, 276, 334, 44] };
+// Corde vibrante fixée à ses deux extrémités, 3 fuseaux : nœuds en x = 60, 253,3, 446,7, 640 (fuseau = 193,3 unités)
+const CADRES_CORDE = { noeud: [20, 6, 150, 40], ventre: [275, 6, 150, 40], entreNoeuds: [236, 196, 228, 40], longueur: [236, 296, 228, 40] };
+// Pile zinc-cuivre : deux demi-piles reliées par un pont salin ; lames en x = 130 (gauche) et 570 (droite)
+const CADRES_PILE = { poleG: [4, 104, 106, 34], poleD: [590, 104, 106, 34], fil: [150, 6, 400, 34], pont: [262, 172, 176, 78], nomG: [50, 334, 200, 38], nomD: [450, 334, 200, 38] };
+// Réfraction à une interface plane : normale verticale en x = 350, interface en y = 190 ; i1 = 40°, i2 = 26° (mesurés depuis la normale)
+const CADRES_REFR = { rIncident: [30, 14, 170, 38], normale: [390, 6, 150, 34], i1: [390, 102, 170, 38], i2: [96, 236, 170, 38], rRefracte: [452, 288, 170, 38] };
+const CORDE = { x0: 60, x1: 640, y: 140, a: 62, n: 3 };
+const coube = (signe) => { const { x0, x1, y, a, n } = CORDE; const pts = []; for (let i = 0; i <= 120; i++) { const x = x0 + (x1 - x0) * i / 120; pts.push(`${x.toFixed(1)},${(y - signe * a * Math.sin(Math.PI * n * i / 120)).toFixed(1)}`); } return 'M ' + pts.join(' L '); };
 const CADRES_CHAINE = Object.fromEntries([0, 1, 2, 3, 4].map(i => [`bloc${i}`, [8 + i * 134, 118, 100, 64]]));
 const pct = (h, [x, y, w, hh]) => ({ left: `${x / W * 100}%`, top: `${y / h * 100}%`, width: `${w / W * 100}%`, height: `${hh / h * 100}%` });
 const Fl = ({ x1, y1, x2, y2 }) => {
@@ -24,7 +32,7 @@ const Fl = ({ x1, y1, x2, y2 }) => {
 const T = ({ x, y, t, a = 'middle', w = 600 }) => <text x={x} y={y} fontSize="15" fontWeight={w} fill={ENCRE} textAnchor={a}>{t}</text>;
 
 export default function LegendeHorizontale({ zones, termes, valeur, onChange, corrige, voir, nomProcede = 'Procédé', schema = 'boucle', signaux = [] }) {
-  const H = schema === 'electrolyse' ? H_ELEC : schema === 'distillation' ? H_DIST : schema === 'echangeur' ? H_ECH : schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'electrolyse' ? CADRES_ELEC : schema === 'distillation' ? CADRES_DIST : schema === 'echangeur' ? CADRES_ECH : schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
+  const H = schema === 'refraction' ? H_REFR : schema === 'pile' ? H_PILE : schema === 'corde' ? H_CORDE : schema === 'electrolyse' ? H_ELEC : schema === 'distillation' ? H_DIST : schema === 'echangeur' ? H_ECH : schema === 'chaine' ? H_CHAINE : H_BOUCLE, CADRES = schema === 'refraction' ? CADRES_REFR : schema === 'pile' ? CADRES_PILE : schema === 'corde' ? CADRES_CORDE : schema === 'electrolyse' ? CADRES_ELEC : schema === 'distillation' ? CADRES_DIST : schema === 'echangeur' ? CADRES_ECH : schema === 'chaine' ? CADRES_CHAINE : CADRES_BOUCLE;
   const [choisi, setChoisi] = useState(null);
   const [fantome, setFantome] = useState(null);   // { id, x, y } pendant un glisser
   const depart = useRef(null);
@@ -68,7 +76,51 @@ export default function LegendeHorizontale({ zones, termes, valeur, onChange, co
     <div data-legende style={{ userSelect: 'none' }}>
       <div style={{ overflowX: 'auto', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: 'white' }}>
       <div style={{ position: 'relative', width: '100%', minWidth: 580, maxWidth: 760, margin: '0 auto' }}>
-        {schema === 'electrolyse' ? (
+        {schema === 'refraction' ? (
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Rayon lumineux qui passe d’un milieu 1 à un milieu 2 à travers une surface plane, avec la normale à la surface ; les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
+            <rect x="40" y="190" width="620" height="150" fill="#e0f2fe"/>
+            <line x1="40" y1="190" x2="660" y2="190" stroke={ENCRE} strokeWidth="2.6"/>
+            <T x={56} y={178} t="milieu 1 : indice n₁" a="start" w={700}/><T x={56} y={216} t="milieu 2 : indice n₂" a="start" w={700}/>
+            <line x1="350" y1="26" x2="350" y2="340" stroke={GRIS} strokeWidth="1.8" strokeDasharray="7 5"/>
+            <Fl x1={228} y1={45} x2={346} y2={186}/>
+            <Fl x1={350} y1={190} x2={416} y2={325}/>
+            <path d="M 350 110 A 80 80 0 0 0 298.6 128.7" fill="none" stroke={ENCRE} strokeWidth="2"/>
+            <path d="M 350 270 A 80 80 0 0 0 385.1 261.9" fill="none" stroke={ENCRE} strokeWidth="2" transform="translate(0,0)"/>
+            <circle cx="350" cy="190" r="4" fill={ENCRE}/>
+            <line x1="200" y1="40" x2="243" y2="62" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="390" y1="30" x2="353" y2="42" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="390" y1="121" x2="326" y2="116" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="266" y1="255" x2="368" y2="266" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="452" y1="302" x2="400" y2="286" stroke={GRIS} strokeWidth="1.6"/>
+          </svg>
+        ) : schema === 'pile' ? (
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Pile zinc-cuivre : deux demi-piles reliées par un pont salin et par un fil avec un conducteur ohmique ; les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
+            <rect x="52" y="200" width="196" height="118" fill="#e0f2fe"/><rect x="452" y="200" width="196" height="118" fill="#dbeafe"/>
+            <path d="M 50 150 L 50 308 Q 50 320 62 320 L 238 320 Q 250 320 250 308 L 250 150" fill="none" stroke={ENCRE} strokeWidth="2.4"/>
+            <path d="M 450 150 L 450 308 Q 450 320 462 320 L 638 320 Q 650 320 650 308 L 650 150" fill="none" stroke={ENCRE} strokeWidth="2.4"/>
+            <rect x="123" y="56" width="14" height="224" fill="#94a3b8" stroke={ENCRE} strokeWidth="1.8"/><rect x="563" y="56" width="14" height="224" fill="#c2763a" stroke={ENCRE} strokeWidth="1.8"/>
+            <polyline points="130,56 130,56 300,56" fill="none" stroke={ENCRE} strokeWidth="2.4"/><polyline points="400,56 570,56" fill="none" stroke={ENCRE} strokeWidth="2.4"/>
+            <rect x="300" y="42" width="100" height="28" rx="4" fill="white" stroke={ENCRE} strokeWidth="2.4"/><T x={350} y={62} t="R" w={700}/>
+            <path d="M 210 250 L 210 140 Q 210 130 220 130 L 480 130 Q 490 130 490 140 L 490 250" fill="none" stroke={ENCRE} strokeWidth="19" strokeLinejoin="round"/>
+            <path d="M 210 250 L 210 140 Q 210 130 220 130 L 480 130 Q 490 130 490 140 L 490 250" fill="none" stroke="#f1f5f9" strokeWidth="14" strokeLinejoin="round"/>
+            <T x={350} y={108} t="pont salin" w={700}/>
+            <T x={150} y={232} t="Zn²⁺" a="start" w={400}/><T x={150} y={300} t="Zn" a="start" w={700}/><T x={590} y={232} t="Cu²⁺" a="start" w={400}/><T x={590} y={300} t="Cu" a="start" w={700}/>
+            <line x1="110" y1="121" x2="123" y2="112" stroke={GRIS} strokeWidth="1.6"/><line x1="590" y1="121" x2="577" y2="112" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="130" y1="334" x2="130" y2="284" stroke={GRIS} strokeWidth="1.6"/><line x1="570" y1="334" x2="570" y2="284" stroke={GRIS} strokeWidth="1.6"/>
+          </svg>
+        ) : schema === 'corde' ? (
+          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Corde vibrante fixée à ses deux extrémités, avec trois fuseaux ; les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
+            {[60, 640].map(x => <g key={x}><line x1={x} y1={70} x2={x} y2={210} stroke={ENCRE} strokeWidth="3"/>{[0, 1, 2, 3, 4, 5, 6].map(k => <line key={k} x1={x} y1={76 + k * 20} x2={x + (x < 300 ? -12 : 12)} y2={90 + k * 20} stroke={GRIS} strokeWidth="1.6"/>)}</g>)}
+            <path d={coube(-1)} fill="none" stroke="#1d4ed8" strokeWidth="3.4" strokeLinecap="round"/>
+            {[60, 253.3, 446.7, 640].map(x => <circle key={x} cx={x} cy={CORDE.y} r="5" fill="white" stroke={ENCRE} strokeWidth="2.2"/>)}
+            <line x1="350" y1="46" x2="350" y2="72" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="110" y1="46" x2="248" y2="134" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="253.3" y1="160" x2="253.3" y2="184" stroke={GRIS} strokeWidth="1.6"/><line x1="446.7" y1="160" x2="446.7" y2="184" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="253.3" y1="190" x2="446.7" y2="190" stroke={ENCRE} strokeWidth="2"/><polygon points="253.3,190 263,185 263,195" fill={ENCRE}/><polygon points="446.7,190 437,185 437,195" fill={ENCRE}/>
+            <line x1="60" y1="214" x2="60" y2="288" stroke={GRIS} strokeWidth="1.6"/><line x1="640" y1="214" x2="640" y2="288" stroke={GRIS} strokeWidth="1.6"/>
+            <line x1="60" y1="286" x2="640" y2="286" stroke={ENCRE} strokeWidth="2"/><polygon points="60,286 70,281 70,291" fill={ENCRE}/><polygon points="640,286 630,281 630,291" fill={ENCRE}/>
+          </svg>
+        ) : schema === 'electrolyse' ? (
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Électrolyseur : générateur, deux électrodes plongées dans la solution ; les cadres en pointillés sont à compléter" style={{ width: '100%', display: 'block' }}>
             <rect x="290" y="14" width="120" height="44" rx="6" fill="white" stroke={ENCRE} strokeWidth="2.4"/>
             <T x={350} y={43} t="générateur" w={700}/><T x={276} y={32} t="+" w={800} a="end"/><T x={424} y={32} t="−" w={800} a="start"/>

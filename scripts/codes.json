@@ -4417,5 +4417,19 @@
  "77:plausible:lin-val-r2": "VAL1077",
  "77:plausible:lin-val-non-rejet": "VAL1078",
  "77:plausible:lin-val-domaine-ok": "VAL1079",
- "36:lin-calcul": "REA448"
+ "36:lin-calcul": "REA448",
+ "34:rad-sapp-iode": "SAPP1053",
+ "34:ost-sapp-corde": "SAPP1054",
+ "34:pil-sapp-schema": "SAPP1055",
+ "34:rfl-sapp-schema": "SAPP1056",
+ "34:rad-sapp-types": "SAPP1057",
+ "34:rad-sapp-protection": "SAPP1058",
+ "34:nox-sapp-couple": "SAPP1059",
+ "34:tuy-sapp-ouvert": "SAPP1060",
+ "34:rfl-sapp-totale": "SAPP1061",
+ "34:spe-sapp-technique": "SAPP1062",
+ "34:spe-sapp-etalonnage": "SAPP1063",
+ "34:ksq-sapp-dissolution": "SAPP1064",
+ "34:ksq-sapp-precipite": "SAPP1065",
+ "34:elec-sapp-cuivrage": "SAPP1066"
 }

@@ -25,6 +25,15 @@ export const EXERCICES = [{
           F('Ils traversent la solution d’une électrode à l’autre', 'Dans la solution, le courant est transporté par les ions ; les électrons ne circulent que dans les fils.'),
         ],
       },
+      {
+        id: 'courant', titre: 'Le sens du courant', q: 'Dans les fils, dans quel sens circule le courant électrique conventionnel ?',
+        aide: 'Par convention, le courant sort du pôle + du générateur ; les électrons circulent en sens contraire.',
+        o: [
+          V('De la borne + du générateur vers l’anode, puis de la cathode vers la borne −', 'Le courant conventionnel va en sens contraire des électrons : il sort de la borne + du générateur et arrive à l’anode.'),
+          F('De l’anode vers la cathode, comme les électrons', 'Le sens conventionnel du courant est contraire au déplacement des électrons.'),
+          F('Il ne circule pas dans les fils, seulement dans la solution', 'Le courant circule dans tout le circuit : fils, générateur et solution.'),
+        ],
+      },
     ],
     retenir: ['À l’anode (borne +) il y a oxydation ; à la cathode (borne −) il y a réduction.', 'Les électrons circulent dans les fils, de l’anode vers la cathode ; dans la solution, ce sont les ions qui conduisent le courant.'],
   }),
