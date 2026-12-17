@@ -65,7 +65,7 @@ export function tirageCapabilite(rnd) {
   const [c, t, unite, quoi] = [[500, 25, 'mg', 'teneur en paracétamol'], [250, 10, 'mg', 'teneur en vitamine C'], [12.0, 0.6, '%', 'titre en éthanol'], [7.00, 0.20, '', 'pH d’un shampoing']][Math.floor(rnd() * 4)];
   const it = 2 * t;
   for (let i = 0; i < 500; i++) {
-    const u0 = it * (0.03 + rnd() * 0.12), e = 10 ** (Math.floor(Math.log10(u0)) - 1), u = Math.round(u0 / e) * e, cm = Cm(it, 2 * u);
+    const u0 = it * (0.03 + rnd() * 0.12), e = 10 ** (Math.floor(Math.log10(u0)) - 1), u = Number((Math.round(u0 / e) * e).toPrecision(10)), cm = Cm(it, 2 * u);
     if (Math.abs(cm - 1) > 0.08) return { c, t, it, u, U: 2 * u, cm, capable: cm >= 1, unite, quoi };
   }
   return null;
