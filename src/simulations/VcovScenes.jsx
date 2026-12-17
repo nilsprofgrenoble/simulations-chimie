@@ -111,11 +111,11 @@ export function FilmVernis({ sim, t, ta = 0, etroit = false, onCompo, onApplique
         {coupures.map((m, k) => <g key={k} role="slider" tabIndex={0} aria-label={k === 0 ? 'Partage entre le solvant léger et le solvant moyen' : 'Partage entre le solvant moyen et le solvant lourd'}
           aria-valuemin={5} aria-valuemax={65} aria-valuenow={m} aria-valuetext={`${m} grammes`} className="vcov-poignee"
           onKeyDown={ev => clavier(k, ev)} onPointerDown={ev => { ev.currentTarget.setPointerCapture(ev.pointerId); glisser(k, ev); }} onPointerMove={ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) glisser(k, ev); }}>
-          <rect x={gX(m) - 22} y={BAR.y - 16} width="44" height={BAR.h + 32} fill="transparent"/>
-          {invite && <circle className="vcov-pulse" cx={gX(m)} cy={BAR.y + BAR.h / 2} r="18" fill="none" stroke={ORANGE} strokeWidth="3"/>}
+          <rect x={gX(m) - (etroit ? 34 : 22)} y={BAR.y - (etroit ? 34 : 16)} width={etroit ? 68 : 44} height={BAR.h + (etroit ? 68 : 32)} fill="transparent"/>
+          {invite && <circle className="vcov-pulse" cx={gX(m)} cy={BAR.y + BAR.h / 2} r={etroit ? 24 : 18} fill="none" stroke={ORANGE} strokeWidth="3"/>}
           <line x1={gX(m)} x2={gX(m)} y1={BAR.y - 6} y2={BAR.y + BAR.h + 6} stroke={INK} strokeWidth="3"/>
-          <circle className="vcov-anneau" cx={gX(m)} cy={BAR.y + BAR.h / 2} r="10" fill="#fff" stroke={INK} strokeWidth="2.5"/>
-          <path d={`M ${gX(m) - 4} ${BAR.y + BAR.h / 2} l -3 0 M ${gX(m) + 4} ${BAR.y + BAR.h / 2} l 3 0`} stroke={INK} strokeWidth="2"/>
+          <circle className="vcov-anneau" cx={gX(m)} cy={BAR.y + BAR.h / 2} r={etroit ? 16 : 10} fill="#fff" stroke={INK} strokeWidth="2.5"/>
+          <path d={`M ${gX(m) - (etroit ? 6 : 4)} ${BAR.y + BAR.h / 2} l -4 0 M ${gX(m) + (etroit ? 6 : 4)} ${BAR.y + BAR.h / 2} l 4 0`} stroke={INK} strokeWidth="2"/>
         </g>)}
       </g>}
     </svg>);
