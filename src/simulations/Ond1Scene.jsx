@@ -64,10 +64,13 @@ export function Instantane({ c = 343, f = 500, xMax = 3, t = 1, lam = true, labe
   const pts = Array.from({ length: 401 }, (_, i) => { const x = i / 400 * xMax; return `${X(x).toFixed(1)},${(ym - 50 * M.sinus(x, t, c, f)).toFixed(1)}`; }).join(' ');
   const l = c / f;
   const p0 = ((c * t) % l + l) % l;               // premier maximum
+  // graduations de l'axe x : au plus 10 intervalles, pour que les nombres ne se chevauchent pas (ex. acier, λ de plusieurs dizaines de mètres)
+  const pasX = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100].find(p => xMax / p <= 10 + 1e-9) || 100;
+  const decX = pasX < 0.1 - 1e-9 ? 2 : pasX < 1 - 1e-9 ? 1 : 0;
   return (
     <svg viewBox="0 0 480 200" style={stl(480)} role="img" aria-label={label || `Photographie de l’onde à un instant : la même forme se répète tous les ${M.nbf(l, 2)} m (longueur d’onde).`}>
       <line x1={x0} x2={x1} y1={ym} y2={ym} stroke="#cbd5e1" />
-      {Array.from({ length: Math.floor(xMax / 0.5) + 1 }, (_, i) => i * 0.5).map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={150} y2={156} stroke="#475569" /><text x={X(v)} y={172} textAnchor="middle" fontSize="14" fill={COUL.txt2}>{M.nbf(v, 1)}</text></g>)}
+      {Array.from({ length: Math.floor(xMax / pasX + 1e-9) + 1 }, (_, i) => i * pasX).map(v => <g key={v}><line x1={X(v)} x2={X(v)} y1={150} y2={156} stroke="#475569" /><text x={X(v)} y={172} textAnchor="middle" fontSize="14" fill={COUL.txt2}>{M.nbf(v, decX)}</text></g>)}
       <line x1={x0} x2={x1} y1={150} y2={150} stroke="#475569" /><T x={466} y={190} s={14} c={COUL.txt2} a="end" w={600}>x (m)</T><T x={x0} y={56} s={13} c={COUL.txt2} a="start" w={600}>surpression</T>
       <polyline points={pts} fill="none" stroke={COUL.violet} strokeWidth="3" />
       {lam && p0 + l <= xMax && <g><line x1={X(p0)} x2={X(p0)} y1={40} y2={ym} stroke={COUL.orange} strokeDasharray="4 3" /><line x1={X(p0 + l)} x2={X(p0 + l)} y1={40} y2={ym} stroke={COUL.orange} strokeDasharray="4 3" />

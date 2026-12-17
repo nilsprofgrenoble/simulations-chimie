@@ -1,5 +1,5 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, ORANGE_GUIDE, Curseur, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./int1Modele";
@@ -29,41 +29,83 @@ const { verre } = M.OBJETS;
 const PV = verre.m * M.G, PIV = M.MILIEUX.huile.rho * 4 / 3 * Math.PI * verre.r ** 3 * M.G, VLV = M.vLimite(verre, M.MILIEUX.huile);
 
 // ---------- exploration ----------
+// Animation d'une date de 0 à tMax en `duree` secondes réelles (requestAnimationFrame). Mouvement réduit : on saute à la fin.
+function useAnimDate(tMax, duree, setDate) {
+  const [joue, setJoue] = useState(false), [dejaJoue, setDejaJoue] = useState(false), raf = useRef(0), depart = useRef(0), t0 = useRef(0);
+  useEffect(() => {
+    if (!joue) return undefined;
+    const pas = now => {
+      const p = t0.current + (now - depart.current) / 1000 / duree;
+      if (p >= 1) { setDate(tMax); setJoue(false); return; }
+      setDate(p * tMax); raf.current = requestAnimationFrame(pas);
+    };
+    raf.current = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(raf.current);
+  }, [joue, tMax, duree, setDate]);
+  const lancer = dateActuelle => {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setDate(tMax); return; }
+    t0.current = dateActuelle >= tMax - 1e-9 || !dejaJoue ? 0 : dateActuelle / tMax; depart.current = performance.now(); setJoue(true); setDejaJoue(true);
+  };
+  return { joue, dejaJoue, lancer, pause: () => setJoue(false) };
+}
+const BoutonAnim = ({ A, date, tMax, libelle }) => (A.joue
+  ? <button type="button" onClick={A.pause} style={styleBouton(true, '#475569')}><Pic n="pause" />Pause</button>
+  : <button type="button" onClick={() => A.lancer(date)} style={styleBouton(true, '#0369a1')}>{!A.dejaJoue ? libelle : date >= tMax - 1e-9 ? '↻ Rejouer' : date > 1e-9 ? '▶ Reprendre' : libelle}</button>);
+
 function Exploration() {
   const [ong, setOng] = useState('forces');
   const [F, setF] = useState(50), [f, setFr] = useState(20), [m, setM] = useState(30);
   const [obj, setObj] = useState('balle'), [mil, setMil] = useState('air'), [t, setT] = useState(0.5);
   const [mc, setMc] = useState(80), [vc, setVc] = useState(5), [fc, setFc] = useState(15), [dtc, setDtc] = useState(10);
+  const [tc, setTc] = useState(8);          // date du chariot (8 s : état final, comme avant l'animation)
   const ch = M.chariot({ m, F, f, tFin: 8 }), vFin = ch[ch.length - 1][1];
-  const o = M.OBJETS[obj], mi = M.MILIEUX[mil], tMaxC = obj === 'verre' && mil === 'huile' ? 0.2 : 2, tt = Math.min(t, tMaxC);
-  const cu = M.chute(o, mi, tMaxC), vMaxC = Math.max(2, Math.ceil(Math.max(...cu.map(p => p[1]), mil === 'vide' ? M.G * tMaxC : 0) / 5) * 5);
+  const iC = Math.min(ch.length - 1, Math.round(tc / 0.02)), vC = ch[iC][1];
+  const xC = ch.slice(0, iC + 1).reduce((x, p, i) => (i ? x + (p[1] + ch[i - 1][1]) / 2 * 0.02 : 0), 0);
+  const animC = useAnimDate(8, 8, setTc);
+  // Axe vertical FIXE (0 à 40 m/s) : changer les forces ne change pas l'échelle, la pente se compare d'un réglage à l'autre.
+  const VMAX_CH = 40;
+  // Huile : la bille de verre atteint sa vitesse limite en quelques millisecondes : on regarde les 20 premières millisecondes.
+  const o = M.OBJETS[obj], mi = M.MILIEUX[mil], enHuile = obj === 'verre' && mil === 'huile', tMaxC = enHuile ? 0.02 : 2, tt = Math.min(t, tMaxC);
+  // Axe vertical fixe pour une même durée (20 m/s sur 2 s : la chute libre y tient) : on compare les milieux sans changement d'échelle.
+  const cu = M.chute(o, mi, tMaxC, enHuile ? 0.00002 : 0.0005), vMaxC = enHuile ? 0.015 : 20;
   const vl = M.vLimite(o, mi);
+  const iT = Math.min(cu.length - 1, Math.round(tt / (cu[1][0] - cu[0][0]))), pT = cu[iT], zMax = cu[cu.length - 1][2];
+  const descente = zMax > 0 ? pT[2] / zMax : 0, traces = Array.from({ length: 8 }, (_, k) => (k + 1) * tMaxC / 8).filter(d => d < tt - 1e-9).map(d => cu[Math.min(cu.length - 1, Math.round(d / (cu[1][0] - cu[0][0])))][2] / zMax);
+  const animT = useAnimDate(tMaxC, 4, setT);
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }} role="tablist">{[['forces', 'Forces et vitesse'], ['chute', 'Chute verticale'], ['energie', 'Énergie et puissance']].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} onClick={() => setOng(k)} style={stylePetitBouton(ong === k, BLEU)}>{l}</button>)}</div>
       {ong === 'forces' && <div className="int1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>
-          <Chariot F={F} f={f} m={m} v={vFin} valeurP />
+          <Chariot F={F} f={f} m={m} v={tc >= 8 ? vFin : vC} valeurP sol={xC * 12} />
           <Chips items={[['ΣF (N)', nb(F > f ? F - f : 0, 0), COUL.orange], ['a (m/s²)', nb(F > f ? (F - f) / m : 0, 2), '#334155'], ['v à 8 s (m/s)', nb(vFin, 1), COUL.vert]]} />
-          <GrapheV courbes={[{ pts: ch, couleur: COUL.vert }]} tMax={8} vMax={Math.max(2, Math.ceil(vFin / 2) * 2)} tPas={1} vPas={Math.max(1, Math.ceil(vFin / 2) * 2 / 4)} label="Vitesse du chariot en fonction du temps." />
+          <GrapheV courbes={[{ pts: ch, couleur: COUL.vert }]} tMax={8} vMax={VMAX_CH} tPas={1} vPas={5} couper point={{ t: tc, v: vC, couleur: COUL.vert }} label={`Vitesse du chariot en fonction du temps (axe vertical fixe, de 0 à ${VMAX_CH} m/s) ; à t = ${nb(tc, 1)} s, v = ${nb(vC, 1)} m/s.`} />
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <BoutonAnim A={animC} date={tc} tMax={8} libelle="▶ Pousser le chariot" />
+            <span style={{ fontSize: 13.5, color: KIT.txt2 }}>t = {nb(tc, 1)} s : le point suit la courbe, le sol défile sous le chariot.</span>
+          </div>
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
-          <Curseur nom="Poussée F" valeur={F} onChange={setF} min={0} max={100} pas={5} unite={`${NB}N`} decimales={0} couleur="#ea580c" />
-          <Curseur nom="Frottement f" valeur={f} onChange={setFr} min={0} max={60} pas={5} unite={`${NB}N`} decimales={0} couleur="#b91c1c" />
-          <Curseur nom="Masse du chariot chargé" valeur={m} onChange={setM} min={10} max={80} pas={5} unite={`${NB}kg`} decimales={0} couleur="#475569" />
+          <Curseur nom="Poussée F" valeur={F} onChange={v => { animC.pause(); setF(v); }} min={0} max={100} pas={5} unite={`${NB}N`} decimales={0} couleur="#ea580c" />
+          <Curseur nom="Frottement f" valeur={f} onChange={v => { animC.pause(); setFr(v); }} min={0} max={60} pas={5} unite={`${NB}N`} decimales={0} couleur="#b91c1c" />
+          <Curseur nom="Masse du chariot chargé" valeur={m} onChange={v => { animC.pause(); setM(v); }} min={10} max={80} pas={5} unite={`${NB}kg`} decimales={0} couleur="#475569" />
           <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>Le chariot part de l’arrêt. Si la poussée ne dépasse pas le frottement, il reste immobile ; si elles sont égales en mouvement, la vitesse ne change plus.</div>
         </div></div>}
       {ong === 'chute' && <div className="int1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>
-          <Colonne objet={obj} milieu={mil} t={tt} />
-          <GrapheV courbes={[{ pts: cu.map(p => [p[0], p[1]]), couleur: COUL.violet }, ...(mil !== 'vide' ? [{ pts: [[0, 0], [tMaxC, M.G * tMaxC]], couleur: COUL.bleu, tirets: true }] : [])]} tMax={tMaxC} vMax={vMaxC} tPas={tMaxC / 4} vPas={vMaxC / 5} label="Vitesse de chute en fonction du temps (violet) et modèle de la chute libre (tirets bleus)." />
-          <Chips items={[['v (m/s)', nb(M.chute(o, mi, Math.max(0.01, tt)).slice(-1)[0][1], 3), COUL.violet], ['v limite (m/s)', Number.isFinite(vl) ? nb(vl, vl < 1 ? 4 : 1) : 'aucune', '#334155']]} />
+          <Colonne objet={obj} milieu={mil} t={tt} pts={cu.slice(0, iT + 1)} k={0.8} descente={descente} traces={traces} />
+          <GrapheV courbes={[{ pts: cu.map(p => [p[0], p[1]]), couleur: COUL.violet }, ...(mil !== 'vide' ? [{ pts: [[0, 0], [tMaxC, M.G * tMaxC]], couleur: COUL.bleu, tirets: true }] : [])]} tMax={tMaxC} vMax={vMaxC} tPas={tMaxC / 4} vPas={enHuile ? 0.005 : 5} couper point={{ t: pT[0], v: pT[1], couleur: COUL.violet, dv: enHuile ? 4 : 1 }} label={`Vitesse de chute en fonction du temps (violet) et modèle de la chute libre (tirets bleus) ; axe vertical fixe de 0 à ${nb(vMaxC, enHuile ? 3 : 0)} m/s ; point à la date choisie.`} />
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <BoutonAnim A={animT} date={tt} tMax={tMaxC} libelle="▶ Lâcher l’objet" />
+            <span style={{ fontSize: 13.5, color: KIT.txt2 }}>{enHuile ? 'Animation très ralentie (20 ms en 4 s).' : 'Animation ralentie (2 s en 4 s).'} Cercles en pointillés : positions à intervalles de temps égaux.</span>
+          </div>
+          <Chips items={[['v (m/s)', nb(pT[1], 3), COUL.violet], ['v limite (m/s)', Number.isFinite(vl) ? nb(vl, vl < 1 ? 4 : 1) : 'aucune', '#334155']]} />
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
-          <Choix nom="Objet" valeur={obj} onChange={v => { setObj(v); if (v === 'balle' && mil === 'huile') setMil('air'); }} options={Object.entries(M.OBJETS).map(([k, x]) => [k, x.nom])} />
-          <Choix nom="Milieu" valeur={mil} onChange={setMil} options={Object.entries(M.MILIEUX).filter(([k]) => !(obj === 'balle' && k === 'huile')).map(([k, x]) => [k, x.nom])} />
+          <Choix nom="Objet" valeur={obj} onChange={v => { animT.pause(); setObj(v); if (v === 'balle' && mil === 'huile') setMil('air'); }} options={Object.entries(M.OBJETS).map(([k, x]) => [k, x.nom])} />
+          <Choix nom="Milieu" valeur={mil} onChange={v => { animT.pause(); setMil(v); }} options={Object.entries(M.MILIEUX).filter(([k]) => !(obj === 'balle' && k === 'huile')).map(([k, x]) => [k, x.nom])} />
           {obj === 'balle' && <div style={{ fontSize: 13, color: KIT.txt2 }}>La balle en mousse, moins dense que l’huile, y flotterait : ce milieu n’est pas proposé pour elle.</div>}
-          <Curseur nom="Date" valeur={tt} onChange={setT} min={0} max={tMaxC} pas={tMaxC / 40} unite={`${NB}s`} decimales={tMaxC < 1 ? 3 : 2} couleur="#ea580c" />
+          <Curseur nom="Date" valeur={tt} onChange={v => { animT.pause(); setT(v); }} min={0} max={tMaxC} pas={tMaxC / 40} unite={`${NB}s`} decimales={tMaxC < 0.1 ? 4 : tMaxC < 1 ? 3 : 2} couleur="#ea580c" />
           <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>Les flèches des forces sont à l’échelle du poids. Le frottement grandit avec la vitesse.</div>
         </div></div>}
       {ong === 'energie' && <div className="int1-ex">
