@@ -102,6 +102,31 @@ export const SYSTEMES = [
   S('edta', 'Autres', 'EDTA (acide éthylènediaminetétraacétique)', [0.0, 1.5, 2.0, 2.66, 6.16, 10.24], 2, '{H}Y', 6, { note: 'Valeurs mesurées à force ionique 0,1 mol/L. Y⁴⁻ désigne l’ion éthylènediaminetétraacétate.' }),
 ];
 
+// ── noms de chaque forme (relecture du 17 déc. : un nom différent par forme) ──
+// noms : nom de chaque forme (0 = la plus protonée) ; sels : nom de l'espèce versable quand l'usage a un nom à lui
+const AA = { glycine: 'glycin', alanine: 'alanin', valine: 'valin', leucine: 'leucin', isoleucine: 'isoleucin', serine: 'sérin', threonine: 'thréonin', proline: 'prolin', phenylalanine: 'phénylalanin' };
+const COMPLEMENTS = {
+  malonique: { noms: ['acide malonique', 'ion hydrogénomalonate', 'ion malonate'] },
+  succinique: { noms: ['acide succinique', 'ion hydrogénosuccinate', 'ion succinate'] },
+  adipique: { noms: ['acide adipique', 'ion hydrogénoadipate', 'ion adipate'] },
+  fumarique: { noms: ['acide fumarique', 'ion hydrogénofumarate', 'ion fumarate'] },
+  maleique: { noms: ['acide maléique', 'ion hydrogénomaléate', 'ion maléate'] },
+  malique: { noms: ['acide malique', 'ion hydrogénomalate', 'ion malate'] },
+  tartrique: { noms: ['acide tartrique', 'ion hydrogénotartrate', 'ion tartrate'] },
+  aspartique: { noms: ['cation de l’acide aspartique', 'acide aspartique', 'ion hydrogénoaspartate', 'ion aspartate'] },
+  glutamique: { noms: ['cation de l’acide glutamique', 'acide glutamique', 'ion hydrogénoglutamate', 'ion glutamate'] },
+  cysteine: { noms: ['ion cystéinium', 'cystéine', 'ion cystéinate(1−)', 'ion cystéinate(2−)'] },
+  tyrosine: { noms: ['ion tyrosinium', 'tyrosine', 'ion tyrosinate(1−)', 'ion tyrosinate(2−)'] },
+  histidine: { noms: ['ion histidinium(2+)', 'ion histidinium(1+)', 'histidine', 'ion histidinate'] },
+  lysine: { noms: ['ion lysinium(2+)', 'ion lysinium(1+)', 'lysine', 'ion lysinate'] },
+  tris: { noms: ['ion TRIS-H⁺ (TRIS protoné)', 'TRIS'], sels: { 0: 'chlorhydrate de TRIS (TRIS-HCl)' } },
+  ethylenediamine: { noms: ['ion éthylènediammonium', 'ion 2-aminoéthylammonium', 'éthylènediamine'] },
+  edta: { noms: ['H₆Y²⁺ (EDTA deux fois protoné)', 'H₅Y⁺ (EDTA protoné)', 'acide éthylènediaminetétraacétique (H₄Y)', 'ion H₃Y⁻', 'ion H₂Y²⁻', 'ion HY³⁻', 'ion éthylènediaminetétraacétate (Y⁴⁻)'],
+    sels: { 0: 'EDTA en milieu très acide, dichlorure (H₆YCl₂)', 1: 'EDTA en milieu acide, chlorure (H₅YCl)', 3: 'EDTA monosodique (NaH₃Y)', 4: 'EDTA disodique (Na₂H₂Y), le sel usuel du laboratoire', 5: 'EDTA trisodique (Na₃HY)', 6: 'EDTA tétrasodique (Na₄Y)' } },
+};
+for (const [id, r] of Object.entries(AA)) COMPLEMENTS[id] = { noms: [`ion ${r}ium`, SYSTEMES.find(x => x.id === id).nom, `ion ${r}ate`] };
+for (const sy of SYSTEMES) if (COMPLEMENTS[sy.id]) Object.assign(sy, COMPLEMENTS[sy.id]);
+
 // ── écriture des formules ──
 const IND = '₀₁₂₃₄₅₆₇₈₉', EXP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶' };
 export const indice = n => String(n).split('').map(c => IND[+c]).join('');
@@ -132,13 +157,16 @@ function especesDuSysteme(sys) {
     if (z === 0) { formule = f; nom = nf || sys.nom; }
     else if (z < 0) {
       const cat = sys.cation || 'Na', n = -z;
-      formule = cat + (n > 1 ? indice(n) : '') + f; ions = [{ f: cat + '⁺', z: 1, n }];
+      // sels organiques écrits à la française (CH₃COONa, C₆H₅ONa) ; minéraux et formules brutes : cation devant (NaH₂PO₄)
+      const apres = n === 1 && (f.endsWith('COO') || (f.endsWith('O') && /C(?!l)/.test(f)));
+      formule = apres ? f + cat : cat + (n > 1 ? indice(n) : '') + f; ions = [{ f: cat + '⁺', z: 1, n }];
       const nomCat = cat === 'K' ? 'potassium' : 'sodium';
       nom = nf && nf.startsWith('ion ') ? `${nf.slice(4)} de ${nomCat}` : `${nf ? nf + ', ' : ''}sel de ${nomCat} (${sys.nom})`;
     } else {
       formule = f + 'Cl' + (z > 1 ? indice(z) : ''); ions = [{ f: 'Cl⁻', z: -1, n: z }];
       nom = nf && nf.startsWith('ion ') ? `chlorure ${voyelle(nf.slice(4)) ? 'd’' : 'de '}${nf.slice(4)}` : `chlorhydrate (${sys.nom}${nf ? ', ' + nf : ''})`;
     }
+    if (sys.sels && sys.sels[k]) nom = sys.sels[k];
     // l'ion hydrogénosulfate et le sulfate : on les verse comme sels de sodium (H₂SO₄ est dans les acides forts)
     out.push({ id: `${sys.id}-${k}`, famille: sys.famille, formule, nom, src: sys.src, systeme: sys.id, k, parts: { hFort: 0, ions, sys: [{ id: sys.id, k }] } });
   }

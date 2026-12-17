@@ -48,10 +48,10 @@ for (const s of SYSTEMES) { const n = s.pKas.length; for (let k = 0; k <= n; k++
 for (const c of COMP.values()) if (!['H', 'e'].includes(c.id) && !SYSTEMES.some(s => s.id === c.id)) esp(c.id, c.f, { [c.id]: 1 }, 0, 'DEF');
 // oxydoréduction (log K de Ox + n e⁻ (+ m H⁺) ⇌ Red, écrit pour la forme non composant)
 const KR = (n, E0) => n * E0 / K_NERNST;
-esp('Fe2', 'Fe²⁺', { Fe3: 1, e: 1 }, KR(1, 0.771), 'E', { redox: 'Fe³⁺/Fe²⁺ : E° = 0,771 V' });
+esp('Fe2', 'Fe²⁺', { Fe3: 1, e: 1 }, KR(1, 0.771), 'E', { redox: 'Fe³⁺/Fe²⁺ : E° = 0,771 V', note: 'En milieu sulfurique 1 mol/L, le potentiel formel du couple Fe³⁺/Fe²⁺ est 0,68 V (0,70 V en milieu chlorhydrique 1 mol/L) : sur un vrai titrage, le palier du fer est plus bas que sur la simulation.' });
 esp('MnO4', 'MnO₄⁻', { Mn2: 1, H: -8, e: -5 }, -KR(5, 1.51), 'E', { redox: 'MnO₄⁻/Mn²⁺ : E° = 1,51 V' });
-esp('Ce4', 'Ce⁴⁺', { Ce3: 1, e: -1 }, -KR(1, 1.72), 'E', { redox: 'Ce⁴⁺/Ce³⁺ : E° = 1,72 V', note: 'En milieu sulfurique 1 mol/L, le potentiel formel est 1,44 V (complexation par les sulfates, non modélisée).' });
-esp('Cr2O7', 'Cr₂O₇²⁻', { Cr3: 2, H: -14, e: -6 }, -KR(6, 1.36), 'E', { redox: 'Cr₂O₇²⁻/Cr³⁺ : E° = 1,36 V' });
+esp('Ce4', 'Ce⁴⁺', { Ce3: 1, e: -1 }, -KR(1, 1.72), 'E', { redox: 'Ce⁴⁺/Ce³⁺ : E° = 1,72 V', note: 'En milieu sulfurique 1 mol/L, le potentiel formel est 1,44 V (1,28 V en milieu chlorhydrique 1 mol/L) : complexation non modélisée.' });
+esp('Cr2O7', 'Cr₂O₇²⁻', { Cr3: 2, H: -14, e: -6 }, -KR(6, 1.36), 'E', { redox: 'Cr₂O₇²⁻/Cr³⁺ : E° = 1,36 V', note: 'Le modèle ne relie pas l’ion dichromate à l’ion chromate (pas d’équilibre entre eux) : ne pas employer ensemble dichromate et chromate.' });
 esp('I3', 'I₃⁻', { I: 3, e: -2 }, -KR(2, 0.536), 'E', { redox: 'I₃⁻/I⁻ : E° = 0,536 V' });
 esp('S4O6', 'S₄O₆²⁻', { thiosulfate: 2, e: -2 }, -KR(2, 0.080), 'E', { redox: 'S₄O₆²⁻/S₂O₃²⁻ : E° = 0,080 V' });
 // complexes (log β cumulés à partir des log K successifs)
@@ -62,9 +62,11 @@ const NOTE_EDTA = 'Constante mesurée à 20 °C et force ionique 0,1 mol/L.';
 const amines = (m, fm, ks, note) => cumul(ks).forEach((lb, i) => esp(`${m}NH3_${i + 1}`, `${fm}(NH₃)${i ? indice(i + 1) : ''}${charge(COMP.get(m).z)}`, { [m]: 1, ammonium: i + 1 }, lb, 'B', note ? { note } : {}));
 amines('Cu', 'Cu', [4.04, 3.43, 2.80, 1.48]); amines('Ag', 'Ag', [3.31, 3.91]); amines('Zn', 'Zn', [2.21, 2.29, 2.36, 2.03]);
 amines('Ni', 'Ni', [2.72, 2.17, 1.66, 1.12, 0.67, -0.03]); amines('Co', 'Co', [1.99, 1.51, 0.93, 0.64, 0.06, -0.73], 'Constantes mesurées à 20 °C.');
-// complexes hydroxo : M + i HO⁻ ⇌ M(OH)i, écrits avec H⁺ : log K = log β − 14·i
-[['Fe3', [11.81, 10.5, 12.1], ['FeOH²⁺', 'Fe(OH)₂⁺', 'Fe(OH)₃']], ['Pb', [6.3, 4.6, 3.0], ['PbOH⁺', 'Pb(OH)₂', 'Pb(OH)₃⁻']], ['Zn', [5.0], ['ZnOH⁺']]]
-  .forEach(([m, ks, fs]) => cumul(ks).forEach((lb, i) => esp(`${m}OH_${i + 1}`, fs[i], { [m]: 1, H: -(i + 1) }, lb - 14 * (i + 1), 'B')));
+// complexes hydroxo : M + i HO⁻ ⇌ M(OH)i (log β de la table, affiché tel quel), écrits avec H⁺ pour le calcul : log K = log β − 14·i
+// Fer(III) : la table range 12,1 dans la colonne K₃, mais 11,81 + 10,5 + 12,1 = 34,4 est le log β₄ connu de Fe(OH)₄⁻ (relecture du 17 déc.) :
+// dans le doute, Fe(OH)₃ dissous n'est pas modélisé.
+[['Fe3', [11.81, 10.5], ['FeOH²⁺', 'Fe(OH)₂⁺']], ['Pb', [6.3, 4.6, 3.0], ['PbOH⁺', 'Pb(OH)₂', 'Pb(OH)₃⁻']], ['Zn', [5.0], ['ZnOH⁺']]]
+  .forEach(([m, ks, fs]) => cumul(ks).forEach((lb, i) => esp(`${m}OH_${i + 1}`, fs[i], { [m]: 1, H: -(i + 1) }, lb - 14 * (i + 1), 'B', { constante: `log β = ${String(Number(lb.toFixed(2))).replace('.', ',')} (avec HO⁻)` })));
 esp('FeSCN', 'FeSCN²⁺', { Fe3: 1, thiocyanate: 1 }, 3.02, 'B');
 cumul([1.48, 0.65]).forEach((lb, i) => esp(`FeCl_${i + 1}`, i ? 'FeCl₂⁺' : 'FeCl²⁺', { Fe3: 1, Cl: i + 1 }, lb, 'B'));
 esp('AgCN2', 'Ag(CN)₂⁻', { Ag: 1, hcn: 2 }, 20.48, 'B');
@@ -97,9 +99,10 @@ solide('PbI2', 'PbI₂(s)', [['Pb', 1], ['I', 2]], 0, 8.1);
 solide('CaOH2', 'Ca(OH)₂(s)', [['Ca', 1]], 2, 5.19);
 solide('MgOH2', 'Mg(OH)₂(s)', [['Mg', 1]], 2, 11.15);
 solide('CuOH2', 'Cu(OH)₂(s)', [['Cu', 1]], 2, 19.32);
-solide('ZnOH2', 'Zn(OH)₂(s)', [['Zn', 1]], 2, 15.52, { note: 'Forme amorphe.' });
+solide('ZnOH2', 'Zn(OH)₂(s)', [['Zn', 1]], 2, 15.52, { note: 'Forme amorphe. Sa redissolution en ion zincate en milieu très basique n’est pas modélisée (constantes jugées peu fiables par la table).' });
 solide('NiOH2', 'Ni(OH)₂(s)', [['Ni', 1]], 2, 15.2);
 solide('CoOH2', 'Co(OH)₂(s)', [['Co', 1]], 2, 14.9);
+solide('PbO', 'PbO(s)', [['Pb', 1]], 2, 15.1, { couleur: 'jaune', note: 'Équilibre de la table : PbO + H₂O ⇌ Pb²⁺ + 2 HO⁻.' });
 solide('FeOH3', 'Fe(OH)₃(s)', [['Fe3', 1]], 3, 38.8);
 solide('FeOH2', 'Fe(OH)₂(s)', [['Fe2', 1]], 2, 15.1);
 solide('MnOH2', 'Mn(OH)₂(s)', [['Mn2', 1]], 2, 12.8);

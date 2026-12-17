@@ -120,5 +120,9 @@ ok(M.courbe({ becher: [{ id: 'glycine-1', c: 0.01 }], V0: 20, Veau: 0, burette: 
 const phS = M.courbe({ becher: [{ id: 'phosphorique-0', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } }, 6, 60, { sigma: true });
 ok(phS.manquants.length === 0 && phS.every(q => q.sigma > 0), 'acide phosphorique : σ simulée');
 
+{ // relecture du 17 déc. : un nom par espèce, sels organiques à la française
+  const noms = C.ESPECES.map(e => e.nom); ok(new Set(noms).size === noms.length, 'chaque espèce versable a un nom différent');
+  ok(C.espece('acetique-1').formule === 'CH₃COONa' && C.espece('phenol-1').formule === 'C₆H₅ONa' && C.espece('phosphorique-1').formule === 'NaH₂PO₄', 'formules des sels');
+}
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);
