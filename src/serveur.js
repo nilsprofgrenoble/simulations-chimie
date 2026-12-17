@@ -26,8 +26,10 @@ function lireSession() {
   return null;
 }
 let session = lireSession();
+const lignee = new Set();   // jetons de renouvellement déjà remplacés dans cet onglet (pour répondre à un onglet resté sur l'un d'eux)
 const abonnes = new Set();
 function ecrireSession(s) {
+  if (!s || s.user?.id !== session?.user?.id) lignee.clear();   // déconnexion ou autre compte : les anciens jetons ne sont plus à donner
   session = s;
   for (const p of [false, true]) {
     try {
@@ -72,22 +74,70 @@ const messageDe = async r => {
 };
 
 // ── Jeton d'accès : renouvelé automatiquement quand il approche de son expiration ──
+// Un document ouvert dans un NOUVEL ONGLET reçoit une copie de la session de l'onglet d'origine (même jeton de renouvellement), même sans
+// « rester connecté ». Chaque jeton de renouvellement ne sert qu'une fois : quand les deux onglets le renouvelaient chacun de leur côté
+// (au bout d'une heure environ), Supabase refusait le second (« refresh_token_already_used », 9 fois pendant la séance du 17/12/2026),
+// l'élève était déconnecté et devait se reconnecter.
+// Désormais les onglets du site se passent les jetons renouvelés (canal entre onglets, rien n'est écrit sur l'appareil) et ne renouvellent
+// jamais en même temps (verrou partagé entre onglets).
+const canal = typeof BroadcastChannel !== 'undefined' && !EN_RECOLTE ? new BroadcastChannel('sb-jetons-v1') : null;
+const nouveauxJetons = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600) });
+function adopterJetons(ancien, j) {
+  if (!session || session.refresh_token !== ancien || !j?.refresh_token || j.refresh_token === ancien) return false;
+  lignee.add(ancien);
+  ecrireSession({ ...session, ...jetonsDe(j) });
+  return true;
+}
+const attentes = new Map();
+if (canal) canal.onmessage = e => {
+  const m = e.data || {};
+  if (!session || m.uid !== session.user?.id) return;   // seulement entre onglets du même compte
+  if (m.type === 'renouvele') adopterJetons(m.de, m.jetons);   // un autre onglet vient de renouveler le jeton que cet onglet utilise aussi
+  else if (m.type === 'demande' && lignee.has(m.rt)) canal.postMessage({ type: 'reponse', n: m.n, uid: m.uid, de: m.rt, jetons: jetonsDe(session) });
+  else if (m.type === 'reponse' && attentes.has(m.n)) { attentes.get(m.n)(m); attentes.delete(m.n); }
+};
+// Un autre onglet a-t-il déjà renouvelé ce jeton ? (réponse attendue au plus 250 ms)
+function demanderAutresOnglets(rt) {
+  if (!canal || !rt) return Promise.resolve(null);
+  const n = Math.random().toString(36).slice(2);
+  return new Promise(ok => {
+    const t = setTimeout(() => { attentes.delete(n); ok(null); }, 250);
+    attentes.set(n, m => { clearTimeout(t); ok(m.de === rt ? m.jetons : null); });
+    canal.postMessage({ type: 'demande', n, rt, uid: session?.user?.id });
+  });
+}
+const avecVerrou = f => (typeof navigator !== 'undefined' && navigator.locks?.request ? navigator.locks.request('sb-renouvellement', f) : f());
 let renouvellement = null;
 async function renouveler(force = false) {
   if (renouvellement) return renouvellement;
-  const avant = session?.refresh_token;
-  relireAutresOnglets();
-  // déjà renouvelé par un autre onglet, ou pas encore nécessaire (force : le serveur a refusé le jeton)
-  if (session && (session.refresh_token !== avant || (!force && session.expires_at - Date.now() / 1000 >= 60))) return undefined;
-  const s = session;
-  if (!s) throw new ErreurServeur('Non connecté.', 401);
+  if (!session) throw new ErreurServeur('Non connecté.', 401);
+  const avant = session.refresh_token;
   renouvellement = (async () => {
     try {
-      const r = await fetch(`${URL_SB}/auth/v1/token?grant_type=refresh_token`, {
-        method: 'POST', headers: { apikey: CLE_PUBLIQUE, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
-      if (!r.ok) { if (r.status >= 400 && r.status < 500) ecrireSession(null); throw new ErreurServeur('Session expirée : reconnectez-vous.', r.status); }
-      const j = await r.json();
-      if (session) ecrireSession({ ...session, access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600) });
+      await avecVerrou(async () => {
+        relireAutresOnglets();
+        // déjà renouvelé par un autre onglet (pendant l'attente du verrou), ou pas encore nécessaire (force : le serveur a refusé le jeton)
+        if (!session || session.refresh_token !== avant || (!force && session.expires_at - Date.now() / 1000 >= 60)) return;
+        if (adopterJetons(avant, await demanderAutresOnglets(avant))) return;
+        const s = session;
+        let r = null;
+        try {
+          r = await fetch(`${URL_SB}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST', headers: { apikey: CLE_PUBLIQUE, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+        } catch { throw new ErreurServeur('Serveur injoignable : vérifiez votre connexion internet.', 0); }
+        if (!r.ok) {
+          // refusé : un autre onglet l'a peut-être renouvelé juste avant (navigateur sans verrou partagé) ; sinon, la session est vraiment finie
+          if (adopterJetons(avant, await demanderAutresOnglets(avant))) return;
+          if (r.status >= 400 && r.status < 500 && session?.refresh_token === avant) ecrireSession(null);
+          throw new ErreurServeur('Session expirée : reconnectez-vous.', r.status);
+        }
+        const j = nouveauxJetons(await r.json());
+        if (session && session.refresh_token === avant) {
+          lignee.add(avant);
+          ecrireSession({ ...session, ...j });
+          if (canal) canal.postMessage({ type: 'renouvele', uid: session.user?.id, de: avant, jetons: j });
+        }
+      });
     } finally { renouvellement = null; }
   })();
   return renouvellement;

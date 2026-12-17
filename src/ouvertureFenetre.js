@@ -11,8 +11,10 @@ export function lireOuverture() {
 export function effacerOuverture() { try { window.sessionStorage.removeItem(CLE); } catch { /* rien */ } }
 export const IDS_OUTILS = { grapheur: 124, tableur: 324, texte: 325 };
 export function aller(outil, id) {
-  if (id) demanderOuverture(id);
-  const u = new URL(window.location.href); u.searchParams.set('sim', String(IDS_OUTILS[outil])); u.searchParams.delete('ex');
+  if (id) demanderOuverture(id); else effacerOuverture();
+  // l'adresse ne garde pas le document de la page quittée (?ouvrir=…, ?copie=…) : il appartient à un autre outil (voir App.jsx, naviguer)
+  const u = new URL(window.location.href); u.searchParams.set('sim', String(IDS_OUTILS[outil])); ['ex', 'ouvrir', 'copie'].forEach(k => u.searchParams.delete(k));
+  if (id) u.searchParams.set('ouvrir', String(id));   // un rechargement de la page rouvre bien ce document
   window.location.assign(u.toString());
 }
 // Ouvrir un document dans un NOUVEL ONGLET, en présentation « document » (sans l'en-tête du site), comme un document Google.

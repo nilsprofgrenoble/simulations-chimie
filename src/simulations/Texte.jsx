@@ -5,7 +5,7 @@ import { useZoom, useMoletteZoom, PALIERS_ZOOM } from "./zoomOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
-import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX } from "../grapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MAX, NOM_CONTENU } from "../grapheurClasse";
 import { chiffresSignificatifs, rectSel, casesDuRect, fusionsTouchees, fusionner, separer, inserer as insererTab, supprimer as supprimerTab } from "./texteTableau";
 import { figDeTableau, celluleCouvrante, offsetDans, placerDans, texteCase } from "./texteTableauPage";
 import { lireDom, rendreDans, domConforme, assainirDoc, garderImposes, ajouterZonesLibres, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
@@ -90,6 +90,7 @@ const AIDE = [
   'Le document est enregistré automatiquement dans votre compte (votre professeur peut le lire). Un document partagé est modifié en direct : si deux personnes écrivent dans le même paragraphe au même moment, la modification la plus récente est gardée ; des paragraphes différents se combinent.',
 ];
 
+const HTML_ICONE_EQ = { __html: eqVersHtml(['FO', 'a', 'FS', 'b', 'FC']) };   // icône du bouton « Équation » (calculée une fois)
 const telecharger = (nom, contenu, mime) => {
   const url = URL.createObjectURL(new Blob([contenu], { type: mime + ';charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
@@ -850,6 +851,10 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
   const mp = useMemo(() => assainirMp(doc.mp), [doc.mp]), couleurMp = COULEURS_MEP[mp.c];
   const changerMp = m => h.etape(() => setEtat(av => ({ ...(av && av.ordre ? av : videDoc()), mp: m })));
   const titreDoc = (infoImpression && infoImpression.titre) || 'Document';
+  // HTML de l'en-tête et de l'icône « Équation » : objets gardés d'un affichage à l'autre. Avec un nouvel objet à chaque affichage, React réécrit
+  // ce HTML à chaque lettre tapée (le navigateur doit alors tout relire et recalculer) : c'était l'une des causes des ralentissements de la frappe.
+  const cleEntete = JSON.stringify(infoImpression || {});
+  const htmlEntete = useMemo(() => ({ __html: enteteCompteRendu({ ...JSON.parse(cleEntete), titre: titreDoc, mp }) }), [cleEntete, titreDoc, mp]);
   // Clic sur le titre du bandeau : on place le curseur dans le champ « Nom du document » de la barre du haut (le nom d'une copie de devoir est celui du devoir)
   const surClicTitre = ev => {
     if (lecture || !ev.target.closest('h1')) return;
@@ -916,7 +921,11 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     }).filter(Boolean);
     setFinsPage(f => (JSON.stringify(f) === JSON.stringify(liste) ? f : liste));
   }, [mise]);
-  useLayoutEffect(() => { placerFins(); }, [placerFins, doc, zoom.z, plein]);
+  // Traits « fin de la page » : replacés tout de suite quand la mise en page, le zoom ou le plein écran changent ; pendant la frappe, seulement
+  // après une courte pause. Les replacer à chaque touche forçait le navigateur à recalculer toute la page (images comprises) à chaque lettre :
+  // sur les ordinateurs lents du lycée, la frappe et la souris se figeaient (« Pages ne répondant pas », 17/12/2026).
+  useLayoutEffect(() => { placerFins(); }, [placerFins, zoom.z, plein]);
+  useEffect(() => { const t = setTimeout(placerFins, 400); return () => clearTimeout(t); }, [placerFins, doc]);
   useEffect(() => {
     const r = racine.current, c = cadre.current; if (!r || typeof ResizeObserver === 'undefined') return undefined;
     const ro = new ResizeObserver(() => placerFins()); ro.observe(r); if (c) ro.observe(c);
@@ -1001,7 +1010,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         <Bt titre="Souligné (Ctrl+U)" on={() => (tabCtx ? actionTab(basculerCases('u')) : commande('underline'))} actif={tabCtx ? tabCtx.tous('u') : barre.u} style={{ textDecoration: 'underline' }}>S</Bt>
         <Bt titre="Indice : petit chiffre en bas (H₂O)" on={() => commande('subscript')} off={!!tabCtx} actif={barre.sub}><span className="tx-ie" aria-label="Indice">x<span className="tx-ie-b tx-ie-bas">2</span></span></Bt>
         <Bt titre="Exposant : petit chiffre en haut (m², mol·L⁻¹)" on={() => commande('superscript')} off={!!tabCtx} actif={barre.sup}><span className="tx-ie" aria-label="Exposant">x<span className="tx-ie-b tx-ie-haut">2</span></span></Bt>
-        <Bt titre="Équation : vraies fractions, exposants, indices (sélectionnez « a / b » pour le transformer)" on={() => ouvrirEquation()} off={!!tabCtx} actif={!!eqEd}><span className="tx-eq tx-eq-ico" aria-hidden="true" dangerouslySetInnerHTML={{ __html: eqVersHtml(['FO', 'a', 'FS', 'b', 'FC']) }}/> Équation</Bt>
+        <Bt titre="Équation : vraies fractions, exposants, indices (sélectionnez « a / b » pour le transformer)" on={() => ouvrirEquation()} off={!!tabCtx} actif={!!eqEd}><span className="tx-eq tx-eq-ico" aria-hidden="true" dangerouslySetInnerHTML={HTML_ICONE_EQ}/> Équation</Bt>
         <span className="tb-sep"/>
         <Menu compact nom={<span style={{ fontWeight: 800, borderBottom: '3px solid #dc2626' }}>A</span>} aide="Couleur du texte">
           <div className="tb-pastilles tx-pal" role="group" aria-label="Couleur du texte">{COULEURS_TEXTE.map(([n, c]) => <button type="button" key={c} onClick={() => (tabCtx ? actionTab(colorerCases('fg', c === '#111827' ? 0 : c)) : commande('foreColor', c))} aria-label={`Texte ${n.toLowerCase()}`} title={`Texte ${n.toLowerCase()}`} className="tb-pastille" style={{ background: c }}/>)}</div>
@@ -1107,7 +1116,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
         </div>; })()}
         {(mp.bandeau !== 'aucun' || mp.haut.trim()) && <div className="tx-mep-tete" data-mep-ecran style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} onClick={surClicTitre} onDoubleClick={ev => { if (!lecture && !ev.target.closest('h1')) setPanneauMep(true); }} title={lecture ? undefined : 'Cliquez sur le titre pour le modifier ; double-clic ailleurs : mise en page'}>
           {mp.haut.trim() && <div className="tx-mep-haut">{mp.haut}</div>}
-          <div dangerouslySetInnerHTML={{ __html: enteteCompteRendu({ ...infoImpression, titre: titreDoc, mp }) }}/></div>}
+          <div dangerouslySetInnerHTML={htmlEntete}/></div>}
         <div ref={racine} className={'tx-page' + (verrou ? ' tx-verrou' : '')} style={zoom.z !== 1 ? { zoom: zoom.z } : undefined} contentEditable={!lecture} suppressContentEditableWarning spellCheck={!lecture} tabIndex={lecture ? 0 : undefined} aria-readonly={lecture ? 'true' : undefined} lang="fr" role="textbox" aria-multiline="true" aria-label={lecture ? 'Document en lecture seule : le texte peut être sélectionné et copié' : 'Document'}
           onInput={ev => { if (!saisieCase(ev)) pousser(); }} onClick={surClicPage} onKeyDown={touche} onPointerMove={survolPage} onPointerDown={appuiPage} onDoubleClick={doubleClicPage} onPointerLeave={() => { if (survolTab.current && !redim.current) { survolTab.current.classList.remove('tx-tab-redim'); survolTab.current = null; } }} onPaste={coller} onDrop={ev => ev.preventDefault()} onBlur={pousser}
           onFocus={() => { document.execCommand('defaultParagraphSeparator', false, 'div'); }}/>
@@ -1141,10 +1150,11 @@ function TexteLocal({ eleve, onOuvrir }) {
 // un document personnel n'affiche pas le nom de son auteur par défaut (il se règle dans Mise en page).
 const infoPourImpression = meta => meta ? { titre: meta.titre, devoir: meta.cours && meta.cours.titre, eleve: !meta.moi_proprio || meta.cours ? meta.proprietaire : '' } : null;
 function TextePartage({ id, onOuvrir }) {
-  const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  const { etat, setEtat, meta, statut, etranger } = useEspacePartage(id, 'texte');
   useIconeOnglet(typeDocument('texte', meta));   // texte d'un devoir complété par les élèves : icône « compte rendu »
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
+  if (etranger) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-avert" role="alert" data-doc-etranger><Pic n="warn"/> Ce document contient {NOM_CONTENU[etranger] || 'le contenu d’un autre outil'} au lieu du texte : il a sans doute été écrasé par erreur. Pour retrouver le texte, cliquez sur <b>Versions précédentes</b> (chronomètre, en haut) et restaurez la dernière version d’avant. Rien n’est enregistré ici en attendant.</div></div>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
   return <CadreDevoir meta={meta} statut={statut} outil="texte" lectureCopiable><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta)} lecture={!!(meta && meta.lecture_seule)}/></></CadreDevoir>;
 }

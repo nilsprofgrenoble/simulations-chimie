@@ -220,7 +220,7 @@ function Miniature({ f }) {
 const STATUT = { chargement: 'Ouverture…', ok: 'Enregistré', envoi: 'Enregistrement…', fusion: 'Mise à jour…', 'hors-ligne': 'Hors ligne : enregistrement dès le retour du réseau', inaccessible: 'Document indisponible' };
 
 function Tiroir({ id, cible, visible, large, fermer, dest, setDest, choisie, apiRef, verifRef, sourceId, onInfo, flash, montrer, choisir }) {
-  const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  const { etat, setEtat, meta, statut } = useEspacePartage(id, 'texte');   // compte rendu : jamais réécrit s'il contient autre chose qu'un texte
   const session = useSession();
   const lecture = !!(meta && (meta.lecture_seule || (meta.cours && meta.cours.mode === 'copie' && meta.cours.rendu_le)));
   useEffect(() => { apiRef.current = { etat, setEtat, lecture }; }, [apiRef, etat, setEtat, lecture]);

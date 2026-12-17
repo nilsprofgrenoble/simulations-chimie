@@ -36,6 +36,8 @@ export const API = {
   dossierSupprimer: id => appel('grapheur_dossier_supprimer', { p_id: id }),
   deplacer: (id, dossier) => appel('grapheur_deplacer', { p_id: id, p_dossier: dossier }),
   lire: id => appel('grapheur_lire', { p_id: id }),
+  // relecture légère (supabase/78-grapheur-lire-leger.sql) : sans le contenu (« etat ») si la version n'a pas changé ; { inchange: true } dans ce cas
+  lireSiChange: (id, version) => appel('grapheur_lire_si_change', { p_id: id, p_version: version }),
   ecrire: (id, version, etat) => appel('grapheur_ecrire', { p_id: id, p_version: version, p_etat: etat }),
   // modèles déposés par l'enseignant (supabase/36-modeles-enseignant.sql)
   mesClasses: () => appel('grapheur_mes_classes'),
@@ -108,16 +110,33 @@ export function useSauvegardePrincipal(etat, actif, outil = 'grapheur') {
   return statut;   // '' : rien d'envoyé, 'ok' : enregistré, 'echec' : pas enregistré (hors ligne, ou script SQL absent)
 }
 
+// Outil auquel correspond le contenu d'un document : 'texte' (paragraphes), 'tableur' (feuilles), 'grapheur' (courbes) ; null si on ne sait pas
+export function formeEtat(e) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
+  if (Array.isArray(e.ordre) && e.b && typeof e.b === 'object') return 'texte';
+  if ((e.o && typeof e.o === 'object') || (e.c && typeof e.c === 'object' && 'nl' in e)) return 'tableur';
+  if ('lignes' in e || 'modeP' in e || 'ptsP' in e) return 'grapheur';
+  return null;
+}
+
 // ── Une fenêtre partagée : état local + synchronisation avec le serveur ──
-export function useEspacePartage(id) {
-  const [etat, setEtatBrut] = useState(null), [meta, setMeta] = useState(null), [statut, setStatut] = useState('chargement');
-  const r = useRef({ base: null, local: null, version: 0, sale: false, envoi: false, timer: null, vivant: true, lecture: false });
+// outil : outil qui ouvre le document. Si le contenu est celui d'un AUTRE outil (un tableur ouvert à la place d'un compte rendu, par exemple),
+// le document n'est ni affiché ni jamais réécrit (« etranger » : outil du contenu trouvé). Le 17/12/2026, un tableur ouvert par erreur sur un
+// compte rendu y avait enregistré ses cases à la place du texte. Les « versions précédentes » restent accessibles pour le restaurer.
+export function useEspacePartage(id, outil = null) {
+  const [etat, setEtatBrut] = useState(null), [meta, setMeta] = useState(null), [statut, setStatut] = useState('chargement'), [etranger, setEtranger] = useState(null);
+  const r = useRef({ base: null, local: null, version: 0, sale: false, envoi: false, timer: null, vivant: true, lecture: false, etranger: null });
+  const verifier = useCallback(e => {
+    const f = outil ? formeEtat(e) : null, x = f && f !== outil ? f : null;
+    r.current.etranger = x; setEtranger(x);
+    return x;
+  }, [outil]);
   const adopter = useCallback((rep, fusion) => {
     const s = r.current;
-    if (fusion) s.local = fusionner(s.base, s.local, rep.etat); else s.local = rep.etat;
+    if (fusion && !s.etranger) s.local = fusionner(s.base, s.local, rep.etat); else s.local = rep.etat;
     s.base = rep.etat; s.version = rep.version;
-    setEtatBrut(s.local);
-  }, []);
+    setEtatBrut(verifier(s.local) ? null : s.local);
+  }, [verifier]);
   const pousser = useCallback(async () => {
     const s = r.current;
     if (s.envoi || !s.sale) return;
@@ -150,33 +169,44 @@ export function useEspacePartage(id) {
         if (arret) return;
         if (!rep) { setStatut('inaccessible'); return; }
         s.base = rep.etat; s.local = rep.etat; s.version = rep.version; s.sale = false; s.lecture = !!rep.lecture_seule;
-        setEtatBrut(rep.etat); setMeta(rep); setStatut('ok');
+        setEtatBrut(verifier(rep.etat) ? null : rep.etat); setMeta(rep); setStatut('ok');
       } catch { if (!arret) setStatut('hors-ligne'); }
     };
     charger();
+    // Relecture toutes les 2,5 s : seulement les informations du document (titre, devoir, retour…) tant que sa version n'a pas changé ;
+    // le contenu n'est téléchargé que s'il a été modifié ailleurs (camarade, autre onglet). Sans le script SQL 78 : relecture complète, comme avant.
+    let leger = true, enCours = false, cleMeta = '';
     const veille = setInterval(async () => {
-      if (document.hidden || s.version === 0) return;
+      if (document.hidden || s.version === 0 || enCours) return;
+      enCours = true;   // réseau lent : on n'empile pas les relectures
       try {
-        const rep = await API.lire(id);
+        let rep = null;
+        if (leger) { try { rep = await API.lireSiChange(id, s.version); } catch (e) { if (e.statut === 404) leger = false; else throw e; } }
+        if (!leger) rep = await API.lire(id);
         if (arret || !rep) return;
-        setMeta(rep);
+        const { etat: _e, inchange: _i, ...m } = rep; void _e; void _i;
+        const cle = JSON.stringify(m);
+        if (cle !== cleMeta) { cleMeta = cle; setMeta(rep.inchange ? { ...m } : rep); }   // nouvel affichage seulement si quelque chose a changé
+        if (rep.inchange) return;
         if (rep.version > s.version) {
           if (!s.sale && !s.envoi) { adopter(rep, false); setStatut('ok'); }
           else { adopter(rep, true); planifier(); }
         }
       } catch { /* on réessaie au prochain passage */ }
+      finally { enCours = false; }
     }, 2500);
     return () => { arret = true; s.vivant = false; clearInterval(veille); clearTimeout(s.timer); if (s.sale) API.ecrire(id, s.version, s.local).catch(() => {}); };
-  }, [id, adopter, planifier]);
+  }, [id, adopter, planifier, verifier]);
 
   const setEtat = useCallback(f => {
     const s = r.current;
-    if (s.local === null || s.lecture) return;   // document en lecture seule : rien n'est jamais écrit
+    if (s.local === null || s.lecture || s.etranger) return;   // document en lecture seule, ou contenu d'un autre outil : rien n'est jamais écrit
     s.local = typeof f === 'function' ? f(s.local) : f; s.sale = true;
     setEtatBrut(s.local); setStatut('envoi'); planifier();
   }, [planifier]);
-  return { etat, setEtat, meta, statut };
+  return { etat, setEtat, meta, statut, etranger };
 }
+export const NOM_CONTENU = { texte: 'un compte rendu (traitement de texte)', tableur: 'une feuille du tableur', grapheur: 'un graphique du grapheur' };
 
 const TEXTE_STATUT = { chargement: 'Chargement…', ok: '✔ Enregistré dans votre compte', envoi: 'Enregistrement…', fusion: 'Fusion avec la modification d’un camarade…', 'hors-ligne': '⚠ hors ligne : vos modifications seront envoyées au retour du réseau', inaccessible: '⚠ document introuvable ou accès retiré' };
 export const texteStatut = s => TEXTE_STATUT[s] || '';
