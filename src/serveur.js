@@ -81,6 +81,8 @@ const messageDe = async r => {
 // Désormais les onglets du site se passent les jetons renouvelés (canal entre onglets, rien n'est écrit sur l'appareil) et ne renouvellent
 // jamais en même temps (verrou partagé entre onglets).
 const canal = typeof BroadcastChannel !== 'undefined' && !EN_RECOLTE ? new BroadcastChannel('sb-jetons-v1') : null;
+// sous Node (scripts de construction du site, qui chargent ce fichier), un canal ouvert empêcherait le script de se terminer
+canal?.unref?.();
 const nouveauxJetons = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600) });
 function adopterJetons(ancien, j) {
   if (!session || session.refresh_token !== ancien || !j?.refresh_token || j.refresh_token === ancien) return false;
