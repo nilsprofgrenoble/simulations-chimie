@@ -14,7 +14,7 @@ import { CLE_ARDUINO } from "../passerelleArduino";
 import { useMesuresArduino } from "./chateauLaboMesures";
 import { SOURCES, SYSTEMES } from "./simTitrageCatalogue";
 import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol, MILIEUX, COUPLES_FORMELS } from "./simChimie";
-import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut, especesDuMilieu, HYPOTHESES_FORMELS, HYPOTHESES_RETOUR, volumeInitial } from "./simTitrageG";
+import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut, especesDuMilieu, HYPOTHESES_FORMELS, HYPOTHESES_RETOUR, HYPOTHESES_ASCORBIQUE, ascorbiqueOxyde, ascorbiqueNonModelise, volumeInitial } from "./simTitrageG";
 import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
 import SchemaMontage from "./SimTitrageMontage";
@@ -512,7 +512,7 @@ export function SimulateurTitrage() {
     <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>Décochez un précipité qui ne se forme pas en pratique (formation lente, sursaturation) : il est alors exclu du calcul.</p>
   </Repli>;
   const blocHypotheses = <Repli titre="Hypothèses du modèle" data="hypotheses">
-    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{p && p.exces ? ' ' + HYPOTHESES_RETOUR : ''}{milieuChoisi ? ' ' + HYPOTHESES_FORMELS(milieuChoisi) : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention. Teintes du schéma : indicatives (absorption approchée de chaque espèce colorée). {exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
+    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{p && p.exces ? ' ' + HYPOTHESES_RETOUR : ''}{ascorbiqueOxyde(p) ? ' ' + HYPOTHESES_ASCORBIQUE : ''}{milieuChoisi ? ' ' + HYPOTHESES_FORMELS(milieuChoisi) : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention. Teintes du schéma : indicatives (absorption approchée de chaque espèce colorée). {exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
   </Repli>;
 
   // constantes et notes des couples et espèces présents
@@ -536,9 +536,8 @@ export function SimulateurTitrage() {
     {panneauEtapes}
   </section>;
   // réactions que le modèle ne calcule pas : prévenir au lieu de tracer une courbe trompeuse
-  const ids = p ? [...p.becher.map(x => x.id), p.burette.id, ...(p.exces ? [p.exces.id] : [])] : [];
-  const alerteNonModelise = ids.some(id => id.startsWith('ascorbique-')) && ids.some(id => { const T = reactif(id)?.T || {}; return (T.e || 0) < 0 || ((T.Fe3 || 0) > 0 && !((T.e || 0) > 0)); })
-    ? 'Non modélisé : l’oxydation de l’acide ascorbique (vitamine C) par un oxydant (diiode, permanganate…) n’est pas dans le modèle, faute de constante dans les tables utilisées. La courbe affichée ne décrit donc pas ce dosage.' : '';
+  const alerteNonModelise = ascorbiqueNonModelise(p)
+    ? 'Non modélisé : l’oxydation de l’acide ascorbique (vitamine C) par les ions fer(III) n’est pas dans le modèle. La courbe affichée ne décrit donc pas ce mélange.' : '';
   const nomsGrandeur = { pH: 'pH-métrie', sigma: 'conductimétrie', E: 'potentiométrie', pX: `${nomPX(px || 'X')} (calculé)` };
   const carteMesure = <section style={{ ...carte, padding: etroit ? '10px 8px' : '12px 14px' }} data-bloc="courbe">
     {p && <p data-resume-suivi="1" style={{ margin: '0 0 6px', fontSize: 14, color: KIT.txt2 }}>
