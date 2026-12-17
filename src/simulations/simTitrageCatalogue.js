@@ -148,3 +148,28 @@ export const chargeEspece = e => e.parts.hFort + e.parts.ions.reduce((s, i) => s
 // Recherche sans accents ni majuscules, sur le nom et la formule (les indices sont lus comme des chiffres)
 const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 0x2080)).toLowerCase();
 export const trouver = (texte, liste = ESPECES) => { const t = plat(texte.trim()); return t ? liste.filter(e => plat(e.nom + ' ' + e.formule).includes(t)) : liste; };
+
+// ── conductivités ioniques molaires limites (25 °C, dilution infinie), PAR CHARGE (λ « équivalente », S·cm²·mol⁻¹) ──
+// La contribution d'un ion de charge z et de concentration c (mol/L) à la conductivité vaut c·|z|·λ en mS·cm⁻¹.
+// Sources (relevé de aqion.de, « Table of Diffusion Coefficients ») :
+//   V : P. Vanýsek, « Ionic conductivity and diffusion at infinite dilution », CRC Handbook of Chemistry and Physics (1992/93) ;
+//   P : base phreeqc.dat du logiciel PhreeqC (USGS), valeurs déduites des coefficients de diffusion.
+// Un ion sans valeur sourcée n'a pas de λ : la conductivité n'est alors pas simulée (on le dit, on n'invente rien).
+export const SOURCES_LAMBDA = {
+  V: 'P. Vanýsek, CRC Handbook of Chemistry and Physics (1992/93), d’après aqion.de',
+  P: 'base de données du logiciel PhreeqC (USGS), d’après aqion.de',
+};
+const L = (lam, src) => ({ lam, src });
+export const LAMBDA_IONS = { 'H₃O⁺': L(349.6, 'P'), 'HO⁻': L(197.9, 'P'), 'Na⁺': L(50.0, 'P'), 'K⁺': L(73.6, 'P'), 'Cl⁻': L(76.2, 'P'), 'NO₃⁻': L(71.4, 'P') };
+export const LAMBDA_FORMES = {
+  'ammonium-0': L(74.4, 'P'),
+  'phosphorique-1': L(31.8, 'P'), 'phosphorique-2': L(51.8, 'P'), 'phosphorique-3': L(68.9, 'P'),
+  'carbonique-1': L(44.3, 'P'), 'carbonique-2': L(71.7, 'P'),
+  'sulfate-0': L(50.0, 'P'), 'sulfate-1': L(80.4, 'P'),
+  'h2s-1': L(65.0, 'P'), 'h2s-2': L(54.9, 'P'),
+  'hf-1': L(54.8, 'P'), 'hcn-1': L(78.0, 'V'), 'nitreux-1': L(71.7, 'P'),
+  'acetique-1': L(40.9, 'V'), 'formique-1': L(54.6, 'V'), 'benzoique-1': L(32.4, 'V'), 'lactique-1': L(38.8, 'V'), 'salicylique-1': L(36.0, 'V'),
+  'oxalique-1': L(40.2, 'V'), 'oxalique-2': L(74.1, 'V'),
+  'citrique-1': L(30.0, 'V'), 'citrique-3': L(70.2, 'V'),
+  'malique-2': L(58.8, 'V'), 'maleique-2': L(61.9, 'V'), 'succinique-2': L(58.8, 'V'), 'tartrique-2': L(59.6, 'V'), 'phtalique-2': L(52.3, 'V'),
+};

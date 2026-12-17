@@ -100,5 +100,25 @@ ok(M.diagnosticBurette({ becher: [{ id: 'phenol-0', c: 1e-4 }], V0: 10, Veau: 0,
 const t0 = Date.now(); M.courbe({ becher: [{ id: 'phosphorique-0', c: 0.05 }, { id: 'citrique-0', c: 0.02 }, { id: 'ammonium-0', c: 0.01 }, { id: 'edta-2', c: 0.01 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } }, 25, 500);
 ok(Date.now() - t0 < 300, `rapidité : ${Date.now() - t0} ms`);
 
+// ── conductimétrie ──
+const eau = { becher: [], V0: 10, Veau: 0, burette: { id: 'naoh', c: 0.1 } };
+pr(M.conductivite(eau, 0).sigma * 1000, 0.0547, 0.002, 'eau pure : 0,055 µS/cm');
+pr(M.conductivite({ becher: [{ id: 'hcl', c: 0.01 }, { id: 'naoh', c: 0.01 }], V0: 10, Veau: 0, burette: { id: 'naoh', c: 0.1 } }, 0).sigma, 0.01 * (50.0 + 76.2), 1e-4, 'NaCl 0,01 mol/L : 1,262 mS/cm');
+const hclS = { becher: [{ id: 'hcl', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } };
+const cH = M.courbe(hclS, 4, 400, { sigma: true });
+ok(cH.manquants.length === 0, 'HCl par NaOH : toutes les λ connues');
+let iMin = 0; cH.forEach((q, i) => { if (q.sigma < cH[iMin].sigma) iMin = i; });
+pr(cH[iMin].V, 2, 0.02, 'HCl par NaOH : minimum de σ à l’équivalence (2 mL)');
+ok(cH[0].sigma > cH[iMin].sigma && cH[400].sigma > cH[iMin].sigma, 'HCl par NaOH : courbe en V');
+const acS = { becher: [{ id: 'acetique-0', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } };
+const cA = M.courbe(acS, 4, 400, { sigma: true });
+const pente = (a, b) => (cA[b].sigma - cA[a].sigma) / (cA[b].V - cA[a].V);
+ok(pente(100, 180) > 0 && pente(260, 380) > 2 * pente(100, 180), 'acide éthanoïque par NaOH : σ croît, pente plus forte après l’équivalence');
+const citS = M.courbe({ becher: [{ id: 'citrique-0', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } }, 10, 50, { sigma: true });
+ok(citS.manquants.includes('C₆H₆O₇²⁻') && citS.every(q => q.sigma === null), 'acide citrique : λ de HCit²⁻ manquante, pas de σ inventée');
+ok(M.courbe({ becher: [{ id: 'glycine-1', c: 0.01 }], V0: 20, Veau: 0, burette: { id: 'hcl', c: 0.1 } }, 5, 10, { sigma: true }).manquants.length > 0, 'acide aminé : λ manquante signalée');
+const phS = M.courbe({ becher: [{ id: 'phosphorique-0', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } }, 6, 60, { sigma: true });
+ok(phS.manquants.length === 0 && phS.every(q => q.sigma > 0), 'acide phosphorique : σ simulée');
+
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

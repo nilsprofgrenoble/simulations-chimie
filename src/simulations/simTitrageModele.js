@@ -11,7 +11,7 @@
 //  (pH de −3 à 20) ; 120 itérations donnent la précision de la machine, sans échec possible.
 //  Les fractions sont calculées en logarithmes (aucun dépassement, même pour un pKa très négatif).
 // ════════════════════════════════════════════════════════════════════════════
-import { systeme, espece } from './simTitrageCatalogue.js';
+import { systeme, espece, formuleForme, LAMBDA_IONS, LAMBDA_FORMES } from './simTitrageCatalogue.js';
 
 export const KE = 1e-14;
 
@@ -74,14 +74,35 @@ export function systemesTitrage(p) {
   return ids;
 }
 
+// ── conductimétrie (loi de Kohlrausch, conductivités ioniques molaires limites) ──
+// Conductivité en mS·cm⁻¹ : σ = Σ c_i·|z_i|·λ_i (c en mol/L, λ par charge en S·cm²·mol⁻¹).
+// Les ions dont la part est négligeable (moins de 0,1 % de la concentration de leur couple) ne comptent pas, même sans λ connue.
+// manquants : formules des ions présents dont la λ n'est pas sourcée (alors sigma = null : on ne simule pas).
+export function conductivite(p, V, ph = pHTitrage(p, V)) {
+  const h = 10 ** -ph, manquants = new Set(), Vt = p.V0 + (p.Veau || 0) + V;
+  let s = h * LAMBDA_IONS['H₃O⁺'].lam + (KE / h) * LAMBDA_IONS['HO⁻'].lam;
+  const ajout = (c, z, lam, nom) => { if (!(c > 0) || z === 0) return; if (lam == null) manquants.add(nom); else s += c * Math.abs(z) * lam; };
+  const sources = [...p.becher.map(x => ({ id: x.id, c: x.c * p.V0 / Vt })), ...(V > 0 && p.burette ? [{ id: p.burette.id, c: p.burette.c * V / Vt }] : [])];
+  for (const { id, c } of sources) { const e = espece(id); if (e) for (const i of e.parts.ions) ajout(c * i.n, i.z, LAMBDA_IONS[i.f] && LAMBDA_IONS[i.f].lam, i.f); }
+  for (const x of regrouper(melange(p, V)).sys) {
+    const a = fractions(h, x.s.pKas);
+    a.forEach((f, k) => { if (f < 1e-3) return; const l = LAMBDA_FORMES[`${x.id}-${k}`]; ajout(x.C * f, x.s.z0 - k, l && l.lam, formuleForme(x.s, k)); });
+  }
+  return { sigma: manquants.size ? null : s, manquants: [...manquants] };
+}
+
 // Courbe complète : n intervalles de 0 à Vmax ; chaque point : { V, pH, d (dpH/dV, mL⁻¹), pct: { sysId: [%…] } }
-export function courbe(p, Vmax, n = 500) {
-  const ids = systemesTitrage(p), pts = [];
+// Avec sigma = true, chaque point reçoit aussi sa conductivité (null si une λ manque) ; la courbe porte la liste des ions sans λ.
+export function courbe(p, Vmax, n = 500, { sigma = false } = {}) {
+  const ids = systemesTitrage(p), pts = [], manquants = new Set();
   for (let k = 0; k <= n; k++) {
     const V = Vmax * k / n, ph = pHTitrage(p, V), h = 10 ** -ph, pct = {};
     for (const id of ids) pct[id] = fractions(h, systeme(id).pKas).map(a => 100 * a);
-    pts.push({ V, pH: ph, pct });
+    const q = { V, pH: ph, pct };
+    if (sigma) { const c = conductivite(p, V, ph); q.sigma = c.sigma; c.manquants.forEach(m => manquants.add(m)); }
+    pts.push(q);
   }
+  if (sigma) { pts.manquants = [...manquants]; if (manquants.size) pts.forEach(q => { q.sigma = null; }); }   // une courbe en partie seulement tromperait : tout ou rien
   for (let k = 0; k <= n; k++) {
     const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n, k + 1)];
     pts[k].d = (b.pH - a.pH) / (b.V - a.V);
