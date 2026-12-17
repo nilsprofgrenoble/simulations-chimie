@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pic } from '../Pictos';
-import { useCarnet, ecrireCarnet, analyserListe, exporterListe, prenomDe } from "../carnetEleves";
+import { useCarnet, ecrireCarnet, analyserListe, exporterListe, prenomDe, pseudoDe } from "../carnetEleves";
 import "./MaClasse.css";
 
 // Fenêtre « Carnet de prénoms » : le professeur note un prénom à côté de chaque pseudo.
@@ -30,9 +30,9 @@ export default function CarnetPrenoms({ eleves, fermer }) {
   };
   return <div className="cp-fenetre" role="dialog" aria-label="Carnet de prénoms" data-carnet>
     <div className="cp-haut"><b><Pic n="users"/> Carnet de prénoms</b><button onClick={fermer} className="mc-x" aria-label="Fermer">×</button></div>
-    <p className="gr-note cp-conf" data-carnet-conf><Pic n="lock"/>Ces prénoms restent <b>sur cet ordinateur seulement</b> : ils ne sont jamais envoyés au site, qui ne connaît que les pseudos. Sur un autre ordinateur, le carnet est à refaire (ou à coller depuis une liste).</p>
+    <p className="gr-note cp-conf" data-carnet-conf><Pic n="lock"/>Ces prénoms restent <b>sur cet ordinateur seulement</b> : ils ne sont jamais envoyés au site, qui ne connaît que les identifiants des élèves. Sur un autre ordinateur, le carnet est à refaire (ou à coller depuis une liste).</p>
     <div className="cp-liste" role="group" aria-label="Prénoms">
-      {ids.map(i => <label key={i} className="cp-ligne"><span className="cp-pseudo">{i}</span>
+      {ids.map(i => <label key={i} className="cp-ligne"><span className="cp-pseudo">{i}{pseudoDe(carnet, i) && <small data-carnet-pseudo style={{ display: 'block', fontWeight: 600, opacity: .8 }}>{pseudoDe(carnet, i)}</small>}</span>
         <input value={val[i] || ''} onChange={e => setVal(v => ({ ...v, [i]: e.target.value }))} maxLength={40} className="mc-champ" placeholder="Prénom (et nom si vous voulez)" data-carnet-prenom={i}/></label>)}
       {ids.length === 0 && <p className="gr-note">Aucun élève dans cette classe.</p>}
     </div>

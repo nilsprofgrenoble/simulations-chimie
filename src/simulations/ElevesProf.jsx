@@ -10,7 +10,7 @@ import { rest, getSession } from "../serveur";
 import { signauxSuspects } from "../classement";
 import { Pic } from "../Pictos";
 import CarnetPrenoms from "./CarnetPrenoms";
-import { useCarnet, prenomDe } from "../carnetEleves";
+import { useCarnet, prenomDe, pseudoDe } from "../carnetEleves";
 
 const GrapheurEleveProf = lazy(() => import('./GrapheurEleveProf'));   // chargé seulement quand le professeur ouvre le grapheur d'un élève
 
@@ -122,7 +122,7 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
               <button onClick={() => setOuvert(ouv ? null : x.e.user_id)} aria-expanded={ouv}
                 style={{ all: 'unset', boxSizing: 'border-box', width: '100%', cursor: 'pointer', padding: '14px 18px' }}>
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-                  <span style={{ fontWeight: 800, fontSize: 16, color: '#0c1a2e' }}>{prenomDe(carnet, x.e.identifiant) || x.e.identifiant}{prenomDe(carnet, x.e.identifiant) && <span style={{ fontWeight: 600, fontSize: 13, color: KIT.txt2 }}> ({x.e.identifiant})</span>}</span>
+                  <span style={{ fontWeight: 800, fontSize: 16, color: '#0c1a2e' }}>{prenomDe(carnet, x.e.identifiant) || x.e.identifiant}{prenomDe(carnet, x.e.identifiant) && <span style={{ fontWeight: 600, fontSize: 13, color: KIT.txt2 }}> ({x.e.identifiant})</span>}{pseudoDe(carnet, x.e.identifiant) && <span data-eleve-pseudo style={{ fontWeight: 600, fontSize: 13, color: KIT.txt2 }}> · {pseudoDe(carnet, x.e.identifiant)}</span>}</span>
                   <span style={{ fontSize: 12.5, fontWeight: 700, color: s.c }}>● {s.t}</span>
                   {x.signaux.marques.some(m => !verifiees.has(m.id)) && <span style={{ fontSize: 12.5, fontWeight: 700, color: '#b91c1c' }}><Pic n="warn"/> résultats à vérifier</span>}
                   <span aria-hidden style={{ marginLeft: 'auto', color: KIT.txt2, fontSize: 13 }}>{ouv ? '▲' : '▼'}</span>
