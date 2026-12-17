@@ -142,6 +142,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "ΔG° = −R·T·ln K°",
     "K° = e^(−ΔG°/(R·T))",
     "ln k = ln A − frac(E_a|R·T)",
+    // équilibre et température (sim 441) : « déterminer une enthalpie libre standard de réaction à une température donnée », « Relier … à la constante thermodynamique d’équilibre »
+    "ΔrH° = Σ ν·ΔfH°",
+    "ΔrS° = Σ ν·S°",
+    "ΔrG° = ΔrH° − T·ΔrS°",
+    "K° = exp(−frac(ΔrG°|R·T))",
+    "K° = exp(−frac(ΔrG°|R·T)), avec ΔrG° = ΔrH° − T·ΔrS°",
   ],
   'bts-couleur-produire': [
     "T = T₁ · T₂",

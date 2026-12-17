@@ -142,7 +142,7 @@ export const CHAPITRES = [
   // Synthèse (référentiel S6)
   { id: 'bts-selectivites', niveau: 'BTS', rubrique: 'Synthèse', label: '🎯 Régiosélectivité et sélectivités', sims: [93, 98, 99], domaines: ['Régiosélectivité (BTS)', 'Syn, anti et sélectivités (BTS)', 'Chimiosélectivité (BTS)'] },
   { id: 'bts-mecanismes', niveau: 'BTS', rubrique: 'Synthèse', label: '⚗️ Mécanismes et réactivité', sims: [95, 96, 97], domaines: ['Substitution ou élimination (BTS)', 'Addition du dibrome (BTS)', 'Types de réaction et transposition (BTS)'] },
-  { id: 'bts-cinetique', niveau: 'BTS', rubrique: 'Synthèse', label: '📈 Cinétique et thermodynamique', sims: [94], domaines: ['Contrôle cinétique et thermodynamique (BTS)'] },
+  { id: 'bts-cinetique', niveau: 'BTS', rubrique: 'Synthèse', label: '📈 Cinétique et thermodynamique', sims: [441, 94], domaines: ['Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°', 'Contrôle cinétique et thermodynamique (BTS)'] },
   // chapitre sans simulation : banque d'exercices « construire un montage » (exosMontages.js), page du chapitre seulement
   { id: 'bts-protocoles', niveau: 'BTS', rubrique: 'Synthèse', label: '🧪 Protocoles : montages, extraction et purification', sims: [440, 434], domaines: ['Montages de synthèse (BTS)', 'Extraction liquide-liquide : partage et bilan de matière', 'Rectification et bilan de matière'] },
   { id: 'bts-polymeres', niveau: 'BTS', rubrique: 'Synthèse', label: '🧵 Les polymères', sims: [439, 438, 437], domaines: ['Polymères : thermogramme DSC', 'Polymères : structure et propriétés', 'Polymères : choisir sa polymérisation', 'Polymères : vieillissement et fin de vie'] },

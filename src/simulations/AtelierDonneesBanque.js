@@ -81,6 +81,7 @@ import { TCP_SAPP } from './capabiliteExos.js';
 import { JVT_SAPP } from './justesseExos.js';
 import { RECT_SAPP } from './rectifExos.js';
 import { ELL_SAPP } from './ellExos.js';
+import { EQT_SAPP } from './eqtExos.js';
 import { CHL_SAPP } from './chateauLaboExos.js';
 import { AJD_SAPP } from './ajoutsDosesExos.js';
 import { ETA1_SAPP } from './hygroExos.js';
@@ -5706,7 +5707,7 @@ export const ENONCES = [
   ...ATT_SAPP,
   ...NUM_SAPP,
   ...POR_SAPP,
-  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...JVT_SAPP, ...RECT_SAPP, ...ELL_SAPP, ...CHL_SAPP, ...PAS_SAPP, ...ELT_SAPP, ...EDP_SAPP, ...CV_SAPP, ...CMP_SAPP, ...BIE_SAPP, ...CCT_SAPP, ...DUR_SAPP, ...TCP_SAPP, ...AJD_SAPP, ...TYR_SAPP, ...ALC_SAPP, ...ACI_SAPP, ...ETQ_SAPP, ...FDS_SAPP, ...PROT_SAPP, ...DCH_SAPP, ...VPROC_SAPP, ...EXTRSOLV_SAPP, ...DSIMPLE_SAPP, ...RECRIST_SAPP, ...CCMPUR_SAPP, ...FUSION_SAPP, ...RDTPUR_SAPP, ...CAPT_SAPP, ...ETA1_SAPP, ...AB1_SAPP, ...SOL1_SAPP, ...VSP1_SAPP, ...ORG1_SAPP, ...DIS1_SAPP, ...CIN1_SAPP, ...MVT1_SAPP, ...INT1_SAPP, ...OND1_SAPP, ...OEM1_SAPP, ...TIT1_SAPP, ...SPC1_SAPP, ...IDT1_SAPP, ...TOR1_SAPP, ...RGB_SAPP, ...JFI_SAPP, ...INS1_SAPP, ...CHM_SAPP, ...OEIL1_SAPP, ...COUL1_SAPP, ...LENT1_SAPP, ...APP1_SAPP, ...NUM1_SAPP, ...ALI1_SAPP,
+  ...FIB_SAPP, ...MIR_SAPP, ...TEL_SAPP, ...RES_SAPP, ...POL_SAPP, ...LCD_SAPP, ...DOP_SAPP, ...CAP_SAPP, ...JVT_SAPP, ...RECT_SAPP, ...ELL_SAPP, ...EQT_SAPP, ...CHL_SAPP, ...PAS_SAPP, ...ELT_SAPP, ...EDP_SAPP, ...CV_SAPP, ...CMP_SAPP, ...BIE_SAPP, ...CCT_SAPP, ...DUR_SAPP, ...TCP_SAPP, ...AJD_SAPP, ...TYR_SAPP, ...ALC_SAPP, ...ACI_SAPP, ...ETQ_SAPP, ...FDS_SAPP, ...PROT_SAPP, ...DCH_SAPP, ...VPROC_SAPP, ...EXTRSOLV_SAPP, ...DSIMPLE_SAPP, ...RECRIST_SAPP, ...CCMPUR_SAPP, ...FUSION_SAPP, ...RDTPUR_SAPP, ...CAPT_SAPP, ...ETA1_SAPP, ...AB1_SAPP, ...SOL1_SAPP, ...VSP1_SAPP, ...ORG1_SAPP, ...DIS1_SAPP, ...CIN1_SAPP, ...MVT1_SAPP, ...INT1_SAPP, ...OND1_SAPP, ...OEM1_SAPP, ...TIT1_SAPP, ...SPC1_SAPP, ...IDT1_SAPP, ...TOR1_SAPP, ...RGB_SAPP, ...JFI_SAPP, ...INS1_SAPP, ...CHM_SAPP, ...OEIL1_SAPP, ...COUL1_SAPP, ...LENT1_SAPP, ...APP1_SAPP, ...NUM1_SAPP, ...ALI1_SAPP,
   ...NUC2GT_SAPP,
   ...RHC_SAPP,
   ...ITT_SAPP,

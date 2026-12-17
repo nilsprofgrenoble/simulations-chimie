@@ -1,6 +1,7 @@
 import { tirageJustesse, nomRisque, tCrit } from './justesseModele.js';
 import { tirageBilan, bilan as bilanRect, reflux as refluxRect } from './rectifModele.js';
 import { une as ellUne, successives as ellSucc } from './ellModele.js';
+import { REACTIONS as EQT_R, ESPECES as EQT_E, deltaH as eqtH, deltaS as eqtS, deltaG as eqtG, Kdeg as eqtK, sci as eqtSci } from './eqtModele.js';
 import { tirageDP as tiragePolymDP, du as duPolym, tirageMoyennes as tiragePolymMoy } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
@@ -3342,6 +3343,32 @@ function genRectCalcul() {
     expl: <>V = L + D = {g(rf.L, 1)} + {g(bl.D, 1)} = <b>{g(rf.V, 1)}{NB}kmol/h</b>.</> };
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['Bilans : F = D + W et F·z_F = D·x_D + W·x_W ; on en tire D = F·frac(z_F − x_W|x_D − x_W), puis W = F − D.', 'Reflux : R = frac(L|D), donc L = R·D ; condenseur total : V = L + D.'] };
+}
+// Sim 441 (BTS) : équilibre et température : relation de ΔrG°, ΔrH° et ΔrS° avec les tables, ΔrG° à T, K°
+function genEqtCalcul() {
+  let r, Tk, h, s, g, K;
+  do { r = tire(EQT_R); Tk = tire([400, 500, 600, 700, 800]); h = eqtH(r); s = eqtS(r); g = eqtG(h, s, Tk); K = eqtK(g, Tk); } while (!(K > 1e-6 && K < 1e6) || Math.abs(g) < 2);
+  const f1 = v => FM.nbf(v, 1), cf = (n, k) => `${Math.abs(n) === 1 ? '' : `${Math.abs(n)} × `}${k}`;
+  const donnees = Object.keys(r.nu).map(k => `${EQT_E[k].f} : ΔfH° = ${f1(EQT_E[k].H)}${NB}kJ/mol, S° = ${f1(EQT_E[k].S)}${NB}J·K⁻¹·mol⁻¹`).join(' ; ');
+  const intro = `Réaction : ${r.eq} (${r.nom}). Données à 298 K : ${donnees}. On admet que ΔrH° et ΔrS° ne dépendent pas de la température. R = 8,314${NB}J·K⁻¹·mol⁻¹.`;
+  const b0 = 'ΔrG° = ΔrH° − T·ΔrS°', o0 = melange([b0, 'ΔrG° = ΔrH° + T·ΔrS°', 'ΔrG° = T·ΔrH° − ΔrS°', 'ΔrG° = ΔrS° − T·ΔrH°']);
+  const q0 = { id: 'g0', type: 'qcm', q: <>Quelle relation donne l’<b>enthalpie libre standard de réaction</b> à la température T ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Le terme qui dépend de la température contient l’entropie.', expl: <>Δ<sub>r</sub>G° = Δ<sub>r</sub>H° − T·Δ<sub>r</sub>S°, avec T en kelvins et Δ<sub>r</sub>S° convertie en kJ·K⁻¹·mol⁻¹.</> };
+  const prod = Object.entries(r.nu).filter(([, n]) => n > 0), reac = Object.entries(r.nu).filter(([, n]) => n < 0);
+  const somme = (champ) => `${prod.map(([k, n]) => cf(n, f1(EQT_E[k][champ]))).join(' + ')} − (${reac.map(([k, n]) => cf(n, f1(EQT_E[k][champ]))).join(' + ')})`;
+  const q1 = { id: 'g1', type: 'num', q: <>Que vaut <b>Δ<sub>r</sub>H°</b>, en kJ/mol ?</>, unite: 'kJ/mol', vrai: h, tolRel: 0.01, csMin: 3,
+    aide: <>Δ<sub>r</sub>H° = Σ ν·Δ<sub>f</sub>H° : produits moins réactifs, chacun avec son coefficient.</>, pieges: [[-h, 'Le signe est inversé : produits moins réactifs.']],
+    expl: <>Δ<sub>r</sub>H° = {somme('H')} = <b>{f1(h)}{NB}kJ/mol</b>.</> };
+  const q2 = { id: 'g2', type: 'num', q: <>Que vaut <b>Δ<sub>r</sub>S°</b>, en J·K⁻¹·mol⁻¹ ?</>, unite: 'J·K⁻¹·mol⁻¹', vrai: s, tolRel: 0.01, csMin: 3,
+    aide: <>Δ<sub>r</sub>S° = Σ ν·S° : même règle ; S° d’un corps simple n’est pas nulle.</>, pieges: [[-s, 'Le signe est inversé : produits moins réactifs.']],
+    expl: <>Δ<sub>r</sub>S° = {somme('S')} = <b>{f1(s)}{NB}J·K⁻¹·mol⁻¹</b>.</> };
+  const q3 = { id: 'g3', type: 'num', q: <>Que vaut <b>Δ<sub>r</sub>G°</b> à {Tk}{NB}K, en kJ/mol ?</>, unite: 'kJ/mol', vrai: g, tolRel: 0.02, csMin: 3,
+    aide: <>Convertissez Δ<sub>r</sub>S° = {f1(s)}{NB}J·K⁻¹·mol⁻¹ en kJ·K⁻¹·mol⁻¹, puis Δ<sub>r</sub>G° = Δ<sub>r</sub>H° − T·Δ<sub>r</sub>S°.</>, pieges: [[h - Tk * s, 'ΔrS° doit être en kJ·K⁻¹·mol⁻¹.'], [h + Tk * s / 1000, 'Attention au signe : moins T·ΔrS°.'], [eqtG(h, s, Tk - 273), 'T doit être en kelvins.']],
+    expl: <>Δ<sub>r</sub>G° = {f1(h)} − {Tk} × ({FM.nbf(s / 1000, 4)}) = <b>{f1(g)}{NB}kJ/mol</b>.</> };
+  const q4 = { id: 'g4', type: 'num', q: <>Que vaut la constante d’équilibre <b>K°</b> à {Tk}{NB}K (sans unité) ?</>, unite: '', vrai: K, tolRel: 0.06, csMin: 2,
+    aide: <>K° = exp(−<Frac haut={<>Δ<sub>r</sub>G°</>} bas="R·T" />), avec Δ<sub>r</sub>G° en J/mol.</>, pieges: [[1 / K, 'Le signe de l’exposant est inversé.'], [Math.exp(-g / (8.314 * Tk)), 'ΔrG° doit être en J/mol.']],
+    expl: <>K° = exp(−<Frac haut={FM.nbf(g * 1000, 0)} bas={<>8,314 × {Tk}</>} />) = <b>{eqtSci(K)}</b>.</> };
+  filtrer([q1, q2, q3, q4]);
+  return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['ΔrH° = Σ ν·ΔfH° ; ΔrS° = Σ ν·S° (produits +, réactifs −).', 'ΔrG° = ΔrH° − T·ΔrS° (T en K, ΔrS° en kJ·K⁻¹·mol⁻¹) ; K° = exp(−frac(ΔrG°|R·T)) avec ΔrG° en J/mol.'] };
 }
 // Sim 440 (BTS) : extraction liquide-liquide : relation de la quantité restant dans l'eau, une extraction, rendement, deux extractions successives
 function genEllCalcul() {
@@ -10415,6 +10442,7 @@ const FAMILLES_BRUTES = [
   { id: 'chl-calcul-cycle', groupe: 'Formules', titre: 'Château d’eau régulé en tout ou rien : débits du robinet et de la pompe d’après les pentes, période des cycles (terminale STL)', gen: genChlCycle, domaine: 'Château d’eau : modèle et mesure' },
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
+  { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
   { id: 'ell-calcul', groupe: 'Formules', titre: 'Extraction liquide-liquide : quantité restant dans l’eau, rendement, extractions successives (BTS)', gen: genEllCalcul, domaine: 'Extraction liquide-liquide : partage et bilan de matière' },
   { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
   { id: 'jvt-calcul', groupe: 'Formules', titre: 'Justesse d’une méthode : écart réduit t, valeur critique de Student, décision (BTS)', gen: genJvtCalcul, domaine: 'Justesse et valeurs aberrantes' },

@@ -4396,5 +4396,16 @@
  "77:plausible:ell-val-ok": "VAL1070",
  "77:plausible:ell-val-quantites": "VAL1071",
  "77:plausible:ell-val-continu": "VAL1072",
- "36:ell-calcul": "REA446"
+ "36:ell-calcul": "REA446",
+ "34:eqt-sapp-tables.0": "SAPP1049",
+ "34:eqt-sapp-tables.1": "SAPP1050",
+ "37:prevoir:eqt-ana-chauffer": "ANA1833",
+ "37:prevoir:eqt-ana-pression": "ANA1834",
+ "37:prevoir:eqt-ana-signe-s": "ANA1835",
+ "37:prevoir:eqt-ana-catalyseur": "ANA1836",
+ "77:plausible:eqt-val-unites": "VAL1073",
+ "77:plausible:eqt-val-celsius": "VAL1074",
+ "77:plausible:eqt-val-ok": "VAL1075",
+ "77:plausible:eqt-val-sens": "VAL1076",
+ "36:eqt-calcul": "REA447"
 }

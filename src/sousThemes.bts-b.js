@@ -65,6 +65,10 @@ export default {
       refs: ['37:prevoir:pfin-ana-pla', '77:plausible:pfin-val-pmma', '77:plausible:pfin-val-melange', '34:pfin-sapp-dechet'] },
   ],
   'bts-cinetique': [
+    { id: 'eqt-thermo', nom: 'Enthalpie, entropie et enthalpie libre de réaction avec les tables ; K° et température', capacite: 'À l’aide de données tabulées, déterminer l’enthalpie standard de réaction afin de prévoir l’influence de la température sur le rendement d’une réaction et afin d’adapter les échangeurs thermiques aux réacteurs. ; À l’aide de données tabulées, déterminer une entropie standard de réaction. ; À l’aide de données tabulées, déterminer une enthalpie libre standard de réaction à une température donnée. ; Relier l’enthalpie libre standard de réaction à la constante thermodynamique d’équilibre.',
+      refs: ['37:prevoir:eqt-ana-chauffer', '37:prevoir:eqt-ana-signe-s', '77:plausible:eqt-val-unites', '77:plausible:eqt-val-celsius', '77:plausible:eqt-val-ok', '34:eqt-sapp-tables', '36:eqt-calcul'] },
+    { id: 'eqt-optimiser', nom: 'Optimiser le rendement : pression, catalyseur, sens d’évolution (Qr et K°)', capacite: 'Choisir le(s) paramètre(s) qui permet(tent) d’augmenter le rendement d’une transformation. ; Prévoir le sens d’évolution spontanée d’un système physicochimique par comparaison de Qr et K°.',
+      refs: ['37:prevoir:eqt-ana-pression', '37:prevoir:eqt-ana-catalyseur', '77:plausible:eqt-val-sens'] },
     { id: 'allylique', nom: 'Deux produits d’un diène conjugué', capacite: 'Extraire d’un mécanisme les informations permettant d’expliquer la formation d’un produit d’intérêt et d’un sous-produit : carbocation allylique, addition 1,2 et addition 1,4.',
       refs: [...S('cinet-diene'), ...A('cinet-ana-non-conjugue')] },
     { id: 'profil', nom: 'Lire un profil à deux produits', capacite: 'Extraire d’un profil de réaction les informations qui expliquent la formation de deux produits : barrières d’activation, stabilité des produits.',

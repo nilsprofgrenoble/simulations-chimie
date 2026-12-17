@@ -20,6 +20,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // region : {x,y,w,h} en pixels de page (fenêtre 1100 px, page non défilée) filmée à la place du schéma ; curseurN : rang du curseur à balayer ;
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
+  441: { svg: 'Réacteur de synthèse du méthanol', curseur: false, n: 30, fps: 6, attente: 1500 },
   440: { svg: 'Ampoule à décanter', bouton: 'Lancer l’extraction', curseur: false, n: 40, fps: 3, attente: 300 },
   439: { svg: 'Dans le réacteur', bouton: 'Lancer la réaction', curseur: false, n: 22, fps: 2, attente: 200 },
   438: { svg: 'Chauffer le matériau', bouton: 'Lancer la chauffe', curseur: false, n: 34, fps: 3, attente: 200 },
