@@ -4348,5 +4348,14 @@
  "37:prevoir:chl-ana-robinet": "ANA1811",
  "37:prevoir:chl-ana-mesure": "ANA1812",
  "77:plausible:chl-val-periode": "VAL1055",
- "36:chl-calcul-cycle": "REA443"
+ "36:chl-calcul-cycle": "REA443",
+ "34:dsc-sapp-fiche": "SAPP1041",
+ "34:dsc-sapp-lecture": "SAPP1042",
+ "37:prevoir:dsc-ana-amorphe": "ANA1813",
+ "37:prevoir:dsc-ana-plastifiant": "ANA1814",
+ "37:prevoir:dsc-ana-trempe": "ANA1815",
+ "37:prevoir:dsc-ana-pp": "ANA1816",
+ "77:plausible:dsc-val-pic": "VAL1056",
+ "77:plausible:dsc-val-mihauteur": "VAL1057",
+ "77:plausible:dsc-val-sens": "VAL1058"
 }

@@ -41,6 +41,13 @@ export default {
     { id: 'proto-rectification', nom: 'Rectifier : bilans de matière, débits et taux de reflux', capacite: 'Adapter un protocole de purification d’une espèce chimique par distillation afin de proposer une opération de rectification discontinue ou continue à l’échelle industrielle. ; Effectuer un bilan de matière sur un procédé de rectification.',
       refs: ['37:prevoir:rect-ana-purete', '37:prevoir:rect-ana-reflux', '37:prevoir:rect-ana-alimentation', '37:prevoir:rect-ana-richesse', '77:plausible:rect-val-ecarts', '77:plausible:rect-val-ferme', '77:plausible:rect-val-vapeur', '77:plausible:rect-val-taux', '34:rect-sapp-bilan', '36:rect-calcul'] },
   ],
+  // ───────────────────────── S6 · Synthèse : les polymères ─────────────────────────
+  'bts-polymeres': [
+    { id: 'poly-dsc', nom: 'Lire un thermogramme DSC : transition vitreuse, cristallisation, fusion', capacite: 'Analyser un thermogramme (DSC) pour déterminer une température de transition vitreuse.',
+      refs: ['34:dsc-sapp-lecture', '37:prevoir:dsc-ana-amorphe', '37:prevoir:dsc-ana-trempe', '77:plausible:dsc-val-pic', '77:plausible:dsc-val-mihauteur', '77:plausible:dsc-val-sens'] },
+    { id: 'poly-proprietes', nom: 'Relier T_g et T_f à l’état du matériau et à un cahier des charges', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné',
+      refs: ['34:dsc-sapp-fiche', '37:prevoir:dsc-ana-plastifiant', '37:prevoir:dsc-ana-pp'] },
+  ],
   'bts-cinetique': [
     { id: 'allylique', nom: 'Deux produits d’un diène conjugué', capacite: 'Extraire d’un mécanisme les informations permettant d’expliquer la formation d’un produit d’intérêt et d’un sous-produit : carbocation allylique, addition 1,2 et addition 1,4.',
       refs: [...S('cinet-diene'), ...A('cinet-ana-non-conjugue')] },

@@ -335,6 +335,7 @@ const SimulationDurete = paresseux(() => import("./simulations/Durete"), "Simula
 const SimulationCapabilite = paresseux(() => import("./simulations/Capabilite"), "SimulationCapabilite");
 const SimulationJustesse = paresseux(() => import("./simulations/Justesse"), "SimulationJustesse");
 const SimulationRectification = paresseux(() => import("./simulations/Rectification"), "SimulationRectification");
+const SimulationDsc = paresseux(() => import("./simulations/Dsc"), "SimulationDsc");
 const SimulationChateauLabo = paresseux(() => import("./simulations/ChateauLabo"), "SimulationChateauLabo");
 const SimulationSimulateurTitrage = paresseux(() => import("./simulations/SimulateurTitrage"), "SimulateurTitrage");   // outil 436 : simulateur de titrages (logiciel paramétrable, sans parcours)
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
@@ -934,6 +935,7 @@ const SIMULATIONS = [
   { id:433, label:"Justesse et valeurs aberrantes (tests de Student et de Dixon)", niveau:"BTS", icon:"🎯", color:"#0369a1", component: SimulationJustesse },
   { id:434, label:"Rectification et bilan de matière", niveau:"BTS", icon:"🏭", color:"#b45309", component: SimulationRectification },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
+  { id:437, label:"Thermogramme DSC : transition vitreuse, cristallisation et fusion", niveau:"BTS", icon:"🌡️", color:"#0369a1", component: SimulationDsc },
   { id:436, label:"Simulateur de titrages", niveau:"OUTIL", icon:"🧪", color:"#0369a1", component: SimulationSimulateurTitrage },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
