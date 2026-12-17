@@ -19,7 +19,7 @@ import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
 import FenetreExemples from "./SimTitrageExemplesFenetre";
 import { etatExemple, encoderTitrage, decoderTitrage } from "./simTitrageExemples";
-import { INDICATEURS, GROUPES_INDIC, HYPOTHESES_INDIC, indicateur, sourceIndic, descrIndic, bandeau, zoneVirage, teintePoint } from "./simTitrageIndicateurs";
+import { indicsDuGroupe, GROUPES_INDIC, HYPOTHESES_INDIC, indicateur, sourceIndic, descrIndic, bandeau, zoneVirage, teintePoint } from "./simTitrageIndicateurs";
 import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees } from "./simTitrageExport";
 
 const ACCENT = '#0369a1';
@@ -273,7 +273,7 @@ export function SimulateurTitrage() {
     return { q, ph: q.pH, rep, val: fabriqueVal(p, grandeur, E.corrige, electrode, E.ref, px)(q) };
   }, [p, curseur, exclus, grandeur, E.corrige, electrode, E.ref, px]);
   const ind = indicateur(E.indic);
-  const zoneInd = zoneVirage(ind, grandeur, { refE: (REFERENCES.find(r => r.id === E.ref) || REFERENCES[0]).E, electrode, px });
+  const zoneInd = zoneVirage(ind, grandeur, { refE: (REFERENCES.find(r => r.id === E.ref) || REFERENCES[0]).E, electrode, px, pH: lecture ? lecture.ph : NaN });
   const bandeInd = useMemo(() => (ind ? bandeau(ind, pts) : null), [ind, pts]);
   const teinteLue = ind && lecture ? teintePoint(ind, lecture.q) : null;
   const sansCompte = !useSession()?.profil;   // le tableur demande un compte : sans compte, « Copier le tableau » reste possible
@@ -356,7 +356,7 @@ export function SimulateurTitrage() {
     <label style={{ display: 'block', fontSize: 14.5 }}>Indicateur coloré de fin de titrage{' '}
       <select data-indicateur="1" value={E.indic} onChange={ev => maj({ indic: ev.target.value })} style={{ fontSize: 15, padding: '5px 6px', borderRadius: 8, width: '100%', marginTop: 4 }}>
         <option value="">aucun</option>
-        {GROUPES_INDIC.map(([t, titre]) => <optgroup key={t} label={titre}>{INDICATEURS.filter(i => i.type === t).map(i => <option key={i.id} value={i.id}>{i.nom} ({descrIndic(i)})</option>)}</optgroup>)}
+        {GROUPES_INDIC.map(([t, titre]) => <optgroup key={t} label={titre}>{indicsDuGroupe(t).map(i => <option key={i.id} value={i.id}>{i.nom} ({descrIndic(i)})</option>)}</optgroup>)}
       </select></label>
     {ind && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>La teinte du bécher s’affiche dans le bandeau sous la courbe{zoneInd ? ' ; la zone de virage est hachurée sur la courbe' : ''}.{ind.note ? ' ' + ind.note : ''}</p>}
     {inv.solides.length > 0 && <fieldset data-precipites="1" style={{ border: `1px solid ${KIT.bord}`, borderRadius: 10, margin: '10px 0 0', padding: '6px 10px 8px' }}>

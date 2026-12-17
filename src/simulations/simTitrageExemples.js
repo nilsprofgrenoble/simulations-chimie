@@ -30,7 +30,7 @@ export const EXEMPLES = [
   { id: 'iodure-chlorure', cat: 'Précipitation', titre: 'Mélange iodure + chlorure par le nitrate d’argent (deux sauts)', Ve: [5, 10],
     p: { becher: [{ id: 'ki', c: 0.025 }, { id: 'nacl', c: 0.025 }], V0: 10, Veau: 40, burette: { id: 'agno3', c: 0.05 } }, grandeur: 'E', electrode: 'ag', ref: 'ecs', Vb: 25 },
   // ── complexation ──
-  { id: 'durete', indic: 'calmagite', cat: 'Complexation', titre: 'Dureté d’une eau (Ca²⁺ + Mg²⁺) par l’EDTA, tampon ammoniacal', Ve: [15],
+  { id: 'durete', indic: 'net', cat: 'Complexation', titre: 'Dureté d’une eau (Ca²⁺ + Mg²⁺) par l’EDTA, tampon ammoniacal', Ve: [15],
     p: { becher: [{ id: 'cacl2', c: 0.01 }, { id: 'mgcl2', c: 0.005 }, { id: 'ammonium-1', c: 0.3 }, { id: 'ammonium-0', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'edta-4', c: 0.01 } },
     grandeur: 'pX', px: 'Mg', Vb: 25, exclus: ['MgOH2'] },
   { id: 'calcium-edta', indic: 'calmagite', cat: 'Complexation', titre: 'Ions calcium par l’EDTA à pH 10 imposé', Ve: [10],

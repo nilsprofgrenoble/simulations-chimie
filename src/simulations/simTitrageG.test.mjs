@@ -4,7 +4,7 @@ import * as M from './simTitrageModele.js';
 import { REACTIFS, chargeReactif, ESPECES_SOL, SOLIDES, SOURCES_CHIMIE, COMPOSANTS } from './simChimie.js';
 import { SOURCES } from './simTitrageCatalogue.js';
 import { EXEMPLES, etatExemple } from './simTitrageExemples.js';
-import { indicateur, teintePoint, bandeau, zoneVirage } from './simTitrageIndicateurs.js';
+import { indicateur, teintePoint, bandeau, zoneVirage, formesNET } from './simTitrageIndicateurs.js';
 
 let n = 0, ko = 0;
 const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC', m); } };
@@ -180,13 +180,20 @@ for (const ex of EXEMPLES) {
   virage('ammoniac-hcl', 9.9, 10.1);          // rouge de méthyle
   virage('fer-cerium', 9.95, 10.05);          // ferroïne
   virage('fer-dichromate', 9.5, 9.75);        // diphénylamine sulfonique : vire ≈ 4 % avant (E° 0,85 V proche de 0,771 V) — sans H₃PO₄, erreur connue
-  virage('durete', 14.7, 15.05);              // calmagite : virage quand Mg²⁺ est complexé
+  virage('durete', 14.7, 15.05);              // NET : virage quand Mg²⁺ est complexé
   virage('mohr', 10.0, 10.3);                 // Ag₂CrO₄ juste après l'équivalence
   const ca = virage('calcium-edta', 0, 9.5);  // Ca²⁺ seul : virage bien avant l'équivalence (CaIn⁻ trop faible)
   ok(ca.V < 9.5, 'calmagite avec Ca²⁺ seul : virage prématuré (d’où l’ajout de Mg²⁺)');
   // zones sur l'axe : rédox converti dans la référence ECS ; complexo en pMg
   const z = zoneVirage(indicateur('ferroine'), 'E', { refE: 0.2444, electrode: 'pt' }); pr(z.lo, 1.147 - 0.05916 - 0.2444, 1e-9, 'zone de la ferroïne par rapport à l’ECS');
   pr(zoneVirage(indicateur('calmagite'), 'pX', { px: 'Mg' }).lo, Math.log10(4.9e5) - 1, 1e-9, 'zone de la calmagite en pMg');
+  { // NET : Ca²⁺ seul → virage prématuré ; constante conditionnelle et formes libres selon le pH
+    const e = EXEMPLES.find(x => x.id === 'calcium-edta'), I = indicateur('net'), pts = G.courbe(e.p, 25, 500);
+    const t = pts.map(q => teintePoint(I, q)), k = t.findIndex((x, i) => i && (t[i - 1].f - 0.5) * (x.f - 0.5) <= 0 && x.f !== t[i - 1].f);
+    ok(pts[k].V < 9.6, `NET avec Ca²⁺ seul : virage prématuré (${pts[k].V} mL)`);
+    const a = formesNET(I, 10); pr(a.reduce((x, y) => x + y, 0), 1, 1e-12, 'NET : somme des formes'); ok(a[2] > 0.9, 'NET libre bleu (HIn²⁻) à pH 10');
+    pr(zoneVirage(I, 'pX', { px: 'Mg', pH: 10 }).lo, 7.0 + Math.log10(a[3]) - 1, 1e-9, 'zone du NET en pMg à pH 10 (constante conditionnelle)');
+  }
   ok(teintePoint(indicateur('calmagite'), { ok: true, pH: 7, libres: {}, conc: {}, solides: {} }).absent, 'calmagite hors pH 10 : pas de teinte');
 }
 console.log(`${n - ko} / ${n} vérifications réussies`);
