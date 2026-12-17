@@ -233,5 +233,11 @@ for (const [id, pKa] of [['ascorbique-0', 4.04], ['acetylsalicylique-0', 3.48]])
 }
 { const c = G.courbe({ becher: [{ id: 'piperazine-2', c: 0.01 }], V0: 20, Veau: 30, burette: { id: 'hcl', c: 0.02 } }, 25, 500); tousOk(c, 'pipérazine par HCl');
   pr(c[100].pH, 9.73, 0.1, 'pipérazine : pH = pKa₂ à la 1re demi-équivalence'); }
+{ // 3e relecture : en milieu HCl, pas de double compte avec les complexes chloro du fer(III)
+  const c = G.courbe({ becher: [{ id: 'feso4', c: 0.1 }, { id: 'hcl', c: 1 }], V0: 10, Veau: 0, burette: { id: 'cerium4', c: 0.1 }, milieu: 'hcl' }, 20, 200);
+  pr(c[50].Ept, 0.70, 0.003, 'HCl 1 mol/L (acide dans le bécher) : E = E°′(Fe) = 0,70 V à la demi-équivalence');
+  pr(c[200].Ept, 1.28, 0.003, 'HCl 1 mol/L : E = E°′(Ce) = 1,28 V au double');
+  ok(!G.especesDuMilieu('hcl').some(s => s.id.startsWith('FeCl')) && G.especesDuMilieu('h2so4').some(s => s.id.startsWith('FeCl')), 'complexes FeCl retirés seulement en milieu HCl');
+}
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

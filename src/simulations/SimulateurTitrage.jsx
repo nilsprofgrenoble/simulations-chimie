@@ -14,7 +14,7 @@ import { CLE_ARDUINO } from "../passerelleArduino";
 import { useMesuresArduino } from "./chateauLaboMesures";
 import { SOURCES, SYSTEMES } from "./simTitrageCatalogue";
 import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol, MILIEUX, COUPLES_FORMELS } from "./simChimie";
-import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut, especesDuMilieu, HYPOTHESES_FORMELS, volumeInitial } from "./simTitrageG";
+import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut, especesDuMilieu, HYPOTHESES_FORMELS, HYPOTHESES_RETOUR, volumeInitial } from "./simTitrageG";
 import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
 import SchemaMontage from "./SimTitrageMontage";
@@ -412,7 +412,7 @@ export function SimulateurTitrage() {
     <div data-exces="1" style={{ marginTop: 10, paddingTop: 8, borderTop: `1px dashed ${KIT.bord}` }}>
       {!E.exces ? <button type="button" data-ajouter-exces="1" onClick={() => maj({ exces: { id: '', c: '0,010', V: '20' } })} style={petitBouton}>+ Dosage en retour : ajouter un réactif en excès</button> : <>
         <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Dosage en retour : réactif ajouté en excès</div>
-        <p style={{ margin: '0 0 6px', fontSize: 13, color: KIT.txt2 }}>Versé à la pipette avant le titrage, en quantité connue et supérieure à ce qu’il faut : il réagit avec l’espèce à doser, puis la burette titre ce qui en reste. La réaction est supposée totale et rapide (équilibre atteint).</p>
+        <p style={{ margin: '0 0 6px', fontSize: 13, color: KIT.txt2 }}>Versé à la pipette avant le titrage, en quantité connue et supérieure à ce qu’il faut : il réagit avec l’espèce à doser, puis la burette titre ce qui en reste. La réaction est supposée totale et rapide (équilibre atteint) : ne convient pas aux complexes inertes (Al³⁺, Cr³⁺ avec l’EDTA).</p>
         <div style={{ display: 'flex', gap: 6 }}><ChoixEspece valeur={E.exces.id} onChoix={id => maj({ exces: { ...E.exces, id } })} etiquette="réactif en excès"/>
           <button type="button" aria-label="Retirer le réactif en excès" title="Retirer le réactif en excès" onClick={() => maj({ exces: null })} style={{ ...petitBouton, padding: '6px 10px' }}>✕</button></div>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6 }}>
@@ -512,7 +512,7 @@ export function SimulateurTitrage() {
     <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>Décochez un précipité qui ne se forme pas en pratique (formation lente, sursaturation) : il est alors exclu du calcul.</p>
   </Repli>;
   const blocHypotheses = <Repli titre="Hypothèses du modèle" data="hypotheses">
-    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{milieuChoisi ? ' ' + HYPOTHESES_FORMELS(milieuChoisi) : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention. Teintes du schéma : indicatives (absorption approchée de chaque espèce colorée). {exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
+    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{p && p.exces ? ' ' + HYPOTHESES_RETOUR : ''}{milieuChoisi ? ' ' + HYPOTHESES_FORMELS(milieuChoisi) : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention. Teintes du schéma : indicatives (absorption approchée de chaque espèce colorée). {exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
   </Repli>;
 
   // constantes et notes des couples et espèces présents
@@ -535,11 +535,16 @@ export function SimulateurTitrage() {
     {p && <p style={{ margin: '2px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Faites glisser le curseur de la courbe : la burette se vide, le bécher change de teinte.</p>}
     {panneauEtapes}
   </section>;
+  // réactions que le modèle ne calcule pas : prévenir au lieu de tracer une courbe trompeuse
+  const ids = p ? [...p.becher.map(x => x.id), p.burette.id, ...(p.exces ? [p.exces.id] : [])] : [];
+  const alerteNonModelise = ids.some(id => id.startsWith('ascorbique-')) && ids.some(id => { const T = reactif(id)?.T || {}; return (T.e || 0) < 0 || ((T.Fe3 || 0) > 0 && !((T.e || 0) > 0)); })
+    ? 'Non modélisé : l’oxydation de l’acide ascorbique (vitamine C) par un oxydant (diiode, permanganate…) n’est pas dans le modèle, faute de constante dans les tables utilisées. La courbe affichée ne décrit donc pas ce dosage.' : '';
   const nomsGrandeur = { pH: 'pH-métrie', sigma: 'conductimétrie', E: 'potentiométrie', pX: `${nomPX(px || 'X')} (calculé)` };
   const carteMesure = <section style={{ ...carte, padding: etroit ? '10px 8px' : '12px 14px' }} data-bloc="courbe">
     {p && <p data-resume-suivi="1" style={{ margin: '0 0 6px', fontSize: 14, color: KIT.txt2 }}>
       <b style={{ color: KIT.txt }}>Suivi :</b> {nomsGrandeur[grandeur]}{potentio ? ` (${electrode === 'ag' ? 'argent' : 'platine'} / ${sigleRef(E.ref)})` : ''}{ind ? <> · <b style={{ color: KIT.txt }}>Indicateur :</b> {ind.nom}</> : ''}{' '}
       <button type="button" onClick={() => setEtape('suivi')} style={{ border: 0, background: 'none', color: ACCENT, textDecoration: 'underline', cursor: 'pointer', fontSize: 13.5, padding: 0 }}>modifier</button></p>}
+    {alerteNonModelise && <p role="alert" data-non-modelise="1" style={{ margin: '0 0 8px', fontSize: 14, color: '#991b1b', background: '#fef2f2', border: '1px solid #fca5a5', borderRadius: 10, padding: '8px 10px' }}>{alerteNonModelise}</p>}
     {lu.vide ? <div data-titrage-vide="1" style={{ padding: etroit ? '14px 6px' : '24px 18px', textAlign: 'center' }}>
       <p style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700, color: KIT.txt }}>Composez votre titrage</p>
       <ol style={{ display: 'inline-block', textAlign: 'left', margin: '0 0 14px', paddingLeft: 22, fontSize: 15, lineHeight: 1.7, color: KIT.txt }}>

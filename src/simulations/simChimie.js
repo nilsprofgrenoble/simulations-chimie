@@ -59,7 +59,7 @@ esp('S4O6', 'S₄O₆²⁻', { thiosulfate: 2, e: -2 }, -KR(2, 0.080), 'E', { re
 // ils remplacent E° du couple (complexation par le milieu et activités comprises). pHmax : au-delà, le bécher n'est pas dans ce milieu (avertissement). Seuls Fe³⁺/Fe²⁺ et Ce⁴⁺/Ce³⁺ en ont dans la table.
 export const MILIEUX = [
   { id: 'h2so4', nom: 'H₂SO₄ 1 mol/L', E: { Fe2: 0.68, Ce4: 1.44 } },
-  { id: 'hcl', nom: 'HCl 1 mol/L', E: { Fe2: 0.70, Ce4: 1.28 } },
+  { id: 'hcl', nom: 'HCl 1 mol/L', E: { Fe2: 0.70, Ce4: 1.28 }, sans: ['FeCl_1', 'FeCl_2'] },   // E°′ inclut déjà les complexes chloro du fer(III) : on les retire (sinon double compte, 3e relecture)
   { id: 'hclo4', nom: 'HClO₄ 1 mol/L', E: { Fe2: 0.767, Ce4: 1.70 } },
   { id: 'hno3', nom: 'HNO₃ 1 mol/L', E: { Fe2: 0.746, Ce4: 1.61 } },
   { id: 'h3po4', nom: 'H₃PO₄ 0,3 mol/L', E: { Fe2: 0.44 }, pHmax: 1.6 },
