@@ -97,7 +97,7 @@ export function PanneauTangentes({ tgs, ecartB, cx, cy, logs, onRecommencer }) {
 }
 
 // echelles (facultatif) : { x, y, y2 } réglages de chaque axe (voir axe()) ; onAxe(nom) : double-clic sur un axe ('x', 'y', 'y2')
-export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, ret, survol, tang, tgs, lecture, onPoser, onSurvol, largeur, hauteur, titreX, titreY, titreD, classe, echelles, onAxe }) {
+export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, logx, logy, xVals, outil, aimant, vise, ret, survol, tang, tgs, lecture, onPoser, onSurvol, largeur, hauteur, titreX, titreY, titreD, classe, echelles, onAxe }) {
   const ref = useRef(null);
   const W = largeur || W0, H = hauteur || H0;   // dimensions : par défaut celles du grapheur ; le tableur passe la taille réelle (écritures de taille fixe)
   const logG = !!logy;                                     // l'échelle logarithmique en y ne concerne que l'axe de gauche
@@ -162,16 +162,28 @@ export function Graphique({ gid, courbes, modele, bornes, supModeles, inter, log
     const x = ax.inv(ax.lo + (vx - ML) / (W - ML - MRd) * (ax.hi - ax.lo));
     const yG = ay.inv(ay.hi - (vy - MT) / (H - MT - MB) * (ay.hi - ay.lo));
     let pt = null, dmin = Infinity;
+    // vise (tableur) : { cle : courbe visée (null = toutes), modele : lire sur le modèle de la courbe plutôt que sur ses points }
     if (aimant) courbes.forEach((c, k) => {
+      if (vise && vise.cle && c.key !== vise.cle) return;
       const py = pyc(c), ordonnee = v => (c.axe !== 'd' && logG && v <= 0 ? null : py(v));
-      const essayer = (xx, yy, d) => { if (d < dmin) { dmin = d; pt = { x: xx, y: yy, axe: c.axe, cle: c.key, nom: c.c.nom, unite: c.c.unite, suit: true }; } };
-      // le modèle, ou la ligne tracée (segments, courbe lissée) : on garde l'abscisse touchée
-      const ligne = c.principale && modele ? modele.f(x) : c.mods && c.mods.length ? (c.mods.find(q => !q.active || (x >= q.lo && x <= q.hi)) || c.mods[0]).m.f(x) : c.mode === 'segments' ? valeurSegments(c.s.x, c.s.y, x) : c.mode === 'lissee' ? valeurSegments(lisses[k].map(p => p.x), lisses[k].map(p => p.y), x) : null;
+      const essayer = (xx, yy, d, surModele = false) => { if (d < dmin) { dmin = d; pt = { x: xx, y: yy, axe: c.axe, cle: c.key, nom: c.c.nom, unite: c.c.unite, suit: true, modele: surModele }; } };
+      if (vise && vise.modele) {   // sur le modèle : le point du modèle à l'abscisse touchée (celui dont la plage contient x, sinon le premier)
+        const ms = c.modsLire || []; if (!ms.length) return;
+        const q = ms.find(t => t.active && x >= t.lo && x <= t.hi) || ms.find(t => !t.active) || ms[0], v = q.m.f(x);
+        if (isFinite(v)) { const o = ordonnee(v); if (o != null) essayer(x, v, Math.abs(o - vy), true); }
+        return;
+      }
+      // le modèle, ou la ligne tracée (segments, courbe lissée) : on garde l'abscisse touchée ; « points » visés (tableur) : jamais le modèle
+      const lignePropre = c.mode === 'segments' ? valeurSegments(c.s.x, c.s.y, x) : c.mode === 'lissee' ? valeurSegments(lisses[k].map(p => p.x), lisses[k].map(p => p.y), x) : null;
+      const ligne = vise ? lignePropre : c.principale && modele ? modele.f(x) : c.mods && c.mods.length ? (c.mods.find(q => !q.active || (x >= q.lo && x <= q.hi)) || c.mods[0]).m.f(x) : lignePropre;
       if (ligne != null && isFinite(ligne)) { const o = ordonnee(ligne); if (o != null) essayer(x, ligne, Math.abs(o - vy)); }
       // les points de mesure visibles : on se place sur le plus proche
       if (c.mode === 'nuage' || c.mode === 'histogramme' || c.pts) idxs[k].forEach(i => { const o = ordonnee(c.s.y[i]); if (o != null) essayer(c.s.x[i], c.s.y[i], Math.hypot(px(c.s.x[i]) - vx, o - vy)); });
     });
-    if (!pt) { const c0 = principale || gauche[0]; pt = { x, y: yG, axe: 'g', cle: c0.key, nom: c0.c.nom, unite: c0.c.unite, suit: false }; }
+    if (!pt) {
+      const c0 = (vise && vise.cle && courbes.find(c => c.key === vise.cle)) || principale || gauche[0] || courbes[0], d = c0.axe === 'd' && ay2;
+      pt = { x, y: d ? ay2.inv(ay2.hi - (vy - MT) / (H - MT - MB) * (ay2.hi - ay2.lo)) : yG, axe: d ? 'd' : 'g', cle: c0.key, nom: c0.c.nom, unite: c0.c.unite, suit: false };
+    }
     let proche = null, d2 = Infinity;
     if (principale) idxs[courbes.indexOf(principale)].forEach(i => { const d = (px(principale.s.x[i]) - vx) ** 2 + (pyG(principale.s.y[i]) - vy) ** 2; if (d < d2) { d2 = d; proche = i; } });
     let ck = null, ci = null, dg = Infinity;   // point de mesure le plus proche, toutes courbes confondues (méthode des tangentes)
