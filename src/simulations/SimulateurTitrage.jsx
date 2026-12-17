@@ -13,8 +13,8 @@ import { useSession } from "../serveur";
 import { CLE_ARDUINO } from "../passerelleArduino";
 import { useMesuresArduino } from "./chateauLaboMesures";
 import { SOURCES, SYSTEMES } from "./simTitrageCatalogue";
-import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol } from "./simChimie";
-import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut } from "./simTitrageG";
+import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol, MILIEUX, COUPLES_FORMELS } from "./simChimie";
+import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut, especesDuMilieu, HYPOTHESES_FORMELS } from "./simTitrageG";
 import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
 import SchemaMontage from "./SimTitrageMontage";
@@ -28,10 +28,10 @@ import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, 
 const ACCENT = '#0369a1';
 const CLE = 'simtitrage-v1';
 const INIT = { becher: [{ id: 'phosphorique-0', c: '0,050' }], V0: '10', Veau: '40', burette: { id: 'naoh', c: '0,100' }, Vb: 25,
-  derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false, electrode: 'pt', ref: 'esh', px: '', exclus: [], element: '', phMode: 'calcule', phVal: '7' };
+  derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false, electrode: 'pt', ref: 'esh', px: '', exclus: [], element: '', phMode: 'calcule', phVal: '7', milieu: '' };
 const BECHER_MAX = 4, GARDEES_MAX = 3;
 // À l'ouverture, la page part d'un titrage vide (le précédent reste disponible : « Reprendre mon dernier titrage »)
-const VIDE = { becher: [], burette: { id: '', c: '' }, indic: '', exclus: [], inclus: [], phMode: 'calcule', phVal: '7', grandeur: 'pH', px: '', element: '' };
+const VIDE = { becher: [], burette: { id: '', c: '' }, indic: '', exclus: [], inclus: [], phMode: 'calcule', phVal: '7', milieu: '', grandeur: 'pH', px: '', element: '' };
 const CLE_DERNIER = 'simtitrage-dernier-v1';
 // Ions qu'une électrode sélective du commerce peut suivre (liste des électrodes sélectives courantes : NH₄⁺/NH₃, Br⁻, Cd²⁺, Ca²⁺, Cl⁻,
 // Cu²⁺, F⁻, I⁻/CN⁻, Pb²⁺, NO₃⁻, ClO₄⁻, K⁺, Ag⁺/S²⁻, Na⁺, SCN⁻). Pour les autres (Fe³⁺, Mg²⁺ seul…), le pX est seulement calculé.
@@ -86,7 +86,7 @@ function lireParams(E) {
   if (!(cb > 0 && cb <= 5)) return { erreur: 'Burette : une concentration entre 0 et 5 mol/L.' };
   const impose = E.phMode === 'impose', pHFixe = impose ? nombre(E.phVal) : null;
   if (impose && !(pHFixe >= 0 && pHFixe <= 14)) return { erreur: 'pH imposé : une valeur entre 0 et 14.' };
-  return { p: { becher, V0, Veau, burette: { id: E.burette.id, c: cb }, ...(impose ? { pHFixe } : {}) } };
+  return { p: { becher, V0, Veau, burette: { id: E.burette.id, c: cb }, ...(impose ? { pHFixe } : {}), ...(MILIEUX.some(m => m.id === E.milieu) ? { milieu: E.milieu } : {}) } };
 }
 
 // ── choix d'une espèce : voir SimTitrageBibliotheque.jsx (bibliothèque rangée par onglets et rayons) ──
@@ -354,6 +354,11 @@ export function SimulateurTitrage() {
     flash('Courbe gardée en pointillés : changez un réglage pour comparer.');
   };
 
+  // potentiels formels : proposés seulement si le titrage contient un couple qui en a (fer, cérium)
+  const formelsPossibles = Object.keys(COUPLES_FORMELS).filter(k => inv.comps.includes({ Fe2: 'Fe3', Ce4: 'Ce3' }[k]) && inv.redox);
+  const milieuChoisi = p && p.milieu ? MILIEUX.find(m => m.id === p.milieu) : null;
+  const pHdebut = pts.length && Number.isFinite(pts[0].pH) ? pts[0].pH : null;
+  const avertMilieu = milieuChoisi && pHdebut != null && pHdebut > (milieuChoisi.pHmax || 0.5) ? `Le pH du bécher est ${ecrire(pHdebut, 2)} au départ : le bécher est bien moins acide que ${milieuChoisi.nom} (pH ≈ ${milieuChoisi.pHmax ? '1,3' : '0'}). Ajoutez cet acide dans le bécher à cette concentration, sinon le potentiel formel décrit mal la courbe.` : '';
   const blocBecher = <div data-bloc="becher">
     {E.becher.map((x, i) => <div key={i} style={{ marginBottom: 10, paddingBottom: E.becher.length > 1 ? 8 : 0, borderBottom: E.becher.length > 1 ? `1px dashed ${KIT.bord}` : 0 }}>
       <div style={{ display: 'flex', gap: 6 }}><ChoixEspece valeur={x.id} onChoix={id => majBecher(i, { id })} etiquette={`espèce ${i + 1} du bécher`}/>
@@ -375,6 +380,17 @@ export function SimulateurTitrage() {
       {E.phMode === 'impose' && <div style={{ marginTop: 6 }}><Champ label="pH imposé" valeur={E.phVal} onChange={phVal => maj({ phVal })} nom="phVal" largeur={64}/></div>}
       {E.phMode === 'impose' && <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>Tampon idéal : le pH reste exactement à cette valeur pendant tout le titrage. Utile pour un titrage complexométrique (EDTA à pH 10) ou rédox (permanganate en milieu acide). {grandeur === 'pH' ? 'La courbe de pH est donc plate : suivez plutôt le potentiel, un pX ou la conductivité.' : ''}</p>}
     </div>
+    {formelsPossibles.length > 0 && <div data-milieu="1" style={{ marginTop: 10, paddingTop: 8, borderTop: `1px dashed ${KIT.bord}` }}>
+      <label style={{ display: 'block', fontSize: 14.5, color: KIT.txt }}>Potentiels des couples rédox
+        <select data-milieu-choix="1" value={E.milieu || ''} onChange={ev => maj({ milieu: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, width: '100%', marginTop: 4 }}>
+          <option value="">standard E° (force ionique nulle)</option>
+          {MILIEUX.filter(m => formelsPossibles.some(k => m.E[k] != null)).map(m => <option key={m.id} value={m.id}>formels E°′ en {m.nom}</option>)}
+        </select></label>
+      <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>{milieuChoisi
+        ? `${formelsPossibles.map(k => milieuChoisi.E[k] != null ? `${COUPLES_FORMELS[k].nom} : E°′ = ${virgule(milieuChoisi.E[k])} V` : `${COUPLES_FORMELS[k].nom} : pas de potentiel formel dans ce milieu, E° gardé`).join(' ; ')}. Mettez cet acide dans le bécher (concentration indiquée) : le potentiel formel ne vaut que dans ce milieu.`
+        : 'Un vrai titrage se fait en milieu acide concentré : le potentiel formel du milieu (E°′) décrit mieux la courbe mesurée que E°.'}</p>
+      {avertMilieu && <p data-avert-milieu="1" style={{ margin: '6px 0 0', fontSize: 13, color: '#92400e', background: '#fffbeb', borderRadius: 8, padding: '6px 8px' }}>{avertMilieu}</p>}
+    </div>}
   </div>;
   const blocBurette = <div data-bloc="burette">
     <div style={{ display: 'flex' }}><ChoixEspece valeur={E.burette.id} onChoix={id => maj({ burette: { id, c: E.burette.c || '0,100' } })} etiquette="solution titrante"/></div>
@@ -447,13 +463,14 @@ export function SimulateurTitrage() {
     <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>Décochez un précipité qui ne se forme pas en pratique (formation lente, sursaturation) : il est alors exclu du calcul.</p>
   </Repli>;
   const blocHypotheses = <Repli titre="Hypothèses du modèle" data="hypotheses">
-    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention. Teintes du schéma : indicatives (absorption approchée de chaque espèce colorée). {exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
+    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{milieuChoisi ? ' ' + HYPOTHESES_FORMELS(milieuChoisi) : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention. Teintes du schéma : indicatives (absorption approchée de chaque espèce colorée). {exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
   </Repli>;
 
   // constantes et notes des couples et espèces présents
   const presents = useMemo(() => { const ids = new Set(); for (const q of [pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1]].filter(Boolean)) { Object.keys(q.conc).forEach(k => ids.add(k)); Object.keys(q.solides).forEach(k => ids.add(k)); } return ids; }, [pts]);
   const couples = SYSTEMES.filter(sy => [...presents].some(k => k.startsWith(sy.id + '-')) && sy.pKas.length);
-  const autres = [...presents].map(espSol).filter(e => e && e.src !== 'DEF' && !e.couple);
+  const espM = especesDuMilieu(p ? p.milieu : ''), espSolM = id => espM.find(x => x.id === id) || espSol(id);
+  const autres = [...presents].map(espSolM).filter(e => e && e.src !== 'DEF' && !e.couple);
   const solidesPresents = SOLIDES.filter(x => presents.has(x.id));
   const notes = [...couples.filter(x => x.note).map(x => `${x.nom} : ${x.note}`), ...autres.filter(x => x.note).map(x => `${x.f} : ${x.note}`), ...solidesPresents.filter(x => x.note).map(x => `${x.f} : ${x.note}`)];
   const sourcesTxt = sourcesUtilisees(pts, { sigma: conducti || E.expSigma, E: potentio });

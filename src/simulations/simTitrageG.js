@@ -6,7 +6,7 @@
 //  p = { becher: [{ id, c }], V0, Veau, burette: { id, c } } (c en mol/L, volumes en mL) ; ids = réactifs de simChimie.js.
 // ════════════════════════════════════════════════════════════════════════════
 import { preparer, resoudreRobuste, resoudreSysteme, K_NERNST } from './simEquilibres.js';
-import { COMPOSANTS, ESPECES_SOL, SOLIDES, reactif, LAMBDA_ESPECES } from './simChimie.js';
+import { COMPOSANTS, ESPECES_SOL, SOLIDES, reactif, LAMBDA_ESPECES, MILIEUX, COUPLES_FORMELS } from './simChimie.js';
 import { SYSTEMES } from './simTitrageCatalogue.js';
 
 const LISTE_COMPOSANTS = [...COMPOSANTS.keys()];
@@ -20,8 +20,17 @@ export function totaux(p, V) {
   return T;
 }
 // Le système chimique d'un point : solides autorisés seulement (exclus : identifiants désactivés par l'utilisateur)
+// Espèces avec les potentiels formels du milieu choisi (p.milieu) à la place des E° (mis en cache par milieu)
+const CACHE_MILIEU = new Map();
+export function especesDuMilieu(milieu) {
+  const m = MILIEUX.find(x => x.id === milieu); if (!m) return ESPECES_SOL;
+  if (!CACHE_MILIEU.has(m.id)) CACHE_MILIEU.set(m.id, ESPECES_SOL.map(s => { const E = m.E[s.id], c = COUPLES_FORMELS[s.id];
+    return E != null && c ? { ...s, logK: c.signe * c.n * E / K_NERNST, redox: `${c.nom} : E°′ = ${String(E).replace('.', ',')} V en ${m.nom} (potentiel formel)`, note: undefined } : s; }));
+  return CACHE_MILIEU.get(m.id);
+}
+export const HYPOTHESES_FORMELS = m => `Potentiels formels du milieu ${m.nom} (Harvey, annexe 16.13) à la place des E° pour ${Object.keys(m.E).map(k => COUPLES_FORMELS[k].nom).join(' et ')} : ils tiennent compte de la complexation par les ions du milieu et des activités, et ne valent que si le bécher contient bien cet acide à cette concentration (pH proche de 0). Les autres couples gardent leur E°.`;
 export function systemePoint(p, V, exclus = []) {
-  return preparer({ composants: LISTE_COMPOSANTS, especes: ESPECES_SOL, solides: SOLIDES.filter(s => !exclus.includes(s.id)), pHFixe: p.pHFixe ?? null }, totaux(p, V));
+  return preparer({ composants: LISTE_COMPOSANTS, especes: especesDuMilieu(p.milieu), solides: SOLIDES.filter(s => !exclus.includes(s.id)), pHFixe: p.pHFixe ?? null }, totaux(p, V));
 }
 // La burette verse-t-elle une base (soude, potasse, ou base d'un couple de pKa > 7 : ammoniac, carbonate, amines…) ?
 export function verseUneBase(id) {

@@ -61,12 +61,12 @@ export function etatExemple(ex) {
     becher: p.becher.map(x => ({ id: x.id, c: v(x.c) })), V0: v(p.V0), Veau: v(p.Veau || 0), burette: { id: p.burette.id, c: v(p.burette.c) }, Vb: ex.Vb || 25,
     grandeur: ex.grandeur || 'pH', electrode: ex.electrode || 'pt', ref: ex.ref || 'esh', px: ex.px || '',
     phMode: p.pHFixe != null ? 'impose' : 'calcule', phVal: p.pHFixe != null ? v(p.pHFixe) : '7',
-    exclus: ex.exclus || [], inclus: [], element: '', indic: ex.indic || '',
+    exclus: ex.exclus || [], inclus: [], element: '', indic: ex.indic || '', milieu: p.milieu || '',
   };
 }
 
 // ── lien de partage : les réglages du titrage dans l'adresse (?sim=436&t=…), lus une fois à l'ouverture ──
-const CHAMPS_PARTAGE = ['indic', 'becher', 'V0', 'Veau', 'burette', 'Vb', 'grandeur', 'electrode', 'ref', 'px', 'phMode', 'phVal', 'exclus', 'inclus', 'corrige'];
+const CHAMPS_PARTAGE = ['milieu', 'indic', 'becher', 'V0', 'Veau', 'burette', 'Vb', 'grandeur', 'electrode', 'ref', 'px', 'phMode', 'phVal', 'exclus', 'inclus', 'corrige'];
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const deb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 export const encoderTitrage = E => b64(JSON.stringify(Object.fromEntries(CHAMPS_PARTAGE.filter(k => E[k] !== undefined).map(k => [k, E[k]]))));
@@ -85,6 +85,7 @@ export function decoderTitrage(t, connu) {
     if (txt(o.px) || o.px === '') out.px = o.px;
     if (['calcule', 'impose'].includes(o.phMode)) out.phMode = o.phMode;
     if (txt(o.phVal)) out.phVal = o.phVal;
+    if (o.milieu === '' || ['h2so4', 'hcl', 'hclo4', 'hno3', 'h3po4'].includes(o.milieu)) out.milieu = o.milieu;
     for (const k of ['exclus', 'inclus']) if (Array.isArray(o[k]) && o[k].length <= 80 && o[k].every(txt)) out[k] = o[k];
     if (typeof o.corrige === 'boolean') out.corrige = o.corrige;
     if (o.indic === '' || (txt(o.indic) && /^[a-z]+$/.test(o.indic))) out.indic = o.indic;

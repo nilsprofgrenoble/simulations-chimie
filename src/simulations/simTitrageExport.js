@@ -7,8 +7,8 @@
 //  Rien n'est ajusté, aucun volume équivalent ni pKa n'est calculé. Le même contenu sert à « Copier le tableau ».
 //  Dépôt : même chemin que la page Arduino (passerelleArduino.js, clé CLE_ARDUINO), relu par le tableur à son ouverture.
 // ════════════════════════════════════════════════════════════════════════════
-import { courbe, repartitionPoint } from './simTitrageG.js';
-import { reactif, COMPOSANTS, REFERENCES, SOURCES_CHIMIE, espSol } from './simChimie.js';
+import { courbe, repartitionPoint, HYPOTHESES_FORMELS } from './simTitrageG.js';
+import { reactif, COMPOSANTS, REFERENCES, SOURCES_CHIMIE, espSol, MILIEUX } from './simChimie.js';
 import { SOURCES, SOURCES_LAMBDA } from './simTitrageCatalogue.js';
 
 export const HYPOTHESES = '25 °C ; activités assimilées aux concentrations ; volumes additifs ; équilibres atteints instantanément (précipitations comprises) ; pas de CO₂ de l’air ; eau ni oxydée ni réduite ; pH-mètre, électrodes et burette idéaux.';
@@ -33,7 +33,7 @@ export const titreE = (electrode, ref) => `E simulé, électrode ${electrode ===
 export const nomPX = c => `p${(COMPOSANTS.get(c)?.f || c).replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, '')}`;
 
 const descr = x => { const r = reactif(x.id); return r ? `${r.nom} (${r.formule}) à ${nb(x.c)} mol/L` : x.id; };
-export const resumeBecher = p => `${nb(p.V0)} mL de solution contenant ${p.becher.filter(x => reactif(x.id)).map(descr).join(' + ') || '(rien)'}` + (p.Veau ? ` ; eau ajoutée : ${nb(p.Veau)} mL` : '') + (p.pHFixe != null ? ` ; pH imposé à ${nb(p.pHFixe)} par un tampon idéal` : '');
+export const resumeBecher = p => `${nb(p.V0)} mL de solution contenant ${p.becher.filter(x => reactif(x.id)).map(descr).join(' + ') || '(rien)'}` + (p.Veau ? ` ; eau ajoutée : ${nb(p.Veau)} mL` : '') + (p.pHFixe != null ? ` ; pH imposé à ${nb(p.pHFixe)} par un tampon idéal` : '') + (MILIEUX.find(m => m.id === p.milieu) ? ` ; potentiels formels du milieu ${MILIEUX.find(m => m.id === p.milieu).nom}` : '');
 export const resumeBurette = (p, Vmax) => `${descr(p.burette)} (burette de ${nb(Vmax)} mL)`;
 
 // Formes à montrer pour la répartition : espèces et précipités qui dépassent 0,5 % d'un composant quelque part sur la courbe
@@ -84,7 +84,7 @@ const entete = (p, Vmax, date, t, opts, cs) => [
   `Simulation d’un titrage ${cs.nom} (Paillasse virtuelle, simulateur de titrages)`,
   `Bécher : ${resumeBecher(p)}`,
   `Burette : ${resumeBurette(p, Vmax)}`,
-  `Hypothèses du modèle : ${HYPOTHESES}${p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}${t.avecSigma ? ' ' + HYPOTHESES_SIGMA : ''}${t.avecE ? ' ' + HYPOTHESES_E : ''}${(opts.exclus || []).length ? ` Précipités exclus du calcul : ${opts.exclus.join(', ')}.` : ''}`,
+  `Hypothèses du modèle : ${HYPOTHESES}${p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}${MILIEUX.find(m => m.id === p.milieu) ? ' ' + HYPOTHESES_FORMELS(MILIEUX.find(m => m.id === p.milieu)) : ''}${t.avecSigma ? ' ' + HYPOTHESES_SIGMA : ''}${t.avecE ? ' ' + HYPOTHESES_E : ''}${(opts.exclus || []).length ? ` Précipités exclus du calcul : ${opts.exclus.join(', ')}.` : ''}`,
   `Constantes : ${sourcesUtilisees(t.pts, { sigma: t.avecSigma, E: t.avecE }).join(' ; ') || SOURCES.DEF}`,
   `Simulé le ${date}. Collez vos mesures dans les colonnes « V mesuré » et « ${cs.mes} » : elles s’ajoutent au graphique.`,
 ];
