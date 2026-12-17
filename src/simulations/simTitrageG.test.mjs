@@ -101,5 +101,18 @@ pr(mnF[150].Ept - mnF2[150].Ept, 8 * 0.05916 / 5, 0.002, 'MnO₄⁻ après l’�
 const t0 = Date.now(); G.courbe(ag, 25, 500); G.courbe(mn, 20, 500);
 ok(Date.now() - t0 < 2000, `rapidité : ${Date.now() - t0} ms pour 1 000 points`);
 
+// ── relecture du 17 déc. ──
+{ // G1 : plus de Fe(OH)₃ dissous ; Fe³⁺ 1e-4 mol/L à pH ≈ 11 : presque tout le fer précipite
+  ok(!ESPECES_SOL.some(e => e.id === 'Fe3OH_3'), 'Fe(OH)₃ dissous retiré');
+  const p = { becher: [{ id: 'feno3', c: 1e-4 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } };
+  const q = G.pointUnique(p, 0.6);
+  const dissous = Object.entries(q.conc).filter(([id]) => id === 'Fe3' || id.startsWith('Fe3OH')).reduce((t, [, c]) => t + c, 0);
+  ok(q.ok && q.pH > 10.5 && dissous < 1e-8, `fer(III) dissous à pH ${q.pH?.toFixed(2)} : ${dissous}`);
+}
+{ // C7 : PbO(s) se forme quand on verse de la soude sur Pb²⁺
+  ok(SOLIDES.some(x => x.id === 'PbO' && x.pKs === 15.1), 'PbO(s) présent, pKs 15,1');
+  const p = { becher: [{ id: 'pbno3', c: 0.01 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } };
+  ok((G.pointUnique(p, 1).solides.PbO || 0) > 0, 'PbO(s) à mi-titrage du plomb');
+}
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

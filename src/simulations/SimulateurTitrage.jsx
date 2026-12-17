@@ -66,6 +66,13 @@ const ecrire = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ','
 const virgule = x => String(x).replace('.', ',');
 const ecrireS = x => (Math.abs(x) >= 1 ? x.toFixed(3) : x.toPrecision(3)).replace('.', ',');
 
+// La burette verse-t-elle une base (soude, potasse, ou base d'un couple de pKa > 7 : ammoniac, carbonate, amines…) ?
+function verseUneBase(id) {
+  const r = reactif(id); if (r && (r.T.H || 0) < 0) return true;
+  const m = /^(.+)-(\d+)$/.exec(id), sy = m && SYSTEMES.find(x => x.id === m[1]), k = m ? Number(m[2]) : 0;
+  return !!(sy && k > 0 && sy.pKas[k - 1] > 7);
+}
+
 // Paramètres numériques valides (ou une erreur lisible)
 function lireParams(E) {
   const V0 = nombre(E.V0), Veau = E.Veau === '' ? 0 : nombre(E.Veau), cb = nombre(E.burette.c);
@@ -229,13 +236,17 @@ export function SimulateurTitrage() {
   const recu = useMesuresArduino(tp || 'aucun');
   const mesures = useMemo(() => (tp ? mesuresDe(recu) : null), [tp, recu]);
   const [curseurBrut, setCurseur] = useState(0), [gardees, setGardees] = useState([]), [notice, setNotice] = useState(false), [msg, setMsg] = useState('');
-  const [bloc, setBloc] = useState('becher');   // téléphone : un seul bloc de réglages ouvert
+  const [bloc, setBloc] = useState('becher'), [constOuv, setConstOuv] = useState(false);   // téléphone : un seul bloc de réglages ouvert
   const racine = useRef(null), Wp = useLargeur(racine), etroit = Wp < 860;
   const maj = f => setE(e => ({ ...e, ...f }));
   const lu = lireParams(E), erreur = lu.erreur, cleP = lu.p ? JSON.stringify(lu.p) : '';
   const p = useMemo(() => (cleP ? JSON.parse(cleP) : null), [cleP]);   // mêmes réglages → même objet (pas de recalcul inutile)
   const Vmax = E.Vb;
-  const exclus = useMemo(() => E.exclus || [], [E.exclus]);
+  // Fe(OH)₃(s) décoché d'office quand le bécher contient du fer(III) et que la burette ne verse pas de base :
+  // à la paillasse, la solution reste limpide (précipitation lente) ; avec de la soude, le précipité se forme bien
+  const feIII = !!p && !verseUneBase(p.burette.id) && p.becher.some(x => { const r = reactif(x.id); return r && (r.T.Fe3 || 0) > (r.T.e || 0); });
+  const ferExclu = feIII && !(E.inclus || []).includes('FeOH3');
+  const exclus = useMemo(() => [...(E.exclus || []), ...(ferExclu && !(E.exclus || []).includes('FeOH3') ? ['FeOH3'] : [])], [E.exclus, ferExclu]);
   const inv = useMemo(() => (p ? inventaire(p) : { comps: [], solides: [], redox: false, argent: false }), [p]);
   const electrodes = [...(inv.redox ? [['pt', 'platine (couple rédox)']] : []), ...(inv.argent ? [['ag', 'argent (ion Ag⁺)']] : [])];
   const electrode = electrodes.some(([k]) => k === E.electrode) ? E.electrode : (electrodes[0] || ['pt'])[0];
@@ -356,7 +367,8 @@ export function SimulateurTitrage() {
     {inv.solides.length > 0 && <fieldset data-precipites="1" style={{ border: `1px solid ${KIT.bord}`, borderRadius: 10, margin: '10px 0 0', padding: '6px 10px 8px' }}>
       <legend style={{ fontSize: 14, fontWeight: 700, padding: '0 4px' }}>Précipités possibles</legend>
       {inv.solides.map(id => { const so = SOLIDES.find(x => x.id === id); return <label key={id} style={{ display: 'block', fontSize: 14 }}><input type="checkbox" data-solide={id} checked={!exclus.includes(id)}
-        onChange={ev => maj({ exclus: ev.target.checked ? exclus.filter(x => x !== id) : [...exclus, id] })}/> {so.f} (pKs = {virgule(so.pKs)}){so.couleur ? `, ${so.couleur}` : ''}</label>; })}
+        onChange={ev => maj(ev.target.checked ? { exclus: (E.exclus || []).filter(x => x !== id), inclus: [...(E.inclus || []).filter(x => x !== id), id] } : { exclus: [...(E.exclus || []).filter(x => x !== id), id], inclus: (E.inclus || []).filter(x => x !== id) })}/> {so.f} (pKs = {virgule(so.pKs)}){so.couleur ? `, ${so.couleur}` : ''}
+        {id === 'FeOH3' && ferExclu && <span style={{ display: 'block', marginLeft: 22, fontSize: 12.5, color: KIT.txt2 }}>décoché d’office : une solution de fer(III) reste limpide à la paillasse (précipitation lente)</span>}</label>; })}
       <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>Décochez un précipité qui ne se forme pas en pratique (formation lente, sursaturation) : il est alors exclu du calcul.</p>
     </fieldset>}
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
@@ -442,11 +454,11 @@ export function SimulateurTitrage() {
             {blocHypotheses}
           </div>}
           <div data-sources="1" style={{ marginTop: 10, fontSize: 13, color: KIT.txt2, lineHeight: 1.5 }}>
-            {(couples.length > 0 || autres.length > 0 || solidesPresents.length > 0) && <p style={{ margin: '0 0 4px' }}><b>Constantes utilisées (25 °C)</b> : {[
+            {(couples.length > 0 || autres.length > 0 || solidesPresents.length > 0) && <p style={{ margin: '0 0 4px' }}><button type="button" data-constantes="1" aria-expanded={!!constOuv} onClick={() => setConstOuv(o => !o)} style={{ ...petitBouton, padding: '4px 10px', fontSize: 13, marginRight: 6 }}>{constOuv ? 'Masquer les constantes' : 'Afficher les constantes utilisées'}</button>{constOuv && <><b>Constantes utilisées (25 °C sauf mention)</b> : {[
               ...couples.map(x => `${x.nom} : pKa ${x.pKas.map(v => virgule(v)).join(' ; ')}`),
               ...autres.filter(x => x.redox).map(x => x.redox),
-              ...autres.filter(x => !x.redox).map(x => `${x.f} : log β = ${virgule(Number(x.logK.toFixed(2)))}`),
-              ...solidesPresents.map(x => `${x.f} : pKs = ${virgule(x.pKs)}`)].join(' — ')}.</p>}
+              ...autres.filter(x => !x.redox).map(x => `${x.f} : ${x.constante || `log β = ${virgule(Number(x.logK.toFixed(2)))}`}`),
+              ...solidesPresents.map(x => `${x.f} : pKs = ${virgule(x.pKs)}`)].join(' — ')}.</>}</p>}
             {notes.map(t => <p key={t} style={{ margin: '0 0 4px' }}>{t}</p>)}
             <p style={{ margin: 0 }}>Sources : {sourcesTxt.join(' ; ') || SOURCES.DEF}{E.indic && grandeur === 'pH' ? ' ; ' + SOURCE_INDIC : ''}. Ke = 1,0·10⁻¹⁴.</p>
           </div>
