@@ -112,3 +112,20 @@ export function texteTabule(p, Vmax, opts = {}, date = new Date().toLocaleDateSt
   const t = tableau(p, Vmax, opts), cs = colonneSuivie(t, opts);
   return [...entete(p, Vmax, date, t, opts, cs), '', t.titres.join('\t'), ...t.lignes.map(r => r.map((v, j) => cellule(v, t.titres[j])).join('\t'))].join('\n');
 }
+
+// Mesures collées par l'élève (tableur, logiciel d'acquisition) : deux colonnes V (mL) et valeur ; lignes de titres ignorées
+export function lireMesuresCollees(texte, grandeur) {
+  const pts = [];
+  for (const ligne of String(texte || '').split(/\r?\n/)) {
+    let parts = ligne.trim().split(/\t|;|\s{1,}/).filter(Boolean);
+    if (parts.length === 1 && /^-?[\d.]+,-?[\d.]+$/.test(parts[0])) parts = parts[0].split(',');   // « 1.5,7.2 » (séparateur virgule)
+    if (parts.length < 2) continue;
+    const V = Number(parts[0].replace(',', '.')), y = Number(parts[1].replace(',', '.'));
+    if (Number.isFinite(V) && Number.isFinite(y) && V >= 0) pts.push({ V, y });
+  }
+  pts.sort((a, b) => a.V - b.V);
+  let conversion = '';
+  if (grandeur === 'E' && pts.length) { const med = [...pts.map(q => Math.abs(q.y))].sort((a, b) => a - b)[Math.floor(pts.length / 2)];
+    if (med > 5) { pts.forEach(q => { q.y /= 1000; }); conversion = 'valeurs lues en mV, converties en V'; } }
+  return { pts, conversion };
+}
