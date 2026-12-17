@@ -222,7 +222,7 @@ export const COUVERTURE = [
   { id: 'BTS-S6', niveau: 'BTS', label: 'Synthèse', parties: [
     { th: 'Protocoles', t: 'Analyser et mettre en œuvre un protocole de synthèse : montages, sécurité, rendement', e: 'partiel', chap: 'bts-protocoles', reste: 'montages et rendement traités par des exercices, sans simulation propre' },
     { th: 'Protocoles', t: 'Choisir un solvant : dissolution, synthèse, purification, précipitation', e: 'avenir' },
-    { th: 'Protocoles', t: 'Extraction et purification : extraction, distillations, rectification, cristallisation', e: 'partiel', chap: 'bts-protocoles', reste: 'extraction solide-liquide, distillation sous pression réduite, cristallisation industrielle, chromatographie sur colonne' },
+    { th: 'Protocoles', t: 'Extraction et purification : extraction, distillations, rectification, cristallisation', e: 'partiel', chap: 'bts-protocoles', reste: 'extraction solide-liquide, cristallisation industrielle, chromatographie sur colonne' },
     { th: 'Réactivité', t: 'Mécanismes réactionnels', e: 'ok', chap: 'bts-mecanismes' },
     { th: 'Réactivité', t: 'Sélectivités et schéma de synthèse multi-étapes', e: 'partiel', chap: 'bts-selectivites', reste: 'schéma multi-étapes, groupes protecteurs, stratégie stéréosélective' },
     { th: 'Optimiser', t: 'Aspects thermodynamiques : enthalpie, entropie, enthalpie libre, constante d’équilibre', e: 'ok', chap: 'bts-cinetique' },

@@ -186,6 +186,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "η = frac(n_org|n₀)",
     "η = 1 − frac(1|1 + K·frac(V_org|V_aq))",
     "Q_aq·c₀ = Q_aq·c_R + Q_org·c_E",
+    // entraînement à la vapeur (sim 445) : notion « Diagrammes liquide-vapeur avec miscibilité totale, partielle ou nulle à l’état liquide »
+    "P = P*(eau) + P*(org)",
+    "frac(n(org)|n(eau)) = frac(P*(org)|P*(eau))",
+    "frac(m(org)|m(eau)) = frac(P*(org) × M(org)|P*(eau) × M(eau))",
+    "m(org) = m(eau) × frac(P*(org) × M(org)|P*(eau) × M(eau))",
+    "m(eau) = m(org) × frac(P*(eau) × M(eau)|P*(org) × M(org))",
     "c_E = frac(Q_aq·(c₀ − c_R)|Q_org)",
   ],
   'bts-polymeres': [
