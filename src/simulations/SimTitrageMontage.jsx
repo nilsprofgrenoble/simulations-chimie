@@ -16,7 +16,8 @@ function Appareil({ x, y, nom, valeur }) {
 }
 
 // grandeur : 'pH' | 'E' | 'pX' | 'sigma' ; electrode : 'pt' | 'ag' ; refSigle : 'ECS', 'Ag/AgCl'…
-export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, titrant, grandeur, electrode, refSigle, valeur, ionPX }) {
+export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, titrant, grandeur, electrode, refSigle, valeur, ionPX, iseOk = true }) {
+  const calculSeul = grandeur === 'pX' && !iseOk;   // aucune électrode courante pour cet ion : pas d'électrode dessinée
   const W = 300, H = 312;
   // burette : liquide du haut (niveau) jusqu'au robinet
   const bx = 176, bHaut = 18, bBas = 168, bH = bBas - bHaut;
@@ -71,7 +72,7 @@ export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, t
         <rect x={ex - 5} y={plonge - 14} width={2.5} height={11} fill="#1f2937"/><rect x={ex + 2.5} y={plonge - 14} width={2.5} height={11} fill="#1f2937"/>
         <text x={ex - 10} y={146} fontSize="10" textAnchor="end" fill={TXT}>cellule de conductimétrie</text>
       </g>}
-      {(grandeur === 'E' || grandeur === 'pX') && <g data-electrode-schema="deux">
+      {(grandeur === 'E' || (grandeur === 'pX' && !calculSeul)) && <g data-electrode-schema="deux">
         <rect x={ex - 22} y={150} width={11} height={plonge - 150 - 4} rx={3} fill="#fef9c3" stroke={VERRE}/>
         <text x={ex - 24} y={146} fontSize="10" textAnchor="end" fill={TXT}>{grandeur === 'E' ? `référence ${refSigle}` : 'électrode de référence'}</text>
         {grandeur === 'E' ? <>
@@ -86,7 +87,14 @@ export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, t
         </>}
       </g>}
       {/* fil et appareil */}
-      <path d={`M${ex},150 C ${ex},118 ${60},126 ${52},112`} fill="none" stroke="#334155" strokeWidth="1.6"/>
-      <Appareil x={8} y={60} nom={appareil} valeur={valeur}/>
+      {calculSeul ? <g data-calcul-seul="1">
+        <rect x={8} y={60} width={96} height={60} rx={6} fill="#fffbeb" stroke="#d97706" strokeDasharray="4 3"/>
+        <text x={56} y={80} fontSize="11.5" textAnchor="middle" fill="#92400e" fontFamily="monospace">{valeur}</text>
+        <text x={56} y={96} fontSize="9.5" textAnchor="middle" fill="#92400e">calculé, pas mesuré :</text>
+        <text x={56} y={109} fontSize="9.5" textAnchor="middle" fill="#92400e">{`pas d’électrode pour ${ionPX}`}</text>
+      </g> : <>
+        <path d={`M${ex},150 C ${ex},118 ${60},126 ${52},112`} fill="none" stroke="#334155" strokeWidth="1.6"/>
+        <Appareil x={8} y={60} nom={appareil} valeur={valeur}/>
+      </>}
     </svg>);
 }

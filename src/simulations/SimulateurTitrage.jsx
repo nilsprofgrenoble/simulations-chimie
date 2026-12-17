@@ -29,6 +29,12 @@ const CLE = 'simtitrage-v1';
 const INIT = { becher: [{ id: 'phosphorique-0', c: '0,050' }], V0: '10', Veau: '40', burette: { id: 'naoh', c: '0,100' }, Vb: 25,
   derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false, electrode: 'pt', ref: 'esh', px: '', exclus: [], element: '', phMode: 'calcule', phVal: '7' };
 const BECHER_MAX = 4, GARDEES_MAX = 3;
+// À l'ouverture, la page part d'un titrage vide (le précédent reste disponible : « Reprendre mon dernier titrage »)
+const VIDE = { becher: [], burette: { id: '', c: '' }, indic: '', exclus: [], inclus: [], phMode: 'calcule', phVal: '7', grandeur: 'pH', px: '', element: '' };
+const CLE_DERNIER = 'simtitrage-dernier-v1';
+// Ions qu'une électrode sélective du commerce peut suivre (liste des électrodes sélectives courantes : NH₄⁺/NH₃, Br⁻, Cd²⁺, Ca²⁺, Cl⁻,
+// Cu²⁺, F⁻, I⁻/CN⁻, Pb²⁺, NO₃⁻, ClO₄⁻, K⁺, Ag⁺/S²⁻, Na⁺, SCN⁻). Pour les autres (Fe³⁺, Mg²⁺ seul…), le pX est seulement calculé.
+const ISE = new Set(['ammonium', 'Br', 'Cd', 'Ca', 'Cl', 'Cu', 'hf', 'I', 'hcn', 'Pb', 'NO3', 'ClO4', 'K', 'Ag', 'h2s', 'Na', 'thiocyanate']);
 // Traits distincts sans la couleur
 const TRAITS = ['', '9 5', '2 4', '12 4 2 4', '16 6', '5 3 1 3'];
 const COULEURS = ['#0f766e', '#b45309', '#7c3aed', '#be185d', '#1d4ed8', '#4d7c0f', '#9f1239'];
@@ -71,10 +77,11 @@ const ecrireS = x => (Math.abs(x) >= 1 ? x.toFixed(3) : x.toPrecision(3)).replac
 // Paramètres numériques valides (ou une erreur lisible)
 function lireParams(E) {
   const V0 = nombre(E.V0), Veau = E.Veau === '' ? 0 : nombre(E.Veau), cb = nombre(E.burette.c);
-  const becher = E.becher.map(x => ({ id: x.id, c: nombre(x.c) }));
+  const becher = E.becher.filter(x => x.id && reactif(x.id)).map(x => ({ id: x.id, c: nombre(x.c) }));
+  if (!becher.length || !reactif(E.burette.id)) return { vide: true };
   if (!(V0 > 0 && V0 <= 500)) return { erreur: 'Prise d’essai : un volume entre 0 et 500 mL.' };
   if (!(Veau >= 0 && Veau <= 1000)) return { erreur: 'Eau ajoutée : un volume entre 0 et 1 000 mL (ou rien).' };
-  if (becher.some(x => !(x.c > 0 && x.c <= 5))) return { erreur: 'Bécher : chaque concentration entre 0 et 5 mol/L.' };
+  if (E.becher.filter(x => x.id && reactif(x.id)).some(x => !(nombre(x.c) > 0 && nombre(x.c) <= 5))) return { erreur: 'Bécher : chaque concentration entre 0 et 5 mol/L.' };
   if (!(cb > 0 && cb <= 5)) return { erreur: 'Burette : une concentration entre 0 et 5 mol/L.' };
   const impose = E.phMode === 'impose', pHFixe = impose ? nombre(E.phVal) : null;
   if (impose && !(pHFixe >= 0 && pHFixe <= 14)) return { erreur: 'pH imposé : une valeur entre 0 et 14.' };
@@ -211,17 +218,27 @@ export function SimulateurTitrage() {
   useState(() => {
     if (!tp) return 0;
     try {
-      const brut = window.localStorage.getItem(CLE), e = brut ? JSON.parse(brut) : (tp === 'titrateur' ? { becher: [{ id: 'selmohr', c: '0,100' }, { id: 'h2so4', c: '0,5' }], V0: '10', Veau: '50', burette: { id: 'kmno4', c: '0,020' }, Vb: 25 } : {});
+      const brut = window.localStorage.getItem(CLE), e0 = brut ? JSON.parse(brut) : {};
+      const vide = !Array.isArray(e0.becher) || !e0.becher.some(x => x && x.id) || !(e0.burette && e0.burette.id);
+      const e = !vide ? e0 : { ...e0, ...(tp === 'titrateur' ? { becher: [{ id: 'selmohr', c: '0,100' }, { id: 'h2so4', c: '0,5' }], V0: '10', Veau: '50', burette: { id: 'kmno4', c: '0,020' }, Vb: 25 } : { becher: INIT.becher, burette: INIT.burette }) };
       window.localStorage.setItem(CLE, JSON.stringify({ ...INIT, ...e, ...TP_TITRATEURS[tp] }));
     } catch { /* navigation privée : réglages par défaut */ }
     return 0;
   });
   const [partage] = useState(() => {   // titrage reçu par un lien : il remplace les réglages de ce navigateur
     const o = tp ? null : titrageDeLUrl();
-    if (o && o !== 'abime') { try { const brut = window.localStorage.getItem(CLE), e = brut ? JSON.parse(brut) : {}; window.localStorage.setItem(CLE, JSON.stringify({ ...INIT, ...e, exclus: [], inclus: [], ...o })); } catch { /* navigation privée */ } }
+    try {
+      const brut = window.localStorage.getItem(CLE), e = brut ? JSON.parse(brut) : {};
+      if (o && o !== 'abime') window.localStorage.setItem(CLE, JSON.stringify({ ...INIT, ...e, exclus: [], inclus: [], ...o }));
+      else if (!tp) {   // ouverture ordinaire : titrage vide ; le précédent est mis de côté (préférences d'affichage gardées)
+        if (Array.isArray(e.becher) && e.becher.some(x => x && x.id)) window.localStorage.setItem(CLE_DERNIER, brut);
+        window.localStorage.setItem(CLE, JSON.stringify({ ...INIT, ...e, ...VIDE }));
+      }
+    } catch { /* navigation privée */ }
     return o;
   });
   const [E, setE] = useEtatPersistant(CLE, INIT);
+  const [dernier] = useState(() => { try { const d = JSON.parse(window.localStorage.getItem(CLE_DERNIER) || 'null'); return d && Array.isArray(d.becher) && d.becher.some(x => x && reactif(x.id)) && reactif(d.burette?.id) ? d : null; } catch { return null; } });
   const recu = useMesuresArduino(tp || 'aucun');
   const mesures = useMemo(() => (tp ? mesuresDe(recu) : null), [tp, recu]);
   const [curseurBrut, setCurseur] = useState(0), [gardees, setGardees] = useState([]), [notice, setNotice] = useState(false), [msg, setMsg] = useState(partage === 'abime' ? 'Le lien de partage est incomplet : réglages habituels affichés.' : partage ? 'Titrage partagé chargé. Vous pouvez le modifier librement.' : '');
@@ -240,7 +257,7 @@ export function SimulateurTitrage() {
   const electrodes = [...(inv.redox ? [['pt', 'platine (couple rédox)']] : []), ...(inv.argent ? [['ag', 'argent (ion Ag⁺)']] : [])];
   const electrode = electrodes.some(([k]) => k === E.electrode) ? E.electrode : (electrodes[0] || ['pt'])[0];
   const pxPossibles = useMemo(() => inv.comps.filter(c => !['H', 'e', 'Na', 'K', 'NO3', 'ClO4'].includes(c)), [inv]);
-  const px = useMemo(() => (pxPossibles.includes(E.px) ? E.px : (pxPossibles.find(c => ['Ag', 'Ca', 'Mg', 'Zn', 'Cu', 'Ni', 'Pb', 'Ba', 'Co', 'Fe3'].includes(c)) || pxPossibles[0] || '')), [pxPossibles, E.px]);
+  const px = useMemo(() => (pxPossibles.includes(E.px) ? E.px : (pxPossibles.find(c => ['Ag', 'Ca', 'Cu', 'Pb', 'Cd'].includes(c)) || pxPossibles.find(c => ['Mg', 'Zn', 'Ni', 'Ba', 'Co', 'Fe3'].includes(c)) || pxPossibles[0] || '')), [pxPossibles, E.px]);
   const grandeur = E.grandeur === 'E' && !electrodes.length ? 'pH' : E.grandeur === 'pX' && !px ? 'pH' : E.grandeur;
   const conducti = grandeur === 'sigma', potentio = grandeur === 'E', modePX = grandeur === 'pX';
   const pts = useMemo(() => { if (!p) return []; const r = courbe(p, Vmax, etroit ? 250 : 400, { exclus }); r.forEach(q => { q.rep = repartitionPoint(q); }); return r; }, [p, Vmax, etroit, exclus]);
@@ -324,10 +341,10 @@ export function SimulateurTitrage() {
     <h3 style={titreCarte}>Bécher</h3>
     {E.becher.map((x, i) => <div key={i} style={{ marginBottom: 10, paddingBottom: E.becher.length > 1 ? 8 : 0, borderBottom: E.becher.length > 1 ? `1px dashed ${KIT.bord}` : 0 }}>
       <div style={{ display: 'flex', gap: 6 }}><ChoixEspece valeur={x.id} onChoix={id => majBecher(i, { id })} etiquette={`espèce ${i + 1} du bécher`}/>
-        {E.becher.length > 1 && <button type="button" aria-label="Retirer cette espèce" title="Retirer cette espèce" onClick={() => maj({ becher: E.becher.filter((_, j) => j !== i) })} style={{ ...petitBouton, padding: '6px 10px' }}>✕</button>}</div>
+        {(E.becher.length > 1 || !x.id) && <button type="button" aria-label="Retirer cette espèce" title="Retirer cette espèce" onClick={() => maj({ becher: E.becher.filter((_, j) => j !== i) })} style={{ ...petitBouton, padding: '6px 10px' }}>✕</button>}</div>
       <div style={{ marginTop: 6 }}><Champ label="Concentration" valeur={x.c} onChange={c => majBecher(i, { c })} unite="mol/L" nom={`becher-c-${i}`} largeur={90}/></div>
     </div>)}
-    {E.becher.length < BECHER_MAX && <button type="button" data-ajouter-espece="1" onClick={() => maj({ becher: [...E.becher, { id: 'acetique-0', c: '0,010' }] })} style={{ ...petitBouton, marginBottom: 10 }}>+ Ajouter une espèce</button>}
+    {E.becher.length < BECHER_MAX && <button type="button" data-ajouter-espece="1" onClick={() => maj({ becher: [...E.becher, { id: '', c: E.becher.length ? '0,010' : '0,100' }] })} style={{ ...petitBouton, marginBottom: 10, ...(E.becher.length ? {} : { background: ACCENT, color: '#fff', borderColor: ACCENT, fontWeight: 700 }) }}>{E.becher.length ? '+ Ajouter une espèce' : '+ Choisir l’espèce à titrer'}</button>}
     <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
       <Champ label="Prise d’essai" valeur={E.V0} onChange={V0 => maj({ V0 })} unite="mL" nom="V0" largeur={64}/>
       <Champ label="Eau ajoutée" valeur={E.Veau} onChange={Veau => maj({ Veau })} unite="mL" nom="Veau" largeur={64}/>
@@ -345,7 +362,7 @@ export function SimulateurTitrage() {
   </section>;
   const blocBurette = <section style={carte} data-bloc="burette">
     <h3 style={titreCarte}>Burette</h3>
-    <div style={{ display: 'flex' }}><ChoixEspece valeur={E.burette.id} onChoix={id => maj({ burette: { ...E.burette, id } })} etiquette="solution titrante"/></div>
+    <div style={{ display: 'flex' }}><ChoixEspece valeur={E.burette.id} onChoix={id => maj({ burette: { id, c: E.burette.c || '0,100' } })} etiquette="solution titrante"/></div>
     <div style={{ margin: '6px 0 8px' }}><Champ label="Concentration" valeur={E.burette.c} onChange={c => maj({ burette: { ...E.burette, c } })} unite="mol/L" nom="burette-c" largeur={90}/></div>
     <label style={{ fontSize: 14.5, color: KIT.txt }}>Burette de{' '}
       <select value={E.Vb} onChange={ev => maj({ Vb: Number(ev.target.value) })} style={{ fontSize: 15, padding: '5px 6px', borderRadius: 8 }}>{[10, 25, 50].map(v => <option key={v} value={v}>{v} mL</option>)}</select></label>
@@ -361,12 +378,15 @@ export function SimulateurTitrage() {
     <div style={{ display: 'flex', gap: '6px 14px', flexWrap: 'wrap', alignItems: 'center', fontSize: 14.5 }}>
       {potentio && <label>Électrode{' '}<select data-electrode="1" value={electrode} onChange={ev => maj({ electrode: ev.target.value })} style={selStyle}>{electrodes.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>}
       {potentio && <label>Référence{' '}<select data-reference="1" value={E.ref} onChange={ev => maj({ ref: ev.target.value })} style={selStyle}>{REFERENCES.map(r => <option key={r.id} value={r.id}>{r.nom}{r.E ? ` (+${virgule(r.E)} V)` : ''}</option>)}</select></label>}
-      {modePX && <label>Ion suivi{' '}<select data-px="1" value={px} onChange={ev => maj({ px: ev.target.value })} style={selStyle}>{pxPossibles.map(c => <option key={c} value={c}>{nomPX(c)} = −log [{COMPOSANTS.get(c).f}]</option>)}</select></label>}
+      {modePX && <label>Ion suivi{' '}<select data-px="1" value={px} onChange={ev => maj({ px: ev.target.value })} style={selStyle}>{pxPossibles.map(c => <option key={c} value={c}>{nomPX(c)} = −log [{COMPOSANTS.get(c).f}]{ISE.has(c) ? ' (électrode sélective)' : ' (calcul seul)'}</option>)}</select></label>}
       <label>Indicateur{' '}<select data-indicateur="1" value={E.indic} onChange={ev => maj({ indic: ev.target.value })} style={{ ...selStyle, maxWidth: etroit ? '100%' : 330 }}>
         <option value="">aucun</option>
         {GROUPES_INDIC.map(([t, titre]) => <optgroup key={t} label={titre}>{indicsDuGroupe(t).map(i => <option key={i.id} value={i.id}>{i.nom} ({descrIndic(i)})</option>)}</optgroup>)}
       </select></label>
     </div>
+    {modePX && px && <p data-note-px="1" style={{ margin: '6px 0 0', fontSize: 13, color: ISE.has(px) ? KIT.txt2 : '#92400e', background: ISE.has(px) ? 'transparent' : '#fffbeb', borderRadius: 8, padding: ISE.has(px) ? 0 : '6px 8px' }}>
+      {ISE.has(px) ? `Mesurable : il existe une électrode sélective de ${COMPOSANTS.get(px).f} (à associer à une électrode de référence, sur un ionomètre).`
+        : `Aucune électrode courante ne mesure ${COMPOSANTS.get(px).f} libre : la courbe de ${nomPX(px)} est calculée par le modèle, elle ne se suit pas directement au laboratoire. Pour suivre ce titrage, utilisez le potentiel, le pH, la conductivité ou un indicateur coloré.`}</p>}
     {ind && ind.note && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>{ind.note}</p>}
   </div>;
   // options d'affichage, sous la courbe
@@ -399,18 +419,30 @@ export function SimulateurTitrage() {
   const solidesPresents = SOLIDES.filter(x => presents.has(x.id));
   const notes = [...couples.filter(x => x.note).map(x => `${x.nom} : ${x.note}`), ...autres.filter(x => x.note).map(x => `${x.f} : ${x.note}`), ...solidesPresents.filter(x => x.note).map(x => `${x.f} : ${x.note}`)];
   const sourcesTxt = sourcesUtilisees(pts, { sigma: conducti || E.expSigma, E: potentio });
-  const titreCourt = p ? `${p.becher.map(x => reactif(x.id)?.formule).join(' + ')} titré par ${reactif(p.burette.id)?.formule}` : 'Simulateur de titrages';
+  const titreCourt = p ? `${p.becher.map(x => reactif(x.id)?.formule).join(' + ')} titré par ${reactif(p.burette.id)?.formule}` : 'Nouveau titrage';
   const valAppareil = !lecture ? '—' : grandeur === 'pH' ? `pH ${ecrire(lecture.ph, 2)}` : grandeur === 'E' ? (lecture.val == null ? '— mV' : `${Math.round(lecture.val * 1000)} mV`)
     : grandeur === 'sigma' ? (lecture.val == null ? '—' : `${ecrireS(lecture.val)} mS/cm`) : (lecture.val == null ? '—' : `${serie.nom} ${ecrire(lecture.val, 2)}`);
   const carteMontage = <section style={carte} data-bloc="montage" className="sans-zoom">
     <h3 style={titreCarte}>Le montage</h3>
-    {p ? <SchemaMontage V={curseur} Vb={Vmax} Vtot0={p.V0 + (p.Veau || 0)} couleur={couleurMontage} couleurBurette={couleurBurette} titrant={reactif(p.burette.id)?.formule || ''}
-      grandeur={grandeur} electrode={electrode} refSigle={sigleRef(E.ref)} valeur={valAppareil} ionPX={px ? COMPOSANTS.get(px)?.f : ''}/> : <p style={{ color: KIT.txt2 }}>Réglages incomplets.</p>}
-    <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Faites glisser le curseur de la courbe : la burette se vide, le bécher change de teinte.</p>
+    <SchemaMontage V={p ? curseur : 0} Vb={Vmax} Vtot0={p ? p.V0 + (p.Veau || 0) : 50} couleur={p ? couleurMontage : { fond: '#ffffff', voile: null }} couleurBurette={p ? couleurBurette : '#ffffff'} titrant={p ? reactif(p.burette.id)?.formule || '' : '?'}
+      grandeur={grandeur} electrode={electrode} refSigle={sigleRef(E.ref)} valeur={p ? valAppareil : '—'} ionPX={px ? COMPOSANTS.get(px)?.f : ''} iseOk={ISE.has(px)}/>
+    {p && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Faites glisser le curseur de la courbe : la burette se vide, le bécher change de teinte.</p>}
   </section>;
   const carteMesure = <section style={{ ...carte, padding: etroit ? '10px 8px' : '12px 14px' }} data-bloc="courbe">
     {blocMesure}
-    {erreur ? <p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</p> : <>
+    {lu.vide ? <div data-titrage-vide="1" style={{ padding: etroit ? '14px 6px' : '24px 18px', textAlign: 'center' }}>
+      <p style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700, color: KIT.txt }}>Composez votre titrage</p>
+      <ol style={{ display: 'inline-block', textAlign: 'left', margin: '0 0 14px', paddingLeft: 22, fontSize: 15, lineHeight: 1.7, color: KIT.txt }}>
+        <li>{E.becher.some(x => x.id) ? '✓ ' : ''}Choisissez l’espèce à titrer (<b>Bécher</b>).</li>
+        <li>{reactif(E.burette.id) ? '✓ ' : ''}Choisissez la solution titrante (<b>Burette</b>).</li>
+        <li>Choisissez la grandeur suivie (boutons ci-dessus) et, si besoin, un indicateur.</li>
+      </ol>
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+        {!E.becher.length && <button type="button" onClick={() => { maj({ becher: [{ id: '', c: '0,100' }] }); setBloc('becher'); }} style={{ ...petitBouton, background: ACCENT, color: '#fff', borderColor: ACCENT, fontWeight: 700 }}>Commencer</button>}
+        <button type="button" onClick={() => setExemples(true)} style={petitBouton}>Partir d’un titrage classique</button>
+        {dernier && <button type="button" data-reprendre="1" onClick={() => setE(e => ({ ...e, ...dernier }))} style={petitBouton}>Reprendre mon dernier titrage ({dernier.becher.filter(x => reactif(x.id)).map(x => reactif(x.id).formule).join(' + ')} par {reactif(dernier.burette.id).formule})</button>}
+      </div>
+    </div> : erreur ? <p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</p> : <>
               {!diag.ok && <p role="status" data-alerte-burette="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
                 {diag.raison === 'au-dela' ? `Aucun saut de ${serie.nom} dans la burette : il se produirait au-delà. Réduisez la prise d’essai ou augmentez la concentration du titrant.` : `Aucun saut de ${serie.nom} net, même au-delà de la burette : le titrage ne serait pas exploitable ainsi (espèce trop diluée, réaction trop peu favorable ?).`}</p>}
               {tp && <p role="status" data-etat-mesures={recu.statut} style={{ margin: '0 0 8px', padding: '8px 10px', borderRadius: 10, fontSize: 14.5, background: recu.statut === 'direct' ? '#ecfdf5' : '#fff7ed', border: `1px solid ${recu.statut === 'direct' ? '#10b981' : '#f59e0b'}` }}>
