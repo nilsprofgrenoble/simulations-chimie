@@ -5,6 +5,7 @@ import { depuisFeuilles, ajouterFeuilles, classeurVide } from './tableurClasseur
 import { calculer } from './tableurCalculs.js';
 import { calculerGraphique } from './tableurGraphiques.js';
 import { idsRanges, COURANTS, ONGLETS } from './simTitrageRayons.js';
+import { encoderTitrage, decoderTitrage, EXEMPLES, etatExemple } from './simTitrageExemples.js';
 import { REACTIFS, reactif } from './simChimie.js';
 
 let n = 0, ko = 0;
@@ -98,6 +99,13 @@ ok(!Object.values(fx2.c).some(v => v === '% AgCl(s)') && fx2.c.A4.includes('excl
   ok(REACTIFS.every(x => r.has(x.id)), 'tous les réactifs sont rangés : ' + REACTIFS.filter(x => !r.has(x.id)).map(x => x.id).join(' '));
   ok([...r, ...COURANTS].every(id => reactif(id)), 'identifiants rangés connus');
   ok(ONGLETS.every(o => o.rayons.every(ra => ra.groupes.length && ra.groupes.every(g => g.ids.length))), 'aucun rayon ni groupe vide');
+}
+{ // lien de partage : aller-retour exact, lien abîmé ou espèce inconnue refusés
+  const E = { ...etatExemple(EXEMPLES.find(x => x.id === 'durete')), derivee: true, indic: 'bbt' };
+  const t = encoderTitrage(E), o = decoderTitrage(t, id => !!reactif(id));
+  ok(o && JSON.stringify(o.becher) === JSON.stringify(E.becher) && o.px === 'Ca' && o.grandeur === 'pX' && JSON.stringify(o.exclus) === JSON.stringify(['MgOH2']) && o.indic === undefined, 'lien de partage : aller-retour');
+  ok(/^[A-Za-z0-9_-]+$/.test(t) && t.length < 600, `lien de partage : ${t.length} caractères sûrs dans une adresse`);
+  ok(decoderTitrage('abc', id => !!reactif(id)) === null && decoderTitrage(encoderTitrage({ ...E, becher: [{ id: 'inconnu', c: '1' }] }), id => !!reactif(id)) === null, 'lien abîmé ou espèce inconnue refusés');
 }
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);
