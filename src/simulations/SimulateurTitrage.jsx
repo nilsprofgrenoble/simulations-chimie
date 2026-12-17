@@ -12,10 +12,11 @@ import { KIT, lireNombre, useEtatPersistant } from "../commun";
 import { useSession } from "../serveur";
 import { CLE_ARDUINO } from "../passerelleArduino";
 import { useMesuresArduino } from "./chateauLaboMesures";
-import { SOURCES, SYSTEMES, trouver } from "./simTitrageCatalogue";
+import { SOURCES, SYSTEMES } from "./simTitrageCatalogue";
 import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol } from "./simChimie";
 import { courbe, inventaire, pointUnique, repartitionPoint } from "./simTitrageG";
 import { sauts } from "./simTitrageModele";
+import ChoixEspece from "./SimTitrageBibliotheque";
 import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees } from "./simTitrageExport";
 
 const ACCENT = '#0369a1';
@@ -86,35 +87,7 @@ function lireParams(E) {
   return { p: { becher, V0, Veau, burette: { id: E.burette.id, c: cb }, ...(impose ? { pHFixe } : {}) } };
 }
 
-// ── choix d'une espèce dans la bibliothèque ──
-function ChoixEspece({ valeur, onChoix, etiquette }) {
-  const [ouvert, setOuvert] = useState(false), [q, setQ] = useState('');
-  const e = reactif(valeur), champ = useRef(null);
-  useEffect(() => { if (ouvert && champ.current) champ.current.focus(); }, [ouvert]);
-  const liste = useMemo(() => trouver(q, REACTIFS), [q]);
-  const familles = useMemo(() => { const m = new Map(); liste.forEach(x => { if (!m.has(x.famille)) m.set(x.famille, []); m.get(x.famille).push(x); }); return [...m]; }, [liste]);
-  return (
-    <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
-      <button type="button" data-choix-espece={etiquette} aria-expanded={ouvert} onClick={() => setOuvert(o => !o)}
-        style={{ width: '100%', textAlign: 'left', border: `1px solid ${KIT.bord}`, background: '#fff', borderRadius: 10, padding: '8px 10px', cursor: 'pointer', fontSize: 15, color: KIT.txt, lineHeight: 1.3 }}>
-        <b>{e ? e.formule : '?'}</b> <span style={{ color: KIT.txt2 }}>{e ? e.nom : 'choisir'}</span> <span aria-hidden="true" style={{ float: 'right', color: '#94a3b8' }}>▾</span>
-      </button>
-      {ouvert && <div role="dialog" aria-label={`Choisir ${etiquette}`} style={{ position: 'absolute', zIndex: 30, left: 0, right: 0, top: '100%', marginTop: 4, background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12, boxShadow: '0 10px 30px rgba(15,23,42,.18)', padding: 8, minWidth: 260 }}>
-        <input ref={champ} value={q} onChange={ev => setQ(ev.target.value)} placeholder="Chercher : phosphate, NH3, acide citrique…" aria-label="Chercher une espèce"
-          onKeyDown={ev => { if (ev.key === 'Escape') setOuvert(false); if (ev.key === 'Enter' && liste[0]) { onChoix(liste[0].id); setOuvert(false); setQ(''); } }}
-          style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 8, border: `1px solid ${KIT.bord}`, fontSize: 15 }}/>
-        <div style={{ maxHeight: 300, overflowY: 'auto', marginTop: 6 }}>
-          {familles.map(([fam, xs]) => <div key={fam}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.04em', margin: '8px 4px 2px' }}>{fam}</div>
-            {xs.map(x => <button key={x.id} type="button" data-espece={x.id} onClick={() => { onChoix(x.id); setOuvert(false); setQ(''); }}
-              style={{ display: 'block', width: '100%', textAlign: 'left', border: 0, background: x.id === valeur ? '#e0f2fe' : 'transparent', borderRadius: 8, padding: '6px 8px', cursor: 'pointer', fontSize: 14.5, color: KIT.txt }}>
-              <b>{x.formule}</b> — {x.nom}</button>)}
-          </div>)}
-          {!liste.length && <p style={{ margin: 8, color: KIT.txt2, fontSize: 14 }}>Rien trouvé. Essayez le nom (sans accents) ou la formule (H2PO4).</p>}
-        </div>
-      </div>}
-    </div>);
-}
+// ── choix d'une espèce : voir SimTitrageBibliotheque.jsx (bibliothèque rangée par onglets et rayons) ──
 
 function Champ({ label, valeur, onChange, unite, largeur = 84, nom }) {
   const ok = Number.isFinite(nombre(valeur)) || valeur === '';
