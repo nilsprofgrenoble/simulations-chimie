@@ -18,7 +18,7 @@ import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut } fr
 import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
 import FenetreExemples from "./SimTitrageExemplesFenetre";
-import { etatExemple } from "./simTitrageExemples";
+import { etatExemple, encoderTitrage, decoderTitrage } from "./simTitrageExemples";
 import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees } from "./simTitrageExport";
 
 const ACCENT = '#0369a1';
@@ -50,6 +50,15 @@ const fabriqueVal = (p, grandeur, corrige, electrode, ref, px) => (grandeur === 
 const horodatage = () => Date.now();
 // Ouvert depuis la page Arduino d'un titrateur (« Comparer à la simulation ») : ?sim=436&tp=titrateur ou titrateur-ph
 const TP_TITRATEURS = { titrateur: { grandeur: 'E', electrode: 'pt' }, 'titrateur-ph': { grandeur: 'pH' } };
+// Lien partagé (?t=…) : lu une fois à l'ouverture, écrit dans les réglages, puis retiré de l'adresse
+const titrageDeLUrl = () => {
+  try {
+    const u = new URL(window.location.href), t = u.searchParams.get('t'); if (!t) return null;
+    const o = decoderTitrage(t, id => !!reactif(id));
+    u.searchParams.delete('t'); window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+    return o || 'abime';
+  } catch { return null; }
+};
 const tpDeLUrl = () => { try { const t = new URLSearchParams(window.location.search).get('tp'); return TP_TITRATEURS[t] ? t : ''; } catch { return ''; } };
 // Mesures reçues : titres « V (mL);E (V) » ; on garde le dernier essai qui a des points
 function mesuresDe(m) {
@@ -200,10 +209,15 @@ export function SimulateurTitrage() {
     } catch { /* navigation privée : réglages par défaut */ }
     return 0;
   });
+  const [partage] = useState(() => {   // titrage reçu par un lien : il remplace les réglages de ce navigateur
+    const o = tp ? null : titrageDeLUrl();
+    if (o && o !== 'abime') { try { const brut = window.localStorage.getItem(CLE), e = brut ? JSON.parse(brut) : {}; window.localStorage.setItem(CLE, JSON.stringify({ ...INIT, ...e, exclus: [], inclus: [], ...o })); } catch { /* navigation privée */ } }
+    return o;
+  });
   const [E, setE] = useEtatPersistant(CLE, INIT);
   const recu = useMesuresArduino(tp || 'aucun');
   const mesures = useMemo(() => (tp ? mesuresDe(recu) : null), [tp, recu]);
-  const [curseurBrut, setCurseur] = useState(0), [gardees, setGardees] = useState([]), [notice, setNotice] = useState(false), [msg, setMsg] = useState('');
+  const [curseurBrut, setCurseur] = useState(0), [gardees, setGardees] = useState([]), [notice, setNotice] = useState(false), [msg, setMsg] = useState(partage === 'abime' ? 'Le lien de partage est incomplet : réglages habituels affichés.' : partage ? 'Titrage partagé chargé. Vous pouvez le modifier librement.' : '');
   const [bloc, setBloc] = useState('becher'), [constOuv, setConstOuv] = useState(false), [exemples, setExemples] = useState(false);   // téléphone : un seul bloc de réglages ouvert
   const racine = useRef(null), Wp = useLargeur(racine), etroit = Wp < 860;
   const maj = f => setE(e => ({ ...e, ...f }));
@@ -275,6 +289,14 @@ export function SimulateurTitrage() {
     catch { flash('Le navigateur refuse l’enregistrement : utilisez « Copier le tableau ».'); return; }
     const w = window.open((import.meta.env.BASE_URL || '/') + '?sim=324', 'paillasse-tableur');
     flash(w ? 'Le tableur s’ouvre dans un autre onglet : la simulation y est ajoutée comme nouvel onglet « Simulation ».' : 'Le navigateur a bloqué le nouvel onglet : autorisez-le, ou ouvrez le tableur (menu « Mes outils ») dans les 12 heures.');
+  };
+  useEffect(() => { if (!partage) return undefined; const t = setTimeout(() => setMsg(''), 8000); return () => clearTimeout(t); }, [partage]);
+  const [lienPartage, setLienPartage] = useState(null);
+  const lienAJour = lienPartage && lienPartage.cle === encoderTitrage(E) ? lienPartage.lien : '';
+  const partager = async () => {
+    const u = new URL(window.location.href); u.searchParams.delete('tp'); if (!/\/sim\/436/.test(u.pathname)) u.searchParams.set('sim', '436'); u.searchParams.set('t', encoderTitrage(E));
+    const lien = u.toString(); setLienPartage({ cle: encoderTitrage(E), lien });
+    try { await navigator.clipboard.writeText(lien); flash('Lien copié : collez-le dans un message ou un devoir. Il ouvre ce titrage tel quel.'); } catch { flash('Copiez le lien ci-dessous.'); }
   };
   const copier = async () => { if (!p) return; try { await navigator.clipboard.writeText(texteTabule(p, Vmax, opts)); flash('Tableau copié : collez-le dans un tableur (Ctrl + V).'); } catch { flash('La copie n’a pas marché sur ce navigateur.'); } };
   const garder = () => {
@@ -363,7 +385,12 @@ export function SimulateurTitrage() {
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
         <p data-resume="1" style={{ flex: 1, minWidth: 240, margin: 0, fontSize: etroit ? 14.5 : 16, fontWeight: 700, lineHeight: 1.45 }}>{resume || erreur}</p>
         <button type="button" data-exemples="1" onClick={() => setExemples(true)} aria-haspopup="dialog" style={{ ...petitBouton, borderColor: ACCENT, color: ACCENT, fontWeight: 700 }}>Titrages classiques</button>
+        <button type="button" data-partager="1" disabled={!p} onClick={partager} style={petitBouton}>Partager ce titrage</button>
         <button type="button" onClick={() => setNotice(n => !n)} aria-expanded={notice} style={petitBouton}>{notice ? 'Fermer la notice' : 'Notice'}</button>
+        {(msg || lienAJour) && <div style={{ flex: '1 1 100%' }}>
+          {msg && <p role="status" data-message="1" style={{ margin: 0, fontWeight: 700, color: ACCENT }}>{msg}</p>}
+          {lienAJour && <input readOnly value={lienAJour} aria-label="Lien de partage" onFocus={ev => ev.target.select()} style={{ width: '100%', boxSizing: 'border-box', marginTop: 4, fontSize: 13, padding: '5px 8px', borderRadius: 8, border: `1px solid ${KIT.bord}`, color: KIT.txt2 }}/>}
+        </div>}
       </div>
       {notice && <div data-notice="1" style={{ ...carte, marginBottom: 10, fontSize: 14.5, lineHeight: 1.55 }}>
         <ol style={{ margin: 0, paddingLeft: 20 }}>
@@ -413,7 +440,6 @@ export function SimulateurTitrage() {
               {!conducti && <label><input type="checkbox" checked={E.expSigma} onChange={ev => maj({ expSigma: ev.target.checked })}/> colonne conductivité σ</label>}
             </div>
             <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>Le tableur de la Paillasse demande un compte. Sans compte, « Copier le tableau » puis collez dans le tableur de votre choix.</p>
-            {msg && <p role="status" style={{ margin: '6px 0 0', fontWeight: 700, color: ACCENT }}>{msg}</p>}
           </div>
           {etroit && <div style={{ marginTop: 10, display: 'grid', gap: 10 }}>
             <div role="tablist" aria-label="Réglages" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>

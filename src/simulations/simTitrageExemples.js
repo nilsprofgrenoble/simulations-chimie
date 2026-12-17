@@ -64,3 +64,29 @@ export function etatExemple(ex) {
     exclus: ex.exclus || [], inclus: [], element: '',
   };
 }
+
+// ── lien de partage : les réglages du titrage dans l'adresse (?sim=436&t=…), lus une fois à l'ouverture ──
+const CHAMPS_PARTAGE = ['becher', 'V0', 'Veau', 'burette', 'Vb', 'grandeur', 'electrode', 'ref', 'px', 'phMode', 'phVal', 'exclus', 'inclus', 'corrige'];
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const deb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
+export const encoderTitrage = E => b64(JSON.stringify(Object.fromEntries(CHAMPS_PARTAGE.filter(k => E[k] !== undefined).map(k => [k, E[k]]))));
+// Renvoie les réglages contrôlés (espèces connues, textes courts) ou null si le lien est abîmé
+export function decoderTitrage(t, connu) {
+  try {
+    const o = JSON.parse(deb64(String(t)));
+    const txt = x => typeof x === 'string' && x.length <= 12, ok = x => x && typeof x.id === 'string' && connu(x.id) && txt(x.c);
+    if (!o || !Array.isArray(o.becher) || !o.becher.length || o.becher.length > 4 || !o.becher.every(ok) || !ok(o.burette) || !txt(o.V0)) return null;
+    const out = { becher: o.becher.map(x => ({ id: x.id, c: x.c })), burette: { id: o.burette.id, c: o.burette.c }, V0: o.V0 };
+    if (txt(o.Veau)) out.Veau = o.Veau;
+    if ([10, 25, 50].includes(o.Vb)) out.Vb = o.Vb;
+    if (['pH', 'sigma', 'E', 'pX'].includes(o.grandeur)) out.grandeur = o.grandeur;
+    if (['pt', 'ag'].includes(o.electrode)) out.electrode = o.electrode;
+    if (['esh', 'ecs', 'agcl', 'mss'].includes(o.ref)) out.ref = o.ref;
+    if (txt(o.px) || o.px === '') out.px = o.px;
+    if (['calcule', 'impose'].includes(o.phMode)) out.phMode = o.phMode;
+    if (txt(o.phVal)) out.phVal = o.phVal;
+    for (const k of ['exclus', 'inclus']) if (Array.isArray(o[k]) && o[k].length <= 80 && o[k].every(txt)) out[k] = o[k];
+    if (typeof o.corrige === 'boolean') out.corrige = o.corrige;
+    return out;
+  } catch { return null; }
+}
