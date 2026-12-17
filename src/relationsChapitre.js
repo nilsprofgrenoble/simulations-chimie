@@ -10,19 +10,10 @@ export const FAMILLES_GENERIQUES = ['36:isoler', '36:appliquer']
 // Cas douteux : relation utilisée par des exercices alors que le programme du niveau ne la demande pas clairement, ou que le tri du 12 déc. l'a retirée de SPECS
 // alors qu'une simulation entière s'appuie dessus. Le contrôle les signale à part (non bloquant). À trancher par Nils ; rien n'est supprimé.
 export const CAS_DOUTEUX = {
-  'tstl-thermique': {
-    'COP_max = T_c/(T_c - T_f)': 'COP maximal de Carnot (SAPP122-123) : Nils, 13 déc. : « ok dans l’idée mais pas très intéressant », cible pas de compétence précise ; gardés, à ne pas développer',
-  },
+  // 17 déc. 2026 : SAPP122-123 (COP de Carnot), SAPP927 (Stokes) et SAPP660 (masse réduite) retirés sur décision de Nils ; SAPP513 gardé (« OK, garder »).
   'bts-solubilite': {
-    'RED = Ra / R₀': 'paramètres de Hansen : référentiel BTS non relu mot pour mot',
+    'RED = Ra / R₀': 'paramètres de Hansen (SAPP513) : Nils a dit « OK, garder » le 17 déc. ; référentiel BTS non relu mot pour mot',
     'Ra² = 4 (ΔδD)² + (ΔδP)² + (ΔδH)²': 'même remarque',
-  },
-  'bts-spectro': {
-    'μ = m₁·m₂ / (m₁ + m₂)': 'masse réduite en infrarouge : référentiel BTS non relu mot pour mot',
-    'σ = √(k/μ) / (2π·c)': 'même remarque',
-  },
-  'bts-rheologie': {
-    'v = frac((ρ_s - ρ_f) · D² · g|18 · η)': 'vitesse de Stokes : référentiel BTS non relu mot pour mot',
   },
 };
 
@@ -247,6 +238,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "A = log(frac(I₀|I))",
     "m = m_pleine - m_vide",
     "ρ = frac(m_pleine - m_vide|V)",
+    // 17 déc. 2026 (Nils : SAPP1011, SAPP1019 et SAPP1020 « OK, garder », faux positifs du contrôle) : titrage direct et masse volumique par différence de pesées
+    "C_A = frac(C_B · V_E|V_A)",
+    "m = m₂ - m₁",
+    "ρ = frac(m₂ - m₁|V)",
   ],
   'stl1-chaine-mesure': [
     "U_s = U_0 + S·θ",

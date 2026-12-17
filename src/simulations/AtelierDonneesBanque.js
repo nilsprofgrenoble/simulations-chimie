@@ -1,3 +1,4 @@
+import { sansCalculEnonce } from "../exosRetires.js";
 import { PDT_SAPP } from "./poidsTrajetExos.js";
 import * as SEV from "./sensEvolutionModele.js";
 import * as MAB from "./mabModele.js";
@@ -194,7 +195,7 @@ const LONG_LIAISON = { 'H₂O': 96, 'NH₃': 101, 'CCl₄': 177, 'CO₂': 116 };
 const lNom = nom => (/^[aeiouyhéèêâîôû]/i.test(nom) ? 'l’' : 'la ') + nom;       // « l’eau », « la méthylamine »
 const dNom = nom => (/^[aeiouyhéèêâîôû]/i.test(nom) ? 'd’' : 'de ') + nom;      // « d’eau », « de méthylamine »
 
-export const ENONCES = [
+const ENONCES_TOUS = [
   // ───────────────────────────── 0. Projecteur de diapositives (1G : lentille mince)
   {
     id: 'lum1-projecteur', schema: () => ({ type: 'projection' }), domaine: 'Lentille mince', titre: 'Un projecteur de diapositives', noms: ['Position de l’écran', 'Hauteur de l’image'],
@@ -5976,6 +5977,8 @@ export const ENONCES = [
     }),
   },
 ];
+// S'APP sans calcul (17 déc. 2026) : les « grandeurs à calculer » deviennent de simples pistes (voir exosRetires.js)
+export const ENONCES = ENONCES_TOUS.map(sansCalculEnonce);
 
 // Mélange reproductible (pour que l’ordre des propositions ne change pas à chaque affichage)
 export function melange(tab, graine) {
@@ -5986,6 +5989,8 @@ export function melange(tab, graine) {
 
 // Symbole de chaque donnée tel qu'il apparaît dans la formule (affiché à côté du nom de la grandeur)
 const SYMBOLES = {
+  'res-sapp-theta': { D: 'D', lam: 'λ', al: 'α', f: 'f', D0: 'D₀' },
+  'res-sapp-oeil': { al: 'α', D: 'D', lam: 'λ', f1: 'f', eps: 'ε' },
   'vac-sapp-derivee': { A: 'A', B: 'B', C: 'C', m: 'm', t1: 't₁' },
   'ber-sapp-venturi': { dA: 'd_A', dB: 'd_B', vA: 'v_A', rho: 'ρ', L: 'L', th: 'θ', P: 'P_A − P_atm' },
   'flu-statique': { rho: 'ρ', g: 'g', P: 'P_rel', th: 'θ', Vc: 'V_cuve', Patm: 'P_atm', d: 'd', dh: 'Δh' },

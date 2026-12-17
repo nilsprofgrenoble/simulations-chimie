@@ -8,7 +8,7 @@
 // construire() renvoie { enonce, tableau?, etapes, retenir } ; les nombres de certains exercices sont tirés au hasard.
 // Aucune dépendance à React : testable seul. Notation : « U_R » s'affiche avec un indice (voir avecIndices dans commun.jsx).
 
-import { RETIRES } from '../exosRetires.js';
+import { RETIRES, sansCalculSituation } from '../exosRetires.js';
 import { presenter } from './presenter.js';
 import { EXERCICES as EX_MACHINES } from './BanqueMachinesThermiques.js';
 import { EXERCICES as EX_SYNTHESE } from './BanqueOptimiserSynthese.js';
@@ -234,7 +234,7 @@ const SITUATIONS_BASE = [
 ];
 
 const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...PFIN_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
-export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`));
+export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`)).map(sansCalculSituation);
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)
 // Unités au choix (facultatif, champ « unites » : [[nom, facteur, message ?], …]) : l'élève choisit l'unité dans une liste (clé « id_u » des valeurs).

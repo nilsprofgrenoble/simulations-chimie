@@ -89,15 +89,15 @@ export const RES_SAPP = [
     gen: () => { const D = tire([0.10, 0.15, 0.20, 0.25, 0.30]), lam = tire([450, 550, 650]), al = tire([2, 3, 4, 5]), f = tire([800, 1000, 1200]); return { D, lam, al, f, D0: tire([5, 8, 10]), th: 1.22 * lam * 1e-9 / D * 1e6, Dm: 1.22 * lam * 1e-9 / (al * 1e-6) * 100 }; },
     build: epure((p, q) => {
       const tokens = {
-        D: tok(`${(p.D * 100).toFixed(0)} cm`, 'Diamètre du miroir', p.D * 100, 'cm'), lam: tok(`${p.lam} nm`, 'Longueur d’onde de la lumière', p.lam, 'nm'),
+        D: tok(`${(p.D * 100).toFixed(0)} cm`, 'Diamètre de l’ouverture du télescope (son miroir)', p.D * 100, 'cm'), lam: tok(`${p.lam} nm`, 'Longueur d’onde de la lumière', p.lam, 'nm'),
         al: tok(`${p.al} µrad`, 'Écart angulaire entre les deux étoiles', p.al, 'µrad'), f: tok(`${p.f} mm`, 'Distance focale du miroir', p.f, 'mm'),
         D0: tok(`${p.D0} cm`, 'Diamètre du télescope actuel', p.D0, 'cm'),
       };
       return q === 0
         ? { tokens, derivees: ['θ = 1,22 frac(λ|D)'], texte: ['Un télescope a un miroir de ', T('D'), ' de diamètre et de ', T('f'), ' de distance focale. Il observe une étoile double, séparée par ', T('al'), ', en lumière de longueur d’onde ', T('lam'), '. Quel est le rayon angulaire de la tache de diffraction ?'], utiles: ['D', 'lam'],
-          raisons: { f: 'La distance focale ne change pas l’angle de diffraction : θ ne dépend que de λ et de D.', al: 'L’écart des deux étoiles ne fixe pas la taille de la tache : celle-ci ne dépend que de λ et de D.' }, cherche: { bonne: 'Le rayon angulaire de la tache de diffraction', faux: ['Le grossissement du télescope', 'La taille de l’image intermédiaire', 'L’écart angulaire entre deux astres'] }, manque: null, solution: { txt: '1,22 frac(λ|D)', val: p.th, u: 'µrad' } }
+          raisons: { f: 'La distance focale ne change pas l’angle de diffraction : θ ne dépend que de λ et de D.', al: 'L’écart des deux étoiles ne fixe pas la taille de la tache : celle-ci ne dépend que de λ et de D.' }, cherche: { bonne: 'Le rayon angulaire de la tache de diffraction', faux: ['Le grossissement du télescope', 'La taille de l’image intermédiaire', 'L’écart angulaire entre deux astres'] }, manque: null, solution: { txt: 'θ = 1,22 frac(λ|D)', val: p.th, u: 'µrad' } }
         : { tokens, derivees: ['D = 1,22 frac(λ|α)'], texte: ['Un télescope actuel de ', T('D0'), ' de diamètre ne sépare pas deux étoiles distantes de ', T('al'), ', en lumière de longueur d’onde ', T('lam'), '. On le remplace par un télescope de ', T('f'), ' de distance focale. Quel diamètre minimal de miroir faut-il ?'], utiles: ['al', 'lam'],
-          raisons: { f: 'La distance focale ne fixe pas la résolution : seul le diamètre compte.', D0: 'Le diamètre du télescope actuel ne fixe pas celui du nouveau : on cherche le diamètre qui permet de séparer les étoiles.' }, cherche: { bonne: 'Le diamètre minimal du miroir', faux: ['Le grossissement minimal du télescope', 'Le rayon de la tache de diffraction', 'La distance focale minimale du miroir'] }, manque: null, solution: { txt: '1,22 frac(λ|α)', val: p.Dm, u: 'cm' } };
+          raisons: { f: 'La distance focale ne fixe pas la résolution : seul le diamètre compte.', D0: 'Le diamètre du télescope actuel ne fixe pas celui du nouveau : on cherche le diamètre qui permet de séparer les étoiles.' }, cherche: { bonne: 'Le diamètre minimal du miroir', faux: ['Le grossissement minimal du télescope', 'Le rayon de la tache de diffraction', 'La distance focale minimale du miroir'] }, manque: null, solution: { txt: 'D = 1,22 frac(λ|α)', val: p.Dm, u: 'cm' } };
     }),
   },
   {
@@ -105,15 +105,15 @@ export const RES_SAPP = [
     gen: () => { const al = tire([2, 4, 5, 6, 10]), D = tire([0.10, 0.15, 0.20, 0.30]), lam = tire([550, 650, 2200]), f1 = tire([800, 1000, 1200]); return { al, D, lam, f1, G: 300 / al, am: 1.22 * lam * 1e-9 / D * 1e6 }; },
     build: epure((p, q) => {
       const tokens = {
-        al: tok(`${p.al} µrad`, 'Écart angulaire entre les deux étoiles', p.al, 'µrad'), D: tok(`${(p.D * 100).toFixed(0)} cm`, 'Diamètre du miroir', p.D * 100, 'cm'),
+        al: tok(`${p.al} µrad`, 'Écart angulaire entre les deux étoiles', p.al, 'µrad'), D: tok(`${(p.D * 100).toFixed(0)} cm`, 'Diamètre de l’ouverture du télescope (son miroir)', p.D * 100, 'cm'),
         lam: tok(p.lam > 1000 ? `${(p.lam / 1000).toString().replace('.', ',')} µm` : `${p.lam} nm`, 'Longueur d’onde de la lumière', p.lam, 'nm'), f1: tok(`${p.f1} mm`, 'Distance focale du miroir', p.f1, 'mm'),
         eps: tok('3 × 10⁻⁴ rad', 'Pouvoir séparateur de l’œil', 300, 'µrad'),
       };
       return q === 0
         ? { tokens, derivees: ['G = frac(ε|α)'], texte: ['Deux étoiles sont séparées par ', T('al'), '. Un télescope les sépare. L’œil a un pouvoir séparateur de ', T('eps'), '. Le miroir a ', T('D'), ' de diamètre et ', T('f1'), ' de distance focale. Quel grossissement minimal permet à l’œil de les voir séparées ?'], utiles: ['al', 'eps'],
-          raisons: { D: 'Le diamètre fixe si le télescope sépare les étoiles, non le grossissement nécessaire à l’œil.', f1: 'La focale du miroir ne suffit pas : le grossissement dépend aussi de l’oculaire.' }, cherche: { bonne: 'Le grossissement minimal pour que l’œil sépare les deux étoiles', faux: ['Le diamètre minimal du miroir', 'Le rayon de la tache de diffraction', 'La distance focale de l’oculaire'] }, manque: null, solution: { txt: 'frac(ε|α)', val: p.G, u: '' } }
+          raisons: { D: 'Le diamètre fixe si le télescope sépare les étoiles, non le grossissement nécessaire à l’œil.', f1: 'La focale du miroir ne suffit pas : le grossissement dépend aussi de l’oculaire.' }, cherche: { bonne: 'Le grossissement minimal pour que l’œil sépare les deux étoiles', faux: ['Le diamètre minimal du miroir', 'Le rayon de la tache de diffraction', 'La distance focale de l’oculaire'] }, manque: null, solution: { txt: 'G = frac(ε|α)', val: p.G, u: '' } }
         : { tokens, derivees: ['θ = 1,22 frac(λ|D)'], texte: ['Un télescope de ', T('D'), ' de diamètre et de ', T('f1'), ' de distance focale observe en lumière de longueur d’onde ', T('lam'), '. Deux étoiles voisines sont séparées par ', T('al'), '. Quel est le plus petit écart angulaire que ce télescope peut séparer ?'], utiles: ['D', 'lam'],
-          raisons: { al: 'L’écart des deux étoiles étudiées ne fixe pas la limite de l’instrument.', f1: 'La focale ne détermine pas la limite de diffraction.' }, cherche: { bonne: 'Le plus petit écart angulaire séparable par le télescope', faux: ['Le grossissement minimal du télescope', 'Le diamètre minimal du miroir', 'Le pouvoir séparateur de l’œil'] }, manque: null, solution: { txt: '1,22 frac(λ|D)', val: p.am, u: 'µrad' } };
+          raisons: { al: 'L’écart des deux étoiles étudiées ne fixe pas la limite de l’instrument.', f1: 'La focale ne détermine pas la limite de diffraction.' }, cherche: { bonne: 'Le plus petit écart angulaire séparable par le télescope', faux: ['Le grossissement minimal du télescope', 'Le diamètre minimal du miroir', 'Le pouvoir séparateur de l’œil'] }, manque: null, solution: { txt: 'θ = 1,22 frac(λ|D)', val: p.am, u: 'µrad' } };
     }),
   },
 ];
