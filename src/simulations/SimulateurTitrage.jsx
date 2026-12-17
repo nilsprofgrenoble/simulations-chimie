@@ -17,6 +17,8 @@ import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol } from "./si
 import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut } from "./simTitrageG";
 import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
+import SchemaMontage from "./SimTitrageMontage";
+import { couleurSolution } from "./simTitrageCouleurs";
 import FenetreExemples from "./SimTitrageExemplesFenetre";
 import { etatExemple, encoderTitrage, decoderTitrage } from "./simTitrageExemples";
 import { indicsDuGroupe, GROUPES_INDIC, HYPOTHESES_INDIC, indicateur, sourceIndic, descrIndic, bandeau, zoneVirage, teintePoint } from "./simTitrageIndicateurs";
@@ -80,6 +82,14 @@ function lireParams(E) {
 }
 
 // ── choix d'une espèce : voir SimTitrageBibliotheque.jsx (bibliothèque rangée par onglets et rayons) ──
+
+// Section repliable (informations de référence) : titre, résumé à droite, contenu
+function Repli({ titre, sous = '', data, ouvert = false, children }) {
+  return <details data-repli={data} open={ouvert} style={{ background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: '8px 12px' }}>
+    <summary style={{ cursor: 'pointer', fontSize: 15, fontWeight: 700, color: KIT.txt, listStylePosition: 'inside' }}>{titre}{sous && <span style={{ fontWeight: 400, fontSize: 13, color: KIT.txt2 }}> · {sous}</span>}</summary>
+    <div style={{ marginTop: 8 }}>{children}</div>
+  </details>;
+}
 
 function Champ({ label, valeur, onChange, unite, largeur = 84, nom }) {
   const ok = Number.isFinite(nombre(valeur)) || valeur === '';
@@ -276,6 +286,10 @@ export function SimulateurTitrage() {
   const zoneInd = zoneVirage(ind, grandeur, { refE: (REFERENCES.find(r => r.id === E.ref) || REFERENCES[0]).E, electrode, px, pH: lecture ? lecture.ph : NaN });
   const bandeInd = useMemo(() => (ind ? bandeau(ind, pts) : null), [ind, pts]);
   const teinteLue = ind && lecture ? teintePoint(ind, lecture.q) : null;
+  // schéma du montage : teinte au curseur, teinte de la solution de la burette, valeur sur l'écran de l'appareil
+  const couleurMontage = couleurSolution(lecture ? lecture.q : null, teinteLue && teinteLue.c ? teinteLue.c : null);
+  const cleBur = p ? `${p.burette.id}|${p.burette.c}` : '';
+  const couleurBurette = useMemo(() => { if (!cleBur) return '#ffffff'; const [id, c] = cleBur.split('|'); try { return couleurSolution(pointUnique({ becher: [{ id, c: Number(c) }], V0: 1, Veau: 0, burette: { id, c: 0 } }, 0)).fond; } catch { return '#ffffff'; } }, [cleBur]);
   const sansCompte = !useSession()?.profil;   // le tableur demande un compte : sans compte, « Copier le tableau » reste possible
   const flash = t => { setMsg(t); setTimeout(() => setMsg(''), 5000); };
   const chargerExemple = ex => { setE(e => ({ ...e, ...etatExemple(ex) })); setExemples(false); setCurseur(0); setGardees([]); flash(`Titrage chargé : ${ex.titre}. Modifiez ce que vous voulez.`); };
@@ -336,46 +350,47 @@ export function SimulateurTitrage() {
     <label style={{ fontSize: 14.5, color: KIT.txt }}>Burette de{' '}
       <select value={E.Vb} onChange={ev => maj({ Vb: Number(ev.target.value) })} style={{ fontSize: 15, padding: '5px 6px', borderRadius: 8 }}>{[10, 25, 50].map(v => <option key={v} value={v}>{v} mL</option>)}</select></label>
   </section>;
-  const blocAffichage = <section style={carte} data-bloc="affichage">
-    <h3 style={titreCarte}>Affichage</h3>
-    <div role="radiogroup" aria-label="Grandeur suivie" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 8 }}>
+  const selStyle = { fontSize: 14.5, borderRadius: 8, padding: '5px 6px', maxWidth: '100%' };
+  // en-tête de la carte « Mesure » : grandeur suivie, électrodes, indicateur
+  const blocMesure = <div data-bloc="mesure" style={{ marginBottom: 8 }}>
+    <div role="radiogroup" aria-label="Grandeur suivie" style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 6, marginBottom: 8 }}>
       {[['pH', 'pH-métrie', true], ['sigma', 'Conductimétrie', true], ['E', 'Potentiométrie', electrodes.length > 0], ['pX', 'pX (ion libre)', !!px]].map(([k, t, possible]) => <button key={k} type="button" role="radio" aria-checked={grandeur === k} disabled={!possible} data-grandeur-choix={k} onClick={() => maj({ grandeur: k })}
         title={possible ? '' : k === 'E' ? 'Il faut un couple rédox ou des ions argent' : 'Il faut un ion métallique ou un ligand'}
-        style={{ ...petitBouton, padding: '8px 6px', opacity: possible ? 1 : 0.45, background: grandeur === k ? ACCENT : '#fff', color: grandeur === k ? '#fff' : KIT.txt, borderColor: grandeur === k ? ACCENT : KIT.bord }}>{t}</button>)}
+        style={{ ...petitBouton, padding: '8px 6px', fontWeight: 700, opacity: possible ? 1 : 0.45, background: grandeur === k ? ACCENT : '#fff', color: grandeur === k ? '#fff' : KIT.txt, borderColor: grandeur === k ? ACCENT : KIT.bord }}>{t}</button>)}
     </div>
-    {potentio && <div style={{ display: 'grid', gap: 6, marginBottom: 8, fontSize: 14.5 }}>
-      <label>Électrode de mesure{' '}<select data-electrode="1" value={electrode} onChange={ev => maj({ electrode: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, width: '100%', marginTop: 4 }}>{electrodes.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-      <label>Référence{' '}<select data-reference="1" value={E.ref} onChange={ev => maj({ ref: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, width: '100%', marginTop: 4 }}>{REFERENCES.map(r => <option key={r.id} value={r.id}>{r.nom}{r.E ? ` (+${virgule(r.E)} V)` : ''}</option>)}</select></label>
-    </div>}
-    {modePX && <label style={{ display: 'block', fontSize: 14.5, marginBottom: 8 }}>Ion suivi{' '}<select data-px="1" value={px} onChange={ev => maj({ px: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8 }}>{pxPossibles.map(c => <option key={c} value={c}>{nomPX(c)} = −log [{COMPOSANTS.get(c).f}]</option>)}</select></label>}
-    {conducti && <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" data-corrige="1" checked={E.corrige} onChange={ev => maj({ corrige: ev.target.checked })}/> σ corrigée de la dilution, σ × (V₀ + V<sub>eau</sub> + V) / (V₀ + V<sub>eau</sub>)</label>}
-    {grandeur === 'pH' && <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" checked={E.derivee} onChange={ev => maj({ derivee: ev.target.checked })}/> Dérivée dpH/dV (axe de droite, pointillés)</label>}
-    <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" checked={E.repart} onChange={ev => maj({ repart: ev.target.checked })}/> Répartition des espèces (%)</label>
-    {E.repart && elements.length > 1 && <label style={{ display: 'block', fontSize: 14.5, margin: '0 0 6px 22px' }}>de l’élément{' '}<select data-element="1" value={element} onChange={ev => maj({ element: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, maxWidth: '100%' }}>
-      {elements.map(c => <option key={c} value={c}>{nomElement(c)}</option>)}</select></label>}
-    <label style={{ display: 'block', fontSize: 14.5 }}>Indicateur coloré de fin de titrage{' '}
-      <select data-indicateur="1" value={E.indic} onChange={ev => maj({ indic: ev.target.value })} style={{ fontSize: 15, padding: '5px 6px', borderRadius: 8, width: '100%', marginTop: 4 }}>
+    <div style={{ display: 'flex', gap: '6px 14px', flexWrap: 'wrap', alignItems: 'center', fontSize: 14.5 }}>
+      {potentio && <label>Électrode{' '}<select data-electrode="1" value={electrode} onChange={ev => maj({ electrode: ev.target.value })} style={selStyle}>{electrodes.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>}
+      {potentio && <label>Référence{' '}<select data-reference="1" value={E.ref} onChange={ev => maj({ ref: ev.target.value })} style={selStyle}>{REFERENCES.map(r => <option key={r.id} value={r.id}>{r.nom}{r.E ? ` (+${virgule(r.E)} V)` : ''}</option>)}</select></label>}
+      {modePX && <label>Ion suivi{' '}<select data-px="1" value={px} onChange={ev => maj({ px: ev.target.value })} style={selStyle}>{pxPossibles.map(c => <option key={c} value={c}>{nomPX(c)} = −log [{COMPOSANTS.get(c).f}]</option>)}</select></label>}
+      <label>Indicateur{' '}<select data-indicateur="1" value={E.indic} onChange={ev => maj({ indic: ev.target.value })} style={{ ...selStyle, maxWidth: etroit ? '100%' : 330 }}>
         <option value="">aucun</option>
         {GROUPES_INDIC.map(([t, titre]) => <optgroup key={t} label={titre}>{indicsDuGroupe(t).map(i => <option key={i.id} value={i.id}>{i.nom} ({descrIndic(i)})</option>)}</optgroup>)}
       </select></label>
-    {ind && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>La teinte du bécher s’affiche dans le bandeau sous la courbe{zoneInd ? ' ; la zone de virage est hachurée sur la courbe' : ''}.{ind.note ? ' ' + ind.note : ''}</p>}
-    {inv.solides.length > 0 && <fieldset data-precipites="1" style={{ border: `1px solid ${KIT.bord}`, borderRadius: 10, margin: '10px 0 0', padding: '6px 10px 8px' }}>
-      <legend style={{ fontSize: 14, fontWeight: 700, padding: '0 4px' }}>Précipités possibles</legend>
-      {inv.solides.map(id => { const so = SOLIDES.find(x => x.id === id); return <label key={id} style={{ display: 'block', fontSize: 14 }}><input type="checkbox" data-solide={id} checked={!exclus.includes(id)}
-        onChange={ev => maj(ev.target.checked ? { exclus: (E.exclus || []).filter(x => x !== id), inclus: [...(E.inclus || []).filter(x => x !== id), id] } : { exclus: [...(E.exclus || []).filter(x => x !== id), id], inclus: (E.inclus || []).filter(x => x !== id) })}/> {so.f} ({so.pKs != null ? `pKs = ${virgule(so.pKs)}` : so.redox}){so.couleur ? `, ${so.couleur}` : ''}
-        {raisonsDefaut[id] && <span style={{ display: 'block', marginLeft: 22, fontSize: 12.5, color: KIT.txt2 }}>{raisonsDefaut[id]}</span>}</label>; })}
-      <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>Décochez un précipité qui ne se forme pas en pratique (formation lente, sursaturation) : il est alors exclu du calcul.</p>
-    </fieldset>}
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
-      <button type="button" data-garder="1" onClick={garder} style={petitBouton}>Garder cette courbe</button>
-      {gardees.length > 0 && <button type="button" onClick={() => setGardees([])} style={petitBouton}>Effacer les courbes gardées ({gardees.length})</button>}
     </div>
-    {gardees.length > 0 && <ol style={{ margin: '8px 0 0', paddingLeft: 20, fontSize: 13, color: KIT.txt2, listStyle: 'none' }}>{gardees.map(g => <li key={g.num}>courbe {g.num} : {g.resume}{g.cle !== cleSerie ? ' (autre grandeur : non tracée)' : ''}</li>)}</ol>}
-  </section>;
-  const blocHypotheses = <section data-hypotheses="1" style={{ ...carte, background: KIT.fond }}>
-    <h3 style={{ ...titreCarte, fontSize: 15 }}>Hypothèses du modèle</h3>
-    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention ci-dessous.{exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
-  </section>;
+    {ind && ind.note && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>{ind.note}</p>}
+  </div>;
+  // options d'affichage, sous la courbe
+  const blocOptions = <div data-bloc="options" style={{ display: 'flex', gap: '6px 16px', flexWrap: 'wrap', alignItems: 'center', marginTop: 8, fontSize: 14 }}>
+    {grandeur === 'pH' && <label><input type="checkbox" checked={E.derivee} onChange={ev => maj({ derivee: ev.target.checked })}/> dérivée dpH/dV</label>}
+    {conducti && <label title="σ × (V₀ + V(eau) + V) / (V₀ + V(eau))"><input type="checkbox" data-corrige="1" checked={E.corrige} onChange={ev => maj({ corrige: ev.target.checked })}/> σ corrigée de la dilution</label>}
+    <label><input type="checkbox" checked={E.repart} onChange={ev => maj({ repart: ev.target.checked })}/> répartition des espèces</label>
+    {E.repart && elements.length > 1 && <label>de l’élément{' '}<select data-element="1" value={element} onChange={ev => maj({ element: ev.target.value })} style={{ ...selStyle, fontSize: 14 }}>
+      {elements.map(c => <option key={c} value={c}>{nomElement(c)}</option>)}</select></label>}
+    <span style={{ flex: 1 }}/>
+    <button type="button" data-garder="1" onClick={garder} style={{ ...petitBouton, padding: '6px 10px' }}>Garder cette courbe</button>
+    {gardees.length > 0 && <button type="button" onClick={() => setGardees([])} style={{ ...petitBouton, padding: '6px 10px' }}>Effacer ({gardees.length})</button>}
+    {gardees.length > 0 && <ol style={{ flex: '1 1 100%', margin: 0, paddingLeft: 0, fontSize: 13, color: KIT.txt2, listStyle: 'none' }}>{gardees.map(g => <li key={g.num}>courbe {g.num} : {g.resume}{g.cle !== cleSerie ? ' (autre grandeur : non tracée)' : ''}</li>)}</ol>}
+  </div>;
+  const nbDefaut = Object.keys(raisonsDefaut).filter(id => inv.solides.includes(id)).length;
+  const blocPrecipites = inv.solides.length > 0 && <Repli titre={`Précipités possibles (${inv.solides.length})`} sous={nbDefaut ? `${nbDefaut} décoché${nbDefaut > 1 ? 's' : ''} d’office` : exclus.length ? `${exclus.length} exclu${exclus.length > 1 ? 's' : ''}` : ''} data="precipites">
+    {inv.solides.map(id => { const so = SOLIDES.find(x => x.id === id); return <label key={id} style={{ display: 'block', fontSize: 14 }}><input type="checkbox" data-solide={id} checked={!exclus.includes(id)}
+      onChange={ev => maj(ev.target.checked ? { exclus: (E.exclus || []).filter(x => x !== id), inclus: [...(E.inclus || []).filter(x => x !== id), id] } : { exclus: [...(E.exclus || []).filter(x => x !== id), id], inclus: (E.inclus || []).filter(x => x !== id) })}/> {so.f} ({so.pKs != null ? `pKs = ${virgule(so.pKs)}` : so.redox}){so.couleur ? `, ${so.couleur}` : ''}
+      {raisonsDefaut[id] && <span style={{ display: 'block', marginLeft: 22, fontSize: 12.5, color: KIT.txt2 }}>{raisonsDefaut[id]}</span>}</label>; })}
+    <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>Décochez un précipité qui ne se forme pas en pratique (formation lente, sursaturation) : il est alors exclu du calcul.</p>
+  </Repli>;
+  const blocHypotheses = <Repli titre="Hypothèses du modèle" data="hypotheses">
+    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention. Teintes du schéma : indicatives (absorption approchée de chaque espèce colorée). {exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
+  </Repli>;
 
   // constantes et notes des couples et espèces présents
   const presents = useMemo(() => { const ids = new Set(); for (const q of [pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1]].filter(Boolean)) { Object.keys(q.conc).forEach(k => ids.add(k)); Object.keys(q.solides).forEach(k => ids.add(k)); } return ids; }, [pts]);
@@ -384,13 +399,82 @@ export function SimulateurTitrage() {
   const solidesPresents = SOLIDES.filter(x => presents.has(x.id));
   const notes = [...couples.filter(x => x.note).map(x => `${x.nom} : ${x.note}`), ...autres.filter(x => x.note).map(x => `${x.f} : ${x.note}`), ...solidesPresents.filter(x => x.note).map(x => `${x.f} : ${x.note}`)];
   const sourcesTxt = sourcesUtilisees(pts, { sigma: conducti || E.expSigma, E: potentio });
+  const titreCourt = p ? `${p.becher.map(x => reactif(x.id)?.formule).join(' + ')} titré par ${reactif(p.burette.id)?.formule}` : 'Simulateur de titrages';
+  const valAppareil = !lecture ? '—' : grandeur === 'pH' ? `pH ${ecrire(lecture.ph, 2)}` : grandeur === 'E' ? (lecture.val == null ? '— mV' : `${Math.round(lecture.val * 1000)} mV`)
+    : grandeur === 'sigma' ? (lecture.val == null ? '—' : `${ecrireS(lecture.val)} mS/cm`) : (lecture.val == null ? '—' : `${serie.nom} ${ecrire(lecture.val, 2)}`);
+  const carteMontage = <section style={carte} data-bloc="montage" className="sans-zoom">
+    <h3 style={titreCarte}>Le montage</h3>
+    {p ? <SchemaMontage V={curseur} Vb={Vmax} Vtot0={p.V0 + (p.Veau || 0)} couleur={couleurMontage} couleurBurette={couleurBurette} titrant={reactif(p.burette.id)?.formule || ''}
+      grandeur={grandeur} electrode={electrode} refSigle={sigleRef(E.ref)} valeur={valAppareil} ionPX={px ? COMPOSANTS.get(px)?.f : ''}/> : <p style={{ color: KIT.txt2 }}>Réglages incomplets.</p>}
+    <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Faites glisser le curseur de la courbe : la burette se vide, le bécher change de teinte.</p>
+  </section>;
+  const carteMesure = <section style={{ ...carte, padding: etroit ? '10px 8px' : '12px 14px' }} data-bloc="courbe">
+    {blocMesure}
+    {erreur ? <p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</p> : <>
+              {!diag.ok && <p role="status" data-alerte-burette="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
+                {diag.raison === 'au-dela' ? `Aucun saut de ${serie.nom} dans la burette : il se produirait au-delà. Réduisez la prise d’essai ou augmentez la concentration du titrant.` : `Aucun saut de ${serie.nom} net, même au-delà de la burette : le titrage ne serait pas exploitable ainsi (espèce trop diluée, réaction trop peu favorable ?).`}</p>}
+              {tp && <p role="status" data-etat-mesures={recu.statut} style={{ margin: '0 0 8px', padding: '8px 10px', borderRadius: 10, fontSize: 14.5, background: recu.statut === 'direct' ? '#ecfdf5' : '#fff7ed', border: `1px solid ${recu.statut === 'direct' ? '#10b981' : '#f59e0b'}` }}>
+                {recu.statut === 'aucun' ? 'En attente des mesures : gardez ouverte la page Arduino du titrateur (elle envoie ses mesures à cet onglet).'
+                  : recu.statut === 'direct' ? `Mesures en direct de la ${recu.carte === 'demo' ? 'démonstration' : 'carte'} : ${mesures ? `${mesures.pts.length} points (${mesures.nom})` : 'pas encore de point'}${recu.pause ? ', en pause' : ''}.`
+                  : <>Mesures arrêtées : la page Arduino est fermée. <a href={`${import.meta.env.BASE_URL || '/'}arduino-direct.html?tp=${tp}`}>Rouvrir la page Arduino</a> ; les points reçus restent affichés.</>}
+                {mesures && !mesuresVisibles && ` Elles sont tracées en ${mesures.grandeur === 'E' ? 'potentiométrie' : 'pH-métrie'} (bouton au-dessus de la courbe).`}
+                {mesuresVisibles && mesures.grandeur === 'E' && ' La carte envoie la tension qu’elle mesure : choisissez la même électrode de référence que sur le montage pour comparer.'}</p>}
+              {manquants.length > 0 && <p role="status" data-sigma-absente="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
+                Conductivité non simulée : la conductivité ionique molaire de {manquants.join(', ')} n’est pas dans les tables utilisées, et on n’invente pas de valeur. Choisissez la pH-métrie, ou d’autres espèces.</p>}
+              <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} zone={zoneInd} bande={bandeInd} nomInd={ind ? ind.nom : ''} formes={formes} etroit={etroit}
+                serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''} mesures={mesuresVisibles}/>
+              {lecture && <div data-lecture="1" aria-live="polite" style={{ marginTop: 8, padding: '8px 10px', background: KIT.fond, borderRadius: 10, fontSize: etroit ? 14.5 : 16, lineHeight: 1.5 }}>
+                <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : (conducti ? ecrireS(lecture.val) : ecrire(lecture.val, potentio ? 3 : 2)) + (serie.unite ? ' ' + serie.unite : '')}` : ''}</b>
+                {grandeur !== 'pH' && potentio && lecture.val == null && <span> (une seule forme du couple rédox est présente)</span>}
+                {teinteLue && teinteLue.c && <span data-teinte-lue="1"> ; teinte <span aria-hidden="true" style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 4, background: teinteLue.c, border: '1px solid #94a3b8', verticalAlign: '-2px' }}/> {teinteLue.texte}</span>}
+                {Object.entries(lecture.rep).filter(([, parts]) => parts.filter(x => x.pct >= 0.5).length > 1 || parts.some(x => x.solide)).map(([c, parts]) => <span key={c}> ; {parts.filter(x => x.pct >= 0.5).map(x => `${x.f} ${ecrire(x.pct, 0)} %`).join(', ')}</span>)}
+              </div>}
+      {blocOptions}
+    </>}
+  </section>;
+  const carteExport = <section style={carte} data-export="1">
+    <h3 style={{ ...titreCarte, marginBottom: 6 }}>Exploiter la courbe</h3>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button type="button" data-vers-tableur="1" disabled={!p} onClick={versTableur} style={{ border: 0, background: ACCENT, color: '#fff', borderRadius: 12, padding: '11px 18px', fontWeight: 800, fontSize: 16, cursor: 'pointer', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Ouvrir dans le tableur</button>
+              <button type="button" data-copier="1" disabled={!p} onClick={copier} style={{ ...petitBouton, padding: '10px 14px', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Copier le tableau</button>
+            </div>
+            {sansCompte && <p data-tableur-compte="1" style={{ margin: '8px 0 0', fontSize: 13.5, lineHeight: 1.45, color: '#475569' }}><span aria-hidden="true">🔒 </span>Le tableur demande un compte (élève ou enseignant). Sans compte, « Copier le tableau » fonctionne : collez-le dans le tableur de votre choix.</p>}
+    <details style={{ marginTop: 6 }}><summary style={{ cursor: 'pointer', fontSize: 13.5, color: KIT.txt2 }}>Options du tableau</summary>
+            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, fontSize: 14 }}>
+              <label>Un point tous les{' '}<select value={E.pas} onChange={ev => maj({ pas: Number(ev.target.value) })} style={{ fontSize: 14, borderRadius: 6 }}>{[0.05, 0.1, 0.2, 0.5, 1].map(v => <option key={v} value={v}>{virgule(v)} mL</option>)}</select></label>
+              <label><input type="checkbox" checked={E.expDer} onChange={ev => maj({ expDer: ev.target.checked })}/> colonne dérivée</label>
+              <label><input type="checkbox" checked={E.expPct} onChange={ev => maj({ expPct: ev.target.checked })}/> colonnes des espèces (%)</label>
+              {!conducti && <label><input type="checkbox" checked={E.expSigma} onChange={ev => maj({ expSigma: ev.target.checked })}/> colonne conductivité σ</label>}
+            </div>
+    </details>
+  </section>;
+  const blocReference = <div style={{ display: 'grid', gap: 8 }}>
+    {blocPrecipites}
+    {blocHypotheses}
+    <Repli titre="Constantes, notes et sources" data="sources">
+      <div data-sources="1" style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.5 }}>
+            {(couples.length > 0 || autres.length > 0 || solidesPresents.length > 0) && <p style={{ margin: '0 0 4px' }}><button type="button" data-constantes="1" aria-expanded={!!constOuv} onClick={() => setConstOuv(o => !o)} style={{ ...petitBouton, padding: '4px 10px', fontSize: 13, marginRight: 6 }}>{constOuv ? 'Masquer les constantes' : 'Afficher les constantes utilisées'}</button>{constOuv && <><b>Constantes utilisées (25 °C sauf mention)</b> : {[
+              ...couples.map(x => `${x.nom} : pKa ${x.pKas.map(v => virgule(v)).join(' ; ')}`),
+              ...autres.filter(x => x.redox).map(x => x.redox),
+              ...autres.filter(x => !x.redox).map(x => `${x.f} : ${x.constante || `log β = ${virgule(Number(x.logK.toFixed(2)))}`}`),
+              ...solidesPresents.map(x => `${x.f} : ${x.pKs != null ? `pKs = ${virgule(x.pKs)}` : x.redox}`)].join(' — ')}.</>}</p>}
+            {notes.map(t => <p key={t} style={{ margin: '0 0 4px' }}>{t}</p>)}
+            <p style={{ margin: 0 }}>Sources : {sourcesTxt.join(' ; ') || SOURCES.DEF}{ind ? ' ; ' + sourceIndic(ind) : ''}. Ke = 1,0·10⁻¹⁴.</p>
+      </div>
+    </Repli>
+  </div>;
   return (
     <div ref={racine} data-simulateur-titrage="1" style={{ color: KIT.txt }}>
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-        <p data-resume="1" style={{ flex: 1, minWidth: 240, margin: 0, fontSize: etroit ? 14.5 : 16, fontWeight: 700, lineHeight: 1.45 }}>{resume || erreur}</p>
-        <button type="button" data-exemples="1" onClick={() => setExemples(true)} aria-haspopup="dialog" style={{ ...petitBouton, borderColor: ACCENT, color: ACCENT, fontWeight: 700 }}>Titrages classiques</button>
-        <button type="button" data-partager="1" disabled={!p} onClick={partager} style={petitBouton}>Partager ce titrage</button>
-        <button type="button" onClick={() => setNotice(n => !n)} aria-expanded={notice} style={petitBouton}>{notice ? 'Fermer la notice' : 'Notice'}</button>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+        <div style={{ flex: 1, minWidth: 240 }}>
+          <h2 data-titre-titrage="1" style={{ margin: 0, fontSize: etroit ? 18 : 21, lineHeight: 1.3, color: KIT.txt }}>{titreCourt}</h2>
+          <p data-resume="1" style={{ margin: '2px 0 0', fontSize: etroit ? 13.5 : 14.5, color: KIT.txt2, lineHeight: 1.45 }}>{resume || erreur}</p>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" data-exemples="1" onClick={() => setExemples(true)} aria-haspopup="dialog" style={{ ...petitBouton, background: ACCENT, borderColor: ACCENT, color: '#fff', fontWeight: 700 }}>Titrages classiques</button>
+          <button type="button" data-partager="1" disabled={!p} onClick={partager} style={petitBouton}>Partager</button>
+          <button type="button" onClick={() => setNotice(n => !n)} aria-expanded={notice} style={petitBouton}>{notice ? 'Fermer la notice' : 'Notice'}</button>
+        </div>
         {(msg || lienAJour) && <div style={{ flex: '1 1 100%' }}>
           {msg && <p role="status" data-message="1" style={{ margin: 0, fontWeight: 700, color: ACCENT }}>{msg}</p>}
           {lienAJour && <input readOnly value={lienAJour} aria-label="Lien de partage" onFocus={ev => ev.target.select()} style={{ width: '100%', boxSizing: 'border-box', marginTop: 4, fontSize: 13, padding: '5px 8px', borderRadius: 8, border: `1px solid ${KIT.bord}`, color: KIT.txt2 }}/>}
@@ -403,68 +487,24 @@ export function SimulateurTitrage() {
           <li>Faites glisser le <b>trait vertical</b> (ou flèches du clavier) : pH et pourcentage de chaque espèce au même volume.</li>
           <li>Adaptez le protocole (prise d’essai, dilution, titrant…) ; « Garder cette courbe » permet de comparer deux réglages.</li>
           <li><b>Ouvrir dans le tableur</b> : la courbe simulée arrive dans un onglet ; collez vos mesures dans les colonnes « V mesuré » et « pH mesuré » pour superposer les deux courbes.</li>
-          <li><b>Grandeur suivie</b> (carte Affichage) : pH, conductivité σ (seulement si la conductivité de chaque ion est connue), potentiel E d’une électrode de platine ou d’argent par rapport à une référence au choix, ou pX = −log [X] d’un ion libre (pAg, pCa…).</li>
+          <li><b>Grandeur suivie</b> (boutons au-dessus de la courbe) : pH, conductivité σ (seulement si la conductivité de chaque ion est connue), potentiel E d’une électrode de platine ou d’argent par rapport à une référence au choix, ou pX = −log [X] d’un ion libre (pAg, pCa…).</li>
           <li>Acide-base, oxydoréduction, complexation et précipitation sont calculées ensemble. Les <b>précipités possibles</b> sont listés : décochez-en un pour l’exclure du calcul.</li>
           <li>Le logiciel ne donne ni volume équivalent ni pKa : c’est à vous de les exploiter.</li>
         </ol></div>}
-      <div style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr' : 'minmax(320px, 380px) 1fr', gap: 14, alignItems: 'start' }}>
-        {!etroit && <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{blocBecher}{blocBurette}{blocAffichage}{blocHypotheses}</div>}
-        <div style={{ minWidth: 0 }}>
-          <div style={{ ...carte, padding: etroit ? '8px 6px' : '12px 14px' }}>
-            {erreur ? <p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</p> : <>
-              {!diag.ok && <p role="status" data-alerte-burette="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
-                {diag.raison === 'au-dela' ? `Aucun saut de ${serie.nom} dans la burette : il se produirait au-delà. Réduisez la prise d’essai ou augmentez la concentration du titrant.` : `Aucun saut de ${serie.nom} net, même au-delà de la burette : le titrage ne serait pas exploitable ainsi (espèce trop diluée, réaction trop peu favorable ?).`}</p>}
-              {tp && <p role="status" data-etat-mesures={recu.statut} style={{ margin: '0 0 8px', padding: '8px 10px', borderRadius: 10, fontSize: 14.5, background: recu.statut === 'direct' ? '#ecfdf5' : '#fff7ed', border: `1px solid ${recu.statut === 'direct' ? '#10b981' : '#f59e0b'}` }}>
-                {recu.statut === 'aucun' ? 'En attente des mesures : gardez ouverte la page Arduino du titrateur (elle envoie ses mesures à cet onglet).'
-                  : recu.statut === 'direct' ? `Mesures en direct de la ${recu.carte === 'demo' ? 'démonstration' : 'carte'} : ${mesures ? `${mesures.pts.length} points (${mesures.nom})` : 'pas encore de point'}${recu.pause ? ', en pause' : ''}.`
-                  : <>Mesures arrêtées : la page Arduino est fermée. <a href={`${import.meta.env.BASE_URL || '/'}arduino-direct.html?tp=${tp}`}>Rouvrir la page Arduino</a> ; les points reçus restent affichés.</>}
-                {mesures && !mesuresVisibles && ` Elles sont tracées en ${mesures.grandeur === 'E' ? 'potentiométrie' : 'pH-métrie'} (carte Affichage).`}
-                {mesuresVisibles && mesures.grandeur === 'E' && ' La carte envoie la tension qu’elle mesure : choisissez la même électrode de référence que sur le montage pour comparer.'}</p>}
-              {manquants.length > 0 && <p role="status" data-sigma-absente="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
-                Conductivité non simulée : la conductivité ionique molaire de {manquants.join(', ')} n’est pas dans les tables utilisées, et on n’invente pas de valeur. Choisissez la pH-métrie, ou d’autres espèces.</p>}
-              <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} zone={zoneInd} bande={bandeInd} nomInd={ind ? ind.nom : ''} formes={formes} etroit={etroit}
-                serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''} mesures={mesuresVisibles}/>
-              {lecture && <div data-lecture="1" aria-live="polite" style={{ marginTop: 8, padding: '8px 10px', background: KIT.fond, borderRadius: 10, fontSize: etroit ? 14.5 : 16, lineHeight: 1.5 }}>
-                <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : (conducti ? ecrireS(lecture.val) : ecrire(lecture.val, potentio ? 3 : 2)) + (serie.unite ? ' ' + serie.unite : '')}` : ''}</b>
-                {grandeur !== 'pH' && potentio && lecture.val == null && <span> (une seule forme du couple rédox est présente)</span>}
-                {teinteLue && teinteLue.c && <span data-teinte-lue="1"> ; teinte <span aria-hidden="true" style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 4, background: teinteLue.c, border: '1px solid #94a3b8', verticalAlign: '-2px' }}/> {teinteLue.texte}</span>}
-                {Object.entries(lecture.rep).filter(([, parts]) => parts.filter(x => x.pct >= 0.5).length > 1 || parts.some(x => x.solide)).map(([c, parts]) => <span key={c}> ; {parts.filter(x => x.pct >= 0.5).map(x => `${x.f} ${ecrire(x.pct, 0)} %`).join(', ')}</span>)}
-              </div>}
-            </>}
-          </div>
-          <div style={{ ...carte, marginTop: 10 }} data-export="1">
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-              <button type="button" data-vers-tableur="1" disabled={!p} onClick={versTableur} style={{ border: 0, background: ACCENT, color: '#fff', borderRadius: 12, padding: '11px 18px', fontWeight: 800, fontSize: 16, cursor: 'pointer', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Ouvrir dans le tableur</button>
-              <button type="button" data-copier="1" disabled={!p} onClick={copier} style={{ ...petitBouton, padding: '10px 14px', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Copier le tableau</button>
-            </div>
-            {sansCompte && <p data-tableur-compte="1" style={{ margin: '8px 0 0', fontSize: 13.5, lineHeight: 1.45, color: '#475569' }}><span aria-hidden="true">🔒 </span>Le tableur demande un compte (élève ou enseignant). Sans compte, « Copier le tableau » fonctionne : collez-le dans le tableur de votre choix.</p>}
-            <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 8, fontSize: 14 }}>
-              <label>Un point tous les{' '}<select value={E.pas} onChange={ev => maj({ pas: Number(ev.target.value) })} style={{ fontSize: 14, borderRadius: 6 }}>{[0.05, 0.1, 0.2, 0.5, 1].map(v => <option key={v} value={v}>{virgule(v)} mL</option>)}</select></label>
-              <label><input type="checkbox" checked={E.expDer} onChange={ev => maj({ expDer: ev.target.checked })}/> colonne dérivée</label>
-              <label><input type="checkbox" checked={E.expPct} onChange={ev => maj({ expPct: ev.target.checked })}/> colonnes des espèces (%)</label>
-              {!conducti && <label><input type="checkbox" checked={E.expSigma} onChange={ev => maj({ expSigma: ev.target.checked })}/> colonne conductivité σ</label>}
-            </div>
-            <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>Le tableur de la Paillasse demande un compte. Sans compte, « Copier le tableau » puis collez dans le tableur de votre choix.</p>
-          </div>
-          {etroit && <div style={{ marginTop: 10, display: 'grid', gap: 10 }}>
-            <div role="tablist" aria-label="Réglages" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
-              {[['becher', 'Bécher'], ['burette', 'Burette'], ['affichage', 'Affichage']].map(([k, t]) => <button key={k} role="tab" aria-selected={bloc === k} onClick={() => setBloc(k)}
-                style={{ ...petitBouton, padding: '10px 6px', background: bloc === k ? ACCENT : '#fff', color: bloc === k ? '#fff' : KIT.txt, borderColor: bloc === k ? ACCENT : KIT.bord }}>{t}</button>)}
-            </div>
-            {bloc === 'becher' ? blocBecher : bloc === 'burette' ? blocBurette : blocAffichage}
-            {blocHypotheses}
-          </div>}
-          <div data-sources="1" style={{ marginTop: 10, fontSize: 13, color: KIT.txt2, lineHeight: 1.5 }}>
-            {(couples.length > 0 || autres.length > 0 || solidesPresents.length > 0) && <p style={{ margin: '0 0 4px' }}><button type="button" data-constantes="1" aria-expanded={!!constOuv} onClick={() => setConstOuv(o => !o)} style={{ ...petitBouton, padding: '4px 10px', fontSize: 13, marginRight: 6 }}>{constOuv ? 'Masquer les constantes' : 'Afficher les constantes utilisées'}</button>{constOuv && <><b>Constantes utilisées (25 °C sauf mention)</b> : {[
-              ...couples.map(x => `${x.nom} : pKa ${x.pKas.map(v => virgule(v)).join(' ; ')}`),
-              ...autres.filter(x => x.redox).map(x => x.redox),
-              ...autres.filter(x => !x.redox).map(x => `${x.f} : ${x.constante || `log β = ${virgule(Number(x.logK.toFixed(2)))}`}`),
-              ...solidesPresents.map(x => `${x.f} : ${x.pKs != null ? `pKs = ${virgule(x.pKs)}` : x.redox}`)].join(' — ')}.</>}</p>}
-            {notes.map(t => <p key={t} style={{ margin: '0 0 4px' }}>{t}</p>)}
-            <p style={{ margin: 0 }}>Sources : {sourcesTxt.join(' ; ') || SOURCES.DEF}{ind ? ' ; ' + sourceIndic(ind) : ''}. Ke = 1,0·10⁻¹⁴.</p>
-          </div>
+      {etroit ? <div style={{ display: 'grid', gap: 10 }}>
+        {carteMesure}
+        {carteMontage}
+        <div role="tablist" aria-label="Réglages" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+          {[['becher', 'Bécher'], ['burette', 'Burette']].map(([k, t]) => <button key={k} role="tab" aria-selected={bloc === k} onClick={() => setBloc(k)}
+            style={{ ...petitBouton, padding: '10px 6px', fontWeight: 700, background: bloc === k ? ACCENT : '#fff', color: bloc === k ? '#fff' : KIT.txt, borderColor: bloc === k ? ACCENT : KIT.bord }}>{t}</button>)}
         </div>
-      </div>
+        {bloc === 'burette' ? blocBurette : blocBecher}
+        {carteExport}
+        {blocReference}
+      </div> : <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 360px) 1fr', gap: 14, alignItems: 'start' }}>
+        <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{carteMontage}{blocBecher}{blocBurette}</div>
+        <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{carteMesure}{carteExport}{blocReference}</div>
+      </div>}
       {exemples && <FenetreExemples onChoix={chargerExemple} onFermer={() => setExemples(false)}/>}
     </div>);
 }

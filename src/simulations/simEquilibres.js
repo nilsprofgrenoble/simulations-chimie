@@ -67,8 +67,19 @@ export function preparer({ composants, especes, solides = [], pHFixe = null }, T
   const idx = new Map(actifs.map((c, j) => [c, j]));
   const degreOk = x => { if (!degre) return true; const h = hoteDe(x); if (!h || !degre.has(h)) return !x.st.e; return Math.abs((x.st.e || 0) / x.st[h] - degre.get(h)) < 1e-9; };
   const garde = x => degreOk(x) && Object.keys(x.st).every(k => k === 'e' ? (degre ? true : idx.has(k)) : idx.has(k));
-  const sp = especes.filter(garde).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
-  const so = solides.filter(garde).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
+  let sp = especes.filter(garde).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
+  let so = solides.filter(garde).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
+  // Degré fixé (e⁻ retiré) : les espèces gardées portent toutes le même rapport e/hôte, le terme st.e·x_e est donc
+  // absorbé dans la variable de l'hôte. On choisit x_e de référence pour ramener leurs constantes près de 0
+  // (sinon MnO₄⁻ seul, log K ≈ −128, sort des bornes du calcul) ; les concentrations sont inchangées.
+  if (degre) {
+    const avecE = sp.filter(s => s.st.e), r = avecE.map(s => -s.logK / s.st.e);
+    if (r.length && avecE.every(s => s.logK < 0)) {   // seulement côté oxydant (constantes toutes très négatives) : côté réducteur, x de l'hôte reste dans les bornes
+      const xe = r.reduce((t, v) => t + v, 0) / r.length;
+      sp = sp.map(s => (s.st.e ? { ...s, logK: s.logK + s.st.e * xe } : s));
+      so = so.map(s => (s.st.e ? { ...s, logKs: s.logKs - s.st.e * xe } : s));
+    }
+  }
   return { comps: actifs, idx, sp, so, T: actifs.map(c => T[c] || 0), pHFixe: pHFixe != null && Number.isFinite(pHFixe) ? pHFixe : null };
 }
 

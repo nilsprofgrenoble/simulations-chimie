@@ -4,6 +4,7 @@ import * as M from './simTitrageModele.js';
 import { REACTIFS, chargeReactif, ESPECES_SOL, SOLIDES, SOURCES_CHIMIE, COMPOSANTS } from './simChimie.js';
 import { SOURCES } from './simTitrageCatalogue.js';
 import { EXEMPLES, etatExemple } from './simTitrageExemples.js';
+import { couleurSolution } from './simTitrageCouleurs.js';
 import { indicateur, teintePoint, bandeau, zoneVirage, formesNET } from './simTitrageIndicateurs.js';
 
 let n = 0, ko = 0;
@@ -195,6 +196,18 @@ for (const ex of EXEMPLES) {
     pr(zoneVirage(I, 'pX', { px: 'Mg', pH: 10 }).lo, 7.0 + Math.log10(a[3]) - 1, 1e-9, 'zone du NET en pMg à pH 10 (constante conditionnelle)');
   }
   ok(teintePoint(indicateur('calmagite'), { ok: true, pH: 7, libres: {}, conc: {}, solides: {} }).absent, 'calmagite hors pH 10 : pas de teinte');
+}
+// ── titrages en sens inverse : un oxydant seul dans le bécher (potentiel non défini au départ) ──
+for (const [b, t, Ve] of [['k2cr2o7', 'selmohr', 12], ['cerium4', 'feso4', 2], ['kmno4', 'feso4', 10]]) {
+  const p = { becher: [{ id: b, c: 0.01 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 40, burette: { id: t, c: 0.05 } };
+  const c = G.courbe(p, 25, 250, { exclus: ['MnO2'] }); tousOk(c, `${b} dans le bécher, ${t} dans la burette`);
+  pr(saut(c, q => q.Ept ?? NaN), Ve, 0.25, `${b} titré par ${t} : saut`);
+}
+{ // teintes du schéma : permanganate en excès violet (rouge et bleu > vert) ; solution incolore blanche
+  const q = G.pointUnique({ becher: [{ id: 'kmno4', c: 0.001 }], V0: 10, Veau: 0, burette: { id: 'naoh', c: 0.1 } }, 0);
+  const h = couleurSolution(q).fond, [r, g, bl] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  ok(r > g + 20 && bl > g + 20, `permanganate violet (${h})`);
+  ok(couleurSolution(G.pointUnique({ becher: [{ id: 'nacl', c: 0.01 }], V0: 10, Veau: 0, burette: { id: 'naoh', c: 0.1 } }, 0)).fond === '#ffffff', 'NaCl incolore');
 }
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);
