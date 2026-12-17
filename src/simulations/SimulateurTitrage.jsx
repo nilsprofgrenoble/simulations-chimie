@@ -531,11 +531,11 @@ export function SimulateurTitrage() {
             style={{ ...petitBouton, padding: '10px 6px', fontWeight: 700, background: bloc === k ? ACCENT : '#fff', color: bloc === k ? '#fff' : KIT.txt, borderColor: bloc === k ? ACCENT : KIT.bord }}>{t}</button>)}
         </div>
         {bloc === 'burette' ? blocBurette : blocBecher}
-        {carteExport}
+        {p && carteExport}
         {blocReference}
       </div> : <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 360px) 1fr', gap: 14, alignItems: 'start' }}>
         <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{carteMontage}{blocBecher}{blocBurette}</div>
-        <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{carteMesure}{carteExport}{blocReference}</div>
+        <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{carteMesure}{p && carteExport}{blocReference}</div>
       </div>}
       {exemples && <FenetreExemples onChoix={chargerExemple} onFermer={() => setExemples(false)}/>}
     </div>);
