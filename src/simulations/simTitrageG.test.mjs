@@ -239,5 +239,12 @@ for (const [id, pKa] of [['ascorbique-0', 4.04], ['acetylsalicylique-0', 3.48]])
   pr(c[200].Ept, 1.28, 0.003, 'HCl 1 mol/L : E = E°′(Ce) = 1,28 V au double');
   ok(!G.especesDuMilieu('hcl').some(s => s.id.startsWith('FeCl')) && G.especesDuMilieu('h2so4').some(s => s.id.startsWith('FeCl')), 'complexes FeCl retirés seulement en milieu HCl');
 }
+{ // vitamine C + diiode : oxydation supposée totale (pas de constante) ; direct et en retour
+  const d = G.courbe({ becher: [{ id: 'ascorbique-0', c: 0.01 }], V0: 20, Veau: 20, burette: { id: 'diiode', c: 0.01 } }, 25, 250); tousOk(d, 'vitamine C par le diiode');
+  ok(d.filter(q => q.V < 19.8).every(q => q.Ept == null) && d.filter(q => q.V > 20.2).every(q => q.Ept != null), 'vitamine C par I₃⁻ : potentiel défini seulement après l’équivalence (20 mL)');
+  const T = G.totaux({ becher: [{ id: 'ascorbique-1', c: 0.01 }], V0: 10, Veau: 0, exces: { id: 'diiode', c: 0.02, V: 10 }, burette: { id: 'naoh', c: 0.1 } }, 0);
+  ok(!T.ascorbique && Math.abs(T.e + 2 * 0.005) < 1e-12, 'ascorbate : 2 e⁻ cédés par mole, excès d’oxydant conservé');
+  ok(G.ascorbiqueOxyde({ becher: [{ id: 'ascorbique-0', c: 0.01 }], burette: { id: 'kmno4', c: 0.02 } }) && G.ascorbiqueNonModelise({ becher: [{ id: 'ascorbique-0', c: 0.01 }], burette: { id: 'fecl3', c: 0.02 } }), 'vitamine C : oxydant pris en charge / fer(III) signalé');
+}
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

@@ -22,8 +22,28 @@ export function totaux(p, V) {
   for (const x of p.becher) ajout(x.id, x.c * p.V0 / Vt);
   if (p.exces && p.exces.V > 0) ajout(p.exces.id, p.exces.c * p.exces.V / Vt);
   if (V > 0 && p.burette) ajout(p.burette.id, p.burette.c * V / Vt);
+  oxydationAscorbique(T);
   return T;
 }
+// Acide ascorbique (vitamine C) + oxydant (diiode, permanganate, dichromate, cérium(IV)) : réaction supposée TOTALE et rapide,
+// faute de potentiel standard sourcé pour le couple acide déhydroascorbique / acide ascorbique (absent de Harvey 16.13 et de la
+// série électrochimique du CRC). C₆H₈O₆ → C₆H₆O₆ + 2 H⁺ + 2 e⁻ : on retire l'ascorbique consommé (ses H restent en H⁺) et on rend
+// 2 électrons par mole à l'oxydant (composant e). L'acide déhydroascorbique formé n'est pas représenté (aucune constante sourcée).
+export function oxydationAscorbique(T) {
+  const a = T.ascorbique || 0, capacite = -(T.e || 0);
+  if (!(a > 0) || !(capacite > 0)) return T;
+  const x = Math.min(a, capacite / 2);
+  T.ascorbique = a - x; T.e = (T.e || 0) + 2 * x;
+  if (T.ascorbique < 1e-15) delete T.ascorbique;
+  if (Math.abs(T.e) < 1e-15) delete T.e;
+  return T;
+}
+// Le titrage contient-il de la vitamine C et un oxydant pris en charge (e < 0) ? ou un oxydant non pris en charge (fer(III)) ?
+const idsTitrage = p => [...p.becher.map(x => x.id), p.burette.id, ...(p.exces ? [p.exces.id] : [])];
+export const avecAscorbique = p => !!p && idsTitrage(p).some(id => id.startsWith('ascorbique-'));
+export const ascorbiqueOxyde = p => avecAscorbique(p) && idsTitrage(p).some(id => (reactif(id)?.T.e || 0) < 0);
+export const ascorbiqueNonModelise = p => avecAscorbique(p) && idsTitrage(p).some(id => { const T = reactif(id)?.T || {}; return (T.Fe3 || 0) > 0 && !((T.e || 0) > 0); });
+export const HYPOTHESES_ASCORBIQUE = 'Vitamine C : son oxydation (C₆H₈O₆ → C₆H₆O₆ + 2 H⁺ + 2 e⁻) par l’oxydant est supposée totale et rapide, comme dans le dosage au diiode ; l’acide déhydroascorbique formé n’est pas représenté (pas de constante dans les tables utilisées). Ne pas mélanger la vitamine C avec un autre réducteur (sel de Mohr…) : l’ordre des réactions ne serait pas respecté.';
 // Le système chimique d'un point : solides autorisés seulement (exclus : identifiants désactivés par l'utilisateur)
 // Espèces avec les potentiels formels du milieu choisi (p.milieu) à la place des E° (mis en cache par milieu)
 const CACHE_MILIEU = new Map();

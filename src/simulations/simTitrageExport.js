@@ -7,7 +7,7 @@
 //  Rien n'est ajusté, aucun volume équivalent ni pKa n'est calculé. Le même contenu sert à « Copier le tableau ».
 //  Dépôt : même chemin que la page Arduino (passerelleArduino.js, clé CLE_ARDUINO), relu par le tableur à son ouverture.
 // ════════════════════════════════════════════════════════════════════════════
-import { courbe, repartitionPoint, HYPOTHESES_FORMELS, HYPOTHESES_RETOUR, volumeInitial } from './simTitrageG.js';
+import { courbe, repartitionPoint, HYPOTHESES_FORMELS, HYPOTHESES_RETOUR, HYPOTHESES_ASCORBIQUE, ascorbiqueOxyde, volumeInitial } from './simTitrageG.js';
 import { reactif, COMPOSANTS, REFERENCES, SOURCES_CHIMIE, espSol, MILIEUX } from './simChimie.js';
 import { SOURCES, SOURCES_LAMBDA } from './simTitrageCatalogue.js';
 
@@ -84,7 +84,7 @@ const entete = (p, Vmax, date, t, opts, cs) => [
   `Simulation d’un titrage ${cs.nom} (Paillasse virtuelle, simulateur de titrages)`,
   `Bécher : ${resumeBecher(p)}`,
   `Burette : ${resumeBurette(p, Vmax)}`,
-  `Hypothèses du modèle : ${HYPOTHESES}${p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}${p.exces ? ' ' + HYPOTHESES_RETOUR : ''}${MILIEUX.find(m => m.id === p.milieu) ? ' ' + HYPOTHESES_FORMELS(MILIEUX.find(m => m.id === p.milieu)) : ''}${t.avecSigma ? ' ' + HYPOTHESES_SIGMA : ''}${t.avecE ? ' ' + HYPOTHESES_E : ''}${(opts.exclus || []).length ? ` Précipités exclus du calcul : ${opts.exclus.join(', ')}.` : ''}`,
+  `Hypothèses du modèle : ${HYPOTHESES}${p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}${p.exces ? ' ' + HYPOTHESES_RETOUR : ''}${ascorbiqueOxyde(p) ? ' ' + HYPOTHESES_ASCORBIQUE : ''}${MILIEUX.find(m => m.id === p.milieu) ? ' ' + HYPOTHESES_FORMELS(MILIEUX.find(m => m.id === p.milieu)) : ''}${t.avecSigma ? ' ' + HYPOTHESES_SIGMA : ''}${t.avecE ? ' ' + HYPOTHESES_E : ''}${(opts.exclus || []).length ? ` Précipités exclus du calcul : ${opts.exclus.join(', ')}.` : ''}`,
   `Constantes : ${sourcesUtilisees(t.pts, { sigma: t.avecSigma, E: t.avecE }).join(' ; ') || SOURCES.DEF}`,
   `Simulé le ${date}. Collez vos mesures dans les colonnes « V mesuré » et « ${cs.mes} » : elles s’ajoutent au graphique.`,
 ];
