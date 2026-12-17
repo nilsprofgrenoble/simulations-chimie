@@ -118,6 +118,8 @@
 .tb-graph-outils { position: absolute; top: 4px; right: 4px; display: flex; gap: 4px; z-index: 1; }
 .tb-graph-outils button { height: 28px; min-width: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; cursor: pointer; font-size: 13px; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .15); }
 .tb-graph-outils button:hover { background: #e0f2fe; }
+.tb-graph-viser { position: absolute; top: 38px; right: 4px; z-index: 1; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 8px); padding: 3px 6px 3px 8px; border-radius: 8px; border: 1px solid #94a3b8; background: #fff; box-shadow: 0 1px 3px rgba(15, 23, 42, .15); font-size: 13px; font-weight: 600; color: #334155; }
+.tb-graph-viser select { min-width: 0; max-width: 260px; height: auto; padding: 2px 4px; font-size: 13px; line-height: 1.3; }
 .tb-graph-poignee { position: absolute; width: 12px; height: 12px; background: #1a7abf; border: 2px solid #fff; border-radius: 3px; touch-action: none; }
 .tb-graph-p-l { right: -8px; top: calc(50% - 6px); cursor: ew-resize; }
 .tb-graph-p-h { bottom: -8px; left: calc(50% - 6px); cursor: ns-resize; }
@@ -156,7 +158,7 @@
 .tb-ge .gr-resultat { margin: 0; }
 .tb-ge-actions { border-top: 1px solid #e2e8f0; padding-top: 8px; flex-wrap: wrap; }
 .tb-lateral-large { max-height: min(78vh, 720px); }
-@media print { .tb-graph-outils, .tb-graph-poignee { display: none; } }
+@media print { .tb-graph-outils, .tb-graph-viser, .tb-graph-poignee { display: none; } }
 .tb-objets-transparents .tb-graph { opacity: .35; pointer-events: none; }
 @media (max-width: 560px) { .tb-lateral-large { max-height: 48vh; } .tb-graph-outils button { height: 32px; } }
 
