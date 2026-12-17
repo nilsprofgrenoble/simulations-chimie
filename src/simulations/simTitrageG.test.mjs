@@ -226,5 +226,13 @@ for (const [m, eFe, eCe] of [['h2so4', 0.68, 1.44], ['hcl', 0.70, 1.28], ['hclo4
   const d = G.courbe({ becher: [{ id: 'feso4', c: 0.06 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 40, burette: { id: 'k2cr2o7', c: 0.01 }, milieu: 'h3po4' }, 25, 500);
   const v = d.find(q => q.Ept != null && q.Ept > 0.85); ok(v && v.V > 9.95 && v.V < 10.3, `dpas en milieu H₃PO₄ : virage juste après l’équivalence (${v && v.V.toFixed(2)} mL)`);
 }
+// ── bibliothèque CRC (17 déc. soir) : vitamine C et aspirine par la soude ──
+for (const [id, pKa] of [['ascorbique-0', 4.04], ['acetylsalicylique-0', 3.48]]) {
+  const c = G.courbe({ becher: [{ id, c: 0.01 }], V0: 20, Veau: 30, burette: { id: 'naoh', c: 0.02 } }, 20, 400); tousOk(c, `${id} par la soude`);
+  pr(saut(c, q => q.pH), 10, 0.2, `${id} : un seul saut à 10 mL`);
+  ok(c[100].pH > pKa - 0.1 && c[100].pH < pKa + 0.5, `${id} : pH proche du pKa à la demi-équivalence (${c[100].pH.toFixed(2)})`);
+}
+{ const c = G.courbe({ becher: [{ id: 'piperazine-2', c: 0.01 }], V0: 20, Veau: 30, burette: { id: 'hcl', c: 0.02 } }, 25, 500); tousOk(c, 'pipérazine par HCl');
+  pr(c[100].pH, 9.73, 0.1, 'pipérazine : pH = pKa₂ à la 1re demi-équivalence'); }
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

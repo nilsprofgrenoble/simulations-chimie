@@ -63,7 +63,7 @@ export const SYNONYMES = {
   naoh: 'soude caustique', koh: 'potasse caustique', hcl: 'acide muriatique', 'peroxyde-0': 'eau oxygénée', 'acetique-0': 'vinaigre acide acétique',
   'hypochloreux-1': 'eau de javel', 'carbonique-1': 'bicarbonate de sodium', 'carbonique-2': 'soude carbonate', 'ammonium-1': 'ammoniaque',
   'edta-4': 'edta complexon titriplex', selmohr: 'fer ii', feso4: 'fer ii', 'thiosulfate-2': 'hyposulfite', 'thiocyanate-1': 'sulfocyanure rhodanure',
-  ferrocyanure: 'prussiate jaune', ferricyanure: 'prussiate rouge', 'chromate-2': 'indicateur de mohr', alunfer: 'indicateur de volhard', 'phtalique-1': 'khp etalon',
+  ferrocyanure: 'prussiate jaune', ferricyanure: 'prussiate rouge', 'chromate-2': 'indicateur de mohr', alunfer: 'indicateur de volhard', 'phtalique-1': 'khp etalon', 'ascorbique-0': 'vitamine c', 'ascorbique-1': 'vitamine c sodium', 'acetylsalicylique-0': 'aspirine', 'ethanolamine-1': 'monoethanolamine mea',
 };
 
 // Récemment utilisés (dans ce navigateur)
