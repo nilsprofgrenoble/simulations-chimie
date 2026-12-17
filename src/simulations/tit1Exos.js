@@ -120,7 +120,7 @@ export const TIT1_SAPP = [
         VE: tok(`${f2(p.VE, 1)} mL`, 'Volume à l’équivalence', p.VE, 'mL'), pH: tok('pH = 5,5', 'pH à l’équivalence', 5.5, ''), eau: tok('40 mL', 'Volume d’eau distillée ajouté', 40, 'mL'),
       };
       const raisons = { pH: 'Le pH à l’équivalence sert à choisir un indicateur, pas à calculer la concentration.', eau: 'L’eau ajoutée ne change pas la quantité d’ammoniac.' };
-      const debut = ['On titre une prise d’essai de ', T('Vb'), ' d’une solution d’ammoniac NH₃ (diluée à partir d’un produit de nettoyage) par une solution d’acide chlorhydrique de concentration ', T('Ca'), '. On ajoute ', T('eau'), ' d’eau distillée pour immerger la sonde. Réaction support (totale) : NH₃ + H₃O⁺ → NH₄⁺ + H₂O. On trouve ', T('VE'), ' ; le pH-mètre indique ', T('pH'), ' à l’équivalence. '];
+      const debut = ['On titre une prise d’essai de ', T('Vb'), ' d’une solution d’ammoniac NH₃ (diluée à partir d’un produit de nettoyage) par une solution d’acide chlorhydrique de concentration ', T('Ca'), '. On ajoute ', T('eau'), ' d’eau distillée pour immerger la sonde. Réaction support (totale) : NH₃ + H₃O⁺ → NH₄⁺ + H₂O. On trouve un volume versé à l’équivalence de ', T('VE'), ' ; le pH-mètre indique ', T('pH'), ' à l’équivalence. '];
       return k === 0
         ? { tokens, derivees: ['C_A = frac(C_B × V_E|V_A)'], texte: [...debut, 'Quelle est la concentration de la solution d’ammoniac titrée ?'], utiles: ['Ca', 'VE', 'Vb'], raisons,
           cherche: { bonne: 'La concentration en ammoniac (mol/L)', faux: ['Le pH à l’équivalence', 'La concentration de l’acide chlorhydrique', 'Le volume d’eau ajouté'] }, manque: null, solution: { txt: 'C = frac(C_B × V_E|V)', val: p.C, u: 'mol/L' } }

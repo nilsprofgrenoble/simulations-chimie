@@ -63,5 +63,32 @@ export const RETIRES = new Set([
   // Transport des fluides (revue du 13 déc. 2026 après le DS, accord de Nils) : comparaisons d'incertitudes hors capacités du chapitre (VAL120, VAL115),
   // Torricelli + écart normalisé (VAL137) ; doublon moins bon de REA380 sans formule littérale d'abord (REA366)
   '77:compat:debit-2methodes', '77:compat:rho-eau', '77:compat:flu-jet-torricelli', '36:flu-iso3',
+  // Retours de Nils du 17 déc. 2026 (relecture) : COP maximal de Carnot (SAPP122-123, du calcul et pas du S'APP ; la réponse fait 3 lignes), Stokes (SAPP927), bande IR et masse réduite (SAPP660)
+  '34:thermo-limite', '34:pac-catalogue', '34:rheo-pot-mur', '34:hook-sapp-bande',
+  // Chasse aux calculs dans les S'APP (17 déc. 2026) : S'APP = repérer données, grandeur cherchée, relation, unités, JAMAIS de calcul numérique. Retirés quand le calcul est le cœur de l'exercice
+  // (règle du cap : en cas de doute, on retire). Réversible : retirer la clé d'ici. Pas de calcul → script `scripts/controle-sapp-sans-calcul.mjs`.
+  '34:bilan-photoresistance', '34:pac-bilan', '34:synthese-rendement', '34:meca-biot', '34:cinet-profil', '34:tr-profil', '34:rheo-peintures',
+  '34:sec-sapp-durcisseur', '34:lab-sapp-tolerance', '34:lmt-sapp-bande', '34:fluo-sapp-lueur', '34:frigo-chambre', '34:chro-sapp-indicateur', '34:flm-sapp-excites', '34:icp-sapp-source', '34:frx-sapp-element',
 ]);
+
+// S'APP sans calcul (17 déc. 2026). Deux cas où l'exercice reste mais l'étape de calcul disparaît (réversible : vider ces tables) :
+//  • situations à étapes : étape de saisie calculée enlevée quand les autres étapes tiennent seules ; clé = id de la situation, valeur = ids des étapes enlevées ;
+//  • énoncés à données : les « grandeurs à calculer » (objets {nom, expr, val, u}, champ de saisie) deviennent de simples pistes écrites (« Pour la suite : avant d'appliquer la formule, il faudra calculer… »).
+export const ETAPES_CALCUL_RETIREES = {
+  'synthese-temps-demi': ['t12'], 'regio-barrieres': ['ecart'], 'rheo-thixol': ['rapport'], 'rheo-3itt': ['regen'], 'rheo-ase': ['rapport'], 'mtm-sapp-eclairage': ['diff'],
+  'synthese-catalyseur-piege': ['t12'], 'rheo-famille': ['rapport'], 'xyy-sapp-purete': ['purete'], 'ads-sapp-filtres': ['trans'], 'for-cov-sapp-formule': ['calc'],
+};
+export const sansCalculSituation = s => {
+  const ids = ETAPES_CALCUL_RETIREES[s.id];
+  return !ids ? s : { ...s, construire: (...a) => { const r = s.construire(...a); return { ...r, etapes: r.etapes.filter(e => !ids.includes(e.id)) }; } };
+};
+export const sansCalculEnonce = def => ({
+  ...def,
+  build: (p, q) => {
+    const b = def.build(p, q);
+    return (b.derivees || []).some(d => d && typeof d === 'object')
+      ? { ...b, derivees: b.derivees.map(d => (d && typeof d === 'object' ? (d.expr ? `${d.nom} : ${d.expr}` : d.nom) : d)) }
+      : b;
+  },
+});
 export const sansRetires = (prefixe, familles) => familles.map(f => ({ ...f, liste: f.liste.filter(x => !RETIRES.has(`${prefixe}:${f.id}:${x.id}`)) })).filter(f => f.liste.length);
