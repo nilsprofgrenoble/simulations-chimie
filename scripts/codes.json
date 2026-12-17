@@ -4373,5 +4373,11 @@
  "77:plausible:polym-val-dp": "VAL1062",
  "77:plausible:polym-val-eau": "VAL1063",
  "77:plausible:polym-val-pet-ok": "VAL1064",
- "36:polym-dp": "REA444"
+ "36:polym-dp": "REA444",
+ "34:pfin-sapp-dechet": "SAPP1045",
+ "37:prevoir:pfin-ana-uv": "ANA1824",
+ "37:prevoir:pfin-ana-stabilisant": "ANA1825",
+ "37:prevoir:pfin-ana-pla": "ANA1826",
+ "77:plausible:pfin-val-pmma": "VAL1065",
+ "77:plausible:pfin-val-melange": "VAL1066"
 }

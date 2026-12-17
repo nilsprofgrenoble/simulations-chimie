@@ -55,6 +55,10 @@ export default {
       refs: ['34:dsc-sapp-lecture', '37:prevoir:dsc-ana-amorphe', '37:prevoir:dsc-ana-trempe', '77:plausible:dsc-val-pic', '77:plausible:dsc-val-mihauteur', '77:plausible:dsc-val-sens'] },
     { id: 'poly-proprietes', nom: 'Relier T_g et T_f à l’état du matériau et à un cahier des charges', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné',
       refs: ['34:dsc-sapp-fiche', '37:prevoir:dsc-ana-plastifiant', '37:prevoir:dsc-ana-pp'] },
+    { id: 'poly-vieillissement', nom: 'Vieillissement : facteurs de dégradation et stabilisants', capacite: 'Identifier les facteurs agissant sur la dégradation d’un polymère pour contrôler son vieillissement.',
+      refs: ['37:prevoir:pfin-ana-uv', '37:prevoir:pfin-ana-stabilisant'] },
+    { id: 'poly-fin-de-vie', nom: 'Fin de vie : recyclage, valorisation énergétique, biodégradabilité', capacite: 'Extraire et exploiter des informations sur les modalités de retraitement et de valorisation d’un polymère.',
+      refs: ['37:prevoir:pfin-ana-pla', '77:plausible:pfin-val-pmma', '77:plausible:pfin-val-melange', '34:pfin-sapp-dechet'] },
   ],
   'bts-cinetique': [
     { id: 'allylique', nom: 'Deux produits d’un diène conjugué', capacite: 'Extraire d’un mécanisme les informations permettant d’expliquer la formation d’un produit d’intérêt et d’un sous-produit : carbocation allylique, addition 1,2 et addition 1,4.',
