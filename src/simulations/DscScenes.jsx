@@ -42,7 +42,7 @@ export function SvgThermogramme({ p, Tcur = null, endoHaut = true, tangentes = f
       <text x={xe} y={versBas ? y0 + fs + 2 : y0 - 6} textAnchor="middle" fontSize={fs} fontWeight="700" fill={VIOLET} style={halo}>?</text></g>;
   }
   return (
-    <svg ref={ref} viewBox={`0 ${titre ? -26 : 0} ${W} ${H + (titre ? 26 : 0)}`} width="100%" role="img" aria-label={lbl}
+    <svg ref={ref} className={onMarqueur ? 'sans-zoom' : undefined} viewBox={`0 ${titre ? -26 : 0} ${W} ${H + (titre ? 26 : 0)}`} width="100%" role="img" aria-label={lbl}
       style={{ display: 'block', maxWidth: 500, margin: '0 auto', touchAction: onMarqueur ? 'none' : 'auto', background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0' }}
       onPointerDown={ev => { if (!onMarqueur) return; glisse.current = true; ev.currentTarget.setPointerCapture?.(ev.pointerId); deplacer(ev); }}
       onPointerMove={ev => { if (glisse.current) deplacer(ev); }} onPointerUp={() => { glisse.current = false; }} onPointerCancel={() => { glisse.current = false; }}>
