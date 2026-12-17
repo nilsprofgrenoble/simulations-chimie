@@ -129,8 +129,10 @@ export function AlerteDonnees({ etat, titreCR, docId }) {
     let vivant = true;
     const lire = () => { if (document.hidden) return; Promise.all(outils.split(',').filter((o, i, a) => a.indexOf(o) === i).map(o => Promise.resolve(API.documents(o)).then(l => l || []).catch(() => []))).then(t => {
       if (!vivant) return; const m = {}; for (const l of t) for (const d of l) m[d.id] = { maj: Date.parse(d.maj), titre: d.titre }; setMaj(m); }); };
-    lire(); const t = setInterval(lire, 12000);
-    return () => { vivant = false; clearInterval(t); };
+    // données d'origine des figures : relues toutes les 30 s et au retour sur l'onglet (avant : toutes les 12 s)
+    lire(); const t = setInterval(lire, 30000);
+    document.addEventListener('visibilitychange', lire);
+    return () => { vivant = false; clearInterval(t); document.removeEventListener('visibilitychange', lire); };
   }, [outils]);
   const touches = sources.filter(x => maj[x.d] && maj[x.d].maj > x.t + 20000 && vus[x.d] !== maj[x.d].maj);
   if (!touches.length) return null;

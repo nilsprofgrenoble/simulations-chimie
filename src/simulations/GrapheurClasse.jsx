@@ -51,8 +51,11 @@ export function BarreEspaces({ etatCourant, etatVide, courant, meta, statut, onO
   const place = usePlaceDocument();   // onglet « document » : la barre se range dans la barre fine du haut
   const charger = useCallback(async () => { try { setListe(await API.documents(outil)); } catch { setListe(null); } }, [outil]);
   useEffect(() => {
-    const t0 = setTimeout(charger, 0), t = setInterval(() => { if (!document.hidden) charger(); }, 20000);
-    return () => { clearTimeout(t0); clearInterval(t); };
+    // liste des documents (noms, partages) : relue toutes les 60 s et au retour sur l'onglet (avant : toutes les 20 s, dans chaque onglet ouvert)
+    const t0 = setTimeout(charger, 0), t = setInterval(() => { if (!document.hidden) charger(); }, 60000);
+    const retour = () => { if (!document.hidden) charger(); };
+    document.addEventListener('visibilitychange', retour);
+    return () => { clearTimeout(t0); clearInterval(t); document.removeEventListener('visibilitychange', retour); };
   }, [charger, courant]);
   useEffect(() => { if (panneau && eleve) API.camarades().then(setCamarades).catch(() => setCamarades([])); }, [panneau, eleve]);
   useEffect(() => { if (courant && aFocaliser === courant && champNom.current) { aFocaliser = null; champNom.current.focus(); champNom.current.select(); } }, [courant, meta]);

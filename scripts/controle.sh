@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Contrôle unique d'un lot : tests du modèle, eslint, build, puis parcours guidés et fiches rejoués sur les simulations données.
-# Usage : bash scripts/controle.sh [id_simulation ...]   (sans id : seulement tests, eslint et build)
+# Usage : bash scripts/controle.sh [id_simulation ...]   (sans id : tests, eslint, build et contrôle des documents)
 set -u
 cd "$(dirname "$0")/.."
 echec=0
@@ -19,12 +19,16 @@ base=$(cat scripts/eslint-base.txt)
 echo "erreurs : $n (référence : $base)"
 if [ "$n" -gt "$base" ]; then echo "ESLint : NOUVELLES erreurs"; node -e "const r=JSON.parse(require('fs').readFileSync('/tmp/ctl_lint.json','utf8'));for(const f of r)if(f.errorCount&&/simulations\\/(Ond|Mol|Lewis|Geo|Redox|Diss|Savon|Comb|Coul|Mes|Fl|Phot|Niv)/.test(f.filePath))console.log(f.filePath,f.messages.slice(0,5).map(m=>m.line+' '+m.message).join(' | '))"; echec=1; fi
 echo "== Build =="; npm run build >/tmp/ctl_build 2>&1 || { echo "ÉCHEC build"; tail -15 /tmp/ctl_build; echec=1; }
-if [ "$#" -gt 0 ] && [ "$echec" = 0 ]; then
+if [ "$echec" = 0 ]; then
   PORT=${PORT:-4173}
   npx vite preview --port "$PORT" --strictPort >/tmp/ctl_prev 2>&1 & PID=$!
   sleep 3
-  echo "== Parcours =="; BASE="http://localhost:$PORT/" node scripts/controle-parcours.cjs "$@" || echec=1
-  echo "== Fiches (390 px) =="; BASE="http://localhost:$PORT/" node scripts/controle-fiches.cjs "$@" || echec=1
+  # documents (traitement de texte, tableur, session) : toujours, même sans simulation donnée (bugs du 17/12/2026)
+  echo "== Documents =="; BASE="http://localhost:$PORT/" node scripts/controle-documents.cjs || echec=1
+  if [ "$#" -gt 0 ]; then
+    echo "== Parcours =="; BASE="http://localhost:$PORT/" node scripts/controle-parcours.cjs "$@" || echec=1
+    echo "== Fiches (390 px) =="; BASE="http://localhost:$PORT/" node scripts/controle-fiches.cjs "$@" || echec=1
+  fi
   kill $PID 2>/dev/null
 fi
 [ "$echec" = 0 ] && echo "CONTRÔLE OK" || echo "CONTRÔLE : PROBLÈMES"

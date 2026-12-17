@@ -39,6 +39,7 @@ import { createPortal } from "react-dom";
 import "./Grapheur.css";
 import "./Tableur.css";
 import { Emo, Pic } from '../Pictos';
+import { FiletSecurite } from '../FiletSecurite';
 import { useIconeOnglet } from "../iconeOnglet";
 import { reprendreMesuresArduino } from "../passerelleArduino";
 
@@ -203,7 +204,16 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     const fin = () => { window.removeEventListener('pointermove', bouge); window.removeEventListener('pointerup', fin); setRedim(null); if (dernier !== w0) poserLargeur(cols, dernier); };
     window.addEventListener('pointermove', bouge); window.addEventListener('pointerup', fin);
   };
-  useLayoutEffect(() => { const th = racine.current && racine.current.querySelector('thead th'); if (th) racine.current.style.setProperty('--tb-entete-h', th.offsetHeight + 'px'); });
+  // hauteur de l'en-tête (ligne figée) : relue quand elle change (zoom, police), et non plus à chaque affichage — la lire à chaque lettre tapée
+  // forçait le navigateur à recalculer toute la feuille (17/12/2026)
+  useLayoutEffect(() => {
+    const r = racine.current, th = r && r.querySelector('thead th'); if (!th) return undefined;
+    const poser = () => r.style.setProperty('--tb-entete-h', th.offsetHeight + 'px');
+    poser();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(poser); ro.observe(th);
+    return () => ro.disconnect();
+  }, [zoom.z]);
   const brut = (c, l) => cells[adresse(c, l)] ?? '';
   // cellules citées par la formule en cours de saisie, ou par la cellule-formule sélectionnée : surlignées chacune d'une couleur
   const texteFormule = edit ? edit.texte : (plage.c1 === plage.c2 && plage.l1 === plage.l2 ? brut(sel.c, sel.l) : '');
@@ -1286,7 +1296,8 @@ function TableurPartage({ id, onOuvrir }) {
   const barre = <><BarreEspaces etatCourant={etat} etatVide={vide()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/></>;
   if (etranger) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-avert" role="alert" data-doc-etranger>Ce document est {NOM_CONTENU[etranger] || 'un document d’un autre outil'}, pas une feuille du tableur : il ne peut pas être ouvert ni modifié ici. <button type="button" onClick={() => onOuvrir(null)} style={{ fontWeight: 700 }}>Ouvrir ma feuille du tableur</button></div></div>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture de la feuille…' : 'Cette feuille n’est pas disponible.'}</div></div>;
-  return <CompteRenduProvider meta={meta} sourceId={id} outil="tableur"><CadreDevoir meta={meta} statut={statut} outil="tableur"><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir></CompteRenduProvider>;
+  const secours = <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-avert" role="alert" data-filet>La feuille n’a pas pu s’afficher (le problème a été signalé automatiquement). Rechargez la page ; si cela recommence, « Versions précédentes » (chronomètre, en haut) permet de revenir à une version antérieure.</div></div>;
+  return <CompteRenduProvider meta={meta} sourceId={id} outil="tableur"><CadreDevoir meta={meta} statut={statut} outil="tableur"><FiletSecurite zone="tableur" secours={secours}><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></FiletSecurite></CadreDevoir></CompteRenduProvider>;
 }
 const CopieEleve = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.CopieEleveOnglet })));
 // Copie d'un élève ouverte par son professeur dans un nouvel onglet (?copie=…) : lecture seule, suivi en direct

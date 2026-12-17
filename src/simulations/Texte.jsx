@@ -30,6 +30,7 @@ import { figureCollee } from "../copieGraphique";
 const PlanCompteRendu = lazy(() => import("./PlanCompteRendu"));
 import { EtatEnregistrement, usePlaceMenus, MenuDocContenu } from "../HistoriqueBarre";
 import { createPortal } from "react-dom";
+import { FiletSecurite } from "../FiletSecurite";
 import "./Grapheur.css";
 import "./Texte.css";
 import { Emo, Pic } from '../Pictos';
@@ -1156,7 +1157,9 @@ function TextePartage({ id, onOuvrir }) {
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (etranger) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-avert" role="alert" data-doc-etranger><Pic n="warn"/> Ce document contient {NOM_CONTENU[etranger] || 'le contenu d’un autre outil'} au lieu du texte : il a sans doute été écrasé par erreur. Pour retrouver le texte, cliquez sur <b>Versions précédentes</b> (chronomètre, en haut) et restaurez la dernière version d’avant. Rien n’est enregistré ici en attendant.</div></div>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
-  return <CadreDevoir meta={meta} statut={statut} outil="texte" lectureCopiable><><BandeauMesures meta={meta}/>{!(meta && meta.lecture_seule) && <AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/>}<TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta)} lecture={!!(meta && meta.lecture_seule)}/></></CadreDevoir>;
+  // filets de sécurité : une aide qui plante disparaît ; si l'éditeur plante, la barre (versions précédentes) reste là
+  const secours = <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-avert" role="alert" data-filet>Le document n’a pas pu s’afficher (le problème a été signalé automatiquement). Rechargez la page ; si cela recommence, « Versions précédentes » (chronomètre, en haut) permet de revenir à une version antérieure.</div></div>;
+  return <CadreDevoir meta={meta} statut={statut} outil="texte" lectureCopiable><><FiletSecurite discret zone="aide compte rendu"><BandeauMesures meta={meta}/></FiletSecurite>{!(meta && meta.lecture_seule) && <FiletSecurite discret zone="alerte données"><AlerteDonnees etat={etat} titreCR={meta && meta.titre} docId={id}/></FiletSecurite>}<FiletSecurite zone="traitement de texte" secours={secours}><TexteCorps etat={etat} setEtat={setEtat} entete={barre} infoImpression={infoPourImpression(meta)} lecture={!!(meta && meta.lecture_seule)}/></FiletSecurite></></CadreDevoir>;
 }
 const CopieEleve = lazy(() => import('./GrapheurEleveProf').then(m => ({ default: m.CopieEleveOnglet })));
 // Copie d'un élève ouverte par son professeur dans un nouvel onglet (?copie=…) : lecture seule, suivi en direct

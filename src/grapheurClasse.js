@@ -110,6 +110,16 @@ export function useSauvegardePrincipal(etat, actif, outil = 'grapheur') {
   return statut;   // '' : rien d'envoyé, 'ok' : enregistré, 'echec' : pas enregistré (hors ligne, ou script SQL absent)
 }
 
+// Relecture d'un document déjà affiché en version « version » : sans son contenu s'il n'a pas changé ({ inchange: true }).
+// Tant que le script SQL 78 n'est pas installé (réponse 404), on relit tout le document, comme avant.
+let legerDispo = true;
+export async function relire(id, version) {
+  if (legerDispo && version > 0) {
+    try { return await API.lireSiChange(id, version); } catch (e) { if (e.statut !== 404) throw e; legerDispo = false; }
+  }
+  return API.lire(id);
+}
+
 // Outil auquel correspond le contenu d'un document : 'texte' (paragraphes), 'tableur' (feuilles), 'grapheur' (courbes) ; null si on ne sait pas
 export function formeEtat(e) {
   if (!e || typeof e !== 'object' || Array.isArray(e)) return null;
@@ -175,14 +185,12 @@ export function useEspacePartage(id, outil = null) {
     charger();
     // Relecture toutes les 2,5 s : seulement les informations du document (titre, devoir, retour…) tant que sa version n'a pas changé ;
     // le contenu n'est téléchargé que s'il a été modifié ailleurs (camarade, autre onglet). Sans le script SQL 78 : relecture complète, comme avant.
-    let leger = true, enCours = false, cleMeta = '';
+    let enCours = false, cleMeta = '';
     const veille = setInterval(async () => {
       if (document.hidden || s.version === 0 || enCours) return;
       enCours = true;   // réseau lent : on n'empile pas les relectures
       try {
-        let rep = null;
-        if (leger) { try { rep = await API.lireSiChange(id, s.version); } catch (e) { if (e.statut === 404) leger = false; else throw e; } }
-        if (!leger) rep = await API.lire(id);
+        const rep = await relire(id, s.version);
         if (arret || !rep) return;
         const { etat: _e, inchange: _i, ...m } = rep; void _e; void _i;
         const cle = JSON.stringify(m);
