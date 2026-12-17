@@ -189,6 +189,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
   ],
   'bts-mesures': [
     "ddl₂ = N - k",
+    // linéarité d'une méthode (S5 « Estimer visuellement ou par un test donné, le domaine de linéarité d’une méthode »), sim 442 ; test fourni dans chaque énoncé
+    "F_exp = frac(s_lin²|s_rep²)",
+    "ddl₁ = p - 2",
+    "ddl₂ = N - p",
+    "N = p × n",
     "U = k · frac(u|m) · m",
     "z = frac(x_lab − x_ref|σ_apt)",
     // carte de contrôle (S5 : « Utiliser une carte de contrôle pour réaliser le suivi périodique d'un appareillage… »), sim 430

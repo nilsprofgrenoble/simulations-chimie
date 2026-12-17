@@ -301,6 +301,7 @@ export const EXOS_DE_SIM = {
   431: [/(^|\.)dur-(ana|val|sapp|calcul)(-|\.|$)/, /tit-cplx-/],   // Dureté d’une eau : titrage complexométrique par l’EDTA (BTS)
   432: [/(^|\.)tcp-(ana|val|sapp|calcul)(-|\.|$)/, /cap-bts-/],
   433: [/(^|\.)jvt-(ana|val|sapp|calcul)(-|\.|$)/],
+  442: [/(^|\.)lin-(ana|val|sapp|calcul)(-|\.|$)/],
   434: [/(^|\.)rect-(ana|val|sapp|calcul)(-|\.|$)/],
   440: [/(^|\.)ell-(ana|val|sapp|calcul)(-|\.|$)/],
   441: [/(^|\.)eqt-(ana|val|sapp|calcul)(-|\.|$)/],

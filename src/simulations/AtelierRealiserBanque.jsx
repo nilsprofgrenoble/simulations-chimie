@@ -76,6 +76,7 @@ import * as HY from "./hydModele";
 import * as TS from "./tsolModele";
 import * as FM from "./filtreModele";
 import { fTable as cmpFTable } from "./compMethodesModele.js";
+import { fTable as linFTable, sci as linSci } from "./lineariteModele.js";
 import * as PM from "./pressionModele";
 import * as SF from "./statiqueFluidesModele";
 import * as AB from "./acidesBasesModele";
@@ -3508,6 +3509,33 @@ function genJvtCalcul() {
     aide: 'Comparez t à t_c. Ne pas rejeter ne démontre pas la justesse.', expl: <>t = {FM.nbf(d.t, 2)} {d.rejet ? '>' : '<'} t<sub>c</sub> = {FM.nbf(d.tc, 3)} : <b>{d.rejet ? D.sig : D.non}</b>. Ne pas rejeter ne démontre pas que la méthode est juste.</> };
   filtrer([q1, q2, q3]);
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['Justesse : t = frac(e|u), avec e = |x̄ − x_ref| et u = frac(s|√n), comparé à t_c (ν = n − 1, risque α) ; rejet si t > t_c.', 'Ne pas rejeter ne démontre pas la justesse, surtout avec peu de mesures.'] };
+}
+// Sim 442 (BTS) : test de linéarité : relation de F_exp, degrés de liberté, F_exp tapé en un seul calcul, décision
+function genLinCalcul() {
+  for (let essai = 0; essai < 50; essai++) {
+    const p = tire([5, 6, 7, 8]), n = tire([2, 3]), N = p * n, d1 = p - 2, d2 = N - p, ft = linFTable(d1, d2);
+    const sRep = tire([2.2, 2.8, 3.5, 4.4]) * 1e-5, fCible = tire([0.6, 1.2, 1.8, 4.5, 7, 12]);
+    const sceRep = Number((sRep * d2).toPrecision(2)), sceLin = Number((fCible * sRep * d1).toPrecision(2));
+    const F = (sceLin / d1) / (sceRep / d2);
+    if (Math.abs(F / ft - 1) < 0.15) continue;
+    const intro = `Validation de la linéarité d’une gamme de dosage : ${p} niveaux de concentration, ${n} fioles préparées indépendamment par niveau (N = ${N} fioles). Le tableur donne la somme des carrés des écarts des moyennes à la droite SCE_lin = ${linSci(sceLin)} (ddl₁ = p − 2) et celle des fioles autour de la moyenne de leur niveau SCE_rep = ${linSci(sceRep)} (ddl₂ = N − p). Une variance est une SCE divisée par ses degrés de liberté ; la table de Fisher au risque 5 % donne F_table = ${FM.nbf(ft, 2)} pour ces degrés de liberté. Test donné : rejet de la linéarité si F_exp dépasse F_table.`;
+    const b0 = 'F_exp = frac(SCE_lin × (N − p)|SCE_rep × (p − 2))';
+    const o0 = melange([b0, 'F_exp = frac(SCE_lin × (p − 2)|SCE_rep × (N − p))', 'F_exp = frac(SCE_lin|SCE_rep)', 'F_exp = frac(SCE_rep × (p − 2)|SCE_lin × (N − p))']);
+    const q0 = { id: 'l0', type: 'qcm', q: <>Parmi ces écritures, laquelle donne <b>F<sub>exp</sub></b> ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'F_exp est le rapport de deux variances ; chaque variance est une SCE divisée par ses propres degrés de liberté.', expl: <>F<sub>exp</sub> = <Frac haut={<>s<sub>lin</sub>²</>} bas={<>s<sub>rep</sub>²</>} />, avec s<sub>lin</sub>² = <Frac haut={<>SCE<sub>lin</sub></>} bas={<>p − 2</>} /> et s<sub>rep</sub>² = <Frac haut={<>SCE<sub>rep</sub></>} bas={<>N − p</>} /> ; en regroupant : <Frac haut={<>SCE<sub>lin</sub> × (N − p)</>} bas={<>SCE<sub>rep</sub> × (p − 2)</>} />.</> };
+    const q1 = { id: 'l1', type: 'num', q: <>Que vaut <b>ddl₂ = N − p</b> ?</>, unite: '', vrai: d2, tolRel: 0.001, csMin: 1,
+      aide: <>N = {p} × {n} fioles ; retirez le nombre de niveaux p = {p}.</>, pieges: [[N - 1, 'C’est N − 1 : on retire le nombre de niveaux p.'], [N - 2, 'C’est N − 2 : on retire le nombre de niveaux p.'], [N, 'C’est N : retirez p.']],
+      expl: <>ddl₂ = {N} − {p} = <b>{d2}</b> (et ddl₁ = {p} − 2 = {d1}).</> };
+    const q2 = { id: 'l2', type: 'num', q: <>Que vaut <b>F<sub>exp</sub></b> ? Tapez le calcul en une seule fois.</>, unite: '', vrai: F, tolRel: 0.03, csMin: 2,
+      aide: <>F<sub>exp</sub> = <Frac haut={<>SCE<sub>lin</sub> × {d2}</>} bas={<>SCE<sub>rep</sub> × {d1}</>} /> : tapez tout le calcul d’un coup, sans arrondir en cours de route.</>,
+      pieges: [[sceLin / sceRep, 'Vous avez oublié de diviser chaque SCE par ses degrés de liberté.'], [1 / F, 'Le rapport est inversé : l’écart à la droite est au numérateur.'], [(sceLin / d2) / (sceRep / d1), 'Les degrés de liberté sont échangés : SCE_lin va avec p − 2, SCE_rep avec N − p.']],
+      expl: <>F<sub>exp</sub> = <Frac haut={<>{linSci(sceLin)} × {d2}</>} bas={<>{linSci(sceRep)} × {d1}</>} /> = <b>{FM.nbf(F, F < 10 ? 2 : 1)}</b> (sans unité).</> };
+    const D = { rej: 'linéarité rejetée sur ce domaine', non: 'pas de rejet de la linéarité' }, o3 = melange([D.rej, D.non, 'linéarité démontrée sur ce domaine']);
+    const q3 = { id: 'l3', type: 'qcm', q: <>Quelle est la <b>décision</b> ?</>, options: o3, bonne: o3.indexOf(F > ft ? D.rej : D.non),
+      aide: 'Comparez F_exp à F_table. Ne pas rejeter ne démontre pas la linéarité.', expl: <>F<sub>exp</sub> = {FM.nbf(F, 2)} {F > ft ? '>' : '<'} F<sub>table</sub> = {FM.nbf(ft, 2)} : <b>{F > ft ? D.rej : D.non}</b>. Ne pas rejeter ne démontre pas que la méthode est linéaire.</> };
+    filtrer([q1, q2]);
+    return { intro, questions: [q0, q1, q2, q3], retenir: ['F_exp = frac(s_lin²|s_rep²), avec s_lin² = frac(SCE_lin|p − 2) et s_rep² = frac(SCE_rep|N − p).', 'Rejet de la linéarité si F_exp > F_table ; pas de rejet ne démontre pas la linéarité.'] };
+  }
+  return genLinCalcul();
 }
 // Sim 431 (BTS) : dureté d'une eau par l'EDTA : relation à l'équivalence, concentration Ca²⁺ + Mg²⁺, TH, magnésium par différence (mol/L puis mg/L)
 function genDurCalcul() {
@@ -10445,6 +10473,7 @@ const FAMILLES_BRUTES = [
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
   { id: 'ell-calcul', groupe: 'Formules', titre: 'Extraction liquide-liquide : quantité restant dans l’eau, rendement, extractions successives (BTS)', gen: genEllCalcul, domaine: 'Extraction liquide-liquide : partage et bilan de matière' },
   { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
+  { id: 'lin-calcul', groupe: 'Formules', titre: 'Test de linéarité : relation de F_exp, degrés de liberté, calcul en une fois et décision (BTS)', gen: genLinCalcul, domaine: 'Linéarité d’une méthode' },
   { id: 'jvt-calcul', groupe: 'Formules', titre: 'Justesse d’une méthode : écart réduit t, valeur critique de Student, décision (BTS)', gen: genJvtCalcul, domaine: 'Justesse et valeurs aberrantes' },
   { id: 'tcp-calcul', groupe: 'Formules', titre: 'Tolérance et capabilité : intervalle de tolérance, incertitude élargie, indice de capabilité, décision (BTS)', gen: genTcpCalcul, domaine: 'Tolérance, capabilité et décision de conformité' },
   { id: 'dur-calcul', groupe: 'Formules', titre: 'Dureté d’une eau par l’EDTA : relation à l’équivalence, TH et magnésium par différence (BTS)', gen: genDurCalcul, domaine: 'Titrage par complexation : dureté d’une eau' },
