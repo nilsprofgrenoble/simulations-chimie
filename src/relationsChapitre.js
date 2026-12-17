@@ -571,8 +571,14 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "Q′ = 2 · Q",
     "f₀ = frac(1|T₀)",
   ],
+  // 17 déc. 2026 : capacité « Citer et exploiter les lois de Snell-Descartes » (programme de SPCL de terminale STL, Ondes).
+  'tstl-ondes-refraction': [
+    "n₁ · sin i₁ = n₂ · sin i₂",
+  ],
   'tstl-ondes-stationnaires': [
     "f_n = frac(v|λ_n)",
+    // 17 déc. 2026 : étape qui précède f_n sur une corde fixée aux deux bouts (L contient n fuseaux d'une demi-longueur d'onde), capacités « Établir la relation entre la longueur d’onde et la distance entre deux nœuds ou deux ventres » et « établir et exploiter la relation entre la longueur de la corde et la fréquence de ses modes propres ».
+    "L = n · λ / 2",
   ],
   'tstl-ondes-stockage': [
     "tan θ = (d / 2) / D",
