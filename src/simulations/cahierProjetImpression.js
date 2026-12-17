@@ -37,6 +37,7 @@ export const STYLE_IMPRESSION_CAHIER = `
   .cp-doc .cp-garde { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 `;
 
+const OUTILS_DOC = { tableur: 'Tableur', texte: 'Texte', grapheur: 'Grapheur' };
 const champ = (libelle, texte) => (texte && String(texte).trim() ? `<div class="cp-etiq">${echapper(libelle)}</div><div class="cp-texte">${echapper(texte)}</div>` : '');
 
 // cahier : réponse du serveur (projet_cahier) ; images : [{ n, legende, image }] ; nom(pseudo) : nom à afficher (prénom du carnet pour le professeur)
@@ -69,5 +70,55 @@ export function cahierHtml({ cahier, images = [], nom = x => x, imprimeLe = '' }
     </div>
     ${seancesHtml || '<p class="cp-vide">Aucune séance écrite pour l’instant.</p>'}
     ${demandesHtml}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  UNE SÉANCE, À IMPRIMER OU ENREGISTRER EN PDF : même présentation que les documents de l'éditeur de texte
+//  (bandeau bleu avec logo, filet orange, titres de rubrique soulignés d'orange ; styles STYLE_COMPTE_RENDU de impression.js).
+//  logo : le SVG du logo (LOGO_SVG), passé par l'appelant pour que ce fichier reste sans dépendance (testé sous Node).
+//  documents : documents du projet ([{ titre, outil, n }]) ; seuls ceux ajoutés à cette séance sont cités.
+//  Les noms ne sont jamais connus du site : une ligne « Noms » est laissée à compléter à la main (sauf pour le professeur, qui a son carnet).
+// ═══════════════════════════════════════════════════════════════════════════
+export const STYLE_SEANCE = `
+  .cp-doc .cp-bloc { margin: 0 0 10px; break-inside: avoid; }
+  .cp-doc .cp-bloc h2 { font-size: 12.5pt; margin: 12px 0 4px; }
+  .cp-doc .cp-sujet { border: 1px solid #cbd5e1; border-left: 4px solid #0b4f94; border-radius: 6px; padding: 6px 10px; margin: 0 0 10px; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cp-doc .cp-sujet div + div { margin-top: 2px; }
+  .cp-doc .cp-noms { font-size: 10pt; color: #1e293b; margin: -6px 0 10px; }
+  .cp-doc ul.cp-docs { margin: 2px 0 0; padding-left: 18px; }
+  .cp-doc .cp-retour { break-inside: avoid; }
+`;
+export function seanceHtml({ cahier, n, images = [], documents = [], nom = x => x, nomsConnus = false, logo = '', imprimeLe = '' }) {
+  const s = (cahier.seances || []).find(x => x.n === n) || { n };
+  const imgs = images.filter(i => i.n === n && IMAGE_SURE.test(i.image || ''));
+  const docs = documents.filter(d => d.n === n);
+  const demandes = (cahier.demandes || []).filter(d => d.seance === n && d.statut !== 'brouillon');
+  const bloc = (titre, contenu) => (contenu ? `<div class="cp-bloc"><h2>${echapper(titre)}</h2>${contenu}</div>` : '');
+  const texte = t => (t && String(t).trim() ? `<div class="cp-texte">${echapper(t)}</div>` : '');
+  const infos = [['Classe', cahier.classe], ['Groupe', cahier.numero], ['Date', s.date ? dateFr(s.date) : '']].filter(x => x[1] !== '' && x[1] != null)
+    .map(([k, v]) => `<span><i>${k}</i> ${echapper(v)}</span>`).join('') + (imprimeLe ? `<span><i>Imprimé le</i> ${echapper(imprimeLe)}</span>` : '');
+  const entete = `<div class="cr-tete">${logo}<div class="cr-tete-txt"><h1>Cahier de projet · séance ${echapper(n)}</h1><div class="cr-infos">${infos}</div></div></div>`;
+  const noms = nomsConnus
+    ? `<div class="cp-noms"><b>Élèves :</b> ${(cahier.membres || []).map(m => echapper(nom(m))).join(', ')}</div>`
+    : `<div class="cp-noms"><b>Noms et prénoms :</b> ______________________________________________________________</div>`;
+  const sujet = `<div class="cp-sujet"><div><b>Thématique :</b> ${cahier.thematique ? echapper(cahier.thematique) : '<span class="cp-vide">pas encore écrite</span>'}</div>
+    <div><b>Problématique :</b> ${cahier.problematique ? echapper(cahier.problematique) : '<span class="cp-vide">pas encore écrite</span>'}</div></div>`;
+  const photos = imgs.length ? `<div class="cp-images">${imgs.map(i => `<figure><img src="${i.image}" alt="${echapper(i.legende || 'Photo de la séance')}">${i.legende ? `<figcaption>${echapper(i.legende)}</figcaption>` : ''}</figure>`).join('')}</div>` : '';
+  const listeDocs = docs.length ? `<ul class="cp-docs">${docs.map(d => `<li>${echapper(OUTILS_DOC[d.outil] || 'Document')} : « ${echapper(d.titre)} »</li>`).join('')}</ul><div class="cp-meta">Ces documents s’ouvrent et s’impriment depuis le cahier en ligne.</div>` : '';
+  const tableDemandes = demandes.length ? `<table><thead><tr><th>Manipulation</th><th>Date prévue</th><th>État</th></tr></thead><tbody>${demandes.map(d =>
+    `<tr><td>${echapper(d.titre)}</td><td>${echapper(dateFr(d.dateManip))}</td><td>${echapper(STATUTS[d.statut] || d.statut)}</td></tr>`).join('')}</tbody></table>` : '';
+  const ia = s.ia ? `<div class="cp-ia">Une IA a été utilisée${s.ia_verifie ? ' ; ses réponses ont été vérifiées dans une source fiable.' : ' ; <b>ses réponses n’ont pas été vérifiées</b>.'}</div>` : '';
+  const vide = !(s.objectifs || s.travail || s.sources || s.pense || imgs.length || docs.length || demandes.length);
+  return `${entete}<div class="cp-doc" data-cp-doc data-cp-seance="${echapper(n)}">
+    ${noms}${sujet}
+    ${vide ? '<p class="cp-vide">Cette séance n’est pas encore écrite.</p>' : ''}
+    ${bloc('Objectifs de la séance', texte(s.objectifs))}
+    ${bloc('Ce que nous avons fait', texte(s.travail) + photos)}
+    ${bloc('Documents du projet ajoutés pendant cette séance', listeDocs)}
+    ${bloc('Demandes de matériel', tableDemandes)}
+    ${bloc('Sources et outils utilisés', texte(s.sources) + ia)}
+    ${bloc('Pense-bête pour la prochaine séance', texte(s.pense))}
+    ${s.retour ? `<div class="cp-retour"><b>Retour du professeur${s.retour_le ? ` (${echapper(dateFr(jourDe(s.retour_le)))})` : ''} :</b> ${echapper(s.retour)}</div>` : ''}
   </div>`;
 }
