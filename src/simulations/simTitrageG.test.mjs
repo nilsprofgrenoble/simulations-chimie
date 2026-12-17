@@ -1,0 +1,93 @@
+// Tests du solveur général du simulateur de titrages : node src/simulations/simTitrageG.test.mjs
+import * as G from './simTitrageG.js';
+import * as M from './simTitrageModele.js';
+import { REACTIFS, chargeReactif, ESPECES_SOL, SOLIDES, SOURCES_CHIMIE, COMPOSANTS } from './simChimie.js';
+import { SOURCES } from './simTitrageCatalogue.js';
+
+let n = 0, ko = 0;
+const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC', m); } };
+const pr = (x, y, t, m) => ok(Math.abs(x - y) <= t, `${m} : ${x} au lieu de ${y}`);
+const tousOk = (pts, m) => ok(pts.every(q => q.ok), `${m} : ${pts.filter(q => !q.ok).length} points non convergés`);
+const saut = (pts, val) => { let k = -1, dk = -1; for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs(val(pts[i + 1]) - val(pts[i - 1])); if (Number.isFinite(d) && d > dk) { k = i; dk = d; } } return k < 0 ? NaN : pts[k].V; };
+
+// ── catalogue ──
+for (const r of REACTIFS) ok(Math.abs(chargeReactif(r)) < 1e-12, `réactif non neutre : ${r.id}`);
+ok(new Set(REACTIFS.map(r => r.id)).size === REACTIFS.length, 'identifiants des réactifs uniques');
+ok(new Set(ESPECES_SOL.map(r => r.id)).size === ESPECES_SOL.length, 'identifiants des espèces uniques');
+for (const e of ESPECES_SOL) ok(e.src === 'DEF' || SOURCES_CHIMIE[e.src] || SOURCES[e.src], `source de ${e.id}`);
+for (const s of SOLIDES) ok(Object.keys(s.st).every(c => COMPOSANTS.has(c)) && Number.isFinite(s.logKs), `précipité ${s.id}`);
+ok(REACTIFS.length > 200, `réactifs : ${REACTIFS.length}`);
+
+// ── acide-base : accord avec le solveur déjà publié (pH à 1e-6 près) ──
+const ab = [['acetique-0', 'naoh'], ['phosphorique-0', 'naoh'], ['citrique-0', 'naoh'], ['ammonium-1', 'hcl'], ['carbonique-2', 'hcl'], ['glycine-0', 'naoh'],
+  ['edta-4', 'naoh'], ['h2so4', 'naoh'], ['oxalique-0', 'koh'], ['ethylenediamine-2', 'hno3'], ['phtalique-1', 'naoh'], ['trichloroacetique-0', 'naoh']];
+for (const [a, b] of ab) {
+  const p = { becher: [{ id: a, c: 0.05 }], V0: 10, Veau: 40, burette: { id: b, c: 0.1 } };
+  const pts = G.courbe(p, 25, 100); let m = 0;
+  pts.forEach(q => { m = Math.max(m, Math.abs(q.pH - M.pHTitrage(p, q.V))); });
+  ok(m < 1e-6, `${a} par ${b} : écart ${m}`); tousOk(pts, `${a} par ${b}`);
+}
+const mel = { becher: [{ id: 'hcl', c: 0.05 }, { id: 'acetique-0', c: 0.05 }, { id: 'ammonium-0', c: 0.02 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } };
+let mm = 0; G.courbe(mel, 25, 100).forEach(q => { mm = Math.max(mm, Math.abs(q.pH - M.pHTitrage(mel, q.V))); }); ok(mm < 1e-6, `mélange : écart ${mm}`);
+// conductivité : accord avec le modèle acide-base
+const hclS = { becher: [{ id: 'hcl', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } };
+const s1 = G.courbe(hclS, 4, 40), s0 = M.courbe(hclS, 4, 40, { sigma: true });
+ok(s1.every((q, i) => Math.abs(q.sigma - s0[i].sigma) < 1e-9), 'conductivité : accord avec le modèle acide-base');
+
+// ── oxydoréduction ──
+const fe = { becher: [{ id: 'feso4', c: 0.1 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 0, burette: { id: 'cerium4', c: 0.1 } };
+const cf = G.courbe(fe, 20, 200); tousOk(cf, 'Fe²⁺ par Ce⁴⁺');
+ok(cf[0].Ept === null, 'potentiel non défini avant tout ajout d’oxydant');
+pr(cf[50].Ept, 0.771, 0.002, 'Fe²⁺/Ce⁴⁺ : E = E°(Fe) à la demi-équivalence');
+pr(cf[100].Ept, (0.771 + 1.72) / 2, 0.003, 'Fe²⁺/Ce⁴⁺ : E = moyenne des E° à l’équivalence');
+pr(cf[200].Ept, 1.72, 0.002, 'Fe²⁺/Ce⁴⁺ : E = E°(Ce) au double de l’équivalence');
+pr(saut(cf, q => q.Ept ?? NaN), 10, 0.15, 'Fe²⁺/Ce⁴⁺ : saut à 10 mL');
+const mn = { becher: [{ id: 'selmohr', c: 0.1 }, { id: 'h2so4', c: 0.5 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 } };
+const cm = G.courbe(mn, 20, 200); tousOk(cm, 'Fe²⁺ par MnO₄⁻');
+pr(saut(cm, q => q.Ept ?? NaN), 10, 0.15, 'sel de Mohr par KMnO₄ : saut à 10 mL (5 Fe²⁺ pour 1 MnO₄⁻)');
+pr(cm[50].Ept, 0.771, 0.003, 'sel de Mohr par KMnO₄ : E°(Fe) à la demi-équivalence');
+const cr = { becher: [{ id: 'feso4', c: 0.06 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 0, burette: { id: 'k2cr2o7', c: 0.01 } };
+pr(saut(G.courbe(cr, 20, 200), q => q.Ept ?? NaN), 10, 0.15, 'Fe²⁺ par Cr₂O₇²⁻ : saut à 10 mL (6 Fe²⁺ pour 1 Cr₂O₇²⁻)');
+const io = { becher: [{ id: 'diiode', c: 0.01 }, { id: 'ki', c: 0.1 }], V0: 10, Veau: 0, burette: { id: 'thiosulfate-2', c: 0.02 } };
+const ci = G.courbe(io, 20, 200); tousOk(ci, 'I₃⁻ par S₂O₃²⁻');
+pr(saut(ci, q => q.Ept ?? NaN), 10, 0.15, 'I₃⁻ par S₂O₃²⁻ : saut à 10 mL (2 S₂O₃²⁻ pour 1 I₃⁻)');
+
+// ── précipitation ──
+const ag = { becher: [{ id: 'nacl', c: 0.01 }, { id: 'chromate-2', c: 0.001 }], V0: 20, Veau: 0, burette: { id: 'agno3', c: 0.02 } };
+const ca = G.courbe(ag, 20, 400); tousOk(ca, 'Cl⁻ par Ag⁺');
+pr(-ca[200].libres.Ag, 9.74 / 2, 0.02, 'Cl⁻ par Ag⁺ : pAg = pKs/2 à l’équivalence');
+pr(ca[200].Eag, 0.7996 - 0.05916 * 9.74 / 2, 0.002, 'électrode d’argent à l’équivalence');
+const premierChromate = ca.find(q => q.solides.Ag2CrO4).V;
+ok(premierChromate > 10 && premierChromate < 10.3, `Mohr : chromate d’argent juste après l’équivalence (${premierChromate} mL)`);
+ok(ca[100].solides.AgCl > 0 && !ca[100].solides.Ag2CrO4, 'Mohr : AgCl seul avant l’équivalence');
+const ci2 = G.courbe({ becher: [{ id: 'nacl', c: 0.01 }, { id: 'ki', c: 0.01 }], V0: 20, Veau: 0, burette: { id: 'agno3', c: 0.02 } }, 30, 300);
+tousOk(ci2, 'I⁻ puis Cl⁻ par Ag⁺');
+ok(ci2[50].solides.AgI && !ci2[50].solides.AgCl && ci2[150].solides.AgCl, 'précipitations successives : AgI d’abord, puis AgCl');
+const vo = G.courbe({ becher: [{ id: 'agno3', c: 0.01 }, { id: 'alunfer', c: 0.005 }, { id: 'hno3', c: 0.5 }], V0: 20, Veau: 0, burette: { id: 'thiocyanate-1', c: 0.02 } }, 20, 200);
+tousOk(vo, 'Volhard');
+const rouge = vo.find(q => (q.conc.FeSCN || 0) > 6e-6);   // seuil de couleur usuel de FeSCN²⁺ (ordre de grandeur)
+ok(rouge && rouge.V > 9.9 && rouge.V < 10.4, `Volhard : FeSCN²⁺ visible juste après l’équivalence (${rouge && rouge.V} mL)`);
+const sigAg = G.courbe({ becher: [{ id: 'nacl', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'agno3', c: 0.1 } }, 4, 40);
+ok(sigAg[0].sigma > sigAg[20].sigma && sigAg[40].sigma > sigAg[20].sigma * 1.2, 'conductimétrie Cl⁻ par Ag⁺ : pente faible puis forte');
+
+// ── complexation ──
+const ed = { becher: [{ id: 'cacl2', c: 0.01 }, { id: 'ammonium-0', c: 0.1 }, { id: 'ammonium-1', c: 0.5 }], V0: 20, Veau: 0, burette: { id: 'edta-4', c: 0.01 } };
+const ce = G.courbe(ed, 30, 300); tousOk(ce, 'Ca²⁺ par EDTA');
+pr(saut(ce, q => -q.libres.Ca), 20, 0.2, 'Ca²⁺ par EDTA : saut de pCa à 20 mL');
+ok(-ce[200].libres.Ca > 5.5 && -ce[200].libres.Ca < 7, `pCa à l’équivalence : ${-ce[200].libres.Ca}`);
+const mg = { becher: [{ id: 'mgcl2', c: 0.01 }, { id: 'ammonium-0', c: 0.1 }, { id: 'ammonium-1', c: 0.5 }], V0: 20, Veau: 0, burette: { id: 'edta-4', c: 0.01 } };
+ok(G.courbe(mg, 30, 60)[10].solides.MgOH2 > 0, 'Mg²⁺ à pH 10 : Mg(OH)₂ prévu si on l’autorise');
+ok(!G.courbe(mg, 30, 60, { exclus: ['MgOH2'] })[10].solides.MgOH2, 'précipité désactivé par l’utilisateur');
+const cu = G.pointUnique({ becher: [{ id: 'cuso4', c: 0.01 }, { id: 'ammonium-1', c: 0.5 }, { id: 'ammonium-0', c: 0.5 }], V0: 20, Veau: 0, burette: { id: 'naoh', c: 0.1 } }, 0);
+const rep = G.repartitionPoint(cu);
+pr(rep.Cu.reduce((t, x) => t + x.pct, 0), 100, 1e-6, 'conservation du cuivre (somme des %)');
+ok(rep.Cu.find(x => x.f === 'Cu(NH₃)₄²⁺').pct > 90, 'Cu²⁺ dans un tampon ammoniacal : surtout Cu(NH₃)₄²⁺, pas de Cu(OH)₂');
+// conservation dans un cas avec précipité
+for (const q of [ca[100], ca[300], ce[100]]) for (const [c, parts] of Object.entries(G.repartitionPoint(q))) pr(parts.reduce((t, x) => t + x.pct, 0), 100, 1e-6, `conservation de ${c} à ${q.V} mL`);
+
+// ── rapidité ──
+const t0 = Date.now(); G.courbe(ag, 25, 500); G.courbe(mn, 20, 500);
+ok(Date.now() - t0 < 2000, `rapidité : ${Date.now() - t0} ms pour 1 000 points`);
+
+console.log(`${n - ko} / ${n} vérifications réussies`);
+if (ko) process.exit(1);

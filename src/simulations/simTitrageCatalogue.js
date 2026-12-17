@@ -95,6 +95,9 @@ export const SYSTEMES = [
   S('tyrosine', 'Acides α-aminés', 'tyrosine', [2.17, 9.19, 10.47], 1, '{H}Tyr', 3, { note: 'pKa₁ mesuré à force ionique 0,1 mol/L.' }),
   S('histidine', 'Acides α-aminés', 'histidine', [1.7, 6.02, 9.08], 2, '{H}His', 3, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
   S('lysine', 'Acides α-aminés', 'lysine', [2.04, 9.08, 10.69], 2, '{H}Lys', 3, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
+  S('chromate', 'Acides minéraux', 'ion chromate (acide chromique)', [-0.2, 6.51], 0, '{H}CrO₄', 2, { noms: ['acide chromique', 'ion hydrogénochromate', 'ion chromate'], cation: 'K', note: 'pKa₁ mesuré à 20 °C. La dimérisation en ion dichromate n’est pas prise en compte (milieu peu concentré).' }),
+  S('thiocyanate', 'Acides minéraux', 'ion thiocyanate', [0.9], 0, '{H}SCN', 1, { noms: ['acide thiocyanique', 'ion thiocyanate'], cation: 'K' }),
+  S('thiosulfate', 'Acides minéraux', 'ion thiosulfate', [0.6, 1.6], 0, '{H}S₂O₃', 2, { noms: ['acide thiosulfurique', 'ion hydrogénothiosulfate', 'ion thiosulfate'] }),
   // ── complexant ──
   S('edta', 'Autres', 'EDTA (acide éthylènediaminetétraacétique)', [0.0, 1.5, 2.0, 2.66, 6.16, 10.24], 2, '{H}Y', 6, { note: 'Valeurs mesurées à force ionique 0,1 mol/L. Y⁴⁻ désigne l’ion éthylènediaminetétraacétate.' }),
 ];
