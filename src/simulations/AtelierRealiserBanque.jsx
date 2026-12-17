@@ -1,5 +1,6 @@
 import { tirageJustesse, nomRisque, tCrit } from './justesseModele.js';
 import { tirageBilan, bilan as bilanRect, reflux as refluxRect } from './rectifModele.js';
+import { tirageDP as tiragePolymDP, du as duPolym } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
 import { SPECS as SPECS_ISOLER, creerFormule, aIsoler } from './isolerChapitres.js';
@@ -3340,6 +3341,28 @@ function genRectCalcul() {
     expl: <>V = L + D = {g(rf.L, 1)} + {g(bl.D, 1)} = <b>{g(rf.V, 1)}{NB}kmol/h</b>.</> };
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['Bilans : F = D + W et F·z_F = D·x_D + W·x_W ; on en tire D = F·frac(z_F − x_W|x_D − x_W), puis W = F − D.', 'Reflux : R = frac(L|D), donc L = R·D ; condenseur total : V = L + D.'] };
+}
+// Sim 439 (BTS) : polymères, masse molaire du motif et degré de polymérisation (formule littérale d'abord, un seul calcul à la fin)
+function genPolymDP() {
+  const d = tiragePolymDP(Math.random), b = d.mono.brut, g = (v, k = 0) => FM.nbf(v, k), sep = v => Math.round(v).toLocaleString('fr-FR').replace(/\u202f|\s/g, NB);
+  const brutTxt = Object.entries(b).map(([e, n]) => `${e}${n > 1 ? String(n).replace(/\d/g, c => '₀₁₂₃₄₅₆₇₈₉'[c]) : ''}`).join('');
+  const donnees = Object.keys(b).map(e => `M(${e}) = ${{ C: '12,0', H: '1,0', O: '16,0', Cl: '35,5', F: '19,0' }[e]}${NB}g/mol`).join(' ; ');
+  const intro = `Un ${d.poly.nom} est obtenu par polyaddition ${duPolym(d.mono.nom)}, ${d.mono.formule} ; son motif a la formule brute ${brutTxt}. ${d.cible === 'DP' ? `Sa masse molaire moyenne est M = ${sep(d.M)}${NB}g/mol.` : `Son degré de polymérisation est DP = ${sep(d.DP)}.`} Données : ${donnees}.`;
+  const b0 = d.cible === 'DP' ? 'DP = frac(M|M₀)' : 'M = DP × M₀', o0 = melange(d.cible === 'DP' ? [b0, 'DP = M × M₀', 'DP = frac(M₀|M)', 'DP = M − M₀'] : [b0, 'M = frac(DP|M₀)', 'M = frac(M₀|DP)', 'M = DP + M₀']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Quelle relation donne {d.cible === 'DP' ? <>le <b>degré de polymérisation</b> DP</> : <>la <b>masse molaire moyenne</b> M</>} ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'DP est le nombre moyen de motifs par chaîne ; M₀ est la masse molaire d’un motif.', expl: <>Une chaîne contient en moyenne DP motifs de masse molaire M<sub>0</sub> : M = DP × M<sub>0</sub>, donc DP = <Frac haut="M" bas={<>M<sub>0</sub></>} />.</> };
+  const sansH = d.M0 - (b.H || 0);
+  const q1 = { id: 'p1', type: 'num', q: <>Que vaut la masse molaire du motif <b>M<sub>0</sub></b>, en g/mol ?</>, unite: 'g/mol', vrai: d.M0, tolRel: 0.01, csMin: 3,
+    aide: <>Additionnez les masses molaires de tous les atomes du motif {brutTxt}.</>, pieges: [[sansH, 'Vous avez oublié les atomes d’hydrogène.'], [d.M0 / 2, 'C’est la moitié du motif : comptez tous ses atomes.']],
+    expl: <>M<sub>0</sub> = {Object.entries(b).map(([e, n]) => `${n} × ${{ C: '12,0', H: '1,0', O: '16,0', Cl: '35,5', F: '19,0' }[e]}`).join(' + ')} = <b>{g(d.M0, d.M0 % 1 ? 1 : 0)}{NB}g/mol</b>.</> };
+  const q2 = d.cible === 'DP'
+    ? { id: 'p2', type: 'num', q: <>Que vaut le <b>degré de polymérisation</b> DP (sans unité) ?</>, unite: '', vrai: d.DP, tolRel: 0.02, csMin: 2,
+      aide: <>DP = <Frac haut="M" bas={<>M<sub>0</sub></>} />, avec M<sub>0</sub> = {g(d.M0, d.M0 % 1 ? 1 : 0)}{NB}g/mol.</>, pieges: [[d.M / sansH, 'M₀ est faux : il manque les hydrogènes.'], [d.M0 / d.M, 'Le rapport est inversé : M au numérateur.'], [d.M * d.M0, 'Il faut diviser M par M₀.']],
+      expl: <>DP = <Frac haut={sep(d.M)} bas={g(d.M0, d.M0 % 1 ? 1 : 0)} /> = <b>{sep(d.DP)}</b>.</> }
+    : { id: 'p2', type: 'num', q: <>Que vaut la <b>masse molaire moyenne</b> M du polymère, en g/mol ?</>, unite: 'g/mol', vrai: d.M, tolRel: 0.02, csMin: 2,
+      aide: <>M = DP × M<sub>0</sub>, avec M<sub>0</sub> = {g(d.M0, d.M0 % 1 ? 1 : 0)}{NB}g/mol.</>, pieges: [[d.DP / d.M0, 'Il faut multiplier DP par M₀.'], [d.DP * sansH, 'M₀ est faux : il manque les hydrogènes.']],
+      expl: <>M = {sep(d.DP)} × {g(d.M0, d.M0 % 1 ? 1 : 0)} = <b>{sep(d.M)}{NB}g/mol</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Degré de polymérisation : DP = frac(M|M₀), nombre moyen de motifs par chaîne (sans unité) ; M et M₀ en g/mol.', 'M₀ : somme des masses molaires des atomes du motif (même formule brute que le monomère pour une polyaddition).'] };
 }
 // Sim 435 (TSTL) : château d'eau du labo, débit d'une pompe d'après la montée du niveau (robinet fermé) et durée jusqu'au seuil haut
 function genChlDebit() {
@@ -10344,6 +10367,7 @@ const FAMILLES_BRUTES = [
   { id: 'cmp-calcul', groupe: 'Formules', titre: 'Comparer deux méthodes : N, degrés de liberté, Ftable et écart à la référence (BTS)', gen: genCmpCalcul, domaine: 'Comparer deux méthodes : analyse de variance' },
   { id: 'chl-calcul-debit', groupe: 'Formules', titre: 'Château d’eau : section d’une cuve, débit d’une pompe d’après la montée du niveau, durée jusqu’au seuil haut (terminale STL)', gen: genChlDebit, domaine: 'Château d’eau : modèle et mesure' },
   { id: 'chl-calcul-cycle', groupe: 'Formules', titre: 'Château d’eau régulé en tout ou rien : débits du robinet et de la pompe d’après les pentes, période des cycles (terminale STL)', gen: genChlCycle, domaine: 'Château d’eau : modèle et mesure' },
+  { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
   { id: 'jvt-calcul', groupe: 'Formules', titre: 'Justesse d’une méthode : écart réduit t, valeur critique de Student, décision (BTS)', gen: genJvtCalcul, domaine: 'Justesse et valeurs aberrantes' },
   { id: 'tcp-calcul', groupe: 'Formules', titre: 'Tolérance et capabilité : intervalle de tolérance, incertitude élargie, indice de capabilité, décision (BTS)', gen: genTcpCalcul, domaine: 'Tolérance, capabilité et décision de conformité' },

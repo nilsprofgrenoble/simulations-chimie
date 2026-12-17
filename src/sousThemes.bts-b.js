@@ -43,6 +43,10 @@ export default {
   ],
   // ───────────────────────── S6 · Synthèse : les polymères ─────────────────────────
   'bts-polymeres': [
+    { id: 'poly-voie', nom: 'Choisir la polymérisation et les monomères : polyaddition ou polycondensation', capacite: 'Choisir le type de réaction de polymérisation et la nature du ou des monomère(s) mis en jeu afin d’obtenir les propriétés physico-chimiques souhaitées dans le cahier des charges',
+      refs: ['37:prevoir:polym-ana-voie', '37:prevoir:polym-ana-triol', '37:prevoir:polym-ana-deroulement', '77:plausible:polym-val-eau', '77:plausible:polym-val-pet-ok', '34:polym-sapp-choix'] },
+    { id: 'poly-dp', nom: 'Motif et degré de polymérisation', capacite: 'Choisir le type de réaction de polymérisation et la nature du ou des monomère(s) mis en jeu (motif, degré de polymérisation, notions du cours)',
+      refs: ['77:plausible:polym-val-dp', '36:polym-dp'] },
     { id: 'poly-structure', nom: 'Chaînes libres ou réseau : thermoplastique, élastomère, thermodurcissable', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné',
       refs: ['37:prevoir:spoly-ana-recyclage', '37:prevoir:spoly-ana-hydrogene', '77:plausible:spoly-val-refondre', '77:plausible:spoly-val-joint', '34:spoly-sapp-essais'] },
     { id: 'poly-solvant', nom: 'Dissoudre ou gonfler : chaînes libres et réseaux dans un solvant', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné (notion : gonflement – solubilité)',
