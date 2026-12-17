@@ -160,7 +160,7 @@ with sync_playwright() as pw:
     verif(not err, 'aucune erreur JS ' + str(err[:2])); ctx.close()
     ctx, pg, err = nouvelle()
     pg.goto(BASE + 'experiences.html'); pg.wait_for_timeout(800)
-    verif(pg.locator('article.exp').count() == 3, 'accueil : trois expériences')
+    verif(pg.locator('article.exp').count() == 4, 'accueil : quatre expériences')
     verif('château' in pg.inner_text('#liste').lower(), 'accueil : carte du château d’eau')
     pg.screenshot(path=f'{OUT}/ch5_accueil.png', full_page=True)
     verif(not err, 'aucune erreur JS ' + str(err[:2])); ctx.close()
