@@ -149,13 +149,14 @@ const tok = (aff, quoi, val, u) => ({ aff: aff.replace(/ /g, NB), quoi, use: { v
 export const JVT_SAPP = [
   {
     id: 'jvt-sapp-student', domaine: DOM, titre: 'Justesse d’une méthode : choisir les données', noms: ['Statistique t du test de Student', 'Valeur critique de la table'],
-    gen: () => ({ ref: tire([20.0, 50.0, 80.0]), d: tire([0.4, 0.6, 0.8, 1.0]), s: tire([0.3, 0.4, 0.5, 0.6]), n: tire([4, 5, 6, 9]), x1: tire([1.7, 2.2, 3.1]) }),
+    gen: () => ({ ref: tire([20.0, 50.0, 80.0]), d: tire([0.4, 0.6, 0.8, 1.0]), s: tire([0.3, 0.4, 0.5, 0.6]), n: tire([4, 5, 6, 9]) }),
     build: epure((p, q) => {
       const m = p.ref + p.d, t = p.d / (p.s / Math.sqrt(p.n)), tc = tCrit(0.05, p.n - 1);
+      const xMax = m + Math.round(1.2 * p.s * 10) / 10;   // plus grande valeur possible pour cette moyenne et cet écart-type (≤ (n − 1)/√n × s au-dessus de la moyenne)
       const tokens = {
         ref: tok(`${nbf(p.ref, 1)} mg/L`, 'Valeur certifiée du matériau de référence', p.ref, 'mg/L'), m: tok(`${nbf(m, 1)} mg/L`, 'Moyenne des mesures', m, 'mg/L'),
         s: tok(`${nbf(p.s, 1)} mg/L`, 'Écart-type de la série', p.s, 'mg/L'), n: tok(`${p.n} mesures`, 'Nombre de mesures', p.n, ''),
-        a: tok('5 %', 'Risque choisi', 5, '%'), x1: tok(`${nbf(p.ref + p.x1, 1)} mg/L`, 'Une mesure isolée de la série', p.ref + p.x1, 'mg/L'),
+        a: tok('5 %', 'Risque choisi', 5, '%'), x1: tok(`${nbf(xMax, 1)} mg/L`, 'Une mesure isolée de la série', xMax, 'mg/L'),
       };
       const raisons = { x1: 'Une mesure isolée n’entre pas dans le calcul : on utilise la moyenne et l’écart-type de la série.' };
       const texte = ['Un matériau de référence est certifié à ', T('ref'), '. Le laboratoire le dose ', T('n'), ' : moyenne ', T('m'), ', écart-type ', T('s'), '. La plus grande valeur est ', T('x1'), '. On teste la justesse au risque de ', T('a'), ' avec t = frac(e|u), comparé à la valeur critique de la table de Student (ν = n − 1).'];
