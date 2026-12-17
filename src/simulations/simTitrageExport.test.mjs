@@ -69,5 +69,22 @@ ok(Math.abs(tC.lignes[4][2] - tS.lignes[4][2] * 104 / 100) < 1e-12, 'facteur (V0
 const fcit = feuille({ becher: [{ id: 'citrique-0', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } }, 10, { grandeur: 'sigma' });
 ok(!Object.values(fcit.c).some(v => String(v).startsWith('σ')), 'sans λ connue : pas de colonne σ (rien d’inventé)');
 
+// potentiométrie et pX
+const pf = { becher: [{ id: 'selmohr', c: 0.1 }, { id: 'h2so4', c: 0.5 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 } };
+const fE = feuille(pf, 20, { pas: 0.1, grandeur: 'E', electrode: 'pt', ref: 'ecs' }, '17/12/2026');
+ok(fE.c.A1.includes('potentiométrique') && fE.c.A4.includes('Nernst') && fE.c.A5.includes('Harvey'), 'potentiométrie : en-tête');
+const colE = Object.entries(fE.c).find(([a, v]) => a.endsWith('8') && String(v).startsWith('E simulé'));
+ok(colE && colE[1].includes('ECS'), 'colonne E par rapport à l’ECS');
+ok(!fE.c[colE[0].replace('8', '9')] && fE.c[colE[0].replace('8', '10')], 'E non défini à 0 mL (cellule vide), défini ensuite');
+ok(Object.values(fE.c).includes('E mesuré / ECS (V)') && fE.gx[0].ty === 'E / ECS (V)', 'colonne et axe des mesures de E');
+const e50 = Number(fE.c[colE[0].replace('8', String(9 + 50))].replace(',', '.'));
+ok(Math.abs(e50 - (0.771 - 0.2444)) < 0.005, `E à la demi-équivalence / ECS : ${e50}`);
+const pa = { becher: [{ id: 'nacl', c: 0.01 }], V0: 20, Veau: 0, burette: { id: 'agno3', c: 0.02 } };
+const fx = feuille(pa, 20, { pas: 0.5, grandeur: 'pX', px: 'Ag' }, '17/12/2026');
+ok(Object.values(fx.c).includes('pAg simulé') && Object.values(fx.c).includes('pAg mesuré') && fx.gx[0].ty === 'pAg', 'pAg : colonne, mesures, axe');
+ok(Object.values(fx.c).some(v => v === '% AgCl(s)'), 'répartition : précipité AgCl');
+const fx2 = feuille(pa, 20, { pas: 0.5, grandeur: 'pX', px: 'Ag', exclus: ['AgCl'] });
+ok(!Object.values(fx2.c).some(v => v === '% AgCl(s)') && fx2.c.A4.includes('exclus'), 'précipité exclu : écrit dans l’en-tête');
+
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

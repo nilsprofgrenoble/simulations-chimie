@@ -1,0 +1,82 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  SIMULATEUR DE TITRAGES (outil 436) — TITRAGE AVEC LE SOLVEUR GÉNÉRAL
+//  Toute réaction : acide-base, oxydoréduction, complexation, précipitation. Grandeurs suivies :
+//  pH ; potentiel d'une électrode de platine (couples rédox) ou d'argent (ion Ag⁺) par rapport à une référence ;
+//  pX = −log[X] d'un ion libre ; conductivité (si toutes les λ sont sourcées) ; répartition de chaque composant.
+//  p = { becher: [{ id, c }], V0, Veau, burette: { id, c } } (c en mol/L, volumes en mL) ; ids = réactifs de simChimie.js.
+// ════════════════════════════════════════════════════════════════════════════
+import { preparer, resoudreRobuste, K_NERNST } from './simEquilibres.js';
+import { COMPOSANTS, ESPECES_SOL, SOLIDES, reactif, LAMBDA_ESPECES } from './simChimie.js';
+
+const LISTE_COMPOSANTS = [...COMPOSANTS.keys()];
+export const E0_AG = 0.7996;   // Ag⁺/Ag (Harvey, annexe 16.13)
+
+export function totaux(p, V) {
+  const Vt = p.V0 + (p.Veau || 0) + V, T = {};
+  const ajout = (id, c) => { const r = reactif(id); if (!r || !(c > 0)) return; for (const [k, a] of Object.entries(r.T)) T[k] = (T[k] || 0) + a * c; };
+  for (const x of p.becher) ajout(x.id, x.c * p.V0 / Vt);
+  if (V > 0 && p.burette) ajout(p.burette.id, p.burette.c * V / Vt);
+  return T;
+}
+// Le système chimique d'un point : solides autorisés seulement (exclus : identifiants désactivés par l'utilisateur)
+export function systemePoint(p, V, exclus = []) {
+  return preparer({ composants: LISTE_COMPOSANTS, especes: ESPECES_SOL, solides: SOLIDES.filter(s => !exclus.includes(s.id)) }, totaux(p, V));
+}
+// Composants, solides et couples rédox qui peuvent intervenir dans le titrage (bécher + burette)
+export function inventaire(p) {
+  const S = systemePoint(p, 1);   // à 1 mL : bécher et burette présents
+  return { comps: S.comps, solides: S.so.map(s => s.id), redox: S.comps.includes('e'), argent: S.comps.includes('Ag') };
+}
+
+// Un point résolu → grandeurs
+function grandeurs(S, r, V) {
+  const lib = {}; S.comps.forEach((c, j) => { lib[c] = r.x[j]; });
+  const conc = {}; S.sp.forEach((s, i) => { conc[s.id] = r.c[i]; });
+  const sol = {}; S.so.forEach((s, k) => { if (r.n[k] > 0) sol[s.id] = r.n[k]; });
+  // conductivité : null si une espèce chargée non négligeable n'a pas de λ sourcée
+  let sigma = 0; const manquants = new Set();
+  S.sp.forEach((s, i) => {
+    if (!s.z) return;
+    const l = LAMBDA_ESPECES[s.id], total = Math.max(...Object.keys(s.st).filter(k => k !== 'H' && k !== 'e').map(k => Math.abs(S.T[S.comps.indexOf(k)]) || 0), 0);
+    if (l) sigma += r.c[i] * Math.abs(s.z) * l.lam;
+    else if (r.c[i] > 1e-3 * (total || r.c[i]) && r.c[i] > 1e-9) manquants.add(s.f);
+  });
+  // Potentiel : défini dès que le solveur garde e⁻ (il le retire quand toute la matière rédox est sous une seule forme)
+  const pe = S.comps.includes('e') ? -lib.e : null;
+  return { V, ok: r.ok, pH: -lib.H, pe, Ept: r.ok && pe != null ? K_NERNST * pe : null, Eag: lib.Ag != null ? E0_AG + K_NERNST * lib.Ag : null,
+    libres: lib, conc, solides: sol, T: Object.fromEntries(S.comps.map((c, j) => [c, S.T[j]])), sigma: manquants.size ? null : sigma, manquants: [...manquants] };
+}
+
+// Courbe : n intervalles de 0 à Vmax ; continuation (la solution d'un volume sert de départ au suivant)
+export function courbe(p, Vmax, n = 400, { exclus = [] } = {}) {
+  const pts = []; let prec = null;
+  for (let k = 0; k <= n; k++) {
+    const V = Vmax * k / n, S = systemePoint(p, V, exclus);
+    const depart = prec ? { x: S.comps.map(c => (c in prec.lib ? prec.lib[c] : Math.log10(Math.max(Math.abs(S.T[S.comps.indexOf(c)]), 1e-20)))), actifsSolides: prec.solides.map(id => S.so.findIndex(s => s.id === id)).filter(i => i >= 0) } : null;
+    const r = resoudreRobuste(S, depart);
+    const q = grandeurs(S, r, V);
+    pts.push(q);
+    if (r.ok) prec = { lib: q.libres, solides: Object.keys(q.solides) };
+  }
+  for (let k = 0; k <= n; k++) {   // dérivée dpH/dV
+    const a = pts[Math.max(0, k - 1)], b = pts[Math.min(n, k + 1)];
+    pts[k].d = (b.pH - a.pH) / (b.V - a.V);
+  }
+  const m = new Set(); pts.forEach(q => q.manquants.forEach(x => m.add(x)));
+  pts.manquants = [...m]; if (m.size) pts.forEach(q => { q.sigma = null; });
+  return pts;
+}
+export const pointUnique = (p, V, exclus = []) => { const S = systemePoint(p, V, exclus); return grandeurs(S, resoudreRobuste(S, null), V); };
+
+// Répartition : pour chaque composant (hors H⁺ et e⁻), % de sa quantité totale dans chaque espèce et chaque précipité
+export function repartitionPoint(q) {
+  const out = {};
+  for (const [c, T] of Object.entries(q.T)) {
+    if (c === 'H' || c === 'e' || !(T > 0)) continue;
+    const parts = [];
+    for (const s of ESPECES_SOL) { const a = s.st[c]; if (a > 0 && q.conc[s.id] != null) parts.push({ id: s.id, f: s.f, pct: 100 * a * q.conc[s.id] / T }); }
+    for (const s of SOLIDES) { const a = s.st[c]; if (a > 0 && q.solides[s.id]) parts.push({ id: s.id, f: s.f, pct: 100 * a * q.solides[s.id] / T, solide: true }); }
+    out[c] = parts;
+  }
+  return out;
+}
