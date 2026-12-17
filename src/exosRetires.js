@@ -69,6 +69,8 @@ export const RETIRES = new Set([
   // (règle du cap : en cas de doute, on retire). Réversible : retirer la clé d'ici. Pas de calcul → script `scripts/controle-sapp-sans-calcul.mjs`.
   '34:bilan-photoresistance', '34:pac-bilan', '34:synthese-rendement', '34:meca-biot', '34:cinet-profil', '34:tr-profil', '34:rheo-peintures',
   '34:sec-sapp-durcisseur', '34:lab-sapp-tolerance', '34:lmt-sapp-bande', '34:fluo-sapp-lueur', '34:frigo-chambre', '34:chro-sapp-indicateur', '34:flm-sapp-excites', '34:icp-sapp-source', '34:frx-sapp-element',
+  // Tri des choix de prof du 17 déc. 2026 (règle : en cas de doute, on retire) : VAL1028 (1STL, « Une eau qui bout à 92 °C ») repose sur l'effet de la pression sur θéb, absent du programme de 1STL (seulement « évaluer la température de changement d'état »)
+  '77:plausible:idt1-val-teb',
 ]);
 
 // S'APP sans calcul (17 déc. 2026). Deux cas où l'exercice reste mais l'étape de calcul disparaît (réversible : vider ces tables) :

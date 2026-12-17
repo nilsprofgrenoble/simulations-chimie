@@ -79,7 +79,7 @@ function PaillasseLibre() {
           <li><strong>Impuretés</strong> : réactif en excès, soude et eau ; la CCM ne détecte que les espèces organiques qui migrent (réactifs), pas l’eau ni la soude ; la température de fusion et la masse, elles, y sont sensibles.</li>
           <li><strong>Séchage</strong> : l’eau part de façon exponentielle ; le solide est « sec » quand il ne perd plus que moins de 0,02 g.</li>
           <li><strong>Recristallisation</strong> : si l’éthanol chaud suffit à tout dissoudre, 95 % des impuretés solubles sont éliminées (30 % sinon) ; le produit est supposé re-séché comme réglé.</li>
-          <li><strong>Température de fusion</strong> : abaissement et étalement linéaires avec le taux d’impuretés ; incertitude de lecture u = 2 °C (type B, valeur de travail).</li>
+          <li><strong>Température de fusion</strong> : abaissement et étalement linéaires avec le taux d’impuretés ; incertitude de lecture u = 2 °C (valeur de travail).</li>
         </ul>)}</Section></div>
       <ARetenir><ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}><li>Rendement &gt; 100 % ⇒ produit humide ou impur</li><li>La CCM ne voit pas l’eau ni la soude ; la Tf et la masse y sont sensibles</li><li>Trop peu d’éthanol : impuretés piégées ; trop : on perd du produit</li></ul></ARetenir>
     </div>);

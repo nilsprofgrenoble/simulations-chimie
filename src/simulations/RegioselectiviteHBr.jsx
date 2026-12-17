@@ -229,7 +229,7 @@ function etapesGuide(alc, setAlc, u, setU, choisirVoie) {
       tache: { type: 'qcm', q: 'Quel carbocation est le plus stable ?', options: ['Primaire', 'Secondaire', 'Ils ont la même énergie'], bonne: 1, indice: 'Regarde les énergies du carbocation sur le profil (active « Montrer les énergies »).', expl: <>Secondaire (60 kJ/mol) est plus bas que primaire (75 kJ/mol). Ordre de stabilité : tertiaire &gt; secondaire &gt; primaire.</> } },
     { titre: 'Lire les deux barrières',
       retenirTitre: 'À RETENIR : STABILITÉ DES CARBOCATIONS', retenir: <FicheStabilite/>,
-      texte: <>L'étape qui détermine la vitesse est la formation du carbocation. Le sommet ET₁ ressemble au carbocation (postulat de Hammond) : un carbocation plus stable est atteint par un état de transition plus bas.</>,
+      texte: <>L'étape qui détermine la vitesse est la formation du carbocation. Le sommet ET₁ ressemble au carbocation qui se forme : un carbocation plus stable est atteint par un état de transition plus bas.</>,
       tache: { type: 'num', q: 'Quelle est la différence de hauteur entre les deux états de transition ET₁ ?', unite: 'kJ/mol', vrai: 15, tol: 0.02, cs: 2, indice: 'ET₁ voie 2 moins ET₁ voie 1 (valeurs lisibles sur le profil).', calcul: () => ['ET₁(primaire) − ET₁(secondaire) = 115 − 100 = 15 kJ/mol'] } },
     { titre: 'Le produit majoritaire',
       retenirTitre: 'À RETENIR : LIRE LES BARRIÈRES', retenir: <FicheBarrieres/>,
