@@ -313,7 +313,7 @@ export function SimulationVolatiliteCOV() {
         </div>
         <label style={{ display: 'block', minWidth: 0 }}>
           <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Instant : {Math.round(tS)} min</span>
-          <input type="range" min={0} max={DUREE} step={0.02} value={Math.min(L.t, DUREE)} aria-label="Instant du séchage" onChange={ev => { L.setJoue(false); L.setT(Number(ev.target.value)); }} style={{ width: '100%', minHeight: 32 }}/>
+          <input type="range" min={0} max={DUREE} step={0.02} value={Math.min(L.t, DUREE)} aria-label="Instant du séchage" onChange={ev => { L.setJoue(false); L.setT(Number(ev.target.value)); }} style={{ width: '100%', minHeight: etroit ? 48 : 32, touchAction: 'pan-y' }}/>
         </label>
       </div>
       <div style={{ display: 'flex', justifyContent: 'center' }}><Seg label="Graphique" valeur={vueG} onChange={setVueG} options={[['masses', 'masses des solvants'], ['epaisseur', 'épaisseur du film']]}/></div>
