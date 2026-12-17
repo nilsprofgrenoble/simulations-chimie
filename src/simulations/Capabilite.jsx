@@ -30,6 +30,9 @@ const BLEU = '#0369a1';
 const LTI = 475, LTS = 525, CIBLE = 500, DOM = [460, 540];
 const REP = [504, 503, 505, 504, 501, 506, 508, 501, 500, 498];          // un comprimé, 10 dosages : s = 3,0 mg
 const LOT = [497, 508, 508, 508, 507, 494, 501, 506, 498, 506, 502, 494, 491, 491, 507, 497, 509, 515, 502, 499];   // 20 comprimés : s = 6,7 mg
+// Relations fournies par le laboratoire (MathML : <Formule> n'accepte que des éléments <mi>, <mo>, <mfrac>…).
+const F_CM = <Formule><msub><mi>C</mi><mi mathvariant="normal">m</mi></msub><mo>=</mo><mfrac><mi mathvariant="normal">IT</mi><mrow><mn>4</mn><mo>×</mo><mi>U</mi></mrow></mfrac></Formule>;
+const F_U = <Formule><mi>U</mi><mo>=</mo><mn>2</mn><mo>×</mo><mi>u</mi></Formule>;
 const OPT_DEC = [['conforme', 'Conforme'], ['non', 'Non conforme'], ['doute', 'Zone de doute : on ne peut pas conclure']];
 
 export function SimulationCapabilite() {
@@ -69,13 +72,13 @@ export function SimulationCapabilite() {
         expl: 's_fab = √(6,7² − 3,0²) = 6,0 mg.', indice: 's_fab = √(s_lot² − u²) : élevez au carré, soustrayez, puis prenez la racine.' } },
     { id: 'besoin', titre: 'Le besoin de mesure',
       retenirTitre: 'Deux variabilités', retenir: <><SvgRetenirDeux/><ul style={ULS}><li>Même produit mesuré plusieurs fois : variabilité de la mesure, u.</li><li>Produits différents : fabrication et mesure ; s<sub>lot</sub><sup>2</sup> = s<sub>fab</sub><sup>2</sup> + u<sup>2</sup>.</li></ul></>,
-      texte: <>Le cahier des charges du client précise la <strong>capabilité</strong> attendue de la mesure. Le laboratoire utilise la relation suivante (une convention parmi d’autres), où U est l’incertitude élargie (k = 2) : <Formule>C<sub>m</sub> = <Frac haut="IT" bas="4 × U"/></Formule> La mesure est jugée <strong>capable</strong> si C<sub>m</sub> ≥ 1. Rappel : IT = 50{NB}mg.</>,
+      texte: <>Le cahier des charges du client précise la <strong>capabilité</strong> attendue de la mesure. La relation suivante est <strong>fournie par le laboratoire</strong> (c’est une convention, il en existe d’autres) : {F_CM} C<sub>m</sub> est l’<strong>indice de capabilité</strong> de la mesure (sans unité), IT l’intervalle de tolérance (en mg) et U l’<strong>incertitude élargie</strong> de la mesure (en mg). La mesure est jugée <strong>capable</strong> si C<sub>m</sub> ≥ 1. Rappel : IT = 50{NB}mg.</>,
       tache: { type: 'num', q: 'Quelle incertitude élargie maximale U_max le cahier des charges accepte-t-il, en mg ?', unite: 'mg', vrai: M.Umax(50), tol: 0.01, affiche: v => nb(v, 1), cs: 3, carnet: 'U_max',
         calcul: () => ['C_m ≥ 1 revient à IT ≥ 4 × U, donc U ≤ frac(IT|4).', 'U_max = frac(50|4) = 12,5 mg : c’est l’incertitude cible.'],
         pieges: [[200, 'Il faut diviser IT par 4, pas le multiplier.', 0.01], [25, 'Vous avez divisé par 2 : la relation fait intervenir 4 × U.', 0.01], [6.25, 'Vous avez divisé par 8 : c’est la limite pour u, pas pour U.', 0.01]],
         expl: 'U_max = frac(50|4) = 12,5 mg.', indice: 'Pour C_m = 1 exactement : IT = 4 × U. Isolez U.' } },
     { id: 'cap', titre: 'Notre mesure est-elle capable ?',
-      texte: <>Notre méthode a une incertitude-type u = 3,0{NB}mg, donc une incertitude élargie U = 2 × u = 6,0{NB}mg. Rappel : IT = 50{NB}mg ; incertitude cible U<sub>max</sub> = 12,5{NB}mg.</>,
+      texte: <>Relations <strong>fournies par le laboratoire</strong> : {F_U} U est l’incertitude élargie et u l’incertitude-type de la mesure (le facteur 2 est le facteur d’élargissement k = 2) ; {F_CM} C<sub>m</sub> est l’indice de capabilité (sans unité) et IT l’intervalle de tolérance. Notre méthode a une incertitude-type u = 3,0{NB}mg, donc une incertitude élargie U = 2 × 3,0 = 6,0{NB}mg. Rappel : IT = 50{NB}mg ; incertitude cible U<sub>max</sub> = 12,5{NB}mg.</>,
       tache: { type: 'num', q: 'Que vaut l’indice de capabilité C_m de notre mesure ?', unite: '', vrai: M.Cm(50, 6), tol: 0.04, affiche: v => nb(v, 2), cs: 2, carnet: 'C_m',
         calcul: () => ['C_m = frac(IT|4 × U) = frac(50|4 × 6,0) = 2,1 (sans unité : mg divisé par mg).', 'C_m ≥ 1 : la mesure est capable ; son incertitude (6,0 mg) est sous l’incertitude cible (12,5 mg).'],
         pieges: [[50 / (4 * 3), 'Vous avez utilisé u = 3,0 mg : la relation utilise U = 2 × u = 6,0 mg.'], [50 / 6, 'Vous avez oublié le facteur 4.']],
@@ -94,7 +97,7 @@ export function SimulationCapabilite() {
         expl: 'L’intervalle va de 516 à 528 mg : il est à cheval sur LTS. La teneur vraie peut être au-dessus ou en dessous de 525 mg : on ne peut ni accepter ni refuser. On refait des mesures, ou on applique la règle prévue avec le client.',
         indice: 'Où se trouve x + U par rapport à LTS ? Et x − U ?' } },
     { id: 'dec3', titre: 'Une méthode moins capable',
-      texte: <>Un laboratoire voisin utilise une méthode plus rapide, mais moins précise : U = 20{NB}mg. Il trouve <strong>x = 506{NB}mg</strong>, presque sur la cible. Rappel : LTI = 475{NB}mg, LTS = 525{NB}mg, IT = 50{NB}mg.</>,
+      texte: <>Un laboratoire voisin utilise une méthode plus rapide, mais moins précise : U = 20{NB}mg. Il trouve <strong>x = 506{NB}mg</strong>, presque sur la cible. Rappel : LTI = 475{NB}mg, LTS = 525{NB}mg, IT = 50{NB}mg ; relation fournie par le laboratoire : C<sub>m</sub> = <Frac haut="IT" bas="4 × U"/>, capable si C<sub>m</sub> ≥ 1.</>,
       tache: { type: 'qcm', q: 'Que conclure ?', ordreFixe: true, bonne: 1,
         options: ['Conforme : 506 mg est très proche de la cible', 'Doute : 486 à 526 mg dépasse LTS ; C_m = 0,63', 'Non conforme : U = 20 mg est plus grand que 5 %', 'Conforme, car 506 mg est au milieu de la tolérance'],
         expl: 'x − U = 486 mg, x + U = 526 mg : l’intervalle dépasse LTS. Même près de la cible, on ne peut pas conclure. C_m = frac(50|4 × 20) = 0,63 < 1 : cette méthode n’est pas capable pour cette tolérance ; elle laisse trop de résultats en zone de doute.',
