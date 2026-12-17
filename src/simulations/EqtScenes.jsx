@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { KIT } from "../commun";
 import { reduitMouvement } from "./hookHorloge";
-import { equilibreMethanol, ESPECES, nbf, deltaG } from "./eqtModele";
+import { coordSvg } from "./exploAnim";
+import { equilibreMethanol, ESPECES, nbf, deltaG, LISTE_TC, LISTE_P } from "./eqtModele";
 import { FormuleSvg } from "../svgFrac";
 
 const INK = '#0f172a', GRIS = '#475569', BLEU = '#0369a1', ORANGE = '#ea580c', ORANGEF = '#c2410c', VERT = '#15803d', ROUGE = '#dc2626', VERRE = '#64748b';
@@ -37,7 +38,13 @@ function init(nM) {
   return mol.map((m, i) => ({ ...m, id: i, x: BOX.x0 + 20 + (BOX.x1 - BOX.x0 - 40) * rnd0(i), y: BOX.y0 + 20 + (BOX.y1 - BOX.y0 - 40) * rnd0(i + 99), vx: (rnd0(i + 7) - 0.5) * 90, vy: (rnd0(i + 13) - 0.5) * 90, a: 360 * rnd0(i + 3), flash: 0 }));
 }
 // T en K, P en bar ; montre : écrire T, P et la composition ; legende : afficher la légende
-export function ReacteurAnime({ T: Tk, P, montre = true, titre, etroit = false }) {
+// Réglages directs : on fait glisser le liquide du thermomètre, on tourne l'aiguille du manomètre (onReglage fourni)
+const TH = { x: 69, y0: 244, y1: 74, tmax: 450 };                                         // thermomètre : 0 °C en y0, 450 °C en y1
+const yTh = tc => TH.y0 - (TH.y0 - TH.y1) * tc / TH.tmax;
+const MA = { x: 528, y: 138, r: 46 };                                                     // manomètre
+const angP = P => Math.PI * (1.25 - 1.5 * Math.min(1, P / 200));
+const proche = (liste, v) => liste.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
+export function ReacteurAnime({ T: Tk, P, montre = true, titre, etroit = false, onReglage, invite = false }) {
   const e = equilibreMethanol(Tk, P), cible = Math.round(NC * e.xi);
   const [mol, setMol] = useState(() => init(cible));
   const etat = useRef({ mol: init(cible), der: 0, acc: 0, id: 1000 });
@@ -74,12 +81,20 @@ export function ReacteurAnime({ T: Tk, P, montre = true, titre, etroit = false }
     return () => cancelAnimationFrame(raf);
   }, [cible, Tk]);
   const nM = mol.filter(m => m.t === 'M').length, nCO = mol.filter(m => m.t === 'CO').length, nH = mol.filter(m => m.t === 'H2').length;
+  const reglerP = ev => {
+    const { X, Y } = coordSvg(ev.currentTarget.ownerSVGElement, ev);
+    let a = Math.atan2(MA.y - Y, X - MA.x); if (a < -Math.PI / 2) a += 2 * Math.PI;          // angle de 1,25π (0 bar) à −0,25π (200 bar)
+    onReglage({ Pb: proche(LISTE_P, Math.max(0, Math.min(200, (1.25 * Math.PI - a) / (1.5 * Math.PI) * 200))) });
+  };
   const f = etroit ? 1.25 : 1, chaud = Math.min(1, Math.max(0, (Tk - 300) / 400));
   const enveloppe = `rgb(${Math.round(226 + 29 * chaud)}, ${Math.round(232 - 110 * chaud)}, ${Math.round(240 - 170 * chaud)})`;
   return (
     <div>
       {titre && <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: '0 4px 6px' }}>{titre}</div>}
-      <svg viewBox="0 0 600 380" style={{ ...cadre, maxWidth: 560 }} role="img" aria-label={`Réacteur de synthèse du méthanol à ${Math.round(Tk - 273)} °C et ${P} bar : des molécules de monoxyde de carbone et de dihydrogène s’associent en méthanol, ou le méthanol se décompose, jusqu’à la composition d’équilibre${montre ? ` (rendement ${Math.round(100 * e.xi)} %)` : ''}.`}>
+      <style>{`.eqt-poignee { cursor: grab; touch-action: none; outline: none; } .eqt-poignee:focus-visible .eqt-anneau { stroke: #0f172a; stroke-width: 3; }
+        @keyframes eqtp { 0%, 100% { opacity: .9; } 50% { opacity: .15; } } .eqt-pulse { animation: eqtp 1.4s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .eqt-pulse { animation: none; } }`}</style>
+      <svg viewBox="0 0 600 380" style={{ ...cadre, maxWidth: 560, userSelect: 'none' }} role="img" aria-label={`Réacteur de synthèse du méthanol à ${Math.round(Tk - 273)} °C et ${P} bar : des molécules de monoxyde de carbone et de dihydrogène s’associent en méthanol, ou le méthanol se décompose, jusqu’à la composition d’équilibre${montre ? ` (rendement ${Math.round(100 * e.xi)} %)` : ''}.`}>
         <rect x={BOX.x0 - 16} y={BOX.y0 - 16} width={BOX.x1 - BOX.x0 + 32} height={BOX.y1 - BOX.y0 + 32} rx="26" fill={enveloppe} stroke={VERRE} strokeWidth="2.4"/>
         <rect x={BOX.x0} y={BOX.y0} width={BOX.x1 - BOX.x0} height={BOX.y1 - BOX.y0} rx="16" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.6"/>
         {Array.from({ length: 22 }, (_, i) => <circle key={i} cx={BOX.x0 + 14 + i * 13.2} cy={BOX.y1 - 8} r="5" fill="#cbd5e1" stroke="#94a3b8"/>)}
@@ -88,17 +103,39 @@ export function ReacteurAnime({ T: Tk, P, montre = true, titre, etroit = false }
           const C = m.t === 'CO' ? MolCO : m.t === 'H2' ? MolH2 : MolM;
           return <g key={m.id}>{m.flash > 0 && <circle cx={m.x} cy={m.y} r={18} fill="#fde68a" opacity={m.flash * 0.8}/>}<C x={m.x} y={m.y} a={m.a}/></g>;
         })}
-        {/* thermomètre et manomètre */}
-        <rect x="62" y="70" width="14" height="170" rx="7" fill="#fff" stroke={VERRE} strokeWidth="2"/>
-        <rect x="65" y={238 - 160 * Math.min(1, Tk / 800)} width="8" height={160 * Math.min(1, Tk / 800)} rx="4" fill={ROUGE}/>
-        <circle cx="69" cy="252" r="13" fill={ROUGE} stroke={VERRE} strokeWidth="2"/>
-        {montre && <T x={69} y={292} s={15 * f}>{Math.round(Tk - 273)} °C</T>}
-        <circle cx="530" cy="130" r="40" fill="#fff" stroke={VERRE} strokeWidth="2.4"/>
-        {Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.25 - 1.5 * i / 10); return <line key={i} x1={530 + 32 * Math.cos(a)} y1={130 - 32 * Math.sin(a)} x2={530 + 38 * Math.cos(a)} y2={130 - 38 * Math.sin(a)} stroke={GRIS} strokeWidth="1.5"/>; })}
-        {(() => { const a = Math.PI * (1.25 - 1.5 * Math.min(1, P / 200)); return <line x1="530" y1="130" x2={530 + 30 * Math.cos(a)} y2={130 - 30 * Math.sin(a)} stroke={ROUGE} strokeWidth="3" strokeLinecap="round"/>; })()}
-        <circle cx="530" cy="130" r="4" fill={INK}/>
-        <line x1={BOX.x1 + 16} x2="490" y1="130" y2="130" stroke={VERRE} strokeWidth="4"/>
-        {montre && <T x={530} y={196} s={15 * f}>{P} bar</T>}
+        {/* thermomètre gradué (réglable si onReglage) */}
+        {[0, 100, 200, 300, 400].map(c => <g key={c}><line x1={TH.x + 11} x2={TH.x + 17} y1={yTh(c)} y2={yTh(c)} stroke={GRIS} strokeWidth="1.5"/><T x={TH.x + 20} y={yTh(c) + 4.5} a="start" s={12 * f} w={600} c={GRIS}>{c}</T></g>)}
+        <rect x={TH.x - 9} y={TH.y1 - 10} width="18" height={TH.y0 - TH.y1 + 16} rx="9" fill="#fff" stroke={VERRE} strokeWidth="2"/>
+        <rect x={TH.x - 5} y={yTh(Tk - 273)} width="10" height={TH.y0 + 8 - yTh(Tk - 273)} rx="5" fill={ROUGE}/>
+        <circle cx={TH.x} cy={TH.y0 + 20} r="15" fill={ROUGE} stroke={VERRE} strokeWidth="2"/>
+        <T x={TH.x + 20} y={TH.y1 - 16} a="start" s={12 * f} w={600} c={GRIS}>°C</T>
+        {montre && <T x={TH.x} y={TH.y0 + 58} s={15 * f}>{Math.round(Tk - 273)} °C</T>}
+        {onReglage && <g role="slider" tabIndex={0} aria-label="Température du réacteur" aria-valuemin={25} aria-valuemax={450} aria-valuenow={Math.round(Tk - 273)} aria-valuetext={`${Math.round(Tk - 273)} degrés Celsius`}
+          className="eqt-poignee" onKeyDown={ev => { const i = LISTE_TC.indexOf(proche(LISTE_TC, Tk - 273)); const d = ev.key === 'ArrowUp' || ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' ? -1 : 0; if (d) { ev.preventDefault(); onReglage({ Tc: LISTE_TC[Math.max(0, Math.min(LISTE_TC.length - 1, i + d))] }); } }}
+          onPointerDown={ev => { ev.currentTarget.setPointerCapture(ev.pointerId); const { Y } = coordSvg(ev.currentTarget.ownerSVGElement, ev); onReglage({ Tc: proche(LISTE_TC, (TH.y0 - Y) / (TH.y0 - TH.y1) * TH.tmax) }); }}
+          onPointerMove={ev => { if (!ev.currentTarget.hasPointerCapture(ev.pointerId)) return; const { Y } = coordSvg(ev.currentTarget.ownerSVGElement, ev); onReglage({ Tc: proche(LISTE_TC, (TH.y0 - Y) / (TH.y0 - TH.y1) * TH.tmax) }); }}>
+          <rect x={TH.x - 34} y={TH.y1 - 20} width="68" height={TH.y0 - TH.y1 + 50} fill="transparent"/>
+          {invite && <circle className="eqt-pulse" cx={TH.x} cy={yTh(Tk - 273)} r="16" fill="none" stroke="#ea580c" strokeWidth="3"/>}
+          <circle className="eqt-anneau" cx={TH.x} cy={yTh(Tk - 273)} r="10" fill="#ea580c" stroke="#fff" strokeWidth="2.5"/>
+          <T x={TH.x} y={TH.y1 - 34} s={12 * f} c="#c2410c">↕ glisser</T>
+        </g>}
+        {/* manomètre (réglable si onReglage) */}
+        <line x1={BOX.x1 + 16} x2={MA.x - MA.r} y1={MA.y} y2={MA.y} stroke={VERRE} strokeWidth="4"/>
+        <circle cx={MA.x} cy={MA.y} r={MA.r} fill="#fff" stroke={VERRE} strokeWidth="2.4"/>
+        {Array.from({ length: 11 }, (_, i) => { const a = angP(20 * i); return <line key={i} x1={MA.x + (MA.r - 9) * Math.cos(a)} y1={MA.y - (MA.r - 9) * Math.sin(a)} x2={MA.x + (MA.r - 3) * Math.cos(a)} y2={MA.y - (MA.r - 3) * Math.sin(a)} stroke={GRIS} strokeWidth="1.5"/>; })}
+        {[[0, '0'], [100, '100'], [200, '200']].map(([v, l]) => { const a = angP(v); return <T key={v} x={MA.x + (MA.r + 14) * Math.cos(a)} y={MA.y - (MA.r + 14) * Math.sin(a) + 4} s={12 * f} w={600} c={GRIS}>{l}</T>; })}
+        {(() => { const a = angP(P); return <line x1={MA.x} y1={MA.y} x2={MA.x + (MA.r - 12) * Math.cos(a)} y2={MA.y - (MA.r - 12) * Math.sin(a)} stroke={ROUGE} strokeWidth="3" strokeLinecap="round"/>; })()}
+        <circle cx={MA.x} cy={MA.y} r="4" fill={INK}/>
+        <T x={MA.x} y={MA.y + 22} s={11.5 * f} w={600} c={GRIS}>bar</T>
+        {montre && <T x={MA.x} y={MA.y + MA.r + 36} s={15 * f}>{P} bar</T>}
+        {onReglage && <g role="slider" tabIndex={0} aria-label="Pression du réacteur" aria-valuemin={1} aria-valuemax={200} aria-valuenow={P} aria-valuetext={`${P} bar`}
+          className="eqt-poignee" onKeyDown={ev => { const i = LISTE_P.indexOf(proche(LISTE_P, P)); const d = ev.key === 'ArrowUp' || ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' ? -1 : 0; if (d) { ev.preventDefault(); onReglage({ Pb: LISTE_P[Math.max(0, Math.min(LISTE_P.length - 1, i + d))] }); } }}
+          onPointerDown={ev => { ev.currentTarget.setPointerCapture(ev.pointerId); reglerP(ev); }}
+          onPointerMove={ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) reglerP(ev); }}>
+          <circle cx={MA.x} cy={MA.y} r={MA.r + 14} fill="transparent"/>
+          {(() => { const a = angP(P), x = MA.x + (MA.r - 12) * Math.cos(a), y = MA.y - (MA.r - 12) * Math.sin(a); return <>{invite && <circle className="eqt-pulse" cx={x} cy={y} r="15" fill="none" stroke="#ea580c" strokeWidth="3"/>}<circle className="eqt-anneau" cx={x} cy={y} r="9" fill="#ea580c" stroke="#fff" strokeWidth="2.5"/></>; })()}
+          <T x={MA.x} y={MA.y - MA.r - 36} s={12 * f} c="#c2410c">↻ tourner</T>
+        </g>}
         {/* compteurs */}
         <g>
           <MolCO x={170} y={352}/><T x={186} y={358} a="start" s={14 * f} w={600}>CO : {nCO}</T>
