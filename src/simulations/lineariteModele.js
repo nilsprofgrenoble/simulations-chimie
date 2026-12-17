@@ -148,6 +148,8 @@ export function tirageDomaine(r = Math.random) {
     const Z = tiragesZ(r), g = gamme({ n: 3, sigma, s, Z });
     const L = domaineLineaire(g.x, g.y);
     if (L == null || L === NIVEAUX[NIVEAUX.length - 1] && r() < 0.7) continue;   // domaine complet : rare, pour garder du suspense
+    // on écarte les tirages où F_exp est à moins de 5 % de F_table (lecture ambiguë à 3 chiffres significatifs)
+    if (domaines(g.x, g.y).some(e => e.A && e.A.test && Math.abs(e.A.test.F / e.A.test.Ft - 1) < 0.05)) continue;
     return { s, sigma, Z, ...g, L };
   }
   const Z = tiragesZ(rng(GRAINE_COURBE)), g = gamme({ n: 3, sigma: SIG_FAIBLE, s: S_PARASITE, Z });

@@ -76,7 +76,7 @@ export function SvgGamme({ x, y, montre = {}, cMax = null, onDomaine = null, vus
   return (
     <svg ref={ref} viewBox={`0 0 ${W} ${H}`} width="100%" role="img"
       aria-label={`${titre}. ${nVus} mesure${nVus > 1 ? 's' : ''}${A ? `, droite des moindres carrés, R² = ${M.nbs(A.R2, 4)}` : ''}${cMax != null ? `, domaine étudié de 1 à ${cMax} mg/L` : ''}.`}
-      style={{ display: 'block', maxWidth: 480, margin: '0 auto', touchAction: onDomaine ? 'none' : 'auto' }}
+      style={{ display: 'block', maxWidth: 480, margin: '0 auto', touchAction: onDomaine ? 'pan-y' : 'auto' }}
       onPointerDown={onDomaine ? ev => { ev.currentTarget.setPointerCapture?.(ev.pointerId); choisir(ev); } : undefined}
       onPointerMove={onDomaine ? ev => { if (ev.buttons) choisir(ev); } : undefined}>
       <rect x="2" y="2" width={W - 4} height={H - 4} rx="14" fill="#f8fafc" stroke={GRILLE}/>

@@ -16,7 +16,7 @@ const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 const NB = ' ';
 const nbf = (v, d = 2) => Number(v).toFixed(d).replace('.', ',');
-const TEST = 'Test donné : F_exp = frac(s_lin²|s_rep²), où s_lin² est la variance de l’écart des moyennes de chaque niveau à la droite et s_rep² la variance de répétabilité (fioles d’un même niveau) ; on rejette la linéarité si F_exp dépasse F_table (risque 5 %, ddl₁ = p − 2, ddl₂ = N − p, p niveaux, N fioles en tout).';
+const TEST = 'Test donné : F_exp = frac(s_lin²|s_rep²), où s_lin² est la variance associée à l’écart des moyennes de chaque niveau à la droite et s_rep² la variance de répétabilité (fioles d’un même niveau) ; on rejette la linéarité si F_exp dépasse F_table (risque 5 %, ddl₁ = p − 2, ddl₂ = N − p, p niveaux, N fioles en tout).';
 
 // ───────────────────────────── ANA ─────────────────────────────
 export const LIN_ANA = [
@@ -25,7 +25,7 @@ export const LIN_ANA = [
     ...presenter({ contexte: `Deux techniciens préparent la même gamme de 7 niveaux, 3 fioles indépendantes par niveau, avec la même méthode. Les moyennes de chaque niveau s’écartent de la droite de la même façon, mais les fioles du second technicien sont trois fois plus dispersées. ${TEST}` }),
     q: 'Que devient F_exp pour le second technicien ?', options: [
       F('Il reste le même, car la méthode est la même', 'Le dénominateur s_rep² dépend de la dispersion des fioles : il change.'),
-      F('Il augmente, car il y a plus d’écart entre les fioles', 'Plus de dispersion augmente le dénominateur : F_exp diminue.'),
+      F('Il augmente, car il y a plus d’écart entre les fioles', 'Plus de dispersion augmente le dénominateur : en général F_exp diminue.'),
       V('Il diminue nettement, car s_rep² augmente', 'Une dispersion trois fois plus grande donne une variance de répétabilité environ neuf fois plus grande.'),
       F('Il devient nul', 'F_exp diminue, mais il ne s’annule pas : les moyennes s’écartent toujours de la droite.'),
     ],
@@ -122,7 +122,7 @@ export const LIN_VAL = [
   // [LIN] Démarche juste : domaine réduit, ddl recalculés.
   P({ id: 'lin-val-domaine-ok', domaine: DOM, niveau: 2, titre: 'Un domaine de linéarité réduit', plausible: true,
     ...presenter({ contexte: `Gamme de 1 à 8 mg/L, 3 fioles indépendantes par niveau. Sur 1 à 8 mg/L : F_exp = 12 et F_table = 2,74 (ddl 6 ; 16). Sur 1 à 6 mg/L : F_exp = 1,9. ${TEST}`,
-      suite: 'Un élève écrit : « Sur 1 à 6 mg/L, p = 6 et N = 18 : ddl 4 ; 12, F_table = 3,26 et F_exp = 1,9 < 3,26. La méthode est linéaire de 1 à 6 mg/L : je dilue les échantillons trop concentrés pour rester dans ce domaine. »' }),
+      suite: 'Un élève écrit : « Sur 1 à 6 mg/L, p = 6 et N = 18 : ddl 4 ; 12, F_table = 3,26 et F_exp = 1,9 < 3,26. La linéarité n’est pas rejetée de 1 à 6 mg/L : je retiens ce domaine et je dilue les échantillons trop concentrés pour y rester. »' }),
     reperes: [['p', '6'], ['N', '18']],
     estimation: { q: 'Quels degrés de liberté pour le domaine 1 à 6 mg/L ?', aide: 'ddl₁ = p − 2 et ddl₂ = N − p.', conclusion: `ddl₁ = 6 − 2 = 4 et ddl₂ = 18 − 6 = 12 : F_table = ${nbf(fTable(4, 12))}.`, options: [
       F('6 ; 18', 'Ce sont p et N : il faut retirer 2 à p et p à N.'),
