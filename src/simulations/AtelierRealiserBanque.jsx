@@ -2279,7 +2279,7 @@ const sciF = (x, cs = 2) => { const [a, e] = Number(x).toExponential(cs - 1).spl
 const nbF = (x, d) => Number(x).toFixed(d).replace('.', ',');
 const CAND_ALPHA = ACF.CANDIDATS.filter(c => ACF.mesure(c.id, c.C).alpha >= 0.08);      // α assez grand pour que « C − [A⁻] » diffère de C d'au moins 8 %
 const PAIRES_DIL = ACF.PAIRES.filter(x => x.meme && Math.abs(x.a.C / x.b.C - 10) < 1e-9);   // même acide, dilution par 10
-const filtrer = qs => qs.forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)); });
+const filtrer = qs => qs.forEach(q => { q.pieges = q.pieges.filter(([y]) => isFinite(y) && Math.abs(y - q.vrai) > Math.max(0.02, 1.5 * (q.tolRel ?? 0.006)) * Math.abs(q.vrai)).filter(([y], i, tab) => tab.findIndex(([z]) => Math.abs(z - y) <= 0.02 * Math.abs(y)) === i); });
 function genDissocAlpha() {
   const { id, C } = tire(CAND_ALPHA), m = ACF.mesure(id, C), pHs = nbF(m.pH, 2), Cs = nb(C, 2);
   const intro = `En TP, un technicien dissout un acide faible AH dans l’eau à 25${NB}°C pour obtenir une solution de concentration en soluté apporté C₀ = ${Cs}${NB}mol/L, puis mesure son pH avec un pH-mètre : pH = ${pHs}. Il veut savoir quelle part des molécules d’acide a réagi avec l’eau, en supposant [A⁻] = [H₃O⁺].`;
@@ -5185,26 +5185,18 @@ function genPvRendement() {
   const tire = t => t[Math.floor(Math.random() * t.length)];
   const S = tire([25, 37.5, 50, 75]), E = tire([600, 800, 1000]), Plum = E * S / 1e4, U = tire([1.6, 2.2, 2.8, 3.1, 3.4, 3.8]);
   const I = Math.max(20, Math.round(tire([0.08, 0.1, 0.12, 0.14, 0.16, 0.18]) * Plum * 1000 / U));
-  const Pel = pvCs2(U * I / 1000), eta = 100 * Pel / Plum, pert = Plum - Pel;
+  const Pel = U * I / 1000, eta = 100 * Pel / Plum, pert = Plum - Pel;
   const intro = `Un panneau photovoltaïque de surface S = ${nbF(S, S % 1 ? 1 : 0)}${NB}cm² est éclairé avec E = ${E}${NB}W/m². Un voltmètre indique U = ${nbF(U, 1)}${NB}V aux bornes du panneau et un ampèremètre indique I = ${I}${NB}mA.`;
-  const q1 = { id: 'r0', type: 'num', q: <>Calculez la <b>puissance lumineuse reçue</b> Plum = E × S (en W, 2 chiffres significatifs).</>, unite: 'W', vrai: Plum, tolRel: 0.05, csMin: 2,
-    aide: 'Convertissez la surface en m² (1 cm² = 0,0001 m²) puis multipliez par E.',
-    pieges: [[E * S, 'La surface est restée en cm² : convertissez-la en m² avant de multiplier.'], [E / (S / 1e4), 'Il faut multiplier E par S, pas les diviser.']],
-    expl: <>S = {nbF(S, S % 1 ? 1 : 0)}{NB}cm² = {nbF(S / 1e4, 5)}{NB}m² ; Plum = {E} × {nbF(S / 1e4, 5)} = <b>{pvFmt(Plum)}{NB}W</b>.</> };
-  const q2 = { id: 'r1', type: 'num', q: <>Calculez la <b>puissance électrique</b> Pél = U × I fournie par le panneau (en W, 2 chiffres significatifs).</>, unite: 'W', vrai: U * I / 1000, tolRel: 0.05, csMin: 2,
-    aide: 'Convertissez I en ampères (1 mA = 0,001 A) puis multipliez par U.',
-    pieges: [[U * I, 'I est en milliampères : le produit donne des milliwatts. Convertissez I en ampères pour obtenir des watts.']],
-    expl: <>Pél = U × I = {nbF(U, 1)} × {nbF(I / 1000, 3)} = <b>{pvFmt(U * I / 1000)}{NB}W</b>.</> };
-  const q3 = { id: 'r2', type: 'num', q: <>Avec Plum = {pvFmt(Plum)}{NB}W et Pél = {pvFmt(Pel)}{NB}W, calculez le <b>rendement</b> η = <Frac haut={<>Pél</>} bas={<>Plum</>} /> (en %, 2 chiffres significatifs).</>, unite: '%', vrai: eta, tolRel: 0.05, csMin: 2,
-    aide: 'η = puissance électrique divisée par puissance lumineuse, puis multipliez par 100 pour des %.',
-    pieges: [[eta / 100, 'Ce rapport est une fraction : multipliez par 100 pour un pourcentage.'], [100 * Plum / Pel, 'Le rapport est inversé : η = Pél divisé par Plum.']],
-    expl: <>η = <Frac haut={<>{pvFmt(Pel)}</>} bas={<>{pvFmt(Plum)}</>} /> = {nbF(eta / 100, 3)} soit <b>{pvFmt(eta)}{NB}%</b>.</> };
-  const q4 = { id: 'r3', type: 'num', q: <>Calculez la <b>puissance perdue</b> Plum − Pél (en W, 2 chiffres significatifs).</>, unite: 'W', vrai: pert, tolRel: 0.05, csMin: 2,
-    aide: 'Les pertes sont la différence entre la lumière reçue et l’électricité fournie.',
-    pieges: [[Pel, 'Cette valeur est la puissance électrique, pas la puissance perdue.'], [Plum + Pel, 'Les pertes sont une différence, pas une somme.']],
-    expl: <>pertes = {pvFmt(Plum)} − {pvFmt(Pel)} = <b>{pvFmt(pert)}{NB}W</b>.</> };
-  filtrer([q1, q2, q3, q4]);
-  return { intro, questions: [q1, q2, q3, q4],
+  const q3 = { id: 'r2', type: 'num', q: <>Calculez le <b>rendement</b> η = <Frac haut={<>U × I</>} bas={<>E × S</>} /> du panneau (en %, 2 chiffres significatifs). Tapez le calcul <b>d’un seul coup</b>, en convertissant S en m² et I en A dans la saisie.</>, unite: '%', vrai: eta, tolRel: 0.05, csMin: 2,
+    aide: 'Entre parenthèses : le numérateur U × I (I en A) ; entre parenthèses : le dénominateur E × S (S en m²). Divisez, puis multipliez par 100 pour des %.',
+    pieges: [[eta / 100, 'Ce rapport est une fraction : multipliez par 100 pour un pourcentage.'], [100 * Plum / Pel, 'Le rapport est inversé : η = Pél divisé par Plum.'], [100 * (U * I) / (E * S / 1e4), 'I est resté en mA : convertissez-le en A (1 mA = 0,001 A).'], [100 * (U * I / 1000) / (E * S), 'S est restée en cm² : convertissez-la en m² (1 cm² = 0,0001 m²).']],
+    expl: <>η = <Frac haut={<>{nbF(U, 1)} × {nbF(I / 1000, 3)}</>} bas={<>{E} × {nbF(S / 1e4, 5)}</>} /> = {nbF(eta / 100, 3)} soit <b>{pvFmt(eta)}{NB}%</b>.</> };
+  const q4 = { id: 'r3', type: 'num', q: <>Calculez la <b>puissance perdue</b> E × S − U × I (en W, 2 chiffres significatifs), toujours en une seule saisie (S en m², I en A).</>, unite: 'W', vrai: pert, tolRel: 0.05, csMin: 2,
+    aide: 'Les pertes sont la différence entre la lumière reçue (E × S) et l’électricité fournie (U × I) : mettez chaque produit entre parenthèses.',
+    pieges: [[Pel, 'Cette valeur est la puissance électrique, pas la puissance perdue.'], [Plum + Pel, 'Les pertes sont une différence, pas une somme.'], [E * S - U * I / 1000, 'S est restée en cm² : convertissez-la en m².']],
+    expl: <>pertes = {E} × {nbF(S / 1e4, 5)} − {nbF(U, 1)} × {nbF(I / 1000, 3)} = <b>{pvFmt(pert)}{NB}W</b>.</> };
+  filtrer([q3, q4]);
+  return { intro, questions: [q3, q4],
     retenir: ['Plum = E × S (S en m²) ; Pél = U × I (I en A).', 'Rendement η = frac(Pél|Plum) (en %) ; pertes = Plum − Pél.'] };
 }
 function genPvDimension() {
@@ -5212,20 +5204,16 @@ function genPvDimension() {
   const Pel = tire([1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]), etaP = tire([12, 14, 15, 16, 18]), E = tire([600, 700, 800, 900, 1000]);
   const Plum = Pel / (etaP / 100), S = Plum / E * 1e4, Pel2 = Pel / 2;
   const intro = `On veut alimenter un appareil qui demande une puissance électrique Pél = ${nbF(Pel, 1)}${NB}W avec un panneau photovoltaïque de rendement η = ${etaP}${NB}% (soit ${nbF(etaP / 100, 2)}), éclairé avec E = ${E}${NB}W/m².`;
-  const q1 = { id: 'd0', type: 'num', q: <>Calculez la <b>puissance lumineuse</b> Plum = <Frac haut={<>Pél</>} bas={<>η</>} /> que le panneau doit recevoir (en W, 2 chiffres significatifs).</>, unite: 'W', vrai: Plum, tolRel: 0.05, csMin: 2,
-    aide: 'Divisez Pél par le rendement écrit en nombre décimal (15 % = 0,15).',
-    pieges: [[Pel * etaP / 100, 'Ce produit est Pél × η. Pour retrouver la lumière reçue, il faut diviser par η.'], [Pel / etaP, 'Le rendement doit être en nombre décimal : divisez par 0,15 et non par 15.']],
-    expl: <>Plum = <Frac haut={<>{nbF(Pel, 1)}</>} bas={<>{nbF(etaP / 100, 2)}</>} /> = <b>{pvFmt(Plum)}{NB}W</b>.</> };
-  const q2 = { id: 'd1', type: 'num', q: <>Avec Plum = {pvFmt(Plum)}{NB}W, calculez la <b>surface S</b> du panneau (en cm², 2 chiffres significatifs).</>, unite: 'cm²', vrai: S, tolRel: 0.05, csMin: 2,
-    aide: 'S = frac(Plum|E) donne des m² ; multipliez par 10 000 pour des cm².',
-    pieges: [[S / 1e4, 'Cette valeur est en m² : multipliez par 10 000 pour des cm².'], [Plum * E, 'Il faut diviser Plum par E, pas les multiplier.']],
-    expl: <>S = <Frac haut={<>{pvFmt(Plum)}</>} bas={<>{E}</>} /> = {nbF(Plum / E, 4)}{NB}m² = <b>{pvFmt(S)}{NB}cm²</b>.</> };
-  const q3 = { id: 'd2', type: 'num', q: <>Le rendement restant le même, l’éclairement est divisé par 2 (E = {E / 2}{NB}W/m²) sur le même panneau. Quelle <b>puissance électrique</b> fournit-il (en W, 2 chiffres significatifs) ?</>, unite: 'W', vrai: Pel2, tolRel: 0.05, csMin: 2,
+  const q1 = { id: 'd0', type: 'num', q: <>Calculez la <b>surface S</b> du panneau, S = <Frac haut={<>Pél</>} bas={<>η × E</>} />, avec η en nombre décimal (en cm², 2 chiffres significatifs). Tapez le calcul <b>d’un seul coup</b>.</>, unite: 'cm²', vrai: S, tolRel: 0.05, csMin: 2,
+    aide: 'Entre parenthèses : le dénominateur η × E (η = 0,15 pour 15 %). Divisez Pél par cette parenthèse : le résultat est en m² ; multipliez par 10 000 pour des cm².',
+    pieges: [[S / 1e4, 'Cette valeur est en m² : multipliez par 10 000 pour des cm².'], [Pel / (etaP * E) * 1e4, 'Le rendement doit être en nombre décimal : divisez par 0,15 et non par 15.'], [Pel * etaP / 100 / E * 1e4, 'Il faut diviser par η, pas le multiplier.']],
+    expl: <>S = <Frac haut={<>{nbF(Pel, 1)}</>} bas={<>{nbF(etaP / 100, 2)} × {E}</>} /> = {nbF(Plum / E, 4)}{NB}m² = <b>{pvFmt(S)}{NB}cm²</b>.</> };
+  const q2 = { id: 'd2', type: 'num', q: <>Le rendement restant le même, l’éclairement est divisé par 2 (E = {E / 2}{NB}W/m²) sur le même panneau. Quelle <b>puissance électrique</b> fournit-il (en W, 2 chiffres significatifs) ?</>, unite: 'W', vrai: Pel2, tolRel: 0.05, csMin: 2,
     aide: 'La lumière reçue est divisée par 2 et le rendement ne change pas : Pél = η × Plum est divisée par 2.',
     pieges: [[Pel, 'La puissance électrique dépend de la lumière reçue : elle diminue quand l’éclairement diminue.'], [Pel * 2, 'L’éclairement diminue, donc la puissance électrique diminue aussi.']],
     expl: <>Plum est divisée par 2, donc Pél = <Frac haut={<>{nbF(Pel, 1)}</>} bas={<>2</>} /> = <b>{pvFmt(Pel2)}{NB}W</b>.</> };
-  filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3],
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2],
     retenir: ['Plum = frac(Pél|η) (η en nombre décimal), puis S = frac(Plum|E).', 'À rendement constant, Pél varie comme l’éclairement.'] };
 }
 // ---------- Panneau photovoltaïque : éclairement et distance à la source (TSTL, PCM) ----------
@@ -5234,20 +5222,16 @@ function genPveEclairement() {
   const phi = tire([100, 150, 200, 300, 500]), d = tire([0.5, 0.8, 1.0, 1.2, 1.5, 2.0]), k = tire([2, 3]);
   const S = 4 * Math.PI * d * d, E = phi / S, E2 = phi / (4 * Math.PI * (k * d) ** 2);
   const intro = `Une source lumineuse ponctuelle émet un flux Φ = ${phi}${NB}W de façon uniforme dans toutes les directions. Un capteur est placé à la distance d = ${nbF(d, 1)}${NB}m de la source, face à elle.`;
-  const q1 = { id: 'e0', type: 'num', q: <>Calculez la <b>surface de la sphère</b> 4πd² sur laquelle la lumière est répartie (en m², 2 chiffres significatifs).</>, unite: 'm²', vrai: S, tolRel: 0.05, csMin: 2,
-    aide: 'S = 4 × π × d², avec d en mètres.',
-    pieges: [[2 * Math.PI * d * d, 'Il faut multiplier par 4π, pas par 2π.'], [4 * Math.PI * d, 'La distance est au carré : surface = 4π × d × d.'], [Math.PI * d * d, 'N’oubliez pas le facteur 4 : surface = 4πd².']],
-    expl: <>4π × {nbF(d, 1)}² = <b>{pvFmt(S)}{NB}m²</b>.</> };
-  const q2 = { id: 'e1', type: 'num', q: <>Avec une surface de {pvFmt(S)}{NB}m², calculez l’<b>éclairement</b> E = {avecIndices('frac(Φ|surface)')} (en W/m², 2 chiffres significatifs).</>, unite: 'W/m²', vrai: E, tolRel: 0.05, csMin: 2,
-    aide: 'Divisez le flux par la surface de la sphère.',
-    pieges: [[phi * S, 'Il faut diviser le flux par la surface, pas les multiplier.'], [S / phi, 'Le rapport est inversé : E = frac(Φ|S).']],
-    expl: <>E = <Frac haut={<>{phi}</>} bas={<>{pvFmt(S)}</>} /> = <b>{pvFmt(E)}{NB}W/m²</b>.</> };
-  const q3 = { id: 'e2', type: 'num', q: <>On éloigne le capteur à d′ = {nbF(k * d, 1)}{NB}m, soit {k} fois plus loin. Quel est le nouvel <b>éclairement</b> (en W/m², 2 chiffres significatifs) ?</>, unite: 'W/m²', vrai: E2, tolRel: 0.05, csMin: 2,
+  const q1 = { id: 'e0', type: 'num', q: <>Calculez l’<b>éclairement</b> E = {avecIndices('frac(Φ|4π·d²)')} reçu par le capteur (en W/m², 2 chiffres significatifs). Tapez le calcul <b>d’un seul coup</b> dans la calculatrice.</>, unite: 'W/m²', vrai: E, tolRel: 0.05, csMin: 2,
+    aide: 'Entre parenthèses : le dénominateur 4 × π × d × d. Puis Φ divisé par cette parenthèse. Ne notez pas de résultat intermédiaire.',
+    pieges: [[phi * S, 'Il faut diviser le flux par la surface, pas les multiplier.'], [phi / (2 * Math.PI * d * d), 'Il faut 4π, pas 2π.'], [phi / (4 * Math.PI * d), 'La distance est au carré : surface = 4π × d × d.'], [phi / (Math.PI * d * d), 'N’oubliez pas le facteur 4 : surface = 4πd².']],
+    expl: <>E = <Frac haut={<>{phi}</>} bas={<>4π × {nbF(d, 1)}²</>} /> = <b>{pvFmt(E)}{NB}W/m²</b>. Saisie conseillée : {phi} / (4 × π × {nbF(d, 1)} × {nbF(d, 1)}).</> };
+  const q2 = { id: 'e2', type: 'num', q: <>On éloigne le capteur à d′ = {nbF(k * d, 1)}{NB}m, soit {k} fois plus loin. Quel est le nouvel <b>éclairement</b> (en W/m², 2 chiffres significatifs) ?</>, unite: 'W/m²', vrai: E2, tolRel: 0.05, csMin: 2,
     aide: 'Calculez la nouvelle surface 4πd′², puis E = frac(Φ|S′) ; ou divisez E par le carré du facteur d’éloignement.',
     pieges: [[E / k, `L’éclairement varie comme 1/d², pas comme 1/d : divisez par ${k}² = ${k * k}.`], [E * k, 'Plus loin de la source, l’éclairement diminue.']],
     expl: <>E′ = <Frac haut={<>{pvFmt(E)}</>} bas={<>{k}²</>} /> = <b>{pvFmt(E2)}{NB}W/m²</b> (la surface de la sphère est multipliée par {k * k}).</> };
-  filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3],
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2],
     retenir: ['Surface de la sphère = 4πd² (d en m) ; E = frac(Φ|4πd²).', 'Distance × k : éclairement divisé par k².'] };
 }
 function genPveDistance() {
@@ -5261,20 +5245,16 @@ function genPveDistance() {
   }
   const part = 100 * Plum / phi;
   const intro = `Une source lumineuse ponctuelle émet un flux Φ = ${phi}${NB}W dans toutes les directions. On veut qu’un panneau photovoltaïque de surface S = ${nbF(Scm2, Scm2 % 1 ? 1 : 0)}${NB}cm² et de rendement η = ${etaP}${NB}%, placé face à la source, fournisse une puissance électrique Pél = ${nbF(Pel, Pel < 0.1 ? 3 : 2)}${NB}W.`;
-  const q1 = { id: 'p0', type: 'num', q: <>Calculez l’<b>éclairement</b> nécessaire E = <Frac haut={<>Pél</>} bas={<>η × S</>} /> (en W/m², 2 chiffres significatifs).</>, unite: 'W/m²', vrai: E, tolRel: 0.05, csMin: 2,
-    aide: 'Convertissez S en m² (1 cm² = 0,0001 m²) et η en nombre décimal ; la puissance lumineuse reçue est frac(Pél|η), et E = frac(Plum|S).',
-    pieges: [[Pel / (etaP / 100 * Scm2), 'La surface est restée en cm² : convertissez-la en m² (1 cm² = 0,0001 m²).'], [Pel / (etaP * Scm2 / 1e4), 'Le rendement doit être en nombre décimal (15 % = 0,15).']],
-    expl: <>Plum = <Frac haut={<>Pél</>} bas={<>η</>} /> = {pvFmt(Plum)}{NB}W ; E = <Frac haut={<>Plum</>} bas={<>S</>} /> = <Frac haut={<>{pvFmt(Plum)}</>} bas={<>{nbF(Scm2 / 1e4, 5)}</>} /> = <b>{pvFmt(E)}{NB}W/m²</b>.</> };
-  const q2 = { id: 'p1', type: 'num', q: <>Avec E = {pvFmt(E)}{NB}W/m², calculez la <b>distance</b> d à laquelle placer le panneau : d = {avecIndices(`sqrt(frac(Φ|4πE))`)} (en m, 2 chiffres significatifs).</>, unite: 'm', vrai: d, tolRel: 0.05, csMin: 2,
-    aide: 'Calculez d’abord 4πd² = frac(Φ|E), puis d², puis prenez la racine carrée.',
-    pieges: [[d * d, 'Vous avez donné d² : prenez la racine carrée.'], [phi / (4 * Math.PI * E), 'Vous avez donné d² : prenez la racine carrée pour obtenir d.'], [Math.sqrt(phi / E), 'Il manque le facteur 4π : 4πd² = frac(Φ|E).']],
-    expl: <>4πd² = <Frac haut={<>{phi}</>} bas={<>{pvFmt(E)}</>} /> = {nbF(phi / E, 2)}{NB}m² ; d² = {nbF(phi / E / (4 * Math.PI), 4)}{NB}m² ; d = <b>{pvFmt(d)}{NB}m</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>distance</b> d à laquelle placer le panneau : d = {avecIndices(`sqrt(frac(Φ·η·S|4π·Pél))`)}, avec S en m² et η en nombre décimal (en m, 2 chiffres significatifs). Tapez le calcul <b>d’un seul coup</b>.</>, unite: 'm', vrai: d, tolRel: 0.05, csMin: 2,
+    aide: 'Entre parenthèses : le numérateur Φ × η × S (S en m², η = 0,15 pour 15 %) ; entre parenthèses : le dénominateur 4 × π × Pél ; divisez, puis prenez la racine carrée de tout.',
+    pieges: [[d * d, 'Vous avez donné d² : prenez la racine carrée.'], [Math.sqrt(phi * (etaP / 100) * (Scm2) / (4 * Math.PI * Pel)), 'S est restée en cm² : convertissez-la en m² (1 cm² = 0,0001 m²).'], [Math.sqrt(phi * (etaP / 100) * (Scm2 / 1e4) / (Math.PI * Pel)), 'Il manque le facteur 4 : la surface de la sphère est 4πd².'], [Math.sqrt(phi * (Scm2 / 1e4) / (4 * Math.PI * Pel * etaP)), 'Le rendement doit être en nombre décimal (15 % = 0,15).']],
+    expl: <>d = √(<Frac haut={<>{phi} × {nbF(etaP / 100, 2)} × {nbF(Scm2 / 1e4, 5)}</>} bas={<>4π × {nbF(Pel, Pel < 0.1 ? 3 : 2)}</>} />) = <b>{pvFmt(d)}{NB}m</b>.</> };
   const q3 = { id: 'p2', type: 'num', q: <>Quelle <b>part du flux émis</b> Φ atteint le panneau ? Calculez <Frac haut={<>Plum</>} bas={<>Φ</>} /> avec Plum = {pvFmt(Plum)}{NB}W (en %, 2 chiffres significatifs).</>, unite: '%', vrai: part, tolRel: 0.05, csMin: 2,
     aide: 'Divisez la puissance lumineuse reçue par le flux émis, puis multipliez par 100.',
     pieges: [[part / 100, 'Ce rapport est une fraction : multipliez par 100 pour un pourcentage.'], [100 * phi / Plum, 'Le rapport est inversé : part = frac(Plum|Φ).']],
     expl: <><Frac haut={<>Plum</>} bas={<>Φ</>} /> = <Frac haut={<>{pvFmt(Plum)}</>} bas={<>{phi}</>} /> = <b>{pvFmt(part)}{NB}%</b> : presque toute la lumière émise passe à côté du panneau.</> };
-  filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3],
+  filtrer([q2, q3]);
+  return { intro, questions: [q2, q3],
     retenir: ['E = frac(Pél|η × S), puis d = sqrt(frac(Φ|4πE)).', 'Part reçue = frac(Plum|Φ) : petite, car la lumière part dans toutes les directions.'] };
 }
 // ---------- Laser : éclairement, énergie reçue et sécurité (TSTL, PCM) ----------
@@ -5283,20 +5263,16 @@ function genLasEclairement() {
   const phiMw = tire([1, 2, 3, 4, 5, 8]), D = tire([1, 1.5, 2, 2.5, 3]);
   const Smm = Math.PI * D * D / 4, E = phiMw / 1000 / (Smm * 1e-6), rap = E / 10;
   const intro = `Un laser émet un faisceau visible de section circulaire, de diamètre D = ${nbF(D, D % 1 ? 1 : 0)}${NB}mm, avec un flux φ = ${phiMw}${NB}mW. Pour l’œil, la norme de référence impose un éclairement inférieur ou égal à 10${NB}W/m² quand l’exposition dure plus de 0,25${NB}s.`;
-  const q1 = { id: 'l0', type: 'num', q: <>Calculez la <b>section du faisceau</b> S = <Frac haut={<>πD²</>} bas={<>4</>} /> (en mm², 2 chiffres significatifs).</>, unite: 'mm²', vrai: Smm, tolRel: 0.05, csMin: 2,
-    aide: 'S = frac(π × D²|4), avec D en mm : le résultat est en mm².',
-    pieges: [[Math.PI * D * D, 'Il faut diviser par 4 : S = frac(πD²|4).'], [Math.PI * D, 'Le diamètre est au carré : S = frac(π × D × D|4).'], [Math.PI * D * D / 2, 'Le facteur est 1/4, pas 1/2 : S = frac(πD²|4).']],
-    expl: <>S = <Frac haut={<>π × {nbF(D, D % 1 ? 1 : 0)}²</>} bas={<>4</>} /> = <b>{pvFmt(Smm)}{NB}mm²</b>.</> };
-  const q2 = { id: 'l1', type: 'num', q: <>Avec S = {pvFmt(Smm)}{NB}mm², calculez l’<b>éclairement</b> E = <Frac haut={<>φ</>} bas={<>S</>} /> (en W/m², 2 chiffres significatifs).</>, unite: 'W/m²', vrai: E, tolRel: 0.05, csMin: 2,
-    aide: 'Convertissez le flux en watts (1 mW = 0,001 W) et la section en m² (1 mm² = 10⁻⁶ m²), puis divisez.',
-    pieges: [[phiMw / Smm, 'Le flux est resté en mW et la section en mm² : convertissez en W et en m² avant de diviser.'], [phiMw / 1000 / Smm, 'La section est restée en mm² : convertissez-la en m² (1 mm² = 10⁻⁶ m²).'], [phiMw * 1e-3 * Smm * 1e-6, 'Il faut diviser le flux par la section, pas les multiplier.']],
-    expl: <>φ = {phiMw}{NB}mW = {nbF(phiMw / 1000, 3)}{NB}W ; S = {pvFmt(Smm)}{NB}mm² = {pvFmt(Smm * 1e-6)}{NB}m² ; E = <Frac haut={<>φ</>} bas={<>S</>} /> = <b>{pvFmt(E)}{NB}W/m²</b>.</> };
+  const q2 = { id: 'l1', type: 'num', q: <>Calculez l’<b>éclairement</b> E = <Frac haut={<>φ</>} bas={<>π × D² / 4</>} /> du faisceau (en W/m², 2 chiffres significatifs). Convertissez φ en W et D en m <b>dans la saisie</b> et tapez le calcul <b>d’un seul coup</b>.</>, unite: 'W/m²', vrai: E, tolRel: 0.05, csMin: 2,
+    aide: 'Entre parenthèses : le dénominateur π × D² / 4, avec D en mètres (1 mm = 0,001 m). Divisez le flux en watts (1 mW = 0,001 W) par cette parenthèse.',
+    pieges: [[phiMw / Smm, 'Le flux est resté en mW et la section en mm² : convertissez en W et en m² avant de diviser.'], [phiMw / 1000 / Smm, 'La section est restée en mm² : convertissez-la en m² (1 mm² = 10⁻⁶ m²).'], [phiMw / 1000 / (Math.PI * (D * 1e-3) ** 2), 'Il manque le facteur 1/4 : la section est πD²/4.'], [phiMw * 1e-3 * Smm * 1e-6, 'Il faut diviser le flux par la section, pas les multiplier.']],
+    expl: <>E = <Frac haut={<>{nbF(phiMw / 1000, 3)}</>} bas={<>π × ({nbF(D * 1e-3, D % 1 ? 4 : 3)})² / 4</>} /> = <b>{pvFmt(E)}{NB}W/m²</b>.</> };
   const q3 = { id: 'l2', type: 'num', q: <>Par quel <b>facteur</b> cet éclairement dépasse-t-il la limite de 10{NB}W/m² ? (2 chiffres significatifs)</>, unite: 'fois', vrai: rap, tolRel: 0.05, csMin: 2,
     aide: 'Divisez l’éclairement du faisceau par l’éclairement maximal permis.',
     pieges: [[10 / E, 'Le rapport est inversé : facteur = frac(E|10).'], [E - 10, 'Il faut un rapport (une division), pas une différence.']],
     expl: <>facteur = <Frac haut={<>E</>} bas={<>10</>} /> = <Frac haut={<>{pvFmt(E)}</>} bas={<>10</>} /> = <b>{pvFmt(rap)}</b> : le faisceau est bien au-dessus de la limite.</> };
-  filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3],
+  filtrer([q2, q3]);
+  return { intro, questions: [q2, q3],
     retenir: ['Section S = frac(πD²|4) (D en mm : S en mm², 1 mm² = 10⁻⁶ m²) ; E = frac(φ|S).', 'Un faisceau mince concentre le flux : E bien plus grand que la limite pour l’œil.'] };
 }
 function genLasEnergie() {
@@ -5347,20 +5323,16 @@ function genBatDuree() {
   const U = tire([6, 12]), Qs = tire([2.5, 4, 5, 7, 8]), Pw = tire([5, 10, 15, 20]), k = tire([2, 3]);
   const I = Pw / U, dt = Qs / I, dt2 = Qs / (k * I);
   const intro = `Un accumulateur de tension ${U}${NB}V et de capacité ${nbF(Qs, Qs % 1 ? 1 : 0)}${NB}Ah alimente un récepteur de puissance ${Pw}${NB}W.`;
-  const q1 = { id: 'd0', type: 'num', q: <>Calculez l’<b>intensité</b> I = <Frac haut={<>P</>} bas={<>U</>} /> du courant débité (en A, 2 chiffres significatifs).</>, unite: 'A', vrai: I, tolRel: 0.05, csMin: 2,
-    aide: 'I = frac(P|U) : puissance en W divisée par tension en V, le résultat est en A.',
-    pieges: [[U / Pw, 'Le rapport est inversé : I = frac(P|U).'], [Pw * U, 'Il faut diviser la puissance par la tension, pas les multiplier.']],
-    expl: <>I = <Frac haut={<>{Pw}</>} bas={<>{U}</>} /> = <b>{pvFmt(I)}{NB}A</b>.</> };
-  const q2 = { id: 'd1', type: 'num', q: <>Avec I = {pvFmt(I)}{NB}A, calculez la <b>durée de fonctionnement</b> Δt = <Frac haut={<>Qs</>} bas={<>I</>} /> (en h, 2 chiffres significatifs).</>, unite: 'h', vrai: dt, tolRel: 0.05, csMin: 2,
-    aide: 'Δt = frac(Qs|I) : capacité en Ah divisée par intensité en A, le résultat est en h.',
-    pieges: [[Qs * I, 'Il faut diviser la capacité par l’intensité, pas les multiplier.'], [I / Qs, 'Le rapport est inversé : Δt = frac(Qs|I).']],
-    expl: <>Δt = <Frac haut={<>{nbF(Qs, Qs % 1 ? 1 : 0)}</>} bas={<>{pvFmt(I)}</>} /> = <b>{pvFmt(dt)}{NB}h</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Calculez la <b>durée de fonctionnement</b> Δt = <Frac haut={<>Qs × U</>} bas={<>P</>} /> (en h, 2 chiffres significatifs). Tapez le calcul <b>d’un seul coup</b>.</>, unite: 'h', vrai: dt, tolRel: 0.05, csMin: 2,
+    aide: 'Entre parenthèses : le numérateur Qs × U (capacité en Ah, tension en V : le résultat est en Wh). Divisez par la puissance en W : le résultat est en h.',
+    pieges: [[Qs * Pw / U, 'Vous avez multiplié par la puissance au lieu de la diviser (ou divisé par U au lieu de multiplier).'], [Pw / (Qs * U), 'Le rapport est inversé : Δt = frac(Qs × U|P).'], [Qs / Pw, 'Il manque la tension : l’énergie est Qs × U, pas Qs seule.']],
+    expl: <>Δt = <Frac haut={<>{nbF(Qs, Qs % 1 ? 1 : 0)} × {U}</>} bas={<>{Pw}</>} /> = <b>{pvFmt(dt)}{NB}h</b>.</> };
   const q3 = { id: 'd2', type: 'num', q: <>On remplace le récepteur par un récepteur {k} fois plus puissant ({k * Pw}{NB}W), sous la même tension. Quelle est la nouvelle <b>durée</b> ? (en h, 2 chiffres significatifs)</>, unite: 'h', vrai: dt2, tolRel: 0.05, csMin: 2,
     aide: 'Même batterie : Δt = frac(Qs|I), avec une intensité plus grande.',
     pieges: [[dt * k, `Un récepteur plus puissant demande plus de courant : la durée est divisée par ${k}, pas multipliée.`]],
     expl: <>Δt = <Frac haut={<>{nbF(Qs, Qs % 1 ? 1 : 0)}</>} bas={<>{pvFmt(k * I)}</>} /> = <b>{pvFmt(dt2)}{NB}h</b> : {k} fois plus courte.</> };
-  filtrer([q1, q2, q3]);
-  return { intro, questions: [q1, q2, q3],
+  filtrer([q2, q3]);
+  return { intro, questions: [q2, q3],
     retenir: ['I = frac(P|U) ; Δt = frac(Qs|I) = frac(E|P) (h, Ah, A, Wh, W).', 'Puissance ×k : intensité ×k et durée divisée par k.'] };
 }
 // ---------- Effet Joule : puissance, énergie thermique et pertes (TSTL, PCM) ----------
@@ -9900,24 +9872,24 @@ const AFFINES = [
 // Un calcul à la fois ; le résultat du temps précédent est redonné au suivant. Erreurs nommées : ln / log, signe de l'exposant, e^x / 10^x, oubli du facteur initial.
 const ISOTOPES = [{ n: 'l’iode 131', th: 8.02, u: 'j', f: 86400 }, { n: 'le technétium 99m', th: 6.01, u: 'h', f: 3600 }, { n: 'le cobalt 60', th: 5.27, u: 'an', f: 3.156e7 }];
 const genRadLambda = () => {
-  const iso = tire(ISOTOPES), th = iso.th, u = iso.u, f = iso.f, uu = u + '⁻¹';
+  const iso = tire(ISOTOPES), th = iso.th, u = iso.u, f = iso.f;
+  const fTxt = u === 'an' ? '1 an ≈ 3,156 × 10⁷ s' : u === 'j' ? '1 j = 86 400 s' : '1 h = 3 600 s', fSaisie = u === 'an' ? '3,156 EE 7' : u === 'j' ? '86400' : '3600';
   if (Math.random() < 0.5) {
     const l1 = Math.LN2 / th, ls = l1 / f, f2 = u === 'j' ? 3600 : 86400;
-    return { formulaire: ['λ = frac(ln 2|t_½)'], intro: <>{iso.n[0].toUpperCase() + iso.n.slice(1)} a un temps de demi-vie <b>t<sub>½</sub> = {nb(th)}{NB}{u === 'an' ? 'ans' : u}</b>. On cherche la constante radioactive λ, d’abord dans l’unité de t<sub>½</sub>, puis en s⁻¹ : λ = {avecIndices('frac(ln 2|t_½)')}.</>,
+    return { formulaire: ['λ = frac(ln 2|t_½)'], intro: <>{iso.n[0].toUpperCase() + iso.n.slice(1)} a un temps de demi-vie <b>t<sub>½</sub> = {nb(th)}{NB}{u === 'an' ? 'ans' : u}</b>. On cherche la constante radioactive λ <b>en s⁻¹</b> : λ = {avecIndices('frac(ln 2|t_½)')}, avec t<sub>½</sub> converti en secondes ({fTxt}).</>,
       questions: [
-        { id: 'g0', type: 'num', q: <>Premier temps. Calculez λ = ln 2 / t<sub>½</sub>, en {uu}. (ln 2 ≈ 0,693)</>, unite: uu, vrai: l1, csMin: 3,
-          pieges: [[Math.LN2 * th, 'Vous avez multiplié : λ s’obtient en divisant ln 2 par t½.'], [1 / th, 'Vous avez oublié ln 2 : λ = ln 2 / t½.'], [Math.log10(2) / th, 'Vous avez pris log 2 ≈ 0,301 au lieu de ln 2 ≈ 0,693.']], aide: 'Divisez 0,693 par t½.', expl: <>λ = <Frac haut="0,693" bas={nb(th)} /> = <b>{avecU(l1, uu)}</b>.</> },
-        { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé λ = <b>{avecU(l1, uu, 4)}</b>. Convertissez-la en s⁻¹ (1 {u === 'an' ? 'an ≈ 3,156 × 10⁷' : u === 'j' ? 'j = 86 400' : 'h = 3 600'} s).</>, unite: 's⁻¹', vrai: ls, csMin: 3,
-          pieges: [[l1 * f, 'Vous avez multiplié : une grandeur « par ' + u + ' » devient plus petite « par seconde », on divise.'], [l1 / f2, 'Mauvais facteur de conversion : ' + (u === 'an' ? 'une année ne vaut pas 86 400 s.' : u === 'j' ? 'un jour ne vaut pas 3 600 s.' : 'une heure ne vaut pas 86 400 s.')]], aide: 'λ est un nombre de désintégrations par unité de temps : divisez par le nombre de secondes.', expl: <>λ = <Frac haut={nb(l1, 4)} bas={nb(f, 4)} /> = <b>{avecU(ls, 's⁻¹')}</b>.</> },
+        { id: 'g0', type: 'num', q: <>Calculez λ, en s⁻¹. Tapez le calcul <b>d’un seul coup</b> dans la calculatrice, avec la touche « ln » (sans noter de résultat intermédiaire).</>, unite: 's⁻¹', vrai: ls, csMin: 3,
+          pieges: [[Math.LN2 * th * f, 'Vous avez multiplié : λ s’obtient en divisant ln 2 par t½.'], [1 / (th * f), 'Vous avez oublié ln 2 : λ = ln 2 / t½.'], [Math.log10(2) / (th * f), 'Vous avez pris log 2 ≈ 0,301 au lieu de ln 2 ≈ 0,693 : la touche à utiliser est « ln ».'], [l1, 'Vous avez laissé t½ dans son unité (' + (u === 'an' ? 'ans' : u) + ') : convertissez-le en secondes.'], [l1 * f, 'Vous avez multiplié par le facteur de conversion au lieu de diviser : t½ en secondes est plus grand, donc λ est plus petit.'], [Math.LN2 / (th * f2), 'Mauvais facteur de conversion : ' + (u === 'an' ? 'une année ne vaut pas 86 400 s.' : u === 'j' ? 'un jour ne vaut pas 3 600 s.' : 'une heure ne vaut pas 86 400 s.')]],
+          aide: 'Entre parenthèses : t½ × ' + fSaisie + ' (t½ en secondes). Puis ln(2) divisé par cette parenthèse. Ne notez pas de résultat intermédiaire.', expl: <>λ = <Frac haut="ln 2" bas={<>{nb(th)} × {nb(f, 4)}</>} /> = <b>{avecU(ls, 's⁻¹')}</b>. Saisie conseillée : ln(2) / ({nb(th)} × {fSaisie}).</> },
       ] };
   }
   const ls = Number((Math.LN2 / (th * f)).toPrecision(3)), ts = Math.LN2 / ls, tu = ts / f;
-  return { formulaire: ['t½ = frac(ln 2|λ)'], intro: <>On mesure pour {iso.n} une constante radioactive <b>λ = {avecU(ls, 's⁻¹')}</b>. On cherche son temps de demi-vie : t<sub>½</sub> = {avecIndices('frac(ln 2|λ)')}, d’abord en secondes, puis en {u === 'an' ? 'ans' : u === 'j' ? 'jours' : 'heures'}.</>,
+  const uTxt = u === 'an' ? 'ans' : u === 'j' ? 'jours' : 'heures';
+  return { formulaire: ['t½ = frac(ln 2|λ)'], intro: <>On mesure pour {iso.n} une constante radioactive <b>λ = {avecU(ls, 's⁻¹')}</b>. On cherche son temps de demi-vie <b>en {uTxt}</b> : t<sub>½</sub> = {avecIndices('frac(ln 2|λ)')}, qui s’obtient d’abord en secondes ({fTxt}).</>,
     questions: [
-      { id: 'g0', type: 'num', q: <>Premier temps. Calculez t<sub>½</sub> = ln 2 / λ, en s. (ln 2 ≈ 0,693)</>, unite: 's', vrai: ts, csMin: 3,
-        pieges: [[Math.LN2 * ls, 'Vous avez multiplié : t½ s’obtient en divisant ln 2 par λ.'], [1 / ls, 'Vous avez oublié ln 2 : t½ = ln 2 / λ.'], [Math.log10(2) / ls, 'Vous avez pris log 2 ≈ 0,301 au lieu de ln 2 ≈ 0,693.']], aide: 'Divisez 0,693 par λ.', expl: <>t<sub>½</sub> = <Frac haut="0,693" bas={nb(ls)} /> = <b>{avecU(ts, 's')}</b>.</> },
-      { id: 'g1', type: 'num', q: <>Second temps. Vous avez trouvé t<sub>½</sub> = <b>{avecU(ts, 's', 4)}</b>. Convertissez-le en {u === 'an' ? 'ans (1 an ≈ 3,156 × 10⁷ s)' : u === 'j' ? 'jours (1 j = 86 400 s)' : 'heures (1 h = 3 600 s)'}.</>, unite: u === 'an' ? 'an' : u, vrai: tu, csMin: 3,
-        pieges: [[ts * f, 'Vous avez multiplié : des secondes se convertissent en ' + (u === 'an' ? 'ans' : u === 'j' ? 'jours' : 'heures') + ' en divisant.'], [ts / (u === 'j' ? 3600 : 86400), 'Mauvais facteur de conversion.']], aide: 'Divisez par le nombre de secondes d’une unité.', expl: <>t<sub>½</sub> = <Frac haut={nb(ts, 4)} bas={nb(f, 4)} /> = <b>{avecU(tu, u)}</b>.</> },
+      { id: 'g0', type: 'num', q: <>Calculez t<sub>½</sub>, en {uTxt}. Tapez le calcul <b>d’un seul coup</b> dans la calculatrice, avec la touche « ln » (sans noter de résultat intermédiaire).</>, unite: u === 'an' ? 'an' : u, vrai: tu, csMin: 3,
+        pieges: [[Math.LN2 * ls / f, 'Vous avez multiplié : t½ s’obtient en divisant ln 2 par λ.'], [1 / (ls * f), 'Vous avez oublié ln 2 : t½ = ln 2 / λ.'], [Math.log10(2) / (ls * f), 'Vous avez pris log 2 ≈ 0,301 au lieu de ln 2 ≈ 0,693 : la touche à utiliser est « ln ».'], [ts, 'Résultat en secondes : divisez-le par ' + nb(f, 4) + ' pour l’obtenir en ' + uTxt + '.'], [ts * f, 'Vous avez multiplié : des secondes se convertissent en ' + uTxt + ' en divisant.'], [ts / (u === 'j' ? 3600 : 86400), 'Mauvais facteur de conversion.']],
+        aide: 'ln(2) divisé par λ donne des secondes ; divisez ensuite par ' + fSaisie + ' pour passer aux ' + uTxt + ', le tout en une seule saisie : ln(2) / (λ × ' + fSaisie + ').', expl: <>t<sub>½</sub> = <Frac haut="ln 2" bas={<>{nb(ls)} × {nb(f, 4)}</>} /> = <b>{avecU(tu, u)}</b>. Saisie conseillée : ln(2) / ({nb(ls)} × {fSaisie}).</> },
     ] };
 };
 
@@ -10027,11 +9999,10 @@ const REND = [{ r: 'acide salicylique', Mr: 138, p: 'aspirine', Mp: 180 }, { r: 
 // ───────── TSTL énergie électrique et ondes, 1G lentille, 1STL pont diviseur (temps guidés) ─────────
 const genKwhGuide = () => {
   const P = tire([800, 1200, 1500, 2000, 2300]), tmin = tire([20, 30, 45, 90, 150]), th = tmin / 60, Wh = P * th, kWh = Wh / 1000;
-  return { formulaire: ['E = P × Δt', '1 kW·h = 1 000 W·h'], intro: <>Un radiateur de puissance <b>P = {nb(P)}{NB}W</b> fonctionne pendant <b>{nb(tmin)}{NB}min</b>. On cherche l’énergie consommée en kW·h, en trois temps.</>,
+  return { formulaire: ['E = P × Δt', '1 kW·h = 1 000 W·h'], intro: <>Un radiateur de puissance <b>P = {nb(P)}{NB}W</b> fonctionne pendant <b>{nb(tmin)}{NB}min</b>. On cherche l’énergie consommée en kW·h, en deux temps : la durée en heures, puis le calcul de l’énergie en une seule saisie.</>,
     questions: [
       { id: 'g0', type: 'num', q: <>Convertissez la durée {nb(tmin)}{NB}min en heures.</>, unite: 'h', vrai: th, csMin: 3, pieges: [[tmin * 60, 'Vous avez multiplié : une heure est plus longue qu’une minute, donc on divise par 60.'], [tmin / 100, '1 h = 60 min, pas 100 min.']], aide: 'Divisez les minutes par 60.', expl: <>{nb(tmin)} / 60 = <b>{avecU(th, 'h', 3)}</b>.</> },
-      { id: 'g1', type: 'num', q: <>Avec P = {nb(P)}{NB}W et Δt = <b>{avecU(th, 'h', 3)}</b>, calculez E = P × Δt, en W·h.</>, unite: 'W·h', vrai: Wh, csMin: 3, pieges: [[P * tmin, 'La durée est restée en minutes : il faut des heures.'], [P / th, 'Vous avez divisé : E = P × Δt.']], aide: 'Multipliez la puissance par la durée en heures.', expl: <>E = {nb(P)} × {nb(th, 3)} = <b>{avecU(Wh, 'W·h', 3)}</b>.</> },
-      { id: 'g2', type: 'num', q: <>Convertissez E = <b>{avecU(Wh, 'W·h', 3)}</b> en kW·h.</>, unite: 'kW·h', vrai: kWh, csMin: 3, pieges: [[Wh * 1000, 'Vous avez multiplié : un kilowatt-heure est plus grand qu’un watt-heure, donc on divise par 1 000.'], [Wh / 100, '1 kW·h = 1 000 W·h, pas 100.']], aide: 'Divisez par 1 000.', expl: <>{nb(Wh, 3)} / 1 000 = <b>{avecU(kWh, 'kW·h', 3)}</b>.</> },
+      { id: 'g1', type: 'num', q: <>Calculez l’énergie E = P × Δt, <b>en kW·h</b>. Tapez le calcul <b>d’un seul coup</b> : la puissance en W, la durée {nb(tmin)}{NB}min divisée par 60, puis le passage des W·h aux kW·h (sans noter de résultat arrondi entre les deux).</>, unite: 'kW·h', vrai: kWh, csMin: 3, pieges: [[Wh, 'Résultat en W·h : divisez-le par 1 000 pour l’obtenir en kW·h.'], [P * tmin / 1000, 'La durée est restée en minutes : il faut des heures.'], [P / th / 1000, 'Vous avez divisé la puissance par la durée : E = P × Δt.'], [Wh / 100, '1 kW·h = 1 000 W·h, pas 100.']], aide: 'Tapez P × (durée en min / 60) / 1 000, avec des parenthèses autour de la durée. Garder la fraction min / 60 dans la calculatrice évite d’arrondir 0,333…', expl: <>E = {nb(P)} × <Frac haut={nb(tmin)} bas="60" /> / 1 000 = <b>{avecU(kWh, 'kW·h', 3)}</b>.</> },
     ] };
 };
 // Dernier lot guidé : amplificateur non inverseur (1STL), CAN (1STL), gravitation (2GT)
@@ -10040,12 +10011,12 @@ const genGravGuide = () => {
   const mA = tire([1500, 2000, 3000, 5000]), mB = tire([2000, 4000, 6000, 8000]), d = tire([5, 10, 20, 40]), G = 6.67e-11;
   const prod = mA * mB, d2 = d * d, F = G * prod / d2;
   return { formulaire: undefined,
-    intro: <>Deux camions de masses <b>m<sub>A</sub> = {nb(mA)}{NB}kg</b> et <b>m<sub>B</sub> = {nb(mB)}{NB}kg</b> sont à <b>d = {nb(d)}{NB}m</b> l’un de l’autre. On écrit d’abord la formule avec des lettres, puis on calcule la force de gravitation entre eux en trois temps. Les résultats peuvent s’écrire en notation scientifique (par exemple 4,5e-8). On donne G = 6,67 × 10⁻¹¹ N·m²·kg⁻².</>,
+    intro: <>Deux camions de masses <b>m<sub>A</sub> = {nb(mA)}{NB}kg</b> et <b>m<sub>B</sub> = {nb(mB)}{NB}kg</b> sont à <b>d = {nb(d)}{NB}m</b> l’un de l’autre. On écrit d’abord la formule avec des lettres, puis on calcule la force de gravitation entre eux <b>en une seule saisie</b>, sans noter de résultat intermédiaire. Le résultat peut s’écrire en notation scientifique (par exemple 4,5e-8). On donne G = 6,67 × 10⁻¹¹ N·m²·kg⁻².</>,
     questions: [
       QL('l0', <>Avec des lettres seulement, quelle est l’expression de la force <b>F</b> ?</>, 'F = G × frac(m_A × m_B|d²)', ['F = G × frac(m_A × m_B|d)', 'F = G × frac(m_A + m_B|d²)', 'F = frac(G × m_A × m_B|d) × d'], 'La force est proportionnelle au produit des masses et diminue avec le carré de la distance.', 'Le produit des masses est au numérateur, la distance au carré au dénominateur : F = G × m_A × m_B / d².'),
-      { id: 'g0', type: 'num', q: <>Calculez m<sub>A</sub> × m<sub>B</sub>, en kg².</>, unite: 'kg²', vrai: prod, csMin: 2, pieges: [[mA + mB, 'Vous avez additionné : le produit des masses est une multiplication.']], aide: 'Multipliez la masse A par la masse B.', expl: <>{nb(mA)} × {nb(mB)} = <b>{sciTxt(prod)}{NB}kg²</b>.</> },
-      { id: 'g1', type: 'num', q: <>Calculez d², avec d = {nb(d)}{NB}m, en m².</>, unite: 'm²', vrai: d2, csMin: 2, pieges: [[2 * d, 'Vous avez doublé : d² = d × d, pas 2 × d.']], aide: 'd² s’écrit d × d.', expl: <>{nb(d)} × {nb(d)} = <b>{nb(d2)}{NB}m²</b>.</> },
-      { id: 'g2', type: 'num', q: <>Avec m<sub>A</sub> × m<sub>B</sub> = <b>{sciTxt(prod)}{NB}kg²</b> et d² = <b>{nb(d2)}{NB}m²</b>, calculez F = G × <Frac haut={<>m<sub>A</sub> × m<sub>B</sub></>} bas="d²" />, en N (notation scientifique, par exemple 4,5e-8).</>, unite: 'N', vrai: F, csMin: 2, pieges: [[G * prod / d, 'Il manque le carré : on divise par d², pas par d.'], [G * prod * d2, 'Vous avez multiplié par d² : on divise.'], [prod / d2, 'Vous avez oublié G dans le calcul.']], aide: 'Divisez le premier résultat par le deuxième, puis multipliez par G.', expl: <>F = 6,67 × 10⁻¹¹ × <Frac haut={sciTxt(prod)} bas={nb(d2)} /> = <b>{avecU(F, 'N', 2)}</b>. La force est minuscule : la gravitation n’est sensible que si une masse est énorme.</> },
+      QA('g0', 'F = G × frac(m_A × m_B|d²)', 'F', 'N', F, [[G * prod / d, 'Il manque le carré : on divise par d², pas par d.'], [G * prod * d2, 'Vous avez multiplié par d² : on divise.'], [prod / d2, 'Vous avez oublié G dans le calcul.'], [G * (mA + mB) / d2, 'Vous avez additionné les masses : on les multiplie.']],
+        'Tapez tout le calcul d’un coup, avec la formule écrite en une ligne : G × m_A × m_B / d², en mettant d² entre parenthèses pour que la division porte sur tout le carré. La touche « EE » (ou « × 10^ ») sert à saisir 6,67 × 10⁻¹¹.',
+        <>F = 6,67 × 10⁻¹¹ × <Frac haut={<>{nb(mA)} × {nb(mB)}</>} bas={<>{nb(d)}²</>} /> = <b>{avecU(F, 'N', 2)}</b>. Saisie conseillée : 6,67 EE −11 × {nb(mA)} × {nb(mB)} / ({nb(d)} × {nb(d)}). La force est minuscule : la gravitation n’est sensible que si une masse est énorme.</>, 2),
     ] };
 };
 
