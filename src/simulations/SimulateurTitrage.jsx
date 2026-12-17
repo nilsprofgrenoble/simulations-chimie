@@ -23,7 +23,7 @@ import { couleurSolution } from "./simTitrageCouleurs";
 import FenetreExemples from "./SimTitrageExemplesFenetre";
 import { etatExemple, encoderTitrage, decoderTitrage } from "./simTitrageExemples";
 import { indicsDuGroupe, GROUPES_INDIC, HYPOTHESES_INDIC, indicateur, sourceIndic, descrIndic, bandeau, zoneVirage, teintePoint } from "./simTitrageIndicateurs";
-import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees } from "./simTitrageExport";
+import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees, lireMesuresCollees } from "./simTitrageExport";
 
 const ACCENT = '#0369a1';
 const CLE = 'simtitrage-v1';
@@ -65,6 +65,27 @@ function mesuresDe(m) {
   if (!essai) return null;
   const pts = essai.lignes.map(l => ({ V: Number(String(l[0]).replace(',', '.')), y: Number(String(l[1]).replace(',', '.')) })).filter(q => Number.isFinite(q.V) && Number.isFinite(q.y));
   return { pts, nom: essai.nom, grandeur: /ph/i.test(titres[1] || '') ? 'pH' : 'E', titre: titres[1] || 'mesure' };
+}
+// Image PNG des graphiques (courbe, bandeau, répartition) avec un titre, fond blanc
+async function imageGraphiques(boite, titre) {
+  const svgs = [...boite.querySelectorAll('svg')];
+  if (!svgs.length) return null;
+  const echelle = 2, W = Math.max(...svgs.map(x => x.viewBox.baseVal.width || x.clientWidth)), entete = 50;
+  const H = entete + 10 + svgs.reduce((t, x) => t + (x.viewBox.baseVal.height || x.clientHeight) + 6, 0);
+  const cv = document.createElement('canvas'); cv.width = W * echelle; cv.height = H * echelle;
+  const ctx = cv.getContext('2d'); ctx.scale(echelle, echelle); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#0f172a'; ctx.font = '700 17px system-ui, sans-serif'; ctx.fillText(titre, 8, 22);
+  ctx.fillStyle = '#64748b'; ctx.font = '12px system-ui, sans-serif'; ctx.fillText('Simulation — Paillasse virtuelle, simulateur de titrages', 8, 40);
+  let y = entete;
+  for (const x of svgs) {
+    const c = x.cloneNode(true), w = x.viewBox.baseVal.width || x.clientWidth, h = x.viewBox.baseVal.height || x.clientHeight;
+    c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('font-family', 'system-ui, Segoe UI, Arial, sans-serif');
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)], { type: 'image/svg+xml' }));
+    try { const img = new Image(); await new Promise((ok, ko) => { img.onload = ok; img.onerror = ko; img.src = url; }); ctx.drawImage(img, 0, y, w, h); }
+    finally { URL.revokeObjectURL(url); }
+    y += h + 6;
+  }
+  return new Promise(ok => cv.toBlob(ok, 'image/png'));
 }
 // Nom d'un « élément » de la répartition : le composant et sa forme de référence (ex. « fer (Fe³⁺, Fe²⁺…) »)
 const NOMS_ELEMENTS = { Fe3: 'fer', Mn2: 'manganèse', Ce3: 'cérium', Cr3: 'chrome', I: 'iode', thiosulfate: 'soufre du thiosulfate', Ag: 'argent', Cl: 'chlorure', Br: 'bromure', Ca: 'calcium', Mg: 'magnésium',
@@ -180,7 +201,7 @@ function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, 
         {mesures && <g data-mesures-carte={mesures.pts.length}>
           {mesures.pts.filter(q => q.V >= 0 && q.V <= Vmax).map((q, i) => <rect key={i} x={X(q.V) - 3.5} y={Y1(q.y) - 3.5} width="7" height="7" fill="#fff" stroke="#b91c1c" strokeWidth="1.8"/>)}
           <rect x={W - mg.d - 150} y={mg.h + 4} width="9" height="9" fill="#fff" stroke="#b91c1c" strokeWidth="1.8"/>
-          <text x={W - mg.d - 136} y={mg.h + 12} fontSize={fs - 2} fill="#7f1d1d">mesures de la carte</text>
+          <text x={W - mg.d - 136} y={mg.h + 12} fontSize={fs - 2} fill="#7f1d1d">{mesures.legende || 'mesures de la carte'}</text>
         </g>}
         <line x1={xc} y1={mg.h} x2={xc} y2={H1 - mg.b} stroke="#0f172a" strokeWidth="1.5"/>
       </svg>
@@ -269,7 +290,9 @@ export function SimulateurTitrage() {
   const pts = useMemo(() => { if (!p) return []; const r = courbe(p, Vmax, etroit ? 250 : 400, { exclus }); r.forEach(q => { q.rep = repartitionPoint(q); }); return r; }, [p, Vmax, etroit, exclus]);
   const manquants = conducti && pts.manquants ? pts.manquants : [];
   // les mesures de la carte se tracent seulement sur la grandeur qu'elles représentent (E sur la potentiométrie, pH sur la pH-métrie)
-  const mesuresVisibles = mesures && mesures.pts.length && ((mesures.grandeur === 'E' && grandeur === 'E') || (mesures.grandeur === 'pH' && grandeur === 'pH')) ? mesures : null;
+  const collees = useMemo(() => lireMesuresCollees(E.colle, grandeur), [E.colle, grandeur]);
+  const mesuresVisibles = collees.pts.length ? { pts: collees.pts, nom: 'mes mesures', grandeur, legende: 'mes mesures' }
+    : mesures && mesures.pts.length && ((mesures.grandeur === 'E' && grandeur === 'E') || (mesures.grandeur === 'pH' && grandeur === 'pH')) ? mesures : null;
   const serie = (() => {   // calcul léger (quelques centaines de points) : pas de mémorisation
     const borne = (val, nom, unite, pas0 = 6, min0 = null) => {
       const v = [...pts.map(val), ...(mesuresVisibles ? mesuresVisibles.pts.map(q => q.y) : [])].filter(Number.isFinite); if (!v.length) return { val, min: 0, max: 1, nom, unite };
@@ -347,6 +370,13 @@ export function SimulateurTitrage() {
     } catch { /* adresse non modifiable : sans conséquence */ } }, 400);
     return () => clearTimeout(t);
   }, [codeT, tp]);
+  const telechargerImage = async () => {
+    const boite = document.querySelector('[data-graphiques]'); if (!boite) return;
+    try { const blob = await imageGraphiques(boite, titreCourt); if (!blob) throw new Error();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `titrage-${grandeur}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      flash('Image téléchargée : insérez-la dans votre compte rendu.'); }
+    catch { flash('L’image n’a pas pu être créée sur ce navigateur.'); }
+  };
   const copier = async () => { if (!p) return; try { await navigator.clipboard.writeText(texteTabule(p, Vmax, opts)); flash('Tableau copié : collez-le dans un tableur (Ctrl + V).'); } catch { flash('La copie n’a pas marché sur ce navigateur.'); } };
   const garder = () => {
     if (!p || manquants.length) return;
@@ -530,6 +560,7 @@ export function SimulateurTitrage() {
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
               <button type="button" data-vers-tableur="1" disabled={!p} onClick={versTableur} style={{ border: 0, background: ACCENT, color: '#fff', borderRadius: 12, padding: '11px 18px', fontWeight: 800, fontSize: 16, cursor: 'pointer', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Ouvrir dans le tableur</button>
               <button type="button" data-copier="1" disabled={!p} onClick={copier} style={{ ...petitBouton, padding: '10px 14px', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Copier le tableau</button>
+              <button type="button" data-image="1" disabled={!p} onClick={telechargerImage} style={{ ...petitBouton, padding: '10px 14px', flex: etroit ? '1 1 100%' : '0 0 auto' }}>Télécharger l’image de la courbe</button>
             </div>
             {sansCompte && <p data-tableur-compte="1" style={{ margin: '8px 0 0', fontSize: 13.5, lineHeight: 1.45, color: '#475569' }}><span aria-hidden="true">🔒 </span>Le tableur demande un compte (élève ou enseignant). Sans compte, « Copier le tableau » fonctionne : collez-le dans le tableur de votre choix.</p>}
     <details style={{ marginTop: 6 }}><summary style={{ cursor: 'pointer', fontSize: 13.5, color: KIT.txt2 }}>Options du tableau</summary>
@@ -539,6 +570,15 @@ export function SimulateurTitrage() {
               <label><input type="checkbox" checked={E.expPct} onChange={ev => maj({ expPct: ev.target.checked })}/> colonnes des espèces (%)</label>
               {!conducti && <label><input type="checkbox" checked={E.expSigma} onChange={ev => maj({ expSigma: ev.target.checked })}/> colonne conductivité σ</label>}
             </div>
+    </details>
+    <details data-coller="1" open={!!E.colle} style={{ marginTop: 6 }}><summary style={{ cursor: 'pointer', fontSize: 13.5, color: KIT.txt2 }}>Superposer mes mesures{collees.pts.length ? ` (${collees.pts.length} points tracés)` : ''}</summary>
+      <p style={{ margin: '6px 0 4px', fontSize: 13.5, color: KIT.txt2 }}>Collez deux colonnes copiées d’un tableur ou d’un logiciel d’acquisition : V versé (mL), puis {{ pH: 'pH', E: 'E en V ou en mV', sigma: 'σ en mS/cm', pX: 'pX' }[grandeur]}. Elles s’affichent en carrés rouges sur la courbe ; elles restent dans ce navigateur et ne partent pas avec le lien de partage.{potentio ? ' Choisissez la même électrode de référence que pour la mesure.' : ''}</p>
+      <textarea data-coller-texte="1" value={E.colle || ''} onChange={ev => maj({ colle: ev.target.value.slice(0, 20000) })} rows={5} placeholder={'0\t2,9\n1\t3,6\n2\t4,0\n…'} aria-label="Mes mesures : volume et valeur, une ligne par point"
+        style={{ width: '100%', boxSizing: 'border-box', fontFamily: 'monospace', fontSize: 14, padding: 8, borderRadius: 8, border: `1px solid ${KIT.bord}` }}/>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', fontSize: 13.5, color: KIT.txt2 }}>
+        <span data-coller-bilan="1">{E.colle ? (collees.pts.length ? `${collees.pts.length} points lus${collees.conversion ? ` (${collees.conversion})` : ''}.` : 'Aucun point lu : une ligne = un volume puis une valeur.') : ''}</span>
+        {E.colle && <button type="button" onClick={() => maj({ colle: '' })} style={{ ...petitBouton, padding: '4px 10px', fontSize: 13 }}>Effacer mes mesures</button>}
+      </div>
     </details>
   </section>;
   const blocReference = <div style={{ display: 'grid', gap: 8 }}>

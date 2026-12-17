@@ -1,5 +1,5 @@
 // Tests de l'export du simulateur de titrages vers le tableur : node src/simulations/simTitrageExport.test.mjs
-import { feuille, texteTabule, tableau, LIGNES_MESURES } from './simTitrageExport.js';
+import { feuille, texteTabule, tableau, LIGNES_MESURES, lireMesuresCollees } from './simTitrageExport.js';
 import { reprendreMesuresArduino, CLE_ARDUINO } from '../passerelleArduino.js';
 import { depuisFeuilles, ajouterFeuilles, classeurVide } from './tableurClasseur.js';
 import { calculer } from './tableurCalculs.js';
@@ -106,6 +106,14 @@ ok(!Object.values(fx2.c).some(v => v === '% AgCl(s)') && fx2.c.A4.includes('excl
   ok(o && JSON.stringify(o.becher) === JSON.stringify(E.becher) && o.px === 'Mg' && o.grandeur === 'pX' && JSON.stringify(o.exclus) === JSON.stringify(['MgOH2']) && o.indic === 'bbt' && o.derivee === undefined, 'lien de partage : aller-retour (indicateur compris, affichage non)');
   ok(/^[A-Za-z0-9_-]+$/.test(t) && t.length < 600, `lien de partage : ${t.length} caractères sûrs dans une adresse`);
   ok(decoderTitrage('abc', id => !!reactif(id)) === null && decoderTitrage(encoderTitrage({ ...E, becher: [{ id: 'inconnu', c: '1' }] }), id => !!reactif(id)) === null, 'lien abîmé ou espèce inconnue refusés');
+}
+{ // mesures collées : tableur français (tabulation, virgule), titres ignorés, point-virgule, « 1.5,7.2 », mV convertis
+  const a = lireMesuresCollees('V (mL)\tpH\n0\t2,90\n1,5\t3,62\n\n2;4,01\n3.5,4.4', 'pH');
+  ok(a.pts.length === 4 && a.pts[1].V === 1.5 && a.pts[1].y === 3.62 && a.pts[3].y === 4.4 && !a.conversion, 'mesures collées : 4 points lus, titres ignorés');
+  const b = lireMesuresCollees('0 420\n5 455\n10 900', 'E');
+  ok(b.pts.length === 3 && Math.abs(b.pts[0].y - 0.42) < 1e-9 && b.conversion, 'mesures en mV converties en V');
+  ok(lireMesuresCollees('', 'pH').pts.length === 0 && lireMesuresCollees('bonjour', 'pH').pts.length === 0, 'texte vide ou sans nombre : aucun point');
+  ok(!lireMesuresCollees('0 0,45\n5 0,5', 'E').conversion, 'mesures déjà en V : pas de conversion');
 }
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);
