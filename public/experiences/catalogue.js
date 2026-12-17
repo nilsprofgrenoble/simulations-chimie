@@ -1,7 +1,7 @@
 // Expériences connectées de la Paillasse virtuelle : une fiche par TP (lue par arduino-direct.html?tp=<id> et par experiences.html).
 // Champs : titre, sousTitre, niveau, description (accueil), programmes [{ fichier (dans public/programmes/, sans .ino), nom }],
 // cmd (boutons « code:Nom|… »), colonnes (« A;B »), montage et demo (clés de montages.js / du mode démo), evenements (suggestions de notes),
-// codeDirect ('niveau' : carte « Le programme en direct »), modele ({ sim, libelle } : bouton « Comparer à un modèle »), etalonnage ({ programme, x, y } : tableau saisi par l'élève + droite modélisée).
+// derivee (true : puce « Dérivée (axe de droite) » sur le graphique), codeDirect ('niveau' : carte « Le programme en direct »), modele ({ sim, libelle } : bouton « Comparer à un modèle »), etalonnage ({ programme, x, y } : tableau saisi par l'élève + droite modélisée).
 // Pour ajouter un TP : une nouvelle fiche ici (+ un schéma dans montages.js si on veut le montage en direct). Les anciens liens à paramètres marchent toujours.
 window.EXPERIENCES = {
   regulation: {
@@ -124,6 +124,7 @@ window.EXPERIENCES = {
     cmd: "5:Tester l'électrode|1:Étalonnage de la pompe|2:Titrage classique|3:Titrage automatique (seuil Eeq)|6:Titrage automatique (dérivée)|4:Rinçage|0:Arrêter",
     colonnes: 'V (mL);E (V)',
     modele: { sim: 436, libelle: 'Comparer à la simulation' },   // ouvre le simulateur de titrages : les mesures y arrivent en direct (experiences/modele-direct.js)
+    derivee: true,   // puce « Dérivée (axe de droite) » sur le graphique (courbe dérivée de la première courbe mesurée)
     essaiPour: ['2', '3', '6'],   // commandes qui ouvrent un nouvel essai (titrages) ; 0, 1, 4, 5 ne touchent pas aux mesures
     fin: 'aucune',   // commandes envoyées sans fin de ligne (comme « Pas de fin de ligne » du moniteur série) : un \n en trop était lu par le programme (boucle, « Arrêter » sans effet)
     montage: 'titrateur',
@@ -170,6 +171,7 @@ window.EXPERIENCES = {
     cmd: "5:Lire la sonde (étalonnage)|1:Étalonnage de la pompe|2:Titrage classique|3:Titrage automatique (seuil de pH)|6:Titrage automatique (dérivée)|4:Rinçage|0:Arrêter",
     colonnes: 'V (mL);pH',
     modele: { sim: 436, libelle: 'Comparer à la simulation' },   // simulateur de titrages, suivi pH-métrique
+    derivee: true,   // puce « Dérivée (axe de droite) » sur le graphique (courbe dérivée de la première courbe mesurée)
     essaiPour: ['2', '3', '6'],
     fin: 'aucune',
     montage: 'titrateur-ph',
