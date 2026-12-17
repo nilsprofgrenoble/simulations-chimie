@@ -675,7 +675,7 @@ export function SimulationRheoCourbes() {
         </div>
         {puces(<>γ̇ en <strong>s⁻¹</strong>, τ en <strong>Pa</strong>, η en <strong>Pa·s</strong> (1 Pa·s = 1 000 mPa·s).</>, <>La <strong>viscosité cinématique</strong> ν = {avecIndices('frac(η|ρ)')} s’exprime en m²·s⁻¹ (ρ : masse volumique).</>)}
       </>,
-      texte: "Dans un viscosimètre rotatif comme ton Lamy RM 100+, le moteur fait tourner le mobile : la vitesse de rotation N fixe le gradient γ̇. Le capteur mesure ce qu’il faut fournir pour maintenir cette rotation. L’appareil affiche lui-même le résultat : aucune conversion à faire à la main. Déplace le curseur de gradient.",
+      texte: "Dans un viscosimètre rotatif comme le viscosimètre Lamy RM 100+, le moteur fait tourner le mobile (ici une ancre plongée dans l’échantillon) : la vitesse de rotation N fixe le gradient γ̇. Le capteur mesure ce qu’il faut fournir pour maintenir cette rotation. L’appareil affiche lui-même le résultat : aucune conversion à faire à la main. Déplace le curseur de gradient.",
       tache: {
         type: "qcm", q: "Pour obtenir la contrainte τ, quelle grandeur le viscosimètre mesure-t-il ?",
         options: ["Le couple exercé sur le mobile", "La température de l’échantillon", "La masse volumique du fluide", "La durée d’un tour du mobile"], bonne: 0,
@@ -757,7 +757,7 @@ export function SimulationRheoCourbes() {
     {
       titre: "Descendre sous 1 s⁻¹ : le rhéomètre",
       texte: <>
-        Ton viscosimètre ne descend pas sous 1 s⁻¹, alors qu’un <strong>rhéomètre</strong> peut aller jusqu’à 0,001 s⁻¹. Pour voir ce qui se passe aux très bas gradients, on complète les mesures réelles par des points de rhéomètre <strong>simulés</strong> (inventés, en tirets), cohérents avec elles. Pour la peinture B, la contrainte vaut {nombreFr(TAU_RHEO.B[0])}{NB}Pa à 0,001{NB}s⁻¹, {nombreFr(TAU_RHEO.B[1])}{NB}Pa à 0,002{NB}s⁻¹ et {nombreFr(TAU_RHEO.B[2])}{NB}Pa à 0,005{NB}s⁻¹.
+        Le viscosimètre Lamy RM 100+ utilisé pour ces mesures ne descend pas sous 1 s⁻¹, alors qu’un <strong>rhéomètre</strong> peut aller jusqu’à 0,001 s⁻¹. Pour voir ce qui se passe aux très bas gradients, on complète les mesures réelles par des points de rhéomètre <strong>simulés</strong> (inventés, en tirets), cohérents avec elles. Pour la peinture B, la contrainte vaut {nombreFr(TAU_RHEO.B[0])}{NB}Pa à 0,001{NB}s⁻¹, {nombreFr(TAU_RHEO.B[1])}{NB}Pa à 0,002{NB}s⁻¹ et {nombreFr(TAU_RHEO.B[2])}{NB}Pa à 0,005{NB}s⁻¹.
       </>,
       tache: {
         type: "num", q: "Palier de contrainte de la peinture B quand γ̇ tend vers 0 (moyenne des trois valeurs données)", unite: "Pa", vrai: SEUIL_B_LU, tol: 0.06, affiche: (v) => fmt(v, 1), cs: 3,

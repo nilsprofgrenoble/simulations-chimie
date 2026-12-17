@@ -2,8 +2,9 @@
 // Tout est dessiné en SVG natif : axes linéaires ou logarithmiques, courbes, points mesurés, repères.
 // Règle de lisibilité : textes ≥ 15 dans un viewBox de 480 (≥ 11 px rendus sur téléphone), ≥ 13 dans un viewBox de 300.
 
-import { useId } from "react";
-import { KIT } from "../commun";
+import { useId, useState, useEffect, useRef } from "react";
+import { KIT, styleBouton } from "../commun";
+import { Pic } from "../Pictos";
 import { TV, Fl, ROUGE, BLEU, VERT, ORANGE, NOIR, GRIS } from "./Travail";
 import { rampe, PRODUITS } from "./rheoCourbesModele";
 
@@ -136,52 +137,129 @@ export function FCisaillement({ maxWidth = 320 }) {
   );
 }
 
-// Viscosimètre rotatif Lamy RM100+ avec son système de mesure MS-R3 (schéma de principe, pas à l'échelle) :
-// le moteur impose la rotation N du mobile MK-R3 (en fourche) plongé dans l'échantillon du godet MB-3 ; la pièce ST-R centre le mobile ;
-// le capteur mesure le couple C. `rot` (0 à 1) épaissit la flèche de rotation quand on augmente le gradient.
-export function FViscosimetre({ maxWidth = 340, rot = 0.3 }) {
-  const ep = 2 + rot * 4;
+// Viscosimètre rotatif Lamy RM100+ avec son système de mesure MS-R3 (schéma de principe) : le moteur impose la rotation N du mobile MK-R3,
+// une ANCRE (catalogue Lamy « MS-R, anchor-type measuring systems » : tige qui descend au fond, barre en bas, deux bras qui remontent le long
+// de la paroi ; forme confirmée par Nils le 17 déc.), de 23 mm de large, dans le godet MB-3 de 36 mm de diamètre intérieur (proportions
+// respectées) ; la pièce ST-R centre le mobile ; le capteur mesure le couple C. Animation : l'ancre tourne (vue de face et vue de dessus),
+// d'autant plus vite que le gradient réglé `rot` (0 à 1) est grand ; dans la vue de dessus, le liquide est entraîné près de l'ancre et immobile
+// contre la paroi (cisaillement). Pause / Reprendre / Rejouer ; mouvement réduit : pas de lancement automatique.
+const VX = 150;                       // axe de la vue de face
+const PXMM = 118 / 36;                // godet : 36 mm de diamètre intérieur ↔ 118 px
+const DEMI_ANCRE = 11.5 * PXMM;       // ancre : 23 mm de large
+const BRAS = 9;                       // largeur d'un bras vu de face
+const DX = 300, DY = 200, RD = 44, AD = RD * 23 / 36;   // vue de dessus : godet (rayon RD) et demi-ancre (AD) à la même échelle
+const TRACEURS = Array.from({ length: 16 }, (_, i) => ({ r: AD + 3 + (i % 4) * ((RD - AD - 6) / 3), phi0: (i * 2.399) % (2 * Math.PI) }));
+const THETA_FIXE = 0.6;
+const reduit = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function useRotation(omega) {
+  const [joue, setJoue] = useState(() => !reduit());
+  const [etat, setEtat] = useState(() => ({ th: THETA_FIXE, phis: TRACEURS.map((t) => t.phi0) }));
+  const om = useRef(omega);
+  useEffect(() => { om.current = omega; }, [omega]);
+  useEffect(() => {
+    if (!joue) return undefined;
+    let id, prev = null;
+    const f = (ts) => {
+      if (prev != null) {
+        const dt = Math.min(0.05, (ts - prev) / 1000), w = om.current;
+        // fluide entre l'ancre (r = AD) et la paroi (r = RD) : vitesse angulaire qui passe de celle de l'ancre à 0 (principe)
+        setEtat((e) => ({ th: (e.th + w * dt) % (2 * Math.PI), phis: e.phis.map((p, i) => (p + w * dt * Math.max(0, (RD - TRACEURS[i].r) / (RD - AD))) % (2 * Math.PI)) }));
+      }
+      prev = ts; id = requestAnimationFrame(f);
+    };
+    id = requestAnimationFrame(f);
+    return () => cancelAnimationFrame(id);
+  }, [joue]);
+  const rejouer = () => { setEtat({ th: 0, phis: TRACEURS.map((t) => t.phi0) }); setJoue(true); };
+  return { ...etat, joue, setJoue, rejouer };
+}
+
+// Pointe de flèche pleine en (x, y), dirigée selon (ux, uy).
+const Pointe = ({ x, y, ux, uy, c, k = 1 }) => {
+  const n = Math.hypot(ux, uy) || 1, a = ux / n, b = uy / n, L = 10 * k, W = 5 * k;
+  return <polygon points={`${x},${y} ${x - L * a - W * b},${y - L * b + W * a} ${x - L * a + W * b},${y - L * b - W * a}`} fill={c} />;
+};
+
+export function FViscosimetre({ maxWidth = 470, rot = 0.3 }) {
+  const R = useRotation(0.35 + 2.6 * rot);
+  const th = R.th, c = Math.cos(th), sn = Math.sin(th);
+  const ep = 2 + rot * 3;
+  // bras A (repéré en orange) en x = VX + d·cos θ, profondeur + d·sin θ (vers le lecteur) ; bras B à l'opposé
+  const larg = Math.max(2.5, BRAS * Math.abs(c) + 3 * Math.abs(sn));
+  const xA = VX + (DEMI_ANCRE - BRAS / 2) * c, xB = VX - (DEMI_ANCRE - BRAS / 2) * c;
+  const teinte = (prof) => (prof >= 0 ? '#475569' : '#94a3b8');
+  const bras = (x, prof, marque) => (
+    <g key={marque ? 'A' : 'B'}>
+      <rect x={x - larg / 2} y={156} width={larg} height={84} fill={teinte(prof)} stroke="#1e293b" strokeWidth="1.2" />
+      {marque && <rect x={x - larg / 2} y={156} width={larg} height={12} fill={ORANGE} stroke="#1e293b" strokeWidth="1.2" />}
+    </g>
+  );
+  const barreG = VX - DEMI_ANCRE * Math.abs(c), barreD = VX + DEMI_ANCRE * Math.abs(c);
+  const derriere = sn < 0 ? 'A' : 'B';
   return (
-    <Svg aria="Viscosimètre rotatif à système de mesure MS-R3 : la tête contient le moteur, qui impose la vitesse de rotation N, et le capteur, qui mesure le couple C ; le mobile MK-R3 en fourche est centré par la pièce ST-R et plonge dans l'échantillon contenu dans le godet MB-3" vb="0 0 340 232" maxWidth={maxWidth}>
-      {/* tête de mesure */}
-      <rect x="116" y="10" width="108" height="46" rx="8" fill="#e2e8f0" stroke="#475569" strokeWidth="1.6" />
-      <text x="170" y="29" fontSize="14" fontWeight="700" textAnchor="middle" fill={NOIR}>moteur</text>
-      <text x="170" y="47" fontSize="14" fontWeight="700" textAnchor="middle" fill={NOIR}>capteur</text>
-      <text x="232" y="30" fontSize="14" fontWeight="800" fill={ORANGE}>impose N</text>
-      <text x="232" y="48" fontSize="14" fontWeight="800" fill={BLEU}>mesure C</text>
-      {/* godet MB-3 et échantillon */}
-      <path d="M106 142 H234 V182 a6 6 0 0 1 -6 6 H112 a6 6 0 0 1 -6 -6 Z" fill="#fde68a" />
-      <path d="M104 114 V182 a8 8 0 0 0 8 8 H228 a8 8 0 0 0 8 -8 V114" fill="none" stroke="#475569" strokeWidth="2.4" strokeLinejoin="round" />
-      {/* axe et mobile MK-R3 en fourche : une traverse et deux lames plongées dans l'échantillon */}
-      <rect x="164" y="56" width="12" height="74" fill="#94a3b8" stroke="#475569" />
-      <rect x="134" y="128" width="72" height="10" rx="2" fill="#64748b" stroke="#334155" strokeWidth="1.6" />
-      <rect x="134" y="138" width="14" height="38" rx="2" fill="#64748b" stroke="#334155" strokeWidth="1.6" />
-      <rect x="192" y="138" width="14" height="38" rx="2" fill="#64748b" stroke="#334155" strokeWidth="1.6" />
-      {/* pièce de centrage ST-R posée sur le godet */}
-      <rect x="92" y="106" width="156" height="8" rx="2" fill="#cbd5e1" stroke="#475569" strokeWidth="1.6" />
-      {/* rotation : arc + pointe pleine alignée sur la tangente de l'arc */}
-      <path d="M138 86 Q170 64 198 82" fill="none" stroke={ORANGE} strokeWidth={ep} strokeLinecap="round" />
-      {(() => {
-        const tx = 28 / Math.hypot(28, 18), ty = 18 / Math.hypot(28, 18), k = Math.max(1, ep / 3.2);
-        const bx = 198 + (ep / 2 + 2) * tx, by = 82 + (ep / 2 + 2) * ty; // pointe, juste après la fin de l'arc
-        const cx = bx - 13 * k * tx, cy = by - 13 * k * ty, nx = -ty, ny = tx, w = 6.5 * k;
-        return <polygon points={`${bx.toFixed(1)},${by.toFixed(1)} ${(cx + w * nx).toFixed(1)},${(cy + w * ny).toFixed(1)} ${(cx - w * nx).toFixed(1)},${(cy - w * ny).toFixed(1)}`} fill={ORANGE} />;
-      })()}
-      <text x="124" y="84" fontSize="15" fontWeight="800" textAnchor="end" fill={ORANGE}>N</text>
-      {/* noms des pièces */}
-      <text x="84" y="86" fontSize="14" textAnchor="end" fill={NOIR}>centrage</text>
-      <text x="84" y="102" fontSize="14" fontWeight="700" textAnchor="end" fill={NOIR}>ST-R</text>
-      <line x1="88" y1="98" x2="98" y2="107" stroke={NOIR} strokeWidth="1.2" />
-      <text x="94" y="148" fontSize="14" textAnchor="end" fill={NOIR}>mobile</text>
-      <text x="94" y="164" fontSize="14" fontWeight="700" textAnchor="end" fill={NOIR}>MK-R3</text>
-      <text x="94" y="180" fontSize="14" textAnchor="end" fill={NOIR}>en fourche</text>
-      <line x1="98" y1="158" x2="134" y2="158" stroke={NOIR} strokeWidth="1.2" />
-      <text x="244" y="164" fontSize="14" fill={NOIR}>godet</text>
-      <text x="244" y="180" fontSize="14" fontWeight="700" fill={NOIR}>MB-3</text>
-      {/* légende échantillon */}
-      <rect x="40" y="206" width="14" height="14" fill="#fde68a" stroke="#475569" />
-      <text x="62" y="218" fontSize="14" fill={NOIR}>échantillon cisaillé par le mobile</text>
-    </Svg>
+    <div>
+      <Svg aria="Schéma de principe du viscosimètre rotatif avec le système de mesure MS-R3. Vue de face : la tête contient le moteur, qui impose la vitesse de rotation N, et le capteur, qui mesure le couple C ; la tige descend dans le godet MB-3, centrée par la pièce ST-R, et porte le mobile MK-R3 en forme d'ancre (une barre au fond, deux bras qui remontent le long de la paroi), plongé dans l'échantillon. Vue de dessus : l'ancre tourne ; le liquide est entraîné près de l'ancre et reste immobile contre la paroi : il est cisaillé entre l'ancre et la paroi." vb="0 0 360 300" maxWidth={maxWidth}>
+        {/* tête de mesure */}
+        <rect x="96" y="8" width="108" height="44" rx="8" fill="#e2e8f0" stroke="#475569" strokeWidth="1.6" />
+        <text x={VX} y="26" fontSize="14" fontWeight="700" textAnchor="middle" fill={NOIR}>moteur</text>
+        <text x={VX} y="44" fontSize="14" fontWeight="700" textAnchor="middle" fill={NOIR}>capteur</text>
+        <text x="212" y="26" fontSize="14" fontWeight="800" fill={ORANGE}>impose N</text>
+        <text x="212" y="44" fontSize="14" fontWeight="800" fill={BLEU}>mesure C</text>
+        {/* sens de rotation, vu de face : la partie avant de l'ancre va vers la gauche */}
+        <path d={`M${VX + 34} 84 A34 9 0 0 1 ${VX - 28} 90`} fill="none" stroke={ORANGE} strokeWidth={ep} strokeLinecap="round" />
+        <Pointe x={VX - 36} y={88} ux={-1} uy={-0.25} c={ORANGE} k={0.9 + rot * 0.4} />
+        <text x={VX + 42} y="92" fontSize="15" fontWeight="800" fill={ORANGE}>N</text>
+        {/* godet MB-3 : échantillon puis paroi */}
+        <path d="M92 140 H208 V240 a6 6 0 0 1 -6 6 H98 a6 6 0 0 1 -6 -6 Z" fill="#fde68a" />
+        {/* ancre MK-R3 : bras de derrière, tige, barre du fond, bras de devant */}
+        {derriere === 'A' ? bras(xA, sn, true) : bras(xB, -sn, false)}
+        <rect x={VX - 3.5} y="52" width="7" height="188" fill="#94a3b8" stroke="#475569" strokeWidth="1.2" />
+        <rect x={barreG} y="232" width={Math.max(3, barreD - barreG)} height="9" fill={teinte(1)} stroke="#1e293b" strokeWidth="1.2" />
+        {derriere === 'A' ? bras(xB, -sn, false) : bras(xA, sn, true)}
+        {/* l'échantillon recouvre l'ancre (légère transparence) */}
+        <path d="M92 140 H208 V240 a6 6 0 0 1 -6 6 H98 a6 6 0 0 1 -6 -6 Z" fill="#fde68a" opacity="0.35" />
+        <line x1="92" y1="140" x2="208" y2="140" stroke="#ca8a04" strokeWidth="1.2" />
+        <path d="M90 118 V240 a8 8 0 0 0 8 8 H202 a8 8 0 0 0 8 -8 V118" fill="none" stroke="#475569" strokeWidth="3" strokeLinejoin="round" />
+        {/* pièce de centrage ST-R posée sur le godet */}
+        <rect x="80" y="110" width="140" height="8" rx="2" fill="#cbd5e1" stroke="#475569" strokeWidth="1.6" />
+        <rect x={VX - 3.5} y="108" width="7" height="12" fill="#94a3b8" stroke="#475569" strokeWidth="1.2" />
+        {/* noms des pièces (vue de face) */}
+        <text x="74" y="104" fontSize="14" textAnchor="end" fill={NOIR}>centrage</text>
+        <text x="74" y="120" fontSize="14" fontWeight="700" textAnchor="end" fill={NOIR}>ST-R</text>
+        <line x1="76" y1="114" x2="82" y2="114" stroke={NOIR} strokeWidth="1.2" />
+        <text x="84" y="164" fontSize="14" textAnchor="end" fill={NOIR}>mobile</text>
+        <text x="84" y="180" fontSize="14" fontWeight="700" textAnchor="end" fill={NOIR}>MK-R3</text>
+        <text x="84" y="196" fontSize="14" textAnchor="end" fill={NOIR}>(ancre)</text>
+        <line x1="86" y1="190" x2={Math.min(xA, xB) - 2} y2="200" stroke={NOIR} strokeWidth="1.2" />
+        <text x="84" y="236" fontSize="14" textAnchor="end" fill={NOIR}>godet</text>
+        <text x="84" y="252" fontSize="14" fontWeight="700" textAnchor="end" fill={NOIR}>MB-3</text>
+        <line x1="86" y1="242" x2="91" y2="242" stroke={NOIR} strokeWidth="1.2" />
+        {/* vue de dessus */}
+        <text x={DX} y={DY - RD - 12} fontSize="14" fontWeight="700" textAnchor="middle" fill={GRIS}>vue de dessus</text>
+        <circle cx={DX} cy={DY} r={RD} fill="#fde68a" stroke="#475569" strokeWidth="3" />
+        {TRACEURS.map((t, i) => {
+          const p = R.phis[i];
+          return <circle key={i} cx={DX + t.r * Math.cos(p)} cy={DY + t.r * Math.sin(p)} r="2.6" fill={BLEU} />;
+        })}
+        <line x1={DX - AD * c} y1={DY - AD * sn} x2={DX + AD * c} y2={DY + AD * sn} stroke="#475569" strokeWidth="5" strokeLinecap="round" />
+        <circle cx={DX + (AD - 3) * c} cy={DY + (AD - 3) * sn} r="4" fill={ORANGE} stroke="#1e293b" strokeWidth="1" />
+        <circle cx={DX} cy={DY} r="4.5" fill="#94a3b8" stroke="#475569" strokeWidth="1.2" />
+        {/* sens de rotation vu de dessus (cohérent avec la vue de face : l'avant, en bas, va vers la gauche) */}
+        <path d={`M${DX + RD + 8} ${DY - 10} A${RD + 8} ${RD + 8} 0 0 1 ${DX + 10} ${DY + RD + 7}`} fill="none" stroke={ORANGE} strokeWidth="2.4" />
+        <Pointe x={DX + 2} y={DY + RD + 8} ux={-1} uy={0.15} c={ORANGE} k={0.8} />
+        {/* légende */}
+        <rect x="8" y="263" width="14" height="14" fill="#fde68a" stroke="#475569" />
+        <text x="28" y="275" fontSize="14" fill={NOIR}>échantillon, cisaillé entre l’ancre et la paroi</text>
+        <circle cx="15" cy="290" r="3.2" fill={BLEU} />
+        <text x="28" y="295" fontSize="14" fill={NOIR}>liquide, en vue de dessus</text>
+      </Svg>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', margin: '2px 0 8px' }}>
+        <button type="button" onClick={() => R.setJoue(!R.joue)} style={{ ...styleBouton(true, R.joue ? '#475569' : '#0369a1'), minHeight: 40 }}>{R.joue ? <><Pic n="pause" />Pause</> : <><Pic n="play" />Faire tourner le mobile</>}</button>
+        <button type="button" onClick={R.rejouer} style={{ ...styleBouton(false, '#0369a1'), minHeight: 40 }}><Pic n="refresh" />Rejouer</button>
+      </div>
+      <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.45, margin: '0 4px 8px' }}>Schéma de principe : les proportions du godet et de l’ancre sont respectées (23{NB}mm de large dans un godet de 36{NB}mm), la forme de l’ancre est simplifiée. Vue de dessus : le liquide est entraîné près de l’ancre et reste immobile contre la paroi ; il est cisaillé entre les deux.</div>
+    </div>
   );
 }
 
