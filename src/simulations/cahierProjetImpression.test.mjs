@@ -34,6 +34,9 @@ const s3 = seanceHtml({ cahier, n: 3, images, documents: docs, logo: '<svg class
 assert.ok(s3.includes('Cahier de projet · séance 3') && s3.includes('cr-tete') && s3.includes('<svg class="cr-logo">'), 'en-tête du compte rendu');
 assert.ok(s3.includes('<i>Date</i> 10/12/2026') && s3.includes('<i>Groupe</i> 7') && s3.includes('<i>Imprimé le</i> 17/12/2026'));
 assert.equal((s3.match(/<img /g) || []).length, 1, 'séance : seule l’image JPEG valide');
+assert.ok(s3.includes('<b>Figure 1</b> : Montage &lt;i&gt;à reflux&lt;/i&gt;'), 'figure numérotée, légende échappée');
+const deux = seanceHtml({ cahier, n: 3, images: [{ n: 3, legende: '', image: jpg }, { n: 3, legende: 'Schéma', image: jpg }, { n: 2, legende: 'ailleurs', image: jpg }] });
+assert.ok(deux.includes('<b>Figure 1</b></figcaption>') && deux.includes('<b>Figure 2</b> : Schéma') && !deux.includes('ailleurs') && !deux.includes('Figure 3'), 'numérotation par séance, dans l’ordre');
 assert.ok(s3.includes('Tableur : « Titrage &lt;b&gt;1&lt;/b&gt; »') && !s3.includes('Autre séance'), 'documents de la séance seulement, échappés');
 assert.ok(s3.includes('Hydrodistillation') && !s3.includes('Brouillon caché'), 'demandes de la séance');
 assert.ok(s3.includes('Noms et prénoms :') && !s3.includes('tstl1-01'), 'élève : noms à écrire à la main, pas d’identifiant');

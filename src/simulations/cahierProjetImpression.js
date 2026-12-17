@@ -38,6 +38,8 @@ export const STYLE_IMPRESSION_CAHIER = `
 `;
 
 const OUTILS_DOC = { tableur: 'Tableur', texte: 'Texte', grapheur: 'Grapheur' };
+// Figure numérotée : même numéro que dans le cahier en ligne (ordre d'ajout), pour retrouver les « (figure 2) » écrits dans le texte
+const figureHtml = (i, k) => `<figure data-cp-figure="${k}"><img src="${i.image}" alt="${echapper(i.legende || `Figure ${k}`)}"><figcaption><b>Figure ${k}</b>${i.legende ? ` : ${echapper(i.legende)}` : ''}</figcaption></figure>`;
 const champ = (libelle, texte) => (texte && String(texte).trim() ? `<div class="cp-etiq">${echapper(libelle)}</div><div class="cp-texte">${echapper(texte)}</div>` : '');
 
 // cahier : réponse du serveur (projet_cahier) ; images : [{ n, legende, image }] ; nom(pseudo) : nom à afficher (prénom du carnet pour le professeur)
@@ -51,7 +53,7 @@ export function cahierHtml({ cahier, images = [], nom = x => x, imprimeLe = '' }
       <h2>Séance ${s.n}${s.date ? ` · ${echapper(dateFr(s.date))}` : ''}</h2>
       ${champ('Objectifs de la séance', s.objectifs)}${champ('Ce que nous avons fait', s.travail)}${champ('Sources et outils utilisés', s.sources)}
       ${s.ia ? `<div class="cp-ia">Une IA a été utilisée${s.ia_verifie ? ' ; ses réponses ont été vérifiées dans une source fiable.' : ' ; <b>ses réponses n’ont pas été vérifiées</b>.'}</div>` : ''}
-      ${imgs.length ? `<div class="cp-images">${imgs.map(i => `<figure><img src="${i.image}" alt="${echapper(i.legende || 'Photo de la séance')}">${i.legende ? `<figcaption>${echapper(i.legende)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
+      ${imgs.length ? `<div class="cp-images">${imgs.map((i, k) => figureHtml(i, k + 1)).join('')}</div>` : ''}
       ${champ('Pense-bête pour la prochaine séance', s.pense)}
       ${s.retour ? `<div class="cp-retour"><b>Retour du professeur${s.retour_le ? ` (${echapper(dateFr(jourDe(s.retour_le)))})` : ''} :</b> ${echapper(s.retour)}</div>` : ''}
     </section>`;
@@ -104,7 +106,7 @@ export function seanceHtml({ cahier, n, images = [], documents = [], nom = x => 
     : `<div class="cp-noms"><b>Noms et prénoms :</b> ______________________________________________________________</div>`;
   const sujet = `<div class="cp-sujet"><div><b>Thématique :</b> ${cahier.thematique ? echapper(cahier.thematique) : '<span class="cp-vide">pas encore écrite</span>'}</div>
     <div><b>Problématique :</b> ${cahier.problematique ? echapper(cahier.problematique) : '<span class="cp-vide">pas encore écrite</span>'}</div></div>`;
-  const photos = imgs.length ? `<div class="cp-images">${imgs.map(i => `<figure><img src="${i.image}" alt="${echapper(i.legende || 'Photo de la séance')}">${i.legende ? `<figcaption>${echapper(i.legende)}</figcaption>` : ''}</figure>`).join('')}</div>` : '';
+  const photos = imgs.length ? `<div class="cp-images">${imgs.map((i, k) => figureHtml(i, k + 1)).join('')}</div>` : '';
   const listeDocs = docs.length ? `<ul class="cp-docs">${docs.map(d => `<li>${echapper(OUTILS_DOC[d.outil] || 'Document')} : « ${echapper(d.titre)} »</li>`).join('')}</ul><div class="cp-meta">Ces documents s’ouvrent et s’impriment depuis le cahier en ligne.</div>` : '';
   const tableDemandes = demandes.length ? `<table><thead><tr><th>Manipulation</th><th>Date prévue</th><th>État</th></tr></thead><tbody>${demandes.map(d =>
     `<tr><td>${echapper(d.titre)}</td><td>${echapper(dateFr(d.dateManip))}</td><td>${echapper(STATUTS[d.statut] || d.statut)}</td></tr>`).join('')}</tbody></table>` : '';

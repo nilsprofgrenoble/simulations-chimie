@@ -250,13 +250,13 @@ function Garde({ cahier, peutEcrire, onEnregistre, nom }) {
     </div>);
 }
 
-function Champ({ libelle, aide, valeur, set, lecture, rows = 3, max, data }) {
+function Champ({ libelle, aide, valeur, set, lecture, rows = 3, max, data, refChamp, onCurseur }) {
   return (
     <label style={{ display: 'grid', gap: 4, fontSize: 14, fontWeight: 700, color: KIT.txt }}>{libelle}
       {aide && !lecture && <span style={{ fontWeight: 500, color: GRIS, fontSize: 13, lineHeight: 1.4 }}>{aide}</span>}
       {lecture
         ? <div data-lecture={data} style={{ fontWeight: 400, whiteSpace: 'pre-wrap', lineHeight: 1.5, padding: '8px 10px', background: '#f8fafc', borderRadius: 10, minHeight: 20, color: valeur ? KIT.txt : GRIS }}>{valeur || '—'}</div>
-        : <textarea data-champ={data} value={valeur} maxLength={max} onChange={e => set(e.target.value)} rows={rows} style={{ ...champ, fontWeight: 400, lineHeight: 1.5, resize: 'vertical' }} />}
+        : <textarea ref={refChamp} data-champ={data} value={valeur} maxLength={max} onChange={e => set(e.target.value)} onSelect={onCurseur} onBlur={onCurseur} rows={rows} style={{ ...champ, fontWeight: 400, lineHeight: 1.5, resize: 'vertical' }} />}
     </label>);
 }
 
@@ -304,6 +304,24 @@ function Seance({ cahier, n, peutEcrire, prof, onRecharger, onImprimer }) {
   }, [cahier.id, n, onRecharger]);
   const set = k => v => { setS(x => ({ ...x, [k]: v })); setEtat(''); };
   const lecture = !peutEcrire;
+  // « Citer dans le texte » : écrit « (figure k) » dans « Ce que nous avons fait », à la place du curseur (à la fin si le curseur n'a jamais été posé)
+  const champTravail = useRef(null), curseur = useRef(null);
+  const noterCurseur = () => { const t = champTravail.current; if (t) curseur.current = [t.selectionStart, t.selectionEnd]; };
+  const citer = k => {
+    const ref = `(figure ${k})`;
+    setS(x => {
+      const t = x.travail || '', [a, b] = curseur.current && curseur.current[1] <= t.length ? curseur.current : [t.length, t.length];
+      const avant = t.slice(0, a), apres = t.slice(b);
+      const sep = avant && !/[\s(]$/.test(avant) ? ' ' : '', fin = apres && !/^[\s.,;:)]/.test(apres) ? ' ' : '';
+      const nv = `${avant}${sep}${ref}${fin}${apres}`;
+      if (nv.length > 30000) return x;
+      const pos = (avant + sep + ref).length;
+      curseur.current = [pos, pos];
+      setTimeout(() => { const el = champTravail.current; if (el) { el.focus(); el.setSelectionRange(pos, pos); } }, 0);
+      return { ...x, travail: nv };
+    });
+    setEtat('');
+  };
   return (
     <article data-seance-ouverte={n} style={{ ...carte, display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -325,8 +343,8 @@ function Seance({ cahier, n, peutEcrire, prof, onRecharger, onImprimer }) {
       {serveur?.retour && <div data-retour-prof style={{ display: 'flex', gap: 8, padding: '8px 12px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 12, fontSize: 14, color: KIT.txt, lineHeight: 1.45 }}><span style={{ color: ACCENT, flex: 'none' }}><Pic n="chat" t={20} /></span><span><b>Retour {prof ? 'que vous avez laissé' : 'de ton professeur'}{serveur.retour_le ? ` (${dateFr(jourDe(serveur.retour_le))})` : ''}&nbsp;:</b> {serveur.retour}</span></div>}
       {prerempli && peutEcrire && <div style={{ padding: '6px 10px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, fontSize: 13.5, color: '#14532d' }}>Pense-bête de la séance {n - 1}&nbsp;: <b>{prerempli}</b> <button type="button" onClick={() => set('objectifs')(prerempli)} style={lien}>En faire les objectifs</button></div>}
       <Champ libelle="Objectifs de la séance" valeur={s.objectifs} set={set('objectifs')} lecture={lecture} rows={2} max={2000} data="objectifs" />
-      <Champ libelle="Ce que nous avons fait" aide="Avec vos mots : recherches, expériences, mesures, résultats, décisions (par exemple un changement de sujet)." valeur={s.travail} set={set('travail')} lecture={lecture} rows={8} max={30000} data="travail" />
-      <ImagesSeance groupe={cahier.id} n={n} peutEcrire={peutEcrire} />
+      <Champ libelle="Ce que nous avons fait" aide="Avec vos mots : recherches, expériences, mesures, résultats, décisions (par exemple un changement de sujet)." valeur={s.travail} set={set('travail')} lecture={lecture} rows={8} max={30000} data="travail" refChamp={champTravail} onCurseur={noterCurseur} />
+      <ImagesSeance groupe={cahier.id} n={n} peutEcrire={peutEcrire} onCiter={citer} />
       <Champ libelle="Sources et outils utilisés" aide="D’où viennent vos informations ? Un texte copié tel quel doit être cité, entre guillemets." valeur={s.sources} set={set('sources')} lecture={lecture} rows={2} max={3000} data="sources" />
       <div style={{ display: 'grid', gap: 4, fontSize: 14, color: KIT.txt }}>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}><input type="checkbox" disabled={lecture} checked={s.ia} onChange={e => setS(x => ({ ...x, ia: e.target.checked, ia_verifie: e.target.checked && x.ia_verifie }))} /><span>Nous avons utilisé une IA</span></label>
