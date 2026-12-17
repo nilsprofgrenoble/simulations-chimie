@@ -101,14 +101,15 @@ export function tirageJustesse(rnd) {
 // Dixon : série de 5 à 8 valeurs (parfois avec une valeur éloignée) ; côté suspect sans ambiguïté, r jamais à moins de 10 % de Q_c
 export function tirageDixon(rnd) {
   const c = CONTEXTES[Math.floor(rnd() * CONTEXTES.length)], n = 5 + Math.floor(rnd() * 4), alpha = 0.05;
-  for (let i = 0; i < 4000; i++) {
+  const vouloir = rnd() < 0.5;   // 17 déc. : une série sur deux a une valeur aberrante (avant : environ une sur cinq, le défi finissait par « toujours non »)
+  for (let i = 0; i < 6000; i++) {
     const x = serie(n, c.xref, c.s0, rnd);
-    if (rnd() < 0.55) x[Math.floor(rnd() * n)] += (rnd() < 0.5 ? -1 : 1) * c.s0 * (2.5 + rnd() * 4);
+    if (rnd() < (vouloir ? 0.9 : 0.4)) x[Math.floor(rnd() * n)] += (rnd() < 0.5 ? -1 : 1) * c.s0 * (2.5 + rnd() * 4);
     const v = x.map(a => arr(a, c.dm)), s = [...v].sort((a, b) => a - b);
     if (new Set(v).size < n || !(s[n - 1] > s[0])) continue;
     if (Math.abs(r10(v, 'haut') - r10(v, 'bas')) < 0.06) continue;
     const d = dixon(v, alpha);
-    if (Math.abs(d.r / d.qc - 1) >= 0.1) return { ...c, alpha, vals: v, ...d };
+    if (d.aberrante === vouloir && Math.abs(d.r / d.qc - 1) >= 0.1) return { ...c, alpha, vals: v, ...d };
   }
   return null;
 }

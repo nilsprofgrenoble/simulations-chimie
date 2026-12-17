@@ -88,7 +88,7 @@ export function FicheBarrieres() {
         <line x1="14" y1="140" x2="280" y2="140" stroke={GRIS} strokeWidth="1.5" strokeDasharray="4 4"/><T x={20} y={156} c={GRIS}>réactifs</T>
         {prof(56, 88, ORANGE, 'ET₁ haut')}{prof(84, 114, VERT, '')}<T x={100} y={106} a="middle" c={VERT} w={800}>ET₁ bas</T>
         <T x={194} y={92} c={ORANGE} w={700}>C⁺ moins stable</T><T x={194} y={128} c={VERT} w={700}>C⁺ stable</T>
-        <T x={150} y={172} a="middle" c={GRIS}>ET₁ ressemble au carbocation (Hammond)</T>
+        <T x={150} y={172} a="middle" c={GRIS}>ET₁ ressemble au carbocation qui se forme</T>
       </svg>
       <Formule><msub><mi>E</mi><mtext>a</mtext></msub><mo>=</mo><msub><mi>E</mi><mrow><mtext>ET</mtext><mn>1</mn></mrow></msub><mo>−</mo><mi>E</mi><mo>(</mo><mtext>réactifs</mtext><mo>)</mo></Formule>
       <ul style={liste}>

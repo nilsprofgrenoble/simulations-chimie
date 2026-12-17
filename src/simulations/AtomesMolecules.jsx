@@ -447,7 +447,7 @@ export function SimulationAtomesMolecules() {
         <li>Le modèle de l’octet est utile pour les petits atomes (Z ≤ 18) ; il a des exceptions, vues plus tard.</li></ul></ARetenir>, tache: null },
   ];
   const ORDRE_PARC = [['gaz', 'valence', 'manque', 'anion', 'cation', 'vocab', 'proche', 'essentiel1'],
-    ['h2', 'hcl', 'o2', 'tirets', 'regle', 'h2o', 'co2', 'essentiel2', 'nh3', 'isomeres', 'fin']];
+    ['h2', 'hcl', 'o2', 'tirets', 'regle', 'h2o', 'co2', 'essentiel2', 'nh3', 'fin']];  // étape « isomeres » (C₂H₆O) retirée du parcours le 17 déc. : isomérie hors programme de 2GT (réversible : l'étape reste définie plus haut)
   const ETAPES = ORDRE_PARC[parc - 1].map(id => TOUTES.find(e => e.id === id));
   useEffect(() => {           // à l'arrivée sur une étape, on met en place sa situation de départ
     if (mode !== 'guide') return;
