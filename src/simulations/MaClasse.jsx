@@ -467,7 +467,9 @@ function Travaux({ detail, recharger, cours = COURS, Vue = null }) {
         pages.push(`<section class="cr-copie">${enteteCompteRendu({ titre: titreCourt(x.titre) || 'Compte rendu', devoir: detail.titre, eleve: e.identifiant, mp })}${corps}</section>`);
       }
       if (!pages.length) { setImpr('Aucun compte rendu à imprimer pour cette liste d’élèves.'); return; }
-      const ok = imprimerPage({ titre: `${detail.titre} · comptes rendus`, corps: paginer(pages.join(''), mp1), styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU + cssMiseEnPage(mp1, LOGO_SVG) + '.cr-copie{break-after:page}.cr-copie:last-child{break-after:auto}' });
+      const { resoudreImagesHtml } = await import('./texteImagesReseau');   // images rangées à part : liens d'affichage
+      const tout = await resoudreImagesHtml(pages.join(''));
+      const ok = imprimerPage({ titre: `${detail.titre} · comptes rendus`, corps: paginer(tout, mp1), styleSup: style.replace(/body\{[^}]*\}/, '') + STYLE_COMPTE_RENDU + cssMiseEnPage(mp1, LOGO_SVG) + '.cr-copie{break-after:page}.cr-copie:last-child{break-after:auto}' });
       setImpr(ok ? `${pages.length} compte${pages.length > 1 ? 's' : ''} rendu${pages.length > 1 ? 's' : ''} envoyé${pages.length > 1 ? 's' : ''} à l’impression.` : MSG_FENETRE_BLOQUEE);
     } catch (err) { setImpr(message(err)); }
   };

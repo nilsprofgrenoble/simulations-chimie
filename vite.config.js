@@ -43,7 +43,7 @@ function securite(env) {
     "default-src 'self'",
     "script-src 'self' 'unsafe-eval'",                 // 'unsafe-eval' : exigé par Plotly 1.58 dès son chargement (vérifié)
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: " + supabase,      // images des documents rangées à part (liens signés, supabase/80)
     "font-src 'self' data:",
     "connect-src 'self' " + supabase,
     "frame-src 'self'",
