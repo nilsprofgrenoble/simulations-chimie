@@ -81,8 +81,8 @@ const AIDE = [
   'Pour changer le style d’un paragraphe (titre, liste…), placez le curseur dedans ; pour plusieurs paragraphes, sélectionnez-les.',
   'Indices et exposants : sélectionnez le texte puis x₂ ou x² (H₂O, m², mol·L⁻¹). « Insertion › Symboles et unités » insère lettres grecques, flèches, ± × ° et unités courantes.',
   'Taille du texte : sélectionnez le texte puis choisissez sa taille (en points ; le texte normal fait 12 pt).',
-  'Tableau : Insertion → Tableau en pose un vide. Cliquez dans une case pour écrire (Tabulation : case suivante ; après la dernière, une ligne s’ajoute ; Entrée : à la ligne ; Échap : sortir). Taille du texte, gras, couleurs et alignement : barre d’outils du haut, comme pour le texte. Tirez le bord d’une colonne pour l’élargir.',
-  'Barre « Tableau » (au-dessus du tableau) : ajouter ou supprimer des lignes et des colonnes, Fusionner / Séparer, bordures, légende. Plusieurs cases : glissez de l’une à l’autre, ou Maj + clic sur la dernière (sur tablette : « Choisir plusieurs cases », puis touchez la dernière).',
+  'Tableau : Insertion → Tableau en pose un vide. Cliquez dans une case pour écrire (flèches : case voisine ; Tabulation : case suivante ; après la dernière, une ligne s’ajoute ; Entrée : à la ligne ; Échap : sortir). Taille du texte, gras, couleurs et alignement : barre d’outils du haut, comme pour le texte. Tirez le bord d’une colonne pour l’élargir.',
+  'Barre « Tableau » (au-dessus du tableau) : ajouter ou supprimer des lignes et des colonnes, Fusionner / Séparer, bordures, légende. Plusieurs cases : glissez de l’une à l’autre, ou Maj + clic sur la dernière (Suppr les vide toutes d’un coup) (sur tablette : « Choisir plusieurs cases », puis touchez la dernière).',
   'Image, dessin ou tableau à côté du texte : le bouton à droite de la figure la place à gauche du texte, puis à droite, puis en pleine ligne. Deux figures placées à gauche se mettent côte à côte ; tirez le coin d’une image pour régler la largeur de la colonne de texte qui reste.',
   'Menu « Insertion » : un graphique ou un tableau préparé dans le tableur (dans le tableur, bouton « Au compte rendu »), un tableau simple à saisir ici (✎ pour le modifier ensuite), une image (photo ou schéma, réduite automatiquement), un dessin, un saut de page, des symboles et unités.',
   'Équation (bouton « Équation » ou Insertion › Équation) : vraies fractions, exposants, indices et racines. Au clavier : / fraction, ^ exposant, _ indice, flèches pour se déplacer, Entrée pour valider. Cliquez sur une équation pour la modifier.',
@@ -567,6 +567,37 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
       else placerDans(c.td, c.td.textContent.length);
     }, 0);
   };
+  // Plusieurs cases choisies (aucune n'est en cours de saisie) : Suppr / Retour arrière vident toutes les cases choisies d'un coup ; les flèches déplacent
+  // la sélection (Maj + flèche l'agrandit). Renvoie true si la touche a été utilisée.
+  const toucheSelectionCases = ev => {
+    const te = tabEditRef.current, x = te && figDeTableau(docRef.current, te.id); if (!x) return false;
+    if (surToucheHistorique(h, ev, true)) { pousser(); return true; }   // Ctrl+Z / Ctrl+Y marchent aussi quand plusieurs cases sont choisies
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+    if (ev.key === 'Delete' || ev.key === 'Backspace') {
+      ev.preventDefault();
+      actionTab(o => { const r = rectSel(o); return { rows: o.rows.map((l, a) => l.map((v, b) => (a >= r.a && a <= r.c && b >= r.b && b <= r.d ? '' : v))) }; });
+      return true;
+    }
+    const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[ev.key];
+    if (!d) return false;
+    ev.preventDefault();
+    const nl = x.f.rows.length, nc = x.f.rows[0].length, s = te.sel, i2 = s.i2 ?? s.i, j2 = s.j2 ?? s.j;
+    const ni = Math.max(0, Math.min(nl - 1, i2 + d[0])), nj = Math.max(0, Math.min(nc - 1, j2 + d[1]));
+    if (ev.shiftKey) { setTabEdit({ id: te.id, sel: { ...s, i2: ni, j2: nj } }); return true; }
+    const td = celluleCouvrante(racine.current, te.id, ni, nj), c = td && celluleDe(td);
+    if (c) { activerCase(c.td, c.id, c.i, c.j, texteCase(c.td).length); setTabEdit({ id: c.id, sel: { i: c.i, j: c.j, i2: c.i, j2: c.j } }); }
+    return true;
+  };
+  // Après un glissé sur plusieurs cases, aucun élément de la page n'a le focus : la touche est donc écoutée sur tout le document
+  const toucheSelRef = useRef(null); toucheSelRef.current = toucheSelectionCases;
+  useEffect(() => {
+    const f = ev => {
+      if (ev.defaultPrevented || !tabEditRef.current || (caseActive.current && caseActive.current.td)) return;
+      const a = document.activeElement; if (a && a !== document.body && !(racine.current && racine.current.contains(a))) return;   // un champ ou un bouton ailleurs a le focus : on ne touche à rien
+      toucheSelRef.current(ev);
+    };
+    document.addEventListener('keydown', f); return () => document.removeEventListener('keydown', f);
+  }, []);
   const toucheCase = (ev, c) => {
     if (ev.key === 'Escape') { ev.preventDefault(); const td = c.td; fermerTabDirect(); td.blur(); return; }
     if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); return; }
@@ -574,6 +605,22 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const raccourci = (ev.ctrlKey || ev.metaKey) && !ev.altKey && { b: 'b', i: 'i', u: 'u' }[ev.key.toLowerCase()];
     if (raccourci) { ev.preventDefault(); actionTab(basculerCases(raccourci)); return; }
     if ((ev.key === 'a' || ev.key === 'A') && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); const r = document.createRange(); r.selectNodeContents(c.td); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+    const fl = { ArrowUp: 'h', ArrowDown: 'b', ArrowLeft: 'g', ArrowRight: 'd' }[ev.key];
+    if (fl && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {   // flèches : on passe à la case voisine quand le curseur est au bord du texte de la case
+      const sel = window.getSelection(), t = texteCase(c.td), off = offsetDans(c.td), ligne = t.slice(0, off ?? 0);
+      if (off !== null && sel && sel.isCollapsed) {
+        const dans = (fl === 'g' && off === 0) || (fl === 'd' && off >= t.length) || (fl === 'h' && !ligne.includes('\n')) || (fl === 'b' && !t.slice(off).includes('\n'));
+        if (dans) {
+          const tr = c.td.parentElement, j0 = Number(c.td.getAttribute('data-c')), i0 = tr.rowIndex;
+          let cible = null, pos = 0;
+          if (fl === 'h' || fl === 'b') { cible = celluleCouvrante(racine.current, c.id, fl === 'h' ? i0 - 1 : i0 + (c.td.rowSpan || 1), j0); if (cible) pos = Math.min(off, texteCase(cible).length); }
+          else { const cases = [...c.td.closest('table').querySelectorAll('td, th')], v = cases[cases.indexOf(c.td) + (fl === 'g' ? -1 : 1)]; if (v) { cible = v; pos = fl === 'g' ? texteCase(v).length : 0; } }
+          const d = cible && celluleDe(cible);
+          if (d) { ev.preventDefault(); activerCase(d.td, d.id, d.i, d.j, pos); setTabEdit({ id: d.id, sel: { i: d.i, j: d.j, i2: d.i, j2: d.j } }); }
+        }
+      }
+      return;
+    }
     if (ev.key !== 'Tab') return;
     ev.preventDefault();   // Tabulation : case suivante (Maj : précédente) ; après la dernière case, une ligne est ajoutée
     const cases = [...c.td.closest('table').querySelectorAll('td, th')], k = cases.indexOf(c.td), suiv = cases[k + (ev.shiftKey ? -1 : 1)];
