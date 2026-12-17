@@ -55,5 +55,19 @@ const tx = texteTabule(p, 25, { pas: 1 }, '17/12/2026').split('\n');
 ok(tx[7].split('\t')[0] === 'V (mL)' && tx.length === 8 + 26, 'texte : en-tête, titres, 26 lignes');
 ok(tx[8].split('\t')[1].includes(','), 'texte : virgule décimale');
 
+// conductimétrie
+const pc = { becher: [{ id: 'hcl', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } };
+const fs = feuille(pc, 4, { pas: 0.1, grandeur: 'sigma' }, '17/12/2026');
+ok(fs.c.A1.includes('conductimétrique') && fs.c.A4.includes('Kohlrausch') && fs.c.A5.includes('Vanýsek'), 'conductimétrie : en-tête');
+ok(fs.c.C8 === 'σ simulée (mS/cm)', 'colonne σ : ' + fs.c.C8);
+ok(fs.gx[0].s[0].p.startsWith('C8') && fs.gx[0].ty === 'σ (mS/cm)', 'graphique sur σ');
+ok(Object.values(fs.c).includes('σ mesurée (mS/cm)'), 'colonne σ mesurée');
+const tC = tableau(pc, 4, { pas: 1, sigma: true, corrige: true, derivee: false, especes: false });
+ok(tC.titres[2].startsWith('σ corrigée') && Math.abs(tC.lignes[4][2] - tC.lignes[4][2]) === 0, 'σ corrigée de la dilution');
+const tS = tableau(pc, 4, { pas: 1, sigma: true, derivee: false, especes: false });
+ok(Math.abs(tC.lignes[4][2] - tS.lignes[4][2] * 104 / 100) < 1e-12, 'facteur (V0 + Veau + V) / (V0 + Veau)');
+const fcit = feuille({ becher: [{ id: 'citrique-0', c: 0.01 }], V0: 20, Veau: 80, burette: { id: 'naoh', c: 0.1 } }, 10, { grandeur: 'sigma' });
+ok(!Object.values(fcit.c).some(v => String(v).startsWith('σ')), 'sans λ connue : pas de colonne σ (rien d’inventé)');
+
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

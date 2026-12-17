@@ -10,14 +10,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KIT, lireNombre, useEtatPersistant } from "../commun";
 import { CLE_ARDUINO } from "../passerelleArduino";
-import { ESPECES, SOURCES, espece, systeme, formuleForme, trouver } from "./simTitrageCatalogue";
-import { courbe, pHTitrage, repartition, systemesTitrage, diagnosticBurette } from "./simTitrageModele";
-import { feuille, texteTabule, HYPOTHESES } from "./simTitrageExport";
+import { ESPECES, SOURCES, SOURCES_LAMBDA, espece, systeme, formuleForme, trouver } from "./simTitrageCatalogue";
+import { courbe, pHTitrage, repartition, systemesTitrage, diagnosticBurette, conductivite } from "./simTitrageModele";
+import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_SIGMA, sigmaAffichee } from "./simTitrageExport";
 
 const ACCENT = '#0369a1';
 const CLE = 'simtitrage-v1';
 const INIT = { becher: [{ id: 'phosphorique-0', c: '0,050' }], V0: '10', Veau: '40', burette: { id: 'naoh', c: '0,100' }, Vb: 25,
-  derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true };
+  derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false };
 const BECHER_MAX = 4, GARDEES_MAX = 3;
 // Indicateurs colorés : zones de virage d'après la table « Acid-Base Indicators » (LibreTexts, d'après le CRC Handbook)
 const INDICATEURS = [
@@ -40,6 +40,7 @@ const GARDEES = [{ trait: '7 5', c: '#64748b' }, { trait: '2 4', c: '#64748b' },
 const nombre = s => { const x = lireNombre(String(s)); return Number.isFinite(x) ? x : NaN; };
 const ecrire = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—');
 const virgule = x => String(x).replace('.', ',');
+const ecrireS = x => (Math.abs(x) >= 1 ? x.toFixed(3) : x.toPrecision(3)).replace('.', ',');
 
 // Paramètres numériques valides (ou une erreur lisible)
 function lireParams(E) {
@@ -108,13 +109,14 @@ function useLargeur(ref) {
 }
 const graduations = (max, cible) => { const brut = max / cible, p = 10 ** Math.floor(Math.log10(brut)), pas = [1, 2, 5, 10].map(k => k * p).find(s => s >= brut) || p * 10; const t = []; for (let x = 0; x <= max + 1e-9; x += pas) t.push(Number(x.toFixed(10))); return t; };
 
-function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, indic, ids, etroit }) {
+// serie : { val (point → ordonnée), max, pas, nom, unite } ; pour le pH : max 14, pas 2
+function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, indic, ids, etroit, serie, absente }) {
   const boite = useRef(null), W = useLargeur(boite);
   const fs = etroit ? 13 : 16, mg = { g: etroit ? 38 : 52, d: derivee ? (etroit ? 40 : 56) : 16, h: 14, b: etroit ? 38 : 46 };
   const H1 = etroit ? 270 : 390, H2 = etroit ? 180 : 230;
   mg.h = fs + 10;   // place pour les noms des courbes au sommet
   const lx = W - mg.g - mg.d, X = V => mg.g + (V / Vmax) * lx;
-  const Y1 = ph => mg.h + (1 - ph / 14) * (H1 - mg.h - mg.b);
+  const Y1 = y => mg.h + (1 - y / serie.max) * (H1 - mg.h - mg.b);
   const dMax = Math.max(1e-6, ...pts.map(q => Math.abs(q.d))), Yd = d => mg.h + (1 - Math.abs(d) / (dMax * 1.08)) * (H1 - mg.h - mg.b);
   const Y2 = pc => mg.h + (1 - pc / 100) * (H2 - mg.h - mg.b);
   const chemin = (arr, fx, fy) => arr.map((q, i) => `${i ? 'L' : 'M'}${fx(q).toFixed(1)},${fy(q).toFixed(1)}`).join('');
@@ -139,22 +141,23 @@ function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, 
         <defs><pattern id="hachures-ind" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" strokeWidth="2"/></pattern></defs>
         {ind && <g data-zone-indicateur="1"><rect x={mg.g} y={Y1(ind.zone[1])} width={lx} height={Y1(ind.zone[0]) - Y1(ind.zone[1])} fill="url(#hachures-ind)" opacity=".45"/>
           <text x={mg.g + 6} y={Y1(ind.zone[1]) - 4} fontSize={fs - 1} fill="#334155">{ind.nom} : {virgule(ind.zone[0])} à {virgule(ind.zone[1])}</text></g>}
-        {[0, 2, 4, 6, 8, 10, 12, 14].map(ph => <g key={ph}><line x1={mg.g} y1={Y1(ph)} x2={W - mg.d} y2={Y1(ph)} stroke="#e2e8f0"/><text x={mg.g - 6} y={Y1(ph) + fs / 3} fontSize={fs} textAnchor="end" fill="#334155">{ph}</text></g>)}
+        {graduations(serie.max, 7).map(y => <g key={y}><line x1={mg.g} y1={Y1(y)} x2={W - mg.d} y2={Y1(y)} stroke="#e2e8f0"/><text x={mg.g - 6} y={Y1(y) + fs / 3} fontSize={fs} textAnchor="end" fill="#334155">{virgule(y)}</text></g>)}
         <line x1={mg.g} y1={mg.h} x2={mg.g} y2={H1 - mg.b} stroke="#334155"/>
-        <text x={mg.g + 6} y={mg.h + fs} fontSize={fs} fill="#0f172a" fontWeight="700">pH</text>
+        <text x={mg.g + 6} y={mg.h + fs} fontSize={fs} fill="#0f172a" fontWeight="700">{serie.nom}{serie.unite ? ` (${serie.unite})` : ''}</text>
         {axeV(H1)}
         {gardees.map((g, i) => <g key={i} data-courbe-gardee={i}>
-          <path d={chemin(g.pts, q => X(q.V), q => Y1(q.pH))} fill="none" stroke={GARDEES[i].c} strokeWidth="2" strokeDasharray={GARDEES[i].trait}/>
-          <text x={X(g.pts[Math.floor(g.pts.length * 0.82)].V)} y={Y1(g.pts[Math.floor(g.pts.length * 0.82)].pH) - 6} fontSize={fs - 2} fill="#475569">courbe {i + 1}</text></g>)}
+          <path d={chemin(g.pts, q => X(q.V), q => Y1(q.y))} fill="none" stroke={GARDEES[i].c} strokeWidth="2" strokeDasharray={GARDEES[i].trait}/>
+          <text x={X(g.pts[Math.floor(g.pts.length * 0.82)].V)} y={Y1(g.pts[Math.floor(g.pts.length * 0.82)].y) - 6} fontSize={fs - 2} fill="#475569">courbe {g.num}</text></g>)}
         {derivee && <g data-derivee="1">
           <path d={chemin(pts, q => X(q.V), q => Yd(q.d))} fill="none" stroke="#b45309" strokeWidth="1.8" strokeDasharray="2 3"/>
           <line x1={W - mg.d} y1={mg.h} x2={W - mg.d} y2={H1 - mg.b} stroke="#b45309"/>
           <text x={W - 4} y={mg.h - 4} fontSize={fs - 2} fill="#b45309" textAnchor="end">dpH/dV (mL⁻¹)</text>
           {[0, 0.5].map(f => <g key={f}><line x1={W - mg.d} x2={W - mg.d + 4} y1={Yd(dMax * 1.08 * f)} y2={Yd(dMax * 1.08 * f)} stroke="#b45309"/><text x={W - mg.d + 6} y={Yd(dMax * 1.08 * f) + fs / 3} fontSize={fs - 3} fill="#b45309">{ecrire(dMax * 1.08 * f, dMax > 10 ? 0 : 1)}</text></g>)}
         </g>}
-        <path data-courbe-ph="1" d={chemin(pts, q => X(q.V), q => Y1(q.pH))} fill="none" stroke={ACCENT} strokeWidth="3"/>
+        {absente ? <text x={mg.g + lx / 2} y={H1 / 2} fontSize={fs} textAnchor="middle" fill="#b45309" fontWeight="700">{absente}</text> : <>
+          <path data-courbe-ph="1" data-grandeur={serie.nom} d={chemin(pts, q => X(q.V), q => Y1(serie.val(q)))} fill="none" stroke={ACCENT} strokeWidth="3"/>
+          <circle cx={xc} cy={Y1(pts.length ? valeurPour(pts, curseur, serie.val) : 0)} r="5" fill="#fff" stroke="#0f172a" strokeWidth="2"/></>}
         <line x1={xc} y1={mg.h} x2={xc} y2={H1 - mg.b} stroke="#0f172a" strokeWidth="1.5"/>
-        <circle cx={xc} cy={Y1(pts.length ? pHPour(pts, curseur) : 7)} r="5" fill="#fff" stroke="#0f172a" strokeWidth="2"/>
       </svg>
       {repart && formes.length > 0 && <svg width={W} height={H2} viewBox={`0 0 ${W} ${H2}`} role="img" aria-label="Répartition des espèces en pourcentage" {...pointeur} style={{ display: 'block', touchAction: 'none', cursor: 'ew-resize', marginTop: 4 }}>
         {[0, 50, 100].map(pc => <g key={pc}><line x1={mg.g} y1={Y2(pc)} x2={W - mg.d} y2={Y2(pc)} stroke="#e2e8f0"/><text x={mg.g - 6} y={Y2(pc) + fs / 3} fontSize={fs} textAnchor="end" fill="#334155">{pc}</text></g>)}
@@ -174,9 +177,9 @@ function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, 
       </svg>}
     </div>);
 }
-function pHPour(pts, V) { // interpolation sur la courbe affichée (le texte du curseur, lui, est calculé exactement)
+function valeurPour(pts, V, val) { // interpolation sur la courbe affichée (le texte du curseur, lui, est calculé exactement)
   const n = pts.length - 1, Vm = pts[n].V, k = Math.max(0, Math.min(n - 1, Math.floor(V / Vm * n))), a = pts[k], b = pts[k + 1], t = (V - a.V) / (b.V - a.V || 1);
-  return a.pH + (b.pH - a.pH) * t;
+  return val(a) + (val(b) - val(a)) * t;
 }
 
 // ── page ──
@@ -189,20 +192,30 @@ export function SimulateurTitrage() {
   const lu = lireParams(E), erreur = lu.erreur, cleP = lu.p ? JSON.stringify(lu.p) : '';
   const p = useMemo(() => (cleP ? JSON.parse(cleP) : null), [cleP]);   // mêmes réglages → même objet (pas de recalcul inutile)
   const Vmax = E.Vb;
-  const pts = useMemo(() => (p ? courbe(p, Vmax, etroit ? 300 : 500) : []), [p, Vmax, etroit]);
+  const conducti = E.grandeur === 'sigma';
+  const pts = useMemo(() => (p ? courbe(p, Vmax, etroit ? 300 : 500, { sigma: conducti }) : []), [p, Vmax, etroit, conducti]);
+  const manquants = conducti && pts.manquants ? pts.manquants : [];
+  const serie = useMemo(() => {
+    if (!conducti || !p) return { val: q => q.pH, max: 14, nom: 'pH', unite: '' };
+    const val = q => sigmaAffichee(p, q, E.corrige) ?? 0;
+    const m = Math.max(1e-6, ...pts.map(val));
+    const pas = graduations(m * 1.1, 6), max = pas[pas.length - 1] < m * 1.05 ? pas[pas.length - 1] + (pas[1] - pas[0]) : pas[pas.length - 1];
+    return { val, max, nom: E.corrige ? 'σ corrigée' : 'σ', unite: 'mS/cm' };
+  }, [conducti, p, pts, E.corrige]);
+  const cleSerie = `${E.grandeur}-${E.corrige}`;
   const ids = useMemo(() => (p ? systemesTitrage(p) : []), [p]);
   const diag = useMemo(() => (p ? diagnosticBurette(p, Vmax) : { ok: true }), [p, Vmax]);
   const curseur = Math.min(curseurBrut, Vmax);   // burette raccourcie : le trait reste sur le graphique
   const lecture = useMemo(() => {
     if (!p) return null;
-    const ph = pHTitrage(p, curseur);
-    return { ph, rep: repartition(p, curseur, ph) };
-  }, [p, curseur]);
+    const ph = pHTitrage(p, curseur), sg = conducti ? conductivite(p, curseur, ph) : null;
+    return { ph, rep: repartition(p, curseur, ph), sigma: sg && sg.sigma != null ? sigmaAffichee(p, { V: curseur, sigma: sg.sigma }, E.corrige) : null };
+  }, [p, curseur, conducti, E.corrige]);
   const flash = t => { setMsg(t); setTimeout(() => setMsg(''), 5000); };
 
   const majBecher = (i, f) => maj({ becher: E.becher.map((x, j) => (j === i ? { ...x, ...f } : x)) });
-  const resume = p ? `Bécher : ${E.V0} mL de ${E.becher.map(x => `${espece(x.id)?.formule} ${x.c} mol/L`).join(' + ')}${nombre(E.Veau) > 0 ? ` + ${E.Veau} mL d’eau` : ''} — Burette : ${espece(E.burette.id)?.formule} ${E.burette.c} mol/L (${Vmax} mL)` : '';
-  const opts = { pas: E.pas, derivee: E.expDer, especes: E.expPct };
+  const resume = p ? `${conducti ? 'Suivi conductimétrique — ' : ''}Bécher : ${E.V0} mL de ${E.becher.map(x => `${espece(x.id)?.formule} ${x.c} mol/L`).join(' + ')}${nombre(E.Veau) > 0 ? ` + ${E.Veau} mL d’eau` : ''} — Burette : ${espece(E.burette.id)?.formule} ${E.burette.c} mol/L (${Vmax} mL)` : '';
+  const opts = { pas: E.pas, derivee: E.expDer, especes: E.expPct, grandeur: E.grandeur, sigma: E.expSigma || conducti, corrige: E.corrige };
   const versTableur = () => {
     if (!p) return;
     try { localStorage.setItem(CLE_ARDUINO, JSON.stringify({ v: 1, t: Date.now(), titre: 'Titrage simulé', source: 'simulation', feuilles: [feuille(p, Vmax, opts)] })); }
@@ -211,7 +224,11 @@ export function SimulateurTitrage() {
     flash(w ? 'Le tableur s’ouvre dans un autre onglet : la simulation y est ajoutée comme nouvel onglet « Simulation ».' : 'Le navigateur a bloqué le nouvel onglet : autorisez-le, ou ouvrez le tableur (menu « Mes outils ») dans les 12 heures.');
   };
   const copier = async () => { if (!p) return; try { await navigator.clipboard.writeText(texteTabule(p, Vmax, opts)); flash('Tableau copié : collez-le dans un tableur (Ctrl + V).'); } catch { flash('La copie n’a pas marché sur ce navigateur.'); } };
-  const garder = () => { if (!p) return; setGardees(g => [...g, { pts, resume }].slice(-GARDEES_MAX)); flash('Courbe gardée en pointillés : changez un réglage pour comparer.'); };
+  const garder = () => {
+    if (!p || manquants.length) return;
+    setGardees(g => { const num = (g.length ? g[g.length - 1].num : 0) + 1; return [...g, { num, cle: cleSerie, resume, pts: pts.map(q => ({ V: q.V, y: serie.val(q) })) }].slice(-GARDEES_MAX); });
+    flash('Courbe gardée en pointillés : changez un réglage pour comparer.');
+  };
 
   const blocBecher = <section style={carte} data-bloc="becher">
     <h3 style={titreCarte}>Bécher</h3>
@@ -236,20 +253,25 @@ export function SimulateurTitrage() {
   </section>;
   const blocAffichage = <section style={carte} data-bloc="affichage">
     <h3 style={titreCarte}>Affichage</h3>
-    <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" checked={E.derivee} onChange={ev => maj({ derivee: ev.target.checked })}/> Dérivée dpH/dV (axe de droite, pointillés)</label>
+    <div role="radiogroup" aria-label="Grandeur suivie" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 8 }}>
+      {[['pH', 'pH-métrie'], ['sigma', 'Conductimétrie']].map(([k, t]) => <button key={k} type="button" role="radio" aria-checked={E.grandeur === k} data-grandeur-choix={k} onClick={() => maj({ grandeur: k })}
+        style={{ ...petitBouton, padding: '8px 6px', background: E.grandeur === k ? ACCENT : '#fff', color: E.grandeur === k ? '#fff' : KIT.txt, borderColor: E.grandeur === k ? ACCENT : KIT.bord }}>{t}</button>)}
+    </div>
+    {conducti && <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" data-corrige="1" checked={E.corrige} onChange={ev => maj({ corrige: ev.target.checked })}/> σ corrigée de la dilution, σ × (V₀ + V<sub>eau</sub> + V) / (V₀ + V<sub>eau</sub>)</label>}
+    {!conducti && <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" checked={E.derivee} onChange={ev => maj({ derivee: ev.target.checked })}/> Dérivée dpH/dV (axe de droite, pointillés)</label>}
     <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" checked={E.repart} onChange={ev => maj({ repart: ev.target.checked })}/> Répartition des espèces (%)</label>
-    <label style={{ display: 'block', fontSize: 14.5 }}>Indicateur coloré{' '}
+    {!conducti && <label style={{ display: 'block', fontSize: 14.5 }}>Indicateur coloré{' '}
       <select data-indicateur="1" value={E.indic} onChange={ev => maj({ indic: ev.target.value })} style={{ fontSize: 15, padding: '5px 6px', borderRadius: 8, width: '100%', marginTop: 4 }}>
-        <option value="">aucun</option>{INDICATEURS.map(i => <option key={i.id} value={i.id}>{i.nom} ({virgule(i.zone[0])} – {virgule(i.zone[1])}, {i.teintes})</option>)}</select></label>
+        <option value="">aucun</option>{INDICATEURS.map(i => <option key={i.id} value={i.id}>{i.nom} ({virgule(i.zone[0])} – {virgule(i.zone[1])}, {i.teintes})</option>)}</select></label>}
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
       <button type="button" data-garder="1" onClick={garder} style={petitBouton}>Garder cette courbe</button>
       {gardees.length > 0 && <button type="button" onClick={() => setGardees([])} style={petitBouton}>Effacer les courbes gardées ({gardees.length})</button>}
     </div>
-    {gardees.length > 0 && <ol style={{ margin: '8px 0 0', paddingLeft: 20, fontSize: 13, color: KIT.txt2 }}>{gardees.map((g, i) => <li key={i}>courbe {i + 1} : {g.resume}</li>)}</ol>}
+    {gardees.length > 0 && <ol style={{ margin: '8px 0 0', paddingLeft: 20, fontSize: 13, color: KIT.txt2, listStyle: 'none' }}>{gardees.map(g => <li key={g.num}>courbe {g.num} : {g.resume}{g.cle !== cleSerie ? ' (autre grandeur : non tracée)' : ''}</li>)}</ol>}
   </section>;
   const blocHypotheses = <section data-hypotheses="1" style={{ ...carte, background: KIT.fond }}>
     <h3 style={{ ...titreCarte, fontSize: 15 }}>Hypothèses du modèle</h3>
-    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES} Au-delà d’environ 0,1 mol/L, l’écart avec un vrai pH-mètre grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle.</p>
+    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{conducti ? ' ' + HYPOTHESES_SIGMA : ''} Au-delà d’environ 0,1 mol/L, l’écart avec un vrai pH-mètre grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle.</p>
   </section>;
 
   const pKaUtilises = ids.map(id => { const s = systeme(id); return { id, t: `${formuleForme(s, 0)} : pKa ${s.pKas.map(x => virgule(x)).join(' ; ')}`, note: s.note, src: s.src }; });
@@ -268,6 +290,7 @@ export function SimulateurTitrage() {
           <li>Faites glisser le <b>trait vertical</b> (ou flèches du clavier) : pH et pourcentage de chaque espèce au même volume.</li>
           <li>Adaptez le protocole (prise d’essai, dilution, titrant…) ; « Garder cette courbe » permet de comparer deux réglages.</li>
           <li><b>Ouvrir dans le tableur</b> : la courbe simulée arrive dans un onglet ; collez vos mesures dans les colonnes « V mesuré » et « pH mesuré » pour superposer les deux courbes.</li>
+          <li><b>Conductimétrie</b> (carte Affichage) : la courbe σ = f(V) remplace la courbe de pH, éventuellement corrigée de la dilution ; elle n’est tracée que si la conductivité de chaque ion est connue.</li>
           <li>Le logiciel ne donne ni volume équivalent ni pKa : c’est à vous de les exploiter.</li>
         </ol></div>}
       <div style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr' : 'minmax(320px, 380px) 1fr', gap: 14, alignItems: 'start' }}>
@@ -277,9 +300,12 @@ export function SimulateurTitrage() {
             {erreur ? <p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</p> : <>
               {!diag.ok && <p role="status" data-alerte-burette="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
                 {diag.raison === 'au-dela' ? 'Aucun saut de pH dans la burette : il se produirait au-delà. Réduisez la prise d’essai ou augmentez la concentration du titrant.' : 'Aucun saut de pH net, même au-delà de la burette : le titrage ne serait pas exploitable ainsi (espèce trop diluée ou trop faible ?).'}</p>}
-              <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee} repart={E.repart} indic={E.indic} ids={ids} etroit={etroit}/>
+              {manquants.length > 0 && <p role="status" data-sigma-absente="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
+                Conductivité non simulée : la conductivité ionique molaire de {manquants.join(', ')} n’est pas dans les tables utilisées, et on n’invente pas de valeur. Choisissez la pH-métrie, ou d’autres espèces.</p>}
+              <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee && !conducti} repart={E.repart} indic={conducti ? '' : E.indic} ids={ids} etroit={etroit}
+                serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''}/>
               {lecture && <div data-lecture="1" aria-live="polite" style={{ marginTop: 8, padding: '8px 10px', background: KIT.fond, borderRadius: 10, fontSize: etroit ? 14.5 : 16, lineHeight: 1.5 }}>
-                <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}</b>
+                <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{lecture.sigma != null ? ` ; ${E.corrige ? 'σ corrigée' : 'σ'} = ${ecrireS(lecture.sigma)} mS/cm` : ''}</b>
                 {lecture.rep.map(r => { const s = systeme(r.id); return <span key={r.id}> ; {r.pct.map((pc, k) => ({ pc, k })).filter(x => x.pc >= 0.5).map(x => `${formuleForme(s, x.k)} ${ecrire(x.pc, 0)} %`).join(', ')}</span>; })}
               </div>}
             </>}
@@ -293,6 +319,7 @@ export function SimulateurTitrage() {
               <label>Un point tous les{' '}<select value={E.pas} onChange={ev => maj({ pas: Number(ev.target.value) })} style={{ fontSize: 14, borderRadius: 6 }}>{[0.05, 0.1, 0.2, 0.5, 1].map(v => <option key={v} value={v}>{virgule(v)} mL</option>)}</select></label>
               <label><input type="checkbox" checked={E.expDer} onChange={ev => maj({ expDer: ev.target.checked })}/> colonne dérivée</label>
               <label><input type="checkbox" checked={E.expPct} onChange={ev => maj({ expPct: ev.target.checked })}/> colonnes des espèces (%)</label>
+              {!conducti && <label><input type="checkbox" checked={E.expSigma} onChange={ev => maj({ expSigma: ev.target.checked })}/> colonne conductivité σ</label>}
             </div>
             <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>Le tableur de la Paillasse demande un compte. Sans compte, « Copier le tableau » puis collez dans le tableur de votre choix.</p>
             {msg && <p role="status" style={{ margin: '6px 0 0', fontWeight: 700, color: ACCENT }}>{msg}</p>}
@@ -308,7 +335,7 @@ export function SimulateurTitrage() {
           <div data-sources="1" style={{ marginTop: 10, fontSize: 13, color: KIT.txt2, lineHeight: 1.5 }}>
             {pKaUtilises.length > 0 && <p style={{ margin: '0 0 4px' }}><b>Constantes utilisées (25 °C)</b> : {pKaUtilises.map(x => x.t).join(' — ')}.</p>}
             {pKaUtilises.filter(x => x.note).map(x => <p key={x.id} style={{ margin: '0 0 4px' }}>{formuleForme(systeme(x.id), 0)} : {x.note}</p>)}
-            <p style={{ margin: 0 }}>Sources : {sourcesUtilisees.map(s => SOURCES[s]).join(' ; ') || SOURCES.DEF}{E.indic ? ' ; ' + SOURCE_INDIC : ''}. Ke = 1,0·10⁻¹⁴.</p>
+            <p style={{ margin: 0 }}>Sources : {sourcesUtilisees.map(s => SOURCES[s]).join(' ; ') || SOURCES.DEF}{E.indic && !conducti ? ' ; ' + SOURCE_INDIC : ''}{conducti || E.expSigma ? ' ; conductivités ioniques molaires : ' + Object.values(SOURCES_LAMBDA).join(' ; ') : ''}. Ke = 1,0·10⁻¹⁴.</p>
           </div>
         </div>
       </div>
