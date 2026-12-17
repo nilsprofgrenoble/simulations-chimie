@@ -139,7 +139,7 @@ function Carrousel({ onStart, profil }) {
     { cle: 'sim', titre: 'Simuler', sous: 'Comprendre en manipulant', gif: simGif, jpg: simJpg, alt: 'Animation : une simulation de titrage, parcours guidé puis exploration libre et défi',
       texte: 'Manipuler, se tromper, recommencer : simulations, exercices et fiches de la seconde au post-bac.', pastille: 'Ouvert à tous',
       actions: [{ t: 'Choisir mon niveau', f: () => { const e = document.getElementById('titre-niveaux'); if (e) { e.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }] },
-    { cle: 'direct', titre: 'Questions en direct', sous: 'Toute la classe répond, en une minute', gif: directAnim, jpg: directFixe, alt: 'Animation : le code de la séance affiché en grand au tableau, une question avec le nombre d’élèves qui ont répondu, puis la correction avec les réponses de la classe',
+    { cle: 'direct', titre: 'Questions en direct', sous: 'Toute la classe répond, en une minute', gif: directAnim, jpg: directFixe, alt: 'Animation : au tableau, une question et le nombre d’élèves qui ont répondu ; sur le téléphone de l’élève, sa réponse ; puis la correction (« Bravo, c’est juste ! ») et le top 5 de la séance',
       texte: prof || eleve
         ? 'Une question au tableau, les élèves répondent sur leur téléphone avec un code, sans compte. Réponses et classement s’affichent en direct.'
         : 'Une question au tableau ; les élèves répondent sur leur téléphone, sans compte. Vous : compte enseignant gratuit, créé en 2 min.',
