@@ -19,6 +19,7 @@ import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
 import FenetreExemples from "./SimTitrageExemplesFenetre";
 import { etatExemple, encoderTitrage, decoderTitrage } from "./simTitrageExemples";
+import { INDICATEURS, GROUPES_INDIC, HYPOTHESES_INDIC, indicateur, sourceIndic, descrIndic, bandeau, zoneVirage, teintePoint } from "./simTitrageIndicateurs";
 import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees } from "./simTitrageExport";
 
 const ACCENT = '#0369a1';
@@ -26,19 +27,6 @@ const CLE = 'simtitrage-v1';
 const INIT = { becher: [{ id: 'phosphorique-0', c: '0,050' }], V0: '10', Veau: '40', burette: { id: 'naoh', c: '0,100' }, Vb: 25,
   derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false, electrode: 'pt', ref: 'esh', px: '', exclus: [], element: '', phMode: 'calcule', phVal: '7' };
 const BECHER_MAX = 4, GARDEES_MAX = 3;
-// Indicateurs colorés : zones de virage d'après la table « Acid-Base Indicators » (LibreTexts, d'après le CRC Handbook)
-const INDICATEURS = [
-  { id: 'helianthine', nom: 'hélianthine (méthylorange)', zone: [3.2, 4.4], teintes: 'rouge → jaune' },
-  { id: 'vbc', nom: 'vert de bromocrésol', zone: [3.8, 5.4], teintes: 'jaune → bleu' },
-  { id: 'rm', nom: 'rouge de méthyle', zone: [4.8, 6.0], teintes: 'rouge → jaune' },
-  { id: 'bbt', nom: 'bleu de bromothymol', zone: [6.0, 7.6], teintes: 'jaune → bleu' },
-  { id: 'rp', nom: 'rouge de phénol', zone: [6.6, 8.0], teintes: 'jaune → rouge' },
-  { id: 'bt', nom: 'bleu de thymol (2e virage)', zone: [8.0, 9.6], teintes: 'jaune → bleu' },
-  { id: 'php', nom: 'phénolphtaléine', zone: [8.2, 10.0], teintes: 'incolore → rose' },
-  { id: 'tph', nom: 'thymolphtaléine', zone: [9.4, 10.6], teintes: 'incolore → bleu' },
-  { id: 'jar', nom: 'jaune d’alizarine R', zone: [10.1, 12.0], teintes: 'jaune → rouge' },
-];
-const SOURCE_INDIC = 'zones de virage : table « Acid-Base Indicators », LibreTexts (d’après le CRC Handbook)';
 // Traits distincts sans la couleur
 const TRAITS = ['', '9 5', '2 4', '12 4 2 4', '16 6', '5 3 1 3'];
 const COULEURS = ['#0f766e', '#b45309', '#7c3aed', '#be185d', '#1d4ed8', '#4d7c0f', '#9f1239'];
@@ -121,7 +109,7 @@ const graduationsEntre = (min, max, cible) => { const brut = (max - min) / cible
 const graduations = (max, cible) => { const brut = max / cible, p = 10 ** Math.floor(Math.log10(brut)), pas = [1, 2, 5, 10].map(k => k * p).find(s => s >= brut) || p * 10; const t = []; for (let x = 0; x <= max + 1e-9; x += pas) t.push(Number(x.toFixed(10))); return t; };
 
 // serie : { val (point → ordonnée), max, pas, nom, unite } ; pour le pH : max 14, pas 2
-function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, indic, formes, etroit, serie, absente, mesures = null }) {
+function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, zone = null, bande = null, nomInd = '', formes, etroit, serie, absente, mesures = null }) {
   const boite = useRef(null), W = useLargeur(boite);
   const fs = etroit ? 13 : 16, mg = { g: etroit ? 38 : 52, d: derivee ? (etroit ? 40 : 56) : 16, h: 14, b: etroit ? 38 : 46 };
   const H1 = etroit ? 270 : 390, H2 = etroit ? 180 : 230;
@@ -137,7 +125,6 @@ function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, 
   const pointeur = { onPointerDown: ev => { glisser.current = true; ev.currentTarget.setPointerCapture?.(ev.pointerId); setCurseur(versV(ev)); },
     onPointerMove: ev => { if (glisser.current) setCurseur(versV(ev)); }, onPointerUp: () => { glisser.current = false; }, onPointerCancel: () => { glisser.current = false; } };
   const clavier = ev => { const pas = ev.shiftKey ? 1 : 0.1; if (ev.key === 'ArrowRight') { setCurseur(Math.min(Vmax, curseur + pas)); ev.preventDefault(); } if (ev.key === 'ArrowLeft') { setCurseur(Math.max(0, curseur - pas)); ev.preventDefault(); } };
-  const ind = INDICATEURS.find(i => i.id === indic);
   // formes de la répartition, avec trait et couleur propres ; étiquette placée au sommet de chaque courbe
   const axeV = (H) => <g>
     <line x1={mg.g} y1={H - mg.b} x2={W - mg.d} y2={H - mg.b} stroke="#334155"/>
@@ -149,8 +136,8 @@ function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, 
     <div ref={boite} data-graphiques="1" className="sans-zoom">   {/* le curseur se fait glisser au doigt : pas de loupe du site sur ces graphiques */}
       <svg width={W} height={H1} viewBox={`0 0 ${W} ${H1}`} role="img" aria-label={`Courbe de titrage ${serie.nom} = f(V)`} tabIndex={0} onKeyDown={clavier} {...pointeur} style={{ display: 'block', touchAction: 'none', cursor: 'ew-resize', outline: 'none' }}>
         <defs><pattern id="hachures-ind" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" strokeWidth="2"/></pattern></defs>
-        {ind && <g data-zone-indicateur="1"><rect x={mg.g} y={Y1(ind.zone[1])} width={lx} height={Y1(ind.zone[0]) - Y1(ind.zone[1])} fill="url(#hachures-ind)" opacity=".45"/>
-          <text x={mg.g + 6} y={Y1(ind.zone[1]) - 4} fontSize={fs - 1} fill="#334155">{ind.nom} : {virgule(ind.zone[0])} à {virgule(ind.zone[1])}</text></g>}
+        {zone && (() => { const yh = Math.max(mg.h, Math.min(H1 - mg.b, Y1(zone.hi))), yb = Math.max(mg.h, Math.min(H1 - mg.b, Y1(zone.lo))); return yb - yh > 0 && <g data-zone-indicateur="1"><rect x={mg.g} y={yh} width={lx} height={yb - yh} fill="url(#hachures-ind)" opacity=".45"/>
+          <text x={mg.g + 6} y={yh > mg.h + fs + 4 ? yh - 4 : yb + fs} fontSize={fs - 1} fill="#334155">{zone.texte}</text></g>; })()}
         {graduationsEntre(ymin, serie.max, 7).map(y => <g key={y}><line x1={mg.g} y1={Y1(y)} x2={W - mg.d} y2={Y1(y)} stroke="#e2e8f0"/><text x={mg.g - 6} y={Y1(y) + fs / 3} fontSize={fs} textAnchor="end" fill="#334155">{virgule(y)}</text></g>)}
         <line x1={mg.g} y1={mg.h} x2={mg.g} y2={H1 - mg.b} stroke="#334155"/>
         <text x={mg.g + 6} y={mg.h + fs} fontSize={fs} fill="#0f172a" fontWeight="700">{serie.nom}{serie.unite ? ` (${serie.unite})` : ''}</text>
@@ -174,6 +161,16 @@ function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, 
         </g>}
         <line x1={xc} y1={mg.h} x2={xc} y2={H1 - mg.b} stroke="#0f172a" strokeWidth="1.5"/>
       </svg>
+      {bande && <div data-bandeau-teinte="1" style={{ marginTop: 2 }}>
+        <svg width={W} height={34} viewBox={`0 0 ${W} 34`} role="img" aria-label={`Teinte du bécher avec l’indicateur ${nomInd}`} shapeRendering="crispEdges" {...pointeur} style={{ display: 'block', touchAction: 'none', cursor: 'ew-resize' }}>
+          {bande.couleurs ? <>
+            {pts.map((q, i) => i < pts.length - 1 && <rect key={i} x={X(q.V)} y={4} width={Math.max(0.5, X(pts[i + 1].V) - X(q.V) + 0.6)} height={22} fill={bande.couleurs[i]}/>)}
+            <rect x={mg.g} y={4} width={lx} height={22} fill="none" stroke="#94a3b8"/>
+            <line x1={xc} y1={0} x2={xc} y2={30} stroke="#0f172a" strokeWidth="1.5"/>
+          </> : <text x={mg.g + 6} y={20} fontSize={fs - 2} fill="#b45309">{bande.absent}</text>}
+          <text x={mg.g - 6} y={20} fontSize={fs - 3} textAnchor="end" fill="#334155">teinte</text>
+        </svg>
+      </div>}
       {repart && formes.length > 0 && <svg width={W} height={H2} viewBox={`0 0 ${W} ${H2}`} role="img" aria-label="Répartition des espèces en pourcentage" {...pointeur} style={{ display: 'block', touchAction: 'none', cursor: 'ew-resize', marginTop: 4 }}>
         {[0, 50, 100].map(pc => <g key={pc}><line x1={mg.g} y1={Y2(pc)} x2={W - mg.d} y2={Y2(pc)} stroke="#e2e8f0"/><text x={mg.g - 6} y={Y2(pc) + fs / 3} fontSize={fs} textAnchor="end" fill="#334155">{pc}</text></g>)}
         <line x1={mg.g} y1={mg.h} x2={mg.g} y2={H2 - mg.b} stroke="#334155"/>
@@ -275,9 +272,13 @@ export function SimulateurTitrage() {
     const q = pointUnique(p, curseur, exclus), rep = repartitionPoint(q);
     return { q, ph: q.pH, rep, val: fabriqueVal(p, grandeur, E.corrige, electrode, E.ref, px)(q) };
   }, [p, curseur, exclus, grandeur, E.corrige, electrode, E.ref, px]);
+  const ind = indicateur(E.indic);
+  const zoneInd = zoneVirage(ind, grandeur, { refE: (REFERENCES.find(r => r.id === E.ref) || REFERENCES[0]).E, electrode, px });
+  const bandeInd = useMemo(() => (ind ? bandeau(ind, pts) : null), [ind, pts]);
+  const teinteLue = ind && lecture ? teintePoint(ind, lecture.q) : null;
   const sansCompte = !useSession()?.profil;   // le tableur demande un compte : sans compte, « Copier le tableau » reste possible
   const flash = t => { setMsg(t); setTimeout(() => setMsg(''), 5000); };
-  const chargerExemple = ex => { setE(e => ({ ...e, ...etatExemple(ex), indic: '' })); setExemples(false); setCurseur(0); setGardees([]); flash(`Titrage chargé : ${ex.titre}. Modifiez ce que vous voulez.`); };
+  const chargerExemple = ex => { setE(e => ({ ...e, ...etatExemple(ex) })); setExemples(false); setCurseur(0); setGardees([]); flash(`Titrage chargé : ${ex.titre}. Modifiez ce que vous voulez.`); };
 
   const majBecher = (i, f) => maj({ becher: E.becher.map((x, j) => (j === i ? { ...x, ...f } : x)) });
   const suivi = { sigma: 'Suivi conductimétrique — ', E: 'Suivi potentiométrique — ', pX: `Suivi de ${nomPX(px)} — ` }[grandeur] || '';
@@ -352,9 +353,12 @@ export function SimulateurTitrage() {
     <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" checked={E.repart} onChange={ev => maj({ repart: ev.target.checked })}/> Répartition des espèces (%)</label>
     {E.repart && elements.length > 1 && <label style={{ display: 'block', fontSize: 14.5, margin: '0 0 6px 22px' }}>de l’élément{' '}<select data-element="1" value={element} onChange={ev => maj({ element: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, maxWidth: '100%' }}>
       {elements.map(c => <option key={c} value={c}>{nomElement(c)}</option>)}</select></label>}
-    {grandeur === 'pH' && <label style={{ display: 'block', fontSize: 14.5 }}>Indicateur coloré{' '}
+    <label style={{ display: 'block', fontSize: 14.5 }}>Indicateur coloré de fin de titrage{' '}
       <select data-indicateur="1" value={E.indic} onChange={ev => maj({ indic: ev.target.value })} style={{ fontSize: 15, padding: '5px 6px', borderRadius: 8, width: '100%', marginTop: 4 }}>
-        <option value="">aucun</option>{INDICATEURS.map(i => <option key={i.id} value={i.id}>{i.nom} ({virgule(i.zone[0])} – {virgule(i.zone[1])}, {i.teintes})</option>)}</select></label>}
+        <option value="">aucun</option>
+        {GROUPES_INDIC.map(([t, titre]) => <optgroup key={t} label={titre}>{INDICATEURS.filter(i => i.type === t).map(i => <option key={i.id} value={i.id}>{i.nom} ({descrIndic(i)})</option>)}</optgroup>)}
+      </select></label>
+    {ind && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>La teinte du bécher s’affiche dans le bandeau sous la courbe{zoneInd ? ' ; la zone de virage est hachurée sur la courbe' : ''}.{ind.note ? ' ' + ind.note : ''}</p>}
     {inv.solides.length > 0 && <fieldset data-precipites="1" style={{ border: `1px solid ${KIT.bord}`, borderRadius: 10, margin: '10px 0 0', padding: '6px 10px 8px' }}>
       <legend style={{ fontSize: 14, fontWeight: 700, padding: '0 4px' }}>Précipités possibles</legend>
       {inv.solides.map(id => { const so = SOLIDES.find(x => x.id === id); return <label key={id} style={{ display: 'block', fontSize: 14 }}><input type="checkbox" data-solide={id} checked={!exclus.includes(id)}
@@ -370,7 +374,7 @@ export function SimulateurTitrage() {
   </section>;
   const blocHypotheses = <section data-hypotheses="1" style={{ ...carte, background: KIT.fond }}>
     <h3 style={{ ...titreCarte, fontSize: 15 }}>Hypothèses du modèle</h3>
-    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention ci-dessous.{exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
+    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''}{ind ? ' ' + HYPOTHESES_INDIC[ind.type] : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention ci-dessous.{exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
   </section>;
 
   // constantes et notes des couples et espèces présents
@@ -418,11 +422,12 @@ export function SimulateurTitrage() {
                 {mesuresVisibles && mesures.grandeur === 'E' && ' La carte envoie la tension qu’elle mesure : choisissez la même électrode de référence que sur le montage pour comparer.'}</p>}
               {manquants.length > 0 && <p role="status" data-sigma-absente="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
                 Conductivité non simulée : la conductivité ionique molaire de {manquants.join(', ')} n’est pas dans les tables utilisées, et on n’invente pas de valeur. Choisissez la pH-métrie, ou d’autres espèces.</p>}
-              <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} indic={grandeur === 'pH' ? E.indic : ''} formes={formes} etroit={etroit}
+              <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} zone={zoneInd} bande={bandeInd} nomInd={ind ? ind.nom : ''} formes={formes} etroit={etroit}
                 serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''} mesures={mesuresVisibles}/>
               {lecture && <div data-lecture="1" aria-live="polite" style={{ marginTop: 8, padding: '8px 10px', background: KIT.fond, borderRadius: 10, fontSize: etroit ? 14.5 : 16, lineHeight: 1.5 }}>
                 <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : (conducti ? ecrireS(lecture.val) : ecrire(lecture.val, potentio ? 3 : 2)) + (serie.unite ? ' ' + serie.unite : '')}` : ''}</b>
                 {grandeur !== 'pH' && potentio && lecture.val == null && <span> (une seule forme du couple rédox est présente)</span>}
+                {teinteLue && teinteLue.c && <span data-teinte-lue="1"> ; teinte <span aria-hidden="true" style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 4, background: teinteLue.c, border: '1px solid #94a3b8', verticalAlign: '-2px' }}/> {teinteLue.texte}</span>}
                 {Object.entries(lecture.rep).filter(([, parts]) => parts.filter(x => x.pct >= 0.5).length > 1 || parts.some(x => x.solide)).map(([c, parts]) => <span key={c}> ; {parts.filter(x => x.pct >= 0.5).map(x => `${x.f} ${ecrire(x.pct, 0)} %`).join(', ')}</span>)}
               </div>}
             </>}
@@ -456,7 +461,7 @@ export function SimulateurTitrage() {
               ...autres.filter(x => !x.redox).map(x => `${x.f} : ${x.constante || `log β = ${virgule(Number(x.logK.toFixed(2)))}`}`),
               ...solidesPresents.map(x => `${x.f} : ${x.pKs != null ? `pKs = ${virgule(x.pKs)}` : x.redox}`)].join(' — ')}.</>}</p>}
             {notes.map(t => <p key={t} style={{ margin: '0 0 4px' }}>{t}</p>)}
-            <p style={{ margin: 0 }}>Sources : {sourcesTxt.join(' ; ') || SOURCES.DEF}{E.indic && grandeur === 'pH' ? ' ; ' + SOURCE_INDIC : ''}. Ke = 1,0·10⁻¹⁴.</p>
+            <p style={{ margin: 0 }}>Sources : {sourcesTxt.join(' ; ') || SOURCES.DEF}{ind ? ' ; ' + sourceIndic(ind) : ''}. Ke = 1,0·10⁻¹⁴.</p>
           </div>
         </div>
       </div>

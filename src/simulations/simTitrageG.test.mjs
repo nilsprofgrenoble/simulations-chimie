@@ -4,6 +4,7 @@ import * as M from './simTitrageModele.js';
 import { REACTIFS, chargeReactif, ESPECES_SOL, SOLIDES, SOURCES_CHIMIE, COMPOSANTS } from './simChimie.js';
 import { SOURCES } from './simTitrageCatalogue.js';
 import { EXEMPLES, etatExemple } from './simTitrageExemples.js';
+import { indicateur, teintePoint, bandeau, zoneVirage } from './simTitrageIndicateurs.js';
 
 let n = 0, ko = 0;
 const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC', m); } };
@@ -163,6 +164,30 @@ for (const ex of EXEMPLES) {
   const trouves = pics.slice(0, ex.Ve.length).map(z => z[1]).sort((a, b) => a - b);
   ok(trouves.length === ex.Ve.length && ex.Ve.every((v, k) => Math.abs(trouves[k] - v) <= 0.25), `exemple ${ex.id} : sauts ${trouves.map(v => v.toFixed(2)).join(' ; ')} au lieu de ${ex.Ve.join(' ; ')}`);
   ok(etatExemple(ex).becher.length === ex.p.becher.length, `état de l’exemple ${ex.id}`);
+}
+// ── indicateurs colorés : le virage (moitié des deux teintes) tombe près de l'équivalence ──
+{
+  const virage = (ex, lo, hi) => {
+    const e = EXEMPLES.find(x => x.id === ex), ind = indicateur(e.indic), exclus = [...(e.exclus || []), ...Object.keys(G.exclusParDefaut(e.p))];
+    const pts = G.courbe(e.p, e.Vb, 500, { exclus }), t = pts.map(q => teintePoint(ind, q));
+    const k = t.findIndex((x, i) => i > 0 && x.f != null && t[i - 1].f != null && (t[i - 1].f - 0.5) * (x.f - 0.5) <= 0 && x.f !== t[i - 1].f);
+    const V = k > 0 ? pts[k].V : NaN; ok(V >= lo && V <= hi, `virage de ${ind.nom} (${ex}) à ${V} mL, attendu entre ${lo} et ${hi}`);
+    ok(bandeau(ind, pts).couleurs?.length === pts.length, `bandeau de teinte (${ex})`);
+    return { V, t, pts };
+  };
+  virage('hcl-naoh', 9.95, 10.05);            // BBT : saut très raide
+  virage('ethanoique-naoh', 9.9, 10.05);      // phénolphtaléine
+  virage('ammoniac-hcl', 9.9, 10.1);          // rouge de méthyle
+  virage('fer-cerium', 9.95, 10.05);          // ferroïne
+  virage('fer-dichromate', 9.5, 9.75);        // diphénylamine sulfonique : vire ≈ 4 % avant (E° 0,85 V proche de 0,771 V) — sans H₃PO₄, erreur connue
+  virage('durete', 14.7, 15.05);              // calmagite : virage quand Mg²⁺ est complexé
+  virage('mohr', 10.0, 10.3);                 // Ag₂CrO₄ juste après l'équivalence
+  const ca = virage('calcium-edta', 0, 9.5);  // Ca²⁺ seul : virage bien avant l'équivalence (CaIn⁻ trop faible)
+  ok(ca.V < 9.5, 'calmagite avec Ca²⁺ seul : virage prématuré (d’où l’ajout de Mg²⁺)');
+  // zones sur l'axe : rédox converti dans la référence ECS ; complexo en pMg
+  const z = zoneVirage(indicateur('ferroine'), 'E', { refE: 0.2444, electrode: 'pt' }); pr(z.lo, 1.147 - 0.05916 - 0.2444, 1e-9, 'zone de la ferroïne par rapport à l’ECS');
+  pr(zoneVirage(indicateur('calmagite'), 'pX', { px: 'Mg' }).lo, Math.log10(4.9e5) - 1, 1e-9, 'zone de la calmagite en pMg');
+  ok(teintePoint(indicateur('calmagite'), { ok: true, pH: 7, libres: {}, conc: {}, solides: {} }).absent, 'calmagite hors pH 10 : pas de teinte');
 }
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);
