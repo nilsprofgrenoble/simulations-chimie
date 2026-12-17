@@ -16,14 +16,14 @@ export const TEINTES_ESPECES = {
   FeCl_1: ['#d9a400', 60], FeCl_2: ['#d9a400', 60], Fe3Y: ['#d8b400', 100], Fe2: ['#9ccc9c', 1],
   Cu: ['#4aa3df', 12], CuNH3_1: ['#3f86d8', 25], CuNH3_2: ['#3170d0', 35], CuNH3_3: ['#2152c0', 45], CuNH3_4: ['#1a3fb0', 55], CuY: ['#3d8fd8', 40],
   Cu_ethylenediamine_1: ['#3a5fd0', 40], Cu_ethylenediamine_2: ['#3b2fb0', 60], Cu_Cl_1: ['#3aa58a', 15],
-  Ni: ['#4caf50', 5], NiNH3_6: ['#6a5fcf', 7], NiY: ['#4a9fb0', 10], Ni_ethylenediamine_3: ['#8a4fcf', 10], Ni_hcn_4: ['#e8d060', 10],
+  Ni: ['#4caf50', 5], NiNH3_6: ['#6a5fcf', 7], NiY: ['#5a78c8', 10], Ni_ethylenediamine_3: ['#8a4fcf', 10], Ni_hcn_4: ['#e8d060', 10],
   Co: ['#e07aa0', 5], CoY: ['#c06090', 8], Cr3: ['#3f7f5b', 15],
 };
 // précipité → teinte (blanc par défaut)
 export const TEINTES_SOLIDES = {
   AgBr: '#efe8c0', AgI: '#f2e05a', Ag2CrO4: '#b4442c', Ag2O: '#5a3a1a', PbI2: '#f5d000', FeOH3: '#9a4a1a', FeOH2: '#a8c8a0',
   CuOH2: '#4a8fd0', NiOH2: '#7cc47c', CoOH2: '#e08aa8', CuS: '#1a1a1a', PbS: '#1a1a1a', Ag2S: '#1a1a1a', FeS: '#1a1a1a', NiS: '#1a1a1a', CoS: '#1a1a1a',
-  CdS: '#f2c200', MnS: '#e8c0b0', MnO2: '#4a2a10', PbO: '#f0c800', HgO: '#c0301a', BaCrO4: '#f2d000', Ag3PO4: '#f0d860', CuCrO4: '#c08a20',
+  CdS: '#f2c200', MnS: '#6f8f4e', MnO2: '#4a2a10', PbO: '#f0c800', HgO: '#c0301a', BaCrO4: '#f2d000', Ag3PO4: '#f0d860', CuCrO4: '#c08a20',
   Ag2CO3: '#f0eac8', FeCO3: '#d8d0b0', Fe3PO42: '#c8d8e8', CuI: '#f2efe8',
 };
 // teinte des formes d'un indicateur : déjà donnée par simTitrageIndicateurs (couleur hexadécimale)

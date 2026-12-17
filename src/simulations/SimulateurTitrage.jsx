@@ -276,6 +276,7 @@ export function SimulateurTitrage() {
   const recu = useMesuresArduino(tp || 'aucun');
   const mesures = useMemo(() => (tp ? mesuresDe(recu) : null), [tp, recu]);
   const [curseurBrut, setCurseur] = useState(0), [gardees, setGardees] = useState([]), [notice, setNotice] = useState(false), [msg, setMsg] = useState(partage === 'abime' ? 'Le lien de partage est incomplet : réglages habituels affichés.' : partage ? 'Titrage partagé chargé. Vous pouvez le modifier librement.' : '');
+  const minuterieMsg = useRef(null);   // un seul message à la fois : le nouveau n'est pas effacé par la minuterie de l'ancien
   const [etape, setEtape] = useState('becher'), [constOuv, setConstOuv] = useState(false), [exemples, setExemples] = useState(false);   // étape de réglage ouverte (1 bécher… 4 indicateur)
   const racine = useRef(null), Wp = useLargeur(racine), etroit = Wp < 860;
   const maj = f => setE(e => ({ ...e, ...f }));
@@ -344,8 +345,8 @@ export function SimulateurTitrage() {
   const cleBur = p ? `${p.burette.id}|${p.burette.c}` : '';
   const couleurBurette = useMemo(() => { if (!cleBur) return '#ffffff'; const [id, c] = cleBur.split('|'); try { return couleurSolution(pointUnique({ becher: [{ id, c: Number(c) }], V0: 1, Veau: 0, burette: { id, c: 0 } }, 0)).fond; } catch { return '#ffffff'; } }, [cleBur]);
   const sansCompte = !useSession()?.profil;   // le tableur demande un compte : sans compte, « Copier le tableau » reste possible
-  const flash = t => { setMsg(t); setTimeout(() => setMsg(''), 5000); };
-  const chargerExemple = ex => { setE(e => ({ ...e, ...etatExemple(ex) })); setExemples(false); setCurseur(0); setGardees([]); flash(`Titrage chargé : ${ex.titre}. Modifiez ce que vous voulez.`); };
+  const flash = (t, duree = 5000) => { setMsg(t); clearTimeout(minuterieMsg.current); minuterieMsg.current = setTimeout(() => setMsg(''), duree); };
+  const chargerExemple = ex => { setE(e => ({ ...e, ...etatExemple(ex) })); setExemples(false); setCurseur(0); setGardees([]); flash(`Titrage chargé : ${ex.titre}. ${ex.note || 'Modifiez ce que vous voulez.'}`, ex.note ? 20000 : 5000); };
 
   const majBecher = (i, f) => maj({ becher: E.becher.map((x, j) => (j === i ? { ...x, ...f } : x)) });
   const suivi = { sigma: 'Suivi conductimétrique — ', E: 'Suivi potentiométrique — ', pX: `Suivi de ${nomPX(px)} — ` }[grandeur] || '';

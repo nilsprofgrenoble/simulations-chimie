@@ -180,7 +180,6 @@ for (const ex of EXEMPLES) {
   virage('ethanoique-naoh', 9.9, 10.05);      // phénolphtaléine
   virage('ammoniac-hcl', 9.9, 10.1);          // rouge de méthyle
   virage('fer-cerium', 9.95, 10.05);          // ferroïne
-  virage('fer-dichromate', 9.5, 9.75);        // diphénylamine sulfonique : vire ≈ 4 % avant (E° 0,85 V proche de 0,771 V) — sans H₃PO₄, erreur connue
   virage('durete', 14.7, 15.05);              // NET : virage quand Mg²⁺ est complexé
   virage('mohr', 10.0, 10.3);                 // Ag₂CrO₄ juste après l'équivalence
   virage('retour-ammoniac', 9.8, 10.2);      // dosage en retour : rouge de méthyle à la fin de l'excès d'acide
@@ -224,9 +223,7 @@ for (const [m, eFe, eCe] of [['h2so4', 0.68, 1.44], ['hcl', 0.70, 1.28], ['hclo4
   const a = G.courbe(pm, 20, 200, { exclus: ['MnO2'] }), b = G.courbe({ ...pm, milieu: 'h2so4' }, 20, 200, { exclus: ['MnO2'] });
   pr(b[150].Ept - a[150].Ept, 0, 0.002, 'permanganate en excès : potentiel inchangé par le milieu');
   pr(a[50].Ept - b[50].Ept, 0.771 - 0.68, 0.003, 'sel de Mohr : palier du fer abaissé de 0,091 V en H₂SO₄');
-  // dpas : avec H₃PO₄, le virage (0,85 V) tombe après l'équivalence du fer
-  const d = G.courbe({ becher: [{ id: 'feso4', c: 0.06 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 40, burette: { id: 'k2cr2o7', c: 0.01 }, milieu: 'h3po4' }, 25, 500);
-  const v = d.find(q => q.Ept != null && q.Ept > 0.85); ok(v && v.V > 9.95 && v.V < 10.3, `dpas en milieu H₃PO₄ : virage juste après l’équivalence (${v && v.V.toFixed(2)} mL)`);
+  ok(!indicateur('dpas') && !indicateur('dpa') && !indicateur('methylene') && !indicateur('indigo'), 'indicateurs rédox à deux électrons retirés (2e relecture)');
 }
 // ── bibliothèque CRC (17 déc. soir) : vitamine C et aspirine par la soude ──
 for (const [id, pKa] of [['ascorbique-0', 4.04], ['acetylsalicylique-0', 3.48]]) {

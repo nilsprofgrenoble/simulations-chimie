@@ -31,6 +31,7 @@ export default function FenetreExemples({ onChoix, onFermer }) {
               <b style={{ display: 'block', fontSize: 14.5, lineHeight: 1.3, color: ACCENT }}>{x.titre}</b>
               <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2, marginTop: 3, lineHeight: 1.35 }}>
                 Bécher : {x.p.becher.map(b => reactif(b.id)?.formule).join(' + ')}{x.p.pHFixe != null ? ` (pH ${String(x.p.pHFixe).replace('.', ',')} imposé)` : ''} · Burette : {reactif(x.p.burette.id)?.formule} · {NOM_GRANDEUR[x.grandeur]}{x.indic ? ` · indicateur : ${indicateur(x.indic).nom}` : ''}</span>
+              {x.note && <span data-note-exemple="1" style={{ display: 'block', fontSize: 12.5, color: '#92400e', marginTop: 3, lineHeight: 1.35 }}>{x.note}</span>}
             </button>)}
           </div>
         </section>)}

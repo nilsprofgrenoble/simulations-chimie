@@ -14,7 +14,7 @@ import { SOURCES, SOURCES_LAMBDA } from './simTitrageCatalogue.js';
 export const HYPOTHESES = '25 °C ; activités assimilées aux concentrations ; volumes additifs ; équilibres atteints instantanément (précipitations comprises) ; pas de CO₂ de l’air ; eau ni oxydée ni réduite ; pH-mètre, électrodes et burette idéaux.';
 export const HYPOTHESES_TAMPON = 'pH imposé : tampon idéal (pH constant pendant tout le titrage, pouvoir tampon infini) ; les ions du tampon ne participent à aucun autre équilibre et ne sont pas comptés dans la conductivité.';
 export const HYPOTHESES_SIGMA = 'Conductivité : loi de Kohlrausch avec les conductivités ioniques molaires limites (dilution infinie, 25 °C) ; au-delà de quelques mmol/L la conductivité réelle est plus faible.';
-export const HYPOTHESES_E = 'Potentiels : relation de Nernst avec les potentiels standard E° (pas de potentiels formels : en milieu sulfurique ou chlorhydrique, le vrai potentiel d’un couple peut différer de la simulation jusqu’à 0,4 V environ).';
+export const HYPOTHESES_E = 'Potentiels : relation de Nernst avec les potentiels standard E°, sauf si un milieu est choisi à l’étape « Bécher » (potentiels formels du fer et du cérium seulement). Sans potentiel formel, en milieu sulfurique ou chlorhydrique, le vrai potentiel d’un couple peut différer de la simulation jusqu’à 0,4 V environ.';
 const L_TETE = 8;
 export const LIGNES_MESURES = 300;
 

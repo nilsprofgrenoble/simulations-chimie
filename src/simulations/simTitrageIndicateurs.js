@@ -7,7 +7,7 @@
 //   PH : zones de virage de la table « Acid-Base Indicators » (LibreTexts, d'après le CRC Handbook) ;
 //        hypothèse : pKa de l'indicateur au milieu de sa zone (teinte : mélange des deux formes) ;
 //   RX : D. Harvey, Analytical Chemistry 2.1, tableau 9.4.2 (potentiels standard et teintes des indicateurs rédox) ;
-//        zone E° ± 0,05916/n ; n n'est pas donné par la table : n = 1 supposé (zone la plus large) ;
+//        zone E° ± 0,05916/n avec n = 1 (complexes du fer : Fe³⁺ + e⁻ ⇌ Fe²⁺) ;
 //   CX : M. C. Yappert, D. B. DuPré, J. Chem. Educ. 1997, 74, 1422, d'après F. Lindstrom, H. Diehl, Anal. Chem. 1960, 32, 1123 :
 //        constantes EFFECTIVES de la calmagite à pH 10 (MgIn⁻ : 4,9·10⁵ ; CaIn⁻ : 4,4·10³) ; teintes (Harvey 9.3) ;
 //   Mohr : la teinte suit le calcul du modèle (ion chromate jaune, puis précipité Ag₂CrO₄ rouge brique).
@@ -25,7 +25,7 @@ export const SOURCES_INDIC = {
 };
 export const HYPOTHESES_INDIC = {
   pH: 'Indicateur en quantité négligeable ; son pKa est pris au milieu de sa zone de virage (la teinte affichée mélange ses deux formes).',
-  redox: 'Indicateur en quantité négligeable ; zone de virage E° ± 0,059 V (nombre d’électrons n = 1 supposé : la table ne le donne pas) ; teinte : mélange des formes oxydée et réduite selon la relation de Nernst.',
+  redox: 'Indicateur en quantité négligeable ; zone de virage E° ± 0,059 V (complexes du fer : un électron échangé, potentiel indépendant du pH) ; teinte : mélange des formes oxydée et réduite selon la relation de Nernst.',
   complexo: 'Indicateur en quantité négligeable ; constantes effectives mesurées à pH 10 : la teinte n’est calculée qu’entre pH 9,5 et 10,5. Avec le calcium seul, le virage est peu net (complexe CaIn⁻ faible) : c’est pourquoi on ajoute un peu de Mg²⁺–EDTA.',
   net: 'Indicateur en quantité négligeable ; NET triacide H₃In (pKa 1,2 ; 6,3 ; 11,6), complexes MgIn⁻ et CaIn⁻ formés avec In³⁻ ; la constante conditionnelle tient compte du pH (part d’In³⁻ parmi les formes libres). Teintes : H₂In⁻ rouge, HIn²⁻ bleu, In³⁻ orange (teinte usuelle), complexes rouge vin ; H₃In compté avec H₂In⁻. Conditions de mesure des constantes non précisées par la source (valeurs usuelles des cours).',
   mohr: 'Teinte donnée par le modèle : jaune de l’ion chromate tant qu’Ag₂CrO₄ ne précipite pas, rouge brique dès qu’il apparaît (formation instantanée supposée).',
@@ -43,10 +43,9 @@ export const INDICATEURS = [
   { id: 'tph', type: 'pH', nom: 'thymolphtaléine', zone: [9.4, 10.6], a: 'incolore', b: 'bleu' },
   { id: 'jar', type: 'pH', nom: 'jaune d’alizarine R', zone: [10.1, 12.0], a: 'jaune', b: 'rouge' },
   // ── rédox (Harvey, tableau 9.4.2) : ox = teinte de la forme oxydée, red = forme réduite ──
-  { id: 'indigo', type: 'redox', nom: 'indigo tétrasulfonate', E0: 0.36, ox: 'bleu', red: 'incolore' },
-  { id: 'methylene', type: 'redox', nom: 'bleu de méthylène', E0: 0.53, ox: 'bleu', red: 'incolore' },
-  { id: 'dpa', type: 'redox', nom: 'diphénylamine', E0: 0.75, ox: 'violet', red: 'incolore', note: 'Vire un peu avant l’équivalence d’un titrage du fer(II) (E° du fer 0,771 V trop proche). Au laboratoire, on ajoute de l’acide phosphorique : il complexe Fe³⁺ et abaisse le potentiel du couple (0,44 V en H₃PO₄ 0,3 mol/L, Harvey 16.13). Cette complexation n’est pas modélisée.' },
-  { id: 'dpas', type: 'redox', nom: 'acide diphénylamine sulfonique', E0: 0.85, ox: 'rouge-violet', red: 'incolore', note: 'Vire un peu avant l’équivalence d’un titrage du fer(II) (E° du fer 0,771 V trop proche). Au laboratoire, on ajoute de l’acide phosphorique : il complexe Fe³⁺ et abaisse le potentiel du couple (0,44 V en H₃PO₄ 0,3 mol/L, Harvey 16.13). Cette complexation n’est pas modélisée.' },
+  // Seuls les complexes du fer (Fe³⁺/Fe²⁺, un électron, indépendants du pH) sont gardés. Indigo tétrasulfonate, bleu de méthylène,
+  // diphénylamine et acide diphénylamine sulfonique ont été RETIRÉS le 17 déc. (2e relecture) : ils échangent deux électrons et
+  // leur potentiel dépend du pH, ce que la table ne donne pas (règle de Nils : en cas de doute, on retire).
   { id: 'bipy', type: 'redox', nom: 'tris(2,2′-bipyridine)fer', E0: 1.120, ox: 'bleu pâle', red: 'rouge' },
   { id: 'ferroine', type: 'redox', nom: 'ferroïne', E0: 1.147, ox: 'bleu pâle', red: 'rouge' },
   { id: 'nitroferroine', type: 'redox', nom: 'nitroferroïne (tris(5-nitro-1,10-phénanthroline)fer)', E0: 1.25, ox: 'bleu pâle', red: 'rouge-violet' },
