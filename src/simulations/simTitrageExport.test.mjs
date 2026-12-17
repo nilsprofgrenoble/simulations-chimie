@@ -86,5 +86,10 @@ ok(Object.values(fx.c).some(v => v === '% AgCl(s)'), 'répartition : précipité
 const fx2 = feuille(pa, 20, { pas: 0.5, grandeur: 'pX', px: 'Ag', exclus: ['AgCl'] });
 ok(!Object.values(fx2.c).some(v => v === '% AgCl(s)') && fx2.c.A4.includes('exclus'), 'précipité exclu : écrit dans l’en-tête');
 
+{ // pH imposé : mention dans l'en-tête
+  const pp = { becher: [{ id: 'selmohr', c: 0.1 }], V0: 10, Veau: 50, burette: { id: 'kmno4', c: 0.02 }, pHFixe: 1 };
+  const txt = texteTabule(pp, 25, { pas: 1, grandeur: 'E', electrode: 'pt', ref: 'ecs' }, '17/12/2026');
+  ok(txt.includes('pH imposé à 1 par un tampon idéal') && txt.includes('tampon idéal (pH constant'), 'export : pH imposé mentionné dans l’en-tête');
+}
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);
