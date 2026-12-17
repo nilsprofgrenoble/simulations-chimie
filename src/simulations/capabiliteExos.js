@@ -15,7 +15,7 @@ const F = (t, e) => [t, false, e];
 const VERDICT = (ok, ver) => [['Plausible', ok, ver], ['Pas plausible', !ok, ver]];
 const P = o => ({ ...o, verdict: VERDICT(o.plausible, o.ver) });
 const NB = ' ';
-const REL = 'Relation fournie par le laboratoire : C_m = frac(IT|4 × U), où IT est l’intervalle de tolérance et U l’incertitude élargie ; la mesure est capable si C_m ≥ 1.';
+const REL = 'Relation fournie par le laboratoire (une convention, pas une loi) : C_m = frac(IT|4 × U), où C_m est l’indice de capabilité, IT l’intervalle de tolérance et U = 2 × u l’incertitude élargie ; la mesure est capable si C_m ≥ 1.';
 const REGLE = 'Règle de décision : conforme si tout l’intervalle de x − U à x + U est dans la tolérance, non conforme s’il est entièrement dehors, zone de doute sinon.';
 
 // ───────────────────────────── ANA ─────────────────────────────
@@ -107,7 +107,7 @@ export const TCP_VAL = [
     ...presenter({ contexte: `Tolérance d’un titre massique : 12,0 % ± 1,0 %. La méthode a une incertitude-type u = 0,20 %. ${REL}`,
       suite: 'Un élève écrit : « IT = 2,0 % ; U = 0,40 % ; C_m = 1,25 : la méthode est capable. »' }),
     reperes: [['IT', 'LTS − LTI'], ['U', '2 × u']],
-    estimation: { q: 'Que vaut 4 × U ?', aide: 'U = 2 × 0,20 % = 0,40 %.', conclusion: '4 × U = 1,6 % < IT = 2,0 % : C_m = frac(2,0|1,6) = 1,25 ≥ 1, capable.', options: [
+    estimation: { q: 'Que vaut 4 × U ?', aide: 'U = 2 × 0,20 % = 0,40 %.', conclusion: '4 × U = 1,6 % < IT = 2,0 % : C_m = IT / (4 × U) = 2,0 / 1,6 = 1,25 ≥ 1, capable.', options: [
       V('1,6 %', '4 × 0,40 % = 1,6 %.'),
       F('0,80 %', 'C’est 4 × u : la relation utilise U.'),
       F('3,2 %', 'C’est 8 × U.'),
@@ -158,7 +158,7 @@ export const TCP_SAPP = [
         x: tok(`${p.x} mg`, 'Résultat d’un dosage', p.x, 'mg'), n: tok(`${p.n} dosages`, 'Nombre de dosages de répétabilité', p.n, ''), q4: tok('(4 × U)', 'Dénominateur de la relation de capabilité', 4, ''),
       };
       const raisons = { x: 'Un résultat de dosage ne sert pas à juger la capabilité de la méthode.', n: 'Le nombre de dosages a déjà servi à estimer u.', c: 'La cible ne change pas la largeur de la tolérance.' };
-      const texte = ['Un produit doit contenir ', T('c'), ' ', T('t'), '. La méthode de dosage a une incertitude-type ', T('u'), ', estimée sur ', T('n'), ' ; on élargit avec ', T('k'), '. Un dosage a donné ', T('x'), '. Le laboratoire utilise la relation C_m = IT / ', T('q4'), ' ; la méthode est capable si C_m ≥ 1.'];
+      const texte = ['Un produit doit contenir ', T('c'), ' ', T('t'), '. La méthode de dosage a une incertitude-type ', T('u'), ', estimée sur ', T('n'), ' ; on élargit avec ', T('k'), '. Un dosage a donné ', T('x'), '. Convention du laboratoire (relation fournie) : C_m = IT / ', T('q4'), ', avec U = k × u ; la méthode est capable si C_m ≥ 1.'];
       return q === 0
         ? { tokens, derivees: ['C_m = frac(IT|4 × U), avec IT = 2 × tolérance et U = k × u'], texte: [...texte, ' Quel est l’indice de capabilité de la méthode ?'], utiles: ['t', 'u', 'k', 'q4'], raisons,
           cherche: { bonne: 'L’indice de capabilité C_m (sans unité)', faux: ['L’incertitude-type de la méthode', 'La décision sur le dosage', 'L’intervalle de tolérance seul'] }, manque: null, solution: { txt: 'C_m = frac(IT|4 × U)', val: it / (4 * U), u: '' } }
