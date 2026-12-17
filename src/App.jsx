@@ -1003,7 +1003,7 @@ function construireMenus() {
 const MENUS_TOUS = construireMenus();
 // « Pas encore couvert » (parties du programme sans simulation) ne sert qu'à l'administrateur : un visiteur ne le voit pas
 const sansAvenir = m => ({ ...m, groupes: m.groupes ? m.groupes.filter(g => !g.avenir && !g.avenirItems) : m.groupes });
-const menusVisibles = (jeux, admin) => MENUS_TOUS.filter(m => (m.key !== "JEUX" || jeux) && (m.key !== "OUTILS" || admin)).map(m => admin ? m : sansAvenir(m));
+const menusVisibles = (jeux, admin) => MENUS_TOUS.filter(m => (m.key !== "JEUX" || jeux)).map(m => admin ? m : sansAvenir(m));   // « Mes outils » est visible de tous : sans compte, le tableur, le texte et Mes documents y portent un cadenas (EnTete.jsx)
 
 
 // ============================================================
@@ -1086,7 +1086,7 @@ export default function App() {
   const outilRefuse = activeId === 0 && OUTILS_COMPTES.includes(activeIdBrut) && !adminConnecte && !(compteConnecte && outilOuvert(activeIdBrut));
   const modeDocument = estOngletDoc && [324, 325].includes(activeId);
   useEffect(() => { document.documentElement.classList.toggle('mode-document', modeDocument); return () => document.documentElement.classList.remove('mode-document'); }, [modeDocument]);   // mise en page « document » (feuille à la hauteur de l'écran)
-  const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte || compteConnecte).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
+  const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
   useEffect(() => { restaurer(); }, []);
   // Bouton « précédent » / « suivant » du navigateur : on réaffiche la page de l'adresse retrouvée (l'atelier est rouvert pour relire ?ex=…)
   useEffect(() => {

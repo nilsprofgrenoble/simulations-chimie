@@ -10,6 +10,7 @@ import { SaisieCode } from "./SaisieCode";
 import { useSimsValidees, PastilleFaite } from "./simsValidees";
 import { EspaceOutils, BoutonEspace } from "./EspaceOutils";
 import { estEleve } from "./serveur";
+import { OUTILS_COMPTES } from "./brouillons";
 
 // ============================================================
 //  EN-TÊTE DU SITE : toujours visible, même quand on fait défiler la page.
@@ -92,6 +93,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
       onMouseLeave={e => { if (s.id !== activeId) e.currentTarget.style.background = 'transparent'; }}>
       <span style={{ fontSize: 17, flexShrink: 0 }} aria-hidden="true"><Emo e={s.icon} t={18}/></span>
       <span style={{ flex: 1 }}>{s.label}</span>
+      {OUTILS_COMPTES.includes(s.id) && !profil && <span data-outil-cadenas={s.id} style={{ fontSize: 12.5, fontWeight: 700, color: TXT2, whiteSpace: 'nowrap' }}><span aria-hidden="true">🔒 </span>avec un compte</span>}
       {s.id === activeId && <span aria-hidden="true">●</span>}
       {validees.has(String(s.id)) && <PastilleFaite />}
     </button>
