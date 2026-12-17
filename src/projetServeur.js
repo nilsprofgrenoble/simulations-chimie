@@ -46,6 +46,10 @@ export const PROJET = {
   imageAjouter: (groupe, n, image, legende = '') => rpc('projet_image_ajouter', { p_groupe: groupe, p_n: n, p_image: image, p_legende: legende }),
   imageLegende: (id, legende) => rpc('projet_image_legende', { p_id: id, p_legende: legende }),
   imageSupprimer: id => rpc('projet_image_supprimer', { p_id: id }),
+  // documents du projet (supabase/76) : des documents ordinaires de « Mes documents », partagés avec tout le groupe
+  documents: groupe => rpc('projet_documents', { p_groupe: groupe }),
+  docLier: (groupe, espace, n = null) => rpc('projet_doc_lier', { p_groupe: groupe, p_espace: espace, p_n: n }),
+  docRetirer: (groupe, espace) => rpc('projet_doc_retirer', { p_groupe: groupe, p_espace: espace }),
   reprendre: id => rpc('projet_demande_reprendre', { p_id: id }),
   supprimerDemande: id => rpc('projet_demande_supprimer', { p_id: id }),
 };

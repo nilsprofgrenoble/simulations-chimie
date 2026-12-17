@@ -3,13 +3,14 @@ import { KIT, styleBouton } from "../commun";
 import { Pic } from "../Pictos";
 import { useSession, estProf, estEleve } from "../serveur";
 import { useCarnet, nomAffiche } from "../carnetEleves";
-import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
+import { imprimerPage, MSG_FENETRE_BLOQUEE, paginer, STYLE_COMPTE_RENDU, LOGO_SVG } from "../impression";
 import { PROJET, ouvrirCahier, groupeDemande, optionOuverture, aujourdhui, jourDe } from "../projetServeur";
 import { demandeTardive, dateFr } from "./cahierProjet";
 import { fichesHtml, STYLE_IMPRESSION_FICHE } from "./cahierProjetFiche";
 import { FormDemande, ResumeDemande, PastilleStatut, Pastille } from "./DemandeMateriel";
 import { ImagesSeance } from "./ImagesSeance";
-import { cahierHtml, STYLE_CAHIER, STYLE_IMPRESSION_CAHIER } from "./cahierProjetImpression";
+import { cahierHtml, seanceHtml, STYLE_CAHIER, STYLE_SEANCE, STYLE_IMPRESSION_CAHIER } from "./cahierProjetImpression";
+import { DocumentsProjet, useDocumentsProjet } from "./DocumentsProjet";
 import { champ, carte, lien, ACCENT, GRIS, VERT, ROUGE } from "./cahierProjetStyle";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -259,7 +260,7 @@ function Champ({ libelle, aide, valeur, set, lecture, rows = 3, max, data }) {
     </label>);
 }
 
-function Seance({ cahier, n, peutEcrire, prof, onRecharger }) {
+function Seance({ cahier, n, peutEcrire, prof, onRecharger, onImprimer }) {
   const serveur = cahier.seances.find(s => s.n === n);
   const precedente = cahier.seances.find(s => s.n === n - 1);
   const jour = aujourdhui();
@@ -310,6 +311,7 @@ function Seance({ cahier, n, peutEcrire, prof, onRecharger }) {
         {lecture ? <span style={{ color: GRIS, fontSize: 14 }}>{s.date ? dateFr(s.date) : ''}</span>
           : <input type="date" aria-label="Date de la séance" value={s.date} onChange={e => set('date')(e.target.value)} style={{ ...champ, padding: '4px 8px', fontSize: 14 }} />}
         {peutEcrire && <span data-etat-enregistrement style={{ fontSize: 13, color: modifie ? '#8a4b00' : VERT, fontWeight: 700 }}>{etat === 'enregistrement' ? 'Enregistrement…' : modifie ? 'Modifications non enregistrées' : etat}</span>}
+        <button type="button" data-imprimer-seance onClick={() => { if (modifie) enregistrer(); onImprimer(n); }} title="Voir la séance mise en page, puis l’imprimer ou l’enregistrer en PDF" style={{ ...lien, marginLeft: 'auto', display: 'inline-flex', gap: 5, alignItems: 'center', textDecoration: 'none', fontSize: 14 }}><Pic n="printer" t={16} />Imprimer · PDF</button>
       </div>
       {conflit && (
         <div role="alert" data-conflit style={{ display: 'grid', gap: 6, padding: '10px 12px', background: '#fff4dd', border: '1px solid #fcd34d', borderRadius: 12, fontSize: 14, color: '#78350f' }}>
@@ -397,6 +399,41 @@ function Demandes({ cahier, peutEcrire, prof, seance, ouverte, setOuverte, onRec
     </section>);
 }
 
+// ── Une séance mise en page (comme un document de l'éditeur de texte) : aperçu à l'écran, puis impression ou PDF ─────────
+// Les règles d'écran de l'en-tête reprennent celles du compte rendu imprimé (STYLE_COMPTE_RENDU), limitées à l'aperçu.
+const STYLE_APERCU_SEANCE = `
+  .cp-apercu .cr-tete { display: flex; align-items: center; gap: 16px; border-top: 6px solid #0b4f94; border-bottom: 3px solid #f59e0b; background: #eef4fb; padding: 10px 14px; margin: 0 0 14px; border-radius: 0 0 10px 10px; }
+  .cp-apercu .cr-logo { height: 58px; width: auto; flex: none; }
+  .cp-apercu .cr-tete-txt { flex: 1; min-width: 0; }
+  .cp-apercu .cr-tete h1 { font-family: Calibri, Arial, sans-serif; font-size: 19pt; margin: 0 0 4px; color: #0b4f94; line-height: 1.15; }
+  .cp-apercu .cr-infos { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 10pt; color: #1e293b; font-family: Calibri, Arial, sans-serif; }
+  .cp-apercu .cr-infos i { font-style: normal; color: #64748b; margin-right: 4px; }
+  @media (max-width: 520px) { .cp-apercu .cr-logo { height: 40px; } .cp-apercu .cr-tete h1 { font-size: 15pt; } }
+`;
+function SeanceApercu({ cahier, n, docs, nom, onFermer }) {
+  const [images, setImages] = useState(null), [err, setErr] = useState(''), [bloque, setBloque] = useState(false);
+  useEffect(() => {
+    let vivant = true;
+    PROJET.images(cahier.id, n).then(r => { if (vivant) setImages(r || []); }).catch(e => { if (vivant) { setImages([]); setErr(e.message); } });
+    return () => { vivant = false; };
+  }, [cahier.id, n]);
+  const html = useMemo(() => (images === null ? '' : seanceHtml({ cahier, n, images, documents: docs || [], nom, nomsConnus: !!cahier.prof, logo: LOGO_SVG, imprimeLe: new Date().toLocaleDateString('fr-FR') })), [cahier, n, images, docs, nom]);
+  const imprimer = () => setBloque(!imprimerPage({ titre: `Cahier de projet - groupe ${cahier.numero} - séance ${n}`, corps: paginer(`<style>${STYLE_CAHIER}${STYLE_SEANCE}</style>${html}`), styleSup: STYLE_COMPTE_RENDU }));
+  return (
+    <div data-apercu-seance={n} style={{ display: 'grid', gap: 12, maxWidth: 900, margin: '0 auto' }}>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" data-fermer-apercu onClick={onFermer} style={lien}>← Retour à la séance {n}</button>
+        <button type="button" data-imprimer-apercu disabled={images === null} onClick={imprimer} style={{ ...styleBouton(true, ACCENT), display: 'inline-flex', gap: 6, alignItems: 'center' }}><Pic n="printer" t={16} />Imprimer ou enregistrer en PDF</button>
+      </div>
+      <p style={{ margin: 0, fontSize: 13.5, color: GRIS }}>Pour un PDF&nbsp;: dans la fenêtre d’impression, choisis «&nbsp;Enregistrer au format PDF&nbsp;» comme imprimante.</p>
+      <Erreur texte={err} />
+      {bloque && <Erreur texte={MSG_FENETRE_BLOQUEE} />}
+      {images === null
+        ? <div role="status" style={{ color: KIT.txt2 }}>Mise en page de la séance…</div>
+        : <div className="cp-apercu" style={{ ...carte, padding: 'clamp(12px, 3vw, 28px)' }}><style>{STYLE_APERCU_SEANCE + STYLE_CAHIER + STYLE_SEANCE}</style><div dangerouslySetInnerHTML={{ __html: html }} /></div>}
+    </div>);
+}
+
 // ── Tout le cahier d'un coup : à lire (écran) ou à imprimer / enregistrer en PDF ───────────────────────────────
 function CahierComplet({ cahier, nom, onFermer }) {
   const [images, setImages] = useState(null), [err, setErr] = useState(''), [bloque, setBloque] = useState(false);
@@ -429,7 +466,8 @@ function Cahier({ groupe, naviguer }) {
   const carnet = useCarnet();
   const prof = estProf(sess);
   const [option] = useState(() => optionOuverture());
-  const [cahier, setCahier] = useState(null), [err, setErr] = useState(''), [n, setN] = useState(null), [ouverte, setOuverte] = useState(null), [complet, setComplet] = useState(false);
+  const [cahier, setCahier] = useState(null), [err, setErr] = useState(''), [n, setN] = useState(null), [ouverte, setOuverte] = useState(null), [complet, setComplet] = useState(false), [apercu, setApercu] = useState(null);
+  const [docs, chargerDocs] = useDocumentsProjet(groupe);
   const charger = useCallback(() => {
     PROJET.cahier(groupe).then(c => {
       setCahier(c);
@@ -439,12 +477,13 @@ function Cahier({ groupe, naviguer }) {
   }, [groupe, option]);
   useEffect(() => { charger(); }, [charger]);
   const formulaire = !!ouverte;
-  useEffect(() => { window.scrollTo({ top: 0 }); }, [formulaire, complet]);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [formulaire, complet, apercu]);
   if (err) return <div style={{ display: 'grid', gap: 10 }}><Erreur texte={err} /><div><button type="button" onClick={() => naviguer(prof ? 40 : 39)} style={lien}>Retour</button></div></div>;
   if (!cahier || n === null) return <div role="status" style={{ color: KIT.txt2 }}>Ouverture du cahier…</div>;
   const peutEcrire = !cahier.prof;
   const nom = x => (cahier.prof ? nomAffiche(carnet, x) : x);
   if (complet) return <CahierComplet cahier={cahier} nom={nom} onFermer={() => setComplet(false)} />;
+  if (apercu) return <SeanceApercu cahier={cahier} n={apercu} docs={docs} nom={nom} onFermer={() => setApercu(null)} />;
   const aEcrire = suivante(cahier);
   const etat = k => {
     const s = cahier.seances.find(x => x.n === k);
@@ -461,6 +500,7 @@ function Cahier({ groupe, naviguer }) {
       <div style={{ display: formulaire ? 'none' : 'grid', gap: 14 }}>
         <Garde key={cahier.maj} cahier={cahier} peutEcrire={peutEcrire} onEnregistre={charger} nom={nom} />
         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+          <div style={{ display: 'grid', gap: 14 }}>
           <nav aria-label="Sommaire des séances" data-sommaire style={{ ...carte, display: 'grid', gap: 4 }}>
             <b style={{ fontSize: 14, color: '#0c1a2e' }}>Sommaire</b>
             <div style={{ display: 'grid', gap: 3, gridTemplateColumns: 'repeat(auto-fill, minmax(138px, 1fr))' }}>
@@ -475,9 +515,11 @@ function Cahier({ groupe, naviguer }) {
               })}
             </div>
           </nav>
+          <DocumentsProjet groupe={cahier.id} n={n} peutEcrire={peutEcrire} docs={docs} onChange={chargerDocs} />
+          </div>
           <div style={{ display: 'grid', gap: 8 }}>
             {peutEcrire && n !== aEcrire && <div><button type="button" data-aller-prochaine onClick={() => setN(aEcrire)} style={lien}>↩ Aller à la séance à écrire (séance {aEcrire})</button></div>}
-            <Seance key={n} cahier={cahier} n={n} peutEcrire={peutEcrire} prof={cahier.prof} onRecharger={charger} />
+            <Seance key={n} cahier={cahier} n={n} peutEcrire={peutEcrire} prof={cahier.prof} onRecharger={charger} onImprimer={setApercu} />
           </div>
         </div>
       </div>
