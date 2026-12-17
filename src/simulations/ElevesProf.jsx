@@ -26,7 +26,7 @@ const statut = j => (j === null ? { t: 'Jamais venu', c: GRIS } : j <= 7 ? { t: 
 
 const TRIS = [['temps', 'Temps passé'], ['devoirs', 'Devoirs faits'], ['activite', 'Dernière activité'], ['id', 'Identifiant']];
 
-export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis, etq, proprio, onReinitialiser, onSupprimer, onApercu }) {
+export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis, etq, proprio, onReinitialiser, onSupprimer, onRetirer, onApercu }) {
   const carnet = useCarnet(), [carnetOuvert, setCarnetOuvert] = useState(false);   // prénoms notés par le professeur : restent dans ce navigateur
   const admin = !!getSession()?.admin;   // grapheur et tableur : en préparation, visibles du seul administrateur
   const [devoirs, setDevoirs] = useState(null), [tri, setTri] = useState('temps'), [ouvert, setOuvert] = useState(null), [vue, setVue] = useState(null);   // « grapheur:<id élève> » ou « tableur:<id élève> » : outil de l'élève ouvert par le professeur
@@ -204,6 +204,7 @@ export function ElevesProf({ classe, eleves, lignes, aVerifier = [], exos, defis
                     <button onClick={() => setVue(g => (g === `texte:${x.e.user_id}` ? null : `texte:${x.e.user_id}`))} aria-expanded={vue === `texte:${x.e.user_id}`} style={stylePetitBouton(vue === `texte:${x.e.user_id}`, '#7c3aed')}><Pic n="pencil"/> Document de l’élève</button>
                     </>}
                     <button onClick={() => onReinitialiser(x.e.identifiant)} style={stylePetitBouton(false, '#475569')}><Pic n="key"/> Nouveau mot de passe</button>
+                    {proprio && onRetirer && <button onClick={() => onRetirer(x.e.user_id, x.e.identifiant)} data-retirer-classe style={stylePetitBouton(false, '#475569')}><Pic n="users"/> Retirer de la classe</button>}
                     {proprio && <button onClick={() => onSupprimer(x.e.identifiant)} style={stylePetitBouton(false, '#b91c1c')}><Pic n="trash"/> Supprimer le compte</button>}
                   </div>
                   {admin && vue && vue.endsWith(`:${x.e.user_id}`) && <div style={{ marginTop: 10 }}><Suspense fallback={<div style={{ fontSize: 13.5 }}>Chargement…</div>}><GrapheurEleveProf key={vue} eleve={x.e.user_id} identifiant={x.e.identifiant} outil={vue.split(':')[0]}/></Suspense></div>}

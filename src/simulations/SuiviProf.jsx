@@ -30,6 +30,7 @@ import { premiereSeanceDemandee, oublierPremiereSeance } from "./directEtapes";
 import { ElevesProf } from "./ElevesProf";
 import { definirPseudos } from "../carnetEleves";
 import { pseudo as pseudoTexte, pseudoValide } from "../classe";
+import { ElevesRejoignent } from "./ElevesRejoignent";
 import { COURS } from "../grapheurClasse";
 
 // La fiche d'un devoir de TP (documents, élèves, travaux, groupes) vient de l'ancienne page « Ma classe » : elle est chargée à la demande
@@ -293,7 +294,7 @@ function FichesProf({ naviguer }) {
     </div>);
 }
 
-// Fin d'année : conserver la classe une année de plus (sinon ses comptes élèves sont supprimés le 1er septembre)
+// Fin d'année : conserver la classe une année de plus (sinon ses élèves en sont retirés le 1er septembre, leur compte étant gardé jusqu'au 31 octobre : supabase/81)
 function ConserverClasse({ classe, classes, an, occupe, onConserver, onDeuxAns, naviguer }) {
   const office = gardeeDOffice(classe, an);
   const oui = classe.conservee_purge === an || office;
@@ -302,14 +303,15 @@ function ConserverClasse({ classe, classes, an, occupe, onConserver, onDeuxAns, 
     <section className="sp-carte" id="sp-conserver" data-conserver-classe>
       <div className="sp-tete"><span className="sp-puce"><Pic n="calendar"/></span><div>
         <h3>Fin d’année : garder la classe ?</h3>
-        <p className="sp-sous">Le <b>1er septembre {an}</b>, les comptes élèves de toutes les classes et leurs données (résultats, copies, documents) sont supprimés, sauf dans les classes que vous conservez. Vos devoirs et vos documents d’enseignant ne sont jamais supprimés.</p>
+        <p className="sp-sous">Le <b>1er septembre {an}</b>, les élèves des classes que vous ne conservez pas sont retirés de leur classe : leur compte est <b>gardé jusqu’au 31 octobre</b> (identifiant, mot de passe, étoiles, niveau), le temps de rejoindre leur nouvelle classe avec un code. Leurs documents et copies rendus dans la classe sont supprimés ; sans nouvelle classe au 31 octobre, le compte est supprimé. Vos devoirs et vos documents d’enseignant ne sont jamais supprimés.</p>
+        <p className="sp-sous" data-fin-annee-prof style={{ marginTop: 6 }}><b>Avant les vacances :</b> rappelez à vos élèves de <b>noter leur identifiant et leur mot de passe</b>, et de télécharger leur bilan (Mon compte › Télécharger mon bilan). Vous pouvez aussi télécharger les résultats de la classe si vous le souhaitez.</p>
       </div></div>
       <div style={{ padding: '12px 14px', borderRadius: 14, background: oui ? '#e6f4f1' : '#f5f8fc', fontSize: 14.5, lineHeight: 1.5 }}>
         {office
           ? <p style={{ margin: 0 }}><Pic n="ok"/> <b>« {classe.nom} » est conservée automatiquement</b> à la rentrée {an} : {classe.jamais_purgee ? 'classe d’essai, jamais vidée.' : classe.deux_ans && (classe.cree_le || '').slice(0, 10) < `${an}-07-01` ? 'classe sur deux ans, dans sa première année. Ses comptes seront supprimés à la fin du cycle, sauf si vous la conservez à nouveau.' : 'classe créée pour cette rentrée.'}</p>
           : oui
-          ? <p style={{ margin: 0 }}><Pic n="ok"/> <b>« {classe.nom} » est conservée</b> : ses élèves garderont leur compte et leurs résultats à la rentrée {an}. À renouveler l’an prochain si vous les suivez encore.</p>
-          : <p style={{ margin: 0 }}><b>« {classe.nom} » n’est pas conservée</b> : ses comptes élèves seront supprimés le 1er septembre {an}. Conservez-la si vous suivez ces élèves l’an prochain (par exemple de 1re en Terminale).</p>}
+          ? <p style={{ margin: 0 }}><Pic n="ok"/> <b>« {classe.nom} » est conservée</b> : ses élèves restent dans la classe, avec leur compte et leurs résultats, à la rentrée {an}. À renouveler l’an prochain si vous les suivez encore.</p>
+          : <p style={{ margin: 0 }}><b>« {classe.nom} » n’est pas conservée</b> : le 1er septembre {an}, ses élèves seront retirés de la classe (leur compte est gardé jusqu’au 31 octobre). Conservez-la si vous suivez ces élèves l’an prochain (par exemple de 1re en Terminale).</p>}
         <div className="sp-actions" style={{ marginTop: 10 }}>
           {office ? null : oui
             ? <button type="button" data-ne-plus-conserver onClick={() => onConserver([classe.id], false)} disabled={occupe} style={styleBouton(false, '#475569')}>Ne plus conserver cette classe</button>
@@ -319,7 +321,7 @@ function ConserverClasse({ classe, classes, an, occupe, onConserver, onDeuxAns, 
       </div>
       <label className="sp-opt" style={{ marginTop: 10, marginBottom: 0 }}>
         <input type="checkbox" data-deux-ans checked={!!classe.deux_ans} disabled={occupe} onChange={e => onDeuxAns(e.target.checked)} />
-        <span><b>Classe sur deux ans (BTS…)</b><small>Ses comptes sont gardés automatiquement à la première rentrée, puis supprimés à la fin du cycle.</small></span>
+        <span><b>Classe sur deux ans (BTS…)</b><small>Ses élèves restent dans la classe à la première rentrée, puis sont retirés à la fin du cycle (compte gardé jusqu’au 31 octobre).</small></span>
       </label>
       <p className="sp-sous" style={{ margin: '8px 0 0', fontSize: 13 }}>Le choix vaut pour une rentrée seulement. Un courriel vous le rappellera en juin et fin août. <button type="button" onClick={() => naviguer(47)} style={{ background: 'none', border: 0, padding: 0, color: '#0b4f94', fontWeight: 700, cursor: 'pointer', textDecoration: 'underline', font: 'inherit' }}>Données personnelles</button></p>
     </section>);
@@ -348,8 +350,8 @@ function RappelPurge({ classes, an, onReglages }) {
   const non = classes.filter(c => !estGardee(c, an));
   return (
     <div data-rappel-purge style={{ ...styleBoite, margin: '0 0 12px', border: '2px solid #b45309', background: '#fffaf0' }}>
-      <b style={{ fontWeight: 800, fontSize: 16 }}><Pic n="calendar"/> Le 1er septembre {an}, les comptes élèves seront supprimés</b>
-      <p style={{ margin: '6px 0 8px', fontSize: 14.5 }}>Classes non conservées : {non.map(c => c.nom).join(' · ')}. Si vous suivez certains de ces élèves l’an prochain, conservez leur classe.</p>
+      <b style={{ fontWeight: 800, fontSize: 16 }}><Pic n="calendar"/> Le 1er septembre {an}, les élèves de ces classes seront retirés de leur classe</b>
+      <p style={{ margin: '6px 0 8px', fontSize: 14.5 }}>Classes non conservées : {non.map(c => c.nom).join(' · ')}. Leur compte est gardé jusqu’au 31 octobre pour qu’ils rejoignent leur nouvelle classe. Si vous suivez certains de ces élèves l’an prochain, conservez leur classe.</p>
       <button type="button" onClick={onReglages} style={styleBouton(true, ROSE)}>Choisir les classes à conserver</button>
     </div>);
 }
@@ -495,6 +497,10 @@ export function SimulationSuiviProf({ naviguer }) {
     if (!window.confirm(`Supprimer le compte ${id} et toutes ses données ? Cette action est définitive.`)) return;
     proteger(async () => { await fonctionComptes('supprimer_eleve', { identifiant: id }); await chargerClasse(classeId); setMsg(`${id} supprimé.`); });
   };
+  const retirerEleve = (userId, id) => {
+    if (!window.confirm(`Retirer ${id} de la classe ? Son compte n’est pas supprimé : il garde ses étoiles et son niveau, et pourra rejoindre une autre classe. Ses documents et sa participation à la classe sont effacés.`)) return;
+    proteger(async () => { await rest('rpc/retirer_de_la_classe', { method: 'POST', corps: { e: userId } }); await chargerClasse(classeId); setMsg(`${id} est retiré de la classe.`); });
+  };
   const basculerVie = actif => proteger(async () => {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { vie_classe: actif } });
     setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, vie_classe: actif } : c)));
@@ -523,8 +529,8 @@ export function SimulationSuiviProf({ naviguer }) {
     await rest(`classes?id=in.(${ids.join(',')})`, { method: 'PATCH', corps: { conservee_purge: oui ? anPurge : null } });
     setClasses(cs => cs.map(c => (ids.includes(c.id) ? { ...c, conservee_purge: oui ? anPurge : null } : c)));
     setMsg(oui
-      ? (ids.length > 1 ? `${ids.length} classes conservées : leurs comptes élèves ne seront pas supprimés le 1er septembre ${anPurge}.` : `« ${classes.find(c => c.id === ids[0])?.nom} » est conservée : ses comptes élèves ne seront pas supprimés le 1er septembre ${anPurge}.`)
-      : `« ${classes.find(c => c.id === ids[0])?.nom} » n’est plus conservée : ses comptes élèves seront supprimés le 1er septembre ${anPurge}.`);
+      ? (ids.length > 1 ? `${ids.length} classes conservées : leurs élèves ne seront pas retirés de leur classe le 1er septembre ${anPurge}.` : `« ${classes.find(c => c.id === ids[0])?.nom} » est conservée : ses élèves ne seront pas retirés de la classe le 1er septembre ${anPurge}.`)
+      : `« ${classes.find(c => c.id === ids[0])?.nom} » n’est plus conservée : ses élèves seront retirés de la classe le 1er septembre ${anPurge} (compte gardé jusqu’au 31 octobre).`);
   });
   const basculerDeuxAns = oui => proteger(async () => {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { deux_ans: oui } });
@@ -733,7 +739,8 @@ export function SimulationSuiviProf({ naviguer }) {
           {onglet === 'projets' && <p style={{ margin: '0 2px 12px' }}><button type="button" className="sp-lien" data-retour-devoirs onClick={() => ouvrir('devoirs')}>← Tous les devoirs</button></p>}
           {onglet === 'projets' && <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><ProjetsProf key={classe.id} classe={classe} eleves={eleves} naviguer={naviguer} /></Suspense>}
           {onglet === 'reprendre' && <AReprendreProf eleves={eleves} lignes={lignes} naviguer={naviguer} onDevoir={p => { setPreset(p); setOnglet('devoirs'); }} />}
-          {onglet === 'eleves' && <ElevesProf onApercu={setApercu} classe={classe} eleves={eleves} lignes={lignes} aVerifier={aVerifier} exos={exos} defis={defis} etq={etq} proprio={proprio} onReinitialiser={reinitialiser} onSupprimer={supprimerEleve} />}
+          {onglet === 'eleves' && proprio && <ElevesRejoignent key={`rej-${classe.id}`} classe={classe} onChange={() => chargerClasse(classeId)} />}
+          {onglet === 'eleves' && <ElevesProf onApercu={setApercu} classe={classe} eleves={eleves} lignes={lignes} aVerifier={aVerifier} exos={exos} defis={defis} etq={etq} proprio={proprio} onReinitialiser={reinitialiser} onSupprimer={supprimerEleve} onRetirer={retirerEleve} />}
 
           {onglet === 'reglages' && (
             <div data-reglages>

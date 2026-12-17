@@ -90,7 +90,7 @@ export function SimulationAPropos() {
         <ul className="ap-resume">
           <li>Aucun nom ni adresse mail d’élève : un identifiant choisi par le professeur suffit, et le compte est facultatif.</li>
           <li>Ni cookie, ni publicité, ni service de statistiques, ni police ou bibliothèque extérieure : tout est hébergé sur le site lui-même.</li>
-          <li>Les comptes élèves sont supprimés automatiquement chaque 1er septembre (à partir de 2027), sauf pour les classes que leur professeur choisit de conserver.</li>
+          <li>Chaque 1er septembre (à partir de 2027), les élèves des classes non conservées n’ont plus de classe : leur compte est gardé deux mois, puis supprimé le 31 octobre s’ils n’ont pas rejoint une nouvelle classe.</li>
         </ul>
         <div className="ap-donnees-grille">
           <div>
@@ -105,7 +105,7 @@ export function SimulationAPropos() {
           </div>
           <div>
             <h4>Durée de conservation</h4>
-            <p>Chaque année, le <strong>1er septembre</strong> (à partir du 1er septembre 2027), les comptes élèves sont supprimés automatiquement avec toutes leurs données : résultats, progression, pseudo, documents et copies rendues, ainsi que l’adresse IP enregistrée par le service de connexion. Les professeurs sont prévenus par courriel en juin puis fin août.</p>
+            <p>Chaque année, le <strong>1er septembre</strong> (à partir du 1er septembre 2027), les élèves des classes que leur professeur ne conserve pas sont retirés de leur classe. Leurs documents et copies rendus dans la classe, leur pseudo visible et l’adresse IP enregistrée par le service de connexion sont alors effacés. Leur compte est gardé <strong>sans classe jusqu’au 31 octobre</strong> (identifiant, mot de passe, résultats, étoiles et niveau) pour leur permettre de rejoindre leur nouvelle classe avec un code donné par leur professeur ; un élève qui n’a pas rejoint de classe à cette date voit son compte supprimé avec toutes ses données. Un élève peut télécharger son bilan à tout moment (Mon compte). Aucune donnée nouvelle n’est collectée : ni nom, ni adresse mail. Les professeurs sont prévenus par courriel en juin puis fin août.</p>
             <p>Une classe dont les comptes ont été supprimés reste dans « Mes classes », vide, avec les devoirs de son professeur. Les comptes et documents des enseignants ne sont pas concernés.</p>
           </div>
           <div>
