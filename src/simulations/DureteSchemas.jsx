@@ -73,7 +73,7 @@ export const SvgRetenirPH = () => {
 };
 
 // 6. Le calcium seul
-export const SvgRetenirCalcium = () => (
+export const SvgRetenirCalcium = ({ sansReponse = false }) => (
   <Cadre h={196} label="Deux titrages : à pH 10, on dose calcium et magnésium ; à pH 12 à 13, le magnésium précipite en hydroxyde et on dose le calcium seul. Le magnésium est la différence.">
     <Erlen x={70} y={36} c="#e9d5ff" w={74}/><Erlen x={230} y={36} c="#e9d5ff" w={74}/>
     {[[214, 96], [226, 100], [240, 95], [232, 92], [248, 99]].map(([x, y], i) => <circle key={i} cx={x} cy={y + 2} r="3.2" fill="#fff" stroke={GRIS}/>)}
@@ -82,6 +82,6 @@ export const SvgRetenirCalcium = () => (
     <text x="70" y="140" textAnchor="middle" fontSize="12.5" fill={INK}>Ca²⁺ + Mg²⁺</text>
     <text x="230" y="140" textAnchor="middle" fontSize="12.5" fill={INK}>Ca²⁺ seul</text>
     <text x="230" y="156" textAnchor="middle" fontSize="12.5" fill={GRIS}>Mg(OH)₂ précipite</text>
-    <rect x="40" y="164" width="220" height="26" rx="8" fill="#fff7ed" stroke="#f59e0b"/>
-    <text x="150" y="182" textAnchor="middle" fontSize="13" fontWeight="700" fill={ORANGEF}>Mg²⁺ dosé par V₁ − V₂</text>
+    {!sansReponse && <rect x="40" y="164" width="220" height="26" rx="8" fill="#fff7ed" stroke="#f59e0b"/>}
+    {!sansReponse && <text x="150" y="182" textAnchor="middle" fontSize="13" fontWeight="700" fill={ORANGEF}>Mg²⁺ dosé par V₁ − V₂</text>}
   </Cadre>);

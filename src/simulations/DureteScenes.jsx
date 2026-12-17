@@ -42,8 +42,8 @@ export function SvgTitrage({ V, Vmax = 25, coul, nom, goutte = 0, cE = 0.01, V0 
       <g key={goutte} className="du-goutte"><path d={`M${bx + 11} ${bBas + 38} c-3 5 -4 8 0 10 c4 -2 3 -5 0 -10 z`} fill="#bae6fd" stroke={BLEU} strokeWidth="0.8"/></g>
       <rect x={bx + bw + 10} y={bTop} width="92" height="26" rx="6" fill="#fff" stroke={BLEU}/>
       <text x={bx + bw + 56} y={bTop + 18} textAnchor="middle" fontSize="14" fontWeight="700" fill={BLEU}>{nbf(V, 2)} mL</text>
-      <text x={bx + bw + 12} y={bTop + 48} fontSize="13" fontWeight="700" fill={BLEU}>EDTA</text>
-      <text x={bx + bw + 12} y={bTop + 64} fontSize="12.5" fill={INK}>{nbf(cE, 4)} mol/L</text>
+      <text x={bx + bw + 12} y={bTop + 48} fontSize="14" fontWeight="700" fill={BLEU}>EDTA</text>
+      <text x={bx + bw + 12} y={bTop + 64} fontSize="13.5" fill={INK}>{nbf(cE, 4)} mol/L</text>
       <path d={`M${bx + bw + 2} ${yNiv} l7 -5 v10 z`} fill={BLEU}/>
       {/* erlenmeyer : col droit avec rebord, flancs coniques symétriques, fond plat aux coins arrondis */}
       <defs><clipPath id="du-erl"><path d={erlFerme}/></clipPath></defs>
@@ -115,8 +115,8 @@ export function SvgComplexe({ grand = false, ion = 'Ca²⁺' }) {
       <circle cx={cx} cy={cy} r="21" fill="#ede9fe" stroke="#7c3aed" strokeWidth="2"/>
       <text x={cx} y={cy + 5} textAnchor="middle" fontSize="15" fontWeight="700" fill="#5b21b6">{ion}</text>
       {pos.map(([x, y, a], i) => <g key={'a' + i}><circle cx={x} cy={y} r="12" fill={a === 'N' ? '#dbeafe' : '#fee2e2'} stroke={a === 'N' ? BLEU : ROUGE} strokeWidth="1.8"/><text x={x} y={y + 4.5} textAnchor="middle" fontSize="13" fontWeight="700" fill={a === 'N' ? BLEU : ROUGE}>{a}</text></g>)}
-      <text x="18" y="200" fontSize="12.5" fill={GRIS}>6 liaisons : 2 N et 4 O</text>
-      <text x="282" y="200" textAnchor="end" fontSize="12.5" fontWeight="700" fill={VERT}>ligand hexadenté</text>
+      <text x="18" y="200" fontSize="12.5" fill={GRIS}>pointillés : liaisons avec l’ion</text>
+      <text x="282" y="200" textAnchor="end" fontSize="12.5" fontWeight="700" fill={VERT}>complexe ion–EDTA</text>
       <text x="18" y="24" fontSize="13" fontWeight="700" fill={INK}>EDTA</text>
     </svg>);
 }
