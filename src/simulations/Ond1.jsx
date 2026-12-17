@@ -19,6 +19,7 @@ const SIM_ID = 427, CLES = ['ond1-guide-p1', 'ond1-guide-p2'];
 declarerDefis(SIM_ID, [['celerite', 'Célérité, retard, distance'], ['lambda', 'Longueur d’onde']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
+const titreRep = { fontSize: 14, fontWeight: 700, color: KIT.txt, lineHeight: 1.45, padding: '2px 4px 0' };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
 const sel = { minHeight: 42, fontSize: 15, padding: '4px 8px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, maxWidth: '100%' };
 const Choix = ({ nom, valeur, onChange, options }) => (
@@ -77,14 +78,16 @@ function Exploration() {
         </div></div>}
       {ong === 'sinus' && <div className="ond1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>
+          <div style={titreRep}><span style={{ color: '#a16207' }}>Représentation temporelle</span> : le signal reçu en UN point (un micro), en fonction du temps t. On y lit la période T.</div>
           <Oscillo f={f} tMax={f >= 2000 ? 0.002 : 0.01} />
-          <Instantane c={cm} f={f} xMax={Math.max(0.5, Math.min(20, Math.ceil(3 * l * 2) / 2))} t={10} />
+          <div style={titreRep}><span style={{ color: COUL.violet }}>Représentation spatiale</span> : l’onde photographiée à UN instant, en fonction de la position x. On y lit la longueur d’onde λ.</div>
+          <Instantane c={cm} f={f} xMax={Math.max(0.5, Math.min(200, Math.ceil(3 * l * 2) / 2))} t={10} />
           <Chips items={[['T (ms)', nb(1000 / f, 3), '#334155'], ['λ (m)', nb(l, l < 1 ? 3 : 2), COUL.orange], [M.audible(f) ? 'audible' : 'inaudible', M.audible(f) ? 'oui' : 'non', M.audible(f) ? COUL.vert : COUL.rouge]]} />
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
           <Curseur nom="Fréquence f" valeur={f} onChange={setF} min={100} max={5000} pas={100} unite={`${NB}Hz`} decimales={0} couleur="#ea580c" />
           <Choix nom="Milieu" valeur={mil} onChange={setMil} options={M.MILIEUX.map(m => [m.id, `${m.nom} · ${m.c} m/s`])} />
-          <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>En haut : ce que voit un micro au cours du temps (période T). En bas : une photographie de l’onde (longueur d’onde λ = v divisé par f).</div>
+          <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>En haut, la représentation temporelle : ce que voit un micro au cours du temps (période T). En bas, la représentation spatiale : une photographie de l’onde (longueur d’onde λ = v divisé par f).</div>
         </div></div>}
       {ong === 'son' && <div className="ond1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>

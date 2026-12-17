@@ -20,20 +20,23 @@ const TARE = 1.284;   // masse de la capsule vide (g), affichée avant la tare
 // temps : durée (s), geste, consigne
 const PHASES = [
   { d: 2.6, g: 0, txt: () => 'Poser une capsule de pesée propre et sèche sur le plateau de la balance.' },
-  { d: 2.4, g: 0, txt: () => 'Tarer : appuyer sur « Tare ». L’affichage revient à 0,000 g : la balance ne comptera que le solide.' },
-  { d: 5.4, g: 0, txt: ({ m }) => `Prélever le solide avec une spatule et l’ajouter peu à peu dans la capsule, jusqu’à ${nb(m, 3)}${NB}g.` },
+  { d: 2.4, g: 0, txt: ({ o }) => `Tarer : appuyer sur « Tare ». L’affichage revient à 0,${'0'.repeat(o.dec)} g : la balance ne comptera que le solide.` },
+  { d: 5.4, g: 0, txt: ({ m, o }) => `Prélever le solide avec une spatule et l’ajouter peu à peu dans la capsule, jusqu’à ${nb(m, o.dec)}${NB}g.` },
   { d: 4.8, g: 1, txt: () => 'Placer un entonnoir sur la fiole jaugée, puis y verser le solide.' },
   { d: 4.8, g: 1, txt: () => 'Rincer la capsule à l’eau distillée au-dessus de l’entonnoir : les grains restés dans la capsule passent dans la fiole.' },
   { d: 4.8, g: 1, txt: () => 'Rincer l’entonnoir (jet d’eau distillée sur ses parois), puis le retirer.' },
-  { d: 4.2, g: 2, txt: () => 'Remplir la fiole aux deux tiers environ avec de l’eau distillée.' },
+  { d: 4.2, g: 2, txt: ({ o }) => o.remplir },
   { d: 5.4, g: 2, txt: () => 'Agiter par un mouvement circulaire jusqu’à dissolution complète : plus aucun grain visible.' },
   { d: 3.8, g: 3, txt: () => 'Compléter avec de l’eau distillée jusqu’à environ 1 cm sous le trait de jauge.' },
-  { d: 5.6, g: 3, txt: () => 'Finir goutte à goutte à la pissette, l’œil au niveau du trait de jauge (loupe à gauche).' },
+  { d: 5.6, g: 3, txt: ({ o }) => o.goutte },
   { d: 3.4, g: 3, txt: ({ V }) => `Le bas du ménisque est sur le trait de jauge : la solution occupe exactement ${V},0${NB}mL.` },
   { d: 2.4, g: 4, txt: () => 'Boucher la fiole.' },
   { d: 6.6, g: 4, txt: () => 'Retourner la fiole plusieurs fois en tenant le bouchon : la couche d’eau ajoutée en dernier se mélange, la solution devient homogène.' },
-  { d: 3.0, g: 4, txt: ({ c, s }) => `La solution est prête : c = ${ec(c, 3)}${NB}mol/L dans tout le volume${s.couleur ? ' (même teinte partout)' : ''}.` },
+  { d: 3.0, g: 4, txt: ({ c, s, o }) => o.fin || `La solution est prête : c = ${ec(c, 3)}${NB}mol/L dans tout le volume${s.couleur ? ' (même teinte partout)' : ''}.` },
 ];
+// Options : la simulation 420 (1STL, quantité de matière) garde les valeurs par défaut ; la 61 (2GT, concentration en masse) passe les siennes.
+// vMi : fraction du volume atteinte au remplissage intermédiaire ; dec : décimales de la balance ; couleurConc(k) : teinte pour k fois la concentration finale.
+export const OPTIONS_420 = { vMi: 0.62, dec: 3, remplir: 'Remplir la fiole aux deux tiers environ avec de l’eau distillée.', goutte: 'Finir goutte à goutte à la pissette, l’œil au niveau du trait de jauge (loupe à gauche).', fin: null, couleurConc: null };
 const DEB = []; { let a = 0; for (const p of PHASES) { DEB.push(a); a += p.d; } }
 export const DUREE = DEB[DEB.length - 1] + PHASES[PHASES.length - 1].d;
 const debutGeste = g => DEB[PHASES.findIndex(p => p.g === g)];
@@ -63,7 +66,7 @@ const PIVOT_Y = (FY + F_BASE) / 2;
 const GR = (() => { let s = 0.31; const R = () => { s = (s * 9301 + 0.49297) % 1; return s; }; return Array.from({ length: 22 }, () => [R(), R(), R()]); })();
 
 // ---------- état de la scène à l'instant t ----------
-export function etatA(t) {
+export function etatA(t, vMi = 0.62) {
   const P = i => cl((t - DEB[i]) / PHASES[i].d);
   const e = {};
   // capsule : position, angle, quantité de solide dedans
@@ -98,8 +101,8 @@ export function etatA(t) {
   let v = 0;
   if (t >= DEB[4]) v = 0.03 * seg(u4, 0.15, 0.85);
   if (t >= DEB[5]) v = 0.03 + 0.04 * seg(u5, 0.3, 0.75);
-  if (t >= DEB[6]) v = 0.07 + 0.55 * ease(seg(u6, 0.1, 0.95));
-  if (t >= DEB[8]) v = 0.62 + 0.355 * ease(seg(u8, 0.1, 0.95));
+  if (t >= DEB[6]) v = 0.07 + (vMi - 0.07) * ease(seg(u6, 0.1, 0.95));
+  if (t >= DEB[8]) v = vMi + (0.975 - vMi) * ease(seg(u8, 0.1, 0.95));
   const gouttes = 6;
   if (t >= DEB[9]) v = 0.975 + 0.025 * Math.min(1, Math.floor(seg(u9, 0.05, 0.92) * gouttes + 1e-9) / gouttes);
   e.v = v;
@@ -134,8 +137,8 @@ export function etatA(t) {
 // ---------- dessins ----------
 const Echelle = createContext(1);   // textes agrandis quand le dessin est affiché en petit (téléphone)
 const T = ({ x, y, children, s = 14, c = TXT, a = 'middle', w = 700 }) => <text x={x} y={y} textAnchor={a} fontSize={s * useContext(Echelle)} fontWeight={w} fill={c} style={{ paintOrder: 'stroke', stroke: 'white', strokeWidth: 3, strokeLinejoin: 'round' }}>{children}</text>;
-function BalanceA({ x, y, affiche, tare }) {
-  const txt = affiche == null ? '' : `${nb(affiche, 3)} g`;
+function BalanceA({ x, y, affiche, tare, dec = 3 }) {
+  const txt = affiche == null ? '' : `${nb(affiche, dec)} g`;
   return <g>
     <rect x={x - 70} y={y} width="140" height="46" rx="8" fill="#e2e8f0" stroke="#94a3b8" />
     <rect x={x - 54} y={y + 10} width="78" height="26" rx="4" fill={affiche == null ? '#e5e7eb' : '#ecfccb'} stroke="#65a30d" />
@@ -189,14 +192,15 @@ function Pissette({ x, y, cote, jet, montrerNom = true }) {
   </g>;
 }
 
-export function SceneAnimation({ s, m, V, c, t, label, grand = false }) {
-  const e = etatA(t);
+export function SceneAnimation({ s, m, V, c, t, label, grand = false, options = OPTIONS_420 }) {
+  const o = { ...OPTIONS_420, ...options }, vMi = o.vMi;
+  const e = etatA(t, vMi);
   const sol = s.couleur ? `rgb(${s.couleur.join(',')})` : '#f1f5f9';
-  const col = k => S.couleurSolution(s, c * k);
-  // concentration de la partie colorée : avant le complément, tout le liquide ; ensuite, la couche du bas (volume ≈ 0,62 V) puis le mélange
-  const v = e.v, yLiq = niveau(Math.max(v, 0.001)), ySep = niveau(0.62);
+  const col = k => (o.couleurConc ? o.couleurConc(k) : S.couleurSolution(s, c * k));
+  // concentration de la partie colorée : avant le complément, tout le liquide ; ensuite, la couche du bas (volume ≈ vMi × V) puis le mélange
+  const v = e.v, yLiq = niveau(Math.max(v, 0.001)), ySep = niveau(vMi);
   const cAvant = v > 0 ? Math.min(3, e.fd / Math.max(v, 0.05)) : 0;
-  const cBas = v > 0.62 ? lin(1 / 0.62, 1, e.h) : cAvant, cHaut = v > 0.62 ? lin(0, 1, e.h) : cAvant;
+  const cBas = v > vMi ? lin(1 / vMi, 1, e.h) : cAvant, cHaut = v > vMi ? lin(0, 1, e.h) : cAvant;
   const tasF = e.qF * (1 - e.fd);
   const idG = 'sol1a-gr', idC = 'sol1a-clip';
   const enRot = e.rot > 0.5;
@@ -206,7 +210,7 @@ export function SceneAnimation({ s, m, V, c, t, label, grand = false }) {
   const ph = phaseA(t), geste = PHASES[ph].g;
   return (
     <Echelle.Provider value={grand ? 1.32 : 1}><svg viewBox="0 -44 520 372" style={{ width: '100%', maxWidth: 560, height: 'auto', display: 'block', margin: '0 auto', background: 'white', borderRadius: 10 }} role="img"
-      aria-label={label || `${GESTES[geste]} : ${PHASES[ph].txt({ m, V, c, s })}`}>
+      aria-label={label || `${GESTES[geste]} : ${PHASES[ph].txt({ m, V, c, s, o })}`}>
       <defs>
         <clipPath id={idC}><path d={CONTOUR + ' Z'} /></clipPath>
         <linearGradient id={idG} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={ySep - 10} y2={ySep + 10}><stop offset="0" stopColor={col(cHaut)} /><stop offset="1" stopColor={col(cBas)} /></linearGradient>
@@ -215,17 +219,17 @@ export function SceneAnimation({ s, m, V, c, t, label, grand = false }) {
       <T x={260} y={-22} s={18} c={ORANGE}>{GESTES[geste]}</T>
       <line x1="10" x2="510" y1="318" y2="318" stroke="#cbd5e1" strokeWidth="2" />
       {/* balance et flacon de solide */}
-      <BalanceA x={130} y={232} affiche={e.affiche === -1 ? e.qPese * m : e.affiche} tare={e.tare} />
+      <BalanceA x={130} y={232} affiche={e.affiche === -1 ? e.qPese * m : e.affiche} tare={e.tare} dec={o.dec} />
       {e.flacon > 0 && <Flacon x={34} y={170} op={e.flacon} f={s.f} couleur={sol} />}
       {/* fiole (avec agitation et retournements) */}
       <g transform={`translate(${agX} 0) rotate(${e.rot + agA} ${FX} ${e.agite != null ? F_BASE : PIVOT_Y})`}>
         <g clipPath={`url(#${idC})`}>
           {enRot
-            ? <><rect x={FX - FR - 4} y={FY - 4} width={2 * FR + 8} height={FH + 8} fill={v > 0.62 ? `url(#${idG})` : col(cAvant)} />
+            ? <><rect x={FX - FR - 4} y={FY - 4} width={2 * FR + 8} height={FH + 8} fill={v > vMi ? `url(#${idG})` : col(cAvant)} />
               <ellipse cx={FX} cy={bulleY} rx="6" ry="9" fill="white" opacity="0.9" /></>
-            : v > 0 && <rect x={FX - FR - 4} y={yLiq} width={2 * FR + 8} height={F_BASE - yLiq + 4} fill={v > 0.62 ? `url(#${idG})` : col(cAvant)} />}
+            : v > 0 && <rect x={FX - FR - 4} y={yLiq} width={2 * FR + 8} height={F_BASE - yLiq + 4} fill={v > vMi ? `url(#${idG})` : col(cAvant)} />}
           {tasF > 0.01 && <path d={`M ${FX - 24 * Math.sqrt(tasF)} ${F_BASE} Q ${FX} ${F_BASE - 26 * Math.sqrt(tasF)} ${FX + 24 * Math.sqrt(tasF)} ${F_BASE} Z`} fill={sol} stroke="#475569" strokeWidth="0.8" />}
-          {e.agite != null && e.fd < 0.98 && GR.slice(0, 10).map(([a, b2, c2], i) => <circle key={i} cx={FX - 34 + 68 * a} cy={lin(F_BASE - 8, niveau(0.62) + 12, b2 * (0.5 + 0.5 * Math.sin(2 * Math.PI * (2 * e.agite + c2))) )} r={1.8 * (1 - e.fd)} fill={sol} stroke="#475569" strokeWidth="0.4" />)}
+          {e.agite != null && e.fd < 0.98 && GR.slice(0, 10).map(([a, b2, c2], i) => <circle key={i} cx={FX - 34 + 68 * a} cy={lin(F_BASE - 8, niveau(o.vMi) + 12, b2 * (0.5 + 0.5 * Math.sin(2 * Math.PI * (2 * e.agite + c2))) )} r={1.8 * (1 - e.fd)} fill={sol} stroke="#475569" strokeWidth="0.4" />)}
         </g>
         <path d={CONTOUR} fill="none" stroke={VERRE} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
         <path d={`M ${FX - FR * 0.45} ${F_YC + FR * 0.62} Q ${FX - FR * 0.78} ${F_YC + FR * 0.75} ${FX - FR * 0.8} ${F_BASE - FR * 0.75}`} fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
@@ -237,7 +241,7 @@ export function SceneAnimation({ s, m, V, c, t, label, grand = false }) {
       {/* repères au sol de la fiole */}
       {e.agite != null && <><path d={`M ${FX - 52} ${F_BASE + 14} A 52 10 0 1 0 ${FX + 52} ${F_BASE + 14}`} fill="none" stroke={ORANGE} strokeWidth="2.2" markerEnd="url(#sol1a-fl)" /><T x={FX} y={F_BASE + 46} s={14} c={ORANGE} w={700}>agiter en rond</T></>}
       {(enRot || (e.h > 0 && e.h < 1 && t < DEB[13])) && <><path d={`M ${FX + 70} ${PIVOT_Y - 60} A 70 70 0 0 1 ${FX + 70} ${PIVOT_Y + 60}`} fill="none" stroke={ORANGE} strokeWidth="2.2" markerEnd="url(#sol1a-fl)" /><T x={FX - 40} y={F_BASE + 46} s={14} c={ORANGE} w={700}>retourner en tenant le bouchon</T></>}
-      {e.v > 0.62 && e.v < 1.001 && !enRot && e.h < 0.3 && s.couleur && e.loupe === 0 && t >= DEB[8] && t < DEB[12] && <T x={FX - FR - 8} y={ySep - 22} s={13} a="end" c={TXT2} w={600}>eau ajoutée : plus claire</T>}
+      {e.v > vMi && e.v < 1.001 && !enRot && e.h < 0.3 && s.couleur && e.loupe === 0 && t >= DEB[8] && t < DEB[12] && <T x={FX - FR - 8} y={ySep - 22} s={13} a="end" c={TXT2} w={600}>eau ajoutée : plus claire</T>}
       {e.pret && <T x={FX} y={F_BASE + 46} s={14} c="#15803d">✓ solution homogène</T>}
       {/* entonnoir */}
       {e.ent && <Entonnoir y={e.ent.y} op={e.ent.op} />}
@@ -281,7 +285,8 @@ function Loupe({ op, v, ok }) {
 
 // ---------- lecteur ----------
 const btn = (actif, c) => ({ ...stylePetitBouton(actif, c), minHeight: 40 });
-export function AnimationDissolution({ s, m, V, c, mode = 'complet', geste = 0, auto = true }) {
+export function AnimationDissolution({ s, m, V, c, mode = 'complet', geste = 0, auto = true, options = OPTIONS_420 }) {
+  const o = { ...OPTIONS_420, ...options };
   const enGeste = mode === 'geste';
   const debut = enGeste ? debutGeste(geste) : 0, fin = enGeste ? finGeste(geste) : DUREE;
   const [t, setT] = useState(() => (reduitMouvement() ? fin : debut));
@@ -316,9 +321,9 @@ export function AnimationDissolution({ s, m, V, c, mode = 'complet', geste = 0, 
   const progG = g => cl((t - debutGeste(g)) / (finGeste(g) - debutGeste(g)));
   return (
     <div className="sol1a" ref={boite}>
-      <SceneAnimation s={s} m={m} V={V} c={c} t={t} grand={etroit} />
+      <SceneAnimation s={s} m={m} V={V} c={c} t={t} grand={etroit} options={o} />
       <div aria-live="off" style={{ margin: '6px 4px 0', padding: '8px 10px', borderRadius: 8, background: '#fff7ed', border: `1.5px solid #fdba74`, minHeight: 46, fontSize: 15, lineHeight: 1.45, color: KIT.txt }}>
-        <strong style={{ color: '#9a3412' }}>{GESTES[gCour]}</strong>{enGeste ? '' : ` (temps ${ph + 1} sur ${PHASES.length})`} : {PHASES[ph].txt({ m, V, c, s })}
+        <strong style={{ color: '#9a3412' }}>{GESTES[gCour]}</strong>{enGeste ? '' : ` (temps ${ph + 1} sur ${PHASES.length})`} : {PHASES[ph].txt({ m, V, c, s, o })}
       </div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', margin: '8px 4px 0' }}>
         {joue

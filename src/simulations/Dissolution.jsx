@@ -7,6 +7,7 @@ import { fr, SOLUTES, soluteDe, concentration, massePeser, dissolution, teinte }
 import { Pic, sansEmoji } from "../Pictos";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
 import { FicheVocab, FicheConc, FicheTriangle, FicheProtocole, FicheSolub } from "./DissolutionFiches";
+import { AnimationDissolution } from "./Sol1Animation";
 
 // ====================================================
 //  SIM 61 — DISSOLUTION ET CONCENTRATION EN MASSE (2GT, « Constitution et transformations de la matière »)
@@ -70,6 +71,29 @@ const PROTO = [
   { n: 6, txt: 'Boucher puis retourner la fiole plusieurs fois', pq: 'La solution devient homogène : sa concentration est la même partout.' },
 ];
 const ORDRE_BOUTONS = [4, 1, 6, 3, 5, 2];
+// Animation des vrais gestes (reprise de la simulation 420, 1STL), en concentration en masse : balance à 0,01 g, fiole remplie à moitié comme dans ce protocole.
+const rgbDe = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+function optionsAnimation(s, t) {
+  const base = [240, 249, 255], c = s.couleur ? rgbDe(s.couleur) : null;
+  return {
+    vMi: 0.5, dec: 2,
+    remplir: 'Remplir la fiole à moitié environ avec de l’eau distillée : on garde la place d’agiter.',
+    goutte: 'Finir goutte à goutte (pissette ou pipette plastique), l’œil au niveau du trait de jauge (loupe à gauche).',
+    fin: `La solution est prête : t = ${fr(t, 2)} g/L dans tout le volume${s.couleur ? ' (même teinte partout)' : ''}.`,
+    couleurConc: k => { if (!c) return 'rgb(224,242,254)'; const a = teinte(s.id === 'KMnO4' ? t * k : t * k / 40); return `rgb(${c.map((v, i) => Math.round(base[i] + (v - base[i]) * a)).join(',')})`; },
+  };
+}
+function GestesAnimes({ P }) {
+  const [ouvert, setOuvert] = useState(false);
+  const s = soluteDe(P.sol), d = dissolution(P.m, P.V, s.sol);
+  return (
+    <div style={{ marginTop: 10, borderTop: `1.5px solid ${KIT.bord}`, paddingTop: 8 }}>
+      <button type="button" onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} style={{ ...styleBouton(!ouvert, '#0369a1') }}>{ouvert ? '▾ Masquer l’animation des gestes' : '🎬 Voir les gestes en animation'}</button>
+      {ouvert && (P.m <= 0 ? <div style={{ marginTop: 6, fontSize: 14, color: KIT.txt2 }}>Choisissez d’abord une masse de soluté.</div>
+        : d.sature ? <div style={{ marginTop: 6, fontSize: 14, color: '#b91c1c', fontWeight: 600, lineHeight: 1.5 }}>Avec {fr(P.m, 2)} g dans {P.V} mL, la solution serait saturée : tout le solide ne pourrait pas se dissoudre. Diminuez la masse pour voir les gestes.</div>
+        : <div style={{ marginTop: 6 }}><AnimationDissolution s={{ f: s.court, couleur: s.couleur ? rgbDe(s.couleur) : null }} m={P.m} V={P.V} c={0} options={optionsAnimation(s, d.t)} /></div>)}
+    </div>);
+}
 function Protocole({ P, proto, setProto }) {
   const s = soluteDe(P.sol), n = proto.n, d = dissolution(P.m, P.V, s.sol), t = d.t;
   const clic = k => {
@@ -99,6 +123,7 @@ function Protocole({ P, proto, setProto }) {
       {proto.msg && <div style={{ marginTop: 6, fontSize: 14, fontWeight: 600, color: proto.msg.ok ? VERT : '#b91c1c', lineHeight: 1.5 }}>{proto.msg.ok ? <><Pic n="ok"/></> : <><Pic n="ko"/></>}{proto.msg.t}</div>}
       {n === 6 && <div style={{ marginTop: 6, fontSize: 14, color: VERT, fontWeight: 700 }}><Pic n="party"/>Solution prête : {fr(t, 2)} g/L ({P.V} mL).</div>}
       <button onClick={() => setProto({ n: 0, msg: null, err: 0 })} style={{ ...styleBouton(false), marginTop: 6 }}><Pic n="refresh"/>Recommencer</button>
+      <GestesAnimes P={P}/>
     </div>);
 }
 
