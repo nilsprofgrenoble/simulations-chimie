@@ -47,6 +47,8 @@ export default {
       refs: ['37:prevoir:polym-ana-voie', '37:prevoir:polym-ana-triol', '37:prevoir:polym-ana-deroulement', '77:plausible:polym-val-eau', '77:plausible:polym-val-pet-ok', '34:polym-sapp-choix'] },
     { id: 'poly-dp', nom: 'Motif et degré de polymérisation', capacite: 'Choisir le type de réaction de polymérisation et la nature du ou des monomère(s) mis en jeu (motif, degré de polymérisation, notions du cours)',
       refs: ['77:plausible:polym-val-dp', '36:polym-dp'] },
+    { id: 'poly-masses', nom: 'Pour aller plus loin : masses molaires moyennes et indice de polymolécularité', capacite: 'Pour aller plus loin (cours du lycée, hors référentiel) : masses molaires moyennes en nombre et en masse, indice de polymolécularité, degrés de polymérisation moyens.',
+      refs: ['37:prevoir:polym-ana-courtes', '37:prevoir:polym-ana-etalon', '77:plausible:polym-val-ip', '77:plausible:polym-val-ip-ok', '34:polym-sapp-moyennes', '36:polym-moy'] },
     { id: 'poly-structure', nom: 'Chaînes libres ou réseau : thermoplastique, élastomère, thermodurcissable', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné',
       refs: ['37:prevoir:spoly-ana-recyclage', '37:prevoir:spoly-ana-hydrogene', '77:plausible:spoly-val-refondre', '77:plausible:spoly-val-joint', '34:spoly-sapp-essais'] },
     { id: 'poly-solvant', nom: 'Dissoudre ou gonfler : chaînes libres et réseaux dans un solvant', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné (notion : gonflement – solubilité)',

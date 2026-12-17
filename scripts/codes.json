@@ -4379,5 +4379,11 @@
  "37:prevoir:pfin-ana-stabilisant": "ANA1825",
  "37:prevoir:pfin-ana-pla": "ANA1826",
  "77:plausible:pfin-val-pmma": "VAL1065",
- "77:plausible:pfin-val-melange": "VAL1066"
+ "77:plausible:pfin-val-melange": "VAL1066",
+ "34:polym-sapp-moyennes": "SAPP1046",
+ "37:prevoir:polym-ana-courtes": "ANA1827",
+ "37:prevoir:polym-ana-etalon": "ANA1828",
+ "77:plausible:polym-val-ip": "VAL1067",
+ "77:plausible:polym-val-ip-ok": "VAL1068",
+ "36:polym-moy": "REA445"
 }
