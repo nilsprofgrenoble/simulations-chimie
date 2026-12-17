@@ -4,6 +4,8 @@ import { reprendreMesuresArduino, CLE_ARDUINO } from '../passerelleArduino.js';
 import { depuisFeuilles, ajouterFeuilles, classeurVide } from './tableurClasseur.js';
 import { calculer } from './tableurCalculs.js';
 import { calculerGraphique } from './tableurGraphiques.js';
+import { idsRanges, COURANTS, ONGLETS } from './simTitrageRayons.js';
+import { REACTIFS, reactif } from './simChimie.js';
 
 let n = 0, ko = 0;
 const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC', m); } };
@@ -90,6 +92,12 @@ ok(!Object.values(fx2.c).some(v => v === '% AgCl(s)') && fx2.c.A4.includes('excl
   const pp = { becher: [{ id: 'selmohr', c: 0.1 }], V0: 10, Veau: 50, burette: { id: 'kmno4', c: 0.02 }, pHFixe: 1 };
   const txt = texteTabule(pp, 25, { pas: 1, grandeur: 'E', electrode: 'pt', ref: 'ecs' }, '17/12/2026');
   ok(txt.includes('pH imposé à 1 par un tampon idéal') && txt.includes('tampon idéal (pH constant'), 'export : pH imposé mentionné dans l’en-tête');
+}
+{ // bibliothèque rangée : chaque réactif est rangé au moins une fois, aucun identifiant inconnu, pas de groupe vide
+  const r = idsRanges();
+  ok(REACTIFS.every(x => r.has(x.id)), 'tous les réactifs sont rangés : ' + REACTIFS.filter(x => !r.has(x.id)).map(x => x.id).join(' '));
+  ok([...r, ...COURANTS].every(id => reactif(id)), 'identifiants rangés connus');
+  ok(ONGLETS.every(o => o.rayons.every(ra => ra.groupes.length && ra.groupes.every(g => g.ids.length))), 'aucun rayon ni groupe vide');
 }
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);
