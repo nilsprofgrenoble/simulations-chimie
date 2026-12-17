@@ -123,7 +123,7 @@ export function TableurCorps({ etat, setEtat: setEtatExt, entete = null, statutS
     const t = setTimeout(() => {   // différé : le dépôt est lu une seule fois, même si l'effet est rejoué
       const m = reprendreMesuresArduino(); if (!m) return;
       const r = importerClasseur(m.feuilles, K.estVideClasseur(cl) ? 'remplacer' : 'ajouter');
-      setNote(`Mesures de la carte Arduino reprises : ${m.feuilles.length} onglet${m.feuilles.length > 1 ? 's' : ''}${m.titre ? ' (' + m.titre + ')' : ''}.` + (r.perdues ? ` ${r.perdues} essai${r.perdues > 1 ? 's' : ''} en trop n’${r.perdues > 1 ? 'ont' : 'a'} pas pu être repris (12 onglets au plus).` : ''));
+      setNote((m.source === 'simulation' ? 'Simulation de titrage reprise' : 'Mesures de la carte Arduino reprises') + ` : ${m.feuilles.length} onglet${m.feuilles.length > 1 ? 's' : ''}${m.titre ? ' (' + m.titre + ')' : ''}.` + (r.perdues ? ` ${r.perdues} essai${r.perdues > 1 ? 's' : ''} en trop n’${r.perdues > 1 ? 'ont' : 'a'} pas pu être repris (12 onglets au plus).` : ''));
     }, 0);
     return () => clearTimeout(t);
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps

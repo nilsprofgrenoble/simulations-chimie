@@ -336,6 +336,7 @@ const SimulationCapabilite = paresseux(() => import("./simulations/Capabilite"),
 const SimulationJustesse = paresseux(() => import("./simulations/Justesse"), "SimulationJustesse");
 const SimulationRectification = paresseux(() => import("./simulations/Rectification"), "SimulationRectification");
 const SimulationChateauLabo = paresseux(() => import("./simulations/ChateauLabo"), "SimulationChateauLabo");
+const SimulationSimulateurTitrage = paresseux(() => import("./simulations/SimulateurTitrage"), "SimulateurTitrage");   // outil 436 : simulateur de titrages (logiciel paramétrable, sans parcours)
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
 const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
 const SimulationAjoutsDoses = paresseux(() => import("./simulations/AjoutsDoses"), "SimulationAjoutsDoses");
@@ -933,6 +934,7 @@ const SIMULATIONS = [
   { id:433, label:"Justesse et valeurs aberrantes (tests de Student et de Dixon)", niveau:"BTS", icon:"🎯", color:"#0369a1", component: SimulationJustesse },
   { id:434, label:"Rectification et bilan de matière", niveau:"BTS", icon:"🏭", color:"#b45309", component: SimulationRectification },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
+  { id:436, label:"Simulateur de titrages", niveau:"OUTIL", icon:"🧪", color:"#0369a1", component: SimulationSimulateurTitrage },
 ];
 SIMULATIONS.forEach(s => { nomsSim[s.id] = s.label; niveauxSim[s.id] = s.niveau; if (s.niveau === 'COMPTE') simsCachees.add(s.id); });
 
@@ -969,7 +971,7 @@ function construireMenus() {
     if (m.key === "JEUX") return { ...m, groupes: [{ sims: [], contenu: ({ aller }) => <EnChargement><JeuxMenu aller={aller} /></EnChargement> }] };
     // « Mesures Arduino en direct » : page autonome (public/arduino-direct.html), ouverte dans un nouvel onglet pour ne pas interrompre une acquisition en cours
     if (m.key === "OUTILS") return { ...m, groupes: [{ sims: OUTILS_ADMIN_IDS.map(id => SIMULATIONS.find(x => x.id === id)).filter(Boolean).map(fiche),
-      liens: [{ href: import.meta.env.BASE_URL + "experiences.html", icone: "circuit", label: "Expériences connectées (Arduino)", desc: "Brancher une carte Arduino : mesures en direct, montage animé, puis tableur (Chrome ou Edge ; démonstration sans carte)" }] }] };
+      liens: [{ href: import.meta.env.BASE_URL + "experiences.html", icone: "circuit", label: "Expériences connectées (Arduino)", desc: "Brancher une carte Arduino : mesures en direct, montage animé, puis tableur (Chrome ou Edge ; démonstration sans carte)" }, { href: import.meta.env.BASE_URL + "?sim=436", icone: "flask", label: "Simulateur de titrages", desc: "Composer le bécher et la burette, voir la courbe de titrage pH-métrique et la répartition des espèces, puis comparer à ses mesures dans le tableur" }] }] };
     if (m.key === "COMP") {
       const sims = SIMULATIONS.filter(s => s.niveau === "COMP" && s.id !== 35).sort(   // 35 (lire un graphique) est un type de la porte S'APP (34) : on garde l'adresse ?sim=35 sans doublon dans le menu
         (a, b) => ORDRE_COMP.indexOf(a.id) - ORDRE_COMP.indexOf(b.id)).map(fiche);

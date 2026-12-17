@@ -1,0 +1,150 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  SIMULATEUR DE TITRAGES (outil 436) — BIBLIOTHÈQUE DES COUPLES ACIDE-BASE
+//  Toutes les constantes sont à 25 °C et à force ionique nulle, sauf mention (« note »).
+//  Sources (citées aussi sur la page) :
+//   MS  : Martell, A. E. ; Smith, R. M. Critical Stability Constants, vol. 1-4, Plenum Press, New York, 1976,
+//         d'après la table de l'annexe 16.11 de D. Harvey, Analytical Chemistry 2.1 (LibreTexts, CC BY-NC-SA) ;
+//         les valeurs entre crochets de cette table (« moins fiables ») sont signalées dans « note ».
+//   CRC : CRC Handbook of Chemistry and Physics, 85e éd. (2004), table des constantes de dissociation des acides organiques.
+//  Aucune valeur n'est reprise d'un autre logiciel. Une valeur non confirmée par une de ces sources n'entre pas dans la bibliothèque.
+//
+//  Format d'un couple (« système ») :
+//   pKas : constantes successives, de la forme la plus protonée à la moins protonée ;
+//   z0   : charge de la forme la plus protonée ;
+//   tpl  : formule de la forme la plus protonée, où {H} marque les hydrogènes cédés (h0 au départ) ;
+//   noms : noms des formes (facultatif ; sinon la formule suffit).
+//  Les espèces qu'on verse (acides, bases, sels) sont fabriquées à partir des couples : chaque forme peut être introduite,
+//  avec des ions sodium (formes négatives) ou chlorure (formes positives) pour la neutralité. Ces ions sont spectateurs.
+// ════════════════════════════════════════════════════════════════════════════
+
+export const SOURCES = {
+  MS: 'Martell et Smith, Critical Stability Constants (1976), d’après D. Harvey, Analytical Chemistry 2.1, annexe 16.11',
+  CRC: 'CRC Handbook of Chemistry and Physics, 85e édition (2004)',
+  DEF: 'Acide ou base fort : réaction totale avec l’eau (pas de constante)',
+};
+
+const S = (id, famille, nom, pKas, z0, tpl, h0, extra = {}) => ({ id, famille, nom, pKas, z0, tpl, h0, src: 'MS', ...extra });
+
+export const SYSTEMES = [
+  // ── minéraux ──
+  S('phosphorique', 'Acides minéraux', 'acide phosphorique', [2.148, 7.199, 12.35], 0, '{H}PO₄', 3, { noms: ['acide phosphorique', 'ion dihydrogénophosphate', 'ion hydrogénophosphate', 'ion phosphate'] }),
+  S('carbonique', 'Acides minéraux', 'dioxyde de carbone dissous (acide carbonique)', [6.352, 10.329], 0, '{H}CO₃', 2, { noms: ['dioxyde de carbone dissous', 'ion hydrogénocarbonate', 'ion carbonate'], note: 'H₂CO₃ désigne ici CO₂ dissous et H₂CO₃ ensemble (convention des tables).' }),
+  S('sulfate', 'Acides minéraux', 'ion hydrogénosulfate', [1.99], -1, '{H}SO₄', 1, { noms: ['ion hydrogénosulfate', 'ion sulfate'], note: 'La 1re acidité de l’acide sulfurique est forte (totale).' }),
+  S('sulfureux', 'Acides minéraux', 'dioxyde de soufre dissous (acide sulfureux)', [1.91, 7.18], 0, '{H}SO₃', 2, { noms: ['dioxyde de soufre dissous', 'ion hydrogénosulfite', 'ion sulfite'] }),
+  S('h2s', 'Acides minéraux', 'sulfure d’hydrogène', [7.02, 13.9], 0, '{H}S', 2, { noms: ['sulfure d’hydrogène', 'ion hydrogénosulfure', 'ion sulfure'] }),
+  S('hf', 'Acides minéraux', 'acide fluorhydrique', [3.17], 0, '{H}F', 1, { noms: ['acide fluorhydrique', 'ion fluorure'] }),
+  S('hcn', 'Acides minéraux', 'acide cyanhydrique', [9.21], 0, '{H}CN', 1, { noms: ['acide cyanhydrique', 'ion cyanure'] }),
+  S('nitreux', 'Acides minéraux', 'acide nitreux', [3.15], 0, '{H}NO₂', 1, { noms: ['acide nitreux', 'ion nitrite'] }),
+  S('hypochloreux', 'Acides minéraux', 'acide hypochloreux', [7.53], 0, '{H}ClO', 1, { noms: ['acide hypochloreux', 'ion hypochlorite'] }),
+  S('borique', 'Acides minéraux', 'acide borique', [9.236], 0, '{H}BO₃', 3, { noms: ['acide borique', 'ion dihydrogénoborate'], note: 'Seule la 1re acidité est prise en compte (les suivantes, au-delà de pKa 12,7, sont peu fiables).' }),
+  S('peroxyde', 'Acides minéraux', 'peroxyde d’hydrogène (eau oxygénée)', [11.65], 0, '{H}O₂', 2, { noms: ['peroxyde d’hydrogène', 'ion hydrogénoperoxyde'] }),
+  S('ammonium', 'Bases azotées', 'ammoniac / ion ammonium', [9.244], 1, 'N{H}', 4, { noms: ['ion ammonium', 'ammoniac'] }),
+  S('hydroxylamine', 'Bases azotées', 'hydroxylamine', [5.96], 1, 'HON{H}', 3, { noms: ['ion hydroxylammonium', 'hydroxylamine'] }),
+  // ── acides carboxyliques ──
+  S('acetique', 'Acides carboxyliques', 'acide éthanoïque (acétique)', [4.757], 0, 'CH₃COO{H}', 1, { noms: ['acide éthanoïque', 'ion éthanoate'] }),
+  S('formique', 'Acides carboxyliques', 'acide méthanoïque (formique)', [3.745], 0, 'HCOO{H}', 1, { noms: ['acide méthanoïque', 'ion méthanoate'] }),
+  S('propanoique', 'Acides carboxyliques', 'acide propanoïque', [4.874], 0, 'CH₃CH₂COO{H}', 1, { noms: ['acide propanoïque', 'ion propanoate'] }),
+  S('benzoique', 'Acides carboxyliques', 'acide benzoïque', [4.202], 0, 'C₆H₅COO{H}', 1, { noms: ['acide benzoïque', 'ion benzoate'] }),
+  S('chloroacetique', 'Acides carboxyliques', 'acide chloroéthanoïque', [2.865], 0, 'ClCH₂COO{H}', 1, { noms: ['acide chloroéthanoïque', 'ion chloroéthanoate'] }),
+  S('dichloroacetique', 'Acides carboxyliques', 'acide dichloroéthanoïque', [1.30], 0, 'Cl₂CHCOO{H}', 1, { noms: ['acide dichloroéthanoïque', 'ion dichloroéthanoate'] }),
+  S('trichloroacetique', 'Acides carboxyliques', 'acide trichloroéthanoïque', [0.66], 0, 'Cl₃CCOO{H}', 1, { noms: ['acide trichloroéthanoïque', 'ion trichloroéthanoate'], note: 'Valeur mesurée à force ionique 0,1 mol/L.' }),
+  S('glycolique', 'Acides carboxyliques', 'acide glycolique (hydroxyéthanoïque)', [3.881], 0, 'HOCH₂COO{H}', 1, { noms: ['acide glycolique', 'ion glycolate'] }),
+  S('lactique', 'Acides carboxyliques', 'acide lactique', [3.86], 0, 'CH₃CH(OH)COO{H}', 1, { src: 'CRC', noms: ['acide lactique', 'ion lactate'] }),
+  S('oxalique', 'Acides carboxyliques', 'acide oxalique', [1.252, 4.266], 0, '{H}C₂O₄', 2, { noms: ['acide oxalique', 'ion hydrogénooxalate', 'ion oxalate'] }),
+  S('malonique', 'Acides carboxyliques', 'acide malonique', [2.847, 5.696], 0, 'C₃{H}O₄', 4),
+  S('succinique', 'Acides carboxyliques', 'acide succinique', [4.207, 5.636], 0, 'C₄{H}O₄', 6),
+  S('adipique', 'Acides carboxyliques', 'acide adipique', [4.42, 5.42], 0, 'C₆{H}O₄', 10),
+  S('fumarique', 'Acides carboxyliques', 'acide fumarique', [3.053, 4.494], 0, 'C₄{H}O₄', 4),
+  S('maleique', 'Acides carboxyliques', 'acide maléique', [1.910, 6.332], 0, 'C₄{H}O₄', 4),
+  S('malique', 'Acides carboxyliques', 'acide malique', [3.459, 5.097], 0, 'C₄{H}O₅', 6),
+  S('tartrique', 'Acides carboxyliques', 'acide tartrique', [3.036, 4.366], 0, 'C₄{H}O₆', 6, { note: 'Valeurs de l’acide D-tartrique ; l’acide L-tartrique (naturel), son énantiomère, a les mêmes pKa.' }),
+  S('citrique', 'Acides carboxyliques', 'acide citrique', [3.128, 4.761, 6.396], 0, 'C₆{H}O₇', 8, { noms: ['acide citrique', 'ion dihydrogénocitrate', 'ion hydrogénocitrate', 'ion citrate'] }),
+  S('phtalique', 'Acides carboxyliques', 'acide phtalique', [2.950, 5.408], 0, '{H}C₈H₄O₄', 2, { noms: ['acide phtalique', 'ion hydrogénophtalate', 'ion phtalate'], cation: 'K' }),
+  S('salicylique', 'Acides carboxyliques', 'acide salicylique', [2.97, 13.74], 0, 'C₇{H}O₃', 6, { noms: ['acide salicylique', 'ion salicylate (COO⁻)', 'ion salicylate (COO⁻ et O⁻)'] }),
+  // ── phénols ──
+  S('phenol', 'Phénols', 'phénol', [9.98], 0, 'C₆H₅O{H}', 1, { noms: ['phénol', 'ion phénolate'] }),
+  S('nitrophenol', 'Phénols', '4-nitrophénol', [7.15], 0, 'O₂NC₆H₄O{H}', 1, { noms: ['4-nitrophénol', 'ion 4-nitrophénolate'] }),
+  // ── amines ──
+  S('methylamine', 'Bases azotées', 'méthylamine', [10.64], 1, 'CH₃N{H}', 3, { noms: ['ion méthylammonium', 'méthylamine'] }),
+  S('ethylamine', 'Bases azotées', 'éthylamine', [10.636], 1, 'CH₃CH₂N{H}', 3, { noms: ['ion éthylammonium', 'éthylamine'] }),
+  S('propylamine', 'Bases azotées', 'propylamine', [10.566], 1, 'CH₃CH₂CH₂N{H}', 3, { noms: ['ion propylammonium', 'propylamine'] }),
+  S('dimethylamine', 'Bases azotées', 'diméthylamine', [10.774], 1, '(CH₃)₂N{H}', 2, { noms: ['ion diméthylammonium', 'diméthylamine'] }),
+  S('diethylamine', 'Bases azotées', 'diéthylamine', [10.933], 1, '(CH₃CH₂)₂N{H}', 2, { noms: ['ion diéthylammonium', 'diéthylamine'] }),
+  S('trimethylamine', 'Bases azotées', 'triméthylamine', [9.800], 1, '(CH₃)₃N{H}', 1, { noms: ['ion triméthylammonium', 'triméthylamine'] }),
+  S('triethylamine', 'Bases azotées', 'triéthylamine', [10.715], 1, '(CH₃CH₂)₃N{H}', 1, { noms: ['ion triéthylammonium', 'triéthylamine'] }),
+  S('aniline', 'Bases azotées', 'aniline (phénylamine)', [4.601], 1, 'C₆H₅N{H}', 3, { noms: ['ion anilinium', 'aniline'] }),
+  S('pyridine', 'Bases azotées', 'pyridine', [5.229], 1, 'C₅H₅N{H}', 1, { noms: ['ion pyridinium', 'pyridine'] }),
+  S('benzylamine', 'Bases azotées', 'benzylamine', [9.35], 1, 'C₆H₅CH₂N{H}', 3, { noms: ['ion benzylammonium', 'benzylamine'] }),
+  S('piperidine', 'Bases azotées', 'pipéridine', [11.123], 1, 'C₅H₁₀N{H}', 2, { noms: ['ion pipéridinium', 'pipéridine'] }),
+  S('triethanolamine', 'Bases azotées', 'triéthanolamine', [7.762], 1, '(HOCH₂CH₂)₃N{H}', 1, { noms: ['ion triéthanolammonium', 'triéthanolamine'] }),
+  S('tris', 'Bases azotées', 'TRIS (tris(hydroxyméthyl)aminométhane)', [8.075], 1, '(HOCH₂)₃CN{H}', 3, { noms: ['TRIS protoné', 'TRIS'] }),
+  S('ethylenediamine', 'Bases azotées', 'éthylènediamine', [6.848, 9.928], 2, 'C₂{H}N₂', 10, { noms: ['ion éthylènediammonium', 'ion éthylènediammonium (une fois)', 'éthylènediamine'] }),
+  // ── acides α-aminés (notation abrégée : H₂Gly⁺ / HGly / Gly⁻) ──
+  S('glycine', 'Acides α-aminés', 'glycine', [2.350, 9.778], 1, '{H}Gly', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('alanine', 'Acides α-aminés', 'alanine', [2.348, 9.867], 1, '{H}Ala', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('valine', 'Acides α-aminés', 'valine', [2.286, 9.718], 1, '{H}Val', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('leucine', 'Acides α-aminés', 'leucine', [2.329, 9.747], 1, '{H}Leu', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('isoleucine', 'Acides α-aminés', 'isoleucine', [2.319, 9.754], 1, '{H}Ile', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('serine', 'Acides α-aminés', 'sérine', [2.187, 9.209], 1, '{H}Ser', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('threonine', 'Acides α-aminés', 'thréonine', [2.088, 9.100], 1, '{H}Thr', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('proline', 'Acides α-aminés', 'proline', [1.952, 10.650], 1, '{H}Pro', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('phenylalanine', 'Acides α-aminés', 'phénylalanine', [2.20, 9.31], 1, '{H}Phe', 2, { noms: ['cation (forme acide)', 'zwitterion', 'anion (forme basique)'] }),
+  S('aspartique', 'Acides α-aminés', 'acide aspartique', [1.990, 3.900, 10.002], 1, '{H}Asp', 3),
+  S('glutamique', 'Acides α-aminés', 'acide glutamique', [2.33, 4.42, 9.95], 1, '{H}Glu', 3),
+  S('cysteine', 'Acides α-aminés', 'cystéine', [1.71, 8.36, 10.77], 1, '{H}Cys', 3, { note: 'pKa₁ = 1,71 est signalé « moins fiable » par la table.' }),
+  S('tyrosine', 'Acides α-aminés', 'tyrosine', [2.17, 9.19, 10.47], 1, '{H}Tyr', 3, { note: 'pKa₁ mesuré à force ionique 0,1 mol/L.' }),
+  S('histidine', 'Acides α-aminés', 'histidine', [1.7, 6.02, 9.08], 2, '{H}His', 3, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
+  S('lysine', 'Acides α-aminés', 'lysine', [2.04, 9.08, 10.69], 2, '{H}Lys', 3, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
+  // ── complexant ──
+  S('edta', 'Autres', 'EDTA (acide éthylènediaminetétraacétique)', [0.0, 1.5, 2.0, 2.66, 6.16, 10.24], 2, '{H}Y', 6, { note: 'Valeurs mesurées à force ionique 0,1 mol/L. Y⁴⁻ désigne l’ion éthylènediaminetétraacétate.' }),
+];
+
+// ── écriture des formules ──
+const IND = '₀₁₂₃₄₅₆₇₈₉', EXP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶' };
+export const indice = n => String(n).split('').map(c => IND[+c]).join('');
+export const charge = z => (z === 0 ? '' : (Math.abs(z) === 1 ? '' : EXP[Math.abs(z)]) + (z > 0 ? '⁺' : '⁻'));
+const brut = (sys, k) => sys.tpl.replace('{H}', (() => { const h = sys.h0 - k; return h <= 0 ? '' : h === 1 ? 'H' : 'H' + indice(h); })());
+// Formule de la forme k (0 = la plus protonée), avec sa charge
+export const formuleForme = (sys, k) => brut(sys, k) + charge(sys.z0 - k);
+export const nomForme = (sys, k) => (sys.noms && sys.noms[k]) || formuleForme(sys, k);
+export const systeme = id => SYSTEMES.find(s => s.id === id);
+
+// ── espèces que l'on peut verser ──
+// parts : { hFort : protons cédés totalement (négatif : ions hydroxyde), ions : [{ f, z, n }] spectateurs, sys : [{ id, k }] }
+const fortes = [
+  { id: 'hcl', famille: 'Acides et bases forts', formule: 'HCl', nom: 'acide chlorhydrique', parts: { hFort: 1, ions: [{ f: 'Cl⁻', z: -1, n: 1 }], sys: [] } },
+  { id: 'hno3', famille: 'Acides et bases forts', formule: 'HNO₃', nom: 'acide nitrique', parts: { hFort: 1, ions: [{ f: 'NO₃⁻', z: -1, n: 1 }], sys: [] } },
+  { id: 'hclo4', famille: 'Acides et bases forts', formule: 'HClO₄', nom: 'acide perchlorique', parts: { hFort: 1, ions: [{ f: 'ClO₄⁻', z: -1, n: 1 }], sys: [] } },
+  { id: 'h2so4', famille: 'Acides et bases forts', formule: 'H₂SO₄', nom: 'acide sulfurique', parts: { hFort: 1, ions: [], sys: [{ id: 'sulfate', k: 0 }] } },
+  { id: 'naoh', famille: 'Acides et bases forts', formule: 'NaOH', nom: 'soude (hydroxyde de sodium)', parts: { hFort: -1, ions: [{ f: 'Na⁺', z: 1, n: 1 }], sys: [] } },
+  { id: 'koh', famille: 'Acides et bases forts', formule: 'KOH', nom: 'potasse (hydroxyde de potassium)', parts: { hFort: -1, ions: [{ f: 'K⁺', z: 1, n: 1 }], sys: [] } },
+].map(e => ({ ...e, src: 'DEF' }));
+
+const voyelle = s => /^[aeiouyhéèêâîôûàAEIOUYH]/.test(s);
+function especesDuSysteme(sys) {
+  const out = [];
+  for (let k = 0; k <= sys.pKas.length; k++) {
+    const z = sys.z0 - k, f = brut(sys, k), nf = sys.noms && sys.noms[k];
+    let formule, nom, ions = [];
+    if (z === 0) { formule = f; nom = nf || sys.nom; }
+    else if (z < 0) {
+      const cat = sys.cation || 'Na', n = -z;
+      formule = cat + (n > 1 ? indice(n) : '') + f; ions = [{ f: cat + '⁺', z: 1, n }];
+      const nomCat = cat === 'K' ? 'potassium' : 'sodium';
+      nom = nf && nf.startsWith('ion ') ? `${nf.slice(4)} de ${nomCat}` : `${nf ? nf + ', ' : ''}sel de ${nomCat} (${sys.nom})`;
+    } else {
+      formule = f + 'Cl' + (z > 1 ? indice(z) : ''); ions = [{ f: 'Cl⁻', z: -1, n: z }];
+      nom = nf && nf.startsWith('ion ') ? `chlorure ${voyelle(nf.slice(4)) ? 'd’' : 'de '}${nf.slice(4)}` : `chlorhydrate (${sys.nom}${nf ? ', ' + nf : ''})`;
+    }
+    // l'ion hydrogénosulfate et le sulfate : on les verse comme sels de sodium (H₂SO₄ est dans les acides forts)
+    out.push({ id: `${sys.id}-${k}`, famille: sys.famille, formule, nom, src: sys.src, systeme: sys.id, k, parts: { hFort: 0, ions, sys: [{ id: sys.id, k }] } });
+  }
+  return out;
+}
+export const ESPECES = [...fortes, ...SYSTEMES.flatMap(especesDuSysteme)];
+export const espece = id => ESPECES.find(e => e.id === id);
+// Charge totale d'une « unité » d'espèce : doit être nulle (vérifié par les tests)
+export const chargeEspece = e => e.parts.hFort + e.parts.ions.reduce((s, i) => s + i.z * i.n, 0) + e.parts.sys.reduce((s, p) => s + systeme(p.id).z0 - p.k, 0);
+// Recherche sans accents ni majuscules, sur le nom et la formule (les indices sont lus comme des chiffres)
+const plat = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[₀-₉]/g, c => String(c.charCodeAt(0) - 0x2080)).toLowerCase();
+export const trouver = (texte, liste = ESPECES) => { const t = plat(texte.trim()); return t ? liste.filter(e => plat(e.nom + ' ' + e.formule).includes(t)) : liste; };

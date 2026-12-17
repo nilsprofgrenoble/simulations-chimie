@@ -1,0 +1,59 @@
+// Tests de l'export du simulateur de titrages vers le tableur : node src/simulations/simTitrageExport.test.mjs
+import { feuille, texteTabule, tableau, LIGNES_MESURES } from './simTitrageExport.js';
+import { reprendreMesuresArduino, CLE_ARDUINO } from '../passerelleArduino.js';
+import { depuisFeuilles, ajouterFeuilles, classeurVide } from './tableurClasseur.js';
+import { calculer } from './tableurCalculs.js';
+import { calculerGraphique } from './tableurGraphiques.js';
+
+let n = 0, ko = 0;
+const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC', m); } };
+const p = { becher: [{ id: 'phosphorique-0', c: 0.05 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } };
+
+const t = tableau(p, 25, { pas: 0.1 });
+ok(t.lignes.length === 251, `251 lignes pour 25 mL au pas de 0,1 (${t.lignes.length})`);
+ok(t.titres[0] === 'V (mL)' && t.titres[1] === 'pH simulé', 'titres');
+ok(t.titres.includes('% H₂PO₄⁻') && t.titres.includes('% PO₄³⁻'), 'colonnes des espèces');
+ok(Math.abs(t.lignes[250][0] - 25) < 1e-9, 'dernier volume 25 mL');
+ok(tableau(p, 25, { pas: 0.5, derivee: false, especes: false }).titres.length === 2, 'colonnes au choix');
+
+const fe = feuille(p, 25, { pas: 0.1 }, '17/12/2026');
+ok(fe.c.A1.startsWith('Simulation') && fe.c.A2.startsWith('Bécher') && fe.c.A4.startsWith('Hypothèses'), 'en-tête lisible');
+ok(fe.c.A5.includes('Martell'), 'source des constantes écrite');
+ok(fe.c.A9 === '0' && fe.c.A10 === '0,1', 'volumes en virgule décimale');
+
+// dépôt → reprise par le tableur (même chemin que la page Arduino)
+const stock = new Map(); const st = { getItem: k => stock.get(k) ?? null, setItem: (k, v) => stock.set(k, v), removeItem: k => stock.delete(k) };
+st.setItem(CLE_ARDUINO, JSON.stringify({ v: 1, t: Date.now(), titre: 'Titrage simulé', source: 'simulation', feuilles: [fe] }));
+const r = reprendreMesuresArduino(st);
+ok(r && r.source === 'simulation' && r.feuilles.length === 1, 'reprise du dépôt');
+ok(r.feuilles[0].gx && r.feuilles[0].gx.length === 1 && r.feuilles[0].gx[0].s.length === 2, 'graphique transporté');
+ok(r.feuilles[0].f.A8 && r.feuilles[0].f.A8.b === 1, 'mise en forme transportée');
+ok(!stock.has(CLE_ARDUINO), 'dépôt effacé après lecture');
+ok(r.feuilles[0].nl >= 8 + LIGNES_MESURES, 'assez de lignes pour coller les mesures');
+
+// dans un classeur vide puis à côté d'un onglet existant
+const cl = depuisFeuilles(r.feuilles);
+const o = cl.o[cl.ordre[0]];
+ok(o.gx && o.gx.length === 1, 'graphique dans le classeur');
+const base = classeurVide(); base.o[base.ordre[0]].c = { A1: 'V (mL)', B1: 'pH', A2: '0', B2: '2,1' };
+const r2 = ajouterFeuilles(base, r.feuilles);
+ok(r2.cl.ordre.length === 2 && r2.cl.o[r2.cl.ordre[0]].c.B2 === '2,1', 'onglet ajouté, mesures existantes gardées');
+ok(r2.cl.o[r2.cl.ordre[1]].gx, 'graphique dans l’onglet ajouté');
+
+// le graphique : courbe simulée tracée, mesures vides puis collées
+let res = calculer(o.c, null, 'simulation'), g = calculerGraphique(o.gx[0], res);
+ok(g.series[0].s.x.length === 251, `courbe simulée : ${g.series[0].s.x.length} points`);
+ok(g.series[1].s.x.length === 0 && g.series[1].propre, 'série des mesures vide au départ, abscisse propre');
+const colV = o.gx[0].s[1].px[0], colP = o.gx[0].s[1].p[0], c2 = { ...o.c };
+[[0, 2.2], [2, 2.5], [4.9, 3.9], [5.2, 5.6], [8, 6.9]].forEach(([v, ph], i) => { c2[`${colV}${9 + i}`] = String(v).replace('.', ','); c2[`${colP}${9 + i}`] = String(ph).replace('.', ','); });
+res = calculer(c2, null, 'simulation'); g = calculerGraphique(o.gx[0], res);
+ok(g.series[1].s.x.length === 5 && g.series[1].s.y[3] === 5.6, 'mesures collées : 5 points sur le graphique');
+ok(g.series[0].cy.nom.startsWith('pH simulé') && g.series[1].cy.nom.startsWith('pH mesuré'), 'noms des courbes');
+
+// texte à tabulations
+const tx = texteTabule(p, 25, { pas: 1 }, '17/12/2026').split('\n');
+ok(tx[7].split('\t')[0] === 'V (mL)' && tx.length === 8 + 26, 'texte : en-tête, titres, 26 lignes');
+ok(tx[8].split('\t')[1].includes(','), 'texte : virgule décimale');
+
+console.log(`${n - ko} / ${n} vérifications réussies`);
+if (ko) process.exit(1);
