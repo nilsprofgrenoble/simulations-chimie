@@ -74,7 +74,7 @@ export const REGLES = {
 // Renvoie la liste des alarmes { j, regle } : le jour j est celui où la règle se déclenche (dernier point de la séquence).
 // nSuite : 7 (par défaut) ou 9 points pour R3 et R4. actives : règles utilisées.
 export function alarmes(v, m, s, { nSuite = 7, actives = ['R1', 'R2', 'R3', 'R4'] } = {}) {
-  const z = v.map(x => (x - m) / s), out = [];
+  const z = v.map(x => Math.round(((x - m) / s) * 1e9) / 1e9), out = [];   // arrondi : un point pile sur une limite reste pile dessus
   const A = new Set(actives);
   for (let j = 0; j < z.length; j++) {
     const r = [];
@@ -103,7 +103,7 @@ export function alarmes(v, m, s, { nSuite = 7, actives = ['R1', 'R2', 'R3', 'R4'
 }
 export const premiereAlarme = (v, m, s, o) => { const a = alarmes(v, m, s, o); return a.length ? a[0] : null; };
 // Zone d'un point : 'centre' (|z| ≤ 2), 'surv' (2 < |z| ≤ 3), 'action' (|z| > 3)
-export const zone = (x, m, s) => { const z = Math.abs((x - m) / s); return z > 3 ? 'action' : z > 2 ? 'surv' : 'centre'; };
+export const zone = (x, m, s) => { const z = Math.round(Math.abs((x - m) / s) * 1e9) / 1e9; return z > 3 ? 'action' : z > 2 ? 'surv' : 'centre'; };
 
 // ---------- fausses alarmes : proportion de mois (nj jours) sans anomalie qui déclenchent au moins une alarme ----------
 export function fausseAlarme(nMois, nj, o, rnd) {

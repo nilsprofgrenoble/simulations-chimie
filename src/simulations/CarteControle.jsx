@@ -73,13 +73,13 @@ export function SimulationCarteControle() {
       texte: <>Avant d’utiliser la carte, on a mesuré le MR pendant une <strong>période préparatoire</strong> de 20 jours sans anomalie. Ces 20 résultats ont pour moyenne <strong>m = 25,0{NB}mg/L</strong> (la ligne centrale de la carte) et pour écart-type <strong>s = 0,40{NB}mg/L</strong> (valeurs arrondies). Les <strong>limites de surveillance</strong> sont placées à deux écarts-types de la moyenne : <strong>m − 2 s</strong> (limite inférieure de surveillance, LIS) et <strong>m + 2 s</strong> (limite supérieure de surveillance, LSS).</>,
       tache: { type: 'num', q: 'Quelle est la limite supérieure de surveillance LSS, en mg/L ?', unite: 'mg/L', vrai: LIM.LSS, tol: 0.002, affiche: v => nb(v, 1), cs: 3, carnet: 'LSS',
         calcul: () => ['LSS = m + 2 s, avec m = 25,0 mg/L et s = 0,40 mg/L (mêmes unités, aucune conversion).', 'LSS = 25,0 + 2 × 0,40 = 25,8 mg/L.', 'Hypothèse : la période préparatoire représente bien l’appareil sous contrôle (20 jours sans anomalie).'],
-        pieges: [[Mg + Sg, 'Vous avez ajouté un seul écart-type : la limite de surveillance est à 2 s de la moyenne.', 0.002], [Mg + 3 * Sg, 'C’est m + 3 s, la limite d’action : la surveillance est à 2 s.', 0.002], [2 * (Mg + Sg), 'Seul l’écart-type est multiplié par 2 : LSS = m + 2 × s.', 0.002]],
+        pieges: [[Mg + Sg, 'Vous avez ajouté un seul écart-type : la limite de surveillance est à 2 s de la moyenne.', 0.002], [Mg + 3 * Sg, 'C’est m + 3 s, la limite d’action : la surveillance est à 2 s.', 0.002], [2 * (Mg + Sg), 'Vous avez multiplié (m + s) par 2 : seul s se multiplie. LSS = m + 2 × s.', 0.002]],
         expl: 'LSS = 25,0 + 2 × 0,40 = 25,8 mg/L.', indice: 'LSS = m + 2 × s : multipliez d’abord s par 2, puis ajoutez m.' } },
     { id: 'lia', titre: 'Les limites d’action',
       texte: <>Plus loin, à <strong>trois écarts-types</strong>, on trace les <strong>limites d’action</strong> : m + 3 s (limite supérieure d’action, LSA) et m − 3 s (limite inférieure d’action, LIA). Rappel : m = 25,0{NB}mg/L, s = 0,40{NB}mg/L ; les limites de surveillance sont à 24,2 et 25,8{NB}mg/L.</>,
       tache: { type: 'num', q: 'Quelle est la limite inférieure d’action LIA, en mg/L ?', unite: 'mg/L', vrai: LIM.LIA, tol: 0.002, affiche: v => nb(v, 1), cs: 3, carnet: 'LIA',
         calcul: () => ['LIA = m − 3 s = 25,0 − 3 × 0,40 = 23,8 mg/L.'],
-        pieges: [[LIM.LIS, 'C’est m − 2 s, la limite de surveillance : l’action est à 3 s.', 0.002], [LIM.LSA, 'C’est m + 3 s, la limite supérieure : on demande la limite inférieure.', 0.002], [(Mg - Sg) * 3, 'Seul l’écart-type est multiplié par 3 : LIA = m − 3 × s.', 0.002]],
+        pieges: [[LIM.LIS, 'C’est m − 2 s, la limite de surveillance : l’action est à 3 s.', 0.002], [LIM.LSA, 'C’est m + 3 s, la limite supérieure : on demande la limite inférieure.', 0.002], [(Mg - Sg) * 3, 'Vous avez multiplié (m − s) par 3 : seul s se multiplie. LIA = m − 3 × s.', 0.002]],
         expl: 'LIA = 25,0 − 3 × 0,40 = 23,8 mg/L (et LSA = 26,2 mg/L).', indice: 'LIA = m − 3 × s.' } },
     { id: 'cloche', titre: 'Pourquoi 2 s et 3 s ?',
       retenirTitre: 'Les lignes de la carte', retenir: <><SvgRetenirLimites/><ul style={ULS}><li>Ligne centrale m ; surveillance à m ± 2 s ; action à m ± 3 s.</li><li>m et s viennent d’une période préparatoire sans anomalie.</li></ul></>,
@@ -104,20 +104,20 @@ export function SimulationCarteControle() {
         options: ['Remesurer le MR jusqu’à obtenir un résultat dans les limites, puis continuer', 'Rien : un seul point ne compte pas, on attend le lendemain', 'Élargir les limites d’action pour que le point y rentre', 'Arrêter, chercher la cause, corriger, et refaire les échantillons du jour'],
         expl: 'Le résultat est une non-conformité : on arrête les analyses, on cherche la cause (étalon, lampe, cuve…), on corrige, on remesure le MR pour vérifier, puis on refait les échantillons analysés depuis le dernier MR conforme (ici ceux du jour 15). Remesurer jusqu’à « tomber bien » cache le problème ; élargir les limites supprime le contrôle.',
         indice: 'Les échantillons du jour 15 ont été mesurés avec le même appareil, juste avant le MR : leurs résultats sont-ils fiables ?' } },
-    { id: 'decalage', titre: 'Sept points du même côté',
+    { id: 'decalage', titre: 'Un mois inhabituel : première série',
       retenirTitre: 'Un point hors action', retenir: <><SvgRetenirAction/><ul style={ULS}><li>Non-conformité : arrêter, chercher la cause, corriger.</li><li>Refaire le MR, puis les analyses faites depuis le dernier MR conforme.</li></ul></>,
       texte: <>Un autre mois, sur le même appareil (même m, mêmes limites). Le jour 10, une nouvelle solution étalon a été préparée. Depuis, les résultats du MR restent <strong>tous au-dessus de la ligne centrale</strong>, sans jamais dépasser la limite de surveillance. Regardez les jours 10 à 16.</>,
       tache: { type: 'qcm', q: 'L’appareil est-il sous contrôle au jour 16 ?', ordreFixe: true, bonne: 1,
         options: ['Oui : aucun point ne dépasse les limites de surveillance de la carte', 'Non : 7 points de suite du même côté signalent un décalage', 'Oui, car la moyenne des 7 points reste sous 25,8 mg/L', 'On ne peut pas conclure sans un point hors des limites'],
-        expl: 'Si l’appareil allait bien, chaque point aurait une chance sur deux d’être au-dessus de m : 7 de suite du même côté, c’est moins d’une chance sur 100. C’est la règle R3 : un décalage, c’est-à-dire une erreur systématique (ici la nouvelle solution étalon), sans aucun point hors des limites.',
+        expl: 'Si l’appareil allait bien, chaque point aurait une chance sur deux d’être au-dessus de m : 7 de suite du même côté, c’est moins de 2 chances sur 100 (environ 1,6). C’est la règle R3 : un décalage, c’est-à-dire une erreur systématique (ici la nouvelle solution étalon), sans aucun point hors des limites.',
         indice: 'Si les résultats tombaient au hasard autour de m, quelle serait la chance d’avoir 7 points de suite au-dessus ?' } },
-    { id: 'derive', titre: 'Sept points qui descendent',
+    { id: 'derive', titre: 'Un mois inhabituel : deuxième série',
       texte: <>Un troisième mois. À partir du jour 9, le résultat du MR <strong>baisse chaque jour</strong> : 25,3 ; 25,1 ; 24,9 ; 24,7 ; 24,5 ; 24,3 puis 24,1{NB}mg/L au jour 15. La lampe du spectrophotomètre a plus de 2 000 heures de fonctionnement.</>,
       tache: { type: 'qcm', q: 'Comment interpréter cette suite de points ?', ordreFixe: true, bonne: 2,
         options: ['Le hasard de la mesure : la dispersion de l’appareil a augmenté', 'Rien d’anormal, car un seul point est en zone de surveillance', 'Une dérive : une erreur systématique qui grandit chaque jour', 'Le matériau de référence est devenu plus concentré'],
-        expl: 'Sept points de suite qui descendent sans arrêt : c’est la règle R4, une tendance. L’erreur systématique grandit (lampe qui faiblit, électrode qui s’use, solution qui se dégrade) : on corrige avant de sortir des limites. Une dispersion plus grande ferait au contraire des points qui sautent dans les deux sens.',
+        expl: 'Sept points de suite qui descendent sans arrêt : c’est la règle R4, une tendance. Ici la série est régulière ; avec le bruit d’une vraie mesure, c’est plus souvent R1, R2 ou R3 qui sonne en premier. L’erreur systématique grandit (lampe qui faiblit, électrode qui s’use, solution qui se dégrade) : on corrige avant de sortir des limites. Une dispersion plus grande ferait au contraire des points qui sautent dans les deux sens.',
         indice: 'Les points sautent-ils au hasard, ou évoluent-ils toujours dans le même sens ?' } },
-    { id: 'deuxtrois', titre: 'Deux points sur trois en surveillance',
+    { id: 'deuxtrois', titre: 'Un mois inhabituel : troisième série',
       retenirTitre: 'Décalage et dérive', retenir: <><SvgRetenirSuites/><ul style={ULS}><li>7 points de suite du même côté : décalage.</li><li>7 points de suite qui montent ou descendent : dérive.</li></ul></>,
       texte: <>Un quatrième mois. Jour 9 : 25,9{NB}mg/L ; jour 10 : 25,2{NB}mg/L ; jour 11 : 26,0{NB}mg/L. Rappel : limites de surveillance 24,2 et 25,8{NB}mg/L, limites d’action 23,8 et 26,2{NB}mg/L.</>,
       tache: { type: 'qcm', q: 'Au jour 11, que conclure ?', ordreFixe: true, bonne: 3,
@@ -145,7 +145,7 @@ export function SimulationCarteControle() {
   const brut = useMemo(() => { const r = M.mulberry32(graine); return Array.from({ length: NJ }, () => M.gauss(r)); }, [graine]);
   const valeurs = useMemo(() => brut.map((g, j) => {
     const f = (corr != null && j >= corr) ? M.SCENARIOS.stable.f : M.SCENARIOS[scen].f;
-    const { mu, k } = f(j, debut); return Math.round((M.REF + M.S0 * (mu + k * g)) * 10) / 10;
+    const { mu, k } = f(j, debut); return Math.round((M.REF + M.S0 * (mu + k * g)) * 100) / 100;
   }), [brut, scen, debut, corr]);
   const vus = valeurs.slice(0, nVus);
   const opts = { nSuite, actives };
@@ -196,7 +196,7 @@ export function SimulationCarteControle() {
     } else {
       const x = lireNombre(defi.rep), okN = accepte(x, defi.rep, defi.d.vrai, 0.006), okD = defi.dec === defi.zoneV;
       const q = defi.d.quelle, K = { LSS: 'LSA', LIS: 'LIA', LSA: 'LSS', LIA: 'LIS' }, COTE = { LSS: 'LIS', LIS: 'LSS', LSA: 'LIA', LIA: 'LSA' };
-      const pieges = [[defi.L[K[q]], 'Vous avez confondu surveillance (2 × s) et action (3 × s).'], [defi.L[COTE[q]], 'Vous avez calculé l’autre limite : la limite supérieure est au-dessus de m, l’inférieure en dessous.'], [q.startsWith('LS') ? (defi.d.m + defi.d.s) * (q === 'LSS' ? 2 : 3) : NaN, 'Seul l’écart-type est multiplié : m + k × s.']];
+      const pieges = [[defi.L[K[q]], 'Vous avez confondu surveillance (2 × s) et action (3 × s).'], [defi.L[COTE[q]], 'Vous avez calculé l’autre limite : la limite supérieure est au-dessus de m, l’inférieure en dessous.'], [q.startsWith('LS') ? (defi.d.m + defi.d.s) * (q === 'LSS' ? 2 : 3) : NaN, 'Vous avez multiplié (m ± s) par k : seul s se multiplie. Limite = m ± k × s.']];
       const msg = !okN ? diagnostiquer(defi.rep, defi.d.vrai, { pieges, tol: 0.006 }) : !defi.dec ? 'Limite juste. Choisissez maintenant la décision pour le résultat du jour.' : okD ? '✓ Juste : limite et décision.' : `Limite juste, mais la décision non : placez ${nb(defi.jourV, 2)} par rapport à m ± 2 s et m ± 3 s.`;
       const ok = okN && okD;
       setDefi(d => ({ ...d, verifie: true, ok, msg })); noterM(ok);
@@ -301,7 +301,7 @@ export function SimulationCarteControle() {
         <div style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr' : 'minmax(0, 0.9fr) minmax(0, 1.1fr)', gap: 8, alignItems: 'center' }}>
           <SvgSpectro valeur={nVus ? vus[nVus - 1] : null} flash={nVus} onMesure={nVus < NJ ? mesurerEx : null} pulse={!touche && !reduit} compact/>
           <div role="status" aria-live="polite" style={{ ...styleBoite, padding: '10px 12px', fontSize: 14, lineHeight: 1.5, color: KIT.txt }}>
-            {nVus ? <><strong>Jour {nVus}</strong> : {nb(vus[nVus - 1], 1)}{NB}mg/L, {NOM_ZONE[M.zone(vus[nVus - 1], M.REF, M.S0)]}.</> : <>Aucun jour mesuré.</>}
+            {nVus ? <><strong>Jour {nVus}</strong> : {nb(vus[nVus - 1], 2)}{NB}mg/L, {NOM_ZONE[M.zone(vus[nVus - 1], M.REF, M.S0)]}.</> : <>Aucun jour mesuré.</>}
             {alarmeOuverte ? <div style={{ marginTop: 6, padding: '6px 8px', borderRadius: 8, background: '#fef2f2', border: `1.5px solid ${C.rouge}`, color: '#991b1b', fontWeight: 700 }}>⚠ Alarme au jour {derniereAl.j + 1} : {lesRegles.find(o => o[0] === derniereAl.regle)[1]}. Arrêtez les analyses, cherchez la cause, corrigez.</div>
               : corr != null && nVus > corr ? <div style={{ marginTop: 6, color: '#166534', fontWeight: 700 }}>Correction faite au jour {corr + 1} : suivez les jours suivants.</div> : null}
           </div>
@@ -330,7 +330,7 @@ export function SimulationCarteControle() {
         </div>
         {alarmeOuverte && <div style={{ ...styleBoite, borderColor: C.rouge }}>
           <div style={{ fontSize: 14.5, fontWeight: 700, color: '#991b1b', marginBottom: 6 }}>Non-conformité : que s’est-il passé ?</div>
-          {cause ? <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}>{scen === 'stable' ? 'Aucune anomalie simulée : c’est une fausse alarme, due au hasard de la mesure. Elle arrive d’autant plus souvent qu’on utilise de règles.' : M.SCENARIOS[scen].cause}</div>
+          {cause ? <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5 }}>{scen !== 'stable' && derniereAl.j < debut ? 'L’anomalie simulée n’a pas encore commencé : c’est une fausse alarme, due au hasard de la mesure. Elle arrive d’autant plus souvent qu’on utilise de règles.' : scen === 'stable' ? 'Aucune anomalie simulée : c’est une fausse alarme, due au hasard de la mesure. Elle arrive d’autant plus souvent qu’on utilise de règles.' : M.SCENARIOS[scen].cause}</div>
             : <button onClick={() => setCause(true)} style={styleBouton(false, '#b45309')}>Révéler la cause simulée</button>}
           <div style={{ marginTop: 8 }}><button onClick={corriger} style={styleBouton(true, '#15803d')}>Corriger l’appareil et reprendre</button></div>
         </div>}

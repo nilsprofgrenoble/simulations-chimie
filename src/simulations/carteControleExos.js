@@ -150,7 +150,7 @@ const tok = (aff, quoi, val, u) => ({ aff: aff.replace(/ /g, NB), quoi, use: { v
 export const CCT_SAPP = [
   {
     id: 'cct-sapp-limites', domaine: DOM, titre: 'Tracer les limites d’une carte de contrôle', noms: ['Limite supérieure d’action', 'Limite inférieure de surveillance'],
-    gen: () => ({ m: tire([12.0, 25.0, 40.0, 50.0]), s: tire([0.20, 0.25, 0.30, 0.40, 0.50]), mr: tire([12.2, 25.3, 40.4, 50.6]), u: tire([0.3, 0.4, 0.6]), n: tire([20, 25]) }),
+    gen: () => { const i = tire([0, 1, 2, 3]); return { m: [12.0, 25.0, 40.0, 50.0][i], s: tire([0.20, 0.25, 0.30, 0.40, 0.50]), mr: [12.2, 25.3, 40.4, 50.6][i], u: tire([0.3, 0.4, 0.6]), n: tire([20, 25]) }; },   // le MR certifié est voisin de m (même matériau, même appareil)
     build: epure((p, q) => {
       const tokens = {
         m: tok(`${nbf(p.m, 1)} mg/L`, 'Moyenne de la période préparatoire', p.m, 'mg/L'), s: tok(`${nbf(p.s, 2)} mg/L`, 'Écart-type de la période préparatoire', p.s, 'mg/L'),
