@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { KIT } from "../commun";
 import { CATEGORIES, EXEMPLES } from "./simTitrageExemples";
 import { reactif } from "./simChimie";
+import { indicateur } from "./simTitrageIndicateurs";
 
 const ACCENT = '#0369a1';
 const NOM_GRANDEUR = { pH: 'pH-métrie', E: 'potentiométrie', pX: 'suivi d’un ion (pX)', sigma: 'conductimétrie' };
@@ -29,7 +30,7 @@ export default function FenetreExemples({ onChoix, onFermer }) {
               style={{ textAlign: 'left', border: `1.5px solid ${KIT.bord}`, background: '#fff', borderRadius: 12, padding: '9px 11px', cursor: 'pointer', color: KIT.txt }}>
               <b style={{ display: 'block', fontSize: 14.5, lineHeight: 1.3, color: ACCENT }}>{x.titre}</b>
               <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2, marginTop: 3, lineHeight: 1.35 }}>
-                Bécher : {x.p.becher.map(b => reactif(b.id)?.formule).join(' + ')}{x.p.pHFixe != null ? ` (pH ${String(x.p.pHFixe).replace('.', ',')} imposé)` : ''} · Burette : {reactif(x.p.burette.id)?.formule} · {NOM_GRANDEUR[x.grandeur]}</span>
+                Bécher : {x.p.becher.map(b => reactif(b.id)?.formule).join(' + ')}{x.p.pHFixe != null ? ` (pH ${String(x.p.pHFixe).replace('.', ',')} imposé)` : ''} · Burette : {reactif(x.p.burette.id)?.formule} · {NOM_GRANDEUR[x.grandeur]}{x.indic ? ` · indicateur : ${indicateur(x.indic).nom}` : ''}</span>
             </button>)}
           </div>
         </section>)}

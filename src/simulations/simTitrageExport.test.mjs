@@ -103,7 +103,7 @@ ok(!Object.values(fx2.c).some(v => v === '% AgCl(s)') && fx2.c.A4.includes('excl
 { // lien de partage : aller-retour exact, lien abîmé ou espèce inconnue refusés
   const E = { ...etatExemple(EXEMPLES.find(x => x.id === 'durete')), derivee: true, indic: 'bbt' };
   const t = encoderTitrage(E), o = decoderTitrage(t, id => !!reactif(id));
-  ok(o && JSON.stringify(o.becher) === JSON.stringify(E.becher) && o.px === 'Ca' && o.grandeur === 'pX' && JSON.stringify(o.exclus) === JSON.stringify(['MgOH2']) && o.indic === undefined, 'lien de partage : aller-retour');
+  ok(o && JSON.stringify(o.becher) === JSON.stringify(E.becher) && o.px === 'Mg' && o.grandeur === 'pX' && JSON.stringify(o.exclus) === JSON.stringify(['MgOH2']) && o.indic === 'bbt' && o.derivee === undefined, 'lien de partage : aller-retour (indicateur compris, affichage non)');
   ok(/^[A-Za-z0-9_-]+$/.test(t) && t.length < 600, `lien de partage : ${t.length} caractères sûrs dans une adresse`);
   ok(decoderTitrage('abc', id => !!reactif(id)) === null && decoderTitrage(encoderTitrage({ ...E, becher: [{ id: 'inconnu', c: '1' }] }), id => !!reactif(id)) === null, 'lien abîmé ou espèce inconnue refusés');
 }
