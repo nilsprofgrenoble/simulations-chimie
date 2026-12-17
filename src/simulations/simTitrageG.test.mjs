@@ -85,6 +85,18 @@ ok(rep.Cu.find(x => x.f === 'Cu(NH₃)₄²⁺').pct > 90, 'Cu²⁺ dans un tamp
 // conservation dans un cas avec précipité
 for (const q of [ca[100], ca[300], ce[100]]) for (const [c, parts] of Object.entries(G.repartitionPoint(q))) pr(parts.reduce((t, x) => t + x.pct, 0), 100, 1e-6, `conservation de ${c} à ${q.V} mL`);
 
+// ── pH imposé (tampon idéal) ──
+const edF = { becher: [{ id: 'cacl2', c: 0.01 }], V0: 20, Veau: 0, burette: { id: 'edta-4', c: 0.01 }, pHFixe: 10 };
+const ceF = G.courbe(edF, 30, 300); tousOk(ceF, 'Ca²⁺ par EDTA à pH imposé');
+ok(ceF.every(q => q.pH === 10), 'pH imposé : constant tout au long du titrage');
+{ const pk = [0.0, 1.5, 2.0, 2.66, 6.16, 10.24], h = 1e-10; let S = 0, t = 1; const ts = [1]; for (let i = 5; i >= 0; i--) { t *= 10 ** pk[i] * h; ts.push(t); } S = ts.reduce((a, b) => a + b, 0);
+  const lKp = 10.69 + Math.log10(1 / S), C = 0.01 * 20 / 40;
+  pr(-ceF[200].libres.Ca, (lKp - Math.log10(C)) / 2, 0.02, 'pCa à l’équivalence = ½(log K′ + pC), constante conditionnelle à pH 10'); }
+const mnF = G.courbe({ becher: [{ id: 'selmohr', c: 0.1 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 }, pHFixe: 1 }, 20, 200);
+tousOk(mnF, 'Fe²⁺ par MnO₄⁻ à pH 1 imposé');
+const mnF2 = G.courbe({ becher: [{ id: 'selmohr', c: 0.1 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 }, pHFixe: 2 }, 20, 200);
+pr(mnF[150].Ept - mnF2[150].Ept, 8 * 0.05916 / 5, 0.002, 'MnO₄⁻ après l’équivalence : E baisse de 8×0,0592/5 V par unité de pH');
+
 // ── rapidité ──
 const t0 = Date.now(); G.courbe(ag, 25, 500); G.courbe(mn, 20, 500);
 ok(Date.now() - t0 < 2000, `rapidité : ${Date.now() - t0} ms pour 1 000 points`);

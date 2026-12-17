@@ -12,6 +12,7 @@ import { reactif, COMPOSANTS, REFERENCES, SOURCES_CHIMIE, espSol } from './simCh
 import { SOURCES, SOURCES_LAMBDA } from './simTitrageCatalogue.js';
 
 export const HYPOTHESES = '25 °C ; activités assimilées aux concentrations ; volumes additifs ; équilibres atteints instantanément (précipitations comprises) ; pas de CO₂ de l’air ; eau ni oxydée ni réduite ; pH-mètre, électrodes et burette idéaux.';
+export const HYPOTHESES_TAMPON = 'pH imposé : tampon idéal (pH constant pendant tout le titrage, pouvoir tampon infini) ; les ions du tampon ne participent à aucun autre équilibre et ne sont pas comptés dans la conductivité.';
 export const HYPOTHESES_SIGMA = 'Conductivité : loi de Kohlrausch avec les conductivités ioniques molaires limites (dilution infinie, 25 °C) ; au-delà de quelques mmol/L la conductivité réelle est plus faible.';
 export const HYPOTHESES_E = 'Potentiels : relation de Nernst avec les potentiels standard E° (pas de potentiels formels : en milieu sulfurique ou chlorhydrique, le vrai potentiel d’un couple peut différer de plusieurs dixièmes de volt).';
 const L_TETE = 8;
@@ -32,7 +33,7 @@ export const titreE = (electrode, ref) => `E simulé, électrode ${electrode ===
 export const nomPX = c => `p${(COMPOSANTS.get(c)?.f || c).replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, '')}`;
 
 const descr = x => { const r = reactif(x.id); return r ? `${r.nom} (${r.formule}) à ${nb(x.c)} mol/L` : x.id; };
-export const resumeBecher = p => `${nb(p.V0)} mL de solution contenant ${p.becher.filter(x => reactif(x.id)).map(descr).join(' + ') || '(rien)'}` + (p.Veau ? ` ; eau ajoutée : ${nb(p.Veau)} mL` : '');
+export const resumeBecher = p => `${nb(p.V0)} mL de solution contenant ${p.becher.filter(x => reactif(x.id)).map(descr).join(' + ') || '(rien)'}` + (p.Veau ? ` ; eau ajoutée : ${nb(p.Veau)} mL` : '') + (p.pHFixe != null ? ` ; pH imposé à ${nb(p.pHFixe)} par un tampon idéal` : '');
 export const resumeBurette = (p, Vmax) => `${descr(p.burette)} (burette de ${nb(Vmax)} mL)`;
 
 // Formes à montrer pour la répartition : espèces et précipités qui dépassent 0,5 % d'un composant quelque part sur la courbe
@@ -83,7 +84,7 @@ const entete = (p, Vmax, date, t, opts, cs) => [
   `Simulation d’un titrage ${cs.nom} (Paillasse virtuelle, simulateur de titrages)`,
   `Bécher : ${resumeBecher(p)}`,
   `Burette : ${resumeBurette(p, Vmax)}`,
-  `Hypothèses du modèle : ${HYPOTHESES}${t.avecSigma ? ' ' + HYPOTHESES_SIGMA : ''}${t.avecE ? ' ' + HYPOTHESES_E : ''}${(opts.exclus || []).length ? ` Précipités exclus du calcul : ${opts.exclus.join(', ')}.` : ''}`,
+  `Hypothèses du modèle : ${HYPOTHESES}${p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}${t.avecSigma ? ' ' + HYPOTHESES_SIGMA : ''}${t.avecE ? ' ' + HYPOTHESES_E : ''}${(opts.exclus || []).length ? ` Précipités exclus du calcul : ${opts.exclus.join(', ')}.` : ''}`,
   `Constantes : ${sourcesUtilisees(t.pts, { sigma: t.avecSigma, E: t.avecE }).join(' ; ') || SOURCES.DEF}`,
   `Simulé le ${date}. Collez vos mesures dans les colonnes « V mesuré » et « ${cs.mes} » : elles s’ajoutent au graphique.`,
 ];

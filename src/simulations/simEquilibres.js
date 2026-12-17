@@ -35,7 +35,15 @@ function resoudre(A, b) {
 
 // Prépare un système : comps [ids], especes [{ id, logK, st: {comp: a} }], solides [{ id, logKs, st }]
 // Ne garde que les composants présents (T ≠ 0 ou H⁺ / e⁻ utiles) et les espèces / solides formés de ces composants.
-export function preparer({ composants, especes, solides = [] }, T) {
+// pHFixe (facultatif) : pH imposé par un tampon idéal ; H⁺ n'est plus une inconnue, son terme est reporté dans les constantes.
+export function preparer({ composants, especes, solides = [], pHFixe = null }, T) {
+  if (pHFixe != null && Number.isFinite(pHFixe)) {
+    const sansH = st => { const o = { ...st }; delete o.H; return o; };
+    especes = especes.map(s => ({ ...s, logK: s.logK - (s.st.H || 0) * pHFixe, st: sansH(s.st) }));
+    solides = solides.map(s => ({ ...s, logKs: s.logKs + (s.st.H || 0) * pHFixe, st: sansH(s.st) }));
+    composants = composants.filter(c => c !== 'H');
+    T = { ...T }; delete T.H;
+  }
   const base = composants.filter(c => c === 'H' || (c !== 'e' && Math.abs(T[c] || 0) > 0)), dansBase = new Set(base);
   let avecE = especes.some(s => s.st.e && Object.keys(s.st).every(k => k === 'e' || dansBase.has(k)));   // e⁻ seulement si un couple rédox est présent
   // Si toute la matière rédox est sous sa forme la plus réduite (ou la plus oxydée), le potentiel n'est pas défini :
@@ -56,7 +64,7 @@ export function preparer({ composants, especes, solides = [] }, T) {
   const garde = st => degreOk(st) && Object.keys(st).every(k => k === 'e' ? (degre ? true : idx.has(k)) : idx.has(k));
   const sp = especes.filter(s => garde(s.st)).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
   const so = solides.filter(s => garde(s.st)).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
-  return { comps: actifs, idx, sp, so, T: actifs.map(c => T[c] || 0) };
+  return { comps: actifs, idx, sp, so, T: actifs.map(c => T[c] || 0), pHFixe: pHFixe != null && Number.isFinite(pHFixe) ? pHFixe : null };
 }
 
 const BORNE_BAS = -80, BORNE_HAUT = 6;
@@ -91,11 +99,12 @@ export function resoudreSysteme(S, depart = null) {
       let dx = sol.slice(0, nc); const nNew = sol.slice(nc);
       const pas = Math.max(...dx.map(Math.abs)); if (pas > 3) dx = dx.map(d => d * 3 / pas);   // pas limité à 3 unités de log
       let t = 1, xNew, rNew;
+      const loin = r.norme > 0.25 * nc || r.g.some((g, j) => Math.abs(g) > 0.5 * (r.echelle[j] + 1e-300));   // au moins un bilan saturé
       for (let k = 0; k < 40; k++) {
         xNew = x.map((v, j) => Math.min(BORNE_HAUT, Math.max(BORNE_BAS, v + t * dx[j])));
         rNew = residus(xNew, actifs, nNew);
         // loin de la solution, le résidu relatif sature près de 1 : on accepte le pas (déjà limité à 3 unités de log)
-        if (rNew.norme < r.norme * (1 - 1e-4 * t) || rNew.norme < 1e-26 || (r.norme > 0.25 * nc && rNew.norme <= r.norme * 1.0001)) break;
+        if (rNew.norme < r.norme * (1 - 1e-4 * t) || rNew.norme < 1e-26 || (loin && rNew.norme <= r.norme * 1.0001)) break;
         t /= 2;
       }
       x = xNew; n = nNew; r = rNew;
@@ -124,5 +133,45 @@ export function resoudreRobuste(S, depart = null) {
     if (r.ok) return r;
     if (!meilleur || r.norme < meilleur.norme) meilleur = r;
   }
+  if (je >= 0) { const r = parDichotomieSurE(S, je); if (r) return r; }
   return meilleur;
+}
+
+// Dernier recours quand e⁻ est une inconnue (typiquement à l'équivalence exacte d'un titrage rédox, bilan d'électrons nul) :
+// à potentiel fixé, le reste du système se résout sans difficulté, et l'excès d'électrons liés croît avec x_e
+// (propriété de la fonction convexe dont les bilans sont le gradient) : on cherche x_e par dichotomie.
+function parDichotomieSurE(S, je) {
+  const autres = S.comps.map((_, j) => j).filter(j => j !== je);
+  const fixe = xe => {
+    const Sp = { ...S, comps: autres.map(j => S.comps[j]), T: autres.map(j => S.T[j]),
+      sp: S.sp.map(s => ({ ...s, logK: s.logK + s.a[je] * xe, a: autres.map(j => s.a[j]) })),
+      so: S.so.map(s => ({ ...s, logKs: s.logKs - s.a[je] * xe, a: autres.map(j => s.a[j]) })) };
+    const r = resoudreRobuste(Sp, null);
+    if (!r.ok) return null;
+    const x = new Array(S.comps.length); autres.forEach((j, q) => { x[j] = r.x[q]; }); x[je] = xe;
+    const c = concentrations(S, x);
+    let g = -S.T[je], ech = Math.abs(S.T[je]);
+    S.sp.forEach((s, i) => { g += s.a[je] * c[i]; ech += Math.abs(s.a[je]) * c[i]; });
+    S.so.forEach((s, k) => { g += s.a[je] * r.n[k]; ech += Math.abs(s.a[je] * r.n[k]); });
+    return { x, c, n: r.n, actifsSolides: r.actifsSolides, g, ech };
+  };
+  // encadrement : balayage de x_e par pas d'une unité (E de −0,3 V à +2,1 V environ) jusqu'au changement de signe
+  let lo = null, hi = null, prec = null;
+  for (let xe = 5; xe >= -36; xe--) {
+    const f = fixe(xe); if (!f) continue;
+    if (prec && prec.f.g < 0 && f.g >= 0) { lo = prec.xe; hi = xe; break; }
+    if (prec && prec.f.g >= 0 && f.g < 0) { lo = xe; hi = prec.xe; break; }
+    prec = { xe, f };
+  }
+  if (lo == null) return null;
+  let m = null;
+  for (let it = 0; it < 80 && hi - lo > 1e-12; it++) {
+    m = fixe((lo + hi) / 2); if (!m) return null;
+    if (m.g < 0) lo = (lo + hi) / 2; else hi = (lo + hi) / 2;
+    if (Math.abs(m.g) <= 1e-9 * m.ech) break;
+  }
+  if (!m) return null;
+  const poli = resoudreSysteme(S, { x: m.x, actifsSolides: m.actifsSolides });
+  if (poli.ok) return poli;
+  return { x: m.x, c: m.c, n: m.n, actifsSolides: m.actifsSolides, ok: true, norme: 0, dichotomie: true };
 }

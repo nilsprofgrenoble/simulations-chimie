@@ -16,12 +16,12 @@ import { SOURCES, SYSTEMES, trouver } from "./simTitrageCatalogue";
 import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol } from "./simChimie";
 import { courbe, inventaire, pointUnique, repartitionPoint } from "./simTitrageG";
 import { sauts } from "./simTitrageModele";
-import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees } from "./simTitrageExport";
+import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees } from "./simTitrageExport";
 
 const ACCENT = '#0369a1';
 const CLE = 'simtitrage-v1';
 const INIT = { becher: [{ id: 'phosphorique-0', c: '0,050' }], V0: '10', Veau: '40', burette: { id: 'naoh', c: '0,100' }, Vb: 25,
-  derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false, electrode: 'pt', ref: 'esh', px: '', exclus: [], element: '' };
+  derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false, electrode: 'pt', ref: 'esh', px: '', exclus: [], element: '', phMode: 'calcule', phVal: '7' };
 const BECHER_MAX = 4, GARDEES_MAX = 3;
 // Indicateurs colorés : zones de virage d'après la table « Acid-Base Indicators » (LibreTexts, d'après le CRC Handbook)
 const INDICATEURS = [
@@ -74,7 +74,9 @@ function lireParams(E) {
   if (!(Veau >= 0 && Veau <= 1000)) return { erreur: 'Eau ajoutée : un volume entre 0 et 1 000 mL (ou rien).' };
   if (becher.some(x => !(x.c > 0 && x.c <= 5))) return { erreur: 'Bécher : chaque concentration entre 0 et 5 mol/L.' };
   if (!(cb > 0 && cb <= 5)) return { erreur: 'Burette : une concentration entre 0 et 5 mol/L.' };
-  return { p: { becher, V0, Veau, burette: { id: E.burette.id, c: cb } } };
+  const impose = E.phMode === 'impose', pHFixe = impose ? nombre(E.phVal) : null;
+  if (impose && !(pHFixe >= 0 && pHFixe <= 14)) return { erreur: 'pH imposé : une valeur entre 0 et 14.' };
+  return { p: { becher, V0, Veau, burette: { id: E.burette.id, c: cb }, ...(impose ? { pHFixe } : {}) } };
 }
 
 // ── choix d'une espèce dans la bibliothèque ──
@@ -285,7 +287,7 @@ export function SimulateurTitrage() {
 
   const majBecher = (i, f) => maj({ becher: E.becher.map((x, j) => (j === i ? { ...x, ...f } : x)) });
   const suivi = { sigma: 'Suivi conductimétrique — ', E: 'Suivi potentiométrique — ', pX: `Suivi de ${nomPX(px)} — ` }[grandeur] || '';
-  const resume = p ? `${suivi}Bécher : ${E.V0} mL de ${E.becher.map(x => `${reactif(x.id)?.formule} ${x.c} mol/L`).join(' + ')}${nombre(E.Veau) > 0 ? ` + ${E.Veau} mL d’eau` : ''} — Burette : ${reactif(E.burette.id)?.formule} ${E.burette.c} mol/L (${Vmax} mL)` : '';
+  const resume = p ? `${suivi}Bécher : ${E.V0} mL de ${E.becher.map(x => `${reactif(x.id)?.formule} ${x.c} mol/L`).join(' + ')}${nombre(E.Veau) > 0 ? ` + ${E.Veau} mL d’eau` : ''}${p.pHFixe != null ? ` — pH imposé à ${E.phVal}` : ''} — Burette : ${reactif(E.burette.id)?.formule} ${E.burette.c} mol/L (${Vmax} mL)` : '';
   const opts = { pas: E.pas, derivee: E.expDer, especes: E.expPct, grandeur, sigma: E.expSigma || conducti, corrige: E.corrige, electrode, ref: E.ref, px, exclus };
   const versTableur = () => {
     if (!p) return;
@@ -314,6 +316,15 @@ export function SimulateurTitrage() {
       <Champ label="Eau ajoutée" valeur={E.Veau} onChange={Veau => maj({ Veau })} unite="mL" nom="Veau" largeur={64}/>
     </div>
     <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>Les concentrations sont celles de la prise d’essai, avant l’ajout d’eau.</p>
+    <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px dashed ${KIT.bord}` }}>
+      <label style={{ display: 'block', fontSize: 14.5, color: KIT.txt }}>pH du milieu{' '}
+        <select data-ph-mode="1" value={E.phMode || 'calcule'} onChange={ev => maj({ phMode: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, width: '100%', marginTop: 4 }}>
+          <option value="calcule">calculé à partir du contenu du bécher</option>
+          <option value="impose">imposé par un tampon (pH constant)</option>
+        </select></label>
+      {E.phMode === 'impose' && <div style={{ marginTop: 6 }}><Champ label="pH imposé" valeur={E.phVal} onChange={phVal => maj({ phVal })} nom="phVal" largeur={64}/></div>}
+      {E.phMode === 'impose' && <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>Tampon idéal : le pH reste exactement à cette valeur pendant tout le titrage. Utile pour un titrage complexométrique (EDTA à pH 10) ou rédox (permanganate en milieu acide). {grandeur === 'pH' ? 'La courbe de pH est donc plate : suivez plutôt le potentiel, un pX ou la conductivité.' : ''}</p>}
+    </div>
   </section>;
   const blocBurette = <section style={carte} data-bloc="burette">
     <h3 style={titreCarte}>Burette</h3>
@@ -356,7 +367,7 @@ export function SimulateurTitrage() {
   </section>;
   const blocHypotheses = <section data-hypotheses="1" style={{ ...carte, background: KIT.fond }}>
     <h3 style={{ ...titreCarte, fontSize: 15 }}>Hypothèses du modèle</h3>
-    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention ci-dessous.{exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
+    <p style={{ margin: 0, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>{HYPOTHESES}{p && p.pHFixe != null ? ' ' + HYPOTHESES_TAMPON : ''}{conducti ? ' ' + HYPOTHESES_SIGMA : ''}{potentio ? ' ' + HYPOTHESES_E : ''} Au-delà d’environ 0,1 mol/L, l’écart avec une vraie mesure grandit (les activités ne sont plus égales aux concentrations). Les constantes sont à force ionique nulle, sauf mention ci-dessous.{exclus.length ? ` Précipités exclus du calcul : ${exclus.map(id => SOLIDES.find(x => x.id === id)?.f || id).join(', ')}.` : ''}</p>
   </section>;
 
   // constantes et notes des couples et espèces présents

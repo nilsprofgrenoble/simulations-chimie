@@ -5,7 +5,7 @@
 //  pX = −log[X] d'un ion libre ; conductivité (si toutes les λ sont sourcées) ; répartition de chaque composant.
 //  p = { becher: [{ id, c }], V0, Veau, burette: { id, c } } (c en mol/L, volumes en mL) ; ids = réactifs de simChimie.js.
 // ════════════════════════════════════════════════════════════════════════════
-import { preparer, resoudreRobuste, K_NERNST } from './simEquilibres.js';
+import { preparer, resoudreRobuste, resoudreSysteme, K_NERNST } from './simEquilibres.js';
 import { COMPOSANTS, ESPECES_SOL, SOLIDES, reactif, LAMBDA_ESPECES } from './simChimie.js';
 
 const LISTE_COMPOSANTS = [...COMPOSANTS.keys()];
@@ -20,7 +20,7 @@ export function totaux(p, V) {
 }
 // Le système chimique d'un point : solides autorisés seulement (exclus : identifiants désactivés par l'utilisateur)
 export function systemePoint(p, V, exclus = []) {
-  return preparer({ composants: LISTE_COMPOSANTS, especes: ESPECES_SOL, solides: SOLIDES.filter(s => !exclus.includes(s.id)) }, totaux(p, V));
+  return preparer({ composants: LISTE_COMPOSANTS, especes: ESPECES_SOL, solides: SOLIDES.filter(s => !exclus.includes(s.id)), pHFixe: p.pHFixe ?? null }, totaux(p, V));
 }
 // Composants, solides et couples rédox qui peuvent intervenir dans le titrage (bécher + burette)
 export function inventaire(p) {
@@ -43,18 +43,35 @@ function grandeurs(S, r, V) {
   });
   // Potentiel : défini dès que le solveur garde e⁻ (il le retire quand toute la matière rédox est sous une seule forme)
   const pe = S.comps.includes('e') ? -lib.e : null;
-  return { V, ok: r.ok, pH: -lib.H, pe, Ept: r.ok && pe != null ? K_NERNST * pe : null, Eag: lib.Ag != null ? E0_AG + K_NERNST * lib.Ag : null,
+  return { V, ok: r.ok, pH: lib.H != null ? -lib.H : S.pHFixe, pe, Ept: r.ok && pe != null ? K_NERNST * pe : null, Eag: lib.Ag != null ? E0_AG + K_NERNST * lib.Ag : null,
     libres: lib, conc, solides: sol, T: Object.fromEntries(S.comps.map((c, j) => [c, S.T[j]])), sigma: manquants.size ? null : sigma, manquants: [...manquants] };
 }
 
 // Courbe : n intervalles de 0 à Vmax ; continuation (la solution d'un volume sert de départ au suivant)
 export function courbe(p, Vmax, n = 400, { exclus = [] } = {}) {
   const pts = []; let prec = null;
+  const departDe = (S, pr) => (pr ? { x: S.comps.map(c => (c in pr.lib ? pr.lib[c] : Math.log10(Math.max(Math.abs(S.T[S.comps.indexOf(c)]), 1e-20)))), actifsSolides: pr.solides.map(id => S.so.findIndex(s => s.id === id)).filter(i => i >= 0) } : null);
   for (let k = 0; k <= n; k++) {
     const V = Vmax * k / n, S = systemePoint(p, V, exclus);
-    const depart = prec ? { x: S.comps.map(c => (c in prec.lib ? prec.lib[c] : Math.log10(Math.max(Math.abs(S.T[S.comps.indexOf(c)]), 1e-20)))), actifsSolides: prec.solides.map(id => S.so.findIndex(s => s.id === id)).filter(i => i >= 0) } : null;
-    const r = resoudreRobuste(S, depart);
-    const q = grandeurs(S, r, V);
+    let r = resoudreSysteme(S, departDe(S, prec));
+    let Sq = S;
+    if (!r.ok && prec) {   // variation brutale (équivalence rédox) : petits pas depuis le volume précédent
+      const Vprec = pts[pts.length - 1].V; let pr = prec;
+      for (let m = 1; m <= 16; m++) {
+        const Vm = Vprec + (V - Vprec) * m / 16, Sm = systemePoint(p, Vm, exclus), rm = resoudreSysteme(Sm, departDe(Sm, pr));
+        if (!rm.ok) break;
+        const gm = grandeurs(Sm, rm, Vm); pr = { lib: gm.libres, solides: Object.keys(gm.solides) };
+        if (m === 16) r = rm;
+      }
+    }
+    if (!r.ok && V > 0) {   // point exactement à l'équivalence (bilan d'électrons nul) : on le calcule à V(1 ± 10⁻¹²), écart invisible sur la courbe
+      for (const f of [1 + 1e-12, 1 - 1e-12, 1 + 1e-10, 1 - 1e-10]) {
+        const Sd = systemePoint(p, V * f, exclus), rd = resoudreSysteme(Sd, departDe(Sd, prec));
+        if (rd.ok) { r = rd; Sq = Sd; break; }
+      }
+    }
+    if (!r.ok) r = resoudreRobuste(S, departDe(S, prec));
+    const q = grandeurs(Sq, r, V);
     pts.push(q);
     if (r.ok) prec = { lib: q.libres, solides: Object.keys(q.solides) };
   }
@@ -66,7 +83,15 @@ export function courbe(p, Vmax, n = 400, { exclus = [] } = {}) {
   pts.manquants = [...m]; if (m.size) pts.forEach(q => { q.sigma = null; });
   return pts;
 }
-export const pointUnique = (p, V, exclus = []) => { const S = systemePoint(p, V, exclus); return grandeurs(S, resoudreRobuste(S, null), V); };
+export function pointUnique(p, V, exclus = []) {
+  const S = systemePoint(p, V, exclus), r = resoudreRobuste(S, null);
+  if (r.ok || !(V > 0)) return grandeurs(S, r, V);
+  for (const f of [1 + 1e-12, 1 - 1e-12, 1 + 1e-10, 1 - 1e-10]) {   // même parade que dans courbe à l'équivalence exacte
+    const Sd = systemePoint(p, V * f, exclus), rd = resoudreRobuste(Sd, null);
+    if (rd.ok) return grandeurs(Sd, rd, V);
+  }
+  return grandeurs(S, r, V);
+}
 
 // Répartition : pour chaque composant (hors H⁺ et e⁻), % de sa quantité totale dans chaque espèce et chaque précipité
 export function repartitionPoint(q) {
