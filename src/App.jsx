@@ -338,6 +338,7 @@ const SimulationLinearite = paresseux(() => import("./simulations/Linearite"), "
 const SimulationRectification = paresseux(() => import("./simulations/Rectification"), "SimulationRectification");
 const SimulationExtractionLL = paresseux(() => import("./simulations/ExtractionLL"), "SimulationExtractionLL");
 const SimulationEquilibreTemperature = paresseux(() => import("./simulations/EquilibreTemperature"), "SimulationEquilibreTemperature");
+const SimulationCatalyse = paresseux(() => import("./simulations/Catalyse"), "SimulationCatalyse");
 const SimulationDsc = paresseux(() => import("./simulations/Dsc"), "SimulationDsc");
 const SimulationStructPoly = paresseux(() => import("./simulations/StructPoly"), "SimulationStructPoly");
 const SimulationPolymerisation = paresseux(() => import("./simulations/Polymerisation"), "SimulationPolymerisation");
@@ -941,6 +942,7 @@ const SIMULATIONS = [
   { id:434, label:"Rectification et bilan de matière", niveau:"BTS", icon:"🏭", color:"#b45309", component: SimulationRectification },
   { id:440, label:"Extraction liquide-liquide : partage, extractions successives et bilan de matière", niveau:"BTS", icon:"⚗️", color:"#0e7490", component: SimulationExtractionLL },
   { id:441, label:"Équilibre et température : enthalpie libre et constante K°", niveau:"BTS", icon:"🌡️", color:"#9d174d", component: SimulationEquilibreTemperature },
+  { id:443, label:"Catalyse : homogène, hétérogène, enzymatique", niveau:"BTS", icon:"⚗️", color:"#15803d", component: SimulationCatalyse },
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },

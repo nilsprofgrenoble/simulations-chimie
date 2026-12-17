@@ -22,6 +22,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 const CONFIG = {
   442: { svg: 'Gamme : 3 fioles', bouton: 'Préparer une nouvelle gamme', curseur: false, n: 30, fps: 10, attente: 100 },
   441: { svg: 'Réacteur de synthèse du méthanol', curseur: false, n: 30, fps: 6, attente: 1500 },
+  443: { svg: 'Erlenmeyer de peroxyde', curseur: false, n: 30, fps: 6, attente: 2500 },
   440: { svg: 'Ampoule à décanter', bouton: 'Lancer l’extraction', curseur: false, n: 40, fps: 3, attente: 300 },
   439: { svg: 'Dans le réacteur', bouton: 'Lancer la réaction', curseur: false, n: 22, fps: 2, attente: 200 },
   438: { svg: 'Chauffer le matériau', bouton: 'Lancer la chauffe', curseur: false, n: 34, fps: 3, attente: 200 },

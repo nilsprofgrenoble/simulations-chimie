@@ -139,6 +139,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "ΔrG° = ΔrH° − T·ΔrS°",
     "K° = exp(−frac(ΔrG°|R·T))",
     "K° = exp(−frac(ΔrG°|R·T)), avec ΔrG° = ΔrH° − T·ΔrS°",
+    // catalyse (sim 443) : « Relier l’efficacité d’un catalyseur au coût d’une production »
+    "TON = frac(n(produit)|n(catalyseur))",
+    "TON = frac(n(produit)|n(palladium))",
+    "coût = frac(m(catalyseur) × prix|nombre de lots × m(produit))",
   ],
   'bts-couleur-produire': [
     "T = T₁ · T₂",
