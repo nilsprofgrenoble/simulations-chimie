@@ -117,7 +117,7 @@ export const EQT_VAL = [
 
   // [DG] Calcul juste.
   P({ id: 'eqt-val-ok', domaine: DOM, niveau: 2, titre: 'L’ammoniac à 25 °C', plausible: true,
-    ...presenter({ contexte: NH3, suite: 'Un élève écrit : « ΔrG° = −91,8 − 298 × (−0,1981) = −32,8 kJ/mol ; K° = exp(frac(32 800|8,314 × 298)) ≈ 5,6 × 10⁵. »' }),
+    ...presenter({ contexte: NH3, suite: 'Un élève écrit : « ΔrG° = −91,8 − 298 × (−0,1981) = −32,8 kJ/mol ; K° = exp(frac(32 800|8,314 × 298)) ≈ 5,6 × 10⁵ (5,5 à 5,6 × 10⁵ selon l’arrondi de ΔrG°). »' }),
     reperes: [['ΔrG°', '−32,8 kJ/mol'], ['R·T', '≈ 2 480 J/mol']],
     estimation: { q: 'Que vaut à peu près frac(−ΔrG°|R·T) ?', aide: '32 800 divisé par 2 480.', conclusion: 'Environ 13 : exp(13) ≈ 4 × 10⁵ à 6 × 10⁵, cohérent avec 5,6 × 10⁵.', options: [
       V('Environ 13', '32 800 divisé par 2 480 ≈ 13,2.'),
