@@ -6,6 +6,8 @@
 //         d'après la table de l'annexe 16.11 de D. Harvey, Analytical Chemistry 2.1 (LibreTexts, CC BY-NC-SA) ;
 //         les valeurs entre crochets de cette table (« moins fiables ») sont signalées dans « note ».
 //   CRC : CRC Handbook of Chemistry and Physics, 85e éd. (2004), table des constantes de dissociation des acides organiques.
+//   CRCO : CRC Handbook, table « Dissociation Constants of Organic Acids and Bases » (copie consultée : diverdi.colostate.edu) :
+//          acides ascorbique et acétylsalicylique, éthanolamine, morpholine, imidazole, pipérazine (17 déc. 2026).
 //  Aucune valeur n'est reprise d'un autre logiciel. Une valeur non confirmée par une de ces sources n'entre pas dans la bibliothèque.
 //
 //  Format d'un couple (« système ») :
@@ -20,6 +22,7 @@
 export const SOURCES = {
   MS: 'Martell et Smith, Critical Stability Constants (1976), d’après D. Harvey, Analytical Chemistry 2.1, annexe 16.11',
   CRC: 'CRC Handbook of Chemistry and Physics, 85e édition (2004)',
+  CRCO: 'CRC Handbook of Chemistry and Physics, table « Dissociation Constants of Organic Acids and Bases » (d’après Perrin, Serjeant et Dempsey…)',
   DEF: 'Acide ou base fort : réaction totale avec l’eau (pas de constante)',
 };
 
@@ -49,6 +52,7 @@ export const SYSTEMES = [
   S('dichloroacetique', 'Acides carboxyliques', 'acide dichloroéthanoïque', [1.30], 0, 'Cl₂CHCOO{H}', 1, { noms: ['acide dichloroéthanoïque', 'ion dichloroéthanoate'] }),
   S('trichloroacetique', 'Acides carboxyliques', 'acide trichloroéthanoïque', [0.66], 0, 'Cl₃CCOO{H}', 1, { noms: ['acide trichloroéthanoïque', 'ion trichloroéthanoate'], note: 'Valeur mesurée à force ionique 0,1 mol/L.' }),
   S('glycolique', 'Acides carboxyliques', 'acide glycolique (hydroxyéthanoïque)', [3.881], 0, 'HOCH₂COO{H}', 1, { noms: ['acide glycolique', 'ion glycolate'] }),
+  S('acetylsalicylique', 'Acides carboxyliques', 'acide acétylsalicylique (aspirine)', [3.48], 0, 'CH₃COOC₆H₄COO{H}', 1, { src: 'CRCO', noms: ['acide acétylsalicylique', 'ion acétylsalicylate'], note: 'Dosage direct à froid seulement : à chaud, ou en excès de soude, la fonction ester est hydrolysée (saponification), ce que le modèle ne calcule pas.' }),
   S('lactique', 'Acides carboxyliques', 'acide lactique', [3.86], 0, 'CH₃CH(OH)COO{H}', 1, { src: 'CRC', noms: ['acide lactique', 'ion lactate'] }),
   S('oxalique', 'Acides carboxyliques', 'acide oxalique', [1.252, 4.266], 0, '{H}C₂O₄', 2, { noms: ['acide oxalique', 'ion hydrogénooxalate', 'ion oxalate'] }),
   S('malonique', 'Acides carboxyliques', 'acide malonique', [2.847, 5.696], 0, 'C₃{H}O₄', 4),
@@ -76,6 +80,10 @@ export const SYSTEMES = [
   S('pyridine', 'Bases azotées', 'pyridine', [5.229], 1, 'C₅H₅N{H}', 1, { noms: ['ion pyridinium', 'pyridine'] }),
   S('benzylamine', 'Bases azotées', 'benzylamine', [9.35], 1, 'C₆H₅CH₂N{H}', 3, { noms: ['ion benzylammonium', 'benzylamine'] }),
   S('piperidine', 'Bases azotées', 'pipéridine', [11.123], 1, 'C₅H₁₀N{H}', 2, { noms: ['ion pipéridinium', 'pipéridine'] }),
+  S('ethanolamine', 'Bases azotées', 'éthanolamine (2-aminoéthanol)', [9.50], 1, 'HOCH₂CH₂N{H}', 3, { src: 'CRCO', noms: ['ion éthanolammonium', 'éthanolamine'] }),
+  S('morpholine', 'Bases azotées', 'morpholine', [8.50], 1, 'C₄{H}NO', 10, { src: 'CRCO', noms: ['ion morpholinium', 'morpholine'] }),
+  S('imidazole', 'Bases azotées', 'imidazole', [6.99], 1, 'C₃{H}N₂', 5, { src: 'CRCO', noms: ['ion imidazolium', 'imidazole'] }),
+  S('piperazine', 'Bases azotées', 'pipérazine', [5.33, 9.73], 2, 'C₄{H}N₂', 12, { src: 'CRCO', noms: ['ion pipérazinium(2+)', 'ion pipérazinium', 'pipérazine'] }),
   S('triethanolamine', 'Bases azotées', 'triéthanolamine', [7.762], 1, '(HOCH₂CH₂)₃N{H}', 1, { noms: ['ion triéthanolammonium', 'triéthanolamine'] }),
   S('tris', 'Bases azotées', 'TRIS (tris(hydroxyméthyl)aminométhane)', [8.075], 1, '(HOCH₂)₃CN{H}', 3, { noms: ['TRIS protoné', 'TRIS'] }),
   S('ethylenediamine', 'Bases azotées', 'éthylènediamine', [6.848, 9.928], 2, 'C₂{H}N₂', 10, { noms: ['ion éthylènediammonium', 'ion éthylènediammonium (une fois)', 'éthylènediamine'] }),
@@ -123,6 +131,7 @@ export const SYSTEMES = [
   S('methionine', 'Acides α-aminés', 'méthionine', [2.20, 9.05], 1, '{H}Met', 2, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
   S('tryptophane', 'Acides α-aminés', 'tryptophane', [2.35, 9.33], 1, '{H}Trp', 2, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
   S('arginine', 'Acides α-aminés', 'arginine', [1.823, 8.991], 2, '{H}Arg', 3, { noms: ['ion argininium(2+)', 'ion argininium(1+)', 'arginine'], note: 'La 3e acidité (groupe guanidinium, pKa 12,48) est jugée peu fiable par la table : elle n’est pas prise en compte.' }),
+  S('ascorbique', 'Autres', 'acide ascorbique (vitamine C)', [4.04, 11.7], 0, 'C₆{H}O₆', 8, { src: 'CRCO', noms: ['acide ascorbique', 'ion ascorbate', 'ion ascorbate(2−)'], sels: { 1: 'ascorbate de sodium' }, note: 'pKa₂ mesuré à 16 °C. Seules les propriétés acido-basiques sont modélisées : l’oxydation de l’acide ascorbique (par le diiode, l’air) ne l’est pas.' }),
   S('sulfanilique', 'Autres', 'acide sulfanilique (4-aminobenzènesulfonique)', [3.232], 0, 'C₆{H}NO₃S', 7, { noms: ['acide sulfanilique', 'ion sulfanilate'] }),
   S('dmg', 'Autres', 'diméthylglyoxime', [10.66, 12.0], 0, 'C₄{H}N₂O₂', 8, { noms: ['diméthylglyoxime (H₂dmg)', 'ion Hdmg⁻', 'ion dmg²⁻'], sels: { 1: 'diméthylglyoxime monosodique (NaHdmg)', 2: 'diméthylglyoxime disodique (Na₂dmg)' } }),
   S('nta', 'Autres', 'NTA (acide nitrilotriacétique)', [1.1, 1.650, 2.940, 10.334], 1, '{H}NTA', 4, { noms: ['H₄NTA⁺ (NTA protoné)', 'acide nitrilotriacétique (H₃NTA)', 'ion H₂NTA⁻', 'ion HNTA²⁻', 'ion nitrilotriacétate (NTA³⁻)'], note: 'Valeurs mesurées à 20 °C et force ionique 0,1 mol/L. NTA³⁻ désigne N(CH₂COO)₃³⁻.', sels: { 0: 'NTA en milieu acide, chlorure (H₄NTACl)', 2: 'NTA monosodique (NaH₂NTA)', 3: 'NTA disodique (Na₂HNTA)', 4: 'NTA trisodique (Na₃NTA)' } }),
