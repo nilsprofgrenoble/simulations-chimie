@@ -223,7 +223,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     if (!dejaLa && String(texte).trim() !== '' && cellulesUtilisees(cells) >= NB_CELLULES_MAX) { setMsg(`La feuille est limitée à ${NB_CELLULES_MAX} cellules remplies.`); setEdit(null); return; }
     maj(e => poser(e, c, l, texte)); setEdit(null);
   };
-  const effacerPlage = () => { maj(e => { for (let l = plage.l1; l <= plage.l2; l++) for (let c = plage.c1; c <= plage.c2; c++) delete e.c[adresse(c, l)]; return e; }); };
+  const effacerPlage = () => { maj(e => { for (const p of [...plus, plage]) for (let l = p.l1; l <= p.l2; l++) for (let c = p.c1; c <= p.c2; c++) delete e.c[adresse(c, l)]; return e; }); };   // toutes les plages choisies (Ctrl + clic comprises)
 
   // ── déplacement ──
   const sauter = (i, depuis, max, masquee) => { const sens = i >= depuis ? 1 : -1; let k = Math.max(0, Math.min(max, i)); while (k >= 0 && k <= max && masquee(k)) k += sens; return k < 0 || k > max ? depuis : k; };   // la sélection ne s'arrête pas sur une ligne / colonne masquée
@@ -243,7 +243,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     });
     setMsg('');
   };
-  const commencer = (c, l, texte, source = 'cellule') => setEdit({ c, l, texte, source });
+  const commencer = (c, l, texte, source = 'cellule', saisie = false) => setEdit({ c, l, texte, source, saisie });   // saisie : on a tapé directement dans la cellule (les flèches valident et passent à la voisine, comme dans Excel)
 
   // ── tri, assistant de fonctions ──
   const zoneUtilisee = () => { let c2 = 0, l2 = 0; for (const a of Object.keys(cells)) { const m = /^([A-Z]+)(\d+)$/.exec(a); if (m) { c2 = Math.max(c2, indiceColonne(m[1])); l2 = Math.max(l2, Number(m[2]) - 1); } } return { c1: 0, l1: 0, c2, l2 }; };
@@ -443,7 +443,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     if (ctrl && (k === 'i' || k === 'I')) { ev.preventDefault(); basculer('i'); return; }
     if (ctrl && (k === 'u' || k === 'U')) { ev.preventDefault(); basculer('u'); return; }
     if (ctrl && (k === 'a' || k === 'A')) { ev.preventDefault(); setAncre({ c: 0, l: 0 }); setSel({ c: nc - 1, l: nl - 1 }); return; }
-    if (!ctrl && !ev.altKey && k.length === 1) { ev.preventDefault(); commencer(sel.c, sel.l, k); }
+    if (!ctrl && !ev.altKey && k.length === 1) { ev.preventDefault(); commencer(sel.c, sel.l, k, 'cellule', true); }
   };
   const copier = ev => {
     if (edit || (ev.target.tagName === 'INPUT')) return;
@@ -589,6 +589,11 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     if (ev.key === 'Enter') { ev.preventDefault(); const { c, l } = edit; valider(edit.texte, c, l); aller(c, l + (ev.shiftKey ? -1 : 1)); }
     else if (ev.key === 'Tab') { ev.preventDefault(); const { c, l } = edit; valider(edit.texte, c, l); aller(c + (ev.shiftKey ? -1 : 1), l); }
     else if (ev.key === 'Escape') { ev.preventDefault(); setEdit(null); }
+    else if (edit.source === 'cellule' && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !edit.texte.startsWith('=')) {
+      // flèches : valider la cellule et passer à la voisine (haut / bas toujours ; gauche / droite quand on vient de taper la valeur, sinon elles déplacent le curseur dans le texte)
+      const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[ev.key];
+      if (d && (d[0] === 0 || edit.saisie)) { ev.preventDefault(); const { c, l } = edit; valider(edit.texte, c, l); aller(c + d[0], l + d[1]); }
+    }
   };
 
   // ── barre de formule ──
@@ -1243,6 +1248,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
                   onMouseDown={ev => surMousedown(ev, c, l)} onMouseEnter={ev => { if (ev.buttons === 1) surEnter(c, l); }}>
                   {enEdition
                     ? <ChampColore inputRef={editRef} classe="tb-saisie" cadre="tb-cc-cel" styleCadre={{ minWidth: Math.min(520, Math.max(150, edit.texte.length * 9 + 24)) }} texte={edit.texte} refs={refs} value={edit.texte} spellCheck={false} autoComplete="off" onChange={ev => setEdit(e => ({ ...e, texte: ev.target.value }))} onKeyDown={clavierEdition}
+                      onMouseDown={() => setEdit(e => (e && e.saisie ? { ...e, saisie: false } : e))}
                         onBlur={() => { const e = editCourant.current; if (e && e.c === c && e.l === l && e.source === 'cellule') valider(e.texte, c, l); }}/>
                     : <span style={styleSpan}>{texteDe(a, r)}</span>}
                   {derniere && <span className="tb-poignee" onMouseDown={ev => { ev.stopPropagation(); ev.preventDefault(); rempRef.current = { cible: { c, l } }; setRemplissage(rempRef.current); }} title="Tirer pour recopier"/>}
