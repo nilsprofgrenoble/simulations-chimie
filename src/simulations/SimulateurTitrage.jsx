@@ -18,6 +18,7 @@ import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut } fr
 import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
 import SchemaMontage from "./SimTitrageMontage";
+const ETAPES = ['becher', 'burette', 'suivi', 'indic'];   // ordre des zones numérotées du schéma
 import { couleurSolution } from "./simTitrageCouleurs";
 import FenetreExemples from "./SimTitrageExemplesFenetre";
 import { etatExemple, encoderTitrage, decoderTitrage } from "./simTitrageExemples";
@@ -89,6 +90,11 @@ function lireParams(E) {
 }
 
 // ── choix d'une espèce : voir SimTitrageBibliotheque.jsx (bibliothèque rangée par onglets et rayons) ──
+
+// Petites icônes des boutons d'en-tête
+const IcoLievre = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ verticalAlign: '-4px', marginRight: 6 }}><path fill="currentColor" d="M5.5 2c1.1 0 2.6 2.4 3.3 5.2C10 6.8 11.3 6.6 12.6 6.8c.9-2.6 2.5-4.6 3.5-4.4 1.2.3.6 3.4-.5 5.6 3.2 1.3 5.4 4.2 5.4 7.4 0 1.6-.6 2.9-1.6 3.8l1.4 1.9c.3.4 0 1-.5 1h-3.1l-1.1-1.5c-1 .3-2 .4-3.1.4H9.3l-1 1.4c-.2.2-.4.4-.7.4H4.8c-.5 0-.8-.6-.5-1l1.5-1.9C4.6 18.6 4 17.2 4 15.6c0-2.3 1.1-4.4 2.9-5.9C5.4 7 4.6 2 5.5 2Zm11.2 10.3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/></svg>;
+const IcoAmpoule = () => <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ verticalAlign: '-4px', marginRight: 6 }}><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>;
+const IcoLien = () => <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style={{ verticalAlign: '-4px', marginRight: 6 }}><path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>;
 
 // Section repliable (informations de référence) : titre, résumé à droite, contenu
 function Repli({ titre, sous = '', data, ouvert = false, children }) {
@@ -242,7 +248,7 @@ export function SimulateurTitrage() {
   const recu = useMesuresArduino(tp || 'aucun');
   const mesures = useMemo(() => (tp ? mesuresDe(recu) : null), [tp, recu]);
   const [curseurBrut, setCurseur] = useState(0), [gardees, setGardees] = useState([]), [notice, setNotice] = useState(false), [msg, setMsg] = useState(partage === 'abime' ? 'Le lien de partage est incomplet : réglages habituels affichés.' : partage ? 'Titrage partagé chargé. Vous pouvez le modifier librement.' : '');
-  const [bloc, setBloc] = useState('becher'), [constOuv, setConstOuv] = useState(false), [exemples, setExemples] = useState(false);   // téléphone : un seul bloc de réglages ouvert
+  const [etape, setEtape] = useState('becher'), [constOuv, setConstOuv] = useState(false), [exemples, setExemples] = useState(false);   // étape de réglage ouverte (1 bécher… 4 indicateur)
   const racine = useRef(null), Wp = useLargeur(racine), etroit = Wp < 860;
   const maj = f => setE(e => ({ ...e, ...f }));
   const lu = lireParams(E), erreur = lu.erreur, cleP = lu.p ? JSON.stringify(lu.p) : '';
@@ -330,6 +336,17 @@ export function SimulateurTitrage() {
     const lien = u.toString(); setLienPartage({ cle: encoderTitrage(E), lien });
     try { await navigator.clipboard.writeText(lien); flash('Lien copié : collez-le dans un message ou un devoir. Il ouvre ce titrage tel quel.'); } catch { flash('Copiez le lien ci-dessous.'); }
   };
+  // l'adresse de la page suit le titrage en cours (?t=…) : le bouton « Partager » du site partage donc aussi ce titrage
+  const codeT = p ? encoderTitrage(E) : '';
+  useEffect(() => {
+    if (tp) return undefined;
+    const t = setTimeout(() => { try {
+      const u = new URL(window.location.href);
+      if (codeT) u.searchParams.set('t', codeT); else u.searchParams.delete('t');
+      if (u.toString() !== window.location.href) window.history.replaceState(window.history.state, '', u.toString());
+    } catch { /* adresse non modifiable : sans conséquence */ } }, 400);
+    return () => clearTimeout(t);
+  }, [codeT, tp]);
   const copier = async () => { if (!p) return; try { await navigator.clipboard.writeText(texteTabule(p, Vmax, opts)); flash('Tableau copié : collez-le dans un tableur (Ctrl + V).'); } catch { flash('La copie n’a pas marché sur ce navigateur.'); } };
   const garder = () => {
     if (!p || manquants.length) return;
@@ -337,8 +354,7 @@ export function SimulateurTitrage() {
     flash('Courbe gardée en pointillés : changez un réglage pour comparer.');
   };
 
-  const blocBecher = <section style={carte} data-bloc="becher">
-    <h3 style={titreCarte}>Bécher</h3>
+  const blocBecher = <div data-bloc="becher">
     {E.becher.map((x, i) => <div key={i} style={{ marginBottom: 10, paddingBottom: E.becher.length > 1 ? 8 : 0, borderBottom: E.becher.length > 1 ? `1px dashed ${KIT.bord}` : 0 }}>
       <div style={{ display: 'flex', gap: 6 }}><ChoixEspece valeur={x.id} onChoix={id => majBecher(i, { id })} etiquette={`espèce ${i + 1} du bécher`}/>
         {(E.becher.length > 1 || !x.id) && <button type="button" aria-label="Retirer cette espèce" title="Retirer cette espèce" onClick={() => maj({ becher: E.becher.filter((_, j) => j !== i) })} style={{ ...petitBouton, padding: '6px 10px' }}>✕</button>}</div>
@@ -359,35 +375,57 @@ export function SimulateurTitrage() {
       {E.phMode === 'impose' && <div style={{ marginTop: 6 }}><Champ label="pH imposé" valeur={E.phVal} onChange={phVal => maj({ phVal })} nom="phVal" largeur={64}/></div>}
       {E.phMode === 'impose' && <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>Tampon idéal : le pH reste exactement à cette valeur pendant tout le titrage. Utile pour un titrage complexométrique (EDTA à pH 10) ou rédox (permanganate en milieu acide). {grandeur === 'pH' ? 'La courbe de pH est donc plate : suivez plutôt le potentiel, un pX ou la conductivité.' : ''}</p>}
     </div>
-  </section>;
-  const blocBurette = <section style={carte} data-bloc="burette">
-    <h3 style={titreCarte}>Burette</h3>
+  </div>;
+  const blocBurette = <div data-bloc="burette">
     <div style={{ display: 'flex' }}><ChoixEspece valeur={E.burette.id} onChoix={id => maj({ burette: { id, c: E.burette.c || '0,100' } })} etiquette="solution titrante"/></div>
     <div style={{ margin: '6px 0 8px' }}><Champ label="Concentration" valeur={E.burette.c} onChange={c => maj({ burette: { ...E.burette, c } })} unite="mol/L" nom="burette-c" largeur={90}/></div>
     <label style={{ fontSize: 14.5, color: KIT.txt }}>Burette de{' '}
       <select value={E.Vb} onChange={ev => maj({ Vb: Number(ev.target.value) })} style={{ fontSize: 15, padding: '5px 6px', borderRadius: 8 }}>{[10, 25, 50].map(v => <option key={v} value={v}>{v} mL</option>)}</select></label>
-  </section>;
+  </div>;
   const selStyle = { fontSize: 14.5, borderRadius: 8, padding: '5px 6px', maxWidth: '100%' };
   // en-tête de la carte « Mesure » : grandeur suivie, électrodes, indicateur
-  const blocMesure = <div data-bloc="mesure" style={{ marginBottom: 8 }}>
-    <div role="radiogroup" aria-label="Grandeur suivie" style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr 1fr' : 'repeat(4, 1fr)', gap: 6, marginBottom: 8 }}>
-      {[['pH', 'pH-métrie', true], ['sigma', 'Conductimétrie', true], ['E', 'Potentiométrie', electrodes.length > 0], ['pX', 'pX (ion libre)', !!px]].map(([k, t, possible]) => <button key={k} type="button" role="radio" aria-checked={grandeur === k} disabled={!possible} data-grandeur-choix={k} onClick={() => maj({ grandeur: k })}
-        title={possible ? '' : k === 'E' ? 'Il faut un couple rédox ou des ions argent' : 'Il faut un ion métallique ou un ligand'}
-        style={{ ...petitBouton, padding: '8px 6px', fontWeight: 700, opacity: possible ? 1 : 0.45, background: grandeur === k ? ACCENT : '#fff', color: grandeur === k ? '#fff' : KIT.txt, borderColor: grandeur === k ? ACCENT : KIT.bord }}>{t}</button>)}
+  // étape 3 : grandeur suivie (seulement celles qu'on peut mesurer avec le contenu du bécher et de la burette)
+  const raisonsGrandeur = { E: electrodes.length ? '' : 'Potentiométrie indisponible : il faut un couple rédox (Fe²⁺/Fe³⁺, MnO₄⁻/Mn²⁺, I₃⁻/I⁻…) ou des ions argent dans le bécher ou la burette.',
+    pX: px ? '' : 'pX indisponible : il faut un ion métallique ou un ion complexant ou précipitant.' };
+  const blocSuivi = <div data-bloc="suivi">
+    <div role="radiogroup" aria-label="Grandeur suivie" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 8 }}>
+      {[['pH', 'pH-métrie'], ['sigma', 'Conductimétrie'], ['E', 'Potentiométrie'], ['pX', 'pX (ion libre)']].map(([k, t]) => { const possible = !raisonsGrandeur[k]; return <button key={k} type="button" role="radio" aria-checked={grandeur === k} disabled={!possible} data-grandeur-choix={k} onClick={() => maj({ grandeur: k })}
+        style={{ ...petitBouton, padding: '9px 6px', fontWeight: 700, opacity: possible ? 1 : 0.45, background: grandeur === k ? ACCENT : '#fff', color: grandeur === k ? '#fff' : KIT.txt, borderColor: grandeur === k ? ACCENT : KIT.bord }}>{t}</button>; })}
     </div>
-    <div style={{ display: 'flex', gap: '6px 14px', flexWrap: 'wrap', alignItems: 'center', fontSize: 14.5 }}>
-      {potentio && <label>Électrode{' '}<select data-electrode="1" value={electrode} onChange={ev => maj({ electrode: ev.target.value })} style={selStyle}>{electrodes.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>}
-      {potentio && <label>Référence{' '}<select data-reference="1" value={E.ref} onChange={ev => maj({ ref: ev.target.value })} style={selStyle}>{REFERENCES.map(r => <option key={r.id} value={r.id}>{r.nom}{r.E ? ` (+${virgule(r.E)} V)` : ''}</option>)}</select></label>}
-      {modePX && <label>Ion suivi{' '}<select data-px="1" value={px} onChange={ev => maj({ px: ev.target.value })} style={selStyle}>{pxPossibles.map(c => <option key={c} value={c}>{nomPX(c)} = −log [{COMPOSANTS.get(c).f}]{ISE.has(c) ? ' (électrode sélective)' : ' (calcul seul)'}</option>)}</select></label>}
-      <label>Indicateur{' '}<select data-indicateur="1" value={E.indic} onChange={ev => maj({ indic: ev.target.value })} style={{ ...selStyle, maxWidth: etroit ? '100%' : 330 }}>
-        <option value="">aucun</option>
-        {GROUPES_INDIC.map(([t, titre]) => <optgroup key={t} label={titre}>{indicsDuGroupe(t).map(i => <option key={i.id} value={i.id}>{i.nom} ({descrIndic(i)})</option>)}</optgroup>)}
-      </select></label>
+    {Object.values(raisonsGrandeur).filter(Boolean).map(r => <p key={r} style={{ margin: '0 0 6px', fontSize: 12.5, color: KIT.txt2 }}>{r}</p>)}
+    <div style={{ display: 'grid', gap: 6, fontSize: 14.5 }}>
+      {potentio && <label>Électrode de mesure<select data-electrode="1" value={electrode} onChange={ev => maj({ electrode: ev.target.value })} style={{ ...selStyle, display: 'block', width: '100%', marginTop: 3 }}>{electrodes.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>}
+      {potentio && <label>Électrode de référence<select data-reference="1" value={E.ref} onChange={ev => maj({ ref: ev.target.value })} style={{ ...selStyle, display: 'block', width: '100%', marginTop: 3 }}>{REFERENCES.map(r => <option key={r.id} value={r.id}>{r.nom}{r.E ? ` (+${virgule(r.E)} V)` : ''}</option>)}</select></label>}
+      {modePX && <label>Ion suivi<select data-px="1" value={px} onChange={ev => maj({ px: ev.target.value })} style={{ ...selStyle, display: 'block', width: '100%', marginTop: 3 }}>{pxPossibles.map(c => <option key={c} value={c}>{nomPX(c)} = −log [{COMPOSANTS.get(c).f}]{ISE.has(c) ? ' (électrode sélective)' : ' (calcul seul)'}</option>)}</select></label>}
     </div>
     {modePX && px && <p data-note-px="1" style={{ margin: '6px 0 0', fontSize: 13, color: ISE.has(px) ? KIT.txt2 : '#92400e', background: ISE.has(px) ? 'transparent' : '#fffbeb', borderRadius: 8, padding: ISE.has(px) ? 0 : '6px 8px' }}>
       {ISE.has(px) ? `Mesurable : il existe une électrode sélective de ${COMPOSANTS.get(px).f} (à associer à une électrode de référence, sur un ionomètre).`
         : `Aucune électrode courante ne mesure ${COMPOSANTS.get(px).f} libre : la courbe de ${nomPX(px)} est calculée par le modèle, elle ne se suit pas directement au laboratoire. Pour suivre ce titrage, utilisez le potentiel, le pH, la conductivité ou un indicateur coloré.`}</p>}
+  </div>;
+  // étape 4 : indicateur coloré (facultatif)
+  const blocIndic = <div data-bloc="indicateur">
+    <label style={{ fontSize: 14.5 }}>Indicateur coloré de fin de titrage<select data-indicateur="1" value={E.indic} onChange={ev => maj({ indic: ev.target.value })} style={{ ...selStyle, display: 'block', width: '100%', marginTop: 3 }}>
+      <option value="">aucun</option>
+      {GROUPES_INDIC.map(([t, titre]) => <optgroup key={t} label={titre}>{indicsDuGroupe(t).map(i => <option key={i.id} value={i.id}>{i.nom} ({descrIndic(i)})</option>)}</optgroup>)}
+    </select></label>
+    <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>{ind ? 'La teinte du bécher s’affiche sur le schéma et dans le bandeau sous la courbe' + (zoneInd ? ' ; la zone de virage est hachurée sur la courbe.' : '.') : 'Facultatif : choisissez-le une fois le titrage et la grandeur suivie fixés.'}</p>
     {ind && ind.note && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>{ind.note}</p>}
+  </div>;
+  // étapes : 1 bécher, 2 burette, 3 suivi, 4 indicateur (une seule zone de réglage ouverte, reliée au schéma)
+  const faits = { becher: E.becher.some(x => x.id && reactif(x.id)), burette: !!reactif(E.burette.id), suivi: !!p, indic: !!ind };
+  const TITRES_ETAPES = { becher: 'Bécher', burette: 'Burette', suivi: 'Suivi', indic: 'Indicateur' };
+  const panneauEtapes = <div data-etapes="1">
+    <div role="tablist" aria-label="Étapes du réglage" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 4, margin: '6px 0 10px' }}>
+      {ETAPES.map((id, i) => { const actif = etape === id, fait = faits[id]; return <button key={id} type="button" role="tab" aria-selected={actif} data-etape={id} onClick={() => setEtape(id)}
+        style={{ border: `1.5px solid ${actif ? ACCENT : KIT.bord}`, background: actif ? '#e0f2fe' : '#fff', borderRadius: 10, padding: '6px 2px', cursor: 'pointer', color: KIT.txt, fontSize: 12.5, fontWeight: 700, lineHeight: 1.2 }}>
+        <span style={{ display: 'inline-flex', width: 20, height: 20, borderRadius: 999, alignItems: 'center', justifyContent: 'center', marginBottom: 2, background: actif ? ACCENT : fait ? '#15803d' : '#e2e8f0', color: actif || fait ? '#fff' : '#334155', fontSize: 12 }}>{fait && !actif ? '✓' : i + 1}</span>
+        <span style={{ display: 'block' }}>{TITRES_ETAPES[id]}</span></button>; })}
+    </div>
+    <div role="tabpanel" style={{ minHeight: 120 }}>
+      {etape === 'becher' ? blocBecher : etape === 'burette' ? blocBurette : etape === 'suivi' ? blocSuivi : blocIndic}
+    </div>
+    {etape !== 'indic' && <div style={{ textAlign: 'right', marginTop: 8 }}>
+      <button type="button" data-suivant="1" onClick={() => setEtape(ETAPES[ETAPES.indexOf(etape) + 1])} style={{ ...petitBouton, padding: '6px 12px' }}>{`Étape ${ETAPES.indexOf(etape) + 2} : ${TITRES_ETAPES[ETAPES[ETAPES.indexOf(etape) + 1]].toLowerCase()} →`}</button></div>}
   </div>;
   // options d'affichage, sous la courbe
   const blocOptions = <div data-bloc="options" style={{ display: 'flex', gap: '6px 16px', flexWrap: 'wrap', alignItems: 'center', marginTop: 8, fontSize: 14 }}>
@@ -423,22 +461,28 @@ export function SimulateurTitrage() {
   const valAppareil = !lecture ? '—' : grandeur === 'pH' ? `pH ${ecrire(lecture.ph, 2)}` : grandeur === 'E' ? (lecture.val == null ? '— mV' : `${Math.round(lecture.val * 1000)} mV`)
     : grandeur === 'sigma' ? (lecture.val == null ? '—' : `${ecrireS(lecture.val)} mS/cm`) : (lecture.val == null ? '—' : `${serie.nom} ${ecrire(lecture.val, 2)}`);
   const carteMontage = <section style={carte} data-bloc="montage" className="sans-zoom">
-    <h3 style={titreCarte}>Le montage</h3>
+    <h3 style={{ ...titreCarte, marginBottom: 2 }}>Le montage</h3>
+    <p style={{ margin: '0 0 4px', fontSize: 12.5, color: KIT.txt2 }}>Touchez une zone numérotée du schéma ou une étape pour la régler.</p>
     <SchemaMontage V={p ? curseur : 0} Vb={Vmax} Vtot0={p ? p.V0 + (p.Veau || 0) : 50} couleur={p ? couleurMontage : { fond: '#ffffff', voile: null }} couleurBurette={p ? couleurBurette : '#ffffff'} titrant={p ? reactif(p.burette.id)?.formule || '' : '?'}
-      grandeur={grandeur} electrode={electrode} refSigle={sigleRef(E.ref)} valeur={p ? valAppareil : '—'} ionPX={px ? COMPOSANTS.get(px)?.f : ''} iseOk={ISE.has(px)}/>
-    {p && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Faites glisser le curseur de la courbe : la burette se vide, le bécher change de teinte.</p>}
+      grandeur={grandeur} electrode={electrode} refSigle={sigleRef(E.ref)} valeur={p ? valAppareil : '—'} ionPX={px ? COMPOSANTS.get(px)?.f : ''} iseOk={ISE.has(px)}
+      etape={etape} faits={faits} onZone={setEtape} teinteIndic={ind && teinteLue && teinteLue.c ? teinteLue.c : null} nomIndic={ind ? ind.nom : ''}/>
+    {p && <p style={{ margin: '2px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Faites glisser le curseur de la courbe : la burette se vide, le bécher change de teinte.</p>}
+    {panneauEtapes}
   </section>;
+  const nomsGrandeur = { pH: 'pH-métrie', sigma: 'conductimétrie', E: 'potentiométrie', pX: `${nomPX(px || 'X')} (calculé)` };
   const carteMesure = <section style={{ ...carte, padding: etroit ? '10px 8px' : '12px 14px' }} data-bloc="courbe">
-    {blocMesure}
+    {p && <p data-resume-suivi="1" style={{ margin: '0 0 6px', fontSize: 14, color: KIT.txt2 }}>
+      <b style={{ color: KIT.txt }}>Suivi :</b> {nomsGrandeur[grandeur]}{potentio ? ` (${electrode === 'ag' ? 'argent' : 'platine'} / ${sigleRef(E.ref)})` : ''}{ind ? <> · <b style={{ color: KIT.txt }}>Indicateur :</b> {ind.nom}</> : ''}{' '}
+      <button type="button" onClick={() => setEtape('suivi')} style={{ border: 0, background: 'none', color: ACCENT, textDecoration: 'underline', cursor: 'pointer', fontSize: 13.5, padding: 0 }}>modifier</button></p>}
     {lu.vide ? <div data-titrage-vide="1" style={{ padding: etroit ? '14px 6px' : '24px 18px', textAlign: 'center' }}>
       <p style={{ margin: '0 0 6px', fontSize: 18, fontWeight: 700, color: KIT.txt }}>Composez votre titrage</p>
       <ol style={{ display: 'inline-block', textAlign: 'left', margin: '0 0 14px', paddingLeft: 22, fontSize: 15, lineHeight: 1.7, color: KIT.txt }}>
         <li>{E.becher.some(x => x.id) ? '✓ ' : ''}Choisissez l’espèce à titrer (<b>Bécher</b>).</li>
         <li>{reactif(E.burette.id) ? '✓ ' : ''}Choisissez la solution titrante (<b>Burette</b>).</li>
-        <li>Choisissez la grandeur suivie (boutons ci-dessus) et, si besoin, un indicateur.</li>
+        <li>Choisissez la grandeur suivie (<b>Suivi</b>), puis, si besoin, un indicateur coloré (<b>Indicateur</b>).</li>
       </ol>
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
-        {!E.becher.length && <button type="button" onClick={() => { maj({ becher: [{ id: '', c: '0,100' }] }); setBloc('becher'); }} style={{ ...petitBouton, background: ACCENT, color: '#fff', borderColor: ACCENT, fontWeight: 700 }}>Commencer</button>}
+        {!E.becher.length && <button type="button" onClick={() => { maj({ becher: [{ id: '', c: '0,100' }] }); setEtape('becher'); }} style={{ ...petitBouton, background: ACCENT, color: '#fff', borderColor: ACCENT, fontWeight: 700 }}>Commencer</button>}
         <button type="button" onClick={() => setExemples(true)} style={petitBouton}>Partir d’un titrage classique</button>
         {dernier && <button type="button" data-reprendre="1" onClick={() => setE(e => ({ ...e, ...dernier }))} style={petitBouton}>Reprendre mon dernier titrage ({dernier.becher.filter(x => reactif(x.id)).map(x => reactif(x.id).formule).join(' + ')} par {reactif(dernier.burette.id).formule})</button>}
       </div>
@@ -503,9 +547,9 @@ export function SimulateurTitrage() {
           <p data-resume="1" style={{ margin: '2px 0 0', fontSize: etroit ? 13.5 : 14.5, color: KIT.txt2, lineHeight: 1.45 }}>{resume || erreur}</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" data-exemples="1" onClick={() => setExemples(true)} aria-haspopup="dialog" style={{ ...petitBouton, background: ACCENT, borderColor: ACCENT, color: '#fff', fontWeight: 700 }}>Titrages classiques</button>
-          <button type="button" data-partager="1" disabled={!p} onClick={partager} style={petitBouton}>Partager</button>
-          <button type="button" onClick={() => setNotice(n => !n)} aria-expanded={notice} style={petitBouton}>{notice ? 'Fermer la notice' : 'Notice'}</button>
+          <button type="button" data-exemples="1" onClick={() => setExemples(true)} aria-haspopup="dialog" style={{ ...petitBouton, background: ACCENT, borderColor: ACCENT, color: '#fff', fontWeight: 700 }}><IcoLievre/>Titrages classiques</button>
+          <button type="button" data-partager="1" disabled={!p} title={p ? 'Copier un lien qui ouvre ce titrage' : 'Composez d’abord un titrage'} onClick={partager} style={petitBouton}><IcoLien/>Partager ce titrage</button>
+          <button type="button" onClick={() => setNotice(n => !n)} aria-expanded={notice} style={petitBouton}><IcoAmpoule/>{notice ? 'Fermer la notice' : 'Notice'}</button>
         </div>
         {(msg || lienAJour) && <div style={{ flex: '1 1 100%' }}>
           {msg && <p role="status" data-message="1" style={{ margin: 0, fontWeight: 700, color: ACCENT }}>{msg}</p>}
@@ -519,22 +563,17 @@ export function SimulateurTitrage() {
           <li>Faites glisser le <b>trait vertical</b> (ou flèches du clavier) : pH et pourcentage de chaque espèce au même volume.</li>
           <li>Adaptez le protocole (prise d’essai, dilution, titrant…) ; « Garder cette courbe » permet de comparer deux réglages.</li>
           <li><b>Ouvrir dans le tableur</b> : la courbe simulée arrive dans un onglet ; collez vos mesures dans les colonnes « V mesuré » et « pH mesuré » pour superposer les deux courbes.</li>
-          <li><b>Grandeur suivie</b> (boutons au-dessus de la courbe) : pH, conductivité σ (seulement si la conductivité de chaque ion est connue), potentiel E d’une électrode de platine ou d’argent par rapport à une référence au choix, ou pX = −log [X] d’un ion libre (pAg, pCa…).</li>
+          <li><b>Grandeur suivie</b> (étape 3 « Suivi » ; les choix impossibles sont expliqués) : pH, conductivité σ (seulement si la conductivité de chaque ion est connue), potentiel E d’une électrode de platine ou d’argent par rapport à une référence au choix, ou pX = −log [X] d’un ion libre (pAg, pCa…).</li>
           <li>Acide-base, oxydoréduction, complexation et précipitation sont calculées ensemble. Les <b>précipités possibles</b> sont listés : décochez-en un pour l’exclure du calcul.</li>
           <li>Le logiciel ne donne ni volume équivalent ni pKa : c’est à vous de les exploiter.</li>
         </ol></div>}
       {etroit ? <div style={{ display: 'grid', gap: 10 }}>
-        {carteMesure}
         {carteMontage}
-        <div role="tablist" aria-label="Réglages" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-          {[['becher', 'Bécher'], ['burette', 'Burette']].map(([k, t]) => <button key={k} role="tab" aria-selected={bloc === k} onClick={() => setBloc(k)}
-            style={{ ...petitBouton, padding: '10px 6px', fontWeight: 700, background: bloc === k ? ACCENT : '#fff', color: bloc === k ? '#fff' : KIT.txt, borderColor: bloc === k ? ACCENT : KIT.bord }}>{t}</button>)}
-        </div>
-        {bloc === 'burette' ? blocBurette : blocBecher}
+        {carteMesure}
         {p && carteExport}
         {blocReference}
-      </div> : <div style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 360px) 1fr', gap: 14, alignItems: 'start' }}>
-        <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{carteMontage}{blocBecher}{blocBurette}</div>
+      </div> : <div style={{ display: 'grid', gridTemplateColumns: 'minmax(330px, 380px) 1fr', gap: 14, alignItems: 'start' }}>
+        <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{carteMontage}</div>
         <div style={{ display: 'grid', gap: 10, minWidth: 0 }}>{carteMesure}{p && carteExport}{blocReference}</div>
       </div>}
       {exemples && <FenetreExemples onChoix={chargerExemple} onFermer={() => setExemples(false)}/>}
