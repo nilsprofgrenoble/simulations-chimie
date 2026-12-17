@@ -14,7 +14,7 @@ import { CLE_ARDUINO } from "../passerelleArduino";
 import { useMesuresArduino } from "./chateauLaboMesures";
 import { SOURCES, SYSTEMES } from "./simTitrageCatalogue";
 import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol, MILIEUX, COUPLES_FORMELS } from "./simChimie";
-import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut, especesDuMilieu, HYPOTHESES_FORMELS } from "./simTitrageG";
+import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut, especesDuMilieu, HYPOTHESES_FORMELS, volumeInitial } from "./simTitrageG";
 import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
 import SchemaMontage from "./SimTitrageMontage";
@@ -28,10 +28,10 @@ import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, 
 const ACCENT = '#0369a1';
 const CLE = 'simtitrage-v1';
 const INIT = { becher: [{ id: 'phosphorique-0', c: '0,050' }], V0: '10', Veau: '40', burette: { id: 'naoh', c: '0,100' }, Vb: 25,
-  derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false, electrode: 'pt', ref: 'esh', px: '', exclus: [], element: '', phMode: 'calcule', phVal: '7', milieu: '' };
+  derivee: false, repart: true, indic: '', pas: 0.1, expDer: true, expPct: true, grandeur: 'pH', corrige: false, expSigma: false, electrode: 'pt', ref: 'esh', px: '', exclus: [], element: '', phMode: 'calcule', phVal: '7', milieu: '', exces: null };
 const BECHER_MAX = 4, GARDEES_MAX = 3;
 // À l'ouverture, la page part d'un titrage vide (le précédent reste disponible : « Reprendre mon dernier titrage »)
-const VIDE = { becher: [], burette: { id: '', c: '' }, indic: '', exclus: [], inclus: [], phMode: 'calcule', phVal: '7', milieu: '', grandeur: 'pH', px: '', element: '' };
+const VIDE = { becher: [], burette: { id: '', c: '' }, indic: '', exclus: [], inclus: [], phMode: 'calcule', phVal: '7', milieu: '', exces: null, grandeur: 'pH', px: '', element: '' };
 const CLE_DERNIER = 'simtitrage-dernier-v1';
 // Ions qu'une électrode sélective du commerce peut suivre (liste des électrodes sélectives courantes : NH₄⁺/NH₃, Br⁻, Cd²⁺, Ca²⁺, Cl⁻,
 // Cu²⁺, F⁻, I⁻/CN⁻, Pb²⁺, NO₃⁻, ClO₄⁻, K⁺, Ag⁺/S²⁻, Na⁺, SCN⁻). Pour les autres (Fe³⁺, Mg²⁺ seul…), le pX est seulement calculé.
@@ -105,9 +105,16 @@ function lireParams(E) {
   if (!(Veau >= 0 && Veau <= 1000)) return { erreur: 'Eau ajoutée : un volume entre 0 et 1 000 mL (ou rien).' };
   if (E.becher.filter(x => x.id && reactif(x.id)).some(x => !(nombre(x.c) > 0 && nombre(x.c) <= 5))) return { erreur: 'Bécher : chaque concentration entre 0 et 5 mol/L.' };
   if (!(cb > 0 && cb <= 5)) return { erreur: 'Burette : une concentration entre 0 et 5 mol/L.' };
+  let exces = null;
+  if (E.exces && E.exces.id && reactif(E.exces.id)) {
+    const c = nombre(E.exces.c), V = nombre(E.exces.V);
+    if (!(c > 0 && c <= 5)) return { erreur: 'Réactif en excès : une concentration entre 0 et 5 mol/L.' };
+    if (!(V > 0 && V <= 200)) return { erreur: 'Réactif en excès : un volume entre 0 et 200 mL.' };
+    exces = { id: E.exces.id, c, V };
+  }
   const impose = E.phMode === 'impose', pHFixe = impose ? nombre(E.phVal) : null;
   if (impose && !(pHFixe >= 0 && pHFixe <= 14)) return { erreur: 'pH imposé : une valeur entre 0 et 14.' };
-  return { p: { becher, V0, Veau, burette: { id: E.burette.id, c: cb }, ...(impose ? { pHFixe } : {}), ...(MILIEUX.some(m => m.id === E.milieu) ? { milieu: E.milieu } : {}) } };
+  return { p: { becher, V0, Veau, burette: { id: E.burette.id, c: cb }, ...(exces ? { exces } : {}), ...(impose ? { pHFixe } : {}), ...(MILIEUX.some(m => m.id === E.milieu) ? { milieu: E.milieu } : {}) } };
 }
 
 // ── choix d'une espèce : voir SimTitrageBibliotheque.jsx (bibliothèque rangée par onglets et rayons) ──
@@ -342,7 +349,7 @@ export function SimulateurTitrage() {
 
   const majBecher = (i, f) => maj({ becher: E.becher.map((x, j) => (j === i ? { ...x, ...f } : x)) });
   const suivi = { sigma: 'Suivi conductimétrique — ', E: 'Suivi potentiométrique — ', pX: `Suivi de ${nomPX(px)} — ` }[grandeur] || '';
-  const resume = p ? `${suivi}Bécher : ${E.V0} mL de ${E.becher.map(x => `${reactif(x.id)?.formule} ${x.c} mol/L`).join(' + ')}${nombre(E.Veau) > 0 ? ` + ${E.Veau} mL d’eau` : ''}${p.pHFixe != null ? ` — pH imposé à ${E.phVal}` : ''} — Burette : ${reactif(E.burette.id)?.formule} ${E.burette.c} mol/L (${Vmax} mL)` : '';
+  const resume = p ? `${suivi}Bécher : ${E.V0} mL de ${E.becher.map(x => `${reactif(x.id)?.formule} ${x.c} mol/L`).join(' + ')}${nombre(E.Veau) > 0 ? ` + ${E.Veau} mL d’eau` : ''}${p.exces ? ` + ${E.exces.V} mL de ${reactif(p.exces.id)?.formule} ${E.exces.c} mol/L en excès` : ''}${p.pHFixe != null ? ` — pH imposé à ${E.phVal}` : ''} — Burette : ${reactif(E.burette.id)?.formule} ${E.burette.c} mol/L (${Vmax} mL)` : '';
   const opts = { pas: E.pas, derivee: E.expDer, especes: E.expPct, grandeur, sigma: E.expSigma || conducti, corrige: E.corrige, electrode, ref: E.ref, px, exclus };
   const versTableur = () => {
     if (!p) return;
@@ -401,6 +408,17 @@ export function SimulateurTitrage() {
       <Champ label="Eau ajoutée" valeur={E.Veau} onChange={Veau => maj({ Veau })} unite="mL" nom="Veau" largeur={64}/>
     </div>
     <p style={{ margin: '6px 0 0', fontSize: 13, color: KIT.txt2 }}>Les concentrations sont celles de la prise d’essai, avant l’ajout d’eau.</p>
+    <div data-exces="1" style={{ marginTop: 10, paddingTop: 8, borderTop: `1px dashed ${KIT.bord}` }}>
+      {!E.exces ? <button type="button" data-ajouter-exces="1" onClick={() => maj({ exces: { id: '', c: '0,010', V: '20' } })} style={petitBouton}>+ Dosage en retour : ajouter un réactif en excès</button> : <>
+        <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Dosage en retour : réactif ajouté en excès</div>
+        <p style={{ margin: '0 0 6px', fontSize: 13, color: KIT.txt2 }}>Versé à la pipette avant le titrage, en quantité connue et supérieure à ce qu’il faut : il réagit avec l’espèce à doser, puis la burette titre ce qui en reste. La réaction est supposée totale et rapide (équilibre atteint).</p>
+        <div style={{ display: 'flex', gap: 6 }}><ChoixEspece valeur={E.exces.id} onChoix={id => maj({ exces: { ...E.exces, id } })} etiquette="réactif en excès"/>
+          <button type="button" aria-label="Retirer le réactif en excès" title="Retirer le réactif en excès" onClick={() => maj({ exces: null })} style={{ ...petitBouton, padding: '6px 10px' }}>✕</button></div>
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginTop: 6 }}>
+          <Champ label="Concentration" valeur={E.exces.c} onChange={c => maj({ exces: { ...E.exces, c } })} unite="mol/L" nom="exces-c" largeur={90}/>
+          <Champ label="Volume" valeur={E.exces.V} onChange={V => maj({ exces: { ...E.exces, V } })} unite="mL" nom="exces-V" largeur={64}/>
+        </div></>}
+    </div>
     <div style={{ marginTop: 10, paddingTop: 8, borderTop: `1px dashed ${KIT.bord}` }}>
       <label style={{ display: 'block', fontSize: 14.5, color: KIT.txt }}>pH du milieu{' '}
         <select data-ph-mode="1" value={E.phMode || 'calcule'} onChange={ev => maj({ phMode: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, width: '100%', marginTop: 4 }}>
@@ -504,13 +522,13 @@ export function SimulateurTitrage() {
   const solidesPresents = SOLIDES.filter(x => presents.has(x.id));
   const notes = [...couples.filter(x => x.note).map(x => `${x.nom} : ${x.note}`), ...autres.filter(x => x.note).map(x => `${x.f} : ${x.note}`), ...solidesPresents.filter(x => x.note).map(x => `${x.f} : ${x.note}`)];
   const sourcesTxt = sourcesUtilisees(pts, { sigma: conducti || E.expSigma, E: potentio });
-  const titreCourt = p ? `${p.becher.map(x => reactif(x.id)?.formule).join(' + ')} titré par ${reactif(p.burette.id)?.formule}` : 'Nouveau titrage';
+  const titreCourt = p ? `${p.becher.map(x => reactif(x.id)?.formule).join(' + ')}${p.exces ? ` + ${reactif(p.exces.id)?.formule} en excès` : ''} titré par ${reactif(p.burette.id)?.formule}` : 'Nouveau titrage';
   const valAppareil = !lecture ? '—' : grandeur === 'pH' ? `pH ${ecrire(lecture.ph, 2)}` : grandeur === 'E' ? (lecture.val == null ? '— mV' : `${Math.round(lecture.val * 1000)} mV`)
     : grandeur === 'sigma' ? (lecture.val == null ? '—' : `${ecrireS(lecture.val)} mS/cm`) : (lecture.val == null ? '—' : `${serie.nom} ${ecrire(lecture.val, 2)}`);
   const carteMontage = <section style={carte} data-bloc="montage" className="sans-zoom">
     <h3 style={{ ...titreCarte, marginBottom: 2 }}>Le montage</h3>
     <p style={{ margin: '0 0 4px', fontSize: 12.5, color: KIT.txt2 }}>Touchez une zone numérotée du schéma ou une étape pour la régler.</p>
-    <SchemaMontage V={p ? curseur : 0} Vb={Vmax} Vtot0={p ? p.V0 + (p.Veau || 0) : 50} couleur={p ? couleurMontage : { fond: '#ffffff', voile: null }} couleurBurette={p ? couleurBurette : '#ffffff'} titrant={p ? reactif(p.burette.id)?.formule || '' : '?'}
+    <SchemaMontage V={p ? curseur : 0} Vb={Vmax} Vtot0={p ? volumeInitial(p) : 50} couleur={p ? couleurMontage : { fond: '#ffffff', voile: null }} couleurBurette={p ? couleurBurette : '#ffffff'} titrant={p ? reactif(p.burette.id)?.formule || '' : '?'}
       grandeur={grandeur} electrode={electrode} refSigle={sigleRef(E.ref)} valeur={p ? valAppareil : '—'} ionPX={px ? COMPOSANTS.get(px)?.f : ''} iseOk={ISE.has(px)}
       etape={etape} faits={faits} onZone={setEtape} teinteIndic={ind && teinteLue && teinteLue.c ? teinteLue.c : null} nomIndic={ind ? ind.nom : ''}/>
     {p && <p style={{ margin: '2px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Faites glisser le curseur de la courbe : la burette se vide, le bécher change de teinte.</p>}

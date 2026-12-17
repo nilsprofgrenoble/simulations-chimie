@@ -183,6 +183,8 @@ for (const ex of EXEMPLES) {
   virage('fer-dichromate', 9.5, 9.75);        // diphénylamine sulfonique : vire ≈ 4 % avant (E° 0,85 V proche de 0,771 V) — sans H₃PO₄, erreur connue
   virage('durete', 14.7, 15.05);              // NET : virage quand Mg²⁺ est complexé
   virage('mohr', 10.0, 10.3);                 // Ag₂CrO₄ juste après l'équivalence
+  virage('retour-ammoniac', 9.8, 10.2);      // dosage en retour : rouge de méthyle à la fin de l'excès d'acide
+  virage('retour-calcium', 9.9, 10.3);       // dosage en retour : NET rouge dès que Mg²⁺ est en excès
   const ca = virage('calcium-edta', 0, 9.5);  // Ca²⁺ seul : virage bien avant l'équivalence (CaIn⁻ trop faible)
   ok(ca.V < 9.5, 'calmagite avec Ca²⁺ seul : virage prématuré (d’où l’ajout de Mg²⁺)');
   // zones sur l'axe : rédox converti dans la référence ECS ; complexo en pMg
