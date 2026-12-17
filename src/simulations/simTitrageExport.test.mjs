@@ -107,6 +107,12 @@ ok(!Object.values(fx2.c).some(v => v === '% AgCl(s)') && fx2.c.A4.includes('excl
   ok(/^[A-Za-z0-9_-]+$/.test(t) && t.length < 600, `lien de partage : ${t.length} caractères sûrs dans une adresse`);
   ok(decoderTitrage('abc', id => !!reactif(id)) === null && decoderTitrage(encoderTitrage({ ...E, becher: [{ id: 'inconnu', c: '1' }] }), id => !!reactif(id)) === null, 'lien abîmé ou espèce inconnue refusés');
 }
+{ // dosage en retour : le lien de partage garde le réactif en excès ; la feuille l'écrit
+  const e = etatExemple(EXEMPLES.find(x => x.id === 'retour-calcium')), d = decoderTitrage(encoderTitrage(e), id => !!reactif(id));
+  ok(d && d.exces && d.exces.id === 'edta-4' && d.exces.V === '20', 'lien de partage : réactif en excès gardé');
+  const ex = EXEMPLES.find(x => x.id === 'retour-calcium');
+  ok(JSON.stringify(feuille(ex.p, 25, {})).includes('en excès'), 'feuille du tableur : réactif en excès écrit');
+}
 { // mesures collées : tableur français (tabulation, virgule), titres ignorés, point-virgule, « 1.5,7.2 », mV convertis
   const a = lireMesuresCollees('V (mL)\tpH\n0\t2,90\n1,5\t3,62\n\n2;4,01\n3.5,4.4', 'pH');
   ok(a.pts.length === 4 && a.pts[1].V === 1.5 && a.pts[1].y === 3.62 && a.pts[3].y === 4.4 && !a.conversion, 'mesures collées : 4 points lus, titres ignorés');

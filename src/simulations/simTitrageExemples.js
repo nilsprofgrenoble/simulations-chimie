@@ -6,7 +6,7 @@
 //  Concentrations en mol/L, volumes en mL.
 // ════════════════════════════════════════════════════════════════════════════
 
-export const CATEGORIES = ['Acide-base', 'Précipitation', 'Complexation', 'Oxydoréduction', 'Conductimétrie'];
+export const CATEGORIES = ['Acide-base', 'Précipitation', 'Complexation', 'Oxydoréduction', 'Dosage en retour', 'Conductimétrie'];
 
 export const EXEMPLES = [
   // ── acide-base (pH-métrie) ──
@@ -46,6 +46,15 @@ export const EXEMPLES = [
     p: { becher: [{ id: 'diiode', c: 0.025 }, { id: 'ki', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'thiosulfate-2', c: 0.05 } }, grandeur: 'E', electrode: 'pt', ref: 'ecs', Vb: 25 },
   { id: 'iodometrie-cuivre', cat: 'Oxydoréduction', titre: 'Iodométrie du cuivre(II) : CuSO₄ + KI en excès, titré par le thiosulfate', Ve: [10],
     p: { becher: [{ id: 'cuso4', c: 0.05 }, { id: 'ki', c: 0.5 }, { id: 'acetique-0', c: 0.5 }], V0: 10, Veau: 40, burette: { id: 'thiosulfate-2', c: 0.05 } }, grandeur: 'E', electrode: 'pt', ref: 'ecs', Vb: 25 },
+  // ── dosages en retour (réactif en excès versé à la pipette, puis titrage de l'excès) ──
+  { id: 'retour-ammoniac', indic: 'rm', cat: 'Dosage en retour', titre: 'Ammoniac piégé dans un excès d’acide chlorhydrique, excès titré par la soude (principe de Kjeldahl)', Ve: [10, 20],
+    p: { becher: [{ id: 'ammonium-1', c: 0.1 }], V0: 10, Veau: 20, exces: { id: 'hcl', c: 0.1, V: 20 }, burette: { id: 'naoh', c: 0.1 } }, grandeur: 'pH', Vb: 25 },
+  { id: 'retour-calcium', indic: 'net', cat: 'Dosage en retour', titre: 'Ions calcium : EDTA en excès, excès titré par les ions magnésium (NET, tampon ammoniacal)', Ve: [10],
+    p: { becher: [{ id: 'cacl2', c: 0.01 }, { id: 'ammonium-1', c: 0.3 }, { id: 'ammonium-0', c: 0.1 }], V0: 10, Veau: 20, exces: { id: 'edta-4', c: 0.01, V: 20 }, burette: { id: 'mgcl2', c: 0.01 } },
+    grandeur: 'pX', px: 'Mg', Vb: 25, exclus: ['MgOH2'] },
+  { id: 'retour-bromure', cat: 'Dosage en retour', titre: 'Ions bromure (Volhard) : nitrate d’argent en excès, excès titré par le thiocyanate', Ve: [10],
+    p: { becher: [{ id: 'kbr', c: 0.05 }, { id: 'alunfer', c: 0.01 }, { id: 'hno3', c: 0.5 }], V0: 10, Veau: 20, exces: { id: 'agno3', c: 0.05, V: 20 }, burette: { id: 'thiocyanate-1', c: 0.05 } },
+    grandeur: 'E', electrode: 'ag', ref: 'ecs', Vb: 25 },
   // ── conductimétrie ──
   { id: 'hcl-naoh-sigma', cat: 'Conductimétrie', titre: 'Acide chlorhydrique par la soude (conductimétrie)', Ve: [10],
     p: { becher: [{ id: 'hcl', c: 0.01 }], V0: 100, Veau: 100, burette: { id: 'naoh', c: 0.1 } }, grandeur: 'sigma', Vb: 25 },
@@ -61,12 +70,12 @@ export function etatExemple(ex) {
     becher: p.becher.map(x => ({ id: x.id, c: v(x.c) })), V0: v(p.V0), Veau: v(p.Veau || 0), burette: { id: p.burette.id, c: v(p.burette.c) }, Vb: ex.Vb || 25,
     grandeur: ex.grandeur || 'pH', electrode: ex.electrode || 'pt', ref: ex.ref || 'esh', px: ex.px || '',
     phMode: p.pHFixe != null ? 'impose' : 'calcule', phVal: p.pHFixe != null ? v(p.pHFixe) : '7',
-    exclus: ex.exclus || [], inclus: [], element: '', indic: ex.indic || '', milieu: p.milieu || '',
+    exclus: ex.exclus || [], inclus: [], element: '', indic: ex.indic || '', milieu: p.milieu || '', exces: p.exces ? { id: p.exces.id, c: v(p.exces.c), V: v(p.exces.V) } : null,
   };
 }
 
 // ── lien de partage : les réglages du titrage dans l'adresse (?sim=436&t=…), lus une fois à l'ouverture ──
-const CHAMPS_PARTAGE = ['milieu', 'indic', 'becher', 'V0', 'Veau', 'burette', 'Vb', 'grandeur', 'electrode', 'ref', 'px', 'phMode', 'phVal', 'exclus', 'inclus', 'corrige'];
+const CHAMPS_PARTAGE = ['exces', 'milieu', 'indic', 'becher', 'V0', 'Veau', 'burette', 'Vb', 'grandeur', 'electrode', 'ref', 'px', 'phMode', 'phVal', 'exclus', 'inclus', 'corrige'];
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const deb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 export const encoderTitrage = E => b64(JSON.stringify(Object.fromEntries(CHAMPS_PARTAGE.filter(k => E[k] !== undefined).map(k => [k, E[k]]))));
@@ -85,6 +94,7 @@ export function decoderTitrage(t, connu) {
     if (txt(o.px) || o.px === '') out.px = o.px;
     if (['calcule', 'impose'].includes(o.phMode)) out.phMode = o.phMode;
     if (txt(o.phVal)) out.phVal = o.phVal;
+    if (o.exces === null || (o.exces && typeof o.exces === 'object' && (o.exces.id === '' || connu(o.exces.id)) && txt(o.exces.c) && txt(o.exces.V))) out.exces = o.exces ? { id: o.exces.id, c: o.exces.c, V: o.exces.V } : null;
     if (o.milieu === '' || ['h2so4', 'hcl', 'hclo4', 'hno3', 'h3po4'].includes(o.milieu)) out.milieu = o.milieu;
     for (const k of ['exclus', 'inclus']) if (Array.isArray(o[k]) && o[k].length <= 80 && o[k].every(txt)) out[k] = o[k];
     if (typeof o.corrige === 'boolean') out.corrige = o.corrige;

@@ -3,7 +3,9 @@
 //  Toute réaction : acide-base, oxydoréduction, complexation, précipitation. Grandeurs suivies :
 //  pH ; potentiel d'une électrode de platine (couples rédox) ou d'argent (ion Ag⁺) par rapport à une référence ;
 //  pX = −log[X] d'un ion libre ; conductivité (si toutes les λ sont sourcées) ; répartition de chaque composant.
-//  p = { becher: [{ id, c }], V0, Veau, burette: { id, c } } (c en mol/L, volumes en mL) ; ids = réactifs de simChimie.js.
+//  p = { becher: [{ id, c }], V0, Veau, burette: { id, c }, exces? } (c en mol/L, volumes en mL) ; ids = réactifs de simChimie.js.
+//  exces = { id, c, V } : réactif versé à la pipette en excès avant le titrage (dosage en retour) ; il réagit avec le bécher
+//  (équilibre atteint : réaction supposée totale et rapide) et la burette titre ce qui en reste.
 // ════════════════════════════════════════════════════════════════════════════
 import { preparer, resoudreRobuste, resoudreSysteme, K_NERNST } from './simEquilibres.js';
 import { COMPOSANTS, ESPECES_SOL, SOLIDES, reactif, LAMBDA_ESPECES, MILIEUX, COUPLES_FORMELS } from './simChimie.js';
@@ -12,10 +14,13 @@ import { SYSTEMES } from './simTitrageCatalogue.js';
 const LISTE_COMPOSANTS = [...COMPOSANTS.keys()];
 export const E0_AG = 0.7996;   // Ag⁺/Ag (Harvey, annexe 16.13)
 
+// Volume du bécher avant le titrage : prise d'essai + eau + réactif en excès (dosage en retour)
+export const volumeInitial = p => p.V0 + (p.Veau || 0) + (p.exces && p.exces.V > 0 ? p.exces.V : 0);
 export function totaux(p, V) {
-  const Vt = p.V0 + (p.Veau || 0) + V, T = {};
+  const Vt = volumeInitial(p) + V, T = {};
   const ajout = (id, c) => { const r = reactif(id); if (!r || !(c > 0)) return; for (const [k, a] of Object.entries(r.T)) T[k] = (T[k] || 0) + a * c; };
   for (const x of p.becher) ajout(x.id, x.c * p.V0 / Vt);
+  if (p.exces && p.exces.V > 0) ajout(p.exces.id, p.exces.c * p.exces.V / Vt);
   if (V > 0 && p.burette) ajout(p.burette.id, p.burette.c * V / Vt);
   return T;
 }

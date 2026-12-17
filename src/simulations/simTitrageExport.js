@@ -7,7 +7,7 @@
 //  Rien n'est ajusté, aucun volume équivalent ni pKa n'est calculé. Le même contenu sert à « Copier le tableau ».
 //  Dépôt : même chemin que la page Arduino (passerelleArduino.js, clé CLE_ARDUINO), relu par le tableur à son ouverture.
 // ════════════════════════════════════════════════════════════════════════════
-import { courbe, repartitionPoint, HYPOTHESES_FORMELS } from './simTitrageG.js';
+import { courbe, repartitionPoint, HYPOTHESES_FORMELS, volumeInitial } from './simTitrageG.js';
 import { reactif, COMPOSANTS, REFERENCES, SOURCES_CHIMIE, espSol, MILIEUX } from './simChimie.js';
 import { SOURCES, SOURCES_LAMBDA } from './simTitrageCatalogue.js';
 
@@ -25,7 +25,7 @@ const col = j => String.fromCharCode(65 + j);
 // Arrondis : V tel quel ; pH et pX à 0,001 ; E à 0,1 mV ; dérivée et σ à 4 chiffres significatifs ; % à 0,01 près
 export const cellule = (v, titre) => (titre === 'V (mL)' ? virgule(v) : /^p[A-Z]/.test(titre) ? fixe(v, 3) : titre.startsWith('E ') ? fixe(v, 4) : titre.startsWith('%') ? fixe(v, 2) : virgule(v, 4));
 export const titreSigma = corrige => (corrige ? 'σ corrigée de la dilution simulée (mS/cm)' : 'σ simulée (mS/cm)');
-export const sigmaAffichee = (p, q, corrige) => (q.sigma == null ? null : corrige ? q.sigma * (p.V0 + (p.Veau || 0) + q.V) / (p.V0 + (p.Veau || 0)) : q.sigma);
+export const sigmaAffichee = (p, q, corrige) => (q.sigma == null ? null : corrige ? q.sigma * (volumeInitial(p) + q.V) / volumeInitial(p) : q.sigma);
 export const reference = id => REFERENCES.find(r => r.id === id) || REFERENCES[0];
 export const potentiel = (q, electrode, ref) => { const E = electrode === 'ag' ? q.Eag : q.Ept; return E == null ? null : E - reference(ref).E; };
 export const sigleRef = ref => ({ esh: 'ESH', ecs: 'ECS', agcl: 'Ag/AgCl', mss: 'ESM' })[ref] || 'ESH';   // ESM : électrode au sulfate mercureux
@@ -33,7 +33,7 @@ export const titreE = (electrode, ref) => `E simulé, électrode ${electrode ===
 export const nomPX = c => `p${(COMPOSANTS.get(c)?.f || c).replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, '')}`;
 
 const descr = x => { const r = reactif(x.id); return r ? `${r.nom} (${r.formule}) à ${nb(x.c)} mol/L` : x.id; };
-export const resumeBecher = p => `${nb(p.V0)} mL de solution contenant ${p.becher.filter(x => reactif(x.id)).map(descr).join(' + ') || '(rien)'}` + (p.Veau ? ` ; eau ajoutée : ${nb(p.Veau)} mL` : '') + (p.pHFixe != null ? ` ; pH imposé à ${nb(p.pHFixe)} par un tampon idéal` : '') + (MILIEUX.find(m => m.id === p.milieu) ? ` ; potentiels formels du milieu ${MILIEUX.find(m => m.id === p.milieu).nom}` : '');
+export const resumeBecher = p => `${nb(p.V0)} mL de solution contenant ${p.becher.filter(x => reactif(x.id)).map(descr).join(' + ') || '(rien)'}` + (p.Veau ? ` ; eau ajoutée : ${nb(p.Veau)} mL` : '') + (p.exces && reactif(p.exces.id) ? ` ; réactif ajouté en excès (dosage en retour) : ${nb(p.exces.V)} mL de ${descr(p.exces)}` : '') + (p.pHFixe != null ? ` ; pH imposé à ${nb(p.pHFixe)} par un tampon idéal` : '') + (MILIEUX.find(m => m.id === p.milieu) ? ` ; potentiels formels du milieu ${MILIEUX.find(m => m.id === p.milieu).nom}` : '');
 export const resumeBurette = (p, Vmax) => `${descr(p.burette)} (burette de ${nb(Vmax)} mL)`;
 
 // Formes à montrer pour la répartition : espèces et précipités qui dépassent 0,5 % d'un composant quelque part sur la courbe
