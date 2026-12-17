@@ -28,7 +28,12 @@ const abrege = k => (k === 'BTS' ? 'Post-bac' : k);
 const nbSims = k => CHAPITRES.filter(c => c.niveau === k).reduce((t, c) => t + c.sims.length, 0);
 const MAX_PUCES = 8;
 // Pourcentage de programme couvert, par programme (la Terminale STL en a deux ; le BTS n'a pas de barre)
-const couvertures = k => couverturesDuNiveau(k).map(p => ({ id: p.id, label: p.label, pct: bilan(p.parties).pourcent }));
+// Au-delà de deux programmes (BTS : Analyse, Synthèse, Formulation), la tuile, étroite sur téléphone, montre un seul pourcentage global
+const couvertures = k => {
+  const progs = couverturesDuNiveau(k);
+  if (progs.length > 2) return [{ id: k, label: k, pct: bilan(progs.flatMap(p => p.parties)).pourcent }];
+  return progs.map(p => ({ id: p.id, label: p.label, pct: bilan(p.parties).pourcent }));
+};
 // Page de connexion avec le bon choix déjà fait (?profil=prof pour les enseignants)
 function versCompte(onStart, role) {
   try { const u = new URL(window.location.href); u.search = ''; u.searchParams.set('sim', '39'); if (role === 'prof') u.searchParams.set('profil', 'prof'); window.history.replaceState(null, '', u.toString()); } catch { /* sans adresse : le choix se fait sur la page */ }
