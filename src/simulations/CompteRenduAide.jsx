@@ -116,7 +116,7 @@ export function AlerteDonnees({ etat, titreCR, docId }) {
   const sources = useMemo(() => {
     const m = new Map();
     for (const id of (etat && etat.ordre) || []) {
-      const bl = etat.b[id], s = bl && bl.t === 'fig' && bl.f && bl.f.src;
+      const bl = etat.b && etat.b[id], s = bl && bl.t === 'fig' && bl.f && bl.f.src;   // contenu inattendu (pas de « b ») : rien à vérifier, sans planter
       if (!s || !s.d || !s.t) continue;
       const e = m.get(s.d) || { d: s.d, o: s.o, t: Infinity, n: 0 };
       e.t = Math.min(e.t, Number(s.t)); e.n += 1; m.set(s.d, e);

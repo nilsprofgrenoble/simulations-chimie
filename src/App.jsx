@@ -1204,6 +1204,9 @@ export default function App() {
       if (ex) u.searchParams.set('ex', ex); else u.searchParams.delete('ex');
       // la sélection d'un parcours par compétence (type, niveau, enseignement, chapitre, difficulté) appartient à la page qui l'a écrite : on ne la traîne pas vers une autre page
       if (id !== activeId) ['type', 'niv', 'ens', 'ch', 'st', 'dif'].forEach(k => u.searchParams.delete(k));
+      // le document ouvert (ouvrir, copie) appartient à l'outil de la page quittée : passé au tableur, l'identifiant d'un compte rendu lui faisait
+      // ouvrir ce compte rendu et y enregistrer ses cases à la place du texte (17/12/2026)
+      if (id !== activeId) ['ouvrir', 'copie'].forEach(k => u.searchParams.delete(k));
       if (id !== 82) { u.searchParams.delete('chap'); u.searchParams.delete('depuis'); }
       if (extra && extra.chap) { u.searchParams.set('chap', extra.chap); if (extra.depuis) u.searchParams.set('depuis', extra.depuis); else u.searchParams.delete('depuis'); }
       // l'adresse doit annoncer dès le départ la simulation d'arrivée (et non celle de la page quittée : ?sim=82 de la page d'un chapitre) :

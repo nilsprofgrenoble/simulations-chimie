@@ -7,7 +7,7 @@ import { useZoom, useMoletteZoom, PALIERS_ZOOM } from "./zoomOutils";
 import { cardStyle, useEtatPersistant, stylePetitBouton } from "../commun";
 import { useSession, estEleve, estProf } from "../serveur";
 import { BarreEspaces } from "./GrapheurClasse";
-import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, API } from "../grapheurClasse";
+import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, API, NOM_CONTENU } from "../grapheurClasse";
 import {
   calculer, calculerClasseur, cleFeuille, adresse, nomColonne, indiceColonne, translaterFormule, affichage, bornesPlage, enTexte, enValeurs, decouperColle, formaterNombre, notationScientifique,
   LIGNES_MAX, COLONNES_MAX, NOMS_FONCTIONS, AIDE_FONCTIONS,
@@ -1280,10 +1280,11 @@ function TableurLocal({ eleve, onOuvrir }) {
   </> : null}/>;
 }
 function TableurPartage({ id, onOuvrir }) {
-  const { etat, setEtat, meta, statut } = useEspacePartage(id);
+  const { etat, setEtat, meta, statut, etranger } = useEspacePartage(id, 'tableur');
   useIconeOnglet('tableur');
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
   const barre = <><BarreEspaces etatCourant={etat} etatVide={vide()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="tableur"/></>;
+  if (etranger) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-avert" role="alert" data-doc-etranger>Ce document est {NOM_CONTENU[etranger] || 'un document d’un autre outil'}, pas une feuille du tableur : il ne peut pas être ouvert ni modifié ici. <button type="button" onClick={() => onOuvrir(null)} style={{ fontWeight: 700 }}>Ouvrir ma feuille du tableur</button></div></div>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture de la feuille…' : 'Cette feuille n’est pas disponible.'}</div></div>;
   return <CompteRenduProvider meta={meta} sourceId={id} outil="tableur"><CadreDevoir meta={meta} statut={statut} outil="tableur"><TableurCorps etat={etat} setEtat={setEtat} entete={barre}/></CadreDevoir></CompteRenduProvider>;
 }
