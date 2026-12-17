@@ -12,6 +12,7 @@ import { ACCENT, TEXTE, TEXTE2, LAME } from "../theme";
 import { Pic } from "../Pictos";
 import { InscriptionProf, BienvenueProf, INSCRIPTION_PROF_VISIBLE } from "./InscriptionProf";
 import { premiereSeanceDemandee } from "./directEtapes";
+import { NoteLeIdentifiant, RejoindreMaClasse, MessageFinAnnee, TelechargerBilan } from "./CompteSansClasse";
 
 const ROSE = '#0b4f94';
 
@@ -107,7 +108,7 @@ function Connexion({ sansInscription = false, sansProf = false }) {
         <h2 id="titre-donnees" style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: TEXTE, fontFamily: "'Outfit', sans-serif" }}>Ce qui est enregistré quand tu es connecté·e</h2>
         Pour chaque exercice : la date, le temps passé actif sur la page, le nombre de fois où tu as cliqué sur « Corriger », le nombre de corrections consultées et si tu as réussi.
         Pour les défis des simulations : la même chose (essais = clics sur « Vérifier », solutions consultées, réussite). Sur le reste des simulations : seulement le temps passé, par simulation et par mode (parcours guidé, exploration libre, défi). Rien d’autre : ni ton nom, ni ton adresse, ni ce que tu écris dans les réponses.
-        Ces données sont visibles de toi et de ton professeur, servent à t’aider à progresser, ne sont pas notées, et sont supprimées à la fin de l’année scolaire.
+        Ces données sont visibles de toi et de ton professeur, servent à t’aider à progresser, ne sont pas notées, et sont gardées jusqu’au 31 octobre qui suit la fin de ton année si tu n’as pas rejoint de nouvelle classe (ton compte est alors supprimé).
       </section>}
     </div>
   );
@@ -246,11 +247,13 @@ function ReglagesEleve({ sess, naviguer }) {
       <h3 style={{ margin: '0 0 10px', font: "800 22px Outfit, Inter, sans-serif", color: '#0c1a2e' }}><Pic n="gear"/>Mon compte</h3>
       <div style={{ fontSize: 15, color: KIT.txt2, lineHeight: 1.7 }}>
         Identifiant : <b style={{ color: KIT.txt }}>{sess.profil.identifiant}</b>
-        {sess.profil.classe ? <><br />Classe : <b style={{ color: KIT.txt }}>{sess.profil.classe}</b></> : null}
+        {sess.profil.classe ? <><br />Classe : <b style={{ color: KIT.txt }}>{sess.profil.classe}</b></> : <><br />Classe : <b style={{ color: KIT.txt }}>aucune pour le moment</b></>}
       </div>
+      <div style={{ marginTop: 12 }}><MessageFinAnnee /></div>
       <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'flex-start' }}>
         {/* « Tous mes documents » : rangé ici (et dans « Mon espace » de l'en-tête), plus sur la carte du TP (audit UX, rang 22) */}
         <button onClick={() => naviguer(326)} data-tous-docs style={{ ...styleBouton(false, '#0b4f94'), fontSize: 14 }}><Pic n="folder"/>Tous mes documents</button>
+        <TelechargerBilan sess={sess} />
         <MotDePasse />
         <button onClick={deconnexion} style={{ ...styleBouton(false, '#475569'), fontSize: 14 }}>Se déconnecter</button>
       </div>
@@ -285,6 +288,8 @@ export function SimulationCompte({ naviguer }) {
         </div>)}
       {!sess?.profil && !depuisEssai && role === 'eleve' && <Connexion sansProf />}
       {!sess?.profil && depuisEssai && <Connexion sansInscription />}
+      {estEleve(sess) && <NoteLeIdentifiant uid={sess.user?.id} identifiant={sess.profil.identifiant} classe={sess.profil.classe} />}
+      {estEleve(sess) && sess.profil.sansClasse && <RejoindreMaClasse sess={sess} />}
       {estEleve(sess) && <MesResultats naviguer={naviguer} reglages={<ReglagesEleve sess={sess} naviguer={naviguer} />} />}
       {estProf(sess) && (
         <>

@@ -251,6 +251,18 @@ export const emailDe = identifiant => {
   const id = identifiant.replace(/\s+/g, '').toLowerCase();     // tolère espaces (« tstl1 - 07 ») et majuscules (clavier de téléphone)
   return id.includes('@') ? id : `${id}@${DOMAINE}`;       // un élève tape « tstl1-07 » ; un professeur, son adresse
 };
+// Adresse de connexion : un ancien identifiant (compte passé dans une nouvelle classe) reste accepté jusqu'à l'échéance (supabase/81) ;
+// si la base ne répond pas, on retombe sur la règle d'avant
+export async function adresseConnexion(identifiant) {
+  const id = identifiant.replace(/\s+/g, '').toLowerCase();
+  if (!id || id.includes('@')) return emailDe(identifiant);
+  try { const a = await rpcPublic('adresse_connexion', { p_id: id }); if (typeof a === 'string' && a) return a; } catch { /* règle d'avant */ }
+  return emailDe(identifiant);
+}
+// Élève sans classe (supabase/81) : il peut demander à rejoindre une classe avec le code affiché par le professeur
+export const rejoindreClasse = code => rest('rpc/rejoindre_classe', { method: 'POST', corps: { p_code: code } });
+export const maDemandeClasse = () => rest('rpc/ma_demande', { method: 'POST', corps: {} });
+export const annulerDemandeClasse = () => rest('rpc/annuler_demande', { method: 'POST', corps: {} });
 async function chargerProfil() {
   // « admin » existe après supabase/10-administrateur.sql ; sans ce script, on retombe sur la lecture d'avant (pas d'administrateur)
   // « invite » existe après supabase/16-profs-invites.sql : sans ce script, personne n'est invité
@@ -259,9 +271,10 @@ async function chargerProfil() {
   try { prof = await rest('professeurs?select=nom,admin,invite,acces_energy'); } catch { try { prof = await rest('professeurs?select=nom,admin,invite'); } catch { try { prof = await rest('professeurs?select=nom,admin'); } catch { prof = await rest('professeurs?select=nom'); } } }
   if (prof.length) return { role: 'prof', nom: prof[0].nom, admin: !!prof[0].admin, invite: !!prof[0].invite, energy: !!prof[0].admin || !!prof[0].acces_energy };
   let el;
-  try { el = await rest('eleves?select=identifiant,classe_id,classes(nom,site)'); } catch { el = await rest('eleves?select=identifiant,classe_id,classes(nom)'); }   // « site » : supabase/11-energy-at-school.sql
+  // « sans_classe_jusqu » : supabase/81 (compte gardé sans classe jusqu'au 31 octobre)
+  try { el = await rest('eleves?select=identifiant,classe_id,sans_classe_jusqu,classes(nom,site)'); } catch { el = await rest('eleves?select=identifiant,classe_id,classes(nom)'); }   // « site » : supabase/11-energy-at-school.sql
   if (el.length && el[0].classes?.site === 'energy') throw new ErreurServeur('Ce compte est réservé au site Energy@School.', 403);
-  if (el.length) return { role: 'eleve', identifiant: el[0].identifiant, classe_id: el[0].classe_id, classe: el[0].classes?.nom || '' };
+  if (el.length) return { role: 'eleve', identifiant: el[0].identifiant, classe_id: el[0].classe_id, classe: el[0].classes?.nom || '', sansClasse: !el[0].classe_id, echeance: el[0].sans_classe_jusqu || null };
   return null;
 }
 export async function connexion(identifiant, motDePasse, persistant = false) {
@@ -269,7 +282,7 @@ export async function connexion(identifiant, motDePasse, persistant = false) {
   try {
     r = await fetch(`${URL_SB}/auth/v1/token?grant_type=password`, {
       method: 'POST', headers: { apikey: CLE_PUBLIQUE, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: emailDe(identifiant), password: motDePasse }) });
+      body: JSON.stringify({ email: await adresseConnexion(identifiant), password: motDePasse }) });
   } catch { throw new ErreurServeur('Serveur injoignable : vérifiez votre connexion internet.', 0); }
   if (!r.ok) throw new ErreurServeur(r.status === 400 || r.status === 401 ? 'Identifiant ou mot de passe incorrect.' : await messageDe(r), r.status);
   const j = await r.json();

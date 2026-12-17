@@ -70,7 +70,7 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
       <section className="mp" data-mon-pseudo aria-label="Mon pseudo">
         <style>{css}</style>
         <h3><Pic n="user"/>Mon pseudo</h3>
-        <div className="mp-info">Ton professeur n’a pas encore ouvert les pseudos ni le classement pour ta classe. Dès qu’il l’aura fait, tu pourras choisir ton pseudo ici et décider si tu apparais dans ta classe et dans le classement. Rien à faire pour l’instant.</div>
+        <div className="mp-info">{!classeId ? 'Tu choisiras ton pseudo quand tu auras rejoint ta nouvelle classe (Mon compte, en haut de cette page). Ton ancien pseudo n’est plus affiché à personne en attendant.' : null}{classeId ? <>Ton professeur n’a pas encore ouvert les pseudos ni le classement pour ta classe. Dès qu’il l’aura fait, tu pourras choisir ton pseudo ici et décider si tu apparais dans ta classe et dans le classement. Rien à faire pour l’instant.</> : null}</div>
       </section>);
   }
   const monPseudo = moi && pseudoValide(moi.adj, moi.nom) ? pseudo(moi.adj, moi.nom) : null;
