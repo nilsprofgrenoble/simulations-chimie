@@ -66,6 +66,18 @@ try:
             etat = pg.inner_text('#etat'); verif(('rien répondu' in etat) == attendu, quoi + ' (« %s »)' % etat[:90])
             if attendu: pg.screenshot(path=TMP + '/titrateur_sans_reponse.png')
             pg.close()
+        # courbe dérivée (17 déc.) : puce, axe de droite tracé, puce absente pour la régulation
+        pg = nav.new_page(viewport={'width': 1366, 'height': 900}); err2 = []
+        pg.on('pageerror', lambda e: err2.append(str(e)))
+        pg.goto('http://localhost:8767/arduino-direct.html?tp=titrateur&demo=1'); pg.wait_for_timeout(2500)
+        pg.click('#boutonsCommande button[data-code="6"]'); pg.wait_for_timeout(9000)
+        pu = pg.locator('#puces .puce', has_text='Dérivée'); verif(pu.count() == 1, 'puce « Dérivée (axe de droite) » présente')
+        a = pg.screenshot(clip={'x': 0, 'y': 0, 'width': 1366, 'height': 900}, full_page=True)
+        pu.click(); pg.wait_for_timeout(600); verif(pu.get_attribute('aria-pressed') == 'true', 'puce activée')
+        verif(pg.evaluate("(() => { const c = document.getElementById('graphe'); return c.getContext('2d').getImageData(c.width - 60, 40, 40, c.height - 120).data.some((v, i) => i % 4 === 3 && v > 0); })()"), 'axe de droite dessiné (marge droite non vide)')
+        verif(not err2, 'aucune erreur JavaScript (dérivée) : ' + str(err2[:3])); pg.close()
+        pg = nav.new_page(viewport={'width': 1366, 'height': 900}); pg.goto('http://localhost:8767/arduino-direct.html?tp=regulation&demo=1'); pg.wait_for_timeout(3000)
+        verif(pg.locator('#puces .puce', has_text='Dérivée').count() == 0, 'régulation : pas de puce dérivée'); pg.close()
         nav.close()
 finally:
     serveur.kill()

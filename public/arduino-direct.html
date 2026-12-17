@@ -565,6 +565,23 @@ let nouvelEssai = true;
 let messages = [];
 let essaiVu = 'tous';
 let choixManuelX = false, ySel = null;
+let deriveeOn = false;   // fiche « derivee: true » (titrateurs) : courbe dérivée sur l'axe de droite, à la demande
+const COUL_DERIVEE = '#0e7490';   // bleu-vert : distinct de la courbe mesurée (colonne 1 = orange, colonne 0 = bleu)
+// Dérivée pour l'affichage : mesure lissée par la médiane de 3 points voisins (comme le programme de la carte), puis pente entre deux points
+// de part et d'autre, éloignés d'au moins 1/60 de l'étendue de l'axe (sinon le bruit de mesure sur de petits pas est amplifié) ; placée au point du milieu
+function deriveeDe(pts) {
+  const n = pts.length; if (n < 5) return [];
+  const med = (a, b, c) => Math.max(Math.min(a, b), Math.min(Math.max(a, b), c));
+  const L = []; for (let i = 1; i < n - 1; i++) L.push([pts[i][0], med(pts[i - 1][1], pts[i][1], pts[i + 1][1])]);
+  const xs = L.map(p => p[0]), demi = (Math.max(...xs) - Math.min(...xs)) / 60;
+  const D = [];
+  for (let i = 1; i < L.length - 1; i++) {
+    let j = i - 1; while (j > 0 && L[i][0] - L[j][0] < demi) j--;
+    let k = i + 1; while (k < L.length - 1 && L[k][0] - L[i][0] < demi) k++;
+    const dx = L[k][0] - L[j][0]; if (dx > 1e-9) D.push([L[i][0], (L[k][1] - L[j][1]) / dx]);
+  }
+  return D;
+}
 
 const CHAMP = /^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][-+]?\d+)?$/;
 function lire(ligne) {
@@ -807,6 +824,15 @@ function majPuces() {
     b.innerHTML = estOuiNon(i) ? `<span class="bande"></span>${esc(nomCourt(i))} ${CHAUD.test(nomCol(i)) ? '(zones orange = allumé)' : '(zones colorées)'}` : `<span class="rond"></span>${esc(nomCourt(i))}`;
     b.title = cols.includes(i) ? 'Cliquer pour cacher cette courbe' : 'Cliquer pour afficher cette courbe';
     b.onclick = () => { const s = new Set(colonnesY()); if (s.has(i)) s.delete(i); else s.add(i); ySel = s; majPuces(); demanderTrace(); };
+    P.appendChild(b);
+  }
+  if (fiche.derivee && cols.some(i => !estOuiNon(i))) {
+    const b = document.createElement('button');
+    b.className = 'puce'; b.style.color = COUL_DERIVEE; b.style.borderColor = COUL_DERIVEE;
+    b.setAttribute('aria-pressed', deriveeOn ? 'true' : 'false');
+    b.innerHTML = '<span class="rond"></span>Dérivée (axe de droite)';
+    b.title = deriveeOn ? 'Cliquer pour cacher la dérivée' : 'Cliquer pour tracer la dérivée de la courbe, lue sur l’axe de droite';
+    b.onclick = () => { deriveeOn = !deriveeOn; majPuces(); demanderTrace(); };
     P.appendChild(b);
   }
   if (essais.length > 1) {
@@ -1383,7 +1409,8 @@ function tracer() {
   if (r.width < 50) return;
   c.width = r.width * dpr; c.height = r.height * dpr;
   const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const W = r.width, H = r.height, g = 64, d = 18, h = 14, b = 50;
+  const W = r.width, H = r.height, g = 64, h = 14, b = 50;
+  let d = 18;
   ctx.clearRect(0, 0, W, H);
   ctx.font = '14px system-ui, Arial'; ctx.fillStyle = '#5b6675';
   const cx = $('axeX').value, cols = colonnesY(), choix = essaisAffiches(), plusieurs = choix.length > 1;
@@ -1395,6 +1422,13 @@ function tracer() {
     if (pts.length) series.push({ e, pts, col, coul: couleurCol(col), nom: nomCourt(col) + (plusieurs ? ' · ' + nomEssai(k) : ''), ancien: plusieurs && k !== essais.length - 1, constante: pts.length > 2 && pts.every(p => p[1] === pts[0][1]) });
   }
   repere = null;
+  // dérivée de la première courbe mesurée (axe de droite) : une courbe par essai affiché
+  const dser = [];
+  if (deriveeOn && fiche.derivee) {
+    const col0 = (series.find(sr => !sr.constante) || {}).col;
+    for (const sr of series) if (!sr.constante && sr.col === col0) { const D = deriveeDe(sr.pts); if (D.length) dser.push({ pts: D, ancien: sr.ancien, e: sr.e }); }
+    if (dser.length) d = W < 500 ? 66 : 74;
+  }
   if (!series.length && !bandes.some(bd => bd.pts.length)) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#5b6675';
     const msg = port ? (commandes.length && !modeDemo ? 'Cliquez sur un bouton de commande pour lancer une mesure.' : 'En attente des mesures…')
@@ -1424,6 +1458,12 @@ function tracer() {
   const gy = graduations(Math.min(...ys), Math.max(...ys), Math.max(3, Math.floor((H - h - b) / 50)));
   const X = x => g + (x - gx.min) / (gx.max - gx.min) * (W - g - d);
   const Y = y => H - b - (y - gy.min) / (gy.max - gy.min) * (H - h - b);
+  let Y2 = null, gy2 = null;
+  if (dser.length) {
+    const vs = dser.flatMap(q => q.pts.map(p => p[1])), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs);
+    gy2 = graduations(lo, hi === lo ? lo + 1 : hi, Math.max(3, Math.floor((H - h - b) / 50)));
+    Y2 = y => H - b - (y - gy2.min) / (gy2.max - gy2.min) * (H - h - b);
+  }
   repere = { X, Y, series, gx, gy, g, d, h, b, W, H };
   ctx.strokeStyle = '#e6ebf1'; ctx.lineWidth = 1;
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -1453,6 +1493,22 @@ function tracer() {
     const [v1, v2] = seuils.map(sr => sr.pts[0][1]).sort((p, q) => p - q), u = uniteDe(seuils[0].col);
     ctx.fillStyle = 'rgba(46,164,79,.10)'; ctx.fillRect(g, Y(v2), W - g - d, Y(v1) - Y(v2));
     if (Y(v1) - Y(v2) > 24) { ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2b6b3b'; ctx.fillText('Hystérésis : ' + fr(v2 - v1) + (u ? ' ' + u : ''), g + 8, (Y(v1) + Y(v2)) / 2); ctx.restore(); }
+  }
+  if (dser.length) {
+    ctx.save();
+    ctx.strokeStyle = COUL_DERIVEE; ctx.fillStyle = COUL_DERIVEE; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W - d, h); ctx.lineTo(W - d, H - b); ctx.stroke();
+    ctx.font = '14px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const v of gy2.g) { ctx.beginPath(); ctx.moveTo(W - d, Y2(v)); ctx.lineTo(W - d + 5, Y2(v)); ctx.stroke(); ctx.fillText(ecrire(v, gy2.pas), W - d + 8, Y2(v)); }
+    if (gy2.min < 0 && gy2.max > 0) { ctx.globalAlpha = .35; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(g, Y2(0)); ctx.lineTo(W - d, Y2(0)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
+    const c0 = (series.find(sr => !sr.constante) || {}).col, ub = uniteDe(c0), uxx = uniteX();
+    const abs = cx === 't' ? 't' : cx === 'n' ? 'n' : nomX();
+    ctx.translate(W - 14, h + (H - h - b) / 2); ctx.rotate(Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 14px system-ui, Arial';
+    ctx.fillText('d' + baseDe(c0) + '/d' + abs + (ub && uxx ? ' (' + ub + '/' + uxx + ')' : ''), 0, 0);
+    ctx.restore();
+    ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = COUL_DERIVEE; ctx.lineWidth = 2;
+    for (const q of dser) { ctx.globalAlpha = q.ancien ? .45 : 1; ctx.setLineDash(q.ancien ? [8, 5] : []); ctx.beginPath(); q.pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y2(y)) : ctx.moveTo(X(x), Y2(y))); ctx.stroke(); }
+    ctx.restore();
   }
   for (const { pts, coul, ancien, constante } of series) {
     if (constante && (pts[0][1] < gy.min || pts[0][1] > gy.max)) continue;   // seuil hors cadre : indiqué au bord
@@ -1553,6 +1609,7 @@ function tracer() {
       for (const { s, p } of lus) { ctx.fillStyle = '#fff'; ctx.strokeStyle = s.coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
       ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       const lignes = [{ t: nx + ' = ' + ecrire(xl, gx.pas / 10) + (ux ? ' ' + ux : ''), c: '#1c2430' }, ...lus.map(({ s, p }) => ({ t: s.nom + ' = ' + ecrire(p[1], gy.pas / 10), c: s.coul }))];
+      if (dser.length) { const q = dser[dser.length - 1].pts; let m = q[0]; for (const p of q) if (Math.abs(p[0] - xl) < Math.abs(m[0] - xl)) m = p; if (Math.abs(m[0] - xl) <= (gx.max - gx.min) / 40) lignes.push({ t: 'dérivée = ' + ecrire(m[1], gy2.pas / 10), c: COUL_DERIVEE }); }
       const w = Math.max(...lignes.map(l => ctx.measureText(l.t).width)) + 16, hh = lignes.length * 20 + 8;
       let bx = X(xl) + 12; if (bx + w > W - d) bx = X(xl) - 12 - w;
       const by = h + 4;
