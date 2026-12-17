@@ -3,6 +3,7 @@ import { tirageBilan, bilan as bilanRect, reflux as refluxRect } from './rectifM
 import { une as ellUne, successives as ellSucc } from './ellModele.js';
 import { REACTIONS as EQT_R, ESPECES as EQT_E, deltaH as eqtH, deltaS as eqtS, deltaG as eqtG, Kdeg as eqtK, sci as eqtSci } from './eqtModele.js';
 import { ton as ctlTon, coutParKg as ctlCout } from './ctlModele.js';
+import { vapeurH as vapH, CORPS as VAP_CORPS } from './vapModele.js';
 import { tauxEvap as vcovE, classe as vcovClasse, NOM_CLASSE as VCOV_NOMCL } from './vcovModele.js';
 import { tirageDP as tiragePolymDP, du as duPolym, tirageMoyennes as tiragePolymMoy } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
@@ -3374,6 +3375,24 @@ function genEqtCalcul() {
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['ΔrH° = Σ ν·ΔfH° ; ΔrS° = Σ ν·S° (produits +, réactifs −).', 'ΔrG° = ΔrH° − T·ΔrS° (T en K, ΔrS° en kJ·K⁻¹·mol⁻¹) ; K° = exp(−frac(ΔrG°|R·T)) avec ΔrG° en J/mol.'] };
 }
 // Sim 443 (BTS) : catalyse, nombre de cycles TON (unités à harmoniser) et coût du catalyseur par kilogramme de produit avec réutilisation
+// Sim 445 (BTS) : entraînement à la vapeur, rapport des masses dans le distillat (pressions de vapeur et masses molaires)
+function genVapCalcul() {
+  const org = tire(['toluene', 'chlorobenzene', 'octane']), c = VAP_CORPS[org], H = vapH(org);
+  const po = Math.round(H.po * 1000), pe = Math.round(H.pe * 1000), Th = Math.round(H.T), Mo = Math.round(c.M * 10) / 10, r = (po * Mo) / (pe * 18.0);
+  const me = tire([50, 100, 150, 200]), mo = tire([20, 30, 50, 80]);
+  const g = (v, k = 2) => FM.nbf(v, k);
+  const intro = `On entraîne du ${c.nom} à la vapeur sous la pression atmosphérique : le palier est vers ${Th}${NB}°C. À cette température, P*(${c.nom}) = ${po}${NB}mbar et P*(eau) = ${pe}${NB}mbar. M(${c.nom}) = ${g(Mo, 1)}${NB}g/mol ; M(eau) = 18,0${NB}g/mol.`;
+  const b0 = 'frac(m(org)|m(eau)) = frac(P*(org) × M(org)|P*(eau) × M(eau))', o0 = melange([b0, 'frac(m(org)|m(eau)) = frac(P*(org)|P*(eau))', 'frac(m(org)|m(eau)) = frac(P*(eau) × M(eau)|P*(org) × M(org))', 'frac(m(org)|m(eau)) = frac(P*(org) × M(eau)|P*(eau) × M(org))']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Quelle relation donne le <b>rapport des masses</b> dans le distillat ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Le rapport des quantités de matière est celui des pressions de vapeur ; n = m / M.', expl: <><Frac haut="m(org)" bas="m(eau)" /> = <Frac haut="P*(org) × M(org)" bas="P*(eau) × M(eau)" /> (les pressions et les masses molaires s’expriment dans la même unité en haut et en bas).</> };
+  const q1 = { id: 'p1', type: 'num', q: <>Quelle masse de {c.nom} est entraînée avec <b>{me}{NB}g d’eau</b> ?</>, unite: 'g', vrai: me * r, tolRel: 0.02, csMin: 2,
+    aide: <>m(org) = m(eau) × <Frac haut="P*(org) × M(org)" bas="P*(eau) × M(eau)" />.</>, pieges: [[me * po / pe, 'C’est le rapport des quantités de matière : multipliez aussi par le rapport des masses molaires.'], [me / r, 'Le rapport est inversé.']],
+    expl: <>m = {me} × <Frac haut={`${po} × ${g(Mo, 1)}`} bas={`${pe} × 18,0`} /> = <b>{g(me * r, 0)}{NB}g</b>.</> };
+  const q2 = { id: 'p2', type: 'num', q: <>Quelle masse d’eau faut-il distiller pour entraîner <b>{mo}{NB}g de {c.nom}</b> ?</>, unite: 'g', vrai: mo / r, tolRel: 0.02, csMin: 2,
+    aide: <>m(eau) = m(org) × <Frac haut="P*(eau) × M(eau)" bas="P*(org) × M(org)" />.</>, pieges: [[mo * r, 'Le rapport est inversé : on cherche la masse d’eau.'], [mo * pe / po, 'Pensez aux masses molaires.']],
+    expl: <>m(eau) = {mo} × <Frac haut={`${pe} × 18,0`} bas={`${po} × ${g(Mo, 1)}`} /> = <b>{g(mo / r, 0)}{NB}g</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Deux liquides non miscibles : frac(n(org)|n(eau)) = frac(P*(org)|P*(eau)) dans la vapeur.', 'frac(m(org)|m(eau)) = frac(P*(org) × M(org)|P*(eau) × M(eau)).'] };
+}
 // Sim 444 (BTS) : taux d'évaporation d'un solvant (durées t₉₀), taux de COV en masse et teneur en COV en g/L d'un produit formulé
 function genVcovCalcul() {
   let t90r, t90s, E, mCov, mTot, rho, pct, gl;
@@ -10488,6 +10507,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'vap-calcul', groupe: 'Formules', titre: 'Entraînement à la vapeur : masses d’espèce organique et d’eau dans le distillat (BTS)', gen: genVapCalcul, domaine: 'Entraînement à la vapeur et distillation sous pression réduite' },
   { id: 'vcov-calcul', groupe: 'Formules', titre: 'Solvants : taux d’évaporation, taux de COV et teneur en COV d’un produit formulé (BTS)', gen: genVcovCalcul, domaine: 'Solvants : volatilité, séchage et COV' },
   { id: 'ctl-calcul', groupe: 'Formules', titre: 'Catalyse : nombre de cycles d’un catalyseur et coût du catalyseur par kilogramme de produit (BTS)', gen: genCtlCalcul, domaine: 'Catalyse : homogène, hétérogène, enzymatique' },
   { id: 'ell-calcul', groupe: 'Formules', titre: 'Extraction liquide-liquide : quantité restant dans l’eau, rendement, extractions successives (BTS)', gen: genEllCalcul, domaine: 'Extraction liquide-liquide : partage et bilan de matière' },

@@ -4457,5 +4457,17 @@
  "77:plausible:vcov-val-gl-ok": "VAL1087",
  "77:plausible:vcov-val-plastifiant": "VAL1088",
  "77:plausible:vcov-val-sec": "VAL1089",
- "36:vcov-calcul": "REA450"
+ "36:vcov-calcul": "REA450",
+ "34:vap-sapp-donnees.0": "SAPP1071",
+ "34:vap-sapp-donnees.1": "SAPP1072",
+ "37:prevoir:vap-ana-evaporateur": "ANA1851",
+ "37:prevoir:vap-ana-octane": "ANA1852",
+ "37:prevoir:vap-ana-quantites": "ANA1853",
+ "37:prevoir:vap-ana-glycerol": "ANA1854",
+ "37:prevoir:vap-ana-fin": "ANA1855",
+ "77:plausible:vap-val-moles": "VAL1090",
+ "77:plausible:vap-val-chloro-ok": "VAL1091",
+ "77:plausible:vap-val-vide": "VAL1092",
+ "77:plausible:vap-val-palier": "VAL1093",
+ "36:vap-calcul": "REA451"
 }

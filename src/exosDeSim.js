@@ -307,6 +307,7 @@ export const EXOS_DE_SIM = {
   441: [/(^|\.)eqt-(ana|val|sapp|calcul)(-|\.|$)/],
   443: [/(^|\.)ctl-(ana|val|sapp|calcul)(-|\.|$)/],
   444: [/(^|\.)vcov-(ana|val|sapp|calcul)(-|\.|$)/],
+  445: [/(^|\.)vap-(ana|val|sapp|calcul)(-|\.|$)/],
   437: [/(^|\.)dsc-(ana|val|sapp)(-|\.|$)/],
   438: [/(^|\.)spoly-(ana|val|sapp)(-|\.|$)/],
   439: [/(^|\.)polym-(ana|val|sapp|dp|moy)(-|\.|$)/],
