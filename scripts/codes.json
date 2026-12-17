@@ -4431,5 +4431,18 @@
  "34:spe-sapp-etalonnage": "SAPP1063",
  "34:ksq-sapp-dissolution": "SAPP1064",
  "34:ksq-sapp-precipite": "SAPP1065",
- "34:elec-sapp-cuivrage": "SAPP1066"
+ "34:elec-sapp-cuivrage": "SAPP1066",
+ "34:ctl-sapp-cout.0": "SAPP1067",
+ "34:ctl-sapp-cout.1": "SAPP1068",
+ "37:prevoir:ctl-ana-biphasique": "ANA1841",
+ "37:prevoir:ctl-ana-surface": "ANA1842",
+ "37:prevoir:ctl-ana-poison": "ANA1843",
+ "37:prevoir:ctl-ana-lessive": "ANA1844",
+ "37:prevoir:ctl-ana-syn": "ANA1845",
+ "77:plausible:ctl-val-ton-unites": "VAL1080",
+ "77:plausible:ctl-val-ton-ok": "VAL1081",
+ "77:plausible:ctl-val-equilibre": "VAL1082",
+ "77:plausible:ctl-val-cout": "VAL1083",
+ "77:plausible:ctl-val-enzyme-chaud": "VAL1084",
+ "36:ctl-calcul": "REA449"
 }

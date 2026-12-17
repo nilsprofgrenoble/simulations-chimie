@@ -2,6 +2,7 @@ import { tirageJustesse, nomRisque, tCrit } from './justesseModele.js';
 import { tirageBilan, bilan as bilanRect, reflux as refluxRect } from './rectifModele.js';
 import { une as ellUne, successives as ellSucc } from './ellModele.js';
 import { REACTIONS as EQT_R, ESPECES as EQT_E, deltaH as eqtH, deltaS as eqtS, deltaG as eqtG, Kdeg as eqtK, sci as eqtSci } from './eqtModele.js';
+import { ton as ctlTon, coutParKg as ctlCout } from './ctlModele.js';
 import { tirageDP as tiragePolymDP, du as duPolym, tirageMoyennes as tiragePolymMoy } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
@@ -3370,6 +3371,24 @@ function genEqtCalcul() {
     expl: <>K° = exp(−<Frac haut={FM.nbf(g * 1000, 0)} bas={<>8,314 × {Tk}</>} />) = <b>{eqtSci(K)}</b>.</> };
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['ΔrH° = Σ ν·ΔfH° ; ΔrS° = Σ ν·S° (produits +, réactifs −).', 'ΔrG° = ΔrH° − T·ΔrS° (T en K, ΔrS° en kJ·K⁻¹·mol⁻¹) ; K° = exp(−frac(ΔrG°|R·T)) avec ΔrG° en J/mol.'] };
+}
+// Sim 443 (BTS) : catalyse, nombre de cycles TON (unités à harmoniser) et coût du catalyseur par kilogramme de produit avec réutilisation
+function genCtlCalcul() {
+  let nCat, nP, mCat, prix, mP, lots, t, c;
+  do { nCat = tire([0.10, 0.20, 0.25, 0.40, 0.50]); nP = tire([0.60, 0.80, 1.2, 1.5, 2.0]); mCat = tire([10, 20, 25, 40]); prix = tire([30, 45, 60, 80]); mP = tire([100, 150, 200, 250]); lots = tire([5, 8, 10, 20]); t = ctlTon(nP * 1000, nCat); c = ctlCout({ mCat, prix, mProduit: mP, usages: lots }); }
+  while (c < 0.05 || c > 20);
+  const g = (v, k = 2) => FM.nbf(v, k), sep = v => Math.round(v).toLocaleString('fr-FR').replace(/\u202f|\s/g, NB);
+  const intro = `Une hydrogénation est catalysée par un complexe de palladium : ${g(nCat)}${NB}mmol de catalyseur donnent ${g(nP, nP < 1 ? 2 : 1)}${NB}mol de produit. Dans un autre atelier, on charge ${mCat}${NB}g d’un catalyseur solide vendu ${prix}${NB}€ le gramme ; chaque lot donne ${mP}${NB}kg de produit et la même charge, filtrée, sert pour ${lots} lots.`;
+  const b0 = 'TON = frac(n(produit)|n(catalyseur))', o0 = melange([b0, 'TON = frac(n(catalyseur)|n(produit))', 'TON = n(produit) × n(catalyseur)', 'TON = n(produit) − n(catalyseur)']);
+  const q0 = { id: 'c0', type: 'qcm', q: <>Quelle relation donne le <b>nombre de cycles</b> TON d’un catalyseur ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'C’est le nombre moyen de fois où chaque entité de catalyseur a servi.', expl: <>TON = <Frac haut="n(produit)" bas="n(catalyseur)" />, les deux quantités dans la même unité ; TON est sans unité.</> };
+  const q1 = { id: 'c1', type: 'num', q: <>Que vaut le <b>nombre de cycles</b> TON du complexe de palladium ?</>, unite: '', vrai: t, tolRel: 0.02, csMin: 2,
+    aide: <>Convertissez {g(nP, nP < 1 ? 2 : 1)}{NB}mol en mmol, puis divisez par {g(nCat)}{NB}mmol.</>, pieges: [[nP / nCat, 'Les deux quantités doivent être dans la même unité : 1 mol = 1 000 mmol.'], [nCat / (nP * 1000), 'Le rapport est inversé : produit au numérateur.']],
+    expl: <>TON = <Frac haut={sep(nP * 1000)} bas={g(nCat)} /> = <b>{sep(t)}</b> (sans unité).</> };
+  const q2 = { id: 'c2', type: 'num', q: <>Quel est le <b>coût du catalyseur solide par kilogramme de produit</b>, en €/kg ?</>, unite: '€/kg', vrai: c, tolRel: 0.02, csMin: 2,
+    aide: <>Prix de la charge : {mCat} × {prix} ; masse totale de produit fabriquée avec cette charge : {lots} × {mP}{NB}kg.</>, pieges: [[ctlCout({ mCat, prix, mProduit: mP }), 'C’est le coût sans réutilisation : la charge sert pour plusieurs lots.'], [mCat * prix * lots / mP, 'Il faut diviser par le nombre de lots, pas multiplier.']],
+    expl: <>coût = <Frac haut={`${mCat} × ${prix}`} bas={`${lots} × ${mP}`} /> = <Frac haut={`${sep(mCat * prix)} €`} bas={`${sep(lots * mP)} kg`} /> = <b>{g(c, c < 1 ? 2 : 1)}{NB}€/kg</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['TON = frac(n(produit)|n(catalyseur)), sans unité, quantités dans la même unité.', 'Coût du catalyseur par kg = frac(m(catalyseur) × prix|nombre de lots × m(produit)) : réutiliser le catalyseur divise son coût.'] };
 }
 // Sim 440 (BTS) : extraction liquide-liquide : relation de la quantité restant dans l'eau, une extraction, rendement, deux extractions successives
 function genEllCalcul() {
@@ -10443,6 +10462,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'ctl-calcul', groupe: 'Formules', titre: 'Catalyse : nombre de cycles d’un catalyseur et coût du catalyseur par kilogramme de produit (BTS)', gen: genCtlCalcul, domaine: 'Catalyse : homogène, hétérogène, enzymatique' },
   { id: 'ell-calcul', groupe: 'Formules', titre: 'Extraction liquide-liquide : quantité restant dans l’eau, rendement, extractions successives (BTS)', gen: genEllCalcul, domaine: 'Extraction liquide-liquide : partage et bilan de matière' },
   { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
   { id: 'lin-calcul', groupe: 'Formules', titre: 'Test de linéarité : relation de F_exp, degrés de liberté, calcul en une fois et décision (BTS)', gen: genLinCalcul, domaine: 'Linéarité d’une méthode' },

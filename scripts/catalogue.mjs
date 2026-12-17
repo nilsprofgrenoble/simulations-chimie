@@ -112,6 +112,7 @@ const TACHES_FAMILLE = {
   '36:bie-calcul': () => ['incertitude relative composée', 'incertitude-type u(m)', 'incertitude élargie U', 'part de la plus grosse source'],
   '36:polym-dp': () => ['masse molaire du motif', 'degré de polymérisation', 'masse molaire moyenne d’un polymère'],
   '36:polym-moy': () => ['masse molaire moyenne en nombre', 'masse molaire moyenne en masse', 'indice de polymolécularité'],
+  '36:ctl-calcul': () => ['relation du nombre de cycles d’un catalyseur', 'nombre de cycles TON', 'coût du catalyseur par kilogramme de produit'],
   '36:eqt-calcul': () => ['relation de l’enthalpie libre de réaction', 'enthalpie standard de réaction avec les tables', 'entropie standard de réaction avec les tables', 'enthalpie libre standard à une température', 'constante d’équilibre K° à une température'],
   '36:ell-calcul': () => ['relation de la quantité restant dans l’eau', 'quantité restant après une extraction', 'rendement d’extraction', 'deux extractions successives'],
   '36:rect-calcul': () => ['bilan sur le constituant volatil', 'débit de distillat', 'débit de résidu', 'débit de liquide renvoyé', 'débit de vapeur en tête'],

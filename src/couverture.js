@@ -227,7 +227,7 @@ export const COUVERTURE = [
     { th: 'Réactivité', t: 'Sélectivités et schéma de synthèse multi-étapes', e: 'partiel', chap: 'bts-selectivites', reste: 'schéma multi-étapes, groupes protecteurs, stratégie stéréosélective' },
     { th: 'Optimiser', t: 'Aspects thermodynamiques : enthalpie, entropie, enthalpie libre, constante d’équilibre', e: 'ok', chap: 'bts-cinetique' },
     { th: 'Optimiser', t: 'Aspects cinétiques : suivi cinétique, facteurs cinétiques', e: 'partiel', chap: 'bts-cinetique', reste: 'suivi cinétique et facteurs cinétiques (seul le contrôle cinétique ou thermodynamique est traité)' },
-    { th: 'Optimiser', t: 'Catalyse homogène, hétérogène, enzymatique', e: 'avenir' },
+    { th: 'Optimiser', t: 'Catalyse homogène, hétérogène, enzymatique', e: 'ok', chap: 'bts-cinetique' },
     { th: 'Polymères', t: 'Polymères : polymérisation, structure, propriétés, thermogramme', e: 'ok', chap: 'bts-polymeres' },
   ] },
   { id: 'BTS-S7', niveau: 'BTS', label: 'Formulation', parties: [
