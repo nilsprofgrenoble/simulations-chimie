@@ -957,6 +957,18 @@ async function envoyer(code, nom) {
     w.releaseLock();
     journal('→ commande envoyée : ' + code, 'envoi');
     if (!ouvre) toast('Envoyé : ' + (nom || code));
+    // Aucune réponse de la carte : son programme ne connaît sans doute pas cette commande (ancienne version téléversée)
+    if (!port.demo) {
+      const avant = lignesRecues, p = port;
+      clearTimeout(envoyer.h);
+      envoyer.h = setTimeout(() => {
+        if (port !== p || !actif || enPause || lignesRecues !== avant) return;
+        const libelle = nom ? '« ' + nom + ' »' : 'la commande ' + code;
+        alerteSilence = true;   // la prochaine ligne reçue remet l'état à « Carte prête »
+        etat('La carte n’a rien répondu à ' + libelle + '. Son programme ne connaît sans doute pas cette commande : téléversez le programme de cette page (partie 1), en y reportant vos valeurs, puis réessayez.', 'attente');
+        journal('Pas de réponse de la carte à la commande ' + code + ' : programme téléversé trop ancien ?', 'texte');
+      }, 4000);
+    }
   } catch (e) { etat('La commande n’est pas partie. Débranchez puis rebranchez la carte.', 'erreur'); }
 }
 // Fin de ligne : fiche (fin: 'aucune' | 'nl' | 'crnl') ou adresse (&fin=aucune), puis choix mémorisé sur l'ordinateur.
@@ -1098,11 +1110,12 @@ function creerPortDemo(type) {
       if (c === '5') { ligne('Test de l’électrode : E = ' + E(0).toFixed(3) + ' V'); return; }
       if (c === '1') { ligne('Étalonnage de la pompe : 1,00 mL versé en 12,4 s.'); return; }
       if (c === '4') { ligne('Rinçage du tuyau…'); setTimeout(() => ligne('Rinçage terminé.'), 1500); return; }
-      if (c === '2' || c === '3' || c === '6') { V = 0; auto = c !== '2'; enCours = true; ligne(c === '6' ? 'Titrage automatique (dérivée)' : auto ? 'Titrage automatique' : 'Titrage classique'); }
+      if (c === '2' || c === '3' || c === '6') { V = 0; auto = c === '2' ? false : c; enCours = true; ligne(c === '6' ? 'Titrage automatique (dérivée)' : auto ? 'Titrage automatique' : 'Titrage classique'); }
     };
     minuteur = setInterval(() => {
       if (!enCours) return;
       ligne(`${V.toFixed(2)};${E(V).toFixed(3)}`);
+      if (auto === '6' && V > 11.51) { enCours = false; ligne('Titrage terminé (saut de tension passé).'); return; }
       V += auto && Math.abs(V - 10) < 1.5 ? 0.1 : 0.5;
       if (V > 16.01) { enCours = false; ligne('Titrage terminé.'); }
     }, 220);

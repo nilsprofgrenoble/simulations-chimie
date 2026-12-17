@@ -350,7 +350,7 @@ void loop() {
       float derivee_max = 0;
       int sous_seuil = 0;                       // mesures de suite où |dpH/dV| est retombée
       bool fini = false;
-      float V_debut_recherche = Veq_attendu - 2;
+      float V_debut_recherche = Veq_attendu / 2;   // on ignore le début de la courbe (montée rapide aux premières gouttes)
       Serial.println(F("Titrage automatique (derivee)"));
       while (!fini && volume_verse <= volume_max && !interrompu) {
         mesurer_et_afficher();

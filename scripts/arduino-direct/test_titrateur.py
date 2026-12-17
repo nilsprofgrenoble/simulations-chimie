@@ -25,6 +25,11 @@ s = lancer('6@0', '800'); verif(abs(veq(s) - 14.6) < 0.06, 'dérivée, sans arte
 for k in ('50', '270', '288'):
     s = lancer('6@0', '800', k, '0.6'); verif(abs(veq(s) - 14.6) < 0.06, 'dérivée, artefact sur la mesure %s : Veq = %s mL' % (k, veq(s)))
 s6 = lancer('6@0', '800', '50', '0.6')
+for va in ('20', '8'):   # Veq_attendu mal renseigné : la dérivée doit quand même trouver le saut (recherche dès Veq_attendu / 2)
+    open(TMP + '/Tva.ino', 'w').write(rempli.replace('float Veq_attendu = 15;', 'float Veq_attendu = %s;' % va))
+    subprocess.run(['g++', '-O1', f'-DSKETCH="{TMP}/Tva.ino"', '-I' + ICI + '/stub_titrateur', ICI + '/stub_titrateur/run.cpp', '-o', TMP + '/titva'], check=True)
+    s = subprocess.run([TMP + '/titva', '6@0', '800'], capture_output=True, text=True, timeout=60).stdout
+    verif(veq(s) is not None and abs(veq(s) - 14.6) < 0.06, 'dérivée, Veq_attendu = %s mL au lieu de 14,6 : Veq = %s mL' % (va, veq(s)))
 s = lancer('1@0 0@25', '300'); verif('Etalonnage interrompu' in s and s.count('Impulsion') == 3, 'étalonnage interrompu par 0')
 s = lancer('6@0 0@20', '300'); verif('interrompu (commande 0) : pas de resultat' in s and 'Veq' not in s, 'titrage interrompu par 0 : pas de résultat')
 s = lancer('2@0', '1200'); verif('Fin du titrage classique' in s and s.count('\t') > 300, 'titrage classique : %d mesures' % s.count('\t'))
@@ -50,6 +55,17 @@ try:
         verif('V (mL)' in pg.inner_text('#tab thead'), 'colonnes « V (mL) » et « E (V) »')
         pg.screenshot(path=TMP + '/titrateur_derivee.png', full_page=True)
         verif(not err, 'aucune erreur JavaScript : ' + str(err[:3]))
+        # carte avec un ANCIEN programme : elle ne répond pas à la commande 6 → message clair (17 déc.)
+        for prog, attendu, quoi in ((None, True, 'ancien programme muet sur 6 : message « n’a rien répondu »'), ('titrateur', False, 'carte qui répond : pas de message')):
+            pg = nav.new_page(viewport={'width': 1366, 'height': 768})
+            pg.goto('http://localhost:8767/titrateur.html'); pg.wait_for_selector('#code .l', timeout=8000)
+            opt = {'programme': prog, 'pasMs': 100} if prog else {'lignes': ['V (mL);E (V)', 'Titrateur pret : choisir une commande'], 'pasMs': 50}
+            pg.evaluate(MOCK + '; window.__installerCarte(' + json.dumps(opt) + ')')
+            pg.click('#connecter'); pg.wait_for_timeout(1500)
+            pg.click('#boutonsCommande button[data-code="6"]'); pg.wait_for_timeout(5000)
+            etat = pg.inner_text('#etat'); verif(('rien répondu' in etat) == attendu, quoi + ' (« %s »)' % etat[:90])
+            if attendu: pg.screenshot(path=TMP + '/titrateur_sans_reponse.png')
+            pg.close()
         nav.close()
 finally:
     serveur.kill()
