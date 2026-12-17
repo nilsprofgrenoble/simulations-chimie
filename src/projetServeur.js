@@ -43,7 +43,8 @@ export const PROJET = {
     p_groupe: groupe, p_id: d.id || null, p_seance: d.seance || null, p_titre: d.titre, p_objectifs: d.objectifs, p_date: d.dateManip || null,
     p_heure: d.heure, p_matiere: d.matiere, p_verrerie: d.verrerie, p_solutions: d.solutions, p_dessin: d.dessin || null, p_envoyer: !!envoyer }),
   images: (groupe, n = null) => rpc('projet_images', { p_groupe: groupe, p_n: n }),
-  imageAjouter: (groupe, n, image, legende = '') => rpc('projet_image_ajouter', { p_groupe: groupe, p_n: n, p_image: image, p_legende: legende }),
+  imageAjouter: (groupe, n, image, legende = '', dessin = null) => rpc('projet_image_ajouter', { p_groupe: groupe, p_n: n, p_image: image, p_legende: legende, p_dessin: dessin }),
+  schemaModifier: (id, image, dessin) => rpc('projet_schema_modifier', { p_id: id, p_image: image, p_dessin: dessin }),
   imageLegende: (id, legende) => rpc('projet_image_legende', { p_id: id, p_legende: legende }),
   imageSupprimer: id => rpc('projet_image_supprimer', { p_id: id }),
   // documents du projet (supabase/76) : des documents ordinaires de « Mes documents », partagés avec tout le groupe
