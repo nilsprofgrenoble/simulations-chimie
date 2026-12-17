@@ -17,7 +17,7 @@
 //  S7 Formulation) ; une partie = une question du référentiel (« Comment… ? »), regroupée quand deux questions vont ensemble.
 //  QHSSE (S4) n'est pas compté : il est transversal et traité dans les autres simulations.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '17 décembre 2026';
+export const DATE_COUVERTURE = '18 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -234,7 +234,7 @@ export const COUVERTURE = [
     { th: 'Fabriquer', t: 'Techniques de fabrication : matières premières, composition, appareils', e: 'avenir' },
     { th: 'Milieux dispersés', t: 'Milieux dispersés et leur stabilité', e: 'ok', chap: 'bts-milieux-disperses' },
     { th: 'Milieux dispersés', t: 'Tensioactifs : CMC, HLB, microémulsions, mousses', e: 'ok', chap: 'bts-tensioactifs' },
-    { th: 'Propriétés', t: 'Solubiliser des matières premières : solvants, paramètres de solubilité, volatilité', e: 'partiel', chap: 'bts-solubilite', reste: 'volatilité des solvants et séchage' },
+    { th: 'Propriétés', t: 'Solubiliser des matières premières : solvants, paramètres de solubilité, volatilité', e: 'ok', chap: 'bts-solubilite' },
     { th: 'Propriétés', t: 'Mouillage', e: 'ok', chap: 'bts-mouillage' },
     { th: 'Propriétés', t: 'Rhéologie', e: 'ok', chap: 'bts-rheologie' },
     { th: 'Propriétés', t: 'Formation des films', e: 'ok', chap: 'bts-films' },
