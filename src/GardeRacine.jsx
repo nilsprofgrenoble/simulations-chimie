@@ -2,6 +2,7 @@
 // Message simple + « Revenir à l'accueil » / « Recharger ». L'erreur est gardée (détail repliable) pour retrouver la cause.
 // Cas particulier : un fichier du site introuvable parce qu'une nouvelle version vient d'être publiée → on recharge tout seul, une fois.
 import { Component } from "react";
+import { signalerPlantage } from "./signalerPlantage";
 
 const CLE_RECHARGE = "garde-racine-rechargement";
 const CLE_ERREUR = "derniere-erreur-site";
@@ -13,6 +14,7 @@ export class GardeRacine extends Component {
   componentDidCatch(erreur, info) {
     const texte = `${new Date().toISOString()} · ${window.location.href}\n${erreur?.stack || erreur}\n${info?.componentStack || ''}`.slice(0, 3000);
     try { window.localStorage.setItem(CLE_ERREUR, texte); } catch { /* sans mémorisation */ }
+    signalerPlantage(erreur, info, "site");   // l'administrateur est prévenu (sauf nouvelle version publiée)
     try {
       if (ERREUR_DE_VERSION.test(String(erreur?.message || erreur)) && !window.sessionStorage.getItem(CLE_RECHARGE)) {
         window.sessionStorage.setItem(CLE_RECHARGE, "1");

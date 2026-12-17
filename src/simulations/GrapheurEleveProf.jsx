@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { API, NOM_OUTIL } from "../grapheurClasse";
+import { API, NOM_OUTIL, relire, formeEtat, NOM_CONTENU } from "../grapheurClasse";
 import { useIconeOnglet, typeDocument } from "../iconeOnglet";
 import { TableurCorps } from "./Tableur";
 import { TexteCorps } from "./Texte";
@@ -25,11 +25,16 @@ export function Visionneuse({ id, identifiant, outil, surRetour }) {
   const Corps = outil === 'texte' ? TexteCorps : TableurCorps, nom = NOM_OUTIL[outil] || outil;
   const [etat, setEtat] = useState(null), [meta, setMeta] = useState(null), [suivre, setSuivre] = useState(true), [erreur, setErreur] = useState(false), [, forcer] = useState(0);
   const suivreRef = useRef(true), versionRef = useRef(-1);
+  const cleMeta = useRef('');
   const lire = useCallback(async (force = false) => {
     try {
-      const rep = await API.lire(id);
+      // relecture légère : le contenu n'est retéléchargé que si l'élève l'a modifié (supabase/78)
+      const rep = await (force || versionRef.current < 0 ? API.lire(id) : relire(id, versionRef.current));
       if (!rep) { setErreur(true); return; }
-      setErreur(false); setMeta(rep);
+      const { etat: _e, inchange: _i, ...m } = rep; void _e; void _i;
+      const cle = JSON.stringify(m);
+      setErreur(false); if (cle !== cleMeta.current) { cleMeta.current = cle; setMeta(m); }   // nouvel affichage seulement si quelque chose a changé
+      if (rep.inchange) return;
       if ((suivreRef.current || force || versionRef.current < 0) && rep.version !== versionRef.current) { versionRef.current = rep.version; setEtat(rep.etat); }
     } catch { setErreur(true); }
   }, [id]);
@@ -40,6 +45,8 @@ export function Visionneuse({ id, identifiant, outil, surRetour }) {
   const manipuler = f => { suivreRef.current = false; setSuivre(false); setEtat(f); };
   const reprendre = () => { suivreRef.current = true; setSuivre(true); versionRef.current = -1; lire(true); };
   if (!etat) return <div className="gr-vide">{erreur ? 'Fenêtre indisponible.' : 'Chargement de la fenêtre de l’élève…'}</div>;
+  const forme = formeEtat(etat);   // contenu d'un autre outil (document écrasé par erreur) : message au lieu d'une page vide ou d'un plantage
+  if (forme && forme !== outil) return <div className="gr-avert" role="alert" data-doc-etranger>Ce document contient {NOM_CONTENU[forme] || 'le contenu d’un autre outil'} au lieu de son contenu habituel : il a sans doute été écrasé par erreur. L’élève peut le restaurer avec « Versions précédentes » (chronomètre, en haut de son document).</div>;
   return (
     <Corps etat={etat} setEtat={manipuler} vueProf infoImpression={outil === 'texte' ? { titre: meta?.titre, devoir: meta?.devoir_titre || meta?.cours?.titre, eleve: meta?.proprietaire } : undefined} entete={<>
       {meta?.devoir && <RetourProf key={id} copie={id} devoir={meta.devoir} surChangement={() => { lire(); surRetour && surRetour(); }}/>}
