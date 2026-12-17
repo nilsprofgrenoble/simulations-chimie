@@ -5,6 +5,8 @@ import { API, COURS, useEspacePartage, TAILLE_MAX } from "../grapheurClasse";
 import { estEleve, useSession } from "../serveur";
 import { aller, ouvrirOnglet } from "../ouvertureFenetre";
 import { figSure, urlSvg } from "./texteDoc";
+import { srcAffichable, estImageDoc } from "./texteImagesDoc";
+import { remplirImages } from "./texteImagesReseau";
 import { dessinVersSvg } from "./texteDessin";
 import * as CR from "../compteRendu";
 import { Pic } from "../Pictos";
@@ -209,7 +211,7 @@ function ChoixDocument({ choisir, actuel }) {
 
 function Miniature({ f }) {
   if (f.k === 'img') return <img className="cr-mini" src={urlSvg(f.svg)} alt={f.leg || 'Graphique'}/>;
-  if (f.k === 'photo') return <img className="cr-mini" src={f.src} alt={f.leg || 'Image'}/>;
+  if (f.k === 'photo') return <img className="cr-mini" src={srcAffichable(f.src)} {...(estImageDoc(f.src) ? { 'data-img-doc': f.src } : {})} ref={el => { if (el && el.parentNode) remplirImages(el.parentNode); }} alt={f.leg || 'Image'}/>;
   if (f.k === 'dessin') return <img className="cr-mini" src={urlSvg(dessinVersSvg(f))} alt={f.leg || 'Dessin'}/>;
   if (f.k !== 'tab') return null;
   const rows = f.rows.slice(0, 5);

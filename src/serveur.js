@@ -195,6 +195,28 @@ export async function lireCapture(chemin) {
   return r.blob();
 }
 export const supprimerCapture = chemin => appeler(`${URL_SB}/storage/v1/object/signalements/${chemin}`, { method: 'DELETE' });
+
+// Images des documents (supabase/80-images-documents.sql) : dossier privé ; dépôt par l'utilisateur connecté dans son propre dossier,
+// affichage par des liens signés valables un jour (lecture réservée aux utilisateurs connectés).
+export async function envoyerImageDocument(blob) {
+  const uid = session?.user?.id;
+  if (!uid) return null;   // pas de compte : l'image reste dans le document (comme avant)
+  const nom = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+  const chemin = `${uid}/${nom}.jpg`;
+  const faire = async () => fetch(`${URL_SB}/storage/v1/object/images-documents/${chemin}`, {
+    method: 'POST', headers: { apikey: CLE_PUBLIQUE, Authorization: `Bearer ${await jeton()}`, 'Content-Type': 'image/jpeg', 'Cache-Control': 'max-age=31536000, immutable' }, body: blob });
+  let r;
+  try { r = await faire(); if (r.status === 401) { await renouveler(true); r = await faire(); } }
+  catch { throw new ErreurServeur('Serveur injoignable : vérifiez votre connexion internet.', 0); }
+  if (!r.ok) throw new ErreurServeur(await messageDe(r), r.status);
+  return chemin;
+}
+export const DUREE_LIEN_IMAGE = 86400;   // s
+export async function signerImagesDocuments(chemins) {
+  if (!session || !chemins.length) return [];
+  const rep = await appeler(`${URL_SB}/storage/v1/object/sign/images-documents`, { method: 'POST', corps: { expiresIn: DUREE_LIEN_IMAGE, paths: chemins } });
+  return (rep || []).filter(x => x && x.signedURL && !x.error).map(x => ({ chemin: x.path, url: `${URL_SB}/storage/v1${x.signedURL.startsWith('/') ? '' : '/'}${x.signedURL}` }));
+}
 // Fonctions ouvertes à tous, même sans compte (questions en direct avec un code, supabase/51) : seule la clé publique est envoyée.
 export async function rpcPublic(nom, corps) {
   let r;

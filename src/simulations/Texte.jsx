@@ -9,7 +9,8 @@ import { useEspacePartage, useSauvegardePrincipal, useDocumentCourant, TAILLE_MA
 import { chiffresSignificatifs, rectSel, casesDuRect, fusionsTouchees, fusionner, separer, inserer as insererTab, supprimer as supprimerTab } from "./texteTableau";
 import { figDeTableau, celluleCouvrante, offsetDans, placerDans, texteCase } from "./texteTableauPage";
 import { lireDom, rendreDans, domConforme, assainirDoc, garderImposes, ajouterZonesLibres, lireSelection, poserSelection, videDoc, depuisBlocs, estVide, compter, texteBrut, versHtml, nouvelId, urlSvg, TAILLES_TEXTE, TAILLES_TABLEAU, LARGEUR_COL_MIN, LARGEUR_IMAGE_MIN, figSure, enTexteBrut } from "./texteDoc";
-import { reduireImage } from "./texteImage";
+import { preparerImage, resoudreImagesHtml, rangerImageAPart } from "./texteImagesReseau";   // images rangées à part (utilisateur connecté) ; branche aussi l'affichage de leurs liens
+import { srcAffichable, estImageDoc } from "./texteImagesDoc";
 import { remplirEquations } from "./texteDoc";
 import { decoderEq, encoderEq, eqVersTexte, eqVersHtml, depuisLineaire, CSS_EQ } from "./texteEquation";
 import { PanneauEquation } from "./TexteEquationPanneau";
@@ -362,7 +363,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     if (txt) { document.execCommand('insertText', false, txt); pousser(); return; }
     if (image) {   // capture d'écran ou image copiée : elle est réduite puis insérée après le paragraphe du curseur
       const cible = curseurCible();
-      reduireImage(image).then(src => { if (poserFigure({ k: 'photo', src }, cible, null)) setOk('Image collée. Tirez son coin (en bas à droite) pour l’agrandir ou la réduire.'); })
+      setOk('Image en cours d’ajout…');
+      preparerImage(image).then(src => { if (poserFigure({ k: 'photo', src }, cible, null)) setOk('Image collée. Tirez son coin (en bas à droite) pour l’agrandir ou la réduire.'); })
         .catch(e => setMsg(e.message || 'Image impossible à coller.'));
       return;
     }
@@ -715,7 +717,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
     const fichier = ev.target.files && ev.target.files[0]; ev.target.value = '';
     if (!fichier) return;
     const cible = curseurCible();
-    try { const src = await reduireImage(fichier); setMsg(''); setOutilIns({ type: 'photo', cible, src, leg: '' }); }
+    try { setMsg('Préparation de l’image…'); const src = await preparerImage(fichier); setMsg(''); setOutilIns({ type: 'photo', cible, src, leg: '' }); }
     catch (e) { setMsg(e.message || 'Image impossible à importer.'); }
   };
   const validerImage = () => { if (poserFigure({ k: 'photo', src: outilIns.src, leg: outilIns.leg.trim() }, outilIns.cible, null)) setOutilIns(null); };
@@ -944,7 +946,7 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           <MenuDocContenu/>
           <Item ic="🖨" t="Imprimer / PDF" onClick={imprimer}/>
           {!lecture && <Item ic="🎨" t="Mise en page (logo, en-tête, numéros de page)…" onClick={() => setPanneauMep(true)}/>}
-          <Item ic="⬇" t="Télécharger en Word (.doc)" onClick={() => telecharger('document.doc', versHtml(assainirDoc(doc), 'Document', { word: true }), 'application/msword')}/>
+          <Item ic="⬇" t="Télécharger en Word (.doc)" onClick={async () => telecharger('document.doc', await resoudreImagesHtml(versHtml(assainirDoc(doc), 'Document', { word: true }), { incorporer: true }), 'application/msword')}/>
           <Item ic="⬇" t="Télécharger en texte (.txt)" onClick={() => telecharger('document.txt', texteBrut(doc), 'text/plain')}/>
           <Titre t="Insérer un modèle de document"/>
           {Object.entries(MODELES).map(([k, m]) => <Item key={k} ic="▤" t={m.nom} onClick={() => inserer(k)}/>)}
@@ -1045,8 +1047,8 @@ export function TexteCorps({ etat, setEtat: setEtatExt, entete = null, statutSau
           {liste.map(t => <button key={t} onClick={() => insererSymbole(t)} style={btn(false, '#475569')} aria-label={`Insérer ${t}`}>{t}</button>)}</div>)}
       </div>}
       {outilIns && outilIns.type === 'photo' && <div className="tx-inserer" data-image-editeur="1" role="region" aria-label="Insérer une image">
-        <div className="tx-inserer-ligne"><img src={outilIns.src} alt="Aperçu de l’image à insérer" style={{ maxHeight: 140, maxWidth: 260 }}/>
-          <span className="gr-note">Image réduite : {Math.round(outilIns.src.length / 1024)} Ko.</span>
+        <div className="tx-inserer-ligne"><img src={srcAffichable(outilIns.src)} alt="Aperçu de l’image à insérer" style={{ maxHeight: 140, maxWidth: 260 }}/>
+          <span className="gr-note">{estImageDoc(outilIns.src) ? 'Image enregistrée dans votre compte.' : `Image réduite : ${Math.round(outilIns.src.length / 1024)} Ko.`}</span>
           <input className="gr-in" aria-label="Légende de l’image (facultatif)" placeholder="Légende (facultatif)" maxLength={120} value={outilIns.leg} onChange={ev => setOutilIns(o => ({ ...o, leg: ev.target.value }))} style={{ minWidth: 200 }}/>
           <button onClick={validerImage} style={btn(true, '#7c3aed')}>Insérer ici</button>
           <button onClick={() => setOutilIns(null)} style={btn(false, '#475569')}>Annuler</button></div>
@@ -1150,10 +1152,34 @@ function TexteLocal({ eleve, onOuvrir }) {
 // Le nom automatique (« Élève ») n'est donné que pour le document de quelqu'un d'autre (copie d'élève vue par le professeur) ou pour un devoir ;
 // un document personnel n'affiche pas le nom de son auteur par défaut (il se règle dans Mise en page).
 const infoPourImpression = meta => meta ? { titre: meta.titre, devoir: meta.cours && meta.cours.titre, eleve: !meta.moi_proprio || meta.cours ? meta.proprietaire : '' } : null;
+// Anciennes images gardées DANS le document (data:…) : rangées à part une par une à l'ouverture (élève ou professeur qui peut modifier
+// le document), puis remplacées par leur adresse. Le document s'allège d'autant ; ses versions précédentes gardent les anciennes images.
+// Chaque image n'est tentée qu'une fois par visite (hors ligne, plafond atteint : elle reste simplement dans le document).
+function useRangementImages(etat, setEtat, actif) {
+  const etatRef = useRef(etat), tentees = useRef(new Set()), enCours = useRef(false);
+  useEffect(() => { etatRef.current = etat; });
+  useEffect(() => {
+    if (!actif || !etat || !Array.isArray(etat.ordre) || !etat.b || enCours.current) return;
+    const anciennes = [...new Set(etat.ordre.map(i => etat.b[i]).filter(x => x && x.t === 'fig' && x.f && x.f.k === 'photo' && typeof x.f.src === 'string' && x.f.src.startsWith('data:image/')).map(x => x.f.src))]
+      .filter(src => !tentees.current.has(src));
+    if (!anciennes.length) return;
+    enCours.current = true;
+    (async () => {
+      const rempl = new Map();
+      for (const src of anciennes) { tentees.current.add(src); const n = await rangerImageAPart(src); if (n) rempl.set(src, n); }
+      const cur = etatRef.current;
+      if (!rempl.size || !cur || !cur.b) return;
+      const b = { ...cur.b }; let change = false;
+      cur.ordre.forEach(i => { const x = b[i]; if (x && x.t === 'fig' && x.f && rempl.has(x.f.src)) { b[i] = { ...x, f: { ...x.f, src: rempl.get(x.f.src) } }; change = true; } });
+      if (change) setEtat({ ...cur, b });
+    })().finally(() => { enCours.current = false; });
+  }, [etat, setEtat, actif]);
+}
 function TextePartage({ id, onOuvrir }) {
   const { etat, setEtat, meta, statut, etranger } = useEspacePartage(id, 'texte');
   useIconeOnglet(typeDocument('texte', meta));   // texte d'un devoir complété par les élèves : icône « compte rendu »
   useEffect(() => { if (statut === 'inaccessible') onOuvrir(null); }, [statut, onOuvrir]);   // document supprimé ou accès retiré : on rouvre le dernier document disponible
+  useRangementImages(etat, setEtat, statut === 'ok' && !etranger && !(meta && meta.lecture_seule));
   const barre = <><BarreEspaces etatCourant={etat} etatVide={videDoc()} courant={id} meta={meta} statut={statut} onOuvrir={onOuvrir} outil="texte"/></>;
   if (etranger) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-avert" role="alert" data-doc-etranger><Pic n="warn"/> Ce document contient {NOM_CONTENU[etranger] || 'le contenu d’un autre outil'} au lieu du texte : il a sans doute été écrasé par erreur. Pour retrouver le texte, cliquez sur <b>Versions précédentes</b> (chronomètre, en haut) et restaurez la dernière version d’avant. Rien n’est enregistré ici en attendant.</div></div>;
   if (!etat) return <div className="gr-racine" style={{ ...cardStyle, textAlign: 'left' }}>{barre}<div className="gr-vide">{statut === 'chargement' ? 'Ouverture du document…' : 'Ce document n’est pas disponible.'}</div></div>;
