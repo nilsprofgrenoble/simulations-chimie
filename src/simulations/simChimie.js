@@ -17,12 +17,13 @@ export const SOURCES_CHIMIE = {
   E: 'D. Harvey, Analytical Chemistry 2.1, annexe 16.13 (potentiels standard : Bard, Parsons et Jordan, 1985)',
   KS: 'Martell et Smith, Critical Stability Constants, vol. 4, d’après D. Harvey, annexe 16.10',
   B: 'Martell et Smith, Critical Stability Constants, d’après D. Harvey, annexe 16.12',
-  REF: 'D. Harvey, Analytical Chemistry 2.1, chapitre 11 (électrodes de référence)',
+  REF: 'D. Harvey, Analytical Chemistry 2.1, chapitre 11 (ECS, Ag/AgCl) ; tables usuelles des électrodes de référence (sulfate mercureux)',
 };
 export const REFERENCES = [
   { id: 'esh', nom: 'électrode standard à hydrogène (ESH)', E: 0 },
   { id: 'ecs', nom: 'électrode au calomel saturée (ECS)', E: 0.2444 },
   { id: 'agcl', nom: 'électrode Ag/AgCl (KCl saturé)', E: 0.197 },
+  { id: 'mss', nom: 'électrode au sulfate mercureux (K₂SO₄ saturé)', E: 0.64, note: 'Valeur usuelle des tables d’électrodes de référence ; +0,68 V si l’électrode est remplie d’acide sulfurique 0,5 mol/L : vérifier la notice de l’électrode.' },
 ];
 
 // ── composants ──

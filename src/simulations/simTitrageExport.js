@@ -27,7 +27,7 @@ export const titreSigma = corrige => (corrige ? 'σ corrigée de la dilution sim
 export const sigmaAffichee = (p, q, corrige) => (q.sigma == null ? null : corrige ? q.sigma * (p.V0 + (p.Veau || 0) + q.V) / (p.V0 + (p.Veau || 0)) : q.sigma);
 export const reference = id => REFERENCES.find(r => r.id === id) || REFERENCES[0];
 export const potentiel = (q, electrode, ref) => { const E = electrode === 'ag' ? q.Eag : q.Ept; return E == null ? null : E - reference(ref).E; };
-export const sigleRef = ref => ({ esh: 'ESH', ecs: 'ECS', agcl: 'Ag/AgCl' })[ref] || 'ESH';
+export const sigleRef = ref => ({ esh: 'ESH', ecs: 'ECS', agcl: 'Ag/AgCl', mss: 'ESM' })[ref] || 'ESH';   // ESM : électrode au sulfate mercureux
 export const titreE = (electrode, ref) => `E simulé, électrode ${electrode === 'ag' ? 'd’argent' : 'de platine'} / ${sigleRef(ref)} (V)`;
 export const nomPX = c => `p${(COMPOSANTS.get(c)?.f || c).replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, '')}`;
 
