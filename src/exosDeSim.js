@@ -304,6 +304,7 @@ export const EXOS_DE_SIM = {
   434: [/(^|\.)rect-(ana|val|sapp|calcul)(-|\.|$)/],
   437: [/(^|\.)dsc-(ana|val|sapp)(-|\.|$)/],
   438: [/(^|\.)spoly-(ana|val|sapp)(-|\.|$)/],
+  439: [/(^|\.)polym-(ana|val|sapp|dp)(-|\.|$)/],
   435: [/(^|\.)chl-(ana|val|sapp|calcul)(-|\.|$)/],   // Le château d’eau du labo : modèle et mesure (TSTL)   // Rectification et bilan de matière (BTS)   // Tolérance, capabilité et décision de conformité (BTS)
   308: [/uvs-ana-ir-ester$/, /uvs-ana-oxydation$/, /plausible\.uvs-val-ir$/],
   307: [/uvs-ana-energie$/, /uvs-ana-lambdamax$/, /plausible\.uvs-val-energie$/, /plausible\.uvs-val-etalonnage$/, /(^|\.)uvs-sapp-/],

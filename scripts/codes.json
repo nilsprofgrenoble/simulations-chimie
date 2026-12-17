@@ -4365,5 +4365,13 @@
  "37:prevoir:spoly-ana-hydrogene": "ANA1820",
  "77:plausible:spoly-val-refondre": "VAL1059",
  "77:plausible:spoly-val-gonflement": "VAL1060",
- "77:plausible:spoly-val-joint": "VAL1061"
+ "77:plausible:spoly-val-joint": "VAL1061",
+ "34:polym-sapp-choix": "SAPP1044",
+ "37:prevoir:polym-ana-voie": "ANA1821",
+ "37:prevoir:polym-ana-triol": "ANA1822",
+ "37:prevoir:polym-ana-deroulement": "ANA1823",
+ "77:plausible:polym-val-dp": "VAL1062",
+ "77:plausible:polym-val-eau": "VAL1063",
+ "77:plausible:polym-val-pet-ok": "VAL1064",
+ "36:polym-dp": "REA444"
 }
