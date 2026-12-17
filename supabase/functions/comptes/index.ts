@@ -132,6 +132,9 @@ Deno.serve(async (req) => {
     if (errEx) throw new Error(errEx.message);
     if ((existants ?? []).length + nombre > MAX_PAR_CLASSE) throw new Error(`Une classe ne peut pas dépasser ${MAX_PAR_CLASSE} comptes.`);
     let n = Math.max(0, ...(existants ?? []).map((e) => Number(e.identifiant.split('-').pop()) || 0));
+    // Aussi après les numéros pris par des comptes arrivés d'une autre classe (anciens identifiants encore valables compris)
+    const { data: dernier } = await admin.rpc('dernier_numero', { p_prefixe: classe.prefixe });
+    n = Math.max(n, Number(dernier) || 0);
     const comptes: { identifiant: string; mot_de_passe?: string; erreur?: string }[] = [];
     for (let i = 0; i < nombre; i++) {
       n += 1;
