@@ -361,7 +361,7 @@ export function SimulateurTitrage() {
               <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} indic={grandeur === 'pH' ? E.indic : ''} formes={formes} etroit={etroit}
                 serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''}/>
               {lecture && <div data-lecture="1" aria-live="polite" style={{ marginTop: 8, padding: '8px 10px', background: KIT.fond, borderRadius: 10, fontSize: etroit ? 14.5 : 16, lineHeight: 1.5 }}>
-                <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : conducti ? ecrireS(lecture.val) : ecrire(lecture.val, potentio ? 3 : 2)}${serie.unite ? ' ' + serie.unite : ''}` : ''}</b>
+                <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : (conducti ? ecrireS(lecture.val) : ecrire(lecture.val, potentio ? 3 : 2)) + (serie.unite ? ' ' + serie.unite : '')}` : ''}</b>
                 {grandeur !== 'pH' && potentio && lecture.val == null && <span> (une seule forme du couple rédox est présente)</span>}
                 {Object.entries(lecture.rep).filter(([, parts]) => parts.filter(x => x.pct >= 0.5).length > 1 || parts.some(x => x.solide)).map(([c, parts]) => <span key={c}> ; {parts.filter(x => x.pct >= 0.5).map(x => `${x.f} ${ecrire(x.pct, 0)} %`).join(', ')}</span>)}
               </div>}
