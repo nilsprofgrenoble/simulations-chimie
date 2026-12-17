@@ -32,6 +32,7 @@ const VE0 = M.VEq(P0), V2_0 = P0.ca * P0.V0 / P0.cE;                    // 14,2 
 const VMAX = 25;
 const COURBE10 = M.courbe(P0, VMAX), COURBE8 = M.courbe({ ...P0, pH: 8 }, VMAX);
 const VIR8 = M.Vvirage({ ...P0, pH: 8 }, VMAX);
+const BLEU8 = (() => { for (let v = 0; v <= VMAX; v = Math.round((v + 0.05) * 100) / 100) if (M.etat({ ...P0, pH: 8, V: v }).partLibre > 0.75) return v; return VE0; })();   // premier bleu franc à pH 8
 const r2 = v => Math.round(v * 100) / 100;
 
 function Equation() {
@@ -57,7 +58,7 @@ export function SimulationDurete() {
   const reduit = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const eG = M.etat({ ...P0, V: Vg }), bleuG = eG.partLibre > 0.75;
-  const okVerse = bleuG && Vg <= VE0 + 1.5;
+  const okVerse = bleuG && Vg <= VE0 + 0.15;
   const verserG = d => setVg(v => r2(Math.min(VMAX, v + d)));
   const boutonsVerser = (fn, viderFn) => (
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
@@ -89,13 +90,13 @@ export function SimulationDurete() {
         indice: 'Que deviendrait le pH si rien ne captait les ions H⁺ produits par la réaction ?' } },
     { id: 'verser', titre: 'Titrer jusqu’au virage',
       texte: <>Versez l’EDTA : d’abord par 1{NB}mL, puis par 0,1{NB}mL, puis goutte à goutte (0,05{NB}mL) quand la couleur commence à changer. Arrêtez-vous au <strong>premier bleu franc</strong>.{etroit && <span style={{ display: 'block', marginTop: 8 }}>{boutonsVerser(verserG, () => setVg(0))}</span>}</>,
-      tache: { type: 'action', ok: okVerse, consigne: okVerse ? `✓ Bleu franc à ${nb(Vg, 2)} mL.` : bleuG ? 'Vous avez versé bien trop loin : repartez de zéro (bouton « Vider ») et finissez goutte à goutte.' : `Versé : ${nb(Vg, 2)} mL. La solution est ${M.nomCouleur(eG)}.`, attente: okVerse ? null : (etroit ? 'Utilisez les boutons ci-dessus.' : 'Utilisez les boutons sous la burette.') } },
+      tache: { type: 'action', ok: okVerse, consigne: okVerse ? `✓ Bleu franc à ${nb(Vg, 2)} mL.` : bleuG ? `Vous avez versé trop loin (${nb(Vg, 2)} mL) : le premier bleu franc était vers ${nb(VE0, 1)} mL. Repartez de zéro (bouton « Vider ») et finissez goutte à goutte.` : `Versé : ${nb(Vg, 2)} mL. La solution est ${M.nomCouleur(eG)}.`, attente: okVerse ? null : (etroit ? 'Utilisez les boutons ci-dessus.' : 'Utilisez les boutons sous la burette.') } },
     { id: 've', titre: 'Le volume à l’équivalence',
       retenirTitre: 'Le virage du NET', retenir: <><SvgRetenirIndicateur/><ul style={ULS}><li>Avant l’équivalence, Mg²⁺ reste lié au NET : rose violacé.</li><li>L’EDTA prend tout le Mg²⁺ à l’équivalence : NET libre, bleu.</li></ul></>,
       texte: <>Le NET forme avec Mg<sup>2+</sup> un complexe rose violacé, moins stable que celui de l’EDTA. Tant qu’il reste des ions métalliques libres, l’indicateur reste lié ; quand l’EDTA les a tous pris, le NET libre apparaît : bleu à pH 10. Vous avez obtenu le bleu franc à {nb(Vg, 2)}{NB}mL.</>,
       tache: { type: 'num', q: 'Quel volume à l’équivalence V_E retenez-vous, en mL ?', unite: 'mL', vrai: VE0, tol: 0.012, affiche: v => nb(v, 1), cs: 3, carnet: 'V_E',
-        calcul: () => ['Le bleu franc apparaît entre 14,15 et 14,30 mL selon la goutte : on retient V_E = 14,2 mL.', 'Hypothèse : le NET vire à l’équivalence (on le vérifie plus loin avec le pH).'],
-        pieges: [[V2_0, 'Ce volume correspondrait au calcium seul : à pH 10, l’EDTA dose Ca²⁺ et Mg²⁺.', 0.01]],
+        calcul: () => ['Le premier bleu franc apparaît à quelques gouttes près de 14,2 mL (0,05 mL par goutte) : on retient V_E = 14,2 mL.', 'Hypothèse : le NET vire à l’équivalence (on le vérifie plus loin avec le pH).'],
+        pieges: [[V2_0, 'Ce volume correspondrait au calcium seul : à pH 10, l’EDTA dose Ca²⁺ et Mg²⁺.', 0.01], [VE0 + 0.4, 'Vous avez dépassé le virage : V_E est le volume au premier bleu franc, pas le volume total versé.', 0.04], [VE0 - 0.4, 'Le virage n’est pas encore atteint : relisez la burette au premier bleu franc.', 0.04]],
         expl: 'V_E = 14,2 mL (premier bleu franc).', indice: 'Relisez le volume affiché sur la burette au premier bleu franc.' } },
     { id: 'conc', titre: 'Concentration des ions Ca²⁺ et Mg²⁺',
       texte: <>Rappel : c = 0,0100{NB}mol/L (EDTA), V<sub>E</sub> = 14,2{NB}mL, V<sub>0</sub> = 50,0{NB}mL. À l’équivalence, c × V<sub>E</sub> = ([Ca<sup>2+</sup>] + [Mg<sup>2+</sup>]) × V<sub>0</sub>.</>,
@@ -107,21 +108,21 @@ export function SimulationDurete() {
       texte: <>La dureté s’exprime en <strong>degrés français</strong> (°f) : 1{NB}°f correspond à 1,0 × 10<sup>−4</sup>{NB}mol/L d’ions Ca<sup>2+</sup> + Mg<sup>2+</sup>. Rappel : [Ca<sup>2+</sup>] + [Mg<sup>2+</sup>] = 2,84 × 10<sup>−3</sup>{NB}mol/L.</>,
       tache: { type: 'num', q: 'Quel est le titre hydrotimétrique TH de l’eau, en °f ?', unite: '°f', vrai: M.TH(P0.ca, P0.mg), tol: 0.02, affiche: v => nb(v, 1), cs: 3, carnet: 'TH',
         calcul: () => ['TH = frac([Ca²⁺] + [Mg²⁺]|1,0 × 10⁻⁴ mol/L) = frac(2,84 × 10⁻³|1,0 × 10⁻⁴) = 28,4 °f.'],
-        pieges: [[2.84e-3 * 1e-4, 'Il faut diviser par 1,0 × 10⁻⁴ (et non multiplier).'], [2.84, 'C’est la concentration en mmol/L : 1 °f vaut 0,1 mmol/L.']],
+        pieges: [[2.84e-3 * 1e-4, 'Il faut diviser par 1,0 × 10⁻⁴ (et non multiplier).'], [2.84, 'C’est la concentration en mmol/L : 1 °f vaut 0,1 mmol/L.'], [284, 'Facteur 10 de trop : 1 °f vaut 1,0 × 10⁻⁴ mol/L, et 2,84 × 10⁻³ / 1,0 × 10⁻⁴ = 28,4.'], [0.284, 'Facteur 100 en moins : revérifiez la division par 1,0 × 10⁻⁴.']],
         expl: 'TH = 28,4 °f.', indice: 'Combien de fois 1,0 × 10⁻⁴ mol/L y a-t-il dans 2,84 × 10⁻³ mol/L ?' } },
     { id: 'ph', titre: 'Et si le tampon était à pH 8 ?',
       retenirTitre: 'Le degré français', retenir: <><SvgRetenirDegre/><ul style={ULS}><li>TH en °f = ([Ca²⁺] + [Mg²⁺]) en mol/L divisé par 1,0 × 10⁻⁴.</li><li>Ca²⁺ et Mg²⁺ sont comptés ensemble.</li></ul></>,
       texte: <>Les deux courbes donnent pM (plus pM est grand, moins il reste d’ions Ca<sup>2+</sup> et Mg<sup>2+</sup> libres) ; leur couleur est celle de la solution. En haut, pH 10 ; en bas, la même eau avec un tampon de pH 8. Le trait orange marque l’équivalence (14,2{NB}mL), la bande violette le virage de l’indicateur.</>,
       tache: { type: 'qcm', q: 'Que se passe-t-il à pH 8 ?', ordreFixe: true, bonne: 1,
         options: ['Le virage a lieu à l’équivalence, comme à pH 10', 'Le virage arrive trop tôt : V_E et le TH seraient trop petits', 'Le virage arrive trop tard : le TH serait trop grand', 'La solution reste rose violacé jusqu’à la fin du titrage'],
-        expl: `À pH 8, l’EDTA est plus protoné : ses complexes sont moins stables et le saut de pM est plus petit ; l’indicateur vire vers ${nb(VIR8, 1)} mL, bien avant l’équivalence. Le TH serait sous-estimé d’environ ${nb((1 - VIR8 / VE0) * 100, 0)} %. Le pH est une caractéristique du milieu qui influence la complexation.`,
+        expl: `À pH 8, l’EDTA est plus protoné : ses complexes sont moins stables et le saut de pM est plus petit ; la solution est déjà violette au départ et le virage s’étale : l’indicateur est à moitié virée vers ${nb(VIR8, 1)} mL et franchement bleu vers ${nb(BLEU8, 1)} mL, dans tous les cas avant l’équivalence (${nb(VE0, 1)} mL). Le TH serait sous-estimé de ${nb((1 - BLEU8 / VE0) * 100, 0)} % à ${nb((1 - VIR8 / VE0) * 100, 0)} % selon l’instant où l’on s’arrête, et le virage n’est plus net. Le pH est une caractéristique du milieu qui influence la complexation.`,
         indice: 'Comparez la position de la bande violette (virage) au trait orange (équivalence) sur la courbe du bas.' } },
     { id: 'calcium', titre: 'Doser le calcium seul',
       retenirTitre: 'Le pH du tampon', retenir: <><SvgRetenirPH/><ul style={ULS}><li>Le tampon fixe le pH vers 10 : complexe stable, virage net.</li><li>Milieu trop acide : complexes moins stables, virage trop tôt.</li></ul></>,
       texte: <>Second titrage d’une nouvelle prise d’essai de 50,0{NB}mL : on ajoute de la soude jusqu’à pH 12 à 13. Mg<sup>2+</sup> précipite en hydroxyde Mg(OH)<sub>2</sub> et ne réagit plus ; seul Ca<sup>2+</sup> est titré (avec un indicateur adapté à ce pH). On trouve V<sub>2</sub> = 10,0{NB}mL. Rappel : à pH 10, V<sub>1</sub> = 14,2{NB}mL ; c = 0,0100{NB}mol/L.</>,
       tache: { type: 'num', q: 'Quelle est la concentration [Mg²⁺] de l’eau, en mol/L ?', unite: 'mol/L', vrai: P0.mg, tol: 0.03, affiche: v => nb(v * 1e4, 1) + ' × 10⁻⁴', cs: 2, carnet: '[Mg²⁺]',
         calcul: () => ['Le magnésium correspond à V₁ − V₂ = 14,2 − 10,0 = 4,2 mL d’EDTA.', '[Mg²⁺] = frac(c × (V₁ − V₂)|V₀) = frac(0,0100 × 4,2|50,0) = 8,4 × 10⁻⁴ mol/L.'],
-        pieges: [[P0.ca, 'C’est la concentration en calcium (V₂) : le magnésium correspond à la différence V₁ − V₂.'], [P0.ca + P0.mg, 'C’est Ca²⁺ + Mg²⁺ (V₁) : retranchez le calcium.']],
+        pieges: [[P0.ca, 'C’est la concentration en calcium (V₂) : le magnésium correspond à la différence V₁ − V₂.'], [P0.ca + P0.mg, 'C’est Ca²⁺ + Mg²⁺ (V₁) : retranchez le calcium.'], [P0.mg * 10, 'Facteur 10 de trop : vérifiez l’exposant (0,0100 × 4,2 / 50,0 = 8,4 × 10⁻⁴).']],
         expl: '[Mg²⁺] = 8,4 × 10⁻⁴ mol/L (et [Ca²⁺] = 2,0 × 10⁻³ mol/L).', indice: 'Quel volume d’EDTA a servi au magnésium seul ? Utilisez-le comme V_E dans la relation de l’équivalence.' } },
     { id: 'bilan', titre: 'Le bilan',
       retenirTitre: 'Doser le calcium seul', retenir: <><SvgRetenirCalcium/><ul style={ULS}><li>pH 10 : V₁ dose Ca²⁺ + Mg²⁺ ; pH 12 à 13 : V₂ dose Ca²⁺ seul.</li><li>Mg²⁺ correspond à V₁ − V₂.</li></ul></>,
@@ -258,7 +259,7 @@ export function SimulationDurete() {
     <div className="dur-ex">
       <div className="dur-a" style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
         {Vx === 0 && !auto && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Cliquez sur la burette pour verser une goutte, ou lancez le titrage.</div>}
-        <div style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr' : 'minmax(0, 0.8fr) minmax(0, 1.3fr)', gap: 8, alignItems: 'center' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: etroit ? '1fr' : 'minmax(0, 1fr) minmax(0, 1.1fr)', gap: 8, alignItems: 'center' }}>
           <SvgTitrage V={Vx} Vmax={VmaxEx} coul={M.couleur(eEx)} nom={M.nomCouleur(eEx)} goutte={Vx} pH={pH} onClic={() => setVx(v => r2(Math.min(VmaxEx, v + 0.05)))} pulse={Vx === 0 && !reduit}/>
           <SvgCourbe pts={courbeEx} V={Vx} Vmax={VmaxEx} VE={voirE ? M.VEq(pEx) : null} Vvir={voirE ? vvEx : null} etroit/>
         </div>
@@ -329,7 +330,7 @@ export function SimulationDurete() {
           {enDefi && defi && defi.genre === 'th' && <div style={{ display: 'grid', gap: 8 }}>
             <SvgTitrage V={defi.V} Vmax={30} coul={M.couleur(eDef)} nom={M.nomCouleur(eDef)} goutte={defi.V} cE={defi.d.cE} V0={defi.d.V0} onClic={() => verserDef(0.05)}/>
             {boutonsVerser(verserDef, () => setDefi(o => ({ ...o, V: 0, verifie: false })))}</div>}
-          {enDefi && defi && defi.genre === 'mg' && <div style={{ maxWidth: 360, margin: '0 auto' }}><SvgRetenirCalcium/></div>}
+          {enDefi && defi && defi.genre === 'mg' && <div style={{ maxWidth: 360, margin: '0 auto' }}><SvgRetenirCalcium sansReponse/></div>}
           {enDefi && <div style={{ marginTop: 10 }}>{panneauHypo}</div>}
         </div>
       </div>}
