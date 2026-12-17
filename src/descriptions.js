@@ -1,5 +1,6 @@
 // Courtes descriptions des simulations, affichées en infobulle dans le menu de l'en-tête (clé : titre de la simulation).
 export const DESCRIPTIONS = {
+  "Linéarité d’une méthode : écart à la droite et test de Fisher": "Dosage du fer : écart des moyennes à la droite contre dispersion des fioles, test de Fisher, domaine de linéarité ; ce que R² et un « pas de rejet » ne disent pas.",
   "Choisir un épaississant : argile, cellulosique, acrylique, associatif": "Brookfield, Stormer et cône-plan ICI : comparer une argile, une HEC, un ASE et un HEUR, comprendre leur mode d’action et les combiner pour respecter un cahier des charges de peinture.",
   "Mesurer et évaluer l’incertitude : séries de mesures, notice d’un appareil et compatibilité": "Un pH-mètre et un conductimètre : justesse et fidélité d’une série, moyenne, écart-type et incertitude-type de type A, notice « ± (p % de la lecture + n digits) » et incertitude de type B, choix du calibre ou de l’appareil, puis compatibilité d’un résultat avec une valeur de référence.",
   "Régulation d’un bain chauffé : procédé stable, point de fonctionnement et critères de performance": "Un bain d’eau chauffé : caractéristique statique d’un procédé stable, point de fonctionnement et écart statique d’une régulation P, puis précision, rapidité et stabilité des régulations tout ou rien, P et PI (effet de Ti).",

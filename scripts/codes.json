@@ -4407,5 +4407,15 @@
  "77:plausible:eqt-val-celsius": "VAL1074",
  "77:plausible:eqt-val-ok": "VAL1075",
  "77:plausible:eqt-val-sens": "VAL1076",
- "36:eqt-calcul": "REA447"
+ "36:eqt-calcul": "REA447",
+ "34:lin-sapp-gamme.0": "SAPP1051",
+ "34:lin-sapp-gamme.1": "SAPP1052",
+ "37:prevoir:lin-ana-dispersion": "ANA1837",
+ "37:prevoir:lin-ana-une-fiole": "ANA1838",
+ "37:prevoir:lin-ana-niveau-haut": "ANA1839",
+ "37:prevoir:lin-ana-meme-fiole": "ANA1840",
+ "77:plausible:lin-val-r2": "VAL1077",
+ "77:plausible:lin-val-non-rejet": "VAL1078",
+ "77:plausible:lin-val-domaine-ok": "VAL1079",
+ "36:lin-calcul": "REA448"
 }
