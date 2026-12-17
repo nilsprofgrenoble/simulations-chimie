@@ -29,10 +29,11 @@ export function totaux(p, V) {
 const CACHE_MILIEU = new Map();
 export function especesDuMilieu(milieu) {
   const m = MILIEUX.find(x => x.id === milieu); if (!m) return ESPECES_SOL;
-  if (!CACHE_MILIEU.has(m.id)) CACHE_MILIEU.set(m.id, ESPECES_SOL.map(s => { const E = m.E[s.id], c = COUPLES_FORMELS[s.id];
+  if (!CACHE_MILIEU.has(m.id)) CACHE_MILIEU.set(m.id, ESPECES_SOL.filter(s => !(m.sans || []).includes(s.id)).map(s => { const E = m.E[s.id], c = COUPLES_FORMELS[s.id];
     return E != null && c ? { ...s, logK: c.signe * c.n * E / K_NERNST, redox: `${c.nom} : E°′ = ${String(E).replace('.', ',')} V en ${m.nom} (potentiel formel)`, note: undefined } : s; }));
   return CACHE_MILIEU.get(m.id);
 }
+export const HYPOTHESES_RETOUR = 'Dosage en retour : le réactif en excès est supposé avoir réagi totalement et rapidement avec le bécher (équilibre atteint). Ce n’est pas le cas des complexes inertes (Al³⁺, Cr³⁺ avec l’EDTA : formation lente, à chaud ; un autre métal ne les déplace pas en pratique) : pour eux, la courbe calculée ne décrit pas le laboratoire.';
 export const HYPOTHESES_FORMELS = m => `Potentiels formels du milieu ${m.nom} (Harvey, annexe 16.13) à la place des E° pour ${Object.keys(m.E).map(k => COUPLES_FORMELS[k].nom).join(' et ')} : ils tiennent compte de la complexation par les ions du milieu et des activités, et ne valent que si le bécher contient bien cet acide à cette concentration (pH proche de 0). Les autres couples gardent leur E°.`;
 export function systemePoint(p, V, exclus = []) {
   return preparer({ composants: LISTE_COMPOSANTS, especes: especesDuMilieu(p.milieu), solides: SOLIDES.filter(s => !exclus.includes(s.id)), pHFixe: p.pHFixe ?? null }, totaux(p, V));

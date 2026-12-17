@@ -51,7 +51,7 @@ export const EXEMPLES = [
   { id: 'retour-ammoniac', indic: 'rm', cat: 'Dosage en retour', titre: 'Ammoniac piégé dans un excès d’acide chlorhydrique, excès titré par la soude (principe de Kjeldahl)', Ve: [10, 20],
     p: { becher: [{ id: 'ammonium-1', c: 0.1 }], V0: 10, Veau: 20, exces: { id: 'hcl', c: 0.1, V: 20 }, burette: { id: 'naoh', c: 0.1 } }, grandeur: 'pH', Vb: 25 },
   { id: 'retour-calcium', indic: 'net', cat: 'Dosage en retour', titre: 'Ions calcium : EDTA en excès, excès titré par les ions magnésium (NET, tampon ammoniacal)', Ve: [10],
-    p: { becher: [{ id: 'cacl2', c: 0.01 }, { id: 'ammonium-1', c: 0.3 }, { id: 'ammonium-0', c: 0.1 }], V0: 10, Veau: 20, exces: { id: 'edta-4', c: 0.01, V: 20 }, burette: { id: 'mgcl2', c: 0.01 } },
+    p: { becher: [{ id: 'cacl2', c: 0.01 }, { id: 'ammonium-1', c: 0.6 }, { id: 'ammonium-0', c: 0.1 }], V0: 10, Veau: 20, exces: { id: 'edta-4', c: 0.01, V: 20 }, burette: { id: 'mgcl2', c: 0.01 } },
     grandeur: 'pX', px: 'Mg', Vb: 25, exclus: ['MgOH2'] },
   { id: 'retour-bromure', cat: 'Dosage en retour', titre: 'Ions bromure (Volhard) : nitrate d’argent en excès, excès titré par le thiocyanate', Ve: [10],
     p: { becher: [{ id: 'kbr', c: 0.05 }, { id: 'alunfer', c: 0.01 }, { id: 'hno3', c: 0.5 }], V0: 10, Veau: 20, exces: { id: 'agno3', c: 0.05, V: 20 }, burette: { id: 'thiocyanate-1', c: 0.05 } },
