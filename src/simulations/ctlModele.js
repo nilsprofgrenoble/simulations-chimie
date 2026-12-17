@@ -34,7 +34,7 @@ export function constanteK({ type, T = 20, pH = 7, fe = 2, forme = 'fil', poison
   if (type === 'sans') return 2e-6 * facteurT(T);
   if (type === 'fe') return 0.0035 * fe * facteurT(T);
   if (type === 'pt') return (forme === 'mousse' ? 0.016 : 0.0022) * (1 - Math.min(1, Math.max(0, poison))) * facteurT(T);
-  return 0.028 * activiteT(T) * activitePH(pH);
+  return 0.10 * activiteT(T) * activitePH(pH);   // catalase : nettement plus rapide que Fe³⁺ (≈ 13 fois à 37 °C contre 20 °C), valeur illustrative
 }
 export const volumeO2 = (k, t) => VO2max() * (1 - Math.exp(-k * t));
 export const demiReaction = k => (k > 0 ? Math.LN2 / k : Infinity);

@@ -294,6 +294,7 @@ export function SimulationLinearite() {
         <li>R² mesure l’alignement global ; il ne valide pas la linéarité.</li>
         <li>Écart des moyennes à la droite (modèle) contre dispersion des fioles d’un même niveau (hasard) : F_exp = frac(s_lin²|s_rep²).</li>
         <li>Rejet si F_exp &gt; F_table (ddl₁ = p − 2, ddl₂ = N − p, risque α) ; sans répétitions indépendantes, pas de test.</li>
+        <li>Vocabulaire : F_table se dit aussi « F critique » (simulation « Dosage par étalonnage ») ; « pas de rejet » se dit aussi « linéarité acceptée » : le test ne la démontre pas, il ne la contredit pas.</li>
         <li>Domaine de linéarité : on retire les niveaux du haut tant que le test rejette.</li>
         <li>Pas de rejet ne démontre pas la linéarité : une forte dispersion cache une courbure.</li>
       </ul>)}
