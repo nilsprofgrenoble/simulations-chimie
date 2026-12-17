@@ -43,7 +43,8 @@ pr(cf[100].Ept, (0.771 + 1.72) / 2, 0.003, 'Fe²⁺/Ce⁴⁺ : E = moyenne des E
 pr(cf[200].Ept, 1.72, 0.002, 'Fe²⁺/Ce⁴⁺ : E = E°(Ce) au double de l’équivalence');
 pr(saut(cf, q => q.Ept ?? NaN), 10, 0.15, 'Fe²⁺/Ce⁴⁺ : saut à 10 mL');
 const mn = { becher: [{ id: 'selmohr', c: 0.1 }, { id: 'h2so4', c: 0.5 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 } };
-const cm = G.courbe(mn, 20, 200); tousOk(cm, 'Fe²⁺ par MnO₄⁻');
+const SANS_MNO2 = { exclus: ['MnO2'] };   // comme sur la page : MnO₂ décoché d'office (réaction lente en milieu acide)
+const cm = G.courbe(mn, 20, 200, SANS_MNO2); tousOk(cm, 'Fe²⁺ par MnO₄⁻');
 pr(saut(cm, q => q.Ept ?? NaN), 10, 0.15, 'sel de Mohr par KMnO₄ : saut à 10 mL (5 Fe²⁺ pour 1 MnO₄⁻)');
 pr(cm[50].Ept, 0.771, 0.003, 'sel de Mohr par KMnO₄ : E°(Fe) à la demi-équivalence');
 const cr = { becher: [{ id: 'feso4', c: 0.06 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 0, burette: { id: 'k2cr2o7', c: 0.01 } };
@@ -92,13 +93,13 @@ ok(ceF.every(q => q.pH === 10), 'pH imposé : constant tout au long du titrage')
 { const pk = [0.0, 1.5, 2.0, 2.66, 6.16, 10.24], h = 1e-10; let S = 0, t = 1; const ts = [1]; for (let i = 5; i >= 0; i--) { t *= 10 ** pk[i] * h; ts.push(t); } S = ts.reduce((a, b) => a + b, 0);
   const lKp = 10.69 + Math.log10(1 / S), C = 0.01 * 20 / 40;
   pr(-ceF[200].libres.Ca, (lKp - Math.log10(C)) / 2, 0.02, 'pCa à l’équivalence = ½(log K′ + pC), constante conditionnelle à pH 10'); }
-const mnF = G.courbe({ becher: [{ id: 'selmohr', c: 0.1 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 }, pHFixe: 1 }, 20, 200);
+const mnF = G.courbe({ becher: [{ id: 'selmohr', c: 0.1 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 }, pHFixe: 1 }, 20, 200, SANS_MNO2);
 tousOk(mnF, 'Fe²⁺ par MnO₄⁻ à pH 1 imposé');
-const mnF2 = G.courbe({ becher: [{ id: 'selmohr', c: 0.1 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 }, pHFixe: 2 }, 20, 200);
+const mnF2 = G.courbe({ becher: [{ id: 'selmohr', c: 0.1 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 }, pHFixe: 2 }, 20, 200, SANS_MNO2);
 pr(mnF[150].Ept - mnF2[150].Ept, 8 * 0.05916 / 5, 0.002, 'MnO₄⁻ après l’équivalence : E baisse de 8×0,0592/5 V par unité de pH');
 
 // ── rapidité ──
-const t0 = Date.now(); G.courbe(ag, 25, 500); G.courbe(mn, 20, 500);
+const t0 = Date.now(); G.courbe(ag, 25, 500); G.courbe(mn, 20, 500, SANS_MNO2);
 ok(Date.now() - t0 < 2000, `rapidité : ${Date.now() - t0} ms pour 1 000 points`);
 
 // ── relecture du 17 déc. ──
@@ -113,6 +114,38 @@ ok(Date.now() - t0 < 2000, `rapidité : ${Date.now() - t0} ms pour 1 000 points`
   ok(SOLIDES.some(x => x.id === 'PbO' && x.pKs === 15.1), 'PbO(s) présent, pKs 15,1');
   const p = { becher: [{ id: 'pbno3', c: 0.01 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } };
   ok((G.pointUnique(p, 1).solides.PbO || 0) > 0, 'PbO(s) à mi-titrage du plomb');
+}
+// ── grande bibliothèque (17 déc.) ──
+{ // MnO₂ : en milieu acide, s'il est autorisé, MnO₄⁻ est réduit en MnO₂ (3 e⁻) : équivalence à 5/3 × 10 mL
+  const c = G.courbe(mn, 25, 250); pr(saut(c, q => q.Ept ?? NaN), 50 / 3, 0.2, 'sel de Mohr par KMnO₄ avec MnO₂ autorisé : équivalence à 16,7 mL');
+}
+{ // ferrocyanure par Ce⁴⁺ : E à la demi-équivalence = 0,356 V
+  const p = { becher: [{ id: 'ferrocyanure', c: 0.01 }], V0: 10, Veau: 40, burette: { id: 'cerium4', c: 0.01 } };
+  const q = G.pointUnique(p, 5); pr(q.Ept, 0.356, 0.005, 'Fe(CN)₆⁴⁻ par Ce⁴⁺ : E(½ éq.) = E°(Fe(CN)₆³⁻/Fe(CN)₆⁴⁻)');
+  const c = G.courbe(p, 15, 150); tousOk(c, 'ferrocyanure par Ce⁴⁺'); pr(saut(c, q => q.Ept ?? NaN), 10, 0.15, 'ferrocyanure par Ce⁴⁺ : saut à 10 mL');
+}
+{ // iodométrie du cuivre : Cu²⁺ + excès d'I⁻ → CuI(s) + I₃⁻, titré par le thiosulfate ; 1 S₂O₃²⁻ par Cu²⁺
+  const p = { becher: [{ id: 'cuso4', c: 0.05 }, { id: 'ki', c: 0.5 }, { id: 'acetique-0', c: 0.5 }], V0: 10, Veau: 40, burette: { id: 'thiosulfate-2', c: 0.05 } };
+  const q0 = G.pointUnique(p, 0); ok((q0.solides.CuI || 0) > 0.9 * 0.05 * 10 / 50 && q0.conc.I3 > 0, `CuI(s) et I₃⁻ formés avant le titrage (${q0.solides.CuI}, ${q0.conc.I3})`);
+  const c = G.courbe(p, 15, 150); tousOk(c, 'iodométrie du cuivre'); pr(saut(c, q => q.Ept ?? NaN), 10, 0.2, 'iodométrie du cuivre : saut à 10 mL');
+}
+{ // ferroïne : E° du couple
+  const p = { becher: [{ id: 'feso4', c: 0.001 }, { id: 'phenanthroline-1', c: 0.01 }, { id: 'h2so4', c: 0.05 }], V0: 10, Veau: 40, burette: { id: 'cerium4', c: 0.001 } };
+  const q = G.pointUnique(p, 5); pr(q.Ept, 1.147 + 0.05916 * Math.log10(q.conc.Fe3_phenanthroline_3 / q.conc.Fe2_phenanthroline_3), 0.002, 'ferroïne : Nernst sur le couple Fe(phen)₃³⁺/Fe(phen)₃²⁺ (E° = 1,147 V)');
+}
+{ // complexes Ag : thiosulfate dissout AgBr ; argent-ammoniac inchangé
+  const p = { becher: [{ id: 'agno3', c: 0.01 }, { id: 'kbr', c: 0.01 }], V0: 10, Veau: 40, burette: { id: 'thiosulfate-2', c: 0.1 } };
+  ok((G.pointUnique(p, 0).solides.AgBr || 0) > 0 && !(G.pointUnique(p, 5).solides.AgBr > 0), 'AgBr dissous par un excès de thiosulfate');
+}
+{ // aluminium : Al(OH)₃ précipite à la soude ; complexation par le fluorure
+  const p = { becher: [{ id: 'alno3', c: 0.01 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } };
+  ok((G.pointUnique(p, 2).solides.AlOH3 || 0) > 0, 'Al(OH)₃(s) en milieu basique');
+  const pf = { becher: [{ id: 'alno3', c: 0.01 }], V0: 10, Veau: 40, burette: { id: 'hf-1', c: 0.1 } };
+  const q = G.pointUnique(pf, 10); ok(q.ok && Object.keys(q.conc).some(k => k.startsWith('Al_hf_')), 'complexes fluorés de l’aluminium');
+}
+{ // sulfures : CuS précipite même en milieu acide
+  const p = { becher: [{ id: 'cuso4', c: 0.01 }, { id: 'hcl', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'h2s-2', c: 0.01 } };
+  ok((G.pointUnique(p, 5).solides.CuS || 0) > 0, 'CuS(s) en milieu acide');
 }
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

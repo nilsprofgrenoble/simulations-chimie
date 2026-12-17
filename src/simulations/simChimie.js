@@ -37,6 +37,7 @@ for (const s of SYSTEMES) comp(s.id, formuleForme(s, s.pKas.length), s.z0 - s.pK
   ['Ag', 'Ag⁺', 1, 'ion argent'], ['Ca', 'Ca²⁺', 2, 'ion calcium'], ['Mg', 'Mg²⁺', 2, 'ion magnésium'], ['Ba', 'Ba²⁺', 2, 'ion baryum'], ['Pb', 'Pb²⁺', 2, 'ion plomb(II)'],
   ['Zn', 'Zn²⁺', 2, 'ion zinc'], ['Cu', 'Cu²⁺', 2, 'ion cuivre(II)'], ['Ni', 'Ni²⁺', 2, 'ion nickel(II)'], ['Co', 'Co²⁺', 2, 'ion cobalt(II)'],
   ['Fe3', 'Fe³⁺', 3, 'ion fer(III)'], ['Mn2', 'Mn²⁺', 2, 'ion manganèse(II)'], ['Ce3', 'Ce³⁺', 3, 'ion cérium(III)'], ['Cr3', 'Cr³⁺', 3, 'ion chrome(III)'],
+  ['Cd', 'Cd²⁺', 2, 'ion cadmium'], ['Hg', 'Hg²⁺', 2, 'ion mercure(II)'], ['Al', 'Al³⁺', 3, 'ion aluminium'],
 ].forEach(c => comp(...c));
 export const COMPOSANTS = COMP;
 
@@ -70,6 +71,61 @@ amines('Ni', 'Ni', [2.72, 2.17, 1.66, 1.12, 0.67, -0.03]); amines('Co', 'Co', [1
 esp('FeSCN', 'FeSCN²⁺', { Fe3: 1, thiocyanate: 1 }, 3.02, 'B');
 cumul([1.48, 0.65]).forEach((lb, i) => esp(`FeCl_${i + 1}`, i ? 'FeCl₂⁺' : 'FeCl²⁺', { Fe3: 1, Cl: i + 1 }, lb, 'B'));
 esp('AgCN2', 'Ag(CN)₂⁻', { Ag: 1, hcn: 2 }, 20.48, 'B');
+
+// ── grande bibliothèque (17 déc.) : complexes de la table 16.12 de Harvey (Martell et Smith) ──
+// Valeurs entre crochets (« moins fiables ») et lignes à force ionique ≥ 3 mol/L écartées. Conditions autres que 25 °C, I = 0 : en note.
+// Fer(II) : espèce écrite avec Fe³⁺ + e⁻ (log K = log β + 0,771/0,05916).
+const LIG = {   // composant du ligand → [formule, parenthèses même pour un seul ligand]
+  Cl: ['Cl', false], hcn: ['CN', false], hf: ['F', false], I: ['I', false], ammonium: ['NH₃', true], acetique: ['CH₃COO', true],
+  ethylenediamine: ['en', true], edta: ['Y', false], oxalique: ['C₂O₄', true], nta: ['NTA', false], phenanthroline: ['phen', true],
+  thiosulfate: ['S₂O₃', true], thiocyanate: ['SCN', false],
+};
+const METAL = m => (m === 'Fe2' || m === 'Fe3' ? 'Fe' : m === 'Mn2' ? 'Mn' : COMP.get(m).f.replace(/[⁰¹²³⁴⁵⁶⁺⁻]/g, ''));
+const formuleCplx = (m, l, n) => { const [fl, par] = LIG[l], st = m === 'Fe2' ? { Fe3: 1, e: 1, [l]: n } : { [m]: 1, [l]: n };
+  const z = Object.entries(st).reduce((t, [c, a]) => t + a * COMP.get(c).z, 0);
+  const atome = ['Cl', 'F', 'I'].includes(fl);
+  return { st, f: `${METAL(m)}${(n === 1 && !par) || atome ? fl + (n > 1 ? indice(n) : '') : `(${fl})${n > 1 ? indice(n) : ''}`}${charge(z)}` }; };
+// liste : [m, l, { n: log β }, note] ; log β cumulés (calculés à partir des K successifs de la table)
+const cplx = (m, l, betas, note) => { for (const [n, lb] of Object.entries(betas)) { const { st, f } = formuleCplx(m, l, +n); esp(`${m}_${l}_${n}`, f, st, lb + (m === 'Fe2' ? KR(1, 0.771) : 0), 'B', { ...(note ? { note } : {}), constante: `log β${indice(+n)} = ${String(Number(lb.toFixed(2))).replace('.', ',')}` }); } };
+const succ = ks => Object.fromEntries(cumul(ks).map((b, i) => [i + 1, b]));
+const T20 = 'Constante mesurée à 20 °C et force ionique 0,1 mol/L.';
+// chlorure
+cplx('Cu', 'Cl', succ([0.40])); cplx('Zn', 'Cl', succ([0.43, 0.18, -0.11, -0.3])); cplx('Cd', 'Cl', succ([1.98, 1.62, -0.2, -0.7])); cplx('Pb', 'Cl', succ([1.59, 0.21, -0.1, -0.3]));
+// cyanure (Ag(CN)₂⁻ déjà défini ; Ag(CN)₃²⁻ : β₃ = 20,48 + 0,92)
+cplx('Ag', 'hcn', { 3: 20.48 + 0.92 }); cplx('Zn', 'hcn', { 2: 11.07, 3: 11.07 + 4.98, 4: 11.07 + 4.98 + 3.57 }); cplx('Cd', 'hcn', succ([6.01, 5.11, 4.53, 2.27]));
+cplx('Hg', 'hcn', succ([17.00, 15.75, 3.56, 2.66])); cplx('Ni', 'hcn', { 4: 30.22 }); cplx('Fe2', 'hcn', { 6: 35.4 });
+// Fe(CN)₆³⁻ : construit à partir du potentiel du couple Fe(CN)₆³⁻/Fe(CN)₆⁴⁻ (0,356 V, Harvey 16.13) et de β₆ du fer(II) ;
+// la table 16.12 donne β₆ = 43,6 pour le fer(III), ce qui conduirait à 0,29 V : on garde le potentiel mesuré.
+esp('Fe3_hcn_6', 'Fe(CN)₆³⁻', { Fe3: 1, hcn: 6 }, 35.4 + KR(1, 0.771) - KR(1, 0.356), 'E', { redox: 'Fe(CN)₆³⁻/Fe(CN)₆⁴⁻ : E° = 0,356 V', note: 'Ion hexacyanoferrate(III) construit à partir du potentiel standard du couple (0,356 V) et de la constante de Fe(CN)₆⁴⁻ (log β₆ = 35,4).' });
+// fluorure
+cplx('Al', 'hf', succ([6.11, 5.01, 3.88, 3.0, 1.4, 0.4]));
+// iodure (Ag : seul K₁ fiable)
+cplx('Ag', 'I', { 1: 6.58 }); cplx('Cd', 'I', succ([2.28, 1.64, 1.08, 1.0]), 'Constantes mesurées à 18 °C.'); cplx('Pb', 'I', succ([1.92, 1.28, 0.7, 0.6]));
+// éthanoate (acétate)
+for (const [m, k] of [['Mg', 1.27], ['Ca', 1.18], ['Ba', 1.07], ['Mn2', 1.40], ['Fe2', 1.40], ['Co', 1.46], ['Ni', 1.43], ['Zn', 1.57]]) cplx(m, 'acetique', { 1: k });
+cplx('Cu', 'acetique', succ([2.22, 1.41])); cplx('Ag', 'acetique', succ([0.73, -0.09])); cplx('Cd', 'acetique', succ([1.93, 1.22, -0.89])); cplx('Pb', 'acetique', succ([2.68, 1.40]));
+// éthylènediamine
+cplx('Ni', 'ethylenediamine', succ([7.38, 6.18, 4.11])); cplx('Cu', 'ethylenediamine', succ([10.48, 9.07])); cplx('Ag', 'ethylenediamine', succ([4.700, 3.00]), T20);
+cplx('Zn', 'ethylenediamine', succ([5.66, 4.98, 3.25])); cplx('Cd', 'ethylenediamine', succ([5.41, 4.50, 2.78]));
+// EDTA (compléments)
+cplx('Cd', 'edta', { 1: 16.46 }, NOTE_EDTA); cplx('Hg', 'edta', { 1: 21.7 }, NOTE_EDTA); cplx('Al', 'edta', { 1: 16.3 }, NOTE_EDTA);
+// oxalate
+cplx('Ca', 'oxalique', succ([1.66, 1.03]), 'Constantes mesurées à force ionique 1 mol/L.'); cplx('Fe2', 'oxalique', succ([3.05, 2.10]), 'Constantes mesurées à force ionique 1 mol/L.');
+cplx('Co', 'oxalique', succ([4.72, 2.28])); cplx('Ni', 'oxalique', { 1: 5.16 }); cplx('Cu', 'oxalique', succ([6.23, 4.04]));
+cplx('Fe3', 'oxalique', succ([7.53, 6.11, 4.83]), 'Constantes mesurées à force ionique 0,5 mol/L.'); cplx('Zn', 'oxalique', succ([4.87, 2.78]));
+// NTA (20 °C, I = 0,1)
+for (const [m, k] of [['Mg', 5.41], ['Ca', 6.41], ['Ba', 4.82], ['Mn2', 7.44], ['Fe2', 8.33], ['Co', 10.38], ['Ni', 11.53], ['Cu', 12.96], ['Fe3', 15.9], ['Zn', 10.67], ['Cd', 9.83], ['Pb', 11.39]]) cplx(m, 'nta', { 1: k }, T20);
+// 1,10-phénanthroline ; ferroïne : Fe(phen)₃³⁺ construit à partir du potentiel du couple (1,147 V, Harvey 16.13)
+cplx('Mn2', 'phenanthroline', succ([4.0, 3.3, 3.0]), 'Constantes mesurées à force ionique 0,1 mol/L.'); cplx('Cu', 'phenanthroline', succ([7.08, 6.64, 6.08]), 'Constantes mesurées à force ionique 0,1 mol/L.');
+cplx('Ni', 'phenanthroline', succ([8.6, 8.1, 7.6])); cplx('Ag', 'phenanthroline', succ([5.02, 7.04]), 'Constantes mesurées à force ionique 0,1 mol/L.'); cplx('Zn', 'phenanthroline', { 1: 6.2 });
+cplx('Fe2', 'phenanthroline', { 3: 20.7 });
+esp('Fe3_phenanthroline_3', 'Fe(phen)₃³⁺', { Fe3: 1, phenanthroline: 3 }, 20.7 + KR(1, 0.771) - KR(1, 1.147), 'E', { redox: 'Fe(phen)₃³⁺/Fe(phen)₃²⁺ (ferroïne) : E° = 1,147 V', note: 'Ferriïne construite à partir du potentiel standard du couple (1,147 V) et de la constante de la ferroïne (log β₃ = 20,7). En réalité, ferroïne et ferriïne se dissocient très lentement ; le modèle, qui suppose l’équilibre atteint, dissocie la ferriïne en milieu acide (phénanthroline protonée) : le potentiel de virage calculé peut s’écarter de 1,147 V.' });
+// ammoniac (cadmium), thiosulfate (argent), thiocyanate
+cplx('Cd', 'ammonium', succ([2.55, 2.01, 1.34, 0.84]));
+cplx('Ag', 'thiosulfate', succ([8.82, 4.85, 0.53]), 'Constantes mesurées à 20 °C.');
+for (const [m, k] of [['Mn2', 1.23], ['Fe2', 1.31], ['Co', 1.71], ['Ni', 1.76], ['Cu', 2.33]]) cplx(m, 'thiocyanate', { 1: k });
+cplx('Ag', 'thiocyanate', succ([4.8, 3.43, 1.27, 0.2])); cplx('Zn', 'thiocyanate', succ([1.33, 0.58, 0.09, -0.4])); cplx('Cd', 'thiocyanate', succ([1.89, 0.89, 0.02, -0.5]));
+cplx('Hg', 'thiocyanate', { 2: 17.26, 3: 17.26 + 2.71, 4: 17.26 + 2.71 + 1.83 });
 export const ESPECES_SOL = ESP;
 export const espSol = id => ESP.find(e => e.id === id);
 
@@ -106,6 +162,35 @@ solide('PbO', 'PbO(s)', [['Pb', 1]], 2, 15.1, { couleur: 'jaune', note: 'Équili
 solide('FeOH3', 'Fe(OH)₃(s)', [['Fe3', 1]], 3, 38.8);
 solide('FeOH2', 'Fe(OH)₂(s)', [['Fe2', 1]], 2, 15.1);
 solide('MnOH2', 'Mn(OH)₂(s)', [['Mn2', 1]], 2, 12.8);
+// ── grande bibliothèque (17 déc.) : produits de solubilité de la table 16.10 de Harvey (Martell et Smith, vol. 4) ──
+for (const [id, f, m, nu, pKs] of [['MgCO3', 'MgCO₃(s)', 'Mg', 1, 7.46], ['MnCO3', 'MnCO₃(s)', 'Mn2', 1, 9.3], ['FeCO3', 'FeCO₃(s)', 'Fe2', 1, 10.68], ['CoCO3', 'CoCO₃(s)', 'Co', 1, 9.98],
+  ['NiCO3', 'NiCO₃(s)', 'Ni', 1, 6.87], ['Ag2CO3', 'Ag₂CO₃(s)', 'Ag', 2, 11.09], ['ZnCO3', 'ZnCO₃(s)', 'Zn', 1, 10], ['CdCO3', 'CdCO₃(s)', 'Cd', 1, 13.74], ['PbCO3', 'PbCO₃(s)', 'Pb', 1, 13.13]])
+  solide(id, f, [[m, nu], ['carbonique-2', 1]], 0, pKs);
+solide('PbCl2', 'PbCl₂(s)', [['Pb', 1], ['Cl', 2]], 0, 4.78);
+solide('PbBr2', 'PbBr₂(s)', [['Pb', 1], ['Br', 2]], 0, 5.68, { note: 'pKs mesuré à force ionique 0,5 mol/L.' });
+solide('BaCrO4', 'BaCrO₄(s)', [['Ba', 1], ['chromate-2', 1]], 0, 9.67, { couleur: 'jaune' });
+solide('CuCrO4', 'CuCrO₄(s)', [['Cu', 1], ['chromate-2', 1]], 0, 5.44);
+solide('AgCN', 'AgCN(s)', [['Ag', 1], ['hcn-1', 1]], 0, 15.66);
+solide('MgF2', 'MgF₂(s)', [['Mg', 1], ['hf-1', 2]], 0, 8.18); solide('BaF2', 'BaF₂(s)', [['Ba', 1], ['hf-1', 2]], 0, 5.76); solide('PbF2', 'PbF₂(s)', [['Pb', 1], ['hf-1', 2]], 0, 7.44);
+solide('CdOH2', 'Cd(OH)₂(s)', [['Cd', 1]], 2, 14.35, { note: 'Forme β.' });
+solide('HgO', 'HgO(s)', [['Hg', 1]], 2, 25.44, { couleur: 'rouge', note: 'Forme rouge ; équilibre de la table : HgO + H₂O ⇌ Hg²⁺ + 2 HO⁻.' });
+solide('AlOH3', 'Al(OH)₃(s)', [['Al', 1]], 3, 33.5, { note: 'Forme α. Sa redissolution en ion aluminate en milieu basique n’est pas modélisée (pas de constante dans la table).' });
+for (const [id, f, m, nu, pKs] of [['CaIO3', 'Ca(IO₃)₂(s)', 'Ca', 1, 6.15], ['BaIO3', 'Ba(IO₃)₂(s)', 'Ba', 1, 8.81], ['ZnIO3', 'Zn(IO₃)₂(s)', 'Zn', 1, 5.41], ['CdIO3', 'Cd(IO₃)₂(s)', 'Cd', 1, 7.64], ['PbIO3', 'Pb(IO₃)₂(s)', 'Pb', 1, 12.61]])
+  solide(id, f, [[m, nu], ['iodique-1', 2]], 0, pKs);
+solide('AgIO3', 'AgIO₃(s)', [['Ag', 1], ['iodique-1', 1]], 0, 7.51);
+solide('BaC2O4', 'BaC₂O₄(s)', [['Ba', 1], ['oxalique-2', 1]], 0, 6, { note: 'pKs mesuré à 20 °C et force ionique 0,1 mol/L.' });
+solide('Ag3PO4', 'Ag₃PO₄(s)', [['Ag', 3], ['phosphorique-3', 1]], 0, 17.55, { couleur: 'jaune' });
+solide('Zn3PO42', 'Zn₃(PO₄)₂·4H₂O(s)', [['Zn', 3], ['phosphorique-3', 2]], 0, 35.3);
+solide('Fe3PO42', 'Fe₃(PO₄)₂·8H₂O(s)', [['Fe2', 3], ['phosphorique-3', 2]], 0, 36);
+solide('CaSO4', 'CaSO₄(s)', [['Ca', 1], ['sulfate-1', 1]], 0, 4.62); solide('Ag2SO4', 'Ag₂SO₄(s)', [['Ag', 2], ['sulfate-1', 1]], 0, 4.83);
+for (const [id, f, m, nu, pKs, extra] of [['MnS', 'MnS(s)', 'Mn2', 1, 13.5, { note: 'Forme verte.' }], ['FeS', 'FeS(s)', 'Fe2', 1, 18.1, { couleur: 'noir' }], ['CoS', 'CoS(s)', 'Co', 1, 25.6, { note: 'Forme β.' }],
+  ['NiS', 'NiS(s)', 'Ni', 1, 26.6, { note: 'Forme γ.' }], ['CuS', 'CuS(s)', 'Cu', 1, 36.1, { couleur: 'noir' }], ['Ag2S', 'Ag₂S(s)', 'Ag', 2, 50.1, { couleur: 'noir' }],
+  ['ZnS', 'ZnS(s)', 'Zn', 1, 24.7, { couleur: 'blanc', note: 'Forme α.' }], ['CdS', 'CdS(s)', 'Cd', 1, 27, { couleur: 'jaune' }], ['PbS', 'PbS(s)', 'Pb', 1, 27.5, { couleur: 'noir' }]])
+  solide(id, f, [[m, nu], ['h2s-2', 1]], 0, pKs, { ...extra, note: [extra.note, 'Le pKa de HS⁻/S²⁻ (13,9) de la table est discuté : la solubilité calculée des sulfures est indicative.'].filter(Boolean).join(' ') });
+// précipités rédox, écrits à partir des potentiels standard (Harvey 16.13) : condition Σ a·x = log Ks en composants
+const solideRedox = (id, f, st, logKs, extra) => SOL.push({ id, f, st, logKs, src: 'E', ...extra });
+solideRedox('CuI', 'CuI(s)', { Cu: 1, I: 1, e: 1 }, -0.86 / K_NERNST, { hote: 'Cu', couleur: 'blanc', redox: 'Cu²⁺ + I⁻ + e⁻ ⇌ CuI(s) : E° = 0,86 V', note: 'Iodure de cuivre(I) : base de l’iodométrie du cuivre (Cu²⁺ oxyde I⁻ en I₃⁻).' });
+solideRedox('MnO2', 'MnO₂(s)', { Mn2: 1, H: -4, e: -2 }, 2 * 1.23 / K_NERNST, { couleur: 'brun', redox: 'MnO₂(s) + 4 H⁺ + 2 e⁻ ⇌ Mn²⁺ : E° = 1,23 V', exclusDefaut: 'décoché d’office : en milieu acide, MnO₄⁻ et Mn²⁺ ne forment pas MnO₂ pendant un titrage (réaction lente) ; à cocher en milieu neutre ou basique' });
 export const SOLIDES = SOL;
 
 // ── réactifs versables : { id, formule, nom, famille, T: {composant: coefficient}, src } ──
@@ -144,6 +229,15 @@ rea('selmohr', '(NH₄)₂Fe(SO₄)₂', 'sel de Mohr (sulfate de fer(II) et d�
 rea('kmno4', 'KMnO₄', 'permanganate de potassium', OXRED, { K: 1, Mn2: 1, H: -8, e: -5 });
 rea('k2cr2o7', 'K₂Cr₂O₇', 'dichromate de potassium', OXRED, { K: 2, Cr3: 2, H: -14, e: -6 });
 rea('cerium4', 'Ce(SO₄)₂', 'sulfate de cérium(IV)', OXRED, { Ce3: 1, e: -1, sulfate: 2 });
+rea('cdno3', 'Cd(NO₃)₂', 'nitrate de cadmium', SELS, { Cd: 1, NO3: 2 });
+rea('hgno3', 'Hg(NO₃)₂', 'nitrate de mercure(II)', SELS, { Hg: 1, NO3: 2 });
+rea('alno3', 'Al(NO₃)₃', 'nitrate d’aluminium', SELS, { Al: 1, NO3: 3 });
+rea('alcl3', 'AlCl₃', 'chlorure d’aluminium', SELS, { Al: 1, Cl: 3 });
+rea('alun', 'KAl(SO₄)₂', 'alun (sulfate d’aluminium et de potassium)', SELS, { K: 1, Al: 1, sulfate: 2 });
+rea('cucl2', 'CuCl₂', 'chlorure de cuivre(II)', SELS, { Cu: 1, Cl: 2 });
+rea('zncl2', 'ZnCl₂', 'chlorure de zinc', SELS, { Zn: 1, Cl: 2 });
+rea('ferrocyanure', 'K₄Fe(CN)₆', 'hexacyanoferrate(II) de potassium (ferrocyanure)', OXRED, { K: 4, Fe3: 1, e: 1, hcn: 6 });
+rea('ferricyanure', 'K₃Fe(CN)₆', 'hexacyanoferrate(III) de potassium (ferricyanure)', OXRED, { K: 3, Fe3: 1, hcn: 6 });
 rea('diiode', 'I₃⁻ (KI₃)', 'diiode dissous dans l’iodure de potassium (ion triiodure)', OXRED, { K: 1, I: 3, e: -2 });
 export const REACTIFS = REA;
 export const reactif = id => REA.find(r => r.id === id);

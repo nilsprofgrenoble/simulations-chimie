@@ -98,13 +98,41 @@ export const SYSTEMES = [
   S('chromate', 'Acides minéraux', 'ion chromate (acide chromique)', [-0.2, 6.51], 0, '{H}CrO₄', 2, { noms: ['acide chromique', 'ion hydrogénochromate', 'ion chromate'], cation: 'K', note: 'pKa₁ mesuré à 20 °C. La dimérisation en ion dichromate n’est pas prise en compte (milieu peu concentré).' }),
   S('thiocyanate', 'Acides minéraux', 'ion thiocyanate', [0.9], 0, '{H}SCN', 1, { noms: ['acide thiocyanique', 'ion thiocyanate'], cation: 'K' }),
   S('thiosulfate', 'Acides minéraux', 'ion thiosulfate', [0.6, 1.6], 0, '{H}S₂O₃', 2, { noms: ['acide thiosulfurique', 'ion hydrogénothiosulfate', 'ion thiosulfate'] }),
+  // ── ajouts de la grande bibliothèque (17 déc., même table : Harvey 16.11 d'après Martell et Smith) ──
+  S('arsenique', 'Acides minéraux', 'acide arsénique', [2.24, 6.96, 11.50], 0, '{H}AsO₄', 3, { noms: ['acide arsénique', 'ion dihydrogénoarséniate', 'ion hydrogénoarséniate', 'ion arséniate'] }),
+  S('iodique', 'Acides minéraux', 'acide iodique', [0.77], 0, '{H}IO₃', 1, { noms: ['acide iodique', 'ion iodate'] }),
+  S('hypobromeux', 'Acides minéraux', 'acide hypobromeux', [8.63], 0, '{H}BrO', 1, { noms: ['acide hypobromeux', 'ion hypobromite'] }),
+  S('hypoiodeux', 'Acides minéraux', 'acide hypoiodeux', [10.64], 0, '{H}IO', 1, { noms: ['acide hypoiodeux', 'ion hypoiodite'] }),
+  S('nitrobenzoique2', 'Acides carboxyliques', 'acide 2-nitrobenzoïque', [2.179], 0, 'O₂NC₆H₄COO{H}', 1, { noms: ['acide 2-nitrobenzoïque', 'ion 2-nitrobenzoate'] }),
+  S('nitrobenzoique3', 'Acides carboxyliques', 'acide 3-nitrobenzoïque', [3.449], 0, 'O₂NC₆H₄COO{H}', 1, { noms: ['acide 3-nitrobenzoïque', 'ion 3-nitrobenzoate'] }),
+  S('nitrobenzoique4', 'Acides carboxyliques', 'acide 4-nitrobenzoïque', [3.442], 0, 'O₂NC₆H₄COO{H}', 1, { noms: ['acide 4-nitrobenzoïque', 'ion 4-nitrobenzoate'] }),
+  S('aminobenzoique', 'Acides carboxyliques', 'acide 2-aminobenzoïque (anthranilique)', [2.08, 4.96], 1, 'C₇{H}NO₂', 8, { noms: ['ion 2-carboxyanilinium', 'acide 2-aminobenzoïque', 'ion 2-aminobenzoate (anthranilate)'] }),
+  S('nitrophenol2', 'Phénols', '2-nitrophénol', [7.21], 0, 'O₂NC₆H₄O{H}', 1, { noms: ['2-nitrophénol', 'ion 2-nitrophénolate'] }),
+  S('nitrophenol3', 'Phénols', '3-nitrophénol', [8.39], 0, 'O₂NC₆H₄O{H}', 1, { noms: ['3-nitrophénol', 'ion 3-nitrophénolate'] }),
+  S('cresol2', 'Phénols', '2-méthylphénol (o-crésol)', [10.28], 0, 'CH₃C₆H₄O{H}', 1, { noms: ['2-méthylphénol (o-crésol)', 'ion 2-méthylphénolate'] }),
+  S('cresol4', 'Phénols', '4-méthylphénol (p-crésol)', [10.26], 0, 'CH₃C₆H₄O{H}', 1, { noms: ['4-méthylphénol (p-crésol)', 'ion 4-méthylphénolate'] }),
+  S('catechol', 'Phénols', 'catéchol (benzène-1,2-diol)', [9.40, 12.8], 0, 'C₆{H}O₂', 6, { noms: ['catéchol (benzène-1,2-diol)', 'ion hydrogénocatécholate', 'ion catécholate'] }),
+  S('resorcinol', 'Phénols', 'résorcinol (benzène-1,3-diol)', [9.30, 11.06], 0, 'C₆{H}O₂', 6, { noms: ['résorcinol (benzène-1,3-diol)', 'ion hydrogénorésorcinolate', 'ion résorcinolate'] }),
+  S('aminophenol2', 'Phénols', '2-aminophénol', [4.78, 9.97], 1, 'C₆{H}NO', 8, { noms: ['ion 2-hydroxyanilinium', '2-aminophénol', 'ion 2-aminophénolate'], note: 'Valeurs mesurées à 20 °C.' }),
+  S('toluidine2', 'Bases azotées', '2-méthylaniline (o-toluidine)', [4.447], 1, 'CH₃C₆H₄N{H}', 3, { noms: ['ion 2-méthylanilinium', '2-méthylaniline (o-toluidine)'] }),
+  S('toluidine4', 'Bases azotées', '4-méthylaniline (p-toluidine)', [5.084], 1, 'CH₃C₆H₄N{H}', 3, { noms: ['ion 4-méthylanilinium', '4-méthylaniline (p-toluidine)'] }),
+  S('oxine', 'Bases azotées', '8-hydroxyquinoléine (oxine)', [4.9, 9.81], 1, 'C₉{H}NO', 8, { noms: ['ion 8-hydroxyquinoléinium', '8-hydroxyquinoléine (oxine)', 'ion 8-quinolinolate'] }),
+  S('phenanthroline', 'Bases azotées', '1,10-phénanthroline', [4.86], 1, 'C₁₂{H}N₂', 9, { noms: ['ion phénanthrolinium', '1,10-phénanthroline'] }),
+  S('asparagine', 'Acides α-aminés', 'asparagine', [2.14, 8.72], 1, '{H}Asn', 2, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
+  S('glutamine', 'Acides α-aminés', 'glutamine', [2.17, 9.01], 1, '{H}Gln', 2),
+  S('methionine', 'Acides α-aminés', 'méthionine', [2.20, 9.05], 1, '{H}Met', 2, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
+  S('tryptophane', 'Acides α-aminés', 'tryptophane', [2.35, 9.33], 1, '{H}Trp', 2, { note: 'Valeurs mesurées à force ionique 0,1 mol/L.' }),
+  S('arginine', 'Acides α-aminés', 'arginine', [1.823, 8.991], 2, '{H}Arg', 3, { noms: ['ion argininium(2+)', 'ion argininium(1+)', 'arginine'], note: 'La 3e acidité (groupe guanidinium, pKa 12,48) est jugée peu fiable par la table : elle n’est pas prise en compte.' }),
+  S('sulfanilique', 'Autres', 'acide sulfanilique (4-aminobenzènesulfonique)', [3.232], 0, 'C₆{H}NO₃S', 7, { noms: ['acide sulfanilique', 'ion sulfanilate'] }),
+  S('dmg', 'Autres', 'diméthylglyoxime', [10.66, 12.0], 0, 'C₄{H}N₂O₂', 8, { noms: ['diméthylglyoxime (H₂dmg)', 'ion Hdmg⁻', 'ion dmg²⁻'], sels: { 1: 'diméthylglyoxime monosodique (NaHdmg)', 2: 'diméthylglyoxime disodique (Na₂dmg)' } }),
+  S('nta', 'Autres', 'NTA (acide nitrilotriacétique)', [1.1, 1.650, 2.940, 10.334], 1, '{H}NTA', 4, { noms: ['H₄NTA⁺ (NTA protoné)', 'acide nitrilotriacétique (H₃NTA)', 'ion H₂NTA⁻', 'ion HNTA²⁻', 'ion nitrilotriacétate (NTA³⁻)'], note: 'Valeurs mesurées à 20 °C et force ionique 0,1 mol/L. NTA³⁻ désigne N(CH₂COO)₃³⁻.', sels: { 0: 'NTA en milieu acide, chlorure (H₄NTACl)', 2: 'NTA monosodique (NaH₂NTA)', 3: 'NTA disodique (Na₂HNTA)', 4: 'NTA trisodique (Na₃NTA)' } }),
   // ── complexant ──
   S('edta', 'Autres', 'EDTA (acide éthylènediaminetétraacétique)', [0.0, 1.5, 2.0, 2.66, 6.16, 10.24], 2, '{H}Y', 6, { note: 'Valeurs mesurées à force ionique 0,1 mol/L. Y⁴⁻ désigne l’ion éthylènediaminetétraacétate.' }),
 ];
 
 // ── noms de chaque forme (relecture du 17 déc. : un nom différent par forme) ──
 // noms : nom de chaque forme (0 = la plus protonée) ; sels : nom de l'espèce versable quand l'usage a un nom à lui
-const AA = { glycine: 'glycin', alanine: 'alanin', valine: 'valin', leucine: 'leucin', isoleucine: 'isoleucin', serine: 'sérin', threonine: 'thréonin', proline: 'prolin', phenylalanine: 'phénylalanin' };
+const AA = { asparagine: 'asparagin', glutamine: 'glutamin', methionine: 'méthionin', tryptophane: 'tryptophan', glycine: 'glycin', alanine: 'alanin', valine: 'valin', leucine: 'leucin', isoleucine: 'isoleucin', serine: 'sérin', threonine: 'thréonin', proline: 'prolin', phenylalanine: 'phénylalanin' };
 const COMPLEMENTS = {
   malonique: { noms: ['acide malonique', 'ion hydrogénomalonate', 'ion malonate'] },
   succinique: { noms: ['acide succinique', 'ion hydrogénosuccinate', 'ion succinate'] },

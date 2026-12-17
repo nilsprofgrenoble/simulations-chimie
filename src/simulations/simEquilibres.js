@@ -45,13 +45,18 @@ export function preparer({ composants, especes, solides = [], pHFixe = null }, T
     T = { ...T }; delete T.H;
   }
   const base = composants.filter(c => c === 'H' || (c !== 'e' && Math.abs(T[c] || 0) > 0)), dansBase = new Set(base);
-  let avecE = especes.some(s => s.st.e && Object.keys(s.st).every(k => k === 'e' || dansBase.has(k)));   // e⁻ seulement si un couple rédox est présent
+  let avecE = [...especes, ...solides].some(s => s.st.e && Object.keys(s.st).every(k => k === 'e' || dansBase.has(k)));   // e⁻ seulement si un couple rédox est présent
   // Si toute la matière rédox est sous sa forme la plus réduite (ou la plus oxydée), le potentiel n'est pas défini :
   // on retire e⁻ et on ne garde, pour chaque élément, que les espèces de ce degré d'oxydation (sinon la recherche diverge).
   let degre = null;   // Map composant → rapport e/a imposé
+  // Élément « hôte » de l'électron dans une espèce ou un précipité : le champ hote s'il est donné (ex. CuI : le cuivre),
+  // sinon le seul composant de l'espèce qui porte un couple rédox (ex. Fe(CN)₆⁴⁻ : le fer)
+  const hotes = new Set();
+  for (const x of [...especes, ...solides]) { if (x.hote) hotes.add(x.hote); const ks = Object.keys(x.st).filter(k => k !== 'H' && k !== 'e'); if (x.st.e && ks.length === 1) hotes.add(ks[0]); }
+  const hoteDe = x => { if (x.hote) return x.hote; const hs = Object.keys(x.st).filter(k => hotes.has(k)); return hs.length === 1 ? hs[0] : null; };
   if (avecE) {
     const rap = new Map();   // composant → [min, max] du nombre d'électrons par unité de composant
-    for (const sp of especes) { const ks = Object.keys(sp.st).filter(k => k !== 'H' && k !== 'e'); if (ks.length !== 1 || !dansBase.has(ks[0])) continue; const r = (sp.st.e || 0) / sp.st[ks[0]]; const m = rap.get(ks[0]) || [r, r]; rap.set(ks[0], [Math.min(m[0], r), Math.max(m[1], r)]); }
+    for (const sp of [...especes, ...solides]) { const h = hoteDe(sp); if (!h || !dansBase.has(h)) continue; const r = (sp.st.e || 0) / sp.st[h]; const m = rap.get(h) || [r, r]; rap.set(h, [Math.min(m[0], r), Math.max(m[1], r)]); }
     let lo = 0, hi = 0; for (const [c, [mi, ma]] of rap) { lo += (T[c] || 0) * mi; hi += (T[c] || 0) * ma; }
     const Te = T.e || 0, eps = 1e-9 * Math.max(hi - lo, 1e-30);
     if (hi - lo <= 1e-30 || Te <= lo + eps) degre = new Map([...rap].map(([c, m]) => [c, m[0]]));
@@ -60,10 +65,10 @@ export function preparer({ composants, especes, solides = [], pHFixe = null }, T
   }
   const actifs = avecE ? [...base, 'e'] : base;
   const idx = new Map(actifs.map((c, j) => [c, j]));
-  const degreOk = st => { if (!degre) return true; const ks = Object.keys(st).filter(k => k !== 'H' && k !== 'e'); if (ks.length !== 1 || !degre.has(ks[0])) return !st.e; return Math.abs((st.e || 0) / st[ks[0]] - degre.get(ks[0])) < 1e-9; };
-  const garde = st => degreOk(st) && Object.keys(st).every(k => k === 'e' ? (degre ? true : idx.has(k)) : idx.has(k));
-  const sp = especes.filter(s => garde(s.st)).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
-  const so = solides.filter(s => garde(s.st)).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
+  const degreOk = x => { if (!degre) return true; const h = hoteDe(x); if (!h || !degre.has(h)) return !x.st.e; return Math.abs((x.st.e || 0) / x.st[h] - degre.get(h)) < 1e-9; };
+  const garde = x => degreOk(x) && Object.keys(x.st).every(k => k === 'e' ? (degre ? true : idx.has(k)) : idx.has(k));
+  const sp = especes.filter(garde).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
+  const so = solides.filter(garde).map(s => ({ ...s, a: actifs.map(c => s.st[c] || 0) }));
   return { comps: actifs, idx, sp, so, T: actifs.map(c => T[c] || 0), pHFixe: pHFixe != null && Number.isFinite(pHFixe) ? pHFixe : null };
 }
 

@@ -245,8 +245,12 @@ export function SimulateurTitrage() {
   // Fe(OH)₃(s) décoché d'office quand le bécher contient du fer(III) et que la burette ne verse pas de base :
   // à la paillasse, la solution reste limpide (précipitation lente) ; avec de la soude, le précipité se forme bien
   const feIII = !!p && !verseUneBase(p.burette.id) && p.becher.some(x => { const r = reactif(x.id); return r && (r.T.Fe3 || 0) > (r.T.e || 0); });
-  const ferExclu = feIII && !(E.inclus || []).includes('FeOH3');
-  const exclus = useMemo(() => [...(E.exclus || []), ...(ferExclu && !(E.exclus || []).includes('FeOH3') ? ['FeOH3'] : [])], [E.exclus, ferExclu]);
+  // précipités décochés d'office (raison affichée sous la case), sauf si l'utilisateur les a recochés
+  const inclus = E.inclus || [];
+  const raisonsDefaut = {}; if (feIII && !inclus.includes('FeOH3')) raisonsDefaut.FeOH3 = 'décoché d’office : une solution de fer(III) reste limpide à la paillasse (précipitation lente)';
+  for (const so of SOLIDES) if (so.exclusDefaut && !inclus.includes(so.id)) raisonsDefaut[so.id] = so.exclusDefaut;
+  const cleDefaut = Object.keys(raisonsDefaut).join(',');
+  const exclus = useMemo(() => [...new Set([...(E.exclus || []), ...(cleDefaut ? cleDefaut.split(',') : [])])], [E.exclus, cleDefaut]);
   const inv = useMemo(() => (p ? inventaire(p) : { comps: [], solides: [], redox: false, argent: false }), [p]);
   const electrodes = [...(inv.redox ? [['pt', 'platine (couple rédox)']] : []), ...(inv.argent ? [['ag', 'argent (ion Ag⁺)']] : [])];
   const electrode = electrodes.some(([k]) => k === E.electrode) ? E.electrode : (electrodes[0] || ['pt'])[0];
@@ -367,8 +371,8 @@ export function SimulateurTitrage() {
     {inv.solides.length > 0 && <fieldset data-precipites="1" style={{ border: `1px solid ${KIT.bord}`, borderRadius: 10, margin: '10px 0 0', padding: '6px 10px 8px' }}>
       <legend style={{ fontSize: 14, fontWeight: 700, padding: '0 4px' }}>Précipités possibles</legend>
       {inv.solides.map(id => { const so = SOLIDES.find(x => x.id === id); return <label key={id} style={{ display: 'block', fontSize: 14 }}><input type="checkbox" data-solide={id} checked={!exclus.includes(id)}
-        onChange={ev => maj(ev.target.checked ? { exclus: (E.exclus || []).filter(x => x !== id), inclus: [...(E.inclus || []).filter(x => x !== id), id] } : { exclus: [...(E.exclus || []).filter(x => x !== id), id], inclus: (E.inclus || []).filter(x => x !== id) })}/> {so.f} (pKs = {virgule(so.pKs)}){so.couleur ? `, ${so.couleur}` : ''}
-        {id === 'FeOH3' && ferExclu && <span style={{ display: 'block', marginLeft: 22, fontSize: 12.5, color: KIT.txt2 }}>décoché d’office : une solution de fer(III) reste limpide à la paillasse (précipitation lente)</span>}</label>; })}
+        onChange={ev => maj(ev.target.checked ? { exclus: (E.exclus || []).filter(x => x !== id), inclus: [...(E.inclus || []).filter(x => x !== id), id] } : { exclus: [...(E.exclus || []).filter(x => x !== id), id], inclus: (E.inclus || []).filter(x => x !== id) })}/> {so.f} ({so.pKs != null ? `pKs = ${virgule(so.pKs)}` : so.redox}){so.couleur ? `, ${so.couleur}` : ''}
+        {raisonsDefaut[id] && <span style={{ display: 'block', marginLeft: 22, fontSize: 12.5, color: KIT.txt2 }}>{raisonsDefaut[id]}</span>}</label>; })}
       <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2 }}>Décochez un précipité qui ne se forme pas en pratique (formation lente, sursaturation) : il est alors exclu du calcul.</p>
     </fieldset>}
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
@@ -458,7 +462,7 @@ export function SimulateurTitrage() {
               ...couples.map(x => `${x.nom} : pKa ${x.pKas.map(v => virgule(v)).join(' ; ')}`),
               ...autres.filter(x => x.redox).map(x => x.redox),
               ...autres.filter(x => !x.redox).map(x => `${x.f} : ${x.constante || `log β = ${virgule(Number(x.logK.toFixed(2)))}`}`),
-              ...solidesPresents.map(x => `${x.f} : pKs = ${virgule(x.pKs)}`)].join(' — ')}.</>}</p>}
+              ...solidesPresents.map(x => `${x.f} : ${x.pKs != null ? `pKs = ${virgule(x.pKs)}` : x.redox}`)].join(' — ')}.</>}</p>}
             {notes.map(t => <p key={t} style={{ margin: '0 0 4px' }}>{t}</p>)}
             <p style={{ margin: 0 }}>Sources : {sourcesTxt.join(' ; ') || SOURCES.DEF}{E.indic && grandeur === 'pH' ? ' ; ' + SOURCE_INDIC : ''}. Ke = 1,0·10⁻¹⁴.</p>
           </div>
