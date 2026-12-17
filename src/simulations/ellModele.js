@@ -74,11 +74,13 @@ export function tirageContinu(rnd) {
     const Qaq = tire(rnd, [200, 400, 500, 800, 1000]), Qorg = tire(rnd, [100, 150, 200, 250, 400]), c0 = tire(rnd, [0.05, 0.08, 0.1, 0.12, 0.2]);
     const cR = tire(rnd, [0.002, 0.004, 0.005, 0.008, 0.01]);
     const b = continu({ Qaq, c0, Qorg, cR });
-    if (!b || Qorg >= Qaq || b.cE > 2) continue;
-    const cible = tire(rnd, ['cE', 'eta']);
+    if (!b || Qorg >= Qaq || b.cE > 4 * c0) continue;   // à l'équilibre avec K = 4 : c_E ≤ K·c₀
+    const cible = tire(rnd, ['cE', 'cE', 'cE', 'eta']);
     const vrai = cible === 'cE' ? b.cE : b.eta * 100;
     const pieges = cible === 'cE' ? [Qaq * c0 / Qorg, Qorg * (c0 - cR) / Qaq] : [cR / c0 * 100, b.cE / c0 * 100];
     if (pieges.some(p => Math.abs(p - vrai) < 0.06 * vrai)) continue;
+    const r1 = Number(vrai.toPrecision(1));   // une réponse arrondie à 1 chiffre ne doit pas déclencher un piège
+    if (pieges.some(p => Math.abs(p - r1) < 0.03 * r1)) continue;
     return { ...b, cible, vrai, pieges, unite: cible === 'cE' ? 'mol/L' : '%' };
   }
 }
