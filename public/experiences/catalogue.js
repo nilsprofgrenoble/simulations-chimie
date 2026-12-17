@@ -123,6 +123,7 @@ window.EXPERIENCES = {
     ],
     cmd: "5:Tester l'électrode|1:Étalonnage de la pompe|2:Titrage classique|3:Titrage automatique (seuil Eeq)|6:Titrage automatique (dérivée)|4:Rinçage|0:Arrêter",
     colonnes: 'V (mL);E (V)',
+    modele: { sim: 436, libelle: 'Comparer à la simulation' },   // ouvre le simulateur de titrages : les mesures y arrivent en direct (experiences/modele-direct.js)
     essaiPour: ['2', '3', '6'],   // commandes qui ouvrent un nouvel essai (titrages) ; 0, 1, 4, 5 ne touchent pas aux mesures
     fin: 'aucune',   // commandes envoyées sans fin de ligne (comme « Pas de fin de ligne » du moniteur série) : un \n en trop était lu par le programme (boucle, « Arrêter » sans effet)
     montage: 'titrateur',
@@ -168,6 +169,7 @@ window.EXPERIENCES = {
     ],
     cmd: "5:Lire la sonde (étalonnage)|1:Étalonnage de la pompe|2:Titrage classique|3:Titrage automatique (seuil de pH)|6:Titrage automatique (dérivée)|4:Rinçage|0:Arrêter",
     colonnes: 'V (mL);pH',
+    modele: { sim: 436, libelle: 'Comparer à la simulation' },   // simulateur de titrages, suivi pH-métrique
     essaiPour: ['2', '3', '6'],
     fin: 'aucune',
     montage: 'titrateur-ph',

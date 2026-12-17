@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KIT, lireNombre, useEtatPersistant } from "../commun";
 import { CLE_ARDUINO } from "../passerelleArduino";
+import { useMesuresArduino } from "./chateauLaboMesures";
 import { SOURCES, SYSTEMES, trouver } from "./simTitrageCatalogue";
 import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol } from "./simChimie";
 import { courbe, inventaire, pointUnique, repartitionPoint } from "./simTitrageG";
@@ -43,6 +44,18 @@ const GARDEES = [{ trait: '7 5', c: '#64748b' }, { trait: '2 4', c: '#64748b' },
 const fabriqueVal = (p, grandeur, corrige, electrode, ref, px) => (grandeur === 'sigma' ? q => sigmaAffichee(p, q, corrige) : grandeur === 'E' ? q => potentiel(q, electrode, ref)
   : grandeur === 'pX' ? q => (q.libres[px] != null ? -q.libres[px] : null) : q => q.pH);
 const horodatage = () => Date.now();
+// Ouvert depuis la page Arduino d'un titrateur (« Comparer à la simulation ») : ?sim=436&tp=titrateur ou titrateur-ph
+const TP_TITRATEURS = { titrateur: { grandeur: 'E', electrode: 'pt' }, 'titrateur-ph': { grandeur: 'pH' } };
+const tpDeLUrl = () => { try { const t = new URLSearchParams(window.location.search).get('tp'); return TP_TITRATEURS[t] ? t : ''; } catch { return ''; } };
+// Mesures reçues : titres « V (mL);E (V) » ; on garde le dernier essai qui a des points
+function mesuresDe(m) {
+  if (!m || !m.essais.length) return null;
+  const titres = String(m.titres || '').split(/[;\t]/).map(t => t.trim());
+  const essai = [...m.essais].reverse().find(e => e.lignes.length);
+  if (!essai) return null;
+  const pts = essai.lignes.map(l => ({ V: Number(String(l[0]).replace(',', '.')), y: Number(String(l[1]).replace(',', '.')) })).filter(q => Number.isFinite(q.V) && Number.isFinite(q.y));
+  return { pts, nom: essai.nom, grandeur: /ph/i.test(titres[1] || '') ? 'pH' : 'E', titre: titres[1] || 'mesure' };
+}
 // Nom d'un « élément » de la répartition : le composant et sa forme de référence (ex. « fer (Fe³⁺, Fe²⁺…) »)
 const NOMS_ELEMENTS = { Fe3: 'fer', Mn2: 'manganèse', Ce3: 'cérium', Cr3: 'chrome', I: 'iode', thiosulfate: 'soufre du thiosulfate', Ag: 'argent', Cl: 'chlorure', Br: 'bromure', Ca: 'calcium', Mg: 'magnésium',
   Ba: 'baryum', Pb: 'plomb', Zn: 'zinc', Cu: 'cuivre', Ni: 'nickel', Co: 'cobalt', edta: 'EDTA', ammonium: 'ammoniac / ammonium', sulfate: 'sulfate', chromate: 'chromate' };
@@ -121,7 +134,7 @@ const graduationsEntre = (min, max, cible) => { const brut = (max - min) / cible
 const graduations = (max, cible) => { const brut = max / cible, p = 10 ** Math.floor(Math.log10(brut)), pas = [1, 2, 5, 10].map(k => k * p).find(s => s >= brut) || p * 10; const t = []; for (let x = 0; x <= max + 1e-9; x += pas) t.push(Number(x.toFixed(10))); return t; };
 
 // serie : { val (point → ordonnée), max, pas, nom, unite } ; pour le pH : max 14, pas 2
-function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, indic, formes, etroit, serie, absente }) {
+function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, indic, formes, etroit, serie, absente, mesures = null }) {
   const boite = useRef(null), W = useLargeur(boite);
   const fs = etroit ? 13 : 16, mg = { g: etroit ? 38 : 52, d: derivee ? (etroit ? 40 : 56) : 16, h: 14, b: etroit ? 38 : 46 };
   const H1 = etroit ? 270 : 390, H2 = etroit ? 180 : 230;
@@ -167,6 +180,11 @@ function Graphiques({ pts, gardees, Vmax, curseur, setCurseur, derivee, repart, 
         {absente ? <text x={mg.g + lx / 2} y={H1 / 2} fontSize={fs} textAnchor="middle" fill="#b45309" fontWeight="700">{absente}</text> : <>
           <path data-courbe-ph="1" data-grandeur={serie.nom} d={chemin(pts, q => X(q.V), q => { const v = serie.val(q); return v == null ? NaN : Y1(v); })} fill="none" stroke={ACCENT} strokeWidth="3"/>
           {Number.isFinite(valeurPour(pts, curseur, serie.val)) && <circle cx={xc} cy={Y1(valeurPour(pts, curseur, serie.val))} r="5" fill="#fff" stroke="#0f172a" strokeWidth="2"/>}</>}
+        {mesures && <g data-mesures-carte={mesures.pts.length}>
+          {mesures.pts.filter(q => q.V >= 0 && q.V <= Vmax).map((q, i) => <rect key={i} x={X(q.V) - 3.5} y={Y1(q.y) - 3.5} width="7" height="7" fill="#fff" stroke="#b91c1c" strokeWidth="1.8"/>)}
+          <rect x={W - mg.d - 150} y={mg.h + 4} width="9" height="9" fill="#fff" stroke="#b91c1c" strokeWidth="1.8"/>
+          <text x={W - mg.d - 136} y={mg.h + 12} fontSize={fs - 2} fill="#7f1d1d">mesures de la carte</text>
+        </g>}
         <line x1={xc} y1={mg.h} x2={xc} y2={H1 - mg.b} stroke="#0f172a" strokeWidth="1.5"/>
       </svg>
       {repart && formes.length > 0 && <svg width={W} height={H2} viewBox={`0 0 ${W} ${H2}`} role="img" aria-label="Répartition des espèces en pourcentage" {...pointeur} style={{ display: 'block', touchAction: 'none', cursor: 'ew-resize', marginTop: 4 }}>
@@ -194,7 +212,19 @@ function valeurPour(pts, V, val) { // interpolation sur la courbe affichée (le 
 
 // ── page ──
 export function SimulateurTitrage() {
+  const [tp] = useState(tpDeLUrl);
+  // venant d'un titrateur : la grandeur suivie est celle de la carte (une fois, à l'ouverture ; l'élève peut ensuite la changer)
+  useState(() => {
+    if (!tp) return 0;
+    try {
+      const brut = window.localStorage.getItem(CLE), e = brut ? JSON.parse(brut) : (tp === 'titrateur' ? { becher: [{ id: 'selmohr', c: '0,100' }, { id: 'h2so4', c: '0,5' }], V0: '10', Veau: '50', burette: { id: 'kmno4', c: '0,020' }, Vb: 25 } : {});
+      window.localStorage.setItem(CLE, JSON.stringify({ ...INIT, ...e, ...TP_TITRATEURS[tp] }));
+    } catch { /* navigation privée : réglages par défaut */ }
+    return 0;
+  });
   const [E, setE] = useEtatPersistant(CLE, INIT);
+  const recu = useMesuresArduino(tp || 'aucun');
+  const mesures = useMemo(() => (tp ? mesuresDe(recu) : null), [tp, recu]);
   const [curseurBrut, setCurseur] = useState(0), [gardees, setGardees] = useState([]), [notice, setNotice] = useState(false), [msg, setMsg] = useState('');
   const [bloc, setBloc] = useState('becher');   // téléphone : un seul bloc de réglages ouvert
   const racine = useRef(null), Wp = useLargeur(racine), etroit = Wp < 860;
@@ -212,9 +242,11 @@ export function SimulateurTitrage() {
   const conducti = grandeur === 'sigma', potentio = grandeur === 'E', modePX = grandeur === 'pX';
   const pts = useMemo(() => { if (!p) return []; const r = courbe(p, Vmax, etroit ? 250 : 400, { exclus }); r.forEach(q => { q.rep = repartitionPoint(q); }); return r; }, [p, Vmax, etroit, exclus]);
   const manquants = conducti && pts.manquants ? pts.manquants : [];
+  // les mesures de la carte se tracent seulement sur la grandeur qu'elles représentent (E sur la potentiométrie, pH sur la pH-métrie)
+  const mesuresVisibles = mesures && mesures.pts.length && ((mesures.grandeur === 'E' && grandeur === 'E') || (mesures.grandeur === 'pH' && grandeur === 'pH')) ? mesures : null;
   const serie = (() => {   // calcul léger (quelques centaines de points) : pas de mémorisation
     const borne = (val, nom, unite, pas0 = 6, min0 = null) => {
-      const v = pts.map(val).filter(Number.isFinite); if (!v.length) return { val, min: 0, max: 1, nom, unite };
+      const v = [...pts.map(val), ...(mesuresVisibles ? mesuresVisibles.pts.map(q => q.y) : [])].filter(Number.isFinite); if (!v.length) return { val, min: 0, max: 1, nom, unite };
       const lo = min0 != null ? min0 : Math.min(...v), hi = Math.max(...v), marge = (hi - lo || 1) * 0.06;
       const t = graduationsEntre(min0 != null ? min0 : lo - marge, hi + marge, pas0), d = t[1] - t[0] || 1;
       return { val, min: min0 != null ? min0 : Math.min(t[0], lo - marge > t[0] ? t[0] : t[0] - d), max: t[t.length - 1] >= hi + marge * 0.5 ? t[t.length - 1] : t[t.length - 1] + d, nom, unite };
@@ -296,8 +328,8 @@ export function SimulateurTitrage() {
         style={{ ...petitBouton, padding: '8px 6px', opacity: possible ? 1 : 0.45, background: grandeur === k ? ACCENT : '#fff', color: grandeur === k ? '#fff' : KIT.txt, borderColor: grandeur === k ? ACCENT : KIT.bord }}>{t}</button>)}
     </div>
     {potentio && <div style={{ display: 'grid', gap: 6, marginBottom: 8, fontSize: 14.5 }}>
-      <label>Électrode de mesure{' '}<select data-electrode="1" value={electrode} onChange={ev => maj({ electrode: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, maxWidth: '100%' }}>{electrodes.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-      <label>Référence{' '}<select data-reference="1" value={E.ref} onChange={ev => maj({ ref: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, maxWidth: '100%' }}>{REFERENCES.map(r => <option key={r.id} value={r.id}>{r.nom}{r.E ? ` (+${virgule(r.E)} V)` : ''}</option>)}</select></label>
+      <label>Électrode de mesure{' '}<select data-electrode="1" value={electrode} onChange={ev => maj({ electrode: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, width: '100%', marginTop: 4 }}>{electrodes.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+      <label>Référence{' '}<select data-reference="1" value={E.ref} onChange={ev => maj({ ref: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8, width: '100%', marginTop: 4 }}>{REFERENCES.map(r => <option key={r.id} value={r.id}>{r.nom}{r.E ? ` (+${virgule(r.E)} V)` : ''}</option>)}</select></label>
     </div>}
     {modePX && <label style={{ display: 'block', fontSize: 14.5, marginBottom: 8 }}>Ion suivi{' '}<select data-px="1" value={px} onChange={ev => maj({ px: ev.target.value })} style={{ fontSize: 14.5, borderRadius: 8 }}>{pxPossibles.map(c => <option key={c} value={c}>{nomPX(c)} = −log [{COMPOSANTS.get(c).f}]</option>)}</select></label>}
     {conducti && <label style={{ display: 'block', fontSize: 14.5, marginBottom: 6 }}><input type="checkbox" data-corrige="1" checked={E.corrige} onChange={ev => maj({ corrige: ev.target.checked })}/> σ corrigée de la dilution, σ × (V₀ + V<sub>eau</sub> + V) / (V₀ + V<sub>eau</sub>)</label>}
@@ -356,10 +388,16 @@ export function SimulateurTitrage() {
             {erreur ? <p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</p> : <>
               {!diag.ok && <p role="status" data-alerte-burette="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
                 {diag.raison === 'au-dela' ? `Aucun saut de ${serie.nom} dans la burette : il se produirait au-delà. Réduisez la prise d’essai ou augmentez la concentration du titrant.` : `Aucun saut de ${serie.nom} net, même au-delà de la burette : le titrage ne serait pas exploitable ainsi (espèce trop diluée, réaction trop peu favorable ?).`}</p>}
+              {tp && <p role="status" data-etat-mesures={recu.statut} style={{ margin: '0 0 8px', padding: '8px 10px', borderRadius: 10, fontSize: 14.5, background: recu.statut === 'direct' ? '#ecfdf5' : '#fff7ed', border: `1px solid ${recu.statut === 'direct' ? '#10b981' : '#f59e0b'}` }}>
+                {recu.statut === 'aucun' ? 'En attente des mesures : gardez ouverte la page Arduino du titrateur (elle envoie ses mesures à cet onglet).'
+                  : recu.statut === 'direct' ? `Mesures en direct de la ${recu.carte === 'demo' ? 'démonstration' : 'carte'} : ${mesures ? `${mesures.pts.length} points (${mesures.nom})` : 'pas encore de point'}${recu.pause ? ', en pause' : ''}.`
+                  : <>Mesures arrêtées : la page Arduino est fermée. <a href={`${import.meta.env.BASE_URL || '/'}arduino-direct.html?tp=${tp}`}>Rouvrir la page Arduino</a> ; les points reçus restent affichés.</>}
+                {mesures && !mesuresVisibles && ` Elles sont tracées en ${mesures.grandeur === 'E' ? 'potentiométrie' : 'pH-métrie'} (carte Affichage).`}
+                {mesuresVisibles && mesures.grandeur === 'E' && ' La carte envoie la tension qu’elle mesure : choisissez la même électrode de référence que sur le montage pour comparer.'}</p>}
               {manquants.length > 0 && <p role="status" data-sigma-absente="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
                 Conductivité non simulée : la conductivité ionique molaire de {manquants.join(', ')} n’est pas dans les tables utilisées, et on n’invente pas de valeur. Choisissez la pH-métrie, ou d’autres espèces.</p>}
               <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} indic={grandeur === 'pH' ? E.indic : ''} formes={formes} etroit={etroit}
-                serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''}/>
+                serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''} mesures={mesuresVisibles}/>
               {lecture && <div data-lecture="1" aria-live="polite" style={{ marginTop: 8, padding: '8px 10px', background: KIT.fond, borderRadius: 10, fontSize: etroit ? 14.5 : 16, lineHeight: 1.5 }}>
                 <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : (conducti ? ecrireS(lecture.val) : ecrire(lecture.val, potentio ? 3 : 2)) + (serie.unite ? ' ' + serie.unite : '')}` : ''}</b>
                 {grandeur !== 'pH' && potentio && lecture.val == null && <span> (une seule forme du couple rédox est présente)</span>}
