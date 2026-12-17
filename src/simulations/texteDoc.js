@@ -10,6 +10,7 @@
 //  La partie DOM (lireDom, rendreDans) est testée dans le navigateur ; la partie sans DOM (compter, texteBrut, versHtml…) par texteDoc.test.mjs.
 // ════════════════════════════════════════════════════════════════════════════
 import { dessinSur, dessinVersSvg } from './texteDessin.js';
+import { estImageDoc, srcAffichable, demanderImages } from './texteImagesDoc.js';
 import { fusionsSures, carteFusions } from './texteTableau.js';
 import { decoderEq, encoderEq, eqVersHtml, eqVersTexte, remplacerEqHtml, eqEnTexte, CSS_EQ } from './texteEquation.js';
 export const TYPES = ['p', 'h1', 'h2', 'h3', 'ul', 'ol'];
@@ -49,7 +50,7 @@ function figSure0(f) {
   }
   // lw (facultatif) : largeur de l'image en % de la largeur du texte, réglée en tirant le coin de l'image (absent : taille naturelle, au plus la largeur du texte)
   const lw = Number(f.lw), taille = Number.isFinite(lw) && lw >= LARGEUR_IMAGE_MIN && lw <= 100 ? { lw: Math.round(lw * 10) / 10 } : {};
-  if (f.k === 'photo' && typeof f.src === 'string' && f.src.length <= PHOTO_MAX && RE_PHOTO.test(f.src)) return { k: 'photo', src: f.src, leg, ...taille };
+  if (f.k === 'photo' && typeof f.src === 'string' && ((f.src.length <= PHOTO_MAX && RE_PHOTO.test(f.src)) || estImageDoc(f.src))) return { k: 'photo', src: f.src, leg, ...taille };   // image gardée dans le document, ou rangée à part (img:…)
   if (f.k === 'img' && typeof f.svg === 'string' && /^<svg[\s>]/.test(f.svg) && f.svg.length <= SVG_MAX) return { k: 'img', svg: f.svg, leg, ...taille };
   if (f.k === 'dessin') { const d = dessinSur(f); return d ? { ...d, leg, ...taille } : null; }   // dessin fait dans le compte rendu (texteDessin.js)
   return null;
@@ -119,7 +120,9 @@ function construireFig(doc, el, f) {
   }
   if (f.k === 'img' || f.k === 'photo' || f.k === 'dessin') {   // image dans un cadre, avec une poignée au coin pour la redimensionner
     const cad = doc.createElement('span'); cad.className = 'tx-img-cadre';
-    const i = doc.createElement('img'); i.src = f.k === 'img' ? urlSvg(f.svg) : f.k === 'dessin' ? urlSvg(dessinVersSvg(f)) : f.src; i.alt = f.leg || ({ img: 'Graphique', photo: 'Image', dessin: 'Dessin' })[f.k]; i.className = 'tx-img' + (f.k === 'dessin' ? ' tx-dessin' : ''); i.draggable = false;
+    const i = doc.createElement('img'); i.src = f.k === 'img' ? urlSvg(f.svg) : f.k === 'dessin' ? urlSvg(dessinVersSvg(f)) : srcAffichable(f.src);
+    if (f.k === 'photo' && estImageDoc(f.src)) i.setAttribute('data-img-doc', f.src);   // image rangée à part : son lien est demandé au serveur si besoin
+    i.alt = f.leg || ({ img: 'Graphique', photo: 'Image', dessin: 'Dessin' })[f.k]; i.className = 'tx-img' + (f.k === 'dessin' ? ' tx-dessin' : ''); i.draggable = false;
     if (f.k === 'dessin' && !f.lw) i.style.width = Math.min(100, Math.round(f.w / 6.5)) + 'cqi';   // taille par défaut : 650 unités du dessin = toute la largeur du texte
     if (f.lw) i.style.width = f.lw + 'cqi';
     const p = doc.createElement('span'); p.className = 'tx-img-poignee'; p.title = 'Tirer pour agrandir ou réduire l’image (double-clic : taille d’origine)'; p.setAttribute('aria-hidden', 'true');
@@ -343,6 +346,7 @@ export function rendreDans(racine, etat, verrou = false) {
     frag.appendChild(el);
   });
   racine.replaceChildren(frag);
+  demanderImages(racine);   // images rangées à part dont le lien n'est pas encore connu
 }
 // Nettoie un document venu du serveur (jamais confiance) : types, alignements, contenu, nombre de blocs.
 export function assainirDoc(e) {
@@ -429,7 +433,7 @@ export function versHtml(e, titre = 'Document', { decouper = false, ids = false,
       const leg = f.leg ? `<p style="text-align:center;font-size:10pt"><i>${esc(f.leg)}</i></p>` : '';
       const lw = f.fl ? 'width:100%;' : f.lw ? `width:${f.lw}%;` : '';
       if (f.k === 'img') corps += `<p style="text-align:center"><img src="${urlSvg(f.svg)}" alt="Graphique" style="${lw}max-width:100%"></p>${leg}`;
-      else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${f.src}" alt="Image" style="${lw}max-width:100%"></p>${leg}`;
+      else if (f.k === 'photo') corps += `<p style="text-align:center"><img src="${srcAffichable(f.src)}"${estImageDoc(f.src) ? ` data-img-doc="${f.src}"` : ''} alt="Image" style="${lw}max-width:100%"></p>${leg}`;
       else if (f.k === 'dessin') corps += `<p style="text-align:center"><img src="${urlSvg(dessinVersSvg(f))}" alt="Dessin" style="${lw || `width:${Math.min(100, Math.round(f.w / 6.5))}%;`}max-width:100%"></p>${leg}`;
       else {
         // rows : [[indice de ligne d'origine, cellules]…] (l'indice sert à retrouver la mise en forme des cases)

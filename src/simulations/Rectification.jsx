@@ -228,7 +228,7 @@ export function SimulationRectification() {
   const exploration = (
     <div className="rct-ex">
       <div className="rct-a" style={{ display: 'grid', gap: 8 }}>
-        {bE && <AnimationRectif v={{ F: nb(P.F, 0), zF: f2(P.zF), xD: f2(P.xD), xW: f2(P.xW), D: g1(bE.D), W: g1(bE.W), L: g1(rE.L), V: g1(rE.V), Lb: g1(rE.Lbas), Vb: g1(rE.Vbas) }} q={{ F: P.F, D: bE.D, W: bE.W, L: rE.L, V: rE.V, Lb: rE.Lbas, Vb: rE.Vbas }} titre="La colonne en marche (bulles et gouttes proportionnelles aux débits)"/>}
+        {bE && <AnimationRectif v={{ F: nb(P.F, 0), zF: f2(P.zF), xD: f2(P.xD), xW: f2(P.xW), D: g1(bE.D), W: g1(bE.W), L: g1(rE.L), V: g1(rE.V), Lb: g1(rE.Lbas), Vb: g1(rE.Vbas) }} q={{ F: P.F, D: bE.D, W: bE.W, L: rE.L, V: rE.V, Lb: rE.Lbas, Vb: rE.Vbas }} titre="La colonne en marche (plus le débit est grand, plus il y a de bulles et de gouttes ; la densité est limitée pour rester lisible)"/>}
         {!touche && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Changez une composition ou le taux de reflux : les débits se recalculent.</div>}
         {bE
           ? <div style={{ position: 'relative' }}><SvgColonne v={{ F: nb(P.F, 0), zF: f2(P.zF), xD: f2(P.xD), xW: f2(P.xW), D: g1(bE.D), W: g1(bE.W), L: g1(rE.L), V: g1(rE.V), Lb: g1(rE.Lbas), Vb: g1(rE.Vbas) }} q={{ F: P.F, D: bE.D, W: bE.W, L: rE.L, V: rE.V, Lb: rE.Lbas, Vb: rE.Vbas }} montre={{ reflux: true, bas: true }} etroit={etroit} titre="Une colonne dont on règle le cahier des charges"/></div>

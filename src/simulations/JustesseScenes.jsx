@@ -55,6 +55,7 @@ export function SvgStudent({ nu, alpha = 0.05, t = null, normale = false, etroit
       <text x={X(-A) + 4} y={yA - 18} fontSize={fs - 1} fontWeight="700" fill="#c2410c" style={halo}>rejet</text>
       <text x={X(A) - 4} y={yA - 18} textAnchor="end" fontSize={fs - 1} fontWeight="700" fill="#c2410c" style={halo}>rejet</text>
       {t != null && Number.isFinite(t) && t <= A && <g><line x1={X(t)} x2={X(t)} y1={yA - 40} y2={yA} stroke={VIOLET} strokeWidth="3"/><circle cx={X(t)} cy={yA - 40} r="6" fill="#fff" stroke={VIOLET} strokeWidth="3"/><text x={X(t)} y={yA - 50} textAnchor="middle" fontSize={fs} fontWeight="700" fill={VIOLET} style={halo}>t</text></g>}
+      {t != null && Number.isFinite(t) && t > A && <text x={X(A) - 4} y={yA - 36} textAnchor="end" fontSize={fs} fontWeight="700" fill={VIOLET} style={halo}>t = {nbf(t, 1)} ▶ hors du graphique</text>}
       <text x={x1} y={yA + 38} textAnchor="end" fontSize={fs - 1} fill={GRIS}>ν = {nu} · {normale ? 'pointillés : loi normale' : `risque ${nomRisque(alpha)}`}</text>
     </svg>);
 }
@@ -98,7 +99,7 @@ export function TableStudent({ niveaux = NIVEAUX }) {
 }
 export function TableDixon({ niveaux = NIVEAUX }) {
   return (<div style={{ maxWidth: 360, margin: '0 auto' }}>
-    <div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Table de Dixon : valeur critique Q<sub>c</sub> (test simple r<sub>10</sub>)</div>
+    <div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Table de Dixon : valeur critique Q<sub>c</sub> (test simple r<sub>10</sub>, bilatéral)</div>
     <table style={{ borderCollapse: 'collapse', width: '100%' }}><thead><tr><th style={thS}>n</th>{niveaux.map(a => <th key={a} style={thS}>risque {nomRisque(a)}</th>)}</tr></thead>
       <tbody>{N_DIXON.map((nn, k) => <tr key={nn}><td style={{ ...tdS, fontWeight: 700 }}>{nn}</td>{niveaux.map(a => <td key={a} style={tdS}>{nbf(Q_DIXON[a][k], 3)}</td>)}</tr>)}</tbody></table>
   </div>);

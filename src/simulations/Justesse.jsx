@@ -111,7 +111,7 @@ export function SimulationJustesse() {
     { id: 'dixon', titre: 'La valeur critique de Dixon',
       retenirTitre: 'Test de Dixon', retenir: <><SvgRetenirDixon/><ul style={ULS}><li>r = <Frac haut="écart" bas="étendue"/>.</li><li>r &gt; Q<sub>c</sub> (table, n et α) : valeur suspecte.</li></ul></>,
       texte: <>La valeur critique Q<sub>c</sub> se lit dans la <strong>table de Dixon</strong> selon n (nombre de mesures, entre 3 et 10) et le risque. Ici n = 7 et le risque est 5 %.</>,
-      tache: { type: 'num', q: 'Quelle valeur critique Q_c lit-on ?', unite: '', vrai: 0.568, tol: 0.0008, affiche: v => nb(v, 3), cs: 3, carnet: 'Q_c',
+      tache: { type: 'num', q: 'Quelle valeur critique Q_c lit-on ?', unite: '', vrai: 0.568, tol: 0.003, affiche: v => nb(v, 3), cs: 3, carnet: 'Q_c',
         calcul: ['n = 7 ; colonne « risque 5 % » : Q_c = 0,568.'], pieges: [[0.526, 'Ligne n = 8 : ici n = 7.', 0.0008], [0.625, 'Ligne n = 6 : ici n = 7 mesures.', 0.0008], [0.680, 'Colonne du risque 1 % : on lit celle de 5 %.', 0.0008]],
         expl: 'n = 7, risque 5 % : Q_c = 0,568.', indice: 'Lisez la ligne n = 7 et la colonne « risque 5 % ».' } },
     { id: 'conclure', titre: 'Que faire de la valeur suspecte ?',
@@ -136,7 +136,7 @@ export function SimulationJustesse() {
   const nouvelleD = () => { setTauxD(null); setZ2(Array.from({ length: 10 }, () => M.gauss(Math.random))); };
   const repeter = () => { setTouche(true); setTaux({ f: M.tauxRejet({ n: nE, biais, s: sv, alpha: alE, N: 1000 }, M.hasard()), n: nE, biais, sv, alE }); };
   const tauxAJour = taux && taux.n === nE && taux.biais === biais && taux.sv === sv && taux.alE === alE;
-  const repeterD = () => setTauxD({ f: M.tauxDixon({ n: nD, alpha: alD, N: 2000 }, M.hasard()), n: nD, alD });
+  const repeterD = () => setTauxD({ f: M.tauxDixon({ n: nD, alpha: alD, N: 1000 }, M.hasard()), n: nD, alD });
 
   // ---------- défis ----------
   const [typeDefi, setTypeDefi] = useState('justesse'), [defi, setDefi] = useState(null);
@@ -213,7 +213,7 @@ export function SimulationJustesse() {
       <li><strong>Loi normale</strong> : les mesures suivent une loi normale. Avec 3 à 10 valeurs, on ne peut pas la vérifier : l’hypothèse est à discuter, et les tests de Student et de Dixon y sont sensibles.</li>
       <li><strong>Valeur de référence exacte</strong> : l’incertitude de la valeur certifiée est ici négligée. Un traitement complet en tiendrait compte (« caractéristiques métrologiques » du matériau) : l’écart serait comparé à une incertitude plus grande, et on rejetterait un peu moins souvent.</li>
       <li><strong>Risque choisi avant l’analyse</strong> : α = 5 % ici, test bilatéral (l’écart peut être dans les deux sens). Le choisir après avoir vu les résultats n’a pas de sens.</li>
-      <li><strong>Valeurs de tables</strong> : Student bilatéral (ν = n − 1) et Dixon simple r<sub>10</sub> (3 ≤ n ≤ 10), lues dans les tables affichées. Dixon : une seule valeur suspecte, testée une fois.</li>
+      <li><strong>Valeurs de tables</strong> : Student bilatéral (ν = n − 1) et Dixon simple r<sub>10</sub> (3 ≤ n ≤ 10), lues dans les tables affichées. Dixon : une seule valeur suspecte, testée une fois ; table <strong>bilatérale</strong> (la valeur la plus éloignée, vers le haut ou vers le bas, est testée avec la même colonne) : une table unilatérale, que certains manuels utilisent, donne d’autres valeurs critiques.</li>
       <li><strong>Ce que le test ne dit pas</strong> : ne pas rejeter ne prouve pas la justesse (surtout avec peu de mesures) ; une valeur signalée par Dixon n’est écartée qu’avec une cause identifiée et notée.</li>
       <li><strong>Valeurs fictives</strong> : matériau, résultats et tirages sont inventés.</li>
     </ul>);

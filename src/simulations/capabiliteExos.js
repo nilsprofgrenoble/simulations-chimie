@@ -155,10 +155,10 @@ export const TCP_SAPP = [
       const tokens = {
         c: tok(`${p.c} mg`, 'Cible de la spécification', p.c, 'mg'), t: tok(`± ${p.t} mg`, 'Tolérance autour de la cible', p.t, 'mg'),
         u: tok(`${nbf(p.u, 1)} mg`, 'Incertitude-type de la méthode', p.u, 'mg'), k: tok('k = 2', 'Facteur d’élargissement', 2, ''),
-        x: tok(`${p.x} mg`, 'Résultat d’un dosage', p.x, 'mg'), n: tok(`${p.n} dosages`, 'Nombre de dosages de répétabilité', p.n, ''), q4: tok('4 × U', 'Dénominateur de la relation de capabilité', 4, ''),
+        x: tok(`${p.x} mg`, 'Résultat d’un dosage', p.x, 'mg'), n: tok(`${p.n} dosages`, 'Nombre de dosages de répétabilité', p.n, ''), q4: tok('(4 × U)', 'Dénominateur de la relation de capabilité', 4, ''),
       };
       const raisons = { x: 'Un résultat de dosage ne sert pas à juger la capabilité de la méthode.', n: 'Le nombre de dosages a déjà servi à estimer u.', c: 'La cible ne change pas la largeur de la tolérance.' };
-      const texte = ['Un produit doit contenir ', T('c'), ' ', T('t'), '. La méthode de dosage a une incertitude-type ', T('u'), ', estimée sur ', T('n'), ' ; on élargit avec ', T('k'), '. Un dosage a donné ', T('x'), '. Convention du laboratoire (relation fournie) : C_m = IT divisé par (', T('q4'), '), capable si C_m ≥ 1, avec U = k × u.'];
+      const texte = ['Un produit doit contenir ', T('c'), ' ', T('t'), '. La méthode de dosage a une incertitude-type ', T('u'), ', estimée sur ', T('n'), ' ; on élargit avec ', T('k'), '. Un dosage a donné ', T('x'), '. Convention du laboratoire (relation fournie) : C_m = IT / ', T('q4'), ', avec U = k × u ; la méthode est capable si C_m ≥ 1.'];
       return q === 0
         ? { tokens, derivees: ['C_m = frac(IT|4 × U), avec IT = 2 × tolérance et U = k × u'], texte: [...texte, ' Quel est l’indice de capabilité de la méthode ?'], utiles: ['t', 'u', 'k', 'q4'], raisons,
           cherche: { bonne: 'L’indice de capabilité C_m (sans unité)', faux: ['L’incertitude-type de la méthode', 'La décision sur le dosage', 'L’intervalle de tolérance seul'] }, manque: null, solution: { txt: 'C_m = frac(IT|4 × U)', val: it / (4 * U), u: '' } }

@@ -83,7 +83,7 @@ export function imprimerPage({ titre, corps, styleSup = '', avecStyleSite = fals
   let lance = false;
   const lancer = () => { if (lance) return; lance = true; try { w.focus(); w.print(); } catch { /* impression refusée */ } };
   w.addEventListener('load', () => setTimeout(lancer, 250));
-  setTimeout(lancer, 1500);   // si l'événement « load » n'est pas arrivé
+  setTimeout(lancer, /<img[^>]+src="https?:/.test(corps) ? 8000 : 1500);   // si l'événement « load » n'est pas arrivé (images à télécharger : plus long)
   return true;
 }
 export const MSG_FENETRE_BLOQUEE = 'Votre navigateur a bloqué la fenêtre d’impression : autorisez les fenêtres pour ce site, puis recommencez.';
