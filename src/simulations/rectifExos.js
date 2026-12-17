@@ -80,7 +80,7 @@ export const RECT_ANA = [
 // ───────────────────────────── VAL ─────────────────────────────
 export const RECT_VAL = [
   // [RECT] Erreur visée : écarts inversés dans D.
-  P({ id: 'rect-val-ecarts', domaine: DOM, niveau: 2, titre: 'Un distillat qui contient plus de volatil qu’il n’en entre', plausible: false,
+  P({ id: 'rect-val-ecarts', domaine: DOM, niveau: 2, titre: 'Le bilan sur le volatil d’un distillat', plausible: false,
     ...presenter({ contexte: `${COLONNE} F = 200 kmol/h ; z_F = 0,40 ; x_D = 0,90 ; x_W = 0,10.`,
       suite: 'Un élève écrit : « D = 200 × frac(0,40 − 0,10|0,90 − 0,40) = 120 kmol/h, donc W = 80 kmol/h. »' }),
     reperes: [['F', '200 kmol/h'], ['z_F', '0,40']],
@@ -134,7 +134,7 @@ export const RECT_VAL = [
     ] }),
 
   // [RECT] Erreur visée : une part récupérée supérieure à 100 %.
-  P({ id: 'rect-val-taux', domaine: DOM, niveau: 2, titre: 'Une part de volatil récupérée supérieure à 100 %', plausible: false,
+  P({ id: 'rect-val-taux', domaine: DOM, niveau: 2, titre: 'La part de volatil récupérée en tête', plausible: false,
     ...presenter({ contexte: `${COLONNE} F = 100 kmol/h ; z_F = 0,30 ; x_D = 0,90 ; x_W = 0,10. La part de volatil récupérée en tête est τ = frac(D·x_D|F·z_F).`,
       suite: 'Un élève écrit : « D = 100 × frac(0,30|0,90 − 0,10) = 37,5 kmol/h ; τ = frac(37,5 × 0,90|100 × 0,30) = 112,5 %. »' }),
     reperes: [['F', '100 kmol/h'], ['z_F', '0,30']],
@@ -162,7 +162,7 @@ const tok = (aff, quoi, val, u) => ({ aff: aff.replace(/ /g, NB), quoi, use: { v
 export const RECT_SAPP = [
   {
     id: 'rect-sapp-bilan', domaine: DOM, titre: 'Rectification : choisir les données du bilan', noms: ['Débit de distillat D', 'Débit de liquide renvoyé L'],
-    gen: () => ({ F: tire([100, 150, 200, 250]), zF: tire([0.3, 0.4, 0.5]), xD: tire([0.9, 0.95, 0.98]), xW: tire([0.02, 0.05, 0.1]), R: tire([2, 3, 4]), T: tire([69, 98, 56]), P: tire([1.0, 1.2]) }),
+    gen: () => ({ F: tire([100, 150, 200, 250]), zF: tire([0.3, 0.4, 0.5]), xD: tire([0.9, 0.95, 0.98]), xW: tire([0.02, 0.05, 0.1]), R: tire([2, 3, 4]), T: 69, P: tire([1.0, 1.2]) }),
     build: epure((p, q) => {
       const D = p.F * (p.zF - p.xW) / (p.xD - p.xW), L = p.R * D;
       const tokens = {
