@@ -85,8 +85,11 @@ export function tirageCout(rnd) {
     const vrai = ton(nP * 1000, nCat);
     return { cible: 'ton', nCat, nP, vrai, pieges: [nP / nCat, nCat / (nP * 1000), nP * nCat] };
   }
-  const mCat = r([10, 20, 25, 40]), prix = r([30, 45, 60, 80]), mP = r([100, 150, 200, 250]), usages = r([5, 8, 10, 20]);
-  const vrai = coutParKg({ mCat, prix, mProduit: mP, usages });
+  let mCat, prix, mP, usages, vrai;
+  do {   // coût d'au moins 0,10 €/kg : deux chiffres significatifs lisibles
+    mCat = r([10, 20, 25, 40]); prix = r([30, 45, 60, 80]); mP = r([100, 150, 200, 250]); usages = r([5, 8, 10, 20]);
+    vrai = coutParKg({ mCat, prix, mProduit: mP, usages });
+  } while (vrai < 0.1);
   return { cible: 'cout', mCat, prix, mP, usages, vrai, pieges: [coutParKg({ mCat, prix, mProduit: mP }), mCat * prix * usages / mP, mCat * prix / usages] };
 }
 export const nb = nbf;

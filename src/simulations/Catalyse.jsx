@@ -67,7 +67,7 @@ export function SimulationCatalyse() {
     { id: 'homogene', titre: 'Des ions fer(III) dans l’eau oxygénée',
       retenirTitre: 'Le rôle d’un catalyseur', retenir: <><SvgProfil carte/><ul style={ULS}><li>Autre chemin, d’énergie d’activation plus faible : la réaction est plus rapide.</li><li>Régénéré à la fin : il ne change ni l’état final ni K°.</li></ul></>,
       texte: <>On verse un peu de solution de chlorure de fer(III) dans 10{NB}mL d’eau oxygénée (solution de peroxyde d’hydrogène H<sub>2</sub>O<sub>2</sub>) : <strong>2 H<sub>2</sub>O<sub>2</sub>(aq) → 2 H<sub>2</sub>O(l) + O<sub>2</sub>(g)</strong>. Le dioxygène est recueilli dans une éprouvette retournée ; sans catalyseur, il ne s’en dégage presque pas. Vu de près, chaque ion Fe<sup>3+</sup> réagit, devient Fe<sup>2+</sup>, puis redevient Fe<sup>3+</sup>.</>,
-      tache: { type: 'qcm', q: 'Les ions fer(III) sont dissous dans la solution, comme le peroxyde d’hydrogène. De quelle catalyse s’agit-il ?', ordreFixe: true, bonne: 2,
+      tache: { type: 'qcm', q: 'Les ions fer(III) accélèrent la décomposition de l’eau oxygénée. De quelle catalyse s’agit-il ?', ordreFixe: true, bonne: 2,
         options: ['Hétérogène : le fer est un métal', 'Enzymatique : la réaction a lieu dans l’eau', 'Homogène : même phase que le réactif', 'Aucune : le fer change de charge en route'],
         expl: 'Le catalyseur (Fe³⁺) est dans la même phase que le réactif (la solution aqueuse) : catalyse homogène. Il change de charge pendant le cycle (Fe³⁺ → Fe²⁺ → Fe³⁺) mais il est régénéré : c’est bien un catalyseur.',
         indice: 'Homogène ou hétérogène : comparez la phase du catalyseur et celle des réactifs.' } },
@@ -87,16 +87,16 @@ export function SimulationCatalyse() {
       retenirTitre: 'Trois types de catalyse', retenir: <><SvgTypes/><ul style={ULS}><li>Homogène : catalyseur dans la même phase que les réactifs ; hétérogène : dans une autre phase, souvent un solide.</li><li>Enzymatique : le catalyseur est une enzyme, une protéine.</li></ul></>,
       texte: <>Dans l’usine d’oxyde d’éthylène, l’argent qui sert de catalyseur n’est pas utilisé en bloc : il est déposé en très petits grains dans une <strong>alumine poreuse</strong>, un solide parcouru de canaux. Le schéma compare la même masse de métal sous trois formes.</>,
       tache: { type: 'qcm', q: 'Pourquoi disperser le métal en petits grains sur un support poreux ?', ordreFixe: true, bonne: 0,
-        options: ['Pour exposer bien plus d’atomes de métal aux réactifs', 'Pour que le métal se dissolve plus vite dans le milieu', 'Pour que l’argent entre dans le bilan de la réaction', 'Pour augmenter l’énergie d’activation de la réaction'],
+        options: ['Pour exposer plus d’atomes de métal aux réactifs', 'Pour que le métal se dissolve plus vite dans le milieu', 'Pour que l’argent entre dans le bilan de la réaction', 'Pour augmenter l’énergie d’activation de la réaction'],
         expl: 'La réaction a lieu à la surface : seuls les atomes de surface servent. Un métal très divisé, réparti dans un support poreux, offre beaucoup plus de sites pour la même masse de métal coûteux.',
         indice: 'Où se fait la réaction en catalyse hétérogène ? Quelle forme offre le plus de surface ?' } },
     { id: 'poison', titre: 'Un catalyseur empoisonné',
-      texte: <>Dans l’hydrogénation des huiles, des traces de composés soufrés suffisent à ralentir fortement la réaction, et l’activité du nickel ne revient pas quand on change d’huile. Vu de près, avec la mousse de platine : les atomes de soufre (en jaune) restent fixés sur la surface.</>,
+      texte: <>Dans l’hydrogénation des huiles, des traces de composés soufrés suffisent à ralentir fortement la réaction, et l’activité du nickel ne revient pas quand on change d’huile. Vu de près, avec la mousse de platine : les atomes de soufre apparaissent en jaune sur la surface.</>,
       tache: { type: 'qcm', q: 'Comment expliquer cette perte d’activité ?', ordreFixe: true, bonne: 2,
         options: ['Le soufre consomme le dihydrogène à la place de l’huile', 'Le soufre chauffe le milieu et détruit le catalyseur', 'Le soufre occupe durablement des sites de la surface', 'Le soufre dissout le nickel, qui disparaît du réacteur'],
         expl: 'Le soufre s’adsorbe très fortement et ne se désorbe pas : les sites qu’il occupe ne servent plus. C’est l’empoisonnement du catalyseur ; on purifie les réactifs avant la réaction pour l’éviter.',
         indice: 'Regardez les sites jaunes : peuvent-ils encore fixer une molécule de réactif ?' } },
-    { id: 'syn', titre: 'Une addition du même côté',
+    { id: 'syn', titre: 'L’hydrogénation d’un alcène sur le nickel',
       texte: <>Le schéma décompose l’hydrogénation d’un alcène sur le nickel. L’alcène est couché sur la surface, ses groupes R relevés ; les atomes d’hydrogène, fixés sur le métal, sont en dessous.</>,
       tache: { type: 'qcm', q: 'Que peut-on en déduire sur l’addition des deux atomes H ?', ordreFixe: true, bonne: 0,
         options: ['Ils arrivent par la même face : addition syn', 'Ils arrivent par des faces opposées : anti', 'Un seul H s’ajoute, l’autre reste sur le métal', 'Ils se fixent tous deux sur le même carbone'],
@@ -111,7 +111,7 @@ export function SimulationCatalyse() {
         indice: 'Repérez les deux pointillés du schéma : entre quels atomes ou quelles charges sont-ils tracés ?' } },
     { id: 'temperature', titre: 'Une enzyme sensible à la température',
       texte: <>La <strong>catalase</strong>, enzyme présente dans le foie, dismute elle aussi le peroxyde d’hydrogène. Le graphique donne son activité selon la température, pour la même quantité d’enzyme et à pH 7. Vu de près : la catalase à 60{NB}°C.</>,
-      tache: { type: 'qcm', q: 'Pourquoi l’activité chute-t-elle au-delà de 50 °C environ ?', ordreFixe: true, bonne: 1,
+      tache: { type: 'qcm', q: 'Pourquoi l’activité chute-t-elle au-delà de 45 °C environ ?', ordreFixe: true, bonne: 1,
         options: ['Le peroxyde d’hydrogène s’évapore avant de réagir', 'L’enzyme se déforme : son site actif est détruit', 'Les molécules vont trop vite pour réagir entre elles', 'L’enzyme est consommée par la réaction à chaud'],
         expl: 'Chauffer accélère d’abord la réaction, comme toujours. Mais au-delà d’une certaine température, la protéine perd sa forme (dénaturation) : le site actif n’accueille plus le substrat. Un pH trop éloigné de l’optimum déforme aussi l’enzyme.',
         indice: 'Une enzyme est une protéine. Que devient la forme d’une protéine qu’on chauffe trop (un blanc d’œuf cuit) ?' } },
@@ -216,7 +216,7 @@ export function SimulationCatalyse() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Profil énergétique</strong> schématique : formes et hauteurs des bosses choisies pour la lecture, sans valeurs. Le chemin catalysé à deux bosses représente un mécanisme en plusieurs étapes.</li>
       <li><strong>Dismutation de H₂O₂</strong> : 10 mL de solution à 0,50 mol/L, soit 2,5 mmol de O₂ au plus (60 mL à 20 °C sous 1 bar, V<sub>m</sub> = 24 L/mol). On suppose une loi d’ordre 1 : V(O₂) = V<sub>max</sub>·(1 − e<sup>−k·t</sup>). Les constantes k de chaque catalyseur sont des <strong>ordres de grandeur choisis pour la simulation</strong>, pas des mesures ; seules les comparaisons (plus vite, moins vite) comptent.</li>
-      <li><strong>Température</strong> : pour les catalyseurs chimiques, on applique la règle qualitative « environ deux fois plus vite tous les 10 °C ». Pour la catalase, une courbe d’activité modèle (optimum vers {M.T_OPTIMUM} °C, dénaturation au-delà de 50 °C) ; la dénaturation réelle dépend aussi de la durée de chauffage, ignorée ici. Le pH n’agit que sur la catalase (courbe en cloche centrée sur pH 7).</li>
+      <li><strong>Température</strong> : pour les catalyseurs chimiques, on applique la règle qualitative « environ deux fois plus vite tous les 10 °C ». Pour la catalase, une courbe d’activité modèle (optimum vers {M.T_OPTIMUM} °C, dénaturation progressive au-delà de 45 °C environ) ; la dénaturation réelle dépend aussi de la durée de chauffage, ignorée ici. Le pH n’agit que sur la catalase (courbe en cloche centrée sur pH 7).</li>
       <li><strong>Vu de près</strong> : quelques entités seulement ; le cycle du fer (Fe³⁺ → Fe²⁺ → Fe³⁺) est simplifié ; une réaction dessinée consomme 2 H₂O₂ et forme 1 O₂ et 2 H₂O. Le nombre de réactions par seconde suit k.</li>
       <li><strong>Empoisonnement</strong> : on suppose que chaque site bloqué est perdu et que la vitesse est proportionnelle au nombre de sites libres.</li>
       <li><strong>Parcours</strong> : procédés réels (hydrogénation des huiles sur nickel, oxyde d’éthylène sur argent déposé sur alumine, lipase) décrits de façon simplifiée ; les quantités des étapes 11 et 12 sont inventées.</li>
@@ -289,7 +289,7 @@ export function SimulationCatalyse() {
           </label>
         </div>
         <div role="status" style={{ ...styleBoite, padding: '8px 12px', display: 'grid', gap: 2 }}>
-          {[['nature de la catalyse', M.NATURE[R.type], BLEU], ['V(O₂) recueilli', `${Math.round(V)} mL sur ${Math.round(M.VO2max())} mL`, '#c2410c'], ['temps de demi-réaction t½', Number.isFinite(t12) && t12 < 1e5 ? `${Math.round(t12)} s` : 'très long (plusieurs heures)', '#15803d']].map(([a, b, c]) =>
+          {[['nature de la catalyse', M.NATURE[R.type], BLEU], ['V(O₂) recueilli', `${Math.round(V)} mL sur ${Math.round(M.VO2max())} mL`, '#c2410c'], ['temps de demi-réaction t½', Number.isFinite(t12) && t12 < 1e5 ? `${Math.round(t12)} s` : 'très long (plusieurs jours)', '#15803d']].map(([a, b, c]) =>
             <div key={a} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, lineHeight: 1.6 }}><span>{a}</span><strong style={{ color: c }}>{b}</strong></div>)}
         </div>
         <GrapheO2 essais={essais} actuel={{ k, t: tS, nom: nomEssai(R), couleur: COULEUR[R.type] }} etroit={etroit}/>
