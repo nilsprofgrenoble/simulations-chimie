@@ -4444,5 +4444,18 @@
  "77:plausible:ctl-val-equilibre": "VAL1082",
  "77:plausible:ctl-val-cout": "VAL1083",
  "77:plausible:ctl-val-enzyme-chaud": "VAL1084",
- "36:ctl-calcul": "REA449"
+ "36:ctl-calcul": "REA449",
+ "34:vcov-sapp-donnees.0": "SAPP1069",
+ "34:vcov-sapp-donnees.1": "SAPP1070",
+ "37:prevoir:vcov-ana-encre": "ANA1846",
+ "37:prevoir:vcov-ana-toluene": "ANA1847",
+ "37:prevoir:vcov-ana-epaisseur": "ANA1848",
+ "37:prevoir:vcov-ana-plastifiant": "ANA1849",
+ "37:prevoir:vcov-ana-retardateur": "ANA1850",
+ "77:plausible:vcov-val-inverse": "VAL1085",
+ "77:plausible:vcov-val-teb": "VAL1086",
+ "77:plausible:vcov-val-gl-ok": "VAL1087",
+ "77:plausible:vcov-val-plastifiant": "VAL1088",
+ "77:plausible:vcov-val-sec": "VAL1089",
+ "36:vcov-calcul": "REA450"
 }

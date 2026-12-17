@@ -157,6 +157,19 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "v = k·[RBr]",
     "v = k·[RBr]·[B]",
   ],
+  'bts-solubilite': [
+    // volatilité et COV (sim 444) : notions « Volatilité des solvants : taux d’évaporation » et « Taux de COV » ; « Évaluer un taux de COV à partir de la constitution du produit formulé. »
+    "E = frac(t₉₀(acétate de butyle)|t₉₀(solvant))",
+    "taux de COV = frac(m(COV)|m(produit)) × 100",
+    "teneur en COV = frac(m(COV)|V(produit))",
+    "V(produit) = frac(m(produit)|ρ)",
+    "V(vernis) = frac(m(lot)|ρ)",
+    "m(COV) = m(acétate d’éthyle) + m(xylène)",
+    "teneur en COV = frac(m(COV)|V(vernis)), avec V(vernis) = frac(m(lot)|ρ)",
+    "COV = frac(m(COV)|V(vernis))",
+    "COV = frac(m(COV)|V(produit))",
+    "COV = frac(m(COV)|m(produit)) × 100",
+  ],
   'bts-protocoles': [
     // rectification (« Effectuer un bilan de matière sur un procédé de rectification. »), sim 434
     "F = D + W",

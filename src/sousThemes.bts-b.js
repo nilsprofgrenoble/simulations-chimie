@@ -94,9 +94,9 @@ export default {
     { id: 'melange', nom: 'Formuler un mélange de solvants', capacite: 'Exploiter un diagramme de solubilité pour formuler un mélange de solvants (paramètres du mélange pondérés par les fractions volumiques).',
       refs: [...A('for-hansen-melange'), ...VV('for-hansen-melange-moyenne-red')] },
     { id: 'volatilite', nom: 'Volatilité des solvants et séchage', capacite: 'Expliquer le choix des solvants en tenant compte de leur volatilité (taux d’évaporation, solvants lourds, légers et moyens) ; expliquer l’évolution des propriétés du produit formulé lors du séchage.',
-      refs: A('for-solv-ana-pinceau', 'for-solv-ana-sechage-melange') },
+      refs: [...A('for-solv-ana-pinceau', 'for-solv-ana-sechage-melange', 'vcov-ana-encre', 'vcov-ana-retardateur', 'vcov-ana-toluene', 'vcov-ana-epaisseur'), ...VV('vcov-val-inverse', 'vcov-val-teb', 'vcov-val-sec')] },
     { id: 'cov', nom: 'Le taux de COV', capacite: 'Évaluer un taux de COV à partir de la constitution du produit formulé.',
-      refs: [...S('for-cov-sapp-formule'), ...VV('for-cov-val-eau')] },
+      refs: [...S('for-cov-sapp-formule', 'vcov-sapp-donnees'), ...A('vcov-ana-plastifiant'), ...VV('for-cov-val-eau', 'vcov-val-gl-ok', 'vcov-val-plastifiant'), ...R('vcov-calcul')] },
   ],
 
   // ───────────────────────── S7 · Formulation : comment se forment les films ? ─────────────────────────

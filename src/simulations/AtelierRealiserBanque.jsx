@@ -3,6 +3,7 @@ import { tirageBilan, bilan as bilanRect, reflux as refluxRect } from './rectifM
 import { une as ellUne, successives as ellSucc } from './ellModele.js';
 import { REACTIONS as EQT_R, ESPECES as EQT_E, deltaH as eqtH, deltaS as eqtS, deltaG as eqtG, Kdeg as eqtK, sci as eqtSci } from './eqtModele.js';
 import { ton as ctlTon, coutParKg as ctlCout } from './ctlModele.js';
+import { tauxEvap as vcovE, classe as vcovClasse, NOM_CLASSE as VCOV_NOMCL } from './vcovModele.js';
 import { tirageDP as tiragePolymDP, du as duPolym, tirageMoyennes as tiragePolymMoy } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
@@ -3373,6 +3374,31 @@ function genEqtCalcul() {
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['ΔrH° = Σ ν·ΔfH° ; ΔrS° = Σ ν·S° (produits +, réactifs −).', 'ΔrG° = ΔrH° − T·ΔrS° (T en K, ΔrS° en kJ·K⁻¹·mol⁻¹) ; K° = exp(−frac(ΔrG°|R·T)) avec ΔrG° en J/mol.'] };
 }
 // Sim 443 (BTS) : catalyse, nombre de cycles TON (unités à harmoniser) et coût du catalyseur par kilogramme de produit avec réutilisation
+// Sim 444 (BTS) : taux d'évaporation d'un solvant (durées t₉₀), taux de COV en masse et teneur en COV en g/L d'un produit formulé
+function genVcovCalcul() {
+  let t90r, t90s, E, mCov, mTot, rho, pct, gl;
+  do {
+    t90r = tire([360, 420, 480, 540, 600]); t90s = tire([90, 120, 150, 200, 300, 700, 900, 1500]); E = vcovE(t90r, t90s);
+    mTot = tire([100, 200, 250, 500]); mCov = Math.round(mTot * tire([0.25, 0.35, 0.45, 0.55, 0.62])); rho = tire([0.88, 0.92, 0.95, 1.05, 1.20]);
+    pct = 100 * mCov / mTot; gl = mCov / (mTot / rho / 1000);
+  } while (Math.abs(E - 3) < 0.15 || Math.abs(E - 0.8) < 0.06);
+  const g = (v, k = 2) => FM.nbf(v, k);
+  const intro = `Sur une thermobalance, un solvant perd 90${NB}% de sa masse en ${t90s}${NB}s, l’acétate de butyle en ${t90r}${NB}s. Par ailleurs, un lot de ${mTot}${NB}g de vernis contient ${mCov}${NB}g de COV ; sa masse volumique vaut ${g(rho)}${NB}g/mL.`;
+  const b0 = 'teneur en COV = frac(m(COV)|V(produit))', o0 = melange([b0, 'teneur en COV = frac(V(produit)|m(COV))', 'teneur en COV = m(COV) × ρ', 'teneur en COV = frac(m(COV)|m(produit))']);
+  const q0 = { id: 'v0', type: 'qcm', q: <>Quelle relation donne la <b>teneur en COV</b> d’un produit, en g/L ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Une teneur en g/L est une masse divisée par un volume.', expl: <>teneur en COV = <Frac haut="m(COV)" bas="V(produit)" />, avec V(produit) = <Frac haut="m(produit)" bas="ρ" /> en litres.</> };
+  const q1 = { id: 'v1', type: 'num', q: <>Que vaut le <b>taux d’évaporation E</b> du solvant ?</>, unite: '', vrai: E, tolRel: 0.02, csMin: 2,
+    aide: <>E = <Frac haut="t₉₀(acétate de butyle)" bas="t₉₀(solvant)" /> ; légers si E &gt; 3, moyens de 0,8 à 3, lourds si E &lt; 0,8.</>, pieges: [[1 / E, 'Le rapport est inversé : la durée de l’acétate de butyle est au numérateur.']],
+    expl: <>E = <Frac haut={`${t90r} s`} bas={`${t90s} s`} /> = <b>{g(E, E < 1 ? 2 : 1)}</b> : solvant {VCOV_NOMCL[vcovClasse(E)]}.</> };
+  const q2 = { id: 'v2', type: 'num', q: <>Quel est le <b>taux de COV</b> du vernis, en % de sa masse ?</>, unite: '%', vrai: pct, tolRel: 0.02, csMin: 2,
+    aide: <>taux de COV = <Frac haut="m(COV)" bas="m(produit)" /> × 100.</>, pieges: [[pct / 100, 'Le taux est demandé en pourcentage : multipliez par 100.']],
+    expl: <>taux = <Frac haut={`${mCov} g`} bas={`${mTot} g`} /> × 100 = <b>{g(pct, 0)}{NB}%</b>.</> };
+  const q3 = { id: 'v3', type: 'num', q: <>Quelle est la <b>teneur en COV</b> du vernis, en g/L ?</>, unite: 'g/L', vrai: gl, tolRel: 0.02, csMin: 2,
+    aide: <>V(produit) = <Frac haut="m(produit)" bas="ρ" />, converti en litres ; puis teneur = <Frac haut="m(COV)" bas="V(produit)" />.</>,
+    pieges: [[mCov * rho / mTot * 1000, 'Le volume s’obtient en divisant la masse par ρ, pas en la multipliant.'], [gl / 1000, 'Le résultat est demandé en g/L : convertissez les mL en L.'], [mCov / mTot * 1000, 'La masse volumique n’est pas 1 g/mL : utilisez ρ.']],
+    expl: <>V = <Frac haut={`${mTot} g`} bas={`${g(rho)} g/mL`} /> = {g(mTot / rho, 0)}{NB}mL = {g(mTot / rho / 1000, 3)}{NB}L ; teneur = <Frac haut={`${mCov} g`} bas={`${g(mTot / rho / 1000, 3)} L`} /> = <b>{g(gl, 0)}{NB}g/L</b>.</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q0, q1, q2, q3], retenir: ['E = frac(t₉₀(acétate de butyle)|t₉₀(solvant)), sans unité ; légers E > 3, moyens 0,8 à 3, lourds E < 0,8.', 'taux de COV = frac(m(COV)|m(produit)) × 100 ; teneur en COV = frac(m(COV)|V(produit)), avec V = frac(m|ρ).'] };
+}
 function genCtlCalcul() {
   let nCat, nP, mCat, prix, mP, lots, t, c;
   do { nCat = tire([0.10, 0.20, 0.25, 0.40, 0.50]); nP = tire([0.60, 0.80, 1.2, 1.5, 2.0]); mCat = tire([10, 20, 25, 40]); prix = tire([30, 45, 60, 80]); mP = tire([100, 150, 200, 250]); lots = tire([5, 8, 10, 20]); t = ctlTon(nP * 1000, nCat); c = ctlCout({ mCat, prix, mProduit: mP, usages: lots }); }
@@ -10462,6 +10488,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'vcov-calcul', groupe: 'Formules', titre: 'Solvants : taux d’évaporation, taux de COV et teneur en COV d’un produit formulé (BTS)', gen: genVcovCalcul, domaine: 'Solvants : volatilité, séchage et COV' },
   { id: 'ctl-calcul', groupe: 'Formules', titre: 'Catalyse : nombre de cycles d’un catalyseur et coût du catalyseur par kilogramme de produit (BTS)', gen: genCtlCalcul, domaine: 'Catalyse : homogène, hétérogène, enzymatique' },
   { id: 'ell-calcul', groupe: 'Formules', titre: 'Extraction liquide-liquide : quantité restant dans l’eau, rendement, extractions successives (BTS)', gen: genEllCalcul, domaine: 'Extraction liquide-liquide : partage et bilan de matière' },
   { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
