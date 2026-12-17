@@ -20,6 +20,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // region : {x,y,w,h} en pixels de page (fenêtre 1100 px, page non défilée) filmée à la place du schéma ; curseurN : rang du curseur à balayer ;
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
+  438: { svg: 'Chauffer le matériau', bouton: 'Lancer la chauffe', curseur: false, n: 34, fps: 3, attente: 200 },
   437: { svg: 'Thermogramme DSC du PET trempé', bouton: 'Lancer la chauffe', curseur: false, n: 44, fps: 3, attente: 200 },
   435: { svg: 'Cuve du château', bouton: 'Jouer le modèle', curseur: false, n: 24, fps: 6 },
   434: { svg: 'Une colonne dont on règle', curseur: false, n: 24, fps: 6 },

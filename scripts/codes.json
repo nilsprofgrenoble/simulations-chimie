@@ -4357,5 +4357,13 @@
  "37:prevoir:dsc-ana-pp": "ANA1816",
  "77:plausible:dsc-val-pic": "VAL1056",
  "77:plausible:dsc-val-mihauteur": "VAL1057",
- "77:plausible:dsc-val-sens": "VAL1058"
+ "77:plausible:dsc-val-sens": "VAL1058",
+ "34:spoly-sapp-essais": "SAPP1043",
+ "37:prevoir:spoly-ana-vulcanisation": "ANA1817",
+ "37:prevoir:spoly-ana-recyclage": "ANA1818",
+ "37:prevoir:spoly-ana-brut": "ANA1819",
+ "37:prevoir:spoly-ana-hydrogene": "ANA1820",
+ "77:plausible:spoly-val-refondre": "VAL1059",
+ "77:plausible:spoly-val-gonflement": "VAL1060",
+ "77:plausible:spoly-val-joint": "VAL1061"
 }

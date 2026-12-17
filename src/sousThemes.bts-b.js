@@ -43,6 +43,10 @@ export default {
   ],
   // ───────────────────────── S6 · Synthèse : les polymères ─────────────────────────
   'bts-polymeres': [
+    { id: 'poly-structure', nom: 'Chaînes libres ou réseau : thermoplastique, élastomère, thermodurcissable', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné',
+      refs: ['37:prevoir:spoly-ana-recyclage', '37:prevoir:spoly-ana-hydrogene', '77:plausible:spoly-val-refondre', '77:plausible:spoly-val-joint', '34:spoly-sapp-essais'] },
+    { id: 'poly-solvant', nom: 'Dissoudre ou gonfler : chaînes libres et réseaux dans un solvant', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné (notion : gonflement – solubilité)',
+      refs: ['37:prevoir:spoly-ana-vulcanisation', '37:prevoir:spoly-ana-brut', '77:plausible:spoly-val-gonflement'] },
     { id: 'poly-dsc', nom: 'Lire un thermogramme DSC : transition vitreuse, cristallisation, fusion', capacite: 'Analyser un thermogramme (DSC) pour déterminer une température de transition vitreuse.',
       refs: ['34:dsc-sapp-lecture', '37:prevoir:dsc-ana-amorphe', '37:prevoir:dsc-ana-trempe', '77:plausible:dsc-val-pic', '77:plausible:dsc-val-mihauteur', '77:plausible:dsc-val-sens'] },
     { id: 'poly-proprietes', nom: 'Relier T_g et T_f à l’état du matériau et à un cahier des charges', capacite: 'Relier les propriétés macroscopiques d’un polymère à sa structure microscopique pour s’approprier et analyser un cahier des charges donné',
