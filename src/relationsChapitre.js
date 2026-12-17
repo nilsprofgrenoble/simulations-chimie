@@ -163,6 +163,16 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "D = F · frac(z_F − x_W|x_D − x_W)",
     "R = frac(L|D)",
     "V = L + D",
+    // extraction liquide-liquide (« Réaliser le bilan de matière d’un procédé d’extraction. » ; notion « courbes de partage »), sim 440
+    "K = frac(c_org|c_aq)",
+    "n₀ = n_aq + n_org",
+    "n₀ = c₀·V_aq",
+    "n_aq = frac(n₀|1 + K·frac(V_org|V_aq))",
+    "n_aq = frac(c₀·V_aq|1 + K·frac(V_org|V_aq))",
+    "η = frac(n_org|n₀)",
+    "η = 1 − frac(1|1 + K·frac(V_org|V_aq))",
+    "Q_aq·c₀ = Q_aq·c_R + Q_org·c_E",
+    "c_E = frac(Q_aq·(c₀ − c_R)|Q_org)",
   ],
   'bts-polymeres': [
     // « Pour aller plus loin » (cours de Mme Bonnet, hors référentiel ; ajout demandé par Nils le 17 déc. 2026), sim 439 parcours 2

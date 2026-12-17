@@ -1,5 +1,6 @@
 import { tirageJustesse, nomRisque, tCrit } from './justesseModele.js';
 import { tirageBilan, bilan as bilanRect, reflux as refluxRect } from './rectifModele.js';
+import { une as ellUne, successives as ellSucc } from './ellModele.js';
 import { tirageDP as tiragePolymDP, du as duPolym, tirageMoyennes as tiragePolymMoy } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
@@ -3341,6 +3342,27 @@ function genRectCalcul() {
     expl: <>V = L + D = {g(rf.L, 1)} + {g(bl.D, 1)} = <b>{g(rf.V, 1)}{NB}kmol/h</b>.</> };
   filtrer([q1, q2, q3, q4]);
   return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['Bilans : F = D + W et F·z_F = D·x_D + W·x_W ; on en tire D = F·frac(z_F − x_W|x_D − x_W), puis W = F − D.', 'Reflux : R = frac(L|D), donc L = R·D ; condenseur total : V = L + D.'] };
+}
+// Sim 440 (BTS) : extraction liquide-liquide : relation de la quantité restant dans l'eau, une extraction, rendement, deux extractions successives
+function genEllCalcul() {
+  let K, Vaq, V, c0, e1, e2;
+  do { K = tire([2, 3, 4, 5, 6]); Vaq = tire([50, 100, 200]); V = tire([40, 50, 60, 100]); c0 = tire([0.05, 0.1, 0.2]); e1 = ellUne({ n0: c0 * Vaq, K, Vaq, Vorg: V }); e2 = ellSucc({ n0: c0 * Vaq, K, Vaq, Vtot: V, n: 2 }); }
+  while (e1.eta < 0.35 || e1.eta > 0.92 || Math.abs(e2.naq - e1.naq) < 0.1 * e1.naq);
+  const n0 = c0 * Vaq, g = (v, k = 1) => FM.nbf(v, k), s3 = v => FM.nbf(v, Math.max(0, 2 - Math.floor(Math.log10(Math.abs(v)))));
+  const intro = `Une solution aqueuse de volume V_aq = ${Vaq}${NB}mL contient n₀ = ${s3(n0)}${NB}mmol d’un soluté E. On l’extrait par un solvant non miscible à l’eau ; le coefficient de partage de E vaut K = ${g(K, 0)} (sans unité). On dispose de ${V}${NB}mL de solvant.`;
+  const b0 = 'n_aq = frac(n₀|1 + K·frac(V_org|V_aq))', o0 = melange([b0, 'n_aq = frac(n₀|K·frac(V_org|V_aq))', 'n_aq = frac(n₀|1 + K)', 'n_aq = n₀·K·frac(V_org|V_aq)']);
+  const q0 = { id: 'e0', type: 'qcm', q: <>Quelle relation donne la quantité <b>n<sub>aq</sub></b> restant dans l’eau après une extraction avec un volume V<sub>org</sub> de solvant ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Bilan : n₀ = n_aq + n_org ; partage : n_org = K·frac(n_aq|V_aq)·V_org.', expl: <>En remplaçant n<sub>org</sub> dans le bilan : n<sub>0</sub> = n<sub>aq</sub>·(1 + K·<Frac haut={<>V<sub>org</sub></>} bas={<>V<sub>aq</sub></>} />), d’où la relation. K relie des concentrations : le rapport des volumes intervient.</> };
+  const q1 = { id: 'e1', type: 'num', q: <>On fait <b>une seule extraction</b> avec les {V}{NB}mL. Que vaut <b>n<sub>aq</sub></b>, en mmol ?</>, unite: 'mmol', vrai: e1.naq, tolRel: 0.02, csMin: 2,
+    aide: <>Calculez K·<Frac haut={<>V<sub>org</sub></>} bas={<>V<sub>aq</sub></>} /> = {g(K, 0)} × <Frac haut={V} bas={Vaq} />, ajoutez 1, puis divisez n<sub>0</sub>.</>, pieges: [[e1.norg, 'C’est la quantité passée dans le solvant.'], [n0 / (K * V / Vaq), 'Il manque le « 1 + » au dénominateur.'], [n0 / (1 + K), 'Il manque le rapport des volumes.']],
+    expl: <>n<sub>aq</sub> = <Frac haut={s3(n0)} bas={<>1 + {g(K, 0)} × {g(V / Vaq, 2)}</>} /> = <b>{s3(e1.naq)}{NB}mmol</b>.</> };
+  const q2 = { id: 'e2', type: 'num', q: <>Que vaut le <b>rendement d’extraction</b> η de cette extraction, en % ?</>, unite: '%', vrai: e1.eta * 100, tolRel: 0.02, csMin: 2,
+    aide: <>η = <Frac haut={<>n<sub>0</sub> − n<sub>aq</sub></>} bas={<>n<sub>0</sub></>} />, avec n<sub>aq</sub> = {s3(e1.naq)}{NB}mmol.</>, pieges: [[100 - e1.eta * 100, 'C’est la part restée dans l’eau.'], [e1.eta, 'C’est une fraction ; la réponse est demandée en %.']],
+    expl: <>η = <Frac haut={<>{s3(n0)} − {s3(e1.naq)}</>} bas={s3(n0)} /> = <b>{g(e1.eta * 100, 0)}{NB}%</b>.</> };
+  const q3 = { id: 'e3', type: 'num', q: <>On fait plutôt <b>deux extractions de {g(V / 2, V % 2 ? 1 : 0)}{NB}mL</b>, avec du solvant neuf. Que vaut n<sub>aq</sub> à la fin, en mmol ?</>, unite: 'mmol', vrai: e2.naq, tolRel: 0.02, csMin: 2,
+    aide: <>Chaque extraction de {g(V / 2, V % 2 ? 1 : 0)}{NB}mL divise la quantité dans l’eau par 1 + {g(K, 0)} × <Frac haut={g(V / 2, V % 2 ? 1 : 0)} bas={Vaq} /> : appliquez-le deux fois.</>, pieges: [[e2.restes[1], 'C’est après la première extraction seulement.'], [e1.naq, 'C’est une seule extraction avec tout le solvant.'], [n0 * (1 / (1 + K * V / Vaq)) ** 2, 'Chaque extraction n’utilise que la moitié du solvant.']],
+    expl: <>Facteur 1 + {g(K * V / 2 / Vaq, 2)} = {g(1 / e2.f, 2)} : {s3(n0)} → {s3(e2.restes[1])} → <b>{s3(e2.naq)}{NB}mmol</b> (rendement {g(e2.eta * 100, 0)}{NB}%, mieux qu’en une fois).</> };
+  filtrer([q1, q2, q3]);
+  return { intro, questions: [q0, q1, q2, q3], retenir: ['Bilan : n₀ = n_aq + n_org ; partage : c_org = K·c_aq ; une extraction : n_aq = frac(n₀|1 + K·frac(V_org|V_aq)).', 'Même volume total : plusieurs extractions successives laissent moins de soluté dans l’eau qu’une seule.'] };
 }
 // Sim 439 (BTS) : polymères, masse molaire du motif et degré de polymérisation (formule littérale d'abord, un seul calcul à la fin)
 function genPolymDP() {
@@ -10393,6 +10415,7 @@ const FAMILLES_BRUTES = [
   { id: 'chl-calcul-cycle', groupe: 'Formules', titre: 'Château d’eau régulé en tout ou rien : débits du robinet et de la pompe d’après les pentes, période des cycles (terminale STL)', gen: genChlCycle, domaine: 'Château d’eau : modèle et mesure' },
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
+  { id: 'ell-calcul', groupe: 'Formules', titre: 'Extraction liquide-liquide : quantité restant dans l’eau, rendement, extractions successives (BTS)', gen: genEllCalcul, domaine: 'Extraction liquide-liquide : partage et bilan de matière' },
   { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
   { id: 'jvt-calcul', groupe: 'Formules', titre: 'Justesse d’une méthode : écart réduit t, valeur critique de Student, décision (BTS)', gen: genJvtCalcul, domaine: 'Justesse et valeurs aberrantes' },
   { id: 'tcp-calcul', groupe: 'Formules', titre: 'Tolérance et capabilité : intervalle de tolérance, incertitude élargie, indice de capabilité, décision (BTS)', gen: genTcpCalcul, domaine: 'Tolérance, capabilité et décision de conformité' },

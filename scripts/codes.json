@@ -4385,5 +4385,16 @@
  "37:prevoir:polym-ana-etalon": "ANA1828",
  "77:plausible:polym-val-ip": "VAL1067",
  "77:plausible:polym-val-ip-ok": "VAL1068",
- "36:polym-moy": "REA445"
+ "36:polym-moy": "REA445",
+ "34:ell-sapp-ampoule.0": "SAPP1047",
+ "34:ell-sapp-ampoule.1": "SAPP1048",
+ "37:prevoir:ell-ana-fractionner": "ANA1829",
+ "37:prevoir:ell-ana-k": "ANA1830",
+ "37:prevoir:ell-ana-volume-eau": "ANA1831",
+ "37:prevoir:ell-ana-continu": "ANA1832",
+ "77:plausible:ell-val-somme": "VAL1069",
+ "77:plausible:ell-val-ok": "VAL1070",
+ "77:plausible:ell-val-quantites": "VAL1071",
+ "77:plausible:ell-val-continu": "VAL1072",
+ "36:ell-calcul": "REA446"
 }
