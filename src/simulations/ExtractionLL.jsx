@@ -49,7 +49,7 @@ export function SimulationExtractionLL() {
 
   const ETAPES = [
     { id: 'ampoule', titre: 'Extraire un soluté de l’eau',
-      texte: <>Un soluté organique <strong>E</strong> (valeurs fictives) est dissous dans <strong>100{mL}</strong> d’eau. Pour le récupérer, on l’<strong>extrait</strong> par un solvant non miscible à l’eau, l’<strong>acétate d’éthyle</strong> (densité 0,90), dans une <strong>ampoule à décanter</strong>. Regardez l’animation : on verse le solvant, on agite, on laisse décanter, on récupère la phase organique.</>,
+      texte: <>Un soluté organique <strong>E</strong> (valeurs fictives) est dissous dans <strong>100{mL}</strong> d’eau. Pour le récupérer, on l’<strong>extrait</strong> par un solvant non miscible à l’eau, l’<strong>acétate d’éthyle</strong> (densité 0,90), dans une <strong>ampoule à décanter</strong>. On verse le solvant, on agite, on laisse décanter, puis on récupère la phase organique.</>,
       tache: { type: 'qcm', q: 'Après décantation, où se trouve la phase organique ?', ordreFixe: true, bonne: 1,
         options: ['En bas, car le soluté E l’alourdit beaucoup', 'En haut : l’acétate d’éthyle est moins dense', 'Mélangée à l’eau, car on a agité', 'En bas, car le solvant a été versé en dernier dans l’ampoule'],
         expl: 'Les deux liquides ne sont pas miscibles : ils forment deux phases. La moins dense (acétate d’éthyle, densité 0,90) flotte sur l’eau (densité 1,00). Avec le dichlorométhane (densité 1,33), la phase organique serait en bas.',
@@ -208,7 +208,7 @@ export function SimulationExtractionLL() {
     <Section titre="À essayer (questions pour explorer)" ouvert={ouv.essayer} onBascule={() => setOuv(o => ({ ...o, essayer: !o.essayer }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
         <li>Passez au dichlorométhane : où est la phase organique ? Comment la récupère-t-on ?</li>
-        <li>Avec le cyclohexane, combien d’extractions faut-il pour dépasser 50 % ? Est-ce raisonnable ?</li>
+        <li>Avec le cyclohexane (K = 0,3), quel rendement atteint-on avec 3 extractions ? Est-ce raisonnable ? Que change-t-il de passer l’eau à 50 mL ?</li>
         <li>Gardez le même volume total et passez de 1 à 5 extractions : de combien le rendement augmente-t-il à chaque fois ?</li>
         <li>Ajoutez du sel : que devient le rendement ? Pourquoi ?</li>
         <li>Doublez le volume d’eau sans changer le solvant : que devient le rendement ?</li>
@@ -277,6 +277,7 @@ export function SimulationExtractionLL() {
               {ligne('E qui entre', `${sig(cx.entree)} mol/h`)}
               {ligne('E dans le raffinat + E dans l’extrait', `${sig(cx.sortieR)} + ${sig(cx.sortieE)} mol/h`, '#15803d')}
               {ligne('rendement d’extraction η', `${nb(cx.eta * 100, 1)} %`, '#15803d')}
+              {cx.cE > 4 * Pc.c0 && <div style={{ ...lbl, marginTop: 6, color: '#b45309' }}>Attention : avec K = 4 à l’équilibre, c<sub>E</sub> ne peut pas dépasser K·c<sub>0</sub> = {nb(4 * Pc.c0, 2)}{' '}mol/L. Cette combinaison de débits est hors du modèle (soluté dilué, équilibre atteint) : le bilan reste juste, pas la colonne réelle.</div>}
             </div>}
           </Section>
         </div>

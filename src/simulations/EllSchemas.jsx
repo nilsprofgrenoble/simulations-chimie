@@ -37,7 +37,7 @@ export function SvgCourbePartage({ droite = true, etroit = false }) {
   const gx = Array.from({ length: 9 }, (_, i) => i * 0.005), gy = Array.from({ length: 9 }, (_, i) => i * 0.02);
   return (
     <svg viewBox="0 0 480 350" style={{ ...cadre, maxWidth: 480 }} role="img" aria-label="Courbe de partage du soluté E entre l’acétate d’éthyle et l’eau : concentration dans la phase organique en fonction de la concentration dans la phase aqueuse, à l’équilibre. Les points mesurés sont alignés sur une droite qui passe par l’origine.">
-      <Titre s={15.5 * f}>Courbe de partage de E (acétate d’éthyle et eau, 25 °C)</Titre>
+      <Titre s={15.5 * f}>Courbe de partage de E (valeurs fictives, acétate d’éthyle et eau, 25 °C)</Titre>
       {gx.map(c => <line key={`x${c}`} x1={X(c)} x2={X(c)} y1={Y0} y2={Y1} stroke={c * 1000 % 10 === 0 ? '#cbd5e1' : '#e2e8f0'} strokeWidth="1"/>)}
       {gy.map(c => <line key={`y${c}`} x1={X0} x2={X1} y1={Y(c)} y2={Y(c)} stroke="#e2e8f0" strokeWidth="1"/>)}
       <line x1={X0} x2={X1 + 6} y1={Y0} y2={Y0} stroke={INK} strokeWidth="1.8"/><line x1={X0} x2={X0} y1={Y0} y2={Y1 - 6} stroke={INK} strokeWidth="1.8"/>
@@ -104,7 +104,7 @@ export function SvgBarresEta({ etas, courant, titre = 'Rendement selon le nombre
         const x = X0 + i * w + w * 0.18, ww = w * 0.64, c = i + 1 === courant;
         return <g key={i}>
           <rect x={x} y={Y(e)} width={ww} height={Y0 - Y(e)} rx="4" fill={c ? ORANGE : '#93c5fd'} stroke={c ? ORANGEF : BLEU} strokeWidth="1.5"/>
-          <T x={x + ww / 2} y={Y(e) - 7} s={14 * f} c={c ? ORANGEF : INK}>{Math.round(e * 100)} %</T>
+          <T x={x + ww / 2} y={Y(e) - 7} s={14 * f} c={c ? ORANGEF : INK}>{e >= 0.995 && e < 1 ? '> 99' : Math.round(e * 100)} %</T>
           <T x={x + ww / 2} y={Y0 + 20} s={14 * f} w={600}>{i + 1}</T>
         </g>;
       })}

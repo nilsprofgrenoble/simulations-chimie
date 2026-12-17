@@ -103,7 +103,7 @@ export const ELL_VAL = [
   P({ id: 'ell-val-ok', domaine: DOM, niveau: 2, titre: 'Une extraction avec des volumes égaux', plausible: true,
     ...presenter({ contexte: `${AMPOULE} n₀ = 5,0${NB}mmol ; V_aq = 50${NB}mL ; V_org = 50${NB}mL ; K = 3,0.`,
       suite: 'Un élève écrit : « n_aq = frac(5,0|1 + 3,0 × 1,0) = 1,25 mmol, donc η = frac(5,0 − 1,25|5,0) = 75 %. »' }),
-    reperes: [['K', '3,0'], ['frac(V_org|V_aq)', '1,0']],
+    reperes: [['frac(V_org|V_aq)', '1,0']],
     estimation: { q: 'À volumes égaux, que vaut le rapport frac(c_org|c_aq) à l’équilibre, et donc frac(n_org|n_aq) ?', aide: 'Avec des volumes égaux, le rapport des quantités est celui des concentrations.', conclusion: 'n_org = 3 n_aq, donc n_aq est le quart de n₀ : 1,25 mmol, et η = 75 %.', options: [
       F('1, car les volumes sont égaux', 'Les volumes égaux ne rendent pas les concentrations égales : c’est K qui fixe leur rapport.'),
       V('3,0', 'frac(n_org|n_aq) = frac(c_org·V_org|c_aq·V_aq) = K = 3,0.'),
@@ -164,7 +164,7 @@ const tok = (aff, quoi, val, u) => ({ aff: aff.replace(/ /g, NB), quoi, use: { v
 export const ELL_SAPP = [
   {
     id: 'ell-sapp-ampoule', domaine: DOM, titre: 'Extraction : choisir les données utiles', noms: ['Quantité restant dans l’eau n_aq', 'Rendement d’extraction η'],
-    gen: () => ({ c0: tire([0.05, 0.1, 0.2]), Vaq: tire([50, 100, 200]), Vorg: tire([25, 50, 100]), K: tire([2, 3, 4, 5]), d: tire([0.9, 1.33]), Teb: tire([40, 77]), M: tire([122, 194, 152]) }),
+    gen: () => { const [d, Teb] = tire([[0.9, 77], [1.33, 40]]); return { c0: tire([0.05, 0.1, 0.2]), Vaq: tire([50, 100, 200]), Vorg: tire([25, 50, 100]), K: tire([2, 3, 4, 5]), d, Teb, M: tire([122, 194, 152]) }; },
     build: epure((p, q) => {
       const n0 = p.c0 * p.Vaq, f = 1 / (1 + p.K * p.Vorg / p.Vaq), naq = n0 * f, eta = (1 - f) * 100;
       const tokens = {
