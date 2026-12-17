@@ -25,6 +25,7 @@ import { BTSB_SIT as EX_BTSB } from './exosBtsB.js';
 import { DSC_SIT } from './dscExos.js';
 import { SPOLY_SIT } from './structPolyExos.js';
 import { POLYM_SIT } from './polymExos.js';
+import { PFIN_SIT } from './pfinExos.js';
 import { EXERCICES as EX_SIGL } from './exosSignauxLegende.js';
 import { EXERCICES as EX_ECHL } from './exosEchangeurLegende.js';
 import { EXERCICES as EX_DISL } from './exosDistillationLegende.js';
@@ -232,7 +233,7 @@ const SITUATIONS_BASE = [
   },
 ];
 
-const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
+const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...PFIN_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
 export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`));
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)
