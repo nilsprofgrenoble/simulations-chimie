@@ -51,7 +51,7 @@ for (const c of COMP.values()) if (!['H', 'e'].includes(c.id) && !SYSTEMES.some(
 const KR = (n, E0) => n * E0 / K_NERNST;
 esp('Fe2', 'Fe²⁺', { Fe3: 1, e: 1 }, KR(1, 0.771), 'E', { redox: 'Fe³⁺/Fe²⁺ : E° = 0,771 V', note: 'En milieu sulfurique 1 mol/L, le potentiel formel du couple Fe³⁺/Fe²⁺ est 0,68 V (0,70 V en milieu chlorhydrique 1 mol/L) : sur un vrai titrage, le palier du fer est plus bas que sur la simulation.' });
 esp('MnO4', 'MnO₄⁻', { Mn2: 1, H: -8, e: -5 }, -KR(5, 1.51), 'E', { redox: 'MnO₄⁻/Mn²⁺ : E° = 1,51 V' });
-esp('Ce4', 'Ce⁴⁺', { Ce3: 1, e: -1 }, -KR(1, 1.72), 'E', { redox: 'Ce⁴⁺/Ce³⁺ : E° = 1,72 V', note: 'En milieu sulfurique 1 mol/L, le potentiel formel est 1,44 V (1,28 V en milieu chlorhydrique 1 mol/L) : complexation non modélisée.' });
+esp('Ce4', 'Ce⁴⁺', { Ce3: 1, e: -1 }, -KR(1, 1.72), 'E', { redox: 'Ce⁴⁺/Ce³⁺ : E° = 1,72 V', note: 'En milieu sulfurique 1 mol/L, le potentiel formel est 1,44 V (1,28 V en milieu chlorhydrique 1 mol/L) : complexation non modélisée. L’hydrolyse de l’ion cérium(IV) n’est pas modélisée (pas de constante dans les tables utilisées) : seul dans l’eau, son pH calculé n’est pas réaliste ; employez-le en milieu acide, comme au laboratoire.' });
 esp('Cr2O7', 'Cr₂O₇²⁻', { Cr3: 2, H: -14, e: -6 }, -KR(6, 1.36), 'E', { redox: 'Cr₂O₇²⁻/Cr³⁺ : E° = 1,36 V', note: 'Le modèle ne relie pas l’ion dichromate à l’ion chromate (pas d’équilibre entre eux) : ne pas employer ensemble dichromate et chromate.' });
 esp('I3', 'I₃⁻', { I: 3, e: -2 }, -KR(2, 0.536), 'E', { redox: 'I₃⁻/I⁻ : E° = 0,536 V' });
 esp('S4O6', 'S₄O₆²⁻', { thiosulfate: 2, e: -2 }, -KR(2, 0.080), 'E', { redox: 'S₄O₆²⁻/S₂O₃²⁻ : E° = 0,080 V' });
