@@ -1,6 +1,6 @@
 import { tirageJustesse, nomRisque, tCrit } from './justesseModele.js';
 import { tirageBilan, bilan as bilanRect, reflux as refluxRect } from './rectifModele.js';
-import { tirageDP as tiragePolymDP, du as duPolym } from './polymerisationModele.js';
+import { tirageDP as tiragePolymDP, du as duPolym, tirageMoyennes as tiragePolymMoy } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
 import { RETIRES } from '../exosRetires.js';
 import { SPECS as SPECS_ISOLER, creerFormule, aIsoler } from './isolerChapitres.js';
@@ -3363,6 +3363,30 @@ function genPolymDP() {
       expl: <>M = {sep(d.DP)} × {g(d.M0, d.M0 % 1 ? 1 : 0)} = <b>{sep(d.M)}{NB}g/mol</b>.</> };
   filtrer([q1, q2]);
   return { intro, questions: [q0, q1, q2], retenir: ['Degré de polymérisation : DP = frac(M|M₀), nombre moyen de motifs par chaîne (sans unité) ; M et M₀ en g/mol.', 'M₀ : somme des masses molaires des atomes du motif (même formule brute que le monomère pour une polyaddition).'] };
+}
+// Sim 439, parcours 2 « Pour aller plus loin » (cours de Mme Bonnet, hors référentiel) : masses molaires moyennes Mₙ, M_w et indice de polymolécularité
+function genPolymMoy() {
+  let d; do { d = tiragePolymMoy(Math.random); } while (Math.abs(d.Mw - d.sNM2 / d.sN) < 0.05 * d.Mw);
+  const sep = v => Math.round(v).toLocaleString('fr-FR').replace(/\u202f|\s/g, NB), r3 = v => { const k = 10 ** (Math.floor(Math.log10(v)) - 2); return Math.round(v / k) * k; };
+  const intro = `Pour aller plus loin. Un lot de polymère (inventé) contient ${d.pops.map(p => `${p.N} chaînes de masse molaire ${sep(p.M)}${NB}g/mol`).join(', ').replace(/, ([^,]*)$/, ' et $1')}.`;
+  const bn = 'M_n = frac(Σ Nᵢ·Mᵢ|Σ Nᵢ)', on = melange([bn, 'M_n = frac(Σ Mᵢ|3)', 'M_n = frac(Σ Nᵢ·Mᵢ²|Σ Nᵢ·Mᵢ)', 'M_n = frac(Σ Nᵢ|Σ Nᵢ·Mᵢ)']);
+  const q0 = { id: 'm0', type: 'qcm', q: <>Quelle relation donne la <b>masse molaire moyenne en nombre</b> M<sub>n</sub> ?</>, options: on, bonne: on.indexOf(bn), aide: 'En nombre : chaque chaîne compte pour une.', expl: <>Chaque chaîne compte pour une : on additionne les N<sub>i</sub>·M<sub>i</sub> et on divise par le nombre total de chaînes. La relation avec M<sub>i</sub><sup>2</sup> est celle de M<sub>w</sub>.</> };
+  const q1 = { id: 'm1', type: 'num', q: <>Que vaut <b>M<sub>n</sub></b>, en g/mol ?</>, unite: 'g/mol', vrai: d.Mn, tolRel: 0.02, csMin: 3,
+    aide: <>Σ N<sub>i</sub>·M<sub>i</sub> = {d.pops.map(p => `${p.N} × ${sep(p.M)}`).join(' + ')} ; Σ N<sub>i</sub> = {d.pops.map(p => p.N).join(' + ')}.</>,
+    pieges: [[d.moyNaive, 'C’est la moyenne des trois masses molaires sans tenir compte du nombre de chaînes.'], [d.sNM / 3, 'Divisez par le nombre total de chaînes, pas par 3.'], [d.Mw, 'C’est M_w, la moyenne en masse.']],
+    expl: <>M<sub>n</sub> = <Frac haut={sep(d.sNM)} bas={sep(d.sN)} /> ≈ <b>{sep(r3(d.Mn))}{NB}g/mol</b>.</> };
+  const bw = 'M_w = frac(Σ Nᵢ·Mᵢ²|Σ Nᵢ·Mᵢ)', ow = melange([bw, 'M_w = frac(Σ Nᵢ·Mᵢ²|Σ Nᵢ)', 'M_w = frac(Σ Nᵢ·Mᵢ|Σ Nᵢ)', 'M_w = frac(Σ Mᵢ²|Σ Mᵢ)']);
+  const q2 = { id: 'm2', type: 'qcm', q: <>Quelle relation donne la <b>masse molaire moyenne en masse</b> M<sub>w</sub> ?</>, options: ow, bonne: ow.indexOf(bw), aide: 'En masse : chaque chaîne compte selon sa masse Mᵢ.', expl: <>Chaque chaîne compte selon sa masse : M<sub>i</sub> est au carré au numérateur, et on divise par la masse totale Σ N<sub>i</sub>·M<sub>i</sub>.</> };
+  const q3 = { id: 'm3', type: 'num', q: <>Que vaut <b>M<sub>w</sub></b>, en g/mol ?</>, unite: 'g/mol', vrai: d.Mw, tolRel: 0.02, csMin: 3,
+    aide: <>Σ N<sub>i</sub>·M<sub>i</sub><sup>2</sup> = {d.pops.map(p => `${p.N} × ${sep(p.M)}²`).join(' + ')} ; Σ N<sub>i</sub>·M<sub>i</sub> = {sep(d.sNM)}{NB}g/mol.</>,
+    pieges: [[d.sNM2 / d.sN, 'Le dénominateur est Σ Nᵢ·Mᵢ, pas le nombre de chaînes.'], [d.Mn, 'C’est Mₙ : pour M_w, Mᵢ est au carré au numérateur.'], [d.moyNaive, 'C’est la moyenne des trois masses molaires sans pondération.']],
+    expl: <>M<sub>w</sub> = <Frac haut={<>{FM.nbf(d.sNM2 / 1e12, 3)} × 10<sup>12</sup></>} bas={sep(d.sNM)} /> ≈ <b>{sep(r3(d.Mw))}{NB}g/mol</b>.</> };
+  const q4 = { id: 'm4', type: 'num', q: <>Que vaut l’<b>indice de polymolécularité</b> Ip (sans unité) ?</>, unite: '', vrai: d.Ip, tolRel: 0.02, csMin: 3,
+    aide: <>Ip = <Frac haut={<>M<sub>w</sub></>} bas={<>M<sub>n</sub></>} />.</>,
+    pieges: [[1 / d.Ip, 'Le rapport est inversé : Ip = M_w divisée par Mₙ, toujours au moins égal à 1.'], [d.Mw - d.Mn, 'Ip est un rapport, pas une différence.']],
+    expl: <>Ip = <Frac haut={sep(r3(d.Mw))} bas={sep(r3(d.Mn))} /> ≈ <b>{FM.nbf(d.Ip, 2)}</b>.</> };
+  filtrer([q1, q3, q4]);
+  return { intro, questions: [q0, q1, q2, q3, q4], retenir: ['M_n = frac(Σ Nᵢ·Mᵢ|Σ Nᵢ) : chaque chaîne compte pour une ; M_w = frac(Σ Nᵢ·Mᵢ²|Σ Nᵢ·Mᵢ) : chaque chaîne compte selon sa masse.', 'Ip = frac(M_w|M_n) ≥ 1, sans unité : il décrit la largeur de la distribution.'] };
 }
 // Sim 435 (TSTL) : château d'eau du labo, débit d'une pompe d'après la montée du niveau (robinet fermé) et durée jusqu'au seuil haut
 function genChlDebit() {
@@ -10368,6 +10392,7 @@ const FAMILLES_BRUTES = [
   { id: 'chl-calcul-debit', groupe: 'Formules', titre: 'Château d’eau : section d’une cuve, débit d’une pompe d’après la montée du niveau, durée jusqu’au seuil haut (terminale STL)', gen: genChlDebit, domaine: 'Château d’eau : modèle et mesure' },
   { id: 'chl-calcul-cycle', groupe: 'Formules', titre: 'Château d’eau régulé en tout ou rien : débits du robinet et de la pompe d’après les pentes, période des cycles (terminale STL)', gen: genChlCycle, domaine: 'Château d’eau : modèle et mesure' },
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
+  { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'rect-calcul', groupe: 'Formules', titre: 'Rectification continue : bilans de matière, débits de distillat et de résidu, taux de reflux, liquide et vapeur en tête (BTS)', gen: genRectCalcul, domaine: 'Rectification et bilan de matière' },
   { id: 'jvt-calcul', groupe: 'Formules', titre: 'Justesse d’une méthode : écart réduit t, valeur critique de Student, décision (BTS)', gen: genJvtCalcul, domaine: 'Justesse et valeurs aberrantes' },
   { id: 'tcp-calcul', groupe: 'Formules', titre: 'Tolérance et capabilité : intervalle de tolérance, incertitude élargie, indice de capabilité, décision (BTS)', gen: genTcpCalcul, domaine: 'Tolérance, capabilité et décision de conformité' },

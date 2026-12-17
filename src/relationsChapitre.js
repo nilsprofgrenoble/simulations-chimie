@@ -164,6 +164,13 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "R = frac(L|D)",
     "V = L + D",
   ],
+  'bts-polymeres': [
+    // « Pour aller plus loin » (cours de Mme Bonnet, hors référentiel ; ajout demandé par Nils le 17 déc. 2026), sim 439 parcours 2
+    "M_n = frac(Σ Nᵢ·Mᵢ|Σ Nᵢ)",
+    "M_w = frac(Σ Nᵢ·Mᵢ²|Σ Nᵢ·Mᵢ)",
+    "Ip = frac(M_w|M_n)",
+    "DP_n = frac(M_n|M₀)",
+  ],
   'bts-mesures': [
     "ddl₂ = N - k",
     "U = k · frac(u|m) · m",

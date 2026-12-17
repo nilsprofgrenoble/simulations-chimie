@@ -193,3 +193,48 @@ export const OPTIONS_CAHIER = ['adip+hmda', 'tere+glycol', 'tere+glycerol', 'tfe
 export const du = nom => (/^[aeéèêiouy]/i.test(nom) ? `de l’${nom}` : `du ${nom}`);
 export const libelleChoix = c => c.split('+').map(id => MONOMERES[id].nom).join(' + ');
 export const tirageCahier = rnd => tire(rnd, CAHIERS);
+
+// ---------- Pour aller plus loin : masses molaires moyennes (cours de Mme Bonnet, notions seulement ; hors référentiel) ----------
+//  Population de chaînes : liste de { N, M } (N : nombre de chaînes, M : masse molaire de ces chaînes en g/mol).
+//  Mₙ = ΣNᵢMᵢ / ΣNᵢ (moyenne en nombre) ; M_w = ΣNᵢMᵢ² / ΣNᵢMᵢ (moyenne en masse) ; Ip = M_w / Mₙ ≥ 1.
+export function moyennes(pops) {
+  let sN = 0, sNM = 0, sNM2 = 0;
+  for (const p of pops || []) { if (!(p.N > 0) || !(p.M > 0)) continue; sN += p.N; sNM += p.N * p.M; sNM2 += p.N * p.M * p.M; }
+  if (!(sN > 0)) return null;
+  const Mn = sNM / sN, Mw = sNM2 / sNM;
+  return { Mn, Mw, Ip: Mw / Mn, sN, sNM, sNM2 };
+}
+// fractions en nombre et en masse de chaque population (pour les barres « compter » / « peser »)
+export function fractions(pops) {
+  const m = moyennes(pops); if (!m) return [];
+  return pops.map(p => ({ ...p, x: p.N / m.sN, w: (p.N * p.M) / m.sNM }));
+}
+// Le lot du parcours (valeurs inventées) : 300 chaînes de 20 kg/mol, 200 de 50 kg/mol, 100 de 100 kg/mol.
+export const LOT = [{ N: 300, M: 20000 }, { N: 200, M: 50000 }, { N: 100, M: 100000 }];
+export const M_LONGUES = 300000;
+export const avecLongues = (pops, nL) => (nL > 0 ? [...pops, { N: nL, M: M_LONGUES }] : pops);
+// Distributions continues discrétisées en classes de 10 kg/mol (centres 5, 15, … kg/mol), Mₙ voisin de 50 kg/mol.
+const CLASSES = Array.from({ length: 30 }, (_, i) => 5000 + 10000 * i);
+export function distribution(kind) {
+  const f = M => {
+    if (kind === 'etroite') return Math.exp(-0.5 * ((M - 50000) / 8000) ** 2);          // presque toutes les chaînes ont la même longueur
+    if (kind === 'large') return Math.exp(-M / 50000);                                   // distribution « la plus probable » (polycondensation) : Ip proche de 2
+    if (kind === 'deux') return Math.exp(-0.5 * ((M - 30000) / 7000) ** 2) + 0.35 * Math.exp(-0.5 * ((M - 160000) / 15000) ** 2);  // deux populations
+    return 0;
+  };
+  const brut = CLASSES.map(M => ({ M, N: f(M) }));
+  const tot = brut.reduce((s, p) => s + p.N, 0);
+  return brut.map(p => ({ M: p.M, N: Math.round(1000 * p.N / tot) })).filter(p => p.N > 0);   // ≈ 1000 chaînes, entiers
+}
+// Défi « moyennes » : trois populations, on demande Mₙ, M_w ou Ip
+export function tirageMoyennes(rnd) {
+  for (;;) {
+    const Ms = [tire(rnd, [10000, 15000, 20000, 25000]), tire(rnd, [40000, 50000, 60000, 80000]), tire(rnd, [100000, 120000, 150000, 200000])];
+    const Ns = [tire(rnd, [100, 200, 300, 400, 500]), tire(rnd, [100, 200, 300]), tire(rnd, [50, 100, 150, 200])];
+    const pops = Ms.map((M, i) => ({ N: Ns[i], M }));
+    const m = moyennes(pops), cible = tire(rnd, ['Mn', 'Mw', 'Ip']);
+    const moyNaive = Ms.reduce((s, x) => s + x, 0) / 3;
+    if (Math.abs(moyNaive - m.Mn) < 0.05 * m.Mn || Math.abs(moyNaive - m.Mw) < 0.05 * m.Mw) continue;   // la moyenne non pondérée doit être fausse
+    return { pops, ...m, cible, vrai: m[cible], moyNaive };
+  }
+}

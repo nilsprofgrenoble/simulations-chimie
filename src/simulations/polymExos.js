@@ -57,6 +57,35 @@ export const POLYM_ANA = [
       F('Des radicaux libres en bout de chaîne, comme pour le styrène', 'Les radicaux sont propres à la polymérisation radicalaire en chaîne.'),
       F('Du dihydrogène, libéré par les amines', 'C’est l’eau qui est éliminée.'),
     ] } },
+  // [PLUS LOIN] (cours de Mme Bonnet, hors référentiel) Erreur visée : croire que les chaînes courtes pèsent sur M_w autant que sur Mₙ.
+  { id: 'polym-ana-courtes', domaine: DOM, titre: 'Pour aller plus loin : des chaînes très courtes dans un lot',
+    ...presenter({ contexte: 'Un lot de polymère contient surtout des chaînes de longueur moyenne. Une réaction mal arrêtée y ajoute un grand nombre de chaînes très courtes (quelques motifs), qui représentent pourtant une très faible part de la masse du lot.' }),
+    q: 'Quelle masse molaire moyenne baisse le plus ?', options: [
+      F('M_w, car les chaînes courtes sont légères', 'Dans M_w, chaque chaîne compte selon sa masse : des chaînes légères pèsent peu dans cette moyenne.'),
+      V('M_n, car chaque chaîne y compte pour une', 'Les chaînes courtes sont nombreuses : elles tirent fortement vers le bas la moyenne en nombre.'),
+      F('Aucune des deux : leur masse est trop faible', 'Leur nombre suffit à faire baisser Mₙ.'),
+      F('Les deux baissent exactement de la même façon', 'Les deux moyennes ne pondèrent pas les chaînes de la même manière.'),
+    ],
+    justification: { q: 'Que devient l’indice de polymolécularité Ip = frac(M_w|M_n) ?', options: [
+      V('Il augmente : la distribution s’élargit', 'Mₙ baisse beaucoup plus que M_w : le rapport augmente.'),
+      F('Il diminue : le lot devient plus homogène', 'Ajouter des chaînes très différentes élargit la distribution.'),
+      F('Il reste égal à 1', 'Ip = 1 seulement si toutes les chaînes ont la même masse molaire.'),
+    ] } },
+
+  // [PLUS LOIN] Erreur visée : penser qu'un Ip élevé est souhaitable pour des étalons de masse molaire.
+  { id: 'polym-ana-etalon', domaine: DOM, titre: 'Pour aller plus loin : des étalons de masse molaire',
+    ...presenter({ contexte: 'Un fournisseur vend des étalons de polystyrène pour la chromatographie d’exclusion stérique (une méthode qui trie les chaînes selon leur taille). Chaque étalon doit avoir une masse molaire bien définie, connue sur l’étiquette.' }),
+    q: 'Quel indice de polymolécularité Ip le fournisseur doit-il viser ?', options: [
+      F('Un indice proche de 0, le plus petit possible', 'Ip = frac(M_w|M_n) est toujours supérieur ou égal à 1.'),
+      F('Un indice le plus grand possible', 'Un grand Ip veut dire des chaînes de longueurs très différentes : la masse molaire ne serait pas bien définie.'),
+      V('Un indice très proche de 1', 'Toutes les chaînes ont alors presque la même masse molaire : l’étalon est presque monodispersé.'),
+      F('Un indice égal à 2 exactement', 'Ip ≈ 2 correspond à une distribution large.'),
+    ],
+    justification: { q: 'Pour un tel étalon, comment sont Mₙ et M_w ?', options: [
+      F('M_w vaut environ deux fois Mₙ', 'Ce serait Ip ≈ 2, une distribution large.'),
+      F('M_w est nettement plus petite que Mₙ', 'M_w est toujours supérieure ou égale à Mₙ.'),
+      V('Presque égales', 'Ip = frac(M_w|M_n) proche de 1 : les deux moyennes sont très voisines.'),
+    ] } },
 ];
 
 // ───────────────────────────── VAL ─────────────────────────────
@@ -111,6 +140,40 @@ export const POLYM_VAL = [
       F('Rien, car il y a toujours des liaisons ester', 'La structure change : réseau au lieu de chaînes.'),
       F('On obtiendrait un polyamide', 'Il n’y a pas d’amine.'),
     ] }),
+  // [PLUS LOIN] (hors référentiel) Ip < 1 est impossible.
+  P({ id: 'polym-val-ip', domaine: DOM, niveau: 1, titre: 'Pour aller plus loin : un indice de polymolécularité de 0,79', plausible: false,
+    ...presenter({ contexte: 'Un élève analyse un lot de polymère composé de chaînes de longueurs différentes.',
+      suite: 'Il écrit : « M_n = 52 000 g/mol ; M_w = 41 000 g/mol ; Ip = frac(M_w|M_n) ≈ 0,79. »' }),
+    reperes: [['M_n annoncée', '52 000 g/mol'], ['M_w annoncée', '41 000 g/mol']],
+    estimation: { q: 'Comment se placent M_w et Mₙ pour un même lot ?', aide: 'Dans M_w, les chaînes lourdes comptent davantage.', conclusion: 'M_w ≥ Mₙ, donc Ip ≥ 1 : un indice de 0,79 est impossible.', options: [
+      V('M_w est toujours supérieure ou égale à Mₙ', 'Les chaînes lourdes comptent plus dans M_w.'),
+      F('M_w est toujours plus petite que Mₙ', 'C’est l’inverse.'),
+      F('Les deux peuvent se placer dans n’importe quel ordre', 'M_w ≥ Mₙ pour tout lot.'),
+    ] },
+    ver: 'Ip ne peut pas être inférieur à 1. L’élève a probablement échangé les deux moyennes : avec M_w = 52 000 g/mol et Mₙ = 41 000 g/mol, Ip ≈ 1,27.',
+    q2: 'Quelle est l’erreur la plus probable ?',
+    options: [
+      V('Il a échangé Mₙ et M_w', 'Avec les valeurs échangées, Ip ≈ 1,27 : c’est plausible.'),
+      F('Il a oublié de convertir en kg/mol', 'Ip est sans unité : la conversion ne change pas le rapport.'),
+      F('Il fallait faire la différence M_w − Mₙ', 'Ip est un rapport, pas une différence.'),
+    ] }),
+
+  P({ id: 'polym-val-ip-ok', domaine: DOM, niveau: 2, titre: 'Pour aller plus loin : un lot à deux populations', plausible: true,
+    ...presenter({ contexte: 'Un lot de polymère (inventé) contient 400 chaînes de 15 000 g/mol et 100 chaînes de 60 000 g/mol.',
+      suite: 'Un élève écrit : « M_n = frac(400 × 15 000 + 100 × 60 000|500) = 24 000 g/mol ; M_w = frac(400 × 15 000² + 100 × 60 000²|12 000 000) = 37 500 g/mol ; Ip ≈ 1,56. »' }),
+    reperes: [['Populations', '400 × 15 000 g/mol ; 100 × 60 000 g/mol'], ['M_n annoncée', '24 000 g/mol']],
+    estimation: { q: 'Entre quelles valeurs doit se trouver Mₙ ?', aide: 'Une moyenne est comprise entre la plus petite et la plus grande valeur.', conclusion: 'Mₙ = 24 000 g/mol est entre 15 000 et 60 000 g/mol, plus près de 15 000 car les chaînes courtes sont les plus nombreuses : c’est cohérent.', options: [
+      F('Au-dessus de 60 000 g/mol', 'Une moyenne ne dépasse pas la plus grande valeur.'),
+      V('Entre 15 000 et 60 000 g/mol, plus près de 15 000', 'Les chaînes de 15 000 g/mol sont quatre fois plus nombreuses.'),
+      F('Exactement à mi-chemin des deux masses molaires', 'Ce serait la moyenne non pondérée, qui ignore le nombre de chaînes.'),
+    ] },
+    ver: 'Tout est juste : Σ Nᵢ·Mᵢ = 12 000 000 g/mol, Mₙ = 24 000 g/mol, Σ Nᵢ·Mᵢ² = 4,5 × 10¹¹ (g/mol)², M_w = 37 500 g/mol, Ip ≈ 1,56 ≥ 1.',
+    q2: 'Que vaudrait Ip si les 500 chaînes avaient toutes la même masse molaire ?',
+    options: [
+      F('0, car il n’y aurait plus de dispersion', 'Ip = frac(M_w|M_n) n’est jamais inférieur à 1.'),
+      V('Exactement 1 : le lot serait monodispersé', 'Si toutes les chaînes sont identiques, M_w = Mₙ.'),
+      F('2, la valeur la plus courante', 'Ip ≈ 2 correspond à une distribution large.'),
+    ] }),
 ];
 
 // ───────────────────────────── S'APP (situation) ─────────────────────────────
@@ -136,6 +199,23 @@ export const POLYM_SIT = [
             o: tous.map(t => (t === c.bon ? V(t, `Oui : ${c.pourquoi}.`) : F(t, t === 'éthylène seul' ? 'Polyaddition : polyéthylène, sans liaisons hydrogène ni réseau.' : t.includes('glycérol') ? 'Le triol donne un réseau infusible.' : t.includes('diamine') ? 'Diacide + diamine : polyamide linéaire, avec élimination d’eau.' : 'Diacide + diol : polyester linéaire, avec élimination d’eau.'))) },
         ],
         retenir: ['Pour choisir les monomères : la nature des fonctions fixe la voie et la liaison (C=C : polyaddition ; acide + amine : amide ; acide + alcool : ester) ; leur nombre fixe la structure (deux : linéaire ; trois : réseau).'],
+      };
+    },
+  },  // [PLUS LOIN] (cours de Mme Bonnet, hors référentiel) : quelles données pour calculer Ip ?
+  {
+    id: 'polym-sapp-moyennes', domaine: DOM, niveau: 2, titre: 'Pour aller plus loin : quelles données pour calculer Ip ?',
+    construire: () => {
+      const lot = tire([{ nom: 'A', pops: [['300', '20 000'], ['150', '60 000'], ['50', '150 000']] }, { nom: 'B', pops: [['500', '10 000'], ['200', '40 000'], ['100', '90 000']] }]);
+      return {
+        enonce: `Pour aller plus loin. Un technicien doit calculer l’indice de polymolécularité Ip du lot ${lot.nom} d’un polymère. La fiche du lot donne les informations ci-dessous.`,
+        tableau: { entetes: ['Information', `Lot ${lot.nom}`], lignes: [['Nombre de chaînes de chaque population', lot.pops.map(p => p[0]).join(' ; ')], ['Masse molaire de chaque population (g/mol)', lot.pops.map(p => p[1]).join(' ; ')], ['Température de transition vitreuse', '100 °C'], ['Masse volumique', '1,05 g/cm³'], ['Masse du lot livré', '25 kg']] },
+        etapes: [
+          { id: 'exige', titre: 'Les données utiles', q: 'Quelles informations faut-il pour calculer Mₙ et M_w ?', aide: 'Les deux moyennes s’écrivent avec les Nᵢ et les Mᵢ seulement.',
+            o: [F('La masse du lot livré et la masse volumique', 'Elles ne disent rien de la répartition des longueurs de chaîne.'), V('Le nombre de chaînes et la masse molaire de chaque population', 'Mₙ et M_w ne dépendent que des Nᵢ et des Mᵢ.'), F('La température de transition vitreuse', 'Elle dépend du polymère, mais ne sert pas à calculer les moyennes.')] },
+          { id: 'choix', titre: 'La démarche', q: 'Dans quel ordre calculer ?', aide: 'Ip = frac(M_w|M_n).',
+            o: [V('Calculer Mₙ et M_w, puis Ip = frac(M_w|M_n)', 'Ip est le rapport des deux moyennes.'), F('Faire la moyenne des trois masses molaires, puis la diviser par 3', 'Une moyenne non pondérée ignore le nombre de chaînes.'), F('Diviser la masse du lot livré par le nombre de chaînes', 'La masse du lot ne sert pas au calcul de Ip.')] },
+        ],
+        retenir: ['Mₙ, M_w et Ip ne dépendent que de la répartition des chaînes : le nombre Nᵢ et la masse molaire Mᵢ de chaque population.'],
       };
     },
   },
