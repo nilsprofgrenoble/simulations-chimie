@@ -73,7 +73,7 @@ export function SimulationEquilibreTemperature() {
         pieges: [[Math.exp(25.1 / (8.314 * 298)), 'ΔrG° doit être en J/mol : −25 100 J/mol.', 0.05], [1 / M.Kdeg(M.deltaG(DH, DS, 298), 298), 'Le signe de l’exposant est inversé : K° = exp(−ΔrG° divisée par R·T).', 0.05]],
         expl: 'K° = exp(frac(25 100|8,314 × 298)) ≈ 2,6 × 10⁴ : très grande, l’équilibre est très en faveur du méthanol à 25 °C.', indice: 'Convertissez ΔrG° en J/mol, calculez −ΔrG° divisée par R·T, puis prenez l’exponentielle (touche eˣ).' } },
     { id: 'G523', titre: 'Et à 250 °C ?',
-      texte: <>L’usine travaille vers <strong>250{NB}°C</strong>. Rappel : {dr('H')} = −90,5{kJ} ; {dr('S')} = −0,2193{NB}kJ·K⁻¹·mol⁻¹.</>,
+      texte: <>L’usine travaille vers <strong>250{NB}°C</strong>. Rappel : {dr('H')} = −90,5{kJ} ; {dr('S')} = −0,2193{NB}kJ·K⁻¹·mol⁻¹ (approximation d’Ellingham : on suppose ces deux valeurs indépendantes de la température).</>,
       tache: { type: 'num', q: <>Que vaut {dr('G')} à 250{NB}°C, en kJ/mol ?</>, unite: 'kJ/mol', vrai: M.deltaG(DH, DS, 523), tol: 0.02, affiche: v => nb(v, 1), cs: 3, carnet: 'ΔrG° (523 K)',
         calcul: ['T = 250 + 273 = 523 K.', 'ΔrG° = −90,5 − 523 × (−0,2193) = −90,5 + 114,7 = +24,2 kJ/mol.'],
         pieges: [[M.deltaG(DH, DS, 250), 'T doit être en kelvins : 250 °C = 523 K.', 0.02], [DH - 523 * DS, 'ΔrS° doit être en kJ·K⁻¹·mol⁻¹.', 0.02]],
@@ -94,7 +94,7 @@ export function SimulationEquilibreTemperature() {
     { id: 'compromis', titre: 'Pourquoi pas à 25 °C ?',
       texte: <>À 25{NB}°C, K° vaut environ 2,6 × 10<sup>4</sup> et le rendement à l’équilibre est presque de 100{NB}%. Pourtant, l’usine travaille vers 250{NB}°C, sous forte pression, avec un catalyseur au cuivre, et recycle les gaz qui n’ont pas réagi après avoir condensé le méthanol formé.</>,
       tache: { type: 'qcm', q: 'Pourquoi ne pas travailler à 25 °C ?', ordreFixe: true, bonne: 2,
-        options: ['Parce que K° est trop petite à 25 °C', 'Parce que le méthanol est liquide à 25 °C', 'Parce que la réaction serait beaucoup trop lente', 'Parce que le catalyseur ne sert qu’à haute pression'],
+        options: ['Parce que K° est trop petite à 25 °C', 'Parce que le méthanol se décomposerait à 25 °C', 'Parce que la réaction serait beaucoup trop lente', 'Parce que le catalyseur ne sert qu’à haute pression'],
         expl: 'À 25 °C, l’équilibre est favorable mais la réaction est beaucoup trop lente, même avec le catalyseur. On choisit un compromis : assez chaud pour aller vite, sous forte pression pour garder un bon rendement, et on recycle les gaz (on élimine le produit en le condensant).',
         indice: 'Le rendement à l’équilibre ne dit pas en combien de temps on l’atteint.' } },
     { id: 'Qr', titre: 'Le quotient de réaction',
@@ -146,7 +146,7 @@ export function SimulationEquilibreTemperature() {
     <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : {dc.r.nom}</div>
     <div style={{ ...lbl, marginBottom: 6 }}>Réaction : <strong>{dc.r.eq}</strong>.{defi.genre === 'tables'
       ? <> Avec les données du tableau, calculez {dc.cible === 'H' ? <>l’<strong>enthalpie standard de réaction {dr('H')}</strong>, en kJ/mol</> : dc.cible === 'S' ? <>l’<strong>entropie standard de réaction {dr('S')}</strong>, en J·K⁻¹·mol⁻¹</> : <>l’<strong>enthalpie libre standard de réaction {dr('G')}</strong> à <strong>T = {dc.T}{NB}K</strong>, en kJ/mol (approximation d’Ellingham)</>} (3 chiffres significatifs).</>
-      : <> On donne {dr('H')} = {nb(dc.dH, 1)}{kJ} et {dr('S')} = {nb(dc.dS, 1)}{JK}. Calculez la constante d’équilibre <strong>K°</strong> à <strong>T = {dc.T}{NB}K</strong> (2 chiffres significatifs ; écrivez par exemple 3,2e-4). R = 8,314{JK}.</>}</div>
+      : <> On donne {dr('H')} = {nb(dc.dH, 1)}{kJ} et {dr('S')} = {nb(dc.dS, 1)}{JK}. Calculez la constante d’équilibre <strong>K°</strong> à <strong>T = {dc.T}{NB}K</strong> (approximation d’Ellingham : {dr('H')} et {dr('S')} constantes ; 2 chiffres significatifs ; écrivez par exemple 3,2e-4). R = 8,314{JK}.</>}</div>
     <label style={{ ...lbl, fontWeight: 700 }}>{dc.cible === 'H' ? dr('H') : dc.cible === 'S' ? dr('S') : defi.genre === 'K' ? 'K°' : dr('G')} = <input inputMode="decimal" value={defi.rep} onChange={ev => majDefi({ rep: ev.target.value })} aria-label="Votre résultat" style={{ ...champ, width: 130 }}/>{dc.cible === 'S' ? JK : defi.genre === 'K' ? '' : kJ}</label>
     <IndiceDefi cache={defi.verifie && defi.ok}>{defi.genre === 'tables'
       ? (dc.cible === 'G' ? <>Calculez d’abord {dr('H')} = Σ ν·Δ<sub>f</sub>H° et {dr('S')} = Σ ν·S°, convertissez {dr('S')} en kJ·K⁻¹·mol⁻¹, puis {dr('G')} = {dr('H')} − T·{dr('S')}.</> : <>Produits moins réactifs, chacun multiplié par son coefficient.</>)
@@ -168,6 +168,7 @@ export function SimulationEquilibreTemperature() {
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Approximation d’Ellingham</strong> : on suppose ΔrH° et ΔrS° indépendantes de la température (valeurs à 298 K). C’est une approximation : entre 298 et 523 K, l’erreur sur K° reste d’un facteur de l’ordre de 2 pour le méthanol, sans changer les conclusions.</li>
+      <li><strong>Méthanol traité comme un gaz</strong> à toute température (équation avec CH₃OH(g)), même à 25 °C où il serait liquide : K° et le rendement de 25 °C sont ceux d’un méthanol gazeux fictif.</li>
       <li><strong>Gaz parfaits</strong>, pression standard P° = 1 bar : l’activité d’un gaz est sa pression partielle divisée par P° ; celle d’un solide pur vaut 1. Sous 100 bar, les gaz réels s’écartent un peu de ce modèle.</li>
       <li><strong>Loi de Van’t Hoff</strong> utilisée sous forme qualitative : le signe de ΔrH° donne le sens de variation de K° avec T.</li>
       <li><strong>Rendement à l’équilibre</strong> : 1 mol de CO et 2 mol de H₂ au départ, sans autre réaction (le CO₂ et l’eau présents dans les gaz industriels sont ignorés). L’équilibre est-il atteint ? Le modèle ne le dit pas : c’est une question de cinétique (catalyseur, durée).</li>
@@ -178,7 +179,7 @@ export function SimulationEquilibreTemperature() {
     <Section titre="À essayer (questions pour explorer)" ouvert={ouv.essayer} onBascule={() => setOuv(o => ({ ...o, essayer: !o.essayer }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
         <li>À 1 bar, à partir de quelle température le rendement devient-il très faible ? Comparez à la température où ΔrG° s’annule.</li>
-        <li>À 400 °C, quelle pression faut-il pour garder un rendement correct ?</li>
+        <li>À 400 °C, quel rendement atteint-on à 200 bar (le maximum) ? Est-ce suffisant pour l’usine ?</li>
         <li>Dans « Autres réactions », le vaporeformage : chauffer favorise-t-il le produit ? Pourquoi ?</li>
         <li>Pour la conversion du monoxyde de carbone, la pression a-t-elle un effet ? Comptez les molécules de gaz.</li>
       </ul>)}

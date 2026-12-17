@@ -71,6 +71,8 @@ export const RETIRES = new Set([
   '34:sec-sapp-durcisseur', '34:lab-sapp-tolerance', '34:lmt-sapp-bande', '34:fluo-sapp-lueur', '34:frigo-chambre', '34:chro-sapp-indicateur', '34:flm-sapp-excites', '34:icp-sapp-source', '34:frx-sapp-element',
   // Tri des choix de prof du 17 déc. 2026 (règle : en cas de doute, on retire) : VAL1028 (1STL, « Une eau qui bout à 92 °C ») repose sur l'effet de la pression sur θéb, absent du programme de 1STL (seulement « évaluer la température de changement d'état »)
   '77:plausible:idt1-val-teb',
+  // Relecture du 18 déc. : signe de ΔrS° du calcaire (BTS 441) : aucune capacité « prévoir le signe » dans le référentiel
+  '37:prevoir:eqt-ana-signe-s',
 ]);
 
 // S'APP sans calcul (17 déc. 2026). Deux cas où l'exercice reste mais l'étape de calcul disparaît (réversible : vider ces tables) :
