@@ -1,100 +1,151 @@
 // ════════════════════════════════════════════════════════════════════════════
-//  SIMULATEUR DE TITRAGES (outil 436) — SCHÉMA DU MONTAGE
-//  Burette (niveau qui baisse avec V), bécher (niveau qui monte, teinte calculée au volume du curseur),
-//  agitateur magnétique, électrodes et appareil de mesure selon la grandeur suivie ; l'écran de l'appareil
-//  affiche la valeur au curseur. Schéma de principe : proportions non respectées.
+//  SIMULATEUR DE TITRAGES (outil 436) — SCHÉMA DU MONTAGE (cliquable)
+//  Potence et pince, burette graduée (niveau qui baisse avec V, teinte du titrant, robinet), bécher gradué
+//  (niveau qui monte, teinte calculée au volume du curseur, précipité en voile), barreau aimanté et agitateur,
+//  électrodes et appareil selon la grandeur suivie (écran = valeur au curseur), flacon d'indicateur.
+//  Quatre zones numérotées et cliquables (1 bécher, 2 burette, 3 suivi, 4 indicateur) : la zone de l'étape
+//  en cours est mise en surbrillance, comme dans les parcours guidés. Schéma de principe : proportions libres.
 // ════════════════════════════════════════════════════════════════════════════
-const TXT = '#0f172a', VERRE = '#64748b', FIN = '#94a3b8';
+const TXT = '#0f172a', VERRE = '#64748b', ACCENT = '#0369a1', VERT = '#15803d';
 
-function Appareil({ x, y, nom, valeur }) {
-  return <g data-appareil={nom}>
-    <rect x={x} y={y} width={88} height={52} rx={6} fill="#e2e8f0" stroke={VERRE}/>
-    <rect x={x + 6} y={y + 6} width={76} height={22} rx={3} fill="#0f2a1c"/>
-    <text x={x + 44} y={y + 22} fontSize={valeur.length > 11 ? 10 : 12} textAnchor="middle" fill="#a7f3d0" fontFamily="monospace">{valeur}</text>
-    <text x={x + 44} y={y + 44} fontSize="10.5" textAnchor="middle" fill={TXT}>{nom}</text>
-  </g>;
+// zones cliquables : rectangles (x, y, l, h) et position de la pastille numérotée
+const ZONES = {
+  becher: { rects: [[132, 226, 140, 80]], pastille: [282, 246], titre: 'Bécher : espèce à titrer' },
+  burette: { rects: [[186, 14, 30, 226]], pastille: [176, 26], titre: 'Burette : solution titrante' },
+  suivi: { rects: [[8, 84, 112, 74], [150, 150, 40, 140]], pastille: [14, 84], titre: 'Suivi : grandeur mesurée et électrodes' },
+  indic: { rects: [[22, 236, 64, 80]], pastille: [30, 236], titre: 'Indicateur coloré (facultatif)' },
+};
+const ETAPES = ['becher', 'burette', 'suivi', 'indic'];
+
+function Pastille({ x, y, n, etat }) {   // etat : 'actif' | 'fait' | ''
+  const fond = etat === 'actif' ? ACCENT : etat === 'fait' ? VERT : '#fff', txt = etat ? '#fff' : '#334155';
+  return <g pointerEvents="none"><circle cx={x} cy={y} r={11} fill={fond} stroke={etat ? fond : '#94a3b8'} strokeWidth="1.5"/>
+    <text x={x} y={y + 4.5} fontSize="12.5" fontWeight="800" textAnchor="middle" fill={txt}>{etat === 'fait' ? '✓' : n}</text></g>;
 }
 
-// grandeur : 'pH' | 'E' | 'pX' | 'sigma' ; electrode : 'pt' | 'ag' ; refSigle : 'ECS', 'Ag/AgCl'…
-export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, titrant, grandeur, electrode, refSigle, valeur, ionPX, iseOk = true }) {
-  const calculSeul = grandeur === 'pX' && !iseOk;   // aucune électrode courante pour cet ion : pas d'électrode dessinée
-  const W = 300, H = 312;
-  // burette : liquide du haut (niveau) jusqu'au robinet
-  const bx = 176, bHaut = 18, bBas = 168, bH = bBas - bHaut;
-  const niveauBur = bHaut + 6 + Math.min(1, V / Vb) * (bH - 10);
+export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, titrant, grandeur, electrode, refSigle, valeur, ionPX, iseOk = true,
+  etape = '', faits = {}, onZone = () => {}, teinteIndic = null, nomIndic = '' }) {
+  const calculSeul = grandeur === 'pX' && !iseOk;
+  // burette
+  const bx = 201, bHaut = 22, bBas = 196, gradH = bBas - bHaut - 8;
+  const niveau = bHaut + 6 + Math.min(1, Math.max(0, V / Vb)) * gradH;
   // bécher
-  const gx = 112, dx = 236, yFond = 284, yHaut = 200;
+  const gx = 140, dx = 262, yHaut = 232, yFond = 300;
   const remplis = Math.min(1, (Vtot0 + V) / (Vtot0 + Vb));
-  const yLiq = yFond - 18 - remplis * 46;
-  const ex = 150;   // électrodes
-  const plonge = yFond - 22;
+  const yLiq = yFond - 14 - remplis * 38;
   const appareil = grandeur === 'pH' ? 'pH-mètre' : grandeur === 'sigma' ? 'conductimètre' : grandeur === 'E' ? 'millivoltmètre' : 'ionomètre';
+  const ex = 172, plonge = yFond - 16;
+  const clic = id => ({ onClick: () => onZone(id), style: { cursor: 'pointer' }, role: 'button', tabIndex: 0, 'aria-label': ZONES[id].titre, 'data-zone': id,
+    onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onZone(id); } } });
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', maxWidth: 340, margin: '0 auto' }} role="img"
-      aria-label={`Schéma du montage : burette de ${titrant}, bécher agité, ${appareil}${grandeur === 'E' ? ` avec électrode ${electrode === 'ag' ? 'd’argent' : 'de platine'} et électrode de référence ${refSigle}` : ''}`}>
+    <svg viewBox="0 0 360 336" width="100%" style={{ display: 'block', maxWidth: 420, margin: '0 auto' }} role="group" aria-label="Schéma du montage : touchez une zone numérotée pour la régler">
       <defs>
-        <clipPath id="mt-becher"><path d={`M${gx + 2},${yHaut} L${gx + 4},${yFond - 6} Q${gx + 4},${yFond - 1} ${gx + 10},${yFond - 1} L${dx - 10},${yFond - 1} Q${dx - 4},${yFond - 1} ${dx - 4},${yFond - 6} L${dx - 2},${yHaut} Z`}/></clipPath>
-        <pattern id="mt-grains" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff" opacity=".55"/><circle cx="5.5" cy="5" r=".8" fill="#000" opacity=".12"/></pattern>
+        <linearGradient id="mt-verre" x1="0" x2="1"><stop offset="0" stopColor="#ffffff" stopOpacity=".9"/><stop offset=".18" stopColor="#e2e8f0" stopOpacity=".35"/><stop offset=".8" stopColor="#f8fafc" stopOpacity=".15"/><stop offset="1" stopColor="#cbd5e1" stopOpacity=".5"/></linearGradient>
+        <linearGradient id="mt-metal" x1="0" x2="1"><stop offset="0" stopColor="#94a3b8"/><stop offset=".5" stopColor="#e2e8f0"/><stop offset="1" stopColor="#94a3b8"/></linearGradient>
+        <linearGradient id="mt-socle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f1f5f9"/><stop offset="1" stopColor="#a8b5c6"/></linearGradient>
+        <linearGradient id="mt-liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".35"/><stop offset=".3" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#000" stopOpacity=".08"/></linearGradient>
+        <clipPath id="mt-becher"><path d={`M${gx + 3},${yHaut} L${gx + 5},${yFond - 7} Q${gx + 5},${yFond - 2} ${gx + 11},${yFond - 2} L${dx - 11},${yFond - 2} Q${dx - 5},${yFond - 2} ${dx - 5},${yFond - 7} L${dx - 3},${yHaut} Z`}/></clipPath>
+        <pattern id="mt-grains" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".9" fill="#fff" opacity=".6"/><circle cx="4.5" cy="4.2" r=".7" fill="#000" opacity=".12"/></pattern>
+        <filter id="mt-halo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
       </defs>
+      {/* paillasse */}
+      <rect x="0" y="322" width="360" height="14" fill="#e7e2d6"/><line x1="0" y1="322" x2="360" y2="322" stroke="#cbbf9f"/>
+      {/* zone de l'étape en cours : halo + cadre */}
+      {etape && ZONES[etape] && ZONES[etape].rects.map(([x, y, l, h], i) => <g key={i} pointerEvents="none" data-zone-active={etape}>
+        <rect x={x - 2} y={y - 2} width={l + 4} height={h + 4} rx="10" fill="#38bdf8" opacity=".3" filter="url(#mt-halo)"/>
+        <rect x={x} y={y} width={l} height={h} rx="8" fill="#e0f2fe" fillOpacity=".35" stroke={ACCENT} strokeWidth="2" strokeDasharray="6 4"/></g>)}
       {/* potence */}
-      <rect x={262} y={10} width={5} height={282} fill="#cbd5e1"/>
-      <rect x={bx + 8} y={60} width={262 - bx - 8} height={5} fill="#cbd5e1"/>
-      {/* burette */}
-      <rect x={bx - 6} y={bHaut} width={12} height={bH} rx={2} fill="#fff" stroke={VERRE}/>
-      <rect x={bx - 5} y={niveauBur} width={10} height={bBas - niveauBur} fill={couleurBurette} opacity=".9"/>
-      {[0, 1, 2, 3, 4, 5].map(i => <line key={i} x1={bx - 6} x2={bx - 1} y1={bHaut + 6 + i * (bH - 10) / 5} y2={bHaut + 6 + i * (bH - 10) / 5} stroke={FIN}/>)}
-      <rect x={bx - 9} y={bBas} width={18} height={6} rx={2} fill="#475569"/>
-      <path d={`M${bx - 2},${bBas + 6} L${bx - 1},${bBas + 22} L${bx + 1},${bBas + 22} L${bx + 2},${bBas + 6} Z`} fill="#fff" stroke={VERRE}/>
-      <text x={bx + 12} y={bHaut + 10} fontSize="11" fill={TXT}>burette</text>
-      <text x={bx + 12} y={bHaut + 24} fontSize="11" fill={TXT} fontWeight="700">{titrant}</text>
-      <text x={bx + 12} y={bHaut + 38} fontSize="10.5" fill={VERRE}>{`V = ${String(V.toFixed(1)).replace('.', ',')} mL`}</text>
-      {/* bécher et solution */}
-      <g clipPath="url(#mt-becher)">
-        <rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill={couleur.fond}/>
-        {couleur.voile && <><rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill={couleur.voile.c} opacity={couleur.voile.a}/>
-          <rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill="url(#mt-grains)" opacity={couleur.voile.a}/></>}
-        <rect x={gx} y={yLiq} width={dx - gx} height={2} fill="#fff" opacity=".5"/>
+      <rect x="246" y="312" width="108" height="10" rx="3" fill="url(#mt-socle)" stroke="#64748b"/>
+      <rect x="319" y="16" width="7" height="297" rx="3" fill="url(#mt-metal)" stroke="#64748b" strokeWidth=".8"/>
+      <rect x="214" y="72" width="108" height="6" rx="2" fill="url(#mt-metal)" stroke="#64748b" strokeWidth=".8"/>
+      <rect x="306" y="66" width="20" height="18" rx="3" fill="#475569"/>
+      <path d="M214,68 h-6 a5 5 0 0 0 0 14 h6" fill="none" stroke="#475569" strokeWidth="3"/>
+      {/* ── 2 : burette ── */}
+      <g {...clic('burette')}>
+        <rect x="186" y="14" width="30" height="226" fill="transparent"/>
+        <rect x={bx - 7} y={bHaut} width="14" height={bBas - bHaut} rx="3" fill="#fff" stroke={VERRE}/>
+        <rect x={bx - 6} y={niveau} width="12" height={bBas - niveau} fill={couleurBurette}/>
+        <path d={`M${bx - 6},${niveau} Q${bx},${niveau + 4} ${bx + 6},${niveau}`} fill="#fff" opacity=".7"/>
+        {Array.from({ length: 26 }, (_, i) => { const y = bHaut + 6 + i * gradH / 25; const g = i % 5 === 0; return <g key={i}><line x1={bx - 7} x2={bx - 7 + (g ? 7 : 4)} y1={y} y2={y} stroke="#475569" strokeWidth={g ? 1 : 0.6}/>
+          {g && <text x={bx + 9} y={y + 3} fontSize="7.5" fill="#475569">{Math.round(i * Vb / 25)}</text>}</g>; })}
+        <rect x={bx - 7} y={bHaut} width="14" height={bBas - bHaut} rx="3" fill="url(#mt-verre)"/>
+        <rect x={bx - 4} y={bBas} width="8" height="14" fill="#f1f5f9" stroke={VERRE}/>
+        <ellipse cx={bx} cy={bBas + 7} rx="13" ry="4" fill="#2563eb" stroke="#1e3a8a"/>
+        <path d={`M${bx - 3},${bBas + 14} L${bx - 1},${bBas + 34} L${bx + 1},${bBas + 34} L${bx + 3},${bBas + 14} Z`} fill="#fff" stroke={VERRE}/>
+        {V > 0 && V < Vb && <ellipse cx={bx} cy={bBas + 40} rx="2" ry="3" fill={couleurBurette === '#ffffff' ? '#bae6fd' : couleurBurette} stroke="#94a3b8" strokeWidth=".5"/>}
+        <text x="226" y="36" fontSize="11.5" fontWeight="700" fill={TXT}>{titrant || 'burette'}</text>
+        <text x="226" y="50" fontSize="10.5" fill="#475569">{`V = ${String(V.toFixed(1)).replace('.', ',')} mL`}</text>
       </g>
-      <path d={`M${gx},${yHaut - 4} L${gx + 2},${yHaut} L${gx + 4},${yFond - 6} Q${gx + 4},${yFond} ${gx + 10},${yFond} L${dx - 10},${yFond} Q${dx - 4},${yFond} ${dx - 4},${yFond - 6} L${dx - 2},${yHaut} L${dx},${yHaut - 4}`} fill="none" stroke={VERRE} strokeWidth="2"/>
-      <rect x={196} y={yFond - 8} width={18} height={4} rx={2} fill="#f8fafc" stroke={VERRE}/>
-      {/* agitateur */}
-      <rect x={gx - 8} y={yFond + 3} width={dx - gx + 16} height={20} rx={4} fill="#cbd5e1" stroke={VERRE}/>
-      <circle cx={dx - 4} cy={yFond + 13} r={5} fill="#94a3b8" stroke={VERRE}/>
-      <text x={gx} y={yFond + 17} fontSize="10" fill={TXT}>agitateur magnétique</text>
-      {/* électrodes */}
-      {grandeur === 'pH' && <g data-electrode-schema="verre">
-        <rect x={ex - 6} y={150} width={12} height={plonge - 150 - 8} rx={3} fill="#f1f5f9" stroke={VERRE}/>
-        <circle cx={ex} cy={plonge - 4} r={7} fill="#e0f2fe" stroke={VERRE}/>
-        <text x={ex - 10} y={146} fontSize="10" textAnchor="end" fill={TXT}>électrode combinée</text>
-      </g>}
-      {grandeur === 'sigma' && <g data-electrode-schema="cellule">
-        <rect x={ex - 8} y={150} width={16} height={plonge - 150} rx={3} fill="#f1f5f9" stroke={VERRE}/>
-        <rect x={ex - 5} y={plonge - 14} width={2.5} height={11} fill="#1f2937"/><rect x={ex + 2.5} y={plonge - 14} width={2.5} height={11} fill="#1f2937"/>
-        <text x={ex - 10} y={146} fontSize="10" textAnchor="end" fill={TXT}>cellule de conductimétrie</text>
-      </g>}
-      {(grandeur === 'E' || (grandeur === 'pX' && !calculSeul)) && <g data-electrode-schema="deux">
-        <rect x={ex - 22} y={150} width={11} height={plonge - 150 - 4} rx={3} fill="#fef9c3" stroke={VERRE}/>
-        <text x={ex - 24} y={146} fontSize="10" textAnchor="end" fill={TXT}>{grandeur === 'E' ? `référence ${refSigle}` : 'électrode de référence'}</text>
-        {grandeur === 'E' ? <>
-          <rect x={ex + 2} y={150} width={7} height={plonge - 150 - 14} rx={2} fill="#f1f5f9" stroke={VERRE}/>
-          <rect x={ex + 3.5} y={plonge - 14} width={4} height={10} fill={electrode === 'ag' ? '#c0c0c0' : '#d4d4d8'} stroke="#52525b"/>
-          <text x={ex - 24} y={134} fontSize="10" textAnchor="end" fill={TXT}>{electrode === 'ag' ? 'électrode d’argent' : 'électrode de platine'}</text>
-          <line x1={ex - 22} y1={131} x2={ex + 5} y2={150} stroke={FIN}/>
-        </> : <>
-          <rect x={ex + 1} y={150} width={10} height={plonge - 150 - 4} rx={3} fill="#ede9fe" stroke={VERRE}/>
-          <text x={ex - 24} y={134} fontSize="10" textAnchor="end" fill={TXT}>{`électrode sélective ${ionPX || ''}`}</text>
-          <line x1={ex - 22} y1={131} x2={ex + 6} y2={150} stroke={FIN}/>
-        </>}
-      </g>}
-      {/* fil et appareil */}
-      {calculSeul ? <g data-calcul-seul="1">
-        <rect x={8} y={60} width={96} height={60} rx={6} fill="#fffbeb" stroke="#d97706" strokeDasharray="4 3"/>
-        <text x={56} y={80} fontSize="11.5" textAnchor="middle" fill="#92400e" fontFamily="monospace">{valeur}</text>
-        <text x={56} y={96} fontSize="9.5" textAnchor="middle" fill="#92400e">calculé, pas mesuré :</text>
-        <text x={56} y={109} fontSize="9.5" textAnchor="middle" fill="#92400e">{`pas d’électrode pour ${ionPX}`}</text>
-      </g> : <>
-        <path d={`M${ex},150 C ${ex},118 ${60},126 ${52},112`} fill="none" stroke="#334155" strokeWidth="1.6"/>
-        <Appareil x={8} y={60} nom={appareil} valeur={valeur}/>
-      </>}
+      {/* ── 1 : bécher (avec barreau aimanté) et agitateur ── */}
+      <g {...clic('becher')}>
+        <rect x="132" y="226" width="140" height="80" fill="transparent"/>
+        <g clipPath="url(#mt-becher)">
+          <rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill={couleur.fond}/>
+          <rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill="url(#mt-liq)"/>
+          {couleur.voile && <><rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill={couleur.voile.c} opacity={couleur.voile.a}/>
+            <rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill="url(#mt-grains)" opacity={couleur.voile.a}/></>}
+          <line x1={gx} x2={dx} y1={yLiq} y2={yLiq} stroke="#fff" strokeWidth="1.5" opacity=".8"/>
+          <rect x="220" y={yFond - 9} width="22" height="5" rx="2.5" fill="#f8fafc" stroke="#94a3b8"/>
+        </g>
+        <path d={`M${gx - 6},${yHaut - 6} Q${gx - 1},${yHaut - 3} ${gx + 3},${yHaut} L${gx + 5},${yFond - 7} Q${gx + 5},${yFond} ${gx + 12},${yFond} L${dx - 12},${yFond} Q${dx - 5},${yFond} ${dx - 5},${yFond - 7} L${dx - 3},${yHaut} L${dx},${yHaut - 3}`} fill="url(#mt-verre)" stroke={VERRE} strokeWidth="1.8"/>
+        {[0, 1, 2].map(i => <line key={i} x1={dx - 14} x2={dx - 7} y1={yFond - 16 - i * 14} y2={yFond - 16 - i * 14} stroke="#94a3b8"/>)}
+        <rect x="122" y="302" width="160" height="20" rx="6" fill="url(#mt-socle)" stroke="#64748b"/>
+        <rect x="132" y="306" width="24" height="10" rx="2" fill="#0f2a1c"/><circle cx="262" cy="312" r="5.5" fill="#cbd5e1" stroke="#475569"/><circle cx="246" cy="312" r="4" fill="#cbd5e1" stroke="#475569"/>
+      </g>
+      {/* ── 3 : électrodes et appareil ── */}
+      <g {...clic('suivi')}>
+        <rect x="8" y="84" width="112" height="74" fill="transparent"/><rect x="150" y="150" width="40" height="140" fill="transparent"/>
+        {grandeur === 'pH' && <g>
+          <rect x={ex - 6} y="156" width="12" height="16" rx="3" fill="#1e3a8a"/>
+          <rect x={ex - 5} y="172" width="10" height={plonge - 172 - 9} fill="#f1f5f9" stroke={VERRE}/>
+          <circle cx={ex} cy={plonge - 5} r="7" fill="#e0f2fe" stroke={VERRE}/>
+          <rect x={ex - 5} y="172" width="10" height={plonge - 172 - 9} fill="url(#mt-verre)"/>
+        </g>}
+        {grandeur === 'sigma' && <g>
+          <rect x={ex - 7} y="156" width="14" height={plonge - 156} rx="3" fill="#334155"/>
+          <rect x={ex - 5} y={plonge - 18} width="10" height="16" fill="#e2e8f0"/>
+          <rect x={ex - 4} y={plonge - 16} width="2.5" height="12" fill="#111827"/><rect x={ex + 1.5} y={plonge - 16} width="2.5" height="12" fill="#111827"/>
+        </g>}
+        {(grandeur === 'E' || (grandeur === 'pX' && !calculSeul)) && <g>
+          <rect x={ex - 22} y="156" width="11" height="12" rx="2" fill="#f8fafc" stroke={VERRE}/>
+          <rect x={ex - 21} y="168" width="9" height={plonge - 168 - 2} rx="2" fill="#fef9c3" stroke={VERRE}/>
+          {[0, 1, 2].map(i => <circle key={i} cx={ex - 16.5} cy={plonge - 8 - i * 5} r="1.2" fill="#fff" stroke="#cbd5e1" strokeWidth=".5"/>)}
+          {grandeur === 'E' ? <>
+            <rect x={ex - 3} y="156" width="8" height="12" rx="2" fill="#111827"/>
+            <rect x={ex - 2} y="168" width="6" height={plonge - 168 - 12} fill="#1f2937"/>
+            <rect x={ex - 1} y={plonge - 12} width="4" height="10" fill={electrode === 'ag' ? '#c0c0c0' : '#e5e7eb'} stroke="#52525b" strokeWidth=".6"/>
+          </> : <>
+            <rect x={ex - 4} y="156" width="10" height="12" rx="2" fill="#4c1d95"/>
+            <rect x={ex - 3} y="168" width="8" height={plonge - 168 - 2} rx="2" fill="#ede9fe" stroke={VERRE}/>
+          </>}
+        </g>}
+        {calculSeul ? <g data-calcul-seul="1">
+          <rect x="8" y="84" width="112" height="74" rx="8" fill="#fffbeb" stroke="#d97706" strokeDasharray="4 3"/>
+          <text x="64" y="106" fontSize="12" textAnchor="middle" fill="#92400e" fontFamily="monospace" fontWeight="700">{valeur}</text>
+          <text x="64" y="124" fontSize="9.5" textAnchor="middle" fill="#92400e">calculé, pas mesuré :</text>
+          <text x="64" y="137" fontSize="9.5" textAnchor="middle" fill="#92400e">aucune électrode</text>
+          <text x="64" y="150" fontSize="9.5" textAnchor="middle" fill="#92400e">{`pour ${ionPX}`}</text>
+        </g> : <g>
+          <path d={`M${ex},156 C ${ex},120 110,140 96,158`} fill="none" stroke="#1f2937" strokeWidth="2"/>
+          {(grandeur === 'E' || grandeur === 'pX') && <path d={`M${ex - 16},156 C ${ex - 16},128 100,148 84,158`} fill="none" stroke="#475569" strokeWidth="2"/>}
+          <rect x="8" y="84" width="112" height="74" rx="9" fill="url(#mt-socle)" stroke="#475569"/>
+          <rect x="16" y="92" width="96" height="30" rx="4" fill="#0f2a1c" stroke="#022c22"/>
+          <text x="64" y="112" fontSize={valeur.length > 10 ? 12 : 14} textAnchor="middle" fill="#86efac" fontFamily="monospace" fontWeight="700">{valeur}</text>
+          <text x="64" y="138" fontSize="10.5" textAnchor="middle" fill={TXT} fontWeight="600">{appareil}</text>
+          {(grandeur === 'E' || grandeur === 'pX') && <text x="64" y="151" fontSize="9" textAnchor="middle" fill="#475569">{grandeur === 'E' ? `${electrode === 'ag' ? 'argent' : 'platine'} / ${refSigle}` : `sélective ${ionPX} / réf.`}</text>}
+        </g>}
+      </g>
+      {/* ── 4 : flacon d'indicateur ── */}
+      <g {...clic('indic')}>
+        <rect x="22" y="236" width="64" height="80" fill="transparent"/>
+        <rect x="45" y="246" width="18" height="10" rx="2" fill="#7f1d1d" opacity=".85"/>
+        <rect x="49" y="240" width="10" height="8" rx="4" fill="#9f1239" opacity=".85"/>
+        <path d="M38,258 h32 v58 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 Z" fill="#fef3c7" fillOpacity=".5" stroke="#92400e" strokeWidth="1.2"/>
+        <rect x="40" y="276" width="28" height="42" rx="2" fill={teinteIndic || '#f1f5f9'} opacity={teinteIndic ? 0.85 : 0.6}/>
+        <rect x="41" y="282" width="26" height="14" fill="#fff" opacity=".9"/>
+        <text x="54" y="292" fontSize="7" textAnchor="middle" fill={TXT}>{nomIndic ? 'indic.' : 'aucun'}</text>
+      </g>
+      {/* pastilles numérotées */}
+      {ETAPES.map((id, i) => <Pastille key={id} x={ZONES[id].pastille[0]} y={ZONES[id].pastille[1]} n={i + 1} etat={etape === id ? 'actif' : faits[id] ? 'fait' : ''}/>)}
     </svg>);
 }
