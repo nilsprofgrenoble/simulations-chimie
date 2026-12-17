@@ -15,7 +15,7 @@ import { Paillasse, VuDePres, LegendeVuDePres, GrapheO2, SvgProfil, SvgAutoclave
 //  « Extraire d’un cycle catalytique donné les informations permettant d’expliquer la formation d’un produit principal et de sous-produits ainsi que la spécificité (syn, anti, régiosélectivité, …). » ;
 //  « Relier l’efficacité d’un catalyseur au coût d’une production ». Notions : catalyse homogène (acido-basique, métaux de transition), hétérogène
 //  (état de surface, adsorption/désorption, empoisonnement), enzymatique (conditions expérimentales, conformation, site actif), cycle catalytique, spécificité, efficacité.
-//  Exploration : dismutation de H₂O₂ catalysée par Fe³⁺, par le platine, par la catalase (constantes de vitesse = ordres de grandeur choisis, annoncés).
+//  Exploration : dismutation de H₂O₂ catalysée par Fe³⁺, par le platine, par la catalase (constantes de vitesse = valeurs illustratives, annoncées).
 //  Notations : E_a (énergie d’activation), n (quantité de matière), TON (nombre de cycles), t½ (temps de demi-réaction), V(O₂).
 // ====================================================
 const NB = M.NB, nb = M.nbf;
@@ -215,7 +215,7 @@ export function SimulationCatalyse() {
   const hypotheses = indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Profil énergétique</strong> schématique : formes et hauteurs des bosses choisies pour la lecture, sans valeurs. Le chemin catalysé à deux bosses représente un mécanisme en plusieurs étapes.</li>
-      <li><strong>Dismutation de H₂O₂</strong> : 10 mL de solution à 0,50 mol/L, soit 2,5 mmol de O₂ au plus (60 mL à 20 °C sous 1 bar, V<sub>m</sub> = 24 L/mol). On suppose une loi d’ordre 1 : V(O₂) = V<sub>max</sub>·(1 − e<sup>−k·t</sup>). Les constantes k de chaque catalyseur sont des <strong>ordres de grandeur choisis pour la simulation</strong>, pas des mesures ; seules les comparaisons (plus vite, moins vite) comptent.</li>
+      <li><strong>Dismutation de H₂O₂</strong> : 10 mL de solution à 0,50 mol/L, soit 2,5 mmol de O₂ au plus (60 mL à 20 °C sous 1 bar, V<sub>m</sub> = 24 L/mol). On suppose une loi d’ordre 1 : V(O₂) = V<sub>max</sub>·(1 − e<sup>−k·t</sup>). Les constantes k de chaque catalyseur sont des <strong>vitesses illustratives choisies pour la simulation</strong>, pas des mesures : la catalase y est nettement plus rapide que les ions fer(III) et que le platine, comme dans la réalité, mais seules les comparaisons (plus vite, moins vite) comptent.</li>
       <li><strong>Température</strong> : pour les catalyseurs chimiques, on applique la règle qualitative « environ deux fois plus vite tous les 10 °C ». Pour la catalase, une courbe d’activité modèle (optimum vers {M.T_OPTIMUM} °C, dénaturation progressive au-delà de 45 °C environ) ; la dénaturation réelle dépend aussi de la durée de chauffage, ignorée ici. Le pH n’agit que sur la catalase (courbe en cloche centrée sur pH 7).</li>
       <li><strong>Vu de près</strong> : quelques entités seulement ; le cycle du fer (Fe³⁺ → Fe²⁺ → Fe³⁺) est simplifié ; une réaction dessinée consomme 2 H₂O₂ et forme 1 O₂ et 2 H₂O. Le nombre de réactions par seconde suit k.</li>
       <li><strong>Empoisonnement</strong> : on suppose que chaque site bloqué est perdu et que la vitesse est proportionnelle au nombre de sites libres.</li>

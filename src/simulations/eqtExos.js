@@ -43,7 +43,7 @@ export const EQT_ANA = [
       F('Il double, car la pression double', 'Le rendement augmente, mais pas proportionnellement à P.'),
     ],
     justification: { q: 'Que fait la compression juste après, avant que le système évolue ?', options: [
-      V('Q_r devient plus petit que K°', 'Avec moins de gaz du côté des produits, Q_r contient (P° divisée par P)² : il diminue quand P augmente.'),
+      V('Q_r devient plus petit que K°', 'Avec moins de gaz du côté des produits, les activités sont proportionnelles à P et il y a trois facteurs au dénominateur contre un au numérateur : Q_r diminue quand P augmente.'),
       F('K° devient plus grande qu’avant', 'K° ne dépend que de la température.'),
       F('Q_r devient plus grand que K°', 'C’est l’inverse : Q_r diminue, donc évolution dans le sens direct.'),
     ] } },
