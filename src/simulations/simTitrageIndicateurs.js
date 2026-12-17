@@ -20,12 +20,14 @@ export const SOURCES_INDIC = {
   PH: 'zones de virage : table « Acid-Base Indicators », LibreTexts (d’après le CRC Handbook)',
   RX: 'indicateurs rédox : D. Harvey, Analytical Chemistry 2.1, tableau 9.4.2',
   CX: 'calmagite : constantes effectives à pH 10 (Lindstrom et Diehl, Anal. Chem. 1960, d’après Yappert et DuPré, J. Chem. Educ. 1997) ; teintes : D. Harvey, Analytical Chemistry 2.1, § 9.3',
+  NET: 'noir ériochrome T : log β(MgIn⁻) = 7,0 et log β(CaIn⁻) = 5,4 (Chimactiv, AgroParisTech, « Analyse de l’eau ») ; pKa 1,2 ; 6,3 ; 11,6 (Réactions et équilibres de complexation en milieu aqueux, Elsevier Masson)',
   MOHR: 'méthode de Mohr : précipité Ag₂CrO₄ calculé par le modèle (pKs de la table de Harvey)',
 };
 export const HYPOTHESES_INDIC = {
   pH: 'Indicateur en quantité négligeable ; son pKa est pris au milieu de sa zone de virage (la teinte affichée mélange ses deux formes).',
   redox: 'Indicateur en quantité négligeable ; zone de virage E° ± 0,059 V (nombre d’électrons n = 1 supposé : la table ne le donne pas) ; teinte : mélange des formes oxydée et réduite selon la relation de Nernst.',
   complexo: 'Indicateur en quantité négligeable ; constantes effectives mesurées à pH 10 : la teinte n’est calculée qu’entre pH 9,5 et 10,5. Avec le calcium seul, le virage est peu net (complexe CaIn⁻ faible) : c’est pourquoi on ajoute un peu de Mg²⁺–EDTA.',
+  net: 'Indicateur en quantité négligeable ; NET triacide H₃In (pKa 1,2 ; 6,3 ; 11,6), complexes MgIn⁻ et CaIn⁻ formés avec In³⁻ ; la constante conditionnelle tient compte du pH (part d’In³⁻ parmi les formes libres). Teintes : H₂In⁻ rouge, HIn²⁻ bleu, In³⁻ orange (teinte usuelle), complexes rouge vin ; H₃In compté avec H₂In⁻. Conditions de mesure des constantes non précisées par la source (valeurs usuelles des cours).',
   mohr: 'Teinte donnée par le modèle : jaune de l’ion chromate tant qu’Ag₂CrO₄ ne précipite pas, rouge brique dès qu’il apparaît (formation instantanée supposée).',
 };
 
@@ -49,17 +51,23 @@ export const INDICATEURS = [
   { id: 'ferroine', type: 'redox', nom: 'ferroïne', E0: 1.147, ox: 'bleu pâle', red: 'rouge' },
   { id: 'nitroferroine', type: 'redox', nom: 'nitroferroïne (tris(5-nitro-1,10-phénanthroline)fer)', E0: 1.25, ox: 'bleu pâle', red: 'rouge-violet' },
   // ── complexométrie ──
+  { id: 'net', type: 'net', nom: 'noir ériochrome T (NET)', pKas: [1.2, 6.3, 11.6], logK: { Mg: 7.0, Ca: 5.4 }, formes: ['rouge', 'rouge', 'bleu', 'orange'], complexe: 'rouge vin' },
   { id: 'calmagite', type: 'complexo', nom: 'calmagite (à pH 10)', Kp: { Mg: 4.9e5, Ca: 4.4e3 }, libre: 'bleu', complexe: 'rouge vin' },
   // ── précipitation ──
   { id: 'mohr', type: 'mohr', nom: 'chromate de potassium (méthode de Mohr)', avant: 'jaune', apres: 'rouge brique' },
 ];
-export const GROUPES_INDIC = [['pH', 'Indicateurs de pH'], ['redox', 'Indicateurs rédox'], ['complexo', 'Indicateur de complexométrie (EDTA)'], ['mohr', 'Indicateur de précipitation']];
+export const GROUPES_INDIC = [['pH', 'Indicateurs de pH'], ['redox', 'Indicateurs rédox'], ['complexo', 'Indicateurs de complexométrie (EDTA)'], ['mohr', 'Indicateur de précipitation']];
+const groupeDe = ind => (ind.type === 'net' ? 'complexo' : ind.type);
+export const indicsDuGroupe = g => INDICATEURS.filter(i => groupeDe(i) === g);
 export const indicateur = id => INDICATEURS.find(i => i.id === id) || null;
-export const sourceIndic = ind => (!ind ? '' : SOURCES_INDIC[{ pH: 'PH', redox: 'RX', complexo: 'CX', mohr: 'MOHR' }[ind.type]]);
+export const sourceIndic = ind => (!ind ? '' : SOURCES_INDIC[{ pH: 'PH', redox: 'RX', complexo: 'CX', net: 'NET', mohr: 'MOHR' }[ind.type]]);
 export const descrIndic = ind => (!ind ? '' : ind.type === 'pH' ? `${String(ind.zone[0]).replace('.', ',')} – ${String(ind.zone[1]).replace('.', ',')}, ${ind.a} → ${ind.b}`
-  : ind.type === 'redox' ? `E° = ${String(ind.E0).replace('.', ',')} V, ${ind.red} → ${ind.ox}` : ind.type === 'complexo' ? `${ind.complexe} → ${ind.libre}` : `${ind.avant} → ${ind.apres}`);
+  : ind.type === 'redox' ? `E° = ${String(ind.E0).replace('.', ',')} V, ${ind.red} → ${ind.ox}` : ind.type === 'complexo' ? `${ind.complexe} → ${ind.libre}` : ind.type === 'net' ? `${ind.complexe} → bleu vers pH 7 à 11` : `${ind.avant} → ${ind.apres}`);
 
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const melangeN = poids => { const t = poids.reduce((a, [, w]) => a + w, 0) || 1; const m = [0, 0, 0]; for (const [c, w] of poids) hex(TEINTES[c]).forEach((x, i) => { m[i] += x * w / t; }); return `#${m.map(x => Math.round(x).toString(16).padStart(2, '0')).join('')}`; };
+// NET : parts des formes libres H₃In, H₂In⁻, HIn²⁻, In³⁻ à un pH donné
+export const formesNET = (ind, pH) => { const h = 10 ** -pH, K = ind.pKas.map(p => 10 ** -p); const t = [h ** 3, h * h * K[0], h * K[0] * K[1], K[0] * K[1] * K[2]], D = t.reduce((a, b) => a + b, 0); return t.map(x => x / D); };
 export const melange = (c1, c2, f) => { const a = hex(TEINTES[c1]), b = hex(TEINTES[c2]), t = Math.max(0, Math.min(1, f)); return `#${a.map((x, i) => Math.round(x + (b[i] - x) * t).toString(16).padStart(2, '0')).join('')}`; };
 const K_N = 0.05916;
 
@@ -78,6 +86,14 @@ export function teintePoint(ind, q) {
     const s = ms.reduce((t, m) => t + ind.Kp[m] * 10 ** q.libres[m], 0), f = 1 / (1 + s);
     return { c: melange(ind.complexe, ind.libre, f), f, texte: `indicateur libre ${Math.round(100 * f)} % (${ind.libre}), complexé ${Math.round(100 * (1 - f))} % (${ind.complexe})` };
   }
+  if (ind.type === 'net') {
+    const ms = Object.keys(ind.logK).filter(m => q.libres[m] != null);
+    if (!ms.length) return { absent: 'le NET indique Mg²⁺ ou Ca²⁺ : aucun n’est dans le bécher' };
+    const a = formesNET(ind, q.pH), S = ms.reduce((t, m) => t + 10 ** (ind.logK[m] + q.libres[m]) * a[3], 0), fc = S / (1 + S);
+    const c = melangeN([[ind.complexe, fc], ...a.map((x, k) => [ind.formes[k], (1 - fc) * x])]);
+    const libre = ['rouge', 'rouge', 'bleu', 'orange'].map((col, k) => [col, a[k]]).reduce((acc, [col, x]) => ({ ...acc, [col]: (acc[col] || 0) + x }), {});
+    return { c, f: 1 - fc, texte: `complexé ${Math.round(100 * fc)} % (rouge vin) ; libre ${Math.round(100 * (1 - fc))} % (${Object.entries(libre).filter(([, x]) => x > 0.05).map(([col, x]) => `${Math.round(100 * x)} % ${col}`).join(', ')})` };
+  }
   if (ind.type === 'mohr') {
     if (!Object.keys(q.conc).some(k => k.startsWith('chromate-'))) return { absent: 'ajoutez du chromate de potassium (K₂CrO₄) au bécher' };
     const s = (q.solides.Ag2CrO4 || 0) > 0; return { c: TEINTES[s ? ind.apres : ind.avant], f: s ? 1 : 0, texte: s ? 'précipité Ag₂CrO₄ rouge brique' : 'ion chromate (jaune)' };
@@ -95,11 +111,12 @@ export function bandeau(ind, pts) {
 
 // Zone de virage sur l'axe de la grandeur affichée : { lo, hi, texte } ou null
 // refE : potentiel de la référence par rapport à l'ESH (V) ; px : ion suivi en pX
-export function zoneVirage(ind, grandeur, { refE = 0, electrode = 'pt', px = '' } = {}) {
+export function zoneVirage(ind, grandeur, { refE = 0, electrode = 'pt', px = '', pH = NaN } = {}) {
   if (!ind) return null;
   const v = x => String(Number(x.toFixed(2))).replace('.', ',');
   if (ind.type === 'pH' && grandeur === 'pH') return { lo: ind.zone[0], hi: ind.zone[1], texte: `${ind.nom} : ${v(ind.zone[0])} à ${v(ind.zone[1])}` };
   if (ind.type === 'redox' && grandeur === 'E' && electrode === 'pt') { const lo = ind.E0 - K_N - refE, hi = ind.E0 + K_N - refE; return { lo, hi, texte: `${ind.nom} : ${v(lo)} à ${v(hi)} V` }; }
+  if (ind.type === 'net' && grandeur === 'pX' && ind.logK[px] != null && Number.isFinite(pH)) { const l = ind.logK[px] + Math.log10(formesNET(ind, pH)[3]); return { lo: l - 1, hi: l + 1, texte: `NET et ${px === 'Mg' ? 'Mg²⁺' : 'Ca²⁺'} à pH ${v(pH)} : p${px} ${v(l - 1)} à ${v(l + 1)}` }; }
   if (ind.type === 'complexo' && grandeur === 'pX' && ind.Kp[px]) { const l = Math.log10(ind.Kp[px]); return { lo: l - 1, hi: l + 1, texte: `calmagite et ${px === 'Mg' ? 'Mg²⁺' : 'Ca²⁺'} : p${px} ${v(l - 1)} à ${v(l + 1)} (à pH 10)` }; }
   return null;
 }
