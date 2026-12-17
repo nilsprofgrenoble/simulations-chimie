@@ -284,7 +284,12 @@ function avecMaths(t) {
   while (reste) {
     const m = RE_MATHS.exec(reste); if (!m) { out.push(<span key={`r${k++}`}>{avecIndices(reste)}</span>); break; }
     const ouvre = m.index + (m[0] === '10^(' ? 3 : m[0] === 'e^(' ? 2 : 4), f = fermante(reste, ouvre);
-    if (f < 0) { out.push(<span key={`r${k++}`}>{reste}</span>); break; }   // parenthèse jamais fermée : texte brut (jamais de rappel de avecIndices, sinon boucle sans fin)
+    // Parenthèse jamais fermée (ex. « frac(IT| » coupé par un autre morceau) : on affiche le texte tel quel, sans reboucler sur lui-même (page plantée, signalement n°215).
+    if (f < 0) {
+      if (m.index > 0) out.push(<span key={`r${k++}`}>{avecIndices(reste.slice(0, m.index))}</span>);
+      out.push(<span key={`r${k++}`}>{m[0]}</span>);
+      reste = reste.slice(m.index + m[0].length); continue;
+    }
     const exF = m[0] === 'frac(' ? exposantApres(reste, f, reste[m.index - 1]) : null;
     const debutTexte = exF && exF.paren ? m.index - 1 : m.index;
     if (debutTexte > 0) out.push(<span key={`r${k++}`}>{avecIndices(reste.slice(0, debutTexte))}</span>);
