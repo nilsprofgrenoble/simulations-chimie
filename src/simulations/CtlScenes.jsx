@@ -144,8 +144,8 @@ export function VuDePres(props) { return <VuDePresInterne key={`${props.type}|${
 const creerSim = (type, forme, poison) => ({ mol: initH2O2(12, type), cen: centresDe(type, forme, poison), id: 100, acc: 0, fe2: {} });
 const instantane = s => ({ mol: s.mol, cen: s.cen.map(c => ({ ...c })), fe2: { ...s.fe2 } });
 function VuDePresInterne({ type, k, reste = 1, actif = true, forme = 'fil', poison = 0, T = 20, pH = 7, etroit = false, titre = 'Vu de près' }) {
-  const enzOk = type !== 'enz' || (M.activiteT(T) > 0.25 && M.activitePH(pH) > 0.25);
-  const denat = type === 'enz' && M.activiteT(T) <= 0.25 && T > 40, deforme = type === 'enz' && !denat && M.activitePH(pH) <= 0.25;
+  const enzOk = type !== 'enz' || (M.activiteT(T) > 0.08 && M.activitePH(pH) > 0.08);
+  const denat = type === 'enz' && M.activiteT(T) <= 0.08 && T > 40, deforme = type === 'enz' && !denat && M.activitePH(pH) <= 0.08;
   const [vue, setVue] = useState(() => instantane(creerSim(type, forme, poison)));
   const sim = useRef(null), entrees = useRef({ reste, actif, k, ok: enzOk });
   useEffect(() => { entrees.current = { reste, actif, k, ok: enzOk }; });

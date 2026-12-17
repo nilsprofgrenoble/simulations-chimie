@@ -28,7 +28,7 @@ export const CTL_ANA = [
       F('Il rend la réaction plus rapide qu’en une seule phase', 'Le contact entre les réactifs et le catalyseur est au contraire plus difficile ; ce n’est pas le but recherché.'),
     ],
     justification: { q: 'En quoi est-ce favorable à l’environnement ?', options: [
-      V('Moins de métal perdu et pas de distillation pour le récupérer', 'Le catalyseur est recyclé presque entièrement, sans étape de séparation coûteuse en énergie, et le produit contient très peu de métal.'),
+      V('Moins de métal perdu, récupération sans distillation', 'Le catalyseur est recyclé presque entièrement, sans étape de séparation coûteuse en énergie, et le produit contient très peu de métal.'),
       F('L’eau détruit les sous-produits toxiques de la réaction', 'L’eau sert de phase pour le catalyseur ; elle ne détruit rien.'),
       F('Le rhodium devient inoffensif quand il est dissous dans l’eau', 'Sa toxicité ne change pas ; l’intérêt est de ne pas le perdre.'),
     ] } },
@@ -84,7 +84,7 @@ export const CTL_ANA = [
     q: 'Quel produit obtient-on majoritairement ?', options: [
       V('Le cis-1,2-diméthylcyclopentane', 'Les deux H arrivent par la face tournée vers le métal : addition syn ; les deux méthyles se retrouvent du même côté du cycle.'),
       F('Le trans-1,2-diméthylcyclopentane', 'Il faudrait que les deux H arrivent par des faces opposées (addition anti) : impossible depuis une même surface.'),
-      F('Un mélange égal de cis et de trans', 'L’addition se fait toujours par la face adsorbée : elle est spécifique.'),
+      F('Un mélange égal de cis et de trans', 'L’addition se fait essentiellement par la face adsorbée : elle est stéréospécifique.'),
       F('Le 1,1-diméthylcyclopentane', 'Les H se fixent sur les deux carbones de la double liaison ; les méthyles ne changent pas de place.'),
     ],
     justification: { q: 'Quelle information du mécanisme permet de conclure ?', options: [
@@ -207,12 +207,12 @@ export const CTL_SAPP = [
         const c = p.mCat * p.prix / (p.mP * p.lots);
         return { tokens, derivees: ['coût = frac(m(catalyseur) × prix|nombre de lots × m(produit))'], texte: [...texte, ' Quel est le coût du catalyseur par kilogramme de produit ?'], utiles: ['mCat', 'prix', 'mP', 'lots'],
           raisons: { ...raisons, nP: 'Le coût par kilogramme se calcule avec les masses ; la quantité de produit en mol n’est pas utile.', nPd: 'Le prix est donné par gramme de catalyseur : la quantité de palladium n’est pas utile.' },
-          cherche: { bonne: 'Le coût du catalyseur par kilogramme de produit (€/kg)', faux: ['Le prix d’un gramme de catalyseur', 'Le nombre de cycles du catalyseur', 'La masse de produit d’un lot'] }, manque: null, solution: { txt: 'coût = frac(m(catalyseur) × prix|nombre de lots × m(produit))', val: c, u: '€/kg' } };
+          cherche: { bonne: 'Le coût du catalyseur par kilogramme de produit (€/kg)', faux: ['Le prix d’un gramme de catalyseur (€/g), déjà donné', 'Le nombre de cycles du catalyseur sur la durée de vie', 'La masse de produit obtenue dans un seul lot (kg)'] }, manque: null, solution: { txt: 'coût = frac(m(catalyseur) × prix|nombre de lots × m(produit))', val: c, u: '€/kg' } };
       }
       const ton = p.nP * 1000 / nPd;
       return { tokens, derivees: ['TON = frac(n(produit)|n(catalyseur))'], texte: [...texte, ' Quel est le nombre de cycles du palladium sur un lot ?'], utiles: ['nP', 'nPd'],
         raisons: { ...raisons, mCat: 'On compte les cycles avec les quantités de matière : la masse de catalyseur ne suffit pas (il ne contient que 5 % de palladium).', prix: 'Le prix n’intervient pas dans le nombre de cycles.', mP: 'On utilise la quantité de produit en mol, pas sa masse.', lots: 'On demande les cycles sur un seul lot.' },
-        cherche: { bonne: 'Le nombre de cycles TON du palladium (sans unité)', faux: ['Le coût du catalyseur par kilogramme', 'Le rendement de la synthèse', 'La masse de palladium dans la charge'] }, manque: null, solution: { txt: 'TON = frac(n(produit)|n(palladium))', val: ton, u: '' } };
+        cherche: { bonne: 'Le nombre de cycles TON du palladium (sans unité)', faux: ['Le coût du catalyseur par kilogramme de produit (€/kg)', 'Le rendement de la synthèse en produit', 'La masse de palladium contenue dans la charge (g)'] }, manque: null, solution: { txt: 'TON = frac(n(produit)|n(palladium))', val: ton, u: '' } };
     }),
   },
 ];
