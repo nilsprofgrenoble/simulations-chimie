@@ -209,5 +209,22 @@ for (const [b, t, Ve] of [['k2cr2o7', 'selmohr', 12], ['cerium4', 'feso4', 2], [
   ok(r > g + 20 && bl > g + 20, `permanganate violet (${h})`);
   ok(couleurSolution(G.pointUnique({ becher: [{ id: 'nacl', c: 0.01 }], V0: 10, Veau: 0, burette: { id: 'naoh', c: 0.1 } }, 0)).fond === '#ffffff', 'NaCl incolore');
 }
+// ── potentiels formels (Harvey 16.13) : remplacent E° du fer et du cérium dans le milieu choisi ──
+for (const [m, eFe, eCe] of [['h2so4', 0.68, 1.44], ['hcl', 0.70, 1.28], ['hclo4', 0.767, 1.70], ['hno3', 0.746, 1.61], ['h3po4', 0.44, 1.72]]) {
+  const c = G.courbe({ ...fe, milieu: m }, 20, 200); tousOk(c, `Fe²⁺/Ce⁴⁺ en ${m}`);
+  pr(c[50].Ept, eFe, 0.003, `${m} : E = E°′(Fe) à la demi-équivalence`);
+  pr(c[200].Ept, eCe, 0.003, `${m} : E = ${eCe === 1.72 ? 'E°(Ce) gardé (pas de E°′)' : 'E°′(Ce)'} au double de l’équivalence`);
+  pr(saut(c, q => q.Ept ?? NaN), 10, 0.15, `${m} : saut toujours à 10 mL`);
+}
+{ // milieu inconnu = E° ; le permanganate (pas de E°′ dans la table) n'est pas touché
+  const c = G.courbe({ ...fe, milieu: 'zzz' }, 20, 200); pr(c[50].Ept, 0.771, 0.002, 'milieu inconnu : E° gardé');
+  const pm = { becher: [{ id: 'selmohr', c: 0.1 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 0, burette: { id: 'kmno4', c: 0.02 } };
+  const a = G.courbe(pm, 20, 200, { exclus: ['MnO2'] }), b = G.courbe({ ...pm, milieu: 'h2so4' }, 20, 200, { exclus: ['MnO2'] });
+  pr(b[150].Ept - a[150].Ept, 0, 0.002, 'permanganate en excès : potentiel inchangé par le milieu');
+  pr(a[50].Ept - b[50].Ept, 0.771 - 0.68, 0.003, 'sel de Mohr : palier du fer abaissé de 0,091 V en H₂SO₄');
+  // dpas : avec H₃PO₄, le virage (0,85 V) tombe après l'équivalence du fer
+  const d = G.courbe({ becher: [{ id: 'feso4', c: 0.06 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 40, burette: { id: 'k2cr2o7', c: 0.01 }, milieu: 'h3po4' }, 25, 500);
+  const v = d.find(q => q.Ept != null && q.Ept > 0.85); ok(v && v.V > 9.95 && v.V < 10.3, `dpas en milieu H₃PO₄ : virage juste après l’équivalence (${v && v.V.toFixed(2)} mL)`);
+}
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

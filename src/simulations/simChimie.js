@@ -55,6 +55,16 @@ esp('Ce4', 'Ce⁴⁺', { Ce3: 1, e: -1 }, -KR(1, 1.72), 'E', { redox: 'Ce⁴⁺/
 esp('Cr2O7', 'Cr₂O₇²⁻', { Cr3: 2, H: -14, e: -6 }, -KR(6, 1.36), 'E', { redox: 'Cr₂O₇²⁻/Cr³⁺ : E° = 1,36 V', note: 'Le modèle ne relie pas l’ion dichromate à l’ion chromate (pas d’équilibre entre eux) : ne pas employer ensemble dichromate et chromate.' });
 esp('I3', 'I₃⁻', { I: 3, e: -2 }, -KR(2, 0.536), 'E', { redox: 'I₃⁻/I⁻ : E° = 0,536 V' });
 esp('S4O6', 'S₄O₆²⁻', { thiosulfate: 2, e: -2 }, -KR(2, 0.080), 'E', { redox: 'S₄O₆²⁻/S₂O₃²⁻ : E° = 0,080 V' });
+// Potentiels formels E°' (Harvey, annexe 16.13, d'après Bard, Parsons et Jordan) : valables seulement dans le milieu indiqué ;
+// ils remplacent E° du couple (complexation par le milieu et activités comprises). pHmax : au-delà, le bécher n'est pas dans ce milieu (avertissement). Seuls Fe³⁺/Fe²⁺ et Ce⁴⁺/Ce³⁺ en ont dans la table.
+export const MILIEUX = [
+  { id: 'h2so4', nom: 'H₂SO₄ 1 mol/L', E: { Fe2: 0.68, Ce4: 1.44 } },
+  { id: 'hcl', nom: 'HCl 1 mol/L', E: { Fe2: 0.70, Ce4: 1.28 } },
+  { id: 'hclo4', nom: 'HClO₄ 1 mol/L', E: { Fe2: 0.767, Ce4: 1.70 } },
+  { id: 'hno3', nom: 'HNO₃ 1 mol/L', E: { Fe2: 0.746, Ce4: 1.61 } },
+  { id: 'h3po4', nom: 'H₃PO₄ 0,3 mol/L', E: { Fe2: 0.44 }, pHmax: 1.6 },
+];
+export const COUPLES_FORMELS = { Fe2: { n: 1, signe: 1, nom: 'Fe³⁺/Fe²⁺' }, Ce4: { n: 1, signe: -1, nom: 'Ce⁴⁺/Ce³⁺' } };
 // complexes (log β cumulés à partir des log K successifs)
 const cumul = ks => ks.reduce((a, k, i) => [...a, (a[i - 1] || 0) + k], []);
 const NOTE_EDTA = 'Constante mesurée à 20 °C et force ionique 0,1 mol/L.';
