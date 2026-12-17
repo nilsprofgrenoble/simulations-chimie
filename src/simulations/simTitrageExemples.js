@@ -1,0 +1,66 @@
+// ════════════════════════════════════════════════════════════════════════════
+//  SIMULATEUR DE TITRAGES (outil 436) — TITRAGES CLASSIQUES (exemples prêts à l'emploi)
+//  Un clic règle le bécher, la burette et la grandeur suivie ; l'utilisateur modifie ensuite ce qu'il veut.
+//  Ce ne sont ni des parcours ni des exercices : aucun résultat n'est donné à l'écran.
+//  Ve : volume(s) d'équivalence attendu(s), en mL, calculés à la main ; contrôlés par les tests (simTitrageG.test.mjs).
+//  Concentrations en mol/L, volumes en mL.
+// ════════════════════════════════════════════════════════════════════════════
+
+export const CATEGORIES = ['Acide-base', 'Précipitation', 'Complexation', 'Oxydoréduction', 'Conductimétrie'];
+
+export const EXEMPLES = [
+  // ── acide-base (pH-métrie) ──
+  { id: 'hcl-naoh', cat: 'Acide-base', titre: 'Acide chlorhydrique par la soude', Ve: [10],
+    p: { becher: [{ id: 'hcl', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } }, grandeur: 'pH', Vb: 25 },
+  { id: 'ethanoique-naoh', cat: 'Acide-base', titre: 'Acide éthanoïque par la soude', Ve: [10],
+    p: { becher: [{ id: 'acetique-0', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } }, grandeur: 'pH', Vb: 25 },
+  { id: 'khp-naoh', cat: 'Acide-base', titre: 'Étalonnage de la soude par l’hydrogénophtalate de potassium', Ve: [10],
+    p: { becher: [{ id: 'phtalique-1', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } }, grandeur: 'pH', Vb: 25 },
+  { id: 'phosphorique-naoh', cat: 'Acide-base', titre: 'Acide phosphorique par la soude (deux sauts)', Ve: [5, 10],
+    p: { becher: [{ id: 'phosphorique-0', c: 0.05 }], V0: 10, Veau: 40, burette: { id: 'naoh', c: 0.1 } }, grandeur: 'pH', Vb: 25 },
+  { id: 'ammoniac-hcl', cat: 'Acide-base', titre: 'Ammoniac par l’acide chlorhydrique', Ve: [10],
+    p: { becher: [{ id: 'ammonium-1', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'hcl', c: 0.1 } }, grandeur: 'pH', Vb: 25 },
+  { id: 'carbonate-hcl', cat: 'Acide-base', titre: 'Carbonate de sodium par l’acide chlorhydrique (deux sauts)', Ve: [5, 10],
+    p: { becher: [{ id: 'carbonique-2', c: 0.05 }], V0: 10, Veau: 40, burette: { id: 'hcl', c: 0.1 } }, grandeur: 'pH', Vb: 25 },
+  // ── précipitation ──
+  { id: 'mohr', cat: 'Précipitation', titre: 'Méthode de Mohr : ions chlorure par le nitrate d’argent (indicateur : chromate)', Ve: [10],
+    p: { becher: [{ id: 'nacl', c: 0.05 }, { id: 'chromate-2', c: 0.005 }], V0: 10, Veau: 40, burette: { id: 'agno3', c: 0.05 } }, grandeur: 'E', electrode: 'ag', ref: 'ecs', Vb: 25 },
+  { id: 'volhard', cat: 'Précipitation', titre: 'Méthode de Volhard : ions argent par le thiocyanate (indicateur : alun ferrique)', Ve: [10],
+    p: { becher: [{ id: 'agno3', c: 0.05 }, { id: 'alunfer', c: 0.01 }, { id: 'hno3', c: 0.5 }], V0: 10, Veau: 40, burette: { id: 'thiocyanate-1', c: 0.05 } }, grandeur: 'E', electrode: 'ag', ref: 'ecs', Vb: 25 },
+  { id: 'iodure-chlorure', cat: 'Précipitation', titre: 'Mélange iodure + chlorure par le nitrate d’argent (deux sauts)', Ve: [5, 10],
+    p: { becher: [{ id: 'ki', c: 0.025 }, { id: 'nacl', c: 0.025 }], V0: 10, Veau: 40, burette: { id: 'agno3', c: 0.05 } }, grandeur: 'E', electrode: 'ag', ref: 'ecs', Vb: 25 },
+  // ── complexation ──
+  { id: 'durete', cat: 'Complexation', titre: 'Dureté d’une eau (Ca²⁺ + Mg²⁺) par l’EDTA, tampon ammoniacal', Ve: [15],
+    p: { becher: [{ id: 'cacl2', c: 0.01 }, { id: 'mgcl2', c: 0.005 }, { id: 'ammonium-1', c: 0.3 }, { id: 'ammonium-0', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'edta-4', c: 0.01 } },
+    grandeur: 'pX', px: 'Ca', Vb: 25, exclus: ['MgOH2'] },
+  { id: 'calcium-edta', cat: 'Complexation', titre: 'Ions calcium par l’EDTA à pH 10 imposé', Ve: [10],
+    p: { becher: [{ id: 'cacl2', c: 0.01 }], V0: 10, Veau: 40, burette: { id: 'edta-4', c: 0.01 }, pHFixe: 10 }, grandeur: 'pX', px: 'Ca', Vb: 25 },
+  // ── oxydoréduction (potentiométrie, électrode de platine) ──
+  { id: 'mohr-permanganate', cat: 'Oxydoréduction', titre: 'Sel de Mohr (Fe²⁺) par le permanganate, milieu sulfurique', Ve: [10],
+    p: { becher: [{ id: 'selmohr', c: 0.1 }, { id: 'h2so4', c: 0.5 }], V0: 10, Veau: 50, burette: { id: 'kmno4', c: 0.02 } }, grandeur: 'E', electrode: 'pt', ref: 'ecs', Vb: 25 },
+  { id: 'fer-cerium', cat: 'Oxydoréduction', titre: 'Fer(II) par le cérium(IV)', Ve: [10],
+    p: { becher: [{ id: 'selmohr', c: 0.05 }, { id: 'h2so4', c: 0.5 }], V0: 10, Veau: 40, burette: { id: 'cerium4', c: 0.05 } }, grandeur: 'E', electrode: 'pt', ref: 'ecs', Vb: 25 },
+  { id: 'fer-dichromate', cat: 'Oxydoréduction', titre: 'Fer(II) par le dichromate de potassium', Ve: [10],
+    p: { becher: [{ id: 'feso4', c: 0.06 }, { id: 'h2so4', c: 1 }], V0: 10, Veau: 40, burette: { id: 'k2cr2o7', c: 0.01 } }, grandeur: 'E', electrode: 'pt', ref: 'ecs', Vb: 25 },
+  { id: 'diiode-thiosulfate', cat: 'Oxydoréduction', titre: 'Diiode par le thiosulfate', Ve: [10],
+    p: { becher: [{ id: 'diiode', c: 0.025 }, { id: 'ki', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'thiosulfate-2', c: 0.05 } }, grandeur: 'E', electrode: 'pt', ref: 'ecs', Vb: 25 },
+  { id: 'iodometrie-cuivre', cat: 'Oxydoréduction', titre: 'Iodométrie du cuivre(II) : CuSO₄ + KI en excès, titré par le thiosulfate', Ve: [10],
+    p: { becher: [{ id: 'cuso4', c: 0.05 }, { id: 'ki', c: 0.5 }, { id: 'acetique-0', c: 0.5 }], V0: 10, Veau: 40, burette: { id: 'thiosulfate-2', c: 0.05 } }, grandeur: 'E', electrode: 'pt', ref: 'ecs', Vb: 25 },
+  // ── conductimétrie ──
+  { id: 'hcl-naoh-sigma', cat: 'Conductimétrie', titre: 'Acide chlorhydrique par la soude (conductimétrie)', Ve: [10],
+    p: { becher: [{ id: 'hcl', c: 0.01 }], V0: 100, Veau: 100, burette: { id: 'naoh', c: 0.1 } }, grandeur: 'sigma', Vb: 25 },
+  { id: 'chlorure-argent-sigma', cat: 'Conductimétrie', titre: 'Ions chlorure par le nitrate d’argent (conductimétrie)', Ve: [10],
+    p: { becher: [{ id: 'nacl', c: 0.01 }], V0: 100, Veau: 100, burette: { id: 'agno3', c: 0.1 } }, grandeur: 'sigma', Vb: 25 },
+];
+
+// État de la page pour un exemple (concentrations écrites avec une virgule, comme les saisies)
+const v = x => String(x).replace('.', ',');
+export function etatExemple(ex) {
+  const p = ex.p;
+  return {
+    becher: p.becher.map(x => ({ id: x.id, c: v(x.c) })), V0: v(p.V0), Veau: v(p.Veau || 0), burette: { id: p.burette.id, c: v(p.burette.c) }, Vb: ex.Vb || 25,
+    grandeur: ex.grandeur || 'pH', electrode: ex.electrode || 'pt', ref: ex.ref || 'esh', px: ex.px || '',
+    phMode: p.pHFixe != null ? 'impose' : 'calcule', phVal: p.pHFixe != null ? v(p.pHFixe) : '7',
+    exclus: ex.exclus || [], inclus: [], element: '',
+  };
+}

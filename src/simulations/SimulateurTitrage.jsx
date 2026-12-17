@@ -14,9 +14,11 @@ import { CLE_ARDUINO } from "../passerelleArduino";
 import { useMesuresArduino } from "./chateauLaboMesures";
 import { SOURCES, SYSTEMES } from "./simTitrageCatalogue";
 import { REACTIFS, reactif, SOLIDES, COMPOSANTS, REFERENCES, espSol } from "./simChimie";
-import { courbe, inventaire, pointUnique, repartitionPoint } from "./simTitrageG";
+import { courbe, inventaire, pointUnique, repartitionPoint, exclusParDefaut } from "./simTitrageG";
 import { sauts } from "./simTitrageModele";
 import ChoixEspece from "./SimTitrageBibliotheque";
+import FenetreExemples from "./SimTitrageExemplesFenetre";
+import { etatExemple } from "./simTitrageExemples";
 import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees } from "./simTitrageExport";
 
 const ACCENT = '#0369a1';
@@ -66,13 +68,6 @@ const nombre = s => { const x = lireNombre(String(s)); return Number.isFinite(x)
 const ecrire = (x, d = 2) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—');
 const virgule = x => String(x).replace('.', ',');
 const ecrireS = x => (Math.abs(x) >= 1 ? x.toFixed(3) : x.toPrecision(3)).replace('.', ',');
-
-// La burette verse-t-elle une base (soude, potasse, ou base d'un couple de pKa > 7 : ammoniac, carbonate, amines…) ?
-function verseUneBase(id) {
-  const r = reactif(id); if (r && (r.T.H || 0) < 0) return true;
-  const m = /^(.+)-(\d+)$/.exec(id), sy = m && SYSTEMES.find(x => x.id === m[1]), k = m ? Number(m[2]) : 0;
-  return !!(sy && k > 0 && sy.pKas[k - 1] > 7);
-}
 
 // Paramètres numériques valides (ou une erreur lisible)
 function lireParams(E) {
@@ -209,7 +204,7 @@ export function SimulateurTitrage() {
   const recu = useMesuresArduino(tp || 'aucun');
   const mesures = useMemo(() => (tp ? mesuresDe(recu) : null), [tp, recu]);
   const [curseurBrut, setCurseur] = useState(0), [gardees, setGardees] = useState([]), [notice, setNotice] = useState(false), [msg, setMsg] = useState('');
-  const [bloc, setBloc] = useState('becher'), [constOuv, setConstOuv] = useState(false);   // téléphone : un seul bloc de réglages ouvert
+  const [bloc, setBloc] = useState('becher'), [constOuv, setConstOuv] = useState(false), [exemples, setExemples] = useState(false);   // téléphone : un seul bloc de réglages ouvert
   const racine = useRef(null), Wp = useLargeur(racine), etroit = Wp < 860;
   const maj = f => setE(e => ({ ...e, ...f }));
   const lu = lireParams(E), erreur = lu.erreur, cleP = lu.p ? JSON.stringify(lu.p) : '';
@@ -217,11 +212,7 @@ export function SimulateurTitrage() {
   const Vmax = E.Vb;
   // Fe(OH)₃(s) décoché d'office quand le bécher contient du fer(III) et que la burette ne verse pas de base :
   // à la paillasse, la solution reste limpide (précipitation lente) ; avec de la soude, le précipité se forme bien
-  const feIII = !!p && !verseUneBase(p.burette.id) && p.becher.some(x => { const r = reactif(x.id); return r && (r.T.Fe3 || 0) > (r.T.e || 0); });
-  // précipités décochés d'office (raison affichée sous la case), sauf si l'utilisateur les a recochés
-  const inclus = E.inclus || [];
-  const raisonsDefaut = {}; if (feIII && !inclus.includes('FeOH3')) raisonsDefaut.FeOH3 = 'décoché d’office : une solution de fer(III) reste limpide à la paillasse (précipitation lente)';
-  for (const so of SOLIDES) if (so.exclusDefaut && !inclus.includes(so.id)) raisonsDefaut[so.id] = so.exclusDefaut;
+  const raisonsDefaut = p ? exclusParDefaut(p, E.inclus || []) : {};
   const cleDefaut = Object.keys(raisonsDefaut).join(',');
   const exclus = useMemo(() => [...new Set([...(E.exclus || []), ...(cleDefaut ? cleDefaut.split(',') : [])])], [E.exclus, cleDefaut]);
   const inv = useMemo(() => (p ? inventaire(p) : { comps: [], solides: [], redox: false, argent: false }), [p]);
@@ -272,6 +263,7 @@ export function SimulateurTitrage() {
   }, [p, curseur, exclus, grandeur, E.corrige, electrode, E.ref, px]);
   const sansCompte = !useSession()?.profil;   // le tableur demande un compte : sans compte, « Copier le tableau » reste possible
   const flash = t => { setMsg(t); setTimeout(() => setMsg(''), 5000); };
+  const chargerExemple = ex => { setE(e => ({ ...e, ...etatExemple(ex), indic: '' })); setExemples(false); setCurseur(0); setGardees([]); flash(`Titrage chargé : ${ex.titre}. Modifiez ce que vous voulez.`); };
 
   const majBecher = (i, f) => maj({ becher: E.becher.map((x, j) => (j === i ? { ...x, ...f } : x)) });
   const suivi = { sigma: 'Suivi conductimétrique — ', E: 'Suivi potentiométrique — ', pX: `Suivi de ${nomPX(px)} — ` }[grandeur] || '';
@@ -370,6 +362,7 @@ export function SimulateurTitrage() {
     <div ref={racine} data-simulateur-titrage="1" style={{ color: KIT.txt }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
         <p data-resume="1" style={{ flex: 1, minWidth: 240, margin: 0, fontSize: etroit ? 14.5 : 16, fontWeight: 700, lineHeight: 1.45 }}>{resume || erreur}</p>
+        <button type="button" data-exemples="1" onClick={() => setExemples(true)} aria-haspopup="dialog" style={{ ...petitBouton, borderColor: ACCENT, color: ACCENT, fontWeight: 700 }}>Titrages classiques</button>
         <button type="button" onClick={() => setNotice(n => !n)} aria-expanded={notice} style={petitBouton}>{notice ? 'Fermer la notice' : 'Notice'}</button>
       </div>
       {notice && <div data-notice="1" style={{ ...carte, marginBottom: 10, fontSize: 14.5, lineHeight: 1.55 }}>
@@ -441,6 +434,7 @@ export function SimulateurTitrage() {
           </div>
         </div>
       </div>
+      {exemples && <FenetreExemples onChoix={chargerExemple} onFermer={() => setExemples(false)}/>}
     </div>);
 }
 export default SimulateurTitrage;

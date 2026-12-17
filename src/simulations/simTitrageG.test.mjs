@@ -3,6 +3,7 @@ import * as G from './simTitrageG.js';
 import * as M from './simTitrageModele.js';
 import { REACTIFS, chargeReactif, ESPECES_SOL, SOLIDES, SOURCES_CHIMIE, COMPOSANTS } from './simChimie.js';
 import { SOURCES } from './simTitrageCatalogue.js';
+import { EXEMPLES, etatExemple } from './simTitrageExemples.js';
 
 let n = 0, ko = 0;
 const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC', m); } };
@@ -146,6 +147,22 @@ ok(Date.now() - t0 < 2000, `rapidité : ${Date.now() - t0} ms pour 1 000 points`
 { // sulfures : CuS précipite même en milieu acide
   const p = { becher: [{ id: 'cuso4', c: 0.01 }, { id: 'hcl', c: 0.1 }], V0: 10, Veau: 40, burette: { id: 'h2s-2', c: 0.01 } };
   ok((G.pointUnique(p, 5).solides.CuS || 0) > 0, 'CuS(s) en milieu acide');
+}
+// ── titrages classiques : chaque exemple converge et ses sauts tombent aux volumes attendus ──
+for (const ex of EXEMPLES) {
+  const exclus = [...(ex.exclus || []), ...Object.keys(G.exclusParDefaut(ex.p))];
+  const nPts = 500, pts = G.courbe(ex.p, ex.Vb, nPts, { exclus });
+  tousOk(pts, `exemple ${ex.id}`);
+  const val = ex.grandeur === 'pH' ? q => q.pH : ex.grandeur === 'pX' ? q => -q.libres[ex.px] : ex.grandeur === 'sigma' ? q => q.sigma : ex.electrode === 'ag' ? q => q.Eag : q => q.Ept;
+  const y = pts.map(q => val(q) ?? NaN);
+  // pentes (pH, E, pX) ou ruptures de pente (σ) : pics de la dérivée première ou seconde
+  const d = y.map((_, i) => (i && i < y.length - 1 ? Math.abs(ex.grandeur === 'sigma' ? y[i + 1] - 2 * y[i] + y[i - 1] : y[i + 1] - y[i - 1]) : 0)).map(x => (Number.isFinite(x) ? x : 0));
+  const pics = [];
+  for (let i = 2; i < d.length - 2; i++) if (d[i] >= d[i - 1] && d[i] > d[i + 1] && d[i] >= d[i - 2] && d[i] > d[i + 2]) pics.push([d[i], pts[i].V]);
+  pics.sort((a, b) => b[0] - a[0]);
+  const trouves = pics.slice(0, ex.Ve.length).map(z => z[1]).sort((a, b) => a - b);
+  ok(trouves.length === ex.Ve.length && ex.Ve.every((v, k) => Math.abs(trouves[k] - v) <= 0.25), `exemple ${ex.id} : sauts ${trouves.map(v => v.toFixed(2)).join(' ; ')} au lieu de ${ex.Ve.join(' ; ')}`);
+  ok(etatExemple(ex).becher.length === ex.p.becher.length, `état de l’exemple ${ex.id}`);
 }
 console.log(`${n - ko} / ${n} vérifications réussies`);
 if (ko) process.exit(1);

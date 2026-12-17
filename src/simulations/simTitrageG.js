@@ -7,6 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 import { preparer, resoudreRobuste, resoudreSysteme, K_NERNST } from './simEquilibres.js';
 import { COMPOSANTS, ESPECES_SOL, SOLIDES, reactif, LAMBDA_ESPECES } from './simChimie.js';
+import { SYSTEMES } from './simTitrageCatalogue.js';
 
 const LISTE_COMPOSANTS = [...COMPOSANTS.keys()];
 export const E0_AG = 0.7996;   // Ag⁺/Ag (Harvey, annexe 16.13)
@@ -21,6 +22,22 @@ export function totaux(p, V) {
 // Le système chimique d'un point : solides autorisés seulement (exclus : identifiants désactivés par l'utilisateur)
 export function systemePoint(p, V, exclus = []) {
   return preparer({ composants: LISTE_COMPOSANTS, especes: ESPECES_SOL, solides: SOLIDES.filter(s => !exclus.includes(s.id)), pHFixe: p.pHFixe ?? null }, totaux(p, V));
+}
+// La burette verse-t-elle une base (soude, potasse, ou base d'un couple de pKa > 7 : ammoniac, carbonate, amines…) ?
+export function verseUneBase(id) {
+  const r = reactif(id); if (r && (r.T.H || 0) < 0) return true;
+  const m = /^(.+)-(\d+)$/.exec(id), sy = m && SYSTEMES.find(x => x.id === m[1]), k = m ? Number(m[2]) : 0;
+  return !!(sy && k > 0 && sy.pKas[k - 1] > 7);
+}
+// Précipités décochés d'office { id: raison } (sauf ceux que l'utilisateur a recochés : inclus) :
+// Fe(OH)₃ si le bécher contient du fer(III) et que la burette ne verse pas de base (solution limpide à la paillasse) ;
+// les précipités marqués exclusDefaut (MnO₂ : réaction lente en milieu acide).
+export function exclusParDefaut(p, inclus = []) {
+  const out = {};
+  const feIII = !verseUneBase(p.burette.id) && p.becher.some(x => { const r = reactif(x.id); return r && (r.T.Fe3 || 0) > (r.T.e || 0); });
+  if (feIII && !inclus.includes('FeOH3')) out.FeOH3 = 'décoché d’office : une solution de fer(III) reste limpide à la paillasse (précipitation lente)';
+  for (const so of SOLIDES) if (so.exclusDefaut && !inclus.includes(so.id)) out[so.id] = so.exclusDefaut;
+  return out;
 }
 // Composants, solides et couples rédox qui peuvent intervenir dans le titrage (bécher + burette)
 export function inventaire(p) {
