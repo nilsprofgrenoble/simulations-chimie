@@ -157,5 +157,60 @@ window.EXPERIENCES = {
       ],
       corrige: 'Le corrigé n’est pas publié sur cette page, qui est accessible aux élèves : gardez-le dans votre document professeur.'
     }
+  },
+  'titrateur-ph': {
+    titre: 'Titrateur automatique pH-métrique',
+    sousTitre: 'Un titrage acide-base piloté par une carte Arduino : pompe, sonde pH étalonnée par les élèves et courbe pH = f(V)',
+    niveau: 'Projet · titrage acide-base',
+    description: 'Le programme du titrateur, adapté à une sonde pH (module DFRobot) : l’élève étalonne la sonde avec deux solutions tampons de son choix et écrit l’étalonnage dans le programme ; la carte verse la solution titrante et la courbe pH = f(V) se trace en direct, prête pour le tableur.',
+    programmes: [
+      { fichier: 'Titrateur_pH', nom: 'Programme du titrateur pH-métrique (version élève)' }
+    ],
+    cmd: "5:Lire la sonde (étalonnage)|1:Étalonnage de la pompe|2:Titrage classique|3:Titrage automatique (seuil de pH)|6:Titrage automatique (dérivée)|4:Rinçage|0:Arrêter",
+    colonnes: 'V (mL);pH',
+    essaiPour: ['2', '3', '6'],
+    fin: 'aucune',
+    montage: 'titrateur-ph',
+    demo: 'titrateur-ph',
+    // carte « Étalonnage de la sonde pH » (experiences/etalonnage.js) : l'élève tape lui-même le pH de chaque tampon et la valeur N lue
+    etalonnage: {
+      programme: 'Titrateur_pH',
+      titre: 'Étalonnage de la sonde pH',
+      x: { nom: 'N', unite: '' },
+      y: { nom: 'pH', unite: '' },
+      axesVides: { x: 600, y: 14 },
+      consigne: 'Pour chaque solution tampon : rincez la sonde, plongez-la dans le tampon, cliquez sur « Lire la sonde (étalonnage) » et attendez que <strong>N</strong> ne bouge plus (« La carte dit »). <strong>Notez vous-même</strong> le pH écrit sur le flacon et la valeur de N. Recopiez ensuite ces valeurs dans le programme (lignes pH_tampon et N_tampon), puis téléversez-le. Virgule ou point décimal.'
+    },
+    evenements: ['sonde rincée', 'bulle dans le tuyau', 'ajout d’eau', 'agitation modifiée'],
+    prof: {
+      materiel: [
+        'Le montage du titrateur automatique (carte Arduino, module relais Grove et Base Shield, mini pompe péristaltique et son alimentation, agitateur magnétique, bécher forme haute de 150 mL)',
+        'À la place des électrodes de platine et de référence : une électrode de pH combinée et le module « pH meter V1.1 » de DFRobot',
+        'Deux solutions tampons (par exemple pH 4 et pH 7, ou pH 7 et pH 10, selon le titrage), une pissette d’eau distillée et du papier absorbant pour rincer la sonde',
+        'Un flacon de solution titrante et un bidon de récupération des déchets'
+      ],
+      references: [
+        { nom: 'Module pH DFRobot « Analog pH meter V1.1 » (électrode fournie)', ref: 'DFRobot SEN0161', lien: 'https://wiki.dfrobot.com/PH_meter_SKU__SEN0161_', note: 'Alimentation 5 V, mesure de 0 à 14 pH, ± 0,1 pH à 25 °C, temps de réponse inférieur ou égal à 1 min (fiche du constructeur).' },
+        { nom: 'Module relais Grove', ref: 'Seeed 103020005 · Gotronic 31371', lien: 'https://www.gotronic.fr/art-module-relais-grove-103020005-19046.htm' },
+        { nom: 'Grove Base Shield (v2)', ref: 'Seeed 103030000 · Gotronic 31243', lien: 'https://www.gotronic.fr/art-module-grove-base-shield-103030000-19068.htm' },
+        { nom: 'Mini pompe péristaltique (moteur DC)', ref: 'Velleman VMA447 · Gotronic', lien: 'https://www.gotronic.fr/art-mini-pompe-peristaltique-vma447-31217.htm' }
+      ],
+      cablage: [
+        'Commande : comme pour le titrateur automatique, le module relais est branché sur la sortie digitale D7 du Base Shield ; il ferme le circuit entre l’alimentation de la pompe et son moteur.',
+        'Mesure : l’électrode de pH se visse sur la prise BNC du module pH ; le module est alimenté en 5 V par la carte et sa sortie analogique est reliée à l’entrée A0 (broche_sonde dans le programme).'
+      ],
+      aModifier: 'Les lignes marquées « À MODIFIER » : pH_tampon_1, N_tampon_1, pH_tampon_2, N_tampon_2 (étalonnage de la sonde), a (volume par impulsion, étalonnage de la pompe), C_titrant, V_prise, pH_equivalence, Veq_attendu et la ligne de calcul de C_titree.',
+      pieges: [
+        'Étalonnage de la sonde : la commande 5 affiche dix lectures de N (une par seconde) ; on recopie N quand il ne varie plus que de 1 ou 2 points. Deux tampons au choix (4 et 7, ou 7 et 10…) : on écrit le pH indiqué sur le flacon, à la température de la salle.',
+        'Le programme fait l’étalonnage par le calcul (droite passant par les deux tampons) : on ne touche plus au potentiomètre de gain du module après l’étalonnage, sinon il faut le refaire. Au démarrage, la carte rappelle l’étalonnage et sa sensibilité ; le constructeur donne environ 58 points par unité de pH (pH = 3,5 × U dans son programme d’exemple), la carte prévient si l’écart est grand.',
+        'Le pH est la moyenne de 18 lectures (20 lectures, la plus petite et la plus grande écartées), comme dans le programme d’exemple du constructeur (qui en prend 40).',
+        'L’électrode de verre répond plus lentement que l’électrode de platine : la pause entre deux impulsions est de 1 s (4 s près de Veq_attendu). Si la courbe semble décalée vers les grands volumes, augmenter pause.',
+        'Commande 3 (seuil) : le programme regarde le pH de départ pour savoir si le pH doit monter (base versée dans un acide) ou descendre (acide versé dans une base).',
+        'Commande 6 (dérivée) : elle cherche le saut à partir de Veq_attendu − 2 mL et demande un saut d’au moins 2 unités de pH par mL (derivee_min) ; pour un titrage très dilué, baisser derivee_min. Avec un polyacide, elle s’arrête au premier saut cherché après Veq_attendu − 2 mL.',
+        'Si la sonde est débranchée ou l’étalonnage faux (pH hors de −1 à 15), la carte arrête la pompe et l’écrit.',
+        'Le titrage s’arrête de lui-même à 20 mL versés (volume_max, sécurité). La commande 0 arrête la pompe et interrompt le programme en cours.'
+      ],
+      corrige: 'Le corrigé n’est pas publié sur cette page, qui est accessible aux élèves : gardez-le dans votre document professeur.'
+    }
   }
 };

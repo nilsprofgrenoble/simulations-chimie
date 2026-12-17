@@ -62,8 +62,8 @@
   footer a { color: var(--bleu); }
   a:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
 </style>
-<script src="experiences/catalogue.js?v=20261216g"></script>
-<script src="experiences/montages.js?v=20261216g"></script>
+<script src="experiences/catalogue.js?v=20261217c"></script>
+<script src="experiences/montages.js?v=20261217b"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -134,6 +134,7 @@ Object.entries(E).forEach(([, f], k) => {
   if (f.montage === 'regulation') M.regulation.maj(v, { T: 33.42, chauffe: 1 });
   if (f.montage === 'chateau') M.chateau.maj(v, { h: 19.42, pompe: 1, bas: 19, haut: 20 });
   if (f.montage === 'titrateur') M.titrateur.maj(v, { V: 9.5, E: 0.512, frac: 0.2, verse: false });
+  if (f.montage === 'titrateur-ph') M['titrateur-ph'].maj(v, { V: 9.5, E: 6.12, frac: null, verse: false });
   v.querySelectorAll('[id]').forEach(el => { el.id = el.id + '_' + k; });
 });
 </script>

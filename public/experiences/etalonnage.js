@@ -7,6 +7,10 @@
   const conf = fiche.etalonnage;
   if (!conf) return;
   const X = conf.x || { nom: 'Vpression', unite: 'V' }, Y = conf.y || { nom: 'h', unite: 'cm' };
+  // grandeur sans unité (pH, valeur N du CAN) : pas de parenthèses vides
+  const lab = G => G.unite ? `${G.nom} (${G.unite})` : G.nom;
+  const enUnites = () => [Y, X].filter(G => G.unite).map(G => `${G.nom} en ${G.unite}`).join(', ');
+  const precis = (u, r2) => (u ? u + ' ; ' : '') + r2;
   const CLE = 'arduino-direct:' + titre + ':etalonnage';
   const fr = (x, n) => { const t = x.toPrecision(n); return (/e/.test(t) ? String(Number(t)) : t).replace('.', ',').replace('-', '−'); };
   const lireNb = s => { const t = String(s).trim().replace(',', '.').replace('−', '-'); return t === '' || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? NaN : Number(t); };
@@ -33,11 +37,11 @@
 
   const carte = document.createElement('details');
   carte.className = 'carte apresGraphe'; carte.id = 'carteEtal'; carte.open = true;
-  carte.innerHTML = `<summary>Étalonnage du capteur : ${esc(Y.nom)} = f(${esc(X.nom)})</summary>
-    <div class="petit">Pour chaque profondeur <strong>${esc(Y.nom)}</strong> de l’embout, attendez que la tension se stabilise, lisez-la (« Dernière mesure » ou graphique), puis <strong>notez vous-même</strong> les deux valeurs dans le tableau. Virgule ou point décimal.</div>
+  carte.innerHTML = `<summary>${esc(conf.titre || 'Étalonnage du capteur')} : ${esc(Y.nom)} = f(${esc(X.nom)})</summary>
+    <div class="petit">${conf.consigne || `Pour chaque profondeur <strong>${esc(Y.nom)}</strong> de l’embout, attendez que la tension se stabilise, lisez-la (« Dernière mesure » ou graphique), puis <strong>notez vous-même</strong> les deux valeurs dans le tableau. Virgule ou point décimal.`}</div>
     <div class="etGrille">
       <div>
-        <table><thead><tr><th>n°</th><th>${esc(Y.nom)} (${esc(Y.unite)})</th><th>${esc(X.nom)} (${esc(X.unite)})</th><th></th></tr></thead><tbody id="etCorps"></tbody></table>
+        <table><thead><tr><th>n°</th><th>${esc(lab(Y))}</th><th>${esc(lab(X))}</th><th></th></tr></thead><tbody id="etCorps"></tbody></table>
         <div class="etBoutons"><button id="etAjouter">+ Ajouter une ligne</button></div>
       </div>
       <div>
@@ -104,7 +108,8 @@
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, larg, haut);
     const P = points(), m = modele && P.length >= 2 ? regression(P) : null;
     const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
-    const gx = graduer(Math.min(0, ...xs), xs.length ? Math.max(...xs) : 2), gy = graduer(Math.min(0, ...ys), ys.length ? Math.max(...ys) : 30);
+    const vide = conf.axesVides || { x: 2, y: 30 };   // axes du graphique tant que le tableau est vide
+    const gx = graduer(Math.min(0, ...xs), xs.length ? Math.max(...xs) : vide.x), gy = graduer(Math.min(0, ...ys), ys.length ? Math.max(...ys) : vide.y);
     const g = 58, d = 16, h0 = 14, bas = 46, W = larg - g - d, H = haut - h0 - bas;
     const px = x => g + (x - gx.min) / (gx.max - gx.min) * W, py = y => h0 + H - (y - gy.min) / (gy.max - gy.min) * H;
     ctx.font = '12px system-ui, Arial'; ctx.lineWidth = 1;
@@ -112,8 +117,8 @@
     for (const y of gy.g) { ctx.strokeStyle = '#eef1f5'; ctx.beginPath(); ctx.moveTo(g, py(y)); ctx.lineTo(g + W, py(y)); ctx.stroke(); ctx.fillStyle = '#5b6675'; ctx.textAlign = 'right'; ctx.fillText(ecr(y, gy.pas), g - 6, py(y) + 4); }
     ctx.strokeStyle = '#5b6675'; ctx.beginPath(); ctx.moveTo(g, h0); ctx.lineTo(g, h0 + H); ctx.lineTo(g + W, h0 + H); ctx.stroke();
     ctx.fillStyle = '#1c2430'; ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'center';
-    ctx.fillText(`${X.nom} (${X.unite})`, g + W / 2, haut - 8);
-    ctx.save(); ctx.translate(15, h0 + H / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(`${Y.nom} (${Y.unite})`, 0, 0); ctx.restore();
+    ctx.fillText(lab(X), g + W / 2, haut - 8);
+    ctx.save(); ctx.translate(15, h0 + H / 2); ctx.rotate(-Math.PI / 2); ctx.fillText(lab(Y), 0, 0); ctx.restore();
     if (m) {
       ctx.save(); ctx.beginPath(); ctx.rect(g, h0, W, H); ctx.clip();
       ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px(gx.min), py(m.a * gx.min + m.b)); ctx.lineTo(px(gx.max), py(m.a * gx.max + m.b)); ctx.stroke(); ctx.restore();
@@ -125,7 +130,7 @@
   }
   function equation(m) {
     if (!m) return '';
-    const b = m.b < 0 ? ' − ' + fr(-m.b, 3) : ' + ' + fr(m.b, 3);
+    const b = Math.abs(m.b) < 1e-9 ? '' : m.b < 0 ? ' − ' + fr(-m.b, 3) : ' + ' + fr(m.b, 3);   // ordonnée à l'origine nulle aux erreurs d'arrondi près : pas de « 8,88e−16 »
     return `${Y.nom} = ${fr(m.a, 3)} × ${X.nom}${b}`;
   }
   function tracer() {
@@ -134,7 +139,7 @@
     const P = points(), m = dessiner(c, r.width, r.height, window.devicePixelRatio || 1);
     const eq = document.getElementById('etEq');
     if (modele && P.length < 2) eq.textContent = 'Il faut au moins deux points pour tracer une droite.';
-    else if (m) eq.innerHTML = `Droite modélisée : <strong>${esc(equation(m))}</strong> <span class="petit">(${esc(Y.nom)} en ${esc(Y.unite)}, ${esc(X.nom)} en ${esc(X.unite)} ; coefficient de détermination R² = ${fr(m.r2, 4)})</span>`;
+    else if (m) eq.innerHTML = `Droite modélisée : <strong>${esc(equation(m))}</strong> <span class="petit">(${esc(precis(enUnites(), 'coefficient de détermination R² = ' + fr(m.r2, 4)))})</span>`;
     else eq.textContent = '';
     document.getElementById('etModele').textContent = modele ? 'Retirer la droite' : 'Modéliser par une droite';
   }
@@ -143,7 +148,7 @@
   document.getElementById('etModele').onclick = () => { modele = !modele; sauver(); tracer(); };
   document.getElementById('etCopier').onclick = async () => {
     const P = lignes.filter(l => l[0] !== '' || l[1] !== '');
-    const txt = `${Y.nom} (${Y.unite})\t${X.nom} (${X.unite})\n` + P.map(l => l.map(v => String(v).trim().replace('.', ',')).join('\t')).join('\n');
+    const txt = `${lab(Y)}\t${lab(X)}\n` + P.map(l => l.map(v => String(v).trim().replace('.', ',')).join('\t')).join('\n');
     try { await navigator.clipboard.writeText(txt); toast('Tableau copié : collez-le dans le tableur (Ctrl + V).'); } catch (_) { toast('La copie n’a pas marché.'); }
   };
   let effArme = 0;
@@ -162,11 +167,11 @@
       body{font-family:system-ui,Arial,sans-serif;margin:18mm;color:#1c2430} h1{font-size:18px;margin:0 0 6px} .noms{margin:6px 0 12px;font-size:14px}
       img{width:100%;max-width:170mm;border:1px solid #ccc} table{border-collapse:collapse;margin-top:10px;font-size:13px} td,th{border:1px solid #999;padding:3px 10px;text-align:right}
       .eq{font-size:15px;margin-top:8px} @page{size:A4 portrait;margin:0}</style></head><body>
-      <h1>${esc(titre)} · étalonnage du capteur : ${esc(Y.nom)} = f(${esc(X.nom)})</h1>
+      <h1>${esc(titre)} · ${esc((conf.titre || 'Étalonnage du capteur').toLowerCase())} : ${esc(Y.nom)} = f(${esc(X.nom)})</h1>
       <div class="noms">Nom(s) : ................................................ Classe : ............ Date : ${new Date().toLocaleDateString('fr-FR')}</div>
       <img src="${img}" alt="">
-      <div class="eq">${m ? 'Droite modélisée : <strong>' + esc(equation(m)) + '</strong> (' + esc(Y.nom) + ' en ' + esc(Y.unite) + ', ' + esc(X.nom) + ' en ' + esc(X.unite) + ' ; R² = ' + fr(m.r2, 4) + ')' : 'Droite d’étalonnage : ...............................................................'}</div>
-      <table><tr><th>n°</th><th>${esc(Y.nom)} (${esc(Y.unite)})</th><th>${esc(X.nom)} (${esc(X.unite)})</th></tr>${rangs}</table>
+      <div class="eq">${m ? 'Droite modélisée : <strong>' + esc(equation(m)) + '</strong> (' + esc(precis(enUnites(), 'R² = ' + fr(m.r2, 4))) + ')' : 'Droite d’étalonnage : ...............................................................'}</div>
+      <table><tr><th>n°</th><th>${esc(lab(Y))}</th><th>${esc(lab(X))}</th></tr>${rangs}</table>
       <script>window.onload=()=>{window.print();}<\u002fscript></body></html>`);
     w.document.close();
   };

@@ -216,8 +216,8 @@
     #imgImpression { display: block; width: 100%; height: auto; }
   }
 </style>
-<script src="experiences/catalogue.js?v=20261216g"></script>
-<script src="experiences/montages.js?v=20261216g"></script>
+<script src="experiences/catalogue.js?v=20261217c"></script>
+<script src="experiences/montages.js?v=20261217b"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -448,7 +448,7 @@ if (commandes.length) {
   }
 }
 const montage = window.MONTAGES && window.MONTAGES[reglage('montage') || ''];
-const demoType = ['regulation', 'titrateur', 'chateau'].includes(fiche.demo) ? fiche.demo : null;   // « &demo=1 » dans l'adresse lance la démonstration
+const demoType = ['regulation', 'titrateur', 'titrateur-ph', 'chateau'].includes(fiche.demo) ? fiche.demo : null;   // « &demo=1 » dans l'adresse lance la démonstration
 const evenements = Array.isArray(fiche.evenements) ? fiche.evenements : [];
 
 // ---------- programmes Arduino ----------
@@ -983,7 +983,8 @@ let demoChateau = 'deux';   // château d'eau : programme simulé à deux seuils
 const DEMO_HYP = {
   regulation: 'Enceinte homogène (une seule température), capacité thermique 500 J/K ; pertes vers la pièce (20 °C) proportionnelles à l’écart de température, résistance thermique 1,2 K/W ; lampe de 25 W dont toute la puissance chauffe l’enceinte ; thermistance avec un temps de réponse d’environ 10 s ; conversion analogique-numérique 10 bits de l’Arduino et fonction d’étalonnage du TP ; relais idéal. Les seuils (ou la consigne) sont ceux du programme affiché. Temps accéléré 30 fois. Une vraie enceinte donnera d’autres valeurs.',
   chateau: 'Réservoir (jerricane de 15 L) de section constante 400 cm² (valeur supposée) ; pompe de débit constant 2,0 L/min quand le relais est fermé ; robinet de puisage dont le débit est proportionnel à √h (vidange de Torricelli), réglé à 1,0 L/min pour h = 19,5 cm ; petites vagues (± 1 mm) quand la pompe verse. Capteur MPX5010DP : Vpression = 0,20 V + 0,45 V/kPa × Δp, avec Δp = ρ·g·h (fiche technique, ρ = 1 000 kg/m³) ; conversion 10 bits de l’Arduino, à un pas près ; la carte simulée calcule h avec cette relation théorique. Relais idéal. Régulation : seuils 19 et 20 cm (ou un seul seuil à 19,5 cm), une mesure toutes les 0,5 s, temps accéléré 5 fois. Étalonnage : l’embout descend de 5 cm toutes les 6 s, en temps réel. Une vraie maquette donnera d’autres valeurs.',
-  titrateur: 'Courbe en S de forme imposée (pas un calcul d’équilibre), équivalence vers 10 mL, saut de tension d’environ 0,5 V, bruit de quelques millivolts. Le titrage « automatique » verse plus finement près du saut. Temps accéléré.'
+  titrateur: 'Courbe en S de forme imposée (pas un calcul d’équilibre), équivalence vers 10 mL, saut de tension d’environ 0,5 V, bruit de quelques millivolts. Le titrage « automatique » verse plus finement près du saut. Temps accéléré.',
+  'titrateur-ph': 'Titrage de 20,0 mL d’acide éthanoïque à 0,050 mol/L (pKa = 4,76) par la soude à 0,100 mol/L : pH calculé par un bilan de charges (25 °C, activités assimilées aux concentrations, volumes additifs, Ke = 10⁻¹⁴), équivalence à 10,0 mL. Module pH : N = 409,5 + 58,5 × (pH − 7), pente tirée du programme d’exemple du constructeur (pH = 3,5 × U), électrode idéale qui répond instantanément ; bruit d’un demi-point de CAN. Si les lignes d’étalonnage du programme sont vides, la carte simulée utilise les tampons 7,00 (N = 409,5) et 4,00 (N = 234,0). « Lire la sonde » plonge tour à tour la sonde dans les tampons 7,00, 4,00 et 10,00. Le titrage « automatique » verse plus finement près du saut. Temps accéléré. Une vraie sonde donnera d’autres valeurs.'
 };
 function lireValeurProg(nom, defaut) {
   const t = progActif && progTextes[progActif.fichier];
@@ -1055,6 +1056,39 @@ function creerPortDemo(type) {
       };
       tick(); minuteur = setInterval(tick, pas);
     }, 250);
+  } else if (type === 'titrateur-ph') {
+    // acide éthanoïque 20,0 mL à 0,050 mol/L titré par la soude à 0,100 mol/L ; bilan de charges résolu par dichotomie sur log[H3O+]
+    const pHvrai = v => { const Va = 20, Ca = 0.05, Cb = 0.1, Ka = Math.pow(10, -4.76), Vt = Va + v, Na = Cb * v / Vt, CA = Ca * Va / Vt; let lo = -14.5, hi = 0.5;
+      for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2, h = Math.pow(10, m), fct = h + Na - 1e-14 / h - CA * Ka / (Ka + h); if (fct > 0) hi = m; else lo = m; } return -(lo + hi) / 2; };
+    const Nde = pH => Math.round((409.5 + 58.5 * (pH - 7) + (Math.random() - 0.5)) * 10) / 10;
+    const N1 = lireValeurProg('N_tampon_1', 0), N2 = lireValeurProg('N_tampon_2', 0), p1 = lireValeurProg('pH_tampon_1', 7), p2 = lireValeurProg('pH_tampon_2', 4);
+    const etal = N1 > 0 && N2 > 0 && N1 !== N2 && p1 !== p2 ? [p1, N1, p2, N2] : [7, 409.5, 4, 234];
+    const versPH = N => etal[0] + (etal[2] - etal[0]) / (etal[3] - etal[1]) * (N - etal[1]);
+    const pHeq = lireValeurProg('pH_equivalence', 0) || 8.7;
+    const fr2 = (x, d) => x.toFixed(d).replace('.', ',');
+    let V = 0, enCours = false, auto = '', tampon = 0, lecture = null, auDela = 0;
+    setTimeout(() => { ligne('V (mL);pH'); ligne(`Étalonnage (démonstration) : pH ${fr2(etal[0], 2)} pour N = ${fr2(etal[1], 1)}, pH ${fr2(etal[2], 2)} pour N = ${fr2(etal[3], 1)}`); ligne('Titrateur prêt : choisissez une commande.'); }, 250);
+    cmd = c => {
+      if (c === '0') { enCours = false; clearInterval(lecture); ligne('Pompe arrêtée'); return; }
+      if (c === '5') {
+        const pT = [7, 4, 10][tampon++ % 3]; let i = 0; clearInterval(lecture);
+        ligne(`Sonde dans le tampon pH ${fr2(pT, 2)} (démonstration) : attendre que N ne varie plus que de 1 ou 2 points`);
+        lecture = setInterval(() => { i++; const N = Nde(pT); ligne(`Lecture ${i} (tampon pH ${fr2(pT, 2)})   N = ${fr2(N, 1)}   pH = ${fr2(versPH(N), 2)}`); if (i >= 10) { clearInterval(lecture); ligne('Fin de la lecture : si N bouge encore, renvoyer 5'); } }, 250);
+        return;
+      }
+      if (c === '1') { ligne('Étalonnage de la pompe : 1,00 mL versé en 12,4 s.'); return; }
+      if (c === '4') { ligne('Rinçage du tuyau…'); setTimeout(() => ligne('Rinçage terminé.'), 1500); return; }
+      if (c === '2' || c === '3' || c === '6') { V = 0; auDela = 0; auto = c === '2' ? '' : c; enCours = true; ligne(c === '6' ? 'Titrage automatique (dérivée)' : auto ? 'Titrage automatique (seuil de pH)' : 'Titrage classique'); }
+    };
+    minuteur = setInterval(() => {
+      if (!enCours) return;
+      const pH = versPH(Nde(pHvrai(V)));
+      ligne(`${V.toFixed(2)};${pH.toFixed(2)}`);
+      if (auto === '3') { auDela = pH >= pHeq ? auDela + 1 : 0; if (auDela >= 3) { enCours = false; ligne('Titrage terminé (seuil de pH franchi).'); return; } }
+      if (auto === '6' && V > 11.01) { enCours = false; ligne('Titrage terminé (saut de pH passé).'); return; }
+      V += auto && Math.abs(V - 10) < 1.5 ? 0.05 : 0.25;
+      if (V > 16.01) { enCours = false; ligne('Titrage terminé.'); }
+    }, 220);
   } else {
     let V = 0, enCours = false, auto = false;
     const E = v => 0.40 + 0.5 / (1 + Math.exp(-(v - 10) * 2.2)) + (Math.random() - .5) * 0.006;
@@ -1552,7 +1586,7 @@ if (params.get('demo') === '1' && demoType) setTimeout(demoParlante, 300);
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
-if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js?v=20261216c'; document.body.appendChild(s); }
+if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js?v=20261217c'; document.body.appendChild(s); }
 // « Comparer à un modèle » : les mesures partent en direct vers la simulation de la Paillasse (fiche avec « modele »)
 if (fiche.modele) { const s = document.createElement('script'); s.src = 'experiences/modele-direct.js?v=20261216f'; document.body.appendChild(s); }
 </script>

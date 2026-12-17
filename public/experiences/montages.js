@@ -110,11 +110,13 @@
   };
 
   // ---------------- titrateur automatique ----------------
-  MONTAGES.titrateur = {
+  // ph = false : suivi potentiométrique (électrodes de platine et de référence, afficheur E) ;
+  // ph = true : suivi pH-métrique (électrode de pH combinée reliée au module pH, afficheur pH, pas d'indicateur coloré).
+  const titrateur = ph => ({
     svg() {
-      return `<svg viewBox="0 0 800 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma du montage : carte Arduino, pompe, flacon de solution titrante, bécher sur agitateur et électrodes">${style}
+      return `<svg viewBox="0 0 800 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${ph ? 'Schéma du montage : carte Arduino, module pH, pompe, flacon de solution titrante, bécher sur agitateur et électrode de pH' : 'Schéma du montage : carte Arduino, pompe, flacon de solution titrante, bécher sur agitateur et électrodes'}">${style}
       ${ordinateur}
-      ${arduino([[84, 'E'], [148, 'pompe']])}
+      ${arduino([[84, ph ? 'pH' : 'E'], [148, 'pompe']])}
       <!-- flacon de solution titrante -->
       <path d="M372 30 h26 v14 l14 16 v52 a6 6 0 0 1 -6 6 h-42 a6 6 0 0 1 -6 -6 v-52 l14 -16 z" fill="#fff" stroke="#495057" stroke-width="2"/>
       <path d="M360 74 h52 v38 a6 6 0 0 1 -6 6 h-40 a6 6 0 0 1 -6 -6 z" fill="#9c36b5" opacity=".85"/>
@@ -138,32 +140,35 @@
       <rect x="584" y="202" width="130" height="22" rx="5" fill="#495057"/><text x="649" y="217" class="carte" style="font-size:11px">agitateur</text>
       <rect x="666" y="96" width="12" height="86" rx="5" fill="#dee2e6" stroke="#868e96"/>
       <path class="fil" d="M672 96 V8 H320 V84 H300" stroke="#1c2430" stroke-width="2"/>
-      <text x="690" y="128" class="et2" style="text-anchor:start">électrodes</text>
+      ${ph ? `<text x="704" y="118" class="et2" style="text-anchor:start">électrode</text><text x="704" y="131" class="et2" style="text-anchor:start">de pH</text>
+      <rect x="520" y="0" width="84" height="17" rx="4" fill="#1c2430"/><text x="562" y="12.5" class="carte2" style="font-size:10.5px">module pH</text>` : '<text x="690" y="128" class="et2" style="text-anchor:start">électrodes</text>'}
       <text x="592" y="160" class="et2" style="text-anchor:end">bécher</text>
       <!-- afficheurs -->
       <rect x="716" y="34" width="78" height="44" rx="7" fill="#1c2430"/><text x="723" y="47" class="affN">V (mL)</text><text id="mgV" x="755" y="71" class="aff" style="font-size:19px">—</text>
-      <rect x="716" y="140" width="78" height="44" rx="7" fill="#1c2430"/><text x="723" y="153" class="affN">E (V)</text><text id="mgE" x="755" y="177" class="aff" style="font-size:19px">—</text>
+      <rect x="716" y="140" width="78" height="44" rx="7" fill="#1c2430"/><text x="723" y="153" class="affN">${ph ? 'pH' : 'E (V)'}</text><text id="mgE" x="755" y="177" class="aff" style="font-size:19px">—</text>
       <text x="20" y="214" class="note">Schéma simplifié : alimentations non dessinées.</text>
     </svg>`;
     },
     maj(r, etat) {
       const q = id => r.querySelector('#' + id);
       if (!q('mgV')) return;
-      q('mgV').textContent = fr(etat.V, 2); q('mgE').textContent = fr(etat.E, 3);
+      q('mgV').textContent = fr(etat.V, 2); q('mgE').textContent = fr(etat.E, ph ? 2 : 3);
       q('mgGoutte').setAttribute('opacity', etat.verse ? '1' : '0');
       q('mgRotor').style.animation = etat.verse ? 'mgTourne 1s linear infinite' : 'none';
       // couleur : incolore avant l'équivalence, rose quand la tension a franchi la moitié du saut (excès de solution titrante)
       q('mgLiquide').setAttribute('fill', etat.frac === null ? '#ebfbee' : etat.frac > .6 ? '#f3d9fa' : '#ebfbee');
     },
     etat(noms, v, hist, frais) {
-      const iV = noms.findIndex(n => /^\s*V\b/.test(n)), iE = noms.findIndex(n => /^\s*E\b/.test(n));
+      const iV = noms.findIndex(n => /^\s*V\b/.test(n)), iE = noms.findIndex(n => (ph ? /^\s*pH\b/ : /^\s*E\b/).test(n));
       const V = iV >= 0 ? v[iV] : v[0], E = iE >= 0 ? v[iE] : v[1];
       let frac = null;
-      if (hist && hist.length > 4 && iE >= 0) { const es = hist.map(l => l.v[iE]).filter(Number.isFinite), mi = Math.min(...es), ma = Math.max(...es); if (ma - mi > 0.05) frac = (E - mi) / (ma - mi); }
+      if (!ph && hist && hist.length > 4 && iE >= 0) { const es = hist.map(l => l.v[iE]).filter(Number.isFinite), mi = Math.min(...es), ma = Math.max(...es); if (ma - mi > 0.05) frac = (E - mi) / (ma - mi); }
       const verse = !!(hist && hist.length > 1 && iV >= 0 && hist[hist.length - 1].v[iV] > hist[hist.length - 2].v[iV] && frais);
       return { V, E, frac, verse };
     }
-  };
+  });
+  MONTAGES.titrateur = titrateur(false);
+  MONTAGES['titrateur-ph'] = titrateur(true);
 
   // ---------------- château d'eau : régulation de niveau ----------------
   // Jerricane (réservoir) sur un support, robinet de puisage qui coule dans la bassine, pompe 12 V dans la bassine,

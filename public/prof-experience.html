@@ -49,8 +49,8 @@
   a:focus-visible, button:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
   @media print { header, .actions, button { display: none !important; } body { background: #fff; } .carte { box-shadow: none; break-inside: avoid; } pre { max-height: none; background: #fff; color: #000; border: 1px solid #999; } pre .mod { background: #ffec99; color: #000; } }
 </style>
-<script src="experiences/catalogue.js?v=20261216g"></script>
-<script src="experiences/montages.js?v=20261216g"></script>
+<script src="experiences/catalogue.js?v=20261217c"></script>
+<script src="experiences/montages.js?v=20261217b"></script>
 </head>
 <body>
 <header><div class="barre">
@@ -102,7 +102,7 @@ if (!f || !f.prof) {
     ${p.corrige ? `<div class="avert">${esc(p.corrige)}</div>` : ''}`;
   const sch = racine.querySelector('.schema');
   if (sch && M[f.montage]) {
-    const ex = { regulation: { T: 33.4, chauffe: 1 }, chateau: { h: 19.4, pompe: 1, bas: 19, haut: 20 }, titrateur: { V: 9.5, E: 0.512, frac: 0.2, verse: false } }[f.montage];
+    const ex = { regulation: { T: 33.4, chauffe: 1 }, chateau: { h: 19.4, pompe: 1, bas: 19, haut: 20 }, titrateur: { V: 9.5, E: 0.512, frac: 0.2, verse: false }, 'titrateur-ph': { V: 9.5, E: 6.12, frac: null, verse: false } }[f.montage];
     if (ex) M[f.montage].maj(sch, ex);
   }
   // clic sur une photo : agrandissement
