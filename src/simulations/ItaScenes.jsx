@@ -156,7 +156,7 @@ export function HistoClasse({ series, vref = M.C_REF, lo = 0.0770, hi = 0.0830, 
       {series.map((q, k) => {
         const h = M.histo(q.xs, lo, hi, pas), y0 = top + k * row, yB = y0 + row - 6, yH = y0 + 40, cm = Math.max(4, ...h.c), st = M.stats(q.xs);
         return (<g key={q.nom}>
-          <Etiq x={x0} y={y0 + 18} a="start" s={s} w={800} c={q.couleur} t={q.nom}/>
+          <Etiq x={k === 0 ? 50 : x0} y={y0 + 18} a="start" s={s} w={800} c={q.couleur} t={q.nom}/>
           {h.c.map((c, i) => c > 0 && <rect key={i} x={x0 + i * (x1 - x0) / h.n + 0.5} y={yB - (yB - yH) * c / cm} width={Math.max(1, (x1 - x0) / h.n - 1)} height={(yB - yH) * c / cm} fill={q.couleur} opacity="0.85"/>)}
           <line x1={x0} y1={yB} x2={x1} y2={yB} stroke="#94a3b8" strokeWidth="1.2"/>
           {montreMoy && <g><line x1={X(st.m)} y1={yH - 14} x2={X(st.m)} y2={yB} stroke={ENCRE} strokeWidth="2.4"/>

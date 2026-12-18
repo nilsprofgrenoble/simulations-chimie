@@ -64,7 +64,7 @@ export const ITA_ANA = [
 export const ITA_VAL = [
   P({ id: 'ita-val-materiel', domaine: DOM, niveau: 2, titre: 'Une éprouvette pour un dosage à 1 % près', plausible: false,
     enonce: 'Cahier des charges : doser un acide avec une incertitude-type relative inférieure à 1 %. Un technicien prélève 10,0 mL à l’éprouvette graduée de tolérance ± 0,2 mL et affirme que le cahier des charges est respecté « puisque l’éprouvette est graduée au dixième de millilitre ».',
-    reperes: [['Type B, loi rectangulaire', 'u = frac(a|√3)'], ['Hypothèse', 'les autres sources donnent ensemble environ 0,6 %']],
+    reperes: [['Type B, loi rectangulaire', 'u = frac(a|√3)'], ['Hypothèse', 'les autres sources donnent ensemble environ 0,65 %']],
     estimation: { q: 'Quel ordre de grandeur attend-on pour u_r(V_A), l’incertitude relative due à l’éprouvette ?', aide: 'u(V_A) = frac(0,2|√3) mL, puis divisez par 10,0 mL.', conclusion: 'u_r(V_A) ≈ 1,2 % dépasse déjà 1 % à elle seule : l’affirmation n’est pas plausible.', options: [
       V('environ 1,2 %, au-delà de 1 %', 'frac(0,2|√3) ≈ 0,12 mL, soit 1,2 % de 10,0 mL : déjà au-delà du cahier des charges.'),
       F('environ 0,1 %, la graduation au dixième', 'La graduation ne garantit pas le volume : c’est la tolérance (± 0,2 mL) qui compte.'),
