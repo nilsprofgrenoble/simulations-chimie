@@ -4572,5 +4572,17 @@
  "77:plausible:fpf-val-vitesse": "VAL1123",
  "77:plausible:fpf-val-ph": "VAL1124",
  "77:plausible:fpf-val-latex": "VAL1125",
- "36:fpf-calcul": "REA459"
+ "36:fpf-calcul": "REA459",
+ "34:emec-sapp-donnees.0": "SAPP1089",
+ "34:emec-sapp-donnees.1": "SAPP1090",
+ "37:prevoir:emec-ana-tole": "ANA1903",
+ "37:prevoir:emec-ana-inverse": "ANA1904",
+ "37:prevoir:emec-ana-cuisine": "ANA1905",
+ "37:prevoir:emec-ana-plastifiant": "ANA1906",
+ "37:prevoir:emec-ana-texture": "ANA1907",
+ "77:plausible:emec-val-energie": "VAL1126",
+ "77:plausible:emec-val-mandrin": "VAL1127",
+ "77:plausible:emec-val-taber": "VAL1128",
+ "77:plausible:emec-val-classe": "VAL1129",
+ "36:emec-calcul": "REA460"
 }
