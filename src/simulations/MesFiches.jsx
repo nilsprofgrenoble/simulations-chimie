@@ -133,7 +133,7 @@ function ZoneImpression({ groupes, identifiant, livret }) {
     if (!res) res = { fz: 6.2, cols: essaiCoupe(6.2, 24) || [], pages: 12 };
     setPlan(res);
   }, [cle, tick]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const couleurDe = g => COULEUR[g.niv] || COULEUR.autre;
+  const couleurDe = g => COULEUR[g?.niv] || COULEUR.autre;
   const titre = livret ? `Livret de révision · ${livret.label.replace(/^[^\p{L}\p{N}]+/u, '')} (${livret.libNiv})` : 'Mes fiches de révision';
   const pages = plan ? Array.from({ length: plan.pages }, (_, p) => plan.cols.slice(2 * p, 2 * p + 2)).filter((cols, p) => p < 2 || cols.some(c => c.length)) : [];
   return createPortal(
@@ -146,7 +146,7 @@ function ZoneImpression({ groupes, identifiant, livret }) {
           <section className="fp-page" key={p}>
             <div className="fp-tete"><span><b>Paillasse virtuelle</b> · {titre}</span><span>{identifiant ? `${identifiant} · ` : ''}{date} · page {p + 1}/{pages.length}</span></div>
             <div className="fp-cols">
-              {cols.map((col, k) => <div className="fp-col" key={k}>{col.map(m => <TuileImpression key={`${m.i}-${m.de}`} g={groupes[m.i]} couleur={couleurDe(groupes[m.i])} sansChapitre={!!livret} de={m.de} a={m.a} suite={m.suite} />)}</div>)}
+              {cols.map((col, k) => <div className="fp-col" key={k}>{col.filter(m => groupes[m.i]).map(m => <TuileImpression key={`${m.i}-${m.de}`} g={groupes[m.i]} couleur={couleurDe(groupes[m.i])} sansChapitre={!!livret} de={m.de} a={m.a} suite={m.suite} />)}</div>)}
             </div>
           </section>))}
       </div>
