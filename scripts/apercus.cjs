@@ -26,6 +26,7 @@ const CONFIG = {
   445: { svg: 'Montage de distillation', curseur: false, n: 16, fps: 4, attente: 1500 },
   446: { svg: 'Vu de près', curseur: false, n: 14, fps: 5, attente: 1500 },
   447: { svg: 'Erlenmeyer contenant', bouton: 'Refroidir lentement', curseur: false, n: 18, fps: 3, attente: 300 },
+  456: { svg: 'Sonde Pt100 gainée', curseur: false, n: 1, fps: 1, attente: 300 },
   455: { svg: 'Montage d’extraction de Soxhlet', bouton: 'Chauffer : lancer les cycles', curseur: false, n: 18, fps: 4, attente: 200 },
   454: { svg: 'Appareil de choc', bouton: 'Lâcher la masse', curseur: false, n: 14, fps: 5, attente: 200 },
   453: { svg: 'Cuve', bouton: 'Voir une bonne fabrication', curseur: false, n: 24, fps: 2, attente: 500 },
