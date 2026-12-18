@@ -299,6 +299,7 @@ export function SimulationProtoSynBts() {
         <button type="button" onClick={() => changerMontage(cle)} style={styleBouton(false)}><Pic n="refresh"/>Recommencer</button>
       </div>
       {complet && tM > 0 && <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, textAlign: 'center' }}>{M.MONTAGES[cle].but}</div>}
+      {msg && <div role="status" aria-live="polite" style={{ ...styleBoite, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: msg.ok ? '#15803d' : '#b91c1c', borderColor: msg.ok ? '#86efac' : '#fca5a5' }}>{msg.ok ? '✓ ' : '✗ '}{msg.txt}</div>}
     </div>
     <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
       <div style={styleBoite}>
@@ -308,7 +309,6 @@ export function SimulationProtoSynBts() {
             return <button key={v} type="button" disabled={complet} onClick={() => poserPiece(v)} className={!touche && v === plan.etapes[0].v ? 'psy-pulse' : undefined}
               style={{ ...stylePetitBouton(false, BLEU), minHeight: 40, opacity: utile && !reste ? 0.55 : 1 }}>{M.NOM_PIECE[v] || v}{utile && !reste ? ' ✓' : ''}</button>; })}
         </div>
-        {msg && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: msg.ok ? '#15803d' : '#b91c1c' }}>{msg.ok ? '✓ ' : '✗ '}{msg.txt}</div>}
       </div>
       <div style={styleBoite}>
         <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Ordre de montage ({faites.length} / {plan.etapes.length})</div>
@@ -352,7 +352,7 @@ export function SimulationProtoSynBts() {
   const exploration = (
     <div className="psy-ex">
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[['mont', 'Construire un montage'], ['proto', 'Suivre le protocole']].map(([k, l]) => <button key={k} type="button" aria-pressed={onglet === k} onClick={() => setOnglet(k)} style={stylePetitBouton(onglet === k, BLEU)}>{l}</button>)}</div>
-      <div style={{ fontSize: 13.5, color: KIT.txt2 }}>{onglet === 'mont' ? 'Choisissez un montage, posez les pièces une à une (de bas en haut), puis faites-le fonctionner.' : 'Choisissez vos gestes puis suivez le protocole : rendement, température de fusion et CCM en dépendent.'}</div>
+      <div style={{ fontSize: 13.5, color: KIT.txt2 }}>{onglet === 'mont' ? 'Choisissez un montage, puis touchez les pièces du « Matériel disponible » (sous le schéma sur téléphone), de bas en haut ; une fois le montage complet, faites-le fonctionner.' : 'Choisissez vos gestes puis suivez le protocole : rendement, température de fusion et CCM en dépendent.'}</div>
       {onglet === 'mont' ? ongletMont : ongletProto}
     </div>);
 

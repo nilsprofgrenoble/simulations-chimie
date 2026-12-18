@@ -3,8 +3,9 @@ import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuvertu
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, VoirCorrection, Formule } from "../commun";
 import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
+import { AnimationDilution, SceneDilution, INSTANTS_DIL } from "./DilutionAnimation";
 import * as M from "./psolModele";
-import { VerrerieInEx, AtelierDilution, Etagere, Titrateur, SvgInExCarte, SvgEtalonCarte, SvgTitreCarte, SvgConservCarte, SvgNoticeCarte } from "./PsolScenes";
+import { VerrerieInEx, Etagere, Titrateur, SvgInExCarte, SvgEtalonCarte, SvgTitreCarte, SvgConservCarte, SvgNoticeCarte } from "./PsolScenes";
 
 // ====================================================
 // SIM 457 — « Préparer une solution au laboratoire : verrerie, produits, protocole, conservation » (BTS Métiers de la chimie, Analyse, « Doser »).
@@ -140,23 +141,12 @@ export function SimulationPrepSolutionsBts() {
   const [onglet, setOnglet] = useState('dil');
   const [c0, setC0] = useState(0.5), [cible, setCible] = useState(100), [erMax, setErMax] = useState(0.006);
   const [p1, setP1] = useState(10), [f1, setF1] = useState(100), [deux, setDeux] = useState(false), [p2, setP2] = useState(10), [f2, setF2] = useState(100);
-  const [anim, setAnim] = useState({ run: 0, temps: 0, enCours: false });
-  const [touche, setTouche] = useState(false);
-  useEffect(() => {
-    if (!anim.enCours) return undefined;
-    const id = setTimeout(() => setAnim(a => {
-      if (a.temps < 5) return { ...a, temps: a.temps + 1 };
-      if (a.run === 1 && deux) return { run: 2, temps: 1, enCours: true };
-      return { ...a, enCours: false };
-    }), anim.temps === 0 ? 300 : 1500);
-    return () => clearTimeout(id);
-  }, [anim, deux]);
-  const preparer = () => { setTouche(true); if (reduitMvt()) { setAnim({ run: deux ? 2 : 1, temps: 5, enCours: false }); return; } setAnim({ run: 1, temps: 0, enCours: true }); };
+  const [vue, setVue] = useState(1);
   const etapes = deux ? [[p1, f1], [p2, f2]] : [[p1, f1]];
-  const res = M.dilution(etapes), fini = !anim.enCours && anim.temps === 5 && anim.run === (deux ? 2 : 1);
+  const res = M.dilution(etapes), fini = true;
   const okF = Math.abs(res.F - cible) < 1e-9, okE = res.er <= erMax + 1e-12;
-  const ratioRun = anim.run === 2 ? M.dilution(etapes).F : M.dilution([[p1, f1]]).F;
-  const regle = fn => v => { fn(v); setAnim({ run: 0, temps: 0, enCours: false }); setTouche(true); };
+  const regle = fn => v => { fn(v); };
+  const vue2 = deux && vue === 2, F1 = M.dilution([[p1, f1]]).F;
 
   // ---------- exploration : étagère ----------
   const [mois, setMois] = useState(0), [bon, setBon] = useState(false), [vieillit, setVieillit] = useState(false);
@@ -253,13 +243,14 @@ export function SimulationPrepSolutionsBts() {
   // ---------- scènes du guidé ----------
   const sceneGuide = () => {
     if (idE === 'inex') return <VerrerieInEx etroit={etroit} titre="Fiole jaugée et pipette jaugée"/>;
-    if (idE === 'materiel' || idE === 'cahier') return <AtelierDilution temps={0} etroit={etroit} titre="Paillasse"/>;
+    if (idE === 'materiel') return <VerrerieInEx etroit={etroit} titre="Verrerie jaugée de classe A"/>;
+    if (idE === 'cahier') return <SvgEtalonCarte/>;
     if (idE === 'etalon') return <SvgEtalonCarte/>;
     if (idE === 'eau') return <div style={styleBoite}><div style={{ fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Trois eaux du laboratoire</div><ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, color: KIT.txt }}><li>Eau du robinet : ions calcium, magnésium, chlorure, hydrogénocarbonate…</li><li>Eau distillée : obtenue par distillation.</li><li>Eau permutée : ions retenus par des résines échangeuses d’ions.</li></ul></div>;
     if (idE === 'balance') return <div style={styleBoite}><div style={{ fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Extrait de notice : balance analytique (portée 220 g, lecture 0,1 mg)</div><ol style={{ margin: 0, paddingLeft: 22, lineHeight: 1.7, color: KIT.txt }}><li>Mettre à niveau : bulle au centre du niveau.</li><li>Laisser chauffer 30 min après mise sous tension.</li><li>Ajuster : calibrage interne ou masse étalon.</li><li>Fermer les portes, tarer, peser.</li></ol></div>;
     if (idE === 'titre') return <SvgTitreCarte/>;
-    if (idE === 'dilution') return <AtelierDilution temps={3} Vp={5} Vf={500} ratio={0.2} ratioMere={1} libMere="HCl à 12 mol/L" etroit={etroit} titre="Diluer l’acide concentré"/>;
-    if (idE === 'adapter') return <AtelierDilution temps={1} Vp={1} Vf={1000} etroit={etroit} titre="Protocole actuel : 1 mL dans 1 000 mL"/>;
+    if (idE === 'dilution') return <div><div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: '0 4px 6px 8px' }}>Diluer l’acide concentré : l’acide dans l’eau</div><SceneDilution t={INSTANTS_DIL.transfert} Vp={5} Vf={500} F={100} libMere="HCl à 12 mol/L" eauDabord grand={etroit} label="L’acide concentré est versé dans la fiole qui contient déjà de l’eau distillée"/></div>;
+    if (idE === 'adapter') return <div><div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: '0 4px 6px 8px' }}>Protocole actuel : 1 mL dans 1 000 mL</div><SceneDilution t={INSTANTS_DIL.preleve} Vp={1} Vf={1000} grand={etroit} label="Pipette jaugée de 1 mL ajustée au trait au-dessus du bécher de prélèvement ; fiole jaugée de 1 000 mL"/></div>;
     if (idE === 'alteration' || idE === 'conservation') return <Etagere mois={idE === 'alteration' ? 3 : 0} etroit={etroit} titre={idE === 'alteration' ? 'Après trois mois de stockage' : 'Solutions courantes du laboratoire'}/>;
     if (idE === 'titrateur') return <Titrateur etroit={etroit} titre="Titrateur automatique : paramètres programmés"/>;
     if (idE === 'reparation') return <Titrateur bulle etroit={etroit} titre="Une bulle dans le tube" ecran={['V : 0,412 mL', 'V : 0,207 mL ?', 'V : 0,598 mL']}/>;
@@ -269,13 +260,9 @@ export function SimulationPrepSolutionsBts() {
   // ---------- exploration : rendu ----------
   const ongletDil = (<div className="psol-duo">
     <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-      <AtelierDilution temps={anim.temps} Vp={anim.run === 2 ? p2 : p1} Vf={anim.run === 2 ? f2 : f1} ratio={1 / ratioRun} ratioMere={anim.run === 2 ? 1 / M.dilution([[p1, f1]]).F : 1} libMere={anim.run === 2 ? 'solution intermédiaire' : `solution mère ${nb(c0, 2)} mol/L`} etroit={etroit}/>
-      <ol style={{ margin: 0, paddingLeft: 26, fontSize: 14.5, color: KIT.txt, lineHeight: 1.6 }}>{M.TEMPS.map((t, i) => <li key={t} style={{ fontWeight: anim.temps === i + 1 ? 800 : 500, color: anim.temps === i + 1 ? '#c2410c' : anim.temps > i ? KIT.txt : KIT.txt2, border: anim.temps === i + 1 ? '2px solid #fdba74' : '2px solid transparent', borderRadius: 8, padding: '1px 6px' }}>{t}</li>)}</ol>
-      <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap' }}>
-        <button type="button" onClick={preparer} disabled={anim.enCours} className={!touche ? 'psol-pulse-b' : undefined} style={styleBouton(true, BLEU)}>▶ Préparer la dilution</button>
-        <button type="button" onClick={() => setAnim({ run: 0, temps: 0, enCours: false })} style={styleBouton(false)}><Pic n="refresh"/>Recommencer</button>
-      </div>
-      {anim.run === 2 && <div style={{ fontSize: 13.5, color: KIT.txt2, textAlign: 'center' }}>Deuxième dilution : on prélève dans la solution intermédiaire.</div>}
+      {deux && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[[1, '1re dilution'], [2, '2e dilution']].map(([k, l]) => <button key={k} type="button" aria-pressed={vue === k} onClick={() => setVue(k)} style={stylePetitBouton(vue === k, BLEU)}>{l}</button>)}</div>}
+      <AnimationDilution cle={`${vue2 ? 2 : 1}-${vue2 ? p2 : p1}-${vue2 ? f2 : f1}`} Vp={vue2 ? p2 : p1} Vf={vue2 ? f2 : f1} kMere={vue2 ? 1 / F1 : 1} libMere={vue2 ? 'solution intermédiaire' : `solution mère ${nb(c0, 2)} mol/L`} couleur={[29, 78, 216]}/>
+      {vue2 && <div style={{ fontSize: 13.5, color: KIT.txt2, textAlign: 'center' }}>Deuxième dilution : on prélève dans la solution intermédiaire, versée dans un bécher propre.</div>}
     </div>
     <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
       <div style={styleBoite}>
@@ -293,7 +280,7 @@ export function SimulationPrepSolutionsBts() {
         {deux && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>{selV(p2, v => regle(setP2)(Number(v) || 10), SELP, '2. Pipette')}{selV(f2, v => regle(setF2)(Number(v) || 100), SELF, 'Fiole')}</div>}
       </div>
       <div style={styleBoite}>
-        <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Résultat {fini ? '' : '(après la préparation)'}</div>
+        <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Résultat</div>
         {!Number.isFinite(res.F) ? <div style={{ fontSize: 14, color: '#b91c1c' }}>La pipette doit être plus petite que la fiole.</div>
           : fini ? <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
             <div>Facteur de dilution : <strong>{nb(res.F, res.F < 10 ? 1 : 0)}</strong> {okF ? '✓' : `✗ (demandé : ${cible})`}</div>
