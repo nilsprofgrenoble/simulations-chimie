@@ -134,7 +134,7 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
                 <span><b>Apparaître dans le classement public</b>
                   <small>Tout le monde sur Internet verra ton pseudo, « {etab} », « {classe} » et tes scores. Désactivé par défaut. Tu peux décocher quand tu veux. En cas de doute, demande à ton professeur ou à tes parents.</small></span>
               </label>) : (
-              !ouvert && <div className="mp-info">Le classement public s’ouvrira quand ton professeur aura indiqué le nom de ton établissement.</div>)}
+              <div className="mp-info" data-classement-public-ferme>Le classement public (celui où l’on peut apparaître avec les élèves d’autres établissements) s’ouvrira quand ton professeur aura indiqué le nom de votre établissement. En attendant, tu n’as rien à faire pour ça.</div>)}
           </div>
           {exclu && <div className="mp-msg" role="status">Ton professeur t’a retiré du classement : tu n’y apparais pas. Parles-en avec lui si tu penses que c’est une erreur.</div>}
           {etab && <div style={{ marginTop: 12 }}><button type="button" className="mp-lien" onClick={() => naviguer(104)}>Voir le classement →</button></div>}

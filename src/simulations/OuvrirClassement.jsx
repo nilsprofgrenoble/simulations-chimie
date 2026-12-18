@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { KIT, styleBouton } from "../commun";
 import { Pic } from "../Pictos";
+import { ChampEtablissement } from "./ChampEtablissement";
+import { etabCanonique } from "./etablissements";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « OUVRIR LE CLASSEMENT » : bandeau affiché en haut du suivi d'une classe tant que son établissement n'est pas indiqué.
@@ -12,28 +14,27 @@ import { Pic } from "../Pictos";
 //    autres       : les autres classes du professeur sans établissement [{ id, nom }]
 //    onOuvrir     : (etablissement, aussiLesAutres) => void
 // ═══════════════════════════════════════════════════════════════════════════
-export function OuvrirClassement({ classe, suggestion, autres, occupe, onOuvrir, onPlusTard }) {
+export function OuvrirClassement({ classe, suggestion, autres, occupe, onOuvrir, onPlusTard, connus }) {
   const [saisie, setSaisie] = useState(suggestion || ''), [aussi, setAussi] = useState(true);
-  const propre = saisie.trim().replace(/\s+/g, ' ');
+  const propre = etabCanonique(saisie, connus);
   const valide = propre.length >= 2 && propre.length <= 60;
   return (
     <section data-ouvrir-classement aria-label="Ouvrir le classement public"
       style={{ background: '#fff', border: '1px solid #e3eaf3', borderLeft: '4px solid #fdba74', borderRadius: 18, padding: '14px 18px', margin: '0 0 12px', textAlign: 'left' }}>
       <h3 style={{ margin: '0 0 4px', font: '800 16px Outfit, Inter, sans-serif', color: '#0c1a2e' }}><Pic n="medal"/>Ouvrir le classement pour « {classe.nom} »</h3>
       <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.5, color: KIT.txt2 }}>
-        Indiquez le nom de l’établissement pour proposer la case « Apparaître dans le classement » à vos élèves. Rien n’est public tant qu’un élève ne l’a pas cochée lui-même : il apparaît alors sous un pseudo, avec cet établissement et le nom de la classe.
+        Choisissez votre établissement dans la liste (ou tapez-le s’il n’y figure pas) pour proposer la case « Apparaître dans le classement » à vos élèves. Rien n’est public tant qu’un élève ne l’a pas cochée lui-même : il apparaît alors sous un pseudo, avec cet établissement et le nom de la classe.
       </p>
       <form onSubmit={e => { e.preventDefault(); if (valide) onOuvrir(propre, autres.length > 0 && aussi); }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <label style={{ fontWeight: 700, fontSize: 14 }} htmlFor="ouvrir-etab">Établissement</label>
-        <input id="ouvrir-etab" value={saisie} maxLength={60} onChange={e => setSaisie(e.target.value)} placeholder="Lycée Argouges"
-          style={{ padding: '8px 10px', fontSize: 15, borderRadius: 12, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box', minWidth: 220, flex: '1 1 220px' }} />
+        <ChampEtablissement id="ouvrir-etab" valeur={saisie} onChange={setSaisie} connus={connus} taille={15} style={{ padding: '8px 10px', flex: '1 1 220px' }} />
         <button type="submit" style={styleBouton(true, '#0b4f94')} disabled={occupe || !valide}>Ouvrir le classement</button>
         {onPlusTard && <button type="button" onClick={onPlusTard} style={styleBouton(false, '#475569')}>Plus tard</button>}
       </form>
       {autres.length > 0 && (
         <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginTop: 10, fontSize: 14, cursor: 'pointer' }}>
           <input type="checkbox" checked={aussi} onChange={e => setAussi(e.target.checked)} style={{ marginTop: 2, width: 18, height: 18, accentColor: '#c2410c', flex: 'none' }} />
-          <span>Faire de même pour mes {autres.length === 1 ? 'autre classe' : `${autres.length} autres classes`} sans établissement
+          <span>Faire de même pour {autres.length === 1 ? 'mon autre classe' : `mes ${autres.length} autres classes`} sans établissement
             <span style={{ color: KIT.txt2 }}> ({autres.map(c => c.nom).join(', ')})</span></span>
         </label>)}
     </section>);
