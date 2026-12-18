@@ -243,3 +243,8 @@ Hors liste (enseignement agricole, étranger, IUT, privé…) : vous créez le c
 - `59-codes-faux-direct.sql` (+ `tests/59-…-test.sql`, retour : `59-…-retour.sql`) : limite des codes faux pour rejoindre une séance (200 en 10 minutes ou 1 000 en 24 h depuis un même réseau, empreinte seulement, effacée après 24 h).
 - `60-codes-faux-conference.sql` (+ `tests/60-…-test.sql`, retour : `60-…-retour.sql`) : même limite pour « Préparer la conférence » (Energy@School, fonction `conf_rejoindre`), table `conf_codes_faux`. Le site d'Energy@School n'a pas changé.
 - Appliqués sur Supabase le 4 décembre 2026 après tests sur une base de remplacement, puis test annulé sur la vraie base. Les sauvegardes sont dans un dépôt privé séparé (voir `claude/procedure_restauration.md` du projet Claude).
+
+## Établissements : liste, annuaire et carte — `82`, `83`, `84` (18 décembre 2026)
+- `82-etablissements-connus.sql` : liste (noms seulement) des établissements déjà saisis, proposée aux enseignants connectés.
+- `83-etablissements-annuaire.sql` (+ `83-…-donnees-1` à `4`, `83-…-rattachement`) : annuaire des lycées et EREA ouverts (Éducation nationale, Licence Ouverte Etalab 2.0) et rattachement facultatif d'une classe à son établissement (`classes.etablissement_uai`).
+- `84-carte-etablissements.sql` : fonction publique de la page « Les établissements » (nom, commune, position, rien d'autre). Un établissement y figure s'il a de l'activité d'élèves depuis le 1er septembre. Retirer un établissement de la carte : `update public.etablissements set masque = true where uai = '…';`

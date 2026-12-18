@@ -408,6 +408,7 @@ const SimulationISS = paresseux(() => import("./simulations/ISS"), "SimulationIS
 const SimulationChuteLibre = paresseux(() => import("./simulations/ChuteLibre"), "SimulationChuteLibre");
 const SimulationSolubilite = paresseux(() => import("./simulations/Solubilite"), "SimulationSolubilite");
 const SimulationAPropos = paresseux(() => import("./simulations/APropos"), "SimulationAPropos");
+const SimulationCarteEtablissements = paresseux(() => import("./simulations/CarteEtablissements"), "SimulationCarteEtablissements");
 const SimulationPourEnseignants = paresseux(() => import("./simulations/PourEnseignants"), "SimulationPourEnseignants");
 const SimulationModeleSolubilite = paresseux(() => import("./simulations/ModeleSolubilite"), "SimulationModeleSolubilite");
 const SimulationAtelierSapp = paresseux(() => import("./simulations/AtelierSapp"), "SimulationAtelierSapp");
@@ -817,6 +818,8 @@ const SIMULATIONS = [
   // Cahier de projet d'un groupe (élèves membres et professeurs de la classe) : ouvert depuis « Mes classes › Projets » ou la carte de l'espace élève
   { id:403, label:"Cahier de projet", niveau:"COMPTE", icon:"📓", color:"#0b4f94", component: SimulationCahierProjet },
   { id:352, label:"Rejoindre une séance de questions en direct", niveau:"COMPTE", icon:"🙋", color:"#0b4f94", component: SimulationRejoindreDirect },
+  // Carte publique des établissements (nom et commune seulement) : ouverte à tous, ?sim=110
+  { id:110, label:"Les établissements", niveau:"COMPTE", icon:"📍", color:"#0b4f94", component: SimulationCarteEtablissements },
   { id:105, label:"Pour les enseignants", niveau:"COMPTE", icon:"🧑‍🏫", color:"#0b4f94", component: SimulationPourEnseignants },
   // Page hors menu : le modèle de la simulation 53 en détail (équations, valeurs, couples testés) ; ouverte depuis la simulation 53
   { id:219, label:"Solubilité et miscibilité : le modèle en détail", niveau:"COMPTE", icon:"📐", color:"#2a9d8f", component: SimulationModeleSolubilite },
@@ -1350,7 +1353,7 @@ export default function App() {
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
             {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={`Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>Niveau {active.niveau}</div>}
             </div>
-            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
+            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={donnerDevoir} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
                 <Pic n="pin"/>{activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}
@@ -1379,10 +1382,10 @@ export default function App() {
                     à gauche pour les simulations ; la page d'accueil garde sa mise en page centrée. */}
                 <MasqueTitreDouble cle={activeId} />
                 <BandeauContexte key={`b${activeId}`} id={activeId} contexte={CONTEXTES[activeId]} couleur={active.color} />
-                {(activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <SuiviTemps simId={activeId} />}
-                {estEleve(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <ProchaineEtape key={`pe${activeId}`} simId={activeId} naviguer={naviguer} />}
+                {(activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <SuiviTemps simId={activeId} />}
+                {estEleve(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <ProchaineEtape key={`pe${activeId}`} simId={activeId} naviguer={naviguer} />}
                 <div id="zone-simulation"><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
-                {activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 ? <ModeParDefaut simId={activeId} cibleId="zone-simulation" /> : null}
+                {activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 ? <ModeParDefaut simId={activeId} cibleId="zone-simulation" /> : null}
               </div>}
         </div>
         <ToastRecompense naviguer={naviguer} />

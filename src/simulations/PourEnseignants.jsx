@@ -106,6 +106,8 @@ export function SimulationPourEnseignants({ naviguer }) {
         </div>
       </section>
 
+      <p className="pe-intro" data-carte-lien>La Paillasse est déjà utilisée dans plusieurs établissements : <a {...lien(110)}>voir la carte des établissements</a>.</p>
+
       <div className="ap-titre-section"><h2>Un exemple par niveau</h2></div>
       <nav className="pe-niveaux" aria-label="Exemples de simulations">
         {EXEMPLES.map(e => (

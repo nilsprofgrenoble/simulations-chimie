@@ -24,6 +24,7 @@ export function PiedDePage({ naviguer, energyUrl }) {
         <button type="button" onClick={ouvrirSignalement} style={lien}><Pic n="flag"/>Signaler un problème</button>
         <a href="?sim=38" onClick={aller(38)} style={lien}>S’entraîner</a>
         <a href="?sim=104" onClick={aller(104)} style={lien}><Pic n="medal"/>Classement</a>
+        <a href={cheminSimulation(110, nomsSim[110] || '', import.meta.env.BASE_URL)} onClick={aller(110)} style={lien}><Pic n="pin"/>Les établissements</a>
         <a href="?sim=39" onClick={aller(39)} style={lien}>Mon compte</a>
         <a href={energyUrl} style={lien}>Energy@School ↗</a>
         <a href="?sim=47" onClick={aller(47)} style={lien}>Données personnelles</a>
