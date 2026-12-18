@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Frac, Formule } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, VoirCorrection, Frac, Formule } from "../commun";
 import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import * as M from "./fpfModele";
@@ -18,13 +18,13 @@ import { Cuve, Jauge, SvgProportions, SvgAppareils, SvgOrdre, SvgControles, SvgF
 // ====================================================
 const NB = M.NB, nb = M.nbf;
 const SIM_ID = 453, CLE = 'fpf-guide-v1';
-declarerDefis(SIM_ID, [['ordre', 'Ordre d’introduction'], ['vit', 'Vitesse périphérique']]);
+declarerDefis(SIM_ID, [['ordre', 'Ordre d’introduction'], ['vit', 'Comparer deux réglages du disperseur']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
 const BLEU = '#0369a1';
 const reduitMvt = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const P = M.PARC, M_TIO2 = M.parcMasse(), V_PARC = M.parcV();
+const P = M.PARC, V_PARC = M.parcV();
 const avant = idx => M.fabriquer(M.BONNE_FAB.slice(0, idx));
 const S_POUDRES = avant(5), S_DISP = avant(6), S_FIN = M.fabriquer(M.BONNE_FAB);
 const tableFormule = mLot => (<div style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', fontSize: 13.5, color: KIT.txt }}>
@@ -49,13 +49,13 @@ export function SimulationFabriquerBts() {
         expl: 'La dose conseillée et le mode d’emploi sont donnés par la fiche technique. La FDS sert pour la sécurité : pour l’ammoniaque de la formule, elle indique par exemple les pictogrammes, le port de gants et de lunettes et la manipulation sous hotte.',
         indice: 'Lequel des deux documents décrit l’emploi du produit, et lequel ses dangers ?' } },
     { id: 'proportions', titre: 'Les proportions massiques',
-      texte: <>La formule est donnée en proportions massiques p (en %). Pour un lot de m(lot) = 2{NB}000{NB}g, la masse de chaque constituant est
+      texte: <>La formule est donnée en proportions massiques p (en %). Pour un lot de masse m(lot), la masse de chaque constituant est
         <Formule><mi>m</mi><mo>=</mo><mfrac><mi>p</mi><mn>100</mn></mfrac><mo>×</mo><mi>m</mi><mo>(</mo><mtext>lot</mtext><mo>)</mo></Formule>
-        Les 38{NB}% de poudres de la formule se répartissent en {nb(P.pTiO2, 0)}{NB}% de dioxyde de titane TiO₂ et 20{NB}% de carbonate de calcium.</>,
-      tache: { type: 'num', q: 'Quelle masse de TiO₂ peser ? (en g)', unite: 'g', vrai: M_TIO2, tol: 0.02, affiche: v => nb(v, 0), cs: 2, carnet: 'm TiO₂',
-        calcul: [`m = frac(${P.pTiO2}|100) × ${P.mLot} g = ${nb(M_TIO2, 0)} g`],
-        pieges: [[P.pTiO2 * P.mLot, 'p est en % : divisez par 100.', 0.02], [P.mLot / P.pTiO2, 'On multiplie la proportion par la masse du lot.', 0.02]],
-        expl: `m = 0,18 × 2 000 = ${nb(M_TIO2, 0)} g.`, indice: '18 % de 2 000 g.' } },
+        Les 38{NB}% de poudres de la formule se répartissent en {nb(P.pTiO2, 0)}{NB}% de dioxyde de titane TiO₂ et 20{NB}% de carbonate de calcium. On décide de fabriquer un lot <strong>deux fois plus grand</strong> avec la même formule.</>,
+      tache: { type: 'qcm', q: 'Que devient la masse de TiO₂ à peser ?', ordreFixe: true, bonne: 3,
+        options: ['Elle reste la même, puisque la proportion ne change pas du tout', 'Elle est divisée par deux, car le lot est plus grand', 'Elle double, mais la proportion de TiO₂ double aussi', 'Elle double : elle est proportionnelle à la masse du lot'],
+        expl: 'La proportion p est fixée par la formule : elle ne change pas. La masse pesée m = frac(p|100) × m(lot) est proportionnelle à la masse du lot : avec un lot deux fois plus grand, il faut peser deux fois plus de TiO₂, mais aussi deux fois plus de chaque autre constituant.',
+        indice: 'La proportion p reste la même ; m(lot) double. Que devient m ?' } },
     { id: 'materiel', titre: 'Choisir l’appareil',
       retenirTitre: 'Proportions massiques', retenir: <><SvgProportions/><ul style={ULS}><li>La somme des proportions vaut 100 %.</li><li>Masse pesée = proportion × masse du lot.</li></ul></>,
       texte: <>Le laboratoire de formulation dispose d’un mélangeur à hélice, d’un <strong>disperseur</strong> (turbine dentée tournant très vite), d’un <strong>émulsionneur</strong> rotor-stator, d’un <strong>malaxeur</strong> pour les pâtes épaisses, d’un <strong>broyeur à billes</strong> et d’une <strong>centrifugeuse</strong>. Il faut incorporer le TiO₂ et la charge (des poudres) dans la phase aqueuse et casser leurs agglomérats.</>,
@@ -66,11 +66,11 @@ export function SimulationFabriquerBts() {
     { id: 'vitesse', titre: 'Régler la vitesse du disperseur',
       texte: <>L’efficacité d’un disperseur dépend de la <strong>vitesse périphérique</strong> v du bord de la turbine, que l’on vise entre 15 et 25{NB}m/s environ :
         <Formule><mi>v</mi><mo>=</mo><mi>π</mi><mo>×</mo><mi>D</mi><mo>×</mo><mi>N</mi></Formule>
-        avec D le diamètre de la turbine (en m) et N la vitesse de rotation (en tours par seconde). La turbine mesure D = 6,0{NB}cm ; on règle N = {P.N}{NB}tr/min.</>,
-      tache: { type: 'num', q: 'Quelle est la vitesse périphérique ? (en m/s)', unite: 'm/s', vrai: V_PARC, tol: 0.03, affiche: v => nb(v, 1), cs: 2, carnet: 'v',
-        calcul: ['D = 6,0 cm = 0,060 m ; N = frac(6 000|60) = 100 tr/s', `v = π × 0,060 × 100 ≈ ${nb(V_PARC, 1)} m/s`],
-        pieges: [[Math.PI * 0.06 * 6000, 'N doit être en tours par seconde : divisez par 60.', 0.03], [Math.PI * 6 * 100, 'D doit être en mètres : 6,0 cm = 0,060 m.', 0.03], [0.06 * 100, 'Il manque π : le bord parcourt π × D à chaque tour.', 0.03]],
-        expl: `v ≈ ${nb(V_PARC, 1)} m/s : dans la plage visée.`, indice: 'Convertissez D en m et N en tr/s, puis v = π × D × N.' } },
+        avec D le diamètre de la turbine et N la vitesse de rotation. Avec la turbine actuelle (D = 6,0{NB}cm) réglée à {P.N}{NB}tr/min, la vitesse périphérique est dans la plage visée. On la remplace par une turbine de <strong>plus petit diamètre</strong>, sans toucher à la vitesse de rotation.</>,
+      tache: { type: 'qcm', q: 'Que devient la vitesse périphérique ?', ordreFixe: true, bonne: 2,
+        options: ['Elle augmente : la petite turbine tourne plus facilement', 'Elle ne change pas : N est le même', 'Elle diminue : v est proportionnelle à D', 'Elle devient nulle tant que la pâte est épaisse'],
+        expl: 'v = π × D × N : à N fixé, v est proportionnelle au diamètre D. Le bord d’une turbine plus petite parcourt moins de chemin à chaque tour, donc v diminue. Pour revenir dans la plage visée, on augmente la vitesse de rotation N.',
+        indice: 'Dans v = π × D × N, N ne change pas et D diminue : que fait v ?' } },
     { id: 'ordre', titre: 'L’ordre d’introduction : la pâte pigmentaire',
       retenirTitre: 'Vitesse périphérique', retenir: <><SvgVitesse/><ul style={ULS}><li>v = π × D × N, D en m, N en tr/s.</li><li>Trop lent : dispersion inefficace ; trop rapide : échauffement, projections.</li></ul></>,
       texte: <>La fabrication commence par la <strong>pâte pigmentaire</strong> : dans l’eau, on introduit le dispersant et l’antimousse, puis on verse les poudres peu à peu sous agitation, avant la dispersion rapide.</>,
@@ -148,7 +148,17 @@ export function SimulationFabriquerBts() {
 
   // ---------- défis ----------
   const [typeDefi, setTypeDefi] = useState('ordre'), [defi, setDefi] = useState(null);
-  const nouveauDefi = ty => { const r = M.hasard(); setDefi(ty === 'ordre' ? { genre: 'ordre', d: M.tirageOrdre(r), choix: null, verifie: false } : { genre: 'vit', d: M.tirageVitesse(r), rep: '', verifie: false }); };
+  // défi « vitesse » : deux réglages, même N (le diamètre décide) ou même D (la vitesse de rotation décide) ; réponse par comparaison
+  const tirageReglages = r => {
+    const pick = t => t[Math.floor(r() * t.length) % t.length];
+    const type = r() < 0.5 ? 'D' : 'N';
+    let A, B;
+    if (type === 'D') { const Da = pick([4, 5, 6, 8]), Db = pick([4, 5, 6, 8].filter(v => v !== Da)), N = pick([4500, 6000, 7500]); A = { Dcm: Da, N }; B = { Dcm: Db, N }; }
+    else { const D = pick([4, 5, 6, 8]), Na = pick([3000, 4500, 6000, 7500]), Nb = pick([3000, 4500, 6000, 7500].filter(v => v !== Na)); A = { Dcm: D, N: Na }; B = { Dcm: D, N: Nb }; }
+    const bonne = type === 'D' ? (A.Dcm > B.Dcm ? 'A' : 'B') : (A.N > B.N ? 'A' : 'B');
+    return { type, A, B, bonne };
+  };
+  const nouveauDefi = ty => { const r = M.hasard(); setDefi(ty === 'ordre' ? { genre: 'ordre', d: M.tirageOrdre(r), choix: null, verifie: false } : { genre: 'vit', d: tirageReglages(r), choix: null, verifie: false }); };
   const choisirDefi = ty => { setTypeDefi(ty); nouveauDefi(ty); };
   const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
   const verifier = () => {
@@ -156,35 +166,36 @@ export function SimulationFabriquerBts() {
       const ok = defi.choix === defi.d.bonne, msg = defi.choix == null ? 'Choisissez un ordre.' : ok ? '✓ Bon ordre de fabrication.' : 'Repérez ce qui doit précéder quoi : agents de mouillage et antimousse avant l’agitation, constituants sensibles (latex, parfum, actif) au moment le plus doux.';
       setDefi(x => ({ ...x, verifie: true, ok, msg })); if (defi.choix != null) noterO(ok); return;
     }
-    const d = defi.d, tol = 0.03, ok = accepte(lireNombre(defi.rep), defi.rep, d.vrai, tol);
-    const msg = ok ? `✓ Juste : v ≈ ${nb(d.vrai, 1)} m/s${d.vrai < 15 ? ', trop lent pour bien disperser' : d.vrai > 25 ? ', au-delà de la plage conseillée' : ', dans la plage conseillée'}.` : diagnostiquer(defi.rep, d.vrai, { pieges: [[Math.PI * d.Dcm / 100 * d.N, 'N doit être en tours par seconde : divisez par 60.'], [Math.PI * d.Dcm * d.N / 60, 'D doit être en mètres.'], [d.Dcm / 100 * d.N / 60, 'Il manque π.']], tol });
-    setDefi(x => ({ ...x, verifie: true, ok, msg })); noterV(ok);
+    const d = defi.d, ok = defi.choix === d.bonne;
+    const regle = d.type === 'D' ? 'Même vitesse de rotation : v = π × D × N est proportionnelle au diamètre, donc la plus grande turbine a la plus grande vitesse périphérique.' : 'Même turbine : v = π × D × N est proportionnelle à la vitesse de rotation, donc le réglage le plus rapide a la plus grande vitesse périphérique.';
+    const msg = defi.choix == null ? 'Choisissez un réglage.' : ok ? `✓ Juste : le réglage ${d.bonne} donne la plus grande vitesse périphérique.` : regle;
+    setDefi(x => ({ ...x, verifie: true, ok, msg })); if (defi.choix != null) noterV(ok);
   };
   const dd = defi ? defi.d : null;
   const voletDefi = defi && (<div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-      {[['ordre', 'Ordre d’introduction'], ['vit', 'Vitesse périphérique']].map(([ty, l]) => <button key={ty} onClick={() => choisirDefi(ty)} aria-pressed={typeDefi === ty} style={stylePetitBouton(typeDefi === ty, BLEU)}>{l}</button>)}
+      {[['ordre', 'Ordre d’introduction'], ['vit', 'Comparer deux réglages du disperseur']].map(([ty, l]) => <button key={ty} onClick={() => choisirDefi(ty)} aria-pressed={typeDefi === ty} style={stylePetitBouton(typeDefi === ty, BLEU)}>{l}</button>)}
     </div>
     {defi.genre === 'ordre' ? <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : quel ordre de fabrication pour un(e) {M.ORDRES[dd.k].titre} ?</div>
       <div role="radiogroup" style={{ display: 'grid', gap: 6 }}>{dd.opts.map(o => <button key={o} type="button" role="radio" aria-checked={defi.choix === o} onClick={() => setDefi(x => ({ ...x, choix: o, verifie: false }))} style={{ ...stylePetitBouton(defi.choix === o, BLEU), textAlign: 'left', minHeight: 44, whiteSpace: 'normal', lineHeight: 1.45 }}>{o}</button>)}</div>
       <IndiceDefi cache={defi.verifie && defi.ok}>Ce qui mouille, disperse ou évite la mousse vient avant l’agitation forte ; ce qui est fragile (latex, parfum, actif, épaississant à neutraliser) vient au moment le plus doux ou en dernier.</IndiceDefi>
     </> : <>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : vitesse périphérique d’un disperseur</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Turbine de diamètre <strong>D = {dd.Dcm},0{NB}cm</strong>, réglée à <strong>N = {dd.N}{NB}tr/min</strong>. Calculez la vitesse périphérique v (en m/s, 2 chiffres significatifs).</div>
-      <label style={{ ...lbl, fontWeight: 700 }}>v = <input inputMode="decimal" value={defi.rep} onChange={ev => setDefi(x => ({ ...x, rep: ev.target.value, verifie: false }))} aria-label="Votre vitesse périphérique en mètres par seconde" style={{ minHeight: 42, fontSize: 16, padding: '4px 8px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, width: 110 }}/>{NB}m/s</label>
-      <IndiceDefi cache={defi.verifie && defi.ok}>v = π × D × N, avec D en m et N = <Frac haut="N(tr/min)" bas="60"/> en tr/s.</IndiceDefi>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : quel réglage donne la plus grande vitesse périphérique ?</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>On compare deux réglages d’un disperseur. Réglage A : turbine de diamètre <strong>D = {dd.A.Dcm}{NB}cm</strong>, <strong>N = {dd.A.N}{NB}tr/min</strong>. Réglage B : turbine de <strong>D = {dd.B.Dcm}{NB}cm</strong>, <strong>N = {dd.B.N}{NB}tr/min</strong>. Lequel donne la plus grande vitesse périphérique ? Comparez, sans calculer.</div>
+      <div role="radiogroup" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{['A', 'B'].map(k => <button key={k} type="button" role="radio" aria-checked={defi.choix === k} onClick={() => setDefi(x => ({ ...x, choix: k, verifie: false }))} style={{ ...stylePetitBouton(defi.choix === k, BLEU), minHeight: 44, minWidth: 110 }}>Réglage {k}</button>)}</div>
+      <IndiceDefi cache={defi.verifie && defi.ok}>v = π × D × N : v est proportionnelle à D et à N. Regardez ce qui change entre les deux réglages, le diamètre ou la vitesse de rotation.</IndiceDefi>
     </>}
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
       <button onClick={() => nouveauDefi(defi.genre)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.msg : `✗ ${defi.msg}`}</div>}
-    <VoirCorrection visible={defi.verifie && !defi.ok && (defi.genre === 'ordre' ? defi.choix != null : !!String(defi.rep).trim())} key={defi.msg}>
-      {defi.genre === 'ordre' ? <>Bon ordre : <strong>{dd.bonne}</strong>.</> : <>v = π × {nb(dd.Dcm / 100, 2)} × <Frac haut={`${dd.N}`} bas="60"/> ≈ <strong>{nb(dd.vrai, 1)}{NB}m/s</strong>.</>}
+    <VoirCorrection visible={defi.verifie && !defi.ok && defi.choix != null} key={defi.msg}>
+      {defi.genre === 'ordre' ? <>Bon ordre : <strong>{dd.bonne}</strong>.</> : <>v = π × D × N est proportionnelle à D et à N : c’est le réglage <strong>{dd.bonne}</strong>.</>}
     </VoirCorrection>
   </div>);
-  const sceneDefi = () => defi && (defi.genre === 'ordre' ? <SvgAppareils/> : <Cuve S={S_DISP} N={dd.N} tourne={!reduitMvt()} etroit={etroit} cacheV titre="Disperseur en marche"/>);
+  const sceneDefi = () => defi && (defi.genre === 'ordre' ? <SvgAppareils/> : <Cuve S={S_DISP} N={dd.A.N} tourne={!reduitMvt()} etroit={etroit} cacheV titre="Un disperseur en marche"/>);
 
   // ---------- panneaux ----------
   const hypotheses = indicesProfond(

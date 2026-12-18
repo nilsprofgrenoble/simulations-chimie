@@ -1,6 +1,6 @@
 import { useState, useRef, useMemo } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Frac, Formule } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, VoirCorrection, Frac, Formule } from "../commun";
 import { Pic } from "../Pictos";
 import { useEtroit, useLecture, Seg } from "./exploAnim";
 import * as M from "./vcovModele";
@@ -18,7 +18,7 @@ const { imageA } = M;
 // ====================================================
 const NB = M.NB, nb = M.nbf;
 const SIM_ID = 444, CLE = 'vcov-guide-v1', DUREE = 16;
-declarerDefis(SIM_ID, [['evap', 'Taux d’évaporation et famille d’un solvant'], ['cov', 'Taux de COV d’un produit formulé']]);
+declarerDefis(SIM_ID, [['evap', 'Un solvant est-il plus volatil ?'], ['cov', 'Un constituant est-il un COV ?']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
@@ -82,10 +82,10 @@ export function SimulationVolatiliteCOV() {
       texte: <>Pour comparer les solvants, on suit sur une <strong>thermobalance</strong> la masse d’un échantillon dans des conditions fixées (température, débit d’air). On note <strong>t<sub>90</sub></strong>, la durée pour que 90{NB}% de la masse s’évapore. Le <strong>taux d’évaporation E</strong> (sans unité) compare cette durée à celle de l’acétate de butyle, le solvant de référence :
         <Formule><mi>E</mi><mo>=</mo><mfrac><mrow><msub><mi>t</mi><mn>90</mn></msub><mo>(</mo><mtext>acétate de butyle</mtext><mo>)</mo></mrow><mrow><msub><mi>t</mi><mn>90</mn></msub><mo>(</mo><mtext>solvant</mtext><mo>)</mo></mrow></mfrac></Formule>
         Mesures : t<sub>90</sub>(acétate de butyle) = 480{NB}s ; t<sub>90</sub>(toluène) = 240{NB}s.</>,
-      tache: { type: 'num', q: 'Que vaut le taux d’évaporation E du toluène ?', unite: '', vrai: M.tauxEvap(480, 240), tol: 0.02, affiche: v => nb(v, 1), cs: 2, carnet: 'E(toluène)',
-        calcul: ['Les deux durées sont dans la même unité (s).', 'E = frac(t₉₀(acétate de butyle)|t₉₀(toluène)) = frac(480|240) = 2,0 (sans unité).'],
-        pieges: [[0.5, 'Le rapport est inversé : la durée de l’acétate de butyle est au numérateur. Un solvant qui s’évapore plus vite a un E plus grand.', 0.02], [240, 'E est un rapport de deux durées, sans unité.', 0.02]],
-        expl: 'E = frac(480|240) = 2,0 : le toluène s’évapore deux fois plus vite que l’acétate de butyle (E = 1 par définition).', indice: 'Divisez la durée de la référence par celle du toluène.' } },
+      tache: { type: 'qcm', q: 'Le toluène s’évapore-t-il plus ou moins vite que l’acétate de butyle ?', ordreFixe: true, bonne: 3,
+        options: ['Moins vite : sa durée t₉₀ est plus courte que celle de la référence', 'À la même vitesse : E vaut 1 pour tous les solvants', 'On ne peut pas le savoir sans connaître sa température d’ébullition exacte', 'Plus vite : t₉₀ plus courte, donc E > 1'],
+        expl: 'Le toluène met moins de temps (240 s contre 480 s) pour perdre 90 % de sa masse : il s’évapore plus vite que la référence, donc son taux d’évaporation E est supérieur à 1 (E = 1 par définition pour l’acétate de butyle).',
+        indice: 'Qui met le moins de temps à s’évaporer, le toluène ou l’acétate de butyle ?' } },
     { id: 'classes', titre: 'Légers, moyens, lourds',
       retenirTitre: 'Le taux d’évaporation', retenir: <><SvgFormuleE/><SvgThermobalance carte solv={[{ nom: 'référence', t90: 480, c: '#0369a1' }, { nom: 'plus volatil', t90: 240, c: '#ea580c' }]}/><ul style={ULS}><li>t<sub>90</sub> : durée pour évaporer 90{NB}% de la masse, dans des conditions fixées.</li><li>E &gt; 1 : plus volatil que l’acétate de butyle ; E &lt; 1 : moins volatil.</li></ul></>,
       texte: <>Selon leur taux d’évaporation, on classe les solvants en trois familles : <strong>légers</strong> si E &gt; 3, <strong>moyens</strong> si E est compris entre 0,8 et 3, <strong>lourds</strong> si E &lt; 0,8. L’échelle ci-contre place quelques solvants courants.</>,
@@ -142,18 +142,18 @@ export function SimulationVolatiliteCOV() {
       texte: <>Le <strong>taux de COV</strong> en masse est la masse de COV rapportée à la masse de produit, en pourcentage :
         <Formule><mtext>taux de COV</mtext><mo>=</mo><mfrac><mrow><mi>m</mi><mo>(</mo><mtext>COV</mtext><mo>)</mo></mrow><mrow><mi>m</mi><mo>(</mo><mtext>produit</mtext><mo>)</mo></mrow></mfrac><mo>×</mo><mn>100</mn></Formule>
         Les COV de ce vernis sont les trois acétates (30{NB}g, 25{NB}g et 13{NB}g), pour 100{NB}g de vernis.</>,
-      tache: { type: 'num', q: 'Quel est le taux de COV de ce vernis, en % ?', unite: '%', vrai: TAUX, tol: 0.01, affiche: v => nb(v, 0), cs: 2, carnet: 'taux de COV',
-        calcul: ['m(COV) = 30 + 25 + 13 = 68 g (les trois acétates).', 'taux de COV = frac(68 g|100 g) × 100 = 68 %.'],
-        pieges: [[70, 'Le plastifiant bout vers 330 °C : ce n’est pas un COV.', 0.005], [100, 'La résine et le plastifiant ne s’évaporent pas : ce ne sont pas des COV.', 0.005], [0.68, 'Le taux est demandé en pourcentage : multipliez par 100.', 0.01]],
-        expl: 'm(COV) = 68 g pour 100 g de vernis : taux de COV = 68 %.', indice: 'Additionnez les masses des seuls COV, puis divisez par la masse de vernis.' } },
+      tache: { type: 'qcm', q: 'On ajoute de la résine (qui n’est pas un COV) au vernis, sans changer les solvants. Que devient le taux de COV ?', ordreFixe: true, bonne: 0,
+        options: ['Il diminue : la masse de produit augmente', 'Il augmente, car il y a davantage de produit dans le lot', 'Il ne change pas, car la résine ajoutée n’est pas un COV', 'Il devient nul'],
+        expl: 'Le taux de COV est la masse de COV rapportée à la masse de produit. La résine n’ajoute aucun COV mais augmente la masse du produit : le rapport diminue.',
+        indice: 'Le numérateur (masse de COV) ne change pas ; que fait le dénominateur (masse de produit) ?' } },
     { id: 'teneur', titre: 'La teneur en COV par litre',
       texte: <>Les limites réglementaires des peintures et vernis s’expriment souvent en <strong>grammes de COV par litre</strong> de produit :
         <Formule><mtext>teneur en COV</mtext><mo>=</mo><mfrac><mrow><mi>m</mi><mo>(</mo><mtext>COV</mtext><mo>)</mo></mrow><mrow><mi>V</mi><mo>(</mo><mtext>produit</mtext><mo>)</mo></mrow></mfrac></Formule>
         Ce vernis contient 68{NB}g de COV pour 100{NB}g ; sa masse volumique vaut ρ = 0,95{NB}g/mL. Le volume s’obtient par V = <Frac haut="m" bas="ρ"/>.</>,
-      tache: { type: 'num', q: 'Quelle est sa teneur en COV, en g/L ?', unite: 'g/L', vrai: TENEUR, tol: 0.02, affiche: v => nb(v, 0), cs: 2, carnet: 'teneur en COV',
-        calcul: ['V(vernis) = frac(m|ρ) = frac(100 g|0,95 g/mL) ≈ 105 mL = 0,105 L.', 'teneur en COV = frac(68 g|0,105 L) ≈ 650 g/L.'],
-        pieges: [[68 / 0.95 * 10, 'Le volume s’obtient en divisant la masse par ρ (100 divisé par 0,95), pas en la multipliant.', 0.02], [TENEUR / 1000, 'Le résultat est demandé en g/L : convertissez les mL en L.', 0.02], [680, 'Le volume de 100 g de vernis n’est pas 100 mL : utilisez ρ = 0,95 g/mL.', 0.01]],
-        expl: 'V = frac(100|0,95) ≈ 105 mL ; teneur = frac(68 g|0,105 L) ≈ 650 g/L, soit 646 g/L avant arrondi.', indice: 'Calculez d’abord le volume de 100 g de vernis (V = frac(m|ρ)), en litres.' } },
+      tache: { type: 'qcm', q: 'Deux produits ont le même taux de COV en masse. L’un est plus dense (ρ plus grande). Lequel a la plus grande teneur en COV, en g/L ?', ordreFixe: true, bonne: 3,
+        options: ['Le moins dense, car son volume est plus grand pour la même masse', 'Les deux ont la même teneur, puisque le taux de COV en masse est le même', 'On ne peut pas comparer sans connaître la masse de COV', 'Le plus dense : 1 L pèse plus, donc plus de COV'],
+        expl: 'Un litre de produit plus dense a une masse plus grande ; à taux de COV égal, il contient donc plus de grammes de COV. La teneur en g/L dépend de la masse volumique, pas seulement du taux de COV en masse.',
+        indice: 'Un litre du produit dense pèse-t-il plus ou moins qu’un litre de l’autre ?' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'Le taux de COV', retenir: <><SvgTriCOV carte/><ul style={ULS}><li>taux de COV = <Frac haut="m(COV)" bas="m(produit)"/> × 100 ; teneur en COV = <Frac haut="m(COV)" bas="V(produit)"/>.</li><li>Ni l’eau, ni la résine, ni un plastifiant qui bout au-delà de 250{NB}°C.</li></ul></>,
       texte: <>Vous savez comparer la volatilité des solvants avec le taux d’évaporation, les classer en légers, moyens et lourds, expliquer leur choix et ce qui se passe pendant le séchage (ordre de départ, épaississement, solvant de queue, blanchiment), et évaluer le taux de COV d’un produit. En exploration, composez vous-même le mélange de solvants du vernis et regardez-le sécher.</> },
@@ -175,58 +175,54 @@ export function SimulationVolatiliteCOV() {
 
   // ---------- défis ----------
   const [typeDefi, setTypeDefi] = useState('evap'), [defi, setDefi] = useState(null);
-  const nouveauDefi = t => { const r = M.hasard(); setDefi(d => ({ genre: t, d: t === 'evap' ? M.tirageEvap(r, d && d.genre === 'evap' ? d.d.id : undefined) : M.tirageCOV(r), rep: '', cl: '', verifie: false })); };
+  const nouveauDefi = t => { const r = M.hasard(); setDefi(d => { const dd = t === 'evap' ? M.tirageEvap(r, d && d.genre === 'evap' ? d.d.id : undefined) : M.tirageCOV(r); return { genre: t, d: dd, k: Math.floor(r() * dd.constituants?.length || 0), rep: '', cl: '', verifie: false }; }); };
   const choisirDefi = t => { setTypeDefi(t); nouveauDefi(t); };
   const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
   const majDefi = o => setDefi(d => ({ ...d, ...o, verifie: false }));
   const verifier = () => {
-    const d = defi.d, tol = 0.03, okN = accepte(lireNombre(defi.rep), defi.rep, d.vrai, tol);
+    const d = defi.d;
     if (defi.genre === 'evap') {
-      const okC = defi.cl === d.classe, ok = okN && okC;
-      const msgN = okN ? '' : diagnostiquer(defi.rep, d.vrai, { pieges: [[1 / d.vrai, 'Le rapport est inversé : la durée de la référence (acétate de butyle) est au numérateur.']], tol });
-      const msg = ok ? `✓ Juste : E = ${nb(d.vrai, d.vrai < 1 ? 2 : 1)}, solvant ${M.NOM_CLASSE[d.classe]}.`
-        : !okN ? msgN : !defi.cl ? 'E est juste ; choisissez maintenant la famille du solvant.' : `E est juste, mais la famille ne l’est pas : comparez E = ${nb(d.vrai, d.vrai < 1 ? 2 : 1)} aux limites 0,8 et 3.`;
-      setDefi(o => ({ ...o, verifie: true, ok, msg })); noterE(ok); return;
+      const bon = d.t90 < d.t90ref ? 'plus' : 'moins', ok = defi.cl === bon;
+      const msg = !defi.cl ? 'Choisissez une réponse.' : ok ? `✓ Juste : ${d.nom} met ${bon === 'plus' ? 'moins' : 'plus'} de temps que l’acétate de butyle, il est ${bon} volatil.` : 'Comparez les deux durées : le solvant qui met le moins de temps à s’évaporer est le plus volatil.';
+      setDefi(o => ({ ...o, verifie: true, ok, msg })); if (defi.cl) noterE(ok); return;
     }
-    const pieges = d.cible === 'pct'
-      ? [[100 * d.constituants.filter(c => c.organique && (c.Teb !== null)).reduce((s, c) => s + c.m, 0) / d.mTot, 'Un constituant qui bout au-delà de 250 °C n’est pas un COV.'], [100 * d.constituants.filter(c => c.Teb !== null).reduce((s, c) => s + c.m, 0) / d.mTot, 'L’eau s’évapore mais n’est pas organique : ce n’est pas un COV.'], [d.vrai / 100, 'Le taux est demandé en pourcentage : multipliez par 100.']]
-      : [[d.mCOV / (d.mTot * d.rho) * 1000, 'Le volume s’obtient en divisant la masse par ρ, pas en la multipliant.'], [d.vrai / 1000, 'Le résultat est demandé en g/L : convertissez les mL en L.'], [d.mCOV / d.mTot * 1000, 'La masse volumique du produit n’est pas 1 g/mL : utilisez ρ.']];
-    const msg = okN ? `✓ Juste : ${d.cible === 'pct' ? `taux de COV = ${nb(d.vrai, 0)} %` : `teneur en COV = ${nb(d.vrai, 0)} g/L`}.` : diagnostiquer(defi.rep, d.vrai, { pieges, tol });
-    setDefi(o => ({ ...o, verifie: true, ok: okN, msg })); noterC(okN);
+    const c = d.constituants[defi.k], bon = M.estCOV(c) ? 'oui' : 'non', ok = defi.cl === bon;
+    const raison = c.organique ? (c.Teb && c.Teb <= 250 ? 'il est organique et bout à 250 °C ou moins' : 'il est organique mais ne bout pas à 250 °C ou moins (ou ne bout pas)') : 'il n’est pas organique';
+    const msg = !defi.cl ? 'Choisissez une réponse.' : ok ? `✓ Juste : ${bon === 'oui' ? 'c’est un COV' : 'ce n’est pas un COV'} (${raison}).` : 'Un COV est à la fois organique et de température d’ébullition inférieure ou égale à 250 °C : vérifiez les deux conditions dans le tableau.';
+    setDefi(o => ({ ...o, verifie: true, ok, msg })); if (defi.cl) noterC(ok);
   };
   const dc = defi ? defi.d : null;
   const tMaxDefi = dc && defi.genre === 'evap' ? (() => { const m = Math.max(dc.t90, dc.t90ref) * 1.25; const p = m < 1000 ? 100 : m < 3000 ? 500 : 1000; return Math.ceil(m / p) * p; })() : 600;
   const voletDefi = defi && (<div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-      {[['evap', 'Taux d’évaporation'], ['cov', 'Taux de COV']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
+      {[['evap', 'Un solvant est-il plus volatil ?'], ['cov', 'Un constituant est-il un COV ?']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
     </div>
     {defi.genre === 'evap' ? <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : un solvant à classer</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Sur la même thermobalance, dans les mêmes conditions : t<sub>90</sub>(acétate de butyle) = {dc.t90ref}{NB}s ; t<sub>90</sub>({dc.nom}) = {nb(dc.t90, 0)}{NB}s. Calculez son <strong>taux d’évaporation E</strong> (2 chiffres significatifs), puis donnez sa famille.</div>
-      <label style={{ ...lbl, fontWeight: 700 }}>E = <input inputMode="decimal" value={defi.rep} onChange={ev => majDefi({ rep: ev.target.value })} aria-label="Votre taux d’évaporation" style={{ ...champ, width: 130 }}/></label>
-      <div role="radiogroup" aria-label="Famille du solvant" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-        {['leger', 'moyen', 'lourd'].map(c => <button key={c} role="radio" aria-checked={defi.cl === c} onClick={() => majDefi({ cl: c })} style={stylePetitBouton(defi.cl === c, BLEU)}>solvant {M.NOM_CLASSE[c]}</button>)}
+      <div style={{ ...lbl, marginBottom: 8 }}>Sur la même thermobalance, dans les mêmes conditions : t<sub>90</sub>(acétate de butyle) = {dc.t90ref}{NB}s ; t<sub>90</sub>({dc.nom}) = {nb(dc.t90, 0)}{NB}s. Comparez, sans calculer : ce solvant est-il plus ou moins volatil que l’acétate de butyle ?</div>
+      <div role="radiogroup" aria-label="Volatilité comparée" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {[['plus', 'Plus volatil'], ['moins', 'Moins volatil']].map(([c, l]) => <button key={c} role="radio" aria-checked={defi.cl === c} onClick={() => majDefi({ cl: c })} style={{ ...stylePetitBouton(defi.cl === c, BLEU), minHeight: 44 }}>{l}</button>)}
       </div>
-      <IndiceDefi cache={defi.verifie && defi.ok}>E = <Frac haut="t₉₀(acétate de butyle)" bas="t₉₀(solvant)"/> ; légers si E &gt; 3, moyens de 0,8 à 3, lourds si E &lt; 0,8.</IndiceDefi>
+      <IndiceDefi cache={defi.verifie && defi.ok}>Plus la durée t₉₀ est courte, plus le solvant s’évapore vite : E = <Frac haut="t₉₀(acétate de butyle)" bas="t₉₀(solvant)"/> est alors supérieur à 1.</IndiceDefi>
     </> : <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : {dc.produit}</div>
-      <div style={{ ...lbl, marginBottom: 6 }}>Composition d’un lot ; masse volumique du produit : ρ = {nb(dc.rho, 2)}{NB}g/mL. Calculez son {dc.cible === 'pct' ? <strong>taux de COV en masse, en %</strong> : <strong>teneur en COV, en g/L</strong>} (2 chiffres significatifs). Un COV est un composé organique qui bout à 250{NB}°C ou moins sous 1,013{NB}bar.</div>
-      <div style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', fontSize: 14, color: KIT.txt, margin: '4px 0 8px' }}><thead><tr>{['Constituant', 'Masse', 'Nature', 'T éb.'].map(h => <th key={h} style={{ textAlign: 'left', padding: '3px 8px', borderBottom: `1.5px solid ${KIT.bord}` }}>{h}</th>)}</tr></thead>
-        <tbody>{dc.constituants.map(c => <tr key={c.nom}><td style={{ padding: '3px 8px' }}>{c.nom}</td><td style={{ padding: '3px 8px', whiteSpace: 'nowrap' }}>{c.m}{NB}g</td><td style={{ padding: '3px 8px' }}>{c.organique ? 'organique' : 'minérale'}</td><td style={{ padding: '3px 8px', whiteSpace: 'nowrap' }}>{c.Teb ? `${c.Teb}${NB}°C` : 'ne bout pas (solide)'}</td></tr>)}</tbody></table></div>
-      <label style={{ ...lbl, fontWeight: 700 }}>{dc.cible === 'pct' ? 'taux de COV' : 'teneur en COV'} = <input inputMode="decimal" value={defi.rep} onChange={ev => majDefi({ rep: ev.target.value })} aria-label="Votre résultat" style={{ ...champ, width: 130 }}/>{NB}{dc.cible === 'pct' ? '%' : 'g/L'}</label>
-      <IndiceDefi cache={defi.verifie && defi.ok}>{dc.cible === 'pct' ? <>Additionnez les masses des seuls COV, divisez par la masse totale du lot, multipliez par 100.</> : <>Volume du lot : V = <Frac haut="m" bas="ρ"/> (en L) ; teneur = <Frac haut="m(COV)" bas="V"/>.</>}</IndiceDefi>
+      <div style={{ ...lbl, marginBottom: 6 }}>Un COV est un composé organique qui bout à 250{NB}°C ou moins sous 1,013{NB}bar. Dans ce produit, <strong>{dc.constituants[defi.k].nom.toLowerCase()}</strong> est-il un COV ?</div>
+      <div style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', fontSize: 14, color: KIT.txt, margin: '4px 0 8px' }}><thead><tr>{['Constituant', 'Nature', 'T éb.'].map(h => <th key={h} style={{ textAlign: 'left', padding: '3px 8px', borderBottom: `1.5px solid ${KIT.bord}` }}>{h}</th>)}</tr></thead>
+        <tbody>{dc.constituants.map(c => <tr key={c.nom}><td style={{ padding: '3px 8px' }}>{c.nom}</td><td style={{ padding: '3px 8px' }}>{c.organique ? 'organique' : 'minérale'}</td><td style={{ padding: '3px 8px', whiteSpace: 'nowrap' }}>{c.Teb ? `${c.Teb}${NB}°C` : 'ne bout pas (solide)'}</td></tr>)}</tbody></table></div>
+      <div role="radiogroup" aria-label="COV ou non" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {[['oui', 'Oui, c’est un COV'], ['non', 'Non, ce n’est pas un COV']].map(([c, l]) => <button key={c} role="radio" aria-checked={defi.cl === c} onClick={() => majDefi({ cl: c })} style={{ ...stylePetitBouton(defi.cl === c, BLEU), minHeight: 44 }}>{l}</button>)}
+      </div>
+      <IndiceDefi cache={defi.verifie && defi.ok}>Deux conditions à la fois : organique, et température d’ébullition au plus 250 °C. L’eau, les solides (résine, charges) ne sont pas des COV.</IndiceDefi>
     </>}
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
       <button onClick={() => nouveauDefi(defi.genre)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.msg : `✗ ${defi.msg}`}</div>}
-    <VoirCorrection visible={defi.verifie && !defi.ok && !!String(defi.rep).trim()} key={defi.msg}>
+    <VoirCorrection visible={defi.verifie && !defi.ok && !!defi.cl} key={defi.msg}>
       {defi.genre === 'evap'
-        ? <>E = <Frac haut={`${dc.t90ref} s`} bas={`${nb(dc.t90, 0)} s`}/> = <strong>{nb(dc.vrai, dc.vrai < 1 ? 2 : 1)}</strong> : solvant <strong>{M.NOM_CLASSE[dc.classe]}</strong>.</>
-        : <>COV : {dc.constituants.filter(M.estCOV).map(c => `${c.nom.toLowerCase()} (${c.m} g)`).join(', ')} ; m(COV) = {dc.mCOV}{NB}g pour {dc.mTot}{NB}g de produit.{' '}
-          {dc.cible === 'pct' ? <>Taux = <Frac haut={`${dc.mCOV} g`} bas={`${dc.mTot} g`}/> × 100 = <strong>{nb(dc.vrai, 0)}{NB}%</strong>.</>
-            : <>V = <Frac haut={`${dc.mTot} g`} bas={`${nb(dc.rho, 2)} g/mL`}/> = {nb(dc.mTot / dc.rho, 0)}{NB}mL ; teneur = <Frac haut={`${dc.mCOV} g`} bas={`${nb(dc.mTot / dc.rho / 1000, 3)} L`}/> = <strong>{nb(dc.vrai, 0)}{NB}g/L</strong>.</>}</>}
+        ? <>{dc.nom} met {dc.t90 < dc.t90ref ? 'moins' : 'plus'} de temps que l’acétate de butyle : il est <strong>{dc.t90 < dc.t90ref ? 'plus' : 'moins'} volatil</strong>.</>
+        : <>{dc.constituants[defi.k].nom} : {M.estCOV(dc.constituants[defi.k]) ? <strong>oui, c’est un COV</strong> : <strong>non, ce n’est pas un COV</strong>}.</>}
     </VoirCorrection>
   </div>);
   const sceneDefi = () => defi && (defi.genre === 'evap'

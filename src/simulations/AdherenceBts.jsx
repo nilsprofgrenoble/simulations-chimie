@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Frac, Formule } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, VoirCorrection, Frac, Formule } from "../commun";
 import { Pic } from "../Pictos";
 import { useEtroit, Seg } from "./exploAnim";
 import * as M from "./adhModele";
@@ -18,14 +18,13 @@ import { Arrachement, Pelage, GraphePelage, Quadrillage, GrapheCuisson, SvgConta
 // ====================================================
 const NB = M.NB, nb = M.nbf;
 const SIM_ID = 448, CLE = 'adh-guide-v1';
-declarerDefis(SIM_ID, [['arr', 'Contrainte d’arrachement'], ['diag', 'Diagnostiquer un défaut d’adhérence']]);
+declarerDefis(SIM_ID, [['arr', 'Comparer deux essais d’arrachement'], ['diag', 'Diagnostiquer un défaut d’adhérence']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
 const champ = { minHeight: 42, fontSize: 16, padding: '4px 8px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt };
 const BLEU = '#0369a1';
 const reduitMvt = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SIG = M.parcSigma(), PEL = M.parcPelage();
 const pelagePts = (Fp, x) => Array.from({ length: Math.max(2, Math.round(x * 120)) }, (_, i) => { const u = i / 120; return { u, F: M.courbePelage(Fp, u) }; });
 
 // démo du parcours : arrachement qui monte jusqu’à la rupture
@@ -83,28 +82,28 @@ export function SimulationAdherenceBts() {
         options: ['Adhésive : à l’interface', 'Cohésive : à l’intérieur du revêtement', 'Rupture du support', 'Impossible à dire sans mesurer la force'],
         expl: 'Le revêtement s’est séparé net de l’acier : c’est l’interface qui a cédé, la rupture est adhésive. Une rupture cohésive laisserait du revêtement sur les deux faces ; une rupture du support arracherait un morceau du support. La nature de la rupture s’observe, sans mesure.',
         indice: 'Où se trouve le revêtement après l’essai : sur le plot, sur le support, ou sur les deux ?' } },
-    { id: 'arrachement', titre: 'Calculer la contrainte d’arrachement',
+    { id: 'arrachement', titre: 'La contrainte d’arrachement',
       retenirTitre: 'Rupture adhésive ou cohésive', retenir: <><SvgRuptures/><ul style={ULS}><li>Adhésive : l’interface cède, un côté reste nu.</li><li>Cohésive : le film cède, il en reste des deux côtés.</li></ul></>,
-      texte: <>On teste un autre panneau. L’appareil indique {nb(M.PARC_F, 0).replace(/(\d)(\d{3})$/, `$1${NB}$2`)}{NB}N au moment de la rupture, pour un plot de diamètre d = 20{NB}mm. La contrainte d’arrachement est la force rapportée à la surface collée :
+      texte: <>Pour comparer des essais d’arrachement, on ne retient pas la force seule mais la <strong>contrainte d’arrachement</strong>, la force rapportée à la surface collée du plot :
         <Formule><mi>σ</mi><mo>=</mo><mfrac><mi>F</mi><mi>S</mi></mfrac><mspace width="1em"/><mtext>avec</mtext><mspace width="0.6em"/><mi>S</mi><mo>=</mo><mfrac><mrow><mi>π</mi><mo>×</mo><msup><mi>d</mi><mn>2</mn></msup></mrow><mn>4</mn></mfrac></Formule>
-        1{NB}MPa = 1{NB}N/mm².</>,
-      tache: { type: 'num', q: 'Quelle est la contrainte d’arrachement σ ? (en MPa)', unite: 'MPa', vrai: SIG, tol: 0.03, affiche: v => nb(v, 1), cs: 2, carnet: 'σ arrachement',
-        calcul: ['S = frac(π × 20²|4) ≈ 314 mm².', 'σ = frac(1 570 N|314 mm²) = 5,0 N/mm² = 5,0 MPa.'],
-        pieges: [[M.PARC_F / (Math.PI * 400), 'Il manque la division par 4 : S = π × d² / 4 (ou π × r² avec r = 10 mm).', 0.03], [M.PARC_F / (Math.PI * 20), 'Le diamètre doit être au carré.', 0.03], [M.PARC_F / (Math.PI * 1e-4), 'Gardez la surface en mm² : 1 N/mm² = 1 MPa.', 0.03]],
-        expl: 'S ≈ 314 mm², σ = frac(1 570|314) ≈ 5,0 MPa. On note aussi la nature de la rupture : la valeur seule ne dit pas ce qui a cédé.', indice: 'Calculez S en mm² avec d = 20 mm, puis σ = F / S : des N/mm², c’est-à-dire des MPa.' } },
+        (1{NB}MPa = 1{NB}N/mm²). On a arraché un plot de 20{NB}mm de diamètre sur un panneau. On refait l’essai sur le même panneau avec un plot <strong>plus large</strong>. Le revêtement est le même : sa contrainte d’arrachement ne change pas.</>,
+      tache: { type: 'qcm', q: 'Que devient la force indiquée à la rupture avec le plot plus large ?', ordreFixe: true, bonne: 2,
+        options: ['Plus petite : un grand plot cède plus tôt', 'La même : le revêtement ne change pas', 'Plus grande : F croît avec la surface', 'Impossible à prévoir sans l’avoir mesurée'],
+        expl: 'La contrainte σ = F / S est une propriété du revêtement collé. Si σ reste la même, F = σ × S augmente avec la surface collée, et la surface varie comme le carré du diamètre. C’est pourquoi on compare les essais par la contrainte (en MPa), jamais par la force seule.',
+        indice: 'Si σ = F / S ne change pas et que S augmente, que fait F ?' } },
     { id: 'pelage', titre: 'L’essai de pelage',
-      texte: <>Pour un support souple ou un ruban adhésif, on fait un essai de <strong>pelage</strong> : on décolle une bande de largeur connue à vitesse et angle fixés, en mesurant la force. Ici, le ruban fait 25{NB}mm de large ; la force se stabilise sur un plateau d’environ 11{NB}N. On exprime le résultat en newtons par centimètre de largeur.</>,
-      tache: { type: 'num', q: 'Quelle est la résistance au pelage ? (en N/cm)', unite: 'N/cm', vrai: PEL, tol: 0.03, affiche: v => nb(v, 1), cs: 2, carnet: 'pelage',
-        calcul: ['Largeur : 25 mm = 2,5 cm.', 'frac(F|b) = frac(11 N|2,5 cm) = 4,4 N/cm.'],
-        pieges: [[11 / 25, 'La largeur doit être en cm : 25 mm = 2,5 cm.', 0.03], [11 * 2.5, 'Il faut diviser la force par la largeur.', 0.03]],
-        expl: '11 N pour 2,5 cm de large : 4,4 N/cm. Comparer deux rubans n’a de sens qu’au même angle, à la même vitesse et sur le même support.', indice: 'Force du plateau divisée par la largeur, en cm.' } },
+      texte: <>Pour un support souple ou un ruban adhésif, on fait un essai de <strong>pelage</strong> : on décolle une bande de largeur connue à vitesse et angle fixés, en mesurant la force. La force se stabilise sur un plateau ; on exprime le résultat en newtons par centimètre de largeur (force du plateau divisée par la largeur). On pèle deux rubans collés de la même façon sur le même support : le ruban A fait 25{NB}mm de large, le ruban B 50{NB}mm. Le plateau de force est le même pour les deux, environ 11{NB}N.</>,
+      tache: { type: 'qcm', q: 'Lequel adhère le mieux au support ?', ordreFixe: true, bonne: 0,
+        options: ['Le ruban A, plus étroit pour la même force', 'Le ruban B, car il est plus large', 'Les deux pareils : la force mesurée est la même', 'On ne peut pas comparer ces deux rubans'],
+        expl: 'Le résultat est la force par largeur de bande. Avec la même force, la bande la plus étroite a la plus grande résistance au pelage : le ruban A. Comparer deux rubans n’a de sens qu’au même angle, à la même vitesse et sur le même support, et en rapportant la force à la largeur.',
+        indice: 'Le résultat s’exprime en newtons par centimètre : une même force sur une largeur plus petite donne-t-elle plus ou moins de N/cm ?' } },
     { id: 'quadrillage', titre: 'L’essai de quadrillage',
       retenirTitre: 'Trois tests d’adhérence', retenir: <><SvgTests/><ul style={ULS}><li>On note toujours la valeur et la nature de la rupture.</li><li>Mêmes conditions (angle, vitesse, épaisseur, séchage) pour comparer.</li></ul></>,
-      texte: <>Sur une peinture sèche, on trace au cutter un quadrillage qui traverse le film jusqu’au support, on applique un ruban adhésif normalisé puis on l’arrache d’un coup sec. On classe le résultat de 0 (aucun carré détaché) à 5 (plus de 65{NB}% détachés). Sur ce panneau, 9 carrés sur 36 sont partis.</>,
-      tache: { type: 'qcm', q: 'Quelle classe attribuer ?', ordreFixe: true, bonne: 2,
-        options: ['Classe 0 : aucun carré détaché', 'Classe 1 : moins de 5 %', 'Classe 3 : entre 15 et 35 %', 'Classe 5 : plus de 65 %'],
-        expl: '9 carrés sur 36, c’est 25 % : entre 15 et 35 %, classe 3. Le quadrillage est rapide et ne demande qu’un cutter et un ruban : un bon test de contrôle sur chantier ou en fabrication, mais il ne donne pas de valeur en MPa.',
-        indice: 'Calculez la part des carrés détachés : 9 sur 36.' } },
+      texte: <>Sur une peinture sèche, on trace au cutter un quadrillage qui traverse le film jusqu’au support, on applique un ruban adhésif normalisé puis on l’arrache d’un coup sec. On classe le résultat de 0 (aucun carré détaché) à 5 (plus de 65{NB}% détachés) : plus la classe est élevée, plus il est parti de carrés. Le panneau représenté est de classe 3. Un second panneau, préparé autrement, est de classe 1.</>,
+      tache: { type: 'qcm', q: 'Que conclure ?', ordreFixe: true, bonne: 2,
+        options: ['Les deux adhèrent pareil : c’est le même ruban', 'La classe ne dit rien sur l’adhérence', 'Le second adhère mieux : moins de carrés partis', 'Le second adhère moins bien : sa classe est la plus petite des deux'],
+        expl: 'Une classe basse veut dire peu de carrés détachés : l’adhérence est meilleure. Le quadrillage est rapide et ne demande qu’un cutter et un ruban : un bon test de contrôle sur chantier ou en fabrication, mais il classe sans donner de valeur en MPa.',
+        indice: 'La classe 0 correspond à aucun carré détaché : est-ce une bonne ou une mauvaise adhérence ?' } },
     { id: 'cuisson', titre: 'Cuire plus : plus de cohésion, moins d’adhésion',
       texte: <>Un vernis est cuit (réticulé) au four. Plus la cuisson est longue ou chaude, plus le film est réticulé : sa <strong>cohésion</strong> augmente. Mais ses chaînes, moins mobiles, s’accrochent moins au support : l’<strong>adhésion</strong> diminue. Un lot a été cuit deux fois trop longtemps.</>,
       tache: { type: 'qcm', q: 'À l’arrachement, quelle rupture attendre pour ce lot trop cuit ?', ordreFixe: true, bonne: 3,
@@ -153,7 +152,17 @@ export function SimulationAdherenceBts() {
 
   // ---------- défis ----------
   const [typeDefi, setTypeDefi] = useState('arr'), [defi, setDefi] = useState(null);
-  const nouveauDefi = t => { const r = M.hasard(); const d = t === 'arr' ? M.tirageArrachement(r) : M.tirageDiagnostic(r);
+  // défi « comparer deux essais » : même plot (la force décide) ou même force (la surface décide) ; réponse par comparaison, sans calcul
+  const tirageEssais = r => {
+    const choisir = t => t[Math.floor(r() * t.length) % t.length];
+    const type = r() < 0.5 ? 'force' : 'plot';
+    let A, B;
+    if (type === 'force') { const Fa = choisir([900, 1200, 1500, 1800]), Fb = choisir([1200, 1500, 1800, 2100, 2400].filter(v => Math.abs(v - Fa) >= 300)); A = { d: 20, F: Fa }; B = { d: 20, F: Fb }; }
+    else { const da = choisir([10, 15, 20, 25]), db = choisir([10, 15, 20, 25, 30].filter(v => v !== da)); A = { d: da, F: 1500 }; B = { d: db, F: 1500 }; }
+    const bonne = type === 'force' ? (A.F > B.F ? 'A' : 'B') : (A.d < B.d ? 'A' : 'B');
+    return { type, A, B, bonne };
+  };
+  const nouveauDefi = t => { const r = M.hasard(); const d = t === 'arr' ? tirageEssais(r) : M.tirageDiagnostic(r);
     let opts = null; if (t === 'diag') { const autres = Object.keys(M.REMEDES).filter(k => k !== d.bonne).sort((a, b) => Math.sin(a.length * 7 + r() * 9) - Math.sin(b.length * 7 + r() * 9)).slice(0, 3); opts = [d.bonne, ...autres].sort(() => r() - 0.5); }
     setDefi({ genre: t, d, opts, rep: '', choix: null, verifie: false }); };
   const choisirDefi = t => { setTypeDefi(t); nouveauDefi(t); };
@@ -162,9 +171,9 @@ export function SimulationAdherenceBts() {
   const verifier = () => {
     const d = defi.d;
     if (defi.genre === 'arr') {
-      const xx = lireNombre(defi.rep), tol = 0.03, ok = accepte(xx, defi.rep, d.vrai, tol);
-      const pieges = [[d.F / (Math.PI * d.d * d.d), 'Il manque la division par 4 dans S = π × d² / 4.'], [d.F / (Math.PI * d.d), 'Le diamètre doit être au carré.'], [d.F / (Math.PI * d.d * d.d / 4) * 1e6, 'Gardez S en mm² : 1 N/mm² = 1 MPa.']];
-      const msg = ok ? `✓ Juste : σ ≈ ${nb(d.vrai, 1)} MPa.` : diagnostiquer(defi.rep, d.vrai, { pieges, tol });
+      const ok = defi.choix === d.bonne;
+      const regle = d.type === 'force' ? 'Même plot, donc même surface collée : la plus grande force à la rupture donne la plus grande contrainte σ = F / S.' : 'Même force à la rupture : σ = F / S est la plus grande sur la plus petite surface, donc avec le plus petit plot.';
+      const msg = ok ? `✓ Juste : l’essai ${d.bonne} a la plus grande contrainte d’arrachement.` : defi.choix == null ? 'Choisissez un essai.' : regle;
       setDefi(o => ({ ...o, verifie: true, ok, msg })); noterA(ok); return;
     }
     const ok = defi.choix === d.bonne;
@@ -179,10 +188,10 @@ export function SimulationAdherenceBts() {
       {[['arr', 'Arrachement'], ['diag', 'Diagnostic']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
     </div>
     {defi.genre === 'arr' ? <>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : exploiter un essai d’arrachement</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Plot de diamètre <strong>{dc.d}{NB}mm</strong> ; l’appareil indique <strong>{dc.F}{NB}N</strong> à la rupture. Calculez la contrainte d’arrachement σ (en MPa, 2 chiffres significatifs).</div>
-      <label style={{ ...lbl, fontWeight: 700 }}>σ = <input inputMode="decimal" value={defi.rep} onChange={ev => majDefi({ rep: ev.target.value })} aria-label="Votre contrainte en mégapascals" style={{ ...champ, width: 110 }}/>{NB}MPa</label>
-      <IndiceDefi cache={defi.verifie && defi.ok}>σ = <Frac haut="F" bas="S"/> avec S = <Frac haut="π × d²" bas="4"/> en mm² ; 1 N/mm² = 1 MPa.</IndiceDefi>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : comparer deux essais d’arrachement</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>On a arraché deux plots collés avec le même revêtement. Les valeurs sont dans le tableau. Quel essai donne la plus grande <strong>contrainte d’arrachement</strong> ? Comparez, sans chercher de valeur exacte.</div>
+      <div role="radiogroup" style={{ display: 'grid', gap: 6 }}>{[['A', 'Essai A'], ['B', 'Essai B'], ['=', 'La même contrainte dans les deux essais']].map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={defi.choix === k} onClick={() => majDefi({ choix: k })} style={{ ...stylePetitBouton(defi.choix === k, BLEU), textAlign: 'left', minHeight: 44, whiteSpace: 'normal' }}>{l}</button>)}</div>
+      <IndiceDefi cache={defi.verifie && defi.ok}>σ = <Frac haut="F" bas="S"/> : regardez ce qui change entre les deux essais, la force F ou la surface S du plot (plus le diamètre est grand, plus la surface est grande).</IndiceDefi>
     </> : <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : diagnostiquer un défaut</div>
       <div style={{ ...lbl, marginBottom: 6 }}>Fabrication : {NOMS_CAS(dc.cas)}. L’essai d’arrachement donne <strong>{nb(M.rupture(M.resistances(dc.cas)).sigma, 1)}{NB}MPa</strong> (habituellement 8{NB}MPa sur acier) ; regardez les faces. Quelle action proposer ?</div>
@@ -194,13 +203,17 @@ export function SimulationAdherenceBts() {
       <button onClick={() => nouveauDefi(defi.genre)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.msg : `✗ ${defi.msg}`}</div>}
-    <VoirCorrection visible={defi.verifie && !defi.ok && (defi.genre === 'diag' ? defi.choix != null : !!String(defi.rep).trim())} key={defi.msg}>
-      {defi.genre === 'arr' ? <>S = <Frac haut={`π × ${dc.d}²`} bas="4"/> ≈ {nb(M.surfacePlot(dc.d), 0)}{NB}mm² ; σ = <Frac haut={`${dc.F} N`} bas={`${nb(M.surfacePlot(dc.d), 0)} mm²`}/> ≈ <strong>{nb(dc.vrai, 1)}{NB}MPa</strong>.</>
+    <VoirCorrection visible={defi.verifie && !defi.ok && defi.choix != null} key={defi.msg}>
+      {defi.genre === 'arr' ? <>{dc.type === 'force' ? 'Les deux plots ont le même diamètre : la surface collée est la même, la plus grande force à la rupture donne donc la plus grande contrainte' : 'La force à la rupture est la même : la contrainte σ = F / S est la plus grande sur la plus petite surface, donc avec le plus petit plot'} : <strong>essai {dc.bonne}</strong>.</>
         : <>Rupture {M.NOM_RUPTURE[M.rupture(M.resistances(dc.cas)).type]} : <strong>{M.REMEDES[dc.bonne]}</strong>.</>}
     </VoirCorrection>
   </div>);
   const sceneDefi = () => defi && (defi.genre === 'arr'
-    ? <Arrachement sup="acier" etat="traction" F={dc.F} etroit={etroit} titre="Au moment de la rupture"/>
+    ? <div style={styleBoite}><table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 15, color: KIT.txt }}>
+        <caption style={{ textAlign: 'left', fontWeight: 700, paddingBottom: 6 }}>Deux essais d’arrachement, même revêtement</caption>
+        <thead><tr>{['', 'Diamètre du plot', 'Force à la rupture'].map(h => <th key={h} style={{ textAlign: 'left', padding: '6px 8px', borderBottom: `2px solid ${KIT.bord}` }}>{h}</th>)}</tr></thead>
+        <tbody>{[['Essai A', dc.A], ['Essai B', dc.B]].map(([n, e]) => <tr key={n}><th scope="row" style={{ textAlign: 'left', padding: '8px', borderBottom: `1px solid ${KIT.bord}` }}>{n}</th><td style={{ padding: '8px', borderBottom: `1px solid ${KIT.bord}` }}>{e.d}{NB}mm</td><td style={{ padding: '8px', borderBottom: `1px solid ${KIT.bord}` }}>{e.F}{NB}N</td></tr>)}</tbody>
+      </table></div>
     : <Arrachement key={dc.id} sup={dc.cas.sup} etat="rompu" F={M.forcePlot(M.rupture(M.resistances(dc.cas)).sigma)} type={M.rupture(M.resistances(dc.cas)).type} etroit={etroit} titre="Après l’essai d’arrachement"/>);
 
   // ---------- panneaux ----------
@@ -209,7 +222,7 @@ export function SimulationAdherenceBts() {
       <li><strong>Modèle du maillon faible</strong> : l’assemblage est décrit par trois résistances (adhésion A, cohésion C, support S) ; le plus faible cède et fixe la nature de la rupture. C’est une simplification : en réalité, les ruptures sont souvent mixtes (en partie adhésives, en partie cohésives) et dépendent de la vitesse et de la température de l’essai.</li>
       <li><strong>Valeurs</strong> : toutes fictives (ordres de grandeur : quelques MPa pour une peinture à l’arrachement, quelques N/cm pour un ruban au pelage, 2 à 3 MPa pour la cohésion d’un béton). Énergies de surface : polyéthylène ≈ 31 mN/m, métaux propres et verre bien plus (valeurs usuelles).</li>
       <li><strong>Effets</strong> (qualitatifs, d’après le référentiel et le manuel de formulation) : propreté et contact intime, mouillage, ancrage par ponçage, primaire ou traitement corona ; cuisson qui renforce la cohésion et diminue l’adhésion au-delà d’un optimum ; plastifiant qui diminue la cohésion. Leurs coefficients dans la simulation sont choisis.</li>
-      <li><strong>Essais</strong> : quadrillage classé de 0 à 5 comme l’échelle normalisée, avec des seuils fictifs ; pelage à 90° d’un ruban de 25 mm ; plot de 20 mm à l’arrachement (sauf défi).</li>
+      <li><strong>Essais</strong> : quadrillage classé de 0 à 5 comme l’échelle normalisée, avec des seuils fictifs ; pelage à 90° d’un ruban de 25 mm ; plot de 20 mm à l’arrachement ; dans le défi, plots de 10 à 30 mm.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
   const aEssayer = (

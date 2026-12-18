@@ -75,6 +75,14 @@ export const RETIRES = new Set([
   '37:prevoir:eqt-ana-signe-s',
   // Retour de Nils du 18 déc. (11 h 10) : en formulation, rester en qualitatif : REA460 (sim 454, choc et indice d’usure) retiré
   '36:emec-calcul',
+  // Conversation A du 18 déc. : formulation en qualitatif, REA retirés : 448 (REA454, contrainte d’arrachement et pelage)
+  '36:adh-calcul',
+  // idem : 449 (REA455), 450 (REA456), 451 (REA457), 453 (REA459), 444 (REA450)
+  '36:rmat-calcul',
+  '36:psup-calcul',
+  '36:lgv-calcul',
+  '36:fpf-calcul',
+  '36:vcov-calcul',
 ]);
 
 // S'APP sans calcul (17 déc. 2026). Deux cas où l'exercice reste mais l'étape de calcul disparaît (réversible : vider ces tables) :
