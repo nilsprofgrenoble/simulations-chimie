@@ -6,6 +6,7 @@ import { nomsSim } from "../suivi";
 import { niveauxSim } from "../lectureSonore";
 import { DESCRIPTIONS } from "../descriptions";
 import { chapitresDeSim } from "../chapitres";
+import { Pic } from "../Pictos";
 import {
   ID_PAGE_THEME, FAMILLES, THEMES, themeDe, MARCHES, NOM_NIVEAU, VOIE, AU_DELA, FICHES,
   simsDuTheme, prerequisDe, ensuiteDe, ordreMarche, lireJeSais, ecrireJeSais, lireMarche, ecrireMarche, nbAVerifier,
@@ -23,6 +24,22 @@ const etendue = theme => {
   return a === b ? MARCHES[a].court : `${MARCHES[a].court} → ${MARCHES[b].court}`;
 };
 
+// Marches (2de, 1re, Tle, BTS) où le thème a au moins une simulation
+const marchesDuTheme = theme => { const s = new Set(simsDuTheme(theme).map(indexMarche)); return MARCHES.map((m, i) => s.has(i)); };
+const familleDe = t => FAMILLES.find(f => f.id === t.famille);
+// Pictogramme du thème dans un carré teinté de la couleur de sa famille
+function Icone({ t, taille = 44 }) {
+  return <span className="th-ico" style={{ '--th-c': familleDe(t).couleur, width: taille, height: taille, borderRadius: Math.round(taille * 0.28) }} aria-hidden="true"><Pic n={t.pic} t={Math.round(taille * 0.6)} /></span>;
+}
+// Échelle des niveaux : 2de · 1re · Tle · BTS, en couleur là où le thème a des simulations (lue par le lecteur d'écran sous la forme « de la 2de au BTS »)
+function Echelle({ theme }) {
+  const p = marchesDuTheme(theme);
+  return (<>
+    <span className="th-echelle" aria-hidden="true">{MARCHES.map((m, i) => <span key={m.id} className={p[i] ? 'on' : ''}>{m.court}</span>)}</span>
+    <span className="th-sr">Niveaux : {etendue(theme)}.</span>
+  </>);
+}
+
 const CSS = `
 .th { max-width: 1180px; margin: 0 auto; width: 100%; box-sizing: border-box; text-align: left; font-family: Inter, system-ui, Arial, sans-serif; color: #0c1a2e; }
 .th *, .th *::before, .th *::after { box-sizing: border-box; }
@@ -34,16 +51,31 @@ const CSS = `
 .th-fil { font-size: 14px; color: #3d4d63; margin-bottom: 8px; }
 .th-lien { all: unset; cursor: pointer; color: #0b4f94; text-decoration: underline; font: 700 14px Inter, system-ui, sans-serif; min-height: 44px; display: inline-flex; align-items: center; }
 .th-lien:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
-.th-fam { margin-top: 16px; }
-.th-fam > h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.th-fam > h3 i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
-.th-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
-.th-tuile { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 96px; padding: 12px 14px; border-radius: 16px; background: #fff; border: 2px solid #d5dfeb; border-left: 8px solid var(--th-c); }
-.th-tuile:hover { background: #f4f8fd; }
+.th-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.th-ico { display: inline-grid; place-items: center; flex: none; background: #eef2f7; background: color-mix(in srgb, var(--th-c) 13%, white); color: var(--th-c); }
+.th-echelle { display: inline-flex; gap: 3px; }
+.th-echelle span { font: 700 11.5px/1 Inter, system-ui, sans-serif; padding: 4px 6px; border-radius: 6px; color: #5b6b80; background: #f1f5f9; }
+.th-echelle span.on { background: var(--th-c); color: #fff; }
+.th-fam { margin-top: 22px; }
+.th-fam > h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--th-c); font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+.th-fam > h3::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: var(--th-c); opacity: .25; }
+.th-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.th-tuile { all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 6px; align-content: start; padding: 14px; border-radius: 18px; background: #fff; border: 1.5px solid #d5dfeb; box-shadow: 0 1px 2px rgba(12,26,46,.06); overflow: hidden; transition: transform .15s, box-shadow .15s, border-color .15s; }
+.th-tuile::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--th-c); }
+.th-tuile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(12,26,46,.12); border-color: var(--th-c); }
 .th-tuile:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
-.th-tuile b { font: 800 16.5px/1.2 Outfit, sans-serif; color: #0c1a2e; }
-.th-tuile span { font-size: 13.5px; color: #3d4d63; line-height: 1.35; }
-.th-tuile small { font: 700 13px Inter, system-ui, sans-serif; color: #0b4f94; margin-top: auto; }
+.th-tuile b { font: 800 16.5px/1.2 Outfit, sans-serif; color: #0c1a2e; align-self: center; }
+.th-tuile .d { grid-column: 1 / -1; font-size: 13.5px; color: #3d4d63; line-height: 1.4; }
+.th-tuile .pied { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.th-tuile .n { font: 700 13px Inter, system-ui, sans-serif; color: #3d4d63; }
+.th-tuile.compacte { grid-template-columns: auto 1fr auto; align-items: center; padding: 10px 12px; border-radius: 14px; row-gap: 4px; }
+.th-tuile.compacte::before { inset: 0 auto 0 0; width: 4px; height: auto; }
+.th-tuile.compacte b { font-size: 15px; }
+.th-tuile.compacte .pied { grid-column: 2 / 3; margin: 0; }
+.th-tuile.compacte .n { grid-row: 1 / 3; grid-column: 3; align-self: center; font-size: 15px; color: var(--th-c); font-weight: 800; }
+.th-hero { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, #e8f0fa, #eaf6f4 55%, #fbf1e6); margin-bottom: 4px; }
+.th-hero p { color: #24364d; font-size: 14.5px; line-height: 1.4; }
+@media (prefers-reduced-motion: reduce) { .th-tuile { transition: none; } .th-tuile:hover { transform: none; } }
 .th-page { display: grid; gap: 14px; }
 .th-entete { border-radius: 20px; background: #fff; border: 1px solid #d5dfeb; padding: 14px 16px; display: grid; gap: 6px; }
 .th-famille { justify-self: start; font: 800 12px Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; color: #fff; background: var(--th-c); }
@@ -53,6 +85,7 @@ const CSS = `
 .th-niveau > span { font: 800 14px Inter, system-ui, sans-serif; }
 .th-niveau button { all: unset; cursor: pointer; min-height: 44px; min-width: 52px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 6px 14px; border-radius: 999px; border: 2px solid #b8c7da; background: #fff; font: 800 14.5px Inter, system-ui, sans-serif; color: #0c1a2e; }
 .th-niveau button[aria-pressed="true"] { background: #0b4f94; border-color: #0b4f94; color: #fff; }
+@media (max-width: 520px) { .th-niveau > span { flex-basis: 100%; } .th-niveau button { flex: 1; } }
 .th-niveau button:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
 .th-marches { display: grid; gap: 12px; align-items: start; }
 .th-marche { border-radius: 18px; background: #f4f8fd; border: 1px solid #d5dfeb; padding: 6px; }
@@ -193,7 +226,13 @@ function PageTheme({ theme, naviguer }) {
       <div>
         <p className="th-fil"><button type="button" className="th-lien" onClick={() => naviguer(ID_PAGE_THEME)}>‹ Tous les thèmes</button></p>
         <header className="th-entete">
-          <span className="th-famille">{fam.nom}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <Icone t={t} taille={52} />
+            <div style={{ display: 'grid', gap: 6 }}>
+              <span className="th-famille">{fam.nom}</span>
+              <Echelle theme={theme} />
+            </div>
+          </div>
           <p className="th-def">{t.def}</p>
           <p className="th-ordre">{total} simulations, de haut en bas, du plus simple au plus avancé.</p>
           <div className="th-niveau" role="group" aria-label="Mon niveau">
@@ -227,17 +266,20 @@ function PageTheme({ theme, naviguer }) {
 export function AccueilThemes({ naviguer }) {
   return (
     <div>
-      <h2>Les simulations, par thème</h2>
-      <p className="th-def" style={{ marginTop: 4 }}>Chaque thème rassemble les simulations de la Seconde au post-bac, du plus simple au plus avancé. Choisis un thème, puis ton niveau.</p>
+      <div className="th-hero">
+        <span className="th-ico" style={{ '--th-c': '#0b4f94', width: 44, height: 44, borderRadius: 12, background: '#fff' }} aria-hidden="true"><Pic n="compass" t={28} /></span>
+        <p>Une même notion suivie <b>de la 2de au BTS</b>. Choisis un thème, puis ton niveau : tu verras aussi ce qu’il faut savoir avant de commencer.</p>
+      </div>
       {FAMILLES.map(f => (
         <section key={f.id} className="th-fam" style={{ '--th-c': f.couleur }}>
-          <h3><i style={{ background: f.couleur }} aria-hidden="true" />{f.nom}</h3>
+          <h3>{f.nom}</h3>
           <div className="th-tuiles">
             {THEMES.filter(t => t.famille === f.id).map(t => (
               <button key={t.id} type="button" className="th-tuile" onClick={() => naviguer(ID_PAGE_THEME, undefined, false, false, { theme: t.id })}>
+                <Icone t={t} />
                 <b>{t.nom}</b>
-                <span>{t.def}</span>
-                <small>{etendue(t.id)} · {simsDuTheme(t.id).length} simulations</small>
+                <span className="d">{t.def}</span>
+                <span className="pied"><Echelle theme={t.id} /><span className="n">{simsDuTheme(t.id).length} simulations</span></span>
               </button>))}
           </div>
         </section>))}
@@ -261,13 +303,15 @@ export function ThemesAccueil({ onStart }) {
     <div className="th" style={{ marginTop: 4 }}>
       <style>{CSS}</style>
       {FAMILLES.map(f => (
-        <section key={f.id} className="th-fam" style={{ '--th-c': f.couleur, marginTop: 8 }}>
-          <h3 style={{ fontSize: 15 }}><i style={{ background: f.couleur }} aria-hidden="true" />{f.nom}</h3>
-          <div className="th-tuiles" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}>
+        <section key={f.id} className="th-fam" style={{ '--th-c': f.couleur, marginTop: 14 }}>
+          <h3 style={{ fontSize: 13.5, marginBottom: 8 }}>{f.nom}</h3>
+          <div className="th-tuiles" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 8 }}>
             {THEMES.filter(t => t.famille === f.id).map(t => (
-              <button key={t.id} type="button" className="th-tuile" style={{ minHeight: 60, padding: '8px 12px' }} onClick={() => onStart(ID_PAGE_THEME, { theme: t.id })}>
-                <b style={{ fontSize: 14.5 }}>{t.nom}</b>
-                <small>{etendue(t.id)} · {simsDuTheme(t.id).length}</small>
+              <button key={t.id} type="button" className="th-tuile compacte" onClick={() => onStart(ID_PAGE_THEME, { theme: t.id })}>
+                <Icone t={t} taille={40} />
+                <b>{t.nom}</b>
+                <span className="n" aria-label={`${simsDuTheme(t.id).length} simulations`}>{simsDuTheme(t.id).length}</span>
+                <span className="pied"><Echelle theme={t.id} /></span>
               </button>))}
           </div>
         </section>))}
@@ -276,14 +320,28 @@ export function ThemesAccueil({ onStart }) {
 
 // Contenu de l'entrée « Par thème » du menu de l'en-tête (grand menu Simulations) : les 16 thèmes par famille
 export function MenuThemes({ aller }) {
-  const bouton = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, width: '100%', textAlign: 'left', padding: '8px 10px', minHeight: 40, border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14, color: '#0c1a2e', background: 'transparent', fontFamily: 'inherit' };
   return (
-    <div data-themes-menu style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <button type="button" onClick={() => aller(ID_PAGE_THEME)} style={{ ...bouton, fontWeight: 800, color: '#0b4f94' }}>Voir tous les thèmes</button>
+    <div className="th th-menu-grille" data-themes-menu>
+      <style>{CSS + MENU_CSS}</style>
+      <button type="button" className="th-menu-tous" onClick={() => aller(ID_PAGE_THEME)}>Voir les 16 thèmes en grand ›</button>
       {FAMILLES.map(f => (
-        <div key={f.id} style={{ breakInside: 'avoid', marginTop: 6 }}>
-          <div style={{ fontSize: 12.5, fontWeight: 800, color: '#3d4d63', textTransform: 'uppercase', letterSpacing: '.04em', padding: '2px 10px' }}>{f.nom}</div>
-          {THEMES.filter(t => t.famille === f.id).map(t => <button key={t.id} type="button" onClick={() => aller(ID_PAGE_THEME, { theme: t.id })} style={bouton}><span>{t.nom}</span><small style={{ color: '#3d4d63', fontWeight: 700 }}>{simsDuTheme(t.id).length}</small></button>)}
+        <div key={f.id} style={{ '--th-c': f.couleur }}>
+          <div className="th-menu-fam">{f.nom}</div>
+          {THEMES.filter(t => t.famille === f.id).map(t => (
+            <button key={t.id} type="button" className="th-menu-ligne" onClick={() => aller(ID_PAGE_THEME, { theme: t.id })}>
+              <Icone t={t} taille={32} /><span>{t.nom}</span><small>{simsDuTheme(t.id).length}</small>
+            </button>))}
         </div>))}
     </div>);
 }
+const MENU_CSS = `
+.th-menu-tous { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px; border-radius: 10px; color: #0b4f94; font: 800 14.5px Inter, system-ui, sans-serif; text-decoration: underline; grid-column: 1 / -1; justify-self: start; }
+.th-menu-tous:hover { background: #f1f5f9; }
+.th-menu-grille { display: grid; gap: 4px 22px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-span: all; }
+.th-menu-tous:focus-visible, .th-menu-ligne:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
+.th-menu-fam { display: flex; align-items: center; gap: 8px; font: 800 12px Inter, system-ui, sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--th-c); padding: 4px 6px; }
+.th-menu-fam::after { content: ""; flex: 1; height: 2px; background: var(--th-c); opacity: .2; border-radius: 2px; }
+.th-menu-ligne { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 5px 8px; border-radius: 10px; font: 600 14.5px/1.25 Inter, system-ui, sans-serif; color: #0c1a2e; }
+.th-menu-ligne:hover { background: #f1f5f9; }
+.th-menu-ligne small { font: 800 13px Inter, system-ui, sans-serif; color: #3d4d63; }
+`;

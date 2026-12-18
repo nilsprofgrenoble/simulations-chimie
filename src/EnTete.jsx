@@ -161,7 +161,22 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
 
   // Boutons des niveaux disposés en pyramide (grand menu et menu du téléphone) : sel = niveau surligné, choisir(clé) au clic
   const boutonsNiveaux = (sel, choisir) => (
-  disposerNiveaux(menusSims).map(({ m, large: pleine, intitules }) => intitules ? ['Voie technologique', 'Voie générale'].map(t => (
+  disposerNiveaux(menusSims).map(({ m, large: pleine, intitules }) => m && m.key === 'THEMES' ? [
+                // « Par thème » n'est pas un niveau : séparé par « ou » et dessiné autrement (autre façon de chercher)
+                <div key="ou-themes" aria-hidden="true" style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0 2px', color: TXT2, fontSize: 12, fontWeight: 700 }}>
+                  <span style={{ flex: 1, height: 1, background: BORD }} />ou<span style={{ flex: 1, height: 1, background: BORD }} />
+                </div>,
+                <button key={m.key} role="tab" aria-selected={m.key === sel} onClick={() => choisir(m.key)} data-niveau-menu={m.key}
+                  style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', padding: '9px 12px', borderRadius: 12, cursor: 'pointer', fontFamily: 'inherit',
+                    background: m.key === sel ? ACCENT : 'linear-gradient(135deg, #e8f0fa, #eaf6f4 60%, #fbf1e6)', color: m.key === sel ? '#fff' : TXT,
+                    border: `2px solid ${m.key === sel ? ACCENT : '#b9cde4'}` }}>
+                  <span aria-hidden="true" style={{ display: 'inline-grid', placeItems: 'center', width: 34, height: 34, borderRadius: 10, background: m.key === sel ? 'rgba(255,255,255,.15)' : '#fff', color: m.key === sel ? '#fff' : ACCENT, flex: 'none' }}><Pic n="compass" t={22}/></span>
+                  <span style={{ display: 'grid', lineHeight: 1.2 }}>
+                    <span style={{ fontSize: 15, fontWeight: 800 }}>Par thème</span>
+                    <span style={{ fontSize: 12.5, fontWeight: 600, color: m.key === sel ? '#dce9f7' : TXT2 }}>16 thèmes, de la 2de au BTS</span>
+                  </span>
+                </button>,
+              ] : intitules ? ['Voie technologique', 'Voie générale'].map(t => (
                 <div key={t} aria-hidden="true" style={{ textAlign: 'center', fontSize: 11.5, fontWeight: 700, color: TXT2, marginTop: 6, marginBottom: -2, whiteSpace: 'nowrap' }}>{t}</div>
               )) : (
                 <button key={m.key} role="tab" aria-selected={m.key === sel} onClick={() => choisir(m.key)} data-niveau-menu={m.key}
