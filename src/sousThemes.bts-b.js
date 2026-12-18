@@ -188,6 +188,16 @@ export default {
   ],
 
   // ───────────────────────── S7 · Formulation : mouillage ─────────────────────────
+  'bts-fabrication': [
+    { id: 'fpf-fiches', nom: 'Fiches techniques, de sécurité et de fabrication', capacite: 'Exploiter les informations des fiches techniques et des fiches de sécurité des matières premières utilisées. ; Rédiger une fiche de fabrication et un mode opératoire.',
+      refs: [...A('fpf-ana-fds')] },
+    { id: 'fpf-proportions', nom: 'Proportions massiques et appareils', capacite: 'Calculer les proportions massiques des matières premières à partir du cahier des charges. ; Utiliser le matériel usuel du laboratoire de formulation : mélangeur, broyeur, émulsionneur, malaxeur, disperseur, centrifugeuse…',
+      refs: [...S('fpf-sapp-donnees'), ...A('fpf-ana-appareil'), ...VV('fpf-val-masse', 'fpf-val-vitesse'), ...R('fpf-calcul')] },
+    { id: 'fpf-ordre', nom: 'Ordre d’introduction et conditions opératoires', capacite: 'Déterminer l’ordre d’introduction des différents composants. ; Déterminer les conditions opératoires : température, pH, distribution granulométrique, viscosité…',
+      refs: [...A('fpf-ana-antimousse', 'fpf-ana-cire'), ...VV('fpf-val-latex')] },
+    { id: 'fpf-controles', nom: 'Contrôles en cours de fabrication', capacite: 'Mettre en œuvre des contrôles en cours de fabrication.',
+      refs: [...A('fpf-ana-finesse'), ...VV('fpf-val-ph')] },
+  ],
   'bts-identifier': [
     { id: 'rgp-fusion', nom: 'Température de fusion et palier de distillation', capacite: 'Mesurer une température de fusion. ; Relever la température d’un palier de distillation. ; Comparer les données tabulées aux valeurs mesurées et interpréter d’éventuels écarts.',
       refs: [...A('rgp-ana-etalon', 'rgp-ana-pression'), ...VV('rgp-val-fusion')] },

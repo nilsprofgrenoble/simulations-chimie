@@ -4560,5 +4560,17 @@
  "77:plausible:rgp-val-indice": "VAL1119",
  "77:plausible:rgp-val-biot": "VAL1120",
  "77:plausible:rgp-val-densite": "VAL1121",
- "36:rgp-calcul": "REA458"
+ "36:rgp-calcul": "REA458",
+ "34:fpf-sapp-donnees.0": "SAPP1087",
+ "34:fpf-sapp-donnees.1": "SAPP1088",
+ "37:prevoir:fpf-ana-appareil": "ANA1898",
+ "37:prevoir:fpf-ana-antimousse": "ANA1899",
+ "37:prevoir:fpf-ana-cire": "ANA1900",
+ "37:prevoir:fpf-ana-finesse": "ANA1901",
+ "37:prevoir:fpf-ana-fds": "ANA1902",
+ "77:plausible:fpf-val-masse": "VAL1122",
+ "77:plausible:fpf-val-vitesse": "VAL1123",
+ "77:plausible:fpf-val-ph": "VAL1124",
+ "77:plausible:fpf-val-latex": "VAL1125",
+ "36:fpf-calcul": "REA459"
 }

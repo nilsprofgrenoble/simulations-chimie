@@ -3448,6 +3448,22 @@ function genAdhCalcul() {
   return { intro, questions: [q0, q1, q2], retenir: ['Arrachement : σ = frac(F|S) avec S = frac(π × d²|4) ; N/mm² = MPa.', 'Pelage : force divisée par la largeur (N/cm), à angle et vitesse donnés.'] };
 }
 // Sim 449 (BTS) : contrainte maximale σm = F_max / S₀ et module d'élasticité E = σ / ε (essai de traction)
+// Sim 453 (BTS) : vitesse périphérique d'une turbine de disperseur v = π × D × N (formule littérale d'abord, conversions, un seul calcul)
+function genFpfCalcul() {
+  const Dcm = tire([4, 5, 6, 7, 8]), N = tire([3000, 3600, 4500, 5400, 6000, 7200]);
+  const vrai = Math.PI * Dcm / 100 * N / 60, g = (v, d = 1) => FM.nbf(v, d);
+  const intro = `Un disperseur de laboratoire est équipé d’une turbine dentée de diamètre D${NB}=${NB}${Dcm},0${NB}cm, réglée à N${NB}=${NB}${N}${NB}tr/min. On vise une vitesse périphérique comprise entre 15 et 25${NB}m/s.`;
+  const b0 = 'v = π × D × N', o0 = melange([b0, 'v = frac(π × D|N)', 'v = π × D² × N', 'v = frac(D × N|π)']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Le bord de la turbine parcourt un périmètre π × D à chaque tour. Quelle relation donne la <b>vitesse périphérique</b> v ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Distance parcourue en un tour multipliée par le nombre de tours par seconde.', expl: <>v = π × D × N, avec D en m et N en tr/s.</> };
+  const b1 = `N = ${N / 60} tr/s`, o1 = melange([b1, `N = ${N * 60} tr/s`, `N = ${N} tr/s`, `N = ${N / 6} tr/s`]);
+  const q1 = { id: 'p1', type: 'qcm', q: <>Pour obtenir v en m/s, quelle est la vitesse de rotation en <b>tours par seconde</b> ?</>, options: o1, bonne: o1.indexOf(b1), aide: '1 min = 60 s.', expl: <>N = <Frac haut={`${N}`} bas="60" /> = {N / 60}{NB}tr/s.</> };
+  const q2 = { id: 'p2', type: 'num', q: <>Calculez la <b>vitesse périphérique</b> v, en <b>m/s</b>.</>, unite: 'm/s', vrai, tolRel: 0.02, csMin: 2,
+    aide: <>v = π × D × N avec D = {g(Dcm / 100, 2)}{NB}m et N = {N / 60}{NB}tr/s.</>,
+    pieges: [[vrai * 60, 'N doit être en tours par seconde : divisez par 60.'], [vrai * 100, 'D doit être en mètres : 1 cm = 0,01 m.'], [vrai / Math.PI, 'Il manque π.']],
+    expl: <>v = π × {g(Dcm / 100, 2)} × {N / 60} ≈ <b>{g(vrai, 1)}{NB}m/s</b>{vrai < 15 ? ' : trop lent pour bien disperser.' : vrai > 25 ? ' : au-delà de la plage visée.' : ' : dans la plage visée.'}</> };
+  filtrer([q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Vitesse périphérique : v = π × D × N.', 'D en m, N en tr/s (N en tr/min divisé par 60).'] };
+}
 // Sim 452 (BTS) : loi de Biot, concentration d'une solution de saccharose (ℓ donné en cm, résultat en g/L ; formule littérale d'abord, un seul calcul)
 function genRgpCalcul() {
   const lcm = tire([10, 20]), c = tire([0.040, 0.050, 0.080, 0.100, 0.120]), sp = 66.5, a = Math.round(sp * (lcm / 10) * c * 10) / 10;
@@ -10631,6 +10647,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'fpf-calcul', groupe: 'Formules', titre: 'Fabriquer : vitesse périphérique de la turbine d’un disperseur (BTS)', gen: genFpfCalcul, domaine: 'Fabriquer un produit formulé' },
   { id: 'rgp-calcul', groupe: 'Formules', titre: 'Loi de Biot : concentration d’une solution de saccharose (BTS)', gen: genRgpCalcul, domaine: 'Identifier une espèce : grandeurs physiques caractéristiques' },
   { id: 'lgv-calcul', groupe: 'Formules', titre: 'Longévité : dénombrement d’un challenge test et critère à J7 (BTS)', gen: genLgvCalcul, domaine: 'Longévité d’un produit formulé' },
   { id: 'psup-calcul', groupe: 'Formules', titre: 'Protéger un support : absorbant UV dans un vernis, part des UV qui atteint le bois (BTS)', gen: genProtCalcul, domaine: 'Protéger un support : UV, eau et corrosion' },
