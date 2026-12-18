@@ -3,6 +3,7 @@ import { NIVEAUX, MATERIAUX, LASERS, indice, nomCouleur, teinteLambda, tracer, r
 import { chapitresDuJeu, allerChapitre } from "../chapitres";
 import { jeuDebut, jeuScore } from "./jeuxScores";
 import { Pic, Emo } from "../Pictos";
+import { Frac } from "../commun";
 
 // ====================================================
 //  SIM 290 : LASER MAZE (jeu, 2GT → 1G). Oriente miroirs, lame de verre et prisme pour envoyer le laser sur la cible.
