@@ -143,7 +143,7 @@ export function Panneau({ o, d, t = 0, ciel = true, onRayer, invite = false, etr
 
 // ---------- vu de près : coupe du film ----------
 // o : situation ; montre : ensemble des éléments à montrer ('uv', 'radicaux', 'eau', 'corrosion')
-export function Coupe({ o, d = {}, etroit = false, montre = ['uv', 'radicaux', 'eau'], titre = 'Vu de près : coupe du film et du support' }) {
+export function Coupe({ o, d = {}, etroit = false, neutre = false, montre = ['uv', 'radicaux', 'eau'], titre = 'Vu de près : coupe du film et du support' }) {
   const f = etroit ? 1.3 : 1, sup = o.sup, add = o.add || {};
   const yF0 = 78, yF1 = sup === 'beton' ? 120 : 150, yS1 = 206, X0 = 16, X1 = 444;
   const filmH = yF1 - yF0, coulSup = sup === 'acier' ? '#94a3b8' : sup === 'bois' ? mix('#c8894a', '#9ca3a0', 0.9 * (d.grisaillement || 0)) : '#b9b6ae';
@@ -165,7 +165,7 @@ export function Coupe({ o, d = {}, etroit = false, montre = ['uv', 'radicaux', '
   return (
     <div>
       {titre && <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: '0 4px 6px 40px' }}>{titre}</div>}
-      <svg viewBox="0 0 460 218" style={{ ...cadre, maxWidth: 480 }} role="img" aria-label={`Coupe : ${M.SUPPORTS[sup].film} sur ${M.SUPPORTS[sup].court}. ${avecUV ? (add.uv ? 'Les UV sont absorbés dans l’épaisseur du film, mais pas à sa surface.' : 'Les UV traversent le film jusqu’au support.') : ''} ${avecRad ? (add.hals ? 'Le HALS capte les radicaux, en surface comme en profondeur.' : 'Des radicaux se forment en surface et dans le film.') : ''} ${avecEau ? (add.hydro ? 'L’eau perle sur le matériau hydrofugé.' : 'L’eau pénètre.') : ''}`}>
+      <svg viewBox="0 0 460 218" style={{ ...cadre, maxWidth: 480 }} role="img" aria-label={`Coupe : ${M.SUPPORTS[sup].film} sur ${M.SUPPORTS[sup].court}. ${avecUV ? (neutre ? 'Des UV arrivent à la surface du film.' : add.uv ? 'Les UV sont absorbés dans l’épaisseur du film, mais pas à sa surface.' : 'Les UV traversent le film jusqu’au support.') : ''} ${avecRad ? (add.hals ? 'Le HALS capte les radicaux, en surface comme en profondeur.' : 'Des radicaux se forment en surface et dans le film.') : ''} ${avecEau ? (add.hydro ? 'L’eau perle sur le matériau hydrofugé.' : 'L’eau pénètre.') : ''}`}>
         <defs>
           <linearGradient id="prot-uvf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={VIOLET} stopOpacity=".9"/><stop offset="1" stopColor={VIOLET} stopOpacity="0"/></linearGradient>
           <linearGradient id="prot-uvp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={VIOLET} stopOpacity=".9"/><stop offset="1" stopColor={VIOLET} stopOpacity=".55"/></linearGradient>

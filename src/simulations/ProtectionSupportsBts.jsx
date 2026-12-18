@@ -108,9 +108,9 @@ export function SimulationProtectionBts() {
         indice: 'Le défaut est en surface : quel additif agit même là où ℓ est presque nulle ?' } },
     { id: 'tio2', titre: 'Le choix du pigment blanc',
       retenirTitre: 'Deux façons de se protéger des UV', retenir: <><SvgDeuxProtections/><ul style={ULS}><li>Absorbant UV : protège l’épaisseur et le support (Beer-Lambert).</li><li>Capteur de radicaux (HALS) : bloque la propagation, surface comprise.</li></ul></>,
-      texte: <>Le dioxyde de titane TiO₂, pigment blanc de presque toutes les peintures, n’est pas neutre vis-à-vis des UV. Sous sa forme <strong>anatase</strong>, il catalyse la photo-oxydation du liant ; sous sa forme <strong>rutile</strong>, il est bien moins actif, surtout s’il est <strong>enrobé</strong> d’alumine. Le noir de carbone, lui, absorbe les UV et protège. Le bardage blanc d’un hangar, peint avec un TiO₂ prévu pour l’intérieur, farine après deux ans alors qu’il contient un HALS.</>,
+      texte: <>Le dioxyde de titane TiO₂, pigment blanc de presque toutes les peintures, n’est pas neutre vis-à-vis des UV. Sous sa forme <strong>anatase</strong>, il catalyse la photo-oxydation du liant ; sous sa forme <strong>rutile</strong>, il est bien moins actif, surtout s’il est <strong>enrobé</strong> d’alumine. Le noir de carbone, lui, absorbe les UV et protège. Le bardage blanc d’un hangar, peint avec un TiO₂ prévu pour l’intérieur, farine après trois ans alors qu’il contient un HALS.</>,
       tache: { type: 'qcm', q: 'Quelle modification de la formule proposer ?', ordreFixe: true, bonne: 1,
-        options: ['Remplacer le TiO₂ par du noir de carbone et garder la même teinte', 'Utiliser un TiO₂ rutile enrobé, prévu pour l’extérieur', 'Supprimer le HALS, qui gêne l’action du pigment', 'Ajouter un pigment anticorrosion au phosphate de zinc'],
+        options: ['Remplacer le TiO₂ par du noir de carbone, qui absorbe les UV', 'Utiliser un TiO₂ rutile enrobé, prévu pour l’extérieur', 'Supprimer le HALS, qui gêne l’action du pigment', 'Ajouter un pigment anticorrosion au phosphate de zinc'],
         expl: 'Le TiO₂ anatase, prévu pour l’intérieur, catalyse la photo-oxydation : en extérieur il accélère le farinage. On le remplace par un rutile enrobé. Le noir de carbone protégerait, mais la teinte ne serait plus blanche ; le pigment anticorrosion ne joue pas sur les UV.',
         indice: 'Lequel des deux TiO₂ accélère la photo-oxydation ?' } },
     { id: 'bois', titre: 'Un bois qui grise sous son vernis',
@@ -120,7 +120,7 @@ export function SimulationProtectionBts() {
         expl: 'Le vernis incolore laisse passer les UV : ils dégradent les tanins et la lignine de la surface du bois, qui grise ; le vernis perd alors son accroche et s’écaille. Ici, c’est le support qui doit être protégé, sous toute l’épaisseur du vernis : c’est le cas idéal pour un absorbant UV (on y ajoute souvent un HALS pour le vernis lui-même).',
         indice: 'Qu’est-ce qui atteint le bois à travers un vernis incolore ?' } },
     { id: 'hydrolyse', titre: 'L’eau peut couper les chaînes : l’hydrolyse',
-      texte: <>Certains polymères portent des fonctions <strong>hydrolysables</strong> : esters (polyesters, polyacrylates, polycarbonate) ou amides (polyamides). L’eau peut couper ces liaisons ; l’hydrolyse est accélérée par la chaleur et en milieu acide ou basique. Un panier en polyamide de lave-vaisselle devient cassant après quelques années.</>,
+      texte: <>Certains polymères portent des fonctions <strong>hydrolysables</strong> : esters (polyesters, polycarbonate) ou amides (polyamides) dans la chaîne même du polymère. L’eau peut couper ces liaisons ; l’hydrolyse est accélérée par la chaleur et en milieu acide ou basique. Un panier en polyamide de lave-vaisselle devient cassant après quelques années.</>,
       tache: { type: 'qcm', q: 'Comment expliquer cette fragilisation ?', ordreFixe: true, bonne: 0,
         options: ['L’eau chaude hydrolyse les amides et coupe les chaînes', 'Le polyamide se dissout lentement dans l’eau chaude', 'Les UV de la cuisine provoquent une photo-oxydation', 'L’eau fait gonfler le polyamide, qui devient plus souple'],
         expl: 'À chaque hydrolyse d’une fonction amide, une chaîne est coupée en deux : les chaînes raccourcissent, le matériau perd sa résistance et casse. C’est une fragilisation mécanique. Protéger un polymère de l’hydrolyse est difficile : on peut le rendre moins hydrophile ou ajouter un additif qui piège les acides formés (carbodiimide), car ils accélèrent la réaction.',
@@ -140,7 +140,7 @@ export function SimulationProtectionBts() {
         indice: 'Que reste-t-il de l’effet barrière là où le film est entaillé jusqu’au métal ?' } },
     { id: 'peau', titre: 'Protéger la peau de la déshydratation',
       retenirTitre: 'Protéger l’acier de la corrosion', retenir: <><SvgAcier/><ul style={ULS}><li>Barrière : ralentit l’eau, inutile là où le film est percé.</li><li>Pigment anticorrosion, inhibiteur : agissent sur le métal.</li></ul></>,
-      texte: <>La peau perd sans cesse de l’eau par évaporation. Une crème « hydratante » ne lui apporte pas vraiment d’eau : elle l’aide à garder la sienne. On y trouve des <strong>humectants</strong> (glycérol, urée), des <strong>émollients</strong> (huiles végétales, céramides) et parfois des <strong>occlusifs</strong> (vaseline). Voici la composition d’une crème pour peau sèche.</>,
+      texte: <>La peau perd sans cesse de l’eau par évaporation. Une crème « hydratante » aide surtout la peau à garder son eau. On y trouve des <strong>humectants</strong> (glycérol, urée), des <strong>émollients</strong> (huiles végétales, céramides) et parfois des <strong>occlusifs</strong> (vaseline). Voici la composition d’une crème pour peau sèche.</>,
       tache: { type: 'qcm', q: 'Quel est le rôle du glycérol dans cette crème ?', ordreFixe: true, bonne: 3,
         options: ['Former un film gras imperméable à la surface de la peau', 'Combler les espaces entre les cellules de surface', 'Absorber les UV pour protéger la peau', 'Capter l’eau et la retenir dans la couche cornée'],
         expl: 'Le glycérol, très hydrophile, est un humectant : il capte l’eau et la retient dans la couche superficielle de la peau. Les huiles et céramides (émollients) comblent les espaces entre les cellules ; la vaseline (occlusif) forme un film qui freine l’évaporation.',
@@ -253,11 +253,11 @@ export function SimulationProtectionBts() {
     if (idE === 'uv') return <SvgSpectre/>;
     if (idE === 'radicaux') return <SvgRadicalaire/>;
     if (idE === 'farinage') return <DemoVieillissement key="g-far" o={{ sup: 'acier', climat: 'montagne', add: { zinc: true }, pigment: 'rutile' }} tFin={4} etroit={etroit} etiquettes={false}/>;
-    if (idE === 'absorbant') return <Coupe o={{ sup: 'bois', add: { uv: true } }} etroit={etroit} montre={['uv']}/>;
-    if (idE === 'surface') return <Coupe o={{ sup: 'bois', add: { uv: true } }} etroit={etroit} montre={['uv']}/>;
+    if (idE === 'absorbant') return <Coupe o={{ sup: 'bois', add: { uv: true } }} etroit={etroit} montre={['uv']} neutre/>;
+    if (idE === 'surface') return <Coupe o={{ sup: 'bois', add: { uv: true } }} etroit={etroit} montre={['uv']} neutre/>;
     if (idE === 'hals') return <DemoVieillissement key="g-hals" o={{ sup: 'acier', climat: 'montagne', add: { uv: true, zinc: true }, pigment: 'rutile' }} tFin={4} etroit={etroit}/>;
     if (idE === 'tio2') return <DemoVieillissement key="g-tio" o={{ sup: 'acier', climat: 'ville', add: { hals: true, zinc: true }, pigment: 'anatase' }} tFin={3} etroit={etroit}/>;
-    if (idE === 'bois') return <DemoVieillissement key="g-bois" o={{ sup: 'bois', climat: 'montagne', add: { hydro: true }, pigment: 'rutile' }} tFin={3} etroit={etroit}/>;
+    if (idE === 'bois') return <DemoVieillissement key="g-bois" o={{ sup: 'bois', climat: 'montagne', add: { hydro: true }, pigment: 'rutile' }} tFin={2} etroit={etroit}/>;
     if (idE === 'hydrolyse') return <SvgHydrolyse/>;
     if (idE === 'respirer') return <DemoVieillissement key="g-bet" o={{ sup: 'beton', climat: 'mer', add: {}, pigment: 'rutile' }} tFin={4} etroit={etroit}/>;
     if (idE === 'rayure') return <DemoVieillissement key="g-ray" o={{ sup: 'acier', climat: 'mer', add: { uv: true, hals: true, barriere: true }, pigment: 'rutile', raye: true }} tFin={2} etroit={etroit}/>;

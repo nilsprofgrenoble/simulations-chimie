@@ -94,7 +94,7 @@ export const PSUP_ANA = [
     ...presenter({ contexte: 'Une crème pour peau très sèche contient de l’eau, du glycérol, de l’huile d’amande douce et des céramides. On veut renforcer l’effet contre la perte d’eau, en particulier la nuit.' }),
     q: 'Quel ingrédient ajouter ?', options: [
       F('Un absorbant UV en plus', 'Il protège du soleil, pas de la perte d’eau.'),
-      F('Davantage d’eau dans la formule', 'Une crème n’apporte pas vraiment d’eau à la peau : il faut l’aider à garder la sienne.'),
+      F('Davantage d’eau dans la formule', 'L’eau ajoutée s’évapore vite : il faut surtout aider la peau à garder la sienne.'),
       V('Un occlusif comme la vaseline', 'Il forme sur la peau un film qui freine l’évaporation.'),
       F('Un pigment anticorrosion', 'Il n’a pas sa place dans un cosmétique.'),
     ],
