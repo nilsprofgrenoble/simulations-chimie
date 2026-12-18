@@ -381,6 +381,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [conservDispo, setConservDispo] = useState(false), [etabsServeur, setEtabsServeur] = useState([]);
+  const [ncUai, setNcUai] = useState('');
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
   const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5);
   useEffect(() => {
@@ -407,7 +408,11 @@ export function SimulationSuiviProf({ naviguer }) {
     // « site » de la classe (supabase/11-energy-at-school.sql) : lecture facultative, sans ce script on garde « paillasse »
     try { const sites = await rest('classes?select=id,site'); c = c.map(x => ({ ...x, site: sites.find(t => t.id === x.id)?.site || 'paillasse' })); setSiteDispo(true); } catch { setSiteDispo(false); }
     // « établissement » de la classe (supabase/13-classement.sql) : lecture facultative
-    try { const et = await rest('classes?select=id,etablissement'); c = c.map(x => ({ ...x, etablissement: et.find(t => t.id === x.id)?.etablissement || '' })); setEtabDispo(true); } catch { setEtabDispo(false); }
+    try {
+      let et;
+      try { et = await rest('classes?select=id,etablissement,etablissement_uai'); } catch { et = await rest('classes?select=id,etablissement'); }   // etablissement_uai : supabase/83
+      c = c.map(x => { const t = et.find(y => y.id === x.id) || {}; return { ...x, etablissement: t.etablissement || '', etablissement_uai: t.etablissement_uai || '' }; }); setEtabDispo(true);
+    } catch { setEtabDispo(false); }
     // Établissements déjà utilisés par les collègues (supabase/82-etablissements-connus.sql) : proposés à la saisie ; liste vide sans ce script
     try { const l = await rest('rpc/etablissements_connus', { method: 'POST', corps: {} }); setEtabsServeur(Array.isArray(l) ? l : []); } catch { setEtabsServeur([]); }
     // « classement_classe » (supabase/48-classement-de-classe.sql) : ouvert par défaut ; lecture facultative
@@ -486,9 +491,9 @@ export function SimulationSuiviProf({ naviguer }) {
     proteger(async () => {
       const r = await fonctionComptes('creer_classe', { nom: nc.nom, prefixe: nc.prefixe, nombre: Number(nc.nombre), ...(energy ? { site: nc.site } : {}) });
       const etabNouv = etabDispo ? etabCanonique(nc.etab === undefined ? etabSuggere : nc.etab, etabsConnus) : '';
-      if (etabNouv.length >= 2 && etabNouv.length <= 60) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { etablissement: etabNouv } }); } catch { /* indiquable ensuite dans Réglages */ } }
+      if (etabNouv.length >= 2 && etabNouv.length <= 60) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { etablissement: etabNouv, ...(ncUai ? { etablissement_uai: ncUai } : {}) } }); } catch { /* indiquable ensuite dans Réglages */ } }
       if (nc.deuxAns && conservDispo) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { deux_ans: true } }); } catch { /* réglage modifiable ensuite dans Réglages */ } }
-      await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false, etab: undefined }); setPrefixeSaisi(false);
+      await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false, etab: undefined }); setNcUai(''); setPrefixeSaisi(false);
     });
   };
   const ajouter = () => proteger(async () => {
@@ -517,16 +522,16 @@ export function SimulationSuiviProf({ naviguer }) {
     setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, classement_classe: actif } : c)));
     setMsg(actif ? 'Classement de la classe ouvert : seuls les élèves de la classe le voient.' : 'Classement de la classe fermé.');
   });
-  const enregistrerEtab = etablissement => proteger(async () => {
-    await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { etablissement: etablissement || null } });
-    setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, etablissement } : c)));
+  const enregistrerEtab = (etablissement, uai) => proteger(async () => {
+    await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { etablissement: etablissement || null, ...(uai || classe.etablissement_uai ? { etablissement_uai: uai || null } : {}) } });
+    setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, etablissement, etablissement_uai: uai || '' } : c)));
     setMsg(etablissement ? `Établissement enregistré : « ${etablissement} ». Les élèves de cette classe qui l’ont choisi peuvent apparaître dans le classement public.` : 'Établissement effacé : plus aucun élève de cette classe n’apparaît dans le classement public.');
   });
   // Bandeau « Ouvrir le classement » : indique l'établissement de la classe affichée (et, si le professeur le veut, de ses autres classes qui n'en ont pas)
-  const ouvrirClassement = (etablissement, aussi) => proteger(async () => {
+  const ouvrirClassement = (etablissement, aussi, uai) => proteger(async () => {
     const ids = [classeId, ...(aussi ? autresSansEtab.map(c => c.id) : [])];
-    await rest(`classes?id=in.(${ids.join(',')})`, { method: 'PATCH', corps: { etablissement } });
-    setClasses(cs => cs.map(c => (ids.includes(c.id) ? { ...c, etablissement } : c)));
+    await rest(`classes?id=in.(${ids.join(',')})`, { method: 'PATCH', corps: { etablissement, ...(uai ? { etablissement_uai: uai } : {}) } });
+    setClasses(cs => cs.map(c => (ids.includes(c.id) ? { ...c, etablissement, ...(uai ? { etablissement_uai: uai } : {}) } : c)));
     setMsg(`Classement ouvert${ids.length > 1 ? ` pour ${ids.length} classes` : ''} : « ${etablissement} ». Chaque élève choisit maintenant son pseudo et coche, s’il le souhaite, « Apparaître dans le classement public » (onglet « Ma classe » de son espace).`);
   });
   const anPurge = prochainePurge();
@@ -680,7 +685,7 @@ export function SimulationSuiviProf({ naviguer }) {
               </select></label>)}
           {etabDispo && (
             <label style={{ fontSize: 13, fontWeight: 700 }}>Établissement <span style={{ fontWeight: 400, color: KIT.txt2 }}>(facultatif)</span><br />
-              <ChampEtablissement id="etab-creation" valeur={nc.etab === undefined ? etabSuggere : nc.etab} onChange={v => setNc({ ...nc, etab: v })} connus={etabsConnus} /></label>)}
+              <ChampEtablissement id="etab-creation" valeur={nc.etab === undefined ? etabSuggere : nc.etab} uai={ncUai} onChange={(v, u) => { setNc({ ...nc, etab: v }); setNcUai(u); }} connus={etabsConnus} /></label>)}
           {conservDispo && (
             <label style={{ fontSize: 13, fontWeight: 700, display: 'flex', gap: 6, alignItems: 'center', minHeight: 36 }}>
               <input type="checkbox" data-deux-ans-creation checked={nc.deuxAns} onChange={e => setNc({ ...nc, deuxAns: e.target.checked })} style={{ width: 18, height: 18, accentColor: '#0b4f94' }} />
