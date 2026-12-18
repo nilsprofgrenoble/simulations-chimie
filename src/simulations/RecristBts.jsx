@@ -61,6 +61,18 @@ function DemoRefroidir({ etroit, rapide = false, Tf = 0, avecGraphe = true }) {
   </div>);
 }
 
+// une étape du protocole dans l’exploration (n : numéro ; courante : étape en cours)
+function Etape({ n, courante, titre, fait, children, aide }) {
+  return (
+    <div style={{ border: `1.5px solid ${n === courante ? '#f59e0b' : '#e2e8f0'}`, background: n === courante ? '#fffbeb' : '#fff', borderRadius: 10, padding: '8px 10px', opacity: n > courante ? 0.6 : 1 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, fontWeight: 700, color: KIT.txt }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: 12, background: fait ? '#15803d' : n === courante ? '#f59e0b' : '#cbd5e1', color: '#fff', fontSize: 13 }}>{fait ? '✓' : n}</span>{titre}
+      </div>
+      {n <= courante && aide && <div style={{ fontSize: 13.5, color: KIT.txt2, margin: '4px 0 0 32px', lineHeight: 1.45 }}>{aide}</div>}
+      {n <= courante && children && <div style={{ margin: '6px 0 0 32px' }}>{children}</div>}
+    </div>);
+}
+
 export function SimulationRecristBts() {
   const [mode, setMode] = useState(() => modeOuverture(CLE));
   useSignalerMode(mode);
@@ -156,7 +168,7 @@ export function SimulationRecristBts() {
   const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
 
   // ---------- exploration ----------
-  const [R, setR] = useState({ V: 80, T: 100, filtre: false, rapide: false, lavage: 'glacee', fini: false }), [touche, setTouche] = useState(false);
+  const [R, setR] = useState({ V: 80, T: 25, filtre: false, rapide: false, lavage: 'glacee', fini: false, chauffe: false }), [touche, setTouche] = useState(false);
   const [anim, setAnim] = useState(null);
   const { V, T, filtre, rapide, lavage, fini } = R;
   const regler = o => { setTouche(true); setAnim(null); setR(x => ({ ...x, fini: false, ...o })); };
@@ -273,46 +285,52 @@ export function SimulationRecristBts() {
     return <SvgCristalliseur/>;
   };
 
+  // étapes de l’exploration (dans l’ordre du protocole ; le thermomètre reste libre)
+  const fait1 = toutDissousChaud && (R.chauffe || filtre), fait2 = filtre, fait3 = filtre && st.cristaux > 0.01 && Tr <= 25, fait4 = fini;
+  const courante = !fait1 ? 1 : !fait2 ? 2 : !fait3 ? 3 : !fait4 ? 4 : 5;
   const exploration = (
     <div className="brec-ex">
       <div className="brec-duo">
         <div>
-          <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: etroit ? '0 4px 6px 48px' : '0 4px 6px' }}>Faites glisser le thermomètre</div>
-          <Erlen T={Tr} V={V} filtre={filtre} rapide={rapide} bain={bain} onT={v => regler({ T: v })} invite={!touche} etroit={etroit} ta={T / 6}/>
+          <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: etroit ? '0 4px 6px 48px' : '0 4px 6px' }}>Le mélange : faites glisser le thermomètre</div>
+          <Erlen T={Tr} V={V} filtre={filtre} rapide={rapide} bain={bain} brut={!R.chauffe} onT={v => regler({ T: v, ...(v >= 99 ? { chauffe: true } : {}) })} invite={!touche} etroit={etroit} ta={T / 6}/>
         </div>
-        <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-          <div role="status" style={{ ...styleBoite, padding: '8px 12px', display: 'grid', gap: 2 }}>
-            {[['acide dissous', `${nb(st.dissous, 2)} g`, BLEU], ['cristaux', `${nb(st.cristaux, 2)} g`, '#ea580c'], ['concentration si tout est dissous', `${nb(c, 0)} g/L`, KIT.txt], ['les cristaux apparaissent vers', ts === null ? '—' : ts >= 100 ? 'plus de 100 °C' : `${nb(ts, 0)} °C`, '#15803d']].map(([a, b, col]) =>
-              <div key={a} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, lineHeight: 1.6 }}><span>{a}</span><strong style={{ color: col, textAlign: 'right' }}>{b}</strong></div>)}
-          </div>
-          <div style={styleBoite}>
+        <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
+          <Etape courante={courante} n={1} titre="Dissoudre à chaud" fait={fait1} aide={!toutDissousChaud ? <span style={{ color: '#b91c1c' }}>Avec {V} mL, tout l’acide ne se dissout pas, même à 100 °C : prenez plus d’eau.</span> : 'Choisissez le volume d’eau, puis portez à l’ébullition.'}>
             {selectChamp('Volume d’eau', 'V', M.LISTE_V.map(v => [v, `${v} mL`]))}
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-              <button type="button" onClick={() => regler({ T: 100, filtre: false })} style={stylePetitBouton(false)}>Chauffer à 100 °C</button>
-              <button type="button" onClick={filtrer} disabled={filtre || Tr < 90 || !toutDissousChaud} style={stylePetitBouton(!filtre && Tr >= 90 && toutDissousChaud, '#57534e')}>{filtre ? 'Filtré à chaud ✓' : 'Filtrer à chaud'}</button>
-              <button type="button" onClick={() => refroidir(false)} style={stylePetitBouton(false, BLEU)}>Refroidir lentement</button>
-              <button type="button" onClick={() => refroidir(true)} style={stylePetitBouton(false, BLEU)}>Plonger dans la glace</button>
+            <button type="button" onClick={() => regler({ T: 100, chauffe: true })} style={{ ...stylePetitBouton(courante === 1, '#b91c1c'), marginTop: 8 }}>Chauffer à 100 °C</button>
+          </Etape>
+          <Etape courante={courante} n={2} titre="Filtrer à chaud" fait={fait2} aide="Les grains insolubles restent sur le filtre ; l’impureté soluble passe avec l’acide dissous.">
+            <button type="button" onClick={filtrer} disabled={filtre || Tr < 90 || !toutDissousChaud} style={stylePetitBouton(!filtre && Tr >= 90 && toutDissousChaud, '#57534e')}>{filtre ? 'Filtré à chaud ✓' : 'Filtrer à chaud'}</button>
+            {!filtre && Tr < 90 && <div style={{ fontSize: 13, color: '#b91c1c', marginTop: 4 }}>Réchauffez d’abord : à froid, l’acide cristalliserait dans le filtre.</div>}
+          </Etape>
+          <Etape courante={courante} n={3} titre="Refroidir : les cristaux se forment" fait={fait3} aide="Lentement à l’air puis dans la glace, ou directement dans la glace. Vous pouvez aussi faire glisser le thermomètre.">
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <button type="button" onClick={() => refroidir(false)} style={stylePetitBouton(courante === 3, BLEU)}>Refroidir lentement (20 °C)</button>
+              <button type="button" onClick={() => refroidir(true)} style={stylePetitBouton(false, BLEU)}>Plonger dans la glace (0 °C)</button>
             </div>
-            {!toutDissousChaud && <div style={{ fontSize: 13.5, color: '#b91c1c', marginTop: 6 }}>Avec {V} mL, tout l’acide ne se dissout pas, même à 100 °C : il faut plus d’eau.</div>}
-            {toutDissousChaud && !filtre && Tr >= 90 && <div style={{ fontSize: 13.5, color: KIT.txt2, marginTop: 6 }}>Tout l’acide est dissous : filtrez à chaud pour retirer les grains insolubles.</div>}
-          </div>
+          </Etape>
+          <Etape courante={courante} n={4} titre="Essorer, laver, sécher" fait={fait4} aide="Filtration sous vide sur büchner : l’eau mère (et l’impureté soluble) part ; on rince les cristaux.">
+            {selectChamp('Lavage des cristaux', 'lavage', [['glacee', '10 mL d’eau glacée'], ['chaude', '10 mL d’eau à 80 °C'], ['sans', 'sans lavage']])}
+            <button type="button" onClick={() => { setTouche(true); setR(x => ({ ...x, fini: true })); }} disabled={st.cristaux < 0.01 || Tr > 60} style={{ ...styleBouton(st.cristaux >= 0.01 && Tr <= 60, '#15803d'), marginTop: 8 }}>Essorer, laver et peser</button>
+            {Tr > 60 && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4 }}>Refroidissez d’abord (60 °C au plus).</div>}
+          </Etape>
+          <Etape courante={courante} n={5} titre="Rendement et pureté" fait={false} aide={fini ? null : 'Le résultat s’affiche après l’essorage.'}>
+            {fini && <div role="status" style={{ fontSize: 14, lineHeight: 1.7, color: KIT.txt }}>
+              <div>Cristaux secs : <strong>{nb(mSec, 2)}{NB}g</strong> · rendement <strong style={{ color: '#ea580c' }}>{nb(eta, 0)}{NB}%</strong></div>
+              <div>Impuretés dans les cristaux : <strong>{nb(100 * pur.w, pur.w < 0.01 ? 2 : 1)}{NB}%</strong></div>
+              <button type="button" onClick={() => { setAnim(null); setR(x => ({ ...x, T: 25, filtre: false, rapide: false, fini: false, chauffe: false })); }} style={{ ...stylePetitBouton(false), marginTop: 6 }}>↻ Recommencer avec un nouveau brut</button>
+            </div>}
+          </Etape>
         </div>
       </div>
-      {!touche && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Faites glisser le thermomètre vers le bas pour refroidir la solution : les cristaux apparaissent.</div>}
+      {!touche && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Suivez les étapes numérotées, ou faites glisser le thermomètre pour voir les cristaux apparaître.</div>}
+      {fini && <Kofler ech={[{ nom: 'brut', ...FUS_BRUT }, { nom: 'vos cristaux', ...fus }]} etroit={etroit} titre="Contrôle de pureté au banc Kofler"/>}
       <div className="brec-duo2">
         <GrapheSol point={{ T, c }} etroit={etroit} titre="Gros point : tout l’acide rapporté au volume d’eau"/>
-        <div style={styleBoite}>
-          <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt }}>Essorer, laver, sécher</div>
-          {selectChamp('Lavage des cristaux', 'lavage', [['glacee', '10 mL d’eau glacée'], ['chaude', '10 mL d’eau à 80 °C'], ['sans', 'sans lavage']])}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
-            <button type="button" onClick={() => { setTouche(true); setR(x => ({ ...x, fini: true })); }} disabled={st.cristaux < 0.01 || Tr > 60} style={styleBouton(st.cristaux >= 0.01 && Tr <= 60, '#15803d')}>Essorer et peser</button>
-          </div>
-          {Tr > 60 && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Refroidissez d’abord (60 °C au plus).</div>}
-          {fini && <div role="status" style={{ marginTop: 8, fontSize: 14, lineHeight: 1.7, color: KIT.txt }}>
-            <div>Cristaux secs : <strong>{nb(mSec, 2)}{NB}g</strong> · rendement <strong style={{ color: '#ea580c' }}>{nb(eta, 0)}{NB}%</strong></div>
-            <div>Impuretés dans les cristaux : <strong>{nb(100 * pur.w, pur.w < 0.01 ? 2 : 1)}{NB}%</strong></div>
-            <Kofler ech={[{ nom: 'brut', ...FUS_BRUT }, { nom: 'vos cristaux', ...fus }]} etroit={etroit}/>
-          </div>}
+        <div role="status" style={{ ...styleBoite, padding: '8px 12px', display: 'grid', gap: 2, alignSelf: 'start' }}>
+          {[['acide dissous', `${nb(st.dissous, 2)} g`, BLEU], ['cristaux', `${nb(st.cristaux, 2)} g`, '#ea580c'], ['concentration si tout est dissous', `${nb(c, 0)} g/L`, KIT.txt], ['les cristaux apparaissent vers', ts === null ? '—' : ts >= 100 ? 'plus de 100 °C' : `${nb(ts, 0)} °C`, '#15803d']].map(([a, b, col]) =>
+            <div key={a} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 14, lineHeight: 1.6 }}><span>{a}</span><strong style={{ color: col, textAlign: 'right' }}>{b}</strong></div>)}
         </div>
       </div>
     </div>);

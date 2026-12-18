@@ -43,7 +43,7 @@ function useSansDefilement(actif) {
   }, [actif]);
   return ref;
 }
-export function Erlen({ T, V, m = M.M_ACIDE, filtre = false, rapide = false, bain = 'plaque', onT, invite = false, etroit = false, titre, ta = 0, montreValeurs = true }) {
+export function Erlen({ T, V, m = M.M_ACIDE, filtre = false, rapide = false, bain = 'plaque', onT, invite = false, etroit = false, titre, ta = 0, montreValeurs = true, sansImpurete = false, legende = true, brut = false }) {
   const f = etroit ? 1.25 : 1, refPoignee = useSansDefilement(!!onT);
   const st = M.etat(m, V, T), yL = yNiveau(V);
   const chaudJamais = bain === 'plaque' && T >= 99;
@@ -53,8 +53,13 @@ export function Erlen({ T, V, m = M.M_ACIDE, filtre = false, rapide = false, bai
     return <Cristal key={i} x={E.cx - dl + 2 * dl * rnd0(i + 11)} y={y} L={rapide ? 7 + 3 * rnd0(i) : 16 + 8 * rnd0(i)} e={rapide ? 1.8 : 3.4} a={-35 + 70 * rnd0(i + 21)}/>;
   });
   const enSuspension = rapide && st.cristaux > 0.05 ? Array.from({ length: 10 }, (_, i) => <Cristal key={`s${i}`} x={E.cx - 40 + 80 * rnd0(i + 50)} y={yL + 20 + (E.bas - yL - 40) * rnd0(i + 60) + 4 * Math.sin(ta * 3 + i)} L={6} e={1.6} a={60 * rnd0(i)}/>) : null;
-  const nonDissous = M.etat(m, V, 100).cristaux > 0.02 && st.cristaux > 0.02 && T >= 90;   // poudre qui ne se dissout pas, même à 100 °C (trop peu de solvant)
+  const nonDissous = (M.etat(m, V, 100).cristaux > 0.02 && st.cristaux > 0.02 && T >= 90) || (brut && st.cristaux > 0.02);   // brut pas encore chauffé, ou trop peu de solvant   // poudre qui ne se dissout pas, même à 100 °C (trop peu de solvant)
   const grains = !filtre ? Array.from({ length: 14 }, (_, i) => <circle key={`g${i}`} cx={E.cx - 50 + 100 * rnd0(i + 80)} cy={E.bas - 3 - 5 * rnd0(i + 90)} r={1.8 + 1.4 * rnd0(i + 7)} fill="#57534e"/>) : null;
+  // impureté soluble : dissoute, donc répartie dans toute la solution (elle bouge un peu)
+  const dissoute = sansImpurete || (brut && nonDissous) ? null : Array.from({ length: 22 }, (_, i) => {
+    const y = yL + 8 + (E.bas - yL - 16) * rnd0(i + 300), dl = demiL(y) - 8;
+    return <circle key={`d${i}`} cx={E.cx - dl + 2 * dl * rnd0(i + 310) + 2 * Math.sin(ta * 2 + i)} cy={y + 2 * Math.cos(ta * 2 + i)} r="2.3" fill="#a855f7" opacity=".75"/>;
+  });
   const bulles = chaudJamais ? Array.from({ length: 12 }, (_, i) => { const ph = (ta * 0.8 + rnd0(i)) % 1, y = E.bas - 6 - ph * (E.bas - yL - 10); return <circle key={`b${i}`} cx={E.cx - 44 + 88 * rnd0(i + 30) + 3 * Math.sin(ph * 8)} cy={y} r={2 + 2 * rnd0(i + 4)} fill="none" stroke="#7dd3fc" strokeWidth="1.3"/>; }) : null;
   const reglerT = ev => { const { Y } = coordSvg(ev.currentTarget.ownerSVGElement, ev); const v = Math.round(Math.max(0, Math.min(100, (TH.y0 - Y) / (TH.y0 - TH.y1) * 100)) / M.PAS_T) * M.PAS_T; onT(v); };
   const sature = T < 100 && st.cristaux > 0.005 && !nonDissous;
@@ -84,6 +89,7 @@ export function Erlen({ T, V, m = M.M_ACIDE, filtre = false, rapide = false, bai
         <g clipPath="url(#brec-clip)">
           <rect x={E.cx - E.demi} y={yL} width={2 * E.demi} height={E.bas - yL + 8} fill="url(#brec-eau)"/>
           {grains}
+          {dissoute}
           {nonDissous && Array.from({ length: Math.min(40, Math.round(st.cristaux * 12)) }, (_, i) => <circle key={`p${i}`} cx={E.cx - 48 + 96 * rnd0(i + 40)} cy={E.bas - 3 - 9 * rnd0(i + 41)} r={2.4} fill="#f8fafc" stroke="#94a3b8" strokeWidth=".8"/>)}
           {!nonDissous && cristaux}
           {enSuspension}
@@ -91,6 +97,7 @@ export function Erlen({ T, V, m = M.M_ACIDE, filtre = false, rapide = false, bai
         </g>
         <path d={erlPath()} fill="none" stroke={VERRE} strokeWidth="2.4" strokeLinejoin="round"/>
         <line x1={E.cx - demiL(yL) + 3} x2={E.cx + demiL(yL) - 3} y1={yL} y2={yL} stroke="#93c5fd" strokeWidth="1.6"/>
+        {!filtre && <g><line x1={E.cx - 60} y1={E.bas - 4} x2={26} y2={E.bas - 40} stroke={GRIS} strokeWidth="1.2"/><Tx x={10} y={E.bas - 46} a="start" s={11.5 * f} c="#57534e">grains</Tx><Tx x={10} y={E.bas - 32 + 0} a="start" s={11.5 * f} c="#57534e">insolubles</Tx></g>}
         {[100, 150, 200].map(v => <g key={v}><line x1={E.cx - demiL(yNiveau(v)) + 4} x2={E.cx - demiL(yNiveau(v)) + 16} y1={yNiveau(v)} y2={yNiveau(v)} stroke="#cbd5e1" strokeWidth="1.3"/></g>)}
         {/* thermomètre plongé (réglable) */}
         <rect x={TH.x - 7} y={TH.y1 - 8} width="14" height={TH.y0 - TH.y1 + 14} rx="7" fill="#fff" stroke={VERRE} strokeWidth="1.8"/>
@@ -107,8 +114,14 @@ export function Erlen({ T, V, m = M.M_ACIDE, filtre = false, rapide = false, bai
           <Tx x={TH.x} y={TH.y1 - 13} s={12 * f} c="#c2410c">↕ glisser</Tx>
         </g>}
         {montreValeurs && <Tx x={E.cx} y={36} s={14 * f}>{`${V} mL d’eau · ${T} °C`}</Tx>}
-        {montreValeurs && <Tx x={E.cx} y={58} s={12.5 * f} c={nonDissous ? ROUGE : sature ? ORANGE : VERT}>{nonDissous ? 'du solide ne se dissout pas' : sature ? 'des cristaux se forment' : 'tout est dissous'}</Tx>}
+        {montreValeurs && <Tx x={E.cx} y={58} s={12.5 * f} c={brut && nonDissous ? GRIS : nonDissous ? ROUGE : sature ? ORANGE : VERT}>{brut && nonDissous ? 'le brut, pas encore dissous' : nonDissous ? 'du solide ne se dissout pas' : sature ? 'des cristaux se forment' : 'tout est dissous'}</Tx>}
       </svg>
+      {legende && <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 14px', justifyContent: 'center', fontSize: 12.5, color: KIT.txt, marginTop: 4 }}>
+        <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 5, background: '#a855f7', marginRight: 4, verticalAlign: 'middle' }}/>impureté soluble : dissoute, dans toute la solution</span>
+        <span><span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 5, background: '#57534e', marginRight: 4, verticalAlign: 'middle' }}/>grains insolubles : au fond, retirés par la filtration à chaud</span>
+        <span><span style={{ display: 'inline-block', width: 14, height: 7, background: '#f8fafc', border: '1px solid #94a3b8', marginRight: 4, verticalAlign: 'middle' }}/>cristaux d’acide benzoïque</span>
+        <span>l’acide dissous ne se voit pas</span>
+      </div>}
     </div>);
 }
 
