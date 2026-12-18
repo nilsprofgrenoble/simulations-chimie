@@ -184,6 +184,14 @@ export default {
   ],
 
   // ───────────────────────── S7 · Formulation : mouillage ─────────────────────────
+  'bts-materiaux': [
+    { id: 'adh-mecanismes', nom: 'Pourquoi ça adhère : contact, mouillage, mécanismes ; améliorer l’adhésion', capacite: 'Améliorer les propriétés d’adhésion d’un produit en intervenant sur sa formulation et sa mise en œuvre (préparation, application, séchage).',
+      refs: [...A('adh-ana-bois', 'adh-ana-silane', 'adh-ana-corona')] },
+    { id: 'adh-tests', nom: 'Tests d’adhérence : quadrillage, arrachement, pelage', capacite: 'Mettre en œuvre différents tests d’adhérence : quadrillage, arrachement, pelage…',
+      refs: [...A('adh-ana-pelage'), ...VV('adh-val-quadrillage', 'adh-val-plot'), '34:adh-sapp-donnees', ...R('adh-calcul')] },
+    { id: 'adh-rupture', nom: 'Rupture adhésive ou cohésive ; rapport cohésion / adhésion', capacite: 'Distinguer expérimentalement une rupture cohésive et une rupture adhésive. ; Modifier le rapport cohésion/adhésion en intervenant sur la formulation et la mise en œuvre.',
+      refs: [...A('adh-ana-souscuit', 'adh-ana-beton'), ...VV('adh-val-cohesive', 'adh-val-surcuit')] },
+  ],
   'bts-mouillage': [
     { id: 'tension-angle', nom: 'Tension superficielle et angle de contact', capacite: 'Mettre en œuvre une méthode de mesure de la tension interfaciale ; identifier les situations de mouillage total, partiel et non mouillage selon l’angle de raccordement.',
       refs: [...A('angc-ana-situation'), ...VV('angc-val-wilhelmy')] },

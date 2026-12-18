@@ -4495,5 +4495,18 @@
  "77:plausible:brec-val-plus100": "VAL1099",
  "77:plausible:brec-val-unite": "VAL1100",
  "77:plausible:brec-val-fusion": "VAL1101",
- "36:brec-calcul": "REA453"
+ "36:brec-calcul": "REA453",
+ "34:adh-sapp-donnees.0": "SAPP1077",
+ "34:adh-sapp-donnees.1": "SAPP1078",
+ "37:prevoir:adh-ana-bois": "ANA1868",
+ "37:prevoir:adh-ana-silane": "ANA1869",
+ "37:prevoir:adh-ana-corona": "ANA1870",
+ "37:prevoir:adh-ana-souscuit": "ANA1871",
+ "37:prevoir:adh-ana-beton": "ANA1872",
+ "37:prevoir:adh-ana-pelage": "ANA1873",
+ "77:plausible:adh-val-quadrillage": "VAL1102",
+ "77:plausible:adh-val-plot": "VAL1103",
+ "77:plausible:adh-val-cohesive": "VAL1104",
+ "77:plausible:adh-val-surcuit": "VAL1105",
+ "36:adh-calcul": "REA454"
 }
