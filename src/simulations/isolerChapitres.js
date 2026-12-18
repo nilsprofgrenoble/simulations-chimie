@@ -220,6 +220,7 @@ export const SPECS = {
   'bts-rheologie': [`τ = η·γ̇ | τ Pa ; η Pa·s 0.01 50 ; γ̇ s⁻¹ 1 1000`, `ν = η/ρ | ν m²·s⁻¹ ; η Pa·s 1e-3 1 ; ρ kg·m⁻³ 800 1500`],
   'bts-tensioactifs': [`φ = V_d/V_t | φ - ; V_d mL 5 40 ; V_t mL 50 100`, `w = m_s/m_t | w - ; m_s g 1 20 ; m_t g 50 200`],
   'bts-mouillage': [`F = γ·p | F mN ; γ mN·m⁻¹ 20 73 ; p m 0.03 0.08`],
+  'bts-identifier': [`α = [α]·ℓ·c | α ° ; [α] °·dm⁻¹·g⁻¹·mL 30 120 ; ℓ dm 1 2 ; c g·mL⁻¹ 0.02 0.15`],
   'bts-durabilite': [`N = n/(V·f) | N UFC·g⁻¹ ; n - 30 300 int ; V mL 0.1 1 ; f - 0.0001 0.1`, `AF = t_nat/t_acc | AF - ; t_nat semaine 20 100 ; t_acc semaine 2 10`],
   'bts-materiaux': [`σ = F/S | σ MPa ; F N 300 3000 ; S mm² 150 2000`, `E = σ/ε | E MPa ; σ MPa 5 60 ; ε - 0.002 0.02`],
   'bts-films': [`A = ε·ℓ·c | A - ; ε L·mol⁻¹·cm⁻¹ 5000 30000 ; ℓ cm 0.001 0.005 ; c mol·L⁻¹ 0.01 0.05`, `t_COV = m_COV/V | t_COV g·L⁻¹ ; m_COV g 20 400 ; V L 0.5 1`, `E_s = m_r/m_i | E_s - ; m_r g 30 70 ; m_i g 80 120`],

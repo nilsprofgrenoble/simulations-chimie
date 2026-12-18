@@ -188,6 +188,14 @@ export default {
   ],
 
   // ───────────────────────── S7 · Formulation : mouillage ─────────────────────────
+  'bts-identifier': [
+    { id: 'rgp-fusion', nom: 'Température de fusion et palier de distillation', capacite: 'Mesurer une température de fusion. ; Relever la température d’un palier de distillation. ; Comparer les données tabulées aux valeurs mesurées et interpréter d’éventuels écarts.',
+      refs: [...A('rgp-ana-etalon', 'rgp-ana-pression'), ...VV('rgp-val-fusion')] },
+    { id: 'rgp-indice', nom: 'Indice de réfraction et densité', capacite: 'Mesurer un indice de réfraction à une température donnée. ; Mesurer et exploiter des valeurs de densité. ; Extraire d’une banque de données des informations sur les propriétés physiques des espèces chimiques.',
+      refs: [...A('rgp-ana-indice-t', 'rgp-ana-densite'), ...VV('rgp-val-indice', 'rgp-val-densite')] },
+    { id: 'rgp-polar', nom: 'Pouvoir rotatoire et loi de Biot', capacite: 'Mesurer un pouvoir rotatoire afin de déterminer une concentration, d’identifier une espèce chimique, d’effectuer le suivi temporel d’une transformation chimique. ; Citer et exploiter la loi de Biot.',
+      refs: [...S('rgp-sapp-donnees'), ...A('rgp-ana-carvone', 'rgp-ana-suivi'), ...VV('rgp-val-biot'), ...R('rgp-calcul')] },
+  ],
   'bts-durabilite': [
     { id: 'lgv-microbes', nom: 'Microbes : prolifération et choix du conservateur', capacite: 'Expliquer le choix d’une méthode de protection selon le problème rencontré (bactéries, algues, moisissure). ; Décrire le mode d’action des conservateurs antimicrobiens (bactériostatique, bactéricide, fongistatique, fongicide).',
       refs: [...A('lgv-ana-facade', 'lgv-ana-benzoique', 'lgv-ana-aw'), ...VV('lgv-val-statique')] },

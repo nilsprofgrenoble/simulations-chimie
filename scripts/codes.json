@@ -4547,5 +4547,18 @@
  "77:plausible:lgv-val-denombrement": "VAL1115",
  "77:plausible:lgv-val-af": "VAL1116",
  "77:plausible:lgv-val-rance": "VAL1117",
- "36:lgv-calcul": "REA457"
+ "36:lgv-calcul": "REA457",
+ "34:rgp-sapp-donnees.0": "SAPP1085",
+ "34:rgp-sapp-donnees.1": "SAPP1086",
+ "37:prevoir:rgp-ana-etalon": "ANA1892",
+ "37:prevoir:rgp-ana-pression": "ANA1893",
+ "37:prevoir:rgp-ana-indice-t": "ANA1894",
+ "37:prevoir:rgp-ana-densite": "ANA1895",
+ "37:prevoir:rgp-ana-carvone": "ANA1896",
+ "37:prevoir:rgp-ana-suivi": "ANA1897",
+ "77:plausible:rgp-val-fusion": "VAL1118",
+ "77:plausible:rgp-val-indice": "VAL1119",
+ "77:plausible:rgp-val-biot": "VAL1120",
+ "77:plausible:rgp-val-densite": "VAL1121",
+ "36:rgp-calcul": "REA458"
 }
