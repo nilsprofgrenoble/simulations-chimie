@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Frac, Formule } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, VoirCorrection, Frac, Formule } from "../commun";
 import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import * as M from "./rmatModele";
@@ -20,7 +20,7 @@ import { MachineTraction, GrapheTraction, Durometre, SvgDeformations, SvgContrai
 // ====================================================
 const NB = M.NB, nb = M.nbf, nbs = M.nbs;
 const SIM_ID = 449, CLE = 'rmat-guide-v1';
-declarerDefis(SIM_ID, [['module', 'Module d’élasticité'], ['lire', 'Lire une courbe de traction']]);
+declarerDefis(SIM_ID, [['module', 'Rigide ou souple : comparer deux éprouvettes'], ['lire', 'Comparer deux courbes de traction']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
@@ -53,19 +53,19 @@ export function SimulationResistanceMecaBts() {
       retenirTitre: 'Quatre déformations', retenir: <><SvgDeformations/><ul style={ULS}><li>Le comportement dépend de la sollicitation.</li><li>Béton : résiste bien en compression, mal en flexion.</li></ul></>,
       texte: <>On étire à vitesse constante une éprouvette haltère de PVC rigide ; sa partie utile mesure L₀{NB}={NB}{M.L0}{NB}mm de long, pour une section S₀ de 10{NB}mm{NB}×{NB}4{NB}mm. La machine mesure la force F. Pour comparer des éprouvettes de tailles différentes, on calcule la <strong>contrainte</strong> :
         <Formule><mi>σ</mi><mo>=</mo><mfrac><mi>F</mi><msub><mi>S</mi><mn>0</mn></msub></mfrac></Formule>
-        avec F en N et S₀ en mm² : σ est en N/mm², c’est-à-dire en MPa. La machine indique ici F{NB}={NB}1{NB}200{NB}N.</>,
-      tache: { type: 'num', q: 'Quelle est la contrainte σ ? (en MPa)', unite: 'MPa', vrai: M.parcSigma(), tol: 0.02, affiche: v => nb(v, 0), cs: 2, carnet: 'σ (traction)',
-        calcul: ['S₀ = 10 mm × 4 mm = 40 mm².', 'σ = frac(1 200 N|40 mm²) = 30 N/mm² = 30 MPa.'],
-        pieges: [[1200 / 14, 'S₀ est une surface : 10 mm × 4 mm, pas 10 + 4.'], [1200 / 400, 'S₀ = 10 × 4 = 40 mm².'], [1200 / 40e-6, 'Gardez S₀ en mm² : 1 N/mm² = 1 MPa.']],
-        expl: 'S₀ = 40 mm² et σ = frac(1 200|40) = 30 MPa.', indice: 'Calculez d’abord S₀ en mm², puis σ = frac(F|S₀) : le résultat est en N/mm², donc en MPa.' } },
+        avec F en N et S₀ en mm² : σ est en N/mm², c’est-à-dire en MPa. On essaie maintenant une seconde éprouvette du même PVC, dont la section est <strong>deux fois plus grande</strong>.</>,
+      tache: { type: 'qcm', q: 'Pour atteindre la même contrainte σ, quelle force faut-il exercer sur la seconde éprouvette ?', ordreFixe: true, bonne: 3,
+        options: ['La même force : σ ne dépend pas de la section', 'Une force plus petite, car la section est plus grande', 'Aucune force : la contrainte ne dépend pas de F', 'Une force plus grande : F est proportionnelle à S₀'],
+        expl: 'σ = frac(F|S₀) : pour une même contrainte, F = σ × S₀ est proportionnelle à la section. Une éprouvette de section deux fois plus grande demande une force deux fois plus grande. C’est pour cela qu’on compare des matériaux par leur contrainte, et non par la force mesurée.',
+        indice: 'Si σ = F / S₀ reste la même et que S₀ double, que doit faire F ?' } },
     { id: 'hooke', titre: 'Le domaine élastique : loi de Hooke',
-      texte: <>Sous ces 30{NB}MPa, l’éprouvette s’est allongée de ΔL{NB}={NB}0,50{NB}mm. On définit la <strong>déformation</strong> ε, sans unité (souvent donnée en %) :
+      texte: <>On définit la <strong>déformation</strong> ε, sans unité (souvent donnée en %) :
         <Formule><mi>ε</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><msub><mi>L</mi><mn>0</mn></msub></mfrac></Formule>
-        Au début de l’essai, la courbe σ{NB}={NB}f(ε) est une droite : c’est la <strong>loi de Hooke</strong>, σ{NB}={NB}E{NB}×{NB}ε. Le <strong>module d’élasticité</strong> E (module d’Young) est la pente de cette droite ; il s’exprime en MPa, ou en GPa pour les matériaux rigides (1{NB}GPa{NB}={NB}1{NB}000{NB}MPa).</>,
-      tache: { type: 'num', q: 'Quel est le module E de ce PVC ? (en GPa)', unite: 'GPa', vrai: M.parcE(), tol: 0.03, affiche: v => nb(v, 1), cs: 2, carnet: 'E du PVC rigide',
-        calcul: ['ε = frac(0,50 mm|50 mm) = 0,010 (soit 1,0 %).', 'E = frac(σ|ε) = frac(30 MPa|0,010) = 3 000 MPa = 3,0 GPa.'],
-        pieges: [[30 / 1 / 1000, 'ε doit être sans unité : 1,0 % = 0,010.'], [3000, 'Le résultat est demandé en GPa : 3 000 MPa = 3,0 GPa.'], [30 * 0.01 / 1000, 'E = frac(σ|ε), pas σ × ε.']],
-        expl: 'ε = 0,010 et E = frac(30|0,010) = 3 000 MPa = 3,0 GPa : l’ordre de grandeur des plastiques rigides (l’acier : environ 210 GPa).', indice: 'Calculez ε sans unité (ΔL et L₀ en mm), puis E = frac(σ|ε) en MPa ; convertissez en GPa.' } },
+        Au début de l’essai, la courbe σ{NB}={NB}f(ε) est une droite : c’est la <strong>loi de Hooke</strong>, σ{NB}={NB}E{NB}×{NB}ε. Le <strong>module d’élasticité</strong> E (module d’Young) est la pente de cette droite ; il s’exprime en MPa, ou en GPa pour les matériaux rigides (1{NB}GPa{NB}={NB}1{NB}000{NB}MPa). Deux éprouvettes A et B, de mêmes dimensions, sont soumises à la même contrainte dans leur domaine élastique : A s’allonge deux fois plus que B.</>,
+      tache: { type: 'qcm', q: 'Laquelle a le plus grand module d’élasticité E ?', ordreFixe: true, bonne: 0,
+        options: ['B : elle s’allonge moins, sous la même contrainte', 'A : c’est elle qui s’allonge le plus des deux', 'Les deux ont le même module, car σ est la même', 'On ne peut pas comparer sans connaître la valeur de σ'],
+        expl: 'Avec σ = E × ε, à contrainte égale la déformation ε est d’autant plus petite que E est grand. B se déforme moins : elle est la plus rigide, son module est le plus grand. Pour les plastiques rigides, E est de l’ordre du GPa ; pour l’acier, il est de l’ordre de 200 GPa.',
+        indice: 'À σ fixée, σ = E × ε : si ε est petite, E est-il grand ou petit ?' } },
     { id: 'domaines', titre: 'Au-delà de la limite d’élasticité',
       retenirTitre: 'Contrainte, déformation, module', retenir: <><SvgContrainte/><ul style={ULS}><li>σ en MPa (N/mm²) ; ε sans unité.</li><li>E : pente de la droite du début de la courbe.</li></ul></>,
       texte: <>On continue d’étirer. Tant que σ reste sous la <strong>limite d’élasticité</strong> σE (environ {Q_PVC.sE}{NB}MPa pour ce PVC), la courbe reste une droite : c’est le <strong>domaine élastique</strong>, où l’éprouvette reprend sa longueur dès qu’on relâche. Au-delà, la courbe s’infléchit : c’est le <strong>domaine plastique</strong>. On étire l’éprouvette jusqu’à ε{NB}={NB}10{NB}%, puis on relâche complètement.</>,
@@ -95,9 +95,9 @@ export function SimulationResistanceMecaBts() {
     { id: 'souplesse', titre: 'Rigide ou souple : le module',
       texte: <>On ajoute un plastifiant au PVC. À 20{NB}°C : PVC rigide, E{NB}≈{NB}3{NB}GPa ; PVC plastifié (gaine de câble, tuyau d’arrosage), E{NB}≈{NB}{Q_PVCP.E}{NB}MPa. La <strong>rigidité</strong> est la résistance à la déformation élastique ; son contraire est la <strong>souplesse</strong>.</>,
       tache: { type: 'qcm', q: 'Que conclure ?', ordreFixe: true, bonne: 2,
-        options: ['Le PVC rigide est 500 fois plus souple', 'Les deux sont aussi souples : même polymère', 'Le PVC plastifié est environ 500 fois plus souple', 'On ne peut rien dire sans la contrainte à la rupture'],
-        expl: 'Un module 500 fois plus petit (3 000 MPa contre 6 MPa) : pour une même contrainte, le PVC plastifié se déforme 500 fois plus. Il est bien plus souple. La souplesse se lit sur la pente du début de la courbe, pas sur la rupture.',
-        indice: 'Convertissez 3 GPa en MPa, puis comparez les pentes : un petit E veut dire…' } },
+        options: ['Le PVC rigide est beaucoup plus souple', 'Les deux sont aussi souples : même polymère', 'Le PVC plastifié est beaucoup plus souple', 'On ne peut rien dire sans la contrainte à la rupture'],
+        expl: 'Le module du PVC plastifié (quelques MPa) est bien plus petit que celui du PVC rigide (3 GPa, soit 3 000 MPa) : pour une même contrainte, il se déforme beaucoup plus. Il est bien plus souple. La souplesse se lit sur la pente du début de la courbe, pas sur la rupture.',
+        indice: 'Comparez les pentes : un petit E veut dire que le matériau est rigide ou souple ?' } },
     { id: 'tg', titre: 'Le froid et la transition vitreuse',
       retenirTitre: 'Courbe et propriétés', retenir: <><SvgProprietes/><ul style={ULS}><li>E petit : souple ; εR petit : peu ductile.</li><li>Fragile : rupture dans le domaine élastique.</li></ul></>,
       texte: <>Le plastifiant abaisse la température de transition vitreuse Tg du PVC (loi de Fox, voir la simulation « Polymères ») : ici, Tg{NB}≈{NB}{M.MATERIAUX.pvcp.Tg}{NB}°C. À 20{NB}°C, au-dessus de Tg, le PVC plastifié est souple. Un tuyau d’arrosage dans ce PVC est resté dehors par une nuit à −40{NB}°C.</>,
@@ -196,32 +196,30 @@ export function SimulationResistanceMecaBts() {
 
   // ---------- défis ----------
   const [typeDefi, setTypeDefi] = useState('module'), [defi, setDefi] = useState(null);
-  const nouveauDefi = t => { const r = M.hasard(); const d = t === 'module' ? M.tirageModule(r) : M.tirageLecture(r); setDefi({ genre: t, d, rep: '', rep2: '', verifie: false }); };
+  // défis par comparaison, sans calcul : deux éprouvettes sous la même force (rigidité) ; deux courbes de traction à lire (résistance, ductilité)
+  const tirageDefi = (t, r) => {
+    const pick = tab => tab[Math.floor(r() * tab.length) % tab.length];
+    if (t === 'module') {
+      const F = pick([1000, 1200, 1500, 1800]), dA = pick([0.2, 0.3, 0.4, 0.5]), dB = pick([0.2, 0.3, 0.4, 0.5, 0.8, 1.0].filter(v => Math.abs(v - dA) >= 0.2 && Math.max(v, dA) / Math.min(v, dA) >= 1.5));
+      const quest = r() < 0.5 ? 'rigide' : 'souple';
+      const bonne = (quest === 'rigide') === (dA < dB) ? 'A' : 'B';
+      return { F, dA, dB, quest, bonne };
+    }
+    let A = M.tirageLecture(r), B = M.tirageLecture(r);
+    for (let i = 0; i < 60 && !(Math.abs(A.vraiSm - B.vraiSm) >= 10 && Math.max(A.vraiER, B.vraiER) / Math.min(A.vraiER, B.vraiER) >= 1.5); i++) B = M.tirageLecture(r);
+    const quest = r() < 0.5 ? 'resistant' : 'ductile';
+    const bonne = quest === 'resistant' ? (A.vraiSm > B.vraiSm ? 'A' : 'B') : (A.vraiER > B.vraiER ? 'A' : 'B');
+    return { A: A.q, B: B.q, quest, bonne };
+  };
+  const nouveauDefi = t => { const r = M.hasard(); setDefi({ genre: t, d: tirageDefi(t, r), choix: null, verifie: false }); };
   const choisirDefi = t => { setTypeDefi(t); nouveauDefi(t); };
   const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
   const majDefi = o => setDefi(d => ({ ...d, ...o, verifie: false }));
   const verifier = () => {
-    const d = defi.d;
-    if (defi.genre === 'module') {
-      const tol = 0.04, ok = accepte(lireNombre(defi.rep), defi.rep, d.vrai, tol);
-      const pieges = [[d.vrai / 100, 'ε doit être sans unité (pas en %) : ε = frac(ΔL|L₀).'], [d.vrai * 1000, 'Réponse attendue en GPa : divisez les MPa par 1 000.'], [d.F / (d.dL / d.L) / 1000, 'Il faut d’abord diviser F par S₀ pour obtenir σ.'], [(d.F / d.S) / (d.L / d.dL) / 1000, 'ε = frac(ΔL|L₀), et non frac(L₀|ΔL).']];
-      const msg = ok ? `✓ Juste : E ≈ ${nb(d.vrai, 1)} GPa.` : diagnostiquer(defi.rep, d.vrai, { pieges, tol });
-      setDefi(o => ({ ...o, verifie: true, ok, msg })); noterM(ok); return;
-    }
-    const s = lireNombre(defi.rep), e = lireNombre(defi.rep2);
-    const okS = accepte(s, defi.rep, d.vraiSm, 0.1), okE = accepte(e, defi.rep2, d.vraiER, 0.12);
-    const ok = okS && okE;
-    let msg = '✓ Bonne lecture.';
-    if (!ok) {
-      const pb = [];
-      if (!Number.isFinite(s) || !Number.isFinite(e)) pb.push('Saisissez deux nombres.');
-      else {
-        if (!okS) pb.push(Math.abs(s - d.q.sR) < 0.1 * d.q.sR ? 'σm est le maximum de la courbe, pas la contrainte au moment de la rupture.' : Math.abs(s - d.q.sE) < 0.08 * d.q.sE ? 'Vous avez lu la fin de la droite (limite d’élasticité) : σm est le maximum.' : 'Relisez σm : le point le plus haut de la courbe, sur l’axe vertical.');
-        if (!okE) pb.push(Math.abs(e - d.vraiER / 100) < 0.12 * d.vraiER / 100 ? 'εR est demandé en % : l’axe est gradué en %.' : Math.abs(e - d.q.em * 100) < 0.15 * d.q.em * 100 ? 'Vous avez lu ε au maximum : εR est l’abscisse de la rupture (la croix).' : 'Relisez εR : l’abscisse du point de rupture (la croix), en %.');
-      }
-      msg = pb.join(' ');
-    }
-    setDefi(o => ({ ...o, verifie: true, ok, msg })); noterL(ok);
+    const d = defi.d, ok = defi.choix === d.bonne;
+    const regles = { rigide: 'À force égale, l’éprouvette qui s’allonge le moins est la plus rigide : son module E est le plus grand.', souple: 'À force égale, l’éprouvette qui s’allonge le plus est la plus souple : son module E est le plus petit.', resistant: 'La résistance à la traction σm se lit à la hauteur du point le plus haut de la courbe.', ductile: 'La ductilité se lit sur l’allongement à la rupture εR : l’abscisse de la croix, le point de rupture.' };
+    const msg = ok ? `✓ Juste : c’est l’éprouvette ${d.bonne}.` : defi.choix == null ? 'Choisissez A ou B.' : regles[d.quest];
+    setDefi(o => ({ ...o, verifie: true, ok, msg })); (defi.genre === 'module' ? noterM : noterL)(ok);
   };
   const dc = defi ? defi.d : null;
   const voletDefi = defi && (<div>
@@ -229,32 +227,28 @@ export function SimulationResistanceMecaBts() {
       {[['module', 'Module d’élasticité'], ['lire', 'Lire une courbe']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
     </div>
     {defi.genre === 'module' ? <>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : calculer le module d’un plastique</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Éprouvette de section <strong>{dc.a}{NB}mm{NB}×{NB}{dc.b}{NB}mm</strong> et de longueur utile <strong>L₀{NB}={NB}{dc.L}{NB}mm</strong>. Dans le domaine élastique, sous <strong>F{NB}={NB}{nbs(dc.F)}{NB}N</strong>, elle s’allonge de <strong>ΔL{NB}={NB}{nb(dc.dL, 2)}{NB}mm</strong>. Calculez son module E (en GPa, 2 chiffres significatifs).</div>
-      <label style={{ ...lbl, fontWeight: 700 }}>E = <input inputMode="decimal" value={defi.rep} onChange={ev => majDefi({ rep: ev.target.value })} aria-label="Votre module en gigapascals" style={{ ...champ, width: 110 }}/>{NB}GPa</label>
-      <IndiceDefi cache={defi.verifie && defi.ok}>σ = <Frac haut="F" bas="S₀"/> (MPa), ε = <Frac haut="ΔL" bas="L₀"/> sans unité, E = <Frac haut="σ" bas="ε"/> en MPa, puis 1 GPa = 1 000 MPa.</IndiceDefi>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : rigide ou souple ?</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Deux éprouvettes de mêmes dimensions sont soumises à la même force <strong>F{NB}={NB}{nbs(dc.F)}{NB}N</strong>, dans leur domaine élastique. L’éprouvette A s’allonge de <strong>{nb(dc.dA, 1)}{NB}mm</strong>, la B de <strong>{nb(dc.dB, 1)}{NB}mm</strong>. Laquelle est la plus <strong>{dc.quest === 'rigide' ? 'rigide' : 'souple'}</strong> ?</div>
+      <IndiceDefi cache={defi.verifie && defi.ok}>σ = E × ε : sous la même contrainte, la déformation est d’autant plus petite que le module E est grand. Rigide : E grand ; souple : E petit.</IndiceDefi>
     </> : <>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : lire une courbe de traction</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Sur la courbe d’un plastique inconnu, lisez la résistance à la traction σm (en MPa) et l’allongement à la rupture εR (en %).</div>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        <label style={{ ...lbl, fontWeight: 700 }}>σm = <input inputMode="decimal" value={defi.rep} onChange={ev => majDefi({ rep: ev.target.value })} aria-label="Résistance à la traction lue, en mégapascals" style={{ ...champ, width: 90 }}/>{NB}MPa</label>
-        <label style={{ ...lbl, fontWeight: 700 }}>εR = <input inputMode="decimal" value={defi.rep2} onChange={ev => majDefi({ rep2: ev.target.value })} aria-label="Allongement à la rupture lu, en pourcentage" style={{ ...champ, width: 90 }}/>{NB}%</label>
-      </div>
-      <IndiceDefi cache={defi.verifie && defi.ok}>σm : ordonnée du point le plus haut de la courbe. εR : abscisse du point de rupture (la croix), en %.</IndiceDefi>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : comparer deux courbes de traction</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Deux plastiques, A (violet) et B (bleu), sont essayés dans les mêmes conditions. Lequel est le plus <strong>{dc.quest === 'resistant' ? 'résistant (σm la plus grande)' : 'ductile (εR la plus grande)'}</strong> ?</div>
+      <IndiceDefi cache={defi.verifie && defi.ok}>σm : hauteur du point le plus haut de la courbe. εR : abscisse du point de rupture (la croix).</IndiceDefi>
     </>}
+    <div role="radiogroup" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>{['A', 'B'].map(k => <button key={k} type="button" role="radio" aria-checked={defi.choix === k} onClick={() => majDefi({ choix: k })} style={{ ...stylePetitBouton(defi.choix === k, BLEU), minHeight: 44, minWidth: 110 }}>Éprouvette {k}</button>)}</div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
       <button onClick={() => nouveauDefi(defi.genre)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.msg : `✗ ${defi.msg}`}</div>}
-    <VoirCorrection visible={defi.verifie && !defi.ok && !!String(defi.rep).trim()} key={defi.msg}>
-      {defi.genre === 'module' ? <>S₀ = {dc.a} × {dc.b} = {dc.S}{NB}mm² ; σ = <Frac haut={`${nbs(dc.F)} N`} bas={`${dc.S} mm²`}/> ≈ {nbs(dc.F / dc.S)}{NB}MPa ; ε = <Frac haut={`${nb(dc.dL, 2)} mm`} bas={`${dc.L} mm`}/> ≈ {nbs(dc.dL / dc.L)} ; E = <Frac haut="σ" bas="ε"/> ≈ {nbs(dc.vrai * 1000)}{NB}MPa ≈ <strong>{nb(dc.vrai, 1)}{NB}GPa</strong>.</>
-        : <>σm ≈ <strong>{dc.vraiSm}{NB}MPa</strong> (le maximum) ; εR ≈ <strong>{nbs(dc.vraiER)}{NB}%</strong> (la rupture).</>}
+    <VoirCorrection visible={defi.verifie && !defi.ok && defi.choix != null} key={defi.msg}>
+      {{ rigide: <>À force égale, la plus rigide est celle qui s’allonge le moins : <strong>{dc.bonne}</strong>.</>, souple: <>À force égale, la plus souple est celle qui s’allonge le plus : <strong>{dc.bonne}</strong>.</>,
+        resistant: <>La plus résistante est celle dont le maximum de la courbe est le plus haut : <strong>{dc.bonne}</strong>.</>, ductile: <>La plus ductile est celle dont l’allongement à la rupture est le plus grand : <strong>{dc.bonne}</strong>.</> }[dc.quest]}
     </VoirCorrection>
   </div>);
   const sceneDefi = () => defi && (defi.genre === 'module'
-    ? <MachineTraction u={0.06} F={dc.F} domaine="élastique" etroit={etroit} nom="plastique" titre="Dans le domaine élastique"/>
-    : <GrapheTraction key={defi.d.vraiSm + '-' + defi.d.vraiER} courbes={[{ pts: M.courbe(dc.q, dc.q.eR), couleur: '#7c3aed', rompue: true }]} xmax={Math.ceil(dc.q.eR * 10 + 0.5) / 10} ymax={70} etroit={etroit} titre="Courbe de traction d’un plastique inconnu" aria="Courbe de traction d’un plastique inconnu, à lire"/>);
+    ? <MachineTraction u={0.06} F={dc.F} domaine="élastique" etroit={etroit} nom="éprouvettes A et B" titre="Même force sur A et sur B"/>
+    : <GrapheTraction key={`${dc.A.sm}-${dc.A.eR}-${dc.B.sm}-${dc.B.eR}`} courbes={[{ pts: M.courbe(dc.A, dc.A.eR), couleur: '#7c3aed', rompue: true, nom: 'A', etiquette: { e: dc.A.em, s: dc.A.sm } }, { pts: M.courbe(dc.B, dc.B.eR), couleur: '#0369a1', rompue: true, nom: 'B', etiquette: { e: dc.B.em, s: dc.B.sm } }]} xmax={Math.ceil(Math.max(dc.A.eR, dc.B.eR) * 10 + 0.5) / 10} ymax={70} etroit={etroit} titre="Courbes de traction de deux plastiques" aria="Courbes de traction de deux plastiques A et B, à comparer"/>);
 
   // ---------- panneaux ----------
   const hypotheses = indicesProfond(
@@ -290,8 +284,10 @@ export function SimulationResistanceMecaBts() {
   // ---------- scènes du guidé ----------
   const sceneGuide = () => {
     if (idE === 'deformations') return <SvgDeformations/>;
-    if (idE === 'contrainte') return <MachineTraction u={0.03} F={1200} domaine="élastique" etroit={etroit} nom="PVC rigide" titre="PVC rigide, sous 1 200 N"/>;
-    if (idE === 'hooke') return <GrapheTraction courbes={[{ pts: M.courbe(Q_PVC, 0.015), couleur: M.MATERIAUX.pvc.couleur }]} xmax={0.02} ymax={50} point={{ e: 0.01, s: 30 }} etroit={etroit} titre="Début de la courbe du PVC rigide"/>;
+    if (idE === 'contrainte') return <MachineTraction u={0.03} F={1200} domaine="élastique" etroit={etroit} nom="PVC rigide" titre="PVC rigide sous charge"/>;
+    if (idE === 'hooke') { const mk = E => ({ type: 'ductile', E, sE: 45, sm: 52, em: 0.04, eR: 0.4, sR: 40, eE: 45 / E });
+      const A = mk(1500), B = mk(3000);
+      return <GrapheTraction courbes={[{ pts: M.courbe(A, 0.03), couleur: '#7c3aed', nom: 'A', etiquette: { e: 0.026, s: M.sigma(A, 0.026) } }, { pts: M.courbe(B, 0.015), couleur: '#0369a1', nom: 'B', etiquette: { e: 0.0135, s: M.sigma(B, 0.0135) } }]} xmax={0.03} ymax={50} etroit={etroit} titre="Début des courbes de A et de B"/>; }
     if (idE === 'domaines') return <GrapheTraction courbes={[{ pts: M.courbe(Q_PVC, 0.10), couleur: M.MATERIAUX.pvc.couleur }]} xmax={0.12} ymax={60} point={{ e: 0.10, s: M.sigma(Q_PVC, 0.10) }} etroit={etroit} titre="PVC rigide étiré jusqu’à 10 %"/>;
     if (idE === 'striction') return <div style={{ display: 'grid', gap: 8 }}><MachineTraction u={0.3 / eAxe(Q_PVC)} F={M.sigma(Q_PVC, 0.3) * M.S0} domaine="striction" v={(0.3 - Q_PVC.em) / (Q_PVC.eR - Q_PVC.em)} etroit={etroit} nom="PVC rigide"/>
       <GrapheTraction courbes={[{ pts: M.courbe(Q_PVC, 0.30), couleur: M.MATERIAUX.pvc.couleur }]} xmax={0.45} ymax={60} point={{ e: 0.3, s: M.sigma(Q_PVC, 0.3) }} etroit={etroit}/></div>;

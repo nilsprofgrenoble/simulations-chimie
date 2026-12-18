@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Frac, Formule } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, VoirCorrection, Frac, Formule } from "../commun";
 import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import * as M from "./longModele";
@@ -21,15 +21,13 @@ const puissance = M.puissance;
 // ====================================================
 const NB = M.NB, nb = M.nbf;
 const SIM_ID = 451, CLE = 'long-guide-v1';
-declarerDefis(SIM_ID, [['chal', 'Interpréter un challenge test'], ['af', 'Facteur d’accélération']]);
+declarerDefis(SIM_ID, [['chal', 'Interpréter un challenge test'], ['af', 'Comparer deux enceintes de vieillissement']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
 const champ = { minHeight: 42, fontSize: 16, padding: '4px 8px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt };
 const BLEU = '#0369a1', COL_B = '#c2410c', COL_F = '#15803d';
 const reduitMvt = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const DEN = M.PARC_DEN, N_PARC = M.denombrement(DEN.n, DEN.V, DEN.k), AF_PARC = M.facteurAcceleration(M.PARC_AF.tNat, M.PARC_AF.tAcc);
-const sci = v => { if (!Number.isFinite(v) || v <= 0) return '—'; const e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e); return `${nb(m, 1)}${NB}×${NB}10${String(e).split('').map(c => ({ '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' })[c]).join('')}`; };
 const series = (o, tFin = 28) => { const pts = Array.from({ length: 57 }, (_, i) => { const j = Math.min(tFin, i / 2); return { j, ...M.logN(o, j) }; }); return [{ pts: pts.map(p => ({ j: p.j, L: p.B })), c: COL_B, nom: tFin >= 27 ? 'bactéries' : '' }, { pts: pts.map(p => ({ j: p.j, L: p.F })), c: COL_F, nom: tFin >= 27 ? 'champignons' : '' }]; };
 const CHAL_PARC = { produit: 'creme', pH: 5.5, aw: 0.98, cons: 'melange' };
 
@@ -119,13 +117,13 @@ export function SimulationLongeviteBts() {
         indice: 'Comparez les colonies de bactéries (petits points) et de champignons (duveteux) à J7 et à J14.' } },
     { id: 'denombrement', titre: 'Dénombrer les germes',
       retenirTitre: 'Le challenge test', retenir: <><SvgChallenge/><ul style={ULS}><li>On inocule ≈ 10⁶ germes/g et on dénombre à J2, J7, J14, J28.</li><li>Le conservateur doit faire chuter N, sans remontée.</li></ul></>,
-      texte: <>Pour dénombrer, on dilue 1{NB}g de produit dans 9{NB}mL de diluant (dilution 10⁻¹), puis de 10 en 10 jusqu’à 10⁻³. On étale V = 0,1{NB}mL de la dilution 10⁻³ sur une boîte de gélose ; après incubation, on compte n = 47 colonies (on retient une boîte qui en a entre 30 et 300). Chaque colonie provient d’un germe.
+      texte: <>Pour dénombrer, on dilue 1{NB}g de produit dans 9{NB}mL de diluant (dilution 10⁻¹), puis de 10 en 10. On étale 0,1{NB}mL de plusieurs dilutions sur des boîtes de gélose ; après incubation, chaque colonie provient d’un germe. Pour que le comptage soit fiable, on retient une boîte qui porte <strong>entre 30 et 300 colonies</strong> : en dessous, trop peu de colonies pour être précis ; au-dessus, elles se touchent et on ne sait plus les compter. Puis on remonte au nombre N de germes par gramme de produit :
         <Formule><mi>N</mi><mo>=</mo><mfrac><mi>n</mi><mrow><mi>V</mi><mo>×</mo><mi>f</mi></mrow></mfrac></Formule>
-        avec f le facteur de dilution de la boîte (ici 10⁻³) et V en mL : N est en UFC par gramme de produit.</>,
-      tache: { type: 'num', q: 'Combien de germes N par gramme de produit ? (en UFC/g)', unite: 'UFC/g', vrai: N_PARC, tol: 0.03, affiche: v => sci(v), cs: 2, carnet: 'N germes',
-        calcul: ['N = frac(n|V × f) = frac(47|0,1 × 10⁻³)', 'N = 4,7 × 10⁵ UFC/g.'],
-        pieges: [[DEN.n / DEN.V, 'Il manque le facteur de dilution : la boîte a reçu la dilution 10⁻³.', 0.03], [DEN.n * 1e3, 'Il manque le volume étalé : V = 0,1 mL.', 0.03], [DEN.n * DEN.V * 1e-3, 'On divise n par V × f, on ne multiplie pas.', 0.03]],
-        expl: 'N = 47 / (0,1 × 10⁻³) = 4,7 × 10⁵ UFC/g. Saisie possible : 4,7e5.', indice: 'Divisez le nombre de colonies par le volume étalé (0,1 mL) et par le facteur de dilution (10⁻³).' } },
+        avec n le nombre de colonies, V le volume étalé et f le facteur de dilution de la boîte (N est en UFC par gramme). Résultats après incubation : dilution 10⁻² : un tapis de colonies qui se touchent ; dilution 10⁻³ : 47 colonies ; dilution 10⁻⁴ : 4 colonies.</>,
+      tache: { type: 'qcm', q: 'Quelle boîte faut-il retenir pour dénombrer ?', ordreFixe: true, bonne: 1,
+        options: ['La boîte 10⁻², car elle porte le plus de colonies, donc le plus de précision', 'La boîte 10⁻³ : 47 colonies, entre 30 et 300', 'La boîte 10⁻⁴, car c’est la plus diluée des trois', 'Les trois, en faisant la moyenne des trois résultats'],
+        expl: 'Seule la boîte 10⁻³ a un nombre de colonies dans la zone fiable, entre 30 et 300. La boîte 10⁻² est incomptable, la boîte 10⁻⁴ en porte trop peu pour être précise. On rapporte ensuite le nombre de colonies au volume étalé et à la dilution pour obtenir N par gramme de produit.',
+        indice: 'Quelle boîte porte entre 30 et 300 colonies ?' } },
     { id: 'rancissement', titre: 'L’autre ennemi : l’oxydation',
       texte: <>Une huile ou un beurre végétal <strong>rancit</strong> : ses chaînes insaturées s’oxydent avec le dioxygène de l’air. Il se forme d’abord des hydroperoxydes (mesurés par l’<strong>indice de peroxyde</strong> IP, en meq O₂/kg), qui se décomposent en molécules odorantes (aldéhydes, cétones) : c’est l’odeur de rance. La chaleur, la lumière et les traces de métaux (fer, cuivre) accélèrent la réaction ; elle se fait aussi à l’abri de la lumière (auto-oxydation). Une huile de soin, riche en acides gras insaturés, est vendue dans un flacon transparent posé en vitrine.</>,
       tache: { type: 'qcm', q: 'Quel changement de conditionnement limiterait son rancissement ?', ordreFixe: true, bonne: 2,
@@ -148,10 +146,10 @@ export function SimulationLongeviteBts() {
     { id: 'correlation', titre: 'Corréler les deux méthodes',
       texte: <>Pour une huile de soin, l’indice de peroxyde atteint la limite de 10{NB}meq/kg en t(nat) = {M.PARC_AF.tNat}{NB}semaines sur l’étagère à 25{NB}°C, et en t(acc) = {M.PARC_AF.tAcc}{NB}semaines à l’étuve à 45{NB}°C. Le <strong>facteur d’accélération</strong> AF compare les deux durées pour un même état :
         <Formule><mi>AF</mi><mo>=</mo><mfrac><mrow><mi>t</mi><mo>(</mo><mtext>nat</mtext><mo>)</mo></mrow><mrow><mi>t</mi><mo>(</mo><mtext>acc</mtext><mo>)</mo></mrow></mfrac></Formule></>,
-      tache: { type: 'num', q: 'Que vaut le facteur d’accélération AF ? (sans unité)', unite: '', vrai: AF_PARC, tol: 0.02, affiche: v => nb(v, 0), cs: 1, carnet: 'AF',
-        calcul: ['AF = frac(t(nat)|t(acc)) = frac(48 semaines|6 semaines) = 8.'],
-        pieges: [[M.PARC_AF.tAcc / M.PARC_AF.tNat, 'C’est l’inverse : la durée naturelle est au numérateur.', 0.02], [M.PARC_AF.tNat - M.PARC_AF.tAcc, 'AF est un rapport, pas une différence.', 0.02]],
-        expl: 'AF = 48 / 6 = 8 : une semaine à l’étuve « vaut » environ 8 semaines sur l’étagère, pour ce produit et ce défaut. On ne peut s’en servir que si la corrélation a été vérifiée sur plusieurs formules : les deux méthodes doivent les classer dans le même ordre.', indice: 'Durée naturelle divisée par durée accélérée, dans la même unité.' } },
+      tache: { type: 'qcm', q: 'Que traduit un facteur d’accélération AF supérieur à 1 ?', ordreFixe: true, bonne: 1,
+        options: ['L’étuve fait vieillir le produit moins vite que l’étagère', 'L’étuve fait vieillir le produit plus vite que l’étagère', 'L’étuve et l’étagère le font vieillir à la même vitesse', 'Le test n’est pas corrélé au vieillissement réel'],
+        expl: 'L’état limite est atteint en moins de temps à l’étuve qu’à l’étagère : t(acc) est plus petite que t(nat), donc AF est supérieur à 1. Plus AF est grand, plus l’essai accélère le vieillissement. On ne peut s’en servir que si la corrélation a été vérifiée sur plusieurs formules : les deux méthodes doivent les classer dans le même ordre.',
+        indice: 'Quelle durée est la plus courte, t(nat) ou t(acc) ? Que donne alors le rapport t(nat) / t(acc) ?' } },
     { id: 'expertise', titre: 'Une réclamation : la formule ou l’usage ?',
       retenirTitre: 'Vieillissement naturel et accéléré', retenir: <><SvgCorrelation/><ul style={ULS}><li>Accéléré : plus chaud, mais mêmes défauts que dans la réalité.</li><li>Corrélation : mêmes défauts, même classement des formules.</li></ul></>,
       texte: <>Un client se plaint : son shampooing sent mauvais et a changé de couleur deux mois après ouverture. Au laboratoire, on analyse l’échantillon du même lot conservé au laboratoire (lot témoin) : il est sain, et son challenge test de mise sur le marché était conforme. Le client explique qu’il rajoute de l’eau dans le flacon pour finir le produit, et qu’il le laisse ouvert dans la douche.</>,
@@ -200,7 +198,7 @@ export function SimulationLongeviteBts() {
   // ---------- défis ----------
   const [typeDefi, setTypeDefi] = useState('chal'), [defi, setDefi] = useState(null);
   const ORDRE_V = ['conforme', 'bacteries', 'champignons', 'deux'];
-  const nouveauDefi = ty => { const r = M.hasard(); if (ty === 'chal') { const o = M.tirageChallenge(r); setDefi({ genre: 'chal', o, choix: null, verifie: false }); } else setDefi({ genre: 'af', d: M.tirageAF(r), rep: '', verifie: false }); };
+  const nouveauDefi = ty => { const r = M.hasard(); if (ty === 'chal') { const o = M.tirageChallenge(r); setDefi({ genre: 'chal', o, choix: null, verifie: false }); } else { const pick = t => t[Math.floor(r() * t.length) % t.length]; const tNat = pick([36, 48, 60]), tA = pick([3, 4, 5, 6]), tB = pick([6, 8, 9, 12].filter(v => v >= tA + 2)); const inv = r() < 0.5; const A = inv ? tB : tA, B = inv ? tA : tB; setDefi({ genre: 'af', d: { tNat, A, B, bonne: A < B ? 'A' : 'B' }, choix: null, verifie: false }); } };
   const choisirDefi = ty => { setTypeDefi(ty); nouveauDefi(ty); };
   const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
   const verifier = () => {
@@ -209,9 +207,9 @@ export function SimulationLongeviteBts() {
       const msg = defi.choix == null ? 'Choisissez une conclusion.' : ok ? '✓ Bonne lecture du challenge test.' : 'Regardez, pour chaque germe, la réduction à J2 et J7 (bactéries) et à J14 (champignons), par rapport à 10⁶ au départ.';
       setDefi(x => ({ ...x, verifie: true, ok, msg })); if (defi.choix != null) noterC(ok); return;
     }
-    const d = defi.d, tol = 0.02, ok = accepte(lireNombre(defi.rep), defi.rep, d.vrai, tol);
-    const msg = ok ? `✓ Juste : AF = ${nb(d.vrai, 0)}.` : diagnostiquer(defi.rep, d.vrai, { pieges: [[d.tAcc / d.tNat, 'C’est l’inverse : durée naturelle divisée par durée accélérée.'], [d.tNat - d.tAcc, 'AF est un rapport, pas une différence.']], tol });
-    setDefi(x => ({ ...x, verifie: true, ok, msg })); noterA(ok);
+    const d = defi.d, ok = defi.choix === d.bonne;
+    const msg = defi.choix == null ? 'Choisissez une enceinte.' : ok ? `✓ Juste : l’enceinte ${d.bonne} accélère le plus.` : 'AF = t(nat) / t(acc) : l’enceinte qui accélère le plus est celle où le vernis atteint le même état le plus vite, donc avec la plus courte durée.';
+    setDefi(x => ({ ...x, verifie: true, ok, msg })); if (defi.choix != null) noterA(ok);
   };
   const voletDefi = defi && (<div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
@@ -223,24 +221,27 @@ export function SimulationLongeviteBts() {
       <div role="radiogroup" style={{ display: 'grid', gap: 6 }}>{ORDRE_V.map(k => <button key={k} type="button" role="radio" aria-checked={defi.choix === k} onClick={() => setDefi(x => ({ ...x, choix: k, verifie: false }))} style={{ ...stylePetitBouton(defi.choix === k, BLEU), textAlign: 'left', minHeight: 44, whiteSpace: 'normal' }}>{M.VERDICTS[k]}</button>)}</div>
       <IndiceDefi cache={defi.verifie && defi.ok}>Lisez les puissances de 10 sous les boîtes : partir de 10⁶ et arriver à 10⁴ ou moins à J2, c’est une réduction de 2 log ou plus.</IndiceDefi>
     </> : <>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : facteur d’accélération</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Un vernis jaunit au même point en <strong>{defi.d.tNat}{NB}semaines</strong> à l’extérieur et en <strong>{defi.d.tAcc}{NB}semaines</strong> dans l’enceinte de vieillissement. Calculez le facteur d’accélération AF.</div>
-      <label style={{ ...lbl, fontWeight: 700 }}>AF = <input inputMode="decimal" value={defi.rep} onChange={ev => setDefi(x => ({ ...x, rep: ev.target.value, verifie: false }))} aria-label="Votre facteur d’accélération" style={{ ...champ, width: 110 }}/></label>
-      <IndiceDefi cache={defi.verifie && defi.ok}>AF = <Frac haut="t(nat)" bas="t(acc)"/>, les deux durées dans la même unité.</IndiceDefi>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : quelle enceinte accélère le plus ?</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Un vernis jaunit au même point en <strong>{defi.d.tNat}{NB}semaines</strong> à l’extérieur. On le soumet à deux enceintes de vieillissement : il atteint le même état en <strong>{defi.d.A}{NB}semaines</strong> dans l’enceinte A et en <strong>{defi.d.B}{NB}semaines</strong> dans l’enceinte B. Laquelle a le plus grand facteur d’accélération ?</div>
+      <div role="radiogroup" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{['A', 'B'].map(k => <button key={k} type="button" role="radio" aria-checked={defi.choix === k} onClick={() => setDefi(x => ({ ...x, choix: k, verifie: false }))} style={{ ...stylePetitBouton(defi.choix === k, BLEU), minHeight: 44, minWidth: 110 }}>Enceinte {k}</button>)}</div>
+      <IndiceDefi cache={defi.verifie && defi.ok}>AF = <Frac haut="t(nat)" bas="t(acc)"/> : pour la même t(nat), plus t(acc) est courte, plus AF est grand.</IndiceDefi>
     </>}
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
       <button onClick={() => nouveauDefi(defi.genre)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.msg : `✗ ${defi.msg}`}</div>}
-    <VoirCorrection visible={defi.verifie && !defi.ok && (defi.genre === 'chal' ? defi.choix != null : !!String(defi.rep).trim())} key={defi.msg}>
+    <VoirCorrection visible={defi.verifie && !defi.ok && defi.choix != null} key={defi.msg}>
       {defi.genre === 'chal' ? (() => { const c = M.challenge(defi.o); return <>Bactéries : {puissance(c.L[1].B)} à J2 et {puissance(c.L[2].B)} à J7 ({c.bOk ? 'critère respecté' : 'critère non respecté'}) ; champignons : {puissance(c.L[3].F)} à J14 ({c.fOk ? 'critère respecté' : 'critère non respecté'}). Conclusion : <strong>{M.VERDICTS[M.verdictChallenge(defi.o)]}</strong>.</>; })()
-        : <>AF = <Frac haut={`${defi.d.tNat} semaines`} bas={`${defi.d.tAcc} semaines`}/> = <strong>{nb(defi.d.vrai, 0)}</strong>.</>}
+        : <>Le vernis atteint le même état plus vite dans l’enceinte {defi.d.bonne} : sa durée t(acc) est la plus courte, donc AF = <Frac haut="t(nat)" bas="t(acc)"/> y est le plus grand. C’est l’enceinte <strong>{defi.d.bonne}</strong>.</>}
     </VoirCorrection>
   </div>);
   const sceneDefi = () => defi && (defi.genre === 'chal'
     ? <div style={{ display: 'grid', gap: 8 }}><Boites L={M.JOURS.map(j => M.logN(defi.o, j))} etroit={etroit}/><GrapheLog series={series(defi.o).map(s => ({ ...s, nom: '' }))} etroit={etroit}/></div>
-    : <GrapheIP fNat={s => 1 + 9 * s / defi.d.tNat} fAcc={s => 1 + 9 * s / defi.d.tAcc} sem={Math.max(60, defi.d.tNat * 1.1)} tMax={Math.max(60, Math.ceil(defi.d.tNat * 1.1 / 10) * 10)} etroit={etroit}/>);
+    : <div style={styleBoite}><table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 15, color: KIT.txt }}>
+        <caption style={{ textAlign: 'left', fontWeight: 700, paddingBottom: 6 }}>Durée pour atteindre le même état</caption>
+        <tbody>{[['À l’extérieur, t(nat)', defi.d.tNat], ['Enceinte A, t(acc)', defi.d.A], ['Enceinte B, t(acc)', defi.d.B]].map(([n, v]) => <tr key={n}><th scope="row" style={{ textAlign: 'left', padding: '8px', borderBottom: `1px solid ${KIT.bord}` }}>{n}</th><td style={{ padding: '8px', borderBottom: `1px solid ${KIT.bord}` }}>{v}{NB}semaines</td></tr>)}</tbody>
+      </table></div>);
 
   // ---------- panneaux ----------
   const hypotheses = indicesProfond(

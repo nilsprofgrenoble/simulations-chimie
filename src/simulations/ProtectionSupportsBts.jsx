@@ -26,7 +26,6 @@ const champ = { minHeight: 42, fontSize: 16, padding: '4px 8px', borderRadius: 8
 const BLEU = '#0369a1';
 const reduitMvt = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const VITESSE = 0.75;                     // années par seconde
-const A_PARC = M.parcA();
 const COUL_ESSAIS = ['#94a3b8', '#a78bfa', '#f59e0b'];
 
 // démo du parcours : un panneau qui vieillit jusqu’à tFin
@@ -88,17 +87,18 @@ export function SimulationProtectionBts() {
         expl: 'C’est le farinage : la photo-oxydation détruit le liant à la surface du film ; les grains de pigment (ici le TiO₂ blanc) ne sont plus tenus et partent en poudre. La surface devient mate : le brillant chute. Le film s’amincit et finit par ne plus protéger l’acier.',
         indice: 'Mat, poudreux, blanc sur le doigt : le défaut est à la surface du film. Qu’est-ce qui l’attaque au soleil ?' } },
     { id: 'absorbant', titre: 'Un absorbant UV dans le vernis',
-      texte: <>Pour protéger un bois, on ajoute à un vernis incolore un <strong>absorbant UV</strong> (un benzotriazole) : il absorbe les UV et rend leur énergie sous forme de chaleur, sans être détruit. Son effet suit la loi de Beer-Lambert. Dans le vernis sec : coefficient d’absorption molaire ε = 1,6{NB}×{NB}10⁴{NB}L·mol⁻¹·cm⁻¹ à 340{NB}nm ; concentration c = 0,020{NB}mol/L ; épaisseur du film ℓ = 30{NB}µm (valeurs fictives d’ordre de grandeur réaliste).
-        <Formule><mi>A</mi><mo>=</mo><mi>ε</mi><mo>×</mo><mi>ℓ</mi><mo>×</mo><mi>c</mi></Formule></>,
-      tache: { type: 'num', q: 'Quelle est l’absorbance A du film entier à 340 nm ? (sans unité)', unite: '', vrai: A_PARC, tol: 0.03, affiche: v => nb(v, 2), cs: 2, carnet: 'A vernis',
-        calcul: ['Épaisseur en cm : ℓ = 30 µm = 30 × 10⁻⁴ cm = 3,0 × 10⁻³ cm.', 'A = ε × ℓ × c = 1,6 × 10⁴ × 3,0 × 10⁻³ × 0,020 ≈ 0,96.'],
-        pieges: [[1.6e4 * 30 * 0.02, 'L’épaisseur doit être en cm : 30 µm = 3,0 × 10⁻³ cm.', 0.03], [1.6e4 * 30e-6 * 0.02, 'ε est en L·mol⁻¹·cm⁻¹ : l’épaisseur doit être en cm, pas en m.', 0.03], [1.6e4 * 3e-3, 'Il manque la concentration c.', 0.03]],
-        expl: 'A ≈ 0,96 : la fraction transmise, 10 puissance (−A), vaut environ 0,11. Seuls 11 % des UV de 340 nm atteignent le bois : le support, sous toute l’épaisseur du vernis, est bien protégé.', indice: 'Convertissez ℓ en cm (1 µm = 10⁻⁴ cm), puis A = ε × ℓ × c.' } },
+      texte: <>Pour protéger un bois, on ajoute à un vernis incolore un <strong>absorbant UV</strong> (un benzotriazole) : il absorbe les UV et rend leur énergie sous forme de chaleur, sans être détruit. Son effet suit la loi de Beer-Lambert : l’<strong>absorbance</strong> A du film est proportionnelle au coefficient d’absorption molaire ε de l’absorbant, à l’épaisseur ℓ traversée et à sa concentration c.
+        <Formule><mi>A</mi><mo>=</mo><mi>ε</mi><mo>×</mo><mi>ℓ</mi><mo>×</mo><mi>c</mi></Formule>
+        Plus A est grande, moins il reste d’UV qui traversent le film. On prépare un second vernis avec <strong>deux fois plus d’absorbant</strong> (c double), pour la même épaisseur de film.</>,
+      tache: { type: 'qcm', q: 'Que devient l’absorbance A du film ?', ordreFixe: true, bonne: 2,
+        options: ['Elle reste la même : seule l’épaisseur compte', 'Elle est divisée par deux, car il y a plus d’absorbant', 'Elle double : A est proportionnelle à c', 'Elle devient nulle : tous les UV sont absorbés'],
+        expl: 'A = ε × ℓ × c : à ε et ℓ fixés, A est proportionnelle à la concentration c. Avec deux fois plus d’absorbant, A double, et il passe encore moins d’UV jusqu’au bois. On obtiendrait le même effet en doublant l’épaisseur du film.',
+        indice: 'Dans A = ε × ℓ × c, qu’est-ce qui change, et que fait A quand c double ?' } },
     { id: 'surface', titre: 'Et à la surface du film ?',
-      texte: <>Reprenons le même vernis : sur toute son épaisseur (30{NB}µm), A ≈ {nb(A_PARC, 2)} et seuls 11{NB}% des UV atteignent le bois. Mais la photo-oxydation commence à la surface du film, là où les UV arrivent en premier. Pensez à l’épaisseur ℓ traversée par les UV au premier micromètre sous la surface.</>,
+      texte: <>Reprenons le premier vernis : sur toute son épaisseur (30{NB}µm), il absorbe la plus grande part des UV, et peu d’UV atteignent le bois. Mais la photo-oxydation commence à la surface du film, là où les UV arrivent en premier. Pensez à l’épaisseur ℓ traversée par les UV au premier micromètre sous la surface.</>,
       tache: { type: 'qcm', q: 'Que protège mal un absorbant UV, et pourquoi ?', ordreFixe: true, bonne: 0,
         options: ['La surface du film : ℓ y est presque nulle, donc A aussi', 'Le support : les UV qui atteignent le bois sont très nombreux', 'Le cœur du film : l’absorbant s’y détruit très vite', 'Rien : un absorbant UV protège partout de la même façon'],
-        expl: 'Au premier micromètre, ℓ ≈ 1 µm : A ≈ 0,03, presque tous les UV sont encore là. La surface du film n’est pas protégée par l’absorbant : il n’empêche pas le farinage ni la perte de brillant. Il protège bien, en revanche, le support placé sous toute l’épaisseur (bois sous un vernis, peau sous une crème solaire).',
+        expl: 'Au premier micromètre, ℓ est presque nulle, donc A aussi (A est proportionnelle à ℓ) : presque tous les UV sont encore là. La surface du film n’est pas protégée par l’absorbant : il n’empêche pas le farinage ni la perte de brillant. Il protège bien, en revanche, le support placé sous toute l’épaisseur (bois sous un vernis, peau sous une crème solaire).',
         indice: 'A = ε × ℓ × c : que vaut A quand ℓ tend vers 0 ?' } },
     { id: 'hals', titre: 'Bloquer les radicaux',
       texte: <>Une deuxième famille d’additifs agit sur le mécanisme lui-même : les <strong>capteurs de radicaux</strong> (antioxydants). Les amines encombrées (HALS) réagissent avec les radicaux POO• et arrêtent la propagation ; elles se régénèrent en partie, ce qui les rend durables. Les phénols encombrés (comme la vitamine E) jouent le même rôle mais sont consommés. Ils agissent dans tout le film, surface comprise. On veut refaire la peinture du portail qui farinait ; elle contient déjà un absorbant UV.</>,
