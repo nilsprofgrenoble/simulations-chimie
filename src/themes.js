@@ -19,23 +19,24 @@ export const FAMILLES = [
   { id: 'Physique', nom: 'Physique', couleur: '#b45309' },
 ];
 
+// pic : pictogramme du thème (src/Pictos.jsx)
 export const THEMES = [
-  { id: 'MES', famille: 'Mesurer', nom: 'Mesure et incertitudes', def: 'Variabilité, incertitudes, écrire et valider un résultat, métrologie, plans d’expériences.' },
-  { id: 'ANA', famille: 'Mesurer', nom: 'Doser et identifier', def: 'Savoir quelle espèce est là et en quelle quantité : tests, étalonnages, titrages.' },
-  { id: 'SPE', famille: 'Mesurer', nom: 'Spectroscopies et chromatographies', def: 'Principe et lecture d’un spectre ou d’un chromatogramme (UV-visible, IR, RMN, CLHP, CPG…).' },
-  { id: 'QTE', famille: 'Chimie', nom: 'Quantités, solutions et réactions', def: 'Mole, concentrations, dissolution, dilution, équation de réaction, réactif limitant.' },
-  { id: 'STR', famille: 'Chimie', nom: 'Atomes, molécules et interactions', def: 'Atome, noyau, radioactivité, Lewis, géométrie, polarité, interactions, cristaux.' },
-  { id: 'AB', famille: 'Chimie', nom: 'Acides et bases', def: 'Couples acide-base, pH, pKa, prédominance, solutions tampons.' },
-  { id: 'OX', famille: 'Chimie', nom: 'Oxydoréduction et électrochimie', def: 'Couples, demi-équations, potentiels, piles, électrolyse, courbes courant-potentiel.' },
-  { id: 'CIN', famille: 'Chimie', nom: 'Vitesse et équilibre des réactions', def: 'Cinétique, catalyse, quotient de réaction et constante d’équilibre, solubilité (Ks).' },
-  { id: 'ORG', famille: 'Chimie', nom: 'Molécules organiques et réactivité', def: 'Représentations, nomenclature, stéréochimie, mécanismes, sélectivités, polymères.' },
-  { id: 'LAB', famille: 'Chimie', nom: 'Synthèse et séparation au laboratoire', def: 'Sécurité, montages, extraction, distillation, recristallisation, CCM, rendement, chimie verte.' },
-  { id: 'FOR', famille: 'Chimie', nom: 'Formulation et matériaux', def: 'Tensioactifs, milieux dispersés, rhéologie, mouillage, films, solvants, matériaux, durabilité (BTS).' },
-  { id: 'MEC', famille: 'Physique', nom: 'Mouvements, forces et fluides', def: 'Cinématique, forces, lois de Newton, champs, satellites, statique et écoulement des fluides.' },
-  { id: 'ENE', famille: 'Physique', nom: 'Énergie et transferts thermiques', def: 'Bilans d’énergie (mécanique, électrique, chimique), thermodynamique, transferts thermiques, machines.' },
-  { id: 'SIG', famille: 'Physique', nom: 'Électricité, capteurs et régulation', def: 'Circuits, capteurs, chaîne de mesure, CAN, ALI, filtres, régulation, moteur pas à pas.' },
-  { id: 'OND', famille: 'Physique', nom: 'Ondes et son', def: 'Ondes mécaniques, son, oscillateurs, ondes stationnaires, diffraction, interférences, Doppler, transmission.' },
-  { id: 'LUM', famille: 'Physique', nom: 'Lumière, images et couleurs', def: 'Optique géométrique et instruments, couleurs, photons, rayonnement, polarisation, stockage optique.' },
+  { id: 'MES', pic: 'ruler', famille: 'Mesurer', nom: 'Mesure et incertitudes', def: 'Variabilité, incertitudes, écrire et valider un résultat, métrologie, plans d’expériences.' },
+  { id: 'ANA', pic: 'testtube', famille: 'Mesurer', nom: 'Doser et identifier', def: 'Savoir quelle espèce est là et en quelle quantité : tests, étalonnages, titrages.' },
+  { id: 'SPE', pic: 'spectrum', famille: 'Mesurer', nom: 'Spectroscopies et chromatographies', def: 'Principe et lecture d’un spectre ou d’un chromatogramme (UV-visible, IR, RMN, CLHP, CPG…).' },
+  { id: 'QTE', pic: 'scale', famille: 'Chimie', nom: 'Quantités, solutions et réactions', def: 'Mole, concentrations, dissolution, dilution, équation de réaction, réactif limitant.' },
+  { id: 'STR', pic: 'atom', famille: 'Chimie', nom: 'Atomes, molécules et interactions', def: 'Atome, noyau, radioactivité, Lewis, géométrie, polarité, interactions, cristaux.' },
+  { id: 'AB', pic: 'drop', famille: 'Chimie', nom: 'Acides et bases', def: 'Couples acide-base, pH, pKa, prédominance, solutions tampons.' },
+  { id: 'OX', pic: 'battery', famille: 'Chimie', nom: 'Oxydoréduction et électrochimie', def: 'Couples, demi-équations, potentiels, piles, électrolyse, courbes courant-potentiel.' },
+  { id: 'CIN', pic: 'stopwatch', famille: 'Chimie', nom: 'Vitesse et équilibre des réactions', def: 'Cinétique, catalyse, quotient de réaction et constante d’équilibre, solubilité (Ks).' },
+  { id: 'ORG', pic: 'hex', famille: 'Chimie', nom: 'Molécules organiques et réactivité', def: 'Représentations, nomenclature, stéréochimie, mécanismes, sélectivités, polymères.' },
+  { id: 'LAB', pic: 'flask', famille: 'Chimie', nom: 'Synthèse et séparation au laboratoire', def: 'Sécurité, montages, extraction, distillation, recristallisation, CCM, rendement, chimie verte.' },
+  { id: 'FOR', pic: 'bottle', famille: 'Chimie', nom: 'Formulation et matériaux', def: 'Tensioactifs, milieux dispersés, rhéologie, mouillage, films, solvants, matériaux, durabilité (BTS).' },
+  { id: 'MEC', pic: 'rocket', famille: 'Physique', nom: 'Mouvements, forces et fluides', def: 'Cinématique, forces, lois de Newton, champs, satellites, statique et écoulement des fluides.' },
+  { id: 'ENE', pic: 'flame', famille: 'Physique', nom: 'Énergie et transferts thermiques', def: 'Bilans d’énergie (mécanique, électrique, chimique), thermodynamique, transferts thermiques, machines.' },
+  { id: 'SIG', pic: 'circuit', famille: 'Physique', nom: 'Électricité, capteurs et régulation', def: 'Circuits, capteurs, chaîne de mesure, CAN, ALI, filtres, régulation, moteur pas à pas.' },
+  { id: 'OND', pic: 'wave', famille: 'Physique', nom: 'Ondes et son', def: 'Ondes mécaniques, son, oscillateurs, ondes stationnaires, diffraction, interférences, Doppler, transmission.' },
+  { id: 'LUM', pic: 'sun', famille: 'Physique', nom: 'Lumière, images et couleurs', def: 'Optique géométrique et instruments, couleurs, photons, rayonnement, polarisation, stockage optique.' },
 ];
 export const themeDe = id => THEMES.find(t => t.id === id) || null;
 
