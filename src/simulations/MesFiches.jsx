@@ -146,7 +146,7 @@ function ZoneImpression({ groupes, identifiant, livret }) {
           <section className="fp-page" key={p}>
             <div className="fp-tete"><span><b>Paillasse virtuelle</b> · {titre}</span><span>{identifiant ? `${identifiant} · ` : ''}{date} · page {p + 1}/{pages.length}</span></div>
             <div className="fp-cols">
-              {cols.map((col, k) => <div className="fp-col" key={k}>{col.map(m => <TuileImpression key={`${m.i}-${m.de}`} g={groupes[m.i]} couleur={couleurDe(groupes[m.i])} sansChapitre={!!livret} de={m.de} a={m.a} suite={m.suite} />)}</div>)}
+              {cols.map((col, k) => <div className="fp-col" key={k}>{col.filter(m => groupes[m.i]).map(m => <TuileImpression key={`${m.i}-${m.de}`} g={groupes[m.i]} couleur={couleurDe(groupes[m.i])} sansChapitre={!!livret} de={m.de} a={m.a} suite={m.suite} />)}</div>)}
             </div>
           </section>))}
       </div>
