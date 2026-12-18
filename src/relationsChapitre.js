@@ -265,6 +265,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "Ip = frac(M_w|M_n)",
     "DP_n = frac(M_n|M₀)",
   ],
+  'bts-solutions': [
+    // sim 457 : « Déterminer la valeur d’une concentration molaire ou massique, le pourcentage massique ou volumique d’une espèce chimique dissoute. »
+    "c = frac(m|M × V)",
+    "c = frac(w × d × 1000|M)",
+  ],
   'bts-mesures': [
     // chaîne de mesure (sim 456) : « Étalonner une chaîne de mesure à partir d’une procédure donnée. » (pente d’une électrode, contrôle par un tampon)
     "s = frac(E₄ − E₇|7,00 − 4,01)",

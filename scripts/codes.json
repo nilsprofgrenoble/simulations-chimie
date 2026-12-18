@@ -4606,5 +4606,15 @@
  "37:prevoir:cmes-ana-panne": "ANA1917",
  "77:plausible:cmes-val-glace-ok": "VAL1134",
  "77:plausible:cmes-val-pente": "VAL1135",
- "77:plausible:cmes-val-ctn": "VAL1136"
+ "77:plausible:cmes-val-ctn": "VAL1136",
+ "34:psol-sapp-donnees.0": "SAPP1095",
+ "34:psol-sapp-donnees.1": "SAPP1096",
+ "37:prevoir:psol-ana-inex": "ANA1918",
+ "37:prevoir:psol-ana-etalon": "ANA1919",
+ "37:prevoir:psol-ana-eau": "ANA1920",
+ "37:prevoir:psol-ana-javel": "ANA1921",
+ "37:prevoir:psol-ana-stabilite": "ANA1922",
+ "77:plausible:psol-val-titre": "VAL1137",
+ "77:plausible:psol-val-pipette": "VAL1138",
+ "77:plausible:psol-val-kmno4": "VAL1139"
 }
