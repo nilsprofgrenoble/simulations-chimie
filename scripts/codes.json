@@ -4627,5 +4627,19 @@
  "37:prevoir:psyn-ana-solvant": "ANA1928",
  "77:plausible:psyn-val-plus100": "VAL1140",
  "77:plausible:psyn-val-ester": "VAL1141",
- "77:plausible:psyn-val-ok": "VAL1142"
+ "77:plausible:psyn-val-ok": "VAL1142",
+ "34:jfi-sapp-methodes.0": "SAPP1099",
+ "34:jfi-sapp-methodes.1": "SAPP1100",
+ "34:ita-sapp-budget.0": "SAPP1101",
+ "34:ita-sapp-budget.1": "SAPP1102",
+ "37:prevoir:jfi-ana-deux-methodes": "ANA1929",
+ "37:prevoir:jfi-ana-sources": "ANA1930",
+ "37:prevoir:ita-ana-dominante": "ANA1931",
+ "37:prevoir:ita-ana-prise-essai": "ANA1932",
+ "37:prevoir:ita-ana-classe-commune": "ANA1933",
+ "37:prevoir:ita-ana-logiciel": "ANA1934",
+ "77:plausible:jfi-val-fidele-juste": "VAL1143",
+ "77:plausible:ita-val-materiel": "VAL1144",
+ "77:plausible:ita-val-validation-ok": "VAL1145",
+ "36:ita-calcul": "REA462"
 }
