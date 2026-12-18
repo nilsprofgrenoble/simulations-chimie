@@ -116,6 +116,38 @@ export function hasard(graine = Date.now() % 2147483647) {
   return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
 }
 const pick = (r, t) => t[Math.floor(r() * t.length) % t.length];
+// défi « quel essai ? » : une situation d’usage, choisir l’essai qui reproduit l’agression
+export const ESSAIS = ['choc par chute de masse', 'pliage sur mandrin', 'emboutissage', 'abrasion sèche aux meules', 'abrasion humide à la brosse', 'texturomètre'];
+export const SITUATIONS = [
+  ['Un vernis de carrosserie doit résister aux gravillons projetés sur la route.', 0],
+  ['Le revêtement d’un casque de vélo doit supporter les coups.', 0],
+  ['Une tôle prélaquée sera pliée à angle vif pour former une gouttière.', 1],
+  ['Un fil métallique émaillé est enroulé serré autour d’un petit axe.', 1],
+  ['Une tôle peinte sera ensuite mise en forme en coupelle par une presse.', 2],
+  ['Le capot d’un appareil est embouti après peinture.', 2],
+  ['Un vernis de parquet doit résister au passage des chaussures.', 3],
+  ['La peinture d’un sol d’atelier subit le roulement des chariots.', 3],
+  ['Une peinture de cuisine doit supporter le lavage à l’éponge et au détergent.', 4],
+  ['Une peinture de couloir d’école doit rester belle malgré les nettoyages répétés.', 4],
+  ['Un lot de crème de jour doit avoir la même consistance que le lot de référence.', 5],
+  ['Un baume doit rester facile à prélever au doigt, sans être collant.', 5],
+];
+export function tirageEssai(r) {
+  const [texte, bonne] = SITUATIONS[Math.floor(r() * SITUATIONS.length) % SITUATIONS.length];
+  const autres = [0, 1, 2, 3, 4, 5].filter(k => k !== bonne);
+  const choix = [bonne];
+  while (choix.length < 4) { const k = autres[Math.floor(r() * autres.length) % autres.length]; if (!choix.includes(k)) choix.push(k); }
+  for (let i = choix.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)) % (i + 1); [choix[i], choix[j]] = [choix[j], choix[i]]; }
+  return { texte, choix, bonne };
+}
+// défi « abrasion » : trois films, pesées avant et après le même nombre de cycles ; choisir le plus résistant (la plus petite perte)
+export function tirageTrois(r) {
+  const pertes = [];
+  while (pertes.length < 3) { const p = pick(r, [8, 12, 18, 25, 35, 48, 60, 85, 110]); if (!pertes.includes(p)) pertes.push(p); }
+  const films = pertes.map((dm, i) => { const m0 = 48 + Math.round(r() * 6000) / 1000; const m1 = Math.round((m0 - dm / 1000) * 1e4) / 1e4; return { nom: 'ABC'[i], m0, m1, dm: Math.round((m0 - m1) * 1e5) / 100 }; });
+  const bonne = films.reduce((b, f, i) => (f.dm < films[b].dm ? i : b), 0);
+  return { N: pick(r, [250, 500, 1000]), films, bonne };
+}
 // défi « choc » : série d’essais en choc inversé, hauteurs croissantes ; on calcule l’énergie de la plus grande hauteur sans fissure
 export function tirageChoc(r) {
   const m = pick(r, [0.5, 1, 1, 2]);

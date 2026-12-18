@@ -45,5 +45,11 @@ for (let g = 1; g < 3000; g++) {
   ok(t.m1 < t.m0 && t.dm > 0 && Number.isFinite(t.vrai) && t.vrai > 5 && t.vrai < 200, `défi taber ${g}`);
   ok(proche(t.dm, Math.round((t.m0 - t.m1) * 10000) / 10, 1e-9), `pesées cohérentes ${g}`);
 }
+for (let g = 1; g < 3000; g++) {
+  const r = M.hasard(g * 104729);
+  const e = M.tirageEssai(r); ok(e.choix.length === 4 && new Set(e.choix).size === 4 && e.choix.includes(e.bonne), `défi essai ${g}`);
+  const t = M.tirageTrois(r); const dms = t.films.map(f => f.dm);
+  ok(t.films.every(f => f.m1 < f.m0 && f.dm > 0) && new Set(dms).size === 3 && dms[t.bonne] === Math.min(...dms), `défi trois films ${g}`);
+}
 console.log(ko ? `${ko} échec(s) sur ${n}` : `OK : ${n} vérifications`);
 process.exit(ko ? 1 : 0);
