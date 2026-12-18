@@ -101,7 +101,7 @@ export const DIAGNOSTICS = [
 export const REMEDES = {
   preparer: 'Dégraisser et poncer le support avant l’application',
   traiter: 'Traiter la surface (corona, flammage ou primaire) pour la rendre mouillable',
-  cuire: 'Respecter la durée et la température de cuisson (film mieux réticulé)',
+  cuire: 'Cuire plus longtemps ou plus chaud, comme prévu (film mieux réticulé)',
   plastifiant: 'Diminuer la quantité de plastifiant dans la formule',
   moinscuire: 'Réduire la cuisson : le film trop réticulé n’adhère plus assez',
   support: 'Rien à corriger dans le revêtement : c’est le support qui a cédé',

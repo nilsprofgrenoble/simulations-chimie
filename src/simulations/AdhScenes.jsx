@@ -33,6 +33,8 @@ function useSansDefilement(actif) {
 // surface du support (coupe) : rugueuse ou lisse
 const bordSupport = (x0, x1, y, rug) => Array.from({ length: Math.round((x1 - x0) / 6) + 1 }, (_, i) => `${i ? 'L' : 'M'} ${x0 + i * 6} ${y + (rug ? (i % 2 ? 3 : -2) + 1.5 * rnd0(i) : 0)}`).join(' ');
 
+// description de ce que l'on voit après l'essai (sans nommer la rupture : c'est la réponse de l'élève)
+const DESC_ROMPU = { adhesive: 'le revêtement est resté sur le plot et le support est à nu', cohesive: 'du revêtement est resté des deux côtés, sur le plot et sur le support', support: 'un morceau de support est resté collé sous le plot' };
 // ---------- arrachement ----------
 // etat : 'avant' | 'traction' | 'rompu' ; F : force affichée (N) ; type : nature de la rupture
 export function Arrachement({ sup = 'acier', etat = 'avant', F = 0, type = 'adhesive', d = M.D_PLOT, etroit = false, titre, avecFaces = true }) {
@@ -42,7 +44,7 @@ export function Arrachement({ sup = 'acier', etat = 'avant', F = 0, type = 'adhe
   return (
     <div>
       {titre && <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: '0 4px 6px 40px' }}>{titre}</div>}
-      <svg viewBox="0 0 420 360" style={{ ...cadre, maxWidth: 440 }} role="img" aria-label={`Essai d’arrachement d’un plot de ${d} mm collé sur un revêtement appliqué sur ${S.nom}${etat === 'rompu' ? ` : rupture ${M.NOM_RUPTURE[type]} sous ${Math.round(F)} N` : etat === 'traction' ? ` : la force monte, ${Math.round(F)} N` : ''}`}>
+      <svg viewBox="0 0 420 360" style={{ ...cadre, maxWidth: 440 }} role="img" aria-label={`Essai d’arrachement d’un plot de ${d} mm collé sur un revêtement appliqué sur ${S.nom}${etat === 'rompu' ? ` : le plot s’est détaché sous ${Math.round(F)} N ; ${DESC_ROMPU[type]}` : etat === 'traction' ? ` : la force monte, ${Math.round(F)} N` : ''}`}>
         <defs><linearGradient id="adh-alu" x1="0" x2="1"><stop offset="0" stopColor="#e2e8f0"/><stop offset=".5" stopColor="#f8fafc"/><stop offset="1" stopColor="#cbd5e1"/></linearGradient></defs>
         {/* support */}
         <path d={`${bordSupport(x0, x1, ys, rug)} L ${x1} 316 L ${x0} 316 Z`} fill={S.couleur} stroke={VERRE} strokeWidth="1.5"/>
