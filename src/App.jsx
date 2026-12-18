@@ -1262,7 +1262,7 @@ export default function App() {
       if (id !== activeId) ['ouvrir', 'copie'].forEach(k => u.searchParams.delete(k));
       if (id !== 82) { u.searchParams.delete('chap'); u.searchParams.delete('depuis'); }
       // page d'un thème (110) : ?theme=… et ?carte=… n'appartiennent qu'à elle
-      if (id !== ID_PAGE_THEME) { u.searchParams.delete('theme'); u.searchParams.delete('carte'); }
+      if (id !== ID_PAGE_THEME) { u.searchParams.delete('theme'); u.searchParams.delete('carte'); u.searchParams.delete('niveau'); }
       else { if (extra && extra.theme) u.searchParams.set('theme', extra.theme); else u.searchParams.delete('theme'); if (extra && extra.carte) u.searchParams.set('carte', extra.carte); else u.searchParams.delete('carte'); }
       if (extra && extra.chap) { u.searchParams.set('chap', extra.chap); if (extra.depuis) u.searchParams.set('depuis', extra.depuis); else u.searchParams.delete('depuis'); }
       // l'adresse doit annoncer dès le départ la simulation d'arrivée (et non celle de la page quittée : ?sim=82 de la page d'un chapitre) :
