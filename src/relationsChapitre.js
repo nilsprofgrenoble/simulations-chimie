@@ -181,6 +181,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "COV = frac(m(COV)|m(produit)) × 100",
   ],
   'bts-protocoles': [
+    // protocole de synthèse (sim 458) : « Déterminer un rendement de synthèse ou un taux de conversion. »
+    "η = frac(m_exp|n_max × M)",
     // extraction solide-liquide (sim 455) : « Réaliser le bilan de matière d’un procédé d’extraction. »
     "w = frac(m huile|m graines)",
     "m huile = m ballon avec l’huile − m ballon vide",

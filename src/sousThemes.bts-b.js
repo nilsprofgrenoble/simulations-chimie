@@ -30,6 +30,10 @@ export default {
 
   // ───────────────────────── S6 · Synthèse : produit majoritaire, facteurs cinétique et thermodynamique ─────────────────────────
   'bts-protocoles': [
+    { id: 'proto-protocole', nom: 'Lire un protocole de synthèse : sécurité, suivi de l’avancement, impact environnemental', capacite: 'Extraire les informations contenues dans un protocole expérimental rédigé en français ou en anglais. ; Rechercher les consignes de sécurité et les données physicochimiques des différentes espèces chimiques mises en jeu. ; Mettre en œuvre des méthodes permettant de suivre qualitativement ou quantitativement l’avancement d’une réaction au cours d’une transformation. ; Adapter un protocole expérimental pour minimiser les impacts environnementaux.',
+      refs: [...A('psyn-ana-anglais', 'psyn-ana-ccm', 'psyn-ana-solvant')] },
+    { id: 'proto-rendement', nom: 'Réactif limitant, rendement et paramètres qui l’augmentent', capacite: 'Déterminer un rendement de synthèse ou un taux de conversion. ; Choisir le(s) paramètre(s) qui permet(tent) d\'augmenter le rendement d\'une transformation.',
+      refs: [...A('psyn-ana-exces', 'psyn-ana-dean', 'psyn-ana-catalyseur'), ...VV('psyn-val-plus100', 'psyn-val-ester', 'psyn-val-ok'), ...S('psyn-sapp-donnees')] },
     { id: 'proto-materiel', nom: 'Adapter le matériel à la transformation : à froid, à l’abri de l’humidité, en éliminant l’eau', capacite: 'Identifier ou adapter le matériel nécessaire à la transformation à réaliser ; choisir le(s) paramètre(s) qui permet(tent) d’augmenter le rendement d’une transformation.',
       refs: ['34:btsmont-acylation-froid', '34:btsmont-deanstark-acetal'] },
     { id: 'proto-extraction', nom: 'Extraire : liquide-liquide (lavage, relargage) et solide-liquide (Soxhlet)', capacite: 'Mettre en œuvre une extraction au laboratoire en respectant les règles de sécurité ; choisir la nature et la quantité d’un solvant d’extraction en minimisant les impacts environnementaux.',
