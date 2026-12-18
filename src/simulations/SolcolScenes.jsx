@@ -30,49 +30,75 @@ const melange = (parts) => {
 // conc : teinte de la chambre (huile du cycle) ; ballon : teinte du ballon (huile accumulée) ; broye : grains broyés
 export function SoxhletScene({ phase = 0, enCours = false, conc = 0, ballon = 0, broye = true, n = 0, etroit = false, aria, montrerCycles = true }) {
   const f = etroit ? 1.2 : 1, s = 13 * f;
-  const xc = 200, yTopCh = 112, yBasCh = 222, chW = 64;
+  const xc = 190;
+  // corps de l’extracteur
+  const chG = xc - 30, chD = xc + 30, chH = 122, chB = 222;      // chambre (intérieur)
+  const ySiph = 150;                                              // sommet du siphon : niveau maximal du liquide
   const niv = !enCours && phase === 0 ? 0 : phase < 0.8 ? phase / 0.8 : Math.max(0, 1 - (phase - 0.8) / 0.2);
-  const yNiv = yBasCh - (yBasCh - yTopCh - 18) * niv;
+  const yNiv = chB - (chB - ySiph) * niv;
   const siphon = enCours && phase >= 0.8;
-  const grains = Array.from({ length: 34 }, (_, i) => ({ x: xc - 14 + (i * 37 % 29), y: 132 + (i * 53 % 78), r: broye ? 1.8 : 3.6 }));
+  const yBal = 334, rBal = 44;
+  const grains = Array.from({ length: 40 }, (_, i) => ({ x: xc - 13 + (i * 37 % 27), y: 146 + (i * 53 % 70), r: broye ? 1.7 : 3.4 }));
+  const liq = c => yNiv < chB - 0.5 && <rect x={chG + 1} y={yNiv} width={chD - chG - 2} height={chB - yNiv} fill={c}/>;
+  const tube = (d, w, interieur = '#fff') => <g><path d={d} fill="none" stroke={VERRE} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round"/><path d={d} fill="none" stroke={interieur} strokeWidth={w - 3.2} strokeLinejoin="round" strokeLinecap="round"/></g>;
+  const dVap = `M ${xc - 6} 250 L ${xc - 52} 250 L ${xc - 52} 106 L ${xc - 12} 106`;
+  const dSiph = `M ${chD} ${chB - 3} L ${xc + 40} ${chB - 3} L ${xc + 40} ${ySiph} L ${xc + 50} ${ySiph} L ${xc + 50} 256 L ${xc + 6} 256`;
   return (
-    <svg viewBox="0 0 420 380" style={{ ...cadre, maxWidth: 460 }} role="img" aria-label={aria || `Extracteur de Soxhlet : ${enCours ? 'chauffage en cours' : 'à l’arrêt'}${montrerCycles ? `, ${n} cycles` : ''}`}>
-      {/* chauffe-ballon et ballon */}
-      <rect x={xc - 62} y={318} width="124" height="44" rx="10" fill="#475569"/>
-      <circle cx={xc} cy={300} r="42" fill="#fff" stroke={VERRE} strokeWidth="2.4"/>
-      <path d={`M ${xc - 40} 304 A 42 42 0 0 0 ${xc + 40} 304 Z`} fill={SOLV}/>
-      <path d={`M ${xc - 40} 304 A 42 42 0 0 0 ${xc + 40} 304 Z`} fill={jaune(ballon)}/>
-      {enCours && [0, 1, 2].map(i => <circle key={i} cx={xc - 16 + 16 * i} cy={322 - ((phase * 60 + i * 9) % 18)} r="2" fill="#fff" opacity=".9"/>)}
-      <rect x={xc - 9} y={238} width="18" height="24" fill="#fff" stroke={VERRE} strokeWidth="2"/>
-      {/* chambre d’extraction */}
-      <rect x={xc - chW / 2} y={yTopCh} width={chW} height={yBasCh - yTopCh} rx="8" fill="#fff" stroke={VERRE} strokeWidth="2.4"/>
-      {yBasCh - yNiv - 2 > 0.5 && <rect x={xc - chW / 2 + 2} y={yNiv} width={chW - 4} height={yBasCh - yNiv - 2} rx="5" fill={SOLV}/>}
-      {yBasCh - yNiv - 2 > 0.5 && <rect x={xc - chW / 2 + 2} y={yNiv} width={chW - 4} height={yBasCh - yNiv - 2} rx="5" fill={jaune(conc)}/>}
-      {/* cartouche de cellulose et graines */}
-      <rect x={xc - 20} y={124} width="40" height="92" rx="6" fill="#fef3c7" stroke="#a16207" strokeWidth="1.5" opacity=".95"/>
+    <svg viewBox="0 0 420 420" style={{ ...cadre, maxWidth: 460 }} role="img" aria-label={aria || `Montage d’extraction de Soxhlet : ${enCours ? 'chauffage en cours' : 'à l’arrêt'}${montrerCycles ? `, ${n} cycles` : ''}`}>
+      <defs>
+        <linearGradient id="sxVerre" x1="0" x2="1"><stop offset="0" stopColor="#e2e8f0" stopOpacity=".55"/><stop offset=".5" stopColor="#fff" stopOpacity=".2"/><stop offset="1" stopColor="#e2e8f0" stopOpacity=".55"/></linearGradient>
+        <linearGradient id="sxChauffe" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#64748b"/><stop offset="1" stopColor="#334155"/></linearGradient>
+      </defs>
+      {/* potence, noix et pinces */}
+      <rect x="18" y="404" width="150" height="10" rx="3" fill="#94a3b8"/>
+      <rect x="26" y="20" width="7" height="386" rx="3" fill="#94a3b8"/>
+      {[[56, xc - 24], [128, xc - 30], [278, xc - 12]].map(([y, x2]) => <g key={y}><rect x="22" y={y - 6} width="16" height="12" rx="2" fill="#475569"/><rect x="38" y={y - 3} width={x2 - 38} height="6" fill="#94a3b8"/><rect x={x2 - 4} y={y - 8} width="8" height="16" rx="2" fill="#475569"/></g>)}
+      {/* chauffe-ballon (berceau) */}
+      <path d={`M ${xc - 62} ${yBal - 6} A 62 62 0 0 0 ${xc + 62} ${yBal - 6} L ${xc + 62} 404 L ${xc - 62} 404 Z`} fill="url(#sxChauffe)"/>
+      <path d={`M ${xc - 50} ${yBal - 2} A 50 50 0 0 0 ${xc + 50} ${yBal - 2}`} fill="none" stroke={enCours ? '#f97316' : '#94a3b8'} strokeWidth="3" opacity=".9"/>
+      <rect x={xc + 30} y={388} width="18" height="9" rx="2" fill={enCours ? '#f97316' : '#cbd5e1'}/>
+      {/* ballon */}
+      <rect x={xc - 9} y={262} width="18" height="34" fill="#fff" stroke={VERRE} strokeWidth="2.2"/>
+      <circle cx={xc} cy={yBal} r={rBal} fill="#fff" stroke={VERRE} strokeWidth="2.4"/>
+      <path d={`M ${xc - 41} ${yBal + 14} A ${rBal - 2} ${rBal - 2} 0 0 0 ${xc + 41} ${yBal + 14} Z`} fill={SOLV}/>
+      <path d={`M ${xc - 41} ${yBal + 14} A ${rBal - 2} ${rBal - 2} 0 0 0 ${xc + 41} ${yBal + 14} Z`} fill={jaune(ballon)}/>
+      {[[-14, 6], [-2, 3], [10, 7], [20, 1]].map(([dx, dy], k) => <circle key={k} cx={xc + dx} cy={yBal + 36 + dy * 0.3} r="2.6" fill="#78716c"/>)}
+      {enCours && [0, 1, 2, 3].map(i => <circle key={i} cx={xc - 18 + 12 * i} cy={yBal + 34 - ((phase * 70 + i * 11) % 20)} r="1.8" fill="#fff" opacity=".95"/>)}
+      {/* tube de vapeur et siphon (derrière le corps) */}
+      {tube(dVap, 11, enCours && !siphon ? '#eff6ff' : '#fff')}
+      {enCours && !siphon && [0, 1, 2].map(i => <circle key={i} cx={xc - 52} cy={244 - ((phase * 420 + i * 46) % 136)} r="2.2" fill="#93c5fd"/>)}
+      {tube(dSiph, 6.5, siphon ? '#facc15' : '#fff')}
+      {!siphon && yNiv < chB - 0.5 && <line x1={xc + 40} x2={xc + 40} y1={chB - 3} y2={Math.max(ySiph, yNiv)} stroke="#bae6fd" strokeWidth="3.2"/>}
+      {/* corps de l’extracteur : col, chambre, cône et tube inférieur (rodages) */}
+      <rect x={xc - 13} y={92} width="26" height="34" rx="3" fill="#fff" stroke={VERRE} strokeWidth="2.2"/>
+      <rect x={xc - 15} y={92} width="30" height="9" fill="#e2e8f0" stroke={VERRE} strokeWidth="1.2"/>
+      <path d={`M ${chG} ${chH - 4} Q ${chG} ${chH - 8} ${chG + 6} ${chH - 8} L ${chD - 6} ${chH - 8} Q ${chD} ${chH - 8} ${chD} ${chH - 4} L ${chD} ${chB} L ${xc + 9} ${chB + 18} L ${xc + 9} 268 L ${xc - 9} 268 L ${xc - 9} ${chB + 18} L ${chG} ${chB} Z`} fill="#fff" stroke={VERRE} strokeWidth="2.4"/>
+      {liq(SOLV)}{liq(jaune(conc))}
+      <rect x={xc - 11} y={256} width="22" height="10" fill="#e2e8f0" stroke={VERRE} strokeWidth="1.2"/>
+      {/* cartouche de cellulose, coton, graines */}
+      <path d={`M ${xc - 18} 132 L ${xc - 18} 214 Q ${xc - 18} 220 ${xc - 12} 220 L ${xc + 12} 220 Q ${xc + 18} 220 ${xc + 18} 214 L ${xc + 18} 132`} fill="#fef3c7" stroke="#a16207" strokeWidth="1.6" opacity=".95"/>
+      <path d={`M ${xc - 17} 140 q 4 -6 8 0 q 4 -6 8 0 q 4 -6 8 0 q 4 -6 8 0`} fill="#fff" stroke="#cbd5e1" strokeWidth="1.2"/>
       {grains.map((g, i) => <circle key={i} cx={g.x} cy={g.y} r={g.r} fill="#78350f"/>)}
-      {/* tube de vapeur (gauche) et siphon (droite) */}
-      <path d={`M ${xc - 9} 246 L ${xc - 52} 236 L ${xc - 52} 104 L ${xc - chW / 2} 104`} fill="none" stroke={VERRE} strokeWidth="9" strokeLinejoin="round"/>
-      <path d={`M ${xc - 9} 246 L ${xc - 52} 236 L ${xc - 52} 104 L ${xc - chW / 2} 104`} fill="none" stroke="#fff" strokeWidth="5" strokeLinejoin="round"/>
-      {enCours && !siphon && [0, 1, 2].map(i => <circle key={i} cx={xc - 52} cy={232 - ((phase * 400 + i * 40) % 120)} r="2.4" fill="#93c5fd"/>)}
-      <path d={`M ${xc + chW / 2} ${yBasCh - 4} L ${xc + 46} ${yBasCh - 4} L ${xc + 46} ${yTopCh + 22} L ${xc + 56} ${yTopCh + 22} L ${xc + 56} 252 L ${xc + 9} 252`} fill="none" stroke={VERRE} strokeWidth="7" strokeLinejoin="round"/>
-      <path d={`M ${xc + chW / 2} ${yBasCh - 4} L ${xc + 46} ${yBasCh - 4} L ${xc + 46} ${yTopCh + 22} L ${xc + 56} ${yTopCh + 22} L ${xc + 56} 252 L ${xc + 9} 252`} fill="none" stroke={siphon ? '#facc15' : '#fff'} strokeWidth="3.5" strokeLinejoin="round"/>
-      {/* réfrigérant */}
-      <rect x={xc - 14} y={16} width="28" height="92" rx="6" fill="#e0f2fe" stroke={VERRE} strokeWidth="2"/>
-      <rect x={xc - 4} y={14} width="8" height="98" fill="#fff" stroke={VERRE} strokeWidth="1.2"/>
-      <Fl x1={xc + 44} y1={94} x2={xc + 16} y2={94} c={BLEU} w={2}/><Fl x1={xc + 16} y1={30} x2={xc + 44} y2={30} c={BLEU} w={2}/>
-      {enCours && !siphon && <circle cx={xc} cy={112 + ((phase * 300) % 14)} r="2.6" fill="#38bdf8"/>}
+      <rect x={chG + 2} y={chH - 6} width="6" height={chB - chH} fill="url(#sxVerre)"/>
+      {/* réfrigérant à boules */}
+      <rect x={xc - 18} y={12} width="36" height="80" rx="8" fill="#e0f2fe" stroke={VERRE} strokeWidth="2.2"/>
+      <path d={`M ${xc - 4} 10 ${[26, 44, 62, 80].map(y => `L ${xc - 4} ${y - 9} C ${xc - 13} ${y - 6}, ${xc - 13} ${y + 6}, ${xc - 4} ${y + 9}`).join(' ')} L ${xc - 4} 96`} fill="none" stroke={VERRE} strokeWidth="1.6"/>
+      <path d={`M ${xc + 4} 10 ${[26, 44, 62, 80].map(y => `L ${xc + 4} ${y - 9} C ${xc + 13} ${y - 6}, ${xc + 13} ${y + 6}, ${xc + 4} ${y + 9}`).join(' ')} L ${xc + 4} 96`} fill="none" stroke={VERRE} strokeWidth="1.6"/>
+      <rect x={xc + 18} y={20} width="16" height="7" fill="#e0f2fe" stroke={VERRE} strokeWidth="1.4"/><rect x={xc + 18} y={78} width="16" height="7" fill="#e0f2fe" stroke={VERRE} strokeWidth="1.4"/>
+      <Fl x1={xc + 36} y1={23.5} x2={xc + 60} y2={23.5} c={BLEU} w={2}/><Fl x1={xc + 60} y1={81.5} x2={xc + 36} y2={81.5} c={BLEU} w={2}/>
+      {enCours && !siphon && <circle cx={xc} cy={100 + ((phase * 300) % 30)} r="2.6" fill="#38bdf8"/>}
       {/* légendes */}
-      <Leg x={xc + 14} y={60} tx={282} ty={60} s={s}>réfrigérant</Leg>
-      <Tx x={xc + 60} y={24} a="start" s={s * 0.85} c={BLEU} w={600}>sortie d’eau</Tx>
-      <Tx x={xc + 60} y={102} a="start" s={s * 0.85} c={BLEU} w={600}>entrée d’eau</Tx>
-      <Leg x={xc + 20} y={170} tx={282} ty={150} s={s}>cartouche + graines</Leg>
-      <Leg x={xc + 56} y={200} tx={282} ty={206} s={s}>siphon</Leg>
-      <Leg x={xc - 52} y={170} tx={110} ty={150} s={s} a="end">vapeur</Leg>
-      <Leg x={xc - chW / 2} y={yBasCh - 20} tx={110} ty={200} s={s} a="end">chambre</Leg>
-      <Leg x={xc - 30} y={292} tx={110} ty={282} s={s} a="end">ballon</Leg>
-      <Leg x={xc - 50} y={340} tx={110} ty={350} s={s} a="end">chauffe-ballon</Leg>
-      {montrerCycles && <Tx x={330} y={330} s={s} c={GRIS} w={700}>{`cycles : ${n}`}</Tx>}
+      <Tx x={xc + 64} y={28} a="start" s={s * 0.9} c={BLEU} w={600}>sortie d’eau</Tx>
+      <Tx x={xc + 64} y={86} a="start" s={s * 0.9} c={BLEU} w={600}>entrée d’eau</Tx>
+      <Leg x={xc + 18} y={54} tx={276} ty={54} s={s}>réfrigérant à boules</Leg>
+      <Leg x={xc + 18} y={176} tx={276} ty={130} s={s}>cartouche, graines</Leg>
+      <Leg x={xc + 50} y={200} tx={276} ty={200} s={s}>siphon</Leg>
+      <Leg x={chD} y={chB - 10} tx={276} ty={232} s={s}>chambre</Leg>
+      <Leg x={xc - 52} y={180} tx={128} ty={160} s={s} a="end">tube de vapeur</Leg>
+      <Leg x={xc - 30} y={yBal - 10} tx={128} ty={300} s={s} a="end">ballon</Leg>
+      <Leg x={xc + 10} y={yBal + 37} tx={276} ty={350} s={s}>pierre ponce</Leg>
+      <Leg x={xc - 55} y={380} tx={128} ty={392} s={s} a="end">chauffe-ballon</Leg>
+      {montrerCycles && <Tx x={330} y={396} s={s} c={GRIS} w={700}>{`cycles : ${n}`}</Tx>}
     </svg>);
 }
 

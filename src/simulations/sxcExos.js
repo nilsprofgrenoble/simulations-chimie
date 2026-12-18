@@ -170,7 +170,7 @@ const virg = v => String(v).replace('.', ',');
 
 export const SXC_SAPP = [
   {
-    id: 'sxc-sapp-donnees', domaine: DOM, titre: 'Extraction au Soxhlet : choisir les données utiles', noms: ['Teneur en huile', 'Part restant dans le solide'],
+    id: 'sxc-sapp-donnees', domaine: DOM, titre: 'Extraction au Soxhlet : choisir les données utiles', noms: ['Teneur en huile', 'Masse d’huile extraite'],
     gen: () => ({ mg: tire([15.0, 20.0, 25.0]), vide: tire([108.42, 112.35, 120.10]), mh: tire([6.3, 8.4, 9.9]), Vs: tire([150, 200]), Teb: tire([81, 98]), duree: tire([3, 4]), f: tire([0.5, 0.6]), n: tire([3, 4, 5]) }),
     build: epure((p, q) => {
       if (q === 0) {
@@ -186,15 +186,16 @@ export const SXC_SAPP = [
           cherche: { bonne: 'La teneur en huile w des graines (%)', faux: ['La masse de solvant récupérée', 'Le nombre de cycles', 'La masse volumique de l’huile'] }, manque: null,
           solution: { txt: 'w = frac(m huile|m graines)', val: 100 * p.mh / p.mg, u: '%' } };
       }
+      const plein = Math.round((p.vide + p.mh) * 100) / 100;
       const tokens = {
-        f: tok(`${Math.round(p.f * 100)} %`, 'Part de l’huile restante extraite à chaque cycle', p.f, ''), n: tok(`${p.n} cycles`, 'Nombre de cycles', p.n, ''),
-        Vs: tok(`${p.Vs} mL`, 'Volume de solvant', p.Vs, 'mL'), Teb: tok(`${p.Teb} °C`, 'Température d’ébullition du solvant', p.Teb, '°C'), mg: tok(`${virg(p.mg.toFixed(1))} g`, 'Masse de graines', p.mg, 'g'),
+        mg: tok(`${virg(p.mg.toFixed(1))} g`, 'Masse de graines', p.mg, 'g'), vide: tok(`${virg(p.vide.toFixed(2))} g`, 'Masse du ballon vide', p.vide, 'g'),
+        plein: tok(`${virg(plein.toFixed(2))} g`, 'Masse du ballon avec l’huile', plein, 'g'), Vs: tok(`${p.Vs} mL`, 'Volume de solvant', p.Vs, 'mL'), n: tok(`${p.n} cycles`, 'Nombre de cycles', p.n, ''),
       };
-      const texte = ['On extrait ', T('mg'), ' de graines avec ', T('Vs'), ' de solvant (Teb ', T('Teb'), '). Chaque cycle extrait ', T('f'), ' de l’huile qui reste dans les graines. On arrête après ', T('n'), '. Quelle part de l’huile reste dans les graines ?'];
-      return { tokens, derivees: ['part restante après un cycle = 1 − f'], texte, utiles: ['f', 'n'],
-        raisons: { Vs: 'Le volume de solvant ne change pas la part extraite par cycle dans ce modèle.', Teb: 'La température d’ébullition ne sert pas ici.', mg: 'La question porte sur une part : la masse de graines n’est pas utile.' },
-        cherche: { bonne: 'La part de l’huile restant dans les graines (%)', faux: ['La masse d’huile extraite', 'La durée d’un cycle', 'La teneur en huile des graines'] }, manque: null,
-        solution: { txt: 'part restante = (1 − f)ⁿ', val: 100 * (1 - p.f) ** p.n, u: '%' } };
+      const texte = ['Après ', T('n'), ' d’extraction de ', T('mg'), ' de graines avec ', T('Vs'), ' de solvant, on évapore le solvant. Le ballon pesait ', T('vide'), ' à vide ; il pèse maintenant ', T('plein'), '. Quelle masse d’huile a-t-on extraite ?'];
+      return { tokens, derivees: [], texte, utiles: ['vide', 'plein'],
+        raisons: { mg: 'La masse de graines sert à la teneur, pas à la masse d’huile.', Vs: 'Le solvant a été évaporé : son volume n’intervient pas.', n: 'Le nombre de cycles doit être noté, mais n’entre pas dans la pesée.' },
+        cherche: { bonne: 'La masse d’huile extraite (g)', faux: ['La teneur en huile', 'La masse de solvant', 'La masse des graines épuisées'] }, manque: null,
+        solution: { txt: 'm huile = m ballon avec l’huile − m ballon vide', val: plein - p.vide, u: 'g' } };
     }),
   },
 ];

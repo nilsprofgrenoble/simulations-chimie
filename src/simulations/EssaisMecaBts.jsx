@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Frac, Formule } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, VoirCorrection, Frac, Formule } from "../commun";
 import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import * as M from "./emecModele";
@@ -19,7 +19,7 @@ import { Etapes, ChocScene, PliageScene, EmboutScene, TaberScene, HumideScene, T
 // ====================================================
 const NB = M.NB, nb = M.nbf, nbs = M.nbs;
 const SIM_ID = 454, CLE = 'emec-guide-v1';
-declarerDefis(SIM_ID, [['choc', 'Énergie de choc'], ['taber', 'Indice d’usure Taber']]);
+declarerDefis(SIM_ID, [['essai', 'Quel essai ?'], ['abrasion', 'Le film le plus résistant']]);
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
@@ -28,8 +28,7 @@ const BLEU = '#0369a1';
 const reduitMvt = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const F_EPOXY = M.film('epoxy'), F_PU = M.film('pu'), F_ACRYL = M.film('acryl');
 const P_CREME = M.PRODUITS.creme, P_BAUME = M.PRODUITS.baume;
-const PARC = { m: 1.0, h: 0.50, N: 500, m0: 48.2365, m1: 48.2240, T: 25 };
-const DM_PARC = Math.round((PARC.m0 - PARC.m1) * 1e5) / 100;   // mg (12,50)
+const PARC = { T: 25 };
 const ONGLETS = [['choc', 'Choc'], ['pliage', 'Pliage'], ['embout', 'Emboutissage'], ['abrasion', 'Abrasion'], ['texture', 'Texture']];
 const DUREES = { choc: 1.4, pliage: 1.8, abr: 4, hum: 5, texture: 6 };
 
@@ -54,10 +53,10 @@ export function SimulationEssaisMecaBts() {
       texte: <>On pose une tôle d’acier peinte sur une matrice percée. Une masse m{NB}={NB}1,0{NB}kg, guidée par un tube gradué, tombe d’une hauteur h{NB}={NB}50{NB}cm sur un percuteur à tête arrondie posé sur la tôle. L’énergie du choc est l’énergie potentielle de pesanteur perdue par la masse :
         <Formule><mi>E</mi><mo>=</mo><mi>m</mi><mo>×</mo><mi>g</mi><mo>×</mo><mi>h</mi></Formule>
         avec m en kg, g{NB}={NB}9,81{NB}N/kg et h en m : E est en joules (J).</>,
-      tache: { type: 'num', q: 'Quelle est l’énergie E du choc ? (en J)', unite: 'J', vrai: M.energie(PARC.m, PARC.h), tol: 0.03, affiche: v => nb(v, 1), cs: 2, carnet: 'E (choc)',
-        calcul: ['h = 50 cm = 0,50 m.', 'E = 1,0 kg × 9,81 N/kg × 0,50 m ≈ 4,9 J.'],
-        pieges: [[PARC.m * M.G * 50, 'La hauteur doit être en mètres : 50 cm = 0,50 m.'], [PARC.m * PARC.h, 'N’oubliez pas g = 9,81 N/kg.'], [PARC.m * 10 * PARC.h * 100, 'h en mètres et g = 9,81 N/kg.']],
-        expl: 'E = m × g × h = 1,0 × 9,81 × 0,50 ≈ 4,9 J. On compare des films en cherchant l’énergie la plus grande qu’ils supportent sans fissurer : on monte la masse de 5 cm en 5 cm.', indice: 'Convertissez h en mètres, puis multipliez m, g et h.' } },
+      tache: { type: 'qcm', q: 'Avec la même masse, comment obtenir un choc deux fois plus énergique ?', ordreFixe: true, bonne: 3,
+        options: ['Faire tomber la masse de deux fois moins haut', 'Lâcher la masse plus près de la tôle peinte', 'Prendre une tôle deux fois plus épaisse', 'La lâcher de deux fois plus haut'],
+        expl: 'E est proportionnelle à h : doubler la hauteur double l’énergie (ici, de 50 cm à 1 m : environ 5 J puis 10 J). On cherche l’énergie la plus grande que le film supporte sans fissurer : on monte la masse de 5 cm en 5 cm.',
+        indice: 'Dans E = m × g × h, m et g ne changent pas : quelle grandeur reste à régler ?' } },
     { id: 'inverse', titre: 'Choc direct ou choc inversé',
       texte: <>On fait l’essai avec h{NB}={NB}10{NB}cm (E{NB}≈{NB}1,0{NB}J) sur deux tôles peintes du même vernis époxy. En <strong>choc direct</strong>, le percuteur frappe la face peinte : le film se retrouve au fond du creux. En <strong>choc inversé</strong>, on retourne la tôle : le percuteur frappe la face nue et le film est sur la bosse qui se forme dessous. Résultat : film intact en choc direct, fissuré en choc inversé.</>,
       tache: { type: 'qcm', q: 'Pourquoi le choc inversé est-il plus sévère pour le film ?', ordreFixe: true, bonne: 2,
@@ -65,7 +64,7 @@ export function SimulationEssaisMecaBts() {
         expl: 'L’énergie est la même. Mais sur la bosse, la face peinte s’allonge : le film doit s’étirer avec l’acier, et un film peu ductile fissure. Dans le creux (choc direct), le film est plutôt comprimé. On note l’énergie maximale sans fissure, en direct et en inversé.',
         indice: 'Sur une bosse, la surface extérieure s’allonge-t-elle ou se raccourcit-elle ?' } },
     { id: 'pliage', titre: 'Le pliage sur mandrin cylindrique',
-      retenirTitre: 'Essai de choc', retenir: <><SvgChoc/><Formule><mi>E</mi><mo>=</mo><mi>m</mi><mo>×</mo><mi>g</mi><mo>×</mo><mi>h</mi></Formule><ul style={ULS}><li>On cherche l’énergie la plus grande sans fissure.</li><li>Choc inversé : film étiré, essai plus sévère.</li></ul></>,
+      retenirTitre: 'Essai de choc', retenir: <><SvgChoc/><ul style={ULS}><li>Énergie du choc : E = m × g × h, proportionnelle à la hauteur.</li><li>On cherche l’énergie la plus grande sans fissure.</li><li>Choc inversé : film étiré, essai plus sévère.</li></ul></>,
       texte: <>Une tôle mince peinte est pliée à 180° en une à deux secondes autour d’un <strong>mandrin</strong> (cylindre d’acier), film à l’extérieur du pli. On commence par le plus gros mandrin, puis on passe aux plus fins. Résultats pour le vernis époxy : 32, 25, 20 et 16{NB}mm sans fissure ; 12{NB}mm : fissures sur le pli.</>,
       tache: { type: 'qcm', q: 'Quel résultat note-t-on pour ce vernis ?', ordreFixe: true, bonne: 0,
         options: ['16 mm', '12 mm', '32 mm', '8 mm'],
@@ -85,13 +84,11 @@ export function SimulationEssaisMecaBts() {
         indice: 'L’essai sert à savoir jusqu’où on peut déformer la tôle peinte sans abîmer le film.' } },
     { id: 'abrasion', titre: 'L’abrasion sèche : la perte de masse',
       retenirTitre: 'Pliage et emboutissage', retenir: <><SvgPliage/><ul style={ULS}><li>Pliage : plus petit mandrin sans fissure.</li><li>Emboutissage : profondeur à la première fissure ; les deux mesurent la ductilité du film.</li></ul></>,
-      texte: <>Dans un abrasimètre, l’éprouvette peinte tourne sous deux meules abrasives chargées ; une buse aspire la poussière. On pèse l’éprouvette avant et après N{NB}={NB}500 cycles : m<sub>avant</sub>{NB}={NB}48,2365{NB}g et m<sub>après</sub>{NB}={NB}48,2240{NB}g. On compare les films par l’<strong>indice d’usure</strong> I, perte de masse rapportée à 1{NB}000 cycles :
-        <Formule><mi>I</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>m</mi><mo>×</mo><mn>1000</mn></mrow><mi>N</mi></mfrac></Formule>
-        avec Δm, la perte de masse, en mg.</>,
-      tache: { type: 'num', q: 'Quel est l’indice d’usure I ? (en mg pour 1 000 cycles)', unite: 'mg', vrai: M.indiceTaber(DM_PARC, PARC.N), tol: 0.03, affiche: v => nb(v, 0), cs: 2, carnet: 'I (abrasion)',
-        calcul: ['Δm = 48,2365 g − 48,2240 g = 0,0125 g = 12,5 mg.', 'I = frac(12,5 × 1 000|500) = 25 mg pour 1 000 cycles.'],
-        pieges: [[DM_PARC, 'Rapportez la perte à 1 000 cycles : multipliez par 1 000 et divisez par N.'], [DM_PARC / 1000 * 1000 / PARC.N, 'Δm doit être en mg : 0,0125 g = 12,5 mg.'], [DM_PARC * PARC.N / 1000, 'I = Δm × 1 000 divisé par N, et non Δm × N divisé par 1 000.']],
-        expl: 'Δm = 12,5 mg et I = 25 mg pour 1 000 cycles. Plus I est petit, plus le film résiste à l’abrasion. Les deux pesées doivent se faire au dixième de milligramme, après dépoussiérage.', indice: 'Calculez Δm = m avant − m après, convertissez en mg, puis appliquez la formule.' } },
+      texte: <>Dans un abrasimètre, l’éprouvette peinte tourne sous deux meules abrasives chargées ; une buse aspire la poussière. On pèse l’éprouvette au dixième de milligramme avant et après 500 cycles, après l’avoir dépoussiérée. Deux films, essayés dans les mêmes conditions : le film A a perdu 12,5{NB}mg, le film B 55{NB}mg.</>,
+      tache: { type: 'qcm', q: 'Quel film résiste le mieux à l’abrasion ?', ordreFixe: true, bonne: 0,
+        options: ['Le film A, qui perd le moins de matière', 'Le film B, car il perd plus de masse', 'Les deux résistent pareil, la perte ne compte pas', 'On ne peut pas conclure sans le nombre de cycles'],
+        expl: 'Les meules arrachent de la matière au film : moins on perd de masse pour un même nombre de cycles, plus le film résiste. On ne compare que des essais faits avec les mêmes meules, la même charge et le même nombre de cycles.',
+        indice: 'Les meules arrachent de la matière : un film résistant en perd-il beaucoup ou peu ?' } },
     { id: 'humide', titre: 'L’abrasion humide : une peinture lessivable ?',
       texte: <>Pour une peinture murale, on frotte le film avec une brosse (ou un tampon) mouillée d’eau savonneuse, en 200 allers-retours, puis on mesure la perte d’épaisseur du film. La norme des peintures intérieures (EN 13300) les range en classes : classe 1 si la perte est inférieure à 5{NB}µm ; classe 2 de 5 à 20{NB}µm ; classe 3 de 20 à 70{NB}µm (les classes 4 et 5 sont jugées après 40 allers-retours seulement). Une peinture acrylique mate perd 12{NB}µm.</>,
       tache: { type: 'qcm', q: 'Dans quelle classe est-elle ?', ordreFixe: true, bonne: 2,
@@ -99,8 +96,8 @@ export function SimulationEssaisMecaBts() {
         expl: '12 µm se situe entre 5 et 20 µm : classe 2, une bonne résistance au lessivage. L’eau et le détergent ramollissent ou entraînent un film trop hydrophile ou trop peu réticulé : c’est pourquoi l’essai humide ne remplace pas l’essai sec.',
         indice: 'Situez 12 µm dans les intervalles de la norme.' } },
     { id: 'formuler', titre: 'Formuler : dur ou ductile ?',
-      retenirTitre: 'Abrasion sèche et humide', retenir: <><SvgAbrasion/><Formule><mi>I</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>m</mi><mo>×</mo><mn>1000</mn></mrow><mi>N</mi></mfrac></Formule><ul style={ULS}><li>Sèche : perte de masse, I petit = résistant.</li><li>Humide : perte d’épaisseur, classes de lessivabilité.</li></ul></>,
-      texte: <>Le vernis époxy très réticulé résiste très bien à l’abrasion (I{NB}≈{NB}35{NB}mg pour 1{NB}000 cycles) mais fissure au pliage dès le mandrin de 12{NB}mm et dès 0,7{NB}J en choc inversé. Un client veut l’utiliser sur des tôles qui seront pliées après peinture.</>,
+      retenirTitre: 'Abrasion sèche et humide', retenir: <><SvgAbrasion/><ul style={ULS}><li>Sèche : perte de masse ; petite perte = film résistant.</li><li>Humide : perte d’épaisseur, classes de lessivabilité.</li></ul></>,
+      texte: <>Le vernis époxy très réticulé résiste très bien à l’abrasion mais fissure au pliage dès le mandrin de 12{NB}mm et dès 0,7{NB}J en choc inversé. Un client veut l’utiliser sur des tôles qui seront pliées après peinture.</>,
       tache: { type: 'qcm', q: 'Quelle modification de la formule proposer ?', ordreFixe: true, bonne: 0,
         options: ['Un liant moins réticulé, plus souple, en vérifiant l’abrasion', 'Un liant encore plus réticulé, pour durcir davantage le film', 'Ajouter de la silice, une charge dure', 'Appliquer une couche deux fois plus épaisse, pour mieux protéger la tôle'],
         expl: 'Il faut gagner de la ductilité : un liant plus souple (moins réticulé, de Tg plus basse, ou un plastifiant) allonge le film avant rupture. Mais un film plus souple s’use souvent plus vite : on refait l’essai d’abrasion. La silice et la réticulation améliorent l’abrasion mais rendent le film plus cassant ; un film plus épais fissure plus tôt au pliage. Les meilleurs liants (polyuréthanes) réunissent dureté et ductilité.',
@@ -120,7 +117,7 @@ export function SimulationEssaisMecaBts() {
         indice: 'La mesure a-t-elle été faite dans les conditions du cahier des charges ?' } },
     { id: 'fin', titre: 'Le bilan',
       retenirTitre: 'Contrôler la texture', retenir: <><SvgTexture/><ul style={ULS}><li>Fermeté : force maximale ; adhésivité : force négative au retrait.</li><li>Toujours à la température et à la vitesse prescrites.</li></ul></>,
-      texte: <>Vous savez mettre en œuvre et interpréter les essais de choc (énergie E{NB}={NB}m{NB}×{NB}g{NB}×{NB}h, direct ou inversé), de pliage sur mandrin, d’emboutissage, d’abrasion sèche (indice d’usure) et humide (classes), et contrôler une texture au texturomètre. En exploration, faites passer ces essais à quatre films, modifiez leur formule (plastifiant, silice), puis mesurez la texture de trois produits à trois températures. La traction et la dureté sont dans la simulation « Résistance mécanique », l’adhérence dans « Adhérence ».</> },
+      texte: <>Vous savez mettre en œuvre et interpréter les essais de choc (direct ou inversé), de pliage sur mandrin, d’emboutissage, d’abrasion sèche (perte de masse) et humide (classes), et contrôler une texture au texturomètre. En exploration, faites passer ces essais à quatre films, modifiez leur formule (plastifiant, silice), puis mesurez la texture de trois produits à trois températures. La traction et la dureté sont dans la simulation « Résistance mécanique », l’adhérence dans « Adhérence ».</> },
   ];
   const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
 
@@ -153,7 +150,7 @@ export function SimulationEssaisMecaBts() {
     if (cle === 'choc') { const E = M.energie(ch.m, ch.h / 100), fis = M.fissureChoc(fi, E, ch.inverse); setCh(c => ({ ...c, fait: true })); noter(`choc ${ch.inverse ? 'inversé' : 'direct'}`, `${ch.h}${NB}cm, ${nb(E, 1)}${NB}J : ${fis ? 'fissuré' : 'intact'}`, !fis); }
     if (cle === 'pliage') { const fis = M.fissurePliage(fi, pl.D); setPl(p => ({ ...p, fait: true })); noter('pliage', `Ø${NB}${pl.D}${NB}mm : ${fis ? 'fissuré' : 'intact'}`, !fis); }
     if (cle === 'embout') { setEm(e => ({ ...e, fait: true })); noter('emboutissage', em.dFin >= M.D_RUPT_TOLE ? `tôle déchirée à ${nb(em.dFin, 1)}${NB}mm, film intact` : `1re fissure à ${nb(em.dFin, 1)}${NB}mm`, em.dFin >= 6); }
-    if (cle === 'abr') { setAb({ fait: true }); noter('abrasion sèche', `I = ${nbs(fi.taber)} mg / 1${NB}000 cycles`, fi.taber < 50); }
+    if (cle === 'abr') { setAb({ fait: true }); noter('abrasion sèche', `perte ${nb(M.perteTaber(fi, 500), 1)}${NB}mg (500 cycles)`, fi.taber < 50); }
     if (cle === 'hum') { const L = M.perteHumide(fi); setAb({ fait: true }); noter('abrasion humide', `perte ${nbs(L)}${NB}µm : classe ${M.classeHumide(L)}`, M.classeHumide(L) <= 2); }
     if (cle === 'texture') { setTx(t => ({ fait: true, gardees: [{ nom: `${P.nom}, ${T}${NB}°C`, prod, T }, ...t.gardees.filter(g => !(g.prod === prod && g.T === T))].slice(0, 4) })); noter('texture', `fermeté ${nb(M.fermete(P, T), 1)}${NB}N ; adhésivité ${nb(M.adhesivite(P, T), 2)}${NB}N`, true); }
   };
@@ -180,7 +177,7 @@ export function SimulationEssaisMecaBts() {
     choc: ['Poser la tôle sur la matrice : film au-dessus (choc direct) ou en dessous (choc inversé)', 'Monter la masse à la hauteur h choisie (poignée orange)', 'Lâcher la masse sur le percuteur', 'Observer le film à la loupe ; recommencer plus haut ou plus bas'],
     pliage: ['Choisir un mandrin, en commençant par le plus gros', 'Plier la tôle à 180° en une à deux secondes', 'Observer le pli à la loupe', 'Passer au mandrin plus fin ; noter le plus petit diamètre sans fissure'],
     embout: ['Serrer la tôle entre matrice et serre-flan, film vers la matrice', 'Enfoncer lentement la bille par l’arrière', 'S’arrêter à la première fissure (loupe)', 'Lire la profondeur d au comparateur (mm)'],
-    abrasion: abr === 'sec' ? ['Peser l’éprouvette au dixième de mg (m avant)', 'Faire 500 cycles sous les meules, avec aspiration', 'Dépoussiérer et repeser (m après)', 'Calculer Δm et l’indice d’usure I'] : ['Mesurer l’épaisseur du film sec', 'Faire 200 allers-retours à la brosse avec l’eau savonneuse', 'Rincer, sécher, mesurer l’épaisseur restante', 'Classer selon la perte d’épaisseur'],
+    abrasion: abr === 'sec' ? ['Peser l’éprouvette au dixième de mg', 'Faire 500 cycles sous les meules, avec aspiration', 'Dépoussiérer et repeser', 'Comparer la perte de masse des films'] : ['Mesurer l’épaisseur du film sec', 'Faire 200 allers-retours à la brosse avec l’eau savonneuse', 'Rincer, sécher, mesurer l’épaisseur restante', 'Classer selon la perte d’épaisseur'],
     texture: [`Mettre le produit à la température prescrite (ici ${T}${NB}°C)`, 'Faire descendre la sonde de 10 mm à vitesse constante', 'Faire remonter la sonde', 'Lire la fermeté (maximum) et l’adhésivité (minimum)'],
   }[onglet];
   const selectChamp = (titre, cle, opts, aide) => <label style={{ ...lbl, fontWeight: 700, display: 'block', marginTop: 8 }}>{titre}
@@ -227,7 +224,7 @@ export function SimulationEssaisMecaBts() {
     if (onglet === 'pliage') return <>{puce('Allongement du film', `≈ ${nb(100 * M.defPliage(pl.D), 1)} %`, BLEU)}{puce('Résultat', tPli >= 1 ? (fisPli ? 'fissuré' : 'intact') : '—', fisPli && tPli >= 1 ? '#b91c1c' : '#15803d')}</>;
     if (onglet === 'embout') return <>{puce('Profondeur d', `${nb(dEm, 1)} mm`, '#c2410c')}{puce('Résultat', em.fait ? (fisEm ? `1re fissure à ${nb(em.dFin, 1)} mm` : 'tôle déchirée, film intact') : '—')}</>;
     if (onglet === 'abrasion') return abr === 'sec'
-      ? <>{puce('m avant', `${nb(pesee0, 4)} g`)}{puce('m après', ab.fait ? `${nb(pesee1, 4)} g` : '—')}{puce('Indice I', ab.fait ? `${nbs(fi.taber)} mg / 1 000 cycles` : '—', '#c2410c')}</>
+      ? <>{puce('m avant', `${nb(pesee0, 4)} g`)}{puce('m après', ab.fait ? `${nb(pesee1, 4)} g` : '—')}{puce('Perte de masse', ab.fait ? `${nb(M.perteTaber(fi, 500), 1)} mg` : '—', '#c2410c')}</>
       : <>{puce('Perte d’épaisseur', ab.fait ? `${nbs(M.perteHumide(fi))} µm` : '—', '#c2410c')}{puce('Classe', ab.fait ? `${M.classeHumide(M.perteHumide(fi))}` : '—')}</>;
     return <>{puce('Fermeté', tx.fait ? `${nb(M.fermete(P, T), 1)} N` : '—', '#c2410c')}{puce('Adhésivité', tx.fait ? `${nb(M.adhesivite(P, T), 2)} N` : '—', '#15803d')}</>;
   };
@@ -267,57 +264,52 @@ export function SimulationEssaisMecaBts() {
       {!touche && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Montez la masse avec la poignée orange, puis lâchez-la. Les autres essais sont dans les onglets.</div>}
     </div>);
 
-  // ---------- défis ----------
-  const [typeDefi, setTypeDefi] = useState('choc'), [defi, setDefi] = useState(null);
-  const nouveauDefi = t => { const r = M.hasard(); setDefi({ genre: t, d: t === 'choc' ? M.tirageChoc(r) : M.tirageTaber(r), rep: '', verifie: false }); };
+  // ---------- défis (qualitatifs) ----------
+  const [typeDefi, setTypeDefi] = useState('essai'), [defi, setDefi] = useState(null);
+  const nouveauDefi = t => { const r = M.hasard(); setDefi({ genre: t, d: t === 'essai' ? M.tirageEssai(r) : M.tirageTrois(r), choix: null, verifie: false }); };
   const choisirDefi = t => { setTypeDefi(t); nouveauDefi(t); };
   const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
   const verifier = () => {
     const d = defi.d;
-    if (defi.genre === 'choc') {
-      const tol = 0.05, ok = accepte(lireNombre(defi.rep), defi.rep, d.vrai, tol);
-      const hF = d.serie.find(s => s.fissure);
-      const pieges = [[d.vrai * 100, 'La hauteur doit être en mètres : divisez les cm par 100.'], [d.vrai / M.G, 'N’oubliez pas g = 9,81 N/kg.'], ...(hF ? [[M.energie(d.m, hF.h / 100), 'Prenez la plus grande hauteur SANS fissure, pas la première avec fissure.']] : [])];
-      const msg = ok ? `✓ Juste : E ≈ ${nb(d.vrai, 1)} J.` : diagnostiquer(defi.rep, d.vrai, { pieges, tol });
+    if (defi.genre === 'essai') {
+      const ok = defi.choix === d.bonne;
+      const msg = ok ? '✓ Bon choix : cet essai reproduit l’agression subie.' : defi.choix == null ? 'Choisissez un essai.' : 'Cet essai ne reproduit pas cette agression : demandez-vous si le film reçoit un coup, est plié, est embouti, est frotté (à sec ou mouillé), ou si l’on contrôle une consistance.';
       setDefi(o => ({ ...o, verifie: true, ok, msg })); noterC(ok); return;
     }
-    const tol = 0.04, ok = accepte(lireNombre(defi.rep), defi.rep, d.vrai, tol);
-    const pieges = [[d.dm, 'Rapportez la perte à 1 000 cycles : × 1 000, puis divisez par N.'], [d.vrai / 1000, 'Δm doit être en mg (1 g = 1 000 mg).'], [d.dm * d.N / 1000, 'I = Δm × 1 000 divisé par N, et non l’inverse.']];
-    const msg = ok ? `✓ Juste : I ≈ ${nbs(d.vrai)} mg pour 1 000 cycles.` : diagnostiquer(defi.rep, d.vrai, { pieges, tol });
+    const ok = defi.choix === d.bonne;
+    const msg = ok ? '✓ Juste : c’est le film qui perd le moins de masse.' : defi.choix == null ? 'Choisissez un film.' : 'Ce film perd plus de masse qu’un autre : calculez la perte de chacun (masse avant − masse après) et prenez la plus petite.';
     setDefi(o => ({ ...o, verifie: true, ok, msg })); noterT(ok);
   };
   const dc = defi ? defi.d : null;
+  const radio = (i, etiquette, droite) => <label key={i} style={{ ...lbl, display: 'flex', gap: 8, alignItems: 'center', border: `1.5px solid ${defi.choix === i ? BLEU : KIT.bord}`, borderRadius: 10, padding: '6px 10px', background: '#fff' }}>
+    <input type="radio" name={`defi-${defi.genre}`} checked={defi.choix === i} onChange={() => setDefi(o => ({ ...o, choix: i, verifie: false }))} style={{ width: 20, height: 20 }}/>
+    <span style={{ flex: 1 }}>{etiquette}</span>{droite && <span style={{ whiteSpace: 'nowrap' }}>{droite}</span>}</label>;
   const voletDefi = defi && (<div>
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-      {[['choc', 'Énergie de choc'], ['taber', 'Indice d’usure']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
+      {[['essai', 'Quel essai ?'], ['abrasion', 'Le film le plus résistant']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, BLEU)}>{l}</button>)}
     </div>
-    {defi.genre === 'choc' ? <>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : énergie de choc supportée</div>
-      <div style={{ ...lbl, marginBottom: 6 }}>Série d’essais en choc inversé, masse <strong>m{NB}={NB}{nb(dc.m, 1)}{NB}kg</strong>, sur une nouvelle tôle à chaque fois :</div>
-      <table style={{ borderCollapse: 'collapse', fontSize: 14.5, marginBottom: 8 }}><thead><tr><th style={{ padding: '2px 10px', textAlign: 'left' }}>h (cm)</th>{dc.serie.map(s => <td key={s.h} style={{ padding: '2px 8px', fontWeight: 700 }}>{s.h}</td>)}</tr></thead>
-        <tbody><tr><th style={{ padding: '2px 10px', textAlign: 'left' }}>film</th>{dc.serie.map(s => <td key={s.h} style={{ padding: '2px 8px', color: s.fissure ? '#b91c1c' : '#15803d', fontWeight: 700 }}>{s.fissure ? 'fissuré' : 'intact'}</td>)}</tr></tbody></table>
-      <div style={{ ...lbl, marginBottom: 8 }}>Quelle est l’énergie de choc maximale supportée sans fissure (en J, 2 chiffres significatifs) ? g{NB}={NB}9,81{NB}N/kg.</div>
-      <label style={{ ...lbl, fontWeight: 700 }}>E = <input inputMode="decimal" value={defi.rep} onChange={ev => setDefi(o => ({ ...o, rep: ev.target.value, verifie: false }))} aria-label="Votre énergie en joules" style={{ ...champ, width: 110 }}/>{NB}J</label>
-      <IndiceDefi cache={defi.verifie && defi.ok}>Prenez la plus grande hauteur sans fissure, convertissez-la en mètres, puis E = m × g × h.</IndiceDefi>
+    {defi.genre === 'essai' ? <>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : choisir l’essai</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>{dc.texte} Quel essai de laboratoire reproduit le mieux cette agression ?</div>
+      <div role="radiogroup" aria-label="Essais" style={{ display: 'grid', gap: 6 }}>{dc.choix.map(k => radio(k, M.ESSAIS[k]))}</div>
+      <IndiceDefi cache={defi.verifie && defi.ok}>Coup bref : choc. Mise en forme lente : pliage ou emboutissage. Frottement répété : abrasion, sèche ou avec eau et détergent. Consistance d’un produit pâteux : texture.</IndiceDefi>
     </> : <>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : indice d’usure d’un film</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Abrasion sèche, <strong>N{NB}={NB}{dc.N}{NB}cycles</strong>. Pesées : <strong>m<sub>avant</sub>{NB}={NB}{nb(dc.m0, 4)}{NB}g</strong>, <strong>m<sub>après</sub>{NB}={NB}{nb(dc.m1, 4)}{NB}g</strong>. Calculez l’indice d’usure I (en mg pour 1{NB}000 cycles, 2 chiffres significatifs).</div>
-      <label style={{ ...lbl, fontWeight: 700 }}>I = <input inputMode="decimal" value={defi.rep} onChange={ev => setDefi(o => ({ ...o, rep: ev.target.value, verifie: false }))} aria-label="Votre indice d’usure en milligrammes pour mille cycles" style={{ ...champ, width: 110 }}/>{NB}mg</label>
-      <IndiceDefi cache={defi.verifie && defi.ok}>Δm = m<sub>avant</sub> − m<sub>après</sub>, en mg ; puis I = <Frac haut="Δm × 1 000" bas="N"/>.</IndiceDefi>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : le film le plus résistant à l’abrasion</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Trois films, mêmes meules, même charge, <strong>{dc.N}{NB}cycles</strong>. Masses de l’éprouvette avant et après l’essai :</div>
+      <div role="radiogroup" aria-label="Films" style={{ display: 'grid', gap: 6 }}>{dc.films.map((f, i) => radio(i, `Film ${f.nom}`, `${nb(f.m0, 4)} g → ${nb(f.m1, 4)} g`))}</div>
+      <IndiceDefi cache={defi.verifie && defi.ok}>Pour chaque film, perte = masse avant − masse après. Le film le plus résistant est celui qui perd le moins.</IndiceDefi>
     </>}
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
       <button onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
       <button onClick={() => nouveauDefi(defi.genre)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
     </div>
     {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{defi.ok ? defi.msg : `✗ ${defi.msg}`}</div>}
-    <VoirCorrection visible={defi.verifie && !defi.ok && !!String(defi.rep).trim()} key={defi.msg}>
-      {defi.genre === 'choc' ? <>Plus grande hauteur sans fissure : {dc.hOk}{NB}cm = {nb(dc.hOk / 100, 2)}{NB}m ; E = {nb(dc.m, 1)} × 9,81 × {nb(dc.hOk / 100, 2)} ≈ <strong>{nb(dc.vrai, 1)}{NB}J</strong>.</>
-        : <>Δm = {nb(dc.m0, 4)} − {nb(dc.m1, 4)} = {nb(dc.dm / 1000, 4)}{NB}g = {nb(dc.dm, 1)}{NB}mg ; I = <Frac haut={`${nb(dc.dm, 1)} × 1 000`} bas={`${dc.N}`}/> ≈ <strong>{nbs(dc.vrai)}{NB}mg</strong> pour 1{NB}000 cycles.</>}
+    <VoirCorrection visible={defi.verifie && !defi.ok && defi.choix != null} key={defi.msg}>
+      {defi.genre === 'essai' ? <>L’essai qui convient : <strong>{M.ESSAIS[dc.bonne]}</strong>.</>
+        : <>Pertes : {dc.films.map(f => `${f.nom} : ${nb(f.dm, 1)} mg`).join(' ; ')}. Le plus résistant : <strong>film {dc.films[dc.bonne].nom}</strong>.</>}
     </VoirCorrection>
   </div>);
-  const sceneDefi = () => defi && (defi.genre === 'choc'
-    ? <ChocScene h={dc.hOk} m={dc.m} inverse etroit={etroit} aria={`Appareil de choc, masse de ${nbs(dc.m)} kg, choc inversé`}/>
-    : <TaberScene cycles={dc.N} usure={0.5} etroit={etroit}/>);
+  const sceneDefi = () => defi && (defi.genre === 'essai' ? null : <TaberScene cycles={dc.N} usure={0.5} etroit={etroit}/>);
 
   // ---------- panneaux ----------
   const hypotheses = indicesProfond(
@@ -325,8 +317,8 @@ export function SimulationEssaisMecaBts() {
       <li><strong>Films et résultats fictifs</strong> : chaque film est résumé par son allongement à la rupture (époxy très réticulé 2 %, polyuréthane 15 %, acrylique souple 40 %, alkyde trop cuite 1 %), un indice d’usure et une perte au frottement humide ; le plastifiant multiplie l’allongement par 2,5 et l’usure par 1,8, la silice divise l’usure par 2 et l’allongement par 1,4. Ordres de grandeur choisis pour illustrer, pas des mesures.</li>
       <li><strong>Pliage</strong> : la face extérieure du film s’allonge d’environ <Frac haut="e" bas="D + e"/> (e = 0,3 mm, épaisseur de la tôle ; D, diamètre du mandrin) ; le film fissure si cet allongement dépasse son allongement à la rupture. L’épaisseur du film est négligée.</li>
       <li><strong>Emboutissage</strong> : allongement du film au sommet du dôme pris égal à ½ × (frac(d|R))² (R = 10 mm, rayon de la bille) ; relation simplifiée. La tôle elle-même se déchire vers 11 mm.</li>
-      <li><strong>Choc</strong> : E = m × g × h (frottements dans le tube négligés). La déformation du film croît avec E ; elle est prise deux fois plus grande en choc inversé qu’en choc direct (valeurs du modèle).</li>
-      <li><strong>Abrasion</strong> : perte de masse proportionnelle au nombre de cycles ; abrasion humide : classes de la norme EN 13300 (perte d’épaisseur après 200 cycles : classe 1 sous 5 µm, classe 2 de 5 à 20 µm, classe 3 de 20 à 70 µm ; classes 4 et 5 jugées après 40 cycles).</li>
+      <li><strong>Choc</strong> : énergie E = m × g × h, proportionnelle à la hauteur de chute (frottements dans le tube négligés). La déformation du film croît avec E ; elle est prise deux fois plus grande en choc inversé qu’en choc direct (valeurs du modèle).</li>
+      <li><strong>Abrasion</strong> : perte de masse proportionnelle au nombre de cycles ; on ne compare que des essais au même nombre de cycles ; abrasion humide : classes de la norme EN 13300 (perte d’épaisseur après 200 cycles : classe 1 sous 5 µm, classe 2 de 5 à 20 µm, classe 3 de 20 à 70 µm ; classes 4 et 5 jugées après 40 cycles).</li>
       <li><strong>Texture</strong> : sonde cylindrique, 10 mm à vitesse constante puis remontée ; courbe modèle ; fermetés et adhésivités indicatives ; la fermeté baisse de façon exponentielle avec la température (coefficients choisis, plus fort pour le baume riche en beurre de karité).</li>
       <li>Les conditions réelles (masse et percuteur, mandrins, meules et charges, brosse, détergent, sonde et vitesse) sont fixées par les normes de chaque essai : on ne compare que des résultats obtenus dans les mêmes conditions.</li>
     </ul>);
@@ -334,7 +326,7 @@ export function SimulationEssaisMecaBts() {
   const aEssayer = (
     <Section titre="À essayer (questions pour explorer)" ouvert={ouv.essayer} onBascule={() => setOuv(o => ({ ...o, essayer: !o.essayer }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Vernis époxy : cherchez la hauteur de chute maximale sans fissure en choc direct, puis en choc inversé.</li>
+        <li>Vernis époxy : jusqu’à quelle hauteur le film résiste-t-il en choc direct ? Et en choc inversé ?</li>
         <li>Pliez chaque film du mandrin de 32 mm au plus fin : quel film va le plus loin ?</li>
         <li>Ajoutez un plastifiant à l’époxy : que gagnez-vous au pliage, que perdez-vous à l’abrasion ?</li>
         <li>Comparez la peinture acrylique en abrasion sèche et humide.</li>
@@ -344,9 +336,9 @@ export function SimulationEssaisMecaBts() {
   const retenirExplore = (
     <Section titre="À retenir (idées clés)" ouvert={ouv.retenir} onBascule={() => setOuv(o => ({ ...o, retenir: !o.retenir }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.7 }}>
-        <li>Choc : E = m × g × h ; on cherche l’énergie maximale sans fissure ; le choc inversé étire le film.</li>
+        <li>Choc : plus la masse tombe de haut, plus le choc est fort ; le choc inversé étire le film.</li>
         <li>Pliage, emboutissage : mesurent la ductilité du film (plus petit mandrin, plus grande profondeur sans fissure).</li>
-        <li>Abrasion sèche : I = frac(Δm × 1 000|N) ; humide : perte d’épaisseur et classes.</li>
+        <li>Abrasion sèche : perte de masse ; humide : perte d’épaisseur et classes.</li>
         <li>Texture : fermeté = force maximale, adhésivité = force négative ; à température fixée.</li>
       </ul>)}
     </Section>);
@@ -389,7 +381,7 @@ export function SimulationEssaisMecaBts() {
         {enGuide ? <div><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={<span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
           <button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défis</button></span>}/></div>
-          : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'choc' ? suiviC : suiviT}/></div>}</div> : null}
+          : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'essai' ? suiviC : suiviT}/></div>}</div> : null}
         <div>
           {enGuide && sceneGuide()}
           {enDefi && sceneDefi()}

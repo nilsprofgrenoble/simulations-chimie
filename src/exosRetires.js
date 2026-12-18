@@ -73,6 +73,8 @@ export const RETIRES = new Set([
   '77:plausible:idt1-val-teb',
   // Relecture du 18 déc. : signe de ΔrS° du calcaire (BTS 441) : aucune capacité « prévoir le signe » dans le référentiel
   '37:prevoir:eqt-ana-signe-s',
+  // Retour de Nils du 18 déc. (11 h 10) : en formulation, rester en qualitatif : REA460 (sim 454, choc et indice d’usure) retiré
+  '36:emec-calcul',
 ]);
 
 // S'APP sans calcul (17 déc. 2026). Deux cas où l'exercice reste mais l'étape de calcul disparaît (réversible : vider ces tables) :

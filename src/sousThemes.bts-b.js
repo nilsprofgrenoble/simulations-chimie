@@ -230,7 +230,7 @@ export default {
     { id: 'rmat-durete', nom: 'Mesurer la dureté : Shore A et D, crayon, Mohs', capacite: 'Mettre en œuvre une méthode de mesure de la dureté.',
       refs: [...A('rmat-ana-shore', 'rmat-ana-charges'), ...VV('rmat-val-shore')] },
     { id: 'emec-films', nom: 'Choc, pliage, emboutissage d’un film ; formuler un compromis', capacite: 'Mettre en œuvre différents tests relatifs aux contraintes mécaniques (choc, abrasion sèche et humide, pliage, emboutissage).',
-      refs: [...A('emec-ana-tole', 'emec-ana-inverse', 'emec-ana-plastifiant'), ...VV('emec-val-energie', 'emec-val-mandrin'), '34:emec-sapp-donnees', ...R('emec-calcul')] },
+      refs: [...A('emec-ana-tole', 'emec-ana-inverse', 'emec-ana-plastifiant'), ...VV('emec-val-energie', 'emec-val-mandrin'), '34:emec-sapp-donnees'] },
     { id: 'emec-abrasion', nom: 'Abrasion sèche et humide : indice d’usure, classes de lessivabilité', capacite: 'Mettre en œuvre différents tests relatifs aux contraintes mécaniques (choc, abrasion sèche et humide, pliage, emboutissage).',
       refs: [...A('emec-ana-cuisine'), ...VV('emec-val-taber', 'emec-val-classe')] },
     { id: 'emec-texture', nom: 'Contrôler la texture : fermeté, adhésivité, conditions de mesure', capacite: 'Mettre en œuvre une méthode de contrôle de la texture.',
