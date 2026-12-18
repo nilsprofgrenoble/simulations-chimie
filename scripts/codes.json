@@ -4584,5 +4584,17 @@
  "77:plausible:emec-val-mandrin": "VAL1127",
  "77:plausible:emec-val-taber": "VAL1128",
  "77:plausible:emec-val-classe": "VAL1129",
- "36:emec-calcul": "REA460"
+ "36:emec-calcul": "REA460",
+ "34:sxc-sapp-donnees.0": "SAPP1091",
+ "34:sxc-sapp-donnees.1": "SAPP1092",
+ "37:prevoir:sxc-ana-broyage": "ANA1908",
+ "37:prevoir:sxc-ana-curcuma": "ANA1909",
+ "37:prevoir:sxc-ana-epinard": "ANA1910",
+ "37:prevoir:sxc-ana-lent": "ANA1911",
+ "37:prevoir:sxc-ana-methode": "ANA1912",
+ "77:plausible:sxc-val-teneur": "VAL1130",
+ "77:plausible:sxc-val-amandes": "VAL1131",
+ "77:plausible:sxc-val-ordre": "VAL1132",
+ "77:plausible:sxc-val-fraction": "VAL1133",
+ "36:sxc-calcul": "REA461"
 }

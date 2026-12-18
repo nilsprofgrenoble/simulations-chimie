@@ -346,6 +346,7 @@ const SimulationRecristBts = paresseux(() => import("./simulations/RecristBts"),
 const SimulationReconnaitreEspeceBts = paresseux(() => import("./simulations/ReconnaitreEspeceBts"), "SimulationReconnaitreEspeceBts");
 const SimulationFabriquerBts = paresseux(() => import("./simulations/FabriquerBts"), "SimulationFabriquerBts");
 const SimulationEssaisMecaBts = paresseux(() => import("./simulations/EssaisMecaBts"), "SimulationEssaisMecaBts");
+const SimulationSolcolBts = paresseux(() => import("./simulations/SolcolBts"), "SimulationSolcolBts");
 const SimulationLongeviteBts = paresseux(() => import("./simulations/LongeviteBts"), "SimulationLongeviteBts");
 const SimulationProtectionBts = paresseux(() => import("./simulations/ProtectionSupportsBts"), "SimulationProtectionBts");
 const SimulationAdherenceBts = paresseux(() => import("./simulations/AdherenceBts"), "SimulationAdherenceBts");
@@ -965,6 +966,7 @@ const SIMULATIONS = [
   { id:452, label:"Reconnaître une espèce : température de fusion, indice de réfraction, densité, pouvoir rotatoire", niveau:"BTS", icon:"🔎", color:"#6d28d9", component: SimulationReconnaitreEspeceBts },
   { id:453, label:"Fabriquer un produit formulé : composition, ordre d’introduction, appareils", niveau:"BTS", icon:"🏭", color:"#0369a1", component: SimulationFabriquerBts },
   { id:454, label:"Essais mécaniques : choc, abrasion, pliage, emboutissage, texture", niveau:"BTS", icon:"🔨", color:"#475569", component: SimulationEssaisMecaBts },
+  { id:455, label:"Extraction solide-liquide et chromatographie sur colonne", niveau:"BTS", icon:"🌻", color:"#a16207", component: SimulationSolcolBts },
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },
