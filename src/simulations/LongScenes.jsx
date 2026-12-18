@@ -57,7 +57,7 @@ export function Boites({ L, tCur = 28, etroit = false, titre = 'Boîtes de Petri
 export function GrapheLog({ series, tCur = null, criteres = true, etroit = false, carte = false, titre }) {
   const W = carte ? 300 : 520, H = carte ? 190 : 250, x0 = carte ? 34 : 50, x1 = W - 14, y0 = H - (carte ? 30 : 40), y1 = carte ? 20 : 24, s = (carte ? 12 : 13) * (etroit && !carte ? 1.3 : 1);
   const gx = j => x0 + (x1 - x0) * j / 28, gy = L => y0 - (y0 - y1) * (L - 0) / 8;
-  const seuil = (j, L, c, lbl) => <g key={lbl}><line x1={gx(j) - 9} x2={gx(j) + 9} y1={gy(L)} y2={gy(L)} stroke={c} strokeWidth="3"/><line x1={gx(j)} x2={gx(j)} y1={gy(L)} y2={gy(L) + 10} stroke={c} strokeWidth="2"/>
+  const seuil = (j, L, c, lbl) => <g key={`${lbl}${j}`}><line x1={gx(j) - 9} x2={gx(j) + 9} y1={gy(L)} y2={gy(L)} stroke={c} strokeWidth="3"/><line x1={gx(j)} x2={gx(j)} y1={gy(L)} y2={gy(L) + 10} stroke={c} strokeWidth="2"/>
     {!carte && <Tx x={gx(j) + 11} y={gy(L) + 4} a="start" s={s * 0.85} c={c} w={600}>{lbl}</Tx>}</g>;
   return (
     <div>
@@ -163,6 +163,15 @@ export function SvgDenombrement({ n = 47, k = 3 }) {
     {Array.from({ length: n }, (_, i) => { const a = 2 * Math.PI * rnd0(i + 3), d = 38 * Math.sqrt(rnd0(i + 9)); return <circle key={i} cx={246 + d * Math.cos(a)} cy={76 + d * Math.sin(a)} r="2.2" fill="#fde68a" stroke={COL_B}/>; })}
     <Tx x={246} y={140} s={12} c={COL_B}>{`${n} colonies`}</Tx>
     <Tx x={150} y={160} s={11} c={GRIS} w={600}>on compte une boîte qui a entre 30 et 300 colonies</Tx>
+  </svg>);
+}
+// trois boîtes de Petri étalées avec trois dilutions (étape « Dénombrer les germes ») : tapis de colonies, 47 colonies, 4 colonies
+export function TroisBoites({ cas = [['10⁻²', 'tapis'], ['10⁻³', 47], ['10⁻⁴', 4]] }) {
+  return (<svg viewBox="0 0 300 150" style={{ ...cadre, maxWidth: 320 }} role="img" aria-label="Trois boîtes de gélose étalées avec 0,1 mL de trois dilutions : dilution 10⁻², un tapis de colonies qui se touchent ; dilution 10⁻³, 47 colonies séparées ; dilution 10⁻⁴, 4 colonies">
+    {cas.map(([dil, n], b) => { const cx = 52 + 98 * b, cy = 62, nn = n === 'tapis' ? 260 : n;
+      return <g key={dil}><circle cx={cx} cy={cy} r="40" fill="#fef9c3" stroke={VERRE} strokeWidth="1.4"/>
+        {Array.from({ length: nn }, (_, i) => { const a = 2 * Math.PI * rnd0(i + 3 + 40 * b), d = 36 * Math.sqrt(rnd0(i + 9 + 40 * b)); return <circle key={i} cx={cx + d * Math.cos(a)} cy={cy + d * Math.sin(a)} r={n === 'tapis' ? 3.4 : 2.2} fill="#fde68a" stroke={COL_B}/>; })}
+        <Tx x={cx} y={124} s={12.5} c={INK}>{`dilution ${dil}`}</Tx><Tx x={cx} y={141} s={11.5} c={COL_B}>{n === 'tapis' ? 'colonies jointives' : `${n} colonies`}</Tx></g>; })}
   </svg>);
 }
 export function SvgAntiox() {
