@@ -344,6 +344,7 @@ const SimulationEntrainementVapeur = paresseux(() => import("./simulations/Entra
 const SimulationSuiviCinBts = paresseux(() => import("./simulations/SuiviCinBts"), "SimulationSuiviCinBts");
 const SimulationRecristBts = paresseux(() => import("./simulations/RecristBts"), "SimulationRecristBts");
 const SimulationAdherenceBts = paresseux(() => import("./simulations/AdherenceBts"), "SimulationAdherenceBts");
+const SimulationResistanceMecaBts = paresseux(() => import("./simulations/ResistanceMecaBts"), "SimulationResistanceMecaBts");
 const SimulationDsc = paresseux(() => import("./simulations/Dsc"), "SimulationDsc");
 const SimulationStructPoly = paresseux(() => import("./simulations/StructPoly"), "SimulationStructPoly");
 const SimulationPolymerisation = paresseux(() => import("./simulations/Polymerisation"), "SimulationPolymerisation");
@@ -953,6 +954,7 @@ const SIMULATIONS = [
   { id:446, label:"Suivi cinétique : loi de vitesse, constante de vitesse et loi d’Arrhenius", niveau:"BTS", icon:"⏱️", color:"#1d4ed8", component: SimulationSuiviCinBts },
   { id:447, label:"Recristallisation : choisir le solvant et purifier", niveau:"BTS", icon:"❄️", color:"#0e7490", component: SimulationRecristBts },
   { id:448, label:"Adhérence : mécanismes, tests et rupture adhésive ou cohésive", niveau:"BTS", icon:"🩹", color:"#b45309", component: SimulationAdherenceBts },
+  { id:449, label:"Résistance mécanique : courbe de traction, module élastique et dureté", niveau:"BTS", icon:"🔩", color:"#475569", component: SimulationResistanceMecaBts },
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },

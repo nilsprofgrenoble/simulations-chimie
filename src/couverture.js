@@ -242,7 +242,7 @@ export const COUVERTURE = [
     { th: 'Couleur', t: 'Produire des couleurs', e: 'ok', chap: 'bts-couleur-produire' },
     { th: 'Couleur', t: 'Mesurer des couleurs', e: 'ok', chap: 'bts-couleur-mesurer' },
     { th: 'Matériaux', t: 'Adhésion : mécanismes, tests d’adhérence', e: 'ok', chap: 'bts-materiaux' },
-    { th: 'Matériaux', t: 'Résistance mécanique d’un matériau', e: 'avenir' },
+    { th: 'Matériaux', t: 'Résistance mécanique d’un matériau', e: 'ok', chap: 'bts-materiaux' },
     { th: 'Matériaux', t: 'Longévité d’un produit formulé : vieillissement, conservation', e: 'avenir' },
   ] },
 ];
