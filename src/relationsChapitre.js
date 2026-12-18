@@ -143,6 +143,16 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "TON = frac(n(produit)|n(catalyseur))",
     "TON = frac(n(produit)|n(palladium))",
     "coût = frac(m(catalyseur) × prix|nombre de lots × m(produit))",
+    // suivi cinétique (sim 446) : notions « Loi de vitesse : constante de vitesse, énergie d’activation » ; « Loi d’Arrhénius »
+    "v = k·[E]·[HO⁻]",
+    "k′ = k·[E]₀",
+    "t½ = frac(ln 2|k′)",
+    "k′ = frac(ln 2|t½)",
+    "k = frac(ln 2|t½ × [E]₀)",
+    "t₉₉ = frac(ln 100|k′)",
+    "T = θ + 273,15",
+    "k = A·exp(−frac(Eₐ|R·T))",
+    "ln k = f(1/T) = −frac(Eₐ|R)",
   ],
   'bts-couleur-produire': [
     "T = T₁ · T₂",

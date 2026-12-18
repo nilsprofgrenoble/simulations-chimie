@@ -67,6 +67,12 @@ export default {
       refs: ['37:prevoir:pfin-ana-pla', '77:plausible:pfin-val-pmma', '77:plausible:pfin-val-melange', '34:pfin-sapp-dechet'] },
   ],
   'bts-cinetique': [
+    { id: 'bcin-suivi', nom: 'Suivre une transformation : choisir la technique, estimer la durée d’une synthèse', capacite: 'Choisir une technique d’analyse pour suivre l’évolution temporelle d’une transformation chimique et estimer la durée d’une synthèse.',
+      refs: [...A('bcin-ana-technique', 'bcin-ana-duree'), ...VV('bcin-val-duree')] },
+    { id: 'bcin-loi', nom: 'Loi de vitesse : ordres, dégénérescence de l’ordre, constante de vitesse', capacite: 'Exploiter une loi de vitesse afin de prévoir les paramètres d’influence sur la cinétique d’une transformation.',
+      refs: [...A('bcin-ana-exces', 'bcin-ana-limitant'), ...VV('bcin-val-unite', 'bcin-val-ok'), '34:bcin-sapp-donnees', ...R('bcin-calcul')] },
+    { id: 'bcin-arrhenius', nom: 'Chocs efficaces, température et loi d’Arrhenius ; choisir les paramètres', capacite: 'Relier la vitesse d’une réaction à la fréquence des chocs efficaces entre les entités chimiques au niveau microscopique. ; Choisir le(s) paramètre(s) qui permet(tent) d’améliorer la cinétique d’une transformation.',
+      refs: [...A('bcin-ana-dilution', 'bcin-ana-parametre'), ...VV('bcin-val-celsius')] },
     { id: 'eqt-thermo', nom: 'Enthalpie, entropie et enthalpie libre de réaction avec les tables ; K° et température', capacite: 'À l’aide de données tabulées, déterminer l’enthalpie standard de réaction afin de prévoir l’influence de la température sur le rendement d’une réaction et afin d’adapter les échangeurs thermiques aux réacteurs. ; À l’aide de données tabulées, déterminer une entropie standard de réaction. ; À l’aide de données tabulées, déterminer une enthalpie libre standard de réaction à une température donnée. ; Relier l’enthalpie libre standard de réaction à la constante thermodynamique d’équilibre.',
       refs: ['37:prevoir:eqt-ana-chauffer', '77:plausible:eqt-val-unites', '77:plausible:eqt-val-celsius', '77:plausible:eqt-val-ok', '34:eqt-sapp-tables', '36:eqt-calcul'] },
     { id: 'eqt-optimiser', nom: 'Optimiser le rendement : pression, catalyseur, sens d’évolution (Qr et K°)', capacite: 'Choisir le(s) paramètre(s) qui permet(tent) d’augmenter le rendement d’une transformation. ; Prévoir le sens d’évolution spontanée d’un système physicochimique par comparaison de Qr et K°.',

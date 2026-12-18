@@ -4469,5 +4469,18 @@
  "77:plausible:vap-val-chloro-ok": "VAL1091",
  "77:plausible:vap-val-vide": "VAL1092",
  "77:plausible:vap-val-palier": "VAL1093",
- "36:vap-calcul": "REA451"
+ "36:vap-calcul": "REA451",
+ "34:bcin-sapp-donnees.0": "SAPP1073",
+ "34:bcin-sapp-donnees.1": "SAPP1074",
+ "37:prevoir:bcin-ana-technique": "ANA1856",
+ "37:prevoir:bcin-ana-exces": "ANA1857",
+ "37:prevoir:bcin-ana-limitant": "ANA1858",
+ "37:prevoir:bcin-ana-dilution": "ANA1859",
+ "37:prevoir:bcin-ana-duree": "ANA1860",
+ "37:prevoir:bcin-ana-parametre": "ANA1861",
+ "77:plausible:bcin-val-unite": "VAL1094",
+ "77:plausible:bcin-val-ok": "VAL1095",
+ "77:plausible:bcin-val-celsius": "VAL1096",
+ "77:plausible:bcin-val-duree": "VAL1097",
+ "36:bcin-calcul": "REA452"
 }
