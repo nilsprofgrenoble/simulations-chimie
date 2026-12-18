@@ -421,6 +421,9 @@ const SimulationChapitre = paresseux(() => import("./simulations/Entrainement"),
 const SimulationFiches = paresseux(() => import("./simulations/MesFiches"), "SimulationFiches");
 const SimulationClassement = paresseux(() => import("./simulations/Classement"), "SimulationClassement");
 const JeuxMenu = paresseux(() => import("./simulations/JeuxEscape"), "JeuxMenu");
+// Entrée « Par thème » (visible du seul administrateur tant que THEMES_VISIBLES est false) : page d'un thème (110) et entrée du menu
+const SimulationTheme = paresseux(() => import("./simulations/ThemePage"), "SimulationTheme");
+const MenuThemes = paresseux(() => import("./simulations/ThemePage"), "MenuThemes");
 const SimulationCompte = paresseux(() => import("./simulations/Compte"), "SimulationCompte");
 const SimulationSuiviProf = paresseux(() => import("./simulations/SuiviProf"), "SimulationSuiviProf");
 const SimulationEssaiDirect = paresseux(() => import("./simulations/EssaiDirect"), "SimulationEssaiDirect");
@@ -829,6 +832,8 @@ const SIMULATIONS = [
   // Classement public (étoiles, semaine, défis, régularité) : ouvert à tous, même sans compte, ?sim=104
   { id:104, label:"Classement", niveau:"COMPTE", icon:"🏅", color:"#b45309", component: SimulationClassement },
   { id:82, label:"Page d'un chapitre", niveau:"COMPTE", icon:"📚", color:"#5b4bdb", component: SimulationChapitre },
+  // Page d'un thème (?sim=110&theme=ANA&carte=431) : les simulations d'un thème par niveau, avec leurs prérequis ; accueil des 16 thèmes sans « theme »
+  { id:600, label:"Les simulations, par thème", niveau:"COMPTE", icon:"🧭", color:"#0b4f94", component: SimulationTheme },
   { id:81, label:"Une journée au labo (histoire à choix, BTS)", niveau:"COMPTE", icon:"🧪", color:"#0f766e", component: SimulationHistoireLabo },
   // Histoire à choix « Contre-typer la Percutaféine » (BTS, d'après le TP / CCF4 gel à la caféine) : hors menu, ?sim=113
   { id:113, label:"Contre-typage de la Percutaféine (histoire à choix, BTS)", niveau:"COMPTE", icon:"🧴", color:"#0f766e", component: SimulationHistoirePercutafeine },
@@ -995,12 +1000,16 @@ const MENUS_ENTETE = [
   { key: "TG", label: "TG" },
   { key: "TSTL", label: "TSTL" },
   { key: "BTS", label: "Post-bac" },
+  { key: "THEMES", label: "Par thème" },   // après « Post-bac » ; visible du seul administrateur tant que THEMES_VISIBLES est false
   { key: "COMP", label: "Travail par compétence" },
   { key: "JEUX", label: "🎮 Jeux" },
   { key: "OUTILS", label: "Mes outils" },
 ];
 // Tant que les jeux ne sont pas aboutis, seul l'administrateur (professeur admin) les voit : menu, cartes, liens directs. Les autres ne voient rien.
 import { JEUX_VISIBLES, JEUX_PUBLICS } from "./simulations/jeuxVisibles";
+import { themesOuverts } from "./simulations/themesVisibles";
+import { ID_PAGE_THEME, themeDe } from "./themes";
+import LigneAvantCommencer from "./LigneAvantCommencer";
 const JEUX_IDS = [81, 113, 290, 291];   // jeux : visibles seulement selon jeuxVisibles.js ; affichage immersif (sans en-tête ni pied de page), sauf les jeux clairs ci-dessous
 const JEUX_CLAIRS = [290, 291];   // jeux « aux couleurs du site » : page ordinaire (en-tête, calculatrice, pied de page), pas de décor sombre
 // Outils en préparation : visibles seulement du professeur administrateur (menu « Outils » et lien direct). Liste dans src/brouillons.js (124 : Grapheur de mesures, 324 : Tableur, 325 : Traitement de texte).
@@ -1018,6 +1027,7 @@ function construireMenus() {
   const fiche = s => ({ id: s.id, icon: s.icon, label: s.label, desc: DESCRIPTIONS[s.label] });
   return MENUS_ENTETE.map(m => {
     if (m.key === "JEUX") return { ...m, groupes: [{ sims: [], contenu: ({ aller }) => <EnChargement><JeuxMenu aller={aller} /></EnChargement> }] };
+    if (m.key === "THEMES") return { ...m, groupes: [{ sims: [], contenu: ({ aller }) => <EnChargement><MenuThemes aller={aller} /></EnChargement> }] };
     // « Mesures Arduino en direct » : page autonome (public/arduino-direct.html), ouverte dans un nouvel onglet pour ne pas interrompre une acquisition en cours
     if (m.key === "OUTILS") return { ...m, groupes: [{ sims: OUTILS_ADMIN_IDS.map(id => SIMULATIONS.find(x => x.id === id)).filter(Boolean).map(fiche),
       liens: [{ href: import.meta.env.BASE_URL + "experiences.html", icone: "circuit", label: "Expériences connectées (Arduino)", desc: "Brancher une carte Arduino : mesures en direct, montage animé, puis tableur (Chrome ou Edge ; démonstration sans carte)" }, { href: import.meta.env.BASE_URL + "?sim=436", icone: "flask", label: "Simulateur de titrages", desc: "Composer le bécher et la burette, voir la courbe de titrage pH-métrique et la répartition des espèces, puis comparer à ses mesures dans le tableur" }] }] };
@@ -1052,7 +1062,7 @@ function construireMenus() {
 const MENUS_TOUS = construireMenus();
 // « Pas encore couvert » (parties du programme sans simulation) ne sert qu'à l'administrateur : un visiteur ne le voit pas
 const sansAvenir = m => ({ ...m, groupes: m.groupes ? m.groupes.filter(g => !g.avenir && !g.avenirItems) : m.groupes });
-const menusVisibles = (jeux, admin) => MENUS_TOUS.filter(m => (m.key !== "JEUX" || jeux)).map(m => admin ? m : sansAvenir(m));   // « Mes outils » est visible de tous : sans compte, le tableur, le texte et Mes documents y portent un cadenas (EnTete.jsx)
+const menusVisibles = (jeux, admin, themes) => MENUS_TOUS.filter(m => (m.key !== "JEUX" || jeux) && (m.key !== "THEMES" || themes)).map(m => admin ? m : sansAvenir(m));   // « Mes outils » est visible de tous : sans compte, le tableur, le texte et Mes documents y portent un cadenas (EnTete.jsx)
 
 
 // ============================================================
@@ -1129,13 +1139,13 @@ export default function App() {
   const adminConnecte = !!sessionSb?.profil?.admin;
   const outilOuvert = id => OUTILS_COMPTES.includes(id);   // outils ouverts à ce compte (brouillons.js)
   const compteConnecte = !!sessionSb?.profil;   // élève ou enseignant connecté : accès aux outils ouverts aux comptes (brouillons.js)
-  const activeId = (!jeuxOuverts && JEUX_IDS.includes(activeIdBrut) && !JEUX_PUBLICS.includes(activeIdBrut)) || (!adminConnecte && OUTILS_ADMIN_IDS.includes(activeIdBrut) && !(compteConnecte && outilOuvert(activeIdBrut))) ? 0 : activeIdBrut;
+  const activeId = (!jeuxOuverts && JEUX_IDS.includes(activeIdBrut) && !JEUX_PUBLICS.includes(activeIdBrut)) || (!adminConnecte && OUTILS_ADMIN_IDS.includes(activeIdBrut) && !(compteConnecte && outilOuvert(activeIdBrut))) || (activeIdBrut === ID_PAGE_THEME && !themesOuverts(adminConnecte)) ? 0 : activeIdBrut;   // la page « Par thème » (110) est réservée à l'administrateur tant que THEMES_VISIBLES est false
   // Outil de travail sur ses mesures ouvert sans compte : au lieu d'un retour muet à l'accueil, une page qui explique et propose de se connecter
   const [estOngletDoc] = useState(ongletDocument);   // propre à cet onglet : reste vrai après un rechargement
   const outilRefuse = activeId === 0 && OUTILS_COMPTES.includes(activeIdBrut) && !adminConnecte && !(compteConnecte && outilOuvert(activeIdBrut));
   const modeDocument = estOngletDoc && [324, 325].includes(activeId);
   useEffect(() => { document.documentElement.classList.toggle('mode-document', modeDocument); return () => document.documentElement.classList.remove('mode-document'); }, [modeDocument]);   // mise en page « document » (feuille à la hauteur de l'écran)
-  const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
+  const MENUS = menusVisibles(jeuxOuverts || JEUX_PUBLICS.length > 0, adminConnecte, themesOuverts(adminConnecte)).map(m => m.key === "OUTILS" && !adminConnecte ? { ...m, groupes: m.groupes.map(g => ({ ...g, sims: g.sims.filter(x => outilOuvert(x.id)) })) } : m);   // le menu « Jeux » existe dès qu'un jeu est ouvert à tous (Percutaféine)
   useEffect(() => { restaurer(); }, []);
   // Bouton « précédent » / « suivant » du navigateur : on réaffiche la page de l'adresse retrouvée (l'atelier est rouvert pour relire ?ex=…)
   useEffect(() => {
@@ -1251,6 +1261,9 @@ export default function App() {
       // ouvrir ce compte rendu et y enregistrer ses cases à la place du texte (17/12/2026)
       if (id !== activeId) ['ouvrir', 'copie'].forEach(k => u.searchParams.delete(k));
       if (id !== 82) { u.searchParams.delete('chap'); u.searchParams.delete('depuis'); }
+      // page d'un thème (110) : ?theme=… et ?carte=… n'appartiennent qu'à elle
+      if (id !== ID_PAGE_THEME) { u.searchParams.delete('theme'); u.searchParams.delete('carte'); }
+      else { if (extra && extra.theme) u.searchParams.set('theme', extra.theme); else u.searchParams.delete('theme'); if (extra && extra.carte) u.searchParams.set('carte', extra.carte); else u.searchParams.delete('carte'); }
       if (extra && extra.chap) { u.searchParams.set('chap', extra.chap); if (extra.depuis) u.searchParams.set('depuis', extra.depuis); else u.searchParams.delete('depuis'); }
       // l'adresse doit annoncer dès le départ la simulation d'arrivée (et non celle de la page quittée : ?sim=82 de la page d'un chapitre) :
       // les onglets de la simulation (Exercices, Fiche, retour au chapitre) lisent l'adresse dès leur premier affichage, avant qu'elle ne soit remplacée par l'adresse propre
@@ -1258,10 +1271,11 @@ export default function App() {
       if (duDevoir) u.searchParams.set('devoir', '1'); else u.searchParams.delete('devoir');
       // d'un chapitre à un autre : même page (82) mais autre adresse → étape d'historique et page rechargée
       const autreChap = id === 82 && activeId === 82 && u.searchParams.get('chap') !== new URL(window.location.href).searchParams.get('chap');
-      if ((id !== activeId || autreChap) && !EN_RECOLTE) window.history.pushState(null, '', u.toString());
+      const autreTheme = id === ID_PAGE_THEME && activeId === ID_PAGE_THEME && u.searchParams.get('theme') !== new URL(window.location.href).searchParams.get('theme');   // d'un thème à un autre : même page, autre adresse
+      if ((id !== activeId || autreChap || autreTheme) && !EN_RECOLTE) window.history.pushState(null, '', u.toString());
       else window.history.replaceState(null, '', u.toString());
     } catch { /* adresse non modifiable */ }
-    if (viaCode || (id === 82 && activeId === 82)) setOuvertureCode(n => n + 1);
+    if (viaCode || (id === 82 && activeId === 82) || (id === ID_PAGE_THEME && activeId === ID_PAGE_THEME)) setOuvertureCode(n => n + 1);
     setActiveId(id);
   }
 
@@ -1347,13 +1361,15 @@ export default function App() {
             <div className="barre-titre-bloc" style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
             <h1 className="barre-titre-h1" style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
-                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : active.label}
+                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : idAffiche === ID_PAGE_THEME ? (themeDe(new URLSearchParams(window.location.search).get('theme'))?.nom || 'Les simulations, par thème') : active.label}
               </span>
             </h1>
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
             {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={`Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>Niveau {active.niveau}</div>}
+            {/* « Avant de commencer : n notions à vérifier › » : ouvre la page du thème sur la carte de la simulation (src/LigneAvantCommencer.jsx) ; administrateur seulement tant que THEMES_VISIBLES est false */}
+            {themesOuverts(adminConnecte) && active.niveau !== 'COMPTE' && <LigneAvantCommencer id={activeId} naviguer={naviguer} />}
             </div>
-            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
+            {estProf(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 124 && activeId !== 326 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 && activeId !== 82) && (
               <><NoterEvenement action="ouvrir_sim" /><button data-donner-devoir className="barre-titre-devoir" onClick={donnerDevoir} style={{ padding:"8px 16px", borderRadius:999, border:"none", background:"#0b4f94", color:"#fff", fontSize:13.5, fontWeight:700, cursor:"pointer", fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>
                 <Pic n="pin"/>{activeId === 324 || activeId === 325 ? 'Donner en TP' : 'Donner en devoir'}
               </button></>)}
@@ -1376,16 +1392,16 @@ export default function App() {
           {outilRefuse
             ? <OutilSansCompte id={activeIdBrut} session={sessionSb} onStart={id => naviguer(id)} />
             : activeId === 0
-            ? <AccueilPortes onStart={(id) => naviguer(id || 1)} onCode={(id, ex) => naviguer(id, ex, false, true)} session={sessionSb} simulations={SIMULATIONS} energyUrl={ENERGY_URL} />
+            ? <AccueilPortes onStart={(id, extra) => naviguer(id || 1, undefined, false, false, extra)} onCode={(id, ex) => naviguer(id, ex, false, true)} session={sessionSb} simulations={SIMULATIONS} energyUrl={ENERGY_URL} />
             : <div style={{ textAlign: "left" }}>
                 {/* Le fichier App.css du modèle Vite centre tout le texte (#root) : on rétablit l'alignement
                     à gauche pour les simulations ; la page d'accueil garde sa mise en page centrée. */}
                 <MasqueTitreDouble cle={activeId} />
                 <BandeauContexte key={`b${activeId}`} id={activeId} contexte={CONTEXTES[activeId]} couleur={active.color} />
-                {(activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <SuiviTemps simId={activeId} />}
-                {estEleve(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <ProchaineEtape key={`pe${activeId}`} simId={activeId} naviguer={naviguer} />}
+                {(activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <SuiviTemps simId={activeId} />}
+                {estEleve(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <ProchaineEtape key={`pe${activeId}`} simId={activeId} naviguer={naviguer} />}
                 <div id="zone-simulation"><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
-                {activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 ? <ModeParDefaut simId={activeId} cibleId="zone-simulation" /> : null}
+                {activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403 ? <ModeParDefaut simId={activeId} cibleId="zone-simulation" /> : null}
               </div>}
         </div>
         <ToastRecompense naviguer={naviguer} />

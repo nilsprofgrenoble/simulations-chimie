@@ -1,6 +1,6 @@
 import "./AccueilBlocs.css";
 import "./AccueilPortes.css";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Pic } from "./Pictos";
 import { IconeFichier } from "./IconeFichier";
 import { interpreterCode, adresseSeance } from "./interpreterCode";
@@ -14,6 +14,9 @@ import mesuresFixe from "./assets/mesures-tableur-grapheur-fixe.webp";
 import directAnim from "./assets/direct-question-reponses.webp";
 import directFixe from "./assets/direct-question-reponses-fixe.webp";
 import { CHAPITRES as TOUS_CHAPITRES, NIVEAUX_CHAPITRES, SIMS_HORS_MENU } from "./chapitres";
+import { themesOuverts } from "./simulations/themesVisibles";
+// Entrée « Par thème » : liste des 16 thèmes (chargée seulement quand on la choisit)
+const ThemesAccueil = lazy(() => import("./simulations/ThemePage").then(m => ({ default: m.ThemesAccueil })));
 
 // ============================================================
 //  ACCUEIL « TROIS PORTES » : le contenu de l'accueil rangé autour de trois visiteurs :
@@ -196,6 +199,8 @@ function Carrousel({ onStart, profil }) {
 function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
   const profil = session?.profil;
   const [niv, setNiv] = useState(null);
+  const [mode, setMode] = useState('niveau');   // « Par niveau » (d'office) | « Par thème » (administrateur seulement tant que THEMES_VISIBLES est false)
+  const parTheme = themesOuverts(!!profil?.admin) && mode === 'theme';
   return (
     <div className={`am am-a${profil ? ' am-connecte' : ''}`}>
       <header className="am-titre"><h1>Paillasse virtuelle</h1><p>Simulations et exercices, devoirs, questions en direct et outils de mesure, de la Seconde au post-bac.</p></header>
@@ -204,7 +209,12 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
         <CodeUnique onStart={onStart} onCode={onCode} simulations={simulations} />
       </section>
       <section className="am-porte am-porte-niveaux" aria-label="Découvrir les simulations par niveau" style={{ gridArea: 'niv' }}>
-        <h2 id="titre-niveaux">Les simulations, par niveau</h2>
+        <h2 id="titre-niveaux">{parTheme ? 'Les simulations, par thème' : 'Les simulations, par niveau'}</h2>
+        {themesOuverts(!!profil?.admin) && <div className="am-mode" role="group" aria-label="Ranger les simulations">
+          <button type="button" aria-pressed={!parTheme} onClick={() => setMode('niveau')} data-mode="niveau">Par niveau</button>
+          <button type="button" aria-pressed={parTheme} onClick={() => setMode('theme')} data-mode="theme">Par thème</button>
+        </div>}
+        {parTheme ? <Suspense fallback={<p className="am-aide">Chargement…</p>}><ThemesAccueil onStart={onStart} /></Suspense> : <>
         <div className="am-tuiles" role="group" aria-label="Choisir un niveau">
           {NIVEAUX_CHAPITRES.map(n => {
             const [fond, encre] = COULEURS[n.key];
@@ -221,6 +231,7 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
           })}
         </div>
         {niv ? <Chapitres niveau={niv} onStart={onStart} /> : <p className="am-aide">Touchez votre niveau pour voir ses chapitres, puis un chapitre pour ouvrir sa première simulation.</p>}
+        </>}
       </section>
       <section className="am-porte am-porte-compte" aria-label="J’ai un compte" style={{ gridArea: 'compte' }}>
         <h2>J’ai un compte</h2>

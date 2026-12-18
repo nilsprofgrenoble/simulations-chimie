@@ -151,3 +151,9 @@
 }
 @media (min-width: 641px) and (max-width: 900px) { .am-cartes-compte { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .am-code input::placeholder { font-weight: 600; letter-spacing: .02em; text-transform: none; color: #6b7a90; }
+
+/* Sélecteur « Par niveau | Par thème » (entrée Par thème : administrateur seulement tant que THEMES_VISIBLES est false) */
+.am-mode { display: inline-flex; align-self: flex-start; gap: 0; border: 2px solid #0b4f94; border-radius: 999px; overflow: hidden; }
+.am-mode button { all: unset; cursor: pointer; box-sizing: border-box; min-height: 44px; padding: 6px 18px; display: inline-flex; align-items: center; font: 800 14.5px Inter, system-ui, sans-serif; color: #0b4f94; background: #fff; }
+.am-mode button[aria-pressed="true"] { background: #0b4f94; color: #fff; }
+.am-mode button:focus-visible { outline: 3px solid #0c1a2e; outline-offset: -3px; }

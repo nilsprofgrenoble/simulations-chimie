@@ -1,0 +1,247 @@
+// ═══════════════════════════════════════════════════════════════════════════
+//  ENTRÉE « PAR THÈME » ET PRÉREQUIS (conception : claude/suivi_themes_prerequis.md, validée par Nils le 18 déc. 2026)
+//
+//  • 16 thèmes en 3 familles. Chaque simulation visible a UN thème principal et, au plus, UN thème secondaire.
+//  • Les prérequis sont des NOTIONS (une phrase pour l'élève, une capacité exigible citée, 1 ou 2 simulations pour la revoir), 3 au plus par simulation.
+//  • « Et ensuite ? » n'est pas saisi : il est calculé à l'envers depuis les prérequis.
+//  • Ce fichier ne contient que des données et des fonctions pures (aucun import de composant) : le site et scripts/controle-themes.mjs s'en servent.
+//
+//  Quand on crée une simulation : lui donner son thème (liste PAR_THEME) et, si possible, ses prérequis (PRE) ; scripts/controle-themes.mjs bloque sinon.
+//  Quand on retire une simulation : la retirer aussi de PAR_THEME, de SECOND, de PRE et des notions (le contrôle le signale).
+// ═══════════════════════════════════════════════════════════════════════════
+import { CHAPITRES, SIMS_HORS_MENU } from './chapitres';
+
+export const ID_PAGE_THEME = 600;   // pseudo-simulation « Page d'un thème » (?sim=600&theme=ANA&carte=431), cachée du menu
+
+export const FAMILLES = [
+  { id: 'Mesurer', nom: 'Mesurer', couleur: '#0b4f94' },
+  { id: 'Chimie', nom: 'Chimie', couleur: '#0f766e' },
+  { id: 'Physique', nom: 'Physique', couleur: '#b45309' },
+];
+
+export const THEMES = [
+  { id: 'MES', famille: 'Mesurer', nom: 'Mesure et incertitudes', def: 'Variabilité, incertitudes, écrire et valider un résultat, métrologie, plans d’expériences.' },
+  { id: 'ANA', famille: 'Mesurer', nom: 'Doser et identifier', def: 'Savoir quelle espèce est là et en quelle quantité : tests, étalonnages, titrages.' },
+  { id: 'SPE', famille: 'Mesurer', nom: 'Spectroscopies et chromatographies', def: 'Principe et lecture d’un spectre ou d’un chromatogramme (UV-visible, IR, RMN, CLHP, CPG…).' },
+  { id: 'QTE', famille: 'Chimie', nom: 'Quantités, solutions et réactions', def: 'Mole, concentrations, dissolution, dilution, équation de réaction, réactif limitant.' },
+  { id: 'STR', famille: 'Chimie', nom: 'Atomes, molécules et interactions', def: 'Atome, noyau, radioactivité, Lewis, géométrie, polarité, interactions, cristaux.' },
+  { id: 'AB', famille: 'Chimie', nom: 'Acides et bases', def: 'Couples acide-base, pH, pKa, prédominance, solutions tampons.' },
+  { id: 'OX', famille: 'Chimie', nom: 'Oxydoréduction et électrochimie', def: 'Couples, demi-équations, potentiels, piles, électrolyse, courbes courant-potentiel.' },
+  { id: 'CIN', famille: 'Chimie', nom: 'Vitesse et équilibre des réactions', def: 'Cinétique, catalyse, quotient de réaction et constante d’équilibre, solubilité (Ks).' },
+  { id: 'ORG', famille: 'Chimie', nom: 'Molécules organiques et réactivité', def: 'Représentations, nomenclature, stéréochimie, mécanismes, sélectivités, polymères.' },
+  { id: 'LAB', famille: 'Chimie', nom: 'Synthèse et séparation au laboratoire', def: 'Sécurité, montages, extraction, distillation, recristallisation, CCM, rendement, chimie verte.' },
+  { id: 'FOR', famille: 'Chimie', nom: 'Formulation et matériaux', def: 'Tensioactifs, milieux dispersés, rhéologie, mouillage, films, solvants, matériaux, durabilité (BTS).' },
+  { id: 'MEC', famille: 'Physique', nom: 'Mouvements, forces et fluides', def: 'Cinématique, forces, lois de Newton, champs, satellites, statique et écoulement des fluides.' },
+  { id: 'ENE', famille: 'Physique', nom: 'Énergie et transferts thermiques', def: 'Bilans d’énergie (mécanique, électrique, chimique), thermodynamique, transferts thermiques, machines.' },
+  { id: 'SIG', famille: 'Physique', nom: 'Électricité, capteurs et régulation', def: 'Circuits, capteurs, chaîne de mesure, CAN, ALI, filtres, régulation, moteur pas à pas.' },
+  { id: 'OND', famille: 'Physique', nom: 'Ondes et son', def: 'Ondes mécaniques, son, oscillateurs, ondes stationnaires, diffraction, interférences, Doppler, transmission.' },
+  { id: 'LUM', famille: 'Physique', nom: 'Lumière, images et couleurs', def: 'Optique géométrique et instruments, couleurs, photons, rayonnement, polarisation, stockage optique.' },
+];
+export const themeDe = id => THEMES.find(t => t.id === id) || null;
+
+// ─── Niveaux, marches ──────────────────────────────────────────────────────
+// Rangs : 2GT < 1G = 1STL < TG = TSTL < BTS = outil. Un prérequis n'est jamais d'un rang supérieur à la simulation qui le demande.
+export const RANG = { '2GT': 0, '1G': 1, '1STL': 1, TG: 2, TSTL: 2, BTS: 3, OUTIL: 3 };
+export const MARCHES = [
+  { id: '2de', court: '2de', nom: 'Seconde', niveaux: ['2GT'] },
+  { id: '1re', court: '1re', nom: 'Première', niveaux: ['1G', '1STL'] },
+  { id: 'tle', court: 'Tle', nom: 'Terminale', niveaux: ['TG', 'TSTL'] },
+  { id: 'bts', court: 'BTS', nom: 'BTS et outils', niveaux: ['BTS', 'OUTIL'] },
+];
+export const marcheDe = niveau => MARCHES.find(m => m.niveaux.includes(niveau)) || null;
+export const NOM_NIVEAU = { '2GT': '2GT', '1G': '1G', '1STL': '1STL', TG: 'TG', TSTL: 'TSTL', BTS: 'BTS', OUTIL: 'Outil' };
+// « Voie » écrite devant le repère d'un lien « Revoir » (jamais de numéro de simulation sur la page)
+export const VOIE = { '2GT': 'Seconde', '1G': '1re générale', '1STL': '1STL', TG: 'Terminale générale', TSTL: 'Terminale STL', BTS: 'BTS', OUTIL: 'Outil' };
+
+// ─── Notions (ancrées dans une capacité exigible, texte des programmes) ────────
+// sims : un numéro, ou { id, repere } quand la notion n'est qu'une partie d'une grande simulation (parcours et titre d'étape, lus dans le code).
+export const NOTIONS = {
+  'mole':            { label: 'Compter les entités : la mole', sims: [178], prog: '2GT : « Déterminer le nombre d’entités et la quantité de matière (en mol) d’une espèce dans une masse d’échantillon. »' },
+  'conc-masse':      { label: 'Concentration en masse, dissolution et dilution', sims: [61, 62], prog: '2GT : « Déterminer la valeur de la concentration en masse d’un soluté à partir du mode opératoire de préparation d’une solution par dissolution ou par dilution. »' },
+  'conc-molaire':    { label: 'Concentration en quantité de matière (mol/L)', sims: [{ id: 420, repere: 'parcours 2, « La concentration en quantité de matière »' }, 153], prog: '1STL PCM : « Connaître et exploiter l’expression de la concentration en mol.L-1… » ; 1G : « Déterminer la quantité de matière d’un soluté à partir de sa concentration… et du volume de solution. »' },
+  'reactif-limitant':{ label: 'Réactif limitant et tableau d’avancement', sims: [180, 1], prog: '2GT : « Identifier le réactif limitant à partir des quantités de matière des réactifs et de l’équation de réaction. » ; 1G : « Établir le tableau d’avancement… »' },
+  'equivalence':     { label: 'Équivalence d’un titrage direct', sims: [411, 2], prog: '1STL SPCL : « Définir l’équivalence lors d’un dosage. » ; 1G : « Relier l’équivalence au changement de réactif limitant… »' },
+  'equivalence-redox':{ label: 'Équivalence d’un titrage rédox repérée par une couleur', sims: [295], prog: 'TSTL SPCL : « Déterminer la concentration d’une espèce à l’aide de données d’un titrage direct. »' },
+  'redox-base':      { label: 'Couple oxydant/réducteur et demi-équation', sims: [378, 156], prog: '1G : « Établir une équation de la réaction entre un oxydant et un réducteur, les couples… étant donnés. » ; TSTL PCM (sim 378, à relire dans programme_PCM_TSTL)' },
+  'redox-milieu':    { label: 'Équation rédox en milieu acide ou basique', sims: [294], prog: 'TSTL SPCL : « Écrire l’équation d’une réaction d’oxydo-réduction en milieu acide ou basique. »' },
+  'pile':            { label: 'Pile : polarité et fonctionnement', sims: [305, 132], prog: 'TG : « Modéliser et schématiser… le fonctionnement d’une pile. » ; TSTL PCM (sim 305, à relire)' },
+  'nernst':          { label: 'Potentiel d’un couple, relation de Nernst', sims: [292], prog: 'TSTL SPCL : « Déterminer le potentiel d’un couple donné en utilisant la relation de Nernst… »' },
+  'potentiometrie':  { label: 'Courbe de titrage potentiométrique', sims: [297], prog: 'TSTL SPCL : « Interpréter l’allure d’une courbe de titrage potentiométrique. »' },
+  'courbes-iE':      { label: 'Courbes courant-potentiel', sims: [29], prog: 'BTS : « Justifier les choix de courant ou de tension… en utilisant les courbes courant-potentiel. »' },
+  'lewis':           { label: 'Schéma de Lewis', sims: [57], prog: '2GT : « Décrire et exploiter le schéma de Lewis d’une molécule… »' },
+  'ph-log':          { label: 'pH = −log [H₃O⁺] (logarithme)', sims: [{ id: 419, repere: 'parcours 1, « Le pH »' }, 121], prog: '1STL PCM : « Connaître la relation pH = -log([H3O+]) et l’utiliser… » ; TG : « Déterminer, à partir de la valeur de la concentration en ion oxonium H3O+, la valeur du pH… et inversement. »' },
+  'predominance':    { label: 'pKa et espèce prédominante', sims: [{ id: 419, repere: 'parcours 3, « Le pKa d’un couple »' }, 130], prog: '1STL PCM : « Identifier l’espèce prédominante d’un couple acide/base en fonction du pH du milieu et du pKa du couple » ; TG : « Représenter le diagramme de prédominance… »' },
+  'distribution':    { label: 'Diagramme de distribution et courbe de titrage', sims: [148], prog: 'TSTL SPCL : « Utiliser un diagramme de distribution des espèces pour exploiter une courbe de titrage… »' },
+  'tampon':          { label: 'Solution tampon', sims: [{ id: 419, repere: 'parcours 3, « Une solution tampon »' }, 131], prog: '1STL PCM et TG : « Citer les propriétés d’une solution tampon. »' },
+  'titrage-ph':      { label: 'Volume à l’équivalence sur une courbe pH-métrique', sims: [85, 119], prog: 'TSTL SPCL : « Déterminer le volume à l’équivalence en exploitant une courbe de titrage pH-métrique. » ; TG : « Mettre en œuvre le suivi pH-métrique d’un titrage… »' },
+  // Mesure et incertitudes
+  'dispersion':      { label: 'Série de mesures : moyenne et écart-type', sims: [193], prog: '2GT : « Exploiter une série de mesures indépendantes… : histogramme, moyenne et écart-type. »' },
+  'u-typeA':         { label: 'Incertitude-type (type A)', sims: [194, 161], prog: '2GT : « … l’évaluer par une approche statistique. » ; 1G : « … (évaluation de type A). »' },
+  'u-typeAB-stl':    { label: 'Incertitude-type A et B, notice d’un appareil', sims: [371, 161], prog: '1STL : « Procéder à une évaluation de type B… en exploitant une relation fournie et/ou les notices constructeurs. » ; 1G : « … (évaluation de type B). »' },
+  'ecrire-resultat': { label: 'Écrire un résultat avec son incertitude', sims: [78, 194], prog: 'TSTL : « Exprimer un résultat de mesure avec le nombre de chiffres significatifs adaptés et l’incertitude-type associée. » ; 2GT : « Écrire, avec un nombre adapté de chiffres significatifs, le résultat d’une mesure. »' },
+  'comparer-ref':    { label: 'Comparer à une valeur de référence (écart en u)', sims: [371, 185], prog: '1STL : « Discuter de la validité d’un résultat en comparant la différence… et l’incertitude-type » ; TG : quotient |m_mes − m_ref| / u(m)' },
+  'justesse-fidelite':{ label: 'Justesse et fidélité de deux méthodes', sims: [{ id: 371, repere: 'parcours 3, « Comparer deux méthodes »' }], prog: '1STL : « Exploiter des séries de mesures indépendantes… pour comparer plusieurs méthodes… en termes de justesse et de fidélité. »' },
+  'u-composee':      { label: 'Incertitude composée, poids des sources d’erreurs', sims: [460, 185], prog: 'TSTL : « Comparer le poids des différentes sources d’erreurs à l’aide d’une méthode fournie. » ; TG : « Évaluer, à l’aide d’une formule fournie, l’incertitude-type d’une grandeur… »' },
+  'etalonnage':      { label: 'Tracer et exploiter une courbe d’étalonnage', sims: [373, 10], prog: '1STL SPCL : « Tracer et exploiter une courbe d’étalonnage. » ; 1G : « Déterminer la concentration d’un soluté à partir de données… d’absorbance de solutions de concentrations connues. »' },
+  'etalonnage-capteur':{ label: 'Courbe d’étalonnage d’un capteur résistif', sims: [69], prog: '2GT : « Produire et utiliser une courbe d’étalonnage reliant la résistance d’un système avec une grandeur d’intérêt… »' },
+  'chaine-mesure':   { label: 'Blocs d’une chaîne de mesure', sims: [374, 8], prog: '1STL SPCL : « … identifier les différents blocs (capteur, conditionneur, CAN…) » ; TSTL : « Identifier et décrire la chaîne d’informations du système. »' },
+  'u-elargie':       { label: 'Incertitude élargie U = k × u', sims: [401], prog: 'BTS : « Relier l’incertitude-type à l’incertitude élargie. »' },
+  'dosage-etalonnage-bts':{ label: 'Gamme et droite d’étalonnage (BTS)', sims: [11], prog: 'BTS : « Concevoir, réaliser et exploiter un dosage par étalonnage… »' },
+};
+
+// Simulations « pour aller plus loin » : rangées dans leur marche avec cette étiquette, jamais proposées comme prérequis.
+// 25 Titrage en retour : rangée en 1G, mais le titrage indirect n'est au programme qu'en TSTL SPCL (décision de Nils, 18 déc. : on la garde, étiquetée).
+export const AU_DELA = new Set([25]);
+
+// ─── Thème principal de chaque simulation visible (brouillon claude/themes_brouillon.csv relu avec les 8 règles de la fiche) ───
+// Pas de thème pour : pages de compte, jeux, simulation hors menu (435), simulations des pages COMPTE.
+const PAR_THEME = {
+  MES: [193, 194, 161, 373, 371, 78, 185, 460, 9, 16, 126, 127, 128, 398, 401, 430, 432, 433, 456, 442],
+  ANA: [198, 2, 25, 10, 411, 413, 119, 135, 255, 256, 257, 258, 295, 297, 298, 136, 85, 3, 11, 13, 399, 431, 452, 436],
+  SPE: [111, 412, 169, 170, 306, 307, 308, 12, 54, 55, 75, 76, 300, 301, 302, 303, 313, 314, 304],
+  QTE: [180, 178, 179, 61, 62, 196, 1, 152, 153, 157, 420, 457],
+  STR: [57, 58, 63, 203, 202, 154, 155, 158, 53, 421, 423, 123, 184, 310, 73, 74],
+  AB: [419, 121, 129, 130, 131, 134, 188, 138, 139, 141, 142, 143, 147, 148, 149],
+  OX: [156, 132, 133, 292, 293, 294, 305, 350, 351, 378, 29],
+  CIN: [424, 122, 125, 187, 309, 311, 312, 376, 377, 441, 443, 446],
+  ORG: [102, 354, 355, 356, 422, 172, 173, 210, 241, 186, 137, 145, 144, 92, 318, 319, 320, 93, 94, 95, 96, 97, 98, 99, 439, 438, 437],
+  LAB: [197, 204, 109, 112, 353, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 7, 41, 42, 189, 86, 90, 434, 440, 445, 447, 455, 458],
+  FOR: [4, 14, 100, 217, 218, 397, 101, 146, 220, 221, 222, 223, 224, 225, 226, 234, 237, 243, 246, 444, 448, 449, 450, 451, 453, 454],
+  MEC: [56, 59, 60, 67, 140, 48, 49, 50, 51, 52, 163, 162, 425, 426, 17, 26, 27, 28, 167, 168, 166, 213, 214, 175, 176, 177, 264, 265, 266, 267, 268, 269, 270],
+  ENE: [195, 106, 107, 108, 159, 71, 30, 31, 32, 215, 216, 235, 236, 242, 212, 227, 228, 231, 232, 233, 238, 244, 245, 250, 251, 260, 261, 262, 263, 89, 379, 380],
+  SIG: [68, 69, 70, 72, 372, 374, 375, 410, 5, 6, 8, 15, 33, 44, 45, 46, 174, 316, 317, 315, 338, 384, 429],
+  OND: [191, 190, 192, 150, 151, 427, 83, 84, 114, 116, 181, 182, 183, 211, 87, 88, 91, 321, 322, 323, 327, 328, 329, 337, 339, 383],
+  // 428 « Lumière : spectre électromagnétique, sources et photons » (chapitre d'ondes de 1STL PCM) : règle 4, optique et photons → Lumière
+  LUM: [200, 199, 201, 64, 65, 66, 160, 164, 165, 115, 416, 417, 414, 415, 418, 428, 43, 171, 240, 117, 118, 120, 229, 230, 330, 331, 332, 333, 334, 335, 336, 340, 341, 342, 343, 344, 345, 346, 347, 348, 247, 248, 249, 299],
+};
+
+// ─── Thème secondaire (pilote seulement ; au plus un, jamais le principal) ─────
+const SECOND = { 431: 'AB', 3: 'OX', 436: 'AB', 85: 'AB', 295: 'OX', 297: 'OX', 298: 'OX', 411: 'AB', 373: 'SIG', 460: 'ANA', 401: 'ANA', 442: 'ANA', 456: 'SIG' };
+
+// ─── Prérequis directs (3 notions au plus), pilote : 34 simulations ──────────
+const PRE = {
+  // Chaîne du titrage
+  431: ['equivalence', 'conc-molaire', 'tampon'],
+  3: ['potentiometrie', 'nernst', 'courbes-iE'],
+  436: ['titrage-ph', 'distribution', 'ph-log'],
+  29: ['nernst'],
+  85: ['equivalence', 'distribution', 'ph-log'],
+  148: ['predominance', 'ph-log'],
+  295: ['redox-milieu', 'equivalence', 'conc-molaire'],
+  297: ['nernst', 'equivalence-redox', 'redox-milieu'],
+  298: ['equivalence-redox', 'reactif-limitant', 'redox-milieu'],
+  292: ['redox-base', 'pile'],
+  294: ['redox-base'],
+  411: ['conc-molaire', 'reactif-limitant', 'predominance'],   // pKa à la demi-équivalence : la prédominance sert plus que pH = −log
+  25: ['equivalence', 'reactif-limitant'],
+  2: ['conc-molaire', 'reactif-limitant', 'redox-base'],
+  419: ['lewis', 'conc-molaire'],
+  420: ['mole', 'conc-masse'],
+  153: ['mole', 'conc-masse'],
+  // Mesure et incertitudes
+  193: [],
+  194: ['dispersion'],
+  161: ['dispersion', 'u-typeA'],
+  371: ['dispersion', 'u-typeA', 'ecrire-resultat'],
+  373: ['etalonnage-capteur', 'u-typeA'],
+  185: ['u-typeAB-stl'],
+  78: ['u-typeA', 'ecrire-resultat'],
+  460: ['justesse-fidelite', 'ecrire-resultat', 'equivalence'],
+  401: ['u-composee', 'etalonnage'],
+  430: ['u-typeA', 'comparer-ref'],
+  432: ['u-elargie', 'dispersion'],
+  433: ['justesse-fidelite', 'comparer-ref'],
+  9: ['justesse-fidelite', 'u-typeA'],
+  16: ['comparer-ref', 'u-typeA'],
+  398: ['justesse-fidelite', 'u-typeA'],
+  442: ['dosage-etalonnage-bts', 'etalonnage'],
+  456: ['chaine-mesure', 'etalonnage'],
+};
+
+// FICHES : { [idSim]: { theme, second?, pre? } } ; pre absent = prérequis pas encore remplis (le thème est rempli au fil des lots)
+export const FICHES = (() => {
+  const f = {};
+  for (const [theme, ids] of Object.entries(PAR_THEME)) for (const id of ids) f[id] = { theme };
+  for (const [id, t] of Object.entries(SECOND)) if (f[id]) f[id].second = t;
+  for (const [id, p] of Object.entries(PRE)) if (f[id]) f[id].pre = p;
+  return f;
+})();
+
+// ─── Fonctions pures (le site et le contrôle les partagent) ────────────────
+export const idDe = x => (typeof x === 'number' ? x : x.id);
+export const repereDe = x => (typeof x === 'number' ? '' : x.repere || '');
+
+// Ordre « naturel » d'une simulation : celui des chapitres du site (premier chapitre qui la contient)
+export const ORDRE = (() => {
+  const o = {}; let i = 0;
+  for (const c of CHAPITRES) for (const id of c.sims) if (!(id in o)) o[id] = i++;
+  return o;
+})();
+
+// Simulations affichables dans un thème : celles dont c'est le thème principal ou secondaire
+export const simsDuTheme = theme => Object.entries(FICHES).filter(([, f]) => f.theme === theme || f.second === theme).map(([id]) => Number(id));
+export const nbSimsDuTheme = theme => simsDuTheme(theme).length;
+
+// niveaux : { [idSim]: '2GT' | '1G' | … | 'BTS' | 'OUTIL' }
+const rangDe = (id, niveaux) => RANG[niveaux[id]] ?? 99;
+
+// Prérequis d'une simulation, notion par notion, avec les liens « Revoir » qui s'affichent (niveau inférieur ou égal, jamais elle-même, jamais « pour aller plus loin »)
+export function prerequisDe(id, niveaux) {
+  const f = FICHES[id];
+  if (!f || !f.pre) return [];
+  return f.pre.map(cle => {
+    const n = NOTIONS[cle];
+    if (!n) return null;
+    const liens = n.sims.map(s => ({ id: idDe(s), repere: repereDe(s) }))
+      .filter(l => l.id !== Number(id) && !AU_DELA.has(l.id) && rangDe(l.id, niveaux) <= rangDe(id, niveaux));
+    return { cle, label: n.label, prog: n.prog, liens };
+  }).filter(Boolean);
+}
+
+// « Et ensuite ? » : jusqu'à 3 simulations d'un niveau STRICTEMENT supérieur qui s'appuient sur celle-ci, calculées à l'envers depuis les prérequis.
+// Les plus proches d'abord (niveau, puis ordre des chapitres).
+export function ensuiteDe(id, niveaux, max = 3) {
+  const r = rangDe(id, niveaux), res = [];
+  for (const [b, f] of Object.entries(FICHES)) {
+    if (!f.pre || rangDe(b, niveaux) <= r) continue;
+    if (f.pre.some(k => (NOTIONS[k]?.sims || []).some(s => idDe(s) === Number(id)))) res.push(Number(b));
+  }
+  res.sort((a, b) => rangDe(a, niveaux) - rangDe(b, niveaux) || (ORDRE[a] ?? 1e6) - (ORDRE[b] ?? 1e6) || a - b);
+  return res.slice(0, max);
+}
+
+// Liste ordonnée d'une marche : d'abord les prérequis (tri par la chaîne de « pre »), puis l'ordre des chapitres
+export function ordreMarche(ids, niveaux) {
+  const base = [...ids].sort((a, b) => (ORDRE[a] ?? 1e6) - (ORDRE[b] ?? 1e6) || a - b);
+  const dans = new Set(base), vus = new Set(), sortie = [];
+  const visiter = id => {
+    if (vus.has(id)) return;
+    vus.add(id);
+    for (const p of prerequisDe(id, niveaux)) for (const l of p.liens) if (dans.has(l.id)) visiter(l.id);
+    sortie.push(id);
+  };
+  base.forEach(visiter);
+  return sortie;
+}
+
+// Toutes les simulations visibles du site (celles des chapitres, hors menu exclues) : ce qui doit avoir un thème
+export const SIMS_VISIBLES = (() => {
+  const s = new Set();
+  for (const c of CHAPITRES) for (const id of c.sims) if (!SIMS_HORS_MENU.has(id)) s.add(id);
+  return s;
+})();
+
+// Mémoire des cases « Je sais le faire » : par notion (une notion sue l'est partout), sur l'appareil seulement
+const CLE_JE_SAIS = 'themes-je-sais-v1', CLE_MARCHE = 'themes-marche-v1';
+export function lireJeSais() {
+  try { const v = JSON.parse(window.localStorage.getItem(CLE_JE_SAIS) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+export function ecrireJeSais(v) { try { window.localStorage.setItem(CLE_JE_SAIS, JSON.stringify(v)); } catch { /* navigation privée : rien ne plante */ } }
+export function lireMarche() {
+  try { const m = window.localStorage.getItem(CLE_MARCHE); return MARCHES.some(x => x.id === m) ? m : ''; } catch { return ''; }
+}
+export function ecrireMarche(m) { try { if (m) window.localStorage.setItem(CLE_MARCHE, m); else window.localStorage.removeItem(CLE_MARCHE); } catch { /* ignoré */ } }
+// Combien de notions restent à vérifier pour une simulation (celles qui ont encore au moins un lien et qui ne sont pas cochées « Je sais »)
+export function nbAVerifier(id, niveaux, jeSais) {
+  return prerequisDe(id, niveaux).filter(p => p.liens.length && !jeSais[p.cle]).length;
+}
