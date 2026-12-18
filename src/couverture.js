@@ -209,7 +209,7 @@ export const COUVERTURE = [
     { th: 'Mesures et fiabilité', t: 'Valider une méthode : linéarité, limites, fidélité, justesse', e: 'ok', chap: 'bts-mesures' },
     { th: 'Mesures et fiabilité', t: 'Plans d’expériences', e: 'ok', chap: 'bts-plans' },
     { th: 'Mesures et fiabilité', t: 'Décider de l’acceptabilité d’un résultat : incertitude, tolérance, capabilité', e: 'ok', chap: 'bts-mesures' },
-    { th: 'Identifier', t: 'Reconnaître une espèce : grandeurs physiques caractéristiques', e: 'avenir' },
+    { th: 'Identifier', t: 'Reconnaître une espèce : grandeurs physiques caractéristiques', e: 'ok', chap: 'bts-identifier' },
     { th: 'Identifier', t: 'Chromatographies et spectrométrie de masse', e: 'ok', chap: 'bts-chromatographie' },
     { th: 'Identifier', t: 'Interaction lumière-matière, spectroscopies infrarouge et UV-visible', e: 'ok', chap: 'bts-spectro' },
     { th: 'Identifier', t: 'Spectroscopie de résonance magnétique nucléaire', e: 'ok', chap: 'bts-rmn' },

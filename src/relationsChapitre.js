@@ -216,6 +216,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "A = ε × ℓ × c",
     "t = SPF × t₀",
   ],
+  'bts-identifier': [
+    // sim 452 : « Citer et exploiter la loi de Biot. » ; « Mesurer et exploiter des valeurs de densité. » ; « Mesurer un indice de réfraction à une température donnée. »
+    "α = [α] × ℓ × c",
+    "c = frac(α|[α] × ℓ)",
+    "d = frac(m₂ − m₀|m₁ − m₀)",
+  ],
   'bts-durabilite': [
     // longévité (sim 451) : « Mettre en œuvre une méthode de contrôle bactériologique d’un produit » (dénombrement) ; « Évaluer la corrélation entre les deux méthodes de contrôle » (facteur d’accélération)
     "N = frac(n|V × f)",

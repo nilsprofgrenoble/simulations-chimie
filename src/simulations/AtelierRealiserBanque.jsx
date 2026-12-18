@@ -3448,6 +3448,22 @@ function genAdhCalcul() {
   return { intro, questions: [q0, q1, q2], retenir: ['Arrachement : σ = frac(F|S) avec S = frac(π × d²|4) ; N/mm² = MPa.', 'Pelage : force divisée par la largeur (N/cm), à angle et vitesse donnés.'] };
 }
 // Sim 449 (BTS) : contrainte maximale σm = F_max / S₀ et module d'élasticité E = σ / ε (essai de traction)
+// Sim 452 (BTS) : loi de Biot, concentration d'une solution de saccharose (ℓ donné en cm, résultat en g/L ; formule littérale d'abord, un seul calcul)
+function genRgpCalcul() {
+  const lcm = tire([10, 20]), c = tire([0.040, 0.050, 0.080, 0.100, 0.120]), sp = 66.5, a = Math.round(sp * (lcm / 10) * c * 10) / 10;
+  const vrai = 1000 * a / (sp * lcm / 10), g = (v, d = 1) => FM.nbf(v, d);
+  const intro = `Une solution de saccharose (pouvoir rotatoire spécifique [α]${NB}=${NB}+66,5${NB}°·dm⁻¹·g⁻¹·mL) est placée dans un tube de polarimètre de ${lcm}${NB}cm. À l’égalité de pénombre, on lit α${NB}=${NB}+${g(a, 1)}°.`;
+  const b0 = 'c = frac(α|[α] × ℓ)', o0 = melange([b0, 'c = α × [α] × ℓ', 'c = frac([α] × ℓ|α)', 'c = frac(α × ℓ|[α])']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>À partir de la loi de Biot α = [α] × ℓ × c, quelle relation donne la <b>concentration en masse</b> c ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Divisez les deux membres par [α] × ℓ.', expl: <>c = <Frac haut="α" bas="[α] × ℓ" />.</> };
+  const b1 = `ℓ = ${lcm / 10} dm`, o1 = melange([b1, `ℓ = ${lcm * 10} dm`, `ℓ = ${lcm} dm`, `ℓ = ${lcm / 100} dm`]);
+  const q1 = { id: 'p1', type: 'qcm', q: <>[α] est en °·dm⁻¹·g⁻¹·mL : quelle est la longueur du tube en dm ?</>, options: o1, bonne: o1.indexOf(b1), aide: '1 dm = 10 cm.', expl: <>{lcm}{NB}cm = {lcm / 10}{NB}dm.</> };
+  const q2 = { id: 'p2', type: 'num', q: <>Calculez la <b>concentration en masse</b> de saccharose, en <b>g/L</b>.</>, unite: 'g/L', vrai, tolRel: 0.02, csMin: 2,
+    aide: <>c = <Frac haut="α" bas="[α] × ℓ" /> donne des g/mL (ℓ en dm) ; 1 g/mL = 1 000 g/L.</>,
+    pieges: [[vrai / 1000, 'Le résultat est demandé en g/L : 1 g/mL = 1 000 g/L.'], [vrai / 10, 'ℓ doit être en dm, pas en cm.'], [1000 * a * sp * lcm / 10, 'On divise α par [α] × ℓ.']],
+    expl: <>c = <Frac haut={g(a, 1)} bas={`66,5 × ${lcm / 10}`} /> ≈ {FM.nbf(vrai / 1000, 3)}{NB}g/mL, soit <b>{FM.nbf(vrai, 0)}{NB}g/L</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Loi de Biot : α = [α] × ℓ × c ; ℓ en dm, c en g/mL.', 'c = frac(α|[α] × ℓ) ; 1 g/mL = 1 000 g/L.'] };
+}
 // Sim 451 (BTS) : challenge test, dénombrement d'une boîte (N = n / (V × f)) et critère bactéries à J7 (formule littérale d'abord, un seul calcul)
 function genLgvCalcul() {
   const k = tire([1, 2]), V = tire([0.1, 1]), n = tire([38, 47, 64, 85, 120, 156, 230]);
@@ -10615,6 +10631,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'rgp-calcul', groupe: 'Formules', titre: 'Loi de Biot : concentration d’une solution de saccharose (BTS)', gen: genRgpCalcul, domaine: 'Identifier une espèce : grandeurs physiques caractéristiques' },
   { id: 'lgv-calcul', groupe: 'Formules', titre: 'Longévité : dénombrement d’un challenge test et critère à J7 (BTS)', gen: genLgvCalcul, domaine: 'Longévité d’un produit formulé' },
   { id: 'psup-calcul', groupe: 'Formules', titre: 'Protéger un support : absorbant UV dans un vernis, part des UV qui atteint le bois (BTS)', gen: genProtCalcul, domaine: 'Protéger un support : UV, eau et corrosion' },
   { id: 'rmat-calcul', groupe: 'Formules', titre: 'Résistance mécanique : résistance à la traction et module d’élasticité d’un plastique (BTS)', gen: genRmatCalcul, domaine: 'Résistance mécanique : traction, dureté, transition vitreuse' },
