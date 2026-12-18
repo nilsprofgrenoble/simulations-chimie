@@ -215,7 +215,7 @@ export const COUVERTURE = [
     { th: 'Identifier', t: 'Spectroscopie de résonance magnétique nucléaire', e: 'ok', chap: 'bts-rmn' },
     { th: 'Identifier', t: 'Spectrométries d’absorption et d’émission, spectrofluorimétrie', e: 'ok', chap: 'bts-spectro' },
     { th: 'Identifier', t: 'Diffraction et structures cristallines', e: 'ok', chap: 'bts-cristallo' },
-    { th: 'Doser', t: 'Matériel, notices et préparation des solutions', e: 'avenir' },
+    { th: 'Doser', t: 'Matériel, notices et préparation des solutions', e: 'ok', chap: 'bts-solutions' },
     { th: 'Doser', t: 'Dosages par étalonnage, étalon interne, ajouts dosés', e: 'ok', chap: 'bts-etalonnage' },
     { th: 'Doser', t: 'Titrages : suivis pH-métrique, conductimétrique, potentiométrique, complexométrique', e: 'ok', chap: 'bts-titrages' },
   ] },

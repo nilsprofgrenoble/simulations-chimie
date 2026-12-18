@@ -57,6 +57,16 @@ export default {
     { id: 'spectrometrie-masse', nom: 'Spectrométrie de masse', capacite: 'Utiliser des spectres de masse pour déterminer la masse molaire et identifier la présence d’isotopes.',
       refs: [A('chr-sm-ion-moleculaire'), A('chr-sm-pic-base'), A('chr-sm-isotopes')] },
   ],
+  'bts-solutions': [
+    { id: 'psol-inex', nom: 'Verrerie In et Ex, matériel et produits', capacite: 'Distinguer les instruments de verrerie In et Ex. ; Choisir les méthodes, le matériel et les produits adéquats pour préparer une solution de caractéristiques données (solution étalon, solution de concentration donnée respectant le cahier des charges).',
+      refs: [A('psol-ana-inex'), A('psol-ana-etalon'), A('psol-ana-eau'), Vp('psol-val-pipette')] },
+    { id: 'psol-conc', nom: 'Concentration d’une solution préparée ou commerciale', capacite: 'Déterminer la valeur d’une concentration molaire ou massique, le pourcentage massique ou volumique d’une espèce chimique dissoute. ; Préparer une solution de concentration donnée par dissolution ou dilution en consignant le protocole retenu dans un cahier de laboratoire.',
+      refs: ['34:psol-sapp-donnees', Vp('psol-val-titre')] },
+    { id: 'psol-alt', nom: 'Altération et conservation des solutions', capacite: 'Associer un écart significatif entre concentration mesurée et concentration affichée à l’altération d’une solution ou du produit utilisé pour la préparer. ; Citer des solutions courantes de conservation limitée dans le temps (soude, permanganate, eau de Javel, eau oxygénée…).',
+      refs: [A('psol-ana-javel'), Vp('psol-val-kmno4')] },
+    { id: 'psol-notice', nom: 'Notices, procédures et titrateur', capacite: 'Concevoir ou suivre une procédure de mise en fonctionnement d’un appareil de mesure courant de laboratoire. ; Effectuer la programmation d’un titrateur (pH-métrie et potentiométrie).',
+      refs: [A('psol-ana-stabilite')] },
+  ],
   'bts-etalonnage': [
     { id: 'solutions', nom: 'Préparer et conserver des solutions étalons', capacite: 'Choisir le matériel pour préparer une solution étalon (verrerie In et Ex), préparer une dilution, associer un écart de concentration à l’altération d’une solution.',
       refs: ['36:bts-dilution-guide', '37:relation:dilution', Vc('etalon-nacl'), A('dosage-alteration-soude'), A('dosage-verrerie-in-ex')] },
