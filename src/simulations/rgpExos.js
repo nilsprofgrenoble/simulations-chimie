@@ -160,14 +160,14 @@ export const RGP_VAL = [
 
   // [DEN] densité trop forte.
   P({ id: 'rgp-val-densite', domaine: DOM, niveau: 1, titre: 'Un propan-2-ol de densité 0,83 ?', plausible: false,
-    ...presenter({ contexte: 'Un flacon de propan-2-ol (table : ρ = 0,786 g/mL ; n²⁰ = 1,3776) donne au pycnomètre d = 0,830 et n²⁰ = 1,3790.', suite: 'Un élève conclut : « Le produit est pur ; l’écart vient de l’incertitude du pycnomètre. »' }),
+    ...presenter({ contexte: 'Un flacon de propan-2-ol (table : ρ = 0,786 g/mL ; n²⁰ = 1,3776) donne au pycnomètre d = 0,830 et n²⁰ = 1,3760.', suite: 'Un élève conclut : « Le produit est pur ; l’écart vient de l’incertitude du pycnomètre. »' }),
     reperes: [['d mesurée', '0,830'], ['table', '0,786 g/mL']],
     estimation: { q: 'L’écart de densité est d’environ…', aide: 'Comparez 0,830 et 0,786.', conclusion: 'Environ 5 % : bien plus que l’incertitude d’un pycnomètre (quelques millièmes).', options: [
       F('0,05 %', 'C’est 100 fois moins.'),
       V('5 %', '0,044 sur 0,786.'),
       F('50 %', 'C’est 10 fois plus.'),
     ] },
-    ver: 'Un tel écart ne vient pas de l’incertitude : le produit contient probablement de l’eau (plus dense, et le propan-2-ol est très hygroscopique). Le produit n’est pas pur.',
+    ver: 'Un tel écart ne vient pas de l’incertitude : le produit contient probablement de l’eau (plus dense et d’indice plus faible : l’indice, un peu plus bas que la table, va dans le même sens ; le propan-2-ol est très hygroscopique). Le produit n’est pas pur.',
     q2: 'Que faire ?',
     options: [
       F('Valider le flacon', 'Il ne correspond pas aux tables.'),

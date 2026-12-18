@@ -29,6 +29,7 @@ const reduitMvt = () => typeof window !== 'undefined' && !!window.matchMedia && 
 const P = M.PARC, N20 = M.parcN20(), D_PARC = M.parcD(), C_PARC = M.parcC();
 const r3 = v => Math.round(v * 1000) / 1000;
 const PY = { v: r3(P.pyc.mVide), e: r3(P.pyc.mEau), l: r3(P.pyc.mLiq) };
+const N20c = Math.round((Math.round(P.nT * 1e4) / 1e4 + 0.0023) * 1e4) / 1e4;   // valeur obtenue avec l’indice lu (4 décimales) et la correction arrondie à 0,0023
 const nombre = v => nb(v, 3).replace(/(\d)(\d{3}),/, `$1${NB}$2,`);
 const K_INV = 0.03;                            // min⁻¹, vitesse d’inversion choisie
 const tableLiq = ids => (<div style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', fontSize: 13.5, color: KIT.txt, minWidth: 330 }}>
@@ -85,14 +86,14 @@ export function SimulationReconnaitreEspeceBts() {
       texte: <>On mesure l’indice du liquide au réfractomètre d’Abbe : on tourne la molette jusqu’à ce que la ligne de séparation clair / sombre passe par la croisée, puis on lit l’échelle. Les prismes sont à T = {P.T}{NB}°C : on lit n = {nb(Math.round(P.nT * 1e4) / 1e4, 4)}. L’indice d’un liquide organique baisse d’environ 4,5{NB}×{NB}10⁻⁴ par degré : pour le ramener à 20{NB}°C,
         <Formule><msup><mi>n</mi><mn>20</mn></msup><mo>=</mo><msub><mi>n</mi><mi>T</mi></msub><mo>+</mo><mn>4,5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mo>×</mo><mo>(</mo><mi>T</mi><mo>−</mo><mn>20</mn><mo>)</mo></Formule></>,
       tache: { type: 'num', q: 'Quel est l’indice ramené à 20 °C ? (4 décimales)', unite: '', vrai: N20, tol: 0.00008, affiche: v => nb(v, 4), cs: 5, carnet: 'n²⁰',
-        calcul: [`n²⁰ = ${nb(Math.round(P.nT * 1e4) / 1e4, 4)} + 4,5 × 10⁻⁴ × (25 − 20)`, `n²⁰ = ${nb(Math.round(P.nT * 1e4) / 1e4, 4)} + 0,0023 ≈ ${nb(N20, 4)}`],
+        calcul: [`n²⁰ = ${nb(Math.round(P.nT * 1e4) / 1e4, 4)} + 4,5 × 10⁻⁴ × (25 − 20)`, `n²⁰ = ${nb(Math.round(P.nT * 1e4) / 1e4, 4)} + 0,0023 = ${nb(N20c, 4)}`],
         pieges: [[Math.round(P.nT * 1e4) / 1e4 - 4.5e-4 * 5, 'Le signe est inversé : à 25 °C l’indice est plus faible qu’à 20 °C, on ajoute la correction.', 0.00008], [Math.round(P.nT * 1e4) / 1e4, 'Il manque la correction de température.', 0.00008]],
-        expl: `n²⁰ ≈ ${nb(N20, 4)}.`, indice: 'T − 20 = 5 °C ; 4,5 × 10⁻⁴ × 5 = 0,0023 ; ajoutez-le à l’indice lu.' } },
+        expl: `n²⁰ ≈ ${nb(N20c, 4)}.`, indice: 'T − 20 = 5 °C ; 4,5 × 10⁻⁴ × 5 = 0,0023 ; ajoutez-le à l’indice lu.' } },
     { id: 'compare', titre: 'Comparer aux tables',
-      texte: <>Vous avez trouvé n²⁰ ≈ {nb(N20, 4)} pour le liquide qui distille à 77{NB}°C. Tables : éthanol 1,3611 ; acétate d’éthyle 1,3720 ; propan-2-ol 1,3776 ; cyclohexane 1,4262. Un réfractomètre d’Abbe lit à environ 2{NB}×{NB}10⁻⁴ près.</>,
+      texte: <>Vous avez trouvé n²⁰ ≈ {nb(N20c, 4)} pour le liquide qui distille à 77{NB}°C. Tables : éthanol 1,3611 ; acétate d’éthyle 1,3720 ; propan-2-ol 1,3776 ; cyclohexane 1,4262. Un réfractomètre d’Abbe lit à environ 2{NB}×{NB}10⁻⁴ près.</>,
       tache: { type: 'qcm', q: 'Quelle espèce retenir ?', ordreFixe: true, bonne: 1,
         options: ['L’éthanol', 'L’acétate d’éthyle', 'Le propan-2-ol', 'Impossible de choisir'],
-        expl: 'n²⁰ ≈ 1,3720 et Teb ≈ 77 °C : les deux grandeurs désignent l’acétate d’éthyle. L’éthanol (1,3611) est écarté bien au-delà de l’incertitude. Sans la correction de température, on aurait lu 1,3698 : plus proche, mais toujours incompatible avec l’éthanol.',
+        expl: 'n²⁰ ≈ 1,3721 (table : 1,3720) et Teb ≈ 77 °C : les deux grandeurs désignent l’acétate d’éthyle. L’éthanol (1,3611) est écarté bien au-delà de l’incertitude. Sans la correction de température, on aurait comparé 1,3698 à la table : un écart de 2 × 10⁻³ avec l’acétate d’éthyle, dix fois l’incertitude de l’appareil, qui aurait fait douter à tort.',
         indice: 'Quel indice des tables est à moins de 5 × 10⁻⁴ de la valeur trouvée ?' } },
     { id: 'densite', titre: 'Mesurer une densité au pycnomètre',
       retenirTitre: 'Indice de réfraction', retenir: <><SvgIndiceCarte/><ul style={ULS}><li>L’indice baisse quand T monte (≈ 4,5 × 10⁻⁴ par °C).</li><li>On ramène la mesure à 20 °C avant de comparer.</li></ul></>,
