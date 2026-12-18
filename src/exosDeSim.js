@@ -316,6 +316,7 @@ export const EXOS_DE_SIM = {
   455: [/(^|\.)sxc-(ana|val|sapp|calcul)(-|\.|$)/],
   456: [/(^|\.)cmes-(ana|val|sapp)(-|\.|$)/],
   457: [/(^|\.)psol-(ana|val|sapp)(-|\.|$)/],
+  458: [/(^|\.)psyn-(ana|val|sapp)(-|\.|$)/, /btsmont-(acylation-froid|deanstark-acetal|fractionnee)/, /bts-rendement-guide/],
   451: [/(^|\.)lgv-(ana|val|sapp|calcul)(-|\.|$)/],
   450: [/(^|\.)psup-(ana|val|sapp|calcul)(-|\.|$)/],
   448: [/(^|\.)adh-(ana|val|sapp|calcul)(-|\.|$)/],

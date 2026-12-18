@@ -220,7 +220,7 @@ export const COUVERTURE = [
     { th: 'Doser', t: 'Titrages : suivis pH-métrique, conductimétrique, potentiométrique, complexométrique', e: 'ok', chap: 'bts-titrages' },
   ] },
   { id: 'BTS-S6', niveau: 'BTS', label: 'Synthèse', parties: [
-    { th: 'Protocoles', t: 'Analyser et mettre en œuvre un protocole de synthèse : montages, sécurité, rendement', e: 'partiel', chap: 'bts-protocoles', reste: 'montages et rendement traités par des exercices, sans simulation propre' },
+    { th: 'Protocoles', t: 'Analyser et mettre en œuvre un protocole de synthèse : montages, sécurité, rendement', e: 'ok', chap: 'bts-protocoles' },
     { th: 'Protocoles', t: 'Choisir un solvant : dissolution, synthèse, purification, précipitation', e: 'partiel', chap: 'bts-protocoles', reste: 'choix du solvant d’une synthèse, réactions sans solvant' },
     { th: 'Protocoles', t: 'Extraction et purification : extraction, distillations, rectification, cristallisation', e: 'ok', chap: 'bts-protocoles' },
     { th: 'Réactivité', t: 'Mécanismes réactionnels', e: 'ok', chap: 'bts-mecanismes' },

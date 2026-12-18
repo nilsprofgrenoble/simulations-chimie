@@ -4616,5 +4616,16 @@
  "37:prevoir:psol-ana-stabilite": "ANA1922",
  "77:plausible:psol-val-titre": "VAL1137",
  "77:plausible:psol-val-pipette": "VAL1138",
- "77:plausible:psol-val-kmno4": "VAL1139"
+ "77:plausible:psol-val-kmno4": "VAL1139",
+ "34:psyn-sapp-donnees.0": "SAPP1097",
+ "34:psyn-sapp-donnees.1": "SAPP1098",
+ "37:prevoir:psyn-ana-exces": "ANA1923",
+ "37:prevoir:psyn-ana-dean": "ANA1924",
+ "37:prevoir:psyn-ana-anglais": "ANA1925",
+ "37:prevoir:psyn-ana-ccm": "ANA1926",
+ "37:prevoir:psyn-ana-catalyseur": "ANA1927",
+ "37:prevoir:psyn-ana-solvant": "ANA1928",
+ "77:plausible:psyn-val-plus100": "VAL1140",
+ "77:plausible:psyn-val-ester": "VAL1141",
+ "77:plausible:psyn-val-ok": "VAL1142"
 }
