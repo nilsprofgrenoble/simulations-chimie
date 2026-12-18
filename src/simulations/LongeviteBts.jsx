@@ -4,7 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import * as M from "./longModele";
-import { Boites, GrapheLog, Predominance, Flacons, GrapheIP, SvgFacteurs, SvgActions, SvgChallenge, SvgDenombrement, SvgAntiox, SvgCorrelation, SvgExpertise } from "./LongScenes";
+import { Boites, GrapheLog, Predominance, Flacons, GrapheIP, SvgFacteurs, SvgActions, SvgChallenge, SvgDenombrement, TroisBoites, SvgAntiox, SvgCorrelation, SvgExpertise } from "./LongScenes";
 const puissance = M.puissance;
 
 // ====================================================
@@ -127,8 +127,8 @@ export function SimulationLongeviteBts() {
     { id: 'rancissement', titre: 'L’autre ennemi : l’oxydation',
       texte: <>Une huile ou un beurre végétal <strong>rancit</strong> : ses chaînes insaturées s’oxydent avec le dioxygène de l’air. Il se forme d’abord des hydroperoxydes (mesurés par l’<strong>indice de peroxyde</strong> IP, en meq O₂/kg), qui se décomposent en molécules odorantes (aldéhydes, cétones) : c’est l’odeur de rance. La chaleur, la lumière et les traces de métaux (fer, cuivre) accélèrent la réaction ; elle se fait aussi à l’abri de la lumière (auto-oxydation). Une huile de soin, riche en acides gras insaturés, est vendue dans un flacon transparent posé en vitrine.</>,
       tache: { type: 'qcm', q: 'Quel changement de conditionnement limiterait son rancissement ?', ordreFixe: true, bonne: 2,
-        options: ['Un flacon plus grand, pour diluer l’oxydation', 'Un flacon transparent mais rangé au réfrigérateur', 'Un flacon opaque, bien rempli et bien fermé', 'Aucun : le conditionnement ne joue aucun rôle'],
-        expl: 'Un flacon opaque supprime la photo-oxydation ; bien rempli et bien fermé, il limite le dioxygène disponible. Le réfrigérateur ralentirait aussi, mais le flacon resterait exposé à la lumière en vitrine. Le conditionnement est un vrai moyen de protection.',
+        options: ['Un flacon plus grand, pour diluer l’oxydation', 'Un flacon transparent en verre plus épais', 'Un flacon opaque, bien rempli et bien fermé', 'Aucun : le conditionnement ne joue aucun rôle'],
+        expl: 'Un flacon opaque supprime la photo-oxydation ; bien rempli et bien fermé, il limite le dioxygène disponible. Un verre transparent, même épais, laisse passer la lumière. Le conditionnement est un vrai moyen de protection.',
         indice: 'Quels facteurs accélèrent l’oxydation ? Lequel le conditionnement peut-il supprimer ?' } },
     { id: 'antiox', titre: 'Les antioxydants',
       texte: <>On ajoute un <strong>antioxydant</strong> : les dérivés phénoliques (BHT, vitamine E ou α-tocophérol) cèdent un atome d’hydrogène aux radicaux de la réaction en chaîne et forment un radical stable, peu réactif ; la vitamine C régénère la vitamine E. Les <strong>chélatants</strong> (EDTA, acide citrique) piègent les ions métalliques qui catalysent l’oxydation. Un antioxydant agit avant l’oxydation : il n’efface pas ses produits. Une crème riche en huile contient des traces d’ions cuivre(II) apportées par une matière première.</>,
@@ -281,7 +281,7 @@ export function SimulationLongeviteBts() {
     if (idE === 'spectre') return <DemoChallenge key="g-pei" o={{ produit: 'peinture', pH: 8.5, aw: 0.98, cons: 'phenoxy' }} etroit={etroit} graphe={false}/>;
     if (idE === 'acide') return <Predominance pKa={4.76} pH={6.5} etroit={etroit}/>;
     if (idE === 'challenge') return <DemoChallenge key="g-chal" o={CHAL_PARC} etroit={etroit}/>;
-    if (idE === 'denombrement') return <SvgDenombrement/>;
+    if (idE === 'denombrement') return <TroisBoites/>;
     if (idE === 'rancissement' || idE === 'antiox') return <Flacons ipNat={M.indicePeroxyde({ antiox: 'aucun', T: 25, lumiere: true }, 16)} ipAcc={M.indicePeroxyde({ antiox: 'aucun', T: 45 }, 16)} sem={16} transparent etroit={etroit}/>;
     if (idE === 'vieillissement') return <SvgCorrelation/>;
     if (idE === 'correlation') return <GrapheIP fNat={s => 1 + 9 * s / M.PARC_AF.tNat} fAcc={s => 1 + 9 * s / M.PARC_AF.tAcc} sem={60} etroit={etroit}/>;
