@@ -71,15 +71,15 @@ const Rang = ({ y, xr, ok }) => (
     <rect x="110" y={y} width="80" height="30" fill="#ddd6fe" opacity="0.7"/><line x1="40" y1={y + 30} x2="260" y2={y + 30} stroke={C.encre} strokeWidth="1.6"/>
     <line x1="150" y1={y - 4} x2="150" y2={y + 34} stroke={C.orange} strokeWidth="2.6"/><text x="150" y={y - 8} textAnchor="middle" fontSize="12.5" fontWeight="800" fill={C.orange}>x̄ ± 2 u</text>
     <line x1={xr} y1={y - 4} x2={xr} y2={y + 34} stroke={C.vert} strokeWidth="2.4" strokeDasharray="4 3"/><text x={xr} y={y + 48} textAnchor="middle" fontSize="12.5" fontWeight="700" fill={C.vert}>référence</text>
-    <text x="270" y={y + 20} textAnchor="end" fontSize="13" fontWeight="800" fill={ok ? C.vert : C.rouge}>{ok ? 'compatible' : 'non compatible'}</text>
+    <text x="292" y={y - 10} textAnchor="end" fontSize="13" fontWeight="800" fill={ok ? C.vert : C.rouge}>{ok ? 'compatible' : 'non compatible'}</text>
   </g>);
 export function CarteCompat() {
   return (
-    <svg viewBox="0 0 300 270" style={base} role="img" aria-label="Deux cas : la référence tombe dans la zone moyenne plus ou moins deux u (résultat compatible) ou à l'extérieur (non compatible).">
+    <svg viewBox="0 0 300 284" style={base} role="img" aria-label="Deux cas : la référence tombe dans la zone moyenne plus ou moins deux u (résultat compatible) ou à l'extérieur (non compatible).">
       <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="800" fill={C.encre}>comparer à une référence</text>
       <Rang y={54} xr={172} ok/><Rang y={140} xr={238} ok={false}/>
       <text x="150" y="214" textAnchor="middle" fontSize="14" fontWeight="800" fill={C.violet}>compatible si |x̄ − x_réf| &lt; 2 u</text>
-      <Phrase y={226} t="Résultat : x̄ ± u, avec u à 1 chiffre significatif"/>
+      <Phrase y={226} t="Résultat : x̄ ± u" t2="u sur 1 ou 2 chiffres significatifs"/>
     </svg>);
 }
 
