@@ -12,6 +12,7 @@ for t in src/*.test.mjs $(find src/simulations -name '*.test.mjs' | sort); do
     node "$t" >/dev/null 2>/tmp/ctl_err || { echo "ÉCHEC $t"; tail -3 /tmp/ctl_err; echec=1; }
   fi
 done
+echo "== Thèmes et prérequis =="; node scripts/controle-themes.mjs >/tmp/ctl_themes 2>/dev/null || { echo "ÉCHEC contrôle des thèmes"; tail -15 /tmp/ctl_themes; echec=1; }
 echo "== ESLint (le dépôt a déjà des erreurs : on vérifie seulement qu'il n'y en a pas de nouvelles) =="
 npx eslint . --quiet -f json >/tmp/ctl_lint.json 2>/dev/null
 n=$(node -e "const r=JSON.parse(require('fs').readFileSync('/tmp/ctl_lint.json','utf8'));console.log(r.reduce((a,f)=>a+f.errorCount,0))")

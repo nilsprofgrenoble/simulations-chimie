@@ -81,7 +81,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
   const validees = useSimsValidees(`${activeId}|${ouvert}`);
   const profil = session?.profil;
   const espace = !!profil?.admin;   // « Mon espace » : réservé à l'administrateur pour l'instant (à ouvrir ensuite aux comptes connectés)
-  const aller = id => { setOuvert(null); naviguer(id); };
+  const aller = (id, extra) => { setOuvert(null); naviguer(id, undefined, false, false, extra); };   // extra : paramètres d'adresse de la page (ex. { theme } de la page d'un thème)
   const allerChap = id => { setOuvert(null); allerChapitre(naviguer, id); };
   const allerCompte = () => aller(profil?.role === 'prof' ? 40 : 39);
   const lienSim = (s, retrait = 0) => (
