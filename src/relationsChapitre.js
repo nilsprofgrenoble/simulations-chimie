@@ -247,6 +247,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "E = frac(F × L₀|S₀ × ΔL)",
     "S₀ = a × b",
     "σm = frac(F_max|S₀)",
+    // essais mécaniques (sim 454) : « Mettre en œuvre différents tests relatifs aux contraintes mécaniques (choc, abrasion sèche et humide, pliage, emboutissage) »
+    "E = m × g × h",
+    "h = frac(E|m × g)",
+    "I = frac(Δm × 1 000|N)",
+    "I = frac(Δm × 1000|N)",
+    "Δm = m_avant − m_après",
   ],
   'bts-polymeres': [
     // « Pour aller plus loin » (cours de Mme Bonnet, hors référentiel ; ajout demandé par Nils le 17 déc. 2026), sim 439 parcours 2

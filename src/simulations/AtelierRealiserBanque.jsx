@@ -3533,6 +3533,24 @@ function genRmatCalcul() {
   filtrer([q1, q2]);
   return { intro, questions: [q0, q1, q2], retenir: ['σ = frac(F|S₀) en MPa (N/mm²) ; σm se calcule avec la force maximale.', 'Loi de Hooke : σ = E × ε avec ε sans unité ; E = frac(F × L₀|S₀ × ΔL).'] };
 }
+// Sim 454 (BTS) : hauteur de chute pour une énergie de choc h = E / (m × g), indice d’usure Taber I = Δm × 1 000 / N
+function genEmecCalcul() {
+  const m = tire([0.5, 1, 2]), E = tire([1.5, 2, 2.5, 3, 4, 5]), vH = E / (m * 9.81) * 100;
+  const N = tire([250, 500, 1000]), I = tire([20, 28, 36, 45, 60, 80]), m0 = tire([48.2365, 50.1182, 52.4410]);
+  const dm = Math.round(I * N / 1000 * 10) / 10, m1 = Math.round((m0 - dm / 1000) * 1e4) / 1e4, dmLu = Math.round((m0 - m1) * 1e5) / 100, vI = dmLu * 1000 / N;
+  const g = (v, k = 2) => FM.nbf(v, k);
+  const intro = `Essai de choc : on dispose d’une masse m${NB}=${NB}${g(m, 1)}${NB}kg ; le cahier des charges demande que le film résiste à un choc d’énergie E${NB}=${NB}${g(E, 1)}${NB}J (g${NB}=${NB}9,81${NB}N/kg). Essai d’abrasion sèche : l’éprouvette pèse ${g(m0, 4)}${NB}g avant et ${g(m1, 4)}${NB}g après N${NB}=${NB}${N}${NB}cycles ; l’indice d’usure est la perte de masse en mg rapportée à 1${NB}000${NB}cycles.`;
+  const b0 = 'h = frac(E|m × g)', o0 = melange([b0, 'h = frac(m × g|E)', 'h = E × m × g', 'h = frac(E × g|m)']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Avec E = m × g × h, quelle relation donne la <b>hauteur de chute</b> h à régler ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Divisez les deux membres de E = m × g × h par m × g.', expl: <>h = <Frac haut="E" bas="m × g" /> ; avec E en J, m en kg et g en N/kg, h est en m.</> };
+  const q1 = { id: 'p1', type: 'num', q: <>Calculez la <b>hauteur de chute</b> h, en cm.</>, unite: 'cm', vrai: vH, tolRel: 0.02, csMin: 2,
+    aide: <>Le résultat de <Frac haut="E" bas="m × g" /> est en m : convertissez en cm.</>, pieges: [[vH / 100, 'Le résultat est demandé en cm : multipliez les mètres par 100.'], [E / m * 100, 'N’oubliez pas g = 9,81 N/kg.'], [E * m * 9.81 * 100, 'h = E divisé par (m × g), pas multiplié.']],
+    expl: <>h = <Frac haut={`${g(E, 1)} J`} bas={`${g(m, 1)} kg × 9,81 N/kg`} /> ≈ {g(vH / 100, 3)}{NB}m ≈ <b>{g(vH, 0)}{NB}cm</b>.</> };
+  const q2 = { id: 'p2', type: 'num', q: <>Calculez l’<b>indice d’usure</b> I, en mg pour 1{NB}000 cycles.</>, unite: 'mg', vrai: vI, tolRel: 0.02, csMin: 2,
+    aide: <>Δm = m avant − m après, converti en mg ; puis I = <Frac haut="Δm × 1 000" bas="N" />.</>, pieges: [[dmLu, 'Rapportez la perte à 1 000 cycles.'], [vI / 1000, 'Δm doit être en mg (1 g = 1 000 mg).'], [dmLu * N / 1000, 'I = Δm × 1 000 divisé par N, et non l’inverse.']],
+    expl: <>Δm = {g(dmLu, 1)}{NB}mg ; I = <Frac haut={`${g(dmLu, 1)} × 1 000`} bas={`${N}`} /> ≈ <b>{g(vI, 0)}{NB}mg</b> pour 1{NB}000 cycles.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Choc : E = m × g × h, donc h = frac(E|m × g), h en m.', 'Abrasion sèche : I = frac(Δm × 1 000|N), Δm en mg.'] };
+}
 // Sim 444 (BTS) : taux d'évaporation d'un solvant (durées t₉₀), taux de COV en masse et teneur en COV en g/L d'un produit formulé
 function genVcovCalcul() {
   let t90r, t90s, E, mCov, mTot, rho, pct, gl;
@@ -10651,6 +10669,7 @@ const FAMILLES_BRUTES = [
   { id: 'rgp-calcul', groupe: 'Formules', titre: 'Loi de Biot : concentration d’une solution de saccharose (BTS)', gen: genRgpCalcul, domaine: 'Identifier une espèce : grandeurs physiques caractéristiques' },
   { id: 'lgv-calcul', groupe: 'Formules', titre: 'Longévité : dénombrement d’un challenge test et critère à J7 (BTS)', gen: genLgvCalcul, domaine: 'Longévité d’un produit formulé' },
   { id: 'psup-calcul', groupe: 'Formules', titre: 'Protéger un support : absorbant UV dans un vernis, part des UV qui atteint le bois (BTS)', gen: genProtCalcul, domaine: 'Protéger un support : UV, eau et corrosion' },
+  { id: 'emec-calcul', groupe: 'Formules', titre: 'Essais mécaniques : hauteur de chute pour une énergie de choc, indice d’usure à l’abrasion (BTS)', gen: genEmecCalcul, domaine: 'Essais mécaniques : choc, abrasion, pliage, emboutissage, texture' },
   { id: 'rmat-calcul', groupe: 'Formules', titre: 'Résistance mécanique : résistance à la traction et module d’élasticité d’un plastique (BTS)', gen: genRmatCalcul, domaine: 'Résistance mécanique : traction, dureté, transition vitreuse' },
   { id: 'adh-calcul', groupe: 'Formules', titre: 'Adhérence : contrainte d’arrachement d’un plot et résistance au pelage (BTS)', gen: genAdhCalcul, domaine: 'Adhérence : mécanismes, tests et rupture' },
   { id: 'brec-calcul', groupe: 'Formules', titre: 'Recristallisation : volume minimal de solvant bouillant et rendement (BTS)', gen: genBrecCalcul, domaine: 'Recristallisation : choisir le solvant et purifier' },
