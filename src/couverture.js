@@ -204,7 +204,7 @@ export const COUVERTURE = [
   // ───────────────── BTS Métiers de la chimie (référentiel, annexe I.b : S5, S6, S7) ─────────────────
   // Seules les simulations rangées dans les chapitres BTS sont comptées (pas celles des autres niveaux).
   { id: 'BTS-S5', niveau: 'BTS', label: 'Analyse', parties: [
-    { th: 'Mesures et fiabilité', t: 'Choisir et mettre en œuvre une chaîne de mesure', e: 'avenir' },
+    { th: 'Mesures et fiabilité', t: 'Choisir et mettre en œuvre une chaîne de mesure', e: 'ok', chap: 'bts-mesures' },
     { th: 'Mesures et fiabilité', t: 'Garantir un processus d’analyse : matériau de référence, carte de contrôle, essais d’aptitude', e: 'ok', chap: 'bts-mesures' },
     { th: 'Mesures et fiabilité', t: 'Valider une méthode : linéarité, limites, fidélité, justesse', e: 'ok', chap: 'bts-mesures' },
     { th: 'Mesures et fiabilité', t: 'Plans d’expériences', e: 'ok', chap: 'bts-plans' },

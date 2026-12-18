@@ -266,6 +266,9 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "DP_n = frac(M_n|M₀)",
   ],
   'bts-mesures': [
+    // chaîne de mesure (sim 456) : « Étalonner une chaîne de mesure à partir d’une procédure donnée. » (pente d’une électrode, contrôle par un tampon)
+    "s = frac(E₄ − E₇|7,00 − 4,01)",
+    "écart = |pH affiché − pH du tampon|",
     "ddl₂ = N - k",
     // linéarité d'une méthode (S5 « Estimer visuellement ou par un test donné, le domaine de linéarité d’une méthode »), sim 442 ; test fourni dans chaque énoncé
     "F_exp = frac(s_lin²|s_rep²)",

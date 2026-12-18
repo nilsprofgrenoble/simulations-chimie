@@ -4596,5 +4596,15 @@
  "77:plausible:sxc-val-amandes": "VAL1131",
  "77:plausible:sxc-val-ordre": "VAL1132",
  "77:plausible:sxc-val-fraction": "VAL1133",
- "36:sxc-calcul": "REA461"
+ "36:sxc-calcul": "REA461",
+ "34:cmes-sapp-donnees.0": "SAPP1093",
+ "34:cmes-sapp-donnees.1": "SAPP1094",
+ "37:prevoir:cmes-ana-entree": "ANA1913",
+ "37:prevoir:cmes-ana-detecteur": "ANA1914",
+ "37:prevoir:cmes-ana-titrage-lent": "ANA1915",
+ "37:prevoir:cmes-ana-etendue": "ANA1916",
+ "37:prevoir:cmes-ana-panne": "ANA1917",
+ "77:plausible:cmes-val-glace-ok": "VAL1134",
+ "77:plausible:cmes-val-pente": "VAL1135",
+ "77:plausible:cmes-val-ctn": "VAL1136"
 }
