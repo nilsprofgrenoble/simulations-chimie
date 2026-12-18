@@ -231,7 +231,7 @@ export const COUVERTURE = [
     { th: 'Polymères', t: 'Polymères : polymérisation, structure, propriétés, thermogramme', e: 'ok', chap: 'bts-polymeres' },
   ] },
   { id: 'BTS-S7', niveau: 'BTS', label: 'Formulation', parties: [
-    { th: 'Fabriquer', t: 'Techniques de fabrication : matières premières, composition, appareils', e: 'avenir' },
+    { th: 'Fabriquer', t: 'Techniques de fabrication : matières premières, composition, appareils', e: 'ok', chap: 'bts-fabrication' },
     { th: 'Milieux dispersés', t: 'Milieux dispersés et leur stabilité', e: 'ok', chap: 'bts-milieux-disperses' },
     { th: 'Milieux dispersés', t: 'Tensioactifs : CMC, HLB, microémulsions, mousses', e: 'ok', chap: 'bts-tensioactifs' },
     { th: 'Propriétés', t: 'Solubiliser des matières premières : solvants, paramètres de solubilité, volatilité', e: 'ok', chap: 'bts-solubilite' },

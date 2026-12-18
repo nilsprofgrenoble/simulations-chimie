@@ -112,6 +112,7 @@ const TACHES_FAMILLE = {
   '36:bie-calcul': () => ['incertitude relative composée', 'incertitude-type u(m)', 'incertitude élargie U', 'part de la plus grosse source'],
   '36:polym-dp': () => ['masse molaire du motif', 'degré de polymérisation', 'masse molaire moyenne d’un polymère'],
   '36:polym-moy': () => ['masse molaire moyenne en nombre', 'masse molaire moyenne en masse', 'indice de polymolécularité'],
+  '36:fpf-calcul': () => ['relation de la vitesse périphérique', 'vitesse de rotation en tr/s', 'vitesse périphérique d’une turbine'],
   '36:rgp-calcul': () => ['relation de la loi de Biot', 'longueur du tube en dm', 'concentration par la loi de Biot'],
   '36:lgv-calcul': () => ['relation du dénombrement', 'nombre de germes par gramme', 'critère du challenge test à J7'],
   '36:psup-calcul': () => ['relation de Beer-Lambert dans un film', 'conversion de l’épaisseur en cm', 'part des UV transmise par un vernis'],

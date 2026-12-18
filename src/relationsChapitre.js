@@ -216,6 +216,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "A = ε × ℓ × c",
     "t = SPF × t₀",
   ],
+  'bts-fabrication': [
+    // sim 453 : « Calculer les proportions massiques des matières premières à partir du cahier des charges. » ; réglage du disperseur (vitesse périphérique)
+    "v = π × D × N",
+  ],
   'bts-identifier': [
     // sim 452 : « Citer et exploiter la loi de Biot. » ; « Mesurer et exploiter des valeurs de densité. » ; « Mesurer un indice de réfraction à une température donnée. »
     "α = [α] × ℓ × c",
