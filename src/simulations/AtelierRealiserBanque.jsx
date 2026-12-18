@@ -3448,6 +3448,23 @@ function genAdhCalcul() {
   return { intro, questions: [q0, q1, q2], retenir: ['Arrachement : σ = frac(F|S) avec S = frac(π × d²|4) ; N/mm² = MPa.', 'Pelage : force divisée par la largeur (N/cm), à angle et vitesse donnés.'] };
 }
 // Sim 449 (BTS) : contrainte maximale σm = F_max / S₀ et module d'élasticité E = σ / ε (essai de traction)
+// Sim 450 (BTS) : absorbant UV dans un vernis : loi de Beer-Lambert dans le film, pourcentage des UV qui atteignent le bois (formule littérale d'abord, un seul calcul)
+function genProtCalcul() {
+  const e = tire([1.2, 1.6, 2.0]), l = tire([20, 30, 40]), c = tire([0.010, 0.015, 0.020]);
+  const eps = e * 1e4, A = eps * l * 1e-4 * c, vrai = 100 * Math.pow(10, -A);
+  const g = (v, k = 2) => FM.nbf(v, k);
+  const intro = `Un vernis incolore pour bois extérieur contient un absorbant UV, réparti dans le film sec. À 340${NB}nm : coefficient d’absorption molaire ε${NB}=${NB}${g(e, 1)}${NB}×${NB}10⁴${NB}L·mol⁻¹·cm⁻¹ ; concentration de l’absorbant dans le film c${NB}=${NB}${g(c, 3)}${NB}mol/L ; épaisseur du film sec ℓ${NB}=${NB}${l}${NB}µm (valeurs fictives).`;
+  const b0 = 'A = ε × ℓ × c', o0 = melange([b0, 'A = frac(ε × c|ℓ)', 'A = frac(ℓ × c|ε)', 'A = ε + ℓ + c']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Quelle relation (loi de Beer-Lambert) donne l’<b>absorbance</b> A du film ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'L’absorbance est proportionnelle à chacune des trois grandeurs.', expl: <>A = ε × ℓ × c : A est sans unité si ε est en L·mol⁻¹·cm⁻¹, ℓ en cm et c en mol/L.</> };
+  const b1 = `ℓ = ${l} × 10⁻⁴ cm`, o1 = melange([b1, `ℓ = ${l} × 10⁻⁶ cm`, `ℓ = ${l} × 10⁻³ cm`, `ℓ = ${l} × 10⁻² cm`]);
+  const q1 = { id: 'p1', type: 'qcm', q: <>ε est en L·mol⁻¹·cm⁻¹ : il faut ℓ en cm. Quelle conversion est juste ?</>, options: o1, bonne: o1.indexOf(b1), aide: '1 cm = 10⁴ µm, donc 1 µm = 10⁻⁴ cm.', expl: <>1{NB}µm{NB}={NB}10⁻⁶{NB}m{NB}={NB}10⁻⁴{NB}cm, donc ℓ{NB}={NB}{l}{NB}×{NB}10⁻⁴{NB}cm.</> };
+  const q2 = { id: 'p2', type: 'num', q: <>Calculez le <b>pourcentage des UV de 340{NB}nm qui atteignent le bois</b>, en %.</>, unite: '%', vrai, tolRel: 0.03, csMin: 2,
+    aide: <>Fraction transmise = 10<sup>−A</sup> avec A = ε × ℓ × c (ℓ en cm) ; pourcentage = 100 × 10<sup>−A</sup>. Tapez le calcul en une seule fois.</>,
+    pieges: [[100 * Math.pow(10, -eps * l * 1e-6 * c), 'ℓ doit être en cm (1 µm = 10⁻⁴ cm), pas en m.'], [100 * (1 - Math.pow(10, -A)), 'C’est la part absorbée : on demande la part transmise, qui atteint le bois.'], [100 * A, 'A est une absorbance, pas une fraction : la fraction transmise vaut 10 puissance (−A).'], [100 * Math.exp(-A), 'Beer-Lambert utilise 10 puissance (−A), pas l’exponentielle.']],
+    expl: <>A = {g(e, 1)}{NB}×{NB}10⁴ × {l}{NB}×{NB}10⁻⁴ × {g(c, 3)} ≈ {g(A, 2)} ; 100 × 10<sup>−{g(A, 2)}</sup> ≈ <b>{FM.nbf(vrai, vrai < 10 ? 1 : 0)}{NB}%</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Beer-Lambert dans un film : A = ε × ℓ × c (ℓ en cm) ; fraction transmise 10 puissance (−A).', 'Le support, sous toute l’épaisseur, est protégé ; la surface du film (ℓ ≈ 0) ne l’est presque pas.'] };
+}
 function genRmatCalcul() {
   const a = tire([10, 12, 15]), b = tire([2, 3, 4]), L = tire([50, 80, 100]), S = a * b;
   const sm = tire([25, 32, 40, 48, 55]), Fm = Math.round(sm * S / 10) * 10, vSm = Fm / S;
@@ -10579,6 +10596,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'psup-calcul', groupe: 'Formules', titre: 'Protéger un support : absorbant UV dans un vernis, part des UV qui atteint le bois (BTS)', gen: genProtCalcul, domaine: 'Protéger un support : UV, eau et corrosion' },
   { id: 'rmat-calcul', groupe: 'Formules', titre: 'Résistance mécanique : résistance à la traction et module d’élasticité d’un plastique (BTS)', gen: genRmatCalcul, domaine: 'Résistance mécanique : traction, dureté, transition vitreuse' },
   { id: 'adh-calcul', groupe: 'Formules', titre: 'Adhérence : contrainte d’arrachement d’un plot et résistance au pelage (BTS)', gen: genAdhCalcul, domaine: 'Adhérence : mécanismes, tests et rupture' },
   { id: 'brec-calcul', groupe: 'Formules', titre: 'Recristallisation : volume minimal de solvant bouillant et rendement (BTS)', gen: genBrecCalcul, domaine: 'Recristallisation : choisir le solvant et purifier' },

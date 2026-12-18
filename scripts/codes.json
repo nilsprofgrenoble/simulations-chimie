@@ -4521,5 +4521,18 @@
  "77:plausible:rmat-val-sigmam": "VAL1107",
  "77:plausible:rmat-val-shore": "VAL1108",
  "77:plausible:rmat-val-tg": "VAL1109",
- "36:rmat-calcul": "REA455"
+ "36:rmat-calcul": "REA455",
+ "34:psup-sapp-donnees.0": "SAPP1081",
+ "34:psup-sapp-donnees.1": "SAPP1082",
+ "37:prevoir:psup-ana-carrosserie": "ANA1880",
+ "37:prevoir:psup-ana-anatase": "ANA1881",
+ "37:prevoir:psup-ana-lasure": "ANA1882",
+ "37:prevoir:psup-ana-zinc": "ANA1883",
+ "37:prevoir:psup-ana-hydrolyse": "ANA1884",
+ "37:prevoir:psup-ana-creme": "ANA1885",
+ "77:plausible:psup-val-dose": "VAL1110",
+ "77:plausible:psup-val-bois": "VAL1111",
+ "77:plausible:psup-val-barriere": "VAL1112",
+ "77:plausible:psup-val-beton": "VAL1113",
+ "36:psup-calcul": "REA456"
 }

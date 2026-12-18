@@ -125,6 +125,10 @@ export default {
       refs: [...S('sec-sapp-durcisseur'), ...A('sec-ana-durcisseur-exces'), ...VV('sec-val-durcisseur-inverse')] },
     { id: 'cpv', nom: 'CPV, CPVC et aspect du film', capacite: 'Évaluer la concentration pigmentaire volumique (CPV) ; établir un lien entre le brillant et les caractéristiques d’une formule (CPV, CPVC).',
       refs: A('for-cpvc', 'for-aspect-cpv', 'for-prise-huile') },
+    { id: 'prot-uv', nom: 'Protéger des UV : photo-oxydation et photoprotection', capacite: 'Problèmes liés à l’action des rayonnements (photo-oxydation : mécanisme radicalaire ; photoprotection : absorbants UV, anti-oxydants) : identifier les défauts liés à une protection insuffisante ; expliquer le choix d’une méthode de protection en fonction du problème.',
+      refs: [...S('psup-sapp-donnees'), ...A('psup-ana-carrosserie', 'psup-ana-anatase'), ...VV('psup-val-dose', 'psup-val-bois'), ...R('psup-calcul')] },
+    { id: 'prot-eau', nom: 'Protéger de l’eau : hydrolyse, corrosion, déshydratation', capacite: 'Problèmes liés à la présence ou à l’absence d’eau (hydrolyse, fragilisation mécanique, corrosion, déshydratation ; protection : imperméabilisation, additifs anticorrosion, agents humectants et émollients) : identifier les défauts liés à une protection insuffisante ; expliquer le choix d’une méthode de protection en fonction du problème à résoudre.',
+      refs: [...A('psup-ana-lasure', 'psup-ana-zinc', 'psup-ana-hydrolyse', 'psup-ana-creme'), ...VV('psup-val-barriere', 'psup-val-beton')] },
   ],
 
   // ───────────────────────── S7 · Formulation : propriétés rhéologiques ─────────────────────────

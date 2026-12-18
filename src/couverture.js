@@ -238,7 +238,7 @@ export const COUVERTURE = [
     { th: 'Propriétés', t: 'Mouillage', e: 'ok', chap: 'bts-mouillage' },
     { th: 'Propriétés', t: 'Rhéologie', e: 'ok', chap: 'bts-rheologie' },
     { th: 'Propriétés', t: 'Formation des films', e: 'ok', chap: 'bts-films' },
-    { th: 'Propriétés', t: 'Protection des supports : rayonnements, eau, corrosion', e: 'avenir' },
+    { th: 'Propriétés', t: 'Protection des supports : rayonnements, eau, corrosion', e: 'ok', chap: 'bts-films' },
     { th: 'Couleur', t: 'Produire des couleurs', e: 'ok', chap: 'bts-couleur-produire' },
     { th: 'Couleur', t: 'Mesurer des couleurs', e: 'ok', chap: 'bts-couleur-mesurer' },
     { th: 'Matériaux', t: 'Adhésion : mécanismes, tests d’adhérence', e: 'ok', chap: 'bts-materiaux' },

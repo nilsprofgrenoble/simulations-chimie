@@ -221,7 +221,7 @@ export const SPECS = {
   'bts-tensioactifs': [`φ = V_d/V_t | φ - ; V_d mL 5 40 ; V_t mL 50 100`, `w = m_s/m_t | w - ; m_s g 1 20 ; m_t g 50 200`],
   'bts-mouillage': [`F = γ·p | F mN ; γ mN·m⁻¹ 20 73 ; p m 0.03 0.08`],
   'bts-materiaux': [`σ = F/S | σ MPa ; F N 300 3000 ; S mm² 150 2000`, `E = σ/ε | E MPa ; σ MPa 5 60 ; ε - 0.002 0.02`],
-  'bts-films': [`t_COV = m_COV/V | t_COV g·L⁻¹ ; m_COV g 20 400 ; V L 0.5 1`, `E_s = m_r/m_i | E_s - ; m_r g 30 70 ; m_i g 80 120`],
+  'bts-films': [`A = ε·ℓ·c | A - ; ε L·mol⁻¹·cm⁻¹ 5000 30000 ; ℓ cm 0.001 0.005 ; c mol·L⁻¹ 0.01 0.05`, `t_COV = m_COV/V | t_COV g·L⁻¹ ; m_COV g 20 400 ; V L 0.5 1`, `E_s = m_r/m_i | E_s - ; m_r g 30 70 ; m_i g 80 120`],
   'bts-solubilite': [`m_max = s·m_e/100 | m_max g ; s g 5 80 ; m_e g 50 500`, `w = m_s/m_t | w - ; m_s g 1 20 ; m_t g 50 200`],
   'bts-cinetique': [`v = k·c | v mol·L⁻¹·s⁻¹ ; k s⁻¹ 1e-4 1e-2 ; c mol·L⁻¹ 0.01 1`, `k = ln2/t½ | k s⁻¹ ; t½ s 100 10000`],
   'bts-couleur-mesurer': [`A = ε·ℓ·c | A - ; ε L·mol⁻¹·cm⁻¹ 1000 20000 ; ℓ cm 0.5 2 ; c mol·L⁻¹ 1e-5 1e-4`, `c = A/(ε·ℓ) | c mol·L⁻¹ ; A - 0.1 1.5 ; ε L·mol⁻¹·cm⁻¹ 1000 20000 ; ℓ cm 0.5 2`],
