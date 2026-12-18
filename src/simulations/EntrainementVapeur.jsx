@@ -58,13 +58,13 @@ export function SimulationEntrainementVapeur() {
         indice: 'Cherchez sur la courbe la température où P* vaut 74 mbar (droite du bas).' } },
     { id: 'lecture', titre: 'Lire une température d’ébullition sous pression réduite',
       texte: <>Voici la pression de vapeur saturante du <strong>toluène</strong>, qui bout à 111{NB}°C sous la pression atmosphérique. On le distille dans un montage où règne une pression de 100{NB}mbar.</>,
-      tache: { type: 'num', q: 'À quelle température le toluène bout-il sous 100 mbar ? (lecture sur la courbe, en °C)', unite: '°C', vrai: M.teb('toluene', 0.1), tol: 0.06, affiche: v => nb(v, 0), cs: 2, carnet: 'T éb. toluène (100 mbar)',
+      tache: { type: 'num', q: 'À quelle température le toluène bout-il sous 100 mbar ? (lecture sur la courbe, en °C)', unite: '°C', vrai: M.teb('toluene', 0.1), tol: 0.10, affiche: v => nb(v, 0), cs: 2, carnet: 'T éb. toluène (100 mbar)',
         calcul: ['On cherche la température où la courbe P*(toluène) coupe la droite P = 100 mbar.', 'Lecture : environ 45 °C (lecture à quelques degrés près).'],
         pieges: [[111, 'C’est sa température d’ébullition sous 1 013 mbar ; ici la pression est de 100 mbar.', 0.02], [100, '100 est la pression en mbar, pas la température.', 0.02]],
         expl: 'P*(toluène) vaut 100 mbar vers 45 °C : sous 100 mbar, le toluène bout vers 45 °C au lieu de 111 °C.', indice: 'Suivez la droite P = 100 mbar jusqu’à la courbe orange, puis descendez vers l’axe des températures.' } },
     { id: 'interet', titre: 'Pourquoi réduire la pression ?',
       retenirTitre: 'Ébullition et pression', retenir: <><GraphePsat carte ids={['eau']} lignes={[1013, 74]}/><ul style={ULS}><li>Un liquide bout quand sa pression de vapeur saturante P* atteint la pression P.</li><li>P plus faible : température d’ébullition plus basse.</li></ul></>,
-      texte: <>Un ester parfumé bout vers 280{NB}°C sous la pression atmosphérique, mais il se décompose dès 200{NB}°C environ. Il est miscible à de nombreux solvants organiques et il faut le purifier par distillation.</>,
+      texte: <>Un ester parfumé bout vers 280{NB}°C sous la pression atmosphérique, mais il se décompose dès 200{NB}°C environ. Il est très soluble dans l’eau comme dans de nombreux solvants organiques, et il faut le purifier par distillation.</>,
       tache: { type: 'qcm', q: 'Quel protocole de distillation proposer ?', ordreFixe: true, bonne: 3,
         options: ['Le chauffer plus fort pour qu’il bouille avant de se décomposer', 'Le distiller sous pression atmosphérique, mais lentement', 'Ajouter de l’eau : il bouillira à 100 °C', 'Distiller sous pression réduite pour qu’il bouille sous 200 °C'],
         expl: 'Sous pression réduite, sa température d’ébullition baisse nettement : on le distille sans le décomposer. Chauffer plus fort ou plus lentement ne change pas sa température d’ébullition.',
@@ -84,7 +84,7 @@ export function SimulationEntrainementVapeur() {
         indice: 'La courbe noire (la somme) est au-dessus des deux autres : coupe-t-elle la droite de 1 013 mbar avant ou après elles ?' } },
     { id: 'temperature', titre: 'La température d’ébullition du mélange',
       texte: <>Lisez sur le graphique la température où la somme P*(eau) + P*(toluène) atteint 1 013{NB}mbar.</>,
-      tache: { type: 'num', q: 'À quelle température bout le mélange eau + toluène sous 1 013 mbar ? (en °C)', unite: '°C', vrai: M.tHetero('toluene'), tol: 0.03, affiche: v => nb(v, 0), cs: 2, carnet: 'T ébullition eau + toluène',
+      tache: { type: 'num', q: 'À quelle température bout le mélange eau + toluène sous 1 013 mbar ? (en °C)', unite: '°C', vrai: M.tHetero('toluene'), tol: 0.05, affiche: v => nb(v, 0), cs: 2, carnet: 'T ébullition eau + toluène',
         calcul: ['Point de la courbe noire à 1 013 mbar : environ 84 °C.', 'Vérification : P*(eau) ≈ 563 mbar et P*(toluène) ≈ 450 mbar à 84 °C ; 563 + 450 ≈ 1 013 mbar.'],
         pieges: [[100, 'C’est la température d’ébullition de l’eau seule.', 0.02], [111, 'C’est celle du toluène seul.', 0.02]],
         expl: 'Le mélange bout vers 84 °C : moins que l’eau (100 °C) et que le toluène (111 °C).', indice: 'Suivez la droite de 1 013 mbar jusqu’à la courbe noire.' } },
@@ -158,9 +158,9 @@ export function SimulationEntrainementVapeur() {
   const verifier = () => {
     const d = defi.d, x = lireNombre(defi.rep);
     if (defi.genre === 'teb') {
-      const ok = Number.isFinite(x) && Math.abs(x - d.vrai) <= 3;
-      const msg = ok ? `✓ Juste : environ ${nb(d.vrai, 0)} °C (lecture à 3 °C près).` : !Number.isFinite(x) ? 'Ce n’est pas un nombre : écrivez une température en °C.'
-        : Math.abs(x - M.teb(d.id)) <= 3 ? 'C’est la température d’ébullition sous 1 013 mbar : lisez à la pression demandée.' : `${x > d.vrai ? 'Trop haut' : 'Trop bas'} : suivez la droite de ${d.P} mbar jusqu’à la courbe, puis descendez vers l’axe des températures.`;
+      const ok = Number.isFinite(x) && Math.abs(x - d.vrai) <= 4;
+      const msg = ok ? `✓ Juste : environ ${nb(d.vrai, 0)} °C (lecture à 4 °C près).` : !Number.isFinite(x) ? 'Ce n’est pas un nombre : écrivez une température en °C.'
+        : Math.abs(x - M.teb(d.id)) <= 4 ? 'C’est la température d’ébullition sous 1 013 mbar : lisez à la pression demandée.' : `${x > d.vrai ? 'Trop haut' : 'Trop bas'} : suivez la droite de ${d.P} mbar jusqu’à la courbe, puis descendez vers l’axe des températures.`;
       setDefi(o => ({ ...o, verifie: true, ok, msg })); noterT(ok); return;
     }
     const tol = 0.03, ok = accepte(x, defi.rep, d.vrai, tol), r = M.rapportMasse(d.po, d.pe, d.Mo);
