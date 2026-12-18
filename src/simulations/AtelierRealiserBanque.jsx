@@ -3533,6 +3533,24 @@ function genRmatCalcul() {
   filtrer([q1, q2]);
   return { intro, questions: [q0, q1, q2], retenir: ['σ = frac(F|S₀) en MPa (N/mm²) ; σm se calcule avec la force maximale.', 'Loi de Hooke : σ = E × ε avec ε sans unité ; E = frac(F × L₀|S₀ × ΔL).'] };
 }
+// Sim 455 (BTS) : teneur en huile w = m huile / m graines (pesées), part de l’huile restant dans le solide après n cycles de Soxhlet
+function genSxcCalcul() {
+  const mg = tire([10.0, 15.0, 20.0, 25.0]), w0 = tire([0.36, 0.40, 0.44, 0.48]), vide = tire([108.42, 112.35, 117.86, 121.03]);
+  const mh = Math.round(mg * w0 * 0.96 * 100) / 100, plein = Math.round((vide + mh) * 100) / 100, mhLu = Math.round((plein - vide) * 100) / 100, vW = 100 * mhLu / mg;
+  const f = tire([0.4, 0.5, 0.6, 0.7]), n = tire([2, 3, 4]), vR = 100 * (1 - f) ** n;
+  const g = (v, k = 2) => FM.nbf(v, k);
+  const intro = `Extraction au Soxhlet de ${g(mg, 1)}${NB}g de graines broyées. Ballon vide : ${g(vide, 2)}${NB}g ; ballon avec l’huile, après évaporation complète du solvant : ${g(plein, 2)}${NB}g. Dans ces conditions, chaque cycle extrait ${Math.round(100 * f)}${NB}% de l’huile qui reste dans les graines.`;
+  const b0 = 'w = frac(m huile|m graines)', o0 = melange([b0, 'w = frac(m graines|m huile)', 'w = m huile × m graines', 'w = frac(m ballon avec l’huile|m graines)']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Quelle relation donne la <b>teneur en huile</b> w des graines ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Une teneur : la masse de l’espèce rapportée à la masse de l’échantillon.', expl: <>w = <Frac haut="m huile" bas="m graines" />, avec m huile = m ballon avec l’huile − m ballon vide.</> };
+  const q1 = { id: 'p1', type: 'num', q: <>Calculez la <b>teneur en huile</b> w, en %.</>, unite: '%', vrai: vW, tolRel: 0.01, csMin: 2,
+    aide: <>m huile = ballon avec l’huile − ballon vide, puis w = <Frac haut="m huile" bas="m graines" /> × 100.</>, pieges: [[100 * plein / mg, 'Soustrayez d’abord la masse du ballon vide.'], [vW / 100, 'Le résultat est demandé en % : multipliez par 100.'], [100 * mg / mhLu, 'w = m huile divisée par m graines, pas l’inverse.']],
+    expl: <>m huile = {g(plein, 2)} − {g(vide, 2)} = {g(mhLu, 2)}{NB}g ; w = <Frac haut={`${g(mhLu, 2)} g`} bas={`${g(mg, 1)} g`} /> × 100 ≈ <b>{g(vW, 1)}{NB}%</b>.</> };
+  const q2 = { id: 'p2', type: 'num', q: <>Quelle part de l’huile <b>reste dans les graines</b> après {n} cycles, en % ?</>, unite: '%', vrai: vR, tolRel: 0.02, csMin: 2,
+    aide: <>Après un cycle il reste (1 − f) de l’huile ; après n cycles, (1 − f)ⁿ.</>, pieges: [[100 * (1 - (1 - f) ** n), 'C’est la part extraite : la question demande ce qui reste.'], [100 * f ** n, 'Il reste (1 − f) à chaque cycle, pas f.'], [100 * (1 - f), 'C’est ce qui reste après un seul cycle.']],
+    expl: <>Part restante = (1 − {g(f, 1)})<sup>{n}</sup> = {g((1 - f) ** n, 4)} ≈ <b>{g(vR, 1)}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Teneur : w = frac(m huile|m graines), ballon pesé vide puis avec l’huile, solvant évaporé.', 'Soxhlet : il reste (1 − f)ⁿ de l’espèce dans le solide après n cycles.'] };
+}
 // Sim 454 (BTS) : hauteur de chute pour une énergie de choc h = E / (m × g), indice d’usure Taber I = Δm × 1 000 / N
 function genEmecCalcul() {
   const m = tire([0.5, 1, 2]), E = tire([1.5, 2, 2.5, 3, 4, 5]), vH = E / (m * 9.81) * 100;
@@ -10669,6 +10687,7 @@ const FAMILLES_BRUTES = [
   { id: 'rgp-calcul', groupe: 'Formules', titre: 'Loi de Biot : concentration d’une solution de saccharose (BTS)', gen: genRgpCalcul, domaine: 'Identifier une espèce : grandeurs physiques caractéristiques' },
   { id: 'lgv-calcul', groupe: 'Formules', titre: 'Longévité : dénombrement d’un challenge test et critère à J7 (BTS)', gen: genLgvCalcul, domaine: 'Longévité d’un produit formulé' },
   { id: 'psup-calcul', groupe: 'Formules', titre: 'Protéger un support : absorbant UV dans un vernis, part des UV qui atteint le bois (BTS)', gen: genProtCalcul, domaine: 'Protéger un support : UV, eau et corrosion' },
+  { id: 'sxc-calcul', groupe: 'Formules', titre: 'Extraction solide-liquide : teneur en huile et part restant dans le solide après n cycles (BTS)', gen: genSxcCalcul, domaine: 'Extraction solide-liquide et chromatographie sur colonne' },
   { id: 'emec-calcul', groupe: 'Formules', titre: 'Essais mécaniques : hauteur de chute pour une énergie de choc, indice d’usure à l’abrasion (BTS)', gen: genEmecCalcul, domaine: 'Essais mécaniques : choc, abrasion, pliage, emboutissage, texture' },
   { id: 'rmat-calcul', groupe: 'Formules', titre: 'Résistance mécanique : résistance à la traction et module d’élasticité d’un plastique (BTS)', gen: genRmatCalcul, domaine: 'Résistance mécanique : traction, dureté, transition vitreuse' },
   { id: 'adh-calcul', groupe: 'Formules', titre: 'Adhérence : contrainte d’arrachement d’un plot et résistance au pelage (BTS)', gen: genAdhCalcul, domaine: 'Adhérence : mécanismes, tests et rupture' },

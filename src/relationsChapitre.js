@@ -181,6 +181,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "COV = frac(m(COV)|m(produit)) × 100",
   ],
   'bts-protocoles': [
+    // extraction solide-liquide (sim 455) : « Réaliser le bilan de matière d’un procédé d’extraction. »
+    "w = frac(m huile|m graines)",
+    "m huile = m ballon avec l’huile − m ballon vide",
+    "part restante = (1 − f)ⁿ",
     // rectification (« Effectuer un bilan de matière sur un procédé de rectification. »), sim 434
     "F = D + W",
     "F·z_F = D·x_D + W·x_W",
