@@ -188,6 +188,16 @@ export default {
   ],
 
   // ───────────────────────── S7 · Formulation : mouillage ─────────────────────────
+  'bts-durabilite': [
+    { id: 'lgv-microbes', nom: 'Microbes : prolifération et choix du conservateur', capacite: 'Expliquer le choix d’une méthode de protection selon le problème rencontré (bactéries, algues, moisissure). ; Décrire le mode d’action des conservateurs antimicrobiens (bactériostatique, bactéricide, fongistatique, fongicide).',
+      refs: [...A('lgv-ana-facade', 'lgv-ana-benzoique', 'lgv-ana-aw'), ...VV('lgv-val-statique')] },
+    { id: 'lgv-controle', nom: 'Contrôle bactériologique : challenge test et dénombrement', capacite: 'Mettre en œuvre une méthode de contrôle bactériologique d’un produit.',
+      refs: [...S('lgv-sapp-donnees'), ...VV('lgv-val-denombrement'), ...R('lgv-calcul')] },
+    { id: 'lgv-oxydation', nom: 'Oxydation, antioxydants et vieillissement accéléré', capacite: 'Expliquer le mode d’action des agents antioxydants. ; Mettre en œuvre une méthode de contrôle du vieillissement. ; Évaluer la corrélation entre les deux méthodes de contrôle.',
+      refs: [...A('lgv-ana-vitec', 'lgv-ana-lumiere'), ...VV('lgv-val-af', 'lgv-val-rance')] },
+    { id: 'lgv-expertise', nom: 'Démarche d’expertise : la formule ou l’usage ?', capacite: 'Mettre en œuvre une démarche d’expertise. ; Distinguer les problèmes relevant de la formule de ceux relevant des conditions d’utilisation.',
+      refs: [...A('lgv-ana-expertise')] },
+  ],
   'bts-materiaux': [
     { id: 'adh-mecanismes', nom: 'Pourquoi ça adhère : contact, mouillage, mécanismes ; améliorer l’adhésion', capacite: 'Améliorer les propriétés d’adhésion d’un produit en intervenant sur sa formulation et sa mise en œuvre (préparation, application, séchage).',
       refs: [...A('adh-ana-bois', 'adh-ana-silane', 'adh-ana-corona')] },
