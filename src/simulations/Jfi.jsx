@@ -3,8 +3,8 @@ import { useState, useEffect, useMemo } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, Curseur, IndiceDefi, indicesProfond, avecIndices, ORANGE_GUIDE, VoirSolution, BoiteSolution, Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./jfiModele";
-import { PhMetreScene, DroitePoints, IntervalleNotice, ConductimetreScene, PipetteScene, HistoSerie, CourbeUn } from "./JfiScene";
-import { CarteJusteFidele, CarteMoyenneU, CarteIntervalle, CarteCompat } from "./JfiSchemas";
+import { PhMetreScene, DroitePoints, IntervalleNotice, ConductimetreScene, PipetteScene, HistoSerie, CourbeUn, ChuteScene, HistoDeux } from "./JfiScene";
+import { CarteJusteFidele, CarteMoyenneU, CarteIntervalle, CarteCompat, CarteDeuxMethodes, CarteSourcesErreur } from "./JfiSchemas";
 import { reduitMouvement } from "./hookHorloge";
 
 // ====================================================
@@ -13,10 +13,14 @@ import { reduitMouvement } from "./hookHorloge";
 //  Parcours 2 « Lire une notice » : « ± (p % de la lecture + n digits) », incertitude-type de type B (loi uniforme), calibre, choix d'un instrument, résolution d'une graduation.
 //  Capacités visées (jamais affichées) : évaluer une incertitude de type A et de type B, écrire un résultat avec son incertitude, comparer à une valeur de référence.
 //  Situations propres au site (pH-mètre dans un tampon, conductimètre, pipette graduée) : aucune situation des documents Moodle de la séquence.
+//  Parcours 3 « Comparer deux méthodes » (ajouté le 18 déc. 2026) : durée de chute d'une bille mesurée au chronomètre à main ou par électroaimant et capteur de choc ;
+//   sources d'erreurs, histogrammes, moyenne et écart-type, justesse et fidélité, erreur systématique (capacité : « Exploiter des séries de mesures indépendantes
+//   (histogramme, moyenne et écart-type) pour comparer plusieurs méthodes de mesure d’une grandeur physique, en termes de justesse et de fidélité. »).
 //  Critère de compatibilité retenu : |écart| < 2 u (indiqué dans les hypothèses).
 // ====================================================
 const BLEU = '#0369a1', NB = ' ', nb = M.nbf;
-const SIM_ID = 371, CLE_P1 = 'jfi-guide-p1', CLE_P2 = 'jfi-guide-p2';
+const SIM_ID = 371, CLE_P1 = 'jfi-guide-p1', CLE_P2 = 'jfi-guide-p2', CLE_P3 = 'jfi-guide-p3';
+const M1 = M.stats(M.SERIE_M1), M2 = M.stats(M.SERIE_M2), V_M1 = M.verdict(M1.m, M.CHUTE.ref, M1.u), V_M2 = M.verdict(M2.m, M.CHUTE.ref, M2.u);
 declarerDefis(SIM_ID, [['ab', 'Compatible ou non ?'], ['nb', 'Cahier des charges d’une notice']]);
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const A = M.stats(M.SERIE_A), B = M.stats(M.SERIE_B);
@@ -55,14 +59,15 @@ export function SimulationJfi() {
   useSignalerMode(mode);
   const [suiviAB, noterAB, vueAB] = useCompteurDefi(), [suiviNB, noterNB, vueNB] = useCompteurDefi();
   const [parc, setParc] = useEtatPersistant('jfi-parcours-choix', 1);
-  const [g1, setG1] = useEtatPersistant(CLE_P1, VIDE), [g2, setG2] = useEtatPersistant(CLE_P2, VIDE);
+  const [g1, setG1] = useEtatPersistant(CLE_P1, VIDE), [g2, setG2] = useEtatPersistant(CLE_P2, VIDE), [g3, setG3] = useEtatPersistant(CLE_P3, VIDE);
+  const [vus3, setVus3] = useState({ m1: false, m2: false });
   const [nLect, setNLect] = useState(0);
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('ab');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ essayer: false, retenir: false, serie: true, notice: false, pipette: false });
   const [ex, setEx] = useState({ biais: 0.04, sigma: 0.04, n: 10, graine: 3, L: 146.3, pc: 1.5, nd: 2, cal: '200', Vp: 7.4, d: 0.1 });
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
-  const guide = parc === 1 ? g1 : g2, setGuide = parc === 1 ? setG1 : setG2;
+  const guide = parc === 1 ? g1 : parc === 2 ? g2 : g3, setGuide = parc === 1 ? setG1 : parc === 2 ? setG2 : setG3;
 
   // ---------- parcours 1 ----------
   const SA = '4,06 ; 4,03 ; 4,07 ; 4,05 ; 4,04 ; 4,08 ; 4,05 ; 4,06', SB = '3,93 ; 4,08 ; 3,97 ; 4,06 ; 4,01 ; 3,92 ; 4,05 ; 3,98';
@@ -172,13 +177,77 @@ export function SimulationJfi() {
       texte: <>Une notice « ± (p % de la lecture + n digits) » donne une demi-étendue a ; avec une loi uniforme, u = a/√3. On choisit le calibre le plus petit qui contient la valeur, et l’appareil dont u respecte le cahier des charges. La lecture d’une graduation d donne u = d/(2√3). En exploration, jouez avec les réglages ; en défi, comparez des résultats à des références.</>,
       tache: null },
   ];
-  const ETAPES = parc === 1 ? ETAPES1 : ETAPES2;
+
+  // ---------- parcours 3 : comparer deux méthodes ----------
+  const f3 = v => nb(v, 3), f4 = v => nb(v, 4);
+  const ETAPES3 = [
+    { id: 'p3-situation', titre: 'Deux méthodes pour une même durée',
+      texte: <>On mesure la <strong>durée de chute</strong> d’une bille lâchée d’une hauteur de 1,00{NB}m. <strong>Méthode 1</strong> : un élève déclenche un chronomètre à main au lâcher et l’arrête au bruit du choc. <strong>Méthode 2</strong> : un électroaimant retient la bille ; couper son courant la lâche et démarre un chronomètre électronique, qu’un capteur de choc arrête. Valeur de référence, obtenue image par image avec une caméra rapide : <strong>0,452{NB}s</strong>.</>,
+      tache: { type: 'qcm', q: 'Quelle est la principale source d’erreur de la méthode 1 ?', ordreFixe: true, bonne: 2,
+        options: ['La résolution du chronomètre, au centième', 'La hauteur de chute, 1,00 m', 'Le temps de réaction de l’élève', 'La masse de la bille'],
+        expl: 'Déclencher et arrêter à la main dépend du temps de réaction de l’opérateur, qui varie d’un essai à l’autre de quelques centièmes de seconde : bien plus que la résolution du chronomètre (0,01 s). La hauteur est la même pour les deux méthodes ; la masse de la bille ne change pas la durée de chute.',
+        indice: 'Qui appuie sur les boutons, et avec quelle rapidité ?' } },
+    { id: 'p3-serie1', titre: '20 mesures avec la méthode 1',
+      retenirTitre: 'Les sources d’erreurs', retenir: <><CarteSourcesErreur/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Instrument, méthode, opérateur, conditions.</li><li>Erreur aléatoire : elle disperse ; erreur systématique : elle décale.</li></ul></>,
+      texte: <>On répète 20 fois la mesure avec la méthode 1, dans les mêmes conditions : les 20 mesures sont indépendantes. L’<strong>histogramme</strong> les range par classes de 0,01{NB}s : la hauteur d’une barre est le nombre de mesures de la classe.</>,
+      tache: { type: 'action', ok: vus3.m1, label: 'Faire les 20 mesures de la méthode 1', faire: () => setVus3(v => ({ ...v, m1: true })) } },
+    { id: 'p3-lire1', titre: 'Lire l’histogramme',
+      texte: <>Les 20 durées de la méthode 1 vont de {nb(M1.min, 2)}{NB}s à {nb(M1.max, 2)}{NB}s. La ligne verte est la valeur de référence.</>,
+      tache: { type: 'qcm', q: 'Que montre l’histogramme de la méthode 1 ?', ordreFixe: true, bonne: 1,
+        options: ['Des mesures toutes égales à 0,452 s', 'Des mesures étalées, de part et d’autre de la référence', 'Des mesures serrées, mais loin de la référence', 'Des mesures étalées, toutes au-dessus de la référence'],
+        expl: 'Les durées s’étalent sur plus de 0,1 s, de part et d’autre de 0,452 s : la dispersion est grande, mais elle n’est pas décalée d’un côté.',
+        indice: 'Regardez la largeur de l’histogramme, puis sa position par rapport à la ligne verte.' } },
+    { id: 'p3-stats1', titre: 'Moyenne et écart-type',
+      texte: <>L’outil (tableur) calcule la moyenne x̄ et l’écart-type expérimental s des 20 mesures de la méthode 1 : <strong>x̄ = {f4(M1.m)}{NB}s</strong> et <strong>s = {f3(M1.s)}{NB}s</strong>. La moyenne indique où se place la série ; l’écart-type chiffre sa dispersion.</>,
+      tache: { type: 'qcm', q: 'Que vaudrait s si toutes les mesures étaient identiques ?', ordreFixe: true, bonne: 0,
+        options: ['0 s : aucune dispersion', '0,452 s, la valeur de référence', 'La moyenne x̄ des mesures', 'Il serait impossible à calculer'],
+        expl: 's mesure l’écart des mesures à leur moyenne : si elles sont toutes égales, chaque écart est nul, donc s = 0. Plus s est petit, plus la méthode est fidèle.',
+        indice: 's chiffre les écarts des mesures à leur moyenne.' } },
+    { id: 'p3-serie2', titre: '20 mesures avec la méthode 2',
+      texte: <>On refait 20 mesures indépendantes avec la méthode 2 (électroaimant, chronomètre électronique au millième, capteur de choc). Son histogramme se place sous le premier, sur le même axe.</>,
+      tache: { type: 'action', ok: vus3.m2, label: 'Faire les 20 mesures de la méthode 2', faire: () => setVus3(v => ({ ...v, m2: true })) } },
+    { id: 'p3-fidele', titre: 'Quelle méthode est la plus fidèle ?',
+      texte: <>Méthode 1 : x̄ = {f4(M1.m)}{NB}s, s = {f3(M1.s)}{NB}s. Méthode 2 : x̄ = {f4(M2.m)}{NB}s, s = {f3(M2.s)}{NB}s.</>,
+      tache: { type: 'qcm', q: 'Quelle méthode est la plus fidèle ?', ordreFixe: true, bonne: 3,
+        options: ['La méthode 1 : sa moyenne est plus proche de 0,452 s', 'Les deux : elles ont le même nombre de mesures', 'La méthode 1 : ses mesures couvrent la référence', 'La méthode 2 : son histogramme est très étroit'],
+        expl: 'La fidélité se lit sur la dispersion : l’écart-type de la méthode 2 est environ 17 fois plus petit, son histogramme tient dans une seule classe. La méthode 2 est bien plus fidèle.',
+        indice: 'Fidélité : comparez les largeurs des histogrammes, ou les écarts-types.' } },
+    { id: 'p3-juste', titre: 'Quelle méthode est la plus juste ?',
+      retenirTitre: 'Comparer deux méthodes', retenir: <><CarteDeuxMethodes/><ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Fidélité : histogramme étroit, s petit.</li><li>Justesse : moyenne proche de la référence.</li></ul></>,
+      texte: <>Référence : 0,452{NB}s. Méthode 1 : x̄ = {f4(M1.m)}{NB}s. Méthode 2 : x̄ = {f4(M2.m)}{NB}s : toutes ses mesures sont au-dessus de la référence.</>,
+      tache: { type: 'qcm', q: 'Que dire de la justesse des deux méthodes ?', ordreFixe: true, bonne: 0,
+        options: ['La méthode 1 est juste ; la 2 est décalée', 'La méthode 2 est juste, car elle est fidèle', 'Les deux sont justes, à 0,02 s près', 'Aucune n’est juste : aucune moyenne ne vaut 0,452'],
+        expl: 'La moyenne de la méthode 1 est proche de la référence (écart de 0,002 s, petit devant sa dispersion) : elle est juste. La méthode 2 est fidèle mais décalée de 0,013 s : elle n’est pas juste. Fidélité et justesse sont deux qualités différentes.',
+        indice: 'Comparez chaque moyenne à 0,452 s, en tenant compte de la largeur de chaque histogramme.' } },
+    { id: 'p3-compat', titre: 'Le décalage est-il significatif ?',
+      texte: <>Pour la méthode 2 : x̄ = {f4(M2.m)}{NB}s, s = {f3(M2.s)}{NB}s, n = 20 mesures, donc u(x̄) = <Frac haut="s" bas="√n"/> = {nb(M2.u, 5)}{NB}s. On compare l’écart |x̄ − 0,452| à u(x̄).</>,
+      tache: { type: 'num', q: 'Rapport écart / u(x̄) pour la méthode 2', unite: '', vrai: V_M2.rapport, tol: 0.08, affiche: v => nb(v, 0), cs: 2,
+        calcul: () => [`Écart = |${f4(M2.m)} − 0,452| = ${f4(V_M2.ecart)} s.`, `Rapport = frac(${f4(V_M2.ecart)}|${nb(M2.u, 5)}) ≈ ${nb(V_M2.rapport, 0)}.`],
+        pieges: [[V_M2.ecart, 'C’est l’écart : divisez-le par u(x̄).']],
+        expl: `Rapport ≈ ${nb(V_M2.rapport, 0)} : l’écart vaut près de 30 fois l’incertitude-type, bien plus que 2.`, indice: 'Rapport = frac(|x̄ − 0,452||u(x̄)).' } },
+    { id: 'p3-cause', titre: 'D’où vient le décalage ?',
+      texte: <>Le résultat de la méthode 2 n’est pas compatible avec la référence (rapport ≈ {nb(V_M2.rapport, 0)}, bien plus que 2), alors que ses mesures sont très peu dispersées. Pour la méthode 1, le rapport vaut {nb(V_M1.rapport, 1)} : compatible.</>,
+      tache: { type: 'qcm', q: 'Quelle cause explique le décalage de la méthode 2 ?', ordreFixe: true, bonne: 1,
+        options: ['Le temps de réaction de l’élève qui lit l’écran', 'Le chronomètre démarre avant que la bille ne tombe', 'Le hasard : il faudrait faire plus de mesures', 'La résolution du chronomètre, au millième'],
+        expl: 'Quand on coupe le courant, l’aimant garde un peu d’aimantation et retient la bille un court instant : le chronomètre démarre avant la chute réelle. Ce retard est le même à chaque essai : c’est une erreur systématique. Faire plus de mesures ne la corrige pas.',
+        indice: 'Un décalage identique à chaque essai : il vient du dispositif, pas du hasard.' } },
+    { id: 'p3-choix', titre: 'Quelle méthode retenir ?',
+      texte: <>On réduit le courant de l’électroaimant au minimum qui tient la bille : l’aimantation résiduelle devient négligeable et le décalage disparaît, la dispersion reste aussi faible.</>,
+      tache: { type: 'qcm', q: 'Quelle méthode retenir pour mesurer cette durée ?', ordreFixe: true, bonne: 2,
+        options: ['La méthode 1 : elle est juste dès le départ', 'La méthode 1 avec plus de mesures, pour gagner en fidélité', 'La méthode 2 corrigée : juste et fidèle', 'Les deux : on fait la moyenne de leurs résultats'],
+        expl: 'Corrigée de son erreur systématique, la méthode 2 est à la fois juste et fidèle : c’est la meilleure. La méthode 1 reste peu fidèle ; moyenner les deux méthodes mélangerait une série décalée et une série dispersée.',
+        indice: 'On cherche une méthode juste ET fidèle.' } },
+    { id: 'p3-bilan', titre: 'Le bilan du parcours 3',
+      texte: <>Vous savez identifier les principales sources d’erreurs d’une mesure, exploiter des séries de mesures indépendantes (histogramme, moyenne, écart-type) pour comparer deux méthodes en justesse et en fidélité, et repérer une erreur systématique en comparant à une valeur de référence.</>,
+      tache: null },
+  ];
+  const ETAPES = parc === 1 ? ETAPES1 : parc === 2 ? ETAPES2 : ETAPES3;
   const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
   const nouveauDefi = t => setDefi(t === 'ab' ? tirageAB() : tirageNB());
   const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
   const choisirDefi = t => { setTypeDefi(t); nouveauDefi(t); };
-  const fin = parc === 1
-    ? <button onClick={() => setParc(2)} style={styleBouton(true, ORANGE_GUIDE)}>Parcours suivant ▶</button>
+  const fin = parc < 3
+    ? <button onClick={() => setParc(parc + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Parcours suivant ▶</button>
     : <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button><button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défis</button></span>;
 
   // ---------- scènes ----------
@@ -203,6 +272,17 @@ export function SimulationJfi() {
         </div>
       </div>);
   };
+
+  const sceneP3 = () => {
+    if (idE === 'p3-bilan') return <div style={{ ...styleBoite, padding: 6 }}><CarteDeuxMethodes/></div>;
+    const i3 = ETAPES3.findIndex(e => e.id === idE);
+    const v1 = vus3.m1 || i3 > 1, v2 = vus3.m2 || i3 > 4;
+    return (
+      <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'minmax(0, 1fr)' }}>
+        {(i3 <= 1 || idE === 'p3-serie2' || idE === 'p3-cause' || idE === 'p3-choix') && <div style={{ ...styleBoite, padding: 6 }}><ChuteScene methode={idE === 'p3-situation' ? 0 : i3 <= 1 ? 1 : 2} affiche1={v1 ? M.SERIE_M1[M.SERIE_M1.length - 1] : null} affiche2={v2 ? M.SERIE_M2[M.SERIE_M2.length - 1] : null}/></div>}
+        {v1 && <div style={{ ...styleBoite, padding: 6 }}><HistoDeux s1={M.SERIE_M1} s2={v2 ? M.SERIE_M2 : []} vref={i3 >= 2 ? M.CHUTE.ref : null} montreMoy={i3 >= 3}/></div>}
+      </div>);
+  };
   const sceneP2 = () => {
     if (idE === 'bilan2' || idE === 'choix') return null;
     if (idE === 'resolution') return <div style={{ ...styleBoite, padding: 6 }}><PipetteScene V={7.4} d={0.1}/></div>;
@@ -224,6 +304,7 @@ export function SimulationJfi() {
       <li><strong>Choix d’un instrument</strong> (exercices) : on compare la résolution, l’étendue de mesure et le temps de réponse au cahier des charges ; un temps de réponse doit rester court devant la durée entre deux relevés.</li>
       <li><strong>Valeur de référence</strong> : supposée exacte (son incertitude est négligée devant celle de la mesure).</li>
       <li><strong>Compatibilité</strong> (convention de cette simulation) : un résultat est compatible avec la référence si |x̄ − x<sub>réf</sub>| &lt; 2 u. Ce seuil est une convention ; certains documents emploient un autre critère.</li>
+      <li><strong>Parcours 3, durée de chute</strong> : valeurs inventées. La référence (caméra rapide, image par image) est supposée exacte. Le retard au lâcher de l’électroaimant (aimantation résiduelle, ici 0,013 s) est le même à chaque essai : erreur systématique. Les séries sont fabriquées par ordinateur (loi normale), avec des mesures indépendantes ; un histogramme range les mesures par classes de 0,01 s.</li>
       <li><strong>Écriture du résultat</strong> : u arrondie à un chiffre significatif, par excès ; x̄ arrondie au même rang décimal.</li>
     </ul>);
   const panneauHypo = <div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>;
@@ -277,18 +358,19 @@ export function SimulationJfi() {
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Une mesure n’est jamais exacte : on l’accompagne d’une <strong>incertitude-type</strong>. Deux façons de l’évaluer : à partir d’une <strong>série de mesures</strong> (type A) ou à partir de la <strong>notice</strong> de l’appareil (type B), puis on compare à une valeur de référence.</div>
       {enGuide && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
         <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Parcours :</span>
-        {[[1, '1. Séries de mesures'], [2, '2. Lire une notice']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
+        {[[1, '1. Séries de mesures'], [2, '2. Lire une notice'], [3, '3. Comparer deux méthodes']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2, g3][k - 1].etape > 0 ? ` (étape ${[g1, g2, g3][k - 1].etape + 1})` : ''}</button>)}
       </div>}
       {!enExplore && <div className={`jfi-l1${enGuide || (enDefi && defi) ? ' cote' : ''}`}>
-        {enGuide ? <div><CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'ab' ? suiviAB : suiviNB}/></div>}</div> : null}
+        {enGuide ? <div><CarteParcours rang={parc} total={3} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'ab' ? suiviAB : suiviNB}/></div>}</div> : null}
         <div>
           {enGuide && parc === 1 && sceneP1()}
           {enGuide && parc === 2 && sceneP2()}
+          {enGuide && parc === 3 && sceneP3()}
           {enDefi && defi && <div style={{ ...styleBoite, padding: 6 }}>{sceneDefi}</div>}
           {enDefi && <div style={{ marginTop: 10 }}>{panneauHypo}</div>}
         </div>
       </div>}
-      {enExplore && <div><Exploration ex={ex} setEx={setEx} ouv={ouv} setOuv={setOuv}/><div style={{ maxWidth: 920, margin: '10px auto 0' }}>{aEssayer}{retenirExplore}{panneauHypo}</div></div>}
+      {enExplore && <div><Exploration ex={ex} setEx={setEx} ouv={ouv} setOuv={setOuv}/><ExploMethodes/><div style={{ maxWidth: 920, margin: '10px auto 0' }}>{aEssayer}{retenirExplore}{panneauHypo}</div></div>}
       {enGuide && idx >= ETAPES.length - 1 && <div style={{ marginBottom: 12 }}>{panneauHypo}</div>}
     </div>
   );
@@ -427,5 +509,26 @@ function Exploration({ ex, setEx, ouv, setOuv }) {
           <Puces items={[['Demi-graduation a', `${nb(ex.d / 2, 3)}${NB}mL`, '#6d28d9'], ['u', `${nb(uP, 3)}${NB}mL`, '#dc2626']]}/>
         </div>}
       </div>
+    </div>);
+}
+
+// exploration ajoutée (18 déc. 2026, parcours 3) : deux méthodes de chronométrage d'une chute, séries tirées à la demande
+function ExploMethodes() {
+  const [ouvert, setOuvert] = useState(false), [n, setN] = useState(20), [regle, setRegle] = useState(false), [graine, setGraine] = useState(1);
+  const s1 = useMemo(() => M.serie({ ...M.CHUTE.m1, n, graine: graine * 2 + 101 }), [n, graine]);
+  const s2 = useMemo(() => M.serie({ ...M.CHUTE.m2, biais: regle ? 0 : M.CHUTE.m2.biais, n, graine: graine * 2 + 102 }), [n, graine, regle]);
+  const a = M.stats(s1), b = M.stats(s2);
+  return (
+    <div style={{ ...styleBoite, maxWidth: 920, margin: '10px auto 0' }}>
+      <Section titre={`Comparer deux méthodes · durée de chute, ${n} mesures par méthode${regle ? ', électroaimant réglé' : ''}`} ouvert={ouvert} onBascule={() => setOuvert(o => !o)}>
+        <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6 }}>Une bille tombe de 1,00 m (référence : 0,452 s). Méthode 1 : chronomètre à main ; méthode 2 : électroaimant et capteur de choc.</div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
+          <Menu nom="Nombre de mesures par méthode" valeur={String(n)} onChange={v => setN(Number(v))} options={[['10', '10'], ['20', '20'], ['100', '100']]}/>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14, color: KIT.txt, minHeight: 42 }}><input type="checkbox" checked={regle} onChange={e => setRegle(e.target.checked)} style={{ width: 22, height: 22 }}/>électroaimant réglé (plus de retard au lâcher)</label>
+          <button onClick={() => setGraine(g => g + 1)} style={styleBouton(true, BLEU)}><Pic n="refresh"/>Nouvelles séries</button>
+        </div>
+        <HistoDeux s1={s1} s2={s2} vref={M.CHUTE.ref} montreMoy/>
+        <Puces items={[['Méthode 1', `x̄ = ${nb(a.m, 3)} s ; s = ${nb(a.s, 3)} s`, '#ea580c'], ['Méthode 2', `x̄ = ${nb(b.m, 3)} s ; s = ${nb(b.s, 3)} s`, BLEU]]}/>
+      </Section>
     </div>);
 }

@@ -82,3 +82,29 @@ export function CarteCompat() {
       <Phrase y={226} t="Résultat : x̄ ± u, avec u à 1 chiffre significatif"/>
     </svg>);
 }
+
+// ---- carte 5 : comparer deux méthodes par leurs histogrammes ----
+const Hist = ({ y, cx, l, c }) => { const h = [0.2, 0.5, 0.85, 1, 0.8, 0.45, 0.2]; return <g>{h.map((v, i) => <rect key={i} x={cx - l * 3.5 + i * l} y={y - v * 40} width={l - 1} height={v * 40} fill={c} opacity="0.85"/>)}<line x1="20" y1={y} x2="280" y2={y} stroke="#94a3b8"/></g>; };
+export function CarteDeuxMethodes() {
+  return (
+    <svg viewBox="0 0 300 262" style={base} role="img" aria-label="Deux histogrammes sur le même axe : une méthode large et centrée sur la référence, l'autre étroite et décalée.">
+      <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="800" fill={C.encre}>comparer deux méthodes</text>
+      <line x1="140" y1="32" x2="140" y2="178" stroke={C.vert} strokeWidth="2.2" strokeDasharray="5 3"/><text x="140" y="194" textAnchor="middle" fontSize="12.5" fontWeight="800" fill={C.vert}>référence</text>
+      <Hist y={92} cx={140} l={15} c={C.orange}/><text x="14" y="46" fontSize="13" fontWeight="800" fill={C.orange}>large, centrée :</text><text x="14" y="62" fontSize="13" fontWeight="800" fill={C.orange}>juste, peu fidèle</text>
+      <Hist y={170} cx={214} l={6} c={C.bleu}/><text x="14" y="124" fontSize="13" fontWeight="800" fill={C.bleu}>étroite, décalée :</text><text x="14" y="140" fontSize="13" fontWeight="800" fill={C.bleu}>fidèle, pas juste</text>
+      <Phrase y={204} t="Même axe, même référence :" t2="on compare largeur (s) et position (x̄)"/>
+    </svg>);
+}
+
+// ---- carte 6 : les sources d'erreurs d'une mesure ----
+export function CarteSourcesErreur() {
+  const L = [['instrument', 'résolution, étalonnage', C.bleu], ['méthode', 'principe de la mesure', C.violet], ['opérateur', 'temps de réaction, lecture', C.orange], ['conditions', 'température, vibrations', C.vert]];
+  return (
+    <svg viewBox="0 0 300 262" style={base} role="img" aria-label="Quatre familles de sources d'erreurs : l'instrument, la méthode, l'opérateur et les conditions de la mesure.">
+      <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="800" fill={C.encre}>les sources d’erreurs</text>
+      <circle cx="150" cy="112" r="30" fill={C.fond} stroke={C.bleu} strokeWidth="2"/><text x="150" y="108" textAnchor="middle" fontSize="13" fontWeight="800" fill={C.encre}>la</text><text x="150" y="124" textAnchor="middle" fontSize="13" fontWeight="800" fill={C.encre}>mesure</text>
+      {L.map(([t, d, c], i) => { const x = i % 2 ? 222 : 78, y = i < 2 ? 52 : 168; return <g key={t}><line x1={x} y1={y + (i < 2 ? 18 : -14)} x2={150 + (i % 2 ? 22 : -22)} y2={112 + (i < 2 ? -20 : 20)} stroke={c} strokeWidth="2"/>
+        <rect x={x - 70} y={y - 16} width="140" height="34" rx="8" fill="white" stroke={c} strokeWidth="2"/><text x={x} y={y - 1} textAnchor="middle" fontSize="13" fontWeight="800" fill={c}>{t}</text><text x={x} y={y + 13} textAnchor="middle" fontSize="11.5" fill={C.gris}>{d}</text></g>; })}
+      <Phrase y={204} t="Aléatoire : disperse les résultats" t2="Systématique : les décale tous"/>
+    </svg>);
+}
