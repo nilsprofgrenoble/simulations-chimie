@@ -4534,5 +4534,18 @@
  "77:plausible:psup-val-bois": "VAL1111",
  "77:plausible:psup-val-barriere": "VAL1112",
  "77:plausible:psup-val-beton": "VAL1113",
- "36:psup-calcul": "REA456"
+ "36:psup-calcul": "REA456",
+ "34:lgv-sapp-donnees.0": "SAPP1083",
+ "34:lgv-sapp-donnees.1": "SAPP1084",
+ "37:prevoir:lgv-ana-facade": "ANA1886",
+ "37:prevoir:lgv-ana-benzoique": "ANA1887",
+ "37:prevoir:lgv-ana-aw": "ANA1888",
+ "37:prevoir:lgv-ana-vitec": "ANA1889",
+ "37:prevoir:lgv-ana-lumiere": "ANA1890",
+ "37:prevoir:lgv-ana-expertise": "ANA1891",
+ "77:plausible:lgv-val-statique": "VAL1114",
+ "77:plausible:lgv-val-denombrement": "VAL1115",
+ "77:plausible:lgv-val-af": "VAL1116",
+ "77:plausible:lgv-val-rance": "VAL1117",
+ "36:lgv-calcul": "REA457"
 }

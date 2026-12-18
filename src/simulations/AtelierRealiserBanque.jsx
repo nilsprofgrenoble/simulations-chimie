@@ -3448,6 +3448,25 @@ function genAdhCalcul() {
   return { intro, questions: [q0, q1, q2], retenir: ['Arrachement : σ = frac(F|S) avec S = frac(π × d²|4) ; N/mm² = MPa.', 'Pelage : force divisée par la largeur (N/cm), à angle et vitesse donnés.'] };
 }
 // Sim 449 (BTS) : contrainte maximale σm = F_max / S₀ et module d'élasticité E = σ / ε (essai de traction)
+// Sim 451 (BTS) : challenge test, dénombrement d'une boîte (N = n / (V × f)) et critère bactéries à J7 (formule littérale d'abord, un seul calcul)
+function genLgvCalcul() {
+  const k = tire([1, 2]), V = tire([0.1, 1]), n = tire([38, 47, 64, 85, 120, 156, 230]);
+  const f = Math.pow(10, -k), vrai = n / (V * f);
+  const g = (v, d = 1) => FM.nbf(v, d), fTxt = `10⁻${k === 1 ? '¹' : '²'}`;
+  const sci = v => { const e = Math.floor(Math.log10(v)), m = v / Math.pow(10, e); return `${g(m, 1)} × 10${String(e).split('').map(c => ({ 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶' })[c]).join('')}`; };
+  const intro = `Challenge test d’une crème : on y a introduit 10⁶ bactéries par gramme au départ. À J7, on étale V${NB}=${NB}${g(V, 1)}${NB}mL de la dilution ${fTxt} du produit sur une gélose ; après incubation, on compte n${NB}=${NB}${n} colonies.`;
+  const b0 = 'N = frac(n|V × f)', o0 = melange([b0, 'N = n × V × f', 'N = frac(V × f|n)', 'N = frac(n × f|V)']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Avec f le facteur de dilution de la boîte, quelle relation donne le <b>nombre de germes N par gramme</b> ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Une colonie provient d’un germe présent dans le volume étalé de la dilution.', expl: <>N = <Frac haut="n" bas="V × f" /> : on ramène les colonies au volume étalé puis on corrige la dilution.</> };
+  const q1 = { id: 'p1', type: 'num', q: <>Calculez <b>N</b> à J7, en UFC/g.</>, unite: 'UFC/g', vrai, tolRel: 0.02, csMin: 2,
+    aide: <>N = <Frac haut="n" bas="V × f" /> avec V = {g(V, 1)} mL et f = {fTxt}. Saisie possible : 4,7e3.</>,
+    pieges: [[n / V, 'Il manque le facteur de dilution f.'], [n / f, 'Il manque le volume étalé V.'], [n * V * f, 'On divise n par V × f.']],
+    expl: <>N = <Frac haut={`${n}`} bas={`${g(V, 1)} × ${fTxt}`} /> = <b>{sci(vrai)}{NB}UFC/g</b>.</> };
+  const ok = vrai <= 1000, b2 = ok ? 'Oui : N ≤ 10³ UFC/g, réduction d’au moins 3 log' : 'Non : N > 10³ UFC/g, réduction inférieure à 3 log';
+  const o2 = melange([b2, ok ? 'Non : N > 10³ UFC/g, réduction inférieure à 3 log' : 'Oui : N ≤ 10³ UFC/g, réduction d’au moins 3 log', 'On ne peut conclure qu’à J28, pas à J7']);
+  const q2 = { id: 'p2', type: 'qcm', q: <>Critère à J7 : au moins 3 ordres de grandeur de réduction (de 10⁶ à 10³ UFC/g ou moins). Est-il respecté ?</>, options: o2, bonne: o2.indexOf(b2), aide: 'Comparez N à 10³ UFC/g.', expl: <>N ≈ {sci(vrai)} UFC/g, {ok ? 'au plus 10³' : 'au-dessus de 10³'} : le critère {ok ? 'est' : 'n’est pas'} respecté.</> };
+  filtrer([q1]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Dénombrement : N = frac(n|V × f), en UFC/g.', 'Challenge test (bactéries) : −2 log à J2, −3 log à J7, pas de remontée.'] };
+}
 // Sim 450 (BTS) : absorbant UV dans un vernis : loi de Beer-Lambert dans le film, pourcentage des UV qui atteignent le bois (formule littérale d'abord, un seul calcul)
 function genProtCalcul() {
   const e = tire([1.2, 1.6, 2.0]), l = tire([20, 30, 40]), c = tire([0.010, 0.015, 0.020]);
@@ -10596,6 +10615,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'lgv-calcul', groupe: 'Formules', titre: 'Longévité : dénombrement d’un challenge test et critère à J7 (BTS)', gen: genLgvCalcul, domaine: 'Longévité d’un produit formulé' },
   { id: 'psup-calcul', groupe: 'Formules', titre: 'Protéger un support : absorbant UV dans un vernis, part des UV qui atteint le bois (BTS)', gen: genProtCalcul, domaine: 'Protéger un support : UV, eau et corrosion' },
   { id: 'rmat-calcul', groupe: 'Formules', titre: 'Résistance mécanique : résistance à la traction et module d’élasticité d’un plastique (BTS)', gen: genRmatCalcul, domaine: 'Résistance mécanique : traction, dureté, transition vitreuse' },
   { id: 'adh-calcul', groupe: 'Formules', titre: 'Adhérence : contrainte d’arrachement d’un plot et résistance au pelage (BTS)', gen: genAdhCalcul, domaine: 'Adhérence : mécanismes, tests et rupture' },

@@ -160,6 +160,7 @@ export const CHAPITRES = [
   { id: 'bts-couleur-produire', niveau: 'BTS', rubrique: 'Formulation', label: '💡 Aspect : produire les couleurs', sims: [299, 249], domaines: ['Couleur : synthèses additive et soustractive', 'Couleur : éclairage, réflectance et métamérisme'] },
   { id: 'bts-couleur-mesurer', niveau: 'BTS', rubrique: 'Formulation', label: '📏 Aspect : mesurer les couleurs', sims: [248, 247], domaines: ['Couleur : lire le diagramme de chromaticité', 'Couleur : lire L*a*b* et calculer un écart'] },
   { id: 'bts-materiaux', niveau: 'BTS', rubrique: 'Formulation', label: '🧱 Matériaux : adhérence et résistance mécanique', sims: [448, 449], domaines: ['Adhérence : mécanismes, tests et rupture', 'Résistance mécanique : traction, dureté, transition vitreuse'] },
+  { id: 'bts-durabilite', niveau: 'BTS', rubrique: 'Formulation', label: '⏳ Durabilité : conserver un produit et contrôler son vieillissement', sims: [451], domaines: ['Longévité d’un produit formulé'] },
 ];
 
 export const MAX_CHAPITRES = 3;

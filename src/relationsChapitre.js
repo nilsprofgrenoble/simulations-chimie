@@ -216,6 +216,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "A = ε × ℓ × c",
     "t = SPF × t₀",
   ],
+  'bts-durabilite': [
+    // longévité (sim 451) : « Mettre en œuvre une méthode de contrôle bactériologique d’un produit » (dénombrement) ; « Évaluer la corrélation entre les deux méthodes de contrôle » (facteur d’accélération)
+    "N = frac(n|V × f)",
+    "AF = frac(t(nat)|t(acc))",
+  ],
   'bts-materiaux': [
     // adhérence (sim 448) : « Mettre en œuvre différents tests d’adhérence : quadrillage, arrachement, pelage… »
     "σ = frac(F|S)",
