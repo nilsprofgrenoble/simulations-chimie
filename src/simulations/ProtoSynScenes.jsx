@@ -300,7 +300,7 @@ export function CcmSuivi({ etroit = false, titre }) {
   const lanes = [['S', [['S', 1]]], ['5 min', [['A', 0.45], ['S', 1]]], ['15 min', [['A', 0.85], ['S', 0.45]]], ['25 min', [['A', 1]]], ['A', [['A', 1]]]];
   const RF = { S: 0.66, A: 0.4 };
   return (<div><Titre titre={titre}/>
-    <svg viewBox="0 0 470 318" style={{ ...cadre, maxWidth: 480 }} role="img" aria-label="Plaque de CCM : référence S (acide salicylique), prélèvements du milieu à 5, 15 et 25 minutes, référence A (aspirine). La tache de l’acide salicylique pâlit puis disparaît du milieu réactionnel.">
+    <svg viewBox="-24 0 524 318" style={{ ...cadre, maxWidth: 520 }} role="img" aria-label="Plaque de CCM : référence S (acide salicylique), prélèvements du milieu à 5, 15 et 25 minutes, référence A (aspirine). La tache de l’acide salicylique pâlit puis disparaît du milieu réactionnel.">
       <rect x="90" y="30" width="290" height="226" rx="4" fill="#f8fafc" stroke={VERRE} strokeWidth="2"/>
       <line x1="90" x2="380" y1={yF} y2={yF} stroke={BLEU} strokeWidth="1.6" strokeDasharray="6 4"/>
       <line x1="90" x2="380" y1={yD} y2={yD} stroke={GRIS} strokeWidth="1.4"/>
