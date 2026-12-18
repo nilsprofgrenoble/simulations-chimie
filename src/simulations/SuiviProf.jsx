@@ -20,6 +20,8 @@ import { ChapitreClasse } from "./ChapitreClasse";
 import { PartageClasse, EquipeClasse } from "./PartageClasse";
 import { EtablissementClasse } from "./EtablissementClasse";
 import { OuvrirClassement } from "./OuvrirClassement";
+import { ChampEtablissement } from "./ChampEtablissement";
+import { fusionnerEtabs, etabCanonique } from "./etablissements";
 import { EncartEngagement } from "./EncartEngagement";
 import { synchroniserClesValides } from "../syncCles";
 import { ComptesProf, ClassesAdmin, SignalementsAdmin } from "./ComptesProf";
@@ -378,7 +380,7 @@ export function SimulationSuiviProf({ naviguer }) {
   }, [classeFiche, ficheTP]);
   const [msg, setMsg] = useState(''), [erreur, setErreur] = useState(''), [occupe, setOccupe] = useState(false), [bandeauMasque, setBandeauMasque] = useState(false);
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
-  const [conservDispo, setConservDispo] = useState(false);
+  const [conservDispo, setConservDispo] = useState(false), [etabsServeur, setEtabsServeur] = useState([]);
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
   const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5);
   useEffect(() => {
@@ -406,6 +408,8 @@ export function SimulationSuiviProf({ naviguer }) {
     try { const sites = await rest('classes?select=id,site'); c = c.map(x => ({ ...x, site: sites.find(t => t.id === x.id)?.site || 'paillasse' })); setSiteDispo(true); } catch { setSiteDispo(false); }
     // « établissement » de la classe (supabase/13-classement.sql) : lecture facultative
     try { const et = await rest('classes?select=id,etablissement'); c = c.map(x => ({ ...x, etablissement: et.find(t => t.id === x.id)?.etablissement || '' })); setEtabDispo(true); } catch { setEtabDispo(false); }
+    // Établissements déjà utilisés par les collègues (supabase/82-etablissements-connus.sql) : proposés à la saisie ; liste vide sans ce script
+    try { const l = await rest('rpc/etablissements_connus', { method: 'POST', corps: {} }); setEtabsServeur(Array.isArray(l) ? l : []); } catch { setEtabsServeur([]); }
     // « classement_classe » (supabase/48-classement-de-classe.sql) : ouvert par défaut ; lecture facultative
     try { const cc = await rest('classes?select=id,classement_classe'); c = c.map(x => ({ ...x, classement_classe: cc.find(t => t.id === x.id)?.classement_classe !== false })); setClassDispo(true); } catch { setClassDispo(false); }
     // « conservee_purge » (supabase/52-classes-conservees.sql) : lecture facultative
@@ -481,8 +485,10 @@ export function SimulationSuiviProf({ naviguer }) {
     e.preventDefault();
     proteger(async () => {
       const r = await fonctionComptes('creer_classe', { nom: nc.nom, prefixe: nc.prefixe, nombre: Number(nc.nombre), ...(energy ? { site: nc.site } : {}) });
+      const etabNouv = etabDispo ? etabCanonique(nc.etab === undefined ? etabSuggere : nc.etab, etabsConnus) : '';
+      if (etabNouv.length >= 2 && etabNouv.length <= 60) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { etablissement: etabNouv } }); } catch { /* indiquable ensuite dans Réglages */ } }
       if (nc.deuxAns && conservDispo) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { deux_ans: true } }); } catch { /* réglage modifiable ensuite dans Réglages */ } }
-      await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false }); setPrefixeSaisi(false);
+      await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false, etab: undefined }); setPrefixeSaisi(false);
     });
   };
   const ajouter = () => proteger(async () => {
@@ -550,6 +556,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const ouvrir = o => { setPreset(null); setOnglet(o); };
   const mesClasses = classes.filter(c => !c.prof_id || !moiId || c.prof_id === moiId);        // les miennes (pas celles où je suis co-professeur)
   const autresSansEtab = mesClasses.filter(c => c.id !== classeId && !(c.etablissement || '').trim());
+  const etabsConnus = fusionnerEtabs(mesClasses.map(c => c.etablissement), etabsServeur);   // mes établissements d'abord, puis ceux des collègues
   const etabSuggere = (mesClasses.find(c => (c.etablissement || '').trim())?.etablissement || '').trim();
   const supprimerClasse = () => {
     const saisie = window.prompt(`Supprimer la classe « ${classe.nom} », ses ${eleves.length} comptes et toutes leurs données ? Définitif.\nPour confirmer, tapez le préfixe : ${classe.prefixe}`);
@@ -671,13 +678,17 @@ export function SimulationSuiviProf({ naviguer }) {
                 <option value="energy">Energy@School seulement</option>
                 <option value="deux">Les deux sites</option>
               </select></label>)}
+          {etabDispo && (
+            <label style={{ fontSize: 13, fontWeight: 700 }}>Établissement <span style={{ fontWeight: 400, color: KIT.txt2 }}>(facultatif)</span><br />
+              <ChampEtablissement id="etab-creation" valeur={nc.etab === undefined ? etabSuggere : nc.etab} onChange={v => setNc({ ...nc, etab: v })} connus={etabsConnus} /></label>)}
           {conservDispo && (
             <label style={{ fontSize: 13, fontWeight: 700, display: 'flex', gap: 6, alignItems: 'center', minHeight: 36 }}>
               <input type="checkbox" data-deux-ans-creation checked={nc.deuxAns} onChange={e => setNc({ ...nc, deuxAns: e.target.checked })} style={{ width: 18, height: 18, accentColor: '#0b4f94' }} />
               Classe sur deux ans (BTS…)</label>)}
           <button type="submit" style={styleBouton(true, '#16a34a')} disabled={occupe || !nc.nom.trim() || !nc.prefixe.trim()}>Créer la classe et les comptes</button>
           <div style={{ fontSize: 12.5, color: KIT.txt2, flexBasis: '100%' }}>Les identifiants seront <b>{nc.prefixe || 'tstl1'}-01, {nc.prefixe || 'tstl1'}-02…</b> (préfixe : 2 à 12 lettres minuscules ou chiffres, sans espace ni accent).
-            Aucun nom d’élève n’est saisi ici : gardez vous-même la correspondance identifiant ↔ élève.</div>
+            Aucun nom d’élève n’est saisi ici : gardez vous-même la correspondance identifiant ↔ élève.
+            {etabDispo && <> <b>Établissement</b> : choisissez le vôtre dans la liste, ou tapez-le s’il n’y figure pas. Il sert au <b>classement public</b> : un élève n’y apparaît que s’il coche lui-même la case, sous un pseudo, avec cet établissement et le nom de la classe. Laissé vide, aucun élève de la classe n’y apparaît.</>}</div>
           <div data-avertir-doublon style={{ flexBasis: '100%', display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 13.5, lineHeight: 1.5, color: '#7a4a00', background: '#fff8ea', border: '1px solid #f2d9a6', borderRadius: 10, padding: '8px 10px' }}>
             <Pic n="users"/><span><b>Un collègue a peut-être déjà créé cette classe ?</b> Demandez-lui plutôt de vous inviter (bouton « Inviter un collègue », à côté du nom de la classe) : les élèves n’auront qu’un identifiant pour tous leurs professeurs.</span></div>
         </form>)}
@@ -719,7 +730,7 @@ export function SimulationSuiviProf({ naviguer }) {
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
           {onglet === 'synthese' && <EncartEngagement key={`eng-${classe.id}`} classe={classe} occupe={occupe} onOuvrir={() => basculerClassement(true)} />}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
-            <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} onPlusTard={() => setBandeauMasque(true)} />)}
+            <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} connus={etabsConnus} onPlusTard={() => setBandeauMasque(true)} />)}
 
           <div id="sp-panneau" role="tabpanel" aria-labelledby={`sp-onglet-${actif}`}>
           {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} sansCorrection={sansCorrection}
@@ -813,7 +824,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
                 <div className="sp-bloc" id="sp-etab">
                   <h4><Pic n="medal"/>Établissement et classement public</h4>
-                  <EtablissementClasse key={`${classe.id}|${classe.etablissement || ''}`} classe={classe} dispo={etabDispo} occupe={occupe} onEnregistrer={enregistrerEtab} />
+                  <EtablissementClasse key={`${classe.id}|${classe.etablissement || ''}`} classe={classe} dispo={etabDispo} occupe={occupe} onEnregistrer={enregistrerEtab} connus={etabsConnus} />
                 </div>
               </section>
 
