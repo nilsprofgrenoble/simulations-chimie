@@ -25,6 +25,7 @@ const CONFIG = {
   443: { svg: 'Erlenmeyer de peroxyde', curseur: false, n: 30, fps: 6, attente: 2500 },
   445: { svg: 'Montage de distillation', curseur: false, n: 16, fps: 4, attente: 1500 },
   446: { svg: 'Vu de près', curseur: false, n: 14, fps: 5, attente: 1500 },
+  447: { svg: 'Erlenmeyer contenant', bouton: 'Refroidir lentement', curseur: false, n: 18, fps: 3, attente: 300 },
   444: { svg: 'Coupe d’un film de vernis', curseur: false, n: 16, fps: 4, attente: 1500 },
   440: { svg: 'Ampoule à décanter', bouton: 'Lancer l’extraction', curseur: false, n: 40, fps: 3, attente: 300 },
   439: { svg: 'Dans le réacteur', bouton: 'Lancer la réaction', curseur: false, n: 22, fps: 2, attente: 200 },

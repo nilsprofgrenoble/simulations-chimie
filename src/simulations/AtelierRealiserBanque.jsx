@@ -5,6 +5,7 @@ import { REACTIONS as EQT_R, ESPECES as EQT_E, deltaH as eqtH, deltaS as eqtS, d
 import { ton as ctlTon, coutParKg as ctlCout } from './ctlModele.js';
 import { vapeurH as vapH, CORPS as VAP_CORPS } from './vapModele.js';
 import { kDe as bcinK, tDemi as bcinT12 } from './bcinModele.js';
+import { sol as brecSol } from './brecModele.js';
 import { tauxEvap as vcovE, classe as vcovClasse, NOM_CLASSE as VCOV_NOMCL } from './vcovModele.js';
 import { tirageDP as tiragePolymDP, du as duPolym, tirageMoyennes as tiragePolymMoy } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
@@ -3410,6 +3411,23 @@ function genBcinCalcul() {
     expl: <>t₉₉ = <Frac haut="ln 100" bas="ln 2" /> × {t12} ≈ {FM.nbf(d99 * 60, 0)}{NB}s ≈ <b>{FM.nbf(d99, 1)}{NB}min</b> (environ 6,6 t½).</> };
   filtrer([q1, q2]);
   return { intro, questions: [q0, q1, q2], retenir: ['Ester en excès : v ≈ k′·[HO⁻] avec k′ = k·[E]₀ ; ordre 1 apparent : t½ = frac(ln 2|k′).', 'Durée pour transformer 99 % : frac(ln 100|k′), soit environ 6,6 t½.'] };
+}
+// Sim 447 (BTS) : recristallisation de l'acide benzoïque dans l'eau : volume minimal d'eau bouillante, rendement (solubilités tabulées données)
+function genBrecCalcul() {
+  const m = tire([3.0, 4.0, 4.5, 5.0, 6.0]), Th = tire([90, 95, 100]), sh = Math.round(brecSol(Th)), Tf = tire([0, 18, 25]), sf = Math.round(brecSol(Tf) * 10) / 10;
+  const g = (v, k = 2) => FM.nbf(v, k), vmin = 1000 * m / sh, V = Math.ceil(vmin / 10) * 10 + tire([0, 10, 20]);
+  const intro = `On recristallise ${g(m, 1)}${NB}g d’acide benzoïque dans l’eau. Solubilité de l’acide dans l’eau : s = ${sh}${NB}g/L à ${Th}${NB}°C et s = ${g(sf, 1)}${NB}g/L à ${Tf}${NB}°C.`;
+  const b0 = 'V = frac(m|s(à chaud))', o0 = melange([b0, 'V = m × s(à chaud)', 'V = frac(m|s(à froid))', 'V = frac(s(à chaud)|m)']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Quelle relation donne le <b>volume minimal d’eau</b> pour dissoudre l’acide à {Th}{NB}°C ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'À chaud, tout l’acide doit être dissous : m = s × V.', expl: <>À la limite, la solution est saturée : m = s × V, donc V = <Frac haut="m" bas={`s(${Th} °C)`} /> ; avec s en g/L, V est en L.</> };
+  const q1 = { id: 'p1', type: 'num', q: <>Calculez ce <b>volume minimal</b>, en mL.</>, unite: 'mL', vrai: vmin, tolRel: 0.02, csMin: 2,
+    aide: <>V = <Frac haut="m" bas="s" /> donne des litres : multipliez par 1 000.</>, pieges: [[vmin / 1000, 'C’est la valeur en litres : convertissez en mL.'], [1000 * m / sf, 'C’est la solubilité à froid : on dissout à chaud.'], [m * sh, 'Il faut diviser m par s.']],
+    expl: <>V = <Frac haut={`${g(m, 1)} g`} bas={`${sh} g/L`} /> ≈ {g(vmin / 1000, 3)}{NB}L ≈ <b>{g(vmin, 0)}{NB}mL</b>.</> };
+  const eta = 100 * (m - sf * V / 1000) / m;
+  const q2 = { id: 'p2', type: 'num', q: <>On utilise en fait <b>{V}{NB}mL</b> d’eau bouillante, puis on refroidit à {Tf}{NB}°C. Sans autre perte, η = <Frac haut="m − s(à froid) × V" bas="m" />. Calculez le <b>rendement</b> η, en %.</>, unite: '%', vrai: eta, tolRel: 0.01, csMin: 2,
+    aide: <>Masse restée dissoute : s(à froid) × V, avec V en L.</>, pieges: [[100 - eta, 'C’est la part perdue : le rendement est la part récupérée.'], [100 * (m - sf * V) / m, 'Le volume doit être en litres.']],
+    expl: <>η = <Frac haut={`${g(m, 1)} − ${g(sf, 1)} × ${g(V / 1000, 3)}`} bas={g(m, 1)} /> ≈ <b>{g(eta, 0)}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Volume minimal : V = frac(m|s(à chaud)) ; V en L si s est en g/L.', 'Masse perdue = s(à froid) × V ; η = frac(m − s(à froid) × V|m).'] };
 }
 // Sim 444 (BTS) : taux d'évaporation d'un solvant (durées t₉₀), taux de COV en masse et teneur en COV en g/L d'un produit formulé
 function genVcovCalcul() {
@@ -10525,6 +10543,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'brec-calcul', groupe: 'Formules', titre: 'Recristallisation : volume minimal de solvant bouillant et rendement (BTS)', gen: genBrecCalcul, domaine: 'Recristallisation : choisir le solvant et purifier' },
   { id: 'bcin-calcul', groupe: 'Formules', titre: 'Suivi cinétique : constante de vitesse à partir du temps de demi-réaction, durée d’une synthèse (BTS)', gen: genBcinCalcul, domaine: 'Suivi cinétique : loi de vitesse et loi d’Arrhenius' },
   { id: 'vap-calcul', groupe: 'Formules', titre: 'Entraînement à la vapeur : masses d’espèce organique et d’eau dans le distillat (BTS)', gen: genVapCalcul, domaine: 'Entraînement à la vapeur et distillation sous pression réduite' },
   { id: 'vcov-calcul', groupe: 'Formules', titre: 'Solvants : taux d’évaporation, taux de COV et teneur en COV d’un produit formulé (BTS)', gen: genVcovCalcul, domaine: 'Solvants : volatilité, séchage et COV' },

@@ -4482,5 +4482,18 @@
  "77:plausible:bcin-val-ok": "VAL1095",
  "77:plausible:bcin-val-celsius": "VAL1096",
  "77:plausible:bcin-val-duree": "VAL1097",
- "36:bcin-calcul": "REA452"
+ "36:bcin-calcul": "REA452",
+ "34:brec-sapp-donnees.0": "SAPP1075",
+ "34:brec-sapp-donnees.1": "SAPP1076",
+ "37:prevoir:brec-ana-solvant": "ANA1862",
+ "37:prevoir:brec-ana-amine": "ANA1863",
+ "37:prevoir:brec-ana-volume": "ANA1864",
+ "37:prevoir:brec-ana-filtration": "ANA1865",
+ "37:prevoir:brec-ana-cuve": "ANA1866",
+ "37:prevoir:brec-ana-lavage": "ANA1867",
+ "77:plausible:brec-val-ok": "VAL1098",
+ "77:plausible:brec-val-plus100": "VAL1099",
+ "77:plausible:brec-val-unite": "VAL1100",
+ "77:plausible:brec-val-fusion": "VAL1101",
+ "36:brec-calcul": "REA453"
 }

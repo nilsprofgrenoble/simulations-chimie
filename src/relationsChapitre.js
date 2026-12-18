@@ -203,6 +203,13 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "m(org) = m(eau) × frac(P*(org) × M(org)|P*(eau) × M(eau))",
     "m(eau) = m(org) × frac(P*(eau) × M(eau)|P*(org) × M(org))",
     "c_E = frac(Q_aq·(c₀ − c_R)|Q_org)",
+    // recristallisation (sim 447) : « proposer et mettre en œuvre, à l’aide de données physicochimiques, un protocole : - de recristallisation »
+    "m = s × V",
+    "V = frac(m|s(à chaud))",
+    "V = frac(m|s(100 °C))",
+    "m = s(à froid) × V",
+    "η = frac(m(cristaux)|m(départ))",
+    "η = frac(m − s(à froid) × V|m)",
   ],
   'bts-polymeres': [
     // « Pour aller plus loin » (cours de Mme Bonnet, hors référentiel ; ajout demandé par Nils le 17 déc. 2026), sim 439 parcours 2
