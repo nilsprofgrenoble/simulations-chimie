@@ -57,11 +57,11 @@ export function SimulationSolcolBts() {
           <tbody>{SOLV_PARC.map(k => { const S = M.SOLVANTS[k]; return <tr key={k}><td style={td}>{S.nom}</td><td style={td}>{S.s >= 1 ? 'très soluble' : S.s > 0 ? 'peu soluble' : 'insoluble'}</td><td style={{ ...td, whiteSpace: 'nowrap' }}>{S.Teb}{NB}°C</td><td style={td}>{S.dangers}</td></tr>; })}</tbody></table></>,
       tache: { type: 'qcm', q: 'Quel solvant choisir ?', ordreFixe: true, bonne: 3,
         options: ['L’eau, sans danger', 'L’éthanol, peu dangereux et d’origine végétale', 'Le dichlorométhane, qui s’évapore le plus facilement', 'L’heptane'],
-        expl: 'L’heptane dissout très bien l’huile et s’évapore assez facilement (98 °C) ; il est inflammable et nocif, ce qui impose chauffe-ballon et hotte. Le dichlorométhane dissout aussi l’huile, mais il est suspecté d’être cancérogène : on l’évite. L’eau ne dissout pas l’huile, et l’éthanol froid en dissout peu. L’industrie utilise des alcanes de ce type et recycle le solvant ; on cherche aussi des solvants moins dangereux (CO₂ supercritique, solvants « verts »).',
+        expl: 'L’heptane dissout très bien l’huile et s’évapore assez facilement (98 °C) ; il est inflammable et nocif, ce qui impose chauffe-ballon et hotte. Le dichlorométhane dissout aussi l’huile, mais il est suspecté d’être cancérogène : on l’évite. L’eau ne dissout pas l’huile, et l’éthanol, d’après le tableau, n’en dissout que peu : il faudrait beaucoup plus de cycles. L’industrie utilise des alcanes de ce type et recycle le solvant ; on cherche aussi des solvants moins dangereux (CO₂ supercritique, solvants « verts »).',
         indice: 'Il faut à la fois dissoudre l’huile et limiter les dangers les plus graves.' } },
     { id: 'broyer', titre: 'Préparer le solide',
       retenirTitre: 'Choisir un solvant d’extraction', retenir: <><SvgSolvantCarte/><ul style={ULS}><li>L’espèce y est très soluble ; T<sub>éb</sub> assez basse pour l’évaporer.</li><li>Le moins dangereux possible, en quantité minimale.</li></ul></>,
-      texte: <>On pèse 20,0{NB}g de graines décortiquées qu’on place dans une <strong>cartouche</strong> de cellulose (un « filtre » épais qui retient le solide). Avant, on peut les écraser au mortier ou au moulin.</>,
+      texte: <>On pèse 20,0{NB}g de graines qu’on place dans une <strong>cartouche</strong> de cellulose (un « filtre » épais qui retient le solide). Avant, on peut les écraser au mortier ou au moulin.</>,
       tache: { type: 'qcm', q: 'Pourquoi broyer les graines ?', ordreFixe: true, bonne: 0,
         options: ['Le solvant atteint plus vite l’huile : plus de surface de contact', 'Pour que les graines se dissolvent entièrement dans le solvant chaud', 'Pour rendre l’huile plus volatile', 'Pour que la cartouche se remplisse moins vite'],
         expl: 'L’huile est enfermée dans les cellules de la graine. Broyer augmente la surface de contact avec le solvant et raccourcit le chemin que l’huile doit parcourir pour en sortir : l’extraction est plus rapide et plus complète.',
@@ -265,7 +265,7 @@ export function SimulationSolcolBts() {
     </div>
     {defi.genre === 'bilan' ? <>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : teneur en huile</div>
-      <div style={{ ...lbl, marginBottom: 8 }}>Extraction au Soxhlet de <strong>{nb(dc.m, 1)}{NB}g</strong> de {dc.nom}. Après évaporation du solvant : ballon vide <strong>{nb(dc.vide, 2)}{NB}g</strong>, ballon avec l’huile <strong>{nb(dc.plein, 2)}{NB}g</strong>. Calculez la teneur en huile w (en %, 3 chiffres significatifs).</div>
+      <div style={{ ...lbl, marginBottom: 8 }}>Extraction au Soxhlet de <strong>{nb(dc.m, 1)}{NB}g</strong> {/^[aeiouyh]/i.test(dc.nom) ? 'd’' : 'de '}{dc.nom}. Après évaporation du solvant : ballon vide <strong>{nb(dc.vide, 2)}{NB}g</strong>, ballon avec l’huile <strong>{nb(dc.plein, 2)}{NB}g</strong>. Calculez la teneur en huile w (en %, 3 chiffres significatifs).</div>
       <label style={{ ...lbl, fontWeight: 700 }}>w = <input inputMode="decimal" value={defi.rep} onChange={ev => setDefi(o => ({ ...o, rep: ev.target.value, verifie: false }))} aria-label="Votre teneur en pourcentage" style={{ ...champ, width: 110 }}/>{NB}%</label>
       <IndiceDefi cache={defi.verifie && defi.ok}>m huile = ballon avec l’huile − ballon vide ; w = <Frac haut="m huile" bas="m graines"/>, puis × 100.</IndiceDefi>
     </> : <>
@@ -293,7 +293,7 @@ export function SimulationSolcolBts() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Soxhlet (modèle)</strong> : à chaque cycle, une part f fixe de l’huile restante passe dans le solvant (f = 0,60 pour des graines broyées, 0,20 pour des graines entières, avec l’heptane ; f plus petit si le solvant dissout mal l’huile). En réalité, f diminue au fil des cycles (l’huile la plus accessible sort d’abord) et un cycle dure 10 à 20 minutes.</li>
       <li><strong>Macération</strong> : un seul contact ; l’extraction plafonne à l’équilibre (70 % au plus dans le modèle). Valeurs choisies.</li>
-      <li><strong>Graines</strong> : teneur en huile 44 % (graines de tournesol décortiquées : 40 à 50 %) ; l’huile est non volatile ; le solvant est entièrement évaporé avant la pesée.</li>
+      <li><strong>Graines</strong> : teneur en huile 44 % (graines de tournesol : 40 à 50 %) ; l’huile est non volatile ; le solvant est entièrement évaporé avant la pesée.</li>
       <li><strong>Solvants</strong> : températures d’ébullition et dangers des fiches de données de sécurité (résumés) ; pouvoir dissolvant de l’éthanol pour l’huile simplifié (« peu soluble » à froid).</li>
       <li><strong>Colonne</strong> : un composé sort après environ frac(V₀|Rf) de volume d’éluant (V₀ = 15 mL, volume mort) ; bandes de largeur croissante avec le trajet, doublée si la colonne est surchargée. Rf du ferrocène et de l’acétylferrocène : valeurs choisies, cohérentes avec leur ordre réel d’élution sur silice.</li>
       <li>La CCM des fractions est éluée avec le mélange 70 : 30 ; une tache n’est visible qu’au-dessus de 2 % du composé.</li>

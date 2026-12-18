@@ -119,7 +119,7 @@ export function tirageBilan(r) {
 // après A : Rf(B) entre 0,20 et 0,35 (règle usuelle de la chromatographie sur colonne) et Rf(A) − Rf(B) ≥ 0,15
 export function tirageEluant(r) {
   for (let k = 0; k < 200; k++) {
-    const b0 = 0.02 + r() * 0.08, pente = 0.6 + r() * 0.5, ecart = 0.2 + r() * 0.3;
+    const b0 = 0.01 + r() * 0.15, pente = 0.35 + r() * 1.05, ecart = 0.2 + r() * 0.3;   // plages larges : la bonne réponse change de place d’un tirage à l’autre
     const rows = ELUANTS.map(e => { const B = Math.min(0.9, b0 + pente * e.x); const A = Math.min(0.95, B + ecart * (1 - 0.6 * e.x)); return { nom: e.nom, A: Math.round(A * 100) / 100, B: Math.round(B * 100) / 100 }; });
     const bons = rows.map((w, i) => (w.B >= 0.2 && w.B <= 0.35 && w.A - w.B >= 0.15 ? i : -1)).filter(i => i >= 0);
     if (bons.length === 1) return { rows, bonne: bons[0] };
