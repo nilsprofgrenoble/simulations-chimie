@@ -147,14 +147,17 @@ export function SimulationSuiviCinBts() {
   const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
 
   // ---------- exploration ----------
-  const [R, setR] = useState({ T: 25, a: 0.1, b: 0.005, vue: 'c' }), [touche, setTouche] = useState(false), [garde, setGarde] = useState([]);
+  const [R, setR] = useState({ T: 25, a: 0.1, b: 0.005, vue: 'c' }), [touche, setTouche] = useState(false), [garde, setGarde] = useState([]), [essai, setEssai] = useState(0);
   const L = useLecture(DUREE, enExplore);
   const { T, a, b, vue } = R;
   const k = M.kDe(T), tFin = tFinDe(a, b, k), tS = L.t / DUREE * tFin;
   const memeEssai = e => e.T === T && e.a === a && e.b === b;
   const essais = L.fin && !garde.some(memeEssai) ? [...garde, { T, a, b, k }].slice(-8) : garde;   // l'essai en cours compte dès qu'il est terminé
   const setEssais = setGarde;
-  const regler = o => { setTouche(true); if (L.fin) setGarde(essais); setR(x => ({ ...x, ...o })); if (!reduitMvt()) L.demarrer(); else L.reset(); };
+  const lancer = () => { setEssai(n => n + 1); if (!reduitMvt()) L.demarrer(); else L.reset(); };
+  const regler = o => { setTouche(true); if (L.fin) setGarde(essais); setR(x => ({ ...x, ...o })); lancer(); };
+  // thermomètre glissé : la température suit le doigt, l’essai ne repart qu’au lâcher (pas de relance à chaque cran)
+  const glisserT = v => { setTouche(true); if (L.fin) setGarde(essais); if (L.t > 0) L.reset(); setR(x => (x.T === v ? x : { ...x, T: v })); };
   const selectChamp = (titre, cle, opts) => <label style={{ ...lbl, fontWeight: 700, display: 'block', marginTop: 8 }}>{titre}
     <select value={String(R[cle])} onChange={ev => regler({ [cle]: typeof R[cle] === 'number' ? Number(ev.target.value) : ev.target.value })} style={{ ...champ, display: 'block', width: '100%' }}>{opts.map(([v, l]) => <option key={v} value={String(v)}>{l}</option>)}</select></label>;
   const ptsArr = (() => { const parT = {}; essais.forEach(e => { parT[e.T] = e.k; }); return Object.entries(parT).map(([t, kk]) => ({ T: Number(t), k: kk })); })();
@@ -273,14 +276,14 @@ export function SimulationSuiviCinBts() {
       <div className="bcin-duo">
         <div>
           <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: etroit ? '0 4px 6px 48px' : '0 4px 6px' }}>Le réacteur : faites glisser le thermomètre du bain</div>
-          <Reacteur T={T} sig={M.sigma(a, b, k, tS)} t={tS} ta={L.t} onT={v => regler({ T: v })} invite={!touche} etroit={etroit}/>
+          <Reacteur T={T} sig={M.sigma(a, b, k, tS)} t={tS} ta={L.t} onT={glisserT} onTFin={lancer} invite={!touche} etroit={etroit}/>
         </div>
-        <VuDePres nE={NE[a] || 12} nHO={NHO[b] || 5} reste={M.ho(a, b, k, tS) / b} actif={L.t > 0 && L.t < DUREE} T={T} etroit={etroit} cle={`${T}|${L.touche ? 1 : 0}`}/>
+        <VuDePres nE={NE[a] || 12} nHO={NHO[b] || 5} reste={M.ho(a, b, k, tS) / b} actif={L.t > 0 && L.t < DUREE} T={T} etroit={etroit} cle={essai}/>
       </div>
       {!touche && <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center' }}>Faites glisser le thermomètre pour changer la température du bain : la soude est versée et le suivi repart.</div>}
       <div className="xa-ctrl lect" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
         {L.joue ? <button type="button" onClick={() => L.setJoue(false)} style={styleBouton(true, '#475569')}><Pic n="pause"/>Pause</button>
-          : <button type="button" onClick={L.demarrer} style={styleBouton(true, BLEU)}>{L.fin ? '↻ Refaire l’essai' : '▶ Verser la soude et suivre'}</button>}
+          : <button type="button" onClick={lancer} style={styleBouton(true, BLEU)}>{L.fin ? '↻ Refaire l’essai' : '▶ Verser la soude et suivre'}</button>}
         <Seg label="Vitesse de lecture" valeur={L.vit} onChange={L.setVit} options={[[1, '×1'], [0.5, '×½'], [0.25, '×¼']]}/>
       </div>
       <div className="bcin-duo2">

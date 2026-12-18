@@ -50,13 +50,28 @@ export function Equation({ a, b }) {
 
 // ---------- réacteur ----------
 const B = { x0: 96, x1: 236, haut: 150, bas: 336, liq: 196 };                   // bécher
-const TH = { x: 46, y0: 330, y1: 150, tmin: 0, tmax: 60 };
+const TH = { x: 46, y0: 330, y1: 150, tmin: 10, tmax: 50 };
 const yT = T => TH.y0 - (TH.y0 - TH.y1) * (T - TH.tmin) / (TH.tmax - TH.tmin);
 // t : instant simulé (s) ; sig : conductivité affichée (mS/cm) ; onT : réglage du thermomètre ; agite : le barreau tourne
-export function Reacteur({ T = 25, sig = null, t = 0, onT, invite = false, etroit = false, ta = 0, versee = true, titre }) {
+export function Reacteur({ T = 25, sig = null, t = 0, onT, onTFin, invite = false, etroit = false, ta = 0, versee = true, titre }) {
   const f = etroit ? 1.25 : 1;
   const reglerT = ev => { const { Y } = coordSvg(ev.currentTarget.ownerSVGElement, ev); onT(proche(M.LISTE_T, TH.tmin + (TH.y0 - Y) / (TH.y0 - TH.y1) * (TH.tmax - TH.tmin))); };
   const angle = (ta * 540) % 360, cosA = Math.cos(angle * Math.PI / 180);
+  return (<ReacteurSvg {...{ T, sig, t, onT, onTFin, invite, etroit, versee, titre, f, reglerT, cosA }}/>);
+}
+// au doigt, le navigateur ignore « touch-action » sur un élément SVG : on bloque le défilement par des écouteurs non passifs sur la poignée
+function useSansDefilement(actif) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    const stop = e => { if (e.cancelable) e.preventDefault(); };
+    el.addEventListener('touchstart', stop, { passive: false }); el.addEventListener('touchmove', stop, { passive: false });
+    return () => { el.removeEventListener('touchstart', stop); el.removeEventListener('touchmove', stop); };
+  }, [actif]);
+  return ref;
+}
+function ReacteurSvg({ T, sig, t, onT, onTFin, invite, etroit, versee, titre, f, reglerT, cosA }) {
+  const refPoignee = useSansDefilement(!!onT);
   return (
     <div>
       {titre && <div style={{ fontSize: 14.5, fontWeight: 700, color: KIT.txt, margin: '0 4px 6px 40px' }}>{titre}</div>}
@@ -94,20 +109,22 @@ export function Reacteur({ T = 25, sig = null, t = 0, onT, invite = false, etroi
         <rect x="298" y="16" width="70" height="34" rx="4" fill="#ecfccb"/>
         <text x="333" y="39" textAnchor="middle" fontSize={sig != null && sig >= 1 ? 17 : 16} fontWeight="800" fill={INK} fontFamily="ui-monospace, monospace">{sig != null ? nb(sig, 3) : '- - -'}</text>
         <text x="333" y="66" textAnchor="middle" fontSize={11.5 * f} fontWeight="700" fill="#e2e8f0">mS/cm</text>
-        <text x="333" y="84" textAnchor="middle" fontSize={10.5 * f} fontWeight="600" fill="#94a3b8">conductimètre</text>
+        <text x="333" y="84" textAnchor="middle" fontSize={10.5} fontWeight="600" fill="#94a3b8">conductimètre</text>
         {/* thermomètre du bain */}
         <rect x={TH.x - 7} y={TH.y1 - 8} width="14" height={TH.y0 - TH.y1 + 14} rx="7" fill="#fff" stroke={VERRE} strokeWidth="1.8"/>
         <rect x={TH.x - 3.5} y={yT(T)} width="7" height={TH.y0 + 6 - yT(T)} rx="3.5" fill={ROUGE}/>
         <circle cx={TH.x} cy={TH.y0 + 14} r="10" fill={ROUGE} stroke={VERRE} strokeWidth="1.8"/>
-        {[0, 10, 20, 30, 40, 50, 60].map(c => <line key={c} x1={TH.x + 7} x2={TH.x + 12} y1={yT(c)} y2={yT(c)} stroke={GRIS} strokeWidth="1.3"/>)}
-        {[0, 20, 40, 60].map(c => <Tx key={c} x={TH.x - 12} y={yT(c) + 4} a="end" s={11 * f} w={600} c={GRIS}>{c}</Tx>)}
+        {[10, 15, 20, 25, 30, 35, 40, 45, 50].map(c => <line key={c} x1={TH.x + 7} x2={TH.x + (c % 10 ? 10 : 13)} y1={yT(c)} y2={yT(c)} stroke={GRIS} strokeWidth="1.3"/>)}
+        {[10, 20, 30, 40, 50].map(c => <Tx key={c} x={TH.x - 12} y={yT(c) + 4} a="end" s={11 * f} w={600} c={GRIS}>{c}</Tx>)}
         <path d={`M ${TH.x + 7} 200 L 74 200`} stroke={VERRE} strokeWidth="1.2"/>
-        {onT && <g role="slider" tabIndex={0} aria-label="Température du bain" aria-valuemin={15} aria-valuemax={45} aria-valuenow={T} aria-valuetext={`${T} degrés Celsius`} className="bcin-poignee"
-          onKeyDown={ev => { const i = M.LISTE_T.indexOf(T); const d = ev.key === 'ArrowUp' || ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' ? -1 : 0; if (d) { ev.preventDefault(); onT(M.LISTE_T[Math.max(0, Math.min(M.LISTE_T.length - 1, i + d))]); } }}
-          onPointerDown={ev => { ev.currentTarget.setPointerCapture(ev.pointerId); reglerT(ev); }} onPointerMove={ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) reglerT(ev); }}>
-          <rect x={TH.x - 28} y={TH.y1 - 30} width="56" height={TH.y0 - TH.y1 + 52} fill="transparent"/>
-          {invite && <circle className="bcin-pulse" cx={TH.x} cy={yT(T)} r="16" fill="none" stroke={ORANGE} strokeWidth="3"/>}
-          <circle className="bcin-anneau" cx={TH.x} cy={yT(T)} r="10" fill={ORANGE} stroke="#fff" strokeWidth="2.5"/>
+        {onT && <g ref={refPoignee} role="slider" tabIndex={0} aria-label="Température du bain" aria-valuemin={15} aria-valuemax={45} aria-valuenow={T} aria-valuetext={`${T} degrés Celsius`} className="bcin-poignee"
+          style={{ touchAction: 'none' }}
+          onKeyDown={ev => { const i = M.LISTE_T.indexOf(T); const d = ev.key === 'ArrowUp' || ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowDown' || ev.key === 'ArrowLeft' ? -1 : 0; if (d) { ev.preventDefault(); onT(M.LISTE_T[Math.max(0, Math.min(M.LISTE_T.length - 1, i + d))]); if (onTFin) onTFin(); } }}
+          onPointerDown={ev => { ev.preventDefault(); ev.currentTarget.setPointerCapture(ev.pointerId); reglerT(ev); }} onPointerMove={ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) { ev.preventDefault(); reglerT(ev); } }}
+          onPointerUp={() => { if (onTFin) onTFin(); }} onPointerCancel={() => { if (onTFin) onTFin(); }}>
+          <rect x={TH.x - 40} y={TH.y1 - 34} width="84" height={TH.y0 - TH.y1 + 60} fill="transparent" style={{ touchAction: 'none' }}/>
+          {invite && <circle className="bcin-pulse" cx={TH.x} cy={yT(T)} r={etroit ? 24 : 16} fill="none" stroke={ORANGE} strokeWidth="3"/>}
+          <circle className="bcin-anneau" cx={TH.x} cy={yT(T)} r={etroit ? 15 : 10} fill={ORANGE} stroke="#fff" strokeWidth="2.5"/>
           <Tx x={TH.x} y={TH.y1 - 18} s={12 * f} c="#c2410c">↕ glisser</Tx>
         </g>}
         <Tx x={300} y={404 - 0} s={14 * f}>{versee ? `t = ${nb(t, 0)} s` : 'soude pas encore versée'}</Tx>
