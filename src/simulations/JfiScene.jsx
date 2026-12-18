@@ -166,20 +166,20 @@ export function HistoDeux({ s1 = [], s2 = [], vref = null, montreMoy = false, lo
   const cpt = xs => { const c = Array(n).fill(0); xs.forEach(v => { const i = Math.floor((v - lo) / pas + 1e-6); if (i >= 0 && i < n) c[i] += 1; }); return c; };
   const rows = [[s1, '#ea580c', 'méthode 1 : chronomètre à main', 30], [s2, BLEU, 'méthode 2 : électroaimant et capteur', 124]].filter(r => r[0].length);
   const moy = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
-  const H = 230;
+  const H = 238;
   return (
     <svg viewBox={`0 0 360 ${H}`} role="img" aria-label={aria || `Histogrammes des durées de chute mesurées par deux méthodes${vref != null ? `, référence ${nbf(vref, 3)} s` : ''}.`} style={svgBase}>
       <rect x="4" y="6" width="352" height={H - 12} rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
       {vref != null && <line x1={X(vref)} y1="22" x2={X(vref)} y2="196" stroke={VERT} strokeWidth="2.2" strokeDasharray="5 3"/>}
       {rows.map(([xs, c, nom, y0]) => { const k = cpt(xs), cm = Math.max(4, ...k), yB = y0 + 72; return (<g key={nom}>
-        <text x={x0} y={y0 + 10} fontSize="12.5" fontWeight="800" fill={c} stroke="white" strokeWidth="3" paintOrder="stroke">{nom}</text>
+        <text x={y0 === 30 ? 48 : x0} y={y0 + 10} fontSize="12.5" fontWeight="800" fill={c} stroke="white" strokeWidth="3" paintOrder="stroke">{nom}</text>
         {k.map((v, i) => v > 0 && <rect key={i} x={x0 + i * lw + 0.5} y={yB - 54 * v / cm} width={lw - 1} height={54 * v / cm} fill={c} opacity="0.85"/>)}
         <line x1={x0} y1={yB} x2={x1} y2={yB} stroke="#94a3b8"/>
         {montreMoy && <line x1={X(moy(xs))} y1={yB - 60} x2={X(moy(xs))} y2={yB} stroke={ENCRE} strokeWidth="2.4"/>}
       </g>); })}
       <line x1={x0} y1="198" x2={x1} y2="198" stroke={ENCRE} strokeWidth="1.6"/>
       {[0.36, 0.40, 0.44, 0.48, 0.52, 0.56].map(v => <g key={v}><line x1={X(v)} y1="198" x2={X(v)} y2="203" stroke={ENCRE}/><text x={X(v)} y="216" textAnchor="middle" fontSize="12.5" fill={GRIS}>{nbf(v, 2)}</text></g>)}
-      <text x={x1} y="230" textAnchor="end" fontSize="12" fontWeight="700" fill={ENCRE}>durée de chute (s)</text>
+      <text x={x1} y="232" textAnchor="end" fontSize="12" fontWeight="700" fill={ENCRE}>durée de chute (s)</text>
       {vref != null && <text x={X(vref) + 5} y="30" fontSize="12" fontWeight="800" fill={VERT} stroke="white" strokeWidth="3" paintOrder="stroke">réf.</text>}
     </svg>);
 }

@@ -110,19 +110,19 @@ export const JFI_SAPP = [
 // ───── Parcours 3 « Comparer deux méthodes » (18 déc. 2026) : sources d'erreurs ; séries indépendantes (histogramme, moyenne, écart-type) pour comparer des méthodes en justesse et fidélité ─────
 JFI_ANA.push(
   { id: 'jfi-ana-deux-methodes', domaine: DOM, titre: 'Deux histogrammes, deux méthodes',
-    enonce: 'On mesure 20 fois la période d’un pendule par deux méthodes. Méthode A : un chronomètre déclenché à la main sur une oscillation. Méthode B : une cellule photoélectrique reliée à un chronomètre électronique, mal positionnée, qui déclenche toujours avec un même retard. La valeur de référence est connue. Sur le même axe, l’histogramme A est large et centré sur la référence ; l’histogramme B est étroit et entièrement d’un seul côté de la référence.',
+    enonce: 'On mesure 20 fois la période d’un pendule par deux méthodes. Méthode A : un chronomètre déclenché à la main sur une oscillation. Méthode B : une cellule photoélectrique reliée à un chronomètre électronique mal étalonné, dont l’affichage est toujours un peu trop grand. La valeur de référence est connue. Sur le même axe, l’histogramme A est large et centré sur la référence ; l’histogramme B est étroit et entièrement d’un seul côté de la référence.',
     q: 'Comment qualifier les deux méthodes ?', options: [
       F('A est juste et fidèle ; B n’est ni juste ni fidèle', 'B est très peu dispersée : elle est fidèle.'),
       V('A est juste mais peu fidèle ; B est fidèle mais pas juste', 'La largeur de l’histogramme renseigne sur la fidélité, sa position par rapport à la référence sur la justesse.'),
       F('A est fidèle car centrée ; B est juste car étroite', 'On a inversé : centrée = juste, étroite = fidèle.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('la dispersion (écart-type) mesure la fidélité, la position de la moyenne la justesse', 'Un retard toujours identique décale toutes les mesures : c’est une erreur systématique.'),
+      V('la dispersion (écart-type) mesure la fidélité, la position de la moyenne la justesse', 'Un défaut toujours identique décale toutes les mesures : c’est une erreur systématique.'),
       F('une méthode électronique est toujours plus juste qu’une méthode manuelle', 'Un appareil mal positionné ou mal étalonné peut être fidèle sans être juste.'),
       F('plus un histogramme est étroit, plus sa moyenne est proche de la référence', 'Étroitesse et position sont indépendantes : une série peut être serrée et décalée.'),
     ] } },
   { id: 'jfi-ana-sources', domaine: DOM, titre: 'Repérer les sources d’erreurs',
-    enonce: 'Un élève mesure la température d’ébullition de l’eau avec un thermomètre à alcool gradué tous les degrés, en lisant la graduation de biais (sans placer l’œil au niveau du liquide). Le thermomètre n’a jamais été contrôlé. La pression ce jour-là n’est pas la pression normale.',
+    enonce: 'Un élève mesure la température d’ébullition de l’eau avec un thermomètre à alcool gradué tous les degrés, en lisant la graduation de biais (sans placer l’œil au niveau du liquide). Le thermomètre n’a jamais été contrôlé.',
     q: 'Laquelle de ces causes décale TOUJOURS dans le même sens toutes les lectures, si l’élève lit toujours de la même façon ?', options: [
       F('la résolution du thermomètre, au degré près', 'La résolution limite la finesse de lecture, dans un sens ou dans l’autre selon la mesure.'),
       F('le hasard des petites fluctuations de la température', 'Des fluctuations aléatoires dispersent les lectures, dans les deux sens.'),
