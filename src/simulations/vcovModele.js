@@ -109,7 +109,8 @@ export const etatFilm = s => (s > 0.45 ? 'humide : il s’étale encore' : s > S
 const R2 = v => Number(v.toPrecision(2));
 // Défi 1 : taux d'évaporation (t₉₀ mesurés sur une thermobalance) et classe du solvant
 export function tirageEvap(rnd, sauf) {
-  const liste = IDS.filter(id => id !== sauf);
+  // l'acétate de butyle est la référence (E = 1) : le tirer donnerait deux durées égales, sans réponse « plus » ou « moins »
+  const liste = IDS.filter(id => id !== sauf && id !== 'acetBu');
   const id = liste[Math.floor(rnd() * liste.length)], S = SOLVANTS[id];
   const t90ref = [300, 360, 420, 480, 540, 600][Math.floor(rnd() * 6)];             // s
   const t90 = R2(t90ref / S.E);                                                       // durée affichée, 2 chiffres significatifs
