@@ -211,6 +211,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "η = frac(m(cristaux)|m(départ))",
     "η = frac(m − s(à froid) × V|m)",
   ],
+  'bts-films': [
+    // protection des supports (sim 450) : « Photoprotection : absorbants UV » (loi de Beer-Lambert dans le film, manuel de formulation chap. 9) ; indice de protection solaire
+    "A = ε × ℓ × c",
+    "t = SPF × t₀",
+  ],
   'bts-materiaux': [
     // adhérence (sim 448) : « Mettre en œuvre différents tests d’adhérence : quadrillage, arrachement, pelage… »
     "σ = frac(F|S)",

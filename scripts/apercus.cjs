@@ -26,6 +26,7 @@ const CONFIG = {
   445: { svg: 'Montage de distillation', curseur: false, n: 16, fps: 4, attente: 1500 },
   446: { svg: 'Vu de près', curseur: false, n: 14, fps: 5, attente: 1500 },
   447: { svg: 'Erlenmeyer contenant', bouton: 'Refroidir lentement', curseur: false, n: 18, fps: 3, attente: 300 },
+  450: { svg: 'Panneau', bouton: 'Faire vieillir', curseur: false, n: 14, fps: 3, attente: 450 },
   448: { svg: 'Essai de pelage', curseur: false, n: 1, fps: 1, attente: 300 },
   449: { svg: 'Machine de traction', bouton: 'Tirer jusqu’à la rupture', curseur: false, n: 18, fps: 4, attente: 200 },
   444: { svg: 'Coupe d’un film de vernis', curseur: false, n: 16, fps: 4, attente: 1500 },
