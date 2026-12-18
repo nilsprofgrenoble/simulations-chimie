@@ -9,7 +9,7 @@ import { chapitresDeSim } from "../chapitres";
 import { Pic } from "../Pictos";
 import {
   ID_PAGE_THEME, FAMILLES, THEMES, themeDe, MARCHES, NOM_NIVEAU, VOIE, AU_DELA, FICHES,
-  simsDuTheme, prerequisDe, ensuiteDe, ordreMarche, lireJeSais, ecrireJeSais, lireMarche, ecrireMarche, nbAVerifier,
+  simsDuTheme, prerequisDe, ensuiteDe, ordreMarche, lireJeSais, ecrireJeSais,  nbAVerifier,
 } from "../themes";
 
 const param = k => { try { return new URLSearchParams(window.location.search).get(k); } catch { return null; } };
@@ -193,7 +193,8 @@ function Carte({ id, theme, ouverte, basculer, naviguer, jeSais, cocher }) {
 function PageTheme({ theme, naviguer }) {
   const t = themeDe(theme);
   const fam = FAMILLES.find(x => x.id === t.famille);
-  const [marche, setMarche] = useState(lireMarche);
+  // Niveau choisi : rien d'avance (demande de Nils, 19 déc.) ; gardé seulement dans l'adresse (?niveau=bts) pour le retour arrière, pas sur l'appareil
+  const [marche, setMarche] = useState(() => (MARCHES.some(m => m.id === param('niveau')) ? param('niveau') : ''));
   const [jeSais, setJeSais] = useState(lireJeSais);
   const [carte, setCarte] = useState(() => Number(param('carte')) || null);
   const [repli, setRepli] = useState({});   // marche → true (repliée) ou false (dépliée) quand l'élève a décidé lui-même
@@ -205,11 +206,10 @@ function PageTheme({ theme, naviguer }) {
   const estOuverte = (m, i) => {
     if (repli[m.id] !== undefined) return !repli[m.id];
     if (carte && parMarche[i].ids.includes(carte)) return true;
-    if (idxChoisi < 0) return true;
-    return i === idxChoisi || i === idxChoisi - 1;
+    return i === idxChoisi;   // sans choix : tout replié ; avec un choix : seulement ce niveau (les autres restent à un toucher)
   };
-  const etiquette = i => (idxChoisi < 0 ? null : i === idxChoisi ? ['Ma marche', false] : i === idxChoisi - 1 ? ['Pour revoir', true] : i > idxChoisi ? ['Plus tard', true] : null);
-  const choisir = id => { const v = marche === id ? '' : id; setMarche(v); ecrireMarche(v); setRepli({}); };
+  const etiquette = i => (i === idxChoisi ? ['Mon niveau', false] : null);
+  const choisir = id => { const v = marche === id ? '' : id; setMarche(v); majAdresse('niveau', v); setRepli({}); };
   const cocher = (cle, v) => { const n = { ...jeSais }; if (v) n[cle] = true; else delete n[cle]; setJeSais(n); ecrireJeSais(n); };
   const basculer = id => { const v = carte === id ? null : id; setCarte(v); majAdresse('carte', v ? String(v) : ''); };
   // Retour depuis une simulation : la carte ouverte est visible
