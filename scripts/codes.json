@@ -4508,5 +4508,18 @@
  "77:plausible:adh-val-plot": "VAL1103",
  "77:plausible:adh-val-cohesive": "VAL1104",
  "77:plausible:adh-val-surcuit": "VAL1105",
- "36:adh-calcul": "REA454"
+ "36:adh-calcul": "REA454",
+ "34:rmat-sapp-donnees.0": "SAPP1079",
+ "34:rmat-sapp-donnees.1": "SAPP1080",
+ "37:prevoir:rmat-ana-deformation": "ANA1874",
+ "37:prevoir:rmat-ana-choix": "ANA1875",
+ "37:prevoir:rmat-ana-plastifiant": "ANA1876",
+ "37:prevoir:rmat-ana-facade": "ANA1877",
+ "37:prevoir:rmat-ana-shore": "ANA1878",
+ "37:prevoir:rmat-ana-charges": "ANA1879",
+ "77:plausible:rmat-val-module": "VAL1106",
+ "77:plausible:rmat-val-sigmam": "VAL1107",
+ "77:plausible:rmat-val-shore": "VAL1108",
+ "77:plausible:rmat-val-tg": "VAL1109",
+ "36:rmat-calcul": "REA455"
 }

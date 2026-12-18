@@ -191,6 +191,12 @@ export default {
       refs: [...A('adh-ana-pelage'), ...VV('adh-val-quadrillage', 'adh-val-plot'), '34:adh-sapp-donnees', ...R('adh-calcul')] },
     { id: 'adh-rupture', nom: 'Rupture adhésive ou cohésive ; rapport cohésion / adhésion', capacite: 'Distinguer expérimentalement une rupture cohésive et une rupture adhésive. ; Modifier le rapport cohésion/adhésion en intervenant sur la formulation et la mise en œuvre.',
       refs: [...A('adh-ana-souscuit', 'adh-ana-beton'), ...VV('adh-val-cohesive', 'adh-val-surcuit')] },
+    { id: 'rmat-traction', nom: 'Déformations ; essai de traction : contrainte, loi de Hooke, domaines, striction', capacite: 'Exploiter une courbe de traction : domaine élastique, domaine plastique, point de rupture, striction.',
+      refs: [...A('rmat-ana-deformation'), ...VV('rmat-val-module', 'rmat-val-sigmam'), '34:rmat-sapp-donnees', ...R('rmat-calcul')] },
+    { id: 'rmat-proprietes', nom: 'Souplesse, ductilité, résistance lues sur la courbe ; transition vitreuse', capacite: 'Établir un lien entre les grandeurs lues sur la courbe de traction et les propriétés mécaniques d’un matériau : souplesse, ductilité, résistance. ; Établir un lien entre les propriétés mécaniques d’un matériau et sa température de transition vitreuse.',
+      refs: [...A('rmat-ana-choix', 'rmat-ana-plastifiant', 'rmat-ana-facade'), ...VV('rmat-val-tg')] },
+    { id: 'rmat-durete', nom: 'Mesurer la dureté : Shore A et D, crayon, Mohs', capacite: 'Mettre en œuvre une méthode de mesure de la dureté.',
+      refs: [...A('rmat-ana-shore', 'rmat-ana-charges'), ...VV('rmat-val-shore')] },
   ],
   'bts-mouillage': [
     { id: 'tension-angle', nom: 'Tension superficielle et angle de contact', capacite: 'Mettre en œuvre une méthode de mesure de la tension interfaciale ; identifier les situations de mouillage total, partiel et non mouillage selon l’angle de raccordement.',

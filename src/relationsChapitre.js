@@ -219,6 +219,14 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "σ = frac(4 × F|π × d²)",
     "résistance au pelage = frac(F|b)",
     "résistance au pelage = frac(F|b), b en cm",
+    // résistance mécanique (sim 449) : « Exploiter une courbe de traction » ; notions « Essais de traction ; module élastique, loi de Hooke »
+    "σ = frac(F|S₀)",
+    "ε = frac(ΔL|L₀)",
+    "σ = E × ε",
+    "E = frac(σ|ε)",
+    "E = frac(F × L₀|S₀ × ΔL)",
+    "S₀ = a × b",
+    "σm = frac(F_max|S₀)",
   ],
   'bts-polymeres': [
     // « Pour aller plus loin » (cours de Mme Bonnet, hors référentiel ; ajout demandé par Nils le 17 déc. 2026), sim 439 parcours 2

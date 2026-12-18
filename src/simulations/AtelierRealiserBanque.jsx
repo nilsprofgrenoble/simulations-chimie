@@ -3447,6 +3447,24 @@ function genAdhCalcul() {
   filtrer([q1, q2]);
   return { intro, questions: [q0, q1, q2], retenir: ['Arrachement : σ = frac(F|S) avec S = frac(π × d²|4) ; N/mm² = MPa.', 'Pelage : force divisée par la largeur (N/cm), à angle et vitesse donnés.'] };
 }
+// Sim 449 (BTS) : contrainte maximale σm = F_max / S₀ et module d'élasticité E = σ / ε (essai de traction)
+function genRmatCalcul() {
+  const a = tire([10, 12, 15]), b = tire([2, 3, 4]), L = tire([50, 80, 100]), S = a * b;
+  const sm = tire([25, 32, 40, 48, 55]), Fm = Math.round(sm * S / 10) * 10, vSm = Fm / S;
+  const E = tire([1500, 2000, 2500, 3000]), eps = tire([0.004, 0.005, 0.008]), F = Math.round(E * eps * S / 10) * 10, dL = Math.round(eps * L * 100) / 100, vE = F * L / (S * dL) / 1000;
+  const g = (v, k = 2) => FM.nbf(v, k);
+  const intro = `Essai de traction sur une éprouvette de plastique de section ${a}${NB}mm × ${b}${NB}mm et de longueur utile L₀${NB}=${NB}${L}${NB}mm. Dans le domaine élastique, sous ${F}${NB}N, elle s’allonge de ΔL${NB}=${NB}${g(dL, 2)}${NB}mm. La force maximale enregistrée est de ${Fm}${NB}N.`;
+  const b0 = 'E = frac(F × L₀|S₀ × ΔL)', o0 = melange([b0, 'E = frac(F × ΔL|S₀ × L₀)', 'E = frac(S₀ × ΔL|F × L₀)', 'E = frac(F|S₀ × ΔL)']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Avec σ = <Frac haut="F" bas="S₀" />, ε = <Frac haut="ΔL" bas="L₀" /> et la loi de Hooke σ = E × ε, quelle relation donne le <b>module d’élasticité</b> E ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'E = σ divisé par ε : remplacez σ et ε par leurs expressions.', expl: <>E = <Frac haut="σ" bas="ε" /> = <Frac haut="F × L₀" bas="S₀ × ΔL" /> ; avec F en N et S₀ en mm², E est en N/mm², c’est-à-dire en MPa.</> };
+  const q1 = { id: 'p1', type: 'num', q: <>Calculez la <b>résistance à la traction</b> σm, en MPa.</>, unite: 'MPa', vrai: vSm, tolRel: 0.02, csMin: 2,
+    aide: <>σm = <Frac haut="F_max" bas="S₀" /> avec S₀ = a × b en mm² : le résultat est en MPa.</>, pieges: [[Fm / (a + b), 'S₀ est une surface : a × b.'], [F / S, 'Utilisez la force maximale, pas celle du domaine élastique.'], [Fm / S * 1e6, 'Gardez S₀ en mm² : 1 N/mm² = 1 MPa.']],
+    expl: <>S₀ = {a} × {b} = {S}{NB}mm² ; σm = <Frac haut={`${Fm} N`} bas={`${S} mm²`} /> ≈ <b>{g(vSm, 1)}{NB}MPa</b>.</> };
+  const q2 = { id: 'p2', type: 'num', q: <>Calculez le <b>module d’élasticité</b> E, en GPa.</>, unite: 'GPa', vrai: vE, tolRel: 0.03, csMin: 2,
+    aide: <>E = <Frac haut="F × L₀" bas="S₀ × ΔL" /> donne des MPa ; 1 GPa = 1 000 MPa.</>, pieges: [[vE * 1000, 'Le résultat est demandé en GPa : divisez les MPa par 1 000.'], [vE / 100, 'ε doit être sans unité, pas en %.'], [F * dL / (S * L) / 1000, 'ε = ΔL divisé par L₀, et non l’inverse.']],
+    expl: <>E = <Frac haut={`${F} × ${L}`} bas={`${S} × ${g(dL, 2)}`} /> ≈ {g(vE * 1000, 0)}{NB}MPa ≈ <b>{g(vE, 1)}{NB}GPa</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['σ = frac(F|S₀) en MPa (N/mm²) ; σm se calcule avec la force maximale.', 'Loi de Hooke : σ = E × ε avec ε sans unité ; E = frac(F × L₀|S₀ × ΔL).'] };
+}
 // Sim 444 (BTS) : taux d'évaporation d'un solvant (durées t₉₀), taux de COV en masse et teneur en COV en g/L d'un produit formulé
 function genVcovCalcul() {
   let t90r, t90s, E, mCov, mTot, rho, pct, gl;
@@ -10561,6 +10579,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'rmat-calcul', groupe: 'Formules', titre: 'Résistance mécanique : résistance à la traction et module d’élasticité d’un plastique (BTS)', gen: genRmatCalcul, domaine: 'Résistance mécanique : traction, dureté, transition vitreuse' },
   { id: 'adh-calcul', groupe: 'Formules', titre: 'Adhérence : contrainte d’arrachement d’un plot et résistance au pelage (BTS)', gen: genAdhCalcul, domaine: 'Adhérence : mécanismes, tests et rupture' },
   { id: 'brec-calcul', groupe: 'Formules', titre: 'Recristallisation : volume minimal de solvant bouillant et rendement (BTS)', gen: genBrecCalcul, domaine: 'Recristallisation : choisir le solvant et purifier' },
   { id: 'bcin-calcul', groupe: 'Formules', titre: 'Suivi cinétique : constante de vitesse à partir du temps de demi-réaction, durée d’une synthèse (BTS)', gen: genBcinCalcul, domaine: 'Suivi cinétique : loi de vitesse et loi d’Arrhenius' },
