@@ -108,9 +108,9 @@ export function SimulationJfi() {
       tache: { type: 'qcm', q: 'Combien de lectures faut-il au total ?', ordreFixe: true, bonne: 1, options: ['16 lectures', '32 lectures', '64 lectures', '24 lectures'],
         expl: 'u(x̄) est divisée par 2 si √n est multiplié par 2, donc si n est multiplié par 4 : 32 lectures. Doubler n ne divise u(x̄) que par √2 ≈ 1,4.', indice: 'u(x̄) = frac(s|√n) : par combien faut-il multiplier √n, puis n, pour diviser u(x̄) par 2 ?' } },
     { id: 'resultat', titre: 'Écrire le résultat',
-      texte: <>Pour le premier pH-mètre : x̄ = 4,055 et u(x̄) = 0,0057. Convention de la simulation : on arrondit l’incertitude-type à <strong>un chiffre significatif, par excès</strong>, puis on arrondit la moyenne au même rang décimal.</>,
+      texte: <>Pour le premier pH-mètre : x̄ = 4,055 et u(x̄) = 0,0057. Règle de la classe : si le premier chiffre de u est 1, 2, 3 ou 4, on garde <strong>deux chiffres significatifs</strong> ; s’il est 5, 6, 7, 8 ou 9, on n’en garde <strong>qu’un</strong>. On arrondit u au plus proche, puis la moyenne au même rang décimal.</>,
       tache: { type: 'qcm', q: 'Quelle écriture du résultat est correcte ?', ordreFixe: true, bonne: 0, options: ['pH = 4,055 ± 0,006', 'pH = 4,06 ± 0,006', 'pH = 4,055 ± 0,0057', 'pH = 4,0550 ± 0,006'],
-        expl: 'u = 0,0057 arrondie par excès à un chiffre significatif donne 0,006, soit 3 décimales ; x̄ s’écrit alors avec 3 décimales : 4,055. La moyenne et l’incertitude ont le même nombre de décimales.', indice: 'u arrondie à un chiffre significatif : combien de décimales ? x̄ doit avoir le même nombre.' } },
+        expl: 'Le premier chiffre de u = 0,0057 est 5 : on garde un seul chiffre significatif, soit 0,006, avec 3 décimales ; x̄ s’écrit alors avec 3 décimales : 4,055. La moyenne et l’incertitude ont le même nombre de décimales. Si u avait valu 0,0213 (premier chiffre 2), on aurait gardé deux chiffres significatifs : 0,021.', indice: 'Le premier chiffre de u est 5 : combien de chiffres significatifs garder pour u ? Combien de décimales cela fait-il ? x̄ doit avoir le même nombre.' } },
     { id: 'ecart', titre: 'Écart à la référence et incertitude',
       texte: <>Résultat : pH = 4,055 ± 0,006 (avec u(x̄) = 0,0057). Valeur de référence : 4,00. On compare l’<strong>écart</strong> |x̄ − x<sub>réf</sub>| à l’incertitude-type, en calculant leur rapport.</>,
       tache: { type: 'num', q: 'Rapport écart / u(x̄)', unite: '', vrai: (A.m - M.REF_PH) / A.u, tol: 0.07, affiche: v => nb(v, 1), cs: 2,
@@ -305,7 +305,7 @@ export function SimulationJfi() {
       <li><strong>Valeur de référence</strong> : supposée exacte (son incertitude est négligée devant celle de la mesure).</li>
       <li><strong>Compatibilité</strong> (convention de cette simulation) : un résultat est compatible avec la référence si |x̄ − x<sub>réf</sub>| &lt; 2 u. Ce seuil est une convention ; certains documents emploient un autre critère.</li>
       <li><strong>Parcours 3, durée de chute</strong> : valeurs inventées. La référence (caméra rapide, image par image) est supposée exacte. Le retard au lâcher de l’électroaimant (aimantation résiduelle, ici 0,013 s) est le même à chaque essai : erreur systématique. Les séries sont fabriquées par ordinateur (loi normale), avec des mesures indépendantes ; un histogramme range les mesures par classes de 0,01 s.</li>
-      <li><strong>Écriture du résultat</strong> : u arrondie à un chiffre significatif, par excès ; x̄ arrondie au même rang décimal.</li>
+      <li><strong>Écriture du résultat</strong> : règle de la classe, la même qu’à la simulation « Écrire un résultat avec son incertitude-type ». u s’écrit avec 2 chiffres significatifs si son premier chiffre est 1, 2, 3 ou 4, avec 1 seul s’il est 5, 6, 7, 8 ou 9 (arrondi au plus proche) ; x̄ est arrondie au même rang décimal. D’autres conventions existent.</li>
     </ul>);
   const panneauHypo = <div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>;
 
@@ -338,7 +338,7 @@ export function SimulationJfi() {
         <li>Fidélité : lectures peu dispersées (s petit). Justesse : moyenne proche de la référence. Une erreur systématique décale la moyenne et ne disparaît pas en répétant les mesures.</li>
         <li>Type A : u(x̄) = frac(s|√n) ; pour diviser u par 2, il faut 4 fois plus de lectures.</li>
         <li>Type B : a = frac(p|100) × lecture + n × (digit), u = frac(a|√3) (loi uniforme) ; lecture d’une graduation : u = frac(d|2√3).</li>
-        <li>Compatibilité (critère retenu) : |x̄ − x_réf| &lt; 2 u. Résultat : x̄ ± u, u à un chiffre significatif.</li>
+        <li>Compatibilité (critère retenu) : |x̄ − x_réf| &lt; 2 u. Résultat : x̄ ± u, u à 1 ou 2 chiffres significatifs (règle de la classe).</li>
       </ul>)}
     </Section>);
 
