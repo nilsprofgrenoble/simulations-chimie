@@ -120,7 +120,7 @@ export function optionsDefaut(cas, r) {
   return [cas.defaut, ...pris].sort(() => r() - 0.5);
 }
 export function optionsRemede(cas, r) {
-  const autres = Object.keys(REMEDES).filter(k => k !== cas.remede && !(cas.o.add && cas.o.add[k]));
+  const autres = Object.keys(REMEDES).filter(k => k !== cas.remede && !(cas.o.add && cas.o.add[k]) && !(k === 'rutile' && cas.o.pigment !== 'anatase'));
   const pris = autres.sort((a, b) => Math.sin(a.length * 5 + r() * 9) - Math.sin(b.length * 5 + r() * 9)).slice(0, 3);
   return [cas.remede, ...pris].sort(() => r() - 0.5);
 }
