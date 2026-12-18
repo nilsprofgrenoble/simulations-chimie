@@ -110,7 +110,7 @@ export const COUVERTURE = [
 
   // ───────────────── Terminale STL : SPCL (sciences physiques et chimiques en laboratoire) ─────────────────
   { id: 'TSTL-SPCL', niveau: 'TSTL', label: 'SPCL', parties: [
-    { th: MESURE, t: 'Incertitudes de type A et B, sources d’erreurs, incertitudes composées, justesse et fidélité', e: 'partiel', chap: 'tstl-mesure', reste: 'incertitude de type B, sources d’erreurs, incertitudes composées, justesse et fidélité' },
+    { th: MESURE, t: 'Incertitudes de type A et B, sources d’erreurs, incertitudes composées, justesse et fidélité', e: 'ok', chap: 'tstl-mesure' }, // 18 déc. 2026 : 78 (type A, écriture, erreur systématique) + 460 (type B, sources et poids, matériel, amélioration, relation fournie et logiciel, validation, protocoles comparés par histogrammes)
     { th: 'Chimie et développement durable', t: 'Solubilité : quotient de réaction, constante Ks, précipitation sélective, température', e: 'ok', chap: 'tstl-solubilite' },
     { th: 'Chimie et développement durable', t: 'Acides et bases : Ka, pKa, pH, tampon, titrages', e: 'ok', chap: 'tstl-acides-bases' },
     { th: 'Chimie et développement durable', t: 'Conductivité : loi de Kohlrausch, dosage et titrage conductimétriques', e: 'ok', chap: 'tstl-conductivite' },
@@ -151,7 +151,7 @@ export const COUVERTURE = [
   // ───────────────── Première STL : SPCL (sciences physiques et chimiques en laboratoire) ─────────────────
   // Programme : annexe 4 (spe645annexe422). Les simulations déjà existantes d'autres niveaux ne sont pas comptées tant que Nils n'a pas validé leur adéquation à la première STL.
   { id: '1STL-SPCL', niveau: '1STL', label: 'SPCL', parties: [
-    { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'ok', chap: 'stl1-mesure-incertitudes' },
+    { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'ok', chap: 'stl1-mesure-incertitudes' }, // complète depuis le 18 déc. 2026 (parcours 3 de la 371 : comparer deux méthodes par histogrammes, sources d’erreurs)
     { th: 'Chimie et développement durable', t: 'Sécurité : règles, EPI, pictogrammes, phrases H et P, FDS, règlement CLP', e: 'ok', chap: 'stl1-securite' },
     { th: 'Chimie et développement durable', t: 'Chimie verte : principes, utilisation atomique, recyclage et élimination des substances', e: 'ok', chap: 'stl1-synthese-environnement' },
     { th: 'Chimie et développement durable', t: 'Techniques de synthèse, extraction, distillation, recristallisation, CCM et rendement', e: 'ok', chap: 'stl1-separation-purification' },
@@ -169,7 +169,7 @@ export const COUVERTURE = [
   // Programme : annexe 3 (spe645annexe322). Partie « Mesure et incertitudes » commune avec la SPCL (même texte officiel).
   // Les simulations d'autres niveaux ne sont jamais comptées : chaque partie attend une simulation propre à la 1STL.
   { id: '1STL-PCM', niveau: '1STL', label: 'PCM', parties: [
-    { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'partiel', chap: 'stl1-mesure-incertitudes', reste: 'comparer deux méthodes de mesure à l’aide d’histogrammes' },
+    { th: MESURE, t: 'Sources d’erreurs, justesse et fidélité, incertitudes de type A et B', e: 'ok', chap: 'stl1-mesure-incertitudes' }, // 18 déc. 2026 : parcours 3 de la 371 (deux méthodes comparées par histogrammes, sources d’erreurs) ; mêmes capacités que la SPCL
     { th: 'Constitution de la matière', t: 'Schéma de Lewis, géométrie VSEPR et formes mésomères', e: 'ok', chap: 'stl1-pcm-structure' },
     { th: 'Constitution de la matière', t: 'Électronégativité, polarité, liaisons intermoléculaires et températures de changement d’état', e: 'ok', chap: 'stl1-pcm-structure' },
     { th: 'Constitution de la matière', t: 'Molécules organiques : formules, groupes caractéristiques, isomérie, Cram, nomenclature', e: 'ok', chap: 'stl1-pcm-structure' },
@@ -187,7 +187,7 @@ export const COUVERTURE = [
 
   // ───────────────── Terminale STL : PCM (physique-chimie et mathématiques) ─────────────────
   { id: 'TSTL-PCM', niveau: 'TSTL', label: 'PCM', parties: [
-    { th: MESURE, t: 'Incertitudes de type A et B, sources d’erreurs, justesse et fidélité', e: 'partiel', chap: 'tstl-mesure', reste: 'incertitude de type B, sources d’erreurs, incertitudes composées, justesse et fidélité' },
+    { th: MESURE, t: 'Incertitudes de type A et B, sources d’erreurs, justesse et fidélité', e: 'ok', chap: 'tstl-mesure' }, // 18 déc. 2026 : même partie que la SPCL (78 + 460)
     { th: 'Constitution de la matière', t: 'Structure spatiale : chiralité, énantiomères, diastéréoisomères, configuration R/S, Z et E', e: 'ok', chap: 'tstl-pcm-structure-spatiale' },
     { th: 'Transformation de la matière', t: 'Réactions acido-basiques : Ka, coefficient de dissociation, tampon, CO₂ dissous, extraction', e: 'ok', chap: 'tstl-pcm-reactions-acido-basiques' },
     { th: 'Transformation de la matière', t: 'Oxydo-réduction : nombre d’oxydation, demi-réactions, pile, quantité d’électricité', e: 'ok', chap: 'tstl-pcm-oxydoreduction' },

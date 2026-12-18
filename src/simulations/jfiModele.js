@@ -27,3 +27,10 @@ export const SERIE_A = [4.06, 4.03, 4.07, 4.05, 4.04, 4.08, 4.05, 4.06]; // fid�
 export const SERIE_B = [3.93, 4.08, 3.97, 4.06, 4.01, 3.92, 4.05, 3.98]; // juste, pas fidèle
 // conductimètre : lecture et notice
 export const COND = { L: 146.3, ref: 147.0, pct: 1.5, nd: 2, q: 0.1, calibreL: 146, q2: 1 };
+// parcours 3 « Comparer deux méthodes » : durée de chute d'une bille lâchée de 1,00 m (valeurs inventées, annoncées dans les hypothèses)
+// référence : durée mesurée image par image avec une caméra rapide ; méthode 1 : chronomètre à main (centième) ; méthode 2 : électroaimant + capteur de choc + chronomètre électronique (millième),
+// avec un retard au lâcher dû à l'aimantation résiduelle (erreur systématique de +0,013 s)
+export const CHUTE = { ref: 0.452, h: 1.00, n: 20,
+  m1: { ref: 0.452, biais: 0.002, sigma: 0.035, n: 20, q: 0.01, graine: 78 },
+  m2: { ref: 0.452, biais: 0.013, sigma: 0.002, n: 20, q: 0.001, graine: 3 } };
+export const SERIE_M1 = serie(CHUTE.m1), SERIE_M2 = serie(CHUTE.m2);

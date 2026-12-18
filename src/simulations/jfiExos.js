@@ -106,3 +106,68 @@ export const JFI_SAPP = [
     }),
   },
 ];
+
+// ───── Parcours 3 « Comparer deux méthodes » (18 déc. 2026) : sources d'erreurs ; séries indépendantes (histogramme, moyenne, écart-type) pour comparer des méthodes en justesse et fidélité ─────
+JFI_ANA.push(
+  { id: 'jfi-ana-deux-methodes', domaine: DOM, titre: 'Deux histogrammes, deux méthodes',
+    enonce: 'On mesure 20 fois la période d’un pendule par deux méthodes. Méthode A : un chronomètre déclenché à la main sur une oscillation. Méthode B : une cellule photoélectrique reliée à un chronomètre électronique, mal positionnée, qui déclenche toujours avec un même retard. La valeur de référence est connue. Sur le même axe, l’histogramme A est large et centré sur la référence ; l’histogramme B est étroit et entièrement d’un seul côté de la référence.',
+    q: 'Comment qualifier les deux méthodes ?', options: [
+      F('A est juste et fidèle ; B n’est ni juste ni fidèle', 'B est très peu dispersée : elle est fidèle.'),
+      V('A est juste mais peu fidèle ; B est fidèle mais pas juste', 'La largeur de l’histogramme renseigne sur la fidélité, sa position par rapport à la référence sur la justesse.'),
+      F('A est fidèle car centrée ; B est juste car étroite', 'On a inversé : centrée = juste, étroite = fidèle.'),
+    ],
+    justification: { q: 'Pourquoi ?', options: [
+      V('la dispersion (écart-type) mesure la fidélité, la position de la moyenne la justesse', 'Un retard toujours identique décale toutes les mesures : c’est une erreur systématique.'),
+      F('une méthode électronique est toujours plus juste qu’une méthode manuelle', 'Un appareil mal positionné ou mal étalonné peut être fidèle sans être juste.'),
+      F('plus un histogramme est étroit, plus sa moyenne est proche de la référence', 'Étroitesse et position sont indépendantes : une série peut être serrée et décalée.'),
+    ] } },
+  { id: 'jfi-ana-sources', domaine: DOM, titre: 'Repérer les sources d’erreurs',
+    enonce: 'Un élève mesure la température d’ébullition de l’eau avec un thermomètre à alcool gradué tous les degrés, en lisant la graduation de biais (sans placer l’œil au niveau du liquide). Le thermomètre n’a jamais été contrôlé. La pression ce jour-là n’est pas la pression normale.',
+    q: 'Laquelle de ces causes décale TOUJOURS dans le même sens toutes les lectures, si l’élève lit toujours de la même façon ?', options: [
+      F('la résolution du thermomètre, au degré près', 'La résolution limite la finesse de lecture, dans un sens ou dans l’autre selon la mesure.'),
+      F('le hasard des petites fluctuations de la température', 'Des fluctuations aléatoires dispersent les lectures, dans les deux sens.'),
+      V('la lecture de biais, toujours sous le même angle', 'Une erreur de parallaxe faite toujours de la même façon décale toutes les lectures du même côté : erreur systématique (opérateur).'),
+    ],
+    justification: { q: 'Comment la repérer ?', options: [
+      V('en comparant la moyenne à une valeur de référence connue', 'Une erreur systématique ne se voit pas dans la dispersion ; seule une référence la révèle.'),
+      F('en refaisant davantage de lectures et en prenant la moyenne', 'Moyenner réduit les erreurs aléatoires, pas un décalage commun à toutes les lectures.'),
+      F('en calculant l’écart-type des lectures', 'L’écart-type chiffre la dispersion, pas un décalage de toutes les lectures.'),
+    ] } },
+);
+JFI_VAL.push(
+  P({ id: 'jfi-val-fidele-juste', domaine: DOM, niveau: 2, titre: 'Plus fidèle, donc plus juste ?', plausible: false,
+    enonce: 'Deux méthodes mesurent 20 fois la même masse volumique (référence : 1,000 g/mL). Méthode 1 : moyenne 1,002 g/mL, écart-type 0,015 g/mL. Méthode 2 : moyenne 1,021 g/mL, écart-type 0,002 g/mL. Une élève conclut : « la méthode 2 est la meilleure, car elle est plus fidèle, donc plus juste ».',
+    reperes: [['Fidélité', 'dispersion des mesures (écart-type)'], ['Justesse', 'écart entre la moyenne et la référence']],
+    estimation: { q: 'Quelle méthode a la moyenne la plus proche de la référence ?', aide: 'Comparez |1,002 − 1,000| et |1,021 − 1,000|.', conclusion: 'La méthode 1 est la plus juste ; la méthode 2 est fidèle mais décalée : la conclusion n’est pas plausible.', options: [
+      V('la méthode 1 : écart de 0,002 g/mL', 'La méthode 2 est décalée de 0,021 g/mL, dix fois plus.'),
+      F('la méthode 2 : son écart-type est plus petit', 'L’écart-type renseigne sur la fidélité, pas sur la justesse.'),
+      F('les deux sont aussi proches l’une que l’autre', 'Les écarts à la référence sont très différents (0,002 et 0,021 g/mL).'),
+    ] },
+    ver: 'La méthode 2 est plus fidèle (écart-type 7 fois plus petit) mais pas juste : sa moyenne est décalée de 0,021 g/mL, plus de 10 fois son écart-type. Fidélité et justesse sont deux qualités différentes ; un décalage commun à toutes les mesures est une erreur systématique.',
+    q2: 'Quelle erreur a commise l’élève ?',
+    options: [
+      V('elle a confondu fidélité et justesse', 'Une méthode peut être fidèle et décalée : il faut aussi comparer la moyenne à la référence.'),
+      F('elle aurait dû comparer les étendues au lieu des écarts-types', 'L’étendue et l’écart-type décrivent tous deux la dispersion, donc la fidélité.'),
+      F('elle aurait dû faire plus de 20 mesures pour conclure', 'Plus de mesures ne corrigeraient pas le décalage de la méthode 2.'),
+    ] }),
+);
+JFI_SAPP.push({
+  id: 'jfi-sapp-methodes', domaine: DOM, titre: 'Comparer deux méthodes : repérer les données utiles', noms: ['Incertitude-type de la moyenne', 'Compatibilité avec la référence'],
+  gen: () => ({ m1: tire([0.453, 0.455, 0.451]), s1: tire([0.031, 0.036, 0.040]), m2: tire([0.463, 0.466, 0.468]), s2: tire([0.002, 0.003]), T: tire([19, 22]) }),
+  build: epure((p, k) => {
+    const f = v => String(v).replace('.', ',');
+    const tokens = {
+      ref: tok('0,452 s', 'Durée de référence (caméra rapide)', 0.452, 's'), n: tok('20 mesures', 'Nombre de mesures par méthode', 20, ''),
+      m1: tok(`${f(p.m1)} s`, 'Moyenne de la méthode 1', p.m1, 's'), s1: tok(`${f(p.s1)} s`, 'Écart-type de la méthode 1', p.s1, 's'),
+      m2: tok(`${f(p.m2)} s`, 'Moyenne de la méthode 2', p.m2, 's'), s2: tok(`${f(p.s2)} s`, 'Écart-type de la méthode 2', p.s2, 's'),
+      h: tok('1,00 m', 'Hauteur de chute', 1, 'm'), T: tok(`${p.T} °C`, 'Température de la salle', p.T, '°C'),
+    };
+    const raisons = { h: 'La hauteur est la même pour les deux méthodes : elle n’intervient pas.', T: 'La température de la salle n’intervient pas.', m1: 'Seule la méthode 2 est étudiée ici.', s1: 'Seule la méthode 2 est étudiée ici.' };
+    const debut = ['Une bille tombe de ', T('h'), ' dans une salle à ', T('T'), '. On fait ', T('n'), ' indépendantes avec chacune des deux méthodes. Méthode 1 : moyenne ', T('m1'), ', écart-type ', T('s1'), '. Méthode 2 : moyenne ', T('m2'), ', écart-type ', T('s2'), '. Référence : ', T('ref'), '. '];
+    return k === 0
+      ? { tokens, derivees: ['type A : incertitude-type de la moyenne d’une série'], texte: [...debut, 'Quelle est l’incertitude-type de la moyenne de la méthode 2 ?'], utiles: ['n', 's2'], raisons: { ...raisons, ref: 'La référence sert à juger la justesse, pas à évaluer u.', m2: 'La moyenne n’intervient pas dans le calcul de u.' },
+        cherche: { bonne: 'L’incertitude-type u(x̄) de la moyenne de la méthode 2 (en s)', faux: ['L’écart-type s de la méthode 2', 'L’écart entre la moyenne et la référence', 'La moyenne de la méthode 2'] }, manque: null, solution: { txt: 'u = frac(s|√n)', val: p.s2 / Math.sqrt(20), u: 's' } }
+      : { tokens, derivees: ['u(x̄) = frac(s|√n)'], texte: [...debut, 'Le résultat de la méthode 2 est-il compatible avec la référence ?'], utiles: ['ref', 'm2', 's2', 'n'], raisons,
+        cherche: { bonne: 'Le rapport entre l’écart à la référence et l’incertitude-type u(x̄) (sans unité)', faux: ['L’écart-type de la méthode 2', 'La moyenne des deux méthodes', 'L’écart entre les deux moyennes'] }, manque: null, solution: { txt: 'rapport = frac(|x̄ − t_réf||u)', val: Math.abs(p.m2 - 0.452) / (p.s2 / Math.sqrt(20)), u: '' } };
+  }),
+});

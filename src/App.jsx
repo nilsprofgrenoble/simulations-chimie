@@ -350,6 +350,7 @@ const SimulationSolcolBts = paresseux(() => import("./simulations/SolcolBts"), "
 const SimulationChaineMesureBts = paresseux(() => import("./simulations/ChaineMesureBts"), "SimulationChaineMesureBts");
 const SimulationPrepSolutionsBts = paresseux(() => import("./simulations/PrepSolutionsBts"), "SimulationPrepSolutionsBts");
 const SimulationProtoSynBts = paresseux(() => import("./simulations/ProtoSynBts"), "SimulationProtoSynBts");
+const SimulationIncertitudeTitrage = paresseux(() => import("./simulations/IncertitudeTitrage"), "SimulationIncertitudeTitrage");
 const SimulationLongeviteBts = paresseux(() => import("./simulations/LongeviteBts"), "SimulationLongeviteBts");
 const SimulationProtectionBts = paresseux(() => import("./simulations/ProtectionSupportsBts"), "SimulationProtectionBts");
 const SimulationAdherenceBts = paresseux(() => import("./simulations/AdherenceBts"), "SimulationAdherenceBts");
@@ -973,6 +974,7 @@ const SIMULATIONS = [
   { id:456, label:"Chaîne de mesure au laboratoire : choisir, adapter, étalonner, détecter une défaillance", niveau:"BTS", icon:"🌡️", color:"#0369a1", component: SimulationChaineMesureBts },
   { id:457, label:"Préparer une solution au laboratoire : verrerie, produits, protocole, conservation", niveau:"BTS", icon:"⚗️", color:"#1d4ed8", component: SimulationPrepSolutionsBts },
   { id:458, label:"Protocole de synthèse : montages, sécurité et rendement", niveau:"BTS", icon:"⚗️", color:"#b45309", component: SimulationProtoSynBts },
+  { id:460, label:"Incertitude d’un titrage : sources d’erreurs, poids et amélioration du protocole", niveau:"TSTL", icon:"📏", color:"#0f766e", component: SimulationIncertitudeTitrage },
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },

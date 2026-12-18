@@ -23,6 +23,9 @@ export const CAS_DOUTEUX = {
 //   ΔG° = −RT ln K° : « Relier l'enthalpie libre standard de réaction à la constante thermodynamique d'équilibre » (S6) ; HLB du mélange : « méthode du RHLB (HLB requis) » (S7) ; W = γ(1 + cos θ) : « Loi de Young-Dupré » (S7).
 export const RELATIONS_COMPLEMENTAIRES = {
   // Validé par Nils le 13 déc. : tache de diffraction d'un télescope (SAPP795, 796, 798)
+  // 18 déc. 2026 (sim 460 et parcours 3 de la 371) : « Procéder à une évaluation de type B … en exploitant une relation fournie » ; « Évaluer, à l’aide d’une relation fournie …
+  // l’incertitude-type d’une mesure … plusieurs sources d’erreurs » ; « Valider un résultat en évaluant la différence … en fonction de l’incertitude-type » (TSTL, SPCL et PCM) ;
+  // 1STL : « Procéder à une évaluation de type A » et « Discuter de la validité d’un résultat en comparant la différence … et l’incertitude-type ».
   'tstl-ondes-telescope': [
     "θ = 1,22 frac(λ|D)",
     "D = 1,22 frac(λ|α)",
@@ -371,6 +374,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
   'stl1-mesure-incertitudes': [
     "a = frac(p|100) · L + n · q",
     "u = frac(a|√3)",
+    "u = frac(s|√n)",
   ],
   'stl1-pcm-acides-bases': [
     "pH = -log [H₃O⁺]",
@@ -633,6 +637,9 @@ export const RELATIONS_COMPLEMENTAIRES = {
   'tstl-mesure': [
     "u = frac(s|sqrt(n))",
     "U = k · u",
+    "u = frac(a|√3)",
+    "u_r(V_A) = frac(u(V_A)|V_A)",
+    "u_r(c_A) = sqrt(u_r(c_B)² + u_r(V_A)² + u_r(V_E)²)",
   ],
   'tstl-ondes': [
     "f = frac(1|T)",

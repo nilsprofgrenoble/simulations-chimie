@@ -130,3 +130,56 @@ export function CourbeUn({ us = [], N = 10, sigma = 0.03, aria }) {
       <text x={x1} y={yH + 16} textAnchor="end" fontSize="12.5" fontWeight="700" fill={ORANGE}>courbe attendue (dispersion réglée / √n)</text>
     </svg>);
 }
+
+// parcours 3 : chute d'une bille, deux méthodes de chronométrage (methode : 1 chronomètre à main, 2 électroaimant et capteur de choc, 0 les deux)
+export function ChuteScene({ methode = 0, affiche1 = null, affiche2 = null, aria }) {
+  const chrono = (x, y, txt, titre, num) => (<g>
+    <rect x={x} y={y} width="100" height="62" rx="10" fill={num ? '#e2e8f0' : '#fef3c7'} stroke="#64748b" strokeWidth="2"/>
+    <rect x={x + 8} y={y + 9} width="84" height="30" rx="5" fill="#0f172a"/>
+    <text x={x + 50} y={y + 31} textAnchor="middle" fontSize="18" fontWeight="800" fill="#86efac" fontFamily="monospace">{txt}</text>
+    <text x={x + 50} y={y + 55} textAnchor="middle" fontSize="12" fontWeight="700" fill={GRIS}>{titre}</text>
+  </g>);
+  const deux = methode === 0;
+  return (
+    <svg viewBox="0 0 360 240" role="img" aria-label={aria || 'Bille lâchée d’une hauteur de 1,00 m : chronométrage à la main ou par un électroaimant relié à un chronomètre électronique et un capteur de choc.'} style={svgBase}>
+      <rect x="4" y="6" width="352" height="230" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+      <rect x="96" y="22" width="8" height="186" rx="3" fill="#94a3b8"/><rect x="40" y="208" width="140" height="8" rx="3" fill="#94a3b8"/>
+      {(methode !== 1) && <g><rect x="56" y="26" width="44" height="22" rx="4" fill="#475569"/><text x="78" y="41" textAnchor="middle" fontSize="11" fontWeight="700" fill="white">aimant</text></g>}
+      {methode === 1 && <path d="M44 34 q10 -10 22 -2 l8 10 q-10 8 -20 4 z" fill="#fcd34d" stroke="#b45309" strokeWidth="1.5"/>}
+      <circle cx="78" cy="58" r="9" fill="#64748b" stroke={ENCRE} strokeWidth="1.5"/>
+      <line x1="78" y1="70" x2="78" y2="196" stroke={BLEU} strokeWidth="1.6" strokeDasharray="4 4"/>
+      <rect x="54" y="198" width="48" height="10" rx="2" fill={methode !== 1 ? '#0e7490' : '#cbd5e1'}/>
+      <line x1="30" y1="58" x2="30" y2="204" stroke={ENCRE} strokeWidth="1.4"/><line x1="24" y1="58" x2="36" y2="58" stroke={ENCRE}/><line x1="24" y1="204" x2="36" y2="204" stroke={ENCRE}/>
+      <text x="24" y="134" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={ENCRE} transform="rotate(-90 24 134)">h = 1,00 m</text>
+      {methode !== 2 && chrono(deux ? 128 : 200, deux ? 30 : 70, affiche1 == null ? '0,00' : nbf(affiche1, 2), '1 : à main', false)}
+      {methode !== 1 && chrono(deux ? 240 : 200, deux ? 30 : 70, affiche2 == null ? '0,000' : nbf(affiche2, 3), '2 : électronique', true)}
+      {methode !== 1 && <g><polyline points={`100,28 100,16 ${deux ? 290 : 250},16 ${deux ? 290 : 250},${deux ? 30 : 70}`} fill="none" stroke={GRIS} strokeWidth="1.6"/><polyline points={`102,203 ${deux ? 300 : 262},203 ${deux ? 300 : 262},${deux ? 92 : 132}`} fill="none" stroke={GRIS} strokeWidth="1.6"/>
+        <text x="112" y="228" textAnchor="start" fontSize="12" fill={GRIS}>capteur de choc</text></g>}
+      {deux && <text x="240" y="132" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={VERT}>référence : caméra rapide</text>}
+      {deux && <text x="240" y="150" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={VERT}>t = 0,452 s</text>}
+    </svg>);
+}
+
+// parcours 3 : deux histogrammes sur le même axe (classes de 0,01 s), valeur de référence, moyennes
+export function HistoDeux({ s1 = [], s2 = [], vref = null, montreMoy = false, lo = 0.35, hi = 0.57, pas = 0.01, aria }) {
+  const x0 = 24, x1 = 340, n = Math.round((hi - lo) / pas), X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0), lw = (x1 - x0) / n;
+  const cpt = xs => { const c = Array(n).fill(0); xs.forEach(v => { const i = Math.floor((v - lo) / pas + 1e-6); if (i >= 0 && i < n) c[i] += 1; }); return c; };
+  const rows = [[s1, '#ea580c', 'méthode 1 : chronomètre à main', 30], [s2, BLEU, 'méthode 2 : électroaimant et capteur', 124]].filter(r => r[0].length);
+  const moy = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const H = 230;
+  return (
+    <svg viewBox={`0 0 360 ${H}`} role="img" aria-label={aria || `Histogrammes des durées de chute mesurées par deux méthodes${vref != null ? `, référence ${nbf(vref, 3)} s` : ''}.`} style={svgBase}>
+      <rect x="4" y="6" width="352" height={H - 12} rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+      {vref != null && <line x1={X(vref)} y1="22" x2={X(vref)} y2="196" stroke={VERT} strokeWidth="2.2" strokeDasharray="5 3"/>}
+      {rows.map(([xs, c, nom, y0]) => { const k = cpt(xs), cm = Math.max(4, ...k), yB = y0 + 72; return (<g key={nom}>
+        <text x={x0} y={y0 + 10} fontSize="12.5" fontWeight="800" fill={c} stroke="white" strokeWidth="3" paintOrder="stroke">{nom}</text>
+        {k.map((v, i) => v > 0 && <rect key={i} x={x0 + i * lw + 0.5} y={yB - 54 * v / cm} width={lw - 1} height={54 * v / cm} fill={c} opacity="0.85"/>)}
+        <line x1={x0} y1={yB} x2={x1} y2={yB} stroke="#94a3b8"/>
+        {montreMoy && <line x1={X(moy(xs))} y1={yB - 60} x2={X(moy(xs))} y2={yB} stroke={ENCRE} strokeWidth="2.4"/>}
+      </g>); })}
+      <line x1={x0} y1="198" x2={x1} y2="198" stroke={ENCRE} strokeWidth="1.6"/>
+      {[0.36, 0.40, 0.44, 0.48, 0.52, 0.56].map(v => <g key={v}><line x1={X(v)} y1="198" x2={X(v)} y2="203" stroke={ENCRE}/><text x={X(v)} y="216" textAnchor="middle" fontSize="12.5" fill={GRIS}>{nbf(v, 2)}</text></g>)}
+      <text x={x1} y="230" textAnchor="end" fontSize="12" fontWeight="700" fill={ENCRE}>durée de chute (s)</text>
+      {vref != null && <text x={X(vref) + 5} y="30" fontSize="12" fontWeight="800" fill={VERT} stroke="white" strokeWidth="3" paintOrder="stroke">réf.</text>}
+    </svg>);
+}

@@ -3194,6 +3194,25 @@ function genJfiCalcul() {
   filtrer([q1, q2, q3]);
   return { intro, questions: [q1, q2, q3], retenir: ['Notice : a = frac(p|100) × lecture + n × (valeur d’un digit).', 'Type B, loi uniforme : u = frac(a|√3).', 'Compatibilité avec une référence (critère retenu) : |écart| < 2 u.'] };
 }
+// Sim 460 (TSTL) : incertitude d'un titrage : relation fournie (somme des carrés des incertitudes relatives), puis UN calcul de u(c_A)
+function genItaCalcul() {
+  let urB, urA, urE, cA;
+  do { urB = tire([0.12, 0.23, 0.3]); urA = tire([0.12, 0.15, 0.2, 1.2]); urE = tire([0.25, 0.3, 0.45, 0.6]); cA = tire([0.0524, 0.0812, 0.0968, 0.1240]); } while (urA === 1.2 && urE > 0.5);
+  const ur = Math.sqrt(urB * urB + urA * urA + urE * urE) / 100, u = ur * cA;
+  const g = (v, d = 2) => FM.nbf(v, d);
+  const intro = `Titrage direct d’une solution d’acide : c_A = frac(c_B × V_E|V_A). Le résultat est c_A = ${g(cA, 4)}${NB}mol/L. Le budget d’incertitude donne les incertitudes-types relatives : u_r(c_B) = ${g(urB, 2)}${NB}% ; u_r(V_A) = ${g(urA, 2)}${NB}% ; u_r(V_E) = ${g(urE, 2)}${NB}%. Les sources sont indépendantes.`;
+  const opts = [<>u<sub>r</sub>(c<sub>A</sub>) = √(u<sub>r</sub>(c<sub>B</sub>)² + u<sub>r</sub>(V<sub>A</sub>)² + u<sub>r</sub>(V<sub>E</sub>)²)</>, <>u<sub>r</sub>(c<sub>A</sub>) = u<sub>r</sub>(c<sub>B</sub>) + u<sub>r</sub>(V<sub>A</sub>) + u<sub>r</sub>(V<sub>E</sub>)</>,
+    <>u<sub>r</sub>(c<sub>A</sub>) = u<sub>r</sub>(c<sub>B</sub>) × u<sub>r</sub>(V<sub>E</sub>) × u<sub>r</sub>(V<sub>A</sub>)</>, <>u<sub>r</sub>(c<sub>A</sub>) = √(u<sub>r</sub>(c<sub>B</sub>) + u<sub>r</sub>(V<sub>A</sub>) + u<sub>r</sub>(V<sub>E</sub>)), sans élever au carré</>];
+  const q1 = { id: 'i0', type: 'qcm', q: <>Quelle relation (fournie, sources indépendantes) donne l’incertitude-type relative u<sub>r</sub>(c<sub>A</sub>) ?</>, options: opts, bonne: 0,
+    aide: 'Pour des sources indépendantes, on ajoute les carrés des incertitudes relatives, puis on prend la racine.',
+    expl: <>On compose en quadrature : u<sub>r</sub>(c<sub>A</sub>) = √(somme des carrés). La somme simple surestime ; le produit n’a pas de sens.</> };
+  const q2 = { id: 'i1', type: 'num', q: <>Calculez d’un seul coup l’<b>incertitude-type u(c<sub>A</sub>)</b>, en mol/L : u(c<sub>A</sub>) = c<sub>A</sub> × u<sub>r</sub>(c<sub>A</sub>), les pourcentages étant convertis (1 % = 0,01).</>, unite: 'mol/L', vrai: u, tolRel: 0.04, csMin: 2,
+    aide: <>u(c<sub>A</sub>) = c<sub>A</sub> × √((u<sub>r</sub>(c<sub>B</sub>))² + (u<sub>r</sub>(V<sub>A</sub>))² + (u<sub>r</sub>(V<sub>E</sub>))²), avec les u<sub>r</sub> écrites sans % (0,23 % = 0,0023).</>,
+    pieges: [[100 * u, 'Vous avez oublié de convertir les pourcentages : 1 % = 0,01.'], [cA * (urB + urA + urE) / 100, 'Vous avez additionné les incertitudes relatives : il faut la racine de la somme des carrés.'], [ur, 'C’est u_r(c_A), sans unité : multipliez par c_A.']],
+    expl: <>u(c<sub>A</sub>) = {g(cA, 4)} × √({g(urB / 100, 4)}² + {g(urA / 100, 4)}² + {g(urE / 100, 4)}²) = <b>{g(u, 6)}{NB}mol/L</b> (u<sub>r</sub>(c<sub>A</sub>) = {g(100 * ur, 2)}{NB}%).</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Sources indépendantes : u_r(c_A) = sqrt(u_r(c_B)² + u_r(V_A)² + u_r(V_E)²).', 'u = u_r × valeur : u_r sans unité, u dans l’unité de la grandeur.', 'La plus grande incertitude relative domine : c’est elle qu’on réduit d’abord.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10703,6 +10722,7 @@ const FAMILLES_BRUTES = [
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : commande nécessaire, écart statique et commande du régulateur (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-ins-calcul', groupe: 'Formules', titre: 'Instruments de mesure : lecture d’une graduation, série répétée et voltmètre sur un calibre (première STL)', gen: genInsCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
+  { id: 'ita-calcul', groupe: 'Formules', titre: 'Incertitude d’un titrage : composer les incertitudes relatives et calculer u(c_A) (terminale STL)', gen: genItaCalcul, domaine: 'Mesure et incertitudes' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },
   { id: 'ab1-calcul', groupe: 'Formules', titre: 'pH, concentration en ions oxonium et produit ionique de l’eau (première STL)', gen: genAb1Calcul, domaine: 'Acides et bases : pH, force, pKa et tampon' },
