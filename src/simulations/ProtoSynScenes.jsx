@@ -68,6 +68,7 @@ export function MontageScene({ cle, faites = null, marche = false, t = 0, etroit
   const larg = gauche => Math.max(0, ...legTout.filter(r => r.gauche === gauche).map(r => texteLeg(r.v).length * s * 0.56 + 34));
   const mg = legendes && !num ? Math.max(marge * 0.5, larg(true)) : marge, md = legendes && !num ? Math.max(marge * 0.5, larg(false)) : marge;
   const vb = [x0 - mg, yMin - 8, x1 - x0 + mg + md, yMax - yMin + 30];
+  if (num && vb[2] < vb[3] * 0.82) { const dw = vb[3] * 0.82 - vb[2]; vb[0] -= dw / 2; vb[2] += dw; }   // téléphone : pas de bandes vides de part et d’autre
   const tri = [...l].sort((a, b) => (a.v === 'potence' ? -1 : 0) - (b.v === 'potence' ? -1 : 0));
   const P = v => l.filter(p => p.v === v);
   // ----- ce qui bouge -----
@@ -111,7 +112,7 @@ export function MontageScene({ cle, faites = null, marche = false, t = 0, etroit
   }
   const aria = label || `${M.MONTAGES[cle].nom} : ${ici.length ? [...new Set(l.map(p => NOM_LEG[p.v] || p.v))].join(', ') : 'paillasse vide'}${marche ? ', en fonctionnement' : ''}`;
   return (<div><Titre titre={titre}/>
-    <svg viewBox={vb.join(' ')} className={sansZoom ? 'sans-zoom' : undefined} style={{ ...cadre, maxWidth: maxW }} role="img" aria-label={aria}>
+    <svg viewBox={vb.join(' ')} className={sansZoom ? 'sans-zoom' : undefined} style={{ ...cadre, maxWidth: maxW, maxHeight: etroit ? '48vh' : 620 }} role="img" aria-label={aria}>
       <rect x={vb[0]} y={BANC} width={vb[2]} height={vb[1] + vb[3] - BANC} fill="#c08a55"/>
       <rect x={vb[0]} y={BANC} width={vb[2]} height="6" fill="#d9a06b"/>
       {tri.map((p, i) => <g key={p.uid} dangerouslySetInnerHTML={{ __html: pieceSvg(p, `${uid}${p.uid}${i}`) }}/>)}
@@ -119,7 +120,7 @@ export function MontageScene({ cle, faites = null, marche = false, t = 0, etroit
       {effets}
       {!num && leg.map(r => { const v = cibles.find(c => c.cle === r.cle).v; return <Leg key={r.id} x={r.x} y={r.y} px={r.px} py={r.py} t={texteLeg(v)} s={s} a={r.gauche ? 'end' : 'start'}/>; })}
       {num && [...vus].map((v, k) => { const c = cibles.find(x => x.cle === poses[v]); return <g key={v}><circle cx={c.x} cy={c.y} r={s * 0.78} fill="#c2410c" stroke="#fff" strokeWidth="2.5"/><text x={c.x} y={c.y + s * 0.36} textAnchor="middle" fontSize={s} fontWeight="800" fill="#fff">{k + 1}</text></g>; })}
-      {!ici.length && <Tx x={milieu} y={BANC - 120} s={s * 1.1} c={GRIS} w={600}>paillasse vide : posez la première pièce</Tx>}
+      {!ici.length && <><Tx x={milieu} y={BANC - 150} s={s * 0.95} c={GRIS} w={600}>paillasse vide</Tx><Tx x={milieu} y={BANC - 150 + s * 1.3} s={s * 0.8} c={GRIS} w={600}>touchez une pièce</Tx><Tx x={milieu} y={BANC - 150 + s * 2.5} s={s * 0.8} c={GRIS} w={600}>du matériel</Tx></>}
     </svg>
     {num && vus.size > 0 && <ol style={{ margin: '6px 0 0', paddingLeft: 26, fontSize: 14, lineHeight: 1.45, color: INK, columns: 2, columnGap: 18 }}>{[...vus].map(v => <li key={v}>{texteLeg(v)}</li>)}</ol>}</div>);
 }
