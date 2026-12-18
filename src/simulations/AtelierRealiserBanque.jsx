@@ -3429,6 +3429,24 @@ function genBrecCalcul() {
   filtrer([q1, q2]);
   return { intro, questions: [q0, q1, q2], retenir: ['Volume minimal : V = frac(m|s(à chaud)) ; V en L si s est en g/L.', 'Masse perdue = s(à froid) × V ; η = frac(m − s(à froid) × V|m).'] };
 }
+// Sim 448 (BTS) : essais d'adhérence : contrainte d'arrachement (plot circulaire) et résistance au pelage (force par largeur)
+function genAdhCalcul() {
+  const d = tire([14, 20, 50]), sig = tire([1.5, 2.4, 3.6, 5.0, 6.8]), F = Math.round(sig * Math.PI * d * d / 4 / 10) * 10, S = Math.PI * d * d / 4, vrai = F / S;
+  const b = tire([19, 25, 50]), Fp = tire([6, 9, 12, 18]);
+  const g = (v, k = 2) => FM.nbf(v, k);
+  const intro = `Essai d’arrachement : un plot de ${d}${NB}mm de diamètre, collé sur une peinture, se décolle sous ${F}${NB}N. Essai de pelage : un ruban de ${b}${NB}mm de large se décolle avec une force moyenne de ${Fp}${NB}N.`;
+  const b0 = 'σ = frac(4 × F|π × d²)', o0 = melange([b0, 'σ = frac(F|π × d²)', 'σ = frac(π × d²|4 × F)', 'σ = frac(4 × F|π × d)']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Avec σ = <Frac haut="F" bas="S" /> et S = <Frac haut="π × d²" bas="4" />, quelle relation donne la <b>contrainte d’arrachement</b> ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Remplacez S par son expression.', expl: <>S = <Frac haut="π × d²" bas="4" />, donc σ = <Frac haut="F" bas="S" /> = <Frac haut="4 × F" bas="π × d²" /> ; avec F en N et d en mm, σ est en N/mm², c’est-à-dire en MPa.</> };
+  const q1 = { id: 'p1', type: 'num', q: <>Calculez la <b>contrainte d’arrachement</b> σ, en MPa.</>, unite: 'MPa', vrai, tolRel: 0.02, csMin: 2,
+    aide: <>σ = <Frac haut="4 × F" bas="π × d²" /> avec d en mm : le résultat est en N/mm², soit en MPa.</>, pieges: [[F / (Math.PI * d * d), 'Il manque le facteur 4 : S = π × d² / 4.'], [F / (Math.PI * d), 'Le diamètre doit être au carré.'], [F / (Math.PI * d * d / 4) * 1e6, 'Gardez d en mm : 1 N/mm² = 1 MPa.']],
+    expl: <>σ = <Frac haut={`4 × ${F}`} bas={`π × ${d}²`} /> ≈ <b>{g(vrai, 1)}{NB}MPa</b>.</> };
+  const pel = Fp / (b / 10);
+  const q2 = { id: 'p2', type: 'num', q: <>Calculez la <b>résistance au pelage</b>, en N par cm de largeur.</>, unite: 'N/cm', vrai: pel, tolRel: 0.02, csMin: 2,
+    aide: <>Résistance au pelage = <Frac haut="F" bas="b" /> avec b en cm.</>, pieges: [[Fp / b, 'La largeur doit être en cm.'], [Fp * b / 10, 'Il faut diviser la force par la largeur.']],
+    expl: <><Frac haut={`${Fp} N`} bas={`${g(b / 10, 1)} cm`} /> ≈ <b>{g(pel, 1)}{NB}N/cm</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Arrachement : σ = frac(F|S) avec S = frac(π × d²|4) ; N/mm² = MPa.', 'Pelage : force divisée par la largeur (N/cm), à angle et vitesse donnés.'] };
+}
 // Sim 444 (BTS) : taux d'évaporation d'un solvant (durées t₉₀), taux de COV en masse et teneur en COV en g/L d'un produit formulé
 function genVcovCalcul() {
   let t90r, t90s, E, mCov, mTot, rho, pct, gl;
@@ -10543,6 +10561,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'adh-calcul', groupe: 'Formules', titre: 'Adhérence : contrainte d’arrachement d’un plot et résistance au pelage (BTS)', gen: genAdhCalcul, domaine: 'Adhérence : mécanismes, tests et rupture' },
   { id: 'brec-calcul', groupe: 'Formules', titre: 'Recristallisation : volume minimal de solvant bouillant et rendement (BTS)', gen: genBrecCalcul, domaine: 'Recristallisation : choisir le solvant et purifier' },
   { id: 'bcin-calcul', groupe: 'Formules', titre: 'Suivi cinétique : constante de vitesse à partir du temps de demi-réaction, durée d’une synthèse (BTS)', gen: genBcinCalcul, domaine: 'Suivi cinétique : loi de vitesse et loi d’Arrhenius' },
   { id: 'vap-calcul', groupe: 'Formules', titre: 'Entraînement à la vapeur : masses d’espèce organique et d’eau dans le distillat (BTS)', gen: genVapCalcul, domaine: 'Entraînement à la vapeur et distillation sous pression réduite' },

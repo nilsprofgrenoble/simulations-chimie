@@ -211,6 +211,15 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "η = frac(m(cristaux)|m(départ))",
     "η = frac(m − s(à froid) × V|m)",
   ],
+  'bts-materiaux': [
+    // adhérence (sim 448) : « Mettre en œuvre différents tests d’adhérence : quadrillage, arrachement, pelage… »
+    "σ = frac(F|S)",
+    "S = frac(π × d²|4)",
+    "σ = frac(F|S) avec S = frac(π × d²|4)",
+    "σ = frac(4 × F|π × d²)",
+    "résistance au pelage = frac(F|b)",
+    "résistance au pelage = frac(F|b), b en cm",
+  ],
   'bts-polymeres': [
     // « Pour aller plus loin » (cours de Mme Bonnet, hors référentiel ; ajout demandé par Nils le 17 déc. 2026), sim 439 parcours 2
     "M_n = frac(Σ Nᵢ·Mᵢ|Σ Nᵢ)",

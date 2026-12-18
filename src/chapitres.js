@@ -159,6 +159,7 @@ export const CHAPITRES = [
   { id: 'bts-films', niveau: 'BTS', rubrique: 'Formulation', label: '🎨 Films et séchage', sims: [14, 101], domaines: ['Formulation', 'Séchage'], hors: ['37:prevoir:for-hansen-composantes', '37:prevoir:for-hansen-red', '37:prevoir:for-hansen-melange', '37:prevoir:for-hansen-r0', '37:prevoir:for-hansen-evaporation', '77:plausible:for-hansen-ra-sans-racine', '77:plausible:for-hansen-red-ethanol-ok', '77:plausible:for-hansen-melange-moyenne-red', '34:for-hansen-sapp-donnees', '37:prevoir:for-solv-ana-pinceau', '37:prevoir:for-solv-ana-sechage-melange', '34:for-cov-sapp-formule', '77:plausible:for-cov-val-eau', '77:plausible:for-hlb-melange-ok'] },
   { id: 'bts-couleur-produire', niveau: 'BTS', rubrique: 'Formulation', label: '💡 Aspect : produire les couleurs', sims: [299, 249], domaines: ['Couleur : synthèses additive et soustractive', 'Couleur : éclairage, réflectance et métamérisme'] },
   { id: 'bts-couleur-mesurer', niveau: 'BTS', rubrique: 'Formulation', label: '📏 Aspect : mesurer les couleurs', sims: [248, 247], domaines: ['Couleur : lire le diagramme de chromaticité', 'Couleur : lire L*a*b* et calculer un écart'] },
+  { id: 'bts-materiaux', niveau: 'BTS', rubrique: 'Formulation', label: '🧱 Matériaux : adhérence et résistance mécanique', sims: [448], domaines: ['Adhérence : mécanismes, tests et rupture'] },
 ];
 
 export const MAX_CHAPITRES = 3;
