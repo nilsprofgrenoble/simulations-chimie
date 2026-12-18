@@ -341,6 +341,7 @@ const SimulationEquilibreTemperature = paresseux(() => import("./simulations/Equ
 const SimulationCatalyse = paresseux(() => import("./simulations/Catalyse"), "SimulationCatalyse");
 const SimulationVolatiliteCOV = paresseux(() => import("./simulations/VolatiliteCOV"), "SimulationVolatiliteCOV");
 const SimulationEntrainementVapeur = paresseux(() => import("./simulations/EntrainementVapeur"), "SimulationEntrainementVapeur");
+const SimulationSuiviCinBts = paresseux(() => import("./simulations/SuiviCinBts"), "SimulationSuiviCinBts");
 const SimulationDsc = paresseux(() => import("./simulations/Dsc"), "SimulationDsc");
 const SimulationStructPoly = paresseux(() => import("./simulations/StructPoly"), "SimulationStructPoly");
 const SimulationPolymerisation = paresseux(() => import("./simulations/Polymerisation"), "SimulationPolymerisation");
@@ -947,6 +948,7 @@ const SIMULATIONS = [
   { id:443, label:"Catalyse : homogène, hétérogène, enzymatique", niveau:"BTS", icon:"⚗️", color:"#15803d", component: SimulationCatalyse },
   { id:444, label:"Solvants : volatilité, séchage et COV", niveau:"BTS", icon:"💨", color:"#b45309", component: SimulationVolatiliteCOV },
   { id:445, label:"Entraînement à la vapeur et distillation sous pression réduite", niveau:"BTS", icon:"♨️", color:"#0e7490", component: SimulationEntrainementVapeur },
+  { id:446, label:"Suivi cinétique : loi de vitesse, constante de vitesse et loi d’Arrhenius", niveau:"BTS", icon:"⏱️", color:"#1d4ed8", component: SimulationSuiviCinBts },
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },

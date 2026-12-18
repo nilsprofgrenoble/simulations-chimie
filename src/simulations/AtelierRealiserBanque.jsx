@@ -4,6 +4,7 @@ import { une as ellUne, successives as ellSucc } from './ellModele.js';
 import { REACTIONS as EQT_R, ESPECES as EQT_E, deltaH as eqtH, deltaS as eqtS, deltaG as eqtG, Kdeg as eqtK, sci as eqtSci } from './eqtModele.js';
 import { ton as ctlTon, coutParKg as ctlCout } from './ctlModele.js';
 import { vapeurH as vapH, CORPS as VAP_CORPS } from './vapModele.js';
+import { kDe as bcinK, tDemi as bcinT12 } from './bcinModele.js';
 import { tauxEvap as vcovE, classe as vcovClasse, NOM_CLASSE as VCOV_NOMCL } from './vcovModele.js';
 import { tirageDP as tiragePolymDP, du as duPolym, tirageMoyennes as tiragePolymMoy } from './polymerisationModele.js';
 import { Frac, FormuleEnLigne, avecIndices, indicesProfond, lireNombre, nbCS } from "../commun";
@@ -3392,6 +3393,23 @@ function genVapCalcul() {
     expl: <>m(eau) = {mo} × <Frac haut={`${pe} × 18,0`} bas={`${po} × ${g(Mo, 1)}`} /> = <b>{g(mo / r, 0)}{NB}g</b>.</> };
   filtrer([q1, q2]);
   return { intro, questions: [q0, q1, q2], retenir: ['Deux liquides non miscibles : frac(n(org)|n(eau)) = frac(P*(org)|P*(eau)) dans la vapeur.', 'frac(m(org)|m(eau)) = frac(P*(org) × M(org)|P*(eau) × M(eau)).'] };
+}
+// Sim 446 (BTS) : suivi cinétique d'une saponification, ester en excès : constante de vitesse k à partir de t½, durée pour transformer 99 % des ions hydroxyde
+function genBcinCalcul() {
+  const Tc = tire([20, 25, 30, 35]), a = tire([0.05, 0.1, 0.2]), t12 = Math.round(bcinT12(a, 0.005, bcinK(Tc)));
+  const g = (v, k = 2) => FM.nbf(v, k);
+  const intro = `On suit par conductimétrie la saponification d’un ester à ${Tc}${NB}°C, l’ester étant en grand excès : [E]₀ = ${g(a, a < 0.1 ? 3 : 2)}${NB}mol/L et [HO⁻]₀ = 5,0${NB}mmol/L. La loi de vitesse est v = k·[E]·[HO⁻] ; avec l’ester en excès, v ≈ k′·[HO⁻] où k′ = k·[E]₀ (ordre 1 apparent). Sur la courbe de [HO⁻], on lit t½ = ${t12}${NB}s.`;
+  const b0 = 'k = frac(ln 2|t½ × [E]₀)', o0 = melange([b0, 'k = frac(ln 2 × [E]₀|t½)', 'k = frac(ln 2|t½ × [HO⁻]₀)', 'k = frac(t½ × [E]₀|ln 2)']);
+  const q0 = { id: 'p0', type: 'qcm', q: <>Avec t½ = <Frac haut="ln 2" bas="k′" /> et k′ = k·[E]₀, quelle relation donne la <b>constante de vitesse k</b> ?</>, options: o0, bonne: o0.indexOf(b0), aide: 'Isolez k′ dans la première relation, puis k dans la seconde.', expl: <>k′ = <Frac haut="ln 2" bas="t½" /> et k = <Frac haut="k′" bas="[E]₀" />, donc k = <Frac haut="ln 2" bas="t½ × [E]₀" />.</> };
+  const kv = Math.LN2 / (t12 * a), d99 = Math.log(100) * t12 / Math.LN2 / 60;
+  const q1 = { id: 'p1', type: 'num', q: <>Calculez la <b>constante de vitesse k</b>.</>, unite: 'L·mol⁻¹·s⁻¹', vrai: kv, tolRel: 0.02, csMin: 2,
+    aide: <>k = <Frac haut="ln 2" bas="t½ × [E]₀" /> avec t½ en s et [E]₀ en mol/L.</>, pieges: [[Math.LN2 / t12, 'C’est k′ (en s⁻¹) : divisez encore par [E]₀.'], [Math.LN2 / (t12 * 0.005), 'C’est [E]₀ qui intervient dans k′ = k·[E]₀, pas [HO⁻]₀.'], [1 / (t12 * a), 'Il manque ln 2.']],
+    expl: <>k = <Frac haut="0,693" bas={`${t12} × ${g(a, a < 0.1 ? 3 : 2)}`} /> ≈ <b>{FM.nbf(kv, kv < 0.1 ? 3 : 2)}{NB}L·mol⁻¹·s⁻¹</b>.</> };
+  const q2 = { id: 'p2', type: 'num', q: <>On arrête la synthèse quand 99{NB}% des ions hydroxyde ont réagi, soit après une durée t₉₉ = <Frac haut="ln 100" bas="k′" />. Calculez t₉₉ <b>en minutes</b>.</>, unite: 'min', vrai: d99, tolRel: 0.02, csMin: 2,
+    aide: <>Avec k′ = <Frac haut="ln 2" bas="t½" /> : t₉₉ = <Frac haut="ln 100" bas="ln 2" /> × t½, en s, puis divisez par 60.</>, pieges: [[d99 * 60, 'C’est la durée en secondes : convertissez en minutes.'], [100 * t12 / Math.LN2 / 60, 'Il faut ln 100, et non 100.'], [2 * t12 / 60, 'Deux temps de demi-réaction ne transforment que 75 % du réactif.']],
+    expl: <>t₉₉ = <Frac haut="ln 100" bas="ln 2" /> × {t12} ≈ {FM.nbf(d99 * 60, 0)}{NB}s ≈ <b>{FM.nbf(d99, 1)}{NB}min</b> (environ 6,6 t½).</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q0, q1, q2], retenir: ['Ester en excès : v ≈ k′·[HO⁻] avec k′ = k·[E]₀ ; ordre 1 apparent : t½ = frac(ln 2|k′).', 'Durée pour transformer 99 % : frac(ln 100|k′), soit environ 6,6 t½.'] };
 }
 // Sim 444 (BTS) : taux d'évaporation d'un solvant (durées t₉₀), taux de COV en masse et teneur en COV en g/L d'un produit formulé
 function genVcovCalcul() {
@@ -10507,6 +10525,7 @@ const FAMILLES_BRUTES = [
   { id: 'polym-dp', groupe: 'Formules', titre: 'Polymères : masse molaire du motif et degré de polymérisation (BTS)', gen: genPolymDP, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'polym-moy', groupe: 'Formules', titre: 'Polymères, pour aller plus loin : masses molaires moyennes et indice de polymolécularité (BTS)', gen: genPolymMoy, domaine: 'Polymères : choisir sa polymérisation' },
   { id: 'eqt-calcul', groupe: 'Formules', titre: 'Équilibre et température : ΔrH° et ΔrS° avec les tables, ΔrG° à une température, constante K° (BTS)', gen: genEqtCalcul, domaine: 'Équilibre et température : ΔrH°, ΔrS°, ΔrG° et K°' },
+  { id: 'bcin-calcul', groupe: 'Formules', titre: 'Suivi cinétique : constante de vitesse à partir du temps de demi-réaction, durée d’une synthèse (BTS)', gen: genBcinCalcul, domaine: 'Suivi cinétique : loi de vitesse et loi d’Arrhenius' },
   { id: 'vap-calcul', groupe: 'Formules', titre: 'Entraînement à la vapeur : masses d’espèce organique et d’eau dans le distillat (BTS)', gen: genVapCalcul, domaine: 'Entraînement à la vapeur et distillation sous pression réduite' },
   { id: 'vcov-calcul', groupe: 'Formules', titre: 'Solvants : taux d’évaporation, taux de COV et teneur en COV d’un produit formulé (BTS)', gen: genVcovCalcul, domaine: 'Solvants : volatilité, séchage et COV' },
   { id: 'ctl-calcul', groupe: 'Formules', titre: 'Catalyse : nombre de cycles d’un catalyseur et coût du catalyseur par kilogramme de produit (BTS)', gen: genCtlCalcul, domaine: 'Catalyse : homogène, hétérogène, enzymatique' },
