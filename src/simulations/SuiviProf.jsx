@@ -358,9 +358,26 @@ function RappelPurge({ classes, an, onReglages }) {
     </div>);
 }
 
+// Arrivée depuis Energy@School (« Créer ma classe » : ?sim=40&energy=classe) : la demande est gardée dans l'onglet,
+// pour survivre au passage par la page de connexion ; le formulaire s'ouvre alors sur « Les deux sites ».
+const CLE_DEMANDE_ENERGY = 'energy-classe-demandee';
+function lireDemandeEnergy() {
+  try {
+    const u = new URL(window.location.href);
+    if (u.searchParams.get('energy') === 'classe') {
+      window.sessionStorage.setItem(CLE_DEMANDE_ENERGY, '1');
+      u.searchParams.delete('energy'); window.history.replaceState(null, '', u.toString());
+    }
+    return window.sessionStorage.getItem(CLE_DEMANDE_ENERGY) === '1' ? 'demande' : null;
+  } catch { return null; }
+}
+const oublierDemandeEnergy = () => { try { window.sessionStorage.removeItem(CLE_DEMANDE_ENERGY); } catch { /* indisponible */ } };
+const MAIL_ACCES_ENERGY = `mailto:nils.aronssohn@ac-grenoble.fr?subject=${encodeURIComponent('Energy@School : accès enseignant')}`;
+
 export function SimulationSuiviProf({ naviguer }) {
   const sess = useSession();
   const prof = estProf(sess);
+  const [demandeEnergy, setDemandeEnergy] = useState(lireDemandeEnergy);   // null | 'demande' | 'cree'
   const [classes, setClasses] = useState([]), [classeId, setClasseId] = useState('');
   const [classesLues, setClassesLues] = useState(false);   // vrai dès que le serveur a répondu : évite d'afficher « Aucune classe » / le guide de bienvenue pendant le chargement
   const [eleves, setEleves] = useState([]), [lignes, setLignes] = useState([]), [aVerifier, setAVerifier] = useState([]);
@@ -383,7 +400,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [conservDispo, setConservDispo] = useState(false), [etabsServeur, setEtabsServeur] = useState([]);
   const [ncUai, setNcUai] = useState('');
   const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
-  const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5);
+  const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: demandeEnergy ? 'deux' : 'paillasse', deuxAns: false }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5);
   useEffect(() => {
     let vivant = true;
     if (!prof || !classeId) return undefined;
@@ -493,6 +510,7 @@ export function SimulationSuiviProf({ naviguer }) {
       const etabNouv = etabDispo ? etabCanonique(nc.etab === undefined ? etabSuggere : nc.etab, etabsConnus) : '';
       if (etabNouv.length >= 2 && etabNouv.length <= 60) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { etablissement: etabNouv, ...(ncUai ? { etablissement_uai: ncUai } : {}) } }); } catch { /* indiquable ensuite dans Réglages */ } }
       if (nc.deuxAns && conservDispo) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { deux_ans: true } }); } catch { /* réglage modifiable ensuite dans Réglages */ } }
+      if (demandeEnergy && nc.site !== 'paillasse') { setDemandeEnergy('cree'); oublierDemandeEnergy(); }
       await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false, etab: undefined }); setNcUai(''); setPrefixeSaisi(false);
     });
   };
@@ -668,7 +686,22 @@ export function SimulationSuiviProf({ naviguer }) {
 
 
       {!invite && <SeanceRecue />}
-      {!invite && (formClasse || (!seanceCode && !classes.length && classesLues && !occupe)) && (
+      {demandeEnergy && !invite && (
+        <div data-demande-energy role="status" style={{ ...styleBoite, margin: '12px 0 0', border: '2px solid #ea580c', background: '#fff7ed', display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', fontSize: 15, lineHeight: 1.5 }}>
+          <span aria-hidden="true" style={{ flex: 'none', width: 40, height: 40, borderRadius: 12, background: '#ea580c', color: '#fff', display: 'grid', placeItems: 'center' }}><Pic n="bolt" t={24}/></span>
+          <span style={{ flex: '1 1 260px' }}>
+            {demandeEnergy === 'cree'
+              ? <><b>Votre classe Energy@School est créée.</b> Imprimez les identifiants ci-dessus, puis revenez sur votre espace : l’étape « Créer ma classe » est cochée et l’avancement de vos élèves s’y affichera.{' '}
+                <a href="https://energy.paillasse-virtuelle.fr/?atelier=enseignant" style={{ color: '#c2410c', fontWeight: 800 }}>Retour à ma journée Energy@School ›</a></>
+              : sess.profil.energy
+                ? <><b>Classe pour Energy@School.</b> « Les deux sites » est déjà choisi : vos élèves auront les mêmes identifiants sur Energy@School et sur la Paillasse virtuelle. Donnez un nom à la classe, puis « Créer la classe et les comptes ».
+                  {classes.length > 0 && <> Cette classe existe déjà ici ? Ouvrez plutôt l’onglet « Réglages » de la classe et choisissez « Les deux sites ».</>}</>
+                : <><b>Votre accès Energy@School n’est pas encore ouvert</b> : sans lui, la classe ne peut être créée que pour la Paillasse. Nils Aronssohn l’ouvre en quelques minutes.{' '}
+                  <a href={MAIL_ACCES_ENERGY} style={{ color: '#c2410c', fontWeight: 800 }}>Demander l’accès par mail</a></>}
+          </span>
+          <button type="button" onClick={() => { setDemandeEnergy(null); oublierDemandeEnergy(); }} style={stylePetitBouton(false, KIT.txt)} aria-label="Masquer ce message">Masquer</button>
+        </div>)}
+      {!invite && (formClasse || (demandeEnergy === 'demande' && sess.profil.energy && classesLues) || (!seanceCode && !classes.length && classesLues && !occupe)) && (
         <form onSubmit={creerClasse} style={{ ...styleBoite, margin: '14px 0 0', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
           <label style={{ fontSize: 13, fontWeight: 700 }}>Nom de la classe<br />
             <input value={nc.nom} onChange={e => setNc({ ...nc, nom: e.target.value, prefixe: prefixeSaisi ? nc.prefixe : prefixeDe(e.target.value) })} placeholder="TSTL 1" style={champ} aria-label="Nom de la classe" /></label>
