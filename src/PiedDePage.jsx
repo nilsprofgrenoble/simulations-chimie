@@ -33,6 +33,9 @@ export function PiedDePage({ naviguer, energyUrl }) {
       <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.5 }}>
         © {new Date().getFullYear()} Nils Aronssohn · Paillasse virtuelle · réutilisation et adaptation libres, avec citation, hors usage commercial
       </div>
+      <div style={{ marginTop: 2, fontSize: 12, lineHeight: 1.5 }}>
+        Lecture sonore des parcours guidés : voix de synthèse Piper « siwis » (licence CC BY 4.0).
+      </div>
       <div data-mention-benevole style={{ marginTop: 2, fontSize: 12, lineHeight: 1.5 }}>
         Site personnel, conçu bénévolement par un enseignant : ce n’est pas un service officiel de l’Éducation nationale.{' '}
         <a href="?sim=47" onClick={aller(47)} style={{ color: '#475569', textDecoration: 'underline' }}>En savoir plus</a>

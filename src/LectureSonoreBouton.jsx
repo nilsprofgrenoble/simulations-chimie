@@ -4,7 +4,7 @@ import { choisirVoix, creerLecteur, DOSSIER_AUDIO, VITESSES } from "./lectureSon
 import { plage, phrasesDeLaCarte } from "./lectureSonoreDom";
 
 // ═════════════════════════════════════════════════════════════════
-//  LECTURE SONORE d'une étape de parcours guidé : enregistrements (public/audio/lecture, voix libre Piper) phrase par phrase,
+//  LECTURE SONORE d'une étape de parcours guidé : enregistrements (public/audio/lecture, voix de synthèse Piper « siwis », CC BY 4.0) phrase par phrase,
 //  et, pour les phrases sans enregistrement, voix locale du navigateur (voir lectureSonore.js).
 //  Le composant lit les blocs marqués data-lecture dans la carte, dans l'ordre de l'écran. Les verdicts, boutons, champs, options de QCM
 //  et le calcul pas à pas ne portent pas ce marquage : ils ne sont jamais lus (les verdicts sont annoncés par les lecteurs d'écran).
