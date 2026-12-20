@@ -16,6 +16,8 @@
 //  Dans le menu, chaque rubrique se replie ; seule celle qui contient la simulation affichée est dépliée à l'ouverture.
 //  Règle : un chapitre = une partie du programme du niveau, pas une simulation ; une nouvelle simulation rejoint le chapitre existant du programme.
 // ═══════════════════════════════════════════════════════════════════════════
+import { BROUILLONS_OUVERTS, niveauEnPreparation } from './niveauxBrouillon.js';
+
 export const NIVEAUX_CHAPITRES = [
   { key: '2GT', label: '2GT' }, { key: '1G', label: '1G spé PC' }, { key: '1STL', label: '1STL' }, { key: 'TG', label: 'TG spé PC' }, { key: 'TSTL', label: 'TSTL' }, { key: 'BTS', label: 'Post-bac (BTS MDC / IUT)' },
 ];
@@ -24,7 +26,7 @@ export const NIVEAUX_CHAPITRES = [
 // Simulations temporairement masquées du menu et de l'accueil (accessibles par ?sim=N) ; vide = tout est visible
 export const SIMS_HORS_MENU = new Set([435]);   // 435 : château d’eau, ouverte depuis la page Arduino (« Comparer à un modèle ») ; hors du menu Régulation (Nils, 16 déc. 2026)
 
-export const CHAPITRES = [
+const CHAPITRES_PUBLIES = [
   // 2GT : ordre du programme (Mesure, Constitution et transformations, Mouvement, Ondes)
   { id: '2gt-mesure', niveau: '2GT', rubrique: 'Mesure et incertitudes', label: '📏 Mesurer et exprimer un résultat', sims: [193, 194], domaines: ['Variabilité de la mesure (2GT)', 'Incertitude-type et résultat (2GT)'] },
   { id: '2gt-solutions', niveau: '2GT', rubrique: 'Constitution et transformations de la matière', label: '🧂 Solutions, dilution et mélanges', sims: [61, 62, 63, 196, 197, 198], jeux: [291], domaines: ['Solutions et concentration', 'Corps purs et mélanges (2GT)', 'Chromatographie sur couche mince (2GT)', 'Tests chimiques (2GT)'], audela: ['77:plausible:ccm2gt-val-rf-sup1', '77:plausible:ccm2gt-val-rf-ok', '34:ccm2gt-sapp-comparer', '34:ccm2gt-sapp-colorant'] },
@@ -166,13 +168,45 @@ export const CHAPITRES = [
   { id: 'bts-durabilite', niveau: 'BTS', rubrique: 'Formulation', label: '⏳ Durabilité : conserver un produit et contrôler son vieillissement', sims: [451], domaines: ['Longévité d’un produit formulé'] },
 ];
 
+// ─── Tle STI2D (physique-chimie), EN PRÉPARATION : visible du seul administrateur (src/niveauxBrouillon.js) ───
+// Un chapitre par partie du programme officiel (annexe 3, terminale STI2D, partie physique-chimie), dans l'ordre du programme ; rubriques = les grands
+// domaines du programme. Plan : claude/plan_STI2D.md (20 déc. 2026). Seul « Énergie interne » a une simulation (464) ; les autres pages restent vides.
+// Identifiants « sti2-… » (STI2D, terminale), à ne jamais renommer.
+const CHAPITRES_TSTI2D = [
+  { id: 'sti2-mesure', niveau: 'TSTI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [], domaines: [] },
+  { id: 'sti2-enjeux', niveau: 'TSTI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [], domaines: [] },
+  { id: 'sti2-chimique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔋 Énergie chimique', sims: [], domaines: [] },
+  { id: 'sti2-electrique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [], domaines: [] },
+  { id: 'sti2-interne', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [464], domaines: ['Parois et isolation (Tle STI2D)'] },
+  { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [], domaines: [] },
+  { id: 'sti2-lumiere', niveau: 'TSTI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [], domaines: [] },
+  { id: 'sti2-materiaux', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧊 Propriétés des matériaux et organisation de la matière', sims: [], domaines: [] },
+  { id: 'sti2-combustions', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [], domaines: [] },
+  { id: 'sti2-redox', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction : piles, accumulateurs et piles à combustible', sims: [], domaines: [] },
+  { id: 'sti2-acido-basique', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧪 Réactions chimiques acido-basiques', sims: [], domaines: [] },
+  { id: 'sti2-onde', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '〰️ Notion d’onde', sims: [], domaines: [] },
+  { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [], domaines: [] },
+  { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [], domaines: [] },
+];
+// Niveaux en préparation (absents de NIVEAUX_CHAPITRES : ni accueil, ni « Je m'entraîne », ni choix de niveau de Mes classes ; menu de l'administrateur seulement)
+export const NIVEAUX_EN_PREPARATION = [{ key: 'TSTI2D', label: 'Tle STI2D' }];
+// Tous les niveaux connus (titres de chapitre, tests)
+export const TOUS_LES_NIVEAUX = [...NIVEAUX_CHAPITRES, ...NIVEAUX_EN_PREPARATION];
+
+// Liste complète (scripts, tests) et liste vue dans cet onglet : les chapitres d'un niveau en préparation n'y sont que pour l'administrateur
+export const TOUS_LES_CHAPITRES = [...CHAPITRES_PUBLIES, ...CHAPITRES_TSTI2D];
+export const CHAPITRES = TOUS_LES_CHAPITRES.filter(c => BROUILLONS_OUVERTS || !niveauEnPreparation(c.niveau));
+// Thèmes d'exercices propres à un niveau en préparation, cachés ici (vide pour l'administrateur et dans les scripts) : les listes d'exercices les retirent
+export const DOMAINES_CACHES = new Set(TOUS_LES_CHAPITRES.filter(c => niveauEnPreparation(c.niveau) && !CHAPITRES.includes(c)).flatMap(c => c.domaines));
+export const domaineCache = d => DOMAINES_CACHES.has(d);
+
 export const MAX_CHAPITRES = 3;
 export const ID_CHAPITRE = /^[a-z0-9]+(-[a-z0-9]+)*$/;      // identique à la règle du serveur (supabase/07)
 
 export const chapitreDe = id => CHAPITRES.find(c => c.id === id) || null;
 // Titre affiché en tête de la page d'un chapitre : « 1G spé PC · Suivi de l’évolution d’un système… »
 export function titreChapitre(id) {
-  const c = chapitreDe(id), n = c && NIVEAUX_CHAPITRES.find(x => x.key === c.niveau);
+  const c = chapitreDe(id), n = c && TOUS_LES_NIVEAUX.find(x => x.key === c.niveau);
   return c ? `${n ? n.label + ' · ' : ''}${(c.label || '').replace(/^[^\p{L}\p{N}]+/u, '')}` : null;
 }
 // Identifiants enregistrés → chapitres connus (un identifiant inconnu, par exemple retiré du site, est ignoré)

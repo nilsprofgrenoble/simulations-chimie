@@ -6,6 +6,7 @@
 //  Pur (sans React) : testé par analyserParcours.test.mjs.
 // ═══════════════════════════════════════════════════════════════════════════
 import { rattachement } from '../parcoursCommun.js';
+import { domaineCache } from '../chapitres.js';
 
 // Les ids des types sont ceux des familles de la banque, sauf « schema » qui réunit « champ » et « mouvement » (les deux lisent un schéma pour en déduire le modèle).
 export const TYPES_ANA = [
@@ -23,7 +24,7 @@ export const typeDeFamille = fam => TYPE_PAR_FAMILLE[fam] || fam;
 // Une entrée par exercice : l'identifiant est « famille.exercice » (même forme que l'adresse ?ex=…).
 // Les types sans filtre (liste courte) affichent le thème sous le titre ; les gros types sont déjà rangés par chapitre.
 export function construireItemsAna(familles) {
-  return familles.flatMap(f => f.liste.map(x => {
+  return familles.flatMap(f => f.liste.filter(x => !domaineCache(x.domaine)).map(x => {   // niveau en préparation : caché (src/niveauxBrouillon.js)
     const { niveaux, chapitres } = rattachement(x.domaine, `37:${f.id}:${x.id}`);
     const type = x.typeParcours || typeDeFamille(f.id), filtre = TYPES_ANA.find(t => t.id === type)?.filtre;
     return { id: `${f.id}.${x.id}`, cle: `37:${f.id}:${x.id}`, type, fam: f.id, brut: x.id, titre: x.titre, detail: filtre ? '' : (x.domaine || ''), niveaux, chapitres };

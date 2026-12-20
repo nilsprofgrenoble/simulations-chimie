@@ -4654,5 +4654,15 @@
  "37:prevoir:ard2-ana-carte": "ANA1942",
  "77:plausible:ard2-val-clone-nom": "VAL1148",
  "77:plausible:ard2-val-not-in-sync": "VAL1149",
- "77:plausible:ard2-val-on-eteinte": "VAL1150"
+ "77:plausible:ard2-val-on-eteinte": "VAL1150",
+ "34:sti2p-sapp-tiny": "SAPP1103",
+ "34:sti2p-sapp-boite": "SAPP1104",
+ "37:prevoir:sti2p-ana-epaisseur": "ANA1943",
+ "37:prevoir:sti2p-ana-surface": "ANA1944",
+ "37:prevoir:sti2p-ana-ordre": "ANA1945",
+ "37:prevoir:sti2p-ana-duree": "ANA1946",
+ "77:plausible:sti2p-val-beton-chanvre": "VAL1151",
+ "77:plausible:sti2p-val-mesure": "VAL1152",
+ "77:plausible:sti2p-val-classe": "VAL1153",
+ "36:sti2p-calcul": "REA463"
 }

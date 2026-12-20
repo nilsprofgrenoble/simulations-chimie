@@ -17,7 +17,7 @@
 //  S7 Formulation) ; une partie = une question du référentiel (« Comment… ? »), regroupée quand deux questions vont ensemble.
 //  QHSSE (S4) n'est pas compté : il est transversal et traité dans les autres simulations.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '18 décembre 2026';
+export const DATE_COUVERTURE = '20 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -244,6 +244,24 @@ export const COUVERTURE = [
     { th: 'Matériaux', t: 'Adhésion : mécanismes, tests d’adhérence', e: 'ok', chap: 'bts-materiaux' },
     { th: 'Matériaux', t: 'Résistance mécanique d’un matériau', e: 'ok', chap: 'bts-materiaux' },
     { th: 'Matériaux', t: 'Longévité d’un produit formulé : vieillissement, conservation', e: 'ok', chap: 'bts-durabilite' },
+  ] },
+  // ───────── Terminale STI2D : physique-chimie (annexe 3), NIVEAU EN PRÉPARATION (src/niveauxBrouillon.js), affiché au seul administrateur ─────────
+  // Une partie = une partie du programme officiel (titres du BO) ; le plan des simulations est dans claude/plan_STI2D.md.
+  { id: 'TSTI2D', niveau: 'TSTI2D', label: 'Physique-chimie', parties: [
+    { th: MESURE, t: 'Mesure et incertitudes (STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'L’énergie et ses enjeux (STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie chimique : piles et accumulateurs (STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie électrique : régime sinusoïdal, transport, protection (STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie interne : flux thermique, résistance thermique, conductivité (STI2D)', e: 'ok', chap: 'sti2-interne' },
+    { th: 'Énergie', t: 'Énergie mécanique (STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie transportée par la lumière (STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Combustions (STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Oxydo-réduction : piles, accumulateurs et piles à combustible (STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Réactions chimiques acido-basiques (STI2D)', e: 'avenir' },
+    { th: OND, t: 'Notion d’onde : spectre d’amplitude, transmission d’un signal (STI2D)', e: 'avenir' },
+    { th: OND, t: 'Ondes sonores (STI2D)', e: 'avenir' },
+    { th: OND, t: 'Ondes électromagnétiques (STI2D)', e: 'avenir' },
   ] },
 ];
 

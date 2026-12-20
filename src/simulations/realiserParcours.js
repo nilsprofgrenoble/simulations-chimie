@@ -4,7 +4,7 @@
 //  Source des niveaux et des chapitres : src/chapitres.js (champ « domaine » de chaque famille d'exercices). Aucun exercice n'est modifié ici : on ne fait que les ranger et les nommer.
 //  Pur (sans React) : testé par realiserParcours.test.mjs.
 // ═══════════════════════════════════════════════════════════════════════════
-import { CHAPITRES } from '../chapitres.js';
+import { CHAPITRES, domaineCache } from '../chapitres.js';
 import { cleDans } from '../chapitre.js';
 
 // Menu de l'écran « Convertir des unités » : l'élève choisit dans un menu déroulant le type de conversion, puis (pour les grandeurs composées) la grandeur.
@@ -83,7 +83,7 @@ export const etapeDe = f => { const t = PARCOURS[f.id]; if (!t && typeDe(f) === 
 const ORDRE_TRANSVERSAL = ['simple', 'prefixes', 'puissances', 'composees', 'vitesses', 'mixte', 'cache-statique', 'cache-thermique'];
 const rang = id => { const i = ORDRE_TRANSVERSAL.indexOf(id); return i >= 0 ? i : id.startsWith('conv-') ? 100 : 1000; };
 export function construireItems(familles) {
-  return [...familles].sort((a, b) => rang(a.id) - rang(b.id)).map(f => {
+  return [...familles].filter(f => !domaineCache(f.domaine)).sort((a, b) => rang(a.id) - rang(b.id)).map(f => {
     const chs = f.chapitres ? CHAPITRES.filter(c => f.chapitres.includes(c.id)) : CHAPITRES.filter(c => (f.domaine && c.domaines.includes(f.domaine) && !cleDans(`36:${f.id}`, c.hors || [])) || cleDans(`36:${f.id}`, c.ajouts || []));   // thème du chapitre, ajout explicite, ou liste de chapitres propre à la famille (f.chapitres), ou ajout explicite (chapitres.js)
     const { court, detail } = titreCourt(f.titre);
     return { id: f.id, cle: `36:${f.id}`, type: typeDe(f), titre: court, detail, niveaux: [...new Set(chs.map(c => c.niveau))], chapitres: chs.map(c => c.id), theme: f.theme || '', ...etapeDe(f) };
