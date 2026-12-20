@@ -119,6 +119,8 @@ export function SimulationPourEnseignants({ naviguer }) {
         ))}
       </nav>
 
+      <p className="pe-intro" data-arduino-debutant>Jamais utilisé Arduino ? <a href={`${base}?sim=462&parcours=enseignant`}>Arduino sans peur</a> : la carte, la plaque d’essai, une LED et une thermistance à câbler, et les pannes classiques à dépanner, sans carte et sans risque. Un parcours de 15 minutes pour l’enseignant, puis le même pour vos élèves (1STL, TSTL).</p>
+
       <p className="pe-intro" data-essai-tableur-intro>Envie de voir d’abord l’outil de travail des élèves ? <a data-essai-tableur-lien {...lienEssaiTableur}>Découvrir le tableur</a> : mesures, graphique, modèle et envoi au compte rendu, en 5 étapes, sans compte.</p>
 
       {/* 3 · Avec une classe : un parcours, chaque étape a son essai de 2 minutes */}

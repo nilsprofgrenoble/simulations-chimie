@@ -31,6 +31,14 @@ const C = M.COMP;
 const sans = (liste, ...ids) => liste.filter(c => !ids.includes(c.id));
 const avecFil = (liste, fil) => (fil ? [...liste, fil] : liste);
 const evalHaut = m => M.evaluer(m, { T: 20, sorties: { D8: 1 } });
+// les quatre pannes les plus fréquentes en séance (parcours enseignant)
+const PANNES_PROF = ['resColonne', 'ledInversee', 'a0Bas', 'gndBas'];
+function nomElement(montage, id) {
+  const c = montage.find(x => x.id === id); if (!c) return 'cet élément';
+  if (c.type === 'fil') return `le fil ${c.couleur}`;
+  if (c.type === 'led') return 'la LED'; if (c.type === 'ctn') return 'la thermistance';
+  return `la résistance de ${M.nomR(c.R)}`;
+}
 // état de la LED pour l'affichage : on regarde la LED quand la broche 8 est à 5 V (le programme la fait clignoter)
 function etatLed(montage, ev, led) {
   if (!led) return 'absente';
@@ -230,10 +238,14 @@ function Defi({ etroit, noter, suivi }) {
 }
 
 export function SimulationArduinoMontage() {
-  const [mode, setMode] = useState(() => modeOuverture(CLE_P1));
+  // lien direct vers le parcours enseignant : ?sim=462&parcours=enseignant (page « Pour les enseignants », Expériences connectées)
+  const [viaLienProf, setViaLienProf] = useState(() => { try { return new URLSearchParams(window.location.search).get('parcours') === 'enseignant'; } catch { return false; } });
+  const [mode, setMode] = useState(() => (viaLienProf ? 'guide' : modeOuverture(CLE_P1)));
   useSignalerMode(mode);
   const [suiviS, noterS] = useCompteurDefi();
-  const [parc, setParc] = useEtatPersistant('ard1-parcours-choix', 1);
+  const [parcStocke, setParcStocke] = useEtatPersistant('ard1-parcours-choix', 1);
+  const parc = viaLienProf ? 2 : parcStocke;
+  const setParc = k => { setViaLienProf(false); setParcStocke(k); };
   const [g1, setG1] = useEtatPersistant(CLE_P1, VIDE), [g2, setG2] = useEtatPersistant(CLE_P2, VIDE);
   const [loc, setLoc] = useState({ pour: null });
   const [hypoOuv, setHypoOuv] = useState(false);
@@ -261,6 +273,7 @@ export function SimulationArduinoMontage() {
   const fautCourt = { id: 'fCourt', type: 'fil', a: 'h+12', b: 'e11', couleur: 'orange' };
   const okSens = !!L.retournee && !ledInv;
   const okCourt = !!L.courtRetire;
+  const nbTrouvees = Object.keys(L.trouves || {}).length;
 
   const scene = (() => {
     switch (idE) {
@@ -290,10 +303,18 @@ export function SimulationArduinoMontage() {
         sous: <div style={{ fontSize: 14, margin: '6px 4px', color: okCourt ? '#15803d' : KIT.txt }}>{okCourt ? '✓ Fil retiré : le fusible se réarme, la carte se rallume et revient sur l’ordinateur.' : L.mauvais ? 'Cet élément est à sa place. Suivez les fils à partir du rail + : lequel arrive dans une colonne reliée au rail − ?' : 'Touchez le fil fautif pour le retirer.'}</div> };
       case 'bilan': return { montage: M.MONTAGE_COMPLET, ordi: true, infos: ['carte', 'led', 'a0'] };
       case 'prof0': case 'prof1': return { montage: M.MONTAGE_COMPLET, ordi: true, infos: ['carte', 'led', 'a0'] };
-      case 'prof2': { const pid = L.panne || 'court'; return { montage: M.montagePanne(pid), ordi: true, infos: ['carte', 'led', 'a0'], cibles: [M.PANNES.find(x => x.id === pid).fautif],
-        sous: <div style={{ margin: '6px 4px' }}>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{M.PANNES.map(x => <button key={x.id} onClick={() => majL(() => ({ panne: x.id }))} aria-pressed={pid === x.id} style={{ ...stylePetitBouton(pid === x.id, '#7c2d12'), minHeight: 38 }}>{x.titre}</button>)}</div>
-          <div style={{ fontSize: 14, marginTop: 6, lineHeight: 1.55, color: KIT.txt }}>{M.PANNES.find(x => x.id === pid).expl}</div></div> }; }
+      case 'prof2': {
+        const k = Math.min(L.k || 0, PANNES_PROF.length - 1), p = M.PANNES.find(x => x.id === PANNES_PROF[k]), trouve = !!(L.trouves || {})[p.id];
+        return { montage: M.montagePanne(p.id), ordi: true, infos: ['carte', 'led', 'a0'], cibles: trouve ? [p.fautif] : [], prioriteComposants: true,
+          onComposant: id => { if (trouve) return; if (id === p.fautif) majL(l => ({ trouves: { ...(l.trouves || {}), [p.id]: true }, mauvais: null })); else majL(() => ({ mauvais: id })); },
+          sous: <div style={{ margin: '6px 4px', fontSize: 14, lineHeight: 1.55, color: KIT.txt }} role="status">
+            <div style={{ fontWeight: 700 }}>Panne {k + 1} sur {PANNES_PROF.length} · trouvées : {nbTrouvees}</div>
+            {trouve ? <><div style={{ color: '#15803d', marginTop: 4 }}>✓ C’est bien {nomElement(M.montagePanne(p.id), p.fautif)}. {p.expl}</div>
+              {k < PANNES_PROF.length - 1 && <button onClick={() => majL(l => ({ k: (l.k || 0) + 1, mauvais: null }))} style={{ ...styleBouton(true, '#7c2d12'), marginTop: 6 }}>Panne suivante ▶</button>}</>
+              : L.mauvais ? <div style={{ color: '#b45309', marginTop: 4 }}>Ce n’est pas {nomElement(M.montagePanne(p.id), L.mauvais)} : cet élément est à sa place. Regardez ce qui ne marche pas (LED, nombre N), puis suivez le chemin du courant de ce côté-là.</div>
+              : <div style={{ marginTop: 4 }}>Regardez la carte, la LED et l’écran, puis <strong>touchez l’élément fautif</strong> (fil ou composant).</div>}
+          </div> };
+      }
       default: return { montage: M.MONTAGE_COMPLET, ordi: true, infos: ['carte', 'a0'] };
     }
   })();
@@ -395,8 +416,8 @@ export function SimulationArduinoMontage() {
         <li>« Si la LED ON s’éteint : on débranche tout de suite et on cherche le court-circuit. »</li></ul>,
       tache: null },
     { id: 'prof2', titre: 'Les pannes les plus fréquentes en TP',
-      texte: <>Choisissez une panne sous le montage : l’élément fautif est entouré en orange et l’explication s’affiche. Ce sont les erreurs du défi « Trouvez la panne », que vos élèves peuvent jouer seuls. Les plus fréquentes en séance : composant planté dans une seule colonne, LED à l’envers, fil dans l’autre moitié de la plaque, rail − du bas utilisé à la place de celui du haut.</>,
-      tache: null },
+      texte: <>Mettez-vous à la place de l’élève qui vous appelle : « ça ne marche pas ! ». Voici les <strong>quatre pannes les plus fréquentes en séance</strong>, l’une après l’autre. Pour chacune, regardez ce qui ne marche pas (LED de la plaque, nombre N sur l’écran), suivez le chemin du courant, puis <strong>touchez l’élément fautif</strong> sur le montage. Vos élèves peuvent s’entraîner de la même façon dans le défi « Trouvez la panne » (8 pannes).</>,
+      tache: { type: 'action', ok: nbTrouvees >= PANNES_PROF.length, consigne: nbTrouvees >= PANNES_PROF.length ? '✓ Les quatre pannes sont trouvées.' : `Trouvez les quatre pannes (${nbTrouvees} sur 4).`, attente: nbTrouvees >= PANNES_PROF.length ? null : 'Touchez l’élément fautif sur le montage.' } },
     { id: 'prof3', titre: 'Protéger la carte et l’ordinateur',
       texte: <><ul style={ULS}>
         <li>La Uno a un <strong>fusible réarmable</strong> sur l’USB : au-delà de 500 mA (court-circuit), il coupe l’alimentation tant que le défaut est là.</li>
