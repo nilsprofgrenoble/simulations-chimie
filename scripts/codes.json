@@ -4664,5 +4664,12 @@
  "77:plausible:sti2p-val-beton-chanvre": "VAL1151",
  "77:plausible:sti2p-val-mesure": "VAL1152",
  "77:plausible:sti2p-val-classe": "VAL1153",
- "36:sti2p-calcul": "REA463"
+ "36:sti2p-calcul": "REA463",
+ "37:prevoir:ard3-ana-setup": "ANA1947",
+ "37:prevoir:ard3-ana-delay": "ANA1948",
+ "37:prevoir:ard3-ana-pv": "ANA1949",
+ "37:prevoir:ard3-ana-numerique": "ANA1950",
+ "77:plausible:ard3-val-delay1": "VAL1154",
+ "77:plausible:ard3-val-titre": "VAL1155",
+ "77:plausible:ard3-val-pinmode": "VAL1156"
 }

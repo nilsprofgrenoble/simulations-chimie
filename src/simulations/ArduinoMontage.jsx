@@ -1,5 +1,5 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState, useRef, useMemo, useEffect } from "react";
+import { useState, useRef, useMemo } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, ORANGE_GUIDE } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./arduinoAtelierModele";
@@ -9,6 +9,7 @@ const nomR = M.nomR;
 import { SvgBrochesCarte, SvgPlaqueCarte, SvgLedCarte, SvgPontCarte, SvgCourtCarte } from "./ArduinoSchemas";
 import { useEtroit } from "./exploAnim";
 import { LienArduino } from "./LienArduino";
+import { FinEnseignantArduino } from "./FinEnseignantArduino";
 
 // ====================================================
 // SIM 462 — « Arduino sans peur (A) : le montage » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
@@ -239,36 +240,7 @@ function Defi({ etroit, noter, suivi }) {
 
 // fin du parcours « Pour l'enseignant » : donner la simulation aux élèves (lien + QR code) ou passer à la suivante de la série
 function FinEnseignant() {
-  const [ouvert, setOuvert] = useState(false);
-  const [svg, setSvg] = useState('');
-  const [copie, setCopie] = useState(false);
-  const base = typeof window === 'undefined' ? '' : window.location.origin + import.meta.env.BASE_URL;
-  const lien = `${base}?sim=${SIM_ID}`;
-  useEffect(() => {
-    if (!ouvert) return undefined;
-    let vivant = true;
-    import('qrcode-generator').then(m => {
-      const q = m.default(0, 'M'); q.addData(lien); q.make();
-      if (vivant) setSvg(q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }));
-    }).catch(() => { /* sans QR : le lien reste utilisable */ });
-    return () => { vivant = false; };
-  }, [ouvert, lien]);
-  const copier = () => { try { navigator.clipboard.writeText(lien).then(() => setCopie(true)); } catch { /* copie impossible : le lien reste affiché */ } };
-  return (
-    <span style={{ display: 'grid', gap: 8, width: '100%' }}>
-      <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} style={{ ...styleBouton(true, ORANGE_GUIDE), minHeight: 44 }}>Donner cette simulation à mes élèves</button>
-        <button onClick={() => { window.location.assign(`${base}?sim=463`); }} style={{ ...styleBouton(true, BLEU), minHeight: 44 }}>Suite : brancher et téléverser</button>
-      </span>
-      {ouvert && <span style={{ ...styleBoite, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: 10 }}>
-        <span role="img" aria-label="QR code du lien de la simulation" style={{ width: 120, height: 120, flex: 'none' }} dangerouslySetInnerHTML={{ __html: svg }} />
-        <span style={{ display: 'grid', gap: 6, minWidth: 0, flex: 1, fontSize: 14, lineHeight: 1.5, color: KIT.txt }}>
-          <span>Les élèves arrivent directement sur le parcours « Le montage » : lien à copier dans l’ENT, ou QR code à projeter.</span>
-          <strong style={{ overflowWrap: 'anywhere' }}>{lien}</strong>
-          <button onClick={copier} style={{ ...stylePetitBouton(false, '#334155'), minHeight: 40, justifySelf: 'start' }}>{copie ? 'Lien copié' : 'Copier le lien'}</button>
-        </span>
-      </span>}
-    </span>);
+  return <FinEnseignantArduino simId={SIM_ID} suite={{ libelle: 'Suite : brancher et téléverser', sim: 463 }} texteEleves="Les élèves arrivent directement sur le parcours « Le montage » : lien à copier dans l’ENT, ou QR code à projeter."/>;
 }
 
 export function SimulationArduinoMontage() {
