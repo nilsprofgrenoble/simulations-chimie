@@ -4641,5 +4641,11 @@
  "77:plausible:jfi-val-fidele-juste": "VAL1143",
  "77:plausible:ita-val-materiel": "VAL1144",
  "77:plausible:ita-val-validation-ok": "VAL1145",
- "36:ita-calcul": "REA462"
+ "36:ita-calcul": "REA462",
+ "37:prevoir:ard1-ana-numerique": "ANA1935",
+ "37:prevoir:ard1-ana-grandeurs": "ANA1936",
+ "37:prevoir:ard1-ana-ctn": "ANA1937",
+ "37:prevoir:ard1-ana-colonne": "ANA1938",
+ "77:plausible:ard1-val-pont-ok": "VAL1146",
+ "77:plausible:ard1-val-pont-inverse": "VAL1147"
 }
