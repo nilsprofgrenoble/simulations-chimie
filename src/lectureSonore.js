@@ -42,6 +42,7 @@ const UNITES = {
   Pa: ['pascal', 'pascals'], hPa: ['hectopascal', 'hectopascals'], kPa: ['kilopascal', 'kilopascals'], MPa: ['mégapascal', 'mégapascals'],
   m: ['mètre', 'mètres'], cm: ['centimètre', 'centimètres'], mm: ['millimètre', 'millimètres'], nm: ['nanomètre', 'nanomètres'], µm: ['micromètre', 'micromètres'], km: ['kilomètre', 'kilomètres'],
   s: ['seconde', 'secondes'], ms: ['milliseconde', 'millisecondes'], min: ['minute', 'minutes'], h: ['heure', 'heures'],
+  Ω: ['ohm', 'ohms'], kΩ: ['kilo-ohm', 'kilo-ohms'], MΩ: ['méga-ohm', 'méga-ohms'],
   K: ['kelvin', 'kelvins'], T: ['tesla', 'teslas'], mT: ['milli tesla', 'milli teslas'], µT: ['micro tesla', 'micro teslas'], '°C': ['degré Celsius', 'degrés Celsius'],
 };
 const NOMS_UNITES = Object.keys(UNITES).sort((a, b) => b.length - a.length);
@@ -170,6 +171,15 @@ export function prononcer(texteAffiche) {
   t = t.replace(RE_LECTURES_FIXES, m => LECTURES_FIXES[m]);
   t = t.replace(/(?<![\p{L}\d_])\bif\b/gu, 'si').replace(/(?<![\p{L}\d_])else(?![\p{L}\d_])/gu, 'sinon');
   t = t.replace(/10ˣ/g, 'dix puissance x').replace(/\|([^|]+)\|/g, 'valeur absolue de $1').replace(/±/g, ' plus ou moins ');
+
+  // 0b. « P en Pa », « h en m » : la grandeur est nommée avant son unité (le symbole seul ne dit rien à l'oreille) ; l'unité est dite en toutes lettres
+  const SYM = "(?<![\\p{L}\\d_'])";
+  t = t.replace(new RegExp(`${SYM}(?<!pression )(?<!pression absolue )P en (?=[hkM]?Pa(?![\\p{L}]))`, 'gu'), 'la pression P en ');
+  t = t.replace(new RegExp(`${SYM}(?<!hauteur )(?<!profondeur )(?<!altitude )h en (?=(?:c|m)?m(?![\\p{L}\\d]))`, 'gu'), 'la hauteur h en ');
+  t = t.replace(new RegExp(`${SYM}(?<!température )T en (?=(?:K(?![\\p{L}])|°C))`, 'gu'), 'la température T en ');
+  t = t.replace(new RegExp(`${SYM}(?<!volume )V en (?=(?:L|mL|dL|m³)(?![\\p{L}\\d]))`, 'gu'), 'le volume V en ');
+  t = t.replace(new RegExp(`${SYM}(?<!masse )m en (?=(?:kg|g|mg)(?![\\p{L}\\d]))`, 'gu'), 'la masse m en ');
+  t = t.replace(new RegExp(`(?<![\\p{L}\\d_])en (${ATOME})${SANS_LETTRE_APRES}(?![·/])`, 'gu'), (_, u) => `en ${UNITES[u][0]}`);
 
   // 1. Unités composées, puis unités après un nombre
   t = t.replace(/%\s*\/\s*m(?![\p{L}\d])/gu, 'pour cent par mètre').replace(/%\s*\/\s*°C/g, 'pour cent par degré Celsius');
