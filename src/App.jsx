@@ -440,6 +440,7 @@ const SimulationLaserMaze = paresseux(() => import("./simulations/JeuLaserMaze")
 const SimulationCuisineDilution = paresseux(() => import("./simulations/JeuCuisineDilution"), "SimulationCuisineDilution");
 const SimulationSapinNoel = paresseux(() => import("./simulations/JeuSapinNoel"), "SimulationSapinNoel");   // jeu 461 : le sapin de la Paillasse (Noël)
 const SimulationArduinoMontage = paresseux(() => import("./simulations/ArduinoMontage"), "SimulationArduinoMontage");   // 462 : Arduino sans peur (1) : le montage
+const SimulationArduinoTeleverse = paresseux(() => import("./simulations/ArduinoTeleverse"), "SimulationArduinoTeleverse");   // 463 : Arduino sans peur (2) : brancher et téléverser
 const SimulationGrapheur = paresseux(() => import("./simulations/GrapheurRetire"), "SimulationGrapheur");   // ancienne adresse du grapheur (retiré) : renvoie vers le tableur
 const SimulationTableur = paresseux(() => import("./simulations/Tableur"), "SimulationTableur");
 const SimulationTexte = paresseux(() => import("./simulations/Texte"), "SimulationTexte");
@@ -988,6 +989,7 @@ const SIMULATIONS = [
   { id:458, label:"Protocole de synthèse : montages, sécurité et rendement", niveau:"BTS", icon:"⚗️", color:"#b45309", component: SimulationProtoSynBts },
   { id:460, label:"Incertitude d’un titrage : sources d’erreurs, poids et amélioration du protocole", niveau:"TSTL", icon:"📏", color:"#0f766e", component: SimulationIncertitudeTitrage },
   { id:462, label:"Arduino sans peur (1) : le montage", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoMontage },
+  { id:463, label:"Arduino sans peur (2) : brancher et téléverser", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoTeleverse },
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },

@@ -1,5 +1,5 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, ORANGE_GUIDE } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./arduinoAtelierModele";
@@ -237,6 +237,40 @@ function Defi({ etroit, noter, suivi }) {
     </div>);
 }
 
+// fin du parcours « Pour l'enseignant » : donner la simulation aux élèves (lien + QR code) ou passer à la suivante de la série
+function FinEnseignant() {
+  const [ouvert, setOuvert] = useState(false);
+  const [svg, setSvg] = useState('');
+  const [copie, setCopie] = useState(false);
+  const base = typeof window === 'undefined' ? '' : window.location.origin + import.meta.env.BASE_URL;
+  const lien = `${base}?sim=${SIM_ID}`;
+  useEffect(() => {
+    if (!ouvert) return undefined;
+    let vivant = true;
+    import('qrcode-generator').then(m => {
+      const q = m.default(0, 'M'); q.addData(lien); q.make();
+      if (vivant) setSvg(q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }));
+    }).catch(() => { /* sans QR : le lien reste utilisable */ });
+    return () => { vivant = false; };
+  }, [ouvert, lien]);
+  const copier = () => { try { navigator.clipboard.writeText(lien).then(() => setCopie(true)); } catch { /* copie impossible : le lien reste affiché */ } };
+  return (
+    <span style={{ display: 'grid', gap: 8, width: '100%' }}>
+      <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <button onClick={() => setOuvert(o => !o)} aria-expanded={ouvert} style={{ ...styleBouton(true, ORANGE_GUIDE), minHeight: 44 }}>Donner cette simulation à mes élèves</button>
+        <button onClick={() => { window.location.assign(`${base}?sim=463`); }} style={{ ...styleBouton(true, BLEU), minHeight: 44 }}>Suite : brancher et téléverser</button>
+      </span>
+      {ouvert && <span style={{ ...styleBoite, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', padding: 10 }}>
+        <span role="img" aria-label="QR code du lien de la simulation" style={{ width: 120, height: 120, flex: 'none' }} dangerouslySetInnerHTML={{ __html: svg }} />
+        <span style={{ display: 'grid', gap: 6, minWidth: 0, flex: 1, fontSize: 14, lineHeight: 1.5, color: KIT.txt }}>
+          <span>Les élèves arrivent directement sur le parcours « Le montage » : lien à copier dans l’ENT, ou QR code à projeter.</span>
+          <strong style={{ overflowWrap: 'anywhere' }}>{lien}</strong>
+          <button onClick={copier} style={{ ...stylePetitBouton(false, '#334155'), minHeight: 40, justifySelf: 'start' }}>{copie ? 'Lien copié' : 'Copier le lien'}</button>
+        </span>
+      </span>}
+    </span>);
+}
+
 export function SimulationArduinoMontage() {
   // lien direct vers le parcours enseignant : ?sim=462&parcours=enseignant (page « Pour les enseignants », Expériences connectées)
   const [viaLienProf, setViaLienProf] = useState(() => { try { return new URLSearchParams(window.location.search).get('parcours') === 'enseignant'; } catch { return false; } });
@@ -395,7 +429,7 @@ export function SimulationArduinoMontage() {
       retenir: <><SvgCourtCarte/><ul style={ULS}>
         <li>Un fil entre 5V et GND : le <strong>fusible</strong> coupe, la LED ON s’éteint, l’ordinateur ne voit plus la carte.</li>
         <li>On débranche l’USB, on retire le fil : le fusible se réarme seul.</li></ul></>,
-      texte: <>Vous savez repérer les broches d’une carte Uno (alimentation, entrées analogiques, broches numériques), relier des composants sur une plaque d’essai (colonnes, rails, coupure centrale), câbler une LED avec sa résistance dans le bon sens, réaliser un pont diviseur avec une thermistance sur A0 et lire la mesure sur l’ordinateur, et reconnaître un court-circuit. En exploration, câblez librement ; en défi, trouvez la panne d’un montage. Simulation suivante de la série « Arduino sans peur » : <strong>brancher la carte et téléverser un programme</strong> (en préparation).</>,
+      texte: <>Vous savez repérer les broches d’une carte Uno (alimentation, entrées analogiques, broches numériques), relier des composants sur une plaque d’essai (colonnes, rails, coupure centrale), câbler une LED avec sa résistance dans le bon sens, réaliser un pont diviseur avec une thermistance sur A0 et lire la mesure sur l’ordinateur, et reconnaître un court-circuit. En exploration, câblez librement ; en défi, trouvez la panne d’un montage. Simulation suivante de la série « Arduino sans peur » : <strong>brancher la carte et téléverser un programme</strong>, dans le même chapitre.</>,
       tache: null },
   ];
 
@@ -428,7 +462,7 @@ export function SimulationArduinoMontage() {
         expl: 'Une LED ON qui s’éteint pendant le câblage signale presque toujours un court-circuit entre 5V et GND : le fusible a coupé. On débranche, on retire le fil fautif, on rebranche : le fusible se réarme seul après quelques secondes. RESET relance seulement le programme ; il ne supprime pas le court-circuit.',
         indice: 'Que fait le fusible tant que le court-circuit est là ?' } },
     { id: 'prof4', titre: 'La suite',
-      texte: <>La série « Arduino sans peur » continuera avec : <strong>brancher et téléverser</strong> (carte, port, pilote des clones), <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
+      texte: <>Suite de la série « Arduino sans peur » : <strong>brancher et téléverser</strong> (carte, port, pilote des clones) est disponible, avec le bouton ci-dessous. À venir : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
       tache: null },
   ];
   const ETAPES = parc === 1 ? ETAPES1 : ETAPES2;
@@ -438,7 +472,7 @@ export function SimulationArduinoMontage() {
     ? <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
       <button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défi</button></span>
-    : <button onClick={() => setParc(1)} style={styleBouton(true, ORANGE_GUIDE)}>Revenir au parcours des élèves</button>;
+    : <span style={{ display: 'grid', gap: 8 }}><FinEnseignant/><button onClick={() => setParc(1)} style={styleBouton(false, '#334155')}>Revenir au parcours des élèves</button></span>;
 
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>

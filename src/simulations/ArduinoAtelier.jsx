@@ -143,8 +143,9 @@ function Ctn({ c, G, sel, cible, chauffe }) {
 }
 
 // ---------- carte Uno (dessin simplifié) ----------
-function Carte({ G, ev, t, cibles, hautes }) {
-  const on = !!ev.alimentee, tx = on && !reduitMouvement() ? (t % 500) < 90 : false;
+function Carte({ G, ev, t, cibles, hautes, txrx }) {
+  // txrx (facultatif, série B) : { tx, rx } imposent l'état des LED TX et RX ; sans lui, TX clignote (comportement de la sim 462)
+  const on = !!ev.alimentee, tx = txrx ? !!txrx.tx : on && !reduitMouvement() ? (t % 500) < 90 : false, rx = txrx ? !!txrx.rx : false;
   const broche = (b, x, y, haut) => {
     const actif = M.BROCHES_UTILES.has(b), pos = `P:${b}`, cib = cibles.has(pos), hl = hautes.has(pos);
     return (
@@ -173,7 +174,7 @@ function Carte({ G, ev, t, cibles, hautes }) {
       <rect x={190} y={112} width={196} height={32} rx={3} fill="#111827"/>
       {Array.from({ length: 14 }, (_, i) => <g key={i}><rect x={196 + i * 13.5} y={107} width={5} height={5} fill="#cbd5e1"/><rect x={196 + i * 13.5} y={144} width={5} height={5} fill="#cbd5e1"/></g>)}
       {/* LED de la carte */}
-      {[['L', 82, ev.ledCarte && ev.ledCarte.L ? '#f59e0b' : '#7c5a1e'], ['TX', 116, tx ? '#fbbf24' : '#6b5a1e'], ['RX', 150, '#6b5a1e']].map(([n, x, f]) => (
+      {[['L', 82, ev.ledCarte && ev.ledCarte.L ? '#f59e0b' : '#7c5a1e'], ['TX', 116, tx ? '#fbbf24' : '#6b5a1e'], ['RX', 150, rx ? '#fbbf24' : '#6b5a1e']].map(([n, x, f]) => (
         <g key={n}><rect x={x - 7} y={118} width={14} height={8} rx={1.5} fill={f}/><text x={x} y={143} textAnchor="middle" fontSize={13} fontWeight={700} fill="white">{n}</text></g>))}
       <g>
         {on && <circle cx={403} cy={100} r={13} fill="url(#aa-haloVert)"/>}
@@ -232,7 +233,7 @@ function Plaque({ G, hautes, cibles }) {
 // ---------- scène complète ----------
 // props : montage, ev (résultat de evaluer), t (ms), etroit, hautes (positions surlignées : liaisons), cibles (positions ou ids à toucher),
 // selection (id), depart (position de départ d'un fil en cours), onTrou(pos), onComposant(id), prioriteComposants, chauffe, aria, maxWidth
-export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles = [], selection = null, depart = null, onTrou, onComposant, prioriteComposants = false, chauffe = false, aria, cachees = [], plaque = true }) {
+export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles = [], selection = null, depart = null, onTrou, onComposant, prioriteComposants = false, chauffe = false, aria, cachees = [], plaque = true, txrx }) {
   const G = geometrie(etroit);
   const svgRef = useRef(null);
   const [pointeur, setPointeur] = useState(null);
@@ -278,7 +279,7 @@ export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles =
       </defs>
       <style>{`.aa-pulse { animation: aa-pulse 1.4s ease-in-out infinite; } @keyframes aa-pulse { 50% { opacity: .15; } } @media (prefers-reduced-motion: reduce) { .aa-pulse { animation: none; } }`}</style>
       <rect x={0} y={0} width={G.W} height={G.H} fill="#f8fafc" rx={14}/>
-      <Carte G={G} ev={ev} t={t} cibles={setC} hautes={setH}/>
+      <Carte G={G} ev={ev} t={t} cibles={setC} hautes={setH} txrx={txrx}/>
       {plaque && <Plaque G={G} hautes={setH} cibles={setC}/>}
       {ordre.map(c => {
         const props = { c, G, sel: selection === c.id, cible: setC.has(c.id) };
