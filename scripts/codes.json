@@ -4647,5 +4647,12 @@
  "37:prevoir:ard1-ana-ctn": "ANA1937",
  "37:prevoir:ard1-ana-colonne": "ANA1938",
  "77:plausible:ard1-val-pont-ok": "VAL1146",
- "77:plausible:ard1-val-pont-inverse": "VAL1147"
+ "77:plausible:ard1-val-pont-inverse": "VAL1147",
+ "37:prevoir:ard2-ana-charge": "ANA1939",
+ "37:prevoir:ard2-ana-occupe": "ANA1940",
+ "37:prevoir:ard2-ana-debrancher": "ANA1941",
+ "37:prevoir:ard2-ana-carte": "ANA1942",
+ "77:plausible:ard2-val-clone-nom": "VAL1148",
+ "77:plausible:ard2-val-not-in-sync": "VAL1149",
+ "77:plausible:ard2-val-on-eteinte": "VAL1150"
 }
