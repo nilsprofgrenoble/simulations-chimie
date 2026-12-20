@@ -74,7 +74,7 @@ export function preparerBoule(cible, source, Vp, Vf) {
   if (ok) return { ok, sol, pH, msg: `Bravo : pH ${fr(pH)}, la boule prend la bonne couleur.` };
   let msg;
   if (cible === 7) msg = sol.type === 'eau' ? '' : `pH ${fr(pH)} : une solution ${sol.type === 'acide' ? "d'acide" : 'de soude'}, même diluée, ne donne pas une solution neutre avec cette verrerie. Que reste-t-il pour obtenir pH 7 ?`;
-  else if (sol.type === 'eau') msg = `De l'eau distillée donne pH 7 (dans ce jeu), pas pH ${cible}.`;
+  else if (sol.type === 'eau') msg = `L'eau déminéralisée fraîche donne pH 7, pas pH ${cible}.`;
   else if (sol.type === 'acide' && cible > 7) msg = `pH ${fr(pH)} : une solution d'acide, même très diluée, a un pH inférieur à 7. Pour pH ${cible}, pars de la soude.`;
   else if (sol.type === 'base' && cible < 7) msg = `pH ${fr(pH)} : une solution de soude, même très diluée, a un pH supérieur à 7. Pour pH ${cible}, pars de l'acide.`;
   else {
@@ -102,6 +102,23 @@ export const attenduBR = {
   C: BR.C.c * (BR.C.V / 1000) * BR.C.M,       // g ≈ 1,56
 };
 
+// Verrerie pour prélever V = 40,8 mL d'eau oxygénée commerciale (solution A)
+export const VERRES_A = [
+  { id: 'pip50', nom: 'Pipette jaugée de 50 mL' },
+  { id: 'pip25x2', nom: 'Pipette jaugée de 25 mL, utilisée deux fois' },
+  { id: 'eprouvette', nom: 'Éprouvette graduée de 50 mL' },
+  { id: 'becher', nom: 'Bécher gradué de 50 mL' },
+];
+export function verifierVerreA(id) {
+  switch (id) {
+    case 'eprouvette': return { ok: true, msg: 'Oui. L’éprouvette graduée mesure n’importe quel volume jusqu’à 50 mL, à mieux que 1 mL près : c’est suffisant ici (recette à ± 6 %). Le volume prélevé sera ensuite complété à 100,0 mL dans une fiole jaugée.' };
+    case 'pip50': return { ok: false, msg: 'Une pipette jaugée n’a qu’un trait : elle prélève exactement 50,0 mL, pas 40,8 mL. Elle sert pour un volume qui est précisément celui de son trait.' };
+    case 'pip25x2': return { ok: false, msg: 'Deux prélèvements de 25,0 mL font 50,0 mL, pas 40,8 mL. Une pipette jaugée ne donne qu’un seul volume.' };
+    case 'becher': return { ok: false, msg: 'Les graduations d’un bécher sont seulement indicatives (erreur de plusieurs pour cent) : on ne s’en sert pas pour mesurer un volume avec précision. Il faut une verrerie graduée de précision.' };
+    default: return { ok: false, msg: 'Choisis la verrerie qui convient pour prélever ce volume.' };
+  }
+}
+
 // Lecture d'une saisie : « 4,3 », « 4.3 », « 4,3 g », « 2e-3 », « 2×10^-3 »
 export function lireNombre(t) {
   if (t == null) return NaN;
@@ -116,7 +133,7 @@ export function verifierBR(cle, saisie) {
   const v = lireNombre(saisie), ref = attenduBR[cle];
   if (!Number.isFinite(v)) return { ok: false, msg: 'Écris un nombre (par exemple 2,5).' };
   if (v <= 0) return { ok: false, msg: 'Une masse ou un volume prélevé est positif.' };
-  if (pres(v, ref, TOL_BR)) return { ok: true, msg: cle === 'A' ? 'Volume correct : la solution A est prête.' : `Masse correcte : la solution ${cle} est prête.` };
+  if (pres(v, ref, TOL_BR)) return { ok: true, msg: cle === 'A' ? 'Volume correct. Il reste à choisir la verrerie qui permet de le prélever.' : `Masse correcte : la solution ${cle} est prête.` };
   if (cle === 'A') {
     if (pres(v, ref / 1000)) return { ok: false, msg: 'Le volume est demandé en millilitres (mL), pas en litres.' };
     if (pres(v, C_H2O2_COMM * BR.A.V / BR.A.c)) return { ok: false, msg: 'Rapport inversé : la solution commerciale est plus concentrée, on en prélève MOINS que le volume final.' };

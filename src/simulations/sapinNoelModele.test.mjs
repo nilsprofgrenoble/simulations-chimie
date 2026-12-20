@@ -1,6 +1,6 @@
 // node src/simulations/sapinNoelModele.test.mjs
 import assert from 'node:assert/strict';
-import { SOURCES, diluer, pHde, preparerBoule, teinteIndicateur, PIPETTES, FIOLES, CIBLES, verifierBR, attenduBR, lireNombre, verifierEtoile, fmtC } from './sapinNoelModele.js';
+import { SOURCES, diluer, pHde, preparerBoule, teinteIndicateur, PIPETTES, FIOLES, CIBLES, verifierBR, VERRES_A, verifierVerreA, attenduBR, lireNombre, verifierEtoile, fmtC } from './sapinNoelModele.js';
 
 const proche = (a, b, e = 0.01) => Math.abs(a - b) <= e;
 // pH des solutions mères et de l'eau
@@ -40,3 +40,12 @@ assert.match(verifierEtoile({ broche: '8', d1: '0,25', d2: '0,25' }).msg, /milli
 assert.ok(!verifierEtoile({ broche: '8', d1: '0', d2: '250' }).ok);
 assert.equal(fmtC(0.001), '1,0 × 10⁻³'); assert.equal(fmtC(0.1), '0,1');
 console.log('sapinNoelModele : OK', CIBLES.length, 'boules');
+
+// Verrerie pour prélever 40,8 mL : une seule bonne réponse (l'éprouvette graduée), chaque erreur a son retour
+assert.equal(VERRES_A.filter(v => verifierVerreA(v.id).ok).length, 1);
+assert.ok(verifierVerreA('eprouvette').ok);
+assert.match(verifierVerreA('pip50').msg, /50,0 mL/); assert.match(verifierVerreA('pip25x2').msg, /50,0 mL/); assert.match(verifierVerreA('becher').msg, /indicatives/);
+assert.ok(!verifierVerreA('').ok);
+assert.ok(new Set(VERRES_A.map(v => v.id)).size === VERRES_A.length);
+assert.ok(preparerBoule(7, SOURCES.eau).ok && /déminéralisée/.test(preparerBoule(9, SOURCES.eau).msg));
+console.log('verrerie A : OK');

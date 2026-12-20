@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { SOURCES, PIPETTES, FIOLES, CIBLES, preparerBoule, teinteIndicateur, fr, fmtC, BR, C_H2O2_COMM, M_KIO3, M_MALO, verifierBR, verifierEtoile, BROCHE_ETOILE, F_MAX_ANIM } from "./sapinNoelModele";
+import { SOURCES, PIPETTES, FIOLES, CIBLES, preparerBoule, teinteIndicateur, fr, fmtC, BR, C_H2O2_COMM, M_KIO3, M_MALO, verifierBR, VERRES_A, verifierVerreA, verifierEtoile, BROCHE_ETOILE, F_MAX_ANIM } from "./sapinNoelModele";
 import { reduitMouvement } from "./hookHorloge";
 import { Frac } from "../commun";
 import { Pic } from "../Pictos";
@@ -257,7 +257,7 @@ function MiniBoule({ couleur, num }) {
 }
 
 // Le geste choisi, dessiné : flacon prélevé → pipette → fiole jaugée → boule (colorée seulement après « Préparer »)
-const COURT = { acide: 'Acide S₀', base: 'Soude S₀′', eau: 'Eau distillée' };
+const COURT = { acide: 'Acide S₀', base: 'Soude S₀′', eau: 'Eau déminéralisée' };
 function Geste({ src, pip, fio, cible, couleur }) {
   const direct = src === 'eau' || pip === 'direct';
   const nomSrc = src.startsWith('fiole') ? `Fiole pH ${src.slice(5)}` : COURT[src];
@@ -295,12 +295,12 @@ function Geste({ src, pip, fio, cible, couleur }) {
 }
 
 // ---------------- Épreuve 1 : la guirlande des pH ----------------
-const NOM_SOURCE = { acide: 'Acide S₀ (HCl, 0,10 mol/L)', base: 'Soude S₀′ (0,10 mol/L)', eau: 'Eau distillée' };
+const NOM_SOURCE = { acide: 'Acide S₀ (HCl, 0,10 mol/L)', base: 'Soude S₀′ (0,10 mol/L)', eau: 'Eau déminéralisée fraîche' };
 const CORRECTION_BOULE = {
   1: 'Verser l’acide chlorhydrique S₀ tel quel : c = 0,10 mol/L, donc pH = 1.',
   3: 'Prélever 1 mL d’acide S₀ à la pipette jaugée et compléter à 100 mL (ou 2 mL dans 200 mL) : F = 100, le pH passe de 1 à 3.',
   5: 'Prélever 1 mL de la fiole de la boule pH 3 et compléter à 100 mL : F = 100, le pH passe de 3 à 5 (dilutions successives).',
-  7: 'Eau distillée, versée telle quelle : pH 7 (eau supposée pure).',
+  7: 'Eau déminéralisée fraîche, versée telle quelle : pH 7 (eau pure, qui n’a pas encore absorbé le CO₂ de l’air).',
   9: 'Prélever 1 mL de la fiole de la boule pH 11 et compléter à 100 mL : F = 100, le pH passe de 11 à 9 (dilutions successives).',
   11: 'Prélever 1 mL de soude S₀′ et compléter à 100 mL (ou 2 mL dans 200 mL) : F = 100, le pH passe de 13 à 11.',
   13: 'Verser la soude S₀′ telle quelle : c = 0,10 mol/L, donc pH = 13.',
@@ -337,7 +337,7 @@ function Guirlande({ etat, maj }) {
   const fait = CIBLES.filter(p => etat.boules[p]).length;
   return (
     <div>
-      <p style={p0}>Chaque boule contient quelques gouttes d’<b>indicateur universel</b> : sa couleur dépend du pH. Remplis les 7 boules avec des solutions de pH 1, 3, 5, 7, 9, 11 et 13. Tu disposes d’<b>acide chlorhydrique S₀</b> à 0,10 mol/L (pH 1), de <b>soude S₀′</b> à 0,10 mol/L (pH 13), d’eau distillée, de pipettes jaugées et de fioles jaugées. Tu gardes la fiole de chaque boule réussie : elle peut resservir.</p>
+      <p style={p0}>Chaque boule contient quelques gouttes d’<b>indicateur universel</b> : sa couleur dépend du pH. Remplis les 7 boules avec des solutions de pH 1, 3, 5, 7, 9, 11 et 13. Tu disposes d’<b>acide chlorhydrique S₀</b> à 0,10 mol/L (pH 1), de <b>soude S₀′</b> à 0,10 mol/L (pH 13), d’<b>eau déminéralisée fraîche</b> (pH 7), de pipettes jaugées et de fioles jaugées. Tu gardes la fiole de chaque boule réussie : elle peut resservir.</p>
       <EchelleIndicateur />
       <div style={{ fontSize: 14, color: C.doux, fontWeight: 700, marginTop: 10 }}>Choisis une boule : {fait} / 7 remplies</div>
       <div role="group" aria-label="Choisir la boule à remplir" style={{ display: 'flex', gap: 3, flexWrap: 'wrap', margin: '6px 0 10px', justifyContent: 'space-between', maxWidth: 380 }}>
@@ -398,23 +398,42 @@ const TACHES_BR = [
 
 function TacheBR({ t, etat, maj }) {
   const [saisie, setSaisie] = useState(''), [res, setRes] = useState(null), [rates, setRates] = useState(0);
+  const [volOk, setVolOk] = useState(false), [verre, setVerre] = useState(''), [resV, setResV] = useState(null), [ratesV, setRatesV] = useState(0);
+  const avecVerre = t.cle === 'A';   // solution A : après le calcul du volume, on choisit la verrerie du prélèvement
   const ok = !!etat.br[t.cle]?.ok;
+  const valider = () => maj(e => ({ ...e, br: { ...e.br, [t.cle]: { ok: true } } }));
   const verifier = () => {
     const r = verifierBR(t.cle, saisie); setRes(r);
-    if (r.ok) maj(e => ({ ...e, br: { ...e.br, [t.cle]: { ok: true } } })); else setRates(n => n + 1);
+    if (!r.ok) { setRates(n => n + 1); return; }
+    if (avecVerre) setVolOk(true); else valider();
   };
+  const choisirVerre = id => {
+    setVerre(id); const r = verifierVerreA(id); setResV(r);
+    if (r.ok) valider(); else setRatesV(n => n + 1);
+  };
+  const attenteVerre = avecVerre && volOk && !ok;
   return (
     <section style={{ ...carte, background: '#f8fafc' }} aria-label={t.titre}>
       <div style={{ font: `800 17px ${TITRE}`, color: C.nuit }}>{t.titre} {ok && <span style={{ color: C.vert, fontSize: 15 }}>· prête ✓</span>}</div>
       <p style={p0}>{t.donnees}</p>
-      {!ok && <>
+      {!ok && !attenteVerre && <>
         <label style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 15, fontWeight: 700 }}>{t.question}
           <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><input className="sn-saisie" inputMode="decimal" value={saisie} onChange={e => { setSaisie(e.target.value); setRes(null); }} onKeyDown={e => { if (e.key === 'Enter') verifier(); }} aria-label={`${t.question} (en ${t.unite})`} /> {t.unite}</span>
         </label>
         <div style={{ marginTop: 8 }}><button type="button" className="sn-btn" onClick={verifier}>Vérifier</button></div>
       </>}
-      <Retour ok={res?.ok}>{res?.msg}</Retour>
-      {!ok && <Aide indice={t.indice} correction={t.correction} montrerCorrection={rates > 0} />}
+      {attenteVerre && <>
+        <Retour ok>{res?.msg}</Retour>
+        <label style={{ display: 'block', fontSize: 15, fontWeight: 700, marginTop: 8 }}>Avec quelle verrerie prélèves-tu ce volume d’eau oxygénée ?
+          <select className="sn-select" value={verre} onChange={e => choisirVerre(e.target.value)} aria-label="Verrerie pour prélever l’eau oxygénée" style={{ marginTop: 4, maxWidth: 420 }}>
+            <option value="">— choisis une verrerie —</option>
+            {VERRES_A.map(v => <option key={v.id} value={v.id}>{v.nom}</option>)}
+          </select>
+        </label>
+      </>}
+      {!attenteVerre && !(avecVerre && ok) && <Retour ok={res?.ok}>{res?.msg}</Retour>}
+      {attenteVerre ? <Retour ok={resV?.ok}>{resV?.msg}</Retour> : ok && resV?.ok && <Retour ok>{resV.msg}</Retour>}
+      {!ok && <Aide indice={attenteVerre ? <>Une pipette jaugée ne prélève qu’un seul volume (celui de son trait). Pour un volume quelconque, il faut une verrerie graduée, et plus la graduation est fine, plus la mesure est précise.</> : t.indice} correction={attenteVerre ? <>L’éprouvette graduée de 50 mL : ses graduations (1 mL) permettent de mesurer 40,8 mL à mieux que 1 mL près.</> : t.correction} montrerCorrection={attenteVerre ? ratesV > 0 : rates > 0} />}
     </section>);
 }
 
@@ -541,7 +560,7 @@ export function SimulationSapinNoel() {
             <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Ce qui est vrai, ce qui est simplifié</summary>
             <ul style={{ margin: '6px 0 2px', paddingLeft: 20, fontSize: 14, color: C.doux, lineHeight: 1.55 }}>
               <li>Les pH sont calculés à 25 °C pour un acide fort (HCl) et une base forte (NaOH) entièrement dissociés, en tenant compte de l’autoprotolyse de l’eau. La verrerie jaugée est supposée exacte.</li>
-              <li>L’eau distillée est supposée pure (pH 7). En vrai, le dioxyde de carbone de l’air la rend légèrement acide (pH voisin de 5,6) : les boules pH 7 et pH 9 seraient délicates à réussir au laboratoire.</li>
+              <li>L’eau est supposée pure, à pH 7 : c’est celle d’une eau déminéralisée <b>fraîche</b>, prélevée à la sortie de l’appareil. Une eau distillée laissée à l’air absorbe le dioxyde de carbone et devient légèrement acide (pH voisin de 5,6) : au laboratoire, les boules pH 7 et pH 9 seraient alors plus délicates à réussir.</li>
               <li>Les teintes de l’indicateur universel sont indicatives : elles varient d’un fabricant à l’autre. Quelques gouttes d’indicateur ne changent pas le pH.</li>
               <li>Briggs-Rauscher : concentrations de la recette publiée par le MIT (OpenCourseWare, « Chemistry behind the magic »). Le jeu exige la recette à ± 6 % ; en vrai, la réaction oscille aussi un peu en dehors. L’animation est accélérée.</li>
               <li>Sécurité : eau oxygénée à 30 %, acide sulfurique concentré, iodate (comburant), acide malonique (irritant), vapeurs de diiode. C’est une expérience de démonstration, réalisée par un professeur, sous hotte, avec lunettes et gants.</li>
