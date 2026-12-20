@@ -125,6 +125,21 @@ export const NOTIONS = {
   'mouillage':       { label: 'Mouillage, angle de raccordement et loi de Young-Dupré', sims: [234], prog: 'BTS : « Identifier les situations de mouillage total, mouillage partiel et non mouillage, selon la valeur de l’angle de raccordement. »' },
   'rheogramme':      { label: 'Lire un rhéogramme : comportement newtonien, pseudoplastique, thixotrope', sims: [217], prog: 'BTS : « Identifier à partir de rhéogrammes (courbe de viscosité, courbe d’écoulement) les comportements suivants des fluides : newtonien, plastique idéal, plastique non idéal, pseudoplastique, rhéoépaississant, thixotrope. »' },
   'solvants-hansen': { label: 'Choisir un solvant : paramètres de solubilité de Hansen', sims: [4], prog: 'BTS : « Exploiter un diagramme de solubilité pour formuler un mélange de solvants. »' },
+  // Lot (e) : atomes, molécules, interactions ; vitesse et équilibre des réactions
+  'noyau-ZAX':       { label: 'Noyau de l’atome et écriture ZAX', sims: [202], prog: '2GT : « Établir l’écriture conventionnelle d’un noyau à partir de sa composition et inversement. »' },
+  'isotopes':        { label: 'Isotopes', sims: [203], prog: '2GT : « Identifier des isotopes. »' },
+  'radioactivite-types':{ label: 'Types de radioactivité (α, β) et lois de conservation', sims: [184], prog: 'TG : « Utiliser des données et les lois de conservation pour écrire l’équation d’une réaction nucléaire et identifier le type de radioactivité. »' },
+  'lewis-etablir':   { label: 'Établir le schéma de Lewis d’une molécule ou d’un ion', sims: [154], prog: '1G : « Établir le schéma de Lewis de molécules et d’ions mono ou polyatomiques, à partir du tableau périodique… »' },
+  'ions-monoatomiques':{ label: 'Ions monoatomiques : charge d’après le tableau périodique', sims: [{ id: 57, repere: 'parcours 1, « Atomes et ions »' }], prog: '2GT : « Déterminer la charge électrique d’ions monoatomiques courants à partir du tableau périodique. »' },
+  'cristal-maille':  { label: 'Réseau, nœuds, motif et maille', sims: [{ id: 74, repere: 'première étape, « Réseau, nœuds, motif et maille »' }], prog: 'BTS : « Définir les termes suivants et les reconnaître sur des schémas : réseau, nœuds, maille conventionnelle, motif. »' },
+  'vitesse-volumique':{ label: 'Vitesse de disparition d’un réactif et temps de demi-réaction', sims: [{ id: 122, repere: 'parcours 1, « Vitesse volumique de disparition »' }, 424], prog: 'TG : « À partir de données expérimentales, déterminer une vitesse volumique de disparition d’un réactif, une vitesse volumique d’apparition d’un produit ou un temps de demi-réaction. » ; 1STL PCM : « Estimer un temps de demi-réaction en exploitant une courbe ou un tableau de valeurs (temps, concentration). »' },
+  'facteurs-cinetiques':{ label: 'Facteurs cinétiques et catalyseur', sims: [187, { id: 424, repere: 'parcours 2, « Facteurs cinétiques et catalyse »' }], prog: 'TG : « Citer les propriétés d’un catalyseur et identifier un catalyseur à partir de données expérimentales. » ; 1STL PCM : « Définir un catalyseur et l’identifier dans une transformation chimique. »' },
+  'loi-vitesse':     { label: 'Loi de vitesse d’ordre 0 et d’ordre 1, demi-réaction', sims: [{ id: 122, repere: 'parcours 2, « Demi-réaction et loi d’ordre 1 »' }, 376], prog: 'TG : « Identifier, à partir de données expérimentales, si l’évolution d’une concentration suit ou non une loi de vitesse d’ordre 1. » ; TSTL PCM : « Établir la loi d’évolution de la concentration d’une espèce en fonction du temps pour une réaction d’ordre 0 ou d’ordre 1. »' },
+  'suivi-ordre':     { label: 'Suivi cinétique : déterminer l’ordre et la constante de vitesse', sims: [377], prog: 'TSTL PCM : « Déterminer l’ordre d’une réaction et la constante de vitesse en exploitant des données issues d’un suivi cinétique. »' },
+  'qr-k':            { label: 'Quotient de réaction Qr, constante d’équilibre K et sens d’évolution', sims: [125], prog: 'TG : « Déterminer le sens d’évolution spontanée d’un système. »' },
+  'solubilite':      { label: 'Solubilité et solution saturée', sims: [{ id: 423, repere: 'parcours 2, « Solubilité, température et pH »' }], prog: '1STL PCM : « Définir la solubilité molaire et massique d’une espèce chimique. » ; « Exploiter des données sur la solubilité pour établir qu’une solution est saturée ou non. »' },
+  'ks-solubilite':   { label: 'Qr et Ks : précipité ou dissolution', sims: [309], prog: 'TSTL SPCL : « Prévoir l’apparition d’un précipité ou sa dissolution totale par comparaison de Qr et Ks. »' },
+  'enthalpie-reaction':{ label: 'Enthalpie standard de réaction (loi de Hess)', sims: [380], prog: 'TSTL PCM : « Calculer une enthalpie standard de réaction à partir de données tabulées en utilisant la loi de Hess. »' },
 };
 
 // Simulations « pour aller plus loin » : rangées dans leur marche avec cette étiquette, jamais proposées comme prérequis.
@@ -336,6 +351,36 @@ const PRE = {
   450: ['energie-photon', 'redox-base'],
   451: ['milieux-disperses'],
   453: ['milieux-disperses', 'tensioactif-cmc'],
+  // Lot (e) : atomes, molécules et interactions
+  53: ['polarite', 'interactions'],
+  57: [],   // porte d'entrée en 2de
+  58: ['ions-monoatomiques'],
+  63: ['conc-masse'],
+  73: ['cristal-maille', 'mole'],
+  74: ['ions-monoatomiques', 'mole'],
+  123: ['noyau-ZAX', 'radioactivite-types'],
+  154: ['lewis'],
+  155: ['lewis-etablir'],
+  158: ['polarite', 'interactions'],
+  184: ['noyau-ZAX', 'isotopes'],
+  202: [],   // porte d'entrée en 2de
+  203: ['noyau-ZAX'],
+  310: ['noyau-ZAX', 'isotopes', 'loi-vitesse'],
+  421: ['lewis-etablir'],
+  423: ['polarite', 'interactions'],
+  // Lot (e) : vitesse et équilibre des réactions
+  122: ['conc-molaire'],
+  125: ['reactif-limitant', 'conc-molaire'],
+  187: ['vitesse-volumique', 'beer-lambert'],
+  309: ['qr-k', 'dissolution', 'solubilite'],
+  311: ['ks-solubilite', 'ph-log'],
+  312: ['solubilite', 'ks-solubilite'],
+  376: ['vitesse-volumique'],
+  377: ['loi-vitesse', 'beer-lambert'],
+  424: ['conc-molaire'],
+  441: ['qr-k', 'enthalpie-reaction'],
+  443: ['facteurs-cinetiques'],
+  446: ['suivi-ordre', 'conductivite', 'facteurs-cinetiques'],
 };
 
 // FICHES : { [idSim]: { theme, second?, pre? } } ; pre absent = prérequis pas encore remplis (le thème est rempli au fil des lots)
