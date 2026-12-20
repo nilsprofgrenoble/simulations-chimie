@@ -13,6 +13,7 @@ const JEUX = [
   { id: 113, code: 'PERCU', nom: 'Contre-typer la Percutaféine', niveau: 'BTS MDC', icone: '🧴', texte: "Histoire à choix : retrouver la formule d'un gel à la caféine, le fabriquer et le contrôler (TP de contre-typage). 6 fins, bilan par compétence. < 1 h." },
   { id: 290, code: 'LASER', nom: 'Laser Maze', niveau: '2GT · 1G', icone: '🔦', texte: "Jeu de puzzle : oriente miroirs, lame de verre et prisme pour envoyer le laser sur la cible (réflexion, réfraction, réflexion totale). 5 niveaux, démo." },
   { id: 291, code: 'URGENCE', nom: 'Urgence au labo : dilutions', niveau: '2GT · 1G', icone: '🧪', texte: "Scénario : un ballon s'emballe sous la paillasse. Prépare vite les bonnes solutions (pipette et fiole jaugées, calculatrice) avant l'explosion. 3 missions, démo." },
+  { id: 461, code: 'NOEL', nom: 'Le sapin de la Paillasse', niveau: 'Lycée · jeu de Noël', icone: '🎄', texte: "Allume le sapin : guirlande d'indicateur universel (dilutions de pH 1 à 13), boules qui oscillent (Briggs-Rauscher : dissolution et dilution), étoile programmée sur Arduino." },
 ];
 
 const lien = j => `${window.location.origin}${import.meta.env.BASE_URL}?sim=${j.id}`;

@@ -438,6 +438,7 @@ const SimulationHistoireLabo = paresseux(() => import("./simulations/HistoireLab
 const SimulationHistoirePercutafeine = paresseux(() => import("./simulations/HistoirePercutafeine"), "SimulationHistoirePercutafeine");
 const SimulationLaserMaze = paresseux(() => import("./simulations/JeuLaserMaze"), "SimulationLaserMaze");
 const SimulationCuisineDilution = paresseux(() => import("./simulations/JeuCuisineDilution"), "SimulationCuisineDilution");
+const SimulationSapinNoel = paresseux(() => import("./simulations/JeuSapinNoel"), "SimulationSapinNoel");   // jeu 461 : le sapin de la Paillasse (Noël)
 const SimulationGrapheur = paresseux(() => import("./simulations/GrapheurRetire"), "SimulationGrapheur");   // ancienne adresse du grapheur (retiré) : renvoie vers le tableur
 const SimulationTableur = paresseux(() => import("./simulations/Tableur"), "SimulationTableur");
 const SimulationTexte = paresseux(() => import("./simulations/Texte"), "SimulationTexte");
@@ -840,6 +841,8 @@ const SIMULATIONS = [
   // Jeux : Laser Maze (optique) et Urgence au labo (dilutions) ; ?sim=290 et ?sim=291
   { id:290, label:"Laser Maze (jeu, optique géométrique)", niveau:"COMPTE", icon:"🔦", color:"#0b4f94", component: SimulationLaserMaze },
   { id:291, label:"Urgence au labo : dilutions (jeu)", niveau:"COMPTE", icon:"🧪", color:"#c2410c", component: SimulationCuisineDilution },
+  // Jeu de Noël « Le sapin de la Paillasse » (guirlande des pH, Briggs-Rauscher, étoile Arduino) : ?sim=461
+  { id:461, label:"Le sapin de la Paillasse (jeu de Noël)", niveau:"COMPTE", icon:"🎄", color:"#0b1d3a", component: SimulationSapinNoel },
   // Grapheur : retiré le 8 décembre 2026 (ses fonctions sont dans le tableur) ; l’adresse ?sim=124 affiche seulement un message d’orientation
   { id:124, label:"Grapheur", niveau:"COMPTE", icon:"📈", color:"#1d4ed8", component: SimulationGrapheur },
   // Tableur (cellules, formules, recopie, envoi vers le grapheur) : outil hors menu, ouvert par son lien (?sim=324), réservé à l'administrateur pour l'instant
@@ -1010,8 +1013,8 @@ import { JEUX_VISIBLES, JEUX_PUBLICS } from "./simulations/jeuxVisibles";
 import { themesOuverts } from "./simulations/themesVisibles";
 import { ID_PAGE_THEME, themeDe } from "./themes";
 import LigneAvantCommencer from "./LigneAvantCommencer";
-const JEUX_IDS = [81, 113, 290, 291];   // jeux : visibles seulement selon jeuxVisibles.js ; affichage immersif (sans en-tête ni pied de page), sauf les jeux clairs ci-dessous
-const JEUX_CLAIRS = [290, 291];   // jeux « aux couleurs du site » : page ordinaire (en-tête, calculatrice, pied de page), pas de décor sombre
+const JEUX_IDS = [81, 113, 290, 291, 461];   // jeux : visibles seulement selon jeuxVisibles.js ; affichage immersif (sans en-tête ni pied de page), sauf les jeux clairs ci-dessous
+const JEUX_CLAIRS = [290, 291, 461];   // jeux « aux couleurs du site » : page ordinaire (en-tête, calculatrice, pied de page), pas de décor sombre
 // Outils en préparation : visibles seulement du professeur administrateur (menu « Outils » et lien direct). Liste dans src/brouillons.js (124 : Grapheur de mesures, 324 : Tableur, 325 : Traitement de texte).
 import { OUTILS_BROUILLON, OUTILS_COMPTES } from "./brouillons";
 import MasqueTitreDouble from "./MasqueTitreDouble";
