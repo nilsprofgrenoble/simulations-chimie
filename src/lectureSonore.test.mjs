@@ -14,6 +14,11 @@ contient('puissance de dix', prononcer('1,26 × 10⁻³ mol'), '1,26 fois dix pu
 verifier('mol·L⁻¹', prononcer('0,10 mol·L⁻¹'), '0,10 molle par litre');
 verifier('g·mol⁻¹', prononcer('M = 249,68 g·mol⁻¹'), 'emme égale 249,68 gramme par molle');
 verifier('g/mol', prononcer('249,68 g/mol'), '249,68 gramme par molle');
+verifier('ohm', prononcer('R = 1000 Ω, puis 4,7 kΩ, en Ω.'), 'erre égale 1000 ohms, puis 4,7 kilo-ohms, en ohm.');
+verifier('P en Pa', prononcer('avec P en Pa et h en m.'), 'avec la pression pé en pascal et la hauteur h en mètre.');
+verifier('grandeur déjà nommée', prononcer('la pression P en Pa, la profondeur h en m'), 'la pression pé en pascal, la profondeur h en mètre');
+verifier('unité après en', prononcer('Convertissez en cm, puis en s.'), 'Convertissez en centimètre, puis en seconde.');
+verifier('en ne touche pas les mots', prononcer('en mesure et en hauteur'), 'en mesure et en hauteur');
 verifier('J·g⁻¹·°C⁻¹', prononcer('4,18 J·g⁻¹·°C⁻¹'), '4,18 joule par gramme et par degré Celsius');
 verifier('pluriel après un nombre', prononcer('Un bécher contient 100 mL, soit 5,0 mmol.'), 'Un bécher contient 100 millilitres, soit 5,0 millimolle.');
 verifier('singulier sous 2', prononcer('on verse 1,0 mL'), 'on verse 1,0 millilitre');
