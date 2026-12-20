@@ -826,6 +826,20 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "Ea₁ = E(B) - E(A) = 40 - 0 = 40 kJ·mol⁻¹",
     "Ea₂ = E(D) - E(C) = 60 kJ·mol⁻¹",
   ],
+  // Tle STI2D (niveau en préparation), « Énergie interne » : « Exploiter la relation entre flux thermique à travers une paroi en régime permanent, résistance thermique et écart
+  // de température » ; « Calculer la valeur de la résistance thermique d’une paroi à partir de son épaisseur et de la conductivité thermique du matériau » ; « Calculer la résistance
+  // thermique d’une paroi composée de plusieurs couches » ; « Définir le flux thermique … comme un débit d’énergie équivalent à une puissance » (E = Φ·Δt) ; « Déterminer
+  // expérimentalement la résistance thermique d’une paroi » (Φ = P = U·I en régime permanent, P = U·I étant au programme de 1re STI2D, énergie électrique).
+  'sti2-interne': [
+    "Φ = frac(ΔT|R_th)",
+    "R_th = frac(ΔT|Φ)",
+    "R_th = frac(e|λ·S)",
+    "Φ = frac(λ·S·ΔT|e)",
+    "R_th = R₁ + R₂ + R₃",
+    "E = Φ·Δt",
+    "Φ = P = U·I",
+    "P = U·I",
+  ],
   'tstl-thermique': [
     "θ_i = θ_e + Φ·R_th",
     "Φ = q_m·c·ΔT",

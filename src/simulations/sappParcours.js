@@ -6,6 +6,7 @@
 //  Aucun exercice n'est modifié ici : on ne fait que les ranger. Pur (sans React) : testé par sappParcours.test.mjs.
 // ═══════════════════════════════════════════════════════════════════════════
 import { rattachement } from '../parcoursCommun.js';
+import { domaineCache } from '../chapitres.js';
 
 export const TYPES_SAPP = [
   { id: 'donnees', nom: 'Repérer les données utiles d’un énoncé', but: 'La formule est donnée : comprendre la question, trier les données, les associer aux grandeurs de la formule et choisir la bonne unité.', filtre: 'niveau' },
@@ -23,6 +24,7 @@ export const titreGraphique = s => {
 // La clé de progression est celle du suivi de chaque atelier (34:… et 35:…).
 export function construireItemsSapp({ enonces, situations, scenarios }) {
   const it = (o, rat) => ({ ...o, ...rattachement(rat, o.cle) });
+  enonces = enonces.filter(e => !domaineCache(e.domaine)); situations = situations.filter(s => !domaineCache(s.domaine)); scenarios = scenarios.filter(s => !domaineCache(s.domaine));   // niveau en préparation (src/niveauxBrouillon.js)
   return [
     ...enonces.flatMap(e => e.noms.flatMap((nom, q) => (e.masquees || []).includes(q) ? [] : [it({ id: `${e.id}.${q}`, cle: `34:${e.id}.${q}`, type: 'donnees', atelier: 34, brut: e.id, q, titre: e.titre, detail: nom }, e.domaine)])),
     ...situations.map(s => it({ id: s.id, cle: `34:${s.id}`, type: s.montage ? 'montage' : 'situation', atelier: 34, brut: s.id, titre: s.titre, detail: '' }, s.domaine)),

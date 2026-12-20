@@ -1,6 +1,6 @@
 // Contrôle de src/couverture.js : `node src/couverture.test.mjs`
 import { COUVERTURE, ETATS, bilan, couverturesDuNiveau } from './couverture.js';
-import { CHAPITRES, NIVEAUX_CHAPITRES } from './chapitres.js';
+import { TOUS_LES_CHAPITRES as CHAPITRES, TOUS_LES_NIVEAUX as NIVEAUX_CHAPITRES } from './chapitres.js';   // niveaux en préparation compris (src/niveauxBrouillon.js)
 
 let erreurs = 0;
 const ko = m => { erreurs++; console.error('✗ ' + m); };

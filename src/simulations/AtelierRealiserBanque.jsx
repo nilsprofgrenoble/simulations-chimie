@@ -3213,6 +3213,27 @@ function genItaCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Sources indépendantes : u_r(c_A) = sqrt(u_r(c_B)² + u_r(V_A)² + u_r(V_E)²).', 'u = u_r × valeur : u_r sans unité, u dans l’unité de la grandeur.', 'La plus grande incertitude relative domine : c’est elle qu’on réduit d’abord.'] };
 }
+// Sim 464 (Tle STI2D, niveau en préparation) : flux thermique à travers une paroi d'une seule couche. Formule littérale d'abord (QCM), puis UN seul calcul.
+// Capacités : « Calculer le flux thermique à travers une paroi. » ; « Calculer la valeur de la résistance thermique d’une paroi à partir de son épaisseur et de la conductivité thermique du matériau. »
+function genSti2pCalcul() {
+  const [nom, lam] = tire([['laine de chanvre', 0.040], ['laine de verre', 0.035], ['polystyrène expansé', 0.035], ['béton de chanvre', 0.070], ['ouate de cellulose', 0.040]]);
+  const [objet, S] = tire([['le mur d’un studio', 14], ['le mur nord d’une Tiny House', 12], ['le plancher d’un chalet', 25], ['la toiture d’un garage', 30], ['le mur d’une chambre', 9]]);
+  const eCm = tire([8, 10, 12, 15, 20]), Ti = tire([18, 19, 20]), Te = tire([-4, -2, 0, 3, 5]);
+  const dT = Ti - Te, e = eCm / 100, phi = lam * S * dT / e;
+  const g = (v, d = 2) => FM.nbf(v, d);
+  const intro = <>On étudie {objet}, isolé par une seule couche de {nom} (on néglige les autres couches). Données : surface S = <b>{S}{NB}m²</b> ; épaisseur e = <b>{eCm}{NB}cm</b> ; conductivité thermique λ = <b>{g(lam, 3)}{NB}W·m<sup>−1</sup>·K<sup>−1</sup></b> ; T<sub>int</sub> = <b>{Ti}{NB}°C</b> ; T<sub>ext</sub> = <b>{String(Te).replace('-', '−')}{NB}°C</b>. Régime permanent.</>;
+  const opts = [<>Φ = <Frac haut="λ × S × ΔT" bas="e" /></>, <>Φ = <Frac haut="e × ΔT" bas="λ × S" /></>, <>Φ = <Frac haut="λ × e × ΔT" bas="S" /></>, <>Φ = <Frac haut="ΔT" bas="λ × S × e" /></>];
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);   // la bonne expression change de place
+  const q1 = { id: 'f0', type: 'qcm', q: <>Avec Φ = <Frac haut="ΔT" bas={<>R<sub>th</sub></>} /> et R<sub>th</sub> = <Frac haut="e" bas="λ × S" />, quelle <b>expression littérale</b> donne le flux thermique Φ ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0),
+    aide: <>Remplacez R<sub>th</sub> par son expression : diviser par une fraction revient à multiplier par la fraction inverse.</>,
+    expl: <>Φ = <Frac haut="ΔT" bas={<><Frac haut="e" bas="λ × S" /></>} /> = <Frac haut="λ × S × ΔT" bas="e" /> : le flux augmente avec λ, S et ΔT, et diminue quand l’épaisseur augmente.</> };
+  const q2 = { id: 'f1', type: 'num', q: <>Calculez d’un seul coup le <b>flux thermique Φ</b>, en W (l’épaisseur en mètres).</>, unite: 'W', vrai: phi, tolRel: 0.03, csMin: 2,
+    aide: <>ΔT = T<sub>int</sub> − T<sub>ext</sub> ; e = {eCm}{NB}cm = {g(e, 2)}{NB}m ; puis Φ = <Frac haut="λ × S × ΔT" bas="e" />.</>,
+    pieges: [[phi / 100, 'L’épaisseur doit être en mètres : 1 cm = 0,01 m.'], [lam * S * (Ti + Te) / e, 'Il faut l’écart T_int − T_ext, pas la somme.'], [lam * dT / e, 'Il manque la surface S au numérateur.'], [e * dT / (lam * S), 'C’est ΔT multiplié par R_th : il faut diviser ΔT par R_th.']],
+    expl: <>ΔT = {Ti} − ({String(Te).replace('-', '−')}) = {dT}{NB}°C ; Φ = <Frac haut={`${g(lam, 3)} × ${S} × ${dT}`} bas={g(e, 2)} /> = <b>{FM.nbf(phi, phi < 100 ? 1 : 0)}{NB}W</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Φ = frac(ΔT|R_th) et R_th = frac(e|λ × S), donc Φ = frac(λ × S × ΔT|e).', 'L’épaisseur en mètres ; ΔT = T_int − T_ext (en °C ou en K).', 'Plus l’isolant est épais (ou λ petite), plus le flux est faible.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10722,6 +10743,7 @@ const FAMILLES_BRUTES = [
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : commande nécessaire, écart statique et commande du régulateur (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-ins-calcul', groupe: 'Formules', titre: 'Instruments de mesure : lecture d’une graduation, série répétée et voltmètre sur un calibre (première STL)', gen: genInsCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
+  { id: 'sti2p-calcul', groupe: 'Formules', titre: 'Mur isolé : expression littérale du flux thermique, puis un seul calcul (terminale STI2D)', gen: genSti2pCalcul, domaine: 'Parois et isolation (Tle STI2D)' },
   { id: 'ita-calcul', groupe: 'Formules', titre: 'Incertitude d’un titrage : composer les incertitudes relatives et calculer u(c_A) (terminale STL)', gen: genItaCalcul, domaine: 'Mesure et incertitudes' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'chm1-calcul', groupe: 'Formules', titre: 'Chaîne de mesure : tension du pont, amplification maximale et résolution (première STL)', gen: genChmCalcul, domaine: 'Conditionner et numériser un signal' },

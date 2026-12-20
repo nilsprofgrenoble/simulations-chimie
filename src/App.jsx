@@ -66,6 +66,7 @@ const SimulationVitesseDebit = paresseux(() => import("./simulations/VitesseDebi
 const SimulationEchangeur = paresseux(() => import("./simulations/Echangeur"), "SimulationEchangeur");
 const SimulationParoi = paresseux(() => import("./simulations/Paroi"), "SimulationParoi");
 const SimulationBouilloire = paresseux(() => import("./simulations/Bouilloire"), "SimulationBouilloire");
+const SimulationParoisSti2d = paresseux(() => import("./simulations/ParoisSti2d"), "SimulationParoisSti2d");
 const SimulationReponse = paresseux(() => import("./simulations/Reponse"), "SimulationReponse");
 const SimulationDistillation = paresseux(() => import("./simulations/Distillation"), "SimulationDistillation");
 const SimulationDiagramme = paresseux(() => import("./simulations/DiagrammeBinaire"), "SimulationDiagramme");
@@ -990,6 +991,7 @@ const SIMULATIONS = [
   { id:460, label:"Incertitude d’un titrage : sources d’erreurs, poids et amélioration du protocole", niveau:"TSTL", icon:"📏", color:"#0f766e", component: SimulationIncertitudeTitrage },
   { id:462, label:"Arduino sans peur (1) : le montage", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoMontage },
   { id:463, label:"Arduino sans peur (2) : brancher et téléverser", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoTeleverse },
+  { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, niveau en préparation (src/niveauxBrouillon.js)
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },
@@ -1007,6 +1009,7 @@ const MENUS_ENTETE = [
   { key: "TG", label: "TG" },
   { key: "TSTL", label: "TSTL" },
   { key: "BTS", label: "Post-bac" },
+  { key: "TSTI2D", label: "Tle STI2D" },   // niveau en préparation : administrateur seulement (src/niveauxBrouillon.js)
   { key: "THEMES", label: "Par thème" },   // après « Post-bac » ; visible du seul administrateur tant que THEMES_VISIBLES est false
   { key: "COMP", label: "Travail par compétence" },
   { key: "JEUX", label: "🎮 Jeux" },
@@ -1021,6 +1024,7 @@ const JEUX_IDS = [81, 113, 290, 291, 461];   // jeux : visibles seulement selon 
 const JEUX_CLAIRS = [290, 291, 461];   // jeux « aux couleurs du site » : page ordinaire (en-tête, calculatrice, pied de page), pas de décor sombre
 // Outils en préparation : visibles seulement du professeur administrateur (menu « Outils » et lien direct). Liste dans src/brouillons.js (124 : Grapheur de mesures, 324 : Tableur, 325 : Traitement de texte).
 import { OUTILS_BROUILLON, OUTILS_COMPTES } from "./brouillons";
+import { BROUILLONS_OUVERTS, niveauEnPreparation, simRefusee } from "./niveauxBrouillon";
 import MasqueTitreDouble from "./MasqueTitreDouble";
 const OUTILS_ADMIN_IDS = OUTILS_BROUILLON.filter(id => id !== 124);   // le grapheur (retiré) n’apparaît plus dans le menu
 const FONDS_JEUX = {
@@ -1069,7 +1073,7 @@ function construireMenus() {
 const MENUS_TOUS = construireMenus();
 // « Pas encore couvert » (parties du programme sans simulation) ne sert qu'à l'administrateur : un visiteur ne le voit pas
 const sansAvenir = m => ({ ...m, groupes: m.groupes ? m.groupes.filter(g => !g.avenir && !g.avenirItems) : m.groupes });
-const menusVisibles = (jeux, admin, themes) => MENUS_TOUS.filter(m => (m.key !== "JEUX" || jeux) && (m.key !== "THEMES" || themes)).map(m => admin ? m : sansAvenir(m));   // « Mes outils » est visible de tous : sans compte, le tableur, le texte et Mes documents y portent un cadenas (EnTete.jsx)
+const menusVisibles = (jeux, admin, themes) => MENUS_TOUS.filter(m => (m.key !== "JEUX" || jeux) && (m.key !== "THEMES" || themes) && (!niveauEnPreparation(m.key) || BROUILLONS_OUVERTS)).map(m => admin ? m : sansAvenir(m));   // « Mes outils » est visible de tous : sans compte, le tableur, le texte et Mes documents y portent un cadenas (EnTete.jsx)
 
 
 // ============================================================
@@ -1146,7 +1150,7 @@ export default function App() {
   const adminConnecte = !!sessionSb?.profil?.admin;
   const outilOuvert = id => OUTILS_COMPTES.includes(id);   // outils ouverts à ce compte (brouillons.js)
   const compteConnecte = !!sessionSb?.profil;   // élève ou enseignant connecté : accès aux outils ouverts aux comptes (brouillons.js)
-  const activeId = (!jeuxOuverts && JEUX_IDS.includes(activeIdBrut) && !JEUX_PUBLICS.includes(activeIdBrut)) || (!adminConnecte && OUTILS_ADMIN_IDS.includes(activeIdBrut) && !(compteConnecte && outilOuvert(activeIdBrut))) || (activeIdBrut === ID_PAGE_THEME && !themesOuverts(adminConnecte)) ? 0 : activeIdBrut;   // la page « Par thème » (110) est réservée à l'administrateur tant que THEMES_VISIBLES est false
+  const activeId = (!jeuxOuverts && JEUX_IDS.includes(activeIdBrut) && !JEUX_PUBLICS.includes(activeIdBrut)) || (!adminConnecte && OUTILS_ADMIN_IDS.includes(activeIdBrut) && !(compteConnecte && outilOuvert(activeIdBrut))) || (activeIdBrut === ID_PAGE_THEME && !themesOuverts(adminConnecte)) || simRefusee(activeIdBrut, adminConnecte) ? 0 : activeIdBrut;   // la page « Par thème » (110) est réservée à l'administrateur tant que THEMES_VISIBLES est false
   // Outil de travail sur ses mesures ouvert sans compte : au lieu d'un retour muet à l'accueil, une page qui explique et propose de se connecter
   const [estOngletDoc] = useState(ongletDocument);   // propre à cet onglet : reste vrai après un rechargement
   const outilRefuse = activeId === 0 && OUTILS_COMPTES.includes(activeIdBrut) && !adminConnecte && !(compteConnecte && outilOuvert(activeIdBrut));
@@ -1372,7 +1376,7 @@ export default function App() {
               </span>
             </h1>
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
-            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={`Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>Niveau {active.niveau}</div>}
+            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', 'TSTI2D'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={`Niveau : ${active.niveau === 'TSTI2D' ? 'Tle STI2D' : active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>Niveau {active.niveau === 'TSTI2D' ? 'Tle STI2D' : active.niveau}</div>}
             {/* « Avant de commencer : n notions à vérifier › » : ouvre la page du thème sur la carte de la simulation (src/LigneAvantCommencer.jsx) ; administrateur seulement tant que THEMES_VISIBLES est false */}
             {themesOuverts(adminConnecte) && active.niveau !== 'COMPTE' && <LigneAvantCommencer id={activeId} naviguer={naviguer} />}
             </div>

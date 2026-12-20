@@ -10,6 +10,7 @@
 //  Quand on retire une simulation : la retirer aussi de PAR_THEME, de SECOND, de PRE et des notions (le contrôle le signale).
 // ═══════════════════════════════════════════════════════════════════════════
 import { CHAPITRES, SIMS_HORS_MENU } from './chapitres';
+import { simRefusee } from './niveauxBrouillon';
 
 export const ID_PAGE_THEME = 600;   // pseudo-simulation « Page d'un thème » (?sim=600&theme=ANA&carte=431), cachée du menu
 
@@ -42,7 +43,7 @@ export const themeDe = id => THEMES.find(t => t.id === id) || null;
 
 // ─── Niveaux, marches ──────────────────────────────────────────────────────
 // Rangs : 2GT < 1G = 1STL < TG = TSTL < BTS = outil. Un prérequis n'est jamais d'un rang supérieur à la simulation qui le demande.
-export const RANG = { '2GT': 0, '1G': 1, '1STL': 1, TG: 2, TSTL: 2, BTS: 3, OUTIL: 3 };
+export const RANG = { '2GT': 0, '1G': 1, '1STL': 1, TG: 2, TSTL: 2, TSTI2D: 2, BTS: 3, OUTIL: 3 };   // TSTI2D : niveau en préparation (src/niveauxBrouillon.js)
 export const MARCHES = [
   { id: '2de', court: '2de', nom: 'Seconde', niveaux: ['2GT'] },
   { id: '1re', court: '1re', nom: 'Première', niveaux: ['1G', '1STL'] },
@@ -217,7 +218,7 @@ const PAR_THEME = {
   LAB: [197, 204, 109, 112, 353, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 7, 41, 42, 189, 86, 90, 434, 440, 445, 447, 455, 458],
   FOR: [4, 14, 100, 217, 218, 397, 101, 146, 220, 221, 222, 223, 224, 225, 226, 234, 237, 243, 246, 444, 448, 449, 450, 451, 453, 454],
   MEC: [56, 59, 60, 67, 140, 48, 49, 50, 51, 52, 163, 162, 425, 426, 17, 26, 27, 28, 167, 168, 166, 213, 214, 175, 176, 177, 264, 265, 266, 267, 268, 269, 270],
-  ENE: [195, 106, 107, 108, 159, 71, 30, 31, 32, 215, 216, 235, 236, 242, 212, 227, 228, 231, 232, 233, 238, 244, 245, 250, 251, 260, 261, 262, 263, 89, 379, 380],
+  ENE: [195, 106, 107, 108, 159, 71, 30, 31, 32, 215, 216, 235, 464, 236, 242, 212, 227, 228, 231, 232, 233, 238, 244, 245, 250, 251, 260, 261, 262, 263, 89, 379, 380],
   SIG: [68, 69, 70, 72, 372, 374, 462, 463, 375, 410, 5, 6, 8, 15, 33, 44, 45, 46, 174, 316, 317, 315, 338, 384, 429],
   OND: [191, 190, 192, 150, 151, 427, 83, 84, 114, 116, 181, 182, 183, 211, 87, 88, 91, 321, 322, 323, 327, 328, 329, 337, 339, 383],
   // 428 « Lumière : spectre électromagnétique, sources et photons » (chapitre d'ondes de 1STL PCM) : règle 4, optique et photons → Lumière
@@ -511,6 +512,7 @@ const PRE = {
   374: ['etalonnage-capteur'],
   462: [],
   463: [],
+  464: [],   // Tle STI2D (en préparation) : porte d’entrée du thème pour ce niveau, pas de prérequis tant que la 1re STI2D n’a pas de simulation
   375: ['chaine-mesure'],
   410: ['loi-ohm', 'circuits'],
   15: ['chaine-mesure'],
@@ -622,7 +624,7 @@ export const ORDRE = (() => {
 })();
 
 // Simulations affichables dans un thème : celles dont c'est le thème principal ou secondaire
-export const simsDuTheme = theme => Object.entries(FICHES).filter(([, f]) => f.theme === theme || f.second === theme).map(([id]) => Number(id));
+export const simsDuTheme = theme => Object.entries(FICHES).filter(([id, f]) => (f.theme === theme || f.second === theme) && !simRefusee(id, false)).map(([id]) => Number(id));   // niveau en préparation : caché (src/niveauxBrouillon.js)
 export const nbSimsDuTheme = theme => simsDuTheme(theme).length;
 
 // niveaux : { [idSim]: '2GT' | '1G' | … | 'BTS' | 'OUTIL' }

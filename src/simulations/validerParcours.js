@@ -5,6 +5,7 @@
 //  Aucun exercice n'est modifié ici : on ne fait que les ranger. Pur (sans React) : testé par validerParcours.test.mjs.
 // ═══════════════════════════════════════════════════════════════════════════
 import { rattachement } from '../parcoursCommun.js';
+import { domaineCache } from '../chapitres.js';
 
 // Difficulté d'un exercice « plausible » : voir NIVEAUX dans AtelierValiderBanque.js (étoiles dans les listes)
 export const DIFFICULTES_VAL = { 1: 'Repère direct', 2: 'Estimer', 3: 'Nuancer' };
@@ -18,7 +19,7 @@ export const TYPES_VAL = [
 
 // Une entrée par exercice : l'identifiant est « famille.exercice » (même forme que l'adresse ?ex=…)
 export function construireItemsVal(familles) {
-  return familles.flatMap(f => f.liste.map(x => {
+  return familles.flatMap(f => f.liste.filter(x => !domaineCache(x.domaine)).map(x => {   // niveau en préparation : caché (src/niveauxBrouillon.js)
     const { niveaux, chapitres } = rattachement(x.domaine, `77:${f.id}:${x.id}`);
     return { id: `${f.id}.${x.id}`, cle: `77:${f.id}:${x.id}`, type: f.id, fam: f.id, brut: x.id, titre: x.titre, detail: x.niveau ? `${'★'.repeat(x.niveau)} ${DIFFICULTES_VAL[x.niveau] || ''}`.trim() : '', dif: x.niveau, niveaux, chapitres };
   }));

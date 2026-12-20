@@ -35,6 +35,7 @@ import { EXERCICES as EX_REGL, EXERCICES_2 as EX_REGL2 } from './exosRegulationL
 import { TORB_SIT } from './torBainExos.js';
 import { TORS_SIT } from './torTstlExos.js';
 import { SAPP_TSTL_SIT } from './sappTstlSansCalculExos.js';
+import { STI2P_SIT } from './sti2dParoisExos.js';
 const tire = t => t[Math.floor(Math.random() * t.length)];
 const V = (t, e) => [t, true, e];
 const F = (t, e) => [t, false, e];
@@ -234,7 +235,7 @@ const SITUATIONS_BASE = [
   },
 ];
 
-const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...PFIN_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...SAPP_TSTL_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
+const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...PFIN_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...SAPP_TSTL_SIT, ...STI2P_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT];
 export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`)).map(sansCalculSituation);
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)
