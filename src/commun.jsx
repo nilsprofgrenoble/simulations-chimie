@@ -82,10 +82,9 @@ export function sci(x, sig = 3) {
 const normaliserSaisie = s => String(s ?? '').replace(/\s/g, '').replace(/[−–]/g, '-')
   .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + m.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, ch => (ch === '⁻' ? '-' : String('⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(ch)))))
   .replace(/[·⋅∙•]10/g, '×10').replace(/^([^.]*,[^.]*)\.10/, '$1×10').replace(/^(\d*\.\d+)\.10/, '$1×10');
-export const lireNombre = s => {
-  const t = normaliserSaisie(s).replace(',', '.').replace(/(?:×|x|\*)10\^?(-?\d+)/i, 'e$1');
-  return parseFloat(t);
-};
+// Une puissance de 10 seule (« 10^-10 », « 10⁻¹⁰ ») est lue comme 1e-10, pas comme 10.
+const enNotationE = t => t.replace(',', '.').replace(/^([+-]?)10\^(-?\d+)$/, '$11e$2').replace(/(?:×|x|\*)10\^?(-?\d+)/i, 'e$1');
+export const lireNombre = s => parseFloat(enNotationE(normaliserSaisie(s)));
 export const proche = (a, b, tol) => Math.abs(a - b) <= Math.abs(b) * tol;
 // Réponse numérique acceptée : proche de la valeur attendue (tolérance relative) OU correctement arrondie à son propre nombre de chiffres significatifs (au moins 2 : la valeur saisie est à une demi-unité de son dernier chiffre de la valeur exacte).
 // Ainsi un élève qui arrondit proprement n'est jamais compté faux à cause d'une tolérance trop serrée (ni pénalisé en étoiles).
@@ -101,7 +100,7 @@ export const accepte = (x, rep, vrai, tol) => {
 export const arrondiPerdu = (rep, vrai) => { const x = lireNombre(rep); return !(isFinite(x) && isFinite(vrai)) || Math.abs(x - vrai) > 1e-9 * Math.max(Math.abs(vrai), 1e-300); };
 // Nombre de chiffres significatifs d'une valeur saisie (« 1,26e-3 » → 3 ; « 0,00126 » → 3 ; « 1850 » → 3)
 export const nbCS = s => {
-  const t = normaliserSaisie(s).replace(',', '.').replace(/(?:×|x|\*)10\^?(-?\d+)/i, 'e$1');
+  const t = enNotationE(normaliserSaisie(s));
   const m = t.match(/^[+-]?(\d*\.?\d*)(?:e[+-]?\d+)?(?![\d.])/i);   // une unité tapée après le nombre est ignorée
   if (!m) return 0;
   let d = m[1];
