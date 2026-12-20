@@ -12,8 +12,10 @@ def fabriquer(voix, texte, mp3):
     segs = [s for s in re.split(r"(?<=[,:;.?!])\s+", texte.strip()) if s]
     morceaux, sr = [], voix.config.sample_rate
     for i, s in enumerate(segs):
-        morceaux.append(np.concatenate([c.audio_int16_array for c in voix.synthesize(s, CFG)]))
-        if i < len(segs) - 1: morceaux.append(np.zeros(int(sr * PAUSES.get(s[-1], 0.15)), dtype=np.int16))
+        audio = [c.audio_int16_array for c in voix.synthesize(s, CFG)]
+        if not audio: continue  # segment sans son (ponctuation seule) : ignoré
+        morceaux.append(np.concatenate(audio))
+        if morceaux and i < len(segs) - 1: morceaux.append(np.zeros(int(sr * PAUSES.get(s[-1], 0.15)), dtype=np.int16))
     with tempfile.TemporaryDirectory() as d:
         wav = os.path.join(d, "a.wav"); sf.write(wav, np.concatenate(morceaux), sr)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", "apad=pad_dur=0.12,loudnorm=I=-18:TP=-2:LRA=7",
