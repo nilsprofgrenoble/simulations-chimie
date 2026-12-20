@@ -116,6 +116,15 @@ export const NOTIONS = {
   'reflux-synthese': { label: 'Synthèse avec montage à reflux', sims: [204], prog: '2GT : « Mettre en œuvre un montage à reflux pour synthétiser une espèce chimique présente dans la nature. »' },
   'protocole-synthese':{ label: 'Les étapes d’un protocole de synthèse', sims: [109, 370], prog: '1G : « Identifier, dans un protocole, les étapes de transformation des réactifs, d’isolement, de purification et d’analyse (identification, pureté) du produit synthétisé. »' },
   'securite-clp':    { label: 'Étiquette CLP, pictogrammes et fiche de données de sécurité', sims: [360, 361], prog: '1STL SPCL : « Exploiter une étiquette conforme au règlement CLP pour en tirer des informations sur les propriétés et le stockage d’une substance chimique. »' },
+  // Lot (d) : formulation et matériaux (BTS)
+  'interactions':    { label: 'Liaison hydrogène et interactions de Van der Waals', sims: [421, 53], prog: '1STL PCM : « Définir et identifier les liaisons hydrogène et de Van der Waals ; représenter les liaisons hydrogène. »' },
+  'polarite':        { label: 'Liaison polarisée et polarité d’une molécule', sims: [155, 421], prog: '1STL PCM : « Relier la polarité éventuelle d’une molécule et sa géométrie. »' },
+  'dissolution':     { label: 'Dissoudre : solvants polaires, apolaires et liaisons soluté-solvant', sims: [423, 53], prog: '1STL PCM : « Décrire la dissolution d’une espèce ionique ou moléculaire en faisant intervenir les liaisons intermoléculaires entre soluté et solvant. »' },
+  'tensioactif-cmc': { label: 'Tensioactif, micelles et concentration micellaire critique', sims: [146], prog: 'BTS : « Expliquer le rôle émulsifiant d’un tensioactif. » ; « Évaluer la concentration micellaire critique par conductimétrie ou par tensiométrie. »' },
+  'milieux-disperses':{ label: 'Types de milieux dispersés et causes d’instabilité', sims: [237], prog: 'BTS : « Distinguer les différents types de milieux dispersés. » ; « Identifier les causes d’instabilité. »' },
+  'mouillage':       { label: 'Mouillage, angle de raccordement et loi de Young-Dupré', sims: [234], prog: 'BTS : « Identifier les situations de mouillage total, mouillage partiel et non mouillage, selon la valeur de l’angle de raccordement. »' },
+  'rheogramme':      { label: 'Lire un rhéogramme : comportement newtonien, pseudoplastique, thixotrope', sims: [217], prog: 'BTS : « Identifier à partir de rhéogrammes (courbe de viscosité, courbe d’écoulement) les comportements suivants des fluides : newtonien, plastique idéal, plastique non idéal, pseudoplastique, rhéoépaississant, thixotrope. »' },
+  'solvants-hansen': { label: 'Choisir un solvant : paramètres de solubilité de Hansen', sims: [4], prog: 'BTS : « Exploiter un diagramme de solubilité pour formuler un mélange de solvants. »' },
 };
 
 // Simulations « pour aller plus loin » : rangées dans leur marche avec cette étiquette, jamais proposées comme prérequis.
@@ -302,7 +311,31 @@ const PRE = {
   97: ['fleches-courbes', 'mesomerie'],
   98: ['enantiomerie', 'fleches-courbes'],
   99: ['groupes-carac', 'fleches-courbes'],
-  437: ['polymere-motif'], 438: ['polymere-motif'], 439: ['polymere-motif', 'type-reaction'],
+  437: ['polymere-motif'], 438: ['polymere-motif'], 439: ['polymere-motif', 'type-reaction'],  // Lot (d) : Formulation et matériaux (BTS)
+  217: [], 449: [], 454: [],
+  4: ['dissolution', 'polarite'],
+  14: ['milieux-disperses', 'rheogramme'],
+  100: ['rheogramme', 'tensioactif-cmc'],
+  218: ['rheogramme'],
+  397: ['rheogramme', 'milieux-disperses'],
+  101: ['dissolution'],
+  146: ['interactions', 'dissolution', 'conductivite'],
+  220: ['predominance', 'tensioactif-cmc'],
+  221: ['milieux-disperses', 'conductivite'],
+  222: ['milieux-disperses', 'interactions'],
+  223: ['tensioactif-cmc', 'milieux-disperses'],
+  224: ['milieux-disperses', 'predominance'],
+  225: ['milieux-disperses', 'tensioactif-cmc'],
+  226: ['tensioactif-cmc', 'milieux-disperses'],
+  234: ['interactions', 'polarite'],
+  237: ['interactions', 'dissolution'],
+  243: ['tensioactif-cmc', 'milieux-disperses'],
+  246: ['tensioactif-cmc'],
+  444: ['solvants-hansen', 'interactions'],
+  448: ['mouillage', 'interactions'],
+  450: ['energie-photon', 'redox-base'],
+  451: ['milieux-disperses'],
+  453: ['milieux-disperses', 'tensioactif-cmc'],
 };
 
 // FICHES : { [idSim]: { theme, second?, pre? } } ; pre absent = prérequis pas encore remplis (le thème est rempli au fil des lots)
