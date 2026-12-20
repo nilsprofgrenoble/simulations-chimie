@@ -227,6 +227,8 @@ export function ExerciceDonnees({ id, q, entete, navigation }) {
                 </div>);
             })}
           </div>
+          {lignes(ex).some(id => { const v = Math.abs(ex.b.tokens[id].use.val); return v > 0 && (v < 1e-2 || v >= 1e5); }) && (
+            <div data-aide-saisie style={{ marginTop: 6, fontSize: 13, color: KIT.txt2 }}>Pour une puissance de 10, écrivez par exemple <b>1e-10</b> ou <b>1×10^-10</b> ou <b>10^-10</b> (et non « 10e-10 », qui vaut 10 × 10⁻¹⁰). Vous pouvez aussi écrire le nombre en entier : 0,0000000001.</div>)}
                     {nouveau && ex.b.manque && (
             <div data-manque style={{ marginTop: 10 }}>
               <div style={{ ...styleQuestion('#0ea5e9'), fontSize: 14.5 }}>Que faut-il encore chercher ou calculer, qui n’est pas dans l’énoncé ?</div>
