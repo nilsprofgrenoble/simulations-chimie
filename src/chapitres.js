@@ -19,7 +19,7 @@
 import { BROUILLONS_OUVERTS, niveauEnPreparation } from './niveauxBrouillon.js';
 
 export const NIVEAUX_CHAPITRES = [
-  { key: '2GT', label: '2GT' }, { key: '1G', label: '1G spé PC' }, { key: '1STL', label: '1STL' }, { key: 'TG', label: 'TG spé PC' }, { key: 'TSTL', label: 'TSTL' }, { key: 'BTS', label: 'Post-bac (BTS MDC / IUT)' },
+  { key: '2GT', label: '2GT' }, { key: '1G', label: '1G spé PC' }, { key: '1STL', label: '1STL' }, { key: 'TG', label: 'TG spé PC' }, { key: 'TSTL', label: 'TSTL' }, { key: 'TSTI2D', label: 'TSTI2D' }, { key: 'BTS', label: 'Post-bac (BTS MDC / IUT)' },
 ];
 
 // Champ facultatif « simsAudela » d'un chapitre : ids de simulations (déjà dans « sims ») rangées dans un bloc replié « Pour aller plus loin » du menu et de la page du chapitre (illustrations supplémentaires d'un même point du programme).
@@ -168,34 +168,35 @@ const CHAPITRES_PUBLIES = [
   { id: 'bts-durabilite', niveau: 'BTS', rubrique: 'Formulation', label: '⏳ Durabilité : conserver un produit et contrôler son vieillissement', sims: [451], domaines: ['Longévité d’un produit formulé'] },
 ];
 
-// ─── Tle STI2D (physique-chimie), EN PRÉPARATION : visible du seul administrateur (src/niveauxBrouillon.js) ───
+// ─── Tle STI2D (physique-chimie), PUBLIÉE le 21 déc. 2026 ; les chapitres « aVenir » n'apparaissent qu'avec leur premier contenu ───
 // Un chapitre par partie du programme officiel (annexe 3, terminale STI2D, partie physique-chimie), dans l'ordre du programme ; rubriques = les grands
 // domaines du programme. Plan : claude/plan_STI2D.md (20 déc. 2026). Seul « Énergie interne » a une simulation (464) ; les autres pages restent vides.
 // Identifiants « sti2-… » (STI2D, terminale), à ne jamais renommer.
 const CHAPITRES_TSTI2D = [
-  { id: 'sti2-mesure', niveau: 'TSTI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [], domaines: [] },
-  { id: 'sti2-enjeux', niveau: 'TSTI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [], domaines: [] },
-  { id: 'sti2-chimique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔋 Énergie chimique', sims: [], domaines: [] },
-  { id: 'sti2-electrique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [], domaines: [] },
+  { id: 'sti2-mesure', niveau: 'TSTI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-enjeux', niveau: 'TSTI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-chimique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔋 Énergie chimique', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-electrique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-interne', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [464], domaines: ['Parois et isolation (Tle STI2D)'] },
-  { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [], domaines: [] },
-  { id: 'sti2-lumiere', niveau: 'TSTI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [], domaines: [] },
-  { id: 'sti2-materiaux', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧊 Propriétés des matériaux et organisation de la matière', sims: [], domaines: [] },
-  { id: 'sti2-combustions', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [], domaines: [] },
-  { id: 'sti2-redox', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction : piles, accumulateurs et piles à combustible', sims: [], domaines: [] },
-  { id: 'sti2-acido-basique', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧪 Réactions chimiques acido-basiques', sims: [], domaines: [] },
-  { id: 'sti2-onde', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '〰️ Notion d’onde', sims: [], domaines: [] },
-  { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [], domaines: [] },
-  { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [], domaines: [] },
+  { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-lumiere', niveau: 'TSTI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-materiaux', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧊 Propriétés des matériaux et organisation de la matière', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-combustions', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-redox', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction : piles, accumulateurs et piles à combustible', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-acido-basique', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧪 Réactions chimiques acido-basiques', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-onde', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '〰️ Notion d’onde', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [], domaines: [], aVenir: true },
 ];
 // Niveaux en préparation (absents de NIVEAUX_CHAPITRES : ni accueil, ni « Je m'entraîne », ni choix de niveau de Mes classes ; menu de l'administrateur seulement)
-export const NIVEAUX_EN_PREPARATION = [{ key: 'TSTI2D', label: 'Tle STI2D' }];
+export const NIVEAUX_EN_PREPARATION = [];   // vide depuis le 21 déc. 2026 (TSTI2D publiée)
 // Tous les niveaux connus (titres de chapitre, tests)
 export const TOUS_LES_NIVEAUX = [...NIVEAUX_CHAPITRES, ...NIVEAUX_EN_PREPARATION];
 
 // Liste complète (scripts, tests) et liste vue dans cet onglet : les chapitres d'un niveau en préparation n'y sont que pour l'administrateur
 export const TOUS_LES_CHAPITRES = [...CHAPITRES_PUBLIES, ...CHAPITRES_TSTI2D];
-export const CHAPITRES = TOUS_LES_CHAPITRES.filter(c => BROUILLONS_OUVERTS || !niveauEnPreparation(c.niveau));
+// aVenir : chapitre du programme pas encore écrit (ni simulation ni exercices) : absent du menu, de l'accueil et de Mes classes jusqu'à son premier contenu (retirer alors la clé aVenir)
+export const CHAPITRES = TOUS_LES_CHAPITRES.filter(c => (BROUILLONS_OUVERTS || !niveauEnPreparation(c.niveau)) && !c.aVenir);
 // Thèmes d'exercices propres à un niveau en préparation, cachés ici (vide pour l'administrateur et dans les scripts) : les listes d'exercices les retirent
 export const DOMAINES_CACHES = new Set(TOUS_LES_CHAPITRES.filter(c => niveauEnPreparation(c.niveau) && !CHAPITRES.includes(c)).flatMap(c => c.domaines));
 export const domaineCache = d => DOMAINES_CACHES.has(d);

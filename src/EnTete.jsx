@@ -20,9 +20,9 @@ import { OUTILS_COMPTES } from "./brouillons";
 export const HAUTEUR_ENTETE = 60;
 const TXT = TEXTE, TXT2 = TEXTE2, BORD = BORDURE, VERT = ACCENT;
 
-// Disposition des niveaux dans le grand menu « Simulations » : une ligne par année (2GT seule, puis Première, puis Terminale, puis Post-bac),
+// Disposition des niveaux dans le grand menu « Simulations » : une ligne par année (2GT seule, puis Première, puis Terminale, avec la TSTI2D sous la TSTL, puis Post-bac),
 // voie technologique à gauche et générale à droite. Un niveau absent de cette liste s'ajoute en bas, sur toute la largeur.
-const LIGNES_NIVEAUX = [['2GT'], ['1STL', '1G'], ['TSTL', 'TG'], ['BTS']];
+const LIGNES_NIVEAUX = [['2GT'], ['1STL', '1G'], ['TSTL', 'TG', 'TSTI2D'], ['BTS']];   // TSTI2D : voie technologique, donc à gauche, sous TSTL
 function disposerNiveaux(menus) {
   const parCle = Object.fromEntries(menus.map(m => [m.key, m])), places = new Set();
   const cases = [];

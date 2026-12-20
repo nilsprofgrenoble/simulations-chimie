@@ -993,7 +993,7 @@ const SIMULATIONS = [
   { id:462, label:"Arduino sans peur (1) : le montage", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoMontage },
   { id:463, label:"Arduino sans peur (2) : brancher et téléverser", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoTeleverse },
   { id:465, label:"Arduino sans peur (3) : lire et modifier le programme", niveau:"1STL", icon:"📝", color:"#0369a1", component: SimulationArduinoProgramme },
-  { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, niveau en préparation (src/niveauxBrouillon.js)
+  { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },
@@ -1010,8 +1010,8 @@ const MENUS_ENTETE = [
   { key: "1STL", label: "1STL" },
   { key: "TG", label: "TG" },
   { key: "TSTL", label: "TSTL" },
+  { key: "TSTI2D", label: "TSTI2D" },   // même plan que TG et TSTL (Nils, 21 déc.)
   { key: "BTS", label: "Post-bac" },
-  { key: "TSTI2D", label: "Tle STI2D" },   // niveau en préparation : administrateur seulement (src/niveauxBrouillon.js)
   { key: "THEMES", label: "Par thème" },   // après « Post-bac » ; visible du seul administrateur tant que THEMES_VISIBLES est false
   { key: "COMP", label: "Travail par compétence" },
   { key: "JEUX", label: "🎮 Jeux" },
@@ -1378,7 +1378,7 @@ export default function App() {
               </span>
             </h1>
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
-            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', 'TSTI2D'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={`Niveau : ${active.niveau === 'TSTI2D' ? 'Tle STI2D' : active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>Niveau {active.niveau === 'TSTI2D' ? 'Tle STI2D' : active.niveau}</div>}
+            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', 'TSTI2D'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={`Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>Niveau {active.niveau}</div>}
             {/* « Avant de commencer : n notions à vérifier › » : ouvre la page du thème sur la carte de la simulation (src/LigneAvantCommencer.jsx) ; administrateur seulement tant que THEMES_VISIBLES est false */}
             {themesOuverts(adminConnecte) && active.niveau !== 'COMPTE' && <LigneAvantCommencer id={activeId} naviguer={naviguer} />}
             </div>
