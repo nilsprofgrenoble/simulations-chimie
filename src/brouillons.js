@@ -7,9 +7,9 @@
 // Module pur (aucune dépendance au navigateur) : lu par l'application, par vite.config.js (pages statiques, plan du site),
 // par scripts/catalogue.mjs et par le test src/brouillons.test.mjs.
 
-// Jeux (escape games, histoires à choix, jeux d'arcade) : 81 Une journée au labo (290 Laser Maze et 291 Urgence au labo : dilutions ont été publiés le 26/11/2026 ; Mission Kepler, Mission Aqua et Pompiers ont été supprimés le 27/11/2026).
+// Jeux (escape games, histoires à choix, jeux d'arcade) : 81 Une journée au labo, 461 Le sapin de la Paillasse (jeu de Noël, réservé à l'administrateur le 20/12/2026 en attendant une version plus aboutie) (290 Laser Maze et 291 Urgence au labo : dilutions ont été publiés le 26/11/2026 ; Mission Kepler, Mission Aqua et Pompiers ont été supprimés le 27/11/2026).
 // Leur interrupteur général est dans src/simulations/jeuxVisibles.js (le jeu 113, Percutaféine, y est ouvert à tous exprès).
-export const JEUX_BROUILLON = [81];
+export const JEUX_BROUILLON = [81, 461];
 
 // Outils (menu « Outils », visible du seul administrateur) : 124 ancienne adresse du grapheur (retiré, hors menu), 324 Tableur, 325 Traitement de texte, 326 Mes documents.
 export const OUTILS_BROUILLON = [124, 324, 325, 326];
