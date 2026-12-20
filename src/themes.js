@@ -93,6 +93,9 @@ export const NOTIONS = {
   'identifier-espece':{ label: 'Identifier une espèce : tests chimiques, températures de changement d’état, masse volumique', sims: [198, 413], prog: '2GT : « Identifier, à partir de valeurs de référence, une espèce chimique par ses températures de changement d’état, sa masse volumique ou par des tests chimiques. » ; 1STL SPCL : « évaluer la température d’un changement d’état et la masse volumique d’une espèce chimique. »' },
   'plan-pourquoi':   { label: 'Pourquoi un plan d’expériences : facteurs, réponse, additivité et interactions', sims: [128], prog: 'BTS : « Plans d’expériences : plan factoriel complet, plan de mélanges ternaires. » ; « Mettre en œuvre un plan d’expériences pour développer ou optimiser une formule. »' },
   'plan-factoriel':  { label: 'Plan factoriel : coder les niveaux, calculer les effets, lire les interactions', sims: [127], prog: 'BTS : « Exploiter les résultats. » ; « Évaluer la validité d’un plan d’expériences. »' },
+  // Lot (b) : équation de réaction, constante d'acidité
+  'equation-reaction':{ label: 'Écrire et ajuster l’équation d’une réaction', sims: [179], prog: '2GT : « Modéliser, à partir de données expérimentales, une transformation par une réaction, établir l’équation de réaction associée et l’ajuster. »' },
+  'ka':              { label: 'Constante d’acidité Ka et pKa : comparer la force des acides', sims: [129], prog: 'TG : « Associer KA et Ke aux équations de réactions correspondantes. » ; « Estimer la valeur de la constante d’acidité d’un couple acide-base à l’aide d’une mesure de pH. »' },
 };
 
 // Simulations « pour aller plus loin » : rangées dans leur marche avec cette étiquette, jamais proposées comme prérequis.
@@ -181,6 +184,40 @@ const PRE = {
   11: ['etalonnage', 'conc-molaire', 'u-typeA'],
   13: ['dosage-etalonnage-bts', 'etalonnage'],
   399: ['dosage-etalonnage-bts', 'conc-molaire'],
+  // Lot (b) : Quantités, solutions et réactions
+  178: [],   // porte d'entrée en 2de
+  179: [],
+  196: [],
+  180: ['mole', 'equation-reaction'],
+  61: [],
+  62: ['conc-masse'],
+  152: ['mole'],
+  1: ['mole', 'equation-reaction', 'reactif-limitant'],
+  157: ['conc-molaire', 'equation-reaction'],
+  457: ['conc-molaire', 'conc-masse'],
+  // Lot (b) : Acides et bases
+  121: ['conc-molaire', 'ph-log'],
+  188: ['lewis'],
+  129: ['ph-log', 'conc-molaire'],
+  130: ['ph-log', 'predominance'],
+  131: ['predominance', 'ph-log'],
+  134: ['predominance', 'lewis'],
+  138: ['ph-log', 'conc-molaire', 'ka'],
+  139: ['predominance', 'ka'],
+  141: ['tampon', 'predominance', 'conc-molaire'],
+  142: ['predominance', 'ka', 'conc-molaire'],
+  143: ['predominance', 'ka'],
+  147: ['ph-log', 'conc-molaire', 'reactif-limitant'],
+  149: ['tampon', 'predominance'],
+  // Lot (b) : Oxydoréduction et électrochimie
+  156: ['lewis'],
+  132: ['redox-base', 'conc-molaire'],
+  133: ['redox-base', 'pile'],
+  378: ['redox-base'],
+  305: ['redox-base', 'conc-molaire'],
+  293: ['nernst', 'redox-milieu'],
+  350: ['redox-base', 'pile'],
+  351: ['redox-base', 'mole'],
 };
 
 // FICHES : { [idSim]: { theme, second?, pre? } } ; pre absent = prérequis pas encore remplis (le thème est rempli au fil des lots)
