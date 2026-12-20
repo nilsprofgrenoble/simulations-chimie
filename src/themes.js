@@ -88,6 +88,11 @@ export const NOTIONS = {
   'chaine-mesure':   { label: 'Blocs d’une chaîne de mesure', sims: [374, 8], prog: '1STL SPCL : « … identifier les différents blocs (capteur, conditionneur, CAN…) » ; TSTL : « Identifier et décrire la chaîne d’informations du système. »' },
   'u-elargie':       { label: 'Incertitude élargie U = k × u', sims: [401], prog: 'BTS : « Relier l’incertitude-type à l’incertitude élargie. »' },
   'dosage-etalonnage-bts':{ label: 'Gamme et droite d’étalonnage (BTS)', sims: [11], prog: 'BTS : « Concevoir, réaliser et exploiter un dosage par étalonnage… »' },
+  // Lot (a) : conductivité, identification d'une espèce, plans d'expériences
+  'conductivite':    { label: 'Conductivité, conductance et loi de Kohlrausch', sims: [135], prog: 'TSTL SPCL : « Définir la conductivité d’une solution aqueuse. » ; « Relier la conductance et la conductivité. » ; « Calculer la conductivité d’une solution à partir des conductivités ioniques molaires. »' },
+  'identifier-espece':{ label: 'Identifier une espèce : tests chimiques, températures de changement d’état, masse volumique', sims: [198, 413], prog: '2GT : « Identifier, à partir de valeurs de référence, une espèce chimique par ses températures de changement d’état, sa masse volumique ou par des tests chimiques. » ; 1STL SPCL : « évaluer la température d’un changement d’état et la masse volumique d’une espèce chimique. »' },
+  'plan-pourquoi':   { label: 'Pourquoi un plan d’expériences : facteurs, réponse, additivité et interactions', sims: [128], prog: 'BTS : « Plans d’expériences : plan factoriel complet, plan de mélanges ternaires. » ; « Mettre en œuvre un plan d’expériences pour développer ou optimiser une formule. »' },
+  'plan-factoriel':  { label: 'Plan factoriel : coder les niveaux, calculer les effets, lire les interactions', sims: [127], prog: 'BTS : « Exploiter les résultats. » ; « Évaluer la validité d’un plan d’expériences. »' },
 };
 
 // Simulations « pour aller plus loin » : rangées dans leur marche avec cette étiquette, jamais proposées comme prérequis.
@@ -157,6 +162,25 @@ const PRE = {
   398: ['justesse-fidelite', 'u-typeA'],
   442: ['dosage-etalonnage-bts', 'etalonnage'],
   456: ['chaine-mesure', 'etalonnage'],
+  // Lot (a) : Mesure et incertitudes (plans d'expériences, BTS)
+  128: ['dispersion'],
+  127: ['plan-pourquoi', 'dispersion'],
+  126: ['plan-pourquoi', 'plan-factoriel'],
+  // Lot (a) : Doser et identifier
+  198: [],   // porte d'entrée en 2de : rien à revoir avant
+  10: ['conc-molaire'],
+  413: ['identifier-espece'],
+  452: ['identifier-espece', 'ecrire-resultat'],
+  119: ['equivalence', 'ph-log', 'predominance'],
+  135: ['conc-molaire', 'equivalence'],
+  136: ['conductivite', 'conc-molaire', 'conc-masse'],
+  255: ['conductivite', 'equivalence', 'conc-molaire'],
+  256: ['conductivite', 'ph-log', 'conc-molaire'],
+  257: ['conductivite', 'equivalence'],
+  258: ['conductivite', 'etalonnage', 'conc-molaire'],
+  11: ['etalonnage', 'conc-molaire', 'u-typeA'],
+  13: ['dosage-etalonnage-bts', 'etalonnage'],
+  399: ['dosage-etalonnage-bts', 'conc-molaire'],
 };
 
 // FICHES : { [idSim]: { theme, second?, pre? } } ; pre absent = prérequis pas encore remplis (le thème est rempli au fil des lots)
