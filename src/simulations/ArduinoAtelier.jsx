@@ -244,7 +244,8 @@ export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles =
       const a = xyDe(c.a, G), b = xyDe(c.b, G);
       let m;
       if (c.type === 'fil') m = milieuFil(a, b);
-      else m = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - (c.type === 'res' ? 10 : 18) };
+      else if (c.type === 'res') m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 10 };   // même point que le dessin
+      else m = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - (c.type === 'led' ? 24 : 16) };
       const d = (m.x - X) ** 2 + (m.y - Y) ** 2;
       if (d < d0) { d0 = d; best = c.id; }
     }
@@ -263,7 +264,7 @@ export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles =
   const ordre = [...visibles.filter(c => c.type !== 'fil'), ...visibles.filter(c => c.type === 'fil')];
   const dep = depart ? xyDe(depart, G) : null;
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${G.W} ${G.H}`} width="100%" role="img" aria-label={aria}
+    <svg ref={svgRef} className="sans-zoom" viewBox={`0 0 ${G.W} ${G.H}`} width="100%" role="img" aria-label={aria}
       style={{ display: 'block', margin: '0 auto', maxWidth: etroit ? 520 : 800, touchAction: 'manipulation', userSelect: 'none', cursor: onTrou || onComposant ? 'pointer' : 'default' }}
       onPointerDown={appui} onPointerMove={bouge}>
       <defs>
