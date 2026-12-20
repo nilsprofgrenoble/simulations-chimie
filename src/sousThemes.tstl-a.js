@@ -484,6 +484,8 @@ export default {
       refs: ['37:prevoir:ard1-ana-numerique', '37:prevoir:ard1-ana-grandeurs', '37:prevoir:ard1-ana-ctn', '37:prevoir:ard1-ana-colonne', '77:plausible:ard1-val-pont-ok', '77:plausible:ard1-val-pont-inverse'] },
     { id: 'ard2-televerser', nom: 'Brancher une carte Arduino et téléverser un programme', capacite: 'Utiliser un microcontrôleur pour afficher la valeur de la mesure.',
       refs: ['37:prevoir:ard2-ana-charge', '37:prevoir:ard2-ana-occupe', '37:prevoir:ard2-ana-debrancher', '37:prevoir:ard2-ana-carte', '77:plausible:ard2-val-clone-nom', '77:plausible:ard2-val-not-in-sync', '77:plausible:ard2-val-on-eteinte'] },
+    { id: 'ard3-programme', nom: 'Lire et modifier le programme d’une carte Arduino', capacite: 'Utiliser un microcontrôleur pour afficher la valeur de la mesure.',
+      refs: ['37:prevoir:ard3-ana-setup', '37:prevoir:ard3-ana-delay', '37:prevoir:ard3-ana-pv', '37:prevoir:ard3-ana-numerique', '77:plausible:ard3-val-delay1', '77:plausible:ard3-val-titre', '77:plausible:ard3-val-pinmode'] },
     { id: 'chm-amplification', nom: 'Amplification et saturation', capacite: 'Caractériser un montage amplificateur par son facteur d’amplification et prévoir l’effet de la limite en amplitude (saturation) sur la mesure.',
       refs: ['37:prevoir:chm-ana-saturation', '77:plausible:chm-val-pas-de-saturation', '37:prevoir:ali1-ana-sat', '37:prevoir:ali1-ana-alim', '77:plausible:ali1-val-sortie'] },
     { id: 'ali1-montage', nom: 'Montage à ALI : rapport d’amplification', capacite: 'Réaliser un circuit à ALI à partir d’un schéma (amplificateur non inverseur) et mesurer son rapport d’amplification.',

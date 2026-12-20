@@ -105,11 +105,12 @@ function Resistance({ c, G, sel, cible }) {
       <text x={m.x} y={m.y - 15} textAnchor="middle" fontSize={14} fontWeight={700} fill="#334155" stroke="white" strokeWidth={3} paintOrder="stroke">{nomR(c.R)}</text>
     </g>);
 }
-function Led({ c, G, sel, cible, etat, I, t }) {
+function Led({ c, G, sel, cible, etat, I, t, force }) {
+  // force (facultatif, série C) : luminosité imposée de 0 à 1 (LED qui bascule trop vite pour l'œil, ou résistance de tirage)
   const a = xyDe(c.a, G), b = xyDe(c.b, G);
   const m = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 24 };
-  const allumee = etat === 'allumee' || etat === 'trop';
-  const eclat = allumee ? Math.min(1, 0.35 + (I || 0) / 0.012) : 0;
+  const allumee = force != null ? force > 0.03 : etat === 'allumee' || etat === 'trop';
+  const eclat = force != null ? force : allumee ? Math.min(1, 0.35 + (I || 0) / 0.012) : 0;
   const vers = b.x >= a.x ? 1 : -1;        // côté de la cathode (méplat)
   const trop = etat === 'trop', clignote = trop && !reduitMouvement() && Math.floor(t / 250) % 2 === 0;
   return (
@@ -285,7 +286,7 @@ export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles =
         const props = { c, G, sel: selection === c.id, cible: setC.has(c.id) };
         if (c.type === 'fil') return <Fil key={c.id} {...props}/>;
         if (c.type === 'res') return <Resistance key={c.id} {...props}/>;
-        if (c.type === 'led') return <Led key={c.id} {...props} etat={ledsEtat[c.id] ? ledsEtat[c.id].etat : 'eteinte'} I={ledsEtat[c.id] ? ledsEtat[c.id].I : 0} t={t}/>;
+        if (c.type === 'led') return <Led key={c.id} {...props} etat={ledsEtat[c.id] ? ledsEtat[c.id].etat : 'eteinte'} I={ledsEtat[c.id] ? ledsEtat[c.id].I : 0} t={t} force={ledsEtat[c.id] ? ledsEtat[c.id].force : undefined}/>;
         if (c.type === 'ctn') return <Ctn key={c.id} {...props} chauffe={chauffe}/>;
         return null;
       })}
