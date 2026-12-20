@@ -25,8 +25,8 @@ const ThemesAccueil = lazy(() => import("./simulations/ThemePage").then(m => ({ 
 // ============================================================
 const CHAPITRES = TOUS_CHAPITRES.map(c => ({ ...c, sims: c.sims.filter(id => !SIMS_HORS_MENU.has(id)) })).filter(c => c.sims.length > 0);
 const sansEmoji = s => s.replace(/^[^\p{L}\d]+/u, '');
-const NOMS = { '2GT': 'Seconde', '1G': 'Première spé', '1STL': 'Première STL', TG: 'Terminale spé', TSTL: 'Terminale STL', BTS: 'Post-bac' };
-const COULEURS = { '2GT': ['#f5a31a', '#3a2500'], '1G': ['#2cc4ae', '#04352d'], '1STL': ['#8fd14f', '#14300a'], TG: ['#f26b5b', '#3b0d08'], TSTL: ['#2563eb', '#ffffff'], BTS: ['#5b4bdb', '#ffffff'] };
+const NOMS = { '2GT': 'Seconde', '1G': 'Première spé', '1STL': 'Première STL', TG: 'Terminale spé', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'Post-bac' };
+const COULEURS = { '2GT': ['#f5a31a', '#3a2500'], '1G': ['#2cc4ae', '#04352d'], '1STL': ['#8fd14f', '#14300a'], TG: ['#f26b5b', '#3b0d08'], TSTL: ['#2563eb', '#ffffff'], TSTI2D: ['#c2410c', '#ffffff'], BTS: ['#5b4bdb', '#ffffff'] };
 const abrege = k => (k === 'BTS' ? 'Post-bac' : k);
 const nbSims = k => CHAPITRES.filter(c => c.niveau === k).reduce((t, c) => t + c.sims.length, 0);
 const MAX_PUCES = 8;
@@ -74,7 +74,7 @@ function Chapitres({ niveau, onStart }) {
   const [fond, encre] = COULEURS[niveau];
   return (
     <div className="am-chaps" style={{ '--am-fond': fond, '--am-ink': encre }} data-niveau-ouvert={niveau}>
-      <p className="am-chaps-titre"><b>{NOMS[niveau]}</b> · {nbSims(niveau)} simulations, {chaps.length} chapitres</p>
+      <p className="am-chaps-titre"><b>{NOMS[niveau]}</b> · {nbSims(niveau)} simulation{nbSims(niveau) > 1 ? 's' : ''}, {chaps.length} chapitre{chaps.length > 1 ? 's' : ''}</p>
       <ul className="am-puces">
         {vus.map(c => <li key={c.id}><button type="button" onClick={() => onStart(c.sims[0])}>{sansEmoji(c.label)}</button></li>)}
       </ul>
@@ -223,7 +223,7 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
               <button key={n.key} type="button" className="am-tuile" aria-pressed={niv === n.key} style={{ '--am-fond': fond, '--am-ink': encre }} onClick={() => setNiv(niv === n.key ? null : n.key)} data-niveau={n.key}>
                 <b>{abrege(n.key)}</b>
                 <span>{NOMS[n.key]}</span>
-                <small>{nbSims(n.key)} simulations</small>
+                <small>{nbSims(n.key)} simulation{nbSims(n.key) > 1 ? 's' : ''}</small>
                 {cv.length > 0
                   ? <span className="am-couv" data-couverture={n.key} title="Part du programme officiel couverte par les simulations (estimation)">{cv.map(c => <span key={c.id}><i aria-hidden="true"><em style={{ width: `${c.pct}%` }} /></i>{cv.length > 1 ? `${c.label} ` : ''}<b>{c.pct} %</b>{cv.length > 1 ? '' : ' couvert'}</span>)}</span>
                   : <span className="am-couv am-couv-bts">Référentiel BTS MDC / IUT</span>}
