@@ -23,6 +23,9 @@
   header { background: #fff; border-bottom: 4px solid var(--orange); padding: 6px 20px; }
   header .barre { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 18px; }
   header .logo img { height: 44px; display: block; }
+  header .retour { font-weight: 700; color: var(--bleu); text-decoration: none; border: 1.5px solid var(--bleu); border-radius: 999px; padding: 6px 12px; white-space: nowrap; font-size: .9rem; }
+  header .retour:hover { background: #eef4fb; }
+  @media (max-width: 680px) { header .barre { flex-wrap: wrap; gap: 8px 14px; } }
   header .sep { width: 2px; align-self: stretch; background: #e3e8ee; }
   header h1 { font-size: 1.3rem; margin: 0; color: var(--bleu); }
   header p { margin: 1px 0 0; color: var(--doux); font-size: .9rem; }
@@ -73,7 +76,7 @@
 </head>
 <body>
 <header><div class="barre">
-  <a class="logo" href="/" title="Retour à la Paillasse virtuelle"><img src="logo.png" alt="Paillasse virtuelle"></a>
+  <a class="retour" href="/">← Retour à la Paillasse</a><a class="logo" href="/" title="Retour à la Paillasse virtuelle"><img src="logo.png" alt="Paillasse virtuelle"></a>
   <span class="sep"></span>
   <div><h1>Expériences connectées</h1><p>Une vraie chaîne de mesure, branchée sur la Paillasse virtuelle</p></div>
 </div></header>
