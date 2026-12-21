@@ -3,7 +3,7 @@
 //   1 Brancher · 2 Nommer · 3 Aperçu · 4 Boutons · 5 Part laissée aux élèves · 6 Votre lien (QR, essai élève, feuille pour la salle, copie pour un collègue)
 // Il lit la page comme le fait modele-direct.js (globales : essais, nbCol, $('titres')…) et ne modifie le moteur que par
 // construireBoutons() et les champs de la page. Rien n'est envoyé nulle part : le brouillon reste dans ce navigateur, la fiche voyage dans le lien.
-/* global messages, $, esc, toast, construireBoutons, lienFiche, FicheLien, essais, nbCol */
+/* global messages, $, esc, toast, construireBoutons, lienFiche, FicheLien, essais, nbCol, demanderTrace, droiteIdx:writable */
 (function () {
   'use strict';
   if (!window.FicheLien) return;
@@ -38,6 +38,8 @@
     if (String($('vitesse').value) !== String(D.vitesse)) $('vitesse').value = String(D.vitesse);
     if ($('finLigne').value !== D.fin) $('finLigne').value = D.fin;
     construireBoutons(D.boutons.map(b => ({ code: b.code, nom: b.nom || b.code })));
+    const nouvDroite = D.colonnes.map((c, i) => c.droite ? i : -1).filter(i => i >= 0);   // axe de droite, vu tout de suite dans l'aperçu
+    if (droiteIdx.join() !== nouvDroite.join()) { droiteIdx = nouvDroite; demanderTrace(); }
     sauver();
   }
   function assurerColonnes() {
@@ -290,10 +292,17 @@
       n.oninput = () => { c.nom = n.value; appliquer(); }; u.oninput = () => { c.unite = u.value; appliquer(); }; k.onchange = () => { c.masquee = !k.checked; };
       const cache = el('label', { className: 'cache' }, k, 'Montrer');
       corps.append(el('div', { className: 'rang' }, n, u, cache));
+      if (D.colonnes.length > 1) {
+        const ax = el('select', { ariaLabel: 'Axe vertical de la colonne ' + (i + 1), style: 'width:auto;max-width:100%' });
+        ax.add(new Option('axe de gauche', 'g')); ax.add(new Option('axe de droite', 'd')); ax.value = c.droite ? 'd' : 'g';
+        ax.onchange = () => { c.droite = ax.value === 'd'; appliquer(); };
+        corps.append(el('div', { className: 'petit axeLigne' }, 'Tracée sur : ', ax));
+      }
       if (der && Number.isFinite(der.v[i])) corps.append(el('div', { className: 'petit', textContent: 'dernière valeur reçue : ' + der.v[i] }));
     });
     const plus = el('button', { textContent: '+ Ajouter une colonne', onclick: () => { D.colonnes.push({ nom: 'Mesure ' + (D.colonnes.length + 1), unite: '', masquee: false }); appliquer(); rendre(); } });
     if (D.colonnes.length < MAXN.colonnes) corps.append(el('div', { style: 'margin-top:10px' }, plus));
+    if (D.colonnes.length > 1) corps.append(el('p', { className: 'petit', textContent: 'Deux grandeurs d’ordres de grandeur très différents (par exemple 1 V et 250) ? Mettez-en une sur l’axe de gauche et l’autre sur l’axe de droite : la page trace chacune avec sa propre échelle.' }));
     corps.append(el('p', { className: 'petit', textContent: 'Décochez « Montrer » pour une colonne de service (temps brut, numéro de mesure…) que les élèves n’ont pas à voir.' }));
   }
 

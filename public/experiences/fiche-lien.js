@@ -40,7 +40,7 @@
     L.fin = FINS.includes(o.f) ? o.f : 'aucune';
     L.colonnes = (Array.isArray(o.c) ? o.c : []).slice(0, MAX.colonnes).map((c, i) => {
       c = Array.isArray(c) ? c : [];
-      return { nom: nomPropre(c[0], MAX.nom) || 'Mesure ' + (i + 1), unite: nomPropre(c[1], MAX.unite), masquee: c[2] === 1 };
+      return { nom: nomPropre(c[0], MAX.nom) || 'Mesure ' + (i + 1), unite: nomPropre(c[1], MAX.unite), masquee: c[2] === 1, droite: c[3] === 1 };
     });
     L.boutons = (Array.isArray(o.k) ? o.k : []).slice(0, MAX.boutons).map(b => {
       b = Array.isArray(b) ? b : [];
@@ -75,7 +75,7 @@
     if (L.niveau) o.n = L.niveau;
     if (L.vitesse !== 9600) o.b = L.vitesse;
     o.f = L.fin;
-    o.c = L.colonnes.map(c => c.masquee ? [c.nom, c.unite, 1] : c.unite ? [c.nom, c.unite] : [c.nom]);
+    o.c = L.colonnes.map(c => c.droite ? [c.nom, c.unite, c.masquee ? 1 : 0, 1] : c.masquee ? [c.nom, c.unite, 1] : c.unite ? [c.nom, c.unite] : [c.nom]);
     if (L.boutons.length) o.k = L.boutons.map(b => [b.code, b.nom]);
     if (L.part === 'axes') o.p = 'a';
     if (L.part === 'etalonnage' && L.etal) { o.p = 'e'; o.e = [L.etal.i, L.etal.nom, L.etal.unite]; }
@@ -93,6 +93,7 @@
     const f = {
       lien: true, titre: L.titre, sousTitre: L.sousTitre || 'Mesures en direct d’une carte Arduino', niveau: L.niveau, vitesse: L.vitesse, fin: L.fin,
       colonnes: visibles.map(lab).join(';'), masquees: L.colonnes.map((c, i) => c.masquee ? i : -1).filter(i => i >= 0),
+      droite: visibles.map((c, i) => c.droite ? i : -1).filter(i => i >= 0),   // numéros (parmi les colonnes montrées) tracés sur l'axe de droite
       boutons: L.boutons.map(b => ({ code: b.code, nom: b.nom })), partEleve: L.part, evenements: [], programmes: []
     };
     if (L.part === 'etalonnage' && L.etal) {
