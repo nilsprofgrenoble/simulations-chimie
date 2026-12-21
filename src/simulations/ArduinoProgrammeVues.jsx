@@ -12,7 +12,8 @@ const fmtS = ms => `${String(Math.round(ms) / 1000).replace('.', ',')}${NB}s`;
 
 // ---------- couleurs du code (palette du site) ----------
 const C = { com: '#64748b', chaine: '#0f766e', mot: '#7c3aed', fn: '#0369a1', api: '#c2410c', cst: '#1d4ed8', nb: '#be123c', txt: '#0f172a' };
-const API = new Set(['pinMode', 'digitalWrite', 'delay', 'analogRead', 'Serial', 'begin', 'print', 'println']);
+const API = new Set(['pinMode', 'digitalWrite', 'delay', 'analogRead', 'Serial', 'begin', 'print', 'println', 'available', 'read', 'parseInt']);
+const MOTS = new Set(['void', 'if', 'else', 'int', 'char']);
 const CST = new Set(['OUTPUT', 'INPUT', 'HIGH', 'LOW', 'A0', 'LED_BUILTIN']);
 function colorer(s, cle) {
   const out = []; let i = 0, k = 0;
@@ -22,7 +23,7 @@ function colorer(s, cle) {
     const ch = s[i];
     if (ch === '"') { const j = s.indexOf('"', i + 1); const f = j < 0 ? s.length : j + 1; pousse(s.slice(i, f), C.chaine); i = f; continue; }
     const m = s.slice(i).match(/^[A-Za-z_]\w*/);
-    if (m) { const w = m[0]; pousse(w, w === 'void' ? C.mot : (w === 'setup' || w === 'loop') ? C.fn : API.has(w) ? C.api : CST.has(w) ? C.cst : C.txt); i += w.length; continue; }
+    if (m) { const w = m[0]; pousse(w, MOTS.has(w) ? C.mot : (w === 'setup' || w === 'loop') ? C.fn : API.has(w) ? C.api : CST.has(w) ? C.cst : C.txt); i += w.length; continue; }
     const n = s.slice(i).match(/^\d+/);
     if (n) { pousse(n[0], C.nb); i += n[0].length; continue; }
     pousse(ch, C.txt); i++;
@@ -154,7 +155,8 @@ export function CarteMini({ pins, eclat, tx = false, rx = false, etroit }) {
 }
 
 // ---------- moniteur série ----------
-export function Moniteur({ texte, baud = P.BAUD_MONITEUR, info = null, nLignes = 6, etroit }) {
+// saisie (facultative, sim 466) : { valeur, onValeur, fin, onFin, onEnvoyer, fins: [[cle, nom]…], pulse } ajoute un champ, un menu de fin de ligne et le bouton Envoyer
+export function Moniteur({ texte, baud = P.BAUD_MONITEUR, info = null, nLignes = 6, etroit, saisie = null }) {
   const lignes = P.dernieresLignes(texte || '', nLignes);
   return (
     <div role="group" aria-label="Moniteur série" style={{ borderRadius: 12, border: '2px solid #334155', background: '#0f172a', overflow: 'hidden' }}>
@@ -164,6 +166,15 @@ export function Moniteur({ texte, baud = P.BAUD_MONITEUR, info = null, nLignes =
           : lignes.length === 0 ? <div style={{ color: '#64748b', fontFamily: 'system-ui, sans-serif' }}>Rien n’est encore arrivé.</div>
             : lignes.map((l, i) => <div key={i} style={{ opacity: 0.45 + 0.55 * (i + 1) / lignes.length, overflowWrap: 'anywhere' }}>{l || NB}</div>)}
       </div>
+      {saisie && <form onSubmit={e => { e.preventDefault(); saisie.onEnvoyer(); }} style={{ background: '#1e293b', padding: 8, display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+        <input type="text" value={saisie.valeur} onChange={e => saisie.onValeur(e.target.value)} aria-label="Texte à envoyer à la carte" placeholder="Texte à envoyer" maxLength={12} autoComplete="off" autoCapitalize="off" spellCheck={false}
+          className={saisie.pulse ? 'ac-pulse' : undefined}
+          style={{ flex: '1 1 90px', minWidth: 0, minHeight: 44, fontSize: 16, fontFamily: MONO, padding: '4px 8px', borderRadius: 8, border: '2px solid #64748b', background: 'white', color: '#0f172a' }}/>
+        {saisie.fins && <select value={saisie.fin} onChange={e => saisie.onFin(e.target.value)} aria-label="Fin de ligne ajoutée à ce qui est envoyé"
+          style={{ flex: '1 1 150px', width: 'auto', minWidth: 0, maxWidth: '100%', minHeight: 44, fontSize: 15, padding: '4px 6px', borderRadius: 8, border: '2px solid #64748b', background: 'white', color: '#0f172a' }}>
+          {saisie.fins.map(([k, nom]) => <option key={k} value={k}>{nom}</option>)}</select>}
+        <button type="submit" style={{ minHeight: 44, minWidth: 80, padding: '4px 14px', borderRadius: 8, border: '2px solid #f97316', background: '#f97316', color: 'white', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>Envoyer</button>
+      </form>}
     </div>);
 }
 

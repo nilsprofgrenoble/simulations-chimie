@@ -12,6 +12,7 @@ import { Editeur, CarteMini, Moniteur, Console, BarreLecture } from "./ArduinoPr
 import { SvgAnatomie, SvgDelayMs, SvgLiaisonSerie, SvgCommentaire, SvgLireErreur, SvgDeuxErreurs } from "./ArduinoSchemasC";
 import { FinEnseignantArduino } from "./FinEnseignantArduino";
 import { LienArduino } from "./LienArduino";
+import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
 
 // ====================================================
 // SIM 465 — « Arduino sans peur (3) : lire et modifier le programme » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
@@ -452,7 +453,7 @@ export function SimulationArduinoProgramme() {
       retenir: <><SvgDeuxErreurs/><ul style={ULS}>
         <li><strong>Compilation</strong> : le programme ne part pas ; le message désigne une ligne.</li>
         <li><strong>Logique</strong> : le programme part, mais la carte ne fait pas ce qu’on voulait.</li></ul></>,
-      texte: <>Vous savez lire un programme Arduino (setup, loop, pinMode, digitalWrite, delay, analogRead, Serial), le suivre ligne à ligne, le modifier (durée, broche, commentaire, message), et corriger les erreurs de compilation et de logique les plus fréquentes. En exploration, modifiez librement ; en défi, trouvez le bogue. Simulation suivante de la série « Arduino sans peur » : <strong>piloter la carte depuis l’ordinateur</strong> (en préparation).</>,
+      texte: <>Vous savez lire un programme Arduino (setup, loop, pinMode, digitalWrite, delay, analogRead, Serial), le suivre ligne à ligne, le modifier (durée, broche, commentaire, message), et corriger les erreurs de compilation et de logique les plus fréquentes. En exploration, modifiez librement ; en défi, trouvez le bogue. Simulation suivante de la série « Arduino sans peur » : <strong>piloter la carte depuis l’ordinateur</strong>, avec le bouton ci-dessous.</>,
       tache: null },
   ];
 
@@ -485,7 +486,7 @@ export function SimulationArduinoProgramme() {
         <li>Les élèves ne tapent rien ici : sur le vrai logiciel, la saisie ajoute ses propres fautes (guillemets, parenthèses, majuscules).</li></ul></>,
       tache: null },
     { id: 'prof4', titre: 'La suite',
-      texte: <>La série « Arduino sans peur » continuera avec <strong>piloter la carte depuis l’ordinateur</strong> (envoyer une commande à la carte, lire ses mesures sur une page web), jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
+      texte: <>La série « Arduino sans peur » se termine avec <strong>piloter la carte depuis l’ordinateur</strong> (envoyer une commande à la carte, lire ses mesures sur une page web), jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
       tache: null },
   ];
   const ETAPES = parc === 1 ? E1 : E2;
@@ -493,9 +494,10 @@ export function SimulationArduinoProgramme() {
   const fin = parc === 1
     ? <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       <button onClick={() => setMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
-      <button onClick={() => setMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défi</button></span>
+      <button onClick={() => setMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défi</button>
+      <BoutonSuiteArduino vers={466} libelle="Suite : piloter la carte"/></span>
     : <span style={{ display: 'grid', gap: 8 }}>
-      <FinEnseignantArduino simId={SIM_ID} suite={{ libelle: 'Suite : piloter la carte depuis l’ordinateur', sim: null }} texteEleves="Les élèves arrivent directement sur le parcours « Lire et modifier le programme » : lien à copier dans l’ENT, ou QR code à projeter."/>
+      <FinEnseignantArduino simId={SIM_ID} suite={{ libelle: 'Suite : piloter la carte depuis l’ordinateur', sim: 466 }} texteEleves="Les élèves arrivent directement sur le parcours « Lire et modifier le programme » : lien à copier dans l’ENT, ou QR code à projeter."/>
       <button onClick={() => setParc(1)} style={styleBouton(false, '#334155')}>Revenir au parcours des élèves</button></span>;
 
   const hypotheses = (
@@ -553,6 +555,7 @@ export function SimulationArduinoProgramme() {
         @media (prefers-reduced-motion: reduce) { .ac-pulse { animation: none; box-shadow: 0 0 0 3px rgba(249,115,22,.5); } }
         @media (max-width: 700px) { [data-scene-haut]:has(.ac-banc) { max-height: 72vh; } [data-scene-haut] .ac-banc { padding-top: 38px; } }
       `}</style>
+      <LigneSerieArduino courant={465}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Arduino sans peur (3) : lire et modifier le programme</h2>
         <BoutonsModes mode={mode} setMode={setMode}/>

@@ -9,6 +9,7 @@ import { useTemps } from "./useTempsArduino";
 import { useEtroit } from "./exploAnim";
 import { SvgCableCharge, SvgCarteEtPort, SvgProgrammeDansCarte, SvgUnSeulProgramme, SvgPasDePort, SvgLireErreur } from "./ArduinoSchemasB";
 import { LienArduino } from "./LienArduino";
+import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
 
 // ====================================================
 // SIM 463 — « Arduino sans peur (B) : brancher et téléverser » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
@@ -438,7 +439,7 @@ export function SimulationArduinoTeleverse() {
       retenir: <><SvgLireErreur/><ul style={ULS}>
         <li>Chaque panne laisse une <strong>trace</strong> : port absent, « Access is denied », « not in sync », « timeout ».</li>
         <li>On vérifie dans l’ordre : <strong>câble, port, carte, autre programme</strong>.</li></ul></>,
-      texte: <>Vous savez brancher la carte, choisir la carte et le port, téléverser un programme, lire les messages du logiciel et reconnaître les cinq pannes les plus fréquentes. En exploration, essayez toutes les combinaisons ; en défi, trouvez la panne. Simulation suivante de la série « Arduino sans peur » : <strong>lire et modifier le programme</strong> (en préparation).</>,
+      texte: <>Vous savez brancher la carte, choisir la carte et le port, téléverser un programme, lire les messages du logiciel et reconnaître les cinq pannes les plus fréquentes. En exploration, essayez toutes les combinaisons ; en défi, trouvez la panne. Simulation suivante de la série « Arduino sans peur » : <strong>lire et modifier le programme</strong>, avec le bouton ci-dessous.</>,
       tache: null },
   ];
 
@@ -472,7 +473,7 @@ export function SimulationArduinoTeleverse() {
         expl: '« Access is denied » veut dire que le port existe (la carte est donc vue, le câble et le pilote sont bons) mais qu’un autre programme le garde. On cherche cette fenêtre, on la ferme, puis on téléverse de nouveau.',
         indice: 'Le message dit que le port est refusé, pas qu’il est absent : la carte est-elle vue ?' } },
     { id: 'prof4', titre: 'La suite',
-      texte: <>La série « Arduino sans peur » continuera avec : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), puis <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
+      texte: <>La série « Arduino sans peur » continue avec : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), avec le bouton ci-dessous, puis <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
       tache: null },
   ];
   const ETAPES = parc === 1 ? ETAPES1 : ETAPES2;
@@ -480,8 +481,11 @@ export function SimulationArduinoTeleverse() {
   const fin = parc === 1
     ? <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       <button onClick={() => setMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
-      <button onClick={() => setMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défi</button></span>
-    : <button onClick={() => setParc(1)} style={styleBouton(true, ORANGE_GUIDE)}>Revenir au parcours des élèves</button>;
+      <button onClick={() => setMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défi</button>
+      <BoutonSuiteArduino vers={465} libelle="Suite : lire et modifier le programme"/></span>
+    : <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      <BoutonSuiteArduino vers={465} libelle="Suite : lire et modifier le programme"/>
+      <button onClick={() => setParc(1)} style={styleBouton(true, ORANGE_GUIDE)}>Revenir au parcours des élèves</button></span>;
 
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
@@ -525,6 +529,7 @@ export function SimulationArduinoTeleverse() {
         @media (min-width: 960px) { .ab-ex { grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.8fr); } }
         @media (max-width: 700px) { [data-scene-haut]:has(.ab-poste) { max-height: 56vh; } }
       `}</style>
+      <LigneSerieArduino courant={463}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Arduino sans peur (2) : brancher et téléverser</h2>
         <BoutonsModes mode={mode} setMode={setMode}/>

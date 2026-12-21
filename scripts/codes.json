@@ -4671,5 +4671,12 @@
  "37:prevoir:ard3-ana-numerique": "ANA1950",
  "77:plausible:ard3-val-delay1": "VAL1154",
  "77:plausible:ard3-val-titre": "VAL1155",
- "77:plausible:ard3-val-pinmode": "VAL1156"
+ "77:plausible:ard3-val-pinmode": "VAL1156",
+ "37:prevoir:ard4-ana-octets": "ANA1951",
+ "37:prevoir:ard4-ana-else": "ANA1952",
+ "37:prevoir:ard4-ana-parseint": "ANA1953",
+ "37:prevoir:ard4-ana-guillemets": "ANA1954",
+ "77:plausible:ard4-val-baud": "VAL1157",
+ "77:plausible:ard4-val-format": "VAL1158",
+ "77:plausible:ard4-val-ifdeux": "VAL1159"
 }
