@@ -155,6 +155,7 @@
   #asCorps .remplir { margin: 6px 0; padding: 6px 10px; background: #eef6ee; border-left: 4px solid #1b7a3a; border-radius: 6px; font-size: .9rem; }
   @media (max-width: 640px) { #asCorps .bandeauCode { flex-wrap: wrap; } #asCorps .bandeauCode > div { flex: 1 1 200px; min-width: 0; } #asAideCode .repli, #asAideBoutons .repli { margin-left: 0; } }
   #asCorps .aideCodeP .rangBtn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  #asCorps .aideCodeP .rangBtn button.on { background: #1e5b8a; color: #fff; border-color: #1e5b8a; }
   #assistant h2 { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
   #asEtapes { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; padding: 0; list-style: none; }
   #asEtapes li { font-size: .8rem; font-weight: 650; color: var(--doux); border: 1px solid var(--bord); border-radius: 999px; padding: 3px 11px; background: #fff; }
@@ -299,28 +300,53 @@
       remplir: [{ code: '250', nom: 'Une mesure toutes les 0,25 s' }, { code: '1000', nom: 'Une mesure par seconde' }], note: '<code>parseInt()</code> attend jusqu’à 1 s s’il ne reçoit rien d’autre : la carte peut sembler figée une seconde après un clic. C’est normal. Le <code>if (n &gt; 0)</code> ignore le « 0 » que donne le retour à la ligne resté dans la file.' }
   ];
   const PIEGES_COMMANDES = [
+    '<strong>L’action ne se fait qu’une fois par clic.</strong> C’est normal : un clic n’envoie la lettre qu’une fois. Pour que ça continue, choisissez « Ça continue jusqu’au clic suivant » plus haut (variable <code>mode</code>).',
+    '<strong>Programme non téléversé.</strong> Coller le code dans l’assistant ne change pas la carte : il faut le téléverser depuis l’IDE Arduino (« Libérer la carte » avant, « Reprendre la carte » après).',
     '<strong>Fin de ligne.</strong> Avec « Un retour à la ligne » (réglage plus bas), la page envoie « z » <strong>puis</strong> un caractère invisible. Votre programme le lit aussi : un <code>else</code> final le prendrait pour une commande. Utilisez des <code>if</code> séparés.',
     '<strong>Vitesse.</strong> Le nombre de <code>Serial.begin(9600);</code> doit être celui de l’étape 1, des deux côtés.',
     '<strong>Majuscule ≠ minuscule.</strong> Si le programme attend <code>\'z\'</code>, la commande « Z » ne fait rien.',
     '<strong>Guillemets.</strong> <code>\'z\'</code> (simples) pour <strong>un caractère</strong> ; <code>"z"</code> (doubles) pour du texte. <code>c == "z"</code> ne compile pas.',
     '<strong><code>Serial.available()</code> oublié.</strong> Sans ce test, <code>Serial.read()</code> renvoie -1 quand rien n’est arrivé : le programme « lit » une commande à vide à chaque tour.'
   ];
-  const MINIMUM = "// à placer au début de loop(), sans toucher au reste\nif (Serial.available() > 0) {   // la page a-t-elle envoyé un caractère ?\n  char c = Serial.read();       // je le lis\n  if (c == 'z') {               // c'est « z »\n    // ← ICI : vos lignes (ce que doit faire la carte)\n  }\n}";
+  // Deux cas, les seuls dont un débutant a besoin : l'action se fait UNE fois par clic, ou elle CONTINUE jusqu'au clic suivant (variable « mode »)
+  const MINI_UNE = "// à placer au début de loop(), sans toucher au reste\nif (Serial.available() > 0) {   // la page a-t-elle envoyé un caractère ?\n  char c = Serial.read();       // je le lis\n  if (c == 'z') {               // c'est « z »\n    // ← ICI : vos lignes (ce que la carte fait UNE fois)\n  }\n}";
+  const MINI_CONTINU = "// 1) tout en haut du programme, avant setup() :\nchar mode = 'a';   // ce que la carte fait en ce moment ('a' = rien)\n\n// 2) au début de loop(), sans toucher au reste :\nif (Serial.available() > 0) {   // la page a-t-elle envoyé un caractère ?\n  char c = Serial.read();       // je le lis\n  if (c == 'm' || c == 'a') mode = c;   // « m » = marche, « a » = arrêt (les autres caractères sont ignorés)\n}\nif (mode == 'm') {\n  // ← ICI : vos lignes, répétées à chaque tour tant que le mode est « m »\n}";
+  const MINI_CAS = {
+    une: { nom: 'Une seule fois par clic', exemple: 'remettre à zéro, un coup de LED', code: MINI_UNE, lettre: 'z', liste: [{ code: 'z', nom: 'Remettre à zéro' }],
+      gestes: '<li>Choisissez <strong>une lettre</strong> pour votre bouton (ici « z »).</li><li>Collez ces lignes <strong>au début de <code>loop()</code></strong> de votre programme. À la place de la ligne « ICI », écrivez <strong>vos lignes</strong>. Gardez tout le reste.</li><li>Dans la liste ci-dessus : <strong>Commande</strong> = <code>z</code>, <strong>Nom du bouton</strong> = ce que lit l’élève.</li>',
+      note: 'Il faut aussi <code>Serial.begin(9600);</code> dans <code>setup()</code> : vous l’avez déjà si votre carte envoie des mesures.', bouton: 'Ajouter le bouton « z » à ma liste' },
+    continu: { nom: 'Ça continue jusqu’au clic suivant', exemple: 'mesurer en boucle, faire clignoter une LED', code: MINI_CONTINU, lettre: 'm', liste: [{ code: 'm', nom: 'Marche' }, { code: 'a', nom: 'Arrêt' }],
+      gestes: '<li>Choisissez <strong>deux lettres</strong> : « m » pour démarrer, « a » pour arrêter.</li><li>Ajoutez la variable <code>mode</code> <strong>tout en haut</strong> du programme, et le reste <strong>au début de <code>loop()</code></strong>. À la place de la ligne « ICI », mettez <strong>vos lignes</strong> (par exemple la mesure et le <code>Serial.println</code>). Gardez tout le reste.</li><li>Dans la liste ci-dessus : <code>m</code> « Marche » et <code>a</code> « Arrêt ».</li>',
+      note: 'Pourquoi une variable ? Un clic n’envoie la lettre <strong>qu’une fois</strong>. Sans mémoire, la carte ne ferait l’action qu’une fois. Avec <code>mode</code>, elle se souvient du dernier clic. Un <code>delay()</code> dans vos lignes retarde la lecture du clic suivant d’autant.', bouton: 'Ajouter « Marche » et « Arrêt » à ma liste' }
+  };
   function aideBoutons(ajouter) {
     const d = el('section', { id: 'asAideBoutons', className: 'aideCodeP' });
-    d.append(el('div', { className: 'bandeauCode', innerHTML: '<span class="pict">?</span><div><strong>Un bouton : la page envoie une lettre, votre programme la lit.</strong><br>Rien ne se passe tout seul : sans ces lignes dans le programme, le bouton ne fait rien.</div>' }));
+    d.append(el('div', { className: 'bandeauCode', innerHTML: '<span class="pict">?</span><div><strong>Un bouton : la page envoie une lettre, votre programme la lit.</strong><br>Rien ne se passe tout seul : sans ces lignes dans le programme, le bouton ne fait rien. Après l’avoir modifié, <strong>téléversez-le dans la carte</strong> (cet assistant ne touche pas à la carte).</div>' }));
     const repli = el('button', { type: 'button', className: 'repli', textContent: 'Replier ▲' });
     repli.onclick = () => { const r = d.classList.toggle('replie'); repli.textContent = r ? 'Déplier ▼' : 'Replier ▲'; };
     d.firstChild.append(repli);
     const mini = el('div', { className: 'exCode' });
-    mini.append(el('strong', { textContent: 'Le minimum : 3 gestes' }));
-    mini.append(el('ol', { style: 'margin:6px 0 6px 18px;padding:0', innerHTML: '<li>Choisissez <strong>une lettre</strong> pour votre bouton (ici « z »).</li><li>Collez ces lignes <strong>au début de <code>loop()</code></strong> dans votre programme, et à la place de la ligne « ICI », écrivez <strong>vos propres lignes</strong>. Gardez tout le reste.</li><li>Dans la liste ci-dessus : <strong>Commande</strong> = <code>z</code>, <strong>Nom du bouton</strong> = ce que lit l’élève (« Remettre à zéro »).</li>' }));
-    mini.append(el('div', { className: 'flux', innerHTML: '<pre>' + esc(MINIMUM) + '</pre>' }));
-    mini.append(el('div', { className: 'petit', innerHTML: 'Il faut aussi <code>Serial.begin(9600);</code> dans <code>setup()</code> : vous l’avez déjà si votre carte envoie des mesures.' }));
-    mini.append(el('div', { className: 'rangBtn' },
-      el('button', { textContent: 'Copier ces lignes', onclick: () => copierTexte(MINIMUM, 'Lignes copiées : collez-les au début de loop() (Ctrl + V).') }),
-      el('button', { textContent: 'Ajouter le bouton « z » à ma liste', onclick: () => { ajouter([{ code: 'z', nom: 'Remettre à zéro' }]); toast('Bouton ajouté à la liste : changez son nom si besoin.'); } })));
+    mini.append(el('strong', { textContent: 'Le minimum : que doit faire votre bouton ?' }));
+    const choix = el('div', { className: 'rangBtn', style: 'margin:6px 0' });
+    const zone = el('div');
+    const montrer = cle => {
+      const c = MINI_CAS[cle];
+      [...choix.children].forEach(b => b.classList.toggle('on', b.dataset.cle === cle));
+      zone.textContent = '';
+      zone.append(el('ol', { style: 'margin:6px 0 6px 18px;padding:0', innerHTML: c.gestes }));
+      zone.append(el('div', { className: 'flux', innerHTML: '<pre>' + esc(c.code) + '</pre>' }));
+      zone.append(el('div', { className: 'petit', innerHTML: c.note }));
+      zone.append(el('div', { className: 'rangBtn' },
+        el('button', { textContent: 'Copier ces lignes', onclick: () => copierTexte(c.code, 'Lignes copiées : collez-les dans votre programme (Ctrl + V).') }),
+        el('button', { textContent: c.bouton, onclick: () => { ajouter(c.liste); toast('Ajouté à la liste : changez les noms si besoin.'); } })));
+    };
+    for (const cle of Object.keys(MINI_CAS)) {
+      const b = el('button', { type: 'button', textContent: MINI_CAS[cle].nom + ' (' + MINI_CAS[cle].exemple + ')', onclick: () => montrer(cle) });
+      b.dataset.cle = cle; choix.append(b);
+    }
+    mini.append(choix, zone);
     d.append(mini);
+    montrer('une');
     const plus = el('details', { className: 'exCode' });
     plus.append(el('summary', { innerHTML: '<strong>Deux boutons ? Un nombre ? Un programme complet à copier</strong>' }));
     plus.append(el('div', { className: 'flux', innerHTML: '<div class="envoi"><span class="etq">L’élève clique</span><div class="boutonEx">Remettre à zéro</div></div><div class="fleche">→</div><div class="envoi"><span class="etq">La page envoie</span><code>z</code></div><div class="fleche">→</div><div class="rien"><span class="etq">La carte lit et agit</span><code>char c = Serial.read();</code><code>if (c == \'z\') { … }</code></div>' }));
