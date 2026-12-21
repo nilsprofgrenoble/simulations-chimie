@@ -90,8 +90,30 @@ const paramsDe = r => ({ mode: r.mode, cst: r.chaud !== 'circule', TCE: r.chaud 
 
 // ════════════════ SCHÉMA DE L'ÉCHANGEUR ════════════════
 // Même échelle horizontale que le graphique (x de XG à XD) pour que les deux se lisent l'un sous l'autre.
-const W = 760, XG = 80, XD = 720;
+function Gouttes({ p, sol, X, co, yA, yB, yC, yD, circule }) {   // gouttes qui avancent avec le fluide, à la couleur de sa température
+  const [tk, setTk] = useState(0);
+  useEffect(() => {
+    let id = 0, dernier = performance.now();
+    const pas = now => { const dt = Math.min((now - dernier) / 1000, 0.05); dernier = now; setTk(x => x + dt); id = requestAnimationFrame(pas); };
+    id = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const vC = 0.07 + 0.2 * Math.sqrt(p.QvC / 300), vF = 0.07 + 0.2 * Math.sqrt(p.QvF / 300), N = 6, g = [];
+  for (let k = 0; k < N; k++) {
+    if (circule) { const pc = ((k / N) + tk * vC) % 1; g.push(<circle key={`c${k}`} cx={X(pc * p.L)} cy={(yB + yC) / 2} r="6" fill="#fff" stroke={couleurT(sol.Tc(pc * p.L))} strokeWidth="3"/>); }
+    const pf = ((k + 0.5) / N + tk * vF) % 1, xf = (co ? pf : 1 - pf) * p.L;
+    g.push(<circle key={`f${k}`} cx={X(xf)} cy={(yA + yB) / 2} r="5" fill="#fff" stroke={couleurT(sol.Tf(xf))} strokeWidth="2.6"/>);
+    const pg = ((k + 0.2) / N + tk * vF) % 1, xg = (co ? pg : 1 - pg) * p.L;
+    g.push(<circle key={`g${k}`} cx={X(xg)} cy={(yC + yD) / 2} r="5" fill="#fff" stroke={couleurT(sol.Tf(xg))} strokeWidth="2.6"/>);
+  }
+  return <g>{g}</g>;
+}
 function Schema({ p, sol, chaud, fleches = true, enMarche = true }) {
+  const ref = useRef(null), etroit = useEtroit(ref, 560);
+  const reduit = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Même échelle horizontale que le graphique (x de XG à XD) pour que les deux se lisent l'un sous l'autre.
+  const W = etroit ? 360 : 760, XG = etroit ? 56 : 80, XD = etroit ? W - 40 : 720, fs = etroit ? 14 : 13, fsi = etroit ? 11.5 : 10;
+  const anime = fleches && enMarche && !reduit;
   const X = x => XG + (x / p.L) * (XD - XG);
   const N = 64, segs = Array.from({ length: N }, (_, i) => [i / N * p.L, (i + 1) / N * p.L]);
   const yA = 54, yB = 84, yC = 116, yD = 146;                    // enveloppe (froid) : yA–yB et yC–yD ; tube intérieur : yB–yC
@@ -104,10 +126,10 @@ function Schema({ p, sol, chaud, fleches = true, enMarche = true }) {
   const T = v => (enMarche ? `${t1(v)} °C` : '—');
   const nomChaud = chaud === 'bain' ? 'bain' : chaud === 'vapeur' ? 'vapeur' : null;
   const xFg = XG + 18, xFd = XD - 18;                            // piquages de l'eau froide
-  const etiqF = (x, entree) => (fleches ? (entree ? <>T<tspan fontSize="10" dy="3">FE</tspan><tspan dy="-3"> = </tspan></>
-    : <>T<tspan fontSize="10" dy="3">FS</tspan><tspan dy="-3"> = </tspan></>) : <>T = </>);
+  const etiqF = (x, entree) => (fleches ? (entree ? <>T<tspan fontSize={fsi} dy="3">FE</tspan><tspan dy="-3"> = </tspan></>
+    : <>T<tspan fontSize={fsi} dy="3">FS</tspan><tspan dy="-3"> = </tspan></>) : <>T = </>);
   return (
-    <svg viewBox={`0 0 ${W} 210`} style={{ width: '100%', display: 'block' }} role="img" aria-label="Schéma de l'échangeur coaxial">
+    <div ref={ref}><svg viewBox={`0 0 ${W} ${etroit ? 226 : 210}`} style={{ width: '100%', display: 'block' }} role="img" aria-label="Schéma de l'échangeur coaxial">
       {/* eau froide : piquages */}
       <rect x={xFg - 8} y={22} width={16} height={yA - 22} fill={fF(0)} stroke="#475569" strokeWidth="1.5"/>
       <rect x={xFd - 8} y={22} width={16} height={yA - 22} fill={fF(p.L)} stroke="#475569" strokeWidth="1.5"/>
@@ -128,28 +150,32 @@ function Schema({ p, sol, chaud, fleches = true, enMarche = true }) {
       <rect x={XG} y={yA} width={XD - XG} height={yD - yA} fill="none" stroke="#334155" strokeWidth="3"/>
       <line x1={XG} x2={XD} y1={yB} y2={yB} stroke="#0f172a" strokeWidth="3.5"/>
       <line x1={XG} x2={XD} y1={yC} y2={yC} stroke="#0f172a" strokeWidth="3.5"/>
+      {anime && <Gouttes p={p} sol={sol} X={X} co={co} yA={yA} yB={yB} yC={yC} yD={yD} circule={nomChaud === null}/>}
       {/* sens de circulation */}
-      {fleches && enMarche && nomChaud !== 'bain' && [0.2, 0.5, 0.8].map(f => fleche(XG + f * (XD - XG), (yB + yC) / 2, true, ROUGE))}
-      {fleches && enMarche && [0.35, 0.65].map(f => fleche(XG + f * (XD - XG), (yA + yB) / 2, co, BLEU))}
-      {fleches && enMarche && [0.35, 0.65].map(f => fleche(XG + f * (XD - XG), (yC + yD) / 2, co, BLEU))}
+      {fleches && enMarche && !anime && nomChaud !== 'bain' && [0.2, 0.5, 0.8].map(f => fleche(XG + f * (XD - XG), (yB + yC) / 2, true, ROUGE))}
+      {fleches && enMarche && !anime && [0.35, 0.65].map(f => fleche(XG + f * (XD - XG), (yA + yB) / 2, co, BLEU))}
+      {fleches && enMarche && !anime && [0.35, 0.65].map(f => fleche(XG + f * (XD - XG), (yC + yD) / 2, co, BLEU))}
       {fleches && enMarche && <>
         <polygon points={co ? `${xFg - 6},${30} ${xFg + 6},${30} ${xFg},${42}` : `${xFg - 6},${42} ${xFg + 6},${42} ${xFg},${30}`} fill="white" stroke={BLEU} strokeWidth="1.5"/>
         <polygon points={co ? `${xFd - 6},${42} ${xFd + 6},${42} ${xFd},${30}` : `${xFd - 6},${30} ${xFd + 6},${30} ${xFd},${42}`} fill="white" stroke={BLEU} strokeWidth="1.5"/>
       </>}
       {/* étiquettes : eau froide en haut, fluide chaud en bas */}
-      <text x={xFg + 14} y={18} fontSize="13" fill={BLEU} fontWeight="700">{etiqF(0, co)}{T(sol.Tf(0))}</text>
-      <text x={xFd - 14} y={18} fontSize="13" fill={BLEU} fontWeight="700" textAnchor="end">{etiqF(p.L, !co)}{T(sol.Tf(p.L))}</text>
+      <text x={xFg + 14} y={18} fontSize={fs} fill={BLEU} fontWeight="700">{etiqF(0, co)}{T(sol.Tf(0))}</text>
+      <text x={xFd - 14} y={18} fontSize={fs} fill={BLEU} fontWeight="700" textAnchor="end">{etiqF(p.L, !co)}{T(sol.Tf(p.L))}</text>
       {nomChaud ? (
-        <text x={(XG + XD) / 2} y={172} fontSize="13" fill={ROUGE} fontWeight="700" textAnchor="middle">
-          {nomChaud === 'bain' ? 'Côté chaud : bain bien agité' : 'Côté chaud : vapeur d’eau qui se condense'} à température constante : {T(p.TCE)}
+        <text x={(XG + XD) / 2} y={172} fontSize={fs} fill={ROUGE} fontWeight="700" textAnchor="middle">
+          {nomChaud === 'bain' ? (etroit ? 'Bain bien agité' : 'Côté chaud : bain bien agité') : (etroit ? 'Vapeur qui se condense' : 'Côté chaud : vapeur d’eau qui se condense')} à T constante : {T(p.TCE)}
         </text>
       ) : <>
-        <text x={XG - 46} y={172} fontSize="13" fill={ROUGE} fontWeight="700">T<tspan fontSize="10" dy="3">CE</tspan><tspan dy="-3"> = {T(p.TCE)}</tspan></text>
-        <text x={XD + 34} y={172} fontSize="13" fill={ROUGE} fontWeight="700" textAnchor="end">T<tspan fontSize="10" dy="3">CS</tspan><tspan dy="-3"> = {T(sol.TCS)}</tspan></text>
+        <text x={XG - 46} y={172} fontSize={fs} fill={ROUGE} fontWeight="700">T<tspan fontSize={fsi} dy="3">CE</tspan><tspan dy="-3"> = {T(p.TCE)}</tspan></text>
+        <text x={XD + 34} y={172} fontSize={fs} fill={ROUGE} fontWeight="700" textAnchor="end">T<tspan fontSize={fsi} dy="3">CS</tspan><tspan dy="-3"> = {T(sol.TCS)}</tspan></text>
       </>}
-      <text x={(XG + XD) / 2} y={190} fontSize="12" fill="#64748b" textAnchor="middle">Fluide chaud dans le tube intérieur, eau froide dans l’enveloppe. Schéma de principe, pas à l’échelle.</text>
-      <text x={(XG + XD) / 2} y={205} fontSize="12" fill="#64748b" textAnchor="middle">Couleur : température (bleu = froid, rouge = chaud).</text>
-    </svg>
+      {etroit ? <>
+        <text x={W / 2} y={194} fontSize="12.5" fill="#64748b" textAnchor="middle">Chaud : tube intérieur ; froid : enveloppe.</text>
+        <text x={W / 2} y={211} fontSize="12.5" fill="#64748b" textAnchor="middle">Bleu = froid, rouge = chaud (pas à l’échelle).</text></> : <>
+        <text x={(XG + XD) / 2} y={190} fontSize="12" fill="#64748b" textAnchor="middle">Fluide chaud dans le tube intérieur, eau froide dans l’enveloppe. Schéma de principe, pas à l’échelle.</text>
+        <text x={(XG + XD) / 2} y={205} fontSize="12" fill="#64748b" textAnchor="middle">Couleur : température (bleu = froid, rouge = chaud).</text></>}
+    </svg></div>
   );
 }
 
