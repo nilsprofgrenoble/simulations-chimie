@@ -1,5 +1,6 @@
 // Courtes descriptions des simulations, affichées en infobulle dans le menu de l'en-tête (clé : titre de la simulation).
 export const DESCRIPTIONS = {
+  "Les simulations, par thème": "Retrouvez les simulations de chimie et de physique par thème (doser, acides et bases, oxydoréduction, ondes, lumière, capteurs et régulation…), tous niveaux confondus, avec leurs prérequis.",
   "Linéarité d’une méthode : écart à la droite et test de Fisher": "Dosage du fer : écart des moyennes à la droite contre dispersion des fioles, test de Fisher, domaine de linéarité ; ce que R² et un « pas de rejet » ne disent pas.",
   "Choisir un épaississant : argile, cellulosique, acrylique, associatif": "Brookfield, Stormer et cône-plan ICI : comparer une argile, une HEC, un ASE et un HEUR, comprendre leur mode d’action et les combiner pour respecter un cahier des charges de peinture.",
   "Mesurer et évaluer l’incertitude : séries de mesures, notice d’un appareil et compatibilité": "Un pH-mètre et un conductimètre : justesse et fidélité d’une série, moyenne, écart-type et incertitude-type de type A, notice « ± (p % de la lecture + n digits) » et incertitude de type B, choix du calibre ou de l’appareil, puis compatibilité d’un résultat avec une valeur de référence.",
