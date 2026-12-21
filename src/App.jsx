@@ -30,7 +30,7 @@ import { OutilSansCompte } from "./OutilSansCompte";
 import { resoudreCode } from "./resoudreCode";
 import { DESCRIPTIONS } from "./descriptions";
 import { aAdressePropre, cheminSimulation, idDepuisChemin, simDeLUrl } from "./slugs";
-import { referencementSimulation, ADRESSE_SITE, TITRE_ACCUEIL, DESCRIPTION_ACCUEIL } from "./referencement";
+import { referencementSimulation, ADRESSE_SITE, TITRE_ACCUEIL, DESCRIPTION_ACCUEIL, ARDUINO_SERIE } from "./referencement";
 import { paresseux, EnChargement } from "./chargement";
 import { chargerPlotly, SIMS_PLOTLY } from "./bibliotheques";
 // Bandeau des questions en direct : utile seulement à un élève connecté ; chargé à part (il entraîne les banques d'exercices)
@@ -1380,7 +1380,7 @@ export default function App() {
               </span>
             </h1>
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
-            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', 'TSTI2D'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={`Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>Niveau {active.niveau}</div>}
+            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', 'TSTI2D'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>{ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau ${active.niveau}`}</div>}
             {/* « Avant de commencer : n notions à vérifier › » : ouvre la page du thème sur la carte de la simulation (src/LigneAvantCommencer.jsx) ; administrateur seulement tant que THEMES_VISIBLES est false */}
             {themesOuverts(adminConnecte) && active.niveau !== 'COMPTE' && <LigneAvantCommencer id={activeId} naviguer={naviguer} />}
             </div>

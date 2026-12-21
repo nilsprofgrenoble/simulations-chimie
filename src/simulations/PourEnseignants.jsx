@@ -68,6 +68,14 @@ export function SimulationPourEnseignants({ naviguer }) {
         </div>
       </section>
 
+      <aside className="pe-arduino" data-arduino-debutant>
+        <div>
+          <b>Jamais utilisé Arduino ? Commencez ici, sans carte.</b>
+          <p>Quatre courtes simulations pour câbler, téléverser et lire un programme sans rien casser, avant de brancher une vraie carte devant vos élèves. Un parcours pour vous, un autre pour eux (1STL, TSTL).</p>
+        </div>
+        <a className="ap-bouton" href={`${base}arduino.html`}>Commencer sans carte</a>
+      </aside>
+
       {/* 2 · Sans compte */}
       <div className="ap-titre-section" id="sans-compte"><h2>Sans compte : en classe, c’est simple</h2></div>
       <div className="ap-grille">
@@ -119,13 +127,6 @@ export function SimulationPourEnseignants({ naviguer }) {
         ))}
       </nav>
 
-      <aside className="pe-arduino" data-arduino-debutant>
-        <div>
-          <b>Jamais utilisé Arduino ? Commencez ici, sans carte.</b>
-          <p>Quatre courtes simulations pour câbler, téléverser et lire un programme sans rien casser, avant de brancher une vraie carte devant vos élèves. Un parcours pour vous, un autre pour eux (1STL, TSTL).</p>
-        </div>
-        <a className="ap-bouton" href={`${base}arduino.html`}>Commencer sans carte</a>
-      </aside>
 
       <p className="pe-intro" data-essai-tableur-intro>Envie de voir d’abord l’outil de travail des élèves ? <a data-essai-tableur-lien {...lienEssaiTableur}>Découvrir le tableur</a> : mesures, graphique, modèle et envoi au compte rendu, en 5 étapes, sans compte.</p>
 
