@@ -613,7 +613,21 @@ function lire(ligne) {
   const paires = ligne.trim().split(/\s*[,;\t]\s*|\s+(?=[^\s:]+:)/).map(c => c.match(/^([^:]+):\s*([-+]?[\d.,]+(?:[eE][-+]?\d+)?)$/));
   if (paires.length && paires.every(m => m && CHAMP.test(m[2]))) return { v: paires.map(m => Number(m[2].replace(',', '.'))), noms: paires.map(m => m[1].trim()) };
   if (avecSep && champs.length >= 2 && champs.every(c => /[A-Za-zÀ-ÿ]/.test(c))) return { titres: [champs[0].replace(/^[\d.,]+(?=[A-Za-zÀ-ÿ])/, ''), ...champs.slice(1)] };   // « 3t (s) » = bout de la ligne précédente collé devant le titre
+  if (modeCreation || lienFiche) { const t = lireTolerant(ligne); if (t) return t; }   // pages des collègues seulement : jamais pour les TP du catalogue
   return { texte: true };
+}
+// Lecture indulgente pour les programmes de collègues : séparateurs mélangés (« ; » et « , »), noms avec espaces, unités collées,
+// « Tension : 1.19 V », « 26.03;Tension:1.00,Nombre CAN231 ». Chaque morceau doit être un nombre, avec ou sans nom devant et unité derrière.
+function lireTolerant(ligne) {
+  const champs = ligne.trim().split(/\s*[;\t]\s*|\s*,\s*(?=[^\d\s])|\s*,\s*$/).filter(c => c !== '');
+  if (!champs.length || champs.length > 12) return null;
+  const v = [], noms = [];
+  for (const c of champs) {
+    const m = c.match(/^(?:([^\d\-+.\s][^:=\d]{0,38}?)\s*[:=]?\s*)?([-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?)(?:\s*[A-Za-zµΩ°%/²·.\-]{1,10})?$/);
+    if (!m) return null;
+    v.push(Number(m[2].replace(',', '.'))); noms.push((m[1] || '').trim().replace(/\s+/g, ' '));
+  }
+  return noms.some(n => n) ? { v, noms } : { v };
 }
 
 const essaiCourant = () => essais[essais.length - 1];
@@ -1712,7 +1726,7 @@ if (lienFiche && lienFiche.invalide) {
   else { $('lienInvalideTitre').textContent = 'Cette copie est incomplète.'; $('lienInvalideTexte').textContent = 'Vous pouvez recommencer la fiche ci-dessous.'; }
 }
 // assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
-if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221e'; document.body.appendChild(s); }
+if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221f'; document.body.appendChild(s); }
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
