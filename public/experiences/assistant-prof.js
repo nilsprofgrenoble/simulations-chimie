@@ -250,6 +250,7 @@
       bloc.append(el('div', { className: 'petit', innerHTML: o.note }), el('button', { textContent: 'Copier ce code', onclick: () => copierTexte(o.code, 'Code copié : collez-le dans votre programme (Ctrl + V).') }));
       d.append(bloc);
     }
+    d.append(el('div', { className: 'indiceCode', innerHTML: '<strong>Erreur fréquente : mélanger deux modèles.</strong> Choisissez <strong>un seul</strong> modèle. Avec une ligne de titres (modèles 4 et 5), n’écrivez plus « Tension: » dans <code>loop()</code> : <code>Serial.print(tension);</code> suffit. Gardez le même séparateur (« ; » ou « , ») partout, et autant de titres que de nombres par ligne. La page pardonne beaucoup, mais pas tout : vérifiez que la courbe apparaît.' }));
     d.append(el('p', { className: 'petit', innerHTML: '<strong>Chiffres après la virgule :</strong> <code>Serial.println(tension, 3);</code> en donne 3 (2 par défaut). <strong>Vitesse :</strong> le nombre de <code>Serial.begin(9600);</code> doit être celui choisi ci-dessus. <strong>Cadence :</strong> un <code>delay(1000);</code> en fin de <code>loop()</code> donne une mesure par seconde. <strong>Unités :</strong> pas dans la ligne envoyée, mais à l’étape 2.' }));
     return d;
   }
