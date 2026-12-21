@@ -73,6 +73,8 @@
     return [...trouve.keys()];
   }
 
+  const litLaSerie = prog => /Serial\s*\.\s*(read|available|parseInt|parseFloat|readString|readStringUntil|readBytes|readBytesUntil|peek|find|findUntil)\s*\(/.test(prog);
+
   // ---------- liens, QR, impression ----------
   const base = () => location.origin + location.pathname;
   const versL = () => FicheLien.valider(FicheLien.compacter(D, true));
@@ -147,7 +149,12 @@
   #asAideCode .repli { margin-left: auto; flex: none; }
   #asEleve.replie > :not(#asEleveTete) { display: none; }
   #asEleve.replie { padding-bottom: 0; } #asEleve.replie #asEleveTete { border-radius: 10px; margin-bottom: 0; }
-  #asAideCode.replie > :not(.bandeauCode) { display: none; } #asAideCode.replie { padding-bottom: 0; } #asAideCode.replie .bandeauCode { margin-bottom: 0; border-radius: 6px; }
+  #asAideCode.replie > :not(.bandeauCode), #asAideBoutons.replie > :not(.bandeauCode) { display: none; } #asAideCode.replie, #asAideBoutons.replie { padding-bottom: 0; } #asAideCode.replie .bandeauCode, #asAideBoutons.replie .bandeauCode { margin-bottom: 0; border-radius: 6px; }
+  #asAideBoutons .repli { margin-left: auto; flex: none; background: #fff; color: #1c2430; border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; font-size: .85rem; }
+  #asCorps .boutonEx { display: inline-block; background: #1f5f99; color: #fff; border-radius: 8px; padding: 8px 14px; font-weight: 700; box-shadow: 0 2px 0 #123d63; }
+  #asCorps .remplir { margin: 6px 0; padding: 6px 10px; background: #eef6ee; border-left: 4px solid #1b7a3a; border-radius: 6px; font-size: .9rem; }
+  @media (max-width: 640px) { #asCorps .bandeauCode { flex-wrap: wrap; } #asCorps .bandeauCode > div { flex: 1 1 200px; min-width: 0; } #asAideCode .repli, #asAideBoutons .repli { margin-left: 0; } }
+  #asCorps .aideCodeP .rangBtn { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
   #assistant h2 { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
   #asEtapes { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; padding: 0; list-style: none; }
   #asEtapes li { font-size: .8rem; font-weight: 650; color: var(--doux); border: 1px solid var(--bord); border-radius: 999px; padding: 3px 11px; background: #fff; }
@@ -282,6 +289,49 @@
     d.append(el('p', { className: 'petit', innerHTML: '<strong>Chiffres après la virgule :</strong> <code>Serial.println(tension, 3);</code> en donne 3 (2 par défaut). <strong>Vitesse :</strong> le nombre de <code>Serial.begin(9600);</code> doit être celui choisi ci-dessus. <strong>Cadence :</strong> un <code>delay(1000);</code> en fin de <code>loop()</code> donne une mesure par seconde. <strong>Unités :</strong> pas dans la ligne envoyée, mais à l’étape 2.' }));
     return d;
   }
+  // ---------- « Comment la carte lit-elle une commande ? » (étape 4) ----------
+  const COMMANDES = [
+    { titre: '1. Un bouton, un caractère : « z » remet à zéro', code: 'float zero = 0;   // valeur retranchée pour « remettre à zéro »\n\nvoid setup() {\n  Serial.begin(9600);   // même vitesse qu’à l’étape 1\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {    // un caractère est arrivé ?\n    char c = Serial.read();        // je le lis\n    if (c == \'z\') {                // c’est « z » : remettre à zéro\n      zero = analogRead(A0) * 5.0 / 1023;\n    }\n  }\n  float tension = analogRead(A0) * 5.0 / 1023 - zero;\n  Serial.print("Tension:");\n  Serial.println(tension);\n  delay(1000);\n}',
+      remplir: [{ code: 'z', nom: 'Remettre à zéro' }], note: 'Chaque clic envoie un « z » : la carte le lit une seule fois, puis le caractère est « consommé ».' },
+    { titre: '2. Deux boutons : « m » marche, « a » arrêt', code: 'const int POMPE = 8;   // broche reliée à la pompe (à adapter)\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(POMPE, OUTPUT);\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    char c = Serial.read();\n    if (c == \'m\') { digitalWrite(POMPE, HIGH); }   // « m » : marche\n    if (c == \'a\') { digitalWrite(POMPE, LOW); }    // « a » : arrêt\n  }\n  float tension = analogRead(A0) * 5.0 / 1023;\n  Serial.print("Tension:");\n  Serial.println(tension);\n  delay(500);\n}',
+      remplir: [{ code: 'm', nom: 'Marche' }, { code: 'a', nom: 'Arrêt' }], note: 'Deux <code>if</code> séparés : la carte teste « m », puis « a ». Un <code>else</code> final serait déclenché par le retour à la ligne (voir les pièges).' },
+    { titre: '3. Un bouton qui envoie un nombre (seulement avec parseInt)', code: 'int pause = 1000;   // durée entre deux mesures, en ms\n\nvoid setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    int n = Serial.parseInt();   // lit le nombre envoyé (ex. 250)\n    if (n > 0) { pause = n; }    // 0 = pas de nombre reçu : on ignore\n  }\n  float tension = analogRead(A0) * 5.0 / 1023;\n  Serial.print("Tension:");\n  Serial.println(tension);\n  delay(pause);\n}',
+      remplir: [{ code: '250', nom: 'Une mesure toutes les 0,25 s' }, { code: '1000', nom: 'Une mesure par seconde' }], note: '<code>parseInt()</code> attend jusqu’à 1 s s’il ne reçoit rien d’autre : la carte peut sembler figée une seconde après un clic. C’est normal. Le <code>if (n &gt; 0)</code> ignore le « 0 » que donne le retour à la ligne resté dans la file.' }
+  ];
+  const PIEGES_COMMANDES = [
+    '<strong>Fin de ligne.</strong> Avec « Un retour à la ligne » (réglage plus bas), la page envoie « z » <strong>puis</strong> un caractère invisible. Votre programme le lit aussi : un <code>else</code> final le prendrait pour une commande. Utilisez des <code>if</code> séparés.',
+    '<strong>Vitesse.</strong> Le nombre de <code>Serial.begin(9600);</code> doit être celui de l’étape 1, des deux côtés.',
+    '<strong>Majuscule ≠ minuscule.</strong> Si le programme attend <code>\'z\'</code>, la commande « Z » ne fait rien.',
+    '<strong>Guillemets.</strong> <code>\'z\'</code> (simples) pour <strong>un caractère</strong> ; <code>"z"</code> (doubles) pour du texte. <code>c == "z"</code> ne compile pas.',
+    '<strong><code>Serial.available()</code> oublié.</strong> Sans ce test, <code>Serial.read()</code> renvoie -1 quand rien n’est arrivé : le programme « lit » une commande à vide à chaque tour.'
+  ];
+  function aideBoutons(ajouter) {
+    const d = el('section', { id: 'asAideBoutons', className: 'aideCodeP' });
+    d.append(el('div', { className: 'bandeauCode', innerHTML: '<span class="pict">?</span><div><strong>Un bouton, ça marche comment ? Votre programme doit lire la commande.</strong><br>Quand l’élève clique, la page envoie à la carte <strong>un caractère</strong> (la « commande », par exemple <code>z</code>) par le câble USB. <strong>Rien ne se passe tout seul</strong> : c’est le programme qui doit lire ce caractère et agir.</div>' }));
+    const repli = el('button', { type: 'button', className: 'repli', textContent: 'Replier ▲' });
+    repli.onclick = () => { const r = d.classList.toggle('replie'); repli.textContent = r ? 'Déplier ▼' : 'Replier ▲'; };
+    d.firstChild.append(repli);
+    const schema = el('div', { className: 'exCode' });
+    schema.append(el('strong', { textContent: 'Le trajet d’une commande' }));
+    schema.append(el('div', { className: 'flux', innerHTML: '<div class="envoi"><span class="etq">L’élève clique</span><div class="boutonEx">Remettre à zéro</div></div><div class="fleche">→</div><div class="envoi"><span class="etq">La page envoie</span><code>z</code></div><div class="fleche">→</div><div class="rien"><span class="etq">La carte lit et agit</span><code>char c = Serial.read();</code><code>if (c == \'z\') { … }</code></div>' }));
+    schema.append(el('div', { className: 'petit', innerHTML: 'Dans l’assistant (liste ci-dessus) : <strong>Commande</strong> = ce que la page envoie (ici <code>z</code>, un seul caractère) ; <strong>Nom du bouton</strong> = ce que lit l’élève, en mots de laboratoire.' }));
+    d.append(schema);
+    d.append(el('div', { className: 'bien', textContent: '✓ À faire : choisir le modèle qui ressemble à votre programme (« Copier »), puis « Ajouter ce bouton »' }));
+    for (const o of COMMANDES) {
+      const bloc = el('div', { className: 'exCode' });
+      bloc.append(el('strong', { textContent: o.titre }));
+      bloc.append(el('div', { className: 'flux', innerHTML: '<pre>' + esc(o.code) + '</pre>' }));
+      bloc.append(el('div', { className: 'remplir', innerHTML: 'À remplir dans l’assistant : ' + o.remplir.map(r => 'Commande <code>' + esc(r.code) + '</code> · Nom du bouton « ' + esc(r.nom) + ' »').join(' ; ') }));
+      bloc.append(el('div', { className: 'petit', innerHTML: o.note }));
+      bloc.append(el('div', { className: 'rangBtn' },
+        el('button', { textContent: 'Copier ce code', onclick: () => copierTexte(o.code, 'Code copié : collez-le dans votre programme (Ctrl + V).') }),
+        el('button', { textContent: o.remplir.length > 1 ? 'Ajouter ces boutons à ma liste' : 'Ajouter ce bouton à ma liste', onclick: () => { ajouter(o.remplir); toast(o.remplir.length > 1 ? 'Boutons ajoutés à la liste.' : 'Bouton ajouté à la liste.'); } })));
+      d.append(bloc);
+    }
+    d.append(el('div', { className: 'indiceCode', innerHTML: '<strong>Pièges classiques</strong><ul style="margin:6px 0 0 18px;padding:0">' + PIEGES_COMMANDES.map(t => '<li style="margin-bottom:4px">' + t + '</li>').join('') + '</ul>' }));
+    d.append(el('p', { className: 'petit', innerHTML: 'Pour comprendre pas à pas, sans carte : la simulation <a href="/?sim=466" target="_blank" rel="noopener">« Arduino sans peur (4) : piloter la carte depuis l’ordinateur »</a> (un moniteur série simulé où l’on envoie des caractères). « Ajouter ce bouton » ajoute seulement la ligne dans la liste plus haut ; il ne modifie pas votre programme : copiez le code vous-même.' }));
+    return d;
+  }
   let indiceCle = '';
   function lignesTexteAvecNombre() {
     // lignes « La carte dit » qui contiennent un nombre autour de mots : « Tension : 1.19 V »
@@ -354,6 +404,8 @@
   function etape4() {
     corps.append(el('p', { innerHTML: 'Votre programme attend-il des <strong>commandes</strong> envoyées depuis l’ordinateur (par exemple « z » pour faire le zéro) ? Chaque commande devient un bouton pour l’élève, avec un nom en mots de laboratoire. Sinon, passez : <strong>il n’y aura aucun bouton</strong>.' }));
     const liste = el('div', { id: 'asBoutons' }); corps.append(liste);
+    const dejaLa = c => D.boutons.some(b => b.code === c.code);
+    const ajouter = lot => { for (const c of lot) if (!dejaLa(c) && D.boutons.length < MAXN.boutons) D.boutons.push({ code: c.code, nom: c.nom }); appliquer(); dessiner(); maj(); };
     const dessiner = () => {
       liste.innerHTML = '';
       D.boutons.forEach((b, i) => {
@@ -369,20 +421,22 @@
     fin.onchange = () => { D.fin = fin.value; appliquer(); };
     corps.append(el('label', { htmlFor: 'asFin', textContent: 'Fin de la commande envoyée à la carte (comme dans le moniteur série)' }), fin);
     const ta = el('textarea', { id: 'asProg', maxLength: MAXN.programme, value: D.programme, placeholder: 'Collez ici votre programme Arduino (facultatif)' });
-    const propo = el('div', { id: 'asPropo' });
+    const propo = el('div', { id: 'asPropo' }), alerte = el('div', { id: 'asLitRien' });
     const maj = () => {
-      propo.innerHTML = '';
+      propo.innerHTML = ''; alerte.innerHTML = '';
+      if (D.programme.trim() && !litLaSerie(D.programme)) alerte.append(el('div', { className: 'indiceCode', innerHTML: '<strong>Votre programme ne lit aucune commande</strong> (pas de <code>Serial.available()</code> ni de <code>Serial.read()</code>) : ' + (D.boutons.length ? 'les boutons ci-dessus <strong>n’auraient aucun effet</strong>.' : 'des boutons n’auraient aucun effet.') + ' Passez à l’étape suivante, ou ajoutez ce code (modèle 1 de l’encart ci-dessous).' }));
       const dejaCodes = new Set(D.boutons.map(b => b.code)), trouves = repererCommandes(D.programme).filter(c => !dejaCodes.has(c));
       if (trouves.length) propo.append(el('span', { className: 'petit', textContent: 'Commandes repérées dans votre programme : ' }));
       trouves.slice(0, 12).forEach(c => propo.append(el('button', { textContent: '+ « ' + c + ' »', onclick: () => { if (D.boutons.length < MAXN.boutons) { D.boutons.push({ code: c, nom: '' }); appliquer(); dessiner(); maj(); } } })));
     };
     ta.oninput = () => { D.programme = ta.value; sauver(); maj(); };
-    corps.append(el('label', { htmlFor: 'asProg', textContent: 'Votre programme (facultatif : je repère les commandes, et il suivra dans la copie pour un collègue)' }), ta, propo); maj();
+    corps.append(el('label', { htmlFor: 'asProg', textContent: 'Votre programme (facultatif : je repère les commandes, et il suivra dans la copie pour un collègue)' }), ta, propo, alerte); maj();
+    corps.append(aideBoutons(ajouter));
   }
 
   function etape5() {
     corps.append(el('p', { textContent: 'Qu’est-ce que vos élèves doivent faire eux-mêmes sur cette page ?' }));
-    const options = [['pret', 'Rien : la courbe est prête, ils lisent et interprètent.'], ['axes', 'Choisir la grandeur en abscisse (tracer une grandeur en fonction d’une autre).'], ['etalonnage', 'Étalonner : noter des couples de valeurs dans un tableau et modéliser par une droite.']];
+    const options = [['pret', 'Rien : la courbe est prête, ils lisent et interprètent.'], ['axes', 'Choisir la grandeur placée en bas du graphique (l’abscisse) : les élèves doivent trouver laquelle.'], ['etalonnage', 'Étalonner : noter des couples de valeurs dans un tableau et modéliser par une droite.']];
     const zone = el('div', { id: 'asEtal' });
     const maj = () => {
       zone.innerHTML = ''; if (D.part !== 'etalonnage') return;
@@ -399,6 +453,7 @@
       corps.append(el('div', { className: 'choix' }, r, el('label', { htmlFor: 'asP' + v, style: 'margin:0;font-weight:500', textContent: t })));
     });
     corps.append(zone); maj();
+    corps.append(el('p', { className: 'petit', textContent: 'Si vous choisissez « les élèves trouvent l’abscisse » : chez eux, le graphique reste vide tant qu’ils n’ont pas choisi la grandeur du bas, et une grandeur n’est jamais proposée en fonction d’elle-même. Ici, l’aperçu montre déjà un graphique pour que vous puissiez vérifier vos données ; pour voir ce que verront vos élèves, utilisez « Essayer comme un élève » à l’étape suivante.' }));
   }
 
   function etape6() {

@@ -587,6 +587,10 @@ let nouvelEssai = true;
 let messages = [];
 let essaiVu = 'tous';
 let choixManuelX = false, ySel = null;
+// Fiche d'un collègue dont la « part des élèves » est de trouver l'abscisse : le graphique reste vide, sans abscisse devinée, tant que l'élève n'a pas choisi.
+let axeAChoisir = false;
+const majAxeAChoisir = () => { axeAChoisir = !modeCreation && fiche.partEleve === 'axes' && !choixManuelX; };
+majAxeAChoisir();
 let deriveeOn = false;   // fiche « derivee: true » (titrateurs) : courbe dérivée sur l'axe de droite, à la demande
 const COUL_DERIVEE = '#0e7490';   // bleu-vert : distinct de la courbe mesurée (colonne 1 = orange, colonne 0 = bleu)
 // Dérivée pour l'affichage : mesure lissée par la médiane de 3 points voisins (comme le programme de la carte), puis pente entre deux points
@@ -778,7 +782,7 @@ function sauver() {
 function charger(d) {
   essais = d.essais.filter(e => e.lignes.length); nbCol = d.nbCol || 0;
   if (d.titres) { $('titres').value = d.titres.replace(/^[\d.,]+(?=[A-Za-zÀ-ÿ])/, '').replace(/\ufffd(?=[CF]\))/g, '°'); titresMemo = $('titres').value; }   // titres enregistrés avant la correction du « ° » réparés
-  choixManuelX = d.x !== null && d.x !== undefined;
+  choixManuelX = d.x !== null && d.x !== undefined; majAxeAChoisir();
   majColonnes(); if (choixManuelX) { $('axeX').value = d.x; majPuces(); }
   const der = essaiCourant(); if (der) { majValeurs(der.lignes[der.lignes.length - 1].v); majMontage(); }
   faits.mesurer = faits.brancher = !!essais.length; majEtapes();
@@ -833,9 +837,11 @@ function defautX() {
   const m = l.slice(1);   // une première ligne aberrante (coupée au début) ne doit pas faire perdre l'axe du temps
   return m.length >= 3 && m.every((x, i) => !i || x >= m[i - 1]) && m[m.length - 1] > m[0] ? '0' : 't';
 }
+const estColTemps = i => /^\s*(t|temps|time)\b/i.test(nomCol(i));
+const memeQueAbscisse = i => String(i) === $('axeX').value || ($('axeX').value === 't' && estColTemps(i));   // une grandeur n'est jamais tracée en fonction d'elle-même
 function colonnesY() {
-  if (ySel) return [...ySel].filter(i => i < nbCol).sort((a, b) => a - b);
-  const c = []; for (let i = 0; i < nbCol; i++) if (String(i) !== $('axeX').value) c.push(i);
+  if (ySel) return [...ySel].filter(i => i < nbCol && !memeQueAbscisse(i)).sort((a, b) => a - b);
+  const c = []; for (let i = 0; i < nbCol; i++) if (!memeQueAbscisse(i)) c.push(i);
   return c;
 }
 const CHAUD = /chauff|lampe|relais|r[ée]sistance/i;
@@ -867,19 +873,22 @@ function majAxeEleve() {   // fiche du lien avec « En abscisse » laissé aux �
   if (fiche.partEleve !== 'axes') return;
   const E = $('axeXEleve'), X = $('axeX');
   $('axeEleve').hidden = !nbCol;
-  E.innerHTML = ''; for (const o of X.options) E.add(new Option(o.textContent, o.value));
-  E.value = X.value;
+  const colTemps = Array.from({ length: nbCol }, (_, i) => i).some(estColTemps);   // une colonne de temps existe : « Temps (s) » (heure d'arrivée) ferait doublon
+  E.innerHTML = '';
+  if (axeAChoisir) { const o = new Option('— à choisir —', ''); o.disabled = true; E.add(o); }
+  for (const o of X.options) if (!(o.value === 't' && colTemps)) E.add(new Option(o.textContent, o.value));
+  E.value = axeAChoisir ? '' : X.value;
 }
-$('axeXEleve').onchange = () => { $('axeX').value = $('axeXEleve').value; $('axeX').onchange(); };
+$('axeXEleve').onchange = () => { const v = $('axeXEleve').value; if (!v) return; $('axeX').value = v; $('axeX').onchange(); };
 function majPuces() {
   majAxeEleve();
   const P = $('puces'), cols = colonnesY();
   P.innerHTML = '';
   const ancien = $('choixEssai'); if (ancien) ancien.remove();
-  if (!nbCol) return;
+  if (!nbCol || axeAChoisir) return;
   const t = document.createElement('span'); t.className = 'titre'; t.textContent = 'Courbes :'; P.appendChild(t);
   for (let i = 0; i < nbCol; i++) {
-    if (String(i) === $('axeX').value) continue;
+    if (memeQueAbscisse(i)) continue;
     const b = document.createElement('button');
     b.className = 'puce'; b.style.color = couleurCol(i); b.style.borderColor = couleurCol(i);
     b.setAttribute('aria-pressed', cols.includes(i) ? 'true' : 'false');
@@ -923,7 +932,7 @@ function majPuces() {
     z.append(bR, bS); $('barreGraphe').appendChild(z);
   }
 }
-$('axeX').onchange = () => { choixManuelX = true; ecartA = ecartB = null; majPuces(); tabSig = ''; demanderTrace(); };
+$('axeX').onchange = () => { choixManuelX = true; majAxeAChoisir(); ecartA = ecartB = null; majPuces(); tabSig = ''; demanderTrace(); };
 $('titres').oninput = () => { majColonnes(); tabSig = ''; demanderTrace(); sauver(); };
 
 function essaisAffiches() {
@@ -1229,7 +1238,7 @@ function lancerDemo() {
     sauvegardeReelle = { essais, nbCol, titresMemo, titres: $('titres').value, choixManuelX, x: $('axeX').value, essaiVu, ySel, messages };
     modeDemo = true;
   }
-  essais = []; nbCol = 0; nouvelEssai = true; messages = []; essaiVu = 'tous'; ySel = null; choixManuelX = false; ecartA = ecartB = null; dejaDefile = false;
+  essais = []; nbCol = 0; nouvelEssai = true; messages = []; essaiVu = 'tous'; ySel = null; choixManuelX = false; majAxeAChoisir(); ecartA = ecartB = null; dejaDefile = false;
   titresMemo = ''; if (!reglage('colonnes')) $('titres').value = '';
   afficherMessages(); $('carteValeurs').hidden = true; majColonnes(); tabSig = ''; compter(); majRecuperer();
   $('bandeauDemo').hidden = false; $('demoHyp').textContent = DEMO_HYP[demoType]; $('demoQuitter').textContent = demoType === 'exemple' ? 'Quitter les mesures d’exemple' : 'Quitter la démonstration';
@@ -1253,7 +1262,7 @@ function quitterDemo() {
   if (!pris && demoType) $('nonPrisBoutons').hidden = false;
   modeDemo = false; $('bandeauDemo').hidden = true; enPause = false; noterReprise = null; majBoutonPause();
   const s = sauvegardeReelle || { essais: [], nbCol: 0, titres: reglage('colonnes') || '', choixManuelX: false, essaiVu: 'tous', ySel: null, messages: [] };
-  essais = s.essais; nbCol = s.nbCol; $('titres').value = s.titres; titresMemo = s.titresMemo || s.titres || ''; choixManuelX = s.choixManuelX; essaiVu = s.essaiVu; ySel = s.ySel; messages = s.messages; ecartA = ecartB = null;
+  essais = s.essais; nbCol = s.nbCol; $('titres').value = s.titres; titresMemo = s.titresMemo || s.titres || ''; choixManuelX = s.choixManuelX; majAxeAChoisir(); essaiVu = s.essaiVu; ySel = s.ySel; messages = s.messages; ecartA = ecartB = null;
   majColonnes(); if (s.choixManuelX && s.x) { $('axeX').value = s.x; majPuces(); }
   afficherMessages();
   const der = essais.length && essaiCourant(); $('carteValeurs').hidden = !der;
@@ -1314,7 +1323,7 @@ $('effacer').onclick = () => {
   compter(); toast('Mesures effacées');
 };
 function viderPage() {
-  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null; recentes = []; enPause = false; noterReprise = null; majBoutonPause();
+  essais = []; nbCol = 0; nouvelEssai = true; choixManuelX = false; majAxeAChoisir(); ySel = null; essaiVu = 'tous'; messages = []; ecartA = ecartB = null; recentes = []; enPause = false; noterReprise = null; majBoutonPause();
   if (!reglage('colonnes')) $('titres').value = titresMemo;   // la carte n'envoie les titres qu'une fois : on les garde
   $('brut').innerHTML = ''; afficherMessages(); $('carteValeurs').hidden = true; fermerNote();
   if (montage) $('montage').innerHTML = montage.svg();
@@ -1491,7 +1500,7 @@ function tracer() {
   let d = 18;
   ctx.clearRect(0, 0, W, H);
   ctx.font = '14px system-ui, Arial'; ctx.fillStyle = '#5b6675';
-  const cx = $('axeX').value, cols = colonnesY(), choix = essaisAffiches(), plusieurs = choix.length > 1;
+  const cx = $('axeX').value, cols = axeAChoisir ? [] : colonnesY(), choix = essaisAffiches(), plusieurs = choix.length > 1;
   const series = [], bandes = [];
   const [, eD] = choix[choix.length - 1] || [];
   if (eD) for (const col of cols.filter(estOuiNon)) bandes.push({ col, pts: eD.lignes.map((l, i) => [valeur(l, i, cx), l.v[col]]).filter(([x]) => Number.isFinite(x)) });
@@ -1513,7 +1522,7 @@ function tracer() {
   if (deuxAxes) { for (const sr of mob0) sr.droite = droiteIdx.includes(sr.col); d = W < 500 ? 66 : 74; }
   if (!series.length && !bandes.some(bd => bd.pts.length)) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#5b6675';
-    const msg = port ? (commandes.length && !modeDemo ? 'Cliquez sur un bouton de commande pour lancer une mesure.' : 'En attente des mesures…')
+    const msg = axeAChoisir && nbCol ? 'Choisissez la grandeur à mettre en abscisse (menu « En abscisse », au-dessus du graphique).' : port ? (commandes.length && !modeDemo ? 'Cliquez sur un bouton de commande pour lancer une mesure.' : 'En attente des mesures…')
       : demoType ? (exemple() ? 'Branchez la carte, ou cliquez sur « Pas de carte ? Mesures d’exemple » : la courbe se tracera ici.' : 'Branchez la carte, ou cliquez sur « Essayer sans carte » : la courbe se tracera ici.')
       : pris ? 'Branchez la carte : la courbe se tracera ici.' : 'Ouvrez cette page avec Google Chrome ou Microsoft Edge sur un ordinateur.';
     // repère vide, pour que la zone se lise déjà comme un graphique
@@ -1765,7 +1774,7 @@ if (lienFiche && lienFiche.invalide) {
   else { $('lienInvalideTitre').textContent = 'Cette copie est incomplète.'; $('lienInvalideTexte').textContent = 'Vous pouvez recommencer la fiche ci-dessous.'; }
 }
 // assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
-if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221n'; document.body.appendChild(s); }
+if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221o'; document.body.appendChild(s); }
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
