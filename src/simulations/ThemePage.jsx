@@ -87,16 +87,19 @@ const CSS = `
 .th-niveau button[aria-pressed="true"] { background: #0b4f94; border-color: #0b4f94; color: #fff; }
 @media (max-width: 520px) { .th-niveau > span { flex-basis: 100%; } .th-niveau button { flex: 1; } }
 .th-niveau button:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
-.th-marches { display: grid; gap: 12px; align-items: start; }
+.th-marches { display: grid; gap: 12px; align-items: start; }   /* une marche par ligne, pleine largeur : ses simulations se rangent en grille */
 .th-marche { border-radius: 18px; background: #f4f8fd; border: 1px solid #d5dfeb; padding: 6px; }
-.th-marche-tete { all: unset; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 10px; border-radius: 12px; }
+.th-marche-tete { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 6px 10px; border-radius: 12px; }
 .th-marche-tete:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
 .th-marche-tete b { font: 800 17px/1.2 Outfit, sans-serif; color: #0c1a2e; }
 .th-marche-tete small { font: 700 12.5px Inter, system-ui, sans-serif; color: #3d4d63; }
 .th-marche-tete .th-etiq { margin-left: auto; font: 800 12px Inter, system-ui, sans-serif; padding: 2px 9px; border-radius: 999px; background: #0b4f94; color: #fff; white-space: nowrap; }
 .th-marche-tete .th-etiq.discret { background: #dce6f2; color: #1e3a5f; }
 .th-marche-tete .th-fleche { font-size: 14px; color: #3d4d63; }
-.th-liste { list-style: none; margin: 4px 0 6px; padding: 0 4px; display: grid; gap: 8px; }
+.th-liste { list-style: none; margin: 4px 0 6px; padding: 0 4px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); align-items: start; }
+.th-plus { all: unset; cursor: pointer; box-sizing: border-box; display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 2px 4px 8px; padding: 8px 16px; border-radius: 999px; border: 2px solid #0b4f94; background: #fff; color: #0b4f94; font: 800 14px Inter, system-ui, sans-serif; }
+.th-plus:hover { background: #e8f0fa; }
+.th-plus:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
 .th-vide { padding: 4px 10px 10px; color: #3d4d63; font-size: 14px; }
 .th-carte { background: #fff; border: 2px solid #d5dfeb; border-radius: 16px; overflow: hidden; }
 .th-carte[data-ouverte="true"] { border-color: #0b4f94; }
@@ -104,7 +107,7 @@ const CSS = `
 .th-carte-main:hover { background: #f4f8fd; }
 .th-carte-main:focus-visible { outline: 3px solid #0c1a2e; outline-offset: -3px; border-radius: 12px; }
 .th-carte-main strong { font: 800 15.5px/1.25 Outfit, sans-serif; color: #0c1a2e; }
-.th-carte-main span.d { font-size: 13.5px; line-height: 1.35; color: #3d4d63; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.th-carte-main span.d { font-size: 13.5px; line-height: 1.35; color: #3d4d63; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .th-pastilles { display: flex; flex-wrap: wrap; gap: 5px; }
 .th-pastille { font: 800 11.5px Inter, system-ui, sans-serif; padding: 2px 8px; border-radius: 999px; background: #e3ebf6; color: #1e3a5f; }
 .th-pastille.loin { background: #fff1d6; color: #7a3e00; }
@@ -128,9 +131,6 @@ const CSS = `
 .th-ensuite ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .th-ensuite a { color: #0b4f94; font: 700 14px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; min-height: 36px; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .th-ensuite a small { font: 700 12.5px Inter, system-ui, sans-serif; color: #3d4d63; text-decoration: none; }
-@media (min-width: 1100px) {
-  .th-marches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 @media (prefers-reduced-motion: reduce) { .th * { transition: none !important; animation: none !important; } }
 `;
 
@@ -189,6 +189,8 @@ function Carte({ id, theme, ouverte, basculer, naviguer, jeSais, cocher }) {
     </li>);
 }
 
+const LIMITE = 6;   // simulations montrées d'abord dans une marche qui en a plus de 8 (deux rangées sur ordinateur)
+
 // ─── Page d'un thème ───────────────────────────────────────────────────────
 function PageTheme({ theme, naviguer }) {
   const t = themeDe(theme);
@@ -197,6 +199,7 @@ function PageTheme({ theme, naviguer }) {
   const [marche, setMarche] = useState(() => (MARCHES.some(m => m.id === param('niveau')) ? param('niveau') : ''));
   const [jeSais, setJeSais] = useState(lireJeSais);
   const [carte, setCarte] = useState(() => Number(param('carte')) || null);
+  const [plus, setPlus] = useState({});   // marche → true quand l'élève a demandé « Voir les autres »
   const [repli, setRepli] = useState({});   // marche → true (repliée) ou false (dépliée) quand l'élève a décidé lui-même
   const parMarche = useMemo(() => {
     const ids = simsDuTheme(theme);
@@ -234,7 +237,7 @@ function PageTheme({ theme, naviguer }) {
             </div>
           </div>
           <p className="th-def">{t.def}</p>
-          <p className="th-ordre">{total} simulations, de haut en bas, du plus simple au plus avancé.</p>
+          <p className="th-ordre">{total} simulations, rangées du plus simple au plus avancé (de gauche à droite, puis vers le bas).</p>
           <div className="th-niveau" role="group" aria-label="Mon niveau">
             <span>Je suis en :</span>
             {MARCHES.map(m => <button key={m.id} type="button" aria-pressed={marche === m.id} onClick={() => choisir(m.id)}>{m.court}</button>)}
@@ -252,9 +255,17 @@ function PageTheme({ theme, naviguer }) {
                   <b>{m.nom}</b><small>{ids.length} simulation{ids.length > 1 ? 's' : ''}</small>
                   {et && <span className={`th-etiq${et[1] ? ' discret' : ''}`}>{et[0]}</span>}
                 </button>
-                {ouverte && <ul className="th-liste">
-                  {ids.map(id => <Carte key={id} id={id} theme={theme} ouverte={carte === id} basculer={basculer} naviguer={naviguer} jeSais={jeSais} cocher={cocher} />)}
-                </ul>}
+                {ouverte && (() => {
+                  // beaucoup de simulations : on montre les premières (les plus simples) et un bouton pour les autres ; une carte ouverte reste toujours visible
+                  const longue = ids.length > LIMITE + 2, cachee = longue && !plus[m.id] && !(carte && ids.indexOf(carte) >= LIMITE);
+                  const vues = cachee ? ids.slice(0, LIMITE) : ids;
+                  return (<>
+                    <ul className="th-liste">
+                      {vues.map(id => <Carte key={id} id={id} theme={theme} ouverte={carte === id} basculer={basculer} naviguer={naviguer} jeSais={jeSais} cocher={cocher} />)}
+                    </ul>
+                    {cachee && <button type="button" className="th-plus" onClick={() => setPlus(v => ({ ...v, [m.id]: true }))}>Voir les {ids.length - LIMITE} autres simulations</button>}
+                  </>);
+                })()}
               </section>);
           })}
         </div>
