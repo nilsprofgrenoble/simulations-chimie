@@ -4,7 +4,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { lireSimulations } from './scripts/lireSimulations.mjs'
 import { aAdressePropre, cheminSimulation, SANS_ADRESSE_PROPRE } from './src/slugs.js'
-import { referencementSimulation, ADRESSE_SITE, NOM_SITE } from './src/referencement.js'
+import { referencementSimulation, ADRESSE_SITE, NOM_SITE, ARDUINO_SERIE } from './src/referencement.js'
 
 // ── Adresse publique du site : à changer dans src/referencement.js le jour où le site change de nom de domaine ──
 const BASE = new URL(ADRESSE_SITE).pathname           // « /simulations-chimie/ » (ou « / » avec un nom de domaine)
@@ -15,7 +15,7 @@ const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 // Page statique d'une simulation : copie de l'index.html construit, dont le <head> porte déjà (sans JavaScript) le titre, la description,
 // l'adresse canonique et les données structurées de CETTE simulation. L'application React se charge ensuite exactement comme sur l'accueil
 // et affiche la simulation lue dans l'adresse (voir getInitialId dans src/App.jsx).
-function pageDeSimulation(indexHtml, s) {
+function pageDeSimulation(indexHtml, s, toutes = []) {
   const r = referencementSimulation(s)
   const donneesJson = JSON.stringify(r.donnees).replace(/</g, '\\u003c')
   const remplacer = (html, motif, par, nom) => {
@@ -30,7 +30,7 @@ function pageDeSimulation(indexHtml, s) {
   h = remplacer(h, /<meta property="og:url" content="[^"]*" ?\/?>/, `<meta property="og:url" content="${esc(r.adresse)}" />`, 'og:url')
   h = remplacer(h, /<\/head>/, `<meta name="robots" content="index, follow" />\n    <link rel="canonical" href="${esc(r.adresse)}" />\n    <script type="application/ld+json" id="donnees-structurees">${donneesJson}</script>\n  </head>`, '</head>')
   // contenu de repli sans JavaScript : texte rédigé de la simulation et retour à l'accueil
-  const repli = `<h1>${esc(s.label)}</h1>${r.texteLong ? `<p>${esc(r.texteLong)}</p>` : ''}<p>Simulation interactive de la ${NOM_SITE} : activez JavaScript pour l'utiliser.</p><p><a href="${esc(ADRESSE_SITE)}">Toutes les simulations de la ${NOM_SITE}</a></p>`
+  const repli = `<h1>${esc(s.label)}</h1>${r.texteLong ? `<p>${esc(r.texteLong)}</p>` : ''}<p>Simulation interactive de la ${NOM_SITE} : activez JavaScript pour l'utiliser.</p>${ARDUINO_SERIE[s.id] ? `<p>Série « Arduino sans peur » : ${toutes.filter(t => ARDUINO_SERIE[t.id]).map(t => `<a href="${esc(referencementSimulation(t).adresse)}">${t.label.match(/\((\d)\)/)[1]}/4 ${esc(t.label.replace(/^Arduino sans peur \(\d\) : /, ''))}</a>`).join(' · ')}</p>` : ''}<p><a href="${esc(ADRESSE_SITE)}">Toutes les simulations de la ${NOM_SITE}</a></p>`
   h = remplacer(h, /<noscript>[\s\S]*?<\/noscript>/, `<noscript>${repli}</noscript>`, 'noscript')
   return h
 }
@@ -68,7 +68,7 @@ function securite(env) {
     // Plan du site pour les moteurs de recherche : l'accueil et l'adresse propre de chaque simulation (une par page statique générée)
     generateBundle() {
       const jour = new Date().toISOString().slice(0, 10)
-      const adresses = [ADRESSE_SITE, ...pages().map(s => referencementSimulation(s).adresse)]
+      const adresses = [ADRESSE_SITE, ...pages().map(s => referencementSimulation(s).adresse), ADRESSE_SITE + 'experiences.html']   // + la page « Expériences connectées » (page à part dans public/)
       const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
         adresses.map(u => `  <url><loc>${esc(u)}</loc><lastmod>${jour}</lastmod></url>`).join('\n') + '\n</urlset>\n'
       this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: xml })
@@ -80,7 +80,7 @@ function securite(env) {
       for (const s of pages()) {
         const dossier = join(sortie, cheminSimulation(s.id, s.label, '').replace(/^\/+/, ''))
         mkdirSync(dossier, { recursive: true })
-        writeFileSync(join(dossier, 'index.html'), pageDeSimulation(indexHtml, s))
+        writeFileSync(join(dossier, 'index.html'), pageDeSimulation(indexHtml, s, pages()))
       }
       // Adresse courte des élèves sans compte : /direct/ (et /direct/?code=…) ouvre « Rejoindre une séance » (page 352)
       mkdirSync(join(sortie, 'direct'), { recursive: true })
