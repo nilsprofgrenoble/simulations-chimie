@@ -249,6 +249,7 @@
       d.append(bloc);
     }
     d.append(el('div', { className: 'indiceCode', innerHTML: '<strong>Erreur fréquente : mélanger deux modèles.</strong> Choisissez <strong>un seul</strong> modèle. Avec une ligne de titres (modèle 3), n’écrivez plus « Tension: » dans <code>loop()</code> : <code>Serial.print(tension);</code> suffit. Gardez le même séparateur (« ; » ou « , ») partout, et autant de titres que de nombres par ligne. La page pardonne beaucoup, mais pas tout : vérifiez que la courbe apparaît.' }));
+    d.append(el('div', { className: 'indiceCode', innerHTML: '<strong>Piège classique : la division entière.</strong> Avec <code>int mesure = analogRead(A0);</code>, l’écriture <code>5 * mesure / 1023</code> donne un nombre <strong>entier</strong> (1 V au lieu de 1,20 V, 0 V au lieu de 0,6 V). Écrivez <code>5.0 * mesure / 1023</code> (avec « .0 ») ou déclarez la variable en <code>float</code> : <code>float tension = 5.0 * analogRead(A0) / 1023;</code>. Un signe que ça arrive : la tension affichée ne prend que des valeurs entières (0, 1, 2…).' }));
     d.append(el('p', { className: 'petit', innerHTML: '<strong>Chiffres après la virgule :</strong> <code>Serial.println(tension, 3);</code> en donne 3 (2 par défaut). <strong>Vitesse :</strong> le nombre de <code>Serial.begin(9600);</code> doit être celui choisi ci-dessus. <strong>Cadence :</strong> un <code>delay(1000);</code> en fin de <code>loop()</code> donne une mesure par seconde. <strong>Unités :</strong> pas dans la ligne envoyée, mais à l’étape 2.' }));
     return d;
   }
