@@ -149,9 +149,20 @@
   #asCorps .rang .cache { font-weight: 500; font-size: .85rem; display: flex; gap: 5px; align-items: center; margin: 0; white-space: nowrap; }
   #asCorps .choix { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; max-width: 640px; font-weight: 500; }
   #asCorps .choix input { margin-top: 4px; }
-  #asCorps .aideCodeP { margin-top: 14px; border: 1px solid var(--ligne, #c9d3df); border-radius: 8px; padding: 8px 12px; background: #fff; }
-  #asCorps .aideCodeP > summary { cursor: pointer; font-weight: 650; }
-  #asCorps .exCode { margin: 10px 0; } #asCorps .exCode pre, #asCorps .indiceCode pre { font: 13px/1.4 ui-monospace, Consolas, monospace; background: #f3f6fa; border: 1px solid #d5dde8; border-radius: 6px; padding: 8px 10px; margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #asCorps .aideCodeP { margin-top: 16px; border: 3px solid #d9730d; border-radius: 10px; padding: 0 14px 10px; background: #fffaf2; }
+  #asCorps .bandeauCode { display: flex; gap: 12px; align-items: center; margin: 0 -14px 12px; padding: 10px 14px; background: #d9730d; color: #fff; border-radius: 6px 6px 0 0; font-size: 1.02rem; }
+  #asCorps .bandeauCode code { background: rgba(255,255,255,.22); color: #fff; padding: 0 4px; border-radius: 4px; }
+  #asCorps .bandeauCode .pict { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: #d9730d; font-weight: 900; font-size: 1.5rem; display: grid; place-items: center; }
+  #asCorps .bien { margin: 14px 0 4px; font-weight: 700; color: #1b7a3a; }
+  #asCorps .exCode { margin: 10px 0 14px; padding: 8px 10px; background: #fff; border: 1px solid #d5dde8; border-radius: 8px; }
+  #asCorps .exCode.mal { border-color: #c0392b; background: #fff5f4; } #asCorps .exCode.mal > strong { color: #c0392b; }
+  #asCorps .flux { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  #asCorps .flux > pre { flex: 1 1 250px; margin: 0; } #asCorps .flux .fleche { font-size: 1.6rem; color: #667; flex: none; }
+  #asCorps .flux .envoi, #asCorps .flux .rien, #asCorps .flux .trace { flex: 0 1 auto; display: flex; flex-direction: column; gap: 2px; } #asCorps .flux .envoi code { background: #eef2f7; padding: 1px 6px; border-radius: 4px; font-size: .82rem; }
+  #asCorps .etq { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #667; }
+  #asCorps .miniG { width: 230px; max-width: 100%; height: auto; }
+  #asCorps .cartedit { background: #fff8e6; border-left: 4px solid #e0a000; padding: 4px 8px; font-size: .85rem; } #asCorps .pasdecourbe { border: 1px dashed #c0392b; color: #c0392b; font-weight: 700; text-align: center; padding: 14px 6px; border-radius: 6px; margin-top: 4px; }
+  #asCorps .exCode pre, #asCorps .indiceCode pre { font: 13px/1.4 ui-monospace, Consolas, monospace; background: #f3f6fa; border: 1px solid #d5dde8; border-radius: 6px; padding: 8px 10px; margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   #asCorps .indiceCode { margin-top: 12px; border-left: 4px solid #e0a000; background: #fff8e6; padding: 8px 12px; border-radius: 6px; }
   #asCorps .ok { color: var(--vert); font-weight: 650; } #asCorps .att { color: #9a5b00; font-weight: 650; }
   #asPied { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
@@ -200,20 +211,38 @@
   }
 
   // ---------- « Que doit envoyer mon programme ? » ----------
+  // chaque exemple : le code, ce que la carte envoie (lignes), et ce que la page en fait (schéma)
+  const COUL = ['#1f5f99', '#d9730d'];
   const EXEMPLES_CODE = [
-    ['Une grandeur', 'Serial.println(tension);', 'La page trace la courbe en fonction du temps de réception.'],
-    ['Une grandeur, avec son nom', 'Serial.print("Tension:");\nSerial.println(tension);', 'Le nom avant « : » devient le nom de la colonne (sans espace). Le traceur série du logiciel Arduino lit aussi ce format.'],
-    ['Deux grandeurs, avec leur nom', 'Serial.print("Tension:");\nSerial.print(tension);\nSerial.print(",");\nSerial.print("Courant:");\nSerial.println(courant);', 'Une seule ligne par mesure : print() pour tout, println() seulement pour le dernier nombre.'],
-    ['Le temps et une grandeur (temps en abscisse)', '// dans setup(), une seule fois :\nSerial.println("t (s);Tension (V)");\n// dans loop() :\nSerial.print(millis() / 1000.0);\nSerial.print(";");\nSerial.println(tension);', 'La ligne de titres (avec les unités) nomme les colonnes ; une première colonne « t » sert d’abscisse.']
+    { titre: '1. Une grandeur', code: 'Serial.println(tension);', envoie: ['1.19', '1.21', '1.20', '…'], series: [{ nom: 'Mesure 1', y: [.4, .5, .45, .6, .55, .7, .65, .8] }], x: 'temps de réception', note: 'La page trace la courbe ; la colonne s’appelle « Mesure 1 » (vous la renommerez à l’étape 2).' },
+    { titre: '2. Une grandeur, avec son nom', code: 'Serial.print("Tension:");\nSerial.println(tension);', envoie: ['Tension:1.19', 'Tension:1.21', 'Tension:1.20', '…'], series: [{ nom: 'Tension', y: [.4, .5, .45, .6, .55, .7, .65, .8] }], x: 'temps de réception', note: 'Le nom écrit avant « : » (sans espace) devient le nom de la colonne.' },
+    { titre: '3. Deux grandeurs, avec leur nom', code: 'Serial.print("Tension:");\nSerial.print(tension);\nSerial.print(",");\nSerial.print("Courant:");\nSerial.println(courant);', envoie: ['Tension:1.19,Courant:0.42', 'Tension:1.21,Courant:0.44', '…'], series: [{ nom: 'Tension', y: [.35, .45, .4, .55, .5, .65, .6, .72] }, { nom: 'Courant', y: [.8, .7, .75, .55, .6, .4, .45, .3] }], x: 'temps de réception', note: 'Une seule ligne par mesure : <code>print()</code> pour tout, <code>println()</code> seulement pour le tout dernier.' },
+    { titre: '4. Le temps et une grandeur (le temps en abscisse)', code: '// dans setup(), une seule fois :\nSerial.println("t (s);Tension (V)");\n// dans loop() :\nSerial.print(millis() / 1000.0);\nSerial.print(";");\nSerial.println(tension);', envoie: ['t (s);Tension (V)', '0.0;1.19', '1.0;1.21', '2.0;1.20', '…'], series: [{ nom: 'Tension (V)', y: [.4, .5, .45, .6, .55, .7, .65, .8] }], x: 't (s)', note: 'La ligne de titres (avec les unités) nomme les colonnes ; une première colonne « t » sert d’abscisse.' }
   ];
+  function miniGraphe(o) {
+    const W = 230, H = 130, g = 34, d = 12, pas = (W - g - 10) / 7;
+    const ligne = (sr, k) => '<polyline fill="none" stroke="' + COUL[k] + '" stroke-width="2.5" points="' + sr.y.map((v, i) => (g + i * pas).toFixed(1) + ',' + (H - 30 - v * (H - 50)).toFixed(1)).join(' ') + '"/>';
+    const leg = o.series.map((sr, k) => '<rect x="' + (g + 4 + k * 100) + '" y="4" width="14" height="4" fill="' + COUL[k] + '"/><text x="' + (g + 22 + k * 100) + '" y="10" font-size="11" fill="#1c2430">' + esc(sr.nom) + '</text>').join('');
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Courbe tracée par la page : ' + esc(o.series.map(sr => sr.nom).join(', ')) + '" class="miniG"><rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#fff" stroke="#c9d3df" rx="6"/>' +
+      '<line x1="' + g + '" y1="' + (d + 8) + '" x2="' + g + '" y2="' + (H - 24) + '" stroke="#667" /><line x1="' + g + '" y1="' + (H - 24) + '" x2="' + (W - 8) + '" y2="' + (H - 24) + '" stroke="#667"/>' + leg + o.series.map(ligne).join('') +
+      '<text x="' + (W / 2 + 14) + '" y="' + (H - 6) + '" font-size="10.5" fill="#445" text-anchor="middle">' + esc(o.x) + '</text></svg>';
+  }
   function aideCode() {
-    const d = el('details', { id: 'asAideCode', className: 'aideCodeP' });
-    d.append(el('summary', { textContent: 'Que doit envoyer mon programme ? (pour que la page trace la courbe)' }));
-    d.append(el('p', { innerHTML: '<strong>Règle :</strong> une ligne par mesure, avec <strong>uniquement des nombres</strong>. Tout ce qui contient des mots (<code>Tension : 1.19 V</code>) est affiché dans « La carte dit » mais <strong>pas tracé</strong>. Mettez le nom de la grandeur et son unité dans l’étape 2, pas dans la ligne envoyée.' }));
-    for (const [titre, code, note] of EXEMPLES_CODE) {
-      d.append(el('div', { className: 'exCode' }, el('strong', { textContent: titre }), el('pre', { textContent: code }), el('div', { className: 'petit', textContent: note }), el('button', { textContent: 'Copier', onclick: () => copierTexte(code, 'Code copié : collez-le dans votre programme (Ctrl + V).') })));
+    const d = el('section', { id: 'asAideCode', className: 'aideCodeP' });
+    d.append(el('div', { className: 'bandeauCode', innerHTML: '<span class="pict">!</span><div><strong>Avant de brancher : que doit envoyer votre programme ?</strong><br>La page trace des <strong>nombres</strong>. Un programme qui écrit des mots autour du nombre (<code>Tension : 1.19 V</code>) ne donne <strong>aucune courbe</strong>.</div>' }));
+    const mal = el('div', { className: 'exCode mal' });
+    mal.append(el('strong', { textContent: '✗ À éviter : du texte autour du nombre' }));
+    mal.append(el('div', { className: 'flux', innerHTML: '<pre>Serial.print("Tension : ");\nSerial.print(tension);\nSerial.println(" V");</pre><div class="fleche">→</div><div class="envoi"><span class="etq">La carte envoie</span><code>Tension : 1.19 V</code><code>Tension : 1.21 V</code></div><div class="fleche">→</div><div class="rien"><span class="etq">La page affiche</span><div class="cartedit"><b>La carte dit :</b> Tension : 1.19 V</div><div class="pasdecourbe">Pas de courbe</div></div>' }));
+    d.append(mal);
+    d.append(el('div', { className: 'bien', textContent: '✓ À faire : un des quatre modèles ci-dessous (cliquez sur « Copier »)' }));
+    for (const o of EXEMPLES_CODE) {
+      const bloc = el('div', { className: 'exCode' });
+      bloc.append(el('strong', { textContent: o.titre }));
+      bloc.append(el('div', { className: 'flux', innerHTML: '<pre>' + esc(o.code) + '</pre><div class="fleche">→</div><div class="envoi"><span class="etq">La carte envoie</span>' + o.envoie.map(l => '<code>' + esc(l) + '</code>').join('') + '</div><div class="fleche">→</div><div class="trace"><span class="etq">La page trace</span>' + miniGraphe(o) + '</div>' }));
+      bloc.append(el('div', { className: 'petit', innerHTML: o.note }), el('button', { textContent: 'Copier ce code', onclick: () => copierTexte(o.code, 'Code copié : collez-le dans votre programme (Ctrl + V).') }));
+      d.append(bloc);
     }
-    d.append(el('p', { className: 'petit', innerHTML: '<strong>À éviter :</strong> <code>Serial.print("Tension : "); … Serial.println(" V");</code> (du texte autour du nombre). <strong>Chiffres après la virgule :</strong> <code>Serial.println(tension, 3);</code> en donne 3 (2 par défaut). <strong>Vitesse :</strong> le nombre de <code>Serial.begin(9600);</code> doit être celui choisi ci-dessus. <strong>Cadence :</strong> un <code>delay(1000);</code> en fin de <code>loop()</code> donne une mesure par seconde.' }));
+    d.append(el('p', { className: 'petit', innerHTML: '<strong>Chiffres après la virgule :</strong> <code>Serial.println(tension, 3);</code> en donne 3 (2 par défaut). <strong>Vitesse :</strong> le nombre de <code>Serial.begin(9600);</code> doit être celui choisi ci-dessus. <strong>Cadence :</strong> un <code>delay(1000);</code> en fin de <code>loop()</code> donne une mesure par seconde. <strong>Unités :</strong> pas dans la ligne envoyée, mais à l’étape 2.' }));
     return d;
   }
   let indiceCle = '';
@@ -235,7 +264,7 @@
       el('pre', { textContent: code }),
       el('p', { className: 'petit', textContent: 'Remplacez votre_variable par la variable qui contient la mesure, retirez l’unité de la ligne (vous la donnerez à l’étape 2), téléversez de nouveau, puis cliquez sur « Reprendre la carte » si besoin.' }),
       el('button', { textContent: 'Copier', onclick: () => copierTexte(code, 'Code copié : collez-le dans votre programme (Ctrl + V).') })));
-    const d = document.getElementById('asAideCode'); if (d) d.open = true;
+    
   }
 
   function etape2() {
