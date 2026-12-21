@@ -3,7 +3,7 @@
 //   1 Brancher · 2 Nommer · 3 Aperçu · 4 Boutons · 5 Part laissée aux élèves · 6 Votre lien (QR, essai élève, feuille pour la salle, copie pour un collègue)
 // Il lit la page comme le fait modele-direct.js (globales : essais, nbCol, $('titres')…) et ne modifie le moteur que par
 // construireBoutons() et les champs de la page. Rien n'est envoyé nulle part : le brouillon reste dans ce navigateur, la fiche voyage dans le lien.
-/* global $, esc, toast, construireBoutons, lienFiche, FicheLien, essais, nbCol */
+/* global messages, $, esc, toast, construireBoutons, lienFiche, FicheLien, essais, nbCol */
 (function () {
   'use strict';
   if (!window.FicheLien) return;
@@ -149,6 +149,10 @@
   #asCorps .rang .cache { font-weight: 500; font-size: .85rem; display: flex; gap: 5px; align-items: center; margin: 0; white-space: nowrap; }
   #asCorps .choix { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; max-width: 640px; font-weight: 500; }
   #asCorps .choix input { margin-top: 4px; }
+  #asCorps .aideCodeP { margin-top: 14px; border: 1px solid var(--ligne, #c9d3df); border-radius: 8px; padding: 8px 12px; background: #fff; }
+  #asCorps .aideCodeP > summary { cursor: pointer; font-weight: 650; }
+  #asCorps .exCode { margin: 10px 0; } #asCorps .exCode pre, #asCorps .indiceCode pre { font: 13px/1.4 ui-monospace, Consolas, monospace; background: #f3f6fa; border: 1px solid #d5dde8; border-radius: 6px; padding: 8px 10px; margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #asCorps .indiceCode { margin-top: 12px; border-left: 4px solid #e0a000; background: #fff8e6; padding: 8px 12px; border-radius: 6px; }
   #asCorps .ok { color: var(--vert); font-weight: 650; } #asCorps .att { color: #9a5b00; font-weight: 650; }
   #asPied { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
   #asLien { width: 100%; max-width: 760px; font: .82rem ui-monospace, Consolas, monospace; padding: 8px; border: 1px solid #b9c3cf; border-radius: 8px; }
@@ -185,12 +189,53 @@
   }
 
   function etape1() {
-    corps.append(el('p', { innerHTML: 'Votre carte envoie déjà ses mesures par le câble USB (<code>Serial.println</code>), avec ou sans bouton. <strong>Rien à installer, rien à coder.</strong> Branchez-la avec « Brancher la carte » (plus bas), sur Chrome ou Edge, sur un ordinateur : quand les mesures arrivent, passez à la suite.' }));
+    corps.append(el('p', { innerHTML: 'Votre carte envoie ses mesures par le câble USB (<code>Serial.println</code>). <strong>Rien à installer</strong> ; il faut seulement que chaque ligne envoyée soit <strong>un nombre</strong> (ou plusieurs, séparés par « ; »), sans texte autour : voir l’encadré « Que doit envoyer mon programme ? » plus bas. Branchez-la avec « Brancher la carte » (plus bas), sur Chrome ou Edge, sur un ordinateur : quand les mesures arrivent, passez à la suite.' }));
     const s = el('p', { id: 'asStatut' }); corps.append(s);
     const v = el('select', { id: 'asVit' }); [9600, 19200, 38400, 57600, 115200].forEach(x => v.add(new Option(String(x), String(x)))); v.value = String(D.vitesse);
     v.onchange = () => { D.vitesse = Number(v.value); appliquer(); };
     corps.append(el('label', { htmlFor: 'asVit', textContent: 'Vitesse du port série (celle de Serial.begin dans votre programme)' }), v);
     corps.append(el('p', { className: 'petit', textContent: 'Pas de carte sous la main ? Vous pouvez continuer et nommer vos colonnes à la main : vous ne pourrez pas joindre de mesures d’exemple.' }));
+    corps.append(el('div', { id: 'asIndice' }), aideCode());
+    indiceCle = ''; majIndice();
+  }
+
+  // ---------- « Que doit envoyer mon programme ? » ----------
+  const EXEMPLES_CODE = [
+    ['Une grandeur', 'Serial.println(tension);', 'La page trace la courbe en fonction du temps de réception.'],
+    ['Une grandeur, avec son nom', 'Serial.print("Tension:");\nSerial.println(tension);', 'Le nom avant « : » devient le nom de la colonne (sans espace). Le traceur série du logiciel Arduino lit aussi ce format.'],
+    ['Deux grandeurs, avec leur nom', 'Serial.print("Tension:");\nSerial.print(tension);\nSerial.print(",");\nSerial.print("Courant:");\nSerial.println(courant);', 'Une seule ligne par mesure : print() pour tout, println() seulement pour le dernier nombre.'],
+    ['Le temps et une grandeur (temps en abscisse)', '// dans setup(), une seule fois :\nSerial.println("t (s);Tension (V)");\n// dans loop() :\nSerial.print(millis() / 1000.0);\nSerial.print(";");\nSerial.println(tension);', 'La ligne de titres (avec les unités) nomme les colonnes ; une première colonne « t » sert d’abscisse.']
+  ];
+  function aideCode() {
+    const d = el('details', { id: 'asAideCode', className: 'aideCodeP' });
+    d.append(el('summary', { textContent: 'Que doit envoyer mon programme ? (pour que la page trace la courbe)' }));
+    d.append(el('p', { innerHTML: '<strong>Règle :</strong> une ligne par mesure, avec <strong>uniquement des nombres</strong>. Tout ce qui contient des mots (<code>Tension : 1.19 V</code>) est affiché dans « La carte dit » mais <strong>pas tracé</strong>. Mettez le nom de la grandeur et son unité dans l’étape 2, pas dans la ligne envoyée.' }));
+    for (const [titre, code, note] of EXEMPLES_CODE) {
+      d.append(el('div', { className: 'exCode' }, el('strong', { textContent: titre }), el('pre', { textContent: code }), el('div', { className: 'petit', textContent: note }), el('button', { textContent: 'Copier', onclick: () => copierTexte(code, 'Code copié : collez-le dans votre programme (Ctrl + V).') })));
+    }
+    d.append(el('p', { className: 'petit', innerHTML: '<strong>À éviter :</strong> <code>Serial.print("Tension : "); … Serial.println(" V");</code> (du texte autour du nombre). <strong>Chiffres après la virgule :</strong> <code>Serial.println(tension, 3);</code> en donne 3 (2 par défaut). <strong>Vitesse :</strong> le nombre de <code>Serial.begin(9600);</code> doit être celui choisi ci-dessus. <strong>Cadence :</strong> un <code>delay(1000);</code> en fin de <code>loop()</code> donne une mesure par seconde.' }));
+    return d;
+  }
+  let indiceCle = '';
+  function lignesTexteAvecNombre() {
+    // lignes « La carte dit » qui contiennent un nombre autour de mots : « Tension : 1.19 V »
+    let m; try { m = messages; } catch { m = []; }
+    return (m || []).map(t => String(t).match(/^\s*([A-Za-zÀ-ÿ][^:=\d]*?)\s*[:=]?\s*([-+]?\d+(?:[.,]\d+)?)\s*([A-Za-zµΩ°%/² ]{0,8})\s*$/)).filter(Boolean);
+  }
+  function majIndice() {
+    const z = document.getElementById('asIndice'); if (!z) return;
+    const e = essaiReel(), n = e ? e.lignes.length : 0, trouve = lignesTexteAvecNombre();
+    const cle = n ? 'ok' : trouve.length ? trouve[trouve.length - 1][0] : '';
+    if (cle === indiceCle) return;
+    indiceCle = cle; z.innerHTML = '';
+    if (n || !trouve.length) return;
+    const m = trouve[trouve.length - 1], nom = m[1].trim().replace(/\s+/g, '_'), code = 'Serial.print("' + nom + ':");\nSerial.println(votre_variable);';
+    z.append(el('div', { className: 'indiceCode' },
+      el('p', { innerHTML: '<strong>Votre carte envoie du texte autour du nombre</strong> (« ' + esc(m[0].trim()) + ' ») : la page ne le trace pas. Remplacez les <code>Serial.print</code> de cette ligne par :' }),
+      el('pre', { textContent: code }),
+      el('p', { className: 'petit', textContent: 'Remplacez votre_variable par la variable qui contient la mesure, retirez l’unité de la ligne (vous la donnerez à l’étape 2), téléversez de nouveau, puis cliquez sur « Reprendre la carte » si besoin.' }),
+      el('button', { textContent: 'Copier', onclick: () => copierTexte(code, 'Code copié : collez-le dans votre programme (Ctrl + V).') })));
+    const d = document.getElementById('asAideCode'); if (d) d.open = true;
   }
 
   function etape2() {
@@ -319,7 +364,7 @@
   // la page évolue (mesures qui arrivent) : mise à jour douce, sans toucher aux champs en cours de saisie
   setInterval(() => {
     if (nbCol !== dernierNb) { dernierNb = nbCol; const avant = D.colonnes.length; assurerColonnes(); if (D.colonnes.length !== avant) { appliquer(); if (etape === 1) rendre(); } }
-    majStatut();
+    majStatut(); if (etape === 0) majIndice();
   }, 400);
   appliquer(); rendre();
   window.__assistant = { donnees: () => D, liens };   // pour les tests
