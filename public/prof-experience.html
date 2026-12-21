@@ -42,12 +42,15 @@
   table { border-collapse: collapse; width: 100%; }
   td { padding: 6px 8px; border-top: 1px solid var(--bord); vertical-align: top; }
   td:first-child { white-space: nowrap; font-weight: 600; color: var(--bleu); width: 1%; }
+  .debutArduino { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 10px 0 0; padding: 8px 14px; border-radius: 10px; background: #ecfeff; border: 1px solid #67c6cc; font-size: .95rem; }
+  .debutArduino[hidden] { display: none; }
+  .debutArduino button { font: inherit; font-size: .85rem; cursor: pointer; border: 0; background: none; color: var(--doux); text-decoration: underline; padding: 2px 4px; }
   .doux { color: var(--doux); font-size: .88rem; }
   .avert { background: #fff8e6; border: 1px solid #f0d58c; border-radius: 12px; padding: 10px 14px; margin-top: 14px; }
   code { font-size: .88em; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
   a { color: var(--bleu); }
   a:focus-visible, button:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
-  @media print { header, .actions, button { display: none !important; } body { background: #fff; } .carte { box-shadow: none; break-inside: avoid; } pre { max-height: none; background: #fff; color: #000; border: 1px solid #999; } pre .mod { background: #ffec99; color: #000; } }
+  @media print { header, .actions, .debutArduino, button { display: none !important; } body { background: #fff; } .carte { box-shadow: none; break-inside: avoid; } pre { max-height: none; background: #fff; color: #000; border: 1px solid #999; } pre .mod { background: #ffec99; color: #000; } }
 </style>
 <script src="experiences/catalogue.js?v=20261217c"></script>
 <script src="experiences/montages.js?v=20261217b"></script>
@@ -87,6 +90,10 @@ if (!f || !f.prof) {
       <button class="btn" type="button" onclick="window.print()">Imprimer</button>
       <a class="btn" href="experiences.html">Toutes les expériences</a>
     </div>
+    <div class="debutArduino" id="debutArduino" hidden>
+      <span>Jamais utilisé Arduino ? <a href="arduino.html">Entraînez-vous d’abord sans carte</a> (4 courtes simulations).</span>
+      <button type="button" id="fermerDebut">Fermer</button>
+    </div>
     <h2>Matériel par poste</h2>
     <div class="carte">${liste(p.materiel || [])}</div>
     ${p.references && p.references.length ? `<h2>Références</h2><div class="carte"><table class="refs">${p.references.map(r => `<tr><td>${r.lien ? `<a href="${esc(r.lien)}" target="_blank" rel="noopener">${esc(r.nom)}</a>` : esc(r.nom)}${r.note ? `<div class="doux">${esc(r.note)}</div>` : ''}</td><td class="ref">${esc(r.ref)}</td></tr>`).join('')}</table><p class="doux">Le reste est du matériel courant de laboratoire.</p></div>` : ''}
@@ -125,6 +132,13 @@ if (!f || !f.prof) {
       setTimeout(() => { b.textContent = 'Copier le code'; }, 1800);
     }));
   });
+  // Invitation discrète : une fois fermée, elle ne revient plus sur ce navigateur (mémoire locale seulement, rien n'est envoyé)
+  const cleDebut = 'paillasse-debut-arduino-ferme';
+  let ferme = false; try { ferme = localStorage.getItem(cleDebut) === '1'; } catch (e) {}
+  const debut = document.getElementById('debutArduino');
+  if (debut && !ferme) debut.hidden = false;
+  const fermer = document.getElementById('fermerDebut');
+  if (fermer) fermer.addEventListener('click', () => { debut.hidden = true; try { localStorage.setItem(cleDebut, '1'); } catch (e) {} });
 }
 </script>
 </body>
