@@ -12,8 +12,8 @@ import { LienArduino } from "./LienArduino";
 import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
 
 // ====================================================
-// SIM 463 — « Arduino sans peur (B) : brancher et téléverser » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
-//  Deuxième simulation de la série « Arduino sans peur » (A le montage, B brancher et téléverser, C lire et modifier le programme,
+// SIM 463 — « Apprendre Arduino (B) : brancher et téléverser » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
+//  Deuxième simulation de la série « Apprendre Arduino sans carte » (A le montage, B brancher et téléverser, C lire et modifier le programme,
 //  D piloter la carte depuis l'ordinateur). Atelier commun : arduinoAtelierModele.js + ArduinoAtelier.jsx (dessin de la carte) ;
 //  modèle propre à B : arduinoTeleverseModele.js (câble, port, carte choisie, messages du logiciel d'envoi).
 //  Parcours 1 « Brancher et téléverser » : câble USB (courant et données), logiciel inspiré de l'IDE Arduino, choix de la carte et du port,
@@ -439,7 +439,7 @@ export function SimulationArduinoTeleverse() {
       retenir: <><SvgLireErreur/><ul style={ULS}>
         <li>Chaque panne laisse une <strong>trace</strong> : port absent, « Access is denied », « not in sync », « timeout ».</li>
         <li>On vérifie dans l’ordre : <strong>câble, port, carte, autre programme</strong>.</li></ul></>,
-      texte: <>Vous savez brancher la carte, choisir la carte et le port, téléverser un programme, lire les messages du logiciel et reconnaître les cinq pannes les plus fréquentes. En exploration, essayez toutes les combinaisons ; en défi, trouvez la panne. Simulation suivante de la série « Arduino sans peur » : <strong>lire et modifier le programme</strong>, avec le bouton ci-dessous.</>,
+      texte: <>Vous savez brancher la carte, choisir la carte et le port, téléverser un programme, lire les messages du logiciel et reconnaître les cinq pannes les plus fréquentes. En exploration, essayez toutes les combinaisons ; en défi, trouvez la panne. Simulation suivante de la série « Apprendre Arduino sans carte » : <strong>lire et modifier le programme</strong>, avec le bouton ci-dessous.</>,
       tache: null },
   ];
 
@@ -473,7 +473,7 @@ export function SimulationArduinoTeleverse() {
         expl: '« Access is denied » veut dire que le port existe (la carte est donc vue, le câble et le pilote sont bons) mais qu’un autre programme le garde. On cherche cette fenêtre, on la ferme, puis on téléverse de nouveau.',
         indice: 'Le message dit que le port est refusé, pas qu’il est absent : la carte est-elle vue ?' } },
     { id: 'prof4', titre: 'La suite',
-      texte: <>La série « Arduino sans peur » continue avec : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), avec le bouton ci-dessous, puis <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
+      texte: <>La série « Apprendre Arduino sans carte » continue avec : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), avec le bouton ci-dessous, puis <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
       tache: null },
   ];
   const ETAPES = parc === 1 ? ETAPES1 : ETAPES2;
@@ -531,7 +531,7 @@ export function SimulationArduinoTeleverse() {
       `}</style>
       <LigneSerieArduino courant={463}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
-        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Arduino sans peur (2) : brancher et téléverser</h2>
+        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Apprendre Arduino (2) : brancher et téléverser</h2>
         <BoutonsModes mode={mode} setMode={setMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Sans carte et sans risque : brancher une carte <strong>Arduino Uno</strong>, choisir la carte et le port dans le logiciel, <strong>téléverser</strong> un programme, lire les messages, et reconnaître les pannes classiques. Pour les élèves et pour les professeurs qui débutent.</div>

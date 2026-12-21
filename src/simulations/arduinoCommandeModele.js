@@ -1,4 +1,4 @@
-// Modèle de la sim 466 « Arduino sans peur (4) : piloter la carte depuis l'ordinateur ».
+// Modèle de la sim 466 « Apprendre Arduino (4) : piloter la carte depuis l'ordinateur ».
 // L'ordinateur envoie des caractères à la carte ; le programme les lit avec Serial.available(), Serial.read() ou Serial.parseInt().
 //
 // Ce qui est VÉRIFIÉ dans la documentation et le code source du cœur Arduino (Stream.cpp, Serial.read, Serial.available, parseInt) :

@@ -1,4 +1,4 @@
-// Exercices ANA et VAL de la simulation 463 « Arduino sans peur (2) : brancher et téléverser » (première STL, SPCL, chaîne de mesure). Préfixe : ard2-.
+// Exercices ANA et VAL de la simulation 463 « Apprendre Arduino (2) : brancher et téléverser » (première STL, SPCL, chaîne de mesure). Préfixe : ard2-.
 // Simulation qualitative (pas de calcul) : pas de S'APP ni de REA, comme pour la 462. Les messages cités sont ceux du vrai logiciel d'envoi (avrdude).
 // Capacités visées (BO 1STL SPCL, « Chaîne de mesure », jamais affichées) :
 //   « Utiliser un microcontrôleur pour afficher la valeur de la mesure. »

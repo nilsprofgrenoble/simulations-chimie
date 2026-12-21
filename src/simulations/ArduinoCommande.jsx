@@ -14,7 +14,7 @@ import { LienArduino } from "./LienArduino";
 import { LigneSerieArduino } from "./SerieArduino";
 
 // ====================================================
-// SIM 466 — « Arduino sans peur (4) : piloter la carte depuis l’ordinateur » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
+// SIM 466 — « Apprendre Arduino (4) : piloter la carte depuis l’ordinateur » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
 //  Quatrième et dernière simulation de la série (A 462, B 463, C 465, D 466). Jusqu’ici la carte parlait ; ici l’ordinateur lui parle.
 //  Modèle : arduinoCommandeModele.js (programme, compilation, exécution d’une commande, format lu par la page « Expériences connectées »).
 //  Parcours 1 « Piloter la carte » (13 étapes) : sens de la conversation, caractère et code, fin de ligne, Serial.available et Serial.read,
@@ -528,7 +528,7 @@ export function SimulationArduinoCommande() {
       texte: <>Pour tracer des courbes, la page « Expériences connectées » lit chaque ligne envoyée par la carte. Elle attend un <strong>format précis</strong> : on touche chaque exemple ci-dessous, et on voit ce que la page en fait. Regardez au moins <strong>quatre</strong> formats, dont un qui échoue.</>,
       tache: { type: 'action', ok: nbFormats >= 4 || !!g1.reussies?.[10], consigne: nbFormats >= 4 ? '✓ Vous connaissez le format attendu par la page.' : `Touchez des formats (${nbFormats} sur 4).`, attente: 'Touchez un format.' } },
     { id: 'bilan', titre: 'Le bilan',
-      texte: <>Vous savez envoyer une commande à la carte (un caractère, un nombre), régler ensemble la vitesse et la fin de ligne, éviter les pièges classiques (guillemets, =, majuscules, else, lecture dans le vide), et écrire des lignes que la page « Expériences connectées » sait tracer. La série « Arduino sans peur » est terminée : vous pouvez passer au <strong>vrai montage</strong> avec le bouton ci-dessous. En défi, cherchez pourquoi la carte ne répond pas.</>,
+      texte: <>Vous savez envoyer une commande à la carte (un caractère, un nombre), régler ensemble la vitesse et la fin de ligne, éviter les pièges classiques (guillemets, =, majuscules, else, lecture dans le vide), et écrire des lignes que la page « Expériences connectées » sait tracer. La série « Apprendre Arduino sans carte » est terminée : vous pouvez passer au <strong>vrai montage</strong> avec le bouton ci-dessous. En défi, cherchez pourquoi la carte ne répond pas.</>,
       tache: null },
   ];
 
@@ -552,7 +552,7 @@ export function SimulationArduinoCommande() {
       texte: <>Les élèves enregistrent souvent leurs mesures avec des unités et des mots (« T = 21,5 °C »). La page ne trace que des <strong>nombres</strong> séparés par un point-virgule, avec une ligne de titres au départ. Touchez les exemples pour vérifier ce que la page en fait. <em>Cette étape reprend le fonctionnement de la page actuelle ; si la page évolue, revérifiez avec elle.</em></>,
       tache: { type: 'action', ok: nbFormats >= 3 || !!g2.reussies?.[3], consigne: nbFormats >= 3 ? '✓ Vous savez ce que la page accepte.' : `Touchez des formats (${nbFormats} sur 3).`, attente: 'Touchez un format.' } },
     { id: 'prof4', titre: 'La suite : le vrai montage',
-      texte: <>La série « Arduino sans peur » est terminée : montage, téléversement, lecture du programme, commandes depuis l’ordinateur. La suite se passe avec la <strong>vraie carte</strong>, sur la page « Expériences connectées » de la Paillasse (Chrome ou Edge, sur ordinateur).</>,
+      texte: <>La série « Apprendre Arduino sans carte » est terminée : montage, téléversement, lecture du programme, commandes depuis l’ordinateur. La suite se passe avec la <strong>vraie carte</strong>, sur la page « Expériences connectées » de la Paillasse (Chrome ou Edge, sur ordinateur).</>,
       tache: null },
   ];
   const ETAPES = parc === 1 ? E1 : E2;
@@ -626,7 +626,7 @@ export function SimulationArduinoCommande() {
       `}</style>
       <LigneSerieArduino courant={466}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
-        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Arduino sans peur (4) : piloter la carte depuis l’ordinateur</h2>
+        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Apprendre Arduino (4) : piloter la carte depuis l’ordinateur</h2>
         <BoutonsModes mode={mode} setMode={setMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Sans carte et sans risque : <strong>envoyer des ordres</strong> à la carte depuis le moniteur série, comprendre ce qu’elle reçoit, et préparer le passage à la vraie page de mesures. Pour les élèves et pour les professeurs qui débutent.</div>

@@ -440,10 +440,10 @@ const SimulationHistoirePercutafeine = paresseux(() => import("./simulations/His
 const SimulationLaserMaze = paresseux(() => import("./simulations/JeuLaserMaze"), "SimulationLaserMaze");
 const SimulationCuisineDilution = paresseux(() => import("./simulations/JeuCuisineDilution"), "SimulationCuisineDilution");
 const SimulationSapinNoel = paresseux(() => import("./simulations/JeuSapinNoel"), "SimulationSapinNoel");   // jeu 461 : le sapin de la Paillasse (Noël)
-const SimulationArduinoMontage = paresseux(() => import("./simulations/ArduinoMontage"), "SimulationArduinoMontage");   // 462 : Arduino sans peur (1) : le montage
-const SimulationArduinoTeleverse = paresseux(() => import("./simulations/ArduinoTeleverse"), "SimulationArduinoTeleverse");   // 463 : Arduino sans peur (2) : brancher et téléverser
-const SimulationArduinoProgramme = paresseux(() => import("./simulations/ArduinoProgramme"), "SimulationArduinoProgramme");   // 465 : Arduino sans peur (3) : lire et modifier le programme
-const SimulationArduinoCommande = paresseux(() => import("./simulations/ArduinoCommande"), "SimulationArduinoCommande");   // 466 : Arduino sans peur (4) : piloter la carte depuis l’ordinateur
+const SimulationArduinoMontage = paresseux(() => import("./simulations/ArduinoMontage"), "SimulationArduinoMontage");   // 462 : Apprendre Arduino (1) : le montage
+const SimulationArduinoTeleverse = paresseux(() => import("./simulations/ArduinoTeleverse"), "SimulationArduinoTeleverse");   // 463 : Apprendre Arduino (2) : brancher et téléverser
+const SimulationArduinoProgramme = paresseux(() => import("./simulations/ArduinoProgramme"), "SimulationArduinoProgramme");   // 465 : Apprendre Arduino (3) : lire et modifier le programme
+const SimulationArduinoCommande = paresseux(() => import("./simulations/ArduinoCommande"), "SimulationArduinoCommande");   // 466 : Apprendre Arduino (4) : piloter la carte depuis l’ordinateur
 const SimulationGrapheur = paresseux(() => import("./simulations/GrapheurRetire"), "SimulationGrapheur");   // ancienne adresse du grapheur (retiré) : renvoie vers le tableur
 const SimulationTableur = paresseux(() => import("./simulations/Tableur"), "SimulationTableur");
 const SimulationTexte = paresseux(() => import("./simulations/Texte"), "SimulationTexte");
@@ -991,10 +991,10 @@ const SIMULATIONS = [
   { id:457, label:"Préparer une solution au laboratoire : verrerie, produits, protocole, conservation", niveau:"BTS", icon:"⚗️", color:"#1d4ed8", component: SimulationPrepSolutionsBts },
   { id:458, label:"Protocole de synthèse : montages, sécurité et rendement", niveau:"BTS", icon:"⚗️", color:"#b45309", component: SimulationProtoSynBts },
   { id:460, label:"Incertitude d’un titrage : sources d’erreurs, poids et amélioration du protocole", niveau:"TSTL", icon:"📏", color:"#0f766e", component: SimulationIncertitudeTitrage },
-  { id:462, label:"Arduino sans peur (1) : le montage", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoMontage },
-  { id:463, label:"Arduino sans peur (2) : brancher et téléverser", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoTeleverse },
-  { id:465, label:"Arduino sans peur (3) : lire et modifier le programme", niveau:"1STL", icon:"📝", color:"#0369a1", component: SimulationArduinoProgramme },
-  { id:466, label:"Arduino sans peur (4) : piloter la carte depuis l’ordinateur", niveau:"1STL", icon:"⌨️", color:"#0369a1", component: SimulationArduinoCommande },
+  { id:462, label:"Apprendre Arduino (1) : le montage", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoMontage },
+  { id:463, label:"Apprendre Arduino (2) : brancher et téléverser", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoTeleverse },
+  { id:465, label:"Apprendre Arduino (3) : lire et modifier le programme", niveau:"1STL", icon:"📝", color:"#0369a1", component: SimulationArduinoProgramme },
+  { id:466, label:"Apprendre Arduino (4) : piloter la carte depuis l’ordinateur", niveau:"1STL", icon:"⌨️", color:"#0369a1", component: SimulationArduinoCommande },
   { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
@@ -1045,7 +1045,7 @@ function construireMenus() {
     if (m.key === "THEMES") return { ...m, groupes: [{ sims: [], contenu: ({ aller }) => <EnChargement><MenuThemes aller={aller} /></EnChargement> }] };
     // « Mesures Arduino en direct » : page autonome (public/arduino-direct.html), ouverte dans un nouvel onglet pour ne pas interrompre une acquisition en cours
     if (m.key === "OUTILS") return { ...m, groupes: [{ sims: OUTILS_ADMIN_IDS.map(id => SIMULATIONS.find(x => x.id === id)).filter(Boolean).map(fiche),
-      liens: [{ href: import.meta.env.BASE_URL + "experiences.html", icone: "circuit", label: "Expériences connectées (Arduino)", desc: "Brancher une carte Arduino : mesures en direct, montage animé, puis tableur (Chrome ou Edge ; démonstration sans carte)" }, { href: import.meta.env.BASE_URL + "?sim=462&parcours=enseignant", icone: "circuit", label: "Arduino sans peur (sans carte)", interne: true, desc: "Jamais utilisé Arduino ? 4 courtes simulations pour câbler, téléverser et piloter une carte avant le TP" }, { href: import.meta.env.BASE_URL + "?sim=436", icone: "flask", label: "Simulateur de titrages", desc: "Composer le bécher et la burette, voir la courbe de titrage pH-métrique et la répartition des espèces, puis comparer à ses mesures dans le tableur" }] }] };
+      liens: [{ href: import.meta.env.BASE_URL + "experiences.html", icone: "circuit", label: "Expériences connectées (Arduino)", desc: "Brancher une carte Arduino : mesures en direct, montage animé, puis tableur (Chrome ou Edge ; démonstration sans carte)" }, { href: import.meta.env.BASE_URL + "?sim=462&parcours=enseignant", icone: "circuit", label: "Apprendre Arduino sans carte", interne: true, desc: "Jamais utilisé Arduino ? 4 courtes simulations pour câbler, téléverser et piloter une carte avant le TP" }, { href: import.meta.env.BASE_URL + "?sim=436", icone: "flask", label: "Simulateur de titrages", desc: "Composer le bécher et la burette, voir la courbe de titrage pH-métrique et la répartition des espèces, puis comparer à ses mesures dans le tableur" }] }] };
     if (m.key === "COMP") {
       const sims = SIMULATIONS.filter(s => s.niveau === "COMP" && s.id !== 35).sort(   // 35 (lire un graphique) est un type de la porte S'APP (34) : on garde l'adresse ?sim=35 sans doublon dans le menu
         (a, b) => ORDRE_COMP.indexOf(a.id) - ORDRE_COMP.indexOf(b.id)).map(fiche);

@@ -1,4 +1,4 @@
-// Test du modèle de la sim 465 « Arduino sans peur (3) : lire et modifier le programme » : node src/simulations/arduinoProgrammeModele.test.mjs
+// Test du modèle de la sim 465 « Apprendre Arduino (3) : lire et modifier le programme » : node src/simulations/arduinoProgrammeModele.test.mjs
 import * as P from './arduinoProgrammeModele.js';
 let n = 0, ko = 0;
 const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC :', m); } };

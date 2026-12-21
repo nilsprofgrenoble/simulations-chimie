@@ -13,8 +13,8 @@ import { FinEnseignantArduino } from "./FinEnseignantArduino";
 import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
 
 // ====================================================
-// SIM 462 — « Arduino sans peur (A) : le montage » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
-//  Première simulation de la série « Arduino sans peur » (A le montage, B brancher et téléverser, C lire et modifier le programme,
+// SIM 462 — « Apprendre Arduino (A) : le montage » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
+//  Première simulation de la série « Apprendre Arduino sans carte » (A le montage, B brancher et téléverser, C lire et modifier le programme,
 //  D piloter la carte depuis l'ordinateur). Atelier commun : arduinoAtelierModele.js (modèle électrique) et ArduinoAtelier.jsx (dessin).
 //  Parcours 1 « Le montage » : broches de la carte (entrées analogiques, broches numériques, alimentation), plaque d'essai (colonnes,
 //  rails, coupure), LED + résistance sur une sortie numérique, sens de la LED, thermistance en pont diviseur sur A0, valeur affichée
@@ -402,7 +402,7 @@ export function SimulationArduinoMontage() {
       retenir: <><SvgCourtCarte/><ul style={ULS}>
         <li>Un fil entre 5V et GND : le <strong>fusible</strong> coupe, la LED ON s’éteint, l’ordinateur ne voit plus la carte.</li>
         <li>On débranche l’USB, on retire le fil : le fusible se réarme seul.</li></ul></>,
-      texte: <>Vous savez repérer les broches d’une carte Uno (alimentation, entrées analogiques, broches numériques), relier des composants sur une plaque d’essai (colonnes, rails, coupure centrale), câbler une LED avec sa résistance dans le bon sens, réaliser un pont diviseur avec une thermistance sur A0 et lire la mesure sur l’ordinateur, et reconnaître un court-circuit. En exploration, câblez librement ; en défi, trouvez la panne d’un montage. Simulation suivante de la série « Arduino sans peur » : <strong>brancher la carte et téléverser un programme</strong>, dans le même chapitre.</>,
+      texte: <>Vous savez repérer les broches d’une carte Uno (alimentation, entrées analogiques, broches numériques), relier des composants sur une plaque d’essai (colonnes, rails, coupure centrale), câbler une LED avec sa résistance dans le bon sens, réaliser un pont diviseur avec une thermistance sur A0 et lire la mesure sur l’ordinateur, et reconnaître un court-circuit. En exploration, câblez librement ; en défi, trouvez la panne d’un montage. Simulation suivante de la série « Apprendre Arduino sans carte » : <strong>brancher la carte et téléverser un programme</strong>, dans le même chapitre.</>,
       tache: null },
   ];
 
@@ -435,7 +435,7 @@ export function SimulationArduinoMontage() {
         expl: 'Une LED ON qui s’éteint pendant le câblage signale presque toujours un court-circuit entre 5V et GND : le fusible a coupé. On débranche, on retire le fil fautif, on rebranche : le fusible se réarme seul après quelques secondes. RESET relance seulement le programme ; il ne supprime pas le court-circuit.',
         indice: 'Que fait le fusible tant que le court-circuit est là ?' } },
     { id: 'prof4', titre: 'La suite',
-      texte: <>Suite de la série « Arduino sans peur » : <strong>brancher et téléverser</strong> (carte, port, pilote des clones) est disponible, avec le bouton ci-dessous. Ensuite : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), puis <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
+      texte: <>Suite de la série « Apprendre Arduino sans carte » : <strong>brancher et téléverser</strong> (carte, port, pilote des clones) est disponible, avec le bouton ci-dessous. Ensuite : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), puis <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
       tache: null },
   ];
   const ETAPES = parc === 1 ? ETAPES1 : ETAPES2;
@@ -491,7 +491,7 @@ export function SimulationArduinoMontage() {
       `}</style>
       <LigneSerieArduino courant={462}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
-        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Arduino sans peur (1) : le montage</h2>
+        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Apprendre Arduino (1) : le montage</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Sans carte et sans risque : les broches d’une carte <strong>Arduino Uno</strong>, la <strong>plaque d’essai</strong>, une LED et une thermistance à câbler, et les pannes classiques. Pour les élèves et pour les professeurs qui débutent.</div>

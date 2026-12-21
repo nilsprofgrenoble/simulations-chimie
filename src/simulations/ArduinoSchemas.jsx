@@ -1,4 +1,4 @@
-// Schémas des cartes « À retenir » de la série « Arduino sans peur » (viewBox 300 de large, textes ≥ 12,5).
+// Schémas des cartes « À retenir » de la série « Apprendre Arduino sans carte » (viewBox 300 de large, textes ≥ 12,5).
 const T = { fontFamily: 'system-ui, sans-serif' };
 const svgP = (h, label, children) => (
   <svg viewBox={`0 0 300 ${h}`} width="100%" role="img" aria-label={label} style={{ display: 'block', maxWidth: 320, margin: '6px auto', ...T }}>{children}</svg>);

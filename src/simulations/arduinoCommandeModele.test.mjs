@@ -1,4 +1,4 @@
-// Test du modèle de la sim 466 « Arduino sans peur (4) » : node src/simulations/arduinoCommandeModele.test.mjs
+// Test du modèle de la sim 466 « Apprendre Arduino (4) » : node src/simulations/arduinoCommandeModele.test.mjs
 import * as D from './arduinoCommandeModele.js';
 let n = 0, ko = 0;
 const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC :', m); } };

@@ -11,7 +11,7 @@ export const DESCRIPTION_ACCUEIL = 'Simulations interactives de chimie et de phy
 const NIVEAUX = { '2GT': 'Seconde', '1G': 'Première', '1STL': 'Première STL', TG: 'Terminale générale', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'BTS Métiers de la chimie (post-bac, utilisable en IUT)' }
 
 
-// Série « Arduino sans peur » (462, 463, 465, 466) : titre et description écrits pour un ENSEIGNANT qui cherche à s'initier à Arduino
+// Série « Apprendre Arduino sans carte » (462, 463, 465, 466) : titre et description écrits pour un ENSEIGNANT qui cherche à s'initier à Arduino
 // (le niveau « Première STL » seul laissait croire que la série ne le concernait pas). N'affecte que les balises et l'onglet, pas l'écran des simulations.
 export const ARDUINO_SERIE = {
   462: { complement: 'sans carte, pour enseignants et élèves', description: 'Débutez Arduino sans carte ni compte : 1re de 4 courtes simulations (montage, téléversement, programme, pilotage) pour préparer un TP avec capteur. Enseignants et élèves.' },
