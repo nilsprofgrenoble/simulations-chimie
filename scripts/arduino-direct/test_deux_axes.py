@@ -57,6 +57,22 @@ try:
     pe.click('[data-outil="lire"], #outilLire') if pe.evaluate("!!document.querySelector('[data-outil=lire], #outilLire')") else None
     pe.mouse.move(600, 500); pe.wait_for_timeout(300)
     verif(not err2, 'pas d\'erreur en survolant')
+    print('== 4b. Deux LED en zone colorée')
+    L2 = ['temps (s);Ur (V);Etat LED verte;Etat LED rouge'] + [f'{i}.0;{1.0 + 0.1 * (i % 7):.2f};{int(i % 10 < 5)};{int(i % 10 >= 5)}' for i in range(40)]
+    ctx = nav.new_context(viewport={'width': 1366, 'height': 900}); pz = ctx.new_page(); errz = []; pz.on('pageerror', lambda e: errz.append(str(e)))
+    pz.goto(BASE + '?creer=1'); pz.wait_for_timeout(700)
+    pz.evaluate(MOCK + f'; window.__installerCarte({json.dumps({"lignes": L2, "pasMs": 25})})'); pz.click('#connecter'); pz.wait_for_timeout(2500)
+    pz.click('#asSuite'); pz.wait_for_timeout(300)
+    for k in (1, 2):
+        pz.evaluate(f"(()=>{{const s=document.querySelectorAll('#asCorps .rang.c select')[{k}];s.value='z';s.dispatchEvent(new Event('change'))}})()"); pz.wait_for_timeout(300)
+    unites = pz.evaluate("[...document.querySelectorAll('#asCorps .rang input[type=text]')].map(i=>i.value)")
+    verif('0/1' in unites, 'l\'unité « 0/1 » est posée (%s)' % unites)
+    pz.click('#asSuite'); pz.wait_for_timeout(500)
+    verif(pz.evaluate("repere.series.length===1"), 'seule Ur est une courbe ; les LED sont des zones')
+    verif(pz.evaluate("[0,1,2,3].filter(i=>estOuiNon(i)).length===2"), 'deux grandeurs 0/1')
+    verif(pz.evaluate("couleurCol(2)!==couleurCol(3)"), 'LED verte et rouge de couleurs différentes')
+    pz.screenshot(path=f'{OUT}/D_zones_1366.png', full_page=True)
+    verif(not errz, 'aucune erreur %s' % errz)
     print('== 5. Lien ancien (sans axe de droite) : inchangé')
     pa, err4 = ouvrir(BASE + '?creer=1')
     pa.click('#asSuite'); pa.wait_for_timeout(300)

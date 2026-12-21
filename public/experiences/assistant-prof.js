@@ -323,8 +323,14 @@
         if ($('axeX').value === String(i)) ligne.append(el('span', { className: 'axeLigne abscisse', textContent: 'en abscisse' }));   // la grandeur de l'axe horizontal n'a pas d'axe vertical
         else {
           const ax = el('select', { ariaLabel: 'Axe vertical de « ' + (c.nom || 'colonne ' + (i + 1)) + ' »', style: 'width:auto;max-width:100%' });
-          ax.add(new Option('axe de gauche', 'g')); ax.add(new Option('axe de droite', 'd')); ax.value = c.droite ? 'd' : 'g';
-          ax.onchange = () => { c.droite = ax.value === 'd'; appliquer(); };
+          ax.add(new Option('axe de gauche', 'g')); ax.add(new Option('axe de droite', 'd')); ax.add(new Option('zone colorée (valeur 0 ou 1)', 'z'));
+          const zone = /0\s*\/\s*1/.test(c.unite || ''); ax.value = zone ? 'z' : c.droite ? 'd' : 'g';
+          ax.onchange = () => {
+            const v = ax.value, etaitZone = /0\s*\/\s*1/.test(c.unite || '');
+            c.droite = v === 'd';
+            if (v === 'z') c.unite = '0/1'; else if (etaitZone) c.unite = '';   // « 0/1 » dans l'unité : la page trace une zone colorée, pas une courbe
+            appliquer(); rendre();
+          };
           ligne.append(el('label', { className: 'axeLigne' }, 'Tracée sur ', ax));
         }
       }
@@ -333,7 +339,7 @@
     });
     const plus = el('button', { textContent: '+ Ajouter une colonne', onclick: () => { D.colonnes.push({ nom: 'Mesure ' + (D.colonnes.length + 1), unite: '', masquee: false }); appliquer(); rendre(); } });
     if (D.colonnes.length < MAXN.colonnes) corps.append(el('div', { style: 'margin-top:10px' }, plus));
-    if (D.colonnes.length > 1) corps.append(el('p', { className: 'petit', textContent: 'Deux grandeurs d’ordres de grandeur très différents (par exemple 1 V et 250) ? Mettez-en une sur l’axe de gauche et l’autre sur l’axe de droite : la page trace chacune avec sa propre échelle.' }));
+    if (D.colonnes.length > 1) corps.append(el('p', { className: 'petit', textContent: 'Deux grandeurs d’ordres de grandeur très différents (par exemple 1 V et 250) ? Mettez-en une sur l’axe de gauche et l’autre sur l’axe de droite : la page trace chacune avec sa propre échelle. Une grandeur qui ne vaut que 0 ou 1 (LED, chauffage, relais, pompe) se montre mieux en « zone colorée » : une bande de couleur apparaît quand elle vaut 1 (orange pour un chauffage, verte ou rouge pour une LED verte ou rouge d’après son nom).' }));
     corps.append(el('p', { className: 'petit', textContent: 'Décochez « Montrer » pour une colonne de service (temps brut, numéro de mesure…) que les élèves n’ont pas à voir.' }));
   }
 
