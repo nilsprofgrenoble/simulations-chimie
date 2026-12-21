@@ -123,6 +123,8 @@
   #messages .ligne { font-size: 1.05rem; }
 
   /* graphique */
+  #axeEleve { white-space: nowrap; font-size: .9rem; color: var(--doux); display: flex; gap: 6px; align-items: center; }
+  #axeEleve select { padding: 5px 8px; }
   #barreGraphe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
   #puces { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   #puces .titre { color: var(--doux); font-size: .85rem; margin-right: 2px; }
@@ -217,6 +219,7 @@
   }
 </style>
 <script src="experiences/catalogue.js?v=20261217t"></script>
+<script src="experiences/fiche-lien.js?v=20261221a"></script>
 <script src="experiences/montages.js?v=20261217b"></script>
 </head>
 <body>
@@ -238,6 +241,10 @@
     <span id="nonPrisDemo" hidden>En attendant, regardez la démonstration : elle marche partout.</span>
     <div class="boutons" id="nonPrisBoutons" hidden><button class="plein" data-demo>Voir la démonstration</button></div>
   </div>
+
+  <section id="lienInvalide" class="alerte" role="alert" hidden>
+    <strong id="lienInvalideTitre">Ce lien est incomplet.</strong> <span id="lienInvalideTexte">Redemandez-le à votre professeur.</span>
+  </section>
 
   <section id="seance" class="alerte" hidden>
     <strong>Des mesures d’une séance précédente sont enregistrées sur cet ordinateur</strong> <span id="seanceInfo"></span>.
@@ -316,7 +323,7 @@
       </details>
 
       <section class="carte" id="carteGraphe">
-        <div id="barreGraphe"><div id="puces"></div></div>
+        <div id="barreGraphe"><label id="axeEleve" hidden>En abscisse : <select id="axeXEleve" aria-label="Grandeur en abscisse"></select></label><div id="puces"></div></div>
         <canvas id="graphe" aria-label="Graphique des mesures"></canvas>
         <img id="imgImpression" alt="Graphique des mesures">
         <div id="outils">
@@ -424,7 +431,10 @@ const params = new URLSearchParams();   // noms de paramètres sans majuscules :
 new URLSearchParams(location.search).forEach((v, k) => params.append(k.toLowerCase(), k.toLowerCase() === 'tp' ? v.trim().toLowerCase() : v));
 // Anciens liens sans « tp= » (ex. ?titre=Titrateur automatique&cmd=…) : la fiche dont le titre correspond est utilisée, et ses boutons et programmes remplacent ceux de l'adresse
 const ficheAncienLien = !params.get('tp') && params.get('titre') ? Object.values(window.EXPERIENCES || {}).find(f => f.titre && f.titre.toLowerCase() === params.get('titre').trim().toLowerCase()) : null;
-const fiche = ficheAncienLien || (window.EXPERIENCES || {})[params.get('tp') || ''] || {};
+// Fiche portée par le lien (#f=… élèves, #c=… copie modifiable du professeur) : lue et nettoyée par fiche-lien.js, jamais utilisée telle quelle
+const lienFiche = window.FicheLien ? window.FicheLien.depuisAdresse(location.hash) : null;
+const modeCreation = params.get('creer') === '1' || !!(lienFiche && lienFiche.mode === 'copie');
+const fiche = (lienFiche && lienFiche.fiche) || ficheAncienLien || (window.EXPERIENCES || {})[params.get('tp') || ''] || {};
 if (ficheAncienLien) ['cmd', 'programmes'].forEach(k => params.delete(k));
 const reglage = k => params.has(k) ? params.get(k) : (fiche[k] !== undefined ? fiche[k] : null);
 if (fiche.prof) { const l = $('ficheProfLien'); l.href = 'prof-experience.html?tp=' + encodeURIComponent(Object.keys(window.EXPERIENCES).find(k => window.EXPERIENCES[k] === fiche)); $('ficheProf').hidden = false; }
@@ -432,24 +442,29 @@ const titre = reglage('titre') || 'Mesures Arduino en direct';
 $('titrePage').textContent = titre; document.title = titre + ' · Paillasse virtuelle';
 if (reglage('sousTitre')) $('sousTitre').textContent = reglage('sousTitre');
 if (fiche.niveau) { $('niveau').textContent = fiche.niveau; $('niveau').hidden = false; }
-if (params.get('vitesse')) $('vitesse').value = params.get('vitesse');
+if (reglage('vitesse')) $('vitesse').value = String(reglage('vitesse'));
 if (reglage('colonnes')) $('titres').value = reglage('colonnes');
-const commandes = (reglage('cmd') || '').split('|').map(s => s.trim()).filter(Boolean).map(s => {
+const lireCmd = t => (t || '').split('|').map(s => s.trim()).filter(Boolean).map(s => {
   const i = s.indexOf(':'); return i > 0 ? { code: s.slice(0, i).trim(), nom: s.slice(i + 1).trim() } : { code: s, nom: s };
 });
-if (commandes.length) {
-  $('commandes').hidden = false;
+let commandes = Array.isArray(fiche.boutons) ? fiche.boutons.map(b => ({ code: b.code, nom: b.nom })) : lireCmd(reglage('cmd'));
+function construireBoutons(liste) {   // (re)construit les boutons « Que doit faire la carte ? » ; l'assistant du professeur s'en sert pour l'aperçu
+  commandes = liste;
+  $('boutonsCommande').innerHTML = '';
+  $('commandes').hidden = !commandes.length;
   for (const c of commandes) {
     const b = document.createElement('button');
-    b.textContent = c.nom; b.dataset.code = c.code; b.disabled = true;
+    b.textContent = c.nom; b.dataset.code = c.code; b.disabled = !(port && actif);
     if (c.code === '0') b.className = 'danger';
     b.onclick = () => envoyer(c.code, c.nom);
     $('boutonsCommande').appendChild(b);
   }
 }
 const montage = window.MONTAGES && window.MONTAGES[reglage('montage') || ''];
-const demoType = ['regulation', 'titrateur', 'titrateur-ph', 'chateau'].includes(fiche.demo) ? fiche.demo : null;   // « &demo=1 » dans l'adresse lance la démonstration
+const demoType = ['regulation', 'titrateur', 'titrateur-ph', 'chateau'].includes(fiche.demo) || (fiche.demo === 'exemple' && fiche.exemple) ? fiche.demo : null;   // « &demo=1 » dans l'adresse lance la démonstration
+const exemple = () => demoType === 'exemple';   // mesures d'exemple d'un collègue : vocabulaire « mesures d'exemple » au lieu de « démonstration »
 const evenements = Array.isArray(fiche.evenements) ? fiche.evenements : [];
+const masquees = Array.isArray(fiche.masquees) ? fiche.masquees : [];   // colonnes envoyées par la carte mais cachées aux élèves (fiche du lien)
 
 // ---------- programmes Arduino ----------
 let programmes;
@@ -538,6 +553,12 @@ if (!pris) {
   if (demoType) { $('nonPrisDemo').hidden = false; $('nonPrisBoutons').hidden = false; }
 }
 if (demoType) $('boutonDemo').hidden = false;
+if (demoType === 'exemple') {   // plan B de l'élève sans carte : mêmes boutons, vocabulaire adapté
+  $('boutonDemo').textContent = 'Pas de carte ? Mesures d’exemple';
+  $('nonPrisDemo').textContent = 'En attendant, regardez les mesures d’exemple de votre professeur : elles marchent partout.';
+  $('nonPrisBoutons').querySelector('button').textContent = 'Voir les mesures d’exemple';
+  $('demoRelancer').textContent = 'Rejouer';
+}
 
 // ---------- étapes ----------
 const faits = { prog: false, brancher: false, mesurer: false, garder: false };
@@ -621,7 +642,7 @@ function basculerPause(sansNote) {
     enPause = false;
     const duree = (performance.now() - debutPause) / 1000 * (modeDemo ? DEMO_ACCEL : 1);
     if (!sansNote && essais.length && essaiCourant().lignes.length) noterReprise = 'Pause de ' + formaterDuree(duree);
-    if (port) etat(modeDemo ? 'Démonstration en cours : les mesures simulées arrivent.' : 'Carte prête : les mesures arrivent.', 'ok');
+    if (port) etat(modeDemo ? (exemple() ? 'Mesures d’exemple en cours : elles arrivent.' : 'Démonstration en cours : les mesures simulées arrivent.') : 'Carte prête : les mesures arrivent.', 'ok');
   }
   majBoutonPause(); compter();
 }
@@ -642,6 +663,12 @@ function ajouterLigne(brut) {
   const texte = brut.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '').trim();   // octets parasites : jamais de carrés vides à l'écran
   if (!texte) return;
   const r = lire(texte);
+  if (masquees.length && !modeDemo && !modeCreation) {   // (pas dans l'assistant du professeur : il voit toutes les colonnes pour pouvoir les cacher ou les remontrer)
+  // le professeur a caché certaines colonnes : elles n'existent pas pour la suite de la page
+    if (r.v) r.v = r.v.filter((_, i) => !masquees.includes(i));
+    if (r.noms) r.noms = r.noms.filter((_, i) => !masquees.includes(i));
+    if (r.titres) r.titres = r.titres.filter((_, i) => !masquees.includes(i));
+  }
   let classe = '';
   if (ignorerPremiere) {
     ignorerPremiere = false;
@@ -656,7 +683,7 @@ function ajouterLigne(brut) {
       }
     }
     if (nouvelEssai || !essais.length) {
-      if (!essais.length || essaiCourant().lignes.length) essais.push({ lignes: [], ...(modeDemo ? { nom: 'Démonstration ' + (essais.length + 1) } : {}) });
+      if (!essais.length || essaiCourant().lignes.length) essais.push({ lignes: [], ...(modeDemo ? { nom: (exemple() ? 'Exemple ' : 'Démonstration ') + (essais.length + 1) } : {}) });
       nouvelEssai = false; t0 = performance.now();
       if (apresRedemarrage && essais.length > 1) essaiVu = 'dernier';   // l'axe suit l'essai en cours, pas l'ancien (ex. t jusqu'à 900 s)
       apresRedemarrage = false;
@@ -721,7 +748,7 @@ function journal(texte, classe) {
 }
 
 // ---------- sauvegarde dans le navigateur, séances ----------
-const CLE = 'arduino-direct:' + (reglage('titre') || '');
+const CLE = 'arduino-direct:' + (reglage('titre') || '') + (lienFiche && lienFiche.empreinte ? ':' + lienFiche.empreinte : modeCreation ? ':creation' : '');
 const CLE_PREC = CLE + ':precedente';
 const REPRISE_AUTO_MS = 3 * 60 * 1000;   // rechargement ou redémarrage de la carte : on reprend sans demander
 let sauveH = 0, seanceEnAttente = false;
@@ -775,7 +802,7 @@ $('recuperer').onclick = () => {
 function compter() {
   sauver();
   const n = essais.reduce((s, e) => s + e.lignes.length, 0);
-  $('compteur').textContent = !n ? 'Aucune mesure pour l’instant.' : `${n} mesure${n > 1 ? 's' : ''}` + (essais.length > 1 ? ` en ${essais.length} essais.` : '.') + (modeDemo ? ' (démonstration)' : '');
+  $('compteur').textContent = !n ? 'Aucune mesure pour l’instant.' : `${n} mesure${n > 1 ? 's' : ''}` + (essais.length > 1 ? ` en ${essais.length} essais.` : '.') + (modeDemo ? (exemple() ? ' (mesures d’exemple)' : ' (démonstration)') : '');
   $('copier').disabled = $('telecharger').disabled = $('effacer').disabled = $('image').disabled = $('imprimer').disabled = $('note').disabled = !n;
   $('seanceBouton').disabled = !n || modeDemo;
 }
@@ -810,7 +837,16 @@ function majColonnes() {
   X.value = (choixManuelX && [...X.options].some(o => o.value === anc)) ? anc : defautX();
   majPuces();
 }
+function majAxeEleve() {   // fiche du lien avec « En abscisse » laissé aux élèves : même choix que dans les réglages, mais visible au-dessus du graphique
+  if (fiche.partEleve !== 'axes') return;
+  const E = $('axeXEleve'), X = $('axeX');
+  $('axeEleve').hidden = !nbCol;
+  E.innerHTML = ''; for (const o of X.options) E.add(new Option(o.textContent, o.value));
+  E.value = X.value;
+}
+$('axeXEleve').onchange = () => { $('axeX').value = $('axeXEleve').value; $('axeX').onchange(); };
 function majPuces() {
+  majAxeEleve();
   const P = $('puces'), cols = colonnesY();
   P.innerHTML = '';
   const ancien = $('choixEssai'); if (ancien) ancien.remove();
@@ -876,6 +912,7 @@ const valeur = (l, i, cle) => cle === 't' ? l.t : cle === 'n' ? i + 1 : l.v[Numb
 let port = null, lecteur = null, actif = false;
 function boutonsCommande(ok) { document.querySelectorAll('#boutonsCommande button, #envoyer').forEach(b => { b.disabled = !ok; }); }
 boutonsCommande(false);
+construireBoutons(commandes);
 function etat(txt, classe) { $('etat').className = classe || ''; $('etatTexte').textContent = txt; }
 function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('visible'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('visible'), 2800); }
 
@@ -906,13 +943,13 @@ function demarrerLecture(texteEtat) {
   faits.brancher = true; majEtapes();
   if (modeDemo) { $('connecter').textContent = 'Brancher la vraie carte'; $('connecter').classList.remove('connecte'); $('connecter').disabled = !pris; }   // la démonstration s'arrête d'elle-même quand on branche
   else { $('connecter').textContent = 'Libérer la carte (pour téléverser)'; $('connecter').classList.add('connecte'); $('connecter').disabled = false; $('etapes').hidden = true; }
-  $('montageDirect').hidden = !montage; $('montageDirect').textContent = modeDemo ? 'démonstration' : 'en direct'; $('montageDirect').classList.toggle('demo', modeDemo);
+  $('montageDirect').hidden = !montage; $('montageDirect').textContent = modeDemo ? (exemple() ? 'exemple' : 'démonstration') : 'en direct'; $('montageDirect').classList.toggle('demo', modeDemo);
   etat(texteEtat, 'attente');
   setTimeout(() => {
     if (!port) return;
     boutonsCommande(true);
     if ($('etat').className === 'erreur') return;
-    etat(modeDemo ? 'Démonstration en cours : les mesures simulées arrivent.' : commandes.length ? 'Carte prête : choisissez ce qu’elle doit faire.' : 'Carte prête : les mesures arrivent.', 'ok');
+    etat(modeDemo ? (exemple() ? 'Mesures d’exemple en cours : elles arrivent.' : 'Démonstration en cours : les mesures simulées arrivent.') : commandes.length ? 'Carte prête : choisissez ce qu’elle doit faire.' : 'Carte prête : les mesures arrivent.', 'ok');
   }, modeDemo ? 400 : 2000);
   boucleLecture();
 }
@@ -964,7 +1001,7 @@ async function fermer(p) {
   if (programmes.length && !etaitDemo) $('carteProg').open = true;
   $('connecter').textContent = dernierPort ? 'Reprendre la carte' : 'Brancher la carte'; $('connecter').classList.remove('connecte');
   if (!pris) $('connecter').disabled = true;
-  if (etaitDemo) { if ($('etat').className !== 'erreur') etat('Démonstration arrêtée. Les mesures simulées restent affichées jusqu’à « Quitter la démonstration ».', ''); }
+  if (etaitDemo) { if ($('etat').className !== 'erreur') etat(exemple() ? 'Mesures d’exemple terminées. Elles restent affichées jusqu’à « Quitter les mesures d’exemple ».' : 'Démonstration arrêtée. Les mesures simulées restent affichées jusqu’à « Quitter la démonstration ».', ''); }
   else if ($('etat').className !== 'erreur') etat('Carte libérée : vous pouvez téléverser. Puis cliquez sur « Reprendre la carte ». Vos mesures sont gardées.', '');
 }
 
@@ -1015,12 +1052,13 @@ $('connecter').onclick = () => {
 if (pris) navigator.serial.addEventListener('disconnect', ev => { if (ev.target === dernierPort) dernierPort = null; if (port && !port.demo) etat('La carte s’est débranchée. Vérifiez le câble, puis cliquez sur « Brancher la carte ».', 'erreur'); });
 
 // ---------- démonstration : une carte simulée, branchée comme une vraie ----------
-const DEMO_ACCEL = 30;   // une mesure (2 s) toutes les 67 ms : 30 minutes en 1 minute
+let DEMO_ACCEL = 30;   // une mesure (2 s) toutes les 67 ms : 30 minutes en 1 minute
 let modeDemo = false, sauvegardeReelle = null;
 let demoChateau = 'deux';   // château d'eau : programme simulé à deux seuils (19 / 20 cm) ou à un seuil (19,5 cm)
 const DEMO_HYP = {
   regulation: 'Enceinte homogène (une seule température), capacité thermique 500 J/K ; pertes vers la pièce (20 °C) proportionnelles à l’écart de température, résistance thermique 1,2 K/W ; lampe de 25 W dont toute la puissance chauffe l’enceinte ; thermistance avec un temps de réponse d’environ 10 s ; conversion analogique-numérique 10 bits de l’Arduino et fonction d’étalonnage du TP ; relais idéal. Les seuils (ou la consigne) sont ceux du programme affiché. Temps accéléré 30 fois. Une vraie enceinte donnera d’autres valeurs.',
   chateau: 'Réservoir (jerricane de 15 L) de section constante 400 cm² (valeur supposée) ; pompe de débit constant 2,0 L/min quand le relais est fermé ; robinet de puisage dont le débit est proportionnel à √h (vidange de Torricelli), réglé à 1,0 L/min pour h = 19,5 cm ; petites vagues (± 1 mm) quand la pompe verse. Capteur MPX5010DP : Vpression = 0,20 V + 0,45 V/kPa × Δp, avec Δp = ρ·g·h (fiche technique, ρ = 1 000 kg/m³) ; conversion 10 bits de l’Arduino, à un pas près ; la carte simulée calcule h avec cette relation théorique. Relais idéal. Régulation : seuils 19 et 20 cm (ou un seul seuil à 19,5 cm), une mesure toutes les 0,5 s, temps accéléré 5 fois. Étalonnage : l’embout descend de 5 cm toutes les 6 s, en temps réel. Une vraie maquette donnera d’autres valeurs.',
+  exemple: 'Ces mesures ont été enregistrées par votre professeur avec son montage ; elles sont rejouées ici, plus vite qu’en réalité. Ce ne sont pas les mesures de votre carte.',
   titrateur: 'Courbe en S de forme imposée (pas un calcul d’équilibre), équivalence vers 10 mL, saut de tension d’environ 0,5 V, bruit de quelques millivolts. Le titrage « automatique » verse plus finement près du saut. Temps accéléré.',
   'titrateur-ph': 'Titrage de 20,0 mL d’acide éthanoïque à 0,050 mol/L (pKa = 4,76) par la soude à 0,100 mol/L : pH calculé par un bilan de charges (25 °C, activités assimilées aux concentrations, volumes additifs, Ke = 10⁻¹⁴), équivalence à 10,0 mL. Module pH : N = 409,5 + 58,5 × (pH − 7), pente tirée du programme d’exemple du constructeur (pH = 3,5 × U), électrode idéale qui répond instantanément ; bruit d’un demi-point de CAN. Si les lignes d’étalonnage du programme sont vides, la carte simulée utilise les tampons 7,00 (N = 409,5) et 4,00 (N = 234,0). « Lire la sonde » plonge tour à tour la sonde dans les tampons 7,00, 4,00 et 10,00. Le titrage « automatique » verse plus finement près du saut. Temps accéléré. Une vraie sonde donnera d’autres valeurs.'
 };
@@ -1039,6 +1077,16 @@ function creerPortDemo(type) {
     writable: { getWriter() { return { write(d) { cmd && cmd(new TextDecoder().decode(d).trim()); return Promise.resolve(); }, releaseLock() {} }; } },
     async open() {}, async close() { clearInterval(minuteur); }
   };
+  if (type === 'exemple') {   // mesures enregistrées par le professeur (fiche du lien), rejouées ligne par ligne comme une vraie carte
+    const lignes = fiche.exemple.lignes; let i = 0;
+    setTimeout(() => {
+      minuteur = setInterval(() => {
+        if (i >= lignes.length) { clearInterval(minuteur); return; }
+        ligne(lignes[i++].join(';'));
+      }, 150);
+    }, 250);
+    return p;
+  }
   const pas = 2000 / DEMO_ACCEL;
   if (type === 'chateau') {
     // capteur MPX5010DP : V = 0,2 + 0,45 × ρgh (kPa) ; ρg = 0,0981 kPa/cm ; CAN 10 bits à un pas près
@@ -1158,11 +1206,15 @@ function lancerDemo() {
   essais = []; nbCol = 0; nouvelEssai = true; messages = []; essaiVu = 'tous'; ySel = null; choixManuelX = false; ecartA = ecartB = null; dejaDefile = false;
   titresMemo = ''; if (!reglage('colonnes')) $('titres').value = '';
   afficherMessages(); $('carteValeurs').hidden = true; majColonnes(); tabSig = ''; compter(); majRecuperer();
-  $('bandeauDemo').hidden = false; $('demoHyp').textContent = DEMO_HYP[demoType];
+  $('bandeauDemo').hidden = false; $('demoHyp').textContent = DEMO_HYP[demoType]; $('demoQuitter').textContent = demoType === 'exemple' ? 'Quitter les mesures d’exemple' : 'Quitter la démonstration';
   $('demoSeuils').hidden = !(demoType === 'chateau' && !(progActif && /Etalonnage/i.test(progActif.fichier))); $('seance').hidden = true; $('nonPrisBoutons').hidden = true;
   if (montage) $('carteMontage').open = true;
+  DEMO_ACCEL = demoType === 'exemple' ? Math.max(1, fiche.exemple.dt / 0.15) : 30;   // exemple : une ligne toutes les 150 ms, mais le temps affiché suit la vraie période d'échantillonnage
+  $('bandeauDemo').firstElementChild.innerHTML = demoType === 'exemple'
+    ? '📎 <strong>Mesures d’exemple</strong> enregistrées par votre professeur avec son montage, pas celles d’une carte branchée.'
+    : '🎬 <strong>Démonstration</strong> : mesures <strong>simulées</strong> par un modèle, pas une vraie carte.';
   port = creerPortDemo(demoType);
-  demarrerLecture('Démonstration : la carte simulée démarre…');
+  demarrerLecture(demoType === 'exemple' ? 'Mesures d’exemple : elles arrivent…' : 'Démonstration : la carte simulée démarre…');
 }
 function quitterDemo() {
   if (!modeDemo) return;
@@ -1181,7 +1233,7 @@ function quitterDemo() {
   const der = essais.length && essaiCourant(); $('carteValeurs').hidden = !der;
   if (der) { majValeurs(der.lignes[der.lignes.length - 1].v); majMontage(); } else if (montage) $('montage').innerHTML = montage.svg();
   tabSig = ''; compter(); majRecuperer(); demanderTrace();
-  etat(pris ? 'Carte non branchée' : 'Démonstration terminée.', '');
+  etat(pris ? 'Carte non branchée' : (exemple() ? 'Mesures d’exemple terminées.' : 'Démonstration terminée.'), '');
   $('etapes').hidden = !pris;
 }
 async function demoParlante() { if (programmes.length > 1 && progActif === programmes[0]) await choisirProgramme(programmes[programmes.length - 1]); lancerDemo(); }
@@ -1344,7 +1396,7 @@ function pointProche(px, py) {
 // ---------- image et impression ----------
 function titreImage() {
   const k = essaiTableau(), quand = new Date().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-  return $('titrePage').textContent + (modeDemo ? ' (démonstration)' : '') + (k >= 0 ? ' · ' + (essaiVu === 'tous' && essais.length > 1 ? 'tous les essais' : nomEssai(k)) : '') + ' · ' + quand;
+  return $('titrePage').textContent + (modeDemo ? (exemple() ? ' (mesures d’exemple)' : ' (démonstration)') : '') + (k >= 0 ? ' · ' + (essaiVu === 'tous' && essais.length > 1 ? 'tous les essais' : nomEssai(k)) : '') + ' · ' + quand;
 }
 function imageGraphe() {
   tracer();
@@ -1432,7 +1484,7 @@ function tracer() {
   if (!series.length && !bandes.some(bd => bd.pts.length)) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#5b6675';
     const msg = port ? (commandes.length && !modeDemo ? 'Cliquez sur un bouton de commande pour lancer une mesure.' : 'En attente des mesures…')
-      : demoType ? 'Branchez la carte, ou cliquez sur « Essayer sans carte » : la courbe se tracera ici.'
+      : demoType ? (exemple() ? 'Branchez la carte, ou cliquez sur « Pas de carte ? Mesures d’exemple » : la courbe se tracera ici.' : 'Branchez la carte, ou cliquez sur « Essayer sans carte » : la courbe se tracera ici.')
       : pris ? 'Branchez la carte : la courbe se tracera ici.' : 'Ouvrez cette page avec Google Chrome ou Microsoft Edge sur un ordinateur.';
     // repère vide, pour que la zone se lise déjà comme un graphique
     ctx.strokeStyle = '#e6ebf1'; for (let k = 1; k < 5; k++) { const y = h + k * (H - h - b) / 5; ctx.beginPath(); ctx.moveTo(g, y); ctx.lineTo(W - d, y); ctx.stroke(); }
@@ -1653,10 +1705,18 @@ function tracer() {
 
 majColonnes(); restaurer(); majRecuperer(); ajusterHauteurs(); tracer(); majTableau();
 if (params.get('demo') === '1' && demoType) setTimeout(demoParlante, 300);
+// lien d'élève incomplet, abîmé ou trop grand : un message clair, une page vide, aucune erreur
+if (lienFiche && lienFiche.invalide) {
+  $('lienInvalide').hidden = false;
+  if (lienFiche.mode === 'eleve') { $('carteBranchement').hidden = true; $('etapesBar').hidden = true; }
+  else { $('lienInvalideTitre').textContent = 'Cette copie est incomplète.'; $('lienInvalideTexte').textContent = 'Vous pouvez recommencer la fiche ci-dessous.'; }
+}
+// assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
+if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221a'; document.body.appendChild(s); }
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
-if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js?v=20261217c'; document.body.appendChild(s); }
+if (fiche.etalonnage) { const s = document.createElement('script'); s.src = 'experiences/etalonnage.js?v=20261221a'; document.body.appendChild(s); }
 // « Comparer à un modèle » : les mesures partent en direct vers la simulation de la Paillasse (fiche avec « modele »)
 if (fiche.modele) { const s = document.createElement('script'); s.src = 'experiences/modele-direct.js?v=20261216f'; document.body.appendChild(s); }
 </script>
