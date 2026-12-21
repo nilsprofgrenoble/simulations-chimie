@@ -340,13 +340,13 @@
         el('button', { textContent: 'Copier ces lignes', onclick: () => copierTexte(c.code, 'Lignes copiées : collez-les dans votre programme (Ctrl + V).') }),
         el('button', { textContent: c.bouton, onclick: () => { ajouter(c.liste); toast('Ajouté à la liste : changez les noms si besoin.'); } })));
     };
-    for (const cle of Object.keys(MINI_CAS)) {
+    for (const cle of ['continu', 'une']) {
       const b = el('button', { type: 'button', textContent: MINI_CAS[cle].nom + ' (' + MINI_CAS[cle].exemple + ')', onclick: () => montrer(cle) });
       b.dataset.cle = cle; choix.append(b);
     }
     mini.append(choix, zone);
     d.append(mini);
-    montrer('une');
+    montrer('continu');
     const plus = el('details', { className: 'exCode' });
     plus.append(el('summary', { innerHTML: '<strong>Deux boutons ? Un nombre ? Un programme complet à copier</strong>' }));
     plus.append(el('div', { className: 'flux', innerHTML: '<div class="envoi"><span class="etq">L’élève clique</span><div class="boutonEx">Remettre à zéro</div></div><div class="fleche">→</div><div class="envoi"><span class="etq">La page envoie</span><code>z</code></div><div class="fleche">→</div><div class="rien"><span class="etq">La carte lit et agit</span><code>char c = Serial.read();</code><code>if (c == \'z\') { … }</code></div>' }));
