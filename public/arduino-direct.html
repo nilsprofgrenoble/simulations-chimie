@@ -219,7 +219,7 @@
   }
 </style>
 <script src="experiences/catalogue.js?v=20261217t"></script>
-<script src="experiences/fiche-lien.js?v=20261221a"></script>
+<script src="experiences/fiche-lien.js?v=20261221b"></script>
 <script src="experiences/montages.js?v=20261217b"></script>
 </head>
 <body>
@@ -464,6 +464,7 @@ const montage = window.MONTAGES && window.MONTAGES[reglage('montage') || ''];
 const demoType = ['regulation', 'titrateur', 'titrateur-ph', 'chateau'].includes(fiche.demo) || (fiche.demo === 'exemple' && fiche.exemple) ? fiche.demo : null;   // « &demo=1 » dans l'adresse lance la démonstration
 const exemple = () => demoType === 'exemple';   // mesures d'exemple d'un collègue : vocabulaire « mesures d'exemple » au lieu de « démonstration »
 const evenements = Array.isArray(fiche.evenements) ? fiche.evenements : [];
+let droiteIdx = Array.isArray(fiche.droite) ? fiche.droite : [];   // colonnes tracées sur l'axe de droite (fiche du lien)
 const masquees = Array.isArray(fiche.masquees) ? fiche.masquees : [];   // colonnes envoyées par la carte mais cachées aux élèves (fiche du lien)
 
 // ---------- programmes Arduino ----------
@@ -1400,7 +1401,7 @@ function pointProche(px, py) {
   for (const s of repere.series) {
     if (s.constante) continue;
     for (const p of s.pts) {
-      const d = Math.hypot(repere.X(p[0]) - px, (repere.Y(p[1]) - py) * 0.35);
+      const d = Math.hypot(repere.X(p[0]) - px, ((s.droite ? repere.Yd : repere.Y)(p[1]) - py) * 0.35);
       if (!best || d < best.d) best = { d, x: p[0], y: p[1], i: p[2], s, e: s.e };
     }
   }
@@ -1495,6 +1496,10 @@ function tracer() {
     for (const sr of series) if (!sr.constante && sr.col === col0) { const D = deriveeDe(sr.pts); if (D.length) dser.push({ pts: D, ancien: sr.ancien, e: sr.e }); }
     if (dser.length) d = W < 500 ? 66 : 74;
   }
+  // deux grandeurs d'échelles très différentes : l'enseignant a mis certaines colonnes sur l'axe de droite (jamais avec la dérivée)
+  const mob0 = series.filter(sr => !sr.constante);
+  const deuxAxes = !dser.length && droiteIdx.length > 0 && mob0.some(sr => droiteIdx.includes(sr.col)) && mob0.some(sr => !droiteIdx.includes(sr.col));
+  if (deuxAxes) { for (const sr of mob0) sr.droite = droiteIdx.includes(sr.col); d = W < 500 ? 66 : 74; }
   if (!series.length && !bandes.some(bd => bd.pts.length)) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#5b6675';
     const msg = port ? (commandes.length && !modeDemo ? 'Cliquez sur un bouton de commande pour lancer une mesure.' : 'En attente des mesures…')
@@ -1510,7 +1515,7 @@ function tracer() {
   const tous = series.flatMap(s => s.pts), xs = [...tous, ...bandes.flatMap(bd => bd.pts)].map(p => p[0]);
   // Échelle verticale : elle suit les courbes mesurées. Un seuil ou une consigne n'y entre que s'il est assez proche
   // (sinon la courbe resterait écrasée en bas, par ex. T = 23 °C avec des seuils à 32 et 35 °C) ; il est alors indiqué au bord du cadre.
-  const mobiles = series.filter(sr => !sr.constante).flatMap(sr => sr.pts.map(p => p[1]));
+  const mobiles = series.filter(sr => !sr.constante && !sr.droite).flatMap(sr => sr.pts.map(p => p[1]));
   let ys;
   if (!mobiles.length) ys = tous.length ? tous.map(p => p[1]) : [0, 1];
   else {
@@ -1530,11 +1535,22 @@ function tracer() {
     gy2 = graduations(lo, hi === lo ? lo + 1 : hi, Math.max(3, Math.floor((H - h - b) / 50)));
     Y2 = y => H - b - (y - gy2.min) / (gy2.max - gy2.min) * (H - h - b);
   }
-  repere = { X, Y, series, gx, gy, g, d, h, b, W, H };
+  let Yd = null, gyd = null;
+  if (deuxAxes) {
+    const vd = series.filter(sr => sr.droite).flatMap(sr => sr.pts.map(p => p[1]));
+    let lo = Math.min(...vd), hi = Math.max(...vd); const mg = Math.max(hi - lo, 0.1 * Math.max(Math.abs(lo), Math.abs(hi), 1));
+    if (hi - lo < mg) { const m = (hi + lo) / 2; lo = m - mg / 2; hi = m + mg / 2; }
+    gyd = graduations(lo, hi, Math.max(3, Math.floor((H - h - b) / 50)));
+    Yd = y => H - b - (y - gyd.min) / (gyd.max - gyd.min) * (H - h - b);
+  }
+  const Ys = sr => sr && sr.droite ? Yd : Y, pasS = sr => sr && sr.droite ? gyd.pas : gy.pas;
+  repere = { X, Y, Yd, series, gx, gy, g, d, h, b, W, H };
   ctx.strokeStyle = '#e6ebf1'; ctx.lineWidth = 1;
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   for (const v of gx.g) { ctx.beginPath(); ctx.moveTo(X(v), h); ctx.lineTo(X(v), H - b); ctx.stroke(); ctx.fillText(ecrire(v, gx.pas), X(v), H - b + 6); }
-  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const coulAxe = lst => { const c = [...new Set(lst.map(sr => sr.coul))]; return c.length === 1 ? c[0] : '#1c2430'; };
+  const coulG = deuxAxes ? coulAxe(series.filter(sr => !sr.constante && !sr.droite)) : '#5b6675';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = coulG;
   for (const v of gy.g) { ctx.beginPath(); ctx.moveTo(g, Y(v)); ctx.lineTo(W - d, Y(v)); ctx.stroke(); ctx.fillText(ecrire(v, gy.pas), g - 6, Y(v)); }
   for (const { col, pts } of bandes) {
     ctx.fillStyle = couleurCol(col); ctx.globalAlpha = 0.14;
@@ -1551,7 +1567,8 @@ function tracer() {
   ctx.fillStyle = '#1c2430'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.font = '600 14px system-ui, Arial';
   ctx.fillText($('axeX').selectedOptions[0]?.text || '', g + (W - g - d) / 2, H - 4);
   ctx.save(); ctx.translate(16, h + (H - h - b) / 2); ctx.rotate(-Math.PI / 2); ctx.textBaseline = 'middle';
-  const colsY = []; for (const sr of series) if (!sr.constante && !colsY.includes(sr.col)) colsY.push(sr.col);
+  if (deuxAxes) ctx.fillStyle = coulG;
+  const colsY = []; for (const sr of series) if (!sr.constante && !sr.droite && !colsY.includes(sr.col)) colsY.push(sr.col);
   if (!colsY.length) for (const sr of series) if (!colsY.includes(sr.col)) colsY.push(sr.col);
   ctx.fillText(colsY.map(nomCourt).join(' ; '), 0, 0); ctx.restore();
   const seuils = series.filter(sr => sr.constante && !sr.ancien && /seuil/i.test(nomCol(sr.col)));
@@ -1576,12 +1593,22 @@ function tracer() {
     for (const q of dser) { ctx.globalAlpha = q.ancien ? .45 : 1; ctx.setLineDash(q.ancien ? [8, 5] : []); ctx.beginPath(); q.pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y2(y)) : ctx.moveTo(X(x), Y2(y))); ctx.stroke(); }
     ctx.restore();
   }
-  for (const { pts, coul, ancien, constante } of series) {
+  if (deuxAxes) {
+    const cD = coulAxe(series.filter(sr => sr.droite)); ctx.save(); ctx.strokeStyle = cD; ctx.fillStyle = cD; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W - d, h); ctx.lineTo(W - d, H - b); ctx.stroke();
+    ctx.font = '14px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    for (const v of gyd.g) { ctx.beginPath(); ctx.moveTo(W - d, Yd(v)); ctx.lineTo(W - d + 5, Yd(v)); ctx.stroke(); ctx.fillText(ecrire(v, gyd.pas), W - d + 8, Yd(v)); }
+    const cs = []; for (const sr of series) if (sr.droite && !cs.includes(sr.col)) cs.push(sr.col);
+    ctx.translate(W - 14, h + (H - h - b) / 2); ctx.rotate(Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 14px system-ui, Arial';
+    ctx.fillText(cs.map(nomCourt).join(' ; '), 0, 0); ctx.restore();
+  }
+  for (const { pts, coul, ancien, constante, droite } of series) {
+    const Yc = droite ? Yd : Y;
     if (constante && (pts[0][1] < gy.min || pts[0][1] > gy.max)) continue;   // seuil hors cadre : indiqué au bord
     ctx.strokeStyle = coul; ctx.globalAlpha = ancien ? 0.45 : 1; ctx.lineWidth = constante ? 2 : 2.4; ctx.setLineDash(ancien || constante ? [8, 5] : []);
-    ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))); ctx.stroke();
+    ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Yc(y)) : ctx.moveTo(X(x), Yc(y))); ctx.stroke();
     ctx.setLineDash([]);
-    if (!constante && pts.length <= 250) { const rr = pts.length <= 80 ? 3 : 2; ctx.fillStyle = coul; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Y(y), rr, 0, 2 * Math.PI); ctx.fill(); } }
+    if (!constante && pts.length <= 250) { const rr = pts.length <= 80 ? 3 : 2; ctx.fillStyle = coul; for (const [x, y] of pts) { ctx.beginPath(); ctx.arc(X(x), Yc(y), rr, 0, 2 * Math.PI); ctx.fill(); } }
     ctx.globalAlpha = 1;
   }
   ctx.save(); ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
@@ -1617,10 +1644,11 @@ function tracer() {
   const ux = uniteX(), nx = nomX();
   // ----- outil « Mesurer un écart » : deux points A et B, Δx et Δy -----
   if (outil === 'ecart') {
+    const yp = p => Ys(p.s)(p.y);
     const marque = (p, lettre, coul) => {
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(p.x), Ys(p.s)(p.y), 6, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
       ctx.font = '700 14px system-ui, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff';
-      ctx.strokeText(lettre, X(p.x), Y(p.y) - 9); ctx.fillStyle = coul; ctx.fillText(lettre, X(p.x), Y(p.y) - 9);
+      ctx.strokeText(lettre, X(p.x), Ys(p.s)(p.y) - 9); ctx.fillStyle = coul; ctx.fillText(lettre, X(p.x), Ys(p.s)(p.y) - 9);
     };
     const survol = curseurPx !== null ? pointProche(curseurPx, curseurPy) : null;
     const B = ecartB || (ecartA && survol ? { x: survol.x, y: survol.y, s: survol.s, provisoire: true } : null);
@@ -1629,19 +1657,19 @@ function tracer() {
       const uy = uniteDe(ecartA.s.col), dx = B.x - ecartA.x, dy = B.y - ecartA.y;
       ctx.globalAlpha = B.provisoire ? .55 : 1;
       ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
-      for (const p of [ecartA, B]) { ctx.beginPath(); ctx.moveTo(X(p.x), h); ctx.lineTo(X(p.x), H - b); ctx.stroke(); ctx.beginPath(); ctx.moveTo(g, Y(p.y)); ctx.lineTo(W - d, Y(p.y)); ctx.stroke(); }
+      for (const p of [ecartA, B]) { ctx.beginPath(); ctx.moveTo(X(p.x), h); ctx.lineTo(X(p.x), H - b); ctx.stroke(); ctx.beginPath(); ctx.moveTo(g, yp(p)); ctx.lineTo(W - d, yp(p)); ctx.stroke(); }
       ctx.setLineDash([]); ctx.fillStyle = ctx.strokeStyle = '#d6336c'; ctx.lineWidth = 2;
-      const yf = Math.min(Y(ecartA.y), Y(B.y)) - 26 < h + 4 ? Math.max(Y(ecartA.y), Y(B.y)) + 26 : Math.min(Y(ecartA.y), Y(B.y)) - 26;
+      const yf = Math.min(yp(ecartA), yp(B)) - 26 < h + 4 ? Math.max(yp(ecartA), yp(B)) + 26 : Math.min(yp(ecartA), yp(B)) - 26;
       if (Math.abs(X(B.x) - X(ecartA.x)) > 16) fleche(ctx, X(ecartA.x), yf, X(B.x), yf);
-      if (Math.abs(Y(B.y) - Y(ecartA.y)) > 16) fleche(ctx, X(B.x) + 18, Y(ecartA.y), X(B.x) + 18, Y(B.y));
-      const lignes = [{ t: 'Δ' + nx + ' = ' + ecrire(Math.abs(dx), gx.pas / 10) + (ux ? ' ' + ux : ''), c: '#d6336c' }, { t: 'Δ' + baseDe(ecartA.s.col) + ' = ' + ecrire(Math.abs(dy), gy.pas / 10) + (uy ? ' ' + uy : ''), c: '#d6336c' },
-        { t: 'A : ' + ecrire(ecartA.x, gx.pas / 10) + ' ; ' + ecrire(ecartA.y, gy.pas / 10) + '   B : ' + ecrire(B.x, gx.pas / 10) + ' ; ' + ecrire(B.y, gy.pas / 10), c: '#5b6675', petit: true }];
+      if (Math.abs(yp(B) - yp(ecartA)) > 16) fleche(ctx, X(B.x) + 18, yp(ecartA), X(B.x) + 18, yp(B));
+      const lignes = [{ t: 'Δ' + nx + ' = ' + ecrire(Math.abs(dx), gx.pas / 10) + (ux ? ' ' + ux : ''), c: '#d6336c' }, { t: 'Δ' + baseDe(ecartA.s.col) + ' = ' + ecrire(Math.abs(dy), pasS(ecartA.s) / 10) + (uy ? ' ' + uy : ''), c: '#d6336c' },
+        { t: 'A : ' + ecrire(ecartA.x, gx.pas / 10) + ' ; ' + ecrire(ecartA.y, pasS(ecartA.s) / 10) + '   B : ' + ecrire(B.x, gx.pas / 10) + ' ; ' + ecrire(B.y, pasS(B.s) / 10), c: '#5b6675', petit: true }];
       ctx.font = '700 15px system-ui, Arial'; const w = Math.max(...lignes.map(l => { ctx.font = l.petit ? '12px system-ui, Arial' : '700 15px system-ui, Arial'; return ctx.measureText(l.t).width; })) + 20;
       const bh = 66, mx = Math.min(Math.max(g + 8, (X(ecartA.x) + X(B.x)) / 2 - w / 2), W - d - w - 4);
       // la boîte se place là où elle gêne le moins (ni sur la courbe, ni sur A et B) ; l'élève peut aussi la faire glisser
       const gene = ([x, y]) => { let n = 0;
-        for (const sr of series) if (!sr.constante) for (const q of sr.pts) { const qx = X(q[0]), qy = Y(q[1]); if (qx >= x - 4 && qx <= x + w + 4 && qy >= y - 4 && qy <= y + bh + 4) n++; }
-        for (const m of [[X(ecartA.x), Y(ecartA.y)], [X(B.x), Y(B.y)]]) if (m[0] >= x - 14 && m[0] <= x + w + 14 && m[1] >= y - 26 && m[1] <= y + bh + 14) n += 1000;
+        for (const sr of series) if (!sr.constante) for (const q of sr.pts) { const qx = X(q[0]), qy = Ys(sr)(q[1]); if (qx >= x - 4 && qx <= x + w + 4 && qy >= y - 4 && qy <= y + bh + 4) n++; }
+        for (const m of [[X(ecartA.x), yp(ecartA)], [X(B.x), yp(B)]]) if (m[0] >= x - 14 && m[0] <= x + w + 14 && m[1] >= y - 26 && m[1] <= y + bh + 14) n += 1000;
         return n; };
       const hautY = h + 6, basY = H - b - bh - 6, xg = g + 8, xd = W - d - w - 4;
       const cands = [[mx, hautY], [mx, basY], [xg, hautY], [xd, hautY], [xg, basY], [xd, basY], [mx, h + (H - h - b - bh) * .5], [xg, h + (H - h - b - bh) * .5], [xd, h + (H - h - b - bh) * .5]];
@@ -1672,9 +1700,9 @@ function tracer() {
     if (lus.length) {
       const xl = lus.reduce((a, b2) => Math.abs(a.p[0] - xd) <= Math.abs(b2.p[0] - xd) ? a : b2).p[0];
       ctx.save(); ctx.strokeStyle = '#1c2430'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(xl), h); ctx.lineTo(X(xl), H - b); ctx.stroke(); ctx.setLineDash([]);
-      for (const { s, p } of lus) { ctx.fillStyle = '#fff'; ctx.strokeStyle = s.coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+      for (const { s, p } of lus) { ctx.fillStyle = '#fff'; ctx.strokeStyle = s.coul; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(p[0]), Ys(s)(p[1]), 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
       ctx.font = '600 13px system-ui, Arial'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      const lignes = [{ t: nx + ' = ' + ecrire(xl, gx.pas / 10) + (ux ? ' ' + ux : ''), c: '#1c2430' }, ...lus.map(({ s, p }) => ({ t: s.nom + ' = ' + ecrire(p[1], gy.pas / 10), c: s.coul }))];
+      const lignes = [{ t: nx + ' = ' + ecrire(xl, gx.pas / 10) + (ux ? ' ' + ux : ''), c: '#1c2430' }, ...lus.map(({ s, p }) => ({ t: s.nom + ' = ' + ecrire(p[1], pasS(s) / 10), c: s.coul }))];
       if (dser.length) { const q = dser[dser.length - 1].pts; let m = q[0]; for (const p of q) if (Math.abs(p[0] - xl) < Math.abs(m[0] - xl)) m = p; if (Math.abs(m[0] - xl) <= (gx.max - gx.min) / 40) lignes.push({ t: 'dérivée = ' + ecrire(m[1], gy2.pas / 10), c: COUL_DERIVEE }); }
       const w = Math.max(...lignes.map(l => ctx.measureText(l.t).width)) + 16, hh = lignes.length * 20 + 8;
       let bx = X(xl) + 12; if (bx + w > W - d) bx = X(xl) - 12 - w;
@@ -1726,7 +1754,7 @@ if (lienFiche && lienFiche.invalide) {
   else { $('lienInvalideTitre').textContent = 'Cette copie est incomplète.'; $('lienInvalideTexte').textContent = 'Vous pouvez recommencer la fiche ci-dessous.'; }
 }
 // assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
-if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221i'; document.body.appendChild(s); }
+if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221k'; document.body.appendChild(s); }
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
