@@ -158,6 +158,10 @@
   #asCorps textarea { min-height: 90px; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
   #asCorps .rang { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 8px; align-items: center; max-width: 640px; margin: 5px 0; }
   #asCorps .rang.b { grid-template-columns: 90px minmax(0, 1fr) auto; }
+  #asCorps .rang.c { grid-template-columns: minmax(0, 1fr) 100px auto auto; max-width: 760px; padding: 6px 8px; border: 1px solid #d5dde8; border-radius: 8px; background: #fff; }
+  #asCorps .rang.c .axeLigne { display: flex; gap: 6px; align-items: center; margin: 0; font-weight: 500; font-size: .85rem; white-space: nowrap; }
+  #asCorps .rang.c .abscisse { color: #5b6675; font-style: italic; }
+  @media (max-width: 640px) { #asCorps .rang.c { grid-template-columns: minmax(0, 1fr) 90px; } #asCorps .rang.c .axeLigne { grid-column: 1 / -1; } }
   #asCorps .rang input[type=text] { max-width: none; }
   #asCorps .rang .cache { font-weight: 500; font-size: .85rem; display: flex; gap: 5px; align-items: center; margin: 0; white-space: nowrap; }
   #asCorps .choix { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; max-width: 640px; font-weight: 500; }
@@ -314,13 +318,17 @@
       const k = el('input', { type: 'checkbox', checked: !c.masquee, ariaLabel: 'Montrer la colonne ' + (i + 1) + ' aux élèves' });
       n.oninput = () => { c.nom = n.value; appliquer(); }; u.oninput = () => { c.unite = u.value; appliquer(); }; k.onchange = () => { c.masquee = !k.checked; };
       const cache = el('label', { className: 'cache' }, k, 'Montrer');
-      corps.append(el('div', { className: 'rang' }, n, u, cache));
+      const ligne = el('div', { className: 'rang c' }, n, u, cache);
       if (D.colonnes.length > 1) {
-        const ax = el('select', { ariaLabel: 'Axe vertical de la colonne ' + (i + 1), style: 'width:auto;max-width:100%' });
-        ax.add(new Option('axe de gauche', 'g')); ax.add(new Option('axe de droite', 'd')); ax.value = c.droite ? 'd' : 'g';
-        ax.onchange = () => { c.droite = ax.value === 'd'; appliquer(); };
-        corps.append(el('div', { className: 'petit axeLigne' }, 'Tracée sur : ', ax));
+        if ($('axeX').value === String(i)) ligne.append(el('span', { className: 'axeLigne abscisse', textContent: 'en abscisse' }));   // la grandeur de l'axe horizontal n'a pas d'axe vertical
+        else {
+          const ax = el('select', { ariaLabel: 'Axe vertical de « ' + (c.nom || 'colonne ' + (i + 1)) + ' »', style: 'width:auto;max-width:100%' });
+          ax.add(new Option('axe de gauche', 'g')); ax.add(new Option('axe de droite', 'd')); ax.value = c.droite ? 'd' : 'g';
+          ax.onchange = () => { c.droite = ax.value === 'd'; appliquer(); };
+          ligne.append(el('label', { className: 'axeLigne' }, 'Tracée sur ', ax));
+        }
       }
+      corps.append(ligne);
       if (der && Number.isFinite(der.v[i])) corps.append(el('div', { className: 'petit', textContent: 'dernière valeur reçue : ' + der.v[i] }));
     });
     const plus = el('button', { textContent: '+ Ajouter une colonne', onclick: () => { D.colonnes.push({ nom: 'Mesure ' + (D.colonnes.length + 1), unite: '', masquee: false }); appliquer(); rendre(); } });
