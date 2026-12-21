@@ -4,6 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./arduinoAtelierModele";
 import * as P from "./arduinoProgrammeModele";
+import * as G from "./arduinoGuirlandeModele";
 import { AtelierScene } from "./ArduinoAtelier";
 import { useTemps } from "./useTempsArduino";
 import { useEtroit } from "./exploAnim";
@@ -13,6 +14,7 @@ import { SvgAnatomie, SvgDelayMs, SvgLiaisonSerie, SvgCommentaire, SvgLireErreur
 import { FinEnseignantArduino } from "./FinEnseignantArduino";
 import { LienArduino } from "./LienArduino";
 import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
+import { SapinGuirlande, PanneauNoel } from "./ArduinoGuirlande";
 
 // ====================================================
 // SIM 465 — « Apprendre Arduino (3) : lire et modifier le programme » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
@@ -21,7 +23,8 @@ import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
 //  Parcours 1 « Lire et modifier » : lire les lignes, setup()/loop() pas à pas, delay en millisecondes, moniteur série, modifier delay,
 //  la broche, mettre en commentaire, ajouter un println, erreurs de compilation (point-virgule, faute de frappe, accolade, « ; » en trop),
 //  erreur de logique (delay(1)).
-//  Parcours 2 « Pour l'enseignant » : le strict nécessaire, les erreurs à reconnaître (étape interactive), faire modifier sans tout casser.
+//  Parcours 2 « Pour l'enseignant » : le strict nécessaire, les erreurs à reconnaître (étape interactive), faire modifier sans tout casser,
+//  puis (facultatif, saisonnier : AVEC_NOEL) le « Défi de Noël » : allumer une guirlande de trois LED, puis un chenillard (arduinoGuirlandeModele.js, ArduinoGuirlande.jsx).
 //  Capacités (jamais affichées ; BO 1STL SPCL, « Chaîne de mesure ») : « Utiliser un microcontrôleur pour afficher la valeur de la mesure » ;
 //  « Différencier un signal analogique d'un signal numérique » (digitalWrite : deux états ; analogRead : N de 0 à 1023).
 // ====================================================
@@ -33,6 +36,10 @@ const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const DUR_COMPIL = 700, DUR_ENVOI = 2000;         // durées raccourcies par rapport au vrai logiciel
 const PAUSE = { lent: 1300, moyen: 700, rapide: 260 };
 const DELAIS = [1, 100, 250, 500, 1000, 2000];
+// Défi de Noël : étape facultative du parcours enseignant. Pour la retirer après les fêtes : AVEC_NOEL = false (rien d'autre à toucher).
+const AVEC_NOEL = true;
+const IDS2 = ['prof0', 'prof1', 'prof2', ...(AVEC_NOEL ? ['noel'] : []), 'prof3', 'prof4'];
+const IDX_NOEL = IDS2.indexOf('noel');
 const REF_PROG = P.compiler(P.PROG_REF).prog;
 const CARTE_REF = { lignes: P.PROG_REF, prog: REF_PROG, cfg: P.CONFIG0 };
 const memeTexte = (a, b) => P.textes(a).join('\n') === P.textes(b).join('\n');
@@ -50,7 +57,11 @@ const maintenant = () => (typeof performance === 'undefined' ? 0 : performance.n
 function banc({ cfg = P.CONFIG0, lignes = null, carte = CARTE_REF, mode = 'ligne' } = {}) {
   return { cfg, lignesFixes: lignes, carte, m: P.MACHINE0, joue: false, vit: 'moyen', mode, t0: maintenant(), tele: null, signalee: null, choisie: null, vues: {}, k: 0, trouves: {}, mauvais: null, nTele: 0, hist: [] };
 }
-const lignesDe = S => S.lignesFixes || P.generer(S.cfg);
+const lignesDe = S => S.lignesFixes || (S.noel ? G.generer(S.noel.niv, S.noel.cfg) : P.generer(S.cfg));
+// banc du défi de Noël : programme de départ du niveau déjà dans la carte ; fait : niveaux déjà réussis
+function fraicheNoel(niv, fait = {}) {
+  return { ...banc({ carte: { lignes: G.generer(niv), prog: G.compilerNiveau(niv).prog, cfg: null }, mode: 'reel' }), noel: { niv, cfg: G.CFG0[niv], fait } };
+}
 // gestes communs (parcours, exploration, défi) : f(maj) avec maj(s => s')
 const gestes = maj => ({
   pas: () => maj(s => ({ ...s, m: P.pas(s.m, P.etapes(s.carte.prog), () => P.nA0(s.chauffe ? 32 : 20)) })),
@@ -58,7 +69,9 @@ const gestes = maj => ({
   reset: () => maj(s => ({ ...s, m: P.MACHINE0, joue: false, t0: maintenant() })),
   vit: v => maj(s => ({ ...s, vit: v })),
   mode: md => maj(s => ({ ...s, mode: md, joue: false, t0: maintenant(), m: P.MACHINE0 })),
-  champ: (c, v) => maj(s => ({ ...s, cfg: { ...s.cfg, ...(c === 'd1' || c === 'd2' || c === 'broche' || c === 'baud' ? { [c]: v } : {}) }, signalee: null })),
+  champ: (c, v) => maj(s => (s.noel
+    ? { ...s, noel: { ...s.noel, cfg: { ...s.noel.cfg, [c]: v } }, signalee: null }
+    : { ...s, cfg: { ...s.cfg, ...(c === 'd1' || c === 'd2' || c === 'broche' || c === 'baud' ? { [c]: v } : {}) }, signalee: null })),
   fixer: o => maj(s => ({ ...s, cfg: { ...s.cfg, ...o }, signalee: null })),
   commenter: cle => maj(s => {
     const k = { pinMode: 'sansPinMode', print: 'comPrint', delay2: 'comDelay2' }[cle];
@@ -168,7 +181,7 @@ function Banc({ S, g, cfg, etroit, sous = null, apresEditeur = null, pulse = nul
       </div>
       <Console lignes={con.lignes} enClair={con.phase === 'fini' && con.erreur ? enClairDe(con.erreur) : null}/>
     </div>);
-  const carte = cfg.carte && (cfg.atelier
+  const carte = cfg.carte && (cfg.sapin ? cfg.sapin(A) : cfg.atelier
     ? <AtelierScene montage={M.MONTAGE_COMPLET} ev={evAtelier(A.etat, A.eclat, S.chauffe ? 32 : 20)} t={0} etroit={etroit} chauffe={!!S.chauffe} txrx={{ tx: clign || A.tx, rx: envoi && !clign }}
       aria={`Montage de la simulation 1 sur la plaque d’essai : LED sur la broche 8, thermistance sur A0. LED ${A.eclat > 0.7 ? 'allumée' : A.eclat > 0.03 ? 'faiblement allumée' : 'éteinte'}.`}/>
     : <CarteMini pins={pins} eclat={A.eclat} tx={clign || A.tx} rx={envoi && !clign} etroit={etroit}/>);
@@ -177,8 +190,8 @@ function Banc({ S, g, cfg, etroit, sous = null, apresEditeur = null, pulse = nul
     <BarreLecture mode={S.mode} setMode={g.mode} joue={S.joue} onJoue={g.joue} onPas={g.pas} onReset={g.reset} vit={S.vit} setVit={g.vit}
       tCarte={A.tCarte} attente={A.attente} avecReel={cfg.lecture.reel !== false} avecAuto={cfg.lecture.auto !== false} pulse={pulse}/></div>;
   const blocCarte = carte && <div className="ac-o-carte" style={{ ...styleBoite, padding: 6 }}>{carte}
-    {A.rapide && A.eclat > 0.03 && A.eclat < 0.97 && <div style={{ fontSize: 13.5, color: '#b45309', margin: '4px 6px 0' }}>La LED change d’état bien trop vite pour l’œil : on la voit allumée en continu.</div>}
-    {pins.D8 === 'pullup' && <div style={{ fontSize: 13.5, color: '#a16207', margin: '4px 6px 0' }}>Broche 8 « faible » : elle n’est pas une sortie, la LED ne reçoit presque pas de courant.</div>}
+    {!cfg.sapin && A.rapide && A.eclat > 0.03 && A.eclat < 0.97 && <div style={{ fontSize: 13.5, color: '#b45309', margin: '4px 6px 0' }}>La LED change d’état bien trop vite pour l’œil : on la voit allumée en continu.</div>}
+    {!cfg.sapin && pins.D8 === 'pullup' && <div style={{ fontSize: 13.5, color: '#a16207', margin: '4px 6px 0' }}>Broche 8 « faible » : elle n’est pas une sortie, la LED ne reçoit presque pas de courant.</div>}
   </div>;
   const moniteur = cfg.moniteur && <div className="ac-o-mon"><Moniteur texte={A.sortie} etroit={etroit} info={S.mode === 'ligne' && !A.ouverte && !A.sortie ? 'La liaison n’est pas encore ouverte : la carte n’a pas lu Serial.begin.' : null}/></div>;
   // ordinateur : code et logiciel à gauche, lecture, carte, moniteur à droite ; téléphone (une colonne) : lecture, carte, code, logiciel, moniteur
@@ -285,12 +298,16 @@ function fraicheDe(idE) {
       case 'prof1': return banc({ lignes: P.bogue(SEQ_PROF[0]).lignes, mode: 'reel' });
       case 'logique': { const l = P.bogue('secondes').lignes; return banc({ lignes: l, carte: { lignes: l, prog: P.compiler(l).prog, cfg: null }, mode: 'reel' }); }
       case 'prof2': return banc({ mode: 'reel' });
+      case 'noel': return fraicheNoel(1);
       default: return banc();
     }
 }
 
 export function SimulationArduinoProgramme() {
-  const [viaLienProf, setViaLienProf] = useState(() => { try { return new URLSearchParams(window.location.search).get('parcours') === 'enseignant'; } catch { return false; } });
+  // liens directs : ?parcours=enseignant ; ?defi=noel ouvre le parcours enseignant sur le Défi de Noël
+  const urlA = cle => { try { return new URLSearchParams(window.location.search).get(cle); } catch { return null; } };
+  const [aOuvrirNoel, setAOuvrirNoel] = useState(() => AVEC_NOEL && urlA('defi') === 'noel');
+  const [viaLienProf, setViaLienProf] = useState(() => aOuvrirNoel || urlA('parcours') === 'enseignant');
   const [mode, setMode] = useState(() => (viaLienProf ? 'guide' : modeOuverture(CLE_P1)));
   useSignalerMode(mode);
   const [suiviS, noterS] = useCompteurDefi();
@@ -298,6 +315,8 @@ export function SimulationArduinoProgramme() {
   const parc = viaLienProf ? 2 : parcStocke;
   const setParc = k => { setViaLienProf(false); setParcStocke(k); };
   const [g1, setG1] = useEtatPersistant(CLE_P1, VIDE), [g2, setG2] = useEtatPersistant(CLE_P2, VIDE);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- ouverture par lien direct, une seule fois : l'étape enregistrée est remplacée par celle du défi
+  useEffect(() => { if (aOuvrirNoel) { setAOuvrirNoel(false); setG2(e => ({ ...e, etape: IDX_NOEL })); } }, [aOuvrirNoel, setG2]);
   const [loc, setLoc] = useState({ pour: null });
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ essayer: false, retenir: false });
@@ -307,7 +326,7 @@ export function SimulationArduinoProgramme() {
   const guide = parc === 1 ? g1 : g2, setGuide = parc === 1 ? setG1 : setG2;
 
   const IDS1 = ['lire', 'pas', 'setup', 'delay', 'moniteur', 'vite', 'broche', 'commentaire', 'ajouter', 'erreur1', 'erreurs', 'logique', 'bilan'];
-  const idE = parc === 1 ? IDS1[Math.min(g1.etape, IDS1.length - 1)] : `prof${Math.min(g2.etape, 4)}`;
+  const idE = parc === 1 ? IDS1[Math.min(g1.etape, IDS1.length - 1)] : IDS2[Math.min(g2.etape, IDS2.length - 1)];
   const S = loc.pour === idE ? loc : { ...fraicheDe(idE), pour: idE };
   // nouvelle étape : banc remis à neuf pendant le rendu (état dérivé, comme le conseille React) ; les gestes restent stables
   if (loc.pour !== idE) setLoc({ ...fraicheDe(idE), pour: idE });
@@ -363,6 +382,13 @@ export function SimulationArduinoProgramme() {
       case 'bilan': return { cfg: { carte: true, lecture: LECT, moniteur: true } };
       case 'prof0': return { cfg: { touch: toucherLire, carte: true, lecture: LECT, moniteur: true }, apres: explLigne };
       case 'prof2': return { cfg: { carte: true, lecture: LECT, moniteur: true, tele: true, verif: true, champs: { broche: [8, 7, 13], d1: DELAIS, d2: DELAIS }, commentables: { pinMode: true, delay2: true } } };
+      case 'noel': {
+        const N = S.noel, ev = G.evaluer(N.niv, S.carte.prog), fete = !!N.fait[2] || (N.niv === 2 && ev.ok);
+        const niveau = n => maj(s => ({ ...fraicheNoel(n, { ...s.noel.fait, [s.noel.niv]: s.noel.fait[s.noel.niv] || G.evaluer(s.noel.niv, s.carte.prog).ok }), pour: s.pour }));
+        return { cfg: { carte: true, sapin: A => <SapinGuirlande lum={G.lumieres(A.etat)} fete={fete}/>, lecture: LECT, moniteur: false, tele: true, verif: false, champs: G.CHAMPS[N.niv] },
+          pulse: S.nTele ? null : Object.keys(G.CHAMPS[N.niv])[0],
+          apres: <PanneauNoel niv={N.niv} fait={N.fait} ev={ev} onNiveau={niveau} onRecommencer={() => niveau(N.niv)}/> };
+      }
       default: return { cfg: { carte: true, lecture: LECT, moniteur: true } };
     }
   })();
@@ -479,6 +505,11 @@ export function SimulationArduinoProgramme() {
         options: ['La broche du programme, celle du fil, puis pinMode', 'Le port COM choisi dans le menu Outils du logiciel', 'La vitesse du moniteur série, en bas de la fenêtre', 'Le câble USB, qui est peut-être un câble de charge'],
         expl: 'Si le téléversement réussit, le câble, le port et la carte sont bons. Reste le programme et le câblage : même numéro de broche des deux côtés, et pinMode(…, OUTPUT) présent dans setup().',
         indice: '« Téléversement terminé » : qu’est-ce que cela prouve déjà sur le câble et le port ?' } },
+    ...(AVEC_NOEL ? [{ id: 'noel', titre: 'Défi de Noël (facultatif) : allumer la guirlande',
+      texte: <>Un petit défi pour fêter la fin d’année, <strong>sans aucune chimie</strong>. Trois LED décorent un sapin : rouge sur la broche 8, jaune sur la 9, bleue sur la 10. Vous n’écrivez jamais de code : vous <strong>choisissez les mots orange</strong> dans les listes, comme vos élèves, puis vous téléversez.<ul style={ULS}>
+        <li><strong>Niveau 1</strong> : allumer la guirlande.</li>
+        <li><strong>Niveau 2</strong> : un chenillard, une boule après l’autre.</li></ul>Une dizaine de minutes. Cette étape est facultative : passez-la si vous préférez.</>,
+      tache: null }] : []),
     { id: 'prof3', titre: 'Ce que la simulation ne montre pas',
       texte: <><ul style={ULS}>
         <li>Le vrai compilateur peut afficher <strong>plusieurs</strong> erreurs à la suite d’une seule faute : on corrige toujours la <strong>première</strong>, puis on vérifie de nouveau.</li>
@@ -510,6 +541,7 @@ export function SimulationArduinoProgramme() {
       <li><strong>Liaison série</strong> : 9600 bauds des deux côtés ; un programme qui parle à 115200 bauds donne des caractères illisibles dans un moniteur réglé à 9600 (les caractères dessinés sont inventés).</li>
       <li><strong>Mesure</strong> : thermistance (CTN 10{NB}kΩ) côté 5{NB}V et résistance de 10{NB}kΩ côté GND, comme dans la simulation 1 ; N = 455 environ à 20{NB}°C, et N augmente quand on chauffe la thermistance.</li>
       <li>Interface simplifiée, <strong>inspirée</strong> du logiciel Arduino, sans copie de son dessin ni de son logo.</li>
+      {AVEC_NOEL && <li><strong>Défi de Noël</strong> : trois LED, chacune avec sa résistance (non dessinée), sur les broches 8, 9 et 10 ; les trous du programme se remplissent par des choix, jamais par de la saisie libre. La réussite est jugée sur ce que fait le programme <strong>téléversé dans la carte</strong>, pas sur son texte. Une boule du chenillard change d’état au plus 2 fois par seconde (delay d’au moins 150{NB}ms) : pas de lumière qui clignote trop vite. Sans pinMode(…, OUTPUT), digitalWrite(…, HIGH) ne fait briller la LED que très faiblement.</li>}
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
   const aEssayer = (

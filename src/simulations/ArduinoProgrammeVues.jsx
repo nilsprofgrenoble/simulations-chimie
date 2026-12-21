@@ -14,7 +14,7 @@ const fmtS = ms => `${String(Math.round(ms) / 1000).replace('.', ',')}${NB}s`;
 const C = { com: '#64748b', chaine: '#0f766e', mot: '#7c3aed', fn: '#0369a1', api: '#c2410c', cst: '#1d4ed8', nb: '#be123c', txt: '#0f172a' };
 const API = new Set(['pinMode', 'digitalWrite', 'delay', 'analogRead', 'Serial', 'begin', 'print', 'println', 'available', 'read', 'parseInt']);
 const MOTS = new Set(['void', 'if', 'else', 'int', 'char']);
-const CST = new Set(['OUTPUT', 'INPUT', 'HIGH', 'LOW', 'A0', 'LED_BUILTIN']);
+const CST = new Set(['OUTPUT', 'INPUT', 'INPUT_PULLUP', 'HIGH', 'LOW', 'A0', 'LED_BUILTIN']);
 function colorer(s, cle) {
   const out = []; let i = 0, k = 0;
   const pousse = (t, c, it) => out.push(<span key={`${cle}-${k++}`} style={{ color: c, fontStyle: it ? 'italic' : undefined }}>{t}</span>);
@@ -54,10 +54,11 @@ export function Editeur({ lignes, courante = null, signalee = null, choisie = nu
             if (typeof s === 'string') return <span key={j}>{colorer(s, `${i}-${j}`)}</span>;
             const opts = champs[s.champ];
             if (!opts || !onChamp) return <span key={j} style={{ color: C.nb }}>{s.v}</span>;
-            return <select key={j} value={s.v} aria-label={`Valeur ${s.champ === 'broche' ? 'du numéro de broche' : s.champ === 'baud' ? 'de la vitesse' : 'du delay'}, ligne ${i + 1}`}
-              onClick={e => e.stopPropagation()} onChange={e => onChamp(s.champ, Number(e.target.value))}
+            const mots = typeof opts[0] === 'string';   // liste de mots (défi de Noël) ou de nombres
+            return <select key={j} value={s.v} aria-label={mots ? `Mot à choisir, ligne ${i + 1}` : `Valeur ${s.champ === 'broche' || /^p\d/.test(s.champ) ? 'du numéro de broche' : s.champ === 'baud' ? 'de la vitesse' : 'du delay'}, ligne ${i + 1}`}
+              onClick={e => e.stopPropagation()} onChange={e => onChamp(s.champ, mots ? e.target.value : Number(e.target.value))}
               className={pulse === s.champ ? 'ac-pulse' : undefined}
-              style={{ fontFamily: MONO, fontSize: fs, color: C.nb, fontWeight: 700, background: '#fff7ed', border: '2px dashed #f97316', borderRadius: 6, padding: '1px 2px', minHeight: 32, margin: '1px 0', width: 'auto', maxWidth: '9ch', display: 'inline-block', verticalAlign: 'middle' }}>
+              style={{ fontFamily: MONO, fontSize: fs, color: mots ? C.cst : C.nb, fontWeight: 700, background: '#fff7ed', border: '2px dashed #f97316', borderRadius: 6, padding: '1px 2px', minHeight: 32, margin: '1px 0', width: 'auto', maxWidth: mots ? '15ch' : '9ch', display: 'inline-block', verticalAlign: 'middle' }}>
               {opts.map(o => <option key={o} value={o}>{o}</option>)}</select>;
           });
           return (
