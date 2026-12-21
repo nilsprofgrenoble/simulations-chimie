@@ -160,7 +160,7 @@ function Schema({ u, s, T, t, fini, enrichi, flux }) {
       <polygon points={`${xa + 38},${yw + 10} ${xa + 46},${yw + 10} ${xa + 42},${yw + 2}`} fill="white"/>
       <polygon points={`${xa + 38},${yBas - 10} ${xa + 46},${yBas - 10} ${xa + 42},${yBas - 2}`} fill="white"/>
       <text x={xa + 49} y={(yw + yBas) / 2 - 6} fontSize="15" fontWeight="700" fill="white">h</text>
-      <text x={(xa + xb) / 2} y={yBas - 10} fontSize="12" fontWeight="700" fill="white" textAnchor="middle">c (circonférence)</text>
+      <text x={(xa + xb) / 2} y={yBas - 18} fontSize="12" fontWeight="700" fill="white" textAnchor="middle">c (circonférence)</text>
       <line x1={xa - 4} y1="230" x2="118" y2="300" stroke="#334155" strokeWidth="1"/>
       <text x="14" y="314" fontSize="12.5" fill="#334155">paroi : {MATS_B[u.mat].nom}, e = {dec(u.emm, 1)} mm</text>
       {/* flèches d'énergie */}
