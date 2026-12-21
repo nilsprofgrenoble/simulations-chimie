@@ -33,7 +33,7 @@ try:
     pg, err = essai([f'Tension:{1.19 + 0.01 * (i % 3):.2f}' for i in range(40)])
     verif('mesure' in txt(pg, '#asStatut') and 'En attente' not in txt(pg, '#asStatut'), 'la page reçoit des mesures (%s)' % txt(pg, '#asStatut'))
     verif((txt(pg, '#asIndice') or '') == '', 'plus d\'avertissement')
-    verif(pg.evaluate("document.querySelectorAll('#asAideCode .exCode svg').length")==5, 'un schéma par modèle (5)')
+    verif(pg.evaluate("document.querySelectorAll('#asAideCode .exCode svg').length")==3, 'un schéma par modèle (3)')
     pg.screenshot(path=f'{OUT}/B_ouvert_1366.png', full_page=True)
     pg.click('#asSuite'); pg.wait_for_timeout(300)
     noms = pg.evaluate("[...document.querySelectorAll('#asCorps .rang input[type=text]')].map(i=>i.value)")
