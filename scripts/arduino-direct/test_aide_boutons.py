@@ -36,6 +36,8 @@ try:
         verif('Le minimum' in txt(pg, '#asAideBoutons') and 'au début de loop()' in txt(pg, '#asAideBoutons') and 'téléversez-le dans la carte' in txt(pg, '#asAideBoutons'), 'le minimum et le rappel « téléversez » sont visibles d\'entrée')
         verif(pg.evaluate("[...document.querySelectorAll('#asAideBoutons details')].every(d=>!d.open)"), 'modèles complets et pièges repliés par défaut')
         pg.screenshot(path=f'{OUT}/E4_court_{nom}.png', full_page=True)
+        verif('char mode' in txt(pg, '#asAideBoutons') and pg.evaluate("document.querySelector('#asAideBoutons .rangBtn button').textContent.startsWith('Ça continue')"), 'le cas « ça continue » est le premier et il est ouvert par défaut')
+        pg.click('#asAideBoutons .rangBtn button:has-text("Une seule fois")'); pg.wait_for_timeout(200)
         # le minimum : copier, puis ajouter le bouton z
         pg.evaluate("navigator.clipboard.writeText('')")
         pg.click('text=Copier ces lignes'); pg.wait_for_timeout(200)
