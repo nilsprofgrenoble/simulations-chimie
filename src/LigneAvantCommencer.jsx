@@ -2,6 +2,7 @@
 // (ou « Prêt pour cette simulation ✓ » quand toutes les notions sont cochées sur l'appareil ; « Et ensuite ? › » quand elle n'a que des suites).
 // Elle ouvre la page du thème, sur la carte de la simulation, prérequis dépliés. Rien d'autre ne change dans la simulation.
 // Visible du seul administrateur tant que THEMES_VISIBLES est false (src/simulations/themesVisibles.js) : le contrôle est dans App.jsx.
+// Jamais affichée sur les pages (niveau COMPTE) ni sur les outils (niveau OUTIL, ex. le simulateur de titrages 436) : même contrôle dans App.jsx.
 import { niveauxSim } from "./lectureSonore";
 import { FICHES, ID_PAGE_THEME, prerequisDe, ensuiteDe, lireJeSais, nbAVerifier } from "./themes";
 
