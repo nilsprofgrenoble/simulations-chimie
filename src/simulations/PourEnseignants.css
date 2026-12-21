@@ -53,6 +53,11 @@
 
 /* Avec une classe : quatre étapes numérotées, boutons alignés en bas des cartes */
 .pe-intro { margin: 4px 4px 0; color: #3d4d63; font-size: 15.5px; line-height: 1.55; }
+.pe-arduino { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin: 14px 4px 0; padding: 14px 18px; border-radius: 12px; background: #ecfeff; border: 1.5px solid #67c6cc; color: #1c2430; }
+.pe-arduino b { color: #0f5359; font-size: 16.5px; }
+.pe-arduino p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; }
+.pe-arduino .ap-bouton { margin-top: 0; flex: none; white-space: nowrap; }
+@media (max-width: 760px) { .pe-arduino { flex-direction: column; align-items: stretch; text-align: left; } }
 .pe-parcours { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .pe-parcours .ap-carte .ap-bouton { margin-top: auto; }
 .pe-parcours .ap-carte p { margin-bottom: 8px; }
