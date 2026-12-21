@@ -443,6 +443,7 @@ const SimulationSapinNoel = paresseux(() => import("./simulations/JeuSapinNoel")
 const SimulationArduinoMontage = paresseux(() => import("./simulations/ArduinoMontage"), "SimulationArduinoMontage");   // 462 : Arduino sans peur (1) : le montage
 const SimulationArduinoTeleverse = paresseux(() => import("./simulations/ArduinoTeleverse"), "SimulationArduinoTeleverse");   // 463 : Arduino sans peur (2) : brancher et téléverser
 const SimulationArduinoProgramme = paresseux(() => import("./simulations/ArduinoProgramme"), "SimulationArduinoProgramme");   // 465 : Arduino sans peur (3) : lire et modifier le programme
+const SimulationArduinoCommande = paresseux(() => import("./simulations/ArduinoCommande"), "SimulationArduinoCommande");   // 466 : Arduino sans peur (4) : piloter la carte depuis l’ordinateur
 const SimulationGrapheur = paresseux(() => import("./simulations/GrapheurRetire"), "SimulationGrapheur");   // ancienne adresse du grapheur (retiré) : renvoie vers le tableur
 const SimulationTableur = paresseux(() => import("./simulations/Tableur"), "SimulationTableur");
 const SimulationTexte = paresseux(() => import("./simulations/Texte"), "SimulationTexte");
@@ -993,6 +994,7 @@ const SIMULATIONS = [
   { id:462, label:"Arduino sans peur (1) : le montage", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoMontage },
   { id:463, label:"Arduino sans peur (2) : brancher et téléverser", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoTeleverse },
   { id:465, label:"Arduino sans peur (3) : lire et modifier le programme", niveau:"1STL", icon:"📝", color:"#0369a1", component: SimulationArduinoProgramme },
+  { id:466, label:"Arduino sans peur (4) : piloter la carte depuis l’ordinateur", niveau:"1STL", icon:"⌨️", color:"#0369a1", component: SimulationArduinoCommande },
   { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },

@@ -10,6 +10,7 @@ import { SvgBrochesCarte, SvgPlaqueCarte, SvgLedCarte, SvgPontCarte, SvgCourtCar
 import { useEtroit } from "./exploAnim";
 import { LienArduino } from "./LienArduino";
 import { FinEnseignantArduino } from "./FinEnseignantArduino";
+import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
 
 // ====================================================
 // SIM 462 — « Arduino sans peur (A) : le montage » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
@@ -434,7 +435,7 @@ export function SimulationArduinoMontage() {
         expl: 'Une LED ON qui s’éteint pendant le câblage signale presque toujours un court-circuit entre 5V et GND : le fusible a coupé. On débranche, on retire le fil fautif, on rebranche : le fusible se réarme seul après quelques secondes. RESET relance seulement le programme ; il ne supprime pas le court-circuit.',
         indice: 'Que fait le fusible tant que le court-circuit est là ?' } },
     { id: 'prof4', titre: 'La suite',
-      texte: <>Suite de la série « Arduino sans peur » : <strong>brancher et téléverser</strong> (carte, port, pilote des clones) est disponible, avec le bouton ci-dessous. À venir : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
+      texte: <>Suite de la série « Arduino sans peur » : <strong>brancher et téléverser</strong> (carte, port, pilote des clones) est disponible, avec le bouton ci-dessous. Ensuite : <strong>lire et modifier le programme</strong> (setup, loop, moniteur et traceur série), puis <strong>piloter la carte depuis l’ordinateur</strong>, jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
       tache: null },
   ];
   const ETAPES = parc === 1 ? ETAPES1 : ETAPES2;
@@ -443,7 +444,8 @@ export function SimulationArduinoMontage() {
   const fin = parc === 1
     ? <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
-      <button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défi</button></span>
+      <button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défi</button>
+      <BoutonSuiteArduino vers={463} libelle="Suite : brancher et téléverser"/></span>
     : <span style={{ display: 'grid', gap: 8 }}><FinEnseignant/><button onClick={() => setParc(1)} style={styleBouton(false, '#334155')}>Revenir au parcours des élèves</button></span>;
 
   const hypotheses = (
@@ -487,6 +489,7 @@ export function SimulationArduinoMontage() {
         /* téléphone : l'atelier collé en bas de l'écran garde sa pleine largeur (on y plante des fils) ; on fait défiler dans le cadre */
         @media (max-width: 700px) { [data-scene-haut]:has(.am-banc) { max-height: 56vh; } [data-scene-haut] .am-banc svg { max-height: none !important; } }
       `}</style>
+      <LigneSerieArduino courant={462}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Arduino sans peur (1) : le montage</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
