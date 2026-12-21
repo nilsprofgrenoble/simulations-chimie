@@ -1755,7 +1755,7 @@ if (lienFiche && lienFiche.invalide) {
   else { $('lienInvalideTitre').textContent = 'Cette copie est incomplète.'; $('lienInvalideTexte').textContent = 'Vous pouvez recommencer la fiche ci-dessous.'; }
 }
 // assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
-if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221l'; document.body.appendChild(s); }
+if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221m'; document.body.appendChild(s); }
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
