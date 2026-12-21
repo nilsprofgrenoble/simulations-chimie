@@ -305,18 +305,25 @@
     '<strong>Guillemets.</strong> <code>\'z\'</code> (simples) pour <strong>un caractère</strong> ; <code>"z"</code> (doubles) pour du texte. <code>c == "z"</code> ne compile pas.',
     '<strong><code>Serial.available()</code> oublié.</strong> Sans ce test, <code>Serial.read()</code> renvoie -1 quand rien n’est arrivé : le programme « lit » une commande à vide à chaque tour.'
   ];
+  const MINIMUM = "// à placer au début de loop(), sans toucher au reste\nif (Serial.available() > 0) {   // la page a-t-elle envoyé un caractère ?\n  char c = Serial.read();       // je le lis\n  if (c == 'z') {               // c'est « z »\n    // ← ICI : vos lignes (ce que doit faire la carte)\n  }\n}";
   function aideBoutons(ajouter) {
     const d = el('section', { id: 'asAideBoutons', className: 'aideCodeP' });
-    d.append(el('div', { className: 'bandeauCode', innerHTML: '<span class="pict">?</span><div><strong>Un bouton, ça marche comment ? Votre programme doit lire la commande.</strong><br>Quand l’élève clique, la page envoie à la carte <strong>un caractère</strong> (la « commande », par exemple <code>z</code>) par le câble USB. <strong>Rien ne se passe tout seul</strong> : c’est le programme qui doit lire ce caractère et agir.</div>' }));
+    d.append(el('div', { className: 'bandeauCode', innerHTML: '<span class="pict">?</span><div><strong>Un bouton : la page envoie une lettre, votre programme la lit.</strong><br>Rien ne se passe tout seul : sans ces lignes dans le programme, le bouton ne fait rien.</div>' }));
     const repli = el('button', { type: 'button', className: 'repli', textContent: 'Replier ▲' });
     repli.onclick = () => { const r = d.classList.toggle('replie'); repli.textContent = r ? 'Déplier ▼' : 'Replier ▲'; };
     d.firstChild.append(repli);
-    const schema = el('div', { className: 'exCode' });
-    schema.append(el('strong', { textContent: 'Le trajet d’une commande' }));
-    schema.append(el('div', { className: 'flux', innerHTML: '<div class="envoi"><span class="etq">L’élève clique</span><div class="boutonEx">Remettre à zéro</div></div><div class="fleche">→</div><div class="envoi"><span class="etq">La page envoie</span><code>z</code></div><div class="fleche">→</div><div class="rien"><span class="etq">La carte lit et agit</span><code>char c = Serial.read();</code><code>if (c == \'z\') { … }</code></div>' }));
-    schema.append(el('div', { className: 'petit', innerHTML: 'Dans l’assistant (liste ci-dessus) : <strong>Commande</strong> = ce que la page envoie (ici <code>z</code>, un seul caractère) ; <strong>Nom du bouton</strong> = ce que lit l’élève, en mots de laboratoire.' }));
-    d.append(schema);
-    d.append(el('div', { className: 'bien', textContent: '✓ À faire : choisir le modèle qui ressemble à votre programme (« Copier »), puis « Ajouter ce bouton »' }));
+    const mini = el('div', { className: 'exCode' });
+    mini.append(el('strong', { textContent: 'Le minimum : 3 gestes' }));
+    mini.append(el('ol', { style: 'margin:6px 0 6px 18px;padding:0', innerHTML: '<li>Choisissez <strong>une lettre</strong> pour votre bouton (ici « z »).</li><li>Collez ces lignes <strong>au début de <code>loop()</code></strong> dans votre programme, et à la place de la ligne « ICI », écrivez <strong>vos propres lignes</strong>. Gardez tout le reste.</li><li>Dans la liste ci-dessus : <strong>Commande</strong> = <code>z</code>, <strong>Nom du bouton</strong> = ce que lit l’élève (« Remettre à zéro »).</li>' }));
+    mini.append(el('div', { className: 'flux', innerHTML: '<pre>' + esc(MINIMUM) + '</pre>' }));
+    mini.append(el('div', { className: 'petit', innerHTML: 'Il faut aussi <code>Serial.begin(9600);</code> dans <code>setup()</code> : vous l’avez déjà si votre carte envoie des mesures.' }));
+    mini.append(el('div', { className: 'rangBtn' },
+      el('button', { textContent: 'Copier ces lignes', onclick: () => copierTexte(MINIMUM, 'Lignes copiées : collez-les au début de loop() (Ctrl + V).') }),
+      el('button', { textContent: 'Ajouter le bouton « z » à ma liste', onclick: () => { ajouter([{ code: 'z', nom: 'Remettre à zéro' }]); toast('Bouton ajouté à la liste : changez son nom si besoin.'); } })));
+    d.append(mini);
+    const plus = el('details', { className: 'exCode' });
+    plus.append(el('summary', { innerHTML: '<strong>Deux boutons ? Un nombre ? Un programme complet à copier</strong>' }));
+    plus.append(el('div', { className: 'flux', innerHTML: '<div class="envoi"><span class="etq">L’élève clique</span><div class="boutonEx">Remettre à zéro</div></div><div class="fleche">→</div><div class="envoi"><span class="etq">La page envoie</span><code>z</code></div><div class="fleche">→</div><div class="rien"><span class="etq">La carte lit et agit</span><code>char c = Serial.read();</code><code>if (c == \'z\') { … }</code></div>' }));
     for (const o of COMMANDES) {
       const bloc = el('div', { className: 'exCode' });
       bloc.append(el('strong', { textContent: o.titre }));
@@ -326,10 +333,14 @@
       bloc.append(el('div', { className: 'rangBtn' },
         el('button', { textContent: 'Copier ce code', onclick: () => copierTexte(o.code, 'Code copié : collez-le dans votre programme (Ctrl + V).') }),
         el('button', { textContent: o.remplir.length > 1 ? 'Ajouter ces boutons à ma liste' : 'Ajouter ce bouton à ma liste', onclick: () => { ajouter(o.remplir); toast(o.remplir.length > 1 ? 'Boutons ajoutés à la liste.' : 'Bouton ajouté à la liste.'); } })));
-      d.append(bloc);
+      plus.append(bloc);
     }
-    d.append(el('div', { className: 'indiceCode', innerHTML: '<strong>Pièges classiques</strong><ul style="margin:6px 0 0 18px;padding:0">' + PIEGES_COMMANDES.map(t => '<li style="margin-bottom:4px">' + t + '</li>').join('') + '</ul>' }));
-    d.append(el('p', { className: 'petit', innerHTML: 'Pour comprendre pas à pas, sans carte : la simulation <a href="/?sim=466" target="_blank" rel="noopener">« Arduino sans peur (4) : piloter la carte depuis l’ordinateur »</a> (un moniteur série simulé où l’on envoie des caractères). « Ajouter ce bouton » ajoute seulement la ligne dans la liste plus haut ; il ne modifie pas votre programme : copiez le code vous-même.' }));
+    d.append(plus);
+    const pieges = el('details', { className: 'exCode' });
+    pieges.append(el('summary', { innerHTML: '<strong>Mon bouton ne fait rien : les pièges classiques</strong>' }));
+    pieges.append(el('ul', { style: 'margin:6px 0 0 18px;padding:0', innerHTML: PIEGES_COMMANDES.map(t => '<li style="margin-bottom:4px">' + t + '</li>').join('') }));
+    d.append(pieges);
+    d.append(el('p', { className: 'petit', innerHTML: 'Pour comprendre pas à pas, sans carte : la simulation <a href="/?sim=466" target="_blank" rel="noopener">« Arduino sans peur (4) : piloter la carte depuis l’ordinateur »</a>. « Ajouter » ne remplit que la liste plus haut : il ne modifie pas votre programme.' }));
     return d;
   }
   let indiceCle = '';
@@ -424,7 +435,7 @@
     const propo = el('div', { id: 'asPropo' }), alerte = el('div', { id: 'asLitRien' });
     const maj = () => {
       propo.innerHTML = ''; alerte.innerHTML = '';
-      if (D.programme.trim() && !litLaSerie(D.programme)) alerte.append(el('div', { className: 'indiceCode', innerHTML: '<strong>Votre programme ne lit aucune commande</strong> (pas de <code>Serial.available()</code> ni de <code>Serial.read()</code>) : ' + (D.boutons.length ? 'les boutons ci-dessus <strong>n’auraient aucun effet</strong>.' : 'des boutons n’auraient aucun effet.') + ' Passez à l’étape suivante, ou ajoutez ce code (modèle 1 de l’encart ci-dessous).' }));
+      if (D.programme.trim() && !litLaSerie(D.programme)) alerte.append(el('div', { className: 'indiceCode', innerHTML: '<strong>Votre programme ne lit aucune commande</strong> (pas de <code>Serial.available()</code> ni de <code>Serial.read()</code>) : ' + (D.boutons.length ? 'les boutons ci-dessus <strong>n’auraient aucun effet</strong>.' : 'des boutons n’auraient aucun effet.') + ' Passez à l’étape suivante, ou ajoutez les lignes de l’encart ci-dessous.' }));
       const dejaCodes = new Set(D.boutons.map(b => b.code)), trouves = repererCommandes(D.programme).filter(c => !dejaCodes.has(c));
       if (trouves.length) propo.append(el('span', { className: 'petit', textContent: 'Commandes repérées dans votre programme : ' }));
       trouves.slice(0, 12).forEach(c => propo.append(el('button', { textContent: '+ « ' + c + ' »', onclick: () => { if (D.boutons.length < MAXN.boutons) { D.boutons.push({ code: c, nom: '' }); appliquer(); dessiner(); maj(); } } })));
