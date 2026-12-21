@@ -179,13 +179,15 @@ function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true
     strokeWidth: organeActif === id ? 3 : 1.5,
     fill: organeActif === id ? '#fff7ed' : 'white',
   });
+  // Cadrage : sans les flèches d'énergie (guidé, défi), le haut du dessin (prise électrique) est vide : on le coupe
+  const haut = vueSimple ? 0 : montrerEnergies ? 20 : 54, bas = vueSimple || organeActif ? 330 : 306;   // bas : la légende de l'organe actif descend jusqu'à 318
   return (
     <div style={{ ...styleBoite, padding: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
         <button onClick={() => setVueSimple(v => !v)}
           style={stylePetitBouton(true, '#0284c7')}>{vueSimple ? 'Vue détaillée' : 'Vue simplifiée'}</button>
       </div>
-      <svg viewBox="0 0 420 330" style={{ width: '100%', maxWidth: 640 }} role="img"
+      <svg viewBox={`0 ${haut} 420 ${bas - haut}`} style={{ width: '100%', maxWidth: 640 }} role="img"
         aria-label={`Schéma de la ${machine === 'pac' ? 'pompe à chaleur' : 'machine frigorifique'} : ${vueSimple ? 'diagramme de bilan de la machine thermique réceptrice' : 'circuit du fluide entre l\'évaporateur, le compresseur, le condenseur et le détendeur, avec les deux sources'}.`}>
         <defs>
           <marker id="fle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
