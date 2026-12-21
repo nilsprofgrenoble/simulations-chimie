@@ -136,7 +136,18 @@
   // ---------- interface ----------
   const st = document.createElement('style');
   st.textContent = `
-  #assistant { border: 2px solid var(--bleu); }
+  #assistant { border: 3px solid var(--bleu); background: #f2f8fe; box-shadow: 0 4px 14px rgba(28,100,170,.18); margin-bottom: 14px; }
+  #assistant::before { content: 'ESPACE DU PROFESSEUR : vous préparez votre page ici'; display: block; margin: -3px -3px 10px; padding: 7px 14px; background: var(--bleu); color: #fff; font-size: .78rem; font-weight: 800; letter-spacing: .05em; border-radius: 8px 8px 0 0; }
+  #assistant #asPied { position: sticky; bottom: 0; z-index: 6; background: #f2f8fe; padding: 10px 0; border-top: 2px solid #c8d9ea; }
+  #assistant #asPied button.plein, #assistant #asSuite { font-size: 1.05rem; padding: 10px 22px; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  #asEleve { display: flex; flex-direction: column; gap: 12px; border: 3px dashed #7b8da3; border-radius: 14px; padding: 0 12px 12px; background: #fff; }
+  #asEleveTete { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin: 0 -12px; padding: 10px 14px; background: #3d4f66; color: #fff; border-radius: 10px 10px 0 0; }
+  #asEleveTete span { font-weight: 800; letter-spacing: .03em; }
+  #asEleveTete button, #asAideCode .repli { background: #fff; color: #1c2430; border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 700; cursor: pointer; font-size: .85rem; }
+  #asAideCode .repli { margin-left: auto; flex: none; }
+  #asEleve.replie > :not(#asEleveTete) { display: none; }
+  #asEleve.replie { padding-bottom: 0; } #asEleve.replie #asEleveTete { border-radius: 10px; margin-bottom: 0; }
+  #asAideCode.replie > :not(.bandeauCode) { display: none; } #asAideCode.replie { padding-bottom: 0; } #asAideCode.replie .bandeauCode { margin-bottom: 0; border-radius: 6px; }
   #assistant h2 { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
   #asEtapes { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; padding: 0; list-style: none; }
   #asEtapes li { font-size: .8rem; font-weight: 650; color: var(--doux); border: 1px solid var(--bord); border-radius: 999px; padding: 3px 11px; background: #fff; }
@@ -174,7 +185,7 @@
   #asActions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
   #asPropo { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
   #asPropo button { padding: 4px 11px; font-size: .88rem; }
-  #asApercu { margin: 6px 0 4px; font-weight: 650; color: var(--bleu); }`;
+  #asEleveTete small { opacity: .85; font-size: .8rem; }`;
   document.head.appendChild(st);
 
   const sec = document.createElement('section');
@@ -182,8 +193,17 @@
   sec.innerHTML = '<h2><span>Créer votre expérience : « J’ai mon montage »</span><button class="discret" id="asReset" title="Efface le brouillon et recommence">Recommencer</button></h2><ol id="asEtapes"></ol><div id="asCorps"></div><div id="asPied"><button id="asRetour">← Retour</button><button class="plein" id="asSuite">Suivant →</button></div>';
   const main = document.querySelector('main');
   main.insertBefore(sec, main.firstChild);
-  const ap = document.createElement('div'); ap.id = 'asApercu'; ap.textContent = 'Ci-dessous : la page telle que vos élèves la verront (les colonnes que vous cacherez y apparaissent encore ici, pas chez eux).';
-  main.insertBefore(ap, sec.nextSibling);
+  // tout ce qui suit l'assistant est la page de l'élève : encadrée, avec un bandeau et un bouton pour la replier
+  const eleve = document.createElement('div'); eleve.id = 'asEleve';
+  const tete = document.createElement('div'); tete.id = 'asEleveTete';
+  const teteTxt = document.createElement('span'); teteTxt.textContent = 'APERÇU : la page telle que vos élèves la verront';
+  const teteNote = document.createElement('small'); teteNote.textContent = 'Les colonnes que vous cachez y apparaissent encore ici, pas chez eux.';
+  const teteBtn = document.createElement('button'); teteBtn.type = 'button'; teteBtn.textContent = 'Replier l’aperçu'; teteBtn.setAttribute('aria-expanded', 'true');
+  teteBtn.onclick = () => { const r = eleve.classList.toggle('replie'); teteBtn.textContent = r ? 'Déplier l’aperçu' : 'Replier l’aperçu'; teteBtn.setAttribute('aria-expanded', r ? 'false' : 'true'); if (!r) demanderTrace(); };
+  const gauche = document.createElement('div'); gauche.style.cssText = 'display:flex;flex-direction:column;gap:2px'; gauche.append(teteTxt, teteNote);
+  tete.append(gauche, teteBtn); eleve.append(tete);
+  while (sec.nextSibling) eleve.append(sec.nextSibling);
+  main.append(eleve);
 
   let etape = depart === 'copie' ? 1 : 0, dernierNb = -1, resultat = null;
   const corps = $('asCorps');
@@ -233,6 +253,9 @@
   function aideCode() {
     const d = el('section', { id: 'asAideCode', className: 'aideCodeP' });
     d.append(el('div', { className: 'bandeauCode', innerHTML: '<span class="pict">!</span><div><strong>Avant de brancher : que doit envoyer votre programme ?</strong><br>La page trace des <strong>nombres</strong>. Un programme qui écrit des mots autour du nombre (<code>Tension : 1.19 V</code>) ne donne <strong>aucune courbe</strong>.</div>' }));
+    const repli = el('button', { type: 'button', className: 'repli', textContent: 'Replier ▲' });
+    repli.onclick = () => { const r = d.classList.toggle('replie'); repli.textContent = r ? 'Déplier ▼' : 'Replier ▲'; };
+    d.firstChild.append(repli);
     const vars = el('div', { className: 'exCode' });
     vars.append(el('strong', { textContent: 'D’abord : les variables utilisées dans les exemples' }));
     vars.append(el('div', { className: 'flux', innerHTML: '<pre>' + esc(PROG_VARIABLES) + '</pre><div class="defs"><span class="etq">Ce que veulent dire les noms</span><dl><dt><code>tension</code></dt><dd>la mesure lue sur la broche A0, convertie en volts (0 à 5 V)</dd><dt><code>courant</code></dt><dd>une deuxième mesure, si vous en avez une (sinon ignorez-la)</dd><dt><code>millis() / 1000.0</code></dt><dd>seulement pour le modèle 3, à écrire dans <code>loop()</code> (pas dans <code>setup()</code>) : le temps écoulé depuis le démarrage de la carte, en secondes</dd><dt><code>analogRead(A0)</code></dt><dd>un nombre de 0 à 1023 qui correspond à 0 à 5 V</dd></dl></div>' }));
