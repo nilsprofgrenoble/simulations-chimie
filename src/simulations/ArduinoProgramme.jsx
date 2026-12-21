@@ -383,7 +383,7 @@ export function SimulationArduinoProgramme() {
       case 'prof0': return { cfg: { touch: toucherLire, carte: true, lecture: LECT, moniteur: true }, apres: explLigne };
       case 'prof2': return { cfg: { carte: true, lecture: LECT, moniteur: true, tele: true, verif: true, champs: { broche: [8, 7, 13], d1: DELAIS, d2: DELAIS }, commentables: { pinMode: true, delay2: true } } };
       case 'noel': {
-        const N = S.noel, ev = G.evaluer(N.niv, S.carte.prog), fete = !!N.fait[2] || (N.niv === 2 && ev.ok);
+        const N = S.noel, ev = G.evaluer(N.niv, S.carte.prog), fete = G.sapinTermine(N.fait, N.niv, ev.ok);
         const niveau = n => maj(s => ({ ...fraicheNoel(n, { ...s.noel.fait, [s.noel.niv]: s.noel.fait[s.noel.niv] || G.evaluer(s.noel.niv, s.carte.prog).ok }), pour: s.pour }));
         return { cfg: { carte: true, sapin: A => <SapinGuirlande lum={G.lumieres(A.etat)} fete={fete}/>, lecture: LECT, moniteur: false, tele: true, verif: false, champs: G.CHAMPS[N.niv] },
           pulse: S.nTele ? null : Object.keys(G.CHAMPS[N.niv])[0],
@@ -505,10 +505,12 @@ export function SimulationArduinoProgramme() {
         options: ['La broche du programme, celle du fil, puis pinMode', 'Le port COM choisi dans le menu Outils du logiciel', 'La vitesse du moniteur série, en bas de la fenêtre', 'Le câble USB, qui est peut-être un câble de charge'],
         expl: 'Si le téléversement réussit, le câble, le port et la carte sont bons. Reste le programme et le câblage : même numéro de broche des deux côtés, et pinMode(…, OUTPUT) présent dans setup().',
         indice: '« Téléversement terminé » : qu’est-ce que cela prouve déjà sur le câble et le port ?' } },
-    ...(AVEC_NOEL ? [{ id: 'noel', titre: 'Défi de Noël (facultatif) : allumer la guirlande',
-      texte: <>Un petit défi pour fêter la fin d’année, <strong>sans aucune chimie</strong>. Trois LED décorent un sapin : rouge sur la broche 8, jaune sur la 9, bleue sur la 10. Vous n’écrivez jamais de code : vous <strong>choisissez les mots orange</strong> dans les listes, comme vos élèves, puis vous téléversez.<ul style={ULS}>
-        <li><strong>Niveau 1</strong> : allumer la guirlande.</li>
-        <li><strong>Niveau 2</strong> : un chenillard, une boule après l’autre.</li></ul>Une dizaine de minutes. Cette étape est facultative : passez-la si vous préférez.</>,
+    ...(AVEC_NOEL ? [{ id: 'noel', titre: 'Défi de Noël (facultatif) : allumer les guirlandes',
+      texte: <>Un petit défi pour fêter la fin d’année, <strong>sans aucune chimie</strong>. Trois guirlandes décorent un sapin : rouge sur la broche 8, jaune sur la 9, bleue sur la 10. Vous n’écrivez jamais de code : vous <strong>choisissez les mots orange</strong> dans les listes, comme vos élèves, puis vous téléversez. Quatre modes, à faire dans l’ordre ou dans celui que vous voulez :<ul style={ULS}>
+        <li><strong>Mode 1</strong> : tout allumé.</li>
+        <li><strong>Mode 2</strong> : les unes après les autres, une seule à la fois.</li>
+        <li><strong>Mode 3</strong> : tout clignote ensemble.</li>
+        <li><strong>Mode 4</strong> : en alternance, la jaune à contretemps des deux autres.</li></ul>Une dizaine de minutes pour les quatre. Cette étape est facultative : passez-la si vous préférez.</>,
       tache: null }] : []),
     { id: 'prof3', titre: 'Ce que la simulation ne montre pas',
       texte: <><ul style={ULS}>
@@ -541,7 +543,7 @@ export function SimulationArduinoProgramme() {
       <li><strong>Liaison série</strong> : 9600 bauds des deux côtés ; un programme qui parle à 115200 bauds donne des caractères illisibles dans un moniteur réglé à 9600 (les caractères dessinés sont inventés).</li>
       <li><strong>Mesure</strong> : thermistance (CTN 10{NB}kΩ) côté 5{NB}V et résistance de 10{NB}kΩ côté GND, comme dans la simulation 1 ; N = 455 environ à 20{NB}°C, et N augmente quand on chauffe la thermistance.</li>
       <li>Interface simplifiée, <strong>inspirée</strong> du logiciel Arduino, sans copie de son dessin ni de son logo.</li>
-      {AVEC_NOEL && <li><strong>Défi de Noël</strong> : trois LED, chacune avec sa résistance (non dessinée), sur les broches 8, 9 et 10 ; les trous du programme se remplissent par des choix, jamais par de la saisie libre. La réussite est jugée sur ce que fait le programme <strong>téléversé dans la carte</strong>, pas sur son texte. Une boule du chenillard change d’état au plus 2 fois par seconde (delay d’au moins 150{NB}ms) : pas de lumière qui clignote trop vite. Sans pinMode(…, OUTPUT), digitalWrite(…, HIGH) ne fait briller la LED que très faiblement.</li>}
+      {AVEC_NOEL && <li><strong>Défi de Noël</strong> : trois guirlandes de {G.NB_LED} LED en parallèle, chaque LED avec sa résistance (non dessinée), sur les broches 8, 9 et 10 ; les {G.NB_LED} LED d’une guirlande sont donc toujours dans le même état. On suppose des LED économes (environ 2{NB}mA chacune, soit 10{NB}mA par broche) : une broche de carte Uno est prévue pour 20{NB}mA (40{NB}mA est un maximum à ne jamais atteindre) ; avec de grosses LED ou des guirlandes plus longues, il faudrait un transistor entre la broche et la guirlande, non traité ici. Les trous du programme se remplissent par des choix, jamais par de la saisie libre, et chaque mode est un programme complet : ce langage simplifié n’a ni variable ni test, on ne change donc pas de mode en route. La réussite est jugée sur ce que fait le programme <strong>téléversé dans la carte</strong>, pas sur son texte. Une guirlande ne s’allume jamais plus de 3 fois par seconde (au plus 2,2 : delay d’au moins 150{NB}ms) : pas de lumière qui clignote trop vite. Sans pinMode(…, OUTPUT), digitalWrite(…, HIGH) ne fait briller les LED que très faiblement.</li>}
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
   const aEssayer = (
