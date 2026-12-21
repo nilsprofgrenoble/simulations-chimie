@@ -1,8 +1,10 @@
 // Carte « Étalonnage du capteur » de la page Arduino en direct (fiche avec etalonnage: { x, y, programme }).
 // L'élève lit la tension sur la page et TAPE LUI-MÊME chaque couple (h ; V) : la page ne prend aucun point automatiquement
 // (comme au bac, il saisit, trace et modélise). « Modéliser par une droite » = régression linéaire, comme un tableur.
-// Chargée par arduino-direct.html ; utilise les globales de la page : fiche, titre, progActif, toast, esc.
-/* global fiche, titre, progActif, toast, esc */
+// Variante « generique: true » (fiche d'un collègue, issue d'un lien) : visible d'emblée, sans programme imposé, texte neutre construit ici
+// avec les seuls noms (échappés) venus du lien ; la « consigne » en HTML n'existe que dans les fiches du catalogue, jamais dans un lien.
+// Chargée par arduino-direct.html ; utilise les globales de la page : fiche, titre, progActif, toast, esc, lienFiche.
+/* global fiche, titre, progActif, toast, esc, lienFiche */
 (function () {
   const conf = fiche.etalonnage;
   if (!conf) return;
@@ -11,7 +13,7 @@
   const lab = G => G.unite ? `${G.nom} (${G.unite})` : G.nom;
   const enUnites = () => [Y, X].filter(G => G.unite).map(G => `${G.nom} en ${G.unite}`).join(', ');
   const precis = (u, r2) => (u ? u + ' ; ' : '') + r2;
-  const CLE = 'arduino-direct:' + titre + ':etalonnage';
+  const CLE = 'arduino-direct:' + titre + ':etalonnage' + (conf.generique && typeof lienFiche !== 'undefined' && lienFiche && lienFiche.empreinte ? ':' + lienFiche.empreinte : '');
   const fr = (x, n) => { const t = x.toPrecision(n); return (/e/.test(t) ? String(Number(t)) : t).replace('.', ',').replace('-', '−'); };
   const lireNb = s => { const t = String(s).trim().replace(',', '.').replace('−', '-'); return t === '' || !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? NaN : Number(t); };
 
@@ -38,7 +40,7 @@
   const carte = document.createElement('details');
   carte.className = 'carte apresGraphe'; carte.id = 'carteEtal'; carte.open = true;
   carte.innerHTML = `<summary>${esc(conf.titre || 'Étalonnage du capteur')} : ${esc(Y.nom)} = f(${esc(X.nom)})</summary>
-    <div class="petit">${conf.consigne || `Pour chaque profondeur <strong>${esc(Y.nom)}</strong> de l’embout, attendez que la tension se stabilise, lisez-la (« Dernière mesure » ou graphique), puis <strong>notez vous-même</strong> les deux valeurs dans le tableau. Virgule ou point décimal.`}</div>
+    <div class="petit">${conf.generique ? `Pour chaque valeur connue de <strong>${esc(Y.nom)}</strong>, attendez que <strong>${esc(X.nom)}</strong> se stabilise, lisez-la (« Dernière mesure » ou graphique), puis <strong>notez vous-même</strong> les deux valeurs dans le tableau. Avec au moins deux points, cliquez sur « Modéliser par une droite ».` : conf.consigne || `Pour chaque profondeur <strong>${esc(Y.nom)}</strong> de l’embout, attendez que la tension se stabilise, lisez-la (« Dernière mesure » ou graphique), puis <strong>notez vous-même</strong> les deux valeurs dans le tableau. Virgule ou point décimal.`}</div>
     <div class="etGrille">
       <div>
         <table><thead><tr><th>n°</th><th>${esc(lab(Y))}</th><th>${esc(lab(X))}</th><th></th></tr></thead><tbody id="etCorps"></tbody></table>
@@ -108,7 +110,7 @@
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, larg, haut);
     const P = points(), m = modele && P.length >= 2 ? regression(P) : null;
     const xs = P.map(p => p[0]), ys = P.map(p => p[1]);
-    const vide = conf.axesVides || { x: 2, y: 30 };   // axes du graphique tant que le tableau est vide
+    const vide = conf.axesVides || (conf.generique ? { x: 5, y: 10 } : { x: 2, y: 30 });   // axes du graphique tant que le tableau est vide
     const gx = graduer(Math.min(0, ...xs), xs.length ? Math.max(...xs) : vide.x), gy = graduer(Math.min(0, ...ys), ys.length ? Math.max(...ys) : vide.y);
     const g = 58, d = 16, h0 = 14, bas = 46, W = larg - g - d, H = haut - h0 - bas;
     const px = x => g + (x - gx.min) / (gx.max - gx.min) * W, py = y => h0 + H - (y - gy.min) / (gy.max - gy.min) * H;
@@ -177,11 +179,11 @@
   };
 
   // ouverte quand le programme d'étalonnage est choisi ; repliée sinon (sauf tableau vide : cachée)
-  let progVu = null;
+  let progVu = conf.generique ? '' : null;   // variante générique : on applique la règle dès le premier passage
   setInterval(() => {
     const p = typeof progActif !== 'undefined' && progActif ? progActif.fichier : null;
     if (p === progVu) return; progVu = p;
-    const etal = p === conf.programme, rempli = lignes.some(l => l[0] !== '' || l[1] !== '');
+    const etal = !!conf.generique || p === conf.programme, rempli = lignes.some(l => l[0] !== '' || l[1] !== '');
     carte.hidden = !etal && !rempli; carte.open = etal;
     if (carte.open) tracer();
   }, 300);

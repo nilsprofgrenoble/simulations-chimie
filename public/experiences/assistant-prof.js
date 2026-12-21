@@ -1,0 +1,326 @@
+// Assistant « J'ai mon montage » (V1) : un collègue qui a déjà une carte et un programme écrit la fiche de son TP, sans code.
+// Chargé par arduino-direct.html quand l'adresse contient « ?creer=1 » ou un lien de copie « #c=… ». Six étapes, une à la fois :
+//   1 Brancher · 2 Nommer · 3 Aperçu · 4 Boutons · 5 Part laissée aux élèves · 6 Votre lien (QR, essai élève, feuille pour la salle, copie pour un collègue)
+// Il lit la page comme le fait modele-direct.js (globales : essais, nbCol, $('titres')…) et ne modifie le moteur que par
+// construireBoutons() et les champs de la page. Rien n'est envoyé nulle part : le brouillon reste dans ce navigateur, la fiche voyage dans le lien.
+/* global $, esc, toast, construireBoutons, lienFiche, FicheLien, essais, nbCol */
+(function () {
+  'use strict';
+  if (!window.FicheLien) return;
+  const CLE = 'arduino-direct:creation:brouillon';
+  const MAXN = FicheLien.MAX;
+  const ETAPES = ['Brancher', 'Nommer', 'Aperçu', 'Boutons', 'Part des élèves', 'Votre lien'];
+
+  // ---------- brouillon ----------
+  const vide = () => ({ titre: '', sousTitre: '', niveau: '', vitesse: 9600, fin: 'nl', colonnes: [], boutons: [], part: 'pret', etal: { i: 0, nom: '', unite: '' }, joindre: true, exemple: null, matos: '', cablage: '', vigilance: '', programme: '' });
+  let D = vide(), depart = 'neuf';
+  if (lienFiche && lienFiche.L) {
+    const L = lienFiche.L;
+    D = { ...D, ...L, etal: L.etal || D.etal, joindre: !!L.exemple }; depart = 'copie';
+  } else {
+    try { const b = JSON.parse(localStorage.getItem(CLE) || 'null'); if (b && typeof b === 'object' && !Array.isArray(b)) { D = { ...D, ...b }; if (b.colonnes && b.colonnes.length) depart = 'brouillon'; } } catch { /* brouillon illisible : on repart de zéro */ }
+  }
+  if (!Array.isArray(D.colonnes)) D.colonnes = []; if (!Array.isArray(D.boutons)) D.boutons = [];
+  let sauveH = 0;
+  const sauver = () => { clearTimeout(sauveH); sauveH = setTimeout(() => { try { localStorage.setItem(CLE, JSON.stringify(D)); } catch { /* stockage plein ou interdit : le lien reste possible */ } }, 300); };
+  const lab = c => (c.unite ? c.nom + ' (' + c.unite + ')' : c.nom);
+
+  // ---------- page : aperçu en direct ----------
+  function appliquer() {
+    const t = D.titre.trim() || 'Mesures Arduino en direct';
+    $('titrePage').textContent = t; document.title = t + ' · Paillasse virtuelle';
+    $('sousTitre').textContent = D.sousTitre.trim() || 'Mesures en direct d’une carte Arduino';
+    $('niveau').textContent = D.niveau; $('niveau').hidden = !D.niveau.trim();
+    if (D.colonnes.length) {
+      const v = D.colonnes.map(c => lab(c).replace(/;/g, ',')).join(';');
+      if ($('titres').value !== v) { $('titres').value = v; $('titres').dispatchEvent(new Event('input', { bubbles: true })); }
+    }
+    if (String($('vitesse').value) !== String(D.vitesse)) $('vitesse').value = String(D.vitesse);
+    if ($('finLigne').value !== D.fin) $('finLigne').value = D.fin;
+    construireBoutons(D.boutons.map(b => ({ code: b.code, nom: b.nom || b.code })));
+    sauver();
+  }
+  function assurerColonnes() {
+    const noms = $('titres').value.split(';').map(s => s.trim()), n = Math.max(nbCol, D.colonnes.length);
+    while (D.colonnes.length < n) {
+      const i = D.colonnes.length, t = noms[i] || '', m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(t);
+      D.colonnes.push({ nom: (m ? m[1] : t) || 'Mesure ' + (i + 1), unite: m ? m[2] : '', masquee: false });
+    }
+  }
+  const essaiReel = () => { const ok = essais.filter(e => e.lignes.length && !/^(Démonstration|Exemple)/.test(e.nom || '')); return ok.length ? ok[ok.length - 1] : null; };
+
+  // mesures d'exemple : colonnes visibles seulement, au plus 60 points, 4 chiffres significatifs, période d'échantillonnage moyenne
+  function calculerExemple() {
+    const e = essaiReel(); if (!e || e.lignes.length < 5) return false;
+    const vis = D.colonnes.map((c, i) => c.masquee ? -1 : i).filter(i => i >= 0), L = e.lignes;
+    const pas = Math.max(1, Math.ceil(L.length / 60)), choix = [];
+    for (let i = 0; i < L.length; i += pas) choix.push(L[i]);
+    if (choix[choix.length - 1] !== L[L.length - 1]) choix.push(L[L.length - 1]);
+    const lignes = choix.map(l => (vis.length ? vis : l.v.map((_, i) => i)).map(i => l.v[i])).filter(r => r.every(x => Number.isFinite(x)));
+    const dt = L.length > 1 ? (L[L.length - 1].t - L[0].t) / (L.length - 1) : 1;
+    if (lignes.length < 2) return false;
+    D.exemple = { dt: Number((dt > 0 ? dt : 1).toPrecision(3)), lignes: lignes.map(r => r.map(x => Number(x.toPrecision(4)))) };
+    return true;
+  }
+
+  // ---------- commandes repérées dans un programme collé ----------
+  function repererCommandes(prog) {
+    const trouve = new Map();
+    for (const m of prog.matchAll(/(?:==\s*|case\s+)'([ -~])'/g)) if (m[1] !== '\\' && !trouve.has(m[1])) trouve.set(m[1], m[1]);
+    for (const m of prog.matchAll(/(?:==\s*|\.equals\(\s*|\.startsWith\(\s*)"([ -~]{1,16})"/g)) if (!trouve.has(m[1])) trouve.set(m[1], m[1]);
+    return [...trouve.keys()];
+  }
+
+  // ---------- liens, QR, impression ----------
+  const base = () => location.origin + location.pathname;
+  const versL = () => FicheLien.valider(FicheLien.compacter(D, true));
+  async function liens() {
+    if (D.joindre) calculerExemple(); else D.exemple = null;
+    const L = versL(), el = await FicheLien.lienEleve(L, base());
+    let copie = base() + '#c=' + await FicheLien.ecrire(L, true), copieAllegee = false;
+    if (copie.length > FicheLien.LIMITE_LIEN - 200) { copie = base() + '#c=' + await FicheLien.ecrire({ ...L, programme: '' }, true); copieAllegee = true; }
+    return { L, el, copie, copieAllegee };
+  }
+  function chargerQR() {
+    return new Promise((ok, ko) => {
+      if (window.qrcode) return ok();
+      const s = document.createElement('script'); s.src = 'vendor/qrcode-generator-1.4.4.js'; s.onload = () => ok(); s.onerror = () => ko(new Error('qr')); document.head.appendChild(s);
+    });
+  }
+  const svgQR = lien => { const q = window.qrcode(0, 'L'); q.addData(lien); q.make(); return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true }); };
+  async function copierTexte(t, ok) {
+    try { await navigator.clipboard.writeText(t); toast(ok); } catch {
+      const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+      try { document.execCommand('copy'); toast(ok); } catch { toast('La copie n’a pas marché : sélectionnez le lien et copiez-le à la main.'); }
+      a.remove();
+    }
+  }
+  const CSS_IMP = '@page{size:A4 portrait;margin:14mm}body{font-family:system-ui,Arial,sans-serif;color:#1c2430;margin:0}h1{font-size:26px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}.sous{color:#5b6675;font-size:15px}' +
+    '.niv{display:inline-block;background:#e8f1f8;color:#1d5c8c;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;margin-bottom:6px}.qr{width:100mm;height:100mm;display:block;margin:10px auto}' +
+    '.lien{font:12px ui-monospace,Consolas,monospace;word-break:break-all;border:1px solid #bbb;padding:6px 8px;border-radius:6px}ol{font-size:17px;line-height:1.55;padding-left:22px}li{margin-bottom:4px}' +
+    'table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #999;padding:4px 10px;text-align:left}pre{font:11px/1.35 ui-monospace,Consolas,monospace;white-space:pre-wrap;border:1px solid #ccc;padding:8px;border-radius:6px}.note{font-size:14px;white-space:pre-wrap}.pied{margin-top:16px;font-size:12px;color:#5b6675}';
+  function imprimer(titre, corps) {
+    const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+    f.srcdoc = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>' + esc(titre) + '</title><style>' + CSS_IMP + '</style></head><body>' + corps + '</body></html>';
+    f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { toast('L’impression n’a pas démarré : essayez Ctrl + P sur la page.'); } setTimeout(() => f.remove(), 120000); };
+    document.body.appendChild(f);
+  }
+  async function feuilleSalle(r) {
+    let qr = '';
+    if (r.el.qr) { try { await chargerQR(); qr = '<div class="qr">' + svgQR(r.el.lien).replace('<svg ', '<svg style="width:100%;height:100%" ') + '</div>'; } catch { /* sans QR : le lien reste imprimé */ } }
+    const cols = r.el.L.colonnes.filter(c => !c.masquee).map(lab);
+    imprimer(r.L.titre,
+      (r.L.niveau ? '<div class="niv">' + esc(r.L.niveau) + '</div>' : '') + '<h1>' + esc(r.L.titre) + '</h1>' + (r.L.sousTitre ? '<div class="sous">' + esc(r.L.sousTitre) + '</div>' : '') +
+      qr + '<ol><li>Sur un <strong>ordinateur</strong>, ouvrez le lien (ou flashez le QR code) avec <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong>.</li>' +
+      '<li>Branchez la carte Arduino avec le câble USB.</li><li>Cliquez sur « Brancher la carte », choisissez la carte, puis « Connexion ».</li>' +
+      (r.el.L.exemple ? '<li>Pas de carte ? Cliquez sur « Pas de carte ? Mesures d’exemple ».</li>' : '') + '</ol>' +
+      (cols.length ? '<div class="sous">Grandeurs mesurées : ' + esc(cols.join(', ')) + '</div>' : '') + '<h2>Adresse</h2><div class="lien">' + esc(r.el.lien) + '</div>' +
+      (r.el.qr ? '' : '<div class="pied">Cette adresse est trop longue pour un QR code lisible : recopiez-la, ou envoyez-la aux élèves.</div>') +
+      '<div class="pied">Paillasse virtuelle · les mesures restent dans le navigateur de l’élève, rien n’est envoyé sur internet.</div>');
+  }
+  function feuilleProf(r) {
+    const L = r.L, bt = L.boutons.length ? '<table><tr><th>Bouton</th><th>Commande envoyée</th></tr>' + L.boutons.map(b => '<tr><td>' + esc(b.nom) + '</td><td><code>' + esc(b.code) + '</code></td></tr>').join('') + '</table>' : '<div class="note">Aucun bouton : la carte envoie ses mesures toute seule.</div>';
+    const ct = '<table><tr><th>n°</th><th>Grandeur</th><th>Unité</th><th>Montrée aux élèves</th></tr>' + L.colonnes.map((c, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(c.nom) + '</td><td>' + esc(c.unite) + '</td><td>' + (c.masquee ? 'non' : 'oui') + '</td></tr>').join('') + '</table>';
+    const part = { pret: 'Rien : la courbe est prête, les élèves lisent et interprètent.', axes: 'Les élèves choisissent la grandeur en abscisse.', etalonnage: 'Les élèves étalonnent : ils notent des couples de valeurs et modélisent par une droite.' }[L.part];
+    imprimer('Fiche professeur : ' + L.titre,
+      '<h1>Fiche professeur : ' + esc(L.titre) + '</h1><div class="sous">' + esc(L.sousTitre) + (L.niveau ? ' · ' + esc(L.niveau) : '') + '</div>' +
+      '<h2>Lien des élèves</h2><div class="lien">' + esc(r.el.lien) + '</div><h2>Ce que mesure la carte</h2>' + ct + '<div class="sous">Vitesse du port série : ' + L.vitesse + ' bauds.</div>' +
+      '<h2>Boutons</h2>' + bt + '<h2>Ce qui est laissé aux élèves</h2><div class="note">' + esc(part) + '</div>' +
+      (L.matos ? '<h2>Matériel</h2><div class="note">' + esc(L.matos) + '</div>' : '') + (L.cablage ? '<h2>Câblage</h2><div class="note">' + esc(L.cablage) + '</div>' : '') +
+      (L.vigilance ? '<h2>Points de vigilance</h2><div class="note">' + esc(L.vigilance) + '</div>' : '') + (L.programme ? '<h2>Programme Arduino</h2><pre>' + esc(L.programme) + '</pre>' : '') +
+      '<div class="pied">Paillasse virtuelle · fiche préparée avec « J’ai mon montage ».</div>');
+  }
+
+  // ---------- interface ----------
+  const st = document.createElement('style');
+  st.textContent = `
+  #assistant { border: 2px solid var(--bleu); }
+  #assistant h2 { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  #asEtapes { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; padding: 0; list-style: none; }
+  #asEtapes li { font-size: .8rem; font-weight: 650; color: var(--doux); border: 1px solid var(--bord); border-radius: 999px; padding: 3px 11px; background: #fff; }
+  #asEtapes li.en { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+  #asEtapes li.fait { color: var(--vert); border-color: #b7dcc0; }
+  #asCorps label { display: block; font-weight: 650; margin: 10px 0 3px; font-size: .92rem; }
+  #asCorps input[type=text], #asCorps select, #asCorps textarea { width: 100%; max-width: 560px; padding: 8px 10px; border: 1px solid #b9c3cf; border-radius: 8px; font: inherit; background: #fff; }
+  #asCorps textarea { min-height: 90px; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
+  #asCorps .rang { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 8px; align-items: center; max-width: 640px; margin: 5px 0; }
+  #asCorps .rang.b { grid-template-columns: 90px minmax(0, 1fr) auto; }
+  #asCorps .rang input[type=text] { max-width: none; }
+  #asCorps .rang .cache { font-weight: 500; font-size: .85rem; display: flex; gap: 5px; align-items: center; margin: 0; white-space: nowrap; }
+  #asCorps .choix { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; max-width: 640px; font-weight: 500; }
+  #asCorps .choix input { margin-top: 4px; }
+  #asCorps .ok { color: var(--vert); font-weight: 650; } #asCorps .att { color: #9a5b00; font-weight: 650; }
+  #asPied { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+  #asLien { width: 100%; max-width: 760px; font: .82rem ui-monospace, Consolas, monospace; padding: 8px; border: 1px solid #b9c3cf; border-radius: 8px; }
+  #asQR { width: 230px; height: 230px; border: 1px solid var(--bord); border-radius: 8px; overflow: hidden; background: #fff; }
+  #asActions { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  #asPropo { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  #asPropo button { padding: 4px 11px; font-size: .88rem; }
+  #asApercu { margin: 6px 0 4px; font-weight: 650; color: var(--bleu); }`;
+  document.head.appendChild(st);
+
+  const sec = document.createElement('section');
+  sec.className = 'carte'; sec.id = 'assistant'; sec.setAttribute('aria-label', 'Assistant : créer votre expérience');
+  sec.innerHTML = '<h2><span>Créer votre expérience : « J’ai mon montage »</span><button class="discret" id="asReset" title="Efface le brouillon et recommence">Recommencer</button></h2><ol id="asEtapes"></ol><div id="asCorps"></div><div id="asPied"><button id="asRetour">← Retour</button><button class="plein" id="asSuite">Suivant →</button></div>';
+  const main = document.querySelector('main');
+  main.insertBefore(sec, main.firstChild);
+  const ap = document.createElement('div'); ap.id = 'asApercu'; ap.textContent = 'Ci-dessous : la page telle que vos élèves la verront (les colonnes que vous cacherez y apparaissent encore ici, pas chez eux).';
+  main.insertBefore(ap, sec.nextSibling);
+
+  let etape = depart === 'copie' ? 1 : 0, dernierNb = -1, resultat = null;
+  const corps = $('asCorps');
+  const el = (tag, props, ...enfants) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const c of enfants) e.append(c); return e; };
+  const champ = (libelle, valeur, max, quand, ph) => {
+    const id = 'as' + Math.random().toString(36).slice(2, 7), i = el('input', { type: 'text', id, maxLength: max, value: valeur || '', placeholder: ph || '' });
+    i.oninput = () => { quand(i.value); appliquer(); };
+    const l = el('label', { htmlFor: id, textContent: libelle }); return [l, i];
+  };
+
+  function rendre() {
+    corps.innerHTML = '';
+    $('asEtapes').innerHTML = ETAPES.map((n, i) => `<li class="${i === etape ? 'en' : i < etape ? 'fait' : ''}"${i === etape ? ' aria-current="step"' : ''}>${i + 1} · ${esc(n)}</li>`).join('');
+    $('asRetour').hidden = etape === 0; $('asSuite').hidden = etape === ETAPES.length - 1;
+    [etape1, etape2, etape3, etape4, etape5, etape6][etape]();
+    majStatut();
+  }
+
+  function etape1() {
+    corps.append(el('p', { innerHTML: 'Votre carte envoie déjà ses mesures par le câble USB (<code>Serial.println</code>), avec ou sans bouton. <strong>Rien à installer, rien à coder.</strong> Branchez-la avec « Brancher la carte » (plus bas), sur Chrome ou Edge, sur un ordinateur : quand les mesures arrivent, passez à la suite.' }));
+    const s = el('p', { id: 'asStatut' }); corps.append(s);
+    const v = el('select', { id: 'asVit' }); [9600, 19200, 38400, 57600, 115200].forEach(x => v.add(new Option(String(x), String(x)))); v.value = String(D.vitesse);
+    v.onchange = () => { D.vitesse = Number(v.value); appliquer(); };
+    corps.append(el('label', { htmlFor: 'asVit', textContent: 'Vitesse du port série (celle de Serial.begin dans votre programme)' }), v);
+    corps.append(el('p', { className: 'petit', textContent: 'Pas de carte sous la main ? Vous pouvez continuer et nommer vos colonnes à la main : vous ne pourrez pas joindre de mesures d’exemple.' }));
+  }
+
+  function etape2() {
+    assurerColonnes();
+    corps.append(...champ('Titre de l’expérience', D.titre, MAXN.titre, v => { D.titre = v; }, 'ex. : Absorbance et loi de Beer-Lambert'));
+    corps.append(...champ('Sous-titre (facultatif)', D.sousTitre, MAXN.sousTitre, v => { D.sousTitre = v; }, 'ex. : Colorimètre à LED et photodiode'));
+    corps.append(...champ('Niveau (facultatif)', D.niveau, MAXN.niveau, v => { D.niveau = v; }, 'ex. : Première'));
+    corps.append(el('label', { textContent: 'Ce que mesure votre carte, colonne par colonne' }));
+    if (!D.colonnes.length) corps.append(el('p', { className: 'att', textContent: 'Aucune mesure reçue pour l’instant : revenez à l’étape 1, ou ajoutez vos colonnes à la main.' }));
+    const e = essaiReel(), der = e && e.lignes[e.lignes.length - 1];
+    D.colonnes.forEach((c, i) => {
+      const n = el('input', { type: 'text', maxLength: MAXN.nom, value: c.nom, ariaLabel: 'Nom de la colonne ' + (i + 1), placeholder: 'Grandeur' });
+      const u = el('input', { type: 'text', maxLength: MAXN.unite, value: c.unite, ariaLabel: 'Unité de la colonne ' + (i + 1), placeholder: 'unité' });
+      const k = el('input', { type: 'checkbox', checked: !c.masquee, ariaLabel: 'Montrer la colonne ' + (i + 1) + ' aux élèves' });
+      n.oninput = () => { c.nom = n.value; appliquer(); }; u.oninput = () => { c.unite = u.value; appliquer(); }; k.onchange = () => { c.masquee = !k.checked; };
+      const cache = el('label', { className: 'cache' }, k, 'Montrer');
+      corps.append(el('div', { className: 'rang' }, n, u, cache));
+      if (der && Number.isFinite(der.v[i])) corps.append(el('div', { className: 'petit', textContent: 'dernière valeur reçue : ' + der.v[i] }));
+    });
+    const plus = el('button', { textContent: '+ Ajouter une colonne', onclick: () => { D.colonnes.push({ nom: 'Mesure ' + (D.colonnes.length + 1), unite: '', masquee: false }); appliquer(); rendre(); } });
+    if (D.colonnes.length < MAXN.colonnes) corps.append(el('div', { style: 'margin-top:10px' }, plus));
+    corps.append(el('p', { className: 'petit', textContent: 'Décochez « Montrer » pour une colonne de service (temps brut, numéro de mesure…) que les élèves n’ont pas à voir.' }));
+  }
+
+  function etape3() {
+    corps.append(el('p', { innerHTML: 'Regardez la page en dessous : <strong>c’est ce que verront vos élèves</strong>. Le titre, les noms des colonnes et la courbe suivent ce que vous avez écrit. Il y a une erreur ? Revenez à l’étape 2.' }));
+    const k = el('input', { type: 'checkbox', id: 'asJoindre', checked: D.joindre });
+    k.onchange = () => { D.joindre = k.checked; sauver(); majStatut(); };
+    corps.append(el('div', { className: 'choix' }, k, el('label', { htmlFor: 'asJoindre', style: 'margin:0;font-weight:500', innerHTML: '<strong>Joindre des mesures d’exemple</strong> (plan B pour les élèves sans carte, ou dont la carte ne marche pas) : vos mesures actuelles seront rejouées sur leur page.' })));
+    corps.append(el('p', { id: 'asStatut' }));
+  }
+
+  function etape4() {
+    corps.append(el('p', { innerHTML: 'Votre programme attend-il des <strong>commandes</strong> envoyées depuis l’ordinateur (par exemple « z » pour faire le zéro) ? Chaque commande devient un bouton pour l’élève, avec un nom en mots de laboratoire. Sinon, passez : <strong>il n’y aura aucun bouton</strong>.' }));
+    const liste = el('div', { id: 'asBoutons' }); corps.append(liste);
+    const dessiner = () => {
+      liste.innerHTML = '';
+      D.boutons.forEach((b, i) => {
+        const c = el('input', { type: 'text', maxLength: MAXN.code, value: b.code, ariaLabel: 'Commande ' + (i + 1), placeholder: 'commande' });
+        const n = el('input', { type: 'text', maxLength: MAXN.bouton, value: b.nom, ariaLabel: 'Nom du bouton ' + (i + 1), placeholder: 'Nom du bouton' });
+        c.oninput = () => { b.code = c.value; appliquer(); }; n.oninput = () => { b.nom = n.value; appliquer(); };
+        liste.append(el('div', { className: 'rang b' }, c, n, el('button', { className: 'discret', textContent: '×', ariaLabel: 'Supprimer ce bouton', onclick: () => { D.boutons.splice(i, 1); appliquer(); dessiner(); } })));
+      });
+      if (D.boutons.length < MAXN.boutons) liste.append(el('button', { textContent: '+ Ajouter un bouton', onclick: () => { D.boutons.push({ code: '', nom: '' }); appliquer(); dessiner(); } }));
+    };
+    dessiner();
+    const fin = el('select', { id: 'asFin' }); [['aucune', 'Rien'], ['nl', 'Un retour à la ligne (réglage habituel)'], ['crnl', 'Deux caractères (CR + NL)']].forEach(([v, t]) => fin.add(new Option(t, v))); fin.value = D.fin;
+    fin.onchange = () => { D.fin = fin.value; appliquer(); };
+    corps.append(el('label', { htmlFor: 'asFin', textContent: 'Fin de la commande envoyée à la carte (comme dans le moniteur série)' }), fin);
+    const ta = el('textarea', { id: 'asProg', maxLength: MAXN.programme, value: D.programme, placeholder: 'Collez ici votre programme Arduino (facultatif)' });
+    const propo = el('div', { id: 'asPropo' });
+    const maj = () => {
+      propo.innerHTML = '';
+      const dejaCodes = new Set(D.boutons.map(b => b.code)), trouves = repererCommandes(D.programme).filter(c => !dejaCodes.has(c));
+      if (trouves.length) propo.append(el('span', { className: 'petit', textContent: 'Commandes repérées dans votre programme : ' }));
+      trouves.slice(0, 12).forEach(c => propo.append(el('button', { textContent: '+ « ' + c + ' »', onclick: () => { if (D.boutons.length < MAXN.boutons) { D.boutons.push({ code: c, nom: '' }); appliquer(); dessiner(); maj(); } } })));
+    };
+    ta.oninput = () => { D.programme = ta.value; sauver(); maj(); };
+    corps.append(el('label', { htmlFor: 'asProg', textContent: 'Votre programme (facultatif : je repère les commandes, et il suivra dans la copie pour un collègue)' }), ta, propo); maj();
+  }
+
+  function etape5() {
+    corps.append(el('p', { textContent: 'Qu’est-ce que vos élèves doivent faire eux-mêmes sur cette page ?' }));
+    const options = [['pret', 'Rien : la courbe est prête, ils lisent et interprètent.'], ['axes', 'Choisir la grandeur en abscisse (tracer une grandeur en fonction d’une autre).'], ['etalonnage', 'Étalonner : noter des couples de valeurs dans un tableau et modéliser par une droite.']];
+    const zone = el('div', { id: 'asEtal' });
+    const maj = () => {
+      zone.innerHTML = ''; if (D.part !== 'etalonnage') return;
+      if (!D.colonnes.length) { zone.append(el('p', { className: 'att', textContent: 'Il faut d’abord des colonnes (étape 2).' })); return; }
+      const x = el('select', { id: 'asEx' }); D.colonnes.forEach((c, i) => x.add(new Option(lab(c), String(i)))); x.value = String(Math.min(D.etal.i, D.colonnes.length - 1));
+      x.onchange = () => { D.etal.i = Number(x.value); sauver(); };
+      zone.append(el('label', { htmlFor: 'asEx', textContent: 'Grandeur lue sur la carte (en abscisse de l’étalonnage)' }), x);
+      zone.append(...champ('Grandeur que l’élève cherche à connaître (en ordonnée)', D.etal.nom, MAXN.nom, v => { D.etal.nom = v; }, 'ex. : Concentration'));
+      zone.append(...champ('Son unité', D.etal.unite, MAXN.unite, v => { D.etal.unite = v; }, 'ex. : mol/L'));
+      zone.append(el('p', { className: 'petit', textContent: 'Le tableau d’étalonnage apparaît chez l’élève sous le graphique : testez-le avec « Essayer comme un élève » à l’étape suivante.' }));
+    };
+    options.forEach(([v, t]) => {
+      const r = el('input', { type: 'radio', name: 'asPart', id: 'asP' + v, checked: D.part === v }); r.onchange = () => { D.part = v; sauver(); maj(); };
+      corps.append(el('div', { className: 'choix' }, r, el('label', { htmlFor: 'asP' + v, style: 'margin:0;font-weight:500', textContent: t })));
+    });
+    corps.append(zone); maj();
+  }
+
+  function etape6() {
+    corps.append(el('p', { id: 'asStatut', textContent: 'Je prépare votre lien…' }));
+    const zone = el('div', { id: 'asLiens' }); corps.append(zone);
+    liens().then(async r => {
+      resultat = r; zone.innerHTML = '';
+      zone.append(el('label', { htmlFor: 'asLien', textContent: 'Le lien à donner à vos élèves' }));
+      const champLien = el('input', { id: 'asLien', type: 'text', readOnly: true, value: r.el.lien }); champLien.onfocus = () => champLien.select(); zone.append(champLien);
+      if (r.el.reduit) zone.append(el('p', { className: 'petit', textContent: 'Pour que le QR code reste lisible, j’ai gardé une partie seulement des mesures d’exemple (' + r.el.L.exemple.lignes.length + ' points).' }));
+      if (r.el.qr) { try { await chargerQR(); zone.append(el('div', { id: 'asQR', innerHTML: svgQR(r.el.lien).replace('<svg ', '<svg style="width:100%;height:100%" ') })); } catch { zone.append(el('p', { className: 'att', textContent: 'Le QR code n’a pas pu être fabriqué ; le lien marche.' })); } }
+      else zone.append(el('p', { className: 'petit', textContent: 'Ce lien est trop long pour un QR code lisible sur une feuille : il fonctionne très bien tel quel (message, ENT, projection).' }));
+      const act = el('div', { id: 'asActions' });
+      act.append(el('button', { className: 'plein', textContent: 'Copier le lien', onclick: () => copierTexte(r.el.lien, 'Lien copié : collez-le dans votre message ou votre ENT.') }));
+      act.append(el('button', { textContent: 'Essayer comme un élève', onclick: () => window.open(r.el.lien, '_blank', 'noopener') }));
+      act.append(el('button', { textContent: 'Imprimer la fiche pour la salle', onclick: () => feuilleSalle(r) }));
+      act.append(el('button', { textContent: 'Envoyer à un collègue', onclick: () => copierTexte(r.copie, 'Lien copié : votre collègue pourra le modifier et obtenir son propre lien.') }));
+      zone.append(act);
+      if (r.copieAllegee) zone.append(el('p', { className: 'petit', textContent: 'Le programme collé était trop long pour tenir dans le lien envoyé à un collègue : il n’y figure pas.' }));
+      zone.append(el('p', { className: 'petit', textContent: '« Envoyer à un collègue » copie un lien qui rouvre cet assistant déjà rempli (colonnes, boutons, mesures d’exemple, notes) : il peut tout changer sans toucher à votre fiche.' }));
+      zone.append(el('label', { textContent: 'Pour vous et vos collègues (ne part pas dans le lien des élèves)' }));
+      zone.append(...champ('Matériel', D.matos, MAXN.note, v => { D.matos = v; }, 'ex. : Carte Uno, LED + photodiode, cuve'));
+      zone.append(...champ('Câblage', D.cablage, MAXN.note, v => { D.cablage = v; }, 'ex. : photodiode sur A0, LED sur la broche 9'));
+      zone.append(...champ('Points de vigilance', D.vigilance, MAXN.note, v => { D.vigilance = v; }, 'ex. : faire le zéro avec la cuve d’eau'));
+      zone.append(el('div', { id: 'asActions' }, el('button', { textContent: 'Imprimer la fiche professeur', onclick: async () => { resultat = await liens(); feuilleProf(resultat); } })));
+      $('asStatut').textContent = ''; majStatut();
+    }).catch(() => { $('asStatut').textContent = 'Le lien n’a pas pu être fabriqué. Rechargez la page et recommencez.'; });
+  }
+
+  function majStatut() {
+    const s = document.getElementById('asStatut'); if (!s) return;
+    const e = essaiReel(), n = e ? e.lignes.length : 0;
+    if (etape === 0) { s.className = n ? 'ok' : 'att'; s.textContent = n ? '✓ ' + n + ' mesure' + (n > 1 ? 's' : '') + ' reçue' + (n > 1 ? 's' : '') + ', ' + nbCol + ' colonne' + (nbCol > 1 ? 's' : '') + '.' : 'En attente des mesures de la carte…'; }
+    if (etape === 2) {
+      if (!D.joindre) { s.className = 'petit'; s.textContent = 'Pas de mesures d’exemple.'; }
+      else if (n >= 5) { s.className = 'ok'; s.textContent = '✓ Vos ' + n + ' mesures actuelles seront jointes comme exemple.'; }
+      else if (D.exemple) { s.className = 'ok'; s.textContent = '✓ Les mesures d’exemple déjà jointes (' + D.exemple.lignes.length + ' points) sont conservées.'; }
+      else { s.className = 'att'; s.textContent = 'Il faut au moins 5 mesures reçues pour joindre un exemple : branchez la carte (étape 1) ou décochez.'; }
+    }
+  }
+
+  $('asRetour').onclick = () => { etape = Math.max(0, etape - 1); rendre(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('asSuite').onclick = () => { assurerColonnes(); etape = Math.min(ETAPES.length - 1, etape + 1); rendre(); };
+  $('asReset').onclick = () => { if (!confirm('Effacer cette fiche et recommencer ?')) return; try { localStorage.removeItem(CLE); } catch { /* rien */ } location.href = location.pathname + '?creer=1'; };
+
+  // la page évolue (mesures qui arrivent) : mise à jour douce, sans toucher aux champs en cours de saisie
+  setInterval(() => {
+    if (nbCol !== dernierNb) { dernierNb = nbCol; const avant = D.colonnes.length; assurerColonnes(); if (D.colonnes.length !== avant) { appliquer(); if (etape === 1) rendre(); } }
+    majStatut();
+  }, 400);
+  appliquer(); rendre();
+  window.__assistant = { donnees: () => D, liens };   // pour les tests
+})();
