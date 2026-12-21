@@ -1063,7 +1063,7 @@ async function envoyer(code, nom) {
         if (port !== p || !actif || enPause || lignesRecues !== avant) return;
         const libelle = nom ? '« ' + nom + ' »' : 'la commande ' + code;
         alerteSilence = true;   // la prochaine ligne reçue remet l'état à « Carte prête »
-        etat('La carte n’a rien répondu à ' + libelle + '. Son programme ne connaît sans doute pas cette commande : téléversez le programme de cette page (partie 1), en y reportant vos valeurs, puis réessayez.', 'attente');
+        etat('La carte n’a rien répondu à ' + libelle + '. Si cette commande ne doit rien écrire (une LED, un moteur…), c’est normal. Sinon, son programme ne la connaît sans doute pas : téléversez le programme de cette page (partie 1), en y reportant vos valeurs, puis réessayez.', 'attente');
         journal('Pas de réponse de la carte à la commande ' + code + ' : programme téléversé trop ancien ?', 'texte');
       }, 4000);
     }
@@ -1774,7 +1774,7 @@ if (lienFiche && lienFiche.invalide) {
   else { $('lienInvalideTitre').textContent = 'Cette copie est incomplète.'; $('lienInvalideTexte').textContent = 'Vous pouvez recommencer la fiche ci-dessous.'; }
 }
 // assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
-if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221p'; document.body.appendChild(s); }
+if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221q'; document.body.appendChild(s); }
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)
