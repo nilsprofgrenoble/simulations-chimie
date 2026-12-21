@@ -1,4 +1,4 @@
-// Schémas des cartes « À retenir » de la simulation 463 « Arduino sans peur (2) : brancher et téléverser »
+// Schémas des cartes « À retenir » de la simulation 463 « Apprendre Arduino (2) : brancher et téléverser »
 // (viewBox 300 de large, textes ≥ 12,5, 12 unités de marge en bas).
 const T = { fontFamily: 'system-ui, sans-serif' };
 const MONO = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };

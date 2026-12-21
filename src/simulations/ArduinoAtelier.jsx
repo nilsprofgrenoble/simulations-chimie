@@ -1,5 +1,5 @@
 // ====================================================
-// Atelier « Arduino sans peur » : DESSIN commun (carte Uno, plaque d'essai, composants, fils) et écran de l'ordinateur.
+// Atelier « Apprendre Arduino sans carte » : DESSIN commun (carte Uno, plaque d'essai, composants, fils) et écran de l'ordinateur.
 // Partagé par la série (462 « Le montage », puis B, C, D). Le modèle électrique est dans arduinoAtelierModele.js.
 // La carte est un dessin simplifié d'une Uno R3 (ordre et noms des broches fidèles, pas de logo) ; le logiciel de l'ordinateur
 // est une interface simplifiée « inspirée de » l'IDE Arduino, pas une copie.

@@ -1,4 +1,4 @@
-// Schémas des cartes « À retenir » de la simulation 466 « Arduino sans peur (4) : piloter la carte depuis l'ordinateur »
+// Schémas des cartes « À retenir » de la simulation 466 « Apprendre Arduino (4) : piloter la carte depuis l'ordinateur »
 // (viewBox 300 de large, textes ≥ 12,5, 12 unités de marge en bas).
 const T = { fontFamily: 'system-ui, sans-serif' };
 const MONO = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };

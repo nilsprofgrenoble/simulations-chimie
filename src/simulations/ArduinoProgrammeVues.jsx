@@ -1,5 +1,5 @@
 // ====================================================
-// Sim 465 « Arduino sans peur (3) » : éléments dessinés — éditeur de code (lignes touchables, nombres modifiables),
+// Sim 465 « Apprendre Arduino (3) » : éléments dessinés — éditeur de code (lignes touchables, nombres modifiables),
 // carte simplifiée qui réagit au programme, moniteur série, barre de lecture, console du logiciel.
 // Modèle : arduinoProgrammeModele.js. Interface inspirée du logiciel Arduino, sans copie de son dessin ni de son logo.
 // ====================================================

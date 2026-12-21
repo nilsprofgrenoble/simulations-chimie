@@ -1,4 +1,4 @@
-// Fin du parcours « Pour l'enseignant » des simulations « Arduino sans peur » (462, 463, 465…) :
+// Fin du parcours « Pour l'enseignant » des simulations « Apprendre Arduino sans carte » (462, 463, 465…) :
 // « Donner cette simulation à mes élèves » (lien + QR code) et bouton vers la simulation suivante de la série.
 // suite : { libelle, sim } ; sans sim, le bouton est grisé avec la mention « bientôt ».
 import { useState, useEffect } from 'react';

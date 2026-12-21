@@ -1,4 +1,4 @@
-// Exercices ANA et VAL de la simulation 466 « Arduino sans peur (4) : piloter la carte depuis l'ordinateur » (première STL, SPCL, chaîne de mesure). Préfixe : ard4-.
+// Exercices ANA et VAL de la simulation 466 « Apprendre Arduino (4) : piloter la carte depuis l'ordinateur » (première STL, SPCL, chaîne de mesure). Préfixe : ard4-.
 // Simulation qualitative (pas de calcul) : pas de S'APP ni de REA, comme pour 462, 463 et 465.
 // Capacités visées (BO 1STL SPCL, « Chaîne de mesure », jamais affichées) :
 //   « Utiliser un microcontrôleur pour afficher la valeur de la mesure. » (la carte envoie des lignes lisibles par l'ordinateur ; l'ordinateur lui envoie des ordres)

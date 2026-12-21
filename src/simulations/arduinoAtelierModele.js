@@ -1,5 +1,5 @@
 // ====================================================
-// Atelier « Arduino sans peur » : modèle électrique PUR (aucun dessin), commun aux simulations de la série
+// Atelier « Apprendre Arduino sans carte » : modèle électrique PUR (aucun dessin), commun aux simulations de la série
 // (462 « Le montage », puis B « Brancher et téléverser », C « Lire et modifier le programme », D « Piloter la carte »).
 //
 // Ce que le modèle représente (hypothèses, rappelées dans le panneau d'hypothèses des simulations) :

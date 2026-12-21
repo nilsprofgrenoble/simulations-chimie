@@ -1,4 +1,4 @@
-// Schémas des cartes « À retenir » de la simulation 465 « Arduino sans peur (3) : lire et modifier le programme »
+// Schémas des cartes « À retenir » de la simulation 465 « Apprendre Arduino (3) : lire et modifier le programme »
 // (viewBox 300 de large, textes ≥ 12,5, 12 unités de marge en bas).
 const T = { fontFamily: 'system-ui, sans-serif' };
 const MONO = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' };

@@ -1,4 +1,4 @@
-// Exercices ANA et VAL de la simulation 462 « Arduino sans peur (1) : le montage » (première STL, SPCL, chaîne de mesure). Préfixe : ard1-.
+// Exercices ANA et VAL de la simulation 462 « Apprendre Arduino (1) : le montage » (première STL, SPCL, chaîne de mesure). Préfixe : ard1-.
 // Simulation surtout qualitative : pas de S'APP ni de REA (décision de la série). Les valeurs sont données dans les énoncés,
 // jamais tirées du modèle caché de la simulation. Capacités visées (BO 1STL SPCL, « Chaîne de mesure », jamais affichées) :
 //   « Différencier un signal analogique d'un signal numérique. »

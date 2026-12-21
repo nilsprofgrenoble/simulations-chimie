@@ -15,7 +15,7 @@ import { LienArduino } from "./LienArduino";
 import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
 
 // ====================================================
-// SIM 465 — « Arduino sans peur (3) : lire et modifier le programme » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
+// SIM 465 — « Apprendre Arduino (3) : lire et modifier le programme » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
 //  Troisième simulation de la série (A le montage 462, B brancher et téléverser 463, C lire et modifier le programme, D piloter la carte).
 //  Modèle : arduinoProgrammeModele.js (lecture du code, compilation, exécution ligne à ligne et en temps réel) ; atelier commun pour le montage.
 //  Parcours 1 « Lire et modifier » : lire les lignes, setup()/loop() pas à pas, delay en millisecondes, moniteur série, modifier delay,
@@ -453,7 +453,7 @@ export function SimulationArduinoProgramme() {
       retenir: <><SvgDeuxErreurs/><ul style={ULS}>
         <li><strong>Compilation</strong> : le programme ne part pas ; le message désigne une ligne.</li>
         <li><strong>Logique</strong> : le programme part, mais la carte ne fait pas ce qu’on voulait.</li></ul></>,
-      texte: <>Vous savez lire un programme Arduino (setup, loop, pinMode, digitalWrite, delay, analogRead, Serial), le suivre ligne à ligne, le modifier (durée, broche, commentaire, message), et corriger les erreurs de compilation et de logique les plus fréquentes. En exploration, modifiez librement ; en défi, trouvez le bogue. Simulation suivante de la série « Arduino sans peur » : <strong>piloter la carte depuis l’ordinateur</strong>, avec le bouton ci-dessous.</>,
+      texte: <>Vous savez lire un programme Arduino (setup, loop, pinMode, digitalWrite, delay, analogRead, Serial), le suivre ligne à ligne, le modifier (durée, broche, commentaire, message), et corriger les erreurs de compilation et de logique les plus fréquentes. En exploration, modifiez librement ; en défi, trouvez le bogue. Simulation suivante de la série « Apprendre Arduino sans carte » : <strong>piloter la carte depuis l’ordinateur</strong>, avec le bouton ci-dessous.</>,
       tache: null },
   ];
 
@@ -486,7 +486,7 @@ export function SimulationArduinoProgramme() {
         <li>Les élèves ne tapent rien ici : sur le vrai logiciel, la saisie ajoute ses propres fautes (guillemets, parenthèses, majuscules).</li></ul></>,
       tache: null },
     { id: 'prof4', titre: 'La suite',
-      texte: <>La série « Arduino sans peur » se termine avec <strong>piloter la carte depuis l’ordinateur</strong> (envoyer une commande à la carte, lire ses mesures sur une page web), jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
+      texte: <>La série « Apprendre Arduino sans carte » se termine avec <strong>piloter la carte depuis l’ordinateur</strong> (envoyer une commande à la carte, lire ses mesures sur une page web), jusqu’au passage au vrai matériel avec la page « Expériences connectées » de la Paillasse.</>,
       tache: null },
   ];
   const ETAPES = parc === 1 ? E1 : E2;
@@ -557,7 +557,7 @@ export function SimulationArduinoProgramme() {
       `}</style>
       <LigneSerieArduino courant={465}/>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
-        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Arduino sans peur (3) : lire et modifier le programme</h2>
+        <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Apprendre Arduino (3) : lire et modifier le programme</h2>
         <BoutonsModes mode={mode} setMode={setMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Sans carte et sans risque : <strong>lire</strong> un programme Arduino ligne à ligne, le voir s’exécuter, le <strong>modifier</strong> et corriger les erreurs les plus fréquentes. Pour les élèves et pour les professeurs qui débutent.</div>

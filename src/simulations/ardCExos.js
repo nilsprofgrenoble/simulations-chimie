@@ -1,4 +1,4 @@
-// Exercices ANA et VAL de la simulation 465 « Arduino sans peur (3) : lire et modifier le programme » (première STL, SPCL, chaîne de mesure). Préfixe : ard3-.
+// Exercices ANA et VAL de la simulation 465 « Apprendre Arduino (3) : lire et modifier le programme » (première STL, SPCL, chaîne de mesure). Préfixe : ard3-.
 // Simulation qualitative (pas de calcul) : pas de S'APP ni de REA, comme pour la 462 et la 463.
 // Capacités visées (BO 1STL SPCL, « Chaîne de mesure », jamais affichées) :
 //   « Utiliser un microcontrôleur pour afficher la valeur de la mesure. »

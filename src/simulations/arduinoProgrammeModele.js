@@ -1,5 +1,5 @@
 // ====================================================
-// « Arduino sans peur (3) : lire et modifier le programme » (sim 465) : modèle PUR (aucun dessin) d'un petit programme Arduino.
+// « Apprendre Arduino (3) : lire et modifier le programme » (sim 465) : modèle PUR (aucun dessin) d'un petit programme Arduino.
 // Il s'appuie sur l'atelier commun (arduinoAtelierModele.js) pour la partie électrique (LED sur la broche 8, thermistance sur A0).
 //
 // Ce que le modèle représente (hypothèses, rappelées dans le panneau d'hypothèses de la simulation) :

@@ -1,4 +1,4 @@
-// Fil de la série « Arduino sans peur » (462, 463, 465, 466) : ligne discrète en tête de chaque simulation
+// Fil de la série « Apprendre Arduino sans carte » (462, 463, 465, 466) : ligne discrète en tête de chaque simulation
 // et bouton « Suite » en fin de parcours. Un seul endroit pour les numéros : si la série change, on ne modifie que ce fichier.
 import { KIT, styleBouton } from '../commun';
 
@@ -12,11 +12,11 @@ const SERIE_ARDUINO = [
 
 const adresse = sim => `${typeof window === 'undefined' ? '' : window.location.origin + import.meta.env.BASE_URL}?sim=${sim}`;
 
-// « Arduino sans peur : 1/4 · 2/4 · 3/4 · 4/4 », la simulation en cours n'est pas cliquable
+// « Apprendre Arduino sans carte : 1/4 · 2/4 · 3/4 · 4/4 », la simulation en cours n'est pas cliquable
 export function LigneSerieArduino({ courant }) {
   return (
-    <nav aria-label="Série Arduino sans peur" style={{ fontSize: 12.5, color: KIT.txt2, marginBottom: 6, display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'baseline' }}>
-      <span>Arduino sans peur :</span>
+    <nav aria-label="Série Apprendre Arduino sans carte" style={{ fontSize: 12.5, color: KIT.txt2, marginBottom: 6, display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'baseline' }}>
+      <span>Apprendre Arduino sans carte :</span>
       {SERIE_ARDUINO.map((e, i) => {
         const txt = `${i + 1}/${SERIE_ARDUINO.length}`;
         return (
