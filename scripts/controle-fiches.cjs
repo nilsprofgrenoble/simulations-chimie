@@ -20,8 +20,10 @@ const SEUIL = 9;
       const guide = p.getByRole('button', { name: 'Parcours guidé', exact: true });
       if (await guide.count()) { await guide.first().click({ timeout: 3000 }); await p.waitForTimeout(300); }
       const boutons = await p.locator('button').evaluateAll(bs => bs.map(x => x.innerText.trim()).filter(t => /^[1-9]\. /.test(t)));
-      for (const nom of (boutons.length ? boutons : [null])) {
-        if (nom) { await p.getByRole('button', { name: nom, exact: true }).first().click({ timeout: 3000 }); await p.waitForTimeout(300); const rev = p.getByText('revenir au début'); if (await rev.count()) { await rev.first().click(); await p.waitForTimeout(200); } }
+      const groupeParc = p.locator('[aria-label="Choisir le parcours guidé"] button');
+      const nouveau = !boutons.length && (await groupeParc.count()) > 0;
+      for (const nom of (boutons.length ? boutons : nouveau ? ['Parcours élèves', 'Parcours enseignant'] : [null])) {
+        if (nom) { await (nouveau ? groupeParc.filter({ hasText: nom }) : p.getByRole('button', { name: nom, exact: true })).first().click({ timeout: 3000 }); await p.waitForTimeout(300); const rev = p.getByText('revenir au début'); if (await rev.count()) { await rev.first().click(); await p.waitForTimeout(200); } }
         for (let k = 0; k < 90; k++) {
           const carte = p.locator('[data-carte-parcours]').first();
           if (!(await carte.count())) break;

@@ -10,7 +10,7 @@ import { SvgBrochesCarte, SvgPlaqueCarte, SvgLedCarte, SvgPontCarte, SvgCourtCar
 import { useEtroit } from "./exploAnim";
 import { LienArduino } from "./LienArduino";
 import { FinEnseignantArduino } from "./FinEnseignantArduino";
-import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
+import { LigneSerieArduino, ChoixParcoursArduino, BoutonSuiteArduino } from "./SerieArduino";
 
 // ====================================================
 // SIM 462 — « Apprendre Arduino (A) : le montage » (première STL, SPCL, chaîne de mesure ; aussi pour les professeurs débutants).
@@ -495,10 +495,7 @@ export function SimulationArduinoMontage() {
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Sans carte et sans risque : les broches d’une carte <strong>Arduino Uno</strong>, la <strong>plaque d’essai</strong>, une LED et une thermistance à câbler, et les pannes classiques. Pour les élèves et pour les professeurs qui débutent.</div>
-      {enGuide && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
-        <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Parcours :</span>
-        {[[1, '1. Le montage'], [2, '2. Pour l’enseignant']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
-      </div>}
+      {enGuide && <ChoixParcoursArduino parc={parc} setParc={setParc} nbEleves={ETAPES1.length} nbProf={ETAPES2.length} etapeEleves={g1.etape} etapeProf={g2.etape}/>}
       {enGuide && <div className="am-l1 cote">
         <div><CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div>
         <div>

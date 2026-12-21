@@ -13,7 +13,7 @@ import { Editeur, CarteMini, Moniteur, Console, BarreLecture } from "./ArduinoPr
 import { SvgAnatomie, SvgDelayMs, SvgLiaisonSerie, SvgCommentaire, SvgLireErreur, SvgDeuxErreurs } from "./ArduinoSchemasC";
 import { FinEnseignantArduino } from "./FinEnseignantArduino";
 import { LienArduino } from "./LienArduino";
-import { LigneSerieArduino, BoutonSuiteArduino } from "./SerieArduino";
+import { LigneSerieArduino, ChoixParcoursArduino, BoutonSuiteArduino } from "./SerieArduino";
 import { SapinGuirlande, PanneauNoel } from "./ArduinoGuirlande";
 
 // ====================================================
@@ -593,10 +593,7 @@ export function SimulationArduinoProgramme() {
         <BoutonsModes mode={mode} setMode={setMode}/>
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Sans carte et sans risque : <strong>lire</strong> un programme Arduino ligne à ligne, le voir s’exécuter, le <strong>modifier</strong> et corriger les erreurs les plus fréquentes. Pour les élèves et pour les professeurs qui débutent.</div>
-      {enGuide && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
-        <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Parcours :</span>
-        {[[1, '1. Lire et modifier'], [2, '2. Pour l’enseignant']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{[g1, g2][k - 1].etape > 0 ? ` (étape ${[g1, g2][k - 1].etape + 1})` : ''}</button>)}
-      </div>}
+      {enGuide && <ChoixParcoursArduino parc={parc} setParc={setParc} nbEleves={E1.length} nbProf={E2.length} etapeEleves={g1.etape} etapeProf={g2.etape}/>}
       {enGuide && <div className="ac-l1">
         <div><CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin}/></div>
         <div className="ac-zone">
