@@ -1,4 +1,5 @@
 import { ParoiExplore } from "./ParoiExplore";
+import { SceneParoiGuide } from "./ParoiGuideScene";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
@@ -444,7 +445,11 @@ export function SimulationParoi() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ ...styleBoite, ...cadre('schema'), ...cadre('donnees') }}>
         <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, marginBottom: 6 }}>La paroi</div>
-        {mode === 'explore' ? <ParoiExplore sol={sol}/> : <Schema sol={sol}/>}
+        {mode === 'explore' ? <ParoiExplore sol={sol}/> : enGuide
+          ? <SceneParoiGuide sol={sol} montrerFlux={etape > iEt('intro')}
+              poignee={etape >= iEt('conception') && apresAjout ? { iIso: sol.L.findIndex(l => l.mat === 'laineBois'), eIso: Math.round(rg.ep / 10), eMax: 30,
+                onE: v => setRg(x => ({ ...x, ep: Math.min(300, Math.max(20, v * 10)) })) } : null}/>
+          : <Schema sol={sol}/>}
         <Legende sol={sol}/>
         {enGuide && <div style={{ fontSize: 13.5, color: KIT.txt, marginTop: 6 }}>Données : T<Sub c="int"/> = {G.Ti} °C ; T<Sub c="ext"/> = {G.Te} °C ; S = {G.S} m².</div>}
         {enGuide && etape >= iEt('verif') && etape <= iEt('verif') && (
