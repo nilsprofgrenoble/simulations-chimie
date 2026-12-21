@@ -8,10 +8,11 @@ import { SIMS_NIVEAUX_BROUILLON } from './niveauxBrouillon.js';
 
 // Simulations SANS adresse propre : elles restent sur « ?sim=N » (pages de compte, du professeur, ou qui ne montrent rien sans paramètre).
 // 39 Mon compte, 40 Suivi professeur, 82 Page d'un chapitre (&chap=…), 103 Mes fiches. Toutes sont en « noindex ».
+// 600 « Par thème » : a une adresse propre depuis son ouverture à tous (21 déc.), donc une page statique, une ligne du plan du site et pas de « noindex ».
 // 113 : jeu Percutaféine (accès par code ou lien direct, voir src/simulations/jeuxVisibles.js) ; jeux et outils en préparation : voir src/brouillons.js.
 // 352 : « Rejoindre une séance » des questions en direct, servie à l'adresse courte /direct/ (page statique copiée au build, voir vite.config.js).
 export const ID_REJOINDRE_DIRECT = 352;
-export const SANS_ADRESSE_PROPRE = new Set([39, 40, 82, 103, 113, 600, 349, 357, 358, 359, 400, 402, 403, ID_REJOINDRE_DIRECT, ...SIMS_BROUILLON, ...SIMS_NIVEAUX_BROUILLON]);   // niveaux en préparation : ni page statique ni plan du site
+export const SANS_ADRESSE_PROPRE = new Set([39, 40, 82, 103, 113, 349, 357, 358, 359, 400, 402, 403, ID_REJOINDRE_DIRECT, ...SIMS_BROUILLON, ...SIMS_NIVEAUX_BROUILLON]);   // niveaux en préparation : ni page statique ni plan du site
 
 export const aAdressePropre = id => Number.isInteger(id) && id > 0 && !SANS_ADRESSE_PROPRE.has(id);
 
