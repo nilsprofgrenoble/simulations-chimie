@@ -60,6 +60,12 @@
   code { font-size: .88em; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
   footer { max-width: 1120px; margin: 0 auto 26px; padding: 0 16px; color: var(--doux); font-size: .85rem; }
   footer a { color: var(--bleu); }
+  .debut { display: flex; gap: 18px; align-items: center; justify-content: space-between; margin: 0 0 22px; padding: 14px 18px; border-radius: 12px; background: #ecfeff; border: 1.5px solid #67c6cc; }
+  .debut strong { font-weight: 700; font-size: 1.05rem; color: #0f5359; }
+  .debut p { margin: 4px 0 0; font-size: .95rem; }
+  .debut .suite { color: var(--doux); font-size: .85rem; }
+  .debut .btn { white-space: nowrap; flex: none; }
+  @media (max-width: 680px) { .debut { flex-direction: column; align-items: stretch; } .debut .btn { text-align: center; } }
   a:focus-visible { outline: 3px solid #f0a500; outline-offset: 2px; }
 </style>
 <script src="experiences/catalogue.js?v=20261217c"></script>
@@ -72,6 +78,15 @@
   <div><h1>Expériences connectées</h1><p>Une vraie chaîne de mesure, branchée sur la Paillasse virtuelle</p></div>
 </div></header>
 <main>
+  <section class="debut" aria-label="Se former à Arduino sans carte">
+    <div>
+      <strong>Jamais utilisé Arduino ? Commencez ici, sans carte.</strong>
+      <p>Quatre courtes simulations pour câbler, téléverser et lire un programme sans rien casser, avant de brancher une vraie carte devant les élèves. Un parcours pour l’enseignant, un autre pour les élèves.</p>
+      <p class="suite">1/4 Le montage · 2/4 Brancher et téléverser · 3/4 Lire le programme · 4/4 Piloter la carte</p>
+    </div>
+    <a class="btn plein" href="/arduino.html">Commencer sans carte</a>
+  </section>
+
   <section class="hero">
     <div>
       <h2>Du <em>capteur</em> au <em>graphique</em>, en direct, dans le navigateur</h2>
@@ -94,11 +109,6 @@
       </svg>
     </div>
   </section>
-
-  <p style="margin:18px 0 0;padding:12px 16px;border-radius:12px;background:#ecfeff;border:1.5px solid #67c6cc;font:400 15px/1.55 system-ui,Arial;color:#1c2430">
-    <strong style="font-weight:600">Jamais utilisé Arduino ?</strong> Commencez sans carte avec la simulation
-    <a href="/arduino.html" style="color:#0f6e75;font-weight:600">Arduino sans peur</a> : les broches de la carte, la plaque d’essai, câbler une LED et une thermistance, dépanner les erreurs classiques. Un parcours pour l’enseignant, un autre pour les élèves.
-  </p>
 
   <h3 class="titreSection">Les expériences</h3>
   <div class="grille" id="liste"></div>
