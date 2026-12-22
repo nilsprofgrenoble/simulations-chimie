@@ -4,6 +4,8 @@ import { teinteNiveau } from "./couleursNiveaux";
 import { ACCENT, ACCENT_CLAIR, TEXTE, TEXTE2, BORDURE } from "./theme";
 import { Pic, Emo, AvecPicto } from "./Pictos";
 import { allerChapitre } from "./chapitres";
+import { aAdressePropre, cheminSimulation } from "./slugs";
+import { clicInterne } from "./liens";
 import { contexteMemorise } from "./parcoursCommun";
 import { jeuOuvert } from "./simulations/jeuxVisibles";
 import { JEUX_CATALOGUE } from "./simulations/jeuxCatalogue";
@@ -86,8 +88,8 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
   const allerChap = id => { setOuvert(null); allerChapitre(naviguer, id); };
   const allerCompte = () => aller(profil?.role === 'prof' ? 40 : 39);
   const lienSim = (s, retrait = 0) => (
-    <button key={s.id} onClick={() => aller(s.id)} title={s.desc || undefined} aria-current={s.id === activeId ? 'page' : undefined}
-      style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', textAlign: 'left', padding: '7px 10px', marginLeft: retrait,
+    <a key={s.id} href={aAdressePropre(s.id) ? cheminSimulation(s.id, s.label, import.meta.env.BASE_URL) : `${import.meta.env.BASE_URL}?sim=${s.id}`} onClick={clicInterne(() => aller(s.id))} title={s.desc || undefined} aria-current={s.id === activeId ? 'page' : undefined}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', boxSizing: 'border-box', textDecoration: 'none', textAlign: 'left', padding: '7px 10px', marginLeft: retrait,
         border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: 14, color: TXT, fontFamily: 'inherit',
         background: s.id === activeId ? ACCENT_CLAIR : 'transparent', fontWeight: s.id === activeId ? 800 : 500 }}
       onMouseEnter={e => { if (s.id !== activeId) e.currentTarget.style.background = '#f1f5f9'; }}
@@ -97,7 +99,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
       {OUTILS_COMPTES.includes(s.id) && !profil && <span data-outil-cadenas={s.id} style={{ fontSize: 12.5, fontWeight: 700, color: TXT2, whiteSpace: 'nowrap' }}><span aria-hidden="true">🔒 </span>avec un compte</span>}
       {s.id === activeId && <span aria-hidden="true">●</span>}
       {validees.has(String(s.id)) && <PastilleFaite />}
-    </button>
+    </a>
   );
   // Parties du programme sans simulation (ou couvertes en partie) : en grisé, non cliquables, avec l'état écrit en toutes lettres
   const avenirListe = g => {

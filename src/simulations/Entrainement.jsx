@@ -1,3 +1,5 @@
+import { cheminSimulation, cheminChapitre, chapDeLUrl } from "../slugs";
+import { clicInterne } from "../liens";
 import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { cardStyle, KIT, stylePetitBouton, styleBoite, lireProgression, Etoiles, useEtatPersistant } from "../commun";
 import { etoilesSeance } from "../carnet";
@@ -95,7 +97,7 @@ const CSS_EN = `
   .en-grille { display:flex; flex-direction:column; gap:8px; margin:10px 0; max-width:760px; }
   .en-detail { grid-column:1 / -1; min-width:0; }
   @media (max-width:600px) { .en-detail > section { padding:10px 2px !important; border:none !important; margin:4px 0 10px !important; } }
-  .en-chap { scroll-margin-top:84px; display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:12px 14px; text-align:left; border-radius:12px; border:1px solid var(--bord); border-left:5px solid #9db8d6; background:#fff; color:var(--txt); font:inherit; cursor:pointer; }
+  .en-chap { box-sizing:border-box; text-decoration:none; scroll-margin-top:84px; display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:12px 14px; text-align:left; border-radius:12px; border:1px solid var(--bord); border-left:5px solid #9db8d6; background:#fff; color:var(--txt); font:inherit; cursor:pointer; }
   .en-chap:hover { border-color:#9db8d6; }
   .en-chap:focus-visible, .en-niv:focus-visible, .en-mode:focus-visible, .en-exo:focus-visible, .en-cta:focus-visible, .en-sim:focus-visible, .en-chip:focus-visible, .en-lien:focus-visible { outline:3px solid var(--bleu); outline-offset:2px; }
   .en-chap[data-ouvert] { border-color:var(--bleu); border-left-color:var(--bleu); background:#f3f8fd; }
@@ -133,7 +135,7 @@ const CSS_EN = `
   .en-sim { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border:none; border-radius:999px; background:var(--bleu); color:#fff; font:700 14px Inter,system-ui,sans-serif; text-align:left; cursor:pointer; }
   .en-sims { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
   @media (max-width:640px) { .en-sims { grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); } }
-  .en-simcarte { display:flex; flex-direction:column; padding:0; overflow:hidden; text-align:left; border:1px solid var(--bord); border-radius:12px; background:#fff; color:var(--txt); font:inherit; cursor:pointer; transition:border-color .12s, box-shadow .12s; }
+  .en-simcarte { text-decoration:none; box-sizing:border-box; display:flex; flex-direction:column; padding:0; overflow:hidden; text-align:left; border:1px solid var(--bord); border-radius:12px; background:#fff; color:var(--txt); font:inherit; cursor:pointer; transition:border-color .12s, box-shadow .12s; }
   .en-simcarte:hover { border-color:#9db8d6; box-shadow:0 4px 14px rgba(11,79,148,.12); }
   .en-simcarte:focus-visible { outline:3px solid var(--bleu); outline-offset:2px; }
   .en-simcarte-img { display:flex; align-items:center; justify-content:center; aspect-ratio:16/10; background:#eef3f9; border-bottom:1px solid var(--bord); color:#7a93b3; }
@@ -212,7 +214,7 @@ function CarteChapitre({ c, ouvert, enCours, av, onClick }) {
   const pct = av.max ? (100 * av.etoiles) / av.max : 0;
   const titre = (c.label || '').replace(/^[^\p{L}\p{N}]+/u, '');   // sans l'émoji de tête : certains appareils l'affichent en case vide
   return (
-    <button type="button" className="en-chap" data-chapitre-id={c.id} data-ouvert={ouvert || undefined} data-en-cours={enCours || undefined} onClick={onClick}>
+    <a href={cheminChapitre(c.id, import.meta.env.BASE_URL)} className="en-chap" data-chapitre-id={c.id} data-ouvert={ouvert || undefined} data-en-cours={enCours || undefined} onClick={clicInterne(onClick)}>
       <span className="en-chap-corps">
         {enCours && <span className="en-chap-badge">Chapitre en cours</span>}
         <span className="en-chap-titre">{titre}</span>
@@ -222,7 +224,7 @@ function CarteChapitre({ c, ouvert, enCours, av, onClick }) {
         {av.total > 0 && <span className="en-barre" aria-hidden="true"><span style={{ width: `${pct}%` }} /></span>}
       </span>
       <span aria-hidden="true" style={{ color: KIT.txt2, fontSize: 24, lineHeight: 1, transform: ouvert ? 'rotate(90deg)' : 'none', transition: 'transform .2s' }}>›</span>
-    </button>);
+    </a>);
 }
 
 // Progression de l'élève (appareil + serveur) et chapitres choisis par son professeur : partagé par « Je m'entraîne » et les pages de chapitre
@@ -336,12 +338,12 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
   const boutonSim = id => {
     const ap = apercuSim(id), nom = nomsSim[id] || `Simulation ${id}`;
     return (
-      <button key={id} type="button" data-sim={id} className="en-simcarte" onClick={() => naviguer(id)}>
+      <a key={id} href={cheminSimulation(id, nom, import.meta.env.BASE_URL)} data-sim={id} className="en-simcarte" onClick={clicInterne(() => naviguer(id))}>
         <span className="en-simcarte-img">
           {ap ? <><img className="anim" src={ap.gif} alt="" loading="lazy" /><img className="fixe" src={ap.jpg} alt="" loading="lazy" /></> : <Pic n="testtube" t={40} style={{ margin: 0 }} />}
         </span>
         <span className="en-simcarte-nom"><span>{nom}</span>{validees.has(String(id)) ? <PastilleFaite taille={18} /> : <span aria-hidden="true" style={{ fontSize: 12 }}><Pic n="play"/></span>}</span>
-      </button>);
+      </a>);
   };
   const listesCompetences = L0 => ['S\'APP', 'ANA', 'VAL'].map(code => {
     const L = L0.filter(e => e.comp === code);
@@ -441,7 +443,7 @@ export function SimulationChapitre({ naviguer }) {
   const ctx = useProgressionEleve();
   const session = useSession();
   const exos = useMemo(() => tousLesExercices(), []);
-  const idChap = (() => { try { return new URLSearchParams(window.location.search).get('chap'); } catch { return null; } })();
+  const idChap = (() => { try { return chapDeLUrl(); } catch { return null; } })();
   const c = chapitreDe(idChap);
   const niveau = c && NIVEAUX_CHAPITRES.find(n => n.key === c.niveau);
   const aller = id => allerChapitre(naviguer, id);

@@ -34,9 +34,9 @@
 .am-chaps { border-radius: 18px; padding: 14px; background: var(--am-fond); color: var(--am-ink); display: grid; gap: 8px; }
 .am-chaps-titre { margin: 0; font-size: 14px; }
 .am-puces { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.am-puces button { all: unset; cursor: pointer; box-sizing: border-box; min-height: 36px; display: flex; align-items: center; padding: 6px 13px; border-radius: 999px; background: var(--am-puce, rgba(255,255,255,.28)); color: inherit; font: 600 13.5px/1.25 Inter, system-ui, sans-serif; }
-.am-puces button:hover { background: #fff; color: #0c1a2e; }
-.am-puces button:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
+.am-puces a { all: unset; cursor: pointer; box-sizing: border-box; min-height: 36px; display: flex; align-items: center; padding: 6px 13px; border-radius: 999px; background: var(--am-puce, rgba(255,255,255,.28)); color: inherit; font: 600 13.5px/1.25 Inter, system-ui, sans-serif; }
+.am-puces a:hover { background: #fff; color: #0c1a2e; }
+.am-puces a:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
 .am-plus { all: unset; cursor: pointer; font: 800 14px Inter, system-ui, sans-serif; text-decoration: underline; padding: 6px 0; justify-self: start; }
 .am-essais { display: grid; gap: 8px; padding-top: 4px; color: #0c1a2e; font-size: 15px; }
 .am-essais-actions { display: flex; flex-wrap: wrap; gap: 8px; }

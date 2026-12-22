@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { lireSimulations } from '../scripts/lireSimulations.mjs';
-import { slugDeLabel, slugSimulation, cheminSimulation, idDepuisChemin, simDeLUrl, aAdressePropre, SANS_ADRESSE_PROPRE } from './slugs.js';
-import { referencementSimulation, resume } from './referencement.js';
+import { slugDeLabel, slugSimulation, cheminSimulation, idDepuisChemin, simDeLUrl, chapDeLUrl, aAdressePropre, SANS_ADRESSE_PROPRE } from './slugs.js';
+import { referencementSimulation, referencementChapitre, chapitresIndexables, resume } from './referencement.js';
 import { DESCRIPTIONS } from './descriptions.js';
 
 const sims = lireSimulations();
@@ -75,7 +75,20 @@ for (const s of sims.filter(x => aAdressePropre(x.id))) {
   assert.ok(r.adresse.startsWith('https://paillasse-virtuelle.fr/sim/') && r.adresse.endsWith('/'));
   assert.equal(r.donnees.url, r.adresse);
 }
-assert.equal(referencementSimulation({ id: 2, label: 'Titrage direct', niveau: '1G' }).titre, 'Titrage direct — Paillasse virtuelle');
+assert.equal(referencementSimulation({ id: 2, label: 'Titrage direct', niveau: '1G' }).titre, 'Titrage direct · simulation de physique-chimie, Première — Paillasse virtuelle');
+
+// pages de chapitre : adresse propre, titres distincts, et « ?sim=82&chap=… » toujours lu
+assert.equal(idDepuisChemin('/chapitre/2gt-son/'), 82);
+assert.equal(idDepuisChemin('/chapitre/'), 82);
+assert.equal(chapDeLUrl({ search: '', pathname: '/chapitre/2gt-son/' }), '2gt-son');
+assert.equal(chapDeLUrl({ search: '?sim=82&chap=2gt-son', pathname: '/' }), '2gt-son');
+assert.equal(chapDeLUrl({ search: '', pathname: '/chapitre/' }), null);
+const titresChap = new Set();
+for (const c of chapitresIndexables()) {
+  const r = referencementChapitre(c, sims);
+  assert.ok(!titresChap.has(r.titre), 'titre de chapitre en double : ' + r.titre); titresChap.add(r.titre);
+  assert.ok(r.description.length <= 190);
+}
 assert.ok(resume('a'.repeat(300)).length <= 156);
 // toute simulation du menu doit avoir une description rédigée (sinon texte générique, mauvais pour le référencement)
 const sansDesc = sims.filter(s => aAdressePropre(s.id) && !DESCRIPTIONS[s.label]).map(s => s.id);

@@ -1,7 +1,8 @@
 import { ecrireAuAuteur } from "./contact";
 import { TEXTE2, ACCENT } from "./theme";
 import { nomsSim } from "./suivi";
-import { cheminSimulation } from "./slugs";
+import { cheminSimulation, cheminChapitres } from "./slugs";
+import { clicInterne } from "./liens";
 import { ouvrirSignalement } from "./signalement";
 import { Pic } from "./Pictos";
 
@@ -23,6 +24,7 @@ export function PiedDePage({ naviguer, energyUrl }) {
         <button type="button" onClick={() => ecrireAuAuteur('Paillasse virtuelle — message')} style={lien}>Contact</button>
         <button type="button" onClick={ouvrirSignalement} style={lien}><Pic n="flag"/>Signaler un problème</button>
         <a href="?sim=38" onClick={aller(38)} style={lien}>S’entraîner</a>
+        <a href={cheminChapitres(import.meta.env.BASE_URL)} onClick={clicInterne(() => naviguer(82))} style={lien}>Tous les chapitres</a>
         <a href="?sim=104" onClick={aller(104)} style={lien}><Pic n="medal"/>Classement</a>
         <a href={cheminSimulation(110, nomsSim[110] || '', import.meta.env.BASE_URL)} onClick={aller(110)} style={lien}><Pic n="pin"/>Les établissements</a>
         <a href="?sim=39" onClick={aller(39)} style={lien}>Mon compte</a>
