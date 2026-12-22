@@ -44,6 +44,7 @@ import { STI1SIG_SIT } from './sti1SignauxExos.js';
 import { STI2PUIS_SIT } from './sti2dPuissancesExos.js';
 import { STI2SPEC_SIT } from './sti2dSpectreExos.js';
 import { STI2NIV_SIT } from './sti2dNiveauExos.js';
+import { STI2ISO_SIT } from './sti2dIsolationExos.js';
 import { STI2DYN_SIT } from './sti2dPfdExos.js';
 const tire = t => t[Math.floor(Math.random() * t.length)];
 const V = (t, e) => [t, true, e];
@@ -244,7 +245,7 @@ const SITUATIONS_BASE = [
   },
 ];
 
-const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...PFIN_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...SAPP_TSTL_SIT, ...STI2P_SIT, ...STI1C_SIT, ...STI1M_SIT, ...STI1F_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT, ...STI2DYN_SIT, ...STI1CIRC_SIT, ...STI1SIG_SIT, ...STI2PUIS_SIT, ...STI2SPEC_SIT, ...STI2NIV_SIT];
+const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...PFIN_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...SAPP_TSTL_SIT, ...STI2P_SIT, ...STI1C_SIT, ...STI1M_SIT, ...STI1F_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT, ...STI2DYN_SIT, ...STI1CIRC_SIT, ...STI1SIG_SIT, ...STI2PUIS_SIT, ...STI2SPEC_SIT, ...STI2NIV_SIT, ...STI2ISO_SIT];
 export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`)).map(sansCalculSituation);
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)

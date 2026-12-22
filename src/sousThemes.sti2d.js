@@ -25,6 +25,10 @@ export default {
       refs: ['37:prevoir:sti2niv-ana-repulsif', '37:prevoir:sti2niv-ana-batteur'] },
     { id: 'sti2niv-proteger', nom: 'Mesurer un niveau et se protéger', capacite: 'Mesurer des niveaux sonores.',
       refs: ['34:sti2niv-sapp-casque', '34:sti2niv-sapp-affiche', '77:plausible:sti2niv-val-atelier'] },
+    { id: 'sti2iso-parts', nom: 'Son réfléchi, absorbé, transmis', capacite: 'Mettre en évidence expérimentalement les phénomènes de transmission ou d’absorption d’un son par différents matériaux.',
+      refs: ['34:sti2iso-sapp-vitrage', '34:sti2iso-sapp-panneau', '37:prevoir:sti2iso-ana-cantine', '37:prevoir:sti2iso-ana-cinema', '77:plausible:sti2iso-val-parts'] },
+    { id: 'sti2iso-isoler', nom: 'Isoler une pièce du bruit', capacite: 'Étude comparative des solutions d’isolation acoustique.',
+      refs: ['37:prevoir:sti2iso-ana-fenetre', '37:prevoir:sti2iso-ana-basses', '77:plausible:sti2iso-val-oeufs', '77:plausible:sti2iso-val-cinema', '36:sti2iso-calcul'] },
   ],
   'sti2-electrique': [
     { id: 'sti2puis-mesurer', nom: 'Puissance active et puissance apparente', capacite: 'Mesurer une puissance active P et apparente S en régime sinusoïdal.',

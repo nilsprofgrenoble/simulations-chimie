@@ -1,5 +1,5 @@
 // Écoute commune aux simulations de son (87, puis 474 et suivantes) : const audio = useAudio(); audio.demarrer(e), audio.maj(e), audio.arreter(), audio.joue, audio.erreur
-//   e = { comps: [{ f, a, av }], vol (0 à 100), gain (0 à 1, facultatif : baisse propre à ce son), bruit, naturel, cle } ; av (facultatif) : avance de la sinusoïde, en part de sa période : la forme du signal joué est alors exacte.
+//   e = { comps: [{ f, a, av }], vol (0 à 100), gain (0 à 1, facultatif : baisse propre à ce son), rythme (facultatif, lu au démarrage : nombre de coups par seconde, chacun s'éteint comme une percussion), bruit, naturel, cle } ; av (facultatif) : avance de la sinusoïde, en part de sa période : la forme du signal joué est alors exacte.
 import { useState, useEffect, useRef, useCallback } from "react";
 
 // Profils d'écoute « son naturel » : attaque (s), vibrato [Hz, amplitude en cents], souffle. Ils ne changent pas le spectre affiché (régime établi).
@@ -53,7 +53,12 @@ export function useAudio() {
       if (!AC) { setErreur('Ce navigateur ne sait pas jouer de son.'); return; }
       const ctx = ctxRef.current || (ctxRef.current = new AC());
       if (ctx.state === 'suspended') ctx.resume();
-      const master = ctx.createGain(), noeuds = []; master.gain.value = 0; master.connect(ctx.destination);
+      const master = ctx.createGain(), noeuds = []; master.gain.value = 0;
+      if (e.rythme) {                                              // enveloppe de percussion, lue en boucle
+        const n = Math.round(ctx.sampleRate / e.rythme), env = ctx.createBuffer(1, n, ctx.sampleRate), v = env.getChannelData(0), frappe = ctx.createGain(), s = ctx.createBufferSource();
+        for (let i = 0; i < n; i++) { const x = i / n; v[i] = Math.min(1, x / 0.01) * Math.exp(-6 * x) * Math.min(1, (1 - x) / 0.02); }
+        frappe.gain.value = 0; s.buffer = env; s.loop = true; s.connect(frappe.gain); s.start(); noeuds.push(s); master.connect(frappe); frappe.connect(ctx.destination);
+      } else master.connect(ctx.destination);
       const osc = Array.from({ length: NB_OSC }, () => {
         const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
         g.gain.value = 0; lg.gain.value = 0; lfo.frequency.value = 5; lfo.connect(lg); lg.connect(o.detune); o.connect(g); g.connect(master); o.start(); lfo.start(); noeuds.push(o, lfo);
