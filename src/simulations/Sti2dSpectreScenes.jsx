@@ -77,7 +77,7 @@ export function SceneTelephone({ s, recu, t, etroit }) {
 
 // ═════════════════════ SCHÉMAS DES CARTES « À RETENIR » ═════════════════════
 const Carte = ({ label, h = 150, children }) => <svg viewBox={`0 0 300 ${h}`} role="img" aria-label={label} style={{ width: '100%', maxWidth: 320, display: 'block', margin: '0 auto' }}>{children}</svg>;
-const txt = (x, y, t, c = ENCRE, s = 14, anc = 'middle') => <text x={x} y={y} textAnchor={anc} fontSize={s} fontWeight="800" fill={c} {...lisible}>{t}</text>;
+const txt = (x, y, t, c = ENCRE, s = 14, anc = 'middle') => <text key={`${x}-${y}`} x={x} y={y} textAnchor={anc} fontSize={s} fontWeight="800" fill={c} {...lisible}>{t}</text>;
 const courbe = (s, x0, w, y, k, periodes = 2) => Array.from({ length: 81 }, (_, i) => `${(x0 + w * i / 80).toFixed(1)},${(y - k * M.u(s, periodes * i / 80 / s.f1)).toFixed(1)}`).join(' ');
 const ligne = (pts, c, ep = 3) => <polyline points={pts} fill="none" stroke={c} strokeWidth={ep} strokeLinejoin="round"/>;
 const barre = (x, y, h, c) => <rect key={x} x={x - 4} y={y - h} width="8" height={h} rx="1.5" fill={c}/>;
@@ -105,7 +105,7 @@ export const SvgCarteTimbre = () => (
   <Carte label="Hauteur : fréquence du fondamental. Timbre : nombre et amplitudes des harmoniques." h={150}>
     {[[8, 'autre hauteur', [[28, 50], [66, 28], [104, 14]], '#b45309'], [160, 'autre timbre', [[20, 26], [39, 50], [58, 34], [77, 18]], BLEU]].map(([x, n, l, c]) => <g key={x}><path d={`M${x},116 h130`} stroke={ENCRE} strokeWidth="2"/>
       {[[20, 50], [39, 28], [58, 14]].map(([a, h]) => <rect key={a} x={x + a - 7} y={116 - h} width="5" height={h} fill="#94a3b8"/>)}{l.map(([a, h]) => <rect key={a} x={x + a} y={116 - h} width="6" height={h} fill={c}/>)}{txt(x + 65, 138, n, c, 15)}</g>)}
-    {txt(73, 26, 'raies écartées', '#b45309', 14)}{txt(225, 26, 'hauteurs changées', BLEU, 14)}{txt(225, 44, 'mêmes positions', BLEU, 13)}
+    {txt(100, 26, 'raies écartées', '#b45309', 14)}{txt(225, 26, 'hauteurs changées', BLEU, 14)}{txt(225, 44, 'mêmes positions', BLEU, 13)}
   </Carte>);
 export const SvgCarteFormes = () => (
   <Carte label="Deux signaux de formes différentes peuvent avoir le même spectre d’amplitude." h={126}>
