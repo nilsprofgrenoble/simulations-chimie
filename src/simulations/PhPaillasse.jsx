@@ -51,7 +51,7 @@ export const Sonde = ({ x, y, id }) => (<g transform={`translate(${x} ${y})`}>
   <rect x="-10" y="-102" width="20" height="27" rx="4" fill={`url(#${id}s)`} stroke="#172554" strokeWidth="1.4"/></g>);
 export const PhMetre = ({ x, y, lecture, nom = 'pH-mètre' }) => (<g transform={`translate(${x} ${y})`}>
   <rect width="116" height="68" rx="10" fill="#334155" stroke={ENCRE} strokeWidth="1.5"/><rect x="8" y="8" width="100" height="36" rx="5" fill="#d9f99d" stroke="#1a2e05" strokeWidth="1.4"/>
-  <text x="16" y="32" fontSize="14.5" fontWeight="800" fill="#365314">pH</text><text x="101" y="35" textAnchor="end" fontSize="26" fontWeight="800" fill="#1a2e05" fontFamily="ui-monospace, monospace">{lecture}</text>
+  <text x="16" y="32" fontSize="14.5" fontWeight="800" fill="#365314">pH</text><text x="101" y="35" textAnchor="end" fontSize={lecture.length > 4 ? 21 : 26} fontWeight="800" fill="#1a2e05" fontFamily="ui-monospace, monospace">{lecture}</text>
   <text x="9" y="60" fontSize="13" fontWeight="700" fill="#e2e8f0">{nom}</text><circle cx="103" cy="56" r="4.5" fill="#22c55e"/></g>);
 
 // ══════════ 1. Béchers et pH-mètre ══════════

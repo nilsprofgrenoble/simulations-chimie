@@ -203,7 +203,7 @@ const SimulationVecteursVA = paresseux(() => import("./simulations/VecteursVites
 const SimulationAcidesBases = paresseux(() => import("./simulations/AcidesBases"), "SimulationAcidesBases");
 const SimulationAcideStl = paresseux(() => import("./simulations/AcideStl"), "SimulationAcideStl");
 const SimulationPredominancePka = paresseux(() => import("./simulations/AcidesBases"), "SimulationPredominancePka");
-const SimulationTamponCdd = paresseux(() => import("./simulations/AcidesBases"), "SimulationTamponCdd");
+const SimulationTamponStl = paresseux(() => import("./simulations/TamponStl"), "SimulationTamponStl");
 const SimulationEsterification = paresseux(() => import("./simulations/Esterification"), "SimulationEsterification");
 const SimulationChampForce = paresseux(() => import("./simulations/ChampForce"), "SimulationChampForce");
 const SimulationDeuxCorps = paresseux(() => import("./simulations/DeuxCorps"), "SimulationDeuxCorps");
@@ -674,7 +674,7 @@ const SIMULATIONS = [
   { id:148, label:"Acides et bases : pH, pKa et prédominance", niveau:"TSTL", icon:"📊", color:"#0f766e",
     component: SimulationPredominancePka },
   { id:149, label:"Acides et bases : la solution tampon", niveau:"TSTL", icon:"🧫", color:"#0f766e",
-    component: SimulationTamponCdd },
+    component: SimulationTamponStl },
   { id:85, label:"Acides et bases : titrage pH-métrique et choix d'un indicateur", niveau:"TSTL", icon:"⚗️", color:"#0f766e",
     component: SimulationAcidesBases },
   { id:92, label:"Mécanismes réactionnels : addition de HBr, carbocation et flèches courbes", niveau:"TSTL", icon:"⚗️", color:"#7c3aed", component: SimulationMecanismesReactionnels },
