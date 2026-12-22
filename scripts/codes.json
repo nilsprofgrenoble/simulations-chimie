@@ -4748,5 +4748,15 @@
  "77:plausible:sti2puis-val-k": "VAL1178",
  "77:plausible:sti2puis-val-cable": "VAL1179",
  "77:plausible:sti2puis-val-compresseur": "VAL1180",
- "36:sti2puis-calcul": "REA470"
+ "36:sti2puis-calcul": "REA470",
+ "34:sti2spec-sapp-accordeur": "SAPP1119",
+ "34:sti2spec-sapp-legende": "SAPP1120",
+ "37:prevoir:sti2spec-ana-diapason": "ANA1983",
+ "37:prevoir:sti2spec-ana-chargeur": "ANA1984",
+ "37:prevoir:sti2spec-ana-recul": "ANA1985",
+ "37:prevoir:sti2spec-ana-faible": "ANA1986",
+ "77:plausible:sti2spec-val-multiple": "VAL1181",
+ "77:plausible:sti2spec-val-corde": "VAL1182",
+ "77:plausible:sti2spec-val-enregistreur": "VAL1183",
+ "36:sti2spec-calcul": "REA471"
 }

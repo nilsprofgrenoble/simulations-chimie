@@ -14,7 +14,7 @@ import mesuresAnim from "./assets/mesures-tableur-grapheur.webp";
 import mesuresFixe from "./assets/mesures-tableur-grapheur-fixe.webp";
 import directAnim from "./assets/direct-question-reponses.webp";
 import directFixe from "./assets/direct-question-reponses-fixe.webp";
-import { CHAPITRES as TOUS_CHAPITRES, NIVEAUX_CHAPITRES, SIMS_HORS_MENU } from "./chapitres";
+import { CHAPITRES as TOUS_CHAPITRES, NIVEAUX_CHAPITRES, SIMS_HORS_MENU, simsDe } from "./chapitres";
 import { themesOuverts } from "./simulations/themesVisibles";
 // Entrée « Par thème » : liste des 16 thèmes (chargée seulement quand on la choisit)
 const ThemesAccueil = lazy(() => import("./simulations/ThemePage").then(m => ({ default: m.ThemesAccueil })));
@@ -29,7 +29,7 @@ const sansEmoji = s => s.replace(/^[^\p{L}\d]+/u, '');
 const NOMS = { '2GT': 'Seconde', '1G': 'Première spé', '1STL': 'Première STL', '1STI2D': 'Première STI2D', TG: 'Terminale spé', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'Post-bac' };
 const ORDRE = ['2GT', '1STL', '1STI2D', '1G', 'TSTL', 'TSTI2D', 'TG', 'BTS'];   // une année par ligne, comme dans le menu
 const abrege = k => (k === 'BTS' ? 'Post-bac' : k);
-const nbSims = k => CHAPITRES.filter(c => c.niveau === k).reduce((t, c) => t + c.sims.length, 0);
+const nbSims = k => simsDe(CHAPITRES.filter(c => c.niveau === k)).length;   // une simulation rangée dans deux chapitres compte une fois
 const MAX_PUCES = 8;
 // Pourcentage de programme couvert, par programme (la Terminale STL en a deux ; le BTS n'a pas de barre)
 // Au-delà de deux programmes (BTS : Analyse, Synthèse, Formulation), la tuile, étroite sur téléphone, montre un seul pourcentage global

@@ -878,6 +878,14 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "k = frac(P|S)",
     "p_pertes = R·I_eff²",
   ],
+  'sti2-onde': [
+    "f = frac(1|T)",
+    "f_n = n·f",
+  ],
+  'sti2-son': [
+    "f = frac(1|T)",
+    "f_n = n·f",
+  ],
   'sti2-mecanique': [
     "a = frac(Δv|Δt)",
     "ΣF = m·a",

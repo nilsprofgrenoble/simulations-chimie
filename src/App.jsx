@@ -71,6 +71,7 @@ const SimulationPfdSti2d = paresseux(() => import("./simulations/Sti2dPfd"), "Si
 const SimulationCircuitSti1 = paresseux(() => import("./simulations/Sti1Circuit"), "SimulationCircuitSti1");
 const SimulationSignauxSti1 = paresseux(() => import("./simulations/Sti1Signaux"), "SimulationSignauxSti1");
 const SimulationPuissancesSti2d = paresseux(() => import("./simulations/Sti2dPuissances"), "SimulationPuissancesSti2d");
+const SimulationSpectreSti2d = paresseux(() => import("./simulations/Sti2dSpectre"), "SimulationSpectreSti2d");
 const SimulationForcesSti1 = paresseux(() => import("./simulations/Sti1Forces"), "SimulationForcesSti1");
 const SimulationChaleurSti1 = paresseux(() => import("./simulations/Sti1Chaleur"), "SimulationChaleurSti1");
 const SimulationParoisSti2d = paresseux(() => import("./simulations/ParoisSti2d"), "SimulationParoisSti2d");
@@ -1006,6 +1007,7 @@ const SIMULATIONS = [
   { id:471, label:"Circuit électrique : qui fournit, qui reçoit l’énergie ?", niveau:"1STI2D", icon:"🔌", color:"#1d4ed8", component: SimulationCircuitSti1 },   // 1re STI2D
   { id:472, label:"Signaux périodiques : valeur moyenne, valeur efficace", niveau:"1STI2D", icon:"📈", color:"#1d4ed8", component: SimulationSignauxSti1 },   // 1re STI2D
   { id:473, label:"Régime sinusoïdal : puissance active, puissance apparente et facteur de puissance", niveau:"TSTI2D", icon:"📈", color:"#1d4ed8", component: SimulationPuissancesSti2d },   // Tle STI2D
+  { id:474, label:"Spectre d’un signal périodique : fondamental, harmoniques et timbre", niveau:"TSTI2D", icon:"🎹", color:"#0e7490", component: SimulationSpectreSti2d },   // Tle STI2D
   { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D
   { id:467, label:"Chaleur, glaçon et changement d’état : capacité thermique et énergie massique", niveau:"1STI2D", icon:"🧊", color:"#b45309", component: SimulationChaleurSti1 },   // 1re STI2D
   { id:470, label:"Principe fondamental de la dynamique : accélération et résistance de l’air", niveau:"TSTI2D", icon:"🚗", color:"#0369a1", component: SimulationPfdSti2d },   // Tle STI2D

@@ -6,7 +6,7 @@ import { ACCENT } from "./theme";
 import { useDefisProf } from "./defisProfServeur";
 import { prochainDefi, ESSAI_DEFI } from "./defisProfModele";
 import { Pic } from "./Pictos";
-import { CHAPITRES as TOUS_CHAPITRES, NIVEAUX_CHAPITRES, SIMS_HORS_MENU } from "./chapitres";
+import { CHAPITRES as TOUS_CHAPITRES, NIVEAUX_CHAPITRES, SIMS_HORS_MENU, simsDe } from "./chapitres";
 import { BarresCouverture, ResteACouvrir } from "./Couverture";
 import { RubriquesBTS } from "./RubriquesBTS";
 const CHAPITRES = TOUS_CHAPITRES.map(c => ({ ...c, sims: c.sims.filter(id => !SIMS_HORS_MENU.has(id)) })).filter(c => c.sims.length > 0);
@@ -102,7 +102,7 @@ function NiveauxParNiveau({ onStart, niveaux, classes, sansEmoji }) {
       <div className="ab-piste" ref={piste} onScroll={surDefilement}>
         {NIVEAUX_CHAPITRES.map(n => {
           const chaps = CHAPITRES.filter(c => c.niveau === n.key);
-          const nb = chaps.reduce((t, c) => t + c.sims.length, 0);
+          const nb = simsDe(chaps).length;
           return (
             <section key={n.key} data-niv={n.key} className={`ab-niv ${classes[n.key]}`} aria-label={niveaux[n.key]}>
               <span className="ab-abbr" aria-hidden="true">{n.key === 'BTS' ? 'Post-bac' : n.key}</span>
@@ -205,7 +205,7 @@ export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }
   const niveaux = { '2GT': 'Seconde', '1G': 'Première spé PC', '1STL': 'Première STL', '1STI2D': 'Première STI2D', TG: 'Terminale spé PC', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'Post-bac (BTS MDC / IUT)' };
   const classes = { '2GT': 'ab-t2gt', '1G': 'ab-t1g', '1STL': 'ab-t1stl', '1STI2D': 'ab-t1sti2d', TG: 'ab-ttg', TSTL: 'ab-ttstl', TSTI2D: 'ab-ttsti2d', BTS: 'ab-tbts' };
   const sansEmoji = s => s.replace(/^[^\p{L}\d]+/u, '');
-  const totalSims = CHAPITRES.reduce((t, c) => t + c.sims.length, 0);
+  const totalSims = simsDe(CHAPITRES).length;
   return (
     <div className="ab">
 
