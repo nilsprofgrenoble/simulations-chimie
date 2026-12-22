@@ -887,6 +887,14 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "m = frac(M·I·Δt|F)",
     "Δt = frac(Q|I)",
   ],
+  'sti2-chimique': [
+    "E = U·Q",
+    "Q = frac(E|U)",
+    "Q = I·Δt",
+    "E_m = frac(E|m)",
+    "E_v = frac(E|V)",
+    "V = frac(E|E_v)",
+  ],
   'sti2-electrique': [
     "U_eff = frac(U_max|sqrt(2))",
     "p(t) = u(t)·i(t)",

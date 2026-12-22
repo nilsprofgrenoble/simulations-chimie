@@ -4808,5 +4808,15 @@
  "77:plausible:sti2accu-val-poles": "VAL1196",
  "77:plausible:sti2accu-val-masse": "VAL1197",
  "77:plausible:sti2accu-val-duree": "VAL1198",
- "36:sti2accu-calcul": "REA476"
+ "36:sti2accu-calcul": "REA476",
+ "34:sti2choix-sapp-etiquette": "SAPP1131",
+ "34:sti2choix-sapp-tableau": "SAPP1132",
+ "37:prevoir:sti2choix-ana-stimulateur": "ANA2007",
+ "37:prevoir:sti2choix-ana-avion": "ANA2008",
+ "37:prevoir:sti2choix-ana-detecteur": "ANA2009",
+ "37:prevoir:sti2choix-ana-solaire": "ANA2010",
+ "77:plausible:sti2choix-val-mah": "VAL1199",
+ "77:plausible:sti2choix-val-division": "VAL1200",
+ "77:plausible:sti2choix-val-autonomie": "VAL1201",
+ "36:sti2choix-calcul": "REA477"
 }

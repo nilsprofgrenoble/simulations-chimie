@@ -192,7 +192,7 @@ const CHAPITRES_1STI2D = [
 const CHAPITRES_TSTI2D = [
   { id: 'sti2-mesure', niveau: 'TSTI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-enjeux', niveau: 'TSTI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [], domaines: [], aVenir: true },
-  { id: 'sti2-chimique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔋 Énergie chimique', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-chimique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔋 Énergie chimique', sims: [480], domaines: ['Énergie stockée, piles et accumulateurs (Tle STI2D)'] },
   { id: 'sti2-electrique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [473], domaines: ['Puissances en régime sinusoïdal (Tle STI2D)'] },
   { id: 'sti2-interne', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [464], domaines: ['Parois et isolation (Tle STI2D)'] },
   { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [470], domaines: ['Principe fondamental de la dynamique (Tle STI2D)'] },
