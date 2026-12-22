@@ -3,23 +3,16 @@ import { clicInterne } from "../liens";
 import { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import { cardStyle, KIT, stylePetitBouton, styleBoite, lireProgression, Etoiles, useEtatPersistant } from "../commun";
 import { etoilesSeance } from "../carnet";
-import { ENONCES } from "./AtelierDonneesBanque";
-import { RETIRES } from "../exosRetires";
-import { SITUATIONS } from "./AtelierSituationsBanque";
-import { SCENARIOS } from "./AtelierGraphiqueBanque";
-import { FAMILLES as FAM_REA } from "./AtelierRealiserBanque";
 import Indices from "../Indices";
 import { PuceCode } from "../CodeExo";
-import { typeDe, etapeDe, rangParcours, ETAPES } from "./realiserParcours";
-import { FAMILLES as FAM_ANA } from "./AtelierAnalyserBanque";
-import { FAMILLES as FAM_VAL } from "./AtelierValiderBanque";
+import { EXOS, ETAPES_REA, NB_DIRECT } from "virtual:index-exos";
+import { typeDe, rangParcours, ETAPES } from "./realiserParcours";
 import { useSession, estEleve, estProf, toutLire, rest } from "../serveur";
 import { exosDuChapitre, exosAuDela, exosCalcul, exosReaDuChapitre, exosPageChapitre, prochainExercice, avancementChapitre } from "../chapitre";
 import { estAuDela } from "../auDela";
 import { repartir } from "../sousThemes";
 import { DOMAINES_CACHES, domaineCache, NIVEAUX_CHAPITRES, CHAPITRES, chapitresDuNiveau, chapitreDe, chapitresDe, domainesDe, allerChapitre } from "../chapitres";
 import { nomsSim } from "../suivi";
-import { BANQUE_DIRECT } from "./directBanque";
 import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCommun";
 import { exosDeSim } from "../exosDeSim";
 import { Pic } from "../Pictos";
@@ -32,11 +25,6 @@ import { apercuSim } from "../apercusSims";
 const ROSE = '#0b4f94';   // bleu Blocs (ancien rose)
 const ORANGE_B = '#f5a31a', TEAL_B = '#2cc4ae', BORD_B = '#d5dfeb', TITRE_B = "'Outfit', 'Inter', sans-serif";
 const TRANSVERSAL = 'Tous thèmes (transversal)';
-
-// Titre court d'un graphique (la fonction titre dépend des valeurs tirées au hasard)
-const titreGraphique = s => {
-  try { return String(s.titre(s.gen ? s.gen() : {})).replace(/\s*\(.*\)\s*$/, ''); } catch { return s.id; }
-};
 
 // Les quatre compétences, dans l'ordre conseillé
 const COMPETENCES = [
@@ -55,15 +43,8 @@ const COMPETENCES = [
 ];
 
 // Tous les exercices, avec leur clé de progression (voir noterReussite dans les ateliers)
-export function tousLesExercices() {
-  const L = [];
-  ENONCES.forEach(e => e.noms.forEach((n, q) => (e.masquees || []).includes(q) || RETIRES.has(`34:${e.id}`) || L.push({ atelier: 34, comp: "S'APP", cle: `34:${e.id}.${q}`, ex: `${e.id}.${q}`, domaine: e.domaine, titre: `${e.titre} — ${n}` })));
-  SITUATIONS.forEach(s => L.push({ atelier: 34, comp: "S'APP", cle: `34:${s.id}`, ex: s.id, domaine: s.domaine, ...(s.montage ? { montage: true } : {}), titre: `${s.montage ? 'Schématiser un montage' : 'Comprendre une situation'} — ${s.titre}` }));
-  SCENARIOS.forEach(s => L.push({ atelier: 35, comp: "S'APP", cle: `35:${s.id}`, ex: s.id, domaine: s.domaine, titre: titreGraphique(s) }));
-  FAM_ANA.forEach(f => f.liste.forEach(it => L.push({ atelier: 37, comp: 'ANA', cle: `37:${f.id}:${it.id}`, ex: `${f.id}.${it.id}`, domaine: it.domaine, titre: `${it.familleTitre ?? f.titre} — ${it.titre}` })));
-  FAM_VAL.forEach(f => f.liste.forEach(it => L.push({ atelier: 77, comp: 'VAL', cle: `77:${f.id}:${it.id}`, ex: `${f.id}.${it.id}`, domaine: it.domaine, niveau: it.niveau, titre: `${it.familleTitre ?? f.titre} — ${it.titre}` })));
-  FAM_REA.forEach(f => L.push({ atelier: 36, comp: 'REA', cle: `36:${f.id}`, ex: f.id, domaine: f.domaine || TRANSVERSAL, titre: f.titre, ...(f.chapitres ? { chapitres: f.chapitres } : {}) }));
-  return DOMAINES_CACHES.size ? L.filter(e => !domaineCache(e.domaine)) : L;   // thèmes d'un niveau en préparation (src/niveauxBrouillon.js) : cachés hors administrateur
+export function tousLesExercices() {      // index calculé à la construction (src/indexExos.source.js) : les banques ne sont pas téléchargées
+  return DOMAINES_CACHES.size ? EXOS.filter(e => !domaineCache(e.domaine)) : EXOS.slice();   // thèmes d'un niveau en préparation (src/niveauxBrouillon.js) : cachés hors administrateur
 }
 
 // Chapitre(s) en cours de la classe de l'élève (supabase/07) ; en cas d'erreur ou si le script n'est pas lancé : aucun chapitre
@@ -182,7 +163,7 @@ function LigneExo({ e, prog, etoiles, ouvrir, montrerTheme }) {
 
 // Calculs d'un chapitre en parcours : 1) isoler avec des lettres, 2) convertir, 3) calcul complet ; le reste est replié
 function ParcoursReaChapitre({ exos, prog, etoiles, ouvrir }) {
-  const lies = exos.map(e => { const f = FAM_REA.find(x => x.id === e.ex); return { e, ...(f ? etapeDe(f) : { etape: 0, phrase: '' }) }; });
+  const lies = exos.map(e => ({ e, ...(ETAPES_REA[e.ex] || { etape: 0, phrase: '' }) }));
   const avec = lies.filter(x => x.etape).sort((a, b) => rangParcours(a.e.ex) - rangParcours(b.e.ex)), reste = lies.filter(x => !x.etape);
   if (!avec.length) return <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{exos.map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />)}</div>;
   const premier = avec.find(x => !prog[x.e.cle]);
@@ -461,9 +442,9 @@ export function SimulationChapitre({ naviguer }) {
       </div>
       {c ? (
         <>
-          {c && BANQUE_DIRECT[c.id] && session?.profil?.role === 'prof' && (
+          {c && NB_DIRECT[c.id] && session?.profil?.role === 'prof' && (
             <div data-questions-direct style={{ margin: '10px 0', padding: '10px 14px', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#f8fafc', display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{ flex: '1 1 260px', fontSize: 14, color: KIT.txt }}><b>Questions en direct</b> : {BANQUE_DIRECT[c.id].questions.length} questions courtes prêtes pour ce chapitre, à poser à la classe et à projeter.</span>
+              <span style={{ flex: '1 1 260px', fontSize: 14, color: KIT.txt }}><b>Questions en direct</b> : {NB_DIRECT[c.id]} questions courtes prêtes pour ce chapitre, à poser à la classe et à projeter.</span>
               <button type="button" onClick={() => { try { window.sessionStorage.setItem('direct-preset', c.id); } catch { /* sans mémorisation : l'onglet s'ouvre sans la banque dépliée */ } naviguer(40); }} style={{ padding: '8px 16px', borderRadius: 999, border: 'none', background: '#0b4f94', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Ouvrir les questions en direct</button>
             </div>)}
           <DetailChapitre key={`${c.id}:${depuis || ''}`} c={c} exos={exos} ctx={ctx} naviguer={naviguer} sansTitre depuis={depuis} />

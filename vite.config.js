@@ -7,6 +7,7 @@ import { aAdressePropre, cheminSimulation, SANS_ADRESSE_PROPRE } from './src/slu
 import { referencementSimulation, referencementChapitre, chapitresIndexables, simsDuChapitre, nomChapitre, niveauChapitre, LISTE_CHAPITRES, ADRESSE_SITE, NOM_SITE, ARDUINO_SERIE, TITRE_ACCUEIL, DESCRIPTION_ACCUEIL } from './src/referencement.js'
 import { CHAPITRES, NIVEAUX_CHAPITRES } from './src/chapitres.js'
 import { cheminChapitre, cheminChapitres } from './src/slugs.js'
+import { indexExos } from './scripts/plugin-index-exos.js'
 
 // ── Adresse publique du site : à changer dans src/referencement.js le jour où le site change de nom de domaine ──
 const BASE = new URL(ADRESSE_SITE).pathname           // « /simulations-chimie/ » (ou « / » avec un nom de domaine)
@@ -121,7 +122,7 @@ function securite(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
-    plugins: [react(), securite(env)],
+    plugins: [react(), indexExos(), securite(env)],
     base: BASE,
   }
 })
