@@ -4788,5 +4788,15 @@
  "77:plausible:sti1pile-val-charges": "VAL1190",
  "77:plausible:sti1pile-val-traversee": "VAL1191",
  "77:plausible:sti1pile-val-cuivre": "VAL1192",
- "36:sti1pile-calcul": "REA474"
+ "36:sti1pile-calcul": "REA474",
+ "34:sti2pac-sapp-coupe": "SAPP1127",
+ "34:sti2pac-sapp-fiche": "SAPP1128",
+ "37:prevoir:sti2pac-ana-chariot": "ANA1999",
+ "37:prevoir:sti2pac-ana-relais": "ANA2000",
+ "37:prevoir:sti2pac-ana-membrane": "ANA2001",
+ "37:prevoir:sti2pac-ana-air": "ANA2002",
+ "77:plausible:sti2pac-val-co2": "VAL1193",
+ "77:plausible:sti2pac-val-double": "VAL1194",
+ "77:plausible:sti2pac-val-eau": "VAL1195",
+ "36:sti2pac-calcul": "REA475"
 }

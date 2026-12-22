@@ -84,6 +84,12 @@ export default {
     { id: 'sti1pile-pile', nom: 'Fonctionnement d’une pile', capacite: 'Analyser le fonctionnement d’une pile en termes de transfert d’électrons et de réaction d’oxydo-réduction. Étudier le fonctionnement d’une pile.',
       refs: ['34:sti1pile-sapp-bouton', '37:prevoir:sti1pile-ana-negatif', '37:prevoir:sti1pile-ana-jonction', '77:plausible:sti1pile-val-traversee', '77:plausible:sti1pile-val-cuivre'] },
   ],
+  'sti2-redox': [
+    { id: 'sti2pac-oxred', nom: 'Oxydant, réducteur et pôles de la pile', capacite: 'Identifier l’oxydant et le réducteur mis en jeu dans une pile ou un accumulateur à partir de la polarité de la pile ou des couples oxydant/réducteur utilisés.',
+      refs: ['34:sti2pac-sapp-coupe', '37:prevoir:sti2pac-ana-membrane', '37:prevoir:sti2pac-ana-air'] },
+    { id: 'sti2pac-bilan', nom: 'Bilan de matière d’une pile à combustible', capacite: 'Exploiter les équations d’une réaction d’oxydo-réduction pour réaliser un bilan de matière dans le cas d’une pile à combustible.',
+      refs: ['34:sti2pac-sapp-fiche', '37:prevoir:sti2pac-ana-chariot', '37:prevoir:sti2pac-ana-relais', '77:plausible:sti2pac-val-co2', '77:plausible:sti2pac-val-double', '77:plausible:sti2pac-val-eau', '36:sti2pac-calcul'] },
+  ],
   'sti2-mecanique': [
     { id: 'sti2dyn-acc', nom: 'De l’accélération aux forces', capacite: 'Déterminer, à partir de l’accélération, la résultante des forces appliquées à un système dont le mouvement est rectiligne.',
       refs: ['34:sti2dyn-sapp-tram', '37:prevoir:sti2dyn-ana-ascenseur', '77:plausible:sti2dyn-val-scooter', '36:sti2dyn-calcul'] },

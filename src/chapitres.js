@@ -199,7 +199,7 @@ const CHAPITRES_TSTI2D = [
   { id: 'sti2-lumiere', niveau: 'TSTI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-materiaux', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧊 Propriétés des matériaux et organisation de la matière', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-combustions', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [], domaines: [], aVenir: true },
-  { id: 'sti2-redox', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction : piles, accumulateurs et piles à combustible', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-redox', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction : piles, accumulateurs et piles à combustible', sims: [478], domaines: ['Pile à combustible (Tle STI2D)'] },
   { id: 'sti2-acido-basique', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧪 Réactions chimiques acido-basiques', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-onde', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '〰️ Notion d’onde', sims: [474], domaines: ['Spectre d’un signal périodique (Tle STI2D)'] },
   { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [474, 475, 476], domaines: ['Spectre d’un signal périodique (Tle STI2D)', 'Niveau sonore et audition (Tle STI2D)', 'Isolation acoustique (Tle STI2D)'] },

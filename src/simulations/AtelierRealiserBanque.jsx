@@ -3507,6 +3507,22 @@ function genSti1pileCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir };
 }
+// Sim 478 (terminale STI2D) : masse de dihydrogène consommée par une cellule, ou intensité moyenne déduite de cette masse : expression littérale puis un seul calcul
+function genSti2pacCalcul() {
+  const [objet, I, h] = tire([['un chariot élévateur', 150, 4], ['un chariot élévateur', 200, 3], ['une navette fluviale', 250, 2], ['un groupe électrogène', 100, 6], ['un groupe électrogène', 80, 5], ['une antenne relais de secours', 40, 10], ['une antenne relais de secours', 25, 12], ['un bus de ville', 300, 3], ['un petit train régional', 400, 2], ['un drone de surveillance', 20, 2]]);
+  const dt = h * 3600, M = 2, F = 96500, vrai = M * I * dt / (2 * F), mil = v => (v < 10000 ? `${v}` : `${Math.floor(v / 1000)}${NB}${String(v % 1000).padStart(3, '0')}`), fr = (a, b) => <Frac haut={a} bas={b}/>, MI = <>M × I × Δt</>;
+  const opts = [<>m = {fr(MI, '2 × F')}</>, <>m = {fr(<>2 × {MI}</>, 'F')}</>, <>m = {fr('2 × F', MI)}</>, <>m = {fr('I × Δt', '2 × M × F')}</>];
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const intro = <>Dans {objet}, <b>une cellule</b> de la pile à combustible débite un courant I = <b>{I}{NB}A</b> pendant Δt = <b>{mil(dt)}{NB}s</b>, soit {h}{NB}h. À l’anode : <b style={{ whiteSpace: 'nowrap' }}>H₂ → 2 H⁺ + 2 e⁻</b>. Données : M(H₂) = <b>2,0{NB}g·mol⁻¹</b> ; charge d’une mole d’électrons F = <b>{mil(F)}{NB}C·mol⁻¹</b>.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne la masse m de dihydrogène consommée par la cellule ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0),
+    aide: <>Q = I × Δt ; la quantité d’électrons est {fr('Q', 'F')} ; une molécule H₂ cède deux électrons ; enfin m = n × M.</>, expl: <>n(H₂) = {fr('Q', '2 × F')} = {fr('I × Δt', '2 × F')}, donc {opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez d’un seul coup <b>la masse m</b>.</>, unite: 'g', vrai, tolRel: 0.02, csMin: 2,
+    aide: <>Tapez le calcul en une fois, avec des parenthèses autour de 2 × F. La durée est déjà en secondes.</>,
+    pieges: [[2 * vrai, 'Une molécule H₂ cède deux électrons : le 2 est au dénominateur.'], [4 * vrai, 'Le 2 est au dénominateur, avec F.'], [vrai / 3600, 'La durée doit être en secondes.'], [vrai / 2, 'C’est la quantité de matière, en mol : multipliez par M.'], [2 * F / (M * I * dt), 'Le quotient est inversé.'], [M * I * dt / 2 * F, 'Mettez 2 × F entre parenthèses : tout est au dénominateur.']],
+    expl: <>m = {fr(<>2,0 × {I} × {mil(dt)}</>, <>2 × {mil(F)}</>)} = <b>{FM.nbf(vrai, vrai < 10 ? 1 : 0)}{NB}g</b> pour une seule cellule. Une pile en empile des dizaines, et chacune consomme autant.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Q = I × Δt, avec Δt en secondes.', 'Une mole de H₂ cède deux moles d’électrons.', 'Chaque cellule de l’empilement consomme son dihydrogène.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -11024,6 +11040,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
+  { id: 'sti2pac-calcul', groupe: 'Formules', titre: 'Masse de dihydrogène consommée : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pacCalcul, domaine: 'Pile à combustible (Tle STI2D)' },
   { id: 'sti1pile-calcul', groupe: 'Formules', titre: 'Électrons cédés ou piles en série : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1pileCalcul, domaine: 'Pile et transfert d’électrons (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
   { id: 'sti2dyn-calcul', groupe: 'Formules', titre: 'Accélération, force motrice ou résistance de l’air : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2dynCalcul, domaine: 'Principe fondamental de la dynamique (Tle STI2D)' },

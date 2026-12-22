@@ -24,6 +24,7 @@ const CONFIG = {
   474: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
   87: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
   475: { svg: 'Une salle de concert', curseur: false, n: 24, fps: 8, attente: 600 },
+  478: { svg: 'Un vélo électrique', curseur: false, n: 24, fps: 8, attente: 600 },
   477: { svg: 'Pile en coupe', curseur: false, n: 24, fps: 8, attente: 600 },
   476: { svg: 'Deux salles voisines', curseur: false, n: 24, fps: 8, attente: 600 },
   473: { svg: 'Oscilloscope', curseur: false, n: 20, fps: 8, attente: 600 },
