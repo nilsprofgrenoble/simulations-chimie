@@ -7,6 +7,12 @@ export default {
       refs: ['34:sti1m-sapp-troncon', '34:sti1m-sapp-trottinette'] },
     { id: 'sti1m-derivees', nom: 'Courbes de position, de vitesse et d’accélération', capacite: 'Définir la vitesse comme la dérivée par rapport au temps de la position et l’accélération comme la dérivée par rapport au temps de la vitesse.',
       refs: ['37:prevoir:sti1m-ana-bus', '37:prevoir:sti1m-ana-pente', '77:plausible:sti1m-val-train', '77:plausible:sti1m-val-ascenseur', '77:plausible:sti1m-val-freinage', '36:sti1m-calcul'] },
+    { id: 'sti1f-forces', nom: 'Forces et bilan à vitesse constante', capacite: 'Identifier, inventorier, caractériser et modéliser par des forces les actions mécaniques s’exerçant sur un solide. Effectuer un bilan quantitatif de forces pour un solide à l’équilibre ou en translation rectiligne uniforme.',
+      refs: ['34:sti1f-sapp-velo', '37:prevoir:sti1f-ana-ascenseur'] },
+    { id: 'sti1f-travail', nom: 'Travail, puissance et frottements', capacite: 'Écrire et exploiter l’expression du travail d’une force constante. Estimer la puissance moyenne nécessaire pour maintenir constante la vitesse d’un solide en translation, en présence de frottements.',
+      refs: ['34:sti1f-sapp-teleski', '37:prevoir:sti1f-ana-valise', '77:plausible:sti1f-val-cycliste', '36:sti1f-calcul'] },
+    { id: 'sti1f-energie', nom: 'Énergies cinétique, potentielle et mécanique', capacite: 'Associer une variation d’énergie cinétique d’un solide en translation au travail des forces appliquées. Analyser le mouvement d’un solide en translation en termes de conservation et de non-conservation de l’énergie mécanique.',
+      refs: ['37:prevoir:sti1f-ana-camions', '37:prevoir:sti1f-ana-rampe', '77:plausible:sti1f-val-autoroute', '77:plausible:sti1f-val-manege'] },
   ],
   'sti1-interne': [
     { id: 'sti1c-temperature', nom: 'Température, agitation et énergie interne', capacite: 'Associer qualitativement la température d’un corps à l’agitation interne de ses constituants microscopiques. Convertir en kelvin, une température exprimée en degré Celsius et réciproquement.',

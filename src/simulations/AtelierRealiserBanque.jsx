@@ -3276,6 +3276,41 @@ function genSti1mCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['a = frac(Δv|Δt) : négative quand la vitesse diminue.', 'La distance parcourue est l’aire sous la courbe v(t).', 'Vitesse en m/s, durée en s, distance en m, accélération en m/s².'] };
 }
+// Sim 469 (première STI2D) : énergie cinétique, travail d'une force inclinée ou puissance : expression littérale puis un seul calcul
+function genSti1fCalcul() {
+  const cas = tire(['ec', 'travail', 'puissance']), g = (x, k = 0) => FM.nbf(x, k);
+  let intro, opts, vrai, unite, aide, expl, pieges, quoi, demande;
+  if (cas === 'ec') {
+    const [objet, m, v] = tire([['un scooter avec son conducteur', 200, 12], ['une voiture', 1200, 25], ['un tramway', 40000, 10], ['un vélo avec son cycliste', 90, 8]]);
+    vrai = 0.5 * m * v * v / 1000; unite = 'kJ'; quoi = <>l’énergie cinétique E<sub>c</sub></>; demande = <>E<sub>c</sub>, en kJ</>;
+    intro = <>On étudie {objet}. Données : masse m = <b>{g(m)}{NB}kg</b> ; vitesse v = <b>{v}{NB}m/s</b>.</>;
+    opts = [<>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m × v²</>, <>E<sub>c</sub> = m × v²</>, <>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m × v</>, <>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m² × v</>];
+    aide = <>La vitesse est au carré, et il y a un facteur un demi.</>;
+    pieges = [[vrai * 2, 'Il manque le facteur un demi.'], [vrai * 1000, 'C’est en joules : divisez par 1 000.'], [0.5 * m * v / 1000, 'La vitesse doit être au carré.']];
+    expl = <>E<sub>c</sub> = 0,5 × {g(m)} × {v}² ≈ <b>{g(vrai, vrai < 100 ? 1 : 0)}{NB}kJ</b>.</>;
+  } else if (cas === 'travail') {
+    const F = tire([60, 80, 120, 150]), d = tire([25, 40, 50, 80]), al = tire([30, 45, 60]);
+    vrai = F * d * Math.cos(al * Math.PI / 180) / 1000; unite = 'kJ'; quoi = <>le travail W de la force de traction</>; demande = <>W, en kJ</>;
+    intro = <>On tire une caisse sur un sol horizontal avec une corde. Données : force F = <b>{F}{NB}N</b> ; distance parcourue d = <b>{d}{NB}m</b> ; angle entre la corde et le déplacement α = <b>{al}°</b>.</>;
+    opts = [<>W = F × d × cos α</>, <>W = F × d × sin α</>, <>W = <Frac haut="F × cos α" bas="d" /></>, <>W = F × d + cos α</>];
+    aide = <>Seule la part de la force dans le sens du déplacement travaille.</>;
+    pieges = [[F * d / 1000, 'N’oubliez pas cos α : la corde est inclinée.'], [vrai * 1000, 'C’est en joules : divisez par 1 000.'], [F * d * Math.sin(al * Math.PI / 180) / 1000, 'Il faut le cosinus de l’angle, pas le sinus (calculatrice en degrés).']];
+    expl = <>W = {F} × {d} × cos {al}° ≈ <b>{g(vrai, 2)}{NB}kJ</b>.</>;
+  } else {
+    const [objet, f, v] = tire([['une voiture', 350, 25], ['un camion', 3000, 22], ['un bateau', 1500, 8], ['un vélo électrique', 25, 7], ['un train régional', 9000, 30]]);
+    vrai = f * v / 1000; unite = 'kW'; quoi = <>la puissance moyenne P<sub>moy</sub> nécessaire</>; demande = <>P<sub>moy</sub>, en kW</>;
+    intro = <>On maintient {objet} à vitesse constante en ligne droite, sur un parcours horizontal. Données : frottements f = <b>{g(f)}{NB}N</b> ; vitesse v = <b>{v}{NB}m/s</b>.</>;
+    opts = [<>P<sub>moy</sub> = f × v</>, <>P<sub>moy</sub> = <Frac haut="f" bas="v" /></>, <>P<sub>moy</sub> = <Frac haut="v" bas="f" /></>, <>P<sub>moy</sub> = f × v²</>];
+    aide = <>La force de propulsion compense les frottements ; la puissance est le travail fourni à chaque seconde.</>;
+    pieges = [[vrai * 1000, 'C’est en watts : divisez par 1 000.'], [f / v, 'On multiplie la force par la vitesse.'], [vrai * 3.6, 'La vitesse est déjà en m/s : ne la convertissez pas.']];
+    expl = <>P<sub>moy</sub> = {g(f)} × {v} ≈ <b>{g(vrai, vrai < 10 ? 2 : 1)}{NB}kW</b>.</>;
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'f0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'f1', type: 'num', q: <>Calculez d’un seul coup <b>{demande}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['E_c = frac(1|2) × m × v² : m en kg, v en m/s, E_c en J.', 'W = F × d × cos α : nul si la force est perpendiculaire au déplacement.', 'À vitesse constante : P_moy = f × v, en W.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10787,6 +10822,7 @@ const FAMILLES_BRUTES = [
   { id: 'jfi-ins-calcul', groupe: 'Formules', titre: 'Instruments de mesure : lecture d’une graduation, série répétée et voltmètre sur un calibre (première STL)', gen: genInsCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'sti1c-calcul', groupe: 'Formules', titre: 'Variation d’énergie interne : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1cCalcul, domaine: 'Énergie interne et changement d’état (1re STI2D)' },
   { id: 'sti1m-calcul', groupe: 'Formules', titre: 'Accélération ou distance d’un véhicule : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mCalcul, domaine: 'Mouvement d’un véhicule (1re STI2D)' },
+  { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
   { id: 'sti2p-calcul', groupe: 'Formules', titre: 'Mur isolé : expression littérale du flux thermique, puis un seul calcul (terminale STI2D)', gen: genSti2pCalcul, domaine: 'Parois et isolation (Tle STI2D)' },
   { id: 'ita-calcul', groupe: 'Formules', titre: 'Incertitude d’un titrage : composer les incertitudes relatives et calculer u(c_A) (terminale STL)', gen: genItaCalcul, domaine: 'Mesure et incertitudes' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },

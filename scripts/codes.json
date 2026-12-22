@@ -4698,5 +4698,15 @@
  "37:prevoir:ard4-ana-guillemets": "ANA1954",
  "77:plausible:ard4-val-baud": "VAL1157",
  "77:plausible:ard4-val-format": "VAL1158",
- "77:plausible:ard4-val-ifdeux": "VAL1159"
+ "77:plausible:ard4-val-ifdeux": "VAL1159",
+ "34:sti1f-sapp-teleski": "SAPP1109",
+ "34:sti1f-sapp-velo": "SAPP1110",
+ "37:prevoir:sti1f-ana-valise": "ANA1963",
+ "37:prevoir:sti1f-ana-ascenseur": "ANA1964",
+ "37:prevoir:sti1f-ana-camions": "ANA1965",
+ "37:prevoir:sti1f-ana-rampe": "ANA1966",
+ "77:plausible:sti1f-val-autoroute": "VAL1166",
+ "77:plausible:sti1f-val-cycliste": "VAL1167",
+ "77:plausible:sti1f-val-manege": "VAL1168",
+ "36:sti1f-calcul": "REA466"
 }
