@@ -3312,6 +3312,41 @@ function genSti1fCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['E_c = frac(1|2) × m × v² : m en kg, v en m/s, E_c en J.', 'W = F × d × cos α : nul si la force est perpendiculaire au déplacement.', 'À vitesse constante : P_moy = f × v, en W.'] };
 }
+// Sim 470 (terminale STI2D) : accélération, force motrice ou résistance de l'air : expression littérale puis un seul calcul
+function genSti2dynCalcul() {
+  const cas = tire(['acc', 'motrice', 'air']), g = (x, k = 0) => FM.nbf(x, k);
+  let intro, opts, vrai, unite, aide, expl, pieges, quoi, demande;
+  if (cas === 'acc') {
+    const [objet, m, F] = tire([['un kart', 200, 500], ['une voiture', 1200, 3000], ['une rame de tramway', 40000, 48000], ['un drone', 2, 3]]);
+    vrai = F / m; unite = 'm/s²'; quoi = <>l’accélération a</>; demande = <>a, en m/s²</>;
+    intro = <>On étudie {objet} en mouvement rectiligne. Données : masse m = <b>{g(m)}{NB}kg</b> ; résultante des forces ΣF = <b>{g(F)}{NB}N</b>.</>;
+    opts = [<>a = <Frac haut="ΣF" bas="m" /></>, <>a = <Frac haut="m" bas="ΣF" /></>, <>a = m × ΣF</>, <>a = ΣF − m</>];
+    aide = <>Partez de ΣF = m × a et isolez a.</>;
+    pieges = [[m / F, 'La fraction est renversée.'], [m * F, 'On divise la résultante par la masse.']];
+    expl = <>a = {g(F)} / {g(m)} = <b>{g(vrai, 1)}{NB}m/s²</b>.</>;
+  } else if (cas === 'motrice') {
+    const [objet, m, a, f] = tire([['un scooter avec son conducteur', 150, 2, 60], ['une voiture', 1200, 1.5, 300], ['un camion', 12000, 0.8, 1500], ['un vélo électrique avec son cycliste', 100, 1.2, 20]]);
+    vrai = m * a + f; unite = 'N'; quoi = <>la force motrice F<sub>m</sub></>; demande = <>F<sub>m</sub>, en N</>;
+    intro = <>On étudie {objet} qui accélère sur une route droite et horizontale. Données : masse m = <b>{g(m)}{NB}kg</b> ; accélération a = <b>{g(a, 1)}{NB}m/s²</b> ; frottements f = <b>{g(f)}{NB}N</b>.</>;
+    opts = [<>F<sub>m</sub> = m × a + f</>, <>F<sub>m</sub> = m × a − f</>, <>F<sub>m</sub> = m × a</>, <>F<sub>m</sub> = <Frac haut="m" bas="a" /> + f</>];
+    aide = <>La résultante vaut F<sub>m</sub> − f sur l’axe du mouvement.</>;
+    pieges = [[m * a - f, 'Les frottements s’ajoutent : la force motrice doit les compenser.'], [m * a, 'Il manque les frottements.'], [m / a + f, 'La résultante vaut m × a.']];
+    expl = <>F<sub>m</sub> = {g(m)} × {g(a, 1)} + {g(f)} = <b>{g(vrai)}{NB}N</b>.</>;
+  } else {
+    const [objet, k, v] = tire([['une voiture', 0.4, 30], ['un camion', 3, 22], ['un cycliste', 0.2, 12], ['un train', 6, 80]]);
+    vrai = k * v * v; unite = 'N'; quoi = <>la résistance de l’air f<sub>air</sub></>; demande = <>f<sub>air</sub>, en N</>;
+    intro = <>On étudie {objet} à vitesse constante. Données : coefficient k = <b>{g(k, k < 1 ? 1 : 0)}{NB}N·s²/m²</b> ; vitesse v = <b>{v}{NB}m/s</b>. La résistance de l’air est proportionnelle au carré de la vitesse.</>;
+    opts = [<>f<sub>air</sub> = k × v²</>, <>f<sub>air</sub> = k × v</>, <>f<sub>air</sub> = k² × v</>, <>f<sub>air</sub> = <Frac haut="k" bas="v²" /></>];
+    aide = <>C’est la vitesse qui est au carré.</>;
+    pieges = [[k * v, 'La vitesse doit être au carré.'], [k * k * v * v, 'Seule la vitesse est au carré.']];
+    expl = <>f<sub>air</sub> = {g(k, k < 1 ? 1 : 0)} × {v}² ≈ <b>{g(vrai)}{NB}N</b>.</>;
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'd0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Calculez d’un seul coup <b>{demande}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['ΣF = m × a : ΣF en N, m en kg, a en m/s².', 'La force motrice vaut m × a augmentée des frottements.', 'Résistance de l’air : k × v², avec v en m/s.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10824,6 +10859,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti1c-calcul', groupe: 'Formules', titre: 'Variation d’énergie interne : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1cCalcul, domaine: 'Énergie interne et changement d’état (1re STI2D)' },
   { id: 'sti1m-calcul', groupe: 'Formules', titre: 'Accélération ou distance d’un véhicule : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mCalcul, domaine: 'Mouvement d’un véhicule (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
+  { id: 'sti2dyn-calcul', groupe: 'Formules', titre: 'Accélération, force motrice ou résistance de l’air : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2dynCalcul, domaine: 'Principe fondamental de la dynamique (Tle STI2D)' },
   { id: 'sti2p-calcul', groupe: 'Formules', titre: 'Mur isolé : expression littérale du flux thermique, puis un seul calcul (terminale STI2D)', gen: genSti2pCalcul, domaine: 'Parois et isolation (Tle STI2D)' },
   { id: 'ita-calcul', groupe: 'Formules', titre: 'Incertitude d’un titrage : composer les incertitudes relatives et calculer u(c_A) (terminale STL)', gen: genItaCalcul, domaine: 'Mesure et incertitudes' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },

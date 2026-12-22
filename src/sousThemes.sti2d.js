@@ -24,6 +24,16 @@ export default {
     { id: 'sti1c-modes', nom: 'Les trois modes de transfert thermique', capacite: 'Décrire qualitativement les trois modes de transferts thermiques en citant des exemples.',
       refs: ['34:sti1c-sapp-glaciere'] },
   ],
+  'sti2-mecanique': [
+    { id: 'sti2dyn-acc', nom: 'De l’accélération aux forces', capacite: 'Déterminer, à partir de l’accélération, la résultante des forces appliquées à un système dont le mouvement est rectiligne.',
+      refs: ['34:sti2dyn-sapp-tram', '37:prevoir:sti2dyn-ana-ascenseur', '77:plausible:sti2dyn-val-scooter', '36:sti2dyn-calcul'] },
+    { id: 'sti2dyn-forces', nom: 'Des forces à l’accélération', capacite: 'Déterminer les caractéristiques de l’accélération d’un système dans le cas d’un mouvement rectiligne à partir des forces extérieures appliquées.',
+      refs: ['37:prevoir:sti2dyn-ana-luge'] },
+    { id: 'sti2dyn-air', nom: 'La résistance de l’air', capacite: 'Exploiter des mesures pour modéliser une force de résistance aérodynamique lors d’un déplacement d’un solide à vitesse constante.',
+      refs: ['34:sti2dyn-sapp-cycliste', '37:prevoir:sti2dyn-ana-tgv', '77:plausible:sti2dyn-val-voiture'] },
+    { id: 'sti2dyn-chute', nom: 'Le modèle de la chute libre', capacite: 'Exploiter numériquement des résultats expérimentaux pour valider le modèle de la chute libre.',
+      refs: ['37:prevoir:sti2dyn-ana-billes', '77:plausible:sti2dyn-val-volant'] },
+  ],
   'sti2-interne': [
     { id: 'sti2p-flux', nom: 'Le flux thermique, un débit d’énergie', capacite: 'Définir le flux thermique à travers une paroi comme un débit d’énergie équivalent à une puissance.',
       refs: ['37:prevoir:sti2p-ana-duree', '77:plausible:sti2p-val-classe'] },
