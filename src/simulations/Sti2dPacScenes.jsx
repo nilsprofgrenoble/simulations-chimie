@@ -2,18 +2,10 @@
 // Électrons, ions, pôles, équations : Sti2dPileCommun.jsx. Avancée des particules : ph, en unités de dessin (voir « Chorégraphie » dans sti2dPacModele.js).
 import { useId } from "react";
 import { KIT } from "../commun";
-import { Electron, Ion, Pole, lisible, ENCRE, GRIS, VERT, ORANGE, BLEU, ROUGE, VIOLET } from "./Sti2dPileCommun";
+import { Electron, Ion, Pole, T, Fleche, SVG, haut, borner, melange, reste, sur, ENCRE, GRIS, VERT, ORANGE, BLEU, ROUGE, VIOLET } from "./Sti2dPileCommun";
 import * as M from "./sti2dPacModele";
 
 const { NB, PAS, TRAJET, PHI } = M;
-const SVG = { width: '100%', display: 'block', margin: '0 auto', borderRadius: 14 };
-const haut = etroit => (etroit ? 40 : 0);                          // téléphone : place du bouton « agrandir »
-const T = ({ x, y, s = 16, c = ENCRE, a = 'middle', w = 800, halo = true, children }) => <text x={x} y={y} fontSize={s} fontWeight={w} fill={c} textAnchor={a} {...(halo ? lisible : {})}>{children}</text>;
-const Fleche = ({ x1, y1, x2, y2 = y1, c, ep = 4 }) => { const a = Math.atan2(y2 - y1, x2 - x1), k = 11; return <g><line x1={x1} y1={y1} x2={x2 - k * Math.cos(a)} y2={y2 - k * Math.sin(a)} stroke={c} strokeWidth={ep} strokeLinecap="round"/><path transform={`translate(${x2} ${y2}) rotate(${a * 180 / Math.PI})`} d="M0,0 l-13,-7 v14 Z" fill={c}/></g>; };
-const borner = v => Math.min(1, Math.max(0, v)), melange = (a, b, u) => a + (b - a) * u, reste = (a, b) => ((a % b) + b) % b;
-// Point situé à la fraction u d'une ligne brisée
-function sur(pts, u) { const l = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), L = l.reduce((s, x) => s + x, 0); let q = borner(u) * L; for (let i = 0; i < l.length; i++) { if (q <= l[i] || i === l.length - 1) { const v = l[i] ? q / l[i] : 0; return [melange(pts[i][0], pts[i + 1][0], v), melange(pts[i][1], pts[i + 1][1], v)]; } q -= l[i]; } return pts[0]; }
-
 // ══════════ 1. Molécules (hydrogène blanc, oxygène rouge) ══════════
 const At = ({ x, y, r, o }) => <g><circle cx={x} cy={y} r={r} fill={o ? '#dc2626' : '#ffffff'} stroke={o ? '#7f1d1d' : '#475569'} strokeWidth="1.6"/><circle cx={x - r * 0.3} cy={y - r * 0.35} r={r * 0.25} fill="#fff" opacity={o ? 0.55 : 0.9}/></g>;
 export const MolH2 = ({ x, y, a = 0, k = 1, op = 1 }) => <g transform={`translate(${x} ${y}) rotate(${a}) scale(${k})`} opacity={op}><At x={-6.5} y={0} r={8.5}/><At x={6.5} y={0} r={8.5}/></g>;
@@ -96,47 +88,53 @@ function Jambe({ hx, hy, fx, fy, l1, l2, c, fonce }) {
   return <g strokeLinecap={bille} strokeLinejoin={bille} fill="none"><path d={`M${hx},${hy} L${kx},${ky} L${fx},${fy - 4}`} stroke={fonce} strokeWidth="17"/><path d={`M${hx},${hy} L${kx},${ky} L${fx},${fy - 4}`} stroke={c} strokeWidth="13"/><path d={`M${fx - 7},${fy} h17`} stroke="#1f2937" strokeWidth="9"/></g>;
 }
 const Roue = ({ x, y, r, a }) => <g transform={`translate(${x} ${y})`}><circle r={r} fill="none" stroke="#1f2937" strokeWidth="6.5"/><circle r={r - 5} fill="none" stroke="#cbd5e1" strokeWidth="2.5"/><g transform={`rotate(${a})`}>{Array.from({ length: 9 }, (_, i) => <line key={i} x1="0" y1={-(r - 6)} x2="0" y2={r - 6} stroke="#94a3b8" strokeWidth="1.2" transform={`rotate(${i * 20})`}/>)}<circle cx="0" cy={-(r - 9)} r="3" fill={ORANGE}/></g></g>;
+// batterie : une batterie sur le cadre à la place de la cartouche et de la pile (sim 479) ; cycliste : false = vélo à l'arrêt sur sa béquille ; branche : garage et chargeur mural
 // d : distance parcourue (unités de dessin) ; niveau : cartouche (0 à 1) ; gouttes : avancée ou null ; pente en % (exagérée au dessin)
-export function SceneVelo({ d = 0, niveau = 1, gouttes = null, pente = 0, moteur = true, etiquettes = {}, etroit, poignee, maxWidth = 560, refSvg, gestes = {} }) {
+export function SceneVelo({ batterie = false, cycliste = true, branche = false, d = 0, niveau = 1, gouttes = null, pente = 0, moteur = true, etiquettes = {}, etroit, poignee, maxWidth = 560, refSvg, gestes = {} }) {
   const W = 460, H = 326, id = useId().replace(/:/g, ''), sol = 250, R = 50, aR = d / R * 180 / Math.PI, ped = d / 58, bx = 208, by = 204, cr = 19, rot = -pente * 2.4;
   const p1 = [bx + cr * Math.cos(ped), by + cr * Math.sin(ped)], p2 = [bx - cr * Math.cos(ped), by - cr * Math.sin(ped)];
   const arbres = [0, 170, 330, 500].map((x, i) => [reste(x - d * 0.35, 660) - 90, i]), traits = Array.from({ length: 9 }, (_, i) => reste(i * 80 - d, 720) - 120);
   const { pile = 'pile à combustible', cartouche = 'cartouche de H₂', air = false, sortie = null } = etiquettes;
   return (
     <svg ref={refSvg} viewBox={`0 ${-34 - haut(etroit)} ${W} ${H + 34 + haut(etroit)}`} role={poignee ? 'group' : 'img'} data-scene-velo="1" style={{ ...SVG, maxWidth, background: '#eaf5fc', touchAction: poignee ? 'pan-y' : 'manipulation' }} {...gestes}
-      aria-label={`Un vélo électrique à hydrogène roule. Dans le cadre, une cartouche de dihydrogène remplie à ${Math.round(niveau * 100)} % et une pile à combustible${moteur ? ' qui alimente le moteur de la roue arrière' : ' ; le moteur est au repos'}.`}>
+      aria-label={batterie ? `Un vélo électrique ${branche ? 'à l’arrêt, branché à son chargeur' : 'roule'}. Sa batterie, sur le cadre, est chargée à ${Math.round(niveau * 100)} %${branche ? '' : ' et alimente le moteur de la roue arrière'}.` : `Un vélo électrique à hydrogène roule. Dans le cadre, une cartouche de dihydrogène remplie à ${Math.round(niveau * 100)} % et une pile à combustible${moteur ? ' qui alimente le moteur de la roue arrière' : ' ; le moteur est au repos'}.`}>
       <defs><linearGradient id={`${id}a`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e0f2fe"/><stop offset="0.45" stopColor="#7dd3fc"/><stop offset="1" stopColor="#0284c7"/></linearGradient><clipPath id={`${id}b`}><rect x="0" y="-13" width="92" height="26" rx="12"/></clipPath></defs>
+      {branche ? <g><rect x="-300" y="-90" width="1060" height="340" fill="#efe6da"/>{[0, 1, 2, 3, 4].map(i => <path key={i} d={`M-300,${-30 + i * 56} H760`} stroke="#ddd0be" strokeWidth="2"/>)}</g> : <>
       <circle cx="408" cy="4" r="17" fill="#fde68a"/>
       <path d="M-10,190 Q70,118 160,176 T330,160 T480,176 V330 H-10 Z" fill="#cfe6c4"/>
-      {arbres.map(([x, i]) => <g key={i} transform={`translate(${x} ${206 - (i % 2) * 10}) scale(${i % 2 ? 0.8 : 1})`}><rect x="-4" y="-22" width="8" height="34" fill="#92653f"/><circle cy="-42" r="25" fill="#86b97a"/><circle cx="-13" cy="-31" r="15" fill="#79ad6d"/></g>)}
+      {arbres.map(([x, i]) => <g key={i} transform={`translate(${x} ${206 - (i % 2) * 10}) scale(${i % 2 ? 0.8 : 1})`}><rect x="-4" y="-22" width="8" height="34" fill="#92653f"/><circle cy="-42" r="25" fill="#86b97a"/><circle cx="-13" cy="-31" r="15" fill="#79ad6d"/></g>)}</>}
       <g transform={`rotate(${rot} 225 ${sol})`}>
-        <rect x="-60" y={sol - 10} width="600" height="160" fill="#a9cc98"/><rect x="-60" y={sol} width="600" height="34" fill="#64748b"/>{traits.map((x, i) => <rect key={i} x={x} y={sol + 15} width="36" height="4" fill="#f8fafc"/>)}
+        <rect x="-300" y={sol - 10} width="1060" height="160" fill={branche ? '#b8ada0' : '#a9cc98'}/><rect x="-300" y={sol} width="1060" height="34" fill={branche ? '#8d8378' : '#64748b'}/>{!branche && traits.map((x, i) => <rect key={i} x={x} y={sol + 15} width="36" height="4" fill="#f8fafc"/>)}
         {/* jambe et pédale du fond */}
-        <Jambe hx={176} hy={92} fx={p2[0]} fy={p2[1]} l1={68} l2={70} c="#33507e" fonce="#1e293b"/>
+        {cycliste ? <Jambe hx={176} hy={92} fx={p2[0]} fy={p2[1]} l1={68} l2={70} c="#33507e" fonce="#1e293b"/> : <path d={`M202,196 L184,${sol}`} stroke="#334155" strokeWidth="5" strokeLinecap="round"/>}
         <Roue x={118} y={sol - R - 3} r={R} a={aR}/><Roue x={332} y={sol - R - 3} r={R} a={aR}/>
         {/* moteur dans le moyeu arrière */}
         <circle cx="118" cy={sol - R - 3} r="17" fill={moteur ? '#f59e0b' : '#94a3b8'} stroke="#334155" strokeWidth="3"/><g transform={`translate(118 ${sol - R - 3}) rotate(${aR})`}>{[0, 90, 180, 270].map(a => <circle key={a} cx="10" r="2.2" fill="#334155" transform={`rotate(${a})`}/>)}</g>
         {/* cadre */}
         <g fill="none" stroke="#1d4ed8" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"><path d={`M118,${sol - R - 3} L${bx},${by} L186,112 Z`} strokeWidth="6.5"/><path d={`M186,112 L302,108 M${bx},${by} L183,98`}/><path d={`M298,92 L310,136 L332,${sol - R - 3}`} strokeWidth="7.5"/><path d={`M308,132 L${bx},${by}`}/></g>
         <path d="M298,94 L294,80 L312,76" fill="none" stroke="#334155" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/><path d="M160,95 Q182,86 204,94 L200,101 H168 Z" fill="#1f2937"/>
+        {batterie && <g><g transform="translate(300 134) rotate(142.5)"><rect x="6" y="-14" width="100" height="28" rx="7" fill="#1f2937" stroke="#0f172a" strokeWidth="2.4"/><rect x="13" y="-8" width="80" height="16" rx="3" fill="#f8fafc"/><rect x={13 + 80 * (1 - borner(niveau))} y="-8" width={80 * borner(niveau)} height="16" rx="3" fill={niveau > 0.25 ? '#22c55e' : '#f59e0b'}/><path d="M33,-8 v16 M53,-8 v16 M73,-8 v16" stroke="#1f2937" strokeWidth="2"/></g><path d={`M212,190 L176,196 L128,${sol - R - 8}`} fill="none" stroke="#f59e0b" strokeWidth="3.2" strokeLinejoin="round"/></g>}
+        {!batterie && <>
         {/* cartouche le long du cadre */}
         <g transform="translate(300 134) rotate(142.5)"><rect x="4" y="-13" width="92" height="26" rx="12" fill="#f8fafc" stroke="#334155" strokeWidth="2.6"/><g transform="translate(4 0)" clipPath={`url(#${id}b)`}><rect x={92 * (1 - borner(niveau))} y="-13" width={92 * borner(niveau)} height="26" fill={`url(#${id}a)`}/></g><rect x="4" y="-13" width="92" height="26" rx="12" fill="none" stroke="#334155" strokeWidth="2.6"/><rect x="95" y="-6" width="9" height="12" rx="2" fill="#94a3b8" stroke="#334155" strokeWidth="1.6"/></g>
         {/* pile à combustible */}
         <path d="M222,196 Q222,176 226,158" fill="none" stroke="#64748b" strokeWidth="4"/>
         <g><rect x="197" y="119" width="58" height="40" rx="6" fill="#0f766e" stroke="#134e4a" strokeWidth="2.6"/>{Array.from({ length: 8 }, (_, i) => <line key={i} x1={204 + i * 6.3} x2={204 + i * 6.3} y1="125" y2="153" stroke="#99f6e4" strokeWidth="2"/>)}</g>
-        <path d={`M197,146 L176,160 L122,${sol - R - 20}`} fill="none" stroke="#f59e0b" strokeWidth="3.2" strokeLinejoin="round"/>
+        <path d={`M197,146 L176,160 L122,${sol - R - 20}`} fill="none" stroke="#f59e0b" strokeWidth="3.2" strokeLinejoin="round"/></>}
         {gouttes !== null && [0, 1].map(i => { const u = reste(gouttes / 150 + i * 0.5, 1); return <Goutte key={i} x={222 - 34 * u * u} y={206 + 40 * u * u} op={borner((1 - u) * 6)}/>; })}
         {/* pédalier et jambe de devant */}
         <circle cx={bx} cy={by} r="12" fill="#e2e8f0" stroke="#334155" strokeWidth="2.6"/><path d={`M${p2[0]},${p2[1]} L${p1[0]},${p1[1]}`} stroke="#334155" strokeWidth="5" strokeLinecap="round"/>
-        <Jambe hx={178} hy={90} fx={p1[0]} fy={p1[1]} l1={68} l2={70} c="#3f63a0" fonce="#1e3a5f"/>
+        {cycliste && <><Jambe hx={178} hy={90} fx={p1[0]} fy={p1[1]} l1={68} l2={70} c="#3f63a0" fonce="#1e3a5f"/>
         {/* buste, bras, tête casquée */}
         <g strokeLinecap="round" strokeLinejoin="round" fill="none"><path d="M178,84 L214,26" stroke="#9a3412" strokeWidth="34"/><path d="M178,84 L214,26" stroke="#ea580c" strokeWidth="30"/><path d="M218,30 L254,68 L302,76" stroke="#9a3412" strokeWidth="15"/><path d="M218,30 L254,68 L298,76" stroke="#f97316" strokeWidth="11.5"/><circle cx="304" cy="76" r="6.5" fill="#e8b48f" stroke="#7c4a2d" strokeWidth="1.5"/></g>
-        <path d="M222,16 L228,4" stroke="#e8b48f" strokeWidth="13" strokeLinecap="round"/><circle cx="234" cy="-8" r="15.5" fill="#e8b48f" stroke="#7c4a2d" strokeWidth="1.5"/><path d="M216,-9 Q217,-29 236,-29 Q253,-28 254,-12 Q236,-17 216,-9 Z" fill="#0f766e" stroke="#134e4a" strokeWidth="1.6"/><circle cx="243" cy="-7" r="1.8" fill={ENCRE}/><path d="M241,1 q4,1 6,-2" fill="none" stroke="#7c4a2d" strokeWidth="1.6" strokeLinecap="round"/>
+        <path d="M222,16 L228,4" stroke="#e8b48f" strokeWidth="13" strokeLinecap="round"/><circle cx="234" cy="-8" r="15.5" fill="#e8b48f" stroke="#7c4a2d" strokeWidth="1.5"/><path d="M216,-9 Q217,-29 236,-29 Q253,-28 254,-12 Q236,-17 216,-9 Z" fill="#0f766e" stroke="#134e4a" strokeWidth="1.6"/><circle cx="243" cy="-7" r="1.8" fill={ENCRE}/><path d="M241,1 q4,1 6,-2" fill="none" stroke="#7c4a2d" strokeWidth="1.6" strokeLinecap="round"/></>}
         {poignee && <g {...poignee.props} role="slider" tabIndex={0} className="fo-poignee" data-poignee="pente" aria-label="Pente de la route" aria-valuemin={M.PENTES.min} aria-valuemax={M.PENTES.max} aria-valuenow={pente} aria-valuetext={`${M.nbf(pente, 1)} %`} style={{ touchAction: 'none', cursor: 'grab' }}>
           <rect x="396" y={sol - 34} width="64" height="78" fill="transparent"/>{poignee.invite && <circle cx="432" cy={sol + 5} r="22" fill="#fb7185" className="fo-pulse"/>}<circle className="fo-anneau" cx="432" cy={sol + 5} r="17" fill="#fff" stroke={ORANGE} strokeWidth="3.5"/><path d={`M432,${sol - 6} v22 m-6,-16 l6,-7 l6,7 m-12,10 l6,7 l6,-7`} fill="none" stroke={ORANGE} strokeWidth="2.8" strokeLinejoin="round"/></g>}
       </g>
-      {pile && <g><path d="M112,62 L112,84 L200,130" fill="none" stroke={ENCRE} strokeWidth="1.8"/><circle cx="200" cy="130" r="3" fill={ENCRE}/><T x={6} y={40} a="start" c="#0f766e">{pile.split(' à ')[0]}{pile.includes(' à ') ? ' à' : ''}</T>{pile.includes(' à ') && <T x={6} y={59} a="start" c="#0f766e">{pile.split(' à ')[1]}</T>}</g>}
-      {cartouche && <g><path d="M368,66 L368,96 L292,152" fill="none" stroke={ENCRE} strokeWidth="1.8"/><circle cx="292" cy="152" r="3" fill={ENCRE}/><T x={452} y={42} a="end" c={BLEU}>{cartouche.split(' de ')[0]}</T><T x={452} y={61} a="end" c={BLEU}>{`de ${cartouche.split(' de ')[1]}`}</T></g>}
+      {batterie && <g><path d="M368,46 L368,96 L282,149" fill="none" stroke={ENCRE} strokeWidth="1.8"/><circle cx="282" cy="149" r="3" fill={ENCRE}/><T x={452} y={38} a="end" c={VERT}>batterie {Math.round(niveau * 100)}{NB}%</T>{!branche && <g><path d="M60,112 L60,150 L108,192" fill="none" stroke={ENCRE} strokeWidth="1.8"/><circle cx="108" cy="192" r="3" fill={ENCRE}/><T x={60} y={104} c="#b45309">moteur</T></g>}</g>}
+      {branche && <g><path d="M74,62 C74,150 96,60 150,96 S196,214 224,186" fill="none" stroke="#fff" strokeWidth="7"/><path d="M74,62 C74,150 96,60 150,96 S196,214 224,186" fill="none" stroke="#334155" strokeWidth="4"/><rect x="34" y="4" width="80" height="58" rx="9" fill="#e2e8f0" stroke="#334155" strokeWidth="3"/><path d="M78,12 l-13,20 h10 l-5,18 l16,-22 h-10 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="1.5" strokeLinejoin="round"/><circle cx="102" cy="50" r="4.5" fill="#22c55e"/><T x={122} y={32} a="start" c={BLEU}>chargeur</T></g>}
+      {!batterie && pile && <g><path d="M112,62 L112,84 L200,130" fill="none" stroke={ENCRE} strokeWidth="1.8"/><circle cx="200" cy="130" r="3" fill={ENCRE}/><T x={6} y={40} a="start" c="#0f766e">{pile.split(' à ')[0]}{pile.includes(' à ') ? ' à' : ''}</T>{pile.includes(' à ') && <T x={6} y={59} a="start" c="#0f766e">{pile.split(' à ')[1]}</T>}</g>}
+      {!batterie && cartouche && <g><path d="M368,66 L368,96 L292,152" fill="none" stroke={ENCRE} strokeWidth="1.8"/><circle cx="292" cy="152" r="3" fill={ENCRE}/><T x={452} y={42} a="end" c={BLEU}>{cartouche.split(' de ')[0]}</T><T x={452} y={61} a="end" c={BLEU}>{`de ${cartouche.split(' de ')[1]}`}</T></g>}
       {air && <g><Fleche x1={44} x2={104} y1={112} y2={122} c={ROUGE}/><T x={6} y={104} a="start" c={ROUGE}>O₂ de l’air</T></g>}
       {sortie && <T x={228} y={H - 12} c={BLEU} s={17}>{sortie}</T>}
     </svg>);

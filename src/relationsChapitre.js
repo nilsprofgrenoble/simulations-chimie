@@ -882,6 +882,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "n_H2 = frac(n_e|2)",
     "n = frac(m|M)",
     "m = frac(M·I·Δt|2·F)",
+    // Accumulateur : un électron échangé par lithium ; durée d'une recharge.
+    "m = n·M",
+    "m = frac(M·I·Δt|F)",
+    "Δt = frac(Q|I)",
   ],
   'sti2-electrique': [
     "U_eff = frac(U_max|sqrt(2))",

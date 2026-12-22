@@ -12,7 +12,7 @@
 //   <Pole x y plus/> : pastille + ou − . <VoltmetrePile valeur borneV …/> : voltmètre, borne COM à gauche et borne V à droite.
 //   <Bandeau eq/> (HTML) : l'équation encadrée, au-dessus de la scène. <Pas nom v set min max/> (HTML) : réglage par − et +.
 //   <Equation eq fleche/> (HTML, pas SVG) : équation { g: [[k, espèce, état]…], d: […] } qui passe à la ligne entre deux termes.
-import { useId } from "react";
+import { Fragment, useId } from "react";
 import { stylePetitBouton } from "../commun";
 
 export const NB = '\u00a0', ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ORANGE = '#c2410c', BLEU = '#0369a1', ROUGE = '#b91c1c', VIOLET = '#6d28d9';
@@ -21,7 +21,15 @@ export const VITESSE = 46;                                         // unités pa
 export const METAL = { Zn: ['#dbe4ec', '#8b9bac'], Cu: ['#f0a878', '#b4562a'], Ag: ['#ffffff', '#b8c2cc'], Fe: ['#a8adb5', '#596069'], Al: ['#eef2f6', '#aab4be'] };
 export const IONS = { 'Zn²⁺': '#64748b', 'Cu²⁺': '#0284c7', 'Ag⁺': '#7c6f9c', 'Fe²⁺': '#4d8a4a', 'Al³⁺': '#7c8794' };
 export const SOLUTION = { 'Zn²⁺': ['#e2eef4', 0.9], 'Cu²⁺': ['#5bb8ea', 0.85], 'Ag⁺': ['#eceff5', 0.95], 'Fe²⁺': ['#cfe8c9', 0.9], 'Al³⁺': ['#e2eef4', 0.9] };
-const borner = v => Math.min(1, Math.max(0, v)), doux = v => { const x = borner(v); return x * x * (3 - 2 * x); };
+// Outils de dessin partagés : texte à contour blanc, flèche pleine, interpolation, point sur une ligne brisée
+export const SVG = { width: '100%', display: 'block', margin: '0 auto', borderRadius: 14 };
+export const haut = etroit => (etroit ? 40 : 0);                          // téléphone : place du bouton « agrandir »
+export const T = ({ x, y, s = 16, c = ENCRE, a = 'middle', w = 800, halo = true, children }) => <text x={x} y={y} fontSize={s} fontWeight={w} fill={c} textAnchor={a} {...(halo ? lisible : {})}>{children}</text>;
+export const Fleche = ({ x1, y1, x2, y2 = y1, c, ep = 4 }) => { const a = Math.atan2(y2 - y1, x2 - x1), k = 11; return <g><line x1={x1} y1={y1} x2={x2 - k * Math.cos(a)} y2={y2 - k * Math.sin(a)} stroke={c} strokeWidth={ep} strokeLinecap="round"/><path transform={`translate(${x2} ${y2}) rotate(${a * 180 / Math.PI})`} d="M0,0 l-13,-7 v14 Z" fill={c}/></g>; };
+export const borner = v => Math.min(1, Math.max(0, v)), melange = (a, b, u) => a + (b - a) * u, reste = (a, b) => ((a % b) + b) % b;
+// Point situé à la fraction u d'une ligne brisée
+export function sur(pts, u) { const l = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), L = l.reduce((s, x) => s + x, 0); let q = borner(u) * L; for (let i = 0; i < l.length; i++) { if (q <= l[i] || i === l.length - 1) { const v = l[i] ? q / l[i] : 0; return [melange(pts[i][0], pts[i + 1][0], v), melange(pts[i][1], pts[i + 1][1], v)]; } q -= l[i]; } return pts[0]; }
+const doux = v => { const x = borner(v); return x * x * (3 - 2 * x); };
 
 export const Electron = ({ x, y, r = 7 }) => <g><circle cx={x} cy={y} r={r} fill={VERT} stroke="#fff" strokeWidth="1.5"/><line x1={x - r * 0.5} x2={x + r * 0.5} y1={y} y2={y} stroke="#fff" strokeWidth="2"/></g>;
 
@@ -112,12 +120,12 @@ export function VoltmetrePile({ x = 0, y = 0, valeur }) {
 // Équation en HTML : coefficients, états, électrons en vert ; taille 17 par défaut
 const partie = ([k, e, s], etats) => <>{k > 1 && <strong>{k}{NB}</strong>}{e === 'e⁻' ? <strong style={{ color: VERT }}>e⁻</strong> : e}{etats && s && <span style={{ fontSize: '0.82em' }}>({s})</span>}</>;
 export function Equation({ eq, fleche = '→', etats = true, taille = 17 }) {
-  const cote = l => l.map((x, i) => <span key={i} style={{ whiteSpace: 'nowrap' }}>{i > 0 && <>+{NB}</>}{partie(x, etats)} </span>);
-  return <span style={{ fontSize: taille, fontWeight: 700, lineHeight: 1.6, color: ENCRE }}>{cote(eq.g)}<span style={{ whiteSpace: 'nowrap' }}>{fleche} </span>{cote(eq.d)}</span>;
+  const cote = l => l.map((x, i) => <Fragment key={i}><span style={{ whiteSpace: 'nowrap' }}>{i > 0 && <>+{NB}</>}{partie(x, etats)}</span> </Fragment>);
+  return <span style={{ fontSize: taille, fontWeight: 700, lineHeight: 1.6, color: ENCRE }}>{cote(eq.g)}<span style={{ whiteSpace: 'nowrap' }}>{fleche}</span> {cote(eq.d)}</span>;
 }
 
 // L'équation de la réaction, au-dessus de la scène dès qu'elle est trouvée
-export const Bandeau = ({ eq }) => <div data-equation="1" style={{ background: '#fff', border: `1.5px solid ${VERT}`, borderRadius: 12, textAlign: 'center', padding: '4px 8px' }}><Equation eq={eq}/></div>;
+export const Bandeau = ({ eq, etats = true }) => <div data-equation="1" style={{ background: '#fff', border: `1.5px solid ${VERT}`, borderRadius: 12, textAlign: 'center', padding: '4px 8px' }}><Equation eq={eq} etats={etats}/></div>;
 // Réglage par − et + (nombre d'électrons, multiplicateur)
 export const Pas = ({ nom, v, set, min = 1, max = 6 }) => (
   <span role="group" aria-label={nom} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
