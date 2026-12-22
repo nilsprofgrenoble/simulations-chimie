@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { LogoPaillasse } from "./Logo";
+import { teinteNiveau } from "./couleursNiveaux";
 import { ACCENT, ACCENT_CLAIR, TEXTE, TEXTE2, BORDURE } from "./theme";
 import { Pic, Emo, AvecPicto } from "./Pictos";
 import { allerChapitre } from "./chapitres";
@@ -22,7 +23,7 @@ const TXT = TEXTE, TXT2 = TEXTE2, BORD = BORDURE, VERT = ACCENT;
 
 // Disposition des niveaux dans le grand menu « Simulations » : une ligne par année (2GT seule, puis Première, puis Terminale, avec la TSTI2D sous la TSTL, puis Post-bac),
 // voie technologique à gauche et générale à droite. Un niveau absent de cette liste s'ajoute en bas, sur toute la largeur.
-const LIGNES_NIVEAUX = [['2GT'], ['1STL', '1G', '1STI2D'], ['TSTL', 'TG', 'TSTI2D'], ['BTS']];   // TSTI2D : voie technologique, donc à gauche, sous TSTL
+const LIGNES_NIVEAUX = [['2GT'], ['1STL', '1STI2D', '1G'], ['TSTL', 'TSTI2D', 'TG'], ['BTS']];   // TSTI2D : voie technologique, donc à gauche, sous TSTL
 function disposerNiveaux(menus) {
   const parCle = Object.fromEntries(menus.map(m => [m.key, m])), places = new Set();
   const cases = [];
@@ -30,7 +31,6 @@ function disposerNiveaux(menus) {
     const presents = ligne.filter(k => parCle[k]);
     if (ligne[0] === '1STL' && presents.includes('1G')) cases.push({ intitules: true });   // « Voie technologique » / « Voie générale » au-dessus des deux colonnes
     presents.forEach(k => { places.add(k); cases.push({ m: parCle[k], large: presents.length === 1 }); });
-    if (ligne[0] === '1STL' && presents.length === 3) cases.push({ vide: true });   // la case sous 1G reste vide : la Terminale commence sa propre ligne
   });
   menus.filter(m => !places.has(m.key)).forEach(m => cases.push({ m, large: true }));
   return cases;
@@ -177,15 +177,15 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
                     <span style={{ fontSize: 12.5, fontWeight: 600, color: m.key === sel ? '#dce9f7' : TXT2 }}>16 thèmes, de la 2de au BTS</span>
                   </span>
                 </button>,
-              ] : intitules ? ['Voie technologique', 'Voie générale'].map(t => (
-                <div key={t} aria-hidden="true" style={{ textAlign: 'center', fontSize: 11.5, fontWeight: 700, color: TXT2, marginTop: 6, marginBottom: -2, whiteSpace: 'nowrap' }}>{t}</div>
+              ] : intitules ? ['Voie technologique', 'Voie générale'].map((t, i) => (
+                <div key={t} aria-hidden="true" style={{ gridColumn: i ? 'auto' : 'span 2', textAlign: 'center', fontSize: 11.5, fontWeight: 700, color: TXT2, marginTop: 6, marginBottom: -2, whiteSpace: 'nowrap' }}>{t}</div>
               )) : (
                 <button key={m.key} role="tab" aria-selected={m.key === sel} onClick={() => choisir(m.key)} data-niveau-menu={m.key}
                   style={{ gridColumn: pleine ? '1 / -1' : 'auto', justifySelf: pleine ? 'center' : 'stretch', width: pleine ? 'calc(50% - 3px)' : '100%', minWidth: pleine ? 96 : 0,
-                    textAlign: 'center', padding: '10px 6px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 15, fontWeight: m.key === sel ? 800 : 600, whiteSpace: 'nowrap',
-                    background: m.key === sel ? ACCENT_CLAIR : 'white', color: TXT, border: `2px solid ${m.key === sel ? VERT : BORD}` }}
-                  onMouseEnter={e => { if (m.key !== cleSims) e.currentTarget.style.background = '#f1f5f9'; }}
-                  onMouseLeave={e => { if (m.key !== cleSims) e.currentTarget.style.background = 'white'; }}>
+                    textAlign: 'center', padding: '10px 2px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14.5, fontWeight: m.key === sel ? 800 : 600, whiteSpace: 'nowrap',
+                    background: teinteNiveau(m.key)[m.key === sel ? 1 : 0], color: TXT, border: `2px solid ${m.key === sel ? TXT : teinteNiveau(m.key)[1]}` }}
+                  onMouseEnter={e => { e.currentTarget.style.background = teinteNiveau(m.key)[1]; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = teinteNiveau(m.key)[m.key === sel ? 1 : 0]; }}>
                   <AvecPicto texte={m.label}/>
                 </button>
               ))
@@ -280,7 +280,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
         <div style={panneau} role="region" aria-label="Simulations" data-panneau-simulations>
           <div style={{ maxWidth: 1280, margin: '0 auto', padding: '14px 16px 18px', boxSizing: 'border-box', display: 'flex', gap: 22, alignItems: 'flex-start' }}>
             {/* Niveaux disposés en « pyramide » (grand écran) : 2GT, puis 1STL | 1G, puis TSTL | TG, puis Post-bac — la voie technologique à gauche, la générale à droite */}
-            <div role="tablist" aria-label="Niveau" data-niveaux-pyramide style={{ flex: '0 0 232px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, borderRight: `1px solid ${BORD}`, paddingRight: 14, alignContent: 'start' }}>
+            <div role="tablist" aria-label="Niveau" data-niveaux-pyramide style={{ flex: '0 0 264px', display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, borderRight: `1px solid ${BORD}`, paddingRight: 14, alignContent: 'start' }}>
               {boutonsNiveaux(cleSims, k => setSelSims(k))}
             </div>
             <div style={{ flex: 1, minWidth: 0, columnWidth: 260, columnGap: 22 }}>
@@ -327,7 +327,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
                 </button>
                 {accordeon === 'SIMS' && <div style={{ padding: '4px 4px 8px' }}>
                   {/* même pyramide que sur grand écran ; les chapitres du niveau touché s'affichent en dessous (toucher à nouveau pour refermer) */}
-                  <div role="tablist" aria-label="Niveau" data-niveaux-pyramide style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, maxWidth: 320, margin: '0 auto 8px' }}>
+                  <div role="tablist" aria-label="Niveau" data-niveaux-pyramide style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, maxWidth: 320, margin: '0 auto 8px' }}>
                     {boutonsNiveaux(niveauMobile, k => setNiveauMobile(a => a === k ? null : k))}
                   </div>
                   {menusSims.filter(m => m.key === niveauMobile).map(m => <div key={m.key} style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 6, borderTop: `1px solid ${BORD}` }}>{groupesRepliables(m)}</div>)}
