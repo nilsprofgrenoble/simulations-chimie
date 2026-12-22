@@ -110,6 +110,9 @@ export const nbCS = s => {
   return d.length;
 };
 
+// Nombre maximal de chiffres significatifs : les zéros en fin d'entier sont ambigus (« 50 » peut en avoir 2), on les compte au bénéfice de l'élève.
+export const nbCSMax = s => { const t = normaliserSaisie(s).trim(); return /^[+-]?[1-9]\d*(?![\d.,eE×*^])/.test(t) ? t.match(/\d+/)[0].length : nbCS(s); };
+
 // ════════════════ PETIT GRAPHIQUE SVG ════════════════
 function pasJoli(max) {
   const brut = max / 5, p = 10 ** Math.floor(Math.log10(brut || 1));
@@ -600,11 +603,11 @@ export function CarteParcours({ etapes, etat, setEtat, fin, rang, total }) {
         <div>
           {!reussie && <button onClick={verifier} style={btn(true, '#16a34a')}>✓ Vérifier</button>}
           <div role="status" aria-live="polite" aria-atomic="true">{verifie && <div key={ticVerif}>
-          {verifie && juste && tache.type === 'num' && tache.cs && nbCS(reps[etape]) < tache.cs && arrondiPerdu(reps[etape], tache.vrai) && (
+          {verifie && juste && tache.type === 'num' && tache.cs && nbCSMax(reps[etape]) < tache.cs && arrondiPerdu(reps[etape], tache.vrai) && (
             <div style={{ fontSize: 14, color: '#b45309', fontWeight: 700, marginTop: 6 }}>
-              ✔ Valeur juste (étape validée). Conseil : <span style={{ fontWeight: 400, color: TXT }}>gardez {tache.cs} chiffres significatifs pour ne pas arrondir trop tôt (vous en avez écrit {nbCS(reps[etape])}).
+              ✔ Valeur juste (étape validée). Conseil : <span style={{ fontWeight: 400, color: TXT }}>gardez {tache.cs} chiffres significatifs pour ne pas arrondir trop tôt (vous en avez écrit {nbCSMax(reps[etape])}).
               {' '}{indicesProfond(tache.expl)}</span></div>)}
-          {verifie && juste && !(tache.type === 'num' && tache.cs && nbCS(reps[etape]) < tache.cs && arrondiPerdu(reps[etape], tache.vrai)) && <div style={{ fontSize: 14, color: '#15803d', fontWeight: 700, marginTop: 6 }}>
+          {verifie && juste && !(tache.type === 'num' && tache.cs && nbCSMax(reps[etape]) < tache.cs && arrondiPerdu(reps[etape], tache.vrai)) && <div style={{ fontSize: 14, color: '#15803d', fontWeight: 700, marginTop: 6 }}>
             <Pic n="ok"/>Bravo ! <span style={{ fontWeight: 400, color: TXT }}>{indicesProfond(tache.expl)}</span></div>}
           {verifie && !juste && (
             <div style={{ marginTop: 6 }}>

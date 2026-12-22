@@ -96,14 +96,14 @@ export function SimulationChaleurSti1() {
         pieges: [[E_HUILE / (200 * 20), 'La masse doit être en kilogrammes : 200 g = 0,200 kg.'], [E_HUILE / (0.2 * 40), 'Il faut l’écart T_f − T_i = 20 K, pas la température finale.'], [E_HUILE * 0.2 * 20, 'On isole c : c = frac(ΔU|m × (T_f − T_i)).']],
         expl: `c = frac(8 000|0,200 × 20) = ${nbf(C_HUILE, 0)} J·kg⁻¹·K⁻¹ : environ deux fois moins que l’eau (4 180). L’eau demande beaucoup d’énergie pour s’échauffer.`, indice: 'Isolez c dans la formule : divisez ΔU par m et par l’écart de température.' } },
     { id: 'melanger', titre: 'Les deux glaçons dans le soda',
-      texte: <>Retour au verre : <strong>200{NB}g</strong> de soda à 20{NB}°C (on le traite comme de l’eau) et <strong>30{NB}g</strong> de glace à 0{NB}°C. Lancez, et suivez les deux courbes.</>,
+      texte: <>Retour au verre : <strong>200{NB}g</strong> de soda à 20{NB}°C (on le traite comme de l’eau) et <strong>30{NB}g</strong> de glace à 0{NB}°C. Lancez, et suivez les deux courbes.<br/>Pour raisonner, on découpe en <strong>deux temps</strong> : <strong>①</strong> la glace fond, à 0{NB}°C ; <strong>②</strong> l’eau de fonte se réchauffe. En réalité les deux ont lieu en même temps, mais le bilan d’énergie est le même.</>,
       tache: { type: 'action', ok: rg.melange && (Lm.fin || !Lm.joue), attente: Lm.joue, label: 'Plonger les glaçons', faire: lancerM, consigne: !rg.melange ? 'Touchez le bouton et observez le verre et le graphique.' : null } },
     { id: 'lire', titre: 'Lire la température finale',
       texte: <>Les deux courbes finissent par se rejoindre : le soda et l’eau de fonte sont alors à la même température, et le transfert s’arrête.</>,
       tache: { type: 'num', q: 'Température finale de la boisson (lisez le graphique)', unite: '°C', vrai: TF_LUE, tol: 0.08, cs: 1, affiche: v => nbf(v, 1),
-        calcul: () => ['Repérez le point où la courbe rouge et la courbe bleue se rejoignent, puis lisez sa température sur l’axe vertical : environ 7 °C.'],
+        calcul: () => ['Sur l’axe vertical, chaque petit carreau vaut 1 °C.', 'Repérez le point où la courbe rouge et la courbe bleue se rejoignent, puis lisez sa température sur l’axe vertical : environ 7 °C.'],
         pieges: [[0, 'C’est la température de la glace pendant la fusion, pas la température finale.'], [20, 'C’est la température de départ du soda.'], [10.9, 'C’est une valeur de l’axe horizontal (énergie, en kJ) : lisez la température, sur l’axe vertical.', 0.03]],
-        expl: 'La boisson finit vers 7,0 °C : elle s’est refroidie de 13 °C.', indice: 'Au bout des deux courbes, quelle graduation verticale lisez-vous ?' } },
+        expl: 'La boisson finit vers 7,0 °C : elle s’est refroidie de 13 °C.', indice: 'Au bout des deux courbes, comptez les petits carreaux : chacun vaut 1 °C.' } },
     { id: 'du', titre: 'L’énergie cédée par le soda',
       texte: <>Calculons la variation d’énergie interne du soda : m = 0,200{NB}kg, c = 4{NB}180{NB}J·kg<sup>−1</sup>·K<sup>−1</sup>, de 20{NB}°C à 7,0{NB}°C.{F_DU}</>,
       tache: { type: 'num', q: 'Variation d’énergie interne ΔU du soda, en kJ (avec son signe)', unite: 'kJ', vrai: DU, tol: 0.02, cs: 3, affiche: v => nbf(v, 1),
@@ -153,10 +153,10 @@ export function SimulationChaleurSti1() {
     const reussie = !!(guide.reussies && guide.reussies[idx]);
     const E = idE === 'melanger' ? partM * P2.transfert : idE === 'predire' ? (reussie ? P5.transfert : 0) : idE === 'masse' ? (reussie ? P5.transfert : 0) : P2.transfert;
     const graphe = idE === 'melanger' || idE === 'lire' || idx >= iE('hypo') || (cinq && reussie);
-    return (<div style={{ display: 'grid', gap: 8 }}>
-      <SceneVerre M={Mx} E={E} n={cinq ? 5 : 2} etroit={etroit} afficherT={idE !== 'lire'}/>
-      {graphe && <GrapheMelange M={Mx} E={E} etroit={etroit}/>}
-    </div>);
+    // lecture : le graphique seul (au téléphone, la zone est trop basse pour le verre ET le graphique) ; pendant le mélange au téléphone, graphique en premier
+    const verre = idE !== 'lire' && <SceneVerre key="v" M={Mx} E={E} n={cinq ? 5 : 2} etroit={etroit} afficherT/>;
+    const courbes = graphe && <GrapheMelange key="g" M={Mx} E={E} etroit={etroit}/>;
+    return <div style={{ display: 'grid', gap: 8 }}>{etroit && idE === 'melanger' ? [courbes, verre] : [verre, courbes]}</div>;
   };
 
   // ════════════════ EXPLORATION ════════════════
@@ -283,6 +283,7 @@ export function SimulationChaleurSti1() {
   // ════════════════ PANNEAUX ════════════════
   const hypotheses = (
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.55 }}>
+      <li><strong>Deux temps pour raisonner</strong> : sur le graphique, la glace fond d’abord, puis l’eau de fonte se réchauffe. En réalité les deux se produisent en même temps ; l’état final est le même.</li>
       <li><strong>Système isolé</strong> : la boisson et la glace n’échangent de l’énergie qu’entre elles. On néglige l’air, le verre et la table, qui en réalité apportent de l’énergie (la boisson finit un peu plus chaude).</li>
       <li><strong>Boisson assimilée à de l’eau</strong> : c = 4{NB}180{NB}J·kg<sup>−1</sup>·K<sup>−1</sup>. Un soda contient du sucre, sa valeur réelle est un peu différente.</li>
       <li><strong>Capacités thermiques constantes</strong> : c ne dépend pas de la température (glace : 2{NB}100{NB}J·kg<sup>−1</sup>·K<sup>−1</sup>).</li>
