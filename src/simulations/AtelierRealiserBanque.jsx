@@ -3347,6 +3347,22 @@ function genSti2dynCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['ΣF = m × a : ΣF en N, m en kg, a en m/s².', 'La force motrice vaut m × a augmentée des frottements.', 'Résistance de l’air : k × v², avec v en m/s.'] };
 }
+// Sim 471 (première STI2D) : énergie échangée par un appareil électrique : expression littérale puis un seul calcul
+function genSti1circCalcul() {
+  const g = x => FM.nbf(x, 0);
+  const [objet, U, I, h] = tire([['une lampe de camping', 12, 0.5, 6], ['un ventilateur de bureau', 5, 0.4, 8], ['une trottinette en charge', 42, 2, 3], ['un panneau de chantier', 12, 2.5, 10], ['une pompe de jardin', 24, 3, 2], ['un réfrigérateur de camping-car', 12, 4, 5]]);
+  const vrai = U * I * h;
+  const intro = <>On étudie {objet}. Données : tension à ses bornes U = <b>{U}{NB}V</b> ; intensité qui le traverse I = <b>{FM.nbf(I, Number.isInteger(I) ? 0 : 1)}{NB}A</b> ; durée de fonctionnement Δt = <b>{h}{NB}h</b>.</>;
+  const opts = [<>E = U × I × Δt</>, <>E = <Frac haut="U × I" bas="Δt" /></>, <>E = <Frac haut="U × Δt" bas="I" /></>, <>E = U + I × Δt</>];
+  const aide = <>La puissance vaut U × I, et l’énergie est la puissance multipliée par la durée.</>;
+  const pieges = [[U * I, 'C’est la puissance en watts : multipliez par la durée.'], [U * I * h * 3600, 'C’est en joules : la réponse est demandée en W·h.'], [U * I / h, 'On multiplie par la durée, on ne divise pas.']];
+  const expl = <>E = {U} × {FM.nbf(I, Number.isInteger(I) ? 0 : 1)} × {h} = <b>{g(vrai)}{NB}W·h</b>.</>;
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'g0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne l’énergie E échangée par cet appareil ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'g1', type: 'num', q: <>Calculez d’un seul coup <b>E, en W·h</b>.</>, unite: 'W·h', vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['P = U × I : en W.', 'E = P × Δt : en W·h si Δt est en heures.', '1 W·h = 3 600 J.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10858,6 +10874,7 @@ const FAMILLES_BRUTES = [
   { id: 'jfi-ins-calcul', groupe: 'Formules', titre: 'Instruments de mesure : lecture d’une graduation, série répétée et voltmètre sur un calibre (première STL)', gen: genInsCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'sti1c-calcul', groupe: 'Formules', titre: 'Variation d’énergie interne : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1cCalcul, domaine: 'Énergie interne et changement d’état (1re STI2D)' },
   { id: 'sti1m-calcul', groupe: 'Formules', titre: 'Accélération ou distance d’un véhicule : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mCalcul, domaine: 'Mouvement d’un véhicule (1re STI2D)' },
+  { id: 'sti1circ-calcul', groupe: 'Formules', titre: 'Énergie d’un appareil électrique : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1circCalcul, domaine: 'Circuit électrique et énergie (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
   { id: 'sti2dyn-calcul', groupe: 'Formules', titre: 'Accélération, force motrice ou résistance de l’air : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2dynCalcul, domaine: 'Principe fondamental de la dynamique (Tle STI2D)' },
   { id: 'sti2p-calcul', groupe: 'Formules', titre: 'Mur isolé : expression littérale du flux thermique, puis un seul calcul (terminale STI2D)', gen: genSti2pCalcul, domaine: 'Parois et isolation (Tle STI2D)' },

@@ -4718,5 +4718,15 @@
  "77:plausible:sti2dyn-val-scooter": "VAL1169",
  "77:plausible:sti2dyn-val-voiture": "VAL1170",
  "77:plausible:sti2dyn-val-volant": "VAL1171",
- "36:sti2dyn-calcul": "REA467"
+ "36:sti2dyn-calcul": "REA467",
+ "34:sti1circ-sapp-velo": "SAPP1113",
+ "34:sti1circ-sapp-mesures": "SAPP1114",
+ "37:prevoir:sti1circ-ana-usb": "ANA1971",
+ "37:prevoir:sti1circ-ana-voiture": "ANA1972",
+ "37:prevoir:sti1circ-ana-guirlande": "ANA1973",
+ "37:prevoir:sti1circ-ana-chargeur": "ANA1974",
+ "77:plausible:sti1circ-val-externe": "VAL1172",
+ "77:plausible:sti1circ-val-bilan": "VAL1173",
+ "77:plausible:sti1circ-val-resistor": "VAL1174",
+ "36:sti1circ-calcul": "REA468"
 }

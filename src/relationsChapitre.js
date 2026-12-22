@@ -832,6 +832,16 @@ export const RELATIONS_COMPLEMENTAIRES = {
   // expérimentalement la résistance thermique d’une paroi » (Φ = P = U·I en régime permanent, P = U·I étant au programme de 1re STI2D, énergie électrique).
   // 1re STI2D, « Énergie interne » : conversion °C / K ; variation d’énergie interne d’un solide ou d’un liquide ; capacité thermique massique ; énergie massique de changement d’état.
   // 1re STI2D, « Énergie mécanique » : vitesse moyenne ; vitesse et accélération comme dérivées (pentes) ; distance d = v·Δt.
+  'sti1-electrique': [
+    "P = U·I",
+    "E = P·Δt",
+    "P_moy = frac(E|Δt)",
+    "U = R·I",
+    "P = R·I²",
+    "I = I1 + I2",
+    "U = U1 + U2",
+    "E = U·I·Δt",
+  ],
   'sti1-mecanique': [
     "v_moy = frac(Δx|Δt)",
     "v = frac(dx|dt)",

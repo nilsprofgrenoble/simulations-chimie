@@ -24,6 +24,14 @@ export default {
     { id: 'sti1c-modes', nom: 'Les trois modes de transfert thermique', capacite: 'Décrire qualitativement les trois modes de transferts thermiques en citant des exemples.',
       refs: ['34:sti1c-sapp-glaciere'] },
   ],
+  'sti1-electrique': [
+    { id: 'sti1circ-orienter', nom: 'Orienter, brancher, appliquer les lois', capacite: 'Utiliser les conventions d’orientation permettant d’algébriser tensions et intensités. Utiliser la loi des nœuds et la loi des mailles.',
+      refs: ['34:sti1circ-sapp-mesures', '37:prevoir:sti1circ-ana-guirlande'] },
+    { id: 'sti1circ-transferts', nom: 'Qui fournit, qui reçoit ?', capacite: 'Analyser les transferts d’énergie dans un circuit électrique, à partir du signe de la puissance et de la convention choisie.',
+      refs: ['34:sti1circ-sapp-velo', '37:prevoir:sti1circ-ana-usb', '37:prevoir:sti1circ-ana-voiture', '37:prevoir:sti1circ-ana-chargeur', '77:plausible:sti1circ-val-bilan'] },
+    { id: 'sti1circ-energie', nom: 'Puissance, énergie et modèle', capacite: 'Calculer la puissance moyenne et l’énergie électrique mises en jeu sur une durée donnée. Analyser le domaine de validité d’un modèle.',
+      refs: ['77:plausible:sti1circ-val-externe', '77:plausible:sti1circ-val-resistor', '36:sti1circ-calcul'] },
+  ],
   'sti2-mecanique': [
     { id: 'sti2dyn-acc', nom: 'De l’accélération aux forces', capacite: 'Déterminer, à partir de l’accélération, la résultante des forces appliquées à un système dont le mouvement est rectiligne.',
       refs: ['34:sti2dyn-sapp-tram', '37:prevoir:sti2dyn-ana-ascenseur', '77:plausible:sti2dyn-val-scooter', '36:sti2dyn-calcul'] },
