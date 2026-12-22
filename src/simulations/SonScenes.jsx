@@ -143,15 +143,15 @@ const txt = (x, y, t, c = ENCRE, s = 14, anc = 'middle') => <text x={x} y={y} te
 export const SvgCarteOnde = () => (
   <Carte label="Une onde sonore : l’air est tour à tour comprimé et détendu. Chaque tranche d’air oscille sur place, l’onde avance." h={132}>
     {Array.from({ length: 34 }, (_, i) => { const x = 16 + i * 8, d = 7 * Math.sin(2 * Math.PI * x / 112); return <path key={i} d={`M${(x + d).toFixed(1)},32 V84`} stroke={i === 17 ? '#ea580c' : BLEU} strokeWidth={i === 17 ? 4 : 1.7}/>; })}
-    {txt(54, 22, 'comprimé', BLEU)}{txt(224, 22, 'détendu', GRIS)}
-    <path d="M52,27 L56,33 M224,27 V33" stroke={GRIS} strokeWidth="1.6"/>
+    {txt(158, 22, 'comprimé', BLEU)}{txt(232, 22, 'détendu', GRIS)}
+    <path d="M163,27 L168,33 M229,27 L224,33" stroke={GRIS} strokeWidth="1.6"/>
     <path d="M136,96 H166 m-7,-5 l7,5 l-7,5 M143,91 l-7,5 l7,5" fill="none" stroke={ORANGE} strokeWidth="2.4"/>{txt(151, 122, 'l’air oscille', ORANGE)}
     <path d="M214,96 H284 m-8,-6 l8,6 l-8,6" fill="none" stroke={VIOLET} strokeWidth="3"/>{txt(249, 122, 'l’onde avance', VIOLET)}
   </Carte>);
 export const SvgCarteDistance = () => (
-  <Carte label="En plein air, quand la distance à la source double, l’énergie se répartit sur une surface quatre fois plus grande : l’intensité est divisée par quatre et le niveau baisse de six décibels." h={156}>
+  <Carte label="En plein air, quand la distance à la source double, l’énergie se répartit sur une surface quatre fois plus grande : l’intensité est divisée par quatre et le niveau baisse de six décibels." h={166}>
     <path d="M20,76 L270,16 M20,76 L270,136" stroke="#94a3b8" strokeWidth="1.6"/><circle cx="20" cy="76" r="8" fill={ORANGE}/>
     <rect x="137" y="61" width="16" height="30" fill="#fdba74" stroke={ORANGE} strokeWidth="2"/>
     {[0, 1].map(a => [0, 1].map(b => <rect key={`${a}${b}`} x={243 + 16 * a} y={46 + 30 * b} width="16" height="30" fill="#bae6fd" stroke={BLEU} strokeWidth="2"/>))}
-    {txt(145, 40, 'I', ORANGE, 17)}{txt(145, 122, 'r', ENCRE, 16)}{txt(216, 81, '− 6 dB', VERT, 15)}{txt(6, 142, 'I divisée par 4', BLEU, 14, 'start')}{txt(259, 146, '2 r', ENCRE, 16)}
+    {txt(145, 40, 'I', ORANGE, 17)}{txt(145, 122, 'r', ENCRE, 16)}{txt(216, 81, '− 6 dB', VERT, 15)}{txt(6, 142, 'I divisée par 4', BLEU, 14, 'start')}{txt(259, 156, '2 r', ENCRE, 16)}
   </Carte>);

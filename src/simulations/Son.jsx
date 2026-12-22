@@ -103,7 +103,7 @@ export function SimulationSon() {
         pieges: [[2500, 'C’est le rang 5 : le fondamental compte, il est de rang 1.'], [1500, 'C’est l’harmonique de rang 3.'], [504, 'On multiplie la fréquence par le rang, on ne l’ajoute pas.'], [125, 'On multiplie par le rang, on ne divise pas.']],
         expl: 'On retrouve bien une raie à 2000 Hz.', indice: 'Multipliez la fréquence du fondamental par le rang, puis vérifiez sur le spectre.' } },
     { id: 'hauteur', titre: 'Changer de touche : la hauteur',
-      retenirTitre: 'Spectre d’un son périodique', retenir: <><SvgCarteRangs/>{F_FN}<ul style={ULS}><li>Une seule raie : son pur. Plusieurs raies : son complexe.</li></ul></>,
+      retenirTitre: 'Spectre d’un son périodique', retenir: <><SvgCarteRangs/>{F_FN}<ul style={ULS}><li>Une seule raie{NB}: son pur. Plusieurs raies{NB}: son complexe.</li></ul></>,
       texte: <>On garde le réglage « violon » et on joue une autre touche. Comparez les deux spectres.<Ecoute key="hauteur" sons={[ecouter('A', 'Écouter A (si₃)', VIOLON), ecouter('B', 'Écouter B (si₂)', GRAVE)]}/></>,
       tache: { type: 'qcm', q: 'Comment est le son B, comparé au son A ?', ordreFixe: true, bonne: 1,
         options: ['Plus aigu : ses raies sont plus serrées', 'Plus grave : son fondamental est à 250 Hz', 'De même hauteur : il a le même nombre de raies'],
