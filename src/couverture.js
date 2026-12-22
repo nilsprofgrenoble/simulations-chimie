@@ -250,7 +250,7 @@ export const COUVERTURE = [
     { th: MESURE, t: 'Mesure et incertitudes (1re STI2D)', e: 'avenir' },
     { th: 'Énergie', t: 'L’énergie et ses enjeux (1re STI2D)', e: 'avenir' },
     { th: 'Énergie', t: 'Énergie chimique : combustions et pouvoir calorifique (1re STI2D)', e: 'avenir' },
-    { th: 'Énergie', t: 'Énergie électrique (1re STI2D)', e: 'partiel', chap: 'sti1-electrique', reste: 'signaux périodiques, valeur moyenne et valeur efficace ; mesures sur une ligne' },
+    { th: 'Énergie', t: 'Énergie électrique (1re STI2D)', e: 'partiel', chap: 'sti1-electrique', reste: 'mesures sur une ligne électrique, en travaux pratiques' },
     { th: 'Énergie', t: 'Énergie interne : température, capacité thermique, changement d’état (1re STI2D)', e: 'ok', chap: 'sti1-interne' },
     { th: 'Énergie', t: 'Énergie mécanique (1re STI2D)', e: 'partiel', chap: 'sti1-mecanique', reste: 'énergie potentielle élastique (ressort), mesures de vitesses au capteur' },
     { th: 'Énergie', t: 'Énergie transportée par la lumière (1re STI2D)', e: 'avenir' },

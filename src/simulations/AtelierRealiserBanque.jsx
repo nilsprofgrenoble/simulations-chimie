@@ -3363,6 +3363,35 @@ function genSti1circCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['P = U × I : en W.', 'E = P × Δt : en W·h si Δt est en heures.', '1 W·h = 3 600 J.'] };
 }
+// Sim 472 (première STI2D) : valeur moyenne d'une tension en créneaux ou valeur efficace d'une sinusoïde : expression littérale puis un seul calcul
+function genSti1sigCalcul() {
+  const Umoy = <>U<sub>moy</sub></>, Umax = <>U<sub>max</sub></>, Ueff = <>U<sub>eff</sub></>;
+  let intro, opts, aide, pieges, expl, vrai, quoi;
+  if (Math.random() < 0.5) {
+    const [objet, U] = tire([['un moteur de store', 24], ['une pompe d’aquarium', 12], ['un ventilateur d’ordinateur', 12], ['un robot tondeuse', 24], ['un petit moteur de jouet', 6]]);
+    const [T, dt] = tire([[10, 2], [10, 4], [10, 7], [5, 1], [5, 2], [5, 4], [20, 5], [20, 15], [4, 1], [4, 3]]);
+    vrai = U * dt / T; quoi = <>la valeur moyenne {Umoy} de cette tension</>;
+    intro = <>Un variateur alimente {objet} avec une tension en créneaux. Pendant chaque période T = <b>{T}{NB}ms</b>, la tension vaut {Umax} = <b>{U}{NB}V</b> pendant une durée Δt = <b>{dt}{NB}ms</b>, puis 0{NB}V le reste du temps.</>;
+    opts = [<>{Umoy} = <Frac haut={<>{Umax} × Δt</>} bas="T" /></>, <>{Umoy} = <Frac haut={<>{Umax} × T</>} bas="Δt" /></>, <>{Umoy} = <Frac haut={Umax} bas="2" /></>, <>{Umoy} = {Umax} × (T − Δt)</>];
+    aide = <>La valeur moyenne est l’aire d’un créneau divisée par la période.</>;
+    pieges = [[U * T / dt, 'C’est l’inverse : multipliez par la durée du niveau haut, puis divisez par la période.'], [U * dt, 'C’est l’aire du créneau : il reste à diviser par la période.'], [U * (T - dt) / T, 'Vous avez utilisé la durée du niveau bas.'], [U * Math.sqrt(dt / T), 'C’est la valeur efficace : la question porte sur la valeur moyenne.'], [U / 2, 'La moitié ne convient que si le niveau haut dure une demi-période.']];
+    expl = <>{Umoy} = <Frac haut={<>{U} × {dt}</>} bas={T} /> = <b>{FM.nbf(vrai, 1)}{NB}V</b>.</>;
+  } else {
+    const [objet, U] = tire([['un transformateur de sonnette', 17], ['un transformateur d’éclairage de jardin', 34], ['une dynamo de vélo', 8.5], ['un générateur de laboratoire', 10], ['un petit alternateur', 20], ['un groupe électrogène', 325]]);
+    vrai = U / Math.SQRT2; quoi = <>la valeur efficace {Ueff} de cette tension</>;
+    const uTxt = FM.nbf(U, Number.isInteger(U) ? 0 : 1);
+    intro = <>La tension fournie par {objet} est une sinusoïde sans composante continue. Sa valeur maximale est {Umax} = <b>{uTxt}{NB}V</b>.</>;
+    opts = [<>{Ueff} = <Frac haut={Umax} bas="√2" /></>, <>{Ueff} = √2 × {Umax}</>, <>{Ueff} = <Frac haut={Umax} bas="2" /></>, <>{Ueff} = {Umax}²</>];
+    aide = <>La valeur efficace est plus petite que la valeur maximale. √2 vaut environ 1,41.</>;
+    pieges = [[U * Math.SQRT2, 'La valeur efficace est plus petite que la valeur maximale : divisez par √2.'], [U / 2, 'On divise par √2, pas par 2.'], [U, 'C’est la valeur maximale.']];
+    expl = <>{Ueff} = <Frac haut={uTxt} bas="√2" /> ≈ <b>{FM.nbf(vrai, vrai < 100 ? 1 : 0)}{NB}V</b>.</>;
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 's0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Calculez d’un seul coup <b>{quoi}, en V</b>.</>, unite: 'V', vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Valeur moyenne : aire sous la courbe pendant une période, divisée par la période.', 'Sinusoïde sans composante continue : U_eff = frac(U_max|√2).', 'La valeur efficace sert à prévoir une puissance, pas la valeur moyenne.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10875,6 +10904,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti1c-calcul', groupe: 'Formules', titre: 'Variation d’énergie interne : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1cCalcul, domaine: 'Énergie interne et changement d’état (1re STI2D)' },
   { id: 'sti1m-calcul', groupe: 'Formules', titre: 'Accélération ou distance d’un véhicule : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mCalcul, domaine: 'Mouvement d’un véhicule (1re STI2D)' },
   { id: 'sti1circ-calcul', groupe: 'Formules', titre: 'Énergie d’un appareil électrique : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1circCalcul, domaine: 'Circuit électrique et énergie (1re STI2D)' },
+  { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
   { id: 'sti2dyn-calcul', groupe: 'Formules', titre: 'Accélération, force motrice ou résistance de l’air : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2dynCalcul, domaine: 'Principe fondamental de la dynamique (Tle STI2D)' },
   { id: 'sti2p-calcul', groupe: 'Formules', titre: 'Mur isolé : expression littérale du flux thermique, puis un seul calcul (terminale STI2D)', gen: genSti2pCalcul, domaine: 'Parois et isolation (Tle STI2D)' },

@@ -31,6 +31,12 @@ export default {
       refs: ['34:sti1circ-sapp-velo', '37:prevoir:sti1circ-ana-usb', '37:prevoir:sti1circ-ana-voiture', '37:prevoir:sti1circ-ana-chargeur', '77:plausible:sti1circ-val-bilan'] },
     { id: 'sti1circ-energie', nom: 'Puissance, énergie et modèle', capacite: 'Calculer la puissance moyenne et l’énergie électrique mises en jeu sur une durée donnée. Analyser le domaine de validité d’un modèle.',
       refs: ['77:plausible:sti1circ-val-externe', '77:plausible:sti1circ-val-resistor', '36:sti1circ-calcul'] },
+    { id: 'sti1sig-courbe', nom: 'Lire une tension périodique', capacite: 'Visualiser, à l’aide d’un système d’acquisition, des représentations temporelles d’une tension électrique périodique et en analyser les caractéristiques (période, fréquence, composantes continue et alternative).',
+      refs: ['34:sti1sig-sapp-oscillogramme', '37:prevoir:sti1sig-ana-ventilateur', '37:prevoir:sti1sig-ana-led', '77:plausible:sti1sig-val-prise'] },
+    { id: 'sti1sig-reglage', nom: 'Choisir le réglage du multimètre', capacite: 'Choisir le réglage des appareils pour mesurer une valeur moyenne ou une valeur efficace.',
+      refs: ['34:sti1sig-sapp-multimetre', '37:prevoir:sti1sig-ana-ondulation'] },
+    { id: 'sti1sig-efficace', nom: 'Valeur moyenne, valeur efficace et puissance', capacite: 'Mesurer la valeur moyenne […], la valeur efficace d’une tension électrique, d’une intensité électrique dans un circuit.',
+      refs: ['37:prevoir:sti1sig-ana-semelles', '77:plausible:sti1sig-val-miroir', '77:plausible:sti1sig-val-fer', '36:sti1sig-calcul'] },
   ],
   'sti2-mecanique': [
     { id: 'sti2dyn-acc', nom: 'De l’accélération aux forces', capacite: 'Déterminer, à partir de l’accélération, la résultante des forces appliquées à un système dont le mouvement est rectiligne.',
