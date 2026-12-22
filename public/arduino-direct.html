@@ -231,6 +231,7 @@
 </div></header>
 
 <main>
+  <p id="entreeGuide" class="petit" hidden>Vous n’avez jamais câblé de carte Arduino ? <a href="arduino-direct.html?guide=1">Guidez-moi, un fil à la fois</a>.</p>
   <div id="titreImpression"><span id="titreImpressionTexte"></span><div class="nom">Nom(s) : ______________________________ &nbsp; Classe : ____________</div></div>
 
   <nav id="etapesBar" aria-label="Les étapes"></nav>
@@ -433,7 +434,8 @@ new URLSearchParams(location.search).forEach((v, k) => params.append(k.toLowerCa
 const ficheAncienLien = !params.get('tp') && params.get('titre') ? Object.values(window.EXPERIENCES || {}).find(f => f.titre && f.titre.toLowerCase() === params.get('titre').trim().toLowerCase()) : null;
 // Fiche portée par le lien (#f=… élèves, #c=… copie modifiable du professeur) : lue et nettoyée par fiche-lien.js, jamais utilisée telle quelle
 const lienFiche = window.FicheLien ? window.FicheLien.depuisAdresse(location.hash) : null;
-const modeCreation = params.get('creer') === '1' || !!(lienFiche && lienFiche.mode === 'copie');
+const modeGuide = params.get('guide') === '1' && !lienFiche;   // « Guidez-moi » : câblage et programme pas à pas, puis le même assistant
+const modeCreation = modeGuide || params.get('creer') === '1' || !!(lienFiche && lienFiche.mode === 'copie');
 const fiche = (lienFiche && lienFiche.fiche) || ficheAncienLien || (window.EXPERIENCES || {})[params.get('tp') || ''] || {};
 if (ficheAncienLien) ['cmd', 'programmes'].forEach(k => params.delete(k));
 const reglage = k => params.has(k) ? params.get(k) : (fiche[k] !== undefined ? fiche[k] : null);
@@ -768,7 +770,8 @@ function journal(texte, classe) {
 }
 
 // ---------- sauvegarde dans le navigateur, séances ----------
-const CLE = 'arduino-direct:' + (reglage('titre') || '') + (lienFiche && lienFiche.empreinte ? ':' + lienFiche.empreinte : modeCreation ? ':creation' : '');
+const CLE = 'arduino-direct:' + (reglage('titre') || '') + (lienFiche && lienFiche.empreinte ? ':' + lienFiche.empreinte : modeGuide ? ':guide' : modeCreation ? ':creation' : '');
+if (modeGuide) try { localStorage.removeItem(CLE); } catch (_) {}   // chaque passage par « Guidez-moi » repart de mesures vides
 const CLE_PREC = CLE + ':precedente';
 const REPRISE_AUTO_MS = 3 * 60 * 1000;   // rechargement ou redémarrage de la carte : on reprend sans demander
 let sauveH = 0, seanceEnAttente = false;
@@ -1774,7 +1777,14 @@ if (lienFiche && lienFiche.invalide) {
   else { $('lienInvalideTitre').textContent = 'Cette copie est incomplète.'; $('lienInvalideTexte').textContent = 'Vous pouvez recommencer la fiche ci-dessous.'; }
 }
 // assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
-if (modeCreation) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261221r'; document.body.appendChild(s); }
+if (modeCreation && !modeGuide) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261222a'; document.body.appendChild(s); }
+if (modeGuide) {
+  const r = document.createElement('script'); r.src = 'experiences/recettes.js?v=20261222a';
+  r.onload = () => { const g = document.createElement('script'); g.src = 'experiences/guide.js?v=20261222a'; document.body.appendChild(g); };
+  document.body.appendChild(r);
+}
+// page libre (ni TP, ni lien, ni assistant) : une porte vers « Guidez-moi »
+if (!modeCreation && !lienFiche && !location.search) $('entreeGuide').hidden = false;
 // « Code en direct » : d'office pour les fiches qui le demandent (codeDirect), en essai caché (?essai=code) pour la régulation de température
 if (params.get('essai') === 'code' || fiche.codeDirect) { const s = document.createElement('script'); s.src = 'arduino-direct-essai-code.js?v=20261216c'; document.body.appendChild(s); }
 // tableau d'étalonnage saisi par l'élève (fiche avec « etalonnage »)

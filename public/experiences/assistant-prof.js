@@ -7,7 +7,8 @@
 (function () {
   'use strict';
   if (!window.FicheLien) return;
-  const CLE = 'arduino-direct:creation:brouillon';
+  const GUIDE = window.GUIDE || null;   // arrivée depuis « Guidez-moi » (experiences/guide.js) : fiche déjà remplie, ni branchement ni boutons
+  const CLE = 'arduino-direct:creation:brouillon' + (GUIDE ? ':guide' : '');
   const MAXN = FicheLien.MAX;
   const ETAPES = ['Brancher', 'Nommer', 'Aperçu', 'Boutons', 'Part des élèves', 'Votre lien'];
 
@@ -17,6 +18,8 @@
   if (lienFiche && lienFiche.L) {
     const L = lienFiche.L;
     D = { ...D, ...L, etal: L.etal || D.etal, joindre: !!L.exemple }; depart = 'copie';
+  } else if (GUIDE) {
+    D = { ...D, ...GUIDE.brouillon }; depart = 'copie';
   } else {
     try { const b = JSON.parse(localStorage.getItem(CLE) || 'null'); if (b && typeof b === 'object' && !Array.isArray(b)) { D = { ...D, ...b }; if (b.colonnes && b.colonnes.length) depart = 'brouillon'; } } catch { /* brouillon illisible : on repart de zéro */ }
   }
@@ -228,7 +231,7 @@
 
   function rendre() {
     corps.innerHTML = '';
-    $('asEtapes').innerHTML = ETAPES.map((n, i) => `<li class="${i === etape ? 'en' : i < etape ? 'fait' : ''}"${i === etape ? ' aria-current="step"' : ''}>${i + 1} · ${esc(n)}</li>`).join('');
+    $('asEtapes').innerHTML = ETAPES.map((n, i) => (GUIDE && (i === 0 || i === 3)) ? '' : `<li class="${i === etape ? 'en' : i < etape ? 'fait' : ''}"${i === etape ? ' aria-current="step"' : ''}>${GUIDE ? (i < 3 ? i : i - 1) : i + 1} · ${esc(n)}</li>`).join('');
     $('asRetour').hidden = etape === 0; $('asSuite').hidden = etape === ETAPES.length - 1;
     [etape1, etape2, etape3, etape4, etape5, etape6][etape]();
     majStatut();
@@ -532,15 +535,17 @@
     }
   }
 
-  $('asRetour').onclick = () => { etape = Math.max(0, etape - 1); rendre(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  $('asSuite').onclick = () => { assurerColonnes(); etape = Math.min(ETAPES.length - 1, etape + 1); rendre(); };
-  $('asReset').onclick = () => { if (!confirm('Effacer cette fiche et recommencer ?')) return; try { localStorage.removeItem(CLE); } catch { /* rien */ } location.href = location.pathname + '?creer=1'; };
+  // venu de « Guidez-moi » : « Retour » depuis la 1re étape revient à l'essai, les boutons (étape 4) sont sautés
+  $('asRetour').onclick = () => { if (GUIDE && etape === 1) { GUIDE.retour(); return; } etape = Math.max(0, etape - 1); if (GUIDE && etape === 3) etape = 2; rendre(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('asSuite').onclick = () => { assurerColonnes(); etape = Math.min(ETAPES.length - 1, etape + 1); if (GUIDE && etape === 3) etape = 4; rendre(); };
+  $('asReset').onclick = () => { if (!confirm('Effacer cette fiche et recommencer ?')) return; try { localStorage.removeItem(CLE); } catch { /* rien */ } if (GUIDE) { GUIDE.recommencer(); return; } location.href = location.pathname + '?creer=1'; };
 
   // la page évolue (mesures qui arrivent) : mise à jour douce, sans toucher aux champs en cours de saisie
   setInterval(() => {
     if (nbCol !== dernierNb) { dernierNb = nbCol; const avant = D.colonnes.length; assurerColonnes(); if (D.colonnes.length !== avant) { appliquer(); if (etape === 1) rendre(); } }
     majStatut(); if (etape === 0) majIndice();
   }, 400);
+  if (GUIDE) sec.querySelector('h2 span').textContent = 'Dernière partie : la page pour vos élèves';
   appliquer(); rendre();
   window.__assistant = { donnees: () => D, liens };   // pour les tests
 })();

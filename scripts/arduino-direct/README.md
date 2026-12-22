@@ -15,3 +15,9 @@ Le modèle d'enceinte est qualitatif : il vérifie la logique des programmes, pa
 - `test_chateau.py` : expérience « château d'eau » (`?tp=chateau`, `chateau-eau.html`) : programmes rejoués (deux seuils, un seuil, tube débranché, étalonnage), programme en direct, tableau d'étalonnage saisi à la main + droite modélisée + copie + rechargement + « Nouvelle séance », montage animé, démonstration deux seuils / un seuil, téléphone, accueil. Les lignes à compléter de `Regulation_niveau.ino` sont remplies par le test (19 / 20 cm, h = 22,7 V − 4,5).
 - `stub_titrateur/` : mini-Arduino pour PC du titrateur (pompe 0,5 mL/s sur D7, électrode sur A0, titrage Fe²⁺/MnO₄⁻ en Nernst simplifié, Veq vrai 14,6 mL, ±1 pas de CAN, artefact optionnel sur UNE mesure, commandes datées « 6@0 0@20 »).
 - `test_titrateur.py` : fait tourner le vrai `public/programmes/Titrateur.ino` (valeurs remplies) : seuil confirmé et dérivée, avec et sans artefact, interruption par 0, C2 non complété ; puis rejoue la sortie sur la page (programme, 6 lignes surlignées, courbe, résultat).
+
+## « Guidez-moi » (`arduino-direct.html?guide=1`)
+- Recettes (une par grandeur) : `public/experiences/recettes.js` ; écrans : `public/experiences/guide.js` ; la dernière partie est l'assistant de la V1.
+- Ajouter une recette : 1) un `.ino` dans `public/programmes/` (titres `t (s);Nom (unité)`, 9600 bauds) ; 2) une entrée dans `RECETTES` (matériel, un élément de câblage par écran, `juger`) ;
+  3) `node scripts/arduino-direct/dessins_recettes.mjs` (dessins) ; 4) une icône dans `guide.js` si nouveau composant ; 5) changer les `?v=` ; 6) les tests ci-dessous.
+- Tests : `node scripts/arduino-direct/test_recettes.mjs` et `python3 -I scripts/arduino-direct/test_guide.py` (captures dans /tmp/v2/guide : les regarder).
