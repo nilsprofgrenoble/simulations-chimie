@@ -3234,6 +3234,26 @@ function genSti2pCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Φ = frac(ΔT|R_th) et R_th = frac(e|λ × S), donc Φ = frac(λ × S × ΔT|e).', 'L’épaisseur en mètres ; ΔT = T_int − T_ext (en °C ou en K).', 'Plus l’isolant est épais (ou λ petite), plus le flux est faible.'] };
 }
+// Sim 467 (première STI2D) : variation d'énergie interne d'un solide ou d'un liquide : expression littérale puis un seul calcul
+function genSti1cCalcul() {
+  const [objet, corps, c, masses] = tire([
+    ['l’eau d’une bouillotte', 'eau', 4180, [1.0, 1.5, 2.0]], ['l’eau d’un ballon d’eau chaude', 'eau', 4180, [100, 150, 200]],
+    ['la semelle d’un fer à repasser', 'aluminium', 900, [0.60, 0.80, 1.2]], ['l’huile d’une friteuse', 'huile', 2000, [1.5, 2.0, 2.5]]]);
+  const m = tire(masses), Ti = tire([15, 18, 20]), Tf = tire([45, 55, 60, 70]);
+  const du = m * c * (Tf - Ti) / 1000, g = (v, d = 2) => FM.nbf(v, d), mm = g(m, m >= 10 ? 0 : 2);
+  const intro = <>On chauffe {objet}. Données : masse m = <b>{mm}{NB}kg</b> ; capacité thermique massique ({corps}) c = <b>{g(c, 0)}{NB}J·kg<sup>−1</sup>·K<sup>−1</sup></b> ; température initiale <b>{Ti}{NB}°C</b> ; température finale <b>{Tf}{NB}°C</b>.</>;
+  const opts = [<>ΔU = m × c × (T<sub>f</sub> − T<sub>i</sub>)</>, <>ΔU = <Frac haut="m × c" bas={<>T<sub>f</sub> − T<sub>i</sub></>} /></>, <>ΔU = m × c × (T<sub>f</sub> + T<sub>i</sub>)</>, <>ΔU = <Frac haut={<>c × (T<sub>f</sub> − T<sub>i</sub>)</>} bas="m" /></>];
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'f0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne la variation d’énergie interne ΔU ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0),
+    aide: <>Plus la masse et l’écart de température sont grands, plus il faut d’énergie.</>,
+    expl: <>ΔU = m × c × (T<sub>f</sub> − T<sub>i</sub>) : proportionnelle à la masse, à c et à l’écart de température.</> };
+  const q2 = { id: 'f1', type: 'num', q: <>Calculez d’un seul coup <b>ΔU</b>, en kJ.</>, unite: 'kJ', vrai: du, tolRel: 0.02, csMin: 2,
+    aide: <>Écart T<sub>f</sub> − T<sub>i</sub>, puis produit par m et c ; divisez par 1{NB}000 pour des kJ.</>,
+    pieges: [[du * 1000, 'C’est en joules : divisez par 1 000 pour des kilojoules.'], [m * c * (Tf + Ti) / 1000, 'Il faut l’écart T_f − T_i, pas la somme.'], [m * c * Tf / 1000, 'Il faut l’écart de température, pas la seule température finale.'], [m * c * (Tf - Ti + 273.15) / 1000, 'Un écart de température est le même en K et en °C : n’ajoutez pas 273.']],
+    expl: <>ΔU = {mm} × {g(c, 0)} × ({Tf} − {Ti}) ≈ <b>{FM.nbf(du, du < 100 ? 1 : 0)}{NB}kJ</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['ΔU = m × c × (T_f − T_i) : m en kg, c en J·kg⁻¹·K⁻¹, ΔU en J.', 'Un écart de température a la même valeur en K et en °C.', 'ΔU positive : le corps s’échauffe ; ΔU négative : il se refroidit.'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10743,6 +10763,7 @@ const FAMILLES_BRUTES = [
   { id: 'capt-calcul', groupe: 'Formules', titre: 'Capteur : sensibilité, entrée déduite de la sortie et incertitude-type (première STL)', gen: genCaptCalcul, domaine: 'Capteur : caractéristique et sensibilité' },
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : commande nécessaire, écart statique et commande du régulateur (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-ins-calcul', groupe: 'Formules', titre: 'Instruments de mesure : lecture d’une graduation, série répétée et voltmètre sur un calibre (première STL)', gen: genInsCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
+  { id: 'sti1c-calcul', groupe: 'Formules', titre: 'Variation d’énergie interne : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1cCalcul, domaine: 'Énergie interne et changement d’état (1re STI2D)' },
   { id: 'sti2p-calcul', groupe: 'Formules', titre: 'Mur isolé : expression littérale du flux thermique, puis un seul calcul (terminale STI2D)', gen: genSti2pCalcul, domaine: 'Parois et isolation (Tle STI2D)' },
   { id: 'ita-calcul', groupe: 'Formules', titre: 'Incertitude d’un titrage : composer les incertitudes relatives et calculer u(c_A) (terminale STL)', gen: genItaCalcul, domaine: 'Mesure et incertitudes' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },

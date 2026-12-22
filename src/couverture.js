@@ -17,7 +17,7 @@
 //  S7 Formulation) ; une partie = une question du référentiel (« Comment… ? »), regroupée quand deux questions vont ensemble.
 //  QHSSE (S4) n'est pas compté : il est transversal et traité dans les autres simulations.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '20 décembre 2026';
+export const DATE_COUVERTURE = '22 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -244,6 +244,22 @@ export const COUVERTURE = [
     { th: 'Matériaux', t: 'Adhésion : mécanismes, tests d’adhérence', e: 'ok', chap: 'bts-materiaux' },
     { th: 'Matériaux', t: 'Résistance mécanique d’un matériau', e: 'ok', chap: 'bts-materiaux' },
     { th: 'Matériaux', t: 'Longévité d’un produit formulé : vieillissement, conservation', e: 'ok', chap: 'bts-durabilite' },
+  ] },
+  // ───────── Première STI2D : physique-chimie (annexe 2), publiée le 22 déc. 2026 ─────────
+  { id: '1STI2D', niveau: '1STI2D', label: 'Physique-chimie', parties: [
+    { th: MESURE, t: 'Mesure et incertitudes (1re STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'L’énergie et ses enjeux (1re STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie chimique : combustions et pouvoir calorifique (1re STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie électrique (1re STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie interne : température, capacité thermique, changement d’état (1re STI2D)', e: 'ok', chap: 'sti1-interne' },
+    { th: 'Énergie', t: 'Énergie mécanique (1re STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie transportée par la lumière (1re STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (1re STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Combustions : équations et bilans (1re STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Oxydo-réduction, corrosion, piles (1re STI2D)', e: 'avenir' },
+    { th: OND, t: 'Notion d’onde (1re STI2D)', e: 'avenir' },
+    { th: OND, t: 'Ondes sonores (1re STI2D)', e: 'avenir' },
+    { th: OND, t: 'Ondes électromagnétiques (1re STI2D)', e: 'avenir' },
   ] },
   // ───────── Terminale STI2D : physique-chimie (annexe 3), NIVEAU EN PRÉPARATION (src/niveauxBrouillon.js), affiché au seul administrateur ─────────
   // Une partie = une partie du programme officiel (titres du BO) ; le plan des simulations est dans claude/plan_STI2D.md.

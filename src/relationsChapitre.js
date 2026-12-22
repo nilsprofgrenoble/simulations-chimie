@@ -830,6 +830,14 @@ export const RELATIONS_COMPLEMENTAIRES = {
   // de température » ; « Calculer la valeur de la résistance thermique d’une paroi à partir de son épaisseur et de la conductivité thermique du matériau » ; « Calculer la résistance
   // thermique d’une paroi composée de plusieurs couches » ; « Définir le flux thermique … comme un débit d’énergie équivalent à une puissance » (E = Φ·Δt) ; « Déterminer
   // expérimentalement la résistance thermique d’une paroi » (Φ = P = U·I en régime permanent, P = U·I étant au programme de 1re STI2D, énergie électrique).
+  // 1re STI2D, « Énergie interne » : conversion °C / K ; variation d’énergie interne d’un solide ou d’un liquide ; capacité thermique massique ; énergie massique de changement d’état.
+  'sti1-interne': [
+    "T = θ + 273,15",
+    "ΔU = m·c·(T_f − T_i)",
+    "c = frac(ΔU|m·(T_f − T_i))",
+    "Q = m·L",
+    "m = frac(Q|L)",
+  ],
   'sti2-interne': [
     "Φ = frac(ΔT|R_th)",
     "R_th = frac(ΔT|Φ)",

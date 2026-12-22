@@ -8,7 +8,7 @@ export const NOM_SITE = 'Paillasse virtuelle'
 export const ADRESSE_SITE = 'https://paillasse-virtuelle.fr/'
 export const TITRE_ACCUEIL = `${NOM_SITE} — simulations de chimie et de physique (lycée, BTS, IUT)`
 export const DESCRIPTION_ACCUEIL = 'Simulations interactives de chimie et de physique pour la Première, la Terminale STL et le post-bac (BTS Métiers de la chimie, IUT) : parcours guidés, exploration libre, défis et exercices par compétence.'
-const NIVEAUX = { '2GT': 'Seconde', '1G': 'Première', '1STL': 'Première STL', TG: 'Terminale générale', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'BTS Métiers de la chimie (post-bac, utilisable en IUT)' }
+const NIVEAUX = { '2GT': 'Seconde', '1G': 'Première', '1STL': 'Première STL', '1STI2D': 'Première STI2D', TG: 'Terminale générale', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'BTS Métiers de la chimie (post-bac, utilisable en IUT)' }
 
 
 // Série « Apprendre Arduino sans carte » (462, 463, 465, 466) : titre et description écrits pour un ENSEIGNANT qui cherche à s'initier à Arduino

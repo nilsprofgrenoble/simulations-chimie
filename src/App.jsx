@@ -66,6 +66,7 @@ const SimulationVitesseDebit = paresseux(() => import("./simulations/VitesseDebi
 const SimulationEchangeur = paresseux(() => import("./simulations/Echangeur"), "SimulationEchangeur");
 const SimulationParoi = paresseux(() => import("./simulations/Paroi"), "SimulationParoi");
 const SimulationBouilloire = paresseux(() => import("./simulations/Bouilloire"), "SimulationBouilloire");
+const SimulationChaleurSti1 = paresseux(() => import("./simulations/Sti1Chaleur"), "SimulationChaleurSti1");
 const SimulationParoisSti2d = paresseux(() => import("./simulations/ParoisSti2d"), "SimulationParoisSti2d");
 const SimulationReponse = paresseux(() => import("./simulations/Reponse"), "SimulationReponse");
 const SimulationDistillation = paresseux(() => import("./simulations/Distillation"), "SimulationDistillation");
@@ -995,6 +996,7 @@ const SIMULATIONS = [
   { id:463, label:"Apprendre Arduino (2) : brancher et téléverser", niveau:"1STL", icon:"🔌", color:"#0369a1", component: SimulationArduinoTeleverse },
   { id:465, label:"Apprendre Arduino (3) : lire et modifier le programme", niveau:"1STL", icon:"📝", color:"#0369a1", component: SimulationArduinoProgramme },
   { id:466, label:"Apprendre Arduino (4) : piloter la carte depuis l’ordinateur", niveau:"1STL", icon:"⌨️", color:"#0369a1", component: SimulationArduinoCommande },
+  { id:467, label:"Chaleur, glaçon et changement d’état : capacité thermique et énergie massique", niveau:"1STI2D", icon:"🧊", color:"#b45309", component: SimulationChaleurSti1 },   // 1re STI2D
   { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
@@ -1010,6 +1012,7 @@ const MENUS_ENTETE = [
   { key: "2GT", label: "2GT" },
   { key: "1G", label: "1G" },
   { key: "1STL", label: "1STL" },
+  { key: "1STI2D", label: "1STI2D" },
   { key: "TG", label: "TG" },
   { key: "TSTL", label: "TSTL" },
   { key: "TSTI2D", label: "TSTI2D" },   // même plan que TG et TSTL (Nils, 21 déc.)
@@ -1380,7 +1383,7 @@ export default function App() {
               </span>
             </h1>
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
-            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', 'TSTI2D'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>{ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau ${active.niveau}`}</div>}
+            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', '1STI2D', 'TSTI2D'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>{ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau ${active.niveau}`}</div>}
             {/* « Avant de commencer : n notions à vérifier › » : ouvre la page du thème sur la carte de la simulation (src/LigneAvantCommencer.jsx) ; administrateur seulement tant que THEMES_VISIBLES est false */}
             {/* pas de ligne sur les pages (COMPTE) ni sur les outils (OUTIL : simulateur de titrages…), qui n'ont pas de prérequis à vérifier (Nils, 21 déc. 2026) */}
             {themesOuverts(adminConnecte) && active.niveau !== 'COMPTE' && active.niveau !== 'OUTIL' && <LigneAvantCommencer id={activeId} naviguer={naviguer} />}
