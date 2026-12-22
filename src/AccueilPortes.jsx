@@ -1,4 +1,5 @@
 import "./AccueilBlocs.css";
+import { couleurCarte } from "./couleursNiveaux";
 import "./AccueilPortes.css";
 import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { Pic } from "./Pictos";
@@ -26,7 +27,7 @@ const ThemesAccueil = lazy(() => import("./simulations/ThemePage").then(m => ({ 
 const CHAPITRES = TOUS_CHAPITRES.map(c => ({ ...c, sims: c.sims.filter(id => !SIMS_HORS_MENU.has(id)) })).filter(c => c.sims.length > 0);
 const sansEmoji = s => s.replace(/^[^\p{L}\d]+/u, '');
 const NOMS = { '2GT': 'Seconde', '1G': 'Première spé', '1STL': 'Première STL', '1STI2D': 'Première STI2D', TG: 'Terminale spé', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'Post-bac' };
-const COULEURS = { '2GT': ['#f5a31a', '#3a2500'], '1G': ['#2cc4ae', '#04352d'], '1STL': ['#8fd14f', '#14300a'], '1STI2D': ['#b45309', '#ffffff'], TG: ['#f26b5b', '#3b0d08'], TSTL: ['#2563eb', '#ffffff'], TSTI2D: ['#c2410c', '#ffffff'], BTS: ['#5b4bdb', '#ffffff'] };
+const ORDRE = ['2GT', '1STL', '1STI2D', '1G', 'TSTL', 'TSTI2D', 'TG', 'BTS'];   // une année par ligne, comme dans le menu
 const abrege = k => (k === 'BTS' ? 'Post-bac' : k);
 const nbSims = k => CHAPITRES.filter(c => c.niveau === k).reduce((t, c) => t + c.sims.length, 0);
 const MAX_PUCES = 8;
@@ -71,9 +72,9 @@ function Chapitres({ niveau, onStart }) {
   const [tous, setTous] = useState(false);
   const chaps = CHAPITRES.filter(c => c.niveau === niveau);
   const vus = tous ? chaps : chaps.slice(0, MAX_PUCES);
-  const [fond, encre] = COULEURS[niveau];
+  const [fond, encre] = couleurCarte(niveau);
   return (
-    <div className="am-chaps" style={{ '--am-fond': fond, '--am-ink': encre }} data-niveau-ouvert={niveau}>
+    <div className="am-chaps" style={{ '--am-fond': fond, '--am-ink': encre, '--am-puce': encre === '#ffffff' ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.28)' }} data-niveau-ouvert={niveau}>
       <p className="am-chaps-titre"><b>{NOMS[niveau]}</b> · {nbSims(niveau)} simulation{nbSims(niveau) > 1 ? 's' : ''}, {chaps.length} chapitre{chaps.length > 1 ? 's' : ''}</p>
       <ul className="am-puces">
         {vus.map(c => <li key={c.id}><button type="button" onClick={() => onStart(c.sims[0])}>{sansEmoji(c.label)}</button></li>)}
@@ -215,9 +216,9 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
           <button type="button" aria-pressed={parTheme} onClick={() => setMode('theme')} data-mode="theme">Par thème</button>
         </div>}
         {parTheme ? <Suspense fallback={<p className="am-aide">Chargement…</p>}><ThemesAccueil onStart={onStart} /></Suspense> : <>
-        <div className="am-tuiles" role="group" aria-label="Choisir un niveau">
-          {NIVEAUX_CHAPITRES.map(n => {
-            const [fond, encre] = COULEURS[n.key];
+        <div className="am-tuiles am-annees" role="group" aria-label="Choisir un niveau">
+          {[...NIVEAUX_CHAPITRES].sort((a, b) => ORDRE.indexOf(a.key) - ORDRE.indexOf(b.key)).map(n => {
+            const [fond, encre] = couleurCarte(n.key);
             const cv = couvertures(n.key);
             return (
               <button key={n.key} type="button" className="am-tuile" aria-pressed={niv === n.key} style={{ '--am-fond': fond, '--am-ink': encre }} onClick={() => setNiv(niv === n.key ? null : n.key)} data-niveau={n.key}>

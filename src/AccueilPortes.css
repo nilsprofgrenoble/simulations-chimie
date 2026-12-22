@@ -34,7 +34,7 @@
 .am-chaps { border-radius: 18px; padding: 14px; background: var(--am-fond); color: var(--am-ink); display: grid; gap: 8px; }
 .am-chaps-titre { margin: 0; font-size: 14px; }
 .am-puces { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
-.am-puces button { all: unset; cursor: pointer; box-sizing: border-box; min-height: 36px; display: flex; align-items: center; padding: 6px 13px; border-radius: 999px; background: rgba(255,255,255,.28); color: inherit; font: 600 13.5px/1.25 Inter, system-ui, sans-serif; }
+.am-puces button { all: unset; cursor: pointer; box-sizing: border-box; min-height: 36px; display: flex; align-items: center; padding: 6px 13px; border-radius: 999px; background: var(--am-puce, rgba(255,255,255,.28)); color: inherit; font: 600 13.5px/1.25 Inter, system-ui, sans-serif; }
 .am-puces button:hover { background: #fff; color: #0c1a2e; }
 .am-puces button:focus-visible { outline: 3px solid #0c1a2e; outline-offset: 2px; }
 .am-plus { all: unset; cursor: pointer; font: 800 14px Inter, system-ui, sans-serif; text-decoration: underline; padding: 6px 0; justify-self: start; }
@@ -157,3 +157,9 @@
 .am-mode button { all: unset; cursor: pointer; box-sizing: border-box; min-height: 44px; padding: 6px 18px; display: inline-flex; align-items: center; font: 800 14.5px Inter, system-ui, sans-serif; color: #0b4f94; background: #fff; }
 .am-mode button[aria-pressed="true"] { background: #0b4f94; color: #fff; }
 .am-mode button:focus-visible { outline: 3px solid #0c1a2e; outline-offset: -3px; }
+
+/* Une année par ligne : 2GT, puis les Premières, puis les Terminales, puis le post-bac */
+.am-tuiles.am-annees { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.am-annees > [data-niveau="2GT"], .am-annees > [data-niveau="BTS"] { grid-column: 1 / -1; min-height: 76px; }
+@media (max-width: 420px) { .am-annees > .am-tuile { padding-left: 8px; padding-right: 8px; } }
+@media (max-width: 420px) { .am-annees .am-couv { white-space: normal; } }
