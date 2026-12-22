@@ -404,7 +404,7 @@ const SimulationDistSimple = paresseux(() => import("./simulations/DistSimple"),
 const SimulationRecrist = paresseux(() => import("./simulations/Recrist"), "SimulationRecrist");
 const SimulationCcmPur = paresseux(() => import("./simulations/CcmPur"), "SimulationCcmPur");
 const SimulationFusion = paresseux(() => import("./simulations/Fusion"), "SimulationFusion");
-const SimulationRdtPur = paresseux(() => import("./simulations/RdtPur"), "SimulationRdtPur");
+const SimulationRdtPur = paresseux(() => import("./simulations/RdtStl"), "SimulationRdtPur");
 const SimulationChimieVerte = paresseux(() => import("./simulations/ChimieVerte"), "SimulationChimieVerte");
 const SimulationChuteVisqueuse = paresseux(() => import("./simulations/ChuteVisqueuseDuo"), "SimulationChuteVisqueuseDuo");
 const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "SimulationPenteXt");

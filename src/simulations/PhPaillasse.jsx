@@ -27,14 +27,14 @@ export function useRejoint(cible, vite = 0.16) {
 
 // ══════════ Verrerie ══════════
 // Bécher : axe x, fond y, largeur l, hauteur h ; n : hauteur de liquide (0 à 1)
-export function Becher({ x, y = SOL, l = 84, h = 96, n = 0.68, liquide = '#bfdbfe', id, remous = 0 }) {
+export function Becher({ x, y = SOL, l = 84, h = 96, n = 0.68, liquide = '#bfdbfe', id, remous = 0, grad = true }) {
   const g = x - l / 2, d = x + l / 2, yl = y - 4 - n * (h - 10);
   return (<g>
     <ellipse cx={x} cy={y + 2} rx={l * 0.56} ry="5" fill={ENCRE} opacity="0.13"/>
     <path d={`M${g + 3},${yl} V${y - 9} Q${g + 3},${y - 3} ${g + 10},${y - 3} H${d - 10} Q${d - 3},${y - 3} ${d - 3},${y - 9} V${yl} z`} fill={liquide} opacity="0.8"/>
     <ellipse cx={x} cy={yl} rx={l / 2 - 3} ry={3.6 + remous} fill="#fff" opacity="0.6"/>
     <path d={`M${g - 6},${y - h - 3} Q${g + 1},${y - h} ${g + 1},${y - h + 8} V${y - 9} Q${g + 1},${y - 1} ${g + 10},${y - 1} H${d - 10} Q${d - 1},${y - 1} ${d - 1},${y - 9} V${y - h + 6} Q${d - 1},${y - h} ${d + 3},${y - h - 2}`} fill={`url(#${id}v)`} stroke="#64748b" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"/>
-    {[0.25, 0.45, 0.65].map(k => <path key={k} d={`M${d - 5},${y - 4 - k * (h - 10)} h-12`} stroke="#64748b" strokeWidth="1.5"/>)}
+    {grad && [0.25, 0.45, 0.65].map(k => <path key={k} d={`M${d - 5},${y - 4 - k * (h - 10)} h-12`} stroke="#64748b" strokeWidth="1.5"/>)}
     <path d={`M${g + 9},${y - h + 14} V${y - 18}`} stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.75"/>
   </g>);
 }
