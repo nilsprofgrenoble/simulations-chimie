@@ -100,6 +100,7 @@ const CONFIG = {
   365: { svg: 'Ampoule à décanter', curseur: false, clicZone: 2, bouton: /Agiter/, n: 16, fps: 4, attente: 700 },
   366: { svg: 'Montage de distillation simple', curseur: false, bouton: /Chauffer/, n: 16, fps: 4, attente: 700 },
   148: { svg: 'Diagramme', curseur: 'pH de la solution', n: 14, fps: 6, attente: 500 },
+  305: { svg: 'Pile de laboratoire', curseur: 'Usure de la pile', n: 14, fps: 6, attente: 500 },
   370: { svg: 'Recristallisation : un bécher', curseur: 'Volume d’eau', n: 12, fps: 5, attente: 600 },
   369: { svg: 'Banc Kofler', curseur: false, bouton: /Rejouer|Chauffer/, n: 16, fps: 4, attente: 700 },
   368: { svg: 'Plaque de CCM dans la cuve', curseur: false, bouton: /Rejouer|Lancer/, n: 16, fps: 4, attente: 700 },
