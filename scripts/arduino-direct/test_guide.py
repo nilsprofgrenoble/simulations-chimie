@@ -49,7 +49,7 @@ try:
             page.wait_for_selector('[data-feu=valeur][data-etat=ok]', timeout=30000); capture(page, pre + '-06-essai-vert')
             page.click('#gdSuite'); page.wait_for_selector('#assistant')
             test(pre + ' : carte libérée en quittant l’essai', page.evaluate('port === null'))
-            test(pre + ' : arrivée à « Nommer », rempli d’avance', '1 · Nommer' in page.inner_text('#asEtapes') and page.locator('#assistant input').first.input_value() != '')
+            test(pre + ' : arrivée à « Votre page », titre rempli d’avance', '1 · Votre page' in page.inner_text('#asEtapes') and page.locator('#assistant input').first.input_value() != '')
             capture(page, pre + '-07-nommer')
             k = 8
             while page.is_visible('#asSuite'):
