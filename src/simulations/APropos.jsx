@@ -104,7 +104,7 @@ export function SimulationAPropos() {
             <p><b>En vrai :</b> vous choisissez une simulation d’un niveau que vous connaissez, vous la parcourez et vous me dites ce qui cloche. Une seule suffit pour commencer.</p>
           </Poste>
           <Poste portrait={<Ballon/>} titre="Auteurs et autrices" bouton="J’ai une idée"
-            annonce="Pour toute personne ayant déjà pensé : « moi, j’aurais fait autrement »."
+            annonce={"Pour toute personne ayant déjà pensé\u00a0: «\u00a0moi, j’aurais fait autrement\u00a0»."}
             corps={'Bonjour Nils,\n\nVoici mon idée : \nNiveau : \n'}>
             <p><b>En vrai :</b> vous proposez une idée d’exercice, de TP ou de simulation, à n’importe quel niveau. Aucune ligne de code à écrire : ça, je m’en occupe.</p>
           </Poste>
