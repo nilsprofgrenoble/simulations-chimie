@@ -201,7 +201,7 @@ const SimulationSatellites = paresseux(() => import("./simulations/Satellites"),
 const SimulationYoung = paresseux(() => import("./simulations/Young"), "SimulationYoung");
 const SimulationVecteursVA = paresseux(() => import("./simulations/VecteursVitesseAcceleration"), "SimulationVecteursVA");
 const SimulationAcidesBases = paresseux(() => import("./simulations/AcidesBases"), "SimulationAcidesBases");
-const SimulationPhAcide = paresseux(() => import("./simulations/AcidesBases"), "SimulationPhAcide");
+const SimulationAcideStl = paresseux(() => import("./simulations/AcideStl"), "SimulationAcideStl");
 const SimulationPredominancePka = paresseux(() => import("./simulations/AcidesBases"), "SimulationPredominancePka");
 const SimulationTamponCdd = paresseux(() => import("./simulations/AcidesBases"), "SimulationTamponCdd");
 const SimulationEsterification = paresseux(() => import("./simulations/Esterification"), "SimulationEsterification");
@@ -670,7 +670,7 @@ const SIMULATIONS = [
   { id:89, label:"Machines thermiques : PAC, groupe froid et COP", niveau:"TSTL", icon:"🔥", color:"#b45309",
     component: SimulationMachinesThermiques },
   { id:147, label:"Acides et bases : le pH d'un acide fort ou faible", niveau:"TSTL", icon:"🧪", color:"#0f766e",
-    component: SimulationPhAcide },
+    component: SimulationAcideStl },
   { id:148, label:"Acides et bases : pH, pKa et prédominance", niveau:"TSTL", icon:"📊", color:"#0f766e",
     component: SimulationPredominancePka },
   { id:149, label:"Acides et bases : la solution tampon", niveau:"TSTL", icon:"🧫", color:"#0f766e",
