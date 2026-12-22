@@ -82,3 +82,13 @@ export function incertitudeVitesse({ df, c = C_AIR, T = 1, dc = DC_AIR }) {
   const rel = Math.hypot(rDf, rC);
   return { rel, rDf, rC, udf, uc, part: [rDf ** 2 / rel ** 2, rC ** 2 / rel ** 2] };      // part : fractions de la variance pour δf et c (somme = 1)
 }
+
+// ---------- version TSTL (sim 114) : lecture à 1 Hz et tirages des défis ----------
+export const lireHz = f => Math.round(f);                               // l’analyseur affiche des hertz entiers
+const arrondi = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
+export function nouveauDefiDoppler(type, alea = Math.random) {
+  const v = arrondi(type === 'echo' ? 0.25 + 0.75 * alea() : 0.4 + 1.1 * alea(), 2), sens = alea() < 0.5 ? 1 : -1, fe = 40000;
+  return { fe, v, sens, fr: type === 'echo' ? frequenceEcho(fe, v, C_AIR, sens) : frequenceRecue(fe, v, C_AIR, sens) };
+}
+// Réponse attendue : calculée avec la fréquence lue au hertz près, comme l’élève
+export const reponseDefiDoppler = (type, x) => { const df = Math.abs(lireHz(x.fr) - x.fe); return type === 'echo' ? vitesseDepuisEcho(df, x.fe, C_AIR) : vitesseDepuisDecalage(df, x.fe, C_AIR); };

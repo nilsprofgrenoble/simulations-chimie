@@ -8,7 +8,7 @@ import * as D from "./dopplerModele";
 
 const SIM_ID = 114, SIM_ID_TG = 116;
 declarerDefis(SIM_ID_TG, [['emetteur', 'Quelle est la vitesse du chariot émetteur ?'], ['echo', 'Quelle est la vitesse de la plaque qui renvoie l’onde ?']]);
-declarerDefis(SIM_ID, [['emetteur', 'Quelle est la vitesse du chariot émetteur ?'], ['echo', 'Quelle est la vitesse de la plaque qui renvoie l’onde ?']]);
+// Depuis le 22 déc. 2026, la version TSTL (sim 114) est dans DopplerStl.jsx : ce fichier ne sert plus qu'à la version TG (sim 116, tg = true).
 
 // ====================================================
 //  SIM 114 — EFFET DOPPLER : DU DÉCALAGE DE FRÉQUENCE À LA VITESSE (TSTL, thème Ondes) ; réutilisée par le parcours TG (sim 116)
@@ -226,7 +226,7 @@ const nouveauDefiDonnees = type => ({ type, v: tire([0.20, 0.30, 0.40, 0.60, 0.8
 
 export const SimulationDopplerTG = props => <SimulationDoppler {...props} tg/>;
 
-export function SimulationDoppler({ naviguer, tg = false }) {
+function SimulationDoppler({ naviguer, tg = false }) {
   const SIM = tg ? SIM_ID_TG : SIM_ID, CLE_GUIDE = tg ? 'doppler-tg-guide-v1' : 'doppler-guide-v1';
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
   useSignalerMode(mode);
