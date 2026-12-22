@@ -15,7 +15,7 @@ const haut = etroit => (etroit ? 66 : 0);
 const hautF = etroit => (etroit ? 84 : 0);                        // la fiche a son titre tout en haut                          // téléphone : place des boutons « agrandir » et « Replier »
 
 // ══════════ 1. La salle : les enceintes, le public, le sonomètre ══════════
-function Enceinte({ x, y, vib }) {
+export function Enceinte({ x, y, vib }) {
   const r = 17 + 1.8 * vib;
   return (
     <g transform={`translate(${x} ${y})`}>

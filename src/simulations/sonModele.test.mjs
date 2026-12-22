@@ -89,7 +89,7 @@ assert(Math.abs(M.niveauAutreSources(70, 2) - 140) > 60);
 
 // 7. Défis : tirages cohérents (1000 tirages)
 for (let k = 0; k < 1000; k++) {
-  const f = M.nouveauDefiFreq(); assert(f.f1 >= 150 && f.f1 <= 900 && f.f1 % 10 === 0 && M.TIMBRES_INSTRUMENTS.includes(f.timbre));
+  const f = M.nouveauDefiFreq(); assert(f.f1 >= 150 && f.f1 <= 600 && f.f1 % 10 === 0 && M.TIMBRES_INSTRUMENTS.includes(f.timbre));
   const t = M.nouveauDefiTimbre(), ref = t.ref;
   assert.strictEqual(t.cands.length, 3); assert.deepStrictEqual(t.cands.map(c => c.id), ['A', 'B', 'C']);
   const memeH = c => c.f === ref.f, memeT = c => c.timbre === ref.timbre;
@@ -101,4 +101,9 @@ for (let k = 0; k < 1000; k++) {
   if (n.variante === 'distance') { assert(n.r1 !== n.r2 && Number.isInteger(n.r1) && Number.isInteger(n.r2)); abs(n.vrai, n.L1 - 20 * Math.log10(n.r2 / n.r1), 1e-12, 'défi distance'); }
   else { assert(n.n >= 2); abs(n.vrai, n.L1 + 10 * Math.log10(n.n), 1e-12, 'défi sources'); }
 }
+// 8. Fête en plein air : valeurs du parcours 2
+for (const [o, L] of [[{}, 90], [{ amp: Math.sqrt(0.1) }, 80], [{ amp: 0.5 }, 84], [{ n: 2 }, 93], [{ r: 2 }, 84], [{ r: 16 }, 66], [{ r: 16, amp: 0.5 }, 60]]) abs(M.niveauFete(o), L, 0.15, `fête ${JSON.stringify(o)}`);
+abs(M.intensiteFete({ amp: 0.5 }), 2.5e-4, 1e-12, 'amplitude divisée par 2 : intensité divisée par 4');
+abs(M.creux(cfg('violon')), 2.6, 1e-9, 'creux du violon'); abs(M.creux({ ...cfg('pur'), a: [0, 0, 0, 0, 0, 0] }), 1, 1e-12, 'silence : pas de division par zéro');
+assert.strictEqual(M.pourEcoute(cfg('clarinette')).length, 6);
 console.log('sonModele : tous les tests passent');

@@ -77,7 +77,7 @@ export function SceneTelephone({ s, recu, t, etroit }) {
 
 // ═════════════════════ SCHÉMAS DES CARTES « À RETENIR » ═════════════════════
 const Carte = ({ label, h = 150, children }) => <svg viewBox={`0 0 300 ${h}`} role="img" aria-label={label} style={{ width: '100%', maxWidth: 320, display: 'block', margin: '0 auto' }}>{children}</svg>;
-const txt = (x, y, t, c = ENCRE, s = 14, anc = 'middle') => <text x={x} y={y} textAnchor={anc} fontSize={s} fontWeight="800" fill={c} {...lisible}>{t}</text>;
+const txt = (x, y, t, c = ENCRE, s = 14, anc = 'middle') => <text key={`${x}-${y}`} x={x} y={y} textAnchor={anc} fontSize={s} fontWeight="800" fill={c} {...lisible}>{t}</text>;
 const courbe = (s, x0, w, y, k, periodes = 2) => Array.from({ length: 81 }, (_, i) => `${(x0 + w * i / 80).toFixed(1)},${(y - k * M.u(s, periodes * i / 80 / s.f1)).toFixed(1)}`).join(' ');
 const ligne = (pts, c, ep = 3) => <polyline points={pts} fill="none" stroke={c} strokeWidth={ep} strokeLinejoin="round"/>;
 const barre = (x, y, h, c) => <rect key={x} x={x - 4} y={y - h} width="8" height={h} rx="1.5" fill={c}/>;

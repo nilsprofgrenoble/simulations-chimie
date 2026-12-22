@@ -78,13 +78,28 @@ export const niveauSource = (P, r, n = 1) => niveau(intensite(P, r, n));
 export const niveauAutreDistance = (L1, r1, r2) => L1 - 20 * Math.log10(r2 / r1);
 export const niveauAutreSources = (L1, n) => L1 + 10 * Math.log10(n);
 
+// ---------- la fête en plein air (parcours 2, exploration) : une enceinte donne I1M à 1 m ; n enceintes au même endroit ; amplitude relative de la membrane amp (1 = réglage de départ) ----------
+export const I1M = 1.0e-3;                                                                       // W·m⁻², soit 90 dB à 1 m (situation inventée)
+export const RMIN = 1, RMAX = 16;                                                                // m
+export const intensiteFete = ({ n = 1, amp = 1, r = 1 }) => (n * amp * amp * I1M) / (r * r);
+export const niveauFete = o => niveau(intensiteFete(o));
+
+// ---------- écoute : toutes les composantes, toujours dans le même ordre (le modèle est en cosinus : avance d'un quart de période) ; la composante continue ne s'entend pas ----------
+export const pourEcoute = cfg => {
+  const t = typeDe(cfg.preset);
+  if (t === 'bruit') return [{ f: cfg.f1, a: 1 }];
+  return cfg.a.map((a, i) => ({ f: (t === 'nonper' ? RATIOS_NONPER[i] : i + 1) * cfg.f1, a, ...(cfg.preset === 'perso' || t === 'nonper' ? { av: 0.25 } : {}) }));
+};
+// plus grand écart à la valeur moyenne (sert à limiter la course de la membrane dessinée)
+export function creux(cfg, N = 160) { const c = composantes(cfg); let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(valeur(c, 0, (i / N) * 4 / cfg.f1))); return m || 1; }
+
 // ---------- tirages des défis (alea injectable pour les tests) ----------
 const entre = (alea, a, b) => a + Math.floor(alea() * (b - a + 1));
 const parmi = (alea, t) => t[Math.floor(alea() * t.length)];
 function melange(alea, t) { const x = t.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; }
 
 export function nouveauDefiFreq(alea = Math.random) {
-  const f1 = 10 * entre(alea, 15, 90);                       // 150 à 900 Hz, par pas de 10 Hz
+  const f1 = 10 * entre(alea, 15, 60);                       // 150 à 600 Hz, par pas de 10 Hz : au moins trois périodes à l'écran
   return { f1, timbre: parmi(alea, TIMBRES_INSTRUMENTS) };
 }
 
@@ -103,10 +118,10 @@ export function nouveauDefiTimbre(alea = Math.random) {
 export function nouveauDefiNiveau(alea = Math.random) {
   const L1 = entre(alea, 60, 86);
   if (alea() < 0.5) {
-    const loin = alea() < 0.7, k = parmi(alea, [2, 3, 4, 5, 8, 10]), pt = parmi(alea, [1, 2, 4, 5]);   // pt : la plus courte des deux distances (m)
+    const loin = alea() < 0.7, k = parmi(alea, [2, 4, 8, 10]), pt = parmi(alea, [1, 2, 3, 5]);   // pt : la plus courte des deux distances (m)
     const r1 = loin ? pt : pt * k, r2 = loin ? pt * k : pt;
     return { variante: 'distance', L1, r1, r2, vrai: niveauAutreDistance(L1, r1, r2) };
   }
-  const n = parmi(alea, [2, 3, 4, 5, 10]);
+  const n = parmi(alea, [2, 4, 8, 10]);
   return { variante: 'sources', L1, n, vrai: niveauAutreSources(L1, n) };
 }

@@ -8,7 +8,7 @@
 //      Amplitudes en volts, jamais en décibels ici ; unité et nom d'axe : propriété nom.
 //   <Sonometre texte unite/> : <g> de 92 × 190.
 //   <HautParleur dep={-1…1}/> : <g> de 104 × 150, haut-parleur en coupe, dep = position de la membrane ; <Air f={t => …} t x0 x1 y0 y1 retard/> : tranches d'air poussées par la membrane.
-//   <Ecoute sons={[{ id, nom, comps: [{ f, a, av }], gain, rythme }]}/> : boutons d'écoute, volume plafonné, arrêt en quittant l'étape (donner une key par étape). comps change : le son suit.
+//   <Ecoute sons={[{ id, nom, comps: [{ f, a, av }], gain, rythme, bruit, timbre }]}/> : boutons d'écoute, volume plafonné, arrêt en quittant l'étape (donner une key par étape). comps change : le son suit. bruit: true joue un bruit ; timbre: 'violon', 'flute'… ajoute l'attaque et le vibrato (PROFILS_AUDIO).
 import { useEffect, useId, useRef, useState } from "react";
 import { KIT, stylePetitBouton } from "../commun";
 import { Pic } from "../Pictos";
@@ -106,8 +106,8 @@ export function Air({ f, t, x0, x1, y0, y1, retard, n = 15, amplitude = 6.5, cou
 // ═════════════════════ ÉCOUTE ═════════════════════
 export function Ecoute({ sons, note = true, onJoue }) {
   const audio = useAudio(), [id, setId] = useState(null), [vol, setVol] = useState(40);
-  const actif = audio.joue ? sons.find(s => s.id === id) : null, etat = s => ({ comps: s.comps, gain: s.gain, rythme: s.rythme, vol, naturel: false });
-  const cle = actif ? JSON.stringify([actif.comps, actif.gain]) : '', { maj } = audio, ref = useRef(null);
+  const actif = audio.joue ? sons.find(s => s.id === id) : null, etat = s => ({ comps: s.comps, gain: s.gain, rythme: s.rythme, bruit: !!s.bruit, vol, naturel: !!s.timbre, cle: s.timbre });
+  const cle = actif ? JSON.stringify([actif.comps, actif.gain, actif.bruit, actif.timbre]) : '', { maj } = audio, ref = useRef(null);
   useEffect(() => { ref.current = actif ? etat(actif) : null; });
   useEffect(() => { if (ref.current) maj(ref.current); }, [cle, vol, maj]);
   const appuyer = s => { if (actif && actif.id === s.id) { audio.arreter(); setId(null); onJoue?.(null); } else { setId(s.id); audio.demarrer(etat(s)); onJoue?.(s.id); } };

@@ -22,6 +22,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 const CONFIG = {
   471: { svg: 'Schéma électrique', curseur: false, n: 20, fps: 8, attente: 600 },
   474: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
+  87: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
   475: { svg: 'Une salle de concert', curseur: false, n: 24, fps: 8, attente: 600 },
   476: { svg: 'Deux salles voisines', curseur: false, n: 24, fps: 8, attente: 600 },
   473: { svg: 'Oscilloscope', curseur: false, n: 20, fps: 8, attente: 600 },

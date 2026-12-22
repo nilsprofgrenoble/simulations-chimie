@@ -1,570 +1,461 @@
+import { useState, useRef } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState, useEffect, useRef } from "react";
-import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, sci, IndiceDefi, avecIndices } from "../commun";
-import { NB } from "./Distillation";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, ORANGE_GUIDE, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, LigneMesure, sci,
+  IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Formule, Frac } from "../commun";
 import { Pic } from "../Pictos";
+import { useEtroit, Seg } from "./exploAnim";
+import { StyleForces, useHorloge } from "./Sti1ForcesScenes";
+import { NB, nbf } from "./sti1SignauxModele";
 import * as M from "./sonModele";
-import { useAudio, PROFILS_AUDIO } from "./useAudioSon";
-import { puces } from "./Travail";
-import { FPeriode, FHarmo, FTimbre, FMoyenne, FSphere, FEchelleDb, FDeuxSources } from "./SonSchemas";
+import { Analyseur, Ecoute } from "./Sti2dSonCommun";
+import { SceneSynthe, SvgCarteRangs, SvgCarteTimbre } from "./Sti2dSpectreScenes";
+import { TOUCHES } from "./sti2dSpectreModele";
+import { Echelle, SvgCarteNiveau, SvgCarteSources } from "./Sti2dNiveauScenes";
+import { SceneAir, AnalyseurActif, SceneFete, CourbeDistance, SvgCarteOnde, SvgCarteDistance, COULS, BLEU, VERT, ORANGE, ROUGE, VIOLET } from "./SonScenes";
 
-const SIM_ID = 87;
+// ====================================================
+// SIM 87 — « Son : spectre, hauteur, timbre et niveau sonore » (TSTL SPCL, « Ondes acoustiques » et « Ondes progressives périodiques »).
+//  Capacités (BO) : modéliser une onde acoustique par la propagation d'une vibration et d'une surpression ; exploiter le spectre d'une onde périodique (fondamental,
+//  harmoniques, composante de fréquence nulle) ; son pur ou complexe ; hauteur et timbre ; puissance proportionnelle au carré de l'amplitude ; niveau en décibels.
+//  Parcours 1 : un clavier numérique imite des instruments. Parcours 2 : une fête en plein air. Refaite le 22 déc. 2026 avec les dessins et l'écoute des sims 474 et 475.
+//  Notations (ordre d'apparition) : d (ms), T (s), f (Hz), n (rang), f_n (Hz) ; r (m), I et I_0 (W·m⁻²), L (dB).
+// ====================================================
+const SIM_ID = 87, CLES = ['son-guide-v2', 'son-guide-v2-p2'];
 declarerDefis(SIM_ID, [['freq', 'Quelle est la fréquence fondamentale du son ?'], ['timbre', 'Quel son a la même hauteur mais un autre timbre ?'], ['niveau', 'Quel niveau sonore dans une autre situation ?']]);
-
-// ====================================================
-//  SIM 87 — SON : spectre, hauteur, timbre et niveau sonore
-//  Scène « Spectre et timbre » : somme de sinusoïdes (fondamental + 6 harmoniques), évolution temporelle avec repères de mesure de la période, spectre en amplitude, lecture audio facultative.
-//  Scène « Niveau sonore » : source ponctuelle isotrope, I = P / (4π r²), L = 10 log (I / I0), plusieurs sources identiques.
-//  Pas d’animation : rien à adapter pour prefers-reduced-motion.
-// ====================================================
-
-const nbf = (v, d) => Number(v).toFixed(d).replace('.', ',');
-const nbm = (v, d = 0) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\u202f/g, '\u00a0');
-const COUL = '#0e7490', COUL_B = '#b45309';
-const BASE_SY = { preset: 'pur', f1: 500, a: M.PRESETS.pur.a.slice(), u0: 0, fen: 20, t1: 0.6, t2: 9.4, n: 3 };
-const NV_BASE = { k: -3, r: 1, n: 1 };
-const T_PLACE = { t1: 2, t2: 8 };
-const memeSy = (x, b) => x.preset === b.preset && x.f1 === b.f1 && x.u0 === b.u0 && x.fen === b.fen && x.a.every((v, i) => Math.abs(v - b.a[i]) < 1e-9);
-const memeNv = (x, b) => x.k === b.k && x.r === b.r && x.n === b.n;
-const syDe = (preset, f1 = 500, plus = {}) => ({ ...BASE_SY, preset, f1, a: M.PRESETS[preset].a.slice(), ...plus });
-const ecartMax = (t, pas) => Math.abs(t / pas - Math.round(t / pas)) * pas;
-
-
-// ---------- graphique : évolution temporelle ----------
-const GT = { W: 520, H: 262, L: 44, R: 16, T: 12, B: 46 };
-function Temps({ u, fen, t1, t2, avecRepères, aria }) {
-  const ym = M.echelleY(u);
-  const w = GT.W - GT.L - GT.R, h = GT.H - GT.T - GT.B;
-  const X = t => GT.L + (t / fen) * w, Y = v => GT.T + (ym - v) / (2 * ym) * h;
-  const pas = fen <= 10 ? 1 : fen <= 20 ? 2 : 5, ticks = Array.from({ length: Math.floor(fen / pas) + 1 }, (_, i) => i * pas);
-  const N = u.length - 1;
-  const pts = Array.from(u, (v, i) => `${X(fen * i / N).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${GT.W} ${GT.H}`} role="img" aria-label={aria} style={{ width: '100%', height: 'auto', display: 'block', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}` }}>
-      {Array.from({ length: 2 * Math.floor(ym / (ym > 4 ? 2 : 1)) + 1 }, (_, i) => (i - Math.floor(ym / (ym > 4 ? 2 : 1))) * (ym > 4 ? 2 : 1)).map(v => <g key={v}><line x1={GT.L} x2={GT.W - GT.R} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? '#94a3b8' : '#e2e8f0'} strokeWidth={v === 0 ? 1.4 : 1}/><text x={GT.L - 6} y={Y(v) + 4} fontSize="12" textAnchor="end" fill="#475569">{v}</text></g>)}
-      {ticks.map(t => <g key={t}><line x1={X(t)} x2={X(t)} y1={GT.T} y2={GT.T + h} stroke="#f1f5f9"/><text x={X(t)} y={GT.H - 26} fontSize="13" textAnchor="middle" fill="#475569">{t}</text></g>)}
-      <text x={GT.L + w / 2} y={GT.H - 6} fontSize="13" textAnchor="middle" fill="#334155">temps t (ms)</text>
-      <text x={12} y={GT.T + h / 2} fontSize="13" textAnchor="middle" fill="#334155" transform={`rotate(-90 12 ${GT.T + h / 2})`}>tension u (u.a.)</text>
-      <polyline points={pts} fill="none" stroke={COUL} strokeWidth="1.8" strokeLinejoin="round"/>
-      {avecRepères && [[t1, '1', COUL_B], [t2, '2', '#1d4ed8']].map(([t, n, c]) => <g key={n}>
-        <line x1={X(t)} x2={X(t)} y1={GT.T} y2={GT.T + h} stroke={c} strokeWidth="1.8" strokeDasharray="5 4"/>
-        <circle cx={X(t)} cy={GT.T + 10} r="9" fill={c}/><text x={X(t)} y={GT.T + 14.5} fontSize="13" fontWeight="700" textAnchor="middle" fill="white">{n}</text></g>)}
-    </svg>);
-}
-
-// ---------- graphique : spectre en amplitude ----------
-function Spectre({ comps, u0, fmax, type, H = 222, etiquettes = true, aria, W = 520 }) {
-  const L = 44, R = 26, T = 16, B = 46, w = W - L - R, h = H - T - B, YM = 1.1;
-  const X = f => L + (f / fmax) * w, Y = a => T + h - (a / YM) * h;
-  const pas = fmax / 5, ticks = Array.from({ length: 6 }, (_, i) => i * pas);
-  const lignes = type === 'bruit' ? comps.filter(c => c.f <= fmax) : comps;
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ width: '100%', height: 'auto', display: 'block', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}` }}>
-      {[0, 0.5, 1].map(a => <g key={a}><line x1={L} x2={W - R} y1={Y(a)} y2={Y(a)} stroke={a === 0 ? '#94a3b8' : '#e2e8f0'}/><text x={L - 6} y={Y(a) + 4} fontSize="12" textAnchor="end" fill="#475569">{nbf(a, a === 0.5 ? 1 : 0)}</text></g>)}
-      {ticks.map(f => <g key={f}><line x1={X(f)} x2={X(f)} y1={T + h} y2={T + h + 4} stroke="#64748b"/><text x={X(f)} y={H - 26} fontSize="12" textAnchor={f === 0 ? 'start' : 'middle'} fill="#475569">{nbm(Math.round(f))}</text></g>)}
-      <text x={L + w / 2} y={H - 6} fontSize="13" textAnchor="middle" fill="#334155">fréquence (Hz)</text>
-      <text x={12} y={T + h / 2} fontSize="13" textAnchor="middle" fill="#334155" transform={`rotate(-90 12 ${T + h / 2})`}>amplitude (u.a.)</text>
-      {u0 !== 0 && <g><line x1={X(0)} x2={X(0)} y1={Y(0)} y2={Y(Math.min(YM, Math.abs(u0)))} stroke="#b45309" strokeWidth="4" strokeLinecap="round"/>{etiquettes && <text x={X(0) + 8} y={Y(Math.min(YM, Math.abs(u0))) + 4} fontSize="12" fill="#b45309" fontWeight="700">0 Hz</text>}</g>}
-      {lignes.map((c, i) => <g key={i}>
-        <line x1={X(c.f)} x2={X(c.f)} y1={Y(0)} y2={Y(Math.min(YM, c.a))} stroke={COUL} strokeWidth={type === 'bruit' ? 1.6 : 4} strokeLinecap="round"/>
-        {etiquettes && type !== 'bruit' && <text x={X(c.f)} y={Y(Math.min(YM, c.a)) - 5} fontSize="12" textAnchor="middle" fill="#0f172a" fontWeight="600">{nbm(Math.round(c.f))}</text>}</g>)}
-    </svg>);
-}
-
-// ---------- scène du niveau sonore ----------
-const GN = { W: 520, H: 300 };
-function SceneNiveau({ P, r, n, L, cacheL }) {
-  const Xr = x => 70 + 400 * Math.log10(x) / Math.log10(50), echelle = [1, 2, 5, 10, 20, 50];
-  const XL = d => 30 + (d / 130) * 460;
-  return (
-    <svg viewBox={`0 0 ${GN.W} ${GN.H}`} role="img" aria-label={`Source sonore de puissance ${nbm(P * 1000, 3)} milliwatt, ${n} source${n > 1 ? 's' : ''}, sonomètre à ${nbf(r, 1)} mètres${cacheL ? '' : `, niveau ${nbf(L, 1)} décibels`}`} style={{ width: '100%', height: 'auto', display: 'block', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}` }}>
-      <text x="14" y="22" fontSize="14" fontWeight="700" fill="#0f172a">Source et sonomètre (échelle de distance logarithmique)</text>
-      <line x1="70" x2="470" y1="92" y2="92" stroke="#94a3b8" strokeWidth="2"/>
-      {echelle.map(d => <g key={d}><line x1={Xr(d)} x2={Xr(d)} y1="88" y2="98" stroke="#64748b"/><text x={Xr(d)} y="116" fontSize="12" textAnchor="middle" fill="#475569">{d} m</text></g>)}
-      {Array.from({ length: Math.min(n, 10) }, (_, i) => <circle key={i} cx={26 + (i % 5) * 8} cy={i < 5 ? 82 : 102} r="7" fill={COUL} stroke="white" strokeWidth="1.5"/>)}
-      <text x="14" y="132" fontSize="12" fill="#334155">{n} source{n > 1 ? 's' : ''}</text>
-      <g transform={`translate(${Xr(r)} 92)`}><rect x="-12" y="-36" width="24" height="38" rx="5" fill="#334155"/><rect x="-8" y="-31" width="16" height="10" rx="2" fill="#a7f3d0"/><circle cx="0" cy="-10" r="4" fill="#94a3b8"/><line x1="0" x2="0" y1="2" y2="12" stroke="#334155" strokeWidth="3"/></g>
-      <text x={Math.min(Xr(r), 440)} y="46" fontSize="13" fontWeight="700" textAnchor="middle" fill={COUL_B}>r = {nbf(r, 1)}{NB}m</text>
-      <text x="14" y="160" fontSize="14" fontWeight="700" fill="#0f172a">Niveau d’intensité sonore</text>
-      {[[0, 60, '#bbf7d0'], [60, 85, '#fde68a'], [85, 120, '#fdba74'], [120, 130, '#fca5a5']].map(([a, b, c]) => <rect key={a} x={XL(a)} y="184" width={XL(b) - XL(a)} height="22" fill={c}/>)}
-      {[[0, '0'], [60, '60'], [85, '85'], [120, '120']].map(([d, l]) => <g key={d}><line x1={XL(d)} x2={XL(d)} y1="184" y2="212" stroke="#475569"/><text x={XL(d)} y="226" fontSize="12.5" textAnchor="middle" fill="#334155">{l} dB</text></g>)}
-      <text x={XL(0)} y="245" fontSize="11.5" fill="#475569">seuil d’audition</text>
-      <text x={XL(60)} y="245" fontSize="11.5" textAnchor="middle" fill="#475569">conversation</text>
-      <text x={XL(85)} y="258" fontSize="11.5" textAnchor="middle" fill="#475569">risque si exposition prolongée</text>
-      <text x={XL(120)} y="245" fontSize="11.5" textAnchor="middle" fill="#475569">douleur</text>
-      {!cacheL && L >= 0 && L <= 130 && <g><path d={`M ${XL(L)} 182 l -7 -12 h 14 z`} fill="#0f172a"/><text x={Math.max(60, Math.min(XL(L), 470))} y="282" fontSize="15" fontWeight="700" textAnchor="middle" fill="#0f172a">L = {nbf(L, 1)}{NB}dB</text></g>}
-      {cacheL && <text x="260" y="282" fontSize="13" textAnchor="middle" fill="#64748b">Le niveau s’affichera après votre calcul.</text>}
-    </svg>);
-}
+const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
+const NOMS_PARC = ['1. Spectre, hauteur et timbre', '2. Niveau sonore'];
+const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
+const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
+const champ = { minHeight: 42, fontSize: 16, padding: '4px 8px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt };
+const F_TF = <Formule><mi>f</mi><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac></Formule>;
+const F_FN = <Formule><msub><mi>f</mi><mi>n</mi></msub><mo>=</mo><mi>n</mi><mo>×</mo><mi>f</mi></Formule>;
+const F_L = <Formule><mi>L</mi><mo>=</mo><mn>10</mn><mo>×</mo><mi>log</mi><mo>(</mo><mfrac><mi>I</mi><msub><mi>I</mi><mn>0</mn></msub></mfrac><mo>)</mo></Formule>;
+const RALENTI = 800, JAUNE = COULS[1], CYAN = '#38bdf8', BLANC = '#f8fafc';
+const NOM_TIMBRE = { pur: 'son pur', flute: 'flûte', clarinette: 'clarinette', violon: 'violon', creux: 'fondamental faible', nonper: 'cloche (non périodique)', bruit: 'bruit' };
+const cfgDe = (preset, f1 = 500, u0 = 0) => ({ preset, f1, a: M.PRESETS[preset].a, u0 });
+const VIOLON = cfgDe('violon'), PUR = cfgDe('pur'), GRAVE = cfgDe('violon', 250), CLARI = cfgDe('clarinette'), DECALE = cfgDe('violon', 500, 1), CLOCHE = cfgDe('nonper'), MYSTERE = cfgDe('clarinette', 250);
+const fn = cfg => { const c = M.composantes(cfg), u0 = cfg.u0 || 0; return t => M.valeur(c, u0, t); };
+const membrane = cfg => { const c = M.composantes(cfg), k = M.creux(cfg); return t => M.valeur(c, 0, t) / k; };
+const rang = (cfg, c) => (M.typeDe(cfg.preset) === 'periodique' ? Math.round(c.f / cfg.f1) : 1);
+const barres = (cfg, o = {}) => [...(cfg.u0 ? [{ f: 0, a: cfg.u0, couleur: COULS[0], ...o }] : []), ...M.composantes(cfg).map(c => ({ f: c.f, a: c.a, couleur: M.typeDe(cfg.preset) === 'periodique' ? COULS[rang(cfg, c)] : CYAN, ...o }))];
+const signal = (courbes, o = {}) => ({ type: 'signal', courbes, tmax: 0.010, pasT: 0.001, yMin: -2, yMax: 3, pas: 1, fin: 0.5, ...o });
+const spectre = (raies, o = {}) => ({ type: 'spectre', raies, fMax: 3500, pasF: 500, finF: 250, aMax: 1.2, pas: 0.4, fin: 0.2, ...o });
+const naturel = p => (['flute', 'clarinette', 'violon'].includes(p) ? p : undefined);
+const ecouter = (id, nom, cfg, gain = 1) => ({ id, nom, gain, comps: M.pourEcoute(cfg), timbre: naturel(cfg.preset), bruit: cfg.preset === 'bruit' });
+const musique = (id, nom, L, Lmax) => ecouter(id, nom, cfgDe('violon', 440), Math.min(1, Math.max(0.06, 10 ** ((L - Lmax) / 30))));   // baisse adoucie, pour rester audible
+const borner = (v, a, b) => Math.min(b, Math.max(a, v));
 
 export function SimulationSon() {
-  const [mode, setMode] = useState(() => modeOuverture('son-guide-v1'));
+  const [mode, setMode] = useState(() => modeOuverture(CLES[0]));
   useSignalerMode(mode);
-  const [suiviFreq, noterFreq] = useCompteurDefi(), [suiviTimbre, noterTimbre] = useCompteurDefi(), [suiviNiv, noterNiv] = useCompteurDefi();
-  const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
-  const [g1, setG1] = useEtatPersistant('son-guide-v1', VIDE), [g2, setG2] = useEtatPersistant('son-guide-p2', VIDE), [g3, setG3] = useEtatPersistant('son-guide-p3', VIDE);
-  const [parcBrut, setParc] = useEtatPersistant('son-parcours-choix', 1);
-  const parc = [1, 2, 3].includes(parcBrut) ? parcBrut : 1;
-  const guide = [g1, g2, g3][parc - 1], setGuide = [setG1, setG2, setG3][parc - 1];
-  const [defi, setDefi] = useState(null);
-  const [typeDefi, setTypeDefi] = useState('freq');
-  const [hypoOuv, setHypoOuv] = useState(false);
-  const [scene, setScene] = useState('synthe');
-  const [sy, setSy] = useState(BASE_SY), [nv, setNv] = useState(NV_BASE);
-  const [vol, setVol] = useState(50);
-  const [naturel, setNaturel] = useState(true);
-  const audio = useAudio();
-  const enGuide = mode === 'guide', enDefi = mode === 'defi';
-  const dd = enDefi && defi ? defi : null;
-  const setS = f => setSy(s => ({ ...s, ...f }));
-
-  // ---------- grandeurs effectives (le défi « fréquence » impose un son dont le fondamental est caché) ----------
-  const cfg = dd?.type === 'freq' ? { preset: dd.timbre, f1: dd.f1, a: M.PRESETS[dd.timbre].a, u0: 0 } : { preset: sy.preset, f1: sy.f1, a: sy.a, u0: sy.u0 };
-  const type = M.typeDe(cfg.preset);
-  const fen = sy.fen;
-  const u = M.echantillons(cfg, fen, 2400), comps = M.composantes(cfg);       // calcul léger (au plus 60 composantes × 2 400 points)
-  const fmax = M.fmaxSpectre(type === 'bruit' ? 7 * cfg.f1 : Math.max(...comps.map(c => c.f), cfg.f1));
-  const t1 = Math.min(sy.t1, fen), t2 = Math.min(sy.t2, fen);
-  const d = Math.abs(t2 - t1), nP = sy.n;
-  const Tmes = d > 0 ? M.periodeDepuisRepères(t1, t2, nP) : NaN, fmes = d > 0 ? M.frequenceDepuisPeriode(Tmes) : NaN;
-  const P = M.puissanceRelative(cfg), Pref = 0.5, dL = M.niveauRelatif(P, Pref);
-  const Pw = 10 ** nv.k, I = M.intensite(Pw, nv.r, nv.n), L = M.niveau(I);
+  const [suiviF, noterF] = useCompteurDefi(), [suiviT, noterT] = useCompteurDefi(), [suiviN, noterN] = useCompteurDefi();
+  const [g1, setG1] = useEtatPersistant(CLES[0], VIDE), [g2, setG2] = useEtatPersistant(CLES[1], VIDE);
+  const [parcBrut, setParc] = useEtatPersistant('son-parcours-v2', 1), parc = parcBrut === 2 ? 2 : 1;
+  const guide = parc === 1 ? g1 : g2, setGuide = parc === 1 ? setG1 : setG2;
+  const [hypoOuv, setHypoOuv] = useState(false), [ouv, setOuv] = useState({ essayer: false, retenir: false, precis: false });
+  const refL = useRef(null), etroit = useEtroit(refL, 600);
+  const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
 
   // ════════════════ PARCOURS GUIDÉ ════════════════
-  const etape = guide.etape;
-  const synthe = scene === 'synthe';
-  const pointe = synthe && memeSy(sy, BASE_SY) && Math.abs(d - 6) <= 0.12 && ecartMax(t1, 2) <= 0.12 && ecartMax(t2, 2) <= 0.12;
-  const cible = { pur: { scene: 'synthe', sy: BASE_SY }, repere: { scene: 'synthe', sy: { ...BASE_SY, ...T_PLACE }, pointe: true }, vio: { scene: 'synthe', sy: syDe('violon', 500, T_PLACE) }, vio1000: { scene: 'synthe', sy: syDe('violon', 1000, T_PLACE) }, nv: { scene: 'niveau', nv: NV_BASE } };
-  const okCible = c => scene === c.scene && (!c.sy || memeSy(sy, c.sy)) && (!c.nv || memeNv(nv, c.nv)) && (!c.pointe || pointe);
-  const ampOk = synthe && M.typeDe(sy.preset) === 'periodique' && sy.f1 === 500 && sy.u0 === 0 && Math.abs(sy.a[0] - 0.5) < 0.01 && sy.a.slice(1).every(x => x === 0);
-  const bloqueRepere = pointe ? null : 'Placez d’abord les repères (étape « Mesurer trois périodes »), ou utilisez le bouton « Rétablir ».';
-  const IIe = M.intensite(1e-3, 1), LL = M.niveauSource(1e-3, 1), L2 = M.niveauSource(1e-3, 2), Ln = M.niveauSource(1e-3, 1, 2);
-  const TOUTES = [
-    { id: 'pur', titre: 'Un son pur', focus: ['temps', 'spectre'], cible: cible.pur,
-      texte: <>Un diapason émet un son très proche d’un <strong>son pur</strong> : la pression de l’air varie de façon <strong>sinusoïdale</strong>. Ici, on affiche (en unités arbitraires) la tension <em>u</em> qui commande un haut-parleur : en haut en fonction du temps, en bas son <strong>spectre</strong>, c’est-à-dire l’amplitude de chacune de ses composantes sinusoïdales selon leur fréquence.</>,
-      tache: { type: 'qcm', q: 'Que montre le spectre d’un son pur ?', options: ['une seule raie, située à la fréquence du son', 'une raie à la fréquence du son et à ses multiples', 'une multitude de raies sans lien entre elles'], bonne: 0,
-        expl: 'Un son pur est une sinusoïde : il n’a qu’une seule composante, donc une seule raie dans son spectre.', indice: "Un son pur est sinusoïdal : combien de fréquences contient-il ?" } },
-    { id: 'repere', titre: 'Mesurer trois périodes', focus: ['temps', 'mesures'], cible: cible.pur,
-      texte: <>La <strong>période</strong> <em>T</em> est la durée d’un motif complet. Pour la mesurer précisément, on mesure la durée de <strong>plusieurs</strong> périodes d’un coup : placez le repère 1 sur un maximum de la courbe et le repère 2 sur le maximum situé <strong>3 périodes</strong> plus loin.</>,
-      tache: { type: 'action', ok: pointe, bloque: null, label: 'Placer pour moi', consigne: 'Repères sur deux maximums séparés de 3 périodes', faire: () => { setScene('synthe'); setSy({ ...BASE_SY, ...T_PLACE }); } } },
-    { id: 'mesureT', titre: 'Calculer la période', focus: ['mesures'], cible: cible.repere,
-      texte: <>Lisez la durée <em>d</em> entre les repères dans « Mesures » (ici <em>d</em> = {nbf(d, 2)}{NB}ms). Elle correspond à 3 périodes : calculez <em>T</em> = {avecIndices('frac(d|3)')}.</>,
-      tache: { type: 'num', q: 'Période T', unite: 'ms', vrai: d / 3, tol: 0.02, affiche: v => nbf(v, 2), bloque: bloqueRepere,
-        calcul: () => [`d = ${nbf(d, 2)} ms pour 3 périodes.`, `T = frac(${nbf(d, 2)}|3) = ${nbf(d / 3, 2)} ms.`],
-        pieges: [[d, 'Vous avez donné la durée des trois périodes : divisez-la par 3.']],
-        expl: `T = frac(d|3) ≈ ${nbf(d / 3, 2)} ms.`, indice: "T = durée de n périodes ÷ n : mesurez entre deux maximums éloignés." } },
-    { id: 'freq', titre: 'Calculer la fréquence', focus: ['mesures', 'spectre'], cible: cible.repere,
-      texte: <>La <strong>fréquence</strong> est le nombre de périodes par seconde : <em>f</em> = {avecIndices('frac(1|T)')}, avec <em>T</em> en secondes. Avec <em>T</em> = {nbf(d / 3, 2)}{NB}ms (étape précédente), calculez <em>f</em>, puis comparez avec la position de la raie sur le spectre.</>,
-      tache: { type: 'num', q: 'Fréquence f', unite: 'Hz', vrai: 1000 / (d / 3), tol: 0.02, affiche: v => nbf(v, 0), bloque: bloqueRepere,
-        calcul: () => [`T = ${nbf(d / 3, 2)} ms = ${nbf(d / 3 * 1e-3, 4)} s.`, `f = frac(1|T) = frac(1|${nbf(d / 3 * 1e-3, 4)}) = ${nbf(1000 / (d / 3), 0)} Hz.`],
-        pieges: [[1 / (d / 3), 'T est en millisecondes : convertissez-la en secondes avant de calculer frac(1|T).'], [1 / (d / 3) * 1000 * 1000, 'Vérifiez la conversion : 1 ms = 10⁻³ s.']],
-        expl: 'f = frac(1|T) = 500 Hz. Le spectre confirme : la raie est à 500 Hz.', indice: "f = 1 ÷ T, avec T en secondes." } },
-    { id: 'violon', titre: 'Un son complexe', focus: ['reglages', 'temps', 'spectre'],
-      retenirTitre: 'Période et fréquence',
-      retenir: <><FPeriode/><Formule><mi>f</mi><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><mspace width="1.5em"/><mi>T</mi><mo>=</mo><mfrac><mi>d</mi><mi>n</mi></mfrac></Formule>{puces(<>Un son pur est une sinusoïde : son spectre ne comporte qu’<strong>une raie</strong>, à la fréquence f. La raie à <strong>0 Hz</strong> est la valeur moyenne : elle ne produit aucun son.</>, <>Convertir les ms en s avant de calculer f = 1 ÷ T.</>)}</> ,
-      texte: <>Un instrument réel n’émet pas un son pur. Affichez le son d’un <strong>violon</strong>, joué avec le même fondamental (500{NB}Hz) : la courbe n’est plus sinusoïdale et le spectre comporte plusieurs raies. Vous pouvez aussi l’<strong>écouter</strong> avec la barre « Écouter » en bas de l’écran.</>,
-      tache: { type: 'action', ok: synthe && sy.preset === 'violon' && sy.f1 === 500, label: 'Jouer le violon', consigne: 'Choisissez le timbre « Violon » à 500 Hz', faire: () => { setScene('synthe'); setSy(syDe('violon', 500, T_PLACE)); } } },
-    { id: 'periodeC', titre: 'La période d’un son complexe', focus: ['temps'], cible: cible.vio,
-      texte: <>Les repères sont sur deux maximums séparés de trois motifs. Même si le signal est complexe, il se répète : il est <strong>périodique</strong>.</>,
-      tache: { type: 'qcm', q: 'Quelle est la période du signal du violon ?', options: ['2,0 ms, la période du fondamental', '1,0 ms, la moitié de celle du fondamental', 'Il n’a pas de période'], bonne: 0,
-        expl: 'Le signal est la somme de sinusoïdes dont les fréquences sont des multiples de 500 Hz. Toutes se retrouvent identiques au bout de 2 ms, durée du motif commun : le signal a la période du fondamental.', indice: "Le signal complet se répète avec la période du fondamental." } },
-    { id: 'harm3', titre: 'Les harmoniques', focus: ['spectre'], cible: cible.vio,
-      texte: <>Le spectre d’un son périodique contient le <strong>fondamental</strong>, de fréquence <em>f</em><sub>1</sub>, et des <strong>harmoniques</strong> de fréquences multiples : <em>f</em><sub>n</sub> = <em>n</em> × <em>f</em><sub>1</sub> (<em>n</em> = 2, 3, 4…).</>,
-      tache: { type: 'num', q: 'Fréquence de l’harmonique de rang 3', unite: 'Hz', vrai: 1500, tol: 0.001, affiche: v => nbf(v, 0), bloque: okCible(cible.vio) ? null : 'Affichez d’abord le violon à 500 Hz (bouton « Rétablir »).',
-        calcul: () => ['f₃ = 3 × f₁ = 3 × 500 = 1 500 Hz.'], pieges: [[1000, '1 000 Hz est l’harmonique de rang 2 : le rang 3 correspond à 3 × f₁.'], [2000, '2 000 Hz est l’harmonique de rang 4.']],
-        expl: 'f₃ = 3 × 500 = 1 500 Hz : on la lit sur le spectre, troisième raie.', indice: "L’harmonique de rang n a pour fréquence n × f₁." } },
-    { id: 'hauteur', titre: 'Monter le fondamental', focus: ['reglages', 'spectre'],
-      retenirTitre: 'Hauteur, fondamental et timbre',
-      retenir: <><FHarmo/>{puces(<>Un son périodique a pour période celle de son <strong>fondamental</strong> ; ses harmoniques ont des fréquences multiples. La <strong>hauteur</strong> est celle du fondamental : plus f est grande, plus le son est aigu.</>, <>Même note : même hauteur ; le <strong>timbre</strong> vient des amplitudes relatives des harmoniques et distingue deux instruments.</>)}</> ,
-      texte: <>Réglez le fondamental sur <strong>1 000{NB}Hz</strong> avec le curseur, en gardant le timbre « Violon ».</>,
-      tache: { type: 'action', ok: synthe && sy.preset === 'violon' && sy.f1 >= 950, label: 'Régler f₁ = 1 000 Hz', consigne: 'Fondamental à 1 000 Hz, timbre Violon', faire: () => { setScene('synthe'); setSy(syDe('violon', 1000, T_PLACE)); } } },
-    { id: 'hauteur2', titre: 'La hauteur', focus: ['spectre', 'temps'], cible: cible.vio1000,
-      texte: <>Le son est passé de 500 à 1 000{NB}Hz. Comparez les deux situations : la période a été divisée par deux, les raies se sont écartées, mais leurs <strong>amplitudes relatives</strong> sont restées les mêmes.</>,
-      tache: { type: 'qcm', q: 'Quand le fondamental passe de 500 à 1 000 Hz, le son est perçu…', options: ['plus aigu, avec le même timbre', 'plus grave, avec le même timbre', 'plus aigu, avec un timbre différent'], bonne: 0,
-        expl: 'La hauteur d’un son est modélisée par la fréquence de son fondamental : plus elle est élevée, plus le son est aigu. Les amplitudes relatives des harmoniques n’ont pas changé, donc le timbre non plus.', indice: "La hauteur dépend du fondamental ; le timbre, de la répartition des amplitudes." } },
-    { id: 'clarinette', titre: 'Même note, autre instrument', focus: ['reglages', 'spectre'],
-      texte: <>Passez à la <strong>clarinette</strong>, toujours à 1 000{NB}Hz : même note que le violon, instrument différent.</>,
-      tache: { type: 'action', ok: synthe && sy.preset === 'clarinette' && sy.f1 === 1000, label: 'Jouer la clarinette', consigne: 'Timbre « Clarinette » à 1 000 Hz', faire: () => { setScene('synthe'); setSy(syDe('clarinette', 1000, T_PLACE)); } } },
-    { id: 'timbre', titre: 'Le timbre', focus: ['spectre', 'temps'],
-      texte: <>Comparez le spectre de la clarinette à celui du violon : le fondamental est au même endroit, mais les raies suivantes n’ont pas les mêmes amplitudes (ici, seuls les harmoniques impairs sont présents).</>,
-      tache: { type: 'qcm', q: 'Deux instruments jouent la même note. Qu’est-ce qui distingue leurs spectres ?', options: ['les amplitudes des harmoniques : le timbre', 'la fréquence du fondamental : c’est la hauteur', 'la durée de la période : c’est la hauteur'], bonne: 0,
-        expl: 'Même hauteur : même fondamental, donc même période. Le timbre est lié à la forme du signal, c’est-à-dire aux amplitudes relatives des harmoniques.', indice: "Même note, donc même fondamental : qu’est-ce qui reste différent ?" } },
-    { id: 'bilan1', titre: 'Le bilan', focus: [],
-      texte: <>Vous savez lire la période et la fréquence d’un son, repérer ses harmoniques et distinguer hauteur et timbre. Passez au parcours 2 : composante continue et sons non périodiques.</>, tache: null },
-    { id: 'continue', titre: 'La raie à 0 Hz', focus: ['reglages', 'spectre'],
-      texte: <>Ajoutez une <strong>composante continue</strong> <em>u</em><sub>0</sub> = 1 avec le curseur : le signal est décalé vers le haut. Une nouvelle raie apparaît à 0{NB}Hz.</>,
-      tache: { type: 'action', ok: synthe && sy.u0 >= 0.5, label: 'Ajouter u₀ = 1', consigne: 'Composante continue u₀ = 1', faire: () => { setScene('synthe'); setSy(s => ({ ...s, u0: 1 })); } } },
-    { id: 'continue2', titre: 'Interpréter la raie à 0 Hz', focus: ['spectre', 'temps'],
-      texte: <>Observez la courbe : elle oscille toujours à la même fréquence, mais autour d’une valeur différente.</>,
-      tache: { type: 'qcm', q: 'Que représente la raie à 0 Hz ?', options: ['la valeur moyenne du signal (composante continue)', 'un harmonique très grave, de fréquence presque nulle', 'une erreur de mesure due au bruit de l’appareil'], bonne: 0,
-        expl: 'Une composante de fréquence nulle ne varie pas : c’est la valeur moyenne du signal. Elle ne fait pas vibrer l’air : seules les variations de pression sont perçues, donc cette composante ne s’entend pas et n’apporte aucune puissance acoustique.', indice: "Une fréquence nulle correspond à un signal qui ne varie pas." } },
-    { id: 'nonper', titre: 'Un son non périodique', focus: ['reglages', 'spectre', 'temps'],
-      texte: <>Affichez maintenant un <strong>son non périodique</strong> : ses composantes ont des fréquences sans rapport simple entre elles.</>,
-      tache: { type: 'action', ok: synthe && sy.preset === 'nonper', label: 'Afficher le son non périodique', consigne: 'Timbre « Son non périodique »', faire: () => { setScene('synthe'); setSy(syDe('nonper', 500, T_PLACE)); } } },
-    { id: 'nonper2', titre: 'Pas de motif qui se répète', focus: ['spectre', 'temps'],
-      texte: <>Cherchez un motif qui se répète exactement dans la courbe : il n’y en a pas. Dans le spectre, les raies ne sont pas aux multiples d’une même fréquence.</>,
-      tache: { type: 'qcm', q: 'Un signal dont le spectre n’est pas formé de multiples d’une même fréquence est…', options: ['non périodique, sans hauteur définie', 'périodique, de hauteur bien définie', 'un son pur, formé d’une seule fréquence'], bonne: 0,
-        expl: 'Une onde périodique donne une hauteur bien définie : son spectre est fait d’un fondamental et de ses harmoniques. Ici ce n’est pas le cas : on perçoit un son sans hauteur précise. Certains sons presque non périodiques, comme celui d’une cloche, restent musicaux, mais leur hauteur est moins nette.', indice: "Un signal périodique a un spectre formé de multiples de son fondamental." } },
-    { id: 'bilan2', titre: 'Le bilan', focus: [],
-      texte: <>Vous savez interpréter la raie à 0 Hz et reconnaître un son non périodique. Passez au parcours 3 : le niveau sonore.</>, tache: null },
-    { id: 'amplitude', titre: 'Diviser l’amplitude par 2', focus: ['reglages', 'mesures'],
-      texte: <>Revenez au son pur de 500{NB}Hz et réglez son amplitude <em>a</em><sub>1</sub> sur 0,5 (au lieu de 1). La puissance acoustique moyenne relative P<sub>rel</sub> = Σ <em>a</em>²/2 apparaît dans « Mesures » : pour <em>a</em><sub>1</sub> = 1, elle vaut 0,50.</>,
-      tache: { type: 'action', ok: ampOk, label: 'Régler a₁ = 0,5', consigne: 'Son pur de 500 Hz, amplitude a₁ = 0,5', faire: () => { setScene('synthe'); setSy({ ...BASE_SY, ...T_PLACE, a: [0.5, 0, 0, 0, 0, 0] }); } } },
-    { id: 'puissance', titre: 'Amplitude et puissance', focus: ['mesures'],
-      texte: <>Comparez la puissance moyenne relative actuelle (P<sub>rel</sub> = {nbf(P, 3)}) à celle du son pur d’amplitude 1 (0,50). L’amplitude a été multipliée par 0,5.</>,
-      tache: { type: 'num', q: 'Rapport frac(P(a₁ = 0,5)|P(a₁ = 1))', unite: '', vrai: P / Pref, tol: 0.001, affiche: v => nbf(v, 2), bloque: ampOk ? null : 'Réglez d’abord a₁ = 0,5 sur un son pur de 500 Hz (étape précédente).',
-        calcul: () => [`Prel vaut ${nbf(P, 3)} pour a₁ = 0,5 et 0,50 pour a₁ = 1.`, `Rapport : frac(${nbf(P, 3)}|0,50) = ${nbf(P / Pref, 2)}.`],
-        pieges: [[0.5, 'La puissance moyenne est proportionnelle au carré de l’amplitude : (0,5)² = 0,25, et non 0,5.']],
-        expl: 'P est proportionnelle à A² : en multipliant A par 0,5, on multiplie P par 0,5² = 0,25. La puissance est divisée par 4 : elle ne varie pas proportionnellement à l’amplitude.', indice: "La puissance est proportionnelle au carré de l’amplitude." } },
-    { id: 'niveau', titre: 'Le niveau d’intensité sonore', focus: ['scene'],
-      texte: <>L’oreille n’est pas proportionnelle à la puissance reçue : on décrit le « volume sonore » par le <strong>niveau d’intensité sonore</strong> <em>L</em>, en décibels : <em>L</em> = 10 × log({avecIndices('frac(I|I_0)')}), avec <em>I</em><sub>0</sub> = 1,0 × 10⁻¹²{NB}W·m⁻². L’<strong>intensité</strong> <em>I</em> est la puissance reçue par unité de surface : <em>I</em> = {avecIndices('frac(P|S)')}. Hypothèse : source ponctuelle qui émet de la même façon dans toutes les directions, en champ libre (sans sol ni mur réfléchissant), donc <em>S</em> = 4π<em>r</em>². La source émet <em>P</em> = 1,0{NB}mW.</>,
-      tache: { type: 'action', ok: scene === 'niveau' && memeNv(nv, NV_BASE), label: 'Afficher la source (1 mW, à 1 m)', consigne: 'Source de 1,0 mW, sonomètre à 1,0 m', faire: () => { setScene('niveau'); setNv(NV_BASE); } } },
-    { id: 'surface', titre: 'La surface de la sphère', focus: ['scene'], cible: cible.nv,
-      texte: <>À 1,00{NB}m de la source, la puissance se répartit sur une sphère de rayon <em>r</em> = 1,00{NB}m. Calculez son aire <em>S</em> = 4π<em>r</em>² (<em>r</em> = 1,00{NB}m).</>,
-      tache: { type: 'num', q: 'Aire S de la sphère', unite: 'm²', vrai: M.surfaceSphere(1), tol: 0.005, affiche: v => nbf(v, 2), cs: 3, bloque: okCible(cible.nv) ? null : 'Affichez d’abord la source de 1 mW à 1 m (bouton « Rétablir »).',
-        calcul: () => ['S = 4π r² = 4 × π × (1,00)² = 12,57 m².'], pieges: [[Math.PI, 'Le disque a pour aire πr² ; la sphère a pour aire 4πr².']],
-        expl: 'S = 4π r² ≈ 12,57 m².', indice: "S = 4πr², avec r la distance à la source." } },
-    { id: 'I', titre: 'L’intensité sonore', focus: ['scene'], cible: cible.nv,
-      retenirTitre: 'Intensité sonore',
-      retenir: <><FSphere/><Formule><mi>I</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mn>4</mn><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></mfrac></Formule>{puces(<>Une source ponctuelle rayonne dans toutes les directions : en champ libre, la puissance se répartit sur une sphère.</>, <>Doubler la distance : surface × 4, intensité ÷ 4, niveau − 6 dB.</>)}</>,
-      texte: <>Calculez l’intensité <em>I</em> = {avecIndices('frac(P|S)')} à 1,00{NB}m, avec <em>P</em> = 1,0 × 10⁻³{NB}W et <em>S</em> = 12,57{NB}m² (étape précédente).</>,
-      tache: { type: 'num', q: 'Intensité I', unite: 'W·m⁻²', vrai: IIe, tol: 0.01, affiche: v => sci(v, 3), cs: 3, aide: 'Écrivez par exemple 7,96e-5 pour 7,96 × 10⁻⁵.', bloque: okCible(cible.nv) ? null : 'Affichez d’abord la source de 1 mW à 1 m (bouton « Rétablir »).',
-        calcul: () => ['I = frac(P|S) = frac(1,0 × 10⁻³|12,57) = 7,96 × 10⁻⁵ W·m⁻².'], pieges: [[1e-3, 'Vous avez donné la puissance : l’intensité est une puissance par unité de surface, divisez par S.']],
-        expl: 'I = frac(P|S) ≈ 7,96 × 10⁻⁵ W·m⁻².', indice: "I = P ÷ S (puissance divisée par l’aire de la sphère)." } },
-    { id: 'L', titre: 'Le niveau en décibels', focus: ['scene'], cible: cible.nv,
-      texte: <>Calculez <em>L</em> = 10 × log({avecIndices('frac(I|I_0)')}) avec <em>I</em> = 7,96 × 10⁻⁵{NB}W·m⁻² (étape précédente) et <em>I</em><sub>0</sub> = 1,0 × 10⁻¹²{NB}W·m⁻² (touche « log » de la calculatrice).</>,
-      tache: { type: 'num', q: 'Niveau L', unite: 'dB', vrai: LL, tol: 0.004, affiche: v => nbf(v, 1), cs: 2, bloque: okCible(cible.nv) ? null : 'Affichez d’abord la source de 1 mW à 1 m (bouton « Rétablir »).',
-        calcul: () => ['frac(I|I₀) = frac(7,96 × 10⁻⁵|1,0 × 10⁻¹²) = 7,96 × 10⁷.', 'L = 10 × log(7,96 × 10⁷) = 10 × 7,90 = 79,0 dB.'],
-        pieges: [[10 * Math.log10(IIe), 'Vous avez oublié de diviser par I₀ avant de prendre le logarithme.'], [Math.log10(IIe / M.I0), 'Il manque le facteur 10 : L = 10 × log(frac(I|I₀)).']],
-        expl: 'L = 10 × log(frac(I|I₀)) ≈ 79,0 dB.', indice: "L = 10·log(I ÷ I₀), avec I₀ = 10⁻¹² W·m⁻²." } },
-    { id: 'dist', titre: 'Doubler la distance', focus: ['reglages', 'scene'],
-      retenirTitre: 'Le niveau en décibels',
-      retenir: <><FEchelleDb/><Formule><mi>L</mi><mo>=</mo><mn>10</mn><mo>×</mo><mi>log</mi><mfrac><mi>I</mi><msub><mi>I</mi><mn>0</mn></msub></mfrac></Formule>{puces(<>I₀ = 1,0 × 10⁻¹² W·m⁻² est le seuil de référence ; log est le logarithme décimal. Amplitude × 2 : puissance × 4, soit + 6 dB.</>, <>Deux sources identiques indépendantes : les <strong>intensités</strong> s’ajoutent, pas les niveaux : L = 10 × log((I₁ + I₂) ÷ I₀).</>)}</> ,
-      texte: <>Placez maintenant le sonomètre à <strong>2,0{NB}m</strong> de la source. Pensez à ce que devient la surface sur laquelle la puissance se répartit.</>,
-      tache: { type: 'action', ok: scene === 'niveau' && memeNv(nv, { ...NV_BASE, r: 2 }), label: 'Placer le sonomètre à 2 m', consigne: 'Distance r = 2,0 m, une seule source de 1 mW', faire: () => { setScene('niveau'); setNv({ ...NV_BASE, r: 2 }); } } },
-    { id: 'L2', titre: 'Le niveau à 2 m', focus: ['scene'],
-      texte: <>Refaites le calcul à <em>r</em> = 2,0{NB}m, avec toujours <em>P</em> = 1,0 × 10⁻³{NB}W : <em>S</em> = 4π<em>r</em>², puis <em>I</em>, puis <em>L</em>. (À 1,0{NB}m, vous aviez trouvé <em>L</em> = 79,0{NB}dB.)</>,
-      tache: { type: 'num', q: 'Niveau L à 2,0 m', unite: 'dB', vrai: L2, tol: 0.004, affiche: v => nbf(v, 1), cs: 2, bloque: memeNv(nv, { ...NV_BASE, r: 2 }) && scene === 'niveau' ? null : 'Placez d’abord le sonomètre à 2 m (étape précédente, bouton « Rétablir »).',
-        calcul: () => ['S = 4π × (2,0)² = 50,27 m².', 'I = frac(1,0 × 10⁻³|50,27) = 1,99 × 10⁻⁵ W·m⁻².', 'L = 10 × log(frac(1,99 × 10⁻⁵|1,0 × 10⁻¹²)) = 10 × log(1,99 × 10⁷) = 73,0 dB.'],
-        pieges: [[LL / 2, 'Le niveau n’est pas divisé par 2 quand la distance double : refaites le calcul avec la nouvelle surface.']],
-        expl: 'À 2,0 m : I ≈ 1,99 × 10⁻⁵ W·m⁻², donc L ≈ 73,0 dB, soit 6 dB de moins qu’à 1 m.', indice: "À 2 m, l’aire est quatre fois plus grande : calculez I puis L." } },
-    { id: 'dist3', titre: 'Chaque doublement de distance', focus: ['scene'],
-      texte: <>Comparez les niveaux à 1,0{NB}m (79,0{NB}dB) et à 2,0{NB}m (73,0{NB}dB). La surface est multipliée par 4 quand la distance double, donc l’intensité est divisée par 4.</>,
-      tache: { type: 'qcm', q: 'Quand on double la distance à une source ponctuelle (champ libre), le niveau…', options: ['diminue d’environ 6 dB', 'est divisé par 2', 'diminue d’environ 3 dB'], bonne: 0,
-        expl: 'I est divisée par 4, donc L diminue de 10 × log(4) ≈ 6,0 dB, quelle que soit la distance de départ.', indice: "Doubler la distance multiplie S par 4, donc divise I par 4. De combien baisse L = 10·log(I ÷ I₀) ?" } },
-    { id: 'sources', titre: 'Deux sources identiques', focus: ['reglages', 'scene'],
-      texte: <>Revenez à 1,0{NB}m et ajoutez une deuxième source identique, au même endroit. Les deux sources sont indépendantes : leurs <strong>puissances s’ajoutent</strong>.</>,
-      tache: { type: 'action', ok: scene === 'niveau' && memeNv(nv, { k: -3, r: 1, n: 2 }), label: 'Mettre deux sources', consigne: 'Deux sources de 1 mW, sonomètre à 1,0 m', faire: () => { setScene('niveau'); setNv({ k: -3, r: 1, n: 2 }); } } },
-    { id: 'Ln', titre: 'Le niveau de deux sources', focus: ['scene'],
-      texte: <>La puissance totale est doublée. À 1,0{NB}m, une seule source donnait <em>I</em> = 7,96 × 10⁻⁵{NB}W·m⁻² et <em>L</em> = 79,0{NB}dB. Calculez le niveau avec les deux sources (on additionne les <em>intensités</em>, pas les niveaux).</>,
-      tache: { type: 'num', q: 'Niveau L pour deux sources', unite: 'dB', vrai: Ln, tol: 0.004, affiche: v => nbf(v, 1), cs: 2, bloque: scene === 'niveau' && memeNv(nv, { k: -3, r: 1, n: 2 }) ? null : 'Mettez d’abord deux sources à 1 m (étape précédente, bouton « Rétablir »).',
-        calcul: () => ['I totale = 2 × 7,96 × 10⁻⁵ = 1,59 × 10⁻⁴ W·m⁻².', 'L = 10 × log(frac(1,59 × 10⁻⁴|1,0 × 10⁻¹²)) = 10 × log(1,59 × 10⁸) = 82,0 dB.'],
-        pieges: [[2 * LL, 'On n’additionne pas les niveaux en décibels : on additionne les intensités, puis on calcule le niveau.'], [LL, 'Il faut tenir compte de la deuxième source : la puissance totale est doublée.']],
-        expl: 'L = 10 × log(frac(2I|I₀)) = 79,0 + 10 × log 2 ≈ 82,0 dB : deux sources identiques ajoutent environ 3 dB.', indice: "Deux sources identiques doublent l’intensité (et non le niveau)." } },
-    { id: 'bilan', titre: 'Le bilan', focus: [],
-      texte: <>Vous savez lire un son sur sa courbe et sur son spectre, distinguer hauteur et timbre, et calculer un niveau sonore. Essayez maintenant les défis.</>, tache: null },
+  const [rep, setRep] = useState([1.2, 9.4]), [rG, setRG] = useState(8);
+  const tg = useHorloge(enGuide, `guide${parc}-${guide.etape}`, 0.9), ts = tg / RALENTI;
+  const surSommet = t => Math.abs(t / 2 - Math.round(t / 2)) * 2 <= 0.15, ecart = Math.abs(rep[1] - rep[0]);
+  const repOk = Math.abs(ecart - 6) <= 0.15 && rep.every(surSommet);
+  const P1 = [
+    { id: 'onde', titre: 'Un son dans l’air',
+      texte: <>La membrane d’un haut-parleur vibre et pousse l’air. L’air se comprime puis se détend : c’est la <strong>surpression</strong>, positive là où l’air est comprimé. Le mouvement est très ralenti. Suivez la tranche d’air orange.</>,
+      tache: { type: 'qcm', q: 'Que fait la tranche d’air orange ?', ordreFixe: true, bonne: 1,
+        options: ['Elle avance jusqu’au micro, avec le son', 'Elle oscille autour de sa place', 'Elle reste immobile, seul le son bouge'],
+        expl: 'Chaque tranche d’air oscille sur place et pousse la suivante, avec un petit retard. Ce qui avance jusqu’au micro, c’est la vibration, et avec elle la surpression : c’est l’onde sonore.',
+        indice: 'Le trait pointillé marque sa place au repos.' } },
+    { id: 'repere', titre: 'Mesurer trois périodes',
+      retenirTitre: 'L’onde sonore', retenir: <><SvgCarteOnde/><ul style={ULS}><li>Une vibration et une surpression se propagent. L’air ne voyage pas.</li></ul></>,
+      texte: <>Un <strong>clavier numérique</strong>, réglé sur « violon », joue un si₃. Le micro donne une tension u(t) : son motif se répète, le son est <strong>périodique</strong>. Pour mesurer précisément la période, on mesure <strong>trois</strong> motifs d’un coup.<Ecoute key="repere" sons={[ecouter('v', 'Écouter la note', VIOLON)]}/></>,
+      tache: { type: 'action', ok: repOk, label: 'Placer pour moi', faire: () => setRep([2, 8]), consigne: 'Placez les repères 1 et 2 sur deux grands sommets, séparés de trois motifs.' } },
+    { id: 'periode', titre: 'La période',
+      texte: <>Entre les deux repères, la durée est d = 6,0{NB}ms, pour trois motifs. La <strong>période</strong> T est la durée d’<strong>un</strong> motif.</>,
+      tache: { type: 'num', q: 'Période T du son', unite: 'ms', vrai: 2, tol: 0.03, cs: 2, affiche: v => nbf(v, 1),
+        calcul: () => ['T = frac(d|3) = frac(6,0|3) = 2,0 ms.'],
+        pieges: [[6, 'C’est la durée de trois motifs : divisez-la par 3.'], [18, 'Il faut diviser par 3, pas multiplier.'], [0.002, 'C’est la bonne durée, mais en secondes : la réponse est attendue en millisecondes.']],
+        expl: 'T = 2,0 ms.', indice: 'Trois motifs durent 6,0 ms : combien dure un seul motif ?' } },
+    { id: 'freq', titre: 'La fréquence',
+      texte: <>La <strong>fréquence</strong> f est le nombre de motifs par seconde, en hertz (Hz) :{F_TF}T doit être en <strong>secondes</strong> : 2,0{NB}ms = 0,0020{NB}s.</>,
+      tache: { type: 'num', q: 'Fréquence f du son', unite: 'Hz', vrai: 500, tol: 0.02, cs: 2, affiche: v => nbf(v, 0),
+        calcul: () => ['f = frac(1|T) = frac(1|0,0020) = 500 Hz.'],
+        pieges: [[0.5, 'T est restée en millisecondes : convertissez en secondes.'], [0.002, 'C’est la période en secondes : il faut calculer 1 divisé par T.']],
+        expl: 'f = 500 Hz.', indice: 'Divisez 1 par 0,0020.' } },
+    { id: 'pur', titre: 'Un son pur et son spectre',
+      texte: <>On règle le clavier sur « son pur » : le signal est une <strong>sinusoïde</strong>. L’analyseur affiche aussi son <strong>spectre</strong> : un trait, appelé <strong>raie</strong>, par sinusoïde présente dans le son.<Ecoute key="pur" sons={[ecouter('p', 'Écouter le son pur', PUR)]}/></>,
+      tache: { type: 'qcm', q: 'Que lit-on sur ce spectre ?', ordreFixe: true, bonne: 2,
+        options: ['Le son dure 500 ms et sa période est de 1,0 s', 'Le son contient 500 sinusoïdes de même amplitude', 'Une sinusoïde de 500 Hz, d’amplitude 1,0 V'],
+        expl: 'La position de la raie donne la fréquence, sa hauteur donne l’amplitude. Un son pur n’a qu’une raie.',
+        indice: 'Lisez le nom de chaque axe du spectre.' } },
+    { id: 'complexe', titre: 'Pur ou complexe ?',
+      texte: <>On revient au réglage « violon », avec la même touche.<Ecoute key="complexe" sons={[ecouter('p', 'Écouter le son pur', PUR), ecouter('v', 'Écouter le violon', VIOLON)]}/></>,
+      tache: { type: 'qcm', q: 'Le son du violon est-il pur ou complexe ?', ordreFixe: true, bonne: 0,
+        options: ['Complexe : son spectre a plusieurs raies', 'Pur : son motif se répète à l’identique, il est donc périodique', 'Complexe : sa courbe n’est pas périodique'],
+        expl: 'Un son pur a une seule raie, un son complexe en a plusieurs. Les deux peuvent être périodiques : ici, le motif dure toujours 2,0 ms.',
+        indice: 'Comptez les raies.' } },
+    { id: 'harm', titre: 'Fondamental et harmoniques',
+      texte: <>La première raie a la même fréquence que le son, f = 500{NB}Hz : c’est le <strong>fondamental</strong>, de rang 1. Les suivantes sont les <strong>harmoniques</strong>. L’harmonique de rang n a pour fréquence :{F_FN}</>,
+      tache: { type: 'num', q: 'Fréquence de l’harmonique de rang 4', unite: 'Hz', vrai: 2000, tol: 0.01, cs: 1, affiche: v => nbf(v, 0),
+        calcul: () => ['f₄ = 4 × f = 4 × 500 = 2000 Hz.'],
+        pieges: [[2500, 'C’est le rang 5 : le fondamental compte, il est de rang 1.'], [1500, 'C’est l’harmonique de rang 3.'], [504, 'On multiplie la fréquence par le rang, on ne l’ajoute pas.'], [125, 'On multiplie par le rang, on ne divise pas.']],
+        expl: 'On retrouve bien une raie à 2000 Hz.', indice: 'Multipliez la fréquence du fondamental par le rang, puis vérifiez sur le spectre.' } },
+    { id: 'hauteur', titre: 'Changer de touche : la hauteur',
+      retenirTitre: 'Spectre d’un son périodique', retenir: <><SvgCarteRangs/>{F_FN}<ul style={ULS}><li>Une seule raie : son pur. Plusieurs raies : son complexe.</li></ul></>,
+      texte: <>On garde le réglage « violon » et on joue une autre touche. Comparez les deux spectres.<Ecoute key="hauteur" sons={[ecouter('A', 'Écouter A (si₃)', VIOLON), ecouter('B', 'Écouter B (si₂)', GRAVE)]}/></>,
+      tache: { type: 'qcm', q: 'Comment est le son B, comparé au son A ?', ordreFixe: true, bonne: 1,
+        options: ['Plus aigu : ses raies sont plus serrées', 'Plus grave : son fondamental est à 250 Hz', 'De même hauteur : il a le même nombre de raies'],
+        expl: 'La hauteur d’un son, grave ou aigu, est la fréquence de son fondamental : 250 Hz au lieu de 500 Hz. Les amplitudes des raies n’ont pas changé.',
+        indice: 'Repérez la première raie de chaque spectre.' } },
+    { id: 'timbre', titre: 'Changer d’instrument : le timbre',
+      texte: <>On revient à la touche si₃. A est le réglage « violon », B le réglage « clarinette ».<Ecoute key="timbre" sons={[ecouter('A', 'Écouter A (violon)', VIOLON), ecouter('B', 'Écouter B (clarinette)', CLARI)]}/></>,
+      tache: { type: 'qcm', q: 'Qu’est-ce qui distingue les sons A et B ?', ordreFixe: true, bonne: 2,
+        options: ['Leur hauteur : la clarinette joue une note plus aiguë', 'Leur période : le motif de la clarinette est plus court', 'Leur timbre : leurs harmoniques diffèrent'],
+        expl: 'Même fondamental, donc même période et même hauteur. Mais les harmoniques n’ont pas les mêmes amplitudes : pour la clarinette, seuls les rangs impairs sont présents. C’est le timbre, qui permet de reconnaître un instrument.',
+        indice: 'Comparez d’abord la première raie, puis les autres.' } },
+    { id: 'zero', titre: 'Une raie à 0 Hz',
+      retenirTitre: 'Hauteur et timbre', retenir: <><SvgCarteTimbre/><ul style={ULS}><li>Hauteur : fréquence du fondamental.</li><li>Timbre : harmoniques présents et leurs amplitudes.</li></ul></>,
+      texte: <>On branche un autre micro. Son électronique ajoute une tension constante au signal : une raie apparaît à <strong>0{NB}Hz</strong>.</>,
+      tache: { type: 'qcm', q: 'Que représente la raie à 0 Hz ?', ordreFixe: true, bonne: 0,
+        options: ['La valeur moyenne du signal : 1,0 V', 'Un harmonique extrêmement grave, que l’on entend à peine', 'Le silence entre deux notes'],
+        expl: 'Une fréquence nulle correspond à une grandeur qui ne varie pas : c’est la valeur moyenne du signal, autour de laquelle il oscille. Elle ne fait pas vibrer l’air : on ne l’entend pas.',
+        indice: 'Qu’est-ce qui a changé sur la courbe u(t) ? La raie à 0 Hz a une hauteur de 1,0 V.' } },
+    { id: 'cloche', titre: 'Un son sans hauteur précise',
+      texte: <>Dernier réglage : « cloche ». Cherchez un motif qui se répète sur la courbe, puis comparez l’écart entre les raies.<Ecoute key="cloche" sons={[ecouter('v', 'Écouter le violon', VIOLON), ecouter('c', 'Écouter la cloche', CLOCHE)]}/></>,
+      tache: { type: 'qcm', q: 'Que peut-on dire de ce son ?', ordreFixe: true, bonne: 1,
+        options: ['Il est périodique, car son spectre a plusieurs raies', 'Il n’est pas périodique : ses raies ne sont pas des multiples', 'C’est un son pur, car on n’entend qu’une seule cloche'],
+        expl: 'Les raies ne sont pas à f, 2f, 3f… : aucun motif ne se répète. L’oreille ne trouve pas de hauteur bien nette.',
+        indice: 'Si la première raie est à 500 Hz, où devraient être les harmoniques ?' } },
+    { id: 'mystere', titre: 'Le son mystère',
+      texte: <>Un ami vous envoie ce spectre. À vous de retrouver la touche et le réglage du clavier. Rappels : si₃, 500{NB}Hz ; si₂, 250{NB}Hz ; violon, tous les rangs ; clarinette, rangs impairs seulement.</>,
+      tache: { type: 'qcm', q: 'Quel son a été enregistré ?', ordreFixe: true, bonne: 2,
+        options: ['La clarinette, touche si₃', 'Le violon, touche si₂', 'La clarinette, touche si₂'],
+        expl: 'La première raie est à 250 Hz : si₂. Les suivantes sont à 750 et 1250 Hz, soit les rangs 3 et 5 : clarinette. Un spectre donne donc la hauteur et le timbre.',
+        indice: 'Lisez la fréquence de la première raie, puis calculez le rang des autres.' } },
+    { id: 'bilan1', titre: 'Le bilan',
+      texte: <>Ce que le spectre dit d’un son :
+        <table style={{ borderCollapse: 'collapse', width: '100%', margin: '8px 0', fontSize: 14.5 }}><tbody>
+          {[['Pur ou complexe', 'une raie, ou plusieurs'], ['Hauteur', 'fréquence du fondamental'], ['Timbre', 'harmoniques et leurs amplitudes'], ['Raie à 0 Hz', 'valeur moyenne du signal, inaudible']].map(l => <tr key={l[0]}>{l.map((v, i) => <td key={v} style={{ border: `1px solid ${KIT.bord}`, padding: '6px 8px', fontWeight: i ? 400 : 700 }}>{v}</td>)}</tr>)}
+        </tbody></table>
+        Le parcours 2 s’intéresse à la force du son : le niveau en décibels.</>,
+      tache: null },
   ];
-  const ORDRE_PARC = [['pur', 'repere', 'mesureT', 'freq', 'violon', 'periodeC', 'harm3', 'hauteur', 'hauteur2', 'clarinette', 'timbre', 'bilan1'],
-    ['continue', 'continue2', 'nonper', 'nonper2', 'bilan2'],
-    ['amplitude', 'puissance', 'niveau', 'surface', 'I', 'L', 'dist', 'L2', 'dist3', 'sources', 'Ln', 'bilan']];
-  const ETAPES = ORDRE_PARC[parc - 1].map(id => TOUTES.find(e => e.id === id));
-  const IDS = ETAPES.map(e => e.id);
-  // étapes des autres parcours : déjà passées (parcours précédents) ou pas encore atteintes (parcours suivants)
-  const iEt = id => { const k = IDS.indexOf(id); if (k >= 0) return k; return ORDRE_PARC.findIndex(o => o.includes(id)) < parc - 1 ? -1 : Infinity; };
-  const apres = id => !enGuide || etape > iEt(id), depuis = id => !enGuide || etape >= iEt(id);
-  const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
-  const cadre = id => hl(id) ? { outline: `3px dashed ${ORANGE_GUIDE}`, outlineOffset: 3, borderRadius: 10 } : {};
-  const cibleEtape = enGuide ? ETAPES[Math.min(etape, ETAPES.length - 1)].cible : null;
-  const etapeARetablir = cibleEtape && !okCible(cibleEtape);
-  const rendreBase = () => { if (cibleEtape.scene) setScene(cibleEtape.scene); if (cibleEtape.sy) setSy(cibleEtape.sy); if (cibleEtape.nv) setNv(cibleEtape.nv); };
-  // en parcours guidé, le niveau et l’intensité ne sont affichés qu’une fois les calculs faits par l’élève
-  const afficheL = !enGuide || (etape > IDS.indexOf('Ln'));
-  const afficheI = !enGuide || etape > iEt('Ln');
-  const idE = ETAPES[Math.min(etape, ETAPES.length - 1)].id;
+  const P2 = [
+    { id: 'placer', titre: 'La fête du lycée',
+      texte: <>Une enceinte joue dehors, pour la fête du lycée. Vous mesurez le bruit avec un <strong>sonomètre</strong>. Son écran est encore éteint. Placez-le à la distance r = 1,0{NB}m de l’enceinte.</>,
+      tache: { type: 'action', ok: rG === 1, label: 'Placer pour moi', faire: () => setRG(1), consigne: 'Faites glisser le sonomètre jusqu’à 1,0 m.' } },
+    { id: 'niveau', titre: 'De l’intensité au niveau',
+      texte: <>À 1,0{NB}m, chaque mètre carré reçoit une puissance de 0,0010{NB}W : c’est l’<strong>intensité sonore</strong> I = 1,0 × 10⁻³{NB}W·m⁻². Le <strong>niveau d’intensité sonore</strong> L, en décibels (dB), la compare au plus petit son audible, I<sub>0</sub> = 1,0 × 10⁻¹²{NB}W·m⁻² :{F_L}Utilisez la touche «{NB}log{NB}» de la calculatrice.</>,
+      tache: { type: 'num', q: 'Niveau L à 1,0 m', unite: 'dB', vrai: 90, tol: 0.006, cs: 2, affiche: v => nbf(v, 0),
+        calcul: () => ['frac(I|I₀) = frac(1,0 × 10⁻³|1,0 × 10⁻¹²) = 10⁹.', 'L = 10 × log(10⁹) = 10 × 9 = 90 dB.'],
+        pieges: [[9, 'Il reste à multiplier par 10.'], [-30, 'Vous avez pris le logarithme de I seul : divisez d’abord I par I₀.'], [207.2, 'C’est la touche « ln » : il faut la touche « log ».']],
+        expl: 'L = 90 dB : le sonomètre, allumé, confirme.', indice: 'Divisez I par I₀, prenez le logarithme, puis multipliez par 10.' } },
+    { id: 'dix', titre: 'Dix fois moins d’intensité',
+      retenirTitre: 'Niveau d’intensité sonore', retenir: <><SvgCarteNiveau/>{F_L}<ul style={ULS}><li>I<sub>0</sub> = 1,0 × 10⁻¹²{NB}W·m⁻² : seuil d’audibilité, 0{NB}dB. Douleur : vers 120{NB}dB.</li></ul></>,
+      texte: <>On baisse le son : l’intensité devient <strong>10 fois plus petite</strong>, I = 1,0 × 10⁻⁴{NB}W·m⁻². Le niveau était de 90{NB}dB.</>,
+      tache: { type: 'qcm', q: 'Qu’affiche maintenant le sonomètre ?', ordreFixe: true, bonne: 1,
+        options: ['9 dB : le niveau est aussi divisé par 10', '80 dB : le niveau perd 10 dB', '89 dB : le niveau perd 1 dB'],
+        expl: 'L = 10 × log(10⁸) = 80 dB. Diviser l’intensité par 10 retire 10 dB ; la multiplier par 10 ajoute 10 dB.',
+        indice: 'Remplacez I par 1,0 × 10⁻⁴ dans la formule.' } },
+    { id: 'amplitude', titre: 'Amplitude et puissance',
+      texte: <>On revient au réglage de départ. Cette fois, on divise par 2 l’<strong>amplitude</strong> du mouvement de la membrane. La puissance transportée par une onde est <strong>proportionnelle au carré de son amplitude</strong>.</>,
+      tache: { type: 'qcm', q: 'Que devient la puissance de l’onde ?', ordreFixe: true, bonne: 2,
+        options: ['Elle est divisée par 2, comme l’amplitude', 'Elle ne change pas, car la fréquence du son est la même', 'Elle est divisée par 4'],
+        expl: '2² = 4 : amplitude divisée par 2, puissance divisée par 4. L’intensité, qui est une puissance par mètre carré, est aussi divisée par 4.',
+        indice: 'Le carré de 2 est 4.' } },
+    { id: 'quart', titre: 'L’effet en décibels',
+      texte: <>À 1,0{NB}m, l’intensité est maintenant I = 2,5 × 10⁻⁴{NB}W·m⁻², quatre fois plus petite qu’au départ (90{NB}dB). Rappel : I<sub>0</sub> = 1,0 × 10⁻¹²{NB}W·m⁻².{F_L}<Ecoute key="quart" sons={[musique('a', 'Écouter avant', 90, 90), musique('b', 'Écouter après', 84, 90)]}/></>,
+      tache: { type: 'num', q: 'Niveau L, amplitude divisée par 2', unite: 'dB', vrai: 84, tol: 0.006, cs: 2, affiche: v => nbf(v, 0),
+        calcul: () => ['frac(I|I₀) = frac(2,5 × 10⁻⁴|1,0 × 10⁻¹²) = 2,5 × 10⁸.', 'L = 10 × log(2,5 × 10⁸) ≈ 84 dB.'],
+        pieges: [[22.5, 'Le niveau n’est pas divisé par 4 : refaites le calcul avec la formule.'], [8.4, 'Il reste à multiplier par 10.'], [45, 'Le niveau n’est pas divisé par 2 : refaites le calcul avec la formule.']],
+        expl: 'L ≈ 84 dB : diviser l’intensité par 4 retire 6 dB.', indice: 'Même calcul qu’à la deuxième étape, avec la nouvelle intensité.' } },
+    { id: 'sources', titre: 'Une deuxième enceinte',
+      texte: <>On remet le réglage de départ : une enceinte donne 90{NB}dB à 1,0{NB}m. On pose dessus une <strong>deuxième enceinte identique</strong>. Ce sont les intensités qui s’ajoutent : I = 2,0{NB}×{NB}10⁻³{NB}W·m⁻².</>,
+      tache: { type: 'qcm', q: 'Quel est le nouveau niveau à 1,0 m ?', ordreFixe: true, bonne: 0,
+        options: ['93 dB', '180 dB', '90 dB'],
+        expl: 'L = 10 × log(2,0 × 10⁹) ≈ 93 dB. Doubler l’intensité ajoute 3 dB. On n’ajoute jamais deux niveaux.',
+        indice: 'Doubler, c’est moins que multiplier par 10, qui ajouterait 10 dB. Vérifiez avec la formule.' } },
+    { id: 'distance', titre: 'S’éloigner',
+      retenirTitre: 'Plusieurs sources', retenir: <><SvgCarteSources/><ul style={ULS}><li>Les intensités s’ajoutent, jamais les niveaux.</li></ul></>,
+      texte: <>Il ne reste qu’une enceinte : 90{NB}dB à 1,0{NB}m. Éloignez le sonomètre en regardant son écran.<Ecoute key="distance" sons={[musique('m', 'Écouter ici', M.niveauFete({ r: rG }), 90)]}/></>,
+      tache: { type: 'action', ok: rG === 2, label: 'Placer à 2,0 m', faire: () => setRG(2), consigne: 'Arrêtez-vous à 2,0 m, le double de la distance de départ.' } },
+    { id: 'double', titre: 'Pourquoi 6 dB de moins ?',
+      texte: <>À 1,0{NB}m : 90{NB}dB. À 2,0{NB}m : 84{NB}dB. En s’éloignant, le son s’étale sur une surface de plus en plus grande.</>,
+      tache: { type: 'qcm', q: 'Pourquoi le niveau baisse-t-il de 6 dB quand la distance double ?', ordreFixe: true, bonne: 1,
+        options: ['L’intensité est divisée par 2, car la distance est multipliée par 2', 'La surface est 4 fois plus grande : I est divisée par 4', 'Le son ralentit en s’éloignant de l’enceinte'],
+        expl: 'La longueur et la largeur de la surface doublent : sa taille est multipliée par 4. La même puissance se répartit dessus, donc I est divisée par 4, soit 6 dB de moins.',
+        indice: 'Vous avez déjà rencontré une baisse de 6 dB : par combien l’intensité était-elle divisée ?' } },
+    { id: 'loge', titre: 'Chez le gardien',
+      retenirTitre: 'L’effet de la distance', retenir: <><SvgCarteDistance/><ul style={ULS}><li>En plein air : distance doublée, 6{NB}dB de moins.</li><li>Amplitude divisée par 2 : puissance divisée par 4, 6{NB}dB de moins.</li></ul></>,
+      texte: <>La loge du gardien est à <strong>16{NB}m</strong> de l’enceinte. À 1,0{NB}m, le niveau est de 90{NB}dB. Chaque fois que la distance double, il baisse de 6{NB}dB.</>,
+      tache: { type: 'num', q: 'Niveau L devant la loge', unite: 'dB', vrai: 66, tol: 0.008, cs: 2, affiche: v => nbf(v, 0),
+        calcul: () => ['1 m, puis 2 m, 4 m, 8 m, 16 m : la distance double 4 fois.', '90 − 4 × 6 = 66 dB.'],
+        pieges: [[84, 'C’est le niveau à 2 m : continuez jusqu’à 16 m.'], [72, 'C’est le niveau à 8 m : il reste un doublement.'], [60, 'Vous avez compté un doublement de trop : de 1 à 16 m, il y en a 4.'], [5.625, 'Le niveau n’est pas divisé par la distance : comptez les doublements.'], [-6, 'La distance n’a pas doublé 16 fois : comptez 1, 2, 4, 8, 16.']],
+        expl: 'L ≈ 66 dB devant la loge.', indice: 'Comptez les doublements : de 1 à 2 m, de 2 à 4 m…' } },
+    { id: 'demande', titre: 'La demande du gardien',
+      texte: <>Le gardien voudrait <strong>60{NB}dB</strong> au plus devant sa loge. Il y a 66{NB}dB. Rappels : intensité divisée par 2, 3{NB}dB de moins ; divisée par 4, 6{NB}dB de moins.</>,
+      tache: { type: 'qcm', q: 'Quel réglage suffit tout juste ?', ordreFixe: true, bonne: 2,
+        options: ['Diviser par 2 la puissance de l’enceinte', 'Baisser à peine le son, car 6 dB ne s’entendent pas', 'Diviser par 2 l’amplitude de la membrane'],
+        expl: 'Amplitude divisée par 2 : puissance divisée par 4, donc 6 dB de moins, soit 60 dB. Diviser seulement la puissance par 2 donnerait 63 dB.',
+        indice: 'Il faut perdre 6 dB : par combien faut-il diviser l’intensité ?' } },
+    { id: 'bilan', titre: 'Le bilan',
+      texte: <>Quatre effets à reconnaître :
+        <table style={{ borderCollapse: 'collapse', width: '100%', margin: '8px 0', fontSize: 14.5 }}><tbody>
+          {[['Ce que l’on fait', 'Intensité', 'Niveau'], ['Intensité × 10', '× 10', '+ 10 dB'], ['Deux enceintes', '× 2', '+ 3 dB'], ['Amplitude divisée par 2', 'divisée par 4', '− 6 dB'], ['Distance doublée', 'divisée par 4', '− 6 dB']].map((l, k) => <tr key={l[0]}>{l.map((v, i) => <td key={i} style={{ border: `1px solid ${KIT.bord}`, padding: '6px 8px', fontWeight: k === 0 || i === 2 ? 700 : 400, whiteSpace: i === 2 ? 'nowrap' : undefined }}>{v}</td>)}</tr>)}
+        </tbody></table>
+        En exploration, combinez-les : enceintes, volume et distance.</>,
+      tache: null },
+  ];
+  const ETAPES = parc === 1 ? P1 : P2;
+  const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
+  const reussie = !!(guide.reussies && guide.reussies[idx]);
+
+  const pile = (...l) => <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>{l}</div>;
+  const sceneP1 = () => {
+    const an = (panneaux, o) => <div key="a"><Analyseur etroit={etroit} spot={ts % 0.008} panneaux={panneaux} {...o}/></div>;
+    const clavier = (cfg, touche = 500) => <div key="s"><SceneSynthe etroit={etroit} f={membrane(cfg)} t={ts} touche={touche}/></div>;
+    const jaune = (cfg, o) => signal([{ f: fn(cfg), couleur: JAUNE }], o);
+    if (idE === 'onde') return <SceneAir t={tg} etroit={etroit}/>;
+    if (idE === 'repere') return pile(!etroit && clavier(VIOLON), <div key="r"><AnalyseurActif etroit={etroit} spot={ts % 0.008} panneaux={[jaune(VIOLON, { h: etroit ? 150 : 170 })]} reperes={rep} setReperes={setRep} invite={rep[0] === 1.2 && rep[1] === 9.4 ? 'reperes' : null}/>
+      <div role="status" style={{ textAlign: 'center', fontSize: 14.5, fontWeight: 700, color: KIT.txt, marginTop: 4 }}>Durée entre les repères : d = {nbf(ecart, 1)}{NB}ms</div></div>);
+    if (idE === 'periode' || idE === 'freq') {
+      const [a, b] = idE === 'periode' && !reussie ? [2, 8] : [2, 4], c = '#fdba74';
+      return pile(!etroit && clavier(VIOLON), an([jaune(VIOLON, { h: etroit ? 150 : 170, calque: ({ X, Y }) => <g fill="none" stroke={c} strokeWidth="2.6"><path d={`M${X(a / 1000)},${Y(3)} V${Y(-2)} M${X(b / 1000)},${Y(3)} V${Y(-2)}`} strokeDasharray="7 4"/><path d={`M${X(a / 1000) + 2},${Y(-1.45)} H${X(b / 1000) - 2} m-9,-5 l9,5 l-9,5 M${X(a / 1000) + 11},${Y(-1.45) - 5} l-9,5 l9,5`}/><text x={X((a + b) / 2000)} y={Y(-1.45) - 9} textAnchor="middle" fontSize="16" fontWeight="800" fill={c} stroke="#0e2836" strokeWidth="5" paintOrder="stroke">{b === 8 ? 'd = 6,0 ms' : 'T = 2,0 ms'}</text></g> })]));
+    }
+    if (idE === 'pur') return an([jaune(PUR), spectre(barres(PUR))]);
+    if (idE === 'complexe') return an([jaune(VIOLON), spectre(barres(VIOLON))]);
+    if (idE === 'harm') return an([...(etroit ? [] : [jaune(VIOLON)]), spectre(barres(VIOLON).map((r, i) => ({ ...r, nom: i === 0 ? 'fondamental' : reussie ? `rang ${i + 1}` : undefined })), { h: 170 })]);
+    if (idE === 'hauteur') return pile(!etroit && clavier(GRAVE, 250), an([spectre(barres(VIOLON), { h: 100, nom: 'A : amplitude (V)' }), spectre(barres(GRAVE), { h: 100, nom: 'B : amplitude (V)' })]));
+    if (idE === 'timbre') return an([signal([{ f: fn(VIOLON), couleur: JAUNE }, { f: fn(CLARI), couleur: CYAN }], { legende: [['A', JAUNE], ['B', CYAN]] }), spectre([...barres(VIOLON, { couleur: JAUNE, dx: -5 }), ...barres(CLARI, { couleur: CYAN, dx: 5 })], { legende: [['A', JAUNE], ['B', CYAN]] })]);
+    if (idE === 'zero') return an([jaune(DECALE, { yMin: -1, yMax: 4, calque: ({ Y, x0, x1 }) => (reussie ? <path d={`M${x0},${Y(1)} H${x1}`} stroke={COULS[0]} strokeWidth="2.6" strokeDasharray="8 5"/> : null), legende: reussie ? [['valeur moyenne', COULS[0]]] : undefined }), spectre(barres(DECALE))]);
+    if (idE === 'cloche') return an([signal([{ f: fn(CLOCHE), couleur: JAUNE }], { yMin: -3, yMax: 3, tmax: 0.020, pasT: 0.002 }), spectre(barres(CLOCHE), { fMax: 2500 })]);
+    if (idE === 'bilan1') return pile(clavier(MYSTERE, 250), !etroit && an([jaune(MYSTERE), spectre(barres(MYSTERE))]));
+    return an([spectre(barres(MYSTERE, { couleur: JAUNE }), { fMax: 1750, pasF: 250, finF: 50, h: 170 }), ...(!etroit && reussie ? [jaune(MYSTERE)] : [])]);
+  };
+  const sceneP2 = () => {
+    const fete = o => <div key="f"><SceneFete t={tg} etroit={etroit} r={1} L={null} {...o}/></div>;
+    const ech = marques => <div key="e"><Echelle marques={marques} etroit={etroit}/></div>;
+    const dep = { L: 90, nom: 'départ : 90 dB', couleur: BLEU };
+    if (idE === 'placer') return fete({ r: rG, bouger: setRG, invite: rG === 8 });
+    if (idE === 'niveau') return pile(fete({ L: reussie ? 90 : null }), !etroit && ech(reussie ? [{ ...dep, nom: '90 dB' }] : []));
+    if (idE === 'dix') return pile(fete({ amp: Math.sqrt(0.1), L: reussie ? 80 : null }), !etroit && ech([dep, ...(reussie ? [{ L: 80, nom: '80 dB', couleur: ORANGE }] : [])]));
+    if (idE === 'amplitude' || idE === 'quart') {
+      const s = k => ({ f: t => k * Math.cos(2 * Math.PI * 500 * t) });
+      return pile((!etroit || idE === 'quart') && fete({ amp: 0.5, L: idE === 'quart' && reussie ? 84 : null }), (!etroit || idE === 'amplitude') && <div key="a"><Analyseur etroit={etroit} spot={(tg / RALENTI) % 0.008} panneaux={[signal([{ ...s(1), couleur: JAUNE, tirets: '6 5', ep: 2.4 }, { ...s(0.5), couleur: BLANC }], { h: 130, yMin: -1, yMax: 1, pas: 0.5, fin: 0.1, nom: 'membrane (u. a.)', legende: [['avant', JAUNE], ['après', BLANC]] })]}/></div>);
+    }
+    if (idE === 'sources') return pile(fete({ n: 2, L: reussie ? 93 : null }), !etroit && ech(reussie ? [{ L: 93, nom: '2 enceintes : 93 dB', couleur: ORANGE }] : [{ ...dep, nom: '1 enceinte : 90 dB' }]));
+    if (idE === 'distance') return fete({ r: rG, bouger: setRG, L: M.niveauFete({ r: rG }) });
+    if (idE === 'double') return pile(fete({ r: 2, L: 84 }), !etroit && reussie && <div key="c" style={{ background: '#fff', borderRadius: 14, border: `1px solid ${KIT.bord}`, padding: 8 }}><SvgCarteDistance/></div>);
+    if (idE === 'loge') return fete({ r: 16, L: reussie ? 66 : null });
+    if (idE === 'demande') return pile(fete({ r: 16, amp: reussie ? 0.5 : 1, L: reussie ? 60 : 66 }), !etroit && ech(reussie ? [{ L: 60, nom: 'loge : 60 dB', couleur: VERT }] : [{ L: 66, nom: 'loge : 66 dB', couleur: ROUGE }]));
+    return fete({ r: 16, amp: 0.5, L: 60 });
+  };
+
+  // ════════════════ EXPLORATION ════════════════
+  const [vue, setVue] = useState('spectre'), [sy, setSy] = useState(VIOLON), [touchee, setTouchee] = useState(false), [ref, setRef] = useState(null);
+  const [avecRep, setAvecRep] = useState('non'), [repX, setRepX] = useState([2, 8]), [nPer, setNPer] = useState(3), [fen, setFen] = useState('10');
+  const [fete, setFete] = useState({ r: 4, n: 1, amp: 1 }), [bouge, setBouge] = useState(false);
+  const tx = useHorloge(enExplore, `explore-${vue}`, 0.9), txs = tx / RALENTI;
+  const typeSy = M.typeDe(sy.preset), regle = f => { setTouchee(true); setSy(o => ({ ...o, ...f })); };
+  const reglerRaie = (n, v) => { const x = Math.round(borner(v, 0, 1.2) * 20) / 20; if (n) regle({ a: sy.a.map((y, i) => (i === n - 1 ? x : y)), preset: sy.preset === 'nonper' ? 'nonper' : 'perso' }); else regle({ u0: x }); };
+  const nRaies = M.composantes(sy).length, periodique = typeSy === 'periodique' && nRaies > 0;
+  const rangs = sy.a.map((a, i) => (a > 0 ? i + 1 : 0)).filter(Boolean), pgcd = (a, b) => (b ? pgcd(b, a % b) : a);
+  const fSon = periodique ? sy.f1 * rangs.reduce((g, n) => pgcd(g, n), 0) : null;       // si le fondamental manque, le motif garde la période commune aux raies présentes
+  const ampSig = [sy, ...(ref ? [ref] : [])].reduce((m, c) => { const f = fn(c); let x = m; for (let i = 0; i < 120; i++) x = Math.max(x, Math.abs(f(i / 120 * 4 / c.f1))); return x; }, 0), yM = [1, 2, 3, 4, 6, 8].find(v => v >= ampSig - 1e-6) || 8;
+  const fMax = Math.max(sy.f1, ref ? ref.f1 : 0) <= 540 ? 3500 : 7000, tFen = +fen / 1000, dRep = Math.abs(repX[1] - repX[0]);
+  const choisirTimbre = k => { if (k !== 'perso') regle({ preset: k, a: M.PRESETS[k].a }); };
+  const menu = (nom, v, agir, options) => <label style={{ ...lbl, fontWeight: 700 }}>{nom}<select value={v} onChange={ev => agir(ev.target.value)} style={{ ...champ, display: 'block', width: '100%', marginTop: 3 }}>{options.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>;
+  const curseur = (nom, v, min, max, pas, agir, texte) => <label style={{ ...lbl, fontWeight: 700, display: 'block' }}>{nom} : {texte}<input type="range" aria-label={nom} min={min} max={max} step={pas} value={v} onChange={ev => agir(+ev.target.value)} style={{ width: '100%', minHeight: 34 }}/></label>;
+  const nomSon = c => `${NOM_TIMBRE[c.preset] || 'votre réglage'}, ${nbf(c.f1, 0)}${NB}Hz`;
+  const exploSpectre = () => (
+    <div className="so-ex">
+      <div className="so-col">
+        <div><SceneSynthe etroit={etroit} f={membrane(sy)} t={txs} touche={sy.f1} jouer={f => regle({ f1: f })} invite={!touchee} maxWidth={620}/></div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: ORANGE, textAlign: 'center' }}>{touchee ? 'La courbe, la membrane et l’écoute suivent vos réglages.' : 'Jouez une touche du clavier, ou tirez sur le sommet d’une raie.'}</div>
+        <div><AnalyseurActif etroit={etroit} plat={false} maxWidth={620} spot={txs % Math.min(tFen, 0.008)} invite={touchee ? null : 'raies'}
+          reperes={avecRep === 'oui' ? repX.map(v => Math.min(v, +fen)) : null} setReperes={setRepX} tirer={typeSy === 'bruit' ? null : { a: sy.a, dc: sy.u0, fs: M.pourEcoute(sy).map(c => c.f), max: 1.4, agir: reglerRaie }}
+          panneaux={[signal([{ f: fn(sy), couleur: BLANC }, ...(ref ? [{ f: fn(ref), couleur: JAUNE, ep: 1.8, tirets: '6 5', opacite: 0.85 }] : [])], { tmax: tFen, pasT: tFen / 10, yMin: -yM, yMax: yM, pas: yM > 4 ? 2 : 1, fin: 0.5, legende: ref ? [['gardé', JAUNE], ['actuel', BLANC]] : undefined }),
+            spectre([...(ref ? barres(ref, { couleur: JAUNE, ombre: true, dx: -4 }) : []), ...barres(sy)], { fMax, pasF: fMax === 3500 ? 500 : 1000, aMax: 1.4, pas: 0.2, fin: 0.1, h: 160 })]}/></div>
+      </div>
+      <div className="so-col">
+        <Ecoute key="explore" note={false} sons={[ecouter('son', 'Écouter ce son', sy), ...(ref ? [ecouter('ref', 'Écouter le son gardé', ref)] : [])]}/>
+        <div style={{ ...styleBoite, display: 'grid', gap: 10 }}>
+          {menu('Réglage du clavier', sy.preset, choisirTimbre, [...Object.entries(NOM_TIMBRE), ...(sy.preset === 'perso' ? [['perso', 'votre réglage']] : [])])}
+          <button type="button" onClick={() => { setTouchee(true); setRef(ref ? null : { ...sy }); }} style={{ ...stylePetitBouton(!!ref, BLEU), minHeight: 44, fontSize: 14.5 }}>{ref ? 'Oublier le son gardé' : 'Garder ce son pour le comparer'}</button>
+          {ref && <div style={{ fontSize: 14, color: KIT.txt }}>Son gardé : {nomSon(ref)}. Changez de touche ou de réglage.</div>}
+        </div>
+        <div style={styleBoite} role="status">
+          <LigneMesure nom="Son joué" valeur={nomSon(sy)}/>
+          <LigneMesure nom="Fréquence du son (hauteur)" valeur={fSon ? `${nbf(fSon, 0)}${NB}Hz` : 'non définie'}/>
+          <LigneMesure nom="Période" valeur={fSon ? `${nbf(1000 / fSon, 2)}${NB}ms` : '–'}/>
+          <LigneMesure nom="Nature" valeur={typeSy === 'bruit' ? 'bruit' : nRaies === 0 ? 'silence' : nRaies === 1 ? 'pur' : 'complexe'}/>
+          <div style={{ fontSize: 14, color: KIT.txt, marginTop: 6, lineHeight: 1.5 }}>{typeSy === 'bruit' ? 'Un très grand nombre de raies, sans ordre : ni hauteur, ni motif.' : typeSy === 'nonper' ? 'Les raies ne sont pas des multiples d’une même fréquence : aucun motif ne se répète.' : nRaies === 0 ? 'Aucune sinusoïde : la membrane ne bouge pas.' : sy.u0 > 0 ? 'La raie à 0 Hz décale la courbe, mais ne s’entend pas.' : 'La touche fixe la hauteur, les amplitudes des raies fixent le timbre.'}</div>
+        </div>
+        {bloc('precis', 'Mesurer et régler précisément', <div style={{ display: 'grid', gap: 10 }}>
+          <Seg label="Repères de mesure sur la courbe" valeur={avecRep} onChange={setAvecRep} options={[['non', 'non'], ['oui', 'oui']]}/>
+          {avecRep === 'oui' && <div><LigneMesure nom="Durée d entre les repères" valeur={`${nbf(dRep, 1)}${NB}ms`}/>
+            {fSon && curseur('Nombre de motifs entre les repères', nPer, 1, 10, 1, setNPer, nPer)}
+            {fSon && dRep > 0 && <><LigneMesure nom="Période mesurée" valeur={`${nbf(dRep / nPer, 2)}${NB}ms`} couleur={VERT}/><LigneMesure nom="Fréquence mesurée" valeur={`${nbf(1000 * nPer / dRep, 0)}${NB}Hz`} couleur={VERT}/></>}</div>}
+          <Seg label="Durée affichée" valeur={fen} onChange={setFen} options={[['10', '10 ms'], ['20', '20 ms']]}/>
+          {curseur('Fréquence de la première raie', sy.f1, 100, 1000, 10, v => regle({ f1: v }), `${sy.f1}${NB}Hz`)}
+          {typeSy !== 'bruit' && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '4px 14px' }}>{[[0, sy.u0], ...sy.a.map((a, i) => [i + 1, a])].map(([n, a]) => <div key={n}>{curseur(n ? `Raie ${n}` : 'Raie à 0 Hz', a, 0, 1.2, 0.05, v => reglerRaie(n, v), `${nbf(a, 2)}${NB}V`)}</div>)}</div>}
+        </div>)}
+      </div>
+    </div>);
+  const I = M.intensiteFete(fete), L = M.niveau(I), dL = L - 90, setF = f => { setBouge(true); setFete(o => ({ ...o, ...f })); };
+  const exploNiveau = () => (
+    <div className="so-ex">
+      <div className="so-col">
+        <div><SceneFete {...fete} L={L} t={tx} etroit={etroit} bouger={r => setF({ r })} invite={!bouge} maxWidth={620}/></div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: ORANGE, textAlign: 'center' }}>Faites glisser le sonomètre.</div>
+        <div><CourbeDistance {...fete} etroit={etroit}/></div>
+      </div>
+      <div className="so-col">
+        <Ecoute key="fete" sons={[musique('m', 'Écouter à cet endroit', L, 100)]}/>
+        <div style={{ ...styleBoite, display: 'grid', gap: 10 }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => setF({ n: Math.max(1, fete.n - 1) })} disabled={fete.n <= 1} style={{ ...stylePetitBouton(false, BLEU), minHeight: 44 }}>− enceinte</button>
+            <button type="button" onClick={() => setF({ n: Math.min(10, fete.n + 1) })} disabled={fete.n >= 10} style={{ ...stylePetitBouton(false, BLEU), minHeight: 44 }}>+ enceinte</button>
+            <span style={{ ...lbl, fontWeight: 700 }}>{fete.n} enceinte{fete.n > 1 ? 's' : ''}</span>
+          </div>
+          {curseur('Amplitude de la membrane', Math.round(fete.amp * 100), 10, 200, 10, v => setF({ amp: v / 100 }), `${Math.round(fete.amp * 100)}${NB}% du réglage de départ`)}
+          {curseur('Distance r', fete.r, 1, 16, 0.5, r => setF({ r }), `${nbf(fete.r, 1)}${NB}m`)}
+        </div>
+        <div style={styleBoite} role="status">
+          <LigneMesure nom="Intensité sonore I" valeur={`${sci(I, 2)}${NB}W·m⁻²`}/>
+          <LigneMesure nom="Niveau L" valeur={`${nbf(L, 1)}${NB}dB`} couleur={ORANGE}/>
+          <LigneMesure nom="Écart avec une enceinte à 1 m" valeur={`${dL >= -0.05 ? '+' : '−'}${NB}${nbf(Math.abs(dL), 1)}${NB}dB`}/>
+          <div style={{ fontSize: 14, color: KIT.txt, marginTop: 6, lineHeight: 1.5 }}>{L >= 85 ? 'À ce niveau, le risque pour l’oreille augmente avec la durée d’écoute.' : L > 60 ? 'Au-dessus d’une conversation (environ 60 dB).' : 'Le niveau d’une conversation, ou moins.'}</div>
+        </div>
+      </div>
+    </div>);
 
   // ════════════════ DÉFIS ════════════════
-  function nouveauDefi(t) {
-    const base = { type: t, reps: {}, verifie: false };
-    if (t === 'freq') { const x = M.nouveauDefiFreq(); setDefi({ ...base, ...x }); setSy(s => ({ ...s, fen: 20, t1: 1, t2: 11, n: 3 })); }
-    else if (t === 'timbre') setDefi({ ...base, ...M.nouveauDefiTimbre(), choix: null });
-    else setDefi({ ...base, ...M.nouveauDefiNiveau() });
-    audio.arreter();
-  }
-  function changerMode(md) {
-    setMode(md); audio.arreter();
-    if (md === 'defi' && !defi) nouveauDefi(typeDefi);
-    if (md === 'guide') { setScene('synthe'); setSy(BASE_SY); setNv(NV_BASE); }
-  }
-  function choisirDefi(t) { setTypeDefi(t); nouveauDefi(t); }
+  const [typeDefi, setTypeDefi] = useState('freq'), [defi, setDefi] = useState(null), [repD, setRepD] = useState([1, 9]);
+  const nouveauDefi = g => { setDefi({ g, d: { freq: M.nouveauDefiFreq, timbre: M.nouveauDefiTimbre, niveau: M.nouveauDefiNiveau }[g](), rep: '', verifie: false }); setRepD([1, 9]); };
+  const choisirDefi = g => { setTypeDefi(g); nouveauDefi(g); };
+  const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
+  const g = defi && defi.g, d = defi && defi.d;
+  const cfgD = g === 'freq' ? cfgDe(d.timbre, d.f1) : null, vraiD = g === 'freq' ? d.f1 : g === 'niveau' ? d.vrai : null, uniteD = g === 'freq' ? 'Hz' : 'dB', tFenD = g === 'freq' ? (d.f1 >= 350 ? 0.010 : 0.020) : 0;
+  const tolD = g === 'niveau' ? 0.6 / (vraiD || 1) : 0.06, noter = ok => ({ freq: noterF, timbre: noterT, niveau: noterN })[g](ok);
+  const piegesD = () => (g === 'freq' ? [[d.f1 / 1000, 'La période est restée en millisecondes : convertissez-la en secondes.'], [d.f1 / 2, 'Vous avez pris la durée de deux motifs pour une période.'], [d.f1 / 3, 'Vous avez pris la durée de trois motifs pour une période.'], [2 * d.f1, 'Vous avez pris la moitié du motif : allez jusqu’au même point du motif suivant.']]
+    : d.variante === 'sources' ? [[d.L1 * d.n, 'On ne multiplie pas un niveau : ce sont les intensités qui s’ajoutent.'], [d.L1, 'C’est le niveau d’une seule machine.']]
+    : [[2 * d.L1 - d.vrai, 'Le sens est inversé : plus on est loin, plus le niveau est faible.'], [d.L1 * d.r1 / d.r2, 'Le niveau n’est pas inversement proportionnel à la distance.'], [d.L1 - 10 * Math.log10(d.r2 / d.r1), 'L’intensité varie avec le carré de la distance : distance doublée, 6 dB de moins.']]);
+  const diagTimbre = () => { const c = d.cands.find(x => x.id === defi.rep), memeT = c.timbre === d.ref.timbre; return `La première raie de ce son est à ${nbf(c.f, 0)} Hz, au lieu de ${nbf(d.ref.f, 0)} Hz : il n’a pas la même hauteur${memeT ? ', et il a le même timbre' : ''}.`; };
   const verifier = () => {
-    if (defi.type === 'freq') {
-      const x = lireNombre(defi.reps.f), ok = isFinite(x) && proche(x, defi.f1, 0.04);
-      setDefi(v => ({ ...v, verifie: true, ok })); noterFreq(ok);
-    } else if (defi.type === 'timbre') {
-      const ok = defi.choix === defi.bonne; setDefi(v => ({ ...v, verifie: true, ok })); noterTimbre(ok);
-    } else {
-      const x = lireNombre(defi.reps.L), ok = isFinite(x) && Math.abs(x - defi.vrai) <= 0.5;
-      setDefi(v => ({ ...v, verifie: true, ok })); noterNiv(ok);
-    }
+    if (g === 'timbre') { const ok = defi.rep === d.bonne; setDefi(o => ({ ...o, verifie: true, ok, msg: ok ? '✓ Juste : même première raie, autres amplitudes.' : defi.rep ? diagTimbre() : 'Choisissez d’abord un son.' })); if (defi.rep) noter(ok); return; }
+    const ok = accepte(lireNombre(defi.rep), defi.rep, vraiD, tolD);
+    setDefi(o => ({ ...o, verifie: true, ok, msg: ok ? `✓ Juste : ${nbf(vraiD, 0)} ${uniteD}.` : diagnostiquer(defi.rep, vraiD, { pieges: piegesD(), tol: tolD }) })); noter(ok);
   };
-  const champ = (cle, unite, label) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
-      <label htmlFor={`so-${cle}`}>{label}</label>
-      <input id={`so-${cle}`} value={defi.reps[cle] ?? ''} onKeyDown={e => e.key === 'Enter' && document.getElementById('so-verif')?.click()} onChange={e => setDefi(v => ({ ...v, reps: { ...v.reps, [cle]: e.target.value }, verifie: false }))}
-        style={{ width: 90, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defi.verifie ? (defi.ok ? '#15803d' : '#dc2626') : KIT.bord}`, fontSize: 14 }}/><span>{unite}</span>
-    </div>);
-  const voletDefi = defi && (
-    <div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {[['freq', 'Fréquence du son'], ['timbre', 'Hauteur et timbre'], ['niveau', 'Niveau sonore']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={defi.type === t} style={stylePetitBouton(defi.type === t, '#0369a1')}>{l}</button>)}
-      </div>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>{defi.type === 'freq' ? 'Défi : quelle est la fréquence fondamentale de ce son ?' : defi.type === 'timbre' ? 'Défi : lequel de ces sons a la même hauteur que le son de référence, mais un timbre différent ?' : 'Défi : quel niveau sonore dans cette nouvelle situation ?'}</div>
-      <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.5 }}>
-        {defi.type === 'freq' && <>Le fondamental de ce son est caché et le spectre est masqué. Placez les repères sur des maximums, comptez le nombre de périodes entre eux (curseur « périodes comptées »), puis calculez la fréquence : <em>f</em> = 1 / <em>T</em>. Indice : comptez des <strong>motifs complets</strong> qui se répètent, pas des pics (un motif peut contenir plusieurs pics). </>}
-        {defi.type === 'timbre' && <>Trois sons (A, B, C) sont comparés à un son de référence par leurs spectres. Rappel : la hauteur est donnée par le fondamental, le timbre par les amplitudes relatives des harmoniques. </>}
-        {defi.type === 'niveau' && <>{defi.r1 !== undefined
-          ? <>Un sonomètre placé à <em>r</em><sub>1</sub> = {nbf(defi.r1, 0)}{NB}m d’une source sonore ponctuelle indique <em>L</em><sub>1</sub> = {defi.L1}{NB}dB. Quel niveau indiquerait-il à <em>r</em><sub>2</sub> = {nbf(defi.r2, 0)}{NB}m (même source, en champ libre (sans sol ni mur réfléchissant)) ? Répondez en dB, à 0,5 dB près. </>
-          : <>Une machine, seule, produit un niveau <em>L</em><sub>1</sub> = {defi.L1}{NB}dB en un point. On place {defi.n} machines identiques et indépendantes au même endroit. Quel est le niveau en ce même point ? Répondez en dB, à 0,5 dB près. </>}</>}
-      </div>
-      {defi.type === 'freq' && champ('f', 'Hz', 'Fréquence fondamentale')}
-      {defi.type === 'timbre' && <div role="radiogroup" aria-label="Son recherché" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-        {defi.cands.map(c => <button key={c.id} role="radio" aria-checked={defi.choix === c.id} onClick={() => setDefi(v => ({ ...v, choix: c.id, verifie: false }))} style={stylePetitBouton(defi.choix === c.id, '#0369a1')}>Son {c.id}</button>)}</div>}
-      {defi.type === 'niveau' && champ('L', 'dB', 'Niveau cherché')}
-      {defi.type === 'freq' && <IndiceDefi cache={false}>Comptez n périodes entre deux maximums : T = d ÷ n, puis f = 1 ÷ T (d en ms, donc T en s).</IndiceDefi>}
-      {defi.type === 'timbre' && <IndiceDefi cache={false}>La hauteur est donnée par le fondamental, c’est-à-dire la première raie : cherchez le son qui a le même fondamental que la référence.</IndiceDefi>}
-      {defi.type === 'niveau' && <IndiceDefi cache={false}>En champ libre, le niveau varie de 20·log(r₂ ÷ r₁) quand la distance change. Pour N sources identiques, ajoutez 10·log N.</IndiceDefi>}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button id="so-verif" onClick={verifier} disabled={defi.type === 'timbre' && !defi.choix} style={styleBouton(true, '#15803d')}>Vérifier</button>
-        <button onClick={() => nouveauDefi(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
-      </div>
-      {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
-        {defi.ok ? (defi.type === 'freq' ? `✓ Correct. Le fondamental était de ${defi.f1} Hz (période ${nbf(1000 / defi.f1, 2)} ms).` : defi.type === 'timbre' ? `✓ Correct : le son ${defi.bonne} a le même fondamental que la référence (${defi.ref.f} Hz) et des harmoniques d’amplitudes différentes.` : `✓ Correct : ${nbf(defi.vrai, 1)} dB.`)
-          : defi.type === 'freq' ? '✗ Vérifiez : f = 1 / T avec T = d / n (n périodes entre les repères, repères sur des maximums), d en ms, donc T en s. L’unité attendue est le hertz.'
-            : defi.type === 'timbre' ? '✗ La hauteur est donnée par le fondamental (la première raie) : cherchez le son dont le fondamental est à la même fréquence que celui de la référence. Le timbre est différent si les amplitudes des harmoniques ne sont pas les mêmes.'
-              : defi.r1 !== undefined ? '✗ Vérifiez : l’intensité varie en 1 / r², donc L varie de −20 × log(r₂ / r₁). Doubler la distance fait perdre environ 6 dB.' : '✗ Vérifiez : on additionne les intensités (les puissances), pas les niveaux : L = L₁ + 10 × log(n).'}
-      </div>}
-    </div>);
+  const TITRES = { freq: 'Fréquence', timbre: 'Timbre', niveau: 'Niveau sonore' };
+  const voletDefi = defi && (<div>
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+      {Object.entries(TITRES).map(([k, l]) => <button key={k} type="button" onClick={() => choisirDefi(k)} aria-pressed={typeDefi === k} style={stylePetitBouton(typeDefi === k, BLEU)}>{l}</button>)}
+    </div>
+    <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : {TITRES[g].toLowerCase()}</div>
+    <div style={{ ...lbl, marginBottom: 8 }}>
+      {g === 'freq' && <>Un micro enregistre une note. Déplacez les deux repères, puis calculez la <strong>fréquence du fondamental</strong>, à 5{NB}% près.<div style={{ fontWeight: 700 }}>Durée entre les repères : d = {nbf(Math.abs(repD[1] - repD[0]), 1)}{NB}ms</div></>}
+      {g === 'timbre' && <>Quel son, A, B ou C, a la <strong>même hauteur</strong> que le son de référence, mais un <strong>autre timbre</strong> ?</>}
+      {g === 'niveau' && d.variante === 'distance' && <>En plein air, une machine donne <strong>{d.L1}{NB}dB</strong> à {d.r1}{NB}m. Quel est le niveau à <strong>{d.r2}{NB}m</strong>, à l’unité près ?</>}
+      {g === 'niveau' && d.variante === 'sources' && <>Une machine donne <strong>{d.L1}{NB}dB</strong> à l’endroit où l’on se trouve. Quel est le niveau avec <strong>{d.n} machines identiques</strong>, à l’unité près ?</>}
+    </div>
+    {g === 'timbre' ? <div role="group" aria-label="Votre réponse" style={{ display: 'flex', gap: 8 }}>{['A', 'B', 'C'].map(k => <button key={k} type="button" aria-pressed={defi.rep === k} onClick={() => setDefi(o => ({ ...o, rep: k, verifie: false }))} style={{ ...stylePetitBouton(defi.rep === k, BLEU), minHeight: 44, minWidth: 64, fontSize: 16 }}>{k}</button>)}</div>
+      : <label style={{ ...lbl, fontWeight: 700, display: 'block' }}>Réponse : <input inputMode="text" value={defi.rep} onChange={ev => setDefi(o => ({ ...o, rep: ev.target.value, verifie: false }))} style={{ ...champ, width: 120 }} onKeyDown={ev => { if (ev.key === 'Enter') verifier(); }}/>{NB}{uniteD}</label>}
+    <IndiceDefi key={JSON.stringify(d)} cache={defi.verifie && defi.ok}>{g === 'freq' ? <>Placez les repères sur deux sommets identiques, séparés de plusieurs motifs. T = <Frac haut="d" bas="nombre de motifs"/>, à convertir en secondes, puis f = <Frac haut="1" bas="T"/>.</>
+      : g === 'timbre' ? <>Même hauteur : la première raie est à la même fréquence. Autre timbre : les raies suivantes n’ont pas les mêmes amplitudes.</>
+      : d.variante === 'distance' ? <>Distance multipliée par 2 : 6{NB}dB de moins. Multipliée par 10 : 20{NB}dB de moins. Si l’on se rapproche, c’est l’inverse.</>
+      : <>Intensité multipliée par 2 : 3{NB}dB de plus. Multipliée par 10 : 10{NB}dB de plus. Pour 4 ou 8, on double plusieurs fois.</>}</IndiceDefi>
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+      <button type="button" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
+      <button type="button" onClick={() => nouveauDefi(g)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
+    </div>
+    {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{indicesProfond(defi.ok ? defi.msg : `✗ ${defi.msg}`)}</div>}
+    <VoirCorrection visible={defi.verifie && !defi.ok && !!defi.rep.trim()} key={defi.msg}>
+      {g === 'freq' && <div>Un motif dure T = {nbf(1000 / d.f1, 2)}{NB}ms = {nbf(1 / d.f1, 5)}{NB}s. Puis f = <Frac haut="1" bas={nbf(1 / d.f1, 5)}/> ≈ <strong>{nbf(d.f1, 0)}{NB}Hz</strong>.</div>}
+      {g === 'timbre' && <div>La réponse est <strong>{d.bonne}</strong> : sa première raie est aussi à {nbf(d.ref.f, 0)}{NB}Hz, mais ses autres raies ont des amplitudes différentes.</div>}
+      {g === 'niveau' && d.variante === 'distance' && <div>La distance est {d.r2 > d.r1 ? 'multipliée' : 'divisée'} par {Math.max(d.r1, d.r2) / Math.min(d.r1, d.r2)} : le niveau {d.r2 > d.r1 ? 'baisse' : 'monte'} de {nbf(Math.abs(d.vrai - d.L1), 0)}{NB}dB. L ≈ <strong>{nbf(d.vrai, 0)}{NB}dB</strong>.</div>}
+      {g === 'niveau' && d.variante === 'sources' && <div>L’intensité est multipliée par {d.n} : le niveau monte de 10 × log({d.n}) ≈ {nbf(d.vrai - d.L1, 0)}{NB}dB. L ≈ <strong>{nbf(d.vrai, 0)}{NB}dB</strong>.</div>}
+    </VoirCorrection>
+  </div>);
+  const sceneDefi = () => {
+    if (!d) return null;
+    if (g === 'freq') return <AnalyseurActif etroit={etroit} panneaux={[signal([{ f: fn(cfgD), couleur: JAUNE }], { h: 190, tmax: tFenD, pasT: tFenD / 10, finT: tFenD / 20 })]} reperes={repD} setReperes={setRepD} invite={repD[0] === 1 && repD[1] === 9 ? 'reperes' : null}/>;
+    if (g === 'timbre') return <Analyseur etroit={etroit} plat={false} panneaux={[{ id: 'réf.', ...d.ref }, ...d.cands].map((c, i) => spectre(barres(cfgDe(c.timbre, c.f), { couleur: i ? CYAN : JAUNE }).filter(r => r.f <= 3000), { h: 70, fMax: 3000, pasF: 400, finF: 80, aMax: 1.2, pas: 0.4, fin: 0, sansAxe: i < 3, nom: i ? `son ${c.id}` : 'référence' }))}/>;
+    return <div style={{ ...styleBoite, display: 'grid', justifyItems: 'center', gap: 6 }}>
+      <Echelle etroit={etroit} avecI={false} marques={[{ L: d.L1, nom: `départ : ${d.L1} dB`, couleur: BLEU }, ...(defi.verifie && defi.ok ? [{ L: d.vrai, nom: `${nbf(d.vrai, 0)} dB`, couleur: ORANGE }] : [])]}/>
+      <div style={{ fontSize: 14, color: KIT.txt }}>{d.variante === 'distance' ? `Distance : de ${d.r1} m à ${d.r2} m.` : `De 1 à ${d.n} machines identiques, au même endroit.`}</div></div>;
+  };
 
-  // ---------- hypothèses ----------
+  // ════════════════ PANNEAUX ════════════════
   const hypotheses = (
-    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Signal</strong> : tension <em>u</em> en unités arbitraires qui commande un haut-parleur, variations de pression de l’air proportionnelles aux variations de <em>u</em> autour de <em>u</em><sub>0</sub> (pas de distorsion) ; une composante continue ne fait pas vibrer l’air. Les composantes sont toutes <strong>en phase</strong> à l’instant 0.</li>
-      <li><strong>Écoute</strong> : avec « Son naturel », le son joué ajoute une attaque progressive, et selon l’instrument un vibrato ou un léger souffle. Le son suit en direct les réglages que vous modifiez pendant l’écoute (arrêt automatique après 60 s). Ces effets ne figurent pas sur le spectre affiché, qui décrit le son établi. En décochant « Son naturel », on entend exactement la somme des harmoniques affichés.</li>
-      <li><strong>Timbres</strong> : les amplitudes des harmoniques sont des valeurs choisies pour illustrer, pas des mesures d’instruments réels. Un vrai instrument a des amplitudes qui varient dans le temps.</li>
-      <li><strong>Son non périodique</strong> : fréquences égales à <em>f</em><sub>1</sub> multiplié par √1, √2, √5, √7, √11 et √13, sans rapport simple entre elles. <strong>Bruit</strong> : 60 composantes de fréquences et de phases choisies au hasard (le spectre d’un vrai bruit est continu).</li>
-      <li><strong>Spectre</strong> : amplitude de chaque composante (raies), pas la transformée de Fourier d’un enregistrement. La raie à 0 Hz représente la valeur moyenne <em>u</em><sub>0</sub> du signal.</li>
-      <li><strong>Mesure de la période</strong> : chaque repère est pointé à ± 0,05 ms près (demi-largeur = pas du curseur). Incertitude de type B, loi <strong>rectangulaire</strong> : u = demi-étendue / √3 pour un pointé ; les deux pointés sont indépendants, donc u(<em>d</em>) = √2 × 0,05 / √3 ms ≈ 0,04 ms ; l’incertitude relative sur <em>T</em> = {avecIndices('frac(d|n)')} est u{avecIndices('frac(d|d)')} (le nombre <em>n</em> est compté exactement). Mesurer plusieurs périodes d’un coup réduit l’incertitude relative.</li>
-      <li><strong>Puissance relative</strong> : P<sub>rel</sub> = Σ <em>a</em>²/2 pour les composantes qui varient (moyenne sur un nombre entier de périodes) : la composante continue <em>u</em><sub>0</sub> n’en fait pas partie, car elle ne fait pas vibrer l’air. Elle est proportionnelle à la puissance acoustique moyenne ; l’unité est arbitraire, la référence est 0,50 (son pur d’amplitude 1).</li>
-      <li><strong>Niveau d’intensité sonore</strong> : <em>L</em> = 10 log({avecIndices('frac(I|I_0)')}), avec <em>I</em><sub>0</sub> = 1,0 × 10⁻¹² W·m⁻². Source <strong>ponctuelle et isotrope</strong>, en <strong>champ libre</strong> (ni sol, ni murs, ni absorption par l’air), donc <em>I</em> = {avecIndices('frac(P|4π)')}<em>r</em>². Plusieurs sources identiques placées au même point sont <strong>indépendantes</strong> : leurs puissances s’ajoutent (deux sources de même fréquence et en phase pourraient interférer, ce qui n’est pas modélisé).</li>
-      <li><strong>Écoute</strong> : le « bruit » entendu est un bruit blanc (spectre continu), alors que l’écran montre 60 raies. Le volume réel dépend de votre appareil ; il est plafonné ici. L’amplitude à l’écran n’est pas étalonnée en décibels, et on ne tient pas compte de la sensibilité de l’oreille selon la fréquence.</li>
+    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.55 }}>
+      <li><strong>Timbres simplifiés</strong> : les amplitudes des raies du violon, de la clarinette, de la flûte et de la cloche sont inventées, dans l’esprit des vrais instruments. Une vraie clarinette a aussi des harmoniques pairs, plus faibles.</li>
+      <li><strong>Note tenue</strong> : ni attaque ni extinction, qui comptent aussi dans le timbre. L’écoute ajoute une attaque et un léger vibrato, absents des courbes.</li>
+      <li><strong>Notes</strong> : si₂ et si₃ sont arrondis à 250 et 500{NB}Hz (au lieu de 247 et 494{NB}Hz).</li>
+      <li><strong>Mouvements</strong> ralentis et très agrandis ; tension du micro proportionnelle à la surpression.</li>
+      <li><strong>Fête en plein air</strong> : son émis de la même façon dans toutes les directions, sans écho ni sol qui réfléchit, enceintes au même endroit. Valeur de départ inventée : 90{NB}dB à 1,0{NB}m. L’enceinte et le sonomètre sont agrandis ; les distances sont à l’échelle.</li>
+      <li><strong>Écoute</strong> : le volume ne correspond pas aux décibels affichés, et ses variations sont adoucies pour rester audibles.</li>
     </ul>);
-  const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
-  const NOMS_PARC = ['1. Spectre, hauteur et timbre', '2. Composante continue et sons non périodiques', '3. Niveau sonore'];
+  const panneauHypo = <Section titre="Hypothèses et modèle" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section>;
+  function bloc(cle, titre, contenu) { return <Section key={cle} titre={titre} ouvert={ouv[cle]} onBascule={() => setOuv(o => ({ ...o, [cle]: !o[cle] }))}>{contenu}</Section>; }
   const finParcours = (
-    <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      {parc < 3 && <button onClick={() => setParc(parc + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Parcours {parc + 1} : {NOMS_PARC[parc].slice(3).toLowerCase()}</button>}
-      <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
-      <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0369a1')}><Pic n="target"/>Défis</button>
+    <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
+      {parc === 1 && <button type="button" onClick={() => setParc(2)} style={styleBouton(true, ORANGE_GUIDE)}>Parcours 2 : niveau sonore</button>}
+      <button type="button" onClick={() => changerMode('explore')} style={styleBouton(true, VERT)}><Pic n="search"/>Exploration libre</button>
+      <button type="button" onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défis</button>
     </span>);
 
-  // ---------- scène « spectre et timbre » ----------
-  const cleSon = dd?.type === 'freq' ? dd.timbre : sy.preset;
-  const aProfil = !!PROFILS_AUDIO[cleSon] && type !== 'bruit';
-  const etatSon = { comps, bruit: type === 'bruit', vol, naturel, cle: cleSon };
-  const cleComps = comps.map(c => `${Math.round(c.f * 100)}:${Math.round(c.a * 1000)}`).join('|');
-  const etatRef = useRef(etatSon), { joue: sonJoue, maj: majSon } = audio;
-  useEffect(() => { etatRef.current = etatSon; });
-  useEffect(() => { if (sonJoue) majSon(etatRef.current); }, [sonJoue, majSon, cleComps, vol, naturel, cleSon, type]);
-  const ecoute = (
-    <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-      <button onClick={() => (audio.joue ? audio.arreter() : audio.demarrer(etatSon))} aria-pressed={audio.joue} style={stylePetitBouton(audio.joue, COUL)}><Pic n="signal"/>{audio.joue ? 'Arrêter le son' : 'Écouter'}</button>
-      <label style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>Volume
-        <input type="range" min="10" max="100" step="10" value={vol} onChange={e => setVol(parseInt(e.target.value, 10))} aria-label="Volume d’écoute" aria-valuetext={`${vol} pour cent`} style={{ width: 90 }}/></label>
-      {aProfil && <label style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}><input type="checkbox" checked={naturel} onChange={e => setNaturel(e.target.checked)}/>Son naturel</label>}
-      {audio.erreur && <span role="status" style={{ fontSize: 12.5, color: '#b91c1c' }}>{audio.erreur}</span>}
-    </div>);
-  const barreEcoute = ((dd ? dd.type === 'freq' : scene === 'synthe')) && depuis('violon') && (
-    <div className="so-barre" role="group" aria-label="Écoute du son">{ecoute}</div>);
-  const boiteTemps = (
-    <div style={{ ...styleBoite, ...cadre('temps') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Évolution temporelle <span style={{ fontWeight: 600, fontSize: 13, color: KIT.txt2 }}>({dd?.type === 'freq' ? 'son à identifier' : M.PRESETS[sy.preset]?.nom || 'Réglage personnel'}{dd || type !== 'periodique' ? '' : ' · son périodique'})</span></div>
-      <Temps u={u} fen={fen} t1={t1} t2={t2} avecRepères={depuis('repere')} aria={`Évolution de la tension en fonction du temps sur ${fen} millisecondes, ${type === 'bruit' ? 'signal irrégulier' : type === 'nonper' ? 'signal qui ne se répète pas' : 'signal périodique'}`}/>
-      {depuis('repere') && <div role="group" aria-label="Placer les repères" className={enGuide ? 'so-apparait' : undefined} style={{ background: '#f1f5f9', borderRadius: 10, padding: '6px 10px', marginTop: 8 }}>
-        <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700 }}>Placer les repères (curseurs, ou flèches du clavier)</div>
-        {[['t1', 'Repère 1 (orange)', t1, COUL_B], ['t2', 'Repère 2 (bleu)', t2, '#1d4ed8']].map(([k, n, vv, c]) => <label key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: KIT.txt, marginTop: 4 }}><span style={{ fontWeight: 700, minWidth: 130 }}>{n}</span>
-          <input type="range" aria-label={n} aria-valuetext={`${nbf(vv, 2)} millisecondes`} min={0} max={fen} step={0.05} value={vv} onChange={e => setS({ [k]: parseFloat(e.target.value) })} style={{ flex: 1, minHeight: 32, accentColor: c }}/></label>)}
-      </div>}
-    </div>);
-  const masqueSpectre = dd?.type === 'freq';
-  const boiteSpectre = (
-    <div style={{ ...styleBoite, ...cadre('spectre') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Spectre en amplitude</div>
-      {masqueSpectre ? <div style={{ fontSize: 14, color: KIT.txt2, padding: '18px 8px', textAlign: 'center', border: `1px dashed ${KIT.bord}`, borderRadius: 10 }}>Spectre masqué dans ce défi : mesurez la période sur la courbe.</div>
-        : <Spectre comps={comps} u0={cfg.u0} fmax={fmax} type={type} aria={type === 'bruit' ? 'Spectre d’un bruit : de nombreuses raies de fréquences quelconques' : `Spectre : ${comps.length} raie${comps.length > 1 ? 's' : ''}${type === 'periodique' ? `, fondamental à ${cfg.f1} hertz` : ', fréquences sans rapport simple'}`}/>}
-      {!masqueSpectre && <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>{type === 'periodique' ? 'Les raies sont aux multiples de la fréquence du fondamental (étiquettes en Hz).' : type === 'nonper' ? 'Les fréquences des raies n’ont pas de rapport simple entre elles.' : 'Les fréquences et les phases sont quelconques.'}</div>}
-    </div>);
-  const boutonRetablir = etapeARetablir && <button onClick={rendreBase} style={{ ...styleBouton(true, '#b45309'), marginBottom: 8 }}>Rétablir le réglage de cette étape</button>;
-  const sceneSynthe = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{boutonRetablir}{depuis('violon') && <div className={enGuide ? 'so-apparait' : undefined} style={{ ...styleBoite, ...cadre('reglages') }}>{dd?.type === 'freq' ? null : <>
-    <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Timbre</div>
-    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-      {Object.entries(M.PRESETS).map(([k, p]) => <button key={k} onClick={() => setSy(s => ({ ...s, preset: k, a: p.a.slice() }))} aria-pressed={sy.preset === k} style={stylePetitBouton(sy.preset === k, COUL)}>{k === 'pur' ? 'Son pur' : k === 'creux' ? 'Fondamental faible' : k === 'nonper' ? 'Non périodique' : p.nom.split(' (')[0]}</button>)}</div>
-      </>}</div>}{boiteTemps}{boiteSpectre}</div>);
-
-  const reglagesSynthe = (
-    <div className={enGuide ? 'so-apparait' : undefined} style={{ ...styleBoite, ...cadre('reglages') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Réglages</div>
-      {dd?.type === 'freq' ? <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 8 }}>Son de timbre {M.PRESETS[dd.timbre].nom.toLowerCase()}, fondamental inconnu.</div> : <>
-        {depuis('hauteur') && <Curseur nom="Fréquence du fondamental f1" valeur={sy.f1} onChange={v => setS({ f1: v })} min={100} max={1000} pas={10} unite="Hz" decimales={0} couleur={COUL}/>}
-        {sy.preset !== 'bruit' && depuis('amplitude') && <>
-          <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, margin: '4px 0' }}>{type === 'nonper' ? 'Amplitudes des 6 composantes' : 'Amplitudes du fondamental et des harmoniques'}</div>
-          <div className="so-amp">{sy.a.map((v, i) => <Curseur key={i} nom={type === 'nonper' ? `Composante ${i + 1}` : i === 0 ? 'a1 (fondamental)' : `a${i + 1} (rang ${i + 1})`} valeur={v} onChange={x => setSy(s => ({ ...s, preset: s.preset === 'nonper' ? 'nonper' : 'perso', a: s.a.map((y, j) => (j === i ? x : y)) }))} min={0} max={1} pas={0.05} decimales={2} couleur={COUL}/>)}</div>
-          </>}
-        {sy.preset !== 'bruit' && depuis('continue') && <Curseur nom="Composante continue u0" valeur={sy.u0} onChange={v => setS({ u0: v })} min={0} max={1} pas={0.1} unite="" decimales={1} couleur="#b45309"/>}
-      </>}
-      {!enGuide && <><div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Fenêtre de temps affichée</div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>{[10, 20, 40].map(x => <button key={x} onClick={() => setS({ fen: x, t1: Math.min(sy.t1, x), t2: Math.min(sy.t2, x) })} aria-pressed={sy.fen === x} style={stylePetitBouton(sy.fen === x, '#475569')}>{x} ms</button>)}</div></>}
-    </div>);
-
-  const mesuresSynthe = (
-    <div className={enGuide ? 'so-apparait' : undefined} style={{ ...styleBoite, ...cadre('mesures') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Mesures</div>
-      <LigneMesure nom="Repère 1 (orange)" valeur={`${nbf(t1, 2)}${NB}ms`} couleur={COUL_B}/>
-      <LigneMesure nom="Repère 2 (bleu)" valeur={`${nbf(t2, 2)}${NB}ms`} couleur="#1d4ed8"/>
-      <LigneMesure nom="Durée d entre les repères" valeur={`${nbf(d, 2)}${NB}ms`}/>
-      {!enGuide && <Curseur nom="Nombre de périodes comptées entre les repères" valeur={sy.n} onChange={v => setS({ n: v })} min={1} max={20} pas={1} decimales={0} couleur="#475569"/>}
-      {!dd && apres('mesureT') && <LigneMesure nom={`Période T = d / ${nP}`} valeur={d > 0 ? `${nbf(Tmes, 2)}${NB}ms` : '–'} couleur="#15803d"/>}
-      {!dd && apres('freq') && <LigneMesure nom="Fréquence f = 1 / T" valeur={d > 0 ? `${nbf(fmes, 0)}${NB}Hz` : '–'} couleur="#15803d"/>}
-      {!dd && !enGuide && d > 0 && <LigneMesure nom="Incertitude relative sur T" valeur={`${nbf(M.incertitudeRelPeriode(0.05, d) * 100, 1)} %`}/>}
-      {!dd && mode === 'explore' && type === 'periodique' && <LigneMesure nom="Fondamental réglé f1" valeur={`${sy.f1}${NB}Hz`}/>}
-      {!dd && depuis('amplitude') && <LigneMesure nom="Puissance acoustique relative Σ a²/2" valeur={nbf(P, 3)} couleur={COUL}/>}
-      {!dd && depuis('amplitude') && <LigneMesure nom="Référence : son pur, a1 = 1" valeur="0,500"/>}
-      {!dd && apres('niveau') && <LigneMesure nom="Variation de niveau (relative à la référence)" valeur={`${dL >= 0 ? '+' : '−'}${nbf(Math.abs(dL), 1)}${NB}dB`} couleur="#15803d"/>}
-    </div>);
-
-  // ---------- scène « niveau sonore » ----------
-  const sceneNiveau = (
-    <div style={{ ...styleBoite, ...cadre('scene') }}>
-      {boutonRetablir}
-      <SceneNiveau P={Pw} r={nv.r} n={nv.n} L={L} cacheL={!afficheL}/>
-      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 4 }}>Source ponctuelle, en champ libre (sans sol ni mur réfléchissant). Chaque source émet la puissance acoustique <em>P</em> indiquée.</div>
-    </div>);
-  const reglagesNiveau = (
-    <div className={enGuide ? 'so-apparait' : undefined} style={{ ...styleBoite, ...cadre('reglages') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Réglages</div>
-      {!enGuide && <div style={{ marginBottom: 8 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}><span>Puissance P d’une source</span><span style={{ color: KIT.txt }}>10<sup>{nv.k}</sup>{NB}W</span></div>
-        <input type="range" min={-6} max={0} step={1} value={nv.k} onChange={e => setNv(x => ({ ...x, k: parseInt(e.target.value, 10) }))} aria-label="Puissance d’une source (exposant de 10, en watts)" aria-valuetext={`10 puissance ${nv.k} watt`} style={{ width: '100%', accentColor: COUL }}/>
-      </div>}
-      <Curseur nom="Distance r à la source" valeur={nv.r} onChange={v => setNv(s => ({ ...s, r: v }))} min={1} max={50} pas={0.5} unite="m" decimales={1} couleur="#b45309"/>
-      {depuis('sources') && <><div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Nombre de sources identiques</div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{[1, 2, 3, 4, 10].map(x => <button key={x} onClick={() => setNv(s => ({ ...s, n: x }))} aria-pressed={nv.n === x} style={stylePetitBouton(nv.n === x, COUL)}>{x}</button>)}</div></>}
-    </div>);
-  const mesuresNiveau = (
-    <div className={enGuide ? 'so-apparait' : undefined} style={{ ...styleBoite, ...cadre('mesures') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Mesures</div>
-      <LigneMesure nom="Puissance totale n × P" valeur={`${nbm(nv.n * Pw * 1000, 3)}${NB}mW`}/>
-      <LigneMesure nom="Distance r" valeur={`${nbf(nv.r, 1)}${NB}m`}/>
-      {(!enGuide || (apres('surface') && idE !== 'L2')) && <LigneMesure nom="Surface S = 4π r²" valeur={`${nbf(M.surfaceSphere(nv.r), 2)}${NB}m²`}/>}
-      {afficheI && <LigneMesure nom="Intensité I = n P / S" valeur={`${sci(I, 3)}${NB}W·m⁻²`} couleur="#15803d"/>}
-      {afficheL && <LigneMesure nom="Niveau L = 10 log(I / I0)" valeur={`${nbf(L, 1)}${NB}dB`} couleur="#15803d"/>}
-      {!enGuide && <LigneMesure nom="Seuil I0" valeur={`1,0 × 10⁻¹²${NB}W·m⁻²`}/>}
-    </div>);
-
-  // ---------- défis « timbre » et « niveau » : vues dédiées ----------
-  const vueTimbre = dd?.type === 'timbre' && (() => {
-    const tous = [{ id: 'Réf.', ...dd.ref }, ...dd.cands], fm = M.fmaxSpectre(6 * Math.max(...tous.map(c => c.f)) * 0.78);
-    return (
-      <div className="so-mini">{tous.map(c => {
-        const cs = M.composantes({ preset: c.timbre, f1: c.f, a: M.PRESETS[c.timbre].a, u0: 0 });
-        return (<div key={c.id} style={{ ...styleBoite, padding: '10px 12px', outline: dd.choix === c.id ? '3px solid #0369a1' : 'none' }}>
-          <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{c.id === 'Réf.' ? 'Son de référence' : `Son ${c.id}`}</div>
-          <Spectre comps={cs} u0={0} fmax={fm} type="periodique" H={170} W={400} aria={`Spectre du ${c.id === 'Réf.' ? 'son de référence' : `son ${c.id}`} : fondamental à ${c.f} hertz`}/></div>);
-      })}</div>);
-  })();
-  const vueNiveau = dd?.type === 'niveau' && (
-    <div style={styleBoite}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Situation de départ</div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
-        <div role="img" aria-label={`Sonomètre : ${dd.L1} décibels`} style={{ background: '#0f172a', color: '#a7f3d0', fontFamily: 'monospace', fontSize: 30, fontWeight: 700, borderRadius: 10, padding: '10px 18px', letterSpacing: 1 }}>{dd.L1}{NB}dB</div>
-        <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.5, flex: '1 1 220px' }}>{dd.r1 !== undefined ? <>mesuré à {nbf(dd.r1, 0)}{NB}m de la source.</> : <>niveau produit par une machine seule.</>}</div>
-      </div>
-      <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 8 }}>Source ponctuelle, champ libre, sources indépendantes (voir les hypothèses de travail).</div>
-    </div>);
-
-  const aEssayer = (
-    <div style={styleBoite}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>À essayer</div>
-      <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Mesurez la période d’un son complexe : change-t-elle quand on modifie les amplitudes des harmoniques ?</li>
-        <li>Mettez le fondamental à 100 Hz puis à 1 000 Hz avec le timbre violon : qu’est-ce qui reste identique sur le spectre (les rapports d’amplitudes) ?</li>
-        <li>Choisissez « Fondamental faible » : la période du signal est-elle celle du fondamental ou celle de l’harmonique le plus fort ?</li>
-        <li>Réglez deux harmoniques à 0 pour obtenir une clarinette : quels rangs sont absents ?</li>
-        <li>Doublez l’amplitude de tous les harmoniques : par combien la puissance est-elle multipliée ?</li>
-        <li>Écoutez le son pur, puis le violon à la même fréquence : qu’est-ce qui change à l’oreille ?</li>
-        <li>Niveau sonore : à quelle distance une source de 1 mW tombe-t-elle sous 60 dB ? Et si on met 10 sources ?</li>
-      </ul>
-    </div>);
-  const retenir = (
-    <ARetenir>
-      <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-        <li>son pur : une raie ; son musical : fondamental <em>f</em><sub>1</sub> et harmoniques <em>n</em> <em>f</em><sub>1</sub></li>
-        <li>hauteur : fondamental ; timbre : amplitudes relatives des harmoniques</li>
-        <li>puissance moyenne ∝ amplitude²</li>
-        <li><em>L</em> = 10 log({avecIndices('frac(I|I_0)')}) ; <em>I</em> = {avecIndices('frac(P|4π)')}<em>r</em>² ; distance × 2 : − 6 dB ; deux sources : + 3 dB</li>
-      </ul>
-    </ARetenir>);
-
-  const zoneScene = dd ? (dd.type === 'freq' ? sceneSynthe : dd.type === 'timbre' ? vueTimbre : vueNiveau) : scene === 'synthe' ? sceneSynthe : sceneNiveau;
-  const montreReglS = depuis('hauteur'), montreMesS = depuis('repere');
-  const colDroite = dd ? (dd.type === 'freq' ? <>{reglagesSynthe}{mesuresSynthe}</> : null)
-    : scene === 'synthe' ? ((montreReglS || montreMesS) ? <>{montreReglS && reglagesSynthe}{montreMesS && mesuresSynthe}</> : null)
-    : <>{depuis('dist') && reglagesNiveau}{mesuresNiveau}</>;
   return (
-    <div style={{ ...cardStyle, textAlign: 'left' }}>
+    <div ref={refL} style={{ ...cardStyle, textAlign: 'left' }}>
+      <StyleForces/>
       <style>{`
         .so-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
-        .so-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
-        .so-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
-        .so-pri { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); }
-        .so-pri.pile { grid-template-columns: minmax(0, 1fr); }
-        .so-barre { position: sticky; bottom: 0; z-index: 20; background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -2px 10px rgba(15, 23, 42, .12); margin-top: 8px; }
-        .so-apparait { animation: so-fondu .35s ease-out both; }
-        @keyframes so-fondu { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-        @media (prefers-reduced-motion: reduce) { .so-apparait { animation: none; } }
-        .so-amp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
-        .so-mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        @media (min-width: 901px) { .so-l1.cote .so-carte { order: 2; } .so-l1.cote .so-main { order: 1; } }
-        @media (max-width: 900px) { .so-l1.cote, .so-pri { grid-template-columns: minmax(0, 1fr); } }
-        @media (max-width: 520px) { .so-amp, .so-mini { grid-template-columns: minmax(0, 1fr); } }
+        @media (min-width: 900px) { .so-l1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } }
+        .so-ex { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; max-width: 1100px; margin: 0 auto; }
+        @media (min-width: 1000px) { .so-ex { grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr); } }
+        .so-col { display: grid; gap: 8px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+        .so-ex > *, .so-l1 > * { min-width: 0; }
+        .sp-touche:focus-visible rect { stroke: #dc2626; stroke-width: 3; }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Son : spectre, hauteur, timbre et niveau sonore</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
-      {!enGuide && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Un son est une onde périodique ou non : on le décrit par sa <strong>courbe</strong> (évolution temporelle), son <strong>spectre</strong> (fréquences des composantes), sa <strong>hauteur</strong> (fondamental), son <strong>timbre</strong> (amplitudes des harmoniques) et son <strong>niveau</strong> en décibels.</div>}
-      {!enDefi && depuis('niveau') && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-        {[['synthe', 'Spectre et timbre'], ['niveau', 'Niveau sonore']].map(([k, l]) => <button key={k} onClick={() => { setScene(k); audio.arreter(); }} aria-pressed={scene === k} style={stylePetitBouton(scene === k, COUL)}>{l}</button>)}
-      </div>}
-      <div className={`so-l1${mode !== 'explore' ? ' cote' : ''}`}>
-        {enGuide ? <div className="so-carte">
+      {!enExplore && <div className="so-l1">
+        {enGuide ? <div>
           <div role="group" aria-label="Choix du parcours" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8, fontSize: 13.5 }}>
             <span style={{ color: KIT.txt2 }}>Parcours :</span>
-            {NOMS_PARC.map((l, i) => <button key={i} onClick={() => setParc(i + 1)} aria-pressed={parc === i + 1} style={{ ...styleBouton(parc === i + 1, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
+            {NOMS_PARC.map((l, i) => <button key={l} type="button" onClick={() => setParc(i + 1)} aria-pressed={parc === i + 1} style={{ ...styleBouton(parc === i + 1, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
           </div>
-          <CarteParcours rang={parc} total={3} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="so-carte">{panneauHypo}</div> : null}
-        <div className="so-main">
-          {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'freq' ? suiviFreq : defi.type === 'timbre' ? suiviTimbre : suiviNiv}/></div>}
-          <div className={`so-pri${mode !== 'explore' || !colDroite ? ' pile' : ''}`}>
-            <div>{zoneScene}</div>
-            {colDroite && <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{colDroite}</div>}
-          </div>
+          <CarteParcours key={parc} rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          : defi ? <div style={styleBoite}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${g}`} etat={{ freq: suiviF, timbre: suiviT, niveau: suiviN }[g]}/></div> : <div/>}
+        <div style={enDefi && etroit ? { order: -1 } : undefined}>
+          {enGuide && (parc === 1 ? sceneP1() : sceneP2())}
+          {enDefi && <div>{sceneDefi()}</div>}
+          {enDefi && !etroit && <div style={{ marginTop: 10 }}>{panneauHypo}</div>}
         </div>
-      </div>
-      {!enDefi && depuis('bilan') && <div className="so-l2">{panneauHypo}</div>}
-      {mode === 'explore' && <div className="so-l2">{aEssayer}{retenir}</div>}
-      {barreEcoute}
+        {enDefi && etroit && panneauHypo}
+      </div>}
+      {enExplore && <div>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Seg label="Ce que l’on explore" valeur={vue} onChange={setVue} options={[['spectre', 'Le clavier et le spectre'], ['niveau', 'Le niveau sonore']]}/></div>
+        {vue === 'spectre' ? exploSpectre() : exploNiveau()}
+        <div style={{ maxWidth: 1100, margin: '10px auto 0', display: 'grid', gap: 8 }}>
+          {bloc('essayer', 'À essayer (questions pour explorer)', <ul style={{ ...ULS, fontSize: 14, color: KIT.txt }}>{vue === 'spectre' ? <>
+            <li>Gardez le violon, puis choisissez la clarinette : quelles raies ont disparu ?</li>
+            <li>Avec «{NB}fondamental faible{NB}», la hauteur est-elle celle de la plus grande raie ?</li>
+            <li>À partir du son pur, tirez des raies pour imiter la flûte : l’entendez-vous changer ?</li>
+            <li>Mettez à zéro les raies de rangs impairs : que devient la hauteur ?</li></> : <>
+            <li>Avec dix enceintes, à quelle distance retrouve-t-on les 90{NB}dB d’une seule enceinte à 1{NB}m ?</li>
+            <li>Trouvez deux façons de gagner 6{NB}dB sans déplacer le sonomètre.</li>
+            <li>Où le niveau baisse-t-il le plus vite : près de l’enceinte, ou loin d’elle ?</li></>}
+          </ul>)}
+          {bloc('retenir', 'À retenir (idées clés)', <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>{vue === 'spectre' ? <>{F_TF}{F_FN}<ul style={ULS}><li>Son pur : une raie. Son complexe : plusieurs raies.</li><li>Hauteur : fréquence du fondamental. Timbre : harmoniques et leurs amplitudes.</li></ul></> : <>{F_L}<ul style={ULS}><li>Puissance proportionnelle au carré de l’amplitude.</li><li>Intensité doublée : + 3{NB}dB. Distance doublée : − 6{NB}dB.</li></ul></>}</div>)}
+          {panneauHypo}
+        </div>
+      </div>}
+      {enGuide && idx >= ETAPES.length - 1 && <div style={{ marginBottom: 12 }}>{panneauHypo}</div>}
     </div>
   );
 }
