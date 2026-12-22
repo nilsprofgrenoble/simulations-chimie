@@ -202,8 +202,8 @@ function EntreeProfConnecte({ onStart }) {
 
 export function AccueilSite({ onStart, onCode, session, simulations, energyUrl }) {
   const profil = session?.profil;
-  const niveaux = { '2GT': 'Seconde', '1G': 'Première spé PC', '1STL': 'Première STL', TG: 'Terminale spé PC', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'Post-bac (BTS MDC / IUT)' };
-  const classes = { '2GT': 'ab-t2gt', '1G': 'ab-t1g', '1STL': 'ab-t1stl', TG: 'ab-ttg', TSTL: 'ab-ttstl', TSTI2D: 'ab-ttsti2d', BTS: 'ab-tbts' };
+  const niveaux = { '2GT': 'Seconde', '1G': 'Première spé PC', '1STL': 'Première STL', '1STI2D': 'Première STI2D', TG: 'Terminale spé PC', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'Post-bac (BTS MDC / IUT)' };
+  const classes = { '2GT': 'ab-t2gt', '1G': 'ab-t1g', '1STL': 'ab-t1stl', '1STI2D': 'ab-t1sti2d', TG: 'ab-ttg', TSTL: 'ab-ttstl', TSTI2D: 'ab-ttsti2d', BTS: 'ab-tbts' };
   const sansEmoji = s => s.replace(/^[^\p{L}\d]+/u, '');
   const totalSims = CHAPITRES.reduce((t, c) => t + c.sims.length, 0);
   return (

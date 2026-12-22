@@ -25,8 +25,8 @@ const ThemesAccueil = lazy(() => import("./simulations/ThemePage").then(m => ({ 
 // ============================================================
 const CHAPITRES = TOUS_CHAPITRES.map(c => ({ ...c, sims: c.sims.filter(id => !SIMS_HORS_MENU.has(id)) })).filter(c => c.sims.length > 0);
 const sansEmoji = s => s.replace(/^[^\p{L}\d]+/u, '');
-const NOMS = { '2GT': 'Seconde', '1G': 'Première spé', '1STL': 'Première STL', TG: 'Terminale spé', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'Post-bac' };
-const COULEURS = { '2GT': ['#f5a31a', '#3a2500'], '1G': ['#2cc4ae', '#04352d'], '1STL': ['#8fd14f', '#14300a'], TG: ['#f26b5b', '#3b0d08'], TSTL: ['#2563eb', '#ffffff'], TSTI2D: ['#c2410c', '#ffffff'], BTS: ['#5b4bdb', '#ffffff'] };
+const NOMS = { '2GT': 'Seconde', '1G': 'Première spé', '1STL': 'Première STL', '1STI2D': 'Première STI2D', TG: 'Terminale spé', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'Post-bac' };
+const COULEURS = { '2GT': ['#f5a31a', '#3a2500'], '1G': ['#2cc4ae', '#04352d'], '1STL': ['#8fd14f', '#14300a'], '1STI2D': ['#b45309', '#ffffff'], TG: ['#f26b5b', '#3b0d08'], TSTL: ['#2563eb', '#ffffff'], TSTI2D: ['#c2410c', '#ffffff'], BTS: ['#5b4bdb', '#ffffff'] };
 const abrege = k => (k === 'BTS' ? 'Post-bac' : k);
 const nbSims = k => CHAPITRES.filter(c => c.niveau === k).reduce((t, c) => t + c.sims.length, 0);
 const MAX_PUCES = 8;

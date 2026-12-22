@@ -22,14 +22,15 @@ const TXT = TEXTE, TXT2 = TEXTE2, BORD = BORDURE, VERT = ACCENT;
 
 // Disposition des niveaux dans le grand menu « Simulations » : une ligne par année (2GT seule, puis Première, puis Terminale, avec la TSTI2D sous la TSTL, puis Post-bac),
 // voie technologique à gauche et générale à droite. Un niveau absent de cette liste s'ajoute en bas, sur toute la largeur.
-const LIGNES_NIVEAUX = [['2GT'], ['1STL', '1G'], ['TSTL', 'TG', 'TSTI2D'], ['BTS']];   // TSTI2D : voie technologique, donc à gauche, sous TSTL
+const LIGNES_NIVEAUX = [['2GT'], ['1STL', '1G', '1STI2D'], ['TSTL', 'TG', 'TSTI2D'], ['BTS']];   // TSTI2D : voie technologique, donc à gauche, sous TSTL
 function disposerNiveaux(menus) {
   const parCle = Object.fromEntries(menus.map(m => [m.key, m])), places = new Set();
   const cases = [];
   LIGNES_NIVEAUX.forEach(ligne => {
     const presents = ligne.filter(k => parCle[k]);
-    if (ligne[0] === '1STL' && presents.length === 2) cases.push({ intitules: true });   // « Voie technologique » / « Voie générale » au-dessus des deux colonnes
+    if (ligne[0] === '1STL' && presents.includes('1G')) cases.push({ intitules: true });   // « Voie technologique » / « Voie générale » au-dessus des deux colonnes
     presents.forEach(k => { places.add(k); cases.push({ m: parCle[k], large: presents.length === 1 }); });
+    if (ligne[0] === '1STL' && presents.length === 3) cases.push({ vide: true });   // la case sous 1G reste vide : la Terminale commence sa propre ligne
   });
   menus.filter(m => !places.has(m.key)).forEach(m => cases.push({ m, large: true }));
   return cases;
@@ -161,7 +162,7 @@ export function EnTete({ menus, simulations, activeId, niveauActif, naviguer, se
 
   // Boutons des niveaux disposés en pyramide (grand menu et menu du téléphone) : sel = niveau surligné, choisir(clé) au clic
   const boutonsNiveaux = (sel, choisir) => (
-  disposerNiveaux(menusSims).map(({ m, large: pleine, intitules }) => m && m.key === 'THEMES' ? [
+  disposerNiveaux(menusSims).map(({ m, large: pleine, intitules, vide }) => vide ? <span key="vide" aria-hidden="true"/> : m && m.key === 'THEMES' ? [
                 // « Par thème » n'est pas un niveau : séparé par « ou » et dessiné autrement (autre façon de chercher)
                 <div key="ou-themes" aria-hidden="true" style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0 2px', color: TXT2, fontSize: 12, fontWeight: 700 }}>
                   <span style={{ flex: 1, height: 1, background: BORD }} />ou<span style={{ flex: 1, height: 1, background: BORD }} />

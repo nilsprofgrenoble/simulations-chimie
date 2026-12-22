@@ -43,17 +43,17 @@ export const themeDe = id => THEMES.find(t => t.id === id) || null;
 
 // ─── Niveaux, marches ──────────────────────────────────────────────────────
 // Rangs : 2GT < 1G = 1STL < TG = TSTL < BTS = outil. Un prérequis n'est jamais d'un rang supérieur à la simulation qui le demande.
-export const RANG = { '2GT': 0, '1G': 1, '1STL': 1, TG: 2, TSTL: 2, TSTI2D: 2, BTS: 3, OUTIL: 3 };   // TSTI2D : niveau en préparation (src/niveauxBrouillon.js)
+export const RANG = { '2GT': 0, '1G': 1, '1STL': 1, '1STI2D': 1, TG: 2, TSTL: 2, TSTI2D: 2, BTS: 3, OUTIL: 3 };   // TSTI2D : niveau en préparation (src/niveauxBrouillon.js)
 export const MARCHES = [
   { id: '2de', court: '2de', nom: 'Seconde', niveaux: ['2GT'] },
-  { id: '1re', court: '1re', nom: 'Première', niveaux: ['1G', '1STL'] },
+  { id: '1re', court: '1re', nom: 'Première', niveaux: ['1G', '1STL', '1STI2D'] },
   { id: 'tle', court: 'Tle', nom: 'Terminale', niveaux: ['TG', 'TSTL'] },
   { id: 'bts', court: 'BTS', nom: 'BTS et outils', niveaux: ['BTS', 'OUTIL'] },
 ];
 export const marcheDe = niveau => MARCHES.find(m => m.niveaux.includes(niveau)) || null;
-export const NOM_NIVEAU = { '2GT': '2GT', '1G': '1G', '1STL': '1STL', TG: 'TG', TSTL: 'TSTL', BTS: 'BTS', OUTIL: 'Outil' };
+export const NOM_NIVEAU = { '2GT': '2GT', '1G': '1G', '1STL': '1STL', '1STI2D': '1STI2D', TG: 'TG', TSTL: 'TSTL', BTS: 'BTS', OUTIL: 'Outil' };
 // « Voie » écrite devant le repère d'un lien « Revoir » (jamais de numéro de simulation sur la page)
-export const VOIE = { '2GT': 'Seconde', '1G': '1re générale', '1STL': '1STL', TG: 'Terminale générale', TSTL: 'Terminale STL', BTS: 'BTS', OUTIL: 'Outil' };
+export const VOIE = { '2GT': 'Seconde', '1G': '1re générale', '1STL': '1STL', '1STI2D': '1STI2D', TG: 'Terminale générale', TSTL: 'Terminale STL', BTS: 'BTS', OUTIL: 'Outil' };
 
 // ─── Notions (ancrées dans une capacité exigible, texte des programmes) ────────
 // sims : un numéro, ou { id, repere } quand la notion n'est qu'une partie d'une grande simulation (parcours et titre d'étape, lus dans le code).
@@ -218,7 +218,7 @@ const PAR_THEME = {
   LAB: [197, 204, 109, 112, 353, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 7, 41, 42, 189, 86, 90, 434, 440, 445, 447, 455, 458],
   FOR: [4, 14, 100, 217, 218, 397, 101, 146, 220, 221, 222, 223, 224, 225, 226, 234, 237, 243, 246, 444, 448, 449, 450, 451, 453, 454],
   MEC: [56, 59, 60, 67, 140, 48, 49, 50, 51, 52, 163, 162, 425, 426, 17, 26, 27, 28, 167, 168, 166, 213, 214, 175, 176, 177, 264, 265, 266, 267, 268, 269, 270],
-  ENE: [195, 106, 107, 108, 159, 71, 30, 31, 32, 215, 216, 235, 464, 236, 242, 212, 227, 228, 231, 232, 233, 238, 244, 245, 250, 251, 260, 261, 262, 263, 89, 379, 380],
+  ENE: [195, 106, 107, 108, 159, 71, 30, 31, 32, 215, 216, 235, 467, 464, 236, 242, 212, 227, 228, 231, 232, 233, 238, 244, 245, 250, 251, 260, 261, 262, 263, 89, 379, 380],
   SIG: [68, 69, 70, 72, 372, 374, 462, 463, 465, 466, 375, 410, 5, 6, 8, 15, 33, 44, 45, 46, 174, 316, 317, 315, 338, 384, 429],
   OND: [191, 190, 192, 150, 151, 427, 83, 84, 114, 116, 181, 182, 183, 211, 87, 88, 91, 321, 322, 323, 327, 328, 329, 337, 339, 383],
   // 428 « Lumière : spectre électromagnétique, sources et photons » (chapitre d'ondes de 1STL PCM) : règle 4, optique et photons → Lumière
@@ -514,6 +514,7 @@ const PRE = {
   463: [],
   465: [],
   466: [],
+  467: [],   // 1re STI2D : porte d’entrée du thème pour ce niveau
   464: [],   // Tle STI2D (en préparation) : porte d’entrée du thème pour ce niveau, pas de prérequis tant que la 1re STI2D n’a pas de simulation
   375: ['chaine-mesure'],
   410: ['loi-ohm', 'circuits'],
