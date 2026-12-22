@@ -3,7 +3,7 @@
 // exploiter tension, capacité, énergies massique et volumique, nombre de cycles pour une application.
 // Hypothèses : tension constante, décharge complète, masses et volumes des éléments seuls (piles, NiMH, plomb) ou d'une batterie complète (lithium-ion).
 // Sources : fiches Energizer E91, Yuasa NP12-12, Panasonic (NiMH AA) ; Wikipédia « LFP battery » et « Comparison of battery types » (volumes, cycles) ;
-// guide Bosch et fiche PowerPack 400 (36 V, 11 Ah, environ 2,5 kg). Capacité d'une pile AA (2,5 Ah) : valeur à petit courant, hypothèse.
+// guide Bosch et fiche PowerPack 400 (36 V, 11 Ah, environ 2,5 kg). Capacité d'une pile AA (2,5 Ah) : valeur à petit courant (fiche E91NA0426 : environ 2,6 Ah à 100 mA, 1,6 Ah à 500 mA).
 export const NB = '\u00a0';
 export const nbf = (v, d = 1) => { const s = Number(v).toFixed(d).replace('.', ','); return Math.abs(v) >= 10000 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, NB) : s; };
 export const S_PAR_H = 3600;

@@ -89,7 +89,7 @@ export function SimulationChoixSti2d() {
       texte: <>Essayons des piles alcalines AA : 1,5{NB}V et 2,5{NB}Ah chacune. Il en faut <strong>24 en série</strong> pour 36{NB}V. Une rangée stocke alors 36 × 2,5 = 90{NB}Wh. On branche des rangées identiques <strong>en parallèle</strong> : leurs capacités s’ajoutent, la tension reste 36{NB}V.</>,
       tache: { type: 'num', q: 'Nombre de rangées pour atteindre 360 Wh', unite: '', vrai: 4, tol: 0.001, cs: 1, affiche: v => nbf(v, 0),
         calcul: () => ['360 Wh divisés par 90 Wh par rangée = 4 rangées.', '4 × 24 = 96 piles.'], pieges: [[144, 'Une rangée de 24 piles stocke 90 Wh, pas 2,5 Wh.'], [96, 'C’est le nombre de piles. On demande le nombre de rangées.']],
-        expl: '4 rangées, soit 96 piles… à jeter chaque soir, puisqu’une pile ne se recharge pas.', indice: 'Combien de fois 90 Wh dans 360 Wh ?' } },
+        expl: '4 rangées, soit au moins 96 piles… à jeter chaque soir, puisqu’une pile ne se recharge pas.', indice: 'Combien de fois 90 Wh dans 360 Wh ?' } },
     { id: 'plomb', titre: 'Le plomb sur la balance',
       texte: <>Les piles sont écartées. Voici des accumulateurs au plomb : des batteries de 12{NB}V et 12{NB}Ah, <strong>trois en série</strong>. La balance ne compte que la batterie.</>,
       tache: { type: 'qcm', q: 'Que donne l’ensemble des trois ?', ordreFixe: true, bonne: 1,
@@ -234,7 +234,7 @@ export function SimulationChoixSti2d() {
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.55 }}>
       <li><strong>Cahiers des charges, intensités et tableau des défis : inventés</strong>, mais réalistes.</li>
       <li><strong>Énergie E = U × Q</strong> : tension supposée constante et décharge complète. La tension imprimée sur l’étiquette est la tension dite nominale ; la <strong>tension à vide</strong>, mesurée sans rien brancher, est un peu différente.</li>
-      <li><strong>Pile alcaline AA</strong> : 1,5{NB}V, 23{NB}g (fiche Energizer E91). La capacité de 2,5{NB}Ah vaut à petit courant : avec un courant plus fort, comme dans un vélo, elle est plus faible et il faudrait encore plus de piles.</li>
+      <li><strong>Pile alcaline AA</strong> : 1,5{NB}V, 23{NB}g (fiche Energizer E91). La capacité de 2,5{NB}Ah vaut à petit courant : d’après le graphique du fabricant, elle est d’environ 2,6{NB}Ah pour 0,1{NB}A et de 1,6{NB}Ah seulement pour 0,5{NB}A. Dans un vélo, il faudrait donc encore plus de piles.</li>
       <li><strong>Plomb</strong> : 12{NB}V, 12{NB}Ah, 4,0{NB}kg, 200 cycles en décharge complète (fiche Yuasa NP12-12). <strong>NiMH AA</strong> : 1,2{NB}V, 1,9{NB}Ah, 27{NB}g (fiche Panasonic).</li>
       <li><strong>Lithium-ion</strong> : NMC 36{NB}V, 11{NB}Ah, environ 2,5{NB}kg, proche d’une batterie de vélo du commerce (Bosch PowerPack 400). La masse de la LFP (3,5{NB}kg) et son assemblage sont inventés, cohérents avec 95 à 172{NB}Wh/kg.</li>
       <li><strong>Masses et volumes</strong> : piles, NiMH et plomb sans boîtier commun ; lithium-ion, batterie complète pour la masse, éléments seuls pour le volume. Énergies volumiques et cycles : Wikipédia (« LFP battery », « Comparison of battery types »).</li>
