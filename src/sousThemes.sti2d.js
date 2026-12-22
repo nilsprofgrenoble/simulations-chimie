@@ -1,5 +1,25 @@
 // Sous-thèmes des chapitres de terminale STI2D (niveau en préparation, src/niveauxBrouillon.js). Un sous-thème = une ou deux capacités exigibles du BO (annexe 3).
 export default {
+  'sti2-onde': [
+    { id: 'sti2spec-lire', nom: 'Lire un spectre : fondamental, harmoniques, composante continue', capacite: 'Exploiter un spectre d’amplitude d’un signal périodique pour déterminer la valeur absolue de la composante continue, l’amplitude et la fréquence du fondamental et des harmoniques présents.',
+      refs: ['34:sti2spec-sapp-legende', '37:prevoir:sti2spec-ana-chargeur', '37:prevoir:sti2spec-ana-faible'] },
+    { id: 'sti2spec-rang', nom: 'Fréquence du signal et rang d’un harmonique', capacite: 'Déterminer le rang d’un harmonique à partir de sa fréquence et de la fréquence du signal.',
+      refs: ['77:plausible:sti2spec-val-multiple', '36:sti2spec-calcul'] },
+    { id: 'sti2spec-timbre', nom: 'Hauteur et timbre d’un son', capacite: 'Définir et distinguer la notion de timbre et de hauteur.',
+      refs: ['34:sti2spec-sapp-accordeur', '37:prevoir:sti2spec-ana-diapason', '37:prevoir:sti2spec-ana-recul', '77:plausible:sti2spec-val-corde'] },
+    { id: 'sti2spec-transmettre', nom: 'Intervalle de fréquences à transmettre', capacite: 'Déterminer l’intervalle de fréquence nécessaire pour transmettre un signal comportant un ensemble d’harmoniques choisis.',
+      refs: ['77:plausible:sti2spec-val-enregistreur'] },
+  ],
+  'sti2-son': [
+    { id: 'sti2spec-lire', nom: 'Lire un spectre : fondamental, harmoniques, composante continue', capacite: 'Exploiter un spectre d’amplitude d’un signal périodique pour déterminer la valeur absolue de la composante continue, l’amplitude et la fréquence du fondamental et des harmoniques présents.',
+      refs: ['34:sti2spec-sapp-legende', '37:prevoir:sti2spec-ana-chargeur', '37:prevoir:sti2spec-ana-faible'] },
+    { id: 'sti2spec-rang', nom: 'Fréquence du signal et rang d’un harmonique', capacite: 'Déterminer le rang d’un harmonique à partir de sa fréquence et de la fréquence du signal.',
+      refs: ['77:plausible:sti2spec-val-multiple', '36:sti2spec-calcul'] },
+    { id: 'sti2spec-timbre', nom: 'Hauteur et timbre d’un son', capacite: 'Définir et distinguer la notion de timbre et de hauteur.',
+      refs: ['34:sti2spec-sapp-accordeur', '37:prevoir:sti2spec-ana-diapason', '37:prevoir:sti2spec-ana-recul', '77:plausible:sti2spec-val-corde'] },
+    { id: 'sti2spec-transmettre', nom: 'Intervalle de fréquences à transmettre', capacite: 'Déterminer l’intervalle de fréquence nécessaire pour transmettre un signal comportant un ensemble d’harmoniques choisis.',
+      refs: ['77:plausible:sti2spec-val-enregistreur'] },
+  ],
   'sti2-electrique': [
     { id: 'sti2puis-mesurer', nom: 'Puissance active et puissance apparente', capacite: 'Mesurer une puissance active P et apparente S en régime sinusoïdal.',
       refs: ['34:sti2puis-sapp-plaque', '34:sti2puis-sapp-mesures', '37:prevoir:sti2puis-ana-compteur', '77:plausible:sti2puis-val-cable'] },

@@ -124,6 +124,7 @@ import { STI1F_VAL } from './sti1ForcesExos.js';
 import { STI1CIRC_VAL } from './sti1CircuitExos.js';
 import { STI1SIG_VAL } from './sti1SignauxExos.js';
 import { STI2PUIS_VAL } from './sti2dPuissancesExos.js';
+import { STI2SPEC_VAL } from './sti2dSpectreExos.js';
 import { STI2DYN_VAL } from './sti2dPfdExos.js';
 import { OEIL1_VAL } from './oeil1Exos.js';
 import { COUL1_VAL } from './coul1Exos.js';
@@ -7157,7 +7158,7 @@ export const PLAUSIBLES = [
   ...ATT_VAL,
   ...NUM_VAL,
   ...POR_VAL,
-  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...JVT_VAL, ...LIN_VAL, ...STI2DYN_VAL, ...STI1CIRC_VAL, ...STI1SIG_VAL, ...STI2PUIS_VAL, ...RECT_VAL, ...ELL_VAL, ...EQT_VAL, ...CTL_VAL, ...VCOV_VAL, ...VAP_VAL, ...BCIN_VAL, ...BREC_VAL, ...ADH_VAL, ...PSUP_VAL, ...LGV_VAL, ...RGP_VAL, ...FPF_VAL, ...RMAT_VAL, ...EMEC_VAL, ...SXC_VAL, ...CMES_VAL, ...PSOL_VAL, ...PSYN_VAL, ...DSC_VAL, ...SPOLY_VAL, ...POLYM_VAL, ...PFIN_VAL, ...CHL_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL, ...CMP_VAL, ...BIE_VAL, ...CCT_VAL, ...DUR_VAL, ...TCP_VAL, ...AJD_VAL, ...ALC_VAL, ...ACI_VAL, ...ETQ_VAL, ...FDS_VAL, ...PROT_VAL, ...DCH_VAL, ...VPROC_VAL, ...EXTRSOLV_VAL, ...DSIMPLE_VAL, ...RECRIST_VAL, ...CCMPUR_VAL, ...FUSION_VAL, ...RDTPUR_VAL, ...CAPT_VAL, ...ETA1_VAL, ...AB1_VAL, ...SOL1_VAL, ...VSP1_VAL, ...ORG1_VAL, ...DIS1_VAL, ...CIN1_VAL, ...MVT1_VAL, ...INT1_VAL, ...OND1_VAL, ...OEM1_VAL, ...TIT1_VAL, ...SPC1_VAL, ...IDT1_VAL, ...TOR1_VAL, ...RGB_VAL, ...TORB_VAL, ...TORS_VAL, ...CONCLURE_VAL, ...JFI_VAL, ...ITA_VAL, ...INS1_VAL, ...CHM_VAL, ...ARD_VAL, ...ARD2_VAL, ...ARD3_VAL, ...ARD4_VAL, ...STI2P_VAL, ...STI1C_VAL, ...STI1M_VAL, ...STI1F_VAL, ...OEIL1_VAL, ...COUL1_VAL, ...LENT1_VAL, ...APP1_VAL, ...NUM1_VAL, ...ALI1_VAL,
+  ...FIB_VAL, ...MIR_VAL, ...TEL_VAL, ...RES_VAL, ...POL_VAL, ...LCD_VAL, ...DOP_VAL, ...CAP_VAL, ...JVT_VAL, ...LIN_VAL, ...STI2DYN_VAL, ...STI1CIRC_VAL, ...STI1SIG_VAL, ...STI2PUIS_VAL, ...STI2SPEC_VAL, ...RECT_VAL, ...ELL_VAL, ...EQT_VAL, ...CTL_VAL, ...VCOV_VAL, ...VAP_VAL, ...BCIN_VAL, ...BREC_VAL, ...ADH_VAL, ...PSUP_VAL, ...LGV_VAL, ...RGP_VAL, ...FPF_VAL, ...RMAT_VAL, ...EMEC_VAL, ...SXC_VAL, ...CMES_VAL, ...PSOL_VAL, ...PSYN_VAL, ...DSC_VAL, ...SPOLY_VAL, ...POLYM_VAL, ...PFIN_VAL, ...CHL_VAL, ...PAS_VAL, ...ELT_VAL, ...EDP_VAL, ...CV_VAL, ...TYR_VAL, ...CMP_VAL, ...BIE_VAL, ...CCT_VAL, ...DUR_VAL, ...TCP_VAL, ...AJD_VAL, ...ALC_VAL, ...ACI_VAL, ...ETQ_VAL, ...FDS_VAL, ...PROT_VAL, ...DCH_VAL, ...VPROC_VAL, ...EXTRSOLV_VAL, ...DSIMPLE_VAL, ...RECRIST_VAL, ...CCMPUR_VAL, ...FUSION_VAL, ...RDTPUR_VAL, ...CAPT_VAL, ...ETA1_VAL, ...AB1_VAL, ...SOL1_VAL, ...VSP1_VAL, ...ORG1_VAL, ...DIS1_VAL, ...CIN1_VAL, ...MVT1_VAL, ...INT1_VAL, ...OND1_VAL, ...OEM1_VAL, ...TIT1_VAL, ...SPC1_VAL, ...IDT1_VAL, ...TOR1_VAL, ...RGB_VAL, ...TORB_VAL, ...TORS_VAL, ...CONCLURE_VAL, ...JFI_VAL, ...ITA_VAL, ...INS1_VAL, ...CHM_VAL, ...ARD_VAL, ...ARD2_VAL, ...ARD3_VAL, ...ARD4_VAL, ...STI2P_VAL, ...STI1C_VAL, ...STI1M_VAL, ...STI1F_VAL, ...OEIL1_VAL, ...COUL1_VAL, ...LENT1_VAL, ...APP1_VAL, ...NUM1_VAL, ...ALI1_VAL,
   ...ONDES1G_VAL,
   ...NUC2GT_VAL,
   ...MAT2GT_VAL,

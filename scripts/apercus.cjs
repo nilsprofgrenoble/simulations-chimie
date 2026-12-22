@@ -21,6 +21,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
   471: { svg: 'Schéma électrique', curseur: false, n: 20, fps: 8, attente: 600 },
+  474: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
   473: { svg: 'Oscilloscope', curseur: false, n: 20, fps: 8, attente: 600 },
   472: { svg: 'Oscilloscope', curseur: false, n: 20, fps: 8, attente: 600 },
   470: { svg: 'Voiture sur une route', curseur: false, n: 24, fps: 8, attente: 300 },

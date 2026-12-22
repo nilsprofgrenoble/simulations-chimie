@@ -201,8 +201,8 @@ const CHAPITRES_TSTI2D = [
   { id: 'sti2-combustions', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-redox', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction : piles, accumulateurs et piles à combustible', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-acido-basique', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧪 Réactions chimiques acido-basiques', sims: [], domaines: [], aVenir: true },
-  { id: 'sti2-onde', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '〰️ Notion d’onde', sims: [], domaines: [], aVenir: true },
-  { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-onde', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '〰️ Notion d’onde', sims: [474], domaines: ['Spectre d’un signal périodique (Tle STI2D)'] },
+  { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [474], domaines: ['Spectre d’un signal périodique (Tle STI2D)'] },
   { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [], domaines: [], aVenir: true },
 ];
 // Niveaux en préparation (absents de NIVEAUX_CHAPITRES : ni accueil, ni « Je m'entraîne », ni choix de niveau de Mes classes ; menu de l'administrateur seulement)

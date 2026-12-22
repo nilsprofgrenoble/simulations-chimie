@@ -3363,6 +3363,33 @@ function genSti1circCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['P = U × I : en W.', 'E = P × Δt : en W·h si Δt est en heures.', '1 W·h = 3 600 J.'] };
 }
+// Sim 474 (Tle STI2D) : fréquence d'un harmonique de rang n d'après la période, ou rang d'après les fréquences : expression littérale puis un seul calcul
+function genSti2specCalcul() {
+  const fnn = <>f<sub>n</sub></>;
+  const [objet, T] = tire([['une trompette', 2], ['un violoncelle', 5], ['un accordéon', 2.5], ['un saxophone', 4], ['une sirène d’usine', 2], ['un orgue', 8], ['une contrebasse', 10], ['un moteur électrique', 5]]);
+  const f = 1000 / T, n = tire([3, 4, 5, 6]);
+  let intro, opts, aide, pieges, expl, vrai, quoi, unite;
+  if (Math.random() < 0.5) {
+    vrai = n * f; quoi = <>la fréquence {fnn}</>; unite = 'Hz';
+    intro = <>Le son produit par {objet} a une période T = <b>{FM.nbf(T, 1)}{NB}ms</b>. On cherche la fréquence {fnn} de son harmonique de rang n = <b>{n}</b>.</>;
+    opts = [<>{fnn} = <Frac haut="n" bas="T" /></>, <>{fnn} = n × T</>, <>{fnn} = <Frac haut="T" bas="n" /></>, <>{fnn} = <Frac haut="1" bas={<>n × T</>} /></>];
+    aide = <>{fnn} = n × f, avec f = <Frac haut="1" bas="T" />. T doit être en secondes : on divise les millisecondes par 1000.</>;
+    pieges = [[n / T, 'T est restée en millisecondes : convertissez en secondes.'], [f, 'C’est la fréquence du fondamental : multipliez par le rang.'], [(n + 1) * f, 'Le fondamental est de rang 1 : multipliez par n, pas par n + 1.']];
+    expl = <>T = {FM.nbf(T / 1000, 4)}{NB}s ; {fnn} = <Frac haut={n} bas={FM.nbf(T / 1000, 4)} /> = <b>{FM.nbf(vrai, 0)}{NB}Hz</b>.</>;
+  } else {
+    vrai = n; quoi = <>le rang n</>; unite = '';
+    intro = <>Le son produit par {objet} a une fréquence f = <b>{FM.nbf(f, 0)}{NB}Hz</b>. Son spectre contient une raie à {fnn} = <b>{FM.nbf(n * f, 0)}{NB}Hz</b>.</>;
+    opts = [<>n = <Frac haut={fnn} bas="f" /></>, <>n = <Frac haut="f" bas={fnn} /></>, <>n = {fnn} − f</>, <>n = f × {fnn}</>];
+    aide = <>La fréquence d’un harmonique est un multiple entier de f : {fnn} = n × f.</>;
+    pieges = [[1 / n, 'La fraction est à l’envers.'], [n - 1, 'Le fondamental est de rang 1 : on divise simplement les deux fréquences.'], [(n - 1) * f, 'On divise les deux fréquences, on ne les soustrait pas.']];
+    expl = <>n = <Frac haut={FM.nbf(n * f, 0)} bas={FM.nbf(f, 0)} /> = <b>{n}</b>.</>;
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 's0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Calculez d’un seul coup <b>{quoi}</b>{unite && <>, en {unite}</>}.</>, unite, vrai, tolRel: 0.02, csMin: 1, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['f = frac(1|T), avec T en secondes.', 'f_n = n × f : le rang n est un nombre entier.', 'Le fondamental est de rang 1.'] };
+}
 // Sim 473 (Tle STI2D) : facteur de puissance ou intensité efficace : expression littérale puis un seul calcul
 function genSti2puisCalcul() {
   const Ueff = <>U<sub>eff</sub></>, Ieff = <>I<sub>eff</sub></>;
@@ -10931,6 +10958,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti1c-calcul', groupe: 'Formules', titre: 'Variation d’énergie interne : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1cCalcul, domaine: 'Énergie interne et changement d’état (1re STI2D)' },
   { id: 'sti1m-calcul', groupe: 'Formules', titre: 'Accélération ou distance d’un véhicule : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mCalcul, domaine: 'Mouvement d’un véhicule (1re STI2D)' },
   { id: 'sti1circ-calcul', groupe: 'Formules', titre: 'Énergie d’un appareil électrique : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1circCalcul, domaine: 'Circuit électrique et énergie (1re STI2D)' },
+  { id: 'sti2spec-calcul', groupe: 'Formules', titre: 'Fréquence ou rang d’un harmonique : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2specCalcul, domaine: 'Spectre d’un signal périodique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
