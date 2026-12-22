@@ -831,6 +831,14 @@ export const RELATIONS_COMPLEMENTAIRES = {
   // thermique d’une paroi composée de plusieurs couches » ; « Définir le flux thermique … comme un débit d’énergie équivalent à une puissance » (E = Φ·Δt) ; « Déterminer
   // expérimentalement la résistance thermique d’une paroi » (Φ = P = U·I en régime permanent, P = U·I étant au programme de 1re STI2D, énergie électrique).
   // 1re STI2D, « Énergie interne » : conversion °C / K ; variation d’énergie interne d’un solide ou d’un liquide ; capacité thermique massique ; énergie massique de changement d’état.
+  // 1re STI2D, « Énergie mécanique » : vitesse moyenne ; vitesse et accélération comme dérivées (pentes) ; distance d = v·Δt.
+  'sti1-mecanique': [
+    "v_moy = frac(Δx|Δt)",
+    "v = frac(dx|dt)",
+    "a = frac(dv|dt)",
+    "a = frac(Δv|Δt)",
+    "d = v·Δt",
+  ],
   'sti1-interne': [
     "T = θ + 273,15",
     "ΔU = m·c·(T_f − T_i)",

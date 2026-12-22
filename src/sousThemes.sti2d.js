@@ -1,5 +1,13 @@
 // Sous-thèmes des chapitres de terminale STI2D (niveau en préparation, src/niveauxBrouillon.js). Un sous-thème = une ou deux capacités exigibles du BO (annexe 3).
 export default {
+  'sti1-mecanique': [
+    { id: 'sti1m-referentiel', nom: 'Référentiel et translation', capacite: 'Choisir un référentiel et caractériser un mouvement par rapport à celui-ci. Distinguer différents types de translation.',
+      refs: ['37:prevoir:sti1m-ana-roue', '37:prevoir:sti1m-ana-tapis'] },
+    { id: 'sti1m-vitesse', nom: 'Vitesse moyenne et mesures', capacite: 'Écrire et exploiter la relation entre distance parcourue, durée du parcours et vitesse moyenne. Mesurer des vitesses et accélérations dans le cas d’un mouvement rectiligne.',
+      refs: ['34:sti1m-sapp-troncon', '34:sti1m-sapp-trottinette'] },
+    { id: 'sti1m-derivees', nom: 'Courbes de position, de vitesse et d’accélération', capacite: 'Définir la vitesse comme la dérivée par rapport au temps de la position et l’accélération comme la dérivée par rapport au temps de la vitesse.',
+      refs: ['37:prevoir:sti1m-ana-bus', '37:prevoir:sti1m-ana-pente', '77:plausible:sti1m-val-train', '77:plausible:sti1m-val-ascenseur', '77:plausible:sti1m-val-freinage', '36:sti1m-calcul'] },
+  ],
   'sti1-interne': [
     { id: 'sti1c-temperature', nom: 'Température, agitation et énergie interne', capacite: 'Associer qualitativement la température d’un corps à l’agitation interne de ses constituants microscopiques. Convertir en kelvin, une température exprimée en degré Celsius et réciproquement.',
       refs: ['37:prevoir:sti1c-ana-kelvin'] },
