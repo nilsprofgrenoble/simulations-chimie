@@ -3478,6 +3478,32 @@ function genSti1sigCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Valeur moyenne : aire sous la courbe pendant une période, divisée par la période.', 'Sinusoïde sans composante continue : U_eff = frac(U_max|√2).', 'La valeur efficace sert à prévoir une puissance, pas la valeur moyenne.'] };
 }
+// Sim 481 (première STI2D) : épaisseur d'acier perdue, ou durée d'une anode sacrificielle : expression littérale puis un seul calcul
+function genSti1corrCalcul() {
+  const fr = (a, b) => <Frac haut={a} bas={b}/>; let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir, question;
+  if (Math.random() < 0.5) {
+    const [objet, v, t] = tire([['Un pieu de quai', 0.05, 20], ['Un pieu de ponton', 0.05, 15], ['Une palplanche d’écluse', 0.03, 40], ['Une bouée en acier', 0.08, 12], ['Un caisson de port', 0.04, 30], ['Une échelle de quai', 0.12, 8], ['Un corps-mort en acier', 0.06, 25], ['Une grille de barrage', 0.03, 30]]);
+    vrai = v * t; unite = 'mm'; quoi = 'l’épaisseur e d’acier perdue'; question = <>Calculez <b>{quoi}</b>.</>;
+    intro = <>{objet} en acier, sans protection, reste dans l’eau pendant t = <b>{t}{NB}ans</b>. La corrosion lui fait perdre en moyenne v = <b>{FM.nbf(v, 2)}{NB}mm par an</b>.</>;
+    opts = [<>e = v × t</>, <>e = {fr('v', 't')}</>, <>e = {fr('t', 'v')}</>, <>e = v + t</>]; aide = <>v est l’épaisseur perdue chaque année. Elle se répète pendant t années.</>;
+    pieges = [[t / v, 'On multiplie l’épaisseur perdue par an par le nombre d’années.'], [v / t, 'On multiplie l’épaisseur perdue par an par le nombre d’années.'], [v + t, 'On multiplie, on n’ajoute pas.'], [v, 'C’est la perte en une seule année.']];
+    expl = <>e = {FM.nbf(v, 2)} × {t} = <b>{FM.nbf(vrai, 2)}{NB}mm</b>.</>;
+    retenir = ['La corrosion consomme le métal : l’épaisseur diminue.', 'Épaisseur perdue : perte par an multipliée par la durée.'];
+  } else {
+    const [objet, met, m, v] = tire([['une cuve de chauffe-eau', 'magnésium', 0.3, 0.1], ['un petit voilier en acier', 'zinc', 1.2, 0.8], ['une écluse', 'zinc', 9, 1.5], ['un chalutier', 'zinc', 6, 2.4], ['une canalisation enterrée', 'magnésium', 7, 0.5], ['une plateforme en mer', 'aluminium', 90, 3.6], ['un ponton flottant', 'zinc', 3, 0.75], ['une éolienne en mer', 'aluminium', 100, 4]]);
+    vrai = m / v; unite = 'ans'; quoi = 'la durée t avant le remplacement'; question = <>Calculez <b>{quoi}</b>.</>;
+    intro = <>Un bloc {met === 'aluminium' ? 'd’' : 'de '}{met} protège {objet}. On le remplace quand il a perdu une masse m = <b>{FM.nbf(m, m % 1 ? 1 : 0)}{NB}kg</b>. Il perd v = <b>{FM.nbf(v, v % 1 ? (Math.round(v * 100) % 10 ? 2 : 1) : 0)}{NB}kg par an</b>.</>;
+    opts = [<>t = {fr('m', 'v')}</>, <>t = m × v</>, <>t = {fr('v', 'm')}</>, <>t = m − v</>]; aide = <>Cherchez combien de fois la masse v est contenue dans la masse m.</>;
+    pieges = [[m * v, 'On divise la masse à perdre par la masse perdue chaque année.'], [v / m, 'Le quotient est inversé.'], [m - v, 'C’est la masse qui reste à perdre après un an.']];
+    expl = <>t = {fr(FM.nbf(m, m % 1 ? 1 : 0), FM.nbf(v, v % 1 ? (Math.round(v * 100) % 10 ? 2 : 1) : 0))} = <b>{FM.nbf(vrai, 1)}{NB}ans</b>.</>;
+    retenir = ['Une anode sacrificielle s’oxyde à la place du fer : elle s’use.', 'On la remplace avant qu’elle ait disparu.'];
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: question, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir };
+}
 // Sim 477 (première STI2D) : électrons cédés par N atomes d'un métal, ou tension de piles identiques en série : expression littérale puis un seul calcul
 function genSti1pileCalcul() {
   let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir;
@@ -11076,6 +11102,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti2choix-calcul', groupe: 'Formules', titre: 'Énergie stockée ou capacité d’une batterie : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2choixCalcul, domaine: 'Énergie stockée, piles et accumulateurs (Tle STI2D)' },
   { id: 'sti2accu-calcul', groupe: 'Formules', titre: 'Masse formée dans un accumulateur : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2accuCalcul, domaine: 'Accumulateur, charge et décharge (Tle STI2D)' },
   { id: 'sti2pac-calcul', groupe: 'Formules', titre: 'Masse de dihydrogène consommée : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pacCalcul, domaine: 'Pile à combustible (Tle STI2D)' },
+  { id: 'sti1corr-calcul', groupe: 'Formules', titre: 'Épaisseur perdue ou durée d’une anode : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1corrCalcul, domaine: 'Corrosion et protection des métaux (1re STI2D)' },
   { id: 'sti1pile-calcul', groupe: 'Formules', titre: 'Électrons cédés ou piles en série : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1pileCalcul, domaine: 'Pile et transfert d’électrons (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
   { id: 'sti2dyn-calcul', groupe: 'Formules', titre: 'Accélération, force motrice ou résistance de l’air : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2dynCalcul, domaine: 'Principe fondamental de la dynamique (Tle STI2D)' },

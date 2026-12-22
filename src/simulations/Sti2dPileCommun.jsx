@@ -18,8 +18,8 @@ import { stylePetitBouton } from "../commun";
 export const NB = '\u00a0', ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ORANGE = '#c2410c', BLEU = '#0369a1', ROUGE = '#b91c1c', VIOLET = '#6d28d9';
 export const lisible = { stroke: '#fff', strokeWidth: 4, paintOrder: 'stroke', strokeLinejoin: 'round' };
 export const VITESSE = 46;                                         // unités par seconde, pour les électrons et les ions (très ralenti)
-export const METAL = { Zn: ['#dbe4ec', '#8b9bac'], Cu: ['#f0a878', '#b4562a'], Ag: ['#ffffff', '#b8c2cc'], Fe: ['#a8adb5', '#596069'], Al: ['#eef2f6', '#aab4be'] };
-export const IONS = { 'Zn²⁺': '#64748b', 'Cu²⁺': '#0284c7', 'Ag⁺': '#7c6f9c', 'Fe²⁺': '#4d8a4a', 'Al³⁺': '#7c8794' };
+export const METAL = { Zn: ['#dbe4ec', '#8b9bac'], Cu: ['#f0a878', '#b4562a'], Ag: ['#ffffff', '#b8c2cc'], Fe: ['#a8adb5', '#596069'], Al: ['#eef2f6', '#aab4be'], Mg: ['#e9e6dc', '#a39d8b'] };
+export const IONS = { 'Zn²⁺': '#64748b', 'Cu²⁺': '#0284c7', 'Ag⁺': '#7c6f9c', 'Fe²⁺': '#4d8a4a', 'Al³⁺': '#7c8794', 'Mg²⁺': '#7a7466' };
 export const SOLUTION = { 'Zn²⁺': ['#e2eef4', 0.9], 'Cu²⁺': ['#5bb8ea', 0.85], 'Ag⁺': ['#eceff5', 0.95], 'Fe²⁺': ['#cfe8c9', 0.9], 'Al³⁺': ['#e2eef4', 0.9] };
 // Outils de dessin partagés : texte à contour blanc, flèche pleine, interpolation, point sur une ligne brisée
 export const SVG = { width: '100%', display: 'block', margin: '0 auto', borderRadius: 14 };
@@ -67,7 +67,7 @@ export function Plaque({ x, y0, y1, metal, largeur = 24, use = 0, depot = 0, cou
 }
 
 // Un atome ou un ion, en boule
-function Boule({ x, y, nom, c, r = 21, op = 1 }) {
+export function Boule({ x, y, nom, c, r = 21, op = 1 }) {
   const sombre = Array.isArray(c), f = sombre ? c[0] : c;
   return <g opacity={op}><circle cx={x} cy={y} r={r} fill={f} stroke={sombre ? c[1] : '#fff'} strokeWidth="2.5"/><circle cx={x - r * 0.3} cy={y - r * 0.38} r={r * 0.26} fill="#fff" opacity="0.45"/><text x={x} y={y + 5.5} textAnchor="middle" fontSize="15" fontWeight="800" fill={sombre ? ENCRE : '#fff'}>{nom}</text></g>;
 }

@@ -256,7 +256,7 @@ export const COUVERTURE = [
     { th: 'Énergie', t: 'Énergie transportée par la lumière (1re STI2D)', e: 'avenir' },
     { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (1re STI2D)', e: 'avenir' },
     { th: 'Matière et matériaux', t: 'Combustions : équations et bilans (1re STI2D)', e: 'avenir' },
-    { th: 'Matière et matériaux', t: 'Oxydo-réduction, corrosion, piles (1re STI2D)', e: 'partiel', chap: 'sti1-redox', reste: 'corrosion et protection des métaux' },
+    { th: 'Matière et matériaux', t: 'Oxydo-réduction, corrosion, piles (1re STI2D)', e: 'ok', chap: 'sti1-redox' },
     { th: OND, t: 'Notion d’onde (1re STI2D)', e: 'avenir' },
     { th: OND, t: 'Ondes sonores (1re STI2D)', e: 'avenir' },
     { th: OND, t: 'Ondes électromagnétiques (1re STI2D)', e: 'avenir' },

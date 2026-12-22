@@ -83,6 +83,10 @@ export default {
       refs: ['77:plausible:sti1pile-val-charges', '37:prevoir:sti1pile-ana-percee'] },
     { id: 'sti1pile-pile', nom: 'Fonctionnement d’une pile', capacite: 'Analyser le fonctionnement d’une pile en termes de transfert d’électrons et de réaction d’oxydo-réduction. Étudier le fonctionnement d’une pile.',
       refs: ['34:sti1pile-sapp-bouton', '37:prevoir:sti1pile-ana-negatif', '37:prevoir:sti1pile-ana-jonction', '77:plausible:sti1pile-val-traversee', '77:plausible:sti1pile-val-cuivre'] },
+    { id: 'sti1corr-analyser', nom: 'Analyser une corrosion', capacite: 'Exploiter l’équation d’une réaction d’oxydo-réduction pour analyser une situation de corrosion d’un matériau.',
+      refs: ['34:sti1corr-sapp-pieu', '37:prevoir:sti1corr-ana-epave', '37:prevoir:sti1corr-ana-rivet', '77:plausible:sti1corr-val-equation-zinc', '36:sti1corr-calcul'] },
+    { id: 'sti1corr-proteger', nom: 'Protéger un métal, choisir un métal résistant', capacite: 'Citer des métaux ou des alliages résistants à la corrosion. Citer et interpréter des méthodes de protection contre la corrosion.',
+      refs: ['34:sti1corr-sapp-chauffe-eau', '37:prevoir:sti1corr-ana-rayures', '37:prevoir:sti1corr-ana-fil-coupe', '77:plausible:sti1corr-val-tige-intacte', '77:plausible:sti1corr-val-aluminium'] },
   ],
   'sti2-chimique': [
     { id: 'sti2choix-dist', nom: 'Pile ou accumulateur', capacite: 'Distinguer une pile d’un accumulateur.',
