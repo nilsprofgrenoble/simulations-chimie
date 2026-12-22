@@ -1,594 +1,408 @@
+import { useState, useRef } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState, useEffect, useRef } from "react";
-import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, avecIndices } from "../commun";
-import { NB } from "./Distillation";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, ORANGE_GUIDE, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, LigneMesure,
+  IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Formule, Frac } from "../commun";
 import { Pic } from "../Pictos";
-import { puces } from "./Travail";
-import { FAllerRetour, FOrdres, FInterfaces, FLambda, FCompromis } from "./EchographeSchemas";
+import { useEtroit, Seg } from "./exploAnim";
+import { StyleForces, useHorloge } from "./Sti1ForcesScenes";
+import { NB, nbf } from "./sti1SignauxModele";
+import { AnalyseurActif, BLEU, VERT, ORANGE } from "./SonScenes";
+import { SceneTelemetre, SceneMannequin, SceneBilles, TMAX, SvgCarteAllerRetour, SvgCarteMilieux, SvgCarteInterface, SvgCarteAbsorption, SvgCarteCompromis } from "./EchoScenes";
 import * as M from "./echoModele";
 
-const SIM_ID = 88;
+// ====================================================
+// SIM 88 — « Échographe : écho, célérité et résolution » (TSTL SPCL, « Des ondes pour observer », « Ondes progressives », « Ondes acoustiques »).
+//  Capacités (BO) : mesurer un retard et une célérité ; comparer la célérité dans différents milieux, étudier l'influence d'un paramètre ; coefficients énergétiques de
+//  réflexion et de transmission ; coefficient d'absorption ; durée, distance et célérité pour décrire l'échographie ; résolution et longueur d'onde ; intérêt des ultrasons.
+//  Parcours 1 : un télémètre à ultrasons sur un banc. Parcours 2 : une sonde d'échographie sur un mannequin d'entraînement. Refaite le 22 déc. 2026.
+//  Notations (ordre d'apparition) : d (m ou cm), Δt (ms ou µs), v (m/s) ; R, T (sans unité) ; f (MHz), λ (mm), s (mm).
+// ====================================================
+const SIM_ID = 88, CLES = ['echographe-guide-v2', 'echographe-guide-v2-p2'];
 declarerDefis(SIM_ID, [['distance', 'Quelle est la distance de l’obstacle ?'], ['celerite', 'Quelle est la célérité du son dans ce gaz ?'],
   ['profondeur', 'À quelle profondeur se trouve l’organe ?'], ['frequence', 'Quelle fréquence minimale sépare les deux détails ?']]);
-
-// ====================================================
-//  SIM 88 — ÉCHOGRAPHE : capteur de distance à ultrasons (retard, célérité, température, gaz) puis échographe unidimensionnel
-//  (échos aux interfaces, coefficients R et T, absorption, résolution et choix de la fréquence).
-// ====================================================
-
-const nbf = (v, d) => Number(v).toFixed(d).replace('.', ',');
-const tire = t => t[Math.floor(Math.random() * t.length)];
-const alea = (a, b, pas) => Math.round((a + Math.random() * (b - a)) / pas) * pas;
-const arr = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
-const ORG = M.MILIEUX.organe.v;
-const TAU = Math.PI * 2;
-const LETTRES = 'abcdefghij';
-
-// Sur téléphone, les figures gardent une largeur lisible et défilent horizontalement dans leur cadre
-const Defile = ({ min = 480, children }) => <div style={{ overflowX: 'auto', maxWidth: '100%' }}><div style={{ minWidth: min }}>{children}</div></div>;
-
-// ---------- schéma du capteur (animation ralentie, non à l’échelle des temps) ----------
-function Trajet({ d, anim }) {
-  const ref = useRef(null);
-  const xo = 70 + d / 4 * 470;
-  useEffect(() => {
-    const c = ref.current; if (!c) return;
-    let raf, t0 = performance.now();
-    const pose = u => {                                    // u ∈ [0,1[ : aller puis retour
-      const aller = u < 0.5, p = aller ? u * 2 : (u - 0.5) * 2;
-      c.setAttribute('cx', aller ? 58 + p * (xo - 62) : xo - 4 - p * (xo - 62)); c.setAttribute('cy', aller ? 34 : 56); c.setAttribute('fill', aller ? '#b45309' : '#0e7490');
-    };
-    if (!anim) { pose(0.25); return; }
-    const boucle = now => { pose(((now - t0) / 3200) % 1); raf = requestAnimationFrame(boucle); };
-    raf = requestAnimationFrame(boucle);
-    return () => cancelAnimationFrame(raf);
-  }, [xo, anim]);
-  return (
-    <svg viewBox="0 0 600 100" role="img" aria-label={`Schéma : le capteur envoie une salve vers un obstacle situé à ${nbf(d, 2)} mètres ; la salve revient après réflexion`} style={{ width: '100%', display: 'block', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}` }}>
-      <rect x="22" y="26" width="30" height="42" rx="5" fill="#334155"/><text x="37" y="84" fontSize="11.5" textAnchor="middle" fill={KIT.txt2}>capteur</text>
-      <rect x={xo} y="20" width="12" height="64" fill="#94a3b8" stroke="#475569"/><text x={xo + 6} y="96" fontSize="11.5" textAnchor="middle" fill={KIT.txt2}>obstacle</text>
-      <line x1="56" y1="34" x2={xo - 4} y2="34" stroke="#b45309" strokeWidth="1.5" strokeDasharray="5 4"/><line x1={xo - 4} y1="56" x2="56" y2="56" stroke="#0e7490" strokeWidth="1.5" strokeDasharray="5 4"/>
-      <line x1="56" y1="17" x2={xo} y2="17" stroke={KIT.txt} strokeWidth="1"/><text x={(56 + xo) / 2} y="13" fontSize="12" textAnchor="middle" fill={KIT.txt}>d = {nbf(d, 2)} m</text>
-      <circle ref={ref} r="6" cx="58" cy="34" fill="#b45309"/>
-    </svg>);
-}
-
-// ---------- oscillogramme du capteur ----------
-const SC = { X0: 10, L: 580, H: 176, YC: 78 };
-function Oscillo({ tb, te, amp, r1, r2, setR }) {
-  const x = t => SC.X0 + t / tb * SC.L;
-  const paquet = (t0, a, dur) => Array.from({ length: 81 }, (_, i) => { const u = i / 80; return `${x(t0 + u * dur).toFixed(1)},${(SC.YC - a * Math.sin(Math.PI * u) ** 0.7 * Math.sin(TAU * 14 * u) * 66).toFixed(1)}`; }).join(' ');
-  const dur = Math.max(0.3, tb * 0.02);
-  const clic = e => {
-    const b = e.currentTarget.getBoundingClientRect(), t = Math.min(tb, Math.max(0, ((e.clientX - b.left) / b.width * 600 - SC.X0) / SC.L * tb));
-    setR(Math.abs(t - r1) <= Math.abs(t - r2) ? 1 : 2, Math.round(t / (tb / 400)) * (tb / 400));
-  };
-  const pas = tb / 10;
-  return (
-    <svg viewBox={`0 0 600 ${SC.H + 24}`} role="img" aria-label={`Oscillogramme : salve émise à 0 milliseconde, écho reçu à ${nbf(te, 2)} millisecondes`} onClick={clic} style={{ width: '100%', display: 'block', background: '#0f172a', borderRadius: 10, cursor: 'crosshair', touchAction: 'manipulation' }}>
-      {Array.from({ length: 11 }, (_, i) => <g key={i}><line x1={x(i * pas)} x2={x(i * pas)} y1="6" y2={SC.H} stroke="#1e293b"/><text x={x(i * pas)} y={SC.H + 15} fontSize="11" textAnchor={i === 0 ? 'start' : i === 10 ? 'end' : 'middle'} fill="#cbd5e1">{nbf(i * pas, pas < 2 ? 1 : 0)}</text></g>)}
-      <text x="594" y="16" fontSize="11" textAnchor="end" fill="#94a3b8">t (ms)</text>
-      <line x1={SC.X0} x2="590" y1={SC.YC} y2={SC.YC} stroke="#334155"/>
-      <polyline points={paquet(0, 1, dur)} fill="none" stroke="#fbbf24" strokeWidth="1.4"/>
-      {te <= tb - dur && <polyline points={paquet(te, amp, dur)} fill="none" stroke="#38bdf8" strokeWidth="1.4"/>}
-      {te > tb - dur && <text x="300" y="40" fontSize="13" textAnchor="middle" fill="#fca5a5">L’écho arrive après la fin de l’écran : choisissez une base de temps plus longue.</text>}
-      <text x={x(0) + 14} y="22" fontSize="11.5" fill="#fbbf24">émission</text>
-      {te <= tb - dur && <text x={Math.min(x(te) + 4, 540)} y="22" fontSize="11.5" fill="#38bdf8">écho</text>}
-      {[[r1, '#fb923c', 'repère 1'], [r2, '#60a5fa', 'repère 2']].map(([r, c, n]) => <g key={n}><line x1={x(r)} x2={x(r)} y1="6" y2={SC.H} stroke={c} strokeWidth="1.6" strokeDasharray="4 3"/><text x={x(r) + (x(r) > 520 ? -4 : 4)} y={SC.H - 6} fontSize="11" textAnchor={x(r) > 520 ? 'end' : 'start'} fill={c}>{n}</text></g>)}
-    </svg>);
-}
-
-// ---------- balayage A de l’échographe (niveau en dB en fonction du retard) ----------
-const EC = { X0: 46, L: 546, TMAX: 110, TOP: 20, HH: 150 };
-const xT = t => EC.X0 + t / EC.TMAX * EC.L, yL = L => EC.TOP + Math.min(100, Math.max(0, -L)) / 100 * EC.HH;
-function Echogramme({ lst, f, r1, r2 }) {
-  const yB = EC.TOP + EC.HH;
-  return (
-    <svg viewBox="0 0 600 248" role="img" aria-label={`Balayage A : ${lst.filter(e => e.detecte).length} échos détectés sur ${lst.length}, niveaux en décibels en fonction du retard en microsecondes`} style={{ width: '100%', display: 'block', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}` }}>
-      {[0, -20, -40, -60, -80, -100].map(L => <g key={L}><line x1={EC.X0} x2={EC.X0 + EC.L} y1={yL(L)} y2={yL(L)} stroke="#e2e8f0"/><text x={EC.X0 - 5} y={yL(L) + 4} fontSize="11" textAnchor="end" fill={KIT.txt2}>{L}</text></g>)}
-      <text x="6" y="11" fontSize="11" fill={KIT.txt2}>niveau (dB)</text>
-      <line x1={EC.X0} x2={EC.X0 + EC.L} y1={yL(M.SEUIL_DB)} y2={yL(M.SEUIL_DB)} stroke="#dc2626" strokeDasharray="5 3"/>
-      <text x={EC.X0 + EC.L - 2} y={yL(M.SEUIL_DB) - 4} fontSize="11" textAnchor="end" fill="#b91c1c">seuil de détection : {M.SEUIL_DB}{NB}dB</text>
-      <line x1={EC.X0} x2={EC.X0 + EC.L} y1={yB} y2={yB} stroke={KIT.txt2}/>
-      {Array.from({ length: 12 }, (_, i) => i * 10).map(t => <g key={t}><line x1={xT(t)} x2={xT(t)} y1={yB} y2={yB + 4} stroke={KIT.txt2}/><text x={xT(t)} y={yB + 16} fontSize="11" textAnchor="middle" fill={KIT.txt2}>{t}</text></g>)}
-      <text x={EC.X0 - 5} y={yB + 16} fontSize="11" textAnchor="end" fill={KIT.txt2}>t (µs)</text>
-      {[0, 2, 4, 6, 8].map(p => { const t = 2 * p * 1e-2 / M.V_APPAREIL * 1e6; return <g key={p}><line x1={xT(t)} x2={xT(t)} y1={yB + 20} y2={yB + 24} stroke="#64748b"/><text x={xT(t)} y={yB + 36} fontSize="11" textAnchor="middle" fill="#64748b">{p}</text></g>; })}
-      <text x={EC.X0 - 5} y={yB + 36} fontSize="10.5" textAnchor="end" fill="#64748b">cm*</text>
-      {lst.map((e, i) => { const X = xT(e.t * 1e6), Y = yL(e.niveau), c = e.detecte ? '#0e7490' : '#94a3b8';
-        return <g key={e.id}><line x1={X} x2={X} y1={yB} y2={Y} stroke={c} strokeWidth={e.detecte ? 2.4 : 1.6} strokeDasharray={e.detecte ? null : '3 3'}/>
-          <circle cx={X} cy={Y} r={e.detecte ? 3.2 : 2.4} fill={e.detecte ? c : 'white'} stroke={c}/><text x={X} y={Math.max(10, Y - 6)} fontSize="12" fontWeight="700" textAnchor="middle" fill={e.detecte ? '#0f172a' : '#64748b'}>{LETTRES[i]}</text></g>; })}
-      <rect x={EC.X0} y="216" width={EC.L} height="22" fill="#0f172a" rx="3"/>
-      {lst.filter(e => e.detecte).map(e => { const v = Math.round(70 + 185 * Math.min(1, Math.max(0, (e.niveau + 80) / 70))), w = Math.max(2, 2.355 / f / EC.TMAX * EC.L); return <rect key={e.id} x={xT(e.t * 1e6) - w / 2} y="216" width={w} height="22" fill={`rgb(${v},${v},${v})`}/>; })}
-      <text x={EC.X0 + 6} y="231" fontSize="11" fill="#cbd5e1">image 1D reconstruite (profondeur calculée avec 1540{NB}m/s)</text>
-      {[[r1, '#ea580c'], [r2, '#2563eb']].map(([r, c], k) => <line key={k} x1={xT(r)} x2={xT(r)} y1={EC.TOP} y2={yB} stroke={c} strokeWidth="1.6" strokeDasharray="4 3"/>)}
-      <text x="592" y="246" fontSize="10" textAnchor="end" fill="#64748b">* profondeur calculée avec v = 1540 m/s</text>
-    </svg>);
-}
-
-// ---------- zoom sur les deux détails ----------
-const ZL = { X0: 36, L: 556, W: 7 };
-function Zoom({ lst, f, u1, u2, sMasque }) {
-  const d1 = lst.find(e => e.id === 'detail1'), d2 = lst.find(e => e.id === 'detail2');
-  if (!d1) return null;
-  const t1 = d1.t * 1e6, t2 = d2.t * 1e6, tc = (t1 + t2) / 2, t0 = tc - ZL.W / 2, det = d1.detecte;
-  const x = t => ZL.X0 + (t - t0) / ZL.W * ZL.L, y = a => 142 - a / 2.1 * 118;
-  const courbe = Array.from({ length: 281 }, (_, i) => { const t = t0 + i / 280 * ZL.W; return `${x(t).toFixed(1)},${y(M.enveloppe(t, [t1, t2], f)).toFixed(1)}`; }).join(' ');
-  const lamT = 2 / f;                                                   // µs : écart de temps qui correspond à s = λ
-  const sep = M.separables(M.ecartTemps(1, ORG) > 0 ? (t2 - t1) / 2 * ORG * 1e-6 * 1e3 : 0, M.longueurOnde(ORG, f));
-  const ticks = Array.from({ length: 9 }, (_, i) => Math.ceil(t0) + i).filter(t => t >= t0 && t <= t0 + ZL.W);
-  return (
-    <svg viewBox="0 0 600 190" role="img" aria-label={`Zoom sur les deux détails : ${sep ? 'deux pics distincts' : 'un seul pic'}`} style={{ width: '100%', display: 'block', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}` }}>
-      <line x1={ZL.X0} x2={ZL.X0 + ZL.L} y1="142" y2="142" stroke={KIT.txt2}/>
-      {ticks.map(t => <g key={t}><line x1={x(t)} x2={x(t)} y1="142" y2="146" stroke={KIT.txt2}/><text x={x(t)} y="158" fontSize="11" textAnchor="middle" fill={KIT.txt2}>{t}</text></g>)}
-      <text x={ZL.X0 - 4} y="158" fontSize="11" textAnchor="end" fill={KIT.txt2}>t (µs)</text>
-      <text x="6" y="12" fontSize="11" fill={KIT.txt2}>amplitude (unité arbitraire, détails supposés identiques)</text>
-      <polyline points={courbe} fill="none" stroke={det ? '#0e7490' : '#94a3b8'} strokeWidth="2.2" strokeDasharray={det ? null : '5 4'}/>
-      {!sMasque && [t1, t2].map((t, k) => <path key={k} d={`M${x(t) - 5},142 L${x(t) + 5},142 L${x(t)},134 Z`} fill="#b45309"/>)}
-      <g><line x1={x(tc) - lamT / 2 / ZL.W * ZL.L} x2={x(tc) + lamT / 2 / ZL.W * ZL.L} y1="30" y2="30" stroke="#7c3aed" strokeWidth="2"/>
-        <text x={x(tc)} y="24" fontSize="11.5" textAnchor="middle" fill="#6d28d9">écart qui correspond à s = λ ({nbf(M.longueurOnde(ORG, f), 2)}{NB}mm)</text></g>
-      {[[u1, '#ea580c'], [u2, '#2563eb']].map(([u, c], k) => <line key={k} x1={x(t0 + u)} x2={x(t0 + u)} y1="38" y2="142" stroke={c} strokeWidth="1.6" strokeDasharray="4 3"/>)}
-      <text x="300" y="178" fontSize="12" textAnchor="middle" fill={KIT.txt}>{det ? (sep ? 'Deux pics distincts : les détails sont séparés.' : 'Un seul pic : les détails ne sont pas séparés.') : 'Échos sous le seuil de détection : on ne voit rien.'}</text>
-    </svg>);
-}
-
-const FDt = <Formule><mi>Δ</mi><mi>t</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>d</mi></mrow><mi>v</mi></mfrac></Formule>;
-const FAtt = <Formule><mtext>atténuation</mtext><mo>=</mo><mi>α</mi><mo>×</mo><mi>f</mi><mo>×</mo><msub><mi>d</mi><mtext>AR</mtext></msub></Formule>;
+const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
+const NOMS_PARC = ['1. Mesurer avec un écho', '2. L’échographe'];
+const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
+const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
+const champ = { minHeight: 42, fontSize: 16, padding: '4px 8px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt };
+const F_V = <Formule><mi>v</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mo>×</mo><mi>d</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></Formule>;
+const F_D = <Formule><mi>d</mi><mo>=</mo><mfrac><mrow><mi>v</mi><mo>×</mo><mi>Δ</mi><mi>t</mi></mrow><mn>2</mn></mfrac></Formule>;
+const F_LAM = <Formule><mi>λ</mi><mo>=</mo><mfrac><mi>v</mi><mi>f</mi></mfrac></Formule>;
+const ORANGE_C = '#fdba74', BLEU_C = '#7dd3fc', ORG = M.MILIEUX.organe.v, FBAS = 4;
+const retard = (d, T, gaz = 'air') => M.retardAllerRetour(d, M.celeriteGaz(T, M.GAZ[gaz])) * 1e3;   // ms
+const fenetre = te => (te < 8.6 ? 10 : te < 18.4 ? 20 : 25);
+const ecran = (te, d, o = {}) => { const tm = o.tm || fenetre(te); return { type: 'signal', n: 900, tmax: tm / 1000, pasT: tm / 10000, yMin: -1, yMax: 1, pas: 0.5, h: 130, nom: 'tension (V)', legende: [['émission', ORANGE_C], ['écho', BLEU_C]],
+  courbes: [{ f: t => M.salve(t, te / 1000, M.amplitudeEcho(d)), couleur: BLEU_C, ep: 2.4 }, { f: t => (t < M.DUREE_SALVE ? M.salve(t, 0, 0.95) : NaN), couleur: ORANGE_C, ep: 2.4 }], ...o }; };
+const TOL_REP = 0.11;
 
 export function SimulationEchographe() {
-  const [mode, setMode] = useState(() => modeOuverture('echographe-guide-v1'));
+  const [mode, setMode] = useState(() => modeOuverture(CLES[0]));
   useSignalerMode(mode);
   const [sDis, nDis] = useCompteurDefi(), [sCel, nCel] = useCompteurDefi(), [sPro, nPro] = useCompteurDefi(), [sFre, nFre] = useCompteurDefi();
-  const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
-  const [g1, setG1] = useEtatPersistant('echographe-guide-v1', VIDE), [g2, setG2] = useEtatPersistant('echographe-guide-p2', VIDE), [g3, setG3] = useEtatPersistant('echographe-guide-p3', VIDE);
-  const [parcBrut, setParc] = useEtatPersistant('echographe-parcours-choix', 1);
-  const parc = [1, 2, 3].includes(parcBrut) ? parcBrut : 1;
-  const guide = [g1, g2, g3][parc - 1], setGuide = [setG1, setG2, setG3][parc - 1];
-  const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('distance');
-  const [hypoOuv, setHypoOuv] = useState(false);
-  const [scene, setScene] = useState('capteur');
-  const [cap, setCap] = useState({ d: 1.2, T: 20, gaz: 'air', tb: 20 }), [rc, setRc] = useState({ r1: 2, r2: 12 });
-  const [eco, setEco] = useState({ f: 5, gel: true, s: 0.8 }), [ra, setRa] = useState({ r1: 8, r2: 30 }), [uz, setUz] = useState({ u1: 1.5, u2: 5.5 });
-  const [anim, setAnim] = useState(() => { try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return true; } });
-  const enGuide = mode === 'guide', enDefi = mode === 'defi';
-  const dd = enDefi && defi ? defi : null;
-  const sceneEff = dd ? (['distance', 'celerite'].includes(dd.type) ? 'capteur' : 'echo') : scene;
-
-  // ---------- grandeurs effectives (le défi impose des valeurs cachées) ----------
-  const C = dd?.type === 'distance' ? { ...cap, d: dd.d, T: dd.T, gaz: 'air' } : dd?.type === 'celerite' ? { ...cap, d: dd.dref, T: dd.T, gaz: dd.gaz } : cap;
-  const gaz = M.GAZ[C.gaz], vC = M.celeriteGaz(C.T, gaz), teMs = M.retardAllerRetour(C.d, vC) * 1e3, ampE = Math.min(0.95, 0.8 / (1 + 0.5 * C.d * C.d));
-  const EP = dd?.type === 'profondeur' ? { ...M.EP_DEFAUT, graisse: dd.graisse, muscle: dd.muscle } : M.EP_DEFAUT;
-  const E = { f: eco.f, gel: dd ? true : eco.gel, s: dd?.type === 'frequence' ? dd.s : eco.s };
-  const lst = M.echos({ ep: EP, gel: E.gel, fMHz: E.f, sDetail: E.s });
-  const eFond = lst.find(e => e.id === 'fond');
-  const lamOrg = M.longueurOnde(ORG, E.f);
-  const setR = (i, t) => setRc(r => ({ ...r, [i === 1 ? 'r1' : 'r2']: t }));
-  const dtMes = Math.abs(rc.r2 - rc.r1), dtMesUs = Math.abs(ra.r2 - ra.r1), dzMes = Math.abs(uz.u2 - uz.u1);
-  const tolPt = 0.01 * C.tb, tolUs = 0.7;
+  const [g1, setG1] = useEtatPersistant(CLES[0], VIDE), [g2, setG2] = useEtatPersistant(CLES[1], VIDE);
+  const [parcBrut, setParc] = useEtatPersistant('echographe-parcours-v2', 1), parc = parcBrut === 2 ? 2 : 1;
+  const guide = parc === 1 ? g1 : g2, setGuide = parc === 1 ? setG1 : setG2;
+  const [hypoOuv, setHypoOuv] = useState(false), [ouv, setOuv] = useState({ essayer: false, retenir: false, donnees: false });
+  const refL = useRef(null), etroit = useEtroit(refL, 600);
+  const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
+  const curseur = (nom, v, min, max, pas, agir, texte) => <label style={{ ...lbl, fontWeight: 700, display: 'block' }}>{nom} : {texte}<input type="range" aria-label={nom} min={min} max={max} step={pas} value={v} onChange={ev => agir(+ev.target.value)} style={{ width: '100%', minHeight: 36 }}/></label>;
 
   // ════════════════ PARCOURS GUIDÉ ════════════════
-  const etape = guide.etape;
-  const capBase = scene === 'capteur' && cap.d === 1.2 && cap.T === 20 && cap.gaz === 'air' && cap.tb === 20;
-  const teBase = M.retardAllerRetour(1.2, M.celeriteGaz(20)) * 1e3;
-  const pointeCap = capBase && Math.abs(rc.r1) <= tolPt && Math.abs(rc.r2 - teBase) <= tolPt;
-  const echoBase = scene === 'echo' && eco.f === 5 && eco.gel;
-  const tOrgBase = M.echos({ fMHz: 5 }).find(e => e.id === 'muscle/organe').t * 1e6;
-  const pointeEcho = echoBase && Math.abs(ra.r1) <= tolUs && Math.abs(ra.r2 - tOrgBase) <= tolUs;
-  const v340 = M.distanceAffichee(M.retardAllerRetour(1.2, M.celeriteGaz(0)));
-  const baseCap = () => { setScene('capteur'); setCap({ d: 1.2, T: 20, gaz: 'air', tb: 20 }); };
-  const baseEcho = () => { setScene('echo'); setEco(e => ({ ...e, f: 5, gel: true })); };
-  const TOUTES = [
-    { id: 'principe', titre: 'Mesurer une durée', focus: ['scene'],
-      texte: <>Un <strong>capteur de distance à ultrasons</strong> (télémètre, aide au stationnement) contient un émetteur et un récepteur côte à côte. Il envoie une brève salve d’ultrasons, qui se réfléchit sur un obstacle et revient. Le schéma montre le trajet (animation ralentie).</>,
-      tache: { type: 'qcm', q: 'Que mesure directement le capteur ?', options: ['la durée entre l’émission et la réception', 'la distance de l’obstacle, lue directement sur le capteur', 'la célérité des ultrasons dans le milieu traversé'], bonne: 0,
-        expl: 'Le capteur ne mesure qu’une durée : le retard Δt de l’écho. La distance s’en déduit par un calcul, avec une célérité supposée connue.', indice: "Le capteur mesure une grandeur de type temps ; la distance se calcule ensuite." } },
-    { id: 'trajet', titre: 'Un aller et un retour', focus: ['scene'],
-      texte: <>L’obstacle est à <em>d</em> = 1,20{NB}m du capteur.</>,
-      tache: { type: 'qcm', q: 'Quelle distance la salve parcourt-elle entre l’émission et la réception ?', options: ['2 d', 'd', 'd / 2'], bonne: 0,
-        expl: 'La salve va jusqu’à l’obstacle (d) puis revient (d) : le trajet total est 2d, donc Δt = frac(2d|v).', indice: "La salve va jusqu’à l’obstacle, puis revient." } },
-    { id: 'oscillo', titre: 'Lire le retard', focus: ['scene', 'reglages'],
-      retenirTitre: 'Un aller et un retour',
-      retenir: <><FAllerRetour/>{FDt}{puces(<>La salve parcourt <strong>2 d</strong> : jusqu’à l’obstacle, puis le retour. Le capteur ne mesure qu’une <strong>durée</strong> : la distance s’en déduit avec une célérité supposée connue et uniforme.</>, <>Ordres de grandeur : air 343 m·s⁻¹ ; eau ≈ 1 500 ; acier ≈ 5 000. Dans un gaz, v ∝ √T : un capteur réglé sur 340 m·s⁻¹ se trompe loin de 20 °C.</>)}</> ,
-      texte: <>L’oscillogramme montre la salve émise à <em>t</em> = 0 et l’écho reçu plus tard. Placez le <strong>repère 1</strong> (orange) au début de la salve émise et le <strong>repère 2</strong> (bleu) au début de l’écho. On peut cliquer sur l’écran ou utiliser les curseurs.</>,
-      tache: { type: 'action', ok: pointeCap, label: 'Placer pour moi (réglage de départ)', faire: () => { baseCap(); setRc({ r1: 0, r2: teBase }); }, consigne: 'Repère 1 sur l’émission, repère 2 sur l’écho' } },
-    { id: 'lecture', titre: 'Le retard Δt', focus: ['mesures'],
-      texte: <>Lisez dans « Mesures » la durée entre vos deux repères : c’est le retard <strong>Δt</strong> de l’écho.</>,
-      tache: { type: 'num', q: 'Retard Δt', unite: 'ms', vrai: dtMes, tol: 0.02, affiche: v => nbf(v, 1), cs: 2, bloque: pointeCap ? null : 'Placez d’abord les repères (étape précédente).',
-        calcul: () => [`Repère 1 : ${nbf(rc.r1, 2)} ms ; repère 2 : ${nbf(rc.r2, 2)} ms.`, `Δt = ${nbf(rc.r2, 2)} − ${nbf(rc.r1, 2)} = ${nbf(dtMes, 2)} ms.`], expl: `Δt ≈ ${nbf(dtMes, 1)} ms.`, indice: "Mesurez entre le début de l’émission et le début de l’écho." } },
-    { id: 'celerite', titre: 'Déduire la célérité', focus: ['mesures'],
-      texte: <>Votre mesure : Δt = <strong>{nbf(dtMes, 2)}{NB}ms</strong>. On a mesuré au mètre ruban <em>d</em> = 1,200{NB}m. Avec Δt = {avecIndices('frac(2d|v)')}, calculez la célérité <em>v</em> des ultrasons dans l’air de la salle. C’est un <strong>étalonnage</strong>.</>,
-      tache: { type: 'num', q: 'Célérité v', unite: 'm/s', vrai: 2.4 / (dtMes * 1e-3), tol: 0.02, affiche: v => nbf(v, 0), cs: 3, bloque: pointeCap ? null : 'Placez d’abord les repères.',
-        calcul: () => ['Hypothèse : célérité uniforme sur tout le trajet (air à température uniforme).', `Unités SI : Δt = ${nbf(dtMes, 2)} ms = ${nbf(dtMes * 1e-3, 5)} s ; d = 1,200 m.`, `v = frac(2d|Δt) = frac(2 × 1,200|${nbf(dtMes * 1e-3, 5)}) = ${nbf(2.4 / (dtMes * 1e-3), 0)} m/s.`],
-        pieges: [[1.2 / (dtMes * 1e-3), 'Vous avez utilisé d au lieu de 2d : la salve fait un aller-retour.'], [2.4 / dtMes, 'Convertissez Δt en secondes avant de diviser.']],
-        expl: 'v ≈ 343 m/s : valeur du modèle de l’air à 20 °C (343,0 m/s). La mesure donne la célérité sans connaître la température.', indice: "v = distance parcourue ÷ durée, avec Δt en secondes. La distance parcourue est un aller-retour." } },
-    { id: 'temperature', titre: 'Et s’il fait plus froid ?', focus: ['reglages', 'scene'],
-      texte: <>Le modèle du <strong>gaz parfait</strong> fournit la relation (admise ici) <em>v</em> = √(<em>γ</em>·<em>R</em>·{avecIndices('frac(T|M)')}), avec <em>R</em> = 8,314{NB}J·mol⁻¹·K⁻¹, <em>T</em> en kelvin, <em>γ</em> = 1,40 et <em>M</em> = 29{NB}g/mol pour l’air. Abaissez la température à <strong>0 °C</strong> (l’obstacle reste à 1,20{NB}m).</>,
-      tache: { type: 'action', ok: scene === 'capteur' && cap.T === 0 && cap.d === 1.2 && cap.gaz === 'air', label: 'Régler 0 °C', faire: () => { setScene('capteur'); setCap({ d: 1.2, T: 0, gaz: 'air', tb: 20 }); }, consigne: 'Température réglée à 0 °C' } },
-    { id: 'influence', titre: 'Le retard a changé', focus: ['scene'],
-      texte: <>Observez l’écho : il est arrivé à un autre instant que pour 20 °C.</>,
-      tache: { type: 'qcm', q: 'À 0 °C, par rapport à 20 °C, le retard de l’écho est…', options: ['plus grand', 'plus petit', 'le même'], bonne: 0,
-        expl: 'Quand la température baisse, la célérité diminue (v varie comme √T). Le trajet 2d est le même, donc le retard Δt = frac(2d|v) augmente : environ 7,25 ms au lieu de 7,00 ms.', indice: "Le son va-t-il plus vite dans l’air froid ou dans l’air chaud ?" } },
-    { id: 'formule', titre: 'Calculer v à 0 °C', focus: ['mesures'],
-      texte: <>Calculez la célérité des ultrasons dans l’air à 0 °C avec la relation <em>v</em> = √(<em>γ</em>·<em>R</em>·{avecIndices('frac(T|M)')}), où <em>R</em> = 8,314{NB}J·mol⁻¹·K⁻¹, <em>γ</em> = 1,40 et <em>M</em> = 29{NB}g/mol.</>,
-      tache: { type: 'num', q: 'Célérité v à 0 °C', unite: 'm/s', vrai: M.celeriteGaz(0), tol: 0.005, affiche: v => nbf(v, 1), cs: 3,
-        calcul: () => ['Hypothèses : air = gaz parfait ; γ et M constants ; T en kelvin.', 'T = 0 + 273,15 = 273,15 K ; M = 0,029 kg/mol (unités SI).', `v = √(frac(1,40 × 8,314 × 273,15|0,029)) = √(${nbf(1.4 * 8.314 * 273.15 / 0.029, 0)}) = ${nbf(M.celeriteGaz(0), 1)} m/s.`],
-        pieges: [[Math.sqrt(1.4 * 8.314 * 273.15 / 29), 'M doit être en kg/mol (0,029) et non en g/mol.'], [1.4 * 8.314 * 273.15 / 0.029, 'Il manque la racine carrée : v = √(frac(γRT|M)).']],
-        expl: `v = ${nbf(M.celeriteGaz(0), 1)} m/s à 0 °C, contre ${nbf(M.celeriteGaz(20), 1)} m/s à 20 °C.`, indice: "v = √(γRT ÷ M), avec T en kelvin et M en kg/mol." } },
-    { id: 'erreur', titre: 'Un capteur réglé sur 340 m/s', focus: ['mesures'],
-      texte: <>Beaucoup de capteurs calculent <em>d</em> = <em>v</em><sub>0</sub>{avecIndices('frac(·Δt|2)')} avec une célérité fixe <em>v</em><sub>0</sub> = 340{NB}m/s, valable vers 20 °C. Vous avez calculé à l’étape précédente <em>v</em> = {nbf(M.celeriteGaz(0), 1)}{NB}m/s à 0 °C, donc un retard réel de {nbf(2.4 / M.celeriteGaz(0) * 1e3, 2)}{NB}ms. L’obstacle est réellement à 1,200{NB}m. Quelle distance le capteur affiche-t-il ?</>,
-      tache: { type: 'num', q: 'Distance affichée', unite: 'm', vrai: v340, tol: 0.002, affiche: v => nbf(v, 3), cs: 4,
-        calcul: () => [`Retard réel à 0 °C : Δt = frac(2 × 1,200|${nbf(M.celeriteGaz(0), 1)}) = ${nbf(2.4 / M.celeriteGaz(0) * 1e3, 3)} ms.`, `Distance affichée : d = frac(340 × ${nbf(2.4 / M.celeriteGaz(0), 6)}|2) = ${nbf(v340, 3)} m.`],
-        pieges: [[1.2, 'Le capteur n’affiche pas la vraie distance : il utilise une célérité fausse à 0 °C.']],
-        expl: `Le capteur affiche ${nbf(v340, 3)} m au lieu de 1,200 m, soit une erreur de ${nbf((v340 - 1.2) * 100, 1)} cm (${nbf((v340 / 1.2 - 1) * 100, 1)} %) : il surestime parce que la célérité réelle est plus faible que 340 m/s.`, indice: "L’appareil suppose une célérité de 340 m/s : d = 340 × Δt ÷ 2." } },
-    { id: 'gaz', titre: 'Changer de gaz', focus: ['reglages', 'scene'],
-      texte: <>Remplissez maintenant l’espace d’<strong>hélium</strong> (<em>M</em> = 4,0{NB}g/mol, <em>γ</em> = 1,67), à 20 °C, obstacle à 1,20{NB}m.</>,
-      tache: { type: 'action', ok: scene === 'capteur' && cap.gaz === 'he' && cap.T === 20 && cap.d === 1.2, label: 'Passer à l’hélium', faire: () => { setScene('capteur'); setCap({ d: 1.2, T: 20, gaz: 'he', tb: 20 }); }, consigne: 'Gaz : hélium' } },
-    { id: 'gazqcm', titre: 'Dans l’hélium', focus: ['scene'],
-      texte: <>Comparez la position de l’écho avec celle obtenue dans l’air.</>,
-      tache: { type: 'qcm', q: 'Dans l’hélium, le retard de l’écho est…', options: ['plus petit : les ultrasons y vont plus vite', 'plus grand : l’hélium est plus léger, donc plus lent', 'identique : seule la température du milieu compte'], bonne: 0,
-        expl: 'La célérité dépend de la nature du gaz. L’hélium a une masse molaire très faible (4 g/mol contre 29 g/mol), donc v est bien plus grande : environ 1 010 m/s, le retard est trois fois plus petit.', indice: "Comparez la masse molaire de l’hélium à celle de l’air : v = √(γRT ÷ M)." } },
-    { id: 'milieux', titre: 'Gaz, liquides, solides', focus: ['scene'],
-      texte: <>Ordres de grandeur à 20 °C : <strong>gaz</strong> (air) 343{NB}m/s ; <strong>liquides</strong> (eau, huile) environ 1{NB}400 à 1{NB}500{NB}m/s ; <strong>solides</strong> (acier, verre) environ 5{NB}000 à 6{NB}000{NB}m/s. Le son se propage en général plus vite dans un solide que dans un liquide, et plus vite dans un liquide que dans un gaz.</>,
-      tache: { type: 'qcm', q: 'Quel est l’ordre de grandeur de la célérité du son dans l’eau ?', options: ['environ 1 500 m/s', 'environ 340 m/s', 'environ 6 000 m/s'], bonne: 0,
-        expl: 'Dans l’eau, le son va environ quatre fois plus vite que dans l’air : de l’ordre de 1 500 m/s. C’est aussi l’ordre de grandeur de la célérité dans les tissus mous du corps humain, qui sont majoritairement constitués d’eau (le muscle en contient environ 75 %).', indice: "Le son va plus vite dans un liquide que dans un gaz, plusieurs fois plus vite que dans l’air." } },
-    { id: 'bilan1', titre: 'Le bilan', focus: [],
-      texte: <>Vous savez mesurer un retard, en déduire une distance ou une célérité, et expliquer l’effet de la température et de la nature du milieu. Passez au parcours 2 pour le principe de l’échographe.</>, tache: null },
-    { id: 'sonde', titre: 'L’échographe : le même principe', focus: ['scene', 'reglages'],
-      texte: <>Un échographe applique le même principe pour voir à l’intérieur du corps : la sonde émet une impulsion d’ultrasons (de 1 à 15{NB}MHz), qui traverse des tissus et revient partiellement à chaque changement de milieu. Commençons par poser la sonde <strong>directement sur la peau</strong>, sans gel, à 4{NB}MHz.</>,
-      tache: { type: 'action', ok: scene === 'echo' && !eco.gel, label: 'Passer à l’échographe (sans gel)', faire: () => { setScene('echo'); setEco(e => ({ ...e, f: 4, gel: false })); }, consigne: 'Échographe, sonde sans gel' } },
-    { id: 'interface', titre: 'Où se forme un écho ?', focus: ['scene'],
-      texte: <>Le <strong>balayage A</strong> montre le niveau de chaque écho (en dB, 0{NB}dB étant l’onde émise) en fonction du retard. Chaque pic est repéré par une lettre. Les pics en pointillés sont sous le seuil de détection du récepteur.</>,
-      tache: { type: 'qcm', q: 'Où se forme un écho ?', options: ['à l’interface entre deux milieux différents', 'partout dans le tissu, de façon uniforme', 'uniquement à la surface de la peau du patient'], bonne: 0,
-        expl: 'À chaque interface entre deux milieux, une partie de l’énergie est réfléchie (écho) et le reste est transmis. Les pics du balayage correspondent aux interfaces : peau, graisse, muscle, organe…', indice: "Une partie de l’onde est réfléchie quand les propriétés du milieu changent." } },
-    { id: 'sansgel', titre: 'Sans gel', focus: ['tableau', 'scene'],
-      retenirTitre: 'Un écho naît à une interface',
-      retenir: <><FInterfaces/>{puces(<>À chaque changement de milieu, une partie de l’énergie est réfléchie : c’est un <strong>écho</strong>.</>, <>Sans <strong>gel</strong>, l’air entre la sonde et la peau réfléchit presque tout : le gel supprime cette interface.</>)}</>,
-      texte: <>Sans gel, l’interface air/peau a un coefficient énergétique de réflexion <em>R</em> = 0,99 (tableau « Interfaces »). Presque toute l’énergie est renvoyée à la surface. Observez le balayage : les échos plus profonds sont affaiblis, et certains passent sous le seuil de détection.</>,
-      tache: { type: 'num', q: 'Quel pourcentage de l’énergie pénètre dans la peau ?', unite: '%', vrai: 1, tol: 0.05, affiche: v => nbf(v, 0),
-        calcul: () => ['À une interface, R + T = 1.', 'T = 1 − R = 1 − 0,99 = 0,01 soit 1 %.'], pieges: [[99, 'Ces 99 % sont l’énergie réfléchie (R). L’énergie transmise est T = 1 − R.']],
-        expl: 'T = 1 − R = 0,01 : seulement 1 % de l’énergie entre dans le corps.', indice: "Énergie transmise = 100 % − coefficient de réflexion R de l’interface air / peau." } },
-    { id: 'perte', titre: 'Aller et retour', focus: ['tableau', 'scene'],
-      texte: <>L’énergie qui doit entrer dans la peau puis en ressortir traverse l’interface air/peau <strong>deux fois</strong> : à l’aller et au retour, avec <em>T</em> = 0,01 à chaque traversée. Le niveau de l’écho s’exprime en décibels : <em>L</em> = 10·log({avecIndices('frac(énergie reçue|énergie émise)')}).</>,
-      tache: { type: 'num', q: 'De combien de décibels tous les échos situés sous la peau sont-ils affaiblis par la traversée aller-retour de l’interface air/peau ?', unite: 'dB', vrai: 40, tol: 0.02, affiche: v => nbf(v, 0), cs: 2,
-        calcul: () => ['Fraction de l’énergie conservée à l’aller puis au retour : T² = 0,01² = 10⁻⁴.', 'L = 10 × log(10⁻⁴) = −40 dB : l’affaiblissement est de 40 dB.'],
-        pieges: [[20, 'Vous n’avez compté qu’une traversée (10 log 0,01 = −20 dB) : il y en a deux, à l’aller et au retour.'], [4, 'Le niveau s’exprime avec 10 log (énergie), et il y a deux traversées : 10 × log(10⁻⁴).']],
-        expl: 'Tous les échos situés sous la peau sont 40 dB plus faibles qu’avec du gel (en comparant les niveaux dans le tableau, à 4 MHz). L’écho de l’interface muscle/organe, celui des détails et celui du fond passent alors sous le seuil de −80 dB : sans gel, on ne voit pas l’organe.', indice: "Le signal traverse deux fois l’interface (aller et retour) : calculez 10·log de l’énergie transmise, et doublez." } },
-    { id: 'gel', titre: 'Avec du gel', focus: ['reglages', 'scene'],
-      texte: <>Le gel remplace l’air entre la sonde et la peau. Pour l’interface gel/peau, <em>R</em> = 0,02 donc <em>T</em> = 0,98 : presque tout entre dans la peau. Activez le gel.</>,
-      tache: { type: 'action', ok: scene === 'echo' && eco.gel, label: 'Mettre du gel', faire: () => { setScene('echo'); setEco(e => ({ ...e, gel: true })); }, consigne: 'Gel activé' } },
-    { id: 'hauteur', titre: 'Lire un pic', focus: ['scene', 'tableau'],
-      texte: <>Les échos sont maintenant tous détectés (à 4{NB}MHz). Comparez leurs niveaux dans le balayage et dans le tableau des échos.</>,
-      tache: { type: 'qcm', q: 'De quoi dépend le niveau d’un écho ?', options: ['du coefficient R de l’interface et de l’absorption du trajet', 'uniquement de la profondeur à laquelle se trouve l’interface', 'de la célérité des ultrasons dans le milieu traversé'], bonne: 0,
-        expl: 'Un écho est d’autant plus fort que R est grand, et d’autant plus faible que l’onde a été absorbée en chemin. C’est pourquoi les échos profonds sont plus faibles que les échos superficiels.', indice: "Pensez à ce qui est réfléchi et à ce qui est absorbé pendant le trajet." } },
-    { id: 'pointer', titre: 'Pointer l’entrée de l’organe', focus: ['scene', 'tableau'],
-      texte: <>Réglez 5{NB}MHz. Le tableau des échos donne l’interface de chaque lettre. Placez le repère 1 sur l’émission (0{NB}µs) et le repère 2 sur l’écho de l’interface <strong>muscle / organe</strong>.</>,
-      tache: { type: 'action', ok: pointeEcho, label: 'Placer pour moi (5 MHz, avec gel)', faire: () => { baseEcho(); setRa({ r1: 0, r2: tOrgBase }); }, consigne: 'Repère 1 sur 0 µs, repère 2 sur l’écho muscle / organe' } },
-    { id: 'profondeur', titre: 'La profondeur de l’organe', focus: ['mesures'],
-      texte: <>Un échographe ne connaît pas la célérité de chaque tissu : il utilise une valeur moyenne <em>v</em> = 1{NB}540{NB}m/s pour toutes les profondeurs. Votre mesure : Δt = <strong>{nbf(dtMesUs, 1)}{NB}µs</strong>. Calculez la profondeur de l’interface muscle/organe avec <em>d</em> = <em>v</em>{avecIndices('frac(·Δt|2)')}.</>,
-      tache: { type: 'num', q: 'Profondeur calculée', unite: 'cm', vrai: M.V_APPAREIL * dtMesUs * 1e-6 / 2 * 100, tol: 0.02, affiche: v => nbf(v, 2), cs: 3, bloque: pointeEcho ? null : 'Placez d’abord les repères (étape précédente).',
-        calcul: () => ['Hypothèse : célérité moyenne 1 540 m/s partout (valeur de l’appareil).', `Δt = ${nbf(dtMesUs, 1)} µs = ${nbf(dtMesUs * 1e-6, 7)} s.`, `d = frac(1 540 × ${nbf(dtMesUs * 1e-6, 7)}|2) = ${nbf(M.V_APPAREIL * dtMesUs * 1e-6 / 2, 4)} m = ${nbf(M.V_APPAREIL * dtMesUs * 1e-6 / 2 * 100, 2)} cm.`],
-        pieges: [[M.V_APPAREIL * dtMesUs * 1e-6 * 100, 'Vous avez oublié de diviser par 2 : l’onde fait un aller-retour.'], [M.V_APPAREIL * dtMesUs * 1e-6 / 2, 'Le résultat est demandé en centimètres.']],
-        expl: `d ≈ ${nbf(M.V_APPAREIL * dtMesUs * 1e-6 / 2 * 100, 2)} cm. L’organe est en réalité à 3,50 cm : l’écart vient de ce que la célérité varie un peu d’un tissu à l’autre.`, indice: "Profondeur = v × Δt ÷ 2 (aller-retour), avec la célérité de l’appareil." } },
-    { id: 'absorption', titre: 'L’absorption', focus: ['tableau'],
-      texte: <>Même sans interface, tout milieu <strong>absorbe</strong> l’onde, d’autant plus que la fréquence est élevée. Le coefficient d’absorption du muscle est 1,1{NB}dB·cm⁻¹ par MHz, soit <strong>5,5{NB}dB·cm⁻¹ à 5{NB}MHz</strong>. L’atténuation en dB est proportionnelle à la distance parcourue, aller et retour compris.</>,
-      tache: { type: 'num', q: 'Atténuation due à une couche de muscle de 2,0 cm, aller-retour compris', unite: 'dB', vrai: 22, tol: 0.02, affiche: v => nbf(v, 0), cs: 2,
-        calcul: () => ['Hypothèse : coefficient constant dans la couche, l’onde la traverse deux fois (aller et retour).', 'Distance parcourue : 2 × 2,0 = 4,0 cm.', 'Atténuation : 5,5 dB/cm × 4,0 cm = 22 dB.'],
-        pieges: [[11, 'Vous n’avez compté que l’aller : l’onde traverse la couche deux fois.'], [5.5 * 2.0 * 2 / 2 * 0.5, 'Multipliez le coefficient en dB/cm par la distance totale parcourue.']],
-        expl: '22 dB d’atténuation : l’énergie qui revient n’est plus que 0,6 % de celle qui était entrée dans le muscle (22 dB = 10^−2,2).', indice: "Atténuation = coefficient d’absorption × épaisseur × 2 (aller-retour)." } },
-    { id: 'hautefreq', titre: 'Monter en fréquence', focus: ['reglages', 'scene'],
-      texte: <>Réglez maintenant la fréquence à <strong>10{NB}MHz</strong>. Observez les échos profonds.</>,
-      tache: { type: 'action', ok: scene === 'echo' && eco.gel && eco.f >= 10, label: 'Régler 10 MHz', faire: () => { setScene('echo'); setEco(e => ({ ...e, f: 10, gel: true })); }, consigne: 'Fréquence : 10 MHz' } },
-    { id: 'pourquoi', titre: 'Des échos qui disparaissent', focus: ['scene'],
-      texte: <>À 10{NB}MHz, les échos de l’organe et du fond ont disparu.</>,
-      tache: { type: 'qcm', q: 'Pourquoi ?', options: ['l’absorption augmente avec la fréquence : les échos passent sous le seuil', 'les ultrasons ne sont plus réfléchis à haute fréquence par les interfaces', 'la célérité a diminué avec la fréquence : l’écho arrive trop tard'], bonne: 0,
-        expl: 'Le coefficient d’absorption croît avec la fréquence. À 10 MHz, l’atténuation aller-retour jusqu’à l’organe dépasse ce que le récepteur peut détecter : la pénétration est limitée.', indice: "L’absorption augmente avec la fréquence : que devient un écho profond ?" } },
-    { id: 'bilan2', titre: 'Le bilan', focus: [],
-      texte: <>Vous savez expliquer comment un échographe forme ses échos, le rôle du gel, comment il calcule une profondeur et pourquoi la fréquence limite la pénétration. Passez au parcours 3 pour la résolution.</>, tache: null },
-    { id: 'lambda', titre: 'La longueur d’onde', focus: ['mesures'],
-      texte: <>La plus petite structure qu’on peut distinguer est de l’ordre de la longueur d’onde <em>λ</em> = {avecIndices('frac(v|f)')} dans le milieu : c’est la <strong>résolution</strong>. Dans l’organe, <em>v</em> = 1{NB}590{NB}m/s. Calculez <em>λ</em> à 5{NB}MHz.</>,
-      tache: { type: 'num', q: 'Longueur d’onde λ à 5 MHz', unite: 'mm', vrai: M.longueurOnde(ORG, 5), tol: 0.02, affiche: v => nbf(v, 3), cs: 2,
-        calcul: () => ['Unités SI : f = 5 MHz = 5 × 10⁶ Hz ; v = 1 590 m/s.', `λ = frac(v|f) = frac(1 590|5 × 10⁶) = ${nbf(M.longueurOnde(ORG, 5) * 1e-3, 7)} m = ${nbf(M.longueurOnde(ORG, 5), 3)} mm.`],
-        pieges: [[M.longueurOnde(ORG, 5) * 1e-3, 'Le résultat est demandé en millimètres.'], [1590 / 5, 'Convertissez 5 MHz en hertz (5 × 10⁶ Hz).']],
-        expl: 'λ ≈ 0,32 mm : on ne peut guère distinguer des détails plus petits que cette taille.', indice: "λ = v ÷ f, avec f en hertz." } },
-    { id: 'detailsbas', titre: 'Deux petits détails', focus: ['scene', 'reglages', 'zoom'],
-      texte: <>Deux petits détails (calcifications) se trouvent dans l’organe, séparés de <em>s</em> = 0,8{NB}mm. Le zoom les montre. Réglez la fréquence à <strong>1{NB}MHz</strong>.</>,
-      tache: { type: 'action', ok: scene === 'echo' && eco.gel && eco.f === 1 && eco.s === 0.8, label: 'Régler 1 MHz', faire: () => { setScene('echo'); setEco({ f: 1, gel: true, s: 0.8 }); }, consigne: 'Fréquence : 1 MHz, s = 0,8 mm' } },
-    { id: 'separation', titre: 'Un seul pic', focus: ['zoom'],
-      texte: <>À 1{NB}MHz, la longueur d’onde dans l’organe est 1,59{NB}mm. Sur le zoom, les deux échos se recouvrent.</>,
-      tache: { type: 'qcm', q: 'Pourquoi voit-on un seul pic ?', options: ['s (0,8 mm) est inférieur à λ (1,59 mm) : les échos se recouvrent', 'les détails sont trop absorbés par le tissu avant d’être atteints', 'le fond de l’organe masque les détails par son écho plus intense'], bonne: 0,
-        expl: 'Dans cette simulation, deux détails sont séparés si leur écart s est au moins égal à λ. Ici s < λ : les deux échos ne se distinguent pas.', indice: "Comparez l’écart entre les deux détails à la longueur d’onde." } },
-    { id: 'fmin', titre: 'Séparer les détails', focus: ['mesures'],
-      texte: <>Quelle est la fréquence minimale pour que les deux détails (<em>s</em> = 0,8{NB}mm, dans l’organe où <em>v</em> = 1{NB}590{NB}m/s) soient séparés ? On écrit la condition <em>λ</em> ≤ <em>s</em>. Vérifiez ensuite avec le curseur de fréquence.</>,
-      tache: { type: 'num', q: 'Fréquence minimale', unite: 'MHz', vrai: M.frequenceMin(0.8, ORG), tol: 0.02, affiche: v => nbf(v, 2), cs: 2,
-        calcul: () => ['Condition : λ = frac(v|f) ≤ s donc f ≥ frac(v|s).', 'Unités SI : s = 0,8 mm = 0,8 × 10⁻³ m.', `f = frac(1 590|0,8 × 10⁻³) = ${nbf(M.frequenceMin(0.8, ORG) * 1e6, 0)} Hz = ${nbf(M.frequenceMin(0.8, ORG), 2)} MHz.`],
-        pieges: [[M.frequenceMin(0.8, ORG) * 1e6, 'Le résultat est demandé en mégahertz (1 MHz = 10⁶ Hz).']],
-        expl: 'f ≥ 2,0 MHz environ. Autour de 2 MHz, les deux pics commencent à se séparer sur le zoom ; au-dessus, le creux entre eux se creuse.', indice: "Les détails sont séparés si λ est au plus égale à leur écart s : f = v ÷ s." } },
-    { id: 'compromis', titre: 'Un compromis', focus: ['reglages'],
-      texte: <>On veut voir l’organe et son fond (à 7{NB}cm de profondeur) avec une résolution d’environ 0,5{NB}mm. Une résolution de 0,5{NB}mm demande <em>f</em> ≥ 3,2{NB}MHz. Mais l’écho du fond n’est plus détecté au-delà d’environ 5,6{NB}MHz (testez-le avec le curseur).</>,
-      tache: { type: 'qcm', q: 'Quelle fréquence choisir ?', options: ['entre 3,2 et 5,6 MHz : λ assez petite et écho du fond détecté', '15 MHz : c’est la longueur d’onde la plus petite, donc le mieux', '1 MHz : c’est la fréquence la moins absorbée, donc la meilleure'], bonne: 0,
-        expl: 'Augmenter la fréquence améliore la résolution (λ plus petite) mais diminue la pénétration (absorption plus forte). On choisit un compromis selon la profondeur de l’organe : fréquence plus élevée pour les organes superficiels, plus basse pour les organes profonds.', indice: "Cherchez un compromis : assez haute pour séparer les détails, assez basse pour que l’écho du fond soit encore détecté." } },
-    { id: 'fin', titre: 'Ce que vous savez faire', focus: [],
-      retenirTitre: 'Résolution ou pénétration ?',
-      retenir: <><FCompromis/>{FAtt}{puces(<>On ne distingue pas des détails plus petits que la longueur d’onde λ (<strong>résolution</strong>) : haute fréquence, λ petite, détails fins visibles.</>, <>Mais l’atténuation augmente avec f et la distance : les échos profonds passent sous le seuil. Fréquence plus élevée : meilleure résolution, moins de pénétration ; on choisit un compromis selon la profondeur visée.</>)}</> ,
-      texte: <>Vous savez mesurer un retard, en déduire une distance ou une célérité, et expliquer le principe d’un échographe, ses limites et le choix de la fréquence. Explorez librement, puis essayez les défis.</>, tache: null },
+  const [rep, setRep] = useState([2, 11]), [dG, setDG] = useState(1.2), [TG, setTG] = useState(20), [rT, setRT] = useState(20), [fH, setFH] = useState(4), [fB, setFB] = useState(1), [gelG, setGelG] = useState(false);
+  const tg = useHorloge(enGuide || enDefi, `guide${mode}${parc}-${guide.etape}`, 1.1);
+  const te20 = retard(1.2, 20), tOrg = M.echos({ fMHz: 5 }).find(e => e.id === 'muscle/organe').t * 1e6;
+  const repOk = Math.abs(rep[0]) <= TOL_REP && Math.abs(rep[1] - te20) <= TOL_REP, orgOk = Math.abs(rT - tOrg) <= 0.7;
+  const mesure = (nom, v) => <div role="status" style={{ marginTop: 8, fontWeight: 700 }}>{nom} : <span style={{ color: BLEU }}>{v}{NB}ms</span></div>;
+  const P1 = [
+    { id: 'principe', titre: 'Un son qui revient',
+      texte: <>Un <strong>capteur à ultrasons</strong>, comme celui d’une aide au stationnement, envoie une salve d’ultrasons très brève. Elle se réfléchit sur le panneau et revient : c’est l’<strong>écho</strong>. Le mouvement est très ralenti.</>,
+      tache: { type: 'qcm', q: 'Que mesure directement le capteur ?', ordreFixe: true, bonne: 1,
+        options: ['La distance du panneau, comme un mètre ruban', 'La durée entre l’émission et le retour', 'La célérité des ultrasons dans l’air de la salle'],
+        expl: 'Le capteur chronomètre. La durée entre l’émission et l’écho est le retard, noté Δt. La distance se calcule ensuite.',
+        indice: 'Il contient un émetteur, un récepteur et une horloge.' } },
+    { id: 'trajet', titre: 'Le chemin parcouru',
+      texte: <>Le panneau est à la distance d = 1,20{NB}m du capteur. Suivez la salve : orange à l’aller, bleue au retour.</>,
+      tache: { type: 'qcm', q: 'Quelle distance a-t-elle parcourue quand elle revient ?', ordreFixe: true, bonne: 2,
+        options: ['d, soit 1,20 m', 'la moitié de d, soit 0,60 m', '2 × d, soit 2,40 m'],
+        expl: 'Un aller et un retour : 1,20 + 1,20 = 2,40 m.', indice: 'Comptez un aller et un retour.' } },
+    { id: 'reperes', titre: 'Mesurer le retard',
+      retenirTitre: 'Un aller et un retour', retenir: <><SvgCarteAllerRetour/><ul style={ULS}><li>Pendant le retard Δt, le signal parcourt 2 × d.</li></ul></>,
+      texte: <>Un oscilloscope affiche la salve émise, puis l’écho, plus faible. Le retard Δt se mesure de <strong>début à début</strong>.{mesure('Durée entre les repères', nbf(Math.abs(rep[1] - rep[0]), 1))}</>,
+      tache: { type: 'action', ok: repOk, label: 'Placer pour moi', faire: () => setRep([0, 7]), consigne: 'Placez le repère 1 au début de l’émission et le repère 2 au début de l’écho.' } },
+    { id: 'celerite', titre: 'La célérité du son dans l’air',
+      texte: <>Vous avez mesuré Δt = 7,0{NB}ms = 0,0070{NB}s, avec d = 1,20{NB}m. La <strong>célérité</strong> v est la distance parcourue divisée par la durée :{F_V}</>,
+      tache: { type: 'num', q: 'Célérité v', unite: 'm/s', vrai: 343, tol: 0.02, cs: 2, affiche: v => nbf(v, 0),
+        calcul: () => ['v = frac(2 × 1,20|0,0070) ≈ 343 m/s.'],
+        pieges: [[171, 'Vous avez compté seulement l’aller : le trajet est 2 × d.'], [0.343, 'Δt est restée en millisecondes : utilisez 0,0070 s.'], [0.0168, 'Il faut diviser la distance par la durée, pas les multiplier.']],
+        expl: 'v ≈ 343 m/s : c’est bien l’ordre de grandeur de la célérité du son dans l’air, environ 340 m/s.', indice: 'Calculez 2 × 1,20, puis divisez par 0,0070.' } },
+    { id: 'double', titre: 'Un retard deux fois plus grand',
+      texte: <>La célérité ne change pas : 343{NB}m/s. Le retard était de 7,0{NB}ms pour 1,20{NB}m. Faites glisser le panneau pour obtenir un retard de <strong>14,0{NB}ms</strong>.{mesure('Retard mesuré Δt', nbf(retard(dG, 20), 1))}</>,
+      tache: { type: 'action', ok: Math.abs(dG - 2.4) < 0.001, label: 'Placer pour moi', faire: () => setDG(2.4), consigne: 'Reculez le panneau jusqu’à ce que l’écho commence à 14,0 ms.' } },
+    { id: 'froid', titre: 'Et s’il gèle ?',
+      texte: <>Le panneau revient à 1,20{NB}m. À 20{NB}°C, l’écho arrivait à 7,0{NB}ms. Refroidissez l’air en surveillant l’écho.<div style={{ marginTop: 8 }}>{curseur('Température de l’air', TG, 0, 40, 1, setTG, `${TG}${NB}°C`)}</div></>,
+      tache: { type: 'action', ok: TG === 0, label: 'Régler 0 °C', faire: () => setTG(0), consigne: 'Descendez jusqu’à 0 °C.' } },
+    { id: 'retard0', titre: 'L’effet du froid',
+      texte: <>À 0{NB}°C, l’écho arrive à 7,25{NB}ms au lieu de 7,0{NB}ms. Le panneau n’a pas bougé.</>,
+      tache: { type: 'qcm', q: 'Que peut-on en déduire ?', ordreFixe: true, bonne: 0,
+        options: ['Le son va moins vite dans l’air froid', 'Le son va plus vite dans l’air froid', 'La célérité est la même, mais le trajet du son s’est allongé'],
+        expl: 'Même trajet, durée plus grande : la célérité a diminué. Elle vaut environ 331 m/s à 0 °C, contre 343 m/s à 20 °C.',
+        indice: 'Le trajet est toujours de 2,40 m. Il dure plus longtemps.' } },
+    { id: 'erreur', titre: 'Un capteur qui se trompe',
+      texte: <>Le capteur, lui, ignore la température : il calcule toujours avec <strong>v = 340{NB}m/s</strong>.{F_D}À 0{NB}°C, il mesure Δt = 7,25{NB}ms = 0,00725{NB}s.</>,
+      tache: { type: 'num', q: 'Distance d affichée par le capteur', unite: 'm', vrai: 1.2325, tol: 0.006, cs: 3, affiche: v => nbf(v, 2),
+        calcul: () => ['d = frac(340 × 0,00725|2) ≈ 1,23 m.'],
+        pieges: [[2.465, 'C’est l’aller-retour : divisez par 2.'], [1232.5, 'Δt est restée en millisecondes : utilisez 0,00725 s.'], [1.2, 'C’est la vraie distance, mais le capteur calcule avec 340 m/s.']],
+        expl: 'Le capteur affiche 1,23 m au lieu de 1,20 m : 3 cm de trop. Certains capteurs mesurent aussi la température pour corriger cette erreur.', indice: 'Multipliez 340 par 0,00725, puis divisez par 2.' } },
+    { id: 'helium', titre: 'Dans un autre gaz',
+      texte: <>On enferme le tout dans un caisson rempli d’<strong>hélium</strong>, à 20{NB}°C. Le panneau est toujours à 1,20{NB}m. Dans l’air, l’écho arrivait à 7,0{NB}ms.</>,
+      tache: { type: 'qcm', q: 'Comment est la célérité du son dans l’hélium ?', ordreFixe: true, bonne: 2,
+        options: ['La même que dans l’air, car la température est la même', 'Environ trois fois plus petite', 'Environ trois fois plus grande'],
+        expl: 'L’écho arrive vers 2,4 ms, presque trois fois plus tôt : le son va environ trois fois plus vite, à 1 000 m/s. La célérité dépend du milieu.',
+        indice: 'Lisez le début de l’écho sur l’écran et comparez-le à 7,0 ms.' } },
+    { id: 'milieux', titre: 'Et dans l’eau ?',
+      texte: <>Le son va plus vite dans un liquide que dans l’air, et encore plus vite dans la plupart des solides. Dans l’acier, il atteint presque 6{NB}000{NB}m/s.</>,
+      tache: { type: 'qcm', q: 'Quel ordre de grandeur convient pour l’eau ?', ordreFixe: true, bonne: 1,
+        options: ['150 m/s', '1 500 m/s', '15 000 m/s'],
+        expl: 'Environ 1 500 m/s, quatre à cinq fois plus que dans l’air. Le corps humain contient beaucoup d’eau : on y trouve des valeurs voisines, ce qui servira pour l’échographe.',
+        indice: 'La valeur est entre celle de l’air (340 m/s) et celle de l’acier.' } },
+    { id: 'bilan1', titre: 'Le bilan',
+      retenirTitre: 'La célérité dépend du milieu', retenir: <><SvgCarteMilieux/><ul style={ULS}><li>Dans l’air, elle augmente avec la température.</li></ul></>,
+      texte: <>Un retard Δt donne une célérité si l’on connaît la distance, ou une distance si l’on connaît la célérité :{F_V}{F_D}Le parcours 2 utilise la même idée pour voir à l’intérieur du corps.</>,
+      tache: null },
   ];
-  const ORDRE_PARC = [['principe', 'trajet', 'oscillo', 'lecture', 'celerite', 'temperature', 'influence', 'formule', 'erreur', 'gaz', 'gazqcm', 'milieux', 'bilan1'],
-    ['sonde', 'interface', 'sansgel', 'perte', 'gel', 'hauteur', 'pointer', 'profondeur', 'absorption', 'hautefreq', 'pourquoi', 'bilan2'],
-    ['lambda', 'detailsbas', 'separation', 'fmin', 'compromis', 'fin']];
-  const ETAPES = ORDRE_PARC[parc - 1].map(id => TOUTES.find(e => e.id === id));
-  const IDS = ETAPES.map(e => e.id), idE = ETAPES[Math.min(etape, ETAPES.length - 1)].id;
-  // étapes des autres parcours : déjà passées (parcours précédents) ou pas encore atteintes (parcours suivants)
-  const iEt = id => { const k = IDS.indexOf(id); if (k >= 0) return k; return ORDRE_PARC.findIndex(o => o.includes(id)) < parc - 1 ? -1 : Infinity; };
-  const apres = id => !enGuide || etape > iEt(id);
-  const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
-  const cadre = id => hl(id) ? { outline: `3px dashed ${ORANGE_GUIDE}`, outlineOffset: 3, borderRadius: 10 } : {};
-  const rendreBase = () => {
-    if (['oscillo', 'lecture', 'celerite'].includes(idE)) { baseCap(); setRc({ r1: 0, r2: teBase }); }
-    if (['pointer', 'profondeur'].includes(idE)) { baseEcho(); setRa({ r1: 0, r2: tOrgBase }); }
+  const P2 = [
+    { id: 'interface', titre: 'Voir à l’intérieur',
+      texte: <>Une <strong>sonde d’échographie</strong> est posée sur un mannequin d’entraînement, dessiné en coupe. Elle envoie une impulsion d’ultrasons vers le bas et reçoit les échos. L’écran montre quand ils arrivent, avec le temps vers le bas.</>,
+      tache: { type: 'qcm', q: 'Où naissent les échos ?', ordreFixe: true, bonne: 0,
+        options: ['Aux limites entre deux milieux', 'Partout, de façon continue', 'Seulement au fond du mannequin'],
+        expl: 'Une limite entre deux milieux s’appelle une interface. Une partie de l’énergie y est réfléchie : c’est l’écho. Le reste est transmis et continue vers le bas.',
+        indice: 'Suivez les traits pointillés jaunes, du mannequin vers l’écran.' } },
+    { id: 'sansgel', titre: 'Sans gel',
+      texte: <>On essuie le gel. Il reste une fine couche d’air entre la sonde et la peau. À l’interface air / peau, la part d’énergie réfléchie, appelée <strong>coefficient de réflexion R</strong>, vaut <strong>0,99</strong>.</>,
+      tache: { type: 'num', q: 'Pourcentage de l’énergie transmise à la peau', unite: '%', vrai: 1, tol: 0.02, affiche: v => nbf(v, 0),
+        calcul: () => ['Coefficient de transmission : T = 1 − R = 1 − 0,99 = 0,01, soit 1 %.'],
+        pieges: [[99, 'C’est la part réfléchie. Cherchez ce qui reste.'], [0.01, 'C’est la bonne fraction : exprimez-la en pourcentage.']],
+        expl: 'R + T = 1 : seulement 1 % de l’énergie entre dans le corps, et l’écho subit la même perte pour ressortir. L’organe disparaît de l’écran.', indice: 'Ce qui n’est pas réfléchi est transmis : R + T = 1.' } },
+    { id: 'gel', titre: 'À quoi sert le gel ?',
+      retenirTitre: 'Réflexion et transmission', retenir: <><SvgCarteInterface/><ul style={ULS}><li>R et T : parts de l’énergie réfléchie et transmise.</li></ul></>,
+      texte: <>À l’interface gel / peau, le coefficient de réflexion n’est plus que R = 0,02. Remettez du gel et comparez l’écran.</>,
+      tache: { type: 'action', ok: gelG, label: 'Mettre du gel', faire: () => setGelG(true), consigne: 'Appliquez le gel : 98 % de l’énergie entre alors dans la peau.' } },
+    { id: 'pointer', titre: 'Trouver l’organe',
+      texte: <>On cherche la profondeur de l’organe. Son bord supérieur est l’interface <strong>muscle / organe</strong>. Repérez l’écho qui lui correspond.</>,
+      tache: { type: 'action', ok: orgOk, label: 'Placer pour moi', faire: () => setRT(Math.round(tOrg * 5) / 5), consigne: 'Faites glisser le repère orange jusqu’au sommet de cet écho.' } },
+    { id: 'profondeur', titre: 'La profondeur de l’organe',
+      texte: <>Vous avez trouvé Δt = 45,8{NB}µs = 45,8 × 10⁻⁶{NB}s. L’appareil calcule avec une célérité moyenne dans le corps, v = 1{NB}540{NB}m/s.{F_D}</>,
+      tache: { type: 'num', q: 'Profondeur d de l’organe', unite: 'cm', vrai: 3.527, tol: 0.015, cs: 2, affiche: v => nbf(v, 1),
+        calcul: () => ['d = frac(1 540 × 45,8 × 10⁻⁶|2) = 0,0353 m, soit environ 3,5 cm.'],
+        pieges: [[7.053, 'C’est l’aller-retour : divisez par 2.'], [0.03527, 'C’est la valeur en mètres : convertissez en centimètres.']],
+        expl: 'd ≈ 3,5 cm. L’échographe fait ce calcul pour chaque écho : c’est ainsi qu’il construit une image.', indice: 'Le résultat du calcul est en mètres : multipliez-le par 100.' } },
+    { id: 'absorption', titre: 'L’onde s’affaiblit',
+      texte: <>En chemin, chaque milieu <strong>absorbe</strong> une partie de l’onde. À 5{NB}MHz, le muscle fait perdre <strong>5,5{NB}dB par centimètre</strong>. La couche de muscle mesure 2,0{NB}cm, et l’onde la traverse à l’aller puis au retour.</>,
+      tache: { type: 'num', q: 'Perte de niveau due au muscle', unite: 'dB', vrai: 22, tol: 0.02, cs: 2, affiche: v => nbf(v, 0),
+        calcul: () => ['Distance parcourue dans le muscle : 2 × 2,0 = 4,0 cm.', 'Perte : 5,5 × 4,0 = 22 dB.'],
+        pieges: [[11, 'C’est la perte à l’aller seulement : ajoutez le retour.']],
+        expl: '22 dB de moins. C’est pour cela que les échos profonds sont souvent plus faibles.', indice: 'Cherchez d’abord la distance parcourue dans le muscle.' } },
+    { id: 'monter', titre: 'Changer de fréquence',
+      texte: <>La sonde travaille à 4{NB}MHz. Augmentez sa fréquence en regardant les échos les plus profonds.<div style={{ marginTop: 8 }}>{curseur('Fréquence de la sonde', fH, 2, 10, 0.5, setFH, `${nbf(fH, 1)}${NB}MHz`)}</div></>,
+      tache: { type: 'action', ok: fH === 10, label: 'Régler 10 MHz', faire: () => setFH(10), consigne: 'Montez jusqu’à 10 MHz.' } },
+    { id: 'pourquoi', titre: 'Des échos perdus',
+      retenirTitre: 'L’absorption', retenir: <><SvgCarteAbsorption/><ul style={ULS}><li>Elle augmente avec la distance parcourue et avec la fréquence.</li></ul></>,
+      texte: <>À 10{NB}MHz, l’organe et le fond ne sont plus visibles. À 4{NB}MHz, on les voyait.</>,
+      tache: { type: 'qcm', q: 'Pourquoi ont-ils disparu ?', ordreFixe: true, bonne: 2,
+        options: ['À 10 MHz, les interfaces ne réfléchissent plus les ultrasons', 'À 10 MHz, les ultrasons sont trop lents', 'À 10 MHz, les ultrasons sont plus absorbés'],
+        expl: 'L’absorption augmente avec la fréquence. Les échos profonds reviennent trop faibles pour être détectés : ils passent sous le seuil.',
+        indice: 'Que devient l’énergie d’une onde pendant un long trajet ?' } },
+    { id: 'lambda', titre: 'La longueur d’onde',
+      texte: <>Pourquoi ne pas toujours choisir une basse fréquence ? À cause des détails. Il faut comparer leur taille à la <strong>longueur d’onde λ</strong> :{F_LAM}Dans l’organe, v = 1{NB}590{NB}m/s. La sonde est réglée sur f = 1,0{NB}MHz = 1,0 × 10⁶{NB}Hz.</>,
+      tache: { type: 'num', q: 'Longueur d’onde λ', unite: 'mm', vrai: 1.59, tol: 0.02, cs: 2, affiche: v => nbf(v, 1),
+        calcul: () => ['λ = frac(1 590|1,0 × 10⁶) = 1,59 × 10⁻³ m, soit environ 1,6 mm.'],
+        pieges: [[0.00159, 'C’est la valeur en mètres : convertissez en millimètres.'], [1590, 'Convertissez la fréquence en hertz : 1,0 × 10⁶ Hz.']],
+        expl: 'λ ≈ 1,6 mm.', indice: 'Divisez 1 590 par 1,0 × 10⁶, puis passez des mètres aux millimètres.' } },
+    { id: 'billes', titre: 'Deux billes, un seul pic',
+      texte: <>L’organe contient deux petites billes, l’une sous l’autre, écartées de s = 0,8{NB}mm. À 1,0{NB}MHz, la longueur d’onde est de 1,6{NB}mm.</>,
+      tache: { type: 'qcm', q: 'Pourquoi le signal ne montre-t-il qu’un pic ?', ordreFixe: true, bonne: 1,
+        options: ['La première bille cache la seconde', 'La longueur d’onde est plus grande que l’écart', 'Les billes sont trop profondes pour réfléchir l’onde'],
+        expl: 'Les deux échos sont trop longs : ils se recouvrent. La résolution, le plus petit écart visible, est de l’ordre de la longueur d’onde.',
+        indice: 'Comparez les longueurs des deux traits blancs, s et λ.' } },
+    { id: 'separer', titre: 'Séparer les billes',
+      texte: <>Pour distinguer les billes, il faut une longueur d’onde plus petite que leur écart, s = 0,8{NB}mm. Augmentez la fréquence jusqu’à voir <strong>deux pics</strong>.<div style={{ marginTop: 8 }}>{curseur('Fréquence de la sonde', fB, 1, 6, 0.5, setFB, `${nbf(fB, 1)}${NB}MHz`)}</div></>,
+      tache: { type: 'action', ok: fB >= 3, label: 'Régler 3 MHz', faire: () => setFB(3), consigne: 'Cherchez deux pics bien séparés, à 3 MHz ou plus.' } },
+    { id: 'compromis', titre: 'Choisir la bonne sonde',
+      texte: <>On veut voir le <strong>fond</strong> de l’organe, à 7{NB}cm, avec le plus de détails possible. Avec ce mannequin, son écho est perdu au-dessus de 5,6{NB}MHz.</>,
+      tache: { type: 'qcm', q: 'Quelle fréquence choisir ?', ordreFixe: true, bonne: 2,
+        options: ['1 MHz : l’onde est très peu absorbée', '15 MHz : c’est là que la longueur d’onde est la plus petite', '5 MHz : le fond est visible et λ est petite'],
+        expl: 'À 5 MHz, le fond est encore détecté et λ ≈ 0,3 mm. À 1 MHz, on perd les détails ; à 15 MHz, on perd le fond. C’est un compromis.',
+        indice: 'Écartez d’abord la fréquence qui fait perdre le fond.' } },
+    { id: 'interet', titre: 'Pourquoi des ultrasons ?',
+      retenirTitre: 'Profondeur ou détails', retenir: <><SvgCarteCompromis/><ul style={ULS}><li>La résolution est de l’ordre de la longueur d’onde λ.</li></ul></>,
+      texte: <>Une radiographie utilise des rayons X, qui sont <strong>ionisants</strong> : ils peuvent abîmer les cellules. L’échographie utilise des ondes mécaniques, et montre l’image en direct.</>,
+      tache: { type: 'qcm', q: 'Pour quel examen l’échographie est-elle la mieux adaptée ?', ordreFixe: true, bonne: 0,
+        options: ['Suivre les mouvements d’un bébé avant la naissance', 'Voir l’intérieur des poumons, qui sont remplis d’air', 'Observer une cellule de quelques micromètres'],
+        expl: 'Pas de rayonnement ionisant et une image en direct. Dans les poumons, l’air réfléchit presque tout, comme sans gel. Une cellule est bien plus petite que la longueur d’onde.',
+        indice: 'Repensez à l’interface air / peau, puis à la longueur d’onde.' } },
+    { id: 'bilan', titre: 'Le bilan',
+      texte: <>Ce que fait un échographe :
+        <table style={{ borderCollapse: 'collapse', width: '100%', margin: '8px 0', fontSize: 14.5 }}><tbody>
+          {[['Interface', 'une part R est réfléchie : c’est l’écho'], ['Gel', 'supprime l’air, qui réfléchirait tout'], ['Retard', 'donne la profondeur'], ['Haute fréquence', 'détails plus fins, mais on voit moins profond']].map(l => <tr key={l[0]}>{l.map((v, i) => <td key={v} style={{ border: `1px solid ${KIT.bord}`, padding: '6px 8px', fontWeight: i ? 400 : 700 }}>{v}</td>)}</tr>)}
+        </tbody></table>
+        En exploration, changez vous-même l’épaisseur des couches.</>,
+      tache: null },
+  ];
+  const ETAPES = parc === 1 ? P1 : P2, idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
+
+  const pile = (...l) => <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 8 }}>{l}</div>;
+  // Télémètre et oscilloscope, animés ensemble
+  const banc = ({ d, T = 20, gaz = 'air', ecr = true, tm, reperes, setReperes, invite, o, rappel, h, seul }) => {
+    const te = retard(d, T, gaz), cyc = te * 1.35 + 1.2, t = (tg * (gaz === 'he' ? 1 : 2.6)) % cyc, max = tm || fenetre(te);
+    return pile((!etroit || seul !== 'ecran') && <div key="b"><SceneTelemetre d={d} T={T} gaz={gaz} t={t} te={te} etroit={etroit} {...o}/></div>,
+      ecr && (!etroit || seul !== 'banc') && <div key="e"><AnalyseurActif etroit={etroit} plat={false} maxWidth={620} spot={Math.min(t / 1000, max / 1000)} reperes={reperes} setReperes={setReperes} invite={invite}
+        panneaux={[ecran(te, d, { tm: max, h: h || (etroit ? 150 : 130), calque: rappel ? ({ X, y0, y1 }) => <g><path d={`M${X(rappel / 1000)},${y0} V${y1}`} stroke="#fca5a5" strokeWidth="2.4" strokeDasharray="7 4"/><text x={X(rappel / 1000) - 7} y={y1 - 8} textAnchor="end" fontSize="15" fontWeight="800" fill="#fca5a5" stroke="#0e2836" strokeWidth="5" paintOrder="stroke">air, 20 °C</text></g> : undefined })]}/></div>);
   };
-  const aRetablir = enGuide && (['oscillo', 'lecture', 'celerite'].includes(idE) ? !(idE === 'oscillo' ? capBase : pointeCap) : ['pointer', 'profondeur'].includes(idE) ? !(idE === 'pointer' ? echoBase : pointeEcho) : false);
+  const sceneP1 = () => {
+    if (idE === 'principe' || idE === 'trajet') return banc({ d: 1.2, ecr: false });
+    if (idE === 'reperes') return banc({ seul: 'ecran', d: 1.2, reperes: rep, setReperes: setRep, tm: 20, invite: rep[0] === 2 && rep[1] === 11 ? 'reperes' : null });
+    if (idE === 'double') return banc({ seul: 'banc', d: dG, tm: 20, o: { bouger: setDG, invite: dG === 1.2 } });
+    if (idE === 'froid') return banc({ seul: 'ecran', d: 1.2, T: TG, tm: 10, rappel: te20 });
+    if (idE === 'retard0' || idE === 'erreur') return banc({ seul: 'ecran', d: 1.2, T: 0, tm: 10, rappel: te20 });
+    if (idE === 'helium') return banc({ seul: 'ecran', d: 1.2, gaz: 'he', tm: 10, rappel: te20 });
+    return banc({ seul: idE === 'celerite' ? 'ecran' : 'banc', d: 1.2, tm: 10 });
+  };
+  const usT = (tg * 24) % (TMAX + 14);
+  const mannequin = ({ gel = true, f = FBAS, ...o }) => <div key="m"><SceneMannequin t={usT} gel={gel} f={f} lst={M.echos({ gel, fMHz: f })} billes={false} etroit={etroit} {...o}/></div>;
+  const sceneP2 = () => {
+    if (idE === 'sansgel') return mannequin({ gel: false });
+    if (idE === 'gel') return mannequin({ gel: gelG });
+    if (idE === 'pointer') return mannequin({ repere: rT, poser: setRT, invite: rT === 20 });
+    if (idE === 'profondeur') return mannequin({ repere: Math.round(tOrg * 5) / 5 });
+    if (idE === 'absorption') return mannequin({ f: 5 });
+    if (idE === 'monter') return mannequin({ f: fH });
+    if (idE === 'pourquoi') return mannequin({ f: 10 });
+    if (idE === 'lambda') return mannequin({ f: 1, billes: true });
+    if (idE === 'billes') return <SceneBilles f={1} s={0.8} etroit={etroit}/>;
+    if (idE === 'separer') return <SceneBilles f={fB} s={0.8} etroit={etroit}/>;
+    if (idE === 'compromis') return mannequin({ f: 5, billes: true });
+    return mannequin({ billes: idE === 'bilan' });
+  };
+
+  // ════════════════ EXPLORATION ════════════════
+  const [vue, setVue] = useState('mannequin'), [cap, setCap] = useState({ d: 1.5, T: 20, gaz: 'air' }), [ec, setEc] = useState({ f: 4, s: 0.8, gel: true, graisse: 1.2, muscle: 2 }), [rX, setRX] = useState(60), [bouge, setBouge] = useState(false);
+  const tx = useHorloge(enExplore, `explore-${vue}`, 1.1), teX = retard(cap.d, cap.T, cap.gaz), vX = M.celeriteGaz(cap.T, M.GAZ[cap.gaz]);
+  const epX = { ...M.EP_DEFAUT, graisse: ec.graisse, muscle: ec.muscle }, lstX = M.echos({ ep: epX, gel: ec.gel, fMHz: ec.f, sDetail: ec.s }), lamX = M.longueurOnde(ORG, ec.f), detX = lstX.find(e => e.id === 'detail2').detecte;
+  const setC = f => { setBouge(true); setCap(o => ({ ...o, ...f })); }, setE = f => { setBouge(true); setEc(o => ({ ...o, ...f })); };
+  const exploTelemetre = () => { const cyc = teX * 1.35 + 1.2, t = (tx * (cap.gaz === 'he' ? 1 : 2.6)) % cyc; return (
+    <div className="eg-ex">
+      <div className="eg-col">
+        <div><SceneTelemetre {...cap} t={t} te={teX} etroit={etroit} bouger={d => setC({ d })} invite={!bouge}/></div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: ORANGE, textAlign: 'center' }}>Faites glisser le panneau et suivez l’écho sur l’écran.</div>
+        <div><AnalyseurActif etroit={etroit} marge={etroit ? 42 : 0} plat={false} maxWidth={620} spot={Math.min(t, 25) / 1000} panneaux={[ecran(teX, cap.d, { tm: 25, pasT: 0.005, finT: 0.001, h: 140 })]}/></div>
+      </div>
+      <div className="eg-col">
+        <div style={{ ...styleBoite, display: 'grid', gap: 10 }}>
+          <label style={{ ...lbl, fontWeight: 700 }}>Gaz traversé<select value={cap.gaz} onChange={ev => setC({ gaz: ev.target.value })} style={{ ...champ, display: 'block', width: '100%', marginTop: 3 }}>{Object.entries(M.GAZ).map(([k, g]) => <option key={k} value={k}>{g.nom}</option>)}</select></label>
+          {curseur('Température', cap.T, -20, 40, 1, T => setC({ T }), `${String(cap.T).replace('-', '−')}${NB}°C`)}
+          {curseur('Distance d', cap.d, 0.4, 3, 0.05, d => setC({ d }), `${nbf(cap.d, 2)}${NB}m`)}
+        </div>
+        <div style={styleBoite} role="status">
+          <LigneMesure nom="Retard de l’écho Δt" valeur={`${nbf(teX, 2)}${NB}ms`} couleur={BLEU}/>
+          <LigneMesure nom="Célérité v" valeur={`${nbf(vX, 0)}${NB}m/s`}/>
+          <LigneMesure nom="Distance affichée (réglage 340 m/s)" valeur={`${nbf(M.distanceAffichee(teX / 1000), 2)}${NB}m`} couleur={ORANGE}/>
+          <div style={{ ...lbl, fontSize: 14, marginTop: 6 }}>{cap.gaz !== 'air' ? 'Un capteur prévu pour l’air se trompe beaucoup dans un autre gaz.' : Math.abs(M.distanceAffichee(teX / 1000) - cap.d) < 0.015 ? 'Près de 15 °C, le capteur réglé sur 340 m/s est presque exact.' : cap.T < 15 ? 'Air froid : le son est plus lent, le capteur annonce une distance trop grande.' : 'Air chaud : le son est plus rapide, le capteur annonce une distance trop petite.'}</div>
+        </div>
+      </div>
+    </div>); };
+  const exploMannequin = () => (
+    <div className="eg-ex">
+      <div className="eg-col">
+        <div><SceneMannequin t={(tx * 24) % (TMAX + 14)} ep={epX} gel={ec.gel} f={ec.f} s={ec.s} lst={lstX} etroit={etroit} repere={rX} poser={v => { setBouge(true); setRX(v); }} invite={!bouge} tirer={(c, v) => setE({ [c]: v })}/></div>
+        <div style={{ fontSize: 14, fontWeight: 700, color: ORANGE, textAlign: 'center' }}>Tirez les limites des couches, ou le repère sur l’écran.</div>
+        <div><SceneBilles f={ec.f} s={ec.s} etroit={etroit} detecte={detX}/></div>
+      </div>
+      <div className="eg-col">
+        <div style={{ ...styleBoite, display: 'grid', gap: 10 }}>
+          {curseur('Fréquence de la sonde', ec.f, 1, 15, 0.5, f => setE({ f }), `${nbf(ec.f, 1)}${NB}MHz`)}
+          {curseur('Écart s entre les billes', ec.s, 0.2, 2, 0.1, s => setE({ s }), `${nbf(ec.s, 1)}${NB}mm`)}
+          <button type="button" aria-pressed={ec.gel} onClick={() => setE({ gel: !ec.gel })} style={{ ...stylePetitBouton(ec.gel, '#0e7490'), minHeight: 44, fontSize: 14.5 }}>{ec.gel ? 'Essuyer le gel' : 'Mettre du gel'}</button>
+        </div>
+        <div style={styleBoite} role="status">
+          <LigneMesure nom="Repère : retard Δt" valeur={`${nbf(rX, 1)}${NB}µs`} couleur={ORANGE}/>
+          <LigneMesure nom="Profondeur calculée (1 540 m/s)" valeur={`${nbf(M.profondeurApparente(rX * 1e-6), 2)}${NB}cm`} couleur={ORANGE}/>
+          <LigneMesure nom="Longueur d’onde λ dans l’organe" valeur={`${nbf(lamX, 2)}${NB}mm`}/>
+          <LigneMesure nom="Fond de l’organe" valeur={lstX.find(e => e.id === 'fond').detecte ? 'visible' : 'perdu'}/>
+          <div style={{ ...lbl, fontSize: 14, marginTop: 6 }}>{!ec.gel ? 'Sans gel, l’air réfléchit 99 % de l’énergie : on ne voit presque rien.' : !detX ? 'Fréquence trop élevée : les échos profonds sont absorbés en route.' : M.separables(ec.s, lamX) ? 'λ est plus petite que l’écart s : on distingue les deux billes.' : 'λ est plus grande que l’écart s : les deux billes se confondent.'}</div>
+        </div>
+        {bloc('donnees', 'Données des milieux', <div style={{ fontSize: 14, color: KIT.txt }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{['Milieu', 'v (m/s)', 'Perte (dB/cm)'].map((h, i) => <th key={h} style={{ textAlign: i ? 'right' : 'left', padding: '3px 4px' }}>{h}</th>)}</tr></thead>
+            <tbody>{Object.entries(M.MILIEUX).filter(([k]) => k !== 'gel').map(([k, m]) => <tr key={k} style={{ borderTop: `1px solid ${KIT.bord}` }}><td style={{ padding: '3px 4px' }}>{m.nom}</td><td style={{ padding: '3px 4px', textAlign: 'right' }}>{nbf(m.v, 0)}</td><td style={{ padding: '3px 4px', textAlign: 'right' }}>{nbf(M.alpha(k, ec.f), 1)}</td></tr>)}</tbody></table>
+          <div style={{ margin: '6px 0 10px' }}>Pertes pour la fréquence choisie, {nbf(ec.f, 1)}{NB}MHz.</div>
+          <table style={{ width: '100%', borderCollapse: 'collapse' }}><thead><tr>{['Interface', 'R', 'T'].map((h, i) => <th key={h} style={{ textAlign: i ? 'right' : 'left', padding: '3px 4px' }}>{h}</th>)}</tr></thead>
+            <tbody>{Object.entries(M.R_INTERFACE).filter(([k]) => k !== 'détail').map(([k, R]) => <tr key={k} style={{ borderTop: `1px solid ${KIT.bord}` }}><td style={{ padding: '3px 4px' }}>{k.replace('/', ' / ')}</td><td style={{ padding: '3px 4px', textAlign: 'right' }}>{nbf(R, 2)}</td><td style={{ padding: '3px 4px', textAlign: 'right' }}>{nbf(1 - R, 2)}</td></tr>)}</tbody></table>
+        </div>)}
+      </div>
+    </div>);
 
   // ════════════════ DÉFIS ════════════════
-  function nouveauDefi(type) {
-    const base = { type, reps: {}, verifie: false };
-    if (type === 'distance') setDefi({ ...base, T: Math.round(alea(-10, 35, 1)), d: arr(alea(0.6, 2.8, 0.01), 2) });
-    else if (type === 'celerite') { const g = tire(['air', 'air', 'co2', 'he']); setDefi({ ...base, gaz: g, T: g === 'air' ? Math.round(alea(-5, 30, 1)) : 20, dref: arr(alea(0.8, 2.4, 0.01), 2) }); }
-    else if (type === 'profondeur') setDefi({ ...base, graisse: arr(alea(0.8, 2.0, 0.1), 1), muscle: arr(alea(1.2, 3.0, 0.1), 1) });
-    else setDefi({ ...base, s: arr(alea(0.4, 1.0, 0.05), 2) });
-    setCap(c => ({ ...c, tb: 20 })); setRc({ r1: 2, r2: 12 }); setRa({ r1: 8, r2: 30 });
-    if (type === 'frequence') setEco(e => ({ ...e, f: 5 }));
-  }
-  function changerMode(md) {
-    setMode(md);
-    if (md === 'defi' && !defi) nouveauDefi(typeDefi);
-    if (md === 'guide') { baseCap(); setRc({ r1: 2, r2: 12 }); }
-  }
-  function choisirDefi(t) { setTypeDefi(t); nouveauDefi(t); }
-  const relLecture = (0.01 * C.tb * Math.SQRT2 / Math.sqrt(3)) / Math.max(dtMes, 1e-6);       // u(Δt)/Δt : pointé ± 1 % de la base de temps, loi rectangulaire, deux pointés indépendants
-  const verite = !defi ? NaN : defi.type === 'distance' ? defi.d : defi.type === 'celerite' ? M.celeriteGaz(defi.T, M.GAZ[defi.gaz])
-    : defi.type === 'profondeur' ? M.profondeurApparente(M.echos({ ep: { ...M.EP_DEFAUT, graisse: defi.graisse, muscle: defi.muscle }, fMHz: 5 }).find(e => e.id === 'muscle/organe').t) : M.frequenceMin(defi.s, ORG);
-  const tolDefi = !defi ? 0 : defi.type === 'profondeur' ? 0.04 : defi.type === 'frequence' ? 0.06 : Math.min(0.1, Math.max(0.04, 2 * relLecture));
+  const [typeDefi, setTypeDefi] = useState('distance'), [defi, setDefi] = useState(null), [repD, setRepD] = useState([2, 12]), [rD, setRD] = useState(20), [fD, setFD] = useState(2), [regle, setRegle] = useState([-1.5, 1.5]);
+  const nouveauDefi = g => { setDefi({ g, d: M.nouveauDefiEcho(g), rep: '', verifie: false }); setRepD([2, 12]); setRD(20); setFD(2); setRegle([-1.5, 1.5]); };
+  const choisirDefi = g => { setTypeDefi(g); nouveauDefi(g); };
+  const changerMode = md => { setMode(md); if (md === 'defi' && !defi) nouveauDefi(typeDefi); };
+  const g = defi && defi.g, d = defi && defi.d, vraiD = defi ? M.reponseDefiEcho(g, d) : null;
+  const INFO = { distance: ['Distance', 'm', 2, 0.05], celerite: ['Célérité', 'm/s', 0, 0.06], profondeur: ['Profondeur', 'cm', 1, 0.04], frequence: ['Fréquence', 'MHz', 1, 0.12] }, [, uniteD, decD, tolD] = INFO[g || 'distance'];
+  const piegesD = () => (g === 'distance' ? [[2 * vraiD, 'C’est l’aller-retour : divisez par 2.'], [1000 * vraiD, 'Δt est restée en millisecondes : convertissez-la en secondes.'], [2000 * vraiD, 'Convertissez Δt en secondes, puis divisez par 2.']]
+    : g === 'celerite' ? [[vraiD / 2, 'Vous avez compté seulement l’aller : le trajet est 2 × d.'], [vraiD / 1000, 'Δt est restée en millisecondes : convertissez-la en secondes.']]
+    : g === 'profondeur' ? [[2 * vraiD, 'C’est l’aller-retour : divisez par 2.'], [vraiD / 100, 'C’est la valeur en mètres : convertissez en centimètres.']]
+    : [[vraiD * 1e6, 'C’est la valeur en hertz : divisez par un million.'], [vraiD / 1000, 'Vérifiez les unités : s doit être en mètres et v en mètres par seconde.']]);
   const verifier = () => {
-    const x = lireNombre(defi.reps.a), imprecis = ['distance', 'celerite'].includes(defi.type) && relLecture > 0.08;
-    const ok = !imprecis && isFinite(x) && proche(x, verite, tolDefi);
-    setDefi(d => ({ ...d, verifie: true, ok, imprecis }));
-    ({ distance: nDis, celerite: nCel, profondeur: nPro, frequence: nFre })[defi.type](ok);
+    const ok = accepte(lireNombre(defi.rep), defi.rep, vraiD, tolD);
+    setDefi(o => ({ ...o, verifie: true, ok, msg: ok ? `✓ Juste : ${nbf(vraiD, decD)} ${uniteD}.` : diagnostiquer(defi.rep, vraiD, { pieges: piegesD(), tol: tolD }) }));
+    ({ distance: nDis, celerite: nCel, profondeur: nPro, frequence: nFre })[g](ok);
   };
-  const champReponse = (unite, label) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
-      <span>{label}</span>
-      <input value={defi.reps.a ?? ''} aria-label={label} onKeyDown={e => e.key === 'Enter' && document.getElementById('ec-verif')?.click()} onChange={e => setDefi(d => ({ ...d, reps: { ...d.reps, a: e.target.value }, verifie: false }))}
-        style={{ width: 90, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defi.verifie ? (defi.ok ? '#15803d' : '#dc2626') : KIT.bord}`, fontSize: 14 }}/><span>{unite}</span>
-    </div>);
-  const TITRES = { distance: ['Distance d’un obstacle', 'Défi : à quelle distance se trouve l’obstacle ?', 'm', 'Distance d'], celerite: ['Célérité du son', 'Défi : quelle est la célérité du son dans ce gaz ?', 'm/s', 'Célérité v'],
-    profondeur: ['Profondeur d’un organe', 'Défi : à quelle profondeur se trouve l’entrée de l’organe ?', 'cm', 'Profondeur'], frequence: ['Fréquence minimale', 'Défi : quelle fréquence minimale sépare les deux détails ?', 'MHz', 'Fréquence minimale'] };
-  const voletDefi = defi && (
-    <div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {Object.entries(TITRES).map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={defi.type === t} style={stylePetitBouton(defi.type === t, '#0369a1')}>{l[0]}</button>)}
-      </div>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>{TITRES[defi.type][1]}</div>
-      <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.5 }}>
-        {defi.type === 'distance' && <>Un capteur à ultrasons (40 kHz) vise un obstacle dont on ignore la distance. L’air est à <strong>{defi.T}{NB}°C</strong>. Mesurez le retard Δt de l’écho (choisissez une base de temps adaptée), calculez la célérité avec le modèle du gaz parfait (γ = 1,40 ; M = 29 g/mol), puis la distance. <span style={{ color: '#475569' }}>Capacité : exploiter la relation entre durée, distance et célérité ; étudier l’influence de la température.</span></>}
-        {defi.type === 'celerite' && <>Le capteur est placé à <strong>{nbf(defi.dref, 2)}{NB}m</strong> d’un obstacle, dans un récipient rempli d’un gaz inconnu (air, dioxyde de carbone ou hélium, à une température inconnue). Mesurez le retard et déduisez la célérité du son. <span style={{ color: '#475569' }}>Capacité : concevoir et mettre en œuvre un protocole pour mesurer un retard et une célérité.</span></>}
-        {defi.type === 'profondeur' && <>Un patient a une couche de graisse et une couche de muscle d’épaisseurs inconnues sous la peau. Avec le gel et une fréquence de votre choix, repérez l’écho de l’interface <strong>muscle / organe</strong> et calculez sa profondeur avec la célérité moyenne de l’appareil (1{NB}540{NB}m/s), telle que l’affiche l’échographe (tolérance ± 4 %). <span style={{ color: '#475569' }}>Capacité : exploiter la relation entre durée, distance et célérité pour décrire le principe de l’échographie.</span></>}
-        {defi.type === 'frequence' && <>Deux détails sont séparés d’une distance inconnue dans l’organe (célérité 1{NB}590{NB}m/s). Trouvez la <strong>fréquence minimale</strong> qui permet de les distinguer sur le zoom, en vérifiant que l’écho du fond de l’organe reste détecté. Vous pouvez mesurer l’écart des pics sur le zoom, ou chercher la fréquence au curseur. <span style={{ color: '#475569' }}>Capacité : associer la résolution de l’image à la longueur d’onde dans le milieu.</span></>}
-      </div>
-      {champReponse(TITRES[defi.type][2], TITRES[defi.type][3])}
-      {defi.type === 'distance' && <IndiceDefi cache={false}>Calculez d’abord la célérité (v = √(γRT ÷ M), T en kelvin), puis d = v × Δt ÷ 2 : l’écho fait un aller-retour.</IndiceDefi>}
-      {defi.type === 'celerite' && <IndiceDefi cache={false}>v = 2d ÷ Δt, avec Δt en secondes. Comparez ensuite aux célérités de l’air, du dioxyde de carbone et de l’hélium.</IndiceDefi>}
-      {defi.type === 'profondeur' && <IndiceDefi cache={false}>Profondeur = v × Δt ÷ 2, avec la célérité de l’appareil et le retard de l’écho cherché.</IndiceDefi>}
-      {defi.type === 'frequence' && <IndiceDefi cache={false}>Les détails sont séparés si λ est au plus égale à leur écart : f = v ÷ λ, avec λ = s.</IndiceDefi>}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button id="ec-verif" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
-        <button onClick={() => nouveauDefi(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
-      </div>
-      {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
-        {defi.imprecis ? '✗ Votre lecture du retard est trop imprécise (plus de 8 % d’incertitude de pointé) : choisissez une base de temps plus courte pour que l’écho occupe l’écran, puis recommencez.'
-          : defi.ok ? `✓ Correct. Valeur de la simulation : ${defi.type === 'distance' ? nbf(defi.d, 2) + ' m. Un capteur réglé sur 340 m/s aurait affiché ' + nbf(M.distanceAffichee(M.retardAllerRetour(defi.d, M.celeriteGaz(defi.T))), 2) + ' m.'
-            : defi.type === 'celerite' ? nbf(verite, 0) + ' m/s (' + M.GAZ[defi.gaz].nom + (defi.gaz === 'air' ? ' à ' + defi.T + ' °C' : '') + ').'
-              : defi.type === 'profondeur' ? nbf(verite, 2) + ' cm (profondeur calculée avec 1 540 m/s). La profondeur réelle est ' + nbf(0.3 + defi.graisse + defi.muscle, 2) + ' cm : l’écart vient des célérités propres à chaque tissu.'
-                : nbf(verite, 2) + ' MHz (s = ' + nbf(defi.s, 2) + ' mm, donc λ = s). L’écho du fond reste détecté jusqu’à ' + nbf(M.fMaxFond(), 1) + ' MHz.'}`
-            : (defi.type === 'distance' ? '✗ Vérifiez : v = √(γRT/M) avec T en kelvin et M en kg/mol, Δt lu entre le début de l’émission et le début de l’écho, puis d = vΔt / 2 (aller-retour), en mètres.'
-              : defi.type === 'celerite' ? '✗ Vérifiez : v = 2d / Δt, avec Δt en secondes et d la distance donnée (le trajet total est 2d).'
-                : defi.type === 'profondeur' ? '✗ Vérifiez : repère 1 sur l’émission (0 µs), repère 2 sur l’écho de l’interface muscle / organe (la quatrième lettre du balayage), puis d = 1 540 × Δt / 2, en centimètres.'
-                  : '✗ Vérifiez : les détails sont séparés quand λ = v / f est inférieure ou égale à l’écart s. Cherchez la fréquence à laquelle le creux apparaît entre les deux pics, ou mesurez leur écart de temps Δt sur le zoom (s = vΔt / 2) puis f = v / s.')}
-      </div>}
-    </div>);
+  const voletDefi = defi && (<div>
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+      {Object.entries(INFO).map(([k, l]) => <button key={k} type="button" onClick={() => choisirDefi(k)} aria-pressed={typeDefi === k} style={stylePetitBouton(typeDefi === k, BLEU)}>{l[0]}</button>)}
+    </div>
+    <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi : {INFO[g][0].toLowerCase()}</div>
+    <div style={{ ...lbl, marginBottom: 8 }}>
+      {g === 'distance' && <>À quelle distance se trouve le panneau ? L’air est à {String(d.T).replace('-', '−')}{NB}°C : la célérité du son y est <strong>v = {d.v}{NB}m/s</strong>. Mesurez le retard avec les deux repères.</>}
+      {g === 'celerite' && <>Le caisson contient un gaz inconnu. Le panneau est à <strong>d = {nbf(d.d, 1)}{NB}m</strong> du capteur. Quelle est la célérité du son dans ce gaz ?</>}
+      {g === 'profondeur' && <>Ce mannequin a d’autres épaisseurs de graisse et de muscle. À quelle <strong>profondeur</strong> commence l’organe ? L’appareil calcule avec v = 1{NB}540{NB}m/s.</>}
+      {g === 'frequence' && <>Mesurez l’écart s entre les deux billes, avec une fréquence assez haute pour voir deux pics. Calculez ensuite la <strong>fréquence minimale</strong> qui les sépare, celle pour laquelle λ = s. Dans l’organe, v = 1{NB}590{NB}m/s.<div style={{ marginTop: 6 }}>{curseur('Fréquence de la sonde', fD, 1, 7, 1, setFD, `${fD}${NB}MHz`)}</div></>}
+      {(g === 'distance' || g === 'celerite') && <div style={{ fontWeight: 700, marginTop: 4 }}>Durée entre les repères : {nbf(Math.abs(repD[1] - repD[0]), 1)}{NB}ms</div>}
+      {g === 'frequence' && <div style={{ fontWeight: 700 }}>Écart entre les repères : {nbf(Math.abs(regle[1] - regle[0]), 2)}{NB}mm</div>}
+    </div>
+    <label style={{ ...lbl, fontWeight: 700, display: 'block' }}>Réponse : <input inputMode="text" value={defi.rep} onChange={ev => setDefi(o => ({ ...o, rep: ev.target.value, verifie: false }))} style={{ ...champ, width: 120 }} onKeyDown={ev => { if (ev.key === 'Enter') verifier(); }}/>{NB}{uniteD}</label>
+    <IndiceDefi key={JSON.stringify(d)} cache={defi.verifie && defi.ok}>{g === 'distance' ? <>Repère 1 au début de l’émission, repère 2 au début de l’écho. Convertissez Δt en secondes, puis d = <Frac haut="v × Δt" bas="2"/>.</>
+      : g === 'celerite' ? <>Mesurez Δt de début à début et convertissez-le en secondes. Puis v = <Frac haut="2 × d" bas="Δt"/>.</>
+      : g === 'profondeur' ? <>Placez le repère sur l’écho de l’interface muscle / organe. Puis d = <Frac haut="v × Δt" bas="2"/>, avec Δt en secondes. Le résultat est en mètres.</>
+      : <>Placez un repère sur chaque pic pour lire s, et convertissez s en mètres. Comme λ = s, f = <Frac haut="v" bas="s"/>, en hertz.</>}</IndiceDefi>
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
+      <button type="button" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
+      <button type="button" onClick={() => nouveauDefi(g)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
+    </div>
+    {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>{indicesProfond(defi.ok ? defi.msg : `✗ ${defi.msg}`)}</div>}
+    <VoirCorrection visible={defi.verifie && !defi.ok && !!defi.rep.trim()} key={defi.msg}>
+      {g === 'distance' && <div>L’écho commence à Δt = {nbf(retard(d.d, d.T), 1)}{NB}ms = {nbf(retard(d.d, d.T) / 1000, 4)}{NB}s. d = <Frac haut={`${d.v} × ${nbf(retard(d.d, d.T) / 1000, 4)}`} bas="2"/> ≈ <strong>{nbf(vraiD, 2)}{NB}m</strong>.</div>}
+      {g === 'celerite' && <div>L’écho commence à Δt = {nbf(retard(d.d, d.T, d.gaz), 1)}{NB}ms = {nbf(retard(d.d, d.T, d.gaz) / 1000, 4)}{NB}s. v = <Frac haut={`2 × ${nbf(d.d, 1)}`} bas={nbf(retard(d.d, d.T, d.gaz) / 1000, 4)}/> ≈ <strong>{nbf(vraiD, 0)}{NB}m/s</strong>. Le gaz est {{ air: 'de l’air', he: 'de l’hélium', co2: 'du dioxyde de carbone' }[d.gaz]}.</div>}
+      {g === 'profondeur' && <div>L’écho de l’interface muscle / organe arrive à Δt ≈ {nbf(vraiD * 2 / 0.154, 1)}{NB}µs. d = <Frac haut={`1 540 × ${nbf(vraiD * 2 / 0.154, 1)} × 10⁻⁶`} bas="2"/> ≈ {nbf(vraiD / 100, 4)}{NB}m, soit <strong>{nbf(vraiD, 1)}{NB}cm</strong>.</div>}
+      {g === 'frequence' && <div>L’écart est s = {nbf(d.s, 1)}{NB}mm = {nbf(d.s / 1000, 4)}{NB}m. f = <Frac haut="1 590" bas={nbf(d.s / 1000, 4)}/> ≈ <strong>{nbf(vraiD, 1)} × 10⁶{NB}Hz</strong>, soit {nbf(vraiD, 1)}{NB}MHz.</div>}
+    </VoirCorrection>
+  </div>);
+  const sceneDefi = () => {
+    if (!d) return null;
+    if (g === 'distance' || g === 'celerite') {
+      const gaz = d.gaz || 'air', te = retard(d.d, d.T, gaz), t = (tg * 2.6) % (te * 1.35 + 1.2), max = g === 'celerite' ? 25 : 20;
+      return pile(!etroit && <div key="b"><SceneTelemetre d={g === 'distance' ? 1.8 : d.d} T={d.T} t={t} te={te} cacher={g === 'distance'}/></div>,
+        <div key="e"><AnalyseurActif etroit={etroit} plat={false} maxWidth={620} reperes={repD} setReperes={setRepD} invite={repD[0] === 2 && repD[1] === 12 ? 'reperes' : null} panneaux={[ecran(te, 1.6, { tm: max, pasT: max === 25 ? 0.005 : 0.002, finT: 0.001, h: 150 })]}/></div>); }
+    if (g === 'profondeur') { const ep = { ...M.EP_DEFAUT, graisse: d.graisse, muscle: d.muscle }; return <SceneMannequin t={usT} ep={ep} f={3} lst={M.echos({ ep, fMHz: 3 })} billes={false} cacher etroit={etroit} repere={rD} poser={setRD} invite={rD === 20}/>; }
+    return <SceneBilles f={fD} s={d.s} cacher etroit={etroit} detecte={M.echos({ fMHz: fD, sDetail: d.s }).find(e => e.id === 'detail2').detecte} regle={regle} setRegle={setRegle}/>;
+  };
 
-  // ---------- hypothèses ----------
+  // ════════════════ PANNEAUX ════════════════
   const hypotheses = (
-    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Gaz</strong> : gaz parfait, v = √({avecIndices('frac(γRT|M)')}) avec T en kelvin, γ et M constants. Air : γ = 1,40 et M = 29 g/mol (343 m/s à 20 °C) ; dioxyde de carbone : γ = 1,30 et M = 44 g/mol ; hélium : γ = 1,67 et M = 4,0 g/mol. L’humidité de l’air est négligée.</li>
-      <li><strong>Capteur</strong> : onde plane, célérité uniforme sur le trajet, obstacle perpendiculaire au faisceau, échos ponctuels. <strong>Incertitudes</strong> (mêmes conventions que les autres simulations d’ondes) : chaque pointé est connu à ± 1 % de la base de temps (demi-largeur) ; loi rectangulaire, u = demi-étendue / √3 ; les deux pointés sont indépendants, donc u(Δt) = √2 × u(pointé). Dans le défi, la tolérance est le double de l’incertitude relative, entre 4 % et 10 %. L’amplitude de l’écho à l’oscilloscope est en unité arbitraire (elle décroît avec la distance, sans échelle). La salve de 40 kHz est dessinée très étirée ; l’animation du schéma est ralentie et ne respecte pas l’échelle des temps.</li>
-      <li><strong>Tissus</strong> : couches planes parallèles en incidence normale ; célérités arrondies (gel 1 500, peau 1 540, graisse 1 450, muscle 1 580, organe 1 590 m/s) ; l’appareil suppose 1 540 m/s partout pour calculer les profondeurs.</li>
-      <li><strong>Réflexion</strong> : les coefficients R des interfaces sont des <strong>données arrondies</strong> de la simulation, choisies pour que les échos restent bien visibles : certaines sont plus fortes que dans la réalité (ils ne sont pas calculés) ; T = 1 − R. Un écho est la fraction R de l’énergie qui arrive à l’interface ; l’énergie transmise subit les pertes de chaque interface traversée, à l’aller et au retour.</li>
-      <li><strong>Absorption</strong> : coefficient proportionnel à la fréquence (en dB·cm⁻¹ par MHz : peau 1,5 ; graisse 0,6 ; muscle 1,1 ; organe 0,7), atténuation comptée aller-retour. Le récepteur détecte un écho si son niveau, relatif à l’onde émise, est au moins de −80 dB. Les diffusions, la divergence du faisceau et la compensation de gain de l’appareil ne sont pas modélisées.</li>
-      <li><strong>Résolution</strong> : dans cette simulation, chaque écho a une enveloppe gaussienne de durée σ = 1/f, soit une résolution <strong>axiale</strong> (en profondeur) d’environ λ/2 ; deux détails identiques, alignés dans l’axe du faisceau, sont séparés si leur écart s est au moins égal à la longueur d’onde (critère simplifié, qui dépend en réalité du nombre d’oscillations de l’impulsion). La résolution <strong>latérale</strong> (liée à la diffraction et à la largeur du faisceau) n’est pas modélisée.</li>
+    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.55 }}>
+      <li><strong>Capteur</strong> : ultrasons de 40{NB}kHz, célérité uniforme, panneau bien en face. La salve est dessinée avec beaucoup moins d’oscillations qu’en réalité, et les tensions sont des exemples.</li>
+      <li><strong>Gaz</strong> : supposés parfaits et secs. La célérité est calculée à partir de la température et de la nature du gaz.</li>
+      <li><strong>Mannequin</strong> : couches planes. Les célérités et les absorptions sont des ordres de grandeur arrondis ; les coefficients de réflexion sont choisis pour que les échos restent bien visibles. Dans un vrai corps, beaucoup sont plus petits.</li>
+      <li><strong>Niveau d’un écho</strong> : 0{NB}dB correspond à l’onde émise. Le récepteur ne détecte rien au-dessous de −80{NB}dB. Un vrai appareil amplifie davantage les échos profonds.</li>
+      <li><strong>Résolution</strong> : ici, deux billes sont séparées si leur écart est au moins égal à λ. Dans un vrai appareil, la durée de l’impulsion et la largeur du faisceau comptent aussi.</li>
+      <li><strong>Mouvements</strong> très ralentis.</li>
     </ul>);
-  const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
-  const NOMS_PARC = ['1. La célérité du son', '2. Le principe de l’échographe', '3. La résolution'];
-  const choisirParcours = k => {
-    setParc(k);
-    if (k === 1 && g1.etape <= 2) { baseCap(); setRc({ r1: 2, r2: 12 }); }
-    if (k === 3 && g3.etape === 0) { baseEcho(); setEco(e => ({ ...e, s: 0.8 })); }
-  };
+  const panneauHypo = <Section titre="Hypothèses et modèle" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section>;
+  function bloc(cle, titre, contenu) { return <Section key={cle} titre={titre} ouvert={ouv[cle]} onBascule={() => setOuv(o => ({ ...o, [cle]: !o[cle] }))}>{contenu}</Section>; }
   const finParcours = (
-    <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      {parc < 3 && <button onClick={() => choisirParcours(parc + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Parcours {parc + 1} : {NOMS_PARC[parc].slice(3).toLowerCase()}</button>}
-      <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
-      <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0369a1')}><Pic n="target"/>Défis</button>
+    <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
+      {parc === 1 && <button type="button" onClick={() => setParc(2)} style={styleBouton(true, ORANGE_GUIDE)}>Parcours 2 : l’échographe</button>}
+      <button type="button" onClick={() => changerMode('explore')} style={styleBouton(true, VERT)}><Pic n="search"/>Exploration libre</button>
+      <button type="button" onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target"/>Défis</button>
     </span>);
 
-  // ---------- scène ----------
-  const sceneBox = (
-    <div style={{ ...styleBoite, ...cadre('scene') }}>
-      {!enDefi && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {[['capteur', 'Capteur de distance à ultrasons'], ['echo', 'Échographe 1D']].map(([k, l]) => <button key={k} onClick={() => setScene(k)} aria-pressed={scene === k} style={stylePetitBouton(scene === k, '#0e7490')}>{l}</button>)}
-      </div>}
-      {aRetablir && <button onClick={rendreBase} style={{ ...styleBouton(true, '#b45309'), marginBottom: 8 }}>Rétablir le réglage de l’étape</button>}
-      {sceneEff === 'capteur' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <Defile min={420}><Trajet d={C.d} anim={anim}/></Defile>
-          <Defile><Oscillo tb={C.tb} te={teMs} amp={ampE} r1={rc.r1} r2={rc.r2} setR={setR}/></Defile>
-          <div role="group" aria-label="Placer les repères" style={{ background: '#f1f5f9', borderRadius: 10, padding: '6px 10px' }}>
-            <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700 }}>Placer les repères (curseurs, clic sur l’écran ou flèches du clavier)</div>
-            {[[1, 'Repère 1 (orange)', rc.r1, '#b45309'], [2, 'Repère 2 (bleu)', rc.r2, '#0e7490']].map(([i, n, vv, c]) => <label key={i} style={{ display: 'block', fontSize: 13.5, color: KIT.txt, marginTop: 4 }}><span style={{ fontWeight: 700, color: c }}>{n}</span> : {nbf(vv, 2)}{NB}ms
-              <input type="range" aria-label={n} aria-valuetext={`${nbf(vv, 2)} millisecondes`} min={0} max={C.tb} step={C.tb / 400} value={vv} onChange={e => setR(i, parseFloat(e.target.value))} style={{ display: 'block', width: '100%', minHeight: 32, accentColor: c }}/></label>)}
-          </div>
-        </div>) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <Defile><Echogramme lst={lst} f={E.f} r1={ra.r1} r2={ra.r2}/></Defile>
-          <div role="group" aria-label="Placer les repères du balayage" style={{ background: '#f1f5f9', borderRadius: 10, padding: '6px 10px' }}>
-            <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700 }}>Repères du balayage A (en µs)</div>
-            {[[1, 'Repère 1 (orange)', ra.r1, '#ea580c'], [2, 'Repère 2 (bleu)', ra.r2, '#2563eb']].map(([i, n, vv, c]) => <label key={i} style={{ display: 'block', fontSize: 13.5, color: KIT.txt, marginTop: 4 }}><span style={{ fontWeight: 700, color: c }}>{n}</span> : {nbf(vv, 1)}{NB}µs
-              <input type="range" aria-label={n} aria-valuetext={`${nbf(vv, 1)} microsecondes`} min={0} max={EC.TMAX} step={0.1} value={vv} onChange={e => setRa(r => ({ ...r, [i === 1 ? 'r1' : 'r2']: parseFloat(e.target.value) }))} style={{ display: 'block', width: '100%', minHeight: 32, accentColor: c }}/></label>)}
-          </div>
-          <div style={cadre('zoom')}><Defile><Zoom lst={lst} f={E.f} u1={uz.u1} u2={uz.u2} sMasque={dd?.type === 'frequence'}/></Defile></div>
-          <div role="group" aria-label="Mesurer l’écart entre les deux pics du zoom" style={{ background: '#f1f5f9', borderRadius: 10, padding: '6px 10px' }}>
-            <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700 }}>Repères du zoom (fenêtre de 7 µs)</div>
-            {[[1, 'Repère 1', uz.u1, '#ea580c'], [2, 'Repère 2', uz.u2, '#2563eb']].map(([i, n, vv, c]) => <label key={i} style={{ display: 'block', fontSize: 13.5, color: KIT.txt, marginTop: 4 }}><span style={{ fontWeight: 700, color: c }}>{n}</span>
-              <input type="range" aria-label={`${n} du zoom`} aria-valuetext={`${nbf(vv, 2)} microsecondes depuis le début de la fenêtre`} min={0} max={7} step={0.01} value={vv} onChange={e => setUz(u => ({ ...u, [i === 1 ? 'u1' : 'u2']: parseFloat(e.target.value) }))} style={{ display: 'block', width: '100%', minHeight: 32, accentColor: c }}/></label>)}
-          </div>
-        </div>)}
-    </div>);
-
-  const reglages = sceneEff === 'capteur' ? (
-    <div style={{ ...styleBoite, ...cadre('reglages') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Réglages</div>
-      {!dd && <>
-        <Curseur nom="Distance d du capteur à l’obstacle" valeur={cap.d} onChange={v => setCap(c => ({ ...c, d: v }))} min={0.2} max={4} pas={0.05} unite="m" decimales={2} couleur="#475569"/>
-        <Curseur nom="Température de l’air" valeur={cap.T} onChange={v => setCap(c => ({ ...c, T: v }))} min={-20} max={40} pas={1} unite="°C" decimales={0} couleur="#b45309"/>
-        <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Gaz</div>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>{Object.entries(M.GAZ).map(([k, g]) => <button key={k} onClick={() => setCap(c => ({ ...c, gaz: k }))} aria-pressed={cap.gaz === k} style={stylePetitBouton(cap.gaz === k, '#0e7490')}>{g.nom}</button>)}</div>
-      </>}
-      {dd?.type === 'distance' && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 8 }}>Air à <strong>{dd.T}{NB}°C</strong> ; distance inconnue.</div>}
-      {dd?.type === 'celerite' && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 8 }}>Distance capteur – obstacle : <strong>{nbf(dd.dref, 2)}{NB}m</strong> ; gaz et température inconnus.</div>}
-      <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700, marginBottom: 4 }}>Base de temps (largeur de l’écran)</div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>{[5, 10, 20, 40].map(b => <button key={b} onClick={() => { setCap(c => ({ ...c, tb: b })); setRc(r => ({ r1: Math.min(r.r1, b), r2: Math.min(r.r2, b) })); }} aria-pressed={cap.tb === b} style={stylePetitBouton(cap.tb === b, '#475569')}>{b}{NB}ms</button>)}</div>
-      <button onClick={() => setAnim(x => !x)} aria-pressed={!anim} style={stylePetitBouton(!anim, '#475569')}>Figer l’animation</button>
-    </div>
-  ) : (
-    <div style={{ ...styleBoite, ...cadre('reglages') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Réglages</div>
-      {!dd && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        <button onClick={() => setEco(e => ({ ...e, gel: !e.gel }))} aria-pressed={eco.gel} style={stylePetitBouton(eco.gel, '#0e7490')}>{eco.gel ? 'Gel : oui' : 'Gel : non (sonde sur la peau)'}</button></div>}
-      {dd && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 8 }}>Gel appliqué. {dd.type === 'profondeur' ? 'Épaisseurs de graisse et de muscle inconnues.' : 'Écart entre les détails inconnu.'}</div>}
-      <Curseur nom="Fréquence de la sonde" valeur={eco.f} onChange={v => setEco(e => ({ ...e, f: v }))} min={1} max={15} pas={dd?.type === 'frequence' ? 0.1 : 0.5} unite="MHz" decimales={1} couleur="#0e7490"/>
-      {!dd && <Curseur nom="Écart s entre les deux détails" valeur={eco.s} onChange={v => setEco(e => ({ ...e, s: v }))} min={0.2} max={2} pas={0.1} unite="mm" decimales={1} couleur="#475569"/>}
-    </div>
-  );
-
-  const mesures = sceneEff === 'capteur' ? (
-    <div style={{ ...styleBoite, ...cadre('mesures') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Mesures</div>
-      <LigneMesure nom="Repère 1 (orange)" valeur={`${nbf(rc.r1, 2)}${NB}ms`} couleur="#b45309"/>
-      <LigneMesure nom="Repère 2 (bleu)" valeur={`${nbf(rc.r2, 2)}${NB}ms`} couleur="#0e7490"/>
-      <LigneMesure nom="Retard Δt entre les repères" valeur={`${nbf(dtMes, 2)}${NB}ms`}/>
-      {!dd && apres('celerite') && <LigneMesure nom="v = 2d / Δt (d connue)" valeur={dtMes > 0 ? `${nbf(2 * C.d / (dtMes * 1e-3), 0)}${NB}m/s` : '–'} couleur="#15803d"/>}
-      {!dd && !enGuide && <LigneMesure nom="v du modèle √(γRT/M)" valeur={`${nbf(vC, 1)}${NB}m/s`}/>}
-      {!dd && !enGuide && <LigneMesure nom="Retard attendu 2d / v" valeur={`${nbf(teMs, 2)}${NB}ms`}/>}
-      {!dd && !enGuide && <LigneMesure nom="Distance affichée avec 340 m/s" valeur={`${nbf(M.distanceAffichee(teMs * 1e-3), 3)}${NB}m`} couleur="#b45309"/>}
-      {dd && <LigneMesure nom="u(Δt) / Δt (pointé)" valeur={`± ${nbf(relLecture * 100, 1)} %`}/>}
-    </div>
-  ) : (
-    <div style={{ ...styleBoite, ...cadre('mesures'), ...cadre('tableau') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Échos du balayage</div>
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
-          <thead><tr style={{ textAlign: 'left', color: KIT.txt2 }}><th style={{ padding: '2px 4px' }}>Pic</th><th style={{ padding: '2px 4px' }}>Interface</th><th style={{ padding: '2px 4px' }}>Niveau</th>{!enGuide && !dd && <th style={{ padding: '2px 4px' }}>Retard</th>}</tr></thead>
-          <tbody>{lst.map((e, i) => <tr key={e.id} style={{ borderTop: `1px dashed ${KIT.bord}`, color: e.detecte ? KIT.txt : '#94a3b8' }}>
-            <td style={{ padding: '3px 4px', fontWeight: 700 }}>{LETTRES[i]}</td><td style={{ padding: '3px 4px' }}>{e.nom}</td>
-            <td style={{ padding: '3px 4px', fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{nbf(e.niveau, 0)}{NB}dB{e.detecte ? '' : ' ✗'}</td>
-            {!enGuide && !dd && <td style={{ padding: '3px 4px', fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{nbf(e.t * 1e6, 1)}{NB}µs</td>}</tr>)}</tbody>
-        </table>
-      </div>
-      <div style={{ fontSize: 12.5, color: KIT.txt2, margin: '4px 0 6px' }}>✗ : écho sous le seuil de détection ({M.SEUIL_DB}{NB}dB).</div>
-      <LigneMesure nom="Repère 1 (orange)" valeur={`${nbf(ra.r1, 1)}${NB}µs`} couleur="#ea580c"/>
-      <LigneMesure nom="Repère 2 (bleu)" valeur={`${nbf(ra.r2, 1)}${NB}µs`} couleur="#2563eb"/>
-      <LigneMesure nom="Retard Δt entre les repères" valeur={`${nbf(dtMesUs, 1)}${NB}µs`}/>
-      {apres('profondeur') && <LigneMesure nom="d = 1540 × Δt / 2" valeur={`${nbf(M.V_APPAREIL * dtMesUs * 1e-6 / 2 * 100, 2)}${NB}cm`} couleur="#15803d"/>}
-      <LigneMesure nom="Écart Δt des pics (zoom)" valeur={`${nbf(dzMes, 2)}${NB}µs`}/>
-      {(!enGuide || apres('fmin')) && <LigneMesure nom="s = v Δt / 2 (v = 1590 m/s)" valeur={`${nbf(ORG * dzMes * 1e-6 / 2 * 1e3, 2)}${NB}mm`} couleur="#15803d"/>}
-      {apres('lambda') && <LigneMesure nom="λ = v / f dans l’organe" valeur={`${nbf(lamOrg, 2)}${NB}mm`} couleur="#15803d"/>}
-      {(!enGuide || apres('compromis')) && !dd && <LigneMesure nom="Fréquence maxi pour voir le fond" valeur={`${nbf(M.fMaxFond(EP, E.gel), 1)}${NB}MHz`}/>}
-      {dd?.type === 'frequence' && <LigneMesure nom="Écho du fond" valeur={eFond?.detecte ? 'détecté' : 'non détecté'} couleur={eFond?.detecte ? '#15803d' : '#b91c1c'}/>}
-    </div>
-  );
-  const tableau = sceneEff === 'echo' && (
-    <div style={{ ...styleBoite, ...cadre('tableau') }}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Données des milieux</div>
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
-          <thead><tr style={{ textAlign: 'left', color: KIT.txt2 }}><th style={{ padding: '2px 4px' }}>Milieu</th><th style={{ padding: '2px 4px' }}>v (m/s)</th><th style={{ padding: '2px 4px' }}>α à 1 MHz</th><th style={{ padding: '2px 4px' }}>α à {nbf(E.f, 1)} MHz</th></tr></thead>
-          <tbody>{Object.entries(M.MILIEUX).map(([k, m]) => <tr key={k} style={{ borderTop: `1px dashed ${KIT.bord}` }}><td style={{ padding: '3px 4px' }}>{m.nom}</td><td style={{ padding: '3px 4px', fontFamily: 'monospace' }}>{m.v}</td>
-            <td style={{ padding: '3px 4px', fontFamily: 'monospace' }}>{nbf(m.alpha1, 1)}</td><td style={{ padding: '3px 4px', fontFamily: 'monospace' }}>{nbf(M.alpha(k, E.f), 1)}</td></tr>)}</tbody>
-        </table>
-      </div>
-      <div style={{ fontSize: 12.5, color: KIT.txt2, margin: '2px 0 6px' }}>α : coefficient d’absorption en dB·cm⁻¹ (à 1 MHz : dB·cm⁻¹·MHz⁻¹).</div>
-      <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, margin: '6px 0 2px' }}>Interfaces : coefficient de réflexion R</div>
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', fontSize: 13, borderCollapse: 'collapse' }}>
-          <thead><tr style={{ textAlign: 'left', color: KIT.txt2 }}><th style={{ padding: '2px 4px' }}>Interface</th><th style={{ padding: '2px 4px' }}>R</th><th style={{ padding: '2px 4px' }}>T = 1 − R</th></tr></thead>
-          <tbody>{Object.entries(M.R_INTERFACE).map(([k, R]) => <tr key={k} style={{ borderTop: `1px dashed ${KIT.bord}` }}><td style={{ padding: '3px 4px' }}>{k}</td><td style={{ padding: '3px 4px', fontFamily: 'monospace' }}>{nbf(R, 3)}</td><td style={{ padding: '3px 4px', fontFamily: 'monospace' }}>{nbf(1 - R, 3)}</td></tr>)}</tbody>
-        </table>
-      </div>
-    </div>);
-  const aEssayer = (
-    <div style={styleBoite}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>À essayer</div>
-      <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Capteur : faites varier la distance. Le retard est-il proportionnel à d ? Tracez Δt en fonction de d pour quelques valeurs.</li>
-        <li>Capteur : à quelle température la distance affichée avec 340 m/s est-elle exacte ? Quelle erreur à −20 °C ?</li>
-        <li>Capteur : comparez le retard dans l’air, le dioxyde de carbone et l’hélium. Quel gaz donne la célérité la plus grande ? Pourquoi (masse molaire) ?</li>
-        <li>Échographe : retirez le gel. De combien de décibels l’écho du fond change-t-il ? Que vaut T à l’interface air/peau ?</li>
-        <li>Échographe : à quelle fréquence l’écho du fond disparaît-il ? Et l’écho de l’entrée de l’organe ?</li>
-        <li>Échographe : pour s = 0,5 mm puis s = 1,5 mm, cherchez la fréquence minimale qui sépare les deux détails. Vérifiez f = {avecIndices('frac(v|s)')}.</li>
-        <li>Échographe : vers quelle valeur de s la fréquence minimale dépasse-t-elle la fréquence maximale utilisable pour voir le fond ?</li>
-      </ul>
-    </div>);
-  const retenir = (
-    <ARetenir>
-      <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-        <li>retard d’un écho : Δt = {avecIndices('frac(2d|v)')} ; dans un gaz parfait, v = √({avecIndices('frac(γRT|M)')})</li>
-        <li>à une interface : R + T = 1 ; l’absorption atténue l’onde (en dB, proportionnellement à la distance)</li>
-        <li>résolution ≈ λ = {avecIndices('frac(v|f)')} : fréquence élevée = meilleure résolution, moins de pénétration</li>
-      </ul>
-    </ARetenir>);
-
   return (
-    <div style={{ ...cardStyle, textAlign: 'left' }}>
+    <div ref={refL} style={{ ...cardStyle, textAlign: 'left' }}>
+      <StyleForces/>
       <style>{`
-        .ec-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
-        .ec-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
-        .ec-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
-        .ec-pri { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); }
-        .ec-pri.pile { grid-template-columns: minmax(0, 1fr); }
-        @media (min-width: 901px) { .ec-l1.cote .ec-carte { order: 2; } .ec-l1.cote .ec-main { order: 1; } }
-        @media (max-width: 900px) { .ec-l1.cote, .ec-pri { grid-template-columns: minmax(0, 1fr); } }
+        .eg-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
+        @media (min-width: 900px) { .eg-l1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } }
+        .eg-ex { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; max-width: 1100px; margin: 0 auto; }
+        @media (min-width: 1000px) { .eg-ex { grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); } }
+        .eg-col { display: grid; gap: 8px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+        .eg-ex > *, .eg-l1 > * { min-width: 0; }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Échographe : écho, célérité et résolution</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
-      <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Une onde ultrasonore se réfléchit sur un obstacle : le <strong>retard</strong> de l’écho donne la distance (Δt = {avecIndices('frac(2d|v)')}). Un échographe utilise le même principe, mais dans des tissus qui <strong>réfléchissent</strong>, <strong>transmettent</strong> et <strong>absorbent</strong> les ultrasons.</div>
-      <div className={`ec-l1${mode !== 'explore' ? ' cote' : ''}`}>
-        {enGuide ? <div className="ec-carte">
+      {!enExplore && <div className="eg-l1">
+        {enGuide ? <div>
           <div role="group" aria-label="Choix du parcours" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8, fontSize: 13.5 }}>
             <span style={{ color: KIT.txt2 }}>Parcours :</span>
-            {NOMS_PARC.map((l, i) => <button key={i} onClick={() => choisirParcours(i + 1)} aria-pressed={parc === i + 1} style={{ ...styleBouton(parc === i + 1, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
+            {NOMS_PARC.map((l, i) => <button key={l} type="button" onClick={() => setParc(i + 1)} aria-pressed={parc === i + 1} style={{ ...styleBouton(parc === i + 1, ORANGE_GUIDE), fontSize: 13 }}>{l}</button>)}
           </div>
-          <CarteParcours rang={parc} total={3} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="ec-carte">{panneauHypo}</div> : null}
-        <div className="ec-main">
-          {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={{ distance: sDis, celerite: sCel, profondeur: sPro, frequence: sFre }[defi.type]}/></div>}
-          <div className={`ec-pri${mode !== 'explore' ? ' pile' : ''}`}>
-            {sceneBox}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{reglages}{mesures}{!enDefi || sceneEff === 'echo' ? tableau : null}</div>
-          </div>
+          <CarteParcours key={parc} rang={parc} total={2} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          : defi ? <div style={styleBoite}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${g}`} etat={{ distance: sDis, celerite: sCel, profondeur: sPro, frequence: sFre }[g]}/></div> : <div/>}
+        <div style={enDefi && etroit ? { order: -1 } : undefined}>
+          {enGuide && (parc === 1 ? sceneP1() : sceneP2())}
+          {enDefi && <div>{sceneDefi()}</div>}
+          {enDefi && !etroit && <div style={{ marginTop: 10 }}>{panneauHypo}</div>}
         </div>
-      </div>
-      {!enDefi && <div className="ec-l2">{panneauHypo}</div>}
-      {mode === 'explore' && <div className="ec-l2">{aEssayer}{retenir}</div>}
+        {enDefi && etroit && panneauHypo}
+      </div>}
+      {enExplore && <div>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}><Seg label="Ce que l’on explore" valeur={vue} onChange={setVue} options={[['mannequin', 'L’échographe'], ['telemetre', 'Le capteur de distance']]}/></div>
+        {vue === 'telemetre' ? exploTelemetre() : exploMannequin()}
+        <div style={{ maxWidth: 1100, margin: '10px auto 0', display: 'grid', gap: 8 }}>
+          {bloc('essayer', 'À essayer (questions pour explorer)', <ul style={{ ...ULS, fontSize: 14, color: KIT.txt }}>{vue === 'telemetre' ? <>
+            <li>À quelle température le capteur réglé sur 340{NB}m/s affiche-t-il la bonne distance ?</li>
+            <li>Dans quel gaz l’écho arrive-t-il le plus tard ?</li>
+            <li>Doublez la distance : que devient le retard ?</li></> : <>
+            <li>Épaississez la graisse : quels échos se déplacent, et dans quel sens ?</li>
+            <li>À partir de quelle fréquence perd-on le fond de l’organe ? Et avec plus de muscle ?</li>
+            <li>Placez les billes à 0,4{NB}mm l’une de l’autre. Quelle fréquence les sépare ?</li>
+            <li>Essuyez le gel : quels échos restent visibles à 2{NB}MHz ?</li></>}
+          </ul>)}
+          {bloc('retenir', 'À retenir (idées clés)', <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>{vue === 'telemetre' ? <>{F_V}<ul style={ULS}><li>Le signal fait un aller-retour : il parcourt 2 × d.</li><li>La célérité dépend du milieu et de la température.</li></ul></> : <>{F_D}{F_LAM}<ul style={ULS}><li>À une interface, R + T = 1.</li><li>Haute fréquence : détails plus fins, mais on voit moins profond.</li></ul></>}</div>)}
+          {panneauHypo}
+        </div>
+      </div>}
+      {enGuide && idx >= ETAPES.length - 1 && <div style={{ marginBottom: 12 }}>{panneauHypo}</div>}
     </div>
   );
 }

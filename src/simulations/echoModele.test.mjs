@@ -70,4 +70,13 @@ for (const s of [0.4, 0.8, 1.2]) {
 }
 // le défi 4 est toujours réalisable : fmin(s) ≤ fMax pour s ≥ 0,4 mm
 assert(M.frequenceMin(0.4, 1590) < M.fMaxFond(), 'défi réalisable');
+// 4. Défis : écho sur l'écran, visible, et réponses finies
+for (let i = 0; i < 4000; i++) for (const type of ['distance', 'celerite', 'profondeur', 'frequence']) {
+  const x = M.nouveauDefiEcho(type), r = M.reponseDefiEcho(type, x);
+  assert(Number.isFinite(r) && r > 0, type);
+  if (type === 'distance') { proche(r, x.d, 0.004, 'distance'); }
+  if (type === 'distance' || type === 'celerite') { const te = M.retardAllerRetour(x.d, M.celeriteGaz(x.T, M.GAZ[x.gaz || 'air'])) * 1e3; assert(te > 3.5 && te < 23, `retard lisible (${te})`); }
+  if (type === 'profondeur') { const l = M.echos({ ep: { ...M.EP_DEFAUT, ...x }, fMHz: 3 }); assert(l.find(e => e.id === 'muscle/organe').detecte && l.every(e => e.t * 1e6 < 120), 'écho de l’organe visible à 3 MHz'); }
+  if (type === 'frequence') assert(M.echos({ fMHz: 1.5 * r }).find(e => e.id === 'detail2').detecte, 'billes visibles au-dessus de la fréquence minimale');
+}
 console.log('echoModele : tous les tests passent');

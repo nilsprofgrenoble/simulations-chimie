@@ -112,3 +112,22 @@ export const aUnCreux = (ecart, fMHz) => {
 };
 // Écart temporel (µs) entre deux détails séparés de s (mm) dans un milieu de célérité v
 export const ecartTemps = (sMm, v) => 2 * sMm * 1e-3 / v * 1e6;
+
+// ---------- 4. Signal d'écran et tirages des défis ----------
+// Salve très étirée (5 oscillations en 1,1 ms) : t et t0 en secondes ; le début est net, pour y placer un repère
+export const DUREE_SALVE = 1.1e-3;
+export const salve = (t, t0, a) => { const u = (t - t0) / DUREE_SALVE; return u <= 0 || u >= 1 ? 0 : a * Math.min(1, 8 * u) * (1 - u) ** 0.6 * Math.sin(2 * Math.PI * 5 * u); };
+export const amplitudeEcho = d => Math.min(0.85, 0.8 / (1 + 0.35 * d * d));
+const pasDe = (alea, a, b, pas) => Math.round((a + alea() * (b - a)) / pas) * pas, arr = (x, d) => Math.round(x * 10 ** d) / 10 ** d;
+export function nouveauDefiEcho(type, alea = Math.random) {
+  if (type === 'distance') { const T = Math.round(pasDe(alea, -10, 35, 1)); return { T, d: arr(pasDe(alea, 0.8, 2.9, 0.05), 2), v: Math.round(celeriteGaz(T)) }; }
+  if (type === 'celerite') { const gaz = ['air', 'co2', 'he'][Math.min(2, Math.floor(alea() * 3))]; return { gaz, T: 20, d: arr(pasDe(alea, gaz === 'he' ? 2 : 1, 2.9, 0.1), 1) }; }
+  if (type === 'profondeur') return { graisse: arr(pasDe(alea, 0.8, 2.0, 0.1), 1), muscle: arr(pasDe(alea, 1.2, 3.0, 0.1), 1) };
+  return { s: arr(pasDe(alea, 0.5, 1.1, 0.1), 1) };
+}
+export function reponseDefiEcho(type, x) {
+  if (type === 'distance') return x.v * retardAllerRetour(x.d, celeriteGaz(x.T)) / 2;
+  if (type === 'celerite') return celeriteGaz(x.T, GAZ[x.gaz]);
+  if (type === 'profondeur') return profondeurApparente(echos({ ep: { ...EP_DEFAUT, graisse: x.graisse, muscle: x.muscle }, fMHz: 3, avecDetails: false }).find(e => e.id === 'muscle/organe').t);
+  return frequenceMin(x.s, MILIEUX.organe.v);
+}

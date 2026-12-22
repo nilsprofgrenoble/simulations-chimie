@@ -15,13 +15,13 @@ const SVG = { width: '100%', display: 'block', margin: '0 auto', borderRadius: 1
 const haut = etroit => (etroit ? 66 : 0);                          // téléphone : place des boutons « agrandir » et « Replier »
 const borner = (v, a, b) => Math.min(b, Math.max(a, v));
 // Une poignée glissée ne doit pas ouvrir le plein écran sur téléphone : le clic qui suit est arrêté
-function useGlisser(ref) {
+export function useGlisser(ref) {
   const prise = useRef(null), saisie = useRef(false);
   const prendre = agir => ev => { ev.preventDefault(); ref.current?.setPointerCapture?.(ev.pointerId); saisie.current = true; prise.current = agir; };
   const fin = () => { prise.current = null; };
   return { prendre, gestes: { onPointerMove: ev => { if (prise.current && ref.current) prise.current(coordSvg(ref.current, ev)); }, onPointerUp: fin, onPointerCancel: fin, onClick: ev => { if (saisie.current) ev.stopPropagation(); saisie.current = false; } } };
 }
-const fleches = agir => ev => { const s = /ArrowUp|ArrowRight/.test(ev.key) ? 1 : /ArrowDown|ArrowLeft/.test(ev.key) ? -1 : 0; if (s) { ev.preventDefault(); agir(s); } };
+export const fleches = agir => ev => { const s = /ArrowUp|ArrowRight/.test(ev.key) ? 1 : /ArrowDown|ArrowLeft/.test(ev.key) ? -1 : 0; if (s) { ev.preventDefault(); agir(s); } };
 
 // ══════════ 1. L'onde acoustique : la membrane, les tranches d'air, le micro, la surpression ══════════
 const X0 = 122, X1 = 438, LAMBDA = 158, NT = 41, REP = 20, COURSE = 9;
