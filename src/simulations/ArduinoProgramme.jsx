@@ -38,6 +38,7 @@ const PAUSE = { lent: 1300, moyen: 700, rapide: 260 };
 const DELAIS = [1, 100, 250, 500, 1000, 2000];
 // Défi de Noël : étape facultative du parcours enseignant. Pour la retirer après les fêtes : AVEC_NOEL = false (rien d'autre à toucher).
 const AVEC_NOEL = true;
+if (AVEC_NOEL) declarerDefis(SIM_ID, [['noel', 'Défi de Noël']]);
 const IDS2 = ['prof0', 'prof1', 'prof2', ...(AVEC_NOEL ? ['noel'] : []), 'prof3', 'prof4'];
 const IDX_NOEL = IDS2.indexOf('noel');
 const REF_PROG = P.compiler(P.PROG_REF).prog;
@@ -290,6 +291,27 @@ function Defi({ etroit, noter, suivi }) {
     </div>);
 }
 
+// ---------- défi de Noël (dans le mode Défi, à côté de « trouvez le bogue ») ----------
+function DefiNoel({ etroit, noter, suivi }) {
+  const [S, setS] = useState(() => fraicheNoel(1));
+  const [g] = useState(() => gestes(f => setS(f)));
+  const N = S.noel, ev = G.evaluer(N.niv, S.carte.prog), fete = G.sapinTermine(N.fait, N.niv, ev.ok);
+  const niveau = n => setS(s => fraicheNoel(n, { ...s.noel.fait, [s.noel.niv]: s.noel.fait[s.noel.niv] || G.evaluer(s.noel.niv, s.carte.prog).ok }));
+  useEffect(() => { if (fete) noter(true); }, [fete, noter]);
+  return (
+    <div>
+      <div style={{ ...styleBoite, marginBottom: 10 }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>Défi de Noël : allumer les guirlandes</div>
+        <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 }}>Le sapin a trois guirlandes. Pour chacun des <strong>quatre modes</strong>, complétez le programme en choisissant les mots dans les listes, téléversez-le dans la carte et regardez le sapin. Quand les quatre modes sont réussis, l’étoile s’allume.</div>
+        <SuiviDefi cle={`${SIM_ID}:defi.noel`} etat={suivi}/>
+      </div>
+      <Banc S={S} g={g} etroit={etroit}
+        cfg={{ carte: true, sapin: A => <SapinGuirlande lum={G.lumieres(A.etat)} fete={fete}/>, lecture: { reel: true, auto: true }, moniteur: false, tele: true, verif: false, champs: G.CHAMPS[N.niv] }}
+        pulse={reduitMouvement() || S.nTele ? null : Object.keys(G.CHAMPS[N.niv])[0]}
+        apresEditeur={<PanneauNoel niv={N.niv} fait={N.fait} ev={ev} onNiveau={niveau} onRecommencer={() => niveau(N.niv)}/>}/>
+    </div>);
+}
+
 function fraicheDe(idE) {
     switch (idE) {
       case 'moniteur': case 'vite': case 'broche': case 'commentaire': case 'ajouter': case 'bilan': return banc({ mode: 'reel' });
@@ -311,6 +333,8 @@ export function SimulationArduinoProgramme() {
   const [mode, setMode] = useState(() => (viaLienProf ? 'guide' : modeOuverture(CLE_P1)));
   useSignalerMode(mode);
   const [suiviS, noterS] = useCompteurDefi();
+  const [suiviN, noterN] = useCompteurDefi();
+  const [quelDefi, setQuelDefi] = useState('bogue');
   const [parcStocke, setParcStocke] = useEtatPersistant('ard3-parcours-choix', 1);
   const parc = viaLienProf ? 2 : parcStocke;
   const setParc = k => { setViaLienProf(false); setParcStocke(k); };
@@ -603,7 +627,11 @@ export function SimulationArduinoProgramme() {
           {idx >= ETAPES.length - 1 && <div style={{ marginTop: 10 }}>{panneauHypo}</div>}
         </div>
       </div>}
-      {enDefi && <><div className="ac-zone"><Defi etroit={etroit} noter={noterS} suivi={suiviS}/></div>{panneauHypo}</>}
+      {enDefi && <><div className="ac-zone">
+        {AVEC_NOEL && <div role="group" aria-label="Choix du défi" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
+          <button onClick={() => setQuelDefi('bogue')} aria-pressed={quelDefi === 'bogue'} style={{ ...stylePetitBouton(quelDefi === 'bogue', BLEU), minHeight: 44 }}>Trouver le bogue</button>
+          <button onClick={() => setQuelDefi('noel')} aria-pressed={quelDefi === 'noel'} style={{ ...stylePetitBouton(quelDefi === 'noel', '#b91c1c'), minHeight: 44 }}>🎄 Défi de Noël</button></div>}
+        {AVEC_NOEL && quelDefi === 'noel' ? <DefiNoel etroit={etroit} noter={noterN} suivi={suiviN}/> : <Defi etroit={etroit} noter={noterS} suivi={suiviS}/>}</div>{panneauHypo}</>}
       {enExplore && <div>
         <div className="ac-zone"><Exploration etroit={etroit}/></div>
         <div style={{ maxWidth: 1100, margin: '10px auto 0' }}>{aEssayer}{retenirExplore}{panneauHypo}</div>
