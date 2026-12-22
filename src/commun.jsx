@@ -10,6 +10,7 @@ import { LectureSonoreBouton } from "./LectureSonoreBouton";
 import { phrasesDeLaCarte } from "./lectureSonoreDom";
 import { lectureActivee } from "./lectureSonore";
 import { enregistrer, noterModification, surChangementServeur } from "./etatsParcours";
+import { useSession, estProf } from "./serveur";
 
 // ============================================================
 //  UTILITAIRES PARTAGÉS
@@ -429,6 +430,10 @@ export function CarteParcours({ etapes, etat, setEtat, fin, rang, total }) {
   });
   const et = etapes[Math.min(etape, etapes.length - 1)];
   const tache = et.tache;
+  // Choix libre de l'étape : compte professeur, ou élève (et visiteur) qui a déjà terminé ce parcours.
+  // Un saut vers l'avant est mémorisé (« saute ») jusqu'à « revenir au début » : il ne donne ni étoiles ni parcours terminé.
+  const prof = estProf(useSession());
+  const choixLibre = !EN_RECOLTE && (prof || !!etat.fini);
   const TXT = '#0f172a', TXT2 = '#334155', BORDER = '#cbd5e1';
   const btn = (actif, c = '#0284c7') => ({ padding: '7px 14px', borderRadius: 8, cursor: 'pointer',
     fontWeight: 700, fontSize: 14, border: `1.5px solid ${actif ? c : BORDER}`,
@@ -473,7 +478,7 @@ export function CarteParcours({ etapes, etat, setEtat, fin, rang, total }) {
   const valeursGardees = Object.entries(etat.carnet || {}).filter(([k]) => +k < etape).sort((x, y) => x[0] - y[0]).map(([, v]) => v);
   // Arrivé à la dernière étape (le bilan) : le parcours est terminé ; la simulation s'ouvrira désormais sur l'exploration libre
   const derniere = etape >= etapes.length - 1;
-  useEffect(() => { if (derniere && !etat.fini) setEtat(e => (e.fini ? e : { ...e, fini: true })); }, [derniere, etat.fini, setEtat]);
+  useEffect(() => { if (derniere && !etat.fini && !etat.saute) setEtat(e => (e.fini ? e : { ...e, fini: true })); }, [derniere, etat.fini, etat.saute, setEtat]);
   // Étoiles du parcours guidé : 3 sans erreur, 2 pour 1 à 3 erreurs, 1 pour 4 erreurs ou plus. Le parcours est suivi comme un défi (clé « <sim>:defi.parcours »)
   // pour que les étoiles arrivent au classement et à « Mon compte » ; les « essais » enregistrés (1, 2 ou 3) donnent ces étoiles avec la règle des exercices.
   const simParcours = simDeLUrl();
@@ -485,14 +490,14 @@ export function CarteParcours({ etapes, etat, setEtat, fin, rang, total }) {
   useEffect(() => { if (!derniere) ouvertAuBilan.current = false; }, [derniere]);
   useEffect(() => {
     if (simParcours) declarerDefis(simParcours, [['parcours', 'Parcours guidé']]);
-    if (!derniere || ouvertAuBilan.current || parcoursOk || etat.etoilesDonnees || EN_RECOLTE || EN_CONSULT || !simParcours) return;
+    if (!derniere || ouvertAuBilan.current || parcoursOk || etat.etoilesDonnees || etat.saute || EN_RECOLTE || EN_CONSULT || !simParcours) return;
     const err = etat.erreurs || 0, essais = err === 0 ? 1 : err <= 3 ? 2 : 3;
     for (let i = 0; i < essais; i++) suiviParcours.essai();
     setParcoursOk(true);
     setEtat(e => ({ ...e, etoilesDonnees: true }));
   }, [derniere, parcoursOk, etat.etoilesDonnees, etat.erreurs, simParcours]);   // eslint-disable-line react-hooks/exhaustive-deps
   // Parcours terminé : la simulation entre dans « Mes fiches » (cartes « À retenir » de toutes ses étapes) ; son schéma principal est gardé pour la fiche
-  useEffect(() => { noterProgres(simDeLUrl(), etape, etapes.length); }, [etape, etapes.length]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!etat.saute) noterProgres(simDeLUrl(), etape, etapes.length); }, [etape, etapes.length, etat.saute]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!etat.fini) return undefined;
     const sim = simDeLUrl();
@@ -523,10 +528,22 @@ export function CarteParcours({ etapes, etat, setEtat, fin, rang, total }) {
       display: 'flex', flexDirection: 'column', gap: 10,
       // La carte reste visible quand on fait défiler la page (dans une mise en page à deux colonnes)
       position: 'sticky', top: 'calc(var(--entete-h, 0px) + 8px)', maxHeight: 'calc(100vh - var(--entete-h, 0px) - 24px)', overflowY: 'auto', zIndex: 5 }}>
-      {derniere && rang && total && !EN_RECOLTE && !EN_CONSULT && Number.isFinite(simParcours) ? <SuiviFinParcours simId={simParcours} rang={rang} total={total}/> : null}
+      {derniere && (!etat.saute || etat.fini) && rang && total && !EN_RECOLTE && !EN_CONSULT && Number.isFinite(simParcours) ? <SuiviFinParcours simId={simParcours} rang={rang} total={total}/> : null}
       <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: TXT2, fontWeight: 700 }}>
-          <span>Étape {etape + 1} / {etapes.length}</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12.5, color: TXT2, fontWeight: 700 }}>
+          {choixLibre ? (
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Étape
+              {/* Le numéro est affiché dans une pastille ; la liste déroulante (avec les titres) est posée par-dessus, transparente */}
+              <span data-choix-etape="1" style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: 3, minHeight: 28, padding: '0 8px', border: `1.5px solid ${ORANGE_GUIDE}`, borderRadius: 8, background: 'white', color: TXT, fontSize: 14 }}>
+                {etape + 1} <span aria-hidden="true" style={{ fontSize: 10 }}>▼</span>
+                <select aria-label="Aller à une étape" title="Aller à une autre étape" value={etape}
+                  onChange={x => { const k = Number(x.target.value); maj(e => ({ etape: k, ...(k > e.etape ? { saute: true } : {}) })); }}
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', fontSize: 16 }}>
+                  {etapes.map((e2, k) => <option key={k} value={k}>{`${k + 1}. ${typeof e2.titre === 'string' ? e2.titre : 'Étape ' + (k + 1)}`}</option>)}
+                </select>
+              </span>
+              / {etapes.length}</span>
+          ) : <span>Étape {etape + 1} / {etapes.length}</span>}
           {etape > 0 && <button onClick={() => setEtat({ etape: 0, reps: {}, verifs: {}, reussies: {}, carnet: {}, erreurs: 0, ...(etat.fini ? { fini: true } : {}) })} style={{ background: 'none', border: 'none', color: TXT2,
             cursor: 'pointer', textDecoration: 'underline', fontSize: 12 }}>revenir au début</button>}
         </div>
