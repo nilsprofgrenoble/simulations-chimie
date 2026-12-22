@@ -3254,6 +3254,28 @@ function genSti1cCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['ΔU = m × c × (T_f − T_i) : m en kg, c en J·kg⁻¹·K⁻¹, ΔU en J.', 'Un écart de température a la même valeur en K et en °C.', 'ΔU positive : le corps s’échauffe ; ΔU négative : il se refroidit.'] };
 }
+// Sim 468 (première STI2D) : lecture d'un trajet : accélération ou distance, expression littérale puis un seul calcul
+function genSti1mCalcul() {
+  const [objet, v, durees] = tire([['un tramway', 12, [10, 15, 20]], ['une voiture', 20, [8, 10, 16]], ['un ascenseur', 2, [2, 4, 5]], ['un train régional', 30, [50, 60, 100]], ['un scooter', 12, [5, 8, 10]]]);
+  const d = tire(durees), freine = tire([true, false]), dist = tire([true, false]);
+  const g = (x, k = 2) => FM.nbf(x, Math.abs(x - Math.round(x)) < 1e-9 ? 0 : k);
+  const de = freine ? v : 0, vers = freine ? 0 : v;
+  const intro = <>On étudie {objet} sur une voie droite. En <b>{d}{NB}s</b>, sa vitesse passe régulièrement de <b>{de}{NB}m/s</b> à <b>{vers}{NB}m/s</b>.</>;
+  const vrai = dist ? v * d / 2 : (vers - de) / d;
+  const opts = dist ? [<>d = <Frac haut="v × Δt" bas="2" /></>, <>d = v × Δt</>, <>d = <Frac haut="v" bas="Δt" /></>, <>d = <Frac haut="Δt" bas="v" /></>]
+    : [<>a = <Frac haut="Δv" bas="Δt" /></>, <>a = Δv × Δt</>, <>a = <Frac haut="Δt" bas="Δv" /></>, <>a = <Frac haut="v" bas="2" /></>];
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'f0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {dist ? <>la distance d parcourue pendant cette durée (v : vitesse maximale)</> : <>l’accélération a</>} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0),
+    aide: dist ? <>La distance est l’aire sous la courbe v(t) : ici un triangle.</> : <>L’accélération est la variation de la vitesse à chaque seconde.</>,
+    expl: dist ? <>L’aire du triangle sous v(t) vaut la moitié de v × Δt.</> : <>a = Δv divisé par Δt : la pente de la courbe v(t).</> };
+  const q2 = { id: 'f1', type: 'num', q: dist ? <>Calculez d’un seul coup <b>d</b>, en mètres.</> : <>Calculez d’un seul coup <b>a</b>, en m/s², avec son signe.</>, unite: dist ? 'm' : 'm/s²', vrai, tolRel: 0.02, csMin: 2,
+    aide: dist ? <>Base Δt, hauteur v, puis la moitié.</> : <>Δv = vitesse finale moins vitesse initiale.</>,
+    pieges: dist ? [[v * d, 'C’est l’aire d’un rectangle : la vitesse varie, il faut la moitié.'], [v / d, 'C’est une accélération, pas une distance.'], [d / 2, 'N’oubliez pas la vitesse.']]
+      : [[-vrai, 'Le signe : Δv = vitesse finale moins vitesse initiale.'], [d / (vers - de), 'On divise la variation de vitesse par la durée, et non l’inverse.'], [(vers - de) * d, 'On divise par la durée, on ne multiplie pas.']],
+    expl: dist ? <>d = {v} × {d} / 2 = <b>{g(vrai, 1)}{NB}m</b>.</> : <>a = ({vers} − {de}) / {d} ≈ <b>{g(vrai, 2)}{NB}m/s²</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['a = frac(Δv|Δt) : négative quand la vitesse diminue.', 'La distance parcourue est l’aire sous la courbe v(t).', 'Vitesse en m/s, durée en s, distance en m, accélération en m/s².'] };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10764,6 +10786,7 @@ const FAMILLES_BRUTES = [
   { id: 'rgb-calcul', groupe: 'Formules', titre: 'Bain régulé en P : commande nécessaire, écart statique et commande du régulateur (terminale STL)', gen: genRgbCalcul, domaine: 'Régulation d’un bain chauffé : procédé stable et critères' },
   { id: 'jfi-ins-calcul', groupe: 'Formules', titre: 'Instruments de mesure : lecture d’une graduation, série répétée et voltmètre sur un calibre (première STL)', gen: genInsCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
   { id: 'sti1c-calcul', groupe: 'Formules', titre: 'Variation d’énergie interne : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1cCalcul, domaine: 'Énergie interne et changement d’état (1re STI2D)' },
+  { id: 'sti1m-calcul', groupe: 'Formules', titre: 'Accélération ou distance d’un véhicule : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mCalcul, domaine: 'Mouvement d’un véhicule (1re STI2D)' },
   { id: 'sti2p-calcul', groupe: 'Formules', titre: 'Mur isolé : expression littérale du flux thermique, puis un seul calcul (terminale STI2D)', gen: genSti2pCalcul, domaine: 'Parois et isolation (Tle STI2D)' },
   { id: 'ita-calcul', groupe: 'Formules', titre: 'Incertitude d’un titrage : composer les incertitudes relatives et calculer u(c_A) (terminale STL)', gen: genItaCalcul, domaine: 'Mesure et incertitudes' },
   { id: 'jfi-calcul', groupe: 'Formules', titre: 'Notice d’un appareil : demi-étendue, incertitude-type et compatibilité avec une valeur certifiée (première STL)', gen: genJfiCalcul, domaine: 'Mesurer et évaluer l’incertitude' },
