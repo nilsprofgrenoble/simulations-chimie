@@ -155,6 +155,13 @@
     sec.append(el('p', {}, copier), d,
       el('p', { className: 'petit', innerHTML: 'Jamais téléversé ? <a href="/?sim=463" target="_blank" rel="noopener">La simulation « brancher et téléverser »</a> le montre pas à pas, sans carte. Le logiciel se télécharge sur <a href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">arduino.cc</a>.' }),
       pied(() => aller(etat.ecran + 1), 'C’est téléversé, on essaie →'));
+    if (window.PromptIA) sec.insertBefore(window.PromptIA.bloc({
+      titre: 'Adapter ce programme avec une IA (facultatif)',
+      question: 'Que voulez-vous changer ?', exemple: 'ex. : une mesure toutes les 2 secondes, et une LED qui s’allume au-dessus d’un seuil',
+      programme: () => programmes[r.id],
+      montage: r.materiel.join(' ; ') + '\n' + r.cablage.map(e => '- ' + e.titre + ' (' + e.piece.a + ', ' + e.piece.b + (e.piece.c ? ', ' + e.piece.c : '') + ')').join('\n'),
+      fixe: 't (s);' + r.colonne.nom + ' (' + r.colonne.unite + ')'
+    }), sec.querySelector('#gdPied'));
   }
   const charger = r => fetch('programmes/' + r.programme + '.ino?t=20261222b').then(x => { if (!x.ok) throw new Error('programme'); return x.text(); }).then(t => { programmes[r.id] = t; return t; });
 
@@ -215,7 +222,7 @@
       retour: () => { location.reload(); },
       recommencer: () => { etat = { recette: null, ecran: 0, coches: [] }; sauver(); location.reload(); }
     };
-    document.body.appendChild(el('script', { src: 'experiences/assistant-prof.js?v=20261222a' }));
+    document.body.appendChild(el('script', { src: 'experiences/assistant-prof.js?v=20261222c' }));
   }
 
   rendre();

@@ -220,7 +220,7 @@
   while (sec.nextSibling) eleve.append(sec.nextSibling);
   main.append(eleve);
 
-  let etape = depart === 'copie' ? 1 : 0, dernierNb = -1, resultat = null;
+  let etape = GUIDE ? 2 : depart === 'copie' ? 1 : 0, dernierNb = -1, resultat = null;
   const corps = $('asCorps');
   const el = (tag, props, ...enfants) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const c of enfants) e.append(c); return e; };
   const champ = (libelle, valeur, max, quand, ph) => {
@@ -231,7 +231,8 @@
 
   function rendre() {
     corps.innerHTML = '';
-    $('asEtapes').innerHTML = ETAPES.map((n, i) => (GUIDE && (i === 0 || i === 3)) ? '' : `<li class="${i === etape ? 'en' : i < etape ? 'fait' : ''}"${i === etape ? ' aria-current="step"' : ''}>${GUIDE ? (i < 3 ? i : i - 1) : i + 1} · ${esc(n)}</li>`).join('');
+    const vues = GUIDE ? [2, 5] : [0, 1, 2, 3, 4, 5];   // Guidez-moi : la fiche est déjà remplie
+    $('asEtapes').innerHTML = vues.map((i, k) => `<li class="${i === etape ? 'en' : i < etape ? 'fait' : ''}"${i === etape ? ' aria-current="step"' : ''}>${k + 1} · ${esc(GUIDE && i === 2 ? 'Votre page' : ETAPES[i])}</li>`).join('');
     $('asRetour').hidden = etape === 0; $('asSuite').hidden = etape === ETAPES.length - 1;
     [etape1, etape2, etape3, etape4, etape5, etape6][etape]();
     majStatut();
@@ -244,6 +245,7 @@
     v.onchange = () => { D.vitesse = Number(v.value); appliquer(); };
     corps.append(el('label', { htmlFor: 'asVit', textContent: 'Vitesse du port série (celle de Serial.begin dans votre programme)' }), v);
     corps.append(el('p', { className: 'petit', textContent: 'Pas de carte sous la main ? Vous pouvez continuer et nommer vos colonnes à la main : vous ne pourrez pas joindre de mesures d’exemple.' }));
+    if (window.PromptIA) corps.append(window.PromptIA.bloc({ titre: 'Pas de programme ? Faites-le écrire par une IA', programme: () => D.programme }));
     corps.append(el('div', { id: 'asIndice' }), aideCode());
     indiceCle = ''; majIndice();
   }
@@ -434,7 +436,8 @@
   }
 
   function etape3() {
-    corps.append(el('p', { innerHTML: 'Regardez la page en dessous : <strong>c’est ce que verront vos élèves</strong>. Le titre, les noms des colonnes et la courbe suivent ce que vous avez écrit. Il y a une erreur ? Revenez à l’étape 2.' }));
+    if (GUIDE) { assurerColonnes(); corps.append(...champ('Titre de l’expérience', D.titre, MAXN.titre, v => { D.titre = v; }, 'ex. : Mesure de la lumière')); }
+    corps.append(el('p', { innerHTML: 'Regardez la page en dessous : <strong>c’est ce que verront vos élèves</strong>. Le titre, les noms des colonnes et la courbe suivent ce que vous avez écrit. Il y a une erreur ? ' + (GUIDE ? 'Corrigez le titre ci-dessus.' : 'Revenez à l’étape 2.') }));
     const k = el('input', { type: 'checkbox', id: 'asJoindre', checked: D.joindre });
     k.onchange = () => { D.joindre = k.checked; sauver(); majStatut(); };
     corps.append(el('div', { className: 'choix' }, k, el('label', { htmlFor: 'asJoindre', style: 'margin:0;font-weight:500', innerHTML: '<strong>Joindre des mesures d’exemple</strong> (plan B pour les élèves sans carte, ou dont la carte ne marche pas) : vos mesures actuelles seront rejouées sur leur page.' })));
@@ -471,12 +474,17 @@
     };
     ta.oninput = () => { D.programme = ta.value; sauver(); maj(); };
     corps.append(el('label', { htmlFor: 'asProg', textContent: 'Votre programme (facultatif : je repère les commandes, et il suivra dans la copie pour un collègue)' }), ta, propo, alerte); maj();
+    if (window.PromptIA) corps.append(window.PromptIA.bloc({ titre: 'Faire ajouter des boutons à mon programme par une IA', question: 'Que doivent faire les boutons ?', exemple: 'ex. : un bouton qui démarre la pompe, un autre qui l’arrête', programme: () => D.programme }));
     corps.append(aideBoutons(ajouter));
   }
 
   function etape5() {
     corps.append(el('p', { textContent: 'Qu’est-ce que vos élèves doivent faire eux-mêmes sur cette page ?' }));
-    const options = [['pret', 'Rien : la courbe est prête, ils lisent et interprètent.'], ['axes', 'Choisir la grandeur placée en bas du graphique (l’abscisse) : les élèves doivent trouver laquelle.'], ['etalonnage', 'Étalonner : noter des couples de valeurs dans un tableau et modéliser par une droite.']];
+    const grandeurs = D.colonnes.filter(c => !c.masquee && !/^(t|temps|time)$/i.test(c.nom.trim())).length, choisirAxe = grandeurs >= 2;
+    if (D.part === 'axes' && !choisirAxe) { D.part = 'pret'; sauver(); }
+    const options = [['pret', 'Rien : la courbe est prête, ils lisent et interprètent.'],
+      ...(choisirAxe ? [['axes', 'Choisir la grandeur placée en bas du graphique (l’abscisse) : les élèves doivent trouver laquelle.']] : []),
+      ['etalonnage', 'Étalonner un capteur (il faut un appareil de référence) : noter des couples « valeur connue ; valeur lue » et modéliser par une droite.']];
     const zone = el('div', { id: 'asEtal' });
     const maj = () => {
       zone.innerHTML = ''; if (D.part !== 'etalonnage') return;
@@ -486,6 +494,7 @@
       zone.append(el('label', { htmlFor: 'asEx', textContent: 'Grandeur lue sur la carte (en abscisse de l’étalonnage)' }), x);
       zone.append(...champ('Grandeur que l’élève cherche à connaître (en ordonnée)', D.etal.nom, MAXN.nom, v => { D.etal.nom = v; }, 'ex. : Concentration'));
       zone.append(...champ('Son unité', D.etal.unite, MAXN.unite, v => { D.etal.unite = v; }, 'ex. : mol/L'));
+      zone.append(el('p', { className: 'petit', textContent: 'À choisir seulement si les élèves disposent de valeurs connues (thermomètre, solutions de concentration connue…) et si la relation est à peu près une droite.' }));
       zone.append(el('p', { className: 'petit', textContent: 'Le tableau d’étalonnage apparaît chez l’élève sous le graphique : testez-le avec « Essayer comme un élève » à l’étape suivante.' }));
     };
     options.forEach(([v, t]) => {
@@ -493,7 +502,7 @@
       corps.append(el('div', { className: 'choix' }, r, el('label', { htmlFor: 'asP' + v, style: 'margin:0;font-weight:500', textContent: t })));
     });
     corps.append(zone); maj();
-    corps.append(el('p', { className: 'petit', textContent: 'Si vous choisissez « les élèves trouvent l’abscisse » : chez eux, le graphique reste vide tant qu’ils n’ont pas choisi la grandeur du bas, et une grandeur n’est jamais proposée en fonction d’elle-même. Ici, l’aperçu montre déjà un graphique pour que vous puissiez vérifier vos données ; pour voir ce que verront vos élèves, utilisez « Essayer comme un élève » à l’étape suivante.' }));
+    if (choisirAxe) corps.append(el('p', { className: 'petit', textContent: 'Si vous choisissez « les élèves trouvent l’abscisse » : chez eux, le graphique reste vide tant qu’ils n’ont pas choisi la grandeur du bas, et une grandeur n’est jamais proposée en fonction d’elle-même. Ici, l’aperçu montre déjà un graphique pour que vous puissiez vérifier vos données ; pour voir ce que verront vos élèves, utilisez « Essayer comme un élève » à l’étape suivante.' }));
   }
 
   function etape6() {
@@ -536,8 +545,8 @@
   }
 
   // venu de « Guidez-moi » : « Retour » depuis la 1re étape revient à l'essai, les boutons (étape 4) sont sautés
-  $('asRetour').onclick = () => { if (GUIDE && etape === 1) { GUIDE.retour(); return; } etape = Math.max(0, etape - 1); if (GUIDE && etape === 3) etape = 2; rendre(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-  $('asSuite').onclick = () => { assurerColonnes(); etape = Math.min(ETAPES.length - 1, etape + 1); if (GUIDE && etape === 3) etape = 4; rendre(); };
+  $('asRetour').onclick = () => { if (GUIDE && etape === 2) { GUIDE.retour(); return; } etape = GUIDE ? 2 : Math.max(0, etape - 1); rendre(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('asSuite').onclick = () => { assurerColonnes(); etape = GUIDE ? 5 : Math.min(ETAPES.length - 1, etape + 1); rendre(); };
   $('asReset').onclick = () => { if (!confirm('Effacer cette fiche et recommencer ?')) return; try { localStorage.removeItem(CLE); } catch { /* rien */ } if (GUIDE) { GUIDE.recommencer(); return; } location.href = location.pathname + '?creer=1'; };
 
   // la page évolue (mesures qui arrivent) : mise à jour douce, sans toucher aux champs en cours de saisie

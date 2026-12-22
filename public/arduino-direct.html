@@ -220,6 +220,7 @@
 </style>
 <script src="experiences/catalogue.js?v=20261217t"></script>
 <script src="experiences/fiche-lien.js?v=20261221b"></script>
+<script src="experiences/prompt-ia.js?v=20261222c"></script>
 <script src="experiences/montages.js?v=20261217b"></script>
 </head>
 <body>
@@ -1777,10 +1778,10 @@ if (lienFiche && lienFiche.invalide) {
   else { $('lienInvalideTitre').textContent = 'Cette copie est incomplète.'; $('lienInvalideTexte').textContent = 'Vous pouvez recommencer la fiche ci-dessous.'; }
 }
 // assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
-if (modeCreation && !modeGuide) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261222a'; document.body.appendChild(s); }
+if (modeCreation && !modeGuide) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261222c'; document.body.appendChild(s); }
 if (modeGuide) {
   const r = document.createElement('script'); r.src = 'experiences/recettes.js?v=20261222b';
-  r.onload = () => { const g = document.createElement('script'); g.src = 'experiences/guide.js?v=20261222b'; document.body.appendChild(g); };
+  r.onload = () => { const g = document.createElement('script'); g.src = 'experiences/guide.js?v=20261222c'; document.body.appendChild(g); };
   document.body.appendChild(r);
 }
 // page libre (ni TP, ni lien, ni assistant) : une porte vers « Guidez-moi »
