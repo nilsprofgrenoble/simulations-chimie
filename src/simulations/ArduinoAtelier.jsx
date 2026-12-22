@@ -143,6 +143,20 @@ function Ctn({ c, G, sel, cible, chauffe }) {
     </g>);
 }
 
+// potentiomètre (pages « Guidez-moi » seulement) : trois pattes dans trois colonnes voisines, a et b = les pattes des bouts
+function Potentiometre({ c, G, sel, cible }) {
+  const a = xyDe(c.a, G), b = xyDe(c.b, G);
+  const m = { x: (a.x + b.x) / 2, y: a.y - 36 };
+  return (
+    <g>
+      {(sel || cible) && <circle cx={m.x} cy={m.y} r={34} fill="#f59e0b" opacity={0.3}/>}
+      {[a, { x: m.x, y: a.y }, b].map((p, i) => <path key={i} d={`M ${p.x} ${p.y} L ${p.x} ${p.y - 16}`} stroke="#94a3b8" strokeWidth={3} fill="none"/>)}
+      <rect x={a.x - 6} y={m.y - 24} width={b.x - a.x + 12} height={46} rx={7} fill="#1d4ed8" stroke="#1e3a8a" strokeWidth={1.5}/>
+      <circle cx={m.x} cy={m.y - 1} r={16} fill="#e2e8f0" stroke="#64748b" strokeWidth={1.5}/>
+      <line x1={m.x} y1={m.y - 1} x2={m.x + 10} y2={m.y - 11} stroke="#1f2937" strokeWidth={3.5} strokeLinecap="round"/>
+    </g>);
+}
+
 // ---------- carte Uno (dessin simplifié) ----------
 function Carte({ G, ev, t, cibles, hautes, txrx }) {
   // txrx (facultatif, série B) : { tx, rx } imposent l'état des LED TX et RX ; sans lui, TX clignote (comportement de la sim 462)
@@ -234,7 +248,7 @@ function Plaque({ G, hautes, cibles }) {
 // ---------- scène complète ----------
 // props : montage, ev (résultat de evaluer), t (ms), etroit, hautes (positions surlignées : liaisons), cibles (positions ou ids à toucher),
 // selection (id), depart (position de départ d'un fil en cours), onTrou(pos), onComposant(id), prioriteComposants, chauffe, aria, maxWidth
-export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles = [], selection = null, depart = null, onTrou, onComposant, prioriteComposants = false, chauffe = false, aria, cachees = [], plaque = true, txrx }) {
+export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles = [], selection = null, depart = null, onTrou, onComposant, prioriteComposants = false, chauffe = false, aria, cachees = [], plaque = true, txrx, estompes = [] }) {
   const G = geometrie(etroit);
   const svgRef = useRef(null);
   const [pointeur, setPointeur] = useState(null);
@@ -283,12 +297,17 @@ export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles =
       <Carte G={G} ev={ev} t={t} cibles={setC} hautes={setH} txrx={txrx}/>
       {plaque && <Plaque G={G} hautes={setH} cibles={setC}/>}
       {ordre.map(c => {
+        const dessin = (() => {
         const props = { c, G, sel: selection === c.id, cible: setC.has(c.id) };
         if (c.type === 'fil') return <Fil key={c.id} {...props}/>;
         if (c.type === 'res') return <Resistance key={c.id} {...props}/>;
         if (c.type === 'led') return <Led key={c.id} {...props} etat={ledsEtat[c.id] ? ledsEtat[c.id].etat : 'eteinte'} I={ledsEtat[c.id] ? ledsEtat[c.id].I : 0} t={t} force={ledsEtat[c.id] ? ledsEtat[c.id].force : undefined}/>;
         if (c.type === 'ctn') return <Ctn key={c.id} {...props} chauffe={chauffe}/>;
+        if (c.type === 'pot') return <Potentiometre key={c.id} {...props}/>;
         return null;
+        })();
+        // « estompes » (pages « Guidez-moi ») : les pièces déjà posées passent en gris, seule la nouvelle reste en couleur
+        return estompes.includes(c.id) ? <g key={c.id} style={{ filter: 'grayscale(1)', opacity: 0.42 }}>{dessin}</g> : dessin;
       })}
       {dep && <g>
         <circle cx={dep.x} cy={dep.y} r={10} fill="none" stroke="#0ea5e9" strokeWidth={3}/>
