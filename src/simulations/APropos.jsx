@@ -5,7 +5,7 @@ import "./APropos.css";
 // ====================================================
 //  PAGE 47 — À PROPOS ET CONTACT (hors menu : ouverte depuis le bas du menu et le pied de page)
 //  Même habillage que l'accueil (cartes arrondies, Outfit, bleu #0b4f94, touche orange).
-//  Quatre blocs : le projet, les personnes qui m'ont inspiré, les outils et données, l'info pratique.
+//  Cinq blocs : le projet, l’équipe (cadres à pourvoir), les personnes qui m'ont inspiré, les outils et données, l'info pratique.
 // ====================================================
 const lienExt = { color: '#0b4f94', fontWeight: 700 };
 
@@ -19,21 +19,110 @@ function Personne({ nom, role, children }) {
   );
 }
 
+// Portraits d'attente : de la verrerie en blouse, à remplacer par la photo de chaque collaborateur
+function Portrait({ fond, alt, children }) {
+  return (
+    <svg viewBox="0 0 200 200" role="img" aria-label={alt}>
+      <rect width="200" height="200" fill={fond}/>
+      <path d="M22 204c2-38 26-52 56-57h44c30 5 54 19 56 57z" fill="#fff" stroke="#23405f" strokeWidth="3"/>
+<path d="M80 146l20 30 20-30z" fill="#7fb2e0" stroke="#23405f" strokeWidth="3" strokeLinejoin="round"/>
+<path d="M78 147l-9 18 14 5-6 9 23 25M122 147l9 18-14 5 6 9-23 25" fill="none" stroke="#23405f" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
+      {children}
+    </svg>
+  );
+}
+
+function Erlenmeyer() {
+  return (
+    <Portrait fond="#dcebf9" alt="Un erlenmeyer en blouse, avec des lunettes de protection et une loupe">
+      <path d="M88 40v34L53 134q-6 14 9 14h76q15 0 9-14L112 74V40z" fill="#f6fbff"/>
+<path d="M69 107L53 134q-6 14 9 14h76q15 0 9-14L131 107z" fill="#f7b54a"/>
+<path d="M88 40v34L53 134q-6 14 9 14h76q15 0 9-14L112 74V40" fill="none" stroke="#23405f" strokeWidth="3.5" strokeLinejoin="round"/>
+<path d="M83 39h34" stroke="#23405f" strokeWidth="6" strokeLinecap="round"/><path d="M66 110h68" stroke="#23405f" strokeWidth="4"/><rect x="70" y="99" width="27" height="22" rx="9" fill="#fff" stroke="#23405f" strokeWidth="3"/><rect x="103" y="99" width="27" height="22" rx="9" fill="#fff" stroke="#23405f" strokeWidth="3"/><circle cx="85" cy="111" r="3.6" fill="#23405f"/><circle cx="117" cy="111" r="3.6" fill="#23405f"/><path d="M91 131q9 8 18 0" fill="none" stroke="#23405f" strokeWidth="3" strokeLinecap="round"/>
+<path d="M160 163l10 24" stroke="#8a5a1c" strokeWidth="9" strokeLinecap="round"/><circle cx="152" cy="143" r="20" fill="#eaf5ff" fillOpacity=".85" stroke="#23405f" strokeWidth="4"/><path d="M141 139q3-8 11-9" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round"/>
+    </Portrait>
+  );
+}
+
+function Ballon() {
+  return (
+    <Portrait fond="#dff0e6" alt="Un ballon à fond rond en blouse, avec des lunettes de protection et un crayon">
+      <path d="M88 28v36a43 43 0 1 0 24 0V28z" fill="#f6fbff"/>
+<path d="M58 104a43 43 0 0 0 84 0z" fill="#e58fa6"/>
+<path d="M88 28v36a43 43 0 1 0 24 0V28" fill="none" stroke="#23405f" strokeWidth="3.5" strokeLinejoin="round"/>
+<path d="M83 27h34" stroke="#23405f" strokeWidth="6" strokeLinecap="round"/><path d="M66 100h68" stroke="#23405f" strokeWidth="4"/><rect x="70" y="89" width="27" height="22" rx="9" fill="#fff" stroke="#23405f" strokeWidth="3"/><rect x="103" y="89" width="27" height="22" rx="9" fill="#fff" stroke="#23405f" strokeWidth="3"/><circle cx="85" cy="101" r="3.6" fill="#23405f"/><circle cx="117" cy="101" r="3.6" fill="#23405f"/><path d="M91 123q9 8 18 0" fill="none" stroke="#23405f" strokeWidth="3" strokeLinecap="round"/>
+<g transform="rotate(-28 148 84)"><path d="M143 56h11v48l-5.500 12-5.500-12z" fill="#f5a31a" stroke="#23405f" strokeWidth="3" strokeLinejoin="round"/><path d="M143 65h11" stroke="#23405f" strokeWidth="3"/></g>
+    </Portrait>
+  );
+}
+
+// Smiley dessiné (le site n'utilise pas d'emoji)
+function Sourire() {
+  return (
+    <svg className="ap-sourire" viewBox="0 0 24 24" role="img" aria-label="sourire">
+      <circle cx="12" cy="12" r="10.5" fill="#f5a31a"/>
+      <circle cx="8.4" cy="9.6" r="1.6" fill="#3a2500"/><circle cx="15.6" cy="9.6" r="1.6" fill="#3a2500"/>
+      <path d="M6.8 13.8q5.2 6 10.4 0" fill="none" stroke="#3a2500" strokeWidth="1.9" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
+function Poste({ portrait, titre, annonce, bouton, corps, children }) {
+  return (
+    <article className="ap-poste">
+      <div className="ap-cadre">{portrait}</div>
+      <p className="ap-libre">Cadre à pourvoir</p>
+      <h3>{titre}</h3>
+      <p className="ap-annonce">{annonce}</p>
+      {children}
+      <div className="ap-poste-bouton">
+        <BoutonMail libelle={<><Pic n="mail"/>{bouton}</>} sujet={`Paillasse virtuelle — ${bouton}`} corps={corps} couleur="#0b4f94" plein />
+      </div>
+    </article>
+  );
+}
+
+const NIVEAUX = ['Seconde', 'Première', 'Terminale', 'Bac général', 'Bac techno', 'BTS'];
+
 export function SimulationAPropos() {
   const base = import.meta.env.BASE_URL;
   return (
     <div className="ap">
 
       <section className="ap-hero" aria-labelledby="ap-titre">
-        <img className="ap-photo" src={`${base}nils-aronssohn.webp`} alt="Nils Aronssohn" width="200" height="200" />
-        <div>
-          <span className="ap-etiquette">À propos</span>
-          <h1 id="ap-titre">Derrière la <mark>Paillasse virtuelle</mark></h1>
-          <h2>Pourquoi ce site ?</h2>
-          <p>Je voulais que mes élèves puissent manipuler une expérience sans la verrerie : changer un paramètre, observer, recommencer. J’ai commencé par écrire ces simulations en Python, puis en HTML, jusqu’à obtenir le site actuel. Vous pouvez l’utiliser avec vos élèves et en partager les liens sans demander d’autorisation.</p>
-          <h2>Qui se cache derrière ?</h2>
-          <p>Je suis Nils Aronssohn, professeur de physique-chimie au lycée Argouges, à Grenoble. Je construis ce site pour mes élèves et je le partage avec les collègues qui souhaitent l’utiliser. Les sources et inspirations sont citées plus bas.</p>
-          <a className="ap-bouton" href="https://fr.linkedin.com/in/nils-aronssohn" target="_blank" rel="noopener noreferrer">Mon profil LinkedIn ↗</a>
+        <span className="ap-etiquette">À propos</span>
+        <h1 id="ap-titre">Derrière la <mark>Paillasse virtuelle</mark></h1>
+        <h2>Pourquoi ce site ?</h2>
+        <p>Je voulais que mes élèves puissent manipuler une expérience sans la verrerie : changer un paramètre, observer, recommencer. J’ai commencé par écrire ces simulations en Python, puis en HTML, jusqu’à obtenir le site actuel. Vous pouvez l’utiliser avec vos élèves et en partager les liens sans demander d’autorisation.</p>
+      </section>
+
+      <section className="ap-equipe" aria-labelledby="ap-equipe-titre">
+        <div className="ap-titre-section"><h2 id="ap-equipe-titre">L’équipe (il reste de la place)</h2></div>
+        <p className="ap-intro">Pour l’instant, la photo de groupe est vite prise : je suis seul dessus. En attendant de futurs collaborateurs, la verrerie assure l’intérim. Il ne tient qu’à vous de la remplacer.</p>
+        <div className="ap-postes">
+          <article className="ap-poste">
+            <div className="ap-cadre ap-cadre-pris"><img src={`${base}nils-aronssohn.webp`} alt="Nils Aronssohn" width="178" height="178" /></div>
+            <p className="ap-libre ap-pris">Cadre occupé</p>
+            <h3>Nils Aronssohn</h3>
+            <p className="ap-annonce">Professeur de physique-chimie au lycée Argouges, à Grenoble.</p>
+            <p>Je construis ce site pour mes élèves et je le partage avec les collègues qui souhaitent l’utiliser. Les sources et inspirations sont citées plus bas.</p>
+            <div className="ap-poste-bouton"><a className="ap-bouton" href="https://fr.linkedin.com/in/nils-aronssohn" target="_blank" rel="noopener noreferrer">Mon profil LinkedIn ↗</a></div>
+          </article>
+          <Poste portrait={<Erlenmeyer/>} titre="Relecteurs et relectrices, tous niveaux" bouton="Je relis une simulation"
+            annonce="Cherche œil de lynx, capable de repérer un chiffre significatif en trop à dix mètres."
+            corps={'Bonjour Nils,\n\nJe veux bien relire une simulation.\nNiveau(x) que je connais : \nMon établissement : \n'}>
+            <ul className="ap-niveaux">{NIVEAUX.map(n => <li key={n}>{n}</li>)}</ul>
+            <p><b>En vrai :</b> vous choisissez une simulation d’un niveau que vous connaissez, vous la parcourez et vous me dites ce qui cloche. Une seule suffit pour commencer.</p>
+          </Poste>
+          <Poste portrait={<Ballon/>} titre="Auteurs et autrices" bouton="J’ai une idée"
+            annonce={"Pour toute personne ayant déjà pensé\u00a0: «\u00a0moi, j’aurais fait autrement\u00a0»."}
+            corps={'Bonjour Nils,\n\nVoici mon idée : \nNiveau : \n'}>
+            <p><b>En vrai :</b> vous proposez une idée d’exercice, de TP ou de simulation, à n’importe quel niveau. Aucune ligne de code à écrire : ça, je m’en occupe.</p>
+          </Poste>
+        </div>
+        <div className="ap-contrat">
+          <h3>Ce que vous y gagnez</h3>
+          <p>Votre portrait dans le cadre (photo ou dessin, au choix), votre nom, votre établissement et ma reconnaissance{' '}<span className="ap-insecable">éternelle <Sourire/></span>. Vous donnez le temps que vous voulez, et vous arrêtez quand vous voulez.</p>
         </div>
       </section>
 
