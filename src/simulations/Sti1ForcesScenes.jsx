@@ -36,7 +36,7 @@ export function useHorloge(actif, cle, fige = 0) {
 }
 
 // Flèche pleine ; nom = lettre du vecteur, écrite au bout avec sa petite flèche
-function Fleche({ x, y, dx = 0, dy = 0, c, nom, indice, s = 15, valeur, ancre = 'middle', ex = 0, ey = 0 }) {
+export function Fleche({ x, y, dx = 0, dy = 0, c, nom, indice, s = 15, valeur, ancre = 'middle', ex = 0, ey = 0 }) {
   const L = Math.hypot(dx, dy); if (L < 6) return null;
   const ux = dx / L, uy = dy / L, x2 = x + dx, y2 = y + dy, tx = x2 + ex, ty = y2 + ey;
   const larg = s * 0.62, gauche = ancre === 'start' ? tx : ancre === 'end' ? tx - larg : tx - larg / 2;
@@ -51,7 +51,7 @@ function Fleche({ x, y, dx = 0, dy = 0, c, nom, indice, s = 15, valeur, ancre = 
 }
 
 // La voiture, centrée sur (0, 0) au niveau du sol ; feux : feux de freinage allumés
-const Voiture = ({ angle = 0, feux = false, k = 1 }) => (
+export const Voiture = ({ angle = 0, feux = false, k = 1 }) => (
   <g transform={`scale(${k})`}>
     <path d="M-52,-12 V-28 L-30,-31 L-12,-50 H24 L44,-31 L54,-27 V-12 Z" fill="#1d4ed8" stroke="#1e3a8a" strokeWidth="2"/>
     <path d="M-9,-46 H6 V-33 H-21 Z M10,-46 H22 L36,-33 H10 Z" fill="#dbeafe"/>

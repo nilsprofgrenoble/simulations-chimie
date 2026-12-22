@@ -854,6 +854,18 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "Q = m·L",
     "m = frac(Q|L)",
   ],
+  'sti2-mecanique': [
+    "a = frac(Δv|Δt)",
+    "ΣF = m·a",
+    "F_m = m·a + f",
+    "P = m·g",
+    "f_air = k·v²",
+    "W = m·g·h",
+    "W = −f·L",
+    "E_c = frac(1|2)·m·v²",
+    "E_c finale − E_c initiale = ΣW",
+    "m·a = m·g",
+  ],
   'sti2-interne': [
     "Φ = frac(ΔT|R_th)",
     "R_th = frac(ΔT|Φ)",

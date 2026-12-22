@@ -195,7 +195,7 @@ const CHAPITRES_TSTI2D = [
   { id: 'sti2-chimique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔋 Énergie chimique', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-electrique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-interne', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [464], domaines: ['Parois et isolation (Tle STI2D)'] },
-  { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [470], domaines: ['Principe fondamental de la dynamique (Tle STI2D)'] },
   { id: 'sti2-lumiere', niveau: 'TSTI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-materiaux', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧊 Propriétés des matériaux et organisation de la matière', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-combustions', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [], domaines: [], aVenir: true },

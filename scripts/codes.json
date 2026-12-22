@@ -4708,5 +4708,15 @@
  "77:plausible:sti1f-val-autoroute": "VAL1166",
  "77:plausible:sti1f-val-cycliste": "VAL1167",
  "77:plausible:sti1f-val-manege": "VAL1168",
- "36:sti1f-calcul": "REA466"
+ "36:sti1f-calcul": "REA466",
+ "34:sti2dyn-sapp-tram": "SAPP1111",
+ "34:sti2dyn-sapp-cycliste": "SAPP1112",
+ "37:prevoir:sti2dyn-ana-ascenseur": "ANA1967",
+ "37:prevoir:sti2dyn-ana-luge": "ANA1968",
+ "37:prevoir:sti2dyn-ana-tgv": "ANA1969",
+ "37:prevoir:sti2dyn-ana-billes": "ANA1970",
+ "77:plausible:sti2dyn-val-scooter": "VAL1169",
+ "77:plausible:sti2dyn-val-voiture": "VAL1170",
+ "77:plausible:sti2dyn-val-volant": "VAL1171",
+ "36:sti2dyn-calcul": "REA467"
 }
