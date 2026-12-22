@@ -18,12 +18,13 @@
     carte: '<rect x="4" y="12" width="40" height="26" rx="3" fill="#0b8f9a"/><rect x="0" y="17" width="9" height="8" fill="#94a3b8"/><rect x="18" y="23" width="18" height="6" fill="#111827"/><path d="M14 15h26M16 35h24" stroke="#111827" stroke-width="3"/>',
     plaque: '<rect x="4" y="10" width="40" height="30" rx="3" fill="#fff" stroke="#94a3b8"/><path d="M8 17h32M8 22h32M8 30h32M8 35h32" stroke="#64748b" stroke-width="2" stroke-dasharray="2 3"/><path d="M8 13h32" stroke="#dc2626"/><path d="M8 38h32" stroke="#2563eb"/>',
     ctn: '<path d="M20 26l-5 18M28 26l5 18" stroke="#94a3b8" stroke-width="2.5" fill="none"/><ellipse cx="24" cy="19" rx="11" ry="9" fill="#1d4ed8"/>',
+    ldr: '<path d="M19 30l-4 14M29 30l4 14" stroke="#94a3b8" stroke-width="2.5"/><circle cx="24" cy="19" r="13" fill="#fde8c8" stroke="#b45309" stroke-width="2"/><path d="M17 13h13l-12 4h12l-12 4h12l-12 4h13" fill="none" stroke="#c2410c" stroke-width="1.6"/>',
     resistance: '<path d="M2 25h44" stroke="#94a3b8" stroke-width="2.5"/><rect x="13" y="18" width="22" height="14" rx="5" fill="#e8cd98"/><path d="M19 18v14" stroke="#7c2d12" stroke-width="3"/><path d="M24 18v14" stroke="#111827" stroke-width="3"/><path d="M29 18v14" stroke="#f97316" stroke-width="3"/>',
     potentiometre: '<path d="M14 34v10M24 34v10M34 34v10" stroke="#94a3b8" stroke-width="3"/><rect x="8" y="8" width="32" height="28" rx="5" fill="#1d4ed8"/><circle cx="24" cy="22" r="9" fill="#e2e8f0"/><path d="M24 22l6-6" stroke="#1f2937" stroke-width="3"/>',
     fils: '<path d="M6 40C8 10 26 40 30 10" fill="none" stroke="#dc2626" stroke-width="4"/><path d="M16 42C20 18 36 40 42 12" fill="none" stroke="#eab308" stroke-width="4"/>'
   };
   const icone = texte => {
-    const k = /Uno/.test(texte) ? 'carte' : /plaque/i.test(texte) ? 'plaque' : /CTN/.test(texte) ? 'ctn' : /résistance/i.test(texte) ? 'resistance' : /potentiomètre/i.test(texte) ? 'potentiometre' : 'fils';
+    const k = /Uno/.test(texte) ? 'carte' : /plaque/i.test(texte) ? 'plaque' : /CTN/.test(texte) ? 'ctn' : /photorésistance/i.test(texte) ? 'ldr' : /résistance/i.test(texte) ? 'resistance' : /potentiomètre/i.test(texte) ? 'potentiometre' : 'fils';
     return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">' + ICO[k] + '</svg>';
   };
 
@@ -131,11 +132,11 @@
     const e = r.cablage[i];
     sec.append(el('h2', { textContent: e.titre }), el('p', { className: 'gdRassure', textContent: e.texte }));
     const img = el('img', { className: 'gdDessin', alt: 'Dessin du montage : ' + e.titre + '. La nouvelle pièce est en couleur, les précédentes en gris.' });
-    const src = () => { img.src = 'experiences/dessins/' + r.id + '-' + (i + 1) + '-' + (etroit.matches ? 'etroit' : 'large') + '.svg?v=20261222a'; };
+    const src = () => { img.src = 'experiences/dessins/' + r.id + '-' + (i + 1) + '-' + (etroit.matches ? 'etroit' : 'large') + '.svg?v=20261222b'; };
     src(); etroit.onchange = src;
     const d = el('details'); d.append(el('summary', { textContent: 'Pourquoi ?' }), el('p', { textContent: e.pourquoi }));
     const trou = p => p.startsWith('P:') ? 'la broche ' + p.slice(2) + ' de la carte' : 'le trou ' + p.replace(/^([a-j])/, '$1').toUpperCase();
-    sec.append(img, el('p', { className: 'petit', textContent: 'Les points orange montrent où enfoncer : ' + trou(e.piece.a) + ' et ' + trou(e.piece.b) + ' (lettre = ligne, chiffre = colonne).' }), d, pied(() => aller(etat.ecran + 1)));
+    sec.append(img, el('p', { className: 'petit', textContent: 'Les points orange montrent où enfoncer : ' + trou(e.piece.a) + (e.piece.c ? ', ' + trou(e.piece.b) + ' et ' + trou(e.piece.c) : ' et ' + trou(e.piece.b)) + ' (lettre = ligne, chiffre = colonne).' }), d, pied(() => aller(etat.ecran + 1)));
   }
 
   function programme(r) {
@@ -155,7 +156,7 @@
       el('p', { className: 'petit', innerHTML: 'Jamais téléversé ? <a href="/?sim=463" target="_blank" rel="noopener">La simulation « brancher et téléverser »</a> le montre pas à pas, sans carte. Le logiciel se télécharge sur <a href="https://www.arduino.cc/en/software" target="_blank" rel="noopener">arduino.cc</a>.' }),
       pied(() => aller(etat.ecran + 1), 'C’est téléversé, on essaie →'));
   }
-  const charger = r => fetch('programmes/' + r.programme + '.ino?t=20261222a').then(x => { if (!x.ok) throw new Error('programme'); return x.text(); }).then(t => { programmes[r.id] = t; return t; });
+  const charger = r => fetch('programmes/' + r.programme + '.ino?t=20261222b').then(x => { if (!x.ok) throw new Error('programme'); return x.text(); }).then(t => { programmes[r.id] = t; return t; });
 
   function viderMesures() {
     essais = []; nbCol = 0; titresMemo = ''; nbIllisibles = 0; $('titres').value = ''; messages.length = 0;

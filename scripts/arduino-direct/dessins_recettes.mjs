@@ -18,7 +18,7 @@ for (const r of RECETTES) {
   for (let n = 0; n < r.cablage.length; n++) {
     const montage = r.cablage.slice(0, n + 1).map(e => e.piece), nouvelle = montage[n];
     for (const etroit of [false, true]) {
-      let svg = renderToStaticMarkup(createElement(AtelierScene, { montage, ev, etroit, estompes: montage.slice(0, n).map(c => c.id), cibles: [nouvelle.a, nouvelle.b], aria: r.cablage[n].titre }));
+      let svg = renderToStaticMarkup(createElement(AtelierScene, { montage, ev, etroit, estompes: montage.slice(0, n).map(c => c.id), cibles: [nouvelle.a, nouvelle.b, nouvelle.c].filter(Boolean), aria: r.cablage[n].titre }));
       const [W, H] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg).slice(1);
       svg = svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" `).replace('width="100%"', `width="${W}" height="${H}"`).replace(/ style="display:block[^"]*"/, ' style="font-family:system-ui,Arial,sans-serif"');
       writeFileSync(new URL(`${r.id}-${n + 1}-${etroit ? 'etroit' : 'large'}.svg`, sortie), svg + '\n');

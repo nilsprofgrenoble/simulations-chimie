@@ -143,17 +143,32 @@ function Ctn({ c, G, sel, cible, chauffe }) {
     </g>);
 }
 
-// potentiomètre (pages « Guidez-moi » seulement) : trois pattes dans trois colonnes voisines, a et b = les pattes des bouts
+// potentiomètre (pages « Guidez-moi » seulement) : à cheval sur la rainure, pattes des bouts a et b d'un côté, patte du milieu c en face
 function Potentiometre({ c, G, sel, cible }) {
-  const a = xyDe(c.a, G), b = xyDe(c.b, G);
-  const m = { x: (a.x + b.x) / 2, y: a.y - 36 };
+  const a = xyDe(c.a, G), b = xyDe(c.b, G), k = xyDe(c.c, G);
+  const m = { x: (a.x + b.x) / 2, y: (a.y + k.y) / 2 }, h = k.y - a.y - 14;
   return (
     <g>
       {(sel || cible) && <circle cx={m.x} cy={m.y} r={34} fill="#f59e0b" opacity={0.3}/>}
-      {[a, { x: m.x, y: a.y }, b].map((p, i) => <path key={i} d={`M ${p.x} ${p.y} L ${p.x} ${p.y - 16}`} stroke="#94a3b8" strokeWidth={3} fill="none"/>)}
-      <rect x={a.x - 6} y={m.y - 24} width={b.x - a.x + 12} height={46} rx={7} fill="#1d4ed8" stroke="#1e3a8a" strokeWidth={1.5}/>
-      <circle cx={m.x} cy={m.y - 1} r={16} fill="#e2e8f0" stroke="#64748b" strokeWidth={1.5}/>
-      <line x1={m.x} y1={m.y - 1} x2={m.x + 10} y2={m.y - 11} stroke="#1f2937" strokeWidth={3.5} strokeLinecap="round"/>
+      {[a, b].map((p, i) => <path key={i} d={`M ${p.x} ${p.y} L ${p.x} ${m.y}`} stroke="#94a3b8" strokeWidth={3} fill="none"/>)}
+      <path d={`M ${k.x} ${k.y} L ${k.x} ${m.y}`} stroke="#94a3b8" strokeWidth={3} fill="none"/>
+      <rect x={a.x - 4} y={m.y - h / 2} width={b.x - a.x + 8} height={h} rx={6} fill="#1d4ed8" stroke="#1e3a8a" strokeWidth={1.5}/>
+      <circle cx={m.x} cy={m.y} r={Math.min(13, h / 2 - 2)} fill="#e2e8f0" stroke="#64748b" strokeWidth={1.5}/>
+      <line x1={m.x} y1={m.y} x2={m.x + 7} y2={m.y - 7} stroke="#1f2937" strokeWidth={3} strokeLinecap="round"/>
+    </g>);
+}
+
+// photorésistance (pages « Guidez-moi » seulement) : pastille claire et piste en zigzag
+function Photoresistance({ c, G, sel, cible }) {
+  const a = xyDe(c.a, G), b = xyDe(c.b, G);
+  const m = { x: (a.x + b.x) / 2, y: a.y - 18 };
+  return (
+    <g>
+      {(sel || cible) && <circle cx={m.x} cy={m.y} r={26} fill="#f59e0b" opacity={0.3}/>}
+      <path d={`M ${a.x} ${a.y} L ${m.x - 6} ${m.y} M ${b.x} ${b.y} L ${m.x + 6} ${m.y}`} stroke="#94a3b8" strokeWidth={3} fill="none"/>
+      <circle cx={m.x} cy={m.y} r={14} fill="#fde8c8" stroke="#b45309" strokeWidth={2}/>
+      <path d={`M ${m.x - 8} ${m.y - 6} h 14 l -12 4 h 12 l -12 4 h 12 l -12 4 h 14`} stroke="#c2410c" strokeWidth={1.8} fill="none"/>
+      <text x={m.x} y={m.y - 19} textAnchor="middle" fontSize={12} fontWeight={700} fill="#92400e">LDR</text>
     </g>);
 }
 
@@ -304,6 +319,7 @@ export function AtelierScene({ montage, ev, t = 0, etroit, hautes = [], cibles =
         if (c.type === 'led') return <Led key={c.id} {...props} etat={ledsEtat[c.id] ? ledsEtat[c.id].etat : 'eteinte'} I={ledsEtat[c.id] ? ledsEtat[c.id].I : 0} t={t} force={ledsEtat[c.id] ? ledsEtat[c.id].force : undefined}/>;
         if (c.type === 'ctn') return <Ctn key={c.id} {...props} chauffe={chauffe}/>;
         if (c.type === 'pot') return <Potentiometre key={c.id} {...props}/>;
+        if (c.type === 'ldr') return <Photoresistance key={c.id} {...props}/>;
         return null;
         })();
         // « estompes » (pages « Guidez-moi ») : les pièces déjà posées passent en gris, seule la nouvelle reste en couleur
