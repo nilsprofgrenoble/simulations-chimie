@@ -266,7 +266,7 @@ export const COUVERTURE = [
   { id: 'TSTI2D', niveau: 'TSTI2D', label: 'Physique-chimie', parties: [
     { th: MESURE, t: 'Mesure et incertitudes (STI2D)', e: 'avenir' },
     { th: 'Énergie', t: 'L’énergie et ses enjeux (STI2D)', e: 'avenir' },
-    { th: 'Énergie', t: 'Énergie chimique : piles et accumulateurs (STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie chimique : piles et accumulateurs (STI2D)', e: 'ok', chap: 'sti2-chimique' },
     { th: 'Énergie', t: 'Énergie électrique : régime sinusoïdal, transport, protection (STI2D)', e: 'partiel', chap: 'sti2-electrique', reste: 'transport et distribution, transformateur, protection des individus et des matériels' },
     { th: 'Énergie', t: 'Énergie interne : flux thermique, résistance thermique, conductivité (STI2D)', e: 'ok', chap: 'sti2-interne' },
     { th: 'Énergie', t: 'Énergie mécanique (STI2D)', e: 'partiel', chap: 'sti2-mecanique', reste: 'rotation et moment d’une force, puissance d’un moteur, pression, pompe et turbine' },

@@ -84,6 +84,14 @@ export default {
     { id: 'sti1pile-pile', nom: 'Fonctionnement d’une pile', capacite: 'Analyser le fonctionnement d’une pile en termes de transfert d’électrons et de réaction d’oxydo-réduction. Étudier le fonctionnement d’une pile.',
       refs: ['34:sti1pile-sapp-bouton', '37:prevoir:sti1pile-ana-negatif', '37:prevoir:sti1pile-ana-jonction', '77:plausible:sti1pile-val-traversee', '77:plausible:sti1pile-val-cuivre'] },
   ],
+  'sti2-chimique': [
+    { id: 'sti2choix-dist', nom: 'Pile ou accumulateur', capacite: 'Distinguer une pile d’un accumulateur.',
+      refs: ['37:prevoir:sti2choix-ana-stimulateur', '37:prevoir:sti2choix-ana-detecteur'] },
+    { id: 'sti2choix-energie', nom: 'Énergie stockée dans une batterie', capacite: 'Calculer l’énergie totale stockée dans une batterie d’accumulateurs ou une pile à partir des caractéristiques tension et quantité d’électricité stockée.',
+      refs: ['37:prevoir:sti2choix-ana-avion', '77:plausible:sti2choix-val-mah', '77:plausible:sti2choix-val-division', '36:sti2choix-calcul'] },
+    { id: 'sti2choix-caract', nom: 'Caractéristiques et choix d’une batterie', capacite: 'Exploiter les principales caractéristiques des piles ou accumulateurs (tension à vide, capacité, énergies massique et volumique, nombre de cycles de charge et décharge) pour les utiliser dans des applications spécifiques.',
+      refs: ['34:sti2choix-sapp-etiquette', '34:sti2choix-sapp-tableau', '37:prevoir:sti2choix-ana-solaire', '77:plausible:sti2choix-val-autonomie'] },
+  ],
   'sti2-redox': [
     { id: 'sti2accu-oxred', nom: 'Oxydant, réducteur et pôles d’un accumulateur', capacite: 'Identifier l’oxydant et le réducteur mis en jeu dans une pile ou un accumulateur à partir de la polarité de la pile ou des couples oxydant/réducteur utilisés.',
       refs: ['34:sti2accu-sapp-schema', '37:prevoir:sti2accu-ana-voiture', '37:prevoir:sti2accu-ana-telephone', '77:plausible:sti2accu-val-poles'] },

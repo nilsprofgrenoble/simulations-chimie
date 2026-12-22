@@ -3523,6 +3523,22 @@ function genSti2pacCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Q = I × Δt, avec Δt en secondes.', 'Une mole de H₂ cède deux moles d’électrons.', 'Chaque cellule de l’empilement consomme son dihydrogène.'] };
 }
+// Sim 480 (terminale STI2D) : énergie stockée E = U × Q, ou capacité Q = E / U : expression littérale puis un seul calcul
+function genSti2choixCalcul() {
+  const [objet, U, Q] = tire([['d’une perceuse', 18, 5], ['d’un aspirateur sans fil', 22, 3], ['d’un scooter électrique', 72, 30], ['d’un drone', 15, 5], ['d’une tondeuse', 36, 6], ['d’un fauteuil roulant', 24, 40], ['d’un téléphone', 3.8, 4], ['d’un bateau électrique', 48, 25], ['d’un vélo cargo', 48, 14], ['d’une lampe frontale', 3.7, 2.5]]);
+  const sens = tire(['E', 'Q']), E = Math.round(U * Q * 10) / 10, vrai = sens === 'E' ? E : Q, fr = (a, b) => <Frac haut={a} bas={b}/>, dec = v => FM.nbf(v, v % 1 ? 1 : 0);
+  const opts = sens === 'E' ? [<>E = U × Q</>, <>E = {fr('U', 'Q')}</>, <>E = {fr('Q', 'U')}</>, <>E = U + Q</>] : [<>Q = {fr('E', 'U')}</>, <>Q = E × U</>, <>Q = {fr('U', 'E')}</>, <>Q = E − U</>];
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const intro = sens === 'E' ? <>La batterie {objet} a une tension U = <b>{dec(U)}{NB}V</b> et une capacité Q = <b>{dec(Q)}{NB}Ah</b>.</> : <>La batterie {objet} stocke une énergie E = <b>{dec(E)}{NB}Wh</b> sous une tension U = <b>{dec(U)}{NB}V</b>.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {sens === 'E' ? 'l’énergie E stockée' : 'la capacité Q'} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0),
+    aide: <>L’énergie stockée est liée à la tension et à la quantité d’électricité : E = U × Q.</>, expl: <>{opts[0]}, avec U en volts, Q en ampères-heures et E en wattheures.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{sens === 'E' ? 'l’énergie E' : 'la capacité Q'}</b>.</>, unite: sens === 'E' ? 'Wh' : 'Ah', vrai, tolRel: 0.02, csMin: 2,
+    aide: <>Une seule opération, avec les deux valeurs de l’énoncé.</>,
+    pieges: sens === 'E' ? [[U / Q, 'C’est un produit, pas un quotient.'], [E * 3600, 'C’est l’énergie en joules. Elle est demandée en wattheures.']] : [[E * U, 'On divise E par U.'], [U / E, 'Le quotient est inversé.']],
+    expl: sens === 'E' ? <>E = {dec(U)} × {dec(Q)} = <b>{dec(E)}{NB}Wh</b>.</> : <>Q = {fr(dec(E), dec(U))} = <b>{dec(Q)}{NB}Ah</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['E = U × Q : Wh avec Q en Ah.', 'Q = E / U.', 'La capacité seule ne donne pas l’énergie : il faut la tension.'] };
+}
 // Sim 479 (terminale STI2D) : masse d'une espèce formée dans un accumulateur LFP (un électron échangé), en décharge ou en charge : expression littérale puis un seul calcul
 function genSti2accuCalcul() {
   const [objet, I, h] = tire([['une perceuse sans fil', 4, 0.5], ['une trottinette électrique', 5, 1], ['une lampe de chantier', 1.5, 2], ['un robot de tonte', 3, 1.5], ['une station météo solaire', 0.5, 10], ['un fauteuil roulant électrique', 8, 2], ['un chariot de golf', 20, 1.5], ['un camping-car', 10, 5], ['un petit bateau électrique', 30, 2], ['une borne d’éclairage solaire', 2, 6]]);
@@ -11057,6 +11073,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
+  { id: 'sti2choix-calcul', groupe: 'Formules', titre: 'Énergie stockée ou capacité d’une batterie : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2choixCalcul, domaine: 'Énergie stockée, piles et accumulateurs (Tle STI2D)' },
   { id: 'sti2accu-calcul', groupe: 'Formules', titre: 'Masse formée dans un accumulateur : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2accuCalcul, domaine: 'Accumulateur, charge et décharge (Tle STI2D)' },
   { id: 'sti2pac-calcul', groupe: 'Formules', titre: 'Masse de dihydrogène consommée : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pacCalcul, domaine: 'Pile à combustible (Tle STI2D)' },
   { id: 'sti1pile-calcul', groupe: 'Formules', titre: 'Électrons cédés ou piles en série : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1pileCalcul, domaine: 'Pile et transfert d’électrons (1re STI2D)' },
