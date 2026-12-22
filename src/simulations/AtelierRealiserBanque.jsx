@@ -3363,6 +3363,22 @@ function genSti1circCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['P = U × I : en W.', 'E = P × Δt : en W·h si Δt est en heures.', '1 W·h = 3 600 J.'] };
 }
+// Sim 475 (Tle STI2D) : niveau sonore à partir de l'intensité : expression littérale puis un seul calcul
+function genSti2nivCalcul() {
+  const objet = tire(['un marteau-piqueur', 'une débroussailleuse', 'une salle de classe agitée', 'un aspirateur', 'une scie circulaire', 'un orchestre en répétition']);
+  const m = tire([1.5, 2, 3, 4, 5, 6, 8]), e = tire([3, 4, 5, 6]);
+  const vrai = 10 * Math.log10(m * 10 ** (12 - e)), sup = String(e).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]);
+  const I = `${FM.nbf(m, 1)} × 10⁻${sup}`;
+  const intro = <>Près d’{objet.startsWith('une') ? 'une' : 'un'}{objet.slice(objet.indexOf(' '))}, l’intensité acoustique vaut I = <b>{I}{NB}W·m⁻²</b>. L’intensité de référence est I<sub>0</sub> = 1,0 × 10⁻¹²{NB}W·m⁻².</>;
+  const I0 = <>I<sub>0</sub></>;
+  const opts = [<>L = 10 × log(<Frac haut="I" bas={I0} />)</>, <>L = 10 × log(<Frac haut={I0} bas="I" />)</>, <>L = log(<Frac haut="I" bas={I0} />)</>, <>L = 10 × <Frac haut="I" bas={I0} /></>];
+  const aide = <>Le niveau sonore utilise le logarithme décimal de <Frac haut="I" bas={I0} />.</>;
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 's0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne le niveau sonore L ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Calculez d’un seul coup <b>le niveau sonore L</b>, en dB.</>, unite: 'dB', vrai, tolRel: 0.01, csMin: 2, aide, pieges: [[vrai / 10, 'Il reste à multiplier par 10.'], [-vrai, 'La fraction est à l’envers : I est au numérateur.'], [10 * Math.log(m * 10 ** (12 - e)), 'Utilisez la touche « log », pas « ln ».']], expl: <>L = 10 × log(<Frac haut={I} bas="1,0 × 10⁻¹²" />) = <b>{FM.nbf(vrai, 0)}{NB}dB</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['L = 10 × log(frac(I|I₀)), en dB.', 'log est le logarithme décimal.', 'I s’exprime en W·m⁻².'] };
+}
 // Sim 474 (Tle STI2D) : fréquence d'un harmonique de rang n d'après la période, ou rang d'après les fréquences : expression littérale puis un seul calcul
 function genSti2specCalcul() {
   const fnn = <>f<sub>n</sub></>;
@@ -10959,6 +10975,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti1m-calcul', groupe: 'Formules', titre: 'Accélération ou distance d’un véhicule : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mCalcul, domaine: 'Mouvement d’un véhicule (1re STI2D)' },
   { id: 'sti1circ-calcul', groupe: 'Formules', titre: 'Énergie d’un appareil électrique : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1circCalcul, domaine: 'Circuit électrique et énergie (1re STI2D)' },
   { id: 'sti2spec-calcul', groupe: 'Formules', titre: 'Fréquence ou rang d’un harmonique : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2specCalcul, domaine: 'Spectre d’un signal périodique (Tle STI2D)' },
+  { id: 'sti2niv-calcul', groupe: 'Formules', titre: 'Niveau sonore à partir de l’intensité : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2nivCalcul, domaine: 'Niveau sonore et audition (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },

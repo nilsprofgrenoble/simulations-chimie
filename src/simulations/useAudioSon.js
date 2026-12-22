@@ -1,5 +1,5 @@
 // Écoute commune aux simulations de son (87, puis 474 et suivantes) : const audio = useAudio(); audio.demarrer(e), audio.maj(e), audio.arreter(), audio.joue, audio.erreur
-//   e = { comps: [{ f, a, av }], vol (0 à 100), bruit, naturel, cle } ; av (facultatif) : avance de la sinusoïde, en part de sa période : la forme du signal joué est alors exacte.
+//   e = { comps: [{ f, a, av }], vol (0 à 100), gain (0 à 1, facultatif : baisse propre à ce son), bruit, naturel, cle } ; av (facultatif) : avance de la sinusoïde, en part de sa période : la forme du signal joué est alors exacte.
 import { useState, useEffect, useRef, useCallback } from "react";
 
 // Profils d'écoute « son naturel » : attaque (s), vibrato [Hz, amplitude en cents], souffle. Ils ne changent pas le spectre affiché (régime établi).
@@ -30,7 +30,7 @@ export function useAudio() {
     const g = gRef.current; if (!g) return;
     const now = g.ctx.currentTime, P = e.naturel && !e.bruit ? PROFILS_AUDIO[e.cle] : null, att = P ? P.att : 0.05;
     const valides = e.comps.filter(c => c.f >= 20 && c.f <= 12000).slice(0, NB_OSC), somme = valides.reduce((a, c) => a + c.a, 0) || 1;
-    g.master.gain.setTargetAtTime(0.2 * e.vol / 100, now, debut ? att / 3 : tc);
+    g.master.gain.setTargetAtTime(0.2 * e.vol / 100 * (e.gain ?? 1), now, debut ? att / 3 : tc);
     g.osc.forEach((x, i) => {
       const c = valides[i], retard = debut && P ? att * 0.35 * i : 0;
       if (c && c.av !== undefined) {                              // forme exacte : fréquence posée d'emblée, départ de chaque sinusoïde réglé par son avance

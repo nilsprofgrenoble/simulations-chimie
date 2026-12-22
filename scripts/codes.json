@@ -4758,5 +4758,15 @@
  "77:plausible:sti2spec-val-multiple": "VAL1181",
  "77:plausible:sti2spec-val-corde": "VAL1182",
  "77:plausible:sti2spec-val-enregistreur": "VAL1183",
- "36:sti2spec-calcul": "REA471"
+ "36:sti2spec-calcul": "REA471",
+ "34:sti2niv-sapp-casque": "SAPP1121",
+ "34:sti2niv-sapp-affiche": "SAPP1122",
+ "37:prevoir:sti2niv-ana-tondeuse": "ANA1987",
+ "37:prevoir:sti2niv-ana-perceuses": "ANA1988",
+ "37:prevoir:sti2niv-ana-repulsif": "ANA1989",
+ "37:prevoir:sti2niv-ana-batteur": "ANA1990",
+ "77:plausible:sti2niv-val-machines": "VAL1184",
+ "77:plausible:sti2niv-val-negatif": "VAL1185",
+ "77:plausible:sti2niv-val-atelier": "VAL1186",
+ "36:sti2niv-calcul": "REA472"
 }

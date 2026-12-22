@@ -885,6 +885,9 @@ export const RELATIONS_COMPLEMENTAIRES = {
   'sti2-son': [
     "f = frac(1|T)",
     "f_n = n·f",
+    "L = 10 · log(frac(I|I₀))",
+    "I = I₀ · 10^(L/10)",
+    "I = n · I₁",
   ],
   'sti2-mecanique': [
     "a = frac(Δv|Δt)",

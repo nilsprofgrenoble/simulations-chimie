@@ -19,6 +19,12 @@ export default {
       refs: ['34:sti2spec-sapp-accordeur', '37:prevoir:sti2spec-ana-diapason', '37:prevoir:sti2spec-ana-recul', '77:plausible:sti2spec-val-corde'] },
     { id: 'sti2spec-transmettre', nom: 'Intervalle de fréquences à transmettre', capacite: 'Déterminer l’intervalle de fréquence nécessaire pour transmettre un signal comportant un ensemble d’harmoniques choisis.',
       refs: ['77:plausible:sti2spec-val-enregistreur'] },
+    { id: 'sti2niv-relation', nom: 'Intensité acoustique et niveau sonore', capacite: 'Exploiter la relation entre l’intensité acoustique et le niveau sonore.',
+      refs: ['37:prevoir:sti2niv-ana-tondeuse', '37:prevoir:sti2niv-ana-perceuses', '77:plausible:sti2niv-val-machines', '77:plausible:sti2niv-val-negatif', '36:sti2niv-calcul'] },
+    { id: 'sti2niv-oreille', nom: 'Ce que l’oreille entend et supporte', capacite: 'Exploiter des informations relatives aux courbes de sensibilité de l’oreille humaine.',
+      refs: ['37:prevoir:sti2niv-ana-repulsif', '37:prevoir:sti2niv-ana-batteur'] },
+    { id: 'sti2niv-proteger', nom: 'Mesurer un niveau et se protéger', capacite: 'Mesurer des niveaux sonores.',
+      refs: ['34:sti2niv-sapp-casque', '34:sti2niv-sapp-affiche', '77:plausible:sti2niv-val-atelier'] },
   ],
   'sti2-electrique': [
     { id: 'sti2puis-mesurer', nom: 'Puissance active et puissance apparente', capacite: 'Mesurer une puissance active P et apparente S en régime sinusoïdal.',
