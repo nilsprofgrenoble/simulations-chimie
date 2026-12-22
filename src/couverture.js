@@ -276,7 +276,7 @@ export const COUVERTURE = [
     { th: 'Matière et matériaux', t: 'Oxydo-réduction : piles, accumulateurs et piles à combustible (STI2D)', e: 'avenir' },
     { th: 'Matière et matériaux', t: 'Réactions chimiques acido-basiques (STI2D)', e: 'avenir' },
     { th: OND, t: 'Notion d’onde : spectre d’amplitude, transmission d’un signal (STI2D)', e: 'ok', chap: 'sti2-onde' },
-    { th: OND, t: 'Ondes sonores (STI2D)', e: 'partiel', chap: 'sti2-son', reste: 'niveau sonore, sensibilité de l’oreille, transmission et absorption' },
+    { th: OND, t: 'Ondes sonores (STI2D)', e: 'partiel', chap: 'sti2-son', reste: 'transmission et absorption d’un son par différents matériaux' },
     { th: OND, t: 'Ondes électromagnétiques (STI2D)', e: 'avenir' },
   ] },
 ];

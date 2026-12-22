@@ -1,13 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
-// Appareils communs aux simulations de son de STI2D (474, puis les suivantes). Rien ici n'est propre à une simulation.
+// Appareils communs aux simulations de son de STI2D (474, 475, puis les suivantes). Rien ici n'est propre à une simulation.
 //   <Analyseur panneaux={[…]} etroit={…} spot={…}/> : boîtier dont l'écran empile un ou plusieurs panneaux.
 //      Signal  : { type: 'signal', courbes: [{ f: t => u, couleur, ep, tirets, opacite }], tmax: 0.010 (s), pasT: 0.001, yMin, yMax, pas: 1, fin: 0.2, h: 120, nom, legende: [[texte, couleur]] }
 //      Spectre : { type: 'spectre', raies: [{ f, a, couleur, nom, ombre, dx }], fMax: 1500, pasF: 250, finF: 50, aMax: 1.2, pas: 0.2, fin: 0.1, h: 130, nom, zone: [fMin, fMax], legende }
 //         ombre : raie absente, en pointillé ; dx : décalage en pixels pour comparer deux raies de même fréquence ; zone : intervalle de fréquences transmis.
 //      Chaque panneau accepte sansAxe: true (pas de graduations en bas, pour empiler des courbes de même durée) et calque: ({ X, Y, x0, x1, y0, y1 }) => éléments SVG (poignées, flèches). plat : panneaux aplatis sur téléphone (par défaut s'il y en a deux). spot : instant (s) d'un point lumineux sur la première courbe de chaque signal.
 //      Amplitudes en volts, jamais en décibels ici ; unité et nom d'axe : propriété nom.
+//   <Sonometre texte unite/> : <g> de 92 × 190.
 //   <HautParleur dep={-1…1}/> : <g> de 104 × 150, haut-parleur en coupe, dep = position de la membrane ; <Air f={t => …} t x0 x1 y0 y1 retard/> : tranches d'air poussées par la membrane.
-//   <Ecoute sons={[{ id, nom, comps: [{ f, a, av }] }]}/> : boutons d'écoute, volume plafonné, arrêt en quittant l'étape (donner une key par étape). comps change : le son suit.
+//   <Ecoute sons={[{ id, nom, comps: [{ f, a, av }], gain }]}/> : boutons d'écoute, volume plafonné, arrêt en quittant l'étape (donner une key par étape). comps change : le son suit.
 import { useEffect, useId, useRef, useState } from "react";
 import { KIT, stylePetitBouton } from "../commun";
 import { Pic } from "../Pictos";
@@ -105,9 +106,9 @@ export function Air({ f, t, x0, x1, y0, y1, retard, n = 15, amplitude = 6.5, cou
 // ═════════════════════ ÉCOUTE ═════════════════════
 export function Ecoute({ sons, note = true, onJoue }) {
   const audio = useAudio(), [id, setId] = useState(null), [vol, setVol] = useState(40);
-  const actif = audio.joue ? sons.find(s => s.id === id) : null, etat = s => ({ comps: s.comps, vol, naturel: false });
-  const cle = actif ? JSON.stringify(actif.comps) : '', { maj } = audio, ref = useRef(null);
-  useEffect(() => { ref.current = actif ? { comps: actif.comps, vol, naturel: false } : null; });
+  const actif = audio.joue ? sons.find(s => s.id === id) : null, etat = s => ({ comps: s.comps, gain: s.gain, vol, naturel: false });
+  const cle = actif ? JSON.stringify([actif.comps, actif.gain]) : '', { maj } = audio, ref = useRef(null);
+  useEffect(() => { ref.current = actif ? etat(actif) : null; });
   useEffect(() => { if (ref.current) maj(ref.current); }, [cle, vol, maj]);
   const appuyer = s => { if (actif && actif.id === s.id) { audio.arreter(); setId(null); onJoue?.(null); } else { setId(s.id); audio.demarrer(etat(s)); onJoue?.(s.id); } };
   return (
@@ -120,5 +121,28 @@ export function Ecoute({ sons, note = true, onJoue }) {
       {note && <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.45, marginTop: 4 }}>Casque conseillé, à volume modéré. Rien à écouter pour répondre : tout est aussi à l’écran.</div>}
       {audio.erreur && <div role="status" style={{ fontSize: 13.5, color: '#b91c1c', marginTop: 4 }}>{audio.erreur}</div>}
     </div>);
+}
+// ═════════════════════ SONOMÈTRE ═════════════════════
+// <g> de 92 × 190 : bonnette en mousse sur le micro, boîtier, écran. texte : valeur affichée (chaîne) ; unite : « dB(A) » ou « dB ».
+export function Sonometre({ texte, unite = 'dB(A)' }) {
+  const id = useId().replace(/:/g, '');
+  return (
+    <g>
+      <defs>
+        <linearGradient id={`${id}c`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#1e293b"/><stop offset="0.4" stopColor="#475569"/><stop offset="1" stopColor="#0f172a"/></linearGradient>
+        <radialGradient id={`${id}m`} cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#64748b"/><stop offset="1" stopColor="#111827"/></radialGradient>
+      </defs>
+      {/* micro : bonnette anti-vent */}
+      <rect x="39" y="34" width="14" height="22" fill="#94a3b8" stroke="#334155"/>
+      <circle cx="46" cy="21" r="20" fill={`url(#${id}m)`}/>
+      {[[36, 14], [46, 9], [55, 17], [40, 25], [51, 29], [57, 27], [34, 26], [48, 19]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" fill="#94a3b8" opacity="0.7"/>)}
+      {/* boîtier */}
+      <path d="M14,52 H78 Q92,52 90,66 L84,178 Q83,190 70,190 H22 Q9,190 8,178 L2,66 Q0,52 14,52 Z" fill={`url(#${id}c)`} stroke="#020617" strokeWidth="1.5"/>
+      <rect x="8" y="64" width="76" height="52" rx="5" fill="#d9f0dd" stroke="#0f172a" strokeWidth="1.5"/>
+      <text x="46" y="92" textAnchor="middle" fontSize="23" fontWeight="800" fill={ENCRE} fontFamily="ui-monospace, monospace">{texte}</text>
+      <text x="46" y="110" textAnchor="middle" fontSize="14" fontWeight="800" fill={ENCRE}>{unite}</text>
+      {[[26, 136], [46, 136], [66, 136]].map(([x, y]) => <rect key={x} x={x - 8} y={y - 6} width="16" height="12" rx="4" fill="#94a3b8"/>)}
+      <circle cx="46" cy="164" r="9" fill="#fb923c" stroke="#7c2d12" strokeWidth="1.5"/>
+    </g>);
 }
 export { ENCRE };
