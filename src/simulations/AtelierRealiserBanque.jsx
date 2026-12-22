@@ -3279,15 +3279,16 @@ function genSti1mCalcul() {
 // Sim 469 (première STI2D) : énergie cinétique, travail d'une force inclinée ou puissance : expression littérale puis un seul calcul
 function genSti1fCalcul() {
   const cas = tire(['ec', 'travail', 'puissance']), g = (x, k = 0) => FM.nbf(x, k);
+  const ent = x => Math.round(x).toLocaleString('fr-FR').replace(/\s/g, NB);
   let intro, opts, vrai, unite, aide, expl, pieges, quoi, demande;
   if (cas === 'ec') {
     const [objet, m, v] = tire([['un scooter avec son conducteur', 200, 12], ['une voiture', 1200, 25], ['un tramway', 40000, 10], ['un vélo avec son cycliste', 90, 8]]);
     vrai = 0.5 * m * v * v / 1000; unite = 'kJ'; quoi = <>l’énergie cinétique E<sub>c</sub></>; demande = <>E<sub>c</sub>, en kJ</>;
-    intro = <>On étudie {objet}. Données : masse m = <b>{g(m)}{NB}kg</b> ; vitesse v = <b>{v}{NB}m/s</b>.</>;
+    intro = <>On étudie {objet}. Données : masse m = <b>{ent(m)}{NB}kg</b> ; vitesse v = <b>{v}{NB}m/s</b>.</>;
     opts = [<>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m × v²</>, <>E<sub>c</sub> = m × v²</>, <>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m × v</>, <>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m² × v</>];
     aide = <>La vitesse est au carré, et il y a un facteur un demi.</>;
     pieges = [[vrai * 2, 'Il manque le facteur un demi.'], [vrai * 1000, 'C’est en joules : divisez par 1 000.'], [0.5 * m * v / 1000, 'La vitesse doit être au carré.']];
-    expl = <>E<sub>c</sub> = 0,5 × {g(m)} × {v}² ≈ <b>{g(vrai, vrai < 100 ? 1 : 0)}{NB}kJ</b>.</>;
+    expl = <>E<sub>c</sub> = 0,5 × {ent(m)} × {v}² ≈ <b>{g(vrai, vrai < 100 ? 1 : 0)}{NB}kJ</b>.</>;
   } else if (cas === 'travail') {
     const F = tire([60, 80, 120, 150]), d = tire([25, 40, 50, 80]), al = tire([30, 45, 60]);
     vrai = F * d * Math.cos(al * Math.PI / 180) / 1000; unite = 'kJ'; quoi = <>le travail W de la force de traction</>; demande = <>W, en kJ</>;
@@ -3299,11 +3300,11 @@ function genSti1fCalcul() {
   } else {
     const [objet, f, v] = tire([['une voiture', 350, 25], ['un camion', 3000, 22], ['un bateau', 1500, 8], ['un vélo électrique', 25, 7], ['un train régional', 9000, 30]]);
     vrai = f * v / 1000; unite = 'kW'; quoi = <>la puissance moyenne P<sub>moy</sub> nécessaire</>; demande = <>P<sub>moy</sub>, en kW</>;
-    intro = <>On maintient {objet} à vitesse constante en ligne droite, sur un parcours horizontal. Données : frottements f = <b>{g(f)}{NB}N</b> ; vitesse v = <b>{v}{NB}m/s</b>.</>;
+    intro = <>On maintient {objet} à vitesse constante en ligne droite, sur un parcours horizontal. Données : frottements f = <b>{ent(f)}{NB}N</b> ; vitesse v = <b>{v}{NB}m/s</b>.</>;
     opts = [<>P<sub>moy</sub> = f × v</>, <>P<sub>moy</sub> = <Frac haut="f" bas="v" /></>, <>P<sub>moy</sub> = <Frac haut="v" bas="f" /></>, <>P<sub>moy</sub> = f × v²</>];
     aide = <>La force de propulsion compense les frottements ; la puissance est le travail fourni à chaque seconde.</>;
     pieges = [[vrai * 1000, 'C’est en watts : divisez par 1 000.'], [f / v, 'On multiplie la force par la vitesse.'], [vrai * 3.6, 'La vitesse est déjà en m/s : ne la convertissez pas.']];
-    expl = <>P<sub>moy</sub> = {g(f)} × {v} ≈ <b>{g(vrai, vrai < 10 ? 2 : 1)}{NB}kW</b>.</>;
+    expl = <>P<sub>moy</sub> = {ent(f)} × {v} ≈ <b>{g(vrai, vrai < 10 ? 2 : 1)}{NB}kW</b>.</>;
   }
   const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
   const q1 = { id: 'f0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
