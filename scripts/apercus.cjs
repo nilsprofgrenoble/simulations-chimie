@@ -119,7 +119,7 @@ const CONFIG = {
   102: { region: { x: 45, y: 340, w: 600, h: 220 }, curseurN: 0 },
   109: { region: { x: 50, y: 300, w: 760, h: 330 }, bouton: /CCM du produit/ },
   147: { svg: 'Vue très grossie', curseur: false, n: 12, fps: 6, attente: 600 },
-  149: { region: { x: 48, y: 295, w: 600, h: 260 }, curseurN: 3 },
+  149: { svg: 'pH de 100', curseur: 'Quantité de CH₃COO⁻', n: 12, fps: 6, attente: 600 },
   179: { region: { x: 60, y: 420, w: 970, h: 300 } },
   198: { region: { x: 50, y: 325, w: 980, h: 560 }, bouton: /Faire le test/ },
   210: { region: { x: 60, y: 300, w: 600, h: 330 } },

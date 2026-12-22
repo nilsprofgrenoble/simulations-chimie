@@ -11,7 +11,6 @@ import * as M from "./acidesBasesModele";
 const ID_AB = { acide: 147, distrib: 148, tampon: 149, titrage: 85 };
 const DEFIS_PART = { acide: ['tau', 'nature'], distrib: ['rapport', 'espece'], tampon: ['tampon', 'ajout'], titrage: ['pka', 'conc'] };
 declarerDefis(148, [['rapport', 'Calculer le rapport des deux formes à un pH donné'], ['espece', 'Trouver l’espèce prédominante']]);
-declarerDefis(149, [['tampon', 'Préparer une solution tampon de pH donné'], ['ajout', 'Prévoir le pH après un ajout']]);
 declarerDefis(85, [['pka', 'Quel est le pKa de l’acide inconnu ?'], ['conc', 'Quelle est la concentration de la solution d’acide ?']]);
 
 // ====================================================
@@ -74,7 +73,6 @@ function Liste({ nom, valeur, onChange, options }) {
 
 export const SimulationAcidesBases = () => <SimulationBase partie="titrage"/>;
 export const SimulationPredominancePka = () => <SimulationBase partie="distrib"/>;
-export const SimulationTamponCdd = () => <SimulationBase partie="tampon"/>;
 
 // Étape dès laquelle apparaissent les réglages (GR) et les mesures (GM) dans le parcours guidé de chaque partie
 const GR = { acide: 'faible', distrib: 'pkaegal', tampon: 'tampon', titrage: 'equiv' };
