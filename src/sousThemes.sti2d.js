@@ -85,6 +85,10 @@ export default {
       refs: ['34:sti1pile-sapp-bouton', '37:prevoir:sti1pile-ana-negatif', '37:prevoir:sti1pile-ana-jonction', '77:plausible:sti1pile-val-traversee', '77:plausible:sti1pile-val-cuivre'] },
   ],
   'sti2-redox': [
+    { id: 'sti2accu-oxred', nom: 'Oxydant, réducteur et pôles d’un accumulateur', capacite: 'Identifier l’oxydant et le réducteur mis en jeu dans une pile ou un accumulateur à partir de la polarité de la pile ou des couples oxydant/réducteur utilisés.',
+      refs: ['34:sti2accu-sapp-schema', '37:prevoir:sti2accu-ana-voiture', '37:prevoir:sti2accu-ana-telephone', '77:plausible:sti2accu-val-poles'] },
+    { id: 'sti2accu-bilan', nom: 'Bilan de matière : charge et décharge d’un accumulateur', capacite: 'Exploiter les équations d’une réaction d’oxydo-réduction pour réaliser un bilan de matière dans le cas d’une charge puis d’une décharge d’un accumulateur.',
+      refs: ['34:sti2accu-sapp-etiquette', '37:prevoir:sti2accu-ana-casque', '37:prevoir:sti2accu-ana-pile', '77:plausible:sti2accu-val-masse', '77:plausible:sti2accu-val-duree', '36:sti2accu-calcul'] },
     { id: 'sti2pac-oxred', nom: 'Oxydant, réducteur et pôles de la pile', capacite: 'Identifier l’oxydant et le réducteur mis en jeu dans une pile ou un accumulateur à partir de la polarité de la pile ou des couples oxydant/réducteur utilisés.',
       refs: ['34:sti2pac-sapp-coupe', '37:prevoir:sti2pac-ana-membrane', '37:prevoir:sti2pac-ana-air'] },
     { id: 'sti2pac-bilan', nom: 'Bilan de matière d’une pile à combustible', capacite: 'Exploiter les équations d’une réaction d’oxydo-réduction pour réaliser un bilan de matière dans le cas d’une pile à combustible.',

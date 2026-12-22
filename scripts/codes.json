@@ -4798,5 +4798,15 @@
  "77:plausible:sti2pac-val-co2": "VAL1193",
  "77:plausible:sti2pac-val-double": "VAL1194",
  "77:plausible:sti2pac-val-eau": "VAL1195",
- "36:sti2pac-calcul": "REA475"
+ "36:sti2pac-calcul": "REA475",
+ "34:sti2accu-sapp-schema": "SAPP1129",
+ "34:sti2accu-sapp-etiquette": "SAPP1130",
+ "37:prevoir:sti2accu-ana-voiture": "ANA2003",
+ "37:prevoir:sti2accu-ana-telephone": "ANA2004",
+ "37:prevoir:sti2accu-ana-casque": "ANA2005",
+ "37:prevoir:sti2accu-ana-pile": "ANA2006",
+ "77:plausible:sti2accu-val-poles": "VAL1196",
+ "77:plausible:sti2accu-val-masse": "VAL1197",
+ "77:plausible:sti2accu-val-duree": "VAL1198",
+ "36:sti2accu-calcul": "REA476"
 }
