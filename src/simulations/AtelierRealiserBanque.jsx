@@ -3530,13 +3530,13 @@ function genSti2accuCalcul() {
   const dt = h * 3600, F = 96500, vrai = M * I * dt / F, mil = v => (v < 10000 ? `${v}` : `${Math.floor(v / 1000)}${NB}${String(v % 1000).padStart(3, '0')}`), fr = (a, b) => <Frac haut={a} bas={b}/>, MI = <>M × I × Δt</>, dec = v => FM.nbf(v, v < 10 ? 1 : 0);
   const opts = [<>m = {fr(MI, 'F')}</>, <>m = {fr('I × Δt', 'M × F')}</>, <>m = {fr('F', MI)}</>, <>m = {fr('M × I', 'F × Δt')}</>];
   const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
-  const intro = <>Un élément de l’accumulateur d’{objet} {verbe} un courant I = <b>{FM.nbf(I, 1)}{NB}A</b> pendant Δt = <b>{mil(dt)}{NB}s</b>. Au pôle {pole} : <b style={{ whiteSpace: 'nowrap' }}>{eq}</b>. Données : M({esp}) = <b>{FM.nbf(M, 1)}{NB}g·mol⁻¹</b> ; charge d’une mole d’électrons F = <b>{mil(F)}{NB}C·mol⁻¹</b>.</>;
+  const intro = <>Un élément de l’accumulateur d’{objet} {verbe} un courant I = <b>{FM.nbf(I, I < 1 ? 2 : 1)}{NB}A</b> pendant Δt = <b>{mil(dt)}{NB}s</b>. Au pôle {pole} : <b style={{ whiteSpace: 'nowrap' }}>{eq}</b>. Données : M({esp}) = <b>{FM.nbf(M, 1)}{NB}g·mol⁻¹</b> ; charge d’une mole d’électrons F = <b>{mil(F)}{NB}C·mol⁻¹</b>.</>;
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne la masse m de {esp} formée ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0),
     aide: <>Q = I × Δt ; la quantité d’électrons est {fr('Q', 'F')} ; un {esp} se forme pour un électron échangé ; enfin m = n × M.</>, expl: <>n({esp}) = n(e⁻) = {fr('Q', 'F')} = {fr('I × Δt', 'F')}, donc {opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez d’un seul coup <b>la masse m</b>.</>, unite: 'g', vrai, tolRel: 0.02, csMin: 2,
     aide: <>Tapez le calcul en une fois : les trois facteurs du numérateur, puis divisez par F. La durée est déjà en secondes.</>,
     pieges: [[vrai / 2, 'Un seul électron est échangé : on ne divise pas par 2.'], [vrai * 2, 'Un seul électron est échangé : on ne multiplie pas par 2.'], [vrai / 3600, 'La durée doit être en secondes.'], [vrai / M, 'C’est la quantité de matière, en mol : multipliez par M.'], [F / (M * I * dt), 'Le quotient est inversé.']],
-    expl: <>m = {fr(<>{FM.nbf(M, 1)} × {FM.nbf(I, 1)} × {mil(dt)}</>, mil(F))} = <b>{dec(vrai)}{NB}g</b> de {esp}. La masse totale de l’élément, elle, ne change pas.</> };
+    expl: <>m = {fr(<>{FM.nbf(M, 1)} × {FM.nbf(I, I < 1 ? 2 : 1)} × {mil(dt)}</>, mil(F))} = <b>{dec(vrai)}{NB}g</b> de {esp}. La masse totale de l’élément, elle, ne change pas.</> };
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Q = I × Δt, avec Δt en secondes.', 'Un électron échangé : autant de moles formées que de moles d’électrons.', 'À la charge, les demi-équations se lisent à l’envers.'] };
 }

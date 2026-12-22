@@ -14,7 +14,7 @@ export const STI2ACCU_SIT = [
   // [OXRED]
   { id: 'sti2accu-sapp-schema', domaine: DOM, niveau: 1, titre: 'Le schéma d’une perceuse, à compléter',
     construire: () => ({
-      enonce: 'La notice d’une perceuse sans fil montre un élément de sa batterie lithium-ion. « Perceuse en marche : les électrons sortent par le pôle −. Des ions lithium traversent l’élément pour rejoindre l’autre électrode. Batterie sur son socle : tout se passe en sens inverse, mais les pôles − et + ne changent pas. » Les légendes A, B et C ont été effacées.',
+      enonce: 'La notice d’une perceuse sans fil montre un élément de sa batterie lithium-ion. « Perceuse en marche : les électrons sortent par le pôle −. Des ions lithium traversent l’élément pour rejoindre l’autre électrode. Batterie sur son socle : tout se passe en sens inverse, mais les pôles − et + ne changent pas. » Les légendes A, B et C ont été effacées.',
       schema: dessin('reperes', 'Un élément de la batterie', { lignes: ['repères A, B et C'] }),
       etapes: [
         { id: 'fil', titre: 'Le fil A', q: 'Perceuse en marche, dans quel sens les électrons parcourent-ils le fil A ?', aide: 'La notice dit par quel pôle ils sortent.',
@@ -38,7 +38,7 @@ export const STI2ACCU_SIT = [
           o: [V('4,0 Ah', 'Des ampères multipliés par des heures : c’est une charge.'), F('2,0 A', 'C’est une intensité.'), F('0,65 kg', 'C’est la masse de la batterie.')] },
         { id: 'intensite', titre: 'Le chargeur', q: 'Quelle valeur est l’intensité fournie par le chargeur ?', aide: 'Pensez à l’unité de l’intensité.',
           o: [F('18 V', 'Le volt est l’unité de la tension.'), F('4,0 Ah', 'L’ampère-heure est une unité de charge.'), V('2,0 A', 'L’ampère est l’unité de l’intensité.')] },
-        { id: 'max', titre: 'Les deux tensions', q: 'À quoi correspond la valeur « 21 V max » ?', aide: 'L’une des deux tensions est celle de la batterie, l’autre concerne le chargeur.',
+        { id: 'max', titre: 'Les deux tensions', q: 'À quoi correspond la valeur « 21 V max » ?', aide: 'L’une des deux tensions est celle de la batterie, l’autre concerne le chargeur.',
           o: [F('À la tension fournie à la scie', 'C’est 18 V, la tension de la batterie.'), V('À la tension maximale de charge', 'Pour charger, il faut plus de 18 V, sans dépasser 21 V.'), F('À la tension de la prise murale', 'Elle vaut 230 V.')] },
         { id: 'duree', titre: 'Préparer un calcul', q: 'Pour trouver la durée d’une recharge complète, quelles valeurs faut-il relever ?', aide: 'Pensez à la relation Q = I × Δt.',
           o: [F('18 V et 0,65 kg', 'Ni la tension ni la masse ne figurent dans la relation.'), F('21 V et 4,0 Ah', 'La charge convient, mais il manque l’intensité.'), V('4,0 Ah et 2,0 A', 'La charge Q et l’intensité I.')] },
@@ -109,7 +109,7 @@ export const STI2ACCU_ANA = [
 export const STI2ACCU_VAL = [
   // [OXRED]
   P({ id: 'sti2accu-val-poles', domaine: DOM, niveau: 2, titre: 'Les pôles d’une trottinette', plausible: false,
-    enonce: 'Sur un forum consacré aux trottinettes électriques, un utilisateur écrit : « Pendant la charge, tout s’inverse dans l’accumulateur. Le pôle − devient donc le pôle +. »',
+    enonce: 'Sur un forum consacré aux trottinettes électriques, un utilisateur écrit : « Pendant la charge, tout s’inverse dans l’accumulateur. Le pôle − devient donc le pôle +. »',
     schema: dessin('trottinette', 'La trottinette et son accumulateur'),
     reperes: [['En roulant, au pôle −', 'LiC₆ → C₆ + Li⁺ + e⁻'], ['En charge, au pôle −', 'C₆ + Li⁺ + e⁻ → LiC₆']],
     estimation: { q: 'Qu’est-ce qui change au pôle − quand on branche le chargeur ?', aide: 'Comparez les deux demi-équations.', conclusion: 'La réaction s’inverse : l’oxydation devient une réduction.', options: [
@@ -126,7 +126,7 @@ export const STI2ACCU_VAL = [
     ] }),
   // [BILAN]
   P({ id: 'sti2accu-val-masse', domaine: DOM, niveau: 2, titre: 'Une batterie plus lourde une fois chargée ?', plausible: false,
-    enonce: 'Un jardinier pèse la batterie lithium-ion de sa tondeuse, d’abord vide, puis pleine, sur deux balances différentes. Il trouve 2,40 kg, puis 2,45 kg. Il conclut : « Les 50 g en plus, c’est le lithium apporté par le chargeur. »',
+    enonce: 'Un jardinier pèse la batterie lithium-ion de sa tondeuse, d’abord vide, puis pleine, sur deux balances différentes. Il trouve 2,40 kg, puis 2,45 kg. Il conclut : « Les 50 g en plus, c’est le lithium apporté par le chargeur. »',
     schema: dessin('tondeuse', 'La tondeuse et sa batterie'),
     reperes: [['Équation de la charge', 'C₆ + LiFePO₄ → LiC₆ + FePO₄'], ['Entre le chargeur et la batterie', 'deux fils métalliques']],
     estimation: { q: 'D’où vient le lithium qui se loge dans le graphite ?', aide: 'Cherchez le lithium parmi les réactifs de la charge.', conclusion: 'Le lithium était déjà dans la batterie, dans l’autre électrode.', options: [
@@ -143,7 +143,7 @@ export const STI2ACCU_VAL = [
     ] }),
   // [BILAN]
   P({ id: 'sti2accu-val-duree', domaine: DOM, niveau: 2, titre: 'La pause du vélo cargo', plausible: true,
-    enonce: 'Un livreur utilise un vélo cargo. À midi, sa batterie de 20 Ah est presque vide. Le vendeur du chargeur annonce : « Avec 10 A, elle est pleine en deux heures environ. »',
+    enonce: 'Un livreur utilise un vélo cargo. À midi, sa batterie de 20 Ah est presque vide. Le vendeur du chargeur annonce : « Avec 10 A, elle est pleine en deux heures environ. »',
     schema: dessin('cargo', 'Le vélo cargo et son chargeur'),
     reperes: [['Capacité de la batterie', '20 Ah'], ['Intensité fournie par le chargeur', '10 A']],
     estimation: { q: 'Quelle charge le chargeur fait-il circuler en une heure ?', aide: 'Un ampère pendant une heure : 1 Ah.', conclusion: 'En une heure, la moitié de la capacité.', options: [
