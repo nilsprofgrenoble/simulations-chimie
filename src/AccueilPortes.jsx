@@ -1,3 +1,6 @@
+import { cheminSimulation } from "./slugs";
+import { nomsSim } from "./suivi";
+import { clicInterne } from "./liens";
 import "./AccueilBlocs.css";
 import { couleurCarte } from "./couleursNiveaux";
 import "./AccueilPortes.css";
@@ -77,7 +80,7 @@ function Chapitres({ niveau, onStart }) {
     <div className="am-chaps" style={{ '--am-fond': fond, '--am-ink': encre, '--am-puce': encre === '#ffffff' ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.28)' }} data-niveau-ouvert={niveau}>
       <p className="am-chaps-titre"><b>{NOMS[niveau]}</b> · {nbSims(niveau)} simulation{nbSims(niveau) > 1 ? 's' : ''}, {chaps.length} chapitre{chaps.length > 1 ? 's' : ''}</p>
       <ul className="am-puces">
-        {vus.map(c => <li key={c.id}><button type="button" onClick={() => onStart(c.sims[0])}>{sansEmoji(c.label)}</button></li>)}
+        {vus.map(c => <li key={c.id}><a href={cheminSimulation(c.sims[0], nomsSim[c.sims[0]] || '', import.meta.env.BASE_URL)} onClick={clicInterne(() => onStart(c.sims[0]))}>{sansEmoji(c.label)}</a></li>)}
       </ul>
       {chaps.length > MAX_PUCES && <button type="button" className="am-plus" onClick={() => setTous(t => !t)}>{tous ? 'Réduire la liste' : `Voir les ${chaps.length} chapitres`}</button>}
     </div>

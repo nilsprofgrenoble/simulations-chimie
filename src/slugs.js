@@ -40,11 +40,28 @@ export const slugSimulation = (id, label) => {
 // Chemin d'une simulation, base comprise : « /sim/2-titrage-direct/ »
 export const cheminSimulation = (id, label, base = '/') => `${base}sim/${slugSimulation(id, label)}/`;
 
+// Pages de chapitre : /chapitre/1g-titrages/ (et /chapitre/ pour la liste de tous les chapitres). Elles affichent la page 82 ; « ?sim=82&chap=… » reste accepté.
+export const cheminChapitres = (base = '/') => `${base}chapitre/`;
+export const cheminChapitre = (id, base = '/') => `${base}chapitre/${id}/`;
+const CHEMIN_CHAPITRE = /^chapitre(?:\/([a-z0-9-]+))?\/?$/;
+
+// Identifiant du chapitre affiché : « ?chap=… » d'abord, sinon l'adresse propre ; null sinon
+export function chapDeLUrl(loc = (typeof window !== 'undefined' ? window.location : null), base = import.meta.env?.BASE_URL ?? '/') {
+  if (!loc) return null;
+  try {
+    const q = new URLSearchParams(loc.search).get('chap');
+    if (q) return q;
+    const chemin = String(loc.pathname || '');
+    return (chemin.startsWith(base) && chemin.slice(base.length).match(CHEMIN_CHAPITRE)?.[1]) || null;
+  } catch { return null; }
+}
+
 // Numéro de simulation lu dans un chemin : « /sim/2-titrage-direct/ », « /sim/2/ » ou « /sim/2-n-importe-quoi » → 2 ; sinon null
 export function idDepuisChemin(chemin, base = '/') {
   const reste = String(chemin || '');
   if (!reste.startsWith(base)) return null;
   if (/^direct\/?$/.test(reste.slice(base.length))) return ID_REJOINDRE_DIRECT;
+  if (CHEMIN_CHAPITRE.test(reste.slice(base.length))) return 82;
   const m = reste.slice(base.length).match(/^sim\/(\d+)(?:-[^/]*)?\/?$/);
   return m ? Number(m[1]) : null;
 }
