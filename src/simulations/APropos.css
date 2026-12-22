@@ -1,12 +1,11 @@
 /* Page « À propos » : même habillage que l'accueil (AccueilBlocs.css). */
 .ap { max-width: 1100px; margin: 0 auto; width: 100%; padding: 8px 0 24px; display: flex; flex-direction: column; gap: 14px; font-family: Inter, system-ui, Arial; text-align: left; }
-.ap-hero { background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 30px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; align-items: start; }
-.ap-photo { width: 200px; height: 200px; border-radius: 50%; object-fit: cover; border: 5px solid #f5a31a; display: block; }
+.ap-hero { background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 30px; }
 .ap-etiquette { display: block; font: 700 13px Inter, system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #0b4f94; margin-bottom: 10px; }
 .ap h1 { font: 800 clamp(30px, 5vw, 52px)/1.12 'Outfit', sans-serif; letter-spacing: -.03em; margin: 0 0 18px; color: #0c1a2e; text-wrap: balance; }
 .ap h1 mark { background: #f5a31a; color: #3a2500; padding: 0 .12em; border-radius: .16em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .ap-hero h2 { font: 800 19px 'Outfit', sans-serif; margin: 16px 0 4px; color: #0c1a2e; }
-.ap-hero p { margin: 0; color: #3d4d63; font-size: 16px; line-height: 1.65; max-width: 62ch; }
+.ap-hero p { margin: 0; color: #3d4d63; font-size: 16px; line-height: 1.65; max-width: 78ch; }
 .ap-bouton { display: inline-flex; align-items: center; margin-top: 18px; border-radius: 14px; padding: 12px 20px; font: 800 15px Inter, system-ui, sans-serif; text-decoration: none; background: #0b4f94; color: #fff; }
 .ap-bouton:hover { background: #093f78; }
 .ap-titre-section { margin: 22px 4px 0; }
@@ -18,8 +17,6 @@
 .ap-pers p, .ap-carte p { margin: 0; color: #3d4d63; font-size: 14.5px; line-height: 1.6; overflow-wrap: anywhere; }
 .ap-pers code { font-size: 12.5px; }
 @media (max-width: 900px) {
-  .ap-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .ap-photo { width: 140px; height: 140px; }
   .ap-grille { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) { .ap-hero, .ap-pers, .ap-carte { border-radius: 22px; padding: 20px; } }
@@ -36,3 +33,27 @@
 .ap-donnees-grille > div { break-inside: avoid; margin-bottom: 22px; }
 @media (max-width: 900px) { .ap-donnees-grille { column-count: 1; } }
 @media (max-width: 480px) { .ap-donnees { border-radius: 22px; padding: 20px; } }
+
+/* L'équipe : cadres à pourvoir (portraits d'attente) */
+.ap-equipe { display: flex; flex-direction: column; gap: 14px; }
+.ap-intro { margin: 0 4px; color: #3d4d63; font-size: 16px; line-height: 1.65; max-width: 68ch; }
+.ap-postes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ap-poste { background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 26px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; min-width: 0; }
+.ap-cadre { width: 190px; height: 190px; border-radius: 50%; border: 4px dashed #f5a31a; padding: 6px; box-sizing: border-box; }
+.ap-cadre-pris { border-style: solid; }
+.ap-cadre img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.ap-cadre svg { width: 100%; height: 100%; border-radius: 50%; display: block; }
+.ap-poste p { margin: 0; color: #3d4d63; font-size: 14.5px; line-height: 1.6; max-width: 50ch; }
+.ap-poste .ap-libre { background: #fdeccb; color: #5c3b00; font-weight: 700; font-size: 13px; border-radius: 99px; padding: 2px 12px; margin-top: 6px; }
+.ap-poste .ap-pris { background: #0b4f94; color: #fff; }
+.ap-poste h3 { font: 800 21px/1.2 'Outfit', sans-serif; margin: 0; color: #0c1a2e; text-wrap: balance; }
+.ap-poste .ap-annonce { font-size: 16px; color: #0c1a2e; line-height: 1.5; text-wrap: balance; }
+.ap-niveaux { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ap-niveaux li { background: #eef5fc; color: #0b4f94; font-weight: 700; font-size: 13px; border-radius: 99px; padding: 3px 11px; }
+.ap-poste-bouton { margin-top: auto; padding-top: 6px; }
+.ap-poste-bouton .ap-bouton { margin-top: 0; }
+.ap-contrat { background: #0b4f94; border-radius: 28px; padding: 22px 26px; }
+.ap-contrat h3 { font: 800 20px 'Outfit', sans-serif; margin: 0 0 4px; color: #fff; }
+.ap-contrat p { margin: 0; color: #fff; font-size: 16px; line-height: 1.6; max-width: 80ch; }
+@media (max-width: 900px) { .ap-postes { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .ap-poste, .ap-contrat { border-radius: 22px; padding: 20px; } }
