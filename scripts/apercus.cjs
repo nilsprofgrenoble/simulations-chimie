@@ -99,7 +99,7 @@ const CONFIG = {
   372: { svg: 'Caractéristique du capteur', curseur: false, sansCommande: true, bouton: /Tracer automatiquement/, n: 24, fps: 4, attente: 200 },
   365: { svg: 'Ampoule à décanter', curseur: false, clicZone: 2, bouton: /Agiter/, n: 16, fps: 4, attente: 700 },
   366: { svg: 'Montage de distillation simple', curseur: false, bouton: /Chauffer/, n: 16, fps: 4, attente: 700 },
-  370: { svg: 'Masses de produit à chaque étape', curseur: false, bouton: /Rejouer/, n: 16, fps: 4, attente: 700 },
+  370: { svg: 'Montage à reflux', bouton: /^Chauffer$/, n: 16, fps: 4, attente: 300 },
   369: { svg: 'Banc Kofler', curseur: false, bouton: /Rejouer|Chauffer/, n: 16, fps: 4, attente: 700 },
   368: { svg: 'Plaque de CCM dans la cuve', curseur: false, bouton: /Rejouer|Lancer/, n: 16, fps: 4, attente: 700 },
   367: { svg: 'Erlenmeyer contenant', curseur: 'Température du mélange', n: 16, fps: 4, attente: 700 },
