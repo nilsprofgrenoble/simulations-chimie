@@ -4728,5 +4728,15 @@
  "77:plausible:sti1circ-val-externe": "VAL1172",
  "77:plausible:sti1circ-val-bilan": "VAL1173",
  "77:plausible:sti1circ-val-resistor": "VAL1174",
- "36:sti1circ-calcul": "REA468"
+ "36:sti1circ-calcul": "REA468",
+ "34:sti1sig-sapp-multimetre": "SAPP1115",
+ "34:sti1sig-sapp-oscillogramme": "SAPP1116",
+ "37:prevoir:sti1sig-ana-ventilateur": "ANA1975",
+ "37:prevoir:sti1sig-ana-led": "ANA1976",
+ "37:prevoir:sti1sig-ana-ondulation": "ANA1977",
+ "37:prevoir:sti1sig-ana-semelles": "ANA1978",
+ "77:plausible:sti1sig-val-prise": "VAL1175",
+ "77:plausible:sti1sig-val-miroir": "VAL1176",
+ "77:plausible:sti1sig-val-fer": "VAL1177",
+ "36:sti1sig-calcul": "REA469"
 }

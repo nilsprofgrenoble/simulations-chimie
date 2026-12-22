@@ -165,6 +165,7 @@ export const NOTIONS = {
   'rendement-conv': { label: 'Rendement d’un convertisseur', sims: [71], prog: '1G : « Définir le rendement d’un convertisseur. »' },
   'circuits': { label: 'Lois des nœuds et des mailles', sims: [68], prog: '2GT : « Exploiter la loi des mailles et la loi des nœuds dans un circuit électrique comportant au plus deux mailles. »' },
   'loi-ohm': { label: 'Loi d’Ohm et caractéristique d’un dipôle', sims: [69], prog: '2GT : « Utiliser la loi d’Ohm. »' },
+  'puissance-electrique': { label: 'Puissance et énergie électriques', sims: [471], prog: '1STI2D : « Calculer la puissance moyenne et l’énergie électrique mises en jeu sur une durée donnée dans le cas d’un récepteur et d’un générateur électrique. »' },
   'debit-charges': { label: 'Intensité du courant et débit de charges', sims: [70], prog: '1G : « Relier intensité d’un courant continu et débit de charges. »' },
   'champ-magnetique': { label: 'Champ magnétique et ses sources', sims: [46], prog: 'TSTL SPCL : « Citer les sources de champ magnétique. »' },
   'moteur-pas': { label: 'Principe du moteur pas à pas', sims: [44], prog: 'TSTL SPCL : « Expliquer qualitativement le principe de fonctionnement d’un moteur pas à pas. »' },
@@ -219,7 +220,7 @@ const PAR_THEME = {
   FOR: [4, 14, 100, 217, 218, 397, 101, 146, 220, 221, 222, 223, 224, 225, 226, 234, 237, 243, 246, 444, 448, 449, 450, 451, 453, 454],
   MEC: [468, 469, 470, 56, 59, 60, 67, 140, 48, 49, 50, 51, 52, 163, 162, 425, 426, 17, 26, 27, 28, 167, 168, 166, 213, 214, 175, 176, 177, 264, 265, 266, 267, 268, 269, 270],
   ENE: [195, 106, 107, 108, 159, 71, 30, 31, 32, 215, 216, 235, 467, 464, 236, 242, 212, 227, 228, 231, 232, 233, 238, 244, 245, 250, 251, 260, 261, 262, 263, 89, 379, 380],
-  SIG: [471, 68, 69, 70, 72, 372, 374, 462, 463, 465, 466, 375, 410, 5, 6, 8, 15, 33, 44, 45, 46, 174, 316, 317, 315, 338, 384, 429],
+  SIG: [471, 472, 68, 69, 70, 72, 372, 374, 462, 463, 465, 466, 375, 410, 5, 6, 8, 15, 33, 44, 45, 46, 174, 316, 317, 315, 338, 384, 429],
   OND: [191, 190, 192, 150, 151, 427, 83, 84, 114, 116, 181, 182, 183, 211, 87, 88, 91, 321, 322, 323, 327, 328, 329, 337, 339, 383],
   // 428 « Lumière : spectre électromagnétique, sources et photons » (chapitre d'ondes de 1STL PCM) : règle 4, optique et photons → Lumière
   LUM: [200, 199, 201, 64, 65, 66, 160, 164, 165, 115, 416, 417, 414, 415, 418, 428, 43, 171, 240, 117, 118, 120, 229, 230, 330, 331, 332, 333, 334, 335, 336, 340, 341, 342, 343, 344, 345, 346, 347, 348, 247, 248, 249, 299],
@@ -517,6 +518,7 @@ const PRE = {
   468: [],   // 1re STI2D : porte d’entrée
   469: [],   // 1re STI2D : porte d’entrée
   471: [],   // 1re STI2D : porte d’entrée
+  472: ['puissance-electrique', 'loi-ohm'],
   470: [],   // Tle STI2D : porte d’entrée
   467: [],   // 1re STI2D : porte d’entrée du thème pour ce niveau
   464: [],   // Tle STI2D (en préparation) : porte d’entrée du thème pour ce niveau, pas de prérequis tant que la 1re STI2D n’a pas de simulation

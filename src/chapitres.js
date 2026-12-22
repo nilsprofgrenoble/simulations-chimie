@@ -173,7 +173,7 @@ const CHAPITRES_1STI2D = [
   { id: 'sti1-mesure', niveau: '1STI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-enjeux', niveau: '1STI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-chimique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔥 Énergie chimique', sims: [], domaines: [], aVenir: true },
-  { id: 'sti1-electrique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [471], domaines: ['Circuit électrique et énergie (1re STI2D)'] },
+  { id: 'sti1-electrique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [471, 472], domaines: ['Circuit électrique et énergie (1re STI2D)', 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)'] },
   { id: 'sti1-interne', niveau: '1STI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [467], domaines: ['Énergie interne et changement d’état (1re STI2D)'] },
   { id: 'sti1-mecanique', niveau: '1STI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [468, 469], domaines: ['Mouvement d’un véhicule (1re STI2D)', 'Forces, travail et énergie d’un véhicule (1re STI2D)'] },
   { id: 'sti1-lumiere', niveau: '1STI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [], domaines: [], aVenir: true },

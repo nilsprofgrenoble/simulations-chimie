@@ -841,6 +841,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "I = I1 + I2",
     "U = U1 + U2",
     "E = U·I·Δt",
+    "f = frac(1|T)",
+    "U_moy = frac(U_max·Δt|T)",
+    "P = frac(U²|R)",
+    "P = frac(U_eff²|R)",
+    "U_eff = frac(U_max|sqrt(2))",
+    "U_max = sqrt(2)·U_eff",
   ],
   'sti1-mecanique': [
     "v_moy = frac(Δx|Δt)",
