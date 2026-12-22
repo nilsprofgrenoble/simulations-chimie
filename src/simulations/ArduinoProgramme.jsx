@@ -195,6 +195,8 @@ function Banc({ S, g, cfg, etroit, sous = null, apresEditeur = null, pulse = nul
     {!cfg.sapin && pins.D8 === 'pullup' && <div style={{ fontSize: 13.5, color: '#a16207', margin: '4px 6px 0' }}>Broche 8 « faible » : elle n’est pas une sortie, la LED ne reçoit presque pas de courant.</div>}
   </div>;
   const moniteur = cfg.moniteur && <div className="ac-o-mon"><Moniteur texte={A.sortie} etroit={etroit} info={S.mode === 'ligne' && !A.ouverte && !A.sortie ? 'La liaison n’est pas encore ouverte : la carte n’a pas lu Serial.begin.' : null}/></div>;
+  // quand un encart long suit le code (consignes, choix…), Vérifier / Téléverser passent en haut de la colonne de droite : ils restent visibles sans défiler
+  const logiHaut = !!(apresEditeur && logiciel && !seul);
   // ordinateur : code et logiciel à gauche, lecture, carte, moniteur à droite ; téléphone (une colonne) : lecture, carte, code, logiciel, moniteur
   return (
     <div className={seul ? 'ac-banc ac-seul' : 'ac-banc'}>
@@ -202,9 +204,10 @@ function Banc({ S, g, cfg, etroit, sous = null, apresEditeur = null, pulse = nul
         <div className="ac-o-code">{editeur}</div>
         {apresEditeur && <div className="ac-o-apres">{apresEditeur}</div>}
         {avis}
-        {logiciel && <div className="ac-o-logi">{logiciel}</div>}
+        {logiciel && !logiHaut && <div className="ac-o-logi">{logiciel}</div>}
       </div>
       <div className="ac-carte">
+        {logiHaut && <div className="ac-o-logi">{logiciel}</div>}
         {lecture}{blocCarte}{moniteur}
         {sous && <div className="ac-o-sous">{sous}</div>}
       </div>
