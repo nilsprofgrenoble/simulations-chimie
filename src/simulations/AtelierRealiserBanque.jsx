@@ -3363,6 +3363,33 @@ function genSti1circCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['P = U × I : en W.', 'E = P × Δt : en W·h si Δt est en heures.', '1 W·h = 3 600 J.'] };
 }
+// Sim 473 (Tle STI2D) : facteur de puissance ou intensité efficace : expression littérale puis un seul calcul
+function genSti2puisCalcul() {
+  const Ueff = <>U<sub>eff</sub></>, Ieff = <>I<sub>eff</sub></>;
+  const [objet, I, k] = tire([['un moteur de pompe', 4, 0.8], ['une scie circulaire', 6, 0.75], ['un compresseur', 9, 0.85], ['un aspirateur d’atelier', 5, 0.9], ['une perceuse à colonne', 3, 0.7], ['un ventilateur d’extraction', 2, 0.6], ['un groupe frigorifique', 8, 0.65], ['un tour à bois', 5, 0.8], ['une meuleuse', 4, 0.95]]);
+  const P = Math.round(230 * I * k / 10) * 10;
+  let intro, opts, aide, pieges, expl, vrai, quoi, unite;
+  if (Math.random() < 0.5) {
+    vrai = P / (230 * I); quoi = <>le facteur de puissance k</>; unite = '';
+    intro = <>Sous {Ueff} = <b>230{NB}V</b>, {objet} est traversé par une intensité efficace {Ieff} = <b>{FM.nbf(I, 1)}{NB}A</b>. Un wattmètre affiche P = <b>{P}{NB}W</b>.</>;
+    opts = [<>k = <Frac haut="P" bas={<>{Ueff} × {Ieff}</>} /></>, <>k = <Frac haut={<>{Ueff} × {Ieff}</>} bas="P" /></>, <>k = P × {Ueff} × {Ieff}</>, <>k = <Frac haut="P" bas={Ueff} /></>];
+    aide = <>Calculez d’abord la puissance apparente S = {Ueff} × {Ieff}.</>;
+    pieges = [[230 * I / P, 'C’est S divisé par P : k est compris entre 0 et 1.'], [P / 230, 'Il faut diviser par S = U_eff × I_eff, pas par U_eff seule.']];
+    expl = <>k = <Frac haut={P} bas={<>230 × {FM.nbf(I, 1)}</>} /> ≈ <b>{FM.nbf(vrai, 2)}</b>.</>;
+  } else {
+    vrai = P / (230 * k); quoi = <>l’intensité efficace {Ieff}, en A</>; unite = 'A';
+    intro = <>{objet[0].toUpperCase() + objet.slice(1)} a une puissance active P = <b>{P}{NB}W</b> et un facteur de puissance k = <b>{FM.nbf(k, 2)}</b>, sous {Ueff} = <b>230{NB}V</b>.</>;
+    opts = [<>{Ieff} = <Frac haut="P" bas={<>k × {Ueff}</>} /></>, <>{Ieff} = <Frac haut={<>k × P</>} bas={Ueff} /></>, <>{Ieff} = <Frac haut="P" bas={Ueff} /></>, <>{Ieff} = <Frac haut={<>k × {Ueff}</>} bas="P" /></>];
+    aide = <>S = <Frac haut="P" bas="k" />, puis {Ieff} = <Frac haut="S" bas={Ueff} />.</>;
+    pieges = [[P / 230, 'Vous avez oublié le facteur de puissance.'], [k * P / 230, 'k se trouve au dénominateur : l’intensité est plus grande que P divisée par U_eff.']];
+    expl = <>{Ieff} = <Frac haut={P} bas={<>{FM.nbf(k, 2)} × 230</>} /> ≈ <b>{FM.nbf(vrai, 1)}{NB}A</b>.</>;
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 's0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Calculez d’un seul coup <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['S = U_eff × I_eff, en V·A.', 'k = frac(P|S), sans unité, entre 0 et 1.', 'À P égale, un k faible demande plus de courant.'] };
+}
 // Sim 472 (première STI2D) : valeur moyenne d'une tension en créneaux ou valeur efficace d'une sinusoïde : expression littérale puis un seul calcul
 function genSti1sigCalcul() {
   const Umoy = <>U<sub>moy</sub></>, Umax = <>U<sub>max</sub></>, Ueff = <>U<sub>eff</sub></>;
@@ -10904,6 +10931,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti1c-calcul', groupe: 'Formules', titre: 'Variation d’énergie interne : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1cCalcul, domaine: 'Énergie interne et changement d’état (1re STI2D)' },
   { id: 'sti1m-calcul', groupe: 'Formules', titre: 'Accélération ou distance d’un véhicule : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mCalcul, domaine: 'Mouvement d’un véhicule (1re STI2D)' },
   { id: 'sti1circ-calcul', groupe: 'Formules', titre: 'Énergie d’un appareil électrique : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1circCalcul, domaine: 'Circuit électrique et énergie (1re STI2D)' },
+  { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
   { id: 'sti2dyn-calcul', groupe: 'Formules', titre: 'Accélération, force motrice ou résistance de l’air : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2dynCalcul, domaine: 'Principe fondamental de la dynamique (Tle STI2D)' },

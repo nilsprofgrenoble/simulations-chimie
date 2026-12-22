@@ -1,5 +1,13 @@
 // Sous-thèmes des chapitres de terminale STI2D (niveau en préparation, src/niveauxBrouillon.js). Un sous-thème = une ou deux capacités exigibles du BO (annexe 3).
 export default {
+  'sti2-electrique': [
+    { id: 'sti2puis-mesurer', nom: 'Puissance active et puissance apparente', capacite: 'Mesurer une puissance active P et apparente S en régime sinusoïdal.',
+      refs: ['34:sti2puis-sapp-plaque', '34:sti2puis-sapp-mesures', '37:prevoir:sti2puis-ana-compteur', '77:plausible:sti2puis-val-cable'] },
+    { id: 'sti2puis-facteur', nom: 'Facteur de puissance', capacite: 'Calculer le facteur de puissance k = P/S d’un récepteur en régime sinusoïdal.',
+      refs: ['37:prevoir:sti2puis-ana-bouilloire', '77:plausible:sti2puis-val-k', '77:plausible:sti2puis-val-compresseur', '36:sti2puis-calcul'] },
+    { id: 'sti2puis-ligne', nom: 'Facteur de puissance et pertes en ligne', capacite: 'Relier qualitativement le facteur de puissance d’un équipement de puissance donnée aux pertes dans les lignes d’alimentation.',
+      refs: ['37:prevoir:sti2puis-ana-moteurs', '37:prevoir:sti2puis-ana-atelier'] },
+  ],
   'sti1-mecanique': [
     { id: 'sti1m-referentiel', nom: 'Référentiel et translation', capacite: 'Choisir un référentiel et caractériser un mouvement par rapport à celui-ci. Distinguer différents types de translation.',
       refs: ['37:prevoir:sti1m-ana-roue', '37:prevoir:sti1m-ana-tapis'] },
