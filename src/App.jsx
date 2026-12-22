@@ -11,7 +11,7 @@ import { ouvrirSignalement } from "./signalement";
 import { ToastRecompense } from "./ToastRecompense";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
 import { NoterEvenement } from "./simulations/DefisProf";
-import { chapitresDuNiveau, confierNavigation, SIMS_HORS_MENU, titreChapitre } from "./chapitres";
+import { chapitreDe, chapitresDuNiveau, confierNavigation, SIMS_HORS_MENU, titreChapitre } from "./chapitres";
 import { EN_RECOLTE, finRecolte, capturerFigure, envoyerFigure } from "./fiches";
 import { SuiviTemps, nomsSim, simsCachees } from "./suivi";
 import { niveauxSim } from "./lectureSonore";
@@ -29,8 +29,8 @@ import RepliMontage from "./RepliMontage";
 import { OutilSansCompte } from "./OutilSansCompte";
 import { resoudreCode } from "./resoudreCode";
 import { DESCRIPTIONS } from "./descriptions";
-import { aAdressePropre, cheminSimulation, idDepuisChemin, simDeLUrl } from "./slugs";
-import { referencementSimulation, ADRESSE_SITE, TITRE_ACCUEIL, DESCRIPTION_ACCUEIL, ARDUINO_SERIE } from "./referencement";
+import { aAdressePropre, cheminSimulation, cheminChapitre, cheminChapitres, chapDeLUrl, idDepuisChemin, simDeLUrl } from "./slugs";
+import { referencementChapitre, chapitreIndexable, LISTE_CHAPITRES, referencementSimulation, ADRESSE_SITE, TITRE_ACCUEIL, DESCRIPTION_ACCUEIL, ARDUINO_SERIE } from "./referencement";
 import { paresseux, EnChargement } from "./chargement";
 import { chargerPlotly, SIMS_PLOTLY } from "./bibliotheques";
 // Bandeau des questions en direct : utile seulement à un élève connecté ; chargé à part (il entraîne les banques d'exercices)
@@ -1223,7 +1223,9 @@ export default function App() {
     // et l'accueil restent sur « ?sim=N » / « / ». Les autres paramètres (ex, devoir, chap…) sont conservés. Le cadre de récolte des fiches garde son adresse.
     if (!EN_RECOLTE) {
       const url = new URL(window.location.href);
+      const idChap = activeId === 82 ? chapDeLUrl(url, BASE_SITE) : null;
       if (s && aAdressePropre(activeId)) { url.pathname = cheminSimulation(activeId, s.label, BASE_SITE); url.searchParams.delete('sim'); }
+      else if (activeId === 82 && (!idChap || chapitreDe(idChap))) { url.pathname = idChap ? cheminChapitre(idChap, BASE_SITE) : cheminChapitres(BASE_SITE); url.searchParams.delete('sim'); url.searchParams.delete('chap'); }
       else { url.pathname = BASE_SITE; if (activeId === 0 && !OUTILS_COMPTES.includes(activeIdBrut)) url.searchParams.delete('sim'); else if (activeId === 0) { /* outil demandé sans compte : l'adresse reste celle de l'outil */ } else url.searchParams.set('sim', activeId); }
       window.history.replaceState(null, '', url.toString());
     }
@@ -1231,9 +1233,12 @@ export default function App() {
     // de la simulation au build (voir src/referencement.js et vite.config.js)
     const propre = !!s && aAdressePropre(activeId);
     const ref = propre ? referencementSimulation(s) : null;
-    const titre = ref ? ref.titre : TITRE_ACCUEIL;
-    const descSim = ref ? ref.description : DESCRIPTION_ACCUEIL;
-    const adresse = ref ? ref.adresse : ADRESSE_SITE;
+    const chap = activeId === 82 ? chapitreDe(chapDeLUrl()) : null;
+    const refChap = chapitreIndexable(chap) ? referencementChapitre(chap, SIMULATIONS) : activeId === 82 && !chapDeLUrl() ? LISTE_CHAPITRES : null;
+    const page = ref || refChap;
+    const titre = page ? page.titre : TITRE_ACCUEIL;
+    const descSim = page ? page.description : DESCRIPTION_ACCUEIL;
+    const adresse = page ? page.adresse : ADRESSE_SITE;
     document.title = titre;
     const meta = (nom, valeur) => {
       let m = document.querySelector(`meta[name="${nom}"]`);
@@ -1249,21 +1254,22 @@ export default function App() {
     og('og:title', titre); og('og:description', descSim); og('og:url', adresse);
     // données structurées (ressource pédagogique) pour les simulations ; retirées sur l'accueil et les pages privées
     let ld = document.getElementById('donnees-structurees');
-    if (ref) {
+    if (page?.donnees) {
       if (!ld) { ld = document.createElement('script'); ld.type = 'application/ld+json'; ld.id = 'donnees-structurees'; document.head.appendChild(ld); }
-      ld.textContent = JSON.stringify(ref.donnees);
+      ld.textContent = JSON.stringify(page.donnees);
     } else if (ld) ld.remove();
-    // pages privées ou sans contenu propre (compte, suivi, chapitre, fiches) : pas indexées
-    meta('robots', activeId > 0 && !propre ? 'noindex' : 'index, follow');
+    // pages privées ou sans contenu propre (compte, suivi, fiches, chapitre sans simulation) : pas indexées
+    const cachee = activeId > 0 && !page;
+    meta('robots', cachee ? 'noindex' : 'index, follow');
     // adresse canonique : les anciennes adresses (?sim=…, ?sim=…&ex=…, ?c=…) affichent la même page que l'adresse propre ;
     // sans cette balise, Google les signale comme « pages en double sans URL canonique ». Pas de canonique pour les pages en noindex.
     let lien = document.querySelector('link[rel="canonical"]');
-    if (activeId > 0 && !propre) { if (lien) lien.remove(); }
+    if (cachee) { if (lien) lien.remove(); }
     else {
       if (!lien) { lien = document.createElement('link'); lien.setAttribute('rel', 'canonical'); document.head.appendChild(lien); }
       lien.setAttribute('href', adresse);
     }
-  }, [activeId]);
+  }, [activeId, ouvertureCode]);   // ouvertureCode : passage d'un chapitre à un autre (même page 82)
 
   // Arrivée par un QR code ou un lien vers un exercice précis (?ex=…) sur un petit écran :
   // on saute l'en-tête et l'introduction pour montrer directement le choix de l'exercice.
@@ -1310,9 +1316,10 @@ export default function App() {
       // l'adresse doit annoncer dès le départ la simulation d'arrivée (et non celle de la page quittée : ?sim=82 de la page d'un chapitre) :
       // les onglets de la simulation (Exercices, Fiche, retour au chapitre) lisent l'adresse dès leur premier affichage, avant qu'elle ne soit remplacée par l'adresse propre
       u.searchParams.set('sim', String(id));
+      if (id === 82 && !extra?.chap) u.pathname = cheminChapitres(BASE_SITE);   // liste des chapitres : on ne garde pas celui de l'adresse quittée
       if (duDevoir) u.searchParams.set('devoir', '1'); else u.searchParams.delete('devoir');
       // d'un chapitre à un autre : même page (82) mais autre adresse → étape d'historique et page rechargée
-      const autreChap = id === 82 && activeId === 82 && u.searchParams.get('chap') !== new URL(window.location.href).searchParams.get('chap');
+      const autreChap = id === 82 && activeId === 82 && u.searchParams.get('chap') !== chapDeLUrl();
       const autreTheme = id === ID_PAGE_THEME && activeId === ID_PAGE_THEME && u.searchParams.get('theme') !== new URL(window.location.href).searchParams.get('theme');   // d'un thème à un autre : même page, autre adresse
       if ((id !== activeId || autreChap || autreTheme) && !EN_RECOLTE) window.history.pushState(null, '', u.toString());
       else window.history.replaceState(null, '', u.toString());
@@ -1403,7 +1410,7 @@ export default function App() {
             <div className="barre-titre-bloc" style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
             <h1 className="barre-titre-h1" style={{ ...styles.pageTitle, fontFamily:"'Outfit', sans-serif", color: "#0c1a2e", flex: 1, minWidth: 0, textAlign: "left", fontSize: "clamp(24px, 3.8vw, 38px)", lineHeight: 1.1, textWrap: "balance" }}>
               <span style={{ fontFamily:"'Outfit', sans-serif", fontWeight:800, letterSpacing:"-0.02em" }}>
-                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(new URLSearchParams(window.location.search).get('chap')) || 'Choisis un chapitre') : idAffiche === ID_PAGE_THEME ? (themeDe(new URLSearchParams(window.location.search).get('theme'))?.nom || 'Les simulations, par thème') : active.label}
+                {idAffiche === 39 ? (estEleve(sessionSb) ? 'Mon profil' : sessionSb?.profil ? 'Mon compte' : premiereSeanceDemandee() ? 'Créer mon compte enseignant' : 'Se connecter') : idAffiche === 82 ? (titreChapitre(chapDeLUrl()) || 'Choisis un chapitre') : idAffiche === ID_PAGE_THEME ? (themeDe(new URLSearchParams(window.location.search).get('theme'))?.nom || 'Les simulations, par thème') : active.label}
               </span>
             </h1>
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
