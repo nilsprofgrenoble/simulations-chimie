@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes,
   IndiceDefi, indicesProfond, lireNombre, accepte, diagnostiquer, VoirCorrection, Formule } from "../commun";
@@ -27,6 +27,7 @@ const DUREE = 10;   // secondes d'animation pour tout le trajet
 const F_VMOY = <Formule><msub><mi>v</mi><mtext>moy</mtext></msub><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>x</mi></mrow><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></Formule>;
 const F_V = <Formule><mi>v</mi><mo>=</mo><mfrac><mrow><mi>d</mi><mi>x</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></Formule>;
 const F_A = <Formule><mi>a</mi><mo>=</mo><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></Formule>;
+const F_TRI = <Formule><mtext>aire du triangle</mtext><mo>=</mo><mfrac><mrow><mtext>base</mtext><mo>×</mo><mtext>hauteur</mtext></mrow><mn>2</mn></mfrac></Formule>;
 const F_D = <Formule><mi>d</mi><mo>=</mo><mi>v</mi><mo>×</mo><mi>Δ</mi><mi>t</mi></Formule>;
 
 export function SimulationMouvementSti1() {
@@ -64,7 +65,7 @@ export function SimulationMouvementSti1() {
     { id: 'translation', titre: 'Un seul point pour tout le tramway',
       texte: <>Trois points sont suivis : un sur le <strong>toit</strong>, un au <strong>centre</strong> de la caisse, un au <strong>bord d’une roue</strong>. Chaque trace montre la <strong>trajectoire</strong> du point, vue du quai.</>,
       tache: { type: 'qcm', q: 'Que peut-on dire des trajectoires du toit et du centre ?', ordreFixe: true, bonne: 0,
-        options: ['Elles sont identiques : deux droites de même longueur', 'Elles diffèrent, car le toit avance plus vite que le reste', 'Elles sont courbes, comme celle du bord de la roue'],
+        options: ['Elles sont identiques : deux droites', 'Elles diffèrent, car le toit avance plus vite que le reste', 'Elles sont courbes, comme celle du bord de la roue'],
         expl: 'La caisse est en translation rectiligne : tous ses points ont la même trajectoire, décalée. La roue, elle, tourne en avançant : ses points ont des trajectoires différentes.',
         indice: 'Comparez la forme et la longueur des traces rouge et orange.' } },
     { id: 'position', titre: 'La position au cours du temps',
@@ -120,7 +121,7 @@ export function SimulationMouvementSti1() {
         pieges: [[360, 'La durée du rectangle va de 10 s à 30 s : 20 s.'], [600, 'On ne prend que la durée entre 10 s et 30 s, pas tout le trajet.'], [120, 'C’est la moitié : un rectangle ne se divise pas par deux.']],
         expl: 'd = 12 × 20 = 240 m, ce que confirme x(t) : 300 m − 60 m.', indice: 'Aire d’un rectangle : hauteur fois largeur, en lisant v et Δt.' } },
     { id: 'freinage', titre: 'La distance de freinage',
-      texte: <>La règle reste valable quand la vitesse varie : la distance est l’<strong>aire sous la courbe v(t)</strong>. Pendant le freinage, cette aire est un <strong>triangle</strong> (en orange).</>,
+      texte: <>La règle reste valable quand la vitesse varie : la distance est l’<strong>aire sous la courbe v(t)</strong>. Pendant le freinage, cette aire est un <strong>triangle</strong> (en orange).{F_TRI}Ici, la base est une durée (en s) et la hauteur une vitesse (en m/s).</>,
       tache: { type: 'num', q: 'Distance parcourue entre 30 s et 50 s', unite: 'm', vrai: 120, tol: 0.03, cs: 2, affiche: v => nbf(v, 0),
         calcul: () => ['L’aire d’un triangle vaut la moitié de base × hauteur.', 'Formule littérale : d = frac(v × Δt|2).', 'Application numérique : d = frac(12 × 20|2) = 120 m.'],
         pieges: [[240, 'C’est l’aire du rectangle : un triangle en vaut la moitié.'], [420, 'C’est la distance totale du trajet.']],
@@ -137,6 +138,13 @@ export function SimulationMouvementSti1() {
       tache: null },
   ];
   const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id;
+  // Première étape : le tramway roule tout seul, vu du quai, et recommence (sauf « mouvement réduit »).
+  const { joue: lJoue, demarrer: lDemarrer } = L;
+  useEffect(() => {
+    if (!enGuide || idE !== 'referentiel' || lJoue || reduitMvt()) return undefined;
+    const id = setTimeout(lDemarrer, 1200);
+    return () => clearTimeout(id);
+  }, [enGuide, idE, lJoue, lDemarrer]);
   const iE = id => ETAPES.findIndex(e => e.id === id);
   const reussie = !!(guide.reussies && guide.reussies[idx]);
 
