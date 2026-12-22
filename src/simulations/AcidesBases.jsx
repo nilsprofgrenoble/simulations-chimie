@@ -10,11 +10,12 @@ import * as M from "./acidesBasesModele";
 
 const ID_AB = { acide: 147, distrib: 148, tampon: 149, titrage: 85 };
 const DEFIS_PART = { acide: ['tau', 'nature'], distrib: ['rapport', 'espece'], tampon: ['tampon', 'ajout'], titrage: ['pka', 'conc'] };
-declarerDefis(148, [['rapport', 'Calculer le rapport des deux formes à un pH donné'], ['espece', 'Trouver l’espèce prédominante']]);
 declarerDefis(85, [['pka', 'Quel est le pKa de l’acide inconnu ?'], ['conc', 'Quelle est la concentration de la solution d’acide ?']]);
 
 // ====================================================
 //  SIMS 147, 148, 149 et 85 — ACIDES ET BASES (TSTL, SPCL, Chimie et développement durable : Composition des systèmes chimiques)
+//  Depuis le 22 déc. 2026, seule la partie « titrage » (sim 85) sert encore : 147, 148 et 149 ont leurs propres fichiers (AcideStl, PredomStl, TamponStl) ;
+//  les branches « acide », « distrib » et « tampon » ci-dessous ne sont plus affichées et peuvent être retirées.
 //  Une seule base de code, quatre simulations (l'ancienne simulation 85, de 30 étapes, a été découpée le 19/11/2026) :
 //    147 pH d'un acide (acide fort / faible, taux d'avancement, dilution) ; 148 pH, pKa et prédominance (diagrammes de distribution) ;
 //    149 solution tampon ; 85 titrage pH-métrique et choix d'un indicateur.
@@ -72,7 +73,6 @@ function Liste({ nom, valeur, onChange, options }) {
 }
 
 export const SimulationAcidesBases = () => <SimulationBase partie="titrage"/>;
-export const SimulationPredominancePka = () => <SimulationBase partie="distrib"/>;
 
 // Étape dès laquelle apparaissent les réglages (GR) et les mesures (GM) dans le parcours guidé de chaque partie
 const GR = { acide: 'faible', distrib: 'pkaegal', tampon: 'tampon', titrage: 'equiv' };

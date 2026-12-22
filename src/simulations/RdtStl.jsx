@@ -195,6 +195,7 @@ export function SimulationRdtPur() {
       </div>
       <div className="rs-col">
         <div><SceneTubes tubes={[T_BRUT, { nom: 'recristallisé', sous: 'sec', m: rX.m, imp: rX.imp }]} pct={[]} etroit={etroit}/></div>
+        <div style={styleBoite}>{[['Volume d’eau', 'V', 10, 200, 5, `${xr.V}${NB}mL`], ['Température de filtration', 'T', 0, 60, 1, `${xr.T}${NB}°C`]].map(([nom, k, min, max, pas, texte]) => <label key={k} style={{ ...lbl, fontWeight: 700, display: 'block' }}>{nom} : {texte}<input type="range" aria-label={nom} min={min} max={max} step={pas} value={xr[k]} onChange={ev => majR({ [k]: +ev.target.value })} style={{ width: '100%', minHeight: 36 }}/></label>)}</div>
         <div style={styleBoite} role="status"><LigneMesure nom="Resté solide dans l’eau bouillante" valeur={g2(rX.intact)}/><LigneMesure nom="Resté dissous dans l’eau froide" valeur={g2(rX.perte)} couleur={BLEU}/><LigneMesure nom="Pureté du produit" valeur={rX.purete === null ? 'aucun cristal' : rX.purete > 99.5 ? `plus de 99${NB}%` : pc(rX.purete)} couleur={CP}/><LigneMesure nom="Rendement en paracétamol" valeur={pc(rX.rdt)} couleur={VERT}/>
           <div style={{ ...lbl, fontSize: 14, marginTop: 6 }}>{rX.pur <= 0 ? 'Trop d’eau, et trop chaude : rien ne cristallise.' : rX.intact > 0.03 ? 'Pas assez d’eau : une partie du solide ne s’est jamais dissoute et garde ses impuretés.' : rX.perte > 1.5 ? 'Beaucoup de paracétamol part avec le filtrat.' : 'Tout s’est dissous à chaud, et peu de produit reste dans l’eau froide.'}</div></div>
       </div>
