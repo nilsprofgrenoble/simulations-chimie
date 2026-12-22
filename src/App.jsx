@@ -107,7 +107,7 @@ const SimulationEchographe2D = paresseux(() => import("./simulations/Echographe2
 const SimulationOptimiserSynthese = paresseux(() => import("./simulations/OptimiserSynthese"), "SimulationOptimiserSynthese");
 const SimulationMachinesThermiques = paresseux(() => import("./simulations/MachinesThermiques"), "SimulationMachinesThermiques");
 const SimulationInterferences = paresseux(() => import("./simulations/Interferences"), "SimulationInterferences");
-const SimulationDoppler = paresseux(() => import("./simulations/Doppler"), "SimulationDoppler");
+const SimulationDopplerStl = paresseux(() => import("./simulations/DopplerStl"), "SimulationDopplerStl");
 const SimulationDopplerTG = paresseux(() => import("./simulations/Doppler"), "SimulationDopplerTG");
 const SimulationTitragePH = paresseux(() => import("./simulations/TitragePH"), "SimulationTitragePH");
 const SimulationPhConcentration = paresseux(() => import("./simulations/PhConcentration"), "SimulationPhConcentration");
@@ -528,7 +528,7 @@ const SIMULATIONS = [
   { id:84, label:"Interférences et réseaux", niveau:"TSTL", icon:"🌊", color:"#0e7490",
     component: SimulationInterferences },
   { id:114, label:"Effet Doppler : du décalage de fréquence à la vitesse", niveau:"TSTL", icon:"🌊", color:"#b45309",
-    component: SimulationDoppler },
+    component: SimulationDopplerStl },
   { id:116, label:"Effet Doppler : établir l’expression du décalage et mesurer une vitesse", niveau:"TG", icon:"🌊", color:"#b45309",
     component: SimulationDopplerTG },
   { id:119, label:"Titrage pH-métrique : équivalence, pH et choix de l’indicateur", niveau:"TG", icon:"🧪", color:"#0f766e",

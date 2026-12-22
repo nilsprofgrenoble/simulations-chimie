@@ -78,3 +78,9 @@ assert.equal(D.demiPointe(1), 0.5); assert.equal(D.demiPointe(0.5), 0.5); assert
   assert.ok(ecart(0.4) > 0.05 && ecart(0.03) < 0.01);
 }
 console.log('dopplerModele : tous les tests passent');
+// Défis TSTL : la vitesse trouvée avec la lecture au hertz près est la bonne, même avec un pointé décalé de 2 Hz (tolérance du défi : 6 %)
+for (let i = 0; i < 4000; i++) for (const type of ['emetteur', 'echo']) {
+  const x = D.nouveauDefiDoppler(type), r = D.reponseDefiDoppler(type, x), df = Math.abs(D.lireHz(x.fr) - x.fe);
+  if (Math.abs(r / x.v - 1) > 0.02 || 2 / df > 0.06 || df > 390) throw new Error(`défi ${type} ${JSON.stringify(x)} ${r}`);
+}
+console.log('doppler TSTL : défis vérifiés');
