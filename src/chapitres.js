@@ -175,7 +175,7 @@ const CHAPITRES_1STI2D = [
   { id: 'sti1-chimique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔥 Énergie chimique', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-electrique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-interne', niveau: '1STI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [467], domaines: ['Énergie interne et changement d’état (1re STI2D)'] },
-  { id: 'sti1-mecanique', niveau: '1STI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [468], domaines: ['Mouvement d’un véhicule (1re STI2D)'] },
+  { id: 'sti1-mecanique', niveau: '1STI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [468, 469], domaines: ['Mouvement d’un véhicule (1re STI2D)', 'Forces, travail et énergie d’un véhicule (1re STI2D)'] },
   { id: 'sti1-lumiere', niveau: '1STI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-materiaux', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🧱 Propriétés des matériaux et organisation de la matière', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-combustions', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [], domaines: [], aVenir: true },

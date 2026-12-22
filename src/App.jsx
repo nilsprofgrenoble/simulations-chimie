@@ -67,6 +67,7 @@ const SimulationEchangeur = paresseux(() => import("./simulations/Echangeur"), "
 const SimulationParoi = paresseux(() => import("./simulations/Paroi"), "SimulationParoi");
 const SimulationBouilloire = paresseux(() => import("./simulations/Bouilloire"), "SimulationBouilloire");
 const SimulationMouvementSti1 = paresseux(() => import("./simulations/Sti1Mouvement"), "SimulationMouvementSti1");
+const SimulationForcesSti1 = paresseux(() => import("./simulations/Sti1Forces"), "SimulationForcesSti1");
 const SimulationChaleurSti1 = paresseux(() => import("./simulations/Sti1Chaleur"), "SimulationChaleurSti1");
 const SimulationParoisSti2d = paresseux(() => import("./simulations/ParoisSti2d"), "SimulationParoisSti2d");
 const SimulationReponse = paresseux(() => import("./simulations/Reponse"), "SimulationReponse");
@@ -998,6 +999,7 @@ const SIMULATIONS = [
   { id:465, label:"Apprendre Arduino (3) : lire et modifier le programme", niveau:"1STL", icon:"📝", color:"#0369a1", component: SimulationArduinoProgramme },
   { id:466, label:"Apprendre Arduino (4) : piloter la carte depuis l’ordinateur", niveau:"1STL", icon:"⌨️", color:"#0369a1", component: SimulationArduinoCommande },
   { id:468, label:"Le mouvement d’un véhicule : position, vitesse, accélération", niveau:"1STI2D", icon:"🚋", color:"#b45309", component: SimulationMouvementSti1 },   // 1re STI2D
+  { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D
   { id:467, label:"Chaleur, glaçon et changement d’état : capacité thermique et énergie massique", niveau:"1STI2D", icon:"🧊", color:"#b45309", component: SimulationChaleurSti1 },   // 1re STI2D
   { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },

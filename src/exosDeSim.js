@@ -281,6 +281,7 @@ export const EXOS_DE_SIM = {
   466: [/(^|\.)ard4-/],
   467: [/(^|\.)sti1c-/],
   468: [/(^|\.)sti1m-/],
+  469: [/(^|\.)sti1f-/],
   464: [/(^|\.)sti2p-/],
   416: [/(^|\.)oeil1-/, /plausible\.oeil1-/],
   417: [/(^|\.)coul1-/, /plausible\.coul1-/],
