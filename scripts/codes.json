@@ -4738,5 +4738,15 @@
  "77:plausible:sti1sig-val-prise": "VAL1175",
  "77:plausible:sti1sig-val-miroir": "VAL1176",
  "77:plausible:sti1sig-val-fer": "VAL1177",
- "36:sti1sig-calcul": "REA469"
+ "36:sti1sig-calcul": "REA469",
+ "34:sti2puis-sapp-plaque": "SAPP1117",
+ "34:sti2puis-sapp-mesures": "SAPP1118",
+ "37:prevoir:sti2puis-ana-moteurs": "ANA1979",
+ "37:prevoir:sti2puis-ana-bouilloire": "ANA1980",
+ "37:prevoir:sti2puis-ana-compteur": "ANA1981",
+ "37:prevoir:sti2puis-ana-atelier": "ANA1982",
+ "77:plausible:sti2puis-val-k": "VAL1178",
+ "77:plausible:sti2puis-val-cable": "VAL1179",
+ "77:plausible:sti2puis-val-compresseur": "VAL1180",
+ "36:sti2puis-calcul": "REA470"
 }
