@@ -1,50 +1,48 @@
 // ====================================================
-//  Modèle de la simulation 305 : « Piles : polarité, équation de fonctionnement et quantité d'électricité » (TSTL, PCM, séquence 4).
-//  Réutilise pileModele.js (sim 132, TG) sans le modifier : polarité, équation, réactif limitant, charge Q = n(e⁻) F.
-//  Programme TSTL : AUCUNE loi de Nernst et aucun potentiel standard : la polarité se lit au voltmètre (signe de la tension) ; la tension mesurée est une donnée.
-//  Ajoute : durée de fonctionnement Q = i Δt, piles en série, tirages des défis. Unités : mol, C, A (i donné en mA), durée en s ou en h.
+//  Modèle de la simulation 305 : « Piles : polarité, équation de fonctionnement et durée » (TSTL, PCM).
+//  Réutilise pileModele.js (sim 132, TG) sans le modifier. Programme TSTL : ni loi de Nernst ni potentiel standard ; la polarité se lit au voltmètre.
+//  Unités : mol, C, A, s. p : usure de la pile, de 0 (neuve) à 1 (le réactif limitant est épuisé).
 // ====================================================
-import { F, METAUX, etat, poles, equation, equationTexte, demiOx, demiRed } from './pileModele.js';
-export { F, METAUX, etat, poles, equation, equationTexte, demiOx, demiRed };
+import { F, METAUX, etat, poles, equation } from './pileModele.js';
+export { F, METAUX, poles, equation };
 
-// Piles proposées en exploration : [électrode de gauche, électrode de droite] (le pôle + peut être des deux côtés).
-export const PILES = [['zn', 'cu'], ['cu', 'zn'], ['zn', 'ag'], ['ag', 'zn'], ['fe', 'cu'], ['cu', 'fe'], ['cu', 'ag'], ['ag', 'cu']];
-export const IE_MIN = 5, IE_MAX = 100, IE_PAS = 5;   // intensité débitée (mA)
-export const constit = id => ({ id, c: 0.10, V: 100, m: 2.0 });   // demi-pile standard de l'exploration
+export const ORDRE = ['zn', 'fe', 'cu', 'ag'];
+export const LE = { zn: 'le zinc', fe: 'le fer', cu: 'le cuivre', ag: 'l’argent' }, DE = { zn: 'de zinc', fe: 'de fer', cu: 'de cuivre', ag: 'd’argent' };
 
-// Exemple du parcours guidé : pile cuivre / zinc (V sur la lame de cuivre : + 1,10 V), 100 mL à 0,10 mol/L, lame de zinc de 2,0 g, F = 96 500 C/mol.
-export const PARCOURS = { g: constit('zn'), d: constit('cu'), nCu: 0.010, nZn: 2.0 / 65.4, ne: 0.020, Q: 1930, i: 20, duree_s: 96500, duree_h: 96500 / 3600 };
+// Équations sous la forme { g: [[coefficient, espèce, état]…], d: […] }
+export const oxydation = id => ({ g: [[1, METAUX[id].m, 's']], d: [[1, METAUX[id].ion, 'aq'], [METAUX[id].z, 'e⁻']] });
+export const reduction = id => ({ g: [[1, METAUX[id].ion, 'aq'], [METAUX[id].z, 'e⁻']], d: [[1, METAUX[id].m, 's']] });
+export const bilan = (moins, plus) => { const { a, c } = equation(moins, plus), A = METAUX[moins], C = METAUX[plus]; return { g: [[a, A.m, 's'], [c, C.ion, 'aq']], d: [[a, A.ion, 'aq'], [c, C.m, 's']] }; };
+export const texteEq = (e, etats = false) => { const c = l => l.map(([k, x, s]) => `${k > 1 ? `${k} ` : ''}${x}${etats && s ? `(${s})` : ''}`).join(' + '); return `${c(e.g)} → ${c(e.d)}`; };
 
-export const duree = (Q, imA) => Q / (imA / 1000);     // s
-export const qSerie = (Q) => Q;                       // la charge traversant chaque pile est la même : capacité inchangée en série
+// Tension à vide (V, au centième), solutions à 0,10 mol/L ; lue avec la borne V à gauche ('g') ou à droite ('d')
+export const tensionVide = (a, b) => (a === b ? 0 : Math.round(etat({ id: a, c: 0.1, V: 100, m: 2 }, { id: b, c: 0.1, V: 100, m: 2 }, 0).U * 100) / 100);
+export const tensionLue = (g, d, borneV) => { if (g === d) return 0; const { plus } = poles(g, d); return tensionVide(g, d) * ((borneV === 'g' ? g : d) === plus ? 1 : -1); };
 
-// État de la pile d'exploration à la fraction f ∈ [0 ; 1] de sa capacité débitée (f = 1 : pile usée).
-export function etatExplore(paire, f) {
-  const g = constit(paire[0]), d = constit(paire[1]), e0 = etat(g, d, 0), ne = e0.neMax * Math.max(0, Math.min(1, f));
-  return { e: etat(g, d, ne), e0, ne, Q: ne * F, Qmax: e0.neMax * F };
+// Autonomie : nIon (mol d'ions du côté +), nMet (mol de métal du côté −), i (A)
+export function autonomie(moins, plus, nIon, nMet, i) {
+  const neIon = METAUX[plus].z * nIon, neMet = METAUX[moins].z * nMet, ne = Math.min(neIon, neMet), Q = ne * F;
+  return { neIon, neMet, ne, Q, dt: Q / i, limitant: Math.abs(neIon - neMet) < 1e-9 ? 'deux' : neIon < neMet ? 'ion' : 'metal' };
 }
-// Tension lue : borne V sur 'g' ou 'd' ; renvoie un nombre signé (valeur arrondie à 0,01 V, comme un voltmètre).
-export const tensionLue = (paire, borneV) => {
-  const g = constit(paire[0]), d = constit(paire[1]), e = etat(g, d, 0), idV = borneV === 'g' ? g.id : d.id;
-  return Math.round(e.U * 100) / 100 * (idV === e.plus ? 1 : -1);
-};
+export const reste = (a, moins, plus, nIon, nMet, p) => ({ nIon: Math.max(0, nIon - p * a.ne / METAUX[plus].z), nMet: Math.max(0, nMet - p * a.ne / METAUX[moins].z) });
+
+// Exemple du parcours 2 : 50 mL de sulfate de cuivre à 0,10 mol/L, lame de zinc de 2,0 g, 5,0 mA
+export const EX = { nIon: 0.0050, nMet: 0.031, i: 0.0050 };
+// Pile du commerce (type AA alcaline, ordre de grandeur courant) : capacité en mAh, courant de la lampe en mA
+export const AA = { cap: 2800, i: 280 };
 
 // ---------------- défis ----------------
 const tire = t => t[Math.floor(Math.random() * t.length)];
-// Défi « polarité » : pile inconnue (gauche, droite), voltmètre branché, valeur signée affichée ; l'élève donne le pôle +, l'anode et le sens des électrons.
-export function tirageDefiPolarite() {
-  const [gId, dId] = tire(PILES), borneV = tire(['g', 'd']), lu = tensionLue([gId, dId], borneV);
-  const e = etat(constit(gId), constit(dId), 0), cote = id => (id === gId ? 'g' : 'd');
-  return { gId, dId, borneV, lu, plus: e.plus, moins: e.moins, cotePlus: cote(e.plus), coteMoins: cote(e.moins), ecart: Math.abs(lu) };
+export function defiPolarite() {
+  const a = tire(ORDRE), b = tire(ORDRE.filter(x => x !== a)), borneV = tire(['g', 'd']), { plus, moins } = poles(a, b);
+  return { g: a, d: b, borneV, lu: tensionLue(a, b, borneV), plus, moins, cotePlus: plus === a ? 'g' : 'd', coteMoins: plus === a ? 'd' : 'g' };
 }
-// Défi « capacité et durée » : constitution initiale arrondie AVANT le calcul ; réactif limitant net (écart d'au moins 30 % entre les deux quantités d'électrons possibles).
-export function tirageDefiCapacite() {
+export function defiAutonomie() {
   for (;;) {
-    const [p, q] = tire(PILES), { plus, moins } = poles(p, q);
-    const c = tire([0.050, 0.10, 0.15, 0.20]), V = tire([50, 100, 150, 200]), m = tire([0.20, 0.30, 0.50, 1.0, 2.0, 3.0]), I = tire([20, 50, 100]);
-    const C = METAUX[plus], A = METAUX[moins], nIon = c * V / 1000, nMet = m / A.M, neIon = C.z * nIon, neMet = A.z * nMet, ne = Math.min(neIon, neMet);
-    if (Math.max(neIon, neMet) / ne < 1.3) continue;
-    const Q = ne * F;
-    return { plus, moins, c, V, m, I, nIon, nMet, neIon, neMet, ne, Q, dureeH: Q / (I / 1000) / 3600, limitant: neIon <= neMet ? 'ion' : 'metal' };
+    const a = tire(ORDRE), b = tire(ORDRE.filter(x => x !== a)), { plus, moins } = poles(a, b);
+    const nIon = tire([0.0020, 0.0050, 0.010, 0.020]), nMet = tire([0.0020, 0.0050, 0.010, 0.020, 0.030]), i = tire([0.0020, 0.0050, 0.010]);
+    const r = autonomie(moins, plus, nIon, nMet, i);
+    if (Math.max(r.neIon, r.neMet) / r.ne < 1.5) continue;           // réactif limitant net
+    return { plus, moins, nIon, nMet, i, ...r };
   }
 }

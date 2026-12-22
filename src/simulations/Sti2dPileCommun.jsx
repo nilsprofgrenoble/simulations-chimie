@@ -105,15 +105,16 @@ export function Loupe({ cx, cy, r = 100, genre = 'direct', t = 0, red, ox }) {
 
 // Voltmètre : affiche valeur (null : écran vide) ; la borne COM est à gauche, la borne V à droite. Les fils partent de VOLT.com et VOLT.v (repère local).
 export const VOLT = { com: [40, 80], v: [122, 80] };
-export function VoltmetrePile({ x = 0, y = 0, valeur }) {
+// unite et borne : pour en faire un ampèremètre (« mA »)
+export function VoltmetrePile({ x = 0, y = 0, valeur, unite = 'V', borne = 'V' }) {
   const id = useId().replace(/:/g, '');
   return <g transform={`translate(${x} ${y})`}>
     <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#475569"/><stop offset="1" stopColor="#1e293b"/></linearGradient></defs>
     <rect width="162" height="98" rx="15" fill="#f59e0b" stroke="#b45309" strokeWidth="2"/><rect x="7" y="7" width="148" height="84" rx="10" fill={`url(#${id})`}/>
     <rect x="17" y="14" width="128" height="44" rx="6" fill="#0f172a"/><rect x="20" y="17" width="122" height="38" rx="4" fill="#cfe3d4"/>
-    <text x="119" y="46" textAnchor="end" fontSize="29" fontWeight="700" fontFamily="ui-monospace, Menlo, Consolas, monospace" letterSpacing="-1" fill="#14231a">{valeur === null || valeur === undefined ? '' : Number(valeur).toFixed(2).replace('.', ',').replace('-', '−')}</text><text x="123" y="46" fontSize="17" fontWeight="800" fill="#14231a">V</text>
+    <text x={unite.length > 1 ? 106 : 119} y="46" textAnchor="end" fontSize="29" fontWeight="700" fontFamily="ui-monospace, Menlo, Consolas, monospace" letterSpacing="-1" fill="#14231a">{valeur === null || valeur === undefined ? '' : Number(valeur).toFixed(2).replace('.', ',').replace('-', '−')}</text><text x={unite.length > 1 ? 110 : 123} y="46" fontSize="17" fontWeight="800" fill="#14231a">{unite}</text>
     <circle cx={VOLT.com[0]} cy={VOLT.com[1] - 5} r="9" fill="#0b1120" stroke="#cbd5e1" strokeWidth="2.5"/><text x="54" y="81" fontSize="15" fontWeight="800" fill="#f8fafc">COM</text>
-    <circle cx={VOLT.v[0]} cy={VOLT.v[1] - 5} r="9" fill="#b91c1c" stroke="#fecaca" strokeWidth="2.5"/><text x="137" y="81" fontSize="15" fontWeight="800" fill="#fecaca">V</text>
+    <circle cx={VOLT.v[0]} cy={VOLT.v[1] - 5} r="9" fill="#b91c1c" stroke="#fecaca" strokeWidth="2.5"/><text x={borne.length > 1 ? 133 : 137} y="80" fontSize={borne.length > 1 ? 11 : 15} fontWeight="800" fill="#fecaca">{borne}</text>
   </g>;
 }
 

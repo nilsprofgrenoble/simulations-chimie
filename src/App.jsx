@@ -285,7 +285,7 @@ const SimulationGravitation = paresseux(() => import("./simulations/Gravitation"
 const SimulationChampElec = paresseux(() => import("./simulations/ChampElec"), "SimulationChampElec");
 const SimulationNewtonRect = paresseux(() => import("./simulations/NewtonRect"), "SimulationNewtonRect");
 const SimulationChutePlane = paresseux(() => import("./simulations/ChutePlane"), "SimulationChutePlane");
-const SimulationPilePcm = paresseux(() => import("./simulations/PilePcm"), "SimulationPilePcm");
+const SimulationPileStl = paresseux(() => import("./simulations/PileStl"), "SimulationPileStl");
 const SimulationRadPcm = paresseux(() => import("./simulations/RadPcm"), "SimulationRadPcm");
 const SimulationLoiVitesse = paresseux(() => import("./simulations/LoiVitesse"), "SimulationLoiVitesse");
 const SimulationHess = paresseux(() => import("./simulations/Hess"), "SimulationHess");
@@ -893,7 +893,7 @@ const SIMULATIONS = [
   { id:313, label:"Atomes dans une flamme : émission (SEF) et absorption (SAA)", niveau:"BTS", icon:"🔥", color:"#d97706", component: SimulationFlamme },
   { id:314, label:"ICP : pourquoi un plasma ?", niveau:"BTS", icon:"⚡", color:"#be185d", component: SimulationIcp },
   { id:304, label:"Infrarouge : de la liaison-ressort au spectre", niveau:"BTS", icon:"🔬", color:"#0f766e", component: SimulationInfrarouge },
-  { id:305, label:"Piles : polarité, équation de fonctionnement et durée", niveau:"TSTL", icon:"🔋", color:"#b45309", component: SimulationPilePcm },
+  { id:305, label:"Piles : polarité, équation de fonctionnement et durée", niveau:"TSTL", icon:"🔋", color:"#b45309", component: SimulationPileStl },
   { id:306, label:"RMN du proton : attribuer un spectre", niveau:"TSTL", icon:"🧲", color:"#0f766e", component: SimulationRmnStl },
   { id:307, label:"UV-visible : énergie, identification et dosage par étalonnage", niveau:"TSTL", icon:"🔆", color:"#6d28d9", component: SimulationUvVisibleStl },
   { id:308, label:"Infrarouge : énergie des photons, bandes et structures", niveau:"TSTL", icon:"🔬", color:"#0f766e", component: SimulationIrStl },
