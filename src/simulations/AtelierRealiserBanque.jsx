@@ -3363,6 +3363,22 @@ function genSti1circCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['P = U × I : en W.', 'E = P × Δt : en W·h si Δt est en heures.', '1 W·h = 3 600 J.'] };
 }
+// Sim 476 (Tle STI2D) : niveau transmis ou affaiblissement à partir de R = L₁ − L₂ (relation donnée) : expression littérale puis un seul calcul
+function genSti2isoCalcul() {
+  const [ou, voisin, paroi] = tire([['un atelier de menuiserie', 'le bureau voisin', 'La cloison'], ['une discothèque', 'l’appartement voisin', 'Le mur'], ['une salle de musculation', 'le cabinet du kinésithérapeute', 'La cloison'], ['une chaufferie', 'la chambre voisine', 'La porte'], ['une salle de jeux', 'la bibliothèque', 'La cloison']]);
+  const L1 = tire([83, 84, 86, 88, 91, 93, 96]), R = tire([28, 31, 33, 36, 39, 41, 47]), L2 = L1 - R, versR = Math.random() < 0.5;
+  const a = <>L<sub>1</sub></>, b = <>L<sub>2</sub></>, vrai = versR ? R : L2;
+  const intro = versR
+    ? <>Dans {ou}, le niveau sonore vaut L<sub>1</sub> = <b>{L1}{NB}dB</b>. Dans {voisin}, on mesure L<sub>2</sub> = <b>{L2}{NB}dB</b>. L’affaiblissement R de la paroi vérifie : L<sub>1</sub> = L<sub>2</sub> + R.</>
+    : <>Dans {ou}, le niveau sonore vaut L<sub>1</sub> = <b>{L1}{NB}dB</b>. {paroi} vers {voisin} a un affaiblissement R = <b>{R}{NB}dB</b>. Relation donnée : R = L<sub>1</sub> − L<sub>2</sub>.</>;
+  const opts = versR ? [<>R = {a} − {b}</>, <>R = {b} − {a}</>, <>R = {a} + {b}</>, <>R = <Frac haut={a} bas={b} /></>] : [<>{b} = {a} − R</>, <>{b} = R − {a}</>, <>{b} = {a} + R</>, <>{b} = <Frac haut={a} bas="R" /></>];
+  const aide = versR ? <>Retranchez L<sub>2</sub> de chaque côté de l’égalité.</> : <>Ajoutez L<sub>2</sub> de chaque côté de l’égalité, puis retranchez R.</>;
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 's0', type: 'qcm', q: versR ? <>Quelle <b>expression littérale</b> donne l’affaiblissement R ?</> : <>Quelle <b>expression littérale</b> donne le niveau L<sub>2</sub> ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 's1', type: 'num', q: versR ? <>Calculez <b>l’affaiblissement R</b>, en dB.</> : <>Calculez <b>le niveau L<sub>2</sub></b> dans {voisin}, en dB.</>, unite: 'dB', vrai, tolRel: 0.01, csMin: 2, aide, pieges: [[versR ? L1 + L2 : L1 + R, 'Il faut retrancher, pas ajouter.'], [-vrai, 'L’ordre de la soustraction est inversé.']], expl: <>{opts[0]} = {L1} − {versR ? L2 : R} = <b>{vrai}{NB}dB</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['R = L₁ − L₂ : relation donnée, en dB.', 'Plus R est grand, moins le son est transmis.'] };
+}
 // Sim 475 (Tle STI2D) : niveau sonore à partir de l'intensité : expression littérale puis un seul calcul
 function genSti2nivCalcul() {
   const objet = tire(['un marteau-piqueur', 'une débroussailleuse', 'une salle de classe agitée', 'un aspirateur', 'une scie circulaire', 'un orchestre en répétition']);
@@ -10976,6 +10992,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti1circ-calcul', groupe: 'Formules', titre: 'Énergie d’un appareil électrique : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1circCalcul, domaine: 'Circuit électrique et énergie (1re STI2D)' },
   { id: 'sti2spec-calcul', groupe: 'Formules', titre: 'Fréquence ou rang d’un harmonique : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2specCalcul, domaine: 'Spectre d’un signal périodique (Tle STI2D)' },
   { id: 'sti2niv-calcul', groupe: 'Formules', titre: 'Niveau sonore à partir de l’intensité : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2nivCalcul, domaine: 'Niveau sonore et audition (Tle STI2D)' },
+  { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },

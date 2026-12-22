@@ -4768,5 +4768,15 @@
  "77:plausible:sti2niv-val-machines": "VAL1184",
  "77:plausible:sti2niv-val-negatif": "VAL1185",
  "77:plausible:sti2niv-val-atelier": "VAL1186",
- "36:sti2niv-calcul": "REA472"
+ "36:sti2niv-calcul": "REA472",
+ "34:sti2iso-sapp-vitrage": "SAPP1123",
+ "34:sti2iso-sapp-panneau": "SAPP1124",
+ "37:prevoir:sti2iso-ana-cantine": "ANA1991",
+ "37:prevoir:sti2iso-ana-fenetre": "ANA1992",
+ "37:prevoir:sti2iso-ana-cinema": "ANA1993",
+ "37:prevoir:sti2iso-ana-basses": "ANA1994",
+ "77:plausible:sti2iso-val-oeufs": "VAL1187",
+ "77:plausible:sti2iso-val-cinema": "VAL1188",
+ "77:plausible:sti2iso-val-parts": "VAL1189",
+ "36:sti2iso-calcul": "REA473"
 }

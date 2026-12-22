@@ -8,7 +8,7 @@
 //      Amplitudes en volts, jamais en décibels ici ; unité et nom d'axe : propriété nom.
 //   <Sonometre texte unite/> : <g> de 92 × 190.
 //   <HautParleur dep={-1…1}/> : <g> de 104 × 150, haut-parleur en coupe, dep = position de la membrane ; <Air f={t => …} t x0 x1 y0 y1 retard/> : tranches d'air poussées par la membrane.
-//   <Ecoute sons={[{ id, nom, comps: [{ f, a, av }], gain }]}/> : boutons d'écoute, volume plafonné, arrêt en quittant l'étape (donner une key par étape). comps change : le son suit.
+//   <Ecoute sons={[{ id, nom, comps: [{ f, a, av }], gain, rythme }]}/> : boutons d'écoute, volume plafonné, arrêt en quittant l'étape (donner une key par étape). comps change : le son suit.
 import { useEffect, useId, useRef, useState } from "react";
 import { KIT, stylePetitBouton } from "../commun";
 import { Pic } from "../Pictos";
@@ -106,7 +106,7 @@ export function Air({ f, t, x0, x1, y0, y1, retard, n = 15, amplitude = 6.5, cou
 // ═════════════════════ ÉCOUTE ═════════════════════
 export function Ecoute({ sons, note = true, onJoue }) {
   const audio = useAudio(), [id, setId] = useState(null), [vol, setVol] = useState(40);
-  const actif = audio.joue ? sons.find(s => s.id === id) : null, etat = s => ({ comps: s.comps, gain: s.gain, vol, naturel: false });
+  const actif = audio.joue ? sons.find(s => s.id === id) : null, etat = s => ({ comps: s.comps, gain: s.gain, rythme: s.rythme, vol, naturel: false });
   const cle = actif ? JSON.stringify([actif.comps, actif.gain]) : '', { maj } = audio, ref = useRef(null);
   useEffect(() => { ref.current = actif ? etat(actif) : null; });
   useEffect(() => { if (ref.current) maj(ref.current); }, [cle, vol, maj]);

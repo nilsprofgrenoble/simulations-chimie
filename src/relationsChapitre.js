@@ -888,6 +888,9 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "L = 10 · log(frac(I|I₀))",
     "I = I₀ · 10^(L/10)",
     "I = n · I₁",
+    "I_i = I_r + I_a + I_t",
+    "R = L₁ − L₂",
+    "α = 1 − frac(I_r|I_i)",
   ],
   'sti2-mecanique': [
     "a = frac(Δv|Δt)",
