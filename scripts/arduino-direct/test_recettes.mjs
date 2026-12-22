@@ -5,7 +5,7 @@ const { RECETTES, essai, brouillon } = globalThis.Recettes;
 let ko = 0;
 const test = (nom, ok) => { console.log((ok ? '  ok  ' : '  ÉCHEC  ') + nom); if (!ok) ko++; };
 
-test('deux recettes : température et tension', RECETTES.map(r => r.id).join() === 'temperature,tension');
+test('trois recettes : température, tension, lumière', RECETTES.map(r => r.id).join() === 'temperature,tension,lumiere');
 for (const r of RECETTES) {
   const prog = readFileSync(`public/programmes/${r.programme}.ino`, 'utf8');
   test(r.id + ' : le programme envoie les titres attendus', prog.includes(`"t (s);${r.colonne.nom} (${r.colonne.unite})"`));
@@ -23,13 +23,17 @@ for (const r of RECETTES) {
   test(r.id + ' : ancien programme (autres colonnes)', e({ titres: 'a;b;c', nbColonnes: 3, valeurs: [1, 1, 1] }).programme.etat === 'non');
   test(r.id + ' : bon programme', e({}).programme.etat === 'ok');
 }
-const [T, U] = RECETTES;
+const [T, U, L] = RECETTES;
 const juger = (r, v) => r.juger(v).etat;
 test('température ambiante stable : on demande de pincer', juger(T, [21, 21.1, 21]) === 'action');
 test('température qui monte quand on pince : vert', juger(T, [21, 21, 21.2, 22.4, 23]) === 'ok');
 test('CTN débranchée (-139 °C) : rouge', juger(T, [-139, -139, -139]) === 'non');
 test('résistance débranchée (111 °C) : rouge', juger(T, [111, 111, 111]) === 'non');
 test('fil jaune en l’air (valeur absurde) : rouge', juger(T, [55, 55, 55]) === 'non');
+test('lumière fixe : on demande de couvrir', juger(L, [3, 3, 3]) === 'action');
+test('lumière qui baisse quand on couvre : vert', juger(L, [3, 3, 1.2]) === 'ok');
+test('photorésistance débranchée : rouge', juger(L, [0, 0, 0]) === 'non');
+test('résistance débranchée : rouge', juger(L, [5, 5, 5]) === 'non');
 test('tension fixe : on demande de tourner', juger(U, [2.5, 2.5, 2.5]) === 'action');
 test('tension qui varie de plus de 1 V : vert', juger(U, [0.2, 1.1, 2.6]) === 'ok');
 

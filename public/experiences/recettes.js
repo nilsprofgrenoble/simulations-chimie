@@ -59,13 +59,13 @@
         '3 fils avec une pointe à chaque bout (mâle/mâle)'
       ],
       cablage: [
-        { piece: { id: 'pot', type: 'pot', a: 'c4', b: 'c6' }, titre: 'Posez le potentiomètre', texte: 'Ses trois pattes vont dans les colonnes 4, 5 et 6. S’il est plus large, gardez ensuite chaque fil dans la colonne de sa patte.',
+        { piece: { id: 'pot', type: 'pot', a: 'e4', b: 'e6', c: 'f5' }, titre: 'Posez le potentiomètre à cheval sur la rainure', texte: 'Deux pattes d’un côté (ligne e, colonnes 4 et 6), la patte seule en face (ligne f, colonne 5). Si la patte seule est vers vous ou loin de vous, c’est pareil : c’est elle qui va en f5. Si le vôtre est plus gros, gardez chaque fil dans la colonne et la moitié de plaque de sa patte.',
           pourquoi: 'Un potentiomètre est un pont diviseur réglable : en tournant le bouton, on choisit la tension de la patte du milieu.' },
-        { piece: { id: 'f5v', type: 'fil', couleur: 'rouge', a: 'P:5V', b: 'e4' }, titre: 'Fil rouge : de « 5V » à la première patte', texte: 'La carte doit être débranchée de l’ordinateur pendant le câblage.',
+        { piece: { id: 'f5v', type: 'fil', couleur: 'rouge', a: 'P:5V', b: 'b4' }, titre: 'Fil rouge : de « 5V » à la patte de la colonne 4', texte: 'La carte doit être débranchée de l’ordinateur pendant le câblage.',
           pourquoi: 'La broche 5V alimente le potentiomètre.' },
-        { piece: { id: 'fgnd', type: 'fil', couleur: 'noir', a: 'P:GND', b: 'e6' }, titre: 'Fil noir : de « GND » à la dernière patte', texte: 'La patte du milieu reste libre pour le moment.',
+        { piece: { id: 'fgnd', type: 'fil', couleur: 'noir', a: 'P:GND', b: 'b6' }, titre: 'Fil noir : de « GND » à la patte de la colonne 6', texte: 'La patte du milieu reste libre pour le moment.',
           pourquoi: 'GND est la masse, le 0 V. Il ferme le circuit.' },
-        { piece: { id: 'fa0', type: 'fil', couleur: 'jaune', a: 'P:A0', b: 'e5' }, titre: 'Fil jaune : de « A0 » à la patte du milieu', texte: 'C’est le fil qui apporte la mesure. Le montage est complet.',
+        { piece: { id: 'fa0', type: 'fil', couleur: 'jaune', a: 'P:A0', b: 'i5' }, titre: 'Fil jaune : de « A0 » à la patte seule', texte: 'Sous la rainure, dans la colonne 5. C’est le fil qui apporte la mesure. Le montage est complet.',
           pourquoi: 'A0 est une entrée analogique : elle lit la tension et la transforme en un nombre de 0 à 1023. Jamais plus de 5 V sur cette entrée.' }
       ],
       vigilance: 'Câbler carte débranchée. Jamais plus de 5 V (ni de tension négative) sur l’entrée A0.',
@@ -75,6 +75,41 @@
         const v = valeurs[valeurs.length - 1], r = valeurs.slice(-60);
         if (Math.max(...r) - Math.min(...r) >= 1) return { etat: 'ok', valeur: v, texte: virgule(v, 2) + ' V : la valeur suit le bouton. Tout marche.' };
         return { etat: 'action', valeur: v, texte: '« ' + virgule(v, 2) + ' V ». Tournez le bouton d’un bout à l’autre : la valeur doit changer. Si elle ne bouge pas, vérifiez le fil jaune (patte du milieu).' };
+      }
+    }
+    ,
+    {
+      id: 'lumiere', nom: 'La lumière', capteur: 'avec une photorésistance (mesure une tension, pas des lux)', duree: '5 fils et composants à placer',
+      programme: 'Mesure_lumiere', colonne: { nom: 'U lumière', unite: 'V' }, decimales: 2,
+      titre: 'Mesure de la lumière', sousTitre: 'Photorésistance et carte Arduino',
+      materiel: [
+        'Une carte Arduino Uno (ou compatible) et son câble USB',
+        'Une plaque d’essai (plaque à trous, sans soudure)',
+        'Une photorésistance (LDR)',
+        'Une résistance de 10 kΩ (anneaux marron, noir, orange)',
+        '3 fils avec une pointe à chaque bout (mâle/mâle)'
+      ],
+      cablage: [
+        { piece: { id: 'r', type: 'res', R: 10000, a: 'd5', b: 'd9' }, titre: 'Posez la résistance de 10 kΩ', texte: 'Elle n’a pas de sens : les deux pattes sont interchangeables.',
+          pourquoi: 'La carte ne sait lire qu’une tension. La résistance et la photorésistance forment un pont diviseur : il transforme une résistance qui change avec la lumière en une tension qui change.' },
+        { piece: { id: 'ldr', type: 'ldr', a: 'b3', b: 'b5' }, titre: 'Posez la photorésistance', texte: 'Elle n’a pas de sens non plus. Une patte rejoint la colonne de la résistance.',
+          pourquoi: 'La photorésistance est le capteur : sa résistance diminue quand elle reçoit plus de lumière. Les 5 trous d’une même colonne sont reliés entre eux sous la plaque.' },
+        { piece: { id: 'f5v', type: 'fil', couleur: 'rouge', a: 'P:5V', b: 'a3' }, titre: 'Fil rouge : de « 5V » à la photorésistance', texte: 'La carte doit être débranchée de l’ordinateur pendant le câblage.',
+          pourquoi: 'La broche 5V alimente le pont diviseur.' },
+        { piece: { id: 'fa0', type: 'fil', couleur: 'jaune', a: 'P:A0', b: 'a5' }, titre: 'Fil jaune : de « A0 » au point du milieu', texte: 'C’est le fil qui apporte la mesure à la carte.',
+          pourquoi: 'A0 est une entrée analogique : elle lit la tension aux bornes de la résistance. Plus il y a de lumière, plus cette tension est grande.' },
+        { piece: { id: 'fgnd', type: 'fil', couleur: 'noir', a: 'P:GND', b: 'a9' }, titre: 'Fil noir : de « GND » à la résistance', texte: 'Dernier fil : le montage est complet.',
+          pourquoi: 'GND est la masse, le 0 V. Il ferme le circuit.' }
+      ],
+      vigilance: 'Câbler carte débranchée. La tension mesurée croît avec l’éclairement mais n’est pas proportionnelle : ce n’est pas une mesure en lux (capteur non étalonné).',
+      avertissement: 'On mesure une tension qui monte avec la lumière, pas un éclairement en lux : la photorésistance n’est pas étalonnée et la relation n’est pas proportionnelle.',
+      geste: 'Couvrez la photorésistance avec la main : la valeur doit baisser.',
+      juger(valeurs) {
+        const v = valeurs[valeurs.length - 1], r = valeurs.slice(-60), m = mediane(valeurs.slice(-3));
+        if (m < 0.02) return { etat: 'non', valeur: v, texte: 'La carte ne reçoit rien. Vérifiez le fil rouge (5V) et les deux pattes de la photorésistance.' };
+        if (m > 4.98) return { etat: 'non', valeur: v, texte: 'La mesure est bloquée en haut. Vérifiez la résistance et le fil noir (GND).' };
+        if (Math.max(...r) - Math.min(...r) >= 0.5) return { etat: 'ok', valeur: v, texte: virgule(v, 2) + ' V : la valeur change avec la lumière. Tout marche.' };
+        return { etat: 'action', valeur: v, texte: '« ' + virgule(v, 2) + ' V ». Couvrez la photorésistance avec la main : la valeur doit baisser. Si elle ne bouge pas, vérifiez le fil jaune.' };
       }
     }
   ];

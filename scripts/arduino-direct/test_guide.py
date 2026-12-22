@@ -12,13 +12,14 @@ def test(nom, ok):
 SIM = open(os.path.join(ICI, 'carte_simulee.cjs'), encoding='utf-8').read()
 TEMP = ['t (s);T (°C)'] + [f'{i}.00;{21 + (0 if i < 14 else (i - 13) * 0.6):.2f}' for i in range(60)]
 TENS = ['t (s);U (V)'] + [f'{i * .5:.2f};{min(5, i * 0.15):.3f}' for i in range(60)]
+LUM = ['t (s);U lumière (V)'] + [f'{i * .5:.2f};{3 if i < 14 else 1.2:.3f}' for i in range(60)]
 def capture(page, nom):
     page.wait_for_timeout(250); page.screenshot(path=f'{CAP}/{nom}.png', full_page=True)
     test(nom + ' : pas de défilement horizontal', page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
 try:
     with sync_playwright() as p:
         nav = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
-        for rid, lignes, largeur in (('temperature', TEMP, 1366), ('tension', TENS, 390), ('temperature', TEMP, 390), ('tension', TENS, 1366)):
+        for rid, lignes, largeur in (('temperature', TEMP, 1366), ('tension', TENS, 390), ('temperature', TEMP, 390), ('tension', TENS, 1366), ('lumiere', LUM, 390), ('lumiere', LUM, 1366)):
             ctx = nav.new_context(viewport={'width': largeur, 'height': 800}); ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
             page = ctx.new_page(); erreurs = []
             page.on('pageerror', lambda e: erreurs.append(str(e))); page.on('console', lambda m: m.type == 'error' and erreurs.append(m.text + ' ' + str(m.location.get('url'))))
@@ -34,7 +35,7 @@ try:
                 page.wait_for_function('document.querySelector("#guide img.gdDessin").complete && document.querySelector("#guide img.gdDessin").naturalWidth > 0')
                 if n == 2: page.reload(); page.wait_for_selector('#guide img.gdDessin'); test(pre + ' : rechargement, on reste au même fil', f'Câblage 2/' in page.inner_text('#gdFil')); page.wait_for_timeout(300)
                 capture(page, f'{pre}-02-fil{n}'); page.click('#gdSuite')
-            test(pre + f' : {n} fils, un par écran', n == (5 if rid == 'temperature' else 4))
+            test(pre + f' : {n} fils, un par écran', n == (4 if rid == 'tension' else 5))
             page.wait_for_selector('#gdCopier:not([disabled])'); page.click('#gdCopier')
             test(pre + ' : programme copié', 'Serial.begin(9600)' in page.evaluate('navigator.clipboard.readText()'))
             capture(page, pre + '-03-programme'); page.click('#gdSuite')
@@ -62,7 +63,7 @@ try:
             if lien:
                 el = ctx.browser.new_context(viewport={'width': largeur, 'height': 800}).new_page(); el.goto(lien); el.wait_for_timeout(1500)
                 capture(el, pre + '-20-eleve')
-                test(pre + ' : l’élève voit le titre, sans « Guidez-moi »', ('température' in el.inner_text('#titrePage').lower() or 'tension' in el.inner_text('#titrePage').lower()) and not el.locator('#guide').count() and el.is_hidden('#entreeGuide'))
+                test(pre + ' : l’élève voit le titre, sans « Guidez-moi »', any(m in el.inner_text('#titrePage').lower() for m in ('température', 'tension', 'lumière')) and not el.locator('#guide').count() and el.is_hidden('#entreeGuide'))
                 el.context.close()
             ctx.close()
         # pannes : un seul conseil, au bon endroit

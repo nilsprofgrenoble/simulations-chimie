@@ -1779,8 +1779,8 @@ if (lienFiche && lienFiche.invalide) {
 // assistant du professeur (« Créer la vôtre ») : ?creer=1, ou lien de copie #c=…
 if (modeCreation && !modeGuide) { const s = document.createElement('script'); s.src = 'experiences/assistant-prof.js?v=20261222a'; document.body.appendChild(s); }
 if (modeGuide) {
-  const r = document.createElement('script'); r.src = 'experiences/recettes.js?v=20261222a';
-  r.onload = () => { const g = document.createElement('script'); g.src = 'experiences/guide.js?v=20261222a'; document.body.appendChild(g); };
+  const r = document.createElement('script'); r.src = 'experiences/recettes.js?v=20261222b';
+  r.onload = () => { const g = document.createElement('script'); g.src = 'experiences/guide.js?v=20261222b'; document.body.appendChild(g); };
   document.body.appendChild(r);
 }
 // page libre (ni TP, ni lien, ni assistant) : une porte vers « Guidez-moi »
