@@ -848,6 +848,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "U_eff = frac(U_max|sqrt(2))",
     "U_max = sqrt(2)·U_eff",
   ],
+  // 1re STI2D, « Oxydo-réduction, corrosion des matériaux, piles » : tension de piles identiques en série (loi des mailles, énergie électrique de 1re) ; électrons cédés d'après la demi-équation.
+  'sti1-redox': [
+    "U = n·U1",
+    "N_e = z·N",
+  ],
   'sti1-mecanique': [
     "v_moy = frac(Δx|Δt)",
     "v = frac(dx|dt)",

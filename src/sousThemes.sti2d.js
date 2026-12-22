@@ -76,6 +76,14 @@ export default {
     { id: 'sti1sig-efficace', nom: 'Valeur moyenne, valeur efficace et puissance', capacite: 'Mesurer la valeur moyenne […], la valeur efficace d’une tension électrique, d’une intensité électrique dans un circuit.',
       refs: ['37:prevoir:sti1sig-ana-semelles', '77:plausible:sti1sig-val-miroir', '77:plausible:sti1sig-val-fer', '36:sti1sig-calcul'] },
   ],
+  'sti1-redox': [
+    { id: 'sti1pile-transfert', nom: 'Oxydant, réducteur et transfert d’électrons', capacite: 'À partir d’expériences ou de données expérimentales, identifier un transfert d’électrons entre des espèces chimiques. Définir et distinguer un oxydant, un réducteur, une oxydation, une réduction et un couple oxydant/réducteur.',
+      refs: ['34:sti1pile-sapp-compte-rendu', '37:prevoir:sti1pile-ana-clou', '36:sti1pile-calcul'] },
+    { id: 'sti1pile-equation', nom: 'Demi-équations et équation de la réaction', capacite: 'Écrire l’équation d’une réaction d’oxydoréduction, les deux couples oxydant/réducteur étant donnés.',
+      refs: ['77:plausible:sti1pile-val-charges', '37:prevoir:sti1pile-ana-percee'] },
+    { id: 'sti1pile-pile', nom: 'Fonctionnement d’une pile', capacite: 'Analyser le fonctionnement d’une pile en termes de transfert d’électrons et de réaction d’oxydo-réduction. Étudier le fonctionnement d’une pile.',
+      refs: ['34:sti1pile-sapp-bouton', '37:prevoir:sti1pile-ana-negatif', '37:prevoir:sti1pile-ana-jonction', '77:plausible:sti1pile-val-traversee', '77:plausible:sti1pile-val-cuivre'] },
+  ],
   'sti2-mecanique': [
     { id: 'sti2dyn-acc', nom: 'De l’accélération aux forces', capacite: 'Déterminer, à partir de l’accélération, la résultante des forces appliquées à un système dont le mouvement est rectiligne.',
       refs: ['34:sti2dyn-sapp-tram', '37:prevoir:sti2dyn-ana-ascenseur', '77:plausible:sti2dyn-val-scooter', '36:sti2dyn-calcul'] },

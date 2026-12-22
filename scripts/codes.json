@@ -4778,5 +4778,15 @@
  "77:plausible:sti2iso-val-oeufs": "VAL1187",
  "77:plausible:sti2iso-val-cinema": "VAL1188",
  "77:plausible:sti2iso-val-parts": "VAL1189",
- "36:sti2iso-calcul": "REA473"
+ "36:sti2iso-calcul": "REA473",
+ "34:sti1pile-sapp-bouton": "SAPP1125",
+ "34:sti1pile-sapp-compte-rendu": "SAPP1126",
+ "37:prevoir:sti1pile-ana-clou": "ANA1995",
+ "37:prevoir:sti1pile-ana-negatif": "ANA1996",
+ "37:prevoir:sti1pile-ana-jonction": "ANA1997",
+ "37:prevoir:sti1pile-ana-percee": "ANA1998",
+ "77:plausible:sti1pile-val-charges": "VAL1190",
+ "77:plausible:sti1pile-val-traversee": "VAL1191",
+ "77:plausible:sti1pile-val-cuivre": "VAL1192",
+ "36:sti1pile-calcul": "REA474"
 }

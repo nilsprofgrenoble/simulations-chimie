@@ -179,7 +179,7 @@ const CHAPITRES_1STI2D = [
   { id: 'sti1-lumiere', niveau: '1STI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-materiaux', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🧱 Propriétés des matériaux et organisation de la matière', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-combustions', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [], domaines: [], aVenir: true },
-  { id: 'sti1-redox', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction, corrosion des matériaux, piles', sims: [], domaines: [], aVenir: true },
+  { id: 'sti1-redox', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction, corrosion des matériaux, piles', sims: [477], domaines: ['Pile et transfert d’électrons (1re STI2D)'] },
   { id: 'sti1-onde', niveau: '1STI2D', rubrique: 'Ondes et information', label: '🌊 Notion d’onde', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-son', niveau: '1STI2D', rubrique: 'Ondes et information', label: '🔊 Ondes sonores', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-em', niveau: '1STI2D', rubrique: 'Ondes et information', label: '📡 Ondes électromagnétiques', sims: [], domaines: [], aVenir: true },

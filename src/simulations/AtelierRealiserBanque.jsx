@@ -3478,6 +3478,35 @@ function genSti1sigCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Valeur moyenne : aire sous la courbe pendant une période, divisée par la période.', 'Sinusoïde sans composante continue : U_eff = frac(U_max|√2).', 'La valeur efficace sert à prévoir une puissance, pas la valeur moyenne.'] };
 }
+// Sim 477 (première STI2D) : électrons cédés par N atomes d'un métal, ou tension de piles identiques en série : expression littérale puis un seul calcul
+function genSti1pileCalcul() {
+  let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir;
+  if (Math.random() < 0.5) {
+    const [objet, n, U] = tire([['une lampe frontale', 2, 1.5], ['un détecteur de fumée', 6, 1.5], ['un poste de radio', 4, 1.5], ['une télécommande de grue', 4, 1.2], ['un multimètre d’atelier', 6, 1.5], ['une lampe de chantier', 8, 1.2], ['un jouet télécommandé', 5, 1.2], ['une serrure électronique', 4, 1.6]]);
+    vrai = n * U; unite = 'V'; quoi = 'la tension U de l’ensemble';
+    intro = <>Dans {objet}, n = <b>{n}</b> piles identiques sont placées <b>en série</b>. Chacune a une tension U<sub>1</sub> = <b>{FM.nbf(U, 1)}{NB}V</b>.</>;
+    opts = [<>U = n × U<sub>1</sub></>, <>U = <Frac haut={<>U<sub>1</sub></>} bas="n" /></>, <>U = n + U<sub>1</sub></>, <>U = U<sub>1</sub></>];
+    aide = <>En série, les tensions des piles s’ajoutent.</>;
+    pieges = [[U / n, 'En série, les tensions s’ajoutent, elles ne se partagent pas.'], [n + U, 'On multiplie la tension d’une pile par le nombre de piles.'], [U, 'C’est la tension d’une seule pile.'], [(n - 1) * U, 'Il manque une pile dans votre calcul.']];
+    expl = <>U = {n} × {FM.nbf(U, 1)} = <b>{FM.nbf(vrai, 1)}{NB}V</b>.</>;
+    retenir = ['Piles en série : les tensions s’ajoutent.', 'Le pôle + d’une pile est relié au pôle − de la suivante.'];
+  } else {
+    const [objet, metal, demi, z] = tire([['une pile de lampe de poche', 'zinc', 'Zn → Zn²⁺ + 2 e⁻', 2], ['une pile à l’aluminium', 'aluminium', 'Al → Al³⁺ + 3 e⁻', 3], ['une pile au magnésium de gilet de sauvetage', 'magnésium', 'Mg → Mg²⁺ + 2 e⁻', 2], ['une pile au lithium de montre', 'lithium', 'Li → Li⁺ + e⁻', 1]]);
+    const m = tire([1.5, 2, 2.5, 3, 4]), p = tire([19, 20]);
+    vrai = z * m * 10 ** p; unite = 'électrons'; quoi = 'le nombre N(e⁻) d’électrons cédés';
+    intro = <>Dans {objet}, N = <b>{FM.nbf(m, 1)} × 10<sup>{p}</sup></b> atomes de {metal} réagissent au pôle −. Demi-équation : <b style={{ whiteSpace: 'nowrap' }}>{demi}</b>. On note z le nombre d’électrons cédés par un atome.</>;
+    opts = [<>N(e⁻) = z × N</>, <>N(e⁻) = <Frac haut="N" bas="z" /></>, <>N(e⁻) = z + N</>, <>N(e⁻) = <Frac haut="z" bas="N" /></>];
+    aide = <>La demi-équation donne z, le nombre d’électrons cédés par un seul atome. Une puissance de dix se saisit ainsi : 3,0e20.</>;
+    pieges = z === 1 ? [[2 * vrai, 'Lisez la demi-équation : combien d’électrons cède un atome ?'], [vrai / 10, 'Vérifiez la puissance de dix.'], [vrai * 10, 'Vérifiez la puissance de dix.']] : [[m * 10 ** p, 'C’est le nombre d’atomes : chacun cède plusieurs électrons.'], [m * 10 ** p / z, 'Chaque atome cède z électrons : on multiplie.'], [vrai / 10, 'Vérifiez la puissance de dix.'], [vrai * 10, 'Vérifiez la puissance de dix.']];
+    expl = <>Ici z = {z} : N(e⁻) = {z} × {FM.nbf(m, 1)} × 10<sup>{p}</sup> = <b>{FM.nbf(z * m, 1)} × 10<sup>{p}</sup></b> électrons.</>;
+    retenir = ['La demi-équation donne le nombre d’électrons cédés par chaque atome.', 'Au pôle −, le métal est oxydé : il est consommé.'];
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez d’un seul coup <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir };
+}
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {
   const cas = tire([
@@ -10995,6 +11024,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
+  { id: 'sti1pile-calcul', groupe: 'Formules', titre: 'Électrons cédés ou piles en série : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1pileCalcul, domaine: 'Pile et transfert d’électrons (1re STI2D)' },
   { id: 'sti1f-calcul', groupe: 'Formules', titre: 'Énergie cinétique, travail ou puissance : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1fCalcul, domaine: 'Forces, travail et énergie d’un véhicule (1re STI2D)' },
   { id: 'sti2dyn-calcul', groupe: 'Formules', titre: 'Accélération, force motrice ou résistance de l’air : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2dynCalcul, domaine: 'Principe fondamental de la dynamique (Tle STI2D)' },
   { id: 'sti2p-calcul', groupe: 'Formules', titre: 'Mur isolé : expression littérale du flux thermique, puis un seul calcul (terminale STI2D)', gen: genSti2pCalcul, domaine: 'Parois et isolation (Tle STI2D)' },
