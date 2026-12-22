@@ -56,6 +56,17 @@ function Ballon() {
   );
 }
 
+// Smiley dessiné (le site n'utilise pas d'emoji)
+function Sourire() {
+  return (
+    <svg className="ap-sourire" viewBox="0 0 24 24" role="img" aria-label="sourire">
+      <circle cx="12" cy="12" r="10.5" fill="#f5a31a"/>
+      <circle cx="8.4" cy="9.6" r="1.6" fill="#3a2500"/><circle cx="15.6" cy="9.6" r="1.6" fill="#3a2500"/>
+      <path d="M6.8 13.8q5.2 6 10.4 0" fill="none" stroke="#3a2500" strokeWidth="1.9" strokeLinecap="round"/>
+    </svg>
+  );
+}
+
 function Poste({ portrait, titre, annonce, bouton, corps, children }) {
   return (
     <article className="ap-poste">
@@ -111,7 +122,7 @@ export function SimulationAPropos() {
         </div>
         <div className="ap-contrat">
           <h3>Ce que vous y gagnez</h3>
-          <p>Votre portrait dans le cadre (photo ou dessin, au choix), votre nom, votre établissement et ma reconnaissance éternelle. Salaire : zéro, comme le mien. Vous donnez le temps que vous voulez, et vous arrêtez quand vous voulez.</p>
+          <p>Votre portrait dans le cadre (photo ou dessin, au choix), votre nom, votre établissement et ma reconnaissance{' '}<span className="ap-insecable">éternelle <Sourire/></span>. Vous donnez le temps que vous voulez, et vous arrêtez quand vous voulez.</p>
         </div>
       </section>
 

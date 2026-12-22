@@ -57,3 +57,5 @@
 .ap-contrat p { margin: 0; color: #fff; font-size: 16px; line-height: 1.6; max-width: 80ch; }
 @media (max-width: 900px) { .ap-postes { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .ap-poste, .ap-contrat { border-radius: 22px; padding: 20px; } }
+.ap-insecable { white-space: nowrap; }
+.ap-sourire { width: 1.25em; height: 1.25em; vertical-align: -.25em; }
