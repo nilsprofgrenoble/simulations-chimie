@@ -20,6 +20,7 @@ const L = 360, H = 225;   // taille finale (16/10)
 // region : {x,y,w,h} en pixels de page (fenêtre 1100 px, page non défilée) filmée à la place du schéma ; curseurN : rang du curseur à balayer ;
 // n, fps : nombre d'images et cadence ; attente : ms d'attente avant la prise de vue ; sansExploration : ne pas cliquer sur « Exploration libre »
 const CONFIG = {
+  471: { svg: 'Schéma électrique', curseur: false, n: 20, fps: 8, attente: 600 },
   470: { svg: 'Voiture sur une route', curseur: false, n: 24, fps: 8, attente: 300 },
   469: { svg: 'Voiture roulant', zone: { x: 0, y: 0, w: 2000, h: 2000 }, curseur: false, n: 20, fps: 8, attente: 300 },
   468: { svg: 'Tramway', zone: { x: 0, y: 0, w: 2000, h: 2000 }, bouton: 'Lancer le trajet', curseur: false, n: 28, fps: 8, attente: 100 },
