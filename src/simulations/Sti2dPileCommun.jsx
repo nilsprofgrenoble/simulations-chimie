@@ -10,8 +10,10 @@
 //        red et ox : objets { m: 'Zn', ion: 'Zn²⁺', z: 2 }, couleurs prises dans METAL et IONS (à compléter pour un nouvel élément).
 //   <Plaque x y0 y1 metal largeur use depot/> : lame de métal ; use (0 à 1) la creuse, depot (0 à 1) la couvre du métal couleurDepot.
 //   <Pole x y plus/> : pastille + ou − . <VoltmetrePile valeur borneV …/> : voltmètre, borne COM à gauche et borne V à droite.
+//   <Bandeau eq/> (HTML) : l'équation encadrée, au-dessus de la scène. <Pas nom v set min max/> (HTML) : réglage par − et +.
 //   <Equation eq fleche/> (HTML, pas SVG) : équation { g: [[k, espèce, état]…], d: […] } qui passe à la ligne entre deux termes.
 import { useId } from "react";
+import { stylePetitBouton } from "../commun";
 
 export const NB = '\u00a0', ENCRE = '#0f172a', GRIS = '#475569', VERT = '#15803d', ORANGE = '#c2410c', BLEU = '#0369a1', ROUGE = '#b91c1c', VIOLET = '#6d28d9';
 export const lisible = { stroke: '#fff', strokeWidth: 4, paintOrder: 'stroke', strokeLinejoin: 'round' };
@@ -113,3 +115,13 @@ export function Equation({ eq, fleche = '→', etats = true, taille = 17 }) {
   const cote = l => l.map((x, i) => <span key={i} style={{ whiteSpace: 'nowrap' }}>{i > 0 && <>+{NB}</>}{partie(x, etats)} </span>);
   return <span style={{ fontSize: taille, fontWeight: 700, lineHeight: 1.6, color: ENCRE }}>{cote(eq.g)}<span style={{ whiteSpace: 'nowrap' }}>{fleche} </span>{cote(eq.d)}</span>;
 }
+
+// L'équation de la réaction, au-dessus de la scène dès qu'elle est trouvée
+export const Bandeau = ({ eq }) => <div data-equation="1" style={{ background: '#fff', border: `1.5px solid ${VERT}`, borderRadius: 12, textAlign: 'center', padding: '4px 8px' }}><Equation eq={eq}/></div>;
+// Réglage par − et + (nombre d'électrons, multiplicateur)
+export const Pas = ({ nom, v, set, min = 1, max = 6 }) => (
+  <span role="group" aria-label={nom} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+    <button type="button" aria-label={`Diminuer : ${nom}`} disabled={v <= min} onClick={() => set(v - 1)} style={{ ...stylePetitBouton(false, BLEU), minWidth: 44, minHeight: 44, fontSize: 19, opacity: v <= min ? 0.4 : 1 }}>−</button>
+    <strong aria-live="polite" style={{ minWidth: 30, textAlign: 'center', fontSize: 18 }}>{v}</strong>
+    <button type="button" aria-label={`Augmenter : ${nom}`} disabled={v >= max} onClick={() => set(v + 1)} style={{ ...stylePetitBouton(false, BLEU), minWidth: 44, minHeight: 44, fontSize: 19, opacity: v >= max ? 0.4 : 1 }}>+</button>
+  </span>);

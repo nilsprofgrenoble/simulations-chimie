@@ -5,7 +5,7 @@ import { Pic } from "../Pictos";
 import { useEtroit, Seg } from "./exploAnim";
 import { StyleForces, useHorloge } from "./Sti1ForcesScenes";
 import * as M from "./sti1PileModele";
-import { Equation, VITESSE, VERT, ORANGE, BLEU } from "./Sti2dPileCommun";
+import { Equation, Bandeau, Pas, VITESSE, VERT, ORANGE, BLEU } from "./Sti2dPileCommun";
 import { SceneContact, ScenePile, DeuxLoupes, SceneLigne, SvgCarteEspeces, SvgCartePile, SvgCarteSens, SvgCarteEquation, SvgCarteSerie } from "./Sti1PileScenes";
 
 // ====================================================
@@ -27,15 +27,6 @@ const F_SERIE = <Formule><mi>U</mi><mo>=</mo><msub><mi>U</mi><mn>1</mn></msub><m
 // Téléphone, schéma collé en bas : place pour l'équation et la légende, et pour le bouton « Replier » à droite de l'équation
 const STYLE_ETROIT = '@media (max-width: 700px) { [data-scene-haut]:has(.sp-pile) { max-height: 46vh; } [data-scene-haut] .sp-pile [data-equation] { padding-right: 94px !important; } [data-scene-haut] .sp-pile [data-equation] > span { font-size: 15px !important; } }';
 
-// L'équation de la réaction, au-dessus de la scène dès qu'elle est trouvée
-const Bandeau = ({ eq }) => <div data-equation="1" style={{ ...BLOC, borderColor: VERT, textAlign: 'center', padding: '4px 8px' }}><Equation eq={eq}/></div>;
-// Réglage par − et + (nombre d'électrons, multiplicateur)
-const Pas = ({ nom, v, set, min = 1, max = 6 }) => (
-  <span role="group" aria-label={nom} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-    <button type="button" aria-label={`Diminuer : ${nom}`} disabled={v <= min} onClick={() => set(v - 1)} style={{ ...stylePetitBouton(false, BLEU), minWidth: 44, minHeight: 44, fontSize: 19, opacity: v <= min ? 0.4 : 1 }}>−</button>
-    <strong aria-live="polite" style={{ minWidth: 30, textAlign: 'center', fontSize: 18 }}>{v}</strong>
-    <button type="button" aria-label={`Augmenter : ${nom}`} disabled={v >= max} onClick={() => set(v + 1)} style={{ ...stylePetitBouton(false, BLEU), minWidth: 44, minHeight: 44, fontSize: 19, opacity: v >= max ? 0.4 : 1 }}>+</button>
-  </span>);
 const Points = ({ n }) => <span aria-hidden="true" style={{ whiteSpace: 'nowrap' }}>{Array.from({ length: n }, (_, i) => <span key={i} style={{ display: 'inline-block', width: 13, height: 13, borderRadius: 7, background: VERT, marginRight: 3, verticalAlign: -1 }}/>)}</span>;
 // Constructeur d'équation : deux demi-équations, leurs multiplicateurs ; aide : compte des électrons cédés et captés
 function Constructeur({ red, ox, a, b, setA, setB, aide = true }) {

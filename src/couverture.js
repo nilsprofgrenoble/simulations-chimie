@@ -273,7 +273,7 @@ export const COUVERTURE = [
     { th: 'Énergie', t: 'Énergie transportée par la lumière (STI2D)', e: 'avenir' },
     { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (STI2D)', e: 'avenir' },
     { th: 'Matière et matériaux', t: 'Combustions (STI2D)', e: 'avenir' },
-    { th: 'Matière et matériaux', t: 'Oxydo-réduction : piles, accumulateurs et piles à combustible (STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Oxydo-réduction : piles, accumulateurs et piles à combustible (STI2D)', e: 'partiel', chap: 'sti2-redox', reste: 'charge et décharge d’un accumulateur' },
     { th: 'Matière et matériaux', t: 'Réactions chimiques acido-basiques (STI2D)', e: 'avenir' },
     { th: OND, t: 'Notion d’onde : spectre d’amplitude, transmission d’un signal (STI2D)', e: 'ok', chap: 'sti2-onde' },
     { th: OND, t: 'Ondes sonores (STI2D)', e: 'ok', chap: 'sti2-son' },

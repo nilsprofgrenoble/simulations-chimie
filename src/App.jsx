@@ -73,6 +73,7 @@ const SimulationSignauxSti1 = paresseux(() => import("./simulations/Sti1Signaux"
 const SimulationPuissancesSti2d = paresseux(() => import("./simulations/Sti2dPuissances"), "SimulationPuissancesSti2d");
 const SimulationSpectreSti2d = paresseux(() => import("./simulations/Sti2dSpectre"), "SimulationSpectreSti2d");
 const SimulationNiveauSti2d = paresseux(() => import("./simulations/Sti2dNiveau"), "SimulationNiveauSti2d");
+const SimulationPacSti2d = paresseux(() => import("./simulations/Sti2dPac"), "SimulationPacSti2d");
 const SimulationPileSti1 = paresseux(() => import("./simulations/Sti1Pile"), "SimulationPileSti1");
 const SimulationIsolationSti2d = paresseux(() => import("./simulations/Sti2dIsolation"), "SimulationIsolationSti2d");
 const SimulationForcesSti1 = paresseux(() => import("./simulations/Sti1Forces"), "SimulationForcesSti1");
@@ -1012,6 +1013,7 @@ const SIMULATIONS = [
   { id:473, label:"Régime sinusoïdal : puissance active, puissance apparente et facteur de puissance", niveau:"TSTI2D", icon:"📈", color:"#1d4ed8", component: SimulationPuissancesSti2d },   // Tle STI2D
   { id:474, label:"Spectre d’un signal périodique : fondamental, harmoniques et timbre", niveau:"TSTI2D", icon:"🎹", color:"#0e7490", component: SimulationSpectreSti2d },   // Tle STI2D
   { id:475, label:"Niveau sonore : décibels, oreille et protection auditive", niveau:"TSTI2D", icon:"🔊", color:"#4338ca", component: SimulationNiveauSti2d },   // Tle STI2D
+  { id:478, label:"Pile à combustible : du dihydrogène à l’électricité", niveau:"TSTI2D", icon:"💧", color:"#0f766e", component: SimulationPacSti2d },   // Tle STI2D
   { id:477, label:"Pile : du transfert d’électrons au courant électrique", niveau:"1STI2D", icon:"🔋", color:"#15803d", component: SimulationPileSti1 },   // 1re STI2D
   { id:476, label:"Isolation acoustique : réfléchir, absorber, transmettre", niveau:"TSTI2D", icon:"🧱", color:"#b45309", component: SimulationIsolationSti2d },   // Tle STI2D
   { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D

@@ -67,6 +67,7 @@ export const NOTIONS = {
   'redox-base':      { label: 'Couple oxydant/réducteur et demi-équation', sims: [378, 156], prog: '1G : « Établir une équation de la réaction entre un oxydant et un réducteur, les couples… étant donnés. » ; TSTL PCM (sim 378, à relire dans programme_PCM_TSTL)' },
   'redox-milieu':    { label: 'Équation rédox en milieu acide ou basique', sims: [294], prog: 'TSTL SPCL : « Écrire l’équation d’une réaction d’oxydo-réduction en milieu acide ou basique. »' },
   'pile':            { label: 'Pile : polarité et fonctionnement', sims: [305, 132], prog: 'TG : « Modéliser et schématiser… le fonctionnement d’une pile. » ; TSTL PCM (sim 305, à relire)' },
+  'pile-sti':        { label: 'Pile : oxydant, réducteur, sens des électrons', sims: [477], prog: '1STI2D : « Analyser le fonctionnement d’une pile en termes de transfert d’électrons et de réaction d’oxydo-réduction. »' },
   'nernst':          { label: 'Potentiel d’un couple, relation de Nernst', sims: [292], prog: 'TSTL SPCL : « Déterminer le potentiel d’un couple donné en utilisant la relation de Nernst… »' },
   'potentiometrie':  { label: 'Courbe de titrage potentiométrique', sims: [297], prog: 'TSTL SPCL : « Interpréter l’allure d’une courbe de titrage potentiométrique. »' },
   'courbes-iE':      { label: 'Courbes courant-potentiel', sims: [29], prog: 'BTS : « Justifier les choix de courant ou de tension… en utilisant les courbes courant-potentiel. »' },
@@ -213,7 +214,7 @@ const PAR_THEME = {
   QTE: [180, 178, 179, 61, 62, 196, 1, 152, 153, 157, 420, 457],
   STR: [57, 58, 63, 203, 202, 154, 155, 158, 53, 421, 423, 123, 184, 310, 73, 74],
   AB: [419, 121, 129, 130, 131, 134, 188, 138, 139, 141, 142, 143, 147, 148, 149],
-  OX: [477, 156, 132, 133, 292, 293, 294, 305, 350, 351, 378, 29],
+  OX: [477, 478, 156, 132, 133, 292, 293, 294, 305, 350, 351, 378, 29],
   CIN: [424, 122, 125, 187, 309, 311, 312, 376, 377, 441, 443, 446],
   ORG: [102, 354, 355, 356, 422, 172, 173, 210, 241, 186, 137, 145, 144, 92, 318, 319, 320, 93, 94, 95, 96, 97, 98, 99, 439, 438, 437],
   LAB: [197, 204, 109, 112, 353, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 7, 41, 42, 189, 86, 90, 434, 440, 445, 447, 455, 458],
@@ -521,6 +522,7 @@ const PRE = {
   472: ['puissance-electrique', 'loi-ohm'],
   474: [],   // Tle STI2D : porte d’entrée
   475: [],   // Tle STI2D : porte d’entrée
+  478: ['pile-sti', 'mole'],   // Tle STI2D
   477: [],   // 1re STI2D : porte d’entrée
   476: [],   // Tle STI2D : les décibels sont rappelés dans la simulation
   473: ['puissance-electrique'],   // Tle STI2D
