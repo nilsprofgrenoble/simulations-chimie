@@ -7,8 +7,8 @@ import { CHAPITRES, NIVEAUX_CHAPITRES } from './chapitres.js'
 
 export const NOM_SITE = 'Paillasse virtuelle'
 export const ADRESSE_SITE = 'https://paillasse-virtuelle.fr/'
-export const TITRE_ACCUEIL = `Simulations et exercices de physique-chimie (lycée, BTS) — ${NOM_SITE}`
-export const DESCRIPTION_ACCUEIL = 'Simulations et exercices de physique-chimie gratuits, de la Seconde au BTS : Première et Terminale générales, STL, STI2D. Pour les enseignants et leurs élèves.'
+export const TITRE_ACCUEIL = `Animations, simulations et exercices de physique-chimie — ${NOM_SITE}`
+export const DESCRIPTION_ACCUEIL = 'Animations, simulations (TP virtuels) et exercices corrigés de physique-chimie, gratuits, de la Seconde au BTS : Première et Terminale générales, STL, STI2D. Pour les enseignants et leurs élèves.'
 const NIVEAUX = { '2GT': 'Seconde', '1G': 'Première', '1STL': 'Première STL', '1STI2D': 'Première STI2D', TG: 'Terminale générale', TSTL: 'Terminale STL', TSTI2D: 'Terminale STI2D', BTS: 'BTS Métiers de la chimie (post-bac, utilisable en IUT)' }
 
 
@@ -34,9 +34,9 @@ export function referencementSimulation(s) {
   const niv = NIVEAUX[s.niveau]
   const suffixe = ` — ${NOM_SITE}`
   const serie = ARDUINO_SERIE[s.id]
-  const libelle = serie ? `${s.label} · ${serie.complement}` : niv ? `${s.label} · simulation de physique-chimie, ${s.niveau === 'BTS' ? 'BTS' : niv}` : s.label
+  const libelle = serie ? `${s.label} · ${serie.complement}` : niv ? `${s.label} · animation et simulation, physique-chimie ${s.niveau === 'BTS' ? 'BTS' : niv}` : s.label
   const titre = (libelle.length + suffixe.length < 120 ? libelle : libelle.slice(0, 118 - suffixe.length).replace(/[\s,:;]+\S*$/, '') + '…') + suffixe   // titre de page ≤ 119 caractères
-  const prefixe = niv && !serie ? `Physique-chimie, ${niv} : ` : ''
+  const prefixe = niv && !serie ? `Animation, physique-chimie ${niv} : ` : ''
   const description = serie ? serie.description : `${prefixe}${resume(DESCRIPTIONS[s.label], Math.min(155, 186 - prefixe.length)) || `${s.label}, simulation interactive avec parcours guidé, exploration libre et défi.`}`
   const adresse = ADRESSE_SITE + cheminSimulation(s.id, s.label, '')   // base vide : ADRESSE_SITE contient déjà le chemin de base
   const donnees = {
@@ -59,8 +59,8 @@ export const chapitresIndexables = () => CHAPITRES.filter(chapitreIndexable)
 
 export function referencementChapitre(c, sims) {
   const niv = niveauChapitre(c), nom = nomChapitre(c), liste = simsDuChapitre(c, sims)
-  const titre = `${nom} : simulations et exercices, ${niv} — ${NOM_SITE}`
-  const description = resume(`Physique-chimie, ${niv}, « ${nom} » : simulations interactives et exercices. ${liste.map(s => s.label).join(', ')}.`, 185)
+  const titre = `${nom} : animations, simulations et exercices corrigés, ${niv} — ${NOM_SITE}`
+  const description = resume(`Physique-chimie, ${niv}, « ${nom} » : animations, simulations et exercices corrigés. ${liste.map(s => s.label).join(', ')}.`, 185)
   const adresse = ADRESSE_SITE + cheminChapitre(c.id, '')
   const donnees = {
     '@context': 'https://schema.org', '@type': 'LearningResource', name: nom, description, url: adresse,
@@ -72,6 +72,6 @@ export function referencementChapitre(c, sims) {
 
 export const LISTE_CHAPITRES = {
   titre: `Tous les chapitres de physique-chimie, de la Seconde au BTS — ${NOM_SITE}`,
-  description: 'La liste des chapitres de physique-chimie (Seconde, Première, Terminale, STL, STI2D, BTS) avec leurs simulations interactives et leurs exercices.',
+  description: 'La liste des chapitres de physique-chimie (Seconde, Première, Terminale, STL, STI2D, BTS) avec leurs animations, simulations et exercices corrigés.',
   adresse: ADRESSE_SITE + cheminChapitres(''),
 }

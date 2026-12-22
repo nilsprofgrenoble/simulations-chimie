@@ -75,7 +75,7 @@ for (const s of sims.filter(x => aAdressePropre(x.id))) {
   assert.ok(r.adresse.startsWith('https://paillasse-virtuelle.fr/sim/') && r.adresse.endsWith('/'));
   assert.equal(r.donnees.url, r.adresse);
 }
-assert.equal(referencementSimulation({ id: 2, label: 'Titrage direct', niveau: '1G' }).titre, 'Titrage direct · simulation de physique-chimie, Première — Paillasse virtuelle');
+assert.equal(referencementSimulation({ id: 2, label: 'Titrage direct', niveau: '1G' }).titre, 'Titrage direct · animation et simulation, physique-chimie Première — Paillasse virtuelle');
 
 // pages de chapitre : adresse propre, titres distincts, et « ?sim=82&chap=… » toujours lu
 assert.equal(idDepuisChemin('/chapitre/2gt-son/'), 82);

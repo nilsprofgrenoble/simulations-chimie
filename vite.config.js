@@ -48,14 +48,14 @@ function pageDeSimulation(indexHtml, s, toutes) {
   const chapitres = CHAPITRES.filter(c => c.sims.includes(s.id))
   const voisines = [...new Map(chapitres.flatMap(c => simsDuChapitre(c, toutes)).filter(t => t.id !== s.id).map(t => [t.id, t])).values()]
   const serie = ARDUINO_SERIE[s.id] ? toutes.filter(t => ARDUINO_SERIE[t.id] && t.id !== s.id && !voisines.some(v => v.id === t.id)) : []
-  return page(indexHtml, r, `<h1>${esc(s.label)}</h1>${r.texteLong ? `<p>${esc(r.texteLong)}</p>` : ''}<p>Simulation interactive et gratuite de la ${NOM_SITE}.</p>`
+  return page(indexHtml, r, `<h1>${esc(s.label)}</h1>${r.texteLong ? `<p>${esc(r.texteLong)}</p>` : ''}<p>Animation interactive et simulation gratuite de la ${NOM_SITE} (TP virtuel de physique-chimie), avec des exercices corrigés.</p>`
     + (chapitres.length ? `<h2>Chapitres</h2>${listeLiens(chapitres.map(c => [...lienChapitre(c), niveauChapitre(c)]))}` : '')
     + (voisines.length + serie.length ? `<h2>Simulations voisines</h2>${listeLiens([...voisines, ...serie].map(lienSim))}` : '')
     + liensDeBas())
 }
 
 const pageDeChapitre = (indexHtml, c, toutes) => page(indexHtml, referencementChapitre(c, toutes),
-  `<h1>${esc(nomChapitre(c))}</h1><p>Physique-chimie, ${esc(niveauChapitre(c))} : simulations interactives et exercices par compétence, gratuits.</p><h2>Simulations du chapitre</h2>`
+  `<h1>${esc(nomChapitre(c))}</h1><p>Physique-chimie, ${esc(niveauChapitre(c))} : animations, simulations (TP virtuels) et exercices corrigés par compétence, gratuits.</p><h2>Simulations du chapitre</h2>`
   + listeLiens(simsDuChapitre(c, toutes).map(s => [...lienSim(s), referencementSimulation(s).texteLong])) + liensDeBas())
 
 const pageListeChapitres = indexHtml => page(indexHtml, LISTE_CHAPITRES, '<h1>Tous les chapitres de physique-chimie</h1>'
