@@ -852,6 +852,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
   'sti1-redox': [
     "U = n·U1",
     "N_e = z·N",
+    "e = v·t",
+    "t = frac(m|v)",
   ],
   'sti1-mecanique': [
     "v_moy = frac(Δx|Δt)",

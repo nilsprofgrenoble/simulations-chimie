@@ -76,6 +76,7 @@ const SimulationNiveauSti2d = paresseux(() => import("./simulations/Sti2dNiveau"
 const SimulationChoixSti2d = paresseux(() => import("./simulations/Sti2dChoix"), "SimulationChoixSti2d");
 const SimulationAccuSti2d = paresseux(() => import("./simulations/Sti2dAccu"), "SimulationAccuSti2d");
 const SimulationPacSti2d = paresseux(() => import("./simulations/Sti2dPac"), "SimulationPacSti2d");
+const SimulationCorrosionSti1 = paresseux(() => import("./simulations/Sti1Corrosion"), "SimulationCorrosionSti1");
 const SimulationPileSti1 = paresseux(() => import("./simulations/Sti1Pile"), "SimulationPileSti1");
 const SimulationIsolationSti2d = paresseux(() => import("./simulations/Sti2dIsolation"), "SimulationIsolationSti2d");
 const SimulationForcesSti1 = paresseux(() => import("./simulations/Sti1Forces"), "SimulationForcesSti1");
@@ -1018,6 +1019,7 @@ const SIMULATIONS = [
   { id:480, label:"Pile ou accumulateur ? Énergie stockée et choix d’une batterie", niveau:"TSTI2D", icon:"🔋", color:"#1d4ed8", component: SimulationChoixSti2d },   // Tle STI2D
   { id:479, label:"Accumulateur : décharge, charge et bilan de matière", niveau:"TSTI2D", icon:"🔋", color:"#6d28d9", component: SimulationAccuSti2d },   // Tle STI2D
   { id:478, label:"Pile à combustible : du dihydrogène à l’électricité", niveau:"TSTI2D", icon:"💧", color:"#0f766e", component: SimulationPacSti2d },   // Tle STI2D
+  { id:481, label:"Corrosion : comprendre et protéger un métal", niveau:"1STI2D", icon:"🛡️", color:"#9a4312", component: SimulationCorrosionSti1 },   // 1re STI2D
   { id:477, label:"Pile : du transfert d’électrons au courant électrique", niveau:"1STI2D", icon:"🔋", color:"#15803d", component: SimulationPileSti1 },   // 1re STI2D
   { id:476, label:"Isolation acoustique : réfléchir, absorber, transmettre", niveau:"TSTI2D", icon:"🧱", color:"#b45309", component: SimulationIsolationSti2d },   // Tle STI2D
   { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D

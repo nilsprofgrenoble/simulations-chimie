@@ -4818,5 +4818,15 @@
  "77:plausible:sti2choix-val-mah": "VAL1199",
  "77:plausible:sti2choix-val-division": "VAL1200",
  "77:plausible:sti2choix-val-autonomie": "VAL1201",
- "36:sti2choix-calcul": "REA477"
+ "36:sti2choix-calcul": "REA477",
+ "34:sti1corr-sapp-chauffe-eau": "SAPP1133",
+ "34:sti1corr-sapp-pieu": "SAPP1134",
+ "37:prevoir:sti1corr-ana-rivet": "ANA2011",
+ "37:prevoir:sti1corr-ana-rayures": "ANA2012",
+ "37:prevoir:sti1corr-ana-fil-coupe": "ANA2013",
+ "37:prevoir:sti1corr-ana-epave": "ANA2014",
+ "77:plausible:sti1corr-val-tige-intacte": "VAL1202",
+ "77:plausible:sti1corr-val-equation-zinc": "VAL1203",
+ "77:plausible:sti1corr-val-aluminium": "VAL1204",
+ "36:sti1corr-calcul": "REA478"
 }

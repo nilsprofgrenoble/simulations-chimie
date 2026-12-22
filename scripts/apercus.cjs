@@ -29,6 +29,7 @@ const CONFIG = {
   480: { svg: 'Un vélo électrique sur une balance', curseur: false, n: 24, fps: 8, attente: 600 },
   479: { svg: 'Élément d’accumulateur', curseur: false, n: 24, fps: 8, attente: 600 },
   478: { svg: 'Un vélo électrique', curseur: false, n: 24, fps: 8, attente: 600 },
+  481: { svg: 'Bateau à coque', curseur: false, n: 28, fps: 8, attente: 2600, zone: { x: 0, y: 0, w: 620, h: 262 } },
   477: { svg: 'Pile en coupe', curseur: false, n: 24, fps: 8, attente: 600 },
   476: { svg: 'Deux salles voisines', curseur: false, n: 24, fps: 8, attente: 600 },
   473: { svg: 'Oscilloscope', curseur: false, n: 20, fps: 8, attente: 600 },
