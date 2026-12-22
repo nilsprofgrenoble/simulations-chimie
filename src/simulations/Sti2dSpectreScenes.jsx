@@ -141,7 +141,7 @@ export function SchemaSti2Spec({ titre, lignes = [], vue, panneaux = [], note, f
       calque: ({ X, Y }) => (q.lettres || []).map(([l, f, a]) => <g key={l}><circle cx={X(f)} cy={Y(a)} r="11.5" fill="#fff"/><text x={X(f)} y={Y(a) + 5.5} textAnchor="middle" fontSize="16" fontWeight="800" fill={ENCRE}>{l}</text></g>) }));
   return (
     <figure ref={ref} style={{ margin: 0 }}>
-      {vue === 'accordeur' ? <Accordeur note={note} frequence={frequence} reference={reference}/> : <Analyseur panneaux={p} etroit plat={false} marge={haut(etroit)} maxWidth={430} label={`${titre}. ${lignes.join(' ; ')}`}/>}
+      {vue === 'accordeur' ? <Accordeur note={note} frequence={frequence} reference={reference}/> : <Analyseur panneaux={p} etroit plat={false} marge={etroit ? 60 : 0} maxWidth={430} label={`${titre}. ${lignes.join(' ; ')}`}/>}
       <figcaption style={{ textAlign: 'center', fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45, marginTop: 4 }}><strong style={{ color: KIT.txt }}>{titre}</strong>{lignes.map(l => <span key={l}> · {l}</span>)}</figcaption>
     </figure>);
 }
