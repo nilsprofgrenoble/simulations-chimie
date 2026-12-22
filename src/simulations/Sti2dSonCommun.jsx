@@ -4,6 +4,7 @@
 //      Signal  : { type: 'signal', courbes: [{ f: t => u, couleur, ep, tirets, opacite }], tmax: 0.010 (s), pasT: 0.001, yMin, yMax, pas: 1, fin: 0.2, h: 120, nom, legende: [[texte, couleur]] }
 //      Spectre : { type: 'spectre', raies: [{ f, a, couleur, nom, ombre, dx }], fMax: 1500, pasF: 250, finF: 50, aMax: 1.2, pas: 0.2, fin: 0.1, h: 130, nom, zone: [fMin, fMax], legende }
 //         ombre : raie absente, en pointillé ; dx : décalage en pixels pour comparer deux raies de même fréquence ; zone : intervalle de fréquences transmis.
+//      n : nombre de points calculés sur la courbe (360 par défaut ; plus pour un signal très bref).
 //      Chaque panneau accepte sansAxe: true (pas de graduations en bas, pour empiler des courbes de même durée) et calque: ({ X, Y, x0, x1, y0, y1 }) => éléments SVG (poignées, flèches). plat : panneaux aplatis sur téléphone (par défaut s'il y en a deux). spot : instant (s) d'un point lumineux sur la première courbe de chaque signal.
 //      Amplitudes en volts, jamais en décibels ici ; unité et nom d'axe : propriété nom.
 //   <Sonometre texte unite/> : <g> de 92 × 190.
@@ -36,7 +37,7 @@ export function Analyseur({ panneaux, etroit = false, spot = null, marge, maxWid
     const xM = sig ? p.tmax : p.fMax, yMin = sig ? p.yMin : 0, yMax = sig ? p.yMax : p.aMax, pasX = sig ? p.pasT : p.pasF;
     const X = v => x0 + v / xM * (x1 - x0), Y = v => y1 - (v - yMin) / (yMax - yMin) * h;
     const xs = suite(0, xM, pasX), xf = p.finF ? suite(0, xM, p.finF) : p.finT ? suite(0, xM, p.finT) : [], ys = suite(yMin, yMax, p.pas), saut = h / (ys.length - 1) < 17 ? 2 : 1, yf = p.fin ? suite(yMin, yMax, p.fin) : [];
-    const N = 360, pts = c => { let s = ''; for (let k = 0; k <= N; k++) s += `${X(xM * k / N).toFixed(1)},${Y(c.f(xM * k / N)).toFixed(1)} `; return s; };
+    const N = p.n || 360, pts = c => { let s = ''; for (let k = 0; k <= N; k++) { const u = c.f(xM * k / N); if (Number.isFinite(u)) s += `${X(xM * k / N).toFixed(1)},${Y(u).toFixed(1)} `; } return s; };
     const nomX = sig ? 'temps t (ms)' : 'fréquence f (Hz)', nomY = p.nom || (sig ? 'tension u (V)' : 'amplitude (V)');
     return (
       <g key={i}>
