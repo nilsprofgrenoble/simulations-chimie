@@ -1,6 +1,6 @@
 // Scènes et schémas de la simulation 467 « Chaleur, glaçon et changement d'état » (première STI2D) : verre de boisson et glaçons,
 // graphique températures / énergie transférée, zoom sur les molécules, trois liquides chauffés, schémas des cartes et des exercices.
-import { useRef } from "react";
+import { useRef, useEffect } from "react";
 import { KIT } from "../commun";
 import { coordSvg } from "./exploAnim";
 import { nbf, NB, SUBSTANCES, instant } from "./sti1ChaleurModele";
@@ -127,7 +127,7 @@ export function SceneVerre({ M, E = 0, n = 2, etroit, onTb, onN, nMin = 1, nMax 
 //  GRAPHIQUE : températures de la boisson et des glaçons selon l'énergie transférée (kJ)
 // ══════════════════════════════════════════════════════════════════
 export function GrapheMelange({ M, E, etroit, titre = 'Températures selon l’énergie transférée' }) {
-  const W = etroit ? 440 : 620, H = etroit ? 350 : 320, s = etroit ? 17 : 14;
+  const W = etroit ? 440 : 620, H = etroit ? 340 : 400, s = etroit ? 17 : 14;
   const g = etroit ? 48 : 52, d = 12, h = 56, b = 46;
   const eMax = Math.max(M.transfert / 1000, 0.5), pasE = eMax > 24 ? 5 : eMax > 10 ? 2 : 1;
   const xMax = Math.ceil(eMax / pasE) * pasE;
@@ -141,10 +141,12 @@ export function GrapheMelange({ M, E, etroit, titre = 'Températures selon l’�
   for (let t = tMin; t <= tMax; t += 5) gy.push(t);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${titre} : la boisson passe de ${nbf(M.tb, 0)} à ${nbf(M.tf, 1)} degrés Celsius ; la glace reçoit ${nbf(M.transfert / 1000, 1)} kilojoules.`} style={{ ...VIDE_SVG, maxWidth: W, background: '#fff', borderRadius: 14, border: `1px solid ${KIT.bord}` }}>
-      {gx.map(e => <g key={e}><line x1={X(e)} x2={X(e)} y1={h} y2={H - b} stroke="#e2e8f0"/><text x={X(e)} y={H - b + s + 3} textAnchor="middle" fontSize={s * 0.85} fill={GRIS}>{e}</text></g>)}
-      {gy.map(t => <g key={t}><line x1={g} x2={W - d} y1={Y(t)} y2={Y(t)} stroke={t === 0 ? '#94a3b8' : '#e2e8f0'}/><text x={g - 7} y={Y(t) + 5} textAnchor="end" fontSize={s * 0.85} fill={GRIS}>{String(t).replace('-', '−')}</text></g>)}
+      {Array.from({ length: tMax - tMin + 1 }, (_, i) => tMin + i).map(t => <line key={`y${t}`} x1={g} x2={W - d} y1={Y(t)} y2={Y(t)} stroke="#e8eef5" strokeWidth="1"/>)}
+      {Array.from({ length: xMax + 1 }, (_, e) => <line key={`x${e}`} x1={X(e)} x2={X(e)} y1={h} y2={H - b} stroke="#e8eef5" strokeWidth="1"/>)}
+      {gx.map(e => <g key={e}><line x1={X(e)} x2={X(e)} y1={h} y2={H - b} stroke="#cbd5e1" strokeWidth="1.3"/><text x={X(e)} y={H - b + s + 3} textAnchor="middle" fontSize={s * 0.85} fill={GRIS}>{e}</text></g>)}
+      {gy.map(t => <g key={t}><line x1={g} x2={W - d} y1={Y(t)} y2={Y(t)} stroke={t === 0 ? '#94a3b8' : '#cbd5e1'} strokeWidth="1.3"/><text x={g - 7} y={Y(t) + 5} textAnchor="end" fontSize={s * 0.85} fill={GRIS}>{String(t).replace('-', '−')}</text></g>)}
       <line x1={g} x2={g} y1={h} y2={H - b} stroke={ENCRE} strokeWidth="1.6"/><line x1={g} x2={W - d} y1={H - b} y2={H - b} stroke={ENCRE} strokeWidth="1.6"/>
-      <text x={8} y={18} fontSize={s} fontWeight="700" fill={ENCRE}>température (°C)</text>
+      <text x={etroit ? 56 : 8} y={18} fontSize={s} fontWeight="700" fill={ENCRE}>température (°C)</text>   
       <text x={W - d} y={H - 8} textAnchor="end" fontSize={s} fontWeight="700" fill={ENCRE}>énergie transférée (kJ)</text>
       {E > 0 && <>
         <polyline points={lire('tBoisson', S.E)} fill="none" stroke={ROUGE} strokeWidth="3.5" strokeLinejoin="round"/>
@@ -157,25 +159,74 @@ export function GrapheMelange({ M, E, etroit, titre = 'Températures selon l’�
 }
 
 // ══════════════════════════════════════════════════════════════════
-//  ZOOM SUR LES MOLÉCULES : glace, eau froide, eau tiède
+//  ZOOM SUR LES MOLÉCULES : glace (réseau, vibrations), eau à 0 °C et à 20 °C (liquide dense, agitation désordonnée).
+//  Modèle d'affichage : chocs au hasard et répulsion entre voisines ; une molécule orange est suivie (sa trace).
+//  L'écart d'agitation entre 0 °C et 20 °C est volontairement exagéré (écrit sous le dessin).
 // ══════════════════════════════════════════════════════════════════
+const COTE = 160, RM = 10, SUIVIE = 12;
+const BOITES = [
+  { nom: 'glace à 0 °C', l1: 'réseau ordonné', l2: 'vibrations sur place', solide: true, v: 9 },
+  { nom: 'eau à 0 °C', l1: 'liquide désordonné', l2: 'elles se déplacent', v: 30 },
+  { nom: 'boisson à 20 °C', l1: 'liquide désordonné', l2: 'agitation plus forte', v: 75 },
+];
+const depart = b => Array.from({ length: b.solide ? 25 : 30 }, (_, i) => {
+  const col = b.solide ? 5 : 6, pas = b.solide ? 29 : 27, lig = Math.floor(i / col);
+  const x = (b.solide ? 16 : 11) + (i % col) * pas + (b.solide ? (lig % 2) * 12 : (((i * 13) % 11) - 5));
+  const y = 22 + lig * 29 + (b.solide ? 0 : ((i * 7) % 11) - 5);
+  return { x, y, x0: x, y0: y, vx: 0, vy: 0 };
+});
+const hasard = () => Math.random() + Math.random() + Math.random() - 1.5;   // à peu près gaussien
+function avancer(pts, b, dt) {
+  const k = b.solide ? 0 : Math.exp(-dt / 0.35), bruit = b.v * Math.sqrt(1 - k * k) * 1.4;
+  for (const p of pts) {
+    if (b.solide) {   // rappel vers la position du réseau : la molécule vibre sans la quitter
+      p.vx += (-(p.x - p.x0) * 500 - p.vx * 6) * dt + hasard() * b.v * 10 * Math.sqrt(dt);
+      p.vy += (-(p.y - p.y0) * 500 - p.vy * 6) * dt + hasard() * b.v * 10 * Math.sqrt(dt);
+    } else { p.vx = p.vx * k + hasard() * bruit; p.vy = p.vy * k + hasard() * bruit; }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+  }
+  if (b.solide) return;
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const p = pts[i], q = pts[j], dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01;
+    if (d < 2 * RM) { const c = (2 * RM - d) / d / 2; p.x -= dx * c; p.y -= dy * c; q.x += dx * c; q.y += dy * c; }
+  }
+  for (const p of pts) {
+    if (p.x < RM) { p.x = RM; p.vx = Math.abs(p.vx); } if (p.x > COTE - RM) { p.x = COTE - RM; p.vx = -Math.abs(p.vx); }
+    if (p.y < RM) { p.y = RM; p.vy = Math.abs(p.vy); } if (p.y > COTE - RM) { p.y = COTE - RM; p.vy = -Math.abs(p.vy); }
+  }
+}
 export function SceneMolecules({ etroit }) {
-  const W = 540, H = etroit ? 250 : 220, s = etroit ? 19 : 15, l = 160;
-  const boites = [['glace à 0 °C', 'rangées, elles vibrent', '1px', '.7s', true], ['eau à 0 °C', 'elles glissent', '1.5px', '.6s', false], ['boisson à 20 °C', 'agitation plus forte', '6px', '.28s', false]];
+  const W = 540, haut = etroit ? 40 : 8, H = etroit ? 268 : 222, s = etroit ? 17 : 14;   // au téléphone : place pour le bouton « Replier »
+  const ronds = useRef([]), traces = useRef([]);
+  useEffect(() => {
+    const etats = BOITES.map(b => ({ pts: depart(b), trace: [] }));
+    const dessiner = () => etats.forEach((e, k) => {
+      e.pts.forEach((p, i) => { const c = ronds.current[k]?.[i]; if (c) { c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); } });
+      traces.current[k]?.setAttribute('points', e.trace.join(' '));
+    });
+    const pas = dt => etats.forEach((e, k) => { avancer(e.pts, BOITES[k], dt); const p = e.pts[SUIVIE]; e.trace.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`); if (e.trace.length > 150) e.trace.shift(); });
+    // mouvement réduit : image fixe, avec la trace déjà parcourue
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { for (let n = 0; n < 150; n++) pas(1 / 50); dessiner(); return undefined; }
+    let id, avant;
+    const boucle = t => { const dt = Math.min((t - (avant ?? t)) / 1000, 1 / 30); avant = t; if (dt > 0) { pas(dt); dessiner(); } id = requestAnimationFrame(boucle); };
+    id = requestAnimationFrame(boucle);
+    return () => cancelAnimationFrame(id);
+  }, []);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Zoom sur les molécules d’eau : rangées et vibrant dans la glace ; désordonnées dans l’eau ; beaucoup plus agitées dans la boisson à 20 °C." style={{ ...VIDE_SVG, maxWidth: 620 }}>
-      {boites.map(([nom, sous, a, d, ordre], k) => (
-        <g key={nom} transform={`translate(${10 + k * (l + 20)} 8)`}>
-          <rect width={l} height={l} rx="14" fill={k === 2 ? '#fff1e6' : '#e0f2fe'} stroke="#94a3b8"/>
-          {Array.from({ length: 25 }, (_, i) => {
-            const bx = 22 + (i % 5) * 29, by = 22 + Math.floor(i / 5) * 29;
-            const dx = ordre ? 0 : ((i * 13) % 11) - 5, dy = ordre ? 0 : ((i * 7) % 11) - 5;
-            return <circle key={i} className="ch-mol" cx={bx + dx} cy={by + dy} r="8" fill="#0369a1" style={{ '--a': a, '--d': d, animationDelay: `${-(i % 5) / 7}s` }}/>;
-          })}
-          <text x={l / 2} y={l + 24} textAnchor="middle" fontSize={s} fontWeight="800" fill={ENCRE}>{nom}</text>
-          <text x={l / 2} y={l + 24 + s * 1.2} textAnchor="middle" fontSize={s * 0.85} fill={GRIS}>{sous}</text>
-        </g>))}
-    </svg>);
+    <figure style={{ margin: 0 }}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Zoom sur les molécules d’eau : en réseau ordonné, vibrant sur place, dans la glace ; désordonnées et se déplaçant les unes entre les autres dans l’eau liquide ; plus agitées dans la boisson à 20 °C." style={{ ...VIDE_SVG, maxWidth: 620 }}>
+        {BOITES.map((b, k) => (
+          <g key={b.nom} transform={`translate(${10 + k * (COTE + 20)} ${haut})`}>
+            <rect width={COTE} height={COTE} rx="14" fill={k === 2 ? '#fff1e6' : '#e0f2fe'} stroke="#94a3b8"/>
+            {depart(b).map((p, i) => <circle key={i} ref={el => { (ronds.current[k] ||= [])[i] = el; }} cx={p.x} cy={p.y} r={RM - 1.5} fill={i === SUIVIE ? ORANGE : '#0369a1'}/>)}
+            <polyline ref={el => { traces.current[k] = el; }} fill="none" stroke="#9a3412" strokeWidth="2" strokeLinejoin="round" opacity="0.8"/>
+            <text x={COTE / 2} y={COTE + 20} textAnchor="middle" fontSize={s} fontWeight="800" fill={ENCRE}>{b.nom}</text>
+            <text x={COTE / 2} y={COTE + 20 + s * 1.15} textAnchor="middle" fontSize={s * 0.88} fill={GRIS}>{b.l1}</text>
+            <text x={COTE / 2} y={COTE + 20 + s * 2.2} textAnchor="middle" fontSize={s * 0.88} fill={GRIS}>{b.l2}</text>
+          </g>))}
+      </svg>
+      <figcaption style={{ fontSize: 13, color: GRIS, textAlign: 'center', lineHeight: 1.45 }}>En orange : une molécule suivie. Écart entre 0 et 20 °C exagéré.</figcaption>
+    </figure>);
 }
 
 // ══════════════════════════════════════════════════════════════════
