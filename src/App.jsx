@@ -16,6 +16,7 @@ import { EN_RECOLTE, finRecolte, capturerFigure, envoyerFigure } from "./fiches"
 import { SuiviTemps, nomsSim, simsCachees } from "./suivi";
 import { niveauxSim } from "./lectureSonore";
 import { ModeParDefaut } from "./ModeParDefaut";
+import { BandeauAmi } from "./DefiAmi";
 import { ModeProjection } from "./ModeProjection";
 import { ProchaineEtape } from "./ProchaineEtape";
 import { EnTete } from "./EnTete";
@@ -1329,7 +1330,7 @@ export default function App() {
       const u = new URL(window.location.href);
       if (ex) u.searchParams.set('ex', ex); else u.searchParams.delete('ex');
       // la sélection d'un parcours par compétence (type, niveau, enseignement, chapitre, difficulté) appartient à la page qui l'a écrite : on ne la traîne pas vers une autre page
-      if (id !== activeId) ['type', 'niv', 'ens', 'ch', 'st', 'dif'].forEach(k => u.searchParams.delete(k));
+      if (id !== activeId) ['type', 'niv', 'ens', 'ch', 'st', 'dif', 'ami'].forEach(k => u.searchParams.delete(k));
       // le document ouvert (ouvrir, copie) appartient à l'outil de la page quittée : passé au tableur, l'identifiant d'un compte rendu lui faisait
       // ouvrir ce compte rendu et y enregistrer ses cases à la place du texte (17/12/2026)
       if (id !== activeId) ['ouvrir', 'copie'].forEach(k => u.searchParams.delete(k));
@@ -1473,6 +1474,7 @@ export default function App() {
                 {/* Le fichier App.css du modèle Vite centre tout le texte (#root) : on rétablit l'alignement
                     à gauche pour les simulations ; la page d'accueil garde sa mise en page centrée. */}
                 <MasqueTitreDouble cle={activeId} />
+                <BandeauAmi key={`ami${activeId}`} sim={activeId} />
                 <div data-hors-projection style={{ display: 'contents' }}><BandeauContexte key={`b${activeId}`} id={activeId} contexte={CONTEXTES[activeId]} couleur={active.color} /></div>
                 {(activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <SuiviTemps simId={activeId} />}
                 <div data-hors-projection style={{ display: 'contents' }}>{estEleve(sessionSb) && (activeId > 0 && activeId < 34 || activeId >= 41 && activeId !== 47 && activeId !== 79 && activeId !== 80 && activeId !== 81 && activeId !== 113 && activeId !== 103 && activeId !== 104 && activeId !== 105 && activeId !== 110 && activeId !== ID_PAGE_THEME && activeId !== 219 && activeId !== 349 && activeId !== 352 && activeId !== 357 && activeId !== 358 && activeId !== 359 && activeId !== 402 && activeId !== 403) && <ProchaineEtape key={`pe${activeId}`} simId={activeId} naviguer={naviguer} />}</div>
