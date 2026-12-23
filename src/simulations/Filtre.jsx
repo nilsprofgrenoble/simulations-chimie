@@ -4,7 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
   BoutonsModes, lireNombre, IndiceDefi, indicesProfond , Frac } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./filtreModele";
-import { SceneFiltre } from "./FiltreScene";
+import { SceneFiltre, Melange, UTILE, PARASITE } from "./FiltreScene";
 import { SvgAmplCarte, SvgFcCarte, SvgNaturesCarte, SvgBandeCarte, SvgRCCarte } from "./FiltreSchemas";
 import { useEtroit, useLecture, StyleAnim, BarreLecture, Chips, COL } from "./exploAnim";
 import { usePhase, reduitMouvement } from "./hookHorloge";
@@ -16,9 +16,9 @@ import { usePhase, reduitMouvement } from "./hookHorloge";
 //  Hors périmètre : fonction de transfert complexe, ordre du filtre, diagramme de Bode asymptotique, déphasage (visible à l'oscilloscope, non étudié). Modèle : filtreModele.js. Scène animée : FiltreScene.jsx.
 // ====================================================
 const BLEU = '#0369a1', NB = M.NB, nb = M.nbf;
-const SIM_ID = 316, CLE_GUIDE = 'filtre-guide-v1';
+const SIM_ID = 316, CLE_GUIDE = 'filtre-guide-v2';
 declarerDefis(SIM_ID, [['boite', 'Boîte noire : nature et fréquence de coupure'], ['sortie', 'Prévoir l’amplitude de la sortie']]);
-const IDS = ['signal', 'lire', 'releve', 'nature', 'fc', 'haut', 'fcHaut', 'bande', 'rc', 'predire', 'bilan'];
+const IDS = ['signal', 'lire', 'releve', 'nature', 'fc', 'haut', 'fcHaut', 'bande', 'rc', 'predire', 'parasite', 'bilan'];
 const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 
 // valeurs utilisées dans le parcours (toutes annoncées dans le texte des étapes)
@@ -40,6 +40,7 @@ const SCENES = {
   bande: { ...BASE, nature: 'haut', R: 1000, graphe: true, circuit: 'rc', courbe: 1, seuil: true, chipF: true, chipA: true, aide: AIDE_P },
   rc: { ...BASE, graphe: true, circuit: 'rc', courbe: 1, seuil: true, marqueFc: true, rcSel: true, chipF: true, chipA: true, aide: 'Changez R et C avec les menus : le trait orange vertical marque la fréquence de coupure.' },
   predire: { ...BASE, graphe: true, circuit: 'rc', courbe: 1, proj: true, fixe: 2000, chipF: true, aide: 'Le point rouge est placé à 2 000 Hz : lisez sa hauteur sur l’axe vertical (graduations de 0,1).' },
+  parasite: { ...BASE, melange: true },
   bilan: { ...BASE, graphe: true, circuit: 'rc', courbe: 1, marqueFc: true, bande: true, reperes: true, rcSel: true, chipF: true, chipA: true, aide: AIDE_P },
 };
 const FREQS_RAPIDES = [[10, '10 Hz'], [100, '100 Hz'], [1000, '1 kHz'], [1e4, '10 kHz'], [1e5, '100 kHz']];
@@ -51,7 +52,7 @@ const optsR = M.R_OPTIONS.map(v => <option key={v} value={v}>{M.RTxt(v)}</option
 const optsC = M.C_OPTIONS.map(v => <option key={v} value={v}>{M.CTxt(v)}</option>);
 
 // Scène du parcours guidé : la poignée règle f ; les points relevés sont conservés d'une étape à l'autre (par filtre)
-function SceneGuide({ sc, pts, setPts, aria }) {
+function SceneGuide({ sc, pts, setPts, aria, choix, setChoix }) {
   const svgRef = useRef(null), boite = useRef(null), etroit = useEtroit(boite), anime = !reduitMouvement();
   const [f, setF] = useState(sc.f0), [touche, setTouche] = useState(false), [R, setR] = useState(sc.R), [C, setC] = useState(sc.C);
   const L = useLecture(4, sc.tracer && anime);
@@ -62,6 +63,7 @@ function SceneGuide({ sc, pts, setPts, aria }) {
   const regler = v => { setTouche(true); setF(v); };
   const relever = () => setPts(p => { const l = p[cle] || []; return l.some(x => Math.abs(x / fe - 1) < 0.02) ? p : { ...p, [cle]: [...l, fe] }; });
   const triees = [...lst].sort((a, b) => a - b);
+  if (sc.melange) return <div ref={boite} style={{ ...styleBoite, padding: 6 }}><SceneParasite choix={choix} setChoix={setChoix} etroit={etroit}/></div>;
   return (
     <div ref={boite} style={{ ...styleBoite, padding: 6 }}>
       <StyleAnim/>
@@ -88,9 +90,24 @@ function SceneGuide({ sc, pts, setPts, aria }) {
     </div>);
 }
 
+// Signal utile + parasite : on choisit le filtre et on voit ce qui sort
+const COUL_US = '#ea580c';
+const okParasite = c => M.gain(c.nature, UTILE.f, M.fcRC(1000, c.C)) >= 0.9 && M.gain(c.nature, PARASITE.f, M.fcRC(1000, c.C)) <= 0.2;
+function SceneParasite({ choix, setChoix, etroit }) {
+  const fc = M.fcRC(1000, choix.C), a1 = M.gain(choix.nature, UTILE.f, fc), a2 = M.gain(choix.nature, PARASITE.f, fc);
+  return (<div>
+    <Melange nature={choix.nature} R={1000} C={choix.C} etroit={etroit}/>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 }}>
+      {sel('pa-nat', 'Filtre', choix.nature, ev => setChoix(c => ({ ...c, nature: ev.target.value })), [['haut', 'passe-haut'], ['bas', 'passe-bas']].map(([v, l]) => <option key={v} value={v}>{l}</option>))}
+      {sel('pa-c', 'Condensateur C (R = 1 kΩ)', choix.C, ev => setChoix(c => ({ ...c, C: Number(ev.target.value) })), optsC)}
+    </div>
+    <Chips items={[['fc', M.fTxt(fc), '#b45309'], ['A à 100 Hz (signal utile)', nb(a1, 2), '#0369a1'], ['A à 2 kHz (parasite)', nb(a2, 2), COUL_US]]}/>
+  </div>);
+}
+
 // Exploration libre : on choisit le filtre, on règle f (poignée) ou on lance un balayage de 10 Hz à 100 kHz
 const T_BAL = 8;
-const exInitial = () => ({ nature: 'bas', R: 220, C: 1, f: 1000, reperes: true, fcm: true, bande: false });
+const exInitial = () => ({ signal: 'sinus',  nature: 'bas', R: 220, C: 1, f: 1000, reperes: true, fcm: true, bande: false });
 function FiltreExplore({ ex, setEx, ouv, setOuv }) {
   const svgRef = useRef(null), boite = useRef(null), etroit = useEtroit(boite), anime = !reduitMouvement();
   const L = useLecture(T_BAL, false), jeu = L.t > 0 || L.joue;
@@ -107,6 +124,10 @@ function FiltreExplore({ ex, setEx, ouv, setOuv }) {
   return (
     <div ref={boite}>
       <StyleAnim/>
+      <div role="group" aria-label="Signal d’entrée" style={{ maxWidth: 920, margin: '0 auto 10px', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: 14.5, fontWeight: 700, color: KIT.txt }}>Signal d’entrée :
+        {[['sinus', 'Une seule fréquence'], ['melange', 'Signal avec un parasite']].map(([v, l]) => <button key={v} type="button" onClick={() => choisir({ signal: v })} aria-pressed={ex.signal === v} style={{ ...stylePetitBouton(ex.signal === v, BLEU), minHeight: 42 }}>{l}</button>)}
+      </div>
+      {ex.signal === 'melange' ? <MelangeLibre ex={ex} choisir={choisir} etroit={etroit}/> : <>
       <div className="xa-ctrl" style={{ maxWidth: 920, margin: '0 auto 10px', gridTemplateColumns: 'minmax(0, 1fr)' }}>
         <Section titre={`${M.NATURES[ex.nature]} · R = ${M.RTxt(ex.R)} · C = ${M.CTxt(ex.C)} · fc = ${M.fTxt(fc)}`} ouvert={ouv.filtre} onBascule={() => setOuv(o => ({ ...o, filtre: !o.filtre }))}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10 }}>
@@ -125,9 +146,23 @@ function FiltreExplore({ ex, setEx, ouv, setOuv }) {
       </div>
       <BarreLecture L={L} tFin={T_BAL} libelle="▶ Balayer de 10 Hz à 100 kHz"/>
       <Chips items={[['f', M.fTxt(f), '#dc2626'], ['A', nb(A, 2), '#0f766e'], ['Us,max', M.UTxt(A * M.UE_MAX), COUL_US], ['G = 20 log A', `${nb(M.gainDB(A), 1)}${NB}dB`, COL.gris], ['fc', M.fTxt(fc), '#b45309'], ['Bande passante', dans ? 'dans la bande' : 'hors bande', dans ? '#15803d' : '#b45309']]}/>
+      </>}
     </div>);
 }
-const COUL_US = '#ea580c';
+// Exploration du signal avec parasite : R et C libres
+function MelangeLibre({ ex, choisir, etroit }) {
+  const fc = M.fcRC(ex.R, ex.C);
+  return (<div style={{ maxWidth: 920, margin: '0 auto' }}>
+    <Melange nature={ex.nature} R={ex.R} C={ex.C} etroit={etroit}/>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 }}>
+      {sel('mx-nat', 'Filtre', ex.nature, ev => choisir({ nature: ev.target.value }), ['bas', 'haut'].map(v => <option key={v} value={v}>{M.NATURES[v]}</option>))}
+      {sel('mx-r', 'Résistance R', ex.R, ev => choisir({ R: Number(ev.target.value) }), optsR)}
+      {sel('mx-c', 'Condensateur C', ex.C, ev => choisir({ C: Number(ev.target.value) }), optsC)}
+    </div>
+    <Chips items={[['fc', M.fTxt(fc), '#b45309'], ['A à 100 Hz', nb(M.gain(ex.nature, UTILE.f, fc), 2), '#0369a1'], ['A à 2 kHz', nb(M.gain(ex.nature, PARASITE.f, fc), 2), COUL_US]]}/>
+    <div style={{ fontSize: 14.5, color: KIT.txt2, lineHeight: 1.5, marginTop: 8 }}>L’entrée est la somme d’un signal lent (100 Hz) et d’un signal rapide (2 kHz). Le filtre agit sur chacun avec son propre facteur d’amplification : essayez de garder l’un et d’effacer l’autre.</div>
+  </div>);
+}
 
 export function SimulationFiltre() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -135,6 +170,7 @@ export function SimulationFiltre() {
   const [suiviB, noterB] = useCompteurDefi(), [suiviS, noterS] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [pts, setPts] = useState({});
+  const [choix, setChoix] = useState({ nature: 'haut', C: 2.2 });
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('boite');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ filtre: false, essayer: false, retenir: false });
@@ -223,8 +259,12 @@ export function SimulationFiltre() {
         calcul: () => [`À 2 000 Hz, la courbe donne A ≈ ${nb(A_2K, 2)}.`, `Us,max = A × Ue,max = ${nb(A_2K, 2)} × 2,0 = ${nb(US_2K, 2)} V.`],
         pieges: [[A_2K, 'Vous avez donné A, qui n’a pas d’unité. L’amplitude de sortie est Us,max = A × Ue,max.'], [2, 'À 2 000 Hz le filtre atténue : Us,max est inférieure à Ue,max = 2,0 V.']],
         expl: `Us,max = A × Ue,max = ${nb(A_2K, 2)} × 2,0 ≈ ${nb(US_2K, 2)} V.`, indice: 'Lisez la hauteur du point rouge sur l’axe vertical (c’est A), puis multipliez par 2,0 V.' } },
+    { id: 'parasite', titre: 'Choisir un filtre',
+      texte: <>Un capteur donne un signal utile lent, à <strong>100{NB}Hz</strong>, pollué par un parasite à <strong>2{NB}000{NB}Hz</strong>. On veut garder le signal utile (A ≥ 0,9) et presque supprimer le parasite (A ≤ 0,2). La résistance vaut R = 1{NB}kΩ : choisissez la nature du filtre et le condensateur, en regardant la sortie (en bas de l’écran).</>,
+      tache: { type: 'action', ok: okParasite(choix), label: 'Me montrer un filtre qui convient', faire: () => setChoix({ nature: 'bas', C: 0.47 }),
+        consigne: okParasite(choix) ? `✓ Passe-bas, C = ${M.CTxt(choix.C)} : le signal utile passe, le parasite est presque effacé.` : choix.nature === 'haut' ? 'Ce filtre garde surtout le parasite, qui est rapide.' : M.gain('bas', PARASITE.f, M.fcRC(1000, choix.C)) > 0.2 ? 'Le parasite est encore trop visible : la fréquence de coupure est trop haute.' : 'Le signal utile est trop atténué : la fréquence de coupure est trop basse.' } },
     { id: 'bilan', titre: 'Le bilan',
-      texte: <>Vous savez mesurer le facteur d’amplification A = <Frac haut={<>Us,max</>} bas={<>Ue,max</>} />, tracer A en fonction de la fréquence, reconnaître un filtre passe-bas ou passe-haut, lire sa fréquence de coupure (A = 0,7 × Amax) et sa bande passante, et prévoir l’amplitude de la sortie. En exploration, choisissez le montage, R et C, puis balayez la fréquence. Dans les défis, vous caractérisez un filtre inconnu (nature et fc), puis vous prévoyez une amplitude de sortie.</>,
+      texte: <>Vous savez mesurer le facteur d’amplification A = <Frac haut={<>Us,max</>} bas={<>Ue,max</>} />, tracer A en fonction de la fréquence, reconnaître un filtre passe-bas ou passe-haut, lire sa fréquence de coupure (A = 0,7 × Amax) et sa bande passante, et prévoir l’amplitude de la sortie, puis choisir un filtre pour supprimer un parasite. En exploration, choisissez le montage, R et C, puis balayez la fréquence. Dans les défis, vous caractérisez un filtre inconnu (nature et fc), puis vous prévoyez une amplitude de sortie.</>,
       tache: null },
   ];
 
@@ -346,7 +386,7 @@ export function SimulationFiltre() {
         <div>
           {enDefi && defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'boite' ? suiviB : suiviS}/></div>}
           {enDefi && scDefi && <div key={`d${defi.type}${defi.R}${defi.C}${defi.nature}${defi.f || ''}`} style={{ marginTop: 10 }}><SceneGuide sc={scDefi} pts={pts} setPts={setPts} aria="Oscilloscope, circuit et courbe du facteur d’amplification d’un filtre, avec une poignée rouge pour régler la fréquence."/></div>}
-          {enGuide && sc && <div className="fil-in" key={`s${idE}`}><SceneGuide sc={sc} pts={pts} setPts={setPts} aria={ariaSc}/></div>}
+          {enGuide && sc && <div className="fil-in" key={`s${idE}`}><SceneGuide sc={sc} pts={pts} setPts={setPts} aria={ariaSc} choix={choix} setChoix={setChoix}/></div>}
         </div>
       </div>}
       {enExplore && <div>

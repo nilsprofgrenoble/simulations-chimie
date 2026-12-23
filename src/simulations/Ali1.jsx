@@ -3,7 +3,8 @@ import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, Curseur, ORANGE_GUIDE } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./aliModele";
-import { Montage, Oscillo, Carac, JaugeCan, CarteAmpli, CarteSat, CarteCan, F_A } from "./AliScene";
+import { Montage, Oscillo, Carac, JaugeCan, CarteAmpli, CarteSat, CarteCan, F_A, Banc, Cablage, Calibre, VE_MASSE, COUL_VE, COUL_VS, BASE_TEMPS } from "./AliScene";
+import { usePhase, reduitMouvement } from "./hookHorloge";
 
 // ====================================================
 // SIM 410 — « Amplifier avec un ALI : rapport d'amplification et saturation » (première STL, SPCL, Instrumentation : chaîne de mesure).
@@ -14,7 +15,7 @@ import { Montage, Oscillo, Carac, JaugeCan, CarteAmpli, CarteSat, CarteCan, F_A 
 //  Notions seulement du Moodle « Instrumentation 1ère », séquence 4 (liste interdite : claude/plan_374_chaine_mesure.md : pas de module K = 10, pas de limite 15 V).
 // ====================================================
 const BLEU = '#0369a1', NB = M.NB, nb = M.nbf;
-const SIM_ID = 410, CLE = 'ali1-guide';
+const SIM_ID = 410, CLE = 'ali1-guide-v2';
 declarerDefis(SIM_ID, [['mesure', 'Mesurer le rapport d’amplification à l’oscilloscope'], ['choix', 'Choisir R2 pour remplir la plage du CAN']]);
 const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
 const lbl = { fontSize: 14.5, color: KIT.txt, lineHeight: 1.55 };
@@ -28,37 +29,46 @@ const OPT_R = M.E12.map(r => [String(r), M.kohm(r)]);
 const OPT_CAL = M.CALIBRES.map(c => [String(c), `${nb(c, c < 0.1 ? 2 : c < 1 ? 1 : 0)} V/div`]);
 const UMAX = 0.4;
 
-// ---------- exploration ----------
+// horloge : avance de 1 par seconde (points qui circulent, point lumineux de l'oscilloscope)
+const useTemps = () => usePhase(1 / (2 * Math.PI), !reduitMouvement(), 0);
+const spotDe = t => ((t * 0.35) % 1) * 10 * BASE_TEMPS;
+
 function Exploration() {
-  const [r, setR] = useState({ R1: 1, R2: 10, ve: 0.3, c1: 0.1, c2: 1, auto: true });
+  const [r, setR] = useState({ source: 'capteur', R1: 1, R2: 10, n: 2, ve: 0.3, c1: 0.1, c2: 1, auto: true, vu: 0.4 });
+  const t = useTemps();
   const set = (k, v) => setR(o => ({ ...o, [k]: v }));
-  const A = M.gain(r.R1, r.R2), s = M.sature(r.ve, A);
-  const c1 = r.auto ? M.calibreAuto(r.ve) : r.c1, c2 = r.auto ? M.calibreAuto(Math.min(M.VSAT, A * r.ve)) : r.c2;
+  const capteur = r.source === 'capteur', ve = capteur ? r.n * VE_MASSE : r.ve;
+  const A = M.gain(r.R1, r.R2), s = M.sature(ve, A);
+  // en continu, on garde une marge pour que le trait ne soit pas collé au bord de l'écran
+  const marge = capteur ? 1.3 : 1;
+  const c1 = r.auto ? M.calibreAuto(marge * ve || 0.05) : r.c1, c2 = r.auto ? M.calibreAuto(marge * Math.min(M.VSAT, A * ve) || 0.05) : r.c2;
+  const bSource = (k, l) => <button type="button" onClick={() => set('source', k)} aria-pressed={r.source === k} style={{ ...stylePetitBouton(r.source === k, BLEU), minHeight: 42 }}>{l}</button>;
   return (
-    <div style={{ display: 'grid', gap: 10, maxWidth: 980, margin: '0 auto' }}>
-      <div style={{ fontSize: 14.5, color: KIT.txt }}>Choisissez les résistances et l’amplitude du signal du capteur : l’oscilloscope, la caractéristique et la jauge du CAN réagissent.</div>
+    <div style={{ display: 'grid', gap: 10, maxWidth: 1040, margin: '0 auto' }}>
+      <div role="group" aria-label="Signal d’entrée" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', fontSize: 14.5, fontWeight: 700, color: KIT.txt }}>Signal d’entrée :
+        {bSource('capteur', 'Capteur de force')}{bSource('gbf', 'Générateur (signal sinusoïdal)')}</div>
+      {capteur ? <div style={{ ...styleBoite, padding: 6 }}><Banc n={r.n} A={A} t={t} regler={v => set('n', v)} /></div>
+        : <Curseur nom="Amplitude de Ve" valeur={r.ve} onChange={v => setR(o => ({ ...o, ve: v, vu: Math.max(o.vu, v) }))} min={0.05} max={2} pas={0.05} unite={`${NB}V`} decimales={2} couleur="#ea580c" />}
       <div className="a1i-ex">
-        <div style={{ display: 'grid', gap: 8 }}>
-          <Montage R1={r.R1} R2={r.R2} satur={s} />
-          <Oscillo ve={r.ve} A={A} c1={c1} c2={c2} />
+        <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
+          <Oscillo ve={ve} A={A} c1={c1} c2={c2} continu={capteur} spot={spotDe(t)} />
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <Calibre nom="voie 1" couleur={COUL_VE} valeur={c1} onChange={v => setR(o => ({ ...o, c1: v, c2, auto: false }))} />
+            <Calibre nom="voie 2" couleur={COUL_VS} valeur={c2} onChange={v => setR(o => ({ ...o, c2: v, c1, auto: false }))} />
+            {!r.auto && <button type="button" onClick={() => set('auto', true)} style={{ ...styleBouton(false), minHeight: 40 }}>Calibres automatiques</button>}
+          </div>
         </div>
         <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
+          <Montage R1={r.R1} R2={r.R2} satur={s} />
           <div className="a1i-deux">
             <Choix nom="R1" valeur={String(r.R1)} onChange={v => set('R1', Number(v))} options={M.R1_LISTE.map(x => [String(x), M.kohm(x)])} />
             <Choix nom="R2" valeur={String(r.R2)} onChange={v => set('R2', Number(v))} options={OPT_R} />
           </div>
-          <Curseur nom="Amplitude de Ve" valeur={r.ve} onChange={v => set('ve', v)} min={0.05} max={2} pas={0.05} unite={`${NB}V`} decimales={2} couleur="#ea580c" />
-          <div><Puce n="A" v={nb(A, 2)} /><Puce n="amplitude de Vs" v={`${nb(Math.min(M.VSAT, A * r.ve), 2)}${NB}V`} c={s ? '#dc2626' : '#2563eb'} />{s && <Puce n="état" v="saturation" c="#dc2626" />}</div>
-          <Carac A={A} ve={r.ve} />
-          <JaugeCan v={A * r.ve} umax={r.ve} />
+          <div><Puce n="A" v={nb(A, 2)} /><Puce n={capteur ? 'Vs' : 'amplitude de Vs'} v={`${nb(Math.min(M.VSAT, A * ve), 2)}${NB}V`} c={s ? '#dc2626' : '#0369a1'} />{s && <Puce n="état" v="saturation" c="#dc2626" />}</div>
+          <Carac A={A} ve={ve} />
+          {!capteur && <JaugeCan v={A * ve} umax={ve} />}
         </div>
       </div>
-      <div style={styleBoite}><Section titre={`Calibres de l’oscilloscope · ${r.auto ? 'automatiques' : 'réglés à la main'}`} ouvert={!r.auto} onBascule={() => set('auto', !r.auto)}>
-        <div className="a1i-deux">
-          <Choix nom="Voie 1 (Ve)" valeur={String(r.c1)} onChange={v => setR(o => ({ ...o, c1: Number(v), auto: false }))} options={OPT_CAL} />
-          <Choix nom="Voie 2 (Vs)" valeur={String(r.c2)} onChange={v => setR(o => ({ ...o, c2: Number(v), auto: false }))} options={OPT_CAL} />
-        </div>
-      </Section></div>
     </div>);
 }
 
@@ -67,27 +77,40 @@ export function SimulationAli1() {
   useSignalerMode(mode);
   const [suiviA, noterA] = useCompteurDefi(), [suiviB, noterB] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE, VIDE);
-  const [st, setSt] = useState({ ve: 0.3, R2: 1 });
+  const [st, setSt] = useState({ ve: 0.3, R2: 1, n: 0, vu: 0.3, c1: 0.1, c2: 1, cab: { borne: null, masse: null, retour: null } });
   const setS = (k, v) => setSt(o => ({ ...o, [k]: v }));
+  const t = useTemps();
+  // câblage : un toucher sur une résistance fait défiler « vide, R1, R2 »
+  const cabler = (cle, v) => setSt(o => ({ ...o, cab: { ...o.cab, [cle]: cle === 'borne' ? v : v === 1 ? 4.7 : 1 } }));
+  const CABLE = { borne: '+', masse: 1, retour: 4.7 };
+  const okCable = Object.keys(CABLE).every(k => st.cab[k] === CABLE[k]);
+  const msgCable = () => {
+    const c = st.cab;
+    if (!c.borne) return 'Touchez d’abord l’entrée de l’ALI qui doit recevoir le capteur.';
+    if (c.borne === '−') return 'Le capteur est sur l’entrée −. Dans le montage non inverseur, il arrive sur l’autre entrée.';
+    if (!c.masse || !c.retour) return 'Touchez les deux cases orange pour y placer les résistances.';
+    if (c.masse === c.retour) return 'Les deux cases contiennent la même résistance : il en faut une de chaque.';
+    return 'R1 et R2 sont échangées : R1 relie l’entrée − à la masse, R2 relie la sortie à l’entrée −.';
+  };
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('mesure');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ essayer: false, retenir: false });
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
-  const okSat = M.sature(st.ve, 11), okR2 = st.R2 === M.meilleurR2(UMAX);
+  const okSat = M.sature(st.ve, 11), okBanc = st.n === 4, okR2 = st.R2 === M.meilleurR2(UMAX);
 
   const ETAPES = [
+    { id: 'banc', titre: 'Le capteur et le CAN',
+      texte: <>Un capteur de force plie sous les masses et donne une tension : <strong>0,10{NB}V pour 100{NB}g</strong>. Ici elle arrive directement sur le <strong>CAN</strong> d’une carte, qui la transforme en un nombre entier de 0 à 1023 (pleine échelle 5{NB}V, 10 bits). Accrochez les quatre masses et regardez le nombre.</>,
+      tache: { type: 'action', ok: okBanc, label: 'Accrocher les 4 masses', faire: () => setS('n', 4), consigne: okBanc ? '✓ 400 g : 0,40 V, et le CAN ne monte que jusqu’à 82 sur 1023.' : 'Ajoutez les masses une à une.' } },
     { id: 'role', titre: 'Pourquoi amplifier ?',
-      texte: <>Un capteur de force donne une tension de <strong>0 à 0,40{NB}V</strong>. Elle est numérisée par le CAN d’un microcontrôleur, de pleine échelle <strong>5{NB}V</strong> et 10 bits : son quantum vaut q = frac(5 V|2¹⁰ − 1) ≈ 4,9{NB}mV. La jauge montre la part de la plage du CAN utilisée.</>,
+      texte: <>Avec 400{NB}g, le capteur donne sa plus grande tension, 0,40{NB}V, et le nombre lu n’est que 82. Le quantum du CAN vaut q = frac(5 V|2¹⁰ − 1) ≈ 4,9{NB}mV.</>,
       tache: { type: 'qcm', q: 'Pourquoi amplifier la tension du capteur avant le CAN ?', ordreFixe: true, bonne: 1,
         options: ['Pour que le capteur consomme moins d’énergie', 'Pour utiliser toute la plage du CAN', 'Pour changer la grandeur mesurée', 'Pour que le CAN aille plus vite'],
-        expl: 'Sans amplification, 0,40 V ne couvre que 82 pas du CAN : la mesure est grossière. Amplifiée vers 5 V, elle en couvre près de 1 000 : la mesure est beaucoup plus fine.',
-        indice: 'Combien de pas de 4,9 mV y a-t-il dans 0,40 V ? dans 5 V ?' } },
-    { id: 'schema', titre: 'Le montage amplificateur non inverseur',
-      texte: <>On réalise le montage du schéma avec un <strong>amplificateur linéaire intégré</strong> (ALI), alimenté en ± 12{NB}V. Deux résistances R1 et R2 fixent l’amplification.</>,
-      tache: { type: 'qcm', q: 'Sur quelle borne de l’ALI arrive la tension du capteur Ve ?', ordreFixe: true, bonne: 0,
-        options: ['L’entrée +', 'L’entrée −', 'La sortie', 'L’alimentation + 12 V'],
-        expl: 'Dans le montage non inverseur, Ve arrive sur l’entrée +. L’entrée − est reliée au point entre R1 (vers la masse) et R2 (vers la sortie).',
-        indice: 'Suivez le fil orange qui part du capteur.' } },
+        expl: 'Sans amplification, la mesure ne dispose que de 82 nombres. Amplifiée vers 5 V, elle en utilise près de 1 000 : la mesure est beaucoup plus fine.',
+        indice: 'Combien de nombres différents le CAN peut-il donner entre 0 et 0,40 V ? entre 0 et 5 V ?' } },
+    { id: 'schema', titre: 'Câbler l’amplificateur',
+      texte: <>On utilise un <strong>amplificateur linéaire intégré</strong> (ALI), alimenté en ± 12{NB}V (l’alimentation n’est pas dessinée ici). Réalisez un montage <strong>non inverseur</strong> : le capteur sur la bonne entrée, <strong>R1 = 1,0{NB}kΩ</strong> entre l’autre entrée et la masse, <strong>R2 = 4,7{NB}kΩ</strong> entre la sortie et cette même entrée. Touchez une borne ou une case du schéma.</>,
+      tache: { type: 'action', ok: okCable, label: 'Me montrer le câblage', faire: () => setS('cab', CABLE), consigne: okCable ? '✓ Montage correct : l’ALI amplifie la tension du capteur.' : msgCable() } },
     { id: 'formule', titre: 'Le rapport d’amplification',
       texte: <>Le rapport d’amplification (sans unité) est A = frac(Vs|Ve). Pour ce montage, si l’ALI fonctionne en régime linéaire :
         <div style={{ margin: '8px 0' }}>{F_A}</div>On prend <strong>R1 = 1,0{NB}kΩ</strong> et <strong>R2 = 4,7{NB}kΩ</strong>.</>,
@@ -97,7 +120,7 @@ export function SimulationAli1() {
         expl: 'A = 5,7 : la sortie est 5,7 fois plus grande que l’entrée.', indice: 'Les deux résistances sont dans la même unité : calculez R2 divisé par R1, puis ajoutez 1.' } },
     { id: 'mesure', titre: 'Mesurer A à l’oscilloscope',
       retenirTitre: 'L’amplificateur non inverseur', retenir: <><CarteAmpli />{F_A}<ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}><li>Ve sur l’entrée + ; R1 vers la masse, R2 vers la sortie.</li><li>A sans unité, plus grand que 1.</li></ul></>,
-      texte: <>On remplace R2 par <strong>10{NB}kΩ</strong> (R1 = 1,0{NB}kΩ) et on envoie une tension sinusoïdale. L’oscilloscope affiche Ve (voie 1, orange) et Vs (voie 2, bleue). Lisez les amplitudes : nombre de divisions (du centre au sommet ; petites graduations de 0,2 division) × calibre de la voie.</>,
+      texte: <>On remplace R2 par <strong>10{NB}kΩ</strong> (R1 = 1,0{NB}kΩ) et on envoie une tension sinusoïdale. L’oscilloscope affiche Ve (voie 1, orange) et Vs (voie 2, bleue). Lisez les amplitudes : nombre de divisions (du centre au sommet ; petites graduations de 0,2 division) × calibre de la voie. Vous pouvez changer les calibres avec les boutons sous l’appareil.</>,
       tache: { type: 'num', q: 'Quel rapport d’amplification mesurez-vous ?', unite: '', vrai: 11, tol: 0.08, affiche: v => nb(v, 1), cs: 2, carnet: 'A mesuré (R2 = 10 kΩ)',
         calcul: () => ['Ve : 3 divisions × 0,1 V/div = 0,30 V', 'Vs : environ 3,3 divisions × 1 V/div ≈ 3,3 V', 'A = frac(3,3|0,30) = 11 (lecture à quelques % près)'],
         pieges: [[1.1, 'Vous avez comparé les nombres de divisions : chaque voie a son propre calibre.', 0.08], [1 / 11, 'Rapport inversé : A = Vs divisé par Ve.', 0.08]],
@@ -109,9 +132,9 @@ export function SimulationAli1() {
         expl: 'Les résistances ont une tolérance (± 5 % pour la série E12) et la lecture sur l’écran a sa propre incertitude : quelques pour cent d’écart sont normaux.',
         indice: 'Une résistance marquée 10 kΩ vaut-elle exactement 10 kΩ ?' } },
     { id: 'saturer', titre: 'Les limites : la saturation',
-      texte: <>Gardez A = 11 et augmentez l’amplitude de Ve jusqu’à ce que la sortie ne suive plus.
-        <div style={{ margin: '8px 0' }}><Curseur nom="Amplitude de Ve" valeur={st.ve} onChange={v => setS('ve', v)} min={0.1} max={2} pas={0.05} unite={`${NB}V`} decimales={2} couleur="#ea580c" /></div></>,
-      tache: { type: 'action', ok: okSat, consigne: okSat ? `✓ Ve = ${nb(st.ve, 2)} V : la sortie est écrêtée, l’ALI sature.` : 'Augmentez l’amplitude de Ve.', attente: okSat ? null : `Vs = ${nb(11 * st.ve, 2)} V : la sortie suit encore. Continuez.` } },
+      texte: <>Gardez A = 11 et augmentez l’amplitude de Ve jusqu’à ce que la sortie ne suive plus. Le graphe de Vs en fonction de Ve se trace au fur et à mesure.
+        <div style={{ margin: '8px 0' }}><Curseur nom="Amplitude de Ve" valeur={st.ve} onChange={v => setSt(o => ({ ...o, ve: v, vu: Math.max(o.vu, v) }))} min={0.1} max={2} pas={0.05} unite={`${NB}V`} decimales={2} couleur="#ea580c" /></div></>,
+      tache: { type: 'action', ok: okSat, label: 'Monter jusqu’à 1,6 V', faire: () => setSt(o => ({ ...o, ve: 1.6, vu: 1.6 })), consigne: okSat ? `✓ Ve = ${nb(st.ve, 2)} V : la sortie est écrêtée, l’ALI sature.` : `Augmentez l’amplitude de Ve. Vs = ${nb(11 * st.ve, 2)} V : la sortie suit encore.` } },
     { id: 'satQ', titre: 'Pourquoi un plafond ?',
       texte: <>En saturation, les sommets de Vs sont aplatis vers ± 11{NB}V, quelle que soit l’amplitude de Ve.</>,
       tache: { type: 'qcm', q: 'Pourquoi la sortie ne dépasse-t-elle pas environ 11 V ?', ordreFixe: true, bonne: 3,
@@ -128,7 +151,7 @@ export function SimulationAli1() {
     { id: 'adapter', titre: 'Adapter le conditionneur au CAN',
       texte: <>Retour au capteur de force (0 à 0,40{NB}V), R1 = 1,0{NB}kΩ. Choisissez R2 dans la série E12 pour que la tension maximale amplifiée remplisse le plus possible la plage du CAN (0 à 5{NB}V) <strong>sans la dépasser</strong>.
         <div style={{ margin: '8px 0', maxWidth: 260 }}><Choix nom="R2" valeur={String(st.R2)} onChange={v => setS('R2', Number(v))} options={OPT_R} /></div></>,
-      tache: { type: 'action', ok: okR2, consigne: okR2 ? `✓ R2 = ${M.kohm(st.R2)} : A = ${nb(M.gain(1, st.R2), 1)}, Vs max = ${nb(M.gain(1, st.R2) * UMAX, 2)} V.` : 'Choisissez R2.', attente: okR2 ? null : M.gain(1, st.R2) * UMAX > M.CAN_MAX ? `Vs max = ${nb(M.gain(1, st.R2) * UMAX, 2)} V dépasse 5 V : R2 plus petite.` : `Vs max = ${nb(M.gain(1, st.R2) * UMAX, 2)} V : une R2 plus grande est encore possible.` } },
+      tache: { type: 'action', ok: okR2, label: 'Me montrer la bonne valeur', faire: () => setS('R2', M.meilleurR2(UMAX)), consigne: okR2 ? `✓ R2 = ${M.kohm(st.R2)} : A = ${nb(M.gain(1, st.R2), 1)}, Vs max = ${nb(M.gain(1, st.R2) * UMAX, 2)} V.` : M.gain(1, st.R2) * UMAX > M.CAN_MAX ? `Vs max = ${nb(M.gain(1, st.R2) * UMAX, 2)} V dépasse 5 V : choisissez R2 plus petite.` : `Vs max = ${nb(M.gain(1, st.R2) * UMAX, 2)} V : une R2 plus grande est encore possible.` } },
     { id: 'finesse', titre: 'Le gain en finesse',
       texte: <>Avec A = 11, la tension maximale du capteur devient 4,4{NB}V. Le quantum du CAN vaut toujours q ≈ 4,9{NB}mV (frac(5 V|1 023)).</>,
       tache: { type: 'num', q: 'Combien de pas du CAN la mesure couvre-t-elle maintenant (de 0 à 4,4 V) ?', unite: 'pas', vrai: 4.4 / M.QUANTUM, tol: 0.02, affiche: v => nb(v, 0), cs: 2, carnet: 'pas du CAN (A = 11)',
@@ -152,13 +175,20 @@ export function SimulationAli1() {
   // ---------- scènes du parcours ----------
   const box = ch => <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 8 }}>{ch}</div>;
   function sceneGuide() {
-    if (idE === 'role') return box(<><Montage R1={1} R2={10} cacheA /><JaugeCan v={UMAX} umax={UMAX} /></>);
-    if (idE === 'schema') return box(<Montage R1={1} R2={4.7} cacheA />);
+    if (idE === 'banc') return box(<Banc n={st.n} t={t} regler={v => setS('n', v)} />);
+    if (idE === 'role') return box(<Banc n={4} t={t} />);
+    if (idE === 'schema') return box(<><Cablage cab={st.cab} regler={cabler} />{okCable && <Banc n={4} A={M.gain(1, 4.7)} t={t} />}</>);
     if (idE === 'formule') return box(<Montage R1={1} R2={4.7} cacheA={!resolu} />);
-    if (idE === 'mesure' || idE === 'ecart') return box(<><Montage R1={1} R2={10} cacheA={idE === 'mesure' && !resolu} /><Oscillo ve={0.3} A={11} c1={0.1} c2={1} /></>);
-    if (idE === 'saturer' || idE === 'satQ' || idE === 'veMax') return box(<><Oscillo ve={idE === 'saturer' ? st.ve : 1.6} A={11} c1={M.calibreAuto(idE === 'saturer' ? st.ve : 1.6)} c2={5} /><Carac A={11} ve={idE === 'saturer' ? st.ve : idE === 'veMax' && !resolu ? null : 1.6} /></>);
-    if (idE === 'adapter') return box(<><Montage R1={1} R2={st.R2} satur={false} /><JaugeCan v={M.gain(1, st.R2) * UMAX} umax={UMAX} /></>);
-    return box(<><Montage R1={1} R2={10} /><JaugeCan v={11 * UMAX} umax={UMAX} cachePas={idE === 'finesse' && !resolu} /></>);
+    if (idE === 'mesure' || idE === 'ecart') return box(<><Montage R1={1} R2={10} cacheA={idE === 'mesure' && !resolu} />
+      <Oscillo ve={0.3} A={11} c1={st.c1} c2={st.c2} spot={spotDe(t)} />
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+        <Calibre nom="voie 1" couleur={COUL_VE} valeur={st.c1} onChange={v => setS('c1', v)} />
+        <Calibre nom="voie 2" couleur={COUL_VS} valeur={st.c2} onChange={v => setS('c2', v)} />
+      </div></>);
+    if (idE === 'saturer' || idE === 'satQ' || idE === 'veMax') { const v = idE === 'saturer' ? st.ve : 1.6;
+      return box(<><Oscillo ve={v} A={11} c1={M.calibreAuto(v)} c2={5} spot={spotDe(t)} /><Carac A={11} ve={idE === 'veMax' && !resolu ? null : v} vu={idE === 'saturer' ? st.vu : null} /></>); }
+    if (idE === 'adapter') return box(<><Banc n={4} A={M.gain(1, st.R2)} t={t} /><Montage R1={1} R2={st.R2} /></>);
+    return box(<Banc n={4} A={11} t={t} cacheN={idE === 'finesse' && !resolu} />);
   }
 
   // ---------- défis ----------
@@ -230,7 +260,7 @@ export function SimulationAli1() {
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       <style>{`
         .a1i-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
-        .a1i-l1.cote { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr); }
+        .a1i-l1.cote { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr); }
         @media (max-width: 960px) { .a1i-l1.cote { grid-template-columns: minmax(0, 1fr); } }
         .a1i-ex { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: start; }
         @media (min-width: 860px) { .a1i-ex { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
