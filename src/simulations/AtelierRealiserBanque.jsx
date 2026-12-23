@@ -3602,6 +3602,25 @@ function genSti2combCo2() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2], retenir: ['Les nombres de l’équation donnent les proportions en moles.', 'Masse = quantité de matière multipliée par la masse molaire.'] };
 }
+// Première STI2D, chapitre Notion d'onde : longueur d'onde à partir de la fréquence, puis célérité à partir de la période
+function genSti1ondeLambda() {
+  const [nom, c] = tire([['un son dans l’air', 340], ['un son dans l’eau', 1500], ['un ultrason dans l’air', 340], ['un ultrason dans l’eau', 1500]]), f = tire(nom.startsWith('un ultrason') ? [25, 40, 50, 80] : [0.2, 0.5, 0.8, 1.6]), F = f * 1000, l = c / F, T = 1 / F;
+  const aide = <>Convertissez d’abord la fréquence en hertz.</>;
+  const intro = <>{nom.charAt(0).toUpperCase() + nom.slice(1)} a une fréquence f = <b>{FM.nbf(f, f % 1 ? 1 : 0)}{NB}kHz</b>. Sa célérité est c = <b>{c}{NB}m/s</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>période</b> T, en millisecondes.</>, unite: 'ms', vrai: T * 1000, tolRel: 0.02, csMin: 2, aide, pieges: [[T, 'C’est la valeur en secondes.'], [F, 'C’est la fréquence : la période est son inverse.']], expl: <>T = <Frac haut="1" bas={`${FM.nbf(F, 0)} Hz`}/> = {FM.nbf(T, 6)}{NB}s, soit <b>{FM.nbf(T * 1000, 3)}{NB}ms</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>longueur d’onde</b> λ, en centimètres.</>, unite: 'cm', vrai: l * 100, tolRel: 0.02, csMin: 2, aide, pieges: [[l, 'C’est la valeur en mètres.'], [c / f * 100, 'La fréquence doit être en hertz, pas en kilohertz.']], expl: <>λ = <Frac haut={`${c} m/s`} bas={`${FM.nbf(F, 0)} Hz`}/> = {FM.nbf(l, 4)}{NB}m, soit <b>{FM.nbf(l * 100, 2)}{NB}cm</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['T = 1 divisé par f.', 'λ = c divisée par f.'] };
+}
+function genSti1ondeCelerite() {
+  const l = tire([0.6, 0.9, 1.2, 1.5, 2.4, 3.0]), T = tire([0.2, 0.25, 0.3, 0.4, 0.8]), c = l / T, f = 1 / T;
+  const aide = <>La célérité est la distance d’un motif divisée par la durée d’un motif.</>;
+  const intro = <>Sur une corde, la longueur d’onde vaut λ = <b>{FM.nbf(l, 1)}{NB}m</b> et la période vaut T = <b>{FM.nbf(T, 2)}{NB}s</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>célérité</b> c de l’onde.</>, unite: 'm/s', vrai: c, tolRel: 0.02, csMin: 2, aide, pieges: [[l * T, 'Il faut diviser la longueur d’onde par la période.'], [T / l, 'La longueur d’onde va en haut de la fraction.']], expl: <>c = <Frac haut={`${FM.nbf(l, 1)} m`} bas={`${FM.nbf(T, 2)} s`}/> = <b>{FM.nbf(c, 2)}{NB}m/s</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>fréquence</b> f de l’onde.</>, unite: 'Hz', vrai: f, tolRel: 0.02, csMin: 2, aide, pieges: [[T, 'La fréquence est l’inverse de la période.'], [c, 'C’est la célérité.']], expl: <>f = <Frac haut="1" bas={`${FM.nbf(T, 2)} s`}/> = <b>{FM.nbf(f, 2)}{NB}Hz</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['c = λ divisée par T.', 'f = 1 divisé par T.'] };
+}
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
   const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -11365,6 +11384,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2pv-rendement', groupe: 'Formules', titre: 'Rendement d’un capteur solaire, photovoltaïque ou thermique (terminale STI2D)', gen: genSti2pvRendement, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti2comb-energie', groupe: 'Formules', titre: 'Énergie cédée par une combustion complète, à partir du bilan de matière (terminale STI2D)', gen: genSti2combEnergie, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
   { id: 'sti2comb-co2', groupe: 'Formules', titre: 'Masse de dioxyde de carbone formée par une combustion complète (terminale STI2D)', gen: genSti2combCo2, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
+  { id: 'sti1onde-lambda', groupe: 'Formules', titre: 'Période et longueur d’onde d’un son (première STI2D)', gen: genSti1ondeLambda, domaine: 'Notion d’onde (1re STI2D)' },
+  { id: 'sti1onde-celerite', groupe: 'Formules', titre: 'Célérité et fréquence d’une onde (première STI2D)', gen: genSti1ondeCelerite, domaine: 'Notion d’onde (1re STI2D)' },
   { id: 'sti2acb-conc', groupe: 'Formules', titre: 'Du pH à la concentration en ions oxonium : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2acbConc, domaine: 'Acides, bases et pH (Tle STI2D)' },
   { id: 'sti2acb-ph', groupe: 'Formules', titre: 'De la concentration en ions oxonium au pH : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2acbPh, domaine: 'Acides, bases et pH (Tle STI2D)' },
   { id: 'sti2fis-defaut', groupe: 'Formules', titre: 'Défaut de masse d’une réaction nucléaire : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2fisDefaut, domaine: 'Fission et fusion (Tle STI2D)' },
