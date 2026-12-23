@@ -170,6 +170,16 @@ export default {
     { id: 'sti2comb-co2', nom: 'CO₂ formé et climat', capacite: 'Utiliser le modèle de la réaction chimique pour déterminer l’énergie échangée lors d’une combustion complète : quantités de produits formés.',
       refs: ['34:sti2comb-sapp-bus', '37:prevoir:sti2comb-ana-carbone', '77:plausible:sti2comb-val-co2', '36:sti2comb-co2'] },
   ],
+  'sti1-onde': [
+    { id: 'sti1onde-sortes', nom: 'Sortes d’ondes', capacite: 'Citer des exemples d’ondes mécaniques et leurs milieux ; distinguer le cas de l’onde électromagnétique qui ne nécessite pas de milieu matériel.',
+      refs: ['37:prevoir:sti1onde-ana-cloche', '77:plausible:sti1onde-val-vide', '34:sti1onde-sapp-recul'] },
+    { id: 'sti1onde-propagation', nom: 'Énergie et direction', capacite: 'Associer la propagation d’une onde à un transfert d’énergie sans déplacement de matière ; distinguer une onde longitudinale d’une onde transversale.',
+      refs: ['37:prevoir:sti1onde-ana-bouchon', '37:prevoir:sti1onde-ana-ressort'] },
+    { id: 'sti1onde-periodique', nom: 'Période, longueur d’onde, célérité', capacite: 'Définir et déterminer les grandeurs physiques caractéristiques d’une onde périodique ; exploiter la relation entre longueur d’onde, célérité et fréquence.',
+      refs: ['37:prevoir:sti1onde-ana-frequence', '77:plausible:sti1onde-val-wifi', '77:plausible:sti1onde-val-echo', '36:sti1onde-lambda', '36:sti1onde-celerite'] },
+    { id: 'sti1onde-information', nom: 'Guide et information', capacite: 'Mettre en œuvre un guide d’onde ; associer le transport de l’information à la propagation d’une onde modulée ; transmission, réflexion, absorption.',
+      refs: ['34:sti1onde-sapp-fibre', '37:prevoir:sti1onde-ana-wifi'] },
+  ],
   'sti2-redox': [
     { id: 'sti2accu-oxred', nom: 'Oxydant, réducteur et pôles d’un accumulateur', capacite: 'Identifier l’oxydant et le réducteur mis en jeu dans une pile ou un accumulateur à partir de la polarité de la pile ou des couples oxydant/réducteur utilisés.',
       refs: ['34:sti2accu-sapp-schema', '37:prevoir:sti2accu-ana-voiture', '37:prevoir:sti2accu-ana-telephone', '77:plausible:sti2accu-val-poles'] },

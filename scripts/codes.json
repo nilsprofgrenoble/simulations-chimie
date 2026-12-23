@@ -4935,5 +4935,17 @@
  "77:plausible:sti2comb-val-co2": "VAL1233",
  "77:plausible:sti2comb-val-condensation": "VAL1234",
  "36:sti2comb-energie": "REA494",
- "36:sti2comb-co2": "REA495"
+ "36:sti2comb-co2": "REA495",
+ "34:sti1onde-sapp-recul": "SAPP1155",
+ "34:sti1onde-sapp-fibre": "SAPP1156",
+ "37:prevoir:sti1onde-ana-bouchon": "ANA2055",
+ "37:prevoir:sti1onde-ana-ressort": "ANA2056",
+ "37:prevoir:sti1onde-ana-cloche": "ANA2057",
+ "37:prevoir:sti1onde-ana-frequence": "ANA2058",
+ "37:prevoir:sti1onde-ana-wifi": "ANA2059",
+ "77:plausible:sti1onde-val-wifi": "VAL1235",
+ "77:plausible:sti1onde-val-echo": "VAL1236",
+ "77:plausible:sti1onde-val-vide": "VAL1237",
+ "36:sti1onde-lambda": "REA496",
+ "36:sti1onde-celerite": "REA497"
 }
