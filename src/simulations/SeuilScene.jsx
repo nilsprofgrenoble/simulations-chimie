@@ -87,7 +87,7 @@ function Scene({ p, tau, g, mode, poussee, etroit }) {
       <rect x="54" y="36" width={coule ? 112 : 126} height="28" rx="14" fill={coule ? "#dcfce7" : "#fee2e2"} stroke={coule ? VERT : ROUGE} strokeWidth="1.5" />
       <text x={coule ? 110 : 117} y="55" fontSize={F - 1} fontWeight="800" textAnchor="middle" fill={coule ? "#166534" : "#991b1b"}>{coule ? "il coule" : "au repos"}</text>
       <text x="446" y="244" fontSize={F} fontWeight="800" textAnchor="end" fill={coule ? "#166534" : "#991b1b"}>γ̇ = {g > 0 ? (g >= 100 ? fmt(g, 0) : sig2(g)) : "0"} s⁻¹</text>
-      <text x="14" y="244" fontSize={etroit ? 16 : 14} fill={GRIS}>{mode === "gamma" ? "l’appareil impose γ̇, il mesure τ" : "plaque fixe"}</text>
+      <text x="14" y="244" fontSize={etroit ? 16 : 14} fill={GRIS}>{mode === "gamma" ? "Lamy RM 100+ : impose γ̇, mesure τ" : "plaque fixe"}</text>
     </svg>
   );
 }
@@ -155,7 +155,7 @@ export function Banc({ etat, maj, produits = ["dentifrice"], mode = "tau", courb
             x0={0} x1={mode === "gamma" ? gMaxV : +(gm * 1.05).toPrecision(2)} y0={0} y1={p.tauMax} xTitre="γ̇ (s⁻¹)" yTitre="τ (Pa)"
             grise={mode === "gamma" ? gMin : null} />
           {mode === "tau" && p.tau0 > 0 && vu > 0 && <Legende items={[{ c: ROUGE, nom: "au repos (γ̇ = 0)" }, ...(vu > p.tau0 ? [{ c: p.couleur, nom: "il coule" }] : [])]} />}
-          {mode === "gamma" && <div style={{ fontSize: 13.5, color: KIT.txt2, textAlign: "center" }}>Zone grise : sous 1{NB}s⁻¹, l’appareil du TP ne mesure rien.</div>}
+          {mode === "gamma" && <div style={{ fontSize: 13.5, color: KIT.txt2, textAlign: "center" }}>Zone grise : sous 1{NB}s⁻¹, le Lamy RM 100+ ne mesure rien.</div>}
         </div>
       )}
     </div>
@@ -173,7 +173,7 @@ export function ComparaisonModeles({ choix, setChoix, valeurs = true }) {
   const basculer = (id) => setChoix(choix.includes(id) ? choix.filter((x) => x !== id) : [...choix, id]);
   return (
     <div>
-      <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, paddingLeft: 44, minHeight: 34 }}>Dentifrice au viscosimètre : de 1 à 8 s⁻¹</div>
+      <div style={{ fontWeight: 700, fontSize: 14, color: KIT.txt, paddingLeft: 44, minHeight: 34 }}>Dentifrice au Lamy RM 100+ (simulé) : de 1 à 8 s⁻¹</div>
       <Graphe aria="Points mesurés d'un dentifrice entre 1 et 8 secondes puissance moins un, et modèles prolongés jusqu'à un gradient nul" series={series}
         x0={0} x1={8.5} y0={0} y1={350} xTitre="γ̇ (s⁻¹)" yTitre="τ (Pa)" grise={1} reperes={[]} />
       <div role="group" aria-label="Modèles affichés" style={{ display: "grid", gap: 6, gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", marginTop: 8 }}>
