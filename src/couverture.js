@@ -253,7 +253,7 @@ export const COUVERTURE = [
     { th: 'Énergie', t: 'Énergie électrique (1re STI2D)', e: 'partiel', chap: 'sti1-electrique', reste: 'mesures sur une ligne électrique, en travaux pratiques' },
     { th: 'Énergie', t: 'Énergie interne : température, capacité thermique, changement d’état (1re STI2D)', e: 'ok', chap: 'sti1-interne' },
     { th: 'Énergie', t: 'Énergie mécanique (1re STI2D)', e: 'partiel', chap: 'sti1-mecanique', reste: 'énergie potentielle élastique (ressort), mesures de vitesses au capteur' },
-    { th: 'Énergie', t: 'Énergie transportée par la lumière (1re STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie transportée par la lumière (1re STI2D)', e: 'partiel', chap: 'sti1-lumiere', reste: 'les mesures avec un vrai appareil (irradiance, bilan d’un panneau)' },
     { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (1re STI2D)', e: 'avenir' },
     { th: 'Matière et matériaux', t: 'Combustions : équations et bilans (1re STI2D)', e: 'ok', chap: 'sti1-combustions' },
     { th: 'Matière et matériaux', t: 'Oxydo-réduction, corrosion, piles (1re STI2D)', e: 'ok', chap: 'sti1-redox' },
