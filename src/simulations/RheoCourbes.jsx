@@ -18,6 +18,9 @@ import {
   PRODUITS, COULEURS, GAMMAS_PEINTURES, PEINTURES_MESUREES, tauHB, etaHB, typeDe, nomDuType, TYPES, rampe, tauMesure, tauRheometre, GAMMAS_RHEO, SEUIL_B_LU,
   ajusterHB, ecartRelatif, tirerFluideMystere, ordreOptions, gradientsLog,
 } from "./rheoCourbesModele";
+import { Banc, ComparaisonModeles, FPlaqueDonnees, FSeuilImpose, FExtrapole } from "./SeuilScene";
+import { BANC, MODELES, AJUSTEMENTS, ajusterModele } from "./seuilModele";
+import { Seg } from "./exploAnim";
 
 const SIM_ID = 217;
 declarerDefis(SIM_ID, [["principal", "Le fluide mystère"]]);
@@ -191,6 +194,37 @@ function Hypotheses() {
 }
 
 // ---------------------------------------------------------------------------
+// Largeur disponible : deux colonnes dès 760 px.
+function useLargeur() {
+  const ref = useRef(null);
+  const [etroit, setEtroit] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(() => setEtroit(el.clientWidth < 760)); ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, etroit];
+}
+
+// Tableau des seuils donnés par quatre modèles sur la branche choisie (mêmes points).
+function SeuilsParModele({ g, t, onVoir }) {
+  const res = useMemo(() => MODELES.map((m) => ({ m, a: g.length >= 4 ? ajusterModele(m.id, g, t) : null })), [g, t]);
+  return (
+    <div>
+      <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
+        <thead><tr>{["Modèle", "Seuil (Pa)", "Écart (Pa)"].map((h) => <th key={h} style={{ textAlign: "left", padding: "4px 6px", borderBottom: `1px solid ${KIT.bord}` }}>{h}</th>)}</tr></thead>
+        <tbody>{res.map(({ m, a }) => (
+          <tr key={m.id}>
+            <td style={{ padding: "4px 6px" }}><button type="button" disabled={!a} onClick={() => onVoir(m.id)} style={{ ...stylePetitBouton(false, m.c), color: m.c, minHeight: 36, textAlign: "left" }}>{m.nom}</button></td>
+            <td style={{ padding: "4px 6px", fontWeight: 700 }}>{!a ? "échec" : a.seuil < 0.5 ? "aucun" : fmt(a.seuil, a.seuil < 10 ? 1 : 0)}</td>
+            <td style={{ padding: "4px 6px" }}>{a ? fmt(a.ecart, a.ecart < 10 ? 1 : 0) : ""}</td>
+          </tr>))}</tbody>
+      </table>
+      <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>Touche un modèle pour le tracer. « Écart » : distance moyenne entre la courbe et les points. Le seuil est extrapolé jusqu’à γ̇ = 0 : il change avec le modèle. « Aucun » : ce modèle arrive à zéro (ou en dessous) en γ̇ = 0.</div>
+    </div>
+  );
+}
+
 // Exploration libre : un produit du modèle ou une peinture mesurée, avec ses réglages repliés.
 // ---------------------------------------------------------------------------
 const PRODUITS_EXPLO = { ...PRODUITS, creme: { nom: "Crème thixotrope (données simulées)", tau0: 8, K: 4, n: 0.5, thixo: 0.45 } };
@@ -237,6 +271,9 @@ function Exploration() {
   const [ajMes, setAjMes] = useState(null);   // dernier ajustement sur mes mesures (avec incertitudes), tant que les réglages n'ont pas bougé
   const [branche, setBranche] = useState("aller");
   const [exportMsg, setExportMsg] = useState(""), [secours, setSecours] = useState("");
+  const [modeleVu, setModeleVu] = useState(null);
+  const [ouvSeuils, setOuvSeuils] = useState(false), [ouvExport, setOuvExport] = useState(false);
+  const [refEx, etroitEx] = useLargeur();
   const refGraphe = useRef(null), minuteur = useRef(null);
   useEffect(() => () => clearTimeout(minuteur.current), []);
   const [msgMes, setMsgMes] = useState(""), [colle, setColle] = useState(""), [ouvColle, setOuvColle] = useState(false);
@@ -284,7 +321,9 @@ function Exploration() {
   const grille = logXe ? gradientsLog(rheo ? 0.001 : 0.1, 1000, 90) : x1Lin === 300 ? GRILLE_LIN : Array.from({ length: 121 }, (_, k) => (k * x1Lin) / 120);
   if (mod) series.push({ pts: grille.filter((x) => x > 0).map((x) => [x, f(tauHB(x, pMod), x)]), c: COULEURS.modele, tirets: true, ep: 2.6 });
   const tauBr = branche === "retour" && aRetour ? m.retour : m.aller;
-  const gBr = m.g.filter((x, k) => tauBr[k] != null && tauBr[k] > 0), tBr = tauBr.filter((t) => t != null && t > 0);
+  const [gBr, tBr] = useMemo(() => [m.g.filter((x, k) => tauBr[k] != null && tauBr[k] > 0), tauBr.filter((t) => t != null && t > 0)], [m, tauBr]);
+  const vu2 = useMemo(() => (modeleVu && gBr.length >= 4 ? ajusterModele(modeleVu, gBr, tBr) : null), [modeleVu, gBr, tBr]);
+  if (vu2) series.push({ pts: grille.filter((x) => x > 0).map((x) => [x, f(vu2.f(x), x)]), c: MODELES.find((q) => q.id === modeleVu).c, ep: 2.6 });
   const ecart = mod && gBr.length ? ecartRelatif(gBr, tBr, pMod) : null;
   const ajuster = () => {
     const tmin = Math.min(...tBr), opts = tmin > 40 ? { t0max: 0.98 * tmin, pas: Math.max(0.01, 0.98 * tmin / 160) } : {};
@@ -325,6 +364,7 @@ function Exploration() {
     ...(pts && boucle && aRetour ? [{ c: "#ea580c", nom: "Points au retour", tirets: true }] : []),
     ...(pts && ecartees.length ? [{ c: "#94a3b8", nom: "Mesures non utilisées (un point par palier)", tirets: true }] : []),
     ...(mod ? [{ c: COULEURS.modele, nom: "Courbe du modèle", tirets: true }] : []),
+    ...(vu2 ? [{ c: MODELES.find((q) => q.id === modeleVu).c, nom: MODELES.find((q) => q.id === modeleVu).nom }] : []),
   ];
   const eqT0 = fmt(pMod.tau0, 1), eqK = sig3(pMod.K), eqN = fmt(pMod.n, 2);
   const eqTexte = `τ = ${eqT0} + ${eqK}·γ̇^${eqN}`;
@@ -374,7 +414,7 @@ function Exploration() {
   const resumeOptions = [rheo && !estMes ? "rhéomètre" : "viscosimètre", boucle ? "aller-retour" : "aller seul", logXe ? "γ̇ log" : "γ̇ linéaire"].join(" · ");
   const etat = (actif) => ({ ...stylePetitBouton(actif, "#0f766e"), minHeight: 38 });
   return (
-    <div style={{ marginTop: 10 }}>
+    <div ref={refEx}>
       {!estMes && <button type="button" style={{ ...styleBouton(true, "#0f766e"), width: "100%", minHeight: 44, marginBottom: 8 }} onClick={() => changer("mes")}><Pic n="upload" />Importer mes mesures du viscosimètre</button>}
       <label style={{ display: "block", fontSize: 14, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>
         Produit étudié
@@ -428,6 +468,8 @@ function Exploration() {
           )}
         </div>
       )}
+      <div style={{ display: "grid", gap: 14, gridTemplateColumns: etroitEx ? "minmax(0, 1fr)" : "minmax(0, 3fr) minmax(0, 2fr)", alignItems: "start" }}>
+      <div>
       <div role="group" aria-label="Courbe affichée" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
         <button type="button" style={etat(vue === "tau")} aria-pressed={vue === "tau"} onClick={() => setVue("tau")}>Courbe d’écoulement : τ en fonction de γ̇</button>
         <button type="button" style={etat(vue === "eta")} aria-pressed={vue === "eta"} onClick={() => setVue("eta")}>Courbe de viscosité : η en fonction de γ̇</button>
@@ -456,6 +498,14 @@ function Exploration() {
         </div>
       )}
 
+      </div>
+      <div>
+      {!vide && (
+        <Section titre="Seuil selon le modèle (4 modèles)" ouvert={ouvSeuils} onBascule={() => setOuvSeuils((o) => !o)}>
+          {aRetour && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 4 }}>Branche utilisée : <strong>{branche === "retour" ? "retour" : "aller"}</strong> (se change avec « Courbe du modèle »).</div>}
+          {ouvSeuils && <SeuilsParModele g={gBr} t={tBr} onVoir={(id) => setModeleVu(modeleVu === id ? null : id)} />}
+        </Section>
+      )}
       {mod && (
         <div style={{ ...styleBoite, marginTop: 10 }}>
           <div style={{ fontWeight: 700, marginBottom: 2 }}>Régler le modèle : τ = τ₀ + K·γ̇<sup>n</sup></div>
@@ -494,8 +544,8 @@ Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même 
       )}
 
       {!vide && (
-        <div style={{ ...styleBoite, marginTop: 10 }} data-export-rheo>
-          <div style={{ fontWeight: 700, marginBottom: 2 }}>Récupérer mes résultats</div>
+        <Section titre="Récupérer mes résultats" ouvert={ouvExport} onBascule={() => setOuvExport((o) => !o)}>
+        <div data-export-rheo>
           <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Copie, puis colle (Ctrl+V) dans ton tableur (celui du site, Excel, LibreOffice) ou dans ton compte rendu.</div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button type="button" style={styleBouton(false, "#0f766e")} onClick={() => copierTexte(tableauTSV(), `Tableau copié : ${m.g.length} lignes (γ̇, τ, η${aRetour ? " à l’aller et au retour" : ""}${mod ? ", τ du modèle" : ""}). Colle-le dans la cellule A1 de ton tableur.`)}>Copier le tableau de valeurs</button>
@@ -506,6 +556,7 @@ Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même 
           {secours && <textarea readOnly value={secours} rows={6} aria-label="Texte à copier à la main" onFocus={(e) => e.target.select()} style={{ width: "100%", boxSizing: "border-box", marginTop: 6, fontFamily: "ui-monospace, monospace", fontSize: 13, borderRadius: 8, border: `1px solid ${KIT.bord}`, padding: 6 }} />}
           {!mod && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Affiche la « Courbe du modèle » pour ajouter son équation au graphique et la colonne du modèle au tableau.</div>}
         </div>
+        </Section>
       )}
 
       <Section titre={`Options de mesure · ${resumeOptions}`} ouvert={ouvOptions} onBascule={() => setOuvOptions((o) => !o)}>
@@ -532,6 +583,37 @@ Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même 
           <>η = {avecIndices('frac(τ|γ)')}̇ : sur la courbe d’écoulement, c’est la pente de la droite qui joint l’origine au point.</>,
         )}
       </Section>
+      </div>
+      </div>
+    </div>
+  );
+}
+
+// Exploration : d'abord le banc qu'on manipule, puis les mesures (fichier du viscosimètre) et les modèles.
+function ExplorationOnglets() {
+  const [onglet, setOnglet] = useState("banc");
+  const [banc, setBanc] = useState({ id: "dentifrice", tau: 0, max: {}, gam: 3 });
+  const [quoi, setQuoi] = useState("tau");
+  const [ouvEssayer, setOuvEssayer] = useState(false);
+  const [ref, etroit] = useLargeur();
+  return (
+    <div ref={ref} style={{ marginTop: 10 }}>
+      <div role="group" aria-label="Partie de l’exploration" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 }}>
+        {[["banc", "Pousser le fluide"], ["mesures", "Mes mesures et modèles"]].map(([k, l]) => <button key={k} type="button" aria-pressed={onglet === k} onClick={() => setOnglet(k)} style={{ ...styleBouton(onglet === k, "#0f766e"), minHeight: 42 }}>{l}</button>)}
+      </div>
+      {onglet === "banc" ? (
+        <div style={{ maxWidth: etroit ? 560 : undefined, margin: "0 auto" }}>
+          <Seg label="Ce que j’impose" valeur={quoi} options={[["tau", "La contrainte τ (je pousse)"], ["gamma", "Le gradient γ̇ (viscosimètre)"]]} onChange={setQuoi} />
+          <div style={{ marginTop: 8 }}><Banc etat={banc} maj={setBanc} produits={["dentifrice", "miel", "ketchup"]} mode={quoi} duo /></div>
+          <Section titre="À essayer" ouvert={ouvEssayer} onBascule={() => setOuvEssayer((o) => !o)}>
+            {puces(
+              "Trouve à 5 Pa près la contrainte à partir de laquelle le dentifrice coule. Recommence avec le ketchup.",
+              "Passe du miel au dentifrice sans changer de méthode : lequel coule à 50 Pa ?",
+              "Impose le gradient avec le dentifrice : peux-tu obtenir une contrainte de 80 Pa ? Pourquoi ?",
+            )}
+          </Section>
+        </div>
+      ) : <Exploration />}
     </div>
   );
 }
@@ -635,6 +717,10 @@ export function SimulationRheoCourbes() {
   useSignalerMode(mode);
   const [suiviDefi, noterDefi] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant("rheo-courbes-v1", { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [parcBrut, setParc] = useEtatPersistant("rheo-courbes-parc", 1), parc = parcBrut === 2 ? 2 : 1;
+  const [guide1, setGuide1] = useEtatPersistant("rheo-seuil-v1", { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [banc, setBanc] = useState({ id: "miel", tau: 0, max: {}, gam: 3 });
+  const [choix, setChoix] = useState(["hb"]);
   const [gi, setGi] = useState(2);
   const [fluide, setFluide] = useState("glycerol");
   const [giX, setGiX] = useState(4);
@@ -823,11 +909,146 @@ export function SimulationRheoCourbes() {
     },
   ];
 
-  const dernier = etapes.length - 1;
-  const finParcours = !!(guide.reussies && guide.reussies[dernier - 1]) || guide.etape >= dernier;
-  const fin = guide.etape >= dernier
-    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration <Pic n="play"/></button>
-    : null;
+  // Parcours 1 : « pousser et regarder » (contrainte imposée, puis viscosimètre, puis extrapolation)
+  const qe = AJUSTEMENTS.expo.q, y0e = Math.round(qe.a), Ae = Math.round(qe.b), ke = sig3(qe.c);
+  const aCoule = (banc.max?.dentifrice || 0) > BANC.dentifrice.tau0;
+  const etapesPousser = [
+    {
+      titre: "Pousser un fluide",
+      texte: <>Une couche de miel est prise entre deux plaques. Tu <strong>pousses</strong> la plaque du haut : la <strong>contrainte</strong> τ dit à quel point tu pousses (en pascals, Pa). Le miel répond en coulant : le <strong>gradient de vitesse</strong> γ̇ dit à quelle vitesse ses couches glissent les unes sur les autres (en s⁻¹). Fais glisser le rond rouge ou le curseur.</>,
+      tache: {
+        type: "qcm", q: "Tu pousses deux fois plus fort sur le miel. Que devient le gradient de vitesse ?",
+        options: ["Il double", "Il ne change pas", "Il est divisé par deux", "Il devient nul"], bonne: 0,
+        indice: "Note γ̇ pour τ = 100 Pa, puis pour τ = 200 Pa.",
+        expl: <>Pour le miel, γ̇ est proportionnel à τ : deux fois plus de contrainte, des couches qui glissent deux fois plus vite.</>,
+      },
+    },
+    {
+      titre: "La contrainte : une force par unité de surface",
+      texte: <>On tire la plaque, de surface S = 0,020{NB}m², avec une force F = 4,0{NB}N. La contrainte est τ = {avecIndices('frac(F|S)')}.</>,
+      tache: {
+        type: "num", q: "Contrainte τ appliquée au fluide", unite: "Pa", vrai: 200, tol: 0.02, cs: 2, affiche: (v) => fmt(v, 0),
+        calcul: () => ["τ = frac(F|S) = frac(4,0 N|0,020 m²) = 200 Pa."],
+        pieges: [[0.08, "Vous avez multiplié F par S : la contrainte est la force divisée par la surface."], [0.005, "Vous avez divisé S par F."]],
+        expl: <>τ = 200{NB}Pa : c’est « ce qu’on fait » au fluide.</>,
+        indice: "Une force en newtons divisée par une surface en mètres carrés donne des pascals.",
+      },
+    },
+    {
+      titre: "Le gradient : à quelle vitesse les couches glissent",
+      texte: <>La plaque du haut avance à la vitesse v = 4,0{NB}mm·s⁻¹. La couche de fluide a une épaisseur e = 2,0{NB}mm. La plaque du bas ne bouge pas. Le gradient de vitesse est γ̇ = {avecIndices('frac(v|e)')}.</>,
+      tache: {
+        type: "num", q: "Gradient de vitesse γ̇ dans le fluide", unite: "s⁻¹", vrai: 2, tol: 0.02, cs: 2, affiche: (v) => fmt(v, 1),
+        calcul: () => ["γ̇ = frac(v|e) = frac(4,0 mm·s⁻¹|2,0 mm) = 2,0 s⁻¹ (les millimètres se simplifient)."],
+        pieges: [[8, "Vous avez multiplié v par e : le gradient est la vitesse divisée par l’épaisseur."], [0.5, "Vous avez divisé e par v."]],
+        expl: <>γ̇ = 2,0{NB}s⁻¹ : c’est « ce que fait » le fluide. S’il ne coule pas, γ̇ = 0.</>,
+        indice: "v et e sont tous les deux en millimètres : le résultat est en s⁻¹.",
+      },
+    },
+    {
+      titre: "Et maintenant du dentifrice",
+      retenirTitre: "Contrainte et gradient",
+      retenir: <>
+        <FCisaillement maxWidth={300} />
+        <div style={{ display: "flex", justifyContent: "center" }}><Formule><mi>τ</mi><mo>=</mo><mfrac><mi>F</mi><mi>S</mi></mfrac><mspace width="1em" />{GD}<mo>=</mo><mfrac><mi>v</mi><mi>e</mi></mfrac></Formule></div>
+        {puces(<>τ (Pa) : à quel point on <strong>pousse</strong>. γ̇ (s⁻¹) : à quelle vitesse les couches <strong>glissent</strong>.</>)}
+      </>,
+      texte: "Même expérience avec du dentifrice. Pousse de plus en plus fort, en partant de zéro, et surveille le trait noir et la plaque.",
+      tache: { type: "action", ok: aCoule, label: "Pousser à 150 Pa", faire: () => setBanc((e) => ({ ...e, id: "dentifrice", tau: 150, max: { ...e.max, dentifrice: Math.max(150, e.max?.dentifrice || 0) } })), consigne: "Augmente la contrainte jusqu’à ce que le dentifrice se mette à couler." },
+    },
+    {
+      titre: "Pousser sans que ça coule",
+      texte: "Reviens en arrière et applique au dentifrice une contrainte de 80 Pa : tu pousses bel et bien.",
+      tache: {
+        type: "qcm", q: "Que vaut le gradient de vitesse quand on pousse le dentifrice à 80 Pa ?",
+        options: ["Zéro : il ne coule pas", "La moitié de celui obtenu à 160 Pa", "Il est très grand", "On ne peut pas pousser sans le faire couler"], bonne: 0,
+        indice: "Règle τ sur 80 Pa et lis γ̇ en bas de la scène.",
+        expl: <>γ̇ = 0 : le dentifrice se déforme un peu, comme un solide mou, puis plus rien ne bouge. Il ne coule qu’au-delà de sa <strong>contrainte seuil</strong> τ₀, ici 120{NB}Pa.</>,
+      },
+    },
+    {
+      titre: "Toute une plage au repos",
+      texte: "Regarde la courbe d’écoulement que tu as dessinée : le trait rouge rassemble tout ce que tu as essayé sans que rien ne coule.",
+      tache: {
+        type: "qcm", q: "Sur la courbe d’écoulement, où se trouvent les contraintes qui ne font pas couler le dentifrice ?",
+        options: ["Sur l’axe des τ, de 0 à τ₀", "En un seul point, à l’origine", "Sur l’axe des γ̇, avant le premier point", "Sur la courbe, après le seuil"], bonne: 0,
+        indice: "Pas d’écoulement : que vaut γ̇ ? Où placer un point dont l’abscisse vaut zéro ?",
+        expl: <>Toutes ces contraintes donnent γ̇ = 0 : elles s’empilent sur l’axe vertical, de 0 à τ₀.</>,
+      },
+    },
+    {
+      titre: "Épais ne veut pas dire « à seuil »",
+      retenirTitre: "La contrainte seuil",
+      retenir: <>
+        <FSeuilImpose />
+        {puces(<>Sous la <strong>contrainte seuil</strong> τ₀, le produit ne coule pas : γ̇ = 0.</>, <>Au-delà de τ₀, il coule.</>)}
+      </>,
+      texte: "Le miel est très visqueux. Pousse-le à peine (10 Pa), puis compare avec le dentifrice poussé de la même façon.",
+      tache: {
+        type: "qcm", q: "Lequel de ces deux produits possède une contrainte seuil ?",
+        options: ["Le dentifrice seulement", "Le miel seulement, car il est très épais", "Les deux, car ils sont épais", "Aucun : tout finit par couler de la même façon"], bonne: 0,
+        indice: "À 10 Pa, lequel a un gradient de vitesse différent de zéro, même petit ?",
+        expl: <>Le miel coule, lentement, dès la plus faible poussée : il est visqueux mais <strong>sans seuil</strong>. Le dentifrice, lui, reste en place sur la brosse.</>,
+      },
+    },
+    {
+      titre: "Au viscosimètre, c’est l’inverse",
+      texte: "Un viscosimètre comme celui du TP ne pousse pas pour voir : il impose le gradient γ̇, donc il force le produit à couler, et il mesure la contrainte nécessaire. Fais varier γ̇.",
+      tache: {
+        type: "qcm", q: "Avec un gradient imposé d’au moins 1 s⁻¹, que voit-on des contraintes situées entre 0 et τ₀ ?",
+        options: ["Rien : aucun point n’est mesuré là", "Tous les points, sur l’axe des τ", "Un seul point, exactement à τ₀", "Les points, mais avec un gradient négatif"], bonne: 0,
+        indice: "Le produit est-il jamais au repos pendant la mesure ?",
+        expl: <>L’appareil fait toujours couler le produit : la zone « au repos » n’apparaît jamais. La courbe est juste, mais il lui manque son début. Le seuil ne peut qu’être <strong>extrapolé</strong>.</>,
+      },
+    },
+    {
+      titre: "Prolonger la courbe jusqu’à l’axe",
+      texte: <>Pour retrouver le seuil, on ajuste un modèle sur les points mesurés et on le prolonge jusqu’à γ̇ = 0. Un tableur propose par exemple une exponentielle : τ = {y0e} − {Ae}·e<sup>−{ke}·γ̇</sup> (τ en Pa). Affiche-la.</>,
+      tache: {
+        type: "num", q: "Seuil donné par ce modèle exponentiel", unite: "Pa", vrai: y0e - Ae, tol: 0.03, cs: 3, affiche: (v) => fmt(v, 0),
+        calcul: () => [`Le seuil est la valeur du modèle pour γ̇ = 0. Or e⁰ = 1.`, `τ₀ = ${y0e} − ${Ae} × 1 = ${y0e - Ae} Pa.`],
+        pieges: [[y0e, "Vous avez lu y₀ seul : c’est la valeur vers laquelle le modèle tend aux grands gradients. Calculez τ pour γ̇ = 0."], [y0e + Ae, "Attention au signe : on retranche A."]],
+        expl: <>Le seuil est l’<strong>ordonnée à l’origine</strong> du modèle, c’est-à-dire sa valeur en γ̇ = 0 ({y0e - Ae}{NB}Pa), et non le premier nombre de la formule.</>,
+        indice: "Remplace γ̇ par 0 dans la formule. Que vaut e⁰ ?",
+      },
+    },
+    {
+      titre: "Quatre modèles, quatre seuils ?",
+      texte: "Affiche les quatre modèles sur les mêmes points et compare les seuils qu’ils donnent.",
+      tache: {
+        type: "qcm", q: "Que doit-on écrire dans un compte rendu ?",
+        options: ["Un seuil apparent, extrapolé, avec le nom du modèle", "Le plus grand des quatre seuils, sans préciser", "La moyenne des quatre, au dixième de pascal près", "Aucun seuil : un modèle n’a pas le droit d’en donner un"], bonne: 0,
+        indice: "Les modèles passent presque tous près des points, mais que valent leurs seuils ?",
+        expl: <>Les seuils vont d’environ {fmt(Math.min(...MODELES.map((m) => AJUSTEMENTS[m.id].seuil)), 0)} à {fmt(Math.max(...MODELES.map((m) => AJUSTEMENTS[m.id].seuil)), 0)}{NB}Pa selon le modèle : il n’y a pas de mesure dans la zone où ils se séparent. On annonce un ordre de grandeur et le modèle utilisé.</>,
+      },
+    },
+    {
+      titre: "Le bilan",
+      retenirTitre: "Lire un seuil au viscosimètre",
+      retenir: <>
+        <FExtrapole />
+        {puces(<>Au viscosimètre, le seuil est <strong>extrapolé</strong> : c’est la valeur du modèle en γ̇ = 0.</>, <>Il <strong>dépend du modèle</strong> : on le précise.</>)}
+      </>,
+      texte: <>Pour savoir si un produit a un seuil, on <strong>impose la contrainte</strong> et on regarde s’il coule. Le viscosimètre impose le gradient : il ne donne qu’un seuil extrapolé. Passe au parcours 2 pour lire les autres rhéogrammes.</>,
+    },
+  ];
+  const liste = parc === 1 ? etapesPousser : etapes;
+  const etatP = parc === 1 ? guide1 : guide;
+
+  const dernier = liste.length - 1;
+  const finParcours = !!(etatP.reussies && etatP.reussies[dernier - 1]) || etatP.etape >= dernier;
+  const fin = etatP.etape < dernier ? null : parc === 1
+    ? <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setParc(2)}>Parcours 2 : lire un rhéogramme <Pic n="play"/></button>
+    : <button type="button" style={styleBouton(true, "#16a34a")} onClick={() => setMode("explore")}>Passer à l’exploration <Pic n="play"/></button>;
+
+  const panneauPousser = () => {
+    const e = Math.min(guide1.etape, etapesPousser.length - 1);
+    if (e === 1) return <FPlaqueDonnees quoi="tau" />;
+    if (e === 2) return <FPlaqueDonnees quoi="gamma" />;
+    if (e === 8 || e === 9) return <ComparaisonModeles choix={choix} setChoix={setChoix} valeurs={e === 9} />;
+    const produits = e === 0 ? ["miel"] : e === 6 || e === 10 ? ["miel", "dentifrice"] : ["dentifrice"];
+    return <Banc etat={banc} maj={setBanc} produits={produits} mode={e === 7 ? "gamma" : "tau"} courbe={e >= 3} />;
+  };
 
   const panneauGuide = () => {
     const e = Math.min(guide.etape, etapes.length - 1);
@@ -861,14 +1082,17 @@ export function SimulationRheoCourbes() {
 
       {mode === "guide" && (
         <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "flex-start", marginTop: 10 }}>
-          <div style={{ flex: "2 1 420px", minWidth: 280, order: etroit ? 2 : 1 }}>{panneauGuide()}</div>
+          <div style={{ flex: "2 1 420px", minWidth: 280, order: etroit ? 2 : 1 }}>{parc === 1 ? panneauPousser() : panneauGuide()}</div>
           <div style={{ flex: "1 1 300px", minWidth: 280, display: "flex", flexDirection: "column", gap: 10, order: etroit ? 1 : 2 }}>
-            <CarteParcours etapes={etapes} etat={guide} setEtat={setGuide} fin={fin} />
+            <div role="group" aria-label="Choix du parcours" style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+              {["1. Pousser et regarder", "2. Lire un rhéogramme"].map((l, k) => <button key={l} type="button" onClick={() => setParc(k + 1)} aria-pressed={parc === k + 1} style={{ ...stylePetitBouton(parc === k + 1, "#b45309"), minHeight: 40 }}>{l}</button>)}
+            </div>
+            <CarteParcours key={parc} rang={parc} total={2} etapes={liste} etat={etatP} setEtat={parc === 1 ? setGuide1 : setGuide} fin={fin} />
           </div>
         </div>
       )}
 
-      {mode === "explore" && <Exploration />}
+      {mode === "explore" && <ExplorationOnglets />}
 
       {mode === "defi" && (
         <div style={{ ...styleBoite, marginTop: 10 }}>

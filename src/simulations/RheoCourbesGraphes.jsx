@@ -36,7 +36,7 @@ const nice = (m) => { const p = Math.pow(10, Math.floor(Math.log10(m))); const f
  * Graphique générique. series : [{ pts: [[x, y], …], c, tirets, marq, ep }] ; reperes : [{ x, y, c }].
  * Les bornes absentes sont calculées d'après les données.
  */
-export function Graphe({ aria, series, xLog = false, yLog = false, x0, x1, y0, y1, xTitre, yTitre, reperes = [], maxWidth = 480, vh = 290 }) {
+export function Graphe({ aria, series, xLog = false, yLog = false, x0, x1, y0, y1, xTitre, yTitre, reperes = [], maxWidth = 480, vh = 290, grise = null }) {
   const idClip = useId().replace(/:/g, "");
   const L = 74, R = 14, T = 12, B = 50, W = 480 - L - R, H = vh - T - B;
   const tous = series.flatMap((s) => s.pts);
@@ -53,6 +53,7 @@ export function Graphe({ aria, series, xLog = false, yLog = false, x0, x1, y0, y
   return (
     <svg viewBox={`0 0 480 ${vh}`} role="img" aria-label={aria} style={{ width: "100%", maxWidth, display: "block", margin: "0 auto", background: "#fff", borderRadius: 10 }}>
       <rect x={L} y={T} width={W} height={H} fill="#fff" stroke={KIT.bord} />
+      {grise != null && <rect x={L} y={T} width={Math.max(0, fx(grise) - L)} height={H} fill="#e2e8f0" />}
       {tx.map((v, i) => (
         <g key={"x" + i}>
           <line x1={fx(v)} y1={T} x2={fx(v)} y2={T + H} stroke="#e2e8f0" />
