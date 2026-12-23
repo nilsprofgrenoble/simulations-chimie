@@ -1,6 +1,7 @@
 import * as M from './molVivanteModele.js';
 import { SCENES } from './typeReactionVivant.js';
 import { SCENES as ALC } from './alcoolsVivant.js';
+import { SCENES as ACI } from './aciditeVivant.js';
 let n = 0, ko = 0; const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC :', m); } };
 export function verifier(nom, d) {
   for (const e of M.controler([...d.reactifs, ...d.produits])) ok(false, `${nom} : ${e}`);
@@ -15,4 +16,5 @@ export function verifier(nom, d) {
 }
 for (const [k, d] of Object.entries(SCENES)) verifier(k, d);
 for (const [k, d] of Object.entries(ALC)) verifier('alcools ' + k, d);
+for (const [k, d] of Object.entries(ACI)) verifier('acidite ' + k, d);
 console.log(ko ? `${ko} échec(s)` : `molVivanteModele OK (${n} vérifications)`); process.exit(ko ? 1 : 0);

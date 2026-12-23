@@ -24,7 +24,7 @@ export function directionsLibres(occupees, n) {
 // Une molécule : lourds = [[id, élément, x, y, { h: ['id'…], q, lp, hA: [angles], lpA: [angles], qA: angle }]], liaisons = [[id, id, ordre]]
 export function molecule({ nom, sd, lourds, liaisons = [] }) {
   const atomes = {}, liens = liaisons.map(l => [...l]);
-  for (const [id, el, x, y, o = {}] of lourds) atomes[id] = { id, el, x, y, q: o.q || 0, lp: o.lp || 0, lpA: o.lpA, qA: o.qA };
+  for (const [id, el, x, y, o = {}] of lourds) atomes[id] = { id, el, x, y, q: o.q || 0, lp: o.lp || 0, lpA: o.lpA, qA: o.qA, lab: o.lab };
   for (const [id, , x, y, o = {}] of lourds) {
     const h = o.h || [];
     const occ = liaisons.filter(l => l[0] === id || l[1] === id).map(l => { const v = atomes[l[0] === id ? l[1] : l[0]]; return ang(v.x - x, v.y - y); });
@@ -93,7 +93,7 @@ export function etatA(R, t, decalage = null) {
     if (t <= CONTACT) { const u = lisse(t / CONTACT); x = a.x + (c.x - a.x) * u; y = a.y + (c.y - a.y) * u; }
     else { const u = lisse((t - CONTACT) / (1 - CONTACT)); x = c.x + (b.x - c.x) * u; y = c.y + (b.y - c.y) * u; }
     const fin = t >= CONTACT + 0.12, ref = fin ? b : a;
-    pos[id] = { id, el: a.el, x, y, q: ref.q, lp: ref.lp, lpA: ref.lpA, qA: ref.qA, mol: a.mol };
+    pos[id] = { id, el: a.el, lab: a.lab, x, y, q: ref.q, lp: ref.lp, lpA: ref.lpA, qA: ref.qA, mol: a.mol };
     if (decalage && t === 0 && a.mol === R.def.mobile) { pos[id].x += decalage.dx; pos[id].y += decalage.dy; }
   }
   return pos;
@@ -102,7 +102,7 @@ export function etatA(R, t, decalage = null) {
 export const opaciteRompu = t => 1 - lisse((t - CONTACT) / 0.2);
 export const opaciteForme = t => lisse((t - CONTACT + 0.02) / 0.2);
 
-export const VALENCE = { H: 1, C: 4, N: 3, O: 2, Br: 1, I: 1, Cl: 1 };
+export const VALENCE = { H: 1, C: 4, N: 3, O: 2, Br: 1, I: 1, Cl: 1, R: 1 }; // R : groupe carboné dessiné d’un bloc
 // Valence attendue d’après la charge formelle (octet ou duet)
 export function valenceAttendue(el, q) {
   if (el === 'H') return q ? 0 : 1;

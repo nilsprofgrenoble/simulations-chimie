@@ -6,8 +6,8 @@ import { preparer, etatA, directionsLibres, opaciteRompu, opaciteForme } from ".
 
 // Scène des « molécules vivantes » : atomes en boules, réaction qu’on lance en tirant un réactif sur sa cible (ou avec le curseur d’avancement).
 const U = 62; // pixels du viewBox pour une liaison C–C
-const R_AT = { H: 0.2, C: 0.3, O: 0.3, N: 0.3, Br: 0.36, I: 0.4, Cl: 0.34 };
-const TEINTE = { H: ['#ffffff', '#cbd5e1', '#0f172a'], C: ['#94a3b8', '#334155', '#fff'], O: ['#fca5a5', '#dc2626', '#fff'], N: ['#93c5fd', '#1d4ed8', '#fff'],
+const R_AT = { R: 0.46, H: 0.2, C: 0.3, O: 0.3, N: 0.3, Br: 0.36, I: 0.4, Cl: 0.34 };
+const TEINTE = { R: ['#94a3b8', '#334155', '#fff'], H: ['#ffffff', '#cbd5e1', '#0f172a'], C: ['#94a3b8', '#334155', '#fff'], O: ['#fca5a5', '#dc2626', '#fff'], N: ['#93c5fd', '#1d4ed8', '#fff'],
   Br: ['#e7b08a', '#9a3412', '#fff'], I: ['#d8b4fe', '#6b21a8', '#fff'], Cl: ['#bbf7d0', '#15803d', '#fff'] };
 const ROUGE = '#dc2626', VERT = '#15803d', VIOLET = '#6d28d9', NOIR = '#0f172a', ORANGE = '#c2410c', BLEU = '#0369a1';
 const deg = (dx, dy) => (Math.atan2(dy, dx) * 180) / Math.PI;
@@ -63,7 +63,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
     return (
       <g key={id}>
         <circle cx={x} cy={y} r={r} fill={`url(#mv-${a.el})`} stroke="#0f172a" strokeOpacity="0.45" strokeWidth="1.2"/>
-        <text x={x} y={y + (a.el === 'H' ? 4.8 : 6)} textAnchor="middle" fontSize={a.el === 'H' ? 14 : 18} fontWeight="800" fill={TEINTE[a.el][2]}>{a.el}</text>
+        <text x={x} y={y + (a.el === 'H' ? 4.8 : 6)} textAnchor="middle" fontSize={a.el === 'H' ? 14 : a.lab ? 15 : 18} fontWeight="800" fill={TEINTE[a.el][2]}>{a.lab || a.el}</text>
         {lpA.map((g, k) => { const c = Math.cos((g * Math.PI) / 180), s = Math.sin((g * Math.PI) / 180), cx = x + c * (r + 7), cy = y + s * (r + 7);
           return <line key={k} x1={cx + s * 7} y1={cy - c * 7} x2={cx - s * 7} y2={cy + c * 7} stroke={NOIR} strokeWidth="3" strokeLinecap="round"/>; })}
         {a.q !== 0 && (() => { const cx = x + Math.cos((qA * Math.PI) / 180) * (r + 11), cy = y + Math.sin((qA * Math.PI) / 180) * (r + 11);
@@ -80,8 +80,9 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
     const L = Math.hypot(vers[0] - x, vers[1] - y) || 1; return [x + ((vers[0] - x) / L) * r, y + ((vers[1] - y) / L) * r];
   };
   const arcs = fleches && t < 0.5 && (def.fleches || []).map((f, n) => {
-    const a0 = point(f.de), b0 = point(f.a), [x1, y1] = point(f.de, b0), [x2, y2] = point(f.a, a0);
-    const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, dc = (f.dc ?? -0.6) * U, cx = (x1 + x2) / 2 - (dy / L) * dc, cy = (y1 + y2) / 2 + (dx / L) * dc;
+    // la courbe est calculée de centre à centre, puis ses bouts sont reculés au bord des atomes en visant le point de contrôle
+    const [ax, ay] = point(f.de), [bx, by] = point(f.a), L = Math.hypot(bx - ax, by - ay) || 1, dc = (f.dc ?? -0.6) * U;
+    const cx = (ax + bx) / 2 - ((by - ay) / L) * dc, cy = (ay + by) / 2 + ((bx - ax) / L) * dc, [x1, y1] = point(f.de, [cx, cy]), [x2, y2] = point(f.a, [cx, cy]);
     const E = Math.hypot(x2 - cx, y2 - cy) || 1, ux = (x2 - cx) / E, uy = (y2 - cy) / E;
     return <g key={n} opacity={t > 0.35 ? Math.max(0, (0.5 - t) / 0.15) : 1}>
       <path d={`M${x1} ${y1}Q${cx} ${cy} ${x2 - ux * 6} ${y2 - uy * 6}`} fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round"/>
@@ -114,7 +115,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
 
   const plus = t === 0 && !tire ? R.A.plus : t >= 1 ? R.B.plus : [];
   const noms = t === 0 && !tire ? def.reactifs : t >= 1 ? def.produits : null, centres = t >= 1 ? R.B.centres : R.A.centres;
-  const etiquette = t === 0 ? 'Réactifs' : t >= 1 ? 'Produits' : t < 0.45 ? 'Les réactifs se rencontrent' : 'Des liaisons changent';
+  const etiquette = def.etapes ? def.etapes[t === 0 ? 0 : t >= 1 ? 2 : 1] : def.sep ? 'Deux espèces à comparer' : t === 0 ? (lecture ? 'Réactifs' : '') : t >= 1 ? 'Produits' : t < 0.45 ? 'Les réactifs se rencontrent' : 'Des liaisons changent';
 
   return (
     <div ref={racine} style={{ overflowAnchor: 'none' }}>
@@ -126,12 +127,12 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
         {def.cat && <text x={W - 14} y="26" textAnchor="end" fontSize="16" fontWeight="700" fill={ORANGE}>{def.cat}</text>}
         {liaisons}
         {atomes}
-        {plus.map(([x, y], i) => <text key={i} x={W / 2 + x * U} y={H / 2 + y * U + 10} textAnchor="middle" fontSize="30" fontWeight="800" fill="#64748b">+</text>)}
+        {plus.map(([x, y], i) => <text key={i} x={W / 2 + x * U} y={H / 2 + y * U + 10} textAnchor="middle" fontSize={def.sep ? 24 : 30} fontWeight="800" fill="#64748b">{def.sep || '+'}</text>)}
         {noms && !etroit && noms.length === centres.length && noms.map((m, i) => <text key={i} x={W / 2 + centres[i].x * U} y={H - 12} textAnchor="middle" fontSize="15" fontWeight="700" fill="#475569">{m.nom}</text>)}
         {marques}{arcs}{halo}
         {mobile && idsMobiles.map(id => { const [x, y] = P(id); return <circle key={id} className="mv-mob xa-poignee" data-mobile={id === def.attaquant ? '1' : undefined} cx={x} cy={y} r={0.5 * U} fill="transparent" onPointerDown={bas} onPointerMove={bouge} onPointerUp={haut} onPointerCancel={() => { prise.current = null; setTire(null); }}/>; })}
       </svg>
-      {noms && etroit && <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginTop: 3 }}>{noms.map(m => m.nom).join(' + ')}</div>}
+      {noms && etroit && <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginTop: 3 }}>{noms.map(m => m.nom).join(` ${def.sep || '+'} `)}</div>}
       {lecture && <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
         <button type="button" onClick={() => (joue ? setJoue(false) : lancer(t >= 1 ? 0 : t))} style={{ ...styleBouton(true, VIOLET), minWidth: 132, minHeight: 42 }}>
           {joue ? <><Pic n="pause"/>Pause</> : t >= 1 ? <><Pic n="refresh"/>Rejouer</> : '▶ Réagir'}</button>
