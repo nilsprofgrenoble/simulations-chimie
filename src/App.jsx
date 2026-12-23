@@ -413,7 +413,7 @@ const SimulationPenteXt = paresseux(() => import("./simulations/PenteXt"), "Simu
 const SimulationVecteursVAStl = paresseux(() => import("./simulations/VecteursVAStl"), "SimulationVecteursVAStl");
 const SimulationSpectres = paresseux(() => import("./simulations/Spectres"), "SimulationSpectres");
 const SimulationCircuits = paresseux(() => import("./simulations/Circuits2gt"), "SimulationCircuits");
-const SimulationLoiOhm = paresseux(() => import("./simulations/LoiOhm"), "SimulationLoiOhm");
+const SimulationLoiOhm = paresseux(() => import("./simulations/Ohm2gt"), "SimulationLoiOhm");
 const SimulationDebitCharges = paresseux(() => import("./simulations/DebitCharges"), "SimulationDebitCharges");
 const SimulationDiffractionRX = paresseux(() => import("./simulations/DiffractionRX"), "SimulationDiffractionRX");
 const SimulationMailles = paresseux(() => import("./simulations/MaillesCristallines"), "SimulationMailles");

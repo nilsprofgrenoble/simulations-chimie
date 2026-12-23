@@ -39,7 +39,7 @@ export const bornesDe = { L1: ['1a', '1b'], L2: ['2a', '2b'], G: ['gp', 'gn'] };
 export const auxBornes = (c, v, d) => { const n = bornesDe[d].map(b => reseau(c, b)), a = [reseau(c, v.rouge), reseau(c, v.noir)]; return a[0] !== a[1] && n.includes(a[0]) && n.includes(a[1]); };
 
 // Défilement des charges : chaque branche avance à une vitesse proportionnelle à son intensité (positions cumulées, donc sans saut quand on change un réglage)
-function useDefile(s) {
+export function useDefile(s) {
   const [d, setD] = useState({ I: 0, I1: 0, I2: 0 }), ref = useRef(s);
   useEffect(() => { ref.current = s; });
   useEffect(() => {
@@ -52,11 +52,11 @@ function useDefile(s) {
   return d;
 }
 
-const Pointe = ({ x, y, s, c, t = 9 }) => { const [ux, uy] = { d: [1, 0], g: [-1, 0], h: [0, -1], b: [0, 1] }[s];
+export const Pointe = ({ x, y, s, c, t = 9 }) => { const [ux, uy] = { d: [1, 0], g: [-1, 0], h: [0, -1], b: [0, 1] }[s];
   return <path d={`M${x + ux * t},${y + uy * t} L${x - ux * t - uy * t},${y - uy * t + ux * t} L${x - ux * t + uy * t},${y - uy * t - ux * t} Z`} fill={c} stroke="#fff" strokeWidth="1.5"/>; };
 
 // ── Lampe sur son support, vue de face ; ecl : éclat de 0 à 1 ; dev : ampoule dévissée ──
-function LampeReelle({ x, y, h, ecl, dev, i0 }) {
+export function LampeReelle({ x, y, h, ecl, dev, i0 }) {
   const r = 20;
   return (<g transform={`translate(${x} ${y})`}>
     {h ? <rect x="-48" y="-15" width="96" height="34" rx="8" fill="#334155" stroke="#1e293b" strokeWidth="1.5"/> : <rect x="-31" y="-48" width="62" height="96" rx="8" fill="#334155" stroke="#1e293b" strokeWidth="1.5"/>}
@@ -72,8 +72,11 @@ function LampeReelle({ x, y, h, ecl, dev, i0 }) {
     <text x={h ? 0 : 0} y={h ? 15 : 40} textAnchor="middle" fontSize="16.5" fontWeight="700" fill="#e2e8f0">{i0} mA</text>
   </g>);
 }
-function ResistorReel({ x, y, h, R, dev }) {
-  const bandes = R === 47 ? ['#facc15', '#7c3aed', '#111827', '#d4a017'] : ['#92400e', '#111827', '#92400e', '#d4a017'];
+// Trois premiers anneaux du code des couleurs (deux chiffres, puis la puissance de dix) ; le quatrième, doré, est la tolérance
+const [NO, MA, RO, OR, JA, VE, BL, VI, GR, BC] = ['#111827', '#92400e', '#dc2626', '#f97316', '#facc15', '#16a34a', '#2563eb', '#7c3aed', '#6b7280', '#f8fafc'];
+const BANDES = { 47: [JA, VI, NO], 68: [BL, GR, NO], 100: [MA, NO, MA], 120: [MA, RO, MA], 150: [MA, VE, MA], 180: [MA, GR, MA], 220: [RO, RO, MA], 270: [RO, VI, MA], 330: [OR, OR, MA], 390: [OR, BC, MA], 470: [JA, VI, MA], 560: [VE, BL, MA], 680: [BL, GR, MA], 1000: [MA, NO, RO] };
+export function ResistorReel({ x, y, h, R, dev }) {
+  const bandes = [...(BANDES[R] || BANDES[100]), '#d4a017'];
   return (<g transform={`translate(${x} ${y})`}>
     {h ? <rect x="-48" y="-22" width="96" height="44" rx="8" fill="#334155" stroke="#1e293b" strokeWidth="1.5"/> : <rect x="-31" y="-48" width="62" height="96" rx="8" fill="#334155" stroke="#1e293b" strokeWidth="1.5"/>}
     <g transform={`${dev ? (h ? 'translate(0 -48)' : 'translate(48 0)') : ''} ${h ? '' : 'rotate(90)'}`} style={{ transition: 'transform .35s ease' }}>
@@ -82,24 +85,24 @@ function ResistorReel({ x, y, h, R, dev }) {
       {bandes.map((c, i) => <rect key={i} x={[-17, -8, 1, 13][i]} y="-10" width="5" height="20" fill={c}/>)}
     </g></g>);
 }
-const Generateur = ({ ug, angle }) => (<g>
+export const Generateur = ({ ug, angle }) => (<g>
   <rect x={XG - 52} y="172" width="104" height="92" rx="10" fill="#e2e8f0" stroke="#64748b" strokeWidth="2" filter="url(#ci2-ombre)"/>
   <rect x={XG - 40} y="182" width="80" height="29" rx="4" fill="#0f172a"/><text x={XG} y="203" textAnchor="middle" fontSize="20" fontWeight="700" fontFamily="ui-monospace, monospace" fill="#4ade80">{nbf(ug, 1)}{NB}V</text>
   <circle cx={XG} cy="238" r="18" fill="#475569" stroke="#1e293b" strokeWidth="2"/><line x1={XG} y1="238" x2={XG + 14 * Math.sin(angle)} y2={238 - 14 * Math.cos(angle)} stroke="#fff" strokeWidth="3.5" strokeLinecap="round"/>
 </g>);
 
 // ── Multimètre : boîtier, écran, bornes. fonction : 'A' ou 'V' ──
-function Multimetre({ x, y, lettre, texte, petit }) {
-  const c = lettre === 'A' ? ROUGE : BLEU, w = 100, hh = petit ? 62 : 74;
+export function Multimetre({ x, y, lettre, texte, petit }) {
+  const c = { A: ROUGE, V: BLEU }[lettre] || VIOLET, w = 100, hh = petit ? 62 : 74;
   return (<g transform={`translate(${x} ${y})`}>
     <rect x={-w / 2} y={-hh / 2} width={w} height={hh} rx="10" fill={c} stroke="#0f172a" strokeWidth="2" filter="url(#ci2-ombre)"/>
     <rect x={-w / 2 + 7} y={-hh / 2 + 7} width={w - 14} height="30" rx="4" fill="#e4eed3" stroke="#475569"/>
-    <text x="0" y={-hh / 2 + 29} textAnchor="middle" fontSize="20" fontWeight="800" fontFamily="ui-monospace, monospace" fill={ENCRE}>{texte}</text>
+    <text x="0" y={-hh / 2 + 29} textAnchor="middle" fontSize={texte.length > 7 ? 16 : texte.length > 6 ? 18.5 : 20} fontWeight="800" fontFamily="ui-monospace, monospace" fill={ENCRE}>{texte}</text>
     <text x="0" y={hh / 2 - 7} textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{lettre}</text>
     <circle cx={-w / 2 + 14} cy={hh / 2 - 13} r="5.5" fill="#dc2626" stroke="#fff" strokeWidth="1.5"/><circle cx={w / 2 - 14} cy={hh / 2 - 13} r="5.5" fill="#111827" stroke="#fff" strokeWidth="1.5"/>
   </g>);
 }
-const Etiquette = ({ x, y, texte, c }) => { const w = texte.length * 11.6 + 14; return <g><rect x={x - w / 2} y={y - 16} width={w} height="29" rx="7" fill="#fff" stroke={c} strokeWidth="2.2"/><text x={x} y={y + 6} textAnchor="middle" fontSize="20" fontWeight="800" fill={c}>{texte}</text></g>; };
+export const Etiquette = ({ x, y, texte, c }) => { const w = texte.length * 11.6 + 14; return <g><rect x={x - w / 2} y={y - 16} width={w} height="29" rx="7" fill="#fff" stroke={c} strokeWidth="2.2"/><text x={x} y={y + 6} textAnchor="middle" fontSize="20" fontWeight="800" fill={c}>{texte}</text></g>; };
 
 const NOMS = { UG: <>U<tspan fontSize="15" dy="4">G</tspan></>, U1: 'U₁', U2: 'U₂' };
 
