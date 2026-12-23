@@ -219,7 +219,7 @@ export function SimulationAPropos() {
           </div>
           <div>
             <h4>Compte enseignant</h4>
-            <p>Le compte enseignant enregistre, pour proposer des défis d’appropriation du site (« Mon parcours »), la date de première réalisation de quelques actions (voir le site comme un élève, imprimer les fiches de connexion, essayer les questions en direct…). Ce journal ne contient aucune donnée d’élève et n’est consulté qu’en nombre, pour savoir quelles fonctions les enseignants utilisent.</p>
+            <p>Le compte enseignant enregistre, pour proposer des défis d’appropriation du site (« Prise en main du site »), la date de première réalisation de quelques actions (voir le site comme un élève, imprimer les fiches de connexion, essayer les questions en direct…). Ce journal ne contient aucune donnée d’élève et n’est consulté qu’en nombre, pour savoir quelles fonctions les enseignants utilisent.</p>
           </div>
         </div>
       </section>
