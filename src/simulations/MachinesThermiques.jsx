@@ -162,9 +162,28 @@ const FICHES = {
   detendeur: { titre: 'Détendeur', texte: 'Organe qui abaisse fortement la pression du liquide (et sa température avec), pour qu\'il puisse bouillir à nouveau dans l\'évaporateur. Il ne consomme ni ne fournit d\'énergie utile.' },
 };
 
+// Le fluide frigorigène qui circule : bleu = froid, rouge = chaud ; petits points = vapeur, gros points = liquide.
+const BOUCLE = 'M 88 202 V 138 Q 88 112 114 112 H 306 Q 332 112 332 138 V 202 Q 332 228 306 228 H 114 Q 88 228 88 202 Z';
+const TEMPS_CLES = '0;0.05;0.27;0.33;0.53;0.57;0.78;0.82;1';
+function Fluide({ duree }) {
+  return (
+    <g aria-hidden="true">
+      {Array.from({ length: 26 }, (_, i) => {
+        const debut = `${-(i / 26) * duree}s`;
+        return (
+          <circle key={i} r="4" stroke="white" strokeWidth="0.8">
+            <animateMotion dur={`${duree}s`} begin={debut} repeatCount="indefinite" path={BOUCLE} />
+            <animate attributeName="fill" dur={`${duree}s`} begin={debut} repeatCount="indefinite" keyTimes={TEMPS_CLES} values="#1d4ed8;#60a5fa;#60a5fa;#f87171;#f87171;#b91c1c;#b91c1c;#1d4ed8;#1d4ed8" />
+            <animate attributeName="r" dur={`${duree}s`} begin={debut} repeatCount="indefinite" keyTimes={TEMPS_CLES} values="5;3;3;3;3;5.5;5.5;5;5" />
+          </circle>);
+      })}
+    </g>);
+}
+
 function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true }) {
   const [vueSimple, setVueSimple] = useState(false);
   const [organeInfo, setOrganeInfo] = useState(null);   // survol / clic d'un organe
+  const [marche, setMarche] = useState(() => !(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   const m = MACHINES[machine];
   const cedee = b.qChaude;   // kW cédés à la source chaude (condenseur)
   const captee = b.qFroide;  // kW captés à la source froide (évaporateur)
@@ -183,7 +202,8 @@ function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true
   const haut = vueSimple ? 0 : montrerEnergies ? 20 : 54, bas = vueSimple || organeActif ? 330 : 306;   // bas : la légende de l'organe actif descend jusqu'à 318
   return (
     <div style={{ ...styleBoite, padding: 10 }}>
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 6 }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap', marginBottom: 6, paddingLeft: 48 }}>
+        {!vueSimple && <button type="button" aria-pressed={marche} onClick={() => setMarche(v => !v)} style={stylePetitBouton(marche, '#15803d')}>{marche ? '❚❚ Arrêter' : '▶ Marche'}</button>}
         <button onClick={() => setVueSimple(v => !v)}
           style={stylePetitBouton(true, '#0284c7')}>{vueSimple ? 'Vue détaillée' : 'Vue simplifiée'}</button>
       </div>
@@ -237,6 +257,7 @@ function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true
           <path d="M 150 112 H 180" stroke="#94a3b8" strokeWidth="6" fill="none" markerEnd="url(#fle)" />
           <path d="M 332 190 V 212" stroke="#94a3b8" strokeWidth="6" fill="none" markerEnd="url(#fle)" />
           <path d="M 270 228 H 240" stroke="#94a3b8" strokeWidth="6" fill="none" markerEnd="url(#fle)" />
+          {marche && <Fluide duree={Math.max(5, Math.min(18, 14 / Math.max(0.5, b.wElec)))} />}
           {Object.entries(organes).map(([id, o]) => (
             <g key={id} style={{ cursor: 'pointer' }}
               onMouseEnter={() => setOrganeInfo(id)} onMouseLeave={() => setOrganeInfo(null)}
