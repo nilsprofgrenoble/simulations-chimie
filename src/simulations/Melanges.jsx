@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suivi";
-import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ARetenir, ExempleResolu, lireProgression, avecIndices, IndiceDefi } from "../commun";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, ARetenir, ExempleResolu, lireProgression, avecIndices, IndiceDefi, Frac } from "../commun";
 import { fr, LIQUIDES, COLORANTS, miscible, goutte, D_HUILE, SHA, shaEau, D_EAU } from "./solutionsModele";
 import { Pic, sansEmoji } from "../Pictos";
 import { useHorloge, Commandes } from "./lentilleMinceAnim";
+import MelangeVivant from "./MelangeVivant";
+import BecherVivant from "./BecherVivant";
 import { FicheMisc, FicheRho, FicheSuperpose, FicheMelange, FicheSha, FicheBilanMel } from "./MelangesFiches";
 
 // ====================================================
@@ -67,33 +69,6 @@ function Tube({ t, l1, l2, cols, anim = null }) {
 }
 
 // ---------- bécher de Marie Curie ----------
-function Becher({ Ve, Va, masque, anim = null }) {
-  const g = goutte(Ve, Va), Vt = Ve + Va, haut = Math.min(200, 120 + Vt * 1.6), top = 232 - haut, bas = 232;
-  const cyFin = top + 12 + g.frac * (haut - 40), cyMil = top + haut / 2 - 8, ea = anim ? Math.min(1, anim.t / 2.6) : 1, ee = 1 - (1 - ea) * (1 - ea);
-  // rejeu : la goutte est lâchée au milieu puis monte, descend ou reste suspendue (léger balancement)
-  const cy = anim ? cyMil + (cyFin - cyMil) * ee + (g.etat === 'suspendue' ? Math.sin(anim.t * 3) * 3 : 0) : cyFin, plat = g.etat !== 'suspendue' && (g.frac <= 0.12 || g.frac >= 0.88) && (!anim || ea >= 1);
-  const coul = '#d55e00';
-  return (
-    <svg viewBox="0 0 640 270" width="100%" role="img" aria-label={`Bécher : ${fr(Ve, 1)} mL d’eau et ${fr(Va, 1)} mL d’alcool avec une goutte d’huile`} style={{ display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
-      <clipPath id="bc"><rect x="90" y="20" width="150" height="212"/></clipPath>
-      <rect x="92" y={top} width="146" height={haut} fill={Va > 0 ? '#c7d2fe' : '#93c5fd'} opacity="0.8"/>
-      {plat && g.etat === 'flotte' && <rect x="92" y={top} width="146" height="14" fill={coul} opacity="0.85"/>}
-      {plat && g.etat === 'coule' && <ellipse cx="165" cy={bas - 7} rx="58" ry="8" fill={coul} opacity="0.9"/>}
-      {!plat && <circle cx="165" cy={cy} r="15" fill={coul} opacity="0.9"/>}
-      <path d="M 90 20 L 90 232 L 240 232 L 240 20" fill="none" stroke="#0f172a" strokeWidth="3.5"/>
-      <g fontSize="13.5" fill="#0f172a">
-        <text x="262" y="40" fontWeight="800">Bécher : {fr(Ve, 1)} mL d’eau + {fr(Va, 1)} mL d’alcool</text>
-        <text x="262" y="60">+ 2 mL d’huile colorée (rouge Soudan)</text>
-        <text x="262" y="92">Volume total du mélange eau-alcool : <tspan fontWeight="800">{fr(Vt, 1)} mL</tspan></text>
-        <text x="262" y="116">Densité du mélange eau-alcool :</text>
-        <text x="262" y="138" fontSize="15" fontWeight="800" fill="#0f766e">d = ({fr(Ve, 1)} × 1,0 + {fr(Va, 1)} × 0,8) / {fr(Vt, 1)} = {fr(g.dm, 3)}</text>
-        <text x="262" y="162">Densité de l’huile : <tspan fontWeight="800">{fr(D_HUILE, 1)}</tspan></text>
-        {!masque && <text x="262" y="196" fontSize="15" fontWeight="800" fill={g.etat === 'suspendue' ? VERT : ORANGE}>{g.etat === 'suspendue' ? 'Goutte suspendue : d(mélange) = d(huile)' : g.etat === 'flotte' ? 'L’huile flotte : d(mélange) > d(huile)' : 'L’huile coule : d(mélange) < d(huile)'}</text>}
-        {!masque && g.etat === 'flotte' && <text x="262" y="216" fontSize="12.5" fill={KIT.txt2}>Trop d’eau : ajoutez de l’alcool.</text>}
-        {!masque && g.etat === 'coule' && <text x="262" y="216" fontSize="12.5" fill={KIT.txt2}>Trop d’alcool : ajoutez de l’eau.</text>}
-      </g>
-    </svg>);
-}
 
 // ---------- solution hydro-alcoolique ----------
 function Sha({ s, setS }) {
@@ -152,7 +127,7 @@ function VoletDefi({ defi, setDefi, changerType, G }) {
       {defi.type === 'goutte' && <div style={txt}><Pic n="target"/>Dans un bécher, <strong>{defi.Ve} mL d’eau</strong> et 2 mL d’huile colorée (d = 0,9). Réglez le volume d’<strong>alcool</strong> (d = 0,8) pour que la goutte d’huile reste <strong>suspendue au milieu</strong> (curseur ci-dessous), puis cliquez sur « Vérifier ».</div>}
       <IndiceDefi cache={reussi}>{defi.type === 'tubes' ? <>Rappelle-toi les tubes du parcours (eau + huile, eau + alcool…) : deux liquides de nature semblable se mélangent, pas ceux de nature différente.</>
         : defi.type === 'superposer' ? <>Compare la densité du liquide à celle de l’eau (1,00) : que fait un liquide plus dense que celui qui l’entoure ?</>
-        : <>La goutte reste suspendue quand sa densité est égale à celle du liquide qui l’entoure. Calcule la densité du mélange eau + alcool (masse totale ÷ volume total) et cherche le volume d’alcool qui l’égale à celle de l’huile.</>}</IndiceDefi>
+        : <>La goutte reste suspendue quand sa densité est égale à celle du liquide qui l’entoure. Calcule la densité du mélange eau + alcool (à partir de la masse totale et du volume total) et cherche le volume d’alcool qui l’égale à celle de l’huile.</>}</IndiceDefi>
       <div style={{ display: 'flex', gap: 8, marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <button onClick={() => { suivi.essai(); setDefi(d => ({ ...d, verifie: true })); }} style={styleBouton(true, '#16a34a')}>✓ Vérifier</button>
         <button onClick={() => changerType(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau tirage</button>
@@ -164,7 +139,7 @@ function VoletDefi({ defi, setDefi, changerType, G }) {
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'tubes' && <>{nom(defi.l1)} et {nom(defi.l2)} : {miscible(defi.l1, defi.l2) ? 'miscibles, mélange homogène' : 'non miscibles, mélange hétérogène'}. Le {COLORANTS[defi.col].nom} {COLORANTS[defi.col].soluble[defi.solv] ? 'est soluble' : 'n’est pas soluble'} dans {defi.solv === 'huile' ? 'l’huile' : defi.solv === 'eau' ? 'l’eau' : 'l’alcool'}.</>}
         {defi.type === 'superposer' && <>Le liquide le moins dense flotte. {fr(defi.d, 2)} {defi.d < 1 ? '<' : '>'} 1,00 : {defi.n} se place <strong>{defi.d < 1 ? 'au-dessus' : 'au-dessous'}</strong> de l’eau.</>}
-        {defi.type === 'goutte' && <>La goutte est suspendue quand d(mélange) = d(huile) = 0,9. (V<sub>eau</sub> × 1,0 + V<sub>alcool</sub> × 0,8) / (V<sub>eau</sub> + V<sub>alcool</sub>) = 0,9 donne V<sub>alcool</sub> = V<sub>eau</sub> = <strong>{defi.Ve} mL</strong> (à 0,01 de densité près).</>}
+        {defi.type === 'goutte' && <>La goutte est suspendue quand d(mélange) = d(huile) = 0,9. <Frac haut={<>V<sub>eau</sub> × 1,0 + V<sub>alcool</sub> × 0,8</>} bas={<>V<sub>eau</sub> + V<sub>alcool</sub></>}/> = 0,9 donne V<sub>alcool</sub> = V<sub>eau</sub> = <strong>{defi.Ve} mL</strong> (à 0,01 de densité près).</>}
       </div>}
     </div>);
 }
@@ -209,7 +184,7 @@ export function SimulationMelanges() {
         <ExempleResolu>L’huile : 90 g pour 100 mL = 0,100 L : ρ = {avecIndices('frac(90|0,100)')} = 900 g/L ; d = {avecIndices('frac(900|1000)')} = <strong>0,9</strong>.</ExempleResolu>
         À vous : un alcool de masse 40 g occupe 50 mL.</>,
       tache: { type: 'num', q: 'Quelle est sa densité ? (convertir 50 mL en 0,050 L)', unite: '', vrai: 0.8, tol: 0.02, affiche: x => String(x).replace('.', ','), calcul: () => ['Première étape : la masse volumique ρ = frac(m|V).',
-          'Le volume doit être en litres : 50 mL = 50 ÷ 1000 = 0,050 L.',
+          'Le volume doit être en litres : 50 mL = frac(50|1000) L = 0,050 L.',
           'ρ = frac(40 g|0,050 L) = 800 g/L.',
           'Deuxième étape : la densité d = frac(ρ|ρ_eau) = frac(800|1000) = 0,8 (sans unité).'],
         pieges: [[800, 'Ça, c’est ρ en g/L : la densité s’obtient en divisant par 1000 g/L.'], [0.0008, 'Convertis d’abord 50 mL en litres.'], [50 / 40, 'Tu as divisé le volume par la masse. Il faut diviser la masse par le volume : ρ = frac(m|V).']], expl: 'ρ = frac(40|0,050) = 800 g/L ; d = frac(800|1000) = 0,80.', indice: "Densité = masse volumique du liquide ÷ masse volumique de l’eau. Calcule d’abord ρ = frac(m|V) (avec V converti en litres)." } },
@@ -264,9 +239,9 @@ export function SimulationMelanges() {
   function lancer(type) { const d = nouveauDefi(type); setDefi(d); if (type === 'goutte') setG({ Ve: d.Ve, Va: 0 }); }
   function changerMode(md) { setMode(md); if (md === 'defi') lancer(defi ? defi.type : 'tubes'); }
 
-  const liquidesBtn = (cle, aucun) => <Choix nom={cle === 'l1' ? 'Liquide 1' : 'Liquide 2'} val={T[cle] || ''} set={v => setT(x => ({ ...x, [cle]: v || null }))} options={[...(aucun ? [['', 'aucun']] : []), ...Object.keys(LIQUIDES).map(k => [k, nom(k)])]}/>;
   const PRESETS = [['A', 'huile', 'eau', 'A : huile + eau'], ['B', 'huile', 'alcool', 'B : huile + alcool'], ['C', 'eau', 'alcool', 'C : eau + alcool']];
-  const presetSel = <Choix nom="Tubes du TP" val={(PRESETS.find(p => T.l1 === p[1] && T.l2 === p[2]) || ['perso'])[0]} set={v => { const p = PRESETS.find(q => q[0] === v); if (p) setT({ l1: p[1], l2: p[2], bleu: false, rouge: false }); }} options={[...PRESETS.map(p => [p[0], p[3]]), ['perso', 'mon choix (liquides ci-dessous)']]}/>;
+  const presetSel = <Choix nom="Tubes du TP" val={(PRESETS.find(p => T.l1 === p[1] && T.l2 === p[2]) || ['perso'])[0]} set={v => { const p = PRESETS.find(q => q[0] === v); if (p) setT({ l1: p[1], l2: p[2], bleu: false, rouge: false }); }} options={[...PRESETS.map(p => [p[0], p[3]]), ['perso', 'mon mélange']]}/>;
+  const verserAlcool = v => setG(x => ({ ...x, Va: Math.min(40, Math.round((x.Va + v) * 2) / 2) }));
   const sliderGoutte = (verrou) => (
     <div style={{ marginTop: 8 }}>
       {!verrou && <label style={{ fontSize: 13.5, fontWeight: 600, display: 'block' }}>Volume d’eau : <strong>{G.Ve} mL</strong>
@@ -289,14 +264,9 @@ export function SimulationMelanges() {
   const planche = (
     <div style={styleBoite}>
       <Choix nom="Atelier" val={atelier} set={setAtelier} options={[['tubes', '🧪 Tubes à essais'], ['goutte', '💧 Goutte d’huile'], ['sha', '🧴 Solution hydro-alcoolique']]}/>
-      {atelier === 'tubes' && <>
-        <Tube t={`Tube : ${nom(T.l1)}${T.l2 ? ' + ' + nom(T.l2) : ''}`} l1={T.l1} l2={T.l2} cols={{ bleu: T.bleu, rouge: T.rouge }} anim={animM}/>
-        {enExplore && <div style={{ marginTop: 6 }}><div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>Le tube est agité puis laissé au repos : les liquides non miscibles se séparent en deux couches, les miscibles restent un seul liquide.</div><Commandes L={LA}/></div>}
-        <div style={{ marginTop: 8 }}>{presetSel}</div>
-        <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>{liquidesBtn('l1', false)}{liquidesBtn('l2', true)}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}><span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Ajouter un colorant :</span>
-            {Object.keys(COLORANTS).map(k => <button key={k} onClick={() => setT(x => ({ ...x, [k]: !x[k] }))} style={stylePetitBouton(T[k], COUL_COL[k])}>{T[k] ? '✓ ' : ''}{COLORANTS[k].nom}</button>)}</div></div></>}
-      {atelier === 'goutte' && <><Becher Ve={G.Ve} Va={G.Va} masque={false} anim={animM}/>{enExplore && <div style={{ marginTop: 6 }}><div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>La goutte est lâchée au milieu : elle monte, descend ou reste suspendue selon la densité du mélange.</div><Commandes L={LA}/></div>}{sliderGoutte(false)}</>}
+      {atelier === 'tubes' && <><MelangeVivant T={T} setT={setT} petit={enGuide}/>
+        <div style={{ marginTop: 8 }}>{presetSel}</div></>}
+      {atelier === 'goutte' && <><BecherVivant Ve={G.Ve} Va={G.Va} masque={false} anim={animM} onVerser={verserAlcool}/>{enExplore && <div style={{ marginTop: 6 }}><div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>La goutte est lâchée au milieu : elle monte, descend ou reste suspendue selon la densité du mélange.</div><Commandes L={LA}/></div>}{sliderGoutte(false)}</>}
       {atelier === 'sha' && <Sha s={S} setS={setS}/>}
     </div>);
   const aEssayer = (
@@ -335,7 +305,7 @@ export function SimulationMelanges() {
       <div className={`ml-l1${mode !== 'explore' ? ' cote' : ''}`}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {enDefi && <div style={styleBoite}><VoletDefi defi={defi} setDefi={setDefi} changerType={lancer} G={G}/></div>}
-          {defiG && <div style={styleBoite}><Becher Ve={defi.Ve} Va={G.Va} masque={!defi.verifie && !defi.solution}/>{sliderGoutte(true)}</div>}
+          {defiG && <div style={styleBoite}><BecherVivant Ve={defi.Ve} Va={G.Va} masque={!defi.verifie && !defi.solution}/>{sliderGoutte(true)}</div>}
           {defiT && <div style={styleBoite}><Tube t="Le mélange" l1={defi.l1} l2={defi.l2} cols={{ [defi.col]: true }}/></div>}
           {!enDefi && planche}
         </div>

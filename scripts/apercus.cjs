@@ -137,6 +137,7 @@ const CONFIG = {
   147: { svg: 'Vue très grossie', curseur: false, n: 12, fps: 6, attente: 600 },
   149: { svg: 'pH de 100', curseur: 'Quantité de CH₃COO⁻', n: 12, fps: 6, attente: 600 },
   179: { region: { x: 60, y: 420, w: 970, h: 300 } },
+  63: { svg: 'Tube à essais', curseur: false, sansCommande: true, fps: 6, n: 30, attente: 100, avant: p => p.locator('select').nth(1).selectOption('A'), bouton: /Secouer le tube/ },
   198: { region: { x: 50, y: 325, w: 980, h: 560 }, bouton: /Faire le test/ },
   210: { region: { x: 60, y: 300, w: 600, h: 330 } },
   241: { region: { x: 60, y: 300, w: 560, h: 330 } },
@@ -208,6 +209,7 @@ async function fabriquer(b, id) {
     await p.goto(BASE + '?sim=' + id, { timeout: 30000 }); await p.waitForTimeout(1300);
     const expl = p.getByRole('button', { name: /Exploration libre/ });
     if (!c.sansExploration) { await expl.first().waitFor({ timeout: 20000 }).catch(() => {}); if (await expl.count()) { await expl.first().click(); await p.waitForTimeout(1100); } }
+    if (c.avant) { await c.avant(p); await p.waitForTimeout(600); }
     await p.evaluate(g => document.querySelectorAll('*').forEach(e => { const s = getComputedStyle(e).position; if (s === 'fixed' || (s === 'sticky' && !g)) e.style.visibility = 'hidden'; }), !!c.garderSticky);
     // le schéma peut mettre du temps à apparaître (chargement des modules, scène 3D) : on réessaie un moment
     let sch = null;
