@@ -5,6 +5,7 @@ import * as M from "./chateauLaboModele";
 import { useMesuresArduino } from "./chateauLaboMesures";
 import { GrapheBanc, StyleChateau } from "./ChateauLaboScene";
 import { useEtroit } from "./exploAnim";
+import { imprimerPage, MSG_FENETRE_BLOQUEE } from "../impression";
 
 // ====================================================
 // SIM 435 — « Le château d'eau du labo : modèle et mesure » (terminale STL, SPCL, Systèmes et procédés, chapitre Régulation).
@@ -54,6 +55,7 @@ export function SimulationChateauLabo() {
   const [auto, setAuto] = useState(null);                           // résultat de l'ajustement automatique
   const [bloque, setBloque] = useState({ section: false, pompe: false, robinet: false, retard: false });   // valeurs que l'ajustement ne doit pas modifier
   const [ouvert, setOuvert] = useState(false);
+  const [bloquee, setBloquee] = useState(false);                     // fenêtre d'impression bloquée par le navigateur
   const live = useMesuresArduino('chateau');
   const ref = useRef(null);
   const etroit = useEtroit(ref, 600);
@@ -120,6 +122,16 @@ export function SimulationChateauLabo() {
     const f = ev.target.files && ev.target.files[0]; if (!f) return;
     const r = new FileReader(); r.onload = () => charger(String(r.result)); r.readAsText(f); ev.target.value = '';
   };
+  // feuille à imprimer : le graphique tel qu'il est affiché, et les réglages du modèle
+  const imprimer = () => {
+    const svg = ref.current && ref.current.querySelector('svg.chl-graphe'); if (!svg) return;
+    const lignes = [['Section du récipient', `${nb(auto ? auto.S : S, 0)}${NB}cm²`], ['Seuils de la carte', `${nb(bas, 1)}${NB}cm et ${nb(haut, 1)}${NB}cm`],
+      ...(modele ? [['Débit de la pompe', `${nb(enLh(Qp), 0)}${NB}L/h`], ['Débit du robinet', `${nb(enLh(Qs), 0)}${NB}L/h`], ['Retard de la pompe', `${nb(tau, 1)}${NB}s`]] : [])];
+    const ok = imprimerPage({ titre: 'Château d’eau : mesures et modèle',
+      corps: `<h1>Château d’eau : mesures${modele ? ' et modèle' : ''}</h1><p>Nom : ……………………………… &nbsp; Classe : ………… &nbsp; Date : …………</p>${svg.outerHTML}<table>${lignes.map(([n, v]) => `<tr><th>${n}</th><td>${v}</td></tr>`).join('')}</table>`,
+      styleSup: '@page{size:A4 landscape;margin:10mm} h1{font-size:16pt;margin:0 0 4px} p{margin:4px 0} svg{display:block;width:auto!important;max-width:100%!important;height:118mm;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact} table{border-collapse:collapse;margin:6px auto 0;font-size:11pt} th,td{border:1px solid #94a3b8;padding:3px 10px;text-align:left}' });
+    setBloquee(!ok);
+  };
   const bouton = (actif) => ({ ...stylePetitBouton(actif, '#334155'), minHeight: 40, fontSize: 14.5 });
   const ecart = auto && tape > 0 && !bloque.pompe ? Math.abs(tape / 3.6 - auto.Qp) / auto.Qp * 100 : null;
   const arretee = source === 'carte' && live.statut === 'arrete';
@@ -165,6 +177,10 @@ export function SimulationChateauLabo() {
           <button type="button" onClick={() => setDepart(apresT0[0])} disabled={!apresT0.length} style={{ ...bouton(false), opacity: apresT0.length ? 1 : 0.4 }}>Cycle suivant ▶</button>
           {source === 'carte' && depart !== null && <button type="button" onClick={() => setDepart(null)} style={bouton(false)}>Revenir au direct</button>}
         </div>}
+        <div style={{ textAlign: 'center', marginTop: 8 }}>
+          <button type="button" onClick={imprimer} style={bouton(false)}>Imprimer le graphique</button>
+          {bloquee && <div role="alert" style={{ ...petit, color: '#dc2626', fontWeight: 700 }}>{MSG_FENETRE_BLOQUEE}</div>}
+        </div>
         <div style={{ ...petit, marginTop: 4 }}>Le modèle applique le même programme que la carte (marche à {nb(bas, 0)}{NB}cm, arrêt à {nb(haut, 0)}{NB}cm). L’eau réagit un peu après la carte (le retard), d’où les dépassements. S’il prend de l’avance ou du retard, un débit est à revoir.</div>
       </>}
 
