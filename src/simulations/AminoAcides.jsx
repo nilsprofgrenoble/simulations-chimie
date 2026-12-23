@@ -1,11 +1,12 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
-import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
+import { Frac, Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, ARetenir, LigneMesure, IndiceDefi, Curseur } from "../commun";
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./aminoAcidesModele";
 import { QCM_PARCOURS as Q } from "./aminoAcidesQcm";
+import AminoSolution from "./AminoSolution";
 import { DiagPred3, DiagDist3, SvgCouplesCarte, SvgDomainesCarte, SvgRapportCarte, SvgDistCarte, SvgAmphotereCarte } from "./aminoAcidesSchemas";
 
 const SIM_ID = 134, CLE_GUIDE = 'acides-amines-tg-guide-v1';
@@ -238,7 +239,9 @@ export function SimulationAminoAcides() {
     <div style={{ ...styleBoite, ...cadre('pred') }}>
       <div style={titreCarte}>Diagramme de prédominance</div>
       {enExplore && <div style={aide}>Sur l’axe des pH, la forme la plus abondante : le cation à gauche de pK<sub>A1</sub>, le zwitterion entre les deux frontières, l’anion à droite de pK<sub>A2</sub>. Le repère rouge est le pH choisi.</div>}
-      <DiagPred3 pH={pH} a={a} revele={revele}/>
+      <DiagPred3 pH={pH} a={a} revele={revele} onPH={enExplore ? p => setT({ pH: p }) : null}/>
+      {enExplore && <><div style={{ ...titreCarte, marginTop: 10 }}>Dans la solution</div><AminoSolution fr={fr}/>
+        <div style={{ ...aide, marginTop: 4, marginBottom: 0, textAlign: 'center' }}>Glissez sur l’axe : les groupes perdent H⁺ quand le pH monte. Douze molécules seulement, les formes très rares n’y apparaissent pas.</div></>}
     </div>);
   const boxDist = !dd && enGuide && deja('dist') && (
     <div style={{ ...styleBoite, ...cadre('dist') }}>
@@ -287,8 +290,8 @@ export function SimulationAminoAcides() {
         <LigneMesure nom="% de zwitterion" valeur={`${fmtP(M.pct(fr[1]))}${NB}%`} couleur={COUL_FORME.zw}/>
         <LigneMesure nom="% d’anion" valeur={`${fmtP(M.pct(fr[2]))}${NB}%`} couleur={COUL_FORME.an}/></>}
       {enExplore && <>
-        <LigneMesure nom="[zwitterion] / [cation]" valeur={fmtR(M.rapport1(pH, a))}/>
-        <LigneMesure nom="[anion] / [zwitterion]" valeur={fmtR(M.rapport2(pH, a))}/></>}
+        <LigneMesure nom={<Frac haut="[zwitterion]" bas="[cation]"/>} valeur={fmtR(M.rapport1(pH, a))}/>
+        <LigneMesure nom={<Frac haut="[anion]" bas="[zwitterion]"/>} valeur={fmtR(M.rapport2(pH, a))}/></>}
     </div>);
 
   const aEssayer = (
@@ -345,8 +348,8 @@ export function SimulationAminoAcides() {
         </div>
       </div>}
       {enExplore && <div className="aa-ex">
-        <div>{boxFormes}</div>
         <div>{boxPred}</div>
+        <div>{boxFormes}</div>
         <div className="aa-ctrl">{reglages}</div>
         <div>{mesures}</div>
         <div>{sectionDist}</div>
