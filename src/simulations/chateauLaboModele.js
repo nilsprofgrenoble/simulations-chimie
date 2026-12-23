@@ -71,7 +71,7 @@ export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10,
   const t = [], h = [], u = [], marches = [];
   const nSous = Math.max(1, Math.round(pas / DT)), dt = pas / nSous;
   // u0 : état de la pompe à l'origine (entre les deux seuils, le programme garde cet état)
-  let x = Math.max(0, h0), uc = commande === 'marche' || (commande === 'tor' && u0 === 1) ? 1 : 0;
+  let x = strict && commande === 'mesure' && bas < haut ? Math.min(haut, Math.max(bas, h0)) : Math.max(0, h0), uc = commande === 'marche' || (commande === 'tor' && u0 === 1) ? 1 : 0;
   const decider = (tt, mesure) => {
     if (commande === 'tor') { if (strict && bas < haut) { if (mesure <= bas) uc = 1; if (mesure >= haut) uc = 0; } else { if (mesure < bas) uc = 1; if (mesure > haut) uc = 0; } }
     else if (commande === 'mesure') uc = uDe ? (uDe(tt) ? 1 : 0) : 0;
@@ -90,6 +90,8 @@ export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10,
       const deux = strict && commande === 'tor' && bas < haut;   // un seul seuil : on garde le relais qui claque toutes les 0,5 s
       if (s && deux) decider(tt + s * dt, x);
       x = pasRK4(x, uc, p, dt);
+      // strict avec la pompe de la carte : le modèle change de sens quand la carte commute et ne sort jamais des seuils
+      if (strict && commande === 'mesure' && bas < haut) x = Math.min(haut, Math.max(bas, x));
       if (deux) { if (uc === 1 && x > haut && x < haut + 0.1) x = haut; else if (uc === 0 && x < bas && x > bas - 0.1) x = bas; }
     }
   }
