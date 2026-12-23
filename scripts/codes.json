@@ -4838,5 +4838,16 @@
  "77:plausible:sti2ant-val-drone": "VAL1205",
  "77:plausible:sti2ant-val-talkie": "VAL1206",
  "77:plausible:sti2ant-val-porteuse": "VAL1207",
- "36:sti2ant-calcul": "REA479"
+ "36:sti2ant-calcul": "REA479",
+ "34:sti1comb-sapp-cartouche": "SAPP1137",
+ "34:sti1comb-sapp-poele": "SAPP1138",
+ "37:prevoir:sti1comb-ana-huile": "ANA2019",
+ "37:prevoir:sti1comb-ana-chauffe-eau": "ANA2020",
+ "37:prevoir:sti1comb-ana-cloches": "ANA2021",
+ "37:prevoir:sti1comb-ana-pompe": "ANA2022",
+ "77:plausible:sti1comb-val-cartouche": "VAL1208",
+ "77:plausible:sti1comb-val-co2": "VAL1209",
+ "77:plausible:sti1comb-val-equation": "VAL1210",
+ "36:sti1comb-calcul": "REA480",
+ "36:sti1comb-quantite": "REA481"
 }

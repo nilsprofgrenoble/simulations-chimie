@@ -72,6 +72,20 @@ export default {
     { id: 'sti1c-modes', nom: 'Les trois modes de transfert thermique', capacite: 'Décrire qualitativement les trois modes de transferts thermiques en citant des exemples.',
       refs: ['34:sti1c-sapp-glaciere'] },
   ],
+  'sti1-chimique': [
+    { id: 'sti1comb-feu', nom: 'Triangle du feu et auto-entretien', capacite: 'Identifier, dans une réaction de combustion, le combustible et le comburant. Identifier l’apport d’énergie nécessaire pour initier une combustion et interpréter l’auto-entretien de celle-ci.',
+      refs: ['37:prevoir:sti1comb-ana-cloches'] },
+    { id: 'sti1comb-pc', nom: 'Pouvoir calorifique et énergie libérée', capacite: 'Comparer les pouvoirs calorifiques de différents combustibles.',
+      refs: ['34:sti1comb-sapp-cartouche', '77:plausible:sti1comb-val-cartouche', '36:sti1comb-calcul'] },
+    { id: 'sti1comb-dangers', nom: 'Dangers, prévention et protection', capacite: 'Citer les dangers liés aux combustions et les moyens de prévention et de protection associés.',
+      refs: ['37:prevoir:sti1comb-ana-huile', '37:prevoir:sti1comb-ana-chauffe-eau'] },
+  ],
+  'sti1-combustions': [
+    { id: 'sti1comb-equation', nom: 'Équation et quantités de produits', capacite: 'Identifier les produits d’une combustion complète pour établir l’équation de la réaction correspondante. Écrire et exploiter l’équation chimique d’une réaction de combustion complète pour prévoir le réactif limitant et les quantités de matière des produits formés.',
+      refs: ['77:plausible:sti1comb-val-co2', '77:plausible:sti1comb-val-equation', '36:sti1comb-quantite'] },
+    { id: 'sti1comb-carburants', nom: 'Carburants fossiles et agro-carburants', capacite: 'Citer des carburants fossiles et des agro-carburants usuels et connaître l’impact de leur utilisation sur l’environnement. Identifier le groupe caractéristique et la chaîne carbonée d’un alcool à partir de sa formule semi-développée.',
+      refs: ['34:sti1comb-sapp-poele', '37:prevoir:sti1comb-ana-pompe'] },
+  ],
   'sti1-electrique': [
     { id: 'sti1circ-orienter', nom: 'Orienter, brancher, appliquer les lois', capacite: 'Utiliser les conventions d’orientation permettant d’algébriser tensions et intensités. Utiliser la loi des nœuds et la loi des mailles.',
       refs: ['34:sti1circ-sapp-mesures', '37:prevoir:sti1circ-ana-guirlande'] },
