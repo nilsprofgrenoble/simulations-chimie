@@ -5,6 +5,7 @@ import { Pic } from "../Pictos";
 import * as M from "./cin1Modele";
 import { Suivi, Tableur, Tubes, COUL, CarteVitesse, CarteTableur, CarteDemi, CarteFacteurs, CarteCatalyse } from "./Cin1Scene";
 import { Chips, StyleAnim } from "./exploAnim";
+import Cuve from "./Cin1Cuve";
 
 // ====================================================
 // SIM 424 — « Cinétique : vitesse, temps de demi-réaction et catalyse » (première STL, PCM, Transformation chimique de la matière).
@@ -40,6 +41,7 @@ function Exploration() {
       {ong === 'suivi' && <div className="cin1-ex">
         <div style={{ ...styleBoite, padding: 6 }}>
           <div style={{ textAlign: 'center', fontSize: 15.5, fontWeight: 700, color: KIT.txt, margin: '4px 0' }}>{EQ}</div>
+          <Cuve k={k} temps={tt} setTemps={setT} tMax={tMax} />
           <Suivi courbes={[{ k }, ...(ref ? [{ k: K0, couleur: '#94a3b8' }] : [])]} tMax={tMax} produit={prod} tangenteA={tt} demi={demi} />
           <Chips items={[['t (s)', String(Math.round(tt)), '#334155'], ['c (µmol·L⁻¹)', nb(M.conc(tt, k), 1), COUL.violet], [`v (${U})`, nb(M.vitesse(tt, k), 3), COUL.rouge], ['t½ (s)', String(Math.round(M.tDemi(k))), COUL.orange]]} />
         </div>
@@ -198,8 +200,8 @@ export function SimulationCin1() {
   const eqTete = <div style={{ textAlign: 'center', fontSize: 15.5, fontWeight: 700, color: KIT.txt, margin: '4px 0', padding: '0 78px 0 40px' }}>{EQ}</div>;
   function sceneGuide() {
     if (parc === 1) {
-      if (idE === 'lent') return null;
-      if (idE === 'courbes') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} produit nomsCourbes={[['courbe violette', COUL.violet, 330, 160], ['courbe bleue', COUL.bleu, 300, 56]]} label="Deux courbes en fonction du temps : une violette qui part de 20 µmol·L⁻¹ et descend, une bleue qui part de 0 et monte vers 20 µmol·L⁻¹." /></>);
+      if (idE === 'lent') return b(<>{eqTete}<Cuve k={K0} mesure={false} /></>);
+      if (idE === 'courbes') return b(<>{eqTete}<Cuve k={K0} mesure={false} /><Suivi courbes={[{ k: K0 }]} tMax={800} produit nomsCourbes={[['courbe violette', COUL.violet, 330, 160], ['courbe bleue', COUL.bleu, 300, 56]]} label="Deux courbes en fonction du temps : une violette qui part de 20 µmol·L⁻¹ et descend, une bleue qui part de 0 et monte vers 20 µmol·L⁻¹." /></>);
       if (idE === 'signe') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={150} /></>);
       if (idE === 'v0') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={0} label="Courbe de la concentration du cristal violet et sa tangente à l’origine, qui coupe l’axe des temps à 400 s." /></>);
       if (idE === 'v400' || idE === 'pourquoi') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={400} label="Courbe de la concentration du cristal violet et sa tangente à 400 s, moins pentue que celle de l’origine." /></>);
