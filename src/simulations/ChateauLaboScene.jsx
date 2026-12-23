@@ -94,6 +94,9 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
     return i < 0 ? null : { i, t: tMes[i], h: serie.h[i] };
   };
   const clic = ev => {
+    // seul un clic dans le graphique agit : les bandes « pompe » et les axes, sous le graphique, ne déplacent rien
+    const yc = ref.current ? coordSvg(ref.current, ev).Y : NaN;
+    if (!(yc >= gh && yc <= gh + ph)) return;
     const p = evt(ev); if (!p) return;
     if (outil === 'origine' && onOrigine) onOrigine(p.t);
     else if (outil === 'ecart' && onEcart) onEcart(!ecart || !ecart.A || ecart.B ? { A: p, B: null } : { A: ecart.A, B: p });
@@ -103,7 +106,7 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
   const dt = A && B ? B.t - A.t : null, dv = A && B ? f(B.h) - f(A.h) : null;
   const vModeleSurvol = survol && modele ? (() => { const r = survol.t - t0; const k = plusProche(modele.t, r); return k >= 0 && Math.abs(modele.t[k] - r) < 1 ? modele.h[k] : null; })() : null;
   return (
-    <svg ref={ref} className="chl-graphe sans-zoom" viewBox={`0 0 ${W} ${H}`} role="img" style={{ maxWidth: 760, cursor: outil === 'lire' ? 'crosshair' : 'pointer' }}
+    <svg ref={ref} className="chl-graphe sans-zoom" viewBox={`0 0 ${W} ${H}`} role="img" style={{ maxWidth: 760 }}
       aria-label={aria || `Graphique : ${racine ? 'racine carrée de la hauteur' : 'hauteur d’eau'} en fonction du temps depuis l’origine ; points bleus : mesures ; courbe orange : modèle.`}
       onPointerDown={ev => { ev.currentTarget.setPointerCapture?.(ev.pointerId); clic(ev); }}
       onPointerMove={ev => setSurvol(evt(ev))} onPointerLeave={() => setSurvol(null)}>
@@ -155,6 +158,6 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
         <text x={gx + 18} y={gh + fs * 4.65} fontSize={fs} fontWeight="700" fill={COUL.txt}>{racine ? `Δ√h = ${nbf(dv, 3)}` : `Δh = ${nbf(dv, 2)}${NB}cm`}</text>
       </g>}
       {pulse && <circle className="chl-pulse" cx={gx + pw / 2} cy={gh + ph / 2} r="16" fill="none" stroke={COUL.mod} strokeWidth="3"/>}
-      <rect x={gx} y={gh} width={pw} height={ph} fill="transparent"/>
+      <rect x={gx} y={gh} width={pw} height={ph} fill="transparent" style={{ cursor: outil === 'lire' ? 'crosshair' : 'pointer' }}/>
     </svg>);
 }

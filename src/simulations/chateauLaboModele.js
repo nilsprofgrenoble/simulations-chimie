@@ -71,7 +71,7 @@ export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10,
   const t = [], h = [], u = [], marches = [];
   const nSous = Math.max(1, Math.round(pas / DT)), dt = pas / nSous;
   // u0 : état de la pompe à l'origine (entre les deux seuils, le programme garde cet état)
-  let x = strict && commande === 'mesure' && bas < haut ? Math.min(haut, Math.max(bas, h0)) : Math.max(0, h0), uc = commande === 'marche' || (commande === 'tor' && u0 === 1) ? 1 : 0;
+  let x = Math.max(0, h0), uc = commande === 'marche' || (commande === 'tor' && u0 === 1) ? 1 : 0;
   const decider = (tt, mesure) => {
     if (commande === 'tor') { if (strict && bas < haut) { if (mesure <= bas) uc = 1; if (mesure >= haut) uc = 0; } else { if (mesure < bas) uc = 1; if (mesure > haut) uc = 0; } }
     else if (commande === 'mesure') uc = uDe ? (uDe(tt) ? 1 : 0) : 0;
@@ -90,8 +90,6 @@ export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10,
       const deux = strict && commande === 'tor' && bas < haut;   // un seul seuil : on garde le relais qui claque toutes les 0,5 s
       if (s && deux) decider(tt + s * dt, x);
       x = pasRK4(x, uc, p, dt);
-      // strict avec la pompe de la carte : le modèle change de sens quand la carte commute et ne sort jamais des seuils
-      if (strict && commande === 'mesure' && bas < haut) x = Math.min(haut, Math.max(bas, x));
       if (deux) { if (uc === 1 && x > haut && x < haut + 0.1) x = haut; else if (uc === 0 && x < bas && x > bas - 0.1) x = bas; }
     }
   }
@@ -255,27 +253,42 @@ export function troncons(h) {
   if (sens) res.push({ sens, i: debut, j: ext });
   return res;
 }
-// Régression sur les montées (pompe en marche) et les descentes (pompe arrêtée), sans les paliers des deux bouts
-// (5 % de la hauteur parcourue). Débits en mL/s, S en cm². Renvoie null s'il manque une montée ou une descente exploitable.
-export function ajuster(serie, S, bas, haut, bloque = {}) {
+// Ajustement. Avec deux seuils, le modèle monte et descend toujours de haut − bas : on règle les débits pour qu'il mette le même temps
+// que la vraie cuve (durées moyennes entre deux commutations de la carte). Les deux courbes restent alors en cadence.
+// Avec un seul seuil (bas = haut), on lit les pentes. Débits en mL/s, S en cm². Renvoie null s'il manque une montée ou une descente.
+export function durees(t, u, de = -Infinity, a = Infinity) {
+  const somme = [[0, 0], [0, 0]];
+  let debut = null;
+  for (let i = 1; i < u.length; i++) {
+    if (!((u[i] === 0 || u[i] === 1) && (u[i - 1] === 0 || u[i - 1] === 1)) || u[i] === u[i - 1]) continue;
+    if (t[i] < de - 0.1 || t[i] > a + 0.1) continue;
+    if (debut !== null) { somme[u[i - 1]][0] += t[i] - debut; somme[u[i - 1]][1]++; }
+    debut = t[i];
+  }
+  return { marche: somme[1][1] ? somme[1][0] / somme[1][1] : NaN, arret: somme[0][1] ? somme[0][0] / somme[0][1] : NaN };
+}
+function pentes(serie) {
   const somme = [[0, 0], [0, 0]];
   for (const { sens, i, j } of troncons(serie.h)) {
-    const lo = Math.min(serie.h[i], serie.h[j]), marge = 0.05 * Math.abs(serie.h[j] - serie.h[i]), hi = Math.max(serie.h[i], serie.h[j]);
-    // du dernier point resté au départ jusqu'au premier point arrivé à l'autre bout
-    let a = i, b = j;
-    for (let k = i; k <= j; k++) if (sens * (serie.h[k] - (sens > 0 ? lo : hi)) <= marge) a = k;
-    for (let k = j; k >= a; k--) if (sens * ((sens > 0 ? hi : lo) - serie.h[k]) <= marge) b = k;
-    const idx = [];
-    for (let k = a; k <= b; k++) idx.push(k);
-    if (idx.length < 3 || serie.t[b] - serie.t[a] < 1) continue;
-    const u = sens > 0 ? 1 : 0;
+    if (j - i < 2) continue;
+    const u = sens > 0 ? 1 : 0, idx = [];
+    for (let k = i; k <= j; k++) idx.push(k);
     const tm = idx.reduce((s, k) => s + serie.t[k], 0) / idx.length, hm = idx.reduce((s, k) => s + serie.h[k], 0) / idx.length;
     for (const k of idx) { somme[u][0] += (serie.t[k] - tm) * (serie.h[k] - hm); somme[u][1] += (serie.t[k] - tm) ** 2; }
   }
+  return { montee: somme[1][1] ? somme[1][0] / somme[1][1] : NaN, descente: somme[0][1] ? -somme[0][0] / somme[0][1] : NaN };
+}
+// fenetre : [de, à] en s ; on règle d'abord sur ce qui est affiché, sinon sur tout l'essai
+export function ajuster(serie, S, bas, haut, bloque = {}, fenetre = null) {
+  let vm, vd;   // vitesses de montée et de descente (cm/s) que le modèle doit avoir
+  if (haut > bas) {
+    const u = pompeDeduite(serie, bas, haut);
+    let d = fenetre ? durees(serie.t, u, fenetre[0], fenetre[1]) : null;
+    if (!d || !(d.marche > 0 && d.arret > 0)) d = durees(serie.t, u);
+    vm = (haut - bas) / d.marche; vd = (haut - bas) / d.arret;
+  } else ({ montee: vm, descente: vd } = pentes(serie));
   // un débit bloqué garde sa valeur : robinet seul lu sur les descentes, pompe seule sur les montées
-  const fixeP = Number.isFinite(bloque.Qp), fixeS = Number.isFinite(bloque.Qs);
-  const vd = somme[0][1] ? -somme[0][0] / somme[0][1] : NaN, vm = somme[1][1] ? somme[1][0] / somme[1][1] : NaN;
-  const Qs = fixeS ? bloque.Qs : S * vd;
-  const Qp = fixeP ? bloque.Qp : S * vm + Qs;
-  return Qs >= 0 && Qp > 0 ? { Qp, Qs } : null;
+  const Qs = Number.isFinite(bloque.Qs) ? bloque.Qs : S * vd;
+  const Qp = Number.isFinite(bloque.Qp) ? bloque.Qp : S * vm + Qs;
+  return Qs >= 0 && Qp > Qs ? { Qp, Qs } : null;
 }
