@@ -114,7 +114,7 @@ export const STI2PV_VAL = [
     enonce: 'Une élève calcule l’énergie d’un photon vert, de fréquence 5,6 × 10¹⁴ Hz. Elle annonce : « 3,7 × 10⁻³ J ».',
     schema: dessin('ondes', 'La lumière verte', { textes: ['f = 5,6 × 10¹⁴ Hz', 'h = 6,63 × 10⁻³⁴ J·s'] }),
     reperes: [['Relation', 'ΔE = h × f'], ['Photon de lumière visible', 'entre 2,6 × 10⁻¹⁹ et 5,2 × 10⁻¹⁹ J']],
-    estimation: { q: 'Quel est l’ordre de grandeur de h × f ?', aide: 'Additionnez les exposants : −34 et 14.', conclusion: '10⁻³⁴ × 10¹⁵ environ donne 10⁻¹⁹ J.', options: [
+    estimation: { q: 'Quel est l’ordre de grandeur de h × f ?', aide: 'Additionnez les exposants −34 et 14, puis tenez compte de 6,6 × 5,6, proche de 37.', conclusion: '10⁻³⁴ × 10¹⁵ environ donne 10⁻¹⁹ J.', options: [
       F('10⁻³ J', 'Les exposants ne sont pas bien additionnés.'),
       V('10⁻¹⁹ J', 'Les exposants s’additionnent.'),
       F('10¹⁹ J', 'Une énergie de photon est minuscule.'),

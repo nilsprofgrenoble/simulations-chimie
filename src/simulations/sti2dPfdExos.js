@@ -180,7 +180,7 @@ export const STI2DYN_VAL = [
     estimation: { q: 'Par combien la résistance de l’air est-elle multipliée ?', aide: 'Le coefficient k est le même aux deux vitesses.', conclusion: '(36 / 25)² ≈ 2,1.', options: [
       F('environ 1,4', 'La vitesse n’a pas été élevée au carré.'),
       V('environ 2,1', 'C’est le rapport des carrés des vitesses.'),
-      F('environ 40', 'Ce serait la différence des vitesses au carré, qui n’est pas un rapport.'),
+      F('environ 120', 'C’est le carré de la différence des vitesses, (36 − 25)² = 121, qui n’est pas un rapport.'),
     ] },
     ver: 'La résistance de l’air est multipliée par environ 2,1 : l’affirmation est plausible.',
     q2: 'Qu’est-ce que cela change pour la consommation sur autoroute ?',
