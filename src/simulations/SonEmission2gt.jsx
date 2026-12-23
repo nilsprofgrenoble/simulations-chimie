@@ -1,333 +1,230 @@
-import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState } from "react";
-import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ORANGE_GUIDE, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi, ExempleResolu, VoirSolution, BoiteSolution } from "../commun";
+import { useState, useRef } from "react";
+import { useSignalerMode, declarerDefis, modeOuverture } from "../suivi";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, BoutonsModes, lireNombre, proche, avecIndices } from "../commun";
 import { Pic } from "../Pictos";
+import { useEtroit, Seg, StyleAnim } from "./exploAnim";
+import { VoletDefiGen, Curseur } from "./elecCommun";
+import { useHorloge, StyleForces } from "./Sti1ForcesScenes";
 import * as M from "./sonEmission2gtModele";
-import { QCM } from "./sonEmission2gtQcm";
-import { FicheVibration, FicheProche, FicheCaisse, FicheMilieu, FicheVitesse, FicheVitesses } from "./SonEmission2gtFiches";
-import { DiapasonAnime, AirAnime, CaisseAnime, ClocheAnime, CourseAnime, MicrosAnime, SceneDeuxMicros, SceneOrage, SceneConversion, SceneVitesses } from "./SonEmission2gtScenes";
-
-const SIM_ID = 191, CLE_GUIDE = 'son-emission-2gt-guide-v1';
-declarerDefis(SIM_ID, [['mesure', 'Mesurer la vitesse du son'], ['prevoir', 'Prévoir une distance ou un retard']]);
+import { SceneDiapason, SceneParticules, SceneCaisse, SceneCloche, SceneBanc, SceneCourse, SceneOrage, SceneTubes, StyleEmission } from "./SonEmission2gtScenes";
+import { StyleSignal } from "./SignalSonore2gtScenes";
+import { CarteVibration, CarteProche, CarteCaisse, CarteMilieu, CarteVitesse, CarteComparer, FormuleV, FormuleD } from "./SonEmission2gtFiches";
 
 // ====================================================
-//  SIM 191 — LE SON : ÉMISSION ET PROPAGATION (2GT, thème « Ondes et signaux », partie « Émission et perception d'un son »).
-//  Une seule idée : un son naît d'une vibration, se propage de proche en proche dans un milieu matériel (pas dans le vide) à une vitesse
-//  finie (≈ 340 m/s dans l'air), que l'on mesure avec v = d / Δt. Parcours de 12 étapes : vibration, particules, caisse de résonance, vide,
-//  milieux (ordre seulement), retard, calcul de v, cohérence avec la valeur connue, éclair et tonnerre, conversion m/s → km/h, comparaison de vitesses.
-//  La période, la fréquence, la hauteur et le niveau sonore font l'objet d'autres simulations (pas de longueur d'onde ici).
-//  Capacités visées (jamais affichées à l'élève) : décrire l'émission d'un signal sonore par la mise en vibration d'un objet et l'intérêt d'une
-//  caisse de résonance ; expliquer le rôle du milieu matériel ; citer une valeur approchée de la vitesse du son dans l'air et la comparer à d'autres
-//  vitesses ; mesurer la vitesse d'un signal sonore. Modèle : sonEmission2gtModele.js (testé).
-//  Suite directe : 1G, sim 150 (célérité et retard).
+//  SIM 191 — LE SON : ÉMISSION ET PROPAGATION (2GT, « Émission et perception d'un son »).
+//  Capacités visées (jamais affichées à l'élève) : décrire l'émission d'un son par la mise en vibration d'un objet et l'intérêt d'une caisse de résonance ;
+//  expliquer le rôle du milieu matériel ; citer une valeur approchée de la vitesse du son dans l'air et la comparer à d'autres vitesses ; mesurer cette vitesse.
+//  Notations, par ordre d'apparition : d (m), Δt (ms, s), v (m/s). Période, fréquence, hauteur et niveau sonore : simulations 190 et 192.
+//  Modèle et hypothèses : sonEmission2gtModele.js. Suite : 1G, sim 150 (célérité et retard).
 // ====================================================
+const NB = '\u00a0', SIM = 191, CLE = 'son-emission-2gt-guide-v2', nbf = M.nbf;
+declarerDefis(SIM, [['mesure', 'Mesurer la vitesse du son'], ['prevoir', 'Prévoir une distance ou un retard']]);
+const TITRES = { mesure: 'Mesurer v', prevoir: 'Prévoir d ou Δt' };
+const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} }, ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
+const champCss = { minHeight: 44, fontSize: 16, padding: '4px 8px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, width: '100%', display: 'block', marginTop: 3 };
+const reduitMouvement = () => !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AIRS = M.PALIERS_AIR, DEPART = { t0: null, doigt: false, pose: null, air: 0, tc: null, d: 1, clap: null, depart: null, eclair: null };
+const DUREE_BANC = 2.6, DUREE_COURSE = 3;                                    // s d'animation pour 10 ms, pour 1 s
+const depuis = (t, t0, duree) => (t0 === null ? 0 : reduitMouvement() ? 1 : Math.max(0, Math.min(1, (t - t0) / duree)));
 
-const NB = ' ';
-const COL = { bleu: '#0369a1', orange: '#b45309', vert: '#15803d', rouge: '#b91c1c', gris: '#64748b', violet: '#6d28d9' };
-
-// ---------- formules (MathML) ----------
-const FV = <Formule><mi>v</mi><mo>=</mo><mfrac><mi>d</mi><mrow><mi>Δ</mi><mi>t</mi></mrow></mfrac></Formule>;
-const FD = <Formule><mi>d</mi><mo>=</mo><mi>v</mi><mo>×</mo><mrow><mi>Δ</mi><mi>t</mi></mrow></Formule>;
-
-const aide = (t) => <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>{t}</div>;
-const boite = (titre, corps, extra = {}) => (
-  <div className="se2-bx" style={{ ...styleBoite, ...extra }}>
-    {titre && <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>{titre}</div>}
-    {corps}
-  </div>);
-
-// ====================================================
 export function SimulationSonEmission2gt() {
-  const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
+  const [mode, setMode] = useState(() => modeOuverture(CLE));
   useSignalerMode(mode);
-  const [suiviM, noterM, vueM] = useCompteurDefi(), [suiviP, noterP, vueP] = useCompteurDefi();
-  const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
-  const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('mesure');
-  const [ex, setEx] = useState({ milieu: 'air', d: 340, temp: 20, comparer: true, ouv: {} });
-  const [vibre, setVibre] = useState(true), [airCloche, setAirCloche] = useState(100), [dMicros, setDMicros] = useState(34);
+  const [guide, setGuide] = useEtatPersistant(CLE, VIDE);
+  const refL = useRef(null), etroit = useEtroit(refL, 600);
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
-  const setE = f => setEx(s => ({ ...s, ...f }));
+  const t = useHorloge(!enDefi, `${mode}-${guide.etape}`, 0.4), inst = Math.max(0.001, t);
+  const [ouv, setOuv] = useState({});
 
-  // ---------- étapes du parcours ----------
-  const IDS = ['vibre', 'proche', 'caisse', 'vide', 'milieux', 'retard', 'vitesse', 'valeur', 'eclair', 'unites', 'comparer', 'bilan'];
-  const etape = guide.etape, idE = enGuide ? IDS[Math.min(etape, IDS.length - 1)] : null;
-  const apres = id => etape > IDS.indexOf(id);
-  const fait = id => apres(id) || !!(guide.reussies && guide.reussies[IDS.indexOf(id)]);   // étape passée ou réussie à l'instant
-
+  // ════════════════ PARCOURS GUIDÉ ════════════════
+  const [m, setM] = useState({ etape: -1, ...DEPART });                      // ce que l'élève a fait à l'étape affichée
+  const g = m.etape === guide.etape ? m : { etape: guide.etape, ...DEPART };
+  const agir = f => setM(o => { const base = o.etape === guide.etape ? o : { etape: guide.etape, ...DEPART }; return { ...base, ...f(base) }; });
+  const bruit15 = M.retardBanc(1.5);
   const ETAPES = [
-    { id: 'vibre', titre: 'D’où vient un son ?', focus: ['scene'],
-      texte: <>Frappons un <strong>diapason</strong> (une fourche en métal) : ses deux branches <strong>vibrent</strong>. Une <strong>vibration</strong>, c’est un mouvement de va-et-vient très rapide. Le haut-parleur vibre aussi : sa membrane avance et recule.
-        Appuyez sur le bouton sous le schéma pour poser un doigt sur le diapason, puis pour le frapper de nouveau.</>,
-      tache: { type: 'qcm', ...QCM.vibre } },
-    { id: 'proche', titre: 'Le son avance de proche en proche', focus: ['scene'],
-      retenirTitre: 'À retenir : un son naît d’une vibration',
-      retenir: <FicheVibration/>,
-      texte: <>L’air est fait de minuscules <strong>particules</strong> (des molécules), très nombreuses. Le haut-parleur qui vibre pousse les particules voisines, qui poussent leurs voisines, et ainsi de suite jusqu’à l’oreille.
-        Sur le schéma, chaque point est une particule d’air (le dessin les agrandit et en montre très peu). Le trait pointillé marque la <strong>place de repos</strong> de la particule orange. Suivez-la des yeux pendant que le son passe.</>,
-      tache: { type: 'qcm', ...QCM.proche } },
-    { id: 'caisse', titre: 'La caisse de résonance', focus: ['scene'],
-      retenirTitre: 'À retenir : la vibration avance de proche en proche',
-      retenir: <FicheProche/>,
-      texte: <>Une corde de guitare toute seule est très fine : on l’entend à peine. Sur une guitare, la corde est fixée à une grosse boîte creuse en bois, la <strong>caisse de résonance</strong>. Avec la caisse, le son est beaucoup plus fort. Comparez les deux dessins.</>,
-      tache: { type: 'qcm', ...QCM.caisse } },
-    { id: 'vide', titre: 'Un son dans le vide ?', focus: ['scene'],
-      retenirTitre: 'À retenir : la caisse de résonance',
-      retenir: <FicheCaisse/>,
-      texte: <>Dans la cloche en verre, un réveil sonne. Une pompe retire l’air peu à peu : à la fin il n’y a presque plus de matière (de gaz), c’est ce qu’on appelle le <strong>vide</strong>. Le réveil, lui, continue de vibrer.
-        Avec le curseur, réglez la quantité d’air restant dans la cloche et observez le son qui arrive à l’auditeur, à gauche.</>,
-      tache: { type: 'qcm', ...QCM.vide } },
-    { id: 'milieux', titre: 'Facultatif : air, eau, métal', focus: ['scene'],
-      retenirTitre: 'À retenir : le milieu matériel',
-      retenir: <FicheMilieu/>,
-      texte: <>Étape facultative : vous pouvez la passer. Un <strong>milieu matériel</strong> est de la matière : un gaz (l’air), un liquide (l’eau) ou un solide (l’acier). On tape à gauche de trois tubes de <strong>1{NB}000{NB}m</strong>, l’un rempli d’air, l’autre d’eau, le troisième en acier. Le chrono de chaque tube s’arrête quand le son arrive au bout. Regardez la course (elle est au ralenti) : <strong>le son arrive d’abord par l’acier, puis par l’eau, puis par l’air</strong>. Le son se propage dans les solides, les liquides et les gaz, mais pas à la même vitesse. Seul l’ordre compte : les valeurs ne sont pas à retenir.</>,
-      tache: null },
-    { id: 'retard', titre: 'Le retard du son', focus: ['scene'],
-      texte: <>Le son n’arrive pas instantanément : il met un peu de temps. Ce temps de parcours entre deux points s’appelle le <strong>retard</strong>, noté <strong>Δt</strong> (on lit « delta t »). Ici, un haut-parleur émet un son bref. Un chronomètre démarre quand le son passe au <strong>micro 1</strong> et s’arrête quand il passe au <strong>micro 2</strong> : il affiche le retard Δt. La distance entre les deux micros se note <strong>d</strong>.
-        Changez d avec le curseur et regardez, au ralenti, le chronomètre.</>,
-      tache: { type: 'qcm', ...QCM.retard } },
-    { id: 'vitesse', titre: 'Calculer la vitesse du son', focus: ['scene'],
-      texte: <>La <strong>vitesse</strong> du son dit combien de mètres le son parcourt en 1 seconde. On la calcule avec la distance d (en mètres) et le retard Δt (en secondes) :{FV}
-        <ExempleResolu>Deux micros sont distants de 17{NB}m et le chronomètre affiche 0,050{NB}s. v = 17{NB}m ÷ 0,050{NB}s = <strong>340{NB}m/s</strong> : le son avance de 340{NB}mètres chaque seconde. Les mètres sont divisés par des secondes : on obtient des mètres par seconde (m/s).</ExempleResolu>
-        À vous : un autre jour, les micros sont distants de <strong>34{NB}m</strong>. Le chronomètre ne donne que les centièmes de seconde : il affiche <strong>Δt = 0,11{NB}s</strong>.</>,
-      tache: { type: 'num', q: 'Quelle vitesse du son trouvez-vous ? Donnez 2 chiffres significatifs.', carnet: 'Vitesse du son mesurée', unite: 'm/s', vrai: M.vitesse(34, 0.11), tol: 0.05, affiche: v => M.nb(v, 2),
-        calcul: () => ['v = d ÷ Δt, avec d en mètres et Δt en secondes (déjà le cas ici).', 'v = 34 m ÷ 0,11 s ≈ 309 m/s, soit 310 m/s avec 2 chiffres significatifs.', 'Hypothèse : le son avance en ligne droite, à vitesse constante, entre les deux micros.'],
-        pieges: [[340, 'Vous avez recopié 340 m/s, la valeur de l’exemple. Refaites le calcul avec les données de cet énoncé : d = 34 m et Δt = 0,11 s.', 0.01], [34 * 0.11, 'Vous avez multiplié (34 × 0,11). Pour une vitesse, on divise la distance par la durée.'], [0.11 / 34, 'La division est à l’envers : on divise la distance (34 m) par la durée (0,11 s).']],
-        expl: 'v = 34 m ÷ 0,11 s ≈ 309 m/s, soit environ 310 m/s.', indice: 'v = d ÷ Δt : divisez 34 (mètres) par 0,11 (secondes). Arrondissez à 2 chiffres significatifs.' } },
-    { id: 'valeur', titre: 'La vitesse du son dans l’air', focus: ['scene'],
-      retenirTitre: 'À retenir : mesurer la vitesse du son',
-      retenir: <FicheVitesse/>,
-      texte: <>En refaisant ces mesures avec soin, on trouve toujours à peu près la même valeur : <strong>le son va à environ 340{NB}m/s dans l’air à 20{NB}°C</strong>. C’est la valeur à connaître. (Elle change un peu avec la température.)
-        Notre mesure donne 310{NB}m/s, un peu différente de 340{NB}m/s.</>,
-      tache: { type: 'qcm', ...QCM.valeur } },
-    { id: 'eclair', titre: 'Éclair et tonnerre', focus: ['scene'],
-      texte: <>Pendant un orage, on voit l’éclair tout de suite, car la lumière va incroyablement vite. Mais on entend le tonnerre plus tard : le retard Δt est le temps que le son met pour venir jusqu’à nous. Avec v{NB}={NB}340{NB}m/s, on retrouve la distance de l’éclair :{FD}
-        <ExempleResolu>Le tonnerre arrive 3,0{NB}s après l’éclair. d = 340{NB}m/s × 3,0{NB}s = 1{NB}020{NB}m, soit environ <strong>1,0{NB}km</strong>. (1{NB}km = 1{NB}000{NB}m.)</ExempleResolu>
-        À vous : cette fois le tonnerre arrive <strong>7,0{NB}s</strong> après l’éclair.</>,
-      tache: { type: 'num', q: 'À quelle distance l’éclair a-t-il frappé ? Répondez en kilomètres, avec 2 chiffres significatifs.', carnet: 'Distance de l’éclair', unite: 'km', vrai: M.distance(M.V_AIR, 7.0) / 1000, tol: 0.05, affiche: v => M.nb(v, 2),
-        calcul: () => ['d = v × Δt, avec v = 340 m/s et Δt = 7,0 s.', 'd = 340 m/s × 7,0 s = 2 380 m.', '2 380 m = 2,38 km, soit 2,4 km avec 2 chiffres significatifs.', 'Hypothèse : la lumière arrive tout de suite ; le son va en ligne droite à 340 m/s.'],
-        pieges: [[7.0 / 340, 'Vous avez divisé 7,0 par 340. Pour trouver la distance, on multiplie la vitesse du son par le retard.'], [340 / 7.0, 'Vous avez divisé 340 par 7,0. Pour trouver la distance, on multiplie la vitesse par le retard.']],
-        expl: 'd = 340 m/s × 7,0 s = 2 380 m, soit environ 2,4 km.', indice: 'd = v × Δt : multipliez 340 (m/s) par 7,0 (s) : vous obtenez des mètres. Puis convertissez en kilomètres (1 km = 1 000 m).' } },
-    { id: 'unites', titre: 'Des m/s aux km/h', focus: ['scene'],
-      texte: <>Les vitesses s’écrivent en m/s ou en km/h. Pour passer de <strong>m/s</strong> à <strong>km/h</strong>, on <strong>multiplie par 3,6</strong> (1{NB}km = 1{NB}000{NB}m et 1{NB}h = 3{NB}600{NB}s, et 3{NB}600 ÷ 1{NB}000 = 3,6). Pour passer de km/h à m/s, on divise par 3,6.
-        <ExempleResolu>Un cycliste roule à 10{NB}m/s : 10 × 3,6 = <strong>36{NB}km/h</strong>.</ExempleResolu>
-        À vous : la vitesse du son dans l’air, <strong>340{NB}m/s</strong>.</>,
-      tache: { type: 'num', q: 'Quelle est la vitesse du son en km/h ? Donnez 2 chiffres significatifs.', carnet: 'Vitesse du son en km/h', unite: 'km/h', vrai: M.kmhDepuisMs(340), tol: 0.05, affiche: v => M.nb(v, 2),
-        calcul: () => ['m/s → km/h : on multiplie par 3,6.', '340 m/s × 3,6 = 1 224 km/h.', 'Avec 2 chiffres significatifs : 1 200 km/h.'],
-        pieges: [[340 / 3.6, 'Vous avez divisé par 3,6. Pour passer de m/s à km/h, on multiplie par 3,6 : un kilomètre par heure est une vitesse plus petite qu’un mètre par seconde, donc le nombre de km/h est plus grand.'], [340 * 60, 'Vous avez multiplié par 60 au lieu de 3,6. 1 m/s = 3,6 km/h.']],
-        expl: '340 × 3,6 = 1 224 km/h, soit environ 1 200 km/h.', indice: 'Pour passer de m/s à km/h, multipliez par 3,6. Exemple : 10 m/s = 36 km/h.' } },
-    { id: 'comparer', titre: 'Comparer des vitesses', focus: ['scene'],
-      texte: <>Voici des vitesses courantes. Pour comparer deux vitesses, il faut les écrire <strong>dans la même unité</strong>. Le son dans l’air : 340{NB}m/s, soit environ 1{NB}200{NB}km/h. La lumière, elle, est hors échelle : elle va environ 900{NB}000 fois plus vite que le son.</>,
-      tache: { type: 'qcm', ...QCM.comparer } },
-    { id: 'bilan', titre: 'Le bilan', focus: [],
-      retenirTitre: 'À retenir : comparer des vitesses',
-      retenir: <FicheVitesses/>,
-      texte: <>Un son naît d’une <strong>vibration</strong>, il avance de proche en proche dans un <strong>milieu matériel</strong> (pas dans le vide), à environ <strong>340{NB}m/s dans l’air</strong>. On mesure sa vitesse avec v = d ÷ Δt. Testez-vous avec les défis, ou explorez librement.</>,
-      tache: null },
+    { id: 'frapper', titre: 'Faire naître un son',
+      texte: <>Un <strong>diapason</strong> est une fourche en métal. Une petite balle est suspendue contre l’une de ses branches. Frappez-le avec le marteau : que font les branches, la balle et la personne ?</>,
+      tache: { type: 'action', ok: enGuide && g.t0 !== null, label: '👆 Frapper pour moi', faire: () => agir(() => ({ t0: inst, doigt: false })), consigne: 'Touchez le marteau pour frapper le diapason.' } },
+    { id: 'vibre', titre: 'La vibration',
+      texte: <>Les branches font un va-et-vient très rapide : elles <strong>vibrent</strong>, et la balle rebondit. Posez maintenant un doigt sur le diapason et observez.</>,
+      tache: { type: 'qcm', q: 'Pourquoi le son s’arrête-t-il ?', ordreFixe: true, bonne: 2,
+        options: ['Le doigt absorbe tout l’air autour', 'Le métal a refroidi', 'Le diapason ne vibre plus'],
+        expl: 'Le doigt bloque les branches. Sans vibration, il n’y a plus de son.', indice: 'Touchez le bouton « Poser un doigt » : que font alors les branches et la balle ?' } },
+    { id: 'proche', titre: 'De proche en proche',
+      retenirTitre: 'L’émission d’un son', retenir: <CarteVibration/>,
+      texte: <>L’air est fait de <strong>particules</strong> minuscules. La membrane du haut-parleur pousse ses voisines, qui poussent les suivantes, jusqu’à l’oreille. Suivez des yeux la particule <strong>orange</strong>.</>,
+      tache: { type: 'qcm', q: 'Que fait la particule orange ?', ordreFixe: true, bonne: 0,
+        options: ['Elle va et vient sur place', 'Elle voyage jusqu’à l’oreille', 'Elle reste immobile'],
+        expl: 'Elle va et vient autour de sa place de repos. C’est la vibration qui avance, pas l’air.', indice: 'Le trait pointillé marque sa place de repos. S’en éloigne-t-elle pour toujours ?' } },
+    { id: 'poser', titre: 'Un son plus fort',
+      retenirTitre: 'La propagation d’un son', retenir: <CarteProche/>,
+      texte: <>Tenu à la main, un diapason s’entend à peine. Voici une boîte creuse en bois, ouverte d’un côté : une <strong>caisse de résonance</strong>, comme sur une guitare.</>,
+      tache: { type: 'action', ok: enGuide && g.pose === true, label: '👆 Poser le diapason pour moi', faire: () => agir(() => ({ pose: true })), consigne: 'Touchez le diapason pour le poser sur la caisse, et regardez le son reçu.' } },
+    { id: 'caisse', titre: 'Le rôle de la caisse',
+      texte: <>Touchez le diapason pour le retirer, puis le reposer. Le diapason vibre de la même façon dans les deux cas, mais le son reçu change.</>,
+      tache: { type: 'qcm', q: 'Pourquoi le son est-il plus fort avec la caisse ?', ordreFixe: true, bonne: 1,
+        options: ['Le bois retient le son à l’intérieur', 'La caisse vibre aussi et pousse plus d’air', 'La caisse fait vibrer le diapason plus vite'],
+        expl: 'Les branches sont fines : elles poussent peu d’air. Les grandes faces de la caisse vibrent à leur tour et en poussent beaucoup plus.', indice: 'Regardez le dessus de la caisse quand le diapason est posé. Quelle surface pousse l’air ?' } },
+    { id: 'pomper', titre: 'Retirer l’air',
+      retenirTitre: 'La caisse de résonance', retenir: <CarteCaisse/>,
+      texte: <>Un réveil sonne sous une cloche en verre. À chaque coup, la <strong>pompe</strong> retire une partie de l’air. Quand il ne reste plus rien, on dit qu’on a fait le <strong>vide</strong>.</>,
+      tache: { type: 'action', ok: enGuide && AIRS[g.air] === 0, label: '👆 Pomper pour moi', faire: () => agir(() => ({ air: AIRS.length - 1, tc: inst })), consigne: 'Touchez la pompe plusieurs fois, jusqu’au vide.' } },
+    { id: 'vide', titre: 'Le son dans le vide',
+      texte: <>Sans air, le réveil vibre toujours, mais on n’entend plus rien : aucune particule ne transmet la vibration. Dans l’espace, autour de la Lune, c’est aussi le vide.</>,
+      tache: { type: 'qcm', q: 'Un marteau frappe un rocher sur la Lune. Un astronaute voisin…', ordreFixe: true, bonne: 2,
+        options: ['l’entend mieux que sur Terre', 'l’entend, mais bien plus tard', 'n’entend rien à travers le vide'],
+        expl: 'Le son a besoin d’un milieu matériel, comme l’air. Dans le vide, il ne se propage pas.', indice: 'Qu’entendait-on à l’extérieur quand il n’y avait plus d’air dans la cloche ?' } },
+    { id: 'micros', titre: 'Deux micros pour une mesure',
+      retenirTitre: 'Le milieu matériel', retenir: <CarteMilieu/>,
+      texte: <>Le son met un peu de temps pour avancer. Deux planchettes claquent. Le son passe au <strong>micro 1</strong>, puis au <strong>micro 2</strong>. L’écran montre les deux signaux : leur décalage est le <strong>retard Δt</strong> («{NB}delta{NB}t{NB}»).</>,
+      tache: { type: 'action', ok: enGuide && g.clap !== null && Math.abs(g.d - 1.5) < 0.01, label: '👆 Régler et claquer pour moi', faire: () => agir(() => ({ d: 1.5, clap: inst })), consigne: <>Placez le micro 2 à d = 1,50{NB}m, puis touchez les planchettes.</> } },
+    { id: 'vitesse', titre: 'Calculer la vitesse du son',
+      texte: <>Le son a parcouru la distance <strong>d = 1,50{NB}m</strong> pendant le retard <strong>Δt = {nbf(bruit15, 1)}{NB}ms = {nbf(bruit15 / 1000, 4)}{NB}s</strong>. Sa <strong>vitesse v</strong>, en mètres par seconde (m/s), est :<FormuleV/></>,
+      tache: { type: 'num', carnet: false, q: 'Vitesse v du son dans l’air', unite: 'm/s', vrai: M.vitesse(1.5, bruit15 / 1000), tol: 0.02, affiche: v => M.nb(v, 2),
+        calcul: () => ['d = 1,50 m et Δt = 0,0044 s.', 'v = frac(d|Δt) = frac(1,50|0,0044) ≈ 340 m/s.'],
+        pieges: [[1.5 / bruit15, 'Vous avez utilisé Δt en millisecondes. Il faut Δt en secondes : 0,0044 s.'], [1.5 * 0.0044, 'Pour une vitesse, on divise la distance par la durée.'], [0.0044 / 1.5, 'La fraction est à l’envers : la distance est en haut, la durée en bas.']],
+        expl: 'v = frac(1,50|0,0044) ≈ 340 m/s : c’est la valeur à connaître.', indice: 'À la calculatrice : 1,50 divisé par 0,0044. Gardez 3 chiffres au plus.' } },
+    { id: 'comparer', titre: 'La course d’une seconde',
+      retenirTitre: 'La vitesse du son', retenir: <CarteVitesse/>,
+      texte: <>Tous partent en même temps. Après <strong>une seconde</strong>, le son a parcouru 340{NB}m. En km/h, on multiplie par 3,6 : <strong>340{NB}m/s</strong>, c’est environ <strong>1{'\u202f'}200{NB}km/h</strong>. Donnez le départ !</>,
+      tache: { type: 'qcm', q: 'Un avion de ligne vole à 900 km/h. Va-t-il plus vite que le son\u00a0?', ordreFixe: true, bonne: 0,
+        options: ['Non, il est un peu plus lent', 'Oui, car 900 est plus grand que 340', 'Non, rien ne va plus vite que le son'],
+        expl: 'Dans la même unité : 900 km/h pour l’avion, environ 1\u00a0200\u00a0km/h pour le son. Certains avions de chasse, eux, dépassent le son.', indice: 'Comparez deux vitesses dans la même unité : prenez celle du son en km/h.' } },
+    { id: 'orage', titre: 'Où est l’orage ?',
+      retenirTitre: 'Le son et les autres vitesses', retenir: <CarteComparer/>,
+      texte: <>La lumière de l’éclair arrive presque aussitôt. Le tonnerre, lui, arrive en retard. Touchez le nuage : le tonnerre est entendu <strong>Δt = 6,0{NB}s</strong> après l’éclair. Avec v = 340{NB}m/s :<FormuleD/></>,
+      tache: { type: 'num', carnet: false, q: 'Distance d de l’orage', unite: 'm', vrai: 2040, tol: 0.03, affiche: v => M.nb(v, 2),
+        calcul: () => ['v = 340 m/s et Δt = 6,0 s.', 'd = v × Δt = 340 × 6,0 = 2 040 m.', 'Avec 2 chiffres significatifs : 2 000 m, soit 2,0 km.'],
+        pieges: [[340 / 6, 'Vous avez divisé. En 1 s, le son parcourt 340 m ; en 6 s, il en parcourt 6 fois plus.'], [2.04, 'Cette valeur est en kilomètres : la réponse est demandée en mètres.']],
+        expl: 'd = 340 × 6,0 = 2 040 m : l’orage est à environ 2 km.', indice: 'Chaque seconde, le son parcourt 340 m. Combien en 6 secondes ?' } },
+    { id: 'bilan', titre: 'Le bilan',
+      texte: <>Un son naît d’une <strong>vibration</strong>. Une caisse de résonance le rend plus fort. Il avance de proche en proche dans un <strong>milieu matériel</strong>, jamais dans le vide, à environ <strong>340{NB}m/s</strong> dans l’air. À vous de faire vos propres mesures !</>, tache: null },
   ];
-  const hl = id => enGuide && ETAPES[Math.min(etape, ETAPES.length - 1)].focus.includes(id);
-  const cadre = id => (hl(id) ? { outline: `3px dashed ${ORANGE_GUIDE}`, outlineOffset: 3, borderRadius: 10 } : {});
-
-  // ════════════════ DÉFIS ════════════════
-  const nouveauDefi = type => { setDefi({ ...(type === 'mesure' ? { type, ...M.tirerDefiMesure(defi && defi.type === 'mesure' ? defi : null) } : { type, ...M.tirerDefiPrevoir(defi && defi.type === 'prevoir' ? defi : null) }), reps: {}, verifie: false, solution: false }); };
-  function changerMode(md) {
-    setMode(md);
-    if (md === 'defi' && !defi) nouveauDefi(typeDefi);
-  }
-  function choisirDefi(t) { setTypeDefi(t); nouveauDefi(t); }
-  const defiMesure = defi && defi.type === 'mesure';
-  const margeTxt = defi ? (defiMesure ? `${(defi.tol * 100).toFixed(1).replace('.', ',')}` : '6') : '';
-  const verifier = () => {
-    const x = lireNombre(defi.reps.v), ok = isFinite(x) && proche(x, defi.vrai, defiMesure ? defi.tol : 0.06);
-    const recopie = !!defiMesure && !ok && isFinite(x) && Math.abs(x - defi.nominal) / defi.nominal <= 0.01;
-    setDefi(d => ({ ...d, verifie: true, ok, recopie })); (defi.type === 'mesure' ? noterM : noterP)(ok);
+  const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id, reussie = !!(guide.reussies && guide.reussies[idx]);
+  const pile = (...l) => <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'minmax(0, 1fr)' }}>{l.map((x, k) => <div key={k}>{x}</div>)}</div>;
+  const bout = (texte, f, a) => <div style={{ textAlign: 'center' }}><button type="button" onClick={f} style={{ ...styleBouton(true, a ? '#475569' : '#0369a1'), minHeight: 44 }}>{texte}</button></div>;
+  const msBanc = (clap, fini) => (clap === null ? (fini ? 10 : null) : 10 * depuis(t, clap, DUREE_BANC));
+  const scenes = () => {
+    const com = { t, etroit };
+    if (idE === 'frapper') return <SceneDiapason {...com} t0={g.t0 ?? (reussie ? 0 : null)} on={() => agir(() => ({ t0: inst }))} invite={g.t0 === null && !reussie}/>;
+    if (idE === 'vibre') return pile(<SceneDiapason {...com} t0={g.t0 ?? 0} doigt={g.doigt} on={() => agir(() => ({ t0: inst, doigt: false }))}/>, bout(g.doigt ? 'Retirer le doigt et frapper de nouveau' : 'Poser un doigt', () => agir(o => ({ doigt: !o.doigt, t0: o.doigt ? inst : o.t0 })), g.doigt));
+    if (idE === 'proche') return <SceneParticules {...com}/>;
+    if (idE === 'poser' || idE === 'caisse') { const pose = g.pose ?? (idE === 'caisse' || reussie); return <SceneCaisse {...com} pose={pose} on={() => agir(() => ({ pose: !pose }))} invite={idE === 'poser' && !pose}/>; }
+    if (idE === 'pomper') { const i = g.tc === null && reussie ? AIRS.length - 1 : g.air; return <SceneCloche {...com} air={AIRS[i]} tc={g.tc} on={() => agir(o => ({ air: Math.min(AIRS.length - 1, i + 1), tc: inst, d: o.d }))} invite={i === 0}/>; }
+    if (idE === 'vide') return <SceneCloche {...com} air={0} tc={null}/>;
+    if (idE === 'micros') { const d = g.clap === null && reussie ? 1.5 : g.d; return <SceneBanc etroit={etroit} d={d} dt={M.retardBanc(d)} ms={msBanc(g.clap, reussie)} on={v => agir(o => ({ d: v, clap: o.clap === null ? null : Math.min(o.clap, t - DUREE_BANC) }))} claquer={() => agir(() => ({ clap: inst }))} invite={reussie ? null : Math.abs(d - 1.5) > 0.01 ? 'micro' : g.clap === null ? 'clap' : null}/>; }
+    if (idE === 'vitesse') return <SceneBanc etroit={etroit} d={1.5} dt={bruit15} ms={10} texte={`Δt = ${nbf(bruit15 / 1000, 4)}${NB}s`}/>;
+    if (idE === 'comparer') return <SceneCourse etroit={etroit} p={g.depart === null ? (reussie ? 1 : 0) : depuis(t, g.depart, DUREE_COURSE)} on={() => agir(() => ({ depart: inst }))} invite={g.depart === null && !reussie}/>;
+    if (idE === 'orage') return <SceneOrage etroit={etroit} s={g.eclair === null ? (reussie ? 99 : null) : reduitMouvement() ? 99 : t - g.eclair} lancer={() => agir(() => ({ eclair: inst }))} invite={g.eclair === null && !reussie} dTxt={reussie ? `2${'\u202f'}040${NB}m` : null}/>;
+    return <SceneDiapason {...com} t0={0}/>;
   };
-  const champ = (label, unite) => (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
-      <span>{label}</span>
-      <input value={defi.reps.v ?? ''} aria-label={`${label} ${unite}`} onKeyDown={e => e.key === 'Enter' && document.getElementById('se2-verif')?.click()} onChange={e => setDefi(d => ({ ...d, reps: { ...d.reps, v: e.target.value }, verifie: false }))} inputMode="decimal"
-        style={{ width: 110, padding: '5px 8px', borderRadius: 6, border: `1.5px solid ${defi.verifie ? (defi.ok ? '#15803d' : '#dc2626') : KIT.bord}`, fontSize: 14 }}/><span>{unite}</span>
-    </div>);
-  const milDefi = defiMesure ? M.milieu(defi.mid) : null;
-  const dtTxtDefi = defiMesure ? `${M.nb(defi.dt, 2)}${NB}s` : '';
-  const voletDefi = defi && (
-    <div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
-        {[['mesure', 'Mesurer la vitesse du son'], ['prevoir', 'Prévoir une distance ou un retard']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={defi.type === t} style={stylePetitBouton(defi.type === t, '#0369a1')}>{l}</button>)}
-      </div>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}><Pic n="target"/>{defiMesure ? 'Défi : quelle est la vitesse du son ?' : 'Défi : prévoir une distance ou un retard'}</div>
-      {defiMesure ? <>
-        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Un haut-parleur émet un son bref dans {milDefi.nom} (mesures fictives). Les deux micros sont distants de <strong>d = {M.longueur(defi.d)}</strong> et le chronomètre affiche <strong>Δt = {dtTxtDefi}</strong>. Quelle est la vitesse du son dans ce milieu ? Donnez-la en m/s avec 2 chiffres significatifs.</div>
-        {champ('Vitesse du son v', 'm/s')}
-        <IndiceDefi cache={false}>v = frac(d|Δt), avec d en mètres et Δt en secondes. Si d est donnée en kilomètres, convertissez-la d’abord (1 km = 1{NB}000 m).</IndiceDefi>
-      </> : defi.cas === 'orage' ? <>
-        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Pendant un orage, le tonnerre arrive <strong>Δt = {M.nb(defi.dt, 2)}{NB}s</strong> après l’éclair. On prend v = 340{NB}m/s pour le son ; la lumière arrive tout de suite. À quelle distance l’éclair a-t-il frappé ? Répondez en <strong>kilomètres</strong> avec 2 chiffres significatifs.</div>
-        {champ('Distance de l’éclair d', 'km')}
-        <IndiceDefi cache={false}>d = v × Δt : multipliez la vitesse du son (340 m/s) par le retard (en secondes). Le résultat est en mètres : convertissez en kilomètres (1 km = 1{NB}000 m).</IndiceDefi>
-      </> : <>
-        <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 8, lineHeight: 1.6 }}>Un feu d’artifice explose à <strong>d = {M.nbf(defi.dkm, 2)}{NB}km</strong> de vous. On prend v = 340{NB}m/s pour le son ; la lumière arrive tout de suite. Au bout de combien de temps entendez-vous le bruit ? Répondez en <strong>secondes</strong> avec 2 chiffres significatifs.</div>
-        {champ('Retard du bruit Δt', 's')}
-        <IndiceDefi cache={false}>Δt = frac(d|v) : convertissez d en mètres (1 km = 1{NB}000 m), puis divisez par la vitesse du son (340 m/s). Le résultat est en secondes.</IndiceDefi>
-      </>}
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button id="se2-verif" onClick={verifier} style={styleBouton(true, '#15803d')}>Vérifier</button>
-        <button onClick={() => nouveauDefi(defi.type)} style={styleBouton(false)}><Pic n="refresh"/>Nouveau défi</button>
-        <VoirSolution visible={!(defi.verifie && defi.ok) && !defi.solution} onClick={() => { (defiMesure ? vueM : vueP)(); setDefi(d => ({ ...d, solution: true })); }}/>
-      </div>
-      {defi.solution && <BoiteSolution>{defiMesure
-        ? <>{defi.d >= 1000 ? <>On convertit d en mètres : d = {M.entier(defi.d)}{NB}m. Puis </> : null}v = d ÷ Δt = {M.entier(defi.d)}{NB}m ÷ {dtTxtDefi} ≈ <strong>{M.nb(defi.vrai, 2)}{NB}m/s</strong> (marge acceptée : ± {margeTxt}{NB}%).</>
-        : defi.cas === 'orage'
-          ? <>d = v × Δt = 340{NB}m/s × {M.nb(defi.dt, 2)}{NB}s = {M.entier(340 * defi.dt)}{NB}m, soit <strong>{M.nb(defi.vrai, 2)}{NB}km</strong> (marge acceptée : ± 6 %).</>
-          : <>On convertit d en mètres : d = {M.nb(defi.dkm * 1000, 3)}{NB}m. Puis Δt = d ÷ v = {M.nb(defi.dkm * 1000, 3)}{NB}m ÷ 340{NB}m/s ≈ <strong>{M.nb(defi.vrai, 2)}{NB}s</strong> (marge acceptée : ± 6 %).</>}</BoiteSolution>}
-      {defi.verifie && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: defi.ok ? '#15803d' : '#dc2626' }}>
-        {defi.ok ? (defiMesure ? `✓ Correct : v = d ÷ Δt = ${M.entier(defi.d)}${NB}m ÷ ${dtTxtDefi} ≈ ${M.nb(defi.vrai, 2)}${NB}m/s (marge acceptée : ± ${margeTxt}${NB}%).`
-          : defi.cas === 'orage' ? `✓ Correct : d = 340 m/s × ${M.nb(defi.dt, 2)} s ≈ ${M.nb(defi.vrai, 2)} km (marge acceptée : ± 6 %).`
-            : `✓ Correct : Δt = ${M.nb(defi.dkm * 1000, 3)} m ÷ 340 m/s ≈ ${M.nb(defi.vrai, 2)} s (marge acceptée : ± 6 %).`)
-          : defiMesure ? (defi.recopie ? `✗ Vous avez recopié la valeur connue (${M.nb(defi.nominal, 2)}${NB}m/s). Ici, calculez avec les données de l’énoncé : v = d ÷ Δt.` : '✗ Vérifiez : v = d ÷ Δt, avec d en mètres et Δt en secondes (pas l’inverse).')
-            : defi.cas === 'orage' ? '✗ Vérifiez : d = v × Δt, puis convertissez les mètres en kilomètres (÷ 1 000).'
-              : '✗ Vérifiez : Δt = d ÷ v, avec d en mètres (1 km = 1 000 m) et v = 340 m/s.'}
-      </div>}
-    </div>);
-
-  // ---------- hypothèses ----------
-  const hypotheses = (
-    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
-      <li><strong>Vitesse du son dans l’air</strong> : prise égale à 340 m/s, valeur arrondie valable vers 20 °C. Elle dépend de la température (environ 0,6 m/s de plus par degré : voir l’exploration, hors programme) ; l’humidité et la pression sont négligées.</li>
-      <li><strong>Eau et acier</strong> : 1{NB}500 m/s et 5{NB}000 m/s sont des ordres de grandeur arrondis (les vraies valeurs varient avec la température et la nature du matériau). Il ne faut pas les retenir : seul compte l’ordre « air, eau, acier ».</li>
-      <li><strong>Propagation en ligne droite, sans vent, dans un milieu uniforme</strong>, à vitesse constante. Le son s’affaiblit en s’éloignant, mais sa vitesse ne change pas.</li>
-      <li><strong>Instants lus avec l’incertitude du chronomètre</strong> : environ 0,01 s dans le parcours. C’est pourquoi une mesure donne « à peu près » 340 m/s, pas exactement. Les mesures du parcours et des défis sont fictives (choisies pour le calcul).</li>
-      <li><strong>Éclair et tonnerre</strong> : la lumière (3,0 × 10⁸ m/s) est supposée arriver instantanément ; on ne tient pas compte du trajet courbe réel du son ni des échos.</li>
-      <li><strong>Particules d’air et cloche</strong> : le dessin montre très peu de particules, très agrandies, au ralenti. Avec une vraie pompe, il reste toujours un peu d’air et le son passe aussi par le socle : on idéalise.</li>
-      <li><strong>Chiffres significatifs</strong> : les résultats ont 2 chiffres significatifs ; les réponses sont acceptées avec une marge de 5 % dans le parcours, de 6 % dans les défis de prévision et d’environ 2,5 à 5 % dans le défi de mesure (jamais plus stricte que l’arrondi).</li>
-    </ul>);
-  const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={!!ex.ouv.hypo} onBascule={() => setE({ ouv: { ...ex.ouv, hypo: !ex.ouv.hypo } })}>{hypotheses}</Section></div>);
-  const finParcours = (
-    <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
-      <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0369a1')}><Pic n="target"/>Défis</button>
-    </span>);
-
-  // ════════════════ SCÈNES DU PARCOURS GUIDÉ ════════════════
-  const LANES3 = ['air', 'eau', 'acier'].map(id => M.milieu(id));
-  const sceneGuide = (() => {
-    switch (idE) {
-      case 'vibre': return boite('Des objets qui vibrent', <>
-        <DiapasonAnime vibre={vibre}/>
-        <div style={{ marginTop: 8, textAlign: 'center' }}><button onClick={() => setVibre(v => !v)} style={styleBouton(true, vibre ? '#475569' : '#0369a1')}>{vibre ? <><Pic n="hand"/>Poser un doigt sur le diapason</> : <><Pic n="wrench"/>Frapper le diapason</>}</button></div></>, cadre('scene'));
-      case 'proche': return boite('Des particules d’air', <AirAnime/>, cadre('scene'));
-      case 'caisse': return boite('Une corde seule, puis avec une caisse', <CaisseAnime/>, cadre('scene'));
-      case 'vide': return boite('Un réveil sous une cloche', <>
-        <ClocheAnime air={airCloche}/>
-        <div style={{ marginTop: 8 }}><Curseur nom="Air restant dans la cloche" valeur={airCloche} onChange={setAirCloche} min={0} max={100} pas={10} unite="%" decimales={0} couleur="#0369a1"/></div></>, cadre('scene'));
-      case 'milieux': return boite('Une course de sons', <>
-        <CourseAnime lanes={LANES3} d={1000}/>
-        {aide('Valeurs approximatives : air 340 m/s, eau 1\u00a0500 m/s, acier 5\u00a0000 m/s (ordres de grandeur, à ne pas retenir).')}</>, cadre('scene'));
-      case 'retard': return boite('Deux micros et un chronomètre', <>
-        <MicrosAnime d={dMicros}/>
-        <div style={{ marginTop: 8 }}><Curseur nom="Distance d entre les micros" valeur={dMicros} onChange={setDMicros} min={17} max={85} pas={17} unite="m" decimales={0} couleur="#b45309"/></div></>, cadre('scene'));
-      case 'vitesse': return boite('Une mesure avec deux micros', <SceneDeuxMicros d={34} mode="fixe" dtTxt={`0,11${NB}s`}/>, cadre('scene'));
-      case 'valeur': return boite('Notre mesure', <SceneDeuxMicros d={34} mode="fixe" dtTxt={`0,11${NB}s`} vTxt={`v mesurée ≈ 310${NB}m/s`}/>, cadre('scene'));
-      case 'eclair': return boite('Un orage au loin', <SceneOrage source="eclair" dtTxt={`7,0${NB}s`} dTxt={fait('eclair') ? `${M.nb(M.distance(M.V_AIR, 7.0) / 1000, 2).replace('.', ',')}${NB}km` : null}/>, cadre('scene'));
-      case 'unites': return boite('Deux règles : m/s et km/h', <SceneConversion/>, cadre('scene'));
-      case 'comparer': return boite('Des vitesses courantes', <SceneVitesses lignes={['pieton', 'velo', 'son', 'lumiere']}/>, cadre('scene'));
-      case 'bilan': return boite('Le son et d’autres vitesses', <SceneVitesses lignes={['voiture', 'avion', 'son', 'lumiere']}/>, cadre('scene'));
-      default: return null;
-    }
-  })();
 
   // ════════════════ EXPLORATION ════════════════
-  const sel = { minHeight: 42, fontSize: 15, padding: '4px 10px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, maxWidth: '100%' };
-  const etiquette = (l, ctrl) => <label style={{ display: 'flex', flexDirection: 'column', gap: 3, fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{l}{ctrl}</label>;
-  const ouvrir = k => setE({ ouv: { ...ex.ouv, [k]: !ex.ouv[k] } });
-  const mil = M.milieu(ex.milieu), vAir = M.vAirTemperature(ex.temp);
-  const vSel = ex.milieu === 'air' ? vAir : mil.v;
-  const lanesEx = [{ ...mil, v: vSel }];
-  const avecAir = ex.comparer && ex.milieu !== 'air' && ex.milieu !== 'vide';
-  if (avecAir) lanesEx.push({ ...M.milieu('air'), v: vAir });
-  const TXT_T = { 0: '0 °C (hiver)', 20: '20 °C (valeur du parcours)', 30: '30 °C (été)' };
-  const exReglages = (<>
-    {etiquette('Milieu où le son se propage', <select value={ex.milieu} onChange={x => setE({ milieu: x.target.value })} style={sel}>
-      {M.MILIEUX.map(m => <option key={m.id} value={m.id}>{m.Nom}{m.v ? ` (environ ${M.entier(m.id === 'air' ? vAir : m.v)} m/s)` : ' (aucune matière)'}</option>)}</select>)}
-    <Curseur nom="Distance parcourue d" valeur={ex.d} onChange={v => setE({ d: v })} min={10} max={3000} pas={10} unite="m" decimales={0} couleur="#b45309"/>
-    {aide('Choisissez un milieu et une distance : la scène montre le son qui parcourt cette distance (au ralenti) et le chronomètre indique le retard.')}
-    <Section titre={`Comparer avec l’air : ${ex.comparer ? 'oui' : 'non'}`} ouvert={!!ex.ouv.comp} onBascule={() => ouvrir('comp')}>
-      {etiquette('Afficher aussi le son dans l’air', <select value={ex.comparer ? 'oui' : 'non'} onChange={x => setE({ comparer: x.target.value === 'oui' })} style={sel}><option value="oui">oui</option><option value="non">non</option></select>)}
-      {aide('Utile pour voir de combien le son est plus rapide dans l’eau ou l’acier que dans l’air.')}
-    </Section>
-    <Section titre={`Pour aller plus loin (hors programme) : air à ${ex.temp} °C`} ouvert={!!ex.ouv.temp} onBascule={() => ouvrir('temp')}>
-      {etiquette('Température de l’air', <select value={ex.temp} onChange={x => setE({ temp: Number(x.target.value) })} style={sel}>{[0, 20, 30].map(T => <option key={T} value={T}>{TXT_T[T]}</option>)}</select>)}
-      {aide('La vitesse du son dans l’air change un peu avec la température : environ 0,6 m/s de plus par degré. Seul le 20 °C est à connaître.')}
-    </Section>
-  </>);
-  const exMesures = (<>
-    <LigneMesure nom="Distance d" valeur={M.longueur(ex.d, 3)}/>
-    <LigneMesure nom={`Vitesse du son dans ${mil.nom}`} valeur={vSel ? `${M.entier(vSel)}${NB}m/s` : 'aucune : pas de matière'} couleur={COL.orange}/>
-    <LigneMesure nom="Retard Δt = d ÷ v" valeur={vSel ? M.duree(M.retard(ex.d, vSel), 2) : 'jamais : le son ne passe pas'} couleur={COL.vert}/>
-    {avecAir && <LigneMesure nom="Retard dans l’air" valeur={M.duree(M.retard(ex.d, vAir), 2)} couleur={COL.bleu}/>}
-    {avecAir && <LigneMesure nom="Comparé à l’air" valeur={`environ ${M.nb(vSel / vAir, 2)} fois plus rapide`} couleur={COL.violet}/>}
-  </>);
-  const aEssayer = (
-    <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-      <li>Air : doublez la distance. Que devient le retard ? Et si la distance est divisée par trois ?</li>
-      <li>Réglez 1{NB}000 m et comparez l’air, l’eau et l’acier : quel retard dans chaque milieu ?</li>
-      <li>Choisissez « Vide ». Que se passe-t-il ? Pourquoi ?</li>
-      <li>Pour d = 340 m dans l’air, lisez le retard. Retrouvez la vitesse en calculant d ÷ Δt.</li>
-      <li>Un orage : le tonnerre arrive 5 s après l’éclair. À quelle distance est-il ? Vérifiez en réglant la distance jusqu’à lire un retard de 5 s.</li>
-      <li>Plus loin : comparez l’air à 0 °C et à 30 °C pour 1{NB}000 m. Le retard change-t-il beaucoup ?</li>
-    </ul>);
-  const retenirExplore = (
-    <ARetenir sansFiche>
-      <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-        <li>un son naît d’une vibration et se propage de proche en proche dans un milieu matériel (pas dans le vide)</li>
-        <li>vitesse du son dans l’air : environ 340 m/s (≈ 1{NB}200 km/h) à 20 °C</li>
-        <li>v = d ÷ Δt ; d = v × Δt ; Δt = d ÷ v (d en m, Δt en s, v en m/s)</li>
-        <li>m/s → km/h : × 3,6 ; km/h → m/s : ÷ 3,6</li>
-      </ul>
-    </ARetenir>);
+  const [x, setX] = useState({ exp: 'banc', d: 1, clap: null, pts: [], droite: false, air: 0, tc: null, km: 2, eclair: null, kmVu: false, D: 1000, avec: 'tous', coup: null, touche: false });
+  const majX = f => setX(o => ({ ...o, touche: true, ...f }));
+  const dtB = M.retardBanc(x.d), msX = msBanc(x.clap, false), finiB = msX !== null && msX >= 10, dejaNote = x.pts.some(p => p[0] === x.d);
+  const select = (label, val, f, options) => <label style={{ fontSize: 14, fontWeight: 700, color: KIT.txt }}>{label}<select value={val} onChange={ev => f(ev.target.value)} style={champCss}>{options.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>;
+  const bloc = (k, titre, corps) => <div style={styleBoite}><Section titre={titre} ouvert={!!ouv[k]} onBascule={() => setOuv(o => ({ ...o, [k]: !o[k] }))}>{corps}</Section></div>;
+  const phrase = c => <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center', lineHeight: 1.5 }}>{c}</div>;
+  const graphe = () => { const X = v => 52 + v * 34, Y = v => 186 - v * 62; return <svg viewBox="0 0 340 236" role="img" aria-label={`Distance d en fonction du retard Δt : ${x.pts.length} mesure${x.pts.length > 1 ? 's' : ''}.`} style={{ width: '100%', maxWidth: 400, display: 'block', margin: '0 auto' }}>
+    {[0, 2, 4, 6, 8].map(v => <g key={v}><path d={`M${X(v)},30 V186`} stroke="#cbd5e1"/><text x={X(v)} y="204" textAnchor="middle" fontSize="15" fill="#0f172a">{v}</text></g>)}{[0, 1, 2].map(v => <g key={v}><path d={`M52,${Y(v)} H330`} stroke="#cbd5e1"/><text x="44" y={Y(v) + 5} textAnchor="end" fontSize="15" fill="#0f172a">{v}</text></g>)}
+    <path d="M52,24 V186 H334" fill="none" stroke="#0f172a" strokeWidth="2"/><text x="62" y="20" fontSize="15" fontWeight="800" fill="#c2410c">d (m)</text><text x="332" y="226" textAnchor="end" fontSize="15" fontWeight="800" fill="#6d28d9">Δt (ms)</text>
+    {x.droite && x.pts.length > 1 && <path d={`M${X(0)},${Y(0)} L${X(7.35)},${Y(2.5)}`} stroke="#0369a1" strokeWidth="2.6"/>}{x.pts.map(([a, b]) => <path key={a} d={`M${X(b) - 6},${Y(a)} h12 m-6,-6 v12`} stroke="#dc2626" strokeWidth="3"/>)}</svg>; };
+  const lanes = [M.milieu('acier'), M.milieu('eau'), M.milieu('air'), M.milieu('vide')].filter(l => x.avec === 'tous' || l.id === x.avec);
+  const EXP = {
+    banc: () => [<>
+      <SceneBanc etroit={etroit} d={x.d} dt={dtB} ms={msX} on={v => majX({ d: v, clap: x.clap === null ? null : Math.min(x.clap, t - DUREE_BANC) })} claquer={() => majX({ clap: inst })} invite={x.touche ? null : 'clap'}/>
+      {phrase('Claquez les planchettes, déplacez le micro 2 et notez plusieurs mesures.')}</>,
+    <div key="b" style={{ ...styleBoite, display: 'grid', gap: 10, gridTemplateColumns: 'minmax(0, 1fr)' }}>
+      <button type="button" disabled={!finiB || dejaNote} onClick={() => majX({ pts: [...x.pts, [x.d, dtB]] })} style={{ ...styleBouton(true, '#0369a1'), minHeight: 44, opacity: !finiB || dejaNote ? 0.5 : 1 }}>{dejaNote ? 'Mesure déjà notée' : 'Noter cette mesure'}</button>
+      <div>{graphe()}</div>
+      {x.pts.length > 1 ? <><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button type="button" aria-pressed={x.droite} onClick={() => majX({ droite: !x.droite })} style={{ ...styleBouton(false), minHeight: 44 }}>{x.droite ? 'Effacer la droite' : 'Tracer la droite'}</button><button type="button" onClick={() => majX({ pts: [], droite: false })} style={{ ...styleBouton(false), minHeight: 44 }}><Pic n="refresh"/>Recommencer</button></div>
+        <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>{x.droite ? <>Les points sont alignés avec l’origine : d est proportionnelle à Δt. Le son avance à vitesse constante, <strong>environ 340{NB}m/s</strong>.</> : 'Comment les points sont-ils placés ?'}</div></>
+        : <div style={{ fontSize: 14, color: KIT.txt2 }}>Notez au moins deux mesures, pour des distances différentes.</div>}</div>],
+    orage: () => [<>
+      <SceneOrage etroit={etroit} d={x.km} s={x.eclair === null ? null : reduitMouvement() ? 99 : t - x.eclair} on={v => majX({ km: v, eclair: null, kmVu: false })} invite={!x.touche} dTxt={x.kmVu ? `${nbf(x.km, 1)}${NB}km` : null}/>
+      {phrase('Faites glisser le nuage, puis déclenchez l’éclair et attendez le tonnerre.')}</>,
+    <div key="o" style={{ ...styleBoite, display: 'grid', gap: 12 }}>{bout('Déclencher l’éclair', () => majX({ eclair: inst, kmVu: false }))}
+      <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>Lisez le retard Δt et calculez la distance :<FormuleD/>Une astuce : <strong>3 secondes</strong> de retard correspondent à environ <strong>1{NB}km</strong>.</div>
+      <button type="button" onClick={() => majX({ kmVu: !x.kmVu })} style={{ ...styleBouton(false), minHeight: 44 }}>{x.kmVu ? 'Cacher la distance' : 'Vérifier mon calcul'}</button></div>],
+    milieux: () => [<>
+      <SceneTubes etroit={etroit} lanes={lanes} d={x.D} p={depuis(t, x.coup, 5)} dTxt={`${M.entier(x.D)}${NB}m`}/>
+      {phrase('Donnez un coup au bout des tubes : où le son arrive-t-il en premier ?')}</>,
+    <div key="m" style={{ ...styleBoite, display: 'grid', gap: 12 }}>{bout('Donner un coup', () => majX({ coup: inst }))}
+      <Curseur nom="Longueur des tubes" val={x.D} min={200} max={3000} pas={100} set={v => majX({ D: v, coup: null })} fmt={v => M.entier(v)} unite=" m"/>
+      {select('Tubes affichés', x.avec, v => majX({ avec: v, coup: null }), [['tous', 'tous les milieux'], ['acier', 'acier seulement'], ['eau', 'eau seulement'], ['air', 'air seulement'], ['vide', 'vide seulement']])}
+      <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>Le son avance de proche en proche : il va plus vite dans l’eau que dans l’air, et encore plus vite dans l’acier. Seule la vitesse dans l’air est à connaître.</div></div>],
+    cloche: () => [<>
+      <SceneCloche etroit={etroit} t={t} air={AIRS[x.air]} tc={x.tc} on={() => majX({ air: Math.min(AIRS.length - 1, x.air + 1), tc: inst })} invite={!x.touche}/>
+      {phrase('Touchez la pompe pour retirer l’air, coup après coup.')}</>,
+    <div key="c" style={{ ...styleBoite, display: 'grid', gap: 12 }}>{bout('Laisser rentrer l’air', () => majX({ air: 0, tc: null }))}<div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>{AIRS[x.air] ? 'La vibration du réveil passe dans l’air de la cloche, puis dans le verre, puis dans l’air de la pièce.' : 'Le réveil vibre toujours, mais il n’y a plus de matière autour de lui pour transmettre la vibration.'}</div></div>],
+  };
+  const exploration = () => { const [a, b] = EXP[x.exp](); return <>
+    <div style={{ maxWidth: 1100, margin: '0 auto 12px' }}><Seg label="Expérience" valeur={x.exp} onChange={v => setX(o => ({ ...o, exp: v, touche: false }))} options={[['banc', 'mesurer la vitesse'], ['orage', 'l’orage'], ['milieux', 'air, eau, acier'], ['cloche', 'la cloche à vide']]}/></div>
+    <div className="se3-ex"><div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'minmax(0, 1fr)' }}>{a}</div><div>{b}</div></div></>; };
 
-  // ════════════════ MISE EN PAGE ════════════════
+  // ════════════════ DÉFIS ════════════════
+  const [defi, setDefi] = useState(null);
+  const lancer = type => setDefi(o => { const prec = o && o.type === type ? o.d : null, d = type === 'mesure' ? M.tirerDefiMesure(prec) : M.tirerDefiPrevoir(prec); return { type, d, reps: {}, verifie: false, solution: false }; });
+  const changerMode = md => { setMode(md); if (md === 'defi' && !defi) lancer('mesure'); };
+  const sec = v => `${M.nb(v, 2)}${NB}s`;
+  const evaluer = ({ type, d, reps }) => { const v = lireNombre(reps.v), tol = type === 'mesure' ? d.tol : 0.06, ok = Number.isFinite(v) && proche(v, d.vrai, tol), pr = r => proche(v, r, 0.05); let txt;
+    if (ok) txt = 'Réponse correcte.'; else if (!Number.isFinite(v)) txt = 'Entrez un nombre.';
+    else if (type === 'mesure') txt = proche(v, d.nominal, 0.01) ? 'C’est la valeur habituelle, pas celle de cette mesure. Calculez avec d et Δt.' : pr(d.d * d.dt) ? 'Pour une vitesse, on divise la distance par la durée.' : pr(d.dt / d.d) ? 'La fraction est à l’envers : la distance est en haut.' : pr(d.vrai / 1000) ? 'Convertissez d en mètres avant de calculer.' : 'Reprenez v = frac(d|Δt), avec d en mètres et Δt en secondes.';
+    else if (d.cas === 'orage') txt = pr(d.vrai * 1000) ? 'Cette valeur est en mètres : la réponse est demandée en kilomètres.' : pr(M.V_AIR / d.dt) || pr(d.dt / M.V_AIR) ? 'Ici, on multiplie la vitesse par la durée.' : 'Reprenez d = v × Δt, puis convertissez en kilomètres.';
+    else txt = pr(d.dkm / M.V_AIR) || pr(d.vrai / 1000) ? 'Convertissez la distance en mètres avant de calculer.' : pr(d.dkm * 1000 * M.V_AIR) || pr(1 / d.vrai) ? 'La durée est la distance divisée par la vitesse.' : 'Reprenez Δt = frac(d|v), avec d en mètres.';
+    return { ok, lignes: [[ok, txt]] }; };
+  const enonce = ({ type, d }, { champ }) => type === 'mesure' ? <>Un son bref parcourt <strong>d = {M.longueur(d.d)}</strong> dans <strong>{M.milieu(d.mid).nom}</strong>. Il met <strong>Δt = {sec(d.dt)}</strong>. Quelle est sa vitesse, d’après cette mesure ?<div style={{ marginTop: 8 }}>Vitesse v. {champ('v', 'm/s')}</div></>
+    : d.cas === 'orage' ? <>Le tonnerre arrive <strong>Δt = {sec(d.dt)}</strong> après l’éclair. Le son va à 340{NB}m/s. À quelle distance est l’orage ?<div style={{ marginTop: 8 }}>Distance d. {champ('v', 'km')}</div></>
+      : <>Un feu d’artifice éclate à <strong>d = {nbf(d.dkm, 2)}{NB}km</strong>. Le son va à 340{NB}m/s. Combien de temps après la lumière entend-on le bruit ?<div style={{ marginTop: 8 }}>Retard Δt. {champ('v', 's')}</div></>;
+  const indiceDefi = ({ type, d }) => type === 'mesure' ? <>{avecIndices('v = frac(d|Δt)')} avec d en mètres (1{NB}km = 1{'\u202f'}000{NB}m) et Δt en secondes.</> : d.cas === 'orage' ? <>d = v × Δt donne une distance en mètres. Il reste à la convertir : 1{'\u202f'}000{NB}m = 1{NB}km.</> : <>{avecIndices('Δt = frac(d|v)')} avec d en mètres : 1{NB}km = 1{'\u202f'}000{NB}m.</>;
+  const solution = ({ type, d }) => type === 'mesure' ? <>{avecIndices(`v = frac(${M.entier(d.d)}|${M.nb(d.dt, 2)})`)} ≈ <strong>{M.nb(d.vrai, 2)}{NB}m/s</strong>.</> : d.cas === 'orage' ? <>d = 340 × {M.nb(d.dt, 2)} = {M.entier(340 * d.dt)}{NB}m, soit environ <strong>{M.nb(d.vrai, 2)}{NB}km</strong>.</> : <>d = {M.entier(d.dkm * 1000)}{NB}m. {avecIndices(`Δt = frac(${M.entier(d.dkm * 1000)}|340)`)} ≈ <strong>{sec(d.vrai)}</strong>.</>;
+  const sceneDefi = () => { if (!defi) return null; const { type, d } = defi;
+    if (type === 'mesure') return <SceneTubes etroit={etroit} lanes={[{ ...M.milieu(d.mid), v: d.vrai, dtTxt: sec(d.dt) }]} d={d.d} p={0.55} dTxt={M.longueur(d.d)}/>;
+    return <SceneOrage etroit={etroit} fixe feu={d.cas === 'feu'} dtTxt={d.cas === 'orage' ? sec(d.dt) : '?'} dTxt={d.cas === 'feu' ? `${nbf(d.dkm, 2)}${NB}km` : null}/>; };
+
+  const hypotheses = <ul style={{ ...ULS, margin: 0, fontSize: 13.5, color: KIT.txt }}>
+    <li><strong>340{NB}m/s</strong> : valeur arrondie, valable dans l’air vers 20{NB}°C. Le son va un peu plus vite dans l’air chaud.</li>
+    <li><strong>Vitesse constante, en ligne droite, sans vent ni écho.</strong></li>
+    <li><strong>Eau et acier</strong> : 1{'\u202f'}500{NB}m/s et 5{'\u202f'}000{NB}m/s sont des ordres de grandeur.</li>
+    <li><strong>Cloche à vide</strong> : une vraie pompe laisse un peu d’air, et le son passe aussi par le socle. On entend donc encore un son très faible.</li>
+    <li><strong>Lumière</strong> : elle met moins de 0,00002{NB}s pour parcourir 5{NB}km. On la suppose instantanée.</li>
+    <li><strong>Mouvements dessinés</strong> : vibrations agrandies et très ralenties, particules grossies et peu nombreuses.</li>
+    <li><strong>Mesures</strong> : elles sont simulées. Sur le banc, Δt est lu à 0,1{NB}ms près.</li></ul>;
+  const finParcours = <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+    <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
+    <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0ea5e9')}><Pic n="target"/>Défis</button></span>;
+
   return (
-    <div style={{ ...cardStyle, textAlign: 'left' }}>
+    <div ref={refL} style={{ ...cardStyle, textAlign: 'left' }}>
+      <StyleAnim/><StyleForces/><StyleSignal/><StyleEmission/>
       <style>{`
-        .se2-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
-        .se2-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
-        .se2-ex { display: grid; gap: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
-        @media (max-width: 600px) { .se2-bx { padding: 10px 6px !important; } }
-        @media (max-width: 900px) { .se2-hypo-defi { order: 2; } }
-        @media (min-width: 901px) { .se2-l1.cote .se2-carte { order: 2; } .se2-l1.cote .se2-main { order: 1; }
-          .se2-ex { grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); }
-          .se2-ex > .se2-ex-scene { grid-column: 1; grid-row: 1; } .se2-ex > .se2-ex-reglages { grid-column: 2; grid-row: 1 / span 2; } .se2-ex > .se2-ex-mesures { grid-column: 1; grid-row: 2; } }
-        @media (max-width: 900px) { .se2-l1.cote { grid-template-columns: minmax(0, 1fr); } }
-        @media (prefers-reduced-motion: no-preference) { .se2-in { animation: se2-fondu 0.35s ease-out; } @keyframes se2-fondu { from { opacity: 0; } to { opacity: 1; } } }
+        .se3-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
+        @media (min-width: 900px) { .se3-l1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+        .se3-ex { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; max-width: 1100px; margin: 0 auto; }
+        @media (min-width: 1000px) { .se3-ex { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); } }
+        .se3-ex > *, .se3-l1 > * { min-width: 0; }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Le son : émission et propagation</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
-      <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Un son naît d’une <strong>vibration</strong>, qui se transmet de proche en proche dans l’air (ou un autre milieu), à une vitesse que l’on peut <strong>mesurer</strong>.</div>
-      {enExplore ? <>
-        <div className="se2-ex">
-          <div className="se2-ex-scene">{boite(`Un son parcourt ${M.longueur(ex.d)}`, <CourseAnime lanes={lanesEx} d={ex.d} titre={false}/>)}</div>
-          <div className="se2-ex-reglages">{boite('Réglages', exReglages)}</div>
-          <div className="se2-ex-mesures">{boite('Mesures et calculs', exMesures)}</div>
-        </div>
-        <Section titre="À essayer" ouvert={!!ex.ouv.essayer} onBascule={() => ouvrir('essayer')}>{aEssayer}</Section>
-        <Section titre="À retenir" ouvert={!!ex.ouv.retenir} onBascule={() => ouvrir('retenir')}>{retenirExplore}</Section>
-        <Section titre="Hypothèses de travail" ouvert={!!ex.ouv.hypo} onBascule={() => ouvrir('hypo')}>{hypotheses}</Section>
-      </> : <>
-        <div className={`se2-l1${enGuide || enDefi ? ' cote' : ''}`}>
-          {enGuide ? <div className="se2-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="se2-carte se2-hypo-defi">{panneauHypo}</div> : null}
-          <div className="se2-main">
-            {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defiMesure ? suiviM : suiviP}/></div>}
-            {enDefi && defi && <div className="se2-in" key={`${defi.type}-${defi.d ?? defi.dt ?? defi.dkm}`}>{boite(defiMesure ? 'Le dispositif de mesure' : defi.cas === 'orage' ? 'Un orage au loin' : 'Un feu d’artifice',
-              defiMesure ? <SceneDeuxMicros d={defi.d} mode="fixe" dtTxt={dtTxtDefi} milieuId={defi.mid}/>
-                : defi.cas === 'orage' ? <SceneOrage source="eclair" dtTxt={`${M.nb(defi.dt, 2)}${NB}s`} dTxt={null}/>
-                  : <SceneOrage source="feu" dtTxt={null} dTxt={`${M.nbf(defi.dkm, 2)}${NB}km`}/>)}</div>}
-            {enGuide && <div className="se2-in" key={idE}>{sceneGuide}</div>}
-          </div>
-        </div>
-        {enGuide && idE === 'bilan' && <div style={{ marginBottom: 12 }}>{panneauHypo}</div>}
-      </>}
-    </div>
-  );
+      <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>D’où vient un son, comment arrive-t-il jusqu’à l’oreille, et à quelle vitesse ?</div>
+      {!enExplore && <div className="se3-l1">
+        {enGuide ? <div><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          : <div style={styleBoite}>{enDefi && defi && <VoletDefiGen SIM={SIM} titres={TITRES} defi={defi} setDefi={setDefi} changerType={lancer} evaluer={evaluer} enonce={enonce} solution={solution} indice={indiceDefi}/>}</div>}
+        <div>{enGuide ? scenes() : sceneDefi()}</div>
+      </div>}
+      {enExplore && exploration()}
+      {enExplore && <div style={{ maxWidth: 1100, margin: '10px auto 0', display: 'grid', gap: 8 }}>
+        {bloc('essayer', 'À essayer (questions pour explorer)', <ul style={{ ...ULS, fontSize: 14, color: KIT.txt }}>
+          <li>Sur le banc, doublez la distance entre les micros : que devient le retard ?</li>
+          <li>Pourquoi vaut-il mieux éloigner les micros pour mesurer la vitesse du son ?</li>
+          <li>Placez l’orage à une distance de votre choix : retrouvez-la avec le retard du tonnerre.</li>
+          <li>Pourquoi peut-on entendre un train arriver plus tôt par le rail que par l’air ?</li>
+          <li>Sous la cloche, le réveil s’arrête-t-il quand on retire l’air ?</li></ul>)}
+        {bloc('retenir', 'À retenir (idées clés)', <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}><ul style={ULS}><li>Un son naît d’une vibration et avance de proche en proche dans un milieu matériel, pas dans le vide.</li><li>Une caisse de résonance rend le son plus fort.</li><li>Dans l’air, le son va à environ 340{NB}m/s, soit 1{'\u202f'}200{NB}km/h.</li></ul><FormuleV/></div>)}
+      </div>}
+      {(enExplore || enDefi || idx >= ETAPES.length - 1) && <div style={{ maxWidth: 1100, margin: '8px auto 0' }}>{bloc('hypo', 'Hypothèses de travail', hypotheses)}</div>}
+    </div>);
 }
