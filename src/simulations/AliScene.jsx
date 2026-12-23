@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { Formule } from "../commun";
 import { useEtroit } from "./exploAnim";
+import { Oscillo as Appareil } from "./Sti2dAppareils";
 import * as M from "./aliModele";
 
 const K = { txt: '#0f172a', gris: '#475569', fil: '#334155', ve: '#ea580c', vs: '#2563eb', grille: '#cbd5e1', sat: '#dc2626', ok: '#15803d' };
@@ -50,30 +51,139 @@ export function Montage({ R1 = 1, R2 = 10, cacheA = false, satur = false, titre 
     </svg>);
 }
 
-const cal = c => M.nbf(c, c < 0.1 ? 2 : c < 1 ? 1 : 0);
-// ───────────── Oscilloscope : Ve (voie 1) et Vs (voie 2) ─────────────
-export function Oscillo({ ve = 0.3, A = 11, c1 = 0.1, c2 = 1, cachePasA = false, cacheVs = false }) {
-  const ref = useRef(null), kf = useEtroit(ref, 420) ? 1.4 : 1;
-  const W = 500, H = 320, x0 = 30, y0 = 20, dx = 46, dy = 35, nx = 10, ny = 8, yc = y0 + ny * dy / 2;
-  const pts = (amp, cal, sat) => Array.from({ length: 201 }, (_, k) => { const t = k / 200; let v = amp * Math.sin(2 * Math.PI * 2 * t); if (sat) v = Math.max(-M.VSAT, Math.min(M.VSAT, v)); const y = yc - (v / cal) * dy; return `${x0 + t * nx * dx},${Math.max(y0, Math.min(y0 + ny * dy, y))}`; }).join(' ');
-  const s = M.sature(ve, A);
+// ───────────── Oscilloscope : Ve (voie 1) et Vs (voie 2), l'appareil commun du site ─────────────
+export const COUL_VE = '#fb923c', COUL_VS = '#38bdf8';
+export const BASE_TEMPS = 0.0005;   // 500 µs par division : deux périodes et demie d'un signal de 500 Hz à l'écran
+const periodique = f => tmax => Array.from({ length: 241 }, (_, k) => { const t = tmax * k / 240; return [t, f(t)]; });
+// continu : la voie affiche une tension constante (capteur de force) ; sinon une sinusoïde d'amplitude ve (GBF, 500 Hz)
+export function Oscillo({ ve = 0.3, A = 11, c1 = 0.1, c2 = 1, cacheVs = false, continu = false, spot = null }) {
+  const ref = useRef(null), etroit = useEtroit(ref, 420);
+  const e = t => (continu ? ve : ve * Math.sin(2 * Math.PI * 500 * t));
+  const voies = [{ trace: periodique(e), cal: c1, nom: 'Ve', couleur: COUL_VE }];
+  if (!cacheVs) voies.push({ trace: periodique(t => M.vs(e(t), A)), cal: c2, nom: 'Vs', couleur: COUL_VS });
+  const s = M.sature(ve, A) && !cacheVs;
   return (
-    <svg ref={ref} viewBox={`0 0 ${W + 20} ${H + 40}`} style={{ width: '100%', maxWidth: 520, display: 'block', margin: '0 auto', background: '#0f172a', borderRadius: 10 }} role="img"
-      aria-label={`Oscilloscope : voie 1 (Ve) à ${M.nbf(c1, 2)} V par division, voie 2 (Vs) à ${M.nbf(c2, 2)} V par division${s ? ' ; la sortie est écrêtée (saturation)' : ''}.`}>
-      {Array.from({ length: nx + 1 }, (_, i) => <line key={`v${i}`} x1={x0 + i * dx} y1={y0} x2={x0 + i * dx} y2={y0 + ny * dy} stroke="#334155" strokeWidth={i === nx / 2 ? 1.5 : 1} />)}
-      {Array.from({ length: ny + 1 }, (_, j) => <line key={`h${j}`} x1={x0} y1={y0 + j * dy} x2={x0 + nx * dx} y2={y0 + j * dy} stroke="#334155" strokeWidth={j === ny / 2 ? 1.5 : 1} />)}
-      {Array.from({ length: nx * 5 + 1 }, (_, i) => <line key={`tx${i}`} x1={x0 + i * dx / 5} y1={yc - 4} x2={x0 + i * dx / 5} y2={yc + 4} stroke="#64748b" strokeWidth="1" />)}
-      {Array.from({ length: ny * 5 + 1 }, (_, j) => <line key={`ty${j}`} x1={x0 + nx * dx / 2 - 4} y1={y0 + j * dy / 5} x2={x0 + nx * dx / 2 + 4} y2={y0 + j * dy / 5} stroke="#64748b" strokeWidth="1" />)}
-      <polyline points={pts(ve, c1, false)} fill="none" stroke="#fb923c" strokeWidth="2.5" />
-      {!cacheVs && <polyline points={pts(A * ve, c2, true)} fill="none" stroke="#60a5fa" strokeWidth="2.5" />}
-      <text x={x0} y={H + 26} fontSize={14 * kf} fontWeight="700" fill="#fb923c">{`voie 1 (Ve) : ${cal(c1)} V/div`}</text>
-      {!cacheVs && <text x={x0 + nx * dx} y={H + 26} textAnchor="end" fontSize={14 * kf} fontWeight="700" fill="#60a5fa">{`voie 2 (Vs) : ${cal(c2)} V/div`}</text>}
-      {s && !cacheVs && !cachePasA && <text x={x0 + nx * dx / 2} y={y0 + 18} textAnchor="middle" fontSize={14 * kf} fontWeight="700" fill="#fca5a5">saturation</text>}
+    <div ref={ref}>
+      <Appareil voies={voies} base={BASE_TEMPS} etroit={etroit} spot={spot} maxWidth={560} marge={0}
+        label={`Oscilloscope : voie 1 (Ve) à ${M.nbf(c1, 2)} V par division, voie 2 (Vs) à ${M.nbf(c2, 2)} V par division${s ? ' ; la sortie est écrêtée (saturation)' : ''}.`}
+        reperes={s ? [{ v: M.VSAT, nom: 'saturation', couleur: '#fca5a5', voie: 1 }, { v: -M.VSAT, nom: '', couleur: '#fca5a5', voie: 1 }] : []} />
+    </div>);
+}
+// Boutons de calibre d'une voie (V/div), comme le bouton « tension » de l'appareil
+export function Calibre({ nom, valeur, onChange, couleur }) {
+  const i = M.CALIBRES.indexOf(valeur), pas = d => onChange(M.CALIBRES[Math.max(0, Math.min(M.CALIBRES.length - 1, i + d))]);
+  const b = { minWidth: 44, minHeight: 40, borderRadius: 10, border: `1.5px solid ${K.grille}`, background: '#fff', fontSize: 18, fontWeight: 800, color: K.txt, cursor: 'pointer' };
+  return (
+    <div role="group" aria-label={`Calibre de la ${nom}`} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 700, color: K.txt }}>
+      <span style={{ width: 10, height: 10, borderRadius: 5, background: couleur }} />{nom}
+      <button type="button" style={b} onClick={() => pas(-1)} disabled={i <= 0} aria-label={`${nom} : calibre plus petit (courbe plus haute)`}>−</button>
+      <span style={{ minWidth: 72, textAlign: 'center' }}>{cal(valeur)} V/div</span>
+      <button type="button" style={b} onClick={() => pas(1)} disabled={i >= M.CALIBRES.length - 1} aria-label={`${nom} : calibre plus grand (courbe plus petite)`}>+</button>
+    </div>);
+}
+const cal = c => M.nbf(c, c < 0.1 ? 2 : c < 1 ? 1 : 0);
+
+// ───────────── Banc de mesure : capteur de force, conditionneur (ALI), carte avec son CAN ─────────────
+// n : nombre de masses de 100 g accrochées (0 à 4) ; chaque masse ajoute 0,10 V à la sortie du capteur. A = 1 : pas d'amplification.
+export const VE_MASSE = 0.1;
+export function Banc({ n = 0, A = 1, t = 0, regler, cacheN = false }) {
+  const ref = useRef(null), etroit = useEtroit(ref, 480);
+  const ve = n * VE_MASSE, v = M.vs(ve, A), N = Math.min(1023, Math.max(0, M.nQuanta(v))), amp = A > 1;
+  const W = etroit ? 410 : 720, H = etroit ? 310 : 290;
+  const cap = etroit ? { x: 0, y: 30 } : { x: 6, y: 6 }, ali = etroit ? { x: 262, y: 44 } : { x: 290, y: 40 }, carte = etroit ? { x: 202, y: 180, k: 0.86 } : { x: 476, y: 22, k: 1 };
+  const fleche = 2.2 * n;                       // flèche de la lame (dessin)
+  const fil1 = etroit ? 'M176,86 C225,86 220,110 262,110' : 'M196,62 C240,62 250,106 290,106';
+  const fil2 = etroit ? 'M322,170 C322,180 304,178 304,190' : 'M410,106 C440,106 446,86 476,86';
+  const points = (d, k, couleur) => <path d={d} fill="none" stroke={couleur} strokeWidth="7" strokeLinecap="round" strokeDasharray={`0.1 ${k > 0 ? 24 : 2000}`} strokeDashoffset={-t * 40} opacity={k > 0 ? 1 : 0} />;
+  return (
+    <div ref={ref}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" style={{ width: '100%', maxWidth: 760, display: 'block', margin: '0 auto', background: 'white', borderRadius: 10 }}
+        aria-label={`Banc de mesure : ${n} masse${n > 1 ? 's' : ''} de 100 g sur le capteur de force, tension du capteur ${M.nbf(ve, 2)} V, ${amp ? `amplifiée en ${M.nbf(v, 2)} V` : 'sans amplification'}${cacheN ? '' : `, le CAN affiche ${N} sur 1023`}.`}>
+        {/* potence et lame du capteur de force */}
+        <g transform={`translate(${cap.x} ${cap.y})`}>
+          <rect x="4" y="262" width="86" height="12" rx="4" fill="#64748b" /><rect x="14" y="30" width="12" height="234" rx="4" fill="#94a3b8" />
+          <rect x="6" y="40" width="34" height="34" rx="5" fill="#475569" />
+          <path d={`M40,50 C90,50 130,${50 + fleche * 0.3} 176,${50 + fleche} L176,${64 + fleche} C130,${64 + fleche * 0.3} 90,64 40,64 Z`} fill="#cbd5e1" stroke="#475569" strokeWidth="2" />
+          <rect x="78" y={53 + fleche * 0.08} width="34" height="8" rx="2" fill="#f59e0b" stroke="#b45309" />
+          <text x="95" y="36" textAnchor="middle" fontSize="15" fontWeight="800" fill={K.txt}>capteur de force</text>
+          <line x1="156" x2="156" y1={62 + fleche} y2={96 + fleche} stroke="#334155" strokeWidth="2.5" />
+          <path d={`M140,${96 + fleche} h32`} stroke="#334155" strokeWidth="4" />
+          {Array.from({ length: n }, (_, i) => <g key={i}><rect x="130" y={98 + fleche + i * 27} width="52" height="24" rx="5" fill="#b8860b" stroke="#78350f" strokeWidth="1.5" /><text x="156" y={115 + fleche + i * 27} textAnchor="middle" fontSize="13" fontWeight="800" fill="white">100 g</text></g>)}
+          <text x="52" y="120" fontSize="17" fontWeight="800" fill={COUL_VE}>{M.nbf(ve, 2)} V</text>
+        </g>
+        {/* fils : les points avancent quand il y a un signal */}
+        <path d={fil1} fill="none" stroke={COUL_VE} strokeWidth="3.5" />{points(fil1, n, '#c2410c')}
+        <path d={fil2} fill="none" stroke={amp ? '#0284c7' : COUL_VE} strokeWidth="3.5" />{points(fil2, n, amp ? '#075985' : '#c2410c')}
+        {/* conditionneur */}
+        <g transform={`translate(${ali.x} ${ali.y})`}>
+          <rect x="0" y="6" width="120" height="120" rx="14" fill={amp ? '#eff6ff' : '#f8fafc'} stroke={amp ? '#0284c7' : '#94a3b8'} strokeWidth="2" strokeDasharray={amp ? undefined : '7 6'} />
+          {amp ? <><path d="M34,36 L34,96 L90,66 Z" fill="white" stroke={K.fil} strokeWidth="2.5" strokeLinejoin="round" /><text x="52" y="71" textAnchor="middle" fontSize="16" fill={K.fil}>∞</text>
+            <text x="60" y="118" textAnchor="middle" fontSize="16" fontWeight="800" fill="#0369a1">{`A = ${M.nbf(A, A < 10 ? 1 : 0)}`}</text></>
+            : <><text x="60" y="62" textAnchor="middle" fontSize="15" fontWeight="700" fill={K.gris}>pas</text><text x="60" y="82" textAnchor="middle" fontSize="15" fontWeight="700" fill={K.gris}>d’amplificateur</text></>}
+          <text x="60" y="0" textAnchor="middle" fontSize="15" fontWeight="800" fill={K.txt}>conditionneur</text>
+          {amp && <text x="60" y="27" textAnchor="middle" fontSize="15" fontWeight="800" fill="#0369a1">{M.nbf(v, 2)} V</text>}
+        </g>
+        {/* carte et son CAN */}
+        <g transform={`translate(${carte.x} ${carte.y}) scale(${carte.k})`}>
+          <rect x="0" y="12" width="236" height="178" rx="14" fill="#0f766e" stroke="#115e59" strokeWidth="2" />
+          {Array.from({ length: 12 }, (_, i) => <rect key={i} x={14 + i * 18} y="174" width="9" height="11" rx="2" fill="#0f172a" />)}
+          <circle cx="26" cy="64" r="8" fill="#facc15" stroke="#854d0e" strokeWidth="2" /><text x="26" y="88" textAnchor="middle" fontSize="12" fontWeight="800" fill="white">A0</text>
+          <text x="118" y="38" textAnchor="middle" fontSize="15" fontWeight="800" fill="white">CAN 10 bits, 0 à 5 V</text>
+          <rect x="52" y="50" width="170" height="70" rx="8" fill="#d9f99d" stroke="#3f6212" strokeWidth="2" />
+          <text x="137" y="98" textAnchor="middle" fontSize="42" fontWeight="800" fontFamily="ui-monospace, Menlo, Consolas, monospace" fill="#1a2e05">{cacheN ? '?' : N}</text>
+          <text x="137" y="136" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ccfbf1">nombre lu (maximum 1023)</text>
+          <rect x="18" y="146" width="200" height="14" rx="7" fill="#134e4a" /><rect x="18" y="146" width={200 * Math.min(1, v / M.CAN_MAX)} height="14" rx="7" fill="#a3e635" />
+        </g>
+      </svg>
+      {regler && <div role="group" aria-label="Masses accrochées au capteur" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', marginTop: 6 }}>
+        <button type="button" onClick={() => regler(Math.max(0, n - 1))} disabled={n <= 0} style={bMasse}>− Retirer 100 g</button>
+        <span style={{ fontSize: 14.5, fontWeight: 800, color: K.txt, minWidth: 92, textAnchor: 'middle', textAlign: 'center' }}>{n * 100} g</span>
+        <button type="button" data-masse="plus" onClick={() => regler(Math.min(4, n + 1))} disabled={n >= 4} style={bMasse}>+ Ajouter 100 g</button>
+      </div>}
+    </div>);
+}
+const bMasse = { minHeight: 44, padding: '6px 14px', borderRadius: 10, border: `1.5px solid #b45309`, background: '#fef3c7', color: K.txt, fontSize: 14.5, fontWeight: 800, cursor: 'pointer' };
+
+// ───────────── Montage à câbler : l'élève choisit la borne du capteur et les deux résistances ─────────────
+export function Cablage({ cab, regler }) {
+  const { borne, masse, retour } = cab;
+  const zone = (cle, valeur, x, y, w, h, nom, l) => (
+    <g role="button" tabIndex={0} data-cablage={cle} aria-label={nom} style={{ cursor: 'pointer' }} onClick={() => regler(cle, valeur)}
+      onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); regler(cle, valeur); } }}>
+      <rect x={x} y={y} width={w} height={h} rx="8" fill="#fef3c7" stroke="#d97706" strokeWidth="2.5" strokeDasharray={l ? undefined : '6 4'} />
+      <text x={x + w / 2} y={y + h / 2 + 6} textAnchor="middle" fontSize="18" fontWeight="800" fill={K.txt}>{l || '?'}</text>
+    </g>);
+  const bouton = (y, signe, k) => (
+    <g role="button" tabIndex={0} data-cablage={`borne-${k}`} aria-label={`Relier le capteur à l’entrée ${signe}`} style={{ cursor: 'pointer' }} onClick={() => regler('borne', k)}
+      onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); regler('borne', k); } }}>
+      <circle cx="196" cy={y} r="24" fill="transparent" /><circle cx="196" cy={y} r="11" fill={borne === k ? COUL_VE : '#fef3c7'} stroke="#d97706" strokeWidth="2.5" />
+    </g>);
+  const R = { 1: 'R1 = 1,0 kΩ', 4.7: 'R2 = 4,7 kΩ' };
+  return (
+    <svg viewBox="0 0 560 340" role="group" aria-label="Montage à câbler" style={{ width: '100%', maxWidth: 600, display: 'block', margin: '0 auto', background: 'white', borderRadius: 10, touchAction: 'manipulation' }}>
+      <path d="M220,60 L220,200 L340,130 Z" fill="#f1f5f9" stroke={K.fil} strokeWidth="3" strokeLinejoin="round" />
+      <Txt x={238} y={103} s={24} c={K.fil}>+</Txt><Txt x={238} y={173} s={24} c={K.fil}>−</Txt><Txt x={276} y={137} s={22} c={K.fil}>∞</Txt>
+      <circle cx="44" cy="262" r="24" fill="white" stroke={COUL_VE} strokeWidth="3" /><Txt x={44} y={268} s={17} c={COUL_VE}>Ve</Txt><Txt x={44} y={310} s={15} c={K.gris}>capteur</Txt>
+      <path d="M44,286 L44,320" stroke={K.fil} strokeWidth="2.5" />
+      {borne ? <path d={`M44,238 L44,${borne === '+' ? 95 : 165} L185,${borne === '+' ? 95 : 165}`} stroke={COUL_VE} strokeWidth="4" fill="none" /> : <path d="M44,238 L44,130 L100,130" stroke={COUL_VE} strokeWidth="4" fill="none" strokeDasharray="8 6" />}
+      <path d="M207,95 L220,95 M207,165 L220,165" stroke={K.fil} strokeWidth="2.5" />
+      {bouton(95, 'plus', '+')}{bouton(165, 'moins', '−')}
+      {/* la seconde entrée (celle que le capteur n'occupe pas) est reliée aux deux résistances */}
+      {borne && <>
+        <path d={borne === '+' ? 'M196,176 L196,204 L150,204 L150,222' : 'M196,84 L196,40 L80,40 L80,204 L150,204 L150,222'} stroke={K.fil} strokeWidth="2.5" fill="none" />
+        <path d="M150,290 L150,320" stroke={K.fil} strokeWidth="2.5" />
+        <path d={`M150,204 L216,204 L216,241 L235,241 M345,241 L410,241 L410,130`} stroke={K.fil} strokeWidth="2.5" fill="none" />
+      </>}
+      {zone('masse', masse, 98, 222, 104, 68, 'Résistance entre l’entrée libre et la masse : toucher pour changer', masse ? R[masse].split(' = ')[0] : '')}
+      {zone('retour', retour, 235, 218, 110, 46, 'Résistance entre la sortie et l’entrée libre : toucher pour changer', retour ? R[retour].split(' = ')[0] : '')}
+      <path d="M340,130 L480,130" stroke={COUL_VS} strokeWidth="3.5" /><circle cx="480" cy="130" r="6" fill="white" stroke={COUL_VS} strokeWidth="3" /><Txt x={505} y={136} s={18} c="#0369a1">Vs</Txt>
+      <line x1="24" y1="320" x2="500" y2="320" stroke={K.fil} strokeWidth="2.5" />
+      <path d="M270,320 L270,326 M256,326 L284,326 M261,332 L279,332 M266,338 L274,338" stroke={K.fil} strokeWidth="2.5" />
     </svg>);
 }
 
 // ───────────── Caractéristique de transfert Vs = f(Ve) ─────────────
-export function Carac({ A = 11, ve = null }) {
+export function Carac({ A = 11, ve = null, vu = null }) {
   const ref = useRef(null), kf = useEtroit(ref, 380) ? 1.35 : 1;
   const W = 420, H = 280, cx = 210, cy = 140, sx = 90, sy = 11;           // 1 V d'entrée = 90 px ; 1 V de sortie = 11 px
   const X = v => cx + v * sx, Y = v => cy - v * sy;
@@ -83,7 +193,8 @@ export function Carac({ A = 11, ve = null }) {
       aria-label={`Caractéristique de transfert : Vs = A × Ve tant que |Vs| < 11 V, puis palier de saturation ; pente A = ${M.nbf(A, 1)}.`}>
       <line x1="10" y1={cy} x2={W - 10} y2={cy} stroke="#94a3b8" /><line x1={cx} y1="0" x2={cx} y2={H} stroke="#94a3b8" />
       {[-11, 11].map(v => <g key={v}><line x1="10" y1={Y(v)} x2={W - 10} y2={Y(v)} stroke={K.sat} strokeDasharray="5 4" strokeWidth="1.2" /><Txt x={14} y={Y(v) + (v > 0 ? -7 : 19)} s={12.5 * kf} c={K.sat} a="start">{`${v > 0 ? '+' : '−'}11 V`}</Txt></g>)}
-      <polyline points={`${X(-2)},${Y(-11)} ${X(-vsat)},${Y(-11)} ${X(vsat)},${Y(11)} ${X(2)},${Y(11)}`} fill="none" stroke={K.vs} strokeWidth="3" />
+      {/* vu : on ne trace que la partie déjà parcourue par l’élève (de − vu à + vu) */}
+      <polyline points={[-(vu ?? 2), -vsat, vsat, vu ?? 2].map((x, i) => (i === 1 || i === 2 ? Math.max(-(vu ?? 2), Math.min(vu ?? 2, x)) : x)).map(x => `${X(x)},${Y(M.vs(x, A))}`).join(' ')} fill="none" stroke={K.vs} strokeWidth="3.5" />
       {[-2, -1, 1, 2].map(v => <g key={v}><line x1={X(v)} y1={cy - 4} x2={X(v)} y2={cy + 4} stroke="#94a3b8" /><Txt x={X(v)} y={cy + 20} s={12.5 * kf} c={K.gris} w={600}>{v < 0 ? `−${-v}` : v}</Txt></g>)}
       <Txt x={W - 12} y={cy - 8} s={13.5 * kf} c={K.ve} a="end">Ve (V)</Txt><Txt x={cx + 8} y={-10} s={13.5 * kf} c={K.vs} a="start">Vs (V)</Txt>
       {ve !== null && <circle cx={X(Math.max(-2, Math.min(2, ve)))} cy={Y(M.vs(ve, A))} r="6" fill={M.sature(ve, A) ? K.sat : K.ve} stroke="white" strokeWidth="2" />}

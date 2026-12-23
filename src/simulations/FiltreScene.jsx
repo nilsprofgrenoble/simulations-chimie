@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useId } from "react";
 import { coordSvg } from "./exploAnim";
+import { Oscillo } from "./Sti2dAppareils";
 import * as M from "./filtreModele";
 import { FormuleSvg } from '../svgFrac';
 
@@ -13,20 +14,26 @@ export const COUL = { ue: '#2563eb', us: '#ea580c', courbe: '#0f766e', poignee: 
 const TWO_PI = 2 * Math.PI;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-function layout(etroit, graphe) {
-  if (!etroit) return { W: 760, H: graphe ? 572 : 312, fs: 1, circ: { x: 0, y: 52, k: 1.07 }, scope: { x: 420, y: 0, d: 30 }, G: { x0: 70, x1: 736, yT: 362, yB: 526 } };
-  return { W: 380, H: graphe ? 804 : 530, fs: 1.04, circ: { x: 0, y: 0, k: 1 }, scope: { x: 25, y: 206, d: 31 }, G: { x0: 50, x1: 362, yT: 590, yB: 752 } };
+function layout(etroit) {
+  if (!etroit) return { W: 760, H: 586, fs: 1, G: { x0: 70, x1: 736, yT: 362, yB: 526 } };
+  return { W: 380, H: 814, fs: 1.04, G: { x0: 50, x1: 362, yT: 590, yB: 752 } };
 }
+export const COUL_ECRAN = { ue: '#38bdf8', us: '#fb923c' };
+const sinus = (a, f, ph) => tmax => Array.from({ length: 401 }, (_, k) => { const t = tmax * k / 400; return [t, a * Math.sin(TWO_PI * f * t + ph)]; });
 
-const trace = (d, cy, nPer, amp, phi) => {
-  const pts = [];
-  for (let x = 0; x <= 10 * d; x += 2) pts.push(`${(10 + x).toFixed(1)},${(cy - amp * d * Math.sin(TWO_PI * (x / d) / nPer + phi)).toFixed(1)}`);
-  return pts.join(' ');
-};
+// Signal mélangé : un signal utile lent (100 Hz) et un parasite rapide (2 kHz), avant et après le filtre
+export const UTILE = { f: 100, a: 1.4 }, PARASITE = { f: 2000, a: 0.5 };
+export function Melange({ nature, R, C, etroit = false }) {
+  const fc = M.fcRC(R, C);
+  const somme = gains => tmax => Array.from({ length: 601 }, (_, k) => { const t = tmax * k / 600; return [t, [UTILE, PARASITE].reduce((u, s) => u + s.a * (gains ? M.gain(nature, s.f, fc) : 1) * Math.sin(TWO_PI * s.f * t + (gains ? M.dephasage(nature, s.f, fc) : 0)), 0)]; });
+  return <Oscillo base={0.002} etroit={etroit} maxWidth={640} marge={0}
+    voies={[{ trace: somme(false), cal: 1, nom: 'Ue (avant)', couleur: COUL_ECRAN.ue, zero: 2 }, { trace: somme(true), cal: 1, nom: 'Us (après)', couleur: COUL_ECRAN.us, zero: -2 }]}
+    label={`Oscilloscope : en haut le signal d’entrée, un signal lent de 100 Hz avec un parasite à 2 000 Hz ; en bas la sortie du filtre ${M.NATURES[nature]}.`}/>;
+}
 
 export function SceneFiltre({ nature = 'bas', R = 220, C = 1, fc, f, setF, etroit = false, svgRef, aria, phase = 0, ue = M.UE_MAX,
   circuit = 'rc', graphe = true, poignee = true, touche = true, courbe = 0, points = [], seuil = false, proj = false, marqueFc = false, bande = false, reperes = false, voie2 = true, nomGraphe = 'A' }) {
-  const id = useId().replace(/:/g, ''), { W, H, fs, circ, scope, G } = layout(etroit, graphe);
+  const id = useId().replace(/:/g, ''), { W, H, fs, G } = layout(etroit);
   const fcc = fc ?? M.fcRC(R, C), A = M.gain(nature, f, fcc), dph = M.dephasage(nature, f, fcc);
   const fz = v => v * fs;
   const X = fr => M.posLog(fr, G.x0, G.x1), Y = a => G.yB - a / 1.05 * (G.yB - G.yT);
@@ -45,14 +52,14 @@ export function SceneFiltre({ nature = 'bas', R = 220, C = 1, fc, f, setF, etroi
   const xsMilieu = rc ? (bas ? [168, 184, 200, 216] : [146, 162, 178, 194, 210]) : [];
   const dotsS = [...xsMilieu, ...(rc ? [252, 266] : []), 282, 294, 306, 320].map(x => ({ x, dx: ampS * Math.sin(phase + dph), c: COUL.us }));
   const circuitSvg = (
-    <g transform={`translate(${circ.x} ${circ.y}) scale(${circ.k})`}>
+    <g>
       <rect x="4" y="6" width="372" height="190" rx="16" fill="#f8fafc" stroke={COUL.grille}/>
       <text x="190" y="26" textAnchor="middle" fontSize={fz(13.5)} fontWeight="800" fill={COUL.txt}>{rc ? (bas ? 'Filtre RC : résistance en série' : 'Filtre RC : condensateur en série') : 'Le filtre à étudier'}</text>
       {/* générateur */}
       {rail(44, 44, 62)}{rail(44, 44, 82)}{rail(44, 44, 138)}{rail(44, 44, 158)}
       <circle cx="44" cy={cy} r="28" fill="#fff" stroke={COUL.ue} strokeWidth="3"/>
       <path d="M 28 110 Q 36 92 44 110 T 60 110" fill="none" stroke={COUL.ue} strokeWidth="2.6" strokeLinecap="round"/>
-      <text x="44" y="176" textAnchor="middle" fontSize={fz(13)} fontWeight="800" fill={COUL.ue}>GBF</text>
+      <rect x="8" y="168" width="128" height="24" rx="6" fill="#0f172a"/><text x="72" y="185" textAnchor="middle" fontSize={fz(13)} fontWeight="800" fontFamily="ui-monospace, Menlo, Consolas, monospace" fill="#a3e635">GBF : {M.fTxt(f)}</text>
       {/* rails */}
       {rc ? <>{rail(44, bas ? 96 : 116, 62)}{bas ? rail(156, 336, 62) : rail(128, 336, 62)}{rail(44, 336, 158)}</>
         : <>{rail(44, 100, 62)}{rail(270, 336, 62)}{rail(44, 100, 158)}{rail(270, 336, 158)}</>}
@@ -81,48 +88,20 @@ export function SceneFiltre({ nature = 'bas', R = 220, C = 1, fc, f, setF, etroi
       {/* sortie */}
       <circle cx="336" cy="62" r="5" fill="#fff" stroke="#334155" strokeWidth="2.4"/><circle cx="336" cy="158" r="5" fill="#fff" stroke="#334155" strokeWidth="2.4"/>
       {voie2 && <text x="348" y="114" fontSize={fz(15)} fontWeight="800" fill={COUL.us}>Us</text>}
-      <text x="62" y="46" textAnchor="middle" fontSize={fz(15)} fontWeight="800" fill={COUL.ue}>Ue</text>
+      <text x="72" y="52" textAnchor="middle" fontSize={fz(15)} fontWeight="800" fill={COUL.ue}>Ue</text>
       {/* charges qui oscillent */}
       {dotsE.map((d, i) => <circle key={`e${i}`} cx={d.x + d.dx} cy="62" r="4" fill={d.c} stroke="#fff" strokeWidth="1.2"/>)}
       {voie2 && dotsS.map((d, i) => <circle key={`s${i}`} cx={d.x + d.dx} cy="62" r="4" fill={d.c} stroke="#fff" strokeWidth="1.2"/>)}
-      <text x="226" y="190" textAnchor="middle" fontSize={fz(12)} fill={COUL.gris}>les charges oscillent à la fréquence f</text>
+      <text x="256" y="189" textAnchor="middle" fontSize={fz(12)} fill={COUL.gris}>les charges oscillent à la fréquence f</text>
     </g>);
 
-  // ---------- oscilloscope ----------
-  const d = scope.d, tdiv = M.baseTemps(f), nPer = 1 / (f * tdiv), sy = 28, cyS = sy + 4 * d, Wd = 10 * d + 20, Hd = 8 * d + sy + 44;
-  const ph = phase;
-  const grille = [];
-  for (let i = 0; i <= 10; i++) grille.push(<line key={`v${i}`} x1={10 + i * d} x2={10 + i * d} y1={sy} y2={sy + 8 * d} stroke={i === 5 ? '#94a3b8' : '#dbe4ee'} strokeWidth={i === 5 ? 1.6 : 1}/>);
-  for (let j = 0; j <= 8; j++) grille.push(<line key={`h${j}`} x1="10" x2={10 + 10 * d} y1={sy + j * d} y2={sy + j * d} stroke={j === 4 ? '#94a3b8' : '#dbe4ee'} strokeWidth={j === 4 ? 1.6 : 1}/>);
-  const ticks = [];
-  for (let k = -20; k <= 20; k++) if (k % 5) ticks.push(<line key={`ty${k}`} x1={10 + 5 * d - 3} x2={10 + 5 * d + 3} y1={cyS - k * d / 5} y2={cyS - k * d / 5} stroke="#94a3b8" strokeWidth="1"/>);
-  for (let k = -25; k <= 25; k++) if (k % 5) ticks.push(<line key={`tx${k}`} x1={10 + 5 * d + k * d / 5} x2={10 + 5 * d + k * d / 5} y1={cyS - 3} y2={cyS + 3} stroke="#94a3b8" strokeWidth="1"/>);
-  const ampUs = ue * A;
-  const scopeSvg = (
-    <g transform={`translate(${scope.x} ${scope.y})`}>
-      <rect x="0" y="0" width={Wd} height={Hd} rx="16" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.5"/>
-      <text x="12" y="19" fontSize={fz(13.5)} fontWeight="800" fill={COUL.txt}>Oscilloscope</text>
-      <circle cx={Wd - 20} cy="14" r="4" fill="#16a34a"/>
-      <rect x="10" y={sy} width={10 * d} height={8 * d} fill="#f8fafc" stroke="#475569" strokeWidth="2"/>
-      {grille}{ticks}
-      <clipPath id={`${id}sc`}><rect x="10" y={sy} width={10 * d} height={8 * d}/></clipPath>
-      <g clipPath={`url(#${id}sc)`}>
-        {reperes && <>
-          <line x1="10" x2={10 + 10 * d} y1={cyS - ue * d} y2={cyS - ue * d} stroke={COUL.ue} strokeWidth="1.4" strokeDasharray="6 4"/>
-          {voie2 && <line x1="10" x2={10 + 10 * d} y1={cyS - ampUs * d} y2={cyS - ampUs * d} stroke={COUL.us} strokeWidth="1.4" strokeDasharray="6 4"/>}
-        </>}
-        <polyline points={trace(d, cyS, nPer, ue, ph)} fill="none" stroke={COUL.ue} strokeWidth="3.2" strokeLinejoin="round"/>
-        {voie2 && <polyline points={trace(d, cyS, nPer, ue * A, ph + dph)} fill="none" stroke={COUL.us} strokeWidth="3.2" strokeLinejoin="round"/>}
-      </g>
-      {reperes && <>
-        <text x={10 + 10 * d - 4} y={cyS - ue * d - 4} textAnchor="end" fontSize={fz(12.5)} fontWeight="800" fill={COUL.ue} stroke="#f8fafc" strokeWidth="3" paintOrder="stroke">Ue,max = {M.nbf(ue, 2)} V</text>
-        {voie2 && <text x={10 + 10 * d - 4} y={cyS - ampUs * d + (ampUs * d > 16 ? 15 : -4)} textAnchor="end" fontSize={fz(12.5)} fontWeight="800" fill={COUL.us} stroke="#f8fafc" strokeWidth="3" paintOrder="stroke">Us,max = {M.nbf(ampUs, ampUs < 0.1 ? 3 : 2)} V</text>}
-      </>}
-      <text x="10" y={sy + 8 * d + 18} fontSize={fz(12.5)} fontWeight="800" fill={COUL.ue}>voie 1 (Ue) : 1 V/div</text>
-      {voie2 && <text x="10" y={sy + 8 * d + 35} fontSize={fz(12.5)} fontWeight="800" fill={COUL.us}>voie 2 (Us) : 1 V/div</text>}
-      <text x={Wd - 10} y={sy + 8 * d + 18} textAnchor="end" fontSize={fz(12.5)} fontWeight="800" fill={COUL.txt}>base de temps</text>
-      <text x={Wd - 10} y={sy + 8 * d + 35} textAnchor="end" fontSize={fz(12.5)} fontWeight="800" fill={COUL.txt}>{M.tdivTxt(tdiv)}</text>
-    </g>);
+  // ---------- oscilloscope (appareil commun du site) ----------
+  const tdiv = M.baseTemps(f), ampUs = ue * A;
+  const voies = [{ trace: sinus(ue, f, phase), cal: 1, nom: 'Ue', couleur: COUL_ECRAN.ue }];
+  if (voie2) voies.push({ trace: sinus(ampUs, f, phase + dph), cal: 1, nom: 'Us', couleur: COUL_ECRAN.us });
+  const lignes = reperes ? [{ v: ue, nom: `Ue,max = ${M.nbf(ue, 2)} V`, couleur: COUL_ECRAN.ue }, ...(voie2 ? [{ v: ampUs, nom: `Us,max = ${M.nbf(ampUs, ampUs < 0.1 ? 3 : 2)} V`, couleur: COUL_ECRAN.us, cote: 'gauche', dessous: ampUs < ue - 0.4 }] : [])] : [];
+  const scopeSvg = <Oscillo voies={voies} base={tdiv} etroit={etroit} reperes={lignes} maxWidth={560} marge={0}
+    label={`Oscilloscope : voie 1 (Ue) et voie 2 (Us), 1 V par division ; base de temps ${M.tdivTxt(tdiv)}.`}/>;
 
   // ---------- courbe A(f) ----------
   let grapheSvg = null;
@@ -186,8 +165,11 @@ export function SceneFiltre({ nature = 'bas', R = 220, C = 1, fc, f, setF, etroi
   }
 
   return (
-    <svg ref={svgRef} className="xa-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ background: '#fff' }}>
-      <defs><filter id={`${id}o`} x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" floodColor="#0f172a" floodOpacity="0.15"/></filter></defs>
-      {circuitSvg}{scopeSvg}{grapheSvg}
-    </svg>);
+    <div style={{ maxWidth: 980, margin: '0 auto' }}>
+      <div style={{ display: 'grid', gap: 8, alignItems: 'center', gridTemplateColumns: etroit ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 1.2fr)', marginBottom: 8 }}>
+        <svg viewBox="0 0 380 202" role="img" aria-label={`Montage : un générateur de fréquence ${M.fTxt(f)} alimente ${rc ? `un filtre RC ${M.NATURES[nature]}` : 'un filtre à étudier'}.`} style={{ width: '100%', display: 'block' }}>{circuitSvg}</svg>
+        {scopeSvg}
+      </div>
+      {grapheSvg && <svg ref={svgRef} className="xa-svg" viewBox={`0 ${G.yT - 52} ${W} ${H - G.yT + 52}`} role="img" aria-label={aria} style={{ background: '#fff' }}>{grapheSvg}</svg>}
+    </div>);
 }
