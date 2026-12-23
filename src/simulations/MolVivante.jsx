@@ -132,7 +132,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
   const halo = mobile && !tire && poignees.map(({ att }) => { const [x, y] = P(att); return <circle key={att} className="xa-pulse" cx={x} cy={y} r={R_AT[pos[att].el] * U + 13} fill="none" stroke={VIOLET} strokeWidth="3" strokeDasharray="6 6"/>; });
 
   const plus = t === 0 && !tire ? R.A.plus : t >= 1 ? R.B.plus : [];
-  const noms = t === 0 && !tire ? def.reactifs : t >= 1 ? def.produits : null, centres = t >= 1 ? R.B.centres : R.A.centres;
+  const noms = def.sansNoms ? null : t === 0 && !tire ? def.reactifs : t >= 1 ? def.produits : null, centres = t >= 1 ? R.B.centres : R.A.centres;
   const etiquette = def.etapes ? def.etapes[t === 0 ? 0 : t >= 1 ? 2 : 1] : def.sep ? 'Deux espèces à comparer' : t === 0 ? (lecture ? 'Réactifs' : '') : t >= 1 ? 'Produits' : t < 0.45 ? 'Les réactifs se rencontrent' : 'Des liaisons changent';
 
   return (
@@ -149,6 +149,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
         {atomes}
         {plus.map(([x, y], i) => <text key={i} x={W / 2 + x * U} y={Y(y) + 10} textAnchor="middle" fontSize={def.sep ? 24 : 30} fontWeight="800" fill="#64748b">{def.sep || '+'}</text>)}
         {noms && !etroit && noms.length === centres.length && noms.map((m, i) => <text key={i} x={W / 2 + centres[i].x * U} y={H - 12} textAnchor="middle" fontSize="15" fontWeight="700" fill="#475569">{m.nom}</text>)}
+        {(def.legendes || []).map(([id, texte, dy, couleur]) => { const [x, y] = P(id), l = texte.length * 8.4 + 18; return <g key={`lg-${texte}`}><rect x={x - l / 2} y={y + dy * U - 13} width={l} height="26" rx="13" fill="#fff" stroke={couleur} strokeWidth="2"/><text x={x} y={y + dy * U + 5} textAnchor="middle" fontSize="15" fontWeight="800" fill={couleur}>{texte}</text></g>; })}
         {marques}{arcs}{halo}
         {mobile && poignees.flatMap(pg => pg.ids.map(id => { const [x, y] = P(id); return <circle key={id} className="mv-mob xa-poignee" data-mobile={id === pg.att ? pg.att : undefined} cx={x} cy={y} r={0.5 * U} fill="transparent" onPointerDown={bas(pg)} onPointerMove={bouge} onPointerUp={haut} onPointerCancel={() => { prise.current = null; setTire(null); }}/>; }))}
       </svg>
