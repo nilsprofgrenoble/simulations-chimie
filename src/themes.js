@@ -208,7 +208,7 @@ export const AU_DELA = new Set([25]);
 // ─── Thème principal de chaque simulation visible (brouillon claude/themes_brouillon.csv relu avec les 8 règles de la fiche) ───
 // Pas de thème pour : pages de compte, jeux, simulation hors menu (435), simulations des pages COMPTE.
 const PAR_THEME = {
-  MES: [193, 194, 161, 373, 371, 78, 185, 460, 9, 16, 126, 127, 128, 398, 401, 430, 432, 433, 456, 442],
+  MES: [486, 487, 193, 194, 161, 373, 371, 78, 185, 460, 9, 16, 126, 127, 128, 398, 401, 430, 432, 433, 456, 442],
   ANA: [198, 2, 25, 10, 411, 413, 119, 135, 255, 256, 257, 258, 295, 297, 298, 136, 85, 3, 11, 13, 399, 431, 452, 436],
   SPE: [111, 412, 169, 170, 306, 307, 308, 12, 54, 55, 75, 76, 300, 301, 302, 303, 313, 314, 304],
   QTE: [180, 178, 179, 61, 62, 196, 1, 152, 153, 157, 420, 457],
@@ -523,6 +523,8 @@ const PRE = {
   474: [],   // Tle STI2D : porte d’entrée
   475: [],   // Tle STI2D : porte d’entrée
   483: ['mole'],   // 1re STI2D : l’équation s’ajuste dans la simulation, avec les molécules
+  486: [],   // 1re STI2D : porte d’entrée
+  487: [],   // Tle STI2D : porte d’entrée, les notions sont définies dans la simulation
   485: [],   // Tle STI2D : porte d'entrée, le photon et le rendement sont définis dans la simulation
   484: [],   // 1re STI2D : porte d'entrée, l'irradiance est définie dans la simulation
   482: [],   // Tle STI2D : porte d’entrée ; λ = c / f est rappelée dans la simulation

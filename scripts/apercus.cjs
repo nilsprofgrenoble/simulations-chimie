@@ -27,6 +27,8 @@ const CONFIG = {
   87: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
   475: { svg: 'Une salle de concert', curseur: false, n: 24, fps: 8, attente: 600 },
   483: { svg: 'Un réchaud à gaz sous une marmite', bouton: 'Allumer le réchaud', curseur: false, n: 32, fps: 6, attente: 100 },
+  486: { svg: 'Une cale étalon mesurée', curseur: false, n: 2, fps: 1, attente: 300 },
+  487: { svg: 'Une trottinette électrique', curseur: false, n: 2, fps: 1, attente: 300 },
   485: { svg: 'Un panneau photovoltaïque branché', curseur: false, n: 24, fps: 8, attente: 600 },
   484: { svg: 'Un panneau solaire vu de côté', bouton: 'Faire passer la journée', curseur: false, n: 20, fps: 4, attente: 330 },
   482: { svg: 'Antenne faite d’une tige', curseur: false, n: 24, fps: 8, attente: 600 },

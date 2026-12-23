@@ -3510,6 +3510,42 @@ function genSti2antCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir };
 }
+// Sim 486 (première STI2D) : incertitude-type d'une série ou d'une mesure unique : expression littérale puis un seul calcul
+function genSti1mesType() {
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]), serie = Math.random() < 0.5, fr = (a, b) => <Frac haut={a} bas={b}/>;
+  const [objet, unite] = tire([['la longueur d’une barre', 'mm'], ['la masse d’une pièce', 'g'], ['la durée d’un cycle de machine', 's'], ['la tension d’une alimentation', 'V']]);
+  let intro, opts, aide, pieges, expl, vrai, retenir;
+  if (serie) {
+    const s = tire([0.12, 0.18, 0.24, 0.3, 0.45, 0.6]), n = tire([4, 9, 16, 25, 36]); vrai = s / Math.sqrt(n);
+    intro = <>On mesure plusieurs fois {objet}. La série de <b>n = {n}</b> mesures a pour écart-type <b>s = {FM.nbf(s, 2)}{NB}{unite}</b>.</>;
+    opts = [<>u = {fr('s', <>√n</>)}</>, <>u = {fr('s', 'n')}</>, <>u = s × √n</>, <>u = {fr(<>√n</>, 's')}</>]; aide = <>La moyenne est moins incertaine qu’une mesure seule.</>;
+    pieges = [[s / n, 'Divisez par la racine de n, pas par n.'], [s * Math.sqrt(n), 'On divise par la racine de n.'], [s, 'C’est l’écart-type de la série.']];
+    expl = <>u = {FM.nbf(s, 2)} divisé par {Math.sqrt(n)} = <b>{FM.nbf(vrai, 3)}{NB}{unite}</b>.</>; retenir = ['Type A : u est l’écart-type divisé par la racine de n.', 'Plus n est grand, plus u est petite.'];
+  } else {
+    const p = tire([0.2, 0.5, 1, 2, 5]); vrai = p / Math.sqrt(3);
+    intro = <>On mesure une seule fois {objet}. La précision de l’instrument est <b>{FM.nbf(p, p % 1 ? 1 : 0)}{NB}{unite}</b>. On utilise la relation donnée en classe pour une mesure unique.</>;
+    opts = [<>u = {fr('précision', <>√3</>)}</>, <>u = {fr('précision', '3')}</>, <>u = précision × √3</>, <>u = {fr(<>√3</>, 'précision')}</>]; aide = <>L’incertitude-type est un peu plus petite que la précision annoncée.</>;
+    pieges = [[p / 3, 'Divisez par la racine de 3, pas par 3.'], [p * Math.sqrt(3), 'On divise par la racine de 3.'], [p, 'C’est la précision : il reste à la diviser.']];
+    expl = <>u = {FM.nbf(p, p % 1 ? 1 : 0)} divisé par 1,73 = <b>{FM.nbf(vrai, 3)}{NB}{unite}</b>.</>; retenir = ['Mesure unique : u est la précision divisée par la racine de 3.', 'u a la même unité que la grandeur.'];
+  }
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne l’incertitude-type u ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>u</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir };
+}
+// Sim 487 (terminale STI2D) : incertitude composée d'un quotient, relation fournie : un rapport puis un seul calcul
+function genSti2mesCompose() {
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]), fr = (a, b) => <Frac haut={a} bas={b}/>;
+  const [U, I, ru, ri] = [tire([12, 24, 48, 230]), tire([1.5, 2, 4, 5]), tire([0.5, 1, 3]), tire([2, 4, 6])];
+  const R = U / I, vrai = R * Math.hypot(ru, ri) / 100;
+  const intro = <>On mesure U = <b>{U}{NB}V</b> avec une incertitude relative de <b>{FM.nbf(ru, ru % 1 ? 1 : 0)}{NB}%</b>, et I = <b>{FM.nbf(I, I % 1 ? 1 : 0)}{NB}A</b> avec une incertitude relative de <b>{ri}{NB}%</b>. On calcule R = {fr('U', 'I')} = <b>{FM.nbf(R, 1)}{NB}Ω</b>. La composition s’écrit avec les incertitudes relatives u(U)/U et u(I)/I.</>;
+  const a = fr('u(U)', 'U'), b = fr('u(I)', 'I');
+  const opts = [<>u(R) = R × √(({a})² + ({b})²)</>, <>u(R) = R × ({a} + {b})</>, <>u(R) = √(u(U)² + u(I)²)</>, <>u(R) = R × √({a} + {b})</>], aide = <>Les carrés des incertitudes relatives s’ajoutent.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne u(R) ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>u(R)</b>.</>, unite: 'Ω', vrai, tolRel: 0.03, csMin: 2, aide, pieges: [[R * (ru + ri) / 100, 'On ajoute les carrés, pas les pourcentages.'], [vrai * 100, 'Un pourcentage se divise par 100.'], [Math.hypot(ru, ri) / 100, 'Il reste à multiplier par R.']], expl: <>u(R) = {FM.nbf(R, 1)} × √({FM.nbf(ru / 100, 3)}² + {FM.nbf(ri / 100, 2)}²) = <b>{FM.nbf(vrai, 3)}{NB}Ω</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Produit ou quotient : on compose les incertitudes relatives.', 'La plus grande source domine le résultat.'] };
+}
 // Sim 485 (terminale STI2D) : énergie d'un photon, ou puissance au point de fonctionnement d'un panneau : expression littérale puis un seul calcul
 function genSti2pvPhotonPoint() {
   const dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>, ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
@@ -11234,6 +11270,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
+  { id: 'sti1mes-type', groupe: 'Formules', titre: 'Incertitude-type d’une série ou d’une mesure unique : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1mesType, domaine: 'Mesure et incertitudes (1re STI2D)' },
+  { id: 'sti2mes-compose', groupe: 'Formules', titre: 'Incertitude composée d’une résistance : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2mesCompose, domaine: 'Mesure et incertitudes (Tle STI2D)' },
   { id: 'sti2pv-photon-point', groupe: 'Formules', titre: 'Énergie d’un photon ou puissance au point de fonctionnement d’un panneau : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pvPhotonPoint, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti2pv-rendement', groupe: 'Formules', titre: 'Rendement d’un capteur solaire, photovoltaïque ou thermique (terminale STI2D)', gen: genSti2pvRendement, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti1lum-panneau', groupe: 'Formules', titre: 'Puissance reçue par une surface ou rendement d’un panneau solaire : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1lumPanneau, domaine: 'Énergie transportée par la lumière (1re STI2D)' },

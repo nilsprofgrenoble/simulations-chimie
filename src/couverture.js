@@ -247,7 +247,7 @@ export const COUVERTURE = [
   ] },
   // ───────── Première STI2D : physique-chimie (annexe 2), publiée le 22 déc. 2026 ─────────
   { id: '1STI2D', niveau: '1STI2D', label: 'Physique-chimie', parties: [
-    { th: MESURE, t: 'Mesure et incertitudes (1re STI2D)', e: 'avenir' },
+    { th: MESURE, t: 'Mesure et incertitudes (1re STI2D)', e: 'ok', chap: 'sti1-mesure' },
     { th: 'Énergie', t: 'L’énergie et ses enjeux (1re STI2D)', e: 'avenir' },
     { th: 'Énergie', t: 'Énergie chimique : combustions et pouvoir calorifique (1re STI2D)', e: 'partiel', chap: 'sti1-chimique', reste: 'l’expérience pour déterminer le pouvoir calorifique d’un combustible' },
     { th: 'Énergie', t: 'Énergie électrique (1re STI2D)', e: 'partiel', chap: 'sti1-electrique', reste: 'mesures sur une ligne électrique, en travaux pratiques' },
@@ -264,7 +264,7 @@ export const COUVERTURE = [
   // ───────── Terminale STI2D : physique-chimie (annexe 3), NIVEAU EN PRÉPARATION (src/niveauxBrouillon.js), affiché au seul administrateur ─────────
   // Une partie = une partie du programme officiel (titres du BO) ; le plan des simulations est dans claude/plan_STI2D.md.
   { id: 'TSTI2D', niveau: 'TSTI2D', label: 'Physique-chimie', parties: [
-    { th: MESURE, t: 'Mesure et incertitudes (STI2D)', e: 'avenir' },
+    { th: MESURE, t: 'Mesure et incertitudes (STI2D)', e: 'ok', chap: 'sti2-mesure' },
     { th: 'Énergie', t: 'L’énergie et ses enjeux (STI2D)', e: 'avenir' },
     { th: 'Énergie', t: 'Énergie chimique : piles et accumulateurs (STI2D)', e: 'ok', chap: 'sti2-chimique' },
     { th: 'Énergie', t: 'Énergie électrique : régime sinusoïdal, transport, protection (STI2D)', e: 'partiel', chap: 'sti2-electrique', reste: 'transport et distribution, transformateur, protection des individus et des matériels' },
