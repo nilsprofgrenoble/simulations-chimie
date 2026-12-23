@@ -909,6 +909,20 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "f = frac(1|T)",
     "f_n = n·f",
   ],
+  // « Estimer une incertitude-type sur une mesure unique » ; « évaluation par une approche statistique (type A) » (BO, 1re STI2D)
+  'sti1-mesure': [
+    "u = frac(s|sqrt(n))",
+    "u = frac(précision|sqrt(3))",
+    "écart = frac(|x − x_réf||u)",
+  ],
+  // « Incertitude-type composée » ; « nombre d'incertitudes-types séparant le résultat d'une mesure de la valeur de référence » (BO, Tle STI2D)
+  'sti2-mesure': [
+    "u = frac(s|sqrt(n))",
+    "u = frac(précision|sqrt(3))",
+    "v = frac(d|Δt)",
+    "u(v) = v × sqrt(frac(u(d)|d)² + frac(u(Δt)|Δt)²)",
+    "écart = frac(|v − v_réf||u(v))",
+  ],
   'sti2-lumiere': [
     "ΔE = h·f",
     "P = U × I",

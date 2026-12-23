@@ -170,7 +170,7 @@ const CHAPITRES_PUBLIES = [
 
 // ─── 1re STI2D (physique-chimie), PUBLIÉE le 22 déc. 2026 ; même règle « aVenir ». Un chapitre par partie du programme (annexe 2). Identifiants « sti1-… », à ne jamais renommer.
 const CHAPITRES_1STI2D = [
-  { id: 'sti1-mesure', niveau: '1STI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [], domaines: [], aVenir: true },
+  { id: 'sti1-mesure', niveau: '1STI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [486], domaines: ['Mesure et incertitudes (1re STI2D)'] },
   { id: 'sti1-enjeux', niveau: '1STI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [], domaines: [], aVenir: true },
   { id: 'sti1-chimique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔥 Énergie chimique', sims: [483], domaines: ['Énergie chimique et combustion (1re STI2D)'] },
   { id: 'sti1-electrique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [471, 472], domaines: ['Circuit électrique et énergie (1re STI2D)', 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)'] },
@@ -190,7 +190,7 @@ const CHAPITRES_1STI2D = [
 // domaines du programme. Plan : claude/plan_STI2D.md (20 déc. 2026). Seul « Énergie interne » a une simulation (464) ; les autres pages restent vides.
 // Identifiants « sti2-… » (STI2D, terminale), à ne jamais renommer.
 const CHAPITRES_TSTI2D = [
-  { id: 'sti2-mesure', niveau: 'TSTI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-mesure', niveau: 'TSTI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [487], domaines: ['Mesure et incertitudes (Tle STI2D)'] },
   { id: 'sti2-enjeux', niveau: 'TSTI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-chimique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔋 Énergie chimique', sims: [480], domaines: ['Énergie stockée, piles et accumulateurs (Tle STI2D)'] },
   { id: 'sti2-electrique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [473], domaines: ['Puissances en régime sinusoïdal (Tle STI2D)'] },
