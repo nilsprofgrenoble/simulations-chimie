@@ -16,7 +16,7 @@ const bouton = (f, label) => ({ role: 'button', tabIndex: 0, 'aria-label': label
 // ══════════ L'écran : une ou deux pistes ══════════
 // pistes : [{ forme, T, A, dec } ou { fonction }, nom, couleur, p (part déjà enregistrée, 0 à 1)] ; T et base dans l'unité uT ; curs : { c1, c2, on(c1, c2), fixe, texte } en durée
 const X0 = 46, X1 = 576, PAS = 53;
-function Ecran({ y, h = 164, pistes, base, uT = 'ms', curs, prendre, invite, sansEchelle, sens = 0.5 }) {
+export function Ecran({ y, h = 164, pistes, base, uT = 'ms', curs, prendre, invite, sansEchelle, sens = 0.5 }) {
   const id = useId().replace(/:/g, ''), y0 = y + 26, y1 = y0 + h, tmax = 10 * base, X = t => X0 + t / tmax * (X1 - X0), hp = h / pistes.length, div = 4;
   const pose = k => p => { const v = borner(Math.round((p.X - X0) / (X1 - X0) * 200) / 200 * tmax, 0, tmax), r = Number(v.toPrecision(6)); if (k === 1) curs.on(Math.min(r, curs.c2 - base / 5), curs.c2); else curs.on(curs.c1, Math.max(r, curs.c1 + base / 5)); };
   const etiq = curs ? curs.texte || `Δt = ${nbl(Number((curs.c2 - curs.c1).toPrecision(4)))}${NB}${uT}` : '';
@@ -42,7 +42,7 @@ function Ecran({ y, h = 164, pistes, base, uT = 'ms', curs, prendre, invite, san
     </g>}
   </g>;
 }
-const Micro = ({ x, y }) => <g transform={`translate(${x} ${y})`}><path d="M0,34 V60 M-20,62 H20" stroke="#334155" strokeWidth="5" strokeLinecap="round"/><rect x="-8" y="20" width="16" height="18" rx="3" fill="#334155"/><rect x="-16" y="-14" width="32" height="38" rx="14" fill="#475569" stroke={ENCRE} strokeWidth="1.5"/><path d="M-12,-4 H12 M-14,6 H14 M-12,15 H12 M-5,-12 V22 M5,-12 V22" stroke="#cbd5e1"/></g>;
+export const Micro = ({ x, y }) => <g transform={`translate(${x} ${y})`}><path d="M0,34 V60 M-20,62 H20" stroke="#334155" strokeWidth="5" strokeLinecap="round"/><rect x="-8" y="20" width="16" height="18" rx="3" fill="#334155"/><rect x="-16" y="-14" width="32" height="38" rx="14" fill="#475569" stroke={ENCRE} strokeWidth="1.5"/><path d="M-12,-4 H12 M-14,6 H14 M-12,15 H12 M-5,-12 V22 M5,-12 V22" stroke="#cbd5e1"/></g>;
 // Fronts qui vont de l'objet au micro
 const Ondes = ({ x0, x1, y, t, serre = 1 }) => Array.from({ length: Math.round(4 * serre) }, (_, i) => { const n = Math.round(4 * serre), p = (t * 0.7 + i / n) % 1, x = x0 + p * (x1 - x0), h = 10 + 16 * p; return <path key={i} d={`M${x},${y - h} q10,${h} 0,${2 * h}`} fill="none" stroke={BLEU} strokeWidth="3" strokeLinecap="round" opacity={0.8 * Math.sin(Math.PI * p)}/>; });
 

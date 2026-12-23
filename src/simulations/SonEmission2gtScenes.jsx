@@ -1,278 +1,190 @@
-// ====================================================
-//  Scènes (schémas animés) de la simulation « Le son : émission et propagation » (2GT).
-//  Tous les SVG : width 100 %, maxWidth 480, centrés ; textes ≥ 16 unités (viewBox de 480 de large).
-//  Animations : requestAnimationFrame, arrêtées (image fixe) si l'élève demande moins de mouvement (prefers-reduced-motion).
-// ====================================================
-import { useState, useEffect } from "react";
+// Scènes de la simulation 191 « Le son : émission et propagation » (2GT) : le diapason et la balle, l'air, la caisse de résonance, la cloche à vide,
+//  les deux micros, la course des vitesses, l'orage, les tubes (exploration et défi). Les durées sont données par t (horloge) et t0 (instant du départ).
+import { useId, useRef } from "react";
+import { KIT } from "../commun";
+import { useGlisser, fleches } from "./SonScenes";
+import { HautParleur } from "./Sti2dSonCommun";
+import { Ecran, Micro } from "./SignalSonore2gtScenes";
 import * as M from "./sonEmission2gtModele";
 
-const COL = { bleu: '#0369a1', orange: '#b45309', vert: '#15803d', rouge: '#b91c1c', gris: '#64748b', encre: '#0f172a' };
-const stl = { width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto', background: 'white', borderRadius: 8, border: '1px solid #d5dfeb' };
-const NB = ' ';
-const alea = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // pseudo-aléa déterministe (pas de saut d'un rendu à l'autre)
-const reduit = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+const ORANGE = '#c2410c', BLEU = '#0369a1', VERT = '#15803d', ENCRE = '#0f172a', GRIS = '#475569', JAUNE = '#facc15', CYAN = '#67e8f9', NB = '\u00a0';
+const SVG = { width: '100%', maxWidth: 620, display: 'block', margin: '0 auto', borderRadius: 14, border: `1px solid ${KIT.bord}`, userSelect: 'none', WebkitUserSelect: 'none', touchAction: 'manipulation' };
+const lisible = { stroke: '#fff', strokeWidth: 4.5, paintOrder: 'stroke', strokeLinejoin: 'round' };
+const haut = etroit => (etroit ? 48 : 14), borner = (v, a, b) => Math.min(b, Math.max(a, v));
+const bouton = (f, label) => (f ? { role: 'button', tabIndex: 0, 'aria-label': label, className: 'se3-clic', onClick: ev => { ev.stopPropagation(); f(); }, onKeyDown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } } } : {});
+const Txt = ({ x, y, s = 17, c = ENCRE, a = 'middle', halo, children }) => <text x={x} y={y} fontSize={s} fontWeight="800" fill={c} textAnchor={a} {...(halo ? lisible : {})}>{children}</text>;
+const Pulse = ({ x, y, r = 40 }) => <circle cx={x} cy={y} r={r} fill="#fb7185" className="fo-pulse" opacity="0.45"/>;
+// Fronts sonores : arcs qui partent de (x0, y) vers la droite (sens = 1) ou la gauche (−1) ; force de 0 à 1
+const Fronts = ({ x0, x1, y, t, n = 4, force = 1, h0 = 16, h1 = 46 }) => (force < 0.02 ? null : Array.from({ length: n }, (_, i) => { const p = (t * 0.55 + i / n) % 1, x = x0 + p * (x1 - x0), h = (h0 + (h1 - h0) * p) * (0.45 + 0.55 * force), s = Math.sign(x1 - x0); return <path key={i} d={`M${x},${y - h} q${s * h * 0.42},${h} 0,${2 * h}`} fill="none" stroke={BLEU} strokeWidth={1.5 + 4 * force} strokeLinecap="round" opacity={Math.sin(Math.PI * p) * (0.35 + 0.6 * force)}/>; }));
+// Une personne qui écoute, tournée vers la gauche ; entend : elle entend le son
+function Auditeur({ x, y, entend }) {
+  return <g transform={`translate(${x} ${y})`} stroke={ENCRE} strokeWidth="2" strokeLinejoin="round"><path d="M-34,92 Q-34,44 2,42 Q38,44 38,92 Z" fill="#0f766e"/><rect x="-7" y="26" width="20" height="22" fill="#e8b48c" stroke="none"/><path d="M-26,-4 Q-26,-34 4,-34 Q34,-34 34,-2 Q34,32 4,32 Q-20,32 -24,12 L-32,8 Z" fill="#f3c9a5"/><path d="M-24,-10 Q-26,-40 6,-40 Q42,-38 38,2 Q36,18 28,22 Q28,2 20,-10 Q0,-6 -24,-10 Z" fill="#7c2d12"/><path d="M10,-2 q12,-4 12,8 q-2,10 -11,9" fill="#fbd9bd"/><circle cx="-13" cy="0" r="2.4" fill={ENCRE} stroke="none"/><path d={entend ? 'M-20,17 q8,7 14,0' : 'M-19,20 q6,-3 11,0'} fill="none" strokeLinecap="round"/></g>;
+}
+// Niveau reçu : boîtier à dix voyants, sans valeur (qualitatif)
+function Niveau({ x, y, n, t }) {
+  const k = n <= 0.01 ? 0 : borner(Math.round(10 * n + 0.6 * Math.sin(9 * t)), 1, 10);
+  return <g transform={`translate(${x} ${y})`}><rect width="138" height="62" rx="10" fill="#334155" stroke={ENCRE} strokeWidth="2"/><Txt x={69} y={23} s={16} c="#f8fafc">son reçu</Txt>{Array.from({ length: 10 }, (_, i) => <rect key={i} x={10 + 12 * i} y="34" width="9" height="16" rx="2" fill={i < k ? (i > 7 ? '#f97316' : '#4ade80') : '#64748b'}/>)}</g>;
+}
+const Decor = ({ id, y = 0, h, c1 = '#dbeafe', c2 = '#f8fafc' }) => <><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c1}/><stop offset="1" stopColor={c2}/></linearGradient><linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#94a3b8"/><stop offset="0.45" stopColor="#f1f5f9"/><stop offset="1" stopColor="#64748b"/></linearGradient><linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#e0a861"/><stop offset="1" stopColor="#b9772f"/></linearGradient></defs><rect y={y} width="600" height={h - y} fill={`url(#${id})`}/></>;
+const Table = ({ y, h = 14 }) => <><rect y={y} width="600" height={h} fill="#a16207"/><path d={`M0,${y} H600`} stroke="#713f12" strokeWidth="2"/><rect y={y + h} width="600" height="80" fill="#fef3c7"/></>;
+// Grand diapason, pied en (0, 0), 170 de haut ; d : écart des branches (vibration agrandie)
+const Fourche = ({ d = 0, metal }) => { const p = `M${-26 - d},-168 Q${-26 - d / 3},-90 -26,-76 Q-24,-46 0,-46 Q24,-46 26,-76 Q${26 + d / 3},-90 ${26 + d},-168`; return <g fill="none" strokeLinecap="round"><path d={p} stroke={GRIS} strokeWidth="17"/><path d={p} stroke={`url(#${metal})`} strokeWidth="13"/><path d={p} stroke="#e2e8f0" strokeWidth="5"/><rect x="-6" y="-44" width="12" height="44" rx="3" fill="#cbd5e1" stroke={GRIS} strokeWidth="2"/></g>; };
+const Marteau = ({ a }) => <g transform={`rotate(${a})`}><path d="M0,0 V-104" stroke="#92400e" strokeWidth="8" strokeLinecap="round"/><rect x="-24" y="-126" width="48" height="28" rx="8" fill="#1e293b" stroke={ENCRE}/><rect x="12" y="-126" width="14" height="28" rx="5" fill="#f97316" stroke={ENCRE}/></g>;
 
-// Horloge d'animation : t en secondes depuis l'affichage ; boucle > 0 : t revient à 0 toutes les « boucle » secondes ; inactive ou mouvement réduit : image fixe à tFixe
-function useHorloge(actif = true, boucle = 0, tFixe = 2.1) {
-  const [t, setT] = useState(tFixe);
-  const [calme] = useState(reduit);
-  useEffect(() => {
-    if (!actif || calme) return undefined;
-    let id; const t0 = performance.now();
-    const f = now => { const s = (now - t0) / 1000; setT(boucle > 0 ? s % boucle : s); id = requestAnimationFrame(f); };
-    id = requestAnimationFrame(f);
-    return () => cancelAnimationFrame(id);
-  }, [actif, calme, boucle]);
-  return !actif || calme ? tFixe : t;
+// ══════════ 1. Le diapason et la balle ══════════
+// t0 : instant du coup de marteau (null : jamais) ; doigt : un doigt posé sur les branches
+export function SceneDiapason({ t0, doigt, t, etroit, on, invite }) {
+  const id = useId().replace(/:/g, ''), u = t0 === null || t0 === undefined ? 99 : t - t0, f = doigt || u > 90 ? 0 : Math.max(0.35, Math.exp(-u / 9)), d = 8 * f * Math.sin(2 * Math.PI * 4 * t), am = u < 0.18 ? -4 + 24 * (u / 0.18) : u < 0.5 ? 20 - 24 * (u - 0.18) / 0.32 : -4;
+  const balle = f * 24 * Math.abs(Math.sin(2 * Math.PI * 0.9 * t)) * Math.min(1, u / 0.3);
+  return <svg viewBox={`0 ${-haut(etroit)} 600 ${290 + haut(etroit)}`} role="img" style={SVG} aria-label={`Un diapason, une petite balle suspendue contre une branche et une personne qui écoute. ${f ? 'Les branches vibrent, la balle rebondit et la personne entend le son.' : doigt ? 'Un doigt est posé sur le diapason : il ne vibre plus, il n’y a plus de son.' : 'Le diapason ne vibre pas : il n’y a pas de son.'}`}>
+    <Decor id={id} y={-haut(etroit)} h={290}/><Table y={244}/>
+    <path d="M176,22 H330 M182,22 V244" stroke="#64748b" strokeWidth="6" strokeLinecap="round" opacity="0.55"/>
+    <Fronts x0={330} x1={470} y={118} t={t} force={f}/>
+    <g {...bouton(on, 'Frapper le diapason')}><rect x="40" y="20" width="250" height="224" fill="transparent"/>{invite && <Pulse x={104} y={112} r={42}/>}
+      <g transform="translate(92 226)"><Marteau a={am}/></g>
+      <rect x="196" y="222" width="80" height="24" rx="4" fill={`url(#${id}b)`} stroke="#7c4a1d" strokeWidth="2"/><g transform="translate(236 224)"><Fourche d={d} metal={`${id}m`}/></g></g>
+    <g transform={`rotate(${-balle} 294 22)`}><path d="M294,22 V74" stroke={GRIS} strokeWidth="2"/><circle cx="294" cy="87" r="14" fill="#fb923c" stroke="#9a3412" strokeWidth="2"/><path d="M286,81 q5,-5 10,-4" stroke="#fff" strokeWidth="2.5" fill="none" strokeLinecap="round"/></g>
+    {doigt && <g><path d="M150,54 H198 Q214,54 214,66 Q214,78 198,78 H150 Q128,92 100,90 V40 Q126,38 150,54 Z" fill="#f3c9a5" stroke="#9a5b34" strokeWidth="2.4"/><path d="M196,59 q12,0 13,7 q-1,6 -13,7 z" fill="#fde8d8" stroke="#c98d63"/></g>}
+    <Auditeur x={522} y={150} entend={f > 0}/>
+    <Txt x={236} y={276}>diapason</Txt><Txt x={318} y={62} c="#9a3412" a="start" halo>balle</Txt><Txt x={522} y={276}>{f ? 'son entendu' : 'silence'}</Txt>
+  </svg>;
 }
 
-const arc = (cx, cy, r, a0, a1) => {                              // arc de cercle (angles en degrés, 0° = vers la droite, sens horaire à l'écran)
-  const p = a => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
-  const [x0, y0] = p(a0), [x1, y1] = p(a1);
-  return `M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
-};
-
-// ---------- scène 1 : un diapason et un haut-parleur qui vibrent ----------
-export function SceneDiapason({ t = 0, vibre = true }) {
-  const cx = 110, a = vibre ? 7 * Math.sin(2 * Math.PI * 3 * t) : 0, b = vibre ? 4 * Math.sin(2 * Math.PI * 5 * t) : 0;
-  const op = k => (vibre ? 0.2 + 0.8 * Math.max(0, Math.sin(2 * Math.PI * (1.2 * t - k * 0.22))) : 0);
-  const R = [40, 62, 84];
-  return (
-    <svg viewBox="0 0 480 262" style={stl} role="img" aria-label={`À gauche, un diapason dont les deux branches ${vibre ? 'vont et viennent très vite' : 'sont immobiles'}. À droite, un haut-parleur dont la membrane ${vibre ? 'avance et recule' : 'est immobile'}.`}>
-      <line x1={cx - 12} y1="62" x2={cx - 12} y2="170" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="4 4"/>
-      <line x1={cx + 12} y1="62" x2={cx + 12} y2="170" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="4 4"/>
-      <path d={`M${cx - 12},170 Q${cx - 12},192 ${cx},192 Q${cx + 12},192 ${cx + 12},170`} fill="none" stroke="#64748b" strokeWidth="10" strokeLinecap="round"/>
-      <line x1={cx - 12} y1="170" x2={cx - 12 - a} y2="62" stroke="#64748b" strokeWidth="10" strokeLinecap="round"/>
-      <line x1={cx + 12} y1="170" x2={cx + 12 + a} y2="62" stroke="#64748b" strokeWidth="10" strokeLinecap="round"/>
-      <line x1={cx} y1="192" x2={cx} y2="226" stroke="#475569" strokeWidth="8" strokeLinecap="round"/>
-      {R.map((r, k) => <g key={k} opacity={op(k)}>
-        <path d={arc(cx + 22, 112, r, -48, 48)} fill="none" stroke={COL.bleu} strokeWidth="3.5" strokeLinecap="round"/>
-        <path d={arc(cx - 22, 112, r, 132, 228)} fill="none" stroke={COL.bleu} strokeWidth="3.5" strokeLinecap="round"/></g>)}
-      <text x={cx} y="252" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>Diapason</text>
-      <rect x="290" y="90" width="50" height="120" rx="6" fill="#334155"/>
-      <polygon points={`340,128 ${384 + b},84 ${384 + b},216 340,172`} fill="#94a3b8" stroke="#475569" strokeWidth="2.5"/>
-      <line x1={384 + b} y1="84" x2={384 + b} y2="216" stroke="#334155" strokeWidth="4"/>
-      {R.map((r, k) => <path key={k} d={arc(392, 150, r - 12, -50, 50)} fill="none" stroke={COL.bleu} strokeWidth="3.5" strokeLinecap="round" opacity={op(k)}/>)}
-      <text x="340" y="252" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>Haut-parleur</text>
-    </svg>);
+// ══════════ 2. L'air : des particules qui vont et viennent ══════════
+const COLS = 21, RANGS = 8, alea = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s) - 0.5; };
+const GRAINS = Array.from({ length: COLS * RANGS }, (_, k) => { const i = k % COLS, j = Math.floor(k / COLS); return { x: 146 + i * 15.6 + 7 * alea(k + 1), y: 62 + j * 20.5 + 9 * alea(k + 500) }; });
+const SUIVIE = { x: 292, y: 134 };
+export function SceneParticules({ t, etroit }) {
+  const id = useId().replace(/:/g, ''), w = 2 * Math.PI * 0.45, dep = x => 13 * Math.sin(w * t - 2 * Math.PI * (x - 120) / 158);
+  return <svg viewBox={`0 ${-haut(etroit)} 600 ${276 + haut(etroit)}`} role="img" style={SVG} aria-label="Un haut-parleur, des particules d’air et une personne qui écoute. Chaque particule va et vient autour de sa place. Les zones où les particules sont serrées avancent du haut-parleur vers l’oreille.">
+    <Decor id={id} y={-haut(etroit)} h={276}/>
+    <ellipse cx="60" cy="214" rx="56" ry="6" fill={ENCRE} opacity="0.14"/><g transform="translate(10 60)"><HautParleur dep={2 * Math.sin(w * t)}/></g>
+    {GRAINS.map((g, k) => (Math.hypot(g.x - SUIVIE.x, g.y - SUIVIE.y) < 13 ? null : <circle key={k} cx={g.x + dep(g.x)} cy={g.y} r="4.6" fill="#38bdf8" stroke={BLEU} strokeWidth="1.2"/>))}
+    <path d={`M${SUIVIE.x},44 V226`} stroke={ORANGE} strokeWidth="2" strokeDasharray="6 5"/><circle cx={SUIVIE.x + dep(SUIVIE.x)} cy={SUIVIE.y} r="9" fill="#fb923c" stroke="#7c2d12" strokeWidth="2.4"/>
+    <path d={`M${SUIVIE.x - 14},${SUIVIE.y + 20} h28 m-28,0 l7,-5 m-7,5 l7,5 m21,-5 l-7,-5 m7,5 l-7,5`} stroke={ORANGE} strokeWidth="2.6" fill="none" strokeLinecap="round"/>
+    <Auditeur x={544} y={122} entend/>
+    <Txt x={60} y={244}>haut-parleur</Txt><Txt x={SUIVIE.x} y={246} c={ORANGE}>place de repos</Txt><Txt x={SUIVIE.x} y={34} c={ORANGE} halo>une particule d’air</Txt><Txt x={544} y={244}>oreille</Txt>
+    <Txt x={300} y={268} s={16} c={GRIS}>mouvement très ralenti, particules agrandies</Txt>
+  </svg>;
 }
 
-// ---------- scène 2 : la vibration se transmet de particule en particule ----------
-const VPX = 130, LAM = 100;                                       // vitesse (px/s) et distance entre deux « paquets » de particules, pour le dessin
-const COLS = 14, LIGNES = 5, X0 = 80, DX = 28, Y0 = 82, DY = 30, IP = 7, JP = 2, A_PART = 9;
-export function SceneAir({ t = 2.1 }) {
-  const T0 = LAM / VPX, plaque = 6 * Math.sin(2 * Math.PI * t / T0);
-  const dep = x0 => {                                             // déplacement d'une particule dont la place de repos est x0
-    const retardPx = x0 - 50, atteint = t * VPX - retardPx;
-    if (atteint <= 0) return 0;
-    const g = Math.min(1, atteint / 24);
-    return A_PART * g * Math.sin(2 * Math.PI * (t / T0 - retardPx / LAM));
-  };
-  const xp = X0 + IP * DX;
-  return (
-    <svg viewBox="0 0 480 284" style={stl} role="img" aria-label="Une rangée de particules d’air. Un haut-parleur à gauche pousse les particules voisines, qui poussent les suivantes : la vibration avance vers l’oreille à droite. Une particule est colorée en orange et un trait pointillé marque sa place de repos.">
-      <text x="14" y="36" fontSize="18" fontWeight="700" fill={COL.encre}>haut-parleur</text>
-      <text x="448" y="36" fontSize="26" textAnchor="middle">👂</text>
-      <rect x={40 + plaque} y="62" width="12" height="164" rx="3" fill="#334155"/>
-      <line x1={xp} y1="62" x2={xp} y2="226" stroke={COL.orange} strokeWidth="2" strokeDasharray="5 5"/>
-      {Array.from({ length: LIGNES }, (_, j) => Array.from({ length: COLS }, (_, i) => {
-        const x0 = X0 + i * DX, est = i === IP && j === JP;
-        return <circle key={`${i}-${j}`} cx={x0 + dep(x0)} cy={Y0 + j * DY} r={est ? 7 : 5} fill={est ? COL.orange : '#38bdf8'} stroke={est ? '#7c2d12' : '#0369a1'} strokeWidth={est ? 2 : 1}/>;
-      }))}
-      <text x={xp} y="248" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.orange}>place de repos</text>
-      <circle cx="30" cy="270" r="5" fill="#38bdf8" stroke="#0369a1"/>
-      <text x="42" y="275" fontSize="18" fill="#334155">une particule d’air (la orange est à suivre)</text>
-    </svg>);
+// ══════════ 3. La caisse de résonance ══════════
+export function SceneCaisse({ pose, t, etroit, on, invite }) {
+  const id = useId().replace(/:/g, ''), v = Math.sin(2 * Math.PI * 4 * t), x = pose ? 250 : 112, y = pose ? 164 : 196;
+  return <svg viewBox={`0 ${-haut(etroit)} 600 ${290 + haut(etroit)}`} role="img" style={SVG} aria-label={pose ? 'Le diapason est posé sur la caisse en bois. La caisse vibre aussi et le son reçu est fort.' : 'Le diapason vibre, tenu à la main à côté de la caisse en bois. Le son reçu est faible.'}>
+    <Decor id={id} y={-haut(etroit)} h={290}/><Table y={244}/>
+    {pose ? <Fronts x0={356} x1={478} y={196} t={t} n={5} h0={24} h1={64}/> : <Fronts x0={150} x1={236} y={70} t={t} n={3} force={0.12} h1={34}/>}
+    <g {...bouton(on, pose ? 'Reprendre le diapason en main' : 'Poser le diapason sur la caisse')}><rect x="60" y="-10" width="300" height="254" fill="transparent"/>
+      <g transform={pose ? `translate(0 ${0.9 * v})` : undefined}><path d="M176,166 L198,152 H352 V230 L334,244 H176 Z" fill="#8a5420" stroke="#5b3413" strokeWidth="2"/><rect x="176" y="166" width="158" height="78" fill={`url(#${id}b)`} stroke="#5b3413" strokeWidth="2.4"/><path d="M334,166 L352,152 V230 L334,244 Z" fill="#3b1d08" stroke="#5b3413" strokeWidth="2"/><path d="M186,184 q70,-8 140,2 M186,206 q60,8 140,-2 M186,226 q70,-6 140,2" fill="none" stroke="#92602a" strokeWidth="1.8" opacity="0.7"/>
+        {pose && <path d={`M186,${161 - 4 * v} q32,${-9 * v} 64,0 M264,${161 + 4 * v} q32,${9 * v} 64,0`} fill="none" stroke={ORANGE} strokeWidth="3" strokeLinecap="round"/>}</g>
+      {invite && <Pulse x={112} y={110} r={48}/>}
+      <g transform={`translate(${x} ${y}) scale(0.92)`}><Fourche d={6 * v} metal={`${id}m`}/></g>
+      {!pose && <path d="M92,176 q-10,14 -4,34 l14,32 h34 l8,-34 q4,-26 -8,-34 q-8,-4 -10,6 l-2,10 q-14,-2 -12,-12 q-8,-12 -20,-2 z" fill="#f3c9a5" stroke="#9a5b34" strokeWidth="2.4"/>}</g>
+    <Niveau x={446} y={26} n={pose ? 0.9 : 0.18} t={t}/><path d="M516,88 V108" stroke="#1e293b" strokeWidth="4"/><g transform="translate(516 122) scale(0.98)"><Micro x={0} y={0}/><path d="M0,60 V122 M-26,122 H26" stroke="#334155" strokeWidth="5" strokeLinecap="round"/></g>
+    <Txt x={255} y={277}>caisse creuse en bois</Txt><Txt x={516} y={277}>micro</Txt>{!pose && <Txt x={90} y={277}>diapason</Txt>}
+  </svg>;
 }
 
-// ---------- scène 3 : une corde seule, puis une corde avec sa caisse de résonance ----------
-export function SceneCaisse({ t = 0 }) {
-  const s = Math.sin(2 * Math.PI * 4 * t), k = 1 + 0.015 * s;
-  const cordeG = `M46,140 Q123,${140 + 6 * s} 200,140`, cordeD = `M246,150 Q330,${150 + 6 * s} 414,150`;
-  const op = j => 0.25 + 0.75 * Math.max(0, Math.sin(2 * Math.PI * (1.3 * t - j * 0.2)));
-  return (
-    <svg viewBox="0 0 480 284" style={stl} role="img" aria-label="À gauche, une corde tendue seule qui vibre : elle met peu d’air en mouvement. À droite, la même corde fixée à une guitare : la caisse en bois vibre aussi et met beaucoup plus d’air en mouvement.">
-      <line x1="240" y1="20" x2="240" y2="250" stroke="#e2e8f0" strokeWidth="2"/>
-      <rect x="36" y="124" width="10" height="34" rx="3" fill="#78716c"/><rect x="200" y="124" width="10" height="34" rx="3" fill="#78716c"/>
-      <path d={cordeG} fill="none" stroke="#475569" strokeWidth="3" strokeLinecap="round"/>
-      <path d={arc(123, 140, 30, 255, 285)} fill="none" stroke={COL.bleu} strokeWidth="2.5" strokeLinecap="round" opacity={0.25 + 0.5 * Math.max(0, s)}/>
-      <path d={arc(123, 140, 30, 75, 105)} fill="none" stroke={COL.bleu} strokeWidth="2.5" strokeLinecap="round" opacity={0.25 + 0.5 * Math.max(0, s)}/>
-      <text x="123" y="250" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>Corde seule</text>
-      <g transform={`translate(348,150) scale(${k}) translate(-348,-150)`}>
-        <circle cx="352" cy="150" r="58" fill="#d6a45a" stroke="#7c4a14" strokeWidth="3"/>
-        <circle cx="296" cy="150" r="40" fill="#d6a45a" stroke="#7c4a14" strokeWidth="3"/>
-        <circle cx="352" cy="150" r="56" fill="#d6a45a"/><circle cx="296" cy="150" r="38" fill="#d6a45a"/>
-        <circle cx="338" cy="150" r="17" fill="#3b2a14"/>
-      </g>
-      <rect x="244" y="144" width="60" height="12" fill="#7c4a14"/>
-      <rect x="400" y="138" width="8" height="24" rx="2" fill="#3b2a14"/>
-      <path d={cordeD} fill="none" stroke="#f8fafc" strokeWidth="3" strokeLinecap="round"/>
-      <path d={cordeD} fill="none" stroke="#475569" strokeWidth="1.6" strokeLinecap="round"/>
-      {[0, 1, 2].map(j => <path key={j} d={arc(352, 150, 72 + j * 20, -42, 42)} fill="none" stroke={COL.bleu} strokeWidth="4" strokeLinecap="round" opacity={op(j)}/>)}
-      <text x="340" y="250" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>Corde + caisse</text>
-    </svg>);
+// ══════════ 4. La cloche à vide ══════════
+const BULLES = Array.from({ length: 70 }, (_, k) => ({ x: 108 + 150 * (alea(k + 40) + 0.5), y: 62 + 158 * (alea(k + 900) + 0.5), s: alea(k + 77) }));
+// air : de 0 à 1 ; tc : instant du dernier coup de pompe ; on : pomper
+export function SceneCloche({ air, t, tc, etroit, on, invite }) {
+  const id = useId().replace(/:/g, ''), u = tc === null || tc === undefined ? 9 : t - tc, pis = u < 0.7 ? 34 * Math.sin(Math.PI * u / 0.7) : 0, tr = 2.2 * Math.sin(2 * Math.PI * 7 * t), n = Math.round(70 * air);
+  return <svg viewBox={`0 ${-haut(etroit)} 600 ${290 + haut(etroit)}`} role="img" style={SVG} aria-label={`Un réveil sonne sous une cloche en verre reliée à une pompe. Il reste ${Math.round(100 * air)} % de l’air. ${air > 0 ? 'À l’extérieur, le son est ' + (air > 0.6 ? 'fort.' : 'affaibli.') : 'Le réveil vibre toujours, mais on n’entend plus rien à l’extérieur.'}`}>
+    <Decor id={id} y={-haut(etroit)} h={290}/><Table y={244}/>
+    <Fronts x0={300} x1={480} y={84} t={t} force={air} h0={12} h1={32}/>
+    <path d="M190,238 V254 H392 V226" fill="none" stroke="#1e293b" strokeWidth="9"/><path d="M190,238 V254 H392 V226" fill="none" stroke="#64748b" strokeWidth="5"/>
+    <rect x="70" y="230" width="226" height="14" rx="4" fill="#475569" stroke={ENCRE} strokeWidth="2"/>
+    <path d="M86,230 V118 Q86,34 183,34 Q280,34 280,118 V230 Z" fill="#fff" opacity="0.5"/>
+    {BULLES.slice(0, n).map((b, k) => { const dx = Math.abs(b.x - 183), top = 118 - 78 * Math.sqrt(Math.max(0, 1 - (dx / 92) ** 2)); return <circle key={k} cx={b.x + 6 * Math.sin(t * 2 + k)} cy={Math.max(b.y, top + 12) + 5 * Math.cos(t * 1.7 + 2 * k)} r="4" fill="#38bdf8" stroke={BLEU} opacity="0.85"/>; })}
+    <g transform={`translate(${183 + tr} 178)`}><path d="M-22,36 l-8,16 M22,36 l8,16" stroke={ENCRE} strokeWidth="6" strokeLinecap="round"/><circle cx="-22" cy="-42" r="15" fill="#f59e0b" stroke="#7c2d12" strokeWidth="2.4"/><circle cx="22" cy="-42" r="15" fill="#f59e0b" stroke="#7c2d12" strokeWidth="2.4"/><path d={`M0,-34 L${tr * 4},-54`} stroke={ENCRE} strokeWidth="5" strokeLinecap="round"/><circle r="42" fill="#dc2626" stroke="#7f1d1d" strokeWidth="2.4"/><circle r="32" fill="#fff" stroke="#7f1d1d" strokeWidth="2"/><path d="M0,0 V-22 M0,0 L15,9" stroke={ENCRE} strokeWidth="4" strokeLinecap="round"/>{[0, 1, 2, 3].map(k => <path key={k} d="M0,-29 V-25" transform={`rotate(${90 * k})`} stroke={ENCRE} strokeWidth="3"/>)}</g>
+    <path d="M-50,-22 q-8,12 -2,26 M-62,-30 q-13,20 -3,44 M50,-22 q8,12 2,26 M62,-30 q13,20 3,44" transform="translate(183 178)" fill="none" stroke={ORANGE} strokeWidth="3" strokeLinecap="round" opacity={0.6 + 0.4 * Math.sin(20 * t)}/>
+    <path d="M86,230 V118 Q86,34 183,34 Q280,34 280,118 V230" fill="none" stroke="#7dd3fc" strokeWidth="6"/><path d="M104,190 V120 Q106,72 142,56" fill="none" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity="0.8"/><circle cx="183" cy="28" r="8" fill="#bae6fd" stroke="#0284c7" strokeWidth="2"/>
+    <g {...bouton(on, 'Donner un coup de pompe')}><rect x="336" y="112" width="112" height="134" fill="transparent"/>{invite && <Pulse x={392} y={164} r={48}/>}
+      <path d={`M392,${180 - pis} V${138 - pis}`} stroke="#94a3b8" strokeWidth="7"/><rect x="360" y={126 - pis} width="64" height="15" rx="7" fill="#dc2626" stroke="#7f1d1d" strokeWidth="2"/><rect x="368" y="166" width="48" height="66" rx="5" fill={`url(#${id}m)`} stroke={ENCRE} strokeWidth="2"/><rect x="356" y="228" width="72" height="16" rx="3" fill="#334155" stroke={ENCRE} strokeWidth="2"/></g>
+    <Auditeur x={530} y={150} entend={air > 0}/>
+    <Txt x={156} y={281}>réveil sous cloche</Txt><Txt x={392} y={281}>pompe</Txt><Txt x={530} y={281}>{air > 0.6 ? 'son fort' : air > 0.25 ? 'son faible' : air > 0 ? 'son très faible' : 'silence'}</Txt>
+    <g transform="translate(332 8)"><rect width="150" height="34" rx="9" fill="#fff" stroke={BLEU} strokeWidth="2.4"/><Txt x={75} y={23} c={BLEU}>{air > 0 ? `air : ${Math.round(100 * air)}${NB}%` : 'plus d’air : vide'}</Txt></g>
+  </svg>;
 }
 
-// ---------- scène 4 : un réveil sous une cloche dont on retire l'air ----------
-const CLOCHE = Array.from({ length: 70 }, (_, i) => ({ x: 156 + alea(i) * 136, y: 84 + alea(i + 500) * 138 })).filter(p => Math.hypot(p.x - 220, p.y - 200) > 40);
-export function SceneCloche({ air = 100, t = 0 }) {
-  const n = Math.round(CLOCHE.length * air / 100), vib = 2.5 * Math.sin(2 * Math.PI * 9 * t), f = air / 100;
-  const op = k => (air < 3 ? 0 : f * (0.3 + 0.7 * Math.max(0, Math.sin(2 * Math.PI * (1.3 * t - k * 0.2)))));
-  return (
-    <svg viewBox="0 0 480 304" style={stl} role="img" aria-label={`Un réveil qui sonne est placé sous une cloche en verre reliée à une pompe. Il reste ${air} pour cent de l’air dans la cloche. Les particules d’air sont représentées par des points gris. À gauche, un auditeur et des arcs qui représentent le son entendu à l’extérieur.`}>
-      <text x="44" y="150" fontSize="28" textAnchor="middle">👂</text>
-      {[0, 1, 2].map(k => <path key={k} d={arc(150, 160, 28 + k * 18, 150, 210)} fill="none" stroke={COL.bleu} strokeWidth="4" strokeLinecap="round" opacity={op(k)}/>)}
-      <path d="M142,238 L142,128 Q142,66 222,66 Q302,66 302,128 L302,238 Z" fill="#f0f9ff" stroke={COL.bleu} strokeWidth="3.5"/>
-      <rect x="122" y="238" width="200" height="14" rx="3" fill="#94a3b8"/>
-      {CLOCHE.slice(0, n).map((p, i) => <circle key={i} cx={p.x + 1.4 * Math.sin(t * 7 + i)} cy={p.y + 1.4 * Math.cos(t * 6 + i)} r="3" fill="#64748b"/>)}
-      <g transform={`translate(${220 + vib},200)`}>
-        <circle r="24" fill="#fef3c7" stroke={COL.orange} strokeWidth="3"/>
-        <line x1="0" y1="0" x2="0" y2="-14" stroke={COL.encre} strokeWidth="3" strokeLinecap="round"/><line x1="0" y1="0" x2="10" y2="4" stroke={COL.encre} strokeWidth="3" strokeLinecap="round"/>
-        <path d="M-20,-18 Q-26,-30 -12,-32 Z" fill="#b91c1c"/><path d="M20,-18 Q26,-30 12,-32 Z" fill="#b91c1c"/>
-        <line x1="-16" y1="22" x2="-22" y2="31" stroke={COL.encre} strokeWidth="4" strokeLinecap="round"/><line x1="16" y1="22" x2="22" y2="31" stroke={COL.encre} strokeWidth="4" strokeLinecap="round"/>
-      </g>
-      <path d="M186,176 Q178,186 186,196" fill="none" stroke={COL.rouge} strokeWidth="3" strokeLinecap="round" opacity={0.5 + 0.5 * Math.sin(t * 40)}/>
-      <path d="M254,176 Q262,186 254,196" fill="none" stroke={COL.rouge} strokeWidth="3" strokeLinecap="round" opacity={0.5 + 0.5 * Math.cos(t * 40)}/>
-      <line x1="322" y1="245" x2="388" y2="245" stroke="#64748b" strokeWidth="6"/>
-      <rect x="388" y="212" width="64" height="66" rx="8" fill="#e2e8f0" stroke="#475569" strokeWidth="2.5"/>
-      <rect x="410" y={216 + 8 * (1 - f)} width="20" height="24" rx="3" fill="#475569"/>
-      <text x="222" y="40" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>cloche en verre</text>
-      <text x="420" y="298" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>pompe</text>
-      <text x="222" y="278" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>réveil qui sonne</text>
-    </svg>);
+// ══════════ 5. Le banc : deux micros et un écran ══════════
+const XB = d => 142 + 166 * d, VAIR = M.V_AIR / 1000;                    // d en mètres ; vitesse en m/ms
+const salve = u => (u < 0 ? 0 : 0.95 * Math.exp(-u / 0.42) * Math.sin(2 * Math.PI * 2.3 * u));
+// d : distance entre les micros (m) ; ms : temps écoulé depuis le passage au micro 1 moins 1 ms (null : pas encore de son ; ≥ 10 : enregistrement fini)
+export function SceneBanc({ d, ms, etroit, on, claquer, invite, dt, texte }) {
+  const id = useId().replace(/:/g, ''), ref = useRef(null), { prendre, gestes } = useGlisser(ref), fini = ms !== null && ms >= 10, p = ms === null ? 0 : borner(ms / 10, 0, 1), xs = ms === null ? 0 : XB((ms - 1) * VAIR), xE = XB(-VAIR), H = 360, x2 = XB(d), ferme = ms !== null && ms < 6;
+  const pose = v => on(Number(borner(Math.round(v * 10) / 10, 0.5, 2.5).toFixed(1)));
+  return <svg ref={ref} viewBox={`0 ${-haut(etroit)} 600 ${H + haut(etroit)}`} role="img" style={SVG} {...(on ? gestes : {})} aria-label={`Deux planchettes qui claquent, un micro 1 et un micro 2 distants de ${M.nbf(d, 2)} mètre. ${fini ? `Sur l’écran, le signal du micro 2 est en retard de ${M.nbf(dt, 1)} millisecondes.` : 'L’écran est prêt à enregistrer.'}`}>
+    <Decor id={id} y={-haut(etroit)} h={H}/>
+    <rect y="96" width="600" height="20" fill="#fde68a" stroke="#a16207" strokeWidth="1.5"/>{Array.from({ length: 27 }, (_, k) => <path key={k} d={`M${XB(k / 10)},96 v${k % 5 ? 5 : 9}`} stroke="#713f12" strokeWidth={k % 5 ? 1.2 : 2}/>)}
+    {ms !== null && !fini && xs < 600 && <path d={`M${xs},20 q12,30 0,62 M${xs - 12},28 q9,24 0,48`} fill="none" stroke={BLEU} strokeWidth="4.5" strokeLinecap="round"/>}
+    <g transform={`translate(${XB(0)} 26) scale(0.9)`}><Micro x={0} y={16}/></g>
+    <g {...(on ? { className: 'fo-poignee xa-poignee', role: 'slider', tabIndex: 0, 'data-micro': 2, 'aria-label': 'Position du micro 2', 'aria-valuemin': 0.5, 'aria-valuemax': 2.5, 'aria-valuenow': d, 'aria-valuetext': `${M.nbf(d, 2)} mètre`, onPointerDown: prendre(q => pose((q.X - 142) / 166)), onKeyDown: fleches(s => pose(d + 0.1 * s)) } : {})}><rect x={x2 - 30} y="-6" width="60" height="122" fill="transparent"/>{invite === 'micro' && <Pulse x={x2} y={48} r={38}/>}<g transform={`translate(${x2} 26) scale(0.9)`}><Micro x={0} y={16}/></g>{on && <path className="fo-anneau" d={`M${x2 - 24},84 l10,-7 v14 z M${x2 + 24},84 l-10,-7 v14 z`} fill={ORANGE} stroke="#fff" strokeWidth="1.5"/>}</g>
+    <path d={`M${XB(0) + 24},58 H${x2 - 24}`} stroke={ORANGE} strokeWidth="2.6"/><path d={`M${XB(0) + 18},58 l11,-6 v12 z M${x2 - 18},58 l-11,-6 v12 z`} fill={ORANGE}/><Txt x={(XB(0) + x2) / 2} y={49} s={18} c={ORANGE} halo>d = {M.nbf(d, 2)}{NB}m</Txt>
+    <g {...bouton(claquer, 'Claquer les deux planchettes')}><rect x="0" y="0" width="112" height="112" fill="transparent"/>{invite === 'clap' && <Pulse x={56} y={58} r={42}/>}
+      <g transform={`translate(${xE - 34} 58)`}><g transform={`rotate(${ferme ? 0 : -24} -26 32)`}><rect x="-26" y="-14" width="58" height="13" rx="3" fill={`url(#${id}b)`} stroke="#7c4a1d" strokeWidth="2"/></g><rect x="-26" y="1" width="58" height="13" rx="3" fill={`url(#${id}b)`} stroke="#7c4a1d" strokeWidth="2"/><path d="M-26,-12 V38 M-40,38 H-6" stroke="#475569" strokeWidth="5" strokeLinecap="round"/></g></g>
+    <Ecran y={116} base={1} pistes={[{ fonction: u => salve(u - 1), nom: 'micro 1', couleur: JAUNE, p }, { fonction: u => salve(u - 1 - dt), nom: 'micro 2', couleur: CYAN, p }]} curs={fini ? { c1: 1, c2: 1 + dt, fixe: true, texte: texte || `Δt = ${M.nbf(dt, 1)}${NB}ms` } : undefined}/>
+  </svg>;
 }
 
-// ---------- scène 5 : la même distance dans plusieurs milieux (course de sons, au ralenti) ----------
-// lanes : [{ id, nom, v, fond, trait }] ; d : distance commune (m) ; la voie la plus lente met 3 s à l'écran (boucle de 5 s)
-export function SceneCourse({ lanes, d, t = 4, titre = true }) {
-  const tau = t % 5, dts = lanes.map(l => (l.v ? d / l.v : Infinity));
-  const dtMax = Math.max(...dts.filter(isFinite), 1e-9), H = 56 + lanes.length * 82;
-  return (
-    <svg viewBox={`0 0 480 ${H}`} style={stl} role="img" aria-label={`Course de sons sur ${M.longueur(d)} : ${lanes.map(l => l.nom).join(', ')}. Un chronomètre est placé à l’arrivée de chaque tube. La scène est au ralenti.`}>
-      <defs><linearGradient id="se-verre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0.7"/><stop offset="0.45" stopColor="#fff" stopOpacity="0"/><stop offset="1" stopColor="#0f172a" stopOpacity="0.15"/></linearGradient>
-        <linearGradient id="se-fond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f8fafc"/><stop offset="1" stopColor="#e2e8f0"/></linearGradient>
-        <radialGradient id="se-bille" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#fff7ed"/><stop offset="0.5" stopColor="#fb923c"/><stop offset="1" stopColor="#9a3412"/></radialGradient></defs>
-      <rect x="0" y="0" width="480" height={H} fill="url(#se-fond)"/>
-      {titre && <text x="240" y="28" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>Même distance : {M.longueur(d)} (au ralenti)</text>}
-      {lanes.map((l, i) => {
-        const y0 = 56 + i * 82, fini = !isFinite(dts[i]);
-        const pos = fini ? 0 : Math.min(1, (tau / 3) * (dtMax / dts[i])), tChrono = fini ? null : Math.min(dts[i], dts[i] * pos);
-        const x = 118 + pos * 322, arrive = pos >= 1;
-        return <g key={l.id}>
-          <text x="10" y={y0 + 24} fontSize="18" fontWeight="700" fill={COL.encre}>{l.Nom || l.nom}</text>
-          <rect x="108" y={y0 + 4} width="342" height="26" rx="13" fill={l.fond} stroke={l.trait} strokeWidth="2"/>
-          <rect x="108" y={y0 + 4} width="342" height="26" rx="13" fill="url(#se-verre)"/>
-          <rect x="78" y={y0 + 2} width="28" height="30" rx="4" fill="#334155" stroke="#0f172a" strokeWidth="1.5"/><circle cx="92" cy={y0 + 17} r="8" fill="#64748b" stroke="#0f172a" strokeWidth="1.2"/><circle cx="92" cy={y0 + 17} r="3" fill="#cbd5e1"/>
-          <rect x="452" y={y0 + 6} width="14" height="22" rx="3" fill="#475569" stroke="#0f172a" strokeWidth="1.2"/>
-          {fini ? <text x="280" y={y0 + 23} fontSize="18" textAnchor="middle" fill={COL.rouge} fontWeight="700">rien ne se propage</text>
-            : <><circle cx={x} cy={y0 + 17} r="10" fill="url(#se-bille)" stroke="#7c2d12" strokeWidth="2"/>
-              {pos > 0.03 && !arrive && <path d={arc(x - 8, y0 + 17, 16, 150, 210)} fill="none" stroke={COL.orange} strokeWidth="3" strokeLinecap="round"/>}</>}
-          <text x="450" y={y0 + 52} fontSize="18" fontWeight="700" textAnchor="end" fill={arrive ? COL.vert : COL.gris} style={{ fontFamily: 'monospace' }}>
-            chrono : {fini ? '—' : M.duree(tChrono, 2)}</text>
-        </g>;
-      })}
-    </svg>);
+// ══════════ 6. La course : une seconde de trajet ══════════
+const Mobile = ({ id }) => { const f = { stroke: ENCRE, strokeWidth: 1.8, strokeLinejoin: 'round', strokeLinecap: 'round' }; switch (id) {
+  case 'velo': return <g {...f} fill="none"><circle cx="-34" cy="9" r="9" fill="#f8fafc"/><circle cx="-8" cy="9" r="9" fill="#f8fafc"/><path d="M-34,9 L-26,-4 H-12 L-8,9 M-26,-4 L-21,9 L-12,-4" stroke={ORANGE} strokeWidth="3"/><path d="M-27,-6 L-20,-18 L-12,-6 M-20,-18 l6,2" stroke={BLEU} strokeWidth="5"/><circle cx="-16" cy="-24" r="5" fill="#f3c9a5"/></g>;
+  case 'voiture': return <g {...f}><path d="M-62,10 V-2 L-50,-5 L-40,-16 H-20 L-10,-5 L0,0 V10 Z" fill="#dc2626"/><path d="M-46,-5 L-38,-13 H-31 V-5 Z M-28,-13 H-21 L-14,-5 H-28 Z" fill="#bae6fd"/><circle cx="-48" cy="11" r="7" fill="#1e293b"/><circle cx="-14" cy="11" r="7" fill="#1e293b"/></g>;
+  case 'tgv': return <g {...f}><path d="M-96,-12 H-34 Q-8,-10 0,12 H-96 Z" fill="#64748b"/><path d="M-96,4 H-4" stroke="#38bdf8" strokeWidth="4"/><path d="M-90,-7 h8 v7 h-8 z M-78,-7 h8 v7 h-8 z M-66,-7 h8 v7 h-8 z M-54,-7 h8 v7 h-8 z M-32,-8 q12,1 18,9 h-18 z" fill="#e0f2fe" strokeWidth="1"/></g>;
+  case 'avion': return <g {...f}><path d="M-88,-2 L-98,-22 H-86 L-70,-6 H-18 Q-2,-4 0,3 Q-4,9 -18,9 H-70 Q-84,8 -88,-2 Z" fill="#f8fafc"/><path d="M-52,3 L-74,20 H-62 L-30,4 Z" fill="#94a3b8"/><path d="M-62,-1 H-26" stroke={BLEU} strokeWidth="2.6" strokeDasharray="4 4"/></g>;
+  default: return <g fill="none" stroke={BLEU} strokeLinecap="round"><path d="M-6,-20 q12,20 0,40" strokeWidth="5"/><path d="M-19,-16 q10,16 0,32" strokeWidth="4" opacity="0.75"/><path d="M-31,-12 q8,12 0,24" strokeWidth="3" opacity="0.5"/></g>; } };
+const COUREURS = [['velo', 'vélo', 5], ['voiture', 'voiture', 25], ['tgv', 'TGV', 83], ['avion', 'avion de ligne', 250], ['son', 'son dans l’air', M.V_AIR]];
+// p : part de la seconde écoulée (0 à 1)
+export function SceneCourse({ p, etroit, on, invite }) {
+  const id = useId().replace(/:/g, ''), X = m => 112 + m * 1.26, L = 50;
+  return <svg viewBox={`0 ${-haut(etroit)} 600 ${320 + haut(etroit)}`} role="img" style={SVG} aria-label={p >= 1 ? 'Distances parcourues en une seconde : vélo 5 mètres, voiture 25 mètres, TGV 83 mètres, avion de ligne 250 mètres, son dans l’air 340 mètres.' : 'Un vélo, une voiture, un TGV, un avion de ligne et le son, sur la même ligne de départ.'}>
+    <Decor id={id} y={-haut(etroit)} h={320} c1="#e0f2fe" c2="#f8fafc"/>
+    {COUREURS.map(([k, n, v], i) => { const y = 12 + i * L, x = X(v * p), droite = k === 'son' || k === 'avion'; return <g key={k}><rect x="0" y={y} width="600" height={L - 4} fill={i % 2 ? '#e2e8f0' : '#f1f5f9'} opacity="0.9"/><path d={`M${X(0)},${y + 23} H${x}`} stroke={k === 'son' ? BLEU : '#94a3b8'} strokeWidth="5"/><g transform={`translate(${x} ${y + 25})`}><Mobile id={k}/></g>
+      <Txt x={droite ? X(0) + 8 : X(120)} y={y + 17} s={17} a="start" c={k === 'son' ? BLEU : ENCRE} halo>{n}</Txt>{p >= 1 && <Txt x={droite ? X(0) + 8 : X(120)} y={y + 40} s={17} a="start" c={ORANGE} halo>{v}{NB}m en 1{NB}s</Txt>}</g>; })}
+    <path d={`M${X(0)},8 V262`} stroke={ENCRE} strokeWidth="3" strokeDasharray="7 5"/>
+    {[0, 100, 200, 300].map(m => <g key={m}><path d={`M${X(m)},262 v8`} stroke={ENCRE} strokeWidth="2.4"/><Txt x={X(m)} y={287} s={16}>{m}{NB}m</Txt></g>)}<path d={`M${X(0)},262 H596`} stroke={ENCRE} strokeWidth="2.4"/>
+    <g {...bouton(on, 'Donner le départ')}><rect x="6" y="266" width="92" height="50" fill="transparent"/>{invite && <Pulse x={52} y={291} r={34}/>}<rect x="6" y="272" width="80" height="40" rx="12" fill={VERT} stroke="#14532d" strokeWidth="2"/><Txt x={46} y={298} s={16.5} c="#fff">{p > 0 ? 'rejouer' : 'départ'}</Txt></g>
+    <Txt x={590} y={311} a="end" c={ORANGE}>temps écoulé : {M.nbf(p, 1)}{NB}s</Txt>
+  </svg>;
 }
 
-// ---------- scène 6 : un claquement, deux micros et un chronomètre ----------
-// mode 'anim' : le son avance (d réglable) ; mode 'fixe' : image fixe avec le retard donné (dtTxt) ; vTxt : bandeau « vitesse mesurée » (facultatif)
-export function SceneDeuxMicros({ d, t = 0, mode = 'anim', dtTxt = null, dtReel = null, milieuId = 'air', vTxt = null }) {
-  const mil = M.milieu(milieuId), anim = mode === 'anim';
-  const x1 = 120, dpx = anim ? 40 + d * 3.2 : 210, x2 = x1 + dpx, xs = 56, PX = 110;
-  const tau = t % 5, xf = xs + PX * tau;
-  const dtR = dtReel ?? M.retard(d, M.V_AIR);
-  const prog = anim ? Math.max(0, Math.min(1, (xf - x1) / (x2 - x1))) : 1;
-  const lu = anim ? M.nbf(dtR * prog, 2) + `${NB}s` : dtTxt;
-  const op = k => 0.3 + 0.7 * Math.max(0, Math.sin(2 * Math.PI * (1.3 * t - k * 0.2)));
-  return (
-    <svg viewBox={`0 0 480 ${vTxt ? 296 : 252}`} style={stl} role="img" aria-label={`Un haut-parleur émet un claquement dans ${mil.nom}. Deux micros, distants de ${M.longueur(d)}, sont reliés à un chronomètre qui affiche le retard ${lu}.`}>
-      <rect x="150" y="8" width="180" height="50" rx="10" fill="#0f172a"/>
-      <text x="240" y="26" fontSize="18" textAnchor="middle" fill="#cbd5e1">Chronomètre</text>
-      <text x="240" y="50" fontSize="22" fontWeight="700" textAnchor="middle" fill="#86efac" style={{ fontFamily: 'monospace' }}>Δt = {lu}</text>
-      <rect x="8" y="72" width="464" height="80" rx="10" fill={mil.fond} stroke={mil.trait} strokeWidth="1.5"/>
-      <rect x="26" y="96" width="22" height="34" rx="4" fill="#334155"/><polygon points="48,106 66,94 66,132 48,120" fill="#94a3b8" stroke="#475569" strokeWidth="2"/>
-      {[x1, x2].map((x, i) => <g key={i}>
-        <line x1={x} y1="112" x2={x} y2="160" stroke="#475569" strokeWidth="4"/>
-        <circle cx={x} cy="106" r="12" fill="#fde68a" stroke={COL.orange} strokeWidth="3"/>
-        <text x={x} y="184" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>micro {i + 1}</text></g>)}
-      {anim && xf < x2 + 20 && [0, 1].map(k => xf - 12 * k > xs + 6 && <path key={k} d={arc(xf - 12 * k, 112, 20, -50, 50)} fill="none" stroke={COL.bleu} strokeWidth="4" strokeLinecap="round" opacity={op(k)}/>)}
-      {!anim && [0, 1, 2].map(k => <path key={k} d={arc(72 + k * 12, 112, 13, -50, 50)} fill="none" stroke={COL.bleu} strokeWidth="3.5" strokeLinecap="round" opacity={0.85 - 0.22 * k}/>)}
-      <line x1={x1} y1="204" x2={x2} y2="204" stroke={COL.orange} strokeWidth="3"/>
-      <polygon points={`${x1},204 ${x1 + 10},199 ${x1 + 10},209`} fill={COL.orange}/><polygon points={`${x2},204 ${x2 - 10},199 ${x2 - 10},209`} fill={COL.orange}/>
-      <text x={(x1 + x2) / 2} y="232" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.orange}>d = {M.longueur(d, 2).replace('.', ',')}</text>
-      {vTxt && <><rect x="110" y="250" width="260" height="36" rx="10" fill="#f0fdf4" stroke={COL.vert} strokeWidth="2"/>
-        <text x="240" y="274" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.vert}>{vTxt}</text></>}
-    </svg>);
+// ══════════ 7. L'orage (ou le feu d'artifice) ══════════
+// d : distance en km ; s : temps écoulé depuis l'éclair (null : rien) ; dtTxt, dTxt : textes imposés (défi) ; feu : feu d'artifice ; fixe : schéma sans échelle
+export function SceneOrage({ d = 2.04, s = null, etroit, on, lancer, invite, dtTxt, dTxt, feu, fixe }) {
+  const id = useId().replace(/:/g, ''), ref = useRef(null), { prendre, gestes } = useGlisser(ref), XO = 512, ECH = 122, x = fixe ? 130 : XO - d * ECH, Dt = d * 1000 / M.V_AIR, arrive = s !== null && s >= Dt, k = s === null ? 0 : Math.min(1, s / Dt), flash = s !== null && s < 0.5, front = x + k * (XO - 26 - x), sol = 236;
+  return <svg ref={ref} viewBox={`0 ${-haut(etroit)} 600 ${300 + haut(etroit)}`} role="img" style={SVG} {...(on ? gestes : {})} aria-label={`${feu ? 'Un feu d’artifice' : 'Un orage'} au loin et une personne qui écoute. ${dtTxt ? `Retard du son : ${dtTxt}.` : s === null ? 'Le chronomètre est à zéro.' : arrive ? `Le bruit est arrivé après ${M.nbf(Dt, 1)} secondes.` : 'Le son est en route.'}`}>
+    <Decor id={id} y={-haut(etroit)} h={300} c1={flash ? '#a5b4fc' : '#1e293b'} c2={flash ? '#eef2ff' : '#64748b'}/>
+    <path d={`M0,${sol} L60,196 L130,${sol - 16} L210,186 L300,${sol - 12} L390,200 L470,${sol - 14} L560,190 L600,${sol - 20} V${sol} Z`} fill="#334155"/><rect y={sol} width="600" height="64" fill="#3f6212"/><path d={`M0,${sol} H600`} stroke="#1a2e05" strokeWidth="2"/>
+    {s !== null && !arrive && <g fill="none" stroke="#fde68a" strokeLinecap="round">{[0, 14, 28].map(e => (front - e > x + 8 ? <path key={e} d={`M${front - e},${148 + e} q18,${44 - e} 0,${88 - 2 * e}`} strokeWidth={5 - e / 12} opacity={1 - e / 45}/> : null))}</g>}
+    <g transform={`translate(${XO + 14} 172) scale(0.72)`}><Auditeur x={0} y={0} entend={arrive}/></g>
+    {feu ? <g transform={`translate(${x} 92)`}>{Array.from({ length: 16 }, (_, i) => <g key={i} transform={`rotate(${22.5 * i})`}><path d="M0,-14 V-52" stroke={i % 2 ? '#f472b6' : JAUNE} strokeWidth="4" strokeLinecap="round" strokeDasharray="12 5"/><circle cy="-60" r="4" fill={i % 2 ? '#f9a8d4' : '#fde68a'}/></g>)}<circle r="7" fill="#fff"/><path d="M0,14 V140" stroke="#fef3c7" strokeWidth="2" strokeDasharray="3 7"/></g>
+      : <g {...(on ? { className: 'fo-poignee xa-poignee', role: 'slider', tabIndex: 0, 'data-nuage': 1, 'aria-label': 'Distance de l’orage', 'aria-valuemin': 0.3, 'aria-valuemax': 3.4, 'aria-valuenow': d, 'aria-valuetext': `${M.nbf(d, 1)} kilomètre`, onPointerDown: prendre(q => on(borner(Math.round((XO - q.X) / ECH * 10) / 10, 0.3, 3.4))), onKeyDown: fleches(q => on(borner(Number((d - 0.1 * q).toFixed(1)), 0.3, 3.4))) } : bouton(lancer, 'Déclencher l’éclair'))}>
+        <rect x={x - 70} y="8" width="140" height="120" fill="transparent"/>{invite && <Pulse x={x} y={66} r={50}/>}
+        {(flash || fixe) && <path d={`M${x + 4},92 L${x - 16},148 H${x} L${x - 14},${sol} L${x + 22},134 H${x + 6} L${x + 20},92 Z`} fill="#fef08a" stroke="#f59e0b" strokeWidth="2.4"/>}
+        <path className={on ? 'fo-anneau' : undefined} d={`M${x - 56},100 q-22,-4 -16,-26 q4,-14 20,-14 q2,-26 30,-26 q16,-18 38,-6 q20,2 22,22 q24,2 22,26 q-2,22 -24,24 z`} transform={`translate(${-2} 0)`} fill={flash ? '#e2e8f0' : '#94a3b8'} stroke="#334155" strokeWidth="2.6"/>
+        {on && <path d={`M${x - 24},72 l11,-7 v14 z M${x + 20},72 l-11,-7 v14 z`} fill={ENCRE}/>}</g>}
+    <g transform={`translate(${x > 270 ? 16 : 404} 12)`}><rect width="164" height="60" rx="10" fill={ENCRE} stroke="#94a3b8" strokeWidth="2"/><Txt x={82} y={22} s={16} c="#e2e8f0">retard du son</Txt><Txt x={82} y={49} s={22} c="#4ade80">Δt = {dtTxt || `${M.nbf(s === null ? 0 : Math.min(s, Dt), 1)}${NB}s`}</Txt></g>
+    <path d={`M${x + 4},262 H${XO + 10}`} stroke="#fdba74" strokeWidth="3"/><path d={`M${x - 2},262 l13,-6 v12 z M${XO + 16},262 l-13,-6 v12 z`} fill="#fdba74"/><Txt x={(x + XO) / 2} y={288} s={18} c="#fed7aa">d = {dTxt || '?'}</Txt>
+  </svg>;
 }
 
-// ---------- scène 9 : éclair et tonnerre (ou feu d'artifice et bruit) ----------
-// source : 'eclair' | 'feu' ; dtTxt : retard affiché (null : « ? ») ; dTxt : distance affichée (null : « ? »)
-export function SceneOrage({ source = 'eclair', dtTxt = null, dTxt = null }) {
-  const eclair = source === 'eclair';
-  return (
-    <svg viewBox="0 0 480 252" style={stl} role="img" aria-label={eclair ? `Un orage à gauche, un observateur à droite. Entre l’éclair et le tonnerre, le chronomètre indique ${dtTxt || 'un retard à lire'}. La distance entre l’orage et l’observateur est ${dTxt || 'à trouver'}.` : `Un feu d’artifice à gauche, un spectateur à droite. La distance est ${dTxt || 'à trouver'} et le retard du bruit est ${dtTxt || 'à trouver'}.`}>
-      <rect x="0" y="0" width="480" height="176" fill={eclair ? '#e2e8f0' : '#1e293b'}/>
-      <rect x="0" y="176" width="480" height="76" fill={eclair ? '#bbf7d0' : '#334155'}/>
-      {eclair ? <>
-        <ellipse cx="86" cy="52" rx="62" ry="26" fill="#64748b"/><ellipse cx="128" cy="62" rx="44" ry="20" fill="#475569"/><ellipse cx="54" cy="64" rx="38" ry="18" fill="#475569"/>
-        <polygon points="90,72 110,72 98,112 118,112 84,176 92,126 74,126" fill="#facc15" stroke="#a16207" strokeWidth="2"/>
-        <text x="86" y="198" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.encre}>éclair</text></>
-        : <>
-        {Array.from({ length: 10 }, (_, i) => <line key={i} x1={96 + 12 * Math.cos(i * Math.PI / 5)} y1={78 + 12 * Math.sin(i * Math.PI / 5)} x2={96 + 46 * Math.cos(i * Math.PI / 5)} y2={78 + 46 * Math.sin(i * Math.PI / 5)} stroke={i % 2 ? '#fde047' : '#fb923c'} strokeWidth="4" strokeLinecap="round"/>)}
-        <rect x="90" y="140" width="12" height="36" fill="#78716c"/>
-        <text x="96" y="198" fontSize="18" fontWeight="700" textAnchor="middle" fill="#f8fafc">explosion</text></>}
-      <circle cx="400" cy="128" r="11" fill="#fcd9b6" stroke="#7c4a14" strokeWidth="2"/><rect x="389" y="140" width="22" height="36" rx="5" fill="#2563eb"/>
-      <text x="400" y="198" fontSize="18" fontWeight="700" textAnchor="middle" fill={eclair ? COL.encre : '#f8fafc'}>observateur</text>
-      <rect x="196" y="12" width="190" height="62" rx="10" fill="#0f172a"/>
-      <text x="291" y="32" fontSize="18" textAnchor="middle" fill="#cbd5e1">{eclair ? 'Retard du tonnerre' : 'Retard du bruit'}</text>
-      <text x="291" y="62" fontSize="22" fontWeight="700" textAnchor="middle" fill="#86efac" style={{ fontFamily: 'monospace' }}>Δt = {dtTxt || '?'}</text>
-      <line x1="96" y1="224" x2="400" y2="224" stroke={COL.orange} strokeWidth="3" strokeDasharray="8 5"/>
-      <polygon points="96,224 106,219 106,229" fill={COL.orange}/><polygon points="400,224 390,219 390,229" fill={COL.orange}/>
-      <rect x="196" y="208" width="190" height="32" rx="8" fill="white" opacity="0.92"/>
-      <text x="291" y="232" fontSize="19" fontWeight="700" textAnchor="middle" fill={COL.orange}>d = {dTxt || '?'}</text>
-    </svg>);
+// ══════════ 8. Les tubes : même distance, milieux différents ══════════
+// lanes : [{ Nom, v (null : vide), fond, trait, dtTxt }] ; p : part de l'animation (0 à 1 : le plus lent arrive à 1) ; dTxt : distance écrite
+export function SceneTubes({ lanes, d, p, etroit, dTxt }) {
+  const id = useId().replace(/:/g, ''), max = Math.max(...lanes.map(l => (l.v ? d / l.v : 0))) || 1, L = 74, H = 60 + L * lanes.length, XA = 104, XF = 552;
+  return <svg viewBox={`0 ${-haut(etroit)} 600 ${H + haut(etroit)}`} role="img" style={SVG} aria-label={`Un coup est donné au bout d’un tube de ${dTxt} : ${lanes.map(l => `${l.Nom} : ${l.dtTxt || (l.v ? M.duree(d / l.v, 2) : 'le son ne passe pas')}`).join(' ; ')}.`}>
+    <Decor id={id} y={-haut(etroit)} h={H}/>
+    {lanes.map((l, i) => { const y = 12 + i * L, Dt = l.v ? d / l.v : Infinity, te = p * max, a = Math.min(1, te / Dt), x = XA + 8 + a * (XF - XA - 16), fini = a >= 1, coup = p > 0 && te < 0.12 * max; return <g key={l.Nom}>
+      <Txt x={8} y={y + 32} a="start" c={l.trait}>{l.Nom}</Txt>
+      <rect x={XA} y={y + 4} width={XF - XA} height="42" rx="10" fill={l.fond} stroke={l.trait} strokeWidth="3"/><path d={`M${XA + 12},${y + 12} H${XF - 12}`} stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.7"/>
+      {!l.v && <Txt x={(XA + XF) / 2} y={y + 31} c={GRIS}>aucune matière : le son ne passe pas</Txt>}
+      {l.v && p > 0 && !fini && [0, 11, 22].map(e => (x - e > XA + 6 ? <path key={e} d={`M${x - e},${y + 9} q9,16 0,32`} fill="none" stroke={ORANGE} strokeWidth={5 - e / 8} strokeLinecap="round" opacity={1 - e / 34}/> : null))}
+      <g transform={`translate(${coup ? XA - 10 : XA - 18} ${y + 25})`}><rect x="-12" y="-11" width="18" height="22" rx="4" fill="#1e293b"/></g>
+      <g transform={`translate(${XF + 20} ${y + 25})`}><circle r="15" fill={fini ? '#4ade80' : '#e2e8f0'} stroke={ENCRE} strokeWidth="2.4"/><path d="M-4,-7 q9,-2 8,6 q-1,6 -7,6" fill="none" stroke={ENCRE} strokeWidth="2.4"/></g>
+      {l.v && <Txt x={XF - 4} y={y + 65} a="end" c={VERT}>Δt = {l.dtTxt || (p > 0 ? M.duree(Math.min(te, Dt), 2) : `0${NB}s`)}</Txt>}</g>; })}
+    <path d={`M${XA + 6},${H - 32} H${XF - 6}`} stroke={ORANGE} strokeWidth="2.6"/><path d={`M${XA},${H - 32} l12,-6 v12 z M${XF},${H - 32} l-12,-6 v12 z`} fill={ORANGE}/><Txt x={(XA + XF) / 2} y={H - 10} s={18} c={ORANGE}>d = {dTxt}</Txt>
+  </svg>;
 }
-
-// ---------- scène 10 : conversion m/s ↔ km/h (règle graduée) ----------
-export function SceneConversion() {
-  const X = v => 30 + 14 * v, vals = [0, 5, 10, 15, 20, 25, 30];
-  return (
-    <svg viewBox="0 0 480 226" style={stl} role="img" aria-label="Deux règles graduées l’une au-dessus de l’autre. En haut des vitesses en mètres par seconde de 0 à 30, en bas les mêmes vitesses en kilomètres par heure de 0 à 108. Chaque valeur du haut est multipliée par 3,6 pour obtenir celle du bas : 10 mètres par seconde font 36 kilomètres par heure.">
-      <text x="30" y="26" fontSize="18" fontWeight="700" fill={COL.bleu}>en m/s</text>
-      <text x="30" y="214" fontSize="18" fontWeight="700" fill={COL.orange}>en km/h</text>
-      <line x1={X(0)} y1="62" x2={X(30)} y2="62" stroke={COL.bleu} strokeWidth="3"/><line x1={X(0)} y1="150" x2={X(30)} y2="150" stroke={COL.orange} strokeWidth="3"/>
-      {vals.map(v => <g key={v}>
-        <line x1={X(v)} y1="62" x2={X(v)} y2="150" stroke={v === 10 ? COL.vert : '#cbd5e1'} strokeWidth={v === 10 ? 3.5 : 1.5} strokeDasharray={v === 10 ? '0' : '4 4'}/>
-        <line x1={X(v)} y1="54" x2={X(v)} y2="70" stroke={COL.bleu} strokeWidth="3"/><line x1={X(v)} y1="142" x2={X(v)} y2="158" stroke={COL.orange} strokeWidth="3"/>
-        <text x={X(v)} y="46" fontSize="18" fontWeight={v === 10 ? 800 : 600} textAnchor="middle" fill={COL.bleu}>{v}</text>
-        <text x={X(v)} y="182" fontSize="18" fontWeight={v === 10 ? 800 : 600} textAnchor="middle" fill={COL.orange}>{M.nbf(v * 3.6, 0)}</text></g>)}
-      <text x="140" y="112" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.orange}>× 3,6 ↓</text>
-      <text x="360" y="112" fontSize="18" fontWeight="700" textAnchor="middle" fill={COL.bleu}>÷ 3,6 ↑</text>
-    </svg>);
-}
-
-// ---------- scène 11 : des vitesses courantes comparées (barres, en m/s) ----------
-export function SceneVitesses({ lignes = ['pieton', 'velo', 'voiture', 'tgv', 'avion', 'son', 'lumiere'] }) {
-  const L = M.VITESSES.filter(v => lignes.includes(v.id)), H = 12 + L.length * 46 + 8 + (lignes.includes('lumiere') ? 24 : 0);
-  return (
-    <svg viewBox={`0 0 480 ${H}`} style={stl} role="img" aria-label={`Des vitesses courantes comparées par des barres : ${L.map(v => `${v.nom} ${v.id === 'lumiere' ? '3,0 fois 10 puissance 8 mètres par seconde' : `${v.ms} mètres par seconde, soit ${v.kmh} kilomètres par heure`}`).join(' ; ')}.`}>
-      {L.map((v, i) => {
-        const y = 28 + i * 46, son = v.id === 'son', lum = v.id === 'lumiere', w = Math.max(4, v.ms / 340 * 440);
-        return <g key={v.id}>
-          <text x="20" y={y} fontSize="18" fontWeight="700" fill={son ? COL.orange : COL.encre}>{v.nom}</text>
-          <text x="460" y={y} fontSize="18" textAnchor="end" fill={son ? COL.orange : '#334155'}>
-            {lum ? `3,0${NB}×${NB}10⁸${NB}m/s` : `${M.nbf(v.ms, v.ms < 10 ? (v.ms === 5 ? 0 : 1) : 0)}${NB}m/s = ${M.entier(v.kmh)}${NB}km/h`}</text>
-          {lum ? <><line x1="20" y1={y + 12} x2="440" y2={y + 12} stroke={COL.rouge} strokeWidth="6" strokeDasharray="14 8"/><polygon points={`460,${y + 12} 440,${y + 3} 440,${y + 21}`} fill={COL.rouge}/><text x="20" y={y + 40} fontSize="18" fill={COL.rouge}>hors échelle : ≈ 900 000 fois plus vite</text></>
-            : <rect x="20" y={y + 7} width={w} height="10" rx="5" fill={son ? COL.orange : COL.bleu}/>}
-        </g>;
-      })}
-    </svg>);
-}
-
-// ---------- versions animées (chaque composant a sa propre horloge : seule la scène est redessinée à chaque image) ----------
-export function DiapasonAnime({ vibre }) { const t = useHorloge(true, 0, 0.1); return <SceneDiapason t={t} vibre={vibre}/>; }
-export function AirAnime() { const t = useHorloge(true, 0, 2.1); return <SceneAir t={t}/>; }
-export function CaisseAnime() { const t = useHorloge(true, 0, 0.1); return <SceneCaisse t={t}/>; }
-export function ClocheAnime({ air }) { const t = useHorloge(true, 0, 0.1); return <SceneCloche air={air} t={t}/>; }
-export function CourseAnime({ lanes, d, titre = true }) { const t = useHorloge(true, 5, 4); return <SceneCourse lanes={lanes} d={d} t={t} titre={titre}/>; }
-export function MicrosAnime({ d }) { const t = useHorloge(true, 5, 4); return <SceneDeuxMicros d={d} t={t} mode="anim"/>; }
+export const StyleEmission = () => <style>{`.se3-clic { cursor: pointer; outline: none; } .se3-clic:focus-visible > rect:first-child { stroke: #0f172a; stroke-width: 3; stroke-dasharray: 6 4; }`}</style>;
