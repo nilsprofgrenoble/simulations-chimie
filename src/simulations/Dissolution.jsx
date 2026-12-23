@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suivi";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, IndiceDefi, avecIndices } from "../commun";
+  BoutonsModes, ARetenir, ExempleResolu, lireProgression, lireNombre, proche, IndiceDefi, avecIndices, Frac } from "../commun";
 import { Fiole } from "./solutionsVue";
 import { fr, SOLUTES, soluteDe, concentration, massePeser, dissolution, teinte } from "./solutionsModele";
 import { Pic, sansEmoji } from "../Pictos";
-import { useHorloge, Commandes } from "./lentilleMinceAnim";
+import DissolutionVivante from "./DissolutionVivante";
 import { FicheVocab, FicheConc, FicheTriangle, FicheProtocole, FicheSolub } from "./DissolutionFiches";
 import { AnimationDissolution } from "./Sol1Animation";
 
@@ -29,37 +29,6 @@ const VOLUMES = [50, 100, 200, 250, 500];
 const SEL = { width: '100%', minHeight: 42, padding: '6px 8px', borderRadius: 10, border: `1.5px solid ${KIT.bord}`, fontSize: 15, background: 'white', color: KIT.txt };
 const Choix = ({ nom, val, set, options }) => <label style={{ display: 'block', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>{nom}<select value={val} onChange={e => set(e.target.value)} aria-label={nom} style={{ ...SEL, marginTop: 2 }}>{options.map(([k, l]) => <option key={k} value={k}>{sansEmoji(l)}</option>)}</select></label>;
 const DEFAUT = { sol: 'KMnO4', V: 250, m: 0.1 };
-
-function Dissolution({ P, anim = null }) {
-  const s = soluteDe(P.sol), d = dissolution(P.m, P.V, s.sol), t = d.t;
-  // rejeu (exploration) : le solide du fond se dissout peu à peu, les points se répandent et la couleur se renforce
-  const f0 = anim ? Math.min(1, anim.t / 4.5) : 1, f = 1 - (1 - f0) * (1 - f0);
-  const ptsFin = P.m <= 0 ? 0 : Math.round(60 + 160 * Math.pow(d.dissous / d.max, 0.3)), pts = Math.round(ptsFin * f);
-  // masse dissoute, concentration et solide restant suivent le rejeu : dissous + restant = masse introduite à chaque instant
-  const mAff = d.dissous * f, tAff = t * f, reste = Math.max(0, P.m - mAff);
-  // tas de solide : taille de départ (tout est introduit) → taille finale (0 si tout se dissout), évolution continue
-  const taille = g => (g > 1e-9 ? Math.min(1, 0.3 + g / Math.max(d.max, 1e-9)) : 0);
-  const solFin = taille(d.solide), solide = P.m > 0 ? solFin + (taille(P.m) - solFin) * (1 - f) : 0;
-  return (
-    <svg viewBox="0 0 560 300" width="100%" role="img" aria-label={`Fiole de ${P.V} mL contenant ${fr(P.m, 2)} g de ${s.nom}`} style={{ display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
-      <Fiole cx={122} niveau={1} couleur={s.couleur} alpha={teinte(s.id === 'KMnO4' ? tAff : tAff / 40)} pts={pts} solide={solide} volume={P.V} id="d" pale couleurPts={s.point}/>
-      <g fontSize="14" fill="#0f172a">
-        <text x="248" y="36" fontWeight="800">Soluté : {s.court}</text><text x="248" y="54" fontSize="12.5" fill={KIT.txt2}>{s.nom}</text>
-        <text x="248" y="76">Solvant : eau</text>
-        <text x="248" y="96">Solution : {s.court} dans l’eau</text>
-        <line x1="248" y1="108" x2="540" y2="108" stroke={KIT.bord} strokeWidth="1.5"/>
-        <text x="248" y="128">masse dissoute m = <tspan fontWeight="800">{fr(mAff, 2)} g</tspan></text>
-        <text x="248" y="152">volume V = <tspan fontWeight="800">{P.V} mL</tspan> = {fr(P.V / 1000, 3)} L</text>
-        <text x="248" y="184" fontSize="14.5" fontWeight="800" fill="#0f766e">t = m / V = {fr(mAff, 2)} / {fr(P.V / 1000, 3)} = {fr(tAff, tAff < 1 ? 2 : 1)} g/L</text>
-        <text x="248" y="212" fontSize="13" fill={KIT.txt2}>Solubilité à 20 °C : environ {s.sol} g/L</text>
-        <text x="248" y="232" fontSize="13" fill={KIT.txt2}>→ au plus {fr(d.max, 1)} g dissous dans {P.V} mL</text>
-        {anim && f < 1 && P.m > 0 && <text x="248" y="262" fontSize="13.5" fontWeight="800" fill={ORANGE}>Solide restant au fond : {fr(reste, 1)} g</text>}
-        {!(anim && f < 1) && d.sature && <text x="248" y="262" fontSize="13.5" fontWeight="800" fill={ORANGE}>Saturée : {fr(d.solide, 1)} g restent solides</text>}
-        {!(anim && f < 1) && !d.sature && P.m > 0 && <text x="248" y="262" fontSize="14" fontWeight="700" fill={VERT}>✓ Tout le solide est dissous</text>}
-      </g>
-      <text x="548" y="292" textAnchor="end" fontSize="10.5" fill="#64748b">le nombre de points n’est pas à l’échelle</text>
-    </svg>);
-}
 
 // ---------- protocole : fiole jaugée, étape par étape ----------
 const PROTO = [
@@ -139,8 +108,8 @@ function nouveauDefi(type, prec) {
   return { ...base, m, max };
 }
 function evaluer(d) {
-  if (d.type === 'masse') { const x = lireNombre(d.reps.v), ok = isFinite(x) && proche(x, d.m, 0.02); return { ok, lignes: [[ok, ok ? 'Masse correcte.' : 'Revois : m = t × V, avec V en litres (mL ÷ 1000).']] }; }
-  if (d.type === 'conc') { const x = lireNombre(d.reps.v), ok = isFinite(x) && proche(x, d.t, 0.02); return { ok, lignes: [[ok, ok ? 'Concentration correcte.' : 'Revois : t = m / V, avec V en litres (mL ÷ 1000).']] }; }
+  if (d.type === 'masse') { const x = lireNombre(d.reps.v), ok = isFinite(x) && proche(x, d.m, 0.02); return { ok, lignes: [[ok, ok ? 'Masse correcte.' : 'Revois : m = t × V, avec V en litres (1000 mL = 1 L).']] }; }
+  if (d.type === 'conc') { const x = lireNombre(d.reps.v), ok = isFinite(x) && proche(x, d.t, 0.02); return { ok, lignes: [[ok, ok ? 'Concentration correcte.' : 'Revois : la masse divisée par le volume, avec V en litres (1000 mL = 1 L).']] }; }
   const sat = d.m > d.max, o1 = d.reps.sat === sat; let o2 = true;
   const lignes = [[o1, o1 ? 'Bonne réponse sur la saturation.' : sat ? 'La masse dépasse ce que l’eau peut dissoudre : la solution sera saturée.' : 'La masse reste sous la limite : tout se dissout.']];
   if (sat) { const x = lireNombre(d.reps.v); o2 = isFinite(x) && proche(x, d.m - d.max, 0.04); lignes.push([o2, o2 ? 'Masse de solide restant correcte.' : `Revois : solide restant = masse introduite − masse maximale dissoute.`]); }
@@ -177,7 +146,7 @@ function VoletDefi({ defi, setDefi, changerType }) {
         {res.ok && <div style={{ color: VERT, fontWeight: 700, marginTop: 4 }}><Pic n="party"/>Défi réussi !</div>}</div>}
       {defi.solution && <div style={{ marginTop: 8, fontSize: 13.5, color: KIT.txt, background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 6, padding: '6px 8px', lineHeight: 1.55 }}>
         {defi.type === 'masse' && <>m = t × V = {fr(defi.t, defi.t < 1 ? 2 : 0)} × {fr(defi.V / 1000, 3)} = <strong>{fr(defi.m, 3)} g</strong>.</>}
-        {defi.type === 'conc' && <>t = m / V = {fr(defi.m, 3)} / {fr(defi.V / 1000, 3)} = <strong>{fr(defi.t, defi.t < 1 ? 2 : 0)} g/L</strong>.</>}
+        {defi.type === 'conc' && <>t = <Frac haut="m" bas="V"/> = <Frac haut={fr(defi.m, 3)} bas={fr(defi.V / 1000, 3)}/> = <strong>{fr(defi.t, defi.t < 1 ? 2 : 0)} g/L</strong>.</>}
         {defi.type === 'sature' && <>Masse maximale dissoute : {s.sol} × {fr(defi.V / 1000, 3)} = {fr(defi.max, 1)} g. {sat ? <>Comme {fr(defi.m, 1)} g {'>'} {fr(defi.max, 1)} g, il reste <strong>{fr(defi.m - defi.max, 1)} g</strong> de solide.</> : <>Comme {fr(defi.m, 1)} g {'<'} {fr(defi.max, 1)} g, tout se dissout.</>}</>}
       </div>}
     </div>);
@@ -196,7 +165,6 @@ export function SimulationDissolution() {
   const [proto, setProto] = useState({ n: 0, msg: null, err: 0 });
   const [hypoOuv, setHypoOuv] = useState(false);
   const enGuide = mode === 'guide', enDefi = mode === 'defi' && !!defi, enExplore = mode === 'explore';
-  const LA = useHorloge(6.5, true), animD = enExplore && (LA.joue || LA.t > 0) ? LA : null;
   const s = soluteDe(P.sol);
   const Pdefi = enDefi && defi.type === 'sature' && defi.verifie ? { sol: defi.sol, V: defi.V, m: defi.m } : null;
 
@@ -266,6 +234,7 @@ export function SimulationDissolution() {
   function changerMode(md) { setMode(md); if (md === 'defi') lancer(defi ? defi.type : 'masse', null); }
 
   const maxM = Math.round(s.sol * P.V / 1000 * 1.6 * 100) / 100, pasM = maxM > 30 ? 0.5 : maxM > 3 ? 0.05 : 0.01;
+  const ajouter = () => setP(p => ({ ...p, m: Math.min(maxM, Math.round((p.m + Math.max(pasM, maxM / 40)) * 100) / 100) }));
   const controles = (
     <div style={{ marginTop: 8 }}>
       <Choix nom="Soluté" val={P.sol} set={v => setP(p => { const x = SOLUTES.find(y => y.id === v); return { ...p, sol: v, m: Math.min(p.m, Math.round(x.sol * p.V / 1000 * 1.6 * 100) / 100) }; })} options={SOLUTES.map(x => [x.id, x.court])}/>
@@ -286,7 +255,7 @@ export function SimulationDissolution() {
   const planche = (
     <div style={styleBoite}>
       <Choix nom="Atelier" val={atelier} set={setAtelier} options={[['dissolution', '🧪 Dissoudre'], ['protocole', '🥼 Protocole de la fiole']]}/>
-      {atelier === 'dissolution' ? <><Dissolution P={P} anim={animD}/>{enExplore && <div style={{ marginTop: 6 }}><div style={{ fontSize: 12.5, color: KIT.txt2, lineHeight: 1.45 }}>Regardez le solide se dissoudre : les particules se répartissent dans toute la solution, qui se colore.</div><Commandes L={LA}/></div>}{controles}</> : <><Protocole P={P} proto={proto} setProto={setProto}/>{controles}</>}
+      {atelier === 'dissolution' ? <><DissolutionVivante P={P} onAjouter={ajouter}/>{controles}</> : <><Protocole P={P} proto={proto} setProto={setProto}/>{controles}</>}
     </div>);
   const aEssayer = (
     <div style={styleBoite}>
@@ -324,7 +293,7 @@ export function SimulationDissolution() {
       <div className={`dl-l1${mode !== 'explore' ? ' cote' : ''}`}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {enDefi && <div style={styleBoite}><VoletDefi defi={defi} setDefi={setDefi} changerType={t2 => lancer(t2, defi)}/></div>}
-          {enDefi && Pdefi && <div style={styleBoite}><Dissolution P={Pdefi}/></div>}
+          {enDefi && Pdefi && <div style={styleBoite}><DissolutionVivante P={Pdefi}/></div>}
           {!enDefi && planche}
         </div>
         {enGuide ? <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/> : enDefi ? panneauHypo : null}
