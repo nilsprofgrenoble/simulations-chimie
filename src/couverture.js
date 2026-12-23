@@ -17,7 +17,7 @@
 //  S7 Formulation) ; une partie = une question du référentiel (« Comment… ? »), regroupée quand deux questions vont ensemble.
 //  QHSSE (S4) n'est pas compté : il est transversal et traité dans les autres simulations.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '22 décembre 2026';
+export const DATE_COUVERTURE = '23 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -277,7 +277,7 @@ export const COUVERTURE = [
     { th: 'Matière et matériaux', t: 'Réactions chimiques acido-basiques (STI2D)', e: 'avenir' },
     { th: OND, t: 'Notion d’onde : spectre d’amplitude, transmission d’un signal (STI2D)', e: 'ok', chap: 'sti2-onde' },
     { th: OND, t: 'Ondes sonores (STI2D)', e: 'ok', chap: 'sti2-son' },
-    { th: OND, t: 'Ondes électromagnétiques (STI2D)', e: 'avenir' },
+    { th: OND, t: 'Ondes électromagnétiques (STI2D)', e: 'ok', chap: 'sti2-em' },
   ] },
 ];
 

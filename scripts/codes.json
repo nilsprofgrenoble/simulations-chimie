@@ -4828,5 +4828,15 @@
  "77:plausible:sti1corr-val-tige-intacte": "VAL1202",
  "77:plausible:sti1corr-val-equation-zinc": "VAL1203",
  "77:plausible:sti1corr-val-aluminium": "VAL1204",
- "36:sti1corr-calcul": "REA478"
+ "36:sti1corr-calcul": "REA478",
+ "34:sti2ant-sapp-portail": "SAPP1135",
+ "34:sti2ant-sapp-echelle": "SAPP1136",
+ "37:prevoir:sti2ant-ana-bateau": "ANA2015",
+ "37:prevoir:sti2ant-ana-porte": "ANA2016",
+ "37:prevoir:sti2ant-ana-micros": "ANA2017",
+ "37:prevoir:sti2ant-ana-tige": "ANA2018",
+ "77:plausible:sti2ant-val-drone": "VAL1205",
+ "77:plausible:sti2ant-val-talkie": "VAL1206",
+ "77:plausible:sti2ant-val-porteuse": "VAL1207",
+ "36:sti2ant-calcul": "REA479"
 }

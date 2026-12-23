@@ -3478,6 +3478,38 @@ function genSti1sigCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Valeur moyenne : aire sous la courbe pendant une période, divisée par la période.', 'Sinusoïde sans composante continue : U_eff = frac(U_max|√2).', 'La valeur efficace sert à prévoir une puissance, pas la valeur moyenne.'] };
 }
+// Sim 482 (terminale STI2D) : longueur d'onde, fréquence ou longueur d'antenne : expression littérale puis un seul calcul
+function genSti2antCalcul() {
+  const fr = (a, b) => <Frac haut={a} bas={b}/>; let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir;
+  const cas = tire(['lambda', 'frequence', 'quart', 'demi']), C8 = <>3,00 × 10⁸{NB}m/s</>, cel = <>Donnée : c = {C8}.</>;
+  if (cas === 'lambda' || cas === 'frequence') {
+    const [objet, f, lam, nf] = tire([['Un micro sans fil', 500, 0.6, 0], ['Une radio FM', 100, 3, 0], ['Une radio marine', 150, 2, 0], ['Une radio DAB+', 200, 1.5, 0], ['Une télévision', 600, 0.5, 0], ['Une box Wi-Fi', 2400, 0.125, 0], ['Un modèle réduit d’avion', 40, 7.5, 0], ['Une liaison 5G', 3750, 0.08, 0]]), dl = lam < 0.2 ? 3 : 2;
+    if (cas === 'lambda') {
+      vrai = lam; unite = 'm'; quoi = 'la longueur d’onde λ'; intro = <>{objet} utilise une onde de fréquence f = <b>{FM.nbf(f, nf)} × 10⁶{NB}Hz</b>. {cel}</>;
+      opts = [<>λ = {fr('c', 'f')}</>, <>λ = {fr('f', 'c')}</>, <>λ = c × f</>, <>λ = c − f</>]; aide = <>Plus la fréquence est grande, plus la longueur d’onde est petite : f est au dénominateur.</>;
+      pieges = [[f / 300, 'Le quotient est inversé : c est au numérateur.'], [lam * 1e6, 'N’oubliez pas la puissance de 10 de la fréquence.'], [lam * 1e3, 'Vérifiez les puissances de 10.'], [lam * 100, 'La réponse est demandée en mètres.']];
+      expl = <>λ = {fr('3,00 × 10⁸', `${f} × 10⁶`)} = <b>{FM.nbf(lam, dl)}{NB}m</b>.</>;
+    } else {
+      vrai = f; unite = 'MHz'; quoi = 'la fréquence f'; intro = <>{objet} utilise une onde de longueur d’onde λ = <b>{FM.nbf(lam, dl)}{NB}m</b>. {cel} Rappel : 1{NB}MHz = 10⁶{NB}Hz.</>;
+      opts = [<>f = {fr('c', 'λ')}</>, <>f = {fr('λ', 'c')}</>, <>f = c × λ</>, <>f = c − λ</>]; aide = <>Plus la longueur d’onde est grande, plus la fréquence est petite : λ est au dénominateur.</>;
+      pieges = [[300 * lam, 'Il faut diviser par la longueur d’onde, pas multiplier.'], [f * 1e6, 'C’est la valeur en hertz : convertissez-la en mégahertz.'], [f / 1e3, 'C’est la valeur en gigahertz : la réponse est demandée en mégahertz.']];
+      expl = <>f = {fr('3,00 × 10⁸', FM.nbf(lam, dl))} = {FM.nbf(f, 0)} × 10⁶{NB}Hz = <b>{FM.nbf(f, 0)}{NB}MHz</b>.</>;
+    }
+    retenir = ['Dans le vide ou dans l’air, la longueur d’onde est le quotient de c par la fréquence.', 'Fréquence en hertz, longueur d’onde en mètres.'];
+  } else {
+    const q = cas === 'quart', n = q ? 4 : 2, [objet, lam] = tire([['un micro sans fil', 60], ['une radio marine', 192], ['une radio DAB+', 144], ['un talkie-walkie', 67], ['un portail', 34.6], ['un compteur connecté', 34.4], ['une radio amateur', 206], ['une télévision', 52]]), dl = lam % 1 ? 1 : 0;
+    vrai = lam / n; unite = 'cm'; quoi = 'la longueur ℓ de l’antenne'; intro = <>Une antenne <b>{q ? 'quart d’onde' : 'demi-onde'}</b> est fabriquée pour {objet}. L’onde a une longueur d’onde λ = <b>{FM.nbf(lam, dl)}{NB}cm</b>.</>;
+    opts = [<>ℓ = {fr('λ', n)}</>, <>ℓ = {n} × λ</>, <>ℓ = {fr('λ', q ? 2 : 4)}</>, <>ℓ = λ − {n}</>]; aide = q ? <>Quatre antennes mises bout à bout couvrent une longueur d’onde.</> : <>Deux antennes mises bout à bout couvrent une longueur d’onde.</>;
+    pieges = [[lam * n, 'L’antenne est plus petite que la longueur d’onde : il faut diviser.'], [lam / (q ? 2 : 4), q ? 'C’est une demi-onde : prenez le quart.' : 'C’est un quart d’onde : prenez la moitié.'], [vrai / 100, 'La réponse est demandée en centimètres.']];
+    expl = <>ℓ = {fr(FM.nbf(lam, dl), n)} = <b>{FM.nbf(vrai, 1)}{NB}cm</b>.</>;
+    retenir = ['Antenne quart d’onde : une tige, le quart de λ.', 'Antenne demi-onde : deux brins, la moitié de λ.'];
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir };
+}
 // Sim 481 (première STI2D) : épaisseur d'acier perdue, ou durée d'une anode sacrificielle : expression littérale puis un seul calcul
 function genSti1corrCalcul() {
   const fr = (a, b) => <Frac haut={a} bas={b}/>; let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir, question;
@@ -11099,6 +11131,7 @@ const FAMILLES_BRUTES = [
   { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
+  { id: 'sti2ant-calcul', groupe: 'Formules', titre: 'Longueur d’onde, fréquence ou longueur d’une antenne : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2antCalcul, domaine: 'Ondes électromagnétiques et antennes (Tle STI2D)' },
   { id: 'sti2choix-calcul', groupe: 'Formules', titre: 'Énergie stockée ou capacité d’une batterie : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2choixCalcul, domaine: 'Énergie stockée, piles et accumulateurs (Tle STI2D)' },
   { id: 'sti2accu-calcul', groupe: 'Formules', titre: 'Masse formée dans un accumulateur : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2accuCalcul, domaine: 'Accumulateur, charge et décharge (Tle STI2D)' },
   { id: 'sti2pac-calcul', groupe: 'Formules', titre: 'Masse de dihydrogène consommée : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pacCalcul, domaine: 'Pile à combustible (Tle STI2D)' },

@@ -203,7 +203,7 @@ const CHAPITRES_TSTI2D = [
   { id: 'sti2-acido-basique', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧪 Réactions chimiques acido-basiques', sims: [], domaines: [], aVenir: true },
   { id: 'sti2-onde', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '〰️ Notion d’onde', sims: [474], domaines: ['Spectre d’un signal périodique (Tle STI2D)'] },
   { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [474, 475, 476], domaines: ['Spectre d’un signal périodique (Tle STI2D)', 'Niveau sonore et audition (Tle STI2D)', 'Isolation acoustique (Tle STI2D)'] },
-  { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [], domaines: [], aVenir: true },
+  { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [482], domaines: ['Ondes électromagnétiques et antennes (Tle STI2D)'] },
 ];
 // Niveaux en préparation (absents de NIVEAUX_CHAPITRES : ni accueil, ni « Je m'entraîne », ni choix de niveau de Mes classes ; menu de l'administrateur seulement)
 export const NIVEAUX_EN_PREPARATION = [];   // vide depuis le 21 déc. 2026 (TSTI2D publiée)
