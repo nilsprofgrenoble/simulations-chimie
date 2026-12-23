@@ -1,4 +1,5 @@
 /* eslint-disable no-irregular-whitespace -- espaces insécables écrites telles quelles devant les unités et autour du signe = */
+import NoyauxVivants from "./NoyauxVivants";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
@@ -241,6 +242,7 @@ export function SimulationNucleaire() {
   const ELEM_EX = M.Z_LISTE.filter(Z => M.ISOTOPES[Z].length >= 2);
   const iso = M.isotopesDe(ex.Z), sit = M.situation(ex.sit), nat = M.nature(sit.nature), cons = M.CONSERVE[sit.nature];
   const rx = sit.reaction ? R[sit.reaction] : null, bil = rx ? M.bilan(rx) : null;
+  const rxAnim = sit.reaction ?? (sit.id === 'soleil' ? 'dt' : sit.id === 'centrale' ? 'fissionSr' : null);
   const dessinSit = rx ? <DessinReaction id={rx.id} /> : sit.id === 'soleil' ? <DessinReaction id="dt" /> : sit.id === 'centrale' ? <DessinReaction id="fissionSr" /> : null;
   const noteDessin = !rx && dessinSit ? <div style={{ fontSize: 13.5, color: KIT.txt2, marginTop: 4 }}>Exemple d’une réaction {sit.id === 'soleil' ? 'de fusion, plus simple que celles du Soleil' : 'de fission'}.</div> : null;
   const explorIsotopes = (
@@ -262,6 +264,7 @@ export function SimulationNucleaire() {
         <select value={ex.sit} onChange={e => setEx(s => ({ ...s, sit: e.target.value }))} style={sel}>{M.SITUATIONS.map(s => <option key={s.id} value={s.id}>{s.court}</option>)}</select></label>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Choisissez une situation : la simulation donne sa nature, ce qui est conservé et pourquoi.</div>
       <SituationAffiche s={sit} />
+      {rxAnim && <NoyauxVivants reaction={R[rxAnim]} />}
       {dessinSit && <div style={{ marginTop: 8 }}>{dessinSit}{noteDessin}</div>}
       <div style={{ marginTop: 8 }}>
         <LigneMesure nom="Nature" valeur={nat.nom} couleur={sit.nature === 'nucleaire' ? COL.orange : sit.nature === 'chimique' ? COL.vert : COL.bleu} />
