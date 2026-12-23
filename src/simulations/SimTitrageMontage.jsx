@@ -24,7 +24,8 @@ function Pastille({ x, y, n, etat }) {   // etat : 'actif' | 'fait' | ''
 }
 
 export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, titrant, grandeur, electrode, refSigle, valeur, ionPX, iseOk = true,
-  etape = '', faits = {}, onZone = () => {}, teinteIndic = null, nomIndic = '' }) {
+  etape = '', faits = {}, onZone = () => {}, teinteIndic = null, nomIndic = '',
+  verse = false, goutte = 0, anime = true, couleurImpact = null }) {
   const calculSeul = grandeur === 'pX' && !iseOk;
   // burette
   const bx = 201, bHaut = 22, bBas = 196, gradH = bBas - bHaut - 8;
@@ -33,6 +34,9 @@ export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, t
   const gx = 140, dx = 262, yHaut = 232, yFond = 300;
   const remplis = Math.min(1, (Vtot0 + V) / (Vtot0 + Vb));
   const yLiq = yFond - 14 - remplis * 38;
+  // solution incolore : dessinée en bleu pâle, pour que le niveau se voie (convention des schémas de dosage du site)
+  const clair = /^#f[0-9a-f]f[0-9a-f]f[0-9a-f]$/i.test(couleurBurette), liqBur = clair ? '#bfdbfe' : couleurBurette, liqGoutte = clair ? '#60a5fa' : couleurBurette;
+  const yBout = bBas + 34, coule = verse && V < Vb;
   const appareil = grandeur === 'pH' ? 'pH-mètre' : grandeur === 'sigma' ? 'conductimètre' : grandeur === 'E' ? 'millivoltmètre' : 'ionomètre';
   const ex = 172, plonge = yFond - 16;
   const clic = id => ({ onClick: () => onZone(id), style: { cursor: 'pointer' }, role: 'button', tabIndex: 0, 'aria-label': ZONES[id].titre, 'data-zone': id,
@@ -64,15 +68,15 @@ export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, t
       <g {...clic('burette')}>
         <rect x="186" y="14" width="30" height="226" fill="transparent"/>
         <rect x={bx - 7} y={bHaut} width="14" height={bBas - bHaut} rx="3" fill="#fff" stroke={VERRE}/>
-        <rect x={bx - 6} y={niveau} width="12" height={bBas - niveau} fill={couleurBurette}/>
-        <path d={`M${bx - 6},${niveau} Q${bx},${niveau + 4} ${bx + 6},${niveau}`} fill="#fff" opacity=".7"/>
+        <rect data-niveau="1" x={bx - 6} y={niveau} width="12" height={bBas - niveau} fill={liqBur}/>
+        <path d={`M${bx - 6},${niveau} Q${bx},${niveau + 4} ${bx + 6},${niveau}`} fill="#fff" stroke="#1e3a8a" strokeWidth="1.2"/>
         {Array.from({ length: 26 }, (_, i) => { const y = bHaut + 6 + i * gradH / 25; const g = i % 5 === 0; return <g key={i}><line x1={bx - 7} x2={bx - 7 + (g ? 7 : 4)} y1={y} y2={y} stroke="#475569" strokeWidth={g ? 1 : 0.6}/>
           {g && <text x={bx + 9} y={y + 3} fontSize="7.5" fill="#475569">{Math.round(i * Vb / 25)}</text>}</g>; })}
         <rect x={bx - 7} y={bHaut} width="14" height={bBas - bHaut} rx="3" fill="url(#mt-verre)"/>
         <rect x={bx - 4} y={bBas} width="8" height="14" fill="#f1f5f9" stroke={VERRE}/>
-        <ellipse cx={bx} cy={bBas + 7} rx="13" ry="4" fill="#2563eb" stroke="#1e3a8a"/>
-        <path d={`M${bx - 3},${bBas + 14} L${bx - 1},${bBas + 34} L${bx + 1},${bBas + 34} L${bx + 3},${bBas + 14} Z`} fill="#fff" stroke={VERRE}/>
-        {V > 0 && V < Vb && <ellipse cx={bx} cy={bBas + 40} rx="2" ry="3" fill={couleurBurette === '#ffffff' ? '#bae6fd' : couleurBurette} stroke="#94a3b8" strokeWidth=".5"/>}
+        <ellipse cx={bx} cy={bBas + 7} rx="13" ry="4" fill={coule ? '#15803d' : '#2563eb'} stroke={coule ? '#14532d' : '#1e3a8a'}/>
+        <path d={`M${bx - 3},${bBas + 14} L${bx - 1},${bBas + 34} L${bx + 1},${bBas + 34} L${bx + 3},${bBas + 14} Z`} fill={V < Vb ? liqBur : '#fff'} stroke={VERRE}/>
+        {!coule && V > 0 && V < Vb && <ellipse cx={bx} cy={yBout + 4} rx="2" ry="3" fill={liqGoutte} stroke="#94a3b8" strokeWidth=".5"/>}
         <text x="226" y="36" fontSize="11.5" fontWeight="700" fill={TXT}>{titrant || 'burette'}</text>
         <text x="226" y="50" fontSize="10.5" fill="#475569">{`V = ${String(V.toFixed(1)).replace('.', ',')} mL`}</text>
       </g>
@@ -85,13 +89,25 @@ export default function SchemaMontage({ V, Vb, Vtot0, couleur, couleurBurette, t
           {couleur.voile && <><rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill={couleur.voile.c} opacity={couleur.voile.a}/>
             <rect x={gx} y={yLiq} width={dx - gx} height={yFond - yLiq} fill="url(#mt-grains)" opacity={couleur.voile.a}/></>}
           <line x1={gx} x2={dx} y1={yLiq} y2={yLiq} stroke="#fff" strokeWidth="1.5" opacity=".8"/>
-          <rect x="220" y={yFond - 9} width="22" height="5" rx="2.5" fill="#f8fafc" stroke="#94a3b8"/>
+          {/* excès local de titrant à l'endroit où tombent les gouttes : il disparaît avec l'agitation */}
+          {coule && couleurImpact && <ellipse cx={bx} cy={yLiq + 7} rx="20" ry="9" fill={couleurImpact} opacity=".8">
+            {anime && <><animate attributeName="rx" values="7;27;12" dur="0.9s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;.35;.85" dur="0.9s" repeatCount="indefinite"/></>}</ellipse>}
+          <rect x="220" y={yFond - 9} width="22" height="5" rx="2.5" fill="#f8fafc" stroke="#64748b">
+            {anime && verse && <><animate attributeName="width" values="22;5;22" dur="0.45s" repeatCount="indefinite"/><animate attributeName="x" values="220;228.5;220" dur="0.45s" repeatCount="indefinite"/></>}</rect>
         </g>
         <path d={`M${gx - 6},${yHaut - 6} Q${gx - 1},${yHaut - 3} ${gx + 3},${yHaut} L${gx + 5},${yFond - 7} Q${gx + 5},${yFond} ${gx + 12},${yFond} L${dx - 12},${yFond} Q${dx - 5},${yFond} ${dx - 5},${yFond - 7} L${dx - 3},${yHaut} L${dx},${yHaut - 3}`} fill="url(#mt-verre)" stroke={VERRE} strokeWidth="1.8"/>
         {[0, 1, 2].map(i => <line key={i} x1={dx - 14} x2={dx - 7} y1={yFond - 16 - i * 14} y2={yFond - 16 - i * 14} stroke="#94a3b8"/>)}
         <rect x="122" y="302" width="160" height="20" rx="6" fill="url(#mt-socle)" stroke="#64748b"/>
         <rect x="132" y="306" width="24" height="10" rx="2" fill="#0f2a1c"/><circle cx="262" cy="312" r="5.5" fill="#cbd5e1" stroke="#475569"/><circle cx="246" cy="312" r="4" fill="#cbd5e1" stroke="#475569"/>
       </g>
+      {/* gouttes : en continu pendant le versement, une seule pour « 1 goutte » */}
+      {anime && coule && <g pointerEvents="none" data-gouttes="1">
+        {[0, 1, 2].map(k => <circle key={k} cx={bx} cy={yBout + 3} r="2.6" fill={liqGoutte}><animate attributeName="cy" from={yBout + 3} to={yLiq} dur="0.45s" begin={`${k * 0.15}s`} repeatCount="indefinite"/></circle>)}
+        <ellipse cx={bx} cy={yLiq} rx="4" ry="1.5" fill="none" stroke="#1d4ed8" strokeWidth="1.2"><animate attributeName="rx" values="3;20" dur="0.45s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="0.45s" repeatCount="indefinite"/></ellipse>
+      </g>}
+      {anime && !coule && goutte > 0 && <circle key={goutte} pointerEvents="none" cx={bx} cy={yBout + 3} r="2.8" fill={liqGoutte} opacity="0">
+        <animate attributeName="cy" from={yBout + 3} to={yLiq} dur="0.4s" begin="indefinite" ref={el => el && el.beginElement && el.beginElement()}/>
+        <animate attributeName="opacity" values="1;1;0" dur="0.45s" begin="indefinite" ref={el => el && el.beginElement && el.beginElement()}/></circle>}
       {/* ── 3 : électrodes et appareil ── */}
       <g {...clic('suivi')}>
         <rect x="8" y="84" width="112" height="74" fill="transparent"/><rect x="150" y="150" width="40" height="140" fill="transparent"/>
