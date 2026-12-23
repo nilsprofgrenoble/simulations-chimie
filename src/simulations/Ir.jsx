@@ -59,10 +59,14 @@ const SchemaPrincipe = () => (
 const W = 600, H = 336, MX = 60, MY = 42, MB = 76;
 const X = s => MX + (I.SIGMA_MAX - s) / (I.SIGMA_MAX - I.SIGMA_MIN) * (W - MX - 32);
 const Y = t => MY + (100 - t) / 100 * (H - MY - MB);
-function SpectreIR({ courbes, marques = [], titre, empreinte = true }) {
+function SpectreIR({ courbes, marques = [], titre, empreinte = true, lecteur = false }) {
+  const [rep, setRep] = useState(null);
   const ticks = []; for (let s = I.SIGMA_MIN; s <= I.SIGMA_MAX; s += 100) ticks.push(s);
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', background: '#fff', borderRadius: 8 }} role="img"
+  const poser = ev => { const r = ev.currentTarget.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * W; setRep(Math.round(Math.min(I.SIGMA_MAX, Math.max(I.SIGMA_MIN, I.SIGMA_MAX - (x - MX) / (W - MX - 32) * (I.SIGMA_MAX - I.SIGMA_MIN))) / 10) * 10); };
+  const gestes = lecteur ? { onPointerDown: ev => { ev.currentTarget.setPointerCapture(ev.pointerId); poser(ev); }, onPointerMove: ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) poser(ev); } } : {};
+  const pt = lecteur && rep != null ? courbes[0].pts.reduce((m, p) => (Math.abs(p[0] - rep) < Math.abs(m[0] - rep) ? p : m)) : null;
+  const trace = (
+    <svg {...gestes} className={lecteur ? 'sans-zoom' : undefined} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', display: 'block', background: '#fff', borderRadius: 8, ...(lecteur ? { touchAction: 'pan-y', cursor: 'crosshair', userSelect: 'none' } : {}) }} role="img"
       aria-label={`${titre || 'Spectre d’absorption infrarouge'} : transmittance en pourcentage en fonction du nombre d’onde de 4000 à 500 cm moins un, l’axe étant orienté de la droite vers la gauche${courbes.map(c => ` ; courbe ${c.nom}`).join('')}`}>
       <rect x={X(1500)} y={MY} width={X(500) - X(1500)} height={H - MY - MB} fill="#f1f5f9" opacity={empreinte ? 1 : 0}/>
       {empreinte && <g textAnchor="middle" fontSize="21" fill={GRIS}><text x={(X(1500) + X(500)) / 2} y={H - MB - 38}>empreinte</text><text x={(X(1500) + X(500)) / 2} y={H - MB - 10}>digitale</text></g>}
@@ -74,7 +78,14 @@ function SpectreIR({ courbes, marques = [], titre, empreinte = true }) {
       {courbes.map((c, i) => <polyline key={i} fill="none" stroke={c.c} strokeWidth="2" points={c.pts.map(([s, t]) => `${X(s).toFixed(1)},${Y(t).toFixed(1)}`).join(' ')}/>)}
       {marques.map((m, i) => <g key={i}><line x1={X(m.s)} y1={Y(m.t) - 4} x2={X(m.s)} y2={Y(m.t) - 24} stroke={m.c || ROUGE} strokeWidth="2"/><text x={X(m.s)} y={Y(m.t) - 28} textAnchor="middle" fontSize="21" fontWeight="700" fill={m.c || ROUGE}>{m.txt}</text></g>)}
       <g fontSize="21" fontWeight="700">{courbes.length > 1 && courbes.map((c, i) => <text key={i} x={W - 14} y={MY + 22 + i * 26} textAnchor="end" fill={c.c}>{c.nom}</text>)}</g>
+      {pt && <g pointerEvents="none"><line x1={X(rep)} y1={MY} x2={X(rep)} y2={H - MB} stroke={ROUGE} strokeWidth="2" strokeDasharray="6 4"/><circle cx={X(rep)} cy={Y(pt[1])} r="8" fill="#fff" stroke={ROUGE} strokeWidth="3"/></g>}
     </svg>);
+  if (!lecteur) return trace;
+  return (
+    <div>
+      {trace}
+      <div role="status" aria-live="polite" style={{ fontSize: 14, color: KIT.txt, textAlign: 'center', marginTop: 4, minHeight: 22 }}>{pt ? <>Repère : <strong>σ = {rep}{NB}cm⁻¹</strong>, T = <strong>{nbf(pt[1], 0)}{NB}%</strong></> : 'Touchez le spectre et faites glisser pour lire une bande.'}</div>
+    </div>);
 }
 const courbe = (mol, nom, c = BLEU, bruit = 0) => ({ nom: nom || mol.nom, c, pts: I.spectre(mol, 5, bruit) });
 const TableBandes = () => (
@@ -242,7 +253,7 @@ export function SimulationIr() {
   const exploreOxydation = (
     <div style={styleBoite}>
       <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 6, lineHeight: 1.5 }}>On oxyde le menthol (alcool) en menthone (cétone). Faites avancer la réaction et regardez le <strong>spectre du mélange</strong> : à partir de quel avancement ne voit-on plus la bande O–H ?</div>
-      <SpectreIR courbes={[{ nom: `mélange à ${conv} % de conversion`, c: BLEU, pts: ptsMix }, { nom: 'menthol pur', c: '#94a3b8', pts: I.spectre(M.menthol, 5, 0) }]} titre="Spectre du mélange menthol / menthone"/>
+      <SpectreIR courbes={[{ nom: `mélange à ${conv} % de conversion`, c: BLEU, pts: ptsMix }, { nom: 'menthol pur', c: '#94a3b8', pts: I.spectre(M.menthol, 5, 0) }]} titre="Spectre du mélange menthol / menthone" lecteur/>
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14, color: KIT.txt, marginTop: 8 }}><span style={{ flex: '1 1 160px' }}>Conversion du menthol</span><input type="range" min="0" max="100" step="5" value={conv} onChange={e => setConv(parseInt(e.target.value))} aria-label="Conversion du menthol en pourcentage" style={{ flex: '2 1 140px', minHeight: 32 }}/><strong>{conv}{NB}%</strong></label>
       <div role="status" aria-live="polite" style={{ fontSize: 14, color: KIT.txt, marginTop: 6, lineHeight: 1.6 }}>
         Bande O–H (3300{NB}cm⁻¹) : absorption de <strong>{nbf(profOH, 0)}{NB}%</strong> — <strong style={{ color: ohVisible ? ROUGE : VERT }}>{ohVisible ? 'bien visible' : 'quasi invisible'}</strong>. Bande C=O (1715{NB}cm⁻¹) : <strong>{nbf(profCO, 0)}{NB}%</strong> — {profCO > 10 ? 'bien visible' : 'quasi invisible'}.
@@ -256,7 +267,7 @@ export function SimulationIr() {
   const exploreMystere = (
     <div style={styleBoite}>
       <div style={{ fontSize: 14, color: KIT.txt, marginBottom: 6, lineHeight: 1.5 }}>Voici le spectre d’un composé dont on cache le nom. Repérez ses bandes (table de référence ci-dessous) et dites à quelle famille il appartient.</div>
-      <SpectreIR courbes={[{ nom: 'composé mystère', c: BLEU, pts: I.spectre(M[myst], 5, 0.4) }]} titre="Spectre d’un composé inconnu"/>
+      <SpectreIR courbes={[{ nom: 'composé mystère', c: BLEU, pts: I.spectre(M[myst], 5, 0.4) }]} titre="Spectre d’un composé inconnu" lecteur/>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0' }} role="group" aria-label="Famille du composé">{[['alcool', 'un alcool'], ['carbonyle', 'un aldéhyde ou une cétone'], ['acide', 'un acide carboxylique']].map(([k, n]) => <button key={k} onClick={() => setRm(k)} aria-pressed={rm === k} style={stylePetitBouton(rm === k, BLEU)}>{n}</button>)}</div>
       {rm && <div role="status" aria-live="polite" style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: rm === FAM[myst] ? VERT : ROUGE }}>{rm === FAM[myst] ? `✓ Oui : c’était ${M[myst].nom}. ${raison[FAM[myst]]}` : `✗ Pas tout à fait. Cherchez d’abord s’il y a une bande fine et forte vers 1700, puis une bande O–H (3600, 3300 ou 2900).`}</div>}
       <button onClick={() => { setMyst(tire(Object.keys(FAM).filter(k => k !== myst))); setRm(''); }} style={{ ...styleBouton(false), marginTop: 8 }}><Pic n="refresh"/>Autre composé</button>
