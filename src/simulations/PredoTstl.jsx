@@ -5,6 +5,7 @@ import { Formule, FormuleEnLigne, cardStyle, CarteParcours, useEtatPersistant, K
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./predoTstlModele";
+import PredoSolution, { ProtonDemo } from "./PredoVivant";
 import { QCM } from "./predoTstlQcm";
 import { ScenePredo, GrapheRepartition, SvgPredo, SvgRelation, SvgIndicateur, SvgPKaSpectro } from "./PredoTstlSchemas";
 
@@ -261,11 +262,16 @@ export function SimulationPredoTstl() {
   // ---------- scène, réglages, mesures ----------
   const selectStyle = { width: '100%', minHeight: 42, padding: '6px 8px', borderRadius: 10, border: `1.5px solid ${KIT.bord}`, fontSize: 15, background: 'white', color: KIT.txt };
   const libelle = { display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, margin: '0 0 3px' };
-  const scene = !(enGuide && idE === 'couple') && (
+  const scene = enGuide && idE === 'couple' ? (
+    <div style={{ ...styleBoite, ...cadre('scene') }}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Touchez la molécule : un acide cède son proton</div>
+      <ProtonDemo/>
+    </div>) : (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{ind ? 'Indicateur coloré en solution' : 'Quelle forme du couple prédomine ?'}</div>
-      {enExplore && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>L’axe donne le pH de la solution (repère rouge) et le pKa du couple ; les barres montrent la part de chaque forme.{ind ? ' Le tube montre la couleur de la solution.' : ''}</div>}
-      <ScenePredo coupleId={coupleId} pH={pHVisible ? pHs : null} C={Cs} barres={barres} zones={zones} pKaVisible={pKaVisible}/>
+      {enExplore && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Ajoutez des gouttes, ou faites glisser le repère rouge sur l’axe. L’axe donne le pH de la solution et le pKa du couple ; les barres montrent la part de chaque forme.{ind ? ' Le tube montre la couleur de la solution.' : ''}</div>}
+      {enExplore && <div style={{ marginBottom: 10 }}><PredoSolution coupleId={coupleId} pH={pHs} onPH={v => setTi(t => ({ ...t, pH: v }))}/></div>}
+      <ScenePredo coupleId={coupleId} pH={pHVisible ? pHs : null} C={Cs} barres={barres} zones={zones} pKaVisible={pKaVisible} onPH={enExplore ? v => setTi(t => ({ ...t, pH: v })) : undefined}/>
     </div>);
   const reglages = enExplore && (
     <div style={styleBoite}>
