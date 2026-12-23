@@ -18,11 +18,13 @@ const SIGNE = { cat: '+', zw: '0', an: '−' };
 
 // ---------- diagramme de prédominance à deux frontières (scène) ----------
 //  revele : { cat, zw, an } (booléens) ; un domaine non révélé est marqué « ? » et n'est pas nommé.
-export function DiagPred3({ pH, a, revele = { cat: true, zw: true, an: true }, marque = true }) {
+export function DiagPred3({ pH, a, revele = { cat: true, zw: true, an: true }, marque = true, onPH = null }) {
   const X = p => 18 + 26 * p, x1 = X(a.pKa1), x2 = X(a.pKa2), dom = [['cat', 18, x1], ['zw', x1, x2], ['an', x2, 382]];
   const tout = revele.cat && revele.zw && revele.an;
+  const poser = ev => { const r = ev.currentTarget.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 400; onPH(Math.round(Math.min(14, Math.max(0, (x - 18) / 26)) * 10) / 10); };
+  const gestes = onPH ? { onPointerDown: ev => { ev.currentTarget.setPointerCapture(ev.pointerId); poser(ev); }, onPointerMove: ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) poser(ev); } } : {};
   return (
-    <svg viewBox="0 0 400 176" style={{ ...stl, maxWidth: 480 }} role="img"
+    <svg {...gestes} className={onPH ? 'sans-zoom' : undefined} viewBox="0 0 400 176" style={{ ...stl, maxWidth: 480, ...(onPH ? { touchAction: 'pan-y', cursor: 'ew-resize', userSelect: 'none' } : {}) }} role="img"
       aria-label={tout ? `Diagramme de prédominance de ${a.nom} : le cation prédomine pour un pH inférieur à ${f1(a.pKa1)}, le zwitterion entre ${f1(a.pKa1)} et ${f1(a.pKa2)}, l’anion au-dessus de ${f1(a.pKa2)}. Le pH vaut ${f1(pH)}.` : `Axe de pH avec les frontières à pH = ${f1(a.pKa1)} et pH = ${f1(a.pKa2)} ; les domaines ne sont pas tous nommés. Le pH vaut ${f1(pH)}.`}>
       {dom.map(([id, g, d]) => <rect key={id} x={g} y="26" width={d - g} height="46" fill={revele[id] ? FOND_FORME[id] : '#f1f5f9'}/>)}
       <line x1="18" y1="72" x2="382" y2="72" stroke={COL.txt} strokeWidth="2"/>
