@@ -14,6 +14,9 @@ proche('340 m/s = 1 224 km/h', M.kmhDepuisMs(340), 1224, 1e-12);
 proche('90 km/h = 25 m/s', M.msDepuisKmh(90), 25, 1e-12);
 proche('900 km/h = 250 m/s', M.msDepuisKmh(900), 250, 1e-12);
 proche('vitesse à 30 °C : 346 m/s', M.vAirTemperature(30), 346, 1e-12);
+proche('banc : 1,50 m en 4,4 ms', M.retardBanc(1.5), 4.4, 1e-9);
+vrai('banc : la mesure redonne 340 m/s à 5 % près pour toutes les distances', Array.from({ length: 21 }, (_, i) => 0.5 + i / 10).every(d => Math.abs(M.vitesse(d, M.retardBanc(d) / 1000) - 340) / 340 < 0.05));
+vrai('cloche : l’air diminue jusqu’au vide', M.PALIERS_AIR.every((a, i, l) => i === 0 || a < l[i - 1]) && M.PALIERS_AIR.at(-1) === 0);
 vrai('à 20 °C : 340 m/s', M.vAirTemperature(20) === 340);
 // cohérence du tableau des vitesses courantes (m/s ↔ km/h, à l'arrondi près)
 for (const v of M.VITESSES) { if (v.id === 'son') continue; proche(`${v.nom} : m/s et km/h cohérents`, M.kmhDepuisMs(v.ms), v.kmh, 0.07); }

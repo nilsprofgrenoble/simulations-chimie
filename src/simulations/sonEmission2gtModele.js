@@ -48,6 +48,11 @@ export const VITESSES = [
   { id: 'lumiere', nom: 'Lumière', ms: 3.0e8, kmh: 1.1e9 },
 ];
 
+// Banc de mesure (d en m, de 0,5 à 2,5) : retard affiché par l'écran, en ms, lu à 0,1 ms près
+export const retardBanc = d => Math.round(d / V_AIR * 1e4) / 10;
+// Cloche à vide : part de l'air qui reste après chaque coup de pompe (illustratif)
+export const PALIERS_AIR = [1, 0.7, 0.4, 0.2, 0];
+
 // ----- écriture des nombres (virgule française, espaces insécables) -----
 export const arrondiSig = (x, cs = 2) => Number(Number(x).toPrecision(cs));
 export const nbf = (x, d) => Number(x).toFixed(d).replace('.', ',');
