@@ -13,10 +13,11 @@ const ROUGE = '#dc2626', VERT = '#15803d', VIOLET = '#6d28d9', NOIR = '#0f172a',
 const deg = (dx, dy) => (Math.atan2(dy, dx) * 180) / Math.PI;
 const sansMouvement = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function MolVivante({ def, aria, marquer = false, sites = false, fleches = false, manipulable = true, lecture = true, depart = 0, invite }) {
+export default function MolVivante({ def, aria, marquer = false, sites = false, fleches = false, manipulable = true, lecture = true, depart = 0, invite, temps, onChoisir }) {
   const racine = useRef(null), svg = useRef(null), etroit = useEtroit(racine, 520);
   const R = useMemo(() => preparer(def), [def]);
-  const [t, setT] = useState(depart), [joue, setJoue] = useState(false), [tire, setTire] = useState(null), [msg, setMsg] = useState(null);
+  const [tLocal, setT] = useState(depart), [joue, setJoue] = useState(false), [tire, setTire] = useState(null), [msg, setMsg] = useState(null);
+  const t = temps ?? tLocal; // temps imposé : la lecture est pilotée de l’extérieur
   const raf = useRef(0), prise = useRef(null);
   useEffect(() => {
     if (!joue) return undefined;
@@ -35,7 +36,8 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
   const pos = etatA(R, t, tire);
   // le cadre suit la largeur de tous les états : rien ne saute pendant la réaction
   const W = Math.max(R.largeur + 0.6, etroit ? 6 : 9) * U, H = Math.max(R.hauteur + 1.3, etroit ? 3.2 : 3.4) * U;
-  const P = id => [W / 2 + pos[id].x * U, H / 2 + pos[id].y * U];
+  const Y = y => H / 2 + 6 + (y - R.milieu) * U; // un peu plus bas que le centre : le titre est en haut
+  const P = id => [W / 2 + pos[id].x * U, Y(pos[id].y)];
   const voisins = id => R.liens.filter(l => (t >= 0.5 ? l.o1 : l.o0) && (l.i === id || l.j === id)).map(l => (l.i === id ? l.j : l.i));
   const angles = id => voisins(id).map(j => deg(pos[j].x - pos[id].x, pos[j].y - pos[id].y));
   const change = R.liens.filter(l => l.o0 !== l.o1);
@@ -108,7 +110,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
     const att = R.A.pos[def.attaquant], x = att.x + tire.dx, y = att.y + tire.dy;
     let best = null, d = 1.15;
     for (const id of R.ids) { if (idsMobiles.includes(id)) continue; const dd = Math.hypot(R.A.pos[id].x - x, R.A.pos[id].y - y); if (dd < d) { d = dd; best = id; } }
-    if (best && (best === def.cible || (def.ciblesOk || []).includes(best))) { lancer(0); setMsg({ ok: true, texte: def.ok }); }
+    if (best && (best === def.cible || (def.ciblesOk || []).includes(best))) { if (onChoisir) { setTire(null); onChoisir(best); } else { lancer(0); setMsg({ ok: true, texte: def.ok }); } }
     else { setTire(null); setMsg(best ? { ok: false, texte: def.non?.[best] || def.non?.[R.A.pos[best].el] || def.nonDefaut } : { ok: null, texte: 'Lâchez le réactif sur un atome de l’autre molécule.' }); }
   };
   const halo = mobile && !tire && (() => { const [x, y] = P(def.attaquant); return <circle className="xa-pulse" cx={x} cy={y} r={R_AT[pos[def.attaquant].el] * U + 17} fill="none" stroke={VIOLET} strokeWidth="3" strokeDasharray="6 6"/>; })();
@@ -127,7 +129,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
         {def.cat && <text x={W - 14} y="26" textAnchor="end" fontSize="16" fontWeight="700" fill={ORANGE}>{def.cat}</text>}
         {liaisons}
         {atomes}
-        {plus.map(([x, y], i) => <text key={i} x={W / 2 + x * U} y={H / 2 + y * U + 10} textAnchor="middle" fontSize={def.sep ? 24 : 30} fontWeight="800" fill="#64748b">{def.sep || '+'}</text>)}
+        {plus.map(([x, y], i) => <text key={i} x={W / 2 + x * U} y={Y(y) + 10} textAnchor="middle" fontSize={def.sep ? 24 : 30} fontWeight="800" fill="#64748b">{def.sep || '+'}</text>)}
         {noms && !etroit && noms.length === centres.length && noms.map((m, i) => <text key={i} x={W / 2 + centres[i].x * U} y={H - 12} textAnchor="middle" fontSize="15" fontWeight="700" fill="#475569">{m.nom}</text>)}
         {marques}{arcs}{halo}
         {mobile && idsMobiles.map(id => { const [x, y] = P(id); return <circle key={id} className="mv-mob xa-poignee" data-mobile={id === def.attaquant ? '1' : undefined} cx={x} cy={y} r={0.5 * U} fill="transparent" onPointerDown={bas} onPointerMove={bouge} onPointerUp={haut} onPointerCancel={() => { prise.current = null; setTire(null); }}/>; })}

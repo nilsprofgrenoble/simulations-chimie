@@ -1,12 +1,13 @@
 // Régiosélectivité de l'addition de HBr sur un alcène dissymétrique (BTS) : deux carbocations possibles, un profil d'énergie à deux voies.
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { FicheDeuxVoies, FicheClasse, FicheStabilite, FicheBarrieres, FicheMajoritaire, FicheMethodeHBr } from "./RegioselectiviteHBrFiches";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, LigneMesure, ARetenir, avecIndices, fmt, lireNombre, proche, IndiceDefi } from "../commun";
 import { Pic } from "../Pictos";
 import { ALCENES, alcene, voies, proportions, profil, NOM_CLASSE, E_CATION, MONTEE_ET1, E_PRODUIT, T } from "./regioModele";
-import { FlecheCourbe } from "./MecaVue2D";
+import MolVivante from "./MolVivante";
+import { scenesRegio } from "./regioVivant";
 
 const SIM_ID = 93;
 declarerDefis(SIM_ID, [['principal', 'Régiosélectivité']]);
@@ -38,7 +39,7 @@ function outils(a) {
 // ── Formule topologique d'une molécule : alcène, carbocation ou produit ──
 function Squelette({ a, mode, v, numC, titre }) {
   const C = a.C, ids = Object.keys(C).map(k => (k === 'm' ? 'm' : +k));
-  const { voisins, libres, dehors, dirNum } = outils(a);
+  const { dehors, dirNum } = outils(a);
   const xs = ids.map(i => C[i][0]), ys = ids.map(i => C[i][1]);
   const x0 = Math.min(...xs) - 42, x1 = Math.max(...xs) + 42, y0 = Math.min(...ys) - 46, y1 = Math.max(...ys) + 46;
   const doubleLiaison = mode === 'alcene';
@@ -73,73 +74,24 @@ function Squelette({ a, mode, v, numC, titre }) {
 // Texte qui accompagne l'animation
 function legende(u, v) {
   const cl = NOM_CLASSE[v.classe];
-  if (u < 0.06) return `Réactifs : la liaison π (violet) est riche en électrons ; dans HBr, H est δ+. H va se fixer sur C${v.h}.`;
-  if (u < 0.2) return `Le doublet π se déplace vers H (flèche rouge) pendant que la liaison H–Br s'allonge.`;
+  if (u < 0.06) return `Réactifs : la double liaison est riche en électrons ; dans HBr, H est δ+. Faites glisser HBr sur un carbone, ou lancez la lecture.`;
+  if (u < 0.2) return `Le doublet π se déplace vers H (flèche violette) pendant que la liaison H–Br se rompt.`;
   if (u < 0.3) return `État de transition 1 : H est à moitié lié à C${v.h} et à Br. Son énergie (${v.ET1} kJ/mol) fixe la vitesse de l'étape 1.`;
   if (u < 0.5) return `Carbocation ${cl} sur C${v.c} (charge +) et ion Br⁻ : c'est l'intermédiaire, à ${v.Ecat} kJ/mol. Plus il est stable, plus l'état de transition qui y mène est bas.`;
-  if (u < 0.74) return `Un doublet non liant de Br⁻ attaque le carbone C${v.c}⁺ (flèche rouge). L'étape 2 est très rapide : la barrière est faible.`;
+  if (u < 0.74) return `Un doublet non liant de Br⁻ attaque le carbone C${v.c}⁺ (flèche violette). L'étape 2 est très rapide : la barrière est faible.`;
   if (u < 0.95) return `La liaison C–Br se forme : C${v.c} retrouve 8 électrons.`;
   return `Produit : ${v.produit}.`;
 }
 
 // ── Animation d'une voie : u de 0 (réactifs) à 1 (produit) ; jalons alignés sur le profil ──
 const JAL = [['Réactifs', 0], ['ET₁', 0.22], ['Carbocation', 0.45], ['ET₂', 0.68], ['Produit', 1]];
-const lisse = t => { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); };
-const seg = (u, a, b) => lisse((u - a) / (b - a));
-const mixP = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
-const plus = (p, d, r) => [p[0] + d[0] * r, p[1] + d[1] * r];
 
-function MolAnim({ a, v, u, numC }) {
-  const C = a.C, { dehors, dirNum } = outils(a), ids = Object.keys(C).map(k => (k === 'm' ? 'm' : +k));
-  const dH = dehors(v.h), dC = dehors(v.c), Ch = C[v.h], Cc = C[v.c];
-  const Hdep = plus(Ch, dH, 64), Hfin = plus(Ch, dH, 30);
-  const Brdep = plus(Hdep, dH, 30), Brmid = plus(Cc, dC, 58), Brfin = plus(Cc, dC, 30);
-  const H = mixP(Hdep, Hfin, seg(u, 0, 0.24));
-  // Br part de H, s'écarte sur le côté (il ne traverse pas la zone où H se lie à C) puis rejoint la zone du carbocation
-  const perp = [-dH[1], dH[0]], sgn = (perp[0] * (Brmid[0] - Brdep[0]) + perp[1] * (Brmid[1] - Brdep[1])) >= 0 ? 1 : -1;
-  const Brvia = [Brdep[0] + perp[0] * sgn * 36 + dH[0] * 10, Brdep[1] + perp[1] * sgn * 36 + dH[1] * 10];
-  let Br = mixP(Brdep, plus(Brdep, dH, 8), seg(u, 0, 0.2));
-  Br = mixP(Br, Brvia, seg(u, 0.2, 0.34));
-  Br = mixP(Br, Brmid, seg(u, 0.34, 0.5));
-  Br = mixP(Br, Brfin, seg(u, 0.5, 0.78));
-  const piOp = 1 - seg(u, 0.1, 0.45), hbr = 1 - seg(u, 0.15, 0.4), liaisonH = seg(u, 0.08, 0.28), liaisonBr = seg(u, 0.6, 0.82);
-  const charge = seg(u, 0.3, 0.45) * (1 - seg(u, 0.7, 0.92));
-  const brIon = seg(u, 0.4, 0.46) * (1 - seg(u, 0.7, 0.8));
-  const pts = [...ids.map(i => C[i]), Hdep, Brdep, Brmid, Brvia];
-  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
-  const x0 = Math.min(...xs) - 40, x1 = Math.max(...xs) + 40, y0 = Math.min(...ys) - 40, y1 = Math.max(...ys) + 40;
-  const [cx, cy] = C[v.c], ch = Ch;
-  // flèches : étape 1 (π → H) puis étape 2 (doublet de Br⁻ → C⁺)
-  const mid = [(C[a.db[0]][0] + C[a.db[1]][0]) / 2, (C[a.db[0]][1] + C[a.db[1]][1]) / 2];
-  const f1 = u > 0.1 && u < 0.34, f2 = u > 0.48 && u < 0.66, dQ = dirNum(v.c);
-  const dd = [Ch[0] - Cc[0], Ch[1] - Cc[1]], dl = Math.hypot(...dd) || 1, nrm = [-dd[1] / dl * 4, dd[0] / dl * 4];
-  const trait = (p, q, op, tir, col = NOIR, cp = 11, cq = 11) => op > 0.02 && (() => {
-    const d = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(...d) || 1, e = [d[0] / L, d[1] / L];
-    return <line x1={p[0] + e[0] * cp} y1={p[1] + e[1] * cp} x2={q[0] - e[0] * cq} y2={q[1] - e[1] * cq} stroke={col} strokeWidth={2.2} strokeLinecap="round" strokeDasharray={tir ? '4 4' : undefined} opacity={op} />;
-  })();
-  return (
-    <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} role="img" aria-label={`Mécanisme de la voie ${v.cle === 'A' ? 1 : 2}, animation`} style={{ width: '100%', height: 215, display: 'block', margin: '0 auto' }}>
-      {a.liaisons.map(([p, q], i) => {
-        const [px, py] = C[p], [qx, qy] = C[q], ddx = qx - px, ddy = qy - py, d = Math.hypot(ddx, ddy), nx = -ddy / d * 3, ny = ddx / d * 3;
-        const dbl = (p === a.db[0] && q === a.db[1]) || (q === a.db[0] && p === a.db[1]);
-        return (<g key={i}>
-          <line x1={px + (dbl ? nx : 0)} y1={py + (dbl ? ny : 0)} x2={qx + (dbl ? nx : 0)} y2={qy + (dbl ? ny : 0)} stroke={NOIR} strokeWidth={2.4} strokeLinecap="round" />
-          {dbl && <line x1={px - nx} y1={py - ny} x2={qx - nx} y2={qy - ny} stroke={VIOLET} strokeWidth={2.4} strokeLinecap="round" opacity={piOp} />}
-          {dbl && <line x1={px + nx} y1={py + ny} x2={qx + nx} y2={qy + ny} stroke={NOIR} strokeWidth={2.4} strokeLinecap="round" />}
-        </g>);
-      })}
-      {trait(H, Br, hbr, u > 0.1)}
-      {trait(ch, H, liaisonH, liaisonH < 0.98, VERT, 0, 11)}
-      {trait(Cc, Br, liaisonBr, liaisonBr < 0.98, BRUN, 0, 11)}
-      {charge > 0.02 && <g opacity={charge}><circle cx={cx + dQ[0] * 20} cy={cy + dQ[1] * 20} r={8} fill="white" stroke={BLEU} strokeWidth={1.8} /><text x={cx + dQ[0] * 20} y={cy + dQ[1] * 20 + 4.5} fontSize={14} fontWeight="700" textAnchor="middle" fill={BLEU}>+</text></g>}
-      <text x={H[0]} y={H[1] + 5} fontSize={15} fontWeight="700" textAnchor="middle" fill={VERT}>H</text>
-      <text x={Br[0]} y={Br[1] + 5} fontSize={16} fontWeight="700" textAnchor="middle" fill={BRUN}>Br{brIon > 0.5 && <tspan fontSize="11" dy="-7">−</tspan>}</text>
-      {numC && ids.filter(i => i !== 'm' && !(charge > 0.3 && i === v.c)).map(i => { const [rx, ry] = dirNum(i); return <text key={i} x={C[i][0] + rx * 16} y={C[i][1] + ry * 16 + 4.5} fontSize={13} fontWeight="700" textAnchor="middle" fill={VIOLET}>{i}</text>; })}
-      {f1 && <FlecheCourbe de={mid} vers={[H[0], H[1]]} courbe={dH[1] > 0 ? -1 : 1} couleur="#b91c1c" />}
-      {f1 && <FlecheCourbe de={[(H[0] + Br[0]) / 2, (H[1] + Br[1]) / 2]} vers={[Br[0] - dH[0] * 2, Br[1] - dH[1] * 2]} courbe={dH[1] > 0 ? 1 : -1} couleur="#b91c1c" />}
-      {brIon > 0.5 && [45, 135, 225, 315].map(g => { const t = g * Math.PI / 180, ux = Math.cos(t), uy = Math.sin(t); return <line key={g} x1={Br[0] + ux * 11} y1={Br[1] + 1 + uy * 11} x2={Br[0] + ux * 17} y2={Br[1] + 1 + uy * 17} stroke={BRUN} strokeWidth={2.4} strokeLinecap="round" />; })}
-      {f2 && <FlecheCourbe de={[Br[0] + (Cc[0] - Br[0]) * 0.2, Br[1] + (Cc[1] - Br[1]) * 0.2]} vers={[Cc[0] + dC[0] * 14, Cc[1] + dC[1] * 14]} courbe={1} couleur="#b91c1c" />}
-    </svg>);
+// Molécules atome par atome : l'élève fait glisser HBr sur un carbone de la double liaison, ce qui choisit la voie
+function ScenesRegio({ a, v, u, setVoie }) {
+  const s = useMemo(() => scenesRegio(a.id, v.h), [a.id, v.h]);
+  const etape1 = u < 0.45, t = etape1 ? u / 0.45 : (u - 0.45) / 0.55;
+  return <MolVivante key={`${a.id}-${etape1}`} def={etape1 ? s.e1 : s.e2} temps={t} marquer fleches lecture={false} manipulable={etape1 && u === 0}
+    onChoisir={id => setVoie(s.carbone(id))} aria={`Mécanisme de la voie ${v.cle === 'A' ? 1 : 2} : ${a.nom} et HBr, atome par atome.`}/>;
 }
 
 // ── Profil d'énergie à deux voies ──
@@ -210,7 +162,7 @@ function CarteVoie({ a, v, p, numC, sel, setSel, majeure }) {
 
 // ── Parcours guidé ──
 function etapesGuide(alc, setAlc, u, setU, choisirVoie) {
-  const choisir = (id, nom) => ({ type: 'action', ok: alc === id, label: 'Le faire pour moi', faire: () => setAlc(id), consigne: `Choisis le ${nom} dans la liste des alcènes.`, indice: 'Utilise les boutons au-dessus du schéma.' });
+  const choisir = (id, nom) => ({ type: 'action', ok: alc === id, label: 'Le faire pour moi', faire: () => setAlc(id), consigne: `Choisis le ${nom} dans la liste des alcènes.`, indice: 'Utilise le menu au-dessus du schéma.' });
   return [
     { titre: 'Un alcène dissymétrique', texte: <>Le <strong>propène</strong> CH₃–CH=CH₂ n'est pas symétrique : les deux carbones de la double liaison ne sont pas équivalents. HBr peut donc s'additionner de <strong>deux façons</strong> : H sur C1 ou H sur C2. Les deux cartes montrent les deux possibilités.</>,
       tache: { type: 'qcm', q: 'Combien de produits d’addition différents peut-on écrire avec le propène et HBr ?', options: ['Un seul, le 2-bromopropane uniquement', 'Deux : 1-bromopropane et 2-bromopropane', 'Trois, dont un produit de substitution radicalaire'], bonne: 1, indice: 'Br peut se fixer sur C1 ou sur C2.', expl: <>Si H se fixe sur C2, Br se fixe sur C1 (1-bromopropane) ; si H se fixe sur C1, Br se fixe sur C2 (2-bromopropane). Une réaction qui favorise l'un de ces isomères de constitution est dite <strong>régiosélective</strong>.</> } },
@@ -319,12 +271,12 @@ export function SimulationRegioselectiviteHBr() {
 
   const visuel = (
     <div style={{ flex: '1 1 380px', minWidth: 280, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
-        {ALCENES.map(x => <button key={x.id} onClick={() => { setAlc(x.id); setSel(null); setU(0); setLecture(false); }} style={stylePetitBouton(alc === x.id, '#7c3aed')}>{x.nom}</button>)}
-      </div>
+      <label style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Alcène qui réagit avec HBr
+        <select value={alc} onChange={e => { setAlc(e.target.value); setSel(null); setU(0); setLecture(false); }} style={{ display: 'block', width: '100%', minHeight: 44, marginTop: 3, borderRadius: 8, border: `1.5px solid ${KIT.bord}`, fontSize: 15, padding: '0 8px', background: '#fff' }}>
+          {ALCENES.map(x => <option key={x.id} value={x.id}>{x.nom} : {x.semi}</option>)}</select></label>
       <div style={{ background: '#f8fafc', border: `1px solid ${KIT.bord}`, borderRadius: 10, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ fontSize: 14, color: KIT.txt }}><strong>{a.nom}</strong> + HBr <span style={{ color: KIT.txt2 }}>({a.semi})</span> — mécanisme de la <strong style={{ color: COUL[vAnim.cle] }}>voie {vAnim.cle === 'A' ? 1 : 2}</strong> (clique une carte pour changer de voie)</div>
-        <MolAnim a={a} v={vAnim} u={u} numC={numC} />
+        <ScenesRegio a={a} v={vAnim} u={u} setVoie={h => { const voie = voies(a).find(x => x.h === h); setSel(voie.cle); setU(0); setLecture(true); }} />
         <div style={{ fontSize: 13.5, color: KIT.txt, lineHeight: 1.5, minHeight: 40 }}>{legende(u, vAnim)}</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           <button onClick={() => { if (u >= 0.999) setU(0); setLecture(l => !l); }} style={styleBouton(true, '#16a34a')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
