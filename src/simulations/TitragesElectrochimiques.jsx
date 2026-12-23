@@ -398,6 +398,8 @@ function HypothesesElectro({ defaut = false, focus = false }) {
 }
 
 // ── Vue complète : courbe i = f(E), commande de x, modes de titrage, courbe de suivi, schéma ──
+const styleMenu = { width: '100%', fontSize: 15, padding: '8px 10px', borderRadius: 8, minHeight: 42 };
+
 export function VueElectro({ plotlyReady, e, set, opts = {}, focus = [] }) {
   const { x, mode, deltaEmV, lent, eta, showReactions } = e;
   const o = { slider: true, reactions: true, modes: true, lent: true, suivi: true, schema: true, points: true, delta: true, ...opts };
@@ -552,11 +554,19 @@ export function VueElectro({ plotlyReady, e, set, opts = {}, focus = [] }) {
             {o.modes && (
               <div style={{ ...cardStyle, ...halo("modes") }}>
                 <div style={{ fontWeight: 600, color: "#445", marginBottom: 10 }}>Mode de titrage</div>
+                {o.menus ? (
+                  <select value={mode} aria-label="Mode de titrage" onChange={ev => set({ mode: ev.target.value })} style={styleMenu}>
+                    <option value="pot0">Potentiométrie i = 0</option>
+                    <option value="courant">Potentiométrie i = qq µA</option>
+                    <option value="ampero">Ampérométrie ΔE = qq mV</option>
+                  </select>
+                ) : (
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <TabBtn active={mode === "pot0"} color="#2a9d8f" onClick={() => set({ mode: "pot0" })}>Potentiométrie i = 0</TabBtn>
                   <TabBtn active={mode === "courant"} color="#e63946" onClick={() => set({ mode: "courant" })}>Potentiométrie i = qq µA</TabBtn>
                   <TabBtn active={mode === "ampero"} color="#e9a824" onClick={() => set({ mode: "ampero" })}>Ampérométrie ΔE = qq mV</TabBtn>
                 </div>
+                )}
                 {mode === "ampero" && o.delta && (
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, padding: 3, ...halo("delta") }}>
                     <span style={{ fontSize: 13 }}>ΔE imposé :</span>
@@ -570,11 +580,19 @@ export function VueElectro({ plotlyReady, e, set, opts = {}, focus = [] }) {
             {o.lent && (
               <div style={{ ...cardStyle, ...halo("lent") }}>
                 <div style={{ fontWeight: 600, color: "#445", marginBottom: 8 }}>Et si un couple était lent ? (situation fictive)</div>
+                {o.menus ? (
+                  <select value={lent} aria-label="Couple supposé lent" onChange={ev => set({ lent: ev.target.value })} style={styleMenu}>
+                    <option value="aucun">Réel : couples rapides</option>
+                    <option value="fe">Fe³⁺/Fe²⁺ supposé lent</option>
+                    <option value="ce">Ce⁴⁺/Ce³⁺ supposé lent</option>
+                  </select>
+                ) : (
                 <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                   <TabBtn active={lent === "aucun"} color="#475569" onClick={() => set({ lent: "aucun" })}>Réel : couples rapides</TabBtn>
                   {(o.lentChoix || ["fe", "ce"]).includes("fe") && <TabBtn active={lent === "fe"} color="#9333ea" onClick={() => set({ lent: "fe" })}>Fe³⁺/Fe²⁺ supposé lent</TabBtn>}
                   {(o.lentChoix || ["fe", "ce"]).includes("ce") && <TabBtn active={lent === "ce"} color="#9333ea" onClick={() => set({ lent: "ce" })}>Ce⁴⁺/Ce³⁺ supposé lent</TabBtn>}
                 </div>
+                )}
                 {lentOn && o.etaSlider !== false && (
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10 }}>
                     <span style={{ fontSize: 13 }}>Surtension η :</span>
@@ -619,13 +637,49 @@ export function VueElectro({ plotlyReady, e, set, opts = {}, focus = [] }) {
 // ════════════════════════════════════════════════════════════════
 //  EXPLORATION LIBRE
 // ════════════════════════════════════════════════════════════════
+// Burette qui verse le titrant : la courbe, le point de fonctionnement et le montage suivent l'avancement
+function Verseur({ x, verse, basculer, goutte, recommencer }) {
+  const reste = 1 - x / 2, col = x < 0.999 ? '#a8d8ff' : x < 1.001 ? '#e6f0ff' : '#fff0c0';
+  return (
+    <div style={{ ...cardStyle, display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <svg className="sans-zoom" viewBox="0 0 120 190" width="120" role="img" aria-label="Burette de cérium quatre au-dessus du bécher">
+        <rect x="52" y="6" width="16" height="96" rx="3" fill="#fff" stroke="#475569" strokeWidth="1.5"/>
+        <rect x="54" y={8 + 92 * (1 - reste)} width="12" height={92 * reste} fill="#f4c95d" style={{ transition: 'all .1s linear' }}/>
+        <path d="M54 102 L58 114 L62 114 L66 102" fill="#fff" stroke="#475569" strokeWidth="1.5"/>
+        <text x="74" y="20" fontSize="13" fill="#475569">Ce⁴⁺</text>
+        {verse && <circle cx="60" r="3.5" fill="#f4a50a"><animate attributeName="cy" values="116;150" dur="0.45s" repeatCount="indefinite"/></circle>}
+        <path d="M28 130 V184 H92 V130" fill="none" stroke="#5599bb" strokeWidth="2"/>
+        <rect x="30" y={160 - 12 * x} width="60" height={22 + 12 * x} fill={col}/>
+      </svg>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 180 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, color: KIT.txt }}>x = {x.toFixed(2).replace('.', ',')}</div>
+        <button onClick={basculer} style={styleBouton(true, '#c77d0a')}>{verse ? 'Pause' : 'Verser en continu'}</button>
+        <button onClick={goutte} style={styleBouton(false, '#c77d0a')}>Une goutte</button>
+        <button onClick={recommencer} style={styleBouton(false, '#475569')}>Recommencer à x = 0</button>
+      </div>
+    </div>
+  );
+}
+
 function ExplorationElectro({ plotlyReady }) {
   const [e, setE] = useState(ETAT_VUE);
   const set = f => setE(s => ({ ...s, ...f }));
+  const [verse, setVerse] = useState(false);
+  const enCours = verse && e.x < 2;
+  useEffect(() => {
+    if (!enCours) return;
+    // plus lent autour de l'équivalence, pour voir le saut
+    const id = setInterval(() => setE(s => ({ ...s, x: Math.min(2, Math.round((s.x + (Math.abs(s.x - 1) < 0.05 ? 0.005 : 0.015)) * 1000) / 1000) })), 100);
+    return () => clearInterval(id);
+  }, [enCours]);
   return (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <HypothesesElectro/>
-      <VueElectro plotlyReady={plotlyReady} e={e} set={set}/>
+      <Verseur x={e.x} verse={enCours}
+        basculer={() => { if (e.x >= 2) set({ x: 0 }); setVerse(!enCours); }}
+        goutte={() => { setVerse(false); set({ x: Math.min(2, Math.round((e.x + 0.05) * 1000) / 1000) }); }}
+        recommencer={() => { setVerse(false); set({ x: 0 }); }}/>
+      <VueElectro plotlyReady={plotlyReady} e={e} set={set} opts={{ menus: true }}/>
     </div>
   );
 }
