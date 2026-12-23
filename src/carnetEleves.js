@@ -75,3 +75,12 @@ export function analyserListe(texte, identifiants) {
 
 // Texte à copier : « pseudo;Prénom » par ligne (réutilisable avec « Coller une liste »)
 export const exporterListe = (c, identifiants) => (identifiants || []).filter(i => prenomDe(c, i)).map(i => `${i};${prenomDe(c, i)}`).join('\n');
+
+// Liste de classe collée à la création des comptes. Avec l'identifiant en tête de ligne : comme ci-dessus.
+// Sinon (juste les noms, copiés depuis un tableur) : un nom par ligne, attribué dans l'ordre des identifiants.
+export function repartirNoms(texte, identifiants) {
+  const { lus } = analyserListe(texte, identifiants);
+  if (Object.keys(lus).length) return lus;
+  const noms = String(texte || '').split(/\r?\n/).map(l => l.replace(/[\t;,\s]+/g, ' ').trim()).filter(Boolean);
+  return Object.fromEntries((identifiants || []).slice(0, noms.length).map((id, n) => [norme(id), noms[n].slice(0, 40)]));
+}

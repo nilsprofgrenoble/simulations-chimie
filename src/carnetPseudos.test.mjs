@@ -17,3 +17,11 @@ assert.equal(pseudoDe({}, 'x-01'), '');                                         
 assert.equal(JSON.parse(mem['paillasse-carnet-prenoms-v1'])['tstl-03'], 'Camille');
 assert.ok(!JSON.stringify(mem).includes('Savon'));                                  // le pseudo n'est jamais écrit dans le navigateur
 console.log('carnetPseudos : OK');
+
+{
+  const { repartirNoms } = await import('./carnetEleves.js');
+  const ids = ['bts-01', 'bts-02', 'bts-03'];
+  console.assert(JSON.stringify(repartirNoms('Camille\n\nAlex\tDurand\n', ids)) === JSON.stringify({ 'bts-01': 'Camille', 'bts-02': 'Alex Durand' }), 'noms dans l’ordre');
+  console.assert(JSON.stringify(repartirNoms('bts-03;Camille', ids)) === JSON.stringify({ 'bts-03': 'Camille' }), 'identifiant en tête');
+  console.log('repartirNoms : ok');
+}
