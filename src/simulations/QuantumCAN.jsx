@@ -1,6 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useMemo } from "react";
 import montageCtn from "./montageCtn";
+import ChaineCAN from "./ChaineCAN";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, avecIndices, fmt, lireNombre, proche, IndiceDefi } from "../commun";
 import { Pic } from "../Pictos";
@@ -538,6 +539,12 @@ export function SimulationCAN({ plotlyReady }) {
 
   const exploration = (
     <div>
+
+      {(!enGuide || etape >= idx('montage')) && (
+        <div style={{ ...boxStyle, marginBottom: 16 }}>
+          <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>La chaîne de mesure en direct</div>
+          <ChaineCAN points={PTS_EX} bits={nbits} vmin={vmin} vmax={vmax} modele={fEx} voirN={mode === 'explore' || montreQ} voirT={!enGuide || passe('resolution3')} />
+        </div>)}
 
       {/* ── MONTAGE ── */}
       <div style={{ ...boxStyle, marginBottom: 16, ...cadre('montage') }}>
