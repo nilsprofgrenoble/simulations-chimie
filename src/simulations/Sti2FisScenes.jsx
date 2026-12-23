@@ -11,14 +11,25 @@ const cadre = (W, H, etroit, fond) => ({ viewBox: `0 ${-hautB(etroit)} ${W} ${H 
 const JAUNE = '#f59e0b';
 const lisse = u => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); };
 
-// Noyau dessiné par ses nucléons (protons rouges, neutrons gris) : au plus 90 grains, la taille suit le nombre de nucléons
-function noyau(k, x, y, cle, op = 1) {
+// Noyau dessiné par ses nucléons (protons rouges, neutrons gris) : au plus 90 grains, la taille suit le nombre de nucléons.
+// Protons et neutrons sont mélangés au hasard. Le tirage est fixe pour un noyau donné : rien ne clignote pendant l'animation.
+const GRAINS = {};
+function grains(k) {
+  if (GRAINS[k]) return GRAINS[k];
   const { A, Z } = M.NOYAUX[k], n = Math.min(A, 90), R = 6.4 * Math.cbrt(A), p = Math.round(n * Z / A), r = A < 10 ? 9 : 4.6, g = Math.PI * (3 - Math.sqrt(5));
-  let pris = 0;
-  return <g key={cle} opacity={op}>{Array.from({ length: n }, (_, i) => {
-    const rho = n === 1 ? 0 : (A < 10 ? R * 1.15 : R * 0.93) * Math.sqrt((i + 0.5) / n), th = i * g, proton = Math.floor((i + 1) * p / n) > pris; if (proton) pris++;
-    return <circle key={i} cx={x + rho * Math.cos(th)} cy={y + rho * Math.sin(th)} r={r} fill={proton ? ROUGE : '#64748b'} stroke="#fff" strokeWidth="0.8"/>;
-  })}</g>;
+  let graine = A * 131 + Z;
+  const alea = () => { graine = (graine * 16807) % 2147483647; return graine / 2147483647; };
+  const melange = t => { for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(alea() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
+  for (let i = 0; i < 20; i++) alea();
+  const types = melange(Array.from({ length: n }, (_, i) => i < p));
+  GRAINS[k] = melange(types.map((proton, i) => {
+    const rho = n === 1 ? 0 : (A < 10 ? R * 1.15 : R * 0.93) * Math.sqrt((i + 0.5) / n), th = i * g, ecart = A < 10 ? 0 : r * 0.9;
+    return { x: rho * Math.cos(th) + (alea() - 0.5) * ecart, y: rho * Math.sin(th) + (alea() - 0.5) * ecart, r, proton };
+  }));
+  return GRAINS[k];
+}
+function noyau(k, x, y, cle, op = 1) {
+  return <g key={cle} opacity={op}>{grains(k).map((q, i) => <circle key={i} cx={x + q.x} cy={y + q.y} r={q.r} fill={q.proton ? ROUGE : '#64748b'} stroke="#fff" strokeWidth="0.8"/>)}</g>;
 }
 const Etiquette = ({ x, y, k, c = ENCRE }) => <T x={x} y={y} s={17} c={c}>{M.symbole(k)}</T>;
 
