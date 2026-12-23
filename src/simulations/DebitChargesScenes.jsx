@@ -11,7 +11,7 @@ const { NB, nbf } = M;
 export const ORANGE = '#c2410c', BLEU = '#1d4ed8', VERT = '#15803d', ENCRE = '#0f172a', GRIS = '#475569';
 const lisible = { stroke: '#fff', strokeWidth: 5, paintOrder: 'stroke', strokeLinejoin: 'round' };
 const reduit = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cadre = (max = 620, fond = '#f3e9db') => ({ display: 'block', margin: '0 auto', maxWidth: max, borderRadius: 14, border: `1px solid ${KIT.bord}`, background: fond, userSelect: 'none', WebkitUserSelect: 'none' });
+export const cadre = (max = 620, fond = '#f3e9db') => ({ display: 'block', margin: '0 auto', maxWidth: max, borderRadius: 14, border: `1px solid ${KIT.bord}`, background: fond, userSelect: 'none', WebkitUserSelect: 'none' });
 
 // Distance parcourue à la vitesse v (unités du dessin par seconde) : cumulée, donc sans saut quand v change
 export function useDerive(v) {
@@ -25,22 +25,22 @@ export function useDerive(v) {
   }, []);
   return d;
 }
-const bouton = (f, label, presse) => (f ? { role: 'button', tabIndex: 0, 'aria-label': label, ...(presse === undefined ? {} : { 'aria-pressed': presse }), onClick: f, onKeyDown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }, className: 'dc2-clic' } : {});
-const Fl = ({ x1, x2, y, c, w = 5 }) => { const s = Math.sign(x2 - x1); return <g><line x1={x1} x2={x2 - 12 * s} y1={y} y2={y} stroke={c} strokeWidth={w}/><path d={`M${x2},${y} l${-19 * s},-10 v20 z`} fill={c}/></g>; };
-const Txt = ({ x, y, c = ENCRE, s = 21, a = 'middle', children, nu }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="800" fill={c} {...(nu ? {} : lisible)}>{children}</text>;
-const Defs = () => <defs>
+export const bouton = (f, label, presse) => (f ? { role: 'button', tabIndex: 0, 'aria-label': label, ...(presse === undefined ? {} : { 'aria-pressed': presse }), onClick: f, onKeyDown: ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); f(); } }, className: 'dc2-clic' } : {});
+export const Fl = ({ x1, x2, y, c, w = 5 }) => { const s = Math.sign(x2 - x1); return <g><line x1={x1} x2={x2 - 12 * s} y1={y} y2={y} stroke={c} strokeWidth={w}/><path d={`M${x2},${y} l${-19 * s},-10 v20 z`} fill={c}/></g>; };
+export const Txt = ({ x, y, c = ENCRE, s = 21, a = 'middle', children, nu }) => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="800" fill={c} {...(nu ? {} : lisible)}>{children}</text>;
+export const Defs = () => <defs>
   <radialGradient id="dc2-halo"><stop offset="0" stopColor="#fde047" stopOpacity="0.95"/><stop offset="0.45" stopColor="#fde047" stopOpacity="0.5"/><stop offset="1" stopColor="#fde047" stopOpacity="0"/></radialGradient>
   <linearGradient id="dc2-cuivre" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#e9a06b"/><stop offset="0.25" stopColor="#fbdcc0"/><stop offset="0.75" stopColor="#f7cda8"/><stop offset="1" stopColor="#d98a52"/></linearGradient>
   <linearGradient id="dc2-pile" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#475569"/><stop offset="0.3" stopColor="#94a3b8"/><stop offset="1" stopColor="#1e293b"/></linearGradient>
   <linearGradient id="dc2-cap" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#c2410c"/><stop offset="0.3" stopColor="#fdba74"/><stop offset="1" stopColor="#9a3412"/></linearGradient>
   <filter id="dc2-ombre" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#0f172a" floodOpacity="0.28"/></filter>
 </defs>;
-const Table = ({ y0 = -20, h = 500 }) => <g stroke="#e6d6bf" strokeWidth="2"><path d={`M0,${y0 - 48} H680`}/>{Array.from({ length: Math.ceil(h / 88) }, (_, i) => y0 + 40 + 88 * i).map(y => <line key={y} x1="0" x2="680" y1={y} y2={y}/>)}</g>;
-const Cable = ({ pts }) => { const p = pts.map(q => q.join(',')).join(' '); return <g fill="none" strokeLinejoin="round" strokeLinecap="round"><polyline points={p} stroke="#1e3a5f" strokeWidth="10"/><polyline points={p} stroke="#5b7fa8" strokeWidth="2.6" transform="translate(-1 -2.4)" opacity="0.75"/></g>; };
+export const Table = ({ y0 = -20, h = 500 }) => <g stroke="#e6d6bf" strokeWidth="2"><path d={`M0,${y0 - 48} H680`}/>{Array.from({ length: Math.ceil(h / 88) }, (_, i) => y0 + 40 + 88 * i).map(y => <line key={y} x1="0" x2="680" y1={y} y2={y}/>)}</g>;
+export const Cable = ({ pts }) => { const p = pts.map(q => q.join(',')).join(' '); return <g fill="none" strokeLinejoin="round" strokeLinecap="round"><polyline points={p} stroke="#1e3a5f" strokeWidth="10"/><polyline points={p} stroke="#5b7fa8" strokeWidth="2.6" transform="translate(-1 -2.4)" opacity="0.75"/></g>; };
 const Electron = ({ x, y, r = 9, c = BLEU, o }) => <g opacity={o}><circle cx={x} cy={y} r={r} fill={c} stroke="#fff" strokeWidth="1.6"/><path d={`M${x - r * 0.5},${y} h${r}`} stroke="#fff" strokeWidth="2.2"/></g>;
 
 // Ampoule sur son support ; ecl : éclat de 0 à 1
-const Ampoule = ({ x, y, ecl }) => <g transform={`translate(${x} ${y})`}>
+export const Ampoule = ({ x, y, ecl }) => <g transform={`translate(${x} ${y})`}>
   {ecl > 0.01 && <circle cy="-40" r={34 + 40 * ecl} fill="url(#dc2-halo)" opacity={0.3 + 0.7 * ecl}/>}
   <rect x="-46" y="-14" width="92" height="32" rx="8" fill="#334155" stroke="#1e293b" strokeWidth="1.5"/><rect x="-11" y="-28" width="22" height="19" rx="2" fill="#d6d3d1" stroke="#78716c"/>
   <path d="M-9,-26 C-10,-33 -23,-36 -23,-49 A23,23 0 0 1 23,-49 C23,-36 10,-33 9,-26 Z" fill={ecl > 0.02 ? `rgba(253,224,71,${0.25 + 0.7 * ecl})` : 'rgba(226,240,250,0.85)'} stroke="#64748b" strokeWidth="1.8"/>
