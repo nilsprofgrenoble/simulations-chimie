@@ -42,16 +42,23 @@ export function SceneTampon({ coupleId, vA, nAcide = 0, nBase = 0, ve = 0, eau =
   return (
     <svg viewBox={`0 0 400 ${barres ? 346 : 246}`} style={base} role="img"
       aria-label={`${eau ? 'Un bécher d’eau pure' : ''}${eau && tampon ? ' et ' : ''}${tampon ? `un bécher de tampon ${c.AH} et ${c.A}` : ''}.${ajout ? ` Ajout : ${txt}.` : ''}${eau && phEau ? ` pH de l’eau : ${virg(e.pHEau, 2)}.` : ''}${tampon && phTampon ? ` pH du tampon : ${virg(e.pH, 2)}.` : ''}${barres ? ` Quantités du tampon : ${c.AH} ${virg(e.nAH)} mmol, ${c.A} ${virg(e.nA)} mmol.` : ''}`}>
+      <style>{`
+        @keyframes tp-goutte { 0% { translate: 0 0; opacity: 0; } 15% { opacity: 1; } 100% { translate: 0 46px; opacity: .2; } }
+        .tp-g { opacity: 0; animation: tp-goutte .7s ease-in 3 both; }
+        @media (prefers-reduced-motion: reduce) { .tp-g { display: none; } }
+      `}</style>
       {eau && <g>
         <text x={cxE} y="22" textAnchor="middle" fontSize="17" fontWeight="800" fill={COL.encre}>Eau pure</text>
         {ajout && <g><text x={cxE} y="52" textAnchor="middle" fontSize="16" fontWeight="700" fill={COL.rouge}>{txt}</text><path d={`M ${cxE} 78 l -8 -12 h 16 z`} fill={COL.rouge}/></g>}
         <Becher cx={cxE} niveau={0.72} fond={COL.eau} bord={COL.eauB}/>
+        {ajout && <g key={txt} aria-hidden="true">{[0, 1, 2].map(k => <circle key={k} className="tp-g" cx={cxE} cy="82" r="4.5" fill={COL.rouge} style={{ animationDelay: `${k * 0.35}s` }}/>)}</g>}
         <Pastille cx={cxE} y={200} texte={phEau ? `pH = ${virg(e.pHEau, 2)}` : 'pH = ?'} couleur={COL.eauB}/>
       </g>}
       {tampon && <g>
         <text x={cxT} y="22" textAnchor="middle" fontSize="17" fontWeight="800" fill={COL.encre}>Tampon</text>
         {ajout && <g><text x={cxT} y="52" textAnchor="middle" fontSize="16" fontWeight="700" fill={COL.rouge}>{txt}</text><path d={`M ${cxT} 78 l -8 -12 h 16 z`} fill={COL.rouge}/></g>}
         <Becher cx={cxT} niveau={0.72} fond={COL.tamp} bord={COL.tampB}/>
+        {ajout && <g key={txt} aria-hidden="true">{[0, 1, 2].map(k => <circle key={k} className="tp-g" cx={cxT} cy="82" r="4.5" fill={COL.rouge} style={{ animationDelay: `${k * 0.35}s` }}/>)}</g>}
         <Pastille cx={cxT} y={200} texte={phTampon ? `pH = ${virg(e.pH, 2)}` : 'pH = ?'} couleur={COL.tampB}/>
       </g>}
       {tampon && barres && <g>

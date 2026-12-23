@@ -301,7 +301,8 @@ export function SimulationUvVisibleStl() {
     <div style={{ ...styleBoite, ...cadre('scene') }}>
       {enExplore && <div style={aide}>Le spectre de la solution choisie : absorbance A en fonction de la longueur d’onde. Le curseur orange lit A à la longueur d’onde choisie.</div>}
       {dd && dd.type === 'identification' && <div style={aide}>Spectre de la solution inconnue (la concentration varie d’un tirage à l’autre : la hauteur du pic ne permet pas d’identifier l’espèce).</div>}
-      <SpectreUV esp={P.esp} c={P.cMolL} l={P.l} yMax={P.yMax} curseur={P.curs ? P.lam : null} compare={compare} aria={ariaScene}/>
+      <SpectreUV esp={P.esp} c={P.cMolL} l={P.l} yMax={P.yMax} curseur={P.curs ? P.lam : null} compare={compare} aria={ariaScene} onLam={mode === 'explore' ? P.setLam : null}/>
+      {mode === 'explore' && <div style={{ fontSize: 13, color: KIT.txt2, textAlign: 'center', marginTop: 2 }}>Faites glisser le repère sur le spectre pour changer λ.</div>}
       {compare && <div style={{ ...aide, marginTop: 6 }}>Spectres normalisés (chacun ramené à 1 au maximum) : trait plein = {sp.court}, tirets orange = {M.ESPECES[compare].court}.</div>}
     </div>);
   // boîte « Mesures » : cuve et curseur de longueur d'onde (parcours : étapes 2 à 6 et dosage avec dilution ; défi d'identification)
