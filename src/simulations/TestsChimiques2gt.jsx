@@ -8,6 +8,7 @@ import { QCM } from "./testsChimiques2gtQcm";
 import { COL } from "./testsChimiques2gtCouleurs";
 import { SchemaTest, SceneUnTest, SceneNegatif, SceneFlamme, SceneBougie, TableauResultats, SceneAssocier, SceneArbre, SceneBilan, Precautions } from "./TestsChimiques2gtScenes";
 import { FicheTest, FicheArbre, FicheLimites } from "./TestsChimiques2gtFiches";
+import PaillasseTests from "./PaillasseTests";
 
 const SIM_ID = 198, CLE_GUIDE = 'tests-chimiques-2gt-guide-v1';
 declarerDefis(SIM_ID, [['gaz', 'Identifier un gaz inconnu avec un nombre limité de tests'], ['observation', 'Relier une observation à une espèce']]);
@@ -43,7 +44,7 @@ export function SimulationTestsChimiques() {
   const [hypoOuv, setHypoOuv] = useState(() => mode === 'defi');
   const [assoc, setAssoc] = useState({});
   const [arbre, setArbre] = useState({ t2: '', g2: '', t3: '', g3: '', gf: '' });
-  const [ex, setEx] = useState({ src: 'calcaire', test: 'co2', essais: {}, dernier: null, ouv: {} });
+  const [ex, setEx] = useState({ src: 'calcaire', test: null, essais: {}, ouv: {} });
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
 
   // ---------- étapes du parcours ----------
@@ -246,12 +247,11 @@ export function SimulationTestsChimiques() {
 
   // ════════════════ EXPLORATION ════════════════
   const ouvrir = k => setEx(s => ({ ...s, ouv: { ...s.ouv, [k]: !s.ouv[k] } }));
-  const src = M.source(ex.src), cible = M.TESTS[ex.test];
-  const faireEssai = () => {
-    const r = M.essai(ex.src, ex.test);
-    setEx(s => ({ ...s, dernier: { src: s.src, test: s.test }, essais: r.applicable ? { ...s.essais, [s.src]: { ...(s.essais[s.src] || {}), [s.test]: r.positif } } : s.essais }));
+  const src = M.source(ex.src);
+  const faireEssai = test => {
+    const r = M.essai(ex.src, test);
+    setEx(s => ({ ...s, test, essais: r.applicable ? { ...s.essais, [s.src]: { ...(s.essais[s.src] || {}), [test]: r.positif } } : s.essais }));
   };
-  const rEx = ex.dernier ? M.essai(ex.dernier.src, ex.dernier.test) : null, sEx = ex.dernier ? M.source(ex.dernier.src) : null;
   const reglagesEx = (<>
     <label style={etiquette}>Situation
       <select value={ex.src} onChange={x => setEx(s => ({ ...s, src: x.target.value }))} style={sel}>
@@ -259,23 +259,7 @@ export function SimulationTestsChimiques() {
         <optgroup label="Un liquide à tester">{M.SOURCES.filter(s => s.type === 'liquide').map(s => <option key={s.id} value={s.id}>{s.nom}</option>)}</optgroup>
       </select></label>
     <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 8, lineHeight: 1.5 }}>{src.fait}</div>
-    <label style={etiquette}>Test à appliquer
-      <select value={ex.test} onChange={x => setEx(s => ({ ...s, test: x.target.value }))} style={sel}>
-        {M.ORDRE_TESTS.map(t => <option key={t} value={t}>{M.TESTS[t].nom} : {M.TESTS[t].reactif}</option>)}</select></label>
-    <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 8, lineHeight: 1.5 }}>Geste : {cible.geste}. Observation attendue : {cible.attendu}.</div>
-    <button onClick={faireEssai} style={styleBouton(true, '#0369a1')}><Pic n="search" />Faire le test</button>
   </>);
-  const scEx = rEx && (
-    <div className="tc-in" key={`${ex.dernier.src}${ex.dernier.test}`} style={{ marginTop: 10 }}>
-      {rEx.applicable
-        ? <SchemaTest test={ex.dernier.test} etats={['avant', rEx.positif ? 'positif' : 'negatif']} titre={`${M.TESTS[ex.dernier.test].nom} sur : ${sEx.nom}.`} />
-        : <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>{rEx.texte}</div>}
-      {rEx.applicable && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14.5, lineHeight: 1.55, color: KIT.txt }}>
-        <div><strong>Observation :</strong> {rEx.texte}.</div>
-        <div style={{ fontWeight: 700, color: rEx.positif ? COL.vert : COL.rouge }}>{rEx.conclusion}</div>
-        {rEx.nuance && <div style={{ color: COL.orange, fontWeight: 600 }}>{rEx.nuance}</div>}
-      </div>}
-    </div>);
   const lignesTab = M.SOURCES.filter(s => ex.essais[s.id]);
   const marque = v => (v === undefined ? '' : v ? '✓' : '✗');
   const tableau = (
@@ -323,7 +307,7 @@ export function SimulationTestsChimiques() {
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Un <strong>test chimique</strong> met un <strong>réactif</strong> au contact d’un échantillon et cherche une <strong>observation</strong> précise : elle permet de reconnaître une espèce chimique. Quatre tests courants, et la prudence qu’il faut pour les lire.</div>
       {enExplore ? <>
-        <div style={{ ...styleBoite, marginBottom: 12 }}>{reglagesEx}{scEx}</div>
+        <div style={{ ...styleBoite, marginBottom: 12 }}>{reglagesEx}<PaillasseTests src={src} onTest={faireEssai}/></div>
         <Section titre={`Tableau récapitulatif (${lignesTab.length} situation${lignesTab.length > 1 ? 's' : ''})`} ouvert={ex.ouv.tableau ?? lignesTab.length > 0} onBascule={() => ouvrir('tableau')}>{tableau}</Section>
         <Section titre="À essayer" ouvert={!!ex.ouv.essayer} onBascule={() => ouvrir('essayer')}>{aEssayer}</Section>
         <Section titre="À retenir" ouvert={!!ex.ouv.retenir} onBascule={() => ouvrir('retenir')}>{retenirExplore}</Section>
