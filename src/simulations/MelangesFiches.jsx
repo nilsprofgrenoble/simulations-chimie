@@ -2,6 +2,7 @@
 // Chaque carte est posée UNE ÉTAPE APRÈS la question qu'elle conclut, avec d'autres valeurs que celles de l'étape.
 // Schémas dans un cadre de 300 de large, textes ≥ 12,5 (≥ 9 px sur téléphone), maxWidth 320 (pas de grossissement sur ordinateur).
 import { Formule } from "../commun";
+import { FormuleSvg } from "../svgFrac";
 
 const GRIS = '#475569', BLEU = '#0b4f94', EAU = '#bfdbfe', VERT = '#15803d', ORANGE = '#c2410c', ROUGE = '#b91c1c', ENCRE = '#0f172a', HUILE = '#fde68a', MERC = '#94a3b8';
 const svgStyle = { width: '100%', maxWidth: 320, height: 'auto', display: 'block', margin: '0 auto 6px' };
@@ -62,14 +63,14 @@ export function FicheRho() {
         <Fleche x1={80} y1={60} x2={108} y2={60}/>
         <rect x="112" y="10" width="182" height="82" rx="12" fill="#fff" stroke={ORANGE} strokeWidth="2.5"/>
         <text x="203" y="30" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={ENCRE}>masse volumique</text>
-        <text x="203" y="48" textAnchor="middle" fontSize="12.5" fill={ENCRE}>ρ = 120 g ÷ 0,100 L</text>
-        <text x="203" y="68" textAnchor="middle" fontSize="13" fontWeight="800" fill={ORANGE}>= 1200 g/L</text>
+        <FormuleSvg x={203} y={50} s={13} c={ENCRE} parts={['ρ = ', { h: '120 g', b: '0,100 L' }]}/>
+        <text x="203" y="72" textAnchor="middle" fontSize="13" fontWeight="800" fill={ORANGE}>= 1200 g/L</text>
         <text x="203" y="84" textAnchor="middle" fontSize="12" fill={GRIS}>(V converti en L)</text>
         <Fleche x1={203} y1={96} x2={203} y2={110}/>
         <rect x="112" y="114" width="182" height="64" rx="12" fill="#f0fdf4" stroke={VERT} strokeWidth="2.5"/>
         <text x="203" y="134" textAnchor="middle" fontSize="12.5" fontWeight="700" fill={ENCRE}>densité (sans unité)</text>
-        <text x="203" y="152" textAnchor="middle" fontSize="12.5" fill={ENCRE}>d = 1200 ÷ 1000</text>
-        <text x="203" y="170" textAnchor="middle" fontSize="13" fontWeight="800" fill={VERT}>= 1,20</text>
+        <FormuleSvg x={203} y={154} s={13} c={ENCRE} parts={['d = ', { h: '1200', b: '1000' }]}/>
+        <text x="203" y="175" textAnchor="middle" fontSize="13" fontWeight="800" fill={VERT}>= 1,20</text>
       </svg>
       <Formule><mi>ρ</mi><mo>=</mo><mfrac><mi>m</mi><mi>V</mi></mfrac><mspace width="1.5em"/><mi>d</mi><mo>=</mo><mfrac><mi>ρ</mi><msub><mi>ρ</mi><mtext>eau</mtext></msub></mfrac></Formule>
       <ul style={liste}>
@@ -122,11 +123,11 @@ export function FicheMelange() {
         <text x="226" y="108" textAnchor="middle" fontSize="12.5" fontWeight="800" fill={VERT}>mélange</text>
         <text x="226" y="124" textAnchor="middle" fontSize="12.5" fill={ENCRE}>30 mL</text>
         <rect x="6" y="136" width="288" height="50" rx="12" fill="#fff" stroke={VERT} strokeWidth="2.5"/>
-        <text x="150" y="156" textAnchor="middle" fontSize="12.5" fill={ENCRE}>d = (20 × 1,0 + 10 × 0,8) ÷ 30</text>
-        <text x="150" y="176" textAnchor="middle" fontSize="13" fontWeight="800" fill={VERT}>d = 28 ÷ 30 ≈ 0,93 (entre 0,8 et 1,0)</text>
+        <FormuleSvg x={150} y={155} s={13} c={ENCRE} parts={['d = ', { h: '20 × 1,0 + 10 × 0,8', b: '30' }]}/>
+        <text x="150" y="178" textAnchor="middle" fontSize="13" fontWeight="800" fill={VERT}>≈ 0,93 (entre 0,8 et 1,0)</text>
       </svg>
       <ul style={liste}>
-        <li><em>La densité d’un mélange est une moyenne pondérée par les volumes</em> (masse totale ÷ volume total).</li>
+        <li><em>La densité d’un mélange est une moyenne pondérée par les volumes</em> (comme toute densité, elle vient de la masse totale et du volume total).</li>
         <li>Contrôle : d du mélange est <strong>entre</strong> celles de ses constituants.</li>
         <li><strong>Piège</strong> : additionner les densités (ici 1,0 + 0,8) au lieu de les pondérer.</li>
       </ul>
@@ -155,7 +156,7 @@ export function FicheSha() {
       </svg>
       <Formule><mi>p</mi><mo>=</mo><mfrac><msub><mi>V</mi><mtext>c</mtext></msub><msub><mi>V</mi><mtext>tot</mtext></msub></mfrac></Formule>
       <ul style={liste}>
-        <li><em>Pourcentage volumique p = V<sub>c</sub> / V<sub>tot</sub></em> (V<sub>c</sub> : volume du constituant). On mesure chaque constituant en volume ; l’eau distillée complète à 100 mL.</li>
+        <li><em>Pourcentage volumique p</em> : la part du volume total occupée par le constituant (V<sub>c</sub> : volume du constituant, V<sub>tot</sub> : volume total). On mesure chaque constituant en volume ; l’eau distillée complète à 100 mL.</li>
         <li>Les pourcentages <strong>en masse</strong> ne sont pas les mêmes que ceux <strong>en volume</strong> : les masses volumiques diffèrent.</li>
       </ul>
     </div>
@@ -167,12 +168,13 @@ const Case = ({ x, y, w, t1, t2, c }) => <g><rect x={x} y={y} width={w} height="
 export function FicheBilanMel() {
   return (
     <div>
+      <Formule><mi>ρ</mi><mo>=</mo><mfrac><mi>m</mi><mi>V</mi></mfrac><mspace width="1.5em"/><mi>d</mi><mo>=</mo><mfrac><mi>ρ</mi><msub><mi>ρ</mi><mtext>eau</mtext></msub></mfrac></Formule>
       <svg viewBox="0 0 300 176" style={svgStyle} role="img" aria-label="Chaîne de calcul : à partir de la masse et du volume converti en litres, on calcule la masse volumique, puis la densité ; si la densité est inférieure à 1, le liquide non miscible flotte sur l’eau, si elle est supérieure à 1, il coule">
         <Case x={6} y={6} w={86} t1="m et V" t2="V en litres" c={BLEU}/>
         <Fleche x1={94} y1={29} x2={104} y2={29}/>
-        <Case x={106} y={6} w={86} t1="ρ = m / V" t2="en g/L" c={ORANGE}/>
+        <Case x={106} y={6} w={86} t1="ρ" t2="en g/L" c={ORANGE}/>
         <Fleche x1={194} y1={29} x2={204} y2={29}/>
-        <Case x={206} y={6} w={88} t1="d = ρ / ρ eau" t2="sans unité" c={VERT}/>
+        <Case x={206} y={6} w={88} t1="d" t2="sans unité" c={VERT}/>
         <Fleche x1={250} y1={54} x2={250} y2={74} c={VERT}/>
         <Case x={6} y={78} w={134} t1="d < 1" t2="flotte sur l’eau" c={VERT}/>
         <Case x={160} y={78} w={134} t1="d > 1" t2="coule sous l’eau" c={ROUGE}/>
