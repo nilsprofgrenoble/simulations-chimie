@@ -1,5 +1,5 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Formule, FormuleEnLigne, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, ARetenir, LigneMesure, IndiceDefi, indicesProfond } from "../commun";
 import { NB } from "./Distillation";
@@ -98,6 +98,12 @@ export function SimulationParticuleCondensateur() {
     return { v0: PARTS(p).v0[2], U: M.TENSIONS[0] };
   };
   const [ex, setEx] = useState({ p: 'electron', d: 2.0, haut: '+', f: 10, ...defaut('electron', 2.0) });
+  const [vol, setVol] = useState(false);
+  useEffect(() => {
+    if (!vol) return undefined;
+    const t = setTimeout(() => { if (ex.f >= 19) setVol(false); setEx(s => ({ ...s, f: Math.min(20, s.f + 1) })); }, 140);
+    return () => clearTimeout(t);
+  }, [vol, ex.f]);
   const [defiT, setDefiT] = useState('cible'), [dc, setDc] = useState(() => ({ ...M.tirageCible(), U: 50, tir: null })), [dv, setDv] = useState(() => ({ ...M.tirageVitesse(), rep: '', verifie: false }));
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
   const etape = guide.etape, idEtape = IDS[Math.min(etape, IDS.length - 1)];
@@ -337,6 +343,7 @@ export function SimulationParticuleCondensateur() {
     <div style={styleBoite}>
       <div style={titreCarte}>Instant t après l’entrée en O</div>
       <div style={aide}>Faites avancer la particule le long de sa trajectoire : t = 0 à l’entrée, dernier cran à la sortie (ou au choc).</div>
+      <button onClick={() => { if (!vol && ex.f >= 20) setEx(s => ({ ...s, f: 0 })); setVol(v => !v); }} style={{ ...styleBouton(true, '#0369a1'), marginBottom: 8 }}><Pic n="play"/>{vol ? 'Pause' : ex.f >= 20 ? 'Relancer la particule' : 'Lancer la particule'}</button>
       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
         <button onClick={() => setEx(s => ({ ...s, f: Math.max(0, s.f - 1) }))} aria-label="Instant précédent" style={{ ...stylePetitBouton(false, '#334155'), minWidth: 44, minHeight: 40, fontSize: 18 }}>−</button>
         <input type="range" min="0" max="20" step="1" value={ex.f} onChange={e => setEx(s => ({ ...s, f: Number(e.target.value) }))} aria-label="Instant t" style={{ flex: 1, accentColor: '#0369a1' }}/>

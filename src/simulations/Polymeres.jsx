@@ -5,6 +5,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./polymeresModele";
 import { QCM_PARCOURS as Q } from "./polymeresQcm";
+import ChaineCroissante from "./ChaineCroissante";
 import { SvgMolecule, SvgPolymere, SvgNomEsterCarte, SvgClassesAmineCarte, SvgTroisGroupesCarte, SvgHalogenoCarte, SvgMotifCarte, SvgNatSynthCarte } from "./polymeresSchemas";
 
 const SIM_ID = 173, CLE_GUIDE = 'polymeres-tg-guide-v1';
@@ -402,6 +403,7 @@ export function SimulationPolymeres() {
       </div>}
       {enExplore && <div className="po-ex">
         <div>{sceneEx}</div>
+        <div><ChaineCroissante/></div>
         <div className="po-ctrl">{reglagesEx}</div>
         <div>{mesuresEx}</div>
         <div>{regles}</div>
