@@ -887,6 +887,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "f = frac(1|T)",
     "λ = frac(c|f)",
   ],
+  'sti1-son': [
+    "d = frac(c × Δt|2)",
+    "I = frac(P|S)",
+    "S = 4 π r²",
+  ],
   'sti2-redox': [
     "Q = I·Δt",
     "n_e = frac(Q|F)",

@@ -108,6 +108,17 @@ export function ScenePhoto({ l = 2, longueur = 5, etroit, marque }) {
     </svg>);
 }
 
+// ══════════ Un haut-parleur et la surface où s'étale la puissance ══════════
+export function SceneHautParleur({ etroit, t = 0.6 }) {
+  const H = 210;
+  return (
+    <svg {...cadre(H, etroit)} role="img" aria-label="Un haut-parleur émet du son dans toutes les directions : la puissance se répartit sur une surface de plus en plus grande.">
+      <rect x="40" y="80" width="30" height="50" rx="4" fill="#334155"/><path d="M70,88 L104,64 V146 L70,122 Z" fill="#64748b" stroke="#334155" strokeWidth="2.5"/>
+      {[0, 1, 2].map(i => { const u = reste(t * 0.5 + i / 3, 1), r = 30 + u * 230; return <path key={i} d={`M${104 + r * Math.cos(0.45)},${105 - r * Math.sin(0.45)} A${r},${r} 0 0 1 ${104 + r * Math.cos(0.45)},${105 + r * Math.sin(0.45)}`} fill="none" stroke={ORANGE} strokeWidth="4" opacity={1 - u * 0.7}/>; })}
+      <T x={72} y={185} s={16}>haut-parleur</T>
+    </svg>);
+}
+
 // ══════════ Un émetteur et ses ondes (ultrason, radio) ══════════
 export function SceneEmetteur({ genre = 'ultrason', t = 0, texte, etroit }) {
   const H = 200, radio = genre === 'radio', c = radio ? VIOLET : BLEU;
@@ -171,7 +182,7 @@ export const CarteInfo = () => (
 // ══════════ Schémas d'exercices ══════════
 export function SchemaSti1Onde({ titre, vue, lignes = [], bits, vide, muet, repere }) {
   const scene = vue === 'ressort' ? <SceneRessort t={0.4} etroit/> : vue === 'cloche' ? <SceneCloche vide={vide} muet={muet} etroit/> : vue === 'guide' ? <SceneGuideOnde t={1} etroit/>
-    : vue === 'ultrason' ? <SceneEmetteur genre="ultrason" t={0.6} etroit/> : vue === 'radio' ? <SceneEmetteur genre="radio" t={0.6} etroit/> : vue === 'code' ? <SceneCode bits={bits} t={9} cache etroit/>
+    : vue === 'ultrason' ? <SceneEmetteur genre="ultrason" t={0.6} etroit/> : vue === 'radio' ? <SceneEmetteur genre="radio" t={0.6} etroit/> : vue === 'hautparleur' ? <SceneHautParleur/> : vue === 'code' ? <SceneCode bits={bits} t={9} cache etroit/>
     : <SceneCorde mode="sinus" t={0} repere={repere} etroit/>;
   return (
     <figure style={{ margin: 0, maxWidth: 420, marginInline: 'auto' }}>{scene}

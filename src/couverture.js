@@ -258,7 +258,7 @@ export const COUVERTURE = [
     { th: 'Matière et matériaux', t: 'Combustions : équations et bilans (1re STI2D)', e: 'ok', chap: 'sti1-combustions' },
     { th: 'Matière et matériaux', t: 'Oxydo-réduction, corrosion, piles (1re STI2D)', e: 'ok', chap: 'sti1-redox' },
     { th: OND, t: 'Notion d’onde (1re STI2D)', e: 'ok', chap: 'sti1-onde' },
-    { th: OND, t: 'Ondes sonores (1re STI2D)', e: 'avenir' },
+    { th: OND, t: 'Ondes sonores (1re STI2D)', e: 'ok', chap: 'sti1-son' },
     { th: OND, t: 'Ondes électromagnétiques (1re STI2D)', e: 'avenir' },
   ] },
   // ───────── Terminale STI2D : physique-chimie (annexe 3), NIVEAU EN PRÉPARATION (src/niveauxBrouillon.js), affiché au seul administrateur ─────────
