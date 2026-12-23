@@ -2,7 +2,7 @@ import { useState } from "react";
 import { KIT, styleBouton } from "../commun";
 import { Pic } from "../Pictos";
 import { ChampEtablissement } from "./ChampEtablissement";
-import { etabCanonique } from "./etablissements";
+import { etabCanonique, uaiDuNom } from "./etablissements";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « OUVRIR LE CLASSEMENT » : bandeau affiché en haut du suivi d'une classe tant que son établissement n'est pas indiqué.
@@ -14,8 +14,8 @@ import { etabCanonique } from "./etablissements";
 //    autres       : les autres classes du professeur sans établissement [{ id, nom }]
 //    onOuvrir     : (etablissement, aussiLesAutres) => void
 // ═══════════════════════════════════════════════════════════════════════════
-export function OuvrirClassement({ classe, suggestion, autres, occupe, onOuvrir, onPlusTard, connus }) {
-  const [saisie, setSaisie] = useState(suggestion || ''), [uai, setUai] = useState(''), [aussi, setAussi] = useState(true);
+export function OuvrirClassement({ miennes, classe, suggestion, autres, occupe, onOuvrir, onPlusTard, connus }) {
+  const [saisie, setSaisie] = useState(suggestion || ''), [uai, setUai] = useState(() => uaiDuNom(miennes, suggestion)), [aussi, setAussi] = useState(true);
   const propre = etabCanonique(saisie, connus);
   const valide = propre.length >= 2 && propre.length <= 60;
   return (
@@ -27,7 +27,7 @@ export function OuvrirClassement({ classe, suggestion, autres, occupe, onOuvrir,
       </p>
       <form onSubmit={e => { e.preventDefault(); if (valide) onOuvrir(propre, autres.length > 0 && aussi, uai); }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <label style={{ fontWeight: 700, fontSize: 14 }} htmlFor="ouvrir-etab">Établissement</label>
-        <ChampEtablissement id="ouvrir-etab" valeur={saisie} uai={uai} onChange={(t, u) => { setSaisie(t); setUai(u); }} connus={connus} taille={15} style={{ padding: '8px 10px', flex: '1 1 220px' }} />
+        <ChampEtablissement id="ouvrir-etab" valeur={saisie} uai={uai} onChange={(t, u) => { setSaisie(t); setUai(u); }} connus={connus} miennes={miennes} taille={15} style={{ padding: '8px 10px', flex: '1 1 220px' }} />
         <button type="submit" style={styleBouton(true, '#0b4f94')} disabled={occupe || !valide}>Ouvrir le classement</button>
         {onPlusTard && <button type="button" onClick={onPlusTard} style={styleBouton(false, '#475569')}>Plus tard</button>}
       </form>

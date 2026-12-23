@@ -37,3 +37,17 @@ export function suggestionsEtab(connus, saisie, max = 8) {
   const k = cleEtab(saisie);
   return (connus || []).filter(c => !k || cleEtab(c).includes(k)).slice(0, max);
 }
+
+// Nom court proposé quand on choisit dans l'annuaire : « Lycée polyvalent André Argouges » → « Lycée André Argouges ».
+// Seuls les mots qui décrivent le type de lycée, juste après « Lycée », sont retirés (« privé », « agricole », « militaire » restent).
+const TYPE = "(?:g[ée]n[ée]rale?|technologique|professionnel(?:le)?|polyvalente?|r[ée]gional|d['’]enseignement|enseignement|des m[ée]tiers|et)";
+const RE_TYPE = new RegExp(`^(lyc[ée]e)((?:\\s+(?:${TYPE}|priv[ée]|agricole|militaire)(?=\\s))+)`, 'i');
+export function nomCourt(nom) {
+  const n = nettoyerEtab(nom);
+  const court = n.replace(RE_TYPE, (_, lycee, types) => lycee + types.replace(new RegExp(`\\s+${TYPE}(?=\\s|$)`, 'gi'), ''));
+  return /^lyc[ée]e$/i.test(court) ? n : court;
+}
+
+// Lien avec l'annuaire déjà connu par les classes du professeur : nom affiché ↔ identifiant (UAI).
+export const uaiDuNom = (classes, nom) => (classes || []).find(c => c.etablissement_uai && cleEtab(c.etablissement) === cleEtab(nom))?.etablissement_uai || '';
+export const nomDeUai = (classes, uai) => (classes || []).find(c => c.etablissement_uai === uai && nettoyerEtab(c.etablissement))?.etablissement.trim() || '';
