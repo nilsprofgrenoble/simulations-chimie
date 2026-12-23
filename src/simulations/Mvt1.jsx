@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, ORANGE_GUIDE, Curseur, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./mvt1Modele";
-import { Piste, Graphe, COUL, CarteReferentiel, CarteVitesse, CarteAcceleration, CarteEuler } from "./Mvt1Scene";
+import { Piste, PisteVivante, ChronoVivant, Graphe, COUL, CarteReferentiel, CarteVitesse, CarteAcceleration, CarteEuler } from "./Mvt1Scene";
 import { Chips, StyleAnim } from "./exploAnim";
 
 // ====================================================
@@ -38,9 +38,10 @@ const LOIS = { demarre: { nom: 'démarrage : v(t) = 1,5 × t', v: t => 1.5 * t, 
 const reduit = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- exploration ----------
+const xMax2 = L => Math.max(10, Math.ceil(L.x(L.tEnd) / 5) * 5);
 function Exploration() {
   const [ong, setOng] = useState('mouv'), [prof, setProf] = useState('complet'), [t, setT] = useState(0), [joue, setJoue] = useState(false), [vec, setVec] = useState(true);
-  const [loi, setLoi] = useState('demarre'), [dt, setDt] = useState(1);
+  const [loi, setLoi] = useState('demarre'), [dt, setDt] = useState(1), [np, setNp] = useState(0), [auto, setAuto] = useState(false);
   const m = M.mouvement(M.PROFILS[prof]), tt = Math.min(t, m.tFin), ch = M.chrono(m).filter(([ti]) => ti <= tt + 1e-9), xMax = Math.max(10, Math.ceil(m.x(m.tFin) / 10) * 10);
   const ref = useRef(null);
   useEffect(() => {
@@ -51,12 +52,18 @@ function Exploration() {
     return () => cancelAnimationFrame(ref.current);
   }, [joue, m.tFin]);
   const L = LOIS[loi], eu = M.euler(L.v, dt, L.tEnd), xE = eu[eu.length - 1][1], xV = L.x(L.tEnd);
+  const nMax = eu.length - 1, n = Math.min(np, nMax), [tn, xn] = eu[n];
+  useEffect(() => {
+    if (!auto || n >= nMax) return undefined;
+    const id = setTimeout(() => setNp(n + 1), Math.max(120, 3000 / nMax));
+    return () => clearTimeout(id);
+  }, [auto, n, nMax]);
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }} role="tablist">{[['mouv', 'Mouvement et graphiques'], ['euler', 'Méthode d’Euler']].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} onClick={() => setOng(k)} style={stylePetitBouton(ong === k, BLEU)}>{l}</button>)}</div>
       {ong === 'mouv' && <div className="mvt1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>
-          <Piste m={m} pts={ch} t={tt} xMax={xMax} vec={vec} />
+          <Piste m={m} pts={ch} t={tt} xMax={xMax} vec={vec} onT={v => { setJoue(false); setT(v); }} />
           <Chips items={[['t (s)', nb(tt, 1), '#334155'], ['x (m)', nb(m.x(tt), 1), COUL.bleu], ['v (m/s)', nb(m.v(tt), 1), COUL.vert], ['a (m/s²)', nb(m.a(tt), 1), COUL.orange]]} />
           <Graphe fn={m.x} pts={ch} tMax={Math.ceil(m.tFin)} yMax={xMax} yPas={xMax > 30 ? 10 : 5} curseur={tt} label="Position x en fonction du temps." />
           <Graphe fn={m.v} tMax={Math.ceil(m.tFin)} yMax={8} yPas={2} yNom="v (m/s)" curseur={tt} label="Vitesse en fonction du temps." />
@@ -69,16 +76,23 @@ function Exploration() {
             <button onClick={() => setVec(v => !v)} aria-pressed={vec} style={stylePetitBouton(vec, COUL.orange)}>Vecteurs</button>
           </div>
           <Curseur nom="Date t" valeur={tt} onChange={v => { setJoue(false); setT(v); }} min={0} max={m.tFin} pas={0.1} unite={`${NB}s`} decimales={1} couleur="#ea580c" />
-          <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>Les points bleus sont les positions toutes les 0,50{NB}s (chronophotographie). {reduit() ? 'Animation réduite : utilisez le curseur.' : ''}</div>
+          <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>Faites avancer la trottinette avec le doigt. Les points bleus sont ses positions toutes les 0,50{NB}s. {reduit() ? 'Animation réduite : utilisez le curseur.' : ''}</div>
         </div></div>}
       {ong === 'euler' && <div className="mvt1-ex">
         <div style={{ ...styleBoite, padding: 6 }}>
-          <Graphe fn={L.x} pts2={eu} escalier tMax={L.tEnd} yMax={L.yMax} yPas={2} tPas={L.tEnd > 3 ? 1 : 0.5} label={`Position exacte (courbe violette) et positions calculées par la méthode d’Euler avec un pas de ${nb(dt, 2)} s (losanges orange).`} />
+          <Piste m={{ x: L.x, v: L.v, a: () => 0, tFin: L.tEnd }} t={tn} fantome={xn} xMax={xMax2(L)} label={`Après ${n} pas : trottinette réelle à ${nb(L.x(tn), 2)} mètres, trottinette calculée par Euler (orange) à ${nb(xn, 2)} mètres.`} />
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', margin: '6px 0' }}>
+            <button onClick={() => { setAuto(false); setNp(n >= nMax ? 0 : n + 1); }} style={styleBouton(true, '#ea580c')}>{n >= nMax ? '↺ Recommencer' : 'Un pas ▶'}</button>
+            <button onClick={() => { if (n >= nMax) setNp(0); setAuto(!(auto && n < nMax)); }} style={styleBouton(false)}>{auto && n < nMax ? '❚❚ Pause' : 'Tous les pas'}</button>
+          </div>
+          <div style={{ fontSize: 13.5, color: KIT.txt, textAlign: 'center', marginBottom: 6 }} aria-live="polite">t = {nb(tn, 1)} s · <strong style={{ color: COUL.bleu }}>réelle : {nb(L.x(tn), 2)} m</strong> · <strong style={{ color: '#c2410c' }}>Euler (transparente) : {nb(xn, 2)} m</strong>
+            {n < nMax && <div style={{ color: KIT.txt2 }}>pas suivant : {nb(xn, 2)} + {nb(L.v(tn), 2)} × {nb(dt, 1)} = {nb(eu[n + 1][1], 2)} m</div>}</div>
+          <Graphe fn={L.x} pts2={eu.slice(0, n + 1)} escalier tMax={L.tEnd} yMax={L.yMax} yPas={2} tPas={L.tEnd > 3 ? 1 : 0.5} label={`Position exacte (courbe violette) et positions calculées par la méthode d’Euler avec un pas de ${nb(dt, 2)} s (losanges orange).`} />
           <Chips items={[[`x exact à ${L.tEnd} s (m)`, nb(xV, 2), COUL.violet], ['x Euler (m)', nb(xE, 2), COUL.orange], ['écart (%)', nb(100 * Math.abs(xE - xV) / xV, 1), '#334155'], ['nombre de pas', String(eu.length - 1), '#334155']]} />
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
-          <Choix nom="Loi de vitesse" valeur={loi} onChange={setLoi} options={Object.entries(LOIS).map(([k, l]) => [k, l.nom])} />
-          <PasDt valeur={dt} onChange={setDt} />
+          <Choix nom="Loi de vitesse" valeur={loi} onChange={v => { setLoi(v); setNp(0); setAuto(false); }} options={Object.entries(LOIS).map(([k, l]) => [k, l.nom])} />
+          <PasDt valeur={dt} onChange={v => { setDt(v); setNp(0); setAuto(false); }} />
           <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5 }}>À chaque pas : x(t + Δt) ≈ x(t) + v(t) × Δt, avec la vitesse au début du pas.</div>
         </div></div>}
     </div>);
@@ -206,9 +220,9 @@ export function SimulationMvt1() {
   const b = ch => <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>{ch}</div>;
   function sceneGuide() {
     if (parc === 1) {
-      if (idE === 'ref') return b(<Piste m={MC} t={2} xMax={50} label="Trottinette électrique sur une piste cyclable rectiligne graduée en mètres." />);
-      if (idE === 'vmoy' || idE === 'kmh') return b(<Piste m={MC} pts={CH} xMax={50} marque={[10, 11]} numeros label="Chronophotographie : 23 positions de la trottinette toutes les 0,50 s ; les images 10 et 11 sont repérées en orange." />);
-      if (idE === 'accel') return b(<Piste m={MD} pts={CHD} xMax={12} numeros label="Chronophotographie du démarrage : 9 positions toutes les 0,50 s, de plus en plus espacées." />);
+      if (idE === 'ref') return b(<PisteVivante key="ref" m={MC} xMax={50} />);
+      if (idE === 'vmoy' || idE === 'kmh') return b(<ChronoVivant key="vmoy" m={MC} pts={CH} xMax={50} marque={[10, 11]} label="Chronophotographie : 23 positions de la trottinette toutes les 0,50 s ; les images 10 et 11 sont repérées en orange." />);
+      if (idE === 'accel') return b(<ChronoVivant key="accel" m={MD} pts={CHD} xMax={12} label="Chronophotographie du démarrage : 9 positions toutes les 0,50 s, de plus en plus espacées." />);
       if (idE === 'v2' || idE === 'dt') return b(<Graphe fn={MD.x} pts={CHD} tMax={4} yMax={12} yPas={2} tPas={0.5} secante={[[2, 3], [4, 12]]} tangente={[[1, 0], [3.4, 7.2], [2, 3], [1, 0], [3, 6]]} label="Position x en fonction du temps au démarrage, avec une sécante bleue entre 2,0 et 4,0 s et la tangente rouge à 2,0 s passant par (1,0 s ; 0 m) et (3,0 s ; 6,0 m)." />);
       if (idE === 'a') return b(<Graphe fn={MD.v} tMax={4} yMax={8} yPas={2} tPas={0.5} yNom="v (m/s)" label="Vitesse en fonction du temps au démarrage : une droite de 0 à 6,0 m/s en 4,0 s." />);
       return b(<><Graphe fn={MC.v} tMax={11} yMax={8} yPas={2} yNom="v (m/s)" label="Vitesse en fonction du temps : montée de 0 à 6,0 m/s en 4,0 s, palier à 6,0 m/s jusqu’à 8,0 s, descente à 0 en 3,0 s." />{idE === 'bilan1' && <Piste m={MC} t={9.5} xMax={50} vec />}</>);
