@@ -1,9 +1,10 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, lireNombre, ARetenir, IndiceDefi, ExempleResolu, OngletExercices, LigneMesure, Curseur, VoirSolution, BoiteSolution } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./changementEtat2gtModele";
+import MatiereVivante from "./MatiereVivante";
 import { QCM } from "./changementEtat2gtQcm";
 import { EquationTete } from "./EquationReactionScenes";
 import { COL } from "./changementEtat2gtCouleurs";
@@ -50,6 +51,7 @@ export function SimulationChangementEtat() {
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('energie');
   const [hypoOuv, setHypoOuv] = useState(() => mode === 'defi');
   const [ex, setEx] = useState({ cid: 'eau', chid: 'fusion', m: 1.0, pct: 0.4, ouv: {} });
+  const majPct = useCallback(pct => setEx(s => ({ ...s, pct })), []);
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
 
   // ---------- étapes du parcours ----------
@@ -373,7 +375,9 @@ export function SimulationChangementEtat() {
       {enExplore ? <>
         <div style={{ ...styleBoite, marginBottom: 12 }}>
           <EquationTete texte={M.equation(ex.cid, ex.chid)} note={`${ch.nom} ${co.de}`} />
-          {reglagesEx}{scEx}{mesuresEx}
+          {reglagesEx}
+          <MatiereVivante key={`${ex.cid}${ex.chid}`} de={ch.de} vers={ch.vers} pct={ex.pct} endo={sensEx === 'endo'} onPct={majPct} />
+          {scEx}{mesuresEx}
         </div>
         <Section titre="À essayer" ouvert={!!ex.ouv.essayer} onBascule={() => ouvrir('essayer')}>{aEssayer}</Section>
         <Section titre="À retenir" ouvert={!!ex.ouv.retenir} onBascule={() => ouvrir('retenir')}>{retenirExplore}</Section>
