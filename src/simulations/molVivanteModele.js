@@ -22,7 +22,7 @@ export function directionsLibres(occupees, n) {
 }
 
 // Une molécule : lourds = [[id, élément, x, y, { h: ['id'…], q, lp, hA: [angles], lpA: [angles], qA: angle }]], liaisons = [[id, id, ordre]]
-export function molecule({ nom, sd, lourds, liaisons = [] }) {
+export function molecule({ nom, sd, cy, lourds, liaisons = [] }) {
   const atomes = {}, liens = liaisons.map(l => [...l]);
   for (const [id, el, x, y, o = {}] of lourds) atomes[id] = { id, el, x, y, q: o.q || 0, lp: o.lp || 0, lpA: o.lpA, qA: o.qA, lab: o.lab };
   for (const [id, , x, y, o = {}] of lourds) {
@@ -35,7 +35,7 @@ export function molecule({ nom, sd, lourds, liaisons = [] }) {
       liens.push([id, hid, 1]);
     });
   }
-  return { nom, sd, atomes, liens };
+  return { nom, sd, cy, atomes, liens };
 }
 
 export const boite = m => {
@@ -49,7 +49,7 @@ export function ranger(mols, ecart = 0.9) {
   let x = -total / 2;
   const pos = {}, plus = [], centres = [];
   mols.forEach((m, i) => {
-    const b = bs[i], dx = x - b.x0, dy = -(b.y0 + b.y1) / 2;
+    const b = bs[i], dx = x - b.x0, dy = -(m.cy ?? (b.y0 + b.y1) / 2); // cy : ligne de la molécule qui reste au centre
     for (const a of Object.values(m.atomes)) pos[a.id] = { ...a, x: a.x + dx, y: a.y + dy, mol: i };
     centres.push({ x: x + (b.x1 - b.x0) / 2, y: (b.y1 - b.y0) / 2 });
     x += b.x1 - b.x0;
@@ -76,11 +76,13 @@ export function preparer(def) {
     decal = { dx, dy };
     for (const id of Object.keys(m.atomes)) contact[id] = { x: A.pos[id].x + dx, y: A.pos[id].y + dy };
   }
-  const liens = new Map();
-  for (const [i, j, o] of A.liens) liens.set(cle(i, j), { i, j, o0: o, o1: 0 });
-  for (const [i, j, o] of B.liens) { const k = cle(i, j); if (liens.has(k)) liens.get(k).o1 = o; else liens.set(k, { i, j, o0: 0, o1: o }); }
+  // places imposées au contact (par rapport à la cible) : un réactif peut ainsi pivoter en approchant
+  for (const [id, [px, py]] of Object.entries(def.contactPos || {})) contact[id] = { x: A.pos[def.cible].x + px, y: A.pos[def.cible].y + py };
+  const liens = new Map(); // style : 'coin' (vers l’avant) ou 'arriere' (vers l’arrière), liaison dessinée de i (pointe) vers j
+  for (const [i, j, o, style] of A.liens) liens.set(cle(i, j), { i, j, o0: o, o1: 0, style });
+  for (const [i, j, o, style] of B.liens) { const k = cle(i, j); if (liens.has(k)) liens.get(k).o1 = o; else liens.set(k, { i, j, o0: 0, o1: o, style }); }
   // cadre vertical ajusté à tous les états (réactifs, contact, produits)
-  const ys = ids.flatMap(id => [A.pos[id].y, contact[id].y, B.pos[id].y]), yMin = Math.min(...ys), yMax = Math.max(...ys);
+  const ys = [...ids.flatMap(id => [A.pos[id].y, contact[id].y, B.pos[id].y]), ...(def.cadre || [])], yMin = Math.min(...ys), yMax = Math.max(...ys);
   const hauteur = yMax - yMin + 0.9, milieu = (yMin + yMax) / 2;
   const demi = Math.max(A.largeur / 2, B.largeur / 2, ...ids.map(id => Math.abs(contact[id].x) + 0.45));
   return { def, A, B, ids, contact, decal, liens: [...liens.values()], largeur: demi * 2, hauteur, milieu };

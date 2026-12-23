@@ -3,6 +3,8 @@ import { SCENES } from './typeReactionVivant.js';
 import { SCENES as ALC } from './alcoolsVivant.js';
 import { SCENES as ACI } from './aciditeVivant.js';
 import { scenesRegio } from './regioVivant.js';
+import { scenesBr, lettresDessin } from './brVivant.js';
+import { etat } from './br3dModele.js';
 import { ALCENES, voies } from './regioModele.js';
 let n = 0, ko = 0; const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC :', m); } };
 export function verifier(nom, d) {
@@ -20,4 +22,11 @@ for (const [k, d] of Object.entries(SCENES)) verifier(k, d);
 for (const [k, d] of Object.entries(ALC)) verifier('alcools ' + k, d);
 for (const [k, d] of Object.entries(ACI)) verifier('acidite ' + k, d);
 for (const a of ALCENES) for (const v of voies(a)) { const s = scenesRegio(a.id, v.h); verifier(`regio ${a.id} H sur C${v.h} étape 1`, s.e1); verifier(`regio ${a.id} H sur C${v.h} étape 2`, s.e2); }
+for (const alc of ['Z', 'E', 'cyclo']) for (const face of ['dessus', 'dessous']) for (const att of ['C2', 'C3']) {
+  const s = scenesBr(alc, face, att); verifier(`Br2 ${alc} ${face} étape 1`, s.e1); verifier(`Br2 ${alc} ${face} ${att} étape 2`, s.e2);
+  // le dessin doit donner les mêmes configurations que la géométrie 3D pour l’un des deux carbones attaqués
+  const l = lettresDessin(alc, face, att).join(), l3 = ['C2', 'C3'].map(c => etat(alc, face, 1, false, c).lettres.join());
+  ok(l3.includes(l), `Br2 ${alc} ${face} ${att} : ${l} absent de la 3D (${l3})`);
+  ok(alc === 'E' ? l === 'R,S' || l === 'S,R' : l === 'R,R' || l === 'S,S', `Br2 ${alc} : ${l}`);
+}
 console.log(ko ? `${ko} échec(s)` : `molVivanteModele OK (${n} vérifications)`); process.exit(ko ? 1 : 0);

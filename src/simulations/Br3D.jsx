@@ -8,11 +8,11 @@ import { KIT, stylePetitBouton } from "../commun";
 
 const DIST0 = 24, DIST_MIN = 9, DIST_MAX = 40;
 
-export default function Br3D({ alc, face, syn, u, devoiler = true }) {
+export default function Br3D({ alc, face, syn, u, devoiler = true, ca = null }) {
   const hote = useRef(null);
   const s = useRef({});
   const [erreur, setErreur] = useState(null);
-  const e = etatBr(alc, face, u, syn);
+  const e = etatBr(alc, face, u, syn, ca);
   const zoomer = f => { const st = s.current; if (!st.camera) return; st.dist = f === 0 ? DIST0 : Math.min(DIST_MAX, Math.max(DIST_MIN, st.dist * f)); st.camera.position.z = st.dist * Math.max(1, 1.3 / st.camera.aspect); st.camera.updateProjectionMatrix(); st.sale = true; };
 
   useEffect(() => {

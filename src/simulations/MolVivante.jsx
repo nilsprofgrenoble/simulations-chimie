@@ -48,6 +48,13 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
     const trait = (ecart, couleur, op, tirets, k) => op > 0.02 && traits.push(<line key={k} x1={x1 + nx * ecart} y1={y1 + ny * ecart} x2={x2 + nx * ecart} y2={y2 + ny * ecart}
       stroke={couleur} strokeWidth={couleur === '#64748b' ? 6 : 7} strokeLinecap="round" strokeDasharray={tirets} opacity={op}/>);
     const places = n => (n === 2 ? [-5.5, 5.5] : n === 1 ? [0] : []);
+    if (l.style && l.o0 === l.o1) {
+      // liaison en perspective : coin plein vers l’avant, hachures vers l’arrière
+      const ux = (x2 - x1) / L, uy = (y2 - y1) / L, a = R_AT[pos[l.i].el] * U - 3, b = L - R_AT[pos[l.j].el] * U + 3;
+      const en = (d, e) => `${x1 + ux * d + nx * e},${y1 + uy * d + ny * e}`;
+      return <g key={`${l.i}|${l.j}`}>{l.style === 'coin' ? <polygon points={`${en(a, 0.8)} ${en(b, 8.5)} ${en(b, -8.5)} ${en(a, -0.8)}`} fill="#475569"/>
+        : [0, 1, 2, 3, 4].map(k => { const d = a + ((b - a) * (k + 0.5)) / 5, e = 2.5 + k * 1.5; return <path key={k} d={`M${en(d, e)}L${en(d, -e)}`} stroke="#475569" strokeWidth="3" strokeLinecap="round"/>; })}</g>;
+    }
     if (l.o0 === l.o1) places(l.o0).forEach((e, k) => trait(e, '#64748b', 1, undefined, k));
     else {
       const rompu = l.o0 > l.o1, ordre = Math.max(l.o0, l.o1), op = rompu ? opaciteRompu(t) : opaciteForme(t);
@@ -108,6 +115,12 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
     const s = prise.current; if (!s) return; prise.current = null;
     if (!s.bouge || !tire) { setTire(null); setMsg({ ok: null, texte: 'Faites glisser ce réactif jusqu’à l’atome qu’il doit attaquer.' }); return; }
     const att = R.A.pos[def.attaquant], x = att.x + tire.dx, y = att.y + tire.dy;
+    if (def.viser) { // zone de dépôt propre à la réaction : { id } si le dépôt convient, { msg } sinon
+      const v = def.viser(x, y, R.A.pos) || {};
+      setTire(null);
+      if (v.id) onChoisir(v.id, v); else setMsg({ ok: v.msg ? false : null, texte: v.msg || def.nonDefaut });
+      return;
+    }
     let best = null, d = 1.15;
     for (const id of R.ids) { if (idsMobiles.includes(id)) continue; const dd = Math.hypot(R.A.pos[id].x - x, R.A.pos[id].y - y); if (dd < d) { d = dd; best = id; } }
     if (best && (best === def.cible || (def.ciblesOk || []).includes(best))) { if (onChoisir) { setTire(null); onChoisir(best); } else { lancer(0); setMsg({ ok: true, texte: def.ok }); } }
@@ -143,7 +156,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
           <input type="range" min="0" max="100" value={Math.round(t * 100)} aria-label="Avancement de la réaction" onChange={e => { setJoue(false); setTire(null); setMsg(null); setT(Number(e.target.value) / 100); }} style={{ width: '100%', minHeight: 30 }}/>
         </label>
       </div>}
-      {lecture && <div role="status" aria-live="polite" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, lineHeight: 1.45, minHeight: 20, color: msg?.ok === false ? '#b91c1c' : msg?.ok ? VERT : KIT.txt2 }}>
+      {(lecture || (manipulable && R.decal)) && <div role="status" aria-live="polite" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, lineHeight: 1.45, minHeight: 20, color: msg?.ok === false ? '#b91c1c' : msg?.ok ? VERT : KIT.txt2 }}>
         {msg ? msg.texte : mobile ? (invite || 'À vous : faites glisser le réactif entouré jusqu’à l’atome qu’il attaque.') : marquer && change.length && t === 0 ? 'En rouge (tirets) : ce qui va se rompre.' : marquer && change.length && t >= 1 ? 'En vert : ce qui vient de se former.' : ''}</div>}
     </div>);
 }
