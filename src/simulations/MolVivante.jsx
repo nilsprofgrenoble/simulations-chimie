@@ -90,7 +90,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
   };
   const arcs = fleches && t < 0.5 && (def.fleches || []).map((f, n) => {
     // la courbe est calculée de centre à centre, puis ses bouts sont reculés au bord des atomes en visant le point de contrôle
-    const [ax, ay] = point(f.de), [bx, by] = point(f.a), L = Math.hypot(bx - ax, by - ay) || 1, dc = (f.dc ?? -0.6) * U;
+    const [ax, ay] = point(f.de), [bx, by] = point(f.a), L = Math.hypot(bx - ax, by - ay) || 1, dc = (f.dc ?? -0.6) * U * (f.souple ? Math.min(1, L / (3.6 * U)) : 1); // souple : le bombement se réduit quand les atomes se rapprochent
     const cx = (ax + bx) / 2 - ((by - ay) / L) * dc, cy = (ay + by) / 2 + ((bx - ax) / L) * dc, [x1, y1] = point(f.de, [cx, cy]), [x2, y2] = point(f.a, [cx, cy]);
     const E = Math.hypot(x2 - cx, y2 - cy) || 1, ux = (x2 - cx) / E, uy = (y2 - cy) / E;
     return <g key={n} opacity={t > 0.35 ? Math.max(0, (0.5 - t) / 0.15) : 1}>
