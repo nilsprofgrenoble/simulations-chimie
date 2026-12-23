@@ -20,11 +20,8 @@ export function OuvrirClassement({ miennes, classe, suggestion, autres, occupe, 
   const valide = propre.length >= 2 && propre.length <= 60;
   return (
     <section data-ouvrir-classement aria-label="Ouvrir le classement public"
-      style={{ background: '#fff', border: '1px solid #e3eaf3', borderLeft: '4px solid #fdba74', borderRadius: 18, padding: '14px 18px', margin: '0 0 12px', textAlign: 'left' }}>
-      <h3 style={{ margin: '0 0 4px', font: '800 16px Outfit, Inter, sans-serif', color: '#0c1a2e' }}><Pic n="medal"/>Ouvrir le classement pour « {classe.nom} »</h3>
-      <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.5, color: KIT.txt2 }}>
-        Choisissez votre établissement dans la liste (ou tapez-le s’il n’y figure pas) pour proposer la case « Apparaître dans le classement » à vos élèves. Rien n’est public tant qu’un élève ne l’a pas cochée lui-même : il apparaît alors sous un pseudo, avec cet établissement et le nom de la classe.
-      </p>
+      style={{ background: '#fff', border: '1px solid #e3eaf3', borderLeft: '4px solid #fdba74', borderRadius: 18, padding: '12px 16px', margin: '0 0 12px', textAlign: 'left' }}>
+      <h3 style={{ margin: '0 0 8px', font: '800 16px Outfit, Inter, sans-serif', color: '#0c1a2e' }}><Pic n="medal"/>Ouvrir le classement pour « {classe.nom} »</h3>
       <form onSubmit={e => { e.preventDefault(); if (valide) onOuvrir(propre, autres.length > 0 && aussi, uai); }} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <label style={{ fontWeight: 700, fontSize: 14 }} htmlFor="ouvrir-etab">Établissement</label>
         <ChampEtablissement id="ouvrir-etab" valeur={saisie} uai={uai} onChange={(t, u) => { setSaisie(t); setUai(u); }} connus={connus} miennes={miennes} taille={15} style={{ padding: '8px 10px', flex: '1 1 220px' }} />
@@ -37,5 +34,12 @@ export function OuvrirClassement({ miennes, classe, suggestion, autres, occupe, 
           <span>Faire de même pour {autres.length === 1 ? 'mon autre classe' : `mes ${autres.length} autres classes`} sans établissement
             <span style={{ color: KIT.txt2 }}> ({autres.map(c => c.nom).join(', ')})</span></span>
         </label>)}
+      <details data-ouvrir-explication style={{ marginTop: 8, fontSize: 14, lineHeight: 1.5, color: KIT.txt2 }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Comment ça marche ?</summary>
+        <p style={{ margin: '6px 0 0' }}>
+          Choisissez votre établissement dans la liste (ou tapez-le s’il n’y figure pas) pour proposer la case « Apparaître dans le classement » à vos élèves. Rien n’est public tant qu’un élève ne l’a pas cochée lui-même : il apparaît alors sous un pseudo, avec cet établissement et le nom de la classe.
+        </p>
+        <p style={{ margin: '6px 0 0' }}>Un lycée choisi dans la liste apparaît aussi sur la carte publique des établissements, avec sa commune, dès que des élèves de la classe travaillent sur le site.</p>
+      </details>
     </section>);
 }
