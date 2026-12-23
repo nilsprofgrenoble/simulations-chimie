@@ -279,11 +279,21 @@ export function SimulationCompte({ naviguer }) {
       {!sess?.profil && !depuisEssai && <ChoixProfil role={role} onChoix={choisirRole} />}
       {!sess?.profil && !depuisEssai && role === 'prof' && (
         <div style={{ display: 'grid', gap: 20 }}>
-          {/* Le cas le plus fréquent est celui du collègue qui revient : la connexion est en premier, la création de compte en dessous */}
-          {INSCRIPTION_PROF_VISIBLE && <h2 id="deja-inscrit" style={{ margin: '0 0 -8px', fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà inscrit·e ? Connectez-vous</h2>}
-          {INSCRIPTION_PROF_VISIBLE ? <Connexion sansInscription /> : null}
-          {INSCRIPTION_PROF_VISIBLE && <p style={{ margin: 0, fontSize: 15, color: KIT.txt }}>Pas encore de compte ? <button type="button" data-aller-creation onClick={() => document.getElementById('creer-compte')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{ all: 'unset', cursor: 'pointer', color: ACCENT, fontWeight: 800, textDecoration: 'underline' }}>Créer mon compte enseignant</button></p>}
-          <div id="creer-compte">{INSCRIPTION_PROF_VISIBLE ? <InscriptionProf /> : <ContactEnseignant />}</div>
+          {/* Ordinateur : « me connecter » et « créer mon compte » côte à côte, visibles sans descendre. Écran étroit : l'un sous l'autre, connexion en premier */}
+          {INSCRIPTION_PROF_VISIBLE ? (
+            <div data-prof-colonnes style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 380px), 1fr))', gap: 20, alignItems: 'start' }}>
+              <style>{'@media (min-width: 840px) { [data-lien-creation] { display: none; } }'}</style>
+              <div style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+                <h2 id="deja-inscrit" style={{ margin: 0, fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Déjà inscrit·e ? Connectez-vous</h2>
+                <Connexion sansInscription />
+                <p data-lien-creation style={{ margin: 0, fontSize: 15, color: KIT.txt }}>Pas encore de compte ? <button type="button" data-aller-creation onClick={() => document.getElementById('creer-compte')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} style={{ all: 'unset', cursor: 'pointer', color: ACCENT, fontWeight: 800, textDecoration: 'underline' }}>Créer mon compte enseignant</button></p>
+              </div>
+              <div id="creer-compte" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
+                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800, color: KIT.txt, fontFamily: "'Outfit', sans-serif" }}>Nouveau ? Créez votre compte</h2>
+                <InscriptionProf />
+              </div>
+            </div>
+          ) : <div id="creer-compte"><ContactEnseignant /></div>}
           {!INSCRIPTION_PROF_VISIBLE && <Connexion sansProf />}
         </div>)}
       {!sess?.profil && !depuisEssai && role === 'eleve' && <Connexion sansProf />}

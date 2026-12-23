@@ -52,7 +52,9 @@
 .am-details-corps { display: grid; gap: 10px; padding-top: 8px; justify-items: start; }
 /* Maquette B */
 /* Dispositions */
-.am-a { grid-template-areas: "titre" "code" "niv" "compte" "carr" "plus"; }
+.am-a { grid-template-areas: "titre" "code" "compte" "niv" "carr" "plus"; }
+.am-phrase-prof { margin: 0; font: 600 13.5px/1.4 Inter, system-ui, sans-serif; color: #3d4d63; }
+@media (min-width: 901px) { .am-phrase-prof { display: none; } }
 /* Connecté (élève ou enseignant) : « Mes devoirs et mon profil » / « Mes classes » juste sous le titre, sur téléphone */
 @media (max-width: 900px) { .am-a.am-connecte { grid-template-areas: "titre" "compte" "code" "niv" "carr" "plus"; } }
 .am-a .am-titre { grid-area: titre; }

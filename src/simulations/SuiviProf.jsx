@@ -780,7 +780,7 @@ export function SimulationSuiviProf({ naviguer }) {
           {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => !estGardee(c, anPurge)) && (
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
           {onglet === 'synthese' && <EncartEngagement key={`eng-${classe.id}`} classe={classe} occupe={occupe} onOuvrir={() => basculerClassement(true)} />}
-          {onglet === 'synthese' && <DemarrageClasse key={classe.id} classe={classe} eleves={eleves} directFait={dejaLanceServeur} onDirect={() => ouvrirDirect(false)} onEleves={() => ouvrir('eleves')} />}
+          {onglet === 'synthese' && <DemarrageClasse key={`dem-${classe.id}`} classe={classe} eleves={eleves} directFait={dejaLanceServeur} onDirect={() => ouvrirDirect(false)} onEleves={() => ouvrir('eleves')} />}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} connus={etabsConnus} miennes={mesClasses} onPlusTard={() => setBandeauMasque(true)} />)}
 
