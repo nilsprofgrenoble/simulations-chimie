@@ -2,6 +2,7 @@ import * as M from './molVivanteModele.js';
 import { SCENES } from './typeReactionVivant.js';
 import { SCENES as ALC } from './alcoolsVivant.js';
 import { SCENES as ACI } from './aciditeVivant.js';
+import { scenesSn } from './snVivant.js';
 import { scenesRegio } from './regioVivant.js';
 import { scenesBr, lettresDessin } from './brVivant.js';
 import { etat } from './br3dModele.js';
@@ -29,4 +30,6 @@ for (const alc of ['Z', 'E', 'cyclo']) for (const face of ['dessus', 'dessous'])
   ok(l3.includes(l), `Br2 ${alc} ${face} ${att} : ${l} absent de la 3D (${l3})`);
   ok(alc === 'E' ? l === 'R,S' || l === 'S,R' : l === 'R,R' || l === 'S,S', `Br2 ${alc} : ${l}`);
 }
+for (const meca of ['SN2', 'E2', 'SN1', 'E1']) for (const s of ['prim', 'sec', 'tert']) for (const re of ['HO', 'tBuO', 'H2O']) for (const face of ['dessus', 'dessous'])
+  scenesSn(meca, s, re, face).forEach((d, i) => verifier(`${meca} ${s} ${re} ${face} ${i}`, d));
 console.log(ko ? `${ko} échec(s)` : `molVivanteModele OK (${n} vérifications)`); process.exit(ko ? 1 : 0);

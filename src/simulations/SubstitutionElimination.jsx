@@ -10,6 +10,8 @@ import { SUBSTRATS, REACTIFS, MECA, proportions, profil, barriere } from "./snMo
 const Sn3D = lazy(() => import("./Sn3D"));
 const E23D = lazy(() => import("./E23D"));
 import SnEquation from "./SnEquation";
+import MolVivante from "./MolVivante";
+import { scenesSn } from "./snVivant";
 import { OngletsVue, BarreLecture, ProfilEnergie } from "./ongletsSim";
 
 const SIM_ID = 95;
@@ -92,7 +94,7 @@ function etapesGuide(st, regler) {
     { titre: 'Le substrat tertiaire',
       texte: <>Remplace maintenant le substrat par un halogénoalcane <strong>tertiaire</strong> (le carbone lié à Br porte trois groupes alkyle), toujours avec HO⁻.</>,
       tache: le_faire('tert', 'HO', false, 'Choisis le 2-bromo-2-méthylpropane et HO⁻ à 25 °C.') },
-    { titre: 'Pourquoi pas de SN2 ?', texte: <>Compare la barrière de la SN2 et celle de l'E2 pour ce substrat (boutons « Mécanisme examiné » du profil).</>,
+    { titre: 'Pourquoi pas de SN2 ?', texte: <>Compare la barrière de la SN2 et celle de l'E2 pour ce substrat (menu « Mécanisme examiné »).</>,
       tache: { type: 'qcm', q: 'Pourquoi la SN2 est-elle quasi impossible sur un substrat tertiaire ?', options: ['HO⁻ est trop faible comme nucléophile pour attaquer un carbone tertiaire', 'Le carbone est encombré par ses trois groupes alkyle, qui bloquent l’attaque', 'Br⁻ est un mauvais groupe partant, donc la liaison C–Br ne se rompt pas'], bonne: 1, indice: 'La SN2 demande une approche du nucléophile du côté opposé à Br.', expl: <>Trois groupes alkyle entourent le carbone : HO⁻ ne peut pas approcher par l'arrière (barrière SN2 ≈ 125 kJ/mol). L'<strong>E2</strong> est bien plus facile : HO⁻ attaque un H périphérique, plus accessible. HO⁻ est ici une <strong>base</strong> plutôt qu’un nucléophile.</> } },
     { titre: 'Sans base forte : le solvant seul',
       retenirTitre: 'À RETENIR : LA CLASSE DU SUBSTRAT',
@@ -107,7 +109,7 @@ function etapesGuide(st, regler) {
     { titre: 'Le substrat secondaire et la stéréochimie',
       retenirTitre: 'À RETENIR : UNE ÉTAPE OU DEUX ?',
       retenir: <><FEtapes/><ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}><li><strong>SN2 et E2</strong> : une étape, un seul état de transition. <strong>SN1 et E1</strong> : deux étapes, avec un <strong>carbocation</strong> entre les deux : un intermédiaire (creux), pas un état de transition (sommet).</li><li>Stabilité du carbocation : <strong>tertiaire &gt; secondaire &gt; primaire</strong> (énergies illustratives de la simulation : 55, 85 et 160 kJ·mol⁻¹).</li><li>Un carbocation peut se réarranger : voir la simulation « Transposition de carbocation ».</li></ul></>,
-      texte: <>Le 2-bromobutane est <strong>chiral</strong> (le carbone lié à Br est asymétrique). Place-toi sur ce substrat avec l'eau et observe l'étape 2 du mécanisme : le nucléophile arrive sur le carbocation <strong>plan</strong>. Sous le curseur, la <strong>vue 3D</strong> montre le carbone : fais-la tourner et avance la réaction.</>,
+      texte: <>Le 2-bromobutane est <strong>chiral</strong> (le carbone lié à Br est asymétrique). Place-toi sur ce substrat avec l'eau et observe l'étape 2 du mécanisme : le nucléophile arrive sur le carbocation <strong>plan</strong>. L’onglet <strong>Mécanisme en 3D</strong> montre le carbone : fais tourner la molécule et avance la réaction.</>,
       tache: { ...le_faire('sec', 'H2O', false, 'Choisis le 2-bromobutane et l’eau à 25 °C.'), } },
     { titre: 'SN1 ou SN2 : conséquence sur la configuration',
       texte: <>Rappel : en SN2, le nucléophile attaque par l'arrière (inversion). En SN1, le carbocation est plan. Dans « Mécanisme examiné », choisis SN2 puis SN1 et regarde la vue 3D : la lettre R ou S du carbone est donnée au début et à la fin.</>,
@@ -194,6 +196,7 @@ export function SimulationSubstitutionElimination() {
   const [df, setDf] = useState(() => defi());
   const [hypoOuv, setHypoOuv] = useState(false);
   const [onglet, setOnglet] = useState('meca');
+  const [face, setFace] = useState('dessus'); // SN1 : face du carbocation attaquée
 
   const q = proportions(sub, re, chaud);
   const mecas = q.reaction ? Object.keys(q.p).filter(m => q.p[m] > 0) : [];
@@ -217,6 +220,16 @@ export function SimulationSubstitutionElimination() {
     raf = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(raf);
   }, [lecture]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const scenes = examine ? scenesSn(examine, sub, re, face) : null;
+  const deuxEtapes = scenes?.length === 2, etape1 = !deuxEtapes || u < 0.5;
+  // le réactif lâché sur un carbone donne la substitution, sur un H voisin l’élimination
+  const deposer = (id, v) => {
+    const num = deuxEtapes ? '1' : '2';
+    setExam(`${id === 'Ca' ? 'SN' : 'E'}${num}`);
+    if (v.face) setFace(v.face);
+    setU(deuxEtapes ? 0.501 : 0.001); setLecture(true);
+  };
 
   const etapes = etapesGuide({ sub, re, chaud }, regler);
   const finParcours = guide.etape >= etapes.length;
@@ -250,13 +263,19 @@ export function SimulationSubstitutionElimination() {
           </div>
           <div style={{ fontSize: 12.5, color: KIT.txt2, marginTop: 2 }}>Ordres de grandeur arrondis à 5 %.</div>
         </div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt }}>Mécanisme examiné :</span>
-          {TOUS.map(m => <button key={m} onClick={() => { setExam(m); setU(0); setLecture(false); }} aria-pressed={m === examine} title={mecas.includes(m) ? undefined : 'Négligeable dans ces conditions'} style={{ ...stylePetitBouton(m === examine, COUL[m]), opacity: mecas.includes(m) || m === examine ? 1 : 0.6 }}>{m}{mecas.includes(m) ? '' : ' (≈ 0 %)'}</button>)}
-        </div>
+        <label style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt }}>Mécanisme examiné
+          <select value={examine} onChange={e => { setExam(e.target.value); setU(0); setLecture(false); }} style={menu} aria-label="Mécanisme examiné">
+            {TOUS.map(m => <option key={m} value={m}>{m} : {MECA[m].long}{mecas.includes(m) ? '' : ' (≈ 0 %)'}</option>)}</select></label>
         {negligeable && <div style={{ ...styleBoite, fontSize: 13.5, color: '#92400e', background: '#fffbeb', borderColor: '#fcd34d' }}>Ce mécanisme est <strong>négligeable</strong> avec ce substrat et ce réactif : {CONDITION[examine]} Comparez sa barrière à celle du mécanisme dominant dans le profil d’énergie.</div>}
         <OngletsVue onglets={[['meca', 'Mécanisme en 2D (flèches courbes)'], ...(peut3D ? [['3d', 'Mécanisme en 3D (dans l’espace)']] : [])]} actif={ongletActif} onChange={setOnglet} />
-        {ongletActif === 'meca' && <SnEquation meca={examine} sub={sub} re={re} u={u} />}
+        {ongletActif === 'meca' && (<>
+          <SnEquation meca={examine} sub={sub} re={re} />
+          <MolVivante key={`${examine}-${sub}-${re}-${etape1}`} def={scenes[etape1 ? 0 : 1]} temps={!deuxEtapes ? u : etape1 ? u / 0.5 : (u - 0.5) / 0.5} marquer fleches lecture={false}
+            manipulable={!lecture && u === (deuxEtapes ? 0.5 : 0)} onChoisir={deposer}
+            invite={`À vous : faites glisser ${R.court} sur le carbone ${deuxEtapes ? 'chargé +' : 'qui porte Br'} (substitution) ou sur le H du haut du carbone voisin (élimination).`}
+            aria={`Mécanisme ${examine}, atome par atome : ${S.nom} et ${R.court}.`} />
+          <div style={{ textAlign: 'center', fontSize: 13, color: KIT.txt2 }}>Trait en coin : vers vous ; hachures : vers l’arrière. Flèches violettes : déplacements de doublets.</div>
+        </>)}
         {ongletActif === '3d' && <Suspense fallback={<div style={{ padding: 16, fontSize: 14, textAlign: 'center' }}>Chargement de la 3D…</div>}>{examine === 'E2' || examine === 'E1' ? <E23D u={u} meca={examine} re={re} /> : <Sn3D meca={examine} u={u} sub={sub} re={re} />}</Suspense>}
         <BarreLecture lecture={lecture} setLecture={setLecture} u={u} setU={setU} />
         <div style={{ ...styleBoite, fontSize: 14, color: KIT.txt, lineHeight: 1.55 }} aria-live="polite">{etatMeca(examine, u, sub)}</div>
