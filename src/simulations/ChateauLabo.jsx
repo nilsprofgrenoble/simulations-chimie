@@ -103,7 +103,7 @@ function EtatCarte({ live }) {
       <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: 7, background: direct ? '#16a34a' : '#f59e0b', boxShadow: direct ? '0 0 0 4px #bbf7d0' : 'none' }}/>
       {direct ? (live.pause ? 'Carte connectée : mesures en pause (cliquez sur « Reprendre » dans la page Arduino)'
         : demo ? 'Page Arduino en démonstration : mesures simulées en direct' : live.carte === 'carte' ? 'Carte connectée : mesures en direct' : 'Page Arduino ouverte : carte non branchée')
-        : <>Mesures arrêtées. <a href="arduino-direct.html?tp=chateau" target="paillasse-arduino" style={{ color: '#9a3412' }}>Rouvrez la page Arduino</a></>}
+        : <>Mesures arrêtées. <a href={`${import.meta.env.BASE_URL || '/'}arduino-direct.html?tp=chateau`} target="paillasse-arduino" style={{ color: '#9a3412' }}>Rouvrez la page Arduino</a></>}
       <span style={{ fontWeight: 400, fontSize: 13.5, color: KIT.txt2 }}>{live.essais.reduce((s, e) => s + e.lignes.length, 0)} mesures reçues{live.essais.length > 1 ? ` en ${live.essais.length} essais` : ''}</span>
     </div>);
 }
@@ -433,7 +433,7 @@ export function SimulationChateauLabo() {
       </ul>)}
     </Section>);
   const lienArduino = <div style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.5, marginTop: 10, padding: '8px 12px', borderRadius: 12, background: '#f0f9ff', border: '1px solid #bae6fd' }}>
-    En TP : ouvrez la page <a href="arduino-direct.html?tp=chateau" target="paillasse-arduino">Arduino en direct · château d’eau</a>, branchez la carte, puis cliquez sur « Comparer à un modèle » : vos mesures arrivent ici en direct.</div>;
+    En TP : ouvrez la page <a href={`${import.meta.env.BASE_URL || '/'}arduino-direct.html?tp=chateau`} target="paillasse-arduino">Arduino en direct · château d’eau</a>, branchez la carte, puis cliquez sur « Comparer à un modèle » : vos mesures arrivent ici en direct.</div>;
 
   // banc du parcours : éléments visibles de l'étape (graphique et panneaux dans deux branches séparées)
   const propsBanc = { B, setB, D, R, live, vis: et.vis, setFichier, etroit, masquerMesures: !!et.masquer, extra: et.extra || null };
