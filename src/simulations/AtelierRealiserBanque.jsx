@@ -3510,6 +3510,42 @@ function genSti2antCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir };
 }
+// Sim 485 (terminale STI2D) : énergie d'un photon, ou puissance au point de fonctionnement d'un panneau : expression littérale puis un seul calcul
+function genSti2pvPhotonPoint() {
+  const dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>, ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir;
+  if (Math.random() < 0.5) {
+    const [txt, m] = tire([['rouge', 4.5], ['orange', 5.0], ['jaune', 5.2], ['verte', 5.6], ['bleue', 6.4], ['violette', 7.4]]);
+    vrai = 6.63e-34 * m * 1e14; unite = 'J'; quoi = 'l’énergie ΔE d’un photon';
+    intro = <>Une lumière {txt} a une fréquence f = <b>{FM.nbf(m, 1)} × {dix(14)}{NB}Hz</b>. La constante de Planck vaut h = <b>6,63 × {dix(-34)}{NB}J·s</b>.</>;
+    opts = [<>ΔE = h × f</>, <>ΔE = <Frac haut="h" bas="f"/></>, <>ΔE = <Frac haut="f" bas="h"/></>, <>ΔE = h + f</>]; aide = <>L’énergie d’un photon est proportionnelle à sa fréquence.</>;
+    pieges = [[m * 1e14 / 6.63e-34, 'Il faut multiplier h par f, pas diviser.'], [6.63e-34 / (m * 1e14), 'Il faut multiplier h par f, pas diviser.'], [vrai * 10, 'Il y a un facteur 10 en trop.'], [vrai / 10, 'Il manque un facteur 10.']];
+    expl = <>ΔE = 6,63 × {dix(-34)} × {FM.nbf(m, 1)} × {dix(14)} = <b>{FM.nbf(vrai * 1e19, 1)} × {dix(-19)}{NB}J</b>.</>; retenir = ['Énergie d’un photon : ΔE = h × f.', 'Plus la fréquence est grande, plus le photon est énergétique.'];
+  } else {
+    const U = tire([12, 18, 24, 30]), I = tire([1.5, 2.5, 4, 5, 6.5]);
+    vrai = U * I; unite = 'W'; quoi = 'la puissance P fournie';
+    intro = <>Au point de fonctionnement d’un panneau photovoltaïque, on lit sur la caractéristique U = <b>{U}{NB}V</b> et I = <b>{FM.nbf(I, I % 1 ? 1 : 0)}{NB}A</b>.</>;
+    opts = [<>P = U × I</>, <>P = <Frac haut="U" bas="I"/></>, <>P = <Frac haut="I" bas="U"/></>, <>P = U + I</>]; aide = <>La puissance électrique est le produit de la tension par l’intensité.</>;
+    pieges = [[U / I, 'C’est la résistance, en ohms : il faut multiplier.'], [U + I, 'On multiplie, on n’ajoute pas.'], [I / U, 'Il faut multiplier U par I.']];
+    expl = <>P = {U} × {FM.nbf(I, I % 1 ? 1 : 0)} = <b>{FM.nbf(vrai, vrai % 1 ? 1 : 0)}{NB}W</b>.</>; retenir = ['Point de fonctionnement : intersection des deux caractéristiques.', 'La puissance fournie vaut P = U × I.'];
+  }
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.{unite === 'J' ? <> Pour écrire 4 × 10<sup>−19</sup>, tapez 4e-19.</> : null}</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir };
+}
+// Sim 485 (terminale STI2D) : rendement d'un capteur solaire (photovoltaïque ou thermique) : expression littérale puis un seul calcul
+function genSti2pvRendement() {
+  const fr = (a, b) => <Frac haut={a} bas={b}/>, ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]), pu = <>P<sub>utile</sub></>;
+  const [objet, pv] = tire([['Un panneau de toit', true], ['Le panneau d’un voilier', true], ['Le capteur d’un chauffe-eau', false], ['Le capteur d’une piscine', false]]);
+  const S = tire([1.5, 2, 2.5, 4]), E = tire([500, 600, 800, 1000]), eta = pv ? tire([0.15, 0.16, 0.18, 0.2, 0.22]) : tire([0.4, 0.45, 0.5, 0.55, 0.6]), Pu = Math.round(E * S * eta);
+  const intro = <>{objet} a une surface S = <b>{FM.nbf(S, S % 1 ? 1 : 0)}{NB}m²</b> et reçoit une irradiance E = <b>{E}{NB}W/m²</b>. {pv ? 'Sa puissance électrique' : 'La puissance gagnée par l’eau'} vaut {pu} = <b>{Pu}{NB}W</b>. Le rendement est demandé en nombre décimal.</>;
+  const opts = [<>η = {fr(pu, <>E × S</>)}</>, <>η = {fr(<>E × S</>, pu)}</>, <>η = {fr(pu, 'E')}</>, <>η = {pu} × E × S</>], aide = <>Comparez ce que le capteur fournit à la puissance de lumière reçue, E × S.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne le rendement η ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>le rendement η</b>.</>, unite: '', vrai: Pu / (E * S), tolRel: 0.02, csMin: 2, aide, pieges: [[E * S / Pu, 'Le quotient est inversé : un rendement est plus petit que 1.'], [100 * Pu / (E * S), 'C’est la valeur en pourcentage : écrivez-la en nombre décimal.'], [Pu / E, 'Il faut aussi tenir compte de la surface.'], [1 - Pu / (E * S), 'C’est la part perdue.']], expl: <>η = {fr(Pu, E * S)} = <b>{FM.nbf(Pu / (E * S), 2)}</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Rendement : puissance utile divisée par E × S.', 'Un rendement n’a pas d’unité et reste plus petit que 1.'] };
+}
 // Sim 484 (première STI2D) : puissance reçue par une surface, ou rendement d'un panneau solaire : expression littérale puis un seul calcul
 function genSti1lumPanneau() {
   const fr = (a, b) => <Frac haut={a} bas={b}/>, mil = x => FM.nbf(x, 0).replace(/\B(?=(\d{3})+$)/g, '\u202f'), ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]), pr = <>P<sub>reçue</sub></>, pe = <>P<sub>élec</sub></>;
@@ -11198,6 +11234,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
+  { id: 'sti2pv-photon-point', groupe: 'Formules', titre: 'Énergie d’un photon ou puissance au point de fonctionnement d’un panneau : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pvPhotonPoint, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
+  { id: 'sti2pv-rendement', groupe: 'Formules', titre: 'Rendement d’un capteur solaire, photovoltaïque ou thermique (terminale STI2D)', gen: genSti2pvRendement, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti1lum-panneau', groupe: 'Formules', titre: 'Puissance reçue par une surface ou rendement d’un panneau solaire : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1lumPanneau, domaine: 'Énergie transportée par la lumière (1re STI2D)' },
   { id: 'sti1lum-laser', groupe: 'Formules', titre: 'Irradiance d’un laser à partir de sa puissance et de l’aire de la tache (première STI2D)', gen: genSti1lumLaser, domaine: 'Énergie transportée par la lumière (1re STI2D)' },
   { id: 'sti1comb-calcul', groupe: 'Formules', titre: 'Énergie libérée par une combustion ou masse à brûler : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1combCalcul, domaine: 'Énergie chimique et combustion (1re STI2D)' },

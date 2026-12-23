@@ -4860,5 +4860,16 @@
  "77:plausible:sti1lum-val-pointeur": "VAL1212",
  "77:plausible:sti1lum-val-rendement": "VAL1213",
  "36:sti1lum-panneau": "REA482",
- "36:sti1lum-laser": "REA483"
+ "36:sti1lum-laser": "REA483",
+ "34:sti2pv-sapp-plaque": "SAPP1141",
+ "34:sti2pv-sapp-piscine": "SAPP1142",
+ "37:prevoir:sti2pv-ana-couleurs": "ANA2027",
+ "37:prevoir:sti2pv-ana-nuage": "ANA2028",
+ "37:prevoir:sti2pv-ana-points": "ANA2029",
+ "37:prevoir:sti2pv-ana-calculette": "ANA2030",
+ "77:plausible:sti2pv-val-photon": "VAL1214",
+ "77:plausible:sti2pv-val-rendement": "VAL1215",
+ "77:plausible:sti2pv-val-capteur": "VAL1216",
+ "36:sti2pv-photon-point": "REA484",
+ "36:sti2pv-rendement": "REA485"
 }

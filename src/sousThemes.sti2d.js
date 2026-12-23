@@ -72,6 +72,16 @@ export default {
     { id: 'sti1c-modes', nom: 'Les trois modes de transfert thermique', capacite: 'Décrire qualitativement les trois modes de transferts thermiques en citant des exemples.',
       refs: ['34:sti1c-sapp-glaciere'] },
   ],
+  'sti2-lumiere': [
+    { id: 'sti2pv-photon', nom: 'Le photon et son énergie', capacite: 'Interpréter les échanges d’énergie entre la matière et la lumière à l’aide de la notion de photon. Citer et exploiter la relation ΔE = h.f reliant une variation d’énergie à la fréquence des photons émis ou reçus.',
+      refs: ['37:prevoir:sti2pv-ana-couleurs', '77:plausible:sti2pv-val-photon'] },
+    { id: 'sti2pv-formes', nom: 'Les deux conversions', capacite: 'Identifier les formes d’énergie mises en jeu dans une conversion photovoltaïque et une conversion photothermique.',
+      refs: ['34:sti2pv-sapp-piscine', '37:prevoir:sti2pv-ana-calculette'] },
+    { id: 'sti2pv-point', nom: 'Caractéristique et point de fonctionnement', capacite: 'Exploiter les caractéristiques tension-courant d’un panneau photovoltaïque pour identifier son point de fonctionnement.',
+      refs: ['34:sti2pv-sapp-plaque', '37:prevoir:sti2pv-ana-points', '37:prevoir:sti2pv-ana-nuage', '36:sti2pv-photon-point'] },
+    { id: 'sti2pv-bilan', nom: 'Bilan de puissance et rendement', capacite: 'Réaliser le bilan de puissance pour déterminer le rendement d’une conversion photovoltaïque et d’une conversion photothermique.',
+      refs: ['77:plausible:sti2pv-val-rendement', '77:plausible:sti2pv-val-capteur', '36:sti2pv-rendement'] },
+  ],
   'sti1-lumiere': [
     { id: 'sti1lum-recue', nom: 'Irradiance et puissance reçue', capacite: 'Utiliser un appareil pour déterminer ou mesurer une irradiance (ou éclairement énergétique, en W.m-2) : pyranomètre, solarimètre, etc. Calculer la puissance reçue par une surface, l’irradiance du rayonnement étant donnée.',
       refs: ['34:sti1lum-sapp-mat', '37:prevoir:sti1lum-ana-terrasse'] },
