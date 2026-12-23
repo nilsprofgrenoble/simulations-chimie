@@ -6,6 +6,7 @@ import { Pic } from "../Pictos";
 import * as M from "./corpsPur2gtModele";
 import { QCM } from "./corpsPur2gtQcm";
 import { COL } from "./changementEtat2gtCouleurs";
+import ChauffeVivant from "./ChauffeVivant";
 import { SceneMicro, SceneHomHet, SceneThermometre, CourbeT, CourbeProfil, TableauRef } from "./CorpsPur2gtScenes";
 import { FichePurMelange, FicheHomHet, FicheArbre, FichePalier, FicheDeuxCourbes, FichePrecision, FicheCompatible, FicheIdentifier, FicheBilan } from "./CorpsPur2gtFiches";
 
@@ -372,7 +373,9 @@ export function SimulationCorpsPur() {
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Un <strong>corps pur</strong> change d’état à une température bien déterminée ; un <strong>mélange</strong> se comporte autrement. En chauffant un liquide et en lisant sa température, on peut <strong>distinguer</strong> un corps pur d’un mélange et <strong>identifier</strong> un liquide.</div>
       {enExplore ? <>
         <div style={{ ...styleBoite, marginBottom: 12 }}>
-          {reglagesEx}{scEx}{mesuresEx}
+          {reglagesEx}
+          <ChauffeVivant T={TEx} lue={tLue(TEx, ex.prec)} chauffe={ex.joue} bout={enEbullition && (ex.joue || tEx < prEx.tFin - 1e-9)} avance={Math.max(0, Math.min(1, (tEx - prEx.tDeb) / (prEx.tFin - prEx.tDeb)))} sel={ex.id === 'eau-sel'} />
+          {scEx}{mesuresEx}
         </div>
         <Section titre="À essayer" ouvert={!!ex.ouv.essayer} onBascule={() => ouvrir('essayer')}>{aEssayer}</Section>
         <Section titre="À retenir" ouvert={!!ex.ouv.retenir} onBascule={() => ouvrir('retenir')}>{retenirExplore}</Section>
