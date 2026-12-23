@@ -346,7 +346,7 @@ export function SimulationCcm() {
   const mesuresEx = (
     <div style={{ marginTop: 8 }}>
       {ex.erreur === 'bas' ? <LigneMesure nom="Plaque" valeur="aucune tache : dépôts dissous dans l’éluant" couleur={COL.rouge} />
-        : ex.avance < 0.05 ? <LigneMesure nom="Plaque" valeur="lancez la migration pour voir les taches" />
+        : ex.avance < 0.05 ? <LigneMesure nom="Plaque" valeur="pas encore de taches" />
         : <>
           <LigneMesure nom="Distance du front" valeur={ex.erreur === 'depasse' ? 'non relevée : le front a atteint le bord' : M.cmFR(frontMm)} couleur={ex.erreur === 'depasse' ? COL.rouge : undefined} />
           {echInvisibles && <LigneMesure nom="Taches" valeur="invisibles : allumez la lampe UV" couleur={COL.orange} />}

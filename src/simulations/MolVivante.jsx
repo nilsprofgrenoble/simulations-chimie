@@ -139,7 +139,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
     <div ref={racine} style={{ overflowAnchor: 'none' }}>
       <style>{`.mv-mob { cursor: grab; touch-action: none; } .mv-mob:active { cursor: grabbing; }
         @media (prefers-reduced-motion: no-preference) { .xa-pulse { animation: mv-p 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes mv-p { 50% { transform: scale(1.18); opacity: .35; } } }`}</style>
-      <svg ref={svg} className={manipulable && (R.decal || def.poignees) ? 'sans-zoom' : undefined} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ display: 'block', width: '100%', maxWidth: Math.min(760, W), margin: '0 auto', background: 'linear-gradient(180deg,#f8fafc,#eef2ff)', borderRadius: 14, border: '1px solid #e2e8f0', userSelect: 'none', WebkitUserSelect: 'none' }}>
+      <svg ref={svg} className="sans-zoom" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ display: 'block', width: '100%', maxWidth: Math.min(760, W), margin: '0 auto', background: 'linear-gradient(180deg,#f8fafc,#eef2ff)', borderRadius: 14, border: '1px solid #e2e8f0', userSelect: 'none', WebkitUserSelect: 'none' }}>
         <defs>{Object.entries(TEINTE).map(([el, [clair, fonce]]) => <radialGradient key={el} id={`mv-${el}`} cx="0.35" cy="0.3" r="0.75"><stop offset="0" stopColor={clair}/><stop offset="1" stopColor={fonce}/></radialGradient>)}</defs>
         <text x="14" y="26" fontSize="17" fontWeight="800" fill={KIT.txt2}>{etiquette}</text>
         {def.cat && <text x={W - 14} y="26" textAnchor="end" fontSize="16" fontWeight="700" fill={ORANGE}>{def.cat}</text>}
