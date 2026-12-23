@@ -425,9 +425,9 @@ export const PLAUSIBLES = [
       F('Rejeter le résultat, car il s’écarte de 50 °C, la moyenne des deux températures', '50 °C correspond à des masses égales : ce n’est pas le cas ici.'),
     ],
     estimation: { q: 'On mélange 3,0 kg d’eau à 80 °C et 1,0 kg d’eau à 20 °C. Où attend-on la température d’équilibre ?', aide: 'Comparez les deux masses d’eau : laquelle « pèse » le plus dans le mélange ?', options: [
-      V('entre 50 °C et 80 °C, plus près de 80 °C car l’eau chaude est trois fois plus abondante', 'L’eau la plus abondante impose davantage sa température.'),
-      F('à 50 °C, la moyenne des deux températures', '50 °C correspond à des masses égales : ce n’est pas le cas ici.'),
-      F('entre 20 °C et 50 °C, plus près de 20 °C', 'C’est l’eau froide qui est la moins abondante : le mélange est plus proche de la température de l’eau chaude.'),
+      V('entre 50 °C et 80 °C, plus près de 80 °C', 'L’eau la plus abondante impose davantage sa température.'),
+      F('à 50 °C exactement, à mi-chemin entre les deux', '50 °C correspond à des masses égales : ce n’est pas le cas ici.'),
+      F('entre 20 °C et 50 °C, plus près de 20 °C', 'C’est l’eau froide qui est la moins abondante : le mélange est plus proche de la température de l’eau chaude.'),
     ] } }),
 
   // ── Régulation ──
@@ -4864,7 +4864,7 @@ export const PLAUSIBLES = [
       F('λ a été pris égal à 0,40 au lieu de 0,040', 'On trouverait frac(0,10|0,40 × 1,0) = 0,25 K·W⁻¹ : 10 fois trop petit, et non trop grand.'),
     ],
     estimation: { q: 'Une plaque de laine de verre de 10 cm d’épaisseur et de 1,0 m² sépare une pièce chauffée d’un grenier. Quel ordre de grandeur attend-on pour sa résistance thermique ?', aide: 'Estimez R à partir du flux : R = écart de température divisé par flux.', options: [
-      V('de l’ordre de 2 K·W⁻¹ : une paroi bien isolée de 1 m² laisse passer environ 10 W pour 20 K', 'R = frac(Δθ|Φ) = frac(20|10) = 2 K·W⁻¹ ; le calcul exact donne 2,5 K·W⁻¹.'),
+      V('de l’ordre de 2 K·W⁻¹', 'R = frac(Δθ|Φ) = frac(20|10) = 2 K·W⁻¹ ; le calcul exact donne 2,5 K·W⁻¹.'),
       F('de l’ordre de 250 K·W⁻¹', 'Un tel R ne laisserait passer que 0,08 W pour 20 K : 100 fois mieux qu’une paroi bien isolée.'),
       F('de l’ordre de 0,03 K·W⁻¹', 'Un tel R laisserait passer environ 700 W pour 20 K : ce serait une paroi très peu isolante.'),
     ] } }),
@@ -4896,9 +4896,9 @@ export const PLAUSIBLES = [
       F('Le bilan est juste, mais l’eau froide ne peut jamais dépasser 50 °C, quel que soit le montage', 'À contre-courant, l’eau froide peut sortir plus chaude que l’eau chaude ne sort, jusqu’à presque 80 °C : l’impossibilité est propre au co-courant.'),
     ],
     estimation: { q: 'Dans un échangeur à co-courant, l’eau chaude entre à 80 °C et sort à 50 °C ; l’eau froide entre à 15 °C. Que peut-on attendre pour la température de sortie de l’eau froide ?', aide: 'À co-courant, que deviennent les écarts de température le long de l’échangeur ?', conclusion: 'Une sortie froide à 65 °C dépasse la sortie chaude (50 °C) : ce n’est pas possible à co-courant, donc pas plausible.', options: [
-      V('moins de 50 °C : à co-courant, l’eau froide ne sort jamais plus chaude que l’eau chaude', 'Les deux fluides se rapprochent d’une même température sans la dépasser.'),
-      F('65 °C : on applique simplement le bilan d’énergie', 'Le bilan est juste arithmétiquement, mais 65 °C dépasse la sortie chaude (50 °C), impossible à co-courant.'),
-      F('80 °C : la température d’entrée de l’eau chaude', 'L’eau froide ne peut jamais atteindre la température d’entrée chaude à co-courant.'),
+      V('moins de 50 °C', 'Les deux fluides se rapprochent d’une même température sans la dépasser.'),
+      F('environ 65 °C', 'Le bilan est juste arithmétiquement, mais 65 °C dépasse la sortie chaude (50 °C), impossible à co-courant.'),
+      F('environ 80 °C', 'L’eau froide ne peut jamais atteindre la température d’entrée chaude à co-courant.'),
     ] } }),
   P({ id: 'therm-pertes-ok', domaine: 'Transferts thermiques', niveau: 2, titre: 'Température limite d’une cuve chauffée', plausible: true,
     ...presenter({ contexte: 'Une cuve d’eau, dans un atelier à 20 °C, est chauffée en continu, sans régulation. Pertes supposées linéaires : P_pertes = G·(θ − θ_ext) ; évaporation négligée.', liste: [['Résistance chauffante', '3,0 kW'], ['Coefficient de pertes', 'G = 40 W·K⁻¹']], suite: 'Au bout d’un temps très long, quand la température cesse de varier, un élève trouve θ = 95 °C.' }),
@@ -4912,8 +4912,8 @@ export const PLAUSIBLES = [
       F('G = 40 W·K⁻¹ est faible : les pertes sont négligeables devant 3 kW', 'Les pertes dépendent aussi de l’écart de température : à 95 °C, elles valent 3 000 W, soit autant que la puissance de chauffe, et ne sont pas négligeables.'),
     ],
     estimation: { q: 'Une cuve chauffée par 3,0 kW perd P = G·(θ − 20 °C) avec G = 40 W·K⁻¹. Quelle température limite attend-on, à peu près ?', aide: 'À la température limite, que valent les pertes par rapport à la puissance de chauffe ?', options: [
-      V('de l’ordre de 95 °C : 20 °C + frac(3 000|40) = 20 + 75', 'À la limite, les pertes G·(θ − 20) égalent la puissance de chauffe, 3 000 W : θ − 20 = 75 K.'),
-      F('de l’ordre de 75 °C : on a oublié la température de l’atelier', '75 K est l’écart avec l’atelier : la température limite vaut 20 + 75 = 95 °C.'),
+      V('de l’ordre de 95 °C', 'À la limite, les pertes G·(θ − 20) égalent la puissance de chauffe, 3 000 W : θ − 20 = 75 K.'),
+      F('de l’ordre de 75 °C', '75 K est l’écart avec l’atelier : la température limite vaut 20 + 75 = 95 °C.'),
       F('bien plus de 100 °C : rien ne limite la montée en température', 'Les pertes augmentent avec la température : elles finissent par égaler la puissance de chauffe.'),
     ] } }),
   P({ id: 'sig-gain-conditionneur', domaine: 'Transmission de signaux numériques', niveau: 1, titre: 'Gain du conditionneur d’un thermocouple', plausible: false,

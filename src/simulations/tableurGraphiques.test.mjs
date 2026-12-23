@@ -51,4 +51,13 @@ ok(k2.cx.nom === 'Colonne A' && k2.series[0].s.x.length === 13 && !k2.inter, 'sa
   ok(k2.series[0].modeles[0].m && k2.series[0].modeles[0].m.params.length === 2, 'modèle écrit à la main ajusté dans un graphique');
   const k3 = calculerGraphique({ ...g, s: [{ ...g.s[0], ms: [{ modele: 'libre', expr: 'a*' }] }] }, r);
   ok(!k3.series[0].modeles[0].m && /incomplète/.test(k3.series[0].modeles[0].erreur), 'expression fausse : message d’erreur'); }
+// rien de sélectionné (auto) : pas de mélange de grandeurs différentes
+{
+  const serie = (tetes) => { const c = {}; tetes.forEach((t, j) => { const L = 'ABCD'[j]; c[L + 1] = t; for (let l = 2; l <= 5; l++) c[L + l] = String(l * (j + 1)); }); return calculer(c); };
+  const plage = lirePlage('A1:D5'), ys = (r, o) => graphiqueDepuisSelection(plage, r, { x: 0, y: 0 }, o).s.map(x => x.p[0]).join('');
+  const titrage = serie(['V (mL)', 'pH', 'V moyen (mL)', 'ΔpH/ΔV']);
+  ok(ys(titrage, { auto: true }) === 'B', 'titrage, auto : seul le pH');
+  ok(ys(titrage) === 'BCD', 'sélection explicite : toutes les colonnes');
+  ok(ys(serie(['t (s)', 'c1 (mol/L)', 'c2 (mol/L)', 'T (K)']), { auto: true }) === 'BC', 'auto : les colonnes de même unité restent superposées');
+}
 console.log(`tableurGraphiques : ${n} vérifications réussies`);
