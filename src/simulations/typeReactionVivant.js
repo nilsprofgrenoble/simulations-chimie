@@ -47,7 +47,7 @@ const acide = (ionise) => molecule({ nom: ionise ? 'ion éthanoate' : 'acide ét
 const nonSub = { C: 'Ce carbone n’est pas lié au brome : rien ne le rend pauvre en électrons.', H: 'Cet H, lié à un carbone, n’est pas un site électrophile ici.', Br: 'Le brome est déjà riche en électrons (δ−) : une espèce négative est repoussée.' };
 const sitesBr = [['C3', 'δ+'], ['Br', 'δ−']];
 const sub = (nu, att, produit) => ({
-  reactifs: [nu, bromopropane], produits: [produit, ion('Br', 'Br', 'ion bromure')], mobile: 0, attaquant: att, cible: 'C3', approche: [0, 1.55], non: nonSub, sites: sitesBr,
+  reactifs: [nu, bromopropane], produits: [produit, ion('Br', 'Br', 'ion bromure')], mobile: 0, attaquant: att, cible: 'C3', approche: [1.15, 1.2], non: nonSub, sites: sitesBr,
   fleches: [{ de: { lp: att }, a: { at: 'C3' }, dc: -0.55 }, { de: { l: ['C3', 'Br'] }, a: { at: 'Br' }, dc: -0.55 }],
 });
 const hydro = (mol, prod, cible, autre, dir = [0, -1.7]) => ({
