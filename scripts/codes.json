@@ -4849,5 +4849,16 @@
  "77:plausible:sti1comb-val-co2": "VAL1209",
  "77:plausible:sti1comb-val-equation": "VAL1210",
  "36:sti1comb-calcul": "REA480",
- "36:sti1comb-quantite": "REA481"
+ "36:sti1comb-quantite": "REA481",
+ "34:sti1lum-sapp-mat": "SAPP1139",
+ "34:sti1lum-sapp-etiquette": "SAPP1140",
+ "37:prevoir:sti1lum-ana-terrasse": "ANA2023",
+ "37:prevoir:sti1lum-ana-loupe": "ANA2024",
+ "37:prevoir:sti1lum-ana-chantier": "ANA2025",
+ "37:prevoir:sti1lum-ana-reflet": "ANA2026",
+ "77:plausible:sti1lum-val-toit": "VAL1211",
+ "77:plausible:sti1lum-val-pointeur": "VAL1212",
+ "77:plausible:sti1lum-val-rendement": "VAL1213",
+ "36:sti1lum-panneau": "REA482",
+ "36:sti1lum-laser": "REA483"
 }

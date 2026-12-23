@@ -72,6 +72,16 @@ export default {
     { id: 'sti1c-modes', nom: 'Les trois modes de transfert thermique', capacite: 'Décrire qualitativement les trois modes de transferts thermiques en citant des exemples.',
       refs: ['34:sti1c-sapp-glaciere'] },
   ],
+  'sti1-lumiere': [
+    { id: 'sti1lum-recue', nom: 'Irradiance et puissance reçue', capacite: 'Utiliser un appareil pour déterminer ou mesurer une irradiance (ou éclairement énergétique, en W.m-2) : pyranomètre, solarimètre, etc. Calculer la puissance reçue par une surface, l’irradiance du rayonnement étant donnée.',
+      refs: ['34:sti1lum-sapp-mat', '37:prevoir:sti1lum-ana-terrasse'] },
+    { id: 'sti1lum-pv', nom: 'Bilan et rendement d’un panneau', capacite: 'Effectuer expérimentalement le bilan énergétique et déterminer le rendement d’un panneau photovoltaïque.',
+      refs: ['77:plausible:sti1lum-val-toit', '77:plausible:sti1lum-val-rendement', '36:sti1lum-panneau'] },
+    { id: 'sti1lum-caract', nom: 'Lumière d’un laser', capacite: 'Citer les principales caractéristiques de la lumière émise par un laser.',
+      refs: ['37:prevoir:sti1lum-ana-chantier'] },
+    { id: 'sti1lum-irradiance', nom: 'Irradiance d’un laser, usages et protections', capacite: 'Estimer l’irradiance d’un laser, la puissance émise étant connue, pour conclure sur ses domaines d’utilisation et les mesures de protection associées.',
+      refs: ['34:sti1lum-sapp-etiquette', '37:prevoir:sti1lum-ana-loupe', '37:prevoir:sti1lum-ana-reflet', '77:plausible:sti1lum-val-pointeur', '36:sti1lum-laser'] },
+  ],
   'sti1-chimique': [
     { id: 'sti1comb-feu', nom: 'Triangle du feu et auto-entretien', capacite: 'Identifier, dans une réaction de combustion, le combustible et le comburant. Identifier l’apport d’énergie nécessaire pour initier une combustion et interpréter l’auto-entretien de celle-ci.',
       refs: ['37:prevoir:sti1comb-ana-cloches'] },

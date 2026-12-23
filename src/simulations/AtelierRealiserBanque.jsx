@@ -3510,6 +3510,39 @@ function genSti2antCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir };
 }
+// Sim 484 (première STI2D) : puissance reçue par une surface, ou rendement d'un panneau solaire : expression littérale puis un seul calcul
+function genSti1lumPanneau() {
+  const fr = (a, b) => <Frac haut={a} bas={b}/>, mil = x => FM.nbf(x, 0).replace(/\B(?=(\d{3})+$)/g, '\u202f'), ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]), pr = <>P<sub>reçue</sub></>, pe = <>P<sub>élec</sub></>;
+  let intro, opts, aide, pieges, expl, vrai, quoi, unite, csMin = 2, retenir;
+  if (Math.random() < 0.5) {
+    const [objet, S] = tire([['Le toit solaire d’un bateau', 5], ['Un chauffe-eau solaire', 4], ['Une couverture de piscine', 32], ['Un sac à dos solaire', 0.06], ['Une serre de jardin', 12], ['Le panneau d’un horodateur', 0.25]]), E = tire([300, 400, 600, 700, 900]), dS = S < 0.1 || S === 0.25 ? 2 : S < 10 ? 1 : 0;
+    vrai = E * S; unite = 'W'; quoi = 'la puissance reçue P'; if (Math.abs(vrai - Number(vrai.toPrecision(1))) < 1e-9) csMin = 1;
+    intro = <>{objet} a une surface S = <b>{FM.nbf(S, dS)}{NB}m²</b>, placée face au Soleil. L’irradiance mesurée vaut E = <b>{E}{NB}W/m²</b>.</>;
+    opts = [<>P = E × S</>, <>P = {fr('E', 'S')}</>, <>P = {fr('S', 'E')}</>, <>P = E + S</>]; aide = <>L’irradiance est la puissance reçue par chaque mètre carré.</>;
+    pieges = [[E / S, 'Il faut multiplier par la surface, pas diviser.'], [vrai / 1e3, 'C’est la valeur en kilowatts : la réponse est demandée en watts.'], [E, 'C’est la puissance reçue par 1 m².'], [E + S, 'On multiplie, on n’ajoute pas.']];
+    expl = <>P = {E} × {FM.nbf(S, dS)} = <b>{vrai >= 1000 ? mil(vrai) : FM.nbf(vrai, vrai % 1 ? 1 : 0)}{NB}W</b>.</>; retenir = ['Puissance reçue : irradiance multipliée par la surface.', 'E en W/m² et S en m² donnent une puissance en watts.'];
+  } else {
+    const Pr = tire([200, 500, 800, 1500, 2000, 3000]), eta = tire([0.15, 0.16, 0.18, 0.2, 0.22]), Pe = Math.round(Pr * eta);
+    vrai = eta; unite = ''; quoi = 'le rendement η'; csMin = eta === 0.2 ? 1 : 2; intro = <>Un panneau solaire reçoit {pr} = <b>{mil(Pr)}{NB}W</b> de lumière. Il fournit {pe} = <b>{Pe}{NB}W</b> d’électricité. Le rendement est demandé en nombre décimal.</>;
+    opts = [<>η = {fr(pe, pr)}</>, <>η = {fr(pr, pe)}</>, <>η = {pe} × {pr}</>, <>η = {pr} − {pe}</>]; aide = <>Le rendement compare ce que le panneau fournit à ce qu’il reçoit.</>;
+    pieges = [[Pr / Pe, 'Le quotient est inversé : un rendement est plus petit que 1.'], [100 * eta, 'C’est la valeur en pourcentage : écrivez-la en nombre décimal.'], [1 - eta, 'C’est la part perdue.'], [Pr - Pe, 'C’est la puissance perdue, en watts.']];
+    expl = <>η = {fr(Pe, mil(Pr))} = <b>{FM.nbf(eta, 2)}</b>, soit {FM.nbf(100 * eta, 0)}{NB}%.</>; retenir = ['Rendement : puissance électrique divisée par puissance reçue.', 'Un rendement n’a pas d’unité et reste plus petit que 1.'];
+  }
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir };
+}
+// Sim 484 (première STI2D) : irradiance d'un laser à partir de sa puissance et de l'aire de la tache, puis comparaison avec le Soleil
+function genSti1lumLaser() {
+  const fr = (a, b) => <Frac haut={a} bas={b}/>, dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>, [objet, P, dP] = tire([['Un laser de marquage', 20, 0], ['Un laser de soudage', 500, 0], ['Une découpeuse', 3000, 0], ['Un bistouri laser', 40, 0], ['Un graveur sur bois', 5, 0], ['Un laser de laboratoire', 0.2, 1]]), n = tire([-8, -7, -6, -5]), k = Math.floor(Math.log10(P) + 1e-9), m = Math.round(P / 10 ** k), vrai = Number(`${m}e${k - n}`), S = Number(`1e${n}`);
+  const opts = [<>E = {fr('P', 'S')}</>, <>E = P × S</>, <>E = {fr('S', 'P')}</>, <>E = P − S</>], ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]), quoi = 'l’irradiance E', aide = <>L’irradiance est la puissance reçue par mètre carré de surface éclairée.</>;
+  const intro = <>{objet} a une puissance P = <b>{dP ? FM.nbf(P, dP) : P >= 1000 ? `${P / 1000}\u202f000` : P}{NB}W</b>. Sa tache a une aire S = <b>{dix(n)}{NB}m²</b>.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>. Pour écrire 3 × 10<sup>9</sup>, tapez 3e9.</>, unite: 'W/m²', vrai, tolRel: 0.02, csMin: 1, aide: <>Diviser par {dix(n)} revient à multiplier par {dix(-n)}.</>, pieges: [[P * S, 'Il faut diviser la puissance par l’aire, pas multiplier.'], [S / P, 'Le quotient est inversé : la puissance est au numérateur.'], [vrai / 10, 'Il manque un facteur 10 : reprenez les puissances de 10.'], [vrai * 10, 'Il y a un facteur 10 en trop : reprenez les puissances de 10.']], expl: <>E = {fr(dP ? FM.nbf(P, dP) : P, dix(n))} = <b>{m} × {dix(k - n)}{NB}W/m²</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Irradiance d’un laser : puissance divisée par l’aire de la tache, en m².', 'Le Soleil d’été donne environ 1000 W/m² : un laser concentré donne beaucoup plus.'] };
+}
 // Sim 483 (première STI2D) : énergie libérée par une combustion, ou masse de combustible à brûler : expression littérale puis un seul calcul
 function genSti1combCalcul() {
   const fr = (a, b) => <Frac haut={a} bas={b}/>, mil = x => String(x).replace(/\B(?=(\d{3})+$)/g, '\u202f'), [objet, comb, PC, m] = tire([['Un barbecue', 'propane', 46000, 0.3], ['Un réchaud de camping', 'butane', 46000, 0.15], ['Un four à pizza', 'propane', 46000, 1.5], ['Un poêle de salon', 'bioéthanol', 27000, 0.8], ['Un réchaud de voilier', 'éthanol', 27000, 0.2], ['Une chaudière', 'méthane', 50000, 1.2], ['Une cuisinière', 'méthane', 50000, 0.18], ['Un chauffage de chantier', 'propane', 46000, 2.5], ['Une lampe de camping', 'butane', 46000, 0.04], ['Une montgolfière', 'propane', 46000, 40]]);
@@ -11165,6 +11198,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
+  { id: 'sti1lum-panneau', groupe: 'Formules', titre: 'Puissance reçue par une surface ou rendement d’un panneau solaire : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1lumPanneau, domaine: 'Énergie transportée par la lumière (1re STI2D)' },
+  { id: 'sti1lum-laser', groupe: 'Formules', titre: 'Irradiance d’un laser à partir de sa puissance et de l’aire de la tache (première STI2D)', gen: genSti1lumLaser, domaine: 'Énergie transportée par la lumière (1re STI2D)' },
   { id: 'sti1comb-calcul', groupe: 'Formules', titre: 'Énergie libérée par une combustion ou masse à brûler : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1combCalcul, domaine: 'Énergie chimique et combustion (1re STI2D)' },
   { id: 'sti1comb-quantite', groupe: 'Formules', titre: 'Quantité de CO₂ formée ou de O₂ consommée par une combustion complète (première STI2D)', gen: genSti1combQuantite, domaine: 'Équations de combustion et carburants (1re STI2D)' },
   { id: 'sti2ant-calcul', groupe: 'Formules', titre: 'Longueur d’onde, fréquence ou longueur d’une antenne : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2antCalcul, domaine: 'Ondes électromagnétiques et antennes (Tle STI2D)' },
