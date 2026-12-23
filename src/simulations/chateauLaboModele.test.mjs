@@ -144,3 +144,11 @@ console.log(`chateauLaboModele : ${n} vérifications OK`);
   const sans = M2.ajuster({ ...s, u: s.u.map(() => NaN) }, 400, 19, 20); pres(sans.Qp, 92); pres(sans.Qs, 46);
   console.log('ajustement automatique OK', r.Qp.toFixed(1), r.Qs.toFixed(1), sans.Qp.toFixed(1), sans.Qs.toFixed(1));
 }
+
+// pompe rapide, sans colonne « Pompe » (mesures du poste de Nils, 23 déc. 2026) : montées de 2 à 3 s, paliers aux crêtes
+{
+  const h = '19.2 19.09 18.98 19.09 19.32 19.77 20 20.23 20.23 20.23 20.11 20 20 20 19.66 19.66 19.55 19.32 19.32 19.32 19.2 19.09 18.98 19.09 19.43 19.77 20.11 20.23 20.23 20.23 20.11 20 20 19.66 19.66 19.77 19.55 19.43 19.32 19.32 19.09 19.09 18.98 18.98 19.32'.split(' ').map(Number);
+  const r = M.ajuster({ t: h.map((_, i) => i / 2), h, u: h.map(() => NaN) }, 400, 19, 20);
+  if (!r || !(r.Qs * 3.6 > 200 && r.Qs * 3.6 < 340) || !(r.Qp * 3.6 > 800 && r.Qp * 3.6 < 1400)) { console.error('ajustement pompe rapide', r); process.exit(1); }
+  console.log('ajustement pompe rapide OK', Math.round(r.Qp * 3.6), Math.round(r.Qs * 3.6));
+}

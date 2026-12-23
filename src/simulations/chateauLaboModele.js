@@ -237,23 +237,40 @@ export function pompeDeduite(serie, bas, haut) {
   let u = NaN;
   return serie.h.map(h => { if (h <= bas) u = 1; else if (h >= haut) u = 0; return u; });
 }
-// Régression sur les montées (pompe en marche) et les descentes (pompe arrêtée), en laissant passer 2 s après chaque changement
-// (la pompe met un instant à agir). Débits en mL/s, S en cm². Renvoie null s'il manque une montée ou une descente exploitable.
+// Montées et descentes repérées sur la hauteur elle-même (entre un creux et une crête ; un retour d'au moins REBOND cm
+// valide le retournement, pour ignorer le bruit du capteur). Sert même quand la pompe agit très vite ou avec du retard.
+const REBOND = 0.5;
+export function troncons(h) {
+  const res = [];
+  let sens = 0, debut = 0, iMin = 0, iMax = 0, ext = 0;
+  for (let i = 1; i < h.length; i++) {
+    if (sens === 0) {
+      if (h[i] < h[iMin]) iMin = i;
+      if (h[i] > h[iMax]) iMax = i;
+      if (h[i] - h[iMin] >= REBOND) { sens = 1; debut = iMin; ext = i; }
+      else if (h[iMax] - h[i] >= REBOND) { sens = -1; debut = iMax; ext = i; }
+    } else if (sens * (h[i] - h[ext]) > 0) ext = i;
+    else if (sens * (h[ext] - h[i]) >= REBOND) { res.push({ sens, i: debut, j: ext }); sens = -sens; debut = ext; ext = i; }
+  }
+  if (sens) res.push({ sens, i: debut, j: ext });
+  return res;
+}
+// Régression sur les montées (pompe en marche) et les descentes (pompe arrêtée), sans les paliers des deux bouts
+// (5 % de la hauteur parcourue). Débits en mL/s, S en cm². Renvoie null s'il manque une montée ou une descente exploitable.
 export function ajuster(serie, S, bas, haut, bloque = {}) {
-  const u = pompeDeduite(serie, bas, haut), somme = [[0, 0], [0, 0]];
-  let i = 0;
-  while (i < u.length) {
-    let j = i;
-    while (j + 1 < u.length && u[j + 1] === u[i]) j++;
-    if (u[i] === 0 || u[i] === 1) {
-      const idx = [];
-      for (let k = i; k <= j; k++) if (serie.t[k] >= serie.t[i] + 2) idx.push(k);
-      if (idx.length >= 4 && serie.t[idx[idx.length - 1]] - serie.t[idx[0]] >= 3) {
-        const tm = idx.reduce((s, k) => s + serie.t[k], 0) / idx.length, hm = idx.reduce((s, k) => s + serie.h[k], 0) / idx.length;
-        for (const k of idx) { somme[u[i]][0] += (serie.t[k] - tm) * (serie.h[k] - hm); somme[u[i]][1] += (serie.t[k] - tm) ** 2; }
-      }
-    }
-    i = j + 1;
+  const somme = [[0, 0], [0, 0]];
+  for (const { sens, i, j } of troncons(serie.h)) {
+    const lo = Math.min(serie.h[i], serie.h[j]), marge = 0.05 * Math.abs(serie.h[j] - serie.h[i]), hi = Math.max(serie.h[i], serie.h[j]);
+    // du dernier point resté au départ jusqu'au premier point arrivé à l'autre bout
+    let a = i, b = j;
+    for (let k = i; k <= j; k++) if (sens * (serie.h[k] - (sens > 0 ? lo : hi)) <= marge) a = k;
+    for (let k = j; k >= a; k--) if (sens * ((sens > 0 ? hi : lo) - serie.h[k]) <= marge) b = k;
+    const idx = [];
+    for (let k = a; k <= b; k++) idx.push(k);
+    if (idx.length < 3 || serie.t[b] - serie.t[a] < 1) continue;
+    const u = sens > 0 ? 1 : 0;
+    const tm = idx.reduce((s, k) => s + serie.t[k], 0) / idx.length, hm = idx.reduce((s, k) => s + serie.h[k], 0) / idx.length;
+    for (const k of idx) { somme[u][0] += (serie.t[k] - tm) * (serie.h[k] - hm); somme[u][1] += (serie.t[k] - tm) ** 2; }
   }
   // un débit bloqué garde sa valeur : robinet seul lu sur les descentes, pompe seule sur les montées
   const fixeP = Number.isFinite(bloque.Qp), fixeS = Number.isFinite(bloque.Qs);
