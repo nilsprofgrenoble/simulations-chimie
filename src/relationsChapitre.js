@@ -909,6 +909,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "f = frac(1|T)",
     "f_n = n·f",
   ],
+  'sti1-chimique': [
+    "E = m × PC",
+    "m = frac(E|PC)",
+  ],
   'sti2-em': [
     "λ = frac(c|f)",
     "f = frac(c|λ)",

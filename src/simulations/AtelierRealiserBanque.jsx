@@ -3510,6 +3510,40 @@ function genSti2antCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir };
 }
+// Sim 483 (première STI2D) : énergie libérée par une combustion, ou masse de combustible à brûler : expression littérale puis un seul calcul
+function genSti1combCalcul() {
+  const fr = (a, b) => <Frac haut={a} bas={b}/>, mil = x => String(x).replace(/\B(?=(\d{3})+$)/g, '\u202f'), [objet, comb, PC, m] = tire([['Un barbecue', 'propane', 46000, 0.3], ['Un réchaud de camping', 'butane', 46000, 0.15], ['Un four à pizza', 'propane', 46000, 1.5], ['Un poêle de salon', 'bioéthanol', 27000, 0.8], ['Un réchaud de voilier', 'éthanol', 27000, 0.2], ['Une chaudière', 'méthane', 50000, 1.2], ['Une cuisinière', 'méthane', 50000, 0.18], ['Un chauffage de chantier', 'propane', 46000, 2.5], ['Une lampe de camping', 'butane', 46000, 0.04], ['Une montgolfière', 'propane', 46000, 40]]);
+  const E = Math.round(PC * m), de = comb === 'éthanol' ? 'd’éthanol' : `de ${comb}`, dm = m >= 10 ? 0 : m < 0.1 || Math.round(m * 100) % 10 ? 2 : 1, sensE = Math.random() < 0.5, donnee = <>Pouvoir calorifique : PC = <b>{mil(PC)}{NB}kJ/kg</b>.</>;
+  let intro, opts, aide, pieges, expl, vrai, quoi, unite;
+  if (sensE) {
+    vrai = E; unite = 'kJ'; quoi = 'l’énergie libérée E'; intro = <>{objet} brûle m = <b>{FM.nbf(m, dm)}{NB}kg</b> {de}. {donnee}</>;
+    opts = [<>E = m × PC</>, <>E = {fr('m', 'PC')}</>, <>E = {fr('PC', 'm')}</>, <>E = m + PC</>]; aide = <>PC est l’énergie libérée par chaque kilogramme brûlé.</>;
+    pieges = [[PC / m, 'Il faut multiplier par la masse, pas diviser.'], [E / 1e3, 'C’est la valeur en mégajoules : la réponse est demandée en kilojoules.'], [E * 1e3, 'La masse doit rester en kilogrammes et l’énergie en kilojoules.'], [PC, 'C’est l’énergie libérée par 1 kg.']];
+    expl = <>E = {FM.nbf(m, dm)} × {mil(PC)} = <b>{mil(E)}{NB}kJ</b>.</>;
+  } else {
+    vrai = m; unite = 'kg'; quoi = `la masse m ${de} à brûler`; intro = <>{objet} doit fournir une énergie E = <b>{mil(E)}{NB}kJ</b> en brûlant {comb === 'éthanol' ? 'de l’éthanol' : `du ${comb}`}. {donnee}</>;
+    opts = [<>m = {fr('E', 'PC')}</>, <>m = E × PC</>, <>m = {fr('PC', 'E')}</>, <>m = E − PC</>]; aide = <>Cherchez combien de fois l’énergie d’un kilogramme est contenue dans l’énergie voulue.</>;
+    pieges = [[PC / E, 'Le quotient est inversé : E est au numérateur.'], [E * PC, 'Il faut diviser par le pouvoir calorifique, pas multiplier.'], [m * 1e3, 'C’est la valeur en grammes : la réponse est demandée en kilogrammes.']];
+    expl = <>m = {fr(mil(E), mil(PC))} = <b>{FM.nbf(m, dm)}{NB}kg</b>.</>;
+  }
+  const ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin: Math.abs(vrai - Number(vrai.toPrecision(1))) < 1e-9 ? 1 : 2, aide, pieges, expl };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Énergie libérée : masse brûlée multipliée par le pouvoir calorifique.', 'Avec PC en kJ/kg, la masse est en kilogrammes et l’énergie en kilojoules.'] };
+}
+// Sim 483 (première STI2D) : quantité de CO₂ formée ou de O₂ consommée par une combustion complète, à partir de l'équation
+function genSti1combQuantite() {
+  const [nom, brute, eq, a, b, c] = tire([['du méthane', 'CH₄', 'CH₄ + 2 O₂ → CO₂ + 2 H₂O', 1, 2, 1], ['du propane', 'C₃H₈', 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O', 1, 5, 3], ['de l’éthanol', 'C₂H₆O', 'C₂H₆O + 3 O₂ → 2 CO₂ + 3 H₂O', 1, 3, 2], ['de l’éthène', 'C₂H₄', 'C₂H₄ + 3 O₂ → 2 CO₂ + 2 H₂O', 1, 3, 2]]);
+  const n = tire([1.5, 2.5, 3.5, 4.5, 6, 7, 8, 12]), co2 = Math.random() < 0.5 && c > 1, k = (co2 ? c : b) / a, vrai = n * k, X = co2 ? 'CO₂' : 'O₂', dn = n % 1 ? 1 : 0, autre = co2 ? b : c, nC = <>n<sub>c</sub></>, quoi = co2 ? 'la quantité de CO₂ formée' : 'la quantité de O₂ consommée';
+  const opts = [<>n = {k} × {nC}</>, <>n = <Frac haut={nC} bas={k}/></>, <>n = {nC}</>, <>n = {nC} + {k}</>], ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const aide = <>Le nombre placé devant {X} dans l’équation indique combien de moles vont avec 1{NB}mol de {brute}.</>;
+  const intro = <>On brûle {nC} = <b>{FM.nbf(n, dn)}{NB}mol</b> {nom.replace('du ', 'de ').replace('de l’', 'd’')}, avec assez d’air. L’équation de la combustion complète est : <b>{eq}</b>.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression</b> donne {quoi}, notée n ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.</>, unite: 'mol', vrai, tolRel: 0.02, csMin: Math.abs(vrai - Number(vrai.toPrecision(1))) < 1e-9 ? 1 : 2, aide, pieges: [[n / k, 'Il faut multiplier par le nombre de l’équation, pas diviser.'], [n, 'C’est la quantité de combustible.'], [n + k, 'On multiplie, on n’ajoute pas.'], [n * autre, `Vous avez pris le nombre placé devant ${co2 ? 'O₂' : 'CO₂'}.`]], expl: <>n = {k} × {FM.nbf(n, dn)} = <b>{FM.nbf(vrai, vrai % 1 ? 1 : 0)}{NB}mol</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Les nombres d’une équation ajustée donnent les proportions en moles.', 'Combustion complète : dioxyde de carbone et eau.'] };
+}
 // Sim 481 (première STI2D) : épaisseur d'acier perdue, ou durée d'une anode sacrificielle : expression littérale puis un seul calcul
 function genSti1corrCalcul() {
   const fr = (a, b) => <Frac haut={a} bas={b}/>; let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir, question;
@@ -11131,6 +11165,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2iso-calcul', groupe: 'Formules', titre: 'Niveau transmis ou affaiblissement d’une paroi : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2isoCalcul, domaine: 'Isolation acoustique (Tle STI2D)' },
   { id: 'sti2puis-calcul', groupe: 'Formules', titre: 'Facteur de puissance ou intensité efficace : expression littérale, puis un seul calcul (Tle STI2D)', gen: genSti2puisCalcul, domaine: 'Puissances en régime sinusoïdal (Tle STI2D)' },
   { id: 'sti1sig-calcul', groupe: 'Formules', titre: 'Valeur moyenne ou valeur efficace d’une tension : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1sigCalcul, domaine: 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)' },
+  { id: 'sti1comb-calcul', groupe: 'Formules', titre: 'Énergie libérée par une combustion ou masse à brûler : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1combCalcul, domaine: 'Énergie chimique et combustion (1re STI2D)' },
+  { id: 'sti1comb-quantite', groupe: 'Formules', titre: 'Quantité de CO₂ formée ou de O₂ consommée par une combustion complète (première STI2D)', gen: genSti1combQuantite, domaine: 'Équations de combustion et carburants (1re STI2D)' },
   { id: 'sti2ant-calcul', groupe: 'Formules', titre: 'Longueur d’onde, fréquence ou longueur d’une antenne : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2antCalcul, domaine: 'Ondes électromagnétiques et antennes (Tle STI2D)' },
   { id: 'sti2choix-calcul', groupe: 'Formules', titre: 'Énergie stockée ou capacité d’une batterie : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2choixCalcul, domaine: 'Énergie stockée, piles et accumulateurs (Tle STI2D)' },
   { id: 'sti2accu-calcul', groupe: 'Formules', titre: 'Masse formée dans un accumulateur : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2accuCalcul, domaine: 'Accumulateur, charge et décharge (Tle STI2D)' },
