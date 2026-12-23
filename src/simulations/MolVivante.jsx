@@ -33,7 +33,8 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
   }, [joue]);
   const lancer = (de = 0) => { setTire(null); setMsg(null); if (sansMouvement()) { setT(1); return; } setT(de); setJoue(true); };
 
-  const pos = etatA(R, t, tire);
+  const pos = etatA(R, t, def.poignees ? null : tire);
+  if (def.poignees && tire) for (const id of tire.ids) pos[id] = { ...pos[id], x: pos[id].x + tire.dx, y: pos[id].y + tire.dy };
   // le cadre suit la largeur de tous les états : rien ne saute pendant la réaction
   const W = Math.max(R.largeur + 0.6, etroit ? 6 : 9) * U, H = Math.max(R.hauteur + 1.3, etroit ? 3.2 : 3.4) * U;
   const Y = y => H / 2 + 6 + (y - R.milieu) * U; // un peu plus bas que le centre : le titre est en haut
@@ -107,26 +108,27 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
   });
 
   // ---------- manipulation : tirer le réactif mobile vers un atome ----------
-  const mobile = manipulable && R.decal && t === 0 && !joue;
-  const idsMobiles = R.decal ? Object.keys(def.reactifs[def.mobile].atomes) : [];
-  const bas = ev => { if (!mobile) return; ev.preventDefault(); ev.currentTarget.setPointerCapture(ev.pointerId); const p = coordSvg(svg.current, ev); prise.current = { X: p.X, Y: p.Y, bouge: false }; setMsg(null); };
-  const bouge = ev => { const s = prise.current; if (!s) return; const p = coordSvg(svg.current, ev); if (Math.hypot(p.X - s.X, p.Y - s.Y) > 6) s.bouge = true; setTire({ dx: (p.X - s.X) / U, dy: (p.Y - s.Y) / U }); };
+  // poignées : ce qu’on peut saisir (le réactif mobile entier, ou les groupes désignés par def.poignees)
+  const poignees = def.poignees || (R.decal ? [{ att: def.attaquant, ids: Object.keys(def.reactifs[def.mobile].atomes) }] : []);
+  const mobile = manipulable && poignees.length > 0 && t === 0 && !joue;
+  const bas = pg => ev => { if (!mobile) return; ev.preventDefault(); ev.currentTarget.setPointerCapture(ev.pointerId); const p = coordSvg(svg.current, ev); prise.current = { X: p.X, Y: p.Y, bouge: false, pg }; setMsg(null); };
+  const bouge = ev => { const s = prise.current; if (!s) return; const p = coordSvg(svg.current, ev); if (Math.hypot(p.X - s.X, p.Y - s.Y) > 6) s.bouge = true; setTire({ dx: (p.X - s.X) / U, dy: (p.Y - s.Y) / U, ids: s.pg.ids, att: s.pg.att }); };
   const haut = () => {
     const s = prise.current; if (!s) return; prise.current = null;
     if (!s.bouge || !tire) { setTire(null); setMsg({ ok: null, texte: 'Faites glisser ce réactif jusqu’à l’atome qu’il doit attaquer.' }); return; }
-    const att = R.A.pos[def.attaquant], x = att.x + tire.dx, y = att.y + tire.dy;
+    const att = R.A.pos[tire.att], x = att.x + tire.dx, y = att.y + tire.dy;
     if (def.viser) { // zone de dépôt propre à la réaction : { id } si le dépôt convient, { msg } sinon
-      const v = def.viser(x, y, R.A.pos) || {};
+      const v = def.viser(x, y, tire.att) || {};
       setTire(null);
       if (v.id) onChoisir(v.id, v); else setMsg({ ok: v.msg ? false : null, texte: v.msg || def.nonDefaut });
       return;
     }
     let best = null, d = 1.15;
-    for (const id of R.ids) { if (idsMobiles.includes(id)) continue; const dd = Math.hypot(R.A.pos[id].x - x, R.A.pos[id].y - y); if (dd < d) { d = dd; best = id; } }
+    for (const id of R.ids) { if (s.pg.ids.includes(id)) continue; const dd = Math.hypot(R.A.pos[id].x - x, R.A.pos[id].y - y); if (dd < d) { d = dd; best = id; } }
     if (best && (best === def.cible || (def.ciblesOk || []).includes(best))) { if (onChoisir) { setTire(null); onChoisir(best); } else { lancer(0); setMsg({ ok: true, texte: def.ok }); } }
     else { setTire(null); setMsg(best ? { ok: false, texte: def.non?.[best] || def.non?.[R.A.pos[best].el] || def.nonDefaut } : { ok: null, texte: 'Lâchez le réactif sur un atome de l’autre molécule.' }); }
   };
-  const halo = mobile && !tire && (() => { const [x, y] = P(def.attaquant); return <circle className="xa-pulse" cx={x} cy={y} r={R_AT[pos[def.attaquant].el] * U + 17} fill="none" stroke={VIOLET} strokeWidth="3" strokeDasharray="6 6"/>; })();
+  const halo = mobile && !tire && poignees.map(({ att }) => { const [x, y] = P(att); return <circle key={att} className="xa-pulse" cx={x} cy={y} r={R_AT[pos[att].el] * U + 13} fill="none" stroke={VIOLET} strokeWidth="3" strokeDasharray="6 6"/>; });
 
   const plus = t === 0 && !tire ? R.A.plus : t >= 1 ? R.B.plus : [];
   const noms = t === 0 && !tire ? def.reactifs : t >= 1 ? def.produits : null, centres = t >= 1 ? R.B.centres : R.A.centres;
@@ -136,7 +138,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
     <div ref={racine} style={{ overflowAnchor: 'none' }}>
       <style>{`.mv-mob { cursor: grab; touch-action: none; } .mv-mob:active { cursor: grabbing; }
         @media (prefers-reduced-motion: no-preference) { .xa-pulse { animation: mv-p 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes mv-p { 50% { transform: scale(1.18); opacity: .35; } } }`}</style>
-      <svg ref={svg} className={manipulable && R.decal ? 'sans-zoom' : undefined} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ display: 'block', width: '100%', maxWidth: Math.min(760, W), margin: '0 auto', background: 'linear-gradient(180deg,#f8fafc,#eef2ff)', borderRadius: 14, border: '1px solid #e2e8f0', userSelect: 'none', WebkitUserSelect: 'none' }}>
+      <svg ref={svg} className={manipulable && (R.decal || def.poignees) ? 'sans-zoom' : undefined} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} style={{ display: 'block', width: '100%', maxWidth: Math.min(760, W), margin: '0 auto', background: 'linear-gradient(180deg,#f8fafc,#eef2ff)', borderRadius: 14, border: '1px solid #e2e8f0', userSelect: 'none', WebkitUserSelect: 'none' }}>
         <defs>{Object.entries(TEINTE).map(([el, [clair, fonce]]) => <radialGradient key={el} id={`mv-${el}`} cx="0.35" cy="0.3" r="0.75"><stop offset="0" stopColor={clair}/><stop offset="1" stopColor={fonce}/></radialGradient>)}</defs>
         <text x="14" y="26" fontSize="17" fontWeight="800" fill={KIT.txt2}>{etiquette}</text>
         {def.cat && <text x={W - 14} y="26" textAnchor="end" fontSize="16" fontWeight="700" fill={ORANGE}>{def.cat}</text>}
@@ -145,7 +147,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
         {plus.map(([x, y], i) => <text key={i} x={W / 2 + x * U} y={Y(y) + 10} textAnchor="middle" fontSize={def.sep ? 24 : 30} fontWeight="800" fill="#64748b">{def.sep || '+'}</text>)}
         {noms && !etroit && noms.length === centres.length && noms.map((m, i) => <text key={i} x={W / 2 + centres[i].x * U} y={H - 12} textAnchor="middle" fontSize="15" fontWeight="700" fill="#475569">{m.nom}</text>)}
         {marques}{arcs}{halo}
-        {mobile && idsMobiles.map(id => { const [x, y] = P(id); return <circle key={id} className="mv-mob xa-poignee" data-mobile={id === def.attaquant ? '1' : undefined} cx={x} cy={y} r={0.5 * U} fill="transparent" onPointerDown={bas} onPointerMove={bouge} onPointerUp={haut} onPointerCancel={() => { prise.current = null; setTire(null); }}/>; })}
+        {mobile && poignees.flatMap(pg => pg.ids.map(id => { const [x, y] = P(id); return <circle key={id} className="mv-mob xa-poignee" data-mobile={id === pg.att ? pg.att : undefined} cx={x} cy={y} r={0.5 * U} fill="transparent" onPointerDown={bas(pg)} onPointerMove={bouge} onPointerUp={haut} onPointerCancel={() => { prise.current = null; setTire(null); }}/>; }))}
       </svg>
       {noms && etroit && <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, color: KIT.txt2, marginTop: 3 }}>{noms.map(m => m.nom).join(` ${def.sep || '+'} `)}</div>}
       {lecture && <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
@@ -156,7 +158,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
           <input type="range" min="0" max="100" value={Math.round(t * 100)} aria-label="Avancement de la réaction" onChange={e => { setJoue(false); setTire(null); setMsg(null); setT(Number(e.target.value) / 100); }} style={{ width: '100%', minHeight: 30 }}/>
         </label>
       </div>}
-      {(lecture || (manipulable && R.decal)) && <div role="status" aria-live="polite" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, lineHeight: 1.45, minHeight: 20, color: msg?.ok === false ? '#b91c1c' : msg?.ok ? VERT : KIT.txt2 }}>
+      {(lecture || (manipulable && poignees.length > 0)) && <div role="status" aria-live="polite" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, lineHeight: 1.45, minHeight: 20, color: msg?.ok === false ? '#b91c1c' : msg?.ok ? VERT : KIT.txt2 }}>
         {msg ? msg.texte : mobile ? (invite || 'À vous : faites glisser le réactif entouré jusqu’à l’atome qu’il attaque.') : marquer && change.length && t === 0 ? 'En rouge (tirets) : ce qui va se rompre.' : marquer && change.length && t >= 1 ? 'En vert : ce qui vient de se former.' : ''}</div>}
     </div>);
 }

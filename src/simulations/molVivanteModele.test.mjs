@@ -2,6 +2,8 @@ import * as M from './molVivanteModele.js';
 import { SCENES } from './typeReactionVivant.js';
 import { SCENES as ALC } from './alcoolsVivant.js';
 import { SCENES as ACI } from './aciditeVivant.js';
+import { scenesTranspo } from './transpoVivant.js';
+import { CAS as CAS_T } from './transpoModele.js';
 import { scenesSn } from './snVivant.js';
 import { scenesRegio } from './regioVivant.js';
 import { scenesBr, lettresDessin } from './brVivant.js';
@@ -32,4 +34,5 @@ for (const alc of ['Z', 'E', 'cyclo']) for (const face of ['dessus', 'dessous'])
 }
 for (const meca of ['SN2', 'E2', 'SN1', 'E1']) for (const s of ['prim', 'sec', 'tert']) for (const re of ['HO', 'tBuO', 'H2O']) for (const face of ['dessus', 'dessous'])
   scenesSn(meca, s, re, face).forEach((d, i) => verifier(`${meca} ${s} ${re} ${face} ${i}`, d));
+for (const k of Object.values(CAS_T)) { const s = scenesTranspo(k.cle, k.groupe, 'Le groupe'); for (const n of ['e1', 'e2', 'a']) verifier(`transposition ${k.cle} ${n}`, s[n]); }
 console.log(ko ? `${ko} échec(s)` : `molVivanteModele OK (${n} vérifications)`); process.exit(ko ? 1 : 0);
