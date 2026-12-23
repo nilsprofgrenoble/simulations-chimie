@@ -180,6 +180,14 @@ export default {
     { id: 'sti1onde-information', nom: 'Guide et information', capacite: 'Mettre en œuvre un guide d’onde ; associer le transport de l’information à la propagation d’une onde modulée ; transmission, réflexion, absorption.',
       refs: ['34:sti1onde-sapp-fibre', '37:prevoir:sti1onde-ana-wifi'] },
   ],
+  'sti1-son': [
+    { id: 'sti1son-propagation', nom: 'Propagation et milieux', capacite: 'Énoncer qu’un milieu matériel est nécessaire ; évaluer la célérité du son dans l’air, l’eau, un métal ; déterminer des distances à partir de la propagation d’un signal, avec ou sans réflexion.',
+      refs: ['37:prevoir:sti1son-ana-milieux', '77:plausible:sti1son-val-tonnerre', '77:plausible:sti1son-val-echo', '34:sti1son-sapp-sonar', '36:sti1son-echo'] },
+    { id: 'sti1son-perception', nom: 'Hauteur et intensité', capacite: 'Associer qualitativement fréquence et amplitude à la hauteur et à l’intensité d’un son ; citer les limites du domaine audible.',
+      refs: ['37:prevoir:sti1son-ana-aigu', '37:prevoir:sti1son-ana-audible'] },
+    { id: 'sti1son-puissance', nom: 'Puissance et intensité', capacite: 'Exploiter la relation entre la puissance et l’intensité acoustiques.',
+      refs: ['37:prevoir:sti1son-ana-distance', '77:plausible:sti1son-val-espace', '34:sti1son-sapp-concert', '36:sti1son-intensite'] },
+  ],
   'sti2-redox': [
     { id: 'sti2accu-oxred', nom: 'Oxydant, réducteur et pôles d’un accumulateur', capacite: 'Identifier l’oxydant et le réducteur mis en jeu dans une pile ou un accumulateur à partir de la polarité de la pile ou des couples oxydant/réducteur utilisés.',
       refs: ['34:sti2accu-sapp-schema', '37:prevoir:sti2accu-ana-voiture', '37:prevoir:sti2accu-ana-telephone', '77:plausible:sti2accu-val-poles'] },

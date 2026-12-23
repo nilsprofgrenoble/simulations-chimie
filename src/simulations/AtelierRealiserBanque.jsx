@@ -3621,6 +3621,25 @@ function genSti1ondeCelerite() {
   filtrer([q1, q2]);
   return { intro, questions: [q1, q2], retenir: ['c = λ divisée par T.', 'f = 1 divisé par T.'] };
 }
+// Première STI2D, chapitre Ondes sonores : distance par écho, puis intensité acoustique
+function genSti1sonEcho() {
+  const [lieu, c] = tire([['dans l’air', 340], ['dans l’eau', 1500], ['dans l’acier', 5900]]), t = tire(c === 5900 ? [0.4, 0.6, 0.8, 1.2] : [4, 6, 10, 15, 25]), dt = c === 5900 ? t / 1000 : t / 100, A = c * dt, d = A / 2;
+  const aide = <>Pendant la durée mesurée, le son fait l’aller puis le retour.</>;
+  const intro = <>Un son est émis {lieu} vers un obstacle. L’écho revient après Δt = <b>{FM.nbf(c === 5900 ? t : t / 100, c === 5900 ? 1 : 2)}{NB}{c === 5900 ? 'ms' : 's'}</b>. Célérité : c = <b>{c}{NB}m/s</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>longueur totale</b> parcourue par le son.</>, unite: 'm', vrai: A, tolRel: 0.02, csMin: 2, aide, pieges: [[c / dt, 'Il faut multiplier la célérité par la durée.'], [d, 'C’est seulement l’aller.']], expl: <>L = c × Δt = {c} × {FM.nbf(dt, 4)} = <b>{FM.nbf(A, 2)}{NB}m</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>distance</b> d jusqu’à l’obstacle.</>, unite: 'm', vrai: d, tolRel: 0.02, csMin: 2, aide, pieges: [[A, 'Le son fait l’aller et le retour : divisez par deux.'], [A * 2, 'Il faut diviser par deux, pas multiplier.']], expl: <>d = <Frac haut={`${FM.nbf(A, 2)} m`} bas="2"/> = <b>{FM.nbf(d, 2)}{NB}m</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['L’écho fait l’aller et le retour.', 'd = c multipliée par Δt, divisée par deux.'] };
+}
+function genSti1sonIntensite() {
+  const Pa = tire([0.1, 0.5, 1, 2, 5]), r = tire([2, 3, 4, 5, 8, 10]), S = 4 * Math.PI * r * r, I = Pa / S, Sr = Number(S.toPrecision(3)), Ir = Pa / Sr;
+  const aide = <>L’intensité est la puissance divisée par la surface.</>;
+  const intro = <>Une source émet une puissance acoustique P = <b>{FM.nbf(Pa, Pa % 1 ? 1 : 0)}{NB}W</b> dans toutes les directions. On se place à r = <b>{r}{NB}m</b>. La surface d’une sphère vaut S = 4 π r².</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>surface</b> S à cette distance.</>, unite: 'm²', vrai: S, tolRel: 0.02, csMin: 2, aide, pieges: [[Math.PI * r * r, 'La sphère a une surface de 4 π r².'], [4 * Math.PI * r, 'Il faut élever r au carré.']], expl: <>S = 4 π × {r}² = <b>{FM.nbf(Sr, 0)}{NB}m²</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez l’<b>intensité acoustique</b> I, en milliwatts par mètre carré.</>, unite: 'mW/m²', vrai: Ir * 1000, tolRel: 0.02, csMin: 2, aide, pieges: [[Ir, 'La réponse est en milliwatts par mètre carré.'], [Pa * Sr, 'Il faut diviser la puissance par la surface.']], expl: <>I = <Frac haut={`${FM.nbf(Pa, Pa % 1 ? 1 : 0)} W`} bas={`${FM.nbf(Sr, 0)} m²`}/> = <b>{FM.nbf(Ir * 1000, 2)}{NB}mW/m²</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['I = P divisée par S.', 'La surface grandit avec le carré de la distance.'] };
+}
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
   const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -11386,6 +11405,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2comb-co2', groupe: 'Formules', titre: 'Masse de dioxyde de carbone formée par une combustion complète (terminale STI2D)', gen: genSti2combCo2, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
   { id: 'sti1onde-lambda', groupe: 'Formules', titre: 'Période et longueur d’onde d’un son (première STI2D)', gen: genSti1ondeLambda, domaine: 'Notion d’onde (1re STI2D)' },
   { id: 'sti1onde-celerite', groupe: 'Formules', titre: 'Célérité et fréquence d’une onde (première STI2D)', gen: genSti1ondeCelerite, domaine: 'Notion d’onde (1re STI2D)' },
+  { id: 'sti1son-echo', groupe: 'Formules', titre: 'Distance mesurée par un écho sonore (première STI2D)', gen: genSti1sonEcho, domaine: 'Ondes sonores (1re STI2D)' },
+  { id: 'sti1son-intensite', groupe: 'Formules', titre: 'Intensité acoustique à partir de la puissance (première STI2D)', gen: genSti1sonIntensite, domaine: 'Ondes sonores (1re STI2D)' },
   { id: 'sti2acb-conc', groupe: 'Formules', titre: 'Du pH à la concentration en ions oxonium : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2acbConc, domaine: 'Acides, bases et pH (Tle STI2D)' },
   { id: 'sti2acb-ph', groupe: 'Formules', titre: 'De la concentration en ions oxonium au pH : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2acbPh, domaine: 'Acides, bases et pH (Tle STI2D)' },
   { id: 'sti2fis-defaut', groupe: 'Formules', titre: 'Défaut de masse d’une réaction nucléaire : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2fisDefaut, domaine: 'Fission et fusion (Tle STI2D)' },

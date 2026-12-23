@@ -4947,5 +4947,16 @@
  "77:plausible:sti1onde-val-echo": "VAL1236",
  "77:plausible:sti1onde-val-vide": "VAL1237",
  "36:sti1onde-lambda": "REA496",
- "36:sti1onde-celerite": "REA497"
+ "36:sti1onde-celerite": "REA497",
+ "34:sti1son-sapp-concert": "SAPP1157",
+ "34:sti1son-sapp-sonar": "SAPP1158",
+ "37:prevoir:sti1son-ana-milieux": "ANA2060",
+ "37:prevoir:sti1son-ana-aigu": "ANA2061",
+ "37:prevoir:sti1son-ana-audible": "ANA2062",
+ "37:prevoir:sti1son-ana-distance": "ANA2063",
+ "77:plausible:sti1son-val-tonnerre": "VAL1238",
+ "77:plausible:sti1son-val-echo": "VAL1239",
+ "77:plausible:sti1son-val-espace": "VAL1240",
+ "36:sti1son-echo": "REA498",
+ "36:sti1son-intensite": "REA499"
 }
