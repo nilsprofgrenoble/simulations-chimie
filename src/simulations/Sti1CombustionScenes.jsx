@@ -209,7 +209,7 @@ export const CartePC = () => (
 // ══════════ Schémas d'exercices ══════════
 const Rep = ({ x, y, l, vx, vy }) => <g><line x1={x} y1={y} x2={vx} y2={vy} stroke={ENCRE} strokeWidth="1.8"/><circle cx={vx} cy={vy} r="3" fill={ENCRE}/><circle cx={x} cy={y} r="13" fill="#fff" stroke={ENCRE} strokeWidth="2"/><T x={x} y={y + 6} s={16} halo={false}>{l}</T></g>;
 const Bougie = ({ x, y }) => <g><rect x={x - 9} y={y - 40} width="18" height="40" fill="#fef3c7" stroke="#b45309" strokeWidth="1.6"/><path d={`M${x},${y - 40} v-7`} stroke={ENCRE} strokeWidth="2"/><path d={`M${x},${y - 70} q12,15 0,24 q-12,-9 0,-24 Z`} fill="#f97316"/><path d={`M${x},${y - 60} q6,8 0,13 q-6,-5 0,-13 Z`} fill="#fef08a"/></g>;
-export function SchemaSti1Comb({ titre, vue, lignes = [], formule }) {
+export function SchemaSti1Comb({ titre, vue, lignes = [], formule, sansProduits }) {
   const base = { ...SVG, maxWidth: 420, background: '#f8fafc' };
   return (
     <figure style={{ margin: 0 }}>
@@ -231,7 +231,7 @@ export function SchemaSti1Comb({ titre, vue, lignes = [], formule }) {
         <rect x="0" y="164" width="400" height="26" fill="#94a3b8"/><rect x="110" y="-20" width="180" height="184" rx="12" fill="#f1f5f9" stroke="#334155" strokeWidth="2.5"/><rect x="132" y="0" width="136" height="44" rx="5" fill="#0f172a"/><text x="200" y="30" textAnchor="middle" fontSize="20" fontWeight="800" fill="#86efac">0,00{NB}L</text>
         {[['E85', 145, VIOLET, 'rond'], ['SP98', 200, VERT, 'rond'], ['B7', 255, ENCRE, 'carré']].map(([n, x, c]) => <g key={n}><T x={x} y={70} s={16} c={c}>{n}</T><path d={`M${x - 11},84 h20 v12 h-9 v34 h-12 Z`} fill={c}/><path d={`M${x - 6},130 q-2,22 6,30`} fill="none" stroke={c} strokeWidth="4"/></g>)}</svg>}
       {vue === 'flamme' && <svg viewBox="0 -44 400 186" role="img" style={base} aria-label={`${titre}. Un brûleur alimenté par ${lignes[0] || 'un combustible'}.`}>
-        <rect x="150" y="96" width="100" height="22" rx="5" fill="#334155"/><Flamme x={200} y={97} l={88} h={58}/><Fleche x1={40} x2={140} y1={107} c={ORANGE}/><T x={88} y={92} s={16} c={ORANGE}>{formule}</T><Fleche x1={360} x2={262} y1={107} c={BLEU}/><T x={314} y={92} s={16} c={BLEU}>O₂ de l’air</T><Fleche x1={200} x2={200} y1={34} y2={-8} c={GRIS}/><T x={200} y={-18} s={16} c={GRIS}>CO₂ et H₂O</T></svg>}
+        <rect x="150" y="96" width="100" height="22" rx="5" fill="#334155"/><Flamme x={200} y={97} l={88} h={58}/><Fleche x1={40} x2={140} y1={107} c={ORANGE}/><T x={88} y={92} s={16} c={ORANGE}>{formule}</T><Fleche x1={360} x2={262} y1={107} c={BLEU}/><T x={314} y={92} s={16} c={BLEU}>O₂ de l’air</T>{!sansProduits && <><Fleche x1={200} x2={200} y1={34} y2={-8} c={GRIS}/><T x={200} y={-18} s={16} c={GRIS}>CO₂ et H₂O</T></>}</svg>}
       <figcaption style={{ textAlign: 'center', fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45, marginTop: 4 }}><strong style={{ color: KIT.txt }}>{titre}</strong>{lignes.map(l => <span key={l}> · {l}</span>)}</figcaption>
     </figure>);
 }

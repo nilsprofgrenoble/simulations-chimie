@@ -164,6 +164,12 @@ export default {
     { id: 'sti2choix-caract', nom: 'Caractéristiques et choix d’une batterie', capacite: 'Exploiter les principales caractéristiques des piles ou accumulateurs (tension à vide, capacité, énergies massique et volumique, nombre de cycles de charge et décharge) pour les utiliser dans des applications spécifiques.',
       refs: ['34:sti2choix-sapp-etiquette', '34:sti2choix-sapp-tableau', '37:prevoir:sti2choix-ana-solaire', '77:plausible:sti2choix-val-autonomie'] },
   ],
+  'sti2-combustions': [
+    { id: 'sti2comb-bilan', nom: 'Énergie échangée', capacite: 'Utiliser le modèle de la réaction chimique pour déterminer l’énergie échangée entre le système chimique étudié et le milieu extérieur lors d’une combustion complète.',
+      refs: ['34:sti2comb-sapp-chaudiere', '37:prevoir:sti2comb-ana-double', '37:prevoir:sti2comb-ana-incomplete', '37:prevoir:sti2comb-ana-systeme', '77:plausible:sti2comb-val-propane', '77:plausible:sti2comb-val-condensation', '36:sti2comb-energie'] },
+    { id: 'sti2comb-co2', nom: 'CO₂ formé et climat', capacite: 'Utiliser le modèle de la réaction chimique pour déterminer l’énergie échangée lors d’une combustion complète : quantités de produits formés.',
+      refs: ['34:sti2comb-sapp-bus', '37:prevoir:sti2comb-ana-carbone', '77:plausible:sti2comb-val-co2', '36:sti2comb-co2'] },
+  ],
   'sti2-redox': [
     { id: 'sti2accu-oxred', nom: 'Oxydant, réducteur et pôles d’un accumulateur', capacite: 'Identifier l’oxydant et le réducteur mis en jeu dans une pile ou un accumulateur à partir de la polarité de la pile ou des couples oxydant/réducteur utilisés.',
       refs: ['34:sti2accu-sapp-schema', '37:prevoir:sti2accu-ana-voiture', '37:prevoir:sti2accu-ana-telephone', '77:plausible:sti2accu-val-poles'] },

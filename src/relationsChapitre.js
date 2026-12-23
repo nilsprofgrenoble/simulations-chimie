@@ -878,6 +878,10 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "m = frac(Q|L)",
   ],
   // Tle STI2D, « Oxydo-réduction : piles, accumulateurs et piles à combustible » : bilan de matière d'une pile à combustible (demi-équation H₂ → 2 H⁺ + 2 e⁻ ; bilan 2 H₂ + O₂ → 2 H₂O).
+  'sti2-combustions': [
+    "n = frac(m|M)",
+    "E = n × E_m",
+  ],
   'sti2-redox': [
     "Q = I·Δt",
     "n_e = frac(Q|F)",

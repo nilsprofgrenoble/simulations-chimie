@@ -4924,5 +4924,16 @@
  "77:plausible:sti2acb-val-dilue": "VAL1230",
  "77:plausible:sti2acb-val-mer": "VAL1231",
  "36:sti2acb-conc": "REA492",
- "36:sti2acb-ph": "REA493"
+ "36:sti2acb-ph": "REA493",
+ "34:sti2comb-sapp-chaudiere": "SAPP1153",
+ "34:sti2comb-sapp-bus": "SAPP1154",
+ "37:prevoir:sti2comb-ana-double": "ANA2051",
+ "37:prevoir:sti2comb-ana-incomplete": "ANA2052",
+ "37:prevoir:sti2comb-ana-carbone": "ANA2053",
+ "37:prevoir:sti2comb-ana-systeme": "ANA2054",
+ "77:plausible:sti2comb-val-propane": "VAL1232",
+ "77:plausible:sti2comb-val-co2": "VAL1233",
+ "77:plausible:sti2comb-val-condensation": "VAL1234",
+ "36:sti2comb-energie": "REA494",
+ "36:sti2comb-co2": "REA495"
 }

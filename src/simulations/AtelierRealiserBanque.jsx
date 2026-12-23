@@ -3582,6 +3582,26 @@ function genSti2pvRendement() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Rendement : puissance utile divisée par E × S.', 'Un rendement n’a pas d’unité et reste plus petit que 1.'] };
 }
+// Terminale STI2D, chapitre Combustions : énergie cédée à partir de la masse brûlée, puis masse de CO₂ formée
+const COMB_STI2 = [['de méthane', 'CH₄', 16, 802, 1, 'CH₄ + 2 O₂ → CO₂ + 2 H₂O'], ['de propane', 'C₃H₈', 44, 2040, 3, 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O'], ['de butane', 'C₄H₁₀', 58, 2660, 4, '2 C₄H₁₀ + 13 O₂ → 8 CO₂ + 10 H₂O'], ['d’éthanol', 'C₂H₆O', 46, 1240, 2, 'C₂H₆O + 3 O₂ → 2 CO₂ + 3 H₂O'], ['d’octane', 'C₈H₁₈', 114, 5070, 8, '2 C₈H₁₈ + 25 O₂ → 16 CO₂ + 18 H₂O']];
+function genSti2combEnergie() {
+  const [nom, f, M, Em] = tire(COMB_STI2), m = tire([0.5, 1.5, 2, 3, 5, 8, 12]), n = Number((m * 1000 / M).toPrecision(6)), E = Number((n * Em).toPrecision(6)), mil = x => Math.round(x).toLocaleString('fr-FR');
+  const aide = <>L’énergie est donnée pour une mole : il faut d’abord compter les moles.</>;
+  const intro = <>On brûle complètement m = <b>{FM.nbf(m, m % 1 ? 1 : 0)}{NB}kg</b> {nom}, {f}, de masse molaire M = <b>{M}{NB}g/mol</b>. Chaque mole brûlée cède <b>{Em}{NB}kJ</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>quantité de matière</b> n brûlée.</>, unite: 'mol', vrai: n, tolRel: 0.02, csMin: 2, aide, pieges: [[m / M, 'La masse doit être en grammes, comme dans la masse molaire.'], [m * M, 'Il faut diviser la masse par la masse molaire.']], expl: <>n = <Frac haut={`${mil(m * 1000)} g`} bas={`${M} g/mol`}/> = <b>{FM.nbf(n, n < 100 ? 1 : 0)}{NB}mol</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez l’<b>énergie cédée</b> E au milieu extérieur.</>, unite: 'kJ', vrai: E, tolRel: 0.02, csMin: 2, aide, pieges: [[Em, 'C’est l’énergie d’une seule mole.'], [Em / n, 'Il faut multiplier par le nombre de moles.'], [m * Em, 'Multipliez par le nombre de moles, pas par la masse.']], expl: <>E = {FM.nbf(n, n < 100 ? 1 : 0)} × {Em} = <b>{mil(E)}{NB}kJ</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['n = masse divisée par masse molaire.', 'Énergie cédée : quantité brûlée multipliée par l’énergie d’une mole.'] };
+}
+function genSti2combCo2() {
+  const [nom, f, , , k, eq] = tire(COMB_STI2), n = tire([2.5, 4, 6, 15, 25, 40, 60, 90]), nc = k * n, m = nc * 44;
+  const aide = <>L’équation dit combien de moles de CO₂ vont avec le combustible.</>;
+  const intro = <>On brûle n = <b>{FM.nbf(n, n % 1 ? 1 : 0)}{NB}mol</b> {nom}, {f}. Équation : <b>{eq}</b>. Masse molaire du CO₂ : <b>44{NB}g/mol</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>quantité de CO₂</b> formée.</>, unite: 'mol', vrai: nc, tolRel: 0.02, csMin: 2, aide, pieges: k > 1 ? [[n, 'Tenez compte des nombres placés dans l’équation.'], [n / k, 'Il faut multiplier, pas diviser.']] : [], expl: <>n(CO₂) = {k} × {FM.nbf(n, n % 1 ? 1 : 0)} = <b>{FM.nbf(nc, nc % 1 ? 1 : 0)}{NB}mol</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>masse de CO₂</b> formée, en kilogrammes.</>, unite: 'kg', vrai: m / 1000, tolRel: 0.02, csMin: 2, aide, pieges: [[m, 'C’est la valeur en grammes.'], [nc / 44, 'Il faut multiplier par la masse molaire.']], expl: <>m = {FM.nbf(nc, nc % 1 ? 1 : 0)} × 44 = {FM.nbf(m, 0)}{NB}g, soit <b>{FM.nbf(m / 1000, 2)}{NB}kg</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['Les nombres de l’équation donnent les proportions en moles.', 'Masse = quantité de matière multipliée par la masse molaire.'] };
+}
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
   const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -3708,7 +3728,7 @@ function genSti1combCalcul() {
 }
 // Sim 483 (première STI2D) : quantité de CO₂ formée ou de O₂ consommée par une combustion complète, à partir de l'équation
 function genSti1combQuantite() {
-  const [nom, brute, eq, a, b, c] = tire([['du méthane', 'CH₄', 'CH₄ + 2 O₂ → CO₂ + 2 H₂O', 1, 2, 1], ['du propane', 'C₃H₈', 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O', 1, 5, 3], ['de l’éthanol', 'C₂H₆O', 'C₂H₆O + 3 O₂ → 2 CO₂ + 3 H₂O', 1, 3, 2], ['de l’éthène', 'C₂H₄', 'C₂H₄ + 3 O₂ → 2 CO₂ + 2 H₂O', 1, 3, 2]]);
+  const [nom, brute, eq, a, b, c] = tire([['du méthane', 'CH₄', 'CH₄ + 2 O₂ → CO₂ + 2 H₂O', 1, 2, 1], ['de propane', 'C₃H₈', 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O', 1, 5, 3], ['d’éthanol', 'C₂H₆O', 'C₂H₆O + 3 O₂ → 2 CO₂ + 3 H₂O', 1, 3, 2], ['de l’éthène', 'C₂H₄', 'C₂H₄ + 3 O₂ → 2 CO₂ + 2 H₂O', 1, 3, 2]]);
   const n = tire([1.5, 2.5, 3.5, 4.5, 6, 7, 8, 12]), co2 = Math.random() < 0.5 && c > 1, k = (co2 ? c : b) / a, vrai = n * k, X = co2 ? 'CO₂' : 'O₂', dn = n % 1 ? 1 : 0, autre = co2 ? b : c, nC = <>n<sub>c</sub></>, quoi = co2 ? 'la quantité de CO₂ formée' : 'la quantité de O₂ consommée';
   const opts = [<>n = {k} × {nC}</>, <>n = <Frac haut={nC} bas={k}/></>, <>n = {nC}</>, <>n = {nC} + {k}</>], ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
   const aide = <>Le nombre placé devant {X} dans l’équation indique combien de moles vont avec 1{NB}mol de {brute}.</>;
@@ -11343,6 +11363,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2mes-compose', groupe: 'Formules', titre: 'Incertitude composée d’une résistance : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2mesCompose, domaine: 'Mesure et incertitudes (Tle STI2D)' },
   { id: 'sti2pv-photon-point', groupe: 'Formules', titre: 'Énergie d’un photon ou puissance au point de fonctionnement d’un panneau : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pvPhotonPoint, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti2pv-rendement', groupe: 'Formules', titre: 'Rendement d’un capteur solaire, photovoltaïque ou thermique (terminale STI2D)', gen: genSti2pvRendement, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
+  { id: 'sti2comb-energie', groupe: 'Formules', titre: 'Énergie cédée par une combustion complète, à partir du bilan de matière (terminale STI2D)', gen: genSti2combEnergie, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
+  { id: 'sti2comb-co2', groupe: 'Formules', titre: 'Masse de dioxyde de carbone formée par une combustion complète (terminale STI2D)', gen: genSti2combCo2, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
   { id: 'sti2acb-conc', groupe: 'Formules', titre: 'Du pH à la concentration en ions oxonium : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2acbConc, domaine: 'Acides, bases et pH (Tle STI2D)' },
   { id: 'sti2acb-ph', groupe: 'Formules', titre: 'De la concentration en ions oxonium au pH : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2acbPh, domaine: 'Acides, bases et pH (Tle STI2D)' },
   { id: 'sti2fis-defaut', groupe: 'Formules', titre: 'Défaut de masse d’une réaction nucléaire : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2fisDefaut, domaine: 'Fission et fusion (Tle STI2D)' },
