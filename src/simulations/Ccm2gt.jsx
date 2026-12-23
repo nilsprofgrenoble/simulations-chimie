@@ -354,7 +354,8 @@ export function SimulationCcm() {
             const nom = v.type === 'ref' ? `Référence ${v.lib[1]}` : v.type === 'co' ? `Co-dépôt ${v.lib[1]}` : `Échantillon ${v.lib[1]}`;
             const texte = ex.erreur === 'concentre' ? 'taches étalées : hauteurs illisibles'
               : tl.map(g => `${M.cmFR(g.d)}${ex.erreur === 'depasse' ? '' : ` · R${' '}f${NB}${M.rfFR(g.d, frontMm)}`}`).join(' ; ');
-            return <LigneMesure key={v.cle} nom={nom} valeur={texte} />;
+            // plusieurs taches : une ligne par tache, sinon la ligne dépasse l’écran du téléphone
+            return String(texte).split(' ; ').map((t, k) => <LigneMesure key={`${v.cle}${k}`} nom={k ? '' : nom} valeur={t} />);
           })}
           {!echInvisibles && ex.erreur === 'aucune' && lecture[0] && <LigneMesure nom="Échantillon 1" valeur={`${lecture[0].tl.length} tache${lecture[0].tl.length > 1 ? 's' : ''} : ${M.verdictPurete(lecture[0].tl.length)}`} couleur={COL.vert} />}
         </>}
@@ -397,6 +398,7 @@ export function SimulationCcm() {
       {enExplore ? <>
         <div className="cc-scene" style={{ ...styleBoite, marginBottom: 12 }}>
           <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, textAlign: 'center' }} data-resume="1">{resume}</div>
+          {ex.erreur === 'aucune' && !ex.uv && <div style={{ maxWidth: 380, margin: '0 auto' }}><SceneCuve especes={voiesEx[0].especes} eluant={ex.eluant} avance={ex.avance} etiq={{ eluant: 'txt', plaque: 'txt', ...(ex.avance > 0.1 ? { front: 'txt' } : {}) }} /></div>}
           <PlaqueSvg voies={voiesEx} eluant={ex.eluant} avance={ex.avance} uv={ex.uv} erreur={ex.erreur} regle={ex.regle} reperes={ex.reperes} aria={`Plaque de CCM : ${resume}.`} mouille={false} />
           <div style={{ marginTop: 10 }}>{reglagesEx}</div>
           {mesuresEx}

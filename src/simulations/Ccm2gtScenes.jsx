@@ -73,20 +73,22 @@ const ANCRES = {
   front: { cote: 'g', ax: 250, ay: 130, ly: 128, lignes: ['front de', 'l’éluant'] },
   tache: { cote: 'd', ax: 292, ay: null, ly: null, lignes: ['tache'] },
 };
-export function SceneCuve({ phase = 'avant', especes = ['jaune', 'bleu'], etiq = {}, eluant = 1 }) {
-  const yL = 262, yF = 130, yNiv = 285;
-  const taches = phase === 'apres' ? M.taches(especes, eluant).map(g => ({ y: yL - (g.d / M.FRONT) * (yL - yF), c: M.ESPECES[g.especes[0]].couleur })) : [];
+// avance (facultatif, de 0 à 1) : la migration en cours ; le front monte et les taches se séparent en direct
+export function SceneCuve({ phase: ph = 'avant', especes = ['jaune', 'bleu'], etiq = {}, eluant = 1, avance = null }) {
+  const yL = 262, yNiv = 285, phase = avance == null ? ph : avance > 0 ? 'apres' : 'avant';
+  const yF = yL - (avance ?? 1) * 132;
+  const taches = phase === 'apres' ? M.taches(especes, eluant).map(g => ({ y: yL - (g.d / M.FRONT) * (avance ?? 1) * 132, c: M.ESPECES[g.especes[0]].couleur })) : [];
   const yTache = taches.length ? taches[0].y : 180;
   const pos = id => (id === 'tache' ? { ...ANCRES.tache, ay: yTache, ly: yTache } : ANCRES[id]);
   return (
-    <svg viewBox="0 0 510 360" style={stl(430)} role="img" aria-label="Une cuve de chromatographie fermée par un couvercle, avec un peu d’éluant au fond et une plaque de silice posée debout dans la cuve. Un trait de crayon, la ligne de dépôt, est tracé au-dessus du niveau de l’éluant.">
+    <svg className={avance == null ? undefined : 'sans-zoom'} viewBox="0 0 510 360" style={stl(430)} role="img" aria-label="Une cuve de chromatographie fermée par un couvercle, avec un peu d’éluant au fond et une plaque de silice posée debout dans la cuve. Un trait de crayon, la ligne de dépôt, est tracé au-dessus du niveau de l’éluant.">
       <rect x={190} y={100} width={180} height={230} rx="6" fill="#f8fafc" stroke="#64748b" strokeWidth="3" />
       <rect x={192} y={yNiv} width={176} height={43} fill="#93c5fd" opacity="0.75" />
       <rect x={182} y={84} width={196} height={18} rx="4" fill="#cbd5e1" stroke="#64748b" strokeWidth="2.5" /><rect x={270} y={72} width={20} height={14} rx="3" fill="#94a3b8" />
       <rect x={250} y={112} width={60} height={210} rx="3" fill="white" stroke={COL.gris} strokeWidth="2.5" />
       {phase === 'apres' && <rect x={252} y={yF} width={56} height={yNiv - yF + 35} fill="#bfdbfe" opacity="0.7" />}
       <line x1={253} x2={307} y1={yL} y2={yL} stroke="#6b7280" strokeWidth="2.5" />
-      {phase === 'avant' && <ellipse cx={280} cy={yL} rx={8} ry={6} fill={M.ESPECES[especes[0]].couleur} />}
+      {phase === 'avant' && especes.map(e => <ellipse key={e} cx={280} cy={yL} rx={8} ry={6} fill={M.ESPECES[e].couleur} />)}
       {phase === 'apres' && <line x1={253} x2={307} y1={yF} y2={yF} stroke={COL.gris} strokeWidth="2.5" strokeDasharray="7 4" />}
       {taches.map((t, i) => <ellipse key={i} cx={280} cy={t.y} rx={8} ry={6.5} fill={t.c} />)}
       {Object.entries(etiq).map(([id, mode]) => {
