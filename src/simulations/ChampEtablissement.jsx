@@ -27,7 +27,7 @@ export function ChampEtablissement({ id, valeur, uai, onChange, connus, taille =
   const bouton = { padding: '3px 10px', fontSize: 12.5, borderRadius: 999, border: `1px solid ${KIT.bord}`, background: '#fff', color: '#0b4f94', cursor: 'pointer' };
   return (
     <>
-      <input id={id} value={valeur} maxLength={60} onChange={e => onChange(e.target.value, '')} placeholder="Lycée Argouges" list={liste} autoComplete="off"
+      <input id={id} value={valeur} maxLength={60} onChange={e => onChange(e.target.value, '')} placeholder="Nom de votre lycée" list={liste} autoComplete="off"
         style={{ padding: '7px 9px', fontSize: taille, borderRadius: 12, border: `1px solid ${KIT.bord}`, boxSizing: 'border-box', minWidth: 220, ...style }} />
       <datalist id={liste}>{(connus || []).map(n => <option key={n} value={n} />)}</datalist>
       {uai && <span data-etab-localise style={{ display: 'block', marginTop: 4, fontWeight: 400, fontSize: 12.5, color: '#166534' }}>Établissement de l’annuaire de l’Éducation nationale : localisé. Son nom et sa commune (jamais une classe ni un élève) figureront sur la carte publique des établissements qui utilisent le site, dès que des élèves y travaillent.</span>}
