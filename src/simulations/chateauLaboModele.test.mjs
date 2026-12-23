@@ -155,3 +155,15 @@ console.log(`chateauLaboModele : ${n} vérifications OK`);
   const h = '19.2 19.09 18.98 19.09 19.32 19.77 20 20.23 20.23 20.23 20.11 20 20 20 19.66 19.66 19.55 19.32 19.32 19.32 19.2 19.09 18.98 19.09 19.43 19.77 20.11 20.23 20.23 20.23 20.11 20 20 19.66 19.66 19.77 19.55 19.43 19.32 19.32 19.09 19.09 18.98 18.98 19.32'.split(' ').map(Number);
   verifie('pompe rapide', { t: h.map((_, i) => i / 2), h, u: h.map(() => NaN) });
 }
+
+// pompe bloquée à une mesure un peu fausse : la section s'adapte (± 20 %) et montées comme descentes collent
+{
+  const t = [], u = [];
+  for (let i = 0; i <= 120; i++) { t.push(i / 2); u.push(i / 2 < 1 ? 0 : i / 2 < 24 ? 1 : i / 2 < 45.5 ? 0 : 1); }
+  const serie = { t, u, h: t.map(() => 19.5) }, q = 150 / 3.6;
+  const libre = M.ajuster(serie, 400, 19, 20, { Qp: q }), fixe = M.ajuster(serie, 400, 19, 20, { Qp: q, S: true });
+  const temps = r => [r.S / (r.Qp - r.Qs), r.S / r.Qs];
+  const [m, d] = temps(libre);
+  if (Math.abs(m - 23) > 0.5 || Math.abs(d - 21.5) > 0.5 || fixe.S !== 400 || libre.S <= 400 || libre.S > 480) { console.error('section libre', libre, fixe); process.exit(1); }
+  console.log('ajustement de la section OK', Math.round(libre.S), Math.round(libre.Qs * 3.6));
+}
