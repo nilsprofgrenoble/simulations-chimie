@@ -62,6 +62,9 @@ function Exploration() {
   const iC = Math.min(ch.length - 1, Math.round(tc / 0.02)), vC = ch[iC][1];
   const xC = ch.slice(0, iC + 1).reduce((x, p, i) => (i ? x + (p[1] + ch[i - 1][1]) / 2 * 0.02 : 0), 0);
   const animC = useAnimDate(8, 8, setTc);
+  const [te, setTe] = useState(10);    // date de l’accélération du cycliste
+  const animE = useAnimDate(dtc, 4, setTe);
+  const vE = vc * Math.min(te, dtc) / dtc, pousser = (set) => v => { animC.pause(); set(v); };
   // Axe vertical FIXE (0 à 40 m/s) : changer les forces ne change pas l'échelle, la pente se compare d'un réglage à l'autre.
   const VMAX_CH = 40;
   // Huile : la bille de verre atteint sa vitesse limite en quelques millisecondes : on regarde les 20 premières millisecondes.
@@ -70,19 +73,19 @@ function Exploration() {
   const cu = M.chute(o, mi, tMaxC, enHuile ? 0.00002 : 0.0005), vMaxC = enHuile ? 0.015 : 20;
   const vl = M.vLimite(o, mi);
   const iT = Math.min(cu.length - 1, Math.round(tt / (cu[1][0] - cu[0][0]))), pT = cu[iT], zMax = cu[cu.length - 1][2];
-  const descente = zMax > 0 ? pT[2] / zMax : 0, traces = Array.from({ length: 8 }, (_, k) => (k + 1) * tMaxC / 8).filter(d => d < tt - 1e-9).map(d => cu[Math.min(cu.length - 1, Math.round(d / (cu[1][0] - cu[0][0])))][2] / zMax);
+  const zRef = M.G * tMaxC * tMaxC / 2, descente = pT[2] / zRef, temoin = tt * tt / (tMaxC * tMaxC), traces = Array.from({ length: 8 }, (_, k) => (k + 1) * tMaxC / 8).filter(d => d < tt - 1e-9).map(d => cu[Math.min(cu.length - 1, Math.round(d / (cu[1][0] - cu[0][0])))][2] / zRef);
   const animT = useAnimDate(tMaxC, 4, setT);
   return (
     <div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }} role="tablist">{[['forces', 'Forces et vitesse'], ['chute', 'Chute verticale'], ['energie', 'Énergie et puissance']].map(([k, l]) => <button key={k} role="tab" aria-selected={ong === k} onClick={() => setOng(k)} style={stylePetitBouton(ong === k, BLEU)}>{l}</button>)}</div>
       {ong === 'forces' && <div className="int1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>
-          <Chariot F={F} f={f} m={m} v={tc >= 8 ? vFin : vC} valeurP sol={xC * 12} />
+          <Chariot F={F} f={f} m={m} v={tc >= 8 ? vFin : vC} valeurP sol={xC * 12} onF={pousser(setF)} onf={pousser(setFr)} />
           <Chips items={[['ΣF (N)', nb(F > f ? F - f : 0, 0), COUL.orange], ['a (m/s²)', nb(F > f ? (F - f) / m : 0, 2), '#334155'], ['v à 8 s (m/s)', nb(vFin, 1), COUL.vert]]} />
           <GrapheV courbes={[{ pts: ch, couleur: COUL.vert }]} tMax={8} vMax={VMAX_CH} tPas={1} vPas={5} couper point={{ t: tc, v: vC, couleur: COUL.vert }} label={`Vitesse du chariot en fonction du temps (axe vertical fixe, de 0 à ${VMAX_CH} m/s) ; à t = ${nb(tc, 1)} s, v = ${nb(vC, 1)} m/s.`} />
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <BoutonAnim A={animC} date={tc} tMax={8} libelle="▶ Pousser le chariot" />
-            <span style={{ fontSize: 13.5, color: KIT.txt2 }}>t = {nb(tc, 1)} s : le point suit la courbe, le sol défile sous le chariot.</span>
+            <span style={{ fontSize: 13.5, color: KIT.txt2 }}>t = {nb(tc, 1)} s. Tirez les flèches F et f avec le doigt.</span>
           </div>
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
@@ -93,7 +96,7 @@ function Exploration() {
         </div></div>}
       {ong === 'chute' && <div className="int1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>
-          <Colonne objet={obj} milieu={mil} t={tt} pts={cu.slice(0, iT + 1)} k={0.8} descente={descente} traces={traces} />
+          <Colonne objet={obj} milieu={mil} t={tt} pts={cu.slice(0, iT + 1)} k={0.8} descente={descente} traces={traces} temoin={mil !== 'vide' ? temoin : null} onLacher={() => animT.lancer(tt)} />
           <GrapheV courbes={[{ pts: cu.map(p => [p[0], p[1]]), couleur: COUL.violet }, ...(mil !== 'vide' ? [{ pts: [[0, 0], [tMaxC, M.G * tMaxC]], couleur: COUL.bleu, tirets: true }] : [])]} tMax={tMaxC} vMax={vMaxC} tPas={tMaxC / 4} vPas={enHuile ? 0.005 : 5} couper point={{ t: pT[0], v: pT[1], couleur: COUL.violet, dv: enHuile ? 4 : 1 }} label={`Vitesse de chute en fonction du temps (violet) et modèle de la chute libre (tirets bleus) ; axe vertical fixe de 0 à ${nb(vMaxC, enHuile ? 3 : 0)} m/s ; point à la date choisie.`} />
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <BoutonAnim A={animT} date={tt} tMax={tMaxC} libelle="▶ Lâcher l’objet" />
@@ -110,7 +113,11 @@ function Exploration() {
         </div></div>}
       {ong === 'energie' && <div className="int1-ex">
         <div style={{ ...styleBoite, padding: 6, display: 'grid', gap: 6 }}>
-          <Cycliste v={vc} m={mc} f={fc} />
+          <Cycliste v={vE} m={mc} f={fc} />
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <BoutonAnim A={animE} date={te} tMax={dtc} libelle="▶ Accélérer depuis l’arrêt" />
+            <span style={{ fontSize: 13.5, color: KIT.txt2 }}>La barre orange est l’énergie cinétique : doublez la vitesse et comparez.</span>
+          </div>
           <Chips items={[['Ec (J)', nb(M.ec(mc, vc), 0), COUL.orange], ['𝒫 pour accélérer (W)', nb(M.puissanceAcceleration(mc, 0, vc, dtc), 0), BLEU], ['𝒫 pour maintenir (W)', nb(M.puissanceMaintien(fc, vc), 0), COUL.rouge]]} />
         </div>
         <div style={{ ...styleBoite, padding: 8, display: 'grid', gap: 8, alignContent: 'start', alignSelf: 'start' }}>
