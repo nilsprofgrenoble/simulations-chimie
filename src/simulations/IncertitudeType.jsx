@@ -3,6 +3,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, lireNombre, IndiceDefi, avecIndices } from "../commun";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { Pic } from "../Pictos";
+import DosageStation from "./DosageStation";
 import { FicheDispersion, FicheMoyenne, FicheEcrire, FicheIntervalle, FicheSysteme } from "./IncertitudeTypeFiches";
 
 const SIM_ID = 78;
@@ -86,6 +87,7 @@ export function SimulationIncertitudeType() {
   const mesures = useMemo(() => serie(rng(7), N0, VRAI0, SIGMA0, 0, 'normale').map(x => Math.round(x * 1e4) / 1e4), []);
   const st = useMemo(() => stats(mesures), [mesures]);
   const ec = ecriture(st);
+  const series = useMemo(() => serie(rng(graine), n, VRAI0, sigma, biais, loi).map(x => Math.round(x * 1e4) / 1e4), [graine, n, sigma, biais, loi]);
   const eleves = useMemo(() => eleves100(graine, n, VRAI0, sigma, biais, loi), [graine, n, sigma, biais, loi]);
   const enGuide = mode === 'guide';
   const e0 = guide.etape;
@@ -231,12 +233,15 @@ export function SimulationIncertitudeType() {
         : <div style={{ marginTop: 8, color: ROUGE, fontWeight: 700 }}><Pic n="ko"/>Pas encore. <span style={{ fontWeight: 400, color: KIT.txt }}>Vérifie u = s / √n, le nombre de chiffres significatifs de u (selon son premier chiffre), puis que x̄ a la même décimale que u. Attendu : x̄ = {defi.w.x} et u = {defi.w.u} mol/L.</span></div>)}
     </div>);
 
-  const montreSerie = mode === 'explore' || (enGuide && e0 >= 1 && serieVue) || (enGuide && e0 > 1);
-  const montreResume = mode === 'explore' || (enGuide && e0 >= 2);
+  const montreSerie = (enGuide && e0 >= 1 && serieVue) || (enGuide && e0 > 1);
+  const montreStation = enGuide && e0 >= 1 && e0 <= 5;
+  const montreResume = enGuide && e0 >= 2;
   const montreGraphe = mode === 'explore' || (enGuide && e0 >= 7 && simVue);
   const explorePanneaux = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {mode === 'explore' && <div style={{ fontSize: 14, color: KIT.txt2 }}>Une série de {N0} dosages (en mol/L), puis 100 « élèves » qui refont l’expérience : l’intervalle [x̄ − u ; x̄ + u] contient-il la valeur vraie ?</div>}
+      {mode === 'explore' && <div style={{ fontSize: 14, color: KIT.txt2 }}>Faites les dosages un à un et regardez les points s’accumuler ; puis 100 « élèves » refont toute la série : l’intervalle [x̄ − u ; x̄ + u] contient-il la valeur vraie ?</div>}
+      {montreStation && <DosageStation key="guide" valeurs={mesures} depart={serieVue || e0 > 1 ? N0 : 0} moyenne={e0 >= 2} bande={e0 >= 4} onFini={() => setSerieVue(true)} />}
+      {mode === 'explore' && <DosageStation key={`${graine}-${n}-${sigma}-${biais}-${loi}`} valeurs={series} depart={3} moyenne bande />}
       {montreSerie && tableau(mesures, `${N0} mesures de concentration`)}
       {montreResume && resume(st, enGuide && e0 < 6 ? null : ec, !enGuide || e0 >= 3)}
       {mode === 'explore' && reglages}
