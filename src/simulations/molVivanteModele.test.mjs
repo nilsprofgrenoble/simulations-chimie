@@ -5,6 +5,8 @@ import { SCENES as ACI } from './aciditeVivant.js';
 import { scenesTranspo } from './transpoVivant.js';
 import { CAS as CAS_T } from './transpoModele.js';
 import { scenesOs, scenesH2 } from './synVivant.js';
+import { sceneChimio } from './chimioVivant.js';
+import { COUPLES, bilan as bilanC } from './chimioModele.js';
 import { scenesSn } from './snVivant.js';
 import { scenesRegio } from './regioVivant.js';
 import { scenesBr, lettresDessin } from './brVivant.js';
@@ -40,4 +42,5 @@ for (const alc of ['Z', 'E', 'cyc']) for (const face of ['dessus', 'dessous']) {
   for (const att of ['C2', 'C3']) { const s = scenesBr(alc, face, att); verifier(`syn Br2 ${alc} ${face} 1`, s.e1); verifier(`syn Br2 ${alc} ${face} ${att} 2`, s.e2); }
   scenesOs(alc, face).forEach((d, i) => verifier(`OsO4 ${alc} ${face} ${i}`, d)); scenesH2(alc, face).forEach(d => verifier(`H2 ${alc} ${face}`, d));
 }
+for (const [s, r] of COUPLES) verifier(`chimio ${s} ${r}`, sceneChimio(s, r, bilanC(s, r).touches));
 console.log(ko ? `${ko} échec(s)` : `molVivanteModele OK (${n} vérifications)`); process.exit(ko ? 1 : 0);
