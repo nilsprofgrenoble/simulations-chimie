@@ -1,18 +1,18 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./typeReactionModele";
-import { SceneReaction } from "./TypeReactionScene";
+import MolVivante from "./MolVivante";
+import { SCENES } from "./typeReactionVivant";
 import { SvgTypesCarte, SvgSitesCarte, SvgHydrogenationCarte } from "./TypeReactionSchemas";
-import { useEtroit } from "./exploAnim";
 
 // ====================================================
 // SIM 354 — « Quel type de réaction, et où ça réagit ? » (première STL, SPCL, Chimie et développement durable : réactions de synthèse).
 //  Idées : (1) le type d’une réaction se lit sur les structures (substitution, addition, élimination, acide-base) ; (2) un atome plus électronégatif polarise la liaison : δ+ sur le carbone, site électrophile ;
 //  (3) le nucléophile (doublet non liant, charge négative) attaque le site électrophile : la flèche courbe part du doublet ; (4) hydrogénation = addition de H₂ avec un catalyseur.
 //  Capacités visées (jamais affichées à l’élève) : déterminer le type d’une réaction ; identifier sites électrophiles et nucléophiles ; écrire l’équation d’une hydrogénation.
-//  Modèle : typeReactionModele.js. Molécules dessinées en formule topologique ; mécanismes simplifiés (substitution en une étape).
+//  Modèle : typeReactionModele.js ; scènes : typeReactionVivant.js (molécules atome par atome, réactif à faire glisser). Mécanismes simplifiés (substitution en une étape).
 // ====================================================
 const VIO = '#6d28d9';
 const SIM_ID = 354, CLE_GUIDE = 'type-reaction-guide-v1';
@@ -23,33 +23,27 @@ const lbl = { fontSize: 14, color: KIT.txt, lineHeight: 1.5 };
 const nbs = (v, d = 0) => v.toFixed(d).replace('.', ',');
 const DEF = {
   liaisons: { r: 's1', liaisons: true }, sub: { r: 's2', liaisons: true }, add: { r: 'a1', liaisons: true }, eli: { r: 'e2', liaisons: true }, ab: { r: 'b1', liaisons: true }, classer: { r: 'e1' },
-  polaire: { r: 's1' }, nuc: { r: 's1', sites: true }, fleche: { r: 's1', sites: true, fleches: true }, hydrog: { r: 'a3', liaisons: true }, ecrire: { r: 'a2', liaisons: true },
+  polaire: { r: 's1', manip: false, lecture: false }, nuc: { r: 's1', sites: true, manip: false, lecture: false }, fleche: { r: 's1', sites: true, fleches: true, manip: false }, hydrog: { r: 'a3', liaisons: true }, ecrire: { r: 'a2', liaisons: true },
 };
 const TOUTES = M.IDR.map(r => [r, `${M.REACTIONS[r].reactifs.map(k => M.MOLS[k].sd).join(' + ')} → ${M.REACTIONS[r].produits.map(k => M.MOLS[k].sd).join(' + ')}`]);
 
-function SceneAuto({ reaction }) {
-  const racine = useRef(null), etroit = useEtroit(racine, 760);
-  return <div ref={racine}><SceneReaction key={reaction} reaction={reaction} etroit={etroit} noms={false} anim={false} aria={`Réaction : ${M.equation(reaction)}.`}/></div>;
-}
 function PanneauTR({ cfg, complet = false }) {
-  const racine = useRef(null), etroit = useEtroit(racine, complet ? 560 : 760);
-  const [r, setR] = useState(cfg.r), [liai, setLiai] = useState(complet ? true : !!cfg.liaisons), [sites, setSites] = useState(!!cfg.sites), [fl, setFl] = useState(!!cfg.fleches), [rejeu, setRejeu] = useState(0), [rep, setRep] = useState(null);
-  const R = M.REACTIONS[r], polaire = !!R.nuc;
-  const choisir = x => { setR(x); setRep(null); setRejeu(n => n + 1); if (!M.REACTIONS[x].nuc) { setSites(false); setFl(false); } };
+  const [r, setR] = useState(cfg.r), [liai, setLiai] = useState(complet ? true : !!cfg.liaisons), [sites, setSites] = useState(!!cfg.sites), [fl, setFl] = useState(!!cfg.fleches), [rep, setRep] = useState(null);
+  const R = M.REACTIONS[r], def = SCENES[r], polaire = !!def.sites;
+  const choisir = x => { setR(x); setRep(null); };
   return (
-    <div ref={racine} style={{ overflowAnchor: 'none' }}>
-      <SceneReaction key={`${r}-${rejeu}-${fl}`} reaction={r} etroit={etroit} liaisons={liai} sites={sites && polaire} fleches={fl && polaire} noms={complet || cfg.noms !== false}
-        aria={`Réaction : ${M.equation(r)}. ${liai ? 'Les liaisons qui se cassent sont en rouge, celles qui se forment en vert.' : ''}`}/>
+    <div style={{ overflowAnchor: 'none' }}>
+      <MolVivante key={r} def={def} marquer={liai} sites={sites && polaire} fleches={fl && polaire} manipulable={complet || cfg.manip !== false} lecture={complet || cfg.lecture !== false} invite={cfg.invite}
+        aria={`Réaction : ${M.equation(r)}. Réactifs dessinés atome par atome.`}/>
+      <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 700, color: KIT.txt, marginTop: 6 }}>{M.equation(r)}</div>
       {complet && <div style={{ marginTop: 10 }}>
         <label htmlFor="tr-r" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 3 }}>Réaction étudiée</label>
         <select id="tr-r" value={r} onChange={e => choisir(e.target.value)} style={{ width: '100%', minHeight: 44, borderRadius: 8, border: `1.5px solid ${KIT.bord}`, fontSize: 14, padding: '0 8px', background: '#fff' }}>
           {TOUTES.map(([x, e]) => <option key={x} value={x}>{e}</option>)}</select>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-          <button type="button" aria-pressed={liai} onClick={() => setLiai(v => !v)} style={stylePetitBouton(liai, '#dc2626')}>Liaisons cassées et formées</button>
-          <button type="button" aria-pressed={sites} disabled={!polaire} onClick={() => setSites(v => !v)} style={{ ...stylePetitBouton(sites, '#c2410c'), opacity: polaire ? 1 : 0.45 }}>Sites δ+ et δ−</button>
-          <button type="button" aria-pressed={fl} disabled={!polaire} onClick={() => { setFl(v => !v); setRejeu(n => n + 1); }} style={{ ...stylePetitBouton(fl, VIO), opacity: polaire ? 1 : 0.45 }}>Flèches de doublet</button>
-          <button type="button" onClick={() => setRejeu(n => n + 1)} style={stylePetitBouton(false)}><Pic n="refresh"/>Rejouer</button></div>
-        <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4 }}>Sites et flèches existent pour les réactions polaires (substitution et acide-base).</div>
+          <button type="button" aria-pressed={liai} onClick={() => setLiai(v => !v)} style={stylePetitBouton(liai, '#dc2626')}>Liaisons rompues et formées</button>
+          {polaire && <button type="button" aria-pressed={sites} onClick={() => setSites(v => !v)} style={stylePetitBouton(sites, '#c2410c')}>Sites δ+ et δ−</button>}
+          {polaire && <button type="button" aria-pressed={fl} onClick={() => setFl(v => !v)} style={stylePetitBouton(fl, VIO)}>Flèches de doublet</button>}</div>
         <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, marginTop: 10 }}>Quel est le type de cette réaction ?</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>{M.IDT.map(t => <button key={t} type="button" onClick={() => setRep(t)} aria-pressed={rep === t} style={{ ...stylePetitBouton(rep === t, '#334155'), minHeight: 44 }}>{M.TYPES[t]}</button>)}</div>
         {rep && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: rep === R.type ? '#15803d' : '#dc2626' }}>{rep === R.type ? `✓ Oui : ${M.TYPES[R.type]}. ` : `✗ Pas tout à fait. `}{rep === R.type ? R.bilan : M.REGLES[rep]}</div>}
@@ -71,7 +65,7 @@ export function SimulationTypeReaction() {
 
   const ETAPES = [
     { id: 'liaisons', titre: 'Une réaction casse et forme des liaisons',
-      texte: <>Dans une réaction de synthèse, des liaisons <strong>se cassent</strong> et d’autres <strong>se forment</strong>. La scène montre un alcane substitué : l’ion hydroxyde HO⁻ réagit avec le 1-bromopropane. Les liaisons qui se <strong>cassent</strong> sont en rouge, celles qui se <strong>forment</strong> en vert. Les doublets non liants sont dessinés par un trait.</>,
+      texte: <>Dans une réaction de synthèse, des liaisons <strong>se cassent</strong> et d’autres <strong>se forment</strong>. Ici, l’ion hydroxyde HO⁻ réagit avec le 1-bromopropane : <strong>faites-le glisser</strong> jusqu’au carbone qui porte le brome, et regardez. La liaison qui se <strong>rompt</strong> est en rouge, celle qui se <strong>forme</strong> en vert. Les doublets non liants sont dessinés par un trait.</>,
       tache: { type: 'qcm', q: 'Quelle liaison est cassée dans le 1-bromopropane ?', options: ['la liaison carbone–brome', 'une liaison carbone–carbone', 'la liaison carbone–oxygène', 'toutes les liaisons de la molécule'], bonne: 0,
         expl: 'Seule la liaison C–Br se casse (en rouge). La liaison C–O qui se forme dans le propan-1-ol est en vert ; les liaisons C–C ne changent pas.', indice: 'Cherchez la liaison dessinée en rouge dans le réactif organique.' } },
     { id: 'sub', titre: 'La substitution',
@@ -79,7 +73,7 @@ export function SimulationTypeReaction() {
       tache: { type: 'qcm', q: 'Qu’est-ce qui caractérise une substitution ?', options: ['un atome ou un groupe d’atomes est remplacé par un autre', 'deux réactifs donnent un seul produit', 'une liaison double apparaît', 'un ion H⁺ est transféré'], bonne: 0,
         expl: 'Dans une substitution, un groupe part et un autre prend sa place : ici I remplace Br. Un seul produit, c’est l’addition ; une liaison double qui apparaît, l’élimination ; un H⁺ transféré, l’acide-base.', indice: 'Regardez ce qui est devenu de l’atome de brome.' } },
     { id: 'add', titre: 'L’addition',
-      texte: <>Le propène réagit avec le dihydrogène H₂ en présence de palladium sur charbon (Pd/C) : <strong>CH₃CH=CH₂ + H₂ → CH₃CH₂CH₃</strong>. Les deux réactifs s’<strong>additionnent</strong> en un seul produit. La liaison double C=C, en rouge, devient simple.</>,
+      texte: <>Le propène réagit avec le dihydrogène H₂ en présence de palladium sur charbon (Pd/C) : <strong>CH₃CH=CH₂ + H₂ → CH₃CH₂CH₃</strong>. Les deux réactifs s’<strong>additionnent</strong> en un seul produit. La liaison double C=C devient simple : <strong>amenez H₂</strong> dessus pour le voir.</>,
       tache: { type: 'qcm', q: 'Combien de produits donne une addition ?', options: ['un seul', 'deux', 'trois', 'autant que de réactifs'], bonne: 0,
         expl: 'Les atomes des deux réactifs se retrouvent tous dans le produit unique : c’est l’addition. Substitution et acide-base donnent deux produits, l’élimination en donne deux ou plus.', indice: 'Comptez les produits à droite de la flèche.' } },
     { id: 'eli', titre: 'L’élimination',
@@ -170,7 +164,8 @@ export function SimulationTypeReaction() {
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
       <li><strong>Types</strong> : le type se lit sur les structures des réactifs et des produits ; les réactions de synthèse sont supposées totales (programme).</li>
-      <li><strong>Formules topologiques</strong> : les atomes de carbone et les hydrogènes liés au carbone ne sont pas écrits. Les doublets non liants sont dessinés par un trait.</li>
+      <li><strong>Dessins</strong> : tous les atomes sont représentés, à plat ; les angles et les longueurs ne sont pas ceux des molécules réelles. Les doublets non liants sont des traits.</li>
+      <li><strong>Animation</strong> : elle montre quels atomes changent de partenaire, pas le trajet réel des molécules ; le catalyseur n’est pas dessiné.</li>
       <li><strong>Charges partielles</strong> : δ+ et δ− viennent de la différence d’électronégativité ; ce sont des charges partielles, pas des ions.</li>
       <li><strong>Mécanismes</strong> : la substitution est représentée en une seule étape avec deux flèches courbes ; l’élimination et l’hydrogénation ne sont pas détaillées (flèches seulement pour substitution et acide-base).</li>
       <li><strong>Choix du groupe partant</strong> : on suppose que le carbone lié au brome est attaqué par le nucléophile ; les autres sites possibles ne sont pas discutés.</li>
@@ -215,7 +210,7 @@ export function SimulationTypeReaction() {
           {enDefi && defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'type' ? suiviA : suiviB}/></div>}
           {enDefi && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
             {[['type', 'Type de réaction'], ['sites', 'Nucléophile et électrophile']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, VIO)}>{l}</button>)}</div>}
-          {enDefi && defi && <div style={{ marginTop: 10 }}><SceneAuto reaction={defi.d.r}/></div>}
+          {enDefi && defi && <div style={{ marginTop: 10 }}><MolVivante key={defi.d.r} def={SCENES[defi.d.r]} manipulable={false} lecture={false} aria={`Réactifs de la réaction ${M.equation(defi.d.r)}.`}/></div>}
           {enGuide && cfg && <div className="tr-in" key="scene"><PanneauTR key={idE} cfg={cfg}/></div>}
         </div>
       </div>}
