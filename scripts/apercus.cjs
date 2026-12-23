@@ -33,6 +33,7 @@ const CONFIG = {
   484: { svg: 'Un panneau solaire vu de côté', bouton: 'Faire passer la journée', curseur: false, n: 20, fps: 4, attente: 330 },
   488: { svg: 'Activité du technétium', bouton: 'Laisser passer le temps', curseur: false, n: 20, fps: 4, attente: 420 },
   489: { svg: 'Réaction nucléaire', bouton: 'Lancer la réaction', curseur: false, n: 20, fps: 5, attente: 230 },
+  490: { avant: async p => { await p.getByRole('button', { name: /Exploration libre/ }).first().click(); await p.getByRole('button', { name: 'Une réaction' }).first().click(); }, svg: 'Réaction', bouton: /Lancer la réaction/, curseur: false, n: 18, fps: 8, attente: 120 },
   482: { svg: 'Antenne faite d’une tige', curseur: false, n: 24, fps: 8, attente: 600 },
   480: { svg: 'Un vélo électrique sur une balance', curseur: false, n: 24, fps: 8, attente: 600 },
   479: { svg: 'Élément d’accumulateur', curseur: false, n: 24, fps: 8, attente: 600 },

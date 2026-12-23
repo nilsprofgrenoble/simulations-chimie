@@ -3582,6 +3582,28 @@ function genSti2pvRendement() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Rendement : puissance utile divisée par E × S.', 'Un rendement n’a pas d’unité et reste plus petit que 1.'] };
 }
+// Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
+function genSti2acbConc() {
+  const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
+  const sci = v => { const n = Math.floor(Math.log10(v) + 1e-9); return <>{FM.nbf(v / 10 ** n, 2)} × {dix(n)}</>; };
+  const aide = <>Plus le pH est petit, plus il y a d’ions oxonium.</>;
+  const opts = [<>[H₃O⁺] = 10<sup>−pH</sup></>, <>[H₃O⁺] = 10<sup>pH</sup></>, <>[H₃O⁺] = −log pH</>, <>[H₃O⁺] = pH × 10</>], ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const intro = <>Une solution aqueuse a un <b>pH = {FM.nbf(pH, 1)}</b>.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne la concentration en ions oxonium ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>[H₃O⁺]</b> en mol/L. Pour écrire 3 × 10<sup>−4</sup>, tapez 3e-4.</>, unite: 'mol/L', vrai, tolRel: 0.03, csMin: 2, aide, pieges: [[10 ** pH, 'Il manque le signe moins dans la puissance.'], [pH * 10 ** -Math.round(pH), 'Calculez 10 puissance moins pH, avec toute la valeur du pH.']], expl: <>[H₃O⁺] = {dix(FM.nbf(-pH, 1))} = <b>{sci(vrai)}{NB}mol/L</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['[H₃O⁺] = 10 puissance moins pH, en mol/L.', 'Un point de pH correspond à un facteur 10.'] };
+}
+function genSti2acbPh() {
+  const m = tire([1.6, 2.0, 2.5, 3.2, 4.0, 5.0, 6.3, 7.9]), e = tire([-2, -3, -4, -5, -9, -10]), h = Number(`${m}e${e}`), vrai = Number((-Math.log10(h)).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
+  const aide = <>Plus il y a d’ions oxonium, plus le pH est petit.</>;
+  const opts = [<>pH = −log [H₃O⁺]</>, <>pH = log [H₃O⁺]</>, <>pH = 10<sup>−[H₃O⁺]</sup></>, <>pH = −[H₃O⁺]</>], ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
+  const intro = <>Une solution aqueuse contient des ions oxonium à la concentration <b>[H₃O⁺] = {FM.nbf(m, 1)} × {dix(e)}{NB}mol/L</b>.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne le pH ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez le <b>pH</b>.</>, unite: '', vrai, tolRel: 0.01, csMin: 2, aide, pieges: [[-vrai, 'Il manque le signe moins devant le logarithme.'], ...(Math.abs(-e - vrai) > 0.05 * vrai ? [[-e, 'Le nombre devant la puissance de 10 compte aussi.']] : [])], expl: <>pH = −log({FM.nbf(m, 1)} × {dix(e)}) = <b>{FM.nbf(vrai, 1)}</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['pH = −log [H₃O⁺], avec la concentration en mol/L.', 'pH inférieur à 7 : solution acide.'] };
+}
 // Sim 489 (terminale STI2D) : défaut de masse à partir des masses avant et après
 function genSti2fisDefaut() {
   const [eq, av, ap] = tire([['¹₀n + ²³⁵₉₂U → ⁹⁴₃₈Sr + ¹⁴⁰₅₄Xe + 2 ¹₀n', 391.8907, 391.5615], ['¹₀n + ²³⁵₉₂U → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n', 391.8907, 391.5818], ['²₁H + ³₁H → ⁴₂He + ¹₀n', 8.351, 8.3196], ['³₂He + ³₂He → ⁴₂He + 2 ¹₁H', 10.0128, 9.9899]]);
@@ -11321,6 +11343,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2mes-compose', groupe: 'Formules', titre: 'Incertitude composée d’une résistance : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2mesCompose, domaine: 'Mesure et incertitudes (Tle STI2D)' },
   { id: 'sti2pv-photon-point', groupe: 'Formules', titre: 'Énergie d’un photon ou puissance au point de fonctionnement d’un panneau : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pvPhotonPoint, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti2pv-rendement', groupe: 'Formules', titre: 'Rendement d’un capteur solaire, photovoltaïque ou thermique (terminale STI2D)', gen: genSti2pvRendement, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
+  { id: 'sti2acb-conc', groupe: 'Formules', titre: 'Du pH à la concentration en ions oxonium : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2acbConc, domaine: 'Acides, bases et pH (Tle STI2D)' },
+  { id: 'sti2acb-ph', groupe: 'Formules', titre: 'De la concentration en ions oxonium au pH : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2acbPh, domaine: 'Acides, bases et pH (Tle STI2D)' },
   { id: 'sti2fis-defaut', groupe: 'Formules', titre: 'Défaut de masse d’une réaction nucléaire : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2fisDefaut, domaine: 'Fission et fusion (Tle STI2D)' },
   { id: 'sti2fis-energie', groupe: 'Formules', titre: 'Énergie libérée à partir du défaut de masse : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2fisEnergie, domaine: 'Fission et fusion (Tle STI2D)' },
   { id: 'sti2rad-activite', groupe: 'Formules', titre: 'Activité d’une source à partir d’un comptage : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2radActivite, domaine: 'Radioactivité (Tle STI2D)' },
