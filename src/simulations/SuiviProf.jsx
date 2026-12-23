@@ -11,7 +11,7 @@ import { tousLesExercices } from "./Entrainement";
 import { DevoirsProf } from "./DevoirsProf";
 import { QuestionsDirectProf } from "./QuestionsDirectProf";
 import { SeanceRecue } from "./SeanceRecue";
-import { CarteDefis, MonParcours, RubanPalier } from "./DefisProf";
+import { MonParcours } from "./DefisProf";
 import { useDefisProf, noterEvenement } from "../defisProfServeur";
 import { AReprendreProf } from "./AReprendreProf";
 import { StatsExosProf, StatsSimsProf, StatsDefisProf } from "./StatsExosProf";
@@ -666,7 +666,7 @@ export function SimulationSuiviProf({ naviguer }) {
             {!classe && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setSeanceCode(true); }} data-seance-code-menu><Pic n="projector"/>Questions en direct avec un code (sans compte élève)</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEssais(v => !v); }} data-essais-menu><Pic n="eye"/>Essayer sans rien enregistrer</button>
-            {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="trophy"/>Mon parcours (tous les défis)</button>}
+            {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="book"/>Prise en main du site</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFicheTP(null); ouvrir('compte'); }} data-mon-compte><Pic n="user"/>Mon compte</button>
           </div>
         </details>
@@ -689,7 +689,7 @@ export function SimulationSuiviProf({ naviguer }) {
         <button type="button" data-seance-code onClick={() => setSeanceCode(true)} style={styleBouton(true, '#0b4f94')}>Séance avec code</button>
       </div>}
       {essais && classes.length > 0 && <EssaisProf naviguer={naviguer} onFermer={() => setEssais(false)} />}
-      {defisProf && <div style={{ marginTop: 10 }}><RubanPalier defis={defisProf} />{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} naviguer={naviguer} />}</div>}
+      {defisProf && <div style={{ marginTop: 10 }}>{parcours && <MonParcours defis={defisProf} onFermer={() => setParcours(false)} naviguer={naviguer} />}</div>}
 
 
       {invite && !classes.length && classesLues && !occupe && <p data-bienvenue-invite style={{ fontSize: 16, color: KIT.txt, margin: '10px 0 0' }}><Pic n="hand"/> <b>Bienvenue !</b> Aucune classe n’est partagée avec vous pour l’instant. Dès que l’administrateur du site vous en partagera une, elle apparaîtra ici : vous pourrez suivre vos élèves et leur donner des devoirs.</p>}
@@ -783,8 +783,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
           <div id="sp-panneau" role="tabpanel" aria-labelledby={`sp-onglet-${actif}`}>
           {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} sansCorrection={sansCorrection}
-            carteDirect={<CarteDirectAccueil classe={classe} onPreparer={() => ouvrirDirect(false)} onCode={() => ouvrirDirect(true)} />}
-            pied={defisProf && !parcours ? <CarteDefis defis={defisProf} onParcours={() => setParcours(true)} naviguer={naviguer} /> : null} />}
+            carteDirect={<CarteDirectAccueil classe={classe} onPreparer={() => ouvrirDirect(false)} onCode={() => ouvrirDirect(true)} />} />}
           {onglet === 'devoirs' && (ficheTP
             ? <Suspense fallback={<div style={{ color: KIT.txt2 }}>Chargement…</div>}><FicheDevoirTP key={`${classe.id}:${ficheTP.id || 'nouveau'}`} classe={classe} idInitial={ficheTP.id} docInitial={ficheTP.doc} retour={() => { setFicheTP(null); setVersionTP(v => v + 1); }} /></Suspense>
             : <>

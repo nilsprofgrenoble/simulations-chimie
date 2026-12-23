@@ -17,8 +17,8 @@ const ROSE = ACCENT;
 const TONS = { retard: '#b91c1c', urgent: '#b45309', ok: '#2f7a52', aucune: '#64748b' };
 
 // tp : devoirs de TP de la classe (déjà lus par le parent) ; sansCorrection(id) : « ne plus me le rappeler » (devoir de TP qui sert de support et n'est pas corrigé) ; allerA(onglet, idTP) : ouvre un onglet, éventuellement directement sur un devoir de TP
-// carteDirect : carte « Questions en direct » placée juste sous les chiffres (fournie par SuiviProf) ; pied : ce qui vient sous les cartes (ligne « Mon parcours »)
-export function SyntheseProf({ classe, eleves, lignes, allerA, onApercu, tp = [], sansCorrection, carteDirect = null, pied = null }) {
+// carteDirect : carte « Questions en direct » placée juste sous les chiffres (fournie par SuiviProf)
+export function SyntheseProf({ classe, eleves, lignes, allerA, onApercu, tp = [], sansCorrection, carteDirect = null }) {
   const [dev, setDev] = useState(null);
   useEffect(() => {
     let vivant = true;
@@ -41,7 +41,7 @@ export function SyntheseProf({ classe, eleves, lignes, allerA, onApercu, tp = []
   const aCorriger = useMemo(() => tp.filter(d => d.publie_le && !d.sans_correction && d.rendus > d.corriges).map(d => ({ d, n: d.rendus - d.corriges })), [tp]);
   const totalCorriger = aCorriger.reduce((t, x) => t + x.n, 0);
 
-  if (!eleves.length) return <div>{carteDirect}<div style={{ fontSize: 14, color: KIT.txt2, margin: '10px 0' }}>Cette classe n’a pas encore d’élèves : ajoutez-en dans l’onglet « Réglages », carte « Élèves et comptes ».</div>{pied}</div>;
+  if (!eleves.length) return <div>{carteDirect}<div style={{ fontSize: 14, color: KIT.txt2, margin: '10px 0' }}>Cette classe n’a pas encore d’élèves : ajoutez-en dans l’onglet « Réglages », carte « Élèves et comptes ».</div></div>;
   const lien = (txt, f, extra = {}) => <button type="button" className="sy-lien" onClick={f} {...extra}>{txt}</button>;
   return (
     <div className="sy">
@@ -109,7 +109,6 @@ export function SyntheseProf({ classe, eleves, lignes, allerA, onApercu, tp = []
             <div key={item.cle} className="sy-rang"><b>{item.titre}</b><span className="sy-meta">{nbDiff} élève{nbDiff > 1 ? 's' : ''} sur {travailles} {nbDiff > 1 ? 'ont' : 'a'} eu du mal</span></div>))}
         </section>
       </div>
-      {pied}
       <details style={{ marginTop: 14, fontSize: 12.5, color: KIT.txt2 }}>
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Comment lire ces chiffres</summary>
         <p style={{ margin: '6px 0 0' }}>« Actifs » : au moins une séance dans les {JOURS_ACTIF} derniers jours ; « réussis » : un même exercice est compté une fois par élève. Ces chiffres viennent des séances enregistrées par le navigateur des élèves : un élève qui travaille hors du site, ou sans être connecté, n’apparaît pas comme actif. C’est une aide pour décider, pas une mesure exacte.</p>

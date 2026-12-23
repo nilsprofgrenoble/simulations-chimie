@@ -1,19 +1,16 @@
 // ═══════════════════════════════════════════════════════════════════════════
 //  DÉFIS DES ENSEIGNANTS (suivi professeur) :
-//   • CarteDefis : une ligne discrète « Prochain défi » en bas de l'accueil, marche à suivre dépliable (masquable, mémorisé sur l'appareil) ;
-//   • MonParcours : la liste complète des six paliers et des défis (menu « Mon compte et outils ») ;
-//   • RubanPalier : bandeau unique, à la première visite après un changement de palier (comme chez les élèves).
+//   • MonParcours, affiché « Prise en main du site » : la liste des six paliers et des défis, seulement depuis le menu
+//     « Mon compte et outils » (rien sur l'accueil de la classe).
 //  Logique : ../defisProfModele.js ; lecture et événements : ../defisProfServeur.js.
 // ═══════════════════════════════════════════════════════════════════════════
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { KIT, styleBouton } from "../commun";
-import { PALIERS, DEFIS, BONUS_NOBEL, BONUS_CADRE, etoilesProf, palierProf, prochainDefi, avanceeProf, defisDuPalier, ESSAI_DEFI } from "../defisProfModele";
+import { PALIERS, DEFIS, BONUS_NOBEL, BONUS_CADRE, etoilesProf, palierProf, avanceeProf, defisDuPalier, ESSAI_DEFI } from "../defisProfModele";
 import { imagePalierProf } from "../imagesPaliersProf";
 import { noterEvenement } from "../defisProfServeur";
 
 const ACCENT = '#0b4f94', GRIS = '#475569', VERT = '#15803d';
-const lire = cle => { try { return window.localStorage.getItem(cle); } catch { return null; } };
-const ecrire = (cle, v) => { try { if (v === null) window.localStorage.removeItem(cle); else window.localStorage.setItem(cle, v); } catch { /* sans mémorisation : l'élément reste affiché */ } };
 
 // Enregistre une action de l'enseignant au montage (une seule fois par appareil) : rend rien
 export function NoterEvenement({ action }) {
@@ -32,37 +29,15 @@ function Aquarelle({ n, taille, bonus = 0 }) {
     : <span style={{ flex: 'none', display: 'block' }}>{img}</span>;
 }
 
-export function CarteDefis({ defis, onParcours, naviguer }) {
-  // Une ligne discrète en bas de l'accueil de la classe ; la marche à suivre se déplie à la demande
-  const [masquee, setMasquee] = useState(() => lire('defis-carte-masquee') === '1');
-  const { faits, bonus } = defis, suivant = prochainDefi(faits);
-  if (masquee || !suivant) return null;
-  const n = palierProf(faits, bonus), palier = PALIERS[n - 1], av = avanceeProf(faits, bonus);
-  const lienStyle = { background: 'none', border: 0, padding: 0, color: ACCENT, fontWeight: 700, fontSize: 13.5, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 };
-  return (
-    <section data-carte-defis aria-label="Prochain défi" style={{ display: 'flex', gap: '6px 10px', alignItems: 'flex-start', flexWrap: 'wrap', margin: '14px 0 0', padding: '8px 12px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 12 }}>
-      <Aquarelle n={n} taille={40} bonus={bonus} />
-      <details style={{ flex: '1 1 260px', minWidth: 0, fontSize: 13.5, color: GRIS, lineHeight: 1.5 }}>
-        <summary style={{ cursor: 'pointer' }}><b style={{ color: KIT.txt }}>Mon parcours · {palier.nom}</b> · Prochain défi : {suivant.titre}{av.suivant && !av.parBonus ? ` · ★ ${av.fait}, encore ${av.manque} pour « ${av.suivant.nom} »` : ''}</summary>
-        <div style={{ margin: '6px 0 2px', color: KIT.txt }}><b>Marche à suivre :</b> {suivant.aide}</div>
-        {naviguer && ESSAI_DEFI[suivant.cle] && <div style={{ marginTop: 4 }}><button type="button" data-defi-essai onClick={() => naviguer(ESSAI_DEFI[suivant.cle])} style={lienStyle}>Voir comment ça marche</button> <span style={{ fontSize: 12.5 }}>(un essai : rien n’est enregistré)</span></div>}
-      </details>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', flex: 'none', paddingTop: 1, marginLeft: 'auto' }}>
-        <button type="button" data-defi-parcours onClick={onParcours} style={lienStyle}>Tous les défis</button>
-        <button type="button" data-defi-masquer onClick={() => { ecrire('defis-carte-masquee', '1'); setMasquee(true); }} style={{ ...lienStyle, color: GRIS, fontWeight: 600 }}>Masquer</button>
-      </div>
-    </section>);
-}
-
 export function MonParcours({ defis, onFermer, naviguer }) {
   const { faits, bonus } = defis, f = new Set(faits), n = palierProf(faits, bonus), av = avanceeProf(faits, bonus);
   return (
-    <section data-mon-parcours aria-label="Mon parcours" style={{ margin: '0 0 14px', padding: '14px 18px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 16 }}>
+    <section data-mon-parcours aria-label="Prise en main du site" style={{ margin: '0 0 14px', padding: '14px 18px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 16 }}>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
           <Aquarelle n={n} taille={180} bonus={bonus} />
           <div>
-            <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIS }}>Mon parcours</div>
+            <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase', color: GRIS }}>Prise en main du site</div>
             <div style={{ fontSize: 20, fontWeight: 800, color: KIT.txt }}>{PALIERS[n - 1].nom}</div>
             <div style={{ fontSize: 13.5, color: GRIS }}>★ {etoilesProf(faits)} sur {DEFIS.length}{av.suivant && !av.parBonus ? ` · encore ${av.manque} pour « ${av.suivant.nom} »` : ''}</div>
           </div>
@@ -94,21 +69,4 @@ export function MonParcours({ defis, onFermer, naviguer }) {
           </div>);
       })}
     </section>);
-}
-
-export function RubanPalier({ defis }) {
-  const n = palierProf(defis.faits, defis.bonus);
-  // première visite : on note le palier actuel sans rien annoncer (les enseignants actuels ne sont pas noyés de bandeaux)
-  const [vu, setVu] = useState(() => {
-    const v = Number(lire('defis-palier-vu'));
-    if (Number.isInteger(v) && v > 0) return v;
-    ecrire('defis-palier-vu', String(n)); return n;
-  });
-  if (n <= vu) return null;
-  return (
-    <div data-ruban-palier-prof role="status" style={{ display: 'flex', gap: 14, alignItems: 'center', margin: '0 0 12px', padding: '8px 16px', background: '#fff3dc', border: '1px solid #f3d27a', borderRadius: 14, color: '#5a3a00', fontSize: 15 }}>
-      <Aquarelle n={n} taille={140} bonus={defis.bonus} />
-      <span style={{ flex: 1 }}>Nouveau palier : vous êtes maintenant <b>{PALIERS[n - 1].nom}</b> !</span>
-      <button type="button" onClick={() => { ecrire('defis-palier-vu', String(n)); setVu(n); }} style={styleBouton(false, '#5a3a00')}>Super</button>
-    </div>);
 }

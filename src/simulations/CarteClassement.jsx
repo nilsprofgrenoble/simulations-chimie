@@ -11,12 +11,49 @@ import { pseudo, propositions } from "../classe";
 //  15 déc. : quand le classement de la classe est ouvert, l'élève choisit son pseudo EN UN CLIC sur la carte (trois propositions,
 //  « D'autres idées ») : ce clic vaut accord pour « Montrer mon pseudo dans ma classe », dit en toutes lettres avant le clic,
 //  et il peut se retirer à tout moment dans « Ma classe ». Un pseudo déjà choisi mais caché : un bouton pour le montrer.
-//  Jamais d'inscription au classement PUBLIC par ce chemin (il passe toujours par la case de « Ma classe »).
+//  23 déc. : une fois l'élève dans le classement de sa classe, la carte CartePublic lui propose le classement public, UNE seule
+//  visite (mémorisée sur cet appareil, par compte). Rien n'est publié sans son clic sur « Oui, j'apparais ».
 //  apercu : true = aperçu élève du professeur (exemple fixe, rien n'est lu ni écrit).
 //  onChange : appelé après un enregistrement (pour relire le classement de la classe).
 // ═══════════════════════════════════════════════════════════════════════════
 const CLE_MASQUEE = 'carte-classement-masquee';
 const lireMasquee = () => { try { return window.localStorage.getItem(CLE_MASQUEE) === '1'; } catch { return false; } };
+
+// Propose le classement public : montrée pendant une seule visite (ou jusqu'à « Non merci »), jamais cochée d'office.
+const lireStock = (s, c) => { try { return window[s].getItem(c); } catch { return null; } };
+const ecrireStock = (s, c) => { try { window[s].setItem(c, '1'); } catch { /* sans mémorisation */ } };
+function CartePublic({ id, etab, classe, ouvert }) {
+  const cle = `carte-classement-public-${id}`;
+  const [cachee, setCachee] = useState(() => !!lireStock('localStorage', cle) && !lireStock('sessionStorage', cle));
+  const [occupe, setOccupe] = useState(false), [msg, setMsg] = useState(''), [fait, setFait] = useState(false);
+  useEffect(() => { if (!cachee) { ecrireStock('localStorage', cle); ecrireStock('sessionStorage', cle); } }, [cachee, cle]);
+  if (cachee) return null;
+  const entrer = async () => {
+    setOccupe(true); setMsg('');
+    try { await rest(`pseudos?user_id=eq.${id}`, { method: 'PATCH', corps: { classement: true } }); setFait(true); }
+    catch { setMsg('Impossible d’enregistrer pour le moment. Réessaie dans un instant.'); }
+    setOccupe(false);
+  };
+  const refuser = () => { try { window.sessionStorage.removeItem(cle); } catch { /* sans effet */ } setCachee(true); };
+  const style = { textAlign: 'left', background: '#fff7ed', border: '1.5px solid #fdba74', borderRadius: 18, padding: '14px 16px', margin: '12px 0' };
+  if (fait) return (
+    <section data-carte-classement-public role="status" style={{ ...style, background: '#f0fdf4', borderColor: '#86efac' }}>
+      <b>C’est fait !</b> Tu apparais dans le classement public dès que tu as réussi un exercice. Tu peux décocher quand tu veux, dans « Ma classe ».
+    </section>);
+  return (
+    <section data-carte-classement-public aria-label="Le classement public" style={style}>
+      <h3 style={{ margin: '0 0 4px', font: '800 18px Outfit, Inter, sans-serif', color: '#7c2d12' }}><Pic n="medal"/>Et avec les autres lycées ?</h3>
+      <p style={{ margin: '0 0 10px', fontSize: 14.5, lineHeight: 1.5, color: '#1e293b' }}>
+        {ouvert ? 'Tu es dans le classement de ta classe. ' : ''}Tu peux aussi apparaître dans le classement public : tout le monde sur Internet verra ton pseudo, « {etab} », « {classe} » et tes scores. Tu peux décocher quand tu veux, dans « Ma classe ». En cas de doute, demande à ton professeur ou à tes parents.
+      </p>
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" className="ee-cta" disabled={occupe} onClick={entrer}>Oui, j’apparais</button>
+        <button type="button" onClick={refuser}
+          style={{ border: 'none', background: 'none', padding: '8px 4px', font: 'inherit', fontWeight: 700, fontSize: 14, color: '#475569', textDecoration: 'underline', cursor: 'pointer' }}>Non merci</button>
+      </div>
+      {msg && <div role="alert" style={{ marginTop: 8, fontSize: 14, color: '#b91c1c', fontWeight: 600 }}>{msg}</div>}
+    </section>);
+}
 
 export function CarteClassement({ allerChoisir, apercu = false, version = 0, onChange }) {
   const sess = useSession();
@@ -31,14 +68,18 @@ export function CarteClassement({ allerChoisir, apercu = false, version = 0, onC
       try {
         const [p, c] = await Promise.all([
           rest('pseudos?select=adj,nom,visible,classement,exclu').catch(() => rest('pseudos?select=adj,nom')),
-          rest('classes?select=etablissement,classement_classe').catch(() => rest('classes?select=etablissement')),
+          rest('classes?select=nom,etablissement,classement_classe').catch(() => rest('classes?select=nom,etablissement')),
         ]);
-        if (vivant) setEtat({ pseudo: !!p[0], classement: !!p[0]?.classement, visible: !!p[0]?.visible, exclu: !!p[0]?.exclu, etab: (c[0]?.etablissement || '').trim(), ouvert: !!c[0]?.classement_classe });
+        if (vivant) setEtat({ pseudo: !!p[0], classement: !!p[0]?.classement, visible: !!p[0]?.visible, exclu: !!p[0]?.exclu, etab: (c[0]?.etablissement || '').trim(), classe: c[0]?.nom || '', ouvert: !!c[0]?.classement_classe });
       } catch { if (vivant) setEtat(null); }                    // scripts SQL absents ou réseau coupé : on n'affiche rien
     })();
     return () => { vivant = false; };
   }, [apercu, sess?.user?.id, version]);
 
+  // Déjà dans le classement de la classe (pseudo montré), lycée indiqué, pas encore dans le public : on le propose (accord explicite)
+  if (!fait && etat && etat.pseudo && etat.visible && etat.etab && !etat.classement && !etat.exclu && !apercu) {
+    return <CartePublic id={sess?.user?.id} etab={etat.etab} classe={etat.classe} ouvert={etat.ouvert} />;
+  }
   if (!fait && (!etat || (!etat.etab && !etat.ouvert) || etat.classement || etat.visible || etat.exclu || (masquee && !apercu))) return null;
   const apres = () => { onChange?.(); };
   const choisir = async (adj, nom) => {                      // un clic = choisir ce pseudo ET le montrer dans la classe (dit sur la carte)
