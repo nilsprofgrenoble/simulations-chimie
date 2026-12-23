@@ -47,7 +47,7 @@ function PastilleLettre({ i, taille, couleur = COULEURS_LETTRES[i % COULEURS_LET
   return <span style={{ width: taille, height: taille, borderRadius: taille * 0.28, background: couleur, color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: taille * 0.56, lineHeight: 1, justifySelf: 'center', flex: 'none' }}>{LETTRES[i]}</span>;
 }
 
-function Histo({ q, comptes, total, marquer, gros }) {
+function Histo({ q, comptes, total, marquer, gros, compact }) {
   const max = Math.max(1, ...comptes);
   return (
     <div role="list" aria-label="Répartition des réponses" style={{ display: 'grid', gap: gros ? 'clamp(6px, calc(1.2 * var(--ph, 1vh)), 12px)' : 8 }}>
@@ -56,12 +56,20 @@ function Histo({ q, comptes, total, marquer, gros }) {
         // Avant la correction : chaque barre a la couleur de sa lettre. Après : la bonne en vert, les autres en gris.
         const teinte = bon ? VERT : marquer ? '#94a3b8' : COULEURS_LETTRES[i % COULEURS_LETTRES.length];
         const barre = <div style={{ flex: 1, minWidth: 0, height: gros ? 'clamp(22px, calc(3.4 * var(--ph, 1vh)), 34px)' : 16, background: '#f1f5f9', borderRadius: 8 }}><div style={{ height: '100%', width: `${(comptes[i] / (gros ? Math.max(1, total) : max)) * 100}%`, minWidth: comptes[i] ? 6 : 0, background: teinte, borderRadius: 8, transition: 'width .4s' }} /></div>;
-        const nombre = <span style={{ fontWeight: 800, fontSize: gros ? 'clamp(18px, min(calc(2.2 * var(--pw, 1vw)), calc(3.8 * var(--ph, 1vh))), 30px)' : 14, flex: 'none', whiteSpace: 'nowrap', minWidth: gros ? '5.6em' : 80, textAlign: 'right' }}>{comptes[i]}{total ? ` (${Math.round((100 * comptes[i]) / total)} %)` : ''}</span>;
+        const nombre = <span style={{ fontWeight: 800, fontSize: gros ? 'clamp(16px, min(calc(1.7 * var(--pw, 1vw)), calc(3 * var(--ph, 1vh))), 28px)' : 14, flex: 'none', whiteSpace: 'nowrap', minWidth: gros ? '5.6em' : 80, textAlign: 'right' }}>{comptes[i]}{total ? ` (${Math.round((100 * comptes[i]) / total)} %)` : ''}</span>;
         // Au tableau : une ligne par réponse (lettre, texte, barre, nombre) pour que tout tienne sur l'écran avec la correction
+        // À côté de l’explication : la barre passe sous le texte, qui garde toute la largeur (moins de lignes)
+        if (compact) return (
+          <div role="listitem" key={i} style={{ display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) auto', gap: '0 12px', alignItems: 'center', padding: '2px 10px', borderRadius: 14, border: bon ? `4px solid ${VERT}` : '4px solid transparent', background: bon ? '#f0fdf4' : 'transparent' }}>
+            <PastilleLettre i={i} taille={36} couleur={teinte} />
+            <div style={{ fontSize: 'clamp(16px, min(calc(1.7 * var(--pw, 1vw)), calc(3 * var(--ph, 1vh))), 28px)', lineHeight: 1.2 }}><TexteDirect t={c} />{bon && <b style={{ color: VERT, fontSize: '0.75em', marginLeft: 10, whiteSpace: 'nowrap' }}>✓ Bonne réponse</b>}
+              <div style={{ display: 'flex', marginTop: 3, height: 8, overflow: 'hidden', borderRadius: 8 }}>{barre}</div></div>
+            {nombre}
+          </div>);
         if (gros) return (
-          <div role="listitem" key={i} style={{ display: 'grid', gridTemplateColumns: '48px minmax(0, 1fr) minmax(0, 1.25fr) auto', gap: 'clamp(10px, calc(1.4 * var(--pw, 1vw)), 18px)', alignItems: 'center', padding: 'clamp(2px, calc(0.6 * var(--ph, 1vh)), 6px) 12px', borderRadius: 14, border: bon ? `4px solid ${VERT}` : '4px solid transparent', background: bon ? '#f0fdf4' : 'transparent' }}>
-            <PastilleLettre i={i} taille={44} couleur={teinte} />
-            <div style={{ fontSize: 'clamp(18px, min(calc(2.2 * var(--pw, 1vw)), calc(3.8 * var(--ph, 1vh))), 30px)', lineHeight: 1.2 }}><TexteDirect t={c} />{bon && <b style={{ display: 'block', color: VERT, fontSize: '0.75em' }}>✓ Bonne réponse</b>}</div>
+          <div role="listitem" key={i} style={{ display: 'grid', gridTemplateColumns: '44px minmax(0, 2.4fr) minmax(0, 1fr) auto', gap: 'clamp(8px, calc(1 * var(--pw, 1vw)), 14px)', alignItems: 'center', padding: 'clamp(2px, calc(0.6 * var(--ph, 1vh)), 6px) 12px', borderRadius: 14, border: bon ? `4px solid ${VERT}` : '4px solid transparent', background: bon ? '#f0fdf4' : 'transparent' }}>
+            <PastilleLettre i={i} taille={40} couleur={teinte} />
+            <div style={{ fontSize: 'clamp(16px, min(calc(1.7 * var(--pw, 1vw)), calc(3 * var(--ph, 1vh))), 28px)', lineHeight: 1.2 }}><TexteDirect t={c} />{bon && <b style={{ display: 'block', color: VERT, fontSize: '0.75em' }}>✓ Bonne réponse</b>}</div>
             {barre}{nombre}
           </div>);
         return (
@@ -167,14 +175,14 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
   const comptes = q.type === 'qcm' ? repartitionQcm(reponses, q.choix.length) : null;
   const n = reponses.length, resultats = q.etat === 'fermee' || q.etat === 'corrigee';
   const avecChoixGauche = !!q.figure && q.type === 'qcm' && !resultats;
-  const histoQcm = q.type === 'qcm' ? <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div> : null;
+  const histoQcm = q.type === 'qcm' ? <div><Histo q={q} comptes={comptes} total={n} marquer={q.etat === 'corrigee'} gros compact={q.etat === 'corrigee' && !!q.explication} /><div style={{ textAlign: 'right', fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, padding: '2px 12px 0' }}>{n} réponse{n > 1 ? 's' : ''}</div></div> : null;
   const avancement = (
     <div aria-live="polite">
       <div style={{ fontSize: 'clamp(20px, min(calc(3 * var(--pw, 1vw)), calc(4.4 * var(--ph, 1vh))), 44px)', fontWeight: 800, marginBottom: 6 }}>{nbEleves ? `${n} / ${nbEleves} ont répondu` : `${n} réponse${n > 1 ? 's' : ''}`}</div>
       <div style={{ height: 'clamp(12px, calc(2.2 * var(--ph, 1vh)), 22px)', background: '#e2e8f0', borderRadius: 12, overflow: 'hidden' }}><div style={{ height: '100%', width: `${nbEleves ? Math.min(100, (100 * n) / nbEleves) : 0}%`, background: ACCENT, transition: 'width .4s' }} /></div>
     </div>);
   const ecran = (
-    <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Projection de la question" data-projection={integre ? 'integree' : 'plein-ecran'} style={{ ...(integre ? { position: 'relative', height: '100%' } : { position: 'fixed', inset: 0, zIndex: 100000 }), background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, calc(5 * var(--ph, 1vh)), 72px) clamp(24px, calc(5 * var(--pw, 1vw)), 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}>
+    <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Projection de la question" data-projection={integre ? 'integree' : 'plein-ecran'} style={{ ...(integre ? { position: 'relative', height: '100%' } : { position: 'fixed', inset: 0, zIndex: 100000 }), background: '#fff', color: '#0f172a', overflow: 'auto', padding: 'clamp(24px, calc(5 * var(--ph, 1vh)), 72px) clamp(24px, calc(5 * var(--pw, 1vw)), 80px)', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: q.etat === 'corrigee' ? 'clamp(8px, calc(1.4 * var(--ph, 1vh)), 20px)' : 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}>
       {/* Premier écran de la séance avec code : le code en grand, le temps que la classe le tape */}
       {diapoCode && <CodeContenu code={diapoCode.code} nb={diapoCode.nb} />}
       {!diapoCode && <>
@@ -192,21 +200,26 @@ function Projection({ q, index, total, reponses, nbEleves, onFermer, occupe, ava
           // Avec un schéma : énoncé puis propositions dans la colonne de gauche ; le schéma garde toute la colonne de droite (décision de Nils, 03/12/2026)
           return q.figure
             ? <div style={{ display: 'grid', gap: 'clamp(10px, calc(2 * var(--ph, 1vh)), 24px)', alignContent: 'start' }}>
-                <div style={{ fontSize: avecChoixGauche ? 'clamp(18px, min(calc(2.3 * var(--pw, 1vw)), calc(3.7 * var(--ph, 1vh))), 36px)' : 'clamp(20px, min(calc(2.7 * var(--pw, 1vw)), calc(4.3 * var(--ph, 1vh))), 40px)', fontWeight: 800, lineHeight: 1.25, paddingRight: reserve }}>{contenu}</div>
+                <div style={{ fontSize: resultats ? 'clamp(18px, min(calc(1.9 * var(--pw, 1vw)), calc(3.2 * var(--ph, 1vh))), 32px)' : avecChoixGauche ? 'clamp(18px, min(calc(2.3 * var(--pw, 1vw)), calc(3.7 * var(--ph, 1vh))), 36px)' : 'clamp(20px, min(calc(2.7 * var(--pw, 1vw)), calc(4.3 * var(--ph, 1vh))), 40px)', fontWeight: 800, lineHeight: 1.25, paddingRight: reserve }}>{contenu}</div>
                 {avecChoixGauche && <ChoixProjection q={q} colonne />}
               </div>
-            : <CarteEnonce taille={resultats ? 'clamp(22px, min(calc(2.8 * var(--pw, 1vw)), calc(4.8 * var(--ph, 1vh))), 44px)' : String(q.enonce).length > 120 ? 'clamp(22px, min(calc(3 * var(--pw, 1vw)), calc(5 * var(--ph, 1vh))), 46px)' : 'clamp(24px, min(calc(3.6 * var(--pw, 1vw)), calc(6.2 * var(--ph, 1vh))), 52px)'} droite={reserve}>{contenu}</CarteEnonce>;
+            : <CarteEnonce taille={resultats ? 'clamp(20px, min(calc(2.2 * var(--pw, 1vw)), calc(3.8 * var(--ph, 1vh))), 36px)' : String(q.enonce).length > 180 ? 'clamp(22px, min(calc(2.6 * var(--pw, 1vw)), calc(4.4 * var(--ph, 1vh))), 42px)' : String(q.enonce).length > 120 ? 'clamp(22px, min(calc(3 * var(--pw, 1vw)), calc(5 * var(--ph, 1vh))), 46px)' : 'clamp(24px, min(calc(3.6 * var(--pw, 1vw)), calc(6.2 * var(--ph, 1vh))), 52px)'} droite={reserve}>{contenu}</CarteEnonce>;
         })()}
         {/* Avec un schéma : le schéma dans la colonne de droite, puis « n / N ont répondu » en dessous */}
-        {q.figure && <div style={{ display: 'grid', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}><FigureDirect cle={q.figure} largeurMax={620} hauteurMax={resultats ? 'calc(34 * var(--ph, 1vh))' : 'calc(45 * var(--ph, 1vh))'} />{q.etat === 'ouverte' && avancement}</div>}
+        {q.figure && <div style={{ display: 'grid', gap: 'clamp(12px, calc(2.4 * var(--ph, 1vh)), 28px)' }}><FigureDirect cle={q.figure} largeurMax={620} hauteurMax={resultats ? 'calc(26 * var(--ph, 1vh))' : 'calc(45 * var(--ph, 1vh))'} />{q.etat === 'ouverte' && avancement}</div>}
       </div>
       {q.type === 'qcm' && !resultats && !q.figure && <ChoixProjection q={q} />}
       {q.type === 'num' && !resultats && <CaseReponse unite={q.unite} />}
       {q.etat === 'ouverte' && !q.figure && avancement}
-      {resultats && q.type === 'qcm' && histoQcm}
-      {resultats && q.type === 'num' && <div style={{ fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, textAlign: 'right' }}>{n} réponse{n > 1 ? 's' : ''}</div>}
-      {resultats && q.type === 'num' && <PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer={q.etat === 'corrigee'} gros />}
-      {q.etat === 'corrigee' && q.explication && <div style={{ fontSize: 'clamp(17px, min(calc(2.4 * var(--pw, 1vw)), calc(3.5 * var(--ph, 1vh))), 32px)', lineHeight: 1.35, background: '#f1f5f9', borderRadius: 16, padding: 'clamp(6px, calc(1.2 * var(--ph, 1vh)), 16px) 22px' }}><CorrectionDirect t={q.explication} /></div>}
+      {/* Après la fermeture : la répartition ; à la correction, l’explication à côté (empilées, elles sortaient d’un écran 1280×720) */}
+      {(resultats || (q.etat === 'corrigee' && q.explication)) && <div data-resultats style={{ display: 'flex', flexWrap: 'wrap', gap: 'clamp(10px, calc(1.8 * var(--pw, 1vw)), 28px)', alignItems: 'flex-start' }}>
+        {resultats && q.type === 'qcm' && <div style={{ flex: '13 1 min(100%, 480px)', minWidth: 0 }}>{histoQcm}</div>}
+        {resultats && q.type === 'num' && <div style={{ flex: '13 1 min(100%, 480px)', minWidth: 0 }}>
+          <div style={{ fontSize: 'clamp(15px, min(calc(1.5 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 22px)', color: GRIS, fontWeight: 700, textAlign: 'right' }}>{n} réponse{n > 1 ? 's' : ''}</div>
+          <PointsNum q={q} valeurs={reponses.map(r => r.valeur)} marquer={q.etat === 'corrigee'} gros />
+        </div>}
+        {q.etat === 'corrigee' && q.explication && <div style={{ flex: '10 1 min(100%, 360px)', fontSize: 'clamp(15px, min(calc(1.55 * var(--pw, 1vw)), calc(2.6 * var(--ph, 1vh))), 26px)', lineHeight: 1.25, background: '#f1f5f9', borderRadius: 16, padding: 'clamp(8px, calc(1.2 * var(--ph, 1vh)), 16px) 20px' }}><CorrectionDirect t={q.explication} /></div>}
+      </div>}
       </>}
       {sansCommandes ? null : masque
         ? <button type="button" onClick={() => setMasque(false)} aria-label="Afficher les commandes" style={{ position: 'fixed', right: 12, bottom: 12, zIndex: 3001, ...styleBouton(false, GRIS), opacity: 0.6, padding: '6px 12px' }}>⋯</button>

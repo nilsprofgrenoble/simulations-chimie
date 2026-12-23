@@ -154,7 +154,7 @@ export default function LegendeHorizontale({ zones, termes, valeur, onChange, co
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Échangeur à contre-courant : quatre cadres en pointillés, aux entrées et sorties des deux fluides, sont à compléter" style={{ width: '100%', display: 'block' }}>
             <rect x="124" y="56" width="452" height="58" rx="6" fill="#fee2e2" stroke={ENCRE} strokeWidth="2.4"/>
             <rect x="124" y="160" width="452" height="58" rx="6" fill="#dbeafe" stroke={ENCRE} strokeWidth="2.4"/>
-            <line x1="124" y1="137" x2="576" y2="137" stroke={GRIS} strokeWidth="1.6" strokeDasharray="5 4"/>
+            <path d="M124 137H270M430 137H576" stroke={GRIS} strokeWidth="1.6" strokeDasharray="5 4"/>
             <T x={350} y={32} t="fluide chaud (il se refroidit)" w={700}/><T x={350} y={250} t="fluide froid (il se réchauffe)" w={700}/>
             <Fl x1={200} y1={85} x2={500} y2={85}/><Fl x1={500} y1={189} x2={200} y2={189}/>
             <T x={350} y={141} t="paroi d’échange" w={400}/>
