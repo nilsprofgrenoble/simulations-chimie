@@ -50,8 +50,9 @@ export function SimulationChateauLabo() {
   const [montage, setMontage] = useEtatPersistant('chateau3-montage', { S: 400, bas: 19, haut: 20 });
   const [mesurePompe, setMesurePompe] = useState('');               // débit de la pompe mesuré par l'élève, en L/h
   const [robinet, setRobinet] = useState(150);                      // L/h
+  const [retard, setRetard] = useState(0);                           // retard de la pompe (s)
   const [auto, setAuto] = useState(null);                           // résultat de l'ajustement automatique
-  const [bloque, setBloque] = useState({ section: false, pompe: false, robinet: false });   // valeurs que l'ajustement ne doit pas modifier
+  const [bloque, setBloque] = useState({ section: false, pompe: false, robinet: false, retard: false });   // valeurs que l'ajustement ne doit pas modifier
   const [ouvert, setOuvert] = useState(false);
   const live = useMesuresArduino('chateau');
   const ref = useRef(null);
@@ -77,6 +78,7 @@ export function SimulationChateauLabo() {
   const tape = M.lireNb(mesurePompe);
   const Qp = auto ? auto.Qp : tape > 0 ? tape / 3.6 : NaN;           // mL/s
   const Qs = auto ? auto.Qs : robinet / 3.6;
+  const tau = auto ? auto.tau : retard;
   // départ du modèle : la dernière mise en marche laissant une minute de mesures, sinon la première
   const t0 = useMemo(() => {
     if (!serie) return 0;
@@ -93,18 +95,20 @@ export function SimulationChateauLabo() {
     if (!serie || !Number.isFinite(Qp)) return null;
     let i = 0; while (i + 1 < serie.t.length && serie.t[i] < t0) i++;
     // le modèle applique lui-même le programme de la carte : il monte pompe en marche, descend pompe arrêtée, entre les deux seuils
-    const h0 = haut > bas ? Math.min(haut, Math.max(bas, serie.h[i])) : serie.h[i];
+    const marge = tau > 0 ? 0.5 : 0, h0 = haut > bas ? Math.min(haut + marge, Math.max(bas - marge, serie.h[i])) : serie.h[i];
     const duree = Math.min(FENETRE, serie.t[serie.t.length - 1] - serie.t[i]);
-    return M.simuler({ S: auto ? auto.S : S, Qp, sortie: 'constant', Q0: Qs, hR: 0, robinet: Qs > 0 }, { h0, duree, commande: 'tor', u0: pompe[i], bas, haut, strict: true });
-  }, [serie, pompe, t0, S, auto, Qp, Qs, bas, haut]);
+    return M.simuler({ S: auto ? auto.S : S, Qp, sortie: 'constant', Q0: Qs, hR: 0, robinet: Qs > 0 }, { h0, duree, commande: 'tor', u0: pompe[i], bas, haut, strict: true, retard: tau });
+  }, [serie, pompe, t0, S, auto, Qp, Qs, tau, bas, haut]);
 
-  const regler = q => { setAuto(null); setRobinet(Math.max(0, Math.min(600, Math.round(q)))); };
+  // réglage à la main après un ajustement : on garde les autres valeurs trouvées (le modèle ne disparaît pas)
+  const regler = q => { const v = Math.max(0, Math.min(600, Math.round(q))); setRobinet(v); setAuto(a => a && { ...a, Qs: v / 3.6, modifie: true }); };
+  const reglerRetard = x => { const v = Math.max(0, Math.min(M.RETARD_MAX, Math.round(x * 10) / 10)); setRetard(v); setAuto(a => a && { ...a, tau: v, modifie: true }); };
   const ajuster = () => {
     if (bloque.pompe && !(tape > 0)) { setErreur('Saisissez le débit de la pompe avant de le bloquer.'); return; }
-    const r = serie && M.ajuster(serie, S, bas, haut, { Qp: bloque.pompe ? tape / 3.6 : undefined, Qs: bloque.robinet ? robinet / 3.6 : undefined, S: bloque.section }, [t0, t0 + FENETRE]);
-    const libre = !r && bloque.pompe && serie && M.ajuster(serie, S, bas, haut, { S: bloque.section }, [t0, t0 + FENETRE]);
+    const r = serie && M.ajuster(serie, S, bas, haut, { Qp: bloque.pompe ? tape / 3.6 : undefined, Qs: bloque.robinet ? robinet / 3.6 : undefined, S: bloque.section, tau: bloque.retard ? retard : undefined }, [t0, t0 + FENETRE]);
+    const libre = !r && bloque.pompe && serie && M.ajuster(serie, S, bas, haut, { S: bloque.section, tau: bloque.retard ? retard : undefined }, [t0, t0 + FENETRE]);
     setAuto(r); setErreur(r ? '' : libre ? 'Avec cette pompe, le niveau ne pourrait pas monter aussi vite. Vérifiez votre mesure et la section.' : 'Pas encore assez de mesures : attendez au moins une montée et une descente complètes.');
-    if (r) setRobinet(Math.round(enLh(r.Qs)));
+    if (r) { setRobinet(Math.round(enLh(r.Qs))); setRetard(Math.round(r.tau * 10) / 10); }
   };
   const nouvellesDonnees = s => { setSource(s); setEssai(-1); setDepart(null); setAuto(null); setErreur(''); };
   const charger = t => {
@@ -161,7 +165,7 @@ export function SimulationChateauLabo() {
           <button type="button" onClick={() => setDepart(apresT0[0])} disabled={!apresT0.length} style={{ ...bouton(false), opacity: apresT0.length ? 1 : 0.4 }}>Cycle suivant ▶</button>
           {source === 'carte' && depart !== null && <button type="button" onClick={() => setDepart(null)} style={bouton(false)}>Revenir au direct</button>}
         </div>}
-        <div style={{ ...petit, marginTop: 4 }}>Le modèle applique le même programme que la carte : pompe en marche, le niveau monte ; pompe arrêtée, il descend. S’il prend de l’avance ou du retard, un débit est à revoir.</div>
+        <div style={{ ...petit, marginTop: 4 }}>Le modèle applique le même programme que la carte (marche à {nb(bas, 0)}{NB}cm, arrêt à {nb(haut, 0)}{NB}cm). L’eau réagit un peu après la carte (le retard), d’où les dépassements. S’il prend de l’avance ou du retard, un débit est à revoir.</div>
       </>}
 
       <div style={{ display: 'grid', gap: 10, gridTemplateColumns: etroit ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', marginTop: 12 }}>
@@ -189,10 +193,21 @@ export function SimulationChateauLabo() {
           {caseBloquer('robinet', 'Bloquer cette valeur')}
         </div>
         <div style={{ ...styleBoite, padding: 12 }}>
-          <div style={titreCarte}>4. Vérifiez</div>
+          <div style={titreCarte}>4. Retard de la pompe</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <button type="button" onClick={() => reglerRetard(tau - 0.1)} aria-label="Diminuer le retard de la pompe" style={{ ...bouton(false), minWidth: 44, fontSize: 20 }}>−</button>
+            <span style={{ ...champ, width: 80, display: 'inline-block' }}>{nb(tau, 1)}</span>
+            <button type="button" onClick={() => reglerRetard(tau + 0.1)} aria-label="Augmenter le retard de la pompe" style={{ ...bouton(false), minWidth: 44, fontSize: 20 }}>+</button>
+            <span>s</span>
+          </div>
+          <div style={petit}>Temps entre l’ordre de la carte et la réaction de l’eau. Plus il est grand, plus le niveau dépasse les seuils.</div>
+          {caseBloquer('retard', 'Bloquer cette valeur')}
+        </div>
+        <div style={{ ...styleBoite, padding: 12, gridColumn: '1 / -1' }}>
+          <div style={titreCarte}>5. Vérifiez</div>
           <button type="button" onClick={ajuster} disabled={!serie} style={{ ...bouton(true), opacity: serie ? 1 : 0.5 }}>Ajuster automatiquement</button>
           {erreur && serie && <div role="alert" style={{ ...petit, color: '#dc2626', fontWeight: 700 }}>{erreur}</div>}
-          {auto ? <div role="status" style={{ ...petit, color: KIT.txt }}>Meilleurs réglages : {Math.abs(auto.S - S) >= 1 && <>section <strong>{nb(auto.S, 0)}{NB}cm²</strong> (vous : {nb(S, 0)}), </>}pompe <strong>{nb(enLh(auto.Qp), 0)}{NB}L/h</strong>{bloque.pompe ? ' (bloquée)' : ''}, robinet <strong>{nb(enLh(auto.Qs), 0)}{NB}L/h</strong>{bloque.robinet ? ' (bloqué)' : ''}.{ecart !== null && <> Écart avec votre mesure de la pompe : <strong>{nb(ecart, 0)}{NB}%</strong>.</>}{Math.abs(auto.S - S) >= M.MARGE_S * S - 0.5 && <> La section est à la limite des 20{NB}% : vérifiez vos mesures.</>}</div>
+          {auto ? <div role="status" style={{ ...petit, color: KIT.txt }}>{auto.modifie ? 'Réglages retouchés' : 'Meilleurs réglages'} : {Math.abs(auto.S - S) >= 1 && <>section <strong>{nb(auto.S, 0)}{NB}cm²</strong> (vous : {nb(S, 0)}), </>}pompe <strong>{nb(enLh(auto.Qp), 0)}{NB}L/h</strong>{bloque.pompe ? ' (bloquée)' : ''}, robinet <strong>{nb(enLh(auto.Qs), 0)}{NB}L/h</strong>{bloque.robinet ? ' (bloqué)' : ''}, retard <strong>{nb(auto.tau, 1)}{NB}s</strong>.{ecart !== null && <> Écart avec votre mesure de la pompe : <strong>{nb(ecart, 0)}{NB}%</strong>.</>}{Math.abs(auto.S - S) >= M.MARGE_S * S - 0.5 && <> La section est à la limite des 20{NB}% : vérifiez vos mesures.</>}</div>
             : <div style={petit}>Le bouton lit la durée de vos montées et descentes et règle ce qui n’est pas bloqué.</div>}
         </div>
       </div>
