@@ -113,7 +113,7 @@ function ParoiCouches() {
       <rect x="110" y="60" width="140" height="110" fill="#d6d3d1" stroke={MUR} strokeWidth="3" />
       <rect x="250" y="60" width="70" height="110" fill="#fde68a" stroke={MUR} strokeWidth="3" />
       <Texte x={180} y={108} gras>béton</Texte><Texte x={180} y={130} taille={14}>λ₁ = 1,4</Texte>
-      <Texte x={285} y={108} gras taille={14}>laine</Texte><Texte x={285} y={130} taille={14}>λ₂ = 0,040</Texte>
+      <Texte x={285} y={108} gras taille={14}>laine</Texte><Texte x={285} y={130} taille={13}>λ₂=0,040</Texte>
       <Texte x={110} y={48} gras>intérieur</Texte><Texte x={320} y={48} gras>extérieur</Texte>
       <Fleche x1={30} y1={115} x2={100} y2={115} c={COTE} /><Texte x={65} y={100} c={COTE} gras>Φ</Texte>
       <Fleche x1={330} y1={115} x2={400} y2={115} c={COTE} /><Texte x={365} y={100} c={COTE} gras>Φ</Texte>

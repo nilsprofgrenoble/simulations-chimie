@@ -187,7 +187,7 @@ function Schema({ machine, b, tc, tf, organeActif = null, montrerEnergies = true
         <button onClick={() => setVueSimple(v => !v)}
           style={stylePetitBouton(true, '#0284c7')}>{vueSimple ? 'Vue détaillée' : 'Vue simplifiée'}</button>
       </div>
-      <svg viewBox={`0 ${haut} 420 ${bas - haut}`} style={{ width: '100%', maxWidth: 640 }} role="img"
+      <svg viewBox={`0 ${haut} 420 ${bas - haut}`} style={{ display: 'block', margin: '0 auto', width: '100%', maxWidth: 640 }} role="img"
         aria-label={`Schéma de la ${machine === 'pac' ? 'pompe à chaleur' : 'machine frigorifique'} : ${vueSimple ? 'diagramme de bilan de la machine thermique réceptrice' : 'circuit du fluide entre l\'évaporateur, le compresseur, le condenseur et le détendeur, avec les deux sources'}.`}>
         <defs>
           <marker id="fle" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">

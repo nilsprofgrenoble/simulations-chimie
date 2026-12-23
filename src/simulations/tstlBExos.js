@@ -389,9 +389,9 @@ export const TSTLB_VAL = [
       F('Cohérent : la pompe à chaleur crée de l’énergie à partir de rien', 'Elle ne crée pas d’énergie : l’excédent vient de l’air extérieur.'),
     ],
     estimation: { q: 'Quel coefficient de performance attend-on pour une pompe à chaleur utilisée pour le chauffage d’une maison ?', aide: 'Un radiateur électrique fournit 1 kWh de chaleur pour 1 kWh consommé : et une pompe à chaleur ?', options: [
-      V('de 2 à 5 environ : supérieur à 1, car elle prélève de la chaleur à l’air extérieur', 'Pour 1 kWh électrique, elle fournit 2 à 5 kWh de chaleur, dont la plus grande part est prise à l’extérieur.'),
-      F('au plus 1, comme tout appareil de chauffage', 'Un radiateur électrique a un rendement de 1 ; la pompe à chaleur fait mieux en déplaçant de la chaleur au lieu de la créer.'),
-      F('plus de 10 : une pompe à chaleur peut produire toute la chaleur voulue', 'Le COP est limité par la différence de température entre les deux sources : des valeurs de 2 à 5 sont typiques.'),
+      V('de 2 à 5 environ', 'Pour 1 kWh électrique, elle fournit 2 à 5 kWh de chaleur, dont la plus grande part est prise à l’extérieur.'),
+      F('entre 0 et 1', 'Un radiateur électrique a un rendement de 1 ; la pompe à chaleur fait mieux en déplaçant de la chaleur au lieu de la créer.'),
+      F('entre 10 et 50', 'Le COP est limité par la différence de température entre les deux sources : des valeurs de 2 à 5 sont typiques.'),
     ] } }),
 
   // ── Évaporation et cristallisation ──

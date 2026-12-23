@@ -174,7 +174,7 @@ function Schema({ u, s, T, t, fini, enrichi, flux }) {
       {/* thermomètre */}
       <line x1={(xa + xb) / 2} y1="38" x2={(xa + xb) / 2} y2={yw + (yBas - yw) * 0.55} stroke="#0f172a" strokeWidth="3"/>
       <circle cx={(xa + xb) / 2} cy={yw + (yBas - yw) * 0.55} r="5" fill="#0f172a"/>
-      <rect x={(xa + xb) / 2 - 58} y="6" width="116" height="30" rx="6" fill="#0f172a"/>
+      <rect x={(xa + xb) / 2 - 72} y="6" width="144" height="30" rx="6" fill="#0f172a"/>
       <text x={(xa + xb) / 2} y="27" fontSize="16" fontWeight="700" fill="#fde68a" textAnchor="middle" fontFamily="monospace">θ = {t1(T)} °C</text>
       {/* chronomètre */}
       <rect x="352" y="6" width="112" height="44" rx="6" fill="white" stroke="#0f172a" strokeWidth="1.5"/>
@@ -275,10 +275,10 @@ function ProfilParoi({ u, s }) {
       <text x={W - 14} y={Y(u.Text) - 6} fontSize="12" fill={BLEU} textAnchor="end">{t1(u.Text)} °C</text>
       {et ? <>
         <text x={W / 2} y={H - 36} fontSize="11.5" fill="#64748b" textAnchor="middle">Coupe de la paroi (épaisseurs non à l’échelle)</text>
-        <text x={W / 2} y={H - 18} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">La paroi ne « voit » que {dec(temps[iA] - temps[iA + 1], 1)} °C</text>
-        <text x={W / 2} y={H - 3} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">sur les {dec(s.Tm - u.Text, 1)} °C d’écart eau – air.</text></> : <>
+        {films && <><text x={W / 2} y={H - 18} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">La paroi ne « voit » que {dec(temps[iA] - temps[iA + 1], 1)} °C</text>
+        <text x={W / 2} y={H - 3} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">sur les {dec(s.Tm - u.Text, 1)} °C d’écart eau – air.</text></>}</> : <>
       <text x={W / 2} y={H - 22} fontSize="11.5" fill="#64748b" textAnchor="middle">Coupe de la paroi latérale quand l’eau est à θ<tspan fontSize="9" dy="3">moy</tspan><tspan dy="-3"> (épaisseurs non à l’échelle).</tspan></text>
-      <text x={W / 2} y={H - 6} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">La paroi ne « voit » que {dec(temps[iA] - temps[iA + 1], 1)} °C sur les {dec(s.Tm - u.Text, 1)} °C d’écart eau – air.</text>
+      {films && <text x={W / 2} y={H - 6} fontSize="12.5" fill={VIOLET} fontWeight="700" textAnchor="middle">La paroi ne « voit » que {dec(temps[iA] - temps[iA + 1], 1)} °C sur les {dec(s.Tm - u.Text, 1)} °C d’écart eau – air.</text>}
       </>}
     </svg></div>
   );
