@@ -279,6 +279,9 @@ function pentes(serie) {
   return { montee: somme[1][1] ? somme[1][0] / somme[1][1] : NaN, descente: somme[0][1] ? -somme[0][0] / somme[0][1] : NaN };
 }
 // fenetre : [de, à] en s ; on règle d'abord sur ce qui est affiché, sinon sur tout l'essai
+// La section saisie peut être un peu fausse : quand un débit est bloqué (et pas la section), elle varie de ± MARGE_S autour de la mesure
+// pour que montées ET descentes collent. Sans aucun débit bloqué, les mesures ne disent que débit / section : la section reste celle saisie.
+export const MARGE_S = 0.2;
 export function ajuster(serie, S, bas, haut, bloque = {}, fenetre = null) {
   let vm, vd;   // vitesses de montée et de descente (cm/s) que le modèle doit avoir
   if (haut > bas) {
@@ -287,8 +290,16 @@ export function ajuster(serie, S, bas, haut, bloque = {}, fenetre = null) {
     if (!d || !(d.marche > 0 && d.arret > 0)) d = durees(serie.t, u);
     vm = (haut - bas) / d.marche; vd = (haut - bas) / d.arret;
   } else ({ montee: vm, descente: vd } = pentes(serie));
-  // un débit bloqué garde sa valeur : robinet seul lu sur les descentes, pompe seule sur les montées
-  const Qs = Number.isFinite(bloque.Qs) ? bloque.Qs : S * vd;
-  const Qp = Number.isFinite(bloque.Qp) ? bloque.Qp : S * vm + Qs;
-  return Qs >= 0 && Qp > Qs ? { Qp, Qs } : null;
+  if (!(vm > 0 && vd > 0)) return null;
+  const fixeP = Number.isFinite(bloque.Qp), fixeR = Number.isFinite(bloque.Qs);
+  let Sa = S;
+  if (!bloque.S && (fixeP || fixeR)) {
+    const ideale = fixeP && fixeR ? (bloque.Qs ** 2 + (bloque.Qp - bloque.Qs) ** 2) / (bloque.Qs * vd + (bloque.Qp - bloque.Qs) * vm)
+      : fixeP ? bloque.Qp / (vm + vd) : bloque.Qs / vd;
+    if (ideale > 0) Sa = Math.min(S * (1 + MARGE_S), Math.max(S * (1 - MARGE_S), ideale));
+  }
+  // un débit bloqué garde sa valeur ; pompe bloquée : le robinet fait le meilleur compromis entre montées et descentes
+  const Qs = fixeR ? bloque.Qs : fixeP ? Math.max(0, (Sa * vd + bloque.Qp - Sa * vm) / 2) : Sa * vd;
+  const Qp = fixeP ? bloque.Qp : Sa * vm + Qs;
+  return Qs >= 0 && Qp > Qs ? { Qp, Qs, S: Sa } : null;
 }
