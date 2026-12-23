@@ -931,6 +931,9 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "Q = m·c·Δθ",
     "P_utile = frac(Q|Δt)",
   ],
+  'sti2-materiaux': [
+    "A = frac(N|Δt)",
+  ],
   'sti1-lumiere': [
     "P = E × S",
     "η = frac(P_électrique|P_reçue)",
