@@ -138,7 +138,7 @@ const CONFIG = {
   149: { svg: 'pH de 100', curseur: 'Quantité de CH₃COO⁻', n: 12, fps: 6, attente: 600 },
   179: { region: { x: 60, y: 420, w: 970, h: 300 } },
   63: { svg: 'Tube à essais', curseur: false, sansCommande: true, fps: 6, n: 30, attente: 100, avant: p => p.locator('select').nth(1).selectOption('A'), bouton: /Secouer le tube/ },
-  198: { region: { x: 50, y: 325, w: 980, h: 560 }, bouton: /Faire le test/ },
+  198: { svg: 'Paillasse des tests', curseur: false, sansCommande: true, fps: 7, n: 28, attente: 100, avant: async p => { await p.locator('select').first().selectOption('eauO2'); await p.getByRole('button', { name: /^Faire le test du dioxygène/ }).click(); } },
   210: { region: { x: 60, y: 300, w: 600, h: 330 } },
   241: { region: { x: 60, y: 300, w: 560, h: 330 } },
   247: { region: { x: 55, y: 280, w: 580, h: 490 }, curseurN: 1, attente: 2500, garderSticky: true },
