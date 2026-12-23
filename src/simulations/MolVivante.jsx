@@ -6,8 +6,9 @@ import { preparer, etatA, directionsLibres, opaciteRompu, opaciteForme } from ".
 
 // Scène des « molécules vivantes » : atomes en boules, réaction qu’on lance en tirant un réactif sur sa cible (ou avec le curseur d’avancement).
 const U = 62; // pixels du viewBox pour une liaison C–C
-const R_AT = { R: 0.46, H: 0.2, C: 0.3, O: 0.3, N: 0.3, Br: 0.36, I: 0.4, Cl: 0.34 };
+const R_AT = { R: 0.46, H: 0.2, C: 0.3, O: 0.3, N: 0.3, Br: 0.36, I: 0.4, Cl: 0.34, Os: 0.42 };
 const TEINTE = { R: ['#94a3b8', '#334155', '#fff'], H: ['#ffffff', '#cbd5e1', '#0f172a'], C: ['#94a3b8', '#334155', '#fff'], O: ['#fca5a5', '#dc2626', '#fff'], N: ['#93c5fd', '#1d4ed8', '#fff'],
+  Os: ['#c4b5fd', '#6d28d9', '#fff'],
   Br: ['#e7b08a', '#9a3412', '#fff'], I: ['#d8b4fe', '#6b21a8', '#fff'], Cl: ['#bbf7d0', '#15803d', '#fff'] };
 const ROUGE = '#dc2626', VERT = '#15803d', VIOLET = '#6d28d9', NOIR = '#0f172a', ORANGE = '#c2410c', BLEU = '#0369a1';
 const deg = (dx, dy) => (Math.atan2(dy, dx) * 180) / Math.PI;
@@ -17,7 +18,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
   const racine = useRef(null), svg = useRef(null), etroit = useEtroit(racine, 520);
   const R = useMemo(() => preparer(def), [def]);
   const [tLocal, setT] = useState(depart), [joue, setJoue] = useState(false), [tire, setTire] = useState(null), [msg, setMsg] = useState(null);
-  const t = temps ?? tLocal; // temps imposé : la lecture est pilotée de l’extérieur
+  const t = Math.round((temps ?? tLocal) * 1000) / 1000; // temps imposé : la lecture est pilotée de l’extérieur
   const raf = useRef(0), prise = useRef(null);
   useEffect(() => {
     if (!joue) return undefined;
@@ -58,7 +59,7 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
     }
     if (l.o0 === l.o1) places(l.o0).forEach((e, k) => trait(e, '#64748b', 1, undefined, k));
     else {
-      const rompu = l.o0 > l.o1, ordre = Math.max(l.o0, l.o1), op = rompu ? opaciteRompu(t) : opaciteForme(t);
+      const rompu = l.o0 > l.o1, ordre = Math.max(l.o0, l.o1), op = rompu ? opaciteRompu(t) : opaciteForme(def.formeTard ? t - 0.4 : t); // formeTard : la liaison n’apparaît qu’une fois les atomes arrivés
       // ce qui reste (liaison simple d’une double) est gris ; la partie rompue rouge, la partie formée verte
       if (commun === 1) { trait(-5.5 * (rompu ? op : 1 - op), '#64748b', 1, undefined, 'c'); trait(5.5, marquer ? (rompu ? ROUGE : VERT) : '#64748b', op, rompu && marquer ? '9 8' : undefined, 'd'); }
       else places(ordre).forEach((e, k) => trait(e, marquer ? (rompu ? ROUGE : VERT) : '#64748b', op, rompu && marquer ? '9 8' : undefined, k));
@@ -142,6 +143,8 @@ export default function MolVivante({ def, aria, marquer = false, sites = false, 
         <defs>{Object.entries(TEINTE).map(([el, [clair, fonce]]) => <radialGradient key={el} id={`mv-${el}`} cx="0.35" cy="0.3" r="0.75"><stop offset="0" stopColor={clair}/><stop offset="1" stopColor={fonce}/></radialGradient>)}</defs>
         <text x="14" y="26" fontSize="17" fontWeight="800" fill={KIT.txt2}>{etiquette}</text>
         {def.cat && <text x={W - 14} y="26" textAnchor="end" fontSize="16" fontWeight="700" fill={ORANGE}>{def.cat}</text>}
+        {def.surface !== undefined && <g><rect x={W / 2 - 2.6 * U} y={Y(def.surface) - 11} width={5.2 * U} height="22" rx="7" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.5"/>
+          <text x={W / 2} y={Y(def.surface) + 5} textAnchor="middle" fontSize="14" fontWeight="800" fill="#334155">palladium (Pd)</text></g>}
         {liaisons}
         {atomes}
         {plus.map(([x, y], i) => <text key={i} x={W / 2 + x * U} y={Y(y) + 10} textAnchor="middle" fontSize={def.sep ? 24 : 30} fontWeight="800" fill="#64748b">{def.sep || '+'}</text>)}

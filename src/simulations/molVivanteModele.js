@@ -119,7 +119,7 @@ export function controler(mols) {
   const erreurs = [];
   for (const m of mols) for (const a of Object.values(m.atomes)) {
     const v = m.liens.filter(l => l[0] === a.id || l[1] === a.id).reduce((s, l) => s + l[2], 0);
-    if (v !== valenceAttendue(a.el, a.q)) erreurs.push(`${m.nom} : ${a.el} ${a.id} a ${v} liaisons (charge ${a.q})`);
+    if (a.el === 'Os' ? v !== 8 && v !== 6 : v !== valenceAttendue(a.el, a.q)) erreurs.push(`${m.nom} : ${a.el} ${a.id} a ${v} liaisons (charge ${a.q})`);
   }
   return erreurs;
 }
