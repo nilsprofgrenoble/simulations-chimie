@@ -9,6 +9,7 @@ import { nouveauDefiFrottTravail, nouveauDefiArretTravail } from "./tiragesAncie
 import { SEc, SMoteur, SAngle, SPoids, STheoreme, SFrott } from "./TravailSchemas";
 
 import { DefsMeca, FondCiel, ChariotDessin } from "./MecaDecor";
+import { coordSvg } from "./exploAnim";
 const SIM_ID = 106;
 declarerDefis(SIM_ID, [['frott', 'Trouver la force de frottement'], ['arret', 'Prévoir la distance d’arrêt']]);
 
@@ -43,7 +44,7 @@ export function useLecture(duree) {
 }
 
 // ---------- scène 1 : chariot tiré ----------
-function SceneTire({ p, pos, force }) {
+function SceneTire({ p, pos, force, onForce = null }) {
   const C = M.chariot(p), W0 = 60, W1 = 540, hautSol = 150;
   const fin = C.arrete && C.distArret != null ? C.distArret / p.AB : 1;       // le chariot s'arrête avant B si la force résistante est trop forte
   const frac = Math.min(pos, 1) * fin;
@@ -52,8 +53,13 @@ function SceneTire({ p, pos, force }) {
   const v = Math.sqrt(Math.max(0, p.vA * p.vA + 2 * composante * frac * p.AB / p.m));
   const L = 28 + p.F * 6, ang = p.theta * M.RAD, fx = L * Math.cos(ang), fy = -L * Math.sin(ang);
   const lv = Math.min(110, 18 * v);
+  const poser = ev => {
+    const { X, Y } = coordSvg(ev.currentTarget, ev), dx = X - cx, dy = hautSol - 30 - Y;
+    onForce({ F: Math.round(Math.min(20, Math.max(0, (Math.hypot(dx, dy) - 28) / 6))), theta: Math.round(Math.min(180, Math.max(0, Math.atan2(Math.max(0, dy), dx) / M.RAD)) / 5) * 5 });
+  };
+  const gestes = onForce ? { onPointerDown: ev => { ev.currentTarget.setPointerCapture(ev.pointerId); }, onPointerMove: ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) poser(ev); }, onPointerUp: poser } : {};
   return (
-    <svg viewBox="0 0 600 200" style={{ width: '100%', display: 'block', background: '#bfdbfe', borderRadius: 8 }} role="img"
+    <svg {...gestes} className={onForce ? 'sans-zoom' : undefined} viewBox={onForce ? '0 -40 600 240' : '0 0 600 200'} style={{ width: '100%', display: 'block', background: '#bfdbfe', borderRadius: 8, ...(onForce ? { touchAction: 'pan-y', cursor: 'grab', userSelect: 'none' } : {}) }} role="img"
       aria-label={`Chariot de masse ${nbf(p.m, 1)} kilogrammes sur un rail horizontal entre les points A et B distants de ${nbf(p.AB, 1)} mètres${force && p.F > 0 ? `, tiré par une force de ${nbf(p.F, 0)} newtons faisant un angle de ${nbf(p.theta, 0)} degrés avec le déplacement` : ''}`}>
       <DefsMeca/><FondCiel W={600} H={200} ySol={hautSol} epaisseur={50} bas="#78716c" nuages={false}/>
       <g stroke="#57534e" strokeWidth="2" opacity="0.7">{Array.from({ length: 28 }, (_, i) => <line key={i} x1={20 + i * 20} y1={hautSol} x2={14 + i * 20} y2={hautSol + 10}/>)}</g>
@@ -65,6 +71,7 @@ function SceneTire({ p, pos, force }) {
         {force && p.F > 0 && <g><line x1={cx} y1={hautSol - 30} x2={cx + fx} y2={hautSol - 30 + fy} stroke={ROUGE} strokeWidth="4"/>
           <polygon points={`${cx + fx},${hautSol - 30 + fy} ${cx + fx - 10 * Math.cos(ang) - 5 * Math.sin(ang)},${hautSol - 30 + fy + 10 * Math.sin(ang) - 5 * Math.cos(ang)} ${cx + fx - 10 * Math.cos(ang) + 5 * Math.sin(ang)},${hautSol - 30 + fy + 10 * Math.sin(ang) + 5 * Math.cos(ang)}`} fill={ROUGE}/>
           <TV x={cx + fx / 2 + (fx >= 0 ? 6 : -18)} y={hautSol - 36 + fy / 2 - 4} c={ROUGE} s={19} halo>F</TV></g>}
+        {onForce && <circle cx={cx + fx} cy={hautSol - 30 + fy} r="17" fill="#fff" fillOpacity="0.35" stroke={ROUGE} strokeWidth="3" strokeDasharray="6 5"/>}
       </g>
     </svg>);
 }
@@ -407,7 +414,9 @@ export function SimulationTravail() {
       <input type="range" min="0" max="1" step="0.01" value={lec.pos} aria-label="Position du mobile" onChange={e => { lec.arreter(); lec.setPos(parseFloat(e.target.value)); }} style={{ flex: 1, minWidth: 120, minHeight: 32 }}/>
     </div>);
   const zoneScene = sceneAff === 'tire'
-    ? <div><SceneTire p={enGuide || scene === 'tire' ? (enDefi ? tpEff : tp) : tp} pos={lecT.pos} force={aff.force}/>{boutonsLecture}</div>
+    ? <div><SceneTire p={enGuide || scene === 'tire' ? (enDefi ? tpEff : tp) : tp} pos={lecT.pos} force={aff.force} onForce={mode === 'explore' ? f => setTp(t => ({ ...t, ...f })) : null}/>
+      {mode === 'explore' && <div style={{ fontSize: 13, color: KIT.txt2, textAlign: 'center', marginTop: 4 }}>Tirez le rond rouge pour régler la force et son angle.</div>}
+      {boutonsLecture}</div>
     : <div><ScenePlan alpha={plEff.alpha} pos={lecP.pos} a={MP.a} flechesPRF={aff.forcesPlan} f={plEff.f} m={plEff.m}/>{boutonsLecture}</div>;
   const sceneBox = (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
