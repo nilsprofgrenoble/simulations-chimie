@@ -1008,6 +1008,55 @@ function passeGrubbs(m, actifs) {
 }
 const verdict = (x, crit) => !crit ? null : x <= crit.p5 ? 'correct' : x <= crit.p1 ? 'isole' : 'aberrant';
 
+// Atelier manipulable : on décale ou on disperse un laboratoire et les deux tests réagissent en direct
+const ALEA = [[-1.1, 0.4, 0.9, -0.2], [0.6, -0.8, 0.1, 0.2], [-0.3, 1.2, -0.7, -0.2], [0.8, 0.3, -0.4, -0.7], [-0.6, -0.1, 1.1, -0.4], [0.2, -1.0, -0.2, 1.0], [1.0, -0.3, -0.9, 0.2], [-0.8, 0.7, 0.3, -0.2]];
+const COULEUR_V = { correct: ['#e7f6ec', '#1b6b36'], isole: ['#fdf1dc', '#8a5300'], aberrant: ['#fde8ea', '#a01020'] };
+function AtelierLabos() {
+  const [lab, setLab] = useState(2);
+  const [biais, setBiais] = useState(Array(8).fill(0).map((_, i) => [0.02, -0.04, 0.01, 0.05, -0.02, 0.03, -0.01, -0.03][i]));
+  const [disp, setDisp] = useState(Array(8).fill(0.05));
+  const data = biais.map((b, i) => ALEA[i].map(a => 10 + b + a * disp[i]));
+  const m = data.map(moy), sd = data.map(ect), actifs = [0, 1, 2, 3, 4, 5, 6, 7];
+  const c = passeCochran(sd, actifs, 4), g = passeGrubbs(m, actifs);
+  const jauge = (nom, val, crit, max, qui) => {
+    const v = verdict(val, crit), [fond, txt] = COULEUR_V[v], pc = x => `${Math.min(100, x / max * 100)}%`;
+    return (
+      <div style={{ flex: '1 1 240px', background: fond, color: txt, borderRadius: 10, padding: '8px 10px' }}>
+        <div style={{ fontWeight: 700, fontSize: 14 }}>{nom} = {fmt(val, 3)}</div>
+        <div style={{ position: 'relative', height: 12, background: '#fff', borderRadius: 6, margin: '6px 0' }}>
+          <div style={{ width: pc(val), height: '100%', background: txt, borderRadius: 6, transition: 'width .2s' }}/>
+          {[crit.p5, crit.p1].map(x => <div key={x} style={{ position: 'absolute', left: pc(x), top: -3, width: 2, height: 18, background: '#0f172a' }}/>)}
+        </div>
+        <div style={{ fontSize: 13 }}>laboratoire {qui + 1} : <b>{NOM_VERDICT[v]}</b> (repères {fmt(crit.p5, 3)} et {fmt(crit.p1, 3)})</div>
+      </div>);
+  };
+  const regle = (nom, val, set, min, max, aff) => (
+    <label style={{ display: 'block', fontSize: 14, fontWeight: 600, color: KIT.txt, marginTop: 6 }}>{nom} : {aff}
+      <input type="range" min={min} max={max} step="0.01" value={val} aria-label={nom} onChange={e => set(x => x.map((y, i) => i === lab ? +e.target.value : y))} style={{ width: '100%', minHeight: 32 }}/>
+    </label>);
+  return (
+    <div style={{ ...styleBoite, marginBottom: 14 }}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt }}>Jouez avec un laboratoire</div>
+      <div style={{ fontSize: 13, color: KIT.txt2, margin: '2px 0 8px' }}>8 laboratoires, 4 essais chacun. Choisissez-en un, puis décalez-le ou dispersez ses essais.</div>
+      <NuagePoints compact data={data} moyennes cible={10} unite="mmol/L"/>
+      <div style={{ fontSize: 13, color: KIT.txt2, textAlign: 'center' }}>Trait : moyenne du laboratoire. Pointillés : référence 10,00.</div>
+      <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
+        <label style={{ fontSize: 14, fontWeight: 600, color: KIT.txt }}>Laboratoire réglé{' '}
+          <select value={lab} onChange={e => setLab(+e.target.value)} style={{ fontSize: 15, padding: '6px 10px', borderRadius: 8 }}>
+            {actifs.map(i => <option key={i} value={i}>{i + 1}</option>)}
+          </select>
+        </label>
+      </div>
+      {regle('Décalage de sa moyenne (justesse)', biais[lab], setBiais, -0.5, 0.5, `${biais[lab] >= 0 ? '+' : ''}${fmt(biais[lab], 2)} mmol/L`)}
+      {regle('Dispersion de ses essais (répétabilité)', disp[lab], setDisp, 0.01, 0.3, fmt(disp[lab], 2))}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+        {jauge('Cochran C', c.C, c.crit, 1, c.lab)}
+        {jauge('Grubbs G', g.G, g.crit, 2.6, g.lab)}
+      </div>
+    </div>
+  );
+}
+
 // Fidélité (ISO 5725-2) : s_r² = moyenne des s_i², s_L² = s²(ȳ) − s_r²/n, s_R² = s_L² + s_r²
 function fidelite(m, s, actifs, n) {
   const sr2 = actifs.reduce((a, i) => a + s[i] ** 2, 0) / actifs.length;
@@ -1096,8 +1145,8 @@ function TablesCritiques({ pMin = 5, pMax = 12, nMin = 2, nMax = 6, surligne = f
 }
 
 // Les résultats des laboratoires : chaque point est un essai, le trait est la moyenne du laboratoire
-function NuagePoints({ data, ecartes = [], isoles = [], moyennes = false, cible = null, unite = '', surligne = false }) {
-  const p = data.length, W = 620, H = 270, ml = 54, mr = 12, mt = 14, mb = 36;
+function NuagePoints({ data, ecartes = [], isoles = [], moyennes = false, cible = null, unite = '', surligne = false, compact = false }) {
+  const p = data.length, W = compact ? 340 : 620, H = 270, ml = compact ? 46 : 54, mr = compact ? 6 : 12, mt = 14, mb = 36, demi = compact ? 14 : 22;
   const tous = data.flat();
   let lo = Math.min(...tous, cible ?? Infinity), hi = Math.max(...tous, cible ?? -Infinity);
   const pad = (hi - lo) * 0.08 || 0.1; lo -= pad; hi += pad;
@@ -1108,20 +1157,20 @@ function NuagePoints({ data, ecartes = [], isoles = [], moyennes = false, cible 
   const dec = Math.max(0, -Math.floor(Math.log10(pas) + 1e-9));
   return (
     <div style={{ ...styleBoite, ...(surligne ? { outline: `3px dashed ${ORANGE_GUIDE}`, outlineOffset: 3 } : {}) }}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Résultats des essais de chaque laboratoire" style={{ width: '100%', height: 'auto', display: 'block' }}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Résultats des essais de chaque laboratoire" style={{ width: '100%', height: 'auto', display: 'block', maxWidth: compact ? 480 : undefined, margin: '0 auto' }}>
         {graduations.map((g, k) => <g key={k}><line x1={ml} x2={W - mr} y1={Y(g)} y2={Y(g)} stroke="#e2e8f0"/><text x={ml - 6} y={Y(g) + 4} textAnchor="end" fontSize="11.5" fill="#334155">{fmt(g, dec)}</text></g>)}
         {cible != null && <line x1={ml} x2={W - mr} y1={Y(cible)} y2={Y(cible)} stroke="#334155" strokeDasharray="5 4"/>}
         {data.map((essais, i) => {
           const ec = ecartes.includes(i), is = isoles.includes(i), col = ec ? '#94a3b8' : is ? '#d97706' : COUL[i % COUL.length];
           return (
             <g key={i} opacity={ec ? 0.55 : 1}>
-              {essais.map((v, j) => <circle key={j} cx={X(i) + (j - (essais.length - 1) / 2) * 9} cy={Y(v)} r="3.6" fill={col}/>)}
-              {moyennes && <line x1={X(i) - 22} x2={X(i) + 22} y1={Y(moy(essais))} y2={Y(moy(essais))} stroke={col} strokeWidth="2.5"/>}
+              {essais.map((v, j) => <circle key={j} cx={X(i) + (j - (essais.length - 1) / 2) * (compact ? 6 : 9)} cy={Y(v)} r="3.6" fill={col}/>)}
+              {moyennes && <line x1={X(i) - demi} x2={X(i) + demi} y1={Y(moy(essais))} y2={Y(moy(essais))} stroke={col} strokeWidth="2.5"/>}
               <text x={X(i)} y={H - 16} textAnchor="middle" fontSize="12" fontWeight="700" fill={col}>{i + 1}</text>
             </g>
           );
         })}
-        <text x={(ml + W - mr) / 2} y={H - 2} textAnchor="middle" fontSize="11.5" fill="#334155">laboratoire{unite ? ` — essais en ${unite}` : ''}{moyennes ? ' — trait : moyenne' : ''}{cible != null ? ` — pointillés : référence ${fmt(cible, 2)}` : ''}</text>
+        <text x={(ml + W - mr) / 2} y={H - 2} textAnchor="middle" fontSize="11.5" fill="#334155">{compact ? `laboratoire (essais en ${unite})` : <>laboratoire{unite ? ` — essais en ${unite}` : ''}{moyennes ? ' — trait : moyenne' : ''}{cible != null ? ` — pointillés : référence ${fmt(cible, 2)}` : ''}</>}</text>
       </svg>
     </div>
   );
@@ -1582,6 +1631,7 @@ export function Simulation9({ plotlyReady }) {
         <OngletExercices />
       </div>
       <div style={{ display: mode === 'explore' ? 'block' : 'none' }}>
+        <AtelierLabos/>
         <ExplorationInterlabo plotlyReady={plotlyReady} visible={mode === 'explore'}/>
       </div>
       {mode === 'guide' && <ParcoursInterlabo changerMode={setMode}/>}
