@@ -79,9 +79,11 @@ export function preparer(def) {
   const liens = new Map();
   for (const [i, j, o] of A.liens) liens.set(cle(i, j), { i, j, o0: o, o1: 0 });
   for (const [i, j, o] of B.liens) { const k = cle(i, j); if (liens.has(k)) liens.get(k).o1 = o; else liens.set(k, { i, j, o0: 0, o1: o }); }
-  const hauteur = Math.max(A.hauteur, B.hauteur, ...ids.map(id => Math.abs(contact[id].y) * 2 + 0.9));
+  // cadre vertical ajusté à tous les états (réactifs, contact, produits)
+  const ys = ids.flatMap(id => [A.pos[id].y, contact[id].y, B.pos[id].y]), yMin = Math.min(...ys), yMax = Math.max(...ys);
+  const hauteur = yMax - yMin + 0.9, milieu = (yMin + yMax) / 2;
   const demi = Math.max(A.largeur / 2, B.largeur / 2, ...ids.map(id => Math.abs(contact[id].x) + 0.45));
-  return { def, A, B, ids, contact, decal, liens: [...liens.values()], largeur: demi * 2, hauteur };
+  return { def, A, B, ids, contact, decal, liens: [...liens.values()], largeur: demi * 2, hauteur, milieu };
 }
 
 // Position de chaque atome à l’avancement t ; decalage = déplacement du réactif mobile tiré à la main (avant le lancement)

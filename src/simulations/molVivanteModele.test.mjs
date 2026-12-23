@@ -2,6 +2,8 @@ import * as M from './molVivanteModele.js';
 import { SCENES } from './typeReactionVivant.js';
 import { SCENES as ALC } from './alcoolsVivant.js';
 import { SCENES as ACI } from './aciditeVivant.js';
+import { scenesRegio } from './regioVivant.js';
+import { ALCENES, voies } from './regioModele.js';
 let n = 0, ko = 0; const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC :', m); } };
 export function verifier(nom, d) {
   for (const e of M.controler([...d.reactifs, ...d.produits])) ok(false, `${nom} : ${e}`);
@@ -17,4 +19,5 @@ export function verifier(nom, d) {
 for (const [k, d] of Object.entries(SCENES)) verifier(k, d);
 for (const [k, d] of Object.entries(ALC)) verifier('alcools ' + k, d);
 for (const [k, d] of Object.entries(ACI)) verifier('acidite ' + k, d);
+for (const a of ALCENES) for (const v of voies(a)) { const s = scenesRegio(a.id, v.h); verifier(`regio ${a.id} H sur C${v.h} étape 1`, s.e1); verifier(`regio ${a.id} H sur C${v.h} étape 2`, s.e2); }
 console.log(ko ? `${ko} échec(s)` : `molVivanteModele OK (${n} vérifications)`); process.exit(ko ? 1 : 0);
