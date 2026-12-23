@@ -43,6 +43,9 @@ vrai('même période, formes différentes', M.tension('violon', 1, 5, 1.1) !== M
 proche('amplitude proportionnelle', M.tension('clarinette', 0.9, 5, 1.3), 3 * M.tension('clarinette', 0.3, 5, 1.3), 1e-9);
 
 // échelles
+proche('corde raccourcie de moitié : fréquence doublée', M.frequenceCorde(200, 0.5), 400, 1e-12);
+vrai('claquement : borné et non périodique', Array.from({ length: 200 }, (_, i) => Math.abs(M.claquement(i / 20))).every(v => v <= 0.95) && Math.abs(M.claquement(9.5)) < 0.1);
+vrai('composantes : fondamentale à f', ['sinus', 'carre', 'violon', 'corde'].every(k => M.composantes(k, 440)[0].f === 440));
 vrai('baseAuto(4 ms) = 1 ms par carreau', M.baseAuto(4) === 1);
 vrai('baseAuto(5 ms) = 2 ms par carreau', M.baseAuto(5) === 2);
 vrai('baseAuto(0,025 ms) = 0,01', M.baseAuto(0.025) === 0.01);

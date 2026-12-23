@@ -22,6 +22,7 @@ export const HARMONIQUES = {
   flute: [1, 0.35, 0.12],
   clarinette: [1, 0, 0.5, 0, 0.3, 0, 0.15, 0, 0.09],
   violon: [1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.12],
+  corde: [1, 0.42, 0.24, 0.1],
 };
 const BRUT = {
   sinus: phi => Math.sin(DEUX_PI * phi),
@@ -30,6 +31,7 @@ const BRUT = {
   flute: somme(HARMONIQUES.flute),
   clarinette: somme(HARMONIQUES.clarinette),
   violon: somme(HARMONIQUES.violon),
+  corde: somme(HARMONIQUES.corde),
 };
 const crete = f => { let m = 0; for (let i = 0; i < 4000; i++) m = Math.max(m, Math.abs(f(i / 4000))); return m; };
 const NORME = Object.fromEntries(Object.entries(BRUT).map(([k, f]) => [k, crete(f)]));
@@ -111,3 +113,19 @@ export function tirerDefiRegler(prec) {
 }
 export const toleranceRegler = 0.05;
 export const ecartRelatif = (fObtenue, fCible) => (fObtenue - fCible) / fCible;
+
+// ----- le studio et la guitare (parcours guidé, exploration) -----
+// Un clap de cinéma : une salve irrégulière qui s'éteint (signal non périodique), en volts, t en ms
+export const claquement = t => {
+  if (t < 1.2) return 0.03 * Math.sin(37 * t) + 0.02 * Math.sin(53 * t + 1);
+  const e = Math.exp(-(t - 1.2) / 1.7);
+  return Math.max(-0.95, Math.min(0.95, 0.9 * e * (0.62 * Math.sin(7.3 * t) + 0.5 * Math.sin(13.1 * t + 1) + 0.42 * Math.sin(21.7 * t + 2) + 0.2 * Math.sin(37.9 * t)) / 1.1));
+};
+export const K_MIN = 0.35;                                    // plus petite part de la corde qui vibre
+export const CORDES = [['mi grave', 82, 0], ['la', 110, 1], ['ré', 147, 2], ['sol', 196, 3], ['si', 247, 4], ['mi aigu', 330, 5]];   // fréquence de la corde entière (Hz), arrondie
+export const frequenceCorde = (f0, k) => f0 / k;              // la fréquence est inversement proportionnelle à la longueur qui vibre
+// Composantes jouées par le haut-parleur pour une forme de signal
+export function composantes(id, f) {
+  const h = HARMONIQUES[id] || (id === 'carre' ? [1, 0, 1 / 3, 0, 0.2, 0, 1 / 7, 0, 1 / 9] : id === 'triangle' ? [1, 0, 1 / 9, 0, 1 / 25] : [1]);
+  return h.map((a, i) => ({ f: (i + 1) * f, a })).filter(c => c.a > 0);
+}
