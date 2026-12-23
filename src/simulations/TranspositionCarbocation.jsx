@@ -1,57 +1,17 @@
 // Transposition de carbocation (BTS) : migration 1,2 d'un hydrure ou d'un méthyle lors de l'addition de HBr.
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, LigneMesure, ARetenir, avecIndices, fmt, lireNombre, proche, IndiceDefi } from "../commun";
 import { Pic } from "../Pictos";
 import { FStabilite, FMigration, FTypes, FProfil, FDeuxVoies, FMethodeT } from "./TranspositionSchemas";
 import { CAS, voie, energie, barriereMigration, gainStabilite } from "./transpoModele";
+import MolVivante from "./MolVivante";
+import { scenesTranspo } from "./transpoVivant";
 
 const SIM_ID = 97;
 declarerDefis(SIM_ID, [['principal', 'Transposition de carbocation']]);
-const NOIR = '#0f172a', BRUN = '#9a3412', ROUGE = '#dc2626', BLEU = '#1d4ed8', CA = '#0284c7', CB = '#ea580c';
-const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+const CA = '#0284c7', CB = '#ea580c';
 const seg = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
-const SMOOTH = t => (1 - Math.cos(Math.PI * t)) / 2;
-
-// ── Molécule animée : squelette C1–C2–C3–C4 + groupe qui migre de C3 vers C2 ──
-const C = { 1: [30, 95], 2: [80, 65], 3: [130, 95], 4: [180, 65] };
-const ME_BAS = [130, 140];
-function Mol({ cas, v, u }) {
-  const K = CAS[cas], G = K.groupe;
-  const trans = v === 'B';
-  // migration : u de 0,10 à 0,32 sur la voie B
-  const m = trans ? SMOOTH(seg(u, 0.1, 0.32)) : 0;
-  const gx = lerp(130, 80, m), gy = lerp(72, 36, m) - 14 * Math.sin(Math.PI * m);
-  const plusSur3 = trans && m > 0.5;
-  // capture par Br⁻
-  const capt = trans ? seg(u, 0.55, 0.95) : seg(u, 0.4, 0.9);
-  const cible = trans ? C[3] : C[2];
-  const brx = lerp(trans ? 215 : 20, trans ? cible[0] + 34 : cible[0] - 30, SMOOTH(capt)), bry = lerp(trans ? 135 : 25, trans ? cible[1] + 26 : cible[1] - 24, SMOOTH(capt));
-  const liaisonBr = capt > 0.98;
-  const trait = (a, b, col = NOIR, w = 2.6, dash) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={col} strokeWidth={w} strokeLinecap="round" strokeDasharray={dash} />;
-  const posPlus = plusSur3 ? [C[3][0] + 14, C[3][1] + 16] : [C[2][0] - 16, C[2][1] - 10];
-  const montrerPlus = !liaisonBr;
-  // flèche courbe (doublet de la liaison C3–G vers C2⁺)
-  const flecheOp = trans && u > 0.04 && u < 0.4 ? 1 : 0;
-  return (
-    <svg viewBox="0 0 250 165" role="img" aria-label={`Animation de la transposition : migration de ${G} sur ${K.alcene}`} style={{ width: '100%', height: 200, display: 'block', background: '#fbfdff', borderRadius: 10 }}>
-      {trait(C[1], C[2])}{trait(C[2], C[3])}{trait(C[3], C[4])}{trait(C[3], ME_BAS)}
-      <text x={ME_BAS[0]} y={ME_BAS[1] + 14} fontSize={12} fontWeight="700" textAnchor="middle" fill={NOIR}>CH₃</text>
-      {/* groupe qui migre (liaison pointillée pendant la migration) */}
-      {trans && m > 0 && m < 1 ? <>{trait(C[3], [gx, gy], '#94a3b8', 1.8, '4 3')}{trait(C[2], [gx, gy], '#94a3b8', 1.8, '4 3')}</> : trans && m >= 1 ? trait(C[2], [80, 44], NOIR, 2.6) : trait(C[3], [130, 80], NOIR, 2.6)}
-      <text x={gx} y={gy - 4} fontSize={13} fontWeight="800" textAnchor="middle" fill={BLEU}>{G}</text>
-      {/* flèche courbe rouge : doublet de la liaison C3–G déplacé vers C2 */}
-      {flecheOp > 0 && <g><path d="M 128,60 Q 105,28 88,44" fill="none" stroke={ROUGE} strokeWidth={2} /><polygon points="86,46 94,43 90,50" fill={ROUGE} /></g>}
-      {/* charge */}
-      {montrerPlus && <g><circle cx={posPlus[0]} cy={posPlus[1]} r={8} fill="white" stroke={ROUGE} /><text x={posPlus[0]} y={posPlus[1] + 4} fontSize={13} fontWeight="800" textAnchor="middle" fill={ROUGE}>+</text></g>}
-      {/* Br⁻ */}
-      <circle cx={brx} cy={bry} r={11} fill={liaisonBr ? '#fed7aa' : '#bfdbfe'} stroke={liaisonBr ? BRUN : BLEU} strokeWidth={2} />
-      <text x={brx} y={bry + 4} fontSize={11} fontWeight="700" textAnchor="middle" fill={liaisonBr ? BRUN : BLEU}>{liaisonBr ? 'Br' : 'Br⁻'}</text>
-      {liaisonBr && trait(cible, [brx, bry], BRUN, 2.6)}
-      <text x={C[1][0]} y={C[1][1] + 16} fontSize={11} fill={KIT.txt2} textAnchor="middle">C1</text><text x={C[2][0] + 16} y={C[2][1] - 4} fontSize={11} fill={KIT.txt2} textAnchor="middle">C2</text>
-      <text x={C[3][0] - 14} y={C[3][1] + 16} fontSize={11} fill={KIT.txt2} textAnchor="middle">C3</text><text x={C[4][0]} y={C[4][1] - 12} fontSize={11} fill={KIT.txt2} textAnchor="middle">C4</text>
-    </svg>);
-}
 
 function texteEtat(cas, v, u) {
   const K = CAS[cas];
@@ -61,7 +21,7 @@ function texteEtat(cas, v, u) {
     return <>Br⁻ s'est lié à C2 : on obtient le <strong>{K.produitA}</strong> (produit « normal », sans transposition).</>;
   }
   if (u < 0.1) return <>Le carbocation secondaire est formé : la charge + est sur C2. Le carbone voisin C3 porte {K.groupe === 'H' ? 'un hydrogène' : 'un groupe méthyle'} et c'est un carbone très substitué.</>;
-  if (u < 0.32) return <><strong>Transposition 1,2</strong> : le doublet de la liaison C3–{K.groupe} (flèche rouge) se déplace vers C2 : <strong>{K.migrant}</strong> migre de C3 vers C2. Le carbone C3 perd un doublet : la charge + passe sur C3.</>;
+  if (u < 0.32) return <><strong>Transposition 1,2</strong> : le doublet de la liaison C3–{K.groupe} (flèche violette) se déplace vers C2 : <strong>{K.migrant}</strong> migre de C3 vers C2. Le carbone C3 perd un doublet : la charge + passe sur C3.</>;
   if (u < 0.55) return <>Le <strong>carbocation tertiaire</strong> (charge sur C3, lié à trois carbones) est plus stable que le secondaire : il est environ {gainStabilite(cas)} kJ/mol plus bas.</>;
   if (u < 0.9) return <><strong>Capture</strong> : Br⁻ s'approche du carbone positif C3.</>;
   return <>Br⁻ s'est lié à C3 : on obtient le <strong>{K.produitB}</strong>, <strong>produit de transposition</strong>.</>;
@@ -171,6 +131,7 @@ export function SimulationTranspositionCarbocation() {
   const [lecture, setLecture] = useState(false);
   const [df, setDf] = useState(() => defi());
   const [hypoOuv, setHypoOuv] = useState(false);
+  const arret = useRef(1); // après avoir fait migrer le groupe, la lecture s’arrête au carbocation tertiaire
   const K = CAS[cas];
   const regler = (c, voieChoisie) => { setCas(c); if (voieChoisie) setV(voieChoisie); setU(0); setLecture(false); };
 
@@ -179,14 +140,25 @@ export function SimulationTranspositionCarbocation() {
     let raf, t0 = null, u0 = u >= 0.999 ? 0 : u;
     const pas = ts => {
       if (t0 === null) t0 = ts;
-      const nv = Math.min(1, u0 + (ts - t0) / 7000);
+      const fin = u0 < arret.current ? arret.current : 1, nv = Math.min(fin, u0 + (ts - t0) / 7000);
       setU(nv);
-      if (nv >= 1) { setLecture(false); return; }
+      if (nv >= fin) { arret.current = 1; setLecture(false); return; }
       raf = requestAnimationFrame(pas);
     };
     raf = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(raf);
   }, [lecture]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  const scenes = scenesTranspo(cas, K.groupe, K.groupe === 'H' ? 'L’hydrogène' : 'Le méthyle');
+  const scene = v === 'A' ? 'a' : u < 0.4 ? 'e1' : 'e2';
+  const temps = seg(u, ...(scene === 'a' ? [0, 0.8] : scene === 'e1' ? [0, 0.38] : [0.42, 0.95]));
+  // le groupe déposé sur C2 lance la transposition ; Br⁻ déposé sur le carbone chargé lance la capture
+  const deposer = id => {
+    if (id === 'transposer') { setV('B'); arret.current = 0.4; setU(0.001); }
+    else if (scene === 'e2') { arret.current = 1; setU(0.421); }
+    else { setV('A'); arret.current = 1; setU(0.001); }
+    setLecture(true);
+  };
 
   const etapes = etapesGuide({ cas }, regler);
   const finParcours = guide.etape >= etapes.length;
@@ -205,7 +177,10 @@ export function SimulationTranspositionCarbocation() {
           <button onClick={() => { setV('B'); setU(0); setLecture(false); }} style={stylePetitBouton(v === 'B', CB)}>après transposition</button>
         </div>
       </div>
-      <Mol cas={cas} v={v} u={u} />
+      <MolVivante key={`${cas}-${scene}`} def={scenes[scene]} temps={temps} marquer fleches lecture={false}
+        manipulable={!lecture && (u === 0 || (v === 'B' && u === 0.4))} onChoisir={deposer}
+        invite={u === 0 ? `À vous : faites glisser ${K.groupe === 'H' ? 'l’hydrogène' : 'le méthyle'} de C3 vers C2 (transposition), ou Br⁻ sur le carbone + (capture directe).` : 'À vous : faites glisser Br⁻ sur le carbone chargé +.'}
+        aria={`Animation de la transposition, atome par atome : ${K.alcene} puis HBr, ${v === 'A' ? 'capture directe' : 'migration puis capture'}.`} />
       <Profil cas={cas} v={v} u={u} />
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button onClick={() => { if (u >= 0.999) setU(0); setLecture(l => !l); }} style={styleBouton(true, '#16a34a')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
