@@ -176,6 +176,7 @@ export function SimulationAPropos() {
 
       <section className="ap-donnees">
         <h3>Données personnelles</h3>
+        <p data-compteur-defi>Quand un élève utilise « Défier un ami », le site ne compte que le jour, l’action (partage, lien ouvert, défi réussi, message au professeur) et la simulation : aucun identifiant ni aucune donnée sur l’élève. L’image et le lien envoyés ne portent que la simulation et le nombre d’étoiles.</p>
         <ul className="ap-resume">
           <li>Aucun nom ni adresse mail d’élève : un identifiant choisi par le professeur suffit, et le compte est facultatif.</li>
           <li>Ni cookie, ni publicité, ni service de statistiques, ni police ou bibliothèque extérieure : tout est hébergé sur le site lui-même.</li>

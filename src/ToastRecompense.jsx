@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ecouterReussite } from "./carnet";
 import { getSession, estEleve, estProf } from "./serveur";
 import { estDefi } from "./suivi";
+import { ActionsDefi } from "./DefiAmi";
+import { amiDeLAdresse } from "./defiAmi";
 
 // Petite fenêtre « bravo » à chaque réussite d'un exercice ou d'un défi (pas pour un professeur qui teste).
 const MESSAGES_PARCOURS = {
@@ -20,7 +22,10 @@ export function ToastRecompense({ naviguer }) {
   useEffect(() => ecouterReussite(i => { if (!estProf(getSession())) setInfo({ ...i, id: Date.now() }); }), []);
   useEffect(() => {
     if (!info) return undefined;
-    const t = setTimeout(() => setInfo(null), 6500);
+    // un défi propose de défier un ami : on laisse le temps de le voir, et la fenêtre reste ouverte pour qui vient du lien d'un ami
+    const defi = estDefi(info.cle) && !/:defi\.parcours$/.test(info.cle);
+    if (defi && amiDeLAdresse()) return undefined;
+    const t = setTimeout(() => setInfo(null), defi ? 20000 : 6500);
     return () => clearTimeout(t);
   }, [info]);
   if (!info) return null;
@@ -46,6 +51,7 @@ export function ToastRecompense({ naviguer }) {
           <div style={{ fontSize: 13.5, color: 'rgba(255,255,255,.85)', lineHeight: 1.4 }}>{(/:defi\.parcours$/.test(info.cle || '') ? MESSAGES_PARCOURS : MESSAGES)[info.etoiles]}</div>
         </div>
       </div>
+      {estDefi(info.cle) && !/:defi\.parcours$/.test(info.cle) && <ActionsDefi sim={Number(info.cle.split(':')[0])} etoiles={info.etoiles} />}
       <div style={{ marginTop: 8, fontSize: 12.5 }}>
         {eleve ? <button onClick={() => { naviguer(39); setInfo(null); }} style={{ background: 'rgba(255,255,255,.15)', color: '#fff', border: 'none', borderRadius: 8, padding: '5px 10px', fontWeight: 700, cursor: 'pointer' }}>Voir mon carnet <span aria-hidden="true">▶</span></button>
           : <button onClick={() => { naviguer(39); setInfo(null); }} style={{ background: 'rgba(255,255,255,.15)', color: '#fff', border: 'none', borderRadius: 8, padding: '5px 10px', fontWeight: 700, cursor: 'pointer' }}>Se connecter pour garder mes étoiles <span aria-hidden="true">▶</span></button>}
