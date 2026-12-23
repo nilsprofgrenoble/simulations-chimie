@@ -5,6 +5,7 @@ import { Formule, FormuleEnLigne, cardStyle, CarteParcours, useEtatPersistant, K
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./acideFaibleModele";
+import SolutionVivante from "./SolutionVivante";
 import { QCM } from "./acideFaibleQcm";
 import { GrilleMolecules, GrapheAlpha, SvgFortFaible, SvgLogCS, SvgAlpha, SvgKa } from "./AcideFaibleSchemas";
 
@@ -310,6 +311,13 @@ export function SimulationAcideFaible() {
       <GrilleMolecules ac={acId} alpha={m.alpha} compte={compte}/>
     </div>);
 
+  // zoom animé dans la solution : les molécules n'apparaissent qu'une fois la proportion introduite
+  const vivante = !dd && (enExplore || deja('faible')) && (
+    <div style={{ ...styleBoite, padding: 8, ...cadre('scene') }}>
+      <SolutionVivante key={acId} ac={acId} alpha={m.alpha} C={C} pH={enExplore || (enGuide && deja('faible') && !cacherMes) ? m.pH : null}
+        particules={enExplore || (deja('sur100') && !cacher)} concentrations={enExplore ? M.CONC : idE === 'dilu' ? [P.C, P.Cdilue] : null} onC={choisirC} />
+    </div>);
+
   // ---------- mesures ----------
   const montrerMesures = enExplore || (enGuide && deja('faible'));
   const mesures = montrerMesures && (
@@ -376,6 +384,7 @@ export function SimulationAcideFaible() {
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'inconnu' ? suiviI : suiviP}/></div>}
           {enGuide && <div className="af-col">
             <Equation ac={acId} C={C}/>
+            {vivante}
             {grilleBox && <div className="af-in">{grilleBox}</div>}
             {reglages && <div className="af-in">{reglages}</div>}
             {mesures && <div className="af-in">{mesures}</div>}
@@ -385,6 +394,7 @@ export function SimulationAcideFaible() {
       {enExplore && <>
         <div className="af-ex">
           <Equation ac={acId} C={C}/>
+          {vivante}
           {grilleBox}
           <div className="af-reg">{reglages}</div>
           {mesures}
