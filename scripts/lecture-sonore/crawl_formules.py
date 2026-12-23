@@ -2,7 +2,8 @@
 Usage : python3 crawl_formules.py <port> <sortie.json> <id> [<id> ...]  (même prérequis que crawl.py)"""
 import asyncio, json, re, sys
 from playwright.async_api import async_playwright
-CHROME = "/usr/bin/google-chrome"
+import os
+CHROME = os.environ.get("CHROME") or ("/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else "/opt/pw-browsers/chromium")
 JS = r"""
 () => {
   const lin = n => {

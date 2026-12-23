@@ -5,7 +5,8 @@ Deux chargements indépendants ; on ne garde que les phrases présentes aux deux
 import asyncio, json, re, sys
 from playwright.async_api import async_playwright
 
-CHROME = "/usr/bin/google-chrome"
+import os
+CHROME = os.environ.get("CHROME") or ("/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else "/opt/pw-browsers/chromium")
 
 async def phrases_sim(browser, port, sim):
     pg = await browser.new_page(viewport={"width": 1100, "height": 900})
