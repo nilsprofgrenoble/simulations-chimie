@@ -21,6 +21,8 @@ import { ChapitreClasse } from "./ChapitreClasse";
 import { PartageClasse, EquipeClasse } from "./PartageClasse";
 import { EtablissementClasse } from "./EtablissementClasse";
 import { OuvrirClassement } from "./OuvrirClassement";
+import { DemarrageClasse } from "./DemarrageClasse";
+import { suivreNouvelleClasse, noterFichesDistribuees } from "../demarrageClasse";
 import { ChampEtablissement } from "./ChampEtablissement";
 import { fusionnerEtabs, etabCanonique, uaiDuNom } from "./etablissements";
 import { EncartEngagement } from "./EncartEngagement";
@@ -102,7 +104,7 @@ async function imprimerFiches(classe, comptes) {
 }
 
 // integre : dans une page (essai public) au lieu d'une fenêtre qui recouvre l'écran ; surImprimer : remplace l'impression réelle
-export function Comptes({ classe, comptes, onFermer, premiere = false, integre = false, surImprimer = null }) {
+export function Comptes({ classe, comptes, onFermer, premiere = false, integre = false, surImprimer = null, onDistribue = null }) {
   const avecMdp = comptes.filter(c => c.mot_de_passe), echecs = comptes.filter(c => c.erreur);
   // Prénoms saisis à côté des identifiants : ils vont dans le carnet de prénoms (ce navigateur seulement).
   // Dans l'essai public (integre), les comptes sont imaginaires : rien n'est écrit sur l'ordinateur.
@@ -112,7 +114,7 @@ export function Comptes({ classe, comptes, onFermer, premiere = false, integre =
   const [saisie, setSaisie] = useState({});   // texte en cours de frappe : le carnet retire les espaces de fin, pas le champ
   const ecrire = (id, v) => { setSaisie(x => ({ ...x, [id]: v })); noter({ [id.toLowerCase()]: v }); };
   const coller = () => { const noms = repartirNoms(liste, avecMdp.map(c => c.identifiant)); if (!Object.keys(noms).length) return; setSaisie({}); noter(noms); setListe(''); };
-  const copier = () => navigator.clipboard?.writeText(avecMdp.map(c => [c.identifiant, c.mot_de_passe, nomDe(c.identifiant)].filter(Boolean).join('\t')).join('\n'));
+  const copier = () => { onDistribue?.(); navigator.clipboard?.writeText(avecMdp.map(c => [c.identifiant, c.mot_de_passe, nomDe(c.identifiant)].filter(Boolean).join('\t')).join('\n')); };
   const fenetre = (
     <div style={integre ? undefined : { position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(12,26,46,.6)', fontFamily: 'Nunito, Inter, sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
     <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Mots de passe des élèves" style={{ ...styleBoite, border: '2px solid #f59e0b', background: '#fffbeb', maxWidth: 560, width: '100%', ...(integre ? {} : { maxHeight: '88vh', overflowY: 'auto' }), margin: 0 }}>
@@ -140,7 +142,7 @@ export function Comptes({ classe, comptes, onFermer, premiere = false, integre =
       </div>
       {!!echecs.length && <div style={{ color: '#b91c1c', fontSize: 13, marginBottom: 6 }}>Certains comptes n’ont pas pu être créés : relancez l’ajout d’élèves pour compléter.</div>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button onClick={() => (surImprimer || imprimerFiches)(classe, comptes)} data-imprimer-fiches style={styleBouton(true, '#16a34a')}><Pic n="printer"/> Imprimer les fiches</button>
+        <button onClick={() => { onDistribue?.(); (surImprimer || imprimerFiches)(classe, comptes); }} data-imprimer-fiches style={styleBouton(true, '#16a34a')}><Pic n="printer"/> Imprimer les fiches</button>
         <button onClick={copier} style={styleBouton(false, '#475569')}><Pic n="clipboard"/>Copier (tableur)</button>
         <button onClick={onFermer} style={styleBouton(false, '#475569')}>J’ai noté les mots de passe, fermer</button>
       </div>
@@ -526,7 +528,7 @@ export function SimulationSuiviProf({ naviguer }) {
       if (etabNouv.length >= 2 && etabNouv.length <= 60) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { etablissement: etabNouv, ...(uaiNouv ? { etablissement_uai: uaiNouv } : {}) } }); } catch { /* indiquable ensuite dans Réglages */ } }
       if (nc.deuxAns && conservDispo) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { deux_ans: true } }); } catch { /* réglage modifiable ensuite dans Réglages */ } }
       if (demandeEnergy && nc.site !== 'paillasse') { setDemandeEnergy('cree'); oublierDemandeEnergy(); }
-      await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false, etab: undefined }); setNcUai(''); setPrefixeSaisi(false);
+      suivreNouvelleClasse(r.classe.id); await chargerClasses(r.classe.id); setComptes({ id: r.classe.id, classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false, etab: undefined }); setNcUai(''); setPrefixeSaisi(false);
     });
   };
   const ajouter = () => proteger(async () => {
@@ -674,7 +676,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '10px 2px' }}><Pic n="ko"/>{erreur}</div>}
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '10px 2px' }}><Pic n="ok"/>{msg}</div>}
-      {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} premiere={comptes.premiere} /></div>}
+      {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} premiere={comptes.premiere} onDistribue={comptes.premiere ? () => noterFichesDistribuees(comptes.id) : null} /></div>}
       {seanceCode && (
         <section data-seance-code style={{ margin: '12px 0 0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
@@ -778,6 +780,7 @@ export function SimulationSuiviProf({ naviguer }) {
           {onglet === 'synthese' && conservDispo && periodeRappelPurge() && classes.some(c => !estGardee(c, anPurge)) && (
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
           {onglet === 'synthese' && <EncartEngagement key={`eng-${classe.id}`} classe={classe} occupe={occupe} onOuvrir={() => basculerClassement(true)} />}
+          {onglet === 'synthese' && <DemarrageClasse key={classe.id} classe={classe} eleves={eleves} directFait={dejaLanceServeur} onDirect={() => ouvrirDirect(false)} onEleves={() => ouvrir('eleves')} />}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
             <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} connus={etabsConnus} miennes={mesClasses} onPlusTard={() => setBandeauMasque(true)} />)}
 
