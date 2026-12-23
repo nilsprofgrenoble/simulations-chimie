@@ -23,12 +23,13 @@ function AxePH({ x0, x1, y, pKa, pH, zones, pKaVisible }) {
 }
 
 // ═════════ Scène : axe de pH (acide/base de part et d'autre du pKa), barres de concentrations, tube d'indicateur ═════════
-export function ScenePredo({ coupleId, pH, C, barres, zones = true, pKaVisible = true }) {
+export function ScenePredo({ coupleId, pH, C, barres, zones = true, pKaVisible = true, onPH }) {
+  const glisser = ev => { if (ev.type === 'pointermove' && !ev.buttons) return; const pt = ev.currentTarget.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(ev.currentTarget.getScreenCTM().inverse()); if (q.y > 80) return; onPH(M.arrondiPH(Math.max(M.PH_MIN, Math.min(M.PH_MAX, (q.x - 22) / 356 * 14)))); };
   const c = M.COUPLES[coupleId], ind = coupleId === 'ind', pHm = pH ?? c.pKa, e = M.etat(coupleId, pHm, C);
   const hmax = 100, y0 = 224, hA = Math.max(e.AH / C * hmax, e.AH > 0 ? 1.5 : 0), hB = Math.max(e.A / C * hmax, e.A > 0 ? 1.5 : 0);
   const xa = ind ? 60 : 90, xb = ind ? 170 : 230, zonesOk = zones && pKaVisible;
   return (
-    <svg viewBox="0 0 400 262" style={base} role="img"
+    <svg viewBox="0 0 400 262" style={onPH ? { ...base, touchAction: 'pan-y', cursor: 'ew-resize' } : base} className={onPH ? 'sans-zoom' : undefined} role="img" onPointerDown={onPH ? glisser : undefined} onPointerMove={onPH ? glisser : undefined}
       aria-label={`Axe de pH de 0 à 14.${pKaVisible ? ` Le pKa du couple vaut ${virg(c.pKa)}.` : ''}${pH === null ? '' : ` Le repère rouge indique pH = ${virg(pH, 2)}.`}${zonesOk ? ` Sous le pKa l’acide ${c.AH} prédomine, au-dessus la base ${c.A}.` : ''}${barres ? ` Barres : ${c.AH} ${pct(e.AH / C)} et ${c.A} ${pct(e.A / C)} de la quantité totale.` : ''}`}>
       <AxePH x0={22} y={36} x1={378} pKa={c.pKa} pH={pH} zones={zones} pKaVisible={pKaVisible}/>
       {zonesOk && <g>
