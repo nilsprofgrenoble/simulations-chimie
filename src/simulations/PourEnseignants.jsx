@@ -14,14 +14,6 @@ import imgDirectFixe from "../assets/direct-en-une-minute-fixe.webp";
 //  Habillage de « À propos » (APropos.css) + quelques styles propres (PourEnseignants.css).
 // ====================================================
 
-// Une simulation d'exemple par niveau : (identifiant, niveau affiché, ce que l'élève y fait). Le titre vient de App.jsx (nomsSim).
-const EXEMPLES = [
-  { id: 61, niveau: '2GT · Seconde', texte: 'Dissoudre, peser, remplir une fiole jaugée : le protocole se reconstitue étape par étape.' },
-  { id: 2, niveau: '1G · Première spé PC', texte: 'Un titrage direct à conduire soi-même : équivalence, volume versé, concentration.' },
-  { id: 8, niveau: 'TSTL · Terminale STL', texte: 'Un capteur de lumière Arduino : photorésistance, conditionneur, convertisseur et algorithme de contrôle.' },
-  { id: 11, niveau: 'Post-bac · BTS MDC / IUT', texte: 'Concevoir la gamme d’étalonnage, exploiter la droite (résidus, limites de détection) et doser un échantillon.' },
-];
-
 export function SimulationPourEnseignants({ naviguer }) {
   const base = import.meta.env.BASE_URL;
   // vrai lien (adresse propre, explorable par les moteurs de recherche) qui navigue sans recharger la page
@@ -68,35 +60,6 @@ export function SimulationPourEnseignants({ naviguer }) {
         </div>
       </section>
 
-      <aside className="pe-arduino" data-arduino-debutant>
-        <div>
-          <b>Jamais utilisé Arduino ? Commencez ici, sans carte.</b>
-          <p>Quatre courtes simulations pour câbler, téléverser et lire un programme sans rien casser, avant de brancher une vraie carte devant vos élèves. Un parcours pour vous, un autre pour eux (1STL, TSTL).</p>
-        </div>
-        <a className="ap-bouton" href={`${base}arduino.html`}>Commencer sans carte</a>
-      </aside>
-
-      {/* 2 · Sans compte */}
-      <div className="ap-titre-section" id="sans-compte"><h2>Sans compte : en classe, c’est simple</h2></div>
-      <div className="ap-grille">
-        <section className="ap-carte">
-          <span className="pe-num" aria-hidden="true">1</span>
-          <h3>Un lien ou un code</h3>
-          <p>Vous donnez l’adresse d’une simulation, ou le code court d’un exercice (du type ANA23) que l’élève saisit sur la page d’accueil. Ça fonctionne sur téléphone, tablette et ordinateur.</p>
-        </section>
-        <section className="ap-carte">
-          <span className="pe-num" aria-hidden="true">2</span>
-          <h3>Trois façons de travailler</h3>
-          <p>Chaque simulation propose un parcours guidé pour entrer dans le sujet pas à pas, une exploration libre pour manipuler et se tromper sans risque, puis un défi pour vérifier qu’on a compris.</p>
-        </section>
-        <section className="ap-carte">
-          <span className="pe-num" aria-hidden="true">3</span>
-          <h3>Pas de compte pour s’entraîner</h3>
-          <p>Un élève peut faire les simulations et les exercices sans rien créer : sa progression est mémorisée sur son appareil. Un compte (un identifiant que vous lui donnez, sans nom ni adresse mail) ne sert que pour les devoirs, le suivi de classe et les Questions en direct avec étoiles.</p>
-          <p data-remise-a-niveau>Un élève peut aussi <b>se remettre à niveau seul</b> : « <a href={`${base}?sim=38`} onClick={e => { e.preventDefault(); naviguer(38); }}>Je m’entraîne</a> » le mène au chapitre voulu, avec ses simulations et ses exercices, chacun portant un code (SAPP, ANA, REA, VAL) que vous pouvez noter sur une fiche.</p>
-        </section>
-      </div>
-
       <section className="pe-direct" aria-labelledby="pe-direct-titre">
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcSet={imgDirectFixe} />
@@ -115,18 +78,6 @@ export function SimulationPourEnseignants({ naviguer }) {
       </section>
 
       <p className="pe-intro" data-carte-lien>La Paillasse est déjà utilisée dans plusieurs établissements : <a {...lien(110)}>voir la carte des établissements</a>.</p>
-
-      <div className="ap-titre-section"><h2>Un exemple par niveau</h2></div>
-      <nav className="pe-niveaux" aria-label="Exemples de simulations">
-        {EXEMPLES.map(e => (
-          <a key={e.id} {...lien(e.id)}>
-            <b>{e.niveau}</b>
-            <span>{nomsSim[e.id] || `Simulation ${e.id}`}</span>
-            <small>{e.texte}</small>
-          </a>
-        ))}
-      </nav>
-
 
       <p className="pe-intro" data-essai-tableur-intro>Envie de voir d’abord l’outil de travail des élèves ? <a data-essai-tableur-lien {...lienEssaiTableur}>Découvrir le tableur</a> : mesures, graphique, modèle et envoi au compte rendu, en 5 étapes, sans compte.</p>
 
@@ -159,35 +110,6 @@ export function SimulationPourEnseignants({ naviguer }) {
           <a className="ap-bouton pe-sec" href={`${base}trajectoire.html`}>Découvrir Trajectoire</a>
         </li>
       </ol>
-
-      {/* 4 · Partage entre collègues : le meilleur moteur d'adoption (de collègue à collègue, dans le même lycée) */}
-      <section className="pe-equipe" id="equipe" aria-labelledby="pe-equipe-titre" data-pe-equipe>
-        <svg className="pe-equipe-schema" viewBox="0 0 300 220" role="img" aria-label="Une seule classe au centre, quatre professeurs autour, les mêmes élèves pour tous.">
-          <g stroke="#9fb7d3" strokeWidth="2" strokeDasharray="5 5">
-            <line x1="150" y1="110" x2="58" y2="40"/><line x1="150" y1="110" x2="242" y2="40"/><line x1="150" y1="110" x2="58" y2="180"/><line x1="150" y1="110" x2="242" y2="180"/>
-          </g>
-          <rect x="95" y="78" width="110" height="64" rx="16" fill="#0b4f94"/>
-          <text x="150" y="104" textAnchor="middle" fill="#fff" style={{ font: "800 17px 'Outfit', sans-serif" }}>TSTL 1</text>
-          <text x="150" y="126" textAnchor="middle" fill="#dbe8f7" style={{ font: '600 12.5px Inter, sans-serif' }}>mêmes élèves</text>
-          {[[58, 40, 'Ondes'], [242, 40, 'SP'], [58, 180, 'CDD'], [242, 180, 'PCM']].map(([x, y, t]) => (
-            <g key={t}>
-              <circle cx={x} cy={y} r="27" fill="#fff4dd" stroke="#f5a31a" strokeWidth="2.5"/>
-              <text x={x} y={y + 5} textAnchor="middle" fill="#8a4b00" style={{ font: "800 14px 'Outfit', sans-serif" }}>{t}</text>
-            </g>))}
-        </svg>
-        <div>
-          <span className="pe-pastille">STL · BTS</span>
-          <h2 id="pe-equipe-titre">Toute l’équipe sur la même classe</h2>
-          <p>En STL, les professeurs d’une classe (ondes, systèmes et procédés, chimie et développement durable, PCM) suivent les mêmes élèves avec les mêmes comptes. En BTS, cours et TP ensemble. <b>Les élèves n’ont qu’un identifiant</b>, quel que soit le nombre de professeurs.</p>
-          <ul className="pe-liste">
-            <li>Vous invitez un collègue avec son adresse : il voit la classe, ses élèves et leurs résultats, donne ses devoirs, choisit son chapitre en cours et lance ses questions en direct. Il peut inviter les autres à son tour.</li>
-            <li>Chaque devoir dit quel professeur l’a donné, et les élèves voient la liste de leurs professeurs sur le site.</li>
-            <li>Pas encore de compte ? Il reçoit un mail d’invitation de votre part et crée le sien en deux minutes avec son adresse académique.</li>
-            <li>Seul le professeur qui a créé la classe peut la supprimer, la renommer ou retirer un collègue ; il peut aussi la passer à un collègue (départ, changement de service).</li>
-          </ul>
-          <a className="ap-bouton" data-essai-equipe-lien {...lienEssaiClasse}>Essayer : créer et partager une classe (2 min)</a>
-        </div>
-      </section>
 
       <section className="pe-compte" id="pe-compte" aria-labelledby="pe-compte-titre">
         <div>

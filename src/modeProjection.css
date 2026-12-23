@@ -1,0 +1,9 @@
+/* Mode « Projeter » (ModeProjection.jsx) */
+.bouton-projeter { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid #0b4f94; background: #fff; color: #0b4f94; font: 700 13.5px Nunito, sans-serif; cursor: pointer; white-space: nowrap; }
+.bouton-projeter:hover { background: #eef4fb; }
+@media (max-width: 900px) { .bouton-projeter { display: none; } }   /* un téléphone ne se vidéoprojette pas */
+.quitter-projection { position: fixed; top: 8px; right: 8px; z-index: 4000; padding: 7px 14px; border-radius: 999px; border: 0; background: #0c1a2e; color: #fff; font: 700 13.5px Nunito, sans-serif; cursor: pointer; opacity: .75; }
+.quitter-projection:hover, .quitter-projection:focus-visible { opacity: 1; }
+body.projection header, body.projection .barre-titre, body.projection main > :not(.sim-contenant), body.projection [data-hors-projection] { display: none !important; }
+body.projection header ~ main, body.projection main { --entete-h: 0px; }
+body.projection .sim-contenant { padding: 44px 12px 12px !important; }
