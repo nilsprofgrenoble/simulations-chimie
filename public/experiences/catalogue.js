@@ -79,6 +79,8 @@ window.EXPERIENCES = {
     montage: 'chateau',
     demo: 'chateau',
     codeDirect: 'niveau',
+    debitPompe: true,   // carte « Débit de la pompe » : marche / arrêt chronométré (commandes 1, 0 et 2 du programme Regulation_niveau)
+    essaiPour: ['2'],     // seule la reprise de la régulation ouvre un nouvel essai
     modele: { sim: 435, libelle: 'Comparer à un modèle' },   // bouton qui ouvre la simulation 435 : les mesures y arrivent en direct (experiences/modele-direct.js)
     etalonnage: { programme: 'Etalonnage_pression', x: { nom: 'Vpression', unite: 'V' }, y: { nom: 'h', unite: 'cm' } },
     evenements: ['robinet plus ouvert', 'robinet moins ouvert', 'robinet fermé', 'eau ajoutée', 'tube du capteur débranché'],
@@ -91,6 +93,7 @@ window.EXPERIENCES = {
         'Une pompe 12 V, posée dans une bassine',
         'Une alimentation 12 V, des fils et des fiches bananes',
         'Une éprouvette graduée pour étalonner le capteur (graduations tous les 5 cm)',
+        'Une balance et un récipient vide, pour mesurer le débit de la pompe',
         'Un chronomètre'
       ],
       references: [

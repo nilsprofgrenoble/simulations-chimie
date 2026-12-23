@@ -37,6 +37,39 @@ bool arretSecurite() {
   return arret;
 }
 
+// ----- mesure du débit de la pompe, commandée par la page (ne pas modifier) -----
+// « 1 » : pompe en marche (30 s au plus) ; « 0 » : pompe arrêtée ; « 2 » : retour à la régulation.
+bool manuel = false;              // vrai : la régulation est suspendue
+unsigned long debutPompage = 0;
+
+void arreterPompage() {
+  digitalWrite(Interrupteur, LOW);
+  Pompe = 0;
+  Serial.print("POMPE : arret apres ");
+  Serial.print((millis() - debutPompage) / 1000.0, 1);
+  Serial.println(" s");
+}
+
+void lireCommande() {
+  while (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c == '1' && !(manuel && Pompe == 1)) {
+      manuel = true;
+      Pompe = 1;
+      debutPompage = millis();
+      digitalWrite(Interrupteur, HIGH);
+      Serial.println("POMPE : marche (mesure du debit)");
+    } else if (c == '0' && manuel && Pompe == 1) {
+      arreterPompage();
+    } else if (c == '2' && manuel) {
+      digitalWrite(Interrupteur, LOW);
+      Pompe = 0;
+      manuel = false;
+      Serial.println("REGULATION reprise");
+    }
+  }
+}
+
 void setup() {
   Serial.begin(9600);
   pinMode(Interrupteur, OUTPUT);
@@ -49,6 +82,13 @@ void setup() {
 }
 
 void loop() {
+  lireCommande();
+  if (manuel) {   // mesure du débit : pas de régulation, pas de mesure de hauteur
+    if (Pompe == 1 && millis() - debutPompage >= 30000) arreterPompage();
+    delay(10);
+    return;
+  }
+
   MesureA1 = analogRead(A1);
   Vpression = MesureA1 * 5.0 / 1023;
   HauteurEau = ;   // <<< À MODIFIER : équation de la droite d'étalonnage, h = a × Vpression + b

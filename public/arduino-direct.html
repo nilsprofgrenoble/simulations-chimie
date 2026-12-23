@@ -100,6 +100,9 @@
   details.aideCarte > summary { cursor: pointer; font-weight: 600; color: var(--doux); }
   details.aideCarte ul { margin: 6px 0 0; }
   #commandes .boutons { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ligneDebit { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+  #chrono { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: right; }
+  #chrono.tourne { color: #c2410c; }
   #commandes button { padding: 11px 17px; }
 
   /* bandeau démonstration */
@@ -303,6 +306,18 @@
   <section class="carte" id="commandes" hidden>
     <h2>Que doit faire la carte ?</h2>
     <div class="boutons" id="boutonsCommande"></div>
+  </section>
+
+  <!-- Débit de la pompe (fiches avec debitPompe) : la carte fait tourner la pompe seule, la page affiche la durée -->
+  <section class="carte" id="carteDebit" hidden>
+    <h2>Mesurer le débit de la pompe</h2>
+    <p class="petit">Placez le bout du tuyau d'arrivée dans un récipient vide posé sur une balance tarée. Mettez la pompe en marche, puis arrêtez-la (arrêt automatique après 30 s). Relevez la masse d'eau et la durée.</p>
+    <div class="ligneDebit">
+      <button type="button" id="pompeMarche" class="plein" data-code="1">▶ Pompe en marche</button>
+      <button type="button" id="pompeArret" class="danger" data-code="0">■ Arrêter la pompe</button>
+      <output id="chrono" aria-label="Durée de fonctionnement de la pompe">0,0 s</output>
+    </div>
+    <div class="ligneDebit"><button type="button" id="pompeReprise" data-code="2">Reprendre la régulation</button><span class="petit" id="etatDebit">La régulation s'arrête pendant la mesure. Avec le programme 2.</span></div>
   </section>
 
   <div id="bandeauDemo" hidden>
@@ -685,6 +700,7 @@ function ajouterLigne(brut) {
   if (enPause) { const t = brut.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim(); if (t) journal(t + '   (en pause : ignorée)', 'texte'); return; }
   const texte = brut.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, '').trim();   // octets parasites : jamais de carrés vides à l'écran
   if (!texte) return;
+  suivrePompe(texte);
   const r = lire(texte);
   if (masquees.length && !modeDemo && !modeCreation) {   // (pas dans l'assistant du professeur : il voit toutes les colonnes pour pouvoir les cacher ou les remontrer)
   // le professeur a caché certaines colonnes : elles n'existent pas pour la suite de la page
@@ -949,9 +965,29 @@ const valeur = (l, i, cle) => cle === 't' ? l.t : cle === 'n' ? i + 1 : l.v[Numb
 
 // ---------- connexion ----------
 let port = null, lecteur = null, actif = false;
-function boutonsCommande(ok) { document.querySelectorAll('#boutonsCommande button, #envoyer').forEach(b => { b.disabled = !ok; }); }
+function boutonsCommande(ok) { document.querySelectorAll('#boutonsCommande button, #envoyer, #carteDebit button').forEach(b => { b.disabled = !ok; }); }
 boutonsCommande(false);
 construireBoutons(commandes);
+// Débit de la pompe : c'est la carte qui répond (et qui chronomètre) ; la page fait défiler le temps entre ses deux réponses
+let chronoH = null;
+if (fiche.debitPompe) {
+  $('carteDebit').hidden = false;
+  document.querySelectorAll('#carteDebit button').forEach(b => { b.onclick = () => envoyer(b.dataset.code, b.textContent.replace(/^[▶■]\s*/, '')); });
+}
+function afficherDuree(s) { $('chrono').textContent = s.toFixed(1).replace('.', ',') + ' s'; }
+function arreterChrono() { clearInterval(chronoH); chronoH = null; $('chrono').classList.remove('tourne'); }
+function suivrePompe(texte) {
+  if (!fiche.debitPompe) return;
+  let m;
+  if (/^POMPE : marche/.test(texte)) {
+    arreterChrono(); const d = performance.now(); afficherDuree(0); $('chrono').classList.add('tourne');
+    chronoH = setInterval(() => afficherDuree(Math.min(30, (performance.now() - d) / 1000)), 100);
+    $('etatDebit').textContent = 'La pompe tourne.';
+  } else if ((m = /^POMPE : arret apres ([\d.]+) s/.exec(texte))) {
+    arreterChrono(); afficherDuree(Number(m[1]));
+    $('etatDebit').textContent = 'Pompe arrêtée : notez la masse et la durée. Remettez le tuyau dans le réservoir avant de reprendre.';
+  } else if (/^REGULATION reprise/.test(texte)) $('etatDebit').textContent = 'La régulation a repris.';
+}
 function etat(txt, classe) { $('etat').className = classe || ''; $('etatTexte').textContent = txt; }
 function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('visible'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('visible'), 2800); }
 
@@ -1032,7 +1068,7 @@ async function boucleLecture() {
 const avecDelai = (promesse, ms) => Promise.race([promesse, new Promise(r => setTimeout(r, ms))]);
 async function fermer(p) {
   if (p && port !== p) { try { await avecDelai(p.close(), 1500); } catch (_) {} return; }   // un autre port a déjà pris la suite
-  actif = false; boutonsCommande(false); clearTimeout(silenceH); enPause = false; noterReprise = null; setTimeout(majBoutonPause, 0);
+  actif = false; boutonsCommande(false); arreterChrono(); clearTimeout(silenceH); enPause = false; noterReprise = null; setTimeout(majBoutonPause, 0);
   const etaitDemo = port && port.demo;
   try { if (lecteur) await avecDelai(lecteur.cancel(), 1000); } catch (_) {}
   try { if (port) await avecDelai(port.close(), 1500); } catch (_) {}
@@ -1147,10 +1183,18 @@ function creerPortDemo(type) {
       let h = 17, pm = 0, t = 0, mode = demoChateau;
       const seuils = () => mode === 'un' ? [19.5, 19.5] : [lireValeurProg('Seuil_bas', 19), lireValeurProg('Seuil_haut', 20)];
       const titres = () => ligne('t (s);Seuil bas (cm);Seuil haut (cm);h (cm);Pompe (0/1)');
-      p.changer = m => { mode = m; t = 0; titres(); };
+      p.changer = m => { mode = m; t = 0; manuel = false; titres(); };
+      let manuel = false, debut = 0;
+      const stopper = () => { debut && ligne(`POMPE : arret apres ${((performance.now() - debut) / 1000).toFixed(1)} s`); debut = 0; };
+      cmd = c => {
+        if (c === '1' && !debut) { manuel = true; debut = performance.now(); pm = 0; ligne('POMPE : marche (mesure du debit)'); }
+        else if (c === '0') stopper();
+        else if (c === '2' && manuel) { manuel = false; debut = 0; ligne('REGULATION reprise'); }
+      };
       setTimeout(() => {
         titres();
         minuteur = setInterval(() => {
+          if (manuel) { if (debut && performance.now() - debut >= 30000) stopper(); return; }
           const [bas, haut] = seuils();
           const hm = versH(versV(h + (pm ? 0.1 * Math.sin(t * 6.5) : 0)));
           if (hm < bas) pm = 1; if (hm > haut) pm = 0;

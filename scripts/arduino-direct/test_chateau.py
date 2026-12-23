@@ -17,14 +17,15 @@ def completer(bas, haut):
     t = t.replace('float Seuil_bas  = ;', f'float Seuil_bas  = {bas};').replace('float Seuil_haut = ;', f'float Seuil_haut = {haut};')
     t = t.replace('HauteurEau = ;', 'HauteurEau = 22.7 * Vpression - 4.5;')
     f = f'{TMP}/niveau_{bas}_{haut}.ino'; open(f, 'w', encoding='utf-8').write(t); return f
-def produire(nom, ino, duree, tube=0):
+def produire(nom, ino, duree, tube=0, ordres=()):
     exe = f'{TMP}/runN_{nom}'
     subprocess.run(['g++', '-std=c++17', '-include', 'cstdint', '-x', 'c++', f'-DSKETCH="{ino}"', '-I', os.path.join(ICI, 'stub_niveau'), os.path.join(ICI, 'stub_niveau', 'run.cpp'), '-o', exe], check=True)
-    return [l.rstrip('\r\n') for l in subprocess.run([exe, str(duree), str(tube)], capture_output=True, text=True, check=True).stdout.split('\n') if l.strip()]
+    return [l.rstrip('\r\n') for l in subprocess.run([exe, str(duree), str(tube), *ordres], capture_output=True, text=True, check=True).stdout.split('\n') if l.strip()]
 S = {
     'deux': produire('deux', completer(19.0, 20.0), 240),
     'un': produire('un', completer(19.5, 19.5), 120),
     'tube': produire('tube', completer(19.0, 20.0), 90, 1),
+    'debit': produire('debit', completer(19.0, 20.0), 120, 0, ('10:1', '22.5:0', '30:2', '40:1')),
     'etal': produire('etal', os.path.join(PROG, 'Etalonnage_pression.ino'), 10),
 }
 def mesures(L): return [l.split(';') for l in L if l[:1].isdigit()]
@@ -35,6 +36,8 @@ def verif(c, m):
     print(('  OK  ' if c else '  ÉCHEC ') + m); ok &= bool(c)
 
 print('== 0. Programmes rejoués sur PC (réservoir simulé)')
+P = [l for l in S['debit'] if l.startswith(('POMPE', 'REGULATION'))]
+verif(P == ['POMPE : marche (mesure du debit)', 'POMPE : arret apres 12.5 s', 'REGULATION reprise', 'POMPE : marche (mesure du debit)', 'POMPE : arret apres 30.0 s'], f'débit : marche, arrêt chronométré, reprise, arrêt automatique à 30 s ({P})')
 verif(commut(S['deux']) >= 6 and commut(S['deux']) < 40, f"deux seuils : {commut(S['deux'])} commutations en 4 min (cycles réguliers)")
 verif(commut(S['un']) > 3 * commut(S['deux']) / 2, f"un seuil : {commut(S['un'])} commutations en 2 min (le relais « claque »)")
 verif(any('SECURITE' in l for l in S['tube']), 'tube débranché : arrêt de sécurité signalé')

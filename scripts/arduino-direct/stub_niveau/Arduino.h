@@ -7,6 +7,7 @@
 #define LOW 0
 #define OUTPUT 1
 #define A1 1
+extern const char* commandes[]; extern unsigned long instants[]; extern int nbCommandes, iCommande;
 extern unsigned long t_ms; extern double h; extern int relais, tubeDebranche; extern double S, Qp, k;
 inline unsigned long millis() { return t_ms; }
 inline void pinMode(int, int) {}
@@ -20,6 +21,8 @@ inline int analogRead(int) {
 }
 struct SerialT {
   void begin(long) {}
+  int available() { return iCommande < nbCommandes && t_ms >= instants[iCommande] ? 1 : 0; }
+  char read() { return commandes[iCommande++][0]; }
   void print(const char* s) { fputs(s, stdout); }
   void println(const char* s) { fputs(s, stdout); fputs("\r\n", stdout); }
   void print(double x, int d = 2) { printf("%.*f", d, x); }
