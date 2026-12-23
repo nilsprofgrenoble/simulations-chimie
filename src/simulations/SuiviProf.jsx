@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from "react";
+import { createPortal } from "react-dom";
 import { JeuxProf } from "./JeuxEscape";
 
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
@@ -21,7 +22,7 @@ import { PartageClasse, EquipeClasse } from "./PartageClasse";
 import { EtablissementClasse } from "./EtablissementClasse";
 import { OuvrirClassement } from "./OuvrirClassement";
 import { ChampEtablissement } from "./ChampEtablissement";
-import { fusionnerEtabs, etabCanonique } from "./etablissements";
+import { fusionnerEtabs, etabCanonique, uaiDuNom } from "./etablissements";
 import { EncartEngagement } from "./EncartEngagement";
 import { synchroniserClesValides } from "../syncCles";
 import { ComptesProf, ClassesAdmin, SignalementsAdmin } from "./ComptesProf";
@@ -30,7 +31,7 @@ import { GuideProf, GuideEleveProf, BoutonsGuideEleve } from "./GuideProf";
 import { Pic } from "../Pictos";
 import { premiereSeanceDemandee, oublierPremiereSeance } from "./directEtapes";
 import { ElevesProf } from "./ElevesProf";
-import { definirPseudos } from "../carnetEleves";
+import { definirPseudos, carnet, useCarnet, ecrireCarnet, prenomDe, repartirNoms } from "../carnetEleves";
 import { pseudo as pseudoTexte, pseudoValide } from "../classe";
 import { ElevesRejoignent } from "./ElevesRejoignent";
 import { COURS } from "../grapheurClasse";
@@ -90,7 +91,7 @@ async function imprimerFiches(classe, comptes) {
   const qr = id => { if (!qrcode) return ''; const q = qrcode(0, 'M'); q.addData(`${base}?sim=39&id=${encodeURIComponent(id)}`); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); };
   const fiches = comptes.filter(c => c.mot_de_passe).map(c => `
     <div class="f"><div class="q">${qr(c.identifiant)}</div><div class="c"><div class="t">Simulations de chimie — ${echapperHtml(classe)}</div>
-    <div>Identifiant : <b>${echapperHtml(c.identifiant)}</b></div><div>Mot de passe : <b>${echapperHtml(c.mot_de_passe)}</b></div>
+    ${prenomDe(carnet(), c.identifiant) ? `<div>${echapperHtml(prenomDe(carnet(), c.identifiant))}</div>` : ''}<div>Identifiant : <b>${echapperHtml(c.identifiant)}</b></div><div>Mot de passe : <b>${echapperHtml(c.mot_de_passe)}</b></div>
     <div class="s">Scanne le QR code (l’identifiant est déjà rempli) ou va sur ${echapperHtml(base)}<br>puis « Se connecter ». À garder pour toi, ne le donne à personne.</div></div></div>`).join('');
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Identifiants ${echapperHtml(classe)}</title>
     <style>body{font-family:Arial,sans-serif;margin:12mm}.g{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
@@ -101,20 +102,40 @@ async function imprimerFiches(classe, comptes) {
 }
 
 // integre : dans une page (essai public) au lieu d'une fenêtre qui recouvre l'écran ; surImprimer : remplace l'impression réelle
-export function Comptes({ classe, comptes, onFermer, onSuite, integre = false, surImprimer = null }) {
+export function Comptes({ classe, comptes, onFermer, premiere = false, integre = false, surImprimer = null }) {
   const avecMdp = comptes.filter(c => c.mot_de_passe), echecs = comptes.filter(c => c.erreur);
-  const copier = () => navigator.clipboard?.writeText(avecMdp.map(c => `${c.identifiant}\t${c.mot_de_passe}`).join('\n'));
-  return (
-    <div style={integre ? undefined : { position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(12,26,46,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+  // Prénoms saisis à côté des identifiants : ils vont dans le carnet de prénoms (ce navigateur seulement).
+  // Dans l'essai public (integre), les comptes sont imaginaires : rien n'est écrit sur l'ordinateur.
+  const enregistres = useCarnet(), [essaiNoms, setEssaiNoms] = useState({}), [liste, setListe] = useState('');
+  const nomDe = id => (integre ? essaiNoms[id.toLowerCase()] || '' : prenomDe(enregistres, id));
+  const noter = noms => (integre ? setEssaiNoms(v => ({ ...v, ...noms })) : ecrireCarnet({ ...carnet(), ...noms }));
+  const [saisie, setSaisie] = useState({});   // texte en cours de frappe : le carnet retire les espaces de fin, pas le champ
+  const ecrire = (id, v) => { setSaisie(x => ({ ...x, [id]: v })); noter({ [id.toLowerCase()]: v }); };
+  const coller = () => { const noms = repartirNoms(liste, avecMdp.map(c => c.identifiant)); if (!Object.keys(noms).length) return; setSaisie({}); noter(noms); setListe(''); };
+  const copier = () => navigator.clipboard?.writeText(avecMdp.map(c => [c.identifiant, c.mot_de_passe, nomDe(c.identifiant)].filter(Boolean).join('\t')).join('\n'));
+  const fenetre = (
+    <div style={integre ? undefined : { position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(12,26,46,.6)', fontFamily: 'Nunito, Inter, sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
     <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Mots de passe des élèves" style={{ ...styleBoite, border: '2px solid #f59e0b', background: '#fffbeb', maxWidth: 560, width: '100%', ...(integre ? {} : { maxHeight: '88vh', overflowY: 'auto' }), margin: 0 }}>
-      {onSuite && <ol data-assistant-classe style={{ display: 'flex', gap: 6, flexWrap: 'wrap', listStyle: 'none', margin: '0 0 10px', padding: 0, fontSize: 13.5, fontWeight: 700 }}>
-        {[['✓ Classe créée', '#166534'], ['2 · Distribuer les fiches', '#92400e'], ['3 · Première séance', '#475569']].map(([t, c]) => <li key={t} style={{ color: c }}>{t}{t[0] !== '3' ? ' ›' : ''}</li>)}
+      {premiere && <ol data-assistant-classe style={{ display: 'flex', gap: 6, flexWrap: 'wrap', listStyle: 'none', margin: '0 0 10px', padding: 0, fontSize: 13.5, fontWeight: 700 }}>
+        {[['✓ Classe créée', '#166534'], ['2 · Noter les prénoms et distribuer les fiches', '#92400e']].map(([t, c]) => <li key={t} style={{ color: c }}>{t}{t[0] === '✓' ? ' ›' : ''}</li>)}
       </ol>}
       <div style={{ fontWeight: 800, color: '#92400e', marginBottom: 6 }}><Pic n="warn"/>Mots de passe affichés une seule fois : imprimez ou copiez-les maintenant.</div>
-      <div style={integre ? { maxHeight: 230, overflowY: 'auto', marginBottom: 8 } : undefined} tabIndex={integre ? 0 : undefined}>
-      <table style={{ borderCollapse: 'collapse', fontSize: 14, marginBottom: integre ? 0 : 8 }}><tbody>
-        {comptes.map(c => <tr key={c.identifiant}><td style={td}><b>{c.identifiant}</b></td>
-          <td style={{ ...td, fontFamily: 'monospace' }}>{c.mot_de_passe || <span style={{ color: '#b91c1c' }}><Pic n="ko"/>{c.erreur}</span>}</td></tr>)}
+      <div data-noms-creation style={{ background: '#eef6ee', border: '2px solid #16a34a', borderRadius: 12, padding: '10px 12px', margin: '0 0 8px', color: '#0c1a2e', fontSize: 14, lineHeight: 1.5 }}>
+        <div style={{ fontWeight: 800, fontSize: 16 }}><Pic n="users"/> Mettez des prénoms sur ces identifiants</div>
+        <div>Vous retrouverez vos élèves par leur prénom dans tout votre espace, et il sera imprimé sur leur fiche. Les prénoms restent <b>sur cet ordinateur</b> : le site ne les reçoit jamais.</div>
+        <details style={{ marginTop: 6 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, color: '#14532d' }}>Coller toute la liste de la classe d’un coup</summary>
+          <p style={{ margin: '6px 0 4px', fontSize: 13 }}>Un élève par ligne, dans l’ordre voulu (par exemple la colonne des noms d’un tableur).</p>
+          <textarea value={liste} onChange={e => setListe(e.target.value)} rows={4} aria-label="Liste de la classe" data-noms-liste style={{ ...champ, width: '100%' }} />
+          <button type="button" onClick={coller} disabled={!liste.trim()} data-noms-remplir style={styleBouton(true, '#16a34a')}>Remplir les prénoms</button>
+        </details>
+      </div>
+      <div style={{ maxHeight: integre ? 230 : 'max(150px, 27vh)', overflowY: 'auto', marginBottom: 8 }} tabIndex={0}>
+      <table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%' }}>
+        <thead><tr style={{ textAlign: 'left', fontSize: 12.5, color: '#475569' }}><th style={td}>Identifiant</th><th style={td}>Mot de passe</th><th style={td}>Prénom (facultatif)</th></tr></thead><tbody>
+        {comptes.map(c => <tr key={c.identifiant}><td style={{ ...td, whiteSpace: 'nowrap' }}><b>{c.identifiant}</b></td>
+          <td style={{ ...td, fontFamily: 'monospace' }}>{c.mot_de_passe || <span style={{ color: '#b91c1c' }}><Pic n="ko"/>{c.erreur}</span>}</td>
+          <td style={{ ...td, padding: '2px 4px', width: '45%' }}><input value={saisie[c.identifiant] ?? nomDe(c.identifiant)} onChange={e => ecrire(c.identifiant, e.target.value)} maxLength={40} aria-label={`Prénom de ${c.identifiant}`} data-nom-creation={c.identifiant} placeholder="Prénom" style={{ ...champ, width: '100%', minWidth: 80, background: '#fff' }} /></td></tr>)}
       </tbody></table>
       </div>
       {!!echecs.length && <div style={{ color: '#b91c1c', fontSize: 13, marginBottom: 6 }}>Certains comptes n’ont pas pu être créés : relancez l’ajout d’élèves pour compléter.</div>}
@@ -123,11 +144,6 @@ export function Comptes({ classe, comptes, onFermer, onSuite, integre = false, s
         <button onClick={copier} style={styleBouton(false, '#475569')}><Pic n="clipboard"/>Copier (tableur)</button>
         <button onClick={onFermer} style={styleBouton(false, '#475569')}>J’ai noté les mots de passe, fermer</button>
       </div>
-      {onSuite && <div data-suite-premiere-classe style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #fde68a' }}>
-        <div style={{ fontWeight: 800, color: '#14532d', marginBottom: 4 }}>Étape suivante : votre première séance</div>
-        <div style={{ fontSize: 13.5, color: '#92400e', marginBottom: 8 }}>Choisissez votre chapitre, puis vos questions en 2 minutes, ou laissez-nous en tirer 5 sur ce que vous avez déjà traité. Les élèves répondent avec le téléphone et l’identifiant de leur fiche.</div>
-        <button onClick={onSuite} style={styleBouton(true, '#0b4f94')}>Lancer ma première séance express</button>
-      </div>}
       <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid #fde68a', fontSize: 13.5, color: '#92400e' }}>
         <div style={{ fontWeight: 700, marginBottom: 6 }}><Pic n="book"/>À distribuer avec les fiches : le guide de prise en main pour les élèves</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><BoutonsGuideEleve taille="petit" /></div>
@@ -135,6 +151,8 @@ export function Comptes({ classe, comptes, onFermer, onSuite, integre = false, s
     </div>
     </div>
   );
+  // Hors de la page (document.body) : sinon l'en-tête du site cache le haut de la fenêtre
+  return integre ? fenetre : createPortal(fenetre, document.body);
 }
 
 const css = `
@@ -399,7 +417,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [conservDispo, setConservDispo] = useState(false), [etabsServeur, setEtabsServeur] = useState([]);
   const [ncUai, setNcUai] = useState('');
-  const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
+  const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
   const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: demandeEnergy ? 'deux' : 'paillasse', deuxAns: false }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5);
   useEffect(() => {
     let vivant = true;
@@ -416,12 +434,8 @@ export function SimulationSuiviProf({ naviguer }) {
       const rejointes = await rest('rpc/accepter_invitations', { method: 'POST', corps: {} });
       if (Array.isArray(rejointes) && rejointes.length) setMsg(`Bienvenue : vous faites maintenant partie de ${rejointes.map(r => `la classe « ${r.classe} » (invitation de ${r.invite_par})`).join(', ')}.`);
     } catch { /* script 72 absent : rien à faire */ }
-    try { c = await rest('classes?select=id,nom,prefixe,prof_id,vie_classe,chapitres&order=cree_le'); setVieDispo(true); setChapDispo(true); }
-    catch {
-      setChapDispo(false);                                                                          // supabase/07-chapitre-et-ciblage.sql pas encore appliqué
-      try { c = await rest('classes?select=id,nom,prefixe,prof_id,vie_classe&order=cree_le'); setVieDispo(true); }
-      catch { c = await rest('classes?select=id,nom,prefixe,prof_id&order=cree_le'); setVieDispo(false); }   // supabase/05-vie-de-classe.sql pas encore appliqué
-    }
+    try { c = await rest('classes?select=id,nom,prefixe,prof_id,chapitres&order=cree_le'); setChapDispo(true); }
+    catch { c = await rest('classes?select=id,nom,prefixe,prof_id&order=cree_le'); setChapDispo(false); }   // supabase/07 pas encore appliqué
     // « site » de la classe (supabase/11-energy-at-school.sql) : lecture facultative, sans ce script on garde « paillasse »
     try { const sites = await rest('classes?select=id,site'); c = c.map(x => ({ ...x, site: sites.find(t => t.id === x.id)?.site || 'paillasse' })); setSiteDispo(true); } catch { setSiteDispo(false); }
     // « établissement » de la classe (supabase/13-classement.sql) : lecture facultative
@@ -508,7 +522,8 @@ export function SimulationSuiviProf({ naviguer }) {
     proteger(async () => {
       const r = await fonctionComptes('creer_classe', { nom: nc.nom, prefixe: nc.prefixe, nombre: Number(nc.nombre), ...(energy ? { site: nc.site } : {}) });
       const etabNouv = etabDispo ? etabCanonique(nc.etab === undefined ? etabSuggere : nc.etab, etabsConnus) : '';
-      if (etabNouv.length >= 2 && etabNouv.length <= 60) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { etablissement: etabNouv, ...(ncUai ? { etablissement_uai: ncUai } : {}) } }); } catch { /* indiquable ensuite dans Réglages */ } }
+      const uaiNouv = nc.etab === undefined ? uaiSuggere : ncUai;
+      if (etabNouv.length >= 2 && etabNouv.length <= 60) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { etablissement: etabNouv, ...(uaiNouv ? { etablissement_uai: uaiNouv } : {}) } }); } catch { /* indiquable ensuite dans Réglages */ } }
       if (nc.deuxAns && conservDispo) { try { await rest(`classes?id=eq.${r.classe.id}`, { method: 'PATCH', corps: { deux_ans: true } }); } catch { /* réglage modifiable ensuite dans Réglages */ } }
       if (demandeEnergy && nc.site !== 'paillasse') { setDemandeEnergy('cree'); oublierDemandeEnergy(); }
       await chargerClasses(r.classe.id); setComptes({ classe: r.classe.nom, liste: r.comptes, premiere: true }); setFormClasse(false); setNc({ nom: '', prefixe: '', nombre: 30, site: 'paillasse', deuxAns: false, etab: undefined }); setNcUai(''); setPrefixeSaisi(false);
@@ -530,11 +545,6 @@ export function SimulationSuiviProf({ naviguer }) {
     if (!window.confirm(`Retirer ${id} de la classe ? Son compte n’est pas supprimé : il garde ses étoiles et son niveau, et pourra rejoindre une autre classe. Ses documents et sa participation à la classe sont effacés.`)) return;
     proteger(async () => { await rest('rpc/retirer_de_la_classe', { method: 'POST', corps: { e: userId } }); await chargerClasse(classeId); setMsg(`${id} est retiré de la classe.`); });
   };
-  const basculerVie = actif => proteger(async () => {
-    await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { vie_classe: actif } });
-    setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, vie_classe: actif } : c)));
-    setMsg(actif ? 'Vie de classe activée : les élèves voient l’objectif collectif et les prouesses.' : 'Vie de classe désactivée.');
-  });
   const basculerClassement = actif => proteger(async () => {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { classement_classe: actif } });
     setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, classement_classe: actif } : c)));
@@ -581,6 +591,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const autresSansEtab = mesClasses.filter(c => c.id !== classeId && !(c.etablissement || '').trim());
   const etabsConnus = fusionnerEtabs(mesClasses.map(c => c.etablissement), etabsServeur);   // mes établissements d'abord, puis ceux des collègues
   const etabSuggere = (mesClasses.find(c => (c.etablissement || '').trim())?.etablissement || '').trim();
+  const uaiSuggere = uaiDuNom(mesClasses, etabSuggere);
   const supprimerClasse = () => {
     const saisie = window.prompt(`Supprimer la classe « ${classe.nom} », ses ${eleves.length} comptes et toutes leurs données ? Définitif.\nPour confirmer, tapez le préfixe : ${classe.prefixe}`);
     if (saisie !== classe.prefixe) return;
@@ -663,7 +674,7 @@ export function SimulationSuiviProf({ naviguer }) {
 
       {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, margin: '10px 2px' }}><Pic n="ko"/>{erreur}</div>}
       {msg && <div role="status" style={{ color: '#15803d', fontWeight: 600, margin: '10px 2px' }}><Pic n="ok"/>{msg}</div>}
-      {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} onSuite={comptes.premiere ? () => { noterEvenement('assistant_suite_express'); setComptes(null); ouvrir('direct'); } : undefined} /></div>}
+      {comptes && <div style={{ margin: '10px 0' }}><Comptes classe={comptes.classe} comptes={comptes.liste} onFermer={() => setComptes(null)} premiere={comptes.premiere} /></div>}
       {seanceCode && (
         <section data-seance-code style={{ margin: '12px 0 0' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
@@ -718,7 +729,7 @@ export function SimulationSuiviProf({ naviguer }) {
               </select></label>)}
           {etabDispo && (
             <label style={{ fontSize: 13, fontWeight: 700 }}>Établissement <span style={{ fontWeight: 400, color: KIT.txt2 }}>(facultatif)</span><br />
-              <ChampEtablissement id="etab-creation" valeur={nc.etab === undefined ? etabSuggere : nc.etab} uai={ncUai} onChange={(v, u) => { setNc({ ...nc, etab: v }); setNcUai(u); }} connus={etabsConnus} /></label>)}
+              <ChampEtablissement id="etab-creation" valeur={nc.etab === undefined ? etabSuggere : nc.etab} uai={nc.etab === undefined ? uaiSuggere : ncUai} onChange={(v, u) => { setNc({ ...nc, etab: v }); setNcUai(u); }} connus={etabsConnus} miennes={mesClasses} /></label>)}
           {conservDispo && (
             <label style={{ fontSize: 13, fontWeight: 700, display: 'flex', gap: 6, alignItems: 'center', minHeight: 36 }}>
               <input type="checkbox" data-deux-ans-creation checked={nc.deuxAns} onChange={e => setNc({ ...nc, deuxAns: e.target.checked })} style={{ width: 18, height: 18, accentColor: '#0b4f94' }} />
@@ -768,7 +779,7 @@ export function SimulationSuiviProf({ naviguer }) {
             <RappelPurge classes={classes} an={anPurge} onReglages={() => { ouvrir('reglages'); setTimeout(() => document.getElementById('sp-conserver')?.scrollIntoView({ block: 'start' }), 50); }} />)}
           {onglet === 'synthese' && <EncartEngagement key={`eng-${classe.id}`} classe={classe} occupe={occupe} onOuvrir={() => basculerClassement(true)} />}
           {onglet === 'synthese' && etabDispo && !bandeauMasque && !(classe.etablissement || '').trim() && (
-            <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} connus={etabsConnus} onPlusTard={() => setBandeauMasque(true)} />)}
+            <OuvrirClassement key={classe.id} classe={classe} suggestion={etabSuggere} autres={autresSansEtab} occupe={occupe} onOuvrir={ouvrirClassement} connus={etabsConnus} miennes={mesClasses} onPlusTard={() => setBandeauMasque(true)} />)}
 
           <div id="sp-panneau" role="tabpanel" aria-labelledby={`sp-onglet-${actif}`}>
           {onglet === 'synthese' && <SyntheseProf classe={classe} eleves={eleves} lignes={lignes} allerA={ouvrirDevoirs} onApercu={() => setApercu(true)} tp={tpDevoirs} sansCorrection={sansCorrection}
@@ -802,7 +813,6 @@ export function SimulationSuiviProf({ naviguer }) {
                   <div className="sp-resume" data-reglages-resume role="group" aria-label="État des réglages de la classe">
                     {past('sp-eleves', 'users', 'Comptes élèves', `${eleves.length} élève${eleves.length > 1 ? 's' : ''}`)}
                     {chapDispo && past('sp-chapitres', 'book', 'Chapitre en cours', nbChap ? `${nbChap} choisi${nbChap > 1 ? 's' : ''}` : 'Aucun : liste complète', nbChap ? 'ok' : '')}
-                    {vieDispo && past('sp-vie', 'trophy', 'Vie de classe', classe.vie_classe ? 'Activée' : 'Désactivée', classe.vie_classe ? 'ok' : '')}
                     {classDispo && past('sp-classement', 'trophy', 'Classement de la classe', classe.classement_classe ? 'Ouvert' : 'Fermé', classe.classement_classe ? 'ok' : '')}
                     {etabDispo && past('sp-etab', 'medal', 'Classement public', etab ? `Ouvert · ${etab}` : 'Fermé : établissement à indiquer', etab ? 'ok' : 'att')}
                     {siteDispo && (energy || (classe.site && classe.site !== 'paillasse')) && past('sp-site', 'globe', 'Site des élèves', site)}
@@ -841,28 +851,17 @@ export function SimulationSuiviProf({ naviguer }) {
                     <p className="sp-sous" data-chapitres-equipe style={{ marginTop: 8 }}>Chaque professeur de la classe choisit le sien. Les élèves voient aussi ceux de vos collègues : {autres.map(c => c.label).join(' · ')}.</p>); })()}
                 </details>
 
-                <div className="sp-bloc" id="sp-vie">
-                  <h4><Pic n="trophy"/>Vie de classe</h4>
-                  <p className="sp-sous">Un objectif collectif de la semaine et des « prouesses », sans classement. Les pseudos viennent d’une liste fixe, et chaque élève décide s’il apparaît.</p>
-                  {vieDispo ? (
+                {classDispo && <div className="sp-bloc" id="sp-classement">
+                  <h4><Pic n="trophy"/>Classement de la classe</h4>
                     <label className="sp-opt">
-                      <input type="checkbox" checked={!!classe.vie_classe} disabled={occupe} onChange={e => basculerVie(e.target.checked)} />
-                      <span><b>{classe.vie_classe ? 'Vie de classe activée' : 'Activer la vie de classe'}</b><small>Désactivée par défaut. Les élèves de « {classe.nom} » la voient dans l’onglet « Ma classe ».</small></span>
-                    </label>
-                  ) : (
-                    <div className="sp-opt desactive"><span><b>Pas encore disponible</b><small>À activer en exécutant <code>supabase/05-vie-de-classe.sql</code> dans Supabase (SQL Editor → Run).</small></span></div>
-                  )}
-                  {classDispo && (
-                    <label className="sp-opt" id="sp-classement">
                       <input type="checkbox" checked={!!classe.classement_classe} disabled={occupe} onChange={e => basculerClassement(e.target.checked)} />
                       <span><b>{classe.classement_classe ? 'Classement de la classe ouvert' : 'Classement de la classe fermé'}</b><small>Ouvert par défaut, sans rien à régler. Seuls les élèves de « {classe.nom} » (et vous) le voient, et seulement ceux qui ont choisi de montrer leur pseudo dans la classe. Décochez pour le fermer.</small></span>
                     </label>
-                  )}
-                </div>
+                </div>}
 
                 <div className="sp-bloc" id="sp-etab">
                   <h4><Pic n="medal"/>Établissement et classement public</h4>
-                  <EtablissementClasse key={`${classe.id}|${classe.etablissement || ''}`} classe={classe} dispo={etabDispo} occupe={occupe} onEnregistrer={enregistrerEtab} connus={etabsConnus} />
+                  <EtablissementClasse miennes={mesClasses} key={`${classe.id}|${classe.etablissement || ''}`} classe={classe} dispo={etabDispo} occupe={occupe} onEnregistrer={enregistrerEtab} connus={etabsConnus} />
                 </div>
               </section>
 

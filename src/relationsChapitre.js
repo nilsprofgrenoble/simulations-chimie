@@ -933,6 +933,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
   ],
   'sti2-materiaux': [
     "A = frac(N|Δt)",
+    "Δm = m_avant − m_après",
+    "E = Δm × c²",
+  ],
+  'sti2-acido-basique': [
+    "pH = −log [H₃O⁺]",
+    "[H₃O⁺] = 10^(−pH)",
   ],
   'sti1-lumiere': [
     "P = E × S",

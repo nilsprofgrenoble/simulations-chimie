@@ -6,7 +6,7 @@ import { ChoixDomaine } from "./ChoixDomaine";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « MON PSEUDO » (espace élève, onglet « Ma classe ») : UN SEUL endroit pour choisir son pseudo (liste fixe, aucun texte libre)
-//  et décider où il apparaît : dans sa classe (vie de classe) et/ou dans le classement public. Les deux accords sont distincts,
+//  et décider où il apparaît : dans sa classe et/ou dans le classement public. Les deux accords sont distincts,
 //  éteints par défaut. Si les scripts SQL 05 / 13 ne sont pas appliqués, les lignes correspondantes ne s'affichent pas.
 //  apercu : { moi } = exemple fixe (aperçu élève du professeur) : rien n'est lu ni écrit sur le serveur.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -35,7 +35,7 @@ const css = `
 export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme = false }) {
   const sess = useSession();
   const monId = sess?.user?.id, classeId = sess?.profil?.classe_id;
-  const exemple = apercu ? { moi: apercu.moi ? { adj: apercu.moi.adj, nom: apercu.moi.nom, visible: !!apercu.moi.visible, classement: false } : null, etab: 'Ton établissement', classe: 'Ta classe', vie: true, exclu: false } : undefined;
+  const exemple = apercu ? { moi: apercu.moi ? { adj: apercu.moi.adj, nom: apercu.moi.nom, visible: !!apercu.moi.visible, classement: false } : null, etab: 'Ton établissement', classe: 'Ta classe', ouvert: true, exclu: false } : undefined;
   const [etat, setEtat] = useState(exemple);              // undefined : chargement · null : indisponible
   const [version, setVersion] = useState(0);
   const [domaine, setDomaine] = useState('tout'), [idees, setIdees] = useState(() => propositions(4));
@@ -52,18 +52,16 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
         let c = [];
         try { c = await rest('classes?select=nom,etablissement,classement_classe'); }          // classement_classe : script 48
         catch { try { c = await rest('classes?select=nom,etablissement'); } catch { c = await rest('classes?select=nom'); } }
-        let vie = false;
-        try { vie = !!(await rest('rpc/classe_semaine', { method: 'POST', corps: { c: classeId } }))?.actif; } catch { /* vie de classe indisponible */ }
-        if (vivant) setEtat({ moi: p[0] || null, etab: (c[0]?.etablissement || '').trim(), classe: c[0]?.nom || '', vie, ouvert: !!c[0]?.classement_classe, exclu: !!p[0]?.exclu });
+        if (vivant) setEtat({ moi: p[0] || null, etab: (c[0]?.etablissement || '').trim(), classe: c[0]?.nom || '', ouvert: !!c[0]?.classement_classe, exclu: !!p[0]?.exclu });
       } catch { if (vivant) setEtat(null); }
     })();
     return () => { vivant = false; };
   }, [version, apercu, classeId]);
 
   if (!etat) return null;
-  const { moi, etab, classe, vie, exclu } = etat;
+  const { moi, etab, classe, exclu } = etat;
   const ouvert = !!etat.ouvert;                         // classement de la classe (script 48) : ouvert par défaut, le professeur peut le fermer
-  if (!vie && !etab && !ouvert && !apercu) {            // rien à décider tant que ni la vie de classe ni les classements ne sont ouverts
+  if (!etab && !ouvert && !apercu) {            // rien à décider tant qu’aucun classement n’est ouvert
     // dans l'onglet « Ma classe », on explique pourquoi rien n'apparaît (sinon l'élève croit à une panne)
     if (!expliquerSiFerme) return null;
     return (
@@ -123,10 +121,10 @@ export function MonPseudo({ naviguer, apercu = false, onChange, expliquerSiFerme
             <button type="button" className="mp-lien" onClick={() => { setIdees(propositions(4, Math.random, [], domaine)); setChange(true); }}>Changer</button>
           </div>
           <div className="mp-choix">
-            {(vie || ouvert) && (
+            {ouvert && (
               <label className="mp-case" style={vientDeChoisir && ouvert && !moi.visible ? { outline: '3px solid #f5a31a', outlineOffset: 2 } : undefined}>
                 <input type="checkbox" checked={!!moi.visible} disabled={occupe && !apercu} onChange={e => basculer('visible', e.target.checked)} />
-                <span><b>Montrer mon pseudo dans ma classe</b><small>Seuls les élèves de ta classe (et ton professeur) le voient{ouvert && vie ? ', dans le classement de la classe et dans les prouesses de la semaine' : ouvert ? ', dans le classement de la classe' : ', dans les prouesses de la semaine'}. Désactivé par défaut.</small></span>
+                <span><b>Montrer mon pseudo dans ma classe</b><small>Seuls les élèves de ta classe (et ton professeur) le voient, dans le classement de la classe. Désactivé par défaut.</small></span>
               </label>)}
             {etab ? (
               <label className="mp-case" style={vientDeChoisir && !moi.classement ? { outline: '3px solid #f5a31a', outlineOffset: 2 } : undefined}>

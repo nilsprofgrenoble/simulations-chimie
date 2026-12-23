@@ -7,7 +7,7 @@ import { Pic } from "../Pictos";
 // ═══════════════════════════════════════════════════════════════════════════
 //  « PSEUDO RAPIDE » : sur l'écran d'une séance en direct (attente, fin de séance), l'élève choisit son pseudo (liste fixe) et décide
 //  d'apparaître dans le top 5 de sa classe, sans quitter le jeu. Même table et mêmes règles que « Mon pseudo » (profil) :
-//  la case « visible » = pseudo montré à la classe et au professeur (top 5 des séances, prouesses de la semaine). Éteinte par défaut.
+//  la case « visible » = pseudo montré à la classe et au professeur (top 5 des séances, classement de la classe). Éteinte par défaut.
 //  Le classement public sur Internet n'est pas proposé ici : il reste dans le profil (engagement plus fort pour un mineur).
 //    onChange : appelé après un enregistrement (la fin de séance recharge alors le top 5)
 // ═══════════════════════════════════════════════════════════════════════════

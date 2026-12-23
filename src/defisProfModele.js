@@ -40,7 +40,6 @@ export const DEFIS = [
   { cle: 'a_reprendre', palier: 3, titre: 'Consulter « À reprendre en classe »', aide: 'Onglet « Accueil » de la classe → carte « À reprendre en classe » → « Voir tout ».' },
   { cle: 'direct_classement', palier: 4, titre: 'Projeter le classement de fin de séance', aide: 'À la fin d’une séance en direct : « Terminer et montrer le classement ».' },
   { cle: 'pseudos_classe', palier: 4, titre: 'Voir des élèves dans le classement de la classe', aide: 'Il est ouvert par défaut. Demandez aux élèves de choisir un pseudo et de cocher « Montrer mon pseudo dans ma classe » (onglet « Ma classe » de leur espace). Il suffit de 5 élèves, ou de la moitié d’une petite classe.' },
-  { cle: 'vie_classe', palier: 4, titre: 'Activer la vie de classe', aide: 'Onglet « Réglages » → « Vie de classe » → « Activer la vie de classe » : objectif collectif et prouesses de la semaine, sans classement individuel.' },
   { cle: 'classe_active', palier: 4, titre: 'Avoir la moitié de la classe active sur 30 jours', aide: 'Un devoir régulier et des Questions en direct font l’essentiel.' },
   { cle: 'classement_public', palier: 4, titre: 'Ouvrir le classement public', aide: 'Onglet « Réglages » → « Établissement et classement public » : indiquez l’établissement de la classe.' },
   { cle: 'devoir_cible', palier: 5, titre: 'Donner un devoir à quelques élèves seulement', aide: 'Dans le formulaire de devoir : choisissez les élèves concernés.' },
