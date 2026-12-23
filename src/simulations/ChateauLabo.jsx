@@ -56,9 +56,8 @@ function calculer(B, serie) {
   const t0 = serie ? Math.max(serie.t[0], Math.min(tFin, B.t0)) : 0;
   const duree = B.duree || (serie ? Math.max(60, tFin - t0) : 900);
   const h0 = serie ? serie.h[indiceA(serie, t0)] : B.h0;
-  const uDe = serie ? t => serie.u[indiceA(serie, t0 + t)] : null;
-  const commande = B.commande === 'mesure' && !(serie && serie.u.some(x => x === 1 || x === 0)) ? 'marche' : B.commande;
-  const modele = M.simuler(p, { h0, duree: Math.min(duree, 4000), commande, bas: B.bas, haut: B.haut, uDe });
+  const u0 = serie ? serie.u[indiceA(serie, t0)] : null;
+  const modele = M.simuler(p, { h0, duree: Math.min(duree, 4000), commande: B.commande, bas: B.bas, haut: B.haut, u0, strict: true });
   let em = NaN;
   if (serie) { const tm = [], hm = []; serie.t.forEach((t, i) => { const r = t - t0; if (r >= 0 && r <= duree) { tm.push(r); hm.push(serie.h[i]); } }); em = M.ecartMoyen(modele, tm, hm); }
   return { p, t0, duree, h0, modele, em };
@@ -150,7 +149,6 @@ function Banc({ B, setB, D, R, live, vis = TOUT, setFichier, tCur = null, etroit
       {v('commande') && <label style={{ display: 'block', marginBottom: 8 }}><span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Pompe du modèle (u = 1 en marche, 0 arrêtée)</span>
         <select value={B.commande} onChange={e => maj({ commande: e.target.value })} style={{ width: '100%', minHeight: 42, fontSize: 14.5, borderRadius: 8, border: `1px solid ${KIT.bord}`, padding: '4px 8px' }}>
           <option value="arret">arrêtée</option><option value="marche">en marche</option>
-          <option value="mesure" disabled={!(serie && serie.u.some(x => x === 1 || x === 0))}>comme la vraie pompe (état mesuré)</option>
           <option value="tor">tout ou rien, avec les seuils du modèle</option></select></label>}
       {v('seuils') && B.commande === 'tor' && <>
         <Reglage nom="Seuil bas" valeur={B.bas} onChange={x => maj({ bas: Math.min(x, B.haut) })} min={1} max={34} pas={0.5} unite="cm" couleur={COUL.bas}/>
@@ -232,7 +230,7 @@ export function SimulationChateauLabo() {
   useSignalerMode(mode);
   const [suiviD, noterD] = useCompteurDefi();
   const [B, setB] = useEtatPersistant(CLE_B, INIT);
-  const [Bx, setBx] = useState(() => ({ ...INIT, source: tpUrl ? 'carte' : 'demo', robinet: true, commande: tpUrl ? 'mesure' : 'tor', essai: tpUrl ? -1 : 0, duree: 0 }));
+  const [Bx, setBx] = useState(() => ({ ...INIT, source: tpUrl ? 'carte' : 'demo', robinet: true, commande: 'tor', essai: tpUrl ? -1 : 0, duree: 0 }));
   const [fichier, setFichier] = useState(null);
   const [parc, setParc] = useEtatPersistant('chateau2-parcours-choix', 1);
   const [g1, setG1] = useEtatPersistant('chateau2-guide-p1', VIDE), [g2, setG2] = useEtatPersistant('chateau2-guide-p2', VIDE);
@@ -266,6 +264,10 @@ export function SimulationChateauLabo() {
   const sb = s ? s.bas : NaN, sh = s ? s.haut : NaN;
   const seuilsCopies = Number.isFinite(sb) && Number.isFinite(sh) && Math.abs(B.bas - sb) <= 0.25 && Math.abs(B.haut - sh) <= 0.25;
   const proche = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 0.1 * b;
+  // en exploration, le modèle reprend tout seul les seuils envoyés par la carte : il applique le même programme qu'elle
+  const [seuilsRecus, setSeuilsRecus] = useState('');
+  const cleSeuils = enExplore && Number.isFinite(sb) && Number.isFinite(sh) ? `${sb};${sh}` : '';
+  if (cleSeuils && cleSeuils !== seuilsRecus) { setSeuilsRecus(cleSeuils); setBx(b => ({ ...b, bas: sb, haut: sh })); }
   const vis = (...k) => new Set(['graphe', ...k]);
   const ec1 = ec ? `Δt = ${nb(ec.dt, 1)} s et Δh = ${nb(ec.dh, 2)} cm` : 'Δt = … et Δh = …';
 
@@ -417,7 +419,7 @@ export function SimulationChateauLabo() {
   const aEssayer = (
     <Section titre="À essayer (questions pour explorer)" ouvert={ouv.essayer} onBascule={() => setOuv(o => ({ ...o, essayer: !o.essayer }))}>
       {indicesProfond(<ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Pompe « comme la vraie pompe » : le modèle suit-il chaque montée et chaque descente ? Sinon, quel débit faut-il retoucher ?</li>
+        <li>Le modèle applique le même programme que la carte : ses montées et ses descentes ont-elles les mêmes pentes que la mesure ? Sinon, quel débit faut-il retoucher ?</li>
         <li>Rapprochez les deux seuils jusqu’à n’en faire qu’un : que devient la bande « pompe » ?</li>
         <li>Augmentez Q_s jusqu’à Q_p : que fait la régulation ?</li>
         <li>Changez la section S de 10 % : qu’est-ce qui change sur le modèle, et qu’est-ce qui ne change pas ?</li>
@@ -480,8 +482,7 @@ export function SimulationChateauLabo() {
             <strong>Comment s’en servir</strong>
             {indicesProfond(<ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
               <li>Choisissez l’essai, puis « Placer l’origine des temps » au début de la phase à étudier : le modèle part de la hauteur mesurée à cet instant.</li>
-              <li>Choisissez la commande de la pompe du modèle, puis réglez Q_p et Q_s à la main jusqu’à ce que la courbe orange recouvre les points bleus.</li>
-              <li>« Comme la vraie pompe » fait suivre au modèle l’état mesuré de la pompe : on compare alors seulement les débits.</li>
+              <li>Gardez la pompe du modèle en « tout ou rien », puis réglez Q_p et Q_s à la main jusqu’à ce que la courbe orange recouvre les points bleus.</li>
               <li>Jouez le modèle : la cuve se remplit et se vide comme lui.</li>
             </ol>)}
             {!live.essais.length && lienArduino}

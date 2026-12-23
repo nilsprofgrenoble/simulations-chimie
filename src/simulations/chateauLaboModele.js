@@ -67,12 +67,13 @@ function pasRK4(h, u, p, dt) {
 //   'arret' (pompe arrêtée), 'marche' (pompe en marche), 'tor' (seuils bas et haut, décision toutes les PAS_MES s ; un seuil : bas = haut),
 //   'mesure' (la pompe du modèle suit l'état mesuré de la vraie pompe : uDe(t) donne 0 ou 1).
 // Renvoie des tableaux échantillonnés tous les `pas` secondes : t (depuis l'origine), h, u, et les instants de mise en marche.
-export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10, haut = 20, uDe = null, pas = PAS_MES } = {}) {
+export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10, haut = 20, uDe = null, pas = PAS_MES, u0 = null, strict = false } = {}) {
   const t = [], h = [], u = [], marches = [];
   const nSous = Math.max(1, Math.round(pas / DT)), dt = pas / nSous;
-  let x = Math.max(0, h0), uc = commande === 'marche' ? 1 : 0;
+  // u0 : état de la pompe à l'origine (entre les deux seuils, le programme garde cet état)
+  let x = Math.max(0, h0), uc = commande === 'marche' || (commande === 'tor' && u0 === 1) ? 1 : 0;
   const decider = (tt, mesure) => {
-    if (commande === 'tor') { if (mesure < bas) uc = 1; if (mesure > haut) uc = 0; }
+    if (commande === 'tor') { if (strict && bas < haut) { if (mesure <= bas) uc = 1; if (mesure >= haut) uc = 0; } else { if (mesure < bas) uc = 1; if (mesure > haut) uc = 0; } }
     else if (commande === 'mesure') uc = uDe ? (uDe(tt) ? 1 : 0) : 0;
     else uc = commande === 'marche' ? 1 : 0;
   };
@@ -84,7 +85,13 @@ export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10,
     if (uc === 1 && uAvant === 0) marches.push(tt);
     uAvant = uc;
     t.push(tt); h.push(x); u.push(uc);
-    if (i < N) for (let s = 0; s < nSous; s++) x = pasRK4(x, uc, p, dt);
+    if (i < N) for (let s = 0; s < nSous; s++) {
+      // strict : le modèle bascule dès que le seuil est atteint (pas seulement toutes les 0,5 s) : il ne dépasse pas les seuils
+      const deux = strict && commande === 'tor' && bas < haut;   // un seul seuil : on garde le relais qui claque toutes les 0,5 s
+      if (s && deux) decider(tt + s * dt, x);
+      x = pasRK4(x, uc, p, dt);
+      if (deux) { if (uc === 1 && x > haut && x < haut + 0.1) x = haut; else if (uc === 0 && x < bas && x > bas - 0.1) x = bas; }
+    }
   }
   return { t, h, u, marches };
 }
