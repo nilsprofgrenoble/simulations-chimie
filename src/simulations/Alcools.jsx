@@ -1,18 +1,18 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond } from "../commun";
 import { Pic } from "../Pictos";
 import * as A from "./alcoolsModele";
-import { SceneReaction } from "./TypeReactionScene";
+import MolVivante from "./MolVivante";
+import { SCENES } from "./alcoolsVivant";
 import { SvgDeshydratationCarte, SvgRolesCarte, SvgEquationCarte } from "./AlcoolsSchemas";
-import { useEtroit } from "./exploAnim";
 
 // ====================================================
 // SIM 355 — « Réactivité des alcools » (première STL, SPCL, Chimie et développement durable : réactions de synthèse).
 //  Idées : (1) un alcool chauffé en milieu acide perd H₂O (déshydratation) : alcène = alcool − H₂O ; (2) plusieurs carbones voisins différents donnent plusieurs alcènes ;
 //  (3) un mécanisme fourni (protonation, départ de l’eau, perte de H⁺) se lit avec les flèches courbes et donne l’équation en additionnant les étapes ; (4) catalyseur : consommé puis régénéré ; intermédiaire : formé puis consommé.
 //  Capacités visées (jamais affichées à l’élève) : déterminer la formule des produits de la déshydratation d’un alcool ; interpréter un mécanisme fourni et écrire l’équation ; repérer un catalyseur.
-//  Modèle : alcoolsModele.js (réutilise le moteur de dessin de la 354). Mécanisme simplifié d’un alcool tertiaire (carbocation).
+//  Modèle : alcoolsModele.js ; scènes : alcoolsVivant.js (molécules atome par atome). Mécanisme simplifié d’un alcool tertiaire (carbocation).
 // ====================================================
 const VIO = '#6d28d9';
 const SIM_ID = 355, CLE_GUIDE = 'alcools-guide-v1';
@@ -35,29 +35,23 @@ const OPTIONS = [
 const valDe = r => `${r[0] === 'g' ? 'g' : r === 's1' || r === 's3' ? 'subst' : 'desh'}|${r}`;
 const nomR = r => A.REACTIONS[r].titre || A.equation(r);
 
-function SceneAuto({ reaction, fleches = false }) {
-  const racine = useRef(null), etroit = useEtroit(racine, 760);
-  return <div ref={racine}><SceneReaction key={reaction + fleches} modele={A} reaction={reaction} etroit={etroit} fleches={fleches} noms={false} anim={fleches} aria={`Réaction : ${nomR(reaction)}.`}/></div>;
-}
 function PanneauAL({ cfg, complet = false }) {
-  const racine = useRef(null), etroit = useEtroit(racine, complet ? 560 : 760);
-  const [v, setV] = useState(valDe(cfg.r)), [fl, setFl] = useState(cfg.fleches !== false), [rejeu, setRejeu] = useState(0), [roles, setRoles] = useState(false), [rep, setRep] = useState(null);
+  const [v, setV] = useState(valDe(cfg.r)), [fl, setFl] = useState(cfg.fleches !== false), [roles, setRoles] = useState(false), [rep, setRep] = useState(null);
   const [grp, r] = v.split('|'), R = A.REACTIONS[r], meca = R.type === 'meca';
-  const choisir = x => { setV(x); setRep(null); setRoles(false); setRejeu(n => n + 1); };
+  const choisir = x => { setV(x); setRep(null); setRoles(false); };
   const suivant = () => { const e = A.MECAS[grp].etapes, i = e.indexOf(r); choisir(`${grp}|${e[(i + 1) % e.length]}`); };
   const esp = grp === 'g' ? null : A.ESPECES[grp];
   return (
-    <div ref={racine} style={{ overflowAnchor: 'none' }}>
-      <SceneReaction key={`${r}-${rejeu}-${fl}`} modele={A} reaction={r} etroit={etroit} fleches={fl && !!R.fleches} noms={complet || cfg.noms !== false}
-        aria={`Réaction : ${nomR(r)}. ${R.bilan}`}/>
+    <div style={{ overflowAnchor: 'none' }}>
+      <MolVivante key={r} def={SCENES[r]} marquer fleches={fl && !!SCENES[r].fleches}
+        aria={`Réaction : ${nomR(r)}. Molécules dessinées atome par atome.`}/>
       {R.titre && <div style={{ ...lbl, fontWeight: 700, marginTop: 6, textAlign: 'center' }}>{R.titre}</div>}
       {complet && <div style={{ marginTop: 10 }}>
         <label htmlFor="al-r" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 3 }}>Réaction ou étape à observer</label>
         <select id="al-r" value={v} onChange={e => choisir(e.target.value)} style={{ width: '100%', minHeight: 44, borderRadius: 8, border: `1.5px solid ${KIT.bord}`, fontSize: 14, padding: '0 8px', background: '#fff' }}>
           {OPTIONS.map(([g, l]) => <optgroup key={g} label={g}>{l.map(([x, e]) => <option key={x} value={x}>{e}</option>)}</optgroup>)}</select>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-          <button type="button" aria-pressed={fl} disabled={!R.fleches} onClick={() => { setFl(v => !v); setRejeu(n => n + 1); }} style={{ ...stylePetitBouton(fl, VIO), opacity: R.fleches ? 1 : 0.45 }}>Flèches courbes</button>
-          <button type="button" onClick={() => setRejeu(n => n + 1)} style={stylePetitBouton(false)}><Pic n="refresh"/>Rejouer</button>
+          {R.fleches && <button type="button" aria-pressed={fl} onClick={() => setFl(v => !v)} style={stylePetitBouton(fl, VIO)}>Flèches courbes</button>}
           {meca && <button type="button" onClick={suivant} style={stylePetitBouton(false, '#334155')}>Étape suivante</button>}
           {esp && <button type="button" aria-pressed={roles} onClick={() => setRoles(v => !v)} style={stylePetitBouton(roles, '#b45309')}>Rôle des espèces</button>}</div>
         <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4 }}>Les flèches courbes existent pour les étapes du mécanisme ; « Étape suivante » les enchaîne.</div>
@@ -91,7 +85,7 @@ export function SimulationAlcools() {
       tache: { type: 'qcm', q: 'Quelle molécule l’alcool perd-il lors de la déshydratation ?', options: ['une molécule d’eau H₂O', 'une molécule de dihydrogène H₂', 'un ion hydroxyde HO⁻ seul', 'un atome de carbone'], bonne: 0,
         expl: 'H et OH partent ensemble sous la forme d’une molécule d’eau. Le propène a un H₂O de moins que le propan-2-ol, et une liaison double C=C en plus.', indice: 'Comparez les formules C₃H₈O et C₃H₆ : que manque-t-il ?' } },
     { id: 'formule', titre: 'La formule de l’alcène',
-      texte: <>Pour trouver la formule du produit organique, on retire <strong>H₂O</strong> à la formule de l’alcool. La scène montre la déshydratation du <strong>pentan-3-ol</strong> C₅H₁₂O, qui donne un alcène.</>,
+      texte: <>Pour trouver la formule du produit organique, on retire <strong>H₂O</strong> à la formule de l’alcool. Appuyez sur « Réagir » : la scène montre la déshydratation du <strong>pentan-3-ol</strong> C₅H₁₂O, qui donne un alcène.</>,
       tache: { type: 'qcm', q: 'Quelle est la formule brute de l’alcène formé à partir du pentan-3-ol C₅H₁₂O ?', options: ['C₅H₁₀', 'C₅H₁₂', 'C₅H₈', 'C₅H₁₀O'], bonne: 0,
         expl: 'On retire H₂O : C₅H₁₂O − H₂O = C₅H₁₀. L’alcène a une liaison double ; C₅H₁₂ serait un alcane, sans liaison double.', indice: 'Alcène = alcool − H₂O : soustrayez 2 H et 1 O.' } },
     { id: 'cbeta', titre: 'Plusieurs carbones voisins',
@@ -194,7 +188,7 @@ export function SimulationAlcools() {
       <li><strong>Alcool tertiaire</strong> : le mécanisme proposé (protonation, départ de l’eau, carbocation, puis perte de H⁺ ou attaque de Br⁻) est celui d’un alcool tertiaire en milieu acide ; d’autres alcools suivent d’autres mécanismes, non étudiés ici.</li>
       <li><strong>Plusieurs alcènes</strong> : on indique tous les alcènes possibles sans prévoir le majoritaire ; les stéréoisomères Z et E ne sont pas distingués.</li>
       <li><strong>Déshydratation ou substitution</strong> : le même carbocation peut conduire aux deux ; ici on les relie au réactif (acide dont l’anion est peu nucléophile, ou HBr).</li>
-      <li><strong>Formules topologiques</strong> : les C et les H liés aux C ne sont pas écrits (sauf le H éliminé à l’étape 3) ; les doublets non liants sont des traits.</li>
+      <li><strong>Dessins</strong> : tous les atomes sont représentés, à plat ; les angles et les longueurs ne sont pas ceux des molécules réelles. Les doublets non liants sont des traits. L’animation montre quels atomes changent de partenaire, pas le trajet réel des molécules.</li>
       <li><strong>Calculs</strong> : masses molaires arrondies à 0,01 g/mol, transformation supposée totale (rendements fictifs dans les exercices), coefficients tous égaux à 1.</li>
     </ul>)}</Section></div>);
   const aEssayer = (
@@ -217,7 +211,8 @@ export function SimulationAlcools() {
     </Section>);
 
   const cfg = enGuide ? DEF[idE] : null;
-  const scDefi = defi && (defi.genre === 'formule' ? <SceneAuto reaction={VUE[defi.d.a]}/> : <SceneAuto reaction={A.MECAS[defi.d.m].etapes[defi.etape || 0]} fleches/>);
+  const rDefi = defi && (defi.genre === 'formule' ? VUE[defi.d.a] : A.MECAS[defi.d.m].etapes[defi.etape || 0]);
+  const scDefi = defi && <MolVivante key={rDefi} def={SCENES[rDefi]} fleches manipulable={false} lecture={defi.genre !== 'formule'} aria={`Schéma : ${nomR(rDefi)}.`}/>;
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       <style>{`

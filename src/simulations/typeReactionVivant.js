@@ -1,9 +1,9 @@
 // Molécules « vivantes » de la simulation 354 : mêmes atomes (mêmes identifiants) avant et après, pour que l’œil suive chacun d’eux.
 import { molecule } from "./molVivanteModele.js";
 
-const Z = i => [0.87 * i, i % 2 ? -0.25 : 0.25];
-const L = (id, el, p, o) => [id, el, p[0], p[1], o];
-const chaine = ids => ids.slice(1).map((b, i) => [ids[i], b, 1]);
+export const Z = i => [0.87 * i, i % 2 ? -0.25 : 0.25];
+export const L = (id, el, p, o) => [id, el, p[0], p[1], o];
+export const chaine = ids => ids.slice(1).map((b, i) => [ids[i], b, 1]);
 
 const ho = molecule({ nom: 'ion hydroxyde', lourds: [['Ob', 'O', 0, 0, { h: ['Hb'], hA: [180], lp: 3, q: -1, lpA: [0, -90, 90], qA: -135 }]] });
 // la même base, tournée pour présenter son doublet vers la gauche
@@ -19,7 +19,7 @@ const h2 = molecule({ nom: 'dihydrogène', lourds: [['Ha', 'H', 0, 0], ['Hc', 'H
 const propene = (ordre, extra1, extra2) => molecule({ nom: ordre === 2 ? 'propène' : 'propane', lourds: [L('C1', 'C', Z(0), { h: ['H1', 'H2', ...extra1] }), L('C2', 'C', Z(1), { h: ['H4', ...extra2] }), L('C3', 'C', Z(2), { h: ['H6', 'H7', 'H8'] })], liaisons: [['C1', 'C2', ordre], ['C2', 'C3', 1]] });
 const ethanal = molecule({ nom: 'éthanal', lourds: [L('C1', 'C', Z(0), { h: ['H1', 'H2', 'H3'] }), L('C2', 'C', Z(1), { h: ['H4'] }), L('O', 'O', Z(2), { lp: 2 })], liaisons: [['C1', 'C2', 1], ['C2', 'O', 2]] });
 const ethanol = molecule({ nom: 'éthanol', lourds: [L('C1', 'C', Z(0), { h: ['H1', 'H2', 'H3'] }), L('C2', 'C', Z(1), { h: ['H4', 'Ha'] }), L('O', 'O', Z(2), { h: ['Hc'], hA: [-30], lp: 2 })], liaisons: [['C1', 'C2', 1], ['C2', 'O', 1]] });
-const penta = (ordre, hC, hO) => molecule({ nom: ordre === 2 ? 'pentan-3-one' : 'pentan-3-ol', lourds: [
+export const penta = (ordre, hC, hO) => molecule({ nom: ordre === 2 ? 'pentan-3-one' : 'pentan-3-ol', lourds: [
   L('C1', 'C', Z(0), { h: ['H1', 'H2', 'H3'] }), L('C2', 'C', Z(1), { h: ['H4', 'H5'] }), L('C3', 'C', Z(2), { h: hC }), L('C4', 'C', Z(3), { h: ['H6', 'H7'] }), L('C5', 'C', Z(4), { h: ['H8', 'H9', 'H10'] }),
   ['O', 'O', 1.74, 1.25, { lp: 2, h: hO, hA: hO.length ? [30] : undefined }]], liaisons: [...chaine(['C1', 'C2', 'C3', 'C4', 'C5']), ['C3', 'O', ordre]] });
 
@@ -28,7 +28,7 @@ const bromo2 = molecule({ nom: '2-bromopropane', lourds: [L('C1', 'C', Z(0), { h
 const propeneE = molecule({ nom: 'propène', lourds: [L('C1', 'C', Z(0), { h: ['H1', 'H3'] }), L('C2', 'C', Z(1), { h: ['H4'] }), L('C3', 'C', Z(2), { h: ['H6', 'H7', 'H8'] })], liaisons: [['C1', 'C2', 2], ['C2', 'C3', 1]] });
 const eau = h => molecule({ nom: 'eau', lourds: [['Ob', 'O', 0, 0, { h: ['Hb', h], hA: [145, 35], lp: 2, lpA: [-55, -125] }]] });
 const HEX = Array.from({ length: 6 }, (_, k) => [1.0 * Math.cos(((-90 + 60 * k) * Math.PI) / 180), 1.0 * Math.sin(((-90 + 60 * k) * Math.PI) / 180)]);
-const cyclo = (ol) => {
+export const cyclo = (ol) => {
   const hs = i => (i === 0 ? ['Ha1'] : i === 1 ? (ol ? ['Hb1', 'Hb2'] : ['Hb2']) : [`H${i}a`, `H${i}b`]);
   // les H d’un cycle sont tournés vers l’extérieur, serrés autour du rayon pour ne pas toucher ceux du voisin
   const rayon = i => -90 + 60 * i;
@@ -37,7 +37,7 @@ const cyclo = (ol) => {
   if (ol) { lourds.push(['O', 'O', 0, -2, { h: ['Ho'], hA: [-30], lp: 2 }]); liaisons.push(['R0', 'O', 1]); }
   return molecule({ nom: ol ? 'cyclohexanol' : 'cyclohexène', lourds, liaisons });
 };
-const eauCyclo = molecule({ nom: 'eau', lourds: [['O', 'O', 0, 0, { h: ['Ho', 'Hb1'], hA: [145, 35], lp: 2, lpA: [-55, -125] }]] });
+export const eauCyclo = molecule({ nom: 'eau', lourds: [['O', 'O', 0, 0, { h: ['Ho', 'Hb1'], hA: [145, 35], lp: 2, lpA: [-55, -125] }]] });
 
 // acide-base : O de l’hydroxyle en bas à droite, H tourné vers le bas
 const acide = (ionise) => molecule({ nom: ionise ? 'ion éthanoate' : 'acide éthanoïque', lourds: [
