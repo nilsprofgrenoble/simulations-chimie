@@ -2,13 +2,6 @@
 .pe-hero { background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 34px 30px; }
 .pe-hero p { margin: 0; color: #3d4d63; font-size: 17px; line-height: 1.65; max-width: 62ch; }
 .pe-num { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #f5a31a; color: #3a2500; font: 800 17px 'Outfit', sans-serif; }
-.pe-niveaux { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.pe-niveaux a { display: flex; flex-direction: column; gap: 4px; background: #fff; border: 1px solid #d5dfeb; border-radius: 22px; padding: 18px 22px; text-decoration: none; color: #0c1a2e; }
-.pe-niveaux a:hover { border-color: #0b4f94; box-shadow: 0 2px 12px #0b4f9422; }
-.pe-niveaux b { font: 800 13px Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #0b4f94; }
-.pe-niveaux span { font: 800 18px 'Outfit', sans-serif; }
-.pe-niveaux small { color: #3d4d63; font-size: 14px; line-height: 1.5; }
-@media (max-width: 900px) { .pe-niveaux { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 480px) { .pe-hero { border-radius: 22px; padding: 22px 20px; } }
 
 /* Bandeau « créer mon compte » : le seul bloc coloré de la page, pour qu'on le voie. */
@@ -53,22 +46,11 @@
 
 /* Avec une classe : quatre étapes numérotées, boutons alignés en bas des cartes */
 .pe-intro { margin: 4px 4px 0; color: #3d4d63; font-size: 15.5px; line-height: 1.55; }
-.pe-arduino { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin: 14px 4px 0; padding: 14px 18px; border-radius: 12px; background: #ecfeff; border: 1.5px solid #67c6cc; color: #1c2430; }
-.pe-arduino b { color: #0f5359; font-size: 16.5px; }
-.pe-arduino p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; }
-.pe-arduino .ap-bouton { margin-top: 0; flex: none; white-space: nowrap; }
-@media (max-width: 760px) { .pe-arduino { flex-direction: column; align-items: stretch; text-align: left; } }
 .pe-parcours { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .pe-parcours .ap-carte .ap-bouton { margin-top: auto; }
 .pe-parcours .ap-carte p { margin-bottom: 8px; }
 @media (max-width: 760px) { .pe-parcours { grid-template-columns: minmax(0, 1fr); } }
 
 /* Toute l'équipe sur la même classe : schéma à gauche, texte à droite */
-.pe-equipe { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 26px; align-items: center; background: #fff; border: 1px solid #d5dfeb; border-radius: 28px; padding: 26px; }
-.pe-equipe-schema { width: 100%; max-width: 320px; height: auto; margin: 0 auto; display: block; }
-.pe-equipe h2 { font: 800 clamp(22px, 3vw, 28px)/1.15 'Outfit', sans-serif; letter-spacing: -.02em; margin: 12px 0 10px; color: #0c1a2e; }
-.pe-equipe p { margin: 0 0 10px; color: #3d4d63; font-size: 16px; line-height: 1.6; }
-.pe-equipe .ap-bouton { margin-top: 10px; }
-@media (max-width: 900px) { .pe-equipe { grid-template-columns: minmax(0, 1fr); padding: 18px; border-radius: 22px; } .pe-equipe-schema { max-width: 240px; } }
 
-#sans-compte, #avec-classe, #equipe { scroll-margin-top: 84px; }   /* sous l’en-tête du site quand on arrive par un lien d’ancre */
+#avec-classe { scroll-margin-top: 84px; }   /* sous l’en-tête du site quand on arrive par un lien d’ancre */
