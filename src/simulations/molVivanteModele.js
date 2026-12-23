@@ -22,9 +22,9 @@ export function directionsLibres(occupees, n) {
 }
 
 // Une molécule : lourds = [[id, élément, x, y, { h: ['id'…], q, lp, hA: [angles], lpA: [angles], qA: angle }]], liaisons = [[id, id, ordre]]
-export function molecule({ nom, sd, cy, lourds, liaisons = [] }) {
+export function molecule({ nom, sd, cy, abs, lourds, liaisons = [] }) {
   const atomes = {}, liens = liaisons.map(l => [...l]);
-  for (const [id, el, x, y, o = {}] of lourds) atomes[id] = { id, el, x, y, q: o.q || 0, lp: o.lp || 0, lpA: o.lpA, qA: o.qA, lab: o.lab };
+  for (const [id, el, x, y, o = {}] of lourds) atomes[id] = { id, el, x, y, q: o.q || 0, lp: o.lp || 0, lpA: o.lpA, qA: o.qA, lab: o.lab, v: o.v };
   for (const [id, , x, y, o = {}] of lourds) {
     const h = o.h || [];
     const occ = liaisons.filter(l => l[0] === id || l[1] === id).map(l => { const v = atomes[l[0] === id ? l[1] : l[0]]; return ang(v.x - x, v.y - y); });
@@ -35,7 +35,7 @@ export function molecule({ nom, sd, cy, lourds, liaisons = [] }) {
       liens.push([id, hid, 1]);
     });
   }
-  return { nom, sd, cy, atomes, liens };
+  return { nom, sd, cy, abs, atomes, liens };
 }
 
 export const boite = m => {
@@ -45,17 +45,25 @@ export const boite = m => {
 
 // Range des molécules côte à côte, centrées sur (0, 0) ; renvoie positions des atomes et place des signes « + »
 export function ranger(mols, ecart = 0.9) {
-  const bs = mols.map(boite), total = bs.reduce((s, b) => s + (b.x1 - b.x0), 0) + ecart * (mols.length - 1);
+  const rang = mols.filter(m => !m.abs); // les autres gardent la place donnée par abs = [x, y] (centre)
+  const bs = rang.map(boite), total = bs.reduce((s, b) => s + (b.x1 - b.x0), 0) + ecart * (rang.length - 1);
   let x = -total / 2;
   const pos = {}, plus = [], centres = [];
-  mols.forEach((m, i) => {
-    const b = bs[i], dx = x - b.x0, dy = -(m.cy ?? (b.y0 + b.y1) / 2); // cy : ligne de la molécule qui reste au centre
+  rang.forEach((m, k) => {
+    const i = mols.indexOf(m), b = bs[k], dx = x - b.x0, dy = -(m.cy ?? (b.y0 + b.y1) / 2); // cy : ligne de la molécule qui reste au centre
     for (const a of Object.values(m.atomes)) pos[a.id] = { ...a, x: a.x + dx, y: a.y + dy, mol: i };
     centres.push({ x: x + (b.x1 - b.x0) / 2, y: (b.y1 - b.y0) / 2 });
     x += b.x1 - b.x0;
-    if (i < mols.length - 1) { plus.push([x + ecart / 2, 0]); x += ecart; }
+    if (k < rang.length - 1) { plus.push([x + ecart / 2, 0]); x += ecart; }
   });
-  return { pos, plus, centres, largeur: total, hauteur: Math.max(...bs.map(b => b.y1 - b.y0)), liens: mols.flatMap(m => m.liens) };
+  mols.forEach((m, i) => {
+    if (!m.abs) return;
+    const b = boite(m), dx = m.abs[0] - (b.x0 + b.x1) / 2, dy = m.abs[1] - (b.y0 + b.y1) / 2;
+    for (const a of Object.values(m.atomes)) pos[a.id] = { ...a, x: a.x + dx, y: a.y + dy, mol: i };
+    centres[i] = { x: m.abs[0], y: (b.y1 - b.y0) / 2 };
+  });
+  const large = Math.max(total, ...mols.filter(m => m.abs).map(m => { const b = boite(m); return 2 * Math.abs(m.abs[0]) + b.x1 - b.x0; }));
+  return { pos, plus, centres, largeur: large, hauteur: Math.max(...mols.map(m => boite(m)).map(b => b.y1 - b.y0)), liens: mols.flatMap(m => m.liens) };
 }
 
 const cle = (i, j) => (i < j ? `${i}|${j}` : `${j}|${i}`);
@@ -97,7 +105,7 @@ export function etatA(R, t, decalage = null) {
     if (t <= CONTACT) { const u = lisse(t / CONTACT); x = a.x + (c.x - a.x) * u; y = a.y + (c.y - a.y) * u; }
     else { const u = lisse((t - CONTACT) / (1 - CONTACT)); x = c.x + (b.x - c.x) * u; y = c.y + (b.y - c.y) * u; }
     const fin = t >= CONTACT + 0.12, ref = fin ? b : a;
-    pos[id] = { id, el: a.el, lab: a.lab, x, y, q: ref.q, lp: ref.lp, lpA: ref.lpA, qA: ref.qA, mol: a.mol };
+    pos[id] = { id, el: a.el, lab: fin ? b.lab : a.lab, x, y, q: ref.q, lp: ref.lp, lpA: ref.lpA, qA: ref.qA, mol: a.mol };
     if (decalage && t === 0 && a.mol === R.def.mobile) { pos[id].x += decalage.dx; pos[id].y += decalage.dy; }
   }
   return pos;
@@ -119,7 +127,7 @@ export function controler(mols) {
   const erreurs = [];
   for (const m of mols) for (const a of Object.values(m.atomes)) {
     const v = m.liens.filter(l => l[0] === a.id || l[1] === a.id).reduce((s, l) => s + l[2], 0);
-    if (v !== valenceAttendue(a.el, a.q)) erreurs.push(`${m.nom} : ${a.el} ${a.id} a ${v} liaisons (charge ${a.q})`);
+    if (a.el === 'Os' ? v !== 8 && v !== 6 : v !== (a.v ?? valenceAttendue(a.el, a.q))) erreurs.push(`${m.nom} : ${a.el} ${a.id} a ${v} liaisons (charge ${a.q})`);
   }
   return erreurs;
 }
