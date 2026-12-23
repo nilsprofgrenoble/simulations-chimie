@@ -16,6 +16,8 @@ import {
   tirerPeintureMystere, ordreOptions, NOMS_VERDICT, SEUIL_RAPIDE, SEUIL_LENT,
 } from "./itt3Modele";
 
+import { SceneRheo } from "./Itt3Scene";
+import { useTemps } from "./itt3Temps";
 const SIM_ID = 218;
 declarerDefis(SIM_ID, [["principal", "La peinture mystère"]]);
 
@@ -125,6 +127,10 @@ function Exploration() {
   const modele = useMemo(() => serieModele(paramsDe(reg, n), { pas: 0.5, ...optsTest }), [reg, n, gh, d2, reel]); // eslint-disable-line react-hooks/exhaustive-deps
   const serie = reel ? DONNEES_3ITT[dbl ? "A" : src] : modele; // série dont on lit M1, M2, M3
   const xMax = debut3 + D3;
+  const lec = useTemps(xMax);
+  const fortT = lec.t > D1 && lec.t <= debut3;
+  const etaT = serie.reduce((m, q) => (Math.abs(q[0] - lec.t) < Math.abs(m[0] - lec.t) ? q : m))[1];
+  const rep = [{ x: lec.t, y: fortT ? (reel ? G_HAUT : gh) : G_BAS, c: COULEURS.fort }];
   const col = reel && !dbl ? COULEURS[src] : COULEURS.modele;
   const sEta = [];
   if (reel && pts) cles.forEach((k) => sEta.push({ pts: DONNEES_3ITT[k], c: COULEURS[k], marq: true, pointsSeuls: true }));
@@ -159,10 +165,11 @@ function Exploration() {
           {Object.entries(NOMS_SOURCES).map(([k, nom]) => <option key={k} value={k}>{nom}</option>)}
         </select>
       </label>
-      <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 2, color: KIT.txt }}>Gradient imposé</div>
-      <Graphe aria="Gradient de vitesse imposé au cours du temps" series={[{ pts: grad, c: COULEURS.fort, ep: 3 }]} x0={0} x1={xMax} y0={0.5} y1={1000} yLog xTitre="t (s)" yTitre="γ̇ (s⁻¹)" vh={170} />
+      <SceneRheo lec={lec} xMax={xMax} fort={fortT} g={fortT ? (reel ? G_HAUT : gh) : G_BAS} eta={etaT} etaRef={ref}/>
+      <div style={{ fontWeight: 700, fontSize: 14, margin: '10px 0 2px', color: KIT.txt }}>Gradient imposé</div>
+      <Graphe reperes={rep} aria="Gradient de vitesse imposé au cours du temps" series={[{ pts: grad, c: COULEURS.fort, ep: 3 }]} x0={0} x1={xMax} y0={0.5} y1={1000} yLog xTitre="t (s)" yTitre="γ̇ (s⁻¹)" vh={170} />
       <div style={{ fontWeight: 700, fontSize: 14, margin: "8px 0 2px", color: KIT.txt }}>Viscosité au cours du temps</div>
-      <Graphe aria="Viscosité au cours du temps : points mesurés et modèle" series={sEta} x0={0} x1={xMax} yLog={logY} {...(logY ? { y0: 100, y1: 100000 } : { y0: 0, y1: 30000 })} xTitre="t (s)" yTitre="η (mPa·s)" />
+      <Graphe reperes={[{ x: lec.t, y: etaT, c: col }]} aria="Viscosité au cours du temps : points mesurés et modèle" series={sEta} x0={0} x1={xMax} yLog={logY} {...(logY ? { y0: 100, y1: 100000 } : { y0: 0, y1: 30000 })} xTitre="t (s)" yTitre="η (mPa·s)" />
       <Legende items={[
         ...(reel && pts ? cles.map((k) => ({ c: COULEURS[k], nom: dbl ? `Peinture ${k} (points)` : "Points mesurés" })) : []),
         ...(mod && !dbl ? [{ c: COULEURS.modele, nom: "Courbe du modèle", tirets: true }] : []),
