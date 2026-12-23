@@ -40,7 +40,14 @@ export function SceneAmpoule({ groupes = [], pH = null, titre = '' }) {
       <rect x={x0 + 8} y={yO + 8} width="6" height={yB - yO - 24} rx="3" fill="#fff" opacity="0.55"/>
       <text x={x0 - 8} y={yO + 36} textAnchor="end" fontSize="16" fontWeight="700" fill={COL.orange}>organique</text>
       <text x={x0 - 8} y={yE + 36} textAnchor="end" fontSize="16" fontWeight="700" fill={COL.bleu}>eau</text>
-      {groupes.map((g, k) => (<g key={k}>
+      <style>{`
+        @keyframes eab-j { 0%, 100% { translate: 0 0; } 33% { translate: 2.4px -2px; } 66% { translate: -2px 1.8px; } }
+        .eab-j > * { animation: eab-j 2.2s ease-in-out infinite; }
+        .eab-j > *:nth-child(3n) { animation-delay: -.6s; animation-duration: 1.7s; }
+        .eab-j > *:nth-child(3n+1) { animation-delay: -1.2s; animation-duration: 2.7s; }
+        @media (prefers-reduced-motion: reduce) { .eab-j > * { animation: none; } }
+      `}</style>
+      {groupes.map((g, k) => (<g key={k} className="eab-j">
         {points(g.org, x0, yO, w, yE - yO, 3 * k + 1).map((p, i) => <Marque key={`o${i}`} forme={g.forme} x={p.x} y={p.y}/>)}
         {points(g.aq, x0, yE, w, yB - yE, 3 * k + 2).map((p, i) => <Marque key={`a${i}`} forme={g.forme} x={p.x} y={p.y}/>)}
       </g>))}

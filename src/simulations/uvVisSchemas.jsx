@@ -26,7 +26,7 @@ const NOMS_COULEURS = [[415, 'violet', 0], [472, 'bleu', 1], [532, 'vert', 0], [
 // ====================================================
 const X0 = 50, X1 = 390, YT = 24, YB = 190;
 const xl = lam => X0 + (lam - M.LAMBDA_MIN) / (M.LAMBDA_MAX - M.LAMBDA_MIN) * (X1 - X0);
-export function SpectreUV({ esp, c, l = M.L_CUVE, yMax = 1, curseur = null, compare = null, aria }) {
+export function SpectreUV({ esp, c, l = M.L_CUVE, yMax = 1, curseur = null, compare = null, aria, onLam = null }) {
   const id = useId().replace(/:/g, '');
   const norm = !!compare;                                     // superposition : chaque spectre est ramené à 1 au maximum
   const ymax = norm ? 1.2 : yMax;
@@ -36,8 +36,10 @@ export function SpectreUV({ esp, c, l = M.L_CUVE, yMax = 1, curseur = null, comp
   const p1 = trace(fonc(esp));
   const pas = ymax <= 1.5 ? 0.5 : 1, ticks = []; for (let a = 0; a <= ymax + 1e-9; a += pas) ticks.push(a);
   const lamTicks = [300, 400, 500, 600, 700];
+  const poser = ev => { const r = ev.currentTarget.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 400; onLam(Math.round(Math.min(M.LAMBDA_MAX, Math.max(M.LAMBDA_MIN, M.LAMBDA_MIN + (x - X0) / (X1 - X0) * (M.LAMBDA_MAX - M.LAMBDA_MIN))))); };
+  const gestes = onLam ? { onPointerDown: ev => { ev.currentTarget.setPointerCapture(ev.pointerId); poser(ev); }, onPointerMove: ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) poser(ev); } } : {};
   return (
-    <svg viewBox="0 0 400 276" role="img" aria-label={aria} style={{ width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto', background: '#fff', borderRadius: 8 }}>
+    <svg {...gestes} className={onLam ? 'sans-zoom' : undefined} viewBox="0 0 400 276" role="img" aria-label={aria} style={{ width: '100%', maxWidth: 480, height: 'auto', display: 'block', margin: '0 auto', background: '#fff', borderRadius: 8, ...(onLam ? { touchAction: 'pan-y', cursor: 'ew-resize', userSelect: 'none' } : {}) }}>
       <defs>
         <linearGradient id={`arc${id}`} x1={xl(380)} x2={xl(750)} y1="0" y2="0" gradientUnits="userSpaceOnUse">
           {ARC.map(([lam, col]) => <stop key={lam} offset={`${(lam - 380) / 370 * 100}%`} stopColor={col}/>)}

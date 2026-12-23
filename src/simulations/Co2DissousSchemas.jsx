@@ -23,6 +23,13 @@ export function SceneCO2({ flacons }) {
   return (
     <svg viewBox={`0 0 400 ${haut}`} style={base} role="img"
       aria-label={flacons.map(f => `${f.titre ?? ''} Gaz à ${nbKPa(f.P)} kilopascals de CO₂ au-dessus de l’eau. ${(f.lignes ?? []).map(l => l.texte).join(' ; ')}`).join(' — ')}>
+      <style>{`
+        @keyframes co2-j { 0%, 100% { translate: 0 0; } 33% { translate: 2.4px -2px; } 66% { translate: -2px 1.8px; } }
+        .co2-j > * { animation: co2-j 2.2s ease-in-out infinite; }
+        .co2-j > *:nth-child(3n) { animation-delay: -.6s; animation-duration: 1.7s; }
+        .co2-j > *:nth-child(3n+1) { animation-delay: -1.2s; animation-duration: 2.7s; }
+        @media (prefers-reduced-motion: reduce) { .co2-j > * { animation: none; } }
+      `}</style>
       {flacons.map((f, k) => {
         const cx = cxs[k], x0 = cx - w / 2, yH = 40, yL = 84, yB = 160, nG = clamp(Math.round(2 + 4 * Math.log10(f.P / 0.04)), 2, 18), nL = clamp(Math.round(1 + 2.4 * Math.log10(Math.max(f.c, 0.0132) / 0.0132)), 1, 10);
         return (<g key={k}>
@@ -36,9 +43,11 @@ export function SceneCO2({ flacons }) {
           <rect x={x0 + 6} y={yH + 8} width="5" height={yB - yH - 26} rx="2.5" fill="#fff" opacity="0.55"/>
           <path d={`M ${x0} ${yH} V ${yB - 12} q 0 12 12 12 H ${x0 + w - 12} q 12 0 12 -12 V ${yH}`} fill="none" stroke={COL.gris} strokeWidth="3.5" strokeLinecap="round"/>
           <line x1={x0 - 4} y1={yH} x2={x0 + w + 4} y2={yH} stroke={COL.gris} strokeWidth="5" strokeLinecap="round"/>
+          <g className="co2-j">
           {points(nG, x0, yH, w, yL - yH).map((p, i) => <circle key={`g${i}`} cx={p.x} cy={p.y} r="4.5" fill={COL.encre}/>)}
           {points(nL, x0, yL, w, yB - yL, 3).map((p, i) => <circle key={`l${i}`} cx={p.x} cy={p.y} r="4.5" fill={COL.encre}/>)}
           {f.ions > 0 && points(f.ions, x0, yL, w, yB - yL, 9).map((p, i) => <circle key={`i${i}`} cx={p.x} cy={p.y} r="4.5" fill="#fb923c" stroke={COL.orange} strokeWidth="1.5"/>)}
+          </g>
           {(f.lignes ?? []).map((l, j) => { const pw = petit ? 84 : n === 1 ? 210 : 184, y = 172 + j * 34; return (<g key={j}>
             <rect x={cx - pw / 2} y={y} width={pw} height="28" rx="8" fill="white" stroke={l.couleur ?? COL.eauB} strokeWidth="2.5"/>
             <text x={cx} y={y + 20} textAnchor="middle" fontSize={petit ? 16 : 17} fontWeight="800" fill={COL.encre}>{l.texte}</text>
