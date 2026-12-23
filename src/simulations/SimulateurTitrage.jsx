@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KIT, lireNombre, useEtatPersistant } from "../commun";
 import { useSession } from "../serveur";
+import { Pic } from "../Pictos";
 import { CLE_ARDUINO } from "../passerelleArduino";
 import { useMesuresArduino } from "./chateauLaboMesures";
 import { SOURCES, SYSTEMES } from "./simTitrageCatalogue";
@@ -279,6 +280,8 @@ export function SimulateurTitrage() {
   const minuterieMsg = useRef(null);   // un seul message à la fois : le nouveau n'est pas effacé par la minuterie de l'ancien
   const [etape, setEtape] = useState('becher'), [constOuv, setConstOuv] = useState(false), [exemples, setExemples] = useState(false);   // étape de réglage ouverte (1 bécher… 4 indicateur)
   const racine = useRef(null), Wp = useLargeur(racine), etroit = Wp < 860;
+  const [verse, setVerse] = useState(false), [goutte, setGoutte] = useState(0);
+  const [reduit] = useState(() => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const maj = f => setE(e => ({ ...e, ...f }));
   const lu = lireParams(E), erreur = lu.erreur, cleP = lu.p ? JSON.stringify(lu.p) : '';
   const p = useMemo(() => (cleP ? JSON.parse(cleP) : null), [cleP]);   // mêmes réglages → même objet (pas de recalcul inutile)
@@ -331,6 +334,28 @@ export function SimulateurTitrage() {
     return { ok: false, raison: sauts(derivees(loin)).some(V => V > Vmax) ? 'au-dela' : 'aucun' };
   }, [p, pts, grandeur, E.corrige, electrode, E.ref, px, Vmax, exclus]);
   const curseur = Math.min(curseurBrut, Vmax);   // burette raccourcie : le trait reste sur le graphique
+  // « Verser » : la burette coule d'elle-même, lentement là où la grandeur suivie varie vite (autour des sauts)
+  const vitesses = useRef({ pts, serie, Vmax });
+  useEffect(() => { vitesses.current = { pts, serie, Vmax }; });
+  useEffect(() => {
+    if (!verse) return undefined;
+    let id, avant = null;
+    const image = t => {
+      const dt = avant == null ? 0 : Math.min(0.05, (t - avant) / 1000); avant = t;
+      setCurseur(v0 => {
+        const { pts: L, serie: S, Vmax: fin } = vitesses.current, v = Math.min(v0, fin);
+        const ici = valeurPour(L, v, S.val), apres = valeurPour(L, Math.min(fin, v + 0.8), S.val);
+        const pente = Number.isFinite(ici) && Number.isFinite(apres) ? Math.abs(apres - ici) / (S.max - S.min || 1) : 0;
+        return Math.min(fin, v + dt * Math.max(0.2, 2.2 / (1 + 30 * pente)));
+      });
+      id = requestAnimationFrame(image);
+    };
+    id = requestAnimationFrame(image);
+    return () => cancelAnimationFrame(id);
+  }, [verse]);
+  const enCours = verse && !!p && curseur < Vmax;
+  if (verse && !enCours) setVerse(false);   // burette vide, ou réglages devenus incomplets
+  const placer = v => { setVerse(false); setCurseur(v); };
   const lecture = useMemo(() => {
     if (!p) return null;
     const q = pointUnique(p, curseur, exclus), rep = repartitionPoint(q);
@@ -342,11 +367,20 @@ export function SimulateurTitrage() {
   const teinteLue = ind && lecture ? teintePoint(ind, lecture.q) : null;
   // schéma du montage : teinte au curseur, teinte de la solution de la burette, valeur sur l'écran de l'appareil
   const couleurMontage = couleurSolution(lecture ? lecture.q : null, teinteLue && teinteLue.c ? teinteLue.c : null);
+  // teinte là où tombent les gouttes : comme s'il y avait un peu plus de titrant à cet endroit
+  const vImpact = enCours ? Math.min(Vmax, Math.round((curseur + 0.8) * 5) / 5) : null;
+  const couleurImpact = useMemo(() => {
+    if (vImpact == null) return null;
+    const q = pointUnique(p, vImpact, exclus), t = ind ? teintePoint(ind, q) : null;
+    return couleurSolution(q, t && t.c ? t.c : null).fond;
+  }, [p, vImpact, exclus, ind]);
   const cleBur = p ? `${p.burette.id}|${p.burette.c}` : '';
   const couleurBurette = useMemo(() => { if (!cleBur) return '#ffffff'; const [id, c] = cleBur.split('|'); try { return couleurSolution(pointUnique({ becher: [{ id, c: Number(c) }], V0: 1, Veau: 0, burette: { id, c: 0 } }, 0)).fond; } catch { return '#ffffff'; } }, [cleBur]);
+  // téléphone : quand on arrive avec un titrage tout prêt, la courbe passe juste sous le schéma (l'ordre ne change pas pendant qu'on compose)
+  const [courbeEnHaut, setCourbeEnHaut] = useState(() => !!p);
   const sansCompte = !useSession()?.profil;   // le tableur demande un compte : sans compte, « Copier le tableau » reste possible
   const flash = (t, duree = 5000) => { setMsg(t); clearTimeout(minuterieMsg.current); minuterieMsg.current = setTimeout(() => setMsg(''), duree); };
-  const chargerExemple = ex => { setE(e => ({ ...e, ...etatExemple(ex) })); setExemples(false); setCurseur(0); setGardees([]); flash(`Titrage chargé : ${ex.titre}. ${ex.note || 'Modifiez ce que vous voulez.'}`, ex.note ? 20000 : 5000); };
+  const chargerExemple = ex => { setE(e => ({ ...e, ...etatExemple(ex) })); setExemples(false); placer(0); setGardees([]); setCourbeEnHaut(true); flash(`Titrage chargé : ${ex.titre}. ${ex.note || 'Modifiez ce que vous voulez.'}`, ex.note ? 20000 : 5000); };
 
   const majBecher = (i, f) => maj({ becher: E.becher.map((x, j) => (j === i ? { ...x, ...f } : x)) });
   const suivi = { sigma: 'Suivi conductimétrique — ', E: 'Suivi potentiométrique — ', pX: `Suivi de ${nomPX(px)} — ` }[grandeur] || '';
@@ -531,10 +565,20 @@ export function SimulateurTitrage() {
     <p style={{ margin: '0 0 4px', fontSize: 12.5, color: KIT.txt2 }}>Touchez une zone numérotée du schéma ou une étape pour la régler.</p>
     <SchemaMontage V={p ? curseur : 0} Vb={Vmax} Vtot0={p ? volumeInitial(p) : 50} couleur={p ? couleurMontage : { fond: '#ffffff', voile: null }} couleurBurette={p ? couleurBurette : '#ffffff'} titrant={p ? reactif(p.burette.id)?.formule || '' : '?'}
       grandeur={grandeur} electrode={electrode} refSigle={sigleRef(E.ref)} valeur={p ? valAppareil : '—'} ionPX={px ? COMPOSANTS.get(px)?.f : ''} iseOk={ISE.has(px)}
-      etape={etape} faits={faits} onZone={setEtape} teinteIndic={ind && teinteLue && teinteLue.c ? teinteLue.c : null} nomIndic={ind ? ind.nom : ''}/>
-    {p && <p style={{ margin: '2px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Faites glisser le curseur de la courbe : la burette se vide, le bécher change de teinte.</p>}
-    {panneauEtapes}
+      etape={etape} faits={faits} onZone={setEtape} teinteIndic={ind && teinteLue && teinteLue.c ? teinteLue.c : null} nomIndic={ind ? ind.nom : ''}
+      verse={enCours} goutte={goutte} anime={!reduit} couleurImpact={couleurImpact}/>
+    {p && <div data-versement="1">
+      <div style={{ display: 'flex', gap: 6, justifyContent: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+        <button type="button" data-verser="1" aria-pressed={enCours} onClick={() => { if (enCours) setVerse(false); else { if (curseur >= Vmax) setCurseur(0); setVerse(true); } }}
+          style={{ ...petitBouton, background: ACCENT, borderColor: ACCENT, color: '#fff', minWidth: 112 }}><Pic n={enCours ? 'pause' : 'play'}/> {enCours ? 'Pause' : 'Verser'}</button>
+        <button type="button" data-goutte="1" disabled={curseur >= Vmax} onClick={() => { placer(Math.min(Vmax, Math.round((curseur + 0.05) * 100) / 100)); setGoutte(n => n + 1); }} style={petitBouton}><Pic n="drop"/> 1 goutte</button>
+        <button type="button" data-remplir="1" disabled={curseur === 0} onClick={() => { placer(0); setGoutte(0); }} style={petitBouton}><Pic n="refresh"/> Remplir</button>
+      </div>
+      <p style={{ margin: '4px 0 0', fontSize: 12.5, color: KIT.txt2, textAlign: 'center' }}>Ou faites glisser le trait sur la courbe.</p>
+    </div>}
+    {!(etroit && courbeEnHaut && p) && panneauEtapes}
   </section>;
+  const carteReglages = etroit && courbeEnHaut && p ? <section style={carte} data-bloc="reglages">{panneauEtapes}</section> : null;
   // réactions que le modèle ne calcule pas : prévenir au lieu de tracer une courbe trompeuse
   const alerteNonModelise = ascorbiqueNonModelise(p)
     ? 'Non modélisé : l’oxydation de l’acide ascorbique (vitamine C) par les ions fer(III) n’est pas dans le modèle. La courbe affichée ne décrit donc pas ce mélange.' : '';
@@ -554,7 +598,7 @@ export function SimulateurTitrage() {
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
         {!E.becher.length && <button type="button" onClick={() => { maj({ becher: [{ id: '', c: '0,100' }] }); setEtape('becher'); }} style={{ ...petitBouton, background: ACCENT, color: '#fff', borderColor: ACCENT, fontWeight: 700 }}>Commencer</button>}
         <button type="button" onClick={() => setExemples(true)} style={petitBouton}>Partir d’un titrage classique</button>
-        {dernier && <button type="button" data-reprendre="1" onClick={() => setE(e => ({ ...e, ...dernier }))} style={petitBouton}>Reprendre mon dernier titrage ({dernier.becher.filter(x => reactif(x.id)).map(x => reactif(x.id).formule).join(' + ')} par {reactif(dernier.burette.id).formule})</button>}
+        {dernier && <button type="button" data-reprendre="1" onClick={() => { setE(e => ({ ...e, ...dernier })); setCourbeEnHaut(true); }} style={petitBouton}>Reprendre mon dernier titrage ({dernier.becher.filter(x => reactif(x.id)).map(x => reactif(x.id).formule).join(' + ')} par {reactif(dernier.burette.id).formule})</button>}
       </div>
     </div> : erreur ? <p role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</p> : <>
               {!diag.ok && <p role="status" data-alerte-burette="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
@@ -567,7 +611,7 @@ export function SimulateurTitrage() {
                 {mesuresVisibles && mesures.grandeur === 'E' && ' La carte envoie la tension qu’elle mesure : choisissez la même électrode de référence que sur le montage pour comparer.'}</p>}
               {manquants.length > 0 && <p role="status" data-sigma-absente="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
                 Conductivité non simulée : la conductivité ionique molaire de {manquants.join(', ')} n’est pas dans les tables utilisées, et on n’invente pas de valeur. Choisissez la pH-métrie, ou d’autres espèces.</p>}
-              <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={setCurseur} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} zone={zoneInd} bande={bandeInd} nomInd={ind ? ind.nom : ''} formes={formes} etroit={etroit}
+              <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={placer} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} zone={zoneInd} bande={bandeInd} nomInd={ind ? ind.nom : ''} formes={formes} etroit={etroit}
                 serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''} mesures={mesuresVisibles}/>
               {lecture && <div data-lecture="1" aria-live="polite" style={{ marginTop: 8, padding: '8px 10px', background: KIT.fond, borderRadius: 10, fontSize: etroit ? 14.5 : 16, lineHeight: 1.5 }}>
                 <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : (conducti ? ecrireS(lecture.val) : ecrire(lecture.val, potentio ? 3 : 2)) + (serie.unite ? ' ' + serie.unite : '')}` : ''}</b>
@@ -650,6 +694,7 @@ export function SimulateurTitrage() {
       {etroit ? <div style={{ display: 'grid', gap: 10 }}>
         {carteMontage}
         {carteMesure}
+        {carteReglages}
         {p && carteExport}
         {blocReference}
       </div> : <div style={{ display: 'grid', gridTemplateColumns: 'minmax(330px, 380px) 1fr', gap: 14, alignItems: 'start' }}>
