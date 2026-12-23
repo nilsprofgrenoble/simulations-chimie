@@ -82,6 +82,14 @@ export default {
     { id: 'sti2pv-bilan', nom: 'Bilan de puissance et rendement', capacite: 'Réaliser le bilan de puissance pour déterminer le rendement d’une conversion photovoltaïque et d’une conversion photothermique.',
       refs: ['77:plausible:sti2pv-val-rendement', '77:plausible:sti2pv-val-capteur', '36:sti2pv-rendement'] },
   ],
+  'sti2-materiaux': [
+    { id: 'sti2rad-nature', nom: 'Radioactivité et rayonnements', capacite: 'Distinguer la radioactivité naturelle de la radioactivité artificielle. Citer les différents types de rayonnement radioactif et préciser la nature des particules émises.',
+      refs: ['34:sti2rad-sapp-detecteur', '37:prevoir:sti2rad-ana-ecran', '37:prevoir:sti2rad-ana-granite'] },
+    { id: 'sti2rad-activite', nom: 'Activité d’une source', capacite: 'Citer la définition de l’activité d’une source radioactive et indiquer son unité.',
+      refs: ['34:sti2rad-sapp-flacon', '77:plausible:sti2rad-val-compteur', '36:sti2rad-activite'] },
+    { id: 'sti2rad-demivie', nom: 'Demi-vie et comparaison', capacite: 'Exploiter la définition de la demi-vie d’une espèce radioactive. Comparer la décroissance radioactive de deux espèces connaissant leurs demi-vies respectives.',
+      refs: ['37:prevoir:sti2rad-ana-courbes', '37:prevoir:sti2rad-ana-bacs', '77:plausible:sti2rad-val-deux', '77:plausible:sti2rad-val-jour', '36:sti2rad-demivie'] },
+  ],
   'sti1-lumiere': [
     { id: 'sti1lum-recue', nom: 'Irradiance et puissance reçue', capacite: 'Utiliser un appareil pour déterminer ou mesurer une irradiance (ou éclairement énergétique, en W.m-2) : pyranomètre, solarimètre, etc. Calculer la puissance reçue par une surface, l’irradiance du rayonnement étant donnée.',
       refs: ['34:sti1lum-sapp-mat', '37:prevoir:sti1lum-ana-terrasse'] },
