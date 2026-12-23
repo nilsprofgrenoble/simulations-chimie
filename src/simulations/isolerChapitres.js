@@ -189,7 +189,7 @@ export const SPECS = {
   'tstl-pcm-energie': [`η = E_u/E_a | η - ; E_u J 10 900 ; E_a J 950 2000`, `E = P·t | E J ; P W 2 2000 ; t s 10 3600`],
   'tstl-pcm-energie-mecanique': [`W = F·d | W J ; F N 1 500 ; d m 0.5 50`, `E_pp = m·g·h | E_pp J ; m kg 0.1 100 ; ${G} ; h m 0.5 50`, `E_c = m·v²/2 | E_c J ; m kg 0.1 1500 ; v m·s⁻¹ 1 30`],
   'tstl-signaux': [`A = u_s/u_e | A - ; u_s V 0.5 10 ; u_e V 0.01 0.5`, `D = N/Δt | D bit·s⁻¹ ; N bit 1e3 1e6 ; Δt s 1 100`],
-  'tstl-thermique': [`Φ = K·S·ΔT_m | Φ W ; K W·m⁻²·K⁻¹ 50 1500 ; S m² 0.1 10 ; ΔT_m K 2 60`, `Φ = Δθ/R_th | Φ W ; Δθ K 5 40 ; R_th K·W⁻¹ 0.05 2`, `Q = m·c·ΔT | Q J ; m kg 0.1 5 ; c J·kg⁻¹·K⁻¹ 385 4180 ; ΔT K 2 60`],
+  'tstl-thermique': [`Φ = U·S·ΔT_m | Φ W ; U W·m⁻²·K⁻¹ 50 1500 ; S m² 0.1 10 ; ΔT_m K 2 60`, `Φ = Δθ/R_th | Φ W ; Δθ K 5 40 ; R_th K·W⁻¹ 0.05 2`, `Q = m·c·ΔT | Q J ; m kg 0.1 5 ; c J·kg⁻¹·K⁻¹ 385 4180 ; ΔT K 2 60`],
   'tstl-fluides': [`ΔP = ρ·g·h | ΔP Pa ; ρ kg·m⁻³ 800 13600 ; ${G} ; h m 0.2 10`, `Q_V = v·S | Q_V m³·s⁻¹ ; v m·s⁻¹ 0.3 4 ; S m² 2e-5 4e-3`, `Q_m = ρ·Q_V | Q_m kg·s⁻¹ ; ρ kg·m⁻³ 800 1300 ; Q_V m³·s⁻¹ 1e-4 1e-2`, `P_h = Q_V·ΔP | P_h W ; Q_V m³·s⁻¹ 1e-4 1e-2 ; ΔP Pa 1e4 5e5`],
   'tstl-cristallisation': [`η = m_c/m_th | η - ; m_c g 5 80 ; m_th g 85 120`, `ρ = m/V | ρ g·mL⁻¹ ; m g 5 80 ; V mL 5 100`],
   'tstl-distillation': [`n = m/M | n mol ; m g 1 80 ; M g·mol⁻¹ 18 180`, `x = n_i/n_t | x - ; n_i mol 0.1 4 ; n_t mol 4.1 10`],

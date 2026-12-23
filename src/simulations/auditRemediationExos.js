@@ -130,10 +130,10 @@ export const AUD_ANA = [
     ] } },
 
   // TSTL · Thermique : « Exploiter la relation entre la puissance thermique et l’écart de température moyen [...] ; estimer un coefficient global d’échange. »
-  // Erreur visée : croire que la puissance échangée est fixée par les débits seuls et ne dépend pas de K.
+  // Erreur visée : croire que la puissance échangée est fixée par les débits seuls et ne dépend pas de U.
   { id: 'aud-ana-echangeur-k', domaine: 'Transferts thermiques', titre: 'Un échangeur qui s’entartre : que devient la puissance ?',
     ...presenter({
-      contexte: NB('Un échangeur transfère de la chaleur entre deux fluides avec la relation P = K × S × ΔT_ml (K : coefficient global d’échange ; S : surface ; ΔT_ml : écart de température moyen entre les deux fluides). Au fil des mois, du tartre se dépose sur les parois : K diminue de moitié.'),
+      contexte: NB('Un échangeur transfère de la chaleur entre deux fluides avec la relation P = U × S × ΔT_ml (U : coefficient global d’échange ; S : surface ; ΔT_ml : écart de température moyen entre les deux fluides). Au fil des mois, du tartre se dépose sur les parois : U diminue de moitié.'),
       liste: [
         ['Hypothèse', 'S et ΔT_ml restent inchangés'],
       ],
@@ -141,15 +141,15 @@ export const AUD_ANA = [
     }),
     q: 'Que devient la puissance échangée ?',
     options: [
-      V('elle est divisée par 2, comme K', 'P est proportionnelle à K quand S et ΔT_ml ne changent pas : K divisé par 2, donc P divisée par 2.'),
-      F('elle ne change pas, car les débits restent les mêmes', 'Les débits fixent ce que les fluides peuvent échanger, mais la puissance réellement transférée dépend de K, S et ΔT_ml.'),
-      F('elle est multipliée par 2', 'Un dépôt de tartre gêne le transfert : K baisse, et P baisse avec lui.'),
-      F('elle est divisée par 4', 'P est proportionnelle à K, pas à K². Diviser K par 2 divise P par 2.'),
+      V('elle est divisée par 2, comme U', 'P est proportionnelle à U quand S et ΔT_ml ne changent pas : U divisé par 2, donc P divisée par 2.'),
+      F('elle ne change pas, car les débits restent les mêmes', 'Les débits fixent ce que les fluides peuvent échanger, mais la puissance réellement transférée dépend de U, S et ΔT_ml.'),
+      F('elle est multipliée par 2', 'Un dépôt de tartre gêne le transfert : U baisse, et P baisse avec lui.'),
+      F('elle est divisée par 4', 'P est proportionnelle à U, pas à U². Diviser U par 2 divise P par 2.'),
     ],
     justification: { q: 'Pourquoi ?', options: [
-      V('P est proportionnelle à K quand S et ΔT_ml ne changent pas', 'Dans P = K × S × ΔT_ml, K est un facteur simple : le diviser par 2 divise P par 2.'),
-      F('le dépôt de tartre ne change que la température des fluides, pas la puissance', 'Le tartre agit sur le transfert lui-même, donc sur K, et par conséquent sur la puissance échangée.'),
-      F('P est inversement proportionnelle à K : plus K est petit, plus P est grand', 'Dans la relation P = K × S × ΔT_ml, K multiplie : plus il est petit, plus P est petite.'),
+      V('P est proportionnelle à U quand S et ΔT_ml ne changent pas', 'Dans P = U × S × ΔT_ml, U est un facteur simple : le diviser par 2 divise P par 2.'),
+      F('le dépôt de tartre ne change que la température des fluides, pas la puissance', 'Le tartre agit sur le transfert lui-même, donc sur U, et par conséquent sur la puissance échangée.'),
+      F('P est inversement proportionnelle à U : plus U est petit, plus P est grand', 'Dans la relation P = U × S × ΔT_ml, U multiplie : plus il est petit, plus P est petite.'),
     ] } },
   // TSTL · Distillation : « Identifier les paramètres agissant sur le pouvoir séparateur des colonnes en exploitant une documentation. »
   // Erreur visée : confondre pouvoir séparateur (pureté du distillat) et quantité recueillie, ou ne regarder que la longueur de la colonne.
