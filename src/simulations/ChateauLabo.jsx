@@ -123,7 +123,7 @@ export function SimulationChateauLabo() {
       <StyleChateau/>
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, flexWrap: 'wrap' }}><OngletExercices simId={SIM_ID}/></div>
       <h2 style={{ margin: '6px 0', fontSize: 20, color: KIT.txt, fontWeight: 700 }}>Le modèle suit-il votre mesure ?</h2>
-      <div style={{ fontSize: 15, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Saisissez le débit de la pompe que vous avez mesuré, puis réglez le robinet jusqu’à ce que les <strong>descentes</strong> se superposent. Comparez ensuite les <strong>montées</strong>.</div>
+      <div style={{ fontSize: 15, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Indiquez la section de votre récipient et le débit de la pompe que vous avez mesurés, puis réglez le robinet jusqu’à ce que les <strong>descentes</strong> se superposent. Comparez ensuite les <strong>montées</strong>.</div>
 
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
         <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt2 }}>Mesures :</span>
@@ -154,15 +154,20 @@ export function SimulationChateauLabo() {
         <div style={{ ...petit, marginTop: 4 }}>Cliquez sur un point bleu pour faire repartir le modèle de là. Le modèle démarre et arrête sa pompe en même temps que la carte, et reste entre les seuils : comparez les <strong>pentes</strong>.</div>
       </>}
 
-      <div style={{ display: 'grid', gap: 10, gridTemplateColumns: etroit ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))', marginTop: 12 }}>
+      <div style={{ display: 'grid', gap: 10, gridTemplateColumns: etroit ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', marginTop: 12 }}>
         <div style={{ ...styleBoite, padding: 12 }}>
-          <div style={titreCarte}>1. Débit de la pompe (mesuré)</div>
+          <div style={titreCarte}>1. Section du récipient (mesurée)</div>
+          <label><input type="number" inputMode="decimal" value={montage.S} onChange={e => { setMontage(m => ({ ...m, S: e.target.value === '' ? '' : Number(e.target.value) })); setAuto(null); }} aria-label="Section du récipient, en centimètres carrés" style={champ}/> cm²</label>
+          <div style={petit}>Valeur supposée au départ : 400{NB}cm². Mesurez la vôtre (longueur × largeur à l’intérieur). Les débits ajustés en dépendent directement.</div>
+        </div>
+        <div style={{ ...styleBoite, padding: 12 }}>
+          <div style={titreCarte}>2. Débit de la pompe (mesuré)</div>
           <label><input value={mesurePompe} onChange={e => { setMesurePompe(e.target.value); setAuto(null); }} inputMode="decimal" placeholder="320" aria-label="Débit de la pompe mesuré, en litres par heure" style={champ}/> L/h</label>
           <div style={petit}>{tape > 0 ? '' : 'Saisissez votre mesure pour afficher le modèle. '}Mesure en kg/s ? Pour l’eau, 1{NB}kg/s = 3600{NB}L/h.</div>
           {caseBloquer('pompe', 'Bloquer à ma mesure')}
         </div>
         <div style={{ ...styleBoite, padding: 12 }}>
-          <div style={titreCarte}>2. Débit du robinet (à régler)</div>
+          <div style={titreCarte}>3. Débit du robinet (à régler)</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" onClick={() => regler(robinet - 5)} aria-label="Diminuer le débit du robinet" style={{ ...bouton(false), minWidth: 44, fontSize: 20 }}>−</button>
             <span style={{ ...champ, width: 80, display: 'inline-block' }}>{robinet}</span>
@@ -173,7 +178,7 @@ export function SimulationChateauLabo() {
           {caseBloquer('robinet', 'Bloquer cette valeur')}
         </div>
         <div style={{ ...styleBoite, padding: 12 }}>
-          <div style={titreCarte}>3. Vérifiez</div>
+          <div style={titreCarte}>4. Vérifiez</div>
           <button type="button" onClick={ajuster} disabled={!serie} style={{ ...bouton(true), opacity: serie ? 1 : 0.5 }}>Ajuster automatiquement</button>
           {erreur && serie && <div role="alert" style={{ ...petit, color: '#dc2626', fontWeight: 700 }}>{erreur}</div>}
           {auto ? <div role="status" style={{ ...petit, color: KIT.txt }}>Meilleurs réglages : pompe <strong>{nb(enLh(auto.Qp), 0)}{NB}L/h</strong>{bloque.pompe ? ' (bloquée)' : ''}, robinet <strong>{nb(enLh(auto.Qs), 0)}{NB}L/h</strong>{bloque.robinet ? ' (bloqué)' : ''}.{ecart !== null && <> Écart avec votre mesure de la pompe : <strong>{nb(ecart, 0)}{NB}%</strong>.</>}</div>
@@ -184,9 +189,9 @@ export function SimulationChateauLabo() {
       <div style={{ ...styleBoite, marginTop: 10 }}>
         <Section titre="Réglages du montage (professeur)" ouvert={ouvert} onBascule={() => setOuvert(o => !o)}>
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 14, color: KIT.txt }}>
-            {[['S', 'Section du réservoir', 'cm²'], ['bas', 'Seuil bas', 'cm'], ['haut', 'Seuil haut', 'cm']].map(([k, n, u]) => <label key={k}>{n} <input type="number" value={montage[k]} onChange={e => { setMontage(m => ({ ...m, [k]: e.target.value === '' ? '' : Number(e.target.value) })); setAuto(null); }} style={{ ...champ, fontSize: 15, width: 90, padding: '4px 8px' }}/> {u}</label>)}
+            {[['bas', 'Seuil bas', 'cm'], ['haut', 'Seuil haut', 'cm']].map(([k, n, u]) => <label key={k}>{n} <input type="number" value={montage[k]} onChange={e => { setMontage(m => ({ ...m, [k]: e.target.value === '' ? '' : Number(e.target.value) })); setAuto(null); }} style={{ ...champ, fontSize: 15, width: 90, padding: '4px 8px' }}/> {u}</label>)}
           </div>
-          <div style={petit}>La section de 400{NB}cm² est supposée : mesurez la vôtre. Les seuils envoyés par la carte remplacent ceux-ci. Le modèle suppose une section et des débits constants.</div>
+          <div style={petit}>Les seuils envoyés par la carte remplacent ceux-ci. Le modèle suppose une section et des débits constants.</div>
         </Section>
       </div>
     </div>
