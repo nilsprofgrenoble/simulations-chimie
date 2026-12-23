@@ -10,6 +10,16 @@ export default {
     { id: 'sti2spec-transmettre', nom: 'Intervalle de fréquences à transmettre', capacite: 'Déterminer l’intervalle de fréquence nécessaire pour transmettre un signal comportant un ensemble d’harmoniques choisis.',
       refs: ['77:plausible:sti2spec-val-enregistreur'] },
   ],
+  'sti2-em': [
+    { id: 'sti2ant-domaines', nom: 'Longueur d’onde et domaines des ondes', capacite: 'Positionner les domaines fréquentiels des ondes utilisés en communication sur une échelle de fréquence ou de longueur d’onde, à partir de données fournies.',
+      refs: ['34:sti2ant-sapp-echelle', '77:plausible:sti2ant-val-drone', '36:sti2ant-calcul'] },
+    { id: 'sti2ant-antenne', nom: 'Fréquence et taille d’une antenne', capacite: 'Relier le domaine de fréquence exploité à la dimension des antennes utilisées.',
+      refs: ['34:sti2ant-sapp-portail', '37:prevoir:sti2ant-ana-bateau', '37:prevoir:sti2ant-ana-tige', '77:plausible:sti2ant-val-talkie'] },
+    { id: 'sti2ant-transposer', nom: 'Plusieurs informations dans le même air', capacite: 'Associer qualitativement la transmission d’informations différentes dans un même milieu à une transposition fréquentielle.',
+      refs: ['37:prevoir:sti2ant-ana-micros', '77:plausible:sti2ant-val-porteuse'] },
+    { id: 'sti2ant-support', nom: 'Choisir entre radio et infrarouge', capacite: 'Mettre en œuvre une transmission d’informations par infrarouge ou onde radio.',
+      refs: ['37:prevoir:sti2ant-ana-porte'] },
+  ],
   'sti2-son': [
     { id: 'sti2spec-lire', nom: 'Lire un spectre : fondamental, harmoniques, composante continue', capacite: 'Exploiter un spectre d’amplitude d’un signal périodique pour déterminer la valeur absolue de la composante continue, l’amplitude et la fréquence du fondamental et des harmoniques présents.',
       refs: ['34:sti2spec-sapp-legende', '37:prevoir:sti2spec-ana-chargeur', '37:prevoir:sti2spec-ana-faible'] },

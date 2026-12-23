@@ -909,6 +909,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "f = frac(1|T)",
     "f_n = n·f",
   ],
+  'sti2-em': [
+    "λ = frac(c|f)",
+    "f = frac(c|λ)",
+    "ℓ = frac(λ|4)",
+    "ℓ = frac(λ|2)",
+  ],
   'sti2-son': [
     "f = frac(1|T)",
     "f_n = n·f",

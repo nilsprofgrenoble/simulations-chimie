@@ -76,6 +76,7 @@ const SimulationNiveauSti2d = paresseux(() => import("./simulations/Sti2dNiveau"
 const SimulationChoixSti2d = paresseux(() => import("./simulations/Sti2dChoix"), "SimulationChoixSti2d");
 const SimulationAccuSti2d = paresseux(() => import("./simulations/Sti2dAccu"), "SimulationAccuSti2d");
 const SimulationPacSti2d = paresseux(() => import("./simulations/Sti2dPac"), "SimulationPacSti2d");
+const SimulationAntennesSti2d = paresseux(() => import("./simulations/Sti2dAntennes"), "SimulationAntennesSti2d");
 const SimulationCorrosionSti1 = paresseux(() => import("./simulations/Sti1Corrosion"), "SimulationCorrosionSti1");
 const SimulationPileSti1 = paresseux(() => import("./simulations/Sti1Pile"), "SimulationPileSti1");
 const SimulationIsolationSti2d = paresseux(() => import("./simulations/Sti2dIsolation"), "SimulationIsolationSti2d");
@@ -1016,6 +1017,7 @@ const SIMULATIONS = [
   { id:473, label:"Régime sinusoïdal : puissance active, puissance apparente et facteur de puissance", niveau:"TSTI2D", icon:"📈", color:"#1d4ed8", component: SimulationPuissancesSti2d },   // Tle STI2D
   { id:474, label:"Spectre d’un signal périodique : fondamental, harmoniques et timbre", niveau:"TSTI2D", icon:"🎹", color:"#0e7490", component: SimulationSpectreSti2d },   // Tle STI2D
   { id:475, label:"Niveau sonore : décibels, oreille et protection auditive", niveau:"TSTI2D", icon:"🔊", color:"#4338ca", component: SimulationNiveauSti2d },   // Tle STI2D
+  { id:482, label:"Ondes électromagnétiques : longueur d’onde, domaines et taille d’une antenne", niveau:"TSTI2D", icon:"📡", color:"#0369a1", component: SimulationAntennesSti2d },   // Tle STI2D
   { id:480, label:"Pile ou accumulateur ? Énergie stockée et choix d’une batterie", niveau:"TSTI2D", icon:"🔋", color:"#1d4ed8", component: SimulationChoixSti2d },   // Tle STI2D
   { id:479, label:"Accumulateur : décharge, charge et bilan de matière", niveau:"TSTI2D", icon:"🔋", color:"#6d28d9", component: SimulationAccuSti2d },   // Tle STI2D
   { id:478, label:"Pile à combustible : du dihydrogène à l’électricité", niveau:"TSTI2D", icon:"💧", color:"#0f766e", component: SimulationPacSti2d },   // Tle STI2D
