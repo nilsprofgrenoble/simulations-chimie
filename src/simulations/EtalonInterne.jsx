@@ -1,6 +1,7 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef } from "react";
 import { Field, TabBtn, cardStyle, fmt, lireNombre, proche, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, ORANGE_GUIDE, avecIndices, FormuleEnLigne, IndiceDefi, OngletExercices } from "../commun";
+import InjectionVivante from "./InjectionVivante";
 import { Pic, AvecPicto } from "../Pictos";
 import { FicheRoleEI, FicheUnEtalon, FicheDilution, FicheRapports, FichePourcentage, FicheLimitesEI, FicheNI, FicheK, FicheCorrection, FicheChoix } from "./EtalonInterneFiches";
 
@@ -1016,6 +1017,7 @@ function ExplorationEtalonnage({ plotlyReady }) {
         ))}
       </div>
       <hr style={{margin:'0 0 20px',borderColor:'var(--color-border-tertiary)'}}/>
+      <InjectionVivante key={methode} methode={methode}/>
       <HypothesesEtalon methode={methode} defaut={false}/>
       {methode==='ei' && <SectionEtalonInterne plotlyReady={plotlyReady}/>}
       {methode==='ni' && <SectionNormalisationInterne plotlyReady={plotlyReady}/>}
