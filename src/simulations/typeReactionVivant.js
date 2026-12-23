@@ -7,7 +7,7 @@ export const chaine = ids => ids.slice(1).map((b, i) => [ids[i], b, 1]);
 
 const ho = molecule({ nom: 'ion hydroxyde', lourds: [['Ob', 'O', 0, 0, { h: ['Hb'], hA: [180], lp: 3, q: -1, lpA: [0, -90, 90], qA: -135 }]] });
 // la même base, tournée pour présenter son doublet vers la gauche
-const hoG = molecule({ nom: 'ion hydroxyde', lourds: [['Ob', 'O', 0, 0, { h: ['Hb'], hA: [0], lp: 3, q: -1, lpA: [180, -90, 90], qA: -45 }]] });
+export const hoG = molecule({ nom: 'ion hydroxyde', lourds: [['Ob', 'O', 0, 0, { h: ['Hb'], hA: [0], lp: 3, q: -1, lpA: [180, -90, 90], qA: -45 }]] });
 const ion = (id, el, nom) => molecule({ nom, lourds: [[id, el, 0, 0, { q: -1, lp: 4, lpA: [0, 90, 180, -90], qA: -45 }]] });
 const brop = (x, nom, el, idX) => molecule({ nom, lourds: [L('C1', 'C', Z(0), { h: ['H1', 'H2', 'H3'] }), L('C2', 'C', Z(1), { h: ['H4', 'H5'] }), L('C3', 'C', Z(2), { h: ['H6', 'H7'] }), L(idX, el, Z(3), x)], liaisons: chaine(['C1', 'C2', 'C3', idX]) });
 const bromopropane = brop({ lp: 3 }, '1-bromopropane', 'Br', 'Br');

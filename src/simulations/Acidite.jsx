@@ -1,11 +1,11 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond } from "../commun";
 import { Pic } from "../Pictos";
 import * as A from "./aciditeModele";
-import { SceneReaction } from "./TypeReactionScene";
+import MolVivante from "./MolVivante";
+import { SCENES } from "./aciditeVivant";
 import { SvgLabileCarte, SvgMesomerieCarte, SvgFlechesAcideCarte } from "./AciditeSchemas";
-import { useEtroit } from "./exploAnim";
 
 // ====================================================
 // SIM 356 — « Hydrogène labile et acidité » (première STL, SPCL, Chimie et développement durable : réactions de synthèse).
@@ -13,7 +13,7 @@ import { useEtroit } from "./exploAnim";
 //  (3) la base conjuguée d’un acide carboxylique est stabilisée par mésomérie (deux formes, charge sur deux O), pas celle d’un alcool : l’acide carboxylique est plus acide ;
 //  (4) mécanisme d’un acide carboxylique avec HO⁻ ou un ion alcoolate : deux flèches courbes (doublet de la base vers H, liaison O–H vers O).
 //  Capacités visées (jamais affichées à l’élève) : identifier l’H labile ; comparer les acidités par la mésomérie ; représenter par des flèches courbes la réaction d’un acide carboxylique avec HO⁻ ou un alcoolate.
-//  Modèle : aciditeModele.js (moteur de dessin de la 354, prop modele). pKa : ordres de grandeur annoncés dans les hypothèses.
+//  Modèle : aciditeModele.js ; scènes : aciditeVivant.js (molécules atome par atome). pKa : ordres de grandeur annoncés dans les hypothèses.
 // ====================================================
 const VIO = '#6d28d9';
 const SIM_ID = 356, CLE_GUIDE = 'acidite-guide-v1';
@@ -23,7 +23,7 @@ const ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const lbl = { fontSize: 14, color: KIT.txt, lineHeight: 1.5 };
 const DEF = {
   labile: { r: 'v_ethanol' }, acide: { r: 'v_propac' }, cede: { r: 'dis1', lia: true }, carbox: { r: 'dis2', lia: true }, meso: { r: 'm1', fleches: true }, compare: { r: 'c1' }, pourquoi: { r: 'c4' },
-  base: { r: 'b1', lia: true }, fleche1: { r: 'b1', fleches: true }, fleche2: { r: 'b1', fleches: true }, alcoolate: { r: 'b2', fleches: true },
+  base: { r: 'b1', lia: true }, fleche1: { r: 'b1', fleches: true, manip: false }, fleche2: { r: 'b1', fleches: true }, alcoolate: { r: 'b2', fleches: true },
 };
 const OPTIONS = [
   ['Perdre H⁺ : la base conjuguée', [['dis1', 'éthanol → éthanolate + H⁺'], ['dis2', 'acide propanoïque → propanoate + H⁺']]],
@@ -34,28 +34,24 @@ const OPTIONS = [
 ];
 const nomR = r => A.REACTIONS[r].titre || A.REACTIONS[r].reactifs.map(k => A.MOLS[k].nom).join(' ou ');
 
-function SceneAuto({ reaction, fleches = false, lia = false }) {
-  const racine = useRef(null), etroit = useEtroit(racine, 760);
-  return <div ref={racine}><SceneReaction key={reaction + fleches + lia} modele={A} reaction={reaction} etroit={etroit} fleches={fleches} liaisons={lia} noms={false} anim={fleches || lia} aria={`Schéma : ${nomR(reaction)}.`}/></div>;
-}
 function PanneauAC({ cfg, complet = false }) {
-  const racine = useRef(null), etroit = useEtroit(racine, complet ? 560 : 760);
-  const [r, setR] = useState(cfg.r), [fl, setFl] = useState(cfg.fleches !== false), [lia, setLia] = useState(!!cfg.lia), [rejeu, setRejeu] = useState(0);
+  const [r, setR] = useState(cfg.r), [fl, setFl] = useState(cfg.fleches !== false), [lia, setLia] = useState(!!cfg.lia);
   const R = A.REACTIONS[r], pk = [...new Set([...R.reactifs, ...R.produits])].filter(k => A.MOLS[k].pka);
-  const choisir = x => { setR(x); setRejeu(n => n + 1); };
+  const choisir = x => setR(x);
+  const vue = r[0] === 'v' || r[0] === 'c';
   return (
-    <div ref={racine} style={{ overflowAnchor: 'none' }}>
-      <SceneReaction key={`${r}-${rejeu}-${fl}-${lia}`} modele={A} reaction={r} etroit={etroit} fleches={fl && !!R.fleches} liaisons={lia && !!R.cassees} noms={complet || cfg.noms !== false}
-        aria={`Schéma : ${nomR(r)}. ${R.bilan || ''}`}/>
+    <div style={{ overflowAnchor: 'none' }}>
+      <MolVivante key={r} def={SCENES[r]} fleches={fl && !!SCENES[r].fleches} marquer={lia && (!!R.cassees || r === 'm1')} lecture={!vue} manipulable={!vue && cfg.manip !== false}
+        invite={r[0] === 'b' ? 'À vous : faites glisser la base entourée jusqu’à l’atome qu’elle capte.' : undefined}
+        aria={`Schéma : ${nomR(r)}. Molécules dessinées atome par atome.`}/>
       {R.titre && <div style={{ ...lbl, fontWeight: 700, marginTop: 6, textAlign: 'center' }}>{R.titre}</div>}
       {complet && <div style={{ marginTop: 10 }}>
         <label htmlFor="ac-r" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 3 }}>Que voulez-vous observer ?</label>
         <select id="ac-r" value={r} onChange={e => choisir(e.target.value)} style={{ width: '100%', minHeight: 44, borderRadius: 8, border: `1.5px solid ${KIT.bord}`, fontSize: 14, padding: '0 8px', background: '#fff' }}>
           {OPTIONS.map(([g, l]) => <optgroup key={g} label={g}>{l.map(([x, e]) => <option key={x} value={x}>{e}</option>)}</optgroup>)}</select>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-          <button type="button" aria-pressed={lia} disabled={!R.cassees} onClick={() => { setLia(v => !v); setRejeu(n => n + 1); }} style={{ ...stylePetitBouton(lia, '#c2410c'), opacity: R.cassees ? 1 : 0.45 }}>Liaison O–H qui se rompt</button>
-          <button type="button" aria-pressed={fl} disabled={!R.fleches} onClick={() => { setFl(v => !v); setRejeu(n => n + 1); }} style={{ ...stylePetitBouton(fl, VIO), opacity: R.fleches ? 1 : 0.45 }}>Flèches courbes</button>
-          <button type="button" onClick={() => setRejeu(n => n + 1)} style={stylePetitBouton(false)}><Pic n="refresh"/>Rejouer</button></div>
+          {R.cassees && <button type="button" aria-pressed={lia} onClick={() => setLia(v => !v)} style={stylePetitBouton(lia, '#c2410c')}>Liaison O–H du H labile</button>}
+          {R.fleches && <button type="button" aria-pressed={fl} onClick={() => setFl(v => !v)} style={stylePetitBouton(fl, VIO)}>Flèches courbes</button>}</div>
         <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 4 }}>La liaison O–H marquée est celle du H labile ; les flèches courbes existent pour la mésomérie et pour les réactions acide + base.</div>
         {R.bilan && <div role="status" aria-live="polite" style={{ marginTop: 8, fontSize: 14, fontWeight: 700, lineHeight: 1.5, color: '#334155' }}>{R.bilan}</div>}
         {pk.length > 0 && <div style={{ ...styleBoite, marginTop: 8 }}><div style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt, marginBottom: 2 }}>pKa (ordres de grandeur) : plus il est petit, plus l’acide est fort</div>
@@ -177,8 +173,8 @@ export function SimulationAcidite() {
     </div>);
   })();
   const scDefi = defi && (defi.genre === 'labile'
-    ? (defi.verifie && !defi.ok && defi.corr ? <SceneAuto reaction={A.LABILE[defi.d.k][0]} lia/> : null)
-    : <SceneAuto reaction={`${defi.d.p}${defi.d.inverse ? 'r' : ''}`}/>);
+    ? (defi.verifie && !defi.ok && defi.corr ? <MolVivante key={defi.d.k} def={SCENES[A.LABILE[defi.d.k][0]]} marquer lecture={false} manipulable={false} aria={`Schéma : ${A.LABILE[defi.d.k][1]}, liaison O–H marquée.`}/> : null)
+    : <MolVivante key={`${defi.d.p}${defi.d.inverse}`} def={SCENES[`${defi.d.p}${defi.d.inverse ? 'r' : ''}`]} lecture={false} manipulable={false} aria={`Schéma : ${nomR(`${defi.d.p}${defi.d.inverse ? 'r' : ''}`)}.`}/>);
 
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>
@@ -187,7 +183,7 @@ export function SimulationAcidite() {
       <li><strong>Mésomérie</strong> : les deux formes de l’ion propanoate sont deux écritures d’une même espèce, qui n’est ni l’une ni l’autre.</li>
       <li><strong>Stabilité et acidité</strong> : la mésomérie est l’argument retenu ici ; d’autres effets (effets inductifs, solvant) interviennent aussi dans la réalité.</li>
       <li><strong>Alcool et HO⁻</strong> : un alcool (pKa ≈ 16) ne réagit que très peu avec HO⁻ (pKa de H₂O ≈ 14) ; ce cas n’est pas étudié.</li>
-      <li><strong>Formules topologiques</strong> : seuls les H liés à O sont écrits ; les doublets non liants sont des traits.</li>
+      <li><strong>Dessins</strong> : tous les atomes sont représentés, à plat ; les angles et les longueurs ne sont pas ceux des molécules réelles. Les doublets non liants sont des traits. L’animation montre quels atomes changent de partenaire, pas le trajet réel des molécules.</li>
     </ul>)}</Section></div>);
   const aEssayer = (
     <Section titre="À essayer (questions pour explorer)" ouvert={ouv.essayer} onBascule={() => setOuv(o => ({ ...o, essayer: !o.essayer }))}>
