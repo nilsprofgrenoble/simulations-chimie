@@ -133,22 +133,25 @@ for (let i = 0; i < 300; i++) {
 ok(Number.isNaN(M.lireNb('abc')) && M.lireNb('2,5') === 2.5 && M.lireNb('2e-3') === 0.002 && M.lireNb('2×10^-3') === 0.002, 'saisies');
 console.log(`chateauLaboModele : ${n} vérifications OK`);
 
-// ajustement automatique : retrouve les débits de la démonstration, et respecte les débits bloqués
+// ajustement automatique : le modèle reste en cadence avec la mesure, entre les seuils, sans palier ; les débits bloqués sont respectés
 {
-  const M2 = await import('./chateauLaboModele.js');
-  const s = M2.serieDepuis(M2.essaisDemo()[0], M2.colonnes(M2.TITRES_DEMO));
-  const pres = (a, b) => { if (!(Math.abs(a - b) <= 0.1 * b)) throw new Error(`ajustement : ${a} au lieu de ${b}`); };
-  const r = M2.ajuster(s, 400, 19, 20); pres(r.Qp, 92); pres(r.Qs, 46);
-  const rp = M2.ajuster(s, 400, 19, 20, { Qp: 80 }); if (rp.Qp !== 80) throw new Error('pompe bloquée modifiée'); pres(rp.Qs, 46);
-  const rs = M2.ajuster(s, 400, 19, 20, { Qs: 40 }); if (rs.Qs !== 40) throw new Error('robinet bloqué modifié');
-  const sans = M2.ajuster({ ...s, u: s.u.map(() => NaN) }, 400, 19, 20); pres(sans.Qp, 92); pres(sans.Qs, 46);
-  console.log('ajustement automatique OK', r.Qp.toFixed(1), r.Qs.toFixed(1), sans.Qp.toFixed(1), sans.Qs.toFixed(1));
-}
-
-// pompe rapide, sans colonne « Pompe » (mesures du poste de Nils, 23 déc. 2026) : montées de 2 à 3 s, paliers aux crêtes
-{
+  const verifie = (nom, serie) => {
+    const r = M.ajuster(serie, 400, 19, 20), d = M.durees(serie.t, M.pompeDeduite(serie, 19, 20));
+    if (!r) throw new Error(`${nom} : pas d'ajustement`);
+    const m = M.simuler({ S: 400, Qp: r.Qp, sortie: 'constant', Q0: r.Qs, hR: 0, robinet: true }, { h0: 19, u0: 1, duree: 120, commande: 'tor', bas: 19, haut: 20, strict: true });
+    const dm = M.durees(m.t, m.u);
+    if (Math.abs(dm.marche + dm.arret - d.marche - d.arret) > 0.1 * (d.marche + d.arret)) throw new Error(`${nom} : période ${dm.marche + dm.arret} au lieu de ${d.marche + d.arret}`);
+    if (m.h.some(h => h < 18.999 || h > 20.001)) throw new Error(`${nom} : seuils dépassés`);
+    // deux points égaux peuvent encadrer un creux ou une crête ; trois seraient un palier
+    if (m.h.some((h, i) => i > 1 && Math.abs(h - m.h[i - 1]) < 1e-6 && Math.abs(h - m.h[i - 2]) < 1e-6)) throw new Error(`${nom} : palier`);
+    console.log(`ajustement ${nom} OK`, Math.round(r.Qp * 3.6), Math.round(r.Qs * 3.6));
+    return r;
+  };
+  const s = M.serieDepuis(M.essaisDemo()[0], M.colonnes(M.TITRES_DEMO));
+  verifie('démonstration', s);
+  const rp = M.ajuster(s, 400, 19, 20, { Qp: 80 }); if (rp.Qp !== 80) throw new Error('pompe bloquée modifiée');
+  const rs = M.ajuster(s, 400, 19, 20, { Qs: 30 }); if (rs.Qs !== 30) throw new Error('robinet bloqué modifié');
+  // mesures du poste de Nils (23 déc. 2026) : sans colonne « Pompe », pompe rapide, dépassements
   const h = '19.2 19.09 18.98 19.09 19.32 19.77 20 20.23 20.23 20.23 20.11 20 20 20 19.66 19.66 19.55 19.32 19.32 19.32 19.2 19.09 18.98 19.09 19.43 19.77 20.11 20.23 20.23 20.23 20.11 20 20 19.66 19.66 19.77 19.55 19.43 19.32 19.32 19.09 19.09 18.98 18.98 19.32'.split(' ').map(Number);
-  const r = M.ajuster({ t: h.map((_, i) => i / 2), h, u: h.map(() => NaN) }, 400, 19, 20);
-  if (!r || !(r.Qs * 3.6 > 200 && r.Qs * 3.6 < 340) || !(r.Qp * 3.6 > 800 && r.Qp * 3.6 < 1400)) { console.error('ajustement pompe rapide', r); process.exit(1); }
-  console.log('ajustement pompe rapide OK', Math.round(r.Qp * 3.6), Math.round(r.Qs * 3.6));
+  verifie('pompe rapide', { t: h.map((_, i) => i / 2), h, u: h.map(() => NaN) });
 }

@@ -85,21 +85,25 @@ export function SimulationChateauLabo() {
     const avant = marches.filter(t => t <= serie.t[serie.t.length - 1] - FENETRE);
     return avant.length ? avant[avant.length - 1] : marches.length ? marches[0] : serie.t[0];
   }, [serie, pompe, depart]);
+  // les cycles que l'on peut comparer : un par mise en marche de la pompe
+  const cycles = useMemo(() => (serie ? serie.t.filter((t, i) => i && pompe[i] === 1 && pompe[i - 1] === 0 && serie.t[serie.t.length - 1] - t >= 5) : []), [serie, pompe]);
+  const avantT0 = cycles.filter(t => t < t0 - 0.1), apresT0 = cycles.filter(t => t > t0 + 0.1);
+  const rang = cycles.filter(t => t <= t0 + 0.1).length;
   const modele = useMemo(() => {
     if (!serie || !Number.isFinite(Qp)) return null;
     let i = 0; while (i + 1 < serie.t.length && serie.t[i] < t0) i++;
-    // la pompe du modèle suit les commutations de la carte (le programme appliqué à la vraie cuve) : pas de décalage qui s'accumule
-    let k = i;
-    const uDe = t => { while (k + 1 < serie.t.length && serie.t[k + 1] <= t0 + t + 1e-9) k++; return pompe[k] === 1; };
+    // le modèle applique lui-même le programme de la carte : il monte pompe en marche, descend pompe arrêtée, entre les deux seuils
+    const h0 = haut > bas ? Math.min(haut, Math.max(bas, serie.h[i])) : serie.h[i];
     const duree = Math.min(FENETRE, serie.t[serie.t.length - 1] - serie.t[i]);
-    return M.simuler({ S, Qp, sortie: 'constant', Q0: Qs, hR: 0, robinet: Qs > 0 }, { h0: serie.h[i], duree, commande: 'mesure', uDe, bas, haut, strict: true });
+    return M.simuler({ S, Qp, sortie: 'constant', Q0: Qs, hR: 0, robinet: Qs > 0 }, { h0, duree, commande: 'tor', u0: pompe[i], bas, haut, strict: true });
   }, [serie, pompe, t0, S, Qp, Qs, bas, haut]);
 
   const regler = q => { setAuto(null); setRobinet(Math.max(0, Math.min(600, Math.round(q)))); };
   const ajuster = () => {
     if (bloque.pompe && !(tape > 0)) { setErreur('Saisissez le débit de la pompe avant de le bloquer.'); return; }
-    const r = serie && M.ajuster(serie, S, bas, haut, { Qp: bloque.pompe ? tape / 3.6 : undefined, Qs: bloque.robinet ? robinet / 3.6 : undefined });
-    setAuto(r); setErreur(r ? '' : 'Pas encore assez de mesures : attendez au moins une montée et une descente complètes.');
+    const r = serie && M.ajuster(serie, S, bas, haut, { Qp: bloque.pompe ? tape / 3.6 : undefined, Qs: bloque.robinet ? robinet / 3.6 : undefined }, [t0, t0 + FENETRE]);
+    const libre = !r && bloque.pompe && serie && M.ajuster(serie, S, bas, haut, {}, [t0, t0 + FENETRE]);
+    setAuto(r); setErreur(r ? '' : libre ? 'Avec cette pompe, le niveau ne pourrait pas monter aussi vite. Vérifiez votre mesure et la section.' : 'Pas encore assez de mesures : attendez au moins une montée et une descente complètes.');
     if (r) setRobinet(Math.round(enLh(r.Qs)));
   };
   const nouvellesDonnees = s => { setSource(s); setEssai(-1); setDepart(null); setAuto(null); setErreur(''); };
@@ -151,7 +155,13 @@ export function SimulationChateauLabo() {
 
       {serie && (source !== 'colle' || colle) && <>
         <GrapheBanc serie={serie} t0={t0} modele={modele} duree={FENETRE} outil="origine" onOrigine={t => setDepart(t)} etroit={etroit}/>
-        <div style={{ ...petit, marginTop: 4 }}>Cliquez sur un point bleu pour faire repartir le modèle de là. Le modèle démarre et arrête sa pompe en même temps que la carte, et reste entre les seuils : comparez les <strong>pentes</strong>.</div>
+        {cycles.length > 1 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', marginTop: 6 }}>
+          <button type="button" onClick={() => setDepart(avantT0[avantT0.length - 1])} disabled={!avantT0.length} style={{ ...bouton(false), opacity: avantT0.length ? 1 : 0.4 }}>◀ Cycle précédent</button>
+          <span role="status" aria-live="polite" style={{ fontSize: 14.5, color: KIT.txt, minWidth: 130, textAlign: 'center' }}>{rang ? <>Cycle <strong>{rang}</strong> sur {cycles.length}</> : <>Avant le 1er cycle</>}</span>
+          <button type="button" onClick={() => setDepart(apresT0[0])} disabled={!apresT0.length} style={{ ...bouton(false), opacity: apresT0.length ? 1 : 0.4 }}>Cycle suivant ▶</button>
+          {source === 'carte' && depart !== null && <button type="button" onClick={() => setDepart(null)} style={bouton(false)}>Revenir au direct</button>}
+        </div>}
+        <div style={{ ...petit, marginTop: 4 }}>Le modèle applique le même programme que la carte : pompe en marche, le niveau monte ; pompe arrêtée, il descend. S’il prend de l’avance ou du retard, un débit est à revoir.</div>
       </>}
 
       <div style={{ display: 'grid', gap: 10, gridTemplateColumns: etroit ? 'minmax(0, 1fr)' : 'repeat(2, minmax(0, 1fr))', marginTop: 12 }}>
@@ -182,7 +192,7 @@ export function SimulationChateauLabo() {
           <button type="button" onClick={ajuster} disabled={!serie} style={{ ...bouton(true), opacity: serie ? 1 : 0.5 }}>Ajuster automatiquement</button>
           {erreur && serie && <div role="alert" style={{ ...petit, color: '#dc2626', fontWeight: 700 }}>{erreur}</div>}
           {auto ? <div role="status" style={{ ...petit, color: KIT.txt }}>Meilleurs réglages : pompe <strong>{nb(enLh(auto.Qp), 0)}{NB}L/h</strong>{bloque.pompe ? ' (bloquée)' : ''}, robinet <strong>{nb(enLh(auto.Qs), 0)}{NB}L/h</strong>{bloque.robinet ? ' (bloqué)' : ''}.{ecart !== null && <> Écart avec votre mesure de la pompe : <strong>{nb(ecart, 0)}{NB}%</strong>.</>}</div>
-            : <div style={petit}>Le bouton lit les pentes de vos mesures et règle les débits qui ne sont pas bloqués.</div>}
+            : <div style={petit}>Le bouton lit la durée de vos montées et descentes et règle les débits qui ne sont pas bloqués.</div>}
         </div>
       </div>
 
