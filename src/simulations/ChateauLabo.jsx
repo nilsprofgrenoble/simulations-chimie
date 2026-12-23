@@ -154,7 +154,7 @@ export function SimulationChateauLabo() {
       {erreur && source === 'colle' && !serie && <div role="alert" style={{ color: '#dc2626', fontWeight: 700, fontSize: 14, marginBottom: 8 }}>{erreur}</div>}
 
       {serie && (source !== 'colle' || colle) && <>
-        <GrapheBanc serie={serie} t0={t0} modele={modele} duree={FENETRE} outil="origine" onOrigine={t => setDepart(t)} etroit={etroit}/>
+        <GrapheBanc serie={serie} t0={t0} modele={modele} duree={FENETRE} outil="lire" etroit={etroit}/>
         {cycles.length > 1 && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', marginTop: 6 }}>
           <button type="button" onClick={() => setDepart(avantT0[avantT0.length - 1])} disabled={!avantT0.length} style={{ ...bouton(false), opacity: avantT0.length ? 1 : 0.4 }}>◀ Cycle précédent</button>
           <span role="status" aria-live="polite" style={{ fontSize: 14.5, color: KIT.txt, minWidth: 130, textAlign: 'center' }}>{rang ? <>Cycle <strong>{rang}</strong> sur {cycles.length}</> : <>Avant le 1er cycle</>}</span>
