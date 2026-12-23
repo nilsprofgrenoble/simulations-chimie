@@ -105,7 +105,7 @@ export function Air({ f, t, x0, x1, y0, y1, retard, n = 15, amplitude = 6.5, cou
 }
 
 // ═════════════════════ ÉCOUTE ═════════════════════
-export function Ecoute({ sons, note = true, onJoue }) {
+export function Ecoute({ sons, note = true, onJoue, nomVolume = 'Volume' }) {
   const audio = useAudio(), [id, setId] = useState(null), [vol, setVol] = useState(40);
   const actif = audio.joue ? sons.find(s => s.id === id) : null, etat = s => ({ comps: s.comps, gain: s.gain, rythme: s.rythme, bruit: !!s.bruit, vol, naturel: !!s.timbre, cle: s.timbre });
   const cle = actif ? JSON.stringify([actif.comps, actif.gain, actif.bruit, actif.timbre]) : '', { maj } = audio, ref = useRef(null);
@@ -116,7 +116,7 @@ export function Ecoute({ sons, note = true, onJoue }) {
     <div role="group" aria-label="Écoute" style={{ margin: '10px 0 4px', padding: '8px 10px', borderRadius: 12, border: `1px solid ${KIT.bord}`, background: '#eff6ff' }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         {sons.map(s => { const a = !!actif && actif.id === s.id; return <button key={s.id} type="button" aria-pressed={a} data-ecoute={s.id} onClick={() => appuyer(s)} style={{ ...stylePetitBouton(a, '#0369a1'), minHeight: 44, fontSize: 14.5 }}><Pic n="signal"/>{a ? 'Arrêter' : s.nom}</button>; })}
-        <label style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, display: 'inline-flex', alignItems: 'center', gap: 6 }}>Volume
+        <label style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, display: 'inline-flex', alignItems: 'center', gap: 6 }}>{nomVolume}
           <input type="range" min="10" max="100" step="10" value={vol} aria-label="Volume d’écoute" aria-valuetext={`${vol} pour cent`} onChange={ev => setVol(+ev.target.value)} style={{ width: 92, minHeight: 34 }}/></label>
       </div>
       {note && <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.45, marginTop: 4 }}>Casque conseillé, à volume modéré. Rien à écouter pour répondre : tout est aussi à l’écran.</div>}

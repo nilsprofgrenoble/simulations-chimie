@@ -120,3 +120,15 @@ export function tirerDefiExposition(prec = null, alea = Math.random) {
   return null;
 }
 export { mulberry, tire, melange };
+
+// ---------- le concert (parcours guidé et exploration) ----------
+// Une enceinte au volume maximal donne 90 dB à 1 m ; v : amplitude relative de la membrane (0,1 à 1) ; n enceintes identiques ; r : distance (m), en plein air.
+export const V_MIN = 0.1;
+export const niveauConcert = ({ v = 1, n = 1, r = 1 }) => 90 + 10 * Math.log10((n * v * v) / (r * r));
+// Protections de Léa, dans une salle à 100 dB à 2 m des enceintes : valeurs arrondies, choisies pour la simulation (à 8 m : − 12 dB ; bouchons : − 15 dB)
+export const LOIN = 12, BOUCHONS = 15;
+export const oreille = ({ L, loin, bouchons }) => L - (loin ? LOIN : 0) - (bouchons ? BOUCHONS : 0);
+// Part de la durée repère déjà utilisée (1 = repère atteint) ; 0 sous 85 dB
+export const dose = (L, minutes) => (L < SEUIL_RISQUE ? 0 : minutes / dureeRepere(L));
+export const ETATS_OREILLE = { calme: 'une oreille en bonne santé', fatigue: 'après un concert trop fort', siffle: 'un sifflement qui persiste', sourd: 'des années dans le bruit' };
+export const LIEUX = { porte: ['près de la porte', 71], milieu: ['au milieu', 76], passe: ['près des plateaux', 81] };

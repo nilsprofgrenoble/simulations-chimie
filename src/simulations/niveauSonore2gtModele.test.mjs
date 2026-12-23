@@ -58,3 +58,8 @@ vrai('sons triés par niveau', M.SONS.every((s, i) => i === 0 || s.db > M.SONS[i
   vrai(`défis : ${nClasser} tirages « classer » et ${JSON.stringify(nExpo)} « exposition » sans cas limite`, pb === 0); }
 console.log(ko ? `\n${ko} échec(s)` : '\nTous les tests passent.');
 process.exit(ko ? 1 : 0);
+{ // concert et protections
+  const ok = (c, m) => { if (!c) { console.error('ÉCHEC', m); process.exit(1); } };
+  const L = M.niveauConcert; ok(L({}) === 90, 'référence'); ok(Math.abs(L({ n: 2 }) - 93.01) < 0.01, 'deux enceintes'); ok(L({ n: 10 }) === 100, 'dix enceintes'); ok(Math.abs(L({ v: 0.1 }) - 70) < 1e-9, 'volume'); ok(L({ r: 6 }) < 75 && L({ r: 5.5 }) > 75, 'distance');
+  ok(M.dose(100, 120) === 8, 'dose'); ok(M.dose(M.oreille({ L: 100, loin: true }), 120) === 0.5, 'loin'); ok(M.dose(M.oreille({ L: 100, bouchons: true }), 120) === 0.25, 'bouchons'); ok(M.dose(80, 600) === 0, 'sous 85');
+}

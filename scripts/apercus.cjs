@@ -38,6 +38,7 @@ const CONFIG = {
   470: { svg: 'Voiture sur une route', curseur: false, n: 24, fps: 8, attente: 300 },
   469: { svg: 'Voiture roulant', zone: { x: 0, y: 0, w: 2000, h: 2000 }, curseur: false, n: 20, fps: 8, attente: 300 },
   68: { svg: 'Montage : un générateur', curseur: 'Tension du générateur', n: 14, fps: 6, attente: 400 },
+  192: { svg: 'Une fête en plein air', curseur: 'Distance du sonomètre', n: 14, fps: 6, attente: 400 },
   69: { svg: 'Montage : un générateur', curseur: 'Tension du générateur', n: 14, fps: 6, attente: 400 },
   468: { svg: 'Tramway', zone: { x: 0, y: 0, w: 2000, h: 2000 }, bouton: 'Lancer le trajet', curseur: false, n: 28, fps: 8, attente: 100 },
   460: { svg: 'Montage du titrage', curseur: false, n: 24, fps: 8, attente: 600 },
