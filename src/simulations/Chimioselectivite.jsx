@@ -8,6 +8,8 @@ import { puces } from "./Travail";
 import { FChimio, FElectro, FReducteurs, FInverse, FDemarche } from "./ChimioSchemas";
 import { SUBSTRATS, COUPLES, bilan, nomGroupe } from "./chimioModele";
 import MolVivante from "./MolVivante";
+import DeuxVues from "./DeuxVues";
+import ChimioPapier from "./ChimioPapier";
 import { sceneChimio } from "./chimioVivant";
 
 const SIM_ID = 99;
@@ -144,10 +146,10 @@ export function SimulationChimioselectivite() {
           <select value={re} onChange={e => regler(sub, e.target.value)} style={menu} aria-label="Réactif">
             {Object.values(S.reactifs).map(r => <option key={r.cle} value={r.cle}>{r.nom}</option>)}</select></label>
       </div>
-      <MolVivante key={`${sub}-${re}`} def={sceneChimio(sub, re, b.touches, b.R.pourquoi)} temps={seg(u, 0.05, 0.9)} marquer fleches lecture={false}
+      <DeuxVues papier={<ChimioPapier sub={sub} re={re} u={u} />} mouvement={<MolVivante key={`${sub}-${re}`} def={sceneChimio(sub, re, b.touches, b.R.pourquoi)} temps={seg(u, 0.05, 0.9)} marquer fleches lecture={false}
         manipulable={!lecture && u === 0} onChoisir={() => { setU(0.001); setLecture(true); }}
         invite="À vous : faites glisser le réactif sur l’un des deux groupes fonctionnels."
-        aria={`Réaction atome par atome : ${S.nom} et ${b.R.nom}.`} />
+        aria={`Réaction atome par atome : ${S.nom} et ${b.R.nom}.`} />} />
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button onClick={() => { if (u >= 0.999) setU(0); setLecture(l => !l); }} style={styleBouton(true, '#16a34a')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
         <input type="range" min={0} max={1000} step={1} value={Math.round(u * 1000)} onChange={e => { setLecture(false); setU(+e.target.value / 1000); }} aria-label="Avancement de la réaction" style={{ flex: 1 }} />

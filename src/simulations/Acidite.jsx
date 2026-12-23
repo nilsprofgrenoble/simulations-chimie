@@ -4,6 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as A from "./aciditeModele";
 import MolVivante from "./MolVivante";
+import DeuxVues, { SchemaPapier } from "./DeuxVues";
 import { SCENES } from "./aciditeVivant";
 import { SvgLabileCarte, SvgMesomerieCarte, SvgFlechesAcideCarte } from "./AciditeSchemas";
 
@@ -41,9 +42,10 @@ function PanneauAC({ cfg, complet = false }) {
   const vue = r[0] === 'v' || r[0] === 'c';
   return (
     <div style={{ overflowAnchor: 'none' }}>
-      <MolVivante key={r} def={SCENES[r]} fleches={fl && !!SCENES[r].fleches} marquer={lia && (!!R.cassees || r === 'm1')} lecture={!vue} manipulable={!vue && cfg.manip !== false}
+      <DeuxVues mouvement={<MolVivante key={r} def={SCENES[r]} fleches={fl && !!SCENES[r].fleches} marquer={lia && (!!R.cassees || r === 'm1')} lecture={!vue} manipulable={!vue && cfg.manip !== false}
         invite={r[0] === 'b' ? 'À vous : faites glisser la base entourée jusqu’à l’atome qu’elle capte.' : undefined}
-        aria={`Schéma : ${nomR(r)}. Molécules dessinées atome par atome.`}/>
+        aria={`Schéma : ${nomR(r)}. Molécules dessinées atome par atome.`}/>}
+        papier={<SchemaPapier modele={A} reaction={r} fleches={fl && !!R.fleches} liaisons={lia && !!R.cassees} noms={complet || cfg.noms !== false} aria={`Schéma : ${nomR(r)}. ${R.bilan || ''}`} />} />
       {R.titre && <div style={{ ...lbl, fontWeight: 700, marginTop: 6, textAlign: 'center' }}>{R.titre}</div>}
       {complet && <div style={{ marginTop: 10 }}>
         <label htmlFor="ac-r" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 3 }}>Que voulez-vous observer ?</label>
@@ -173,8 +175,8 @@ export function SimulationAcidite() {
     </div>);
   })();
   const scDefi = defi && (defi.genre === 'labile'
-    ? (defi.verifie && !defi.ok && defi.corr ? <MolVivante key={defi.d.k} def={SCENES[A.LABILE[defi.d.k][0]]} marquer lecture={false} manipulable={false} aria={`Schéma : ${A.LABILE[defi.d.k][1]}, liaison O–H marquée.`}/> : null)
-    : <MolVivante key={`${defi.d.p}${defi.d.inverse}`} def={SCENES[`${defi.d.p}${defi.d.inverse ? 'r' : ''}`]} lecture={false} manipulable={false} aria={`Schéma : ${nomR(`${defi.d.p}${defi.d.inverse ? 'r' : ''}`)}.`}/>);
+    ? (defi.verifie && !defi.ok && defi.corr ? <DeuxVues key={defi.d.k} mouvement={<MolVivante key={defi.d.k} def={SCENES[A.LABILE[defi.d.k][0]]} marquer lecture={false} manipulable={false} aria={`Schéma : ${A.LABILE[defi.d.k][1]}, liaison O–H marquée.`}/>} papier={<SchemaPapier modele={A} reaction={A.LABILE[defi.d.k][0]} liaisons noms={false} aria={`Schéma : ${A.LABILE[defi.d.k][1]}.`} />} /> : null)
+    : <DeuxVues mouvement={<MolVivante key={`${defi.d.p}${defi.d.inverse}`} def={SCENES[`${defi.d.p}${defi.d.inverse ? 'r' : ''}`]} lecture={false} manipulable={false} aria={`Schéma : ${nomR(`${defi.d.p}${defi.d.inverse ? 'r' : ''}`)}.`}/>} papier={<SchemaPapier modele={A} reaction={`${defi.d.p}${defi.d.inverse ? 'r' : ''}`} noms={false} anim={false} aria={`Schéma : ${nomR(`${defi.d.p}${defi.d.inverse ? 'r' : ''}`)}.`} />} />);
 
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{indicesProfond(
     <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.5 }}>

@@ -4,6 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as A from "./alcoolsModele";
 import MolVivante from "./MolVivante";
+import DeuxVues, { SchemaPapier } from "./DeuxVues";
 import { SCENES } from "./alcoolsVivant";
 import { SvgDeshydratationCarte, SvgRolesCarte, SvgEquationCarte } from "./AlcoolsSchemas";
 
@@ -43,8 +44,9 @@ function PanneauAL({ cfg, complet = false }) {
   const esp = grp === 'g' ? null : A.ESPECES[grp];
   return (
     <div style={{ overflowAnchor: 'none' }}>
-      <MolVivante key={r} def={SCENES[r]} marquer fleches={fl && !!SCENES[r].fleches}
-        aria={`Réaction : ${nomR(r)}. Molécules dessinées atome par atome.`}/>
+      <DeuxVues mouvement={<MolVivante key={r} def={SCENES[r]} marquer fleches={fl && !!SCENES[r].fleches}
+        aria={`Réaction : ${nomR(r)}. Molécules dessinées atome par atome.`}/>}
+        papier={<SchemaPapier modele={A} reaction={r} fleches={fl && !!R.fleches} noms={complet || cfg.noms !== false} aria={`Réaction : ${nomR(r)}. ${R.bilan}`} />} />
       {R.titre && <div style={{ ...lbl, fontWeight: 700, marginTop: 6, textAlign: 'center' }}>{R.titre}</div>}
       {complet && <div style={{ marginTop: 10 }}>
         <label htmlFor="al-r" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 3 }}>Réaction ou étape à observer</label>
@@ -212,7 +214,7 @@ export function SimulationAlcools() {
 
   const cfg = enGuide ? DEF[idE] : null;
   const rDefi = defi && (defi.genre === 'formule' ? VUE[defi.d.a] : A.MECAS[defi.d.m].etapes[defi.etape || 0]);
-  const scDefi = defi && <MolVivante key={rDefi} def={SCENES[rDefi]} fleches manipulable={false} lecture={defi.genre !== 'formule'} aria={`Schéma : ${nomR(rDefi)}.`}/>;
+  const scDefi = defi && <DeuxVues mouvement={<MolVivante key={rDefi} def={SCENES[rDefi]} fleches manipulable={false} lecture={defi.genre !== 'formule'} aria={`Schéma : ${nomR(rDefi)}.`}/>} papier={<SchemaPapier modele={A} reaction={rDefi} fleches={defi.genre !== 'formule'} anim={defi.genre !== 'formule'} noms={false} aria={`Réaction : ${nomR(rDefi)}.`} />} />;
   return (
     <div style={{ ...cardStyle, textAlign: 'left' }}>
       <style>{`

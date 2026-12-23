@@ -6,6 +6,8 @@ import { Pic } from "../Pictos";
 import { FStabilite, FMigration, FTypes, FProfil, FDeuxVoies, FMethodeT } from "./TranspositionSchemas";
 import { CAS, voie, energie, barriereMigration, gainStabilite } from "./transpoModele";
 import MolVivante from "./MolVivante";
+import DeuxVues from "./DeuxVues";
+import TranspoPapier from "./TranspoPapier";
 import { scenesTranspo } from "./transpoVivant";
 
 const SIM_ID = 97;
@@ -177,10 +179,10 @@ export function SimulationTranspositionCarbocation() {
           <button onClick={() => { setV('B'); setU(0); setLecture(false); }} style={stylePetitBouton(v === 'B', CB)}>après transposition</button>
         </div>
       </div>
-      <MolVivante key={`${cas}-${scene}`} def={scenes[scene]} temps={temps} marquer fleches lecture={false}
+      <DeuxVues papier={<TranspoPapier cas={cas} v={v} u={u} />} mouvement={<MolVivante key={`${cas}-${scene}`} def={scenes[scene]} temps={temps} marquer fleches lecture={false}
         manipulable={!lecture && (u === 0 || (v === 'B' && u === 0.4))} onChoisir={deposer}
         invite={u === 0 ? `À vous : faites glisser ${K.groupe === 'H' ? 'l’hydrogène' : 'le méthyle'} de C3 vers C2 (transposition), ou Br⁻ sur le carbone + (capture directe).` : 'À vous : faites glisser Br⁻ sur le carbone chargé +.'}
-        aria={`Animation de la transposition, atome par atome : ${K.alcene} puis HBr, ${v === 'A' ? 'capture directe' : 'migration puis capture'}.`} />
+        aria={`Animation de la transposition, atome par atome : ${K.alcene} puis HBr, ${v === 'A' ? 'capture directe' : 'migration puis capture'}.`} />} />
       <Profil cas={cas} v={v} u={u} />
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button onClick={() => { if (u >= 0.999) setU(0); setLecture(l => !l); }} style={styleBouton(true, '#16a34a')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
