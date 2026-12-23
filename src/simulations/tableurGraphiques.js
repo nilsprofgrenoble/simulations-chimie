@@ -60,10 +60,17 @@ export function lireColonne(plage, res, ent) {
   return { nom: nom || `Colonne ${nomColonne(c)}`, unite, v, lignes, col: c };
 }
 
-// Graphique créé à partir d'une sélection : 1re colonne de nombres en x, les suivantes en séries
-export function graphiqueDepuisSelection(z, res, pos) {
-  const ent = enTetesProbables(z, res), cols = [];
+// Graphique créé à partir d'une sélection : 1re colonne de nombres en x, les suivantes en séries.
+// auto (rien n'est sélectionné, toute la feuille est prise) : on ne superpose à la 1re série que les colonnes de même unité
+// (ex. c1 et c2 en mol/L), pour ne pas mélanger des grandeurs différentes (ex. pH, volume moyen et dérivée)
+export function graphiqueDepuisSelection(z, res, pos, { auto = false } = {}) {
+  const ent = enTetesProbables(z, res);
+  let cols = [];
   for (let c = z.c1; c <= z.c2; c++) { const k = lireColonne(colonneDe(z, c), res, ent); if (k && k.v.some(Number.isFinite)) cols.push(c); }
+  if (auto && ent && cols.length > 2) {
+    const unite = c => lireColonne(colonneDe(z, c), res, ent).unite, u = unite(cols[1]);
+    cols = cols.filter((c, i) => i < 2 || (u !== '' && unite(c) === u));
+  }
   const g = { id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), x: pos.x, y: pos.y, w: 460, h: 320, type: 'nuage', pts: true, ent,
     px: cols.length ? colonneDe(z, cols[0]) : '', s: cols.slice(1).map(c => ({ p: colonneDe(z, c), axe: 'g', ms: [] })), titre: '', tx: '', ty: '', res: true };
   return g;
