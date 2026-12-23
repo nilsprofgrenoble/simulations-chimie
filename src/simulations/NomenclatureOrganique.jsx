@@ -53,7 +53,7 @@ function Etiquette({ x, y, lab, el, f = 1 }) {
     </text>);
 }
 
-function Formule({ s, surligner = null, chemin = null, numeros = [], masqueH = false, aria, max = 560 }) {
+function Formule({ s, surligner = null, chemin = null, numeros = [], masqueH = false, aria, max = 560, onCarbone = null, cibles = [] }) {
   const N = s.noeuds, lab = n => (masqueH && n.el === 'C' ? 'C' : n.lab);
   const r0 = Math.min(...N.map(n => n.row)), r1 = Math.max(...N.map(n => n.row));
   const bandes = numeros.length, W = s.cols * PX + 12, H = (r1 - r0 + 1) * PY + 14 + (bandes ? 6 + bandes * 24 : 0);
@@ -80,7 +80,7 @@ function Formule({ s, surligner = null, chemin = null, numeros = [], masqueH = f
   const colonnes = N.filter(n => n.el === 'C' && n.num).sort((a, b) => a.col - b.col);
   const yBande = b => 7 + PY * (r1 - r0 + 1) + 14 + b * 24;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: Math.max(240, Math.min(max, W * 1.5)), display: 'block', margin: '0 auto' }} role="img" aria-label={aria}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', maxWidth: Math.max(240, Math.min(max, W * 1.5)), display: 'block', margin: '0 auto' }} className={onCarbone ? 'sans-zoom' : undefined} role="img" aria-label={aria}>
       {chemin && chemin.length > 1 && <polyline points={chemin.map(i => `${cx(N[i].col)},${cy(N[i].row)}`).join(' ')} fill="none" stroke="#fde68a" strokeWidth="26" strokeLinecap="round" strokeLinejoin="round"/>}
       {zones.map((z, i) => <ellipse key={i} cx={z.x} cy={z.y} rx={z.rx} ry={z.ry} fill="rgba(3,105,161,0.10)" stroke="#0369a1" strokeWidth="2.5"/>)}
       {s.liaisons.map((l, i) => {
@@ -95,6 +95,8 @@ function Formule({ s, surligner = null, chemin = null, numeros = [], masqueH = f
           : <line key={i} x1={x} y1={y1} x2={x} y2={y2} stroke={col} strokeWidth="2.2" strokeLinecap="round"/>;
       })}
       {N.map(n => <Etiquette key={n.id} x={cx(n.col)} y={cy(n.row)} lab={lab(n)} el={n.el} f={f}/>)}
+      {onCarbone && N.filter(n => n.el === 'C' && !n.sub && cibles.includes(n.num)).map(n => (
+        <rect key={`t${n.id}`} x={cx(n.col) - 23} y={cy(n.row) - 17} width="46" height="34" rx="10" fill="rgba(14,116,144,0.001)" stroke="#0e7490" strokeWidth="1.6" strokeDasharray="4 4" style={{ cursor: 'pointer' }} onClick={() => onCarbone(n.num)}/>))}
       {numeros.map((sens, b) => colonnes.map((n, i) => (
         <g key={`${sens}${n.id}`}>
           <circle cx={cx(n.col)} cy={yBande(b)} r="10" fill={sens === 'g' ? '#2563eb' : '#c2410c'}/>
@@ -104,10 +106,10 @@ function Formule({ s, surligner = null, chemin = null, numeros = [], masqueH = f
 }
 
 // Une molécule dessinée (dans la scène ou dans un choix de défi)
-function Mol({ m, flip = false, surligner = null, chaine = false, numeros = [], masqueH = false, exact = false, max }) {
+function Mol({ m, flip = false, surligner = null, chaine = false, numeros = [], masqueH = false, exact = false, max, onCarbone = null, cibles }) {
   const s = useMemo(() => O.schema(m, flip, exact), [m, flip, exact]);
   const chemin = useMemo(() => (chaine ? O.nomDepuisSchema(s).chemin : null), [s, chaine]);
-  return <Formule s={s} surligner={surligner} chemin={chemin} numeros={numeros} masqueH={masqueH} max={max}
+  return <Formule s={s} surligner={surligner} chemin={chemin} numeros={numeros} masqueH={masqueH} max={max} onCarbone={onCarbone} cibles={cibles}
     aria={`Formule semi-développée${masqueH ? ' (atomes d’hydrogène non écrits)' : ''} : ${masqueH ? 'squelette carboné' : O.lineaire(m)}`}/>;
 }
 
@@ -170,6 +172,14 @@ export function SimulationNomenclatureOrganique() {
   });
   const choisirGroupe = t => setCons(c => (t === null ? { ...c, g: null } : { ...c, subs: [], g: { t, pos: t === 'OH' ? Math.min(c.g && c.g.t === 'OH' ? c.g.pos : 1, c.n) : t === 'CO' ? Math.min(2, c.n - 1) : 1 } }));
   const setPosGroupe = v => setCons(c => ({ ...c, g: { ...c.g, pos: v } }));
+  // exploration : toucher un carbone de la chaîne déplace le groupe, ou fait tourner la ramification (rien, méthyle, éthyle)
+  const toucherC = k => setCons(c => {
+    if (c.g) return { ...c, g: { ...c.g, pos: k } };
+    const i = c.subs.findIndex(x => x.pos === k);
+    if (i < 0) return c.subs.length < 2 ? { ...c, subs: [...c.subs, { pos: k, L: 1 }] } : { ...c, subs: [c.subs[1], { pos: k, L: 1 }] };
+    return { ...c, subs: c.subs[i].L === 1 ? c.subs.map((x, j) => (j === i ? { ...x, L: 2 } : x)) : c.subs.filter((_, j) => j !== i) };
+  });
+  const carbonesTouchables = Array.from({ length: cons.n }, (_, i) => i + 1).filter(k => (!cons.g ? k > 1 && k < cons.n : cons.g.t === 'OH' ? true : cons.g.t === 'CO' ? k > 1 && k < cons.n : false));
   const ajouterSub = () => setCons(c => (c.n >= 3 && !c.g && c.subs.length < 2 ? { ...c, subs: [...c.subs, { pos: Math.min(2, c.n - 1), L: 1 }] } : c));
   const majSub = (i, f) => setCons(c => ({ ...c, subs: c.subs.map((s, j) => (j === i ? { ...s, ...f } : s)) }));
   const retirerSub = i => setCons(c => ({ ...c, subs: c.subs.filter((_, j) => j !== i) }));
@@ -416,7 +426,8 @@ export function SimulationNomenclatureOrganique() {
     <div style={{ ...styleBoite, ...cadre('scene') }}>
       {elements === 'cons' ? (
         <div style={{ minHeight: 120 }}>
-          <Mol m={molCons} flip={cons.flip} exact chaine={cons.vue.chaine} surligner={cons.vue.groupe ? 'groupe' : null} numeros={[...(cons.vue.g ? ['g'] : []), ...(cons.vue.d ? ['d'] : [])]} max={460}/>
+          <Mol m={molCons} flip={cons.flip} exact chaine={cons.vue.chaine} surligner={cons.vue.groupe ? 'groupe' : null} numeros={[...(cons.vue.g ? ['g'] : []), ...(cons.vue.d ? ['d'] : [])]} max={460} onCarbone={mode === 'explore' ? toucherC : null} cibles={carbonesTouchables}/>
+          {mode === 'explore' && carbonesTouchables.length > 0 && <div style={{ fontSize: 13, color: KIT.txt2, textAlign: 'center', marginTop: 4 }}>{cons.g ? 'Touchez un carbone en pointillés pour y placer le groupe.' : 'Touchez un carbone en pointillés : méthyle, puis éthyle, puis rien.'}</div>}
           {!!(cons.vue.g || cons.vue.d) && <div style={{ fontSize: 12.5, color: KIT.txt2, textAlign: 'center', marginTop: 2 }}>{cons.vue.g && <span style={{ color: '#2563eb', fontWeight: 700 }}>bleu : numérotation de gauche à droite</span>}{cons.vue.g && cons.vue.d && ' · '}{cons.vue.d && <span style={{ color: '#c2410c', fontWeight: 700 }}>orange : de droite à gauche</span>}</div>}
         </div>
       ) : (
