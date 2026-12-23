@@ -1,4 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
+import { coordSvg } from "./exploAnim";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useSignalerMode, useSuivi, declarerDefis, modeOuverture } from "../suivi";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ARetenir, ExempleResolu, lireProgression, IndiceDefi } from "../commun";
@@ -55,11 +56,12 @@ function Fleche({ x, y, dx, dy, couleur, ep = 4.5, dash }) {
 // ---------- scène : caisse, chronophotographie, vecteurs forces ----------
 // viewBox de 420 de large : sur un téléphone (≈ 340 px), les textes de 14 ou plus restent à 11 px ou plus.
 const W = 420, H = 346, CY = 180, BAS = 205;   // la caisse (50 px de haut) repose sur le sol : fond = CY + 25 = BAS
-function Scene({ P, sim, t, vis = TOUT, contact = false }) {
+function Scene({ P, sim, t, vis = TOUT, contact = false, onF = null }) {
+  const prise = useRef(null);   // abscisse du centre au moment où l’on attrape la flèche (la caisse se déplace pendant le réglage)
   const i = clamp(Math.round(t / 0.1), 0, sim.t.length - 1), x = sim.x[i], v = sim.v[i];
   const xmin = Math.min(...sim.x, 0), xmax = Math.max(...sim.x, 0), k = Math.min(60, 160 / Math.max(1, xmax - xmin)), px = xx => 130 + (xx - xmin) * k;
   const f = forcesSurCaisse({ m: P.m, F: P.F, mu: P.mu, v, g }), maxF = Math.max(...f.liste.map(e => Math.hypot(e.fx, e.fy)), 1), S = nice(maxF), pxN = 40 / S;
-  const cx = px(x), pas = k >= 30 ? 1 : k >= 15 ? 2 : 5, ticks = [];
+  const cx = px(x), pas = [1, 2, 5, 10, 20, 50, 100, 200].find(q => q * k >= 36) ?? 500, ticks = [];
   for (let m = Math.ceil(xmin / pas) * pas; m <= xmax + 1e-9; m += pas) ticks.push(m);
   const points = []; for (let s = 0; s <= T_MAX + 1e-9; s += 0.5) { const j = Math.round(s / 0.1); points.push({ s, x: sim.x[Math.min(j, sim.x.length - 1)] }); }
   const montre = { poids: vis.poids, reaction: vis.reaction, poussee: vis.pousse, frottement: vis.frott };
@@ -74,22 +76,31 @@ function Scene({ P, sim, t, vis = TOUT, contact = false }) {
     else { if (contact) { x0 = cx - 9; y0 = BAS - 4; } else y0 = CY + 5; lx = dx >= 0 ? x0 + dx + 4 : x0 + dx - 14; ly = contact ? y0 + 22 : CY + 22; }
     return { e, x0, y0, dx, dy, lx, ly };
   });
+  const tirer = ev => { const { X } = coordSvg(ev.currentTarget, ev); onF(clamp(Math.round((X - prise.current) / pxN), -150, 150)); };
+  const gestes = onF ? { onPointerDown: ev => { prise.current = cx; ev.currentTarget.setPointerCapture(ev.pointerId); tirer(ev); }, onPointerMove: ev => { if (prise.current != null) tirer(ev); },
+    onPointerUp: () => { prise.current = null; }, onPointerCancel: () => { prise.current = null; } } : {};
+  const sF = Math.sign(P.F), bx = cx - sF * 62;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`Caisse de ${P.m} kg à la date ${fr(t, 1)} s, vitesse ${fr(v, 2)} m/s`} style={{ maxWidth: 480, margin: '0 auto', display: 'block', background: '#f8fafc', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
+    <svg {...gestes} viewBox={`0 0 ${W} ${H}`} width="100%" role="img" className={onF ? 'sans-zoom' : undefined} aria-label={`Caisse de ${P.m} kg à la date ${fr(t, 1)} s, vitesse ${fr(v, 2)} m/s`} style={{ maxWidth: 480, margin: '0 auto', display: 'block', ...(onF ? { touchAction: 'pan-y', cursor: 'ew-resize', userSelect: 'none' } : {}), background: '#f8fafc', border: `1.5px solid ${KIT.bord}`, borderRadius: 10 }}>
       <DefsMeca/><FondCiel W={W} H={H} ySol={BAS} epaisseur={16} nuages={false}/>
       {ticks.map(m => Math.abs(px(m) - cx) < 24 ? null : <g key={m}><line x1={px(m)} y1={BAS} x2={px(m)} y2={BAS + 8} stroke="#64748b" strokeWidth="2"/><text x={px(m)} y={BAS + 24} textAnchor="middle" fontSize="13" fill="#475569">{m} m</text></g>)}
       <rect x="6" y={BAS + 80} width={W - 12} height="62" rx="8" fill="#e2e8f0"/>
       {points.map(p => <circle key={p.s} cx={px(p.x)} cy={BAS + 105} r={p.s <= t + 1e-9 ? 4.5 : 2.5} fill={p.s <= t + 1e-9 ? '#0f172a' : '#cbd5e1'}/>)}
       <text x="10" y={BAS + 131} fontSize="14" fill="#475569">Chronophotographie : un point toutes les 0,5 s</text>
       {Math.abs(v) > 0.2 && [-14, 0, 14].map((d, j) => <line key={j} x1={cx - Math.sign(v) * 38} y1={CY + d} x2={cx - Math.sign(v) * (46 + Math.min(34, Math.abs(v) * 9) * (1 - Math.abs(j - 1) * 0.3))} y2={CY + d} stroke="#64748b" strokeWidth="3" strokeLinecap="round" opacity="0.55"/>)}
+      {onF && sF !== 0 && <g stroke="#1e3a8a" strokeWidth="5" strokeLinecap="round" fill="none">
+        <circle cx={bx + sF * 8} cy={BAS - 58} r="8" fill="#fcd9b6" strokeWidth="2.5"/>
+        <path d={`M${bx + sF * 5} ${BAS - 47} L${bx - sF * 4} ${BAS - 24} M${bx - sF * 4} ${BAS - 24} L${bx - sF * 16} ${BAS - 2} M${bx - sF * 4} ${BAS - 24} L${bx + sF * 2} ${BAS - 2} M${bx + sF * 4} ${BAS - 43} L${cx - sF * 36} ${BAS - 36}`}/>
+      </g>}
       <CaisseBois x={cx - 36} y={CY - 25} w={72} h={50}/>
-      <text x={cx - 42} y={CY + 4} textAnchor="end" fontSize="14" fontWeight="700" fill="#1e293b" stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{P.m} kg</text>
+      <text x={onF ? cx : cx - 42} y={onF ? BAS - 7 : CY + 4} textAnchor={onF ? 'middle' : 'end'} fontSize="14" fontWeight="700" fill="#1e293b" stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{P.m} kg</text>
       {fleches.map(({ e, x0, y0, dx, dy }) => <Fleche key={e.id} x={x0} y={y0} dx={dx} dy={dy} couleur={COUL[e.id]}/>)}
       <circle cx={cx} cy={CY} r="3.5" fill="#0f172a"/>
       {fleches.filter(a => Math.hypot(a.dx, a.dy) >= 2).map(({ e, lx, ly }) => <TV key={e.id} x={lx} y={ly} c={COUL[e.id]} s={17} halo>{LETTRE[e.id]}</TV>)}
       <text x="12" y="20" fontSize="14" fontWeight="700" fill="#334155">Échelle : 1 cm ↔ {S} N</text>
       <g><line x1="12" y1="32" x2="52" y2="32" stroke="#334155" strokeWidth="2"/><line x1="12" y1="27" x2="12" y2="37" stroke="#334155" strokeWidth="2"/><line x1="52" y1="27" x2="52" y2="37" stroke="#334155" strokeWidth="2"/><text x="60" y="37" fontSize="13" fill="#334155">1 cm</text></g>
       <text x={W - 12} y="20" textAnchor="end" fontSize="14" fontWeight="700" fill="#334155">t = {fr(t, 1)} s · v = {fr(v, 2)} m/s</text>
+      {onF && <g><circle cx={cx + P.F * pxN} cy={CY} r="11" fill="#fff" fillOpacity="0.85" stroke={COUL.poussee} strokeWidth="3"/></g>}
       {vis.res && (compense(res, P.m)
         ? <TL x={clamp(cx - 150, 8, W - 310)} y={66} s={15} c={VERT} segs={['Σ', { v: 'F' }, ' = ', { v: '0' }, ' : les forces se compensent']}/>
         : <g><Fleche x={cx + (res.x >= 0 ? 22 : -22)} y={78} dx={res.x * pxN} dy={0} couleur={VIOLET} ep={6} dash="7 4"/>
@@ -475,7 +486,8 @@ export function SimulationPrincipeInertie() {
   // scène + commandes : vis = éléments visibles (parcours), explo = tous les réglages dans une section repliée
   const plancheEtControles = ({ vis = TOUT, explo = false, avecVerdict = true, pas = 1 } = {}) => (
     <div style={styleBoite}>
-      <Scene P={Peff} sim={sim} t={t} vis={vis} contact={explo && contact}/>
+      <Scene P={Peff} sim={sim} t={t} vis={vis} contact={explo && contact} onF={explo ? F => { setLecture(false); setP(p => ({ ...p, F })); } : null}/>
+      {explo && <div style={{ fontSize: 13, color: KIT.txt2, textAlign: 'center' }}>Tirez la poignée ronde sur le dessin pour pousser la caisse.</div>}
       {lectureTemps}
       {vis.ctlPousse && <div style={{ marginTop: 8 }}>{controlePousse(explo ? 0.1 : pas)}</div>}
       {explo && <div style={{ marginTop: 10 }}>{reglagesExplo}</div>}
