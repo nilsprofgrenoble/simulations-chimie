@@ -106,7 +106,16 @@ export function SvgMecanisme({ id, cisaille = false, pH = 9, h = 170 }) {
   }
   const nomM = { argile: 'de l’argile modifiée, dans un solvant organique', hec: 'de la HEC', ase: 'de l’ASE', hase: 'du HASE', heur: 'du HEUR' }[id] ?? 'de la peinture de base';
   return base(300, h, `mécanisme d’action ${nomM}${cisaille ? ' sous cisaillement' : ' au repos'} : ${legende}`, <>
-    {cadre}{fleche}<g transform={cisaille ? 'translate(0 8)' : undefined}>{contenu}</g>
+    <style>{`
+      @keyframes sm-repos { 0%, 100% { translate: 0 0; } 33% { translate: 1.6px -1.4px; } 66% { translate: -1.4px 1.2px; } }
+      @keyframes sm-coule { 0%, 100% { translate: -5px 0; } 50% { translate: 7px 0; } }
+      .sm-repos > * { animation: sm-repos 2.6s ease-in-out infinite; }
+      .sm-coule > * { animation: sm-coule 1.1s ease-in-out infinite; }
+      .sm-repos > *:nth-child(3n), .sm-coule > *:nth-child(3n) { animation-delay: -.5s; }
+      .sm-repos > *:nth-child(3n+1), .sm-coule > *:nth-child(3n+1) { animation-delay: -1.3s; }
+      @media (prefers-reduced-motion: reduce) { .sm-repos > *, .sm-coule > * { animation: none; } }
+    `}</style>
+    {cadre}{fleche}<g transform={cisaille ? 'translate(0 8)' : undefined}><g className={cisaille ? 'sm-coule' : 'sm-repos'}>{contenu}</g></g>
     {T(150, h - 8, legende, { size: 12.5, gras: true, fill: C.txt })}
   </>, 360);
 }
