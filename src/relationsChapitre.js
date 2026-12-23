@@ -909,6 +909,19 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "f = frac(1|T)",
     "f_n = n·f",
   ],
+  'sti2-lumiere': [
+    "ΔE = h·f",
+    "P = U × I",
+    "I = frac(U|R)",
+    "η = frac(P_utile|E × S)",
+    "Q = m·c·Δθ",
+    "P_utile = frac(Q|Δt)",
+  ],
+  'sti1-lumiere': [
+    "P = E × S",
+    "η = frac(P_électrique|P_reçue)",
+    "E = frac(P|S)",
+  ],
   'sti1-chimique': [
     "E = m × PC",
     "m = frac(E|PC)",
