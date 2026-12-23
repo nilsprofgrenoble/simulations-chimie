@@ -207,15 +207,15 @@ function useLargeur() {
 }
 
 // Tableau des seuils donnés par quatre modèles sur la branche choisie (mêmes points).
-function SeuilsParModele({ g, t, onVoir }) {
+function SeuilsParModele({ g, t, vu, onVoir }) {
   const res = useMemo(() => MODELES.map((m) => ({ m, a: g.length >= 4 ? ajusterModele(m.id, g, t) : null })), [g, t]);
   return (
     <div>
       <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 14, fontVariantNumeric: "tabular-nums" }}>
         <thead><tr>{["Modèle", "Seuil (Pa)", "Écart (Pa)"].map((h) => <th key={h} style={{ textAlign: "left", padding: "4px 6px", borderBottom: `1px solid ${KIT.bord}` }}>{h}</th>)}</tr></thead>
         <tbody>{res.map(({ m, a }) => (
-          <tr key={m.id}>
-            <td style={{ padding: "4px 6px" }}><button type="button" disabled={!a} onClick={() => onVoir(m.id)} style={{ ...stylePetitBouton(false, m.c), color: m.c, minHeight: 36, textAlign: "left" }}>{m.nom}</button></td>
+          <tr key={m.id} style={{ background: vu === m.id ? "#f1f5f9" : "transparent" }}>
+            <td style={{ padding: "4px 6px" }}><button type="button" disabled={!a} onClick={() => onVoir(m.id)} aria-pressed={vu === m.id} style={{ ...stylePetitBouton(false, m.c), color: m.c, borderColor: vu === m.id ? m.c : KIT.bord, borderWidth: 2, minHeight: 36, textAlign: "left" }}>{m.nom}</button></td>
             <td style={{ padding: "4px 6px", fontWeight: 700 }}>{!a ? "échec" : a.seuil < 0.5 ? "aucun" : fmt(a.seuil, a.seuil < 10 ? 1 : 0)}</td>
             <td style={{ padding: "4px 6px" }}>{a ? fmt(a.ecart, a.ecart < 10 ? 1 : 0) : ""}</td>
           </tr>))}</tbody>
@@ -252,17 +252,16 @@ function mesuresExplo(prod, rheo, mes, traitMes) {
 }
 
 function Exploration() {
-  const [prod, setProd] = useState("shampooing");
+  const [prod, setProd] = useState("mes");
   const [pMod, setPMod] = useState({ ...MODELE_DEPART });
-  const [pts, setPts] = useState(true);
+  const pts = true;
   const [mod, setMod] = useState(false);
   const [vue, setVue] = useState("tau");
-  const [boucle, setBoucle] = useState(false);
+  const [boucle, setBoucle] = useState(true);
   const [rheo, setRheo] = useState(false);
   const [logX, setLogX] = useState(false);
   const [logY, setLogY] = useState(false);
   const [gi, setGi] = useState(4);
-  const [ouvOptions, setOuvOptions] = useState(false);
   const [ouvEssayer, setOuvEssayer] = useState(false);
   const [ouvRetenir, setOuvRetenir] = useState(false);
   const [mes, setMes] = useEtatPersistant("rheo-mes-mesures", null);
@@ -271,8 +270,8 @@ function Exploration() {
   const [ajMes, setAjMes] = useState(null);   // dernier ajustement sur mes mesures (avec incertitudes), tant que les réglages n'ont pas bougé
   const [branche, setBranche] = useState("aller");
   const [exportMsg, setExportMsg] = useState(""), [secours, setSecours] = useState("");
-  const [modeleVu, setModeleVu] = useState(null);
-  const [ouvSeuils, setOuvSeuils] = useState(false), [ouvExport, setOuvExport] = useState(false);
+  const [modeleVu, setModeleVu] = useState("hb");
+  const [ouvExport, setOuvExport] = useState(false);
   const [refEx, etroitEx] = useLargeur();
   const refGraphe = useRef(null), minuteur = useRef(null);
   useEffect(() => () => clearTimeout(minuteur.current), []);
@@ -280,7 +279,7 @@ function Exploration() {
   const estMes = prod === "mes";
   const peinture = prod === "A" || prod === "B" || estMes;
   const aRetour = estMes ? !!(mes && mes.nRetour > 0) : peinture || PRODUITS_EXPLO[prod].thixo > 0;
-  const changer = (k) => { setProd(k); setPMod({ ...MODELE_DEPART }); setGi(0); setBoucle(false); setBranche("aller"); if (k === "mes") setRheo(false); };
+  const changer = (k) => { setProd(k); setPMod({ ...MODELE_DEPART }); setGi(0); setBoucle(k === "mes"); setBranche("aller"); if (k === "mes") setRheo(false); };
   const charger = (r, nom) => {
     if (r.erreur) { setMsgMes(r.erreur); return; }
     setMes({ ...r, nom }); setGi(0); setPMod({ ...MODELE_DEPART }); setBranche("aller"); setBoucle(r.nRetour > 0);
@@ -322,7 +321,7 @@ function Exploration() {
   if (mod) series.push({ pts: grille.filter((x) => x > 0).map((x) => [x, f(tauHB(x, pMod), x)]), c: COULEURS.modele, tirets: true, ep: 2.6 });
   const tauBr = branche === "retour" && aRetour ? m.retour : m.aller;
   const [gBr, tBr] = useMemo(() => [m.g.filter((x, k) => tauBr[k] != null && tauBr[k] > 0), tauBr.filter((t) => t != null && t > 0)], [m, tauBr]);
-  const vu2 = useMemo(() => (modeleVu && gBr.length >= 4 ? ajusterModele(modeleVu, gBr, tBr) : null), [modeleVu, gBr, tBr]);
+  const vu2 = useMemo(() => (!mod && modeleVu && gBr.length >= 4 ? ajusterModele(modeleVu, gBr, tBr) : null), [mod, modeleVu, gBr, tBr]);
   if (vu2) series.push({ pts: grille.filter((x) => x > 0).map((x) => [x, f(vu2.f(x), x)]), c: MODELES.find((q) => q.id === modeleVu).c, ep: 2.6 });
   const ecart = mod && gBr.length ? ecartRelatif(gBr, tBr, pMod) : null;
   const ajuster = () => {
@@ -411,36 +410,67 @@ function Exploration() {
     const ok = await copierFigure({ k: "img", svg: compacterSvg(new XMLSerializer().serializeToString(cl)) }, nom);
     montrerExport(ok ? "Graphique copié (avec sa légende et l’équation du modèle). Colle-le (Ctrl+V) dans ton compte rendu, Word, LibreOffice ou Google Docs." : "Copie impossible dans ce navigateur : fais une capture d’écran du graphique.");
   };
-  const resumeOptions = [rheo && !estMes ? "rhéomètre" : "viscosimètre", boucle ? "aller-retour" : "aller seul", logXe ? "γ̇ log" : "γ̇ linéaire"].join(" · ");
   const etat = (actif) => ({ ...stylePetitBouton(actif, "#0f766e"), minHeight: 38 });
+  const carte = { background: "#fff", border: `1px solid ${KIT.bord}`, borderRadius: 16, padding: "12px 14px", boxShadow: "0 1px 3px rgba(15,23,42,.06)" };
+  const titreCarte = { fontWeight: 800, fontSize: 15.5, color: KIT.txt, marginBottom: 8 };
+  const puce = (actif, fn, texte) => (
+    <button type="button" aria-pressed={actif} onClick={fn} style={{ ...stylePetitBouton(false, "#0f766e"), minHeight: 36, borderRadius: 999, borderColor: actif ? "#0f766e" : KIT.bord, background: actif ? "#ccfbf1" : "#fff", color: actif ? "#115e59" : KIT.txt2 }}>{actif ? "✓ " : ""}{texte}</button>
+  );
+  const sansFichier = estMes && !mes;
+  const boutonFichier = (texte, plein) => (
+    <label style={{ ...styleBouton(plein, "#0f766e"), display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer", minHeight: plein ? 46 : 36, boxSizing: "border-box" }}><Pic n="upload" />{texte}
+      <input type="file" accept={EXTENSIONS} onChange={ouvrirFichier} style={{ position: "absolute", width: 1, height: 1, opacity: 0 }} aria-label="Choisir le fichier de mesures du Lamy RM 100+" /></label>
+  );
+  const tuile = (nom, valeur, couleur) => (
+    <div style={{ background: KIT.fond, border: `1px solid ${KIT.bord}`, borderRadius: 12, padding: "6px 8px", textAlign: "center", minWidth: 0 }}>
+      <div style={{ fontSize: 13, color: KIT.txt2, fontWeight: 700 }}>{nom}</div>
+      <div style={{ fontSize: etroitEx ? 13.5 : 16, fontWeight: 800, color: couleur || KIT.txt, whiteSpace: "nowrap" }}>{valeur}</div>
+    </div>
+  );
   return (
     <div ref={refEx}>
-      {!estMes && <button type="button" style={{ ...styleBouton(true, "#0f766e"), width: "100%", minHeight: 44, marginBottom: 8 }} onClick={() => changer("mes")}><Pic n="upload" />Importer mes mesures du viscosimètre</button>}
-      <label style={{ display: "block", fontSize: 14, fontWeight: 700, color: KIT.txt2, marginBottom: 8 }}>
-        Produit étudié
-        <select value={prod} onChange={(e) => changer(e.target.value)} aria-label="Produit étudié"
-          style={{ display: "block", width: "100%", minHeight: 42, fontSize: 16, padding: "6px 8px", borderRadius: 10, border: `1px solid ${KIT.bord}`, marginTop: 2 }}>
-          {Object.entries(NOMS_PRODUITS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
-        </select>
-      </label>
-      {estMes && (
-        <div style={{ ...styleBoite, marginBottom: 8 }}>
-          <div style={{ fontWeight: 700, marginBottom: 4 }}>Mes mesures</div>
-          <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 6, lineHeight: 1.5 }}>Fichier exporté par le viscosimètre (.xlsx, .ods ou .csv) : le site cherche la colonne du gradient (« Gradient » ou « γ̇ », en s⁻¹) et celle de la contrainte (« Contrainte » ou « Tau », en Pa), même avec deux lignes de titres (noms puis unités). La rampe aller-retour est séparée automatiquement au gradient maximal. </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-            <label style={{ ...styleBouton(true, "#0f766e"), cursor: "pointer" }}><Pic n="upload" />Choisir un fichier
-              <input type="file" accept={EXTENSIONS} onChange={ouvrirFichier} style={{ position: "absolute", width: 1, height: 1, opacity: 0 }} aria-label="Choisir le fichier de mesures du viscosimètre" /></label>
-            <button type="button" style={styleBouton(false, "#334155")} aria-expanded={ouvColle} onClick={() => setOuvColle((o) => !o)}>Coller un tableau</button>
-            {mes && <button type="button" style={styleBouton(false, "#b45309")} onClick={() => { setMes(null); setMsgMes(""); }}>Effacer</button>}
+      <div style={{ ...carte, marginBottom: 12 }}>
+        <div role="group" aria-label="Origine des mesures" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, background: "#e2e8f0", borderRadius: 14, padding: 4 }}>
+          {[[true, "Mon fichier"], [false, "Un exemple"]].map(([v, l]) => (
+            <button key={l} type="button" aria-pressed={estMes === v} onClick={() => { if (estMes !== v) changer(v ? "mes" : "shampooing"); }}
+              style={{ minHeight: 40, border: "none", borderRadius: 11, cursor: "pointer", fontWeight: 800, fontSize: 14.5, background: estMes === v ? "#fff" : "transparent", color: estMes === v ? "#0f766e" : KIT.txt2, boxShadow: estMes === v ? "0 1px 3px rgba(15,23,42,.18)" : "none" }}>{l}</button>
+          ))}
+        </div>
+        {!estMes && (
+          <label style={{ display: "block", fontSize: 14, fontWeight: 700, color: KIT.txt2, marginTop: 10 }}>
+            Produit étudié
+            <select value={prod} onChange={(e) => changer(e.target.value)} aria-label="Produit étudié"
+              style={{ display: "block", width: "100%", minHeight: 42, fontSize: 16, padding: "6px 8px", borderRadius: 10, border: `1px solid ${KIT.bord}`, marginTop: 2, background: "#fff" }}>
+              {Object.entries(NOMS_PRODUITS).filter(([k]) => k !== "mes").map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+            </select>
+          </label>
+        )}
+        {sansFichier && (
+          <div style={{ marginTop: 10, border: "2px dashed #5eead4", background: "#f0fdfa", borderRadius: 14, padding: "18px 12px", textAlign: "center" }}>
+            <div style={{ fontWeight: 800, fontSize: 17, color: KIT.txt, marginBottom: 10 }}>Charge tes mesures du Lamy RM 100+</div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+              {boutonFichier("Choisir le fichier", true)}
+              <button type="button" style={{ ...styleBouton(false, "#334155"), minHeight: 46 }} aria-expanded={ouvColle} onClick={() => setOuvColle((o) => !o)}>Coller un tableau</button>
+            </div>
+            <div style={{ fontSize: 13.5, color: KIT.txt2, marginTop: 10, lineHeight: 1.5 }}>Fichier .xlsx, .ods ou .csv avec une colonne « Gradient » (s⁻¹) et une colonne « Contrainte » ou « Tau » (Pa). L’aller et le retour sont séparés automatiquement.</div>
           </div>
-          {ouvColle && <div style={{ marginTop: 6 }}>
-            <textarea value={colle} onChange={(e) => setColle(e.target.value)} rows={6} aria-label="Tableau collé : gradient puis contrainte" placeholder={"Gradient\tContrainte\n1\t18,3\n2\t25,1\n…"}
-              style={{ width: "100%", boxSizing: "border-box", fontFamily: "ui-monospace, monospace", fontSize: 14, borderRadius: 8, border: `1px solid ${KIT.bord}`, padding: 6 }} />
-            <button type="button" style={{ ...styleBouton(true, "#0f766e"), marginTop: 4 }} disabled={!colle.trim()} onClick={() => { charger(lireMesuresRheo(analyserCSV(colle).lignes), "Tableau collé"); setOuvColle(false); }}>Lire le tableau</button>
-          </div>}
-          {(msgMes || (mes && mes.nom)) && <div role="status" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: mes ? "#166534" : "#b45309" }}>{msgMes || `${mes.nom} : ${mes.nAller} points à l’aller${mes.nRetour ? `, ${mes.nRetour} au retour` : ""}.`}</div>}
-          {mes && mes.brutes && mes.nMesures > mes.nAller + mes.nRetour && (
-            <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${KIT.bord}` }}>
+        )}
+        {estMes && mes && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 10 }}>
+            <div style={{ flex: "1 1 220px", fontSize: 14, color: KIT.txt }}><strong>{mes.nom}</strong><br />{mes.nAller} points à l’aller{mes.nRetour ? `, ${mes.nRetour} au retour` : ""} (Lamy RM 100+)</div>
+            {boutonFichier("Changer de fichier", false)}
+            <button type="button" style={{ ...stylePetitBouton(false, "#334155"), minHeight: 36 }} aria-expanded={ouvColle} onClick={() => setOuvColle((o) => !o)}>Coller un tableau</button>
+            <button type="button" style={{ ...stylePetitBouton(false, "#b45309"), minHeight: 36, color: "#b45309" }} onClick={() => { setMes(null); setMsgMes(""); }}>Effacer</button>
+          </div>
+        )}
+        {estMes && ouvColle && <div style={{ marginTop: 8 }}>
+          <textarea value={colle} onChange={(e) => setColle(e.target.value)} rows={6} aria-label="Tableau collé : gradient puis contrainte" placeholder={"Gradient\tContrainte\n1\t18,3\n2\t25,1\n…"}
+            style={{ width: "100%", boxSizing: "border-box", fontFamily: "ui-monospace, monospace", fontSize: 14, borderRadius: 8, border: `1px solid ${KIT.bord}`, padding: 6 }} />
+          <button type="button" style={{ ...styleBouton(true, "#0f766e"), marginTop: 4 }} disabled={!colle.trim()} onClick={() => { charger(lireMesuresRheo(analyserCSV(colle).lignes), "Tableau collé"); setOuvColle(false); }}>Lire le tableau</button>
+        </div>}
+        {estMes && msgMes && (!mes || msgMes.includes("ignor")) && <div role="status" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: mes ? "#166534" : "#b45309" }}>{msgMes}</div>}
+          {estMes && mes && mes.brutes && mes.nMesures > mes.nAller + mes.nRetour && (
+            <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${KIT.bord}` }}>
               <div style={{ fontSize: 14, fontWeight: 700, color: KIT.txt2, marginBottom: 4 }}>Le viscosimètre a fait plusieurs mesures à certains gradients. Points utilisés :</div>
               <div role="group" aria-label="Points utilisés pour le graphique et le modèle" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <button type="button" style={etat(!toutesMes)} aria-pressed={!toutesMes} onClick={() => { setTraitMes("palier"); setGi(0); }}>Un point par palier ({mes.nAller + mes.nRetour} points)</button>
@@ -450,7 +480,7 @@ function Exploration() {
                 {toutesMes
                   ? <>Chaque ligne du fichier est un point, comme dans un tableur. L’<strong>aller</strong> va jusqu’à la première mesure au gradient maximal (ligne {mes.brutes.filter((b) => b.sens === "aller").slice(-1)[0].ligne}) ; toutes les mesures suivantes forment le <strong>retour</strong>. Les mesures pas encore stabilisées comptent autant que les autres.</>
                   : <>Pour chaque gradient, on garde la <strong>dernière</strong> mesure du palier, la plus stabilisée ; les autres restent visibles en gris mais ne comptent pas dans le modèle. Au gradient maximal, la première mesure termine l’aller et la dernière commence le retour.</>}
-                {" "}Pour retrouver le même résultat dans le tableur, il faut lui donner <strong>les mêmes points</strong> : bouton « Copier le tableau de valeurs » (encadré « Récupérer mes résultats », plus bas), ou repère les lignes dans la liste ci-dessous.
+                {" "}Pour retrouver le même résultat dans le tableur, il faut lui donner <strong>les mêmes points</strong> : bouton « Copier le tableau de valeurs » (encadré « Récupérer mes résultats »), ou repère les lignes dans la liste ci-dessous.
               </div>
               <button type="button" style={{ ...stylePetitBouton, marginTop: 6 }} aria-expanded={ouvTableMes} onClick={() => setOuvTableMes((o) => !o)}>{ouvTableMes ? "Masquer" : "Voir"} les {mes.nMesures} mesures lues</button>
               {ouvTableMes && (
@@ -466,55 +496,51 @@ function Exploration() {
                 </div>)}
             </div>
           )}
-        </div>
-      )}
-      <div style={{ display: "grid", gap: 14, gridTemplateColumns: etroitEx ? "minmax(0, 1fr)" : "minmax(0, 3fr) minmax(0, 2fr)", alignItems: "start" }}>
-      <div>
-      <div role="group" aria-label="Courbe affichée" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
-        <button type="button" style={etat(vue === "tau")} aria-pressed={vue === "tau"} onClick={() => setVue("tau")}>Courbe d’écoulement : τ en fonction de γ̇</button>
-        <button type="button" style={etat(vue === "eta")} aria-pressed={vue === "eta"} onClick={() => setVue("eta")}>Courbe de viscosité : η en fonction de γ̇</button>
-      </div>
-      <div ref={refGraphe}><Graphe aria={vue === "tau" ? "Courbe d'écoulement : contrainte en fonction du gradient, points de mesure et modèle" : "Courbe de viscosité : viscosité en fonction du gradient, points de mesure et modèle"}
-        series={series} xLog={logXe} yLog={vue === "eta" && logYe} {...xr} {...yr} xTitre="γ̇ (s⁻¹)" yTitre={vue === "tau" ? "τ (Pa)" : "η (mPa·s)"} reperes={pts ? repere : []} /></div>
-      <Legende items={legende} />
-      <div style={{ fontSize: 13.5, color: KIT.txt2, margin: "6px 0 4px" }}>
-        Un <strong>point</strong> est une mesure ; la <strong>courbe</strong> est un modèle qui essaie de passer au plus près des points.
-      </div>
-      <div role="group" aria-label="Éléments affichés" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        <button type="button" style={etat(pts)} aria-pressed={pts} onClick={() => setPts(!pts)}>Points de mesure</button>
-        <button type="button" style={etat(mod)} aria-pressed={mod} onClick={() => setMod(!mod)}>Courbe du modèle</button>
       </div>
 
-      {pts && !vide && (
-        <div style={{ marginTop: 8 }}>
-          <label style={{ display: "block", fontSize: 14, fontWeight: 700, color: KIT.txt2 }}>
-            {brI ? `Mesure n° ${i + 1} sur ${m.g.length} (ligne ${brI.ligne} du fichier, ${brI.sens})` : `Point mesuré n° ${i + 1} sur ${m.g.length}`} : γ̇ = <span style={{ color: KIT.txt }}>{String(+xi.toPrecision(3)).replace(".", ",")}{NB}s⁻¹</span>
+      {!sansFichier && !vide && (
+      <div style={{ display: "grid", gap: 12, gridTemplateColumns: etroitEx ? "minmax(0, 1fr)" : "minmax(0, 3fr) minmax(0, 2fr)", alignItems: "start" }}>
+        <div style={carte}>
+          <div role="group" aria-label="Courbe affichée" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+            <button type="button" style={etat(vue === "tau")} aria-pressed={vue === "tau"} onClick={() => setVue("tau")}>Écoulement : τ(γ̇)</button>
+            <button type="button" style={etat(vue === "eta")} aria-pressed={vue === "eta"} onClick={() => setVue("eta")}>Viscosité : η(γ̇)</button>
+          </div>
+          <div ref={refGraphe}><Graphe aria={vue === "tau" ? "Courbe d'écoulement : contrainte en fonction du gradient, points de mesure et modèle" : "Courbe de viscosité : viscosité en fonction du gradient, points de mesure et modèle"}
+            series={series} xLog={logXe} yLog={vue === "eta" && logYe} {...xr} {...yr} xTitre="γ̇ (s⁻¹)" yTitre={vue === "tau" ? "τ (Pa)" : "η (mPa·s)"} reperes={repere} maxWidth={640} /></div>
+          <Legende items={legende} />
+          <div role="group" aria-label="Options du graphique" style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center", marginTop: 8 }}>
+            {aRetour && puce(boucle, () => setBoucle(!boucle), "Retour")}
+            {puce(logXe, () => setLogX(!logX), "γ̇ en log")}
+            {vue === "eta" && puce(logYe, () => setLogY(!logY), "η en log")}
+            {!estMes && puce(rheo, () => { setRheo(!rheo); setGi(0); }, "Rhéomètre (points simulés)")}
+          </div>
+          <label style={{ display: "block", fontSize: 14, fontWeight: 700, color: KIT.txt2, marginTop: 10 }}>
+            {brI ? `Mesure ${i + 1} sur ${m.g.length} (ligne ${brI.ligne}, ${brI.sens})` : `Lire le point ${i + 1} sur ${m.g.length}`}
             <input type="range" min={0} max={m.g.length - 1} step={1} value={i} onChange={(e) => setGi(parseInt(e.target.value, 10))} aria-label="Choisir un point de mesure"
-              style={{ width: "100%", display: "block", minHeight: 30, accentColor: "#0284c7" }} />
+              style={{ width: "100%", display: "block", minHeight: 30, accentColor: "#0f766e" }} />
           </label>
-          <LigneMesure nom="τ mesurée" valeur={`${fmt(ti, ti < 10 ? 2 : 1)}${NB}Pa`} couleur={col} />
-          <LigneMesure nom="η = τ / γ̇" valeur={`${fmt((ti / xi) * 1000, 0)}${NB}mPa·s`} couleur={col} />
-          {mod && <LigneMesure nom="τ du modèle au même γ̇" valeur={`${fmt(tauHB(xi, pMod), tauHB(xi, pMod) < 10 ? 2 : 1)}${NB}Pa`} couleur={COULEURS.modele} />}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+            {tuile("γ̇", `${String(+xi.toPrecision(3)).replace(".", ",")}${NB}s⁻¹`)}
+            {tuile("τ", `${fmt(ti, ti < 10 ? 2 : 1)}${NB}Pa`, col)}
+            {tuile("η = τ / γ̇", `${fmt((ti / xi) * 1000, 0)}${NB}mPa·s`, col)}
+          </div>
         </div>
-      )}
 
-      </div>
-      <div>
-      {!vide && (
-        <Section titre="Seuil selon le modèle (4 modèles)" ouvert={ouvSeuils} onBascule={() => setOuvSeuils((o) => !o)}>
-          {aRetour && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 4 }}>Branche utilisée : <strong>{branche === "retour" ? "retour" : "aller"}</strong> (se change avec « Courbe du modèle »).</div>}
-          {ouvSeuils && <SeuilsParModele g={gBr} t={tBr} onVoir={(id) => setModeleVu(modeleVu === id ? null : id)} />}
-        </Section>
-      )}
-      {mod && (
-        <div style={{ ...styleBoite, marginTop: 10 }}>
-          <div style={{ fontWeight: 700, marginBottom: 2 }}>Régler le modèle : τ = τ₀ + K·γ̇<sup>n</sup></div>
-          <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 8 }}>Modifie les trois réglages jusqu’à ce que la courbe passe au plus près des points.</div>
-          {aRetour && <div role="group" aria-label="Branche de la rampe sur laquelle appliquer le modèle" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt2, alignSelf: "center" }}>Appliquer le modèle sur :</span>
-            <button type="button" style={etat(branche === "aller")} aria-pressed={branche === "aller"} onClick={() => setBranche("aller")}>l’aller (seuil statique)</button>
-            <button type="button" style={etat(branche === "retour")} aria-pressed={branche === "retour"} onClick={() => { setBranche("retour"); setBoucle(true); }}>le retour (seuil dynamique)</button>
-          </div>}
+        <div>
+          <div style={{ ...carte, marginBottom: 8 }}>
+            <div style={titreCarte}>Modéliser</div>
+            <div role="group" aria-label="Façon de modéliser" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+              <button type="button" style={etat(!mod)} aria-pressed={!mod} onClick={() => setMod(false)}>Comparer les seuils</button>
+              <button type="button" style={etat(mod)} aria-pressed={mod} onClick={() => setMod(true)}>Ajuster à la main</button>
+            </div>
+            {aRetour && <div role="group" aria-label="Branche de la rampe sur laquelle appliquer le modèle" style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 8 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt2 }}>Sur :</span>
+              {puce(branche === "aller", () => setBranche("aller"), "l’aller (seuil statique)")}
+              {puce(branche === "retour", () => { setBranche("retour"); setBoucle(true); }, "le retour (seuil dynamique)")}
+            </div>}
+            {!mod ? <SeuilsParModele g={gBr} t={tBr} vu={modeleVu} onVoir={(id) => setModeleVu(modeleVu === id ? null : id)} /> : (
+              <div>
+                <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 8 }}>τ = τ₀ + K·γ̇<sup>n</sup> : règle les trois curseurs pour que la courbe passe au plus près des points.</div>
           {curseur(branche === "retour" && aRetour ? "Seuil d’écoulement dynamique τ₀ (Pa)" : "Seuil d’écoulement τ₀ (Pa)", pMod.tau0, maj("tau0"), 0, Math.max(40, Math.ceil((vide ? 40 : Math.min(...tBr.length ? tBr : [40])) / 10) * 10), 0.5, "Contrainte à dépasser pour que le produit coule. 0 : pas de seuil.")}
           {curseurK(pMod.K, maj("K"))}
           {curseur("Indice n (sans unité)", pMod.n, maj("n"), 0.3, 1.6, 0.01, "n = 1 : newtonien · n < 1 : rhéofluidifiant · n > 1 : rhéoépaississant.")}
@@ -522,7 +548,7 @@ function Exploration() {
             Équation du modèle : {eqHtml}
             <span style={{ display: "block", fontSize: 13, fontWeight: 400, color: KIT.txt2 }}>τ en Pa, γ̇ en s⁻¹, K en Pa·sⁿ.</span>
           </div>
-          <LigneMesure nom="Comportement du modèle" valeur={nomDuType(typeDe(pMod))} />
+          <div style={{ fontSize: 14, padding: "5px 0", borderBottom: `1px dashed ${KIT.bord}` }}><span style={{ color: KIT.txt2, fontWeight: 600 }}>Comportement du modèle : </span><strong>{nomDuType(typeDe(pMod))}</strong></div>
           {ecart != null && <LigneMesure nom="Écart moyen modèle / points" valeur={ecart > 1 ? "plus de 100 %" : `${fmt(ecart * 100, 1)}${NB}%`} couleur={ecart < 0.05 ? "#15803d" : "#b45309"} />}
           <button type="button" style={{ ...styleBouton(false, "#16a34a"), marginTop: 6 }} onClick={ajuster} disabled={!gBr.length}>
             Ajuster automatiquement sur {branche === "retour" && aRetour ? "le retour" : "l’aller"}
@@ -535,14 +561,17 @@ Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même 
               {ajMes.u.tau0 > 0.2 * ajMes.tau0 && <> L’incertitude sur τ₀ est grande : τ₀, K et n se compensent, et changer les points utilisés peut beaucoup déplacer τ₀ sans presque changer la courbe.</>}
               </>}
             </div>)}
+          <details style={{ marginTop: 8 }}>
+            <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 700, color: "#7c2d12", minHeight: 32 }}>Peut-on se fier à ce seuil ?</summary>
           {aRetour && mod && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6, lineHeight: 1.5 }}>
             τ₀ ajusté sur l’<strong>aller</strong> : seuil d’écoulement <strong>statique</strong> (produit au repos) ; sur le <strong>retour</strong> : seuil <strong>dynamique</strong> (structure en partie détruite). Le seuil est extrapolé hors des mesures : il dépend beaucoup du modèle et des gradients mesurés, et peut sortir à 0 si les mesures commencent trop haut.</div>}
           <div role="note" style={{ fontSize: 13.5, color: "#7c2d12", background: "#fff7ed", border: "1.5px solid #fdba74", borderRadius: 8, padding: "6px 8px", marginTop: 6, lineHeight: 1.5 }}>
             <strong>Démarche illustrative.</strong> Avec un viscosimètre comme le Lamy RM 100+ (gradients ≥ 1 s⁻¹), déterminer un seuil d’écoulement n’a qu’une visée pédagogique : on extrapole un modèle bien en dessous des mesures. Seul un <strong>rhéomètre</strong>, qui explore les très bas gradients (jusqu’à 0,001 s⁻¹) ou impose une contrainte, mesure vraiment un seuil.</div>
           <div style={{ fontSize: 13, color: "#92400e", marginTop: 6 }}>Hors référentiel : l’ajustement d’un modèle sur des mesures (Herschel-Bulkley) prolonge le programme, qui demande d’identifier le comportement sur le rhéogramme.</div>
-        </div>
-      )}
-
+          </details>
+              </div>
+            )}
+          </div>
       {!vide && (
         <Section titre="Récupérer mes résultats" ouvert={ouvExport} onBascule={() => setOuvExport((o) => !o)}>
         <div data-export-rheo>
@@ -554,24 +583,15 @@ Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même 
           </div>
           {exportMsg && <div role="status" style={{ marginTop: 6, fontSize: 14, fontWeight: 700, color: "#166534" }}>{exportMsg}</div>}
           {secours && <textarea readOnly value={secours} rows={6} aria-label="Texte à copier à la main" onFocus={(e) => e.target.select()} style={{ width: "100%", boxSizing: "border-box", marginTop: 6, fontFamily: "ui-monospace, monospace", fontSize: 13, borderRadius: 8, border: `1px solid ${KIT.bord}`, padding: 6 }} />}
-          {!mod && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Affiche la « Courbe du modèle » pour ajouter son équation au graphique et la colonne du modèle au tableau.</div>}
+          {!mod && <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Choisis « Ajuster à la main » pour ajouter son équation au graphique et la colonne du modèle au tableau.</div>}
         </div>
         </Section>
       )}
 
-      <Section titre={`Options de mesure · ${resumeOptions}`} ouvert={ouvOptions} onBascule={() => setOuvOptions((o) => !o)}>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          {!estMes && <button type="button" style={etat(rheo)} aria-pressed={rheo} onClick={() => { setRheo(!rheo); setGi(0); }}>Descendre à 0,001 s⁻¹ (rhéomètre, points simulés)</button>}
-          {aRetour && <button type="button" style={etat(boucle)} aria-pressed={boucle} onClick={() => setBoucle(!boucle)}>Montée puis descente de γ̇ (aller-retour)</button>}
-          <button type="button" style={etat(logXe)} aria-pressed={logXe} onClick={() => setLogX(!logX)}>γ̇ en échelle logarithmique</button>
-          {vue === "eta" && <button type="button" style={etat(logYe)} aria-pressed={logYe} onClick={() => setLogY(!logY)}>η en échelle logarithmique</button>}
-        </div>
-        <div style={{ fontSize: 13, color: KIT.txt2, marginTop: 6 }}>Le rhéomètre descend aux très bas gradients, où le viscosimètre ne mesure pas : ces points sont <strong>simulés</strong>. L’aller-retour montre la thixotropie.</div>
-      </Section>
       <Section titre="À essayer" ouvert={ouvEssayer} onBascule={() => setOuvEssayer((o) => !o)}>
         {puces(
-          "Choisis le glycérol : place la courbe du modèle sur les points. Quelles valeurs de τ₀ et de n obtiens-tu ? Que conclus-tu ?",
-          "Pour la boue de forage, ouvre « Options de mesure » et descend à 0,001 s⁻¹ : que fait τ quand γ̇ devient très petit ? Que vaut le seuil ?",
+          "Choisis le glycérol puis « Ajuster à la main » : place la courbe sur les points. Quelles valeurs de τ₀ et de n obtiens-tu ? Que conclus-tu ?",
+          "Pour la boue de forage (un exemple), active « Rhéomètre » sous le graphique pour descendre à 0,001 s⁻¹ : que fait τ quand γ̇ devient très petit ? Que vaut le seuil ?",
           "Choisis la peinture B puis « Ajuster automatiquement » : quelle valeur de τ₀ obtiens-tu avec, puis sans les points du rhéomètre ? Et pour la peinture A ?",
           "Pour la crème thixotrope, active l’aller-retour : à γ̇ = 1 s⁻¹, de quel pourcentage la viscosité baisse-t-elle au retour ?",
         )}
@@ -583,8 +603,9 @@ Ajusté sur {gBr.length} points par <strong>moindres carrés</strong>, le même 
           <>η = {avecIndices('frac(τ|γ)')}̇ : sur la courbe d’écoulement, c’est la pente de la droite qui joint l’origine au point.</>,
         )}
       </Section>
+        </div>
       </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -603,7 +624,7 @@ function ExplorationOnglets() {
       </div>
       {onglet === "banc" ? (
         <div style={{ maxWidth: etroit ? 560 : undefined, margin: "0 auto" }}>
-          <Seg label="Ce que j’impose" valeur={quoi} options={[["tau", "La contrainte τ (je pousse)"], ["gamma", "Le gradient γ̇ (viscosimètre)"]]} onChange={setQuoi} />
+          <Seg label="Ce que j’impose" valeur={quoi} options={[["tau", "La contrainte τ (je pousse)"], ["gamma", "Le gradient γ̇ (Lamy RM 100+)"]]} onChange={setQuoi} />
           <div style={{ marginTop: 8 }}><Banc etat={banc} maj={setBanc} produits={["dentifrice", "miel", "ketchup"]} mode={quoi} duo /></div>
           <Section titre="À essayer" ouvert={ouvEssayer} onBascule={() => setOuvEssayer((o) => !o)}>
             {puces(
@@ -993,7 +1014,7 @@ export function SimulationRheoCourbes() {
     },
     {
       titre: "Au viscosimètre, c’est l’inverse",
-      texte: "Un viscosimètre comme celui du TP ne pousse pas pour voir : il impose le gradient γ̇, donc il force le produit à couler, et il mesure la contrainte nécessaire. Fais varier γ̇.",
+      texte: "L’appareil du TP, le viscosimètre Lamy RM 100+, ne pousse pas pour voir : il impose le gradient γ̇, donc il force le produit à couler, et il mesure la contrainte nécessaire. Fais varier γ̇.",
       tache: {
         type: "qcm", q: "Avec un gradient imposé d’au moins 1 s⁻¹, que voit-on des contraintes situées entre 0 et τ₀ ?",
         options: ["Rien : aucun point n’est mesuré là", "Tous les points, sur l’axe des τ", "Un seul point, exactement à τ₀", "Les points, mais avec un gradient négatif"], bonne: 0,
