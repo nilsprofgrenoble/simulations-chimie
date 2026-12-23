@@ -41,7 +41,7 @@ export const DEFIS = [
   { cle: 'direct_classement', palier: 4, titre: 'Projeter le classement de fin de séance', aide: 'À la fin d’une séance en direct : « Terminer et montrer le classement ».' },
   { cle: 'pseudos_classe', palier: 4, titre: 'Voir des élèves dans le classement de la classe', aide: 'Il est ouvert par défaut. Demandez aux élèves de choisir un pseudo et de cocher « Montrer mon pseudo dans ma classe » (onglet « Ma classe » de leur espace). Il suffit de 5 élèves, ou de la moitié d’une petite classe.' },
   { cle: 'classe_active', palier: 4, titre: 'Avoir la moitié de la classe active sur 30 jours', aide: 'Un devoir régulier et des Questions en direct font l’essentiel.' },
-  { cle: 'classement_public', palier: 4, titre: 'Ouvrir le classement public', aide: 'Onglet « Réglages » → « Établissement et classement public » : indiquez l’établissement de la classe.' },
+  { cle: 'classement_public', palier: 4, titre: 'Ouvrir le classement public', aide: 'Onglet « Réglages » → « Classement entre tous les lycées » : indiquez l’établissement de la classe.' },
   { cle: 'devoir_cible', palier: 5, titre: 'Donner un devoir à quelques élèves seulement', aide: 'Dans le formulaire de devoir : choisissez les élèves concernés.' },
   { cle: 'direct_prepare', palier: 5, titre: 'Préparer une séance en direct à l’avance', aide: 'Onglet « Questions en direct » → « Composer ma séance » → « Préparer sans lancer ».' },
   { cle: 'tp_rendre', palier: 5, titre: 'Publier un TP à rendre', aide: 'Onglet « Donner du travail », menu « Nouveau devoir », puis « TP à rendre ».' },

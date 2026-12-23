@@ -271,7 +271,7 @@ const css = `
 function TrajectoireProf() {
   return (
     <div data-trajectoire-prof style={{ ...styleBoite, margin: '10px 0', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-      <span style={{ fontWeight: 800 }}><Pic n="pencil"/> Trajectoire</span>
+      <span style={{ fontWeight: 800 }}><Pic n="pencil"/> Corriger mes copies (Trajectoire)</span>
       <span style={{ fontSize: 13.5, color: '#475569', flex: '1 1 260px' }}>Corriger vos copies par compétences et générer des fiches de remédiation liées aux exercices du site.</span>
       <a href={`${import.meta.env.BASE_URL}trajectoire.html`} style={{ ...styleBouton(true, '#be185d'), textDecoration: 'none', display: 'inline-block' }}>Ouvrir Trajectoire</a>
     </div>);
@@ -290,7 +290,7 @@ function EssaisProf({ naviguer, onFermer }) {
   return (
     <section data-essais-prof aria-label="Essayer avant de se lancer" style={{ margin: '14px 0 6px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-        <div style={{ fontWeight: 800, fontSize: 16.5, color: KIT.txt }}>{onFermer ? 'Essayer sans rien enregistrer' : 'Pas encore sûr·e ? Essayez d’abord, en 2 minutes'}</div>
+        <div style={{ fontWeight: 800, fontSize: 16.5, color: KIT.txt }}>{onFermer ? 'Essayer avec une classe fictive' : 'Pas encore sûr·e ? Essayez d’abord, en 2 minutes'}</div>
         {onFermer && <button type="button" data-fermer-essais onClick={onFermer} style={stylePetitBouton(false, KIT.txt)}>Fermer</button>}
       </div>
       <div className="sp-sous" style={{ margin: '2px 0 10px' }}>Une classe imaginaire, les vrais écrans, rien n’est enregistré.</div>
@@ -665,7 +665,7 @@ export function SimulationSuiviProf({ naviguer }) {
             {!invite && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFormClasse(v => !v); }} disabled={occupe} data-nouvelle-classe><Pic n="plus"/>Nouvelle classe</button>}
             {!classe && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setSeanceCode(true); }} data-seance-code-menu><Pic n="projector"/>Questions en direct avec un code (sans compte élève)</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setApercu(true); }} data-voir-eleve><Pic n="eye"/>Voir comme un élève</button>
-            <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEssais(v => !v); }} data-essais-menu><Pic n="eye"/>Essayer sans rien enregistrer</button>
+            <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEssais(v => !v); }} data-essais-menu><Pic n="eye"/>Essayer avec une classe fictive</button>
             {defisProf && <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setParcours(true); }} data-mon-parcours-menu><Pic n="book"/>Prise en main du site</button>}
             <button onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setFicheTP(null); ouvrir('compte'); }} data-mon-compte><Pic n="user"/>Mon compte</button>
           </div>
@@ -813,7 +813,7 @@ export function SimulationSuiviProf({ naviguer }) {
                     {past('sp-eleves', 'users', 'Comptes élèves', `${eleves.length} élève${eleves.length > 1 ? 's' : ''}`)}
                     {chapDispo && past('sp-chapitres', 'book', 'Chapitre en cours', nbChap ? `${nbChap} choisi${nbChap > 1 ? 's' : ''}` : 'Aucun : liste complète', nbChap ? 'ok' : '')}
                     {classDispo && past('sp-classement', 'trophy', 'Classement de la classe', classe.classement_classe ? 'Ouvert' : 'Fermé', classe.classement_classe ? 'ok' : '')}
-                    {etabDispo && past('sp-etab', 'medal', 'Classement public', etab ? `Ouvert · ${etab}` : 'Fermé : établissement à indiquer', etab ? 'ok' : 'att')}
+                    {etabDispo && past('sp-etab', 'medal', 'Classement entre lycées', etab ? `Ouvert · ${etab}` : 'Fermé : établissement à indiquer', etab ? 'ok' : 'att')}
                     {siteDispo && (energy || (classe.site && classe.site !== 'paillasse')) && past('sp-site', 'globe', 'Site des élèves', site)}
                     {past('sp-partage', 'link', 'Partage', 'Collègues de la classe')}
                     {conservDispo && past('sp-conserver', 'calendar', `Rentrée ${anPurge}`, estGardee(classe, anPurge) ? 'Classe conservée' : `Comptes supprimés le 1er sept.`, estGardee(classe, anPurge) ? 'ok' : '')}
@@ -859,7 +859,7 @@ export function SimulationSuiviProf({ naviguer }) {
                 </div>}
 
                 <div className="sp-bloc" id="sp-etab">
-                  <h4><Pic n="medal"/>Établissement et classement public</h4>
+                  <h4><Pic n="medal"/>Classement entre tous les lycées</h4>
                   <EtablissementClasse miennes={mesClasses} key={`${classe.id}|${classe.etablissement || ''}`} classe={classe} dispo={etabDispo} occupe={occupe} onEnregistrer={enregistrerEtab} connus={etabsConnus} />
                 </div>
               </section>
