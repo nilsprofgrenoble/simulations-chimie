@@ -43,6 +43,7 @@ const CONFIG = {
   68: { svg: 'Montage : un générateur', curseur: 'Tension du générateur', n: 14, fps: 6, attente: 400 },
   190: { svg: 'Le studio', curseur: 'Hauteur de la note', n: 14, fps: 6, attente: 400 },
   71: { svg: 'Une prise et un wattmètre', clicZone: 3, bouton: /__aucun__/, curseur: false, n: 24, fps: 8, attente: 50 },
+  72: { svg: 'Montage : la pile', clicZone: 1, bouton: /__aucun__/, curseur: false, n: 24, fps: 8, attente: 50 },
   70: { svg: 'Un fil traversé', clicZone: 0, bouton: /__aucun__/, curseur: false, n: 28, fps: 8, attente: 50 },
   191: { svg: 'Deux planchettes', clicZone: 0, bouton: /__aucun__/, curseur: false, n: 28, fps: 8, attente: 50 },
   192: { svg: 'Une fête en plein air', curseur: 'Distance du sonomètre', n: 14, fps: 6, attente: 400 },

@@ -1,22 +1,25 @@
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useSignalerMode, declarerDefis, modeOuverture } from "../suivi";
-import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
-  BoutonsModes, ARetenir, ExempleResolu, lireNombre, proche, avecIndices } from "../commun";
-import { fr, lampeI, regression } from "./elecModele";
-import { BLEU, VERMILLON, VIOLET, alea, usePhase } from "./elecOutils";
-import { Curseur, VoletDefiGen, Graphe, Fil, Mesure } from "./elecCommun";
-import { Pic, AvecPicto } from "../Pictos";
-import { SchemaCarac, SchemaPente, SchemaModele, SchemaJouleP, SchemaUsee } from "./CaracPileSchemas";
+import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, BoutonsModes, lireNombre, proche, avecIndices } from "../commun";
+import { Pic } from "../Pictos";
+import { useEtroit, Seg, StyleAnim } from "./exploAnim";
+import { VoletDefiGen, Curseur } from "./elecCommun";
+import { useHorloge } from "./Sti1ForcesScenes";
+import { fr } from "./elecModele";
+import { alea } from "./elecOutils";
+import * as M from "./caracPileModele";
+import { StyleDebit } from "./DebitChargesScenes";
+import { Flux } from "./PuissanceJouleScenes";
+import { SceneMontage, GrapheCarac } from "./CaracPileScenes";
+import { CarteCarac, CarteModele, CarteJoule, CarteUsee, FormuleU, FormuleI, FormuleP } from "./CaracPileFiches";
 
 // ====================================================
-//  SIM 72 — CARACTÉRISTIQUE D'UNE PILE : SOURCE RÉELLE DE TENSION (1G spé PC, « Aspects énergétiques des phénomènes électriques »)
-//  Caractéristique U = f(I) d'un dipôle (lampe, conducteur ohmique), puis d'une pile : U = U₀ − r·I ; source idéale (r = 0) ; modèle d'une
-//  source réelle = source idéale + résistance r en série ; effet Joule dans la pile ; régression linéaire.
-//  Hypothèses : caractéristique de la pile affine (U₀ et r constants : en réalité r augmente quand la pile s'use), mesures de U à 0,01 V près et
-//  de I à 0,1 mA près, boîte à décades de résistances, pile plate « 4,5 V » modélisée par U₀ = 4,43 V et r = 5,0 Ω (mesures du TP chargeables).
+//  SIM 72 — CARACTÉRISTIQUE D'UNE PILE : SOURCE RÉELLE DE TENSION (1G spécialité, « Aspects énergétiques des phénomènes électriques »).
+//  Capacités visées (jamais affichées à l'élève) : modéliser une source réelle par une source idéale en série avec une résistance ;
+//  déterminer sa caractéristique et l'utiliser ; quelques conséquences pratiques de la résistance interne.
+//  Notations : U (V), U₀ (V, à vide), I (A), r et R (Ω), P (W). Modèle : caracPileModele.js.
 // ====================================================
-
-const SIM = 72;
+const NB = '\u00a0', SIM = 72, CLE = 'pile-guide-v2', arr = M.arr, { TP, DECADES, PILES } = M;
 declarerDefis(SIM, [
   ['u0r', 'Déterminer U₀ et r'],
   ['tension', 'Tension sous charge'],
@@ -24,34 +27,10 @@ declarerDefis(SIM, [
   ['joule', 'Perte dans la pile'],
 ]);
 const TITRES = { u0r: 'Trouver r', tension: 'Tension U', courant: 'Courant I', joule: 'Effet Joule' };
-const DECADES = [2000, 1000, 680, 470, 330, 220, 150, 100, 68, 47, 33, 22, 15, 10];       // Ω, boîte à décades
-const PILES = { plate: ['Pile plate « 4,5 V »', 4.43, 5.0], usee: ['Pile usée', 4.2, 25], labo: ['Alimentation du lycée (idéale)', 6.0, 0] };
-// Mesures réelles du TP (pile plate) : [I (mA), U (V)]
-const TP = [[0, 4.43], [0.4, 4.43], [3.98, 4.4], [5.44, 4.39], [7.2, 4.38], [8.6, 4.37], [10.66, 4.36], [14.04, 4.34], [20.52, 4.3], [38.2, 4.21], [41.76, 4.18], [46.17, 4.16], [51.58, 4.14], [58.46, 4.1], [67.41, 4.06], [79.69, 4.0], [97, 3.92], [125.8, 3.8]];
-const arr = (x, d) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
-
-// ---------- schéma : pile réelle = source idéale + r ----------
-function SchemaSource({ U0, r, R, I, ph, modele }) {
-  const U = U0 - r * I;
-  return (
-    <svg viewBox="0 0 560 280" width="100%" role="img" aria-label="Pile réelle modélisée par une source idéale de tension U0 en série avec une résistance r, branchée sur un résistor R" style={{ display: 'block', background: '#fff', border: `1.5px solid ${KIT.bord}`, borderRadius: 10, maxWidth: 640 }}>
-      <Fil pts={[[60, 235], [60, 60], [500, 60], [500, 235], [60, 235]]} v={30 + 400 * I} ph={ph}/>
-      {modele ? <>
-        <rect x="12" y="84" width="222" height="146" rx="10" fill="none" stroke="#64748b" strokeWidth="2.5" strokeDasharray="8 5"/>
-        <text x="76" y="108" fontSize="19" fontWeight="800" fill="#475569">pile (modèle)</text>
-        <circle cx="60" cy="190" r="22" fill="#fff" stroke="#0f172a" strokeWidth="3"/><text x="60" y="197" fontSize="20" fontWeight="800" textAnchor="middle">U₀</text>
-        <text x="90" y="188" fontSize="19" fontWeight="700" fill="#0f172a">source idéale</text>
-        <rect x="26" y="122" width="68" height="26" fill="#fff" stroke="#d55e00" strokeWidth="3"/><text x="104" y="142" fontSize="20" fontWeight="800" fill="#d55e00">r = {fr(r, 1)} Ω</text>
-      </> : <>
-        <rect x="38" y="140" width="44" height="50" fill="#fff"/><line x1="40" y1="150" x2="80" y2="150" stroke="#0f172a" strokeWidth="4"/><line x1="49" y1="168" x2="71" y2="168" stroke="#0f172a" strokeWidth="6"/>
-        <text x="30" y="148" fontSize="22" fontWeight="800" textAnchor="end" fill={VERMILLON}>+</text><text x="30" y="180" fontSize="24" fontWeight="800" textAnchor="end" fill={BLEU}>−</text>
-        <text x="92" y="170" fontSize="21" fontWeight="800">pile</text></>}
-      <rect x="300" y="42" width="150" height="36" fill="#fff" stroke="#0f172a" strokeWidth="3"/><text x="375" y="67" fontSize="21" fontWeight="800" textAnchor="middle">{R >= 1e5 ? 'K ouvert' : `R = ${fr(R, 0)} Ω`}</text>
-      <Mesure x={375} y={116} nom="I" val={`${fr(I * 1000, 1)} mA`} w={104} k={1.5}/>
-      <Mesure x={486} y={160} nom="U" val={`${fr(U, 2)} V`} couleur={BLEU} w={76} k={1.5}/>
-      <text x="488" y="208" fontSize="20" fontWeight="700" fill={VERMILLON} textAnchor="end">sens ↓</text>
-    </svg>);
-}
+const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} }, ULS = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
+const DEPART = { ferme: null, d: null, pts: null, modele: null, pile: null };
+const droite = (U0, r, xmax) => [[0, U0], [xmax, U0 - r * xmax / 1000]];
+const NOMS = { plate: 'pile plate', usee: 'pile usée', labo: 'alimentation' };
 
 // ---------- défis ----------
 function nouveauDefi(type) {
@@ -64,9 +43,9 @@ function nouveauDefi(type) {
 }
 function evaluer(d) {
   const x = lireNombre(d.reps.v);
-  if (d.type === 'u0r') { const ok = isFinite(x) && proche(x, d.r, 0.03); return { ok, lignes: [[ok, ok ? 'Résistance interne correcte.' : 'Revois : U = U₀ − r·I, donc r = (U₀ − U) / I, avec I en ampères. À vide, U = U₀.']] }; }
+  if (d.type === 'u0r') { const ok = isFinite(x) && proche(x, d.r, 0.03); return { ok, lignes: [[ok, ok ? 'Résistance interne correcte.' : 'Revois : U = U₀ − r·I, donc r est la baisse de tension U₀ − U divisée par I, en ampères.']] }; }
   if (d.type === 'tension') { const ok = isFinite(x) && proche(x, d.U, 0.01); return { ok, lignes: [[ok, ok ? 'Tension correcte.' : 'Revois : U = U₀ − r × I, avec I en ampères (100 mA = 0,100 A).']] }; }
-  if (d.type === 'courant') { const ok = isFinite(x) && proche(x, d.I, 0.02); return { ok, lignes: [[ok, ok ? 'Intensité correcte.' : 'Revois : la pile (U₀ en série avec r) alimente R : I = U₀ / (r + R). Réponse en mA.']] }; }
+  if (d.type === 'courant') { const ok = isFinite(x) && proche(x, d.I, 0.02); return { ok, lignes: [[ok, ok ? 'Intensité correcte.' : 'Revois : la pile (U₀ en série avec r) alimente R : U₀ = (r + R) × I. Réponse en mA.']] }; }
   const ok = isFinite(x) && proche(x, d.Q, 0.02); return { ok, lignes: [[ok, ok ? 'Transfert thermique correct.' : 'Revois : Q = r × I² × Δt, avec I en ampères (I est au carré), Δt en secondes.']] };
 }
 const enonce = (d, { champ }) => {
@@ -75,255 +54,219 @@ const enonce = (d, { champ }) => {
   if (d.type === 'courant') return <><Pic n="target"/>Une pile de tension à vide <strong>U₀ = {fr(d.U0, 1)} V</strong> et de résistance interne <strong>r = {d.r} Ω</strong> alimente un conducteur ohmique de résistance <strong>R = {d.R} Ω</strong>. Quelle intensité I débite-t-elle ?<div style={{ marginTop: 6 }}>{champ('v', 'mA')}</div></>;
   return <><Pic n="target"/>Une pile de résistance interne <strong>r = {d.r} Ω</strong> débite <strong>I = {d.I} mA</strong> pendant <strong>Δt = {d.dt} s</strong>. Quel transfert thermique Q est produit par effet Joule <strong>dans la pile</strong> ?<div style={{ marginTop: 6 }}>{champ('v', 'J')}</div></>;
 };
-const indiceDefi = d => d.type === 'u0r' ? <>U = U₀ − r × I, donc r = (U₀ − U) / I, avec I en ampères.</>
+const indiceDefi = d => d.type === 'u0r' ? <>U = U₀ − r × I, donc {avecIndices('r = frac(U₀ − U|I)')}, avec I en ampères.</>
   : d.type === 'tension' ? <>U = U₀ − r × I, avec I en ampères.</>
   : d.type === 'courant' ? <>La pile débite dans le conducteur ohmique, en série : U₀ = (r + R) × I. Isole I, puis convertis-le en mA.</>
   : <>Effet Joule dans la pile : P = r × I² (I en ampères), et énergie = P × Δt.</>;
-const solution = d => d.type === 'u0r' ? <>U = U₀ − r × I donc r = (U₀ − U) / I = ({fr(d.U0, 3)} − {fr(d.U2, 3)}) / {fr(d.I2 / 1000, 3)} = <strong>{fr(d.r, 1)} Ω</strong>.</>
+const solution = d => d.type === 'u0r' ? <>U = U₀ − r × I donc {avecIndices(`r = frac(U₀ − U|I) = frac(${fr(d.U0, 3)} − ${fr(d.U2, 3)}|${fr(d.I2 / 1000, 3)})`)} = <strong>{fr(d.r, 1)} Ω</strong>.</>
   : d.type === 'tension' ? <>U = U₀ − r × I = {fr(d.U0, 1)} − {d.r} × {fr(d.I / 1000, 3)} = <strong>{fr(d.U, 2)} V</strong>.</>
-  : d.type === 'courant' ? <>Loi d’Ohm dans le circuit : U₀ = (r + R) × I donc I = U₀ / (r + R) = {fr(d.U0, 1)} / {d.r + d.R} = {fr(d.I / 1000, 4)} A = <strong>{fr(d.I, 1)} mA</strong>.</>
+  : d.type === 'courant' ? <>Loi d’Ohm dans le circuit : U₀ = (r + R) × I donc {avecIndices(`I = frac(U₀|r + R) = frac(${fr(d.U0, 1)}|${d.r + d.R})`)} = {fr(d.I / 1000, 4)} A = <strong>{fr(d.I, 1)} mA</strong>.</>
   : <>Q = r × I² × Δt = {d.r} × {fr(d.I / 1000, 3)}² × {d.dt} = <strong>{fr(d.Q, d.Q < 100 ? 2 : 0)} J</strong>.</>;
 
 // ====================================================
 export function SimulationCaracPile() {
-  const [mode, setMode] = useState(() => modeOuverture('pile-guide-v1'));
+  const [mode, setMode] = useState(() => modeOuverture(CLE));
   useSignalerMode(mode);
-  const [guide, setGuide] = useEtatPersistant('pile-guide-v1', { etape: 0, reps: {}, verifs: {}, reussies: {} });
-  const [defi, setDefi] = useState(null);
-  const [atelier, setAtelier] = useState('tp');
-  const [pile, setPile] = useState('plate');
-  const [K, setK] = useState({ ferme: false, d: 7 });
-  const [pts, setPts] = useState([]);
-  const [M, setM] = useState({ U0: 4.5, r: 5, R: 100 });
-  const [Lec, setLec] = useState({ dip: 'res', U: 4 });
-  const [hypoOuv, setHypoOuv] = useState(false);
-  const ph = usePhase(true);
-  const enGuide = mode === 'guide', enDefi = mode === 'defi' && !!defi, enExplore = mode === 'explore';
+  const [guide, setGuide] = useEtatPersistant(CLE, VIDE);
+  const refL = useRef(null), etroit = useEtroit(refL, 600);
+  const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
+  const t = useHorloge(!enDefi, `${mode}-${guide.etape}`, 0.4);
+  const [ouv, setOuv] = useState({});
 
-  const [, U0p, rp] = PILES[pile];
-  const Rd = DECADES[K.d], Itp = K.ferme ? U0p / (Rd + rp) : 0, Utp = arr(U0p - rp * Itp, 2);
-  const reg = pts.length >= 2 ? regression(pts) : null;       // U (V) = a·I (mA) + b
-  const Im = M.U0 / (M.r + M.R), Um = M.U0 - M.r * Im;
-  const voir = (at, p) => { setAtelier(at); if (p && p.pile) { setPile(p.pile); setPts([]); setK({ ferme: false, d: 7 }); } if (p && p.M) setM(m => ({ ...m, ...p.M })); };
-  const noter = () => setPts(p => [...p, [arr(Itp * 1000, 1), Utp]].slice(-30));
-  const nPtsOK = n => enGuide && atelier === 'tp' && pts.length >= n;
-
+  // ════════════════ PARCOURS GUIDÉ ════════════════
+  const [m, setM] = useState({ etape: -1, ...DEPART });
+  const g = m.etape === guide.etape ? m : { etape: guide.etape, ...DEPART };
+  const agir = f => setM(o => { const base = o.etape === guide.etape ? o : { etape: guide.etape, ...DEPART }; return { ...base, ...(typeof f === 'function' ? f(base) : f) }; });
+  const p = PILES.plate, reussieI = i => !!(guide.reussies && guide.reussies[i]);
+  const mesures = g.pts ?? [];
+  const six = [null, 2000, 100, 47, 22, 10].map(R => M.mesure(p.U0, p.r, R));
   const ETAPES = [
-    { id: 'vide', titre: 'La tension à vide', depart: () => voir('tp', { pile: 'plate' }),
-      texte: <>Une pile « 4,5 V » a une tension <strong>à vide</strong> U₀ (interrupteur ouvert, aucun courant) : ici <strong>4,43 V</strong>. Montage : la pile alimente une <strong>boîte à décades</strong> (résistances réglables) ; un ampèremètre mesure I et un voltmètre mesure la tension U = U<sub>PN</sub> aux bornes de la pile. Ouvrez puis fermez l’interrupteur et comparez U.</>,
-      tache: { type: 'qcm', q: 'Interrupteur ouvert, quelle est l’intensité I et que mesure le voltmètre ?', options: ['I = 0 et le voltmètre mesure la tension à vide U₀', 'I = 0 et U = 0, puisque la pile ne débite rien', 'I est maximale car le circuit est en court-circuit', 'on ne peut rien mesurer car le circuit n’est pas fermé'], bonne: 0, expl: 'Sans courant (I = 0), la tension aux bornes de la pile est sa tension à vide U₀.', indice: "Le circuit est-il fermé quand l’interrupteur est ouvert ? Que vaut alors I ? Que mesure alors le voltmètre placé aux bornes de la pile ?" } },
-    { id: 'mesures', titre: 'Faire varier le courant débité', depart: () => voir('tp', { pile: 'plate' }),
-      texte: <>Fermez l’interrupteur, puis <strong>diminuez R</strong> pour faire augmenter I. À chaque étape, notez (I ; U). Faites <strong>au moins 6 mesures</strong>, en incluant la mesure à vide (I = 0). Vous pouvez aussi charger les mesures réelles du TP.</>,
-      tache: { type: 'action', ok: nPtsOK(6), consigne: 'Notez au moins 6 mesures (I ; U), dont une à vide.' } },
-    { id: 'carac', titre: 'La caractéristique de la pile', depart: null,
-      texte: <>Le graphe U = f(I) est la <strong>caractéristique</strong> de la pile. Les points sont alignés sur une <strong>droite qui ne passe pas par l’origine et qui descend</strong> : c’est une fonction <strong>affine décroissante</strong> : U = a·I + b avec a &lt; 0. Quand la pile débite davantage, sa tension <strong>baisse</strong>. (Attention : l’axe vertical ne commence pas à 0.)</>,
-      tache: { type: 'qcm', q: 'Quand l’intensité I débitée par la pile augmente, la tension U entre ses bornes…', options: ['diminue', 'augmente', 'ne change pas', 'devient nulle aussitôt'], bonne: 0, expl: 'La caractéristique est une droite décroissante : plus I est grand, plus U est petit.', indice: "La pile a une résistance interne r : U = U₀ − r × I. Que devient U quand I augmente ?" } },
-    { id: 'modele', titre: 'U = U₀ − r × I', depart: null,
-      retenirTitre: 'À RETENIR : CARACTÉRISTIQUE D’UNE PILE',
-      retenir: <>
-        <SchemaCarac/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>La <strong>tension à vide U₀</strong> est la tension aux bornes de la pile quand I = 0 (interrupteur ouvert).</li>
-          <li>La caractéristique U = f(I) d’une pile est une droite <strong>affine décroissante</strong> : plus la pile débite, plus U <strong>baisse</strong>.</li>
-          <li>Une <strong>source idéale</strong> a une caractéristique <strong>horizontale</strong> (U = U₀, r = 0).</li>
-          <li><strong>Hypothèse :</strong> U₀ et r constants (en réalité, r augmente quand la pile s’use) .</li>
-        </ul>
-      </>,
-      texte: <>La régression linéaire donne la droite U = a·I + b. L’<strong>ordonnée à l’origine</strong> b est la tension à vide <strong>U₀</strong> ; le coefficient directeur a est négatif, et <strong>r = −a</strong> est la <strong>résistance interne</strong> de la pile (en Ω). Donc <strong>U = U₀ − r × I</strong>.
-        <ExempleResolu>Mesures du TP : U = 4,43 V à vide et U = 3,80 V pour I = 125,8 mA. r = {avecIndices('frac(4,43 − 3,80|0,1258)')} = <strong>5,0 Ω</strong>.</ExempleResolu></>,
-      tache: { type: 'num', q: 'Une pile donne U₀ = 4,50 V à vide et U = 3,90 V pour I = 100 mA. Quelle est sa résistance interne r (en Ω) ?', unite: 'Ω', vrai: 6, tol: 0.02, affiche: x => String(x),
-        calcul: () => ['Modèle de la pile réelle : U = U₀ − r × I (U₀ et r constants), donc r = frac(U₀ − U|I).', 'Chute de tension : U₀ − U = 4,50 − 3,90 = 0,60 V ; courant : I = 100 mA = 0,100 A.', 'r = frac(0,60|0,100) = 6,0 Ω.'],
-        pieges: [[0.006, 'Convertis I en ampères : 100 mA = 0,100 A.'], [39, 'Tu as divisé U par I : il faut diviser la baisse de tension (U₀ − U) par I.'],
-          [45, 'Tu as divisé la tension à vide U₀ par I : r est la baisse de tension (U₀ − U) divisée par I.'], [0.6, 'C’est la baisse de tension U₀ − U (en V). Il reste à la diviser par I (en A) pour obtenir r.']], expl: 'r = frac(U₀ − U|I) = frac(4,50 − 3,90|0,100) = 6,0 Ω.', indice: "U = U₀ − r × I, donc r = frac(U₀ − U|I), avec I en ampères (convertis les mA)." } },
-    { id: 'ideale', titre: 'La source idéale de tension', depart: () => voir('tp', { pile: 'labo' }),
-      retenirTitre: 'À RETENIR : U = U₀ − r × I',
-      retenir: <>
-        <SchemaPente/>
-        <Formule><mi>U</mi><mo>=</mo><msub><mi>U</mi><mn>0</mn></msub><mo>−</mo><mi>r</mi><mo>×</mo><mi>I</mi><mspace width="1.5em"/><mi>r</mi><mo>=</mo><mfrac><mrow><msub><mi>U</mi><mn>0</mn></msub><mo>−</mo><mi>U</mi></mrow><mi>I</mi></mfrac></Formule>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li><strong>Régression linéaire</strong> : U = a × I + b. L’ordonnée à l’origine b est <strong>U₀</strong> ; le coefficient directeur a est négatif et <strong>r = −a</strong> (résistance interne, en Ω).</li>
-          <li><strong>Méthode :</strong> (1) U₀ − U en volts ; (2) I en <strong>ampères</strong> (1 mA = 10⁻³ A) ; (3) r = {avecIndices('frac(U₀ − U|I)')}.</li>
-          <li><strong>Pièges :</strong> diviser U (et non la baisse U₀ − U) par I ; laisser I en mA.</li>
-        </ul>
-      </>,
-      texte: <>Une <strong>source idéale de tension</strong> délivre une tension <strong>indépendante du courant</strong> : sa caractéristique est une <strong>droite horizontale</strong>, sa résistance interne est <strong>nulle</strong> (r = 0). L’alimentation du lycée s’en approche. Choisissez-la, faites des mesures et regardez la tension.</>,
-      tache: { type: 'qcm', q: 'La caractéristique d’une source idéale de tension est…', options: ['une droite horizontale (U constante)', 'une droite croissante passant par l’origine', 'une droite décroissante dont la pente vaut −r', 'une courbe qui monte'], bonne: 0, expl: 'U = U₀ quelle que soit l’intensité : droite parallèle à l’axe des I, r = 0.', indice: "Une source idéale a une résistance interne nulle : que devient U = U₀ − r × I ? Comment U varie-t-elle avec I ?" } },
-    { id: 'source', titre: 'Le modèle d’une pile réelle', depart: () => voir('modele', { M: { U0: 4.5, r: 5, R: 100 } }),
-      texte: <>Une pile réelle se modélise par une <strong>source idéale de tension U₀ en série avec une résistance r</strong>. La loi d’additivité des tensions donne <strong>U = U₀ − r × I</strong>. Plus R est petit, plus I est grand et plus U chute. À droite, la droite orange est la caractéristique du résistor (U = R × I) : le point d’intersection est le <strong>point de fonctionnement</strong>.
-        <ExempleResolu>U₀ = 4,5 V, r = 5 Ω, R = 100 Ω : I = {avecIndices('frac(U₀|r + R)')} = {avecIndices('frac(4,5|105)')} = <strong>42,9 mA</strong> ; U = 4,5 − 5 × 0,0429 = <strong>4,29 V</strong>.</ExempleResolu></>,
-      tache: { type: 'num', q: 'Pile de U₀ = 4,5 V et r = 5 Ω débitant 100 mA : quelle est la tension U entre ses bornes (en V) ?', unite: 'V', vrai: 4, tol: 0.01, affiche: x => String(x),
-        calcul: () => ['Modèle de la pile réelle : U = U₀ − r × I (U₀ et r constants).', 'Courant : I = 100 mA = 0,100 A. Chute de tension dans la pile : r × I = 5 × 0,100 = 0,50 V.', 'U = 4,5 − 0,50 = 4,0 V.'],
-        pieges: [[500, 'Convertis I en ampères : 100 mA = 0,100 A.'], [0.5, 'C’est la chute de tension r × I dans la pile. La tension U entre les bornes est U₀ moins cette chute.'],
-          [5, 'Tu as additionné : la pile débite, sa tension baisse. U = U₀ − r × I (et non U₀ + r × I).'], [4.5, 'C’est la tension à vide U₀. Quand la pile débite, il faut retirer la chute r × I.']], expl: 'U = U₀ − r × I = 4,5 − 5 × 0,100 = 4,0 V.', indice: "U = U₀ − r × I, avec I en ampères (100 mA = 0,100 A)." } },
-    { id: 'joule', titre: 'De l’énergie perdue dans la pile', depart: () => voir('modele', { M: { U0: 4.5, r: 5, R: 10 } }),
-      retenirTitre: 'À RETENIR : MODÈLE D’UNE PILE RÉELLE',
-      retenir: <>
-        <SchemaModele/>
-        <Formule><mi>I</mi><mo>=</mo><mfrac><msub><mi>U</mi><mn>0</mn></msub><mrow><mi>r</mi><mo>+</mo><mi>R</mi></mrow></mfrac><mspace width="1.5em"/><mi>U</mi><mo>=</mo><mi>R</mi><mo>×</mo><mi>I</mi><mo>=</mo><msub><mi>U</mi><mn>0</mn></msub><mo>−</mo><mi>r</mi><mo>×</mo><mi>I</mi></Formule>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Pile réelle = <strong>source idéale U₀ en série avec une résistance r</strong> ; la <strong>loi d’additivité des tensions</strong> donne U = U₀ − r × I.</li>
-          <li>Le <strong>point de fonctionnement</strong> est l’intersection de la caractéristique de la pile et de celle du résistor U = R × I.</li>
-        </ul>
-      </>,
-      texte: <>Le courant traverse la résistance interne : une partie de l’énergie de la pile est <strong>dissipée par effet Joule</strong>, <strong>P<sub>th</sub> = r × I²</strong>, soit Q = r × I² × Δt. Le reste, <strong>U × I</strong>, est fourni au circuit extérieur : le <strong>rendement</strong> de la pile vaut {avecIndices('frac(U|U₀)')}. Diminuez R : la perte augmente fortement (jusqu’au court-circuit !).
-        <ExempleResolu>r = 5 Ω, I = 100 mA pendant 1 h : Q = 5 × 0,100² × 3600 = <strong>180 J</strong> dissipés dans la pile.</ExempleResolu></>,
-      tache: { type: 'num', q: 'Une pile de résistance interne 10 Ω débite 200 mA. Quelle puissance thermique (en W) est dissipée dans la pile ?', unite: 'W', vrai: 0.4, tol: 0.02, affiche: x => String(x).replace('.', ','),
-        calcul: () => ['Effet Joule dans la résistance interne : P_th = r × I², avec I en ampères.', 'I = 200 mA = 0,200 A, donc I² = 0,200 × 0,200 = 0,0400 A².', 'P_th = 10 × 0,0400 = 0,40 W.'],
-        pieges: [[2, 'Convertis I en ampères et mets-le au carré : P = r × I² = 10 × 0,200².'], [4, 'I² signifie I × I (0,200 × 0,200), et non 2 × I.']], expl: 'P = r × I² = 10 × 0,200² = 0,40 W.', indice: "Puissance dissipée dans la résistance interne : P = r × I², avec I en ampères (convertis les mA)." } },
-    { id: 'usee', titre: 'Conséquences pratiques : la pile usée', depart: () => voir('modele', { M: { U0: 4.2, r: 25, R: 22 } }),
-      retenirTitre: 'À RETENIR : ÉNERGIE PERDUE DANS LA PILE',
-      retenir: <>
-        <SchemaJouleP/>
-        <Formule><msub><mi>P</mi><mtext>th</mtext></msub><mo>=</mo><mi>r</mi><mo>×</mo><msup><mi>I</mi><mn>2</mn></msup><mspace width="1.5em"/><mi>η</mi><mo>=</mo><mfrac><mi>U</mi><msub><mi>U</mi><mn>0</mn></msub></mfrac><mspace width="1.5em"/><mi>Q</mi><mo>=</mo><mi>r</mi><mo>×</mo><msup><mi>I</mi><mn>2</mn></msup><mo>×</mo><mi>Δ</mi><mi>t</mi></Formule>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Le courant traverse la résistance interne : <strong>effet Joule</strong>, P<sub>th</sub> = r × I² (I en A, <strong>au carré</strong>). Le reste, U × I, est fourni au circuit.</li>
-          <li><strong>Rendement de la pile</strong> : η = {avecIndices('frac(U|U₀)')} ; il baisse quand I augmente (jusqu’au court-circuit : U ≈ 0).</li>
-        </ul>
-      </>,
-      texte: <>Une pile <strong>usée</strong> garde presque la même tension à vide, mais sa <strong>résistance interne r augmente beaucoup</strong>. Branchée sur un appareil, la tension U à ses bornes s’effondre : la lampe éclaire peu. Comparez : U₀ = 4,2 V, r = 25 Ω, R = 22 Ω, puis r = 1 Ω.</>,
-      tache: { type: 'qcm', q: 'Pourquoi une pile usée alimente-t-elle mal un appareil alors que son voltmètre indique encore une bonne tension à vide ?', options: ['Sa résistance interne est grande : U chute dès qu’elle débite', 'Sa tension à vide est nulle, le voltmètre est donc mal réglé', 'Elle ne contient plus de charges, donc aucun courant ne peut circuler', 'Le voltmètre est faux : il surestime la tension de la pile'], bonne: 0, expl: 'U = U₀ − r × I : avec r grand, la chute de tension r × I est importante dès que I est notable.', indice: "Quand la pile débite, U = U₀ − r × I. Si r est grande, que devient U dès que I n’est plus nul ?" } },
-    { id: 'fin', titre: 'Le bilan', depart: null,
-      retenirTitre: 'À RETENIR : PILE USÉE ET BILAN',
-      retenir: <>
-        <SchemaUsee/>
-        <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-          <li>Une pile usée garde presque la même tension à vide, mais sa <strong>résistance interne augmente beaucoup</strong> : dès qu’elle débite, la tension à ses bornes <strong>s’effondre</strong>.</li>
-          <li><strong>Conséquence :</strong> on ne teste pas une pile avec un voltmètre à vide seulement ; il faut la tester <strong>en charge</strong>.</li>
-          <li><strong>Méthode :</strong> convertir I en A, calculer la chute r × I (ou {avecIndices('frac(U₀ − U|I)')}), conclure avec l’unité.</li>
-          <li><strong>Pièges :</strong> additionner au lieu de soustraire ; oublier le carré de I ; confondre U₀ et U en charge.</li>
-        </ul>
-      </>,
-      texte: <>Vous savez modéliser une pile réelle. Voici le bilan à garder.</>, tache: null },
+    { id: 'vide', titre: 'La tension à vide',
+      texte: <>Une pile est branchée à une <strong>boîte à décades</strong>, une résistance réglable. L’interrupteur est <strong>ouvert</strong> : aucun courant. Le voltmètre mesure la tension U aux bornes de la pile, ici la <strong>tension à vide U₀</strong>. Fermez l’interrupteur et surveillez le voltmètre.</>,
+      tache: { type: 'action', ok: enGuide && g.ferme === true, label: '👆 Fermer pour moi', faire: () => agir({ ferme: true }), consigne: 'Fermez l’interrupteur sur le montage.' } },
+    { id: 'chute', titre: 'Quand la pile débite',
+      texte: <>Ouvrez et fermez encore l’interrupteur si vous voulez.</>,
+      tache: { type: 'qcm', q: 'Quand la pile débite un courant, la tension à ses bornes…', ordreFixe: true, bonne: 2,
+        options: ['reste égale à U₀', 'est plus grande que U₀', 'est plus petite que U₀'], expl: 'La tension baisse un peu : la pile ne se comporte pas comme une source parfaite.', indice: 'Comparez l’affichage du voltmètre, interrupteur ouvert puis fermé.' } },
+    { id: 'mesures', titre: 'La série de mesures',
+      texte: <>Changez la résistance avec les boutons <strong>−</strong> et <strong>+</strong> puis touchez <strong>Noter</strong>. Faites au moins <strong>6 points</strong> avec des intensités différentes, dont un à vide (interrupteur ouvert).</>,
+      tache: { type: 'action', ok: enGuide && mesures.length >= 6 && mesures.some(q => q[0] === 0), label: '👆 Faire les 6 mesures pour moi', faire: () => agir({ pts: six, ferme: true, d: 13 }), consigne: '6 points, dont un avec I = 0.' } },
+    { id: 'carac', titre: 'La caractéristique',
+      texte: <>Le graphe de U en fonction de I est la <strong>caractéristique</strong> de la pile.</>,
+      tache: { type: 'qcm', q: 'Quelle est l’allure de la caractéristique de la pile ?', ordreFixe: true, bonne: 0,
+        options: ['une droite qui descend', 'une droite qui monte', 'une droite horizontale'], expl: 'Les points sont alignés : U est une fonction affine de I, décroissante.', indice: 'Regardez comment les points se placent quand I augmente.' } },
+    { id: 'u0', titre: 'L’équation de la droite',
+      retenirTitre: 'La caractéristique d’une pile', retenir: <CarteCarac/>,
+      texte: <>La droite tracée au mieux s’écrit <strong>U = a × I + b</strong>. Celle-ci part de l’axe vertical à <strong>4,43{NB}V</strong> et passe par le point <strong>I = 125,8{NB}mA ; U = 3,80{NB}V</strong>.</>,
+      tache: { type: 'qcm', q: 'Que représente l’ordonnée à l’origine b ?', ordreFixe: true, bonne: 1,
+        options: ['l’intensité maximale', 'la tension à vide U₀', 'la résistance de la boîte'], expl: 'b est la valeur de U quand I = 0 : c’est la tension à vide U₀.', indice: 'Que vaut I à l’endroit où la droite coupe l’axe vertical ?' } },
+    { id: 'r', titre: 'La résistance interne',
+      texte: <>La pente de la droite est négative. On pose <strong>a = −r</strong> : r est la <strong>résistance interne</strong> de la pile, en ohms. Donc :<FormuleU/>Ici : <strong>U₀ = 4,43{NB}V</strong>, et <strong>U = 3,80{NB}V</strong> pour <strong>I = 125,8{NB}mA</strong>.</>,
+      tache: { type: 'num', carnet: false, q: 'Résistance interne r', unite: 'Ω', vrai: 5, tol: 0.03, affiche: v => fr(v, 1),
+        calcul: () => ['r = frac(U₀ − U|I), avec I en ampères : 125,8 mA = 0,1258 A.', 'r = frac(4,43 − 3,80|0,1258) = frac(0,63|0,1258) ≈ 5,0 Ω.'],
+        pieges: [[0.005, 'Convertissez l’intensité en ampères : 125,8 mA = 0,1258 A.'], [30.2, 'C’est U divisée par I. Il faut la baisse de tension U₀ − U.'], [0.63, 'C’est la baisse de tension, en volts. Il reste à la diviser par I.']],
+        expl: 'r = frac(0,63|0,1258) ≈ 5,0 Ω.', indice: 'Calculez la baisse de tension U₀ − U, puis divisez par I en ampères.' } },
+    { id: 'modele', titre: 'Dans la pile',
+      texte: <>On modélise la pile par une <strong>source idéale de tension U₀</strong> en série avec une <strong>résistance r</strong>. Touchez la pile pour voir ce modèle.</>,
+      tache: { type: 'action', ok: enGuide && g.modele === true, label: '👆 Ouvrir la pile pour moi', faire: () => agir({ modele: true }), consigne: 'Touchez la pile sur le montage.' } },
+    { id: 'tension', titre: 'Prévoir la tension',
+      retenirTitre: 'Le modèle d’une pile réelle', retenir: <CarteModele/>,
+      texte: <>Une autre pile a <strong>U₀ = 4,5{NB}V</strong> et <strong>r = 5,0{NB}Ω</strong>. Elle débite <strong>I = 100{NB}mA</strong>.</>,
+      tache: { type: 'num', carnet: false, q: 'Tension U aux bornes de la pile', unite: 'V', vrai: 4, tol: 0.015, affiche: v => fr(v, 2),
+        calcul: () => ['U = U₀ − r × I, avec I = 0,100 A.', 'U = 4,5 − 5,0 × 0,100 = 4,0 V.'],
+        pieges: [[0.5, 'C’est la baisse de tension r × I. Retirez-la de U₀.'], [5, 'La tension baisse : on retire r × I à U₀.'], [-495.5, 'Convertissez 100 mA en ampères.'], [4.5, 'C’est la tension à vide. La pile débite ici.']],
+        expl: 'U = 4,5 − 0,50 = 4,0 V.', indice: 'Calculez d’abord r × I avec I en ampères.' } },
+    { id: 'courant', titre: 'Le courant débité',
+      texte: <>Cette pile (<strong>U₀ = 4,5{NB}V</strong> ; <strong>r = 5,0{NB}Ω</strong>) alimente maintenant une résistance <strong>R = 22{NB}Ω</strong>. Les deux résistances r et R sont en série :<FormuleI/></>,
+      tache: { type: 'num', carnet: false, q: 'Intensité I débitée, en mA', unite: 'mA', vrai: 167, tol: 0.02, affiche: v => fr(v, 0),
+        calcul: () => ['I = frac(U₀|r + R) = frac(4,5|5,0 + 22) = frac(4,5|27) ≈ 0,167 A.', 'Soit 167 mA.'],
+        pieges: [[0.167, 'La réponse est demandée en mA.'], [205, 'La résistance interne r compte aussi : on divise par r + R.'], [900, 'On divise par r + R, pas par r seule.']],
+        expl: 'I = frac(4,5|27) ≈ 0,167 A = 167 mA.', indice: 'Additionnez r et R avant de diviser U₀.' } },
+    { id: 'ideale', titre: 'La source idéale',
+      texte: <>L’<strong>alimentation</strong> du laboratoire est presque une <strong>source idéale</strong>. La voici à la place de la pile : faites varier R et observez le voltmètre.</>,
+      tache: { type: 'qcm', q: 'La caractéristique d’une source idéale de tension est…', ordreFixe: true, bonne: 2,
+        options: ['une droite qui descend', 'une droite qui monte', 'une droite horizontale'], expl: 'Sa résistance interne est nulle (r = 0) : U = U₀ quel que soit le courant.', indice: 'Changez R : le voltmètre bouge-t-il ?' } },
+    { id: 'joule', titre: 'De l’énergie perdue dans la pile',
+      texte: <>Le courant traverse la résistance interne : elle chauffe par <strong>effet Joule</strong>.<FormuleP/>Ici : <strong>r = 10{NB}Ω</strong> et <strong>I = 200{NB}mA</strong>.</>,
+      tache: { type: 'num', carnet: false, q: 'Puissance dissipée dans la pile', unite: 'W', vrai: 0.4, tol: 0.02, affiche: v => fr(v, 2),
+        calcul: () => ['I = 0,200 A, donc I² = 0,0400 A².', 'P = r × I² = 10 × 0,0400 = 0,40 W.'],
+        pieges: [[2, 'L’intensité est au carré : 0,200² = 0,040.'], [400000, 'Convertissez les milliampères en ampères.'], [4, 'I² signifie I × I, pas 2 × I.']],
+        expl: 'P = 10 × 0,200² = 0,40 W.', indice: 'Convertissez I en ampères, élevez au carré, puis multipliez par r.' } },
+    { id: 'usee', titre: 'La pile usée',
+      retenirTitre: 'L’effet Joule dans la pile', retenir: <CarteJoule/>,
+      texte: <>Une pile <strong>usée</strong> affiche encore <strong>4,2{NB}V</strong> à vide. Fermez l’interrupteur sur la boîte à décades et comparez avec la pile plate.</>,
+      tache: { type: 'qcm', q: 'Pourquoi la tension d’une pile usée s’effondre-t-elle quand elle débite ?', ordreFixe: true, bonne: 1,
+        options: ['elle ne contient plus de charges', 'sa résistance interne est grande', 'sa tension à vide est nulle'], expl: 'U = U₀ − r × I : avec r grand, la chute r × I est grande. Pour tester une pile, il faut la faire débiter.', indice: 'Sa tension à vide est presque normale. Que reste-t-il dans U = U₀ − r × I ?' } },
+    { id: 'bilan', titre: 'Le bilan',
+      retenirTitre: 'La pile usée', retenir: <CarteUsee/>,
+      texte: <>Une pile réelle se comporte comme une source idéale U₀ en série avec une résistance r. Plus elle débite, plus la tension à ses bornes baisse, et plus r chauffe.</>, tache: null },
   ];
-  useEffect(() => {
-    if (mode !== 'guide') return;
-    const dep = ETAPES[Math.min(guide.etape, ETAPES.length - 1)].depart;
-    if (dep) dep();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, guide.etape]);
+  const idx = Math.min(guide.etape, ETAPES.length - 1), idE = ETAPES[idx].id, reussie = reussieI(idx);
 
-  function lancer(type) { setDefi(nouveauDefi(type)); }
-  function changerMode(md) { setMode(md); if (md === 'defi') lancer(defi ? defi.type : 'u0r'); else if (md === 'explore') setAtelier('tp'); }
+  const scenes = () => {
+    const com = { t, etroit };
+    const pileG = idE === 'ideale' ? 'labo' : idE === 'usee' ? (g.pile ?? 'usee') : 'plate';
+    const libre = { U0: PILES[pileG].U0, r: PILES[pileG].r };
+    const fixe = { tension: { U0: 4.5, r: 5, R: 'I', I: 0.1 }, courant: { U0: 4.5, r: 5, R: 22 }, joule: { U0: 4.5, r: 10, R: 'I', I: 0.2 }, bilan: { U0: 4.43, r: 5, R: 22 } }[idE];
+    if (fixe) {
+      const R = fixe.R === 'I' ? Math.round(fixe.U0 / fixe.I - fixe.r) : fixe.R, e = M.etat(fixe.U0, fixe.r, R);
+      return <SceneMontage {...com} U0={fixe.U0} r={fixe.r} R={R} ferme e={e} modele={true} cacherU={(idE === 'tension' || idE === 'courant') && !reussie} cacherR={idE === 'tension' && !reussie} cacherI={idE === 'courant' && !reussie}/>;
+    }
+    const d = g.d ?? 7, ferme = g.ferme ?? (idE === 'ideale' || idE === 'chute' || idE === 'modele' || idE === 'r' || (idE === 'vide' && reussie));
+    const R = DECADES[d], e = M.etat(libre.U0, libre.r, ferme ? R : null);
+    const reglable = ['mesures', 'ideale', 'usee'].includes(idE);
+    const scene = <SceneMontage {...com} pile={pileG} U0={libre.U0} r={libre.r} R={R} ferme={ferme} e={e} modele={idE === 'r' ? false : idE === 'modele' && (g.modele ?? reussie)}
+      on={{ inter: ['vide', 'chute', 'mesures', 'ideale', 'usee'].includes(idE) ? () => agir({ ferme: !ferme }) : undefined,
+        moins: reglable ? () => agir({ d: Math.min(DECADES.length - 1, d + 1) }) : undefined, plus: reglable ? () => agir({ d: Math.max(0, d - 1) }) : undefined,
+        pile: idE === 'modele' ? () => agir({ modele: !(g.modele ?? reussie) }) : undefined }}
+      invite={idE === 'vide' && g.ferme === null && !reussie ? 'inter' : idE === 'mesures' && !mesures.length ? 'R' : idE === 'modele' && g.modele === null && !reussie ? 'pile' : null}/>;
+    if (idE === 'mesures') {
+      const pts = mesures.length || !reussie ? mesures : six;
+      return <>{scene}
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap', margin: '8px 0' }}>
+          <button onClick={() => agir(b => ({ pts: M.ajouter(b.pts ?? [], M.mesure(p.U0, p.r, (b.ferme ?? false) ? DECADES[b.d ?? 7] : null)) }))} style={styleBouton(true, '#15803d')}><Pic n="plus"/>Noter (I ; U)</button>
+          <button onClick={() => agir({ pts: [] })} style={styleBouton(false)}><Pic n="trash"/>Effacer</button>
+          <span style={{ fontSize: 14, fontWeight: 700, color: KIT.txt, alignSelf: 'center' }}>{pts.length} / 6 point{pts.length > 1 ? 's' : ''}</span>
+        </div>
+        <GrapheCarac etroit={etroit} pts={pts} xmax={300} ymin={3} ymax={4.6}/></>;
+    }
+    if (['carac', 'u0', 'r'].includes(idE)) {
+      return <><GrapheCarac etroit={etroit} pts={TP} xmax={140} ymin={3.6} ymax={4.6} U0={idE === 'carac' ? undefined : p.U0}
+        courbes={idE === 'carac' ? [] : [{ pts: droite(p.U0, p.r, 140), c: '#c2410c' }]} note={idE === 'r' && reussie ? 'r = 5,0 Ω' : null}/></>;
+    }
+    if (idE === 'ideale') return <>{scene}<GrapheCarac etroit={etroit} xmax={200} ymax={7} point={ferme ? [e.I * 1000, e.U] : null} courbes={reussie ? [{ pts: droite(6, 0, 200), c: '#15803d', nom: 'source idéale' }] : []}/></>;
+    if (idE === 'usee') return <>{scene}
+      <div style={{ display: 'flex', justifyContent: 'center', margin: '8px 0' }}><Seg label="Pile" valeur={pileG} onChange={v => agir({ pile: v })} options={[['plate', 'pile plate'], ['usee', 'pile usée']]}/></div></>;
+    return scene;
+  };
 
-  const hypotheses = (
-    <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, color: KIT.txt, lineHeight: 1.55 }}>
-      <li><strong>Caractéristique affine</strong> : U₀ et r sont supposées <strong>constantes</strong>. En réalité, r varie avec le courant débité, la température et surtout l’usure : aux faibles courants, les vraies mesures du TP s’écartent un peu de la droite (voir le bouton « charger les mesures du TP »).</li>
-      <li><strong>Pile plate « 4,5 V »</strong> modélisée par U₀ = 4,43 V et r = 5,0 Ω (valeurs proches de la régression des mesures du TP : r ≈ 5,1 Ω, U₀ ≈ 4,41 V). <strong>Pile usée</strong> : U₀ = 4,2 V, r = 25 Ω (valeurs d’illustration).</li>
-      <li><strong>Mesures</strong> : tension à 0,01 V près, intensité à 0,1 mA près ; boîte à décades de résistances idéales (pas de résistance de contact), appareils de mesure parfaits.</li>
-      <li><strong>Régression linéaire</strong> par moindres carrés sur les points notés (comme avec un tableur ou Régressi).</li>
-      <li><strong>Lampe</strong> (lecture graphique) : lampe 6 V – 0,30 A de caractéristique non linéaire, modèle simplifié. <strong>Régime continu</strong> uniquement.</li>
-    </ul>);
-  const panneauHypo = <div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>;
-  const carte = contenu => <div style={{ background: '#f8fafc', border: `1px solid ${KIT.bord}`, borderRadius: 8, padding: '8px 10px', fontSize: 14.5, color: KIT.txt, lineHeight: 1.8, marginTop: 8 }}>{contenu}</div>;
+  // ════════════════ EXPLORATION ════════════════
+  const [x, setX] = useState({ exp: 'montage', pile: 'plate', ferme: false, d: 7, pts: [], U0: 4.5, r: 5, R: 47, dip: 'res', U: 4, voir: false, touche: false });
+  const majX = f => setX(o => ({ ...o, touche: true, ...(typeof f === 'function' ? f(o) : f) }));
+  const bloc = (k, titre, corps) => <div style={styleBoite}><Section titre={titre} ouvert={!!ouv[k]} onBascule={() => setOuv(o => ({ ...o, [k]: !o[k] }))}>{corps}</Section></div>;
+  const phrase = c => <div style={{ fontSize: 14, fontWeight: 700, color: '#c2410c', textAlign: 'center', lineHeight: 1.5 }}>{c}</div>;
+  const boite = { ...styleBoite, display: 'grid', gap: 12, gridTemplateColumns: 'minmax(0, 1fr)' }, lect = { fontSize: 14, color: KIT.txt, lineHeight: 1.65 };
+  const EXP = {
+    montage: () => { const P = PILES[x.pile], R = DECADES[x.d], e = M.etat(P.U0, P.r, x.ferme ? R : null), aj = M.ajustement(x.pts); return [<>
+      <SceneMontage t={t} etroit={etroit} pile={x.pile} U0={P.U0} r={P.r} R={R} ferme={x.ferme} e={e} modele={x.voir}
+        on={{ inter: () => majX({ ferme: !x.ferme }), moins: () => majX({ d: Math.min(DECADES.length - 1, x.d + 1) }), plus: () => majX({ d: Math.max(0, x.d - 1) }), pile: () => majX({ voir: !x.voir }) }} invite={!x.touche ? 'inter' : null}/>
+      {phrase('Fermez l’interrupteur, réglez R, notez vos points. Touchez la pile pour l’ouvrir.')}</>,
+    <div key="m" style={boite}>
+      <Seg label="Source" valeur={x.pile} onChange={v => majX({ pile: v, pts: [] })} options={Object.keys(PILES).map(k => [k, NOMS[k]])}/>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button onClick={() => majX(o => ({ pts: M.ajouter(o.pts, M.mesure(P.U0, P.r, o.ferme ? DECADES[o.d] : null)) }))} style={styleBouton(true, '#15803d')}><Pic n="plus"/>Noter</button>
+        <button onClick={() => majX({ pile: 'plate', pts: TP })} style={styleBouton(false)}><Pic n="folder"/> Mesures réelles du TP</button>
+        <button onClick={() => majX({ pts: [] })} style={styleBouton(false)}><Pic n="trash"/>Effacer</button></div>
+      <GrapheCarac etroit={etroit} pts={x.pts} xmax={300} ymax={7} courbes={aj ? [{ pts: droite(aj.U0, aj.r, 300), c: '#c2410c' }] : []}/>
+      <div style={lect}>{aj ? <>Droite ajustée : U₀ = <strong>{fr(aj.U0, 2)}{NB}V</strong> ; r = <strong>{fr(Math.max(0, aj.r), 1)}{NB}Ω</strong>.</> : 'Notez au moins 2 points pour tracer la droite.'}</div></div>]; },
+    pile: () => { const e = M.etat(x.U0, x.r, x.R), xmax = Math.max(100, Math.min(600, Math.ceil(e.I * 1000 / 100) * 100 + 100)); return [<>
+      <SceneMontage t={t} etroit={etroit} U0={x.U0} r={x.r} R={x.R} ferme e={e} modele/>
+      {phrase('Que se passe-t-il quand R devient petite ?')}</>,
+    <div key="p" style={boite}>
+      <Curseur nom="Tension à vide U₀" val={x.U0} min={1} max={12} pas={0.5} set={v => majX({ U0: v })} unite=" V"/>
+      <Curseur nom="Résistance interne r" val={x.r} min={0} max={30} pas={1} set={v => majX({ r: v })} unite=" Ω"/>
+      <Curseur nom="Résistance du circuit R" val={x.R} min={1} max={200} pas={1} set={v => majX({ R: v })} unite=" Ω"/>
+      <Flux recu={e.Pgen} utile={e.Putile} nomR="source" nomP="chaleur" nomU="circuit" txtR={`${fr(e.Pgen, 2)}${NB}W`} txtU={`${fr(e.Putile, 2)}${NB}W`} txtP={`${fr(e.Pjoule, 2)}${NB}W`}/>
+      <GrapheCarac etroit={etroit} xmax={xmax} ymax={Math.ceil(x.U0 * 1.15)} point={[e.I * 1000, e.U]} courbes={[{ pts: droite(x.U0, x.r, xmax), c: '#0f172a', nom: 'pile' }, { pts: [[0, 0], [xmax, x.R * xmax / 1000]], c: '#c2410c', tirets: true, nom: 'résistor R' }]}/></div>]; },
+    lire: () => { const I = x.dip === 'res' ? x.U / 100 : M.lampeI(x.U), xmax = x.dip === 'res' ? 100 : 400;
+      const courbe = Array.from({ length: 46 }, (_, k) => { const u = k * 0.2; return [1000 * (x.dip === 'res' ? u / 100 : M.lampeI(u)), u]; }); return [<>
+      <GrapheCarac etroit={etroit} xmax={xmax} ymax={9} point={[I * 1000, x.U]} courbes={[{ pts: courbe, c: '#7b2d8e' }]}/>
+      {phrase('Faites varier la tension : quel dipôle donne une droite qui passe par l’origine ?')}</>,
+    <div key="l" style={boite}>
+      <Seg label="Dipôle" valeur={x.dip} onChange={v => majX({ dip: v })} options={[['res', 'résistor 100 Ω'], ['lampe', 'lampe']]}/>
+      <Curseur nom="Tension U" val={x.U} min={0} max={9} pas={0.5} set={v => majX({ U: v })} unite=" V"/>
+      <div style={lect}>Pour U = <strong>{fr(x.U, 1)}{NB}V</strong>, on lit I ≈ <strong>{fr(I * 1000, 0)}{NB}mA</strong>.<br/>{x.dip === 'res' ? 'C’est une droite qui passe par l’origine : dipôle ohmique.' : 'La courbe n’est pas une droite : la lampe n’est pas un dipôle ohmique.'}</div></div>]; },
+  };
+  const exploration = () => { const [a, b] = EXP[x.exp](); return <>
+    <div style={{ maxWidth: 1100, margin: '0 auto 12px' }}><Seg label="Expérience" valeur={x.exp} onChange={v => setX(o => ({ ...o, exp: v, touche: false }))} options={[['montage', 'mesurer'], ['pile', 'dans la pile'], ['lire', 'autres dipôles']]}/></div>
+    <div className="cp2-ex"><div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'minmax(0, 1fr)' }}>{a}</div><div>{b}</div></div></>; };
 
-  const Imax = Math.max(0, ...pts.map(p => p[0])), Umin = pts.length ? Math.min(...pts.map(p => p[1])) : 4, Umax = pts.length ? Math.max(...pts.map(p => p[1])) : 5;
-  const ymaxT = Math.ceil(Umax + 0.2), yminT = Math.max(0, Math.floor(Umin - 0.4));
-  const xmaxT = Math.max(50, Math.ceil(Imax / 50) * 50);
-  const atelierTP = (
-    <div>
-      <SchemaSource U0={U0p} r={rp} R={K.ferme ? Rd : 1e6} I={Itp} ph={ph} modele={false}/>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}><span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Source :</span>
-        {Object.entries(PILES).map(([k, [n]]) => <button key={k} onClick={() => { setPile(k); setPts([]); }} style={stylePetitBouton(pile === k, '#0b4f94')}>{n}</button>)}</div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 8 }}>
-        <button onClick={() => setK(k => ({ ...k, ferme: !k.ferme }))} style={styleBouton(true, '#334155')}>{K.ferme ? <><Pic n="lock"/>Ouvrir l’interrupteur K</> : <><Pic n="lock"/>Fermer l’interrupteur K</>}</button>
-        <label style={{ fontSize: 13.5, fontWeight: 600 }}>Boîte à décades R : <strong>{Rd} Ω</strong>
-          <input type="range" min={0} max={DECADES.length - 1} step={1} value={K.d} aria-label="Résistance R de la boîte à décades" onChange={e => setK(k => ({ ...k, d: +e.target.value }))} style={{ width: 200, verticalAlign: 'middle', marginLeft: 6 }}/></label></div>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
-        <button onClick={noter} style={styleBouton(true, '#16a34a')}><Pic n="plus"/>Noter cette mesure</button>
-        <button onClick={() => { setPile('plate'); setPts(TP.map(p => [p[0], p[1]])); }} style={styleBouton(false)}><Pic n="folder"/> Charger les mesures du TP (pile plate)</button>
-        <button onClick={() => setPts([])} style={styleBouton(false)}><Pic n="trash"/>Effacer</button></div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10, marginTop: 8, alignItems: 'start' }}>
-        <div style={{ overflowX: 'auto' }}><table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 13 }}>
-          <thead><tr>{['I (mA)', 'U (V)'].map(h => <th key={h} style={{ padding: '3px 5px', color: KIT.txt2, textAlign: 'right', borderBottom: `1px solid ${KIT.bord}` }}>{h}</th>)}</tr></thead>
-          <tbody>{pts.length === 0 && <tr><td colSpan="2" style={{ padding: 6, color: KIT.txt2 }}>Aucune mesure notée.</td></tr>}
-            {pts.slice(-12).map((p, k) => <tr key={k}><td style={{ padding: '2px 5px', textAlign: 'right' }}>{fr(p[0], 1)}</td><td style={{ padding: '2px 5px', textAlign: 'right' }}>{fr(p[1], 2)}</td></tr>)}</tbody></table>
-          {pts.length > 12 && <div style={{ fontSize: 12, color: KIT.txt2 }}>… {pts.length - 12} mesures plus anciennes non affichées</div>}</div>
-        <div><Graphe pts={pts} xmax={xmaxT} ymax={ymaxT} ymin={yminT} xlab="I (mA)" ylab="U (V)" droite={reg} w={400} h={280} rayon={4}/>
-          {reg && <div style={{ fontSize: 13.5, fontWeight: 700, color: VERMILLON, marginTop: 4 }}>Régression : U = {fr(reg.a * 1000, 2)} × I + {fr(reg.b, 2)} (I en A) → <span style={{ color: '#0f172a' }}>r = {fr(-reg.a * 1000, 1)} Ω ; U₀ = {fr(reg.b, 2)} V</span></div>}</div></div>
-    </div>);
-  const icc = M.r > 0 ? M.U0 / M.r * 1000 : (M.U0 / M.R) * 2000;
-  const xmaxM = Math.max(40, Math.ceil(Math.min(icc, 2.2 * Im * 1000) / 20) * 20), ymaxM = Math.ceil(M.U0 * 1.1);
-  const atelierModele = (
-    <div>
-      <SchemaSource U0={M.U0} r={M.r} R={M.R} I={Im} ph={ph} modele/>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
-        {[['Pile neuve', { r: 1, U0: 4.5 }], ['Pile plate', { r: 5, U0: 4.5 }], ['Pile usée', { r: 25, U0: 4.2 }], ['Source idéale', { r: 0, U0: 6 }], ['Court-circuit', { R: 1 }]].map(([n, p]) => <button key={n} onClick={() => setM(m => ({ ...m, ...p }))} style={stylePetitBouton(false, '#7b2d8e')}>{n}</button>)}</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8, marginTop: 8 }}>
-        <Curseur nom="Tension à vide U₀" val={M.U0} min={1} max={12} pas={0.1} set={v => setM(m => ({ ...m, U0: v }))} unite=" V"/>
-        <Curseur nom="Résistance interne r" val={M.r} min={0} max={50} pas={0.5} set={v => setM(m => ({ ...m, r: v }))} unite=" Ω"/>
-        <Curseur nom="Résistance du circuit R" val={M.R} min={1} max={500} pas={1} set={v => setM(m => ({ ...m, R: v }))} unite=" Ω"/></div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10, marginTop: 8, alignItems: 'start' }}>
-        {carte(<>
-          <div>Courant : I = U₀ / (r + R) = {fr(M.U0, 1)} / {fr(M.r + M.R, 1)} = <strong>{fr(Im * 1000, 1)} mA</strong></div>
-          <div>Tension aux bornes : U = U₀ − r × I = <strong>{fr(Um, 2)} V</strong></div>
-          <div>Puissance fournie par la source idéale : U₀ × I = <strong>{fr(M.U0 * Im, 3)} W</strong></div>
-          <div>dont perdue par effet Joule dans la pile : r × I² = <strong>{fr(M.r * Im * Im, 3)} W</strong></div>
-          <div>et utile pour le circuit : U × I = <strong>{fr(Um * Im, 3)} W</strong> (rendement {avecIndices('frac(U|U)')}₀ = {fr(Um / M.U0 * 100, 0)} %)</div>
-          {M.R <= 2 && M.r > 0 && M.U0 / (M.r + M.R) > 0.5 && <div style={{ color: VERMILLON, fontWeight: 700 }}><Pic n="warn"/>Court-circuit : courant énorme, la pile chauffe beaucoup.</div>}</>)}
-        <div><Graphe pts={[[Im * 1000, Um]]} courbe={[[0, M.U0], [xmaxM, M.U0 - M.r * xmaxM / 1000]]} series={[]} droite={{ a: M.R / 1000, b: 0 }} xmax={xmaxM} ymax={ymaxM} xlab="I (mA)" ylab="U (V)" couleur="#0f172a" w={400} h={280} rayon={6}/>
-          <div style={{ fontSize: 12.5, color: KIT.txt2 }}><span style={{ fontWeight: 700 }}>trait gris</span> : caractéristique de la pile · <span style={{ color: VERMILLON, fontWeight: 700 }}>pointillés orange</span> : résistor R · ● point de fonctionnement</div></div></div>
-    </div>);
-  const LEC = { res: ['Résistor 100 Ω', 0.1, 4.2], lampe: ['Lampe 6 V – 0,30 A', 0.3, 9] };
-  const ILec = Lec.dip === 'res' ? Lec.U / 100 : lampeI(Lec.U);
-  const courbeLec = Array.from({ length: 46 }, (_, k) => { const u = k * 0.2; return [Lec.dip === 'res' ? u / 100 * 1000 : lampeI(u) * 1000, u]; });
-  const atelierLire = (
-    <div>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}><span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Dipôle :</span>
-        {Object.entries(LEC).map(([k, [n]]) => <button key={k} onClick={() => setLec(l => ({ ...l, dip: k }))} style={stylePetitBouton(Lec.dip === k, '#0b4f94')}>{n}</button>)}</div>
-      <div style={{ marginTop: 8 }}><Curseur nom="Tension appliquée U" val={Lec.U} min={0} max={9} pas={0.5} set={v => setLec(l => ({ ...l, U: v }))} unite=" V"/></div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10, marginTop: 8, alignItems: 'start' }}>
-        <Graphe pts={[[ILec * 1000, Lec.U]]} courbe={courbeLec} xmax={Lec.dip === 'res' ? 100 : 600} ymax={9} xlab="I (mA)" ylab="U (V)" couleur={VIOLET} rayon={6} w={420} h={280}/>
-        {carte(<>Lecture graphique : pour U = <strong>{fr(Lec.U, 1)} V</strong>, on lit I ≈ <strong>{fr(ILec * 1000, 0)} mA</strong>.<br/>{Lec.dip === 'res' ? <>C’est une <strong>droite passant par l’origine</strong> : dipôle ohmique, R = U / I = 100 Ω.</> : <>La courbe n’est <strong>pas une droite</strong> : ce dipôle n’est pas ohmique (U / I = {Lec.U > 0 ? `${fr(Lec.U / ILec, 0)} Ω` : '—'} change avec U).</>}</>)}</div>
-    </div>);
-  const planche = (
-    <div style={styleBoite}>
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8, alignItems: 'center' }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: KIT.txt2 }}>Atelier :</span>
-        {[['tp', '📏 Mesurer la caractéristique'], ['modele', '🧩 Le modèle source + r'], ['lire', '👓 Lire une caractéristique']].map(([k, l]) => <button key={k} onClick={() => setAtelier(k)} style={stylePetitBouton(atelier === k, '#16a34a')}><AvecPicto texte={l}/></button>)}</div>
-      {atelier === 'tp' && atelierTP}{atelier === 'modele' && atelierModele}{atelier === 'lire' && atelierLire}
-    </div>);
-  const aEssayer = (
-    <div style={styleBoite}>
-      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>À essayer</div>
-      <ul style={{ margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}>
-        <li>Pile plate : notez 8 mesures de R = 2000 Ω à R = 10 Ω et lisez r et U₀ sur la régression.</li>
-        <li>Chargez les mesures réelles du TP : les points sont-ils parfaitement alignés ? Comparez avec la pile modélisée.</li>
-        <li>Même expérience avec la pile usée : que change-t-il sur la pente de la droite ?</li>
-        <li>Modèle : mettez r = 0 : que devient la droite de la pile ? Et U quand I augmente ?</li>
-        <li>Court-circuit : quelle puissance est dissipée dans la pile ? Pourquoi est-ce dangereux ?</li>
-      </ul>
-    </div>);
-  const retenir = <ARetenir><ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7 }}>
-    <li>U = U₀ − r·I ; r = −(coefficient directeur)</li><li>Source idéale : r = 0, U = U₀</li><li>Pile = source idéale + r en série ; perte P = r·I²</li></ul></ARetenir>;
-  const finParcours = (
-    <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
-      <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0ea5e9')}><Pic n="target"/>Défis</button>
-    </span>);
+  // ════════════════ DÉFIS ════════════════
+  const [defi, setDefi] = useState(null);
+  const lancer = type => setDefi(nouveauDefi(type));
+  const changerMode = md => { setMode(md); if (md === 'defi' && !defi) lancer('u0r'); };
+  const sceneDefi = () => { if (!defi) return null; const d = defi;
+    const U0 = d.U0 ?? 4.5, r = d.type === 'u0r' ? 5 : d.r, R = d.type === 'courant' ? d.R : Math.max(1, Math.round(U0 / ((d.type === 'u0r' ? d.I2 : d.I) / 1000) - r)), e = M.etat(U0, r, R);
+    return <SceneMontage t={0} etroit={etroit} nom="pile" U0={U0} r={r} R={d.type === 'courant' ? R : '?'} ferme e={{ ...e, I: (d.I ?? d.I2 ?? 0) / 1000 || e.I, U: d.U2 ?? e.U }} cacherU={d.type !== 'u0r'} cacherI={d.type === 'courant'}/>; };
+
+  const hypotheses = <ul style={{ ...ULS, margin: 0, fontSize: 13.5, color: KIT.txt }}>
+    <li><strong>Modèle</strong> : U₀ et r sont supposées <strong>constantes</strong>. En réalité r change avec le courant, la température et surtout l’usure : les vraies mesures s’écartent un peu de la droite.</li>
+    <li><strong>Pile plate « 4,5 V »</strong> : U₀ = 4,43{NB}V et r = 5,0{NB}Ω (proches des mesures du TP). <strong>Pile usée</strong> : U₀ = 4,2{NB}V et r = 25{NB}Ω, valeurs d’illustration.</li>
+    <li><strong>Appareils</strong> : tension à 0,01{NB}V près, intensité à 0,1{NB}mA près, sans perturber le montage.</li>
+    <li><strong>Lampe</strong> : caractéristique simplifiée d’une lampe 6{NB}V. Courant continu seulement.</li></ul>;
+  const finParcours = <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+    <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
+    <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0ea5e9')}><Pic n="target"/>Défis</button></span>;
 
   return (
-    <div style={{ ...cardStyle, textAlign: 'left' }}>
+    <div ref={refL} style={{ ...cardStyle, textAlign: 'left' }}>
+      <StyleAnim/><StyleDebit/>
       <style>{`
-        .cp-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
-        .cp-l1.cote { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
-        .cp-l2 { display: grid; gap: 12px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-bottom: 12px; }
-        @media (max-width: 900px) { .cp-l1.cote { grid-template-columns: minmax(0, 1fr); } }
+        .cp2-l1 { display: grid; align-items: start; gap: 12px; margin-bottom: 12px; grid-template-columns: minmax(0, 1fr); }
+        @media (min-width: 900px) { .cp2-l1 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+        .cp2-ex { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; max-width: 1100px; margin: 0 auto; }
+        @media (min-width: 1000px) { .cp2-ex { grid-template-columns: minmax(0, 1.3fr) minmax(320px, 1fr); } }
+        .cp2-ex > *, .cp2-l1 > * { min-width: 0; }
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Caractéristique d’une pile : source réelle de tension</h2>
         <BoutonsModes mode={mode} setMode={changerMode}/>
       </div>
-      <div style={{ fontSize: 14, color: KIT.txt2, marginBottom: 10, lineHeight: 1.55 }}>
-        Pourquoi la tension d’une pile baisse-t-elle quand elle débite ? Tracez sa <strong>caractéristique</strong> U = f(I), déterminez sa <strong>résistance interne r</strong> et sa <strong>tension à vide U₀</strong>, puis modélisez la pile par une <strong>source idéale en série avec r</strong>.</div>
-      <div className={`cp-l1${mode !== 'explore' ? ' cote' : ''}`}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {enDefi && <div style={styleBoite}><VoletDefiGen SIM={SIM} titres={TITRES} defi={defi} setDefi={setDefi} changerType={lancer} evaluer={evaluer} enonce={enonce} solution={solution} indice={indiceDefi}/></div>}
-          {!enDefi && planche}
-        </div>
-        {enGuide ? <CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/> : enDefi ? panneauHypo : null}
-      </div>
-      {!enDefi && <div className="cp-l2">{panneauHypo}</div>}
-      {enExplore && <div className="cp-l2">{aEssayer}{retenir}</div>}
-    </div>
-  );
+      <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Pourquoi la tension d’une pile baisse-t-elle quand elle alimente un appareil ?</div>
+      {!enExplore && <div className="cp2-l1">
+        {enGuide ? <div><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div>
+          : <div style={styleBoite}>{enDefi && defi && <VoletDefiGen SIM={SIM} titres={TITRES} defi={defi} setDefi={setDefi} changerType={lancer} evaluer={evaluer} enonce={enonce} solution={solution} indice={indiceDefi}/>}</div>}
+        <div>{enGuide ? scenes() : sceneDefi()}</div>
+      </div>}
+      {enExplore && exploration()}
+      {enExplore && <div style={{ maxWidth: 1100, margin: '10px auto 0', display: 'grid', gap: 8 }}>
+        {bloc('essayer', 'À essayer (questions pour explorer)', <ul style={{ ...ULS, fontSize: 14, color: KIT.txt }}>
+          <li>Chargez les mesures réelles du TP : les points sont-ils parfaitement alignés ?</li>
+          <li>Refaites la série avec la pile usée : qu’est-ce qui change sur la droite ?</li>
+          <li>Mettez r = 0 : que devient la droite de la pile ?</li>
+          <li>Pour quelle valeur de R la pile chauffe-t-elle le plus ?</li></ul>)}
+        {bloc('retenir', 'À retenir (idées clés)', <div style={{ fontSize: 14, color: KIT.txt, lineHeight: 1.6 }}><FormuleU/><FormuleI/><FormuleP/></div>)}
+      </div>}
+      {(enExplore || enDefi || idx >= ETAPES.length - 1) && <div style={{ maxWidth: 1100, margin: '8px auto 0' }}>{bloc('hypo', 'Hypothèses de travail', hypotheses)}</div>}
+    </div>);
 }

@@ -1,0 +1,21 @@
+import assert from 'node:assert';
+import * as M from './caracPileModele.js';
+const p = M.PILES.plate;
+assert.strictEqual(M.etat(p.U0, p.r, null).U, 4.43);
+assert.strictEqual(M.etat(p.U0, p.r, null).I, 0);
+const e = M.etat(4.5, 5, 22);
+assert.ok(Math.abs(e.I - 4.5 / 27) < 1e-12 && Math.abs(e.U - (4.5 - 5 * e.I)) < 1e-12 && Math.abs(e.Pgen - e.Putile - e.Pjoule) < 1e-12);
+let pts = [];
+for (const R of [null, 100, 47, 33, 22, 10]) pts = M.ajouter(pts, M.mesure(p.U0, p.r, R));
+assert.strictEqual(pts.length, 6);
+assert.strictEqual(M.ajouter(pts, pts[0]).length, 6);
+const a = M.ajustement(pts);
+assert.ok(Math.abs(a.r - 5) < 0.15 && Math.abs(a.U0 - 4.43) < 0.01, JSON.stringify(a));
+const tp = M.ajustement(M.TP);
+assert.ok(tp.r > 4.8 && tp.r < 5.4 && tp.U0 > 4.38 && tp.U0 < 4.45, JSON.stringify(tp));
+assert.strictEqual(M.etat(6, 0, 10).U, 6);
+// valeurs des étapes du parcours
+assert.strictEqual(M.arr((4.43 - 3.8) / 0.1258, 1), 5);
+assert.strictEqual(M.arr(4.5 - 5 * 0.1, 2), 4);
+assert.strictEqual(M.arr(4.5 / (5 + 22) * 1000, 0), 167);
+console.log('OK caracPileModele');
