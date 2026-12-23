@@ -417,7 +417,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [comptes, setComptes] = useState(null), [formClasse, setFormClasse] = useState(false);
   const [conservDispo, setConservDispo] = useState(false), [etabsServeur, setEtabsServeur] = useState([]);
   const [ncUai, setNcUai] = useState('');
-  const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [vieDispo, setVieDispo] = useState(true), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
+  const [siteDispo, setSiteDispo] = useState(false), [etabDispo, setEtabDispo] = useState(false), [classDispo, setClassDispo] = useState(false), [chapDispo, setChapDispo] = useState(true), [apercu, setApercu] = useState(false), [preset, setPreset] = useState(presetInit);
   const [nc, setNc] = useState({ nom: '', prefixe: '', nombre: 30, site: demandeEnergy ? 'deux' : 'paillasse', deuxAns: false }), [prefixeSaisi, setPrefixeSaisi] = useState(false), [ajout, setAjout] = useState(5);
   useEffect(() => {
     let vivant = true;
@@ -434,12 +434,8 @@ export function SimulationSuiviProf({ naviguer }) {
       const rejointes = await rest('rpc/accepter_invitations', { method: 'POST', corps: {} });
       if (Array.isArray(rejointes) && rejointes.length) setMsg(`Bienvenue : vous faites maintenant partie de ${rejointes.map(r => `la classe « ${r.classe} » (invitation de ${r.invite_par})`).join(', ')}.`);
     } catch { /* script 72 absent : rien à faire */ }
-    try { c = await rest('classes?select=id,nom,prefixe,prof_id,vie_classe,chapitres&order=cree_le'); setVieDispo(true); setChapDispo(true); }
-    catch {
-      setChapDispo(false);                                                                          // supabase/07-chapitre-et-ciblage.sql pas encore appliqué
-      try { c = await rest('classes?select=id,nom,prefixe,prof_id,vie_classe&order=cree_le'); setVieDispo(true); }
-      catch { c = await rest('classes?select=id,nom,prefixe,prof_id&order=cree_le'); setVieDispo(false); }   // supabase/05-vie-de-classe.sql pas encore appliqué
-    }
+    try { c = await rest('classes?select=id,nom,prefixe,prof_id,chapitres&order=cree_le'); setChapDispo(true); }
+    catch { c = await rest('classes?select=id,nom,prefixe,prof_id&order=cree_le'); setChapDispo(false); }   // supabase/07 pas encore appliqué
     // « site » de la classe (supabase/11-energy-at-school.sql) : lecture facultative, sans ce script on garde « paillasse »
     try { const sites = await rest('classes?select=id,site'); c = c.map(x => ({ ...x, site: sites.find(t => t.id === x.id)?.site || 'paillasse' })); setSiteDispo(true); } catch { setSiteDispo(false); }
     // « établissement » de la classe (supabase/13-classement.sql) : lecture facultative
@@ -549,11 +545,6 @@ export function SimulationSuiviProf({ naviguer }) {
     if (!window.confirm(`Retirer ${id} de la classe ? Son compte n’est pas supprimé : il garde ses étoiles et son niveau, et pourra rejoindre une autre classe. Ses documents et sa participation à la classe sont effacés.`)) return;
     proteger(async () => { await rest('rpc/retirer_de_la_classe', { method: 'POST', corps: { e: userId } }); await chargerClasse(classeId); setMsg(`${id} est retiré de la classe.`); });
   };
-  const basculerVie = actif => proteger(async () => {
-    await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { vie_classe: actif } });
-    setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, vie_classe: actif } : c)));
-    setMsg(actif ? 'Vie de classe activée : les élèves voient l’objectif collectif et les prouesses.' : 'Vie de classe désactivée.');
-  });
   const basculerClassement = actif => proteger(async () => {
     await rest(`classes?id=eq.${classeId}`, { method: 'PATCH', corps: { classement_classe: actif } });
     setClasses(cs => cs.map(c => (c.id === classeId ? { ...c, classement_classe: actif } : c)));
@@ -822,7 +813,6 @@ export function SimulationSuiviProf({ naviguer }) {
                   <div className="sp-resume" data-reglages-resume role="group" aria-label="État des réglages de la classe">
                     {past('sp-eleves', 'users', 'Comptes élèves', `${eleves.length} élève${eleves.length > 1 ? 's' : ''}`)}
                     {chapDispo && past('sp-chapitres', 'book', 'Chapitre en cours', nbChap ? `${nbChap} choisi${nbChap > 1 ? 's' : ''}` : 'Aucun : liste complète', nbChap ? 'ok' : '')}
-                    {vieDispo && past('sp-vie', 'trophy', 'Vie de classe', classe.vie_classe ? 'Activée' : 'Désactivée', classe.vie_classe ? 'ok' : '')}
                     {classDispo && past('sp-classement', 'trophy', 'Classement de la classe', classe.classement_classe ? 'Ouvert' : 'Fermé', classe.classement_classe ? 'ok' : '')}
                     {etabDispo && past('sp-etab', 'medal', 'Classement public', etab ? `Ouvert · ${etab}` : 'Fermé : établissement à indiquer', etab ? 'ok' : 'att')}
                     {siteDispo && (energy || (classe.site && classe.site !== 'paillasse')) && past('sp-site', 'globe', 'Site des élèves', site)}
@@ -861,24 +851,13 @@ export function SimulationSuiviProf({ naviguer }) {
                     <p className="sp-sous" data-chapitres-equipe style={{ marginTop: 8 }}>Chaque professeur de la classe choisit le sien. Les élèves voient aussi ceux de vos collègues : {autres.map(c => c.label).join(' · ')}.</p>); })()}
                 </details>
 
-                <div className="sp-bloc" id="sp-vie">
-                  <h4><Pic n="trophy"/>Vie de classe</h4>
-                  <p className="sp-sous">Un objectif collectif de la semaine et des « prouesses », sans classement. Les pseudos viennent d’une liste fixe, et chaque élève décide s’il apparaît.</p>
-                  {vieDispo ? (
+                {classDispo && <div className="sp-bloc" id="sp-classement">
+                  <h4><Pic n="trophy"/>Classement de la classe</h4>
                     <label className="sp-opt">
-                      <input type="checkbox" checked={!!classe.vie_classe} disabled={occupe} onChange={e => basculerVie(e.target.checked)} />
-                      <span><b>{classe.vie_classe ? 'Vie de classe activée' : 'Activer la vie de classe'}</b><small>Désactivée par défaut. Les élèves de « {classe.nom} » la voient dans l’onglet « Ma classe ».</small></span>
-                    </label>
-                  ) : (
-                    <div className="sp-opt desactive"><span><b>Pas encore disponible</b><small>À activer en exécutant <code>supabase/05-vie-de-classe.sql</code> dans Supabase (SQL Editor → Run).</small></span></div>
-                  )}
-                  {classDispo && (
-                    <label className="sp-opt" id="sp-classement">
                       <input type="checkbox" checked={!!classe.classement_classe} disabled={occupe} onChange={e => basculerClassement(e.target.checked)} />
                       <span><b>{classe.classement_classe ? 'Classement de la classe ouvert' : 'Classement de la classe fermé'}</b><small>Ouvert par défaut, sans rien à régler. Seuls les élèves de « {classe.nom} » (et vous) le voient, et seulement ceux qui ont choisi de montrer leur pseudo dans la classe. Décochez pour le fermer.</small></span>
                     </label>
-                  )}
-                </div>
+                </div>}
 
                 <div className="sp-bloc" id="sp-etab">
                   <h4><Pic n="medal"/>Établissement et classement public</h4>

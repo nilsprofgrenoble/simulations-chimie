@@ -8,7 +8,6 @@ import { Carnet, Anneau } from "./Carnet";
 import { imageNiveau } from "../imagesNiveaux";
 import { DevoirsEleve, useDevoirs } from "./DevoirsEleve";
 import { useDevoirsTP } from "./DevoirsTP";
-import { VieDeClasse } from "./VieDeClasse";
 import { MonPseudo } from "./MonPseudo";
 import { ClassementClasse } from "./ClassementClasse";
 import { CarteClassement } from "./CarteClassement";
@@ -169,7 +168,6 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
       <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} tp={devoirsTP ?? []} />
       <SeancesDirectEleve lignes={lignes} naviguer={naviguer} />
       <Carnet lignes={lignes} naviguer={naviguer} />
-      <VieDeClasse lignes={lignes} apercu={apercu?.classe} rafraichir={vPseudo} />
       <MonPseudo naviguer={naviguer} apercu={apercu ? { moi: apercu.classe?.moi ?? null } : false} onChange={() => setVPseudo(v => v + 1)} />
       <ClassementClasse apercu={!!apercu} rafraichir={vPseudo} />
       {pied?.(2)}{reglages}
@@ -251,7 +249,6 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
             <MesProfesseurs actif={!apercu} />
             <MonPseudo naviguer={naviguer} expliquerSiFerme apercu={apercu ? { moi: apercu.classe?.moi ?? null } : false} onChange={() => setVPseudo(v => v + 1)} />
             <ClassementClasse apercu={!!apercu} rafraichir={vPseudo} />
-            <VieDeClasse lignes={lignes} apercu={apercu?.classe} rafraichir={vPseudo} />
           </>)}
 
         {actif === 'reglages' && reglages}

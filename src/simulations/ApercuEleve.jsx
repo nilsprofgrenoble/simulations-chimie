@@ -9,7 +9,7 @@ import { chapitresDe } from "../chapitres";
 // ═══════════════════════════════════════════════════════════════════════════
 //  APERÇU ÉLÈVE (professeur) : l'espace « Mon compte » d'un élève, avec des données FICTIVES.
 //  Rien n'est lu ni écrit sur le serveur ; trois profils pour voir ce qu'un élève voit selon son avancée.
-//  Les dates sont calculées par rapport à aujourd'hui, pour que « à revoir », devoirs et prouesses aient du sens.
+//  Les dates sont calculées par rapport à aujourd'hui, pour que « à revoir » et devoirs aient du sens.
 // ═══════════════════════════════════════════════════════════════════════════
 const ROSE = '#0b4f94';
 const PROFILS = [
@@ -59,26 +59,20 @@ function fabriquerDevoirs(items, profil, maintenant) {
 }
 
 function fabriquerClasse(profil) {
-  const prouesses = [
-    { code: 'cinq', pseudos: [[34, 33], [4, 17], [13, 44]] }, { code: 'sans_aide', pseudos: [[44, 29], [19, 39]] },
-    { code: 'premier_coup', pseudos: [[36, 48]] }, { code: 'regulier', pseudos: [[10, 30], [28, 21], [55, 35], [8, 14]] },
-  ];
   return {
-    semaine: { actif: true, debut: new Date().toISOString(), effectif: 28, reussites: profil === 'debut' ? 11 : 31, objectif: 56, prouesses },
     moi: profil === 'debut' ? null : { adj: 3, nom: 16, visible: profil === 'avance' },
   };
 }
 
-// Lit, avec le compte du professeur, ce que le serveur donnerait à cet élève : ses séances, les devoirs de sa classe, la vie de classe et son pseudo.
+// Lit, avec le compte du professeur, ce que le serveur donnerait à cet élève : ses séances, les devoirs de sa classe et son pseudo.
 // (Les règles de sécurité du serveur autorisent déjà le professeur à lire ces données pour les élèves de ses classes.)
 async function lireEleveReel(classeId, eleveId) {
-  const [lignes, devoirs, semaine, pseudos] = await Promise.all([
+  const [lignes, devoirs, pseudos] = await Promise.all([
     toutLire(`activites?select=cle,reussi,essais,corrections_vues,duree_s,debut,maj&order=debut.desc&user_id=eq.${eleveId}`),
     rest(`devoirs?select=id,titre,cles,echeance,cree_le&classe_id=eq.${classeId}&order=cree_le.desc`).catch(() => []),
-    rest('rpc/classe_semaine', { method: 'POST', corps: { c: classeId } }).catch(() => null),
     rest(`pseudos?select=adj,nom,visible&user_id=eq.${eleveId}`).catch(() => []),
   ]);
-  return { lignes, devoirs: Array.isArray(devoirs) ? devoirs : [], classe: { semaine: semaine?.actif ? semaine : null, moi: pseudos?.[0] || null } };
+  return { lignes, devoirs: Array.isArray(devoirs) ? devoirs : [], classe: { moi: pseudos?.[0] || null } };
 }
 
 export function ApercuEleve({ naviguer, onFermer, classe, eleves = [], eleveInitial }) {
@@ -119,14 +113,14 @@ export function ApercuEleve({ naviguer, onFermer, classe, eleves = [], eleveInit
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', margin: '8px 0 4px' }}>
             {PROFILS.map(x => <button key={x.id} onClick={() => setProfil(x.id)} style={stylePetitBouton(profil === x.id, '#1f7a72')}><AvecPicto texte={x.nom}/></button>)}
           </div>
-          <div style={{ fontSize: 13, color: KIT.txt2 }}>{p.aide} La vie de classe est montrée comme si elle était activée ; les boutons « Y aller » ouvrent les vrais exercices (rien n’est enregistré pour vous).{!reelPossible && ' Pour voir un vrai élève, la classe doit avoir au moins un élève.'}</div>
+          <div style={{ fontSize: 13, color: KIT.txt2 }}>{p.aide} Les boutons « Y aller » ouvrent les vrais exercices (rien n’est enregistré pour vous).{!reelPossible && ' Pour voir un vrai élève, la classe doit avoir au moins un élève.'}</div>
         </>) : (<>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '8px 0 4px', fontSize: 14, fontWeight: 700, color: '#134e4a' }}>Élève
             <select value={eleveId} onChange={e => setEleveId(e.target.value)} style={{ font: 'inherit', padding: '6px 10px', borderRadius: 8, border: '1px solid #8fcfc5', background: '#fff' }}>
               {eleves.map(e => <option key={e.user_id} value={e.user_id}>{e.identifiant}</option>)}
             </select></label>
           <div style={{ fontSize: 13, color: KIT.txt2 }}>
-            Ce que voit {eleve ? <b>{eleve.identifiant}</b> : 'cet élève'} dans « Mon compte » : ses vraies séances, les devoirs de sa classe{classe?.vie_classe ? ', la vie de classe (activée)' : ' (la vie de classe est éteinte : elle n’apparaît pas)'} et son pseudo.
+            Ce que voit {eleve ? <b>{eleve.identifiant}</b> : 'cet élève'} dans « Mon compte » : ses vraies séances, les devoirs de sa classe et son pseudo.
             {chaps ? <> Chapitre en cours pour la classe : {chaps}.</> : ' Aucun chapitre en cours n’est défini pour la classe.'} Seule cette page est reproduite ; les boutons « Y aller » ouvrent les vrais exercices (rien n’est enregistré pour vous).
           </div>
         </>)}
