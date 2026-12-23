@@ -9,6 +9,7 @@ import { nbf, tire, useLecture, Fl, TV, puces, ROUGE, VERT, BLEU, ORANGE, NOIR, 
 import * as M from "./energieModele";
 
 import { DefsMeca } from "./MecaDecor";
+import { coordSvg } from "./exploAnim";
 const SIM_ID = 107;
 declarerDefis(SIM_ID, [['frott', 'Retrouver la force de frottement'], ['vitesse', 'Vitesse au point bas avec frottement']]);
 
@@ -28,15 +29,17 @@ const FEpp = <Formule><msub><mi>E</mi><mrow><mi>pp</mi></mrow></msub><mo>=</mo><
 const FPertes = <Formule><mi>Δ</mi><msub><mi>E</mi><mi>m</mi></msub><mo>=</mo><mi>W</mi><mo>(</mo><mover><mi>f</mi><mo>→</mo></mover><mo>)</mo><mo>=</mo><mo>−</mo><mi>f</mi><mo>×</mo><mi>s</mi></Formule>;
 
 // ---------- scène : piste, bille, forces ----------
-function ScenePiste({ T, idx, f, forces, vitesse }) {
+function ScenePiste({ T, idx, f, forces, vitesse, onX0 = null }) {
   const p = T.pts[Math.min(idx, T.pts.length - 1)];
   const X = x => OX + SX * x, Y = z => SOL - SX * z;
   const chemin = Array.from({ length: 41 }, (_, i) => { const x = -1.15 + (2.3 * i) / 40; return `${i ? 'L' : 'M'}${X(x)},${Y(M.profil(x))}`; }).join(' ');
   const dx = -1, dz = -2 * M.K * p.x, n = Math.hypot(dx, dz), ux = dx / n, uy = -dz / n;   // tangente (sens du mouvement), repère écran
   const bx = X(p.x), by = Y(p.z) - 9;
   const v = Math.sqrt(Math.max(0, 2 * p.Ec / M_BILLE)), lv = Math.min(70, 20 * v);
+  const poser = ev => { const { X: x } = coordSvg(ev.currentTarget, ev); onX0(Math.round(Math.min(1.1, Math.max(0.4, Math.abs(x - OX) / SX)) * 10) / 10); };
+  const gestes = onX0 ? { onPointerDown: ev => { ev.currentTarget.setPointerCapture(ev.pointerId); poser(ev); }, onPointerMove: ev => { if (ev.currentTarget.hasPointerCapture(ev.pointerId)) poser(ev); } } : {};
   return (
-    <svg viewBox="0 0 600 250" style={{ width: '100%', display: 'block', background: '#f8fafc', borderRadius: 8 }} role="img"
+    <svg {...gestes} className={onX0 ? 'sans-zoom' : undefined} viewBox="0 0 600 250" style={{ width: '100%', display: 'block', background: '#f8fafc', borderRadius: 8, ...(onX0 ? { touchAction: 'pan-y', cursor: 'grab', userSelect: 'none' } : {}) }} role="img"
       aria-label={`Bille de 0,200 kilogramme sur une piste en forme de cuvette, lâchée sans vitesse à ${nbf(T.z0, 2)} mètre au-dessus du point bas${forces ? ' ; forces : poids, réaction, frottement' : ''}`}>
       <DefsMeca/><rect x="0" y="0" width="600" height="250" fill="url(#mc-ciel)"/>
       <path d={`${chemin} L${X(1.15)},250 L${X(-1.15)},250 Z`} fill="url(#mc-sol)"/>
@@ -45,6 +48,7 @@ function ScenePiste({ T, idx, f, forces, vitesse }) {
       <line x1="20" y1={SOL} x2="580" y2={SOL} stroke="#475569" strokeDasharray="4 4"/><text x="24" y={SOL - 6} fontSize="21" fontWeight="700" fill="#334155" stroke="#f0f9ff" strokeWidth="4" paintOrder="stroke">z = 0</text>
       <line x1={X(1.15)} y1={Y(T.z0)} x2={X(-1.15)} y2={Y(T.z0)} stroke={BLEU} strokeDasharray="5 4" opacity="0.6"/><text x={X(-1.12)} y={Y(T.z0) - 4} fontSize="21" fill={BLEU} stroke="#f8fafc" strokeWidth="5" paintOrder="stroke">hauteur de départ</text>
       <ellipse cx={bx} cy={by + 9} rx="8" ry="2.5" fill="#0f172a" opacity="0.3"/><circle cx={bx} cy={by} r="10" fill="url(#mc-balle)" stroke={NOIR} strokeWidth="2"/>
+      {onX0 && idx === 0 && <circle cx={bx} cy={by} r="20" fill="none" stroke={BLEU} strokeWidth="3" strokeDasharray="6 5"/>}
       {forces && <g>
         <Fl x1={bx} y1={by} x2={bx} y2={by + 42} c={ROUGE}/><TV s={21} x={bx + 6} y={by + 50} c={ROUGE} halo>P</TV>
         {f > 0 && p.s > 0 && <g><Fl x1={bx} y1={by} x2={bx - ux * (18 + f * 90)} y2={by - uy * (18 + f * 90)} c={ORANGE}/><TV s={21} x={bx - ux * (18 + f * 90) - 4} y={by - uy * (18 + f * 90) - 8} c={ORANGE} halo>f</TV></g>}
@@ -255,7 +259,9 @@ export function SimulationEnergieMeca() {
     </div>);
   const sceneBox = (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
-      {lienBase}<ScenePiste T={T} idx={idx} f={par.f} forces={forcesAff} vitesse={vitAff}/>{boutons}
+      {lienBase}<ScenePiste T={T} idx={idx} f={par.f} forces={forcesAff} vitesse={vitAff} onX0={mode === 'explore' ? x0 => { lec.arreter(); lec.setPos(0); setPl(p => ({ ...p, x0 })); } : null}/>
+      {mode === 'explore' && <div style={{ fontSize: 13, color: KIT.txt2, textAlign: 'center', marginTop: 4 }}>Attrapez la bille et remontez-la sur la piste, puis lancez.</div>}
+      {boutons}
       {(!enGuide || depuis('epp')) && <div style={{ marginTop: 8, ...cadre('mesures') }}><Barres T={T} idx={idx} m={par.m} montrer={montrer}/></div>}
     </div>);
   const reglages = mode === 'explore' && (
