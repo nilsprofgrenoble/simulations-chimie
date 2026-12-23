@@ -4,6 +4,7 @@ import { Frac, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, st
   BoutonsModes, ORANGE_GUIDE, ARetenir, Formule, ExempleResolu, Curseur, lireProgression, IndiceDefi, avecIndices } from "../commun";
 import { scene, ORDRE_SCENES, echantillonner, caracteriser, ecartPoint, ecartAttendu, meilleurDt, norme, angle } from "./mvtRefModele";
 import { Pic, Emo } from "../Pictos";
+import VueReelle from "./VueReelle";
 import { FicheTrajectoire, FicheEcarts, FicheRef, FicheVitesse } from "./MouvementReferentielFiches";
 
 // ====================================================
@@ -526,6 +527,7 @@ export function SimulationMouvementReferentiel() {
       <div style={{ marginBottom: 8 }}><button onClick={rejoue} style={styleBouton(true, '#4338ca')}>{aLance ? <><Pic n="refresh"/> Rejouer le mouvement</> : <><Pic n="play"/> Lancer le mouvement</>}</button></div>
       <div className="mr-pan">
         {frames.map((fid, k) => <div key={fid + k}>
+          {mode === 'explore' && <VueReelle S={S} fid={fid} t={jusqua * data[k][sel].dt} />}
           <Panneau S={S} fid={fid} data={data[k]} visObjs={visObjs} aff={aff} i={i} sv={sv} sel={sel} jusqua={jusqua} simple={compact} titre={`Vu depuis ${S.frames.find(f => f.id === fid).nom}`}/>
           {aff.dv && <div style={{ marginTop: 6 }}><Construction E={data[k][sel]} i={i} titre={`Δv au point M${i} (${nomF(fid)})`}/></div>}
         </div>)}
