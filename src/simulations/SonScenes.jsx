@@ -77,7 +77,7 @@ export function AnalyseurActif({ panneaux, reperes, setReperes, tirer, invite, .
 const XE = 62, SOL = 196, xr = r => XE + 20 * r;                   // 20 unités par mètre
 const lieuxEnceintes = n => (n === 1 ? [[4, SOL - 80, 1]] : n === 2 ? [[14, SOL - 64, 0.8], [14, SOL - 128, 0.8]] : Array.from({ length: Math.min(n, 10) }, (_, i) => [5 + 27 * (i % 2), SOL - 36 * (Math.floor(i / 2) + 1), 0.45]));
 // L : niveau affiché (null : écran éteint) ; amp : amplitude relative de la membrane ; bouger(r) rend le sonomètre déplaçable
-export function SceneFete({ r, n = 1, amp = 1, L, t, etroit, bouger, invite, maxWidth = 560 }) {
+export function SceneFete({ r, n = 1, amp = 1, L, t, etroit, bouger, invite, maxWidth = 560, children }) {
   const id = useId().replace(/:/g, ''), ref = useRef(null), { prendre, gestes } = useGlisser(ref), H = 246, x = xr(r);
   const vib = amp * Math.sin(2 * Math.PI * 2.2 * t), texte = L === null || L === undefined ? '--,-' : nbf(L + 0.1 * Math.sin(2 * Math.PI * 1.3 * t) * Math.sin(2.3 * t + 1), 1);
   const pose = v => bouger(borner(Math.round(v * 2) / 2, M.RMIN, M.RMAX));
@@ -115,14 +115,15 @@ export function SceneFete({ r, n = 1, amp = 1, L, t, etroit, bouger, invite, max
         {bouger && <g className="fo-anneau"><circle cx={x} cy={SOL + 9} r="11" fill="#fff" stroke={ORANGE} strokeWidth="3.5"/><path d={`M${x - 6},${SOL + 9} h12 m-3.5,-3 l3.5,3 l-3.5,3 M${x - 2.5},${SOL + 6} l-3.5,3 l3.5,3`} fill="none" stroke={ENCRE} strokeWidth="1.8"/></g>}
       </g>
       <text x={borner(x, 100, 400)} y={SOL - 100} textAnchor="middle" fontSize="16" fontWeight="800" fill={ORANGE} {...lisible}>r = {nbf(r, 1)}{NB}m</text>
+      {children}
     </svg>);
 }
 
 // ══════════ 4. Niveau selon la distance (exploration) ══════════
-export function CourbeDistance({ r, n, amp, etroit, maxWidth = 620 }) {
+export function CourbeDistance({ r, n, amp, etroit, maxWidth = 620, niveau = M.niveauFete }) {
   const x0 = 52, x1 = 520, y0 = 34, y1 = 210, X = v => x0 + v / 16 * (x1 - x0), Y = L => y1 - (L - 40) / 70 * (y1 - y0);
-  const pts = o => Array.from({ length: 76 }, (_, i) => { const v = 1 + i / 5; return `${X(v).toFixed(1)},${Y(M.niveauFete({ ...o, r: v })).toFixed(1)}`; }).join(' ');
-  const L = M.niveauFete({ r, n, amp }), depart = n === 1 && amp === 1;
+  const pts = o => Array.from({ length: 76 }, (_, i) => { const v = 1 + i / 5; return `${X(v).toFixed(1)},${Y(niveau({ ...o, r: v })).toFixed(1)}`; }).join(' ');
+  const L = niveau({ r, n, amp }), depart = n === 1 && amp === 1;
   return (
     <svg viewBox={`0 ${-haut(etroit)} 540 ${254 + haut(etroit)}`} role="img" style={{ ...SVG, maxWidth, background: '#f8fafc' }} aria-label={`Niveau sonore selon la distance, de 1 à 16 mètres. À ${nbf(r, 1)} mètres : ${nbf(L, 1)} décibels.`}>
       <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="#fff"/>
