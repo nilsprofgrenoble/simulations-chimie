@@ -270,7 +270,7 @@ export const COUVERTURE = [
     { th: 'Énergie', t: 'Énergie électrique : régime sinusoïdal, transport, protection (STI2D)', e: 'partiel', chap: 'sti2-electrique', reste: 'transport et distribution, transformateur, protection des individus et des matériels' },
     { th: 'Énergie', t: 'Énergie interne : flux thermique, résistance thermique, conductivité (STI2D)', e: 'ok', chap: 'sti2-interne' },
     { th: 'Énergie', t: 'Énergie mécanique (STI2D)', e: 'partiel', chap: 'sti2-mecanique', reste: 'rotation et moment d’une force, puissance d’un moteur, pression, pompe et turbine' },
-    { th: 'Énergie', t: 'Énergie transportée par la lumière (STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'Énergie transportée par la lumière : photon, conversions solaires (STI2D)', e: 'ok', chap: 'sti2-lumiere' },
     { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (STI2D)', e: 'avenir' },
     { th: 'Matière et matériaux', t: 'Combustions (STI2D)', e: 'avenir' },
     { th: 'Matière et matériaux', t: 'Oxydo-réduction : piles, accumulateurs et piles à combustible (STI2D)', e: 'ok', chap: 'sti2-redox' },
