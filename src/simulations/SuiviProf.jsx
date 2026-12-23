@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, lazy, Suspense } from "react";
+import { createPortal } from "react-dom";
 import { JeuxProf } from "./JeuxEscape";
 
 import { cardStyle, KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
@@ -30,7 +31,7 @@ import { GuideProf, GuideEleveProf, BoutonsGuideEleve } from "./GuideProf";
 import { Pic } from "../Pictos";
 import { premiereSeanceDemandee, oublierPremiereSeance } from "./directEtapes";
 import { ElevesProf } from "./ElevesProf";
-import { definirPseudos } from "../carnetEleves";
+import { definirPseudos, carnet, useCarnet, ecrireCarnet, prenomDe, repartirNoms } from "../carnetEleves";
 import { pseudo as pseudoTexte, pseudoValide } from "../classe";
 import { ElevesRejoignent } from "./ElevesRejoignent";
 import { COURS } from "../grapheurClasse";
@@ -90,7 +91,7 @@ async function imprimerFiches(classe, comptes) {
   const qr = id => { if (!qrcode) return ''; const q = qrcode(0, 'M'); q.addData(`${base}?sim=39&id=${encodeURIComponent(id)}`); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); };
   const fiches = comptes.filter(c => c.mot_de_passe).map(c => `
     <div class="f"><div class="q">${qr(c.identifiant)}</div><div class="c"><div class="t">Simulations de chimie — ${echapperHtml(classe)}</div>
-    <div>Identifiant : <b>${echapperHtml(c.identifiant)}</b></div><div>Mot de passe : <b>${echapperHtml(c.mot_de_passe)}</b></div>
+    ${prenomDe(carnet(), c.identifiant) ? `<div>${echapperHtml(prenomDe(carnet(), c.identifiant))}</div>` : ''}<div>Identifiant : <b>${echapperHtml(c.identifiant)}</b></div><div>Mot de passe : <b>${echapperHtml(c.mot_de_passe)}</b></div>
     <div class="s">Scanne le QR code (l’identifiant est déjà rempli) ou va sur ${echapperHtml(base)}<br>puis « Se connecter ». À garder pour toi, ne le donne à personne.</div></div></div>`).join('');
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Identifiants ${echapperHtml(classe)}</title>
     <style>body{font-family:Arial,sans-serif;margin:12mm}.g{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
@@ -103,18 +104,38 @@ async function imprimerFiches(classe, comptes) {
 // integre : dans une page (essai public) au lieu d'une fenêtre qui recouvre l'écran ; surImprimer : remplace l'impression réelle
 export function Comptes({ classe, comptes, onFermer, onSuite, integre = false, surImprimer = null }) {
   const avecMdp = comptes.filter(c => c.mot_de_passe), echecs = comptes.filter(c => c.erreur);
-  const copier = () => navigator.clipboard?.writeText(avecMdp.map(c => `${c.identifiant}\t${c.mot_de_passe}`).join('\n'));
-  return (
-    <div style={integre ? undefined : { position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(12,26,46,.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+  // Prénoms saisis à côté des identifiants : ils vont dans le carnet de prénoms (ce navigateur seulement).
+  // Dans l'essai public (integre), les comptes sont imaginaires : rien n'est écrit sur l'ordinateur.
+  const enregistres = useCarnet(), [essaiNoms, setEssaiNoms] = useState({}), [liste, setListe] = useState('');
+  const nomDe = id => (integre ? essaiNoms[id.toLowerCase()] || '' : prenomDe(enregistres, id));
+  const noter = noms => (integre ? setEssaiNoms(v => ({ ...v, ...noms })) : ecrireCarnet({ ...carnet(), ...noms }));
+  const [saisie, setSaisie] = useState({});   // texte en cours de frappe : le carnet retire les espaces de fin, pas le champ
+  const ecrire = (id, v) => { setSaisie(x => ({ ...x, [id]: v })); noter({ [id.toLowerCase()]: v }); };
+  const coller = () => { const noms = repartirNoms(liste, avecMdp.map(c => c.identifiant)); if (!Object.keys(noms).length) return; setSaisie({}); noter(noms); setListe(''); };
+  const copier = () => navigator.clipboard?.writeText(avecMdp.map(c => [c.identifiant, c.mot_de_passe, nomDe(c.identifiant)].filter(Boolean).join('\t')).join('\n'));
+  const fenetre = (
+    <div style={integre ? undefined : { position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(12,26,46,.6)', fontFamily: 'Nunito, Inter, sans-serif', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
     <div role={integre ? 'region' : 'dialog'} aria-modal={integre ? undefined : 'true'} aria-label="Mots de passe des élèves" style={{ ...styleBoite, border: '2px solid #f59e0b', background: '#fffbeb', maxWidth: 560, width: '100%', ...(integre ? {} : { maxHeight: '88vh', overflowY: 'auto' }), margin: 0 }}>
       {onSuite && <ol data-assistant-classe style={{ display: 'flex', gap: 6, flexWrap: 'wrap', listStyle: 'none', margin: '0 0 10px', padding: 0, fontSize: 13.5, fontWeight: 700 }}>
-        {[['✓ Classe créée', '#166534'], ['2 · Distribuer les fiches', '#92400e'], ['3 · Première séance', '#475569']].map(([t, c]) => <li key={t} style={{ color: c }}>{t}{t[0] !== '3' ? ' ›' : ''}</li>)}
+        {[['✓ Classe créée', '#166534'], ['2 · Noter les prénoms et distribuer les fiches', '#92400e'], ['3 · Première séance', '#475569']].map(([t, c]) => <li key={t} style={{ color: c }}>{t}{t[0] !== '3' ? ' ›' : ''}</li>)}
       </ol>}
       <div style={{ fontWeight: 800, color: '#92400e', marginBottom: 6 }}><Pic n="warn"/>Mots de passe affichés une seule fois : imprimez ou copiez-les maintenant.</div>
-      <div style={integre ? { maxHeight: 230, overflowY: 'auto', marginBottom: 8 } : undefined} tabIndex={integre ? 0 : undefined}>
-      <table style={{ borderCollapse: 'collapse', fontSize: 14, marginBottom: integre ? 0 : 8 }}><tbody>
-        {comptes.map(c => <tr key={c.identifiant}><td style={td}><b>{c.identifiant}</b></td>
-          <td style={{ ...td, fontFamily: 'monospace' }}>{c.mot_de_passe || <span style={{ color: '#b91c1c' }}><Pic n="ko"/>{c.erreur}</span>}</td></tr>)}
+      <div data-noms-creation style={{ background: '#eef6ee', border: '2px solid #16a34a', borderRadius: 12, padding: '10px 12px', margin: '0 0 8px', color: '#0c1a2e', fontSize: 14, lineHeight: 1.5 }}>
+        <div style={{ fontWeight: 800, fontSize: 16 }}><Pic n="users"/> Mettez des prénoms sur ces identifiants</div>
+        <div>Vous retrouverez vos élèves par leur prénom dans tout votre espace, et il sera imprimé sur leur fiche. Les prénoms restent <b>sur cet ordinateur</b> : le site ne les reçoit jamais.</div>
+        <details style={{ marginTop: 6 }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 800, color: '#14532d' }}>Coller toute la liste de la classe d’un coup</summary>
+          <p style={{ margin: '6px 0 4px', fontSize: 13 }}>Un élève par ligne, dans l’ordre voulu (par exemple la colonne des noms d’un tableur).</p>
+          <textarea value={liste} onChange={e => setListe(e.target.value)} rows={4} aria-label="Liste de la classe" data-noms-liste style={{ ...champ, width: '100%' }} />
+          <button type="button" onClick={coller} disabled={!liste.trim()} data-noms-remplir style={styleBouton(true, '#16a34a')}>Remplir les prénoms</button>
+        </details>
+      </div>
+      <div style={{ maxHeight: integre ? 230 : 'max(150px, 27vh)', overflowY: 'auto', marginBottom: 8 }} tabIndex={0}>
+      <table style={{ borderCollapse: 'collapse', fontSize: 14, width: '100%' }}>
+        <thead><tr style={{ textAlign: 'left', fontSize: 12.5, color: '#475569' }}><th style={td}>Identifiant</th><th style={td}>Mot de passe</th><th style={td}>Prénom (facultatif)</th></tr></thead><tbody>
+        {comptes.map(c => <tr key={c.identifiant}><td style={{ ...td, whiteSpace: 'nowrap' }}><b>{c.identifiant}</b></td>
+          <td style={{ ...td, fontFamily: 'monospace' }}>{c.mot_de_passe || <span style={{ color: '#b91c1c' }}><Pic n="ko"/>{c.erreur}</span>}</td>
+          <td style={{ ...td, padding: '2px 4px', width: '45%' }}><input value={saisie[c.identifiant] ?? nomDe(c.identifiant)} onChange={e => ecrire(c.identifiant, e.target.value)} maxLength={40} aria-label={`Prénom de ${c.identifiant}`} data-nom-creation={c.identifiant} placeholder="Prénom" style={{ ...champ, width: '100%', minWidth: 80, background: '#fff' }} /></td></tr>)}
       </tbody></table>
       </div>
       {!!echecs.length && <div style={{ color: '#b91c1c', fontSize: 13, marginBottom: 6 }}>Certains comptes n’ont pas pu être créés : relancez l’ajout d’élèves pour compléter.</div>}
@@ -135,6 +156,8 @@ export function Comptes({ classe, comptes, onFermer, onSuite, integre = false, s
     </div>
     </div>
   );
+  // Hors de la page (document.body) : sinon l'en-tête du site cache le haut de la fenêtre
+  return integre ? fenetre : createPortal(fenetre, document.body);
 }
 
 const css = `
