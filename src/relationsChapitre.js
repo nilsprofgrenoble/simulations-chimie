@@ -933,6 +933,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
   ],
   'sti2-materiaux': [
     "A = frac(N|Δt)",
+    "Δm = m_avant − m_après",
+    "E = Δm × c²",
   ],
   'sti1-lumiere': [
     "P = E × S",

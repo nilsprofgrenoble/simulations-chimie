@@ -89,6 +89,12 @@ export default {
       refs: ['34:sti2rad-sapp-flacon', '77:plausible:sti2rad-val-compteur', '36:sti2rad-activite'] },
     { id: 'sti2rad-demivie', nom: 'Demi-vie et comparaison', capacite: 'Exploiter la définition de la demi-vie d’une espèce radioactive. Comparer la décroissance radioactive de deux espèces connaissant leurs demi-vies respectives.',
       refs: ['37:prevoir:sti2rad-ana-courbes', '37:prevoir:sti2rad-ana-bacs', '77:plausible:sti2rad-val-deux', '77:plausible:sti2rad-val-jour', '36:sti2rad-demivie'] },
+    { id: 'sti2fis-genre', nom: 'Fission ou fusion', capacite: 'Distinguer une réaction de fission d’une réaction de fusion, l’équation nucléaire étant donnée.',
+      refs: ['34:sti2fis-sapp-soleil', '37:prevoir:sti2fis-ana-equation', '37:prevoir:sti2fis-ana-sonde'] },
+    { id: 'sti2fis-defaut', nom: 'Défaut de masse', capacite: 'Déterminer la valeur du défaut de masse lors d’une réaction nucléaire, l’équation étant donnée.',
+      refs: ['37:prevoir:sti2fis-ana-masse', '77:plausible:sti2fis-val-defaut', '36:sti2fis-defaut'] },
+    { id: 'sti2fis-energie', nom: 'Énergie libérée', capacite: 'Calculer l’énergie libérée lors d’une réaction nucléaire, le défaut de masse étant connu.',
+      refs: ['34:sti2fis-sapp-reacteur', '37:prevoir:sti2fis-ana-double', '77:plausible:sti2fis-val-sonde', '77:plausible:sti2fis-val-gramme', '36:sti2fis-energie'] },
   ],
   'sti1-lumiere': [
     { id: 'sti1lum-recue', nom: 'Irradiance et puissance reçue', capacite: 'Utiliser un appareil pour déterminer ou mesurer une irradiance (ou éclairement énergétique, en W.m-2) : pyranomètre, solarimètre, etc. Calculer la puissance reçue par une surface, l’irradiance du rayonnement étant donnée.',

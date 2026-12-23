@@ -82,6 +82,7 @@ const SimulationMesureSti2d = paresseux(() => import("./simulations/Sti2dMesure"
 const SimulationPvSti2d = paresseux(() => import("./simulations/Sti2dPv"), "SimulationPvSti2d");
 const SimulationLumiereSti1 = paresseux(() => import("./simulations/Sti1Lumiere"), "SimulationLumiereSti1");
 const SimulationRadioSti2 = paresseux(() => import("./simulations/Sti2Radio"), "SimulationRadioSti2");
+const SimulationFissionSti2 = paresseux(() => import("./simulations/Sti2Fis"), "SimulationFissionSti2");
 const SimulationCombustionSti1 = paresseux(() => import("./simulations/Sti1Combustion"), "SimulationCombustionSti1");
 const SimulationCorrosionSti1 = paresseux(() => import("./simulations/Sti1Corrosion"), "SimulationCorrosionSti1");
 const SimulationPileSti1 = paresseux(() => import("./simulations/Sti1Pile"), "SimulationPileSti1");
@@ -1034,6 +1035,7 @@ const SIMULATIONS = [
   { id:485, label:"Panneaux solaires : photon, point de fonctionnement et rendement", niveau:"TSTI2D", icon:"☀️", color:"#b45309", component: SimulationPvSti2d },   // Tle STI2D
   { id:484, label:"Énergie de la lumière : irradiance, panneau solaire et laser", niveau:"1STI2D", icon:"☀️", color:"#b45309", component: SimulationLumiereSti1 },   // 1re STI2D
   { id:488, label:"Radioactivité : rayonnements, activité et demi-vie", niveau:"TSTI2D", icon:"☢️", color:"#b45309", component: SimulationRadioSti2 },   // Tle STI2D
+  { id:489, label:"Fission et fusion : défaut de masse et énergie libérée", niveau:"TSTI2D", icon:"⚛️", color:"#6d28d9", component: SimulationFissionSti2 },   // Tle STI2D
   { id:477, label:"Pile : du transfert d’électrons au courant électrique", niveau:"1STI2D", icon:"🔋", color:"#15803d", component: SimulationPileSti1 },   // 1re STI2D
   { id:476, label:"Isolation acoustique : réfléchir, absorber, transmettre", niveau:"TSTI2D", icon:"🧱", color:"#b45309", component: SimulationIsolationSti2d },   // Tle STI2D
   { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D

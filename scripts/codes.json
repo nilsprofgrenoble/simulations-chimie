@@ -4902,5 +4902,16 @@
  "77:plausible:sti2rad-val-deux": "VAL1224",
  "77:plausible:sti2rad-val-jour": "VAL1225",
  "36:sti2rad-activite": "REA488",
- "36:sti2rad-demivie": "REA489"
+ "36:sti2rad-demivie": "REA489",
+ "34:sti2fis-sapp-reacteur": "SAPP1149",
+ "34:sti2fis-sapp-soleil": "SAPP1150",
+ "37:prevoir:sti2fis-ana-equation": "ANA2043",
+ "37:prevoir:sti2fis-ana-masse": "ANA2044",
+ "37:prevoir:sti2fis-ana-double": "ANA2045",
+ "37:prevoir:sti2fis-ana-sonde": "ANA2046",
+ "77:plausible:sti2fis-val-sonde": "VAL1226",
+ "77:plausible:sti2fis-val-gramme": "VAL1227",
+ "77:plausible:sti2fis-val-defaut": "VAL1228",
+ "36:sti2fis-defaut": "REA490",
+ "36:sti2fis-energie": "REA491"
 }
