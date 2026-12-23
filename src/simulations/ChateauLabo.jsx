@@ -10,7 +10,7 @@ import { useEtroit } from "./exploAnim";
 // SIM 435 — « Le château d'eau du labo : modèle et mesure » (terminale STL, SPCL, Systèmes et procédés, chapitre Régulation).
 //  UN SEUL ÉCRAN, voulu très simple (Nils, 23 déc. 2026 : élèves de STL, pas de calcul inutile) :
 //   la mesure (page Arduino en direct, mesures collées d'un tableur, ou exemple) face au modèle ;
-//   débit de la pompe mesuré par l'élève (kg/s), débit du robinet à régler (L/h), bouton « Ajuster automatiquement ».
+//   débit de la pompe mesuré par l'élève et débit du robinet à régler (tous deux en L/h), bouton « Ajuster automatiquement ».
 //  Le modèle applique le programme de la carte (tout ou rien) et reste entre les seuils.
 //  Les anciens parcours et défi ont été retirés à sa demande ; les exercices restent.
 // ====================================================
@@ -48,7 +48,7 @@ export function SimulationChateauLabo() {
   const [essai, setEssai] = useState(-1);
   const [depart, setDepart] = useState(null);                       // instant choisi d'un clic (null : automatique)
   const [montage, setMontage] = useEtatPersistant('chateau3-montage', { S: 400, bas: 19, haut: 20 });
-  const [mesurePompe, setMesurePompe] = useState('');               // débit massique mesuré par l'élève, en kg/s
+  const [mesurePompe, setMesurePompe] = useState('');               // débit de la pompe mesuré par l'élève, en L/h
   const [robinet, setRobinet] = useState(150);                      // L/h
   const [auto, setAuto] = useState(null);                           // résultat de l'ajustement automatique
   const [bloque, setBloque] = useState({ pompe: false, robinet: false });   // débits que l'ajustement ne doit pas modifier
@@ -75,7 +75,7 @@ export function SimulationChateauLabo() {
 
   // ── le modèle ──
   const tape = M.lireNb(mesurePompe);
-  const Qp = auto ? auto.Qp : tape > 0 ? tape * 1000 : NaN;          // mL/s (1 kg d'eau = 1 L)
+  const Qp = auto ? auto.Qp : tape > 0 ? tape / 3.6 : NaN;           // mL/s
   const Qs = auto ? auto.Qs : robinet / 3.6;
   // départ du modèle : la dernière mise en marche laissant une minute de mesures, sinon la première
   const t0 = useMemo(() => {
@@ -94,7 +94,7 @@ export function SimulationChateauLabo() {
   const regler = q => { setAuto(null); setRobinet(Math.max(0, Math.min(600, Math.round(q)))); };
   const ajuster = () => {
     if (bloque.pompe && !(tape > 0)) { setErreur('Saisissez le débit de la pompe avant de le bloquer.'); return; }
-    const r = serie && M.ajuster(serie, S, bas, haut, { Qp: bloque.pompe ? tape * 1000 : undefined, Qs: bloque.robinet ? robinet / 3.6 : undefined });
+    const r = serie && M.ajuster(serie, S, bas, haut, { Qp: bloque.pompe ? tape / 3.6 : undefined, Qs: bloque.robinet ? robinet / 3.6 : undefined });
     setAuto(r); setErreur(r ? '' : 'Il faut au moins une montée et une descente complètes dans les mesures.');
     if (r) setRobinet(Math.round(enLh(r.Qs)));
   };
@@ -109,7 +109,7 @@ export function SimulationChateauLabo() {
     const r = new FileReader(); r.onload = () => charger(String(r.result)); r.readAsText(f); ev.target.value = '';
   };
   const bouton = (actif) => ({ ...stylePetitBouton(actif, '#334155'), minHeight: 40, fontSize: 14.5 });
-  const ecart = auto && tape > 0 && !bloque.pompe ? Math.abs(tape * 1000 - auto.Qp) / auto.Qp * 100 : null;
+  const ecart = auto && tape > 0 && !bloque.pompe ? Math.abs(tape / 3.6 - auto.Qp) / auto.Qp * 100 : null;
   const arretee = source === 'carte' && live.statut === 'arrete';
   const caseBloquer = (cle, nom) => <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 14, color: KIT.txt, minHeight: 32, cursor: 'pointer' }}>
     <input type="checkbox" checked={bloque[cle]} onChange={e => { setBloque(b => ({ ...b, [cle]: e.target.checked })); setAuto(null); if (auto && cle === 'pompe') setErreur(''); }} style={{ width: 20, height: 20 }}/>{nom}</label>;
@@ -153,8 +153,8 @@ export function SimulationChateauLabo() {
       <div style={{ display: 'grid', gap: 10, gridTemplateColumns: etroit ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))', marginTop: 12 }}>
         <div style={{ ...styleBoite, padding: 12 }}>
           <div style={titreCarte}>1. Débit de la pompe (mesuré)</div>
-          <label><input value={mesurePompe} onChange={e => { setMesurePompe(e.target.value); setAuto(null); }} inputMode="decimal" placeholder="0,090" aria-label="Débit massique de la pompe mesuré, en kilogrammes par seconde" style={champ}/> kg/s</label>
-          <div style={petit}>{tape > 0 ? `soit ${nb(tape * 3600, 0)}${NB}L/h` : 'Saisissez votre mesure pour afficher le modèle.'}</div>
+          <label><input value={mesurePompe} onChange={e => { setMesurePompe(e.target.value); setAuto(null); }} inputMode="decimal" placeholder="320" aria-label="Débit de la pompe mesuré, en litres par heure" style={champ}/> L/h</label>
+          <div style={petit}>{tape > 0 ? '' : 'Saisissez votre mesure pour afficher le modèle. '}Mesure en kg/s ? Pour l’eau, 1{NB}kg/s = 3600{NB}L/h.</div>
           {caseBloquer('pompe', 'Bloquer à ma mesure')}
         </div>
         <div style={{ ...styleBoite, padding: 12 }}>
@@ -171,7 +171,7 @@ export function SimulationChateauLabo() {
         <div style={{ ...styleBoite, padding: 12 }}>
           <div style={titreCarte}>3. Vérifiez</div>
           <button type="button" onClick={ajuster} disabled={!serie} style={{ ...bouton(true), opacity: serie ? 1 : 0.5 }}>Ajuster automatiquement</button>
-          {auto ? <div role="status" style={{ ...petit, color: KIT.txt }}>Meilleurs réglages : pompe <strong>{nb(auto.Qp / 1000, 3)}{NB}kg/s</strong>{bloque.pompe ? ' (bloquée)' : ''}, robinet <strong>{nb(enLh(auto.Qs), 0)}{NB}L/h</strong>{bloque.robinet ? ' (bloqué)' : ''}.{ecart !== null && <> Écart avec votre mesure de la pompe : <strong>{nb(ecart, 0)}{NB}%</strong>.</>}</div>
+          {auto ? <div role="status" style={{ ...petit, color: KIT.txt }}>Meilleurs réglages : pompe <strong>{nb(enLh(auto.Qp), 0)}{NB}L/h</strong>{bloque.pompe ? ' (bloquée)' : ''}, robinet <strong>{nb(enLh(auto.Qs), 0)}{NB}L/h</strong>{bloque.robinet ? ' (bloqué)' : ''}.{ecart !== null && <> Écart avec votre mesure de la pompe : <strong>{nb(ecart, 0)}{NB}%</strong>.</>}</div>
             : <div style={petit}>Le bouton lit les pentes de vos mesures et règle les débits qui ne sont pas bloqués.</div>}
         </div>
       </div>
