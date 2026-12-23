@@ -12,7 +12,7 @@ import { TEXTES_ORAUX } from './lectureSonoreTextes.js';
 
 export const NIVEAUX_LECTURE = ['TSTL', 'BTS'];
 // Phase de déploiement : simulations dont les enregistrements existent (141 ; chapitres TSTL Contrôle des systèmes, Régulation, Transferts thermiques). Mettre null pour ouvrir à tous les parcours des niveaux ci-dessus.
-export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89, 78, 460, 8, 15, 33, 316, 317, 315, 429, 435, 26, 27, 28, 17, 42, 41, 43, 7];
+export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89, 78, 460, 8, 15, 33, 316, 317, 315, 429, 26, 27, 28, 17, 42, 41, 43, 7];
 export const niveauxSim = {};      // id → niveau, rempli par App (comme nomsSim dans suivi.js)
 
 export function lectureActivee(simId, niveaux = niveauxSim, test = SIMS_TEST_LECTURE) {

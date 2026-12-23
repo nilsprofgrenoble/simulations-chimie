@@ -73,7 +73,6 @@ const CONFIG = {
   439: { svg: 'Dans le réacteur', bouton: 'Lancer la réaction', curseur: false, n: 22, fps: 2, attente: 200 },
   438: { svg: 'Chauffer le matériau', bouton: 'Lancer la chauffe', curseur: false, n: 34, fps: 3, attente: 200 },
   437: { svg: 'Thermogramme DSC du PET trempé', bouton: 'Lancer la chauffe', curseur: false, n: 44, fps: 3, attente: 200 },
-  435: { svg: 'Cuve du château', bouton: 'Jouer le modèle', curseur: false, n: 24, fps: 6 },
   434: { svg: 'Une colonne dont on règle', curseur: false, n: 24, fps: 6 },
   433: { svg: 'Une série de mesures', bouton: 'Nouvelle série', curseur: false, n: 24, fps: 6 },
   432: { svg: 'Comprimés', bouton: 'Produire et doser', curseur: false, n: 24, fps: 6 },

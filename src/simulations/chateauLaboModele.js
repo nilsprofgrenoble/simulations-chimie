@@ -226,3 +226,37 @@ export function lireFichier(texte) {
   }
   return { titres, essais: essais.filter(e => e.lignes.length) };
 }
+
+// ───────────── ajustement automatique : débits lus sur les pentes mesurées ─────────────
+// État de la pompe quand le fichier ne le donne pas : on rejoue le programme (tout ou rien) sur les hauteurs mesurées ;
+// inconnu (NaN) avant le premier passage à un seuil.
+export function pompeDeduite(serie, bas, haut) {
+  if (serie.u.some(x => x === 0 || x === 1)) return serie.u;
+  let u = NaN;
+  return serie.h.map(h => { if (h <= bas) u = 1; else if (h >= haut) u = 0; return u; });
+}
+// Régression sur les montées (pompe en marche) et les descentes (pompe arrêtée), en laissant passer 2 s après chaque changement
+// (la pompe met un instant à agir). Débits en mL/s, S en cm². Renvoie null s'il manque une montée ou une descente exploitable.
+export function ajuster(serie, S, bas, haut, bloque = {}) {
+  const u = pompeDeduite(serie, bas, haut), somme = [[0, 0], [0, 0]];
+  let i = 0;
+  while (i < u.length) {
+    let j = i;
+    while (j + 1 < u.length && u[j + 1] === u[i]) j++;
+    if (u[i] === 0 || u[i] === 1) {
+      const idx = [];
+      for (let k = i; k <= j; k++) if (serie.t[k] >= serie.t[i] + 2) idx.push(k);
+      if (idx.length >= 4 && serie.t[idx[idx.length - 1]] - serie.t[idx[0]] >= 3) {
+        const tm = idx.reduce((s, k) => s + serie.t[k], 0) / idx.length, hm = idx.reduce((s, k) => s + serie.h[k], 0) / idx.length;
+        for (const k of idx) { somme[u[i]][0] += (serie.t[k] - tm) * (serie.h[k] - hm); somme[u[i]][1] += (serie.t[k] - tm) ** 2; }
+      }
+    }
+    i = j + 1;
+  }
+  // un débit bloqué garde sa valeur : robinet seul lu sur les descentes, pompe seule sur les montées
+  const fixeP = Number.isFinite(bloque.Qp), fixeS = Number.isFinite(bloque.Qs);
+  const vd = somme[0][1] ? -somme[0][0] / somme[0][1] : NaN, vm = somme[1][1] ? somme[1][0] / somme[1][1] : NaN;
+  const Qs = fixeS ? bloque.Qs : S * vd;
+  const Qp = fixeP ? bloque.Qp : S * vm + Qs;
+  return Qs >= 0 && Qp > 0 ? { Qp, Qs } : null;
+}
