@@ -15,7 +15,7 @@ export const PLANS = { fleur: 2000, personne: 6000, arbre: 25000, montagne: M.IN
 
 // ───────────── La photo obtenue ─────────────
 // f : focale (mm) ; cap : capteur ; Lmap : distance de mise au point (mm) ; N ; t ; zn : zoom numérique (×) ; montrer : plans affichés
-export function Photo({ f = 50, cap = 'plein', Lmap = 3000, N = 4, t = 1 / 125, zn = 1, legende = true, titre = 'la photo', expo = true }) {
+export function Photo({ f = 50, cap = 'plein', Lmap = 3000, N = 4, t = 1 / 125, zn = 1, legende = true, titre = 'la photo', expo = true, onViser = null }) {
   const c = M.capteur(cap), W = 360, H = Math.round(W * c.h / c.l);
   const s = M.sImage(Lmap, f);
   const ax = Math.atan(c.l / (2 * f)) / zn, ay = Math.atan(c.h / (2 * f)) / zn;  // demi-angles de champ (rad)
@@ -34,9 +34,17 @@ export function Photo({ f = 50, cap = 'plein', Lmap = 3000, N = 4, t = 1 / 125, 
   const xa = X(ang(3, La)), ya0 = sol(La), ya1 = Y(ang(8 - yO, La)), ra = X(ang(3 + 3, La)) - X(ang(3, La));
   const xp = X(ang(-0.6, Lp)), yp0 = sol(Lp), yp1 = Y(ang(1.75 - yO, Lp)), lp = X(ang(0.22, Lp)) - X(0);
   const xf = X(ang(-0.25, Lf)), yf0 = sol(Lf), yf1 = Y(ang(0.45 - yO, Lf)), rf = X(ang(0.07, Lf)) - X(0);
+  // sujets visables : centre, demi-largeur, haut et bas dans la photo
+  const sujets = [[Lf, xf, rf, yf1, yf0], [Lp, xp, lp / 2, yp1, yp0], [La, xa, ra / 2, ya1, ya0]];
+  const viser = ev => {
+    const r = ev.currentTarget.getBoundingClientRect(), k = W / r.width, x = (ev.clientX - r.left) * k, y = (ev.clientY - r.top) * k;
+    const t = sujets.find(([, cx, dl, haut, bas]) => Math.abs(x - cx) <= Math.max(dl, 22) && y >= haut - 16 && y <= bas + 16);
+    onViser(t ? t[0] : M.INF);
+  };
+  const vise = onViser && sujets.find(([L]) => L === Lmap);
   return (
-    <svg viewBox={`0 0 ${W} ${H + (legende ? 26 : 0)}`} style={{ width: '100%', maxWidth: 380, display: 'block', margin: '0 auto' }} role="img"
-      aria-label={`${titre} : focale ${f} mm, nombre d’ouverture ${N}, mise au point à ${M.nbf(Lmap / 1000, 1)} m${zn > 1 ? `, zoom numérique ×${zn}` : ''}.`}>
+    <svg onClick={onViser ? viser : undefined} className={onViser ? 'sans-zoom' : undefined} viewBox={`0 0 ${W} ${H + (legende ? 26 : 0)}`} style={{ width: '100%', maxWidth: 380, display: 'block', margin: '0 auto', cursor: onViser ? 'crosshair' : undefined }} role="img"
+      aria-label={`${titre} : focale ${f} mm, nombre d’ouverture ${N}, mise au point ${Lmap >= M.INF ? 'à l’infini' : `à ${M.nbf(Lmap / 1000, 1)} m`}${zn > 1 ? `, zoom numérique ×${zn}` : ''}.`}>
       <defs><clipPath id={id('c')}><rect x="0" y="0" width={W} height={H} rx="6" /></clipPath></defs>
       <g clipPath={`url(#${id('c')})`} style={{ filter: `brightness(${lum})` }}>
         <rect x="0" y="0" width={W} height={H} fill="#bfdbfe" />
@@ -47,6 +55,11 @@ export function Photo({ f = 50, cap = 'plein', Lmap = 3000, N = 4, t = 1 / 125, 
           <rect x={xp - lp * 0.38} y={yp1 + (yp0 - yp1) * 0.65} width={lp * 0.3} height={(yp0 - yp1) * 0.35} fill="#1e3a8a" /><rect x={xp + lp * 0.08} y={yp1 + (yp0 - yp1) * 0.65} width={lp * 0.3} height={(yp0 - yp1) * 0.35} fill="#1e3a8a" /></g>)}
         {plan('f', Lf, <g><line x1={xf} y1={yf0} x2={xf} y2={yf1 + rf} stroke="#166534" strokeWidth={Math.max(1.5, rf * 0.25)} /><circle cx={xf} cy={yf1 + rf * 0.6} r={rf} fill="#db2777" /><circle cx={xf} cy={yf1 + rf * 0.6} r={rf * 0.35} fill="#fde047" /></g>)}
       </g>
+      {onViser && (() => {
+        const [cx, cy] = vise ? [vise[1], (vise[3] + vise[4]) / 2] : [W / 2, Y(0) - 14];
+        const x = Math.min(W - 22, Math.max(22, cx)), y = Math.min(H - 22, Math.max(22, cy));
+        return <path d={`M${x - 18} ${y - 10}v-8h8 M${x + 10} ${y - 18}h8v8 M${x + 18} ${y + 10}v8h-8 M${x - 10} ${y + 18}h-8v-8`} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 1.5px #0f172a)' }}/>;
+      })()}
       {zn > 1 && <g>{Array.from({ length: 9 }, (_, i) => <line key={`v${i}`} x1={(W * (i + 1)) / 10} y1="0" x2={(W * (i + 1)) / 10} y2={H} stroke="white" strokeOpacity="0.15" />)}<Txt x={W - 6} y={18} s={13} a="end" c={K.cap}>zoom numérique ×{zn}</Txt></g>}
       <rect x="0.5" y="0.5" width={W - 1} height={H - 1} rx="6" fill="none" stroke="#475569" strokeWidth="1.5" />
       {legende && <text x={W / 2} y={H + 19} textAnchor="middle" fontSize="14" fontWeight="700" fill={K.gris}>{titre}</text>}

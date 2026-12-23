@@ -44,7 +44,8 @@ function Exploration() {
       <div style={{ fontSize: 14.5, color: KIT.txt }}>Changez la <strong>focale</strong> (zoom), le <strong>nombre d’ouverture</strong>, le <strong>temps de pose</strong> et la <strong>mise au point</strong> : la photo et les détails agrandis réagissent.</div>
       <div className="a1-ex">
         <div style={{ display: 'grid', gap: 8 }}>
-          <Photo f={r.f} cap={r.cap} Lmap={r.map} N={r.N} t={r.t} zn={r.zn} />
+          <Photo f={r.f} cap={r.cap} Lmap={r.map} N={r.N} t={r.t} zn={r.zn} onViser={L => set('map', L)} />
+          <div style={{ fontSize: 13, color: KIT.txt2, textAlign: 'center' }}>Touchez un élément de la photo, ou le ciel, pour faire la mise au point dessus.</div>
           <div className="a1-trois">{[['fleur', 'fleur (2 m)'], ['personne', 'personne (6 m)'], ['arbre', 'arbre (25 m)']].map(([k, n]) => <Detail key={k} tacheUm={tum(PLANS[k], r.f, r.N, s)} pixUm={pix} titre={n} c={COUL[k]} />)}</div>
         </div>
         <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
