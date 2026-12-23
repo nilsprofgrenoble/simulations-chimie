@@ -4891,5 +4891,16 @@
  "77:plausible:sti2mes-val-ecart": "VAL1221",
  "77:plausible:sti2mes-val-mc": "VAL1222",
  "36:sti1mes-type": "REA486",
- "36:sti2mes-compose": "REA487"
+ "36:sti2mes-compose": "REA487",
+ "34:sti2rad-sapp-flacon": "SAPP1147",
+ "34:sti2rad-sapp-detecteur": "SAPP1148",
+ "37:prevoir:sti2rad-ana-ecran": "ANA2039",
+ "37:prevoir:sti2rad-ana-granite": "ANA2040",
+ "37:prevoir:sti2rad-ana-courbes": "ANA2041",
+ "37:prevoir:sti2rad-ana-bacs": "ANA2042",
+ "77:plausible:sti2rad-val-compteur": "VAL1223",
+ "77:plausible:sti2rad-val-deux": "VAL1224",
+ "77:plausible:sti2rad-val-jour": "VAL1225",
+ "36:sti2rad-activite": "REA488",
+ "36:sti2rad-demivie": "REA489"
 }

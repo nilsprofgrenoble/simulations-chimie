@@ -3582,6 +3582,30 @@ function genSti2pvRendement() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Rendement : puissance utile divisée par E × S.', 'Un rendement n’a pas d’unité et reste plus petit que 1.'] };
 }
+// Sim 488 (terminale STI2D) : activité à partir d'un comptage : expression littérale puis un seul calcul
+function genSti2radActivite() {
+  const fr = (a, b) => <Frac haut={a} bas={b}/>, mil = x => String(x).replace(/\B(?=(\d{3})+$)/g, '\u202f');
+  const [objet, dt, A] = tire([['une roche granitique', 60, 12], ['une goutte de préparation médicale', 20, 1500], ['un vieux cadran lumineux', 10, 350], ['un échantillon de sol', 120, 4], ['une source de travaux pratiques', 30, 900], ['un filtre à air', 100, 25], ['un détecteur de fumée démonté', 5, 3000]]);
+  const N = A * dt, minute = dt % 60 === 0 && Math.random() < 0.6, duree = minute ? <>Δt = <b>{dt / 60}{NB}min</b></> : <>Δt = <b>{dt}{NB}s</b></>;
+  const opts = [<>A = {fr('N', 'Δt')}</>, <>A = N × Δt</>, <>A = {fr('Δt', 'N')}</>, <>A = N − Δt</>], ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]), aide = <>L’activité est le nombre de désintégrations en une seconde.</>;
+  const intro = <>Devant {objet}, un compteur enregistre N = <b>{mil(N)}</b> désintégrations pendant {duree}. Il les détecte toutes.</>;
+  const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne l’activité A ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}, avec Δt en secondes.</> };
+  const pieges = [[N * dt, 'Il faut diviser par la durée, pas multiplier.'], [N, 'C’est le nombre compté. L’activité est le nombre par seconde.'], [dt / N, 'Le quotient est inversé.']];
+  if (minute) pieges.push([N / (dt / 60), 'La durée doit être exprimée en secondes.']);
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>l’activité A</b>.</>, unite: 'Bq', vrai: A, tolRel: 0.02, csMin: 1, aide, pieges, expl: <>A = {fr(mil(N), dt)} = <b>{mil(A)}{NB}Bq</b>.</> };
+  filtrer([q2]);
+  return { intro, questions: [q1, q2], retenir: ['Activité : nombre de désintégrations divisé par la durée en secondes.', 'Un becquerel est une désintégration par seconde.'] };
+}
+// Sim 488 (terminale STI2D) : activité après plusieurs demi-vies : nombre de demi-vies, puis activité
+function genSti2radDemivie() {
+  const mil = x => FM.nbf(x, x % 1 ? 1 : 0), [nom, th, u] = tire([['de fluor 18', 110, 'min'], ['de technétium 99m', 6, 'h'], ['d’iode 131', 8, 'jours'], ['de cobalt 60', 5.3, 'ans'], ['de césium 137', 30, 'ans'], ['de radon 222', 3.8, 'jours']]);
+  const n = tire([2, 3, 4]), A0 = tire([80, 240, 400, 640, 960]), t = Number((n * th).toFixed(1)), A = A0 / 2 ** n, de = FM.nbf(th, th % 1 ? 1 : 0);
+  const intro = <>Une source {nom} a une activité de <b>{A0}{NB}MBq</b>. Sa demi-vie est t½ = <b>{de}{NB}{u}</b>. On attend <b>{mil(t)}{NB}{u}</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Combien de <b>demi-vies</b> se sont écoulées ?</>, unite: '', vrai: n, tolRel: 0.001, csMin: 1, aide: <>Comparez la durée d’attente à la demi-vie.</>, pieges: [[th * t, 'Il faut diviser la durée par la demi-vie.'], [t - th, 'On compte combien de fois la demi-vie tient dans la durée.']], expl: <>{mil(t)} = {n} × {de} : <b>{n} demi-vies</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>l’activité restante</b>.</>, unite: 'MBq', vrai: A, tolRel: 0.02, csMin: 1, aide: <>Divisez par deux une fois pour chaque demi-vie.</>, pieges: [[A0 / n, 'On ne divise pas par le nombre de demi-vies : on divise par deux autant de fois.'], [A0 / 2, 'Ce serait après une seule demi-vie.'], [A0 - A, 'C’est l’activité disparue, pas celle qui reste.'], [A0 / (2 * n), 'Deux demi-vies divisent par 4, trois par 8, quatre par 16.']], expl: <>{Array.from({ length: n + 1 }, (_, i) => mil(A0 / 2 ** i)).join(' → ')} : <b>{mil(A)}{NB}MBq</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, questions: [q1, q2], retenir: ['À chaque demi-vie, l’activité est divisée par deux.', 'Après n demi-vies, on a divisé n fois par deux.'] };
+}
 // Sim 484 (première STI2D) : puissance reçue par une surface, ou rendement d'un panneau solaire : expression littérale puis un seul calcul
 function genSti1lumPanneau() {
   const fr = (a, b) => <Frac haut={a} bas={b}/>, mil = x => FM.nbf(x, 0).replace(/\B(?=(\d{3})+$)/g, '\u202f'), ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]), pr = <>P<sub>reçue</sub></>, pe = <>P<sub>élec</sub></>;
@@ -11274,6 +11298,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2mes-compose', groupe: 'Formules', titre: 'Incertitude composée d’une résistance : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2mesCompose, domaine: 'Mesure et incertitudes (Tle STI2D)' },
   { id: 'sti2pv-photon-point', groupe: 'Formules', titre: 'Énergie d’un photon ou puissance au point de fonctionnement d’un panneau : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2pvPhotonPoint, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti2pv-rendement', groupe: 'Formules', titre: 'Rendement d’un capteur solaire, photovoltaïque ou thermique (terminale STI2D)', gen: genSti2pvRendement, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
+  { id: 'sti2rad-activite', groupe: 'Formules', titre: 'Activité d’une source à partir d’un comptage : expression littérale, puis un seul calcul (terminale STI2D)', gen: genSti2radActivite, domaine: 'Radioactivité (Tle STI2D)' },
+  { id: 'sti2rad-demivie', groupe: 'Formules', titre: 'Activité restante après plusieurs demi-vies (terminale STI2D)', gen: genSti2radDemivie, domaine: 'Radioactivité (Tle STI2D)' },
   { id: 'sti1lum-panneau', groupe: 'Formules', titre: 'Puissance reçue par une surface ou rendement d’un panneau solaire : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1lumPanneau, domaine: 'Énergie transportée par la lumière (1re STI2D)' },
   { id: 'sti1lum-laser', groupe: 'Formules', titre: 'Irradiance d’un laser à partir de sa puissance et de l’aire de la tache (première STI2D)', gen: genSti1lumLaser, domaine: 'Énergie transportée par la lumière (1re STI2D)' },
   { id: 'sti1comb-calcul', groupe: 'Formules', titre: 'Énergie libérée par une combustion ou masse à brûler : expression littérale, puis un seul calcul (première STI2D)', gen: genSti1combCalcul, domaine: 'Énergie chimique et combustion (1re STI2D)' },
