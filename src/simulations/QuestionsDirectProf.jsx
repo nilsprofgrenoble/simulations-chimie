@@ -11,6 +11,7 @@ import { FigureDirect } from "./DirectFigures";
 import { CarteEnonce, CaseReponse } from "./EcranEnonce";
 import { ApercuEleveDirect } from "./ApercuEleveDirect";
 import { ChoixChapitreBanque } from "./ChoixChapitreBanque";
+import { NiveauxEssai } from "./NiveauxEssai";
 import { FIGURES_DIRECT } from "./directFiguresListe";
 import { BANQUE_DIRECT, versQuestion } from "./directBanque";
 import { creerApiEssai, elevesFictifs, NB_ELEVES_ESSAI, CHAPITRE_ESSAI, questionsEssai, questionsPartagees } from "./directEssai";
@@ -725,7 +726,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       <>
         <style>{STYLE_ESSAI}</style>
         {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700, margin: '8px 0' }}>{erreur}</div>}
-        <AccueilEssai choixChapitre={<ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} />} nbQuestions={questionsDeLEssai(chapExpress).length} nbEleves={nbFictifs} onCommencer={commencerEssai} occupe={occupe} autre={publicEssai?.autre || { texte: 'Envie d’arrêter ?', lib: 'Revenir à mes séances', fn: () => onEssai(false) }} />
+        <AccueilEssai choixChapitre={<><NiveauxEssai banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} /><ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} /></>} nbQuestions={questionsDeLEssai(chapExpress).length} nbEleves={nbFictifs} onCommencer={commencerEssai} occupe={occupe} autre={publicEssai?.autre || { texte: 'Envie d’arrêter ?', lib: 'Revenir à mes séances', fn: () => onEssai(false) }} />
       </>);
   }
   if (!seance) {

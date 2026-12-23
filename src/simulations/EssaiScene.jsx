@@ -13,6 +13,7 @@ import { estJuste } from "./directCalculs";
 //  Sur un téléphone (scène étroite), le tableau passe en haut, les boutons dessous en grand, puis le téléphone de l'élève.
 // ═══════════════════════════════════════════════════════════════════════════
 const ACCENT = '#0b4f94', GRIS = '#475569';
+const TEL_L = 300, TEL_H = 560, ETIQUETTE_H = 52;
 export const ECRAN_L = 1024, ECRAN_H = 640;
 
 function useLargeur(ref) {
@@ -41,6 +42,26 @@ function EcranVirtuel({ children, petit }) {
           {children}
         </div>)}
     </div>);
+}
+
+// Ordinateur : hauteur laissée aux deux écrans pour que tableau (avec ses réponses) et téléphone tiennent ensemble sous le
+// bouton, une fois la séance ramenée en haut de la fenêtre.
+function useHauteurEcrans(scene, colonnes, large) {
+  const [h, setH] = useState(TEL_H);
+  useEffect(() => {
+    if (!large) return undefined;
+    const maj = () => {
+      const s = scene.current, c = colonnes.current; if (!s || !c) return;
+      const haut = c.getBoundingClientRect().top - (s.closest('[data-direct]') || s).getBoundingClientRect().top;
+      setH(Math.max(300, Math.min(TEL_H, Math.floor(window.innerHeight - haut - ETIQUETTE_H - 24))));
+    };
+    maj();
+    window.addEventListener('resize', maj);
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(maj);
+    if (ro && scene.current?.closest('[data-direct]')) ro.observe(scene.current.closest('[data-direct]'));
+    return () => { window.removeEventListener('resize', maj); ro?.disconnect(); };
+  }, [scene, colonnes, large]);
+  return h;
 }
 
 function Etiquette({ icone, titre, sous }) {
@@ -102,6 +123,10 @@ function Telephone({ q, reponses, ma, onRepondre, vu, onContinuer, bilan, titre 
 export function SceneEssai({ tableau, q, avancer, secondaire, occupe, reponses, ma, onRepondre, vu, onContinuerTel, final, bilan, onFinir, titre }) {
   const ref = useRef(null), l = useLargeur(ref);
   const large = l >= 820;
+  const colonnes = useRef(null), hEcrans = useHauteurEcrans(ref, colonnes, large);
+  const zoomTel = large ? hEcrans / TEL_H : 1;
+  // au début de l'essai, la séance vient en haut de la fenêtre (le titre de la page sort de l'écran)
+  useEffect(() => { if (large) ref.current?.closest('[data-direct]')?.scrollIntoView({ block: 'start' }); }, [large]);
   const ecranFinal = final && (
     <div data-classement-essai style={{ height: '100%', boxSizing: 'border-box', padding: large ? '40px 56px' : '18px 26px', overflowY: 'auto', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       <div style={{ fontSize: large ? 26 : 20, fontWeight: 800, color: GRIS, marginBottom: large ? 14 : 6 }}>Séance terminée&nbsp;: bravo à toute la classe&nbsp;!</div>
@@ -115,22 +140,26 @@ export function SceneEssai({ tableau, q, avancer, secondaire, occupe, reponses, 
         {secondaire && <button type="button" onClick={secondaire.fn} disabled={occupe} style={styleBouton(false, GRIS)}>{secondaire.lib}</button>}
       </>);
   const colTableau = (
-    <div style={{ minWidth: 0 }}>
+    <div ref={colonnes} style={{ minWidth: 0, width: '100%' }}>
       <Etiquette icone="projector" titre="Au tableau" sous="Ce que voit toute la classe si vous vidéoprojetez l’écran, sans aucun nom d’élève" />
       <EcranVirtuel petit={!large}>{final ? ecranFinal : tableau(true)}</EcranVirtuel>
-      {/* Le gros bouton de l'étape est collé en bas de l'écran, sur ordinateur comme sur téléphone (sous la ligne de flottaison, on ne le trouvait pas) ; « Continuer » de fin reste sous la projection */}
+      {/* « Continuer » de fin reste sous la projection */}
       {large && final && <div data-commandes-essai style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 18, }}>{boutons}</div>}
-      {large && !final && <p style={{ margin: '16px 0 0', fontSize: 14, color: GRIS, lineHeight: 1.5, display: 'flex', gap: 8 }}><span style={{ color: ACCENT, flex: 'none' }}><Pic n="bulb" t={20} /></span><span>En classe, l’écran de votre ordinateur est souvent recopié sur le vidéoprojecteur&nbsp;: la classe voit exactement ceci. Vous pilotez la séance avec le gros bouton en bas de l’écran.</span></p>}
+      {large && !final && <p style={{ margin: '16px 0 0', fontSize: 14, color: GRIS, lineHeight: 1.5, display: 'flex', gap: 8 }}><span style={{ color: ACCENT, flex: 'none' }}><Pic n="bulb" t={20} /></span><span>En classe, l’écran de votre ordinateur est souvent recopié sur le vidéoprojecteur&nbsp;: la classe voit exactement ceci. Vous pilotez la séance avec le gros bouton au-dessus des deux écrans.</span></p>}
     </div>);
   const colTel = (
     <div style={{ minWidth: 0 }}>
       <Etiquette icone="phone" titre="Le téléphone de l’élève 1" sous={bilan ? 'Son bilan personnel' : 'C’est vous : touchez une réponse'} />
-      <Telephone q={q} reponses={reponses} ma={ma} onRepondre={onRepondre} vu={vu} onContinuer={onContinuerTel} bilan={bilan} titre={titre} />
+      <div style={{ zoom: zoomTel }}>
+        <Telephone q={q} reponses={reponses} ma={ma} onRepondre={onRepondre} vu={vu} onContinuer={onContinuerTel} bilan={bilan} titre={titre} />
+      </div>
     </div>);
   return (
-    <div ref={ref} data-scene-essai={large ? 'large' : 'etroite'} style={{ boxSizing: 'border-box', width: 'min(1120px, calc(100vw - 24px))', marginLeft: 'calc(50% - min(560px, 50vw - 12px))', display: 'grid', gridTemplateColumns: large ? 'minmax(0, 1fr) 300px' : 'minmax(0, 1fr)', gap: large ? 28 : 26, alignItems: 'start', padding: large ? '20px 22px 24px' : '14px 4px 18px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 20 }}>
+    <div ref={ref} data-scene-essai={large ? 'large' : 'etroite'} style={{ boxSizing: 'border-box', width: 'min(1120px, calc(100vw - 24px))', marginLeft: 'calc(50% - min(560px, 50vw - 12px))', display: 'grid', gridTemplateColumns: large ? `minmax(0, ${Math.floor(hEcrans * ECRAN_L / ECRAN_H)}px) ${Math.max(250, Math.ceil(TEL_L * zoomTel))}px` : 'minmax(0, 1fr)', justifyContent: 'center', gap: large ? 28 : 26, alignItems: 'start', padding: large ? '20px 22px 24px' : '14px 4px 18px', background: '#fff', border: `1px solid ${KIT.bord}`, borderRadius: 20 }}>
+      {/* Ordinateur : le bouton de l'étape est AU-DESSUS des deux écrans (collé en bas, il cachait les réponses au tableau) */}
+      {large && !final && <div data-commandes-essai style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center' }}>{boutons}</div>}
       {colTableau}{colTel}
       {/* Téléphone : les boutons restent collés en bas de l'écran, qu'on regarde le tableau ou le téléphone de l'élève */}
-      {(!large || !final) && <div data-commandes-essai style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: large ? 'center' : 'flex-start', position: 'sticky', bottom: 0, zIndex: 5, background: '#fff', padding: '10px 4px 12px', borderTop: `1px solid ${KIT.bord}` }}>{boutons}</div>}
+      {!large && <div data-commandes-essai style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', position: 'sticky', bottom: 0, zIndex: 5, background: '#fff', padding: '10px 4px 12px', borderTop: `1px solid ${KIT.bord}` }}>{boutons}</div>}
     </div>);
 }

@@ -239,7 +239,8 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
       </section>
       <section className="am-porte am-porte-compte" aria-label="J’ai un compte" style={{ gridArea: 'compte' }}>
         <h2>J’ai un compte</h2>
-        {profil ? <Connecte profil={profil} onStart={onStart} /> : (
+        {profil ? <Connecte profil={profil} onStart={onStart} /> : (<>
+          <p className="am-phrase-prof">Enseignant·e : classes, devoirs et questions en direct avec un compte gratuit.</p>
           <div className="am-cartes-compte" role="group" aria-label="Se connecter">
             <button type="button" className="am-carte-compte" onClick={() => versCompte(onStart, 'eleve')} data-connexion-eleve>
               <span aria-hidden="true" className="am-carte-icone" style={{ background: '#fdeccb' }}><Pic n="user" t={24}/></span>
@@ -249,7 +250,7 @@ function MaquetteA({ onStart, onCode, session, simulations, energyUrl }) {
               <span aria-hidden="true" className="am-carte-icone" style={{ background: '#dce9f7' }}><Pic n="users" t={24}/></span>
               <span><b>Je suis enseignant·e</b><small>Mes classes, créer un compte</small></span>
             </button>
-          </div>)}
+          </div></>)}
       </section>
       <div style={{ gridArea: 'carr' }}><Carrousel onStart={onStart} profil={profil} /></div>
       <div style={{ gridArea: 'plus' }}><Outils onStart={onStart} energyUrl={energyUrl} /></div>
