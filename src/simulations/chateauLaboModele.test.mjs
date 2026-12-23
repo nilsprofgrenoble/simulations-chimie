@@ -138,13 +138,14 @@ console.log(`chateauLaboModele : ${n} vérifications OK`);
   const verifie = (nom, serie) => {
     const r = M.ajuster(serie, 400, 19, 20), d = M.durees(serie.t, M.pompeDeduite(serie, 19, 20));
     if (!r) throw new Error(`${nom} : pas d'ajustement`);
-    const m = M.simuler({ S: 400, Qp: r.Qp, sortie: 'constant', Q0: r.Qs, hR: 0, robinet: true }, { h0: 19, u0: 1, duree: 120, commande: 'tor', bas: 19, haut: 20, strict: true });
+    const m = M.simuler({ S: 400, Qp: r.Qp, sortie: 'constant', Q0: r.Qs, hR: 0, robinet: true }, { h0: 19, u0: 1, duree: 120, pas: 0.1, commande: 'tor', bas: 19, haut: 20, strict: true, retard: r.tau });
     const dm = M.durees(m.t, m.u);
     if (Math.abs(dm.marche + dm.arret - d.marche - d.arret) > 0.1 * (d.marche + d.arret)) throw new Error(`${nom} : période ${dm.marche + dm.arret} au lieu de ${d.marche + d.arret}`);
-    if (m.h.some(h => h < 18.999 || h > 20.001)) throw new Error(`${nom} : seuils dépassés`);
-    // deux points égaux peuvent encadrer un creux ou une crête ; trois seraient un palier
-    if (m.h.some((h, i) => i > 1 && Math.abs(h - m.h[i - 1]) < 1e-6 && Math.abs(h - m.h[i - 2]) < 1e-6)) throw new Error(`${nom} : palier`);
-    console.log(`ajustement ${nom} OK`, Math.round(r.Qp * 3.6), Math.round(r.Qs * 3.6));
+    // avec retard, le modèle dépasse les seuils comme la mesure (mais pas davantage)
+    const fin = m.h.slice(m.h.length / 2);
+    if (r.tau > 0.1 && !(Math.max(...fin) > 20.02 && Math.min(...fin) < 18.99)) throw new Error(`${nom} : pas de dépassement`);
+    if (Math.max(...fin) > Math.max(...serie.h) + 0.2 || Math.min(...fin) < Math.min(...serie.h) - 0.2) throw new Error(`${nom} : dépassement excessif`);
+    console.log(`ajustement ${nom} OK`, Math.round(r.Qp * 3.6), Math.round(r.Qs * 3.6), r.tau.toFixed(2));
     return r;
   };
   const s = M.serieDepuis(M.essaisDemo()[0], M.colonnes(M.TITRES_DEMO));

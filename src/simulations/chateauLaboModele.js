@@ -67,7 +67,7 @@ function pasRK4(h, u, p, dt) {
 //   'arret' (pompe arrêtée), 'marche' (pompe en marche), 'tor' (seuils bas et haut, décision toutes les PAS_MES s ; un seuil : bas = haut),
 //   'mesure' (la pompe du modèle suit l'état mesuré de la vraie pompe : uDe(t) donne 0 ou 1).
 // Renvoie des tableaux échantillonnés tous les `pas` secondes : t (depuis l'origine), h, u, et les instants de mise en marche.
-export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10, haut = 20, uDe = null, pas = PAS_MES, u0 = null, strict = false } = {}) {
+export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10, haut = 20, uDe = null, pas = PAS_MES, u0 = null, strict = false, retard = 0 } = {}) {
   const t = [], h = [], u = [], marches = [];
   const nSous = Math.max(1, Math.round(pas / DT)), dt = pas / nSous;
   // u0 : état de la pompe à l'origine (entre les deux seuils, le programme garde cet état)
@@ -77,6 +77,10 @@ export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10,
     else if (commande === 'mesure') uc = uDe ? (uDe(tt) ? 1 : 0) : 0;
     else uc = commande === 'marche' ? 1 : 0;
   };
+  // retard de la pompe : la carte décide aux seuils, l'eau ne réagit que « retard » secondes plus tard (tuyau à remplir ou à vider),
+  // d'où les dépassements observés. Au départ, la pompe est encore dans l'état opposé à la commande qui vient d'être donnée.
+  const nRetard = commande === 'tor' && retard > 0 ? Math.round(retard / dt) : 0;
+  let file = null;
   const N = Math.max(1, Math.ceil(duree / pas - 1e-9));
   let uAvant = null;
   for (let i = 0; i <= N; i++) {
@@ -89,8 +93,10 @@ export function simuler(p, { h0 = 0, duree = 600, commande = 'marche', bas = 10,
       // strict : le modèle bascule dès que le seuil est atteint (pas seulement toutes les 0,5 s) : il ne dépasse pas les seuils
       const deux = strict && commande === 'tor' && bas < haut;   // un seul seuil : on garde le relais qui claque toutes les 0,5 s
       if (s && deux) decider(tt + s * dt, x);
-      x = pasRK4(x, uc, p, dt);
-      if (deux) { if (uc === 1 && x > haut && x < haut + 0.1) x = haut; else if (uc === 0 && x < bas && x > bas - 0.1) x = bas; }
+      let applique = uc;
+      if (nRetard) { if (!file) file = Array(nRetard).fill(1 - uc); file.push(uc); applique = file.shift(); }
+      x = pasRK4(x, applique, p, dt);
+      if (deux && !nRetard) { if (uc === 1 && x > haut && x < haut + 0.1) x = haut; else if (uc === 0 && x < bas && x > bas - 0.1) x = bas; }
     }
   }
   return { t, h, u, marches };
@@ -279,18 +285,33 @@ function pentes(serie) {
   return { montee: somme[1][1] ? somme[1][0] / somme[1][1] : NaN, descente: somme[0][1] ? -somme[0][0] / somme[0][1] : NaN };
 }
 // fenetre : [de, à] en s ; on règle d'abord sur ce qui est affiché, sinon sur tout l'essai
+// Hauteur crête à creux moyenne des montées et descentes complètes (la première et la dernière, coupées, sont écartées).
+function amplitude(serie, fenetre) {
+  const tous = troncons(serie.h).slice(1, -1);
+  const dans = fenetre ? tous.filter(c => serie.t[c.i] >= fenetre[0] - 1 && serie.t[c.j] <= fenetre[1] + 1) : [];
+  const l = dans.length >= 2 ? dans : tous;
+  return l.length ? l.reduce((s, c) => s + Math.abs(serie.h[c.j] - serie.h[c.i]), 0) / l.length : NaN;
+}
 // La section saisie peut être un peu fausse : quand un débit est bloqué (et pas la section), elle varie de ± MARGE_S autour de la mesure
 // pour que montées ET descentes collent. Sans aucun débit bloqué, les mesures ne disent que débit / section : la section reste celle saisie.
 export const MARGE_S = 0.2;
+export const RETARD_MAX = 3;
+// fenetre : [de, à] en s ; on règle d'abord sur ce qui est affiché, sinon sur tout l'essai.
+// Avec un retard τ, le niveau va de bas − τ·vd à haut + τ·vm : amplitude A = (haut − bas) + τ·(vm + vd), avec vm = A / durée de marche
+// et vd = A / durée d'arrêt. L'amplitude et les deux durées mesurées donnent donc τ et les vitesses, donc les débits.
 export function ajuster(serie, S, bas, haut, bloque = {}, fenetre = null) {
-  let vm, vd;   // vitesses de montée et de descente (cm/s) que le modèle doit avoir
-  if (haut > bas) {
+  const D = Math.max(0, haut - bas), fixeT = Number.isFinite(bloque.tau);
+  let A = amplitude(serie, fenetre), vm, vd;
+  if (D > 0) {
     const u = pompeDeduite(serie, bas, haut);
     let d = fenetre ? durees(serie.t, u, fenetre[0], fenetre[1]) : null;
     if (!d || !(d.marche > 0 && d.arret > 0)) d = durees(serie.t, u);
-    vm = (haut - bas) / d.marche; vd = (haut - bas) / d.arret;
+    if (fixeT) A = D / Math.max(0.3, 1 - bloque.tau * (1 / d.marche + 1 / d.arret));
+    else if (!(A > D)) A = D;
+    vm = A / d.marche; vd = A / d.arret;
   } else ({ montee: vm, descente: vd } = pentes(serie));
   if (!(vm > 0 && vd > 0)) return null;
+  const tau = fixeT ? bloque.tau : Math.min(RETARD_MAX, Math.max(0, (A - D) / (vm + vd)) || 0);
   const fixeP = Number.isFinite(bloque.Qp), fixeR = Number.isFinite(bloque.Qs);
   let Sa = S;
   if (!bloque.S && (fixeP || fixeR)) {
@@ -301,5 +322,5 @@ export function ajuster(serie, S, bas, haut, bloque = {}, fenetre = null) {
   // un débit bloqué garde sa valeur ; pompe bloquée : le robinet fait le meilleur compromis entre montées et descentes
   const Qs = fixeR ? bloque.Qs : fixeP ? Math.max(0, (Sa * vd + bloque.Qp - Sa * vm) / 2) : Sa * vd;
   const Qp = fixeP ? bloque.Qp : Sa * vm + Qs;
-  return Qs >= 0 && Qp > Qs ? { Qp, Qs, S: Sa } : null;
+  return Qs >= 0 && Qp > Qs ? { Qp, Qs, S: Sa, tau } : null;
 }
