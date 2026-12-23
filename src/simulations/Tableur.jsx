@@ -723,7 +723,8 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
     setMsg(''); setToast(null); setPanneau(null);
     const zones = [...plus, plage], multi = plus.length > 0;   // Ctrl + clic : colonnes non voisines, dans l'ordre choisi (la 1re sert d'abscisse)
     let z = multi ? { c1: Math.min(...zones.map(q => q.c1)), l1: Math.min(...zones.map(q => q.l1)), c2: Math.max(...zones.map(q => q.c2)), l2: Math.max(...zones.map(q => q.l2)) } : (plage.c2 > plage.c1 || plage.l2 > plage.l1) ? plage : zoneUtile();
-    if (z && !multi && z !== plage) {   // rien de sélectionné : toute la zone remplie, mais à partir des en-têtes (un titre ou des lignes au-dessus des mesures ne sont pas des en-têtes)
+    const auto = !multi && z !== plage;
+    if (z && auto) {   // rien de sélectionné : toute la zone remplie, mais à partir des en-têtes (un titre ou des lignes au-dessus des mesures ne sont pas des en-têtes)
       const debuts = []; for (let c = z.c1; c <= z.c2; c++) { const t = teteDe(c); if (t.premier >= 0) debuts.push(t.tete >= 0 ? t.tete : t.premier); }
       if (debuts.length) z = { ...z, l1: Math.min(...debuts) };
     }
@@ -734,7 +735,7 @@ function FeuilleCorps({ ongletId, h, etat, setEtat, etape = null, entete = null,
       const td = zoneEl.querySelector(`td[aria-label="${adresse(Math.min(nc - 1, cDroite), z.l1)}"]`), zr = zoneEl.getBoundingClientRect();
       if (td) { const r = td.getBoundingClientRect(); pos = { x: Math.max(0, Math.round((r.left - zr.left + zoneEl.scrollLeft) / zoom.z + 12)), y: Math.max(0, Math.round((r.top - zr.top + zoneEl.scrollTop) / zoom.z)) }; }
     }
-    const g = multi ? graphiqueDepuisZones(zones, res, pos) : z ? graphiqueDepuisSelection(z, res, pos) : graphiqueDepuisSelection({ c1: 0, l1: 0, c2: 0, l2: 0 }, {}, pos);
+    const g = multi ? graphiqueDepuisZones(zones, res, pos) : z ? graphiqueDepuisSelection(z, res, pos, { auto }) : graphiqueDepuisSelection({ c1: 0, l1: 0, c2: 0, l2: 0 }, {}, pos);
     if (zoneEl && zoneEl.clientWidth < 560) { g.w = Math.max(240, Math.round(zoneEl.clientWidth / zoom.z - 56)); g.h = Math.max(200, Math.round(g.w * 0.75)); }   // petit écran : le graphique tient dans la largeur
     discret(() => setEtat(e => ({ ...e, gx: [...(e.gx || []), g] })));
     setPlus([]); setSelG(g.id); setEdG(g.id); setBornesG(null);
