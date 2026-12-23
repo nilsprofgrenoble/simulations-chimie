@@ -4,6 +4,7 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import * as M from "./typeReactionModele";
 import MolVivante from "./MolVivante";
+import DeuxVues, { SchemaPapier } from "./DeuxVues";
 import { SCENES } from "./typeReactionVivant";
 import { SvgTypesCarte, SvgSitesCarte, SvgHydrogenationCarte } from "./TypeReactionSchemas";
 
@@ -33,8 +34,9 @@ function PanneauTR({ cfg, complet = false }) {
   const choisir = x => { setR(x); setRep(null); };
   return (
     <div style={{ overflowAnchor: 'none' }}>
-      <MolVivante key={r} def={def} marquer={liai} sites={sites && polaire} fleches={fl && polaire} manipulable={complet || cfg.manip !== false} lecture={complet || cfg.lecture !== false} invite={cfg.invite}
-        aria={`Réaction : ${M.equation(r)}. Réactifs dessinés atome par atome.`}/>
+      <DeuxVues mouvement={<MolVivante key={r} def={def} marquer={liai} sites={sites && polaire} fleches={fl && polaire} manipulable={complet || cfg.manip !== false} lecture={complet || cfg.lecture !== false} invite={cfg.invite}
+        aria={`Réaction : ${M.equation(r)}. Réactifs dessinés atome par atome.`}/>}
+        papier={<SchemaPapier reaction={r} liaisons={liai} sites={sites && polaire} fleches={fl && polaire} noms={complet || cfg.noms !== false} aria={`Réaction : ${M.equation(r)}.`} />} />
       <div style={{ textAlign: 'center', fontSize: 15, fontWeight: 700, color: KIT.txt, marginTop: 6 }}>{M.equation(r)}</div>
       {complet && <div style={{ marginTop: 10 }}>
         <label htmlFor="tr-r" style={{ display: 'block', fontSize: 13.5, fontWeight: 700, color: KIT.txt2, marginBottom: 3 }}>Réaction étudiée</label>
@@ -210,7 +212,7 @@ export function SimulationTypeReaction() {
           {enDefi && defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.${defi.genre}`} etat={defi.genre === 'type' ? suiviA : suiviB}/></div>}
           {enDefi && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
             {[['type', 'Type de réaction'], ['sites', 'Nucléophile et électrophile']].map(([t, l]) => <button key={t} onClick={() => choisirDefi(t)} aria-pressed={typeDefi === t} style={stylePetitBouton(typeDefi === t, VIO)}>{l}</button>)}</div>}
-          {enDefi && defi && <div style={{ marginTop: 10 }}><MolVivante key={defi.d.r} def={SCENES[defi.d.r]} manipulable={false} lecture={false} aria={`Réactifs de la réaction ${M.equation(defi.d.r)}.`}/></div>}
+          {enDefi && defi && <div style={{ marginTop: 10 }}><DeuxVues mouvement={<MolVivante key={defi.d.r} def={SCENES[defi.d.r]} manipulable={false} lecture={false} aria={`Réactifs de la réaction ${M.equation(defi.d.r)}.`}/>} papier={<SchemaPapier reaction={defi.d.r} noms={false} anim={false} aria={`Réaction : ${M.equation(defi.d.r)}.`} />} /></div>}
           {enGuide && cfg && <div className="tr-in" key="scene"><PanneauTR key={idE} cfg={cfg}/></div>}
         </div>
       </div>}

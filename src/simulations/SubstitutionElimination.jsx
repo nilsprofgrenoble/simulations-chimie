@@ -11,6 +11,7 @@ const Sn3D = lazy(() => import("./Sn3D"));
 const E23D = lazy(() => import("./E23D"));
 import SnEquation from "./SnEquation";
 import MolVivante from "./MolVivante";
+import SnPapier from "./SnPapier";
 import { scenesSn } from "./snVivant";
 import { OngletsVue, BarreLecture, ProfilEnergie } from "./ongletsSim";
 
@@ -195,7 +196,7 @@ export function SimulationSubstitutionElimination() {
   const [lecture, setLecture] = useState(false);
   const [df, setDf] = useState(() => defi());
   const [hypoOuv, setHypoOuv] = useState(false);
-  const [onglet, setOnglet] = useState('meca');
+  const [onglet, setOnglet] = useState('papier');
   const [face, setFace] = useState('dessus'); // SN1 : face du carbocation attaquée
 
   const q = proportions(sub, re, chaud);
@@ -204,7 +205,7 @@ export function SimulationSubstitutionElimination() {
   const regler = (s, r, c) => { setSub(s); setRe(r); if (c !== undefined) setChaud(c); setExam(null); setU(0); setLecture(false); };
   const S = SUBSTRATS[sub], R = REACTIFS[re];
   const peut3D = examine === 'SN1' || examine === 'SN2' || examine === 'E2' || examine === 'E1';
-  const ongletActif = onglet === '3d' && !peut3D ? 'meca' : onglet;
+  const ongletActif = onglet === '3d' && !peut3D ? 'papier' : onglet;
   const negligeable = !!examine && !mecas.includes(examine);
 
   useEffect(() => {
@@ -267,7 +268,8 @@ export function SimulationSubstitutionElimination() {
           <select value={examine} onChange={e => { setExam(e.target.value); setU(0); setLecture(false); }} style={menu} aria-label="Mécanisme examiné">
             {TOUS.map(m => <option key={m} value={m}>{m} : {MECA[m].long}{mecas.includes(m) ? '' : ' (≈ 0 %)'}</option>)}</select></label>
         {negligeable && <div style={{ ...styleBoite, fontSize: 13.5, color: '#92400e', background: '#fffbeb', borderColor: '#fcd34d' }}>Ce mécanisme est <strong>négligeable</strong> avec ce substrat et ce réactif : {CONDITION[examine]} Comparez sa barrière à celle du mécanisme dominant dans le profil d’énergie.</div>}
-        <OngletsVue onglets={[['meca', 'Mécanisme en 2D (flèches courbes)'], ...(peut3D ? [['3d', 'Mécanisme en 3D (dans l’espace)']] : [])]} actif={ongletActif} onChange={setOnglet} />
+        <OngletsVue onglets={[['papier', 'Écriture sur papier'], ['meca', 'Molécules à manipuler'], ...(peut3D ? [['3d', 'Mécanisme en 3D (dans l’espace)']] : [])]} actif={ongletActif} onChange={setOnglet} />
+        {ongletActif === 'papier' && <SnPapier meca={examine} sub={sub} re={re} u={u} />}
         {ongletActif === 'meca' && (<>
           <SnEquation meca={examine} sub={sub} re={re} />
           <MolVivante key={`${examine}-${sub}-${re}-${etape1}`} def={scenes[etape1 ? 0 : 1]} temps={!deuxEtapes ? u : etape1 ? u / 0.5 : (u - 0.5) / 0.5} marquer fleches lecture={false}

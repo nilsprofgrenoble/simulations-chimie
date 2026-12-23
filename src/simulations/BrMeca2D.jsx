@@ -28,8 +28,8 @@ function Fl({ a, b, k = 24, t = 1, op = 1 }) {
   return <path d={`M${a[0]},${a[1]} Q${c1[0]},${c1[1]} ${e[0]},${e[1]}`} fill="none" stroke={ROUGE} strokeWidth={2.4} strokeLinecap="round" markerEnd="url(#pointeBr)" opacity={op} />;
 }
 
-export default function BrMeca2D({ alc, face, syn, u }) {
-  const l3 = etat3D(alc, face, 1).lettres, P = plan2D(alc, face, l3);
+export default function BrMeca2D({ alc, face, syn, u, ca }) {
+  const l3 = etat3D(alc, face, 1, false, ca).lettres, P = plan2D(alc, face, l3);
   const S = SUBST(alc), RL = alc === 'cyclo' ? 'CH₂' : 'CH₃';
   const att = P.att === 'C3' ? C3 : C2, non = P.att === 'C3' ? C2 : C3, sx = P.att === 'C3' ? 1 : -1;     // carbone attaqué, autre carbone, côté d'où arrive Br⁻
   const typePont = P.pont > 0 ? 'coin' : 'arriere', typeAtt = P.pont > 0 ? 'arriere' : 'coin';          // le pont d'un côté de la feuille, l'attaque de l'autre

@@ -8,6 +8,7 @@ import { puces } from "./Travail";
 import { FSynAnti, FButene, FSelectif, FInclusion } from "./SelSchemas";
 import { ALCENES, REACTIFS, RES, resultat, NOM_TYPE } from "./seleModele";
 import MolVivante from "./MolVivante";
+import { AnimAddition } from "./AnimAddition";
 import { scenesBr } from "./brVivant";
 import { scenesOs, scenesH2 } from "./synVivant";
 import { OngletsVue } from "./ongletsSim";
@@ -111,7 +112,7 @@ export function SimulationSyntheseStereo() {
   const [lecture, setLecture] = useState(false);
   const [df, setDf] = useState(() => defi());
   const [hypoOuv, setHypoOuv] = useState(false);
-  const [vue, setVue] = useState('anim');
+  const [vue, setVue] = useState('papier');
   const [face, setFace] = useState('dessus'); // face par laquelle le réactif arrive
   const [att, setAtt] = useState('C3'); // Br₂ : carbone que Br⁻ attaque
   const arret = useRef(1); // réactif déposé : la lecture s’arrête à l’intermédiaire (Br₂)
@@ -152,8 +153,8 @@ export function SimulationSyntheseStereo() {
             {Object.values(REACTIFS).map(r => <option key={r.cle} value={r.cle}>{r.nom}</option>)}</select></label>
         <div style={{ fontSize: 13.5, color: KIT.txt }}>Mode d'addition : <strong style={{ color: COUL[re] }}>{R.mode}</strong> ({R.inter}).</div>
       </div>
-      <OngletsVue actif={vue} onChange={setVue} onglets={[['anim', 'Molécules à manipuler'], ['3d', 'Vue 3D (dans l’espace)']]} />
-      {vue === '3d'
+      <OngletsVue actif={vue} onChange={setVue} onglets={[['papier', 'Écriture sur papier'], ['anim', 'Molécules à manipuler'], ['3d', 'Vue 3D (dans l’espace)']]} />
+      {vue === 'papier' ? <AnimAddition alc={alc} re={re} u={u} face={face} /> : vue === '3d'
         ? <Suspense fallback={<div style={{ padding: 20, fontSize: 14, textAlign: 'center' }}>Chargement de la 3D…</div>}><Add3D alc={alc} re={re} u={u} /></Suspense>
         : <>
           <MolVivante key={`${alc}-${re}-${etape1}`} def={scenes[etape1 ? 0 : 1]} temps={temps} marquer fleches lecture={false}

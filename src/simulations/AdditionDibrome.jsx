@@ -8,6 +8,8 @@ import { puces } from "./Travail";
 import { FTest, FBromonium, FAnti, FRacemique, FMeso, FBilanBr } from "./BrSchemas";
 import { ALCENES, activiteOptique } from "./brModele";
 import MolVivante from "./MolVivante";
+import BrMeca2D from "./BrMeca2D";
+import { AnimAddition } from "./AnimAddition";
 import { scenesBr, lettresDessin } from "./brVivant";
 import { etat as etat3D } from "./br3dModele";
 import { OngletsVue, BarreLecture, ProfilEnergie } from "./ongletsSim";
@@ -118,7 +120,7 @@ export function SimulationAdditionDibrome() {
   const [att, setAtt] = useState('C3');
   const [u, setU] = useState(0);
   const arret = useRef(1); // la lecture lancée en déposant Br₂ s’arrête à l’ion bromonium
-  const [onglet, setOnglet] = useState('meca');
+  const [onglet, setOnglet] = useState('papier');
   const [lecture, setLecture] = useState(false);
   const [df, setDf] = useState(() => defi());
   const [hypoOuv, setHypoOuv] = useState(false);
@@ -172,7 +174,9 @@ export function SimulationAdditionDibrome() {
               <option value="C2">{nomC('C2')}</option><option value="C3">{nomC('C3')}</option></select></label>
         </div>
       </div>
-      <OngletsVue onglets={[['meca', 'Molécules à manipuler'], ['3d', 'Mécanisme en 3D (dans l’espace)']]} actif={onglet} onChange={setOnglet} />
+      <OngletsVue onglets={[['papier', 'Écriture sur papier'], ['meca', 'Molécules à manipuler'], ['persp', 'Perspective (plan de l’alcène)'], ['3d', 'Mécanisme en 3D (dans l’espace)']]} actif={onglet} onChange={setOnglet} />
+      {onglet === 'papier' && <BrMeca2D alc={alc} face={face} syn={false} u={u} ca={ca3D} />}
+      {onglet === 'persp' && <AnimAddition alc={alc} re="Br2" u={u} face={face} />}
       {onglet === 'meca' && (<>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, lineHeight: 1.5 }}>{EQUATION[alc]}</div>
         <MolVivante key={`${alc}-${etape1}`} def={etape1 ? scenes.e1 : scenes.e2} temps={etape1 ? u / 0.5 : (u - 0.5) / 0.5} marquer fleches lecture={false}

@@ -7,6 +7,8 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { Pic } from "../Pictos";
 import { ALCENES, alcene, voies, proportions, profil, NOM_CLASSE, E_CATION, MONTEE_ET1, E_PRODUIT, T } from "./regioModele";
 import MolVivante from "./MolVivante";
+import DeuxVues from "./DeuxVues";
+import RegioPapier from "./RegioPapier";
 import { scenesRegio } from "./regioVivant";
 
 const SIM_ID = 93;
@@ -276,7 +278,7 @@ export function SimulationRegioselectiviteHBr() {
           {ALCENES.map(x => <option key={x.id} value={x.id}>{x.nom} : {x.semi}</option>)}</select></label>
       <div style={{ background: '#f8fafc', border: `1px solid ${KIT.bord}`, borderRadius: 10, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ fontSize: 14, color: KIT.txt }}><strong>{a.nom}</strong> + HBr <span style={{ color: KIT.txt2 }}>({a.semi})</span> — mécanisme de la <strong style={{ color: COUL[vAnim.cle] }}>voie {vAnim.cle === 'A' ? 1 : 2}</strong> (clique une carte pour changer de voie)</div>
-        <ScenesRegio a={a} v={vAnim} u={u} setVoie={h => { const voie = voies(a).find(x => x.h === h); setSel(voie.cle); setU(0); setLecture(true); }} />
+        <DeuxVues papier={<RegioPapier a={a} v={vAnim} u={u} numC={numC} />} mouvement={<ScenesRegio a={a} v={vAnim} u={u} setVoie={h => { const voie = voies(a).find(x => x.h === h); setSel(voie.cle); setU(0); setLecture(true); }} />} />
         <div style={{ fontSize: 13.5, color: KIT.txt, lineHeight: 1.5, minHeight: 40 }}>{legende(u, vAnim)}</div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
           <button onClick={() => { if (u >= 0.999) setU(0); setLecture(l => !l); }} style={styleBouton(true, '#16a34a')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
