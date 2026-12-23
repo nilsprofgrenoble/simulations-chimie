@@ -1,5 +1,5 @@
 // Sélectivités stéréochimiques (BTS) : addition syn ou anti, stéréosélectivité, stéréospécificité.
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, LigneMesure, ARetenir, avecIndices, fmt, lireNombre, proche, IndiceDefi } from "../commun";
@@ -7,19 +7,21 @@ import { Pic } from "../Pictos";
 import { puces } from "./Travail";
 import { FSynAnti, FButene, FSelectif, FInclusion } from "./SelSchemas";
 import { ALCENES, REACTIFS, RES, resultat, NOM_TYPE } from "./seleModele";
-import { AnimAddition } from "./AnimAddition";
+import MolVivante from "./MolVivante";
+import { scenesBr } from "./brVivant";
+import { scenesOs, scenesH2 } from "./synVivant";
 import { OngletsVue } from "./ongletsSim";
 
 const Add3D = lazy(() => import("./Add3D"));
 
 const SIM_ID = 98;
 declarerDefis(SIM_ID, [['principal', 'Syn ou anti, sélectivités']]);
-const NOIR = '#0f172a', BRUN = '#9a3412', BLEU = '#1d4ed8', VERT = '#15803d', ROUGE = '#dc2626', VIOLET = '#7c3aed';
+const BRUN = '#9a3412', VERT = '#15803d', VIOLET = '#7c3aed';
 const COUL = { Br2: BRUN, OsO4: VIOLET, H2: VERT };
 
-function texteEtat(re, u) {
+function texteEtat(re, u, face) {
   const R = REACTIFS[re];
-  if (re === 'Br2') return u < 0.35 ? <>Br₂ s'approche d'une face de l'alcène.</> : u < 0.6 ? <><strong>Ion bromonium</strong> : le pont Br⁺ occupe la face supérieure ; Br⁻ est parti.</> : <>Br⁻ attaque par la <strong>face opposée</strong> : les deux Br sont de part et d'autre du plan : <strong>addition anti</strong>.</>;
+  if (re === 'Br2') return u < 0.35 ? <>Br₂ s'approche d'une face de l'alcène.</> : u < 0.6 ? <><strong>Ion bromonium</strong> : le pont Br⁺ occupe la face {face === 'dessus' ? 'supérieure' : 'inférieure'} ; Br⁻ est parti.</> : <>Br⁻ attaque par la <strong>face opposée</strong> : les deux Br sont de part et d'autre du plan : <strong>addition anti</strong>.</>;
   if (re === 'OsO4') return u < 0.35 ? <>OsO₄ s'approche d'une face de l'alcène.</> : u < 0.6 ? <>Les deux liaisons C–O se forment <strong>en même temps, du même côté</strong> : on obtient un ester osmique cyclique, à cinq atomes.</> : <>L'hydrolyse libère le diol : les deux groupes OH restent sur la <strong>même face</strong> : <strong>addition syn</strong>.</>;
   return u < 0.35 ? <>H₂ est adsorbé à la surface du palladium : les atomes H sont liés au métal.</> : u < 0.6 ? <>L'alcène se fixe sur le métal par <strong>une face</strong> ; les deux H sont du côté du métal.</> : <>Les deux H sont transférés vers l'alcène <strong>par la même face</strong> : <strong>addition syn</strong>.</>;
 }
@@ -110,13 +112,16 @@ export function SimulationSyntheseStereo() {
   const [df, setDf] = useState(() => defi());
   const [hypoOuv, setHypoOuv] = useState(false);
   const [vue, setVue] = useState('anim');
+  const [face, setFace] = useState('dessus'); // face par laquelle le réactif arrive
+  const [att, setAtt] = useState('C3'); // Br₂ : carbone que Br⁻ attaque
+  const arret = useRef(1); // réactif déposé : la lecture s’arrête à l’intermédiaire (Br₂)
   const regler = (a, r) => { setAlc(a); setRe(r); setU(0); setLecture(false); };
   const X = resultat(alc, re), R = REACTIFS[re], A = ALCENES[alc];
 
   useEffect(() => {
     if (!lecture) return;
     let raf, t0 = null, u0 = u >= 0.999 ? 0 : u;
-    const pas = ts => { if (t0 === null) t0 = ts; const nv = Math.min(1, u0 + (ts - t0) / 6000); setU(nv); if (nv >= 1) { setLecture(false); return; } raf = requestAnimationFrame(pas); };
+    const pas = ts => { if (t0 === null) t0 = ts; const fin = u0 < arret.current ? arret.current : 1, nv = Math.min(fin, u0 + (ts - t0) / 6000); setU(nv); if (nv >= fin) { arret.current = 1; setLecture(false); return; } raf = requestAnimationFrame(pas); };
     raf = requestAnimationFrame(pas);
     return () => cancelAnimationFrame(raf);
   }, [lecture]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -126,6 +131,15 @@ export function SimulationSyntheseStereo() {
   const juste = k => k.type === 'num' ? proche(lireNombre(df.reps[k.id] ?? ''), k.vrai, k.tol) : df.reps[k.id] === k.bonne;
   const menu = { fontSize: 14, padding: '6px 8px', borderRadius: 8, border: `1.5px solid ${KIT.bord}`, background: 'white', color: KIT.txt, width: '100%' };
   const fini = u >= 0.999;
+  const br = re === 'Br2' ? scenesBr(alc, face, att) : null;
+  const scenes = br ? [br.e1, br.e2] : re === 'OsO4' ? scenesOs(alc, face) : scenesH2(alc, face);
+  const etape1 = scenes.length === 1 || u < (re === 'OsO4' ? 0.55 : 0.5);
+  const temps = scenes.length === 1 ? Math.min(1, u / 0.75) : etape1 ? Math.min(1, u / 0.5) : Math.max(0, (u - (re === 'OsO4' ? 0.55 : 0.5)) / (re === 'OsO4' ? 0.45 : 0.5));
+  const deposer = (id, v) => {
+    if (etape1) { setFace(v.face); arret.current = re === 'Br2' ? 0.5 : 1; setU(0.001); }
+    else { setAtt(id); arret.current = 1; setU(0.501); }
+    setLecture(true);
+  };
 
   const visuel = (
     <div style={{ flex: '1 1 380px', minWidth: 280, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -138,15 +152,21 @@ export function SimulationSyntheseStereo() {
             {Object.values(REACTIFS).map(r => <option key={r.cle} value={r.cle}>{r.nom}</option>)}</select></label>
         <div style={{ fontSize: 13.5, color: KIT.txt }}>Mode d'addition : <strong style={{ color: COUL[re] }}>{R.mode}</strong> ({R.inter}).</div>
       </div>
-      <OngletsVue actif={vue} onChange={setVue} onglets={[['anim', 'Animation en coupe'], ['3d', 'Vue 3D (dans l’espace)']]} />
+      <OngletsVue actif={vue} onChange={setVue} onglets={[['anim', 'Molécules à manipuler'], ['3d', 'Vue 3D (dans l’espace)']]} />
       {vue === '3d'
         ? <Suspense fallback={<div style={{ padding: 20, fontSize: 14, textAlign: 'center' }}>Chargement de la 3D…</div>}><Add3D alc={alc} re={re} u={u} /></Suspense>
-        : <AnimAddition alc={alc} re={re} u={u} />}
+        : <>
+          <MolVivante key={`${alc}-${re}-${etape1}`} def={scenes[etape1 ? 0 : 1]} temps={temps} marquer fleches lecture={false}
+            manipulable={!lecture && (u === 0 || (re === 'Br2' && u === 0.5))} onChoisir={deposer}
+            invite={etape1 ? `À vous : faites glisser ${R.court === 'H₂/Pd' ? 'H₂' : R.court} au-dessus ou au-dessous de la double liaison.` : 'À vous : faites glisser Br⁻ jusqu’à l’un des deux carbones du pont.'}
+            aria={`Animation en perspective, atome par atome : addition de ${R.court} sur le ${A.nom}.`} />
+          <div style={{ textAlign: 'center', fontSize: 13, color: KIT.txt2 }}>Trait en coin : vers vous ; hachures : vers l’arrière.{A.cyc ? ' Les deux CH₂ sont reliés par le cycle (non dessiné).' : ''}</div>
+        </>}
       <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <button onClick={() => { if (u >= 0.999) setU(0); setLecture(l => !l); }} style={styleBouton(true, '#16a34a')}>{lecture ? <><Pic n="pause"/>Pause</> : <><Pic n="play"/>Lecture</>}</button>
         <input type="range" min={0} max={1000} step={1} value={Math.round(u * 1000)} onChange={e => { setLecture(false); setU(+e.target.value / 1000); }} aria-label="Avancement de la réaction" style={{ flex: 1 }} />
       </div>
-      <div style={{ ...styleBoite, fontSize: 14, color: KIT.txt, lineHeight: 1.55 }} aria-live="polite">{texteEtat(re, u)}</div>
+      <div style={{ ...styleBoite, fontSize: 14, color: KIT.txt, lineHeight: 1.55 }} aria-live="polite">{texteEtat(re, u, face)}</div>
       {fini && <div style={{ ...styleBoite, fontSize: 14, color: KIT.txt, lineHeight: 1.55 }}>Produit : <strong>{X.produit}</strong> — {X.resultat}{X.desc.length > 0 && !/^(cis|trans)/.test(X.desc[0]) ? ` ${X.desc.join(' + ')}` : ''}.</div>}
     </div>
   );

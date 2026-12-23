@@ -3,26 +3,28 @@
 import { molecule, ranger } from "./molVivanteModele.js";
 
 const D = 1.5; // écart C2–C3
-const GR = { cyclo: ['CH₂', 'CH₂'], Z: ['CH₃', 'CH₃'], E: ['CH₃', 'CH₃'] };
+// groupes de chaque carbone : [vers l’avant, vers l’arrière] ; cyc = 1,2-diméthylcyclohexène (cycle devant, CH₃ derrière)
+const SUBS = { Z: [['CH₃', 'H'], ['CH₃', 'H']], E: [['CH₃', 'H'], ['H', 'CH₃']], cyclo: [['CH₂', 'H'], ['CH₂', 'H']], cyc: [['CH₂', 'CH₃'], ['CH₂', 'CH₃']] };
 // devant[i] : le groupe carboné du carbone i est-il vers l’avant (+1) ou vers l’arrière (−1) ?
 export const devant = alc => (alc === 'E' ? [1, -1] : [1, 1]);
 const CADRE = [-2.55, 2.55];
 
 // bas[i] : de combien les groupes du carbone i s’écartent vers le bas (+1) ou vers le haut (−1) pour laisser la place au brome
-function organique(alc, nom, { bas = [0, 0], double = false, br = [], pont = 0 }) {
+export function organique(alc, nom, { bas = [0, 0], double = false, br = [], pont = 0, plus = () => {} }) {
   const lourds = [['C2', 'C', 0, 0], ['C3', 'C', D, 0]], liaisons = [['C2', 'C3', double ? 2 : 1]];
   [0, 1].forEach(i => {
     const C = i ? 'C3' : 'C2', x = i ? D : 0;
-    for (const sorte of ['R', 'H']) {
-      const av = (sorte === 'R') === (devant(alc)[i] === 1); // vers l’avant ?
-      const a = i ? (av ? 35 : -35) + 10 * bas[i] : (av ? 145 : 215) - 10 * bas[i];
-      const r = sorte === 'R' ? 1.15 : 0.85, t = (a * Math.PI) / 180, id = sorte + (i + 2);
-      lourds.push([id, sorte, x + r * Math.cos(t), r * Math.sin(t), sorte === 'R' ? { lab: GR[alc][i] } : {}]);
+    SUBS[alc][i].forEach((lab, k) => {
+      const av = k === 0, h = lab === 'H'; // av : vers l’avant
+      const ang = i ? (av ? 35 : -35) + 10 * bas[i] : (av ? 145 : 215) - 10 * bas[i];
+      const r = h ? 0.85 : 1.15, t = (ang * Math.PI) / 180, id = (av ? 'F' : 'B') + (i + 2);
+      lourds.push([id, h ? 'H' : 'R', x + r * Math.cos(t), r * Math.sin(t), h ? {} : { lab }]);
       liaisons.push([C, id, 1, av ? 'coin' : 'arriere']);
-    }
+    });
   });
   if (pont) { lourds.push(['Br1', 'Br', D / 2, -1.3 * pont, { q: 1, lp: 2, lpA: pont > 0 ? [-145, -35] : [145, 35], qA: -90 * pont }]); liaisons.push(['C2', 'Br1', 1], ['C3', 'Br1', 1]); }
   for (const [id, C, s] of br) { lourds.push([id, 'Br', C === 'C3' ? D : 0, -1.25 * s, { lp: 3, lpA: [180, 0, -90 * s] }]); liaisons.push([C, id, 1]); }
+  plus(lourds, liaisons); // groupes ajoutés par d’autres réactifs
   return molecule({ nom, cy: 0, lourds, liaisons });
 }
 const br2 = molecule({ nom: 'Br₂', cy: 0, lourds: [['Br1', 'Br', 0, 0, { lp: 3, lpA: [120, 180, 240] }], ['Br2', 'Br', 0.95, 0, { lp: 3, lpA: [-60, 0, 60] }]], liaisons: [['Br1', 'Br2', 1]] });
