@@ -138,6 +138,7 @@ const CONFIG = {
   149: { svg: 'pH de 100', curseur: 'Quantité de CH₃COO⁻', n: 12, fps: 6, attente: 600 },
   179: { region: { x: 60, y: 420, w: 970, h: 300 } },
   63: { svg: 'Tube à essais', curseur: false, sansCommande: true, fps: 6, n: 30, attente: 100, avant: p => p.locator('select').nth(1).selectOption('A'), bouton: /Secouer le tube/ },
+  424: { svg: 'Bécher contenant', curseur: false, sansCommande: true, fps: 4, n: 28, attente: 100, avant: p => p.getByRole('button', { name: /Lancer la réaction/ }).click() },
   61: { svg: 'Fiole de', curseur: false, sansCommande: true, fps: 6, n: 30, attente: 100, avant: async p => { const b = p.getByRole('button', { name: /^Ajouter du/ }); for (let k = 0; k < 8; k++) { await b.focus(); await p.keyboard.press('Enter'); } await p.evaluate(() => document.activeElement.blur()); } },
   62: { svg: 'Dilution :', curseur: false, sansCommande: true, fps: 3, n: 30, attente: 100, avant: p => p.getByRole('button', { name: /Voir la préparation/ }).click() },
   198: { svg: 'Paillasse des tests', curseur: false, sansCommande: true, fps: 7, n: 28, attente: 100, avant: async p => { await p.locator('select').first().selectOption('eauO2'); await p.getByRole('button', { name: /^Faire le test du dioxygène/ }).click(); } },
