@@ -1,179 +1,53 @@
-// Cartes « À retenir » de la simulation « Signal sonore : période, fréquence, hauteur et timbre » (sim 190, 2GT).
-// Chaque carte est posée sur l'ÉTAPE SUIVANT la question qu'elle conclut, et ses exemples chiffrés sont différents de ceux demandés.
-// Schémas dessinés dans un cadre de 300 de large : sur téléphone ils s'affichent à ~230 px, donc textes de 13 à 16 (≥ 10 px rendus).
+// Cartes « À retenir » de la simulation « Signal sonore : période et fréquence » (sim 190, 2GT) : une idée par carte, un schéma, cas général.
+//  Rien n'est écrit dans le coin haut gauche (bouton « agrandir » au téléphone).
 import { Formule } from "../commun";
-import * as M from "./signalSonore2gtModele";
+import { motif } from "./signalSonore2gtModele";
 
-const GRIS = '#475569', BLEU = '#0b4f94', ORANGE = '#b45309', VERT = '#15803d', ROUGE = '#b91c1c', ENCRE = '#0f172a', VIOLET = '#6d28d9';
-const svgStyle = { width: '100%', maxWidth: 320, display: 'block', margin: '0 auto 6px' };
-const liste = { margin: 0, paddingLeft: 18, lineHeight: 1.6 };
-const NB = ' ';
+const ENCRE = '#0f172a', ROUGE = '#c2410c', BLEU = '#0369a1', VERT = '#15803d', VIOLET = '#6d28d9', GRIS = '#475569', NB = '\u00a0';
+const ul = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
+const Svg = ({ h, label, children }) => <svg viewBox={`0 0 300 ${h}`} role="img" aria-label={label} style={{ width: '100%', maxWidth: 320, display: 'block', margin: '0 auto' }}>{children}</svg>;
+const T = (x, y, t, c = ENCRE, s = 15, a = 'middle') => <text x={x} y={y} textAnchor={a} fontSize={s} fontWeight="800" fill={c}>{t}</text>;
+const courbe = (id, x, y, w, a, n, de = 0) => Array.from({ length: 181 }, (_, k) => `${(x + k * w / 180).toFixed(1)},${(y - a * motif(id, de + k / 180 * n)).toFixed(1)}`).join(' ');
+const Trace = ({ id, x, y, w, a, n, c, de, e = 3 }) => <polyline points={courbe(id, x, y, w, a, n, de)} fill="none" stroke={c} strokeWidth={e} strokeLinejoin="round"/>;
+const Double = ({ x0, x1, y, c }) => <g><path d={`M${x0 + 7},${y} H${x1 - 7}`} stroke={c} strokeWidth="2.6"/><path d={`M${x0},${y} l10,-5 v10 z M${x1},${y} l-10,-5 v10 z`} fill={c}/></g>;
+export const FormuleF = () => <Formule><mi>f</mi><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac></Formule>;
+export const FormuleT = () => <Formule><mi>T</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mi>N</mi></mfrac></Formule>;
 
-// Courbe d'un signal dans un cadre : x0..x1 (largeur), yc (milieu), amp (pixels), T (pixels par période), dec (pixels de décalage)
-const Courbe = ({ forme = 'sinus', x0, x1, yc, amp, T, dec = 0, c = BLEU, w = 2.6 }) => {
-  const n = Math.max(60, Math.round((x1 - x0) * 1.6)), pts = [];
-  for (let i = 0; i <= n; i++) { const x = x0 + i / n * (x1 - x0); pts.push(`${x.toFixed(1)},${(yc - amp * M.motif(forme, (x - x0 - dec) / T)).toFixed(1)}`); }
-  return <polyline points={pts.join(' ')} fill="none" stroke={c} strokeWidth={w} strokeLinejoin="round"/>;
-};
-const Axes = ({ x0, x1, y0, yc, y1 }) => (<g>
-  <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.4"/>
-  <line x1={x0} y1={yc} x2={x1} y2={yc} stroke="#94a3b8" strokeWidth="1.4"/></g>);
-const Fl2 = ({ x1, x2, y, c }) => (<g stroke={c} fill={c}>
-  <line x1={x1 + 6} y1={y} x2={x2 - 6} y2={y} strokeWidth="2.4"/>
-  <polygon points={`${x1},${y} ${x1 + 9},${y - 5} ${x1 + 9},${y + 5}`} stroke="none"/><polygon points={`${x2},${y} ${x2 - 9},${y - 5} ${x2 - 9},${y + 5}`} stroke="none"/></g>);
+export const CartePeriode = () => <>
+  <Svg h={132} label="Un signal périodique : la période T est la durée entre deux sommets qui se suivent.">
+    <path d="M24,86 H284" stroke={GRIS} strokeWidth="1.8"/><path d="M290,86 l-10,-5 v10 z" fill={GRIS}/><Trace id="sinus" x={24} y={86} w={250} a={28} n={2.5} c={BLEU}/>
+    <path d="M49,58 V30 M149,58 V30" stroke={ROUGE} strokeWidth="2" strokeDasharray="5 4"/><Double x0={49} x1={149} y={36} c={ROUGE}/>{T(99, 27, 'période T', ROUGE, 16)}{T(284, 128, 'temps', GRIS, 15, 'end')}
+  </Svg>
+  <ul style={ul}><li>Un signal est <strong>périodique</strong> quand le même <strong>motif</strong> se répète régulièrement.</li><li>La <strong>période T</strong> est la durée d’un motif, en secondes (s).</li></ul></>;
 
-// ── Carte 1 : signal périodique et période ──
-export function FichePeriode() {
-  return (
-    <div>
-      <svg viewBox="0 0 300 196" style={svgStyle} role="img" aria-label="Un signal périodique : le même motif se répète. La période T est la durée d’un motif, mesurée d’un sommet au sommet suivant, avec une double flèche. Le creux se trouve à mi-chemin entre deux sommets : du sommet au creux, on n’a qu’une demi-période.">
-        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>Un motif qui se répète</text>
-        <Axes x0={20} x1={290} y0={64} yc={102} y1={140}/>
-        <Courbe x0={20} x1={290} yc={102} amp={30} T={100}/>
-        <polyline points={Array.from({ length: 101 }, (_, i) => `${(45 + i).toFixed(1)},${(102 - 30 * M.motif('sinus', (25 + i) / 100)).toFixed(1)}`).join(' ')} fill="none" stroke={ORANGE} strokeWidth="4.4" strokeLinecap="round"/>
-        <line x1="45" y1="50" x2="45" y2="140" stroke={ORANGE} strokeWidth="1.6" strokeDasharray="4 3"/>
-        <line x1="145" y1="50" x2="145" y2="140" stroke={ORANGE} strokeWidth="1.6" strokeDasharray="4 3"/>
-        <Fl2 x1={45} x2={145} y={52} c={ORANGE}/>
-        <text x="95" y="44" textAnchor="middle" fontSize="15" fontWeight="700" fill={ORANGE}>T = un motif</text>
-        <text x="290" y="158" textAnchor="end" fontSize="13.5" fill={GRIS}>temps →</text>
-        <text x="150" y="180" textAnchor="middle" fontSize="14" fontWeight="700" fill={ROUGE}>de sommet à sommet, pas de sommet à creux</text>
-      </svg>
-      <ul style={liste}>
-        <li><strong>Signal périodique</strong> : le même motif revient, identique, à intervalles réguliers.</li>
-        <li><strong>Période <em>T</em></strong> : durée d’un motif, en s ou en ms. Elle se lit entre deux points identiques qui se suivent.</li>
-        <li>Exemple : deux sommets à 2{NB}ms et 8{NB}ms, donc <em>T</em> = 8 − 2 = 6{NB}ms.</li>
-      </ul>
-    </div>
-  );
-}
+export const CarteFrequence = () => <>
+  <Svg h={118} label="La fréquence est le nombre de motifs en une seconde. Ici, 5 motifs en une seconde : 5 hertz.">
+    <rect x="40" y="26" width="220" height="56" fill="#fff" stroke={GRIS} strokeWidth="1.6"/><Trace id="sinus" x={40} y={54} w={220} a={20} n={5} c={BLEU}/><Double x0={40} x1={260} y={95} c={VERT}/>{T(150, 114, '1 seconde', VERT)}{T(168, 18, '5 motifs : f = 5 Hz', ENCRE)}
+  </Svg>
+  <FormuleF/><ul style={ul}><li>La <strong>fréquence f</strong> est le nombre de motifs par seconde, en <strong>hertz (Hz)</strong>.</li><li>T est en <strong>secondes</strong> : 1{NB}ms = 0,001{NB}s.</li></ul></>;
 
-// ── Carte 2 : de ms à s ──
-export function FicheUnites() {
-  return (
-    <div>
-      <svg viewBox="0 0 300 186" style={svgStyle} role="img" aria-label="Pour passer des millisecondes aux secondes, on divise par 1 000 ; pour passer des secondes aux millisecondes, on multiplie par 1 000. Exemples : 8 millisecondes font 0,008 seconde ; 0,5 seconde fait 500 millisecondes.">
-        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>1 ms = 0,001 s</text>
-        <rect x="20" y="52" width="86" height="44" rx="10" fill="#fff7ed" stroke={ORANGE} strokeWidth="2.4"/>
-        <text x="63" y="82" textAnchor="middle" fontSize="20" fontWeight="700" fill={ORANGE}>ms</text>
-        <rect x="194" y="52" width="86" height="44" rx="10" fill="#eff6ff" stroke={BLEU} strokeWidth="2.4"/>
-        <text x="237" y="82" textAnchor="middle" fontSize="20" fontWeight="700" fill={BLEU}>s</text>
-        <path d="M110,62 L186,62" stroke={ROUGE} strokeWidth="2.6" fill="none"/><polygon points="192,62 181,56 181,68" fill={ROUGE}/>
-        <text x="150" y="50" textAnchor="middle" fontSize="15" fontWeight="700" fill={ROUGE}>÷ 1 000</text>
-        <path d="M190,86 L114,86" stroke={VERT} strokeWidth="2.6" fill="none"/><polygon points="108,86 119,80 119,92" fill={VERT}/>
-        <text x="150" y="110" textAnchor="middle" fontSize="15" fontWeight="700" fill={VERT}>× 1 000</text>
-        <rect x="14" y="124" width="272" height="52" rx="10" fill="#f8fafc" stroke="#94a3b8"/>
-        <text x="150" y="146" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>8 ms = 0,008 s</text>
-        <text x="150" y="166" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>0,5 s = 500 ms</text>
-      </svg>
-      <ul style={liste}>
-        <li><strong>ms → s</strong> : on divise par 1 000 (la virgule recule de 3 rangs).</li>
-        <li>Astuce : « milli » veut dire « millième », comme dans millimètre.</li>
-      </ul>
-    </div>
-  );
-}
+export const CarteHauteur = () => <>
+  <Svg h={128} label="Même durée : un son grave a peu de motifs, un son aigu en a beaucoup.">
+    {T(176, 20, 'même durée', GRIS)}<Trace id="sinus" x={96} y={48} w={190} a={16} n={2} c={BLEU}/>{T(84, 53, 'grave', BLEU, 16, 'end')}<Trace id="sinus" x={96} y={98} w={190} a={16} n={8} c={ROUGE}/>{T(84, 103, 'aigu', ROUGE, 16, 'end')}
+  </Svg>
+  <ul style={ul}><li>La <strong>hauteur</strong> d’un son dit s’il est grave ou aigu.</li><li>Plus la <strong>fréquence</strong> est grande, plus le son est <strong>aigu</strong>.</li></ul></>;
 
-// ── Carte 3 : fréquence, f = 1 / T ──
-export function FicheFrequence() {
-  return (
-    <div>
-      <svg viewBox="0 0 300 206" style={svgStyle} role="img" aria-label="Deux enregistrements de même durée. En haut, une période longue : peu de motifs, une fréquence petite. En bas, une période courte : beaucoup de motifs, une fréquence grande. T et f sont inverses.">
-        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>Même durée, deux signaux</text>
-        <Axes x0={20} x1={290} y0={32} yc={62} y1={92}/>
-        <Courbe x0={20} x1={290} yc={62} amp={22} T={135} c={BLEU}/>
-        <text x="150" y="108" textAnchor="middle" fontSize="14" fontWeight="700" fill={BLEU}>T grande : peu de motifs, f petite</text>
-        <Axes x0={20} x1={290} y0={118} yc={148} y1={178}/>
-        <Courbe x0={20} x1={290} yc={148} amp={22} T={45} c={ORANGE}/>
-        <text x="150" y="196" textAnchor="middle" fontSize="14" fontWeight="700" fill={ORANGE}>T petite : beaucoup de motifs, f grande</text>
-      </svg>
-      <Formule><mi>f</mi><mo>=</mo><mfrac><mn>1</mn><mi>T</mi></mfrac></Formule>
-      <ul style={liste}>
-        <li><em>T</em> en <strong>secondes</strong>, <em>f</em> en <strong>hertz</strong> (Hz) : 1 Hz = 1 motif par seconde.</li>
-        <li>Exemple : <em>T</em> = 0,010{NB}s donne <em>f</em> = 1 ÷ 0,010 = 100{NB}Hz.</li>
-        <li>Astuce : <em>T</em> et <em>f</em> sont <strong>inverses</strong> : si <em>T</em> est 2 fois plus petite, <em>f</em> est 2 fois plus grande.</li>
-      </ul>
-    </div>
-  );
-}
+export const CarteTimbre = () => <>
+  <Svg h={136} label="La même note jouée par deux instruments : même période, mais motifs de formes différentes.">
+    <Trace id="violon" x={92} y={48} w={196} a={18} n={3} c={BLEU}/>{T(84, 53, 'violon', BLEU, 15, 'end')}<Trace id="clarinette" x={92} y={98} w={196} a={18} n={3} c={VIOLET}/>{T(84, 103, 'clarinette', VIOLET, 14.5, 'end')}
+    <path d={`M157.3,24 V126 M222.7,24 V126`} stroke={ROUGE} strokeWidth="1.8" strokeDasharray="5 4"/><Double x0={157.3} x1={222.7} y={126} c={ROUGE}/>{T(190, 20, 'même T', ROUGE)}
+  </Svg>
+  <ul style={ul}><li>Même note : même <strong>période</strong>, donc même hauteur.</li><li>La <strong>forme du motif</strong> change : c’est le <strong>timbre</strong> de l’instrument.</li></ul></>;
 
-// ── Carte 4 : les trois qualités d'un son ──
-export function FicheQualites() {
-  const rang = (y, titre, gauche, droite, legende, c) => (<g>
-    <text x="8" y={y} fontSize="15" fontWeight="700" fill={c}>{titre}</text>
-    <Axes x0={8} x1={130} y0={y + 6} yc={y + 32} y1={y + 58}/>
-    {gauche(y + 32)}
-    <path d={`M136,${y + 32} L160,${y + 32}`} stroke={GRIS} strokeWidth="2.6" fill="none"/><polygon points={`168,${y + 32} 157,${y + 26} 157,${y + 38}`} fill={GRIS}/>
-    <Axes x0={172} x1={292} y0={y + 6} yc={y + 32} y1={y + 58}/>
-    {droite(y + 32)}
-    <text x="150" y={y + 78} textAnchor="middle" fontSize="14" fontWeight="700" fill={ENCRE}>{legende}</text></g>);
-  return (
-    <div>
-      <svg viewBox="0 0 300 300" style={svgStyle} role="img" aria-label="Trois qualités d’un son. Hauteur : une période plus courte donne un son plus aigu. Timbre : une autre forme de motif donne un autre timbre, la période restant la même. Force : une amplitude plus grande donne un son plus fort.">
-        {rang(20, '1. Hauteur', y => <Courbe x0={8} x1={130} yc={y} amp={20} T={60} c={BLEU}/>, y => <Courbe x0={172} x1={292} yc={y} amp={20} T={30} c={BLEU}/>, 'T plus courte : plus aigu', BLEU)}
-        {rang(116, '2. Timbre', y => <Courbe x0={8} x1={130} yc={y} amp={20} T={40} c={VIOLET}/>, y => <Courbe forme="carre" x0={172} x1={292} yc={y} amp={20} T={40} c={VIOLET}/>, 'même T, autre forme : autre timbre', VIOLET)}
-        {rang(212, '3. Force', y => <Courbe x0={8} x1={130} yc={y} amp={8} T={40} c={ORANGE}/>, y => <Courbe x0={172} x1={292} yc={y} amp={24} T={40} c={ORANGE}/>, 'amplitude plus grande : plus fort', ORANGE)}
-      </svg>
-      <ul style={liste}>
-        <li><strong>Hauteur</strong> (grave ou aigu) : elle dépend de la fréquence. Plus <em>f</em> est grande, plus le son est aigu.</li>
-        <li><strong>Timbre</strong> : la forme du motif. Deux instruments qui jouent la même note ont la même période mais pas la même forme.</li>
-        <li><strong>Force</strong> : elle dépend de l’amplitude. Plus l’amplitude est grande, plus le son est fort.</li>
-      </ul>
-    </div>
-  );
-}
+export const CarteDomaines = () => <>
+  <Svg h={96} label="Infrasons en dessous de 20 hertz, sons audibles de 20 hertz à 20 kilohertz, ultrasons au-dessus.">
+    <rect x="6" y="30" width="80" height="34" fill="#bae6fd"/><rect x="86" y="30" width="126" height="34" fill="#bbf7d0"/><rect x="212" y="30" width="82" height="34" fill="#ddd6fe"/>{T(46, 52, 'infrasons', BLEU, 14.5)}{T(149, 52, 'sons audibles', VERT)}{T(253, 52, 'ultrasons', VIOLET, 14.5)}
+    <path d="M86,24 V70 M212,24 V70" stroke={ROUGE} strokeWidth="3"/>{T(86, 88, `20${NB}Hz`, ROUGE)}{T(212, 88, `20${NB}kHz`, ROUGE)}{T(170, 18, 'fréquence croissante ➜', GRIS, 14)}
+  </Svg>
+  <ul style={ul}><li>L’oreille humaine entend de <strong>20{NB}Hz</strong> à <strong>20{NB}kHz</strong> environ.</li><li>1{NB}kHz = 1{'\u202f'}000{NB}Hz.</li></ul></>;
 
-// ── Carte 5 : les domaines de fréquences ──
-export function FicheDomaines() {
-  return (
-    <div>
-      <svg viewBox="0 0 300 176" style={svgStyle} role="img" aria-label="Trois domaines : infrasons sous 20 hertz, sons audibles de 20 hertz à 20 kilohertz, ultrasons au-dessus de 20 kilohertz. Un kilohertz vaut 1 000 hertz.">
-        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>On entend de 20 Hz à 20 kHz</text>
-        <rect x="8" y="34" width="74" height="46" rx="8" fill="#e0f2fe" stroke={BLEU} strokeWidth="2"/>
-        <rect x="82" y="34" width="136" height="46" rx="8" fill="#dcfce7" stroke={VERT} strokeWidth="2"/>
-        <rect x="218" y="34" width="74" height="46" rx="8" fill="#ede9fe" stroke={VIOLET} strokeWidth="2"/>
-        <text x="45" y="62" textAnchor="middle" fontSize="13" fontWeight="700" fill={BLEU}>Infrasons</text>
-        <text x="150" y="62" textAnchor="middle" fontSize="14" fontWeight="700" fill={VERT}>Audibles</text>
-        <text x="255" y="62" textAnchor="middle" fontSize="13" fontWeight="700" fill={VIOLET}>Ultrasons</text>
-        <text x="82" y="102" textAnchor="middle" fontSize="15" fontWeight="700" fill={ORANGE}>20 Hz</text>
-        <text x="218" y="102" textAnchor="middle" fontSize="15" fontWeight="700" fill={ORANGE}>20 kHz</text>
-        <rect x="40" y="116" width="220" height="48" rx="10" fill="#fff7ed" stroke={ORANGE}/>
-        <text x="150" y="137" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>1 kHz = 1 000 Hz</text>
-        <text x="150" y="156" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>20 kHz = 20 000 Hz</text>
-      </svg>
-      <ul style={liste}>
-        <li><strong>Infrason</strong> : <em>f</em> inférieure à 20{NB}Hz. <strong>Ultrason</strong> : <em>f</em> supérieure à 20{NB}kHz. Les deux sont inaudibles pour nous.</li>
-        <li>Pour comparer, mettre d’abord la fréquence en Hz : 5{NB}kHz = 5 000{NB}Hz.</li>
-        <li>Astuce : « 20 – 20 000 », de la plus grave à la plus aiguë des fréquences audibles.</li>
-      </ul>
-    </div>
-  );
-}
-
-// ── Carte 6 : de l'écran à la fréquence ──
-export function FicheMesure() {
-  // 4 motifs entre les curseurs (de 40 à 240 : 200 px pour 4 motifs de 50 px)
-  return (
-    <div>
-      <svg viewBox="0 0 300 214" style={svgStyle} role="img" aria-label="Mesure sur un oscillogramme : deux curseurs encadrent 4 motifs, 5 sommets. La durée entre les curseurs est Δt égale 8 millisecondes. La période est T égale 8 divisé par 4, soit 2 millisecondes, et la fréquence 1 divisé par 0,002 égale 500 hertz.">
-        <text x="150" y="20" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>Mesurer plusieurs motifs</text>
-        <Axes x0={14} x1={286} y0={58} yc={94} y1={130}/>
-        <Courbe x0={14} x1={286} yc={94} amp={28} T={50} dec={12.5}/>
-        <line x1="39" y1="48" x2="39" y2="130" stroke={VIOLET} strokeWidth="2" strokeDasharray="5 3"/>
-        <line x1="239" y1="48" x2="239" y2="130" stroke={VIOLET} strokeWidth="2" strokeDasharray="5 3"/>
-        <Fl2 x1={39} x2={239} y={52} c={VIOLET}/>
-        <text x="139" y="44" textAnchor="middle" fontSize="15" fontWeight="700" fill={VIOLET}>Δt = 8 ms</text>
-        <text x="139" y="150" textAnchor="middle" fontSize="14" fill={GRIS}>5 sommets = 4 motifs (N = 4)</text>
-        <rect x="14" y="160" width="272" height="44" rx="10" fill="#eff6ff" stroke={BLEU} strokeWidth="2"/>
-        <text x="150" y="179" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>T = 8 ÷ 4 = 2 ms = 0,002 s</text>
-        <text x="150" y="197" textAnchor="middle" fontSize="15" fontWeight="700" fill={ENCRE}>f = 1 ÷ 0,002 = 500 Hz</text>
-      </svg>
-      <Formule><mi>T</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>t</mi></mrow><mi>N</mi></mfrac></Formule>
-      <ul style={liste}>
-        <li>On mesure la durée <strong>Δt</strong> de <strong>N motifs</strong> (chaîne de mesure : micro, puis oscilloscope ou appli), puis on divise par <em>N</em>.</li>
-        <li>L’erreur de lecture est partagée entre les <em>N</em> motifs : le résultat est plus précis qu’avec un seul motif.</li>
-        <li>Ensuite : ms → s (÷ 1 000), puis <em>f</em> = 1 ÷ <em>T</em>.</li>
-        <li><strong>Piège</strong> : entre 5 sommets il n’y a que 4 motifs. On compte les motifs, pas les sommets.</li>
-      </ul>
-    </div>
-  );
-}
+export const CarteMesure = () => <>
+  <Svg h={130} label="On mesure la durée de plusieurs motifs, puis on divise par leur nombre.">
+    <path d="M20,84 H286" stroke={GRIS} strokeWidth="1.6"/><Trace id="sinus" x={20} y={84} w={260} a={24} n={5.2} c={BLEU}/><path d="M32.5,84 V34 M232.5,84 V34" stroke={VIOLET} strokeWidth="2.2" strokeDasharray="5 4"/><Double x0={32.5} x1={232.5} y={40} c={VIOLET}/>{T(132, 29, 'Δt : 4 motifs', VIOLET, 16)}{T(132, 126, 'N = 4', ENCRE, 16)}
+  </Svg>
+  <FormuleT/><ul style={ul}><li>Mesurer <strong>plusieurs motifs</strong> donne une période plus précise.</li></ul></>;
