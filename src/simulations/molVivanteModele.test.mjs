@@ -1,0 +1,18 @@
+import * as M from './molVivanteModele.js';
+import { SCENES } from './typeReactionVivant.js';
+import { SCENES as ALC } from './alcoolsVivant.js';
+let n = 0, ko = 0; const ok = (c, m) => { n++; if (!c) { ko++; console.log('ÉCHEC :', m); } };
+export function verifier(nom, d) {
+  for (const e of M.controler([...d.reactifs, ...d.produits])) ok(false, `${nom} : ${e}`);
+  const a = M.bilan(d.reactifs), b = M.bilan(d.produits);
+  ok(a.atomes === b.atomes, `${nom} : atomes\n ${a.atomes}\n ${b.atomes}`); ok(a.q === b.q, `${nom} : charges`);
+  const R = M.preparer(d);
+  for (const t of [0, 0.3, M.CONTACT, 0.7, 1]) for (const p of Object.values(M.etatA(R, t))) ok(Number.isFinite(p.x) && Number.isFinite(p.y), `${nom} : position à ${t}`);
+  // aucun atome superposé au départ, au contact ni à la fin
+  for (const t of [0, M.CONTACT, 1]) { const p = Object.values(M.etatA(R, t)); for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) { const dd = Math.hypot(p[i].x - p[j].x, p[i].y - p[j].y); ok(dd > 0.38, `${nom} : ${p[i].id} et ${p[j].id} se chevauchent à ${t} (${dd.toFixed(2)})`); } }
+  for (const f of d.fleches || []) for (const e of [f.de, f.a]) for (const id of e.l || [e.lp || e.at]) ok(R.ids.includes(id), `${nom} : flèche ${id}`);
+  for (const k of [d.cible, d.attaquant, ...(d.ciblesOk || []), ...(d.sites || []).map(s => s[0])]) if (k) ok(R.ids.includes(k), `${nom} : atome ${k}`);
+}
+for (const [k, d] of Object.entries(SCENES)) verifier(k, d);
+for (const [k, d] of Object.entries(ALC)) verifier('alcools ' + k, d);
+console.log(ko ? `${ko} échec(s)` : `molVivanteModele OK (${n} vérifications)`); process.exit(ko ? 1 : 0);
