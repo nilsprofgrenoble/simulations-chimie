@@ -1,5 +1,4 @@
-// Dessins de la simulation 435 « Le château d'eau du labo : modèle et mesure » : la cuve du TP (pompe, robinet, capteur, carte),
-// le graphique qui superpose la mesure et le modèle (outils : lire, placer l'origine, mesurer un écart), et les schémas des cartes « À retenir ».
+// Dessin de la simulation 435 « Le château d'eau du labo : modèle et mesure » : le graphique qui superpose la mesure et le modèle.
 import { useRef, useState } from 'react';
 import { nbf, NB, H_MAX, COUL } from './chateauLaboModele';
 import { coordSvg } from './exploAnim';
@@ -18,72 +17,6 @@ export const StyleChateau = () => (
     .chl-graphe { width: 100%; display: block; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
   `}</style>
 );
-
-// ───────────────────────── la cuve du TP ─────────────────────────
-// h : hauteur d'eau (cm) ; u : pompe en marche ; robinet : ouvert (null : inconnu) ; qs : débit sortant (mL/s) ; bas, haut : seuils (cm) ; heq : hauteur d'équilibre (cm)
-// Dessin prévu pour être affiché sur 330 à 480 px de large : textes de 15 à 17 dans un viewBox de 480.
-export function SceneCuve({ h = 0, u = 0, robinet = false, qs = 0, bas = null, haut = null, heq = null, hMesure = null, aria }) {
-  const X0 = 168, L = 136, YB = 300, ECH = 6.4;              // cuve : bord gauche, largeur, fond (y), pixels par cm
-  const y = v => YB - ECH * Math.max(0, Math.min(H_MAX, v));
-  const hv = Math.max(0, Math.min(H_MAX, h));
-  const jet = robinet && qs > 0.05, larg = jet ? Math.max(3, Math.min(10, 1.3 * Math.sqrt(qs))) : 0;
-  const yTop = y(H_MAX) - 6, xP = 432;                         // haut de la cuve ; abscisse du tuyau de la pompe
-  const tuyau = `M${xP} 286 L${xP} 46 Q${xP} 34 ${xP - 12} 34 L${X0 + L - 28} 34 Q${X0 + L - 40} 34 ${X0 + L - 40} 46 L${X0 + L - 40} ${yTop + 4}`;
-  const ouvert = robinet === true, inconnu = robinet === null;
-  return (
-    <svg viewBox="0 0 480 340" role="img" aria-label={aria || `Cuve du château d'eau : ${nbf(hv, 1)} cm d'eau ; pompe ${u ? 'en marche' : 'arrêtée'}${inconnu ? '' : ` ; robinet ${ouvert ? 'ouvert' : 'fermé'}`}.`} style={{ width: '100%', maxWidth: 480, display: 'block', margin: '0 auto' }}>
-      <defs>
-        <linearGradient id="chl-eau" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#7dd3fc"/><stop offset="1" stopColor="#0284c7"/></linearGradient>
-        <linearGradient id="chl-paroi" x1="0" x2="1"><stop offset="0" stopColor="#f8fafc"/><stop offset=".5" stopColor="#ffffff"/><stop offset="1" stopColor="#e2e8f0"/></linearGradient>
-        <filter id="chl-ombre" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" floodOpacity=".18"/></filter>
-      </defs>
-      <rect x="0" y="0" width="480" height="340" rx="16" fill="#f8fbff"/>
-      <rect x="0" y="318" width="480" height="22" fill="#e7e5e4"/><rect x="0" y="316" width="480" height="3" fill="#a8a29e"/>
-      {/* bassine et pompe */}
-      <path d="M332 298 L348 316 L466 316 L478 298 Z" fill="#cbd5e1" stroke="#64748b" strokeWidth="1.5"/>
-      <path d="M338 304 L350 314 L464 314 L473 304 Z" fill={COUL.eau} opacity=".75"/>
-      <rect x={xP - 16} y="284" width="32" height="24" rx="6" fill={u ? '#fde68a' : '#e2e8f0'} stroke="#92400e" strokeWidth="1.6" filter="url(#chl-ombre)"/>
-      <text x={xP - 14} y="204" textAnchor="end" fontSize="16" fontWeight="700" fill={u ? '#92400e' : COUL.txt2}>pompe</text>
-      <text x={xP - 14} y="222" textAnchor="end" fontSize="14" fill={u ? '#92400e' : COUL.txt2}>{u ? 'en marche' : 'arrêtée'}</text>
-      <path d={tuyau} fill="none" stroke="#94a3b8" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/>
-      {u ? <path className="chl-gouttes" d={`${tuyau.replace(/L[^L]*$/, '')}L${X0 + L - 40} ${y(hv)}`} fill="none" stroke={COUL.eauF} strokeWidth="3.5" strokeLinecap="round"/> : null}
-      {/* la cuve */}
-      <rect x={X0} y={yTop} width={L} height={YB - yTop} rx="10" fill="url(#chl-paroi)" stroke="#475569" strokeWidth="2.2" filter="url(#chl-ombre)"/>
-      {hv > 0.05 && <rect className={u ? 'chl-vague' : undefined} x={X0 + 2} y={y(hv)} width={L - 4} height={Math.max(0, YB - y(hv) - 1)} rx="6" fill="url(#chl-eau)" opacity=".92"/>}
-      {hv > 0.05 && <line x1={X0 + 2} x2={X0 + L - 2} y1={y(hv)} y2={y(hv)} stroke="#e0f2fe" strokeWidth="2"/>}
-      {Number.isFinite(haut) && <g><line x1={X0} x2={X0 + L} y1={y(haut)} y2={y(haut)} stroke={COUL.haut} strokeWidth="2.2" strokeDasharray="7 5"/>
-        <text x={X0 + 6} y={y(haut) - 5} fontSize="14" fontWeight="700" fill={COUL.haut} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{bas === haut ? 'seuil' : 'seuil haut'}</text></g>}
-      {Number.isFinite(bas) && bas !== haut && <g><line x1={X0} x2={X0 + L} y1={y(bas)} y2={y(bas)} stroke={COUL.bas} strokeWidth="2.2" strokeDasharray="7 5"/>
-        <text x={X0 + 6} y={Number.isFinite(haut) && Math.abs(y(bas) - y(haut)) < 22 ? y(bas) + 17 : y(bas) - 5} fontSize="14" fontWeight="700" fill={COUL.bas} stroke="#fff" strokeWidth="3.5" paintOrder="stroke">seuil bas</text></g>}
-      {Number.isFinite(heq) && heq < H_MAX && <g><line x1={X0} x2={X0 + L} y1={y(heq)} y2={y(heq)} stroke={COUL.eq} strokeWidth="2.6" strokeDasharray="2 4"/>
-        <text x={X0 + L - 6} y={y(heq) - 5} textAnchor="end" fontSize="14" fontWeight="700" fill={COUL.eq}>équilibre</text></g>}
-      {/* règle graduée */}
-      <line x1={X0 - 10} x2={X0 - 10} y1={y(0)} y2={y(H_MAX)} stroke="#334155" strokeWidth="1.5"/>
-      {[0, 10, 20, 30].map(v => <g key={v}><line x1={X0 - 16} x2={X0 - 10} y1={y(v)} y2={y(v)} stroke="#334155" strokeWidth="1.5"/>
-        <text x={X0 - 19} y={y(v) + 5} textAnchor="end" fontSize="15" fill={COUL.txt2}>{v}</text></g>)}
-      {[5, 15, 25, 35].map(v => <line key={v} x1={X0 - 13} x2={X0 - 10} y1={y(v)} y2={y(v)} stroke="#334155"/>)}
-      <text x={X0 - 10} y={yTop - 12} textAnchor="middle" fontSize="15" fontWeight="700" fill={COUL.txt2}>h (cm)</text>
-      <path d={`M${X0 - 8} ${y(hv)} l9 -6 v12 z`} fill={COUL.mod}/>
-      {Number.isFinite(hMesure) && <circle cx={X0 - 10} cy={y(hMesure)} r="5.5" fill={COUL.mes} stroke="#fff" strokeWidth="1.5"/>}
-      {/* robinet en bas à droite et son jet */}
-      <rect x={X0 + L - 2} y={YB - 18} width="28" height="10" rx="3" fill="#64748b"/>
-      <rect x={X0 + L + 18} y={YB - 18} width="8" height="18" rx="2" fill="#475569"/>
-      <g transform={`rotate(${ouvert ? 0 : 90} ${X0 + L + 14} ${YB - 25})`}><rect x={X0 + L + 5} y={YB - 29} width="18" height="7" rx="3" fill={inconnu ? '#94a3b8' : ouvert ? '#16a34a' : '#dc2626'}/></g>
-      <text x={X0 + L + 44} y={YB - 52} textAnchor="middle" fontSize="16" fontWeight="700" fill={COUL.txt2}>robinet</text>
-      {!inconnu && <text x={X0 + L + 44} y={YB - 34} textAnchor="middle" fontSize="14" fill={ouvert ? '#15803d' : '#b91c1c'}>{ouvert ? 'ouvert' : 'fermé'}</text>}
-      {jet && <path className="chl-jet" d={`M${X0 + L + 22} ${YB + 1} Q${X0 + L + 26} ${YB + 10} ${X0 + L + 30} 306`} fill="none" stroke={COUL.eauF} strokeWidth={larg} strokeLinecap="round"/>}
-      {/* capteur de pression (tube au fond) relié à la carte */}
-      <path d={`M${X0 + 16} ${YB - 3} Q${X0 + 16} ${YB + 10} ${X0 + 2} ${YB + 10} L${X0 - 60} ${YB + 10}`} fill="none" stroke="#0f766e" strokeWidth="3"/>
-      <rect x="8" y={YB - 4} width="110" height="28" rx="6" fill="#ccfbf1" stroke="#0f766e" strokeWidth="1.5"/>
-      <text x="63" y={YB + 15} textAnchor="middle" fontSize="15" fontWeight="700" fill="#0f766e">capteur</text>
-      <path d={`M63 ${YB - 4} L63 118`} fill="none" stroke="#0f766e" strokeWidth="2" strokeDasharray="4 3"/>
-      <rect x="8" y="58" width="110" height="60" rx="8" fill="#0e7490" filter="url(#chl-ombre)"/>
-      <text x="63" y="84" textAnchor="middle" fontSize="16" fontWeight="700" fill="#fff">carte</text>
-      <text x="63" y="104" textAnchor="middle" fontSize="14" fill="#cffafe">+ relais</text>
-      <circle cx="104" cy="70" r="5" fill={u ? '#f59e0b' : '#64748b'}/>
-      <path d={`M63 58 L63 18 L${xP + 24} 18 L${xP + 24} 290 L${xP + 16} 290`} fill="none" stroke="#92400e" strokeWidth="1.6" strokeDasharray="4 3" opacity=".7"/>
-    </svg>);
-}
 
 // ───────────────────────── le graphique mesure + modèle ─────────────────────────
 const W = 700;
@@ -223,50 +156,5 @@ export function GrapheBanc({ serie, t0 = 0, modele, duree, vue = 'h', outil = 'l
       </g>}
       {pulse && <circle className="chl-pulse" cx={gx + pw / 2} cy={gh + ph / 2} r="16" fill="none" stroke={COUL.mod} strokeWidth="3"/>}
       <rect x={gx} y={gh} width={pw} height={ph} fill="transparent"/>
-    </svg>);
-}
-
-// ───────────────────────── schémas des cartes « À retenir » ─────────────────────────
-const carte = { width: '100%', maxWidth: 320, display: 'block', margin: '4px auto 6px' };
-export function SvgPentes() {
-  return (
-    <svg viewBox="0 0 300 170" role="img" aria-label="Régulation tout ou rien : le niveau monte à la vitesse v_m quand la pompe est en marche et descend à la vitesse v_d quand elle est arrêtée." style={carte}>
-      <line x1="34" y1="140" x2="286" y2="140" stroke="#334155" strokeWidth="1.5"/><line x1="34" y1="140" x2="34" y2="14" stroke="#334155" strokeWidth="1.5"/>
-      <text x="40" y="24" fontSize="13.5" fontWeight="700" fill="#0f172a">h</text><text x="280" y="160" textAnchor="end" fontSize="13" fontWeight="700" fill="#0f172a">t</text>
-      <polyline points="50,110 130,40 230,110" fill="none" stroke={COUL.mes} strokeWidth="3" strokeLinejoin="round"/>
-      <rect x="50" y="124" width="80" height="9" fill={COUL.pompe}/>
-      <text x="64" y="68" fontSize="13.5" fontWeight="700" fill="#0f172a">v</text><text x="73" y="72" fontSize="10.5" fontWeight="700" fill="#0f172a">m</text>
-      <text x="190" y="68" fontSize="13.5" fontWeight="700" fill="#0f172a">v</text><text x="199" y="72" fontSize="10.5" fontWeight="700" fill="#0f172a">d</text>
-      <text x="90" y="100" textAnchor="middle" fontSize="12" fill={COUL.txt2}>pompe en marche</text>
-      <text x="180" y="100" fontSize="12" fill={COUL.txt2}>pompe arrêtée</text>
-    </svg>);
-}
-export function SvgTorCuve() {
-  const dents = [[40, 118], [92, 40], [150, 118], [202, 40], [260, 118]];
-  return (
-    <svg viewBox="0 0 300 170" role="img" aria-label="Régulation à deux seuils : le niveau monte jusqu’au seuil haut, la pompe s’arrête, il redescend jusqu’au seuil bas, la pompe repart ; montée et descente n’ont pas la même pente." style={carte}>
-      <line x1="34" y1="132" x2="286" y2="132" stroke="#334155" strokeWidth="1.5"/><line x1="34" y1="132" x2="34" y2="14" stroke="#334155" strokeWidth="1.5"/>
-      <text x="40" y="24" fontSize="13.5" fontWeight="700" fill="#0f172a">h</text>
-      <line x1="34" y1="40" x2="286" y2="40" stroke={COUL.haut} strokeWidth="1.8" strokeDasharray="7 5"/><line x1="34" y1="118" x2="286" y2="118" stroke={COUL.bas} strokeWidth="1.8" strokeDasharray="7 5"/>
-      <text x="282" y="34" textAnchor="end" fontSize="12.5" fontWeight="700" fill={COUL.haut}>seuil haut</text>
-      <text x="282" y="112" textAnchor="end" fontSize="12.5" fontWeight="700" fill={COUL.bas}>seuil bas</text>
-      <polyline points={dents.map(p => p.join(',')).join(' ')} fill="none" stroke={COUL.mes} strokeWidth="3" strokeLinejoin="round"/>
-      {[[40, 92], [150, 202]].map(([a, b]) => <rect key={a} x={a} y="142" width={b - a} height="9" fill={COUL.pompe}/>)}
-      <text x="40" y="166" fontSize="12.5" fill={COUL.txt2}>pompe en marche</text>
-    </svg>);
-}
-export function SvgComparer() {
-  const pts = [];
-  for (let i = 0; i <= 22; i++) { const t = i / 22; pts.push([60 + 220 * t, 120 - 92 * (1 - (1 - t) ** 2) + (i % 3 - 1) * 2.2]); }
-  return (
-    <svg viewBox="0 0 300 160" role="img" aria-label="Comparer un modèle à la mesure : l’origine des temps est placée au début d’une phase ; la courbe du modèle part du point mesuré et doit recouvrir les points." style={carte}>
-      <line x1="34" y1="132" x2="286" y2="132" stroke="#334155" strokeWidth="1.5"/><line x1="34" y1="132" x2="34" y2="14" stroke="#334155" strokeWidth="1.5"/>
-      <text x="40" y="24" fontSize="13.5" fontWeight="700" fill="#0f172a">h</text><text x="280" y="152" textAnchor="end" fontSize="13" fontWeight="700" fill="#0f172a">t</text>
-      <line x1="60" y1="18" x2="60" y2="132" stroke="#0f172a" strokeWidth="1.5" strokeDasharray="5 4"/>
-      <text x="64" y="146" fontSize="12.5" fontWeight="700" fill="#0f172a">origine</text>
-      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3" fill={COUL.mes}/>)}
-      <path d="M60 120 Q140 26 280 28" fill="none" stroke={COUL.mod} strokeWidth="3"/>
-      <text x="196" y="58" fontSize="12.5" fontWeight="700" fill={COUL.mod}>modèle</text>
-      <text x="170" y="104" fontSize="12.5" fontWeight="700" fill={COUL.mes}>mesures</text>
     </svg>);
 }

@@ -132,3 +132,15 @@ for (let i = 0; i < 300; i++) {
 }
 ok(Number.isNaN(M.lireNb('abc')) && M.lireNb('2,5') === 2.5 && M.lireNb('2e-3') === 0.002 && M.lireNb('2×10^-3') === 0.002, 'saisies');
 console.log(`chateauLaboModele : ${n} vérifications OK`);
+
+// ajustement automatique : retrouve les débits de la démonstration, et respecte les débits bloqués
+{
+  const M2 = await import('./chateauLaboModele.js');
+  const s = M2.serieDepuis(M2.essaisDemo()[0], M2.colonnes(M2.TITRES_DEMO));
+  const pres = (a, b) => { if (!(Math.abs(a - b) <= 0.1 * b)) throw new Error(`ajustement : ${a} au lieu de ${b}`); };
+  const r = M2.ajuster(s, 400, 19, 20); pres(r.Qp, 92); pres(r.Qs, 46);
+  const rp = M2.ajuster(s, 400, 19, 20, { Qp: 80 }); if (rp.Qp !== 80) throw new Error('pompe bloquée modifiée'); pres(rp.Qs, 46);
+  const rs = M2.ajuster(s, 400, 19, 20, { Qs: 40 }); if (rs.Qs !== 40) throw new Error('robinet bloqué modifié');
+  const sans = M2.ajuster({ ...s, u: s.u.map(() => NaN) }, 400, 19, 20); pres(sans.Qp, 92); pres(sans.Qs, 46);
+  console.log('ajustement automatique OK', r.Qp.toFixed(1), r.Qs.toFixed(1), sans.Qp.toFixed(1), sans.Qs.toFixed(1));
+}
