@@ -213,7 +213,7 @@ const PAR_THEME = {
   SPE: [111, 412, 169, 170, 306, 307, 308, 12, 54, 55, 75, 76, 300, 301, 302, 303, 313, 314, 304],
   QTE: [180, 178, 179, 61, 62, 196, 1, 152, 153, 157, 420, 457],
   STR: [57, 58, 63, 203, 202, 154, 155, 158, 53, 421, 423, 123, 184, 310, 488, 489, 73, 74],
-  AB: [419, 121, 129, 130, 131, 134, 188, 138, 139, 141, 142, 143, 147, 148, 149],
+  AB: [419, 121, 490, 129, 130, 131, 134, 188, 138, 139, 141, 142, 143, 147, 148, 149],
   OX: [477, 481, 478, 479, 156, 132, 133, 292, 293, 294, 305, 350, 351, 378, 29],
   CIN: [424, 122, 125, 187, 309, 311, 312, 376, 377, 441, 443, 446],
   ORG: [102, 354, 355, 356, 422, 172, 173, 210, 241, 186, 137, 145, 144, 92, 318, 319, 320, 93, 94, 95, 96, 97, 98, 99, 439, 438, 437],
@@ -529,6 +529,7 @@ const PRE = {
   484: [],   // 1re STI2D : porte d'entrée, l'irradiance est définie dans la simulation
   488: [],   // Tle STI2D : porte d'entrée, activité et demi-vie sont définies dans la simulation
   489: [],   // Tle STI2D : porte d'entrée, fission, fusion et défaut de masse sont définis dans la simulation
+  490: [],   // Tle STI2D : porte d'entrée, pH et couples acide/base sont définis dans la simulation
   482: [],   // Tle STI2D : porte d’entrée ; λ = c / f est rappelée dans la simulation
   480: [],   // Tle STI2D
   479: ['pile-sti', 'mole'],   // Tle STI2D

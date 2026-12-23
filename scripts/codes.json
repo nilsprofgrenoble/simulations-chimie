@@ -4913,5 +4913,16 @@
  "77:plausible:sti2fis-val-gramme": "VAL1227",
  "77:plausible:sti2fis-val-defaut": "VAL1228",
  "36:sti2fis-defaut": "REA490",
- "36:sti2fis-energie": "REA491"
+ "36:sti2fis-energie": "REA491",
+ "34:sti2acb-sapp-piscine": "SAPP1151",
+ "34:sti2acb-sapp-atelier": "SAPP1152",
+ "37:prevoir:sti2acb-ana-deux": "ANA2047",
+ "37:prevoir:sti2acb-ana-dilution": "ANA2048",
+ "37:prevoir:sti2acb-ana-couple": "ANA2049",
+ "37:prevoir:sti2acb-ana-gaz": "ANA2050",
+ "77:plausible:sti2acb-val-conc": "VAL1229",
+ "77:plausible:sti2acb-val-dilue": "VAL1230",
+ "77:plausible:sti2acb-val-mer": "VAL1231",
+ "36:sti2acb-conc": "REA492",
+ "36:sti2acb-ph": "REA493"
 }
