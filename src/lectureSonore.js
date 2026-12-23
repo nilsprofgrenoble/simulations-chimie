@@ -11,8 +11,8 @@
 import { TEXTES_ORAUX } from './lectureSonoreTextes.js';
 
 export const NIVEAUX_LECTURE = ['TSTL', 'BTS'];
-// Phase de déploiement : simulations dont les enregistrements existent (141 ; chapitres TSTL Contrôle des systèmes, Régulation, Transferts thermiques). Mettre null pour ouvrir à tous les parcours des niveaux ci-dessus.
-export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89, 78, 460, 8, 15, 33, 316, 317, 315, 429, 26, 27, 28, 17, 42, 41, 43, 7];
+// Phase de déploiement : simulations dont les enregistrements existent (141 ; TSTL « Systèmes et procédés » ; TSTL « Chimie et développement durable »). Mettre null pour ouvrir à tous les parcours des niveaux ci-dessus.
+export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89, 78, 460, 8, 15, 33, 316, 317, 315, 429, 26, 27, 28, 17, 42, 41, 43, 7, 309, 311, 312, 147, 148, 149, 85, 255, 256, 257, 258, 292, 293, 294, 295, 297, 298, 350, 351, 306, 307, 308, 86, 92, 90, 318, 319, 320];
 export const niveauxSim = {};      // id → niveau, rempli par App (comme nomsSim dans suivi.js)
 
 export function lectureActivee(simId, niveaux = niveauxSim, test = SIMS_TEST_LECTURE) {
@@ -84,7 +84,7 @@ function unitesComposees(expr) {
 }
 
 // Éléments chimiques usuels (pour ne lire comme une formule que ce qui en est une)
-const ELEMENTS = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'As', 'Se', 'Br', 'Rb', 'Sr', 'Ag', 'Cd', 'Sn', 'I', 'Ba', 'Pt', 'Au', 'Hg', 'Pb']
+const ELEMENTS = ['H', 'He', 'Li', 'Be', 'B', 'C', 'N', 'O', 'F', 'Ne', 'Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar', 'K', 'Ca', 'Ti', 'V', 'Cr', 'Mn', 'Fe', 'Co', 'Ni', 'Cu', 'Zn', 'As', 'Se', 'Br', 'Rb', 'Sr', 'Ag', 'Ce', 'Cd', 'Sn', 'I', 'Ba', 'Pt', 'Au', 'Hg', 'Pb']
   .sort((a, b) => b.length - a.length);
 const EL = `(?:${ELEMENTS.join('|')})`;
 const MOTIF_FORMULE = new RegExp(`^(?:(?:${EL}|\\((?:${EL}(?:[₀-₉]+|\\d+)?)+\\))(?:[₀-₉]+|\\d+)?)+([⁰¹²³⁴⁵⁶⁷⁸⁹]*[⁺⁻])?$`);
@@ -126,7 +126,7 @@ const LECTURES_FIXES = {
   Tmarche: 'té marche', tmarche: 'té marche', Rmin: 'erre min', 'Rplâtre': 'erre plâtre', Rbrique: 'erre brique', Tchaud: 'té chaud', Tfroid: 'té froid',
   Tm: 'té emme', Ti: 'té i', Ta: 'té a', Tc: 'té cé', Tf: 'té effe', Text: 'té exte', Kp: 'ka pé',
   COP: 'cop', COPmax: 'cop max', EER: 'e e erre', PAC: 'pac', TOR: 'tor', MAX: 'max', PAS: 'pas', PI: 'pé i', ES: 'e esse', TP: 'té pé', PF: 'pé froid', PC: 'pé chaud', TD: 'té dé', ABS: 'a bé esse',
-  HClO: 'ache cé elle o', meau: 'emme eau', Ceau: 'cé eau', delay: 'délai', mole: 'molle', moles: 'molle', millimole: 'millimolle', millimoles: 'millimolle', molaire: 'molère', molaires: 'molère', équimolaire: 'équimolère', équimolaires: 'équimolère', Arduino: 'ardouino', 'θmoy': 'thêta moyen',
+  HClO: 'ache cé elle o', Ks: 'ka esse', VE: 'vé e', cA: 'cé a', cB: 'cé bé', Veq: 'vé équivalent', 'Véq': 'vé équivalent', meau: 'emme eau', Ceau: 'cé eau', delay: 'délai', mole: 'molle', moles: 'molle', millimole: 'millimolle', millimoles: 'millimolle', molaire: 'molère', molaires: 'molère', équimolaire: 'équimolère', équimolaires: 'équimolère', Arduino: 'ardouino', 'θmoy': 'thêta moyen',
 };
 const RE_LECTURES_FIXES = new RegExp(`(?<![\\p{L}\\d_'’])(?:${Object.keys(LECTURES_FIXES).sort((a, b) => b.length - a.length).join('|')})(?![\\p{L}\\d_])`, 'gu');
 
@@ -204,7 +204,7 @@ export function prononcer(texteAffiche) {
   // 2b. Lettres isolées (variables : T, Q, R, Y…), lettre + chiffre (T1, T2), lettres grecques, crochets de concentration, signes restants
   t = t.replace(/(?<![\p{L}\d_'])([A-Z])(\d+)(?![\p{L}\d])/gu, (_, l, n) => `${lettres(l)} ${n}`);
   t = t.replace(/(?<![\p{L}\d_'])([A-Z])(?![\p{L}\d_']|\s+a-t-)/gu, (_, l) => lettres(l));
-  t = t.replace(/λ/g, ' lambda ').replace(/θ/g, ' thêta ').replace(/φ/g, ' phi ').replace(/π/g, ' pi ').replace(/′/g, ' prime').replace(/″/g, ' seconde');
+  t = t.replace(/E°/g, 'e zéro ').replace(/σ/g, ' sigma ').replace(/α/g, ' alpha ').replace(/τ/g, ' tau ').replace(/η/g, ' êta ').replace(/λ/g, ' lambda ').replace(/θ/g, ' thêta ').replace(/φ/g, ' phi ').replace(/π/g, ' pi ').replace(/′/g, ' prime').replace(/″/g, ' seconde');
   t = t.replace(/\[([^\]]+)\]/g, ' concentration en $1 ').replace(/⬜/g, ', ').replace(/_/g, ' ').replace(/…/g, '.');
   t = t.replace(/(\d)\s*°(?![A-Za-z])/g, '$1 degrés');
   t = t.replace(/(\d+(?:\s*–\s*\d+){2,})/g, m => m.replace(/\s*–\s*/g, ', ')).replace(/(\d)\s*–\s*(\d)/g, '$1 à $2').replace(/\s–\s/g, ', ');
