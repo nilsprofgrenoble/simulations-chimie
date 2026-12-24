@@ -243,6 +243,8 @@ export default {
       refs: ['37:prevoir:sti1em-ana-uv'] },
   ],
   'sti1-son': [
+    { id: 'sti1tpus-mesure', nom: 'TP : ultrasons et obstacles', capacite: 'Mesurer les grandeurs d’une onde ultrasonore ; observer transmission, réflexion, absorption ; mettre en œuvre un guide d’onde.',
+      refs: ['34:sti1tpus-sapp-recul', '34:sti1tpus-sapp-parking', '37:prevoir:sti1tpus-ana-distance', '37:prevoir:sti1tpus-ana-dix', '37:prevoir:sti1tpus-ana-metal', '37:prevoir:sti1tpus-ana-tube', '77:plausible:sti1tpus-val-c', '77:plausible:sti1tpus-val-lambda', '77:plausible:sti1tpus-val-echo', '36:sti1tpus-retard', '36:sti1tpus-echo'] },
     { id: 'sti1son-propagation', nom: 'Propagation et milieux', capacite: 'Énoncer qu’un milieu matériel est nécessaire ; évaluer la célérité du son dans l’air, l’eau, un métal ; déterminer des distances à partir de la propagation d’un signal, avec ou sans réflexion.',
       refs: ['37:prevoir:sti1son-ana-milieux', '77:plausible:sti1son-val-tonnerre', '77:plausible:sti1son-val-echo', '34:sti1son-sapp-sonar', '36:sti1son-echo'] },
     { id: 'sti1son-perception', nom: 'Hauteur et intensité', capacite: 'Associer qualitativement fréquence et amplitude à la hauteur et à l’intensité d’un son ; citer les limites du domaine audible.',

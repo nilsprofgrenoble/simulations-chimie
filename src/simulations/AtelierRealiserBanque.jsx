@@ -3916,6 +3916,24 @@ function genSti2dilPh() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti2Dil', titre: 'La mesure', objet: 'ph' }} />, questions: [q1, q2], retenir: ['[H₃O⁺] = 10^(−pH).', 'Diluer 10 fois ajoute 1 au pH d’un acide.'] };
 }
+// Sim 512 (première STI2D) : TP ultrasons
+function genSti1tpusRetard() {
+  const d = tire([34, 51, 68, 85, 102, 136]), dt = d / 34000, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const intro = <>Une salve ultrasonore parcourt <b>{d}{NB}cm</b> entre l’émetteur et le récepteur. Le retard mesuré à l’oscilloscope est de <b>{g(dt * 1000)}{NB}ms</b>.</>;
+  const q1 = { id: 'c0', type: 'num', q: <>Calculez la <b>célérité</b> du son.</>, unite: 'm/s', vrai: 340, tolRel: 0.02, csMin: 2, aide: <>Distance en mètres divisée par la durée en secondes.</>, pieges: [[34, 'Convertissez les centimètres en mètres.'], [0.34, 'La durée est en millisecondes.']], expl: <>c = <Frac haut={`${g(d / 100)} m`} bas={`${g(dt)} s`}/> ≈ <b>340{NB}m/s</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>À 40{NB}kHz, quelle est la <b>longueur d’onde</b> ?</>, unite: 'mm', vrai: 8.5, tolRel: 0.02, csMin: 2, aide: <>λ = c divisé par f.</>, pieges: [[8500, 'f doit être en hertz.'], [0.0085, 'La réponse est en millimètres.']], expl: <>λ = <Frac haut="340 m/s" bas="40 000 Hz"/> = <b>8,5{NB}mm</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Us', titre: 'Le montage', objet: 'delai' }} />, questions: [q1, q2], retenir: ['c = d divisée par Δt.', 'λ = c divisée par f.'] };
+}
+function genSti1tpusEcho() {
+  const dt = tire([2, 3, 4, 5, 8]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const total = 340 * dt / 1000;
+  const intro = <>Un capteur reçoit un écho <b>{dt}{NB}ms</b> après l’émission. La célérité du son est de 340{NB}m/s.</>;
+  const q1 = { id: 'e0', type: 'num', q: <>Quelle distance la salve a-t-elle <b>parcourue au total</b> ?</>, unite: 'm', vrai: total, tolRel: 0.02, csMin: 2, aide: <>Célérité multipliée par la durée en secondes.</>, pieges: [[340 * dt, 'La durée est en millisecondes.']], expl: <>340 × {g(dt / 1000)} = <b>{g(total)}{NB}m</b>.</> };
+  const q2 = { id: 'e1', type: 'num', q: <>À quelle <b>distance</b> se trouve l’obstacle ?</>, unite: 'm', vrai: total / 2, tolRel: 0.02, csMin: 2, aide: <>L’écho fait l’aller et le retour.</>, pieges: [[total, 'C’est l’aller et le retour.'], [total * 2, 'Divisez au lieu de multiplier.']], expl: <><Frac haut={`${g(total)} m`} bas="2"/> = <b>{g(total / 2)}{NB}m</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Us', titre: 'Le montage', objet: 'delai' }} />, questions: [q1, q2], retenir: ['Écho : aller et retour.', 'd = c × Δt, puis divisé par 2.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11764,6 +11782,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2tb-autonomie', groupe: 'Formules', titre: 'Autonomie à partir de relevés (Tle STI2D)', gen: genSti2tbAutonomie, domaine: 'TP relevés au tableur (Tle STI2D)' },
   { id: 'sti2dil-volume', groupe: 'Formules', titre: 'Préparer une dilution (Tle STI2D)', gen: genSti2dilVolume, domaine: 'TP pH et dilution (Tle STI2D)' },
   { id: 'sti2dil-ph', groupe: 'Formules', titre: 'Prévoir le pH après dilution (Tle STI2D)', gen: genSti2dilPh, domaine: 'TP pH et dilution (Tle STI2D)' },
+  { id: 'sti1tpus-retard', groupe: 'Formules', titre: 'Mesurer une célérité (1re STI2D)', gen: genSti1tpusRetard, domaine: 'TP ultrasons et guide d’onde (1re STI2D)' },
+  { id: 'sti1tpus-echo', groupe: 'Formules', titre: 'Distance par un écho (1re STI2D)', gen: genSti1tpusEcho, domaine: 'TP ultrasons et guide d’onde (1re STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },

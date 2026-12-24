@@ -252,6 +252,7 @@ export const DESCRIPTIONS = {
   "TP : résistivité, indice, résistance thermique": "1re STI2D : mesurer la résistivité d’un fil, l’indice d’un bloc transparent et la résistance thermique d’une plaque, puis identifier le matériau.",
   "TP : traiter des relevés au tableur": "Tle STI2D : calculer puissances et énergies à partir de relevés avec un tableur ou un programme Python, puis estimer une autonomie.",
   "TP : mesurer un pH, réaliser une dilution": "Tle STI2D : étalonner un pH-mètre, mesurer un pH, préparer une solution diluée à la pipette et à la fiole jaugées, prévoir et vérifier le pH.",
+  "TP : ultrasons, obstacles et guide d’onde": "1re STI2D : mesurer la célérité des ultrasons de deux façons, observer réflexion, transmission et absorption, puis guider l’onde dans un tube.",
   "Sous pression : surfaces, profondeur et manomètres": "Tle STI2D : force pressante et pression, loi de l’hydrostatique, pression absolue et relative.",
   "Du réseau à la prise : transformateur et pertes en ligne": "Tle STI2D : transport et distribution, rôles du transformateur, rapport de transformation, rendement, tension élevée et pertes en ligne.",
   "Protéger les personnes et le matériel": "Tle STI2D : seuils de dangerosité du courant, différentiel, fusible et disjoncteur, isolation et très basse tension.",

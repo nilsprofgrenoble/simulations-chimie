@@ -180,8 +180,8 @@ const CHAPITRES_1STI2D = [
   { id: 'sti1-materiaux', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🧱 Propriétés des matériaux et organisation de la matière', sims: [494, 154, 102, 152, 153, 360, 508], domaines: ['Matériaux et propriétés (1re STI2D)', 'TP propriétés des matériaux (1re STI2D)'] },
   { id: 'sti1-combustions', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [483], domaines: ['Équations de combustion et carburants (1re STI2D)'] },
   { id: 'sti1-redox', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction, corrosion des matériaux, piles', sims: [477, 481], domaines: ['Pile et transfert d’électrons (1re STI2D)', 'Corrosion et protection des métaux (1re STI2D)'] },
-  { id: 'sti1-onde', niveau: '1STI2D', rubrique: 'Ondes et information', label: '🌊 Notion d’onde', sims: [491], domaines: ['Notion d’onde (1re STI2D)'] },
-  { id: 'sti1-son', niveau: '1STI2D', rubrique: 'Ondes et information', label: '🔊 Ondes sonores', sims: [491], domaines: ['Ondes sonores (1re STI2D)'] },
+  { id: 'sti1-onde', niveau: '1STI2D', rubrique: 'Ondes et information', label: '🌊 Notion d’onde', sims: [491, 512], domaines: ['Notion d’onde (1re STI2D)'] },
+  { id: 'sti1-son', niveau: '1STI2D', rubrique: 'Ondes et information', label: '🔊 Ondes sonores', sims: [491, 512], domaines: ['Ondes sonores (1re STI2D)', 'TP ultrasons et guide d’onde (1re STI2D)'] },
   { id: 'sti1-em', niveau: '1STI2D', rubrique: 'Ondes et information', label: '📡 Ondes électromagnétiques', sims: [493], domaines: ['Ondes électromagnétiques (1re STI2D)'] },
 ];
 
