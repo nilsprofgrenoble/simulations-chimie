@@ -203,7 +203,7 @@ const CHAPITRES_TSTI2D = [
   { id: 'sti2-acido-basique', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧪 Réactions chimiques acido-basiques', sims: [490, 510], domaines: ['Acides, bases et pH (Tle STI2D)', 'TP pH et dilution (Tle STI2D)'] },
   { id: 'sti2-onde', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '〰️ Notion d’onde', sims: [474], domaines: ['Spectre d’un signal périodique (Tle STI2D)'] },
   { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [474, 475, 476], domaines: ['Spectre d’un signal périodique (Tle STI2D)', 'Niveau sonore et audition (Tle STI2D)', 'Isolation acoustique (Tle STI2D)'] },
-  { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [482], domaines: ['Ondes électromagnétiques et antennes (Tle STI2D)'] },
+  { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [482, 516], domaines: ['Ondes électromagnétiques et antennes (Tle STI2D)', 'TP transmission d’un message (Tle STI2D)'] },
 ];
 // ─── Première STL, biochimie-biologie (enseignement commun aux deux séries de STL), EN PRÉPARATION : visible du seul administrateur (src/niveauxBrouillon.js) ───
 // Pilote du 24 déc. 2026. Identifiants « bb1-… », à ne jamais renommer.

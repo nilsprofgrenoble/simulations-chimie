@@ -3991,6 +3991,25 @@ function genSti2tptfRendement() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti2Tf', titre: 'Le transformateur' }} />, questions: [q1, q2], retenir: ['η = P₂ divisée par P₁.', 'Les pertes chauffent le transformateur.'] };
 }
+// Sim 516 (terminale STI2D) : TP transmission d'un message
+function genSti2tpirDuree() {
+  const octets = tire([500, 1000, 2000, 5000]), debit = tire([2000, 4000, 8000, 10000]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const bits = octets * 8, t = bits / debit;
+  const intro = <>On envoie un fichier de <b>{g(octets)}{NB}octets</b> (1{NB}octet = 8{NB}bits) à <b>{g(debit)}{NB}bit/s</b>.</>;
+  const q1 = { id: 'd0', type: 'num', q: <>Combien de <b>bits</b> contient le fichier ?</>, unite: 'bits', vrai: bits, tolRel: 0.005, csMin: 2, aide: <>Nombre d’octets × 8.</>, pieges: [[octets / 8, 'On multiplie par 8.']], expl: <>{g(octets)} × 8 = <b>{g(bits)}{NB}bits</b>.</> };
+  const q2 = { id: 'd1', type: 'num', q: <>Quelle est la <b>durée</b> de l’envoi ?</>, unite: 's', vrai: t, tolRel: 0.02, csMin: 2, aide: <>Nombre de bits divisé par le débit.</>, pieges: [[octets / debit, 'Convertissez les octets en bits.'], [debit / bits, 'Le rapport est inversé.']], expl: <>t = <Frac haut={`${g(bits)} bits`} bas={`${g(debit)} bit/s`}/> = <b>{g(t)}{NB}s</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Ir', titre: 'La liaison', support: 'fibre' }} />, questions: [q1, q2], retenir: ['1 octet = 8 bits.', 't = N divisé par D.'] };
+}
+function genSti2tpirOnde() {
+  const f = tire([100, 150, 300, 433, 600, 900]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const l = 3e8 / (f * 1e6);
+  const intro = <>Un module radio émet à <b>{f}{NB}MHz</b>. La célérité des ondes électromagnétiques est de 3,0{NB}×{NB}10⁸{NB}m/s.</>;
+  const q1 = { id: 'o0', type: 'num', q: <>Calculez la <b>longueur d’onde</b>.</>, unite: 'm', vrai: l, tolRel: 0.03, csMin: 2, aide: <>λ = c divisé par f, avec f en hertz.</>, pieges: [[3e8 / f, 'Convertissez les MHz en Hz.'], [f * 1e6 / 3e8, 'Le rapport est inversé.']], expl: <>λ = <Frac haut="3,0 × 10⁸ m/s" bas={`${f} × 10⁶ Hz`}/> ≈ <b>{g(Math.round(l * 1000) / 1000)}{NB}m</b>.</> };
+  const q2 = { id: 'o1', type: 'num', q: <>Une antenne « quart d’onde » mesure λ divisé par 4. Quelle <b>longueur</b> en cm ?</>, unite: 'cm', vrai: l * 25, tolRel: 0.03, csMin: 2, aide: <>Divisez λ par 4, puis convertissez en cm.</>, pieges: [[l / 4, 'La réponse est en centimètres.'], [l * 100, 'Divisez aussi par 4.']], expl: <>{g(Math.round(l * 1000) / 1000)}{NB}m divisé par 4 = <b>{g(Math.round(l * 250) / 10)}{NB}cm</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Ir', titre: 'La liaison radio', support: 'radio' }} />, questions: [q1, q2], retenir: ['λ = c divisé par f.', 'Antenne quart d’onde : λ divisé par 4.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11847,6 +11866,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1tpmv-accel', groupe: 'Formules', titre: 'Accélération mesurée (STI2D)', gen: genSti1tpmvAccel, domaine: 'TP pointage d’un film (STI2D)' },
   { id: 'sti2tptf-rapport', groupe: 'Formules', titre: 'Rapport de transformation (Tle STI2D)', gen: genSti2tptfRapport, domaine: 'TP transformateur (Tle STI2D)' },
   { id: 'sti2tptf-rendement', groupe: 'Formules', titre: 'Rendement d’un transformateur (Tle STI2D)', gen: genSti2tptfRendement, domaine: 'TP transformateur (Tle STI2D)' },
+  { id: 'sti2tpir-duree', groupe: 'Formules', titre: 'Durée d’une transmission (Tle STI2D)', gen: genSti2tpirDuree, domaine: 'TP transmission d’un message (Tle STI2D)' },
+  { id: 'sti2tpir-onde', groupe: 'Formules', titre: 'Onde d’une liaison radio (Tle STI2D)', gen: genSti2tpirOnde, domaine: 'TP transmission d’un message (Tle STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },

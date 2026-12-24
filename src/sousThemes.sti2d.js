@@ -11,6 +11,8 @@ export default {
       refs: ['77:plausible:sti2spec-val-enregistreur'] },
   ],
   'sti2-em': [
+    { id: 'sti2tpir-mesure', nom: 'TP : transmettre un message', capacite: 'Mettre en œuvre une transmission d’informations par infrarouge, onde radio ou fibre optique.',
+      refs: ['34:sti2tpir-sapp-alarme', '34:sti2tpir-sapp-hopital', '37:prevoir:sti2tpir-ana-ir', '37:prevoir:sti2tpir-ana-pli', '37:prevoir:sti2tpir-ana-loin', '37:prevoir:sti2tpir-ana-code', '77:plausible:sti2tpir-val-ir', '77:plausible:sti2tpir-val-t', '77:plausible:sti2tpir-val-l', '36:sti2tpir-duree', '36:sti2tpir-onde'] },
     { id: 'sti2ant-domaines', nom: 'Longueur d’onde et domaines des ondes', capacite: 'Positionner les domaines fréquentiels des ondes utilisés en communication sur une échelle de fréquence ou de longueur d’onde, à partir de données fournies.',
       refs: ['34:sti2ant-sapp-echelle', '77:plausible:sti2ant-val-drone', '36:sti2ant-calcul'] },
     { id: 'sti2ant-antenne', nom: 'Fréquence et taille d’une antenne', capacite: 'Relier le domaine de fréquence exploité à la dimension des antennes utilisées.',

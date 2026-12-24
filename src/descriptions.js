@@ -256,6 +256,7 @@ export const DESCRIPTIONS = {
   "TP : bilan thermique d’une enceinte": "1re STI2D : mesurer des températures, chauffer une enceinte jusqu’au régime stationnaire et faire son bilan thermique.",
   "TP : pointer un film, vitesses et accélérations": "STI2D : étalonner un film, pointer un chariot image par image, puis mesurer sa vitesse et son accélération.",
   "TP : mesurer un transformateur": "Tle STI2D : mesurer le rapport de transformation à vide et le rendement en charge d’un transformateur, avec voltmètres, ampèremètre et wattmètre.",
+  "TP : transmettre par infrarouge, radio ou fibre": "Tle STI2D : envoyer un message codé par infrarouge, par radio et par fibre optique, ajouter des obstacles et comparer les supports.",
   "Sous pression : surfaces, profondeur et manomètres": "Tle STI2D : force pressante et pression, loi de l’hydrostatique, pression absolue et relative.",
   "Du réseau à la prise : transformateur et pertes en ligne": "Tle STI2D : transport et distribution, rôles du transformateur, rapport de transformation, rendement, tension élevée et pertes en ligne.",
   "Protéger les personnes et le matériel": "Tle STI2D : seuils de dangerosité du courant, différentiel, fusible et disjoncteur, isolation et très basse tension.",

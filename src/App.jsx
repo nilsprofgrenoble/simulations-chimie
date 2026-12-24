@@ -106,6 +106,7 @@ const SimulationUltrasonsSti1 = paresseux(() => import("./simulations/Sti1Us"), 
 const SimulationEnceinteSti1 = paresseux(() => import("./simulations/Sti1En"), "SimulationEnceinteSti1");
 const SimulationPointageSti = paresseux(() => import("./simulations/Sti1Mv"), "SimulationPointageSti");
 const SimulationTransfoSti2 = paresseux(() => import("./simulations/Sti2Tf"), "SimulationTransfoSti2");
+const SimulationTransmissionSti2 = paresseux(() => import("./simulations/Sti2Ir"), "SimulationTransmissionSti2");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1056,6 +1057,7 @@ const SIMULATIONS = [
   { id:474, label:"Spectre d’un signal périodique : fondamental, harmoniques et timbre", niveau:"TSTI2D", icon:"🎹", color:"#0e7490", component: SimulationSpectreSti2d },   // Tle STI2D
   { id:475, label:"Niveau sonore : décibels, oreille et protection auditive", niveau:"TSTI2D", icon:"🔊", color:"#4338ca", component: SimulationNiveauSti2d },   // Tle STI2D
   { id:482, label:"Ondes électromagnétiques : longueur d’onde, domaines et taille d’une antenne", niveau:"TSTI2D", icon:"📡", color:"#0369a1", component: SimulationAntennesSti2d },   // Tle STI2D
+  { id:516, label:"TP : transmettre par infrarouge, radio ou fibre", niveau:"TSTI2D", icon:"📨", color:"#b45309", component: SimulationTransmissionSti2 },
   { id:480, label:"Pile ou accumulateur ? Énergie stockée et choix d’une batterie", niveau:"TSTI2D", icon:"🔋", color:"#1d4ed8", component: SimulationChoixSti2d },   // Tle STI2D
   { id:479, label:"Accumulateur : décharge, charge et bilan de matière", niveau:"TSTI2D", icon:"🔋", color:"#6d28d9", component: SimulationAccuSti2d },   // Tle STI2D
   { id:478, label:"Pile à combustible : du dihydrogène à l’électricité", niveau:"TSTI2D", icon:"💧", color:"#0f766e", component: SimulationPacSti2d },   // Tle STI2D

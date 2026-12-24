@@ -5233,5 +5233,16 @@
  "77:plausible:sti2tptf-val-m": "VAL1314",
  "77:plausible:sti2tptf-val-u": "VAL1315",
  "36:sti2tptf-rapport": "REA540",
- "36:sti2tptf-rendement": "REA541"
+ "36:sti2tptf-rendement": "REA541",
+ "34:sti2tpir-sapp-alarme": "SAPP1217",
+ "34:sti2tpir-sapp-hopital": "SAPP1218",
+ "37:prevoir:sti2tpir-ana-ir": "ANA2164",
+ "37:prevoir:sti2tpir-ana-pli": "ANA2165",
+ "37:prevoir:sti2tpir-ana-loin": "ANA2166",
+ "37:prevoir:sti2tpir-ana-code": "ANA2167",
+ "77:plausible:sti2tpir-val-ir": "VAL1316",
+ "77:plausible:sti2tpir-val-t": "VAL1317",
+ "77:plausible:sti2tpir-val-l": "VAL1318",
+ "36:sti2tpir-duree": "REA542",
+ "36:sti2tpir-onde": "REA543"
 }

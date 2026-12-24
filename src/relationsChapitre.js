@@ -1009,6 +1009,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "m = frac(E|PC)",
   ],
   'sti2-em': [
+    "t = N divisé par D",
     "λ = frac(c|f)",
     "f = frac(c|λ)",
     "ℓ = frac(λ|4)",
