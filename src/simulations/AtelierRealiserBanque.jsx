@@ -3934,6 +3934,25 @@ function genSti1tpusEcho() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Us', titre: 'Le montage', objet: 'delai' }} />, questions: [q1, q2], retenir: ['Écho : aller et retour.', 'd = c × Δt, puis divisé par 2.'] };
 }
+// Sim 513 (première STI2D) : TP bilan thermique d'une enceinte
+function genSti1tpenBilan() {
+  const U = tire([6, 9, 12, 15]), I = U / 6, P = U * I, ext = tire([10, 15, 20]), dT = tire([10, 15, 20, 30]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const R = dT / P;
+  const intro = <>La résistance chauffante d’une enceinte est sous <b>{U}{NB}V</b> et parcourue par <b>{g(I)}{NB}A</b>. En régime stationnaire : dedans <b>{ext + dT}{NB}°C</b>, dehors <b>{ext}{NB}°C</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Quel <b>flux</b> sort par la paroi ?</>, unite: 'W', vrai: P, tolRel: 0.02, csMin: 2, aide: <>Il égale la puissance apportée, U × I.</>, pieges: [[U / I, 'Multipliez U par I.']], expl: <>Φ = U × I = <b>{g(P)}{NB}W</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>résistance thermique</b> de l’enceinte.</>, unite: 'K·W⁻¹', vrai: R, tolRel: 0.03, csMin: 2, aide: <>Écart de température divisé par le flux.</>, pieges: [[1 / R, 'Le rapport est inversé.'], [(ext + dT) / P, 'Prenez l’écart de température.']], expl: <>R = <Frac haut={`${dT} K`} bas={`${g(P)} W`}/> ≈ <b>{g(R)}{NB}K·W⁻¹</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1En', titre: 'L’enceinte', objet: 'enceinte' }} />, questions: [q1, q2], retenir: ['Stationnaire : puissance apportée = flux perdu.', 'R = écart de température divisé par le flux.'] };
+}
+function genSti1tpenChauffe() {
+  const R = tire([0.5, 0.8, 1, 1.25, 2]), dT = tire([10, 15, 20, 25]), h = tire([2, 3, 5, 10]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const P = dT / R, E = P * h * 3600 / 1000;
+  const intro = <>Une enceinte de résistance thermique <b>{g(R)}{NB}K·W⁻¹</b> doit rester <b>{dT}{NB}°C</b> plus chaude que dehors pendant <b>{h}{NB}h</b>.</>;
+  const q1 = { id: 'q0', type: 'num', q: <>Quelle <b>puissance</b> fournir ?</>, unite: 'W', vrai: P, tolRel: 0.03, csMin: 2, aide: <>Écart de température divisé par R.</>, pieges: [[dT * R, 'Divisez l’écart par R.']], expl: <>P = <Frac haut={`${dT} K`} bas={`${g(R)} K·W⁻¹`}/> ≈ <b>{g(P)}{NB}W</b>.</> };
+  const q2 = { id: 'q1', type: 'num', q: <>Quelle <b>énergie</b> consommée, en kJ ?</>, unite: 'kJ', vrai: E, tolRel: 0.03, csMin: 2, aide: <>E = P × durée en secondes.</>, pieges: [[P * h, 'La durée doit être en secondes.'], [E * 1000, 'La réponse est en kilojoules.']], expl: <>E = {g(P)} × {h * 3600} s ≈ <b>{g(E)}{NB}kJ</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1En', titre: 'L’enceinte', objet: 'enceinte' }} />, questions: [q1, q2], retenir: ['Φ = écart de température divisé par R.', 'E = P × Δt.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11784,6 +11803,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2dil-ph', groupe: 'Formules', titre: 'Prévoir le pH après dilution (Tle STI2D)', gen: genSti2dilPh, domaine: 'TP pH et dilution (Tle STI2D)' },
   { id: 'sti1tpus-retard', groupe: 'Formules', titre: 'Mesurer une célérité (1re STI2D)', gen: genSti1tpusRetard, domaine: 'TP ultrasons et guide d’onde (1re STI2D)' },
   { id: 'sti1tpus-echo', groupe: 'Formules', titre: 'Distance par un écho (1re STI2D)', gen: genSti1tpusEcho, domaine: 'TP ultrasons et guide d’onde (1re STI2D)' },
+  { id: 'sti1tpen-bilan', groupe: 'Formules', titre: 'Bilan d’une enceinte (1re STI2D)', gen: genSti1tpenBilan, domaine: 'TP bilan thermique (1re STI2D)' },
+  { id: 'sti1tpen-chauffe', groupe: 'Formules', titre: 'Puissance de chauffage (1re STI2D)', gen: genSti1tpenChauffe, domaine: 'TP bilan thermique (1re STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },

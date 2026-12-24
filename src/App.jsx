@@ -103,6 +103,7 @@ const SimulationMesuresMatSti1 = paresseux(() => import("./simulations/Sti1Me"),
 const SimulationTableurSti2 = paresseux(() => import("./simulations/Sti2Tb"), "SimulationTableurSti2");
 const SimulationDilutionSti2 = paresseux(() => import("./simulations/Sti2Dil"), "SimulationDilutionSti2");
 const SimulationUltrasonsSti1 = paresseux(() => import("./simulations/Sti1Us"), "SimulationUltrasonsSti1");
+const SimulationEnceinteSti1 = paresseux(() => import("./simulations/Sti1En"), "SimulationEnceinteSti1");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1088,6 +1089,7 @@ const SIMULATIONS = [
   { id:503, label:"La digestion de l’amidon par l’amylase", niveau:"1BB", icon:"🧬", color:"#2b5f9a", component: SimulationAmylase },   // 1re STL biochimie-biologie, niveau en préparation (src/niveauxBrouillon.js)
   { id:511, label:"La régulation de la glycémie", niveau:"1BB", icon:"🩸", color:"#2b5f9a", component: SimulationGlycemie },   // 1re STL biochimie-biologie, niveau en préparation (src/niveauxBrouillon.js)
   { id:467, label:"Chaleur, glaçon et changement d’état : capacité thermique et énergie massique", niveau:"1STI2D", icon:"🧊", color:"#b45309", component: SimulationChaleurSti1 },   // 1re STI2D
+  { id:513, label:"TP : bilan thermique d’une enceinte", niveau:"1STI2D", icon:"🌡️", color:"#b45309", component: SimulationEnceinteSti1 },
   { id:470, label:"Principe fondamental de la dynamique : accélération et résistance de l’air", niveau:"TSTI2D", icon:"🚗", color:"#0369a1", component: SimulationPfdSti2d },   // Tle STI2D
   { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },

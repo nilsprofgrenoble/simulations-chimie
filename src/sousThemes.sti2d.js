@@ -75,6 +75,8 @@ export default {
       refs: ['37:prevoir:sti1f-ana-camions', '37:prevoir:sti1f-ana-rampe', '77:plausible:sti1f-val-autoroute', '77:plausible:sti1f-val-manege'] },
   ],
   'sti1-interne': [
+    { id: 'sti1tpen-mesure', nom: 'TP : bilan d’une enceinte', capacite: 'Mesurer des températures ; réaliser expérimentalement le bilan thermique d’une enceinte en régime stationnaire.',
+      refs: ['34:sti1tpen-sapp-couveuse', '34:sti1tpen-sapp-frigo', '37:prevoir:sti1tpen-ana-dehors', '37:prevoir:sti1tpen-ana-double', '37:prevoir:sti1tpen-ana-courbe', '37:prevoir:sti1tpen-ana-sonde', '77:plausible:sti1tpen-val-kelvin', '77:plausible:sti1tpen-val-flux', '77:plausible:sti1tpen-val-r', '36:sti1tpen-bilan', '36:sti1tpen-chauffe'] },
     { id: 'sti1c-temperature', nom: 'Température, agitation et énergie interne', capacite: 'Associer qualitativement la température d’un corps à l’agitation interne de ses constituants microscopiques. Convertir en kelvin, une température exprimée en degré Celsius et réciproquement.',
       refs: ['37:prevoir:sti1c-ana-kelvin'] },
     { id: 'sti1c-capacite', nom: 'Variation d’énergie interne et capacité thermique massique', capacite: 'Exprimer et calculer la variation d’énergie interne d’un solide ou d’un liquide lors d’une variation de température. Définir et exploiter la capacité thermique massique.',
