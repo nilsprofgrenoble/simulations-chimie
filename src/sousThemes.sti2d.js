@@ -91,6 +91,12 @@ export default {
       refs: ['77:plausible:sti2pv-val-rendement', '77:plausible:sti2pv-val-capteur', '36:sti2pv-rendement'] },
   ],
   'sti2-materiaux': [
+    { id: 'sti2etat-liaisons', nom: 'Changements d’état et liaisons hydrogène', capacite: 'Associer, dans le cas de l’eau, un changement d’état à l’établissement ou à la rupture de liaisons hydrogène entre molécules.',
+      refs: ['37:prevoir:sti2etat-ana-liaisons'] },
+    { id: 'sti2etat-diagramme', nom: 'Diagramme d’état', capacite: 'Utiliser un diagramme d’état (P, T) pour déterminer l’état final d’un fluide lors d’une transformation physique d’un corps pur.',
+      refs: ['34:sti2etat-sapp-autocuiseur', '37:prevoir:sti2etat-ana-pression', '77:plausible:sti2etat-val-vide'] },
+    { id: 'sti2etat-energie', nom: 'Énergie d’un changement d’état', capacite: 'Établir un bilan énergétique ; utiliser l’énergie massique de changement d’état et les capacités thermiques massiques.',
+      refs: ['34:sti2etat-sapp-glaciere', '37:prevoir:sti2etat-ana-masse', '37:prevoir:sti2etat-ana-palier', '77:plausible:sti2etat-val-bouilloire', '77:plausible:sti2etat-val-calorimetre', '36:sti2etat-fusion', '36:sti2etat-bilan'] },
     { id: 'sti2rad-nature', nom: 'Radioactivité et rayonnements', capacite: 'Distinguer la radioactivité naturelle de la radioactivité artificielle. Citer les différents types de rayonnement radioactif et préciser la nature des particules émises.',
       refs: ['34:sti2rad-sapp-detecteur', '37:prevoir:sti2rad-ana-ecran', '37:prevoir:sti2rad-ana-granite'] },
     { id: 'sti2rad-activite', nom: 'Activité d’une source', capacite: 'Citer la définition de l’activité d’une source radioactive et indiquer son unité.',

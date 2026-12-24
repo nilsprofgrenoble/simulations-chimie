@@ -271,7 +271,7 @@ export const COUVERTURE = [
     { th: 'Énergie', t: 'Énergie interne : flux thermique, résistance thermique, conductivité (STI2D)', e: 'ok', chap: 'sti2-interne' },
     { th: 'Énergie', t: 'Énergie mécanique (STI2D)', e: 'ok', chap: 'sti2-mecanique' },
     { th: 'Énergie', t: 'Énergie transportée par la lumière : photon, conversions solaires (STI2D)', e: 'ok', chap: 'sti2-lumiere' },
-    { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (STI2D)', e: 'partiel', chap: 'sti2-materiaux', reste: 'les changements d’état' },
+    { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (STI2D)', e: 'ok', chap: 'sti2-materiaux' },
     { th: 'Matière et matériaux', t: 'Combustions (STI2D)', e: 'ok', chap: 'sti2-combustions' },
     { th: 'Matière et matériaux', t: 'Oxydo-réduction : piles, accumulateurs et piles à combustible (STI2D)', e: 'ok', chap: 'sti2-redox' },
     { th: 'Matière et matériaux', t: 'Réactions chimiques acido-basiques (STI2D)', e: 'partiel', chap: 'sti2-acido-basique', reste: 'la mesure du pH et la dilution au laboratoire' },

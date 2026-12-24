@@ -197,7 +197,7 @@ const CHAPITRES_TSTI2D = [
   { id: 'sti2-interne', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [464], domaines: ['Parois et isolation (Tle STI2D)'] },
   { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [470, 499, 500], domaines: ['Principe fondamental de la dynamique (Tle STI2D)', 'Rotation et pression (Tle STI2D)'] },
   { id: 'sti2-lumiere', niveau: 'TSTI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [485], domaines: ['Énergie transportée par la lumière (Tle STI2D)'] },
-  { id: 'sti2-materiaux', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧊 Propriétés des matériaux et organisation de la matière', sims: [488, 489], domaines: ['Radioactivité (Tle STI2D)', 'Fission et fusion (Tle STI2D)'] },
+  { id: 'sti2-materiaux', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧊 Propriétés des matériaux et organisation de la matière', sims: [501, 488, 489], domaines: ['Changements d’état (Tle STI2D)', 'Radioactivité (Tle STI2D)', 'Fission et fusion (Tle STI2D)'] },
   { id: 'sti2-combustions', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [483], domaines: ['Bilan énergétique d’une combustion (Tle STI2D)'] },
   { id: 'sti2-redox', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction : piles, accumulateurs et piles à combustible', sims: [478, 479], domaines: ['Pile à combustible (Tle STI2D)', 'Accumulateur, charge et décharge (Tle STI2D)'] },
   { id: 'sti2-acido-basique', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧪 Réactions chimiques acido-basiques', sims: [490], domaines: ['Acides, bases et pH (Tle STI2D)'] },
