@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { rest, toutLire } from "./serveur";
 import { trierPourEleve, parcoursFini, finsParcours } from "./devoirs";
 import { etapesDevoir, prochaineSimulation } from "./profil";
+import { estParcours } from "./parcoursDS";
 import { nomsSim } from "./suivi";
 import { ACCENT, ACCENT_CLAIR, TEXTE, TEXTE2 } from "./theme";
 import { Pic } from "./Pictos";
@@ -36,7 +37,7 @@ export function ProchaineEtape({ simId, naviguer }) {
     if (!lignes) return null;
     const id = String(simId), cle = `sim:${id}`;
     const triés = trierPourEleve(devoirs, lignes).map(x => x.d);
-    const concernes = triés.filter(d => (d.cles || []).includes(cle));
+    const concernes = triés.filter(d => (d.cles || []).includes(cle) && !estParcours(d));
     const prochaine = prochaineSimulation(devoirs, lignes, trierPourEleve);
     // le devoir de cette simulation encore ouvert, sinon le premier qui la contient
     const parDevoir = concernes.map(d => ({ d, etapes: etapesDevoir(d, lignes).filter(e => e.sim === id) }));

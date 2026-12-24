@@ -19,6 +19,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { DEFIS } from './suivi';
+import { estParcours, sansParcours, etatParcours } from './parcoursDS';
 
 export const MAX_EXOS = 40;
 export const CLE_VALIDE = /^([0-9]{1,3}:[A-Za-z0-9._:-]{1,70}|sim:[0-9]{1,3})$/;      // identique à la règle du serveur
@@ -31,7 +32,7 @@ const t = x => new Date(x).getTime();
 //  (ex. « 34:btsmont-soxhlet:niv-expert »). La réussite reste enregistrée sous la clé de base : le suffixe ne sert qu'à ouvrir l'exercice au bon niveau.
 export const NIVEAUX_IMPOSABLES = [['facile', 'Facile'], ['intermediaire', 'Intermédiaire'], ['expert', 'Expert']];
 const RE_NIV = /:niv-(facile|intermediaire|expert)$/;
-export const cleBase = cle => String(cle || '').replace(RE_NIV, '');
+export const cleBase = cle => sansParcours(cle).replace(RE_NIV, '');
 export const niveauDeCle = cle => (RE_NIV.exec(String(cle || '')) || [])[1] || null;
 export const avecNiveau = (cle, niv) => (niv ? `${cleBase(cle)}:niv-${niv}` : cleBase(cle));
 // Ouvrir un exercice de devoir au niveau imposé : mémorisé pour l'onglet, lu par l'exercice (AtelierSituations) à son ouverture
@@ -93,6 +94,11 @@ export const estFait = (lignes, cle, depuis, defisDe) => (estCleSim(cle) ? detai
 // Avancement d'UN élève sur un devoir
 export function avancement(devoir, lignes, defisDe) {
   const faits = devoir.cles.map(cle => estFait(lignes, cle, devoir.cree_le, defisDe));
+  // préparation en trois parcours : l'objectif est le parcours C (voir parcoursDS.js)
+  if (estParcours(devoir)) {
+    const e = etatParcours(devoir, lignes), total = e.listes.c.length;
+    return { faits, nb: total - e.reste('c'), total, termine: e.termine };
+  }
   const nb = faits.filter(Boolean).length;
   return { faits, nb, total: devoir.cles.length, termine: nb === devoir.cles.length };
 }

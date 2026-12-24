@@ -147,6 +147,7 @@ function Tuiles({ A, lignes }) {
 }
 
 import { SeancesDirectEleve } from './SeancesDirectEleve';
+import { estParcours } from '../parcoursDS';
 import { CarteProjetEleve } from './CahierProjet';
 
 export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }) {
@@ -174,7 +175,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
     </>);
   }
   const avecBadges = badgesVisibles(A, lignes);
-  const aDesDevoirs = (devoirs || []).length > 0;
+  const aDesDevoirs = (devoirs || []).some(d => !estParcours(d));
   const tpListe = devoirsTP ?? [];
   const onglets = [
     { id: 'aujourdhui', label: 'Aujourd’hui', icone: '🏠' },
@@ -210,7 +211,7 @@ export function EspaceEleve({ lignes, naviguer, apercu, pied, fiches, reglages }
             {/* Ma classe : étape 0, une simple invitation ; ensuite, les devoirs pas à pas (2 au plus, les autres repliés) */}
             {etape === 0
               ? (<>
-                <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={[]} tp={tpListe} sansSim pasAPas />
+                <DevoirsEleve lignes={lignes} naviguer={naviguer} devoirsListe={devoirs ?? []} tp={tpListe} sansSim pasAPas />
                 {aDesDevoirs && (
                 <section data-ma-classe-attente style={{ textAlign: 'left' }}>
                   <h3 className="ee-h" style={{ margin: '0 0 8px' }}><Pic n="pin"/>Ma classe</h3>

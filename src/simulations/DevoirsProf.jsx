@@ -15,6 +15,8 @@ import { Etiquette, urlActivite } from "./DevoirsTP";
 import { dateHeure } from "../devoirsClasse";
 import { MenuContexte } from "./ExplorateurDocuments";
 import { useProfsClasse, auteurDevoir, estMonDevoir } from "../equipeClasse";
+import { estParcours } from "../parcoursDS";
+import { SaisieParcours, lireParcours, SuiviParcours, imprimerParcours } from "./ParcoursDS";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « DEVOIRS » du suivi professeur : créer un devoir pour la classe choisie (titre, exercices, date limite),
@@ -62,6 +64,8 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
   const [theme, setTheme] = useState(preset?.theme || (preset ? 'tous' : classe.chapitres?.[0] && chapitreDe(classe.chapitres[0]) ? `chap:${classe.chapitres[0]}` : 'tous'));
   const [certains, setCertains] = useState(!!preset?.eleves?.length), [visés, setVisés] = useState(preset?.eleves || []);
   const [recherDev, setRecherDev] = useState(''), [tri, setTri] = useState('echeance'), [menu, setMenu] = useState(null);
+  const [enParcours, setEnParcours] = useState(false), [texteParcours, setTexteParcours] = useState('');
+  const lu = useMemo(() => (enParcours ? lireParcours(texteParcours) : null), [enParcours, texteParcours]);
   const [ouvert, setOuvert] = useState(!!preset), [erreur, setErreur] = useState(''), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false), [version, setVersion] = useState(0);
   const items = useMemo(() => catalogueDevoirs(), []);
   // Classe partagée : qui a donné quel devoir, et filtre « Les miens / Toute l'équipe » (audit UX, rang 25 ; rien dans les essais)
@@ -91,8 +95,8 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
     e.preventDefault();
     const cibles = certains && cible ? visés : null;
     proteger(async () => {
-      await api.creer({ classe_id: classe.id, titre: titre.trim(), cles: choix, echeance: echeance || null, ...(cibles ? { eleves: cibles } : {}) });
-      setTitre(''); setEcheance(''); setChoix([]); setRecherche(''); setCertains(false); setVisés([]); setOuvert(false);
+      await api.creer({ classe_id: classe.id, titre: titre.trim(), cles: lu ? lu.cles : choix, echeance: echeance || null, ...(cibles ? { eleves: cibles } : {}) });
+      setTitre(''); setEcheance(''); setChoix([]); setTexteParcours(''); setEnParcours(false); setRecherche(''); setCertains(false); setVisés([]); setOuvert(false);
       setMsg(cibles ? `Devoir créé : ${cibles.length} élève${cibles.length > 1 ? 's le voient' : ' le voit'} dès la prochaine visite.` : 'Devoir créé : les élèves de la classe le voient dès leur prochaine visite.'); setVersion(v => v + 1);
     });
   };
@@ -116,7 +120,10 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
     supprimerTP && '-',
     supprimerTP && { t: 'Supprimer', ic: 'trash', danger: true, on: () => supprimerTP(d), cle: 'supprimer' },
   ];
-  const itemsSim = d => [{ t: 'Supprimer', ic: 'trash', danger: true, on: () => supprimer(d), cle: 'supprimer' }];
+  const itemsSim = d => [
+    estParcours(d) && { t: 'Imprimer la feuille des parcours', ic: 'printer', on: () => imprimerParcours(d, par), cle: 'imprimer' },
+    { t: 'Supprimer', ic: 'trash', danger: true, on: () => supprimer(d), cle: 'supprimer' },
+  ].filter(Boolean);
   const carteTP = d => {
     const brouillon = !d.publie_le, retard = d.echeance && new Date(d.echeance) < maintenant;
     const sa = Array.isArray(d.cles) && d.cles.length && !brouillon ? suiviClasse({ cles: d.cles, cree_le: d.cree_le }, eleves, lignes) : null;   // activités de simulation d'un devoir mixte
@@ -199,7 +206,11 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
           <label style={{ fontSize: 13, fontWeight: 700 }}>Date limite (facultative)<br />
             <input type="date" value={echeance} onChange={e => setEcheance(e.target.value)} style={champ} aria-label="Date limite" /></label>
         </div>
-        {simple ? <div data-activites-simple>
+        {!simple && <div role="group" aria-label="Type de devoir" className="sp-mode" data-type-devoir>
+          <button type="button" aria-pressed={!enParcours} onClick={() => setEnParcours(false)}>Une liste d’exercices</button>
+          <button type="button" aria-pressed={enParcours} onClick={() => setEnParcours(true)} data-mode-parcours>Préparer un contrôle en 3 parcours</button>
+        </div>}
+        {enParcours ? <SaisieParcours texte={texteParcours} setTexte={setTexteParcours} /> : simple ? <div data-activites-simple>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Ce que les élèves devront faire ({choix.length} activité{choix.length > 1 ? "s" : ""})</div>
           <ol style={{ margin: 0, padding: '8px 12px 8px 30px', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: '#fff', display: 'grid', gap: 4, fontSize: 14 }}>
             {choix.map(c => { const i = par.get(cleBase(c)); return i ? <li key={c}><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}{niveauDeCle(c) && ` (niveau ${nomNiveau(c)})`}</li> : null; })}
@@ -264,7 +275,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
           </div>)}
         <div style={{ fontSize: 12.5, color: KIT.txt2 }}>Un exercice compte comme <b>fait</b> s’il est <b>réussi après la création du devoir</b> (un exercice réussi avant doit donc être refait : pratique pour des révisions). Une <b>simulation</b> compte comme <b>faite</b> quand l’élève a atteint le <b>bilan de chaque parcours guidé</b> de la simulation <b>et</b> un défi réussi quand le site suit les défis de la simulation (c’est le cas de certaines seulement ; pour les autres, le parcours guidé seul est vérifié) : c’est mesuré dans le navigateur de l’élève, donc une aide à l’organisation et non une preuve.</div>
         </>}
-        <div><button type="submit" data-creer-devoir style={styleBouton(true, '#16a34a')} disabled={occupe || !titre.trim() || choix.length === 0 || (certains && cible && visés.length === 0)}>Créer le devoir</button></div>
+        <div><button type="submit" data-creer-devoir style={styleBouton(true, '#16a34a')} disabled={occupe || !titre.trim() || (lu ? lu.erreurs.length > 0 || lu.cles.length === 0 : choix.length === 0) || (certains && cible && visés.length === 0)}>Créer le devoir</button></div>
       </form>}
 
       {devoirs === null && <div style={{ color: KIT.txt2 }}>Chargement…</div>}
@@ -286,16 +297,16 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
         return (
           <div key={d.id} className="dp-rang" data-devoir-sim-prof={d.id} onContextMenu={e => ouvrirMenu(e, itemsSim(d))}>
             <div className="dp-haut">
-              <b className="dp-titre">{d.titre}{Array.isArray(d.eleves) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · <Pic n="users"/> ciblé : {d.eleves.length} élève{d.eleves.length > 1 ? 's' : ''}</span>}</b>
+              <b className="dp-titre">{d.titre}{estParcours(d) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · 3 parcours</span>}{Array.isArray(d.eleves) && <span style={{ fontSize: 12.5, fontWeight: 700, color: KIT.txt2 }}> · <Pic n="users"/> ciblé : {d.eleves.length} élève{d.eleves.length > 1 ? 's' : ''}</span>}</b>
               <Etiquette type="sim" court />
               <span style={{ flex: 1 }} />
               <button type="button" className="dp-plus" onClick={e => ouvrirMenu(e, itemsSim(d))} disabled={occupe} aria-label={`Plus d’actions pour ${d.titre}`} title="Plus d’actions" data-plus-devoir={d.id}>⋮</button>
             </div>
-            <div className="dp-meta"><span style={{ color: COULEURS[info.ton], fontWeight: 700 }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span> · <b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont tout fait{qui(d) ? ` · ${qui(d)}` : ''}</div>
+            <div className="dp-meta"><span style={{ color: COULEURS[info.ton], fontWeight: 700 }}>{fin ? `${fin.toLocaleDateString('fr-FR')} · ` : ''}{info.texte}</span> · <b>{s.termines}</b> / {s.effectif} élève{s.effectif > 1 ? 's' : ''} ont {estParcours(d) ? 'fini le parcours C' : 'tout fait'}{qui(d) ? ` · ${qui(d)}` : ''}</div>
             <details style={{ marginTop: 6 }} open={suiviOuvert || undefined} data-suivi-devoir>
               <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#0b4f94' }}>Voir qui a fait quoi</summary>
               <div style={{ overflowX: 'auto', marginTop: 6, ...(simple ? { maxHeight: 280, overflowY: 'auto' } : {}) }}>
-                <table style={{ borderCollapse: 'collapse', fontSize: 13.5 }}>
+                {estParcours(d) ? <SuiviParcours d={d} eleves={s.parEleve.map(x => x.eleve)} lignes={lignes} carnet={carnetD} /> : <table style={{ borderCollapse: 'collapse', fontSize: 13.5 }}>
                   <thead><tr><th style={{ padding: '4px 8px', textAlign: 'left', color: KIT.txt2 }}>Élève</th>
                     {d.cles.map((c, i) => <th key={c} title={par.get(cleBase(c))?.titre || c} style={{ padding: '4px 8px', color: KIT.txt2 }}>{i + 1}</th>)}
                     <th style={{ padding: '4px 8px', color: KIT.txt2 }}>Total</th></tr></thead>
@@ -305,9 +316,9 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
                       {x.faits.map((f, i) => <td key={i} style={{ padding: '4px 8px', textAlign: 'center' }}>{f ? <><Pic n="ok"/></> : '·'}</td>)}
                       <td style={{ padding: '4px 8px', textAlign: 'center', fontWeight: 700, color: x.termine ? '#15803d' : KIT.txt }}>{x.nb}/{x.total}</td>
                     </tr>))}</tbody>
-                </table>
+                </table>}
               </div>
-              <ol style={{ fontSize: 13, color: KIT.txt2, margin: '8px 0 0', paddingLeft: 20 }}>{d.cles.map(c => <li key={c}>{par.get(cleBase(c))?.titre || c}{niveauDeCle(c) && ` (niveau ${nomNiveau(c)})`}</li>)}</ol>
+              {!estParcours(d) && <ol style={{ fontSize: 13, color: KIT.txt2, margin: '8px 0 0', paddingLeft: 20 }}>{d.cles.map(c => <li key={c}>{par.get(cleBase(c))?.titre || c}{niveauDeCle(c) && ` (niveau ${nomNiveau(c)})`}</li>)}</ol>}
             </details>
           </div>);
       })}

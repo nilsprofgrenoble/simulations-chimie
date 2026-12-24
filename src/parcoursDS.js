@@ -1,0 +1,75 @@
+// ═══════════════════════════════════════════════════════════════════════════
+//  PRÉPARATION D'UN CONTRÔLE EN TROIS PARCOURS : logique pure (sans React ni réseau). Testé par parcoursDS.test.mjs.
+//  C'est un devoir ordinaire (table « devoirs », aucune colonne en plus) : le parcours de chaque exercice est écrit en suffixe de sa clé,
+//  « 34:paroi.0:par-ab » = parcours A et B ; « r » = exercice repère (sert à conseiller un parcours). Les simulations (« sim:45 ») sont
+//  des révisions facultatives : elles ne comptent pas. Le suffixe n'est jamais enregistré dans les réussites (voir cleBase, devoirs.js).
+//  Règles (validées par Nils le 24/12/2026) :
+//   • personne n'est enfermé : les trois parcours sont toujours ouverts ; le site en CONSEILLE un ;
+//   • conseil d'après les repères, une fois tous essayés : tous réussis → C ; tous sauf un → B ; sinon A.
+//     « Réussi » pour un repère = réussi sans avoir affiché la correction ;
+//   • quand il reste au plus UN exercice non réussi dans un parcours, on passe au suivant (A → B → C) ;
+//   • l'objectif est le parcours C : le devoir n'est « terminé » que lorsqu'il est entièrement réussi.
+// ═══════════════════════════════════════════════════════════════════════════
+export const RE_PARCOURS = /:par-([abcr]+)$/;
+export const PARCOURS = [['a', 'A : les bases'], ['b', 'B : le cœur du contrôle'], ['c', 'C : aller plus loin']];
+export const NOM_PARCOURS = Object.fromEntries(PARCOURS);
+export const AVERTISSEMENT = 'Avant de commencer : prends une feuille de brouillon et un stylo. Lire un énoncé sur un ordinateur ou un téléphone ne remplace pas la feuille. Écris les étapes de ton raisonnement (données, relation, calcul avec les unités, conclusion), puis seulement saisis ta réponse finale à l’écran. Au contrôle, tu rédigeras sur ta copie.';
+
+export const marques = cle => (RE_PARCOURS.exec(String(cle || '')) || [])[1] || '';
+export const sansParcours = cle => String(cle || '').replace(RE_PARCOURS, '');
+export const estParcours = devoir => (devoir?.cles || []).some(c => marques(c));
+const estSim = c => String(c).startsWith('sim:');
+export const clesDe = (devoir, m) => (devoir.cles || []).filter(c => marques(c).includes(m));
+
+const LIGNES = [['a', /^(?:parcours\s*)?a\b/i], ['b', /^(?:parcours\s*)?b\b/i], ['c', /^(?:parcours\s*)?c\b/i], ['r', /^rep[eè]res?\b/i], ['s', /^(?:pour\s+)?revoir\b|^simulations?\b/i]];
+
+// Texte collé par le professeur, une ligne par rubrique : « A : SAPP107, SAPP89 » / « Repères : … » / « Revoir : SIM429 ».
+// codes : { CODE: clé de l’exercice } (la clé enregistrée dans les réussites). Retourne { cles, nb: { a, b, c, r, s }, erreurs }.
+export function lireSaisie(texte, codes, max = 40) {
+  const m = new Map(), revoir = [], erreurs = [], nb = { a: 0, b: 0, c: 0, r: 0, s: 0 };
+  for (const ligne of String(texte || '').split('\n').map(l => l.trim()).filter(Boolean)) {
+    const i = ligne.indexOf(':'), tete = ligne.slice(0, Math.max(i, 0)).trim();
+    const rubrique = i < 0 ? null : (LIGNES.find(([, re]) => re.test(tete)) || [])[0];
+    if (!rubrique) { erreurs.push(`Ligne non comprise : « ${ligne.slice(0, 40)} » (commencez par A :, B :, C :, Repères : ou Revoir :).`); continue; }
+    for (const brut of ligne.slice(i + 1).split(/[,;\s]+/).filter(Boolean)) {
+      const code = brut.toUpperCase().replace(/[.]+$/, ''), sim = /^SIM(\d{1,3})$/.exec(code);
+      if (rubrique === 's') { if (!sim) erreurs.push(`« Revoir » ne prend que des simulations (SIM…) : ${brut}.`); else if (!revoir.includes(`sim:${sim[1]}`)) revoir.push(`sim:${sim[1]}`); continue; }
+      const cle = Object.hasOwn(codes, code) ? codes[code] : null;
+      if (!cle) { erreurs.push(sim ? `${code} : mettez les simulations sur la ligne « Revoir ».` : `Code inconnu : ${brut}.`); continue; }
+      if (!m.has(cle)) m.set(cle, new Set());
+      m.get(cle).add(rubrique);
+    }
+  }
+  const cles = [...m].map(([cle, s]) => `${cle}:par-${'abcr'.split('').filter(l => s.has(l)).join('')}`);
+  for (const l of 'abcr') nb[l] = cles.filter(c => marques(c).includes(l)).length;
+  nb.s = revoir.length;
+  cles.push(...revoir);
+  for (const [l, nom] of PARCOURS) if (!nb[l] && texte.trim()) erreurs.push(`Le parcours ${nom} est vide.`);
+  if (cles.length > max) erreurs.push(`${cles.length} éléments différents : ${max} au maximum.`);
+  return { cles, nb, erreurs };
+}
+
+const t = x => new Date(x).getTime();
+// Où en est un élève : lignes = ses séances (table « activites »)
+export function etatParcours(devoir, lignes) {
+  const depuis = t(devoir.cree_le), apres = (lignes || []).filter(l => t(l.maj || l.debut) >= depuis);
+  const de = cle => apres.filter(l => l.cle === sansParcours(cle));
+  const fait = cle => de(cle).some(l => l.reussi);
+  const listes = {};
+  for (const [p] of PARCOURS) listes[p] = clesDe(devoir, p).map(cle => ({ cle, fait: fait(cle) }));
+  const reperes = clesDe(devoir, 'r').map(cle => {
+    const L = de(cle);
+    return { cle, fait: L.some(l => l.reussi), essaye: L.some(l => l.reussi || l.essais > 0 || l.corrections_vues > 0), sansAide: L.some(l => l.reussi && !l.corrections_vues) };
+  });
+  let conseille = null;
+  if (reperes.length && reperes.every(r => r.essaye)) {
+    const rates = reperes.filter(r => !r.sansAide).length;
+    conseille = rates === 0 ? 'c' : rates === 1 ? 'b' : 'a';
+  }
+  const reste = p => listes[p].filter(x => !x.fait).length;
+  let courant = conseille || 'a';
+  if (courant === 'a' && reste('a') <= 1) courant = 'b';
+  if (courant === 'b' && reste('b') <= 1) courant = 'c';
+  return { listes, reperes, conseille, courant, reste, revoir: (devoir.cles || []).filter(estSim), termine: listes.c.length > 0 && reste('c') === 0 };
+}
+export const compte = liste => `${liste.filter(x => x.fait).length}/${liste.length}`;
