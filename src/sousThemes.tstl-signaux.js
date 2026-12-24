@@ -32,7 +32,7 @@ export default {
     { id: 'amp-can', nom: 'Adapter un signal à la plage du CAN : écrêtage, saturation, tension continue', capacite: 'Choisir le facteur d’amplification et la tension continue pour adapter un signal à la plage d’entrée d’un convertisseur analogique-numérique.',
       refs: ['37:prevoir:amp-ana-ecretage', '37:prevoir:amp-ana-sat'] },
     { id: 'programme', nom: 'Programmer la carte : instructions et seuils', capacite: 'Écrire ou compléter un algorithme de traitement du signal (instructions Arduino, seuils, états).',
-      refs: ['34:arduino-allumer', '34:arduino-bouton', '34:arduino-tension', '34:arduino-afficher', '37:algorithme:algo-allumage', '37:algorithme:algo-entre-seuils', '37:algorithme:algo-pourquoi-deux',
+      refs: ['34:arduino-allumer', '34:arduino-bouton', '34:arduino-tension', '34:arduino-afficher', '37:prevoir:dsr-ana-ligne-modele', '37:algorithme:algo-allumage', '37:algorithme:algo-entre-seuils', '37:algorithme:algo-pourquoi-deux',
         '37:algorithme:algo-sens-inverse', '37:algorithme:algo-seuils-inverses'] },
   ],
 };

@@ -5046,5 +5046,12 @@
  "36:sti2rot-moment": "REA512",
  "36:sti2rot-moteur": "REA513",
  "36:sti2pres-appui": "REA514",
- "36:sti2pres-profondeur": "REA515"
+ "36:sti2pres-profondeur": "REA515",
+ "34:dsr-sapp-relais": "SAPP1175",
+ "34:dsr-sapp-algorigramme": "SAPP1176",
+ "34:dsr-sapp-tracer": "SAPP1177",
+ "34:dsr-sapp-reducteur": "SAPP1178",
+ "37:prevoir:dsr-ana-sensible": "ANA2096",
+ "37:prevoir:dsr-ana-ligne-modele": "ANA2097",
+ "37:prevoir:dsr-ana-pap-code": "ANA2098"
 }

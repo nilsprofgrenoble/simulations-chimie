@@ -33,6 +33,7 @@ import { EXERCICES as EX_MONT } from './exosMontages.js';
 import { EXERCICES as EX_ELEL } from './exosElectrolyseLegende.js';
 import { EXERCICES as EX_REGL, EXERCICES_2 as EX_REGL2 } from './exosRegulationLegende.js';
 import { TORB_SIT } from './torBainExos.js';
+import { DSR_SIT } from './regDsExos.js';
 import { TORS_SIT } from './torTstlExos.js';
 import { SAPP_TSTL_SIT } from './sappTstlSansCalculExos.js';
 import { STI2P_SIT } from './sti2dParoisExos.js';
@@ -269,7 +270,7 @@ const SITUATIONS_BASE = [
   },
 ];
 
-const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...PFIN_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...TORS_SIT, ...SAPP_TSTL_SIT, ...STI2P_SIT, ...STI1C_SIT, ...STI1M_SIT, ...STI1F_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT, ...STI2DYN_SIT, ...STI1CIRC_SIT, ...STI1SIG_SIT, ...STI2PUIS_SIT, ...STI2SPEC_SIT, ...STI2NIV_SIT, ...STI2ISO_SIT, ...STI1PILE_SIT, ...STI1CORR_SIT, ...STI1COMB_SIT, ...STI1LUM_SIT, ...STI2RAD_SIT, ...STI2FIS_SIT, ...STI2ACB_SIT, ...STI2COMB_SIT, ...STI1ONDE_SIT, ...STI1SON_SIT, ...STI1EM_SIT, ...STI1MAT_SIT, ...STI1ENJ_SIT, ...STI2ENJ_SIT, ...STI2RES_SIT, ...STI2PROT_SIT, ...STI2ROT_SIT, ...STI2PRES_SIT, ...STI1MES_SIT, ...STI2MES_SIT, ...STI2PV_SIT, ...STI2PAC_SIT, ...STI2ACCU_SIT, ...STI2CHOIX_SIT, ...STI2ANT_SIT];
+const SITUATIONS_TOUTES = [...SITUATIONS_BASE, ...EX_MACHINES, ...EX_SYNTHESE, ...EX_MECA, ...EX_REGIO, ...EX_CINET, ...EX_SN, ...EX_BR, ...EX_TR, ...EX_SE, ...EX_CH, ...EX_RH, ...EX_BTSB, ...DSC_SIT, ...SPOLY_SIT, ...POLYM_SIT, ...PFIN_SIT, ...EX_REGL, ...EX_REGL2, ...TORB_SIT, ...DSR_SIT, ...TORS_SIT, ...SAPP_TSTL_SIT, ...STI2P_SIT, ...STI1C_SIT, ...STI1M_SIT, ...STI1F_SIT, ...EX_SIGL, ...EX_ECHL, ...EX_DISL, ...EX_ELEL, ...EX_MONT, ...STI2DYN_SIT, ...STI1CIRC_SIT, ...STI1SIG_SIT, ...STI2PUIS_SIT, ...STI2SPEC_SIT, ...STI2NIV_SIT, ...STI2ISO_SIT, ...STI1PILE_SIT, ...STI1CORR_SIT, ...STI1COMB_SIT, ...STI1LUM_SIT, ...STI2RAD_SIT, ...STI2FIS_SIT, ...STI2ACB_SIT, ...STI2COMB_SIT, ...STI1ONDE_SIT, ...STI1SON_SIT, ...STI1EM_SIT, ...STI1MAT_SIT, ...STI1ENJ_SIT, ...STI2ENJ_SIT, ...STI2RES_SIT, ...STI2PROT_SIT, ...STI2ROT_SIT, ...STI2PRES_SIT, ...STI1MES_SIT, ...STI2MES_SIT, ...STI2PV_SIT, ...STI2PAC_SIT, ...STI2ACCU_SIT, ...STI2CHOIX_SIT, ...STI2ANT_SIT];
 export const SITUATIONS = SITUATIONS_TOUTES.filter(x => !RETIRES.has(`34:${x.id}`)).map(sansCalculSituation);
 
 // Vérifie un champ de saisie : renvoie true / false (nombre à l'unité près selon tol relatif)
