@@ -10,6 +10,8 @@ import { Pic } from "../Pictos";
 import { CarteTP, Etiquette, useDevoirsTP, DonnePar } from "./DevoirsTP";
 import { useMesProfesseurs, auteurDevoir } from "../equipeClasse";
 import { etatDevoirEleve } from "../devoirsClasse";
+import { estParcours } from "../parcoursDS";
+import { CarteParcours } from "./ParcoursDS";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  « À FAIRE POUR LA CLASSE » (tout en haut de l'espace élève) : les devoirs assignés par le professeur.
@@ -140,7 +142,8 @@ export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp
   const auteur = d => (equipe ? auteurDevoir(d, profs) : null);
   const par = useMemo(() => new Map(catalogueDevoirs().map(i => [i.cle, i])), []);
   const maintenant = useMemo(() => new Date(), []);
-  const listeSim = useMemo(() => (sansSim ? [] : trierPourEleve(devoirs || [], lignes || [])), [devoirs, lignes, sansSim]);
+  // la préparation d'un contrôle (trois parcours) s'affiche dès la première visite, même avant toute simulation
+  const listeSim = useMemo(() => trierPourEleve((devoirs || []).filter(d => !sansSim || estParcours(d)), lignes || []), [devoirs, lignes, sansSim]);
   // Liste unique : rang (à faire avec échéance, à faire sans échéance, terminés), puis échéance, puis création
   const liste = useMemo(() => {
     const ms = x => (x ? new Date(x).getTime() : 0);
@@ -155,7 +158,9 @@ export function DevoirsEleve({ lignes, naviguer, devoirsApercu, devoirsListe, tp
   const ouverts = liste.filter(x => !x.fini), finis = liste.filter(x => x.fini).slice(0, 5);
   const rendre = x => (x.nature === 'tp'
     ? <CarteTP key={`tp${x.d.id}`} d={x.d} naviguer={naviguer} par={par} lignes={lignes} ouvrir={ouvrirTP} auteur={auteur(x.d)} />
-    : <Carte key={x.d.id} d={x.d} a={x.a} par={par} naviguer={naviguer} maintenant={maintenant} lignes={lignes} auteur={auteur(x.d)} />);
+    : estParcours(x.d)
+      ? <CarteParcours key={x.d.id} d={x.d} par={par} naviguer={naviguer} maintenant={maintenant} lignes={lignes} auteur={auteur(x.d)} />
+      : <Carte key={x.d.id} d={x.d} a={x.a} par={par} naviguer={naviguer} maintenant={maintenant} lignes={lignes} auteur={auteur(x.d)} />);
   return (
     <section className="dv" aria-label="Mes devoirs" data-devoirs-unifies>
       <style>{`

@@ -13,6 +13,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 import { estCleSim, detailSim, defisDeSim, estFait, parcoursFini } from './devoirs';
 import { estDefi } from './suivi';
+import { estParcours } from './parcoursDS';
 
 export const PROFIL_PAR_ETAPES = true;
 export const SEUIL_BADGES_MIN = 45;
@@ -42,6 +43,7 @@ export const badgesVisibles = (A, lignes) => tempsTotalMin(lignes) >= SEUIL_BADG
 // du devoir qui s'y rattachent ; ensuite les autres exercices, dans l'ordre choisi par le professeur.
 // étape : { type: 'guide' | 'defi' | 'exo', cle, sim?, fait, guideS?, parcoursFaits?, parcoursTotal?, defis? }
 export function etapesDevoir(devoir, lignes, defisDe = defisDeSim) {
+  if (estParcours(devoir)) return [];   // préparation en trois parcours : sa propre carte, simulations facultatives
   const depuis = devoir.cree_le, cles = devoir.cles || [];
   const sims = cles.filter(estCleSim), autres = cles.filter(c => !estCleSim(c));
   const etapes = [], placees = new Set();
