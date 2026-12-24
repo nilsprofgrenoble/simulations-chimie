@@ -5,7 +5,7 @@ import { estDefi } from "./suivi";
 import { ActionsDefi } from "./DefiAmi";
 import { amiDeLAdresse } from "./defiAmi";
 
-// Petite fenêtre « bravo » à chaque réussite d'un exercice ou d'un défi (un professeur la voit aussi : il découvre ce que voient ses élèves).
+// Petite fenêtre « bravo » à chaque réussite d'un exercice ou d'un défi (pas pour un professeur qui teste).
 const MESSAGES_PARCOURS = {
   3: 'Un parcours sans aucune erreur : bravo !',
   2: 'Parcours terminé avec 1 à 3 erreurs : refais-le sans erreur pour les 3 étoiles (« revenir au début »).',
@@ -19,7 +19,7 @@ const MESSAGES = {
 
 export function ToastRecompense({ naviguer }) {
   const [info, setInfo] = useState(null);
-  useEffect(() => ecouterReussite(i => setInfo({ ...i, id: Date.now() })), []);
+  useEffect(() => ecouterReussite(i => { if (!estProf(getSession())) setInfo({ ...i, id: Date.now() }); }), []);
   useEffect(() => {
     if (!info) return undefined;
     // un défi propose de défier un ami : on laisse le temps de le voir, et la fenêtre reste ouverte pour qui vient du lien d'un ami
@@ -52,9 +52,9 @@ export function ToastRecompense({ naviguer }) {
         </div>
       </div>
       {estDefi(info.cle) && !/:defi\.parcours$/.test(info.cle) && <ActionsDefi sim={Number(info.cle.split(':')[0])} etoiles={info.etoiles} />}
-      {!estProf(getSession()) && <div style={{ marginTop: 8, fontSize: 12.5 }}>
+      <div style={{ marginTop: 8, fontSize: 12.5 }}>
         {eleve ? <button onClick={() => { naviguer(39); setInfo(null); }} style={{ background: 'rgba(255,255,255,.15)', color: '#fff', border: 'none', borderRadius: 8, padding: '5px 10px', fontWeight: 700, cursor: 'pointer' }}>Voir mon carnet <span aria-hidden="true">▶</span></button>
           : <button onClick={() => { naviguer(39); setInfo(null); }} style={{ background: 'rgba(255,255,255,.15)', color: '#fff', border: 'none', borderRadius: 8, padding: '5px 10px', fontWeight: 700, cursor: 'pointer' }}>Se connecter pour garder mes étoiles <span aria-hidden="true">▶</span></button>}
-      </div>}
+      </div>
     </div>);
 }
