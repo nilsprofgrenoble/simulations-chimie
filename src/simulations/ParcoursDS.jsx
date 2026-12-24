@@ -21,10 +21,8 @@ const nomSim = (par, cle) => par.get(cle)?.titre || `Simulation ${cle.slice(4)}`
 // code court → clé enregistrée (celle du catalogue : « 37:prevoir:… », pas « 37:prevoir.… » de src/codes.js)
 let parCode = null;
 const codeItem = i => codeDe(`${i.atelier}:${i.ex}`);
-export const lireParcours = texte => {
-  parCode ||= Object.fromEntries(catalogue().filter(codeItem).map(i => [codeItem(i), i.cle]));
-  return lireSaisie(texte, parCode, MAX_EXOS);
-};
+export const codesParcours = () => (parCode ||= Object.fromEntries(catalogue().filter(codeItem).map(i => [codeItem(i), i.cle])));
+export const lireParcours = texte => lireSaisie(texte, codesParcours(), MAX_EXOS);
 
 // « Faire préparer les listes par une IA » : un seul fichier (consigne + catalogue des chapitres cochés) à joindre à son énoncé.
 function FichierIA({ classe }) {
