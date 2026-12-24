@@ -17,7 +17,7 @@
 //  S7 Formulation) ; une partie = une question du référentiel (« Comment… ? »), regroupée quand deux questions vont ensemble.
 //  QHSSE (S4) n'est pas compté : il est transversal et traité dans les autres simulations.
 // ═══════════════════════════════════════════════════════════════════════════
-export const DATE_COUVERTURE = '23 décembre 2026';
+export const DATE_COUVERTURE = '24 décembre 2026';
 
 export const ETATS = { ok: 1, partiel: 0.5, avenir: 0 };
 
@@ -259,7 +259,7 @@ export const COUVERTURE = [
     { th: 'Matière et matériaux', t: 'Oxydo-réduction, corrosion, piles (1re STI2D)', e: 'ok', chap: 'sti1-redox' },
     { th: OND, t: 'Notion d’onde (1re STI2D)', e: 'ok', chap: 'sti1-onde' },
     { th: OND, t: 'Ondes sonores (1re STI2D)', e: 'ok', chap: 'sti1-son' },
-    { th: OND, t: 'Ondes électromagnétiques (1re STI2D)', e: 'avenir' },
+    { th: OND, t: 'Ondes électromagnétiques (1re STI2D)', e: 'ok', chap: 'sti1-em' },
   ] },
   // ───────── Terminale STI2D : physique-chimie (annexe 3), NIVEAU EN PRÉPARATION (src/niveauxBrouillon.js), affiché au seul administrateur ─────────
   // Une partie = une partie du programme officiel (titres du BO) ; le plan des simulations est dans claude/plan_STI2D.md.

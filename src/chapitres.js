@@ -182,7 +182,7 @@ const CHAPITRES_1STI2D = [
   { id: 'sti1-redox', niveau: '1STI2D', rubrique: 'Matière et matériaux', label: '🔋 Oxydo-réduction, corrosion des matériaux, piles', sims: [477, 481], domaines: ['Pile et transfert d’électrons (1re STI2D)', 'Corrosion et protection des métaux (1re STI2D)'] },
   { id: 'sti1-onde', niveau: '1STI2D', rubrique: 'Ondes et information', label: '🌊 Notion d’onde', sims: [491], domaines: ['Notion d’onde (1re STI2D)'] },
   { id: 'sti1-son', niveau: '1STI2D', rubrique: 'Ondes et information', label: '🔊 Ondes sonores', sims: [491], domaines: ['Ondes sonores (1re STI2D)'] },
-  { id: 'sti1-em', niveau: '1STI2D', rubrique: 'Ondes et information', label: '📡 Ondes électromagnétiques', sims: [], domaines: [], aVenir: true },
+  { id: 'sti1-em', niveau: '1STI2D', rubrique: 'Ondes et information', label: '📡 Ondes électromagnétiques', sims: [493], domaines: ['Ondes électromagnétiques (1re STI2D)'] },
 ];
 
 // ─── Tle STI2D (physique-chimie), PUBLIÉE le 21 déc. 2026 ; les chapitres « aVenir » n'apparaissent qu'avec leur premier contenu ───
