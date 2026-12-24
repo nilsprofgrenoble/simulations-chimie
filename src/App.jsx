@@ -96,6 +96,7 @@ const SimulationRessortSti1 = paresseux(() => import("./simulations/Sti1Res"), "
 const SimulationAmylase = paresseux(() => import("./simulations/BbAmylase"), "SimulationAmylase");
 const SimulationPouvoirCalorifique = paresseux(() => import("./simulations/Sti1Pc"), "SimulationPouvoirCalorifique");
 const SimulationRendementSti1 = paresseux(() => import("./simulations/Sti1Tr"), "SimulationRendementSti1");
+const SimulationLigneSti1 = paresseux(() => import("./simulations/Sti1Li"), "SimulationLigneSti1");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1040,6 +1041,7 @@ const SIMULATIONS = [
   { id:468, label:"Le mouvement d’un véhicule : position, vitesse, accélération", niveau:"1STI2D", icon:"🚋", color:"#b45309", component: SimulationMouvementSti1 },   // 1re STI2D
   { id:471, label:"Circuit électrique : qui fournit, qui reçoit l’énergie ?", niveau:"1STI2D", icon:"🔌", color:"#1d4ed8", component: SimulationCircuitSti1 },   // 1re STI2D
   { id:472, label:"Signaux périodiques : valeur moyenne, valeur efficace", niveau:"1STI2D", icon:"📈", color:"#1d4ed8", component: SimulationSignauxSti1 },   // 1re STI2D
+  { id:506, label:"TP : la puissance transportée par une ligne", niveau:"1STI2D", icon:"🔋", color:"#b45309", component: SimulationLigneSti1 },
   { id:473, label:"Régime sinusoïdal : puissance active, puissance apparente et facteur de puissance", niveau:"TSTI2D", icon:"📈", color:"#1d4ed8", component: SimulationPuissancesSti2d },   // Tle STI2D
   { id:474, label:"Spectre d’un signal périodique : fondamental, harmoniques et timbre", niveau:"TSTI2D", icon:"🎹", color:"#0e7490", component: SimulationSpectreSti2d },   // Tle STI2D
   { id:475, label:"Niveau sonore : décibels, oreille et protection auditive", niveau:"TSTI2D", icon:"🔊", color:"#4338ca", component: SimulationNiveauSti2d },   // Tle STI2D

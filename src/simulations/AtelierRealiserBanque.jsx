@@ -3821,6 +3821,25 @@ function genSti1trBouilloire() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Tr', titre: 'La bouilloire', objet: 'bouilloire' }} />, questions: [q1, q2], retenir: ['Utile : la chaleur reçue par l’eau.', 'Rendement : utile divisée par reçue.'] };
 }
+// Sim 506 (première STI2D) : TP ligne électrique
+function genSti1liPertes() {
+  const U1 = tire([12, 24, 48]), dU = tire([0.6, 1.2, 1.8, 2.4]), I = tire([0.5, 0.8, 1.5, 2]), U2 = Math.round((U1 - dU) * 10) / 10, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const pertes = (U1 - U2) * I, r = U2 / U1 * 100;
+  const intro = <>En courant continu, une ligne reçoit <b>{g(U1)}{NB}V</b> et livre <b>{g(U2)}{NB}V</b> ; l’intensité vaut <b>{g(I)}{NB}A</b> aux deux bouts.</>;
+  const q1 = { id: 'l0', type: 'num', q: <>Calculez la <b>puissance perdue</b> dans la ligne.</>, unite: 'W', vrai: pertes, tolRel: 0.03, csMin: 2, aide: <>P = U × I à chaque bout, puis la différence.</>, pieges: [[U1 * I, 'C’est la puissance d’entrée : soustrayez la puissance de sortie.'], [U2 * I, 'C’est la puissance de sortie.']], expl: <>pertes = ({g(U1)} − {g(U2)}) × {g(I)} = <b>{g(pertes)}{NB}W</b>.</> };
+  const q2 = { id: 'l1', type: 'num', q: <>Calculez le <b>rendement</b> de la ligne, en pourcentage.</>, unite: '%', vrai: r, tolRel: 0.02, csMin: 2, aide: <>Puissance de sortie divisée par puissance d’entrée, puis × 100.</>, pieges: [[r / 100, 'La réponse est attendue en pourcentage.'], [100 - r, 'C’est la part perdue.']], expl: <>η = <Frac haut={`${g(U2 * I)} W`} bas={`${g(U1 * I)} W`}/> ≈ <b>{g(Math.round(r * 10) / 10)}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Li', titre: 'La ligne' }} />, questions: [q1, q2], retenir: ['Pertes : puissance d’entrée moins puissance de sortie.', 'Rendement : sortie divisée par entrée.'] };
+}
+function genSti1liEnergie() {
+  const U = tire([12, 24, 230]), I = tire([0.5, 1.5, 3, 5]), min = tire([10, 20, 30, 45]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const P = U * I, E = P * min * 60;
+  const intro = <>Au bout d’une ligne, on mesure <b>{g(U)}{NB}V</b> et <b>{g(I)}{NB}A</b> sur un récepteur résistif pendant <b>{min}{NB}min</b>.</>;
+  const q1 = { id: 'e0', type: 'num', q: <>Calculez la <b>puissance moyenne</b> reçue.</>, unite: 'W', vrai: P, tolRel: 0.02, csMin: 2, aide: <>P = U × I.</>, pieges: [[U / I, 'C’est une résistance : multipliez.']], expl: <>P = {g(U)} × {g(I)} = <b>{g(P)}{NB}W</b>.</> };
+  const q2 = { id: 'e1', type: 'num', q: <>Déduisez l’<b>énergie reçue</b>, en kJ.</>, unite: 'kJ', vrai: E / 1000, tolRel: 0.02, csMin: 2, aide: <>E = P × durée en secondes, puis convertir en kJ.</>, pieges: [[E, 'La réponse est attendue en kilojoules.'], [P * min / 1000, 'La durée doit être en secondes.']], expl: <>E = {g(P)} × {g(min * 60)} = <b>{g(E / 1000)}{NB}kJ</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Li', titre: 'Le récepteur au bout de la ligne' }} />, questions: [q1, q2], retenir: ['P = U × I sur un récepteur résistif.', 'E = P × durée.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11659,6 +11678,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1pc-besoin', groupe: 'Formules', titre: 'Combustible nécessaire pour chauffer (première STI2D)', gen: genSti1pcBesoin, domaine: 'TP pouvoir calorifique (1re STI2D)' },
   { id: 'sti1tr-moteur', groupe: 'Formules', titre: 'Exploiter le TP moteur et rendement (première STI2D)', gen: genSti1trMoteur, domaine: 'TP énergie et rendement (1re STI2D)' },
   { id: 'sti1tr-bouilloire', groupe: 'Formules', titre: 'Rendement d’une bouilloire (première STI2D)', gen: genSti1trBouilloire, domaine: 'TP énergie et rendement (1re STI2D)' },
+  { id: 'sti1li-pertes', groupe: 'Formules', titre: 'Exploiter les mesures d’une ligne (première STI2D)', gen: genSti1liPertes, domaine: 'TP ligne électrique (1re STI2D)' },
+  { id: 'sti1li-energie', groupe: 'Formules', titre: 'Énergie transportée par une ligne (première STI2D)', gen: genSti1liEnergie, domaine: 'TP ligne électrique (1re STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },
