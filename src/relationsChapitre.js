@@ -990,6 +990,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "E = frac(P|S)",
   ],
   'sti1-chimique': [
+    "Q = m·c·Δθ",
     "E = m × PC",
     "m = frac(E|PC)",
   ],

@@ -244,6 +244,7 @@ export const DESCRIPTIONS = {
   "Changer d’état : liaisons, diagramme et énergie": "Tle STI2D : changements d’état de l’eau et liaisons hydrogène, diagramme (P, T), énergie de changement d’état mesurée au calorimètre.",
   "L’énergie d’un ressort : lancer un chariot": "1re STI2D : force élastique, énergie potentielle élastique, vitesse mesurée au capteur, énergie mécanique avec et sans frottement.",
   "La digestion de l’amidon par l’amylase": "1re STL biochimie-biologie : hydrolyse de l’amidon suivie à l’eau iodée, tube témoin, dénaturation, température et pH optimaux, trajet dans le tube digestif.",
+  "TP : le pouvoir calorifique d’un combustible": "1re STI2D : mesurer le pouvoir calorifique d’un combustible avec une balance et un thermomètre, comparer à la table, expliquer les pertes.",
   "Sous pression : surfaces, profondeur et manomètres": "Tle STI2D : force pressante et pression, loi de l’hydrostatique, pression absolue et relative.",
   "Du réseau à la prise : transformateur et pertes en ligne": "Tle STI2D : transport et distribution, rôles du transformateur, rapport de transformation, rendement, tension élevée et pertes en ligne.",
   "Protéger les personnes et le matériel": "Tle STI2D : seuils de dangerosité du courant, différentiel, fusible et disjoncteur, isolation et très basse tension.",

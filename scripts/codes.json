@@ -5093,5 +5093,16 @@
  "77:plausible:bbam-val-optimum": "VAL1273",
  "77:plausible:bbam-val-sucre": "VAL1274",
  "77:plausible:bbam-val-peptide": "VAL1275",
- "77:plausible:bbam-val-trajet": "VAL1276"
+ "77:plausible:bbam-val-trajet": "VAL1276",
+ "34:sti1pc-sapp-bougie": "SAPP1189",
+ "34:sti1pc-sapp-camping": "SAPP1190",
+ "37:prevoir:sti1pc-ana-couvercle": "ANA2113",
+ "37:prevoir:sti1pc-ana-masse": "ANA2114",
+ "37:prevoir:sti1pc-ana-combustible": "ANA2115",
+ "37:prevoir:sti1pc-ana-moyenne": "ANA2116",
+ "77:plausible:sti1pc-val-grand": "VAL1277",
+ "77:plausible:sti1pc-val-pertes": "VAL1278",
+ "77:plausible:sti1pc-val-dessus": "VAL1279",
+ "36:sti1pc-pc": "REA520",
+ "36:sti1pc-besoin": "REA521"
 }
