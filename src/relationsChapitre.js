@@ -1016,6 +1016,11 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "E_c = frac(1|2)·m·v²",
     "E_c finale − E_c initiale = ΣW",
     "m·a = m·g",
+    "M = F·d",
+    "v = R·ω",
+    "P = C·ω",
+    "p = frac(F|S)",
+    "Δp = ρ·g·h",
   ],
   'sti2-interne': [
     "Φ = frac(ΔT|R_th)",

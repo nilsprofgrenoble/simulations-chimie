@@ -26,6 +26,8 @@ const CONFIG = {
   88: { svg: 'Une sonde', curseur: false, n: 24, fps: 8, attente: 600 },
   87: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
   475: { svg: 'Une salle de concert', curseur: false, n: 24, fps: 8, attente: 600 },
+  499: { svg: 'Couple en fonction', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
+  500: { svg: 'Capteur de pression', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   497: { svg: 'Ligne sous', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   498: { svg: 'Tableau électrique', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   496: { svg: 'Puissance en fonction', curseur: 'Instant t', bouton: /__aucun__/, n: 16, fps: 6, attente: 200 },

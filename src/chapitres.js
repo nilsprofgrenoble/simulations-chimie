@@ -195,7 +195,7 @@ const CHAPITRES_TSTI2D = [
   { id: 'sti2-chimique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔋 Énergie chimique', sims: [480], domaines: ['Énergie stockée, piles et accumulateurs (Tle STI2D)'] },
   { id: 'sti2-electrique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [473, 497, 498], domaines: ['Puissances en régime sinusoïdal (Tle STI2D)', 'Transport et protection électriques (Tle STI2D)'] },
   { id: 'sti2-interne', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [464], domaines: ['Parois et isolation (Tle STI2D)'] },
-  { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [470], domaines: ['Principe fondamental de la dynamique (Tle STI2D)'] },
+  { id: 'sti2-mecanique', niveau: 'TSTI2D', rubrique: 'Énergie', label: '🚗 Énergie mécanique', sims: [470, 499, 500], domaines: ['Principe fondamental de la dynamique (Tle STI2D)', 'Rotation et pression (Tle STI2D)'] },
   { id: 'sti2-lumiere', niveau: 'TSTI2D', rubrique: 'Énergie', label: '☀️ Énergie transportée par la lumière', sims: [485], domaines: ['Énergie transportée par la lumière (Tle STI2D)'] },
   { id: 'sti2-materiaux', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🧊 Propriétés des matériaux et organisation de la matière', sims: [488, 489], domaines: ['Radioactivité (Tle STI2D)', 'Fission et fusion (Tle STI2D)'] },
   { id: 'sti2-combustions', niveau: 'TSTI2D', rubrique: 'Matière et matériaux', label: '🔥 Combustions', sims: [483], domaines: ['Bilan énergétique d’une combustion (Tle STI2D)'] },
