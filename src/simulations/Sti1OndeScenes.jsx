@@ -24,8 +24,8 @@ export function SceneCorde({ mode = 'bosse', u = 0, t = 0, fleches, etroit, lege
       <line x1={xm} x2={xm} y1="52" y2="168" stroke="#cbd5e1" strokeWidth="2" strokeDasharray="5 5"/>
       <path d={chemin(pts)} fill="none" stroke="#334155" strokeWidth="5" strokeLinecap="round"/>
       <circle cx={xm} cy={y(xm)} r="10" fill={ROUGE} stroke="#fff" strokeWidth="2.5"/>
-      <T x={xm} y={188} s={16} c={ROUGE}>{repere}</T>
-      {fleches && <g><Fleche x1={90} x2={200} y1={30} y2={30} c={BLEU}/><T x={145} y={22} s={16} c={BLEU}>l’onde avance</T><Fleche x1={340} x2={340} y1={60} y2={22} c={ROUGE}/><Fleche x1={340} x2={340} y1={22} y2={60} c={ROUGE}/><T x={400} y={46} s={16} c={ROUGE}>le ruban</T></g>}
+      <T x={xm} y={188} s={17} c={ROUGE}>{repere}</T>
+      {fleches && <g><Fleche x1={90} x2={200} y1={30} y2={30} c={BLEU}/><T x={145} y={22} s={17} c={BLEU}>l’onde avance</T><Fleche x1={340} x2={340} y1={60} y2={22} c={ROUGE}/><Fleche x1={340} x2={340} y1={22} y2={60} c={ROUGE}/><T x={400} y={46} s={17} c={ROUGE}>le ruban</T></g>}
     </svg>);
 }
 
@@ -37,8 +37,8 @@ export function SceneRessort({ t = 0, etroit, fleches }) {
     <svg {...cadre(H, etroit)} role="img" data-scene-ressort="1" aria-label="Un long ressort poussé et tiré à gauche. Des zones serrées avancent ; une spire rouge va et vient dans la même direction.">
       <rect x="10" y="70" width={X(0) - 10} height="60" rx="5" fill="#f59e0b" stroke="#92400e" strokeWidth="2"/><rect x="442" y="62" width="10" height="76" fill="#475569"/>
       {Array.from({ length: N }, (_, i) => { const x = X(i + 1); return <ellipse key={i} cx={x} cy="100" rx="8" ry="34" fill="none" stroke={i === 17 ? ROUGE : '#334155'} strokeWidth={i === 17 ? 5 : 2.6}/>; })}
-      <Fleche x1={150} x2={330} y1={36} y2={36} c={BLEU}/><T x={240} y={28} s={16} c={BLEU}>l’onde avance</T>
-      {fleches && <g><Fleche x1={X(18)} x2={X(18) - 36} y1={160} y2={160} c={ROUGE}/><Fleche x1={X(18)} x2={X(18) + 36} y1={160} y2={160} c={ROUGE}/><T x={X(18)} y={184} s={16} c={ROUGE}>la spire rouge</T></g>}
+      <Fleche x1={150} x2={330} y1={36} y2={36} c={BLEU}/><T x={240} y={28} s={17} c={BLEU}>l’onde avance</T>
+      {fleches && <g><Fleche x1={X(18)} x2={X(18) - 36} y1={160} y2={160} c={ROUGE}/><Fleche x1={X(18)} x2={X(18) + 36} y1={160} y2={160} c={ROUGE}/><T x={X(18)} y={184} s={17} c={ROUGE}>la spire rouge</T></g>}
     </svg>);
 }
 
@@ -64,16 +64,16 @@ export function SceneGuideOnde({ t = 0, guide = true, etroit }) {
   const zz = u => { const x = 70 + u * 320, p = reste(u * 4, 2); return [x, 150 + 22 * (p < 1 ? 2 * p - 1 : 3 - 2 * p)]; };
   return (
     <svg {...cadre(H, etroit)} role="img" data-scene-guide={guide ? 1 : 0} aria-label="En haut, une lampe éclaire dans toutes les directions : l’énergie se disperse. En bas, la lumière reste enfermée dans une fibre optique jusqu’au récepteur.">
-      <T x={14} y={24} s={16} a="start">sans guide : l’onde s’étale</T>
+      <T x={14} y={24} s={17} a="start">sans guide : l’onde s’étale</T>
       <circle cx="70" cy="62" r="12" fill="#fbbf24" stroke="#92400e" strokeWidth="2"/>
       {[0, 1, 2].map(i => { const u = reste(a + i / 3, 1); return <path key={i} d={`M${78 + u * 250},${62 - 8 - u * 28} q${14 + u * 16},${8 + u * 28} 0,${16 + u * 56}`} fill="none" stroke={ORANGE} strokeWidth="4" opacity={1 - u * 0.85}/>; })}
       <rect x="404" y="46" width="32" height="32" rx="6" fill="#64748b"/>
-      {guide && <g><T x={14} y={116} s={16} a="start">dans une fibre : l’onde est guidée</T>
+      {guide && <g><T x={14} y={116} s={17} a="start">dans une fibre : l’onde est guidée</T>
         <rect x="70" y="126" width="320" height="48" rx="6" fill="#dbeafe" stroke={BLEU} strokeWidth="3"/>
         <path d={chemin(Array.from({ length: 101 }, (_, i) => zz(i / 100)))} fill="none" stroke="#f59e0b" strokeWidth="2.5" opacity="0.6"/>
         <circle cx={zz(a)[0]} cy={zz(a)[1]} r="9" fill="#f59e0b" stroke="#fff" strokeWidth="2.5"/>
         <rect x="38" y="134" width="30" height="32" rx="6" fill="#fbbf24"/><rect x="394" y="134" width="32" height="32" rx="6" fill="#64748b"/>
-        <T x={53} y={196} s={15}>émetteur</T><T x={410} y={196} s={15}>récepteur</T></g>}
+        <T x={53} y={196} s={17}>émetteur</T><T x={410} y={196} s={17}>récepteur</T></g>}
     </svg>);
 }
 
@@ -84,12 +84,12 @@ export function SceneGraphe({ Ts = 0.5, duree = 1.5, etroit, marque }) {
   const n = Math.round(duree / 0.25);
   return (
     <svg {...cadre(H, etroit)} role="img" data-scene-graphe="1" aria-label={`Position verticale du ruban rouge au cours du temps : un mouvement qui se répète. L’axe des temps va de 0 à ${String(duree).replace('.', ',')} seconde.`}>
-      <T x={14} y={18} s={16} a="start">hauteur du ruban rouge</T>
-      {Array.from({ length: n + 1 }, (_, i) => <g key={i}><line x1={X(i * 0.25)} x2={X(i * 0.25)} y1="42" y2="178" stroke="#cbd5e1" strokeWidth="1.5"/><T x={X(i * 0.25)} y={198} s={15} w={600}>{String(i * 0.25).replace('.', ',')}</T></g>)}
+      <T x={14} y={18} s={17} a="start">hauteur du ruban rouge</T>
+      {Array.from({ length: n + 1 }, (_, i) => <g key={i}><line x1={X(i * 0.25)} x2={X(i * 0.25)} y1="42" y2="178" stroke="#cbd5e1" strokeWidth="1.5"/><T x={X(i * 0.25)} y={198} s={17} w={600}>{String(i * 0.25).replace('.', ',')}</T></g>)}
       <Fleche x1={x0} x2={x1 + 12} y1={y0} y2={y0} c={GRIS} e={2.5}/><Fleche x1={x0} x2={x0} y1={180} y2={34} c={GRIS} e={2.5}/>
       <path d={chemin(pts)} fill="none" stroke={ROUGE} strokeWidth="4"/>
       {marque && <g><Fleche x1={X(Ts / 4)} x2={X(Ts * 1.25)} y1={46} y2={46} c={ORANGE}/><Fleche x1={X(Ts * 1.25)} x2={X(Ts / 4)} y1={46} y2={46} c={ORANGE}/><T x={X(Ts * 0.75)} y={40} s={17} c={ORANGE}>T</T></g>}
-      <T x={x1} y={224} s={15} a="end">temps (s)</T>
+      <T x={x1} y={224} s={17} a="end">temps (s)</T>
     </svg>);
 }
 
@@ -99,11 +99,11 @@ export function ScenePhoto({ l = 2, longueur = 5, etroit, marque }) {
   const pts = Array.from({ length: 241 }, (_, i) => { const m = i / 240 * longueur; return [X(m), y0 - 40 * Math.sin(2 * Math.PI * m / l)]; });
   return (
     <svg {...cadre(H, etroit)} role="img" data-scene-photo="1" aria-label={`Photographie de la corde à un instant donné, avec une règle graduée de 0 à ${longueur} mètres.`}>
-      <T x={14} y={18} s={16} a="start">photo de la corde à un instant</T>
+      <T x={14} y={18} s={17} a="start">photo de la corde à un instant</T>
       <path d={chemin(pts)} fill="none" stroke="#334155" strokeWidth="5" strokeLinecap="round"/>
       <rect x={x0 - 6} y="150" width={x1 - x0 + 12} height="30" rx="4" fill="#fde68a" stroke="#92400e" strokeWidth="2"/>
-      {Array.from({ length: longueur * 2 + 1 }, (_, i) => <g key={i}><line x1={X(i / 2)} x2={X(i / 2)} y1="150" y2={i % 2 ? 158 : 164} stroke={ENCRE} strokeWidth="2"/>{i % 2 === 0 && <T x={X(i / 2)} y={202} s={15}>{i / 2}</T>}</g>)}
-      <T x={x1} y={140} s={15} a="end">distance (m)</T>
+      {Array.from({ length: longueur * 2 + 1 }, (_, i) => <g key={i}><line x1={X(i / 2)} x2={X(i / 2)} y1="150" y2={i % 2 ? 158 : 164} stroke={ENCRE} strokeWidth="2"/>{i % 2 === 0 && <T x={X(i / 2)} y={202} s={17}>{i / 2}</T>}</g>)}
+      <T x={x1} y={140} s={17} a="end">distance (m)</T>
       {marque && <g><Fleche x1={X(l / 4)} x2={X(l * 1.25)} y1={46} y2={46} c={ORANGE}/><Fleche x1={X(l * 1.25)} x2={X(l / 4)} y1={46} y2={46} c={ORANGE}/><T x={X(l * 0.75)} y={40} s={18} c={ORANGE}>λ</T></g>}
     </svg>);
 }
@@ -115,7 +115,7 @@ export function SceneHautParleur({ etroit, t = 0.6 }) {
     <svg {...cadre(H, etroit)} role="img" aria-label="Un haut-parleur émet du son dans toutes les directions : la puissance se répartit sur une surface de plus en plus grande.">
       <rect x="40" y="80" width="30" height="50" rx="4" fill="#334155"/><path d="M70,88 L104,64 V146 L70,122 Z" fill="#64748b" stroke="#334155" strokeWidth="2.5"/>
       {[0, 1, 2].map(i => { const u = reste(t * 0.5 + i / 3, 1), r = 30 + u * 230; return <path key={i} d={`M${104 + r * Math.cos(0.45)},${105 - r * Math.sin(0.45)} A${r},${r} 0 0 1 ${104 + r * Math.cos(0.45)},${105 + r * Math.sin(0.45)}`} fill="none" stroke={ORANGE} strokeWidth="4" opacity={1 - u * 0.7}/>; })}
-      <T x={72} y={185} s={16}>haut-parleur</T>
+      <T x={72} y={185} s={17}>haut-parleur</T>
     </svg>);
 }
 
@@ -127,7 +127,7 @@ export function SceneEmetteur({ genre = 'ultrason', t = 0, texte, etroit }) {
       {radio ? <g><rect x="30" y="100" width="90" height="34" rx="8" fill="#334155"/><path d="M45,100 V52 M105,100 V52" stroke="#334155" strokeWidth="7" strokeLinecap="round"/>{[50, 70, 90].map(x => <circle key={x} cx={x} cy="117" r="4" fill="#4ade80"/>)}<rect x="376" y="60" width="52" height="96" rx="10" fill="#0f172a"/><rect x="382" y="70" width="40" height="72" rx="4" fill="#c7d2fe"/></g>
         : <g><rect x="30" y="58" width="56" height="108" rx="10" fill="#0e7490"/><circle cx="72" cy="88" r="17" fill="#cbd5e1" stroke="#334155" strokeWidth="3"/><circle cx="72" cy="136" r="17" fill="#cbd5e1" stroke="#334155" strokeWidth="3"/><rect x="394" y="46" width="30" height="130" rx="4" fill="#a8a29e"/></g>}
       {[0, 1, 2, 3, 4].map(i => { const u = reste(t * 0.5 + i / 5, 1), x = 128 + u * 220; return <path key={i} d={`M${x},${108 - 20 - u * 30} q${12 + u * 14},${20 + u * 30} 0,${40 + u * 60}`} fill="none" stroke={c} strokeWidth="4" opacity={1 - u * 0.7}/>; })}
-      <T x={230} y={30} s={18} c={c}>{texte}</T><T x={radio ? 75 : 58} y={192} s={15}>{radio ? 'box Wi-Fi' : 'capteur'}</T><T x={radio ? 402 : 408} y={192} s={15}>{radio ? 'téléphone' : 'mur'}</T>
+      <T x={230} y={30} s={18} c={c}>{texte}</T><T x={radio ? 75 : 58} y={192} s={17}>{radio ? 'box Wi-Fi' : 'capteur'}</T><T x={radio ? 402 : 408} y={192} s={17}>{radio ? 'téléphone' : 'mur'}</T>
     </svg>);
 }
 
@@ -143,10 +143,10 @@ export function SceneCode({ bits = [1, 0, 1, 0], t = 4, recu = true, cache = fal
   const sep = (y1, y2) => [0, 1, 2, 3, 4].map(i => <line key={i} x1={x0 + i * L} x2={x0 + i * L} y1={y1} y2={y2} stroke="#cbd5e1" strokeWidth="1.5" strokeDasharray="4 4"/>);
   return (
     <svg {...cadre(H, etroit)} role="img" data-scene-code={recu ? 1 : 0} aria-label={`Un message codé : une onde est émise pour un 1, rien pour un 0, pendant quatre durées égales, à travers ${milieu}. ${cache ? '' : `Le code émis est ${bits.join('')}.`}`}>
-      <T x={14} y={22} s={16} a="start">signal émis</T>{sep(30, 100)}{onde(68, 4)}
+      <T x={14} y={22} s={17} a="start">signal émis</T>{sep(30, 100)}{onde(68, 4)}
       {bits.map((b, i) => <T key={i} x={x0 + L * (i + 0.5)} y={120} s={19} c={b ? VIOLET : GRIS}>{b}</T>)}
-      <T x={230} y={148} s={16} c={BLEU}>{`à travers ${milieu}`}</T><Fleche x1={60} x2={60} y1={132} y2={160} c={BLEU}/>
-      <T x={14} y={182} s={16} a="start">signal reçu</T>{sep(190, 248)}{recu && onde(218, fini)}
+      <T x={230} y={148} s={17} c={BLEU}>{`à travers ${milieu}`}</T><Fleche x1={60} x2={60} y1={132} y2={160} c={BLEU}/>
+      <T x={14} y={182} s={17} a="start">signal reçu</T>{sep(190, 248)}{recu && onde(218, fini)}
       {recu && !cache && bits.map((b, i) => (fini >= i + 1 ? <T key={i} x={x0 + L * (i + 0.5)} y={258} s={19} c={VERT}>{b}</T> : null))}
     </svg>);
 }

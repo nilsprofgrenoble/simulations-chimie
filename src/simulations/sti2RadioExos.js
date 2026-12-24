@@ -14,96 +14,70 @@ export const STI2RAD_SIT = [
   // [ACTIVITE] [DEMIVIE] [TYPES]
   { id: 'sti2rad-sapp-flacon', domaine: STI2RAD_DOM, niveau: 1, titre: 'L’étiquette d’un flacon d’hôpital',
     construire: () => ({
-      enonce: 'Un flacon livré dans un hôpital porte cette étiquette : « Iode 131. Rayonnements β⁻ et γ. Demi-vie : 8,0 jours. Activité : 740 MBq le 3 mars à 12 h. Volume : 5 mL. »',
-      schema: dessin('flacon', 'Le flacon blindé', { lignes: ['repères A, B et C'] }),
+      enonce: 'Un flacon livré à un hôpital porte : « Iode 131. Rayonnements β⁻ et γ. Demi-vie : 8,0 jours. Activité : 740 MBq le 3 mars à 12 h. Volume : 5 mL. Lot 2024. » On veut l’activité le 19 mars à 12 h.',
+      schema: dessin('flacon', 'Le flacon blindé'),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'unite', titre: 'La valeur 740 MBq', q: 'Quelle grandeur est exprimée en mégabecquerels ?', aide: 'Le becquerel correspond à une désintégration par seconde.',
-          o: [F('La masse d’iode contenue dans le flacon', 'Une masse s’exprime en grammes.'), F('L’énergie transportée par chaque rayon γ', 'Une énergie s’exprime en joules ou en électronvolts.'), V('L’activité de la source contenue dans le flacon', 'C’est le nombre de désintégrations par seconde.')] },
-        { id: 'emis', titre: 'Les rayonnements émis', q: 'Quelles particules ce flacon peut-il émettre ?', aide: 'L’étiquette annonce deux rayonnements.',
-          o: [V('Des électrons et des photons', 'β⁻ correspond aux électrons, γ aux photons.'), F('Des noyaux d’hélium et des photons', 'Les noyaux d’hélium forment le rayonnement α.'), F('Des positons et des noyaux d’hélium', 'Aucun des deux rayonnements annoncés n’est de ce type.')] },
-        { id: 'donnees', titre: 'Les données utiles', q: 'Quelles données faut-il pour prévoir l’activité le 19 mars à 12 h ?', aide: 'Il faut savoir d’où l’on part et à quelle vitesse cela baisse.',
-          o: [F('La demi-vie et le volume du flacon', 'Le volume ne change pas la vitesse de décroissance.'), V('L’activité du 3 mars et la demi-vie', 'On divise par deux à chaque demi-vie écoulée.'), F('L’activité du 3 mars et le type de rayonnement', 'Le type de rayonnement ne dit pas à quelle vitesse l’activité baisse.')] },
-        { id: 'origine', titre: 'L’origine', q: 'L’iode 131 de ce flacon est fabriqué dans un réacteur. Quelle est cette radioactivité ?', aide: 'La question est : qui a produit ces noyaux ?',
-          o: [F('Naturelle, car l’iode existe dans la mer', 'L’iode de la mer n’est pas de l’iode 131.'), F('Naturelle, car personne ne commande les désintégrations', 'Le hasard des désintégrations est le même dans les deux cas.'), V('Artificielle, car les noyaux sont fabriqués', 'Ils sont produits par l’être humain.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-on, et en quelle unité ?', aide: 'La question porte sur la source dans 16 jours.',
+          o: [F('Un volume, en millilitres', 'Le volume est donné.'), F('Une demi-vie, en jours', 'Elle est donnée.'), V('Une activité, en becquerels', 'Nombre de désintégrations par seconde.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelles données faut-il garder ?', aide: 'L’activité dépend de la durée écoulée.',
+          o: [V('740 MBq, 8,0 jours et les dates', 'Valeur initiale, demi-vie et durée.'), F('740 MBq et 5 mL', 'Le volume n’intervient pas ici.'), F('8,0 jours et le numéro de lot', 'Le lot ne concerne pas la décroissance.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter la durée écoulée ?', aide: 'Du 3 au 19 mars.',
+          o: [F('Δt = 19 jours', '19 est la date, pas la durée.'), V('Δt = 16 jours', '19 moins 3, soit deux demi-vies.'), F('Δt = 8,0 jours', 'C’est la demi-vie.')] },
       ],
-      retenir: ['L’activité, en becquerels, compte les désintégrations par seconde.', 'β⁻ : électrons ; γ : photons.', 'La demi-vie permet de prévoir l’activité à une autre date.'],
+      retenir: ['Il faut l’activité initiale, la demi-vie et la durée.', 'La date n’est pas une durée.'],
     }) },
   // [TYPES] [COMPARER]
   { id: 'sti2rad-sapp-detecteur', domaine: STI2RAD_DOM, niveau: 1, titre: 'La notice d’un vieux détecteur de fumée',
     construire: () => ({
-      enonce: 'Un ancien détecteur de fumée, retiré d’un bâtiment, porte la mention : « Contient de l’américium 241. Rayonnement α. Demi-vie : 432 ans. Activité : 30 kBq. Ne pas ouvrir. Masse : 250 g. »',
+      enonce: 'Un ancien détecteur de fumée porte : « Américium 241. Rayonnement α. Demi-vie : 432 ans. Activité : 30 kBq en 1990. Masse : 250 g. Diamètre : 10 cm. » On veut comparer son activité d’aujourd’hui à celle de 1990.',
       schema: dessin('detecteur', 'Le détecteur de fumée', { textes: ['américium 241 : α', '30 kBq, demi-vie 432 ans'] }),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'particule', titre: 'Le rayonnement', q: 'Qu’émet l’américium 241 ?', aide: 'Il s’agit d’un rayonnement α.',
-          o: [V('Des noyaux d’hélium 4', 'C’est la nature du rayonnement α.'), F('Des électrons rapides', 'Ils forment le rayonnement β⁻.'), F('Des photons', 'Ils forment le rayonnement γ.')] },
-        { id: 'boitier', titre: 'Le boîtier', q: 'Pourquoi le boîtier fermé suffit-il à arrêter ce rayonnement ?', aide: 'Pensez à l’écran le plus mince de la série papier, aluminium, plomb.',
-          o: [F('L’américium n’émet qu’une fois par siècle', 'Il émet 30 000 fois par seconde.'), F('Le boîtier contient du plomb épais', 'Le détecteur ne pèse que 250 g.'), V('Une simple feuille de papier arrête déjà les α', 'Les particules α sont très vite arrêtées.')] },
-        { id: 'inutile', titre: 'Une donnée en trop', q: 'Quelle mention ne renseigne pas sur la radioactivité ?', aide: 'Cherchez la grandeur qui décrit l’objet et non ses noyaux.',
-          o: [F('La demi-vie de 432 ans', 'Elle dit à quelle vitesse l’activité baisse.'), V('La masse de 250 g', 'C’est la masse de tout l’appareil.'), F('L’activité de 30 kBq', 'Elle donne le nombre de désintégrations par seconde.')] },
-        { id: 'dix', titre: 'Dix ans plus tard', q: 'Que dire de l’activité dix ans après la fabrication ?', aide: 'Comparez 10 ans à la demi-vie.',
-          o: [F('Elle a été divisée par deux environ', 'Il faudrait attendre 432 ans.'), F('Elle est devenue pratiquement nulle', 'La demi-vie est très longue.'), V('Elle a très peu changé', '10 ans est très court devant 432 ans.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-on ?', aide: 'On compare deux activités.',
+          o: [V('Ce que devient l’activité', 'Grandeur en becquerels.'), F('La masse de l’américium', 'La masse du détecteur n’est pas celle de l’américium.'), F('Le diamètre du boîtier', 'Il n’est pas demandé.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelles données faut-il garder ?', aide: 'La décroissance dépend de la demi-vie.',
+          o: [F('La masse et le diamètre', 'Ils décrivent le boîtier.'), V('La demi-vie et la durée écoulée', 'Environ 34 ans pour 432 ans.'), F('La demi-vie et la masse de 250 g', 'La masse de l’appareil ne joue pas.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter la demi-vie ?', aide: 'Elle se note t½.',
+          o: [F('t½ = 30 kBq', 'C’est une activité.'), F('t½ = 250 g', 'C’est une masse.'), V('t½ = 432 ans', 'Durée pour diviser l’activité par deux.')] },
       ],
-      retenir: ['α : noyaux d’hélium 4, arrêtés par une feuille de papier.', 'Une demi-vie longue : l’activité change très lentement.'],
+      retenir: ['La demi-vie se compare à la durée écoulée.', 'La masse du boîtier n’est pas une donnée nucléaire.'],
     }) },
 ];
 
 export const STI2RAD_ANA = [
   // [TYPES]
   { id: 'sti2rad-ana-ecran', domaine: STI2RAD_DOM, titre: 'Un écran pour la manipulatrice',
-    enonce: 'Une manipulatrice en radiologie travaille près d’une source qui émet des rayons γ. Elle dispose d’une feuille de papier, d’une plaque d’aluminium et d’une plaque de plomb.',
+    enonce: 'Une manipulatrice travaille près d’une source de rayons γ. Elle remplace la feuille de papier placée devant elle par une plaque de plomb.',
     schema: dessin('ecrans', 'La source et les trois écrans'),
-    q: 'Quel écran la protège le mieux ?', options: [
-      F('La feuille de papier', 'Elle n’arrête que les α.'),
-      V('La plaque de plomb', 'Un écran dense et épais atténue fortement les γ.'),
-      F('La plaque d’aluminium', 'Elle arrête les β, mais laisse passer les γ.'),
-    ],
+    q: 'Que devient le rayonnement qu’elle reçoit ?', options: [
+      V('Il diminue', 'Le plomb arrête une grande partie des rayons γ.'), F('Il reste le même', 'Le plomb absorbe bien plus que le papier.'), F('Il augmente', 'Un écran n’ajoute pas de rayons.')],
     justification: { q: 'Que peut-elle faire de plus ?', options: [
-      V('s’éloigner et rester peu de temps près de la source', 'La distance et la durée réduisent ce qu’elle reçoit.'),
-      F('travailler dans le noir pour freiner les rayons', 'La lumière ne change rien aux rayons γ.'),
-      F('refroidir la source pour diminuer son activité', 'La température ne change pas la demi-vie.'),
-    ] } },
+      F('travailler dans une pièce noire et froide', 'L’obscurité ne freine pas les rayons γ.'), V('s’éloigner et rester moins longtemps', 'La distance et la durée réduisent la dose.'), F('refroidir la source', 'La température ne change pas l’activité.')] } },
   // [ORIGINE]
   { id: 'sti2rad-ana-granite', domaine: STI2RAD_DOM, titre: 'Du radon dans la maison',
-    enonce: 'Dans certaines régions de granite, un gaz radioactif, le radon 222, sort du sol et peut s’accumuler dans les caves des maisons.',
+    enonce: 'Une cave creusée dans du granite passe de ventilée à fermée pendant tout l’hiver.',
     schema: dessin('granite', 'La maison et le sol'),
-    q: 'De quelle radioactivité s’agit-il ?', options: [
-      F('Artificielle, car elle se trouve dans une maison', 'Le lieu ne décide pas de l’origine.'),
-      F('Artificielle, car elle est mesurée avec un appareil', 'Mesurer ne fabrique pas de noyaux.'),
-      V('Naturelle', 'Le radon vient des roches du sol, sans intervention humaine.'),
-    ],
-    justification: { q: 'Quelle action limite l’accumulation du radon ?', options: [
-      F('peindre les murs en blanc pour renvoyer les rayons', 'Le radon est un gaz : la couleur n’y change rien.'),
-      V('aérer la cave et la maison régulièrement', 'Le gaz est évacué vers l’extérieur.'),
-      F('garder les portes et fenêtres toujours fermées', 'Le radon s’accumulerait encore davantage.'),
-    ] } },
+    q: 'Que devient la quantité de radon, gaz radioactif venu du sol, dans la cave ?', options: [
+      F('Elle diminue', 'Le gaz ne peut plus sortir.'), F('Elle ne change pas', 'La ventilation évacue le radon.'), V('Elle augmente', 'Le gaz venu du sol s’accumule.')],
+    justification: { q: 'Quelle action la limite ?', options: [
+      F('peindre tous les murs en blanc brillant', 'La peinture blanche ne retire pas le gaz.'), V('aérer la cave régulièrement', 'L’air renouvelé emporte le radon.'), F('chauffer davantage la cave', 'La chaleur ne supprime pas la radioactivité.')] } },
   // [COMPARER]
   { id: 'sti2rad-ana-courbes', domaine: STI2RAD_DOM, titre: 'Deux courbes d’activité',
-    enonce: 'Deux sources X et Y ont la même activité au départ. On a tracé leur activité au cours du temps.',
+    enonce: 'Deux sources X et Y ont la même activité au départ. Au bout du même temps, l’activité de X est divisée par quatre, celle de Y seulement par deux.',
     schema: dessin('courbes', 'Les activités de X et de Y'),
-    q: 'Laquelle a la plus longue demi-vie ?', options: [
-      F('X', 'Sa courbe descend vite : elle perd la moitié en peu de temps.'),
-      F('Les deux ont la même', 'Les deux courbes ne descendent pas à la même vitesse.'),
-      V('Y', 'Elle met plus de temps à perdre la moitié de son activité.'),
-    ],
-    justification: { q: 'Comment le voit-on sur le graphique ?', options: [
-      V('Y atteint la moitié de sa valeur plus tard', 'La demi-vie se lit à la moitié de l’activité de départ.'),
-      F('Y part d’une activité bien plus grande', 'Les deux courbes partent du même point.'),
-      F('X atteint la moitié de sa valeur plus tard', 'C’est l’inverse : X descend le plus vite.'),
-    ] } },
+    q: 'Laquelle a la demi-vie la plus longue ?', options: [
+      F('La source X', 'X diminue plus vite.'), F('Les deux ont la même', 'Elles ne diminuent pas au même rythme.'), V('La source Y', 'Elle diminue plus lentement.')],
+    justification: { q: 'Comment le sait-on ?', options: [
+      V('Y met plus de temps à être divisée par deux', 'Sa demi-vie est donc plus longue.'), F('Y avait beaucoup plus de noyaux au tout départ', 'Les activités initiales sont égales.'), F('X est divisée par quatre, donc dure plus', 'Elle diminue au contraire plus vite.')] } },
   // [COMPARER]
   { id: 'sti2rad-ana-bacs', domaine: STI2RAD_DOM, titre: 'Deux poubelles à déchets',
-    enonce: 'Un hôpital stocke deux poubelles de même activité : X contient du technétium 99m (demi-vie 6 h), Y du césium 137 (demi-vie 30 ans).',
+    enonce: 'Un hôpital stocke du technétium 99m (demi-vie 6 h) et du césium 137 (demi-vie 30 ans), à activité égale. Les deux activités changent pendant deux jours.',
     schema: dessin('bacs', 'Les deux poubelles blindées', { textes: ['demi-vie 6 h', 'demi-vie 30 ans'] }),
-    q: 'Laquelle pourra être jetée le plus tôt ?', options: [
-      V('La poubelle X', 'Son activité devient très faible en quelques jours.'),
-      F('La poubelle Y', 'Son activité baisse de moitié seulement en 30 ans.'),
-      F('Les deux en même temps', 'Les demi-vies sont très différentes.'),
-    ],
-    justification: { q: 'Que se passe-t-il pour X en deux jours ?', options: [
-      F('son activité ne change pas, car le blindage l’enferme', 'Le blindage arrête les rayons, mais ne freine pas les désintégrations.'),
-      V('huit demi-vies passent : il reste moins d’un centième', '48 h contiennent 8 fois 6 h.'),
-      F('une demi-vie passe : il reste la moitié de l’activité', 'Une demi-vie dure 6 h, pas deux jours.'),
-    ] } },
+    q: 'Que devient l’activité de chaque poubelle ?', options: [
+      F('Les deux diminuent autant', 'Les demi-vies sont très différentes.'), V('Le technétium chute, le césium non', 'Huit demi-vies pour l’un, presque aucune pour l’autre.'), F('Le césium chute, le technétium non', 'La demi-vie courte diminue vite.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le blindage de plomb arrête la désintégration', 'Le plomb absorbe le rayonnement sans arrêter les noyaux.'), F('les noyaux les plus lourds se désintègrent plus vite', 'La masse ne fixe pas la demi-vie.'), V('deux jours font huit demi-vies de 6 h', 'Il reste moins d’un centième.')] } },
 ];
 
 export const STI2RAD_VAL = [
@@ -111,7 +85,7 @@ export const STI2RAD_VAL = [
   P({ id: 'sti2rad-val-compteur', titre: 'Des désintégrations par minute', plausible: false,
     enonce: 'Un compteur enregistre 600 désintégrations en 1 minute devant une roche. Un élève écrit : « l’activité de la roche est de 600 Bq ».',
     schema: dessin('compteur', 'Le compteur devant la roche', { textes: ['600', '1 min'] }),
-    reperes: [['Becquerel', '1 désintégration par seconde'], ['Activité', 'A = frac(N|Δt)'], ['1 minute', '60 s']],
+    reperes: [['Becquerel', '1 désintégration par seconde'], ['Compteur', 'il compte chaque désintégration détectée']],
     estimation: { q: 'Combien de désintégrations en une seconde ?', aide: 'Une minute contient 60 secondes.', conclusion: '600 en 60 s : 10 chaque seconde.', options: [
       F('36 000 environ', 'On ne multiplie pas par 60 : il faut partager les 600 entre les 60 s.'),
       V('10 environ', '600 divisés par 60.'),
@@ -125,8 +99,8 @@ export const STI2RAD_VAL = [
       F('Il a confondu l’activité et la demi-vie', 'La demi-vie est une durée.'),
     ] }),
   // [DEMIVIE]
-  P({ id: 'sti2rad-val-deux', titre: 'Plus rien après deux demi-vies', plausible: false,
-    enonce: 'Une infirmière range un déchet contenant de l’iode 131 (demi-vie 8 jours). Elle déclare : « dans 16 jours, il n’y aura plus de radioactivité ».',
+  P({ id: 'sti2rad-val-deux', titre: 'Plus rien après deux demi-vies', plausible: true,
+    enonce: 'Une infirmière range un déchet contenant de l’iode 131, de demi-vie 8 jours. Elle déclare : « dans 16 jours, il restera un quart de l’activité ».',
     schema: dessin('bacs', 'La poubelle blindée d’iode 131', { textes: ['iode 131, demi-vie 8 jours'] }),
     reperes: [['Demi-vie', 'la moitié des noyaux se désintègre'], ['16 jours', '2 demi-vies']],
     estimation: { q: 'Quelle fraction de l’activité reste-t-il après 16 jours ?', aide: 'Divisez par deux, puis encore par deux.', conclusion: 'Après deux demi-vies, il reste un quart de l’activité.', options: [
@@ -134,13 +108,9 @@ export const STI2RAD_VAL = [
       F('La moitié', 'Ce serait après 8 jours.'),
       V('Un quart', 'La moitié de la moitié.'),
     ] },
-    ver: 'Il reste un quart de l’activité : le déchet reste radioactif.',
-    q2: 'Quelle idée fausse se cache derrière cette phrase ?',
-    options: [
-      V('Croire que deux demi-vies font la durée de vie totale', 'Chaque demi-vie ne divise que ce qui reste.'),
-      F('Croire que l’iode 131 est un noyau naturel', 'L’origine ne change pas la demi-vie.'),
-      F('Croire que la poubelle accélère les désintégrations', 'La phrase ne parle pas de la poubelle.'),
-    ] }),
+    ver: 'La déclaration est juste : 16 jours font deux demi-vies.',
+    q2: 'Que restera-t-il encore 8 jours plus tard ?',
+    options: [F('Plus aucune activité du tout', 'L’activité ne disparaît jamais d’un coup.'), V('Un huitième de l’activité', 'Une demi-vie de plus divise encore par deux.'), F('Un quart de l’activité', 'Il y a une demi-vie de plus.')] }),
   // [DEMIVIE]
   P({ id: 'sti2rad-val-jour', titre: 'Le technétium de la veille', plausible: true,
     enonce: 'Un service reçoit du technétium 99m (demi-vie 6 h) d’activité 1600 MBq. Un technicien annonce : « 24 heures plus tard, il n’en reste que 100 MBq ».',
@@ -154,7 +124,7 @@ export const STI2RAD_VAL = [
     ver: '1600 divisés quatre fois par deux donnent bien 100 MBq.',
     q2: 'Quelle vérification rapide confirme le résultat ?',
     options: [
-      F('Retirer 6 MBq par heure écoulée', 'La baisse n’est pas la même à chaque heure.'),
+      F('Retirer 6 MBq pour chaque heure écoulée', 'La baisse n’est pas la même à chaque heure.'),
       F('Diviser 1600 par les 24 heures', 'La durée n’est pas un diviseur de l’activité.'),
       V('Diviser quatre fois de suite par deux', 'Une division par demi-vie écoulée.'),
     ] }),
