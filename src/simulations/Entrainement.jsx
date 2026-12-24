@@ -129,6 +129,10 @@ const CSS_EN = `
   .en-chip[aria-pressed="true"] { background:var(--bleu); border-color:var(--bleu); color:#fff; }
   .en-tous { margin-top:10px; padding:2px 14px 12px; border:1px solid var(--bord); border-radius:18px; background:#fff; }
   .en-tous > summary { min-height:48px; display:flex; align-items:center; cursor:pointer; font-weight:800; color:var(--txt); }
+  .en-matiere { border:1px solid var(--bord); border-radius:16px; background:#f6f9fd; margin:0 0 8px; padding:0 10px; }
+  .en-matiere > summary { cursor:pointer; min-height:52px; padding:14px 4px 8px; font:800 16.5px Outfit,Inter,sans-serif; color:var(--bleu); }
+  .en-matiere > summary small { display:block; font:600 12.5px Inter,system-ui,sans-serif; color:var(--txt2); margin-left:18px; }
+  .en-matiere[open] { padding-bottom:10px; }
   .en-themes { display:flex; flex-direction:column; gap:8px; max-width:760px; margin:0 0 8px; }
   .en-theme { border:1px solid var(--bord); border-left:5px solid #9db8d6; border-radius:12px; background:#fff; scroll-margin-top:84px; }
   .en-theme[data-ouvert] { border-left-color:var(--bleu); }
@@ -549,7 +553,12 @@ export function SimulationEntrainement({ naviguer }) {
             <p className="en-sous" style={{ fontSize: 14 }}>Touche un chapitre : sa page rassemble ses simulations et tous ses exercices, rangés par thème, avec la compétence et le code de chacun.</p>
             {niveau === 'tous'
               ? NIVEAUX_CHAPITRES.map(n => <div key={n.key}><h4 className="en-etape" style={{ margin: '16px 0 0' }}>{n.label}</h4>{cartes(chapitresDuNiveau(n.key))}</div>)
-              : cartes(chapsNiveau)}
+              : enseignements.length > 0 && !ensValide
+                ? enseignements.map(e => { const l = chapsNiveau.filter(c => c.rubrique === e.rubrique); return l.length > 0 && (   // une matière par bloc replié : on choisit la matière, puis le chapitre
+                  <details key={e.key} data-matiere={e.key} className="en-matiere" open={l.some(c => idsEnCours.includes(c.id)) || undefined}>
+                    <summary>{e.label} <small>{l.length} chapitre{l.length > 1 ? 's' : ''}{l.some(c => idsEnCours.includes(c.id)) ? ' · en cours dans ta classe' : ''}</small></summary>
+                    {cartes(l)}</details>); })
+                : cartes(chapsNiveau)}
           </section>
           {/* Les quatre pages par compétence restent accessibles (liens, codes, devoirs) : un lien discret, replié, au lieu d'un onglet */}
           <details data-par-competence className="en-tous" style={{ marginTop: 16 }}>

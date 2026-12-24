@@ -1,8 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useState } from "react";
-import { KIT } from "../commun";
-import { Pic } from "../Pictos";
+import { KIT, styleBouton } from "../commun";
+import { Pic, sansEmoji } from "../Pictos";
 import { catalogue } from "./catalogue";
+import { texteIA } from "../fichierIA";
+import { exosPageChapitre } from "../chapitre";
+import { tousLesExercices } from "./Entrainement";
+import { chapitresDe, chapitresDuNiveau, chapitreDe, NIVEAUX_CHAPITRES } from "../chapitres";
+import { nomsSim } from "../suivi";
 import { codeDe } from "../codeDe";
 import { imprimerPage, enteteImpression, echapper, MSG_FENETRE_BLOQUEE } from "../impression";
 import { nomAffiche } from "../carnetEleves";
@@ -21,10 +26,50 @@ export const lireParcours = texte => {
   return lireSaisie(texte, parCode, MAX_EXOS);
 };
 
-export function SaisieParcours({ texte, setTexte }) {
+// « Faire préparer les listes par une IA » : un seul fichier (consigne + catalogue des chapitres cochés) à joindre à son énoncé.
+function FichierIA({ classe }) {
+  const enCours = chapitresDe(classe?.chapitres || []);
+  const [niveau, setNiveau] = useState(enCours[0]?.niveau || '');
+  const [coches, setCoches] = useState(() => new Set(enCours.map(c => c.id)));
+  const choisis = chapitresDuNiveau(niveau).filter(c => coches.has(c.id));
+  const telecharger = () => {
+    const exos = tousLesExercices();
+    const txt = texteIA(choisis.map(c => ({ titre: sansEmoji(c.label),
+      exercices: exosPageChapitre(exos, chapitreDe(c.id)).map(e => ({ code: codeItem(e), comp: e.comp, titre: e.titre })).filter(e => e.code),
+      simulations: c.sims.filter(id => nomsSim[id]).map(id => ({ id, titre: nomsSim[id] })) })), MAX_EXOS);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' }));
+    a.download = 'paillasse-preparer-un-controle.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  return (
+    <div data-fichier-ia style={{ background: '#eef4fb', borderRadius: 14, padding: '12px 14px', textAlign: 'left', fontSize: 13.5, lineHeight: 1.55, color: '#0c1a2e' }}>
+      <b>Comment faire ?</b>
+      <ol style={{ margin: '4px 0 8px', paddingLeft: 20 }}>
+        <li>Cochez les chapitres du contrôle et téléchargez le fichier.</li>
+        <li>Donnez ce fichier et votre énoncé à l’IA de votre choix, avec la phrase « Suis la consigne du fichier ». L’énoncé ne passe pas par Paillasse.</li>
+        <li>Collez ci-dessous le bloc qu’elle vous rend, relisez, créez le devoir.</li>
+      </ol>
+      <label style={{ fontWeight: 700 }}>Niveau{' '}
+        <select value={niveau} onChange={e => setNiveau(e.target.value)} style={champ} data-niveau-ia>
+          <option value="">Choisir…</option>
+          {NIVEAUX_CHAPITRES.map(n => <option key={n.key} value={n.key}>{n.label}</option>)}
+        </select></label>
+      {niveau && <div style={{ display: 'grid', gap: 2, margin: '8px 0', maxHeight: 220, overflowY: 'auto' }}>
+        {[...chapitresDuNiveau(niveau)].sort((a, b) => enCours.some(x => x.id === b.id) - enCours.some(x => x.id === a.id)).map(c => <label key={c.id} style={{ display: 'flex', gap: 8, alignItems: 'center', minHeight: 32 }}>
+          <input type="checkbox" checked={coches.has(c.id)} onChange={() => setCoches(s => { const n = new Set(s); if (!n.delete(c.id)) n.add(c.id); return n; })} />{sansEmoji(c.label)}</label>)}
+      </div>}
+      <button type="button" data-telecharger-ia disabled={!choisis.length} onClick={telecharger} style={{ ...styleBouton(true, '#0b4f94'), opacity: choisis.length ? 1 : 0.5 }}>
+        Télécharger le fichier pour mon IA</button>
+    </div>);
+}
+
+export function SaisieParcours({ texte, setTexte, classe }) {
   const r = lireParcours(texte);
   return (
     <div data-saisie-parcours style={{ display: 'grid', gap: 8 }}>
+      <FichierIA classe={classe} />
       <label style={{ fontSize: 13, fontWeight: 700 }}>Les codes des exercices, une ligne par rubrique
         <textarea value={texte} onChange={e => setTexte(e.target.value)} rows={6} data-texte-parcours spellCheck={false}
           placeholder={'A : SAPP89, SAPP7, …\nB : …\nC : …\nRepères : SAPP89, VAL5, ANA1755\nRevoir : SIM429'}
@@ -38,6 +83,7 @@ export function SaisieParcours({ texte, setTexte }) {
 export function CarteParcours({ d, par, naviguer, maintenant, lignes, auteur }) {
   const e = etatParcours(d, lignes || []);
   const [choisi, setChoisi] = useState(null);
+  const [tout, setTout] = useState(false);
   const vu = choisi || e.courant, info = infoEcheance(d.echeance, maintenant, e.termine), fin = finEcheance(d.echeance);
   const rang = PARCOURS.findIndex(([p]) => p === vu), suivant = PARCOURS[rang + 1]?.[0];
   const ouvrir = cle => { const it = par.get(cleBase(cle)); return it?.atelier ? naviguer(it.atelier, it.ex, true) : naviguer(it?.sim ?? Number(cle.slice(4))); };
@@ -67,7 +113,7 @@ export function CarteParcours({ d, par, naviguer, maintenant, lignes, auteur }) 
             style={{ border: `2px solid ${vu === p ? '#0b4f94' : '#cdd9e8'}`, background: vu === p ? '#eaf2fb' : '#fff', borderRadius: 14, padding: '7px 12px', font: '700 13.5px Inter, system-ui, sans-serif', color: '#0c1a2e', cursor: 'pointer', textAlign: 'left' }}>
             {nom}<span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#64748b' }}>{compte(e.listes[p])} réussis{e.courant === p ? ' · pour toi maintenant' : ''}</span></button>))}
       </div>
-      <div style={{ display: 'grid', gap: 6 }}>{e.listes[vu].map(x => ligne(x))}</div>
+      <Suite liste={e.listes[vu]} ligne={ligne} par={par} attendre={e.reperes.length > 0 && !e.conseille && !choisi} tout={tout} setTout={setTout} />
       {suivant && e.reste(vu) <= 1 && <div role="status" data-monter style={{ marginTop: 10, padding: '10px 12px', borderRadius: 14, background: '#dcfce7', border: '1px solid #86efac', color: '#14532d', fontSize: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <span style={{ flex: '1 1 220px' }}><b>Bravo, monte d’un cran !</b> Pour viser une très bonne note, va jusqu’au bout du parcours C.</span>
         <button type="button" className="dv-btn" onClick={() => setChoisi(suivant)}>Passer au parcours {suivant.toUpperCase()}</button></div>}
@@ -76,6 +122,25 @@ export function CarteParcours({ d, par, naviguer, maintenant, lignes, auteur }) 
         <div style={titre}>Pour revoir (facultatif)</div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{e.revoir.map(cle => <button key={cle} type="button" className="dv-doc" onClick={() => ouvrir(cle)}>{nomSim(par, cle)}</button>)}</div>
       </>}
+    </div>);
+}
+
+// Ce qu’on voit d’un parcours : une barre et le seul exercice suivant ; la liste complète, rangée par thème, se déplie à la demande.
+function Suite({ liste, ligne, par, attendre, tout, setTout }) {
+  const faits = liste.filter(x => x.fait).length, prochain = liste.find(x => !x.fait);
+  const themes = new Map();
+  for (const x of liste) { const t = par.get(cleBase(x.cle))?.domaine || 'Autres'; themes.set(t, [...(themes.get(t) || []), x]); }
+  return (
+    <div data-suite-parcours>
+      <div role="progressbar" aria-valuemin={0} aria-valuemax={liste.length} aria-valuenow={faits} aria-label="Avancement du parcours" className="dv-barre" style={{ marginBottom: 8 }}>
+        <i style={{ width: `${liste.length ? (100 * faits) / liste.length : 0}%`, background: '#16a34a' }} /></div>
+      {prochain && !attendre && <div data-prochain style={{ border: '2px solid #f5a31a', borderRadius: 14, padding: '10px 12px', display: 'grid', gap: 6 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 800, color: '#7a4b00', textAlign: 'left' }}>Ton prochain exercice ({faits + 1} sur {liste.length})</div>
+        {ligne(prochain)}</div>}
+      <button type="button" className="dv-lien" aria-expanded={tout} onClick={() => setTout(!tout)}>{tout ? 'Replier la liste' : `Voir les ${liste.length} exercices, par thème`}</button>
+      {tout && [...themes].map(([t, l]) => <div key={t} style={{ marginTop: 8 }}>
+        <div style={{ fontSize: 13, fontWeight: 800, color: '#0b4f94', textAlign: 'left', margin: '0 0 4px' }}>{t} · {compte(l)}</div>
+        <div style={{ display: 'grid', gap: 6 }}>{l.map(x => ligne(x))}</div></div>)}
     </div>);
 }
 

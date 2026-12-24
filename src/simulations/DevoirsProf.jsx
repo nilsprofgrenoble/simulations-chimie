@@ -163,6 +163,9 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
 
       <style>{`
         .dp-barre { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 0 0 12px; }
+        .sp-mode { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .sp-mode button { min-height: 40px; padding: 6px 14px; border-radius: 12px; border: 2px solid #cdd9e8; background: #fff; color: #0c1a2e; font: 700 14px Inter, system-ui, sans-serif; cursor: pointer; }
+        .sp-mode button[aria-pressed="true"] { border-color: #0b4f94; background: #0b4f94; color: #fff; }
         .dp-nouveau { position: relative; margin-left: auto; }
         .dp-nouveau > summary { list-style: none; cursor: pointer; border: 0; border-radius: 12px; padding: 9px 16px; font: 800 14.5px Inter, system-ui, sans-serif; color: #3a2500; background: #f5a31a; display: inline-flex; align-items: center; gap: 6px; }
         .dp-nouveau > summary::-webkit-details-marker { display: none; }
@@ -192,11 +195,12 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
           ? <details className="dp-nouveau" data-nouveau-devoir>
             <summary><Pic n="plus"/>Nouveau devoir ▾</summary>
             <div className="dp-nouveau-liste">
-              <button type="button" data-nouveau-sim="1" onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setOuvert(true); }}>Devoir de simulation<small>Parcours et exercices, corrigés automatiquement</small></button>
+              <button type="button" data-nouveau-sim="1" onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEnParcours(false); setOuvert(true); }}>Devoir de simulation<small>Parcours et exercices, corrigés automatiquement</small></button>
+              <button type="button" data-nouveau-parcours onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); setEnParcours(true); setOuvert(true); }}>Préparer un contrôle (3 parcours)<small>Une liste d’exercices adaptée à chaque élève avant un DS</small></button>
               <button type="button" data-nouveau-tp="1" onClick={e => { e.currentTarget.closest('details').removeAttribute('open'); ouvrirTP(null); }}>TP à rendre<small>Documents à compléter, corrigés par vous (ou pas)</small></button>
             </div>
           </details>
-          : <button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => setOuvert(o => !o)} data-nouveau-sim="1" style={{ ...styleBouton(true, '#0b4f94'), marginLeft: 'auto' }}><Pic n="plus"/>Paramétrer un nouveau devoir</button>}
+          : <><button type="button" data-nouveau-parcours onClick={() => { setEnParcours(true); setOuvert(true); }} style={{ ...styleBouton(false, '#0b4f94'), marginLeft: 'auto' }}>Préparer un contrôle (3 parcours)</button><button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => { setEnParcours(false); setOuvert(o => !o); }} data-nouveau-sim="1" style={styleBouton(true, '#0b4f94')}><Pic n="plus"/>Paramétrer un nouveau devoir</button></>}
       </div>}
       {ouvert && <form id="form-devoir" onSubmit={creer} style={{ ...styleBoite, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
         <div style={{ fontWeight: 800, color: KIT.txt }}>Nouveau devoir pour « {classe.nom} »</div>
@@ -210,7 +214,7 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
           <button type="button" aria-pressed={!enParcours} onClick={() => setEnParcours(false)}>Une liste d’exercices</button>
           <button type="button" aria-pressed={enParcours} onClick={() => setEnParcours(true)} data-mode-parcours>Préparer un contrôle en 3 parcours</button>
         </div>}
-        {enParcours ? <SaisieParcours texte={texteParcours} setTexte={setTexteParcours} /> : simple ? <div data-activites-simple>
+        {enParcours ? <SaisieParcours texte={texteParcours} setTexte={setTexteParcours} classe={classe} /> : simple ? <div data-activites-simple>
           <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 4 }}>Ce que les élèves devront faire ({choix.length} activité{choix.length > 1 ? "s" : ""})</div>
           <ol style={{ margin: 0, padding: '8px 12px 8px 30px', border: `1px solid ${KIT.bord}`, borderRadius: 8, background: '#fff', display: 'grid', gap: 4, fontSize: 14 }}>
             {choix.map(c => { const i = par.get(cleBase(c)); return i ? <li key={c}><b style={{ color: ROSE }}>{nomComp(i)}</b> · {i.titre}{niveauDeCle(c) && ` (niveau ${nomNiveau(c)})`}</li> : null; })}

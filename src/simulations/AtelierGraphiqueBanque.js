@@ -77,7 +77,7 @@ export const SCENARIOS = [
       y: { nom: 'Tension de sortie du capteur', sym: 'U', u: 'V', min: 0, max: 5, ech: [[1, 5], [1, 4], [0.5, 5]] } }),
     f: p => x => (x < p.t0 ? p.Ui : p.Uf - (p.Uf - p.Ui) * Math.exp(-(x - p.t0) / p.tau)), conv: { axis: 'y', fact: 1000, unit: 'mV' },
     origine: p => ({ texte: 'Quelle est la tension avant l’échelon (à t = 0) ?', val: p.Ui }),
-    inverse: p => ({ y: p.Ui + 0.95 * (p.Uf - p.Ui), texte: 'À quel instant la tension a-t-elle atteint 95 % de sa variation totale (de la valeur initiale à la valeur finale) ?', val: p.t0 + p.tau * Math.log(20) }) },
+    inverse: p => ({ y: 0.95 * p.Uf, texte: 'À quel instant la tension a-t-elle atteint 95 % de sa valeur finale ?', val: p.t0 + p.tau * Math.log((p.Uf - p.Ui) / (0.05 * p.Uf)) }) },
   { id: 'pompe', domaine: 'Transport des fluides', type: 'courbe', tend: 'F',
     gen: () => ({ P0: tire([2.5, 3, 3.5]), Qm: tire([45, 50, 55]) }),
     titre: () => 'Caractéristique d’une pompe centrifuge',
@@ -243,7 +243,9 @@ export function questions(g) {
         expl: `On lit ${y.sym} ≈ ${aff(y0, dy + 1)} ${y.u}, soit ${aff(y0, dy + 1)} × ${nb(c.fact)} ≈ ${nb(y0 * c.fact)} ${c.unit}.` });
     } }
   // 8. allure et proportionnalité
-  { const bonne = ALLURES[sc.tend], autres = Object.entries(ALLURES).filter(([c]) => c !== sc.tend).map(([, v]) => v);
+  { // les phrases d’allure nomment les grandeurs du graphique (U, t…), pas « y » et « x »
+    const nommer = t => t.replace(/(?<![\p{L}])[xy](?![\p{L}’'])/gu, c => (c === 'y' ? y.sym : x.sym));
+    const bonne = nommer(ALLURES[sc.tend]), autres = Object.entries(ALLURES).filter(([c]) => c !== sc.tend).map(([, v]) => nommer(v));
     const opts = melange([bonne, ...melange(autres, rnd).slice(0, 3)], rnd);
     Q.push({ id: 'allure', comp: 2, type: 'qcm', q: `Comment la grandeur ${y.sym} évolue-t-elle quand ${x.sym} augmente ?`, options: opts, bonne: opts.indexOf(bonne), expl: `Réponse : ${bonne}.` }); }
   if (sc.decrire) {
