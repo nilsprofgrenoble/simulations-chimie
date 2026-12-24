@@ -856,6 +856,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "t = frac(m|v)",
   ],
   'sti1-mecanique': [
+    "F = k·x",
+    "Epe = frac(1|2)·k·x²",
     "v_moy = frac(Δx|Δt)",
     "v = frac(dx|dt)",
     "a = frac(dv|dt)",

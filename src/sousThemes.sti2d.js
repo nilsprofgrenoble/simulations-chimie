@@ -57,6 +57,10 @@ export default {
       refs: ['34:sti2prot-sapp-cuisine', '37:prevoir:sti2prot-ana-appareil', '37:prevoir:sti2prot-ana-calibre', '77:plausible:sti2prot-val-courant', '77:plausible:sti2prot-val-multiprise', '36:sti2prot-total'] },
   ],
   'sti1-mecanique': [
+    { id: 'sti1res-force', nom: 'Force et énergie d’un ressort', capacite: 'Modéliser la force élastique ; évaluer une énergie potentielle élastique.',
+      refs: ['34:sti1res-sapp-flipper', '37:prevoir:sti1res-ana-force', '37:prevoir:sti1res-ana-energie', '77:plausible:sti1res-val-energie', '36:sti1res-ressort'] },
+    { id: 'sti1res-echange', nom: 'Vitesse au capteur et énergie mécanique', capacite: 'Mesurer des vitesses ; analyser des variations de vitesse en termes d’échanges entre énergie cinétique et énergie potentielle.',
+      refs: ['34:sti1res-sapp-capteur', '37:prevoir:sti1res-ana-masse', '37:prevoir:sti1res-ana-frottement', '77:plausible:sti1res-val-vitesse', '77:plausible:sti1res-val-frottement', '36:sti1res-capteur'] },
     { id: 'sti1m-referentiel', nom: 'Référentiel et translation', capacite: 'Choisir un référentiel et caractériser un mouvement par rapport à celui-ci. Distinguer différents types de translation.',
       refs: ['37:prevoir:sti1m-ana-roue', '37:prevoir:sti1m-ana-tapis'] },
     { id: 'sti1m-vitesse', nom: 'Vitesse moyenne et mesures', capacite: 'Écrire et exploiter la relation entre distance parcourue, durée du parcours et vitesse moyenne. Mesurer des vitesses et accélérations dans le cas d’un mouvement rectiligne.',
