@@ -334,7 +334,7 @@ export const EXOS_DE_SIM = {
   413: [/(^|\.)idt1-/, /plausible\.idt1-/],
   375: [/(^|\.)tor1-/, /plausible\.tor1-/],
   384: [/(^|\.)rgb-/, /plausible\.rgb-/],
-  429: [/(^|\.)tor2-/, /plausible\.tor2-/, /(^|\.)rgb-tor-/, /plausible\.rgb-tor-/, /niveauTOR|reg-hysteresis-double|algo-entre-seuils|algo-pourquoi-deux/],
+  429: [/(^|\.)tor2-/, /plausible\.tor2-/, /(^|\.)rgb-tor-/, /plausible\.rgb-tor-/, /(^|\.)dsr-sapp-(tracer|algorigramme|relais)/, /niveauTOR|reg-hysteresis-double|algo-entre-seuils|algo-pourquoi-deux/],
   430: [/(^|\.)cct-(ana|val|sapp|calcul)(-|\.|$)/],   // Carte de contrôle : suivre un appareil avec un matériau de référence (BTS)
   431: [/(^|\.)dur-(ana|val|sapp|calcul)(-|\.|$)/, /tit-cplx-/],   // Dureté d’une eau : titrage complexométrique par l’EDTA (BTS)
   432: [/(^|\.)tcp-(ana|val|sapp|calcul)(-|\.|$)/, /cap-bts-/],
@@ -399,7 +399,7 @@ export const EXOS_DE_SIM = {
   30: [/therm-prev-glace|therm-fusion-glace|echangeur|therm-cocourant|^plausible\.melange/],
   89: [/pac-|frigo|thermo-limite|chambrefroide/],
   46: [/champB|boussole|dipole|champ-aimant|champ-terre|deviation|deux-mesures-champ/],
-  44: [/moteurPas|vitesse-moteur|frequence-pas|pas-complet|delai-double|charge-pas-perdus|vitesse-limite|angle-pas|rotation-16|ctl-driver|bobine-chaude/],
+  44: [/dsr-ana-pap|dsr-sapp-reducteur|moteurPas|vitesse-moteur|frequence-pas|pas-complet|delai-double|charge-pas-perdus|vitesse-limite|angle-pas|rotation-16|ctl-driver|bobine-chaude/],
   45: [/ctl-prev|delai-double|ctl-bobine-champ/],
   83: [/ondDiffraction|ond-.*diffraction|ond-diff|ond-fil|ond-cuve/],
   84: [/ondYoung|ondReseau|young|reseau|interferences|ond-spectro/],
