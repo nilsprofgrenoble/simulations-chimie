@@ -240,6 +240,8 @@ export const DESCRIPTIONS = {
   "Fission et fusion : défaut de masse et énergie libérée": "Tle STI2D : le réacteur d’une centrale et le projet ITER : fission ou fusion, défaut de masse, énergie libérée E = Δm × c², comparaison avec le pétrole.",
   "Notion d’onde : propagation, longueur d’onde et information": "1re STI2D : une corde, un ressort, une cloche à vide : énergie, longitudinale ou transversale, période, longueur d’onde, λ = c divisée par f, message codé.",
   "Ondes électromagnétiques : domaines, sources de lumière et laser": "1re STI2D : l’échelle des ondes, la même vitesse dans le vide, λ = c divisée par f, le visible, les spectres des sources, la fiche d’un laser et les risques.",
+  "Faire tourner : moment d’une force et moteur": "Tle STI2D : moment d’une force et d’un couple, vitesse angulaire, point de fonctionnement d’un moteur et de sa charge, puissance.",
+  "Sous pression : surfaces, profondeur et manomètres": "Tle STI2D : force pressante et pression, loi de l’hydrostatique, pression absolue et relative.",
   "Du réseau à la prise : transformateur et pertes en ligne": "Tle STI2D : transport et distribution, rôles du transformateur, rapport de transformation, rendement, tension élevée et pertes en ligne.",
   "Protéger les personnes et le matériel": "Tle STI2D : seuils de dangerosité du courant, différentiel, fusible et disjoncteur, isolation et très basse tension.",
   "Puissance et énergie : de la courbe à l’autonomie": "Tle STI2D : puissance instantanée, énergie comme aire sous la courbe, relevés numériques, autonomie, rendement et réversibilité.",

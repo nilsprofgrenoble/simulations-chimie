@@ -300,6 +300,8 @@ export const EXOS_DE_SIM = {
   496: [/(^|\.)sti2enj-/],
   497: [/(^|\.)sti2res-/],
   498: [/(^|\.)sti2prot-/],
+  499: [/(^|\.)sti2rot-/],
+  500: [/(^|\.)sti2pres-/],
   485: [/(^|\.)sti2pv-/],
   486: [/(^|\.)sti1mes-/],
   487: [/(^|\.)sti2mes-/],

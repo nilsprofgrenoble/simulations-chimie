@@ -3765,6 +3765,41 @@ function genSti2protFuite() {
   return { intro, figure: <Visuel schema={{ type: 'sti2Prot', vue: 'tableau', titre: 'Le circuit', liste: [], etat: null }} />, questions: [q1, q2], retenir: ['Un différentiel compare l’aller et le retour.', 'Il coupe si la différence atteint 30 mA.'] };
 }
 
+// Sim 499 (terminale STI2D) : moment, vitesse et puissance en rotation
+function genSti2rotMoment() {
+  const Fo = tire([50, 80, 120, 150, 200]), d = tire([0.15, 0.2, 0.25, 0.3, 0.4]), Fc = tire([20, 30, 40]), D = tire([0.3, 0.5, 0.6]), M1 = Fo * d, M2 = Fc * D;
+  const g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const intro = <>Une force de <b>{Fo}{NB}N</b> agit perpendiculairement à une clé, à <b>{g(d)}{NB}m</b> de l’axe. Sur un volant, deux forces opposées de <b>{Fc}{NB}N</b> sont distantes de <b>{g(D)}{NB}m</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez le <b>moment</b> de la force sur la clé.</>, unite: 'N·m', vrai: M1, tolRel: 0.02, csMin: 2, aide: <>La force multipliée par le bras de levier.</>, pieges: [[Fo / d, 'On multiplie, on ne divise pas.'], [Fo + d, 'On multiplie la force par la distance.']], expl: <>M = {Fo} × {g(d)} = <b>{g(M1)}{NB}N·m</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez le <b>moment du couple</b> sur le volant.</>, unite: 'N·m', vrai: M2, tolRel: 0.02, csMin: 2, aide: <>La force multipliée par la distance entre les deux forces.</>, pieges: [[2 * M2, 'La distance entre les forces ne se compte qu’une fois.'], [M2 / 2, 'La distance est celle entre les deux forces.']], expl: <>M = {Fc} × {g(D)} = <b>{g(M2)}{NB}N·m</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Rot', vue: 'cle', titre: 'La clé', F: Fo, d }} />, questions: [q1, q2], retenir: ['M = F × d.', 'Couple : F × distance entre les deux forces.'] };
+}
+function genSti2rotMoteur() {
+  const R = tire([0.02, 0.05, 0.1]), w = tire([20, 40, 60, 80]), C = tire([5, 10, 20, 30]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const intro = <>Un moteur tourne à <b>{w}{NB}rad/s</b> en fournissant un couple de <b>{C}{NB}N·m</b>. Il entraîne un tambour de rayon <b>{g(R * 100)}{NB}cm</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>vitesse</b> d’un point du bord du tambour.</>, unite: 'm/s', vrai: R * w, tolRel: 0.02, csMin: 2, aide: <>Rayon en mètres, multiplié par la vitesse angulaire.</>, pieges: [[R * 100 * w, 'Le rayon doit être en mètres.'], [w / R, 'On multiplie le rayon par ω.']], expl: <>v = {g(R)} × {w} = <b>{g(R * w)}{NB}m/s</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>puissance</b> mécanique du moteur.</>, unite: 'W', vrai: C * w, tolRel: 0.02, csMin: 2, aide: <>Le couple multiplié par la vitesse angulaire.</>, pieges: [[w / C, 'On multiplie C par ω.'], [C + w, 'On multiplie C par ω.']], expl: <>P = {C} × {w} = <b>{g(C * w)}{NB}W</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Rot', vue: 'treuil', titre: 'Le treuil', w, R }} />, questions: [q1, q2], retenir: ['v = R × ω, avec R en mètres.', 'P = C × ω.'] };
+}
+// Sim 500 (terminale STI2D) : pression et hydrostatique
+function genSti2presAppui() {
+  const Fo = tire([500, 600, 700, 800, 900]), S = tire([0.025, 0.04, 0.05, 0.2]), p = tire([200000, 300000, 500000]), S2 = tire([0.01, 0.02, 0.05]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const intro = <>Une force de <b>{Fo}{NB}N</b> appuie sur une surface de <b>{g(S)}{NB}m²</b>. Ailleurs, une pression de <b>{g(p)}{NB}Pa</b> agit sur une plaque de <b>{g(S2)}{NB}m²</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>pression</b> sous la force de {Fo}{NB}N.</>, unite: 'Pa', vrai: Fo / S, tolRel: 0.02, csMin: 2, aide: <>La force divisée par la surface.</>, pieges: [[Fo * S, 'On divise la force par la surface.'], [S / Fo, 'La force va en haut.']], expl: <>p = <Frac haut={`${Fo} N`} bas={`${g(S)} m²`}/> = <b>{g(Math.round(Fo / S))}{NB}Pa</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>force pressante</b> sur la plaque.</>, unite: 'N', vrai: p * S2, tolRel: 0.02, csMin: 2, aide: <>La pression multipliée par la surface.</>, pieges: [[p / S2, 'On multiplie la pression par la surface.'], [S2 / p, 'On multiplie la pression par la surface.']], expl: <>F = {g(p)} × {g(S2)} = <b>{g(p * S2)}{NB}N</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Pres', vue: 'appui', titre: 'Une force sur une surface', F: Fo, S }} />, questions: [q1, q2], retenir: ['p = F divisée par S.', 'F = p × S.'] };
+}
+function genSti2presProfondeur() {
+  const h = tire([3, 5, 8, 12, 15, 20, 25]), rho = tire([1000, 1025]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 0 }), dp = rho * 9.81 * h;
+  const intro = <>Un capteur est à <b>{h}{NB}m</b> de profondeur dans un liquide de masse volumique <b>{g(rho)}{NB}kg/m³</b>. On prend g = <b>9,81{NB}N/kg</b> et la pression atmosphérique <b>100{NB}000{NB}Pa</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez l’<b>écart de pression</b> entre le capteur et la surface.</>, unite: 'Pa', vrai: dp, tolRel: 0.02, csMin: 2, aide: <>Δp = ρ × g × h.</>, pieges: [[rho * h, 'N’oubliez pas g.'], [rho * 9.81, 'N’oubliez pas la profondeur.']], expl: <>Δp = {g(rho)} × 9,81 × {h} = <b>{g(dp)}{NB}Pa</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>pression absolue</b> au capteur.</>, unite: 'Pa', vrai: dp + 100000, tolRel: 0.02, csMin: 2, aide: <>Ajoutez la pression atmosphérique.</>, pieges: [[100000 - dp, 'On additionne.'], [dp, 'Il manque la pression de l’air.']], expl: <>p = 100{NB}000 + {g(dp)} = <b>{g(dp + 100000)}{NB}Pa</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Pres', vue: 'cuve', titre: 'Le capteur', h, liquide: rho === 1025 ? 'mer' : 'eau' }} />, questions: [q1, q2], retenir: ['Δp = ρ × g × h.', 'absolue = relative + atmosphérique.'] };
+}
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
   const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -11542,6 +11577,10 @@ const FAMILLES_BRUTES = [
   { id: 'sti2res-ligne', groupe: 'Formules', titre: 'Intensité et pertes dans une ligne (terminale STI2D)', gen: genSti2resLigne, domaine: 'Transport et protection électriques (Tle STI2D)' },
   { id: 'sti2prot-total', groupe: 'Formules', titre: 'Intensités sur un circuit de prises (terminale STI2D)', gen: genSti2protTotal, domaine: 'Transport et protection électriques (Tle STI2D)' },
   { id: 'sti2prot-fuite', groupe: 'Formules', titre: 'Courant de fuite et différentiel (terminale STI2D)', gen: genSti2protFuite, domaine: 'Transport et protection électriques (Tle STI2D)' },
+  { id: 'sti2rot-moment', groupe: 'Formules', titre: 'Moment d’une force et d’un couple (terminale STI2D)', gen: genSti2rotMoment, domaine: 'Rotation et pression (Tle STI2D)' },
+  { id: 'sti2rot-moteur', groupe: 'Formules', titre: 'Vitesse et puissance d’un moteur (terminale STI2D)', gen: genSti2rotMoteur, domaine: 'Rotation et pression (Tle STI2D)' },
+  { id: 'sti2pres-appui', groupe: 'Formules', titre: 'Pression et force pressante (terminale STI2D)', gen: genSti2presAppui, domaine: 'Rotation et pression (Tle STI2D)' },
+  { id: 'sti2pres-profondeur', groupe: 'Formules', titre: 'Pression en profondeur (terminale STI2D)', gen: genSti2presProfondeur, domaine: 'Rotation et pression (Tle STI2D)' },
   { id: 'sti1em-onde', groupe: 'Formules', titre: 'Longueur d’onde et fréquence des ondes électromagnétiques (première STI2D)', gen: genSti1emOnde, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1em-laser', groupe: 'Formules', titre: 'La tache d’un laser (première STI2D)', gen: genSti1emLaser, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1onde-lambda', groupe: 'Formules', titre: 'Période et longueur d’onde d’un son (première STI2D)', gen: genSti1ondeLambda, domaine: 'Notion d’onde (1re STI2D)' },
