@@ -3953,6 +3953,25 @@ function genSti1tpenChauffe() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1En', titre: 'L’enceinte', objet: 'enceinte' }} />, questions: [q1, q2], retenir: ['Φ = écart de température divisé par R.', 'E = P × Δt.'] };
 }
+// Sim 514 (STI2D) : TP pointage d'un film
+function genSti1tpmvVitesse() {
+  const x1 = tire([4, 8, 10, 14, 20]), dx = tire([8, 12, 16, 24, 30]), dt = tire([0.1, 0.2]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const x2 = x1 + dx, v = dx / 100 / (2 * dt);
+  const intro = <>Un film est pris avec une image toutes les <b>{g(dt)}{NB}s</b>. Position à l’image 2 : <b>{x1}{NB}cm</b> ; à l’image 4 : <b>{x2}{NB}cm</b>.</>;
+  const q1 = { id: 'v0', type: 'num', q: <>Quelle <b>durée</b> sépare les images 2 et 4 ?</>, unite: 's', vrai: 2 * dt, tolRel: 0.02, csMin: 1, aide: <>Deux intervalles.</>, pieges: [[dt, 'Il y a deux intervalles entre les images 2 et 4.']], expl: <>2 × {g(dt)} = <b>{g(2 * dt)}{NB}s</b>.</> };
+  const q2 = { id: 'v1', type: 'num', q: <>Calculez la <b>vitesse</b> à l’image 3.</>, unite: 'm/s', vrai: v, tolRel: 0.03, csMin: 2, aide: <>Distance en mètres divisée par la durée.</>, pieges: [[dx / (2 * dt), 'Convertissez les centimètres en mètres.'], [dx / 100 / dt, 'Divisez par deux intervalles.']], expl: <>v = <Frac haut={`${g(dx / 100)} m`} bas={`${g(2 * dt)} s`}/> = <b>{g(v)}{NB}m/s</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Mv', titre: 'Le film', objet: 'film' }} />, questions: [q1, q2], retenir: ['v = distance entre images voisines divisée par la durée.'] };
+}
+function genSti1tpmvAccel() {
+  const v1 = tire([0.2, 0.4, 0.6, 1]), dv = tire([0.4, 0.6, 0.8, 1.2]), t = tire([0.4, 0.5, 0.8]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const v2 = Math.round((v1 + dv) * 100) / 100, a = dv / t;
+  const intro = <>La vitesse d’un chariot passe de <b>{g(v1)}{NB}m/s</b> à <b>{g(v2)}{NB}m/s</b> en <b>{g(t)}{NB}s</b>.</>;
+  const q1 = { id: 'a0', type: 'num', q: <>Quelle est la <b>variation de vitesse</b> ?</>, unite: 'm/s', vrai: dv, tolRel: 0.02, csMin: 1, aide: <>Finale moins initiale.</>, pieges: [[v1 + v2, 'On soustrait les vitesses.']], expl: <>{g(v2)} − {g(v1)} = <b>{g(dv)}{NB}m/s</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Calculez l’<b>accélération</b>.</>, unite: 'm/s²', vrai: a, tolRel: 0.03, csMin: 2, aide: <>Variation de vitesse divisée par la durée.</>, pieges: [[dv * t, 'Il faut diviser par la durée.'], [v2 / t, 'Prenez la variation de vitesse.']], expl: <>a = <Frac haut={`${g(dv)} m/s`} bas={`${g(t)} s`}/> = <b>{g(a)}{NB}m/s²</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Mv', titre: 'La courbe', objet: 'graphe' }} />, questions: [q1, q2], retenir: ['a = variation de vitesse divisée par la durée.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11805,6 +11824,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1tpus-echo', groupe: 'Formules', titre: 'Distance par un écho (1re STI2D)', gen: genSti1tpusEcho, domaine: 'TP ultrasons et guide d’onde (1re STI2D)' },
   { id: 'sti1tpen-bilan', groupe: 'Formules', titre: 'Bilan d’une enceinte (1re STI2D)', gen: genSti1tpenBilan, domaine: 'TP bilan thermique (1re STI2D)' },
   { id: 'sti1tpen-chauffe', groupe: 'Formules', titre: 'Puissance de chauffage (1re STI2D)', gen: genSti1tpenChauffe, domaine: 'TP bilan thermique (1re STI2D)' },
+  { id: 'sti1tpmv-vitesse', groupe: 'Formules', titre: 'Vitesse par pointage (STI2D)', gen: genSti1tpmvVitesse, domaine: 'TP pointage d’un film (STI2D)' },
+  { id: 'sti1tpmv-accel', groupe: 'Formules', titre: 'Accélération mesurée (STI2D)', gen: genSti1tpmvAccel, domaine: 'TP pointage d’un film (STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },
