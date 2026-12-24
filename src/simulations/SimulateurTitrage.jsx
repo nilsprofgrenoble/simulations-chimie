@@ -22,6 +22,7 @@ import SchemaMontage from "./SimTitrageMontage";
 const ETAPES = ['becher', 'burette', 'suivi', 'indic'];   // ordre des zones numérotées du schéma
 import { couleurSolution } from "./simTitrageCouleurs";
 import FenetreExemples from "./SimTitrageExemplesFenetre";
+import AjusterModele from "./SimTitrageAjuster";
 import { etatExemple, encoderTitrage, decoderTitrage } from "./simTitrageExemples";
 import { indicsDuGroupe, GROUPES_INDIC, HYPOTHESES_INDIC, indicateur, sourceIndic, descrIndic, bandeau, zoneVirage, teintePoint } from "./simTitrageIndicateurs";
 import { feuille, texteTabule, HYPOTHESES, HYPOTHESES_TAMPON, HYPOTHESES_SIGMA, HYPOTHESES_E, sigmaAffichee, potentiel, sigleRef, nomPX, formesVisibles, pctForme, sourcesUtilisees, lireMesuresCollees } from "./simTitrageExport";
@@ -304,6 +305,20 @@ export function SimulateurTitrage() {
   const collees = useMemo(() => lireMesuresCollees(E.colle, grandeur), [E.colle, grandeur]);
   const mesuresVisibles = collees.pts.length ? { pts: collees.pts, nom: 'mes mesures', grandeur, legende: 'mes mesures' }
     : mesures && mesures.pts.length && ((mesures.grandeur === 'E' && grandeur === 'E') || (mesures.grandeur === 'pH' && grandeur === 'pH')) ? mesures : null;
+  // « Ajuster à mes mesures » : le décalage trouvé reste appliqué tant que la grandeur, l'électrode et les espèces ne changent pas
+  const [ajustBrut, setAjust] = useState(null);
+  const cleAjust = `${grandeur}-${electrode}-${E.ref}-${E.burette.id}-${E.becher.map(x => x.id).join('+')}`;
+  const ajust = ajustBrut && ajustBrut.cle === cleAjust ? ajustBrut : null;
+  const decalage = ajust ? ajust.decalage : 0;
+  const decale = val => (decalage ? q => { const v = val(q); return v == null ? v : v + decalage; } : val);
+  const appliquerConc = c => { let k = 0; maj({ becher: E.becher.map(x => (x.id && reactif(x.id) ? { ...x, c: c[k++] } : x)) }); };
+  const ajuste = r => {
+    const actifs = E.becher.filter(x => x.id && reactif(x.id));
+    const avant = ajust ? ajust.avant : p.becher.map(x => x.c), texteAvant = ajust ? ajust.texteAvant : actifs.map(x => x.c);
+    appliquerConc(actifs.map((x, i) => (r.libres.includes(i) ? virgule(Number(r.c[i].toPrecision(3))) : x.c)));
+    setAjust({ ...r, avant, texteAvant, cle: cleAjust });
+  };
+  const annulerAjust = () => { appliquerConc(ajust.texteAvant); setAjust(null); };
   const serie = (() => {   // calcul léger (quelques centaines de points) : pas de mémorisation
     const borne = (val, nom, unite, pas0 = 6, min0 = null) => {
       const v = [...pts.map(val), ...(mesuresVisibles ? mesuresVisibles.pts.map(q => q.y) : [])].filter(Number.isFinite); if (!v.length) return { val, min: 0, max: 1, nom, unite };
@@ -313,9 +328,9 @@ export function SimulateurTitrage() {
     };
     if (!p) return { val: q => q.pH, min: 0, max: 14, nom: 'pH', unite: '' };
     if (conducti) return borne(q => sigmaAffichee(p, q, E.corrige), E.corrige ? 'σ corrigée' : 'σ', 'mS/cm', 6, 0);
-    if (potentio) return borne(q => potentiel(q, electrode, E.ref), `E / ${sigleRef(E.ref)}`, 'V');
+    if (potentio) return borne(decale(q => potentiel(q, electrode, E.ref)), `E / ${sigleRef(E.ref)}`, 'V');
     if (modePX) return borne(q => (q.libres[px] != null ? -q.libres[px] : null), nomPX(px), '', 6, 0);
-    return { val: q => q.pH, min: 0, max: 14, nom: 'pH', unite: '' };
+    return { val: grandeur === 'pH' ? decale(q => q.pH) : q => q.pH, min: 0, max: 14, nom: 'pH', unite: '' };
   })();
   const cleSerie = `${grandeur}-${E.corrige}-${electrode}-${E.ref}-${px}`;
   const formesToutes = useMemo(() => formesVisibles(pts), [pts]);
@@ -558,7 +573,7 @@ export function SimulateurTitrage() {
   const notes = [...couples.filter(x => x.note).map(x => `${x.nom} : ${x.note}`), ...autres.filter(x => x.note).map(x => `${x.f} : ${x.note}`), ...solidesPresents.filter(x => x.note).map(x => `${x.f} : ${x.note}`)];
   const sourcesTxt = sourcesUtilisees(pts, { sigma: conducti || E.expSigma, E: potentio });
   const titreCourt = p ? `${p.becher.map(x => reactif(x.id)?.formule).join(' + ')}${p.exces ? ` + ${reactif(p.exces.id)?.formule} en excès` : ''} titré par ${reactif(p.burette.id)?.formule}` : 'Nouveau titrage';
-  const valAppareil = !lecture ? '—' : grandeur === 'pH' ? `pH ${ecrire(lecture.ph, 2)}` : grandeur === 'E' ? (lecture.val == null ? '— mV' : `${Math.round(lecture.val * 1000)} mV`)
+  const valAppareil = !lecture ? '—' : grandeur === 'pH' ? `pH ${ecrire(lecture.ph + decalage, 2)}` : grandeur === 'E' ? (lecture.val == null ? '— mV' : `${Math.round((lecture.val + decalage) * 1000)} mV`)
     : grandeur === 'sigma' ? (lecture.val == null ? '—' : `${ecrireS(lecture.val)} mS/cm`) : (lecture.val == null ? '—' : `${serie.nom} ${ecrire(lecture.val, 2)}`);
   const carteMontage = <section style={carte} data-bloc="montage" className="sans-zoom">
     <h3 style={{ ...titreCarte, marginBottom: 2 }}>Le montage</h3>
@@ -611,10 +626,11 @@ export function SimulateurTitrage() {
                 {mesuresVisibles && mesures.grandeur === 'E' && ' La carte envoie la tension qu’elle mesure : choisissez la même électrode de référence que sur le montage pour comparer.'}</p>}
               {manquants.length > 0 && <p role="status" data-sigma-absente="1" style={{ margin: '0 0 8px', padding: '8px 10px', background: '#fef3c7', border: '1px solid #f59e0b', borderRadius: 10, fontSize: 14.5 }}>
                 Conductivité non simulée : la conductivité ionique molaire de {manquants.join(', ')} n’est pas dans les tables utilisées, et on n’invente pas de valeur. Choisissez la pH-métrie, ou d’autres espèces.</p>}
+              {p && mesuresVisibles && (grandeur === 'E' || grandeur === 'pH') && <AjusterModele p={p} mesures={mesuresVisibles.pts} grandeur={grandeur} electrode={electrode} refE={E.ref} exclus={exclus} ajust={ajust} onAjuste={ajuste} onAnnuler={annulerAjust} accent={ACCENT}/>}
               <Graphiques pts={pts} gardees={gardees.filter(g => g.pts.length && g.cle === cleSerie)} Vmax={Vmax} curseur={curseur} setCurseur={placer} derivee={E.derivee && grandeur === 'pH'} repart={E.repart} zone={zoneInd} bande={bandeInd} nomInd={ind ? ind.nom : ''} formes={formes} etroit={etroit}
                 serie={serie} absente={manquants.length ? 'Conductivité non simulée (voir ci-dessus)' : ''} mesures={mesuresVisibles}/>
               {lecture && <div data-lecture="1" aria-live="polite" style={{ marginTop: 8, padding: '8px 10px', background: KIT.fond, borderRadius: 10, fontSize: etroit ? 14.5 : 16, lineHeight: 1.5 }}>
-                <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph, 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : (conducti ? ecrireS(lecture.val) : ecrire(lecture.val, potentio ? 3 : 2)) + (serie.unite ? ' ' + serie.unite : '')}` : ''}</b>
+                <b>V = {ecrire(curseur, 2)} mL ; pH = {ecrire(lecture.ph + (grandeur === 'pH' ? decalage : 0), 2)}{grandeur !== 'pH' ? ` ; ${serie.nom} = ${lecture.val == null ? 'non défini' : (conducti ? ecrireS(lecture.val) : ecrire(lecture.val + (potentio ? decalage : 0), potentio ? 3 : 2)) + (serie.unite ? ' ' + serie.unite : '')}` : ''}</b>
                 {grandeur !== 'pH' && potentio && lecture.val == null && <span> (une seule forme du couple rédox est présente)</span>}
                 {teinteLue && teinteLue.c && <span data-teinte-lue="1"> ; teinte <span aria-hidden="true" style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 4, background: teinteLue.c, border: '1px solid #94a3b8', verticalAlign: '-2px' }}/> {teinteLue.texte}</span>}
                 {Object.entries(lecture.rep).filter(([, parts]) => parts.filter(x => x.pct >= 0.5).length > 1 || parts.some(x => x.solide)).map(([c, parts]) => <span key={c}> ; {parts.filter(x => x.pct >= 0.5).map(x => `${x.f} ${ecrire(x.pct, 0)} %`).join(', ')}</span>)}
