@@ -14,62 +14,52 @@ export const STI2ACCU_SIT = [
   // [OXRED]
   { id: 'sti2accu-sapp-schema', domaine: DOM, niveau: 1, titre: 'Le schéma d’une perceuse, à compléter',
     construire: () => ({
-      enonce: 'La notice d’une perceuse sans fil montre un élément de sa batterie lithium-ion. « Perceuse en marche : les électrons sortent par le pôle −. Des ions lithium traversent l’élément pour rejoindre l’autre électrode. Batterie sur son socle : tout se passe en sens inverse, mais les pôles − et + ne changent pas. » Les légendes A, B et C ont été effacées.',
+      enonce: 'La notice d’une perceuse montre un élément de sa batterie lithium-ion : « En marche, les électrons sortent par le pôle −. Des ions lithium traversent l’élément. Sur le socle, tout se passe en sens inverse, mais les pôles ne changent pas. » La perceuse pèse 1,8 kg.',
       schema: dessin('reperes', 'Un élément de la batterie', { lignes: ['repères A, B et C'] }),
       etapes: [
-        { id: 'fil', titre: 'Le fil A', q: 'Perceuse en marche, dans quel sens les électrons parcourent-ils le fil A ?', aide: 'La notice dit par quel pôle ils sortent.',
-          o: [F('Du pôle + vers le pôle −', 'C’est le sens du courant I.'), V('Du pôle − vers le pôle +', 'Ils sortent par le pôle − et arrivent au pôle +.'), F('Tantôt l’un, tantôt l’autre', 'Le sens ne change que si l’on branche le chargeur.')] },
-        { id: 'electrolyte', titre: 'La partie B', q: 'Qu’est-ce qui traverse la partie B ?', aide: 'B est l’électrolyte, entre les deux électrodes.',
-          o: [F('Des électrons', 'Ils passent par le fil, jamais par l’électrolyte.'), F('Du courant, sans aucune particule', 'Le courant est toujours un déplacement de particules chargées.'), V('Des ions Li⁺', 'La notice dit qu’ils traversent l’élément.')] },
-        { id: 'marche', titre: 'L’électrode C, en marche', q: 'Perceuse en marche, quelle transformation a lieu à l’électrode C ?', aide: 'C est le pôle −. Des électrons en sortent.',
-          o: [V('Une oxydation', 'Une espèce y cède des électrons.'), F('Une réduction', 'Elle a lieu au pôle +, où les électrons sont captés.'), F('Aucune des deux', 'Les électrons qui sortent viennent d’une réaction.')] },
-        { id: 'socle', titre: 'Sur le socle', q: 'Batterie sur son socle, que devient l’électrode C ?', aide: 'Relisez la dernière phrase de la notice.',
-          o: [F('Elle devient le pôle +', 'La notice le dit : les pôles ne changent pas.'), V('Elle reste le pôle −', 'Seul le sens de la réaction change : une réduction y a lieu.'), F('Elle n’a plus de pôle', 'La batterie garde ses deux pôles.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que veut-on retrouver sur le schéma ?', aide: 'Les légendes sont effacées.',
+          o: [V('Le nom des parties A, B et C', 'On associe chaque repère à la notice.'), F('La masse de la perceuse, en kg', 'La masse est déjà donnée.'), F('La durée de la recharge complète, en h', 'La notice n’en parle pas.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas ?', aide: 'La batterie est décrite par ses pôles et ses ions.',
+          o: [F('La sortie des électrons', 'Elle repère le pôle −.'), V('La masse de 1,8 kg', 'Elle ne change pas le fonctionnement.'), F('Le passage des ions', 'Il repère l’électrolyte.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter ce qui se passe au pôle − en marche ?', aide: 'Des électrons y sont libérés.',
+          o: [F('Une réduction', 'La réduction capte des électrons.'), F('Une dissolution du fil', 'Le fil ne se dissout pas.'), V('Une oxydation', 'Des électrons sont cédés.')] },
       ],
-      retenir: ['En décharge, les électrons sortent par le pôle −.', 'Les électrons passent par le fil, les ions par l’électrolyte.', 'À la charge, la réaction s’inverse, pas les pôles.'],
+      retenir: ['En décharge, les électrons sortent par le pôle −.', 'À la charge, la réaction s’inverse, pas les pôles.'],
     }) },
   // [BILAN]
   { id: 'sti2accu-sapp-etiquette', domaine: DOM, niveau: 1, titre: 'L’étiquette d’une batterie d’outillage',
     construire: () => ({
-      enonce: 'Une menuisière achète une batterie pour sa scie sauteuse. L’étiquette donne la tension, la capacité (la charge que la batterie peut fournir), la masse, la tension maximale de charge et l’intensité du courant fourni par le chargeur. Les noms des grandeurs sont effacés : il ne reste que les valeurs et leurs unités.',
+      enonce: 'Une menuisière achète une batterie pour sa scie sauteuse. L’étiquette donne des valeurs dont les noms sont effacés. Elle veut trouver la durée d’une recharge complète.',
       schema: dessin('etiquette', 'L’étiquette de la batterie', { lignes: ['Batterie Li-ion'], donnees: [['18 V', '4,0 Ah'], ['0,65 kg', '2,0 A'], ['21 V max', '']] }),
       etapes: [
-        { id: 'capacite', titre: 'La capacité', q: 'Quelle valeur est la capacité de la batterie ?', aide: 'C’est une charge électrique : une intensité multipliée par une durée.',
-          o: [V('4,0 Ah', 'Des ampères multipliés par des heures : c’est une charge.'), F('2,0 A', 'C’est une intensité.'), F('0,65 kg', 'C’est la masse de la batterie.')] },
-        { id: 'intensite', titre: 'Le chargeur', q: 'Quelle valeur est l’intensité fournie par le chargeur ?', aide: 'Pensez à l’unité de l’intensité.',
-          o: [F('18 V', 'Le volt est l’unité de la tension.'), F('4,0 Ah', 'L’ampère-heure est une unité de charge.'), V('2,0 A', 'L’ampère est l’unité de l’intensité.')] },
-        { id: 'max', titre: 'Les deux tensions', q: 'À quoi correspond la valeur « 21 V max » ?', aide: 'L’une des deux tensions est celle de la batterie, l’autre concerne le chargeur.',
-          o: [F('À la tension fournie à la scie', 'C’est 18 V, la tension de la batterie.'), V('À la tension maximale de charge', 'Pour charger, il faut plus de 18 V, sans dépasser 21 V.'), F('À la tension de la prise murale', 'Elle vaut 230 V.')] },
-        { id: 'duree', titre: 'Préparer un calcul', q: 'Pour trouver la durée d’une recharge complète, quelles valeurs faut-il relever ?', aide: 'Pensez à la relation Q = I × Δt.',
-          o: [F('18 V et 0,65 kg', 'Ni la tension ni la masse ne figurent dans la relation.'), F('21 V et 4,0 Ah', 'La charge convient, mais il manque l’intensité.'), V('4,0 Ah et 2,0 A', 'La charge Q et l’intensité I.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-elle, et en quelle unité ?', aide: 'Relisez la dernière phrase.',
+          o: [F('Une charge, en ampères-heures', 'La charge est sur l’étiquette.'), V('Une durée, en heures', 'La recharge dure un certain temps.'), F('Une tension, en volts', 'La tension n’est pas cherchée.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle valeur est un piège : elle ne sert pas à la durée ?', aide: 'La durée dépend de la charge et du courant du chargeur.',
+          o: [F('La capacité, en Ah', 'C’est la charge à fournir.'), F('L’intensité du chargeur, en A', 'C’est le courant qui charge.'), V('La masse, en kg', 'Elle ne change pas la durée de charge.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter la capacité de la batterie ?', aide: 'Des ampères-heures, c’est une charge.',
+          o: [V('Q = 4,0 Ah', 'La capacité est une charge.'), F('I = 4,0 Ah', 'I est une intensité, en ampères.'), F('U = 4,0 Ah', 'U est une tension, en volts.')] },
       ],
-      retenir: ['La capacité, en Ah, est une charge électrique.', 'Pour charger, la tension du chargeur dépasse celle de la batterie.', 'L’unité dit de quelle grandeur il s’agit.'],
+      retenir: ['La capacité, en Ah, est une charge.', 'La durée vient de la capacité et du courant.'],
     }) },
 ];
 
 export const STI2ACCU_ANA = [
   // [OXRED]
   { id: 'sti2accu-ana-voiture', domaine: DOM, titre: 'La batterie de la voiture',
-    enonce: 'Au démarrage, la batterie au plomb d’une voiture alimente le démarreur. L’électrode du pôle − est en plomb Pb, celle du pôle + en dioxyde de plomb PbO₂. Les deux couples oxydant/réducteur sont PbSO₄/Pb et PbO₂/PbSO₄.',
+    enonce: 'La batterie au plomb d’une voiture alimente le démarreur : au pôle +, PbO₂ devient PbSO₄. Une fois le moteur lancé, l’alternateur la recharge : le courant change de sens.',
     schema: dessin('voiture', 'La batterie de démarrage'),
-    q: 'Quel est l’oxydant pendant le démarrage ?', options: [
-      F('Le plomb Pb', 'Il est au pôle −, où des électrons sont cédés : c’est le réducteur.'),
-      F('Le sulfate de plomb PbSO₄', 'Il se forme aux deux électrodes : c’est un produit.'),
-      V('Le dioxyde de plomb PbO₂', 'Il capte les électrons qui arrivent au pôle +.'),
-    ],
-    justification: { q: 'Comment la polarité permet-elle de le savoir ?', options: [
-      V('les électrons arrivent au pôle +, où l’oxydant les capte', 'En décharge, l’oxydant est toujours au pôle +.'),
-      F('les électrons sortent du pôle +, où l’oxydant les cède', 'Un oxydant capte des électrons, et ils sortent par le pôle −.'),
-      F('l’oxydant est toujours l’électrode la plus lourde des deux', 'La masse ne renseigne pas sur le transfert d’électrons.'),
-    ] } },
+    q: 'Que devient le sulfate de plomb au pôle + ?', options: [
+      V('Il redevient du PbO₂', 'La charge inverse la réaction.'), F('Il se change en plomb Pb', 'Le plomb se forme au pôle −.'), F('Il reste sans réagir', 'La recharge le consomme.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('les deux pôles s’échangent à la charge', 'Les pôles ne changent pas.'), F('l’alternateur apporte de nouveaux atomes de plomb', 'Il ne fait circuler que des électrons.'), V('la charge inverse la réaction de la décharge', 'Au pôle + a lieu une oxydation.')] } },
   // [OXRED]
   { id: 'sti2accu-ana-telephone', domaine: DOM, titre: 'Le téléphone branché la nuit',
-    enonce: 'Un téléphone contient un accumulateur lithium-ion. Son pôle − est en graphite. Dans la journée, le téléphone fonctionne sur sa batterie. Le soir, on le branche à son chargeur.',
+    enonce: 'Un téléphone contient un accumulateur lithium-ion, de pôle − en graphite. Il fonctionne sur sa batterie, puis on le branche au chargeur : le courant change de sens.',
     schema: dessin('telephone', 'Le téléphone et son chargeur'),
     q: 'Le soir, où vont les ions lithium ?', options: [
       F('Vers le pôle +, comme dans la journée', 'Dans la journée, oui. Le chargeur inverse le sens.'),
       V('Vers le graphite, au pôle −', 'Ils retournent se loger entre les feuillets.'),
-      F('Vers le chargeur, par le câble', 'Les ions restent toujours dans l’accumulateur.'),
+      F('Vers le chargeur', 'Les ions restent toujours dans l’accumulateur.'),
     ],
     justification: { q: 'Que se passe-t-il alors au pôle − ?', options: [
       F('une oxydation : des électrons y sont cédés', 'C’est ce qui se passe dans la journée.'),
@@ -92,60 +82,46 @@ export const STI2ACCU_ANA = [
     ] } },
   // [BILAN]
   { id: 'sti2accu-ana-pile', domaine: DOM, titre: 'Une pile dans le chargeur',
-    enonce: 'Dans un atelier, un élève range quatre éléments de même taille dans un chargeur : trois accumulateurs, et une pile alcaline par erreur. Le professeur l’arrête avant qu’il ne le branche.',
+    enonce: 'Dans un chargeur prévu pour quatre accumulateurs, un élève remplace par erreur l’un d’eux par une pile alcaline, puis le branche.',
     schema: dessin('pilechargeur', 'Le chargeur à quatre places'),
-    q: 'Pourquoi ne faut-il pas recharger la pile alcaline ?', options: [
-      F('Elle se rechargerait trop vite et prendrait la place des autres', 'Elle ne se recharge pas correctement : c’est là le danger.'),
-      V('Elle n’est pas conçue pour cela : elle peut fuir ou éclater', 'Le courant forcé peut former des gaz dans une enveloppe fermée.'),
-      F('Elle garderait ses électrons et bloquerait tout le chargeur', 'Une pile ne garde pas d’électrons en réserve.'),
-    ],
-    justification: { q: 'Quelle est la différence avec un accumulateur ?', options: [
-      F('dans une pile, il n’y a pas de réaction chimique', 'Il y en a une dans les deux cas.'),
-      F('une pile n’a pas de pôle − ni de pôle +', 'Elle en a, comme tout générateur continu.'),
-      V('l’accumulateur est conçu pour inverser sa réaction', 'Le chargeur y reforme les réactifs de départ.'),
-    ] } },
+    q: 'Que risque-t-il de se passer pour la pile ?', options: [
+      F('Elle charge vite', 'Sa réaction n’est pas prévue pour être inversée.'), F('Elle bloque simplement la charge', 'Du courant la traverse quand même.'), V('Elle peut fuir ou éclater', 'Elle n’est pas conçue pour la charge.')],
+    justification: { q: 'Pourquoi ?', options: [
+      V('seul l’accumulateur est conçu pour inverser sa réaction', 'La pile ne l’est pas.'), F('dans une pile alcaline il n’y a pas de réaction chimique', 'Une pile fonctionne par réaction chimique.'), F('une pile alcaline n’a ni pôle + ni pôle − bien définis', 'Elle a bien deux pôles.')] } },
 ];
 
 export const STI2ACCU_VAL = [
   // [OXRED]
   P({ id: 'sti2accu-val-poles', domaine: DOM, niveau: 2, titre: 'Les pôles d’une trottinette', plausible: false,
-    enonce: 'Sur un forum consacré aux trottinettes électriques, un utilisateur écrit : « Pendant la charge, tout s’inverse dans l’accumulateur. Le pôle − devient donc le pôle +. »',
+    enonce: 'Sur un forum consacré aux trottinettes de 36 V, un utilisateur écrit : « Pendant la charge, tout s’inverse dans l’accumulateur. Le pôle − devient donc le pôle +. »',
     schema: dessin('trottinette', 'La trottinette et son accumulateur'),
-    reperes: [['En roulant, au pôle −', 'LiC₆ → C₆ + Li⁺ + e⁻'], ['En charge, au pôle −', 'C₆ + Li⁺ + e⁻ → LiC₆']],
+    reperes: [['Graphite', 'électrode qui accueille le lithium'], ['Charge', 'réaction inverse de la décharge']],
     estimation: { q: 'Qu’est-ce qui change au pôle − quand on branche le chargeur ?', aide: 'Comparez les deux demi-équations.', conclusion: 'La réaction s’inverse : l’oxydation devient une réduction.', options: [
       F('Le matériau de l’électrode', 'C’est du graphite dans les deux cas.'),
       V('Le sens de la réaction', 'La même demi-équation se lit dans l’autre sens.'),
       F('La place de l’électrode', 'Rien ne se déplace, sauf les ions et les électrons.'),
     ] },
     ver: 'La réaction s’inverse, mais les pôles restent les mêmes : le graphite est toujours le pôle −. C’est pourquoi les bornes sont marquées − et + une fois pour toutes.',
-    q2: 'Comment relie-t-on le chargeur ?',
-    options: [
-      F('sa borne + au pôle − de l’accumulateur', 'Ce serait une inversion de polarité, dangereuse.'),
-      F('dans un sens ou dans l’autre', 'Le courant de charge doit entrer par le pôle +.'),
-      V('sa borne + au pôle + de l’accumulateur', 'Il y fait entrer le courant : la réaction s’inverse.'),
-    ] }),
+    q2: 'Quelle erreur l’internaute fait-il ?',
+    options: [V('Les pôles ne changent pas à la charge', 'Seul le sens de la réaction change.'), F('La batterie ne peut pas être rechargée', 'Un accumulateur se recharge.'), F('Le chargeur fournit une tension alternative', 'La charge se fait en courant continu.')] }),
   // [BILAN]
   P({ id: 'sti2accu-val-masse', domaine: DOM, niveau: 2, titre: 'Une batterie plus lourde une fois chargée ?', plausible: false,
     enonce: 'Un jardinier pèse la batterie lithium-ion de sa tondeuse, d’abord vide, puis pleine, sur deux balances différentes. Il trouve 2,40 kg, puis 2,45 kg. Il conclut : « Les 50 g en plus, c’est le lithium apporté par le chargeur. »',
     schema: dessin('tondeuse', 'La tondeuse et sa batterie'),
-    reperes: [['Équation de la charge', 'C₆ + LiFePO₄ → LiC₆ + FePO₄'], ['Entre le chargeur et la batterie', 'deux fils métalliques']],
+    reperes: [['Entre chargeur et batterie', 'deux fils métalliques'], ['Balance de ménage', 'précise à quelques grammes près']],
     estimation: { q: 'D’où vient le lithium qui se loge dans le graphite ?', aide: 'Cherchez le lithium parmi les réactifs de la charge.', conclusion: 'Le lithium était déjà dans la batterie, dans l’autre électrode.', options: [
       V('De l’autre électrode', 'Il quitte LiFePO₄ et traverse l’électrolyte.'),
       F('Du chargeur, par les fils', 'Seuls des électrons circulent dans les fils.'),
       F('De l’air qui entoure la batterie', 'La batterie est fermée.'),
     ] },
     ver: 'Le lithium passe d’une électrode à l’autre sans quitter la batterie. La masse totale ne change pas.',
-    q2: 'Comment expliquer l’écart de 50 g ?',
-    options: [
-      F('les électrons ajoutés par le chargeur pèsent 50 g', 'Il en sort autant qu’il en entre, et leur masse est négligeable.'),
-      V('les deux balances ne donnent pas la même valeur', 'Il faut refaire les deux pesées sur la même balance.'),
-      F('le lithium devient plus lourd une fois dans le graphite', 'La masse d’un atome ne change pas.'),
-    ] }),
+    q2: 'Quelle erreur le jardinier fait-il ?',
+    options: [F('Il oublie la masse des fils de charge', 'Les fils ne sont pas pesés.'), V('Il croit que le chargeur apporte du lithium', 'Le chargeur ne fait circuler que des électrons.'), F('Il confond la masse avec la capacité', 'Il mesure bien une masse.')] }),
   // [BILAN]
   P({ id: 'sti2accu-val-duree', domaine: DOM, niveau: 2, titre: 'La pause du vélo cargo', plausible: true,
     enonce: 'Un livreur utilise un vélo cargo. À midi, sa batterie de 20 Ah est presque vide. Le vendeur du chargeur annonce : « Avec 10 A, elle est pleine en deux heures environ. »',
     schema: dessin('cargo', 'Le vélo cargo et son chargeur'),
-    reperes: [['Capacité de la batterie', '20 Ah'], ['Intensité fournie par le chargeur', '10 A']],
+    reperes: [['Vélo cargo', 'batterie de 10 à 30 Ah'], ['Fin de charge', 'l’intensité diminue']],
     estimation: { q: 'Quelle charge le chargeur fait-il circuler en une heure ?', aide: 'Un ampère pendant une heure : 1 Ah.', conclusion: 'En une heure, la moitié de la capacité.', options: [
       F('2 Ah', 'Ce serait avec une intensité de 2 A.'),
       F('200 Ah', 'On multiplie l’intensité par la durée, pas par la capacité.'),

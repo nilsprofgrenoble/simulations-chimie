@@ -15,54 +15,46 @@ export const STI1CIRC_SIT = [
   // [CONV] [TRANSF]
   { id: 'sti1circ-sapp-velo', domaine: DOM, niveau: 1, titre: 'Un vélo qui récupère de l’énergie',
     construire: () => ({
-      enonce: 'Sur un vélo électrique, le moteur peut aussi recharger la batterie pendant le freinage. Un technicien veut savoir si, pendant un freinage donné, la batterie reçoit ou fournit de l’énergie. Il étudie la batterie en convention récepteur. Le vélo pèse 24 kg, son cadre est noir et la batterie a été achetée en mars.',
+      enonce: 'Sur un vélo électrique, le moteur peut recharger la batterie au freinage. Un technicien veut savoir si, pendant un freinage, la batterie de 36 V reçoit de l’énergie. Il l’étudie en convention récepteur. Le vélo pèse 24 kg, son cadre est noir, la batterie date de mars.',
       schema: objet('velo', 'Batterie et moteur d’un vélo', ['étude pendant un freinage']),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'dipole', titre: 'Quel dipôle ?', q: 'Quel dipôle le technicien étudie-t-il ?', aide: 'La question porte sur ce qui reçoit ou fournit.',
-          o: [V('La batterie du vélo, avec ses deux bornes', 'C’est elle dont on veut connaître le comportement.'), F('La roue arrière qui ralentit au freinage', 'La roue n’est pas un dipôle du circuit.'), F('Le cadre qui supporte le moteur et la batterie', 'Le cadre ne fait pas partie du circuit.')] },
-        { id: 'convention', titre: 'Quelle convention ?', q: 'En convention récepteur, comment place-t-on les deux flèches de la batterie ?', aide: 'Comparez les sens des flèches de tension et d’intensité.',
-          o: [F('Flèches de tension et d’intensité de même sens', 'C’est la convention générateur.'), V('Flèches de tension et d’intensité de sens opposés', 'C’est la définition de la convention récepteur.'), F('Une flèche de tension, aucune flèche d’intensité', 'Il faut orienter les deux grandeurs.')] },
-        { id: 'donnees', titre: 'Quelles données ?', q: 'Que doit-il mesurer pendant le freinage ?', aide: 'La puissance se calcule à partir de deux grandeurs électriques.',
-          o: [F('La masse du vélo et la date d’achat de la batterie', 'Ces informations ne donnent pas la puissance.'), F('La résistance du cadre et la couleur des câbles', 'Sans rapport avec la puissance de la batterie.'), V('La tension aux bornes et l’intensité, avec leurs signes', 'La puissance est leur produit, et le signe compte.')] },
-        { id: 'relation', titre: 'Comment conclure ?', q: 'Comment saura-t-il que la batterie se recharge ? (on ne calcule pas)', aide: 'La convention choisie donne le sens du signe.',
-          o: [V('Il calcule P = U × I : une valeur positive indique qu’elle reçoit', 'En convention récepteur, P positive veut dire « reçoit ».'), F('Il calcule P = U × I : une valeur négative indique qu’elle reçoit', 'En convention récepteur, P négative veut dire « fournit ».'), F('Il regarde seulement U : une tension positive indique qu’elle reçoit', 'La tension ne dit pas dans quel sens va le courant.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche le technicien ?', aide: 'Relisez la deuxième phrase.',
+          o: [V('Le sens du transfert d’énergie, en W', 'Le signe de la puissance donne le sens.'), F('La durée totale du freinage, en s', 'La durée n’est pas demandée.'), F('La charge de la batterie, en Ah', 'La charge n’est pas cherchée.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas ?', aide: 'Il étudie la batterie et ses grandeurs électriques.',
+          o: [F('La tension de la batterie', 'Elle entre dans la puissance.'), V('La masse du vélo, 24 kg', 'Elle ne dit rien du courant.'), F('La convention choisie', 'Elle fixe le sens des flèches.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter les grandeurs à mesurer ?', aide: 'Deux grandeurs donnent la puissance.',
+          o: [F('P en volts et U en watts, sans leur signe', 'Les unités sont échangées.'), F('I en V et U en A, sans le signe', 'L’intensité ne se mesure pas en volts.'), V('U en V et I en A, avec leur signe', 'U et I signés donnent le signe de P.')] },
       ],
-      retenir: ['On choisit d’abord le dipôle et la convention.', 'En convention récepteur, P = U × I positive : le dipôle reçoit.', 'Le signe de l’intensité compte.'],
+      retenir: ['On choisit d’abord le dipôle et la convention.', 'En récepteur, une puissance positive veut dire qu’il reçoit.'],
     }) },
   // [APP]
   { id: 'sti1circ-sapp-mesures', domaine: DOM, niveau: 1, titre: 'Mesurer sur une lampe à pile',
     construire: () => ({
-      enonce: 'Un atelier veut connaître la puissance reçue par la lampe d’une balise à pile. Il dispose d’un ampèremètre et d’un voltmètre. La balise est jaune, la pile est neuve et la notice tient sur une page.',
+      enonce: 'Un atelier veut la puissance reçue par la lampe d’une balise à pile. Il dispose d’un ampèremètre et d’un voltmètre. La balise est jaune, la pile neuve affiche 4,5 V et la notice tient sur une page.',
       schema: objet('lampe', 'Une pile et une lampe', ['une seule boucle']),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'grandeurs', titre: 'Quelles grandeurs ?', q: 'Quelles grandeurs faut-il mesurer pour la lampe ?', aide: 'P = U × I.',
-          o: [V('La tension aux bornes de la lampe et l’intensité qui la traverse', 'Ce sont les deux facteurs de la puissance.'), F('La tension qui traverse la lampe et l’intensité à ses bornes', 'Une tension est aux bornes, une intensité traverse.'), F('La masse de la lampe et la durée d’allumage', 'Ces grandeurs ne donnent pas la puissance.')] },
-        { id: 'ampere', titre: 'Où placer A ?', q: 'Comment brancher l’ampèremètre ?', aide: 'Le courant mesuré doit le traverser.',
-          o: [F('En dérivation aux bornes de la lampe', 'C’est le branchement d’un voltmètre.'), V('En série dans la boucle, avec la lampe', 'Le courant de la lampe le traverse.'), F('En dérivation aux bornes de la pile', 'L’ampèremètre ne se branche jamais en dérivation.')] },
-        { id: 'volt', titre: 'Où placer V ?', q: 'Comment brancher le voltmètre ?', aide: 'Une tension se mesure entre deux points.',
-          o: [F('En série dans la boucle, après la lampe', 'Un voltmètre se branche en dérivation.'), F('Entre la lampe et un point de l’air ambiant', 'Il faut deux points du circuit.'), V('En dérivation, aux deux bornes de la lampe', 'Il mesure la tension entre ces deux bornes.')] },
-        { id: 'com', titre: 'La borne COM', q: 'La flèche de la tension pointe de la borne N vers la borne M. Où relier la borne COM du voltmètre ?', aide: 'COM correspond à la base de la flèche.',
-          o: [V('Sur la borne N, à la base de la flèche', 'La valeur affichée est alors celle de la flèche choisie.'), F('Sur la borne M, à la pointe de la flèche', 'La valeur affichée changerait de signe.'), F('Sur la borne de la pile la plus proche, au hasard', 'Le signe lu n’aurait plus de sens.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-on, et en quelle unité ?', aide: 'Relisez la première phrase.',
+          o: [F('Une tension, en volts', 'La tension est une mesure intermédiaire.'), V('Une puissance, en watts', 'C’est l’énergie reçue chaque seconde.'), F('Une intensité, en ampères', 'L’intensité est une mesure intermédiaire.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée est un piège : elle ne remplace pas la mesure ?', aide: 'La lampe reçoit la tension à ses propres bornes.',
+          o: [F('La tension lue sur le voltmètre', 'C’est la mesure à garder.'), F('L’intensité lue sur l’ampèremètre', 'C’est la mesure à garder.'), V('Les 4,5 V inscrits sur la pile', 'En fonctionnement, la tension réelle se mesure.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment brancher les deux appareils ?', aide: 'L’un se met dans la boucle, l’autre à côté.',
+          o: [V('A en série, V en dérivation', 'L’ampèremètre mesure le courant qui passe, le voltmètre la tension.'), F('A en dérivation, V en série', 'Les deux places sont échangées.'), F('Les deux en série dans la boucle', 'Le voltmètre coupe presque le courant en série.')] },
       ],
-      retenir: ['Ampèremètre en série, voltmètre en dérivation.', 'La borne COM fixe le signe de la valeur lue.', 'P = U × I, avec U aux bornes et I qui traverse.'],
+      retenir: ['Ampèremètre en série, voltmètre en dérivation.', 'La puissance vient de la tension et de l’intensité.'],
     }) },
 ];
 
 export const STI1CIRC_ANA = [
   // [LOIS]
   { id: 'sti1circ-ana-usb', domaine: DOM, titre: 'La clé USB branchée',
-    enonce: 'On branche une clé USB sur un ordinateur portable. La tension entre les bornes du port reste la même.',
+    enonce: 'Sur un ordinateur portable, on remplace une clé USB par un disque dur externe qui demande une puissance plus grande. La tension du port reste la même.',
     schema: objet('usb', 'Clé USB sur un port', ['la clé fonctionne']),
-    q: 'Pour l’énergie, que sont l’ordinateur et la clé ?', options: [
-      F('La clé fournit de l’énergie et l’ordinateur la reçoit', 'La clé n’a pas de réserve d’énergie à donner.'),
-      F('Les deux fournissent de l’énergie au câble qui les relie', 'Si l’un fournit, un autre doit recevoir.'),
-      V('L’ordinateur fournit de l’énergie et la clé la reçoit', 'La clé est alimentée par le port : elle se comporte en récepteur.'),
-    ],
+    q: 'Que devient l’intensité fournie par le port ?', options: [
+      F('Elle reste la même', 'La puissance demandée a changé.'), V('Elle augmente', 'Plus de puissance à la même tension.'), F('Elle diminue pour protéger le port', 'Le port fournit ce que l’appareil demande.')],
     justification: { q: 'Pourquoi ?', options: [
-      F('la clé est plus petite que l’ordinateur qui l’alimente', 'La taille ne décide pas du rôle.'),
-      V('la clé fonctionne grâce à l’énergie venue du port', 'Un dipôle qui consomme est un récepteur.'),
-      F('la tension est la même aux bornes des deux appareils', 'La même tension ne dit pas qui fournit.'),
-    ] } },
+      F('la tension du port monte toute seule avec l’appareil', 'L’énoncé dit que la tension ne change pas.'), F('un port envoie toujours le même courant à tout appareil', 'Le courant dépend de l’appareil branché.'), V('à tension égale, plus de puissance demande plus de courant', 'La puissance est le produit de la tension et de l’intensité.')] } },
   // [TRANSF] [CONV]
   { id: 'sti1circ-ana-voiture', domaine: DOM, titre: 'La batterie d’une voiture, avant et après le démarrage',
     enonce: 'La batterie d’une voiture alimente le démarreur. Une fois le moteur lancé, l’alternateur la recharge. La batterie est étudiée en convention récepteur, sa tension reste positive.',
@@ -79,32 +71,20 @@ export const STI1CIRC_ANA = [
     ] } },
   // [LOIS]
   { id: 'sti1circ-ana-guirlande', domaine: DOM, titre: 'Une branche de guirlande est coupée',
-    enonce: 'Une guirlande compte trois lampes identiques, chacune dans sa branche, alimentées par la même batterie dont la tension reste constante. Le fil d’une branche est coupé.',
+    enonce: 'Une guirlande compte trois lampes identiques, chacune dans sa branche, sur une batterie de tension constante. On retire l’une des lampes.',
     schema: objet('guirlande', 'Trois lampes en dérivation', ['tension constante']),
     q: 'Que devient l’intensité fournie par la batterie ?', options: [
-      F('Elle reste la même : les autres lampes prennent tout le courant', 'La tension ne change pas : chaque lampe restante reçoit la même intensité qu’avant.'),
-      V('Elle diminue : il ne reste que deux branches à alimenter', 'La somme des intensités de branche a un terme de moins.'),
-      F('Elle devient nulle : un fil coupé arrête toute la guirlande', 'Les autres branches forment toujours des boucles fermées.'),
-    ],
-    justification: { q: 'Quelle loi le montre ?', options: [
-      V('la loi des nœuds : la batterie alimente la somme des branches', 'Une branche en moins, un terme en moins.'),
-      F('la loi des mailles : les tensions des trois lampes s’ajoutent', 'Des lampes en dérivation n’ajoutent pas leurs tensions.'),
-      F('l’effet Joule : le fil coupé chauffe et garde le courant', 'Aucun courant ne traverse un fil coupé.'),
-    ] } },
+      F('Elle reste la même', 'Les lampes restantes ne prennent pas plus.'), F('Elle devient nulle', 'Les deux autres branches restent fermées.'), V('Elle diminue', 'Il ne reste que deux branches à alimenter.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('les deux lampes restantes reçoivent une tension plus faible', 'Chaque branche garde la tension de la batterie.'), V('la batterie alimente la somme des deux branches restantes', 'C’est la loi des nœuds.'), F('le courant de la branche retirée passe dans les autres', 'Chaque branche appelle son propre courant.')] } },
   // [CONV]
   { id: 'sti1circ-ana-chargeur', domaine: DOM, titre: 'Deux élèves, un même chargeur',
-    enonce: 'Deux élèves étudient un chargeur qui alimente un téléphone. Alix choisit la convention générateur, Sacha la convention récepteur. Leurs mesures sont justes.',
+    enonce: 'Une élève étudie un chargeur qui alimente un téléphone. En convention générateur, elle trouve une puissance positive. Sans toucher au montage, elle change de convention et passe en récepteur.',
     schema: objet('chargeur', 'Chargeur et téléphone', ['le téléphone se charge']),
-    q: 'Quels signes trouvent-ils pour la puissance du chargeur ?', options: [
-      F('Alix et Sacha trouvent tous deux une puissance positive', 'Deux conventions différentes donnent des signes opposés.'),
-      F('Alix trouve une puissance négative, Sacha une positive', 'En convention générateur, positif veut dire « fournit ».'),
-      V('Alix trouve une puissance positive, Sacha une négative', 'Le chargeur fournit : positif en convention générateur, négatif en convention récepteur.'),
-    ],
-    justification: { q: 'Qu’en conclure sur le chargeur ?', options: [
-      V('pour les deux, il fournit de l’énergie au téléphone', 'La convention change l’écriture, pas la réalité.'),
-      F('pour Sacha, il reçoit de l’énergie du téléphone', 'P négative en convention récepteur veut dire « fournit ».'),
-      F('pour les deux, on ne peut pas savoir qui fournit', 'Le signe et la convention suffisent.'),
-    ] } },
+    q: 'Que devient la puissance calculée pour le chargeur ?', options: [
+      V('Elle devient négative', 'Seul le signe écrit change.'), F('Elle reste positive', 'La convention change le signe.'), F('Elle devient nulle', 'Le chargeur fournit toujours de l’énergie.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('le chargeur se met alors à recevoir de l’énergie', 'Rien n’a changé dans le montage.'), F('le courant change de sens avec la convention choisie', 'La convention n’agit pas sur le courant.'), V('la convention change le signe, pas le transfert réel', 'Le chargeur fournit toujours au téléphone.')] } },
 ];
 
 export const STI1CIRC_VAL = [
@@ -115,16 +95,12 @@ export const STI1CIRC_VAL = [
     reperes: [['Tension de la prise', '5 V'], ['Intensité maximale', '2 A']],
     estimation: { q: 'Quelle puissance la prise peut-elle fournir au maximum ?', aide: 'La puissance électrique est un produit.', conclusion: 'P = U × I = 5 × 2 = 10 W.', options: [
       F('environ 2,5 W', 'La puissance est un produit, pas un quotient.'),
-      V('environ 10 W', 'P = 5 × 2.'),
+      V('environ 10 W', '5 V multiplié par 2 A.'),
       F('environ 100 W', 'Il faudrait 20 A sous 5 V.'),
     ] },
     ver: 'La prise fournit 10 W au maximum, dix fois moins qu’annoncé : ce n’est pas plausible.',
-    q2: 'Comment obtenir une puissance plus grande avec une prise de ce type ?',
-    options: [
-      V('augmenter la tension ou l’intensité autorisées', 'P = U × I : il faut agir sur l’un des deux.'),
-      F('utiliser la batterie pendant plus longtemps', 'La durée change l’énergie, pas la puissance.'),
-      F('choisir un câble de raccordement plus long', 'La longueur du câble n’ajoute pas de puissance.'),
-    ] }),
+    q2: 'Quelle erreur la publicité fait-elle ?',
+    options: [F('Elle confond la tension avec l’intensité', 'Les deux sont bien distinguées sur la prise.'), V('Elle annonce plus que la prise ne fournit', 'La prise plafonne à dix watts.'), F('Elle oublie la longueur du câble utilisé', 'Le câble ne fixe pas la puissance.')] }),
   // [LOIS] [TRANSF]
   P({ id: 'sti1circ-val-bilan', domaine: DOM, niveau: 2, titre: 'Un bilan de puissances qui interroge', plausible: false,
     enonce: 'Un élève mesure un montage : la source fournit 24 W, la lampe reçoit 18 W et le ventilateur reçoit 10 W. Il n’y a rien d’autre dans le circuit.',
@@ -136,27 +112,19 @@ export const STI1CIRC_VAL = [
       V('environ 28 W', '18 W et 10 W.'),
     ] },
     ver: 'Les récepteurs ne peuvent pas recevoir 28 W quand la source n’en fournit que 24 : au moins une mesure est fausse.',
-    q2: 'Si la source et la lampe sont bien mesurées, que reçoit le ventilateur ?',
-    options: [
-      F('une puissance de 42 W', 'On retranche la lampe de la puissance fournie.'),
-      V('une puissance de 6 W', '24 − 18 = 6 W.'),
-      F('une puissance de 10 W', 'C’est la valeur qui rend le bilan impossible.'),
-    ] }),
+    q2: 'Quelle erreur révèle ce bilan ?',
+    options: [F('La source fournit toujours trop peu', 'Une source fournit ce que le circuit reçoit.'), F('Deux récepteurs ne s’additionnent pas', 'Leurs puissances reçues s’ajoutent bien.'), V('Au moins une des mesures est fausse', 'Les récepteurs ne créent pas de puissance.')] }),
   // [MODELE]
   P({ id: 'sti1circ-val-resistor', domaine: DOM, niveau: 2, titre: 'Le résistor et ses mesures', plausible: false,
     enonce: 'Pour un résistor, les mesures jusqu’à 0,4 A suivent U = R × I avec R = 10 Ω. À 2,0 A, le résistor est brûlant et on mesure 26 V. Un élève affirme : « la loi U = 10 × I reste valable à 2,0 A ».',
     schema: objet('mesures', 'Mesures sur un résistor', ['points alignés jusqu’à 0,4 A']),
-    reperes: [['Modèle', 'U = 10 × I'], ['Mesure à 2,0 A', '26 V']],
+    reperes: [['Résistor chauffé', 'sa résistance peut changer'], ['Modèle', 'établi à faible intensité']],
     estimation: { q: 'Quelle tension le modèle prévoit-il à 2,0 A ?', aide: 'Appliquez la loi au courant de 2,0 A.', conclusion: 'U = 10 × 2,0 = 20 V, alors qu’on mesure 26 V.', options: [
-      V('environ 20 V', '10 × 2,0.'),
+      V('environ 20 V', '10 Ω multiplié par 2,0 A.'),
       F('environ 5 V', 'La résistance multiplie l’intensité.'),
       F('environ 26 V', 'C’est la mesure, pas la prévision du modèle.'),
     ] },
     ver: 'L’écart de 6 V montre que le modèle ne convient plus à cette intensité : on est hors de son domaine de validité.',
-    q2: 'Dans quel cas peut-on utiliser ce modèle en confiance ?',
-    options: [
-      F('pour toute intensité, c’est une loi d’Ohm', 'Un modèle n’est validé que sur les mesures faites.'),
-      F('seulement quand le résistor est brûlant', 'C’est justement là qu’il s’écarte des mesures.'),
-      V('pour des intensités allant jusqu’à 0,4 A', 'C’est l’intervalle où les mesures le confirment.'),
-    ] }),
+    q2: 'Quelle erreur l’élève fait-il ?',
+    options: [V('Il sort du domaine de validité du modèle', 'La loi n’est établie que jusqu’à 0,4 A.'), F('Il a inversé la tension et l’intensité du modèle', 'La relation est écrite dans le bon sens.'), F('Il a mal lu la valeur de la résistance', '10 Ω est bien la valeur du modèle.')] }),
 ];

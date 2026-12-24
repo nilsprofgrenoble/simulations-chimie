@@ -305,12 +305,12 @@ export function SchemaSti1Exo({ variante = 'recipient', titre, lignes = [], glac
     const gy = []; for (let t = tMin; t <= tMax; t += 10) gy.push(t);
     return (
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${titre} : ${points.map(([x, t]) => `${x} : ${t} °C`).join(' ; ')}.`} style={{ ...VIDE_SVG, maxWidth: W }}>
-        {xs.map(x => <g key={x}><line x1={X(x)} x2={X(x)} y1={h} y2={H - b} stroke="#e2e8f0"/><text x={X(x)} y={H - b + 17} textAnchor="middle" fontSize="12" fill={GRIS}>{x}</text></g>)}
-        {gy.map(t => <g key={t}><line x1={g} x2={W - d} y1={Y(t)} y2={Y(t)} stroke="#e2e8f0"/><text x={g - 6} y={Y(t) + 4} textAnchor="end" fontSize="12" fill={GRIS}>{String(t).replace('-', '−')}</text></g>)}
+        {xs.map(x => <g key={x}><line x1={X(x)} x2={X(x)} y1={h} y2={H - b} stroke="#e2e8f0"/><text x={X(x)} y={H - b + 17} textAnchor="middle" fontSize="15" fill={GRIS}>{x}</text></g>)}
+        {gy.map(t => <g key={t}><line x1={g} x2={W - d} y1={Y(t)} y2={Y(t)} stroke="#e2e8f0"/><text x={g - 6} y={Y(t) + 4} textAnchor="end" fontSize="15" fill={GRIS}>{String(t).replace('-', '−')}</text></g>)}
         <path d={`M${g},${h} V${H - b} H${W - d}`} fill="none" stroke={ENCRE} strokeWidth="1.6"/>
         <polyline points={points.map(([x, t]) => `${X(x)},${Y(t)}`).join(' ')} fill="none" stroke={BLEU} strokeWidth="3" strokeLinejoin="round"/>
-        <text x="8" y="18" fontSize="13" fontWeight="700" fill={ENCRE}>température (°C)</text>
-        <text x={W - d} y={H - 10} textAnchor="end" fontSize="13" fontWeight="700" fill={ENCRE}>{xNom}</text>
+        <text x="8" y="18" fontSize="16" fontWeight="700" fill={ENCRE}>température (°C)</text>
+        <text x={W - d} y={H - 10} textAnchor="end" fontSize="16" fontWeight="700" fill={ENCRE}>{xNom}</text>
       </svg>);
   }
   const W = 420, n = lignes.length;
@@ -319,7 +319,7 @@ export function SchemaSti1Exo({ variante = 'recipient', titre, lignes = [], glac
       <path d="M150,30 L162,140 Q164,150 176,150 H244 Q256,150 258,140 L270,30" fill="none" stroke="#64748b" strokeWidth="4" strokeLinecap="round"/>
       <path d="M155,62 H265 L256,138 Q255,146 244,146 H176 Q165,146 164,138 Z" fill={EAU} opacity="0.55"/>
       {Array.from({ length: glacons }, (_, i) => <rect key={i} x={168 + (i % 3) * 30} y={56 + Math.floor(i / 3) * 28} width="24" height="24" rx="5" fill="#f0fbff" stroke="#38bdf8" strokeWidth="2"/>)}
-      <text x={W / 2} y="18" textAnchor="middle" fontSize="13.5" fontWeight="700" fill={ENCRE}>{titre}</text>
-      {lignes.map((l, i) => <text key={i} x={W / 2} y={176 + 22 * i} textAnchor="middle" fontSize="14" fill={ENCRE}>{l}</text>)}
+      <text x={W / 2} y="18" textAnchor="middle" fontSize="16" fontWeight="700" fill={ENCRE}>{titre}</text>
+      {lignes.map((l, i) => <text key={i} x={W / 2} y={176 + 22 * i} textAnchor="middle" fontSize="16" fill={ENCRE}>{l}</text>)}
     </svg>);
 }

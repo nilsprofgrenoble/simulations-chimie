@@ -16,82 +16,60 @@ export const STI2ANT_SIT = [
   // [ANTENNE]
   { id: 'sti2ant-sapp-portail', domaine: DOM, niveau: 1, titre: 'La notice d’un récepteur de portail',
     construire: () => ({
-      enonce: 'Le moteur d’un portail est commandé par radio. La notice de son récepteur indique : « Fréquence : 868 MHz. Antenne filaire quart d’onde : 8,6 cm, soudée en haut de la carte ; ne pas la couper. Puce radio soudée au centre. Pile de secours : 3 V. Portée : 50 m sans obstacle. »',
+      enonce: 'Le moteur d’un portail est commandé par radio. Notice : « Fréquence 868 MHz. Antenne filaire quart d’onde de 8,6 cm, soudée en haut ; ne pas la couper. Puce radio soudée au centre. Pile de secours 3 V. Portée 50 m sans obstacle. »',
       schema: dessin('portail', 'Le boîtier ouvert', { lignes: ['repères A, B et C'] }),
       etapes: [
-        { id: 'antenne', titre: 'L’antenne', q: 'Quel repère du schéma désigne l’antenne ?', aide: 'D’après la notice, c’est un fil fixé en haut de la carte.',
-          o: [F('Le repère B', 'C’est la puce radio, au centre de la carte.'), F('Le repère C', 'C’est la pile de secours.'), V('Le repère A', 'C’est le fil qui dépasse en haut du boîtier.')] },
-        { id: 'grandeur', titre: 'La valeur 868 MHz', q: 'Que représente la valeur 868 MHz ?', aide: 'Regardez l’unité : elle s’appelle le mégahertz.',
-          o: [V('La fréquence de l’onde radio', 'Le hertz et ses multiples mesurent une fréquence.'), F('La longueur d’onde de l’onde radio', 'Une longueur d’onde se mesure en mètres.'), F('La vitesse de l’onde radio', 'Une vitesse se mesure en mètres par seconde.')] },
-        { id: 'quart', titre: 'Quart d’onde', q: 'Que signifie « antenne quart d’onde » ?', aide: 'Le mot « onde » désigne ici la longueur d’onde.',
-          o: [F('Elle capte un quart de l’énergie de l’onde', 'Le mot « quart » porte sur une longueur.'), V('Elle mesure un quart de la longueur d’onde', 'La longueur d’onde vaut donc quatre fois celle de l’antenne.'), F('Elle fonctionne à un quart de la fréquence', 'Elle est faite pour la fréquence de 868 MHz.')] },
-        { id: 'inutile', titre: 'Une donnée en trop', q: 'Quelle donnée n’a aucun lien avec la longueur de l’antenne ?', aide: 'La longueur d’une antenne dépend de la fréquence.',
-          o: [F('La fréquence, 868 MHz', 'Elle fixe la longueur d’onde, donc la longueur de l’antenne.'), F('Le type d’antenne, quart d’onde', 'Une antenne demi-onde serait deux fois plus longue.'), V('La tension de la pile, 3 V', 'Elle alimente le montage en cas de panne de courant.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que veut-on comprendre de l’antenne ?', aide: 'Elle est liée à la longueur d’onde.',
+          o: [V('Le lien entre sa longueur et l’onde', 'Une antenne quart d’onde suit la longueur d’onde.'), F('La charge de la petite pile de secours', 'La pile n’est pas l’antenne.'), F('Le prix du récepteur', 'Aucun prix n’est donné.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée n’a aucun lien avec la longueur de l’antenne ?', aide: 'L’antenne dépend de l’onde.',
+          o: [F('La fréquence de l’onde, 868 MHz', 'Elle fixe la longueur d’onde.'), V('La tension de la pile, 3 V', 'Elle alimente le circuit sans fixer la longueur.'), F('Le type quart d’onde', 'Il relie l’antenne à la longueur d’onde.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter la fréquence ?', aide: 'MHz veut dire un million de hertz.',
+          o: [F('f = 868 × 10³ Hz', '10³ correspond au kilohertz.'), F('λ = 868 × 10⁶ m', 'λ est une longueur d’onde, en mètres.'), V('f = 868 × 10⁶ Hz', 'Le préfixe M vaut 10⁶.')] },
       ],
-      retenir: ['Une fréquence se lit en hertz, une longueur d’onde en mètres.', 'Antenne quart d’onde : sa longueur est le quart de la longueur d’onde.', 'Couper l’antenne la dérègle.'],
+      retenir: ['Une fréquence se lit en hertz.', 'Antenne quart d’onde : un quart de la longueur d’onde.'],
     }) },
   // [DOMAINES]
   { id: 'sti2ant-sapp-echelle', domaine: DOM, niveau: 1, titre: 'Trois ondes pour un téléphone',
     construire: () => ({
-      enonce: 'Un téléphone communique de trois façons. Le paiement sans contact utilise une onde de longueur d’onde 22 m, à moins de 10 cm du terminal. Le Wi-Fi utilise une onde de 12,5 cm. Une diode placée au sommet du téléphone commande un téléviseur, avec une onde de 0,94 µm.',
+      enonce: 'Un téléphone communique de trois façons : paiement sans contact, avec une onde de 22 m, à moins de 10 cm du terminal ; Wi-Fi, avec une onde de 12,5 cm ; diode infrarouge de la télécommande, avec une onde de 0,94 µm.',
       schema: dessin('echelle', 'Longueurs d’onde des trois communications', { lignes: ['repères A, B et C'] }),
       etapes: [
-        { id: 'sans-contact', titre: 'Le paiement sans contact', q: 'Quel repère correspond au paiement sans contact ?', aide: 'Cherchez une longueur d’onde un peu plus grande que 10 m.',
-          o: [V('Le repère C', 'Il est à gauche de la graduation 10 m, du côté des grandes longueurs d’onde.'), F('Le repère B', 'Il est proche de la graduation 10 cm.'), F('Le repère A', 'Il est du côté des très petites longueurs d’onde.')] },
-        { id: 'diode', titre: 'La diode', q: 'À quel domaine appartient l’onde de la diode ?', aide: 'Placez 0,94 µm sur l’échelle : est-ce plus petit ou plus grand que 10 µm ?',
-          o: [F('Aux ondes radio', 'Leur longueur d’onde dépasse 1 mm.'), V('À l’infrarouge', 'Le repère A est dans la zone rose.'), F('À l’ultraviolet', 'Sa longueur d’onde est encore plus petite.')] },
-        { id: 'frequence', titre: 'La plus grande fréquence', q: 'Laquelle des trois ondes a la plus grande fréquence ?', aide: 'Fréquence et longueur d’onde varient en sens contraire.',
-          o: [F('Celle du paiement sans contact', 'C’est la plus grande longueur d’onde, donc la plus petite fréquence.'), F('Celle du Wi-Fi', 'Sa longueur d’onde est entre les deux autres.'), V('Celle de la diode', 'C’est la plus petite longueur d’onde.')] },
-        { id: 'distance', titre: 'Deux longueurs à ne pas confondre', q: 'Dans le texte, que représente « 10 cm » ?', aide: 'Relisez la fin de la phrase qui contient cette valeur.',
-          o: [F('La longueur d’onde du paiement sans contact', 'Elle vaut 22 m.'), V('La distance maximale entre téléphone et terminal', 'C’est une distance d’utilisation, pas une longueur d’onde.'), F('La longueur d’onde du Wi-Fi', 'Elle vaut 12,5 cm.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que veut-on placer sur l’échelle ?', aide: 'L’axe porte des longueurs d’onde.',
+          o: [F('La distance entre téléphone et terminal', 'Ce n’est pas une longueur d’onde.'), V('Les longueurs d’onde des trois ondes', 'Chaque repère est une longueur d’onde.'), F('La taille du téléphone', 'Elle n’est pas donnée.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée est un piège : ce n’est pas une longueur d’onde ?', aide: 'Une distance d’usage n’est pas une longueur d’onde.',
+          o: [F('Les 22 m du paiement sans contact', 'C’est une longueur d’onde.'), F('Les 12,5 cm du Wi-Fi', 'C’est une longueur d’onde.'), V('Les 10 cm du terminal', 'C’est la distance maximale d’usage.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment écrire 0,94 µm en mètres ?', aide: 'µ vaut 10⁻⁶.',
+          o: [V('0,94 × 10⁻⁶ m', 'Le micromètre vaut 10⁻⁶ m.'), F('0,94 × 10⁻³ m', '10⁻³ est le millimètre.'), F('0,94 × 10⁻⁹ m', '10⁻⁹ est le nanomètre.')] },
       ],
-      retenir: ['Sur une échelle de longueurs d’onde, repérez d’abord le sens et les unités.', 'Grande fréquence : petite longueur d’onde.', 'Ondes radio et infrarouge sont deux domaines des ondes électromagnétiques.'],
+      retenir: ['Repérer d’abord le sens et les unités de l’échelle.', 'Grande fréquence : petite longueur d’onde.'],
     }) },
 ];
 
 export const STI2ANT_ANA = [
   // [ANTENNE]
   { id: 'sti2ant-ana-bateau', domaine: DOM, titre: 'Deux antennes sur un mât',
-    enonce: 'Un voilier porte deux antennes en haut de son mât. L’une sert à la radio marine, à 156 MHz. L’autre reçoit les signaux GPS, à 1575 MHz. L’antenne 1 est longue, l’antenne 2 est courte.',
+    enonce: 'Sur un voilier, on passe de la radio marine, à 156 MHz, au récepteur GPS, à 1575 MHz, environ dix fois plus grand en fréquence.',
     schema: dessin('bateau', 'Le voilier et ses deux antennes'),
-    q: 'Quelle antenne sert à la radio marine ?', options: [
-      F('L’antenne 2, car une petite fréquence se contente d’une petite antenne', 'La fréquence est bien plus petite, mais l’antenne doit alors être plus grande.'),
-      V('L’antenne 1, car sa fréquence est plus petite', 'Petite fréquence, grande longueur d’onde, donc grande antenne.'),
-      F('L’une ou l’autre, car les deux captent des ondes', 'Une antenne est faite pour un domaine de fréquence.'),
-    ],
-    justification: { q: 'La fréquence du GPS est environ dix fois plus grande. Que peut-on dire de sa longueur d’onde ?', options: [
-      F('elle est environ dix fois plus grande', 'Fréquence et longueur d’onde varient en sens contraire.'),
-      F('elle est la même, car la célérité est la même', 'À célérité égale, changer la fréquence change la longueur d’onde.'),
-      V('elle est environ dix fois plus petite', 'λ = frac(c|f) : f est au dénominateur.'),
-    ] } },
+    q: 'Que devient la longueur d’onde ?', options: [
+      F('Environ dix fois plus grande', 'C’est le contraire.'), F('La même', 'La fréquence a changé.'), V('Environ dix fois plus petite', 'Même célérité, fréquence plus grande.')],
+    justification: { q: 'Pourquoi ?', options: [
+      V('à célérité égale, elle diminue quand la fréquence monte', 'La longueur d’onde est la distance d’une période.'), F('la célérité d’une onde radio augmente avec la fréquence', 'Dans l’air, elle reste la même.'), F('c’est la longueur de l’antenne qui fixe la longueur d’onde', 'L’antenne s’adapte à l’onde.')] } },
   // [SUPPORT]
   { id: 'sti2ant-ana-porte', domaine: DOM, titre: 'À travers la porte',
-    enonce: 'Depuis le couloir, la porte du salon étant fermée, Lina essaie deux choses. Elle appuie sur la télécommande infrarouge du téléviseur. Elle lance aussi de la musique sur une enceinte Bluetooth, qui utilise des ondes radio à 2,4 GHz.',
+    enonce: 'Depuis le couloir, Lina commande le téléviseur à infrarouge et une enceinte Bluetooth, à ondes radio. Puis on ajoute un obstacle : la porte du salon est fermée.',
     schema: dessin('porte', 'Le couloir et le salon'),
-    q: 'Que se passe-t-il ?', options: [
-      V('Seule l’enceinte répond', 'Les ondes radio traversent une porte en bois, l’infrarouge non.'),
-      F('Seul le téléviseur répond', 'L’infrarouge de la télécommande est arrêté par la porte.'),
-      F('Aucun des deux ne répond', 'Les ondes radio s’affaiblissent dans la porte, mais passent.'),
-    ],
-    justification: { q: 'Pourquoi l’infrarouge reste-t-il un bon choix pour une télécommande ?', options: [
-      F('il se propage plus vite qu’une onde radio', 'Dans l’air, ces ondes ont la même célérité.'),
-      V('il reste dans la pièce où l’on est', 'Les murs l’arrêtent : pas de risque d’agir chez le voisin.'),
-      F('il demande une très grande antenne', 'Une petite diode suffit pour l’émettre.'),
-    ] } },
+    q: 'Que devient chaque commande ?', options: [
+      F('Seul le téléviseur répond', 'L’infrarouge est arrêté.'), V('Seule l’enceinte répond encore', 'La radio traverse la porte.'), F('Les deux répondent encore', 'L’infrarouge ne passe pas.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('l’infrarouge va bien moins vite qu’une onde radio', 'Les deux vont à la même célérité.'), F('le téléviseur a une antenne beaucoup trop petite', 'Il reçoit par un capteur de lumière.'), V('les ondes radio traversent la porte, pas l’infrarouge', 'L’infrarouge se comporte comme de la lumière.')] } },
   // [TRANSPOSER]
   { id: 'sti2ant-ana-micros', domaine: DOM, titre: 'Deux micros sur scène',
-    enonce: 'Pour un spectacle, une chanteuse et un présentateur ont chacun un micro sans fil. Au premier essai, les deux micros utilisent la même porteuse, à 520 MHz. Dans les haut-parleurs, le son est inaudible dès que les deux parlent.',
+    enonce: 'Deux micros sans fil utilisent la même porteuse, à 520 MHz : le son est brouillé. On change la porteuse du second micro pour 530 MHz.',
     schema: dessin('scene', 'Les deux micros et leurs récepteurs'),
-    q: 'Quel réglage permet d’entendre les deux voix correctement ?', options: [
-      F('Placer les deux micros plus près des récepteurs', 'Les deux signaux seraient plus forts, mais toujours mélangés.'),
-      F('Demander à la chanteuse de chanter plus aigu', 'Sa voix resterait transposée autour de la même porteuse.'),
-      V('Régler le second micro sur une autre porteuse', 'Chaque voix occupe alors ses propres fréquences.'),
-    ],
-    justification: { q: 'Que fait alors le récepteur de la chanteuse ?', options: [
-      V('il ne garde que les fréquences proches de sa porteuse', 'L’autre micro occupe d’autres fréquences : il est écarté.'),
-      F('il ne garde que les sons les plus forts de toute la salle', 'Il trie selon la fréquence, pas selon la force du son.'),
-      F('il coupe l’autre micro pendant qu’elle chante', 'Les deux micros émettent en même temps, sans se gêner.'),
-    ] } },
+    q: 'Que devient le son dans les haut-parleurs ?', options: [
+      F('Le son reste tout aussi brouillé', 'Les porteuses sont séparées.'), F('Une seule voix passe', 'Chaque micro a son récepteur.'), V('Les deux voix sont claires', 'Chaque récepteur isole sa porteuse.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la porteuse la plus rapide porte la voix plus fort', 'La fréquence ne fixe pas le volume.'), V('chaque récepteur isole sa porteuse', 'Les signaux ne se mélangent plus.'), F('le récepteur coupe le micro dont le signal est le plus faible', 'Il n’y a pas de coupure.')] } },
   // [ANTENNE]
   { id: 'sti2ant-ana-tige', domaine: DOM, titre: 'Une tige à moitié rentrée',
     enonce: 'Un poste de radio a une antenne télescopique. Entièrement sortie, elle mesure un quart d’onde pour une station à 100 MHz. On la rentre à moitié : elle est deux fois plus courte.',
@@ -147,17 +125,13 @@ export const STI2ANT_VAL = [
   P({ id: 'sti2ant-val-porteuse', domaine: DOM, niveau: 2, titre: 'Se passer de porteuse', plausible: false,
     enonce: 'Un club radio veut simplifier son émetteur. Un membre propose : « supprimons la porteuse de 100 MHz et envoyons directement la voix, vers 1 kHz, avec la même antenne de 75 cm. Ce sera aussi efficace ».',
     schema: dessin('onde', 'L’onde de 100 MHz et l’antenne du club', { onde: 'f = 100 MHz', antenne: '75 cm' }),
-    reperes: [['À 100 MHz', 'λ = 3 m'], ['À 1 kHz', 'λ = 300 km']],
+    reperes: [['Antenne efficace', 'de l’ordre de la longueur d’onde'], ['Porteuse', 'onde rapide qui transporte l’information']],
     estimation: { q: 'Comparée à une longueur d’onde de 300 km, comment est une antenne de 75 cm ?', aide: 'Un quart d’onde ferait 75 km.', conclusion: 'L’antenne est 100 000 fois plus petite qu’un quart d’onde.', options: [
       V('Beaucoup trop courte', 'Un quart d’onde mesurerait 75 km.'),
       F('À la bonne taille', 'C’est vrai pour 100 MHz, pas pour 1 kHz.'),
       F('Beaucoup trop longue', 'Il faudrait une onde de fréquence bien plus grande que 100 MHz.'),
     ] },
     ver: 'Sans porteuse, l’antenne n’émettrait presque rien.',
-    q2: 'Quel autre problème se poserait si toutes les radios faisaient ainsi ?',
-    options: [
-      F('Les ondes n’avanceraient plus dans l’air', 'Une onde électromagnétique se propage à toute fréquence.'),
-      F('Les voix deviendraient toutes plus aiguës', 'Leur fréquence ne serait pas modifiée.'),
-      V('Leurs programmes se mélangeraient', 'Ils occuperaient tous les mêmes basses fréquences.'),
-    ] }),
+    q2: 'Quelle erreur ce membre fait-il ?',
+    options: [F('Il croit que la voix va plus vite que la lumière', 'Il ne parle pas de vitesse.'), F('Il choisit une porteuse de fréquence trop faible', 'Il propose de la supprimer.'), V('Il oublie la taille que l’antenne doit avoir', 'Elle doit suivre la longueur d’onde.')] }),
 ];

@@ -17,37 +17,34 @@ export const STI1SIG_SIT = [
   // [MES]
   { id: 'sti1sig-sapp-multimetre', domaine: DOM, niveau: 1, titre: 'Quel réglage pour la couverture chauffante ?',
     construire: () => ({
-      enonce: 'Une couverture chauffante est alimentée par une tension en créneaux, entre 0 et 24 V. Une technicienne veut prévoir la puissance moyenne reçue par la résistance de la couverture. La notice de son multimètre indique : « V DC : valeur moyenne ; V AC : valeur efficace de la composante alternative seule ; V AC+DC : valeur efficace du signal complet ». La couverture est bleue et mesure 1,4 m de long.',
+      enonce: 'Une couverture chauffante est alimentée par une tension en créneaux entre 0 et 24 V. Une technicienne veut prévoir la puissance moyenne reçue par la résistance. Notice du multimètre : « V DC : valeur moyenne ; V AC : composante alternative seule ; V AC+DC : signal complet ». La couverture est bleue et mesure 1,4 m.',
       schema: { type: 'sti1Sig', vue: 'multi', titre: 'Le multimètre de la technicienne', lignes: ['éteint'] },
+      schemaEnIndice: true,
       etapes: [
-        { id: 'grandeur', titre: 'Quelle grandeur ?', q: 'Quelle grandeur de la tension faut-il connaître pour prévoir la puissance moyenne ?', aide: 'Cherchez la tension continue qui chaufferait autant.',
-          o: [F('Sa valeur moyenne sur une période', 'Elle ne permet pas de prévoir la chauffe d’une résistance.'), V('Sa valeur efficace', 'C’est la tension continue qui donnerait la même puissance moyenne.'), F('Sa valeur maximale, atteinte en haut', 'La tension n’a cette valeur qu’une partie du temps.')] },
-        { id: 'reglage', titre: 'Quel réglage ?', q: 'D’après la notice, quel réglage choisir ?', aide: 'La tension en créneaux ne descend jamais sous 0 V : elle a une composante continue.',
-          o: [F('V DC, qui affiche la valeur moyenne', 'Ce n’est pas la grandeur cherchée.'), F('V AC, qui retire la composante continue', 'Une partie de la tension manquerait.'), V('V AC+DC, pour le signal complet', 'La notice annonce bien la valeur efficace du signal complet.')] },
-        { id: 'branchement', titre: 'Où brancher ?', q: 'Comment brancher le multimètre, réglé en voltmètre ?', aide: 'Une tension se mesure entre deux points.',
-          o: [V('En dérivation, aux bornes de la résistance', 'Il mesure la tension entre ces deux bornes.'), F('En série, entre l’alimentation et la résistance', 'C’est le branchement d’un ampèremètre.'), F('Une seule borne reliée au circuit, l’autre laissée libre', 'Il faut deux points de mesure.')] },
-        { id: 'inutile', titre: 'Quelle information manque ?', q: 'Que doit-elle encore connaître pour prévoir la puissance ? (on ne calcule pas)', aide: 'La relation fait intervenir U_eff et une grandeur de la couverture.',
-          o: [F('La longueur de la couverture', 'Elle n’intervient pas dans la relation.'), V('La résistance de la couverture', 'P = frac(U_eff²|R).'), F('La fréquence des créneaux', 'La valeur efficace suffit, quelle que soit la fréquence.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-elle, et en quelle unité ?', aide: 'Relisez la deuxième phrase.',
+          o: [V('Une puissance moyenne, en watts', 'C’est l’énergie reçue chaque seconde en moyenne.'), F('La tension de crête, en volts', 'La tension de crête est déjà donnée.'), F('Une longueur, en mètres', 'La longueur est donnée.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas ?', aide: 'La puissance dépend de la tension et de la résistance.',
+          o: [F('La forme en créneaux', 'Elle décide du réglage du multimètre.'), V('La longueur de 1,4 m', 'Elle ne dit rien de l’électricité reçue.'), F('La résistance de la couverture', 'Elle entre dans la puissance.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter la tension à mesurer ?', aide: 'La puissance utilise une valeur efficace.',
+          o: [F('U_moy, la moyenne, lue en mode V DC', 'La moyenne ne donne pas la puissance.'), F('U_max, lue en mode V AC', 'Le mode V AC ne lit pas la crête.'), V('U_eff, lue en mode V AC+DC', 'La valeur efficace du signal complet.')] },
       ],
-      retenir: ['Pour une puissance, on cherche la valeur efficace.', 'V DC : valeur moyenne. V AC : composante alternative seule. V AC+DC : signal complet.', 'Un voltmètre se branche en dérivation.'],
+      retenir: ['Pour une puissance, on cherche la valeur efficace.', 'Un voltmètre se branche en dérivation.'],
     }) },
   // [CARAC] [MES]
   { id: 'sti1sig-sapp-oscillogramme', domaine: DOM, niveau: 1, titre: 'L’oscillogramme d’un chargeur',
     construire: () => ({
-      enonce: 'Un réparateur observe à l’oscilloscope la tension de sortie d’un vieux chargeur d’ordinateur. Elle devrait être continue, mais elle ondule. Il a tracé trois doubles flèches, A, B et C. Le repère 0, à gauche, indique la position de 0 V. Le chargeur pèse 300 g.',
+      enonce: 'Un réparateur observe à l’oscilloscope la tension d’un vieux chargeur, qui devrait être continue. Il a tracé trois flèches, A, B et C. Le repère 0 indique 0 V. Réglages : 2 ms/div et 5 V/div. Le chargeur pèse 300 g et il est noir.',
       schema: oscillo('Tension de sortie du chargeur', sinus(20, 14, 0.010), 0.002, 5, { zero: -3, lettres: [
         { l: 'A', sens: 'v', v: 0.0025, de: 0, a: 20 }, { l: 'B', de: 0.0025, a: 0.0125, v: 24 }, { l: 'C', sens: 'v', v: 0.0175, de: 14, a: 20, dx: 20 }] }),
       etapes: [
-        { id: 'periode', titre: 'La période', q: 'Quelle flèche montre la période de la tension ?', aide: 'Une période est une durée : elle se lit sur l’axe horizontal.',
-          o: [F('La flèche A', 'Elle est verticale : c’est une tension.'), F('La flèche C', 'Elle est verticale : c’est une tension.'), V('La flèche B', 'Elle va d’un sommet au sommet suivant.')] },
-        { id: 'max', titre: 'La valeur maximale', q: 'Quelle flèche montre la valeur maximale de la tension ?', aide: 'On la mesure à partir de 0 V.',
-          o: [V('La flèche A', 'Elle part de 0 V et va jusqu’au sommet.'), F('La flèche B', 'Elle est horizontale : c’est une durée.'), F('La flèche C', 'Elle part du creux, pas de 0 V.')] },
-        { id: 'ondulation', titre: 'L’ondulation', q: 'Que montre la flèche C ?', aide: 'Regardez d’où elle part et où elle arrive.',
-          o: [F('La valeur moyenne de la tension', 'La valeur moyenne se mesure depuis 0 V.'), V('L’écart entre le creux et le sommet', 'C’est l’amplitude totale de l’ondulation.'), F('La durée d’une ondulation complète', 'Une durée se lit horizontalement.')] },
-        { id: 'calibre', titre: 'Passer aux volts', q: 'Quel réglage permet de traduire la flèche A en volts ?', aide: 'Il est écrit en bas de l’écran.',
-          o: [F('La base de temps : 2 ms/div', 'Elle sert à la flèche horizontale.'), F('La masse du chargeur : 300 g', 'Sans rapport avec la tension.'), V('Le calibre de tension : 5 V/div', 'Il donne la tension que représente une division verticale.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que veut-on lire sur la flèche A ?', aide: 'Elle part du repère 0 V et monte.',
+          o: [F('Une période de la tension, en ms', 'Une durée se lit horizontalement.'), V('Une tension maximale, en volts', 'Elle mesure la hauteur depuis 0 V.'), F('Une fréquence, en hertz', 'La fréquence ne se lit pas directement.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas à la lecture ?', aide: 'La lecture utilise l’écran et ses calibres.',
+          o: [F('Le calibre 5 V/div', 'Il traduit les divisions en volts.'), F('La base de temps 2 ms/div', 'Elle traduit les divisions en millisecondes.'), V('La masse de 300 g', 'Elle ne change rien à la courbe.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Que montre la flèche B, traduite en symbole ?', aide: 'B est horizontale.',
+          o: [V('T, la période, en ms', 'Une durée horizontale qui se répète.'), F('U_max, la valeur maximale, en V', 'Une tension est verticale.'), F('f, la fréquence, en ms', 'Une fréquence s’exprime en hertz.')] },
       ],
-      retenir: ['Une durée se lit horizontalement, une tension verticalement.', 'La valeur maximale se mesure depuis le repère 0 V.', 'Calibre en V/div, base de temps en s/div ou en ms/div.'],
+      retenir: ['Une durée se lit horizontalement, une tension verticalement.', 'La valeur maximale se mesure depuis 0 V.'],
     }) },
 ];
 
@@ -82,18 +79,12 @@ export const STI1SIG_ANA = [
     ] } },
   // [CARAC] [MES]
   { id: 'sti1sig-ana-ondulation', domaine: DOM, titre: 'Chercher le défaut d’un chargeur',
-    enonce: 'La tension d’un chargeur devrait être continue. Elle ondule en réalité légèrement autour de 19 V. Un technicien veut mesurer cette ondulation seule.',
+    enonce: 'La tension d’un chargeur ondule légèrement autour de 19 V. Un technicien mesure l’ondulation en V AC. Il ajoute un filtre qui réduit de moitié l’ondulation, sans changer la valeur moyenne.',
     schema: oscillo('Tension du chargeur', sinus(20, 18, 0.010), 0.002, 5, { zero: -3 }),
-    q: 'Quel réglage du multimètre choisit-il ?', options: [
-      F('V DC : il affiche environ 19 V', 'Ce réglage donne la composante continue, pas l’ondulation.'),
-      F('V AC+DC : il affiche un peu plus de 19 V', 'La composante continue cache presque entièrement l’ondulation.'),
-      V('V AC : il affiche une petite valeur', 'Ce réglage retire la composante continue.'),
-    ],
-    justification: { q: 'Pourquoi ?', options: [
-      V('l’ondulation est la composante alternative', 'C’est ce qui reste quand on retire la valeur moyenne.'),
-      F('l’ondulation est la valeur moyenne de la tension', 'La valeur moyenne vaut environ 19 V.'),
-      F('le chargeur est branché sur une prise du secteur', 'On mesure sa sortie, pas la tension de la prise.'),
-    ] } },
+    q: 'Que devient l’affichage en V AC ?', options: [
+      F('Il reste à environ 19 V', '19 V est la valeur moyenne.'), F('Il ne change pas du tout', 'L’ondulation a diminué.'), V('Il est environ divisé par deux', 'V AC mesure seulement l’ondulation.')],
+    justification: { q: 'Pourquoi ?', options: [
+      V('ce réglage mesure la seule partie alternative', 'La valeur continue est écartée.'), F('ce réglage mesure la valeur moyenne de la tension', 'La moyenne se mesure en V DC.'), F('le filtre abaisse aussi la tension continue de 19 V', 'La valeur moyenne ne change pas.')] } },
   // [PUIS]
   { id: 'sti1sig-ana-semelles', domaine: DOM, titre: 'Deux semelles chauffantes',
     enonce: 'Deux semelles chauffantes ont la même résistance. La première reçoit une tension continue de 6 V. La seconde reçoit une tension en créneaux : 12 V pendant la moitié du temps, 0 V le reste du temps. Les deux tensions ont la même valeur moyenne.',
@@ -115,11 +106,11 @@ export const STI1SIG_VAL = [
   P({ id: 'sti1sig-val-prise', domaine: DOM, niveau: 2, titre: '325 V à la prise ?', plausible: true,
     enonce: 'Un appareil porte l’indication « 230 V ». Un électricien habilité enregistre la tension de la prise : c’est une sinusoïde sans composante continue. Il annonce : « la tension monte jusqu’à 325 V, et la prise est normale ».',
     schema: oscillo('Tension de la prise', sinus(325, -325, 0.020), 0.005, 100),
-    reperes: [['Valeur efficace', '230 V'], ['Forme', 'sinusoïde'], ['√2', 'environ 1,4']],
+    reperes: [['Tension d’une prise', 'sinusoïdale en France'], ['√2', 'environ 1,4']],
     estimation: { q: 'Quelle valeur maximale attend-on ?', aide: 'Pour cette sinusoïde, U_max = √2 × U_eff.', conclusion: 'U_max ≈ 1,4 × 230 ≈ 320 V.', options: [
       F('environ 160 V', 'La valeur maximale est plus grande que la valeur efficace.'),
       F('environ 230 V', 'C’est la valeur efficace.'),
-      V('environ 320 V', '1,4 × 230.'),
+      V('environ 320 V', '1,4 fois 230 V environ.'),
     ] },
     ver: '230 V est la valeur efficace : la tension monte bien jusqu’à environ 325 V.',
     q2: 'Que représentent les 230 V écrits sur l’appareil ?',
@@ -132,34 +123,26 @@ export const STI1SIG_VAL = [
   P({ id: 'sti1sig-val-miroir', domaine: DOM, niveau: 2, titre: 'Le film chauffant d’un miroir', plausible: false,
     enonce: 'Un film chauffant de résistance 8 Ω évite la buée sur un miroir de salle de bain. Sa tension vaut 24 V pendant la moitié du temps et 0 V le reste du temps. Un élève affirme : « la valeur moyenne est 12 V, donc le film reçoit 18 W en moyenne, comme sous 12 V continus ».',
     schema: oscillo('Tension aux bornes du film chauffant', creneau(24, 0.005, 0.010), 0.002, 10, { zero: -1 }),
-    reperes: [['Niveau haut', '24 V, la moitié du temps'], ['Résistance', '8 Ω'], ['24²', '576']],
+    reperes: [['Valeur efficace', 'celle qui compte pour l’échauffement'], ['Carré de 24', '576']],
     estimation: { q: 'Quelle puissance moyenne le film reçoit-il ?', aide: 'Calculez la puissance pendant le niveau haut, puis pensez qu’elle ne dure que la moitié du temps.', conclusion: 'Au niveau haut : frac(24²|8) = 72 W. En moyenne : la moitié, 36 W.', options: [
       V('environ 36 W', '72 W pendant la moitié du temps.'),
       F('environ 18 W', 'C’est la puissance sous 12 V continus.'),
       F('environ 72 W', 'C’est la puissance pendant le niveau haut seulement.'),
     ] },
     ver: 'Le film reçoit 36 W en moyenne, deux fois plus que l’élève ne le dit : la valeur moyenne ne donne pas la puissance.',
-    q2: 'Quelle valeur de la tension l’élève aurait-il dû utiliser ?',
-    options: [
-      F('la valeur maximale', 'Elle n’est atteinte que la moitié du temps.'),
-      F('la composante continue', 'C’est la valeur moyenne, qu’il a déjà utilisée.'),
-      V('la valeur efficace', 'Environ 17 V : cette tension continue donnerait aussi 36 W.'),
-    ] }),
+    q2: 'Quelle erreur l’élève fait-il ?',
+    options: [F('Il confond la tension avec la résistance', 'Les deux sont bien distinguées.'), V('Il calcule avec la valeur moyenne', 'La puissance demande la valeur efficace.'), F('Il oublie la durée de fonctionnement', 'La puissance ne dépend pas de la durée totale.')] }),
   // [PUIS] [CARAC]
   P({ id: 'sti1sig-val-fer', domaine: DOM, niveau: 2, titre: 'Un fer à souder qui ne chaufferait pas', plausible: false,
     enonce: 'Un fer à souder de résistance 12 Ω est alimenté par une tension sinusoïdale sans composante continue, de valeur efficace 24 V. Un élève affirme : « la valeur moyenne est nulle, donc la puissance moyenne reçue est nulle ».',
     schema: oscillo('Tension aux bornes du fer à souder', sinus(34, -34, 0.020), 0.005, 10),
-    reperes: [['Valeur efficace', '24 V'], ['Résistance', '12 Ω'], ['24²', '576']],
+    reperes: [['Résistance chauffante', 'chauffe dans les deux sens du courant'], ['Carré de 24', '576']],
     estimation: { q: 'Quelle puissance moyenne le fer reçoit-il ?', aide: 'P = frac(U_eff²|R).', conclusion: 'P = frac(24²|12) = 48 W.', options: [
       F('environ 2 W', 'La tension efficace est au carré.'),
       V('environ 48 W', '576 divisé par 12.'),
       F('environ 0 W', 'La puissance reçue par une résistance n’est jamais négative : rien ne la compense.'),
     ] },
     ver: 'Le fer reçoit 48 W en moyenne. Quand la tension est négative, la résistance chauffe aussi.',
-    q2: 'Qu’affiche un voltmètre réglé sur V DC aux bornes du fer ?',
-    options: [
-      V('0 V', 'Ce réglage donne la valeur moyenne, qui est bien nulle.'),
-      F('24 V', 'C’est ce qu’afficherait le réglage V AC.'),
-      F('34 V', 'C’est la valeur maximale.'),
-    ] }),
+    q2: 'Quelle erreur l’élève fait-il ?',
+    options: [F('Il confond la résistance avec la puissance', 'La résistance du fer est bien donnée.'), F('Il croit que la tension est continue', 'Il parle bien d’une tension qui alterne.'), V('Il déduit la puissance de la moyenne', 'Une résistance chauffe aussi quand la tension est négative.')] }),
 ];

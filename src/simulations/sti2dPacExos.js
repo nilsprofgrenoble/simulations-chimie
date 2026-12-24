@@ -14,36 +14,32 @@ export const STI2PAC_SIT = [
   // [OXRED]
   { id: 'sti2pac-sapp-coupe', domaine: DOM, niveau: 1, titre: 'La coupe d’une cellule à légender',
     construire: () => ({
-      enonce: 'Un fabricant de bus à hydrogène joint ce schéma à sa notice. « Le dihydrogène entre à gauche. À l’anode, il cède des électrons. La membrane laisse passer les ions H⁺, mais pas les électrons. À la cathode, le dioxygène de l’air capte les électrons. » Les noms des parties A, B, C et D ont été effacés.',
+      enonce: 'Un fabricant de bus à hydrogène joint ce schéma à sa notice : « Le dihydrogène entre à gauche. À l’anode, il cède des électrons. La membrane laisse passer les ions H⁺. À la cathode, le dioxygène de l’air capte les électrons. » Le bus transporte 90 passagers.',
       schema: dessin('coupe', 'Une cellule en coupe', { lignes: ['repères A, B, C et D'] }),
       etapes: [
-        { id: 'anode', titre: 'L’anode', q: 'Quel repère désigne l’anode ?', aide: 'La notice dit de quel côté entre le dihydrogène.',
-          o: [F('Le repère B', 'C’est la partie centrale, entre les deux électrodes.'), V('Le repère A', 'C’est l’électrode du côté où entre le dihydrogène.'), F('Le repère C', 'Cette électrode est du côté de l’air : c’est la cathode.')] },
-        { id: 'membrane', titre: 'La membrane', q: 'Qu’est-ce qui traverse la partie B ?', aide: 'B est la membrane.',
-          o: [F('Des électrons', 'La notice dit que la membrane ne les laisse pas passer.'), F('Du dioxygène', 'Il reste du côté de la cathode.'), V('Des ions H⁺', 'Ils vont de l’anode à la cathode.')] },
-        { id: 'fil', titre: 'Le fil D', q: 'Dans quel sens les électrons parcourent-ils le fil D ?', aide: 'Ils partent de l’électrode où ils sont cédés.',
-          o: [V('De A vers C', 'De l’anode, pôle −, vers la cathode, pôle +.'), F('De C vers A', 'C’est le sens du courant I.'), F('Dans les deux sens', 'Les pôles de la pile ne changent pas : le sens non plus.')] },
-        { id: 'oxydant', titre: 'L’oxydant', q: 'Quelle espèce est l’oxydant ?', aide: 'Un oxydant capte des électrons.',
-          o: [F('Le dihydrogène', 'Il cède des électrons : c’est le réducteur.'), V('Le dioxygène', 'Il capte des électrons à la cathode.'), F('L’ion H⁺', 'Il se forme à l’anode, puis traverse la membrane.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que veut-on retrouver sur le schéma ?', aide: 'Les noms des parties sont effacés.',
+          o: [F('La puissance du moteur du bus, en kW', 'Elle n’est pas dans la notice.'), V('Le nom des parties A, B, C et D', 'On associe chaque repère à la notice.'), F('La masse de dihydrogène, en kg', 'Elle n’est pas demandée.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas ?', aide: 'Cherchez ce qui décrit le véhicule et non la pile.',
+          o: [F('La place du dihydrogène, à gauche', 'Elle repère l’anode.'), F('Le rôle de la membrane', 'Il repère la partie centrale.'), V('Les 90 passagers du bus', 'Cela ne décrit aucune partie de la pile.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter l’oxydant de la pile ?', aide: 'L’oxydant capte des électrons.',
+          o: [V('O₂, qui capte des électrons', 'Le dioxygène les capte à la cathode.'), F('H₂, qui cède des électrons', 'H₂ est le réducteur.'), F('H⁺, qui traverse la membrane', 'Il circule, sans être l’oxydant de départ.')] },
       ],
-      retenir: ['Anode : oxydation, pôle −. Cathode : réduction, pôle +.', 'Les ions H⁺ passent par la membrane, les électrons par le fil.', 'Le courant I va en sens inverse des électrons.'],
+      retenir: ['Anode : oxydation, pôle −. Cathode : réduction, pôle +.', 'Les électrons passent par le fil, les ions par la membrane.'],
     }) },
   // [BILAN]
   { id: 'sti2pac-sapp-fiche', domaine: DOM, niveau: 1, titre: 'La plaque d’un groupe électrogène',
     construire: () => ({
-      enonce: 'Sur un tournage de film, un groupe électrogène silencieux à dihydrogène remplace le groupe diesel. Sa plaque donne cinq valeurs : la puissance électrique, la tension de sortie, l’intensité du courant, la consommation de dihydrogène et l’autonomie. Les noms des grandeurs sont effacés : il ne reste que les valeurs et leurs unités.',
+      enonce: 'Sur un tournage, un groupe électrogène à dihydrogène remplace le groupe diesel. La plaque donne des valeurs dont les noms sont effacés. On veut calculer la charge Q fournie pendant toute l’autonomie.',
       schema: dessin('plaque', 'La plaque du groupe', { lignes: ['Groupe électrogène à H₂'], donnees: [['5,0 kW', '48 V'], ['104 A', '0,30 kg/h'], ['12 h', '']] }),
       etapes: [
-        { id: 'intensite', titre: 'L’intensité', q: 'Quelle valeur est l’intensité I du courant ?', aide: 'Pensez à l’unité de l’intensité.',
-          o: [F('48 V', 'Le volt est l’unité de la tension.'), F('5,0 kW', 'Le kilowatt est une unité de puissance.'), V('104 A', 'L’ampère est l’unité de l’intensité.')] },
-        { id: 'conso', titre: 'La consommation', q: 'Que signifie « 0,30 kg/h » ?', aide: 'Lisez l’unité à voix haute.',
-          o: [V('La masse de dihydrogène consommée en une heure', 'Des kilogrammes par heure : une masse pour chaque heure.'), F('La masse totale de dihydrogène contenue dans le réservoir', 'Elle s’exprimerait en kg, pas en kg/h.'), F('La durée nécessaire pour consommer un kilogramme', 'Elle s’exprimerait en heures par kilogramme.')] },
-        { id: 'duree', titre: 'La durée', q: 'On veut calculer la charge Q fournie pendant toute l’autonomie. Quelle durée faut-il repérer ?', aide: 'La relation Q = I × Δt utilise une durée.',
-          o: [F('0,30 kg/h', 'C’est une masse par heure, pas une durée.'), V('12 h', 'C’est l’autonomie ; il faudra la convertir en secondes.'), F('48 V', 'C’est la tension de sortie.')] },
-        { id: 'rejet', titre: 'Les rejets', q: 'La pile de ce groupe consomme du dihydrogène et du dioxygène. Que rejette-t-elle ?', aide: 'Aucun des deux réactifs ne contient de carbone.',
-          o: [V('De l’eau', 'C’est le seul produit de la réaction.'), F('Du CO₂', 'Le groupe diesel en rejette, pas la pile à combustible.'), F('Du dihydrogène', 'Il est consommé par la réaction.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-on, et en quelle unité ?', aide: 'Relisez la dernière phrase.',
+          o: [F('Une puissance, en kilowatts', 'La puissance est sur la plaque.'), F('Une masse de dihydrogène, en kilogrammes', 'La consommation est donnée.'), V('Une charge électrique, en coulombs', 'La charge se note Q et se mesure en coulombs.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle valeur de la plaque est un piège : elle n’aide pas à trouver Q ?', aide: 'Q vient d’un courant et d’une durée.',
+          o: [V('La consommation en kg/h', 'Elle concerne le gaz, pas la charge.'), F('L’intensité en ampères', 'Elle entre dans la charge.'), F('La valeur de l’autonomie en heures', 'C’est la durée.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment écrire la durée pour la charge ?', aide: 'L’ampère-seconde donne des coulombs.',
+          o: [F('Δt = 12 h, à garder sans conversion', 'Des ampères-heures ne sont pas des coulombs.'), V('Δt = 12 h, à convertir en secondes', 'Des coulombs demandent des secondes.'), F('Δt = 12 s, les secondes du schéma', 'La plaque indique des heures.')] },
       ],
-      retenir: ['L’unité dit de quelle grandeur il s’agit : A, V, kW, kg/h, h.', 'Dans Q = I × Δt, la durée se met en secondes.', 'Une pile à combustible à dihydrogène rejette de l’eau.'],
+      retenir: ['L’unité dit de quelle grandeur il s’agit.', 'Une charge vient d’une intensité et d’une durée en secondes.'],
     }) },
 ];
 
@@ -64,7 +60,7 @@ export const STI2PAC_ANA = [
     ] } },
   // [BILAN]
   { id: 'sti2pac-ana-relais', domaine: DOM, titre: 'Le relais de téléphonie de secours',
-    enonce: 'En montagne, une antenne relais possède une pile à combustible de secours. Pendant une longue coupure de courant, un technicien constate que la pression de dihydrogène baisse dans les bouteilles. Il raccorde une bouteille pleine sans arrêter la pile.',
+    enonce: 'En montagne, la pile à combustible d’une antenne relais fonctionne pendant une coupure. Un technicien remplace la bouteille de dihydrogène presque vide par une pleine, sans arrêter la pile.',
     schema: dessin('relais', 'L’antenne et sa pile de secours'),
     q: 'Que se passe-t-il ensuite ?', options: [
       F('La pile s’arrête : une fois commencée, la réaction ne peut pas être alimentée', 'Les réactifs arrivent de l’extérieur, en continu.'),
@@ -92,55 +88,41 @@ export const STI2PAC_ANA = [
     ] } },
   // [OXRED] [BILAN]
   { id: 'sti2pac-ana-air', domaine: DOM, titre: 'Une grille d’aération bouchée',
-    enonce: 'Dans un atelier, un chariot à pile à combustible s’arrête. Son réservoir de dihydrogène est presque plein. Le mécanicien découvre un sac en plastique collé sur la grille d’entrée d’air.',
+    enonce: 'Un chariot à pile à combustible s’arrête, son réservoir de dihydrogène presque plein. Un sac bouchait l’entrée d’air : le mécanicien le retire.',
     schema: dessin('nue', 'La cellule, entrée d’air bouchée', { bouchee: true }),
-    q: 'Pourquoi le courant s’est-il arrêté ?', options: [
-      V('Sans dioxygène, plus aucune espèce ne capte les électrons', 'La réduction s’arrête à la cathode, donc l’oxydation s’arrête aussi à l’anode.'),
-      F('Sans air, le dihydrogène ne peut plus brûler dans la pile', 'Il ne brûle jamais dans la pile : il n’y a pas de flamme.'),
-      F('Sans air, la membrane laisse passer les électrons', 'La membrane ne laisse passer que les ions H⁺.'),
-    ],
-    justification: { q: 'Quel est le rôle du dioxygène ?', options: [
-      F('c’est le réducteur', 'Le réducteur est H₂, qui cède des électrons.'),
-      V('c’est l’oxydant', 'Il est écrit en premier dans le couple O₂/H₂O.'),
-      F('c’est un produit', 'Le produit est l’eau. Le dioxygène est consommé.'),
-    ] } },
+    q: 'Que devient la pile ?', options: [
+      F('Elle reste à l’arrêt', 'Ses réactifs sont de nouveau là.'), F('Elle doit être rechargée', 'Une pile à combustible ne se recharge pas.'), V('Elle redonne du courant', 'Le dioxygène arrive de nouveau.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('l’air frais refroidit la membrane', 'Ce n’est pas son rôle.'), V('le dioxygène revient capter les électrons', 'C’est l’oxydant de la pile.'), F('le dioxygène pousse le dihydrogène dans la pile', 'Le dioxygène réagit à l’autre électrode.')] } },
 ];
 
 export const STI2PAC_VAL = [
   // [BILAN]
   P({ id: 'sti2pac-val-co2', domaine: DOM, niveau: 2, titre: 'La navette « sans CO₂ »', plausible: false,
-    enonce: 'Une ville teste une navette fluviale à pile à combustible. Sur un panneau, on lit : « En navigation, la pile rejette moins de CO₂ qu’un moteur diesel, mais elle en rejette encore un peu. »',
+    enonce: 'Une ville teste une navette fluviale à pile à combustible de 100 kW. Un panneau annonce : « En navigation, la pile rejette moins de CO₂ qu’un moteur diesel, mais elle en rejette encore un peu. »',
     schema: dessin('bateau', 'La navette fluviale'),
-    reperes: [['Équation de la réaction', '2 H₂ + O₂ → 2 H₂O'], ['Fabrication du dihydrogène', 'surtout à partir de gaz naturel (CH₄)']],
+    reperes: [['Comburant', 'le dioxygène de l’air'], ['Dihydrogène', 'le plus souvent produit à partir de gaz naturel']],
     estimation: { q: 'Quels éléments chimiques entrent dans la pile ?', aide: 'Lisez les réactifs de l’équation.', conclusion: 'Il n’entre que de l’hydrogène et de l’oxygène.', options: [
       F('H, O et C', 'Aucun réactif ne contient de carbone.'),
       V('H et O', 'H vient du dihydrogène, O du dioxygène de l’air.'),
       F('H et C', 'Le dioxygène est aussi un réactif, et il n’y a pas de carbone.'),
     ] },
     ver: 'Sans élément carbone dans les réactifs, la pile ne peut pas former de CO₂. En navigation, elle ne rejette que de l’eau.',
-    q2: 'Peut-on alors dire que la navette n’est responsable d’aucun rejet de CO₂ ?',
-    options: [
-      F('oui, car la pile ne rejette que de l’eau', 'C’est vrai pour la pile, mais il faut aussi compter la fabrication du dihydrogène.'),
-      F('non, car l’eau rejetée contient du CO₂', 'L’eau formée n’en contient pas.'),
-      V('non, si le dihydrogène vient du gaz naturel', 'Cette fabrication rejette du CO₂, loin du bateau.'),
-    ] }),
+    q2: 'Quelle erreur contient le panneau ?',
+    options: [F('La navette consomme beaucoup trop de gaz', 'Le panneau ne parle pas de la quantité.'), V('La pile elle-même ne forme aucun CO₂', 'Ses réactifs ne contiennent pas de carbone.'), F('L’eau rejetée par la pile contient du carbone', 'L’eau n’a que H et O.')] }),
   // [BILAN]
   P({ id: 'sti2pac-val-double', domaine: DOM, niveau: 2, titre: 'Le facteur 2 du drone', plausible: false,
     enonce: 'Un drone de surveillance est alimenté par une pile à combustible. Pour un vol, un élève a trouvé n(e⁻) = 3,0 mol. Il écrit : « il y a un 2 dans la demi-équation, donc n(H₂) = 2 × n(e⁻) = 6,0 mol ».',
     schema: dessin('drone', 'Le drone et sa pile'),
-    reperes: [['À l’anode', 'H₂ → 2 H⁺ + 2 e⁻'], ['Son résultat', 'n(H₂) = 6,0 mol']],
+    reperes: [['Anode', 'le dihydrogène y cède des électrons'], ['Une molécule de H₂', 'deux atomes d’hydrogène']],
     estimation: { q: 'Y a-t-il plus d’électrons ou plus de molécules H₂ ?', aide: 'Une molécule H₂ cède deux électrons.', conclusion: 'Il y a deux fois plus d’électrons que de molécules H₂.', options: [
       V('Plus d’électrons', 'Chaque molécule en cède deux.'),
       F('Plus de molécules H₂', 'Il faudrait que deux molécules cèdent ensemble un seul électron.'),
       F('Autant des deux', 'Chaque molécule cède deux électrons, pas un.'),
     ] },
     ver: 'Il trouve plus de molécules H₂ que d’électrons : c’est impossible, puisque chaque molécule en cède deux.',
-    q2: 'Quelle est la bonne valeur ?',
-    options: [
-      F('n(H₂) = 3,0 mol', 'Ce serait le cas si une molécule cédait un seul électron.'),
-      V('n(H₂) = 1,5 mol', 'La moitié de la quantité d’électrons.'),
-      F('n(H₂) = 12 mol', 'On divise par 2, on ne multiplie pas.'),
-    ] }),
+    q2: 'Quelle erreur l’élève fait-il ?',
+    options: [F('Il confond les moles avec les grammes', 'Il travaille bien en moles.'), F('Il oublie le dioxygène de l’autre électrode', 'La question porte sur le dihydrogène.'), V('Il multiplie au lieu de diviser par 2', 'Chaque molécule cède deux électrons.')] }),
   // [BILAN]
   P({ id: 'sti2pac-val-eau', domaine: DOM, niveau: 2, titre: 'Plus d’eau que de dihydrogène', plausible: true,
     enonce: 'Un randonneur recharge son téléphone avec un petit chargeur à dihydrogène. Pendant la recharge, la pile consomme 1,0 g de dihydrogène. Il récupère l’eau formée et annonce : « j’en ai recueilli 9 g, bien plus que la masse de dihydrogène ! »',

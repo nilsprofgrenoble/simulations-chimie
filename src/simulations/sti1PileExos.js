@@ -15,68 +15,53 @@ export const STI1PILE_SIT = [
   // [PILE] [DEF]
   { id: 'sti1pile-sapp-bouton', domaine: DOM, niveau: 1, titre: 'La pile bouton d’une montre',
     construire: () => ({
-      enonce: 'Une pile bouton de 1,55 V alimente une montre. Sa notice indique : « Le pôle − est le couvercle, au contact d’une poudre grise de zinc. Le pôle + est le boîtier, au contact d’une pastille noire d’oxyde d’argent. Entre les deux, un séparateur poreux est imbibé d’une solution qui contient des ions. Quand la pile fonctionne, le zinc cède des électrons. » La pile mesure 9,5 mm de diamètre.',
+      enonce: 'Une pile bouton de 1,55 V alimente une montre. Le pôle − est le couvercle, sur une poudre de zinc ; le pôle + est le boîtier, sur de l’oxyde d’argent. Entre les deux, un séparateur poreux contient des ions. Elle mesure 9,5 mm.',
       schema: dessin('bouton', 'La pile bouton en coupe', { lignes: ['repères A, B et C'] }),
       etapes: [
-        { id: 'zinc', titre: 'Le zinc', q: 'Quel repère du schéma désigne la poudre de zinc ?', aide: 'D’après la notice, elle touche le couvercle, qui est le pôle −.',
-          o: [V('Le repère A', 'La poudre grise est sous le couvercle, au pôle −.'), F('Le repère B', 'C’est la couche fine placée au milieu.'), F('Le repère C', 'Cette pastille noire touche le boîtier, au pôle +.')] },
-        { id: 'separateur', titre: 'Le séparateur', q: 'Quel est le rôle de la partie B ?', aide: 'La notice dit ce que contient la solution qui l’imbibe.',
-          o: [F('Conduire les électrons d’un pôle à l’autre', 'Ils contourneraient alors la montre : la pile serait en court-circuit.'), F('Stocker l’électricité que la montre va recevoir', 'Une pile ne stocke pas d’électricité : elle convertit de l’énergie chimique.'), V('Laisser passer des ions entre les deux côtés', 'Le séparateur poreux joue le rôle d’une paroi de terre poreuse.')] },
-        { id: 'reducteur', titre: 'Le réducteur', q: 'Quelle espèce est le réducteur ?', aide: 'Un réducteur cède des électrons.',
-          o: [F('L’oxyde d’argent, au pôle +', 'Il reçoit les électrons : c’est l’oxydant.'), V('Le zinc, au pôle −', 'La notice indique qu’il cède des électrons.'), F('La solution du séparateur', 'Ses ions circulent, mais elle ne cède pas les électrons.')] },
-        { id: 'fil', titre: 'Dans la montre', q: 'Dans quel sens les électrons traversent-ils la montre ?', aide: 'Ils partent de l’espèce qui les cède.',
-          o: [V('Du couvercle vers le boîtier', 'Du pôle − vers le pôle +, à l’extérieur de la pile.'), F('Du boîtier vers le couvercle', 'C’est le sens du courant, contraire à celui des électrons.'), F('Tantôt dans un sens, tantôt dans l’autre', 'Une pile a deux pôles fixes : le sens ne change pas.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-on à identifier ?', aide: 'Une pile est formée de parties.',
+          o: [F('La durée de vie de la pile, en années', 'La durée n’est pas donnée.'), V('Les parties de la pile, A, B et C', 'On associe chaque repère à une partie.'), F('La puissance de la montre, en W', 'La montre n’est pas étudiée.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas à reconnaître les parties ?', aide: 'Les parties se reconnaissent à leur nature.',
+          o: [F('La nature de la poudre de zinc', 'Elle identifie une partie.'), F('La position des deux pôles', 'Elle identifie le couvercle et le boîtier.'), V('Le diamètre de 9,5 mm', 'Il ne dit rien des parties.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment traduire ce que fait le zinc ?', aide: 'Il cède des électrons au pôle −.',
+          o: [V('Le zinc est le réducteur', 'Un métal qui cède des électrons est un réducteur.'), F('Le zinc est l’oxydant', 'L’oxydant capte des électrons.'), F('Le zinc est le séparateur', 'Le séparateur laisse passer les ions.')] },
       ],
-      retenir: ['Pôle − : le réducteur cède des électrons.', 'Un séparateur poreux laisse passer des ions, pas des électrons.', 'Dans l’appareil, les électrons vont du pôle − au pôle +.'],
+      retenir: ['Le réducteur cède des électrons au pôle −.', 'Les électrons passent dans l’appareil, les ions dans le séparateur.'],
     }) },
   // [TRANSFERT] [DEF]
   { id: 'sti1pile-sapp-compte-rendu', domaine: DOM, niveau: 1, titre: 'Un compte rendu à trier',
     construire: () => ({
-      enonce: 'Dans un atelier de gravure, un élève plonge une plaque de cuivre dans une solution qui contient des ions Ag⁺ et des ions nitrate NO₃⁻. Il note : « Au départ, la solution est incolore. Après dix minutes, des paillettes brillantes d’argent recouvrent la plaque. La solution est devenue bleue. La plaque est un peu plus mince. Les ions nitrate n’ont pas réagi. » Rappel : les ions Cu²⁺ sont bleus en solution.',
+      enonce: 'Un élève plonge une plaque de cuivre dans une solution d’ions Ag⁺ et NO₃⁻. Il note : « Des paillettes brillantes d’argent recouvrent la plaque. La solution, incolore au départ, devient bleue. La plaque est plus mince. Les nitrates n’ont pas réagi. » Le bécher contient 200 mL. Les ions Cu²⁺ sont bleus.',
       schema: dessin('plaque', 'Le montage de l’élève', { red: 'cu', ox: 'ag' }),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'apparait', titre: 'Ce qui apparaît', q: 'Quelles espèces sont apparues ?', aide: 'Cherchez les indices : les paillettes et la couleur finale.',
-          o: [F('Le cuivre Cu et les ions Ag⁺', 'Ce sont les espèces de départ.'), V('L’argent Ag et les ions Cu²⁺', 'Les paillettes sont de l’argent, la couleur bleue vient des ions Cu²⁺.'), F('L’argent Ag et les ions NO₃⁻', 'Les ions nitrate étaient déjà là, et ils n’ont pas réagi.')] },
-        { id: 'disparait', titre: 'Ce qui disparaît', q: 'Quel indice montre que du cuivre métallique a disparu ?', aide: 'Le cuivre métallique est dans la plaque.',
-          o: [F('Les paillettes brillantes', 'Elles montrent que de l’argent est apparu.'), F('La solution incolore au départ', 'Elle montre qu’il n’y avait pas encore d’ions Cu²⁺.'), V('La plaque un peu plus mince', 'Une partie du métal est passée en solution sous forme d’ions.')] },
-        { id: 'cede', titre: 'Qui cède ?', q: 'Quelle espèce a cédé des électrons ?', aide: 'Un atome qui perd des électrons devient un ion positif.',
-          o: [V('Le cuivre Cu', 'Cu est devenu Cu²⁺ : il a perdu deux électrons.'), F('L’ion argent Ag⁺', 'Il est devenu Ag : il a gagné un électron.'), F('L’ion nitrate NO₃⁻', 'Il n’a pas réagi.')] },
-        { id: 'oxydant', titre: 'L’oxydant', q: 'Quel est l’oxydant ?', aide: 'L’oxydant capte des électrons.',
-          o: [F('Le cuivre Cu', 'Il cède des électrons : c’est le réducteur.'), V('L’ion argent Ag⁺', 'Il capte un électron et devient de l’argent Ag.'), F('L’argent Ag', 'C’est le produit formé.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que veut-on écrire avec ce compte rendu ?', aide: 'Des espèces disparaissent, d’autres apparaissent.',
+          o: [F('La masse de cuivre qui disparaît, en grammes', 'Aucune pesée n’a été faite.'), F('Le volume de solution, en litres', 'Le volume est déjà connu.'), V('Les espèces qui réagissent et se forment', 'On en tire la transformation.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas ?', aide: 'Cherchez ce qui n’a aucun effet sur la transformation.',
+          o: [V('Le volume de 200 mL', 'Il ne dit pas quelles espèces réagissent.'), F('La couleur bleue qui apparaît', 'Elle montre des ions Cu²⁺.'), F('La plaque qui s’amincit', 'Elle montre que du cuivre disparaît.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter l’espèce qui ne réagit pas ?', aide: 'Elle reste telle quelle en solution.',
+          o: [F('Ag⁺, ion spectateur', 'Les ions argent deviennent de l’argent.'), V('NO₃⁻, ion spectateur', 'Il est présent avant et après.'), F('Cu, métal spectateur', 'Le cuivre disparaît : il réagit.')] },
       ],
-      retenir: ['On compare ce qui est présent avant et après.', 'Un métal qui devient un ion positif a cédé des électrons : c’est le réducteur.', 'Un ion qui ne réagit pas est dit spectateur.'],
+      retenir: ['On compare avant et après.', 'Un ion qui ne réagit pas est un spectateur.'],
     }) },
 ];
 
 export const STI1PILE_ANA = [
   // [TRANSFERT]
   { id: 'sti1pile-ana-clou', domaine: DOM, titre: 'Un outil oublié dans un seau bleu',
-    enonce: 'Un jardinier oublie un outil en fer dans un seau de sulfate de cuivre dissous, un produit bleu utilisé contre les champignons. La solution contient des ions Cu²⁺. Le lendemain, l’outil est couvert d’une couche rouge de cuivre.',
+    enonce: 'Un jardinier laisse un outil en fer dans un seau de sulfate de cuivre : il se couvre de cuivre rouge. Il le remplace par un outil en argent, métal qui cède moins facilement ses électrons que le cuivre.',
     schema: dessin('plaque', 'Le fer et la solution d’ions cuivre', { red: 'fe', ox: 'cu' }),
-    q: 'Qu’est devenu le fer qui a réagi ?', options: [
-      F('Il s’est transformé en cuivre métallique', 'Un élément chimique ne se transforme pas en un autre.'),
-      V('Il est passé en solution sous forme d’ions Fe²⁺', 'Chaque atome Fe a cédé deux électrons.'),
-      F('Il est resté intact, simplement caché sous le dépôt', 'Le dépôt de cuivre demande des électrons, que le fer a cédés.'),
-    ],
+    q: 'Que devient le dépôt rouge de cuivre ?', options: [
+      V('Il ne se forme plus', 'L’argent ne réduit pas les ions Cu²⁺.'), F('Il se forme comme avant', 'Le métal de l’outil a changé.'), F('Il se forme deux fois plus vite', 'L’argent cède encore moins ses électrons.')],
     justification: { q: 'Pourquoi ?', options: [
-      F('les ions Cu²⁺ cèdent des électrons au fer', 'C’est l’inverse : ils deviennent Cu en captant des électrons.'),
-      F('le fer capte des électrons, il est donc réduit', 'Le fer devient un ion positif : il perd des électrons.'),
-      V('le fer cède des électrons aux ions Cu²⁺', 'Le fer est le réducteur, il est oxydé.'),
-    ] } },
+      V('l’argent ne cède pas ses électrons aux ions Cu²⁺', 'Le cuivre les cède plus facilement que lui.'), F('l’argent est un métal trop lisse pour être recouvert', 'L’état de surface n’est pas en cause.'), F('les ions Cu²⁺ cèdent leurs électrons à l’argent', 'Un ion Cu²⁺ capte des électrons.')] } },
   // [PILE]
   { id: 'sti1pile-ana-negatif', domaine: DOM, titre: 'Un affichage négatif',
-    enonce: 'Une élève fabrique une pile avec deux plaques de métal, fer et cuivre, chacune dans une solution de ses ions, séparées par une paroi poreuse. Elle relie la borne COM du voltmètre au cuivre et la borne V au fer. L’écran affiche −0,78 V.',
+    enonce: 'Une élève relie la borne COM du voltmètre au cuivre et la borne V au fer d’une pile fer et cuivre : l’écran affiche −0,78 V. Puis elle échange les deux fils.',
     schema: dessin('volt', 'Le montage de l’élève', { gauche: 'cu', droite: 'fe', valeur: -0.78 }),
-    q: 'Quel est le pôle + de la pile ?', options: [
-      V('Le cuivre, relié à la borne COM', 'L’affichage est négatif : la borne V touche le pôle −, donc la borne COM touche le pôle +.'),
-      F('Le fer, relié à la borne V', 'Il serait le pôle + si l’affichage était positif.'),
-      F('Aucun : la pile ne fonctionne pas', 'Une tension négative est une tension : seul le branchement est inversé.'),
-    ],
-    justification: { q: 'Que se passe-t-il si elle échange les deux fils ?', options: [
-      F('le voltmètre affiche 0 V', 'La tension de la pile n’a pas changé.'),
-      V('le voltmètre affiche +0,78 V', 'La borne V touche alors le pôle +.'),
-      F('les pôles de la pile s’échangent', 'Les pôles dépendent des métaux, pas du voltmètre.'),
-    ] } },
+    q: 'Que devient l’affichage ?', options: [
+      F('Il reste à −0,78 V', 'Les bornes du voltmètre sont échangées.'), V('Il passe à +0,78 V', 'Seul le signe change.'), F('Il tombe à 0 V', 'La pile n’a pas changé.')],
+    justification: { q: 'Pourquoi ?', options: [
+      V('le voltmètre compare la borne V à la borne COM', 'La pile reste la même.'), F('les pôles de la pile s’échangent avec les deux fils', 'Les pôles dépendent des métaux.'), F('le courant s’inverse alors à l’intérieur de la pile', 'Le voltmètre ne change pas la pile.')] } },
   // [PILE]
   { id: 'sti1pile-ana-jonction', domaine: DOM, titre: 'La lampe qui reste éteinte',
     enonce: 'Pour une exposition, un groupe veut allumer une petite lampe avec une pile zinc-cuivre. Chaque plaque trempe dans une solution de ses ions, dans son propre bécher. Les plaques sont reliées à la lampe par des fils en bon état. La lampe reste éteinte.',
@@ -93,24 +78,18 @@ export const STI1PILE_ANA = [
     ] } },
   // [PILE] [TRANSFERT]
   { id: 'sti1pile-ana-percee', domaine: DOM, titre: 'Une lampe oubliée allumée',
-    enonce: 'Une lampe de poche est restée allumée pendant des jours. Dans la pile saline, l’enveloppe en zinc sert de pôle −. Elle est percée, et de la pâte humide a coulé dans la lampe.',
+    enonce: 'Dans une pile saline, l’enveloppe en zinc sert de pôle −. Une lampe allumée des jours l’a percée. Avec une pile neuve identique, on l’allume deux fois moins longtemps, au même courant.',
     schema: dessin('usee', 'La pile retrouvée, en coupe'),
-    q: 'Pourquoi l’enveloppe de zinc est-elle percée ?', options: [
-      F('Le zinc a été usé par les électrons qui le traversaient', 'Un métal ne s’use pas parce que des électrons y circulent.'),
-      V('Le zinc a été oxydé : il a été consommé par la réaction', 'Des atomes Zn sont devenus des ions Zn²⁺, passés dans la pâte.'),
-      F('Le zinc a été réduit : il a reçu trop d’électrons', 'Au pôle −, le métal cède des électrons : il est oxydé.'),
-    ],
-    justification: { q: 'Quelle écriture le montre ?', options: [
-      F('Zn²⁺ + 2 e⁻ → Zn', 'Du zinc se formerait : l’enveloppe s’épaissirait.'),
-      F('Zn + 2 e⁻ → Zn²⁺', 'Les charges ne sont pas équilibrées : 2 charges négatives à gauche, 2 positives à droite.'),
-      V('Zn → Zn²⁺ + 2 e⁻', 'Le métal disparaît et les électrons partent dans le circuit.'),
-    ] } },
+    q: 'Que devient la quantité de zinc consommée ?', options: [
+      V('Elle est à peu près divisée par deux', 'Deux fois moins d’électrons ont circulé.'), F('Elle reste à peu près la même', 'Le zinc s’use avec le courant débité.'), F('Elle est à peu près doublée', 'La durée a diminué.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('les électrons frottent le zinc moins longtemps', 'Les électrons n’usent pas le métal en frottant.'), F('la lampe prend deux fois moins d’ions à la solution', 'La lampe ne prend pas d’ions.'), V('le zinc cède deux fois moins d’électrons', 'Chaque atome de zinc oxydé en cède deux.')] } },
 ];
 
 export const STI1PILE_VAL = [
   // [EQ]
   P({ id: 'sti1pile-val-charges', domaine: DOM, niveau: 2, titre: 'Une équation à relire', plausible: false,
-    enonce: 'Pour argenter un bijou en cuivre, on le plonge dans une solution d’ions Ag⁺. Un élève écrit l’équation de la réaction : « Cu + Ag⁺ → Cu²⁺ + Ag ». Il conclut : « il y a un cuivre et un argent de chaque côté, donc elle est équilibrée ».',
+    enonce: 'Pour argenter un bijou en cuivre, on le plonge dans une solution d’ions Ag⁺. Un élève écrit : « Cu + Ag⁺ → Cu²⁺ + Ag ». Il conclut : « il y a 1 cuivre et 1 argent de chaque côté, donc elle est équilibrée ».',
     schema: dessin('plaque', 'Le bijou en cuivre et la solution', { red: 'cu', ox: 'ag' }),
     reperes: [['Oxydation', 'Cu → Cu²⁺ + 2 e⁻'], ['Réduction', 'Ag⁺ + e⁻ → Ag']],
     estimation: { q: 'Quelle est la charge totale de chaque côté de son équation ?', aide: 'Un ion Ag⁺ porte une charge +1, un ion Cu²⁺ une charge +2. Un métal a une charge nulle.', conclusion: 'À gauche : +1. À droite : +2. Les charges ne sont pas équilibrées.', options: [
@@ -119,15 +98,11 @@ export const STI1PILE_VAL = [
       V('+1 à gauche et +2 à droite', 'Un ion Ag⁺ d’un côté, un ion Cu²⁺ de l’autre.'),
     ] },
     ver: 'Les éléments sont équilibrés, mais pas les charges : l’équation est fausse.',
-    q2: 'Quelle est l’équation correcte ?',
-    options: [
-      V('Cu + 2 Ag⁺ → Cu²⁺ + 2 Ag', 'Deux électrons cédés, deux électrons captés.'),
-      F('2 Cu + Ag⁺ → 2 Cu²⁺ + Ag', 'La charge serait +1 à gauche et +4 à droite.'),
-      F('Cu + Ag⁺ → Cu²⁺ + Ag + e⁻', 'Aucun électron ne reste dans l’équation de la réaction.'),
-    ] }),
+    q2: 'Quelle erreur l’élève fait-il ?',
+    options: [V('Il n’a vérifié que les éléments, pas les charges', 'Il faut aussi la même charge de chaque côté.'), F('Il a oublié un atome de cuivre à droite', 'Le cuivre est bien compté une fois de chaque côté.'), F('Il a écrit les réactifs à la place des produits', 'Le sens de la réaction est correct.')] }),
   // [PILE]
   P({ id: 'sti1pile-val-traversee', domaine: DOM, niveau: 2, titre: 'Le tour complet des électrons ?', plausible: false,
-    enonce: 'Sur un forum de bricolage, on lit : « dans une pile, les électrons font le tour complet : ils passent par la lampe, puis retraversent la solution pour revenir à leur point de départ ».',
+    enonce: 'Sur un forum, on lit : « dans une pile de 1,1 V, les électrons font le tour complet : ils passent par la lampe, puis retraversent la solution pour revenir à leur point de départ ».',
     schema: dessin('volt', 'Une pile zinc-cuivre et un voltmètre', { gauche: 'zn', droite: 'cu', valeur: 1.10 }),
     reperes: [['Au pôle −', 'Zn → Zn²⁺ + 2 e⁻'], ['Au pôle +', 'Cu²⁺ + 2 e⁻ → Cu']],
     estimation: { q: 'Que deviennent les électrons qui arrivent au pôle + ?', aide: 'Lisez la demi-équation du pôle +.', conclusion: 'Au pôle +, les ions Cu²⁺ captent les électrons à la surface de la plaque.', options: [
@@ -136,15 +111,11 @@ export const STI1PILE_VAL = [
       F('Ils s’accumulent dans la plaque', 'Il en arrive autant que les ions Cu²⁺ en captent.'),
     ] },
     ver: 'Les électrons circulent dans les fils et les métaux. Ils ne traversent pas la solution.',
-    q2: 'Qu’est-ce qui circule dans la solution ?',
-    options: [
-      F('des atomes de zinc et de cuivre', 'Les atomes restent dans les plaques.'),
-      F('des électrons et des ions à la fois', 'Pas d’électrons libres dans la solution.'),
-      V('des ions, positifs et négatifs', 'Leur mouvement ferme le circuit.'),
-    ] }),
+    q2: 'Quelle erreur contient cette phrase ?',
+    options: [F('Les électrons vont du pôle + au pôle −', 'Dehors, ils vont du pôle − au pôle +.'), V('Les électrons ne traversent pas la solution', 'Dans la solution, ce sont les ions qui circulent.'), F('La lampe consomme des électrons à chaque passage', 'La lampe ne consomme pas d’électrons.')] }),
   // [PILE]
   P({ id: 'sti1pile-val-cuivre', domaine: DOM, niveau: 2, titre: 'Le cuivre, toujours pôle + ?', plausible: true,
-    enonce: 'Après avoir étudié la pile zinc-cuivre et la pile fer-cuivre, un élève annonce : « le cuivre est toujours le pôle + ». Une élève mesure la tension d’une pile cuivre-argent, borne V sur l’argent et borne COM sur le cuivre. Elle répond : « non, dans ma pile, le cuivre est le pôle − ».',
+    enonce: 'Après les piles zinc-cuivre et fer-cuivre, un élève annonce : « le cuivre est toujours le pôle + ». Une élève mesure + 0,4 V avec la borne V sur l’argent et la borne COM sur le cuivre. Elle répond : « non, dans ma pile, le cuivre est le pôle − ».',
     schema: dessin('volt', 'La pile cuivre-argent', { gauche: 'cu', droite: 'ag', valeur: 0.46 }),
     reperes: [['Affichage positif', 'la borne V touche le pôle +'], ['Zinc-cuivre et fer-cuivre', 'le cuivre est le pôle +']],
     estimation: { q: 'Que montre la mesure ?', aide: 'L’affichage est positif. Que touche la borne V ?', conclusion: 'La borne V touche l’argent et l’affichage est positif : l’argent est le pôle +.', options: [
