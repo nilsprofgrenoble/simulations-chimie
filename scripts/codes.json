@@ -5137,5 +5137,16 @@
  "77:plausible:sti1pv-val-puissance": "VAL1287",
  "77:plausible:sti1pv-val-loin": "VAL1288",
  "36:sti1pv-rendement": "REA526",
- "36:sti1pv-surface": "REA527"
+ "36:sti1pv-surface": "REA527",
+ "34:sti1me-sapp-cable": "SAPP1197",
+ "34:sti1me-sapp-grenier": "SAPP1198",
+ "37:prevoir:sti1me-ana-longueur": "ANA2129",
+ "37:prevoir:sti1me-ana-diametre": "ANA2130",
+ "37:prevoir:sti1me-ana-indice": "ANA2131",
+ "37:prevoir:sti1me-ana-epaisseur": "ANA2132",
+ "77:plausible:sti1me-val-rho": "VAL1289",
+ "77:plausible:sti1me-val-n": "VAL1290",
+ "77:plausible:sti1me-val-r": "VAL1291",
+ "36:sti1me-rho": "REA528",
+ "36:sti1me-rth": "REA529"
 }

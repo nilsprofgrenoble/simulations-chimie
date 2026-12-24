@@ -248,6 +248,7 @@ export const DESCRIPTIONS = {
   "TP : mesurer une énergie et un rendement": "1re STI2D : brancher voltmètre et ampèremètre, chronométrer, calculer l’énergie reçue, l’énergie utile et le rendement d’un moteur et d’une bouilloire.",
   "TP : la puissance transportée par une ligne": "1re STI2D : mesurer U et I aux deux bouts d’une ligne, en continu et en alternatif, calculer puissances, pertes, rendement et énergie transportée.",
   "TP : irradiance et bilan d’un panneau": "1re STI2D : mesurer une irradiance au solarimètre, relever U et I d’un panneau, chercher la puissance maximale et calculer son rendement.",
+  "TP : résistivité, indice, résistance thermique": "1re STI2D : mesurer la résistivité d’un fil, l’indice d’un bloc transparent et la résistance thermique d’une plaque, puis identifier le matériau.",
   "Sous pression : surfaces, profondeur et manomètres": "Tle STI2D : force pressante et pression, loi de l’hydrostatique, pression absolue et relative.",
   "Du réseau à la prise : transformateur et pertes en ligne": "Tle STI2D : transport et distribution, rôles du transformateur, rapport de transformation, rendement, tension élevée et pertes en ligne.",
   "Protéger les personnes et le matériel": "Tle STI2D : seuils de dangerosité du courant, différentiel, fusible et disjoncteur, isolation et très basse tension.",
