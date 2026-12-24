@@ -12,7 +12,7 @@ import { codeDe } from "../codeDe";
 import { imprimerPage, enteteImpression, echapper, MSG_FENETRE_BLOQUEE } from "../impression";
 import { nomAffiche } from "../carnetEleves";
 import { infoEcheance, finEcheance, cleBase, MAX_EXOS } from "../devoirs";
-import { PARCOURS, NOM_PARCOURS, AVERTISSEMENT, lireSaisie, etatParcours, clesDe, compte } from "../parcoursDS";
+import { PARCOURS, NOM_PARCOURS, AVERTISSEMENT, lireSaisie, etatParcours, difficultesDevoir, clesDe, compte } from "../parcoursDS";
 
 // Préparation d'un contrôle en trois parcours (règles : ../parcoursDS.js) : saisie par le professeur, carte de l'élève,
 // suivi de la classe et feuille à imprimer.
@@ -157,6 +157,34 @@ export function SuiviParcours({ d, eleves, lignes, carnet }) {
           {PARCOURS.map(([p]) => <td key={p} style={td}>{compte(e.listes[p])}</td>)}
         </tr>); })}</tbody>
     </table>);
+}
+
+// Avant le contrôle : quoi reprendre en classe (les exercices du devoir les plus ratés).
+export function DifficultesParcours({ d, eleves, lignes, carnet, par }) {
+  const liste = difficultesDevoir(d, eleves, lignes);
+  const [tout, setTout] = useState(false);
+  if (!liste.length) return <p data-difficultes style={{ fontSize: 13.5, color: KIT.txt2, margin: '6px 0 0' }}>Aucune difficulté repérée pour l’instant : soit les élèves réussissent, soit ils n’ont pas encore travaillé.</p>;
+  const noms = l => l.map(id => nomAffiche(carnet, id)).join(', ');
+  return (
+    <div data-difficultes style={{ marginTop: 6 }}>
+      <ol style={{ margin: 0, paddingLeft: 22, fontSize: 14, lineHeight: 1.55 }}>
+        {(tout ? liste : liste.slice(0, 5)).map(x => {
+          const item = par.get(cleBase(x.cle));
+          return (
+            <li key={x.cle} style={{ marginBottom: 8 }}>
+              <b>{item ? codeItem(item) : ''}</b> {item?.titre || x.cle}
+              {item?.atelier && <> · <a href={`?sim=${item.atelier}&ex=${encodeURIComponent(item.ex)}`} target="_blank" rel="noreferrer">ouvrir pour la classe</a></>}
+              <div style={{ fontWeight: 700, color: '#991b1b' }}>{x.nb} élève{x.nb > 1 ? 's' : ''} en difficulté sur {x.travailles} qui {x.travailles > 1 ? 'l’ont travaillé' : 'l’a travaillé'}</div>
+              <div style={{ fontSize: 13, color: KIT.txt2 }}>
+                {x.bloque.length > 0 && <div>Pas encore réussi : {noms(x.bloque)}</div>}
+                {x.correction.length > 0 && <div>Réussi après la correction : {noms(x.correction)}</div>}
+                {x.essais.length > 0 && <div>Réussi après 3 essais ou plus : {noms(x.essais)}</div>}
+              </div>
+            </li>);
+        })}
+      </ol>
+      {liste.length > 5 && <button type="button" onClick={() => setTout(v => !v)} style={{ background: 'none', border: 0, padding: '6px 0', color: '#0b4f94', fontWeight: 700, textDecoration: 'underline', cursor: 'pointer' }}>{tout ? 'Voir seulement les 5 premiers' : `Voir les ${liste.length} exercices`}</button>}
+    </div>);
 }
 
 export function corpsFeuille(d, par) {

@@ -16,7 +16,7 @@ import { dateHeure } from "../devoirsClasse";
 import { MenuContexte } from "./ExplorateurDocuments";
 import { useProfsClasse, auteurDevoir, estMonDevoir } from "../equipeClasse";
 import { estParcours } from "../parcoursDS";
-import { SaisieParcours, lireParcours, SuiviParcours, imprimerParcours } from "./ParcoursDS";
+import { SaisieParcours, lireParcours, SuiviParcours, DifficultesParcours, imprimerParcours } from "./ParcoursDS";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « DEVOIRS » du suivi professeur : créer un devoir pour la classe choisie (titre, exercices, date limite),
@@ -324,6 +324,10 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
               </div>
               {!estParcours(d) && <ol style={{ fontSize: 13, color: KIT.txt2, margin: '8px 0 0', paddingLeft: 20 }}>{d.cles.map(c => <li key={c}>{par.get(cleBase(c))?.titre || c}{niveauDeCle(c) && ` (niveau ${nomNiveau(c)})`}</li>)}</ol>}
             </details>
+            {estParcours(d) && <details style={{ marginTop: 6 }} data-a-reprendre>
+              <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#0b4f94' }}>À reprendre en classe avant le contrôle</summary>
+              <DifficultesParcours d={d} eleves={s.parEleve.map(x => x.eleve)} lignes={lignes} carnet={carnetD} par={par} />
+            </details>}
           </div>);
       })}
       {menu && <MenuContexte x={menu.x} y={menu.y} items={menu.items} fermer={() => setMenu(null)}/>}
