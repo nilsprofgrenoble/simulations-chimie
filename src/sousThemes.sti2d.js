@@ -125,6 +125,8 @@ export default {
       refs: ['34:sti2acb-sapp-atelier', '37:prevoir:sti2acb-ana-gaz'] },
   ],
   'sti1-lumiere': [
+    { id: 'sti1pv-mesure', nom: 'TP : irradiance et rendement d’un panneau', capacite: 'Utiliser un appareil pour mesurer une irradiance ; effectuer expérimentalement le bilan énergétique et déterminer le rendement d’un panneau photovoltaïque.',
+      refs: ['34:sti1pv-sapp-camping', '34:sti1pv-sapp-borne', '37:prevoir:sti1pv-ana-distance', '37:prevoir:sti1pv-ana-resistance', '37:prevoir:sti1pv-ana-chaud', '37:prevoir:sti1pv-ana-surface', '77:plausible:sti1pv-val-rend', '77:plausible:sti1pv-val-puissance', '77:plausible:sti1pv-val-loin', '36:sti1pv-rendement', '36:sti1pv-surface'] },
     { id: 'sti1lum-recue', nom: 'Irradiance et puissance reçue', capacite: 'Utiliser un appareil pour déterminer ou mesurer une irradiance (ou éclairement énergétique, en W.m-2) : pyranomètre, solarimètre, etc. Calculer la puissance reçue par une surface, l’irradiance du rayonnement étant donnée.',
       refs: ['34:sti1lum-sapp-mat', '37:prevoir:sti1lum-ana-terrasse'] },
     { id: 'sti1lum-pv', nom: 'Bilan et rendement d’un panneau', capacite: 'Effectuer expérimentalement le bilan énergétique et déterminer le rendement d’un panneau photovoltaïque.',

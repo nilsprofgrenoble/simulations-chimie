@@ -97,6 +97,7 @@ const SimulationAmylase = paresseux(() => import("./simulations/BbAmylase"), "Si
 const SimulationPouvoirCalorifique = paresseux(() => import("./simulations/Sti1Pc"), "SimulationPouvoirCalorifique");
 const SimulationRendementSti1 = paresseux(() => import("./simulations/Sti1Tr"), "SimulationRendementSti1");
 const SimulationLigneSti1 = paresseux(() => import("./simulations/Sti1Li"), "SimulationLigneSti1");
+const SimulationPanneauSti1 = paresseux(() => import("./simulations/Sti1Pv"), "SimulationPanneauSti1");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1055,6 +1056,7 @@ const SIMULATIONS = [
   { id:487, label:"Incertitude composée : la trottinette dépasse-t-elle 25 km/h ?", niveau:"TSTI2D", icon:"📏", color:"#0f766e", component: SimulationMesureSti2d },   // Tle STI2D
   { id:485, label:"Panneaux solaires : photon, point de fonctionnement et rendement", niveau:"TSTI2D", icon:"☀️", color:"#b45309", component: SimulationPvSti2d },   // Tle STI2D
   { id:484, label:"Énergie de la lumière : irradiance, panneau solaire et laser", niveau:"1STI2D", icon:"☀️", color:"#b45309", component: SimulationLumiereSti1 },   // 1re STI2D
+  { id:507, label:"TP : irradiance et bilan d’un panneau", niveau:"1STI2D", icon:"🔆", color:"#b45309", component: SimulationPanneauSti1 },
   { id:488, label:"Radioactivité : rayonnements, activité et demi-vie", niveau:"TSTI2D", icon:"☢️", color:"#b45309", component: SimulationRadioSti2 },   // Tle STI2D
   { id:489, label:"Fission et fusion : défaut de masse et énergie libérée", niveau:"TSTI2D", icon:"⚛️", color:"#6d28d9", component: SimulationFissionSti2 },   // Tle STI2D
   { id:490, label:"Acides, bases et pH : pluies acides et détartrage", niveau:"TSTI2D", icon:"🧪", color:"#0f766e", component: SimulationAcidoSti2 },   // Tle STI2D

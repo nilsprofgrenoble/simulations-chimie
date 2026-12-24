@@ -3840,6 +3840,25 @@ function genSti1liEnergie() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Li', titre: 'Le récepteur au bout de la ligne' }} />, questions: [q1, q2], retenir: ['P = U × I sur un récepteur résistif.', 'E = P × durée.'] };
 }
+// Sim 507 (première STI2D) : TP panneau photovoltaïque
+function genSti1pvRendement() {
+  const E = tire([400, 600, 800, 1000]), L = tire([10, 12, 15, 20]), l = tire([8, 10, 12]), eta = tire([0.11, 0.13, 0.15, 0.17]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+  const S = L * l / 10000, U = tire([4.2, 4.5, 4.8, 5.2]), I = Math.round(E * S * eta / U * 1000) / 1000, Pr = E * S, r = U * I / Pr * 100;
+  const intro = <>Sous une irradiance de <b>{g(E)}{NB}W/m²</b>, un panneau de <b>{L}{NB}cm × {l}{NB}cm</b> fournit <b>{g(U)}{NB}V</b> et <b>{g(I)}{NB}A</b>.</>;
+  const q1 = { id: 'r0', type: 'num', q: <>Calculez la <b>puissance reçue</b> par le panneau.</>, unite: 'W', vrai: Pr, tolRel: 0.02, csMin: 2, aide: <>Irradiance × surface en m².</>, pieges: [[E * L * l, 'La surface doit être en mètres carrés.']], expl: <>S = {g(S)}{NB}m². P = {g(E)} × {g(S)} = <b>{g(Pr)}{NB}W</b>.</> };
+  const q2 = { id: 'r1', type: 'num', q: <>Déduisez le <b>rendement</b>, en pourcentage.</>, unite: '%', vrai: r, tolRel: 0.03, csMin: 2, aide: <>Puissance U × I divisée par la puissance reçue, puis × 100.</>, pieges: [[r / 100, 'La réponse est attendue en pourcentage.'], [Pr / (U * I) * 100, 'Le rapport est inversé.']], expl: <>η = <Frac haut={`${g(Math.round(U * I * 1000) / 1000)} W`} bas={`${g(Pr)} W`}/> ≈ <b>{g(Math.round(r * 10) / 10)}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Pv', titre: 'Le panneau' }} />, questions: [q1, q2], retenir: ['P reçue = E × S.', 'Rendement : électrique divisée par reçue.'] };
+}
+function genSti1pvSurface() {
+  const E = tire([500, 700, 900]), eta = tire([12, 15, 18, 20]), P = tire([50, 100, 150, 400]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const parM2 = E * eta / 100, S = P / parM2;
+  const intro = <>Il faut fournir <b>{P}{NB}W</b> électriques avec une irradiance de <b>{E}{NB}W/m²</b> et un rendement de <b>{eta}{NB}%</b>.</>;
+  const q1 = { id: 's0', type: 'num', q: <>Quelle <b>puissance électrique par mètre carré</b> obtient-on ?</>, unite: 'W', vrai: parM2, tolRel: 0.02, csMin: 2, aide: <>Irradiance × rendement (en nombre décimal).</>, pieges: [[E * eta, 'Le rendement doit être un nombre décimal.']], expl: <>{E} × {g(eta / 100)} = <b>{g(parM2)}{NB}W</b> par mètre carré.</> };
+  const q2 = { id: 's1', type: 'num', q: <>Déduisez la <b>surface</b> de panneaux nécessaire.</>, unite: 'm²', vrai: S, tolRel: 0.02, csMin: 2, aide: <>La puissance demandée divisée par la puissance par mètre carré.</>, pieges: [[P / E, 'Tenez compte du rendement.'], [parM2 / P, 'Le rapport est inversé.']], expl: <>S = <Frac haut={`${P} W`} bas={`${g(parM2)} W par m²`}/> ≈ <b>{g(Math.round(S * 100) / 100)}{NB}m²</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Pv', titre: 'Le panneau' }} />, questions: [q1, q2], retenir: ['Chaque m² fournit E × rendement.', 'S = P demandée divisée par cette puissance.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11680,6 +11699,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1tr-bouilloire', groupe: 'Formules', titre: 'Rendement d’une bouilloire (première STI2D)', gen: genSti1trBouilloire, domaine: 'TP énergie et rendement (1re STI2D)' },
   { id: 'sti1li-pertes', groupe: 'Formules', titre: 'Exploiter les mesures d’une ligne (première STI2D)', gen: genSti1liPertes, domaine: 'TP ligne électrique (1re STI2D)' },
   { id: 'sti1li-energie', groupe: 'Formules', titre: 'Énergie transportée par une ligne (première STI2D)', gen: genSti1liEnergie, domaine: 'TP ligne électrique (1re STI2D)' },
+  { id: 'sti1pv-rendement', groupe: 'Formules', titre: 'Exploiter le TP panneau (première STI2D)', gen: genSti1pvRendement, domaine: 'TP panneau photovoltaïque (1re STI2D)' },
+  { id: 'sti1pv-surface', groupe: 'Formules', titre: 'Surface de panneaux nécessaire (première STI2D)', gen: genSti1pvSurface, domaine: 'TP panneau photovoltaïque (1re STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },

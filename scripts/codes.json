@@ -5126,5 +5126,16 @@
  "77:plausible:sti1li-val-kj": "VAL1284",
  "77:plausible:sti1li-val-rend": "VAL1285",
  "36:sti1li-pertes": "REA524",
- "36:sti1li-energie": "REA525"
+ "36:sti1li-energie": "REA525",
+ "34:sti1pv-sapp-camping": "SAPP1195",
+ "34:sti1pv-sapp-borne": "SAPP1196",
+ "37:prevoir:sti1pv-ana-distance": "ANA2125",
+ "37:prevoir:sti1pv-ana-resistance": "ANA2126",
+ "37:prevoir:sti1pv-ana-chaud": "ANA2127",
+ "37:prevoir:sti1pv-ana-surface": "ANA2128",
+ "77:plausible:sti1pv-val-rend": "VAL1286",
+ "77:plausible:sti1pv-val-puissance": "VAL1287",
+ "77:plausible:sti1pv-val-loin": "VAL1288",
+ "36:sti1pv-rendement": "REA526",
+ "36:sti1pv-surface": "REA527"
 }

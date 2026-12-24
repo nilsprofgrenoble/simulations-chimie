@@ -989,6 +989,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "[H₃O⁺] = 10^(−pH)",
   ],
   'sti1-lumiere': [
+    "P_reçue = E × S",
     "P = E × S",
     "η = frac(P_électrique|P_reçue)",
     "E = frac(P|S)",

@@ -1,0 +1,11 @@
+import assert from 'node:assert';
+import * as M from './sti1PvModele.js';
+assert.equal(M.irradiance(30), 800);
+assert.ok(Math.abs(M.irradiance(60) - 200) < 1e-9 && Math.abs(M.irradiance(30, 60) - 400) < 1e-6);
+const p = M.point(800, 15);
+assert.ok(Math.abs(p.U - 15 * p.I) < 1e-6 && p.P > 1.2 && p.P < 1.5, JSON.stringify(p));
+const best = M.RESISTANCES.map(R => M.point(800, R).P);
+assert.equal(M.RESISTANCES[best.indexOf(Math.max(...best))], 15);
+assert.ok(M.rendement(p.P, 800) > 0.12 && M.rendement(p.P, 800) < 0.16);
+for (const g of ['recue', 'elec', 'rendement', 'surface']) for (let i = 0; i < 300; i++) assert.ok(M.tirageDefi(g).vrai > 0);
+console.log('OK sti1PvModele');
