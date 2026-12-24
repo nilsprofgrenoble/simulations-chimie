@@ -896,6 +896,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "η = frac(P utile|P absorbée)",
   ],
   'sti1-enjeux': [
+    "E = U × I × t",
+    "η = frac(E_utile|E_reçue)",
     "E = P × Δt",
     "Δt = frac(E|P)",
     "η = frac(P utile|P reçue)",

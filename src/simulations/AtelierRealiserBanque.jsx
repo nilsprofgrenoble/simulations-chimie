@@ -3802,6 +3802,25 @@ function genSti1pcBesoin() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Pc', titre: 'Chauffer de l’eau', comb: nom === 'butane' ? 'butane' : nom === 'paraffine' ? 'paraffine' : 'ethanol' }} />, questions: [q1, q2], retenir: ['Q = m × c × Δθ.', 'm = Q divisée par PC.'] };
 }
+// Sim 505 (première STI2D) : TP énergie et rendement
+function genSti1trMoteur() {
+  const U = tire([4.5, 6, 9]), I = tire([0.2, 0.25, 0.3, 0.4]), m = tire([0.1, 0.2, 0.3]), h = tire([0.6, 0.8, 1]), eta = tire([0.22, 0.28, 0.34, 0.4]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const Eu = m * 9.81 * h, t = Math.round(Eu / (eta * U * I) * 100) / 100, Ee = U * I * t, r = Eu / Ee * 100;
+  const intro = <>Un moteur alimenté sous <b>{g(U)}{NB}V</b>, traversé par <b>{g(I)}{NB}A</b>, monte une masse de <b>{g(m * 1000)}{NB}g</b> de <b>{g(h * 100)}{NB}cm</b> en <b>{g(t)}{NB}s</b>. g = 9,81{NB}N·kg⁻¹.</>;
+  const q1 = { id: 'm0', type: 'num', q: <>Calculez l’<b>énergie électrique reçue</b>.</>, unite: 'J', vrai: Ee, tolRel: 0.02, csMin: 2, aide: <>E = U × I × t.</>, pieges: [[U * I, 'C’est la puissance : multipliez par la durée.']], expl: <>E = {g(U)} × {g(I)} × {g(t)} = <b>{g(Ee)}{NB}J</b>.</> };
+  const q2 = { id: 'm1', type: 'num', q: <>Déduisez le <b>rendement</b>, en pourcentage.</>, unite: '%', vrai: r, tolRel: 0.03, csMin: 2, aide: <>Énergie utile m g h divisée par l’énergie reçue, puis × 100.</>, pieges: [[r / 100, 'La réponse est attendue en pourcentage.'], [Ee / Eu * 100, 'Le rapport est inversé.']], expl: <>E utile = {g(m)} × 9,81 × {g(h)} = {g(Eu)}{NB}J. η = <Frac haut={`${g(Eu)} J`} bas={`${g(Ee)} J`}/> ≈ <b>{g(Math.round(r))}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Tr', titre: 'Le montage' }} />, questions: [q1, q2], retenir: ['E = U × I × t.', 'Rendement : énergie utile divisée par énergie reçue.'] };
+}
+function genSti1trBouilloire() {
+  const meau = tire([0.5, 0.75, 1, 1.5]), dt = tire([50, 60, 70, 80]), eta = tire([0.8, 0.84, 0.88, 0.9]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const Q = meau * 4180 * dt, Ej = Math.round(Q / eta / 1000), r = Q / (Ej * 1000) * 100;
+  const intro = <>Une bouilloire chauffe <b>{g(meau)}{NB}kg</b> d’eau de <b>{dt}{NB}°C</b>. Le joulemètre indique <b>{Ej}{NB}kJ</b>. Eau : c = 4{NB}180{NB}J·kg⁻¹·°C⁻¹.</>;
+  const q1 = { id: 'b0', type: 'num', q: <>Calculez l’<b>énergie utile</b>, en kJ.</>, unite: 'kJ', vrai: Q / 1000, tolRel: 0.02, csMin: 2, aide: <>Q = m × c × Δθ.</>, pieges: [[Q, 'La réponse est attendue en kilojoules.']], expl: <>Q = {g(meau)} × 4 180 × {dt} = <b>{g(Math.round(Q / 100) / 10)}{NB}kJ</b>.</> };
+  const q2 = { id: 'b1', type: 'num', q: <>Déduisez le <b>rendement</b>, en pourcentage.</>, unite: '%', vrai: r, tolRel: 0.03, csMin: 2, aide: <>Énergie utile divisée par énergie reçue, puis × 100.</>, pieges: [[r / 100, 'La réponse est attendue en pourcentage.'], [Ej * 1000 / Q * 100, 'Le rapport est inversé.']], expl: <>η = <Frac haut={`${g(Math.round(Q / 100) / 10)} kJ`} bas={`${Ej} kJ`}/> ≈ <b>{g(Math.round(r))}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Tr', titre: 'La bouilloire', objet: 'bouilloire' }} />, questions: [q1, q2], retenir: ['Utile : la chaleur reçue par l’eau.', 'Rendement : utile divisée par reçue.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11638,6 +11657,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2rot-moteur', groupe: 'Formules', titre: 'Vitesse et puissance d’un moteur (terminale STI2D)', gen: genSti2rotMoteur, domaine: 'Rotation et pression (Tle STI2D)' },
   { id: 'sti1pc-pc', groupe: 'Formules', titre: 'Exploiter le TP pouvoir calorifique (première STI2D)', gen: genSti1pcPc, domaine: 'TP pouvoir calorifique (1re STI2D)' },
   { id: 'sti1pc-besoin', groupe: 'Formules', titre: 'Combustible nécessaire pour chauffer (première STI2D)', gen: genSti1pcBesoin, domaine: 'TP pouvoir calorifique (1re STI2D)' },
+  { id: 'sti1tr-moteur', groupe: 'Formules', titre: 'Exploiter le TP moteur et rendement (première STI2D)', gen: genSti1trMoteur, domaine: 'TP énergie et rendement (1re STI2D)' },
+  { id: 'sti1tr-bouilloire', groupe: 'Formules', titre: 'Rendement d’une bouilloire (première STI2D)', gen: genSti1trBouilloire, domaine: 'TP énergie et rendement (1re STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },

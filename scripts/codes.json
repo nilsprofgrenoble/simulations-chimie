@@ -5104,5 +5104,16 @@
  "77:plausible:sti1pc-val-pertes": "VAL1278",
  "77:plausible:sti1pc-val-dessus": "VAL1279",
  "36:sti1pc-pc": "REA520",
- "36:sti1pc-besoin": "REA521"
+ "36:sti1pc-besoin": "REA521",
+ "34:sti1tr-sapp-grue": "SAPP1191",
+ "34:sti1tr-sapp-bouilloire": "SAPP1192",
+ "37:prevoir:sti1tr-ana-amperemetre": "ANA2117",
+ "37:prevoir:sti1tr-ana-hauteur": "ANA2118",
+ "37:prevoir:sti1tr-ana-frottement": "ANA2119",
+ "37:prevoir:sti1tr-ana-chrono": "ANA2120",
+ "77:plausible:sti1tr-val-plus": "VAL1280",
+ "77:plausible:sti1tr-val-tiers": "VAL1281",
+ "77:plausible:sti1tr-val-grand": "VAL1282",
+ "36:sti1tr-moteur": "REA522",
+ "36:sti1tr-bouilloire": "REA523"
 }
