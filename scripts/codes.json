@@ -4991,5 +4991,16 @@
  "77:plausible:sti1enj-val-panneau": "VAL1248",
  "77:plausible:sti1enj-val-velo": "VAL1249",
  "36:sti1enj-energie": "REA504",
- "36:sti1enj-rendement": "REA505"
+ "36:sti1enj-rendement": "REA505",
+ "34:sti2enj-sapp-drone": "SAPP1165",
+ "34:sti2enj-sapp-releve": "SAPP1166",
+ "37:prevoir:sti2enj-ana-batterie": "ANA2076",
+ "37:prevoir:sti2enj-ana-puissance": "ANA2077",
+ "37:prevoir:sti2enj-ana-pente": "ANA2078",
+ "37:prevoir:sti2enj-ana-descente": "ANA2079",
+ "77:plausible:sti2enj-val-trajet": "VAL1250",
+ "77:plausible:sti2enj-val-drone": "VAL1251",
+ "77:plausible:sti2enj-val-moteur": "VAL1252",
+ "36:sti2enj-aire": "REA506",
+ "36:sti2enj-releve": "REA507"
 }
