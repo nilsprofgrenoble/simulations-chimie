@@ -263,7 +263,7 @@ export const COUVERTURE = [
   ] },
   // ───────── Première STL, biochimie-biologie : NIVEAU EN PRÉPARATION (src/niveauxBrouillon.js), affiché au seul administrateur ─────────
   { id: '1BB', niveau: '1BB', label: 'Biochimie-biologie', parties: [
-    { th: 'Biologie humaine', t: 'Nutrition : la digestion', e: 'partiel', chap: 'bb1-nutrition', reste: 'les étapes mécaniques, la bile, l’absorption et le microbiote' },
+    { th: 'Biologie humaine', t: 'Nutrition : digestion et glycémie', e: 'partiel', chap: 'bb1-nutrition', reste: 'les étapes mécaniques, la bile, l’absorption, le microbiote et les voies métaboliques du foie' },
   ] },
   // ───────── Terminale STI2D : physique-chimie (annexe 3), NIVEAU EN PRÉPARATION (src/niveauxBrouillon.js), affiché au seul administrateur ─────────
   // Une partie = une partie du programme officiel (titres du BO) ; le plan des simulations est dans claude/plan_STI2D.md.

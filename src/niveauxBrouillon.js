@@ -18,7 +18,7 @@ export const NIVEAUX_BROUILLON = ['1BB'];   // 1re STL biochimie-biologie (24 d�
 export const NIVEAUX_BROUILLON_VISIBLES = false;
 
 // Simulations des niveaux en préparation (tenu à la main ; src/niveauxBrouillon.test.mjs vérifie l'accord avec les chapitres)
-export const SIMS_NIVEAUX_BROUILLON = [503];
+export const SIMS_NIVEAUX_BROUILLON = [503, 511];
 
 const CLE_SESSION = 'sb-session-v1';   // même clé que src/serveur.js
 function adminEnMemoire() {
