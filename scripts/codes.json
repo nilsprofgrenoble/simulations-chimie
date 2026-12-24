@@ -4958,5 +4958,16 @@
  "77:plausible:sti1son-val-echo": "VAL1239",
  "77:plausible:sti1son-val-espace": "VAL1240",
  "36:sti1son-echo": "REA498",
- "36:sti1son-intensite": "REA499"
+ "36:sti1son-intensite": "REA499",
+ "34:sti1em-sapp-telemetre": "SAPP1159",
+ "34:sti1em-sapp-wifi": "SAPP1160",
+ "37:prevoir:sti1em-ana-frequence": "ANA2064",
+ "37:prevoir:sti1em-ana-chauffe": "ANA2065",
+ "37:prevoir:sti1em-ana-distance": "ANA2066",
+ "37:prevoir:sti1em-ana-uv": "ANA2067",
+ "77:plausible:sti1em-val-fm": "VAL1241",
+ "77:plausible:sti1em-val-laser": "VAL1242",
+ "77:plausible:sti1em-val-visible": "VAL1243",
+ "36:sti1em-onde": "REA500",
+ "36:sti1em-laser": "REA501"
 }

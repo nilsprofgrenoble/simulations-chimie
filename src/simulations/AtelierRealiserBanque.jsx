@@ -3652,6 +3652,25 @@ function genSti1sonIntensite() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Onde', vue: 'hautparleur', titre: 'Une source sonore' }} />, questions: [q1, q2], retenir: ['I = P divisée par S.', 'La surface grandit avec le carré de la distance.'] };
 }
+// Première STI2D, chapitre Ondes électromagnétiques : longueur d'onde et fréquence, puis tache d'un laser
+function genSti1emOnde() {
+  const [nom, f, u] = tire([['une radio FM', 90, 'MHz'], ['une radio FM', 100, 'MHz'], ['un téléphone', 900, 'MHz'], ['une box Wi-Fi', 2.4, 'GHz'], ['un radar', 10, 'GHz'], ['un badge sans contact', 13.56, 'MHz']]), F = f * (u === 'MHz' ? 1e6 : 1e9), l = 3e8 / F, ln = tire([450, 500, 600, 700, 940, 1550]), fr = 3e8 / (ln * 1e-9) / 1e14;
+  const aide = <>Mettez les valeurs en hertz et en mètres avant de calculer.</>;
+  const intro = <>L’onde émise par {nom} a une fréquence f = <b>{FM.nbf(f, f % 1 ? (f * 10) % 1 ? 2 : 1 : 0)}{NB}{u}</b>. Une autre onde électromagnétique a une longueur d’onde de <b>{ln}{NB}nm</b>. Dans le vide : c = <b>3,00{NB}×{NB}10⁸{NB}m/s</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>longueur d’onde</b> λ de la première onde, en mètres.</>, unite: 'm', vrai: l, tolRel: 0.02, csMin: 2, aide, pieges: [[3e8 / f, 'La fréquence doit être en hertz.'], [F / 3e8, 'La célérité va en haut de la fraction.']], expl: <>λ = <Frac haut="3,00 × 10⁸ m/s" bas={`${FM.nbf(f, f % 1 ? (f * 10) % 1 ? 2 : 1 : 0)} ${u}`}/> = <b>{FM.nbf(l, l < 1 ? 3 : 2)}{NB}m</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>fréquence</b> de la seconde onde, en × 10¹⁴ Hz.</>, unite: '× 10¹⁴ Hz', vrai: fr, tolRel: 0.02, csMin: 2, aide, pieges: [[3e8 / ln / 1e14, 'Convertissez les nanomètres en mètres.'], [ln / 3e8, 'La célérité va en haut de la fraction.']], expl: <>f = <Frac haut="3,00 × 10⁸ m/s" bas={`${ln} × 10⁻⁹ m`}/> = <b>{FM.nbf(fr, 2)} × 10¹⁴{NB}Hz</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Em', vue: 'spectre', titre: 'Les ondes électromagnétiques' }} />, questions: [q1, q2], retenir: ['λ = c divisée par f.', 'f = c divisée par λ.'] };
+}
+function genSti1emLaser() {
+  const d = tire([15, 25, 40, 60, 80, 120, 150]), th = tire([0.5, 0.8, 1.2, 1.5, 2.5]), rad = th / 1000, D = d * rad * 100;
+  const aide = <>Passez d’abord l’angle en radians.</>;
+  const intro = <>Un laser de divergence θ = <b>{FM.nbf(th, 1)}{NB}mrad</b> éclaire un mur placé à <b>{d}{NB}m</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Exprimez la <b>divergence en radians</b>.</>, unite: 'rad', vrai: rad, tolRel: 0.02, csMin: 2, aide, pieges: [[th, 'La valeur donnée est en milliradians.'], [th * 1000, 'Il faut diviser par mille.']], expl: <>θ = {FM.nbf(th, 1)} mrad = <b>{FM.nbf(rad, 4)}{NB}rad</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez le <b>diamètre de la tache</b>, en centimètres.</>, unite: 'cm', vrai: D, tolRel: 0.02, csMin: 2, aide, pieges: [[d * rad, 'La réponse est en centimètres.'], [d * th, 'L’angle doit être en radians.']], expl: <>D = d × θ = {d} × {FM.nbf(rad, 4)} = {FM.nbf(d * rad, 4)}{NB}m, soit <b>{FM.nbf(D, 2)}{NB}cm</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Em', vue: 'laser', titre: 'Le faisceau et le mur' }} />, questions: [q1, q2], retenir: ['1 mrad = 0,001 rad.', 'Diamètre de la tache ≈ distance × divergence.'] };
+}
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
   const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -11419,6 +11438,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2pv-rendement', groupe: 'Formules', titre: 'Rendement d’un capteur solaire, photovoltaïque ou thermique (terminale STI2D)', gen: genSti2pvRendement, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti2comb-energie', groupe: 'Formules', titre: 'Énergie cédée par une combustion complète, à partir du bilan de matière (terminale STI2D)', gen: genSti2combEnergie, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
   { id: 'sti2comb-co2', groupe: 'Formules', titre: 'Masse de dioxyde de carbone formée par une combustion complète (terminale STI2D)', gen: genSti2combCo2, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
+  { id: 'sti1em-onde', groupe: 'Formules', titre: 'Longueur d’onde et fréquence des ondes électromagnétiques (première STI2D)', gen: genSti1emOnde, domaine: 'Ondes électromagnétiques (1re STI2D)' },
+  { id: 'sti1em-laser', groupe: 'Formules', titre: 'La tache d’un laser (première STI2D)', gen: genSti1emLaser, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1onde-lambda', groupe: 'Formules', titre: 'Période et longueur d’onde d’un son (première STI2D)', gen: genSti1ondeLambda, domaine: 'Notion d’onde (1re STI2D)' },
   { id: 'sti1onde-celerite', groupe: 'Formules', titre: 'Célérité et fréquence d’une onde (première STI2D)', gen: genSti1ondeCelerite, domaine: 'Notion d’onde (1re STI2D)' },
   { id: 'sti1son-echo', groupe: 'Formules', titre: 'Distance mesurée par un écho sonore (première STI2D)', gen: genSti1sonEcho, domaine: 'Ondes sonores (1re STI2D)' },

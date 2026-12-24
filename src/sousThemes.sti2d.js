@@ -180,6 +180,16 @@ export default {
     { id: 'sti1onde-information', nom: 'Guide et information', capacite: 'Mettre en œuvre un guide d’onde ; associer le transport de l’information à la propagation d’une onde modulée ; transmission, réflexion, absorption.',
       refs: ['34:sti1onde-sapp-fibre', '37:prevoir:sti1onde-ana-wifi'] },
   ],
+  'sti1-em': [
+    { id: 'sti1em-domaines', nom: 'Domaines et fréquence', capacite: 'Ordonner les domaines des ondes électromagnétiques en fonction de la fréquence et de la longueur d’onde dans le vide ; citer la célérité dans le vide et les longueurs d’onde visibles.',
+      refs: ['34:sti1em-sapp-wifi', '37:prevoir:sti1em-ana-frequence', '77:plausible:sti1em-val-fm', '77:plausible:sti1em-val-visible', '36:sti1em-onde'] },
+    { id: 'sti1em-sources', nom: 'Sources lumineuses', capacite: 'Citer quelques caractéristiques du rayonnement émis par différentes sources lumineuses d’usage courant.',
+      refs: ['37:prevoir:sti1em-ana-chauffe'] },
+    { id: 'sti1em-laser', nom: 'Laser', capacite: 'Extraire d’une documentation et exploiter les principales caractéristiques d’un laser (longueur d’onde, puissance, directivité).',
+      refs: ['34:sti1em-sapp-telemetre', '37:prevoir:sti1em-ana-distance', '77:plausible:sti1em-val-laser', '36:sti1em-laser'] },
+    { id: 'sti1em-risques', nom: 'Risques et précautions', capacite: 'Citer les risques et les précautions associés à l’utilisation de sources lumineuses variées.',
+      refs: ['37:prevoir:sti1em-ana-uv'] },
+  ],
   'sti1-son': [
     { id: 'sti1son-propagation', nom: 'Propagation et milieux', capacite: 'Énoncer qu’un milieu matériel est nécessaire ; évaluer la célérité du son dans l’air, l’eau, un métal ; déterminer des distances à partir de la propagation d’un signal, avec ou sans réflexion.',
       refs: ['37:prevoir:sti1son-ana-milieux', '77:plausible:sti1son-val-tonnerre', '77:plausible:sti1son-val-echo', '34:sti1son-sapp-sonar', '36:sti1son-echo'] },
