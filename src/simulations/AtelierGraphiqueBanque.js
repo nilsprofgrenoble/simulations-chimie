@@ -201,10 +201,11 @@ export function questions(g) {
       aide: 'Repérez deux grandes graduations voisines, puis comptez les petits carreaux qui les séparent.', marques: [],
       expl: `Entre deux grandes graduations (${nb(ax.major)}), il y a ${ax.div} petits carreaux : frac(${nb(ax.major)}|${ax.div}) = ${nb(ax.minor)}.` }); }
   // 3. lecture directe
+  let xLu;                                                        // abscisse déjà demandée : la lecture avec conversion en prend une autre
   const bornes = (a, lo, hi) => { const n = Math.round((a.max - a.min) / a.minor); return a.min + a.minor * Math.max(1, Math.round(n * (lo + (hi - lo) * rnd()))); };
   { let x0 = bornes(x, 0.2, 0.8);
     for (let essai = 0; essai < 40 && ((sc.id === 'capteur' && x0 < p.t0 + 1) || tolLecture(g, x0) > 0.12 * (y.max - y.min)); essai++) x0 = bornes(x, 0.15, 0.85);   // pas de lecture là où la courbe est presque verticale
-    const y0 = f(x0);
+    const y0 = f(x0); xLu = x0;
     Q.push({ id: 'lect', comp: 1, type: 'num', q: `Quelle est la valeur de ${y.sym} pour ${x.sym} = ${nb(x0)}${x.u ? ' ' + x.u : ''} ?`, unite: y.u, vrai: y0, tol: tolLecture(g, x0), dec: dy + 1,
       pieges: [], aide: `Placez-vous sur ${x.sym} = ${nb(x0)}, montez jusqu’à la courbe, puis lisez l’axe vertical.`, marques: [{ x: x0, y: y0 }],
       expl: `On part de ${x.sym} = ${nb(x0)} sur l’axe horizontal, on monte jusqu’à la courbe, puis on lit ${y.sym} ≈ ${aff(y0, dy + 1)}${y.u ? ' ' + y.u : ''}.` }); }
@@ -228,8 +229,10 @@ export function questions(g) {
       expl: `En ${x.sym} = 0 la courbe est à ${y.sym} = ${nb(o.val)} ${y.u}${y.min !== 0 ? ` (l’axe vertical commence à ${nb(y.min)} et non à 0)` : ''}.` }); }
   // 6. lecture avec une grandeur exprimée dans une autre unité que celle de l’axe (seul « calcul » autorisé : une conversion)
   if (sc.conv) { const c = sc.conv, a = c.axis === 'x' ? x : y;
+    const conv = v => (c.axis === 'x' ? Number((v * c.fact).toPrecision(2)) / c.fact : v);   // abscisse réellement demandée
+    const mauvaise = v => (sc.id === 'capteur' && v < p.t0 + 1) || tolLecture(g, v) > 0.12 * (y.max - y.min) || Math.abs(conv(v) - xLu) < 2 * x.minor;
     let x0 = bornes(x, 0.2, 0.8);
-    for (let essai = 0; essai < 40 && ((sc.id === 'capteur' && x0 < p.t0 + 1) || tolLecture(g, x0) > 0.12 * (y.max - y.min)); essai++) x0 = bornes(x, 0.15, 0.85);
+    for (let essai = 0; essai < 200 && mauvaise(x0); essai++) x0 = bornes(x, 0.15, 0.85);
     let y0;
     if (c.axis === 'x') {
       const xv = Number((x0 * c.fact).toPrecision(2)); x0 = xv / c.fact; y0 = f(x0);   // valeur « ronde » dans l’unité demandée
