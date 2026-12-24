@@ -121,7 +121,7 @@ const CHAPITRES_PUBLIES = [
   { id: 'tstl-controle', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux d’information : analyse et contrôle', label: '🧲 Contrôle des systèmes', sims: [46, 44, 45], domaines: ['Contrôle des systèmes'], hors: ['37:prevoir:ctl-prev-ultrasons-temperature'] },
   { id: 'tstl-regulation', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux d’information : analyse et contrôle', label: '⚙️ Régulation', sims: [429, 435, 492, 5, 6, 384], domaines: ['Régulation', 'Régulation d’un bain chauffé : procédé stable et critères', 'Château d’eau : modèle et mesure'], ajouts: ['37:algorithme:algo-entre-seuils', '37:algorithme:algo-pourquoi-deux'] },
   { id: 'tstl-thermique', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux d’énergie : conversions et transferts', label: '🔥 Transferts thermiques', sims: [31, 32, 30, 89], domaines: ['Transferts thermiques', 'Machines thermiques'] },
-  { id: 'tstl-fluides', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux de matière : transport et transformation', label: '💧 Transport des fluides', sims: [26, 27, 28, 17], domaines: ['Transport des fluides'] },
+  { id: 'tstl-fluides', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux de matière : transport et transformation', label: '💧 Transport des fluides', sims: [26, 27, 28, 17, 500], simsPartagees: [500], domaines: ['Transport des fluides'] },
   { id: 'tstl-distillation', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux de matière : transport et transformation', label: '🧪 Distillation', sims: [42, 41, 43], domaines: ['Distillation'] },
   { id: 'tstl-cristallisation', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux de matière : transport et transformation', label: '❄️ Évaporation et cristallisation', sims: [7], domaines: ['Évaporation et cristallisation'] },
   { id: 'tstl-pcm-structure-spatiale', niveau: 'TSTL', rubrique: 'PCM', label: '🫲 Structure spatiale des espèces chimiques', sims: [137, 145, 144], domaines: ['Chiralité et carbone asymétrique', 'Configuration absolue R/S', 'Stéréoisomères : énantiomères, diastéréoisomères, Z et E'] },
@@ -235,7 +235,12 @@ export const simsDe = chapitres => [...new Set(chapitres.flatMap(c => c.sims))];
 // Chapitres qui contiennent une simulation / traitent un thème d'exercices (pour « situer » un élément)
 // Jeux rattachés à un chapitre (champ « jeux » : identifiants de jeux, voir src/simulations/jeuxCatalogue.js) et chapitres qui proposent un jeu
 export const chapitresDuJeu = id => CHAPITRES.filter(c => (c.jeux || []).includes(id));
-export const chapitresDeSim = id => CHAPITRES.filter(c => c.sims.includes(id));
+// Champ facultatif « simsPartagees » : simulations venues d'un autre niveau. Leur chapitre d'origine reste le premier
+// (boutons « Exercices » et « retour au chapitre »), sauf si la dernière page de chapitre vue est celle qui les accueille.
+let chapitreVu = null;
+export const noterChapitreVu = id => { chapitreVu = id; };
+const rang = (c, id) => c.id === chapitreVu ? 0 : (c.simsPartagees || []).includes(id) ? 2 : 1;
+export const chapitresDeSim = id => CHAPITRES.filter(c => c.sims.includes(id)).sort((a, b) => rang(a, id) - rang(b, id));
 export const chapitresDuDomaine = d => CHAPITRES.filter(c => c.domaines.includes(d));
 
 // Page d'accueil d'un chapitre (simulation 82, cachée du menu) : l'identifiant du chapitre voyage dans l'adresse (?chap=…)
