@@ -1,0 +1,58 @@
+/* Images-clés des illustrations animées (voir animNiveaux.js). Chaque animation finit comme l'image au repos. */
+.an { animation-duration: 2.4s; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+.an-secoue { animation-name: an-secoue; }
+@keyframes an-secoue { 0%, 100% { transform: none; } 20% { transform: translateY(-14px) rotate(-6deg); } 40% { transform: translateY(-14px) rotate(6deg); } 60% { transform: translateY(-8px) rotate(-3deg); } 80% { transform: none; } }
+.an-goutte { animation-name: an-goutte; animation-duration: .9s; animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+@keyframes an-goutte { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; transform: none; } 80% { opacity: 1; transform: translateY(var(--chute)); } 85%, 100% { opacity: 0; transform: translateY(var(--chute)); } }
+.an-onde { animation-name: an-onde; animation-duration: .8s; }
+@keyframes an-onde { 0%, 100% { opacity: 0; transform: scale(.3); } 25% { opacity: .85; transform: scale(.8); } }
+.an-bulle { animation-name: an-bulle; animation-duration: 1.1s; animation-timing-function: linear; }
+@keyframes an-bulle { 0% { opacity: 0; transform: none; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(calc(-1 * var(--montee))); } }
+.an-etoile { animation-name: an-etoile; animation-duration: 1.1s; }
+@keyframes an-etoile { 0%, 100% { opacity: 0; transform: scale(.2) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+.an-reflet { animation-name: an-reflet; animation-duration: 1.2s; }
+@keyframes an-reflet { 0% { opacity: .55; transform: none; } 99% { opacity: .55; transform: translateX(640px); } 100% { opacity: 0; transform: translateX(640px); } }
+.an-balance { animation-name: an-balance; }
+@keyframes an-balance { 0%, 100% { transform: none; } 20% { transform: rotate(8deg); } 45% { transform: rotate(-8deg); } 70% { transform: rotate(5deg); } }
+.an-bascule { animation-name: an-balance; animation-duration: 2.8s; }
+.an-baguette { animation-name: an-baguette; }
+@keyframes an-baguette { 0%, 100% { transform: none; } 15% { transform: rotate(9deg); } 35% { transform: rotate(-9deg); } 55% { transform: rotate(7deg); } 75% { transform: rotate(-5deg); } }
+.an-pese { animation-name: an-pese; }
+@keyframes an-pese { 0%, 100% { transform: none; } 20% { transform: translateY(12px); } 35% { transform: translateY(2px); } 50% { transform: translateY(8px); } 65% { transform: translateY(4px); } }
+.an-remplit { animation-name: an-remplit; stroke-dasharray: 100 200; }
+@keyframes an-remplit { 0% { opacity: 1; stroke-dashoffset: 100; } 60%, 85% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+.an-tourne { animation-name: an-tour; animation-duration: 2.8s; }
+.an-orbite { animation-name: an-orbite; animation-duration: 2.4s; animation-timing-function: linear; stroke-dasharray: .1 99.9; }
+@keyframes an-tour { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes an-orbite { 0% { opacity: 0; stroke-dashoffset: 0; } 10%, 90% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: -200; } }
+.an-tourne-y { animation-name: an-tourne-y; }
+@keyframes an-tourne-y { 0%, 100% { transform: none; } 25% { transform: scaleX(.05); } 50% { transform: scaleX(1); } 75% { transform: scaleX(.05); } }
+.an-eclair { animation-name: an-eclair; animation-duration: .7s; }
+@keyframes an-eclair { 0%, 40%, 100% { opacity: 0; } 20%, 60% { opacity: .95; } }
+.an-curseur { animation-name: an-curseur; animation-duration: 2.8s; }
+@keyframes an-curseur { 0% { opacity: 0; transform: none; } 10% { opacity: 1; } 50% { transform: translateX(68px); } 75% { transform: translateX(30px); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(30px); } }
+.an-photon { animation-name: an-photon; animation-duration: 1.2s; animation-timing-function: linear; stroke-dasharray: 36 400; }
+@keyframes an-photon { 0% { opacity: 1; stroke-dashoffset: 36; } 99% { opacity: 1; stroke-dashoffset: -260; } 100% { opacity: 0; stroke-dashoffset: -260; } }
+.an-droite { animation-name: an-droite; }
+.an-gauche { animation-name: an-gauche; }
+@keyframes an-droite { 0%, 100% { transform: none; } 25% { transform: translateX(14px); } 60% { transform: translateX(-10px); } }
+@keyframes an-gauche { 0%, 100% { transform: none; } 25% { transform: translateX(-14px); } 60% { transform: translateX(10px); } }
+.an-aile-g { animation-name: an-aile-g; animation-duration: .6s; animation-iteration-count: 4; }
+.an-aile-d { animation-name: an-aile-d; animation-duration: .6s; animation-iteration-count: 4; }
+@keyframes an-aile-g { 0%, 100% { transform: none; } 50% { transform: rotate(16deg); } }
+@keyframes an-aile-d { 0%, 100% { transform: none; } 50% { transform: rotate(-16deg); } }
+.an-feu { animation-name: an-feu; animation-duration: 1.4s; }
+@keyframes an-feu { 0% { opacity: 0; transform: scale(.1); } 20% { opacity: 1; transform: scale(1.05); } 35% { transform: scale(.85); } 50% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(.6); } }
+.an-cligne { animation-name: an-cligne; animation-duration: .5s; }
+@keyframes an-cligne { 0%, 100% { opacity: 0; transform: scaleY(.05); } 30%, 70% { opacity: 1; transform: none; } }
+.an-pulse { animation-name: an-pulse; animation-duration: 1.6s; }
+@keyframes an-pulse { 0%, 100% { transform: none; } 30% { transform: scale(.45); } 65% { transform: scale(1.15); } }
+.an-flamme { animation-name: an-flamme; }
+@keyframes an-flamme { 0%, 100% { transform: none; } 12% { transform: scale(.92, 1.1); } 25% { transform: scale(1.04, .9); } 40% { transform: scale(.9, 1.12) skewX(4deg); } 55% { transform: scale(1.05, .94) skewX(-4deg); } 70% { transform: scale(.95, 1.08); } 85% { transform: scale(1.02, .96); } }
+.an-rayons { animation-name: an-rayons; }
+@keyframes an-rayons { 0%, 100% { transform: none; } 25% { transform: scale(1.14); } 50% { transform: scale(.94); } 75% { transform: scale(1.1); } }
+.an-vapeur { animation-name: an-vapeur; animation-duration: 1.4s; }
+@keyframes an-vapeur { 0%, 100% { opacity: 0; transform: translateY(14px); } 45% { opacity: .9; } 90% { opacity: 0; transform: translateY(-18px); } }
+.an-saute { animation-name: an-saute; }
+@keyframes an-saute { 0%, 100% { transform: none; } 15% { transform: scale(1.15, .82); } 35% { transform: translateY(-46px) scale(.93, 1.07); } 55% { transform: scale(1.15, .85); } 70% { transform: translateY(-18px); } 85% { transform: none; } }
+.ee-illu { flex: none; }
