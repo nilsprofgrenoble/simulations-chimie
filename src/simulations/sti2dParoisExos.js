@@ -60,38 +60,18 @@ export const STI2P_SIT = [
   // [EXP] [REL]
   { id: 'sti2p-sapp-boite', domaine: DOM, niveau: 1, titre: 'Mesurer la résistance thermique d’un panneau isolant',
     construire: () => ({
-      enonce: 'Un lycée teste des panneaux de laine de bois. On fabrique une boîte cubique de 40\u00a0cm de côté avec ces panneaux (masse de la boîte 1,2\u00a0kg). Une résistance chauffante, à l’intérieur, est alimentée sous U = 12,0\u00a0V et parcourue par I = 0,80\u00a0A. On relève la température intérieure toutes les 5 minutes pendant 3 heures ; l’air de la salle reste à 19,5\u00a0°C. Au bout de 2 heures, la température intérieure ne varie plus. On veut déterminer la résistance thermique R_th de la boîte.',
+      enonce: 'Un lycée teste des panneaux de laine de bois avec une boîte cubique de 40 cm de côté, qui pèse 1,2 kg. Une résistance chauffante, à l’intérieur, est alimentée sous 12,0 V et parcourue par 0,80 A. La salle est à 19,5 °C. Après 2 heures, la température intérieure ne varie plus. On veut la résistance thermique R_th de la boîte.',
+      schema: { type: 'sti1Chaleur', variante: 'recipient', titre: 'La boîte chauffée', lignes: ['intérieur : résistance chauffante', 'salle : 19,5 °C'], glacons: 0 },
+      schemaEnIndice: true,
       etapes: [
-        { id: 'regime', titre: 'Quand exploiter les mesures ?', q: 'Quelles mesures de température faut-il utiliser ?',
-          aide: 'La relation entre flux, résistance et écart de température est écrite pour un régime particulier.',
-          o: [
-            F('La première mesure, prise juste après l’allumage', 'Au début, l’énergie sert surtout à réchauffer l’air et les panneaux : le flux à travers les parois n’est pas encore égal à la puissance fournie.'),
-            V('Celles de la fin, quand la température ne varie plus', 'En régime permanent, toute l’énergie fournie chaque seconde traverse les parois.'),
-            F('La moyenne de toutes les mesures, du début jusqu’à la fin', 'La moyenne mélange la montée et le régime permanent : elle sous-estime l’écart de température.'),
-          ] },
-        { id: 'flux', titre: 'Quel flux ?', q: 'Comment obtient-on le flux thermique Φ à travers les parois ? (on ne calcule pas)',
-          aide: 'En régime permanent, où va toute l’énergie électrique reçue par la résistance ?',
-          o: [
-            F('En divisant la tension U par l’intensité I du courant', 'U divisé par I donne la résistance électrique du fil chauffant, pas une puissance.'),
-            F('En multipliant la masse de la boîte par l’écart de température', 'Ce produit n’a pas l’unité d’une puissance ; la masse ne sert pas ici.'),
-            V('Il est égal à la puissance électrique, produit de U par I', 'En régime permanent, Φ = P = U × I : toute l’énergie électrique traverse les parois.'),
-          ] },
-        { id: 'utiles', titre: 'Quelles données ?', q: 'Parmi ces données, laquelle est inutile pour obtenir R_th ?',
-          aide: 'R_th se déduit de l’écart de température et du flux.',
-          o: [
-            V('La masse de la boîte, 1,2 kg', 'Elle ne sert ni au flux (U × I) ni à l’écart de température.'),
-            F('La température de l’air de la salle, 19,5 °C', 'Elle sert à calculer l’écart de température ΔT.'),
-            F('L’intensité du courant, 0,80 A', 'Elle sert à calculer le flux Φ = U × I.'),
-          ] },
-        { id: 'relation', titre: 'Quelle relation ?', q: 'Quelle expression donne alors R_th ? (on ne calcule pas)',
-          aide: 'Partez de Φ = frac(ΔT|R_th).',
-          o: [
-            F('Φ divisé par ΔT', 'Fraction à l’envers : R_th s’exprime en K·W⁻¹, donc ΔT au numérateur.'),
-            V('ΔT divisé par le flux Φ', 'De Φ = frac(ΔT|R_th), on tire R_th = frac(ΔT|Φ).'),
-            F('le produit ΔT × Φ des deux grandeurs', 'Ce produit augmenterait avec le flux : une boîte qui laisse passer plus d’énergie serait plus résistante, ce qui est absurde.'),
-          ] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-on, et en quelle unité ?', aide: 'Relisez la dernière phrase.',
+          o: [V('Une résistance thermique, en K·W⁻¹', 'Elle relie un écart de température et un flux.'), F('Une résistance électrique, en ohms', 'La résistance chauffante n’est qu’un moyen.'), F('Un flux thermique, en watts', 'Le flux est une étape, pas la réponse demandée.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas à trouver R_th ?', aide: 'R_th se déduit d’un flux et d’un écart de température.',
+          o: [F('La température de la salle', 'Elle sert à l’écart de température.'), V('La masse de la boîte', 'Ni le flux ni l’écart n’en dépendent.'), F('L’intensité du courant', 'Elle sert au flux fourni par la résistance.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter le flux qui traverse les parois une fois la température stable ?', aide: 'Tout ce qui est fourni ressort alors par les parois.',
+          o: [F('Φ, égal à la tension de 12,0 V, exprimé en V', 'Une tension n’est pas un flux.'), F('Φ, égal à l’intensité de 0,80 A, en A', 'Une intensité n’est pas un flux.'), V('Φ, égal à la puissance électrique, en W', 'En régime permanent, le flux égale la puissance fournie.')] },
       ],
-      retenir: ['On attend le régime permanent : la température ne varie plus.', 'Alors Φ = U × I (toute l’énergie électrique traverse les parois).', 'R_th = frac(ΔT|Φ), avec ΔT = T_int − T_ext ; la masse de la boîte est inutile.'],
+      retenir: ['On attend le régime permanent : la température ne varie plus.', 'Le flux égale alors la puissance électrique.'],
     }) },
 ];
 
@@ -141,7 +121,7 @@ export const STI2P_ANA = [
     ] } },
   // [DEBIT] Erreur visée : « le flux augmente avec la durée ».
   { id: 'sti2p-ana-duree', domaine: DOM, titre: 'Une semaine de grand froid',
-    enonce: 'En janvier, le mur d’un chalet laisse passer un flux thermique constant pendant une journée de froid. Le froid dure ensuite une semaine entière, avec les mêmes températures.',
+    enonce: 'En janvier, le mur d’un chalet laisse passer un flux thermique constant pendant 1 journée de froid. La durée du froid passe de 1 à 7 jours, avec les mêmes températures.',
     q: 'Sur la semaine, comparé à une journée, que deviennent le flux thermique et l’énergie perdue par le mur ?', options: [
       F('Le flux est multiplié par 7 ; l’énergie perdue reste celle d’un jour', 'C’est l’inverse : le flux est un débit, il ne dépend pas de la durée.'),
       V('Le flux ne change pas ; l’énergie perdue est multipliée par 7', 'Le flux est un débit d’énergie (des joules par seconde) ; l’énergie vaut E = Φ × Δt.'),
@@ -160,39 +140,31 @@ export const STI2P_VAL = [
   // [RCOU] [QUAL]
   P({ id: 'sti2p-val-beton-chanvre', domaine: DOM, niveau: 1, titre: 'Béton de chanvre à la place de laine de verre', plausible: false,
     enonce: 'Dans un projet de rénovation, un élève remplace 10 cm de laine de verre (λ = 0,035 W·m⁻¹·K⁻¹) par 10 cm de béton de chanvre (λ = 0,070 W·m⁻¹·K⁻¹). Il annonce : « le flux thermique à travers le mur sera divisé par 2 ».',
-    reperes: [['Laine de verre', 'λ = 0,035 W·m⁻¹·K⁻¹'], ['Béton de chanvre', 'λ = 0,070 W·m⁻¹·K⁻¹ (deux fois plus grande)']],
+    reperes: [['Conductivité', 'facilité à conduire la chaleur'], ['Isolant', 'matériau qui conduit mal']],
     estimation: { q: 'À épaisseur et surface égales, que devient la résistance thermique de la couche ?', aide: 'R_th = frac(e|λ × S) : que se passe-t-il quand λ double ?', conclusion: 'λ double, donc R_th est divisée par 2 et le flux double. Le flux n’est pas divisé par 2 : l’annonce n’est pas plausible.', options: [
       V('Elle est divisée par 2, car λ est deux fois plus grande', 'R_th est inversement proportionnelle à λ.'),
       F('Elle est multipliée par 2, car λ est deux fois plus grande', 'λ est au dénominateur : quand elle double, R_th diminue.'),
       F('Elle ne change pas, car l’épaisseur reste de 10 cm', 'R_th dépend aussi de λ.'),
     ] },
     ver: 'Avec λ deux fois plus grande, la couche a une résistance deux fois plus faible : pour un même écart de température, le flux est multiplié par 2 (en ne comptant que l’isolant). Le béton de chanvre a d’autres qualités (inertie, régulation de l’humidité), mais il isole moins bien à épaisseur égale.',
-    q2: 'Quelle erreur a commise l’élève ?',
-    options: [
-      V('il a cru qu’une conductivité plus grande signifie un meilleur isolant', 'C’est l’inverse : λ petite, bon isolant.'),
-      F('il a oublié de convertir l’épaisseur en mètres avant de faire le calcul', 'Les épaisseurs sont égales : la conversion ne change pas la comparaison.'),
-      F('il a confondu la surface du mur avec son épaisseur', 'La surface est la même dans les deux cas.'),
-    ] }),
+    q2: 'Quelle erreur l’élève fait-il ?',
+    options: [V('Il inverse l’effet de la conductivité', 'Plus elle est grande, plus le flux passe.'), F('Il confond l’épaisseur et la surface', 'Les deux couches ont mêmes dimensions.'), F('Il croit que le chanvre est un métal', 'La nature du matériau n’est pas en cause.')] }),
   // [EXP] [REL]
   P({ id: 'sti2p-val-mesure', domaine: DOM, niveau: 2, titre: 'Une résistance mesurée plus grande que prévu', plausible: false,
     enonce: 'Avec une boîte chauffée en panneaux de chanvre, un groupe d’élèves calcule R_th = frac(e|λ × S) = 1,4 K·W⁻¹ d’après les données du fabricant. Il mesure ensuite R_th = 2,1 K·W⁻¹ et conclut : « l’écart vient des arêtes et des joints de la boîte, qui laissent passer de l’énergie ».',
-    reperes: [['Calcul (fabricant)', 'R_th = 1,4 K·W⁻¹'], ['Mesure', 'R_th = 2,1 K·W⁻¹ (50 % de plus)']],
+    reperes: [['Fuites d’énergie', 's’ajoutent au flux qui traverse'], ['Écart à la théorie', 'à vérifier avant d’expliquer']],
     estimation: { q: 'Si les arêtes et les joints laissent passer de l’énergie en plus, la résistance mesurée doit être…', aide: 'Une boîte qui laisse passer plus d’énergie, pour la même puissance, garde-t-elle un écart de température plus grand ou plus petit ?', conclusion: 'Des fuites rendraient la boîte moins isolante : R_th mesurée serait plus petite que 1,4 K·W⁻¹, pas plus grande. L’explication n’est pas plausible.', options: [
       F('plus grande que la valeur calculée', 'Des fuites aident l’énergie à sortir : la boîte résiste moins.'),
       V('plus petite que la valeur calculée', 'Plus de chemins pour l’énergie, c’est une résistance plus faible.'),
       F('égale à la valeur calculée, les fuites ne comptent pas', 'Les fuites modifient bien la résistance de la boîte.'),
     ] },
     ver: 'Des arêtes ou des joints qui laissent passer de l’énergie diminuent la résistance de la boîte : la valeur mesurée serait plus faible que 1,4 K·W⁻¹. Une valeur de 2,1 K·W⁻¹ doit faire chercher une erreur de mesure ou de calcul (puissance électrique sous-estimée, écart de température mal lu…).',
-    q2: 'Que faut-il faire ?',
-    options: [
-      F('garder 2,1 K·W⁻¹, car une mesure vaut toujours mieux qu’un calcul', 'Une mesure peut contenir une erreur ; ici, son écart va dans le sens impossible pour l’explication donnée.'),
-      V('revoir les mesures de U, de I et des températures', 'L’écart va dans le mauvais sens pour des fuites : il faut chercher une erreur.'),
-      F('changer la valeur de λ du fabricant pour retrouver 2,1 K·W⁻¹', 'On ne modifie pas une donnée pour faire coller un résultat.'),
-    ] }),
+    q2: 'Quelle erreur les élèves font-ils ?',
+    options: [F('Ils pensent qu’une boîte ne perd jamais', 'Ils parlent bien de pertes.'), V('Ils se trompent sur l’effet des fuites', 'Des fuites abaissent la résistance mesurée.'), F('Ils croient que le chanvre est très conducteur', 'La valeur du fabricant n’est pas en cause.')] }),
   // [DEBIT] [CALC] Classe énergétique (DPE, étiquette énergie, arrêté du 31 mars 2021) : lecture d'un tableau normatif, comme au bac.
   P({ id: 'sti2p-val-classe', domaine: DOM, niveau: 2, titre: 'Gagner une classe énergétique en isolant', plausible: true,
-    enonce: 'Une maison de 100 m² consomme 260 kWh par m² et par an (énergie primaire) : elle est classée E. Après l’isolation des murs et des combles, la consommation tombe à 175 kWh par m² et par an. Le propriétaire affirme : « ma maison passe en classe C ». Seuils de l’étiquette énergie : A jusqu’à 70 ; B de 71 à 110 ; C de 111 à 180 ; D de 181 à 250 ; E de 251 à 330 ; F de 331 à 420 ; G au-delà de 420 (en kWh·m⁻²·an⁻¹). On ne regarde que l’étiquette énergie.',
-    reperes: [['Avant', '260 kWh·m⁻²·an⁻¹'], ['Après', '175 kWh·m⁻²·an⁻¹']],
+    enonce: 'Une maison de 100 m² consomme 260 kWh par m² et par an : elle est classée E. Après isolation, la consommation tombe à 175. Le propriétaire affirme : « ma maison passe en classe C ». Seuils : A jusqu’à 70 ; B jusqu’à 110 ; C jusqu’à 180 ; D jusqu’à 250 ; E jusqu’à 330 ; F jusqu’à 420 ; G au-delà.',
+    reperes: [['Étiquette énergie', 'sept classes, de A à G'], ['Isolation', 'réduit la consommation de chauffage']],
     estimation: { q: 'Dans quelle classe tombe une consommation de 175 kWh·m⁻²·an⁻¹ ?', aide: 'Cherchez l’intervalle du tableau qui contient 175.', conclusion: '175 est compris entre 111 et 180 : classe C. L’affirmation est plausible.', options: [
       V('C, car 175 est entre 111 et 180', 'C’est l’intervalle qui contient 175.'),
       F('D, car 175 est proche de 181', 'Proche ne suffit pas : 175 est inférieur à 181.'),

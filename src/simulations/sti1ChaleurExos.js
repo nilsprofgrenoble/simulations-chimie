@@ -23,76 +23,34 @@ export const STI1C_SIT = [
   // [DU] [CAPA]
   { id: 'sti1c-sapp-ballon', domaine: DOM, niveau: 1, titre: 'Le ballon d’eau chaude : que faut-il savoir ?',
     construire: () => ({
-      enonce: 'Dans un logement, un ballon contient 150 L d’eau. La nuit, une résistance électrique chauffe cette eau de 15 °C à 60 °C. La fiche du ballon indique aussi : puissance 2 200 W, hauteur 1,2 m, couleur blanche, prix 390 €. On veut connaître la variation d’énergie interne de l’eau.',
+      enonce: 'Un ballon de 150 L contient de l’eau qu’une résistance chauffe la nuit, de 15 °C à 60 °C. La fiche indique aussi : puissance 2 200 W, hauteur 1,2 m, couleur blanche, prix 390 €. On veut la variation d’énergie interne de l’eau.',
       schema: recip('Ballon d’eau chaude', ['eau : 150 L', 'avant : 15 °C ; après : 60 °C']),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'systeme', titre: 'Quel système ?', q: 'Quel est le système dont on étudie la variation d’énergie interne ?',
-          aide: 'On cherche ce qui s’échauffe.',
-          o: [
-            F('La résistance électrique qui chauffe', 'Elle fournit l’énergie, mais ce n’est pas elle que l’on étudie ici.'),
-            V('L’eau contenue dans le ballon', 'C’est l’eau qui passe de 15 °C à 60 °C : c’est le système étudié.'),
-            F('L’air de la pièce autour du ballon', 'L’air n’est pas concerné par la chauffe voulue.'),
-          ] },
-        { id: 'donnees', titre: 'Quelles données ?', q: 'Quelles informations faut-il réunir pour ce calcul ?',
-          aide: 'La variation d’énergie interne d’un liquide dépend de sa masse, de sa nature et de l’écart de température.',
-          o: [
-            F('La puissance, la hauteur et le prix du ballon', 'Aucune de ces données ne décrit l’eau qui s’échauffe.'),
-            V('La masse, la capacité thermique, les températures', 'Ces quatre grandeurs figurent dans la relation ΔU = m × c × (T_f − T_i).'),
-            F('Le volume d’eau et la seule température finale', 'Sans la température de départ ni la capacité thermique, on ne peut rien calculer.'),
-          ] },
-        { id: 'manque', titre: 'Que manque-t-il ?', q: 'Quelle donnée n’est pas dans la fiche et doit être cherchée dans un tableau ?',
-          aide: 'Elle est propre à l’eau, quel que soit le ballon.',
-          o: [
-            V('La capacité thermique massique de l’eau', 'Elle vaut environ 4 180 J·kg⁻¹·K⁻¹ et caractérise l’eau.'),
-            F('L’énergie massique de fusion de la glace', 'Il n’y a aucun changement d’état ici.'),
-            F('La conductivité thermique de la paroi', 'Elle servirait à étudier les pertes, pas la chauffe de l’eau.'),
-          ] },
-        { id: 'relation', titre: 'Quelle relation ?', q: 'Quelle expression donne la variation d’énergie interne de l’eau ? (on ne calcule pas)',
-          aide: 'Plus la masse et l’écart de température sont grands, plus il faut d’énergie.',
-          o: [
-            F('m × L, masse multipliée par une énergie massique', 'Cette relation concerne un changement d’état.'),
-            F('frac(m × c|T_f − T_i), un quotient', 'Avec ce quotient, chauffer davantage demanderait moins d’énergie.'),
-            V('m × c × (T_f − T_i), un produit', 'C’est la relation pour un liquide dont la température varie.'),
-          ] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-on, et en quelle unité ?', aide: 'Relisez la dernière phrase.',
+          o: [F('Une puissance, en watts', 'La puissance de la résistance est déjà donnée.'), F('Une température, en degrés', 'Les températures sont données.'), V('Une énergie, en joules', 'Une variation d’énergie interne est une énergie.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas, même si elle paraît utile ?', aide: 'Cherchez ce qui décrit l’appareil et non l’eau.',
+          o: [V('La puissance de 2 200 W', 'Elle donnerait une durée de chauffe, pas cette énergie.'), F('Le volume d’eau, 150 L', 'Il donne la masse d’eau.'), F('La température finale, 60 °C', 'Elle sert à l’écart de température.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment écrire la masse d’eau ?', aide: '1 L d’eau a une masse de 1 kg.',
+          o: [F('m = 150 g', '150 g ne tiendraient que dans un verre.'), V('m = 150 kg', 'Un litre d’eau pèse un kilogramme.'), F('m = 1 500 kg', 'Il y a 150 litres, pas 1 500.')] },
       ],
-      retenir: ['Commencer par nommer le système étudié.', 'ΔU = m × c × (T_f − T_i) pour un solide ou un liquide dont la température varie.', 'La capacité thermique massique c est propre à l’espèce.'],
+      retenir: ['Commencer par nommer le système : l’eau.', 'La masse d’eau s’écrit en kilogrammes.'],
     }) },
   // [SENS] [MODES] [LAT]
   { id: 'sti1c-sapp-glaciere', domaine: DOM, niveau: 1, titre: 'Une glacière au soleil : d’où vient l’énergie ?',
     construire: () => ({
-      enonce: 'Une glacière contient des bouteilles d’eau et des blocs de glace à 0 °C. Elle reste l’après-midi sur une plage : l’air est à 30 °C et le Soleil éclaire son couvercle. Sa paroi est en plastique rempli de mousse isolante.',
+      enonce: 'Une glacière, avec des bouteilles et des blocs de glace à 0 °C, reste l’après-midi sur une plage. L’air est à 30 °C et le Soleil éclaire le couvercle. La paroi est en plastique rempli de mousse. Elle pèse 2 kg et elle est bleue.',
       schema: recip('Glacière : intérieur et extérieur', ['air extérieur : 30 °C', 'glace et bouteilles : près de 0 °C'], 4),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'sens', titre: 'Dans quel sens ?', q: 'Dans quel sens se fait le transfert thermique à travers la paroi ?',
-          aide: 'Comparez les températures de part et d’autre.',
-          o: [
-            F('De la glacière vers l’air : le froid s’échappe dehors', 'Il n’y a pas de « transfert de froid » : l’énergie va du chaud vers le froid.'),
-            V('De l’air chaud vers l’intérieur de la glacière', 'Un transfert thermique va spontanément du corps le plus chaud vers le plus froid.'),
-            F('Il n’y en a aucun : la mousse l’arrête totalement', 'Un isolant ralentit le transfert sans le supprimer.'),
-          ] },
-        { id: 'soleil', titre: 'Le Soleil', q: 'Par quel mode de transfert l’énergie du Soleil atteint-elle le couvercle ?',
-          aide: 'Entre le Soleil et la Terre, il y a le vide.',
-          o: [
-            F('La conduction, de proche en proche dans la matière', 'La conduction a besoin de matière entre les deux corps.'),
-            F('La convection, par des mouvements d’air chaud', 'La convection transporte de la matière : impossible à travers le vide.'),
-            V('Le rayonnement, qui traverse aussi le vide', 'Le Soleil transfère son énergie par rayonnement.'),
-          ] },
-        { id: 'paroi', titre: 'La paroi', q: 'Quel mode de transfert domine à travers l’épaisseur solide de la paroi ?',
-          aide: 'La matière de la paroi ne se déplace pas.',
-          o: [
-            V('La conduction, sans déplacement de matière', 'Dans un solide, l’énergie se transmet de proche en proche.'),
-            F('La convection, avec déplacement de matière', 'La paroi solide ne se déplace pas.'),
-            F('Aucun, car un plastique ne transmet rien', 'Tout matériau transmet de l’énergie, plus ou moins vite.'),
-          ] },
-        { id: 'glace', titre: 'La glace', q: 'Que fait la glace de l’énergie reçue, tant qu’il en reste à 0 °C ?',
-          aide: 'Sa température ne monte pas pendant qu’elle fond.',
-          o: [
-            F('Elle s’échauffe lentement au-dessus de 0 °C', 'Un corps pur qui fond reste à sa température de fusion.'),
-            V('Elle fond, et sa température reste à 0 °C', 'L’énergie reçue sert au changement d’état.'),
-            F('Elle renvoie toute cette énergie vers l’extérieur', 'La glace, plus froide, reçoit de l’énergie : elle ne la renvoie pas.'),
-          ] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche-t-on à décrire ?', aide: 'La glacière reçoit ou perd-elle de l’énergie ?',
+          o: [V('Les transferts d’énergie vers l’intérieur', 'On veut savoir comment la chaleur entre.'), F('La masse de la glacière chargée', 'La masse ne décrit aucun transfert.'), F('La couleur que prend la mousse de la paroi', 'La couleur ne change rien ici.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas ?', aide: 'Cherchez ce qui ne joue sur aucun transfert.',
+          o: [F('La température de l’air extérieur, 30 °C', 'Elle fixe le sens du transfert.'), V('La masse de 2 kg de la glacière', 'Elle ne change pas le sens ni le mode de transfert.'), F('Le Soleil sur le couvercle', 'Il apporte de l’énergie par rayonnement.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment traduire l’action du Soleil sur le couvercle ?', aide: 'L’énergie du Soleil traverse le vide.',
+          o: [F('Un transfert par conduction', 'La conduction demande un contact de matière.'), F('Un transfert par convection de l’air', 'La convection demande un fluide en mouvement.'), V('Un transfert par rayonnement', 'Le rayonnement traverse aussi le vide.')] },
       ],
-      retenir: ['Le transfert thermique va du chaud vers le froid.', 'Conduction (solide), convection (fluide en mouvement), rayonnement (même dans le vide).', 'Pendant la fusion, la température de la glace reste à 0 °C.'],
+      retenir: ['Le transfert thermique va du chaud vers le froid.', 'Conduction, convection et rayonnement sont les trois modes.'],
     }) },
 ];
 
@@ -114,18 +72,12 @@ export const STI1C_ANA = [
     ] } },
   // [LAT] [UINT] : lecture d'un enregistrement (palier)
   { id: 'sti1c-ana-palier', domaine: DOM, titre: 'Lire l’enregistrement d’un pain de glace',
-    enonce: 'Un pain de glace sorti du congélateur est posé dans une pièce. Une sonde placée en son cœur enregistre la température.',
+    enonce: 'Un pain de glace fond dans une pièce : sa température reste à 0 °C pendant la fusion. On recommence avec un pain identique, dans une pièce dont on augmente la température.',
     schema: { type: 'sti1Chaleur', variante: 'courbe', titre: 'Température au cœur du pain de glace', points: [[0, -18], [10, -8], [20, 0], [40, 0], [60, 0], [70, 8], [80, 14]] },
-    q: 'Que se passe-t-il entre 20 min et 60 min ?', options: [
-      F('Le pain de glace ne reçoit plus aucune énergie de la pièce', 'La pièce reste plus chaude : le transfert continue.'),
-      F('La glace se réchauffe encore, mais très lentement', 'La température ne varie pas du tout sur ce palier.'),
-      V('La glace fond : elle reçoit de l’énergie à température constante', 'Un palier de température signale le changement d’état d’un corps pur.'),
-    ],
-    justification: { q: 'Quelle propriété le montre ?', options: [
-      V('Pendant un changement d’état, la température d’un corps pur ne varie pas', 'L’énergie reçue modifie les liaisons entre molécules, pas leur agitation.'),
-      F('Une température qui ne varie pas prouve qu’aucune énergie n’est échangée', 'Pendant la fusion, de l’énergie est reçue sans changement de température.'),
-      F('À 0 °C, les molécules d’eau cessent complètement de bouger', 'Les molécules s’agitent à toute température usuelle.'),
-    ] } },
+    q: 'Que devient le palier de température ?', options: [
+      F('Il monte au-dessus de 0 °C', 'La fusion garde la même température.'), F('Il dure aussi longtemps', 'La pièce donne plus d’énergie chaque seconde.'), V('Il est plus court, à 0 °C', 'L’énergie de fusion arrive plus vite.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la glace a besoin de moins d’énergie quand il fait chaud', 'L’énergie de fusion ne change pas.'), V('la glace reçoit plus vite l’énergie nécessaire', 'La même énergie, en moins de temps.'), F('la température de fusion dépend de celle de la pièce', 'Elle reste 0 °C pour la glace.')] } },
   // [SENS]
   { id: 'sti1c-ana-biberon', domaine: DOM, titre: 'Un biberon dans un bain d’eau',
     enonce: 'Un biberon de lait à 8 °C est placé dans un bain d’eau tiède à 45 °C. Le bain contient beaucoup plus d’eau que le biberon ne contient de lait. On néglige les échanges avec l’air.',
@@ -142,18 +94,12 @@ export const STI1C_ANA = [
     ] } },
   // [AGIT] [KELV]
   { id: 'sti1c-ana-kelvin', domaine: DOM, titre: 'La fiche d’un congélateur en kelvins',
-    enonce: 'La fiche d’un congélateur de laboratoire indique une température de 193 K. Celle d’un réfrigérateur voisin indique 4 °C.',
+    enonce: 'Dans un laboratoire, la température d’un réfrigérateur passe de 4 °C à −20 °C.',
     schema: recip('Deux appareils', ['congélateur : 193 K', 'réfrigérateur : 4 °C']),
-    q: 'Dans quel appareil les molécules d’un échantillon sont-elles le plus agitées ?', options: [
-      V('Dans le réfrigérateur, car 4 °C correspond à 277 K', '277 K est plus élevé que 193 K : l’agitation y est plus forte.'),
-      F('Dans le congélateur, car 193 est bien plus grand que 4', 'On ne compare pas des valeurs exprimées dans deux unités différentes.'),
-      F('Dans aucun des deux, le froid supprime toute agitation', 'À ces températures, les molécules s’agitent toujours.'),
-    ],
+    q: 'Que devient l’agitation des molécules d’un échantillon ?', options: [
+      F('Elle disparaît complètement sous 0 °C', 'Il reste une agitation à −20 °C.'), V('Elle diminue sans s’annuler', '253 K reste loin du zéro absolu.'), F('Elle augmente', 'Les kelvins diminuent aussi.')],
     justification: { q: 'Pourquoi ?', options: [
-      F('les kelvins s’obtiennent en retirant 273,15 aux degrés Celsius', 'C’est l’inverse : T (K) = θ (°C) + 273,15.'),
-      V('dans la même unité, plus de température, c’est plus d’agitation', '4 °C = 277 K, à comparer avec 193 K.'),
-      F('un degré Celsius vaut beaucoup plus de chaleur qu’un kelvin', 'Les écarts de 1 K et de 1 °C sont égaux.'),
-    ] } },
+      F('à 0 °C, l’agitation des molécules devient nulle', 'L’agitation n’est nulle qu’à 0 K.'), V('elle passe de 277 K à 253 K en kelvins', 'L’agitation suit la température en kelvins.'), F('les kelvins augmentent quand les degrés deviennent négatifs', 'On ajoute 273,15 aux degrés Celsius.')] } },
 ];
 
 // ───────────── VAL « plausible ? » ─────────────
@@ -193,17 +139,13 @@ export const STI1C_VAL = [
   // [SENS] [LAT]
   P({ id: 'sti1c-val-jus', domaine: DOM, niveau: 2, titre: 'Un seul glaçon pour un grand jus', plausible: false,
     enonce: 'Un élève annonce : « un glaçon de 20 g à 0 °C suffit pour amener 1 L de jus (1 kg) de 25 °C à 5 °C ». Le jus est assimilé à de l’eau. Données : L = 334 kJ·kg⁻¹ ; c = 4,18 kJ·kg⁻¹·K⁻¹.',
-    reperes: [['Jus', '1 kg, de 25 °C à 5 °C'], ['Glaçon', '20 g à 0 °C']],
+    reperes: [['Fusion de 20 g de glace', 'quelques kilojoules'], ['1 L d’eau', 'plusieurs dizaines de kJ pour 20 °C']],
     estimation: { q: 'Quelle énergie le jus doit-il céder pour passer de 25 °C à 5 °C ?', aide: 'ΔU = m × c × (T_f − T_i).', conclusion: 'Le jus doit céder environ 84 kJ ; la fusion de 20 g n’en absorbe que 6,7 kJ.', options: [
       V('environ 84 kJ', '1 × 4,18 × 20 = 83,6 kJ.'),
       F('environ 6,7 kJ', 'C’est l’énergie de fusion du glaçon, pas celle cédée par le jus.'),
       F('environ 105 kJ', 'L’écart vaut 20 K, de 25 °C à 5 °C.'),
     ] },
     ver: 'Le glaçon absorbe 6,7 kJ en fondant, plus une petite énergie pour l’eau de fonte : très loin des 84 kJ. Le jus ne perd que quelques degrés : l’annonce n’est pas plausible.',
-    q2: 'Que faudrait-il pour y arriver ?',
-    options: [
-      F('un glaçon sorti d’un congélateur plus froid', 'Cela apporte très peu : il manque plus de dix fois l’énergie.'),
-      V('beaucoup plus de glace, plus de 200 g', 'Il faut absorber environ dix fois plus d’énergie.'),
-      F('remuer plus vite avec le même glaçon', 'Remuer accélère le transfert sans changer le bilan.'),
-    ] }),
+    q2: 'Quelle erreur l’élève fait-il ?',
+    options: [F('Il suppose que le jus gèle en refroidissant', 'Le jus reste bien au-dessus de 0 °C.'), V('Il prend beaucoup trop peu de glace', 'Sa fusion absorbe bien moins que le jus ne doit céder.'), F('Il croit que la glace fond sans énergie', 'La fusion absorbe de l’énergie.')] }),
 ];
