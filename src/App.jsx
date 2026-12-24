@@ -12,7 +12,7 @@ import { ToastRecompense } from "./ToastRecompense";
 import FenetreClassement from "./FenetreClassement";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
 import { NoterEvenement } from "./simulations/DefisProf";
-import { chapitreDe, chapitresDuNiveau, confierNavigation, SIMS_HORS_MENU, titreChapitre } from "./chapitres";
+import { chapitreDe, chapitresDuNiveau, confierNavigation, noterChapitreVu, SIMS_HORS_MENU, titreChapitre } from "./chapitres";
 import { EN_RECOLTE, finRecolte, capturerFigure, envoyerFigure } from "./fiches";
 import { SuiviTemps, nomsSim, simsCachees } from "./suivi";
 import { niveauxSim } from "./lectureSonore";
@@ -1279,6 +1279,7 @@ export default function App() {
     const propre = !!s && aAdressePropre(activeId);
     const ref = propre ? referencementSimulation(s) : null;
     const chap = activeId === 82 ? chapitreDe(chapDeLUrl()) : null;
+    if (chap) noterChapitreVu(chap.id);
     const refChap = chapitreIndexable(chap) ? referencementChapitre(chap, SIMULATIONS) : activeId === 82 && !chapDeLUrl() ? LISTE_CHAPITRES : null;
     const page = ref || refChap;
     const titre = page ? page.titre : TITRE_ACCUEIL;

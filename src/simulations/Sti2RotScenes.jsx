@@ -42,7 +42,7 @@ export function SceneTreuil({ w = 75, t = 0, masquer, R = M.R_TAMBOUR, etroit })
       <rect x="40" y="56" width="92" height="66" rx="10" fill="#bfdbfe" stroke="#1d4ed8" strokeWidth="3"/><T x={86} y={96} s={17}>moteur</T>
       <line x1="132" y1="89" x2="240" y2="89" stroke="#64748b" strokeWidth="9"/>
       <circle cx="268" cy="89" r="34" fill="#cbd5e1" stroke="#334155" strokeWidth="4"/>
-      <g transform={`rotate(${a * 57} 268 89)`}><path d="M268,89 H302 M268,89 L251,59 M268,89 L251,119" stroke="#334155" strokeWidth="5"/></g>
+      <g transform={`rotate(${-a * 57} 268 89)`}><path d="M268,89 H302 M268,89 L251,59 M268,89 L251,119" stroke="#334155" strokeWidth="5"/></g>
       <line x1="302" y1="89" x2="302" y2={y} stroke="#475569" strokeWidth="3"/>
       <rect x="276" y={y} width="52" height="38" rx="6" fill="#fde68a" stroke="#92400e" strokeWidth="3"/>
       {R != null && <T x={340} y={50} a="start" s={17} c={BLEU}>R = {nbf(R * 100, 1)}{NB}cm</T>}
