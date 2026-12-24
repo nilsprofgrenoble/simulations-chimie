@@ -265,7 +265,7 @@ export const COUVERTURE = [
   // Une partie = une partie du programme officiel (titres du BO) ; le plan des simulations est dans claude/plan_STI2D.md.
   { id: 'TSTI2D', niveau: 'TSTI2D', label: 'Physique-chimie', parties: [
     { th: MESURE, t: 'Mesure et incertitudes (STI2D)', e: 'ok', chap: 'sti2-mesure' },
-    { th: 'Énergie', t: 'L’énergie et ses enjeux (STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'L’énergie et ses enjeux (STI2D)', e: 'partiel', chap: 'sti2-enjeux', reste: 'le traitement de relevés avec un tableur ou un programme, en activité' },
     { th: 'Énergie', t: 'Énergie chimique : piles et accumulateurs (STI2D)', e: 'ok', chap: 'sti2-chimique' },
     { th: 'Énergie', t: 'Énergie électrique : régime sinusoïdal, transport, protection (STI2D)', e: 'partiel', chap: 'sti2-electrique', reste: 'transport et distribution, transformateur, protection des individus et des matériels' },
     { th: 'Énergie', t: 'Énergie interne : flux thermique, résistance thermique, conductivité (STI2D)', e: 'ok', chap: 'sti2-interne' },

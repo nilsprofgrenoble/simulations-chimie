@@ -89,6 +89,7 @@ const SimulationOndeSti1 = paresseux(() => import("./simulations/Sti1Onde"), "Si
 const SimulationOndesEmSti1 = paresseux(() => import("./simulations/Sti1Em"), "SimulationOndesEmSti1");
 const SimulationMateriauxSti1 = paresseux(() => import("./simulations/Sti1Mat"), "SimulationMateriauxSti1");
 const SimulationEnergieSti1 = paresseux(() => import("./simulations/Sti1Enj"), "SimulationEnergieSti1");
+const SimulationPuissanceSti2 = paresseux(() => import("./simulations/Sti2Enj"), "SimulationPuissanceSti2");
 const SimulationAcidoSti2 = paresseux(() => import("./simulations/Sti2Acb"), "SimulationAcidoSti2");
 const SimulationCombustionSti1 = paresseux(() => import("./simulations/Sti1Combustion"), "SimulationCombustionSti1");
 const SimulationCorrosionSti1 = paresseux(() => import("./simulations/Sti1Corrosion"), "SimulationCorrosionSti1");
@@ -1049,6 +1050,7 @@ const SIMULATIONS = [
   { id:493, label:"Ondes électromagnétiques : domaines, sources de lumière et laser", niveau:"1STI2D", icon:"📡", color:"#6d28d9", component: SimulationOndesEmSti1 },   // 1re STI2D
   { id:494, label:"Matériaux : familles, propriétés et choix", niveau:"1STI2D", icon:"🧱", color:"#92400e", component: SimulationMateriauxSti1 },   // 1re STI2D
   { id:495, label:"L’énergie : formes, chaînes et rendement", niveau:"1STI2D", icon:"⚡", color:"#0f766e", component: SimulationEnergieSti1 },   // 1re STI2D
+  { id:496, label:"Puissance et énergie : de la courbe à l’autonomie", niveau:"TSTI2D", icon:"📈", color:"#b45309", component: SimulationPuissanceSti2 },   // Tle STI2D
   { id:477, label:"Pile : du transfert d’électrons au courant électrique", niveau:"1STI2D", icon:"🔋", color:"#15803d", component: SimulationPileSti1 },   // 1re STI2D
   { id:476, label:"Isolation acoustique : réfléchir, absorber, transmettre", niveau:"TSTI2D", icon:"🧱", color:"#b45309", component: SimulationIsolationSti2d },   // Tle STI2D
   { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D

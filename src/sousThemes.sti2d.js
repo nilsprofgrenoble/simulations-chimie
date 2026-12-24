@@ -180,6 +180,12 @@ export default {
     { id: 'sti1onde-information', nom: 'Guide et information', capacite: 'Mettre en œuvre un guide d’onde ; associer le transport de l’information à la propagation d’une onde modulée ; transmission, réflexion, absorption.',
       refs: ['34:sti1onde-sapp-fibre', '37:prevoir:sti1onde-ana-wifi'] },
   ],
+  'sti2-enjeux': [
+    { id: 'sti2enj-puissance', nom: 'Puissance et énergie', capacite: 'Définir la puissance instantanée ; déterminer une énergie à partir de la courbe de puissance ; calculer des valeurs à partir d’un tableau.',
+      refs: ['34:sti2enj-sapp-releve', '37:prevoir:sti2enj-ana-pente', '77:plausible:sti2enj-val-trajet', '36:sti2enj-releve'] },
+    { id: 'sti2enj-autonomie', nom: 'Autonomie et conversions', capacite: 'Estimer la durée de fonctionnement d’un système autonome ; exploiter un rendement ; définir une conversion réversible.',
+      refs: ['34:sti2enj-sapp-drone', '37:prevoir:sti2enj-ana-batterie', '37:prevoir:sti2enj-ana-puissance', '37:prevoir:sti2enj-ana-descente', '77:plausible:sti2enj-val-drone', '77:plausible:sti2enj-val-moteur', '36:sti2enj-aire'] },
+  ],
   'sti1-enjeux': [
     { id: 'sti1enj-formes', nom: 'Formes, sources et puissance', capacite: 'Citer les différentes formes d’énergie et distinguer les formes des sources ; énoncer et exploiter la relation entre puissance, énergie et durée.',
       refs: ['34:sti1enj-sapp-bus', '37:prevoir:sti1enj-ana-duree', '37:prevoir:sti1enj-ana-led', '77:plausible:sti1enj-val-radiateur', '77:plausible:sti1enj-val-velo', '36:sti1enj-energie'] },

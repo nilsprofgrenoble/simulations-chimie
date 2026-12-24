@@ -26,6 +26,7 @@ const CONFIG = {
   88: { svg: 'Une sonde', curseur: false, n: 24, fps: 8, attente: 600 },
   87: { svg: 'Un synthétiseur', curseur: false, n: 24, fps: 8, attente: 600 },
   475: { svg: 'Une salle de concert', curseur: false, n: 24, fps: 8, attente: 600 },
+  496: { svg: 'Puissance en fonction', curseur: 'Instant t', bouton: /__aucun__/, n: 16, fps: 6, attente: 200 },
   495: { svg: 'Conversion : énergie', curseur: false, bouton: /__aucun__/, n: 20, fps: 8, attente: 150 },
   494: { avant: async p => { await p.getByRole('button', { name: 'Choisir' }).first().click(); }, svg: 'Huit échantillons', curseur: false, bouton: /__aucun__/, n: 2, fps: 1, attente: 300 },
   491: { svg: 'Une corde tendue', curseur: false, n: 24, fps: 8, attente: 400 },

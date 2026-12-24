@@ -3709,6 +3709,25 @@ function genSti1enjRendement() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Enj', vue: 'chaine', titre: 'La chaîne', eta1: e2, eta2: e3 }} />, questions: [q1, q2], retenir: ['η = puissance utile divisée par puissance reçue.', 'Rendements à la suite : on les multiplie.'] };
 }
+// Terminale STI2D, chapitre L'énergie et ses enjeux : aire sous la courbe et autonomie ; puissance à partir d'un relevé et rendement
+function genSti2enjAire() {
+  const P1 = tire([120, 180, 240, 300]), t1 = tire([10, 20, 30, 40]), P2 = tire([360, 420, 480, 600]), t2 = tire([10, 20, 30]), E = (P1 * t1 + P2 * t2) / 60, Wh = tire([300, 400, 500, 750]), Pm = tire([80, 125, 150, 250]), h = Wh / Pm;
+  const aide = <>L’énergie est la puissance multipliée par la durée, en heures.</>;
+  const intro = <>Un appareil demande <b>{P1}{NB}W</b> pendant <b>{t1}{NB}min</b>, puis <b>{P2}{NB}W</b> pendant <b>{t2}{NB}min</b>. Par ailleurs, une batterie de <b>{Wh}{NB}Wh</b> alimente un moteur de <b>{Pm}{NB}W</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez l’<b>énergie consommée</b> par l’appareil, en Wh.</>, unite: 'Wh', vrai: E, tolRel: 0.02, csMin: 2, aide, pieges: [[P1 * t1 + P2 * t2, 'La durée est en minutes : divisez par 60.'], [(P1 + P2) * (t1 + t2) / 60, 'Calculez chaque portion séparément, puis additionnez.']], expl: <>E = ({P1} × {t1} + {P2} × {t2}) divisé par 60 = <b>{FM.nbf(E, 1)}{NB}Wh</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>durée de fonctionnement</b> du moteur avec la batterie, en heures.</>, unite: 'h', vrai: h, tolRel: 0.02, csMin: 2, aide, pieges: [[Wh * Pm, 'Il faut diviser l’énergie par la puissance.'], [Pm / Wh, 'L’énergie va en haut de la fraction.']], expl: <>Δt = <Frac haut={`${Wh} Wh`} bas={`${Pm} W`}/> = <b>{FM.nbf(h, 2)}{NB}h</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Enj', vue: 'courbe', titre: 'La puissance de l’appareil', perso: { nom: 'l’appareil', min: 0, max: P2 + 60, pts: [[0, P1], [t1, P1], [t1, P2], [t1 + t2, P2]] } }} />, questions: [q1, q2], retenir: ['E = P × Δt, portion par portion.', 'Δt = E divisée par P.'] };
+}
+function genSti2enjReleve() {
+  const dt = tire([2, 4, 5, 10]), Pr = tire([50, 150, 250, 400]), E1 = tire([100, 200, 600, 900]), E2 = E1 + Pr * dt, abs = tire([250, 400, 500, 800]), e = tire([0.6, 0.75, 0.8, 0.9]), utile = Math.round(abs * e);
+  const aide = <>La puissance est la variation d’énergie divisée par la durée.</>;
+  const intro = <>Un capteur indique <b>{FM.nbf(E1, 0)}{NB}J</b>, puis <b>{FM.nbf(E2, 0)}{NB}J</b> après <b>{dt}{NB}s</b>. Par ailleurs, un moteur absorbe <b>{abs}{NB}W</b> et fournit <b>{utile}{NB}W</b> utiles.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>puissance</b> entre les deux mesures, en watts.</>, unite: 'W', vrai: Pr, tolRel: 0.02, csMin: 2, aide, pieges: [[E2 / dt, 'Prenez la variation d’énergie, pas la dernière valeur.'], [(E2 - E1) * dt, 'Il faut diviser par la durée.']], expl: <>P = <Frac haut={`${E2} J − ${E1} J`} bas={`${dt} s`}/> = <b>{Pr}{NB}W</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez le <b>rendement</b> du moteur, en %.</>, unite: '%', vrai: utile / abs * 100, tolRel: 0.02, csMin: 2, aide, pieges: [[utile / abs, 'Écrivez le rendement en pourcentage.'], [abs / utile * 100, 'La puissance utile va en haut.']], expl: <>η = <Frac haut={`${utile} W`} bas={`${abs} W`}/>, soit <b>{FM.nbf(utile / abs * 100, 0)}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Enj', vue: 'reversible', titre: 'Le moteur', sens: 1 }} />, questions: [q1, q2], retenir: ['P = variation d’énergie divisée par la durée.', 'η = puissance utile divisée par puissance absorbée.'] };
+}
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
   const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -11480,6 +11499,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1mat-grandeurs', groupe: 'Formules', titre: 'Résistance d’un fil et d’une paroi (première STI2D)', gen: genSti1matGrandeurs, domaine: 'Matériaux et propriétés (1re STI2D)' },
   { id: 'sti1enj-energie', groupe: 'Formules', titre: 'Énergie consommée et durée de fonctionnement (première STI2D)', gen: genSti1enjEnergie, domaine: 'L’énergie et ses enjeux (1re STI2D)' },
   { id: 'sti1enj-rendement', groupe: 'Formules', titre: 'Rendement d’un convertisseur et d’une chaîne (première STI2D)', gen: genSti1enjRendement, domaine: 'L’énergie et ses enjeux (1re STI2D)' },
+  { id: 'sti2enj-aire', groupe: 'Formules', titre: 'Énergie à partir de la puissance et autonomie (terminale STI2D)', gen: genSti2enjAire, domaine: 'L’énergie et ses enjeux (Tle STI2D)' },
+  { id: 'sti2enj-releve', groupe: 'Formules', titre: 'Puissance à partir d’un relevé d’énergie et rendement (terminale STI2D)', gen: genSti2enjReleve, domaine: 'L’énergie et ses enjeux (Tle STI2D)' },
   { id: 'sti1em-onde', groupe: 'Formules', titre: 'Longueur d’onde et fréquence des ondes électromagnétiques (première STI2D)', gen: genSti1emOnde, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1em-laser', groupe: 'Formules', titre: 'La tache d’un laser (première STI2D)', gen: genSti1emLaser, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1onde-lambda', groupe: 'Formules', titre: 'Période et longueur d’onde d’un son (première STI2D)', gen: genSti1ondeLambda, domaine: 'Notion d’onde (1re STI2D)' },
