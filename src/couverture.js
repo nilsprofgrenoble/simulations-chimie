@@ -278,7 +278,7 @@ export const COUVERTURE = [
     { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (STI2D)', e: 'ok', chap: 'sti2-materiaux' },
     { th: 'Matière et matériaux', t: 'Combustions (STI2D)', e: 'ok', chap: 'sti2-combustions' },
     { th: 'Matière et matériaux', t: 'Oxydo-réduction : piles, accumulateurs et piles à combustible (STI2D)', e: 'ok', chap: 'sti2-redox' },
-    { th: 'Matière et matériaux', t: 'Réactions chimiques acido-basiques (STI2D)', e: 'partiel', chap: 'sti2-acido-basique', reste: 'la mesure du pH et la dilution au laboratoire' },
+    { th: 'Matière et matériaux', t: 'Réactions chimiques acido-basiques (STI2D)', e: 'ok', chap: 'sti2-acido-basique' },
     { th: OND, t: 'Notion d’onde : spectre d’amplitude, transmission d’un signal (STI2D)', e: 'ok', chap: 'sti2-onde' },
     { th: OND, t: 'Ondes sonores (STI2D)', e: 'ok', chap: 'sti2-son' },
     { th: OND, t: 'Ondes électromagnétiques (STI2D)', e: 'ok', chap: 'sti2-em' },

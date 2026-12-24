@@ -115,6 +115,8 @@ export default {
       refs: ['34:sti2fis-sapp-reacteur', '37:prevoir:sti2fis-ana-double', '77:plausible:sti2fis-val-sonde', '77:plausible:sti2fis-val-gramme', '36:sti2fis-energie'] },
   ],
   'sti2-acido-basique': [
+    { id: 'sti2dil-mesure', nom: 'TP : pH et dilution', capacite: 'Mesurer le pH d’une solution aqueuse ; proposer et réaliser un protocole de dilution.',
+      refs: ['34:sti2dil-sapp-piscine', '34:sti2dil-sapp-detartrant', '37:prevoir:sti2dil-ana-bechet', '37:prevoir:sti2dil-ana-rincage', '37:prevoir:sti2dil-ana-eau', '37:prevoir:sti2dil-ana-pipette', '77:plausible:sti2dil-val-ph', '77:plausible:sti2dil-val-vol', '77:plausible:sti2dil-val-base', '36:sti2dil-volume', '36:sti2dil-ph'] },
     { id: 'sti2acb-couple', nom: 'Acide, base et couple', capacite: 'Définir un acide comme un donneur de proton et une base comme un accepteur de proton. Identifier un acide et une base dans un couple donné.',
       refs: ['37:prevoir:sti2acb-ana-couple'] },
     { id: 'sti2acb-ph', nom: 'pH et ions oxonium', capacite: 'Citer et exploiter la relation entre la concentration en ions H3O+ d’une solution aqueuse et la valeur du pH.',

@@ -3897,6 +3897,25 @@ function genSti2tbAutonomie() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti2Tb', titre: 'La feuille' }} />, questions: [q1, q2], retenir: ['Puissance moyenne : énergie totale par durée.', 'Autonomie : capacité par puissance moyenne.'] };
 }
+// Sim 510 (terminale STI2D) : TP pH et dilution
+function genSti2dilVolume() {
+  const F = tire([5, 10, 20, 25, 50]), V2 = tire([50, 100, 200, 250, 500]), c1 = tire([0.1, 0.2, 0.5, 1]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+  const c2 = c1 / F, V1 = V2 / F;
+  const intro = <>On veut <b>{V2}{NB}mL</b> de solution à <b>{g(c2)}{NB}mol·L⁻¹</b> à partir d’une solution à <b>{g(c1)}{NB}mol·L⁻¹</b>.</>;
+  const q1 = { id: 'v0', type: 'num', q: <>Calculez le <b>facteur de dilution</b>.</>, unite: '', vrai: F, tolRel: 0.02, csMin: 2, aide: <>Concentration mère divisée par concentration fille.</>, pieges: [[1 / F, 'Le rapport est inversé.']], expl: <>F = <Frac haut={g(c1)} bas={g(c2)}/> = <b>{F}</b>.</> };
+  const q2 = { id: 'v1', type: 'num', q: <>Quel <b>volume de solution mère</b> prélever ?</>, unite: 'mL', vrai: V1, tolRel: 0.02, csMin: 2, aide: <>Volume de la fiole divisé par le facteur.</>, pieges: [[V2 * F, 'On divise le volume de la fiole par le facteur.'], [V2 - V1, 'C’est le volume d’eau, pas de mère.']], expl: <>V = <Frac haut={`${V2} mL`} bas={F}/> = <b>{g(V1)}{NB}mL</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Dil', titre: 'La verrerie', objet: 'dilution' }} />, questions: [q1, q2], retenir: ['F = c mère divisée par c fille.', 'V prélevé = V fiole divisé par F.'] };
+}
+function genSti2dilPh() {
+  const ph = tire([1.3, 1.6, 2, 2.3, 2.7]), k = tire([1, 2]), F = 10 ** k, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const h1 = 10 ** -ph, h2 = h1 / F;
+  const intro = <>Un acide fort a un pH de <b>{g(ph)}</b>. On le dilue <b>{F} fois</b>.</>;
+  const q1 = { id: 'h0', type: 'num', q: <>Quelle est la concentration en H₃O⁺ de la solution mère, en mmol·L⁻¹ ?</>, unite: 'mmol·L⁻¹', vrai: h1 * 1000, tolRel: 0.03, csMin: 2, aide: <>10^(−pH) en mol·L⁻¹, puis × 1 000.</>, pieges: [[h1, 'La réponse est attendue en mmol·L⁻¹.']], expl: <>[H₃O⁺] = 10^(−{g(ph)}) mol·L⁻¹ ≈ <b>{g(Math.round(h1 * 100000) / 100)}{NB}mmol·L⁻¹</b>.</> };
+  const q2 = { id: 'h1', type: 'num', q: <>Quel <b>pH</b> aura la solution diluée ?</>, unite: '', vrai: ph + k, tolRel: 0.02, csMin: 2, aide: <>Chaque division par 10 de la concentration ajoute 1 au pH.</>, pieges: [[ph - k, 'Diluer un acide augmente son pH.'], [ph * F, 'Le pH ne se multiplie pas.']], expl: <>pH = {g(ph)} + {k} = <b>{g(ph + k)}</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Dil', titre: 'La mesure', objet: 'ph' }} />, questions: [q1, q2], retenir: ['[H₃O⁺] = 10^(−pH).', 'Diluer 10 fois ajoute 1 au pH d’un acide.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11743,6 +11762,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1me-rth', groupe: 'Formules', titre: 'Résistance thermique d’une paroi (première STI2D)', gen: genSti1meRth, domaine: 'TP propriétés des matériaux (1re STI2D)' },
   { id: 'sti2tb-puissance', groupe: 'Formules', titre: 'Puissance à partir de relevés (Tle STI2D)', gen: genSti2tbPuissance, domaine: 'TP relevés au tableur (Tle STI2D)' },
   { id: 'sti2tb-autonomie', groupe: 'Formules', titre: 'Autonomie à partir de relevés (Tle STI2D)', gen: genSti2tbAutonomie, domaine: 'TP relevés au tableur (Tle STI2D)' },
+  { id: 'sti2dil-volume', groupe: 'Formules', titre: 'Préparer une dilution (Tle STI2D)', gen: genSti2dilVolume, domaine: 'TP pH et dilution (Tle STI2D)' },
+  { id: 'sti2dil-ph', groupe: 'Formules', titre: 'Prévoir le pH après dilution (Tle STI2D)', gen: genSti2dilPh, domaine: 'TP pH et dilution (Tle STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },
