@@ -367,14 +367,14 @@ export function SchemaMurExo({ couches = [], gauche = 'intérieur', droite = 'ex
   return (
     <svg viewBox={`0 0 ${W} ${132 + 22 * n}`} role="img" aria-label={`${titre} : ${couches.map(c => `${c.nom}, ${nbf(c.e, Number.isInteger(c.e) ? 0 : 1)} cm`).join(' ; ')}.`} style={{ width: '100%', maxWidth: 420, display: 'block', margin: '0 auto' }}>
       <rect x="0" y="10" width={x0} height="96" fill="#fff1e6"/><rect x={x1} y="10" width={W - x1} height="96" fill="#e0f2fe"/>
-      <text x={x0 / 2} y="36" textAnchor="middle" fontSize="14" fontWeight="800" fill={ROUGE}>{gauche}</text>
-      <text x={(x1 + W) / 2} y="36" textAnchor="middle" fontSize="14" fontWeight="800" fill={BLEU}>{droite}</text>
+      <text x={x0 / 2} y="92" textAnchor="middle" fontSize="14" fontWeight="800" fill={ROUGE}>{gauche}</text>
+      <text x={(x1 + W) / 2} y="92" textAnchor="middle" fontSize="14" fontWeight="800" fill={BLEU}>{droite}</text>
       {couches.map((c, i) => (
         <g key={i}>
           <rect x={xs[i]} y="10" width={largeurs[i]} height="96" fill={(MATERIAUX[c.mat] || {}).coul || '#e5e7eb'} stroke="#78716c"/>
           <text x={xs[i] + largeurs[i] / 2} y="64" textAnchor="middle" fontSize="15" fontWeight="800" fill={ENCRE}>{i + 1}</text>
         </g>))}
-      <text x={W / 2} y="124" textAnchor="middle" fontSize="12.5" fill={GRIS}>{titre}</text>
+      <text x={W / 2} y="124" textAnchor="middle" fontSize="15" fill={GRIS}>{titre}</text>
       {couches.map((c, i) => <text key={i} x="14" y={148 + 22 * i} fontSize="14" fill={ENCRE}>{i + 1}. {c.nom} : {nbf(c.e, Number.isInteger(c.e) ? 0 : 1)}{NB}cm</text>)}
     </svg>);
 }

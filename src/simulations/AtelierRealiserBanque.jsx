@@ -3213,6 +3213,9 @@ function genItaCalcul() {
   filtrer([q2]);
   return { intro, questions: [q1, q2], retenir: ['Sources indépendantes : u_r(c_A) = sqrt(u_r(c_B)² + u_r(V_A)² + u_r(V_E)²).', 'u = u_r × valeur : u_r sans unité, u dans l’unité de la grandeur.', 'La plus grande incertitude relative domine : c’est elle qu’on réduit d’abord.'] };
 }
+// Schéma des calculs STI2D : la chaîne « d’où vient, où va », sans aucune valeur.
+const court = t => { const m = String(t).replace(/^(d’un |d’une |un |une |des |le |la |l’)/i, '').split(' '); let r = m[0]; for (let i = 1; i < m.length && (r + ' ' + m[i]).length <= 18; i++) r += ' ' + m[i]; return r.replace(/ (de|du|d’un|à|en|sur|avec|son)$/, ''); };
+const figRea = (titre, a, b, lignes, fleche = false) => <Visuel schema={{ type: 'sti1Circ', objet: 'libre', titre, a, b, lignes, fleche }}/>;
 // Sim 464 (Tle STI2D, niveau en préparation) : flux thermique à travers une paroi d'une seule couche. Formule littérale d'abord (QCM), puis UN seul calcul.
 // Capacités : « Calculer le flux thermique à travers une paroi. » ; « Calculer la valeur de la résistance thermique d’une paroi à partir de son épaisseur et de la conductivité thermique du matériau. »
 function genSti2pCalcul() {
@@ -3232,7 +3235,7 @@ function genSti2pCalcul() {
     pieges: [[phi / 100, 'L’épaisseur doit être en mètres : 1 cm = 0,01 m.'], [lam * S * (Ti + Te) / e, 'Il faut l’écart T_int − T_ext, pas la somme.'], [lam * dT / e, 'Il manque la surface S au numérateur.'], [e * dT / (lam * S), 'C’est ΔT multiplié par R_th : il faut diviser ΔT par R_th.']],
     expl: <>ΔT = {Ti} − ({String(Te).replace('-', '−')}) = {dT}{NB}°C ; Φ = <Frac haut={`${g(lam, 3)} × ${S} × ${dT}`} bas={g(e, 2)} /> = <b>{FM.nbf(phi, phi < 100 ? 1 : 0)}{NB}W</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Φ = frac(ΔT|R_th) et R_th = frac(e|λ × S), donc Φ = frac(λ × S × ΔT|e).', 'L’épaisseur en mètres ; ΔT = T_int − T_ext (en °C ou en K).', 'Plus l’isolant est épais (ou λ petite), plus le flux est faible.'] };
+  return { intro, figure: <Visuel schema={{ type: 'murSti2d', couches: [{ nom: nom[0].toUpperCase() + nom.slice(1), e: eCm, mat: { 'laine de chanvre': 'chanvre', 'laine de verre': 'verre', 'polystyrène expansé': 'polystyrene', 'béton de chanvre': 'betonChanvre' }[nom] }], gauche: 'intérieur', droite: 'extérieur', titre: 'La paroi en coupe' }}/>, questions: [q1, q2], retenir: ['Φ = frac(ΔT|R_th) et R_th = frac(e|λ × S), donc Φ = frac(λ × S × ΔT|e).', 'L’épaisseur en mètres ; ΔT = T_int − T_ext (en °C ou en K).', 'Plus l’isolant est épais (ou λ petite), plus le flux est faible.'] };
 }
 // Sim 467 (première STI2D) : variation d'énergie interne d'un solide ou d'un liquide : expression littérale puis un seul calcul
 function genSti1cCalcul() {
@@ -3252,7 +3255,7 @@ function genSti1cCalcul() {
     pieges: [[du * 1000, 'C’est en joules : divisez par 1 000 pour des kilojoules.'], [m * c * (Tf + Ti) / 1000, 'Il faut l’écart T_f − T_i, pas la somme.'], [m * c * Tf / 1000, 'Il faut l’écart de température, pas la seule température finale.'], [m * c * (Tf - Ti + 273.15) / 1000, 'Un écart de température est le même en K et en °C : n’ajoutez pas 273.']],
     expl: <>ΔU = {mm} × {g(c, 0)} × ({Tf} − {Ti}) ≈ <b>{FM.nbf(du, du < 100 ? 1 : 0)}{NB}kJ</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['ΔU = m × c × (T_f − T_i) : m en kg, c en J·kg⁻¹·K⁻¹, ΔU en J.', 'Un écart de température a la même valeur en K et en °C.', 'ΔU positive : le corps s’échauffe ; ΔU négative : il se refroidit.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Chaleur', variante: 'recipient', titre: 'Ce que l’on chauffe : ' + corps, lignes: ['masse m, capacité thermique c', 'températures de départ et d’arrivée'], glacons: 0 }}/>, questions: [q1, q2], retenir: ['ΔU = m × c × (T_f − T_i) : m en kg, c en J·kg⁻¹·K⁻¹, ΔU en J.', 'Un écart de température a la même valeur en K et en °C.', 'ΔU positive : le corps s’échauffe ; ΔU négative : il se refroidit.'] };
 }
 // Sim 468 (première STI2D) : lecture d'un trajet : accélération ou distance, expression littérale puis un seul calcul
 function genSti1mCalcul() {
@@ -3274,16 +3277,17 @@ function genSti1mCalcul() {
       : [[-vrai, 'Le signe : Δv = vitesse finale moins vitesse initiale.'], [d / (vers - de), 'On divise la variation de vitesse par la durée, et non l’inverse.'], [(vers - de) * d, 'On divise par la durée, on ne multiplie pas.']],
     expl: dist ? <>d = {v} × {d} / 2 = <b>{g(vrai, 1)}{NB}m</b>.</> : <>a = ({vers} − {de}) / {d} ≈ <b>{g(vrai, 2)}{NB}m/s²</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['a = frac(Δv|Δt) : négative quand la vitesse diminue.', 'La distance parcourue est l’aire sous la courbe v(t).', 'Vitesse en m/s, durée en s, distance en m, accélération en m/s².'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Mvt', variante: 'objet', titre: 'Trajet sur une voie droite', objet: { 'un tramway': 'train', 'une voiture': 'voiture', 'un ascenseur': 'ascenseur', 'un train régional': 'train', 'un scooter': 'trottinette' }[objet], lignes: ['vitesse de départ et d’arrivée', 'durée du mouvement Δt'] }}/>, questions: [q1, q2], retenir: ['a = frac(Δv|Δt) : négative quand la vitesse diminue.', 'La distance parcourue est l’aire sous la courbe v(t).', 'Vitesse en m/s, durée en s, distance en m, accélération en m/s².'] };
 }
 // Sim 469 (première STI2D) : énergie cinétique, travail d'une force inclinée ou puissance : expression littérale puis un seul calcul
 function genSti1fCalcul() {
   const cas = tire(['ec', 'travail', 'puissance']), g = (x, k = 0) => FM.nbf(x, k);
   const ent = x => Math.round(x).toLocaleString('fr-FR').replace(/\s/g, NB);
-  let intro, opts, vrai, unite, aide, expl, pieges, quoi, demande;
+  let figure, intro, opts, vrai, unite, aide, expl, pieges, quoi, demande;
   if (cas === 'ec') {
     const [objet, m, v] = tire([['un scooter avec son conducteur', 200, 12], ['une voiture', 1200, 25], ['un tramway', 40000, 10], ['un vélo avec son cycliste', 90, 8]]);
     vrai = 0.5 * m * v * v / 1000; unite = 'kJ'; quoi = <>l’énergie cinétique E<sub>c</sub></>; demande = <>E<sub>c</sub>, en kJ</>;
+    figure = figRea('Un objet en mouvement', 'vitesse v', court(objet), ['énergie cinétique à trouver'], true);
     intro = <>On étudie {objet}. Données : masse m = <b>{ent(m)}{NB}kg</b> ; vitesse v = <b>{v}{NB}m/s</b>.</>;
     opts = [<>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m × v²</>, <>E<sub>c</sub> = m × v²</>, <>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m × v</>, <>E<sub>c</sub> = <Frac haut="1" bas="2" /> × m² × v</>];
     aide = <>La vitesse est au carré, et il y a un facteur un demi.</>;
@@ -3292,6 +3296,7 @@ function genSti1fCalcul() {
   } else if (cas === 'travail') {
     const F = tire([60, 80, 120, 150]), d = tire([25, 40, 50, 80]), al = tire([30, 45, 60]);
     vrai = F * d * Math.cos(al * Math.PI / 180) / 1000; unite = 'kJ'; quoi = <>le travail W de la force de traction</>; demande = <>W, en kJ</>;
+    figure = figRea('Une caisse tirée', 'corde : force F', 'caisse', ['distance d, angle α'], true);
     intro = <>On tire une caisse sur un sol horizontal avec une corde. Données : force F = <b>{F}{NB}N</b> ; distance parcourue d = <b>{d}{NB}m</b> ; angle entre la corde et le déplacement α = <b>{al}°</b>.</>;
     opts = [<>W = F × d × cos α</>, <>W = F × d × sin α</>, <>W = <Frac haut="F × cos α" bas="d" /></>, <>W = F × d + cos α</>];
     aide = <>Seule la part de la force dans le sens du déplacement travaille.</>;
@@ -3300,6 +3305,7 @@ function genSti1fCalcul() {
   } else {
     const [objet, f, v] = tire([['une voiture', 350, 25], ['un camion', 3000, 22], ['un bateau', 1500, 8], ['un vélo électrique', 25, 7], ['un train régional', 9000, 30]]);
     vrai = f * v / 1000; unite = 'kW'; quoi = <>la puissance moyenne P<sub>moy</sub> nécessaire</>; demande = <>P<sub>moy</sub>, en kW</>;
+    figure = figRea('À vitesse constante', 'propulsion', court(objet), ['frottements f, vitesse v'], true);
     intro = <>On maintient {objet} à vitesse constante en ligne droite, sur un parcours horizontal. Données : frottements f = <b>{ent(f)}{NB}N</b> ; vitesse v = <b>{v}{NB}m/s</b>.</>;
     opts = [<>P<sub>moy</sub> = f × v</>, <>P<sub>moy</sub> = <Frac haut="f" bas="v" /></>, <>P<sub>moy</sub> = <Frac haut="v" bas="f" /></>, <>P<sub>moy</sub> = f × v²</>];
     aide = <>La force de propulsion compense les frottements ; la puissance est le travail fourni à chaque seconde.</>;
@@ -3310,15 +3316,16 @@ function genSti1fCalcul() {
   const q1 = { id: 'f0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'f1', type: 'num', q: <>Calculez d’un seul coup <b>{demande}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['E_c = frac(1|2) × m × v² : m en kg, v en m/s, E_c en J.', 'W = F × d × cos α : nul si la force est perpendiculaire au déplacement.', 'À vitesse constante : P_moy = f × v, en W.'] };
+  return { intro, figure, questions: [q1, q2], retenir: ['E_c = frac(1|2) × m × v² : m en kg, v en m/s, E_c en J.', 'W = F × d × cos α : nul si la force est perpendiculaire au déplacement.', 'À vitesse constante : P_moy = f × v, en W.'] };
 }
 // Sim 470 (terminale STI2D) : accélération, force motrice ou résistance de l'air : expression littérale puis un seul calcul
 function genSti2dynCalcul() {
   const cas = tire(['acc', 'motrice', 'air']), g = (x, k = 0) => FM.nbf(x, k);
-  let intro, opts, vrai, unite, aide, expl, pieges, quoi, demande;
+  let figure, intro, opts, vrai, unite, aide, expl, pieges, quoi, demande;
   if (cas === 'acc') {
     const [objet, m, F] = tire([['un kart', 200, 500], ['une voiture', 1200, 3000], ['une rame de tramway', 40000, 48000], ['un drone', 2, 3]]);
     vrai = F / m; unite = 'm/s²'; quoi = <>l’accélération a</>; demande = <>a, en m/s²</>;
+    figure = figRea('Le système étudié', 'résultante ΣF', court(objet), ['masse m'], true);
     intro = <>On étudie {objet} en mouvement rectiligne. Données : masse m = <b>{g(m)}{NB}kg</b> ; résultante des forces ΣF = <b>{g(F)}{NB}N</b>.</>;
     opts = [<>a = <Frac haut="ΣF" bas="m" /></>, <>a = <Frac haut="m" bas="ΣF" /></>, <>a = m × ΣF</>, <>a = ΣF − m</>];
     aide = <>Partez de ΣF = m × a et isolez a.</>;
@@ -3327,6 +3334,7 @@ function genSti2dynCalcul() {
   } else if (cas === 'motrice') {
     const [objet, m, a, f] = tire([['un scooter avec son conducteur', 150, 2, 60], ['une voiture', 1200, 1.5, 300], ['un camion', 12000, 0.8, 1500], ['un vélo électrique avec son cycliste', 100, 1.2, 20]]);
     vrai = m * a + f; unite = 'N'; quoi = <>la force motrice F<sub>m</sub></>; demande = <>F<sub>m</sub>, en N</>;
+    figure = figRea('Au démarrage', 'force motrice', court(objet), ['frottements en sens opposé'], true);
     intro = <>On étudie {objet} qui accélère sur une route droite et horizontale. Données : masse m = <b>{g(m)}{NB}kg</b> ; accélération a = <b>{g(a, 1)}{NB}m/s²</b> ; frottements f = <b>{g(f)}{NB}N</b>.</>;
     opts = [<>F<sub>m</sub> = m × a + f</>, <>F<sub>m</sub> = m × a − f</>, <>F<sub>m</sub> = m × a</>, <>F<sub>m</sub> = <Frac haut="m" bas="a" /> + f</>];
     aide = <>La résultante vaut F<sub>m</sub> − f sur l’axe du mouvement.</>;
@@ -3335,6 +3343,7 @@ function genSti2dynCalcul() {
   } else {
     const [objet, k, v] = tire([['une voiture', 0.4, 30], ['un camion', 3, 22], ['un cycliste', 0.2, 12], ['un train', 6, 80]]);
     vrai = k * v * v; unite = 'N'; quoi = <>la résistance de l’air f<sub>air</sub></>; demande = <>f<sub>air</sub>, en N</>;
+    figure = figRea('La résistance de l’air', 'air', court(objet), ['elle s’oppose au mouvement'], true);
     intro = <>On étudie {objet} à vitesse constante. Données : coefficient k = <b>{g(k, k < 1 ? 1 : 0)}{NB}N·s²/m²</b> ; vitesse v = <b>{v}{NB}m/s</b>. La résistance de l’air est proportionnelle au carré de la vitesse.</>;
     opts = [<>f<sub>air</sub> = k × v²</>, <>f<sub>air</sub> = k × v</>, <>f<sub>air</sub> = k² × v</>, <>f<sub>air</sub> = <Frac haut="k" bas="v²" /></>];
     aide = <>C’est la vitesse qui est au carré.</>;
@@ -3345,7 +3354,7 @@ function genSti2dynCalcul() {
   const q1 = { id: 'd0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'd1', type: 'num', q: <>Calculez d’un seul coup <b>{demande}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['ΣF = m × a : ΣF en N, m en kg, a en m/s².', 'La force motrice vaut m × a augmentée des frottements.', 'Résistance de l’air : k × v², avec v en m/s.'] };
+  return { intro, figure, questions: [q1, q2], retenir: ['ΣF = m × a : ΣF en N, m en kg, a en m/s².', 'La force motrice vaut m × a augmentée des frottements.', 'Résistance de l’air : k × v², avec v en m/s.'] };
 }
 // Sim 471 (première STI2D) : énergie échangée par un appareil électrique : expression littérale puis un seul calcul
 function genSti1circCalcul() {
@@ -3361,7 +3370,7 @@ function genSti1circCalcul() {
   const q1 = { id: 'g0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne l’énergie E échangée par cet appareil ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'g1', type: 'num', q: <>Calculez d’un seul coup <b>E, en W·h</b>.</>, unite: 'W·h', vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['P = U × I : en W.', 'E = P × Δt : en W·h si Δt est en heures.', '1 W·h = 3 600 J.'] };
+  return { intro, figure: figRea('Le circuit', 'alimentation', court(objet), ['tension U, intensité I']), questions: [q1, q2], retenir: ['P = U × I : en W.', 'E = P × Δt : en W·h si Δt est en heures.', '1 W·h = 3 600 J.'] };
 }
 // Sim 476 (Tle STI2D) : niveau transmis ou affaiblissement à partir de R = L₁ − L₂ (relation donnée) : expression littérale puis un seul calcul
 function genSti2isoCalcul() {
@@ -3377,7 +3386,7 @@ function genSti2isoCalcul() {
   const q1 = { id: 's0', type: 'qcm', q: versR ? <>Quelle <b>expression littérale</b> donne l’affaiblissement R ?</> : <>Quelle <b>expression littérale</b> donne le niveau L<sub>2</sub> ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 's1', type: 'num', q: versR ? <>Calculez <b>l’affaiblissement R</b>, en dB.</> : <>Calculez <b>le niveau L<sub>2</sub></b> dans {voisin}, en dB.</>, unite: 'dB', vrai, tolRel: 0.01, csMin: 2, aide, pieges: [[versR ? L1 + L2 : L1 + R, 'Il faut retrancher, pas ajouter.'], [-vrai, 'L’ordre de la soustraction est inversé.']], expl: <>{opts[0]} = {L1} − {versR ? L2 : R} = <b>{vrai}{NB}dB</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['R = L₁ − L₂ : relation donnée, en dB.', 'Plus R est grand, moins le son est transmis.'] };
+  return { intro, figure: figRea('De part et d’autre de la paroi', court(ou), court(voisin), [paroi + ' sépare les deux pièces'], true), questions: [q1, q2], retenir: ['R = L₁ − L₂ : relation donnée, en dB.', 'Plus R est grand, moins le son est transmis.'] };
 }
 // Sim 475 (Tle STI2D) : niveau sonore à partir de l'intensité : expression littérale puis un seul calcul
 function genSti2nivCalcul() {
@@ -3393,7 +3402,7 @@ function genSti2nivCalcul() {
   const q1 = { id: 's0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne le niveau sonore L ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 's1', type: 'num', q: <>Calculez d’un seul coup <b>le niveau sonore L</b>, en dB.</>, unite: 'dB', vrai, tolRel: 0.01, csMin: 2, aide, pieges: [[vrai / 10, 'Il reste à multiplier par 10.'], [-vrai, 'La fraction est à l’envers : I est au numérateur.'], [10 * Math.log(m * 10 ** (12 - e)), 'Utilisez la touche « log », pas « ln ».']], expl: <>L = 10 × log(<Frac haut={I} bas="1,0 × 10⁻¹²" />) = <b>{FM.nbf(vrai, 0)}{NB}dB</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['L = 10 × log(frac(I|I₀)), en dB.', 'log est le logarithme décimal.', 'I s’exprime en W·m⁻².'] };
+  return { intro, figure: figRea('La source et l’auditeur', court(objet), 'oreille', ['intensité acoustique I'], true), questions: [q1, q2], retenir: ['L = 10 × log(frac(I|I₀)), en dB.', 'log est le logarithme décimal.', 'I s’exprime en W·m⁻².'] };
 }
 // Sim 474 (Tle STI2D) : fréquence d'un harmonique de rang n d'après la période, ou rang d'après les fréquences : expression littérale puis un seul calcul
 function genSti2specCalcul() {
@@ -3420,7 +3429,7 @@ function genSti2specCalcul() {
   const q1 = { id: 's0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 's1', type: 'num', q: <>Calculez d’un seul coup <b>{quoi}</b>{unite && <>, en {unite}</>}.</>, unite, vrai, tolRel: 0.02, csMin: 1, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['f = frac(1|T), avec T en secondes.', 'f_n = n × f : le rang n est un nombre entier.', 'Le fondamental est de rang 1.'] };
+  return { intro, figure: figRea('Le son analysé', court(objet), 'micro', ['signal périodique'], true), questions: [q1, q2], retenir: ['f = frac(1|T), avec T en secondes.', 'f_n = n × f : le rang n est un nombre entier.', 'Le fondamental est de rang 1.'] };
 }
 // Sim 473 (Tle STI2D) : facteur de puissance ou intensité efficace : expression littérale puis un seul calcul
 function genSti2puisCalcul() {
@@ -3447,16 +3456,17 @@ function genSti2puisCalcul() {
   const q1 = { id: 's0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 's1', type: 'num', q: <>Calculez d’un seul coup <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['S = U_eff × I_eff, en V·A.', 'k = frac(P|S), sans unité, entre 0 et 1.', 'À P égale, un k faible demande plus de courant.'] };
+  return { intro, figure: figRea('Branchement sur le secteur', 'secteur 230 V', court(objet), ['tension et courant alternatifs']), questions: [q1, q2], retenir: ['S = U_eff × I_eff, en V·A.', 'k = frac(P|S), sans unité, entre 0 et 1.', 'À P égale, un k faible demande plus de courant.'] };
 }
 // Sim 472 (première STI2D) : valeur moyenne d'une tension en créneaux ou valeur efficace d'une sinusoïde : expression littérale puis un seul calcul
 function genSti1sigCalcul() {
   const Umoy = <>U<sub>moy</sub></>, Umax = <>U<sub>max</sub></>, Ueff = <>U<sub>eff</sub></>;
-  let intro, opts, aide, pieges, expl, vrai, quoi;
+  let figure, intro, opts, aide, pieges, expl, vrai, quoi;
   if (Math.random() < 0.5) {
     const [objet, U] = tire([['un moteur de store', 24], ['une pompe d’aquarium', 12], ['un ventilateur d’ordinateur', 12], ['un robot tondeuse', 24], ['un petit moteur de jouet', 6]]);
     const [T, dt] = tire([[10, 2], [10, 4], [10, 7], [5, 1], [5, 2], [5, 4], [20, 5], [20, 15], [4, 1], [4, 3]]);
     vrai = U * dt / T; quoi = <>la valeur moyenne {Umoy} de cette tension</>;
+    figure = figRea('Le montage', 'variateur', court(objet), ['tension en créneaux']);
     intro = <>Un variateur alimente {objet} avec une tension en créneaux. Pendant chaque période T = <b>{T}{NB}ms</b>, la tension vaut {Umax} = <b>{U}{NB}V</b> pendant une durée Δt = <b>{dt}{NB}ms</b>, puis 0{NB}V le reste du temps.</>;
     opts = [<>{Umoy} = <Frac haut={<>{Umax} × Δt</>} bas="T" /></>, <>{Umoy} = <Frac haut={<>{Umax} × T</>} bas="Δt" /></>, <>{Umoy} = <Frac haut={Umax} bas="2" /></>, <>{Umoy} = {Umax} × (T − Δt)</>];
     aide = <>La valeur moyenne est l’aire d’un créneau divisée par la période.</>;
@@ -3466,6 +3476,7 @@ function genSti1sigCalcul() {
     const [objet, U] = tire([['un transformateur de sonnette', 17], ['un transformateur d’éclairage de jardin', 34], ['une dynamo de vélo', 8.5], ['un générateur de laboratoire', 10], ['un petit alternateur', 20], ['un groupe électrogène', 325]]);
     vrai = U / Math.SQRT2; quoi = <>la valeur efficace {Ueff} de cette tension</>;
     const uTxt = FM.nbf(U, Number.isInteger(U) ? 0 : 1);
+    figure = figRea('La source alternative', court(objet), 'oscilloscope', ['tension sinusoïdale']);
     intro = <>La tension fournie par {objet} est une sinusoïde sans composante continue. Sa valeur maximale est {Umax} = <b>{uTxt}{NB}V</b>.</>;
     opts = [<>{Ueff} = <Frac haut={Umax} bas="√2" /></>, <>{Ueff} = √2 × {Umax}</>, <>{Ueff} = <Frac haut={Umax} bas="2" /></>, <>{Ueff} = {Umax}²</>];
     aide = <>La valeur efficace est plus petite que la valeur maximale. √2 vaut environ 1,41.</>;
@@ -3476,14 +3487,15 @@ function genSti1sigCalcul() {
   const q1 = { id: 's0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 's1', type: 'num', q: <>Calculez d’un seul coup <b>{quoi}, en V</b>.</>, unite: 'V', vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Valeur moyenne : aire sous la courbe pendant une période, divisée par la période.', 'Sinusoïde sans composante continue : U_eff = frac(U_max|√2).', 'La valeur efficace sert à prévoir une puissance, pas la valeur moyenne.'] };
+  return { intro, figure, questions: [q1, q2], retenir: ['Valeur moyenne : aire sous la courbe pendant une période, divisée par la période.', 'Sinusoïde sans composante continue : U_eff = frac(U_max|√2).', 'La valeur efficace sert à prévoir une puissance, pas la valeur moyenne.'] };
 }
 // Sim 482 (terminale STI2D) : longueur d'onde, fréquence ou longueur d'antenne : expression littérale puis un seul calcul
 function genSti2antCalcul() {
-  const fr = (a, b) => <Frac haut={a} bas={b}/>; let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir;
+  const fr = (a, b) => <Frac haut={a} bas={b}/>; let figure, intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir;
   const cas = tire(['lambda', 'frequence', 'quart', 'demi']), C8 = <>3,00 × 10⁸{NB}m/s</>, cel = <>Donnée : c = {C8}.</>;
   if (cas === 'lambda' || cas === 'frequence') {
     const [objet, f, lam, nf] = tire([['Un micro sans fil', 500, 0.6, 0], ['Une radio FM', 100, 3, 0], ['Une radio marine', 150, 2, 0], ['Une radio DAB+', 200, 1.5, 0], ['Une télévision', 600, 0.5, 0], ['Une box Wi-Fi', 2400, 0.125, 0], ['Un modèle réduit d’avion', 40, 7.5, 0], ['Une liaison 5G', 3750, 0.08, 0]]), dl = lam < 0.2 ? 3 : 2;
+    figure = figRea('Une onde radio', court(objet.toLowerCase()), 'récepteur', ['fréquence et longueur d’onde'], true);
     if (cas === 'lambda') {
       vrai = lam; unite = 'm'; quoi = 'la longueur d’onde λ'; intro = <>{objet} utilise une onde de fréquence f = <b>{FM.nbf(f, nf)} × 10⁶{NB}Hz</b>. {cel}</>;
       opts = [<>λ = {fr('c', 'f')}</>, <>λ = {fr('f', 'c')}</>, <>λ = c × f</>, <>λ = c − f</>]; aide = <>Plus la fréquence est grande, plus la longueur d’onde est petite : f est au dénominateur.</>;
@@ -3498,7 +3510,7 @@ function genSti2antCalcul() {
     retenir = ['Dans le vide ou dans l’air, la longueur d’onde est le quotient de c par la fréquence.', 'Fréquence en hertz, longueur d’onde en mètres.'];
   } else {
     const q = cas === 'quart', n = q ? 4 : 2, [objet, lam] = tire([['un micro sans fil', 60], ['une radio marine', 192], ['une radio DAB+', 144], ['un talkie-walkie', 67], ['un portail', 34.6], ['un compteur connecté', 34.4], ['une radio amateur', 206], ['une télévision', 52]]), dl = lam % 1 ? 1 : 0;
-    vrai = lam / n; unite = 'cm'; quoi = 'la longueur ℓ de l’antenne'; intro = <>Une antenne <b>{q ? 'quart d’onde' : 'demi-onde'}</b> est fabriquée pour {objet}. L’onde a une longueur d’onde λ = <b>{FM.nbf(lam, dl)}{NB}cm</b>.</>;
+    figure = figRea('L’antenne à fabriquer', court(objet), 'antenne', ['sa longueur suit l’onde'], true); vrai = lam / n; unite = 'cm'; quoi = 'la longueur ℓ de l’antenne'; intro = <>Une antenne <b>{q ? 'quart d’onde' : 'demi-onde'}</b> est fabriquée pour {objet}. L’onde a une longueur d’onde λ = <b>{FM.nbf(lam, dl)}{NB}cm</b>.</>;
     opts = [<>ℓ = {fr('λ', n)}</>, <>ℓ = {n} × λ</>, <>ℓ = {fr('λ', q ? 2 : 4)}</>, <>ℓ = λ − {n}</>]; aide = q ? <>Quatre antennes mises bout à bout couvrent une longueur d’onde.</> : <>Deux antennes mises bout à bout couvrent une longueur d’onde.</>;
     pieges = [[lam * n, 'L’antenne est plus petite que la longueur d’onde : il faut diviser.'], [lam / (q ? 2 : 4), q ? 'C’est une demi-onde : prenez le quart.' : 'C’est un quart d’onde : prenez la moitié.'], [vrai / 100, 'La réponse est demandée en centimètres.']];
     expl = <>ℓ = {fr(FM.nbf(lam, dl), n)} = <b>{FM.nbf(vrai, 1)}{NB}cm</b>.</>;
@@ -3508,7 +3520,7 @@ function genSti2antCalcul() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir };
+  return { intro, figure, questions: [q1, q2], retenir };
 }
 // Sim 486 (première STI2D) : incertitude-type d'une série ou d'une mesure unique : expression littérale puis un seul calcul
 function genSti1mesType() {
@@ -3778,10 +3790,11 @@ function genSti1combQuantite() {
 }
 // Sim 481 (première STI2D) : épaisseur d'acier perdue, ou durée d'une anode sacrificielle : expression littérale puis un seul calcul
 function genSti1corrCalcul() {
-  const fr = (a, b) => <Frac haut={a} bas={b}/>; let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir, question;
+  const fr = (a, b) => <Frac haut={a} bas={b}/>; let figure, intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir, question;
   if (Math.random() < 0.5) {
     const [objet, v, t] = tire([['Un pieu de quai', 0.05, 20], ['Un pieu de ponton', 0.05, 15], ['Une palplanche d’écluse', 0.03, 40], ['Une bouée en acier', 0.08, 12], ['Un caisson de port', 0.04, 30], ['Une échelle de quai', 0.12, 8], ['Un corps-mort en acier', 0.06, 25], ['Une grille de barrage', 0.03, 30]]);
     vrai = v * t; unite = 'mm'; quoi = 'l’épaisseur e d’acier perdue'; question = <>Calculez <b>{quoi}</b>.</>;
+    figure = figRea('Acier dans l’eau', 'eau et dioxygène', court(objet), ['l’acier s’oxyde'], true);
     intro = <>{objet} en acier, sans protection, reste dans l’eau pendant t = <b>{t}{NB}ans</b>. La corrosion lui fait perdre en moyenne v = <b>{FM.nbf(v, 2)}{NB}mm par an</b>.</>;
     opts = [<>e = v × t</>, <>e = {fr('v', 't')}</>, <>e = {fr('t', 'v')}</>, <>e = v + t</>]; aide = <>v est l’épaisseur perdue chaque année. Elle se répète pendant t années.</>;
     pieges = [[t / v, 'On multiplie l’épaisseur perdue par an par le nombre d’années.'], [v / t, 'On multiplie l’épaisseur perdue par an par le nombre d’années.'], [v + t, 'On multiplie, on n’ajoute pas.'], [v, 'C’est la perte en une seule année.']];
@@ -3790,6 +3803,7 @@ function genSti1corrCalcul() {
   } else {
     const [objet, met, m, v] = tire([['une cuve de chauffe-eau', 'magnésium', 0.3, 0.1], ['un petit voilier en acier', 'zinc', 1.2, 0.8], ['une écluse', 'zinc', 9, 1.5], ['un chalutier', 'zinc', 6, 2.4], ['une canalisation enterrée', 'magnésium', 7, 0.5], ['une plateforme en mer', 'aluminium', 90, 3.6], ['un ponton flottant', 'zinc', 3, 0.75], ['une éolienne en mer', 'aluminium', 100, 4]]);
     vrai = m / v; unite = 'ans'; quoi = 'la durée t avant le remplacement'; question = <>Calculez <b>{quoi}</b>.</>;
+    figure = figRea('Protection par un bloc', 'bloc de ' + met, court(objet), ['le bloc cède des électrons'], true);
     intro = <>Un bloc {met === 'aluminium' ? 'd’' : 'de '}{met} protège {objet}. On le remplace quand il a perdu une masse m = <b>{FM.nbf(m, m % 1 ? 1 : 0)}{NB}kg</b>. Il perd v = <b>{FM.nbf(v, v % 1 ? (Math.round(v * 100) % 10 ? 2 : 1) : 0)}{NB}kg par an</b>.</>;
     opts = [<>t = {fr('m', 'v')}</>, <>t = m × v</>, <>t = {fr('v', 'm')}</>, <>t = m − v</>]; aide = <>Cherchez combien de fois la masse v est contenue dans la masse m.</>;
     pieges = [[m * v, 'On divise la masse à perdre par la masse perdue chaque année.'], [v / m, 'Le quotient est inversé.'], [m - v, 'C’est la masse qui reste à perdre après un an.']];
@@ -3800,14 +3814,15 @@ function genSti1corrCalcul() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: question, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir };
+  return { intro, figure, questions: [q1, q2], retenir };
 }
 // Sim 477 (première STI2D) : électrons cédés par N atomes d'un métal, ou tension de piles identiques en série : expression littérale puis un seul calcul
 function genSti1pileCalcul() {
-  let intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir;
+  let figure, intro, opts, aide, pieges, expl, vrai, quoi, unite, retenir;
   if (Math.random() < 0.5) {
     const [objet, n, U] = tire([['une lampe frontale', 2, 1.5], ['un détecteur de fumée', 6, 1.5], ['un poste de radio', 4, 1.5], ['une télécommande de grue', 4, 1.2], ['un multimètre d’atelier', 6, 1.5], ['une lampe de chantier', 8, 1.2], ['un jouet télécommandé', 5, 1.2], ['une serrure électronique', 4, 1.6]]);
     vrai = n * U; unite = 'V'; quoi = 'la tension U de l’ensemble';
+    figure = figRea('Des piles en série', 'piles en série', court(objet), ['elles alimentent l’appareil']);
     intro = <>Dans {objet}, n = <b>{n}</b> piles identiques sont placées <b>en série</b>. Chacune a une tension U<sub>1</sub> = <b>{FM.nbf(U, 1)}{NB}V</b>.</>;
     opts = [<>U = n × U<sub>1</sub></>, <>U = <Frac haut={<>U<sub>1</sub></>} bas="n" /></>, <>U = n + U<sub>1</sub></>, <>U = U<sub>1</sub></>];
     aide = <>En série, les tensions des piles s’ajoutent.</>;
@@ -3818,6 +3833,7 @@ function genSti1pileCalcul() {
     const [objet, metal, demi, z] = tire([['une pile de lampe de poche', 'zinc', 'Zn → Zn²⁺ + 2 e⁻', 2], ['une pile à l’aluminium', 'aluminium', 'Al → Al³⁺ + 3 e⁻', 3], ['une pile au magnésium de gilet de sauvetage', 'magnésium', 'Mg → Mg²⁺ + 2 e⁻', 2], ['une pile au lithium de montre', 'lithium', 'Li → Li⁺ + e⁻', 1]]);
     const m = tire([1.5, 2, 2.5, 3, 4]), p = tire([19, 20]);
     vrai = z * m * 10 ** p; unite = 'électrons'; quoi = 'le nombre N(e⁻) d’électrons cédés';
+    figure = figRea('Au pôle −', metal, 'circuit', ['le métal cède des électrons'], true);
     intro = <>Dans {objet}, N = <b>{FM.nbf(m, 1)} × 10<sup>{p}</sup></b> atomes de {metal} réagissent au pôle −. Demi-équation : <b style={{ whiteSpace: 'nowrap' }}>{demi}</b>. On note z le nombre d’électrons cédés par un atome.</>;
     opts = [<>N(e⁻) = z × N</>, <>N(e⁻) = <Frac haut="N" bas="z" /></>, <>N(e⁻) = z + N</>, <>N(e⁻) = <Frac haut="z" bas="N" /></>];
     aide = <>La demi-équation donne z, le nombre d’électrons cédés par un seul atome. Une puissance de dix se saisit ainsi : 3,0e20.</>;
@@ -3829,7 +3845,7 @@ function genSti1pileCalcul() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez d’un seul coup <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir };
+  return { intro, figure, questions: [q1, q2], retenir };
 }
 // Sim 478 (terminale STI2D) : masse de dihydrogène consommée par une cellule, ou intensité moyenne déduite de cette masse : expression littérale puis un seul calcul
 function genSti2pacCalcul() {
@@ -3845,7 +3861,7 @@ function genSti2pacCalcul() {
     pieges: [[2 * vrai, 'Une molécule H₂ cède deux électrons : le 2 est au dénominateur.'], [4 * vrai, 'Le 2 est au dénominateur, avec F.'], [vrai / 3600, 'La durée doit être en secondes.'], [vrai / 2, 'C’est la quantité de matière, en mol : multipliez par M.'], [2 * F / (M * I * dt), 'Le quotient est inversé.'], [M * I * dt / 2 * F, 'Mettez 2 × F entre parenthèses : tout est au dénominateur.']],
     expl: <>m = {fr(<>2,0 × {I} × {mil(dt)}</>, <>2 × {mil(F)}</>)} = <b>{FM.nbf(vrai, vrai < 10 ? 1 : 0)}{NB}g</b> pour une seule cellule. Une pile en empile des dizaines, et chacune consomme autant.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Q = I × Δt, avec Δt en secondes.', 'Une mole de H₂ cède deux moles d’électrons.', 'Chaque cellule de l’empilement consomme son dihydrogène.'] };
+  return { intro, figure: figRea('La pile à combustible', 'pile à H₂', court(objet), ['le courant alimente l’appareil']), questions: [q1, q2], retenir: ['Q = I × Δt, avec Δt en secondes.', 'Une mole de H₂ cède deux moles d’électrons.', 'Chaque cellule de l’empilement consomme son dihydrogène.'] };
 }
 // Sim 480 (terminale STI2D) : énergie stockée E = U × Q, ou capacité Q = E / U : expression littérale puis un seul calcul
 function genSti2choixCalcul() {
@@ -3861,7 +3877,7 @@ function genSti2choixCalcul() {
     pieges: sens === 'E' ? [[U / Q, 'C’est un produit, pas un quotient.'], [E * 3600, 'C’est l’énergie en joules. Elle est demandée en wattheures.']] : [[E * U, 'On divise E par U.'], [U / E, 'Le quotient est inversé.']],
     expl: sens === 'E' ? <>E = {dec(U)} × {dec(Q)} = <b>{dec(E)}{NB}Wh</b>.</> : <>Q = {fr(dec(E), dec(U))} = <b>{dec(Q)}{NB}Ah</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['E = U × Q : Wh avec Q en Ah.', 'Q = E / U.', 'La capacité seule ne donne pas l’énergie : il faut la tension.'] };
+  return { intro, figure: figRea('La batterie', 'batterie', court(objet), ['tension U, capacité Q']), questions: [q1, q2], retenir: ['E = U × Q : Wh avec Q en Ah.', 'Q = E / U.', 'La capacité seule ne donne pas l’énergie : il faut la tension.'] };
 }
 // Sim 479 (terminale STI2D) : masse d'une espèce formée dans un accumulateur LFP (un électron échangé), en décharge ou en charge : expression littérale puis un seul calcul
 function genSti2accuCalcul() {
@@ -3878,7 +3894,7 @@ function genSti2accuCalcul() {
     pieges: [[vrai / 2, 'Un seul électron est échangé : on ne divise pas par 2.'], [vrai * 2, 'Un seul électron est échangé : on ne multiplie pas par 2.'], [vrai / 3600, 'La durée doit être en secondes.'], [vrai / M, 'C’est la quantité de matière, en mol : multipliez par M.'], [F / (M * I * dt), 'Le quotient est inversé.']],
     expl: <>m = {fr(<>{FM.nbf(M, 1)} × {FM.nbf(I, I < 1 ? 2 : 1)} × {mil(dt)}</>, mil(F))} = <b>{dec(vrai)}{NB}g</b> de {esp}. La masse totale de l’élément, elle, ne change pas.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Q = I × Δt, avec Δt en secondes.', 'Un électron échangé : autant de moles formées que de moles d’électrons.', 'À la charge, les demi-équations se lisent à l’envers.'] };
+  return { intro, figure: figRea('L’accumulateur', 'accumulateur', court(objet), ['courant I pendant une durée']), questions: [q1, q2], retenir: ['Q = I × Δt, avec Δt en secondes.', 'Un électron échangé : autant de moles formées que de moles d’électrons.', 'À la charge, les demi-équations se lisent à l’envers.'] };
 }
 // Sim 372 (1STL) : capteur à caractéristique affine : sensibilité d'après deux points d'étalonnage, entrée déduite d'une sortie, u(entrée) = u(sortie) / sensibilité
 function genCaptCalcul() {

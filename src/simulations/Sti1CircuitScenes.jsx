@@ -219,6 +219,7 @@ export function SchemaSti1Circ(s) {
   const fils = (x1, x2) => <path d={`M${x1},78 H${x2} M${x1},102 H${x2}`} stroke={ENCRE} strokeWidth="2.5" fill="none"/>;
   const duo = (a, b) => <g>{fils(120, 200)}{boite(20, 70, 100, a, '#e0f2fe')}{boite(200, 70, 100, b, '#fef3c7')}</g>;
   const dessin = {
+    libre: <g>{s.fleche ? <path d="M150,90 H170 M162,83 L172,90 L162,97" fill="none" stroke={ENCRE} strokeWidth="2.5"/> : fils(150, 170)}{boite(2, 70, 148, s.a, '#e0f2fe')}{boite(170, 70, 148, s.b, '#fef3c7')}</g>,
     velo: duo('batterie', 'moteur'), usb: duo('ordinateur', 'clé USB'), voiture: duo('batterie', 'démarreur'), chargeur: duo('chargeur', 'téléphone'), externe: duo('batterie ext.', 'téléphone'), appareil: duo('alimentation', 'appareil'),
     lampe: <g><path d="M60,60 H260 V130 H60 Z" fill="none" stroke={ENCRE} strokeWidth="2.5"/><line x1="44" x2="76" y1="90" y2="90" stroke={ENCRE} strokeWidth="3"/><rect x="50" y="94" width="20" height="8" fill="#fff"/><line x1="52" x2="68" y1="100" y2="100" stroke={ENCRE} strokeWidth="6"/><circle cx="260" cy="95" r="16" fill="#fff" stroke={ENCRE} strokeWidth="2.5"/><path d="M249,84 l22,22 M271,84 l-22,22" stroke={ENCRE} strokeWidth="2"/><text x="60" y="150" textAnchor="middle" fontSize="13" fontWeight="700" fill={ENCRE}>pile</text><text x="260" y="150" textAnchor="middle" fontSize="13" fontWeight="700" fill={ENCRE}>lampe</text></g>,
     guirlande: <g><path d="M40,58 H270 M40,136 H270 M100,58 V136 M185,58 V136 M270,58 V136 M40,58 V136" fill="none" stroke={ENCRE} strokeWidth="2.5"/><rect x="24" y="78" width="32" height="36" rx="6" fill="#e0f2fe" stroke={ENCRE} strokeWidth="2"/>{[100, 185, 270].map(x => <circle key={x} cx={x} cy="97" r="13" fill="#fde047" stroke={ENCRE} strokeWidth="2.5"/>)}</g>,
@@ -226,9 +227,9 @@ export function SchemaSti1Circ(s) {
     mesures: <g><path d="M50,30 V130 H290" fill="none" stroke={ENCRE} strokeWidth="2"/><path d="M50,130 L250,50" stroke={GRIS} strokeWidth="2" strokeDasharray="6 4"/>{[[70, 122], [90, 114], [110, 106], [130, 98]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="5" fill={BLEU}/>)}<text x="56" y="40" fontSize="13" fontWeight="800" fill={ENCRE}>U (V)</text><text x="290" y="150" textAnchor="end" fontSize="13" fontWeight="800" fill={ENCRE}>I (A)</text></g>,
   }[s.objet];
   return (
-    <svg viewBox="0 0 320 196" role="img" aria-label={`${s.titre}. ${(s.lignes || []).join(', ')}`} style={{ width: '100%', maxWidth: 340, display: 'block', margin: '0 auto' }}>
+    <svg viewBox={`0 0 320 ${s.objet === 'libre' ? 148 + 18 * ((s.lignes || []).length - 1) : 196}`} role="img" aria-label={`${s.titre}. ${(s.lignes || []).join(', ')}`} style={{ width: '100%', maxWidth: 340, display: 'block', margin: '0 auto' }}>
       <text x="160" y="20" textAnchor="middle" fontSize="13.5" fontWeight="800" fill={ENCRE}>{s.titre}</text>
       {dessin}
-      {(s.lignes || []).map((l, i) => <text key={i} x="160" y={172 + i * 18} textAnchor="middle" fontSize="12.5" fill={GRIS}>{l}</text>)}
+      {(s.lignes || []).map((l, i) => <text key={i} x="160" y={(s.objet === 'libre' ? 138 : 172) + i * 18} textAnchor="middle" fontSize="12.5" fill={GRIS}>{l}</text>)}
     </svg>);
 }

@@ -123,7 +123,7 @@ function Train({ x1, y1, x2, y2, amp, fin = 1, coul, t, ep = 3, fleche = true })
 export function SceneParoi({ noms = {}, t, etroit, paroi = 'laine', milieux = ['local de répétition', 'salle d’étude'], mono = false, maxWidth = 540 }) {
   const id = useId().replace(/:/g, ''), w = paroi === 'laine' ? 104 : paroi === 'verre' ? 92 : 86, xg = 270 - w / 2, xd = 270 + w / 2, H = 270, P = [xg, 132];
   const c = mono ? { i: ENCRE, r: ENCRE, a: ENCRE, t: ENCRE } : { i: BLEU, r: ORANGE, a: ROUGE, t: VERT };
-  const eti = (x, y, k, anc) => noms[k] && <text x={x} y={y} textAnchor={anc} fontSize="17" fontWeight="800" fill={c[k]} {...lisible}>{noms[k]}</text>;
+  const eti = (x, y, k, anc) => noms[k] && <text x={x} y={y} textAnchor={anc} fontSize="19" fontWeight="800" fill={c[k]} {...lisible}>{noms[k]}</text>;
   return (
     <svg viewBox={`0 ${-haut(etroit)} 540 ${H + haut(etroit)}`} role="img" style={{ ...SVG, maxWidth, background: '#f8fafc' }} aria-label={`Une onde sonore arrive sur une paroi vue en coupe. Trois ondes en repartent : l’une revient vers la gauche, l’une s’éteint dans la paroi, la dernière sort à droite. Étiquettes : ${['i', 'r', 'a', 't'].map(k => noms[k]).filter(Boolean).join(', ') || 'aucune'}.`}>
       <defs><Motifs id={id}/><linearGradient id={`${id}v`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a5f3fc"/><stop offset="1" stopColor="#e0f2fe"/></linearGradient></defs>
@@ -139,7 +139,7 @@ export function SceneParoi({ noms = {}, t, etroit, paroi = 'laine', milieux = ['
       <Train x1={xg + 6} y1={P[1] + 6} x2={xd - 8} y2={P[1] + 6 + (w - 14) * 0.42} amp={9} fin={0.15} coul={c.a} t={t} ep={3}/>
       <Train x1={xd + 6} y1={P[1] + 6 + w * 0.42} x2={514} y2={P[1] + 6 + w * 0.42 + (508 - xd) * 0.2} amp={4} coul={c.t} t={t} ep={2.6}/>
       {eti(66, 34, 'i', 'start')}{eti(118, 216, 'r', 'start')}{eti(270, 112, 'a', 'middle')}{eti(xd + 24, 132, 't', 'start')}
-      <g fontSize="15.5" fontWeight="700" fill={GRIS}><text x={xg / 2} y="258" textAnchor="middle">{milieux[0]}</text><text x="270" y="258" textAnchor="middle">paroi</text><text x={(xd + 540) / 2} y="258" textAnchor="middle">{milieux[1]}</text></g>
+      <g fontSize="19" fontWeight="700" fill={GRIS}><text x={xg / 2} y="258" textAnchor="middle">{milieux[0]}</text><text x="270" y="258" textAnchor="middle">paroi</text><text x={(xd + 540) / 2} y="258" textAnchor="middle">{milieux[1]}</text></g>
     </svg>);
 }
 // Barre des trois parts, en % de l'intensité incidente ; val : { r, a, t } avec null pour une part à trouver
@@ -159,19 +159,19 @@ export function Bandes({ avant, apres = null, R = null, etroit, maxWidth = 560 }
   return (
     <svg viewBox={`0 ${-hautB(etroit)} 540 ${y1 + (R ? 68 : 44) + hautB(etroit)}`} role="img" style={{ ...SVG, maxWidth, background: '#f8fafc' }} aria-label={`Niveau sonore par bande de fréquences. ${M.BANDES.map((f, i) => `${f} hertz : ${nbf(avant[i], 0)} décibels dans le local${apres ? `, ${nbf(apres[i], 0)} chez le voisin` : ''}`).join(' ; ')}.`}>
       <rect x={x0} y={y0} width={x1 - x0} height={h} fill="#fff"/>
-      {suite(19).map(k => 5 * k).map(L => <g key={L}><path d={`M${x0},${Y(L)} H${x1}`} stroke={L % 10 ? '#e2e8f0' : '#94a3b8'}/>{L % 20 === 0 && <text x={x0 - 7} y={Y(L) + 5} textAnchor="end" fontSize="15" fill={ENCRE}>{L}</text>}</g>)}
+      {suite(19).map(k => 5 * k).map(L => <g key={L}><path d={`M${x0},${Y(L)} H${x1}`} stroke={L % 10 ? '#e2e8f0' : '#94a3b8'}/>{L % 20 === 0 && <text x={x0 - 7} y={Y(L) + 5} textAnchor="end" fontSize={etroit ? 19 : 15} fill={ENCRE}>{L}</text>}</g>)}
       {M.BANDES.map((f, i) => <g key={f}>
         <rect x={X(i) - 31} y={Y(avant[i])} width="28" height={y1 - Y(avant[i])} fill={BLEU} opacity="0.85"/>
         {apres && <rect x={X(i) + 3} y={Y(apres[i])} width="28" height={y1 - Y(apres[i])} fill={VERT}/>}
-        <text x={X(i) - 17} y={Y(avant[i]) - 5} textAnchor="middle" fontSize="15" fontWeight="800" fill={BLEU} {...lisible}>{nbf(avant[i], 0)}</text>
-        {apres && <text x={X(i) + 18} y={Y(apres[i]) - 5} textAnchor="middle" fontSize="15" fontWeight="800" fill={VERT} {...lisible}>{nbf(apres[i], 0)}</text>}
-        <text x={X(i)} y={y1 + 18} textAnchor="middle" fontSize="15" fill={ENCRE}>{f}</text>
-        {R && <text x={X(i)} y={y1 + 61} textAnchor="middle" fontSize="15" fontWeight="800" fill={ORANGE}>{nbf(R[i], 1)}</text>}
+        <text x={X(i) - 17} y={Y(avant[i]) - 5} textAnchor="middle" fontSize={etroit ? 19 : 15} fontWeight="800" fill={BLEU} {...lisible}>{nbf(avant[i], 0)}</text>
+        {apres && <text x={X(i) + 18} y={Y(apres[i]) - 5} textAnchor="middle" fontSize={etroit ? 19 : 15} fontWeight="800" fill={VERT} {...lisible}>{nbf(apres[i], 0)}</text>}
+        <text x={X(i)} y={y1 + 18} textAnchor="middle" fontSize={etroit ? 19 : 15} fill={ENCRE}>{f}</text>
+        {R && <text x={X(i)} y={y1 + 61} textAnchor="middle" fontSize={etroit ? 19 : 15} fontWeight="800" fill={ORANGE}>{nbf(R[i], 1)}</text>}
       </g>)}
       <path d={`M${x0},${y0} V${y1} H${x1}`} fill="none" stroke={ENCRE} strokeWidth="1.6"/>
-      <text x="8" y="20" fontSize="15" fontWeight="800" fill={ENCRE}>niveau sonore (dB)</text>
-      <g fontSize="15" fontWeight="800"><rect x="8" y="30" width="13" height="13" fill={BLEU}/><text x="27" y="42" fill={BLEU}>dans le local</text>{apres && <><rect x="142" y="30" width="13" height="13" fill={VERT}/><text x="161" y="42" fill={VERT}>chez le voisin</text></>}</g>
-      <text x={x1} y={y1 + 38} textAnchor="end" fontSize="15" fontWeight="800" fill={ENCRE}>fréquence f (Hz)</text>{R && <text x="8" y={y1 + 40} fontSize="15" fontWeight="800" fill={ORANGE}>affaiblissement R (dB)</text>}
+      <text x="8" y="20" fontSize={etroit ? 19 : 15} fontWeight="800" fill={ENCRE}>niveau sonore (dB)</text>
+      <g fontSize={etroit ? 19 : 15} fontWeight="800"><rect x="8" y="30" width="13" height="13" fill={BLEU}/><text x="27" y="42" fill={BLEU}>dans le local</text>{apres && <><rect x="142" y="30" width="13" height="13" fill={VERT}/><text x="161" y="42" fill={VERT}>chez le voisin</text></>}</g>
+      <text x={x1} y={y1 + 38} textAnchor="end" fontSize={etroit ? 19 : 15} fontWeight="800" fill={ENCRE}>fréquence f (Hz)</text>{R && <text x="8" y={y1 + 40} fontSize={etroit ? 19 : 15} fontWeight="800" fill={ORANGE}>affaiblissement R (dB)</text>}
     </svg>);
 }
 

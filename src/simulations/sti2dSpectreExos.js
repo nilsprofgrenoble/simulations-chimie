@@ -19,36 +19,32 @@ export const STI2SPEC_SIT = [
   // [FOND] [TIMB]
   { id: 'sti2spec-sapp-accordeur', domaine: DOM, niveau: 1, titre: 'L’écran d’un accordeur de guitare',
     construire: () => ({
-      enonce: 'Un guitariste joue la corde de la devant un accordeur électronique. L’écran affiche la note, une fréquence, une référence et l’état de la pile. Une aiguille indique si la corde est trop grave (à gauche) ou trop aiguë (à droite). La guitare pèse 2 kg.',
+      enonce: 'Un guitariste joue la corde de la devant un accordeur. L’écran affiche la note, une fréquence, une référence et l’état de la pile. Une aiguille indique trop grave à gauche, trop aiguë à droite. La guitare pèse 2 kg.',
       schema: { type: 'sti2Spec', vue: 'accordeur', titre: 'Écran de l’accordeur', note: 'LA₁', frequence: '107,0', reference: '110,0' },
       etapes: [
-        { id: 'grandeur', titre: 'La grandeur mesurée', q: 'Quelle grandeur l’accordeur mesure-t-il avec son micro ?', aide: 'L’unité est le hertz.',
-          o: [F('L’amplitude du son produit par la corde', 'Une amplitude mesurée par un micro s’exprimerait en volts.'), V('La fréquence du fondamental', 'Elle est en hertz et fixe la hauteur de la note.'), F('La période du son, en secondes', 'Une période ne s’exprime pas en hertz.')] },
-        { id: 'mesure', titre: 'Mesure ou référence ?', q: 'Quelle valeur correspond à la corde qui vient d’être jouée ?', aide: 'L’abréviation « réf. » signale la valeur à atteindre.',
-          o: [V('107,0 Hz', 'C’est la valeur affichée à côté du nom de la note.'), F('110,0 Hz', 'C’est la référence : la fréquence d’une corde bien accordée.'), F('80 %', 'C’est la charge de la pile.')] },
-        { id: 'ecart', titre: 'La corde est-elle juste ?', q: 'Que montre l’écran ?', aide: 'Regardez de quel côté penche l’aiguille.',
-          o: [F('La corde est bien accordée', 'L’aiguille serait au centre.'), F('La corde est trop aiguë', 'L’aiguille pencherait à droite.'), V('La corde est trop grave', 'L’aiguille penche à gauche : 107,0 Hz est inférieur à 110,0 Hz.')] },
-        { id: 'hauteur', titre: 'Le mot juste', q: 'Quelle qualité du son change quand le guitariste tend davantage la corde ?', aide: 'Un son est plus ou moins grave ou aigu.',
-          o: [F('Son timbre seulement', 'Le timbre distingue deux instruments qui jouent la même note.'), V('Sa hauteur', 'La fréquence du fondamental augmente : le son est plus aigu.'), F('Son volume', 'Il dépend de la force avec laquelle on pince la corde.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que mesure l’accordeur avec son micro ?', aide: 'L’écran indique une valeur en hertz.',
+          o: [F('La période de la corde, en secondes', 'L’écran n’affiche pas de durée.'), F('Le niveau du son, en décibels', 'Le niveau ne figure pas sur l’écran.'), V('La fréquence du fondamental, en Hz', 'C’est elle qui donne la hauteur du son.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle indication de l’écran est un piège : ce n’est pas la mesure ?', aide: 'Une valeur est mesurée, une autre est le but.',
+          o: [V('La fréquence de référence', 'C’est la valeur à atteindre.'), F('La fréquence mesurée', 'C’est la mesure de la corde.'), F('La position de l’aiguille', 'Elle compare mesure et référence.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment noter la mesure de la corde jouée ?', aide: 'Prenez la valeur mesurée, pas la référence.',
+          o: [F('f = 110,0 Hz', 'C’est la référence.'), V('f = 107,0 Hz', 'C’est la fréquence affichée pour la corde.'), F('T = 107,0 s', 'Une période en secondes ne s’écrit pas ainsi.')] },
       ],
-      retenir: ['La hauteur d’un son est la fréquence de son fondamental, en hertz.', 'Ne pas confondre valeur mesurée et valeur de référence.', 'Plus la fréquence est grande, plus le son est aigu.'],
+      retenir: ['La hauteur d’un son est la fréquence de son fondamental.', 'Ne pas confondre valeur mesurée et référence.'],
     }) },
   // [SPEC] [RANG]
   { id: 'sti2spec-sapp-legende', domaine: DOM, niveau: 1, titre: 'Compléter la légende d’un spectre',
     construire: () => ({
-      enonce: 'Un capteur de vibrations est collé sur le carter d’un ventilateur. Il délivre une tension périodique. Un technicien imprime son spectre d’amplitude, mais les légendes A, B, C et D sont effacées. Le ventilateur est gris et date de 2019.',
+      enonce: 'Un capteur collé sur un ventilateur délivre une tension périodique. Un technicien imprime son spectre d’amplitude, mais les légendes A, B, C et D sont effacées. Le ventilateur est gris, date de 2019 et pèse 3 kg.',
       schema: spec('Tension du capteur', [sp(son(50, [1, 0.5, 0.3], 0.7), 200, 50, 10, { lettres: [['A', 9, 0.86], ['B', 50, 1.09], ['C', 100, 0.64], ['D', 172, 0.1]] })]),
       etapes: [
-        { id: 'a', titre: 'La raie A', q: 'Quelle légende convient à la raie A ?', aide: 'Lisez sa fréquence sur l’axe horizontal.',
-          o: [F('Fondamental', 'Le fondamental n’est pas à 0 Hz.'), F('Harmonique de rang 1', 'Le rang 1 est le fondamental.'), V('Composante continue', 'Elle est à 0 Hz : elle ne varie pas dans le temps.')] },
-        { id: 'b', titre: 'La raie B', q: 'Quelle légende convient à la raie B ?', aide: 'C’est la première raie après 0 Hz ; les autres sont à deux fois et trois fois sa fréquence.',
-          o: [V('Fondamental', 'Sa fréquence est celle du signal.'), F('Valeur maximale du signal', 'Une raie donne l’amplitude d’une seule sinusoïde.'), F('Composante continue', 'Elle serait à 0 Hz.')] },
-        { id: 'c', titre: 'La raie C', q: 'Quelle légende convient à la raie C ?', aide: 'Comparez sa position à celle de la raie B.',
-          o: [F('Harmonique de rang 3', 'La raie de rang 3 est la suivante, à 150 Hz.'), V('Harmonique de rang 2', 'Sa fréquence est le double de celle du fondamental.'), F('Fondamental', 'Le fondamental est la raie B.')] },
-        { id: 'd', titre: 'L’axe D', q: 'Quelle grandeur faut-il écrire le long de l’axe horizontal, près de D ?', aide: 'Un spectre n’a pas d’axe des temps.',
-          o: [F('Le temps, en millisecondes', 'C’est l’axe de la courbe du signal, pas du spectre.'), F('L’amplitude, en volts', 'C’est l’axe vertical.'), V('La fréquence, en hertz', 'La position d’une raie donne sa fréquence.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que veut-on retrouver ?', aide: 'Les légendes d’un spectre.',
+          o: [V('Le nom des raies et de l’axe', 'On identifie les éléments du spectre.'), F('La masse du ventilateur, en kg', 'La masse ne figure pas sur un spectre.'), F('La puissance du moteur, en watts', 'Le spectre ne la donne pas.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée ne sert pas à nommer les raies ?', aide: 'Les raies se repèrent par leur fréquence.',
+          o: [F('La position des raies', 'Elle donne leur fréquence.'), V('L’année 2019 du ventilateur', 'Elle ne change pas le spectre.'), F('La hauteur des raies', 'Elle donne leur amplitude.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment traduire la raie à 0 Hz ?', aide: 'Une tension qui ne varie pas.',
+          o: [F('Un harmonique de rang 1, en Hz', 'Le rang 1 est le fondamental, à 50 Hz.'), F('Le fondamental, en V', 'Le fondamental est la première raie non nulle.'), V('Une composante continue, en V', 'La raie à 0 Hz est la valeur moyenne.')] },
       ],
-      retenir: ['Axe horizontal : fréquence. Axe vertical : amplitude.', 'Raie à 0 Hz : composante continue.', 'Les harmoniques sont aux multiples entiers de la fréquence du fondamental.'],
+      retenir: ['Horizontal : la fréquence. Vertical : l’amplitude.', 'Les harmoniques sont aux multiples entiers du fondamental.'],
     }) },
 ];
 
@@ -56,18 +52,12 @@ const FLUTE = son(440, [1, 0.5, 0.2]), DIAPASON = son(440, [1]);
 export const STI2SPEC_ANA = [
   // [TIMB] [SPEC]
   { id: 'sti2spec-ana-diapason', domaine: DOM, titre: 'Le diapason et la flûte',
-    enonce: 'Un diapason et une flûte jouent la même note, un la₃. Un micro relié à un analyseur donne leurs spectres.',
+    enonce: 'Un micro relié à un analyseur donne le spectre d’un diapason jouant un la₃. On remplace le diapason par une flûte jouant la même note.',
     schema: spec('En haut, le diapason ; en bas, la flûte', [sp(DIAPASON, 1760, 440, 110, { h: 96, pas: 0.4, fin: 0.2 }), sp(FLUTE, 1760, 440, 110, { h: 96, pas: 0.4, fin: 0.2 })]),
-    q: 'Comment comparer ces deux sons ?', options: [
-      F('Même timbre, mais la flûte est plus aiguë', 'Les deux fondamentaux sont à 440 Hz.'),
-      V('Même hauteur, mais des timbres différents', 'Même fondamental, harmoniques différents.'),
-      F('Même hauteur et même timbre, car c’est la même note', 'La flûte a des harmoniques, pas le diapason.'),
-    ],
+    q: 'Que devient le spectre ?', options: [
+      F('Le fondamental monte en fréquence', 'La note est la même.'), V('Des harmoniques apparaissent', 'Le fondamental ne bouge pas.'), F('Le spectre ne change pas', 'Le timbre diffère.')],
     justification: { q: 'Pourquoi ?', options: [
-      F('la flûte a plus de raies, donc une fréquence plus élevée', 'La hauteur ne dépend que du fondamental.'),
-      F('les raies les plus hautes ont la même amplitude', 'Cela ne dit rien de la hauteur ni du timbre.'),
-      V('les fondamentaux sont à la même fréquence, les harmoniques diffèrent', 'Le son du diapason est pur, celui de la flûte est complexe.'),
-    ] } },
+      F('un instrument à vent décale toujours son fondamental', 'La note fixe le fondamental.'), V('même hauteur, mais un autre timbre', 'Les harmoniques donnent le timbre.'), F('une flûte joue plus fort, donc forcément plus aigu', 'L’intensité ne change pas la hauteur.')] } },
   // [DEC] [SPEC]
   { id: 'sti2spec-ana-chargeur', domaine: DOM, titre: 'La tension d’un chargeur usé',
     enonce: 'La tension de sortie d’un chargeur devrait être parfaitement continue. En vieillissant, elle s’est mise à onduler. Un analyseur donne son spectre.',
@@ -84,7 +74,7 @@ export const STI2SPEC_ANA = [
     ] } },
   // [FOND] [TIMB]
   { id: 'sti2spec-ana-recul', domaine: DOM, titre: 'L’avertisseur de recul',
-    enonce: 'L’avertisseur de recul d’un camion émet un son pur. Le constructeur prépare un second modèle, plus grave, qui émet lui aussi un son pur de même amplitude.',
+    enonce: 'L’avertisseur de recul d’un camion émet un son pur. Le constructeur le remplace par un modèle plus grave, qui émet aussi un son pur de même amplitude.',
     schema: spec('Modèle actuel', [sp(son(1250, [1]), 2500, 500, 250)]),
     q: 'Comment le spectre du second modèle diffère-t-il ?', options: [
       F('La raie est au même endroit, mais elle est plus basse', 'La hauteur d’une raie est son amplitude, inchangée ici.'),
@@ -117,51 +107,39 @@ export const STI2SPEC_VAL = [
   P({ id: 'sti2spec-val-multiple', domaine: DOM, niveau: 2, titre: 'Un harmonique à 250 Hz ?', plausible: false,
     enonce: 'Un technicien analyse le ronflement d’un transformateur. La période du signal correspond à une fréquence de 100 Hz. Il relève aussi une petite raie à 250 Hz et écrit : « 250 Hz est un harmonique du ronflement ».',
     schema: spec('Bruit relevé près du transformateur', [{ type: 'spectre', raies: [{ f: 100, a: 1 }, { f: 200, a: 0.6 }, { f: 250, a: 0.2 }, { f: 300, a: 0.3 }], fMax: 400, pasF: 100, finF: 50, aMax: 1.2, pas: 0.2, fin: 0.1 }]),
-    reperes: [['Fréquence du ronflement', '100 Hz'], ['Raie étudiée', '250 Hz'], ['Rang', 'n = frac(f_n|f)']],
+    reperes: [['Harmonique', 'multiple entier du fondamental'], ['Bruit de fond', 'raies sans lien avec le signal']],
     estimation: { q: 'Quel rang trouve-t-on pour la raie à 250 Hz ?', aide: 'Divisez 250 par 100.', conclusion: 'n = frac(250|100) = 2,5 : ce n’est pas un nombre entier.', options: [
       F('2, qui est bien entier', 'Le rang 2 est à 200 Hz.'),
       F('3, qui est bien entier', 'Le rang 3 est à 300 Hz.'),
       V('2,5, qui n’est pas entier', '250 divisé par 100.'),
     ] },
     ver: 'Un harmonique a une fréquence multiple entier de celle du signal. La raie à 250 Hz vient d’une autre source.',
-    q2: 'Quelle raie serait un harmonique de ce ronflement ?',
-    options: [
-      V('une raie à 400 Hz', '400 = 4 × 100 : rang 4.'),
-      F('une raie à 150 Hz', '150 n’est pas un multiple entier de 100.'),
-      F('une raie à 50 Hz', 'Un harmonique est à une fréquence supérieure à celle du fondamental.'),
-    ] }),
+    q2: 'Quelle erreur le technicien fait-il ?',
+    options: [F('Il confond la période avec la fréquence', 'La fréquence est bien utilisée.'), V('Il appelle harmonique un rang non entier', 'Un harmonique a un rang entier.'), F('Il prend la raie principale pour du bruit', 'La raie à 100 Hz est bien le ronflement.')] }),
   // [FOND] [TIMB]
   P({ id: 'sti2spec-val-corde', domaine: DOM, niveau: 2, titre: 'Une corde de violon bien accordée ?', plausible: false,
     enonce: 'La corde de la d’un violon doit donner une note de fréquence 440 Hz. Un élève mesure la période du son : 2,5 ms. Il annonce : « la corde est accordée ». L’orchestre tolère un écart de 2 Hz.',
     schema: { type: 'sti2Spec', vue: 'signal', titre: 'Son de la corde', panneaux: [sg(son(400, [1, 0.6, 0.3]), 0.010, 0.001, { finT: 0.0005 })] },
-    reperes: [['Note attendue', '440 Hz'], ['Période mesurée', '2,5 ms = 0,0025 s'], ['Écart toléré', '2 Hz']],
+    reperes: [['Note la du diapason', '440 Hz, référence des musiciens'], ['Fréquence', 'nombre de périodes par seconde']],
     estimation: { q: 'Quelle est la fréquence de cette corde ?', aide: 'f = frac(1|T), avec T en secondes.', conclusion: 'f = frac(1|0,0025) = 400 Hz.', options: [
       F('environ 440 Hz', 'La période serait un peu plus courte : environ 2,3 ms.'),
       V('environ 400 Hz', '1 divisé par 0,0025.'),
       F('environ 250 Hz', 'La période serait de 4 ms.'),
     ] },
     ver: 'La corde donne 400 Hz au lieu de 440 Hz : l’écart de 40 Hz dépasse largement les 2 Hz tolérés. La corde est trop grave.',
-    q2: 'Qu’est-ce qui n’est pas correct dans ce son ?',
-    options: [
-      F('son timbre, à cause des harmoniques', 'Les harmoniques sont normaux pour un violon.'),
-      F('son amplitude, qui est trop faible', 'L’amplitude n’intervient pas dans l’accord.'),
-      V('sa hauteur, qui est trop grave', '400 Hz au lieu de 440 Hz.'),
-    ] }),
+    q2: 'Quelle erreur l’élève fait-il ?',
+    options: [F('Il confond la fréquence avec l’amplitude', 'Il a bien mesuré une durée.'), F('Il mesure une période deux fois trop petite', 'La période est bien de 2,5 ms.'), V('Il n’a pas converti la période en fréquence', 'La fréquence vaut 400 Hz, pas 440.')] }),
   // [TRANS]
   P({ id: 'sti2spec-val-enregistreur', domaine: DOM, niveau: 2, titre: 'L’enregistreur d’un ornithologue', plausible: false,
     enonce: 'Un ornithologue veut enregistrer un chant d’oiseau sans changer son timbre. Le fondamental est à 3000 Hz et le chant contient des harmoniques jusqu’au rang 3. Son vieil enregistreur garde les fréquences de 100 Hz à 7000 Hz. Il affirme : « 3000 Hz est dans l’intervalle, donc tout va bien ».',
     schema: spec('Spectre du chant', [sp(son(3000, [1, 0.4, 0.2]), 12000, 3000, 1000)]),
-    reperes: [['Fondamental', '3000 Hz'], ['Harmoniques', 'rangs 2 et 3'], ['Enregistreur', '100 Hz à 7000 Hz']],
+    reperes: [['Harmonique de rang 3', 'trois fois le fondamental'], ['Timbre', 'dépend des harmoniques présents']],
     estimation: { q: 'Quelle est la plus haute fréquence à enregistrer ?', aide: 'f_n = n × f, pour le rang le plus élevé.', conclusion: 'f₃ = 3 × 3000 = 9000 Hz : c’est au-delà de 7000 Hz.', options: [
       F('3000 Hz', 'C’est la fréquence du fondamental seulement.'),
       F('6000 Hz', 'C’est l’harmonique de rang 2.'),
       V('9000 Hz', 'C’est l’harmonique de rang 3.'),
     ] },
     ver: 'L’harmonique de rang 3, à 9000 Hz, est perdu : le timbre du chant est modifié. L’enregistreur ne suffit pas.',
-    q2: 'Quel intervalle minimal faut-il ?',
-    options: [
-      F('de 100 Hz à 3000 Hz', 'Les harmoniques seraient perdus.'),
-      V('de 3000 Hz à 9000 Hz', 'De la première raie à la dernière.'),
-      F('de 6000 Hz à 9000 Hz', 'Le fondamental serait perdu.'),
-    ] }),
+    q2: 'Quelle erreur l’ornithologue fait-il ?',
+    options: [V('Il oublie les harmoniques du chant', 'Ils dépassent la limite de l’appareil.'), F('Il confond le fondamental avec le bruit', 'Le fondamental est bien identifié.'), F('Il choisit un intervalle beaucoup trop large', 'L’intervalle est au contraire trop étroit.')] }),
 ];
