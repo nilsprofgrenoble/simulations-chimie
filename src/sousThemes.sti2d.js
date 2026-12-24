@@ -41,6 +41,8 @@ export default {
       refs: ['37:prevoir:sti2iso-ana-fenetre', '37:prevoir:sti2iso-ana-basses', '77:plausible:sti2iso-val-oeufs', '77:plausible:sti2iso-val-cinema', '36:sti2iso-calcul'] },
   ],
   'sti2-electrique': [
+    { id: 'sti2tptf-mesure', nom: 'TP : le transformateur', capacite: 'Mesurer le rendement et le rapport de transformation d’un transformateur monophasé.',
+      refs: ['34:sti2tptf-sapp-chargeur', '34:sti2tptf-sapp-sonnette', '37:prevoir:sti2tptf-ana-continu', '37:prevoir:sti2tptf-ana-charge', '37:prevoir:sti2tptf-ana-elev', '37:prevoir:sti2tptf-ana-vide', '77:plausible:sti2tptf-val-eta', '77:plausible:sti2tptf-val-m', '77:plausible:sti2tptf-val-u', '36:sti2tptf-rapport', '36:sti2tptf-rendement'] },
     { id: 'sti2puis-mesurer', nom: 'Puissance active et puissance apparente', capacite: 'Mesurer une puissance active P et apparente S en régime sinusoïdal.',
       refs: ['34:sti2puis-sapp-plaque', '34:sti2puis-sapp-mesures', '37:prevoir:sti2puis-ana-compteur', '77:plausible:sti2puis-val-cable'] },
     { id: 'sti2puis-facteur', nom: 'Facteur de puissance', capacite: 'Calculer le facteur de puissance k = P/S d’un récepteur en régime sinusoïdal.',
