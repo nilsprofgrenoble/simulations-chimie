@@ -205,13 +205,18 @@ const CHAPITRES_TSTI2D = [
   { id: 'sti2-son', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '🔊 Ondes sonores', sims: [474, 475, 476], domaines: ['Spectre d’un signal périodique (Tle STI2D)', 'Niveau sonore et audition (Tle STI2D)', 'Isolation acoustique (Tle STI2D)'] },
   { id: 'sti2-em', niveau: 'TSTI2D', rubrique: 'Ondes et signaux', label: '📡 Ondes électromagnétiques', sims: [482], domaines: ['Ondes électromagnétiques et antennes (Tle STI2D)'] },
 ];
+// ─── Première STL, biochimie-biologie (enseignement commun aux deux séries de STL), EN PRÉPARATION : visible du seul administrateur (src/niveauxBrouillon.js) ───
+// Pilote du 24 déc. 2026. Identifiants « bb1-… », à ne jamais renommer.
+const CHAPITRES_1BB = [
+  { id: 'bb1-nutrition', niveau: '1BB', rubrique: 'Biochimie-biologie', label: '🍞 Nutrition : la digestion', sims: [503], domaines: ['Digestion enzymatique (1re STL biochimie-biologie)'] },
+];
 // Niveaux en préparation (absents de NIVEAUX_CHAPITRES : ni accueil, ni « Je m'entraîne », ni choix de niveau de Mes classes ; menu de l'administrateur seulement)
-export const NIVEAUX_EN_PREPARATION = [];   // vide depuis le 21 déc. 2026 (TSTI2D publiée)
+export const NIVEAUX_EN_PREPARATION = [{ key: '1BB', label: '1STL Biochimie-biologie' }];
 // Tous les niveaux connus (titres de chapitre, tests)
 export const TOUS_LES_NIVEAUX = [...NIVEAUX_CHAPITRES, ...NIVEAUX_EN_PREPARATION];
 
 // Liste complète (scripts, tests) et liste vue dans cet onglet : les chapitres d'un niveau en préparation n'y sont que pour l'administrateur
-export const TOUS_LES_CHAPITRES = [...CHAPITRES_PUBLIES, ...CHAPITRES_1STI2D, ...CHAPITRES_TSTI2D];
+export const TOUS_LES_CHAPITRES = [...CHAPITRES_PUBLIES, ...CHAPITRES_1STI2D, ...CHAPITRES_TSTI2D, ...CHAPITRES_1BB];
 // aVenir : chapitre du programme pas encore écrit (ni simulation ni exercices) : absent du menu, de l'accueil et de Mes classes jusqu'à son premier contenu (retirer alors la clé aVenir)
 export const CHAPITRES = TOUS_LES_CHAPITRES.filter(c => (BROUILLONS_OUVERTS || !niveauEnPreparation(c.niveau)) && !c.aVenir);
 // Thèmes d'exercices propres à un niveau en préparation, cachés ici (vide pour l'administrateur et dans les scripts) : les listes d'exercices les retirent

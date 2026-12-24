@@ -93,6 +93,7 @@ const SimulationEnergieSti1 = paresseux(() => import("./simulations/Sti1Enj"), "
 const SimulationRotationSti2 = paresseux(() => import("./simulations/Sti2Rot"), "SimulationRotationSti2");
 const SimulationEtatSti2 = paresseux(() => import("./simulations/Sti2Etat"), "SimulationEtatSti2");
 const SimulationRessortSti1 = paresseux(() => import("./simulations/Sti1Res"), "SimulationRessortSti1");
+const SimulationAmylase = paresseux(() => import("./simulations/BbAmylase"), "SimulationAmylase");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1067,6 +1068,7 @@ const SIMULATIONS = [
   { id:476, label:"Isolation acoustique : réfléchir, absorber, transmettre", niveau:"TSTI2D", icon:"🧱", color:"#b45309", component: SimulationIsolationSti2d },   // Tle STI2D
   { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D
   { id:502, label:"L’énergie d’un ressort : lancer un chariot", niveau:"1STI2D", icon:"🚀", color:"#6d28d9", component: SimulationRessortSti1 },   // 1re STI2D
+  { id:503, label:"La digestion de l’amidon par l’amylase", niveau:"1BB", icon:"🧬", color:"#2b5f9a", component: SimulationAmylase },   // 1re STL biochimie-biologie, niveau en préparation (src/niveauxBrouillon.js)
   { id:467, label:"Chaleur, glaçon et changement d’état : capacité thermique et énergie massique", niveau:"1STI2D", icon:"🧊", color:"#b45309", component: SimulationChaleurSti1 },   // 1re STI2D
   { id:470, label:"Principe fondamental de la dynamique : accélération et résistance de l’air", niveau:"TSTI2D", icon:"🚗", color:"#0369a1", component: SimulationPfdSti2d },   // Tle STI2D
   { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026
@@ -1086,6 +1088,7 @@ const MENUS_ENTETE = [
   { key: "1G", label: "1G" },
   { key: "1STL", label: "1STL" },
   { key: "1STI2D", label: "1STI2D" },
+  { key: "1BB", label: "1STL Biochimie-biologie" },   // niveau en préparation : administrateur seulement (src/niveauxBrouillon.js)
   { key: "TG", label: "TG" },
   { key: "TSTL", label: "TSTL" },
   { key: "TSTI2D", label: "TSTI2D" },   // même plan que TG et TSTL (Nils, 21 déc.)
@@ -1466,7 +1469,7 @@ export default function App() {
               </span>
             </h1>
             {/* Niveau de la simulation (champ « niveau » de SIMULATIONS), en petit sous le titre ; rien pour les pages et outils (niveau COMPTE, COMP) */}
-            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', '1STI2D', 'TSTI2D'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>{ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau ${active.niveau}`}</div>}
+            {['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS', '1STI2D', 'TSTI2D', '1BB'].includes(active.niveau) && <div className="barre-titre-niveau" aria-label={ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau : ${active.niveau}`} style={{ display: 'inline-block', marginTop: 6, padding: '2px 10px', borderRadius: 999, background: '#e3ebf6', color: '#334155', fontSize: 13, fontWeight: 700, fontFamily: "'Nunito', sans-serif", lineHeight: 1.5 }}>{ARDUINO_SERIE[active.id] ? 'Pour tous les niveaux' : `Niveau ${active.niveau === '1BB' ? '1STL Biochimie-biologie' : active.niveau}`}</div>}
             {/* « Avant de commencer : n notions à vérifier › » : ouvre la page du thème sur la carte de la simulation (src/LigneAvantCommencer.jsx) ; administrateur seulement tant que THEMES_VISIBLES est false */}
             {/* pas de ligne sur les pages (COMPTE) ni sur les outils (OUTIL : simulateur de titrages…), qui n'ont pas de prérequis à vérifier (Nils, 21 déc. 2026) */}
             {themesOuverts(adminConnecte) && active.niveau !== 'COMPTE' && active.niveau !== 'OUTIL' && <LigneAvantCommencer id={activeId} naviguer={naviguer} />}

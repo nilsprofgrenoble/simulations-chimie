@@ -24,10 +24,11 @@ import st_tg_chimie from './sousThemes.tg-chimie.js';
 import st_tg_physique_b from './sousThemes.tg-physique-b.js';
 import st_tstl_a from './sousThemes.tstl-a.js';
 import st_tstl_b from './sousThemes.tstl-b.js';
+import st_1bb from './sousThemes.1bb.js';
 import st_sti2d from './sousThemes.sti2d.js';
 
 export const SOUS_THEMES = {
-  ...evolution1g, ...composition, ...etatFinal, ...signaux, ...ondes,
+  ...st_1bb, ...evolution1g, ...composition, ...etatFinal, ...signaux, ...ondes,
   ...st_1g_chimie, ...st_1g_meca_elec, ...st_1g_ondes, ...st_2gt_matiere, ...st_2gt_physique_a, ...st_2gt_physique_b, ...st_bts_a, ...st_bts_b, ...st_tg_physique_a, ...st_tg_chimie, ...st_tg_physique_b, ...st_sti2d, ...st_tstl_a, ...st_tstl_b,
   'tstl-fluides': [
     { id: 'debit', nom: 'Le débit d’un liquide', capacite: 'Relier débit massique, débit volumique et masse volumique ; changer d’unité.',

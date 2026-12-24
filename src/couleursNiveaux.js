@@ -9,6 +9,7 @@ const PALETTE = {
   TSTI2D:   { carte: ['#b4382c', '#ffffff'], menu: ['#f8d5d0', '#de8378'] },
   '1G':     { carte: ['#8fd14f', '#14300a'], menu: ['#ecf8e0', '#b5de8a'] },
   TG:       { carte: ['#1f7a45', '#ffffff'], menu: ['#d2ecda', '#73b98e'] },
+  '1BB':    { carte: ['#7cc7c0', '#06302c'], menu: ['#e4f5f3', '#a5d8d2'] },   // en préparation
   BTS:      { carte: ['#5b4bdb', '#ffffff'], menu: ['#eeecfc', '#bab2f0'] },
 };
 const couleurs = k => PALETTE[k] || { carte: ['#475569', '#ffffff'], menu: ['#ffffff', '#cbd5e1'] };
