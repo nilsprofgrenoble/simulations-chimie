@@ -5200,5 +5200,16 @@
  "77:plausible:sti1tpus-val-lambda": "VAL1305",
  "77:plausible:sti1tpus-val-echo": "VAL1306",
  "36:sti1tpus-retard": "REA534",
- "36:sti1tpus-echo": "REA535"
+ "36:sti1tpus-echo": "REA535",
+ "34:sti1tpen-sapp-couveuse": "SAPP1211",
+ "34:sti1tpen-sapp-frigo": "SAPP1212",
+ "37:prevoir:sti1tpen-ana-dehors": "ANA2152",
+ "37:prevoir:sti1tpen-ana-double": "ANA2153",
+ "37:prevoir:sti1tpen-ana-courbe": "ANA2154",
+ "37:prevoir:sti1tpen-ana-sonde": "ANA2155",
+ "77:plausible:sti1tpen-val-kelvin": "VAL1307",
+ "77:plausible:sti1tpen-val-flux": "VAL1308",
+ "77:plausible:sti1tpen-val-r": "VAL1309",
+ "36:sti1tpen-bilan": "REA536",
+ "36:sti1tpen-chauffe": "REA537"
 }

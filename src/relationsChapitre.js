@@ -875,6 +875,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "E_m = E_c + E_p",
   ],
   'sti1-interne': [
+    "R_th = (θ_int − θ_ext) divisé par Φ",
     "T = θ + 273,15",
     "ΔU = m·c·(T_f − T_i)",
     "c = frac(ΔU|m·(T_f − T_i))",
