@@ -387,6 +387,7 @@ const SimulationDsc = paresseux(() => import("./simulations/Dsc"), "SimulationDs
 const SimulationStructPoly = paresseux(() => import("./simulations/StructPoly"), "SimulationStructPoly");
 const SimulationPolymerisation = paresseux(() => import("./simulations/Polymerisation"), "SimulationPolymerisation");
 const SimulationChateauLabo = paresseux(() => import("./simulations/ChateauLabo"), "SimulationChateauLabo");
+const SimulationRegulTempLabo = paresseux(() => import("./simulations/RegulTempLabo"), "SimulationRegulTempLabo");
 const SimulationSimulateurTitrage = paresseux(() => import("./simulations/SimulateurTitrage"), "SimulateurTitrage");   // outil 436 : simulateur de titrages (logiciel paramétrable, sans parcours)
 const SimulationCompMethodes = paresseux(() => import("./simulations/CompMethodes"), "SimulationCompMethodes");
 const SimulationBudgetIncertitude = paresseux(() => import("./simulations/BudgetIncertitude"), "SimulationBudgetIncertitude");
@@ -1049,6 +1050,7 @@ const SIMULATIONS = [
   { id:470, label:"Principe fondamental de la dynamique : accélération et résistance de l’air", niveau:"TSTI2D", icon:"🚗", color:"#0369a1", component: SimulationPfdSti2d },   // Tle STI2D
   { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026
   { id:442, label:"Linéarité d’une méthode : écart à la droite et test de Fisher", niveau:"BTS", icon:"📈", color:"#0369a1", component: SimulationLinearite },
+  { id:492, label:"L’enceinte chauffée du labo : modèle et mesure", niveau:"TSTL", icon:"🌡️", color:"#0369a1", component: SimulationRegulTempLabo },
   { id:435, label:"Le château d’eau du labo : modèle et mesure", niveau:"TSTL", icon:"🚰", color:"#0369a1", component: SimulationChateauLabo },
   { id:439, label:"Choisir sa polymérisation : polyaddition ou polycondensation", niveau:"BTS", icon:"🔗", color:"#15803d", component: SimulationPolymerisation },
   { id:438, label:"De la structure aux propriétés : thermoplastique, élastomère, thermodurcissable", niveau:"BTS", icon:"🕸️", color:"#7c3aed", component: SimulationStructPoly },

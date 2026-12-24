@@ -24,7 +24,7 @@ export const NIVEAUX_CHAPITRES = [
 
 // Champ facultatif « simsAudela » d'un chapitre : ids de simulations (déjà dans « sims ») rangées dans un bloc replié « Pour aller plus loin » du menu et de la page du chapitre (illustrations supplémentaires d'un même point du programme).
 // Simulations temporairement masquées du menu et de l'accueil (accessibles par ?sim=N) ; vide = tout est visible
-export const SIMS_HORS_MENU = new Set([435]);   // 435 : château d’eau, ouverte depuis la page Arduino (« Comparer à un modèle ») ; hors du menu Régulation (Nils, 16 déc. 2026)
+export const SIMS_HORS_MENU = new Set([435, 492]);   // 492 : enceinte chauffée, même principe ; 435 : château d’eau, ouverte depuis la page Arduino (« Comparer à un modèle ») ; hors du menu Régulation (Nils, 16 déc. 2026)
 
 const CHAPITRES_PUBLIES = [
   // 2GT : ordre du programme (Mesure, Constitution et transformations, Mouvement, Ondes)
@@ -119,7 +119,7 @@ const CHAPITRES_PUBLIES = [
   { id: 'tstl-mesure', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', label: '📏 Mesure et incertitudes', sims: [78, 460], domaines: ['Mesure et incertitudes'], hors: ['37:relation:incertitude-type-A', '37:relation:compatibilite'] },
   { id: 'tstl-signaux', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux d’information : analyse et contrôle', label: '📡 Transmission de signaux numériques', sims: [8, 15, 33, 316, 317, 315], domaines: ['Transmission de signaux numériques', 'Filtrage et amplification de tension'] },
   { id: 'tstl-controle', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux d’information : analyse et contrôle', label: '🧲 Contrôle des systèmes', sims: [46, 44, 45], domaines: ['Contrôle des systèmes'], hors: ['37:prevoir:ctl-prev-ultrasons-temperature'] },
-  { id: 'tstl-regulation', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux d’information : analyse et contrôle', label: '⚙️ Régulation', sims: [429, 435, 5, 6, 384], domaines: ['Régulation', 'Régulation d’un bain chauffé : procédé stable et critères', 'Château d’eau : modèle et mesure'], ajouts: ['37:algorithme:algo-entre-seuils', '37:algorithme:algo-pourquoi-deux'] },
+  { id: 'tstl-regulation', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux d’information : analyse et contrôle', label: '⚙️ Régulation', sims: [429, 435, 492, 5, 6, 384], domaines: ['Régulation', 'Régulation d’un bain chauffé : procédé stable et critères', 'Château d’eau : modèle et mesure'], ajouts: ['37:algorithme:algo-entre-seuils', '37:algorithme:algo-pourquoi-deux'] },
   { id: 'tstl-thermique', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux d’énergie : conversions et transferts', label: '🔥 Transferts thermiques', sims: [31, 32, 30, 89], domaines: ['Transferts thermiques', 'Machines thermiques'] },
   { id: 'tstl-fluides', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux de matière : transport et transformation', label: '💧 Transport des fluides', sims: [26, 27, 28, 17], domaines: ['Transport des fluides'] },
   { id: 'tstl-distillation', niveau: 'TSTL', rubrique: 'SPCL · Systèmes et procédés', sousRubrique: 'Flux de matière : transport et transformation', label: '🧪 Distillation', sims: [42, 41, 43], domaines: ['Distillation'] },
