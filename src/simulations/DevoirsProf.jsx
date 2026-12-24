@@ -17,6 +17,7 @@ import { MenuContexte } from "./ExplorateurDocuments";
 import { useProfsClasse, auteurDevoir, estMonDevoir } from "../equipeClasse";
 import { estParcours } from "../parcoursDS";
 import { SaisieParcours, lireParcours, SuiviParcours, DifficultesParcours, imprimerParcours } from "./ParcoursDS";
+import { BilanDS } from "./BilanDS";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « DEVOIRS » du suivi professeur : créer un devoir pour la classe choisie (titre, exercices, date limite),
@@ -327,6 +328,10 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
             {estParcours(d) && <details style={{ marginTop: 6 }} data-a-reprendre>
               <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#0b4f94' }}>À reprendre en classe avant le contrôle</summary>
               <DifficultesParcours d={d} eleves={s.parEleve.map(x => x.eleve)} lignes={lignes} carnet={carnetD} par={par} />
+            </details>}
+            {estParcours(d) && <details style={{ marginTop: 6 }} data-apres-ds>
+              <summary style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: '#0b4f94' }}>Après le DS : la préparation a-t-elle servi ?</summary>
+              <BilanDS d={d} eleves={s.parEleve.map(x => x.eleve)} lignes={lignes} />
             </details>}
           </div>);
       })}
