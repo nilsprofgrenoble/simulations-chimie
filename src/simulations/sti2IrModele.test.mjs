@@ -1,0 +1,10 @@
+import assert from 'node:assert';
+import * as M from './sti2IrModele.js';
+assert.equal(M.recu('infrarouge', 'aucun', 1), M.MESSAGE);
+assert.equal(M.recu('infrarouge', 'carton', 1), '— — — —');
+assert.equal(M.recu('radio', 'mur', 3), M.MESSAGE);
+assert.equal(M.recu('fibre', 'aucun', 50), M.MESSAGE);
+assert.equal(M.recu('fibre', 'fibre pliée', 50), '— — — —');
+assert.ok(Math.abs(M.lambda(300) - 1) < 1e-9);
+for (const g of ['support', 'duree', 'bits', 'lambda']) for (let i = 0; i < 300; i++) assert.ok(M.tirageDefi(g).vrai);
+console.log('OK sti2IrModele');
