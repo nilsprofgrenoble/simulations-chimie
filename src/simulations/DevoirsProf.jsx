@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { KIT, styleBouton, styleBoite } from "../commun";
 import { useCarnet, nomAffiche } from "../carnetEleves";
-import { rest } from "../serveur";
+import { rest, useSession } from "../serveur";
 import { lireDevoirs } from "../devoirsServeur";
 import { ORDRE_DOMAINES } from "./ordreDomaines";
 import { catalogueDevoirs } from "./catalogue";
@@ -18,6 +18,7 @@ import { useProfsClasse, auteurDevoir, estMonDevoir } from "../equipeClasse";
 import { estParcours } from "../parcoursDS";
 import { SaisieParcours, lireParcours, SuiviParcours, DifficultesParcours, imprimerParcours } from "./ParcoursDS";
 import { BilanDS } from "./BilanDS";
+import ModeEmploiDS from "./ModeEmploiDS";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  ONGLET « DEVOIRS » du suivi professeur : créer un devoir pour la classe choisie (titre, exercices, date limite),
@@ -59,6 +60,9 @@ const API_SERVEUR = {
   supprimer: id => rest(`devoirs?id=eq.${id}`, { method: 'DELETE' }),
 };
 export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supprimerTP, filtre = 'tous', barre, sansCorrection, api = API_SERVEUR, suiviOuvert = false, simple = false }) {
+  const admin = !!useSession()?.profil?.admin;   // mode d’emploi « contrôle en 3 parcours » : administrateur seulement pour l’instant
+  const [modeEmploi, setModeEmploi] = useState(false);
+  const fermerModeEmploi = useCallback(() => setModeEmploi(false), []);
   const carnetD = useCarnet();
   const [devoirs, setDevoirs] = useState(null), [dispo, setDispo] = useState(true), [cible, setCible] = useState(true);
   const [titre, setTitre] = useState(preset?.titre || ''), [echeance, setEcheance] = useState(preset?.echeance || ''), [choix, setChoix] = useState(preset?.cles || []), [recherche, setRecherche] = useState('');
@@ -202,7 +206,9 @@ export function DevoirsProf({ classe, eleves, lignes, preset, tp, ouvrirTP, supp
             </div>
           </details>
           : <><button type="button" data-nouveau-parcours onClick={() => { setEnParcours(true); setOuvert(true); }} style={{ ...styleBouton(false, '#0b4f94'), marginLeft: 'auto' }}>Préparer un contrôle (3 parcours)</button><button type="button" aria-expanded={ouvert} aria-controls="form-devoir" onClick={() => { setEnParcours(false); setOuvert(o => !o); }} data-nouveau-sim="1" style={styleBouton(true, '#0b4f94')}><Pic n="plus"/>Paramétrer un nouveau devoir</button></>}
+        {admin && <button type="button" data-ouvrir-mode-emploi onClick={() => setModeEmploi(true)} title="Mode d’emploi : préparer un contrôle en 3 parcours" style={{ ...styleBouton(false, '#0b4f94'), display: 'inline-flex', alignItems: 'center', gap: 6 }}><Pic n="book"/>Mode d’emploi contrôle</button>}
       </div>}
+      {modeEmploi && <ModeEmploiDS fermer={fermerModeEmploi} />}
       {ouvert && <form id="form-devoir" onSubmit={creer} style={{ ...styleBoite, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
         <div style={{ fontWeight: 800, color: KIT.txt }}>Nouveau devoir pour « {classe.nom} »</div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
