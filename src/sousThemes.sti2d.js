@@ -57,6 +57,8 @@ export default {
       refs: ['34:sti2prot-sapp-cuisine', '37:prevoir:sti2prot-ana-appareil', '37:prevoir:sti2prot-ana-calibre', '77:plausible:sti2prot-val-courant', '77:plausible:sti2prot-val-multiprise', '36:sti2prot-total'] },
   ],
   'sti1-mecanique': [
+    { id: 'sti1tpmv-mesure', nom: 'TP : pointage d’un film', capacite: 'Mesurer des vitesses et des accélérations dans le cas d’un mouvement rectiligne.',
+      refs: ['34:sti1tpmv-sapp-trotti', '34:sti1tpmv-sapp-chute', '37:prevoir:sti1tpmv-ana-ecarts', '37:prevoir:sti1tpmv-ana-droite', '37:prevoir:sti1tpmv-ana-double', '37:prevoir:sti1tpmv-ana-regle', '77:plausible:sti1tpmv-val-v', '77:plausible:sti1tpmv-val-a', '77:plausible:sti1tpmv-val-acc', '36:sti1tpmv-vitesse', '36:sti1tpmv-accel'] },
     { id: 'sti1res-force', nom: 'Force et énergie d’un ressort', capacite: 'Modéliser la force élastique ; évaluer une énergie potentielle élastique.',
       refs: ['34:sti1res-sapp-flipper', '37:prevoir:sti1res-ana-force', '37:prevoir:sti1res-ana-energie', '77:plausible:sti1res-val-energie', '36:sti1res-ressort'] },
     { id: 'sti1res-echange', nom: 'Vitesse au capteur et énergie mécanique', capacite: 'Mesurer des vitesses ; analyser des variations de vitesse en termes d’échanges entre énergie cinétique et énergie potentielle.',

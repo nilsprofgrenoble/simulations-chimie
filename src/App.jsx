@@ -104,6 +104,7 @@ const SimulationTableurSti2 = paresseux(() => import("./simulations/Sti2Tb"), "S
 const SimulationDilutionSti2 = paresseux(() => import("./simulations/Sti2Dil"), "SimulationDilutionSti2");
 const SimulationUltrasonsSti1 = paresseux(() => import("./simulations/Sti1Us"), "SimulationUltrasonsSti1");
 const SimulationEnceinteSti1 = paresseux(() => import("./simulations/Sti1En"), "SimulationEnceinteSti1");
+const SimulationPointageSti = paresseux(() => import("./simulations/Sti1Mv"), "SimulationPointageSti");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1046,6 +1047,7 @@ const SIMULATIONS = [
   { id:465, label:"Apprendre Arduino (3) : lire et modifier le programme", niveau:"1STL", icon:"📝", color:"#0369a1", component: SimulationArduinoProgramme },
   { id:466, label:"Apprendre Arduino (4) : piloter la carte depuis l’ordinateur", niveau:"1STL", icon:"⌨️", color:"#0369a1", component: SimulationArduinoCommande },
   { id:468, label:"Le mouvement d’un véhicule : position, vitesse, accélération", niveau:"1STI2D", icon:"🚋", color:"#b45309", component: SimulationMouvementSti1 },   // 1re STI2D
+  { id:514, label:"TP : pointer un film, vitesses et accélérations", niveau:"1STI2D", icon:"🎞️", color:"#b45309", component: SimulationPointageSti },
   { id:471, label:"Circuit électrique : qui fournit, qui reçoit l’énergie ?", niveau:"1STI2D", icon:"🔌", color:"#1d4ed8", component: SimulationCircuitSti1 },   // 1re STI2D
   { id:472, label:"Signaux périodiques : valeur moyenne, valeur efficace", niveau:"1STI2D", icon:"📈", color:"#1d4ed8", component: SimulationSignauxSti1 },   // 1re STI2D
   { id:506, label:"TP : la puissance transportée par une ligne", niveau:"1STI2D", icon:"🔋", color:"#b45309", component: SimulationLigneSti1 },
