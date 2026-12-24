@@ -8,6 +8,7 @@ import { Etoiles } from "../commun";
 import { ACCENT } from "../theme";
 import { Pic, Emo } from "../Pictos";
 import { imageNiveau } from "../imagesNiveaux";
+import { IllustrationAnimee } from "../IllustrationAnimee";
 import { useStatsDirect } from "../directEleve";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -28,7 +29,7 @@ export function Anneau({ frac, n, mont, sombre, neutre }) {
     return (
       <svg viewBox="0 0 120 120" width={taille} height={taille} role="img" aria-label={`Niveau ${n}`} style={{ flex: 'none', overflow: 'visible' }}>
         {piste}
-        <image href={image} x="6" y="6" width="108" height="108" preserveAspectRatio="xMidYMid meet" style={{ mixBlendMode: 'multiply' }} />
+        <IllustrationAnimee cle={`niveau-${n}`} url={image} taille="108" x="6" y="6" />
         {progression}
         <circle cx="100" cy="100" r="14" fill="#0c1a2e" stroke="#fff" strokeWidth="3" />
         <text x="100" y="105.500" textAnchor="middle" fontSize="15" fontWeight="800" fill="#fff" fontFamily="Outfit, Inter, sans-serif">{n}</text>

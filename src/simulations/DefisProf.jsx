@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { KIT, styleBouton } from "../commun";
 import { PALIERS, DEFIS, BONUS_NOBEL, BONUS_CADRE, etoilesProf, palierProf, avanceeProf, defisDuPalier, ESSAI_DEFI } from "../defisProfModele";
 import { imagePalierProf } from "../imagesPaliersProf";
+import { IllustrationAnimee } from "../IllustrationAnimee";
 import { noterEvenement } from "../defisProfServeur";
 
 const ACCENT = '#0b4f94', GRIS = '#475569', VERT = '#15803d';
@@ -22,7 +23,7 @@ function Aquarelle({ n, taille, bonus = 0 }) {
   const src = imagePalierProf(n);
   if (!src) return null;
   const dore = bonus >= BONUS_CADRE;
-  const img = <img src={src} alt="" width={taille} height={taille} style={{ display: 'block', mixBlendMode: 'multiply' }} />;
+  const img = <IllustrationAnimee cle={`palier-${n}`} url={src} taille={taille} aria-hidden="true" display="block" />;
   // Bonus élèves : cadre doré (récompense discrète, jamais nécessaire pour progresser)
   return dore
     ? <span data-cadre-dore title="Vos élèves sont engagés : cadre doré" style={{ flex: 'none', display: 'block', borderRadius: 14, padding: 3, background: '#fff', border: '1.5px solid #e6c15a', overflow: 'hidden' }}>{img}</span>

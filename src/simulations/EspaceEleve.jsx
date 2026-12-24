@@ -6,6 +6,7 @@ import { trierPourEleve } from "../devoirs";
 import { PROFIL_PAR_ETAPES, etapeEleve, badgesVisibles, prochaineSimulation, prochainesSimulations } from "../profil";
 import { Carnet, Anneau } from "./Carnet";
 import { imageNiveau } from "../imagesNiveaux";
+import { IllustrationAnimee } from "../IllustrationAnimee";
 import { DevoirsEleve, useDevoirs } from "./DevoirsEleve";
 import { useDevoirsTP } from "./DevoirsTP";
 import { MonPseudo } from "./MonPseudo";
@@ -105,7 +106,7 @@ function BlocProfil({ A, etape, naviguer, prochaine, prochaines = [], apercu }) 
       {ruban && (
         <div className="ee-ruban" role="status" data-ruban-palier>
           {imageNiveau(niveau.n)
-            ? <img src={imageNiveau(niveau.n)} alt="" width="104" height="104" style={{ flex: 'none', mixBlendMode: 'multiply' }} />
+            ? <IllustrationAnimee cle={`niveau-${niveau.n}`} url={imageNiveau(niveau.n)} taille="104" aria-hidden="true" className="ee-illu" />
             : <Pic n="party" t={24}/>}
           <span style={{ flex: 1 }}>Nouveau palier : tu es maintenant <b>{niveau.titre}</b> !</span>
           <button className="ee-lien" onClick={fermerRuban}>Super</button></div>)}
