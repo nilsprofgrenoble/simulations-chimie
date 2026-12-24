@@ -43,10 +43,10 @@ export const themeDe = id => THEMES.find(t => t.id === id) || null;
 
 // ─── Niveaux, marches ──────────────────────────────────────────────────────
 // Rangs : 2GT < 1G = 1STL < TG = TSTL < BTS = outil. Un prérequis n'est jamais d'un rang supérieur à la simulation qui le demande.
-export const RANG = { '2GT': 0, '1G': 1, '1STL': 1, '1STI2D': 1, TG: 2, TSTL: 2, TSTI2D: 2, BTS: 3, OUTIL: 3 };   // TSTI2D : niveau en préparation (src/niveauxBrouillon.js)
+export const RANG = { '2GT': 0, '1G': 1, '1STL': 1, '1STI2D': 1, '1BB': 1, TG: 2, TSTL: 2, TSTI2D: 2, BTS: 3, OUTIL: 3 };   // TSTI2D : niveau en préparation (src/niveauxBrouillon.js)
 export const MARCHES = [
   { id: '2de', court: '2de', nom: 'Seconde', niveaux: ['2GT'] },
-  { id: '1re', court: '1re', nom: 'Première', niveaux: ['1G', '1STL', '1STI2D'] },
+  { id: '1re', court: '1re', nom: 'Première', niveaux: ['1G', '1STL', '1STI2D', '1BB'] },
   { id: 'tle', court: 'Tle', nom: 'Terminale', niveaux: ['TG', 'TSTL'] },
   { id: 'bts', court: 'BTS', nom: 'BTS et outils', niveaux: ['BTS', 'OUTIL'] },
 ];
@@ -215,7 +215,7 @@ const PAR_THEME = {
   STR: [494, 57, 58, 63, 203, 202, 154, 155, 158, 53, 421, 423, 123, 184, 310, 488, 489, 501, 73, 74],
   AB: [419, 121, 490, 129, 130, 131, 134, 188, 138, 139, 141, 142, 143, 147, 148, 149],
   OX: [477, 481, 478, 479, 156, 132, 133, 292, 293, 294, 305, 350, 351, 378, 29],
-  CIN: [424, 122, 125, 187, 309, 311, 312, 376, 377, 441, 443, 446],
+  CIN: [424, 122, 125, 187, 309, 311, 312, 376, 377, 441, 443, 446, 503],
   ORG: [102, 354, 355, 356, 422, 172, 173, 210, 241, 186, 137, 145, 144, 92, 318, 319, 320, 93, 94, 95, 96, 97, 98, 99, 439, 438, 437],
   LAB: [197, 204, 109, 112, 353, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 7, 41, 42, 189, 86, 90, 434, 440, 445, 447, 455, 458],
   FOR: [4, 14, 100, 217, 218, 397, 101, 146, 220, 221, 222, 223, 224, 225, 226, 234, 237, 243, 246, 444, 448, 449, 450, 451, 453, 454],
@@ -530,6 +530,7 @@ const PRE = {
   499: [],   // Tle STI2D : porte d’entrée
   500: [],   // Tle STI2D : porte d’entrée
   502: [],   // 1re STI2D : porte d’entrée, force et énergie élastiques définies dans la simulation
+  503: [],   // 1re STL biochimie-biologie (en préparation) : porte d’entrée, tout est défini dans la simulation
   501: [],   // Tle STI2D : porte d’entrée, liaisons hydrogène et diagramme définis dans la simulation
   495: [],   // 1re STI2D : porte d’entrée
   494: [],   // 1re STI2D : porte d’entrée, les grandeurs sont définies dans la simulation

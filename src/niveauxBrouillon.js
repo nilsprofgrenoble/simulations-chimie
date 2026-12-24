@@ -14,11 +14,11 @@
 //  Dans node (scripts, tests, build), tout est ouvert : les contrôles (relations, thèmes, QCM) portent aussi sur ce niveau.
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const NIVEAUX_BROUILLON = [];   // vide depuis le 21 déc. 2026 : la Tle STI2D (TSTI2D) est publiée ; pour préparer un autre niveau, y remettre sa clé
+export const NIVEAUX_BROUILLON = ['1BB'];   // 1re STL biochimie-biologie (24 déc. 2026) : attend la relecture d'un professeur de biotechnologies. La Tle STI2D (TSTI2D) est publiée depuis le 21 déc.
 export const NIVEAUX_BROUILLON_VISIBLES = false;
 
 // Simulations des niveaux en préparation (tenu à la main ; src/niveauxBrouillon.test.mjs vérifie l'accord avec les chapitres)
-export const SIMS_NIVEAUX_BROUILLON = [];
+export const SIMS_NIVEAUX_BROUILLON = [503];
 
 const CLE_SESSION = 'sb-session-v1';   // même clé que src/serveur.js
 function adminEnMemoire() {
