@@ -3728,6 +3728,43 @@ function genSti2enjReleve() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti2Enj', vue: 'reversible', titre: 'Le moteur', sens: 1 }} />, questions: [q1, q2], retenir: ['P = variation d’énergie divisée par la durée.', 'η = puissance utile divisée par puissance absorbée.'] };
 }
+// Sim 497 (terminale STI2D) : transformateur et ligne
+function genSti2resTransfo() {
+  const U1 = tire([230, 400]), m = tire([0.1, 0.05, 0.2]), U2 = Math.round(U1 * m * 10) / 10, P1 = tire([50, 80, 100, 200, 500]), eta = tire([0.85, 0.9, 0.92, 0.94]), P2 = Math.round(P1 * eta * 10) / 10;
+  const g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 }), aide = <>Sortie divisée par entrée.</>;
+  const intro = <>Un transformateur reçoit <b>{U1}{NB}V</b> et <b>{P1}{NB}W</b>. Il fournit <b>{g(U2)}{NB}V</b> et <b>{g(P2)}{NB}W</b> à un appareil.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez le <b>rapport de transformation</b>.</>, unite: '', vrai: m, tolRel: 0.02, csMin: 2, aide, pieges: [[1 / m, 'La tension de sortie va en haut.'], [U1 - U2, 'On divise les tensions, on ne les soustrait pas.']], expl: <>m = <Frac haut={`${g(U2)} V`} bas={`${U1} V`}/> = <b>{g(m)}</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez le <b>rendement</b> du transformateur, en %.</>, unite: '%', vrai: P2 / P1 * 100, tolRel: 0.02, csMin: 2, aide: <>Puissance fournie divisée par puissance reçue.</>, pieges: [[P2 / P1, 'Écrivez le rendement en pourcentage.'], [P1 / P2 * 100, 'La puissance fournie va en haut.']], expl: <>η = <Frac haut={`${g(P2)} W`} bas={`${P1} W`}/>, soit <b>{g(P2 / P1 * 100)}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Res', vue: 'transfo', titre: 'Le transformateur', U1, U2, P1, P2 }} />, questions: [q1, q2], retenir: ['m = U₂ divisée par U₁.', 'η = P₂ divisée par P₁.'] };
+}
+function genSti2resLigne() {
+  const U = tire([230, 400, 2000]), I = tire([5, 8, 10, 20, 40]), P = U * I, R = tire([0.2, 0.5, 1, 2]), pj = Math.round(R * I * I * 10) / 10;
+  const g = v => FM.nbf(v, 1);
+  const intro = <>Une ligne sous <b>{FM.nbf(U, 0)}{NB}V</b> transporte <b>{FM.nbf(P, 0)}{NB}W</b>, avec un facteur de puissance égal à 1. La résistance totale des fils est de <b>{g(R)}{NB}Ω</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez l’<b>intensité</b> du courant dans la ligne.</>, unite: 'A', vrai: I, tolRel: 0.02, csMin: 2, aide: <>La puissance divisée par la tension.</>, pieges: [[P * U, 'Il faut diviser P par U.'], [U / P, 'La puissance va en haut de la fraction.']], expl: <>I = <Frac haut={`${FM.nbf(P, 0)} W`} bas={`${FM.nbf(U, 0)} V`}/> = <b>{I}{NB}A</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>puissance perdue</b> dans les fils.</>, unite: 'W', vrai: pj, tolRel: 0.02, csMin: 2, aide: <>R × I², sans oublier le carré.</>, pieges: [[R * I, 'L’intensité est au carré.'], [R * U * U, 'C’est l’intensité qu’il faut mettre au carré.']], expl: <>P = {g(R)} × {I}² = <b>{FM.nbf(pj, 1)}{NB}W</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Res', vue: 'ligne', titre: 'La ligne', U, P, I: '?', pertes: null }} />, questions: [q1, q2], retenir: ['I = P divisée par U × k.', 'Pertes dans les fils : R × I².'] };
+}
+// Sim 498 (terminale STI2D) : intensités sur un circuit et courant de fuite
+function genSti2protTotal() {
+  const P1 = tire([2300, 1150, 460, 690]), P2 = tire([2070, 920, 1610, 2760]), I1 = P1 / 230, I2 = P2 / 230, g = v => FM.nbf(v, 1);
+  const intro = <>Deux appareils de <b>{FM.nbf(P1, 0)}{NB}W</b> et <b>{FM.nbf(P2, 0)}{NB}W</b> fonctionnent en même temps sur un circuit de prises sous <b>230{NB}V</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez l’<b>intensité</b> prise par le premier appareil.</>, unite: 'A', vrai: I1, tolRel: 0.02, csMin: 2, aide: <>La puissance divisée par la tension.</>, pieges: [[P1 * 230, 'Il faut diviser la puissance par la tension.'], [230 / P1, 'La puissance va en haut.']], expl: <>I = <Frac haut={`${FM.nbf(P1, 0)} W`} bas="230 V"/> = <b>{g(I1)}{NB}A</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez l’<b>intensité totale</b> dans le disjoncteur.</>, unite: 'A', vrai: I1 + I2, tolRel: 0.02, csMin: 2, aide: <>Les courants des appareils s’ajoutent.</>, pieges: [[Math.abs(I1 - I2), 'Les courants s’ajoutent.'], [I1, 'Il y a un second appareil.']], expl: <>I = {g(I1)} + {g(I2)} = <b>{g(I1 + I2)}{NB}A</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Prot', vue: 'tableau', titre: 'Le circuit de prises', liste: [], etat: null }} />, questions: [q1, q2], retenir: ['I = P divisée par U.', 'Les courants des appareils s’ajoutent.'] };
+}
+function genSti2protFuite() {
+  const retour = tire([2.5, 4, 5, 8]), f = tire([40, 45, 60, 90, 120]), aller = Math.round((retour + f / 1000) * 1000) / 1000, g = v => FM.nbf(v, 3);
+  const intro = <>Sur un circuit, <b>{g(aller)}{NB}A</b> partent vers l’appareil mais seuls <b>{g(retour)}{NB}A</b> reviennent. Le différentiel est sensible à <b>30{NB}mA</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez le <b>courant de fuite</b>, en mA.</>, unite: 'mA', vrai: f, tolRel: 0.02, csMin: 2, aide: <>La différence entre l’aller et le retour, convertie en milliampères.</>, pieges: [[f / 1000, 'Le résultat doit être en milliampères.'], [(aller + retour) * 1000, 'On fait la différence, pas la somme.']], expl: <>{g(aller)} − {g(retour)} = {g(f / 1000)}{NB}A, soit <b>{f}{NB}mA</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>De combien la fuite <b>dépasse-t-elle</b> la sensibilité du différentiel ?</>, unite: 'mA', vrai: f - 30, tolRel: 0.02, csMin: 2, aide: <>Comparez la fuite à 30 mA.</>, pieges: [[f, 'Il faut retirer les 30 mA.'], [f + 30, 'On soustrait.']], expl: <>{f} − 30 = <b>{f - 30}{NB}mA</b> : le différentiel coupe.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Prot', vue: 'tableau', titre: 'Le circuit', liste: [], etat: null }} />, questions: [q1, q2], retenir: ['Un différentiel compare l’aller et le retour.', 'Il coupe si la différence atteint 30 mA.'] };
+}
+
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
   const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -11501,6 +11538,10 @@ const FAMILLES_BRUTES = [
   { id: 'sti1enj-rendement', groupe: 'Formules', titre: 'Rendement d’un convertisseur et d’une chaîne (première STI2D)', gen: genSti1enjRendement, domaine: 'L’énergie et ses enjeux (1re STI2D)' },
   { id: 'sti2enj-aire', groupe: 'Formules', titre: 'Énergie à partir de la puissance et autonomie (terminale STI2D)', gen: genSti2enjAire, domaine: 'L’énergie et ses enjeux (Tle STI2D)' },
   { id: 'sti2enj-releve', groupe: 'Formules', titre: 'Puissance à partir d’un relevé d’énergie et rendement (terminale STI2D)', gen: genSti2enjReleve, domaine: 'L’énergie et ses enjeux (Tle STI2D)' },
+  { id: 'sti2res-transfo', groupe: 'Formules', titre: 'Rapport de transformation et rendement d’un transformateur (terminale STI2D)', gen: genSti2resTransfo, domaine: 'Transport et protection électriques (Tle STI2D)' },
+  { id: 'sti2res-ligne', groupe: 'Formules', titre: 'Intensité et pertes dans une ligne (terminale STI2D)', gen: genSti2resLigne, domaine: 'Transport et protection électriques (Tle STI2D)' },
+  { id: 'sti2prot-total', groupe: 'Formules', titre: 'Intensités sur un circuit de prises (terminale STI2D)', gen: genSti2protTotal, domaine: 'Transport et protection électriques (Tle STI2D)' },
+  { id: 'sti2prot-fuite', groupe: 'Formules', titre: 'Courant de fuite et différentiel (terminale STI2D)', gen: genSti2protFuite, domaine: 'Transport et protection électriques (Tle STI2D)' },
   { id: 'sti1em-onde', groupe: 'Formules', titre: 'Longueur d’onde et fréquence des ondes électromagnétiques (première STI2D)', gen: genSti1emOnde, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1em-laser', groupe: 'Formules', titre: 'La tache d’un laser (première STI2D)', gen: genSti1emLaser, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1onde-lambda', groupe: 'Formules', titre: 'Période et longueur d’onde d’un son (première STI2D)', gen: genSti1ondeLambda, domaine: 'Notion d’onde (1re STI2D)' },
