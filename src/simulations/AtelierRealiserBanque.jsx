@@ -3972,6 +3972,25 @@ function genSti1tpmvAccel() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Mv', titre: 'La courbe', objet: 'graphe' }} />, questions: [q1, q2], retenir: ['a = variation de vitesse divisée par la durée.'] };
 }
+// Sim 515 (terminale STI2D) : TP transformateur
+function genSti2tptfRapport() {
+  const u1 = tire([24, 48, 120, 230]), m = tire([0.1, 0.2, 0.25, 0.5]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const u2 = u1 * m, u1b = tire([12, 36, 60].filter(v => v !== u1));
+  const intro = <>À vide, un transformateur reçoit <b>{u1}{NB}V</b> au primaire et fournit <b>{g(u2)}{NB}V</b> au secondaire.</>;
+  const q1 = { id: 'm0', type: 'num', q: <>Calculez le <b>rapport de transformation</b> m.</>, unite: '', vrai: m, tolRel: 0.02, csMin: 2, aide: <>U₂ divisée par U₁.</>, pieges: [[1 / m, 'Le rapport est inversé.']], expl: <>m = <Frac haut={`${g(u2)} V`} bas={`${u1} V`}/> = <b>{g(m)}</b>.</> };
+  const q2 = { id: 'm1', type: 'num', q: <>On l’alimente maintenant sous <b>{u1b}{NB}V</b>. Quelle tension U₂ à vide ?</>, unite: 'V', vrai: m * u1b, tolRel: 0.02, csMin: 2, aide: <>U₂ = m × U₁.</>, pieges: [[u1b / m, 'On multiplie par m.']], expl: <>U₂ = {g(m)} × {u1b} = <b>{g(m * u1b)}{NB}V</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Tf', titre: 'Le transformateur' }} />, questions: [q1, q2], retenir: ['m = U₂ divisée par U₁.', 'U₂ = m × U₁.'] };
+}
+function genSti2tptfRendement() {
+  const U2 = tire([11.4, 22.8, 46]), I2 = tire([0.5, 1, 1.5, 2]), e = tire([0.82, 0.86, 0.9, 0.93]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+  const P2 = U2 * I2, P1 = Math.round(P2 / e * 10) / 10;
+  const intro = <>En charge, on mesure au secondaire <b>{g(U2)}{NB}V</b> et <b>{g(I2)}{NB}A</b> (résistance), et un wattmètre affiche <b>P₁ = {g(P1)}{NB}W</b>.</>;
+  const q1 = { id: 'r0', type: 'num', q: <>Calculez la puissance fournie <b>P₂</b>.</>, unite: 'W', vrai: P2, tolRel: 0.02, csMin: 2, aide: <>Pour une résistance, P₂ = U₂ × I₂.</>, pieges: [[U2 / I2, 'Multipliez.']], expl: <>P₂ = {g(U2)} × {g(I2)} = <b>{g(P2)}{NB}W</b>.</> };
+  const q2 = { id: 'r1', type: 'num', q: <>Quel est le <b>rendement</b>, en % ?</>, unite: '%', vrai: P2 / P1 * 100, tolRel: 0.02, csMin: 2, aide: <>P₂ divisée par P₁, puis × 100.</>, pieges: [[P1 / P2 * 100, 'Le rapport est inversé.'], [P2 / P1, 'Donnez un pourcentage.']], expl: <>η = <Frac haut={`${g(P2)} W`} bas={`${g(P1)} W`}/> ≈ <b>{g(Math.round(P2 / P1 * 100))}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Tf', titre: 'Le transformateur' }} />, questions: [q1, q2], retenir: ['η = P₂ divisée par P₁.', 'Les pertes chauffent le transformateur.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11826,6 +11845,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1tpen-chauffe', groupe: 'Formules', titre: 'Puissance de chauffage (1re STI2D)', gen: genSti1tpenChauffe, domaine: 'TP bilan thermique (1re STI2D)' },
   { id: 'sti1tpmv-vitesse', groupe: 'Formules', titre: 'Vitesse par pointage (STI2D)', gen: genSti1tpmvVitesse, domaine: 'TP pointage d’un film (STI2D)' },
   { id: 'sti1tpmv-accel', groupe: 'Formules', titre: 'Accélération mesurée (STI2D)', gen: genSti1tpmvAccel, domaine: 'TP pointage d’un film (STI2D)' },
+  { id: 'sti2tptf-rapport', groupe: 'Formules', titre: 'Rapport de transformation (Tle STI2D)', gen: genSti2tptfRapport, domaine: 'TP transformateur (Tle STI2D)' },
+  { id: 'sti2tptf-rendement', groupe: 'Formules', titre: 'Rendement d’un transformateur (Tle STI2D)', gen: genSti2tptfRendement, domaine: 'TP transformateur (Tle STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },

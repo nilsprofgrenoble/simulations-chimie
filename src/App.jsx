@@ -105,6 +105,7 @@ const SimulationDilutionSti2 = paresseux(() => import("./simulations/Sti2Dil"), 
 const SimulationUltrasonsSti1 = paresseux(() => import("./simulations/Sti1Us"), "SimulationUltrasonsSti1");
 const SimulationEnceinteSti1 = paresseux(() => import("./simulations/Sti1En"), "SimulationEnceinteSti1");
 const SimulationPointageSti = paresseux(() => import("./simulations/Sti1Mv"), "SimulationPointageSti");
+const SimulationTransfoSti2 = paresseux(() => import("./simulations/Sti2Tf"), "SimulationTransfoSti2");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1079,6 +1080,7 @@ const SIMULATIONS = [
   { id:496, label:"Puissance et énergie : de la courbe à l’autonomie", niveau:"TSTI2D", icon:"📈", color:"#b45309", component: SimulationPuissanceSti2 },   // Tle STI2D
   { id:509, label:"TP : traiter des relevés au tableur", niveau:"TSTI2D", icon:"📊", color:"#b45309", component: SimulationTableurSti2 },
   { id:497, label:"Du réseau à la prise : transformateur et pertes en ligne", niveau:"TSTI2D", icon:"🔌", color:"#1d4ed8", component: SimulationReseauSti2 },   // Tle STI2D
+  { id:515, label:"TP : mesurer un transformateur", niveau:"TSTI2D", icon:"🧲", color:"#b45309", component: SimulationTransfoSti2 },
   { id:498, label:"Protéger les personnes et le matériel", niveau:"TSTI2D", icon:"🛡️", color:"#dc2626", component: SimulationProtectionSti2 },   // Tle STI2D
   { id:499, label:"Faire tourner : moment d’une force et moteur", niveau:"TSTI2D", icon:"🔧", color:"#475569", component: SimulationRotationSti2 },   // Tle STI2D
   { id:500, label:"Sous pression : surfaces, profondeur et manomètres", niveau:"TSTI2D", icon:"🤿", color:"#0369a1", component: SimulationPressionSti2 },   // Tle STI2D

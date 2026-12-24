@@ -38,6 +38,7 @@ const CONFIG = {
   512: { svg: 'Des ultrasons arrivent', curseur: false, bouton: /^plaque de (métal|mousse)$/, n: 8, fps: 2, attente: 80 },
   513: { svg: 'Une enceinte isolée', curseur: false, bouton: /^épaisse$/, n: 8, fps: 2, attente: 80 },
   514: { svg: 'Film d’un chariot', curseur: false, bouton: /^Image suivante$/, n: 6, fps: 2, attente: 80 },
+  515: { svg: 'Un transformateur de travaux', curseur: false, bouton: /^1 A$/, n: 6, fps: 2, attente: 80 },
   500: { svg: 'Capteur de pression', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   497: { svg: 'Ligne sous', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   498: { svg: 'Tableau électrique', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },

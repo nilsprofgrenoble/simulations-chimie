@@ -5222,5 +5222,16 @@
  "77:plausible:sti1tpmv-val-a": "VAL1311",
  "77:plausible:sti1tpmv-val-acc": "VAL1312",
  "36:sti1tpmv-vitesse": "REA538",
- "36:sti1tpmv-accel": "REA539"
+ "36:sti1tpmv-accel": "REA539",
+ "34:sti2tptf-sapp-chargeur": "SAPP1215",
+ "34:sti2tptf-sapp-sonnette": "SAPP1216",
+ "37:prevoir:sti2tptf-ana-continu": "ANA2160",
+ "37:prevoir:sti2tptf-ana-charge": "ANA2161",
+ "37:prevoir:sti2tptf-ana-elev": "ANA2162",
+ "37:prevoir:sti2tptf-ana-vide": "ANA2163",
+ "77:plausible:sti2tptf-val-eta": "VAL1313",
+ "77:plausible:sti2tptf-val-m": "VAL1314",
+ "77:plausible:sti2tptf-val-u": "VAL1315",
+ "36:sti2tptf-rapport": "REA540",
+ "36:sti2tptf-rendement": "REA541"
 }

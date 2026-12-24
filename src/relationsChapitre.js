@@ -948,6 +948,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "V = frac(E|E_v)",
   ],
   'sti2-electrique': [
+    "m = U2 divisée par U1",
     "U_eff = frac(U_max|sqrt(2))",
     "p(t) = u(t)·i(t)",
     "P = frac(p_max + p_min|2)",
