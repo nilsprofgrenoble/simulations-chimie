@@ -4980,5 +4980,16 @@
  "77:plausible:sti1mat-val-fil": "VAL1245",
  "77:plausible:sti1mat-val-laine": "VAL1246",
  "36:sti1mat-densite": "REA502",
- "36:sti1mat-grandeurs": "REA503"
+ "36:sti1mat-grandeurs": "REA503",
+ "34:sti1enj-sapp-toit": "SAPP1163",
+ "34:sti1enj-sapp-bus": "SAPP1164",
+ "37:prevoir:sti1enj-ana-duree": "ANA2072",
+ "37:prevoir:sti1enj-ana-led": "ANA2073",
+ "37:prevoir:sti1enj-ana-rendement": "ANA2074",
+ "37:prevoir:sti1enj-ana-chaine": "ANA2075",
+ "77:plausible:sti1enj-val-radiateur": "VAL1247",
+ "77:plausible:sti1enj-val-panneau": "VAL1248",
+ "77:plausible:sti1enj-val-velo": "VAL1249",
+ "36:sti1enj-energie": "REA504",
+ "36:sti1enj-rendement": "REA505"
 }

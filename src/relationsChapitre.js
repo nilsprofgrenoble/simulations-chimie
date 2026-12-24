@@ -887,6 +887,12 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "f = frac(1|T)",
     "λ = frac(c|f)",
   ],
+  'sti1-enjeux': [
+    "E = P × Δt",
+    "Δt = frac(E|P)",
+    "η = frac(P utile|P reçue)",
+    "η = η₁ × η₂",
+  ],
   'sti1-materiaux': [
     "ρ = frac(m|V)",
     "R = frac(ρ × L|S)",
