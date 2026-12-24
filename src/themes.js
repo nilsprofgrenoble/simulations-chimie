@@ -212,7 +212,7 @@ const PAR_THEME = {
   ANA: [198, 2, 25, 10, 411, 413, 119, 135, 255, 256, 257, 258, 295, 297, 298, 136, 85, 3, 11, 13, 399, 431, 452, 436],
   SPE: [111, 412, 169, 170, 306, 307, 308, 12, 54, 55, 75, 76, 300, 301, 302, 303, 313, 314, 304],
   QTE: [180, 178, 179, 61, 62, 196, 1, 152, 153, 157, 420, 457],
-  STR: [57, 58, 63, 203, 202, 154, 155, 158, 53, 421, 423, 123, 184, 310, 488, 489, 73, 74],
+  STR: [494, 57, 58, 63, 203, 202, 154, 155, 158, 53, 421, 423, 123, 184, 310, 488, 489, 73, 74],
   AB: [419, 121, 490, 129, 130, 131, 134, 188, 138, 139, 141, 142, 143, 147, 148, 149],
   OX: [477, 481, 478, 479, 156, 132, 133, 292, 293, 294, 305, 350, 351, 378, 29],
   CIN: [424, 122, 125, 187, 309, 311, 312, 376, 377, 441, 443, 446],
@@ -524,6 +524,7 @@ const PRE = {
   475: [],   // Tle STI2D : porte d’entrée
   491: [],   // 1re STI2D : porte d’entrée, T, λ et c sont définis dans la simulation
   493: [],   // 1re STI2D : porte d’entrée, c, λ et f sont définis dans la simulation
+  494: [],   // 1re STI2D : porte d’entrée, les grandeurs sont définies dans la simulation
   483: ['mole'],   // 1re STI2D : l’équation s’ajuste dans la simulation, avec les molécules
   486: [],   // 1re STI2D : porte d’entrée
   487: [],   // Tle STI2D : porte d’entrée, les notions sont définies dans la simulation
