@@ -77,7 +77,7 @@ export const SCENARIOS = [
       y: { nom: 'Tension de sortie du capteur', sym: 'U', u: 'V', min: 0, max: 5, ech: [[1, 5], [1, 4], [0.5, 5]] } }),
     f: p => x => (x < p.t0 ? p.Ui : p.Uf - (p.Uf - p.Ui) * Math.exp(-(x - p.t0) / p.tau)), conv: { axis: 'y', fact: 1000, unit: 'mV' },
     origine: p => ({ texte: 'Quelle est la tension avant l’échelon (à t = 0) ?', val: p.Ui }),
-    inverse: p => ({ y: 0.95 * p.Uf, texte: 'À quel instant la tension a-t-elle atteint 95 % de sa valeur finale ?', val: p.t0 + p.tau * Math.log((p.Uf - p.Ui) / (0.05 * p.Uf)) }) },
+    inverse: p => ({ y: p.Ui + 0.95 * (p.Uf - p.Ui), texte: 'À quel instant la tension a-t-elle atteint 95 % de sa variation totale (de la valeur initiale à la valeur finale) ?', val: p.t0 + p.tau * Math.log(20) }) },
   { id: 'pompe', domaine: 'Transport des fluides', type: 'courbe', tend: 'F',
     gen: () => ({ P0: tire([2.5, 3, 3.5]), Qm: tire([45, 50, 55]) }),
     titre: () => 'Caractéristique d’une pompe centrifuge',
