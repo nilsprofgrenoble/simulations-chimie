@@ -921,6 +921,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "D ≈ d × θ",
   ],
   'sti1-son': [
+    "c = λ × f",
     "d = frac(c × Δt|2)",
     "I = frac(P|S)",
     "S = 4 π r²",

@@ -223,7 +223,7 @@ const PAR_THEME = {
   ENE: [496, 509, 495, 505, 195, 106, 107, 108, 159, 483, 504, 484, 507, 485, 71, 30, 31, 32, 215, 216, 235, 467, 464, 236, 242, 212, 227, 228, 231, 232, 233, 238, 244, 245, 250, 251, 260, 261, 262, 263, 89, 379, 380, 480],
   // 511 « La régulation de la glycémie » (1re STL biochimie-biologie) : rangée ici pour la boucle de régulation (capteur, consigne, rétroaction), à faire juger
   SIG: [511, 471, 472, 506, 473, 497, 498, 68, 69, 70, 72, 372, 374, 462, 463, 465, 466, 375, 410, 5, 6, 8, 15, 33, 44, 45, 46, 174, 316, 317, 315, 338, 384, 429],
-  OND: [491, 493, 474, 482, 475, 476, 191, 190, 192, 150, 151, 427, 83, 84, 114, 116, 181, 182, 183, 211, 87, 88, 91, 321, 322, 323, 327, 328, 329, 337, 339, 383],
+  OND: [491, 512, 493, 474, 482, 475, 476, 191, 190, 192, 150, 151, 427, 83, 84, 114, 116, 181, 182, 183, 211, 87, 88, 91, 321, 322, 323, 327, 328, 329, 337, 339, 383],
   // 428 « Lumière : spectre électromagnétique, sources et photons » (chapitre d'ondes de 1STL PCM) : règle 4, optique et photons → Lumière
   LUM: [200, 199, 201, 64, 65, 66, 160, 164, 165, 115, 416, 417, 414, 415, 418, 428, 43, 171, 240, 117, 118, 120, 229, 230, 330, 331, 332, 333, 334, 335, 336, 340, 341, 342, 343, 344, 345, 346, 347, 348, 247, 248, 249, 299],
 };
@@ -531,6 +531,7 @@ const PRE = {
   499: [],   // Tle STI2D : porte d’entrée
   500: [],   // Tle STI2D : porte d’entrée
   502: [],   // 1re STI2D : porte d’entrée, force et énergie élastiques définies dans la simulation
+  512: [],   // STI2D : porte d’entrée
   510: [],   // STI2D : porte d’entrée
   509: [],   // STI2D : porte d’entrée
   508: [],   // STI2D : porte d’entrée

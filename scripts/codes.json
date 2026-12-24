@@ -5189,5 +5189,16 @@
  "77:plausible:bbgly-val-type2": "VAL1300",
  "77:plausible:bbgly-val-jeune": "VAL1301",
  "77:plausible:bbgly-val-retroaction": "VAL1302",
- "77:plausible:bbgly-val-diag": "VAL1303"
+ "77:plausible:bbgly-val-diag": "VAL1303",
+ "34:sti1tpus-sapp-recul": "SAPP1209",
+ "34:sti1tpus-sapp-parking": "SAPP1210",
+ "37:prevoir:sti1tpus-ana-distance": "ANA2148",
+ "37:prevoir:sti1tpus-ana-dix": "ANA2149",
+ "37:prevoir:sti1tpus-ana-metal": "ANA2150",
+ "37:prevoir:sti1tpus-ana-tube": "ANA2151",
+ "77:plausible:sti1tpus-val-c": "VAL1304",
+ "77:plausible:sti1tpus-val-lambda": "VAL1305",
+ "77:plausible:sti1tpus-val-echo": "VAL1306",
+ "36:sti1tpus-retard": "REA534",
+ "36:sti1tpus-echo": "REA535"
 }
