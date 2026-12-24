@@ -9,6 +9,7 @@ import { LogoPaillasse } from "./Logo";
 import { ongletDocument, lireCopie } from "./ouvertureFenetre";
 import { ouvrirSignalement } from "./signalement";
 import { ToastRecompense } from "./ToastRecompense";
+import FenetreClassement from "./FenetreClassement";
 import { useSession, restaurer, estEleve, estProf } from "./serveur";
 import { NoterEvenement } from "./simulations/DefisProf";
 import { chapitreDe, chapitresDuNiveau, confierNavigation, SIMS_HORS_MENU, titreChapitre } from "./chapitres";
@@ -1379,6 +1380,7 @@ export default function App() {
       <main className="colonne-page" style={{ ...styles.main, padding: 'clamp(8px, 2vw, 20px)', animation: 'jeu-entree .7s ease-out .1s both' }}>
         <div id="zone-simulation" style={{ textAlign: 'left', flex: 1 }}><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
         <ToastRecompense naviguer={naviguer} />
+        <FenetreClassement naviguer={naviguer} />
         <BandeauDirect naviguer={naviguer} />
       </main>
     </div>);
@@ -1416,6 +1418,7 @@ export default function App() {
           <div style={{ textAlign: 'left' }} id="zone-simulation"><EnChargement><ActiveComponent key={`${activeId}-${ouvertureCode}`} plotlyReady={plotlyReady} naviguer={naviguer} /></EnChargement></div>
         </div>
         <ToastRecompense naviguer={naviguer} />
+        <FenetreClassement naviguer={naviguer} />
         <BandeauDirect naviguer={naviguer} />
         <SignalerProbleme activeId={activeId} titre={nomsSim[activeId]} />
         <ZoomSchema cle={activeId} />
@@ -1493,6 +1496,7 @@ export default function App() {
               </div>}
         </div>
         <ToastRecompense naviguer={naviguer} />
+        <FenetreClassement naviguer={naviguer} />
         <BandeauDirect naviguer={naviguer} />
         <SignalerProbleme activeId={activeId} titre={nomsSim[activeId]} />
         <IndicesDefilement cle={activeId} />

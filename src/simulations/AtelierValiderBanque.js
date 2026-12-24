@@ -443,11 +443,11 @@ export const PLAUSIBLES = [
   // ── Régulation ──
   P({ id: 'tps-reponse', domaine: 'Régulation', niveau: 2, titre: 'Temps de réponse d’un 1er ordre', plausible: false,
     enonce: 'Un système du 1er ordre, soumis à un échelon, a pour constante de temps τ = 40 s. Un élève annonce un temps de réponse à 5 % : t_r5% = 13 s.',
-    reperes: [['Temps de réponse à 5 %', 'instant à partir duquel la sortie reste à moins de 5 % de sa valeur finale'], ['À t = τ', 'la sortie a atteint 63 % de sa valeur finale']],
-    estimation: { q: 'Pour τ = 40 s, quel ordre de grandeur attend-on pour le temps de réponse à 5 % ?', aide: 'À t = τ, la sortie n’a atteint que 63 % de sa valeur finale. Pour en atteindre 95 %, faut-il attendre plus ou moins longtemps ?', conclusion: 'Le résultat annoncé (13 s) est plus petit que τ (40 s), alors qu’on attend plusieurs fois τ : il n’est pas plausible.', options: [
+    reperes: [['Temps de réponse à 5 %', 'instant à partir duquel l’écart à la valeur finale reste inférieur à 5 % de la variation totale'], ['À t = τ', 'la sortie a atteint 63 % de sa variation totale']],
+    estimation: { q: 'Pour τ = 40 s, quel ordre de grandeur attend-on pour le temps de réponse à 5 % ?', aide: 'À t = τ, la sortie n’a atteint que 63 % de sa variation totale. Pour en atteindre 95 %, faut-il attendre plus ou moins longtemps ?', conclusion: 'Le résultat annoncé (13 s) est plus petit que τ (40 s), alors qu’on attend plusieurs fois τ : il n’est pas plausible.', options: [
       V('plusieurs fois τ, de l’ordre de 100 s', 'À t = τ on n’a que 63 % : pour atteindre 95 %, il faut attendre plusieurs fois τ.'),
-      F('plus petit que τ, de l’ordre de 10 s', 'À t = τ la sortie n’a encore atteint que 63 % de sa valeur finale : 95 % demande plus longtemps, pas moins.'),
-      F('égal à τ, soit 40 s', 'À t = τ la sortie n’a atteint que 63 % de sa valeur finale, pas 95 %.'),
+      F('plus petit que τ, de l’ordre de 10 s', 'À t = τ la sortie n’a encore atteint que 63 % de sa variation totale : 95 % demande plus longtemps, pas moins.'),
+      F('égal à τ, soit 40 s', 'À t = τ la sortie n’a atteint que 63 % de sa variation totale, pas 95 %.'),
     ] },
     ver: 'À t = τ = 40 s, la sortie n’a atteint que 63 %. À 13 s elle est donc encore très loin de 95 % : on attend t_r5% ≈ 3τ = 120 s.',
     q2: 'Quelle erreur explique le mieux ce résultat ?',

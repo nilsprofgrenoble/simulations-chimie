@@ -821,7 +821,7 @@ export const PROBLEMES = [
     id: 'capteur-assez-rapide', domaine: 'Régulation', titre: 'Un capteur assez rapide ?',
     ...presenter({ contexte: 'Un capteur de température se comporte comme un système du 1er ordre. On le plonge dans un bain pour un contrôle qualité.', liste: [['Constante de temps', 'τ = 12 s'], ['Température initiale', '20 °C'], ['Température du bain', '80 °C (échelon de 60 °C)'], ['Instant de lecture', '30 s après l’immersion'], ['Critère', 'écart à la valeur finale inférieur à 5 % de l’échelon, soit 3 °C (au moins 95 % de la variation atteinte)'], ['Résolution de l’afficheur', '0,1 °C'], ['Masse du capteur', '15 g']], question: 'L’attente de 30 s est-elle suffisante ?' }),
     cherche: { q: 'Quelle grandeur faut-il déterminer pour répondre ?', options: [
-      V('Le temps de réponse à 5 % du capteur, pour le comparer à 30 s', 'Le critère « à 5 % de la valeur finale » est exactement la définition du temps de réponse à 5 %.'),
+      V('Le temps de réponse à 5 % du capteur, pour le comparer à 30 s', '« Écart à la valeur finale inférieur à 5 % de la variation » : c’est la définition du temps de réponse à 5 %.'),
       F('La température finale du capteur en °C', 'Elle est connue : c’est la température du bain, 80 °C. Ce n’est pas ce qui permet de répondre.'),
       F('La capacité thermique du capteur', 'Elle est déjà contenue dans la constante de temps donnée.'),
     ] },
@@ -834,8 +834,8 @@ export const PROBLEMES = [
       ['masse 15 g', false, 'La masse est déjà contenue dans la constante de temps.'],
     ],
     relations: { options: [
-      V('t₅ % ≈ 3·τ', 'À t = 3·τ, la réponse d’un système du 1er ordre atteint 95 % de sa valeur finale.'),
-      F('t₅ % = τ', 'À t = τ, la sortie n’a atteint que 63 % de sa valeur finale.'),
+      V('t₅ % ≈ 3·τ', 'À t = 3·τ, la réponse d’un système du 1er ordre atteint 95 % de sa variation totale.'),
+      F('t₅ % = τ', 'À t = τ, la sortie n’a atteint que 63 % de sa variation totale.'),
       F('t₅ % = frac(τ|3)', 'Le temps de réponse est plus grand que τ, pas plus petit.'),
       F('Q = m·c·ΔT', 'Énergie échangée : aucun critère sur une énergie ici.'),
     ] },
@@ -857,11 +857,11 @@ export const PROBLEMES = [
       ],
     },
     conclusion: { q: 'Quelle conclusion obtient-on en suivant la démarche ?', options: [
-      V('Non : t₅ % = 36 s, plus long que les 30 s d’attente', '3 × 12 = 36 s : à 30 s, le capteur n’a pas encore atteint 95 % de la valeur finale.'),
+      V('Non : t₅ % = 36 s, plus long que les 30 s d’attente', '3 × 12 = 36 s : à 30 s, le capteur n’a pas encore atteint 95 % de la variation.'),
       F('Oui : t₅ % = 12 s', 'τ n’est pas le temps de réponse à 5 % : à t = τ, le capteur n’en est qu’à 63 %.'),
       F('Oui : t₅ % = 4 s', 'On a divisé τ par 3 au lieu de le multiplier par 3.'),
     ] },
-    retenir: ['Système du 1er ordre : à t = τ, 63 % de la valeur finale ; à t = 3τ, 95 % : t₅ % ≈ 3·τ.'],
+    retenir: ['Système du 1er ordre : à t = τ, 63 % de la variation totale ; à t = 3τ, 95 % : t₅ % ≈ 3·τ.'],
   },
   {
     id: 'pompe-doseuse', domaine: 'Mesure et incertitudes', titre: 'Une pompe doseuse bien réglée ?',
@@ -1493,8 +1493,8 @@ export const RELATIONS = [
   { id: 'temps-reponse', domaine: 'Régulation', titre: 'Temps de réponse d’un 1er ordre',
     enonce: 'Un capteur du 1er ordre a une constante de temps τ = 20 s. On cherche son temps de réponse à 5 %.',
     q: 'Quelle relation permet de répondre ?', options: [
-      V('t₅ % ≈ 3·τ', 'À 3·τ, la sortie atteint 95 % de sa valeur finale : ici 60 s.'),
-      F('t₅ % = τ', 'À t = τ, la sortie n’a atteint que 63 % de sa valeur finale.'),
+      V('t₅ % ≈ 3·τ', 'À 3·τ, la sortie atteint 95 % de sa variation totale : ici 60 s.'),
+      F('t₅ % = τ', 'À t = τ, la sortie n’a atteint que 63 % de sa variation totale.'),
       F('t₅ % = frac(τ|3)', 'Ce serait plus court que τ : le capteur n’aurait pas encore atteint 63 %.'),
       F('t₅ % = frac(3|τ)', 'Pas homogène : l’unité serait des s⁻¹ au lieu de s.'),
     ] },
