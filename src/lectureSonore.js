@@ -12,7 +12,7 @@ import { TEXTES_ORAUX } from './lectureSonoreTextes.js';
 
 export const NIVEAUX_LECTURE = ['TSTL', 'BTS'];
 // Phase de déploiement : simulations dont les enregistrements existent (141 ; TSTL « Systèmes et procédés » ; TSTL « Chimie et développement durable »). Mettre null pour ouvrir à tous les parcours des niveaux ci-dessus.
-export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89, 78, 460, 8, 15, 33, 316, 317, 315, 429, 26, 27, 28, 17, 42, 41, 43, 7, 309, 311, 312, 147, 148, 149, 85, 255, 256, 257, 258, 292, 293, 294, 295, 297, 298, 350, 351, 306, 307, 308, 86, 92, 90, 318, 319, 320];
+export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89, 78, 460, 8, 15, 33, 316, 317, 315, 429, 26, 27, 28, 17, 42, 41, 43, 7, 309, 311, 312, 147, 148, 149, 85, 255, 256, 257, 258, 292, 293, 294, 295, 297, 298, 350, 351, 306, 307, 308, 86, 92, 90, 318, 319, 320, 321, 322, 323, 83, 84, 87, 88, 91, 114, 383, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 117, 118, 120, 341, 342, 343, 337, 338, 339, 340, 344, 345, 346, 347, 348];
 export const niveauxSim = {};      // id → niveau, rempli par App (comme nomsSim dans suivi.js)
 
 export function lectureActivee(simId, niveaux = niveauxSim, test = SIMS_TEST_LECTURE) {
@@ -37,6 +37,7 @@ const UNITES = {
   L: ['litre', 'litres'], mL: ['millilitre', 'millilitres'], dL: ['décilitre', 'décilitres'], cL: ['centilitre', 'centilitres'], µL: ['microlitre', 'microlitres'],
   g: ['gramme', 'grammes'], mg: ['milligramme', 'milligrammes'], kg: ['kilogramme', 'kilogrammes'], µg: ['microgramme', 'microgrammes'],
   J: ['joule', 'joules'], kJ: ['kilojoule', 'kilojoules'], W: ['watt', 'watts'], kW: ['kilowatt', 'kilowatts'],
+  µs: ['microseconde', 'microsecondes'], µrad: ['microradian', 'microradians'], mrad: ['milliradian', 'milliradians'],
   V: ['volt', 'volts'], mV: ['millivolt', 'millivolts'], mA: ['milliampère', 'milliampères'],
   Hz: ['hertz', 'hertz'], kHz: ['kilohertz', 'kilohertz'], MHz: ['mégahertz', 'mégahertz'],
   Pa: ['pascal', 'pascals'], hPa: ['hectopascal', 'hectopascals'], kPa: ['kilopascal', 'kilopascals'], MPa: ['mégapascal', 'mégapascals'],
@@ -204,7 +205,7 @@ export function prononcer(texteAffiche) {
   // 2b. Lettres isolées (variables : T, Q, R, Y…), lettre + chiffre (T1, T2), lettres grecques, crochets de concentration, signes restants
   t = t.replace(/(?<![\p{L}\d_'])([A-Z])(\d+)(?![\p{L}\d])/gu, (_, l, n) => `${lettres(l)} ${n}`);
   t = t.replace(/(?<![\p{L}\d_'])([A-Z])(?![\p{L}\d_']|\s+a-t-)/gu, (_, l) => lettres(l));
-  t = t.replace(/E°/g, 'e zéro ').replace(/σ/g, ' sigma ').replace(/α/g, ' alpha ').replace(/τ/g, ' tau ').replace(/η/g, ' êta ').replace(/λ/g, ' lambda ').replace(/θ/g, ' thêta ').replace(/φ/g, ' phi ').replace(/π/g, ' pi ').replace(/′/g, ' prime').replace(/″/g, ' seconde');
+  t = t.replace(/½/g, ' un demi ').replace(/γ/g, ' gamma ').replace(/𝒫/g, 'P').replace(/[★✕]/g, '').replace(/E°/g, 'e zéro ').replace(/σ/g, ' sigma ').replace(/α/g, ' alpha ').replace(/τ/g, ' tau ').replace(/η/g, ' êta ').replace(/λ/g, ' lambda ').replace(/θ/g, ' thêta ').replace(/φ/g, ' phi ').replace(/π/g, ' pi ').replace(/′/g, ' prime').replace(/″/g, ' seconde');
   t = t.replace(/\[([^\]]+)\]/g, ' concentration en $1 ').replace(/⬜/g, ', ').replace(/_/g, ' ').replace(/…/g, '.');
   t = t.replace(/(\d)\s*°(?![A-Za-z])/g, '$1 degrés');
   t = t.replace(/(\d+(?:\s*–\s*\d+){2,})/g, m => m.replace(/\s*–\s*/g, ', ')).replace(/(\d)\s*–\s*(\d)/g, '$1 à $2').replace(/\s–\s/g, ', ');
