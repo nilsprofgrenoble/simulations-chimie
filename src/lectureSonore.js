@@ -12,7 +12,7 @@ import { TEXTES_ORAUX } from './lectureSonoreTextes.js';
 
 export const NIVEAUX_LECTURE = ['TSTL', 'BTS'];
 // Phase de déploiement : simulations dont les enregistrements existent (141 ; TSTL « Systèmes et procédés » ; TSTL « Chimie et développement durable »). Mettre null pour ouvrir à tous les parcours des niveaux ci-dessus.
-export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89, 78, 460, 8, 15, 33, 316, 317, 315, 429, 26, 27, 28, 17, 42, 41, 43, 7, 309, 311, 312, 147, 148, 149, 85, 255, 256, 257, 258, 292, 293, 294, 295, 297, 298, 350, 351, 306, 307, 308, 86, 92, 90, 318, 319, 320, 321, 322, 323, 83, 84, 87, 88, 91, 114, 383, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 117, 118, 120, 341, 342, 343, 337, 338, 339, 340, 344, 345, 346, 347, 348];
+export const SIMS_TEST_LECTURE = [141, 46, 44, 45, 5, 6, 384, 31, 32, 30, 89, 78, 460, 8, 15, 33, 316, 317, 315, 429, 26, 27, 28, 17, 42, 41, 43, 7, 309, 311, 312, 147, 148, 149, 85, 255, 256, 257, 258, 292, 293, 294, 295, 297, 298, 350, 351, 306, 307, 308, 86, 92, 90, 318, 319, 320, 321, 322, 323, 83, 84, 87, 88, 91, 114, 383, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 117, 118, 120, 341, 342, 343, 337, 338, 339, 340, 344, 345, 346, 347, 348, 137, 145, 144, 138, 139, 142, 143, 378, 305, 376, 377, 310, 264, 265, 266, 267, 268, 269, 270, 233, 238, 244, 245, 250, 251, 260, 261, 262, 263, 379, 380, 227, 232, 231, 228, 229, 230];
 export const niveauxSim = {};      // id → niveau, rempli par App (comme nomsSim dans suivi.js)
 
 export function lectureActivee(simId, niveaux = niveauxSim, test = SIMS_TEST_LECTURE) {
