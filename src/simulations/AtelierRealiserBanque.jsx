@@ -3859,6 +3859,25 @@ function genSti1pvSurface() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Pv', titre: 'Le panneau' }} />, questions: [q1, q2], retenir: ['Chaque m² fournit E × rendement.', 'S = P demandée divisée par cette puissance.'] };
 }
+// Sim 508 (première STI2D) : TP propriétés des matériaux
+function genSti1meRho() {
+  const U = tire([2, 3, 4.5, 6]), I = tire([0.25, 0.3, 0.4, 0.5]), L = tire([1, 2, 4, 5]), s = tire([0.1, 0.2, 0.3, 0.5]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const R = U / I, rho = R * s / L;
+  const intro = <>Un fil de <b>{L}{NB}m</b> et de section <b>{g(s)}{NB}mm²</b> est traversé par <b>{g(I)}{NB}A</b> sous <b>{g(U)}{NB}V</b>.</>;
+  const q1 = { id: 'h0', type: 'num', q: <>Calculez la <b>résistance</b> du fil.</>, unite: 'Ω', vrai: R, tolRel: 0.02, csMin: 2, aide: <>R = U divisée par I.</>, pieges: [[U * I, 'Divisez U par I.']], expl: <>R = <Frac haut={`${g(U)} V`} bas={`${g(I)} A`}/> = <b>{g(R)}{NB}Ω</b>.</> };
+  const q2 = { id: 'h1', type: 'num', q: <>Déduisez la <b>résistivité</b>, en µΩ·m (S en mm², L en m).</>, unite: 'µΩ·m', vrai: rho, tolRel: 0.03, csMin: 2, aide: <>ρ = R × S divisée par L.</>, pieges: [[R * L / s, 'La résistivité vaut R × S divisé par L.'], [R * s, 'Divisez aussi par la longueur.']], expl: <>ρ = <Frac haut={`${g(R)} × ${g(s)}`} bas={`${L}`}/> ≈ <b>{g(rho)}{NB}µΩ·m</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Me', titre: 'Le montage', objet: 'fil' }} />, questions: [q1, q2], retenir: ['R = U divisée par I.', 'ρ = R × S divisée par L.'] };
+}
+function genSti1meRth() {
+  const dT = tire([12, 16, 20, 25]), phi = tire([8, 10, 16, 40]), S = tire([8, 12, 20, 40]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const R = dT / phi, P = phi * S;
+  const intro = <>Une paroi de <b>{S}{NB}m²</b> a un écart de <b>{dT}{NB}°C</b> entre ses faces. Le fluxmètre indique <b>{phi}{NB}W/m²</b>.</>;
+  const q1 = { id: 't0', type: 'num', q: <>Calculez sa <b>résistance thermique surfacique</b>.</>, unite: 'm²·K·W⁻¹', vrai: R, tolRel: 0.02, csMin: 2, aide: <>Écart de température divisé par le flux par mètre carré.</>, pieges: [[phi / dT, 'Le rapport est inversé.']], expl: <>R = <Frac haut={`${dT} K`} bas={`${phi} W·m⁻²`}/> ≈ <b>{g(R)}{NB}m²·K·W⁻¹</b>.</> };
+  const q2 = { id: 't1', type: 'num', q: <>Quelle <b>puissance</b> traverse toute la paroi ?</>, unite: 'W', vrai: P, tolRel: 0.02, csMin: 2, aide: <>Flux par mètre carré × surface.</>, pieges: [[phi / S, 'On multiplie le flux par la surface.']], expl: <>P = {phi} × {S} = <b>{g(P)}{NB}W</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Me', titre: 'La paroi', objet: 'plaque' }} />, questions: [q1, q2], retenir: ['R = Δθ divisé par φ.', 'P = φ × surface.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11701,6 +11720,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1li-energie', groupe: 'Formules', titre: 'Énergie transportée par une ligne (première STI2D)', gen: genSti1liEnergie, domaine: 'TP ligne électrique (1re STI2D)' },
   { id: 'sti1pv-rendement', groupe: 'Formules', titre: 'Exploiter le TP panneau (première STI2D)', gen: genSti1pvRendement, domaine: 'TP panneau photovoltaïque (1re STI2D)' },
   { id: 'sti1pv-surface', groupe: 'Formules', titre: 'Surface de panneaux nécessaire (première STI2D)', gen: genSti1pvSurface, domaine: 'TP panneau photovoltaïque (1re STI2D)' },
+  { id: 'sti1me-rho', groupe: 'Formules', titre: 'Exploiter le TP résistivité (première STI2D)', gen: genSti1meRho, domaine: 'TP propriétés des matériaux (1re STI2D)' },
+  { id: 'sti1me-rth', groupe: 'Formules', titre: 'Résistance thermique d’une paroi (première STI2D)', gen: genSti1meRth, domaine: 'TP propriétés des matériaux (1re STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },

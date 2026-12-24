@@ -219,6 +219,8 @@ export default {
       refs: ['34:sti1enj-sapp-toit', '37:prevoir:sti1enj-ana-rendement', '37:prevoir:sti1enj-ana-chaine', '77:plausible:sti1enj-val-panneau', '36:sti1enj-rendement'] },
   ],
   'sti1-materiaux': [
+    { id: 'sti1me-mesure', nom: 'TP : mesurer des propriétés', capacite: 'Déterminer ou mesurer quelques caractéristiques physiques de matériaux (résistivité électrique, résistance thermique surfacique, indice de réfraction).',
+      refs: ['34:sti1me-sapp-cable', '34:sti1me-sapp-grenier', '37:prevoir:sti1me-ana-longueur', '37:prevoir:sti1me-ana-diametre', '37:prevoir:sti1me-ana-indice', '37:prevoir:sti1me-ana-epaisseur', '77:plausible:sti1me-val-rho', '77:plausible:sti1me-val-n', '77:plausible:sti1me-val-r', '36:sti1me-rho', '36:sti1me-rth'] },
     { id: 'sti1mat-familles', nom: 'Familles et identification', capacite: 'Citer des métaux et alliages usuels et des matériaux organiques, minéraux et composites ; conduire des tests permettant d’identifier des matériaux (densité, aspects, combustion, corrosion).',
       refs: ['34:sti1mat-sapp-recycleur', '37:prevoir:sti1mat-ana-bloc', '77:plausible:sti1mat-val-bloc', '36:sti1mat-densite'] },
     { id: 'sti1mat-choix', nom: 'Choisir un matériau', capacite: 'Choisir, à partir d’un cahier des charges, des matériaux en fonction de propriétés physiques attendues ; cycle de vie.',

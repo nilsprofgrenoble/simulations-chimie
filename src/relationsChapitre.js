@@ -906,6 +906,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "η = η₁ × η₂",
   ],
   'sti1-materiaux': [
+    "ρ = frac(R × S|L)",
+    "R_th = frac(Δθ|φ)",
     "ρ = frac(m|V)",
     "R = frac(ρ × L|S)",
     "R = frac(e|λ)",

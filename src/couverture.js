@@ -254,7 +254,7 @@ export const COUVERTURE = [
     { th: 'Énergie', t: 'Énergie interne : température, capacité thermique, changement d’état (1re STI2D)', e: 'ok', chap: 'sti1-interne' },
     { th: 'Énergie', t: 'Énergie mécanique (1re STI2D)', e: 'ok', chap: 'sti1-mecanique' },
     { th: 'Énergie', t: 'Énergie transportée par la lumière (1re STI2D)', e: 'ok', chap: 'sti1-lumiere' },
-    { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (1re STI2D)', e: 'partiel', chap: 'sti1-materiaux', reste: 'les mesures en travaux pratiques (résistivité, indice, résistance thermique)' },
+    { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (1re STI2D)', e: 'ok', chap: 'sti1-materiaux' },
     { th: 'Matière et matériaux', t: 'Combustions : équations et bilans (1re STI2D)', e: 'ok', chap: 'sti1-combustions' },
     { th: 'Matière et matériaux', t: 'Oxydo-réduction, corrosion, piles (1re STI2D)', e: 'ok', chap: 'sti1-redox' },
     { th: OND, t: 'Notion d’onde (1re STI2D)', e: 'ok', chap: 'sti1-onde' },
