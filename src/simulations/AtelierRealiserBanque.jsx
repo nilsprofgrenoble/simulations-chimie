@@ -3783,6 +3783,26 @@ function genSti2rotMoteur() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti2Rot', vue: 'treuil', titre: 'Le treuil', w, R }} />, questions: [q1, q2], retenir: ['v = R × ω, avec R en mètres.', 'P = C × ω.'] };
 }
+// Sim 501 (terminale STI2D) : changements d’état
+function genSti2etatFusion() {
+  const m = tire([0.2, 0.4, 0.5, 1.5, 2.5]), ti = tire([-10, -15, -20]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const Q1 = m * 2100 * -ti, Q2 = m * 334000;
+  const intro = <>On a <b>{g(m)}{NB}kg</b> de glace à <b>−{-ti}{NB}°C</b>. On la porte à 0{NB}°C puis on la fait fondre entièrement. Glace : c = 2 100{NB}J·kg⁻¹·°C⁻¹ ; fusion : L = 334 000{NB}J·kg⁻¹.</>;
+  const q1 = { id: 'e0', type: 'num', q: <>Calculez l’énergie pour <b>réchauffer</b> la glace jusqu’à 0{NB}°C.</>, unite: 'J', vrai: Q1, tolRel: 0.02, csMin: 2, aide: <>Masse × c × écart de température.</>, pieges: [[m * 2100, 'N’oubliez pas l’écart de température.'], [m * 4180 * -ti, 'C’est de la glace : c = 2 100.']], expl: <>Q = {g(m)} × 2 100 × {-ti} = <b>{g(Math.round(Q1))}{NB}J</b>.</> };
+  const q2 = { id: 'e1', type: 'num', q: <>Calculez l’énergie pour la <b>faire fondre</b>.</>, unite: 'J', vrai: Q2, tolRel: 0.02, csMin: 2, aide: <>Masse × énergie massique de fusion.</>, pieges: [[334000 / m, 'On multiplie L par la masse.'], [m * 2260000, 'Il s’agit de la fusion, pas de la vaporisation.']], expl: <>Q = {g(m)} × 334 000 = <b>{g(Math.round(Q2))}{NB}J</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Etat', vue: 'molecules', titre: 'La glace au départ', etat: 'solide' }} />, questions: [q1, q2], retenir: ['Température qui change : Q = m × c × ΔT.', 'État qui change : Q = m × L.'] };
+}
+function genSti2etatBilan() {
+  const me = tire([0.2, 0.3, 0.4]), te = tire([40, 50, 60]), tf = tire([15, 20, 25]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const mg = Math.round(me * 4180 * (te - tf) / (334000 + 4180 * tf) * 1000) / 1000;
+  const Qc = me * 4180 * (te - tf), Qe = mg * 4180 * tf, L = (Qc - Qe) / mg;
+  const intro = <>Dans un calorimètre, <b>{g(me)}{NB}kg</b> d’eau à <b>{te}{NB}°C</b> reçoivent <b>{g(mg * 1000)}{NB}g</b> de glaçons à 0{NB}°C. Tous fondent et la température finale vaut <b>{tf}{NB}°C</b>. Eau : c = 4 180{NB}J·kg⁻¹·°C⁻¹.</>;
+  const q1 = { id: 'b0', type: 'num', q: <>Calculez l’énergie <b>cédée par l’eau chaude</b>.</>, unite: 'J', vrai: Qc, tolRel: 0.02, csMin: 2, aide: <>Sa température passe de la valeur de départ à la valeur finale.</>, pieges: [[me * 4180 * te, 'L’écart va de la température de départ à la température finale.'], [me * 4180 * tf, 'Prenez l’écart de température.']], expl: <>Q = {g(me)} × 4 180 × {te - tf} = <b>{g(Math.round(Qc))}{NB}J</b>.</> };
+  const q2 = { id: 'b1', type: 'num', q: <>L’eau issue des glaçons a ensuite reçu <b>{g(Math.round(Qe))}{NB}J</b>. Déduisez l’<b>énergie massique de fusion</b> mesurée.</>, unite: 'J·kg⁻¹', vrai: L, tolRel: 0.02, csMin: 2, aide: <>Retirez cette énergie, puis divisez par la masse de glace en kg.</>, pieges: [[Qc / mg, 'Retirez d’abord l’énergie qui a réchauffé l’eau issue des glaçons.'], [Qc - Qe, 'Divisez encore par la masse de glace.'], [(Qc + Qe) / mg, 'On retire cette énergie, on ne l’ajoute pas.']], expl: <>L = <Frac haut={`${g(Math.round(Qc))} − ${g(Math.round(Qe))}`} bas={`${g(mg)} kg`}/> = <b>{g(Math.round(L))}{NB}J·kg⁻¹</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Etat', vue: 'calorimetre', titre: 'Le calorimètre', me, te, mg }} />, questions: [q1, q2], retenir: ['L’énergie cédée par l’eau chaude est reçue par la glace.', 'Fusion : Q = m × L.'] };
+}
 // Sim 500 (terminale STI2D) : pression et hydrostatique
 function genSti2presAppui() {
   const Fo = tire([500, 600, 700, 800, 900]), S = tire([0.025, 0.04, 0.05, 0.2]), p = tire([200000, 300000, 500000]), S2 = tire([0.01, 0.02, 0.05]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11579,6 +11599,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2prot-fuite', groupe: 'Formules', titre: 'Courant de fuite et différentiel (terminale STI2D)', gen: genSti2protFuite, domaine: 'Transport et protection électriques (Tle STI2D)' },
   { id: 'sti2rot-moment', groupe: 'Formules', titre: 'Moment d’une force et d’un couple (terminale STI2D)', gen: genSti2rotMoment, domaine: 'Rotation et pression (Tle STI2D)' },
   { id: 'sti2rot-moteur', groupe: 'Formules', titre: 'Vitesse et puissance d’un moteur (terminale STI2D)', gen: genSti2rotMoteur, domaine: 'Rotation et pression (Tle STI2D)' },
+  { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },
+  { id: 'sti2etat-bilan', groupe: 'Formules', titre: 'Mesurer une énergie de fusion (terminale STI2D)', gen: genSti2etatBilan, domaine: 'Changements d’état (Tle STI2D)' },
   { id: 'sti2pres-appui', groupe: 'Formules', titre: 'Pression et force pressante (terminale STI2D)', gen: genSti2presAppui, domaine: 'Rotation et pression (Tle STI2D)' },
   { id: 'sti2pres-profondeur', groupe: 'Formules', titre: 'Pression en profondeur (terminale STI2D)', gen: genSti2presProfondeur, domaine: 'Rotation et pression (Tle STI2D)' },
   { id: 'sti1em-onde', groupe: 'Formules', titre: 'Longueur d’onde et fréquence des ondes électromagnétiques (première STI2D)', gen: genSti1emOnde, domaine: 'Ondes électromagnétiques (1re STI2D)' },

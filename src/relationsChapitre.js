@@ -972,6 +972,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "P_utile = frac(Q|Δt)",
   ],
   'sti2-materiaux': [
+    "Q = m·c·ΔT",
+    "Q = m·L",
     "A = frac(N|Δt)",
     "Δm = m_avant − m_après",
     "E = Δm × c²",

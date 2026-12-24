@@ -5053,5 +5053,16 @@
  "34:dsr-sapp-reducteur": "SAPP1178",
  "37:prevoir:dsr-ana-sensible": "ANA2096",
  "37:prevoir:dsr-ana-ligne-modele": "ANA2097",
- "37:prevoir:dsr-ana-pap-code": "ANA2098"
+ "37:prevoir:dsr-ana-pap-code": "ANA2098",
+ "34:sti2etat-sapp-glaciere": "SAPP1179",
+ "34:sti2etat-sapp-autocuiseur": "SAPP1180",
+ "37:prevoir:sti2etat-ana-liaisons": "ANA2099",
+ "37:prevoir:sti2etat-ana-masse": "ANA2100",
+ "37:prevoir:sti2etat-ana-pression": "ANA2101",
+ "37:prevoir:sti2etat-ana-palier": "ANA2102",
+ "77:plausible:sti2etat-val-bouilloire": "VAL1265",
+ "77:plausible:sti2etat-val-calorimetre": "VAL1266",
+ "77:plausible:sti2etat-val-vide": "VAL1267",
+ "36:sti2etat-fusion": "REA516",
+ "36:sti2etat-bilan": "REA517"
 }
