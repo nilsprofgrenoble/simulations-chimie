@@ -989,6 +989,7 @@ export const RELATIONS_COMPLEMENTAIRES = {
     "E = Δm × c²",
   ],
   'sti2-acido-basique': [
+    "c1 × V1 = c2 × V2",
     "pH = −log [H₃O⁺]",
     "[H₃O⁺] = 10^(−pH)",
   ],

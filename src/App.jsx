@@ -100,6 +100,7 @@ const SimulationLigneSti1 = paresseux(() => import("./simulations/Sti1Li"), "Sim
 const SimulationPanneauSti1 = paresseux(() => import("./simulations/Sti1Pv"), "SimulationPanneauSti1");
 const SimulationMesuresMatSti1 = paresseux(() => import("./simulations/Sti1Me"), "SimulationMesuresMatSti1");
 const SimulationTableurSti2 = paresseux(() => import("./simulations/Sti2Tb"), "SimulationTableurSti2");
+const SimulationDilutionSti2 = paresseux(() => import("./simulations/Sti2Dil"), "SimulationDilutionSti2");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1062,6 +1063,7 @@ const SIMULATIONS = [
   { id:488, label:"Radioactivité : rayonnements, activité et demi-vie", niveau:"TSTI2D", icon:"☢️", color:"#b45309", component: SimulationRadioSti2 },   // Tle STI2D
   { id:489, label:"Fission et fusion : défaut de masse et énergie libérée", niveau:"TSTI2D", icon:"⚛️", color:"#6d28d9", component: SimulationFissionSti2 },   // Tle STI2D
   { id:490, label:"Acides, bases et pH : pluies acides et détartrage", niveau:"TSTI2D", icon:"🧪", color:"#0f766e", component: SimulationAcidoSti2 },   // Tle STI2D
+  { id:510, label:"TP : mesurer un pH, réaliser une dilution", niveau:"TSTI2D", icon:"🧫", color:"#b45309", component: SimulationDilutionSti2 },
   { id:491, label:"Notion d’onde : propagation, longueur d’onde et information", niveau:"1STI2D", icon:"🌊", color:"#0369a1", component: SimulationOndeSti1 },   // 1re STI2D
   { id:493, label:"Ondes électromagnétiques : domaines, sources de lumière et laser", niveau:"1STI2D", icon:"📡", color:"#6d28d9", component: SimulationOndesEmSti1 },   // 1re STI2D
   { id:494, label:"Matériaux : familles, propriétés et choix", niveau:"1STI2D", icon:"🧱", color:"#92400e", component: SimulationMateriauxSti1 },   // 1re STI2D

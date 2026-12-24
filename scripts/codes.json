@@ -5159,5 +5159,16 @@
  "77:plausible:sti2tb-val-auto": "VAL1293",
  "77:plausible:sti2tb-val-cumul": "VAL1294",
  "36:sti2tb-puissance": "REA530",
- "36:sti2tb-autonomie": "REA531"
+ "36:sti2tb-autonomie": "REA531",
+ "34:sti2dil-sapp-piscine": "SAPP1201",
+ "34:sti2dil-sapp-detartrant": "SAPP1202",
+ "37:prevoir:sti2dil-ana-bechet": "ANA2137",
+ "37:prevoir:sti2dil-ana-rincage": "ANA2138",
+ "37:prevoir:sti2dil-ana-eau": "ANA2139",
+ "37:prevoir:sti2dil-ana-pipette": "ANA2140",
+ "77:plausible:sti2dil-val-ph": "VAL1295",
+ "77:plausible:sti2dil-val-vol": "VAL1296",
+ "77:plausible:sti2dil-val-base": "VAL1297",
+ "36:sti2dil-volume": "REA532",
+ "36:sti2dil-ph": "REA533"
 }
