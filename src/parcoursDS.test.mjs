@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { lireSaisie, etatParcours, estParcours, marques, sansParcours } from './parcoursDS.js';
+import { lireSaisie, etatParcours, difficultesDevoir, estParcours, marques, sansParcours } from './parcoursDS.js';
 // passer par esbuild (imports sans extension)
 import { cleBase, avancement } from './devoirs';
 import { etapesDevoir } from './profil';
@@ -30,4 +30,11 @@ assert.ok(e.termine);
 const a = avancement(d, [ok('35:c'), ok('37:prevoir:d')]);
 assert.deepEqual([a.nb, a.total, a.termine, a.faits.length], [2, 2, true, 5]);
 assert.equal(etapesDevoir(d, []).length, 0);
+const cl = [{ user_id: 'u1', identifiant: 'e1' }, { user_id: 'u2', identifiant: 'e2' }];
+const de = (user_id, cle, x = {}) => ({ user_id, ...ok(cle, x) });
+assert.deepEqual(difficultesDevoir(d, cl, []), []);
+const df = difficultesDevoir(d, cl, [de('u1', '34:a', { reussi: false }), de('u2', '34:a', { corrections_vues: 1 }), de('u1', '35:c'), de('u2', '35:c', { essais: 3 })]);
+assert.deepEqual(df.map(x => [x.cle, x.nb, x.travailles]), [['34:a', 2, 2], ['35:c', 1, 2]]);
+assert.deepEqual([df[0].bloque, df[0].correction, df[1].essais], [['e1'], ['e2'], ['e2']]);
+assert.deepEqual(difficultesDevoir(d, cl, [de('u1', '34:a', { reussi: false, maj: '2026-11-01T00:00:00Z' })]), []);
 console.log('parcoursDS : OK');

@@ -10,6 +10,7 @@
 //   • quand il reste au plus UN exercice non réussi dans un parcours, on passe au suivant (A → B → C) ;
 //   • l'objectif est le parcours C : le devoir n'est « terminé » que lorsqu'il est entièrement réussi.
 // ═══════════════════════════════════════════════════════════════════════════
+import { difficulteEleve } from './reprise.js';
 export const RE_PARCOURS = /:par-([abcr]+)$/;
 export const PARCOURS = [['a', 'A : les bases'], ['b', 'B : le cœur du contrôle'], ['c', 'C : aller plus loin']];
 export const NOM_PARCOURS = Object.fromEntries(PARCOURS);
@@ -71,5 +72,25 @@ export function etatParcours(devoir, lignes) {
   if (courant === 'a' && reste('a') <= 1) courant = 'b';
   if (courant === 'b' && reste('b') <= 1) courant = 'c';
   return { listes, reperes, conseille, courant, reste, revoir: (devoir.cles || []).filter(estSim), termine: listes.c.length > 0 && reste('c') === 0 };
+}
+// Avant le contrôle : les exercices du devoir sur lesquels les élèves butent le plus (depuis la création du devoir).
+// « En difficulté » : jamais réussi, réussi seulement avec la correction, ou après 3 essais ou plus (même règle que « À reprendre en classe »).
+export function difficultesDevoir(devoir, eleves, lignes) {
+  const depuis = t(devoir.cree_le), ids = new Set(eleves.map(e => e.user_id));
+  const apres = (lignes || []).filter(l => ids.has(l.user_id) && t(l.maj || l.debut) >= depuis);
+  const res = [];
+  for (const cle of (devoir.cles || []).filter(c => !estSim(c)).map(sansParcours)) {
+    const ligne = { cle, travailles: 0, bloque: [], correction: [], essais: [] };
+    for (const el of eleves) {
+      const seances = apres.filter(l => l.user_id === el.user_id && l.cle === cle && (l.reussi || l.essais > 0 || l.corrections_vues > 0));
+      if (!seances.length) continue;
+      ligne.travailles += 1;
+      const d = difficulteEleve(seances);
+      if (d) ligne[d].push(el.identifiant);
+    }
+    ligne.nb = ligne.bloque.length + ligne.correction.length + ligne.essais.length;
+    if (ligne.nb) res.push(ligne);
+  }
+  return res.sort((x, y) => y.nb - x.nb || y.nb / y.travailles - x.nb / x.travailles || y.bloque.length - x.bloque.length);
 }
 export const compte = liste => `${liste.filter(x => x.fait).length}/${liste.length}`;
