@@ -208,7 +208,7 @@ const CHAPITRES_TSTI2D = [
 // ─── Première STL, biochimie-biologie (enseignement commun aux deux séries de STL), EN PRÉPARATION : visible du seul administrateur (src/niveauxBrouillon.js) ───
 // Pilote du 24 déc. 2026. Identifiants « bb1-… », à ne jamais renommer.
 const CHAPITRES_1BB = [
-  { id: 'bb1-nutrition', niveau: '1BB', rubrique: 'Biochimie-biologie', label: '🍞 Nutrition : la digestion', sims: [503], domaines: ['Digestion enzymatique (1re STL biochimie-biologie)'] },
+  { id: 'bb1-nutrition', niveau: '1BB', rubrique: 'Biochimie-biologie', label: '🍞 Nutrition : digestion et glycémie', sims: [503, 511], domaines: ['Digestion enzymatique (1re STL biochimie-biologie)', 'Régulation de la glycémie (1re STL biochimie-biologie)'] },
 ];
 // Niveaux en préparation (absents de NIVEAUX_CHAPITRES : ni accueil, ni « Je m'entraîne », ni choix de niveau de Mes classes ; menu de l'administrateur seulement)
 export const NIVEAUX_EN_PREPARATION = [{ key: '1BB', label: '1STL Biochimie-biologie' }];
