@@ -29,6 +29,7 @@ const CONFIG = {
   499: { svg: 'Couple en fonction', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   502: { svg: 'Chariot poussé', curseur: false, bouton: /^Lancer$/, n: 16, fps: 8, attente: 60 },
   504: { svg: 'sous un récipient', curseur: false, bouton: /^Allumer$/, n: 16, fps: 8, attente: 60 },
+  505: { svg: 'Un générateur alimente', curseur: false, bouton: /^Démarrer le moteur$/, n: 16, fps: 6, attente: 60 },
   500: { svg: 'Capteur de pression', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   497: { svg: 'Ligne sous', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   498: { svg: 'Tableau électrique', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },

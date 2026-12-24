@@ -207,6 +207,8 @@ export default {
       refs: ['34:sti2enj-sapp-drone', '37:prevoir:sti2enj-ana-batterie', '37:prevoir:sti2enj-ana-puissance', '37:prevoir:sti2enj-ana-descente', '77:plausible:sti2enj-val-drone', '77:plausible:sti2enj-val-moteur', '36:sti2enj-aire'] },
   ],
   'sti1-enjeux': [
+    { id: 'sti1tr-mesure', nom: 'TP : mesurer énergie et rendement', capacite: 'Déterminer le rendement d’une chaîne énergétique ou d’un convertisseur à partir de mesures.',
+      refs: ['34:sti1tr-sapp-grue', '34:sti1tr-sapp-bouilloire', '37:prevoir:sti1tr-ana-amperemetre', '37:prevoir:sti1tr-ana-hauteur', '37:prevoir:sti1tr-ana-frottement', '37:prevoir:sti1tr-ana-chrono', '77:plausible:sti1tr-val-plus', '77:plausible:sti1tr-val-tiers', '77:plausible:sti1tr-val-grand', '36:sti1tr-moteur', '36:sti1tr-bouilloire'] },
     { id: 'sti1enj-formes', nom: 'Formes, sources et puissance', capacite: 'Citer les différentes formes d’énergie et distinguer les formes des sources ; énoncer et exploiter la relation entre puissance, énergie et durée.',
       refs: ['34:sti1enj-sapp-bus', '37:prevoir:sti1enj-ana-duree', '37:prevoir:sti1enj-ana-led', '77:plausible:sti1enj-val-radiateur', '77:plausible:sti1enj-val-velo', '36:sti1enj-energie'] },
     { id: 'sti1enj-rendement', nom: 'Conversions et rendement', capacite: 'Schématiser une chaîne énergétique ; exploiter la conservation de l’énergie pour réaliser un bilan et calculer un rendement.',

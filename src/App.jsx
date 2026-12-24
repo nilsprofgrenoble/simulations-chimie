@@ -95,6 +95,7 @@ const SimulationEtatSti2 = paresseux(() => import("./simulations/Sti2Etat"), "Si
 const SimulationRessortSti1 = paresseux(() => import("./simulations/Sti1Res"), "SimulationRessortSti1");
 const SimulationAmylase = paresseux(() => import("./simulations/BbAmylase"), "SimulationAmylase");
 const SimulationPouvoirCalorifique = paresseux(() => import("./simulations/Sti1Pc"), "SimulationPouvoirCalorifique");
+const SimulationRendementSti1 = paresseux(() => import("./simulations/Sti1Tr"), "SimulationRendementSti1");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1059,6 +1060,7 @@ const SIMULATIONS = [
   { id:493, label:"Ondes électromagnétiques : domaines, sources de lumière et laser", niveau:"1STI2D", icon:"📡", color:"#6d28d9", component: SimulationOndesEmSti1 },   // 1re STI2D
   { id:494, label:"Matériaux : familles, propriétés et choix", niveau:"1STI2D", icon:"🧱", color:"#92400e", component: SimulationMateriauxSti1 },   // 1re STI2D
   { id:495, label:"L’énergie : formes, chaînes et rendement", niveau:"1STI2D", icon:"⚡", color:"#0f766e", component: SimulationEnergieSti1 },   // 1re STI2D
+  { id:505, label:"TP : mesurer une énergie et un rendement", niveau:"1STI2D", icon:"🔌", color:"#b45309", component: SimulationRendementSti1 },
   { id:496, label:"Puissance et énergie : de la courbe à l’autonomie", niveau:"TSTI2D", icon:"📈", color:"#b45309", component: SimulationPuissanceSti2 },   // Tle STI2D
   { id:497, label:"Du réseau à la prise : transformateur et pertes en ligne", niveau:"TSTI2D", icon:"🔌", color:"#1d4ed8", component: SimulationReseauSti2 },   // Tle STI2D
   { id:498, label:"Protéger les personnes et le matériel", niveau:"TSTI2D", icon:"🛡️", color:"#dc2626", component: SimulationProtectionSti2 },   // Tle STI2D

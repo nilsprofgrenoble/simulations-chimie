@@ -171,7 +171,7 @@ const CHAPITRES_PUBLIES = [
 // ─── 1re STI2D (physique-chimie), PUBLIÉE le 22 déc. 2026 ; même règle « aVenir ». Un chapitre par partie du programme (annexe 2). Identifiants « sti1-… », à ne jamais renommer.
 const CHAPITRES_1STI2D = [
   { id: 'sti1-mesure', niveau: '1STI2D', rubrique: 'Mesure et incertitudes', label: '📏 Mesure et incertitudes', sims: [486], domaines: ['Mesure et incertitudes (1re STI2D)'] },
-  { id: 'sti1-enjeux', niveau: '1STI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [495], domaines: ['L’énergie et ses enjeux (1re STI2D)'] },
+  { id: 'sti1-enjeux', niveau: '1STI2D', rubrique: 'Énergie', label: '⚡ L’énergie et ses enjeux', sims: [495, 505], domaines: ['L’énergie et ses enjeux (1re STI2D)', 'TP énergie et rendement (1re STI2D)'] },
   { id: 'sti1-chimique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔥 Énergie chimique', sims: [483, 504], domaines: ['Énergie chimique et combustion (1re STI2D)', 'TP pouvoir calorifique (1re STI2D)'] },
   { id: 'sti1-electrique', niveau: '1STI2D', rubrique: 'Énergie', label: '🔌 Énergie électrique', sims: [471, 472], domaines: ['Circuit électrique et énergie (1re STI2D)', 'Signaux périodiques : valeurs moyenne et efficace (1re STI2D)'] },
   { id: 'sti1-interne', niveau: '1STI2D', rubrique: 'Énergie', label: '🌡️ Énergie interne', sims: [467], domaines: ['Énergie interne et changement d’état (1re STI2D)'] },
