@@ -205,6 +205,8 @@ export default {
       refs: ['34:sti1onde-sapp-fibre', '37:prevoir:sti1onde-ana-wifi'] },
   ],
   'sti2-enjeux': [
+    { id: 'sti2tb-mesure', nom: 'TP : tableur et programme', capacite: 'Utiliser un outil numérique pour calculer des puissances et des énergies à partir de relevés, et estimer la durée de fonctionnement d’un système autonome.',
+      refs: ['34:sti2tb-sapp-eolienne', '34:sti2tb-sapp-camping', '37:prevoir:sti2tb-ana-plat', '37:prevoir:sti2tb-ana-pente', '37:prevoir:sti2tb-ana-pas', '37:prevoir:sti2tb-ana-unite', '77:plausible:sti2tb-val-w', '77:plausible:sti2tb-val-auto', '77:plausible:sti2tb-val-cumul', '36:sti2tb-puissance', '36:sti2tb-autonomie'] },
     { id: 'sti2enj-puissance', nom: 'Puissance et énergie', capacite: 'Définir la puissance instantanée ; déterminer une énergie à partir de la courbe de puissance ; calculer des valeurs à partir d’un tableau.',
       refs: ['34:sti2enj-sapp-releve', '37:prevoir:sti2enj-ana-pente', '77:plausible:sti2enj-val-trajet', '36:sti2enj-releve'] },
     { id: 'sti2enj-autonomie', nom: 'Autonomie et conversions', capacite: 'Estimer la durée de fonctionnement d’un système autonome ; exploiter un rendement ; définir une conversion réversible.',

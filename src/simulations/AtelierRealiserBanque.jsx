@@ -3878,6 +3878,25 @@ function genSti1meRth() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Me', titre: 'La paroi', objet: 'plaque' }} />, questions: [q1, q2], retenir: ['R = Δθ divisé par φ.', 'P = φ × surface.'] };
 }
+// Sim 509 (terminale STI2D) : TP relevés au tableur
+function genSti2tbPuissance() {
+  const E1 = tire([15, 20, 30, 45]), dE1 = tire([10, 15, 20]), dE2 = tire([25, 30, 40]), dt = tire([0.25, 0.5, 2]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const P1 = dE1 / dt, P2 = dE2 / dt;
+  const intro = <>Un compteur relève toutes les <b>{g(dt)}{NB}h</b> : <b>{E1}{NB}Wh</b>, puis <b>{E1 + dE1}{NB}Wh</b>, puis <b>{E1 + dE1 + dE2}{NB}Wh</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>puissance</b> sur le premier intervalle.</>, unite: 'W', vrai: P1, tolRel: 0.02, csMin: 2, aide: <>Variation d’énergie divisée par la durée.</>, pieges: [[dE1 * dt, 'On divise par la durée.'], [(E1 + dE1) / dt, 'Prenez la variation d’énergie.']], expl: <>P = <Frac haut={`${dE1} Wh`} bas={`${g(dt)} h`}/> = <b>{g(P1)}{NB}W</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>puissance</b> sur le second intervalle.</>, unite: 'W', vrai: P2, tolRel: 0.02, csMin: 2, aide: <>Même méthode avec la seconde variation.</>, pieges: [[(E1 + dE1 + dE2) / dt, 'Prenez la variation d’énergie.']], expl: <>P = <Frac haut={`${dE2} Wh`} bas={`${g(dt)} h`}/> = <b>{g(P2)}{NB}W</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Tb', titre: 'La feuille' }} />, questions: [q1, q2], retenir: ['P = ΔE divisé par Δt.', 'Des Wh divisés par des h donnent des W.'] };
+}
+function genSti2tbAutonomie() {
+  const E = tire([90, 120, 180, 240]), t = tire([2, 3, 4, 6]), C = tire([360, 480, 600, 960]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const Pm = E / t, A = C / Pm;
+  const intro = <>Les relevés d’un appareil totalisent <b>{E}{NB}Wh</b> en <b>{t}{NB}h</b>. Sa batterie stocke <b>{C}{NB}Wh</b>.</>;
+  const q1 = { id: 'a0', type: 'num', q: <>Calculez la <b>puissance moyenne</b>.</>, unite: 'W', vrai: Pm, tolRel: 0.02, csMin: 2, aide: <>Énergie totale divisée par durée totale.</>, pieges: [[E * t, 'On divise par la durée.']], expl: <>P = <Frac haut={`${E} Wh`} bas={`${t} h`}/> = <b>{g(Pm)}{NB}W</b>.</> };
+  const q2 = { id: 'a1', type: 'num', q: <>Déduisez l’<b>autonomie</b> de la batterie.</>, unite: 'h', vrai: A, tolRel: 0.02, csMin: 2, aide: <>Énergie stockée divisée par la puissance moyenne.</>, pieges: [[C / E, 'Divisez par la puissance, pas par l’énergie.'], [C * Pm, 'On divise.']], expl: <>t = <Frac haut={`${C} Wh`} bas={`${g(Pm)} W`}/> ≈ <b>{g(Math.round(A * 10) / 10)}{NB}h</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti2Tb', titre: 'La feuille' }} />, questions: [q1, q2], retenir: ['Puissance moyenne : énergie totale par durée.', 'Autonomie : capacité par puissance moyenne.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11722,6 +11741,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti1pv-surface', groupe: 'Formules', titre: 'Surface de panneaux nécessaire (première STI2D)', gen: genSti1pvSurface, domaine: 'TP panneau photovoltaïque (1re STI2D)' },
   { id: 'sti1me-rho', groupe: 'Formules', titre: 'Exploiter le TP résistivité (première STI2D)', gen: genSti1meRho, domaine: 'TP propriétés des matériaux (1re STI2D)' },
   { id: 'sti1me-rth', groupe: 'Formules', titre: 'Résistance thermique d’une paroi (première STI2D)', gen: genSti1meRth, domaine: 'TP propriétés des matériaux (1re STI2D)' },
+  { id: 'sti2tb-puissance', groupe: 'Formules', titre: 'Puissance à partir de relevés (Tle STI2D)', gen: genSti2tbPuissance, domaine: 'TP relevés au tableur (Tle STI2D)' },
+  { id: 'sti2tb-autonomie', groupe: 'Formules', titre: 'Autonomie à partir de relevés (Tle STI2D)', gen: genSti2tbAutonomie, domaine: 'TP relevés au tableur (Tle STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },
