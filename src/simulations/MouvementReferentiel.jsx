@@ -240,6 +240,7 @@ function VoletDefi({ defi, setDefi, changerType, dtChoisi }) {
   const q = t => <div style={{ fontSize: 14, fontWeight: 700, margin: '8px 0 4px' }}>{t}</div>;
   const S = defi.type === 'dt' || defi.type === 'trajectoire' ? scene(defi.sc) : null;
   const nomF = id => S.frames.find(f => f.id === id).nom;
+  const deF = id => { const n = nomF(id); return n.startsWith('le ') ? 'du ' + n.slice(3) : 'de ' + n; };
   const solution = defi.solution;
   return (
     <div>
@@ -258,8 +259,8 @@ function VoletDefi({ defi, setDefi, changerType, dtChoisi }) {
       </>}
       {defi.type === 'trajectoire' && <>
         <div style={txt}><Pic n="target"/>Observez {defi.sc === 'wagon' ? 'la bille lâchée dans le wagon' : 'le colis largué de l’avion'} dans les deux référentiels, puis répondez.</div>
-        {q(`Dans le référentiel de ${nomF(defi.f1)}, la trajectoire est…`)}{choix('traj', [['rectiligne', 'rectiligne'], ['courbe', 'courbe']])}
-        {q(`Dans le référentiel de ${nomF(defi.f2)}, la vitesse a-t-elle une composante horizontale (non nulle) ?`)}{choix('horiz', [['oui', 'oui'], ['non', 'non']])}
+        {q(`Dans le référentiel ${deF(defi.f1)}, la trajectoire est…`)}{choix('traj', [['rectiligne', 'rectiligne'], ['courbe', 'courbe']])}
+        {q(`Dans le référentiel ${deF(defi.f2)}, la vitesse a-t-elle une composante horizontale (non nulle) ?`)}{choix('horiz', [['oui', 'oui'], ['non', 'non']])}
       </>}
       {defi.type === 'dt' && <>
         <div style={txt}><Pic n="target"/>{defi.sc === 'wagon' ? 'La bille lâchée dans le wagon' : 'Le colis largué de l’avion'}, pointé avec une erreur de {S.uniteSigma}. La vitesse en chaque point est approchée par M<Ind>i</Ind>M<Ind>i+1</Ind>/Δt.
@@ -281,7 +282,7 @@ function VoletDefi({ defi, setDefi, changerType, dtChoisi }) {
         {defi.type === 'vitesse' && <>v<Ind>B/A</Ind> = v<Ind>B</Ind> − v<Ind>A</Ind> = ({vir(defi.vB)}) − ({vir(defi.vA)}) = <strong>{vir(defi.vB - defi.vA)} m/s</strong>.<br/>
           {defi.vB - defi.vA < 0 ? 'Le résultat est négatif : vu depuis A, la voiture B se déplace vers la gauche' : 'Le résultat est positif : vu depuis A, la voiture B se déplace vers la droite'}, à {vir(Math.abs(defi.vB - defi.vA))} m/s.</>}
         {defi.type === 'trajectoire' && (() => { const obj = S.objets[0].id, c1 = caracteriser(S, defi.f1, obj).traj, h2 = Math.abs(S.objets[0].vit(0).x - S.frames.find(f => f.id === defi.f2).V(0).x) > 1e-6;
-          return <>Dans le référentiel de {nomF(defi.f1)}, la trajectoire est <strong>{c1}</strong>. Dans celui de {nomF(defi.f2)}, la vitesse horizontale vaut {h2 ? 'celle du mobile par rapport au sol : elle n’est pas nulle' : '0 : le colis (ou la bille) a la même vitesse horizontale que le référentiel'} : <strong>{h2 ? 'oui' : 'non'}</strong>.</>; })()}
+          return <>Dans le référentiel {deF(defi.f1)}, la trajectoire est <strong>{c1}</strong>. Dans celui {deF(defi.f2)}, la vitesse horizontale vaut {h2 ? 'celle du mobile par rapport au sol : elle n’est pas nulle' : '0 : le colis (ou la bille) a la même vitesse horizontale que le référentiel'} : <strong>{h2 ? 'oui' : 'non'}</strong>.</>; })()}
         {defi.type === 'dt' && (() => { const b = meilleurDt(S, 'sol', S.objets[0].id, S.sigmaDef);
           return <>Le meilleur Δt de la liste est <strong>{vir(b.dt)} s</strong> (écart moyen ≈ {nb(b.e * 100, 0)} %). Trop petit, l’erreur de pointage domine (elle est divisée par Δt) ; trop grand, M<Ind>i</Ind>M<Ind>i+1</Ind>/Δt est la vitesse moyenne sur Δt, plus celle du point M<Ind>i</Ind>.</>; })()}
       </div>}
