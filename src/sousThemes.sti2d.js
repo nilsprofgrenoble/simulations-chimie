@@ -135,6 +135,8 @@ export default {
       refs: ['34:sti1lum-sapp-etiquette', '37:prevoir:sti1lum-ana-loupe', '37:prevoir:sti1lum-ana-reflet', '77:plausible:sti1lum-val-pointeur', '36:sti1lum-laser'] },
   ],
   'sti1-chimique': [
+    { id: 'sti1pc-mesure', nom: 'TP : déterminer un pouvoir calorifique', capacite: 'Mettre en œuvre une expérience pour déterminer le pouvoir calorifique d’un combustible.',
+      refs: ['34:sti1pc-sapp-bougie', '34:sti1pc-sapp-camping', '37:prevoir:sti1pc-ana-couvercle', '37:prevoir:sti1pc-ana-masse', '37:prevoir:sti1pc-ana-combustible', '37:prevoir:sti1pc-ana-moyenne', '77:plausible:sti1pc-val-grand', '77:plausible:sti1pc-val-pertes', '77:plausible:sti1pc-val-dessus', '36:sti1pc-pc', '36:sti1pc-besoin'] },
     { id: 'sti1comb-feu', nom: 'Triangle du feu et auto-entretien', capacite: 'Identifier, dans une réaction de combustion, le combustible et le comburant. Identifier l’apport d’énergie nécessaire pour initier une combustion et interpréter l’auto-entretien de celle-ci.',
       refs: ['37:prevoir:sti1comb-ana-cloches'] },
     { id: 'sti1comb-pc', nom: 'Pouvoir calorifique et énergie libérée', capacite: 'Comparer les pouvoirs calorifiques de différents combustibles.',

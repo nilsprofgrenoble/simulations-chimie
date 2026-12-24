@@ -94,6 +94,7 @@ const SimulationRotationSti2 = paresseux(() => import("./simulations/Sti2Rot"), 
 const SimulationEtatSti2 = paresseux(() => import("./simulations/Sti2Etat"), "SimulationEtatSti2");
 const SimulationRessortSti1 = paresseux(() => import("./simulations/Sti1Res"), "SimulationRessortSti1");
 const SimulationAmylase = paresseux(() => import("./simulations/BbAmylase"), "SimulationAmylase");
+const SimulationPouvoirCalorifique = paresseux(() => import("./simulations/Sti1Pc"), "SimulationPouvoirCalorifique");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1067,6 +1068,7 @@ const SIMULATIONS = [
   { id:477, label:"Pile : du transfert d’électrons au courant électrique", niveau:"1STI2D", icon:"🔋", color:"#15803d", component: SimulationPileSti1 },   // 1re STI2D
   { id:476, label:"Isolation acoustique : réfléchir, absorber, transmettre", niveau:"TSTI2D", icon:"🧱", color:"#b45309", component: SimulationIsolationSti2d },   // Tle STI2D
   { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D
+  { id:504, label:"TP : le pouvoir calorifique d’un combustible", niveau:"1STI2D", icon:"⚗️", color:"#b45309", component: SimulationPouvoirCalorifique },
   { id:502, label:"L’énergie d’un ressort : lancer un chariot", niveau:"1STI2D", icon:"🚀", color:"#6d28d9", component: SimulationRessortSti1 },   // 1re STI2D
   { id:503, label:"La digestion de l’amidon par l’amylase", niveau:"1BB", icon:"🧬", color:"#2b5f9a", component: SimulationAmylase },   // 1re STL biochimie-biologie, niveau en préparation (src/niveauxBrouillon.js)
   { id:467, label:"Chaleur, glaçon et changement d’état : capacité thermique et énergie massique", niveau:"1STI2D", icon:"🧊", color:"#b45309", component: SimulationChaleurSti1 },   // 1re STI2D

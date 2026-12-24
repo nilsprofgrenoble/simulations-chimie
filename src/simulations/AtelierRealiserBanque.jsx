@@ -3783,6 +3783,25 @@ function genSti2rotMoteur() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti2Rot', vue: 'treuil', titre: 'Le treuil', w, R }} />, questions: [q1, q2], retenir: ['v = R × ω, avec R en mètres.', 'P = C × ω.'] };
 }
+// Sim 503 (première STI2D) : TP pouvoir calorifique
+function genSti1pcPc() {
+  const meau = tire([150, 200, 250]), t1 = tire([18, 19, 20]), dt = tire([15, 18, 20, 24]), dm = tire([0.85, 0.96, 1.12, 1.24, 1.38]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const Q = meau / 1000 * 4180 * dt, PC = Q / dm, m1 = 152.4, m2 = Math.round((m1 - dm) * 100) / 100;
+  const intro = <>Une lampe à alcool chauffe <b>{meau}{NB}g</b> d’eau de <b>{t1}{NB}°C</b> à <b>{t1 + dt}{NB}°C</b>. Elle pesait <b>{g(m1)}{NB}g</b> avant et <b>{g(m2)}{NB}g</b> après. Eau : c = 4{NB}180{NB}J·kg⁻¹·°C⁻¹.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez l’<b>énergie reçue par l’eau</b>.</>, unite: 'J', vrai: Q, tolRel: 0.02, csMin: 2, aide: <>Masse d’eau en kg, fois c, fois l’écart de température.</>, pieges: [[meau * 4180 * dt, 'La masse doit être en kilogrammes.'], [meau / 1000 * 4180 * (t1 + dt), 'Prenez l’écart de température.']], expl: <>Q = {g(meau / 1000)} × 4 180 × {dt} = <b>{g(Math.round(Q))}{NB}J</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Déduisez le <b>pouvoir calorifique mesuré</b>, en kJ·kg⁻¹.</>, unite: 'kJ·kg⁻¹', vrai: PC, tolRel: 0.02, csMin: 2, aide: <>Énergie en kJ divisée par la masse brûlée en kg.</>, pieges: [[Q / 1000 / dm, 'La masse doit être en kilogrammes.'], [Q / (m2 / 1000) / 1000, 'Prenez la masse brûlée, pas la masse finale.']], expl: <>m = {g(dm)} g. PC = <Frac haut={`${g(Math.round(Q / 10) / 100)} kJ`} bas={`${g(dm / 1000)} kg`}/> ≈ <b>{g(Math.round(PC))}{NB}kJ·kg⁻¹</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Pc', titre: 'Le montage' }} />, questions: [q1, q2], retenir: ['Q = m × c × Δθ.', 'PC = Q divisée par la masse brûlée.'] };
+}
+function genSti1pcBesoin() {
+  const meau = tire([0.5, 1, 1.5, 2]), dt = tire([40, 60, 80]), [nom, pc] = tire([['butane', 45700], ['éthanol', 26800], ['paraffine', 45000]]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const Q = meau * 4180 * dt, m = Q / pc;
+  const intro = <>On veut chauffer <b>{g(meau)}{NB}kg</b> d’eau de <b>{dt}{NB}°C</b> avec du <b>{nom}</b> (PC = {g(pc)}{NB}kJ·kg⁻¹). Eau : c = 4{NB}180{NB}J·kg⁻¹·°C⁻¹.</>;
+  const q1 = { id: 'b0', type: 'num', q: <>Calculez l’<b>énergie nécessaire</b> à l’eau, en kJ.</>, unite: 'kJ', vrai: Q / 1000, tolRel: 0.02, csMin: 2, aide: <>m × c × Δθ, puis convertir en kJ.</>, pieges: [[Q, 'La réponse est attendue en kilojoules.']], expl: <>Q = {g(meau)} × 4 180 × {dt} = <b>{g(Math.round(Q / 100) / 10)}{NB}kJ</b>.</> };
+  const q2 = { id: 'b1', type: 'num', q: <>Sans pertes, quelle <b>masse de combustible</b> faut-il brûler, en grammes ?</>, unite: 'g', vrai: m, tolRel: 0.02, csMin: 2, aide: <>L’énergie divisée par le pouvoir calorifique donne des kg.</>, pieges: [[m / 1000, 'La réponse est attendue en grammes.'], [pc / (Q / 1000), 'On divise l’énergie par le pouvoir calorifique.']], expl: <>m = <Frac haut={`${g(Math.round(Q / 100) / 10)} kJ`} bas={`${g(pc)} kJ·kg⁻¹`}/> ≈ <b>{g(Math.round(m * 10) / 10)}{NB}g</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Pc', titre: 'Chauffer de l’eau', comb: nom === 'butane' ? 'butane' : nom === 'paraffine' ? 'paraffine' : 'ethanol' }} />, questions: [q1, q2], retenir: ['Q = m × c × Δθ.', 'm = Q divisée par PC.'] };
+}
 // Sim 502 (première STI2D) : ressort et capteur de vitesse
 function genSti1resRessort() {
   const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11617,6 +11636,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2prot-fuite', groupe: 'Formules', titre: 'Courant de fuite et différentiel (terminale STI2D)', gen: genSti2protFuite, domaine: 'Transport et protection électriques (Tle STI2D)' },
   { id: 'sti2rot-moment', groupe: 'Formules', titre: 'Moment d’une force et d’un couple (terminale STI2D)', gen: genSti2rotMoment, domaine: 'Rotation et pression (Tle STI2D)' },
   { id: 'sti2rot-moteur', groupe: 'Formules', titre: 'Vitesse et puissance d’un moteur (terminale STI2D)', gen: genSti2rotMoteur, domaine: 'Rotation et pression (Tle STI2D)' },
+  { id: 'sti1pc-pc', groupe: 'Formules', titre: 'Exploiter le TP pouvoir calorifique (première STI2D)', gen: genSti1pcPc, domaine: 'TP pouvoir calorifique (1re STI2D)' },
+  { id: 'sti1pc-besoin', groupe: 'Formules', titre: 'Combustible nécessaire pour chauffer (première STI2D)', gen: genSti1pcBesoin, domaine: 'TP pouvoir calorifique (1re STI2D)' },
   { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },
