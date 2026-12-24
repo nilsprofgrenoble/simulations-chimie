@@ -15,6 +15,7 @@ window.EXPERIENCES = {
     ],
     montage: 'regulation',
     demo: 'regulation',
+    modele: { sim: 492, libelle: 'Comparer à un modèle' },   // simulation 492 : les mesures y arrivent en direct
     evenements: ['porte ouverte', 'porte refermée', 'ventilateur allumé', 'ventilateur éteint', 'enceinte couverte'],
     // Fiche professeur (prof-experience.html?tp=regulation) : jamais de corrigé ici, la page est publique.
     // references : { nom, ref, lien, note } ; photos : { src, legende } (images dans public/experiences/img/)
