@@ -31,8 +31,23 @@ function adminEnMemoire() {
   return false;
 }
 
+// Lien de relecture (?relecture=svt-stl) : ouvre les niveaux en préparation à un collègue, sans compte. La marque reste dans ce
+// navigateur (pages suivantes, rechargement). Ce n'est pas un mot de passe : qui reçoit le lien peut le transmettre.
+// Pour fermer les liens déjà envoyés : changer CODE_RELECTURE.
+export const CODE_RELECTURE = 'svt-stl';
+const CLE_RELECTURE = 'relecture-brouillon';
+function relecture() {
+  try {
+    if (new URLSearchParams(window.location.search).get('relecture') === CODE_RELECTURE) {
+      try { window.localStorage.setItem(CLE_RELECTURE, CODE_RELECTURE); } catch { /* stockage refusé : ouvert pour cette page */ }
+      return true;
+    }
+    return window.localStorage.getItem(CLE_RELECTURE) === CODE_RELECTURE;
+  } catch { return false; }   // stockage indisponible : non
+}
+
 // Vrai si les niveaux en préparation sont montrés dans cet onglet (décidé une fois, au chargement)
-export const BROUILLONS_OUVERTS = NIVEAUX_BROUILLON_VISIBLES || typeof window === 'undefined' || adminEnMemoire();
+export const BROUILLONS_OUVERTS = NIVEAUX_BROUILLON_VISIBLES || typeof window === 'undefined' || adminEnMemoire() || relecture();
 
 export const niveauEnPreparation = niv => NIVEAUX_BROUILLON.includes(niv);
 export const simEnPreparation = id => SIMS_NIVEAUX_BROUILLON.includes(Number(id));
