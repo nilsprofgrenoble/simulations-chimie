@@ -92,6 +92,7 @@ const SimulationMateriauxSti1 = paresseux(() => import("./simulations/Sti1Mat"),
 const SimulationEnergieSti1 = paresseux(() => import("./simulations/Sti1Enj"), "SimulationEnergieSti1");
 const SimulationRotationSti2 = paresseux(() => import("./simulations/Sti2Rot"), "SimulationRotationSti2");
 const SimulationEtatSti2 = paresseux(() => import("./simulations/Sti2Etat"), "SimulationEtatSti2");
+const SimulationRessortSti1 = paresseux(() => import("./simulations/Sti1Res"), "SimulationRessortSti1");
 const SimulationPressionSti2 = paresseux(() => import("./simulations/Sti2Pres"), "SimulationPressionSti2");
 const SimulationReseauSti2 = paresseux(() => import("./simulations/Sti2Res"), "SimulationReseauSti2");
 const SimulationProtectionSti2 = paresseux(() => import("./simulations/Sti2Prot"), "SimulationProtectionSti2");
@@ -1065,6 +1066,7 @@ const SIMULATIONS = [
   { id:477, label:"Pile : du transfert d’électrons au courant électrique", niveau:"1STI2D", icon:"🔋", color:"#15803d", component: SimulationPileSti1 },   // 1re STI2D
   { id:476, label:"Isolation acoustique : réfléchir, absorber, transmettre", niveau:"TSTI2D", icon:"🧱", color:"#b45309", component: SimulationIsolationSti2d },   // Tle STI2D
   { id:469, label:"Forces, travail et énergie d’un véhicule : freinage, frottements, puissance", niveau:"1STI2D", icon:"🚗", color:"#1d4ed8", component: SimulationForcesSti1 },   // 1re STI2D
+  { id:502, label:"L’énergie d’un ressort : lancer un chariot", niveau:"1STI2D", icon:"🚀", color:"#6d28d9", component: SimulationRessortSti1 },   // 1re STI2D
   { id:467, label:"Chaleur, glaçon et changement d’état : capacité thermique et énergie massique", niveau:"1STI2D", icon:"🧊", color:"#b45309", component: SimulationChaleurSti1 },   // 1re STI2D
   { id:470, label:"Principe fondamental de la dynamique : accélération et résistance de l’air", niveau:"TSTI2D", icon:"🚗", color:"#0369a1", component: SimulationPfdSti2d },   // Tle STI2D
   { id:464, label:"Parois et isolation : flux thermique, résistance thermique et conductivité", niveau:"TSTI2D", icon:"🏠", color:"#c2410c", component: SimulationParoisSti2d },   // Tle STI2D, publiée le 21 déc. 2026

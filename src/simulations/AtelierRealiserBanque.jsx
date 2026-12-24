@@ -3783,6 +3783,24 @@ function genSti2rotMoteur() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti2Rot', vue: 'treuil', titre: 'Le treuil', w, R }} />, questions: [q1, q2], retenir: ['v = R × ω, avec R en mètres.', 'P = C × ω.'] };
 }
+// Sim 502 (première STI2D) : ressort et capteur de vitesse
+function genSti1resRessort() {
+  const k = tire([80, 120, 250, 400, 600]), cm = tire([3, 4, 6, 8, 12]), x = cm / 100, g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const intro = <>Un ressort de raideur <b>{k}{NB}N·m⁻¹</b> est comprimé de <b>{cm}{NB}cm</b>.</>;
+  const q1 = { id: 'r0', type: 'num', q: <>Calculez la <b>force</b> qu’il exerce.</>, unite: 'N', vrai: k * x, tolRel: 0.02, csMin: 2, aide: <>La raideur multipliée par la compression en mètres.</>, pieges: [[k * cm, 'La compression doit être en mètres.'], [k / x, 'On multiplie la raideur par la compression.']], expl: <>F = {k} × {g(x)} = <b>{g(k * x)}{NB}N</b>.</> };
+  const q2 = { id: 'r1', type: 'num', q: <>Calculez l’<b>énergie potentielle élastique</b>.</>, unite: 'J', vrai: k * x * x / 2, tolRel: 0.02, csMin: 2, aide: <>Un demi, fois k, fois x au carré.</>, pieges: [[k * x * x, 'N’oubliez pas le ½.'], [k * x / 2, 'La compression est au carré.'], [k * cm * cm / 2, 'La compression doit être en mètres.']], expl: <>Epe = 0,5 × {k} × {g(x)}² = <b>{g(k * x * x / 2)}{NB}J</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Res', vue: 'banc', titre: 'Le ressort comprimé', x: cm / 100, montreX: true }} />, questions: [q1, q2], retenir: ['F = k × x.', 'Epe = ½ × k × x².'] };
+}
+function genSti1resCapteur() {
+  const d = tire([4, 5, 8, 10]), v = tire([0.8, 1.25, 1.6, 2, 2.5]), m = tire([0.2, 0.4, 0.5, 0.8]), g = w => w.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+  const ms = d / 100 / v * 1000, dms = g(ms);
+  const intro = <>Un drapeau de <b>{d}{NB}cm</b>, porté par un chariot de <b>{g(m)}{NB}kg</b>, coupe le faisceau d’un capteur pendant <b>{dms}{NB}ms</b>.</>;
+  const q1 = { id: 'c0', type: 'num', q: <>Calculez la <b>vitesse</b> du chariot.</>, unite: 'm·s⁻¹', vrai: v, tolRel: 0.02, csMin: 2, aide: <>La largeur en mètres divisée par la durée en secondes.</>, pieges: [[d / ms, 'Convertissez les centimètres et les millisecondes.'], [1 / v, 'On divise la distance par la durée.']], expl: <>v = <Frac haut={`${g(d / 100)} m`} bas={`${g(ms / 1000)} s`}/> = <b>{g(v)}{NB}m·s⁻¹</b>.</> };
+  const q2 = { id: 'c1', type: 'num', q: <>Calculez son <b>énergie cinétique</b>.</>, unite: 'J', vrai: m * v * v / 2, tolRel: 0.02, csMin: 2, aide: <>Un demi, fois m, fois v au carré.</>, pieges: [[m * v * v, 'N’oubliez pas le ½.'], [m * v / 2, 'La vitesse est au carré.']], expl: <>Ec = 0,5 × {g(m)} × {g(v)}² = <b>{g(m * v * v / 2)}{NB}J</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Res', vue: 'banc', titre: 'Le banc et son capteur', x: 0.1 }} />, questions: [q1, q2], retenir: ['v = d divisée par Δt.', 'Ec = ½ × m × v².'] };
+}
 // Sim 501 (terminale STI2D) : changements d’état
 function genSti2etatFusion() {
   const m = tire([0.2, 0.4, 0.5, 1.5, 2.5]), ti = tire([-10, -15, -20]), g = v => v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
@@ -11599,6 +11617,8 @@ const FAMILLES_BRUTES = [
   { id: 'sti2prot-fuite', groupe: 'Formules', titre: 'Courant de fuite et différentiel (terminale STI2D)', gen: genSti2protFuite, domaine: 'Transport et protection électriques (Tle STI2D)' },
   { id: 'sti2rot-moment', groupe: 'Formules', titre: 'Moment d’une force et d’un couple (terminale STI2D)', gen: genSti2rotMoment, domaine: 'Rotation et pression (Tle STI2D)' },
   { id: 'sti2rot-moteur', groupe: 'Formules', titre: 'Vitesse et puissance d’un moteur (terminale STI2D)', gen: genSti2rotMoteur, domaine: 'Rotation et pression (Tle STI2D)' },
+  { id: 'sti1res-ressort', groupe: 'Formules', titre: 'Force et énergie d’un ressort (première STI2D)', gen: genSti1resRessort, domaine: 'Énergie d’un ressort (1re STI2D)' },
+  { id: 'sti1res-capteur', groupe: 'Formules', titre: 'Vitesse au capteur (première STI2D)', gen: genSti1resCapteur, domaine: 'Énergie d’un ressort (1re STI2D)' },
   { id: 'sti2etat-fusion', groupe: 'Formules', titre: 'Chauffer et fondre (terminale STI2D)', gen: genSti2etatFusion, domaine: 'Changements d’état (Tle STI2D)' },
   { id: 'sti2etat-bilan', groupe: 'Formules', titre: 'Mesurer une énergie de fusion (terminale STI2D)', gen: genSti2etatBilan, domaine: 'Changements d’état (Tle STI2D)' },
   { id: 'sti2pres-appui', groupe: 'Formules', titre: 'Pression et force pressante (terminale STI2D)', gen: genSti2presAppui, domaine: 'Rotation et pression (Tle STI2D)' },

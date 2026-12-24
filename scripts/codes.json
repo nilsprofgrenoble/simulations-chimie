@@ -5064,5 +5064,16 @@
  "77:plausible:sti2etat-val-calorimetre": "VAL1266",
  "77:plausible:sti2etat-val-vide": "VAL1267",
  "36:sti2etat-fusion": "REA516",
- "36:sti2etat-bilan": "REA517"
+ "36:sti2etat-bilan": "REA517",
+ "34:sti1res-sapp-flipper": "SAPP1181",
+ "34:sti1res-sapp-capteur": "SAPP1182",
+ "37:prevoir:sti1res-ana-force": "ANA2103",
+ "37:prevoir:sti1res-ana-energie": "ANA2104",
+ "37:prevoir:sti1res-ana-masse": "ANA2105",
+ "37:prevoir:sti1res-ana-frottement": "ANA2106",
+ "77:plausible:sti1res-val-energie": "VAL1268",
+ "77:plausible:sti1res-val-vitesse": "VAL1269",
+ "77:plausible:sti1res-val-frottement": "VAL1270",
+ "36:sti1res-ressort": "REA518",
+ "36:sti1res-capteur": "REA519"
 }
