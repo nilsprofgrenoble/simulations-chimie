@@ -38,6 +38,7 @@ function courbesDe(g, calc) {
     key: `s${sr.k}`, kSerie: sr.k, s: sr.exclus.some(Boolean) ? sous(sr.s, j => !sr.exclus[j]) : sr.s, c: { nom: sr.cy.nom, unite: sr.cy.unite }, cx: { nom: sr.cx.nom, unite: sr.cx.unite },   // chaque courbe a son abscisse (commune, ou propre à la série)
     couleur: sr.couleur, forme: sr.k % 4, mode: (g.s[sr.k] || {}).type || g.type || 'nuage', pts: g.pts !== false, axe: sr.axe, principale: i === 0,   // tracé : celui de la série, sinon celui du graphique
     mods: sr.axe === 'd' ? sr.modeles.filter(t => t.m).map(t => ({ m: t.m, lo: t.pl.lo, hi: t.pl.hi, active: t.pl.active })) : [],
+    modsLire: sr.modeles.filter(t => t.m).map(t => ({ m: t.m, lo: t.pl.lo, hi: t.pl.hi, active: t.pl.active, nom: NOM_MODELE[t.id] || t.id })),   // réticule « modèle » (les deux axes)
   }));
   const ecartes = visibles.filter(sr => sr.exclus.some(Boolean)).map(sr => ({
     key: `x${sr.k}`, kSerie: sr.k, exclus: true, s: sous(sr.s, j => sr.exclus[j]), c: { nom: `${sr.cy.nom} (points écartés)`, unite: sr.cy.unite }, cx: { nom: sr.cx.nom, unite: sr.cx.unite },
@@ -125,6 +126,7 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
   const [geo, setGeo] = useState(null);   // position / taille pendant un glissement (enregistrée au lâcher)
   const glis = useRef(null);
   const [rt, setRt] = useState(false), [survol, setSurvol] = useState(null), [fixe, setFixe] = useState(null);   // réticule : lecture d'un point (survol à la souris, clic pour le garder)
+  const [viseCle, setViseCle] = useState('');   // réticule : ce qu'il vise — '' (points de toutes les courbes), 'p:<clé>' (points d'une courbe), 'm:<clé>' (modèle d'une courbe)
   const [ptSel, setPtSel] = useState(null);   // point de mesure touché : { k (série), lig (ligne de la feuille), x, y } — vue « à côté du tableau »
   const [tg, setTg] = useState(false);   // méthode des tangentes : outil ouvert ou non (la construction elle-même est enregistrée dans le graphique : g.tg = { c: clé de la série, xa, xb })
   const x = integre ? 0 : geo ? geo.x : g.x, y = integre ? 0 : geo ? geo.y : g.y, w = integre ? largeur : geo ? geo.w : g.w, h = integre ? hauteur : geo ? geo.h : g.h;
@@ -139,9 +141,16 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
     : !rtg.B ? (tg ? [{ couleur: '#7c3aed', texte: 'Touchez maintenant un point de l’autre côté du saut (2e tangente parallèle).' }] : [])
     : [rtg.eq ? { couleur: '#166534', fort: true, texte: `Équivalence (tangentes${courbes.length > 1 ? ', ' + nomSerieT : ''}) : ${nomX}éq = ${ecrire(rtg.eq.x, 4)}${uniteX}` } : { couleur: '#b45309', texte: 'La droite verte ne coupe pas la courbe : choisissez deux points de part et d’autre du saut.' },
       ...(tg && ecB != null && ecB > 0.35 ? [{ couleur: '#b45309', texte: '⚠ La 2e tangente ne touche pas la courbe : touchez un autre point de ce côté.' }] : [])];
+  // Cibles du réticule : points (toutes les courbes, ou une seule) ou modèle d'une courbe
+  const ccVis = courbes.filter(c => !c.exclus);
+  const cibles = [...(ccVis.length > 1 ? [{ v: '', t: 'Points · toutes les courbes' }] : []),
+    ...ccVis.map(c => ({ v: `p:${c.key}`, t: ccVis.length > 1 ? `Points · ${c.c.nom}` : 'Points de mesure' })),
+    ...ccVis.filter(c => c.modsLire.length).map(c => ({ v: `m:${c.key}`, t: `Modèle · ${c.c.nom} : ${c.modsLire.map(q => q.nom.toLowerCase()).join(', ')}` }))];
+  const viseOk = cibles.some(q => q.v === viseCle) ? viseCle : cibles.length ? cibles[0].v : '';
+  const vise = viseOk ? { cle: viseOk.slice(2), modele: viseOk[0] === 'm' } : { cle: null, modele: false };
   const ptLu = rt ? (survol || fixe) : null;
-  const lignesRt = ptLu ? [{ couleur: '#334155', fort: true, texte: `Point lu : ${nomX} = ${ecrire(ptLu.x, 4)}${uniteX}, ${ptLu.nom || 'y'} = ${ecrire(ptLu.y, 4)}${ptLu.unite ? ' ' + ptLu.unite : ''}` }]
-    : rt ? [{ couleur: '#334155', texte: 'Réticule : passez la souris (ou touchez) sur la courbe ; un clic garde le point.' }] : [];
+  const lignesRt = ptLu ? [{ couleur: '#334155', fort: true, texte: `Point lu${ptLu.modele ? ' sur le modèle' : ''} : ${nomX} = ${ecrire(ptLu.x, 4)}${uniteX}, ${ptLu.nom || 'y'} = ${ecrire(ptLu.y, 4)}${ptLu.unite ? ' ' + ptLu.unite : ''}` }]
+    : rt ? [{ couleur: '#334155', texte: vise.modele ? 'Réticule : passez la souris (ou touchez) le long du modèle ; un clic garde le point.' : 'Réticule : passez la souris (ou touchez) sur la courbe ; un clic garde le point.' }] : [];
   const res = [...lignesResultats(g, calc), ...lignesTg, ...lignesRt];
   const hTitre = g.titre ? 26 : 0, hLeg = legende ? 20 : 0, hRes = res.length ? res.length * 16 + 6 : 0;
   const hSvg = Math.max(110, h - 2 - hTitre - hLeg - hRes - (integre ? 38 : 0)), wSvg = Math.max(160, w - 2);
@@ -188,13 +197,13 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
       {calc.vide ? <div className="tb-graph-vide" style={{ height: hSvg }}>{edite ? 'Choisissez l’abscisse (étape 1), puis l’ordonnée (étape 2) dans les réglages du graphique.' : 'Graphique sans données : double-cliquez pour choisir les colonnes.'}</div>
         : <div className="tb-graph-zone" ref={zoneRef}><Graphique gid={gid} courbes={courbes} modele={null} bornes={null} supModeles={modelesGauche(calc)}
           inter={calc.inter && !calc.inter.parallele && isFinite(calc.inter.x) ? { x: calc.inter.x, y: calc.inter.y, texte: `${calc.cx.nom}* = ${ecrire(calc.inter.x, 4)}` } : null}
-          logx={!!g.logx} logy={!!g.logy} xVals={courbes.flatMap(c => c.s.x)} outil={clicBornes ? 'bornes' : tg ? 'tangentes' : rt ? 'reticule' : integre && onPoint ? 'points' : null} aimant={rt && !tg} tgs={rtg} survol={ptLu ? { ...ptLu, graphe: gid } : null}
+          logx={!!g.logx} logy={!!g.logy} xVals={courbes.flatMap(c => c.s.x)} outil={clicBornes ? 'bornes' : tg ? 'tangentes' : rt ? 'reticule' : integre && onPoint ? 'points' : null} aimant={rt && !tg} vise={rt && !tg ? vise : null} tgs={rtg} survol={ptLu ? { ...ptLu, graphe: gid } : null}
           onPoser={pt => { if (tg && !clicBornes) { if (pt.ck != null && pt.ci != null && courbes[pt.ck]) { const c = courbes[pt.ck], xp = c.s.x[pt.ci], b = g.tg && g.tg.c === c.key ? g.tg : null;
-              onGeo({ tg: b && b.xa != null ? (indexProche(c.s.x, b.xa) !== pt.ci ? { ...b, xb: xp } : b) : { c: c.key, xa: xp, xb: null } }); } } else if (rt) setFixe({ x: pt.x, y: pt.y, nom: pt.nom, unite: pt.unite });
+              onGeo({ tg: b && b.xa != null ? (indexProche(c.s.x, b.xa) !== pt.ci ? { ...b, xb: xp } : b) : { c: c.key, xa: xp, xb: null } }); } } else if (rt) setFixe({ x: pt.x, y: pt.y, nom: pt.nom, unite: pt.unite, modele: pt.modele });
             else if (!clicBornes && integre && onPoint) {   // clic sur un point de mesure : sa cellule est sélectionnée dans le tableau
               const c = courbes[pt.ck];
               if (c && pt.dpt != null && pt.dpt < 14) { const lig = c.s.lig[pt.ci]; setPtSel({ k: c.kSerie, lig, x: c.s.x[pt.ci], y: c.s.y[pt.ci] }); onPoint(c.kSerie, lig); } else setPtSel(null);
-            } else onPoser && onPoser(pt.x); }} onSurvol={p => setSurvol(p ? { x: p.x, y: p.y, nom: p.nom, unite: p.unite } : null)} largeur={wSvg} hauteur={hSvg}
+            } else onPoser && onPoser(pt.x); }} onSurvol={p => setSurvol(p ? { x: p.x, y: p.y, nom: p.nom, unite: p.unite, modele: p.modele } : null)} largeur={wSvg} hauteur={hSvg}
           titreX={g.tx || ''} titreY={g.ty || ''} echelles={echellesDe(g)} onAxe={nom => { onModifier(); setTimeout(() => window.dispatchEvent(new CustomEvent('tableur-axe', { detail: { gid: g.id, axe: nom } })), 0); }} classe={'tb-graph-svg' + (integre && onPoint && !clicBornes && !tg && !rt ? ' tb-graph-svg-points' : '')}/>
           {poignees && ech && <Poignees p={poignees} ech={ech} zoneRef={zoneRef}/>}</div>}
       {ptSel && calc.series[ptSel.k] && calc.series[ptSel.k].cy && (() => {
@@ -219,6 +228,12 @@ export function ObjetGraphique({ g, calc, z, gid, choisi, edite, bornes, poignee
             <button type="button" data-ferme className="tb-ge-pp-danger" onClick={() => onAction('supprimer')}><Pic n="trash"/> Supprimer</button>
           </MenuPoints>}
         </div>
+        {rt && !tg && cibles.length > 1 && <label className="tb-graph-viser" onPointerDown={ev => ev.stopPropagation()} title="Choisir ce que suit le réticule : les points d’une courbe ou son modèle">
+          <Pic n="target"/> Viser
+          <select className="gr-select" value={viseOk} data-reticule-viser onChange={e => { setViseCle(e.target.value); setFixe(null); setSurvol(null); }} aria-label="Ce que vise le réticule">
+            {cibles.map(q => <option key={q.v} value={q.v}>{q.t}</option>)}
+          </select>
+        </label>}
         {!integre && <>
           <span className="tb-graph-poignee tb-graph-p-l" onPointerDown={ev => debut(ev, 'l')} aria-hidden="true"/>
           <span className="tb-graph-poignee tb-graph-p-h" onPointerDown={ev => debut(ev, 'h')} aria-hidden="true"/>
