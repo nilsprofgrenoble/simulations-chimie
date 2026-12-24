@@ -25,15 +25,16 @@ function GrapheLecture({ g, reticule, marques }) {
     return d;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [g]);
-  const survol = e => {
+  const survol = e => {          // souris : au survol ; doigt ou stylet : en touchant puis en glissant (le repère reste affiché)
     const r = ref.current.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W, py = (e.clientY - r.top) / r.height * H;
     if (px < ML || px > W - MR || py < MT || py > H - MB) { setCur(null); return; }
     setCur({ px, py, vx: x.min + (px - ML) / (W - ML - MR) * (x.max - x.min), vy: y.min + (H - MB - py) / (H - MT - MB) * (y.max - y.min) });
   };
   const ux = x.u ? ` ${x.u}` : '', uy = y.u ? ` ${y.u}` : '';
   return (
-    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}`, display: 'block' }}
-      role="img" aria-label={`Graphique : ${g.titre}`} onMouseMove={reticule ? survol : undefined} onMouseLeave={() => setCur(null)}>
+    <svg ref={ref} viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 'auto', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}`, display: 'block', touchAction: reticule ? 'none' : 'auto' }}
+      role="img" aria-label={`Graphique : ${g.titre}`} onPointerDown={reticule ? survol : undefined} onPointerMove={reticule ? survol : undefined}
+      onPointerLeave={e => { if (e.pointerType === 'mouse') setCur(null); }}>
       <defs><clipPath id="atg-clip"><rect x={ML} y={MT} width={W - ML - MR} height={H - MT - MB}/></clipPath></defs>
       <text x={W / 2} y={24} textAnchor="middle" fontSize="15.5" fontWeight="700" fill={KIT.txt}>{g.titre}</text>
       {Array.from({ length: nx + 1 }, (_, i) => { const v = x.min + i * x.minor, maj = i % x.div === 0; return (
@@ -59,8 +60,8 @@ function GrapheLecture({ g, reticule, marques }) {
         <g pointerEvents="none">
           <line x1={cur.px} x2={cur.px} y1={MT} y2={H - MB} stroke="#475569" strokeWidth="1" strokeDasharray="3 3"/>
           <line x1={ML} x2={W - MR} y1={cur.py} y2={cur.py} stroke="#475569" strokeWidth="1" strokeDasharray="3 3"/>
-          <rect x={ML + 8} y={MT + 6} width="230" height="24" rx="5" fill="#0f172a" opacity="0.88"/>
-          <text x={ML + 16} y={MT + 22.5} fontSize="12.5" fill="white">{x.sym} ≈ {nb(cur.vx, decimales(x.minor) + 1)}{ux} ; {y.sym} ≈ {nb(cur.vy, decimales(y.minor) + 1)}{uy}</text>
+          <rect x={ML + 8} y={MT + 6} width="340" height="30" rx="5" fill="#0f172a" opacity="0.88"/>
+          <text x={ML + 16} y={MT + 27} fontSize="17" fill="white">{x.sym} ≈ {nb(cur.vx, decimales(x.minor) + 1)}{ux} ; {y.sym} ≈ {nb(cur.vy, decimales(y.minor) + 1)}{uy}</text>
         </g>)}
     </svg>
   );
@@ -139,7 +140,7 @@ export function ExerciceGraphique({ id, entete, navigation }) {
 
   const caseReticule = !enDefi && (
     <label style={{ fontSize: 13.5, color: KIT.txt, display: 'flex', alignItems: 'center', gap: 6, marginTop: 6 }}>
-      <input type="checkbox" checked={reticule} onChange={e => setReticule(e.target.checked)}/> Réticule : afficher les coordonnées du pointeur (aide à la lecture)</label>);
+      <input type="checkbox" checked={reticule} onChange={e => setReticule(e.target.checked)}/> Réticule : afficher les coordonnées du point visé (souris, ou doigt sur la courbe)</label>);
 
   const vueGraphe = (gr, marques) => (
     <div style={{ minWidth: 0 }}>
