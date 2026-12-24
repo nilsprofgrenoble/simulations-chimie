@@ -180,6 +180,12 @@ export default {
     { id: 'sti1onde-information', nom: 'Guide et information', capacite: 'Mettre en œuvre un guide d’onde ; associer le transport de l’information à la propagation d’une onde modulée ; transmission, réflexion, absorption.',
       refs: ['34:sti1onde-sapp-fibre', '37:prevoir:sti1onde-ana-wifi'] },
   ],
+  'sti1-enjeux': [
+    { id: 'sti1enj-formes', nom: 'Formes, sources et puissance', capacite: 'Citer les différentes formes d’énergie et distinguer les formes des sources ; énoncer et exploiter la relation entre puissance, énergie et durée.',
+      refs: ['34:sti1enj-sapp-bus', '37:prevoir:sti1enj-ana-duree', '37:prevoir:sti1enj-ana-led', '77:plausible:sti1enj-val-radiateur', '77:plausible:sti1enj-val-velo', '36:sti1enj-energie'] },
+    { id: 'sti1enj-rendement', nom: 'Conversions et rendement', capacite: 'Schématiser une chaîne énergétique ; exploiter la conservation de l’énergie pour réaliser un bilan et calculer un rendement.',
+      refs: ['34:sti1enj-sapp-toit', '37:prevoir:sti1enj-ana-rendement', '37:prevoir:sti1enj-ana-chaine', '77:plausible:sti1enj-val-panneau', '36:sti1enj-rendement'] },
+  ],
   'sti1-materiaux': [
     { id: 'sti1mat-familles', nom: 'Familles et identification', capacite: 'Citer des métaux et alliages usuels et des matériaux organiques, minéraux et composites ; conduire des tests permettant d’identifier des matériaux (densité, aspects, combustion, corrosion).',
       refs: ['34:sti1mat-sapp-recycleur', '37:prevoir:sti1mat-ana-bloc', '77:plausible:sti1mat-val-bloc', '36:sti1mat-densite'] },
