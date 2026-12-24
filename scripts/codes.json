@@ -5148,5 +5148,16 @@
  "77:plausible:sti1me-val-n": "VAL1290",
  "77:plausible:sti1me-val-r": "VAL1291",
  "36:sti1me-rho": "REA528",
- "36:sti1me-rth": "REA529"
+ "36:sti1me-rth": "REA529",
+ "34:sti2tb-sapp-eolienne": "SAPP1199",
+ "34:sti2tb-sapp-camping": "SAPP1200",
+ "37:prevoir:sti2tb-ana-plat": "ANA2133",
+ "37:prevoir:sti2tb-ana-pente": "ANA2134",
+ "37:prevoir:sti2tb-ana-pas": "ANA2135",
+ "37:prevoir:sti2tb-ana-unite": "ANA2136",
+ "77:plausible:sti2tb-val-w": "VAL1292",
+ "77:plausible:sti2tb-val-auto": "VAL1293",
+ "77:plausible:sti2tb-val-cumul": "VAL1294",
+ "36:sti2tb-puissance": "REA530",
+ "36:sti2tb-autonomie": "REA531"
 }

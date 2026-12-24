@@ -33,6 +33,7 @@ const CONFIG = {
   506: { svg: 'ligne de deux fils', curseur: false, bouton: /^Mesurer$/, n: 12, fps: 6, attente: 60 },
   507: { svg: 'Une lampe éclaire un panneau', curseur: false, bouton: /^Noter ce relevé$/, n: 12, fps: 6, attente: 60 },
   508: { svg: 'Un fil métallique tendu', curseur: false, bouton: /^Mesurer$/, n: 12, fps: 6, attente: 60 },
+  509: { svg: 'Une feuille de calcul', curseur: false, bouton: /^Python$/, n: 12, fps: 6, attente: 60 },
   500: { svg: 'Capteur de pression', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   497: { svg: 'Ligne sous', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
   498: { svg: 'Tableau électrique', curseur: false, bouton: /__aucun__/, n: 16, fps: 6, attente: 300 },
