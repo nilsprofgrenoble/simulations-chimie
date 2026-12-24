@@ -143,7 +143,7 @@ export function SchemaSti2Mes({ titre, vue, textes = [], a = [], b = [] }) {
       {vue === 'fiche' && <svg viewBox={`0 0 400 ${34 + textes.length * 38}`} role="img" style={base} aria-label={`${titre}. ${textes.join(' ; ')}`}>
         <rect x="30" y="6" width="340" height={22 + textes.length * 38} rx="10" fill="#fff" stroke="#334155" strokeWidth="2.5"/>{textes.map((x, i) => <g key={x}><rect x="46" y={20 + i * 38} width="308" height="29" rx="5" fill="#f1f5f9" stroke="#94a3b8"/><T x={200} y={40 + i * 38} s={15} halo={false}>{x}</T></g>)}</svg>}
       {vue === 'series' && <svg viewBox="0 0 400 150" role="img" style={base} aria-label={`${titre}. Deux séries de points placées sur des axes identiques, avec la valeur de référence au milieu.`}>
-        {[[100, a, BLEU, textes[0]], [300, b, VIOLET, textes[1]]].map(([x, l, c, nom]) => <g key={nom}><line x1={x - 90} x2={x + 90} y1="128" y2="128" stroke={ENCRE} strokeWidth="2"/><line x1={x} x2={x} y1="34" y2="132" stroke={VERT} strokeWidth="2.5" strokeDasharray="6 3"/><T x={x} y={22} s={15} c={c}>{nom}</T><T x={x} y={147} s={13} c={VERT}>référence</T>{tas(x, l, c)}</g>)}</svg>}
+        {[[100, a, BLEU, textes[0]], [300, b, VIOLET, textes[1]]].map(([x, l, c, nom]) => <g key={nom}><line x1={x - 90} x2={x + 90} y1="128" y2="128" stroke={ENCRE} strokeWidth="2"/><line x1={x} x2={x} y1="34" y2="132" stroke={VERT} strokeWidth="2.5" strokeDasharray="6 3"/><T x={x} y={22} s={15} c={c}>{nom}</T><T x={x} y={147} s={15} c={VERT}>référence</T>{tas(x, l, c)}</g>)}</svg>}
       <figcaption style={{ textAlign: 'center', fontSize: 13.5, color: KIT.txt2, lineHeight: 1.45, marginTop: 4 }}><strong style={{ color: KIT.txt }}>{titre}</strong></figcaption>
     </figure>);
 }

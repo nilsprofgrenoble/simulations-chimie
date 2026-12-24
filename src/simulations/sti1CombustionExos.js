@@ -17,36 +17,34 @@ export const STI1COMB_SIT = [
   // [PC] [DANGERS]
   { id: 'sti1comb-sapp-cartouche', domaine: STI1COMB_DOM_E, niveau: 1, titre: 'L’étiquette d’une cartouche de gaz',
     construire: () => ({
-      enonce: 'On lit sur une cartouche de gaz pour le camping : « Butane. Contenu : 230 g. Pouvoir calorifique : 46 000 kJ/kg. Débit du réchaud : 150 g par heure. Gaz extrêmement inflammable. Récipient sous pression : ne pas exposer à plus de 50 °C. Utiliser à l’extérieur. »',
-      schema: dessin('cartouche', 'La cartouche de gaz', { lignes: ['repères A, B et C'] }),
+      enonce: 'On lit sur une cartouche de camping : « Butane. Contenu : 230 g. Masse de la cartouche vide : 110 g. Pouvoir calorifique : 46 000 kJ/kg. Débit du réchaud : 150 g par heure. Ne pas exposer à plus de 50 °C. » Un campeur veut connaître l’énergie que le gaz peut libérer.',
+      schema: dessin('cartouche', 'La cartouche de gaz'),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'inflammable', titre: 'Un premier danger', q: 'Quel repère montre que le gaz s’enflamme facilement ?', aide: 'Cherchez le losange qui contient une flamme.',
-          o: [F('Le repère C', 'C’est la masse de gaz contenue dans la cartouche.'), V('Le repère A', 'Le pictogramme à la flamme signale un produit inflammable.'), F('Le repère B', 'Ce pictogramme représente une bouteille : le gaz est sous pression.')] },
-        { id: 'pc', titre: 'La valeur 46 000 kJ/kg', q: 'Que représente la valeur 46 000 kJ/kg ?', aide: 'L’unité se lit « kilojoules par kilogramme ».',
-          o: [F('L’énergie contenue dans la cartouche entière', 'La cartouche contient 230 g, pas 1 kg.'), F('L’énergie fournie par le réchaud en une heure', 'Le débit est indiqué à part : 150 g par heure.'), V('L’énergie libérée par 1 kg de butane brûlé', 'C’est la définition du pouvoir calorifique.')] },
-        { id: 'masse', titre: 'La bonne unité', q: 'Pour utiliser ce pouvoir calorifique, comment écrire la masse de gaz ?', aide: '1 kg = 1000 g.',
-          o: [V('0,230 kg', 'Le pouvoir calorifique est donné par kilogramme.'), F('230 kg', 'Une telle cartouche serait intransportable.'), F('2,30 kg', 'Ce serait dix cartouches.')] },
-        { id: 'inutile', titre: 'Une donnée en trop', q: 'Quelle donnée ne sert pas à trouver l’énergie totale de la cartouche ?', aide: 'L’énergie totale dépend de la masse et du combustible.',
-          o: [F('La masse de gaz, 230 g', 'Deux fois plus de gaz libère deux fois plus d’énergie.'), V('Le débit, 150 g par heure', 'Il sert à trouver la durée d’utilisation.'), F('Le pouvoir calorifique du butane', 'Il donne l’énergie libérée par chaque kilogramme.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que cherche le campeur, et en quelle unité ?', aide: 'Relisez la dernière phrase.',
+          o: [F('Une masse, en grammes', 'La masse est déjà connue.'), V('Une énergie, en kilojoules', 'Le gaz brûlé libère de l’énergie.'), F('Une durée, en heures', 'La durée n’est pas demandée.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelles données faut-il garder ?', aide: 'L’énergie dépend du combustible et de sa masse.',
+          o: [F('Le débit et le pouvoir calorifique', 'Le débit sert à une durée, pas à l’énergie totale.'), F('La masse vide et le pouvoir calorifique', 'La cartouche vide ne brûle pas.'), V('Le contenu et le pouvoir calorifique', 'L’un donne la masse, l’autre l’énergie par kilogramme.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment écrire la masse de gaz pour le calcul ?', aide: 'Le pouvoir calorifique est par kilogramme.',
+          o: [V('m = 0,230 kg', '1000 g font 1 kg.'), F('m = 230 kg', 'Une telle cartouche serait intransportable.'), F('m = 0,110 kg', 'C’est la cartouche vide.')] },
       ],
-      retenir: ['Pouvoir calorifique : énergie libérée par 1 kg de combustible brûlé.', 'La masse s’écrit en kilogrammes si le pouvoir calorifique est en kJ/kg.', 'Un gaz combustible se garde loin des flammes et de la chaleur.'],
+      retenir: ['Le pouvoir calorifique est l’énergie libérée par 1 kg brûlé.', 'La masse s’écrit en kilogrammes.'],
     }) },
   // [EQUATION] [CARBURANTS] [FAMILLES]
   { id: 'sti1comb-sapp-poele', domaine: STI1COMB_DOM_C, niveau: 1, titre: 'La notice d’un poêle au bioéthanol',
     construire: () => ({
-      enonce: 'La notice d’un poêle sans conduit de cheminée indique : « Réservoir : 1,5 L de bioéthanol, CH₃–CH₂–OH, issu de betteraves. Allumer avec un allume-feu à long manche. Les gaz de combustion (dioxyde de carbone et vapeur d’eau) sont rejetés dans la pièce : entrouvrir une fenêtre. Masse du poêle : 18 kg. »',
-      schema: dessin('poele', 'Le poêle au bioéthanol', { lignes: ['repères A, B et C'] }),
+      enonce: 'La notice d’un poêle indique : « Réservoir de 1,5 L de bioéthanol, CH₃–CH₂–OH, issu de betteraves. Capacité de l’allume-feu : 20 mL. Les gaz de combustion sont rejetés dans la pièce : entrouvrir une fenêtre. Masse du poêle : 18 kg. » On veut écrire l’équation de la combustion.',
+      schema: dessin('poele', 'Le poêle au bioéthanol'),
+      schemaEnIndice: true,
       etapes: [
-        { id: 'combustible', titre: 'Le combustible', q: 'Quel repère montre l’endroit où se trouve le combustible ?', aide: 'Le combustible est le liquide qui brûle.',
-          o: [F('Le repère A', 'C’est la flamme, là où a lieu la combustion.'), F('Le repère C', 'C’est l’air, qui apporte le dioxygène.'), V('Le repère B', 'Le réservoir contient le bioéthanol.')] },
-        { id: 'famille', titre: 'La famille du bioéthanol', q: 'D’après sa formule, à quelle famille appartient le bioéthanol ?', aide: 'Regardez ce qui se trouve au bout de la chaîne de carbones.',
-          o: [V('Aux alcools', 'Il porte un groupe –OH sur sa chaîne de carbones.'), F('Aux alcanes', 'Un alcane ne contient que du carbone et de l’hydrogène.'), F('Aux alcènes', 'Un alcène contient une double liaison C=C.')] },
-        { id: 'produits', titre: 'Les produits', q: 'Quels sont les produits de cette combustion complète ?', aide: 'La notice les appelle « gaz de combustion ».',
-          o: [F('L’éthanol et le dioxygène', 'Ce sont les réactifs : ils sont consommés.'), V('Le dioxyde de carbone et l’eau', 'Une combustion complète forme ces deux espèces.'), F('Le monoxyde de carbone et l’eau', 'Le monoxyde de carbone vient d’une combustion incomplète.')] },
-        { id: 'inutile', titre: 'Une donnée en trop', q: 'Quelle donnée ne sert pas à étudier la combustion ?', aide: 'Cherchez une donnée utile seulement pour déplacer l’appareil.',
-          o: [V('La masse du poêle', 'Elle ne change ni les réactifs ni les produits.'), F('La formule du bioéthanol', 'Elle est nécessaire pour écrire l’équation.'), F('La nature des gaz rejetés', 'Ce sont les produits de l’équation.')] },
+        { id: 'grandeur', titre: 'La grandeur cherchée', q: 'Que faut-il d’abord identifier ?', aide: 'L’équation part de ce qui brûle et avec quoi.',
+          o: [F('Le volume de la pièce, en mètres cubes', 'Il n’intervient pas dans l’équation.'), F('La puissance du poêle, en watts', 'Elle n’est ni donnée ni demandée.'), V('Le combustible et le comburant', 'Ce sont les réactifs de l’équation.')] },
+        { id: 'tri', titre: 'Le tri des données', q: 'Quelle donnée de la notice sert à l’équation ?', aide: 'Il faut connaître la molécule qui brûle.',
+          o: [V('La formule du bioéthanol', 'Elle donne les atomes du combustible.'), F('Le volume du réservoir, 1,5 L', 'Le volume ne change pas l’équation.'), F('La masse du poêle, 18 kg', 'Elle ne concerne pas la réaction.')] },
+        { id: 'traduire', titre: 'La traduction', q: 'Comment écrire les réactifs et les produits ?', aide: 'Le comburant est le dioxygène de l’air.',
+          o: [F('C₂H₆O et N₂, puis CO et H₂', 'L’azote ne brûle pas ici.'), V('C₂H₆O et O₂, puis CO₂ et H₂O', 'Combustion complète d’un alcool.'), F('CO₂ et H₂O, puis C₂H₆O et O₂', 'Les réactifs sont à gauche.')] },
       ],
-      retenir: ['Un alcool porte un groupe –OH sur sa chaîne de carbones.', 'Combustion complète : dioxyde de carbone et eau.', 'Une pièce où quelque chose brûle doit être aérée.'],
+      retenir: ['Réactifs : combustible et dioxygène.', 'Combustion complète : dioxyde de carbone et eau.'],
     }) },
 ];
 
@@ -81,18 +79,12 @@ export const STI1COMB_ANA = [
     ] } },
   // [FEU]
   { id: 'sti1comb-ana-cloches', domaine: STI1COMB_DOM_E, titre: 'Deux bougies sous des bocaux',
-    enonce: 'Deux bougies identiques sont allumées. On les recouvre au même moment, l’une d’un petit bocal, l’autre d’un grand bocal. Aucun air ne peut entrer.',
+    enonce: 'Une bougie brûle sous un petit bocal fermé. On recommence avec une bougie identique sous un bocal quatre fois plus grand, sans aucune entrée d’air.',
     schema: dessin('cloches', 'Les deux bougies au début'),
-    q: 'Quelle bougie s’éteint la première ?', options: [
-      F('Celle du grand bocal', 'Elle dispose de plus d’air, donc de plus de dioxygène.'),
-      F('Aucune, elles durent autant', 'Les bougies sont identiques, mais pas les quantités d’air.'),
-      V('Celle du petit bocal', 'Elle dispose de moins de dioxygène.'),
-    ],
-    justification: { q: 'Que manque-t-il quand une bougie s’éteint sous son bocal ?', options: [
-      V('le comburant', 'Il ne reste plus assez de dioxygène pour entretenir la combustion.'),
-      F('le combustible', 'Il reste encore beaucoup de cire.'),
-      F('l’allumette', 'Une fois lancée, la combustion n’en a plus besoin.'),
-    ] } },
+    q: 'Que devient la durée pendant laquelle la bougie brûle ?', options: [
+      F('Elle reste la même', 'La quantité d’air enfermée a changé.'), V('Elle augmente', 'Plus d’air contient plus de dioxygène.'), F('Elle diminue', 'Un grand bocal contient plus d’air, pas moins.')],
+    justification: { q: 'Pourquoi ?', options: [
+      F('la flamme a plus de cire à brûler', 'La bougie est identique : la cire n’a pas changé.'), F('le verre du grand bocal refroidit la flamme', 'La durée dépend ici de l’air enfermé.'), V('il y a plus de dioxygène à consommer', 'Le comburant s’épuise plus tard.')] } },
   // [CARBURANTS] [PC]
   { id: 'sti1comb-ana-pompe', domaine: STI1COMB_DOM_C, titre: 'Deux pleins différents',
     enonce: 'À la pompe, le carburant E85 contient surtout du bioéthanol. Le SP98 est presque uniquement de l’essence, tirée du pétrole. Une même voiture, prévue pour les deux, fait deux fois le même trajet. Pouvoirs calorifiques : bioéthanol 27 000 kJ/kg ; essence, environ 43 000 kJ/kg.',
@@ -142,23 +134,15 @@ export const STI1COMB_VAL = [
     options: [
       V('Du dioxygène pris dans l’air', 'Ses atomes se retrouvent dans le CO₂ et dans l’eau.'),
       F('De la chaleur de la flamme', 'L’énergie libérée n’ajoute pas de masse aux gaz.'),
-      F('Du métal de la chaudière', 'Le brûleur ne participe pas à la réaction.'),
+      F('Du métal de la chaudière en chauffant', 'Le brûleur ne participe pas à la réaction.'),
     ] }),
   // [EQUATION]
-  P({ id: 'sti1comb-val-equation', domaine: STI1COMB_DOM_C, niveau: 2, titre: 'L’équation d’un camarade', plausible: false,
-    enonce: 'Pour la combustion complète de l’éthanol C₂H₆O, un élève écrit : « C₂H₆O + 2 O₂ → 2 CO₂ + 3 H₂O ». Il ajoute : « elle est ajustée ».',
+  P({ id: 'sti1comb-val-equation', domaine: STI1COMB_DOM_C, niveau: 2, titre: 'L’équation d’un camarade', plausible: true,
+    enonce: 'Pour la combustion complète de l’éthanol C₂H₆O, un élève écrit : « C₂H₆O + 3 O₂ → 2 CO₂ + 3 H₂O ». Il affirme qu’elle est ajustée.',
     schema: dessin('flamme', 'La combustion de l’éthanol', { formule: 'C₂H₆O' }),
-    reperes: [['À gauche, C₂H₆O', '2 C, 6 H et 1 O'], ['À droite, 2 CO₂ + 3 H₂O', '2 C, 6 H et 7 O']],
-    estimation: { q: 'Combien d’atomes d’oxygène y a-t-il à gauche de la flèche ?', aide: 'N’oubliez pas celui de l’éthanol.', conclusion: '1 + 4 = 5 atomes d’oxygène à gauche, contre 7 à droite.', options: [
-      F('4 atomes', 'Ajoutez l’atome d’oxygène de la molécule d’éthanol.'),
-      V('5 atomes', '1 dans l’éthanol et 4 dans les deux O₂.'),
-      F('7 atomes', 'C’est le nombre d’atomes à droite.'),
-    ] },
-    ver: 'L’oxygène n’est pas conservé : 5 atomes à gauche, 7 à droite.',
-    q2: 'Comment corriger l’équation ?',
-    options: [
-      F('Écrire 1 CO₂ au lieu de 2', 'Il manquerait alors un atome de carbone à droite.'),
-      F('Écrire 3 C₂H₆O au lieu de 1', 'Le carbone et l’hydrogène ne seraient plus conservés.'),
-      V('Écrire 3 O₂ au lieu de 2', '1 + 6 = 7 atomes d’oxygène de chaque côté.'),
-    ] }),
+    reperes: [['Une molécule de dioxygène', 'deux atomes d’oxygène'], ['L’air', 'fournit le dioxygène']],
+    estimation: { q: 'Combien d’atomes d’oxygène y a-t-il à gauche de la flèche ?', aide: 'N’oubliez pas l’atome d’oxygène de l’éthanol.', conclusion: '1 + 6 = 7 atomes à gauche, comme à droite.', options: [F('4 atomes', 'Cela oublie une partie du dioxygène.'), F('6 atomes', 'L’oxygène de l’éthanol a été oublié.'), V('7 atomes', '1 dans l’éthanol et 6 dans les trois O₂.')] },
+    ver: 'L’équation est ajustée : les atomes se retrouvent en même nombre de chaque côté.',
+    q2: 'Que vérifier en dernier avant de valider ?',
+    options: [V('Le nombre de C et de H de chaque côté', 'L’oxygène ne suffit pas à lui seul.'), F('La couleur de la flamme qu’on obtient alors', 'Elle ne dit rien sur les atomes.'), F('La masse de l’éthanol utilisé', 'L’ajustement ne dépend pas de la masse.')] }),
 ];

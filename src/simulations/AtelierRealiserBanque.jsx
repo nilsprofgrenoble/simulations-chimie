@@ -3531,7 +3531,7 @@ function genSti1mesType() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne l’incertitude-type u ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>u</b>.</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Mes', vue: 'fiche', titre: 'La mesure', textes: ['des mesures d’une grandeur', 'incertitude-type u ?'] }} />, questions: [q1, q2], retenir };
 }
 // Sim 487 (terminale STI2D) : incertitude composée d'un quotient, relation fournie : un rapport puis un seul calcul
 function genSti2mesCompose() {
@@ -3544,7 +3544,7 @@ function genSti2mesCompose() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne u(R) ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>u(R)</b>.</>, unite: 'Ω', vrai, tolRel: 0.03, csMin: 2, aide, pieges: [[R * (ru + ri) / 100, 'On ajoute les carrés, pas les pourcentages.'], [vrai * 100, 'Un pourcentage se divise par 100.'], [Math.hypot(ru, ri) / 100, 'Il reste à multiplier par R.']], expl: <>u(R) = {FM.nbf(R, 1)} × √({FM.nbf(ru / 100, 3)}² + {FM.nbf(ri / 100, 2)}²) = <b>{FM.nbf(vrai, 3)}{NB}Ω</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Produit ou quotient : on compose les incertitudes relatives.', 'La plus grande source domine le résultat.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Mes', vue: 'fiche', titre: 'Le montage', textes: ['tension U : voltmètre', 'intensité I : ampèremètre', 'résistance R calculée'] }} />, questions: [q1, q2], retenir: ['Produit ou quotient : on compose les incertitudes relatives.', 'La plus grande source domine le résultat.'] };
 }
 // Sim 485 (terminale STI2D) : énergie d'un photon, ou puissance au point de fonctionnement d'un panneau : expression littérale puis un seul calcul
 function genSti2pvPhotonPoint() {
@@ -3568,7 +3568,7 @@ function genSti2pvPhotonPoint() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.{unite === 'J' ? <> Pour écrire 4 × 10<sup>−19</sup>, tapez 4e-19.</> : null}</>, unite, vrai, tolRel: 0.02, csMin: 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir };
+  return { intro, figure: <Visuel schema={unite === 'J' ? { type: 'sti2Pv', vue: 'ondes', titre: 'Des lumières de fréquences différentes', textes: ['une lumière', 'une autre lumière'] } : { type: 'sti2Pv', vue: 'courbe', titre: 'La caractéristique d’un panneau' }} />, questions: [q1, q2], retenir };
 }
 // Sim 485 (terminale STI2D) : rendement d'un capteur solaire (photovoltaïque ou thermique) : expression littérale puis un seul calcul
 function genSti2pvRendement() {
@@ -3580,7 +3580,7 @@ function genSti2pvRendement() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne le rendement η ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>le rendement η</b>.</>, unite: '', vrai: Pu / (E * S), tolRel: 0.02, csMin: 2, aide, pieges: [[E * S / Pu, 'Le quotient est inversé : un rendement est plus petit que 1.'], [100 * Pu / (E * S), 'C’est la valeur en pourcentage : écrivez-la en nombre décimal.'], [Pu / E, 'Il faut aussi tenir compte de la surface.'], [1 - Pu / (E * S), 'C’est la part perdue.']], expl: <>η = {fr(Pu, E * S)} = <b>{FM.nbf(Pu / (E * S), 2)}</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Rendement : puissance utile divisée par E × S.', 'Un rendement n’a pas d’unité et reste plus petit que 1.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Pv', vue: 'fiche', titre: 'Le capteur', entete: 'Capteur solaire', textes: ['surface S', 'irradiance E reçue', 'puissance utile'] }} />, questions: [q1, q2], retenir: ['Rendement : puissance utile divisée par E × S.', 'Un rendement n’a pas d’unité et reste plus petit que 1.'] };
 }
 // Terminale STI2D, chapitre Combustions : énergie cédée à partir de la masse brûlée, puis masse de CO₂ formée
 const COMB_STI2 = [['de méthane', 'CH₄', 16, 802, 1, 'CH₄ + 2 O₂ → CO₂ + 2 H₂O'], ['de propane', 'C₃H₈', 44, 2040, 3, 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O'], ['de butane', 'C₄H₁₀', 58, 2660, 4, '2 C₄H₁₀ + 13 O₂ → 8 CO₂ + 10 H₂O'], ['d’éthanol', 'C₂H₆O', 46, 1240, 2, 'C₂H₆O + 3 O₂ → 2 CO₂ + 3 H₂O'], ['d’octane', 'C₈H₁₈', 114, 5070, 8, '2 C₈H₁₈ + 25 O₂ → 16 CO₂ + 18 H₂O']];
@@ -3591,7 +3591,7 @@ function genSti2combEnergie() {
   const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>quantité de matière</b> n brûlée.</>, unite: 'mol', vrai: n, tolRel: 0.02, csMin: 2, aide, pieges: [[m / M, 'La masse doit être en grammes, comme dans la masse molaire.'], [m * M, 'Il faut diviser la masse par la masse molaire.']], expl: <>n = <Frac haut={`${mil(m * 1000)} g`} bas={`${M} g/mol`}/> = <b>{FM.nbf(n, n < 100 ? 1 : 0)}{NB}mol</b>.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez l’<b>énergie cédée</b> E au milieu extérieur.</>, unite: 'kJ', vrai: E, tolRel: 0.02, csMin: 2, aide, pieges: [[Em, 'C’est l’énergie d’une seule mole.'], [Em / n, 'Il faut multiplier par le nombre de moles.'], [m * Em, 'Multipliez par le nombre de moles, pas par la masse.']], expl: <>E = {FM.nbf(n, n < 100 ? 1 : 0)} × {Em} = <b>{mil(E)}{NB}kJ</b>.</> };
   filtrer([q1, q2]);
-  return { intro, questions: [q1, q2], retenir: ['n = masse divisée par masse molaire.', 'Énergie cédée : quantité brûlée multipliée par l’énergie d’une mole.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Comb', vue: 'flamme', titre: 'La combustion', formule: f }} />, questions: [q1, q2], retenir: ['n = masse divisée par masse molaire.', 'Énergie cédée : quantité brûlée multipliée par l’énergie d’une mole.'] };
 }
 function genSti2combCo2() {
   const [nom, f, , , k, eq] = tire(COMB_STI2), n = tire([2.5, 4, 6, 15, 25, 40, 60, 90]), nc = k * n, m = nc * 44;
@@ -3600,7 +3600,7 @@ function genSti2combCo2() {
   const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>quantité de CO₂</b> formée.</>, unite: 'mol', vrai: nc, tolRel: 0.02, csMin: 2, aide, pieges: k > 1 ? [[n, 'Tenez compte des nombres placés dans l’équation.'], [n / k, 'Il faut multiplier, pas diviser.']] : [], expl: <>n(CO₂) = {k} × {FM.nbf(n, n % 1 ? 1 : 0)} = <b>{FM.nbf(nc, nc % 1 ? 1 : 0)}{NB}mol</b>.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>masse de CO₂</b> formée, en kilogrammes.</>, unite: 'kg', vrai: m / 1000, tolRel: 0.02, csMin: 2, aide, pieges: [[m, 'C’est la valeur en grammes.'], [nc / 44, 'Il faut multiplier par la masse molaire.']], expl: <>m = {FM.nbf(nc, nc % 1 ? 1 : 0)} × 44 = {FM.nbf(m, 0)}{NB}g, soit <b>{FM.nbf(m / 1000, 2)}{NB}kg</b>.</> };
   filtrer([q1, q2]);
-  return { intro, questions: [q1, q2], retenir: ['Les nombres de l’équation donnent les proportions en moles.', 'Masse = quantité de matière multipliée par la masse molaire.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Comb', vue: 'flamme', titre: 'La combustion', formule: f }} />, questions: [q1, q2], retenir: ['Les nombres de l’équation donnent les proportions en moles.', 'Masse = quantité de matière multipliée par la masse molaire.'] };
 }
 // Première STI2D, chapitre Notion d'onde : longueur d'onde à partir de la fréquence, puis célérité à partir de la période
 function genSti1ondeLambda() {
@@ -3610,7 +3610,7 @@ function genSti1ondeLambda() {
   const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>période</b> T, en millisecondes.</>, unite: 'ms', vrai: T * 1000, tolRel: 0.02, csMin: 2, aide, pieges: [[T, 'C’est la valeur en secondes.'], [F, 'C’est la fréquence : la période est son inverse.']], expl: <>T = <Frac haut="1" bas={`${FM.nbf(F, 0)} Hz`}/> = {FM.nbf(T, 6)}{NB}s, soit <b>{FM.nbf(T * 1000, 3)}{NB}ms</b>.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>longueur d’onde</b> λ, en centimètres.</>, unite: 'cm', vrai: l * 100, tolRel: 0.02, csMin: 2, aide, pieges: [[l, 'C’est la valeur en mètres.'], [c / f * 100, 'La fréquence doit être en hertz, pas en kilohertz.']], expl: <>λ = <Frac haut={`${c} m/s`} bas={`${FM.nbf(F, 0)} Hz`}/> = {FM.nbf(l, 4)}{NB}m, soit <b>{FM.nbf(l * 100, 2)}{NB}cm</b>.</> };
   filtrer([q1, q2]);
-  return { intro, questions: [q1, q2], retenir: ['T = 1 divisé par f.', 'λ = c divisée par f.'] };
+  return { intro, figure: <Visuel schema={nom.startsWith('un ultrason') ? { type: 'sti1Onde', vue: 'ultrason', titre: 'Un émetteur d’ultrasons' } : { type: 'sti1Onde', vue: 'hautparleur', titre: 'Une source sonore' }} />, questions: [q1, q2], retenir: ['T = 1 divisé par f.', 'λ = c divisée par f.'] };
 }
 function genSti1ondeCelerite() {
   const l = tire([0.6, 0.9, 1.2, 1.5, 2.4, 3.0]), T = tire([0.2, 0.25, 0.3, 0.4, 0.8]), c = l / T, f = 1 / T;
@@ -3619,7 +3619,7 @@ function genSti1ondeCelerite() {
   const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>célérité</b> c de l’onde.</>, unite: 'm/s', vrai: c, tolRel: 0.02, csMin: 2, aide, pieges: [[l * T, 'Il faut diviser la longueur d’onde par la période.'], [T / l, 'La longueur d’onde va en haut de la fraction.']], expl: <>c = <Frac haut={`${FM.nbf(l, 1)} m`} bas={`${FM.nbf(T, 2)} s`}/> = <b>{FM.nbf(c, 2)}{NB}m/s</b>.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>fréquence</b> f de l’onde.</>, unite: 'Hz', vrai: f, tolRel: 0.02, csMin: 2, aide, pieges: [[T, 'La fréquence est l’inverse de la période.'], [c, 'C’est la célérité.']], expl: <>f = <Frac haut="1" bas={`${FM.nbf(T, 2)} s`}/> = <b>{FM.nbf(f, 2)}{NB}Hz</b>.</> };
   filtrer([q1, q2]);
-  return { intro, questions: [q1, q2], retenir: ['c = λ divisée par T.', 'f = 1 divisé par T.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Onde', vue: 'corde', titre: 'Une onde sur une corde' }} />, questions: [q1, q2], retenir: ['c = λ divisée par T.', 'f = 1 divisé par T.'] };
 }
 // Première STI2D, chapitre Ondes sonores : distance par écho, puis intensité acoustique
 function genSti1sonEcho() {
@@ -3629,7 +3629,7 @@ function genSti1sonEcho() {
   const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>longueur totale</b> parcourue par le son.</>, unite: 'm', vrai: A, tolRel: 0.02, csMin: 2, aide, pieges: [[c / dt, 'Il faut multiplier la célérité par la durée.'], [d, 'C’est seulement l’aller.']], expl: <>L = c × Δt = {c} × {FM.nbf(dt, 4)} = <b>{FM.nbf(A, 2)}{NB}m</b>.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>distance</b> d jusqu’à l’obstacle.</>, unite: 'm', vrai: d, tolRel: 0.02, csMin: 2, aide, pieges: [[A, 'Le son fait l’aller et le retour : divisez par deux.'], [A * 2, 'Il faut diviser par deux, pas multiplier.']], expl: <>d = <Frac haut={`${FM.nbf(A, 2)} m`} bas="2"/> = <b>{FM.nbf(d, 2)}{NB}m</b>.</> };
   filtrer([q1, q2]);
-  return { intro, questions: [q1, q2], retenir: ['L’écho fait l’aller et le retour.', 'd = c multipliée par Δt, divisée par deux.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Onde', vue: 'ultrason', titre: 'Un son et son écho' }} />, questions: [q1, q2], retenir: ['L’écho fait l’aller et le retour.', 'd = c multipliée par Δt, divisée par deux.'] };
 }
 function genSti1sonIntensite() {
   const Pa = tire([0.1, 0.5, 1, 2, 5]), r = tire([2, 3, 4, 5, 8, 10]), S = 4 * Math.PI * r * r, I = Pa / S, Sr = Number(S.toPrecision(3)), Ir = Pa / Sr;
@@ -3638,7 +3638,7 @@ function genSti1sonIntensite() {
   const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>surface</b> S à cette distance.</>, unite: 'm²', vrai: S, tolRel: 0.02, csMin: 2, aide, pieges: [[Math.PI * r * r, 'La sphère a une surface de 4 π r².'], [4 * Math.PI * r, 'Il faut élever r au carré.']], expl: <>S = 4 π × {r}² = <b>{FM.nbf(Sr, 0)}{NB}m²</b>.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez l’<b>intensité acoustique</b> I, en milliwatts par mètre carré.</>, unite: 'mW/m²', vrai: Ir * 1000, tolRel: 0.02, csMin: 2, aide, pieges: [[Ir, 'La réponse est en milliwatts par mètre carré.'], [Pa * Sr, 'Il faut diviser la puissance par la surface.']], expl: <>I = <Frac haut={`${FM.nbf(Pa, Pa % 1 ? 1 : 0)} W`} bas={`${FM.nbf(Sr, 0)} m²`}/> = <b>{FM.nbf(Ir * 1000, 2)}{NB}mW/m²</b>.</> };
   filtrer([q1, q2]);
-  return { intro, questions: [q1, q2], retenir: ['I = P divisée par S.', 'La surface grandit avec le carré de la distance.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Onde', vue: 'hautparleur', titre: 'Une source sonore' }} />, questions: [q1, q2], retenir: ['I = P divisée par S.', 'La surface grandit avec le carré de la distance.'] };
 }
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
@@ -3650,7 +3650,7 @@ function genSti2acbConc() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne la concentration en ions oxonium ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>[H₃O⁺]</b> en mol/L. Pour écrire 3 × 10<sup>−4</sup>, tapez 3e-4.</>, unite: 'mol/L', vrai, tolRel: 0.03, csMin: 2, aide, pieges: [[10 ** pH, 'Il manque le signe moins dans la puissance.'], [pH * 10 ** -Math.round(pH), 'Calculez 10 puissance moins pH, avec toute la valeur du pH.']], expl: <>[H₃O⁺] = {dix(FM.nbf(-pH, 1))} = <b>{sci(vrai)}{NB}mol/L</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['[H₃O⁺] = 10 puissance moins pH, en mol/L.', 'Un point de pH correspond à un facteur 10.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Acb', vue: 'echelle', titre: 'L’échelle de pH', textes: ['une solution à étudier'] }} />, questions: [q1, q2], retenir: ['[H₃O⁺] = 10 puissance moins pH, en mol/L.', 'Un point de pH correspond à un facteur 10.'] };
 }
 function genSti2acbPh() {
   const m = tire([1.6, 2.0, 2.5, 3.2, 4.0, 5.0, 6.3, 7.9]), e = tire([-2, -3, -4, -5, -9, -10]), h = Number(`${m}e${e}`), vrai = Number((-Math.log10(h)).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -3660,18 +3660,18 @@ function genSti2acbPh() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne le pH ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez le <b>pH</b>.</>, unite: '', vrai, tolRel: 0.01, csMin: 2, aide, pieges: [[-vrai, 'Il manque le signe moins devant le logarithme.'], ...(Math.abs(-e - vrai) > 0.05 * vrai ? [[-e, 'Le nombre devant la puissance de 10 compte aussi.']] : [])], expl: <>pH = −log({FM.nbf(m, 1)} × {dix(e)}) = <b>{FM.nbf(vrai, 1)}</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['pH = −log [H₃O⁺], avec la concentration en mol/L.', 'pH inférieur à 7 : solution acide.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Acb', vue: 'echelle', titre: 'L’échelle de pH', textes: ['une solution à étudier'] }} />, questions: [q1, q2], retenir: ['pH = −log [H₃O⁺], avec la concentration en mol/L.', 'pH inférieur à 7 : solution acide.'] };
 }
 // Sim 489 (terminale STI2D) : défaut de masse à partir des masses avant et après
 function genSti2fisDefaut() {
   const [eq, av, ap] = tire([['¹₀n + ²³⁵₉₂U → ⁹⁴₃₈Sr + ¹⁴⁰₅₄Xe + 2 ¹₀n', 391.8907, 391.5615], ['¹₀n + ²³⁵₉₂U → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n', 391.8907, 391.5818], ['²₁H + ³₁H → ⁴₂He + ¹₀n', 8.351, 8.3196], ['³₂He + ³₂He → ⁴₂He + 2 ¹₁H', 10.0128, 9.9899]]);
   const dm = Math.round((av - ap) * 1e4) / 1e4, f = x => FM.nbf(x, 4), aide = <>Le défaut de masse est ce qui manque après la réaction.</>;
   const opts = [<>Δm = m<sub>avant</sub> − m<sub>après</sub></>, <>Δm = m<sub>après</sub> − m<sub>avant</sub></>, <>Δm = m<sub>avant</sub> + m<sub>après</sub></>, <>Δm = m<sub>avant</sub> × m<sub>après</sub></>], ordre = tire([[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]);
-  const intro = <>Réaction : <b>{eq}</b>. Masse des noyaux avant : <b>{f(av)} × 10<sup>−27</sup>{NB}kg</b>. Masse des noyaux après : <b>{f(ap)} × 10<sup>−27</sup>{NB}kg</b>.</>;
+  const intro = <>Un laboratoire étudie une réaction nucléaire. Elle s’écrit <b>{eq}</b>. Masse des noyaux avant : <b>{f(av)} × 10<sup>−27</sup>{NB}kg</b>. Masse des noyaux après : <b>{f(ap)} × 10<sup>−27</sup>{NB}kg</b>.</>;
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne le défaut de masse ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>Δm</b>, en 10<sup>−27</sup> kg (le nombre seul).</>, unite: '× 10⁻²⁷ kg', vrai: dm, tolRel: 0.005, csMin: 2, aide, pieges: [[av + ap, 'Il faut soustraire les deux masses.'], [av, 'C’est la masse de départ : retirez la masse après.']], expl: <>Δm = {f(av)} − {f(ap)} = <b>{f(dm)} × 10<sup>−27</sup>{NB}kg</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Défaut de masse : masse avant moins masse après.', 'On additionne tous les noyaux de chaque côté.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Fis', vue: 'equation', titre: 'La réaction', textes: ['noyaux avant et noyaux après'] }} />, questions: [q1, q2], retenir: ['Défaut de masse : masse avant moins masse après.', 'On additionne tous les noyaux de chaque côté.'] };
 }
 // Sim 489 (terminale STI2D) : énergie libérée à partir du défaut de masse
 function genSti2fisEnergie() {
@@ -3683,7 +3683,7 @@ function genSti2fisEnergie() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne l’énergie libérée E ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>E</b>. Pour écrire 3 × 10<sup>−11</sup>, tapez 3e-11.</>, unite: 'J', vrai, tolRel: 0.02, csMin: 2, aide, pieges: [[dm * 3e8, 'La vitesse de la lumière est au carré.'], [dm / 9e16, 'Il faut multiplier par c², pas diviser.'], [vrai / 10, 'Il manque un facteur 10.'], [vrai * 10, 'Il y a un facteur 10 en trop.']], expl: <>E = {FM.nbf(m, 1)} × {dix(e)} × (3,00 × {dix(8)})² = <b>{sci(vrai)}{NB}J</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Énergie libérée : E = Δm × c².', 'Δm en kg et c en m/s donnent E en joules.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Fis', vue: 'equation', titre: 'La réaction', textes: ['une perte de masse Δm', 'une énergie libérée E'] }} />, questions: [q1, q2], retenir: ['Énergie libérée : E = Δm × c².', 'Δm en kg et c en m/s donnent E en joules.'] };
 }
 // Sim 488 (terminale STI2D) : activité à partir d'un comptage : expression littérale puis un seul calcul
 function genSti2radActivite() {
@@ -3697,7 +3697,7 @@ function genSti2radActivite() {
   if (minute) pieges.push([N / (dt / 60), 'La durée doit être exprimée en secondes.']);
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>l’activité A</b>.</>, unite: 'Bq', vrai: A, tolRel: 0.02, csMin: 1, aide, pieges, expl: <>A = {fr(mil(N), dt)} = <b>{mil(A)}{NB}Bq</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Activité : nombre de désintégrations divisé par la durée en secondes.', 'Un becquerel est une désintégration par seconde.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Rad', vue: 'compteur', titre: 'Le comptage', textes: ['N comptées', 'durée Δt'] }} />, questions: [q1, q2], retenir: ['Activité : nombre de désintégrations divisé par la durée en secondes.', 'Un becquerel est une désintégration par seconde.'] };
 }
 // Sim 488 (terminale STI2D) : activité après plusieurs demi-vies : nombre de demi-vies, puis activité
 function genSti2radDemivie() {
@@ -3707,7 +3707,7 @@ function genSti2radDemivie() {
   const q1 = { id: 'p0', type: 'num', q: <>Combien de <b>demi-vies</b> se sont écoulées ?</>, unite: '', vrai: n, tolRel: 0.001, csMin: 1, aide: <>Comparez la durée d’attente à la demi-vie.</>, pieges: [[th * t, 'Il faut diviser la durée par la demi-vie.'], [t - th, 'On compte combien de fois la demi-vie tient dans la durée.']], expl: <>{mil(t)} = {n} × {de} : <b>{n} demi-vies</b>.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>l’activité restante</b>.</>, unite: 'MBq', vrai: A, tolRel: 0.02, csMin: 1, aide: <>Divisez par deux une fois pour chaque demi-vie.</>, pieges: [[A0 / n, 'On ne divise pas par le nombre de demi-vies : on divise par deux autant de fois.'], [A0 / 2, 'Ce serait après une seule demi-vie.'], [A0 - A, 'C’est l’activité disparue, pas celle qui reste.'], [A0 / (2 * n), 'Deux demi-vies divisent par 4, trois par 8, quatre par 16.']], expl: <>{Array.from({ length: n + 1 }, (_, i) => mil(A0 / 2 ** i)).join(' → ')} : <b>{mil(A)}{NB}MBq</b>.</> };
   filtrer([q1, q2]);
-  return { intro, questions: [q1, q2], retenir: ['À chaque demi-vie, l’activité est divisée par deux.', 'Après n demi-vies, on a divisé n fois par deux.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti2Rad', vue: 'bacs', titre: 'La source radioactive', textes: ['une source'] }} />, questions: [q1, q2], retenir: ['À chaque demi-vie, l’activité est divisée par deux.', 'Après n demi-vies, on a divisé n fois par deux.'] };
 }
 // Sim 484 (première STI2D) : puissance reçue par une surface, ou rendement d'un panneau solaire : expression littérale puis un seul calcul
 function genSti1lumPanneau() {
@@ -3730,7 +3730,7 @@ function genSti1lumPanneau() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir };
+  return { intro, figure: <Visuel schema={unite === '' ? { type: 'sti1Lum', vue: 'camping', titre: 'Un panneau au soleil' } : { type: 'sti1Lum', vue: 'toit', titre: 'Une surface au soleil' }} />, questions: [q1, q2], retenir };
 }
 // Sim 484 (première STI2D) : irradiance d'un laser à partir de sa puissance et de l'aire de la tache, puis comparaison avec le Soleil
 function genSti1lumLaser() {
@@ -3740,7 +3740,7 @@ function genSti1lumLaser() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>. Pour écrire 3 × 10<sup>9</sup>, tapez 3e9.</>, unite: 'W/m²', vrai, tolRel: 0.02, csMin: 1, aide: <>Diviser par {dix(n)} revient à multiplier par {dix(-n)}.</>, pieges: [[P * S, 'Il faut diviser la puissance par l’aire, pas multiplier.'], [S / P, 'Le quotient est inversé : la puissance est au numérateur.'], [vrai / 10, 'Il manque un facteur 10 : reprenez les puissances de 10.'], [vrai * 10, 'Il y a un facteur 10 en trop : reprenez les puissances de 10.']], expl: <>E = {fr(dP ? FM.nbf(P, dP) : P, dix(n))} = <b>{m} × {dix(k - n)}{NB}W/m²</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Irradiance d’un laser : puissance divisée par l’aire de la tache, en m².', 'Le Soleil d’été donne environ 1000 W/m² : un laser concentré donne beaucoup plus.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Lum', vue: 'pointeur', titre: 'Un laser et sa tache', textes: ['puissance P', 'aire S'] }} />, questions: [q1, q2], retenir: ['Irradiance d’un laser : puissance divisée par l’aire de la tache, en m².', 'Le Soleil d’été donne environ 1000 W/m² : un laser concentré donne beaucoup plus.'] };
 }
 // Sim 483 (première STI2D) : énergie libérée par une combustion, ou masse de combustible à brûler : expression littérale puis un seul calcul
 function genSti1combCalcul() {
@@ -3762,7 +3762,7 @@ function genSti1combCalcul() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression littérale</b> donne {quoi} ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.</>, unite, vrai, tolRel: 0.02, csMin: Math.abs(vrai - Number(vrai.toPrecision(1))) < 1e-9 ? 1 : 2, aide, pieges, expl };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Énergie libérée : masse brûlée multipliée par le pouvoir calorifique.', 'Avec PC en kJ/kg, la masse est en kilogrammes et l’énergie en kilojoules.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Comb', vue: 'flamme', titre: 'La combustion', formule: 'combustible' }} />, questions: [q1, q2], retenir: ['Énergie libérée : masse brûlée multipliée par le pouvoir calorifique.', 'Avec PC en kJ/kg, la masse est en kilogrammes et l’énergie en kilojoules.'] };
 }
 // Sim 483 (première STI2D) : quantité de CO₂ formée ou de O₂ consommée par une combustion complète, à partir de l'équation
 function genSti1combQuantite() {
@@ -3774,7 +3774,7 @@ function genSti1combQuantite() {
   const q1 = { id: 'p0', type: 'qcm', q: <>Quelle <b>expression</b> donne {quoi}, notée n ?</>, options: ordre.map(i => opts[i]), bonne: ordre.indexOf(0), aide, expl: <>{opts[0]}.</> };
   const q2 = { id: 'p1', type: 'num', q: <>Calculez <b>{quoi}</b>.</>, unite: 'mol', vrai, tolRel: 0.02, csMin: Math.abs(vrai - Number(vrai.toPrecision(1))) < 1e-9 ? 1 : 2, aide, pieges: [[n / k, 'Il faut multiplier par le nombre de l’équation, pas diviser.'], [n, 'C’est la quantité de combustible.'], [n + k, 'On multiplie, on n’ajoute pas.'], [n * autre, `Vous avez pris le nombre placé devant ${co2 ? 'O₂' : 'CO₂'}.`]], expl: <>n = {k} × {FM.nbf(n, dn)} = <b>{FM.nbf(vrai, vrai % 1 ? 1 : 0)}{NB}mol</b>.</> };
   filtrer([q2]);
-  return { intro, questions: [q1, q2], retenir: ['Les nombres d’une équation ajustée donnent les proportions en moles.', 'Combustion complète : dioxyde de carbone et eau.'] };
+  return { intro, figure: <Visuel schema={{ type: 'sti1Comb', vue: 'flamme', titre: 'La combustion', formule: brute }} />, questions: [q1, q2], retenir: ['Les nombres d’une équation ajustée donnent les proportions en moles.', 'Combustion complète : dioxyde de carbone et eau.'] };
 }
 // Sim 481 (première STI2D) : épaisseur d'acier perdue, ou durée d'une anode sacrificielle : expression littérale puis un seul calcul
 function genSti1corrCalcul() {

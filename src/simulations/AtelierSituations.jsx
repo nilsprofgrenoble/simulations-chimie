@@ -41,6 +41,16 @@ const choix = etat => ({
   ...(etat === 'manque' ? { background: 'white', border: `2px dashed ${ORANGE_GUIDE}`, color: KIT.txt } : {}),
 });
 
+// S’APP : le schéma reprend les données, il ne s’affiche qu’à la demande
+function SchemaIndice({ schema }) {
+  const [vu, setVu] = useState(false);
+  return (
+    <div style={{ margin: '8px 0' }}>
+      {vu ? <Visuel schema={schema}/>
+        : <button type="button" data-indice-schema onClick={() => setVu(true)} style={stylePetitBouton(false)}><Pic n="bulb"/>Indice : voir un schéma de la situation</button>}
+    </div>);
+}
+
 export function SituationCarte({ def }) {
   const [graine, setGraine] = useState(0);
   const [impose] = useState(() => (def.montage ? lireImpose(def.id) : null));
@@ -112,7 +122,8 @@ export function SituationCarte({ def }) {
             </table>
           </div>
         )}
-        <Visuel schema={ex.schema} revele={reussi || ex.etapes.every(e => chk[e.id] && (ok(e) || vu[e.id]))}/>
+        {ex.schemaEnIndice ? <SchemaIndice key={graine} schema={{ ...ex.schema, sansReperes: true }}/>
+          : <Visuel schema={ex.schema} revele={reussi || ex.etapes.every(e => chk[e.id] && (ok(e) || vu[e.id]))}/>}
         {!def.montage && <div style={{ marginTop: 8 }}><button onClick={nouveau} style={stylePetitBouton(false)}><Pic n="puzzle"/> Nouvelle version</button></div>}
       </div>
       {ex.etapes.filter((_, i) => i <= etp).map((e, i) => {
