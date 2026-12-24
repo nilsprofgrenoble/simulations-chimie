@@ -248,13 +248,13 @@ export const COUVERTURE = [
   // ───────── Première STI2D : physique-chimie (annexe 2), publiée le 22 déc. 2026 ─────────
   { id: '1STI2D', niveau: '1STI2D', label: 'Physique-chimie', parties: [
     { th: MESURE, t: 'Mesure et incertitudes (1re STI2D)', e: 'ok', chap: 'sti1-mesure' },
-    { th: 'Énergie', t: 'L’énergie et ses enjeux (1re STI2D)', e: 'avenir' },
+    { th: 'Énergie', t: 'L’énergie et ses enjeux (1re STI2D)', e: 'partiel', chap: 'sti1-enjeux', reste: 'la mesure d’une énergie et d’un rendement en travaux pratiques' },
     { th: 'Énergie', t: 'Énergie chimique : combustions et pouvoir calorifique (1re STI2D)', e: 'partiel', chap: 'sti1-chimique', reste: 'l’expérience pour déterminer le pouvoir calorifique d’un combustible' },
     { th: 'Énergie', t: 'Énergie électrique (1re STI2D)', e: 'partiel', chap: 'sti1-electrique', reste: 'mesures sur une ligne électrique, en travaux pratiques' },
     { th: 'Énergie', t: 'Énergie interne : température, capacité thermique, changement d’état (1re STI2D)', e: 'ok', chap: 'sti1-interne' },
     { th: 'Énergie', t: 'Énergie mécanique (1re STI2D)', e: 'partiel', chap: 'sti1-mecanique', reste: 'énergie potentielle élastique (ressort), mesures de vitesses au capteur' },
     { th: 'Énergie', t: 'Énergie transportée par la lumière (1re STI2D)', e: 'partiel', chap: 'sti1-lumiere', reste: 'les mesures avec un vrai appareil (irradiance, bilan d’un panneau)' },
-    { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (1re STI2D)', e: 'avenir' },
+    { th: 'Matière et matériaux', t: 'Propriétés des matériaux et organisation de la matière (1re STI2D)', e: 'partiel', chap: 'sti1-materiaux', reste: 'les mesures en travaux pratiques (résistivité, indice, résistance thermique)' },
     { th: 'Matière et matériaux', t: 'Combustions : équations et bilans (1re STI2D)', e: 'ok', chap: 'sti1-combustions' },
     { th: 'Matière et matériaux', t: 'Oxydo-réduction, corrosion, piles (1re STI2D)', e: 'ok', chap: 'sti1-redox' },
     { th: OND, t: 'Notion d’onde (1re STI2D)', e: 'ok', chap: 'sti1-onde' },

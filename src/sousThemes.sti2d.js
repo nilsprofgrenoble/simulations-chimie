@@ -180,6 +180,20 @@ export default {
     { id: 'sti1onde-information', nom: 'Guide et information', capacite: 'Mettre en œuvre un guide d’onde ; associer le transport de l’information à la propagation d’une onde modulée ; transmission, réflexion, absorption.',
       refs: ['34:sti1onde-sapp-fibre', '37:prevoir:sti1onde-ana-wifi'] },
   ],
+  'sti1-enjeux': [
+    { id: 'sti1enj-formes', nom: 'Formes, sources et puissance', capacite: 'Citer les différentes formes d’énergie et distinguer les formes des sources ; énoncer et exploiter la relation entre puissance, énergie et durée.',
+      refs: ['34:sti1enj-sapp-bus', '37:prevoir:sti1enj-ana-duree', '37:prevoir:sti1enj-ana-led', '77:plausible:sti1enj-val-radiateur', '77:plausible:sti1enj-val-velo', '36:sti1enj-energie'] },
+    { id: 'sti1enj-rendement', nom: 'Conversions et rendement', capacite: 'Schématiser une chaîne énergétique ; exploiter la conservation de l’énergie pour réaliser un bilan et calculer un rendement.',
+      refs: ['34:sti1enj-sapp-toit', '37:prevoir:sti1enj-ana-rendement', '37:prevoir:sti1enj-ana-chaine', '77:plausible:sti1enj-val-panneau', '36:sti1enj-rendement'] },
+  ],
+  'sti1-materiaux': [
+    { id: 'sti1mat-familles', nom: 'Familles et identification', capacite: 'Citer des métaux et alliages usuels et des matériaux organiques, minéraux et composites ; conduire des tests permettant d’identifier des matériaux (densité, aspects, combustion, corrosion).',
+      refs: ['34:sti1mat-sapp-recycleur', '37:prevoir:sti1mat-ana-bloc', '77:plausible:sti1mat-val-bloc', '36:sti1mat-densite'] },
+    { id: 'sti1mat-choix', nom: 'Choisir un matériau', capacite: 'Choisir, à partir d’un cahier des charges, des matériaux en fonction de propriétés physiques attendues ; cycle de vie.',
+      refs: ['34:sti1mat-sapp-velo', '37:prevoir:sti1mat-ana-manche'] },
+    { id: 'sti1mat-grandeurs', nom: 'Grandeurs physiques', capacite: 'Déterminer ou mesurer quelques caractéristiques physiques de matériaux (résistivité électrique, résistance thermique surfacique, indice de réfraction).',
+      refs: ['37:prevoir:sti1mat-ana-fil', '37:prevoir:sti1mat-ana-laine', '77:plausible:sti1mat-val-fil', '77:plausible:sti1mat-val-laine', '36:sti1mat-grandeurs'] },
+  ],
   'sti1-em': [
     { id: 'sti1em-domaines', nom: 'Domaines et fréquence', capacite: 'Ordonner les domaines des ondes électromagnétiques en fonction de la fréquence et de la longueur d’onde dans le vide ; citer la célérité dans le vide et les longueurs d’onde visibles.',
       refs: ['34:sti1em-sapp-wifi', '37:prevoir:sti1em-ana-frequence', '77:plausible:sti1em-val-fm', '77:plausible:sti1em-val-visible', '36:sti1em-onde'] },

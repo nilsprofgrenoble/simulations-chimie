@@ -3671,6 +3671,44 @@ function genSti1emLaser() {
   filtrer([q1, q2]);
   return { intro, figure: <Visuel schema={{ type: 'sti1Em', vue: 'laser', titre: 'Le faisceau et le mur' }} />, questions: [q1, q2], retenir: ['1 mrad = 0,001 rad.', 'Diamètre de la tache ≈ distance × divergence.'] };
 }
+// Première STI2D, chapitre Propriétés des matériaux : masse volumique, puis résistance d'un fil et d'une paroi
+function genSti1matDensite() {
+  const [nom, rho] = tire([['d’aluminium', 2.7], ['d’acier', 7.8], ['de cuivre', 8.96], ['de verre', 2.5], ['de PVC', 1.38]]), v = tire([20, 40, 50, 80, 120, 200]), v2 = tire([150, 250, 300, 400]), m = Math.round(rho * v * 10) / 10, m2 = rho * v2;
+  const aide = <>La masse volumique est la masse divisée par le volume.</>;
+  const intro = <>Un échantillon {nom} a une masse de <b>{FM.nbf(m, m % 1 ? 1 : 0)}{NB}g</b> et un volume de <b>{v}{NB}cm³</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez sa <b>masse volumique</b>, en g/cm³.</>, unite: 'g/cm³', vrai: rho, tolRel: 0.02, csMin: 2, aide, pieges: [[m * v, 'Il faut diviser la masse par le volume.'], [v / m, 'La masse va en haut de la fraction.']], expl: <>ρ = <Frac haut={`${FM.nbf(m, m % 1 ? 1 : 0)} g`} bas={`${v} cm³`}/> = <b>{FM.nbf(rho, 2)}{NB}g/cm³</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>masse</b> d’une pièce de {v2}{NB}cm³ faite du même matériau, en grammes.</>, unite: 'g', vrai: m2, tolRel: 0.02, csMin: 2, aide, pieges: [[v2 / rho, 'La masse est la masse volumique multipliée par le volume.']], expl: <>m = ρ × V = {FM.nbf(rho, 2)} × {v2} = <b>{FM.nbf(m2, m2 % 1 ? 1 : 0)}{NB}g</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Mat', vue: 'balance', titre: 'La pesée', k: 'alu', m, v }} />, questions: [q1, q2], retenir: ['ρ = m divisée par V.', 'm = ρ multipliée par V.'] };
+}
+function genSti1matGrandeurs() {
+  const L = tire([8, 12, 25, 40]), S = tire([0.75, 1.5, 2.5, 4]), rho = 1.7e-8, R = rho * L / (S * 1e-6), e = tire([6, 8, 12, 16, 24]), [nom, lam] = tire([['laine de verre', 0.040], ['polystyrène', 0.038], ['bois', 0.16]]), Rt = e / 100 / lam;
+  const aide = <>Mettez les longueurs en mètres et la section en mètres carrés.</>;
+  const intro = <>Un fil de cuivre (ρ = <b>1,7 × 10⁻⁸{NB}Ω·m</b>) mesure <b>{L}{NB}m</b> pour une section de <b>{FM.nbf(S, S % 1 ? (S * 10) % 1 ? 2 : 1 : 0)}{NB}mm²</b>. Par ailleurs, une couche de {nom} d’épaisseur <b>{e}{NB}cm</b> a une conductivité λ = <b>{FM.nbf(lam, 3)}{NB}W·m⁻¹·K⁻¹</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez la <b>résistance du fil</b>, en ohms.</>, unite: 'Ω', vrai: R, tolRel: 0.02, csMin: 2, aide, pieges: [[rho * L / S, 'La section doit être en mètres carrés.'], [rho * L * S * 1e-6, 'Il faut diviser par la section.']], expl: <>R = ρ × L divisé par S = <b>{FM.nbf(R, 3)}{NB}Ω</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>résistance thermique surfacique</b> de la couche, en m²·K/W.</>, unite: 'm²·K/W', vrai: Rt, tolRel: 0.02, csMin: 2, aide, pieges: [[e / lam, 'L’épaisseur doit être en mètres.'], [lam / (e / 100), 'L’épaisseur va en haut de la fraction.']], expl: <>R = <Frac haut={`${FM.nbf(e / 100, 2)} m`} bas={`${FM.nbf(lam, 3)}`}/> = <b>{FM.nbf(Rt, 2)}{NB}m²·K/W</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Mat', vue: 'paroi', titre: 'La couche isolante', e, lam, nom }} />, questions: [q1, q2], retenir: ['R du fil = ρ × L divisé par S.', 'R de la paroi = e divisée par λ.'] };
+}
+// Première STI2D, chapitre L'énergie et ses enjeux : E = P × Δt, puis rendement
+function genSti1enjEnergie() {
+  const [nom, P] = tire([['Un radiateur', 1500], ['Un radiateur', 2000], ['Un chauffe-eau', 2400], ['Un four', 2500], ['Un sèche-linge', 3000]]), h = tire([2, 3, 4, 5, 6]), E = P * h / 1000, P2 = tire([100, 200, 250, 500]), Wh = tire([300, 400, 500, 600, 750]), t = Wh / P2;
+  const aide = <>L’énergie est la puissance multipliée par la durée.</>;
+  const intro = <>{nom} de <b>{FM.nbf(P, 0)}{NB}W</b> fonctionne pendant <b>{h}{NB}h</b>. Par ailleurs, une batterie stocke <b>{Wh}{NB}Wh</b> et alimente un moteur de <b>{P2}{NB}W</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez l’<b>énergie consommée</b> par l’appareil, en kWh.</>, unite: 'kWh', vrai: E, tolRel: 0.02, csMin: 2, aide, pieges: [[P * h, 'Vous avez des Wh : divisez par 1 000.'], [P / h, 'Il faut multiplier la puissance par la durée.']], expl: <>E = P × Δt = {FM.nbf(P / 1000, 1)} kW × {h} h = <b>{FM.nbf(E, 1)}{NB}kWh</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez la <b>durée de fonctionnement</b> du moteur avec la batterie, en heures.</>, unite: 'h', vrai: t, tolRel: 0.02, csMin: 2, aide, pieges: [[Wh * P2, 'Il faut diviser l’énergie par la puissance.'], [P2 / Wh, 'L’énergie va en haut de la fraction.']], expl: <>Δt = <Frac haut={`${Wh} Wh`} bas={`${P2} W`}/> = <b>{FM.nbf(t, 2)}{NB}h</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Enj', vue: 'duree', titre: 'La consommation', k: 'radiateur', nom: 'appareil', P, h }} />, questions: [q1, q2], retenir: ['E = P × Δt.', 'Δt = E divisée par P.'] };
+}
+function genSti1enjRendement() {
+  const Pin = tire([400, 500, 800, 1000, 1500]), e1 = tire([0.2, 0.3, 0.45, 0.6, 0.8]), Pu = Math.round(Pin * e1), e2 = tire([0.85, 0.9, 0.95]), e3 = tire([0.7, 0.75, 0.8]), g = e2 * e3 * 100;
+  const aide = <>Le rendement est la puissance utile divisée par la puissance reçue.</>;
+  const intro = <>Un convertisseur reçoit <b>{FM.nbf(Pin, 0)}{NB}W</b> et fournit <b>{FM.nbf(Pu, 0)}{NB}W</b> utiles. Une autre chaîne compte deux convertisseurs à la suite, de rendements <b>{FM.nbf(e2, 2)}</b> puis <b>{FM.nbf(e3, 2)}</b>.</>;
+  const q1 = { id: 'p0', type: 'num', q: <>Calculez le <b>rendement du premier convertisseur</b>, en %.</>, unite: '%', vrai: Pu / Pin * 100, tolRel: 0.02, csMin: 2, aide, pieges: [[Pu / Pin, 'Écrivez le rendement en pourcentage.'], [Pin / Pu * 100, 'La puissance utile va en haut.']], expl: <>η = <Frac haut={`${Pu} W`} bas={`${Pin} W`}/>, soit <b>{FM.nbf(Pu / Pin * 100, 0)}{NB}%</b>.</> };
+  const q2 = { id: 'p1', type: 'num', q: <>Calculez le <b>rendement global de la chaîne</b>, en %.</>, unite: '%', vrai: g, tolRel: 0.015, csMin: 2, aide, pieges: [[(e2 + e3) * 100, 'On multiplie les rendements, on ne les ajoute pas.'], [(e2 + e3) * 50, 'On multiplie les rendements, on ne fait pas la moyenne.']], expl: <>η = {FM.nbf(e2, 2)} × {FM.nbf(e3, 2)}, soit <b>{FM.nbf(g, 1)}{NB}%</b>.</> };
+  filtrer([q1, q2]);
+  return { intro, figure: <Visuel schema={{ type: 'sti1Enj', vue: 'chaine', titre: 'La chaîne', eta1: e2, eta2: e3 }} />, questions: [q1, q2], retenir: ['η = puissance utile divisée par puissance reçue.', 'Rendements à la suite : on les multiplie.'] };
+}
 // Sim 490 (terminale STI2D) : de [H₃O⁺] au pH et du pH à [H₃O⁺]
 function genSti2acbConc() {
   const pH = tire([2.3, 2.8, 3.1, 3.6, 4.2, 4.7, 5.6, 8.1, 9.3, 10.4, 11.5]), vrai = Number((10 ** -pH).toPrecision(6)), dix = n => <>10<sup>{String(n).replace('-', '−')}</sup></>;
@@ -11438,6 +11476,10 @@ const FAMILLES_BRUTES = [
   { id: 'sti2pv-rendement', groupe: 'Formules', titre: 'Rendement d’un capteur solaire, photovoltaïque ou thermique (terminale STI2D)', gen: genSti2pvRendement, domaine: 'Énergie transportée par la lumière (Tle STI2D)' },
   { id: 'sti2comb-energie', groupe: 'Formules', titre: 'Énergie cédée par une combustion complète, à partir du bilan de matière (terminale STI2D)', gen: genSti2combEnergie, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
   { id: 'sti2comb-co2', groupe: 'Formules', titre: 'Masse de dioxyde de carbone formée par une combustion complète (terminale STI2D)', gen: genSti2combCo2, domaine: 'Bilan énergétique d’une combustion (Tle STI2D)' },
+  { id: 'sti1mat-densite', groupe: 'Formules', titre: 'Masse volumique et masse d’une pièce (première STI2D)', gen: genSti1matDensite, domaine: 'Matériaux et propriétés (1re STI2D)' },
+  { id: 'sti1mat-grandeurs', groupe: 'Formules', titre: 'Résistance d’un fil et d’une paroi (première STI2D)', gen: genSti1matGrandeurs, domaine: 'Matériaux et propriétés (1re STI2D)' },
+  { id: 'sti1enj-energie', groupe: 'Formules', titre: 'Énergie consommée et durée de fonctionnement (première STI2D)', gen: genSti1enjEnergie, domaine: 'L’énergie et ses enjeux (1re STI2D)' },
+  { id: 'sti1enj-rendement', groupe: 'Formules', titre: 'Rendement d’un convertisseur et d’une chaîne (première STI2D)', gen: genSti1enjRendement, domaine: 'L’énergie et ses enjeux (1re STI2D)' },
   { id: 'sti1em-onde', groupe: 'Formules', titre: 'Longueur d’onde et fréquence des ondes électromagnétiques (première STI2D)', gen: genSti1emOnde, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1em-laser', groupe: 'Formules', titre: 'La tache d’un laser (première STI2D)', gen: genSti1emLaser, domaine: 'Ondes électromagnétiques (1re STI2D)' },
   { id: 'sti1onde-lambda', groupe: 'Formules', titre: 'Période et longueur d’onde d’un son (première STI2D)', gen: genSti1ondeLambda, domaine: 'Notion d’onde (1re STI2D)' },

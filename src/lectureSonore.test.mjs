@@ -67,7 +67,8 @@ verifier('autre sim TSTL hors test', lectureActivee(5, { 5: 'TSTL' }, [141]), fa
 verifier('phase test terminée', lectureActivee(5, { 5: 'TSTL' }, null), true);
 verifier('BTS', lectureActivee(7, { 7: 'BTS ' }, null), true);
 verifier('1G jamais', lectureActivee(10, { 10: '1G' }, null), false);
-verifier('2GT jamais', lectureActivee(56, { 56: '2GT' }, null), false);
+verifier('2GT', lectureActivee(56, { 56: '2GT' }, null), true);
+verifier('1G jamais', lectureActivee(56, { 56: '1G' }, null), false);
 
 // File d'attente : le bogue classique (cancel() déclenche « end » et relance la lecture)
 class FauxUtterance { constructor(t) { this.text = t; } }
