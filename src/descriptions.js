@@ -246,6 +246,7 @@ export const DESCRIPTIONS = {
   "La digestion de l’amidon par l’amylase": "1re STL biochimie-biologie : hydrolyse de l’amidon suivie à l’eau iodée, tube témoin, dénaturation, température et pH optimaux, trajet dans le tube digestif.",
   "TP : le pouvoir calorifique d’un combustible": "1re STI2D : mesurer le pouvoir calorifique d’un combustible avec une balance et un thermomètre, comparer à la table, expliquer les pertes.",
   "TP : mesurer une énergie et un rendement": "1re STI2D : brancher voltmètre et ampèremètre, chronométrer, calculer l’énergie reçue, l’énergie utile et le rendement d’un moteur et d’une bouilloire.",
+  "TP : la puissance transportée par une ligne": "1re STI2D : mesurer U et I aux deux bouts d’une ligne, en continu et en alternatif, calculer puissances, pertes, rendement et énergie transportée.",
   "Sous pression : surfaces, profondeur et manomètres": "Tle STI2D : force pressante et pression, loi de l’hydrostatique, pression absolue et relative.",
   "Du réseau à la prise : transformateur et pertes en ligne": "Tle STI2D : transport et distribution, rôles du transformateur, rapport de transformation, rendement, tension élevée et pertes en ligne.",
   "Protéger les personnes et le matériel": "Tle STI2D : seuils de dangerosité du courant, différentiel, fusible et disjoncteur, isolation et très basse tension.",

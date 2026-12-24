@@ -5115,5 +5115,16 @@
  "77:plausible:sti1tr-val-tiers": "VAL1281",
  "77:plausible:sti1tr-val-grand": "VAL1282",
  "36:sti1tr-moteur": "REA522",
- "36:sti1tr-bouilloire": "REA523"
+ "36:sti1tr-bouilloire": "REA523",
+ "34:sti1li-sapp-abri": "SAPP1193",
+ "34:sti1li-sapp-festival": "SAPP1194",
+ "37:prevoir:sti1li-ana-longueur": "ANA2121",
+ "37:prevoir:sti1li-ana-tension": "ANA2122",
+ "37:prevoir:sti1li-ana-alternatif": "ANA2123",
+ "37:prevoir:sti1li-ana-voltmetre": "ANA2124",
+ "77:plausible:sti1li-val-plus": "VAL1283",
+ "77:plausible:sti1li-val-kj": "VAL1284",
+ "77:plausible:sti1li-val-rend": "VAL1285",
+ "36:sti1li-pertes": "REA524",
+ "36:sti1li-energie": "REA525"
 }

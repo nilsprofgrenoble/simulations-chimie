@@ -151,6 +151,8 @@ export default {
       refs: ['34:sti1comb-sapp-poele', '37:prevoir:sti1comb-ana-pompe'] },
   ],
   'sti1-electrique': [
+    { id: 'sti1li-mesure', nom: 'TP : puissance et énergie d’une ligne', capacite: 'Mesurer la puissance moyenne et l’énergie électrique transportée par une ligne électrique pendant une durée donnée.',
+      refs: ['34:sti1li-sapp-abri', '34:sti1li-sapp-festival', '37:prevoir:sti1li-ana-longueur', '37:prevoir:sti1li-ana-tension', '37:prevoir:sti1li-ana-alternatif', '37:prevoir:sti1li-ana-voltmetre', '77:plausible:sti1li-val-plus', '77:plausible:sti1li-val-kj', '77:plausible:sti1li-val-rend', '36:sti1li-pertes', '36:sti1li-energie'] },
     { id: 'sti1circ-orienter', nom: 'Orienter, brancher, appliquer les lois', capacite: 'Utiliser les conventions d’orientation permettant d’algébriser tensions et intensités. Utiliser la loi des nœuds et la loi des mailles.',
       refs: ['34:sti1circ-sapp-mesures', '37:prevoir:sti1circ-ana-guirlande'] },
     { id: 'sti1circ-transferts', nom: 'Qui fournit, qui reçoit ?', capacite: 'Analyser les transferts d’énergie dans un circuit électrique, à partir du signe de la puissance et de la convention choisie.',

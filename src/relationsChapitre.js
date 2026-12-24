@@ -833,6 +833,8 @@ export const RELATIONS_COMPLEMENTAIRES = {
   // 1re STI2D, « Énergie interne » : conversion °C / K ; variation d’énergie interne d’un solide ou d’un liquide ; capacité thermique massique ; énergie massique de changement d’état.
   // 1re STI2D, « Énergie mécanique » : vitesse moyenne ; vitesse et accélération comme dérivées (pentes) ; distance d = v·Δt.
   'sti1-electrique': [
+    "P_perdue = P_entrée − P_sortie",
+    "E = P × Δt",
     "P = U·I",
     "E = P·Δt",
     "P_moy = frac(E|Δt)",
