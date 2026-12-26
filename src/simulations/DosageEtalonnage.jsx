@@ -4,6 +4,8 @@ import { Formule, cardStyle, fmt, sci, lireNombre, proche, accepte, diagnostique
   stylePetitBouton, styleBoite, Section, LigneMesure, ORANGE_GUIDE, IndiceDefi, OngletExercices } from "../commun";
 import { regression, rng, gauss, RISQUE_FISHER } from "./etalonnageModele";
 import { exporterRapportPDF } from "./etalonnagePDF";
+import { TpRate } from "../TpRate";
+import { JEU_BTS_ETAL } from "../tpRateModele";
 import { Pic, AvecPicto } from "../Pictos";
 import { puces } from "./Travail";
 import { FGamme, FRepet, FOrdreGrandeur, FDroite, FResidus, FFisher, FInversion, FRemontee, FLimites } from "./DosageSchemas";
@@ -176,7 +178,7 @@ const ORDRE_PARC = [
   ['mesurer', 'pente', 'hypotheses', 'r2', 'fisher', 'fisherSens', 'echantillon', 'cEch', 'pourcent', 'discussion', 'ld', 'bravo']];
 
 export function SimulationDosageEtalonnage() {
-  const [mode, setMode] = useState(() => modeOuverture('dosage-guide-v1'));
+  const [mode, setMode] = useState(() => modeOuverture('dosage-guide-v1', true));
   useSignalerMode(mode);
   const [suiviDefi, noterDefi] = useCompteurDefi();
   const VIDE = { etape: 0, reps: {}, verifs: {}, reussies: {} };
@@ -664,6 +666,7 @@ export function SimulationDosageEtalonnage() {
       {parc === 1 && <button onClick={() => setParc(2)} style={styleBouton(true, ORANGE_GUIDE)}>Parcours 2 : mesurer et exploiter</button>}
       <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
       <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0ea5e9')}><Pic n="target"/>Défi</button>
+      <button onClick={() => changerMode('rate')} style={styleBouton(true, '#9a3412')}><Pic n="warn"/>Le TP raté</button>
       <OngletExercices />
     </span>
   );
@@ -680,6 +683,7 @@ export function SimulationDosageEtalonnage() {
           <button onClick={() => changerMode('guide')} style={styleBouton(mode === 'guide', ORANGE_GUIDE)}><Pic n="compass"/>Parcours guidé</button>
           <button onClick={() => changerMode('explore')} style={styleBouton(mode === 'explore', '#334155')}><Pic n="search"/>Exploration libre</button>
           <button onClick={() => changerMode('defi')} style={styleBouton(mode === 'defi', '#0ea5e9')}><Pic n="target"/>Défi</button>
+          <button onClick={() => changerMode('rate')} style={styleBouton(mode === 'rate', '#9a3412')}><Pic n="warn"/>Le TP raté</button>
           <OngletExercices />
         </div>
       </div>
@@ -687,7 +691,7 @@ export function SimulationDosageEtalonnage() {
         <span style={{ fontSize: 13.5, fontWeight: 700, color: KIT.txt2 }}>Données :</span>
         {[['simu', '🧪 Simuler une gamme'], ['exemple', '📋 Exemples réels'], ['mes', '✏️ Mes données de TP']].map(([k, n]) => <button key={k} onClick={() => choisirSource(k)} style={stylePetitBouton(source === k, '#0b4f94')}><AvecPicto texte={n}/></button>)}
       </div>}
-      {ext ? <>
+      {mode === 'rate' ? <TpRate jeu={JEU_BTS_ETAL}/> : ext ? <>
         <div className="de-l1">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>{blocDonnees}{blocExploitation}</div>
           <div style={styleBoite}><div style={{ fontWeight: 700, fontSize: 15, color: KIT.txt, marginBottom: 6 }}>À essayer</div>

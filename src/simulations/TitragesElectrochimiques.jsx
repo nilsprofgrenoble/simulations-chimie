@@ -1,6 +1,8 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { TabBtn, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoite, Section, ORANGE_GUIDE, avecIndices, fmt, lireNombre, proche, accepte, diagnostiquer, VoirCorrection, IndiceDefi, OngletExercices } from "../commun";
+import { TpRate } from "../TpRate";
+import { JEU_BTS_POT } from "../tpRateModele";
 import { Pic } from "../Pictos";
 import { FicheCourbeIE, FicheNernst, FicheSaut, FicheCourantImpose, FicheBiamperometrie, FicheCoupleLent, FicheChoixMethode } from "./TitragesElectrochimiquesFiches";
 
@@ -818,6 +820,7 @@ function ParcoursElectroInterne({ plotlyReady, changerMode, parc }) {
     <span style={{ display: "flex", gap: 6 }}>
       <button onClick={() => changerMode("explore")} style={styleBouton(true, "#334155")}><Pic n="search"/>Explorer</button>
       <button onClick={() => changerMode("defi")} style={styleBouton(true, "#0ea5e9")}><Pic n="target"/>Défi</button>
+      <button onClick={() => changerMode("rate")} style={styleBouton(true, "#9a3412")}><Pic n="warn"/>Le TP raté</button>
       <OngletExercices />
     </span>
   );
@@ -969,7 +972,7 @@ function DefiElectro({ plotlyReady }) {
 //  SIMULATION 3 : trois façons de travailler
 // ════════════════════════════════════════════════════════════════
 export function Simulation3({ plotlyReady }) {
-  const [mode, setMode] = useState(() => modeOuverture('electro-guide-v1'));
+  const [mode, setMode] = useState(() => modeOuverture('electro-guide-v1', true));
   useSignalerMode(mode);
   useEffect(() => { if (mode === "explore") { const t = setTimeout(() => window.dispatchEvent(new Event("resize")), 120); return () => clearTimeout(t); } }, [mode]);
   return (
@@ -982,8 +985,10 @@ export function Simulation3({ plotlyReady }) {
         <button onClick={() => setMode("guide")} style={styleBouton(mode === "guide", ORANGE_GUIDE)}><Pic n="compass"/>Parcours guidé</button>
         <button onClick={() => setMode("explore")} style={styleBouton(mode === "explore", "#334155")}><Pic n="search"/>Exploration libre</button>
         <button onClick={() => setMode("defi")} style={styleBouton(mode === "defi", "#0ea5e9")}><Pic n="target"/>Défi</button>
+        <button onClick={() => setMode("rate")} style={styleBouton(mode === "rate", "#9a3412")}><Pic n="warn"/>Le TP raté</button>
         <OngletExercices />
       </div>
+      {mode === "rate" && <TpRate jeu={JEU_BTS_POT}/>}
       <div style={{ display: mode === "explore" ? "block" : "none" }}><ExplorationElectro plotlyReady={plotlyReady}/></div>
       {mode === "guide" && <ParcoursElectro plotlyReady={plotlyReady} changerMode={setMode}/>}
       {mode === "defi" && <DefiElectro plotlyReady={plotlyReady}/>}

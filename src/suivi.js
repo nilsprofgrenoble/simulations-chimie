@@ -169,11 +169,13 @@ export const nomsSim = {};     // id → titre, rempli par App (pour l'affichage
 //  • parcours guidé terminé (drapeau « fini » posé par CarteParcours à la dernière étape) → exploration libre ;
 //  • un lien de devoir vers un défi demande explicitement l'exploration (« mode-demande », valable 5 secondes) → exploration libre.
 //  L'état du parcours est celui que la simulation sauvegarde déjà (useEtatPersistant, clé « …-guide-… »).
-export function modeOuverture(cleGuide) {
-  const r = choisirMode(cleGuide);
-  window.__modeOuverture = r;   // lu par ModeParDefaut : si la simulation s'ouvre déjà sur l'exploration, on ne la bascule pas sur le parcours guidé
+//  • « ?tp-rate » dans l'adresse d'une simulation qui a ce mode (avecRate) → « Le TP raté » : lien à donner à une classe.
+export function modeOuverture(cleGuide, avecRate = false) {
+  const r = avecRate && tpRateDemande() ? 'rate' : choisirMode(cleGuide);
+  window.__modeOuverture = r === 'rate' ? 'defi' : r;   // lu par ModeParDefaut : si la simulation s'ouvre déjà sur l'exploration, on ne la bascule pas sur le parcours guidé
   return r;
 }
+const tpRateDemande = () => { try { return new URLSearchParams(window.location.search).has('tp-rate'); } catch { return false; } };
 function choisirMode(cleGuide) {
   try {
     const d = JSON.parse(window.sessionStorage.getItem('mode-demande') || 'null');
@@ -189,7 +191,7 @@ function choisirMode(cleGuide) {
 export const modeSimCourant = () => modeSim;   // « guide », « explore », « defi » ou null (lu par le bouton « Un problème ? »)
 
 export function useSignalerMode(mode) {
-  const m = mode === 'exercice' ? 'defi' : (mode || 'explore');
+  const m = mode === 'exercice' || mode === 'rate' ? 'defi' : (mode || 'explore');
   useEffect(() => { fixerMode(m); return () => fixerMode(null); }, [m]);
 }
 

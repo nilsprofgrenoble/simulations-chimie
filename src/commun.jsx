@@ -979,7 +979,7 @@ export function OngletExercices({ simId: id }) {
 // Les trois boutons de mode, identiques sur toutes les pages
 export function BoutonsModes({ mode, setMode, modes = ['guide', 'explore', 'defi'] }) {
   const simId = simDeLUrl();
-  const def = { guide: [<><Pic n="compass"/>Parcours guidé</>, ORANGE_GUIDE], explore: [<><Pic n="search"/>Exploration libre</>, '#334155'], defi: [<><Pic n="target"/>Défi</>, '#0ea5e9'] };
+  const def = { guide: [<><Pic n="compass"/>Parcours guidé</>, ORANGE_GUIDE], explore: [<><Pic n="search"/>Exploration libre</>, '#334155'], defi: [<><Pic n="target"/>Défi</>, '#0ea5e9'], rate: [<><Pic n="warn"/>Le TP raté</>, '#9a3412'] };
   return (
     <div className="barre-modes" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       {modes.map(m => <button key={m} onClick={() => { setMode(m); }} style={styleBouton(mode === m, def[m][1])}>{def[m][0]}</button>)}

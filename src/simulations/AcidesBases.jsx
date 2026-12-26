@@ -6,6 +6,8 @@ import { NB } from "./Distillation";
 import { SchemaBurette } from "./titrageCommun";
 import { PariDessine } from "../PariDessine";
 import { retoursPH } from "../pariModele";
+import { TpRate } from "../TpRate";
+import { JEU_TSTL } from "../tpRateModele";
 import { Pic } from "../Pictos";
 import { FICHES } from "./AcidesBasesFiches";
 import * as M from "./acidesBasesModele";
@@ -113,7 +115,7 @@ export const PARI = {  // eslint-disable-line react-refresh/only-export-componen
 
 function SimulationBase({ partie }) {
   const SIM_ID = ID_AB[partie], CLE = `ab-${partie}-guide-v1`, [D1, D2] = DEFIS_PART[partie];
-  const [mode, setMode] = useState(() => modeOuverture(CLE));
+  const [mode, setMode] = useState(() => modeOuverture(CLE, partie === 'titrage'));
   useSignalerMode(mode);
   const [suivi1, noter1] = useCompteurDefi(), [suivi2, noter2] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
@@ -678,6 +680,7 @@ function SimulationBase({ partie }) {
     <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search"/>Explorer</button>
       <button onClick={() => changerMode('defi')} style={styleBouton(true, '#0f766e')}><Pic n="target"/>Défis</button>
+      {partie === 'titrage' && <button onClick={() => changerMode('rate')} style={styleBouton(true, '#9a3412')}><Pic n="warn"/>Le TP raté</button>}
     </span>);
 
   const ESSAIS = {
@@ -725,10 +728,10 @@ function SimulationBase({ partie }) {
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>{TITRES[partie]}</h2>
-        <BoutonsModes mode={mode} setMode={changerMode}/>
+        <BoutonsModes mode={mode} setMode={changerMode} modes={partie === 'titrage' ? ['guide', 'explore', 'defi', 'rate'] : undefined}/>
       </div>
       {!enGuide && <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>{INTROS[partie]}</div>}
-      <div className={`acb-l1${mode !== 'explore' ? ' cote' : ''}`}>
+      {mode === 'rate' ? <TpRate jeu={JEU_TSTL}/> : <div className={`acb-l1${mode !== 'explore' ? ' cote' : ''}`}>
         {enGuide ? <div className="acb-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="acb-carte">{panneauHypo}</div> : null}
         <div className="acb-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === D1 ? suivi1 : suivi2}/></div>}
@@ -739,7 +742,7 @@ function SimulationBase({ partie }) {
               {mesuresVisibles && (!enGuide || depuis(GM[partie])) && <div className="acb-in">{mesures}</div>}{incertBox}</div>}
           </div>}
         </div>
-      </div>
+      </div>}
       {mode === 'explore' && <div className="acb-l2">{panneauHypo}{aEssayer}{retenir}</div>}
     </div>
   );
