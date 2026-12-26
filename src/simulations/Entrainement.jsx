@@ -17,7 +17,8 @@ import { ENSEIGNEMENTS, chapitresDe as chapitresNiveauEns } from "../parcoursCom
 import { exosDeSim } from "../exosDeSim";
 import { Pic } from "../Pictos";
 const VignettesMontages = lazy(() => import("./VignettesMontages"));
-const InteractifChapitre = lazy(() => import("../CatalogueInteractif").then(m => ({ default: m.InteractifChapitre })));
+const interactif = nom => lazy(() => import("../CatalogueInteractif").then(m => ({ default: m[nom] })));
+const InteractifChapitre = interactif("InteractifChapitre"), PuceInteractif = interactif("PuceInteractif"), PiedInteractif = interactif("PiedInteractif");
 import { useSimsValidees, PastilleFaite } from "../simsValidees";
 import { jeuOuvert } from "./jeuxVisibles";
 import { JEUX_CATALOGUE } from "./jeuxCatalogue";
@@ -264,7 +265,7 @@ function lireFocusChapitre(chapId) {
 }
 
 // Un thème du chapitre : un bouton qui déplie ses exercices sur place (plus de page intermédiaire « Quelle compétence ? »)
-function BlocTheme({ id, titre, capacite, exos, tous, ouvert, basculer, prog, etoiles, etoilesDe, ouvrir, lieSim }) {
+function BlocTheme({ id, titre, capacite, exos, tous, ouvert, basculer, prog, etoiles, etoilesDe, ouvrir, lieSim, pied }) {
   const av = avancementChapitre(tous, etoilesDe), fini = av.total > 0 && av.reussis === av.total;
   const comps = ORDRE_BADGES.filter(code => exos.some(e => e.comp === code));
   return (
@@ -281,6 +282,7 @@ function BlocTheme({ id, titre, capacite, exos, tous, ouvert, basculer, prog, et
         </span>
         <span aria-hidden="true" className="en-theme-fleche">›</span>
       </button>
+      {pied}
       {ouvert && <div className="en-theme-liste">{trierParComp(exos).map(e => <LigneExo key={e.cle} e={e} prog={prog} etoiles={etoiles} ouvrir={ouvrir} />)}</div>}
     </div>);
 }
@@ -298,7 +300,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
   const exosPage = exosPageChapitre(exos, c), av = avancementChapitre(exosPage, etoilesDe), conseil = exosPage.length ? prochainExercice(exosPage, etoilesDe) : null;
   const enCours = idsEnCours.includes(c.id);
   const validees = useSimsValidees(c.id);
-  const admin = !!useSession()?.profil?.admin;
+  const profil = useSession()?.profil, admin = !!profil?.admin, prof = profil?.role === 'prof';
   const { themes, autres } = repartir(exosChap, c.id);
   const auDela = exosAuDela(exos, c);
   // Calculs valables pour tous les chapitres (conversions, chiffres significatifs, calculatrice…) : ceux qui ne sont rattachés à aucun chapitre
@@ -313,6 +315,7 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
   const [filtre, setFiltre] = useState('toutes');
   const [reaOuvert, setReaOuvert] = useState(() => !!(focus && focus.rea));   // calculs REA repliés au départ, sauf arrivée depuis un exercice REA
   const choisirFiltre = f => { setFiltre(f); if (f === 'REA') setReaOuvert(true); };
+  const interactives = filtre === 'interactives';
   const parFiltre = L => (filtre === 'toutes' ? L : L.filter(e => e.comp === filtre));
   useEffect(() => {          // on amène à l'écran le thème déplié (ou les calculs REA) au lieu de laisser l'élève les chercher
     const cible = focus && focus.rea ? '[data-realiser-chapitre]' : themesSim[0] ? `[data-theme-id="${themesSim[0]}"]` : focus && focus.st ? `[data-theme-id="${focus.st}"]` : null;
@@ -391,16 +394,18 @@ function DetailChapitre({ c, exos, ctx, naviguer, sansTitre, depuis }) {
       )}
       {exosPage.length > 0 && <>
         <div style={{ fontSize: 15, fontWeight: 800, color: KIT.txt, margin: '4px 0 6px', fontFamily: TITRE_B }}>Les exercices du chapitre</div>
-        {compsPage.length > 1 && <div className="en-chips" role="group" aria-label="Montrer une seule compétence" data-filtre-competence>
+        {<div className="en-chips" role="group" aria-label="Montrer une seule compétence ou les questions interactives" data-filtre-competence>
           <button type="button" className="en-chip" aria-pressed={filtre === 'toutes'} onClick={() => choisirFiltre('toutes')}>Toutes · {exosPage.length}</button>
+          <Suspense fallback={null}><PuceInteractif chap={c.id} active={interactives} onClick={() => choisirFiltre('interactives')} /></Suspense>
           {compsPage.map(x => <button key={x.code} type="button" className="en-chip" data-filtre={x.code} aria-pressed={filtre === x.code} onClick={() => choisirFiltre(x.code)}>{x.code} · {x.n}</button>)}
         </div>}
       </>}
-      {themes.length > 0 ? (
+      {(interactives || !exosPage.length) && <Suspense fallback={null}><InteractifChapitre chap={c.id} prof={prof} /></Suspense>}
+      {interactives ? null : themes.length > 0 ? (
         <div data-sous-themes className="en-themes">
           {themes.map(t => { const L = parFiltre(t.exos); return L.length > 0 && (
             <BlocTheme key={t.st.id} id={t.st.id} titre={t.st.nom} capacite={t.st.capacite} exos={L} tous={t.exos} ouvert={ouverts.has(t.st.id)} basculer={() => basculer(t.st.id)}
-              prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, t.st.id)} lieSim={themesSim.includes(t.st.id)} />); })}
+              prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, t.st.id)} lieSim={themesSim.includes(t.st.id)} pied={<Suspense fallback={null}><PiedInteractif chap={c.id} sousTheme={t.st.id} prof={prof} /></Suspense>} />); })}
           {parFiltre(autres).length > 0 &&
             <BlocTheme id="autres" titre="Autres exercices du chapitre" exos={parFiltre(autres)} tous={autres} ouvert={ouverts.has('autres')} basculer={() => basculer('autres')}
               prog={prog} etoiles={etoilesSrv} etoilesDe={etoilesDe} ouvrir={e => ouvrir(e, 'autres')} />}
@@ -453,7 +458,6 @@ export function SimulationChapitre({ naviguer }) {
               <button type="button" onClick={() => { try { window.sessionStorage.setItem('direct-preset', c.id); } catch { /* sans mémorisation : l'onglet s'ouvre sans la banque dépliée */ } naviguer(40); }} style={{ padding: '8px 16px', borderRadius: 999, border: 'none', background: '#0b4f94', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}>Ouvrir les questions en direct</button>
             </div>)}
           <DetailChapitre key={`${c.id}:${depuis || ''}`} c={c} exos={exos} ctx={ctx} naviguer={naviguer} sansTitre depuis={depuis} />
-          <Suspense fallback={null}><InteractifChapitre key={c.id} chap={c.id} prof={session?.profil?.role === 'prof'} /></Suspense>
         </>
       ) : (
         <>
