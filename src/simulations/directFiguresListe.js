@@ -263,6 +263,18 @@ export const FIGURES_DIRECT = [
   ['mdq-granulo', 'Milieux dispersés : granulo'],
   ['mdq-deux-flacons', 'Milieux dispersés : deux flacons'],
   ['doigt-trois-flacons', 'Milieux dispersés : trois flacons'],
+  ['mou-etalee', 'Mouillage : etalee'],
+  ['mou-eau', 'Mouillage : eau'],
+  ['mou-mesure', 'Mouillage : mesure'],
+  ['mou-young', 'Mouillage : young'],
+  ['mou-encre', 'Mouillage : encre'],
+  ['mou-ptfe', 'Mouillage : ptfe'],
+  ['mou-encre-film', 'Mouillage : encre film'],
+  ['mou-tensio', 'Mouillage : tensio'],
+  ['mou-corona', 'Mouillage : corona'],
+  ['mou-gras', 'Mouillage : gras'],
+  ['doigt-frontieres', 'Mouillage : frontieres'],
+  ['doigt-zisman', 'Mouillage : zisman'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];
