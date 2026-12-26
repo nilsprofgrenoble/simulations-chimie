@@ -6,6 +6,7 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
 import { NB } from "./Distillation";
 import { PariDessine } from "../PariDessine";
 import { analyserPariConductimetrie } from "../pariModele";
+import { DessineInvisible, INVISIBLE_VIDE, invisibleFini } from "../DessineInvisible";
 import { Pic } from "../Pictos";
 import * as M from "./conductimetrieModele";
 import { QCM_PARCOURS as Q } from "./conductimetrieQcm";
@@ -28,10 +29,10 @@ declarerDefis(SIM_ID, [['conc', 'Concentration d’un acide à partir de la cour
 const nbf = (v, d) => Number(v).toFixed(d).replace('.', ',');
 const COL = { bleu: '#0369a1', orange: '#b45309', vert: '#15803d', rouge: '#b91c1c', gris: '#64748b', violet: '#7c3aed' };
 const PRESET = { an: 'hcl', cA: 0.050, VB: 5, eau: 180 };
-const IDS = ['ions', 'lambda', 'kohl', 'acide', 'reaction', 'pari', 'avant', 'apres', 'pente', 've', 'droites', 'conc', 'compo', 'faible', 'bilan'];
+const IDS = ['ions', 'lambda', 'kohl', 'acide', 'reaction', 'pari', 'invisible', 'avant', 'apres', 'pente', 've', 'droites', 'conc', 'compo', 'faible', 'bilan'];
 // état affiché à chaque étape du parcours : volume versé, partie déjà tracée de la courbe
-const SC_VB = { reaction: 0, pari: 0, avant: 5, apres: 15, pente: 20, ve: 20, droites: 10, conc: 10, compo: 15, faible: 5, bilan: 10 };
-const SC_VMAX = { reaction: 0, pari: 0, avant: 5, apres: 15, pente: 20, ve: 20, droites: 20, conc: 20, compo: 20, faible: 20, bilan: 20 };
+const SC_VB = { reaction: 0, pari: 0, invisible: 0, avant: 5, apres: 15, pente: 20, ve: 20, droites: 10, conc: 10, compo: 15, faible: 5, bilan: 10 };
+const SC_VMAX = { reaction: 0, pari: 0, invisible: 0, avant: 5, apres: 15, pente: 20, ve: 20, droites: 20, conc: 20, compo: 20, faible: 20, bilan: 20 };
 const yMaxDe = m => { const s = m <= 120 ? 25 : 50; return Math.ceil(m * 1.05 / s) * s; };
 const nbPoints = n => (n < 0.02 ? 0 : Math.max(1, Math.round(n / 0.1)));      // un point = 0,1 mmol, sans échelle affichée
 
@@ -42,6 +43,15 @@ const TXT_PARI = {
   apres: ['La fin', { juste: 'La conductivité remonte à la fin : la soude versée apporte des ions qui restent.', plat: 'à la fin, σ remonte : les ions HO⁻ et Na⁺ s’accumulent.', descend: 'à la fin, σ remonte : les ions HO⁻ et Na⁺ s’accumulent.' }],
 };
 const retoursPari = t => analyserPariConductimetrie(t, { yMax: 250 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
+
+// ---------- dessine l'invisible : le contenu du bécher à l'échelle des ions ----------
+const ion = id => ({ f: M.IONS[id].f, q: M.IONS[id].z, couleur: M.IONS[id].couleur });
+const INVISIBLE = {
+  especes: { H3O: ion('H3O'), Cl: ion('Cl'), Na: ion('Na'), HO: ion('HO') },
+  depart: { H3O: 4, Cl: 4 }, goutte: { Na: 1, HO: 1 }, reactifs: { H3O: 1, HO: 1 }, eau: '2 H₂O', titrant: 'la soude',
+  regle: 'Chaque ion HO⁻ versé consomme un ion H₃O⁺.',
+  moments: [{ cle: 'avant', titre: 'Avant l’équivalence', ajouts: 2 }, { cle: 'equivalence', titre: 'À l’équivalence', ajouts: 4 }, { cle: 'apres', titre: 'Après l’équivalence', ajouts: 6 }],
+};
 
 // ---------- formules (MathML) ----------
 const FKohl = <Formule><mi>σ</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>λ</mi><mi>i</mi></msub><mo>×</mo><msub><mi>c</mi><mi>i</mi></msub></Formule>;
@@ -113,6 +123,7 @@ export function SimulationConductimetrie() {
   const [suiviC, noterC] = useCompteurDefi(), [suiviS, noterS] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [pari, setPari] = useEtatPersistant(CLE_GUIDE + '-pari', { t: null, revele: false });
+  const [invisible, setInvisible] = useEtatPersistant(CLE_GUIDE + '-invisible', INVISIBLE_VIDE);
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('conc');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [vueTP, setVueTP] = useState(false);
@@ -180,6 +191,9 @@ export function SimulationConductimetrie() {
     { id: 'pari', titre: 'Votre pari sur la courbe', focus: [],
       texte: <>Vous allez verser la soude dans l’acide chlorhydrique et mesurer la conductivité σ. Avant de voir les mesures, <strong>dessinez</strong> l’allure de σ que vous prévoyez de 0 à 20{NB}mL de soude versés.</>,
       tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé à la courbe.' : 'Tracez votre pari sur le graphique, puis lancez le titrage' } },
+    { id: 'invisible', titre: 'Dessinez l’invisible', focus: [],
+      texte: <>La courbe dépend des ions présents dans le bécher, et on ne les voit pas. <strong>Composez le bécher</strong> à trois moments du titrage, avec les ions qu’il contient vraiment. Pour simplifier, 4 ions H₃O⁺ et 4 ions Cl⁻ représentent tous ceux du départ.</>,
+      tache: { type: 'action', ok: invisibleFini(INVISIBLE, invisible), consigne: invisibleFini(INVISIBLE, invisible) ? '✓ Vous avez composé les trois béchers.' : 'Composez et vérifiez les trois béchers : avant, à et après l’équivalence' } },
     { id: 'avant', titre: 'Avant l’équivalence : σ diminue', focus: ['graphique', 'contrib'],
       texte: <>On a versé 5,0 mL de soude (point rouge). Le graphique trace σ en fonction du volume de soude versé, depuis le début ; les barres montrent la part de chaque ion dans σ.</>,
       tache: { type: 'qcm', q: 'Avant l’équivalence, pourquoi σ diminue-t-il quand on verse la soude ?', ...Q.avant,
@@ -293,6 +307,7 @@ export function SimulationConductimetrie() {
       <li><strong>Acide titré par la soude</strong> à 0,100 mol/L, prise d’essai de 20,0 mL ; trois acides (chlorhydrique, nitrique, éthanoïque) ; les ions du sel (Na⁺ et l’anion de l’acide) sont des ions spectateurs.</li>
       <li><strong>Conductimètre idéal</strong> : la cellule est étalonnée, elle affiche directement σ en mS·m⁻¹ (1 mS·cm⁻¹ = 100 mS·m⁻¹) ; mesures sans bruit.</li>
       <li><strong>Schéma des ions</strong> : un point représente une même quantité de matière ; les tailles sont symboliques (Na⁺ est dessiné plus petit que H₃O⁺, les anions plus gros) pour distinguer les ions sans compter sur la couleur ; le dessin n’est pas à l’échelle et ne montre pas l’agitation des ions.</li>
+      <li><strong>« Dessinez l’invisible »</strong> : 4 ions H₃O⁺ représentent tous ceux de la prise d’essai (1 dessin pour un très grand nombre d’ions) ; ni les molécules d’eau, ni les traces d’ions H₃O⁺ et HO⁻ qu’elle contient toujours, ni la dilution ne sont dessinées.</li>
       <li><strong>Limites</strong> : pas de courbe d’étalonnage (mesure d’une conductance et constante de cellule), pas de précipité ni de titrage redox, pas de variation de la température pendant le titrage.</li>
     </ul>);
   const panneauHypo = (<div style={styleBoite}><Section titre="Hypothèses de travail" ouvert={hypoOuv} onBascule={() => setHypoOuv(o => !o)}>{hypotheses}</Section></div>);
@@ -474,7 +489,11 @@ export function SimulationConductimetrie() {
           {dd && <div className="cd-col">{boxDefiEq}{boxDefiGraph}{boxDefiDonnees}</div>}
           {idE === 'pari' && <div style={styleBoite}><LigneEquation analyte="hcl"/>
             <PariDessine {...PARI} etat={pari} setEtat={setPari}/></div>}
-          {!dd && idE !== 'pari' && <div className="cd-col">
+          {idE === 'invisible' && <div style={styleBoite}><LigneEquation analyte="hcl"/>
+            <DessineInvisible D={INVISIBLE} etat={invisible} setEtat={setInvisible}
+              indice={<>Prenez chaque ion à son tour. Figure-t-il dans l’équation de la réaction ? Si non, il reste. Si oui, comptez combien ont réagi.</>}
+              conclusion="Les ions du bécher changent pendant le titrage. Les étapes suivantes montrent comment la conductivité en dépend."/></div>}
+          {!dd && idE !== 'pari' && idE !== 'invisible' && <div className="cd-col">
             <div className="cd-in">{boxScene}</div>
             {boxDonnees && <div className="cd-in">{boxDonnees}</div>}
             {boxBarres && <div className="cd-in">{boxBarres}</div>}
