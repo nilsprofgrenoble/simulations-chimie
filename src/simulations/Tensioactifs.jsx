@@ -63,6 +63,27 @@ const TXT_PARI = {
 };
 const retoursPari = t => analyserPariTension(t, { xCMC: X_CMC, xMax: 4 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE_GUIDE + '-pari',
+  xMax: 4,
+  yMax: 120,
+  pasX: 1,
+  pasY: 20,
+  gradX: v => GRAD_C[v] ?? '',
+  plage: 'de 0,01 à 100 mmol/L',
+  unX: '',
+  nomY: 'γ (eau pure = 100)',
+  nomX: 'concentration en SDS (mmol·L⁻¹)',
+  reference: gammaPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer la mesure',
+  nomReference: 'la courbe mesurée',
+  lecture: (x, y) => `${sig2(10 ** (x - 2))} mmol·L⁻¹ · γ ${Math.round(y)}`,
+  conclusion: 'Cette cassure permet de mesurer la CMC d’un tensioactif.',
+  indice: <>Que fait le tensioactif à la surface de l’eau ? Que se passe-t-il quand la surface est pleine ? Placez d’abord la CMC sur l’axe.</>,
+};
+
 export function SimulationTensioactifs() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
   useSignalerMode(mode);
@@ -395,10 +416,7 @@ export function SimulationTensioactifs() {
           <div className="ta-col">
             {idE === 'pari' && <div style={styleBoite}>
               <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment la tension superficielle va-t-elle évoluer ?</div>
-              <PariDessine cle={CLE_GUIDE + '-pari'} xMax={4} yMax={120} pasX={1} pasY={20} gradX={v => GRAD_C[v] ?? ''} plage="de 0,01 à 100 mmol/L" unX="" nomY="γ (eau pure = 100)" nomX="concentration en SDS (mmol·L⁻¹)" reference={gammaPari} etat={pari} setEtat={setPari} retours={retoursPari}
-                libelleLancer="Lancer la mesure" nomReference="la courbe mesurée" lecture={(x, y) => `${sig2(10 ** (x - 2))} mmol·L⁻¹ · γ ${Math.round(y)}`}
-                conclusion="Cette cassure permet de mesurer la CMC d’un tensioactif."
-                indice={<>Que fait le tensioactif à la surface de l’eau ? Que se passe-t-il quand la surface est pleine ? Placez d’abord la CMC sur l’axe.</>}/>
+              <PariDessine {...PARI} etat={pari} setEtat={setPari}/>
             </div>}
             {sceneGuide && <div className="ta-in">{scene}</div>}
             {curseurVisible && <div className="ta-in" style={{ ...styleBoite, ...cadre('reglages') }}>{curseur}</div>}

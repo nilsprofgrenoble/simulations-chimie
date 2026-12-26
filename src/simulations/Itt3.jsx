@@ -333,6 +333,26 @@ function VoletDefi({ onValide }) {
   );
 }
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: 'itt3-v1-pari',
+  xMax: 120,
+  yMax: 20,
+  pasX: 20,
+  pasY: 5,
+  gradY: sansGrad,
+  nomX: 'temps t (s)',
+  nomY: 'viscosité η',
+  unX: 's',
+  reference: cPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le test',
+  nomReference: 'les mesures',
+  lecture: t => `${Math.round(t)} s`,
+  conclusion: 'La vitesse à laquelle la viscosité remonte est ce que la suite du parcours mesure.',
+  indice: 'Au repos, la peinture est structurée. Que fait un fort cisaillement à cette structure ? Se reforme-t-elle instantanément ?',
+};
+
 // ---------------------------------------------------------------------------
 // Composant principal
 // ---------------------------------------------------------------------------
@@ -510,10 +530,7 @@ export function SimulationITT3() {
   const panneauGuide = () => {
     const rang = Math.min(guide.etape, etapes.length - 1);
     if (rang === 1) return (
-      <PariDessine cle="itt3-v1-pari" xMax={120} yMax={20} pasX={20} pasY={5} gradY={sansGrad} nomX="temps t (s)" nomY="viscosité η" unX="s" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
-        libelleLancer="Lancer le test" nomReference="les mesures" lecture={t => `${Math.round(t)} s`}
-        conclusion="La vitesse à laquelle la viscosité remonte est ce que la suite du parcours mesure."
-        indice="Au repos, la peinture est structurée. Que fait un fort cisaillement à cette structure ? Se reforme-t-elle instantanément ?" />
+      <PariDessine {...PARI} etat={pari} setEtat={setPari}/>
     );
     const e = rang > 1 ? rang - 1 : rang;     // les vues gardent leur numérotation d’avant le pari
     if (e === 0) return <GraphesITT cles={[]} avecEta={false} tc={tc} yLog={false} />;

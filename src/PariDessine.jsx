@@ -18,7 +18,7 @@ const ParisClasse = lazy(() => import('./ParisClasse'));
 const OR = '#ea8a0c', BLEU = '#0369a1', DUREE = 5000;
 const calme = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, reference, etat, setEtat, retours, conclusion, indice, libelleLancer, lecture, nomReference = 'la vraie courbe', gradX, gradY, plage, cle }) {
+export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, reference, etat, setEtat, retours, conclusion, indice, libelleLancer, lecture, nomReference = 'la vraie courbe', gradX, gradY, plage, cle, direct }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const svgRef = useRef(null), dernier = useRef(null), anim = useRef(0);
   const garde = T.traceValide(etat.t) ? etat.t : null;
@@ -27,8 +27,9 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
   const [cx, setCx] = useState(null);                       // curseur du clavier (colonne)
   useEffect(() => () => cancelAnimationFrame(anim.current), []);
   const trace = brouillon || garde || T.traceVide();
-  const revele = !!etat.revele && !!garde, enCours = prog !== null, avance = enCours ? prog : revele ? 1 : 0;
-  const vide = T.vide(trace), pret = T.complet(trace), fige = revele || enCours;
+  // pari en direct (PariDirect.jsx) : la vraie courbe apparaît quand le professeur la montre, pas au bouton de l'élève
+  const revele = direct ? direct.revele && !!garde : !!etat.revele && !!garde, enCours = prog !== null, avance = enCours ? prog : revele || direct?.revele ? 1 : 0;
+  const vide = T.vide(trace), pret = T.complet(trace), fige = revele || enCours || !!direct?.revele;
   const { X, Y } = echelles(xMax, yMax);
   const sess = useSession(), [classe, setClasse] = useState(false), fermerClasse = useCallback(() => setClasse(false), []);
   const poserEtat = (t, r) => setEtat({ t, revele: r, premier: etat.premier || (r ? t : null) });     // le 1er pari reste celui montré à la classe, même si l'élève recommence
@@ -70,6 +71,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
 
   // ---------- révéler ----------
   const lancer = () => {
+    if (direct) { direct.envoyer(trace); return; }
     if (calme()) { poserEtat(trace, true); return; }
     let t0 = null;
     const pas = t => {
@@ -120,7 +122,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
       </div>
       {!fige && <>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button onClick={lancer} disabled={!pret || !!brouillon} style={{ ...styleBouton(true, pret ? '#15803d' : '#94a3b8'), minHeight: 44, cursor: pret ? 'pointer' : 'default' }}>{libelleLancer}</button>
+          <button onClick={lancer} disabled={!pret || !!brouillon || !!direct?.envoi} style={{ ...styleBouton(true, pret ? '#15803d' : '#94a3b8'), minHeight: 44, cursor: pret ? 'pointer' : 'default' }}>{libelleLancer}</button>
           {!vide && <button onClick={recommencer} style={{ ...styleBouton(false), minHeight: 44 }}><Pic n="refresh"/>Effacer</button>}
         </div>
         <div role="status" style={{ fontSize: 13.5, color: KIT.txt2, margin: '6px 0', lineHeight: 1.5 }}>
@@ -133,7 +135,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
           {retours(garde).map(r => <li key={r.cle} style={{ padding: '6px 10px', borderRadius: 8, borderLeft: `4px solid ${r.ok ? '#15803d' : OR}`, background: r.ok ? '#f0fdf4' : '#fff7ed' }}><strong>{r.titre} : {r.ok ? 'bien vu. ' : ''}</strong>{r.txt}</li>)}
         </ul>
         {conclusion && <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.5, margin: '8px 0' }}>{conclusion}</div>}
-        <button onClick={recommencer} style={stylePetitBouton(false)}><Pic n="refresh"/>Refaire mon pari</button>
+        {!direct && <button onClick={recommencer} style={stylePetitBouton(false)}><Pic n="refresh"/>Refaire mon pari</button>}
       </div>}
       {cle && estEleve(sess) && <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.5, marginTop: 8 }}>Votre professeur peut afficher les paris de toute la classe superposés, sans les noms.</div>}
       {cle && estProf(sess) && <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${KIT.bord}` }}>

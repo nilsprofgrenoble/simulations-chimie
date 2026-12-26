@@ -172,6 +172,25 @@ function TableIndicateurs({ p }) {
     </div>);
 }
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE_GUIDE + '-pari',
+  xMax: VMAX,
+  yMax: 14,
+  pasX: 5,
+  pasY: 2,
+  unX: 'mL',
+  nomY: 'pH',
+  nomX: 'volume de soude versé (mL)',
+  reference: phPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le titrage',
+  nomReference: 'la courbe du titrage',
+  lecture: (v, y) => `${nbf(v, 1)}${NB}mL versés · pH ${nbf(y, 1)}`,
+  conclusion: 'Ce saut brutal du pH va servir à repérer l’équivalence : c’est l’étape suivante.',
+  indice: <>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? À partir de quel volume les 1,60{NB}mmol d’acide auront-elles toutes réagi ? À la fin, qu’est-ce qui est en excès ?</>,
+};
+
 // ====================================================
 export function SimulationTitragePH() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -505,10 +524,7 @@ export function SimulationTitragePH() {
   const panneauPari = enPari && (
     <div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le pH va-t-il évoluer ?</div>
-      <PariDessine cle={CLE_GUIDE + '-pari'} xMax={VMAX} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
-        libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)}${NB}mL versés · pH ${nbf(y, 1)}`}
-        conclusion="Ce saut brutal du pH va servir à repérer l’équivalence : c’est l’étape suivante."
-        indice={<>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? À partir de quel volume les 1,60{NB}mmol d’acide auront-elles toutes réagi ? À la fin, qu’est-ce qui est en excès ?</>}/>
+      <PariDessine {...PARI} etat={pari} setEtat={setPari}/>
     </div>);
   const graphiqueQuantites = (!enGuide || deja('equiv')) && !enDefi && (
     <div style={{ ...styleBoite, ...cadre('scene') }}>

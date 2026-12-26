@@ -58,6 +58,27 @@ function useChauffe() {
   return { t, setT, joue, setJoue, vit, setVit, vuPour, setVuPour, fin: t >= DUREE - 1e-9, lancer: cle => { setPour(cle); if (tRef.current >= DUREE - 1e-9) setT(0); setJoue(true); } };
 }
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE + '-pari',
+  xMax: 300,
+  yMax: 10,
+  pasX: 50,
+  pasY: 2,
+  gradY: sansGrad,
+  nomX: 'température T (°C)',
+  nomY: 'flux φ (endo vers le haut)',
+  unX: '°C',
+  reference: cPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer la chauffe',
+  nomReference: 'le thermogramme',
+  plage: 'de 0 à 300 °C',
+  lecture: x => `${Math.round(x)} °C`,
+  conclusion: 'Les températures exactes se découvrent aux étapes suivantes, en chauffant ce PET.',
+  indice: 'Pensez aux trois choses qui peuvent arriver : les chaînes deviennent mobiles, s’organisent en cristaux, puis les cristaux fondent. Laquelle absorbe de l’énergie, laquelle en libère ?',
+};
+
 export function SimulationDsc() {
   const [mode, setMode] = useState(() => modeOuverture(CLE));
   useSignalerMode(mode);
@@ -245,10 +266,7 @@ export function SimulationDsc() {
   const sceneGuide = () => {
     if (idE === 'appareil') return <SvgAppareil etroit={etroit}/>;
     if (idE === 'lire') return thermo(PS, { titre: 'Thermogramme du polystyrène (PS)' });
-    if (idE === 'pari') return <PariDessine cle={CLE + '-pari'} xMax={300} yMax={10} pasX={50} pasY={2} gradY={sansGrad} nomX="température T (°C)" nomY="flux φ (endo vers le haut)" unX="°C" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
-      libelleLancer="Lancer la chauffe" nomReference="le thermogramme" plage="de 0 à 300 °C" lecture={x => `${Math.round(x)} °C`}
-      conclusion="Les températures exactes se découvrent aux étapes suivantes, en chauffant ce PET."
-      indice="Pensez aux trois choses qui peuvent arriver : les chaînes deviennent mobiles, s’organisent en cristaux, puis les cristaux fondent. Laquelle absorbe de l’énergie, laquelle en libère ?"/>;
+    if (idE === 'pari') return <PariDessine {...PARI} etat={pari} setEtat={setPari}/>;
     if (idE === 'chauffe' || idE === 'pet') {
       const p = idE === 'chauffe' ? PS : PETT, T = Tde(p);
       return <div style={{ display: 'grid', gap: 8 }}>{thermo(p, { Tcur: T, titre: idE === 'chauffe' ? 'Polystyrène (PS), amorphe' : 'PET trempé' })}{barreChauffe(p)}{vues(p, T, !C.joue && reduitMouvement())}</div>;

@@ -139,6 +139,26 @@ function GrapheLn({ pts, P, ajust, montrerAjust, t }) {
     </svg>);
 }
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE_GUIDE + '-pari',
+  xMax: 20,
+  yMax: 50,
+  pasX: 5,
+  pasY: 10,
+  unX: 'min',
+  nomY: '[RCl]',
+  unY: 'mmol/L',
+  nomX: 'temps (min)',
+  reference: cPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le suivi',
+  nomReference: 'les mesures',
+  lecture: (t, y) => `${nbf(t, 1)} min · ${nbf(y, 1)} mmol/L`,
+  conclusion: 'La forme de cette courbe renseigne sur la vitesse de la réaction : c’est la suite du parcours.',
+  indice: <>Que devient le réactif ? La réaction va-t-elle aussi vite quand il en reste peu ?</>,
+};
+
 // ====================================================
 export function SimulationVitesseOrdre1() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -630,10 +650,7 @@ plt.tight_layout(); plt.show()`;
         <div className="vo-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'vit' ? suiviV : suiviO}/></div>}
           {idE === 'pari' ? <div style={styleBoite}>{equation}
-            <PariDessine cle={CLE_GUIDE + '-pari'} xMax={20} yMax={50} pasX={5} pasY={10} unX="min" nomY="[RCl]" unY="mmol/L" nomX="temps (min)" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
-              libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${nbf(t, 1)} min · ${nbf(y, 1)} mmol/L`}
-              conclusion="La forme de cette courbe renseigne sur la vitesse de la réaction : c’est la suite du parcours."
-              indice={<>Que devient le réactif ? La réaction va-t-elle aussi vite quand il en reste peu ?</>}/></div>
+            <PariDessine {...PARI} etat={pari} setEtat={setPari}/></div>
             : dd ? <div style={{ ...styleBoite, marginBottom: 12 }}>{equation}</div> : <div style={{ marginBottom: 12 }}>{sceneBox}</div>}
           <div className={`vo-pri${!enExplore ? ' pile' : ''}`}>
             {graphiqueCourbe && <div className="vo-in">{graphiqueCourbe}</div>}

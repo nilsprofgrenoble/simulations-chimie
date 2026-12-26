@@ -55,6 +55,26 @@ function DemoReacteur({ a = A0, b = B0, T = 25, etroit, avecVu = false }) {
   </div>);
 }
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE + '-pari',
+  xMax: 400,
+  yMax: 6,
+  pasX: 100,
+  pasY: 1,
+  unX: 's',
+  nomY: '[HO⁻]',
+  unY: 'mmol/L',
+  nomX: 'temps (s)',
+  reference: hoPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le suivi',
+  nomReference: 'les mesures',
+  lecture: (t, y) => `${nb(t, 0)}${NB}s · ${nb(y, 1)}${NB}mmol/L`,
+  conclusion: 'La forme de cette courbe renseigne sur la loi de vitesse : c’est la suite du parcours.',
+  indice: <>Combien d’ions HO⁻ au départ ? Sont-ils consommés ou formés ? La réaction va-t-elle aussi vite quand il en reste peu ?</>,
+};
+
 export function SimulationSuiviCinBts() {
   const [mode, setMode] = useState(() => modeOuverture(CLE));
   useSignalerMode(mode);
@@ -269,10 +289,7 @@ export function SimulationSuiviCinBts() {
   const sceneGuide = () => {
     if (idE === 'pari') return (<div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment [HO⁻] va-t-elle évoluer ?</div>
-      <PariDessine cle={CLE + '-pari'} xMax={400} yMax={6} pasX={100} pasY={1} unX="s" nomY="[HO⁻]" unY="mmol/L" nomX="temps (s)" reference={hoPari} etat={pari} setEtat={setPari} retours={retoursPari}
-        libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${nb(t, 0)}${NB}s · ${nb(y, 1)}${NB}mmol/L`}
-        conclusion="La forme de cette courbe renseigne sur la loi de vitesse : c’est la suite du parcours."
-        indice={<>Combien d’ions HO⁻ au départ ? Sont-ils consommés ou formés ? La réaction va-t-elle aussi vite quand il en reste peu ?</>}/></div>);
+      <PariDessine {...PARI} etat={pari} setEtat={setPari}/></div>);
     if (idE === 'technique') return <Reacteur T={25} sig={null} versee={false} etroit={etroit}/>;
     if (idE === 'exces') return <DemoReacteur key="g-ex" etroit={etroit}/>;
     if (idE === 't12') return <GrapheC courbes={[courbe1]} tMax={400} etroit={etroit} demi={!!guide.reussies?.[idx]} titre="[HO⁻] au cours du temps (25 °C)"/>;

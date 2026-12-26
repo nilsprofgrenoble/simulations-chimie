@@ -53,6 +53,26 @@ const TXT_PARI = {
 };
 const retoursPari = t => analyserPariSigma(t, { ref: sigmaPari, VE: M.volumeEquivalent(CA_A), xMax: M.V_BURETTE, yMax: 100 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE_GUIDE + '-pari',
+  xMax: M.V_BURETTE,
+  yMax: 100,
+  pasX: 5,
+  pasY: 20,
+  unX: 'mL',
+  nomY: 'σ',
+  unY: 'mS·m⁻¹',
+  nomX: 'volume de nitrate d’argent versé (mL)',
+  reference: sigmaPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le titrage',
+  nomReference: 'la courbe du titrage',
+  lecture: (v, y) => `${nbf(v, 1)}${NB}mL · σ ${nbf(y, 0)}${NB}mS·m⁻¹`,
+  conclusion: 'Pourquoi cette forme ? C’est ce que les étapes suivantes vont expliquer.',
+  indice: <>Quels ions sont dans le bécher au départ ? Que deviennent les Cl⁻ quand on verse des ions Ag⁺, et quel ion arrive avec eux ? Que se passe-t-il quand il n’y a plus de Cl⁻ ?</>,
+};
+
 // ====================================================
 export function SimulationTitragePrecipitation() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -432,10 +452,7 @@ export function SimulationTitragePrecipitation() {
           {dd && <div className="tp-col">{boxDefiEq}{boxDefiGraph}{boxDefiDonnees}</div>}
           {idE === 'pari' && <div style={styleBoite}>
             <div style={titreCarte}>Comment la conductivité va-t-elle évoluer ?</div>
-            <PariDessine cle={CLE_GUIDE + '-pari'} xMax={M.V_BURETTE} yMax={100} pasX={5} pasY={20} unX="mL" nomY="σ" unY="mS·m⁻¹" nomX="volume de nitrate d’argent versé (mL)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
-              libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)}${NB}mL · σ ${nbf(y, 0)}${NB}mS·m⁻¹`}
-              conclusion="Pourquoi cette forme ? C’est ce que les étapes suivantes vont expliquer."
-              indice={<>Quels ions sont dans le bécher au départ ? Que deviennent les Cl⁻ quand on verse des ions Ag⁺, et quel ion arrive avec eux ? Que se passe-t-il quand il n’y a plus de Cl⁻ ?</>}/>
+            <PariDessine {...PARI} etat={pari} setEtat={setPari}/>
           </div>}
           {!dd && idE !== 'pari' && <div className="tp-col">
             <div className="tp-in">{boxScene}</div>

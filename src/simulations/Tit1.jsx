@@ -115,6 +115,25 @@ function Exploration() {
 const phPari = v => M.pH({ ...P0, Vb: v });
 const retoursPari = t => retoursPH(t, { ref: phPari, xMax: 25 });
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLES[0] + '-pari',
+  xMax: 25,
+  yMax: 14,
+  pasX: 5,
+  pasY: 2,
+  unX: 'mL',
+  nomY: 'pH',
+  nomX: 'volume de soude versé (mL)',
+  reference: phPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le titrage',
+  nomReference: 'la courbe du titrage',
+  lecture: (v, y) => `${nb(v, 1)}${NB}mL versés · pH ${nb(y, 1)}`,
+  conclusion: 'La place du saut dépend de la quantité d’acide : c’est justement ce que le titrage va mesurer.',
+  indice: <>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? Que devient l’acide à chaque ajout de soude ? Une fois tout l’acide consommé, qu’est-ce qui s’accumule ?</>,
+};
+
 export function SimulationTit1() {
   const [mode, setMode] = useState(() => modeOuverture(CLES[0]));
   useSignalerMode(mode);
@@ -275,10 +294,7 @@ export function SimulationTit1() {
       }
       if (idE === 'pari') return b(<div style={{ padding: '4px 8px' }}>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le pH va-t-il évoluer ?</div>
-        <PariDessine cle={CLES[0] + '-pari'} xMax={25} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
-          libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nb(v, 1)}${NB}mL versés · pH ${nb(y, 1)}`}
-          conclusion="La place du saut dépend de la quantité d’acide : c’est justement ce que le titrage va mesurer."
-          indice={<>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? Que devient l’acide à chaque ajout de soude ? Une fois tout l’acide consommé, qu’est-ce qui s’accumule ?</>}/></div>);
+        <PariDessine {...PARI} etat={pari} setEtat={setPari}/></div>);
       if (idE === 'courbe') return b(<><Montage V2={r.Vb3} pHaff={M.pH({ ...P0, Vb: r.Vb3 })} />
         <div style={{ margin: '4px 8px' }}><Curseur nom="Volume de soude versé V (mL)" valeur={r.Vb3} onChange={v => set('Vb3', v)} min={0} max={25} pas={0.5} decimales={1} couleur="#ea580c" /></div>
         <CourbePH p={P0} Vb={r.Vb3} /></>);

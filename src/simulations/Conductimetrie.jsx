@@ -86,6 +86,26 @@ const Equation = ({ analyte }) => (
 const LigneEquation = ({ analyte }) => (
   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0 8px' }}><span style={{ fontSize: 13.5, color: KIT.txt2, fontWeight: 700 }}>Réaction de titrage :</span><Equation analyte={analyte}/></div>);
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE_GUIDE + '-pari',
+  xMax: M.V_BURETTE,
+  yMax: 250,
+  pasX: 5,
+  pasY: 50,
+  unX: 'mL',
+  nomY: 'σ',
+  unY: 'mS·m⁻¹',
+  nomX: 'volume de soude versé (mL)',
+  reference: sigmaPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le titrage',
+  nomReference: 'la courbe du titrage',
+  lecture: (v, y) => `${nbf(v, 1)} mL · σ ${nbf(y, 0)} mS·m⁻¹`,
+  conclusion: 'Pourquoi cette forme ? C’est ce que les étapes suivantes vont expliquer.',
+  indice: <>Quels ions sont dans le bécher au départ ? Lesquels disparaissent quand on verse la soude, lesquels arrivent ? Conduisent-ils aussi bien les uns que les autres ?</>,
+};
+
 // ====================================================
 export function SimulationConductimetrie() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
@@ -453,10 +473,7 @@ export function SimulationConductimetrie() {
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'conc' ? suiviC : suiviS}/></div>}
           {dd && <div className="cd-col">{boxDefiEq}{boxDefiGraph}{boxDefiDonnees}</div>}
           {idE === 'pari' && <div style={styleBoite}><LigneEquation analyte="hcl"/>
-            <PariDessine cle={CLE_GUIDE + '-pari'} xMax={M.V_BURETTE} yMax={250} pasX={5} pasY={50} unX="mL" nomY="σ" unY="mS·m⁻¹" nomX="volume de soude versé (mL)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
-              libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)} mL · σ ${nbf(y, 0)} mS·m⁻¹`}
-              conclusion="Pourquoi cette forme ? C’est ce que les étapes suivantes vont expliquer."
-              indice={<>Quels ions sont dans le bécher au départ ? Lesquels disparaissent quand on verse la soude, lesquels arrivent ? Conduisent-ils aussi bien les uns que les autres ?</>}/></div>}
+            <PariDessine {...PARI} etat={pari} setEtat={setPari}/></div>}
           {!dd && idE !== 'pari' && <div className="cd-col">
             <div className="cd-in">{boxScene}</div>
             {boxDonnees && <div className="cd-in">{boxDonnees}</div>}

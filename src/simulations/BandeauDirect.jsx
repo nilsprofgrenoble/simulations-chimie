@@ -10,6 +10,7 @@ import { ClassementDirectTitres } from "./ClassementDirectTitres";
 import { PseudoRapide } from "./PseudoRapide";
 import { Pic } from "../Pictos";
 import { Calculatrice } from "../Calculatrice";
+import { PariDirectEleve } from "../PariDirectCharge";
 import { chapitreDe } from "../chapitres";
 import { bilanProgres } from "./progresDirect";
 
@@ -130,11 +131,12 @@ export function BandeauDirect({ naviguer }) {
   if (fin) return <FinSeance fin={fin} naviguer={naviguer} onFermer={() => setFin(null)} />;
   if (!data?.seance) return null;
   const q = data.question;
-  if (masque) return null;
+  if (masque) return <PariDirectEleve />;    // un pari s’affiche même si l’écran d’attente a été fermé
   const attente = !q || (q.etat === 'corrigee' && ferme === q.id);
   // La calculatrice reste montée (même historique d'une question à l'autre) et passe au-dessus de l'écran plein écran ; visible seulement pendant une question
   // key : une nouvelle question repart d'un écran vide
   return <>
+    <PariDirectEleve />
     {attente ? <Attente titre={data.titre} onMasquer={() => setMasque(true)} /> : <Panneau key={q.id} q={q} rafraichir={() => rafraichir.current()} onFermer={() => setFerme(q.id)} onMasquer={() => setMasque(true)} />}
     <Calculatrice activeId={attente ? 0 : 1} placement="haut" />
   </>;
