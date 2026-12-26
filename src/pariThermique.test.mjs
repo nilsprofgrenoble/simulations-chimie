@@ -12,4 +12,8 @@ for (const [nom, f] of Object.entries(faux)) {
   assert(!ok(tracer(p, f)), `${nom} : un tracé faux doit échouer`);
   for (const t of [p.reference, f, () => 0, () => p.yMax]) assert(p.retours(tracer(p, t)).every(r => r.titre && r.txt), `${nom} : phrase manquante`);
 }
-console.log('pariThermique : OK');
+const { PARI: T } = await import('./pariTensio.js');
+const okT = t => T.retours(t).every(r => r.ok);
+assert(okT(tracer(T, T.reference)) && okT(tracer(T, T.reference, 0.015)), 'tensio : la vraie courbe doit réussir');
+for (const f of [c => 60 * c, () => 500, c => (c < 8 ? 80 * c : 640), c => (c < 16 ? 50 * c : 800 + 10 * (c - 16))]) assert(!okT(tracer(T, f)), 'tensio : un tracé faux doit échouer');
+console.log('paris sans simulation : OK');

@@ -22,6 +22,7 @@ export const PARIS = [
   P('therm-isolant-pari', 'TSTL', 'Isolation : la puissance perdue', thermique('PARI_ISOLANT')),
   P('therm-ebullition-pari', 'TSTL', 'Chauffer de l’eau jusqu’à l’ébullition', thermique('PARI_EAU')),
   P('therm-contre-pari', 'TSTL', 'Échangeur à contre-courant : le fluide froid', thermique('PARI_CONTRE')),
+  P('tensio-sigma-pari', 'BTS', 'Tensioactifs : la conductivité et la CMC', () => import('./pariTensio')),
   P('dsc-guide-v1-pari', 'BTS', 'DSC : le thermogramme d’un PET trempé', () => import('./simulations/Dsc')),
   P('itt3-v1-pari', 'BTS', 'Thixotropie : la viscosité pendant le test 3ITT', () => import('./simulations/Itt3')),
 ];
@@ -48,6 +49,7 @@ export const ENONCES = {
   'therm-isolant-pari': 'Sans isolant, un mur perd 500 W. On ajoute de la laine de verre. Dessinez la puissance perdue.',
   'therm-ebullition-pari': 'On chauffe de l’eau à 20 °C. Elle bout au bout de 3 min, et on continue. Dessinez sa température.',
   'therm-contre-pari': 'Échangeur à contre-courant. Le fluide froid entre à droite, à 20 °C. Dessinez sa température.',
+  'tensio-sigma-pari': 'On ajoute du SDS, un tensioactif ionique, de 0 à 20 mmol/L. Sa CMC est 8 mmol/L. Dessinez la conductivité.',
   'dsc-guide-v1-pari': 'On chauffe en DSC, jusqu’à 300 °C, un PET trempé : refroidi très vite, ses chaînes n’ont pas eu le temps de s’organiser en cristaux. Dessinez le thermogramme, en partant de la ligne de base.',
   'itt3-v1-pari': 'Une peinture est cisaillée à 1 s⁻¹ pendant 20 s, puis à 256 s⁻¹ pendant 20 s, puis de nouveau à 1 s⁻¹ pendant 80 s. Dessinez sa viscosité au cours du temps.',
 };
@@ -71,6 +73,7 @@ const CONCLUSIONS = {
   'therm-isolant-pari': 'La puissance perdue diminue vite au début, puis lentement, sans atteindre zéro.',
   'therm-ebullition-pari': 'Pendant un changement d’état, la température ne change pas.',
   'therm-contre-pari': 'À contre-courant, les fluides vont en sens opposés et le froid reste sous le chaud.',
+  'tensio-sigma-pari': 'La pente diminue à la CMC : les micelles conduisent moins que les molécules libres.',
   'dsc-guide-v1-pari': 'Dans l’ordre : transition vitreuse, cristallisation, puis fusion.',
   'itt3-v1-pari': 'La structure est détruite vite, et se reforme lentement.',
 };
