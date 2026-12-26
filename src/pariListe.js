@@ -1,6 +1,6 @@
 // Tous les paris dessinés du site, pour le « pari en direct » (supabase/87). Chaque description (axes, vraie courbe, retours) reste
 // dans sa simulation (export PARI) et n'est chargée qu'au besoin. Un nouveau pari s'ajoute ici : src/pariListe.test.mjs le vérifie.
-const P = (cle, niveau, nom, charger) => ({ cle, niveau, nom, charger: () => charger().then(m => m.PARI) });
+const P = (cle, niveau, nom, charger) => ({ cle, niveau, nom, charger: () => charger().then(m => ({ ...m.PARI, conclusion: CONCLUSIONS[cle] })) });
 
 export const PARIS = [
   P('titrage-ph-tg-guide-v1-pari', 'TG', 'Titrage pH-métrique : la courbe du pH', () => import('./simulations/TitragePH')),
@@ -22,21 +22,41 @@ export const PARIS = [
 export const pariDe = cle => PARIS.find(p => p.cle === cle) || null;
 export const NIVEAUX_PARI = [...new Set(PARIS.map(p => p.niveau))];
 
-// Énoncé affiché aux élèves, qui n'ont pas le texte du parcours sous les yeux.
+// Énoncé affiché aux élèves, qui n'ont pas le texte du parcours sous les yeux : il doit contenir TOUTES les données qui permettent de prévoir
+// (quantités, concentrations, volumes), avec les mêmes valeurs que la simulation.
 export const ENONCES = {
-  'titrage-ph-tg-guide-v1-pari': 'On verse de la soude dans une solution d’acide. Dessinez la courbe du pH en fonction du volume versé.',
-  'conductimetrie-tg-guide-v1-pari': 'On verse de la soude dans une solution d’acide chlorhydrique. Dessinez la courbe de la conductivité.',
-  'vitesse-ordre1-tg-guide-v1-pari': 'Un réactif, à 40 mmol/L au départ, réagit peu à peu. Dessinez sa concentration en fonction du temps.',
-  'ab-titrage-guide-v1-pari': 'On verse de la soude dans une solution d’acide éthanoïque. Dessinez la courbe du pH.',
-  'suivi-cinetique-guide-v1-pari': 'Un colorant bleu, à 10 µmol/L, se décolore. Dessinez sa concentration en fonction du temps.',
-  'titrage-precipitation-tstl-guide-v1-pari': 'On verse du nitrate d’argent dans une solution de chlorure de sodium. Dessinez la conductivité.',
-  'titrage-potentiometrique-tstl-guide-v1-pari': 'On verse des ions cérium(IV), oxydants, dans une solution d’ions fer(II). Dessinez le potentiel.',
-  'tit1-guide-p1-pari': 'On verse de la soude dans une solution d’acide. Dessinez la courbe du pH.',
-  'cin1-guide-p1-pari': 'Le cristal violet, à 20 µmol/L, se décolore avec la soude. Dessinez sa concentration en fonction du temps.',
-  'rheo-courbes-pari': 'On frotte un shampooing de plus en plus vite. Dessinez sa viscosité.',
-  'tensioactifs-guide-v1-pari': 'On ajoute un tensioactif, le SDS, dans l’eau. Dessinez la tension superficielle.',
-  'rmat-guide-v1-pari': 'On étire une éprouvette de PVC rigide jusqu’à la rupture. Dessinez la contrainte en fonction de l’allongement.',
-  'bcin-guide-v1-pari': 'Des ions hydroxyde, à 5 mmol/L au départ, sont consommés. Dessinez leur concentration en fonction du temps.',
-  'dsc-guide-v1-pari': 'On chauffe un PET trempé (refroidi très vite) dans un appareil de DSC. Dessinez son thermogramme.',
-  'itt3-v1-pari': 'Une peinture est cisaillée à 1 s⁻¹ pendant 20 s, puis à 256 s⁻¹ pendant 20 s, puis à 1 s⁻¹. Dessinez sa viscosité.',
+  'titrage-ph-tg-guide-v1-pari': 'L’erlenmeyer contient 1,60 mmol d’acide éthanoïque (acide faible). On y verse de 0 à 25 mL de soude à 0,100 mol/L. Dessinez le pH en fonction du volume de soude versé.',
+  'conductimetrie-tg-guide-v1-pari': 'Le bécher contient 1,0 mmol d’acide chlorhydrique (H₃O⁺ + Cl⁻) dans 200 mL. On y verse de 0 à 20 mL de soude (Na⁺ + HO⁻) à 0,100 mol/L. Dessinez la conductivité en fonction du volume de soude versé.',
+  'vitesse-ordre1-tg-guide-v1-pari': 'Un réactif, à 40 mmol/L au départ, se transforme peu à peu. La transformation est totale et presque terminée au bout de 20 min. Dessinez sa concentration en fonction du temps.',
+  'ab-titrage-guide-v1-pari': 'On dose 20,0 mL d’acide éthanoïque (acide faible) à 5,0×10⁻² mol/L. On y verse de 0 à 25 mL de soude à 0,100 mol/L. Dessinez le pH en fonction du volume de soude versé.',
+  'suivi-cinetique-guide-v1-pari': 'Un colorant bleu, à 10 µmol/L, est détruit par l’eau de Javel, introduite en grand excès. Au bout de 60 min, il est presque entièrement décoloré. Dessinez sa concentration en fonction du temps.',
+  'titrage-precipitation-tstl-guide-v1-pari': 'Le bécher contient 0,80 mmol de chlorure de sodium (Na⁺ + Cl⁻) dans 200 mL ; sa conductivité vaut environ 50 mS·m⁻¹. On y verse de 0 à 25 mL de nitrate d’argent (Ag⁺ + NO₃⁻) à 5,0×10⁻² mol/L : AgCl précipite. Dessinez la conductivité.',
+  'titrage-potentiometrique-tstl-guide-v1-pari': 'On dose 20,0 mL d’ions fer(II) à 5,0×10⁻² mol/L par des ions cérium(IV) à 8,0×10⁻² mol/L, de 0 à 25 mL. E°(Fe³⁺/Fe²⁺) = 0,77 V et E°(Ce⁴⁺/Ce³⁺) = 1,44 V. Avant tout ajout, E ≈ 0,61 V. Dessinez le potentiel E.',
+  'tit1-guide-p1-pari': 'L’erlenmeyer contient 10,0 mL d’acide lactique (acide faible) à 0,150 mol/L. On y verse de 0 à 25 mL de soude à 0,100 mol/L. Dessinez le pH en fonction du volume de soude versé.',
+  'cin1-guide-p1-pari': 'Le cristal violet, à 20 µmol/L, est décoloré par la soude, en large excès. Au bout de 800 s, la solution est presque incolore. Dessinez sa concentration en fonction du temps.',
+  'rheo-courbes-pari': 'Un shampooing tient dans la main sans couler. On le frotte de plus en plus vite (le gradient de vitesse augmente). Dessinez sa viscosité en fonction du gradient de vitesse.',
+  'tensioactifs-guide-v1-pari': 'On prépare des solutions d’un tensioactif, le SDS, de 0,01 à 100 mmol/L (échelle logarithmique). Sa CMC vaut environ 8 mmol/L. La tension superficielle de l’eau pure est notée 100. Dessinez la tension superficielle.',
+  'rmat-guide-v1-pari': 'On étire une éprouvette de PVC rigide (celui des tuyaux) jusqu’à sa rupture, à 40 % d’allongement. Dessinez la contrainte en fonction de l’allongement.',
+  'bcin-guide-v1-pari': 'Des ions hydroxyde, à 5,0 mmol/L au départ, saponifient un ester introduit en grand excès (0,100 mol/L). La transformation est presque terminée au bout de 400 s. Dessinez la concentration en ions hydroxyde.',
+  'dsc-guide-v1-pari': 'On chauffe en DSC, jusqu’à 300 °C, un PET trempé : refroidi très vite, ses chaînes n’ont pas eu le temps de s’organiser en cristaux. Dessinez le thermogramme, en partant de la ligne de base.',
+  'itt3-v1-pari': 'Une peinture est cisaillée à 1 s⁻¹ pendant 20 s, puis à 256 s⁻¹ pendant 20 s, puis de nouveau à 1 s⁻¹ pendant 80 s. Dessinez sa viscosité au cours du temps.',
+};
+
+// Phrase de fin hors du parcours (celle de la simulation annonce « l'étape suivante ») : elle dit comment on pouvait prévoir.
+const CONCLUSIONS = {
+  'titrage-ph-tg-guide-v1-pari': 'La place du saut se calcule : il faut verser autant d’ions HO⁻ qu’il y a d’acide, soit 1,60 mmol divisé par 0,100 mol/L = 16 mL.',
+  'conductimetrie-tg-guide-v1-pari': 'La courbe change de pente à l’équivalence : 1,0 mmol divisé par 0,100 mol/L = 10 mL de soude.',
+  'vitesse-ordre1-tg-guide-v1-pari': 'La disparition est rapide quand il reste beaucoup de réactif, puis de plus en plus lente.',
+  'ab-titrage-guide-v1-pari': 'La place du saut se calcule : à l’équivalence, V = 20,0 × 0,050 divisé par 0,100 = 10 mL.',
+  'suivi-cinetique-guide-v1-pari': 'La décoloration est rapide quand il reste beaucoup de colorant, puis de plus en plus lente.',
+  'titrage-precipitation-tstl-guide-v1-pari': 'La pente change à l’équivalence : 0,80 mmol divisé par 0,050 mol/L = 16 mL de nitrate d’argent.',
+  'titrage-potentiometrique-tstl-guide-v1-pari': 'Le saut de potentiel a lieu à l’équivalence : V = 20,0 × 0,050 divisé par 0,080 = 12,5 mL.',
+  'tit1-guide-p1-pari': 'La place du saut se calcule : à l’équivalence, V = 10,0 × 0,150 divisé par 0,100 = 15 mL.',
+  'cin1-guide-p1-pari': 'La décoloration est rapide quand il reste beaucoup de colorant, puis de plus en plus lente.',
+  'rheo-courbes-pari': 'Plus on le cisaille, moins le shampooing résiste, sans devenir aussi fluide que l’eau pure.',
+  'tensioactifs-guide-v1-pari': 'La cassure de la courbe donne la CMC.',
+  'rmat-guide-v1-pari': 'La courbe monte très vite, passe par un maximum, puis redescend avant la rupture.',
+  'bcin-guide-v1-pari': 'La disparition est rapide quand il reste beaucoup d’ions, puis de plus en plus lente.',
+  'dsc-guide-v1-pari': 'Dans l’ordre : transition vitreuse, cristallisation, puis fusion.',
+  'itt3-v1-pari': 'La structure est détruite vite, et se reforme lentement.',
 };

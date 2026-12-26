@@ -258,7 +258,6 @@ export const QUESTIONS_DOIGT = [
     explication: 'Sans mélange actif, le point est sur le côté eau-huile. À parts égales, il est au milieu.',
     ok: [[193, 226, 54, 44]],
     erreurs: [
-      [[208, 120, 50, 44], 'le point P', 'il contient du mélange actif'],
       [[187, 22, 67, 63], 'le sommet du haut', 'c’est le mélange actif pur'],
       [[182, 166, 75, 58], 'l’intérieur du triangle', 'à l’intérieur, il y a toujours du mélange actif'],
     ] },
@@ -379,13 +378,12 @@ export const QUESTIONS_DOIGT = [
     erreurs: [
       [[92, 165, 110, 78], 'la zone en bas à gauche', 'les courbes y sont très écartées : la réponse varie lentement'],
     ] },
-  { cle: 'diacide-doigt', niveaux: ['TSTL', 'BTS'], figure: 'distribution-diacide', nom: 'Diagramme de distribution : HA⁻',
-    question: 'Touchez la zone de pH où l’espèce HA⁻ est majoritaire.',
-    explication: 'HA⁻ domine entre pKa₁ et pKa₂.',
-    ok: [[125, 45, 130, 150]],
+  { cle: 'diacide-doigt', niveaux: ['TSTL', 'BTS'], figure: 'distribution-diacide', nom: 'Diagramme de distribution : lire pKa₂',
+    question: 'Ce diagramme est celui d’un diacide H₂A. Touchez le point qui donne la valeur de pKa₂.',
+    explication: 'Au croisement des courbes de HA⁻ et de A²⁻, les deux espèces sont en proportions égales : le pH y vaut pKa₂.',
+    ok: [[246, 103, 44, 44]],
     erreurs: [
-      [[66, 45, 40, 150], 'la zone à pH très bas', 'c’est H₂A, la forme la plus protonée, qui domine'],
-      [[290, 45, 100, 150], 'la zone à pH élevé', 'c’est A²⁻, la forme la moins protonée, qui domine'],
+      [[90, 103, 44, 44], 'le premier croisement', 'il concerne H₂A et HA⁻ : il donne pKa₁'],
     ] },
   { cle: 'puissance-max-doigt', niveaux: ['1STL', 'TSTL', 'BTS'], figure: 'panneau-caracteristique', nom: 'Panneau : la puissance maximale',
     question: 'Touchez le point A, B ou C où le panneau fournit le plus de puissance.',

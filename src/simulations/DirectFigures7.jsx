@@ -80,7 +80,7 @@ function AmpouleDecanter() {
       <Texte x={160} y={100} gras taille={13}>phase 1</Texte><Texte x={160} y={168} gras taille={13}>phase 2</Texte>
       <Texte x={250} y={90} anchor="start" taille={13}>cyclohexane :</Texte><Texte x={250} y={108} anchor="start" gras taille={13}>0,78 g·mL⁻¹</Texte>
       <Texte x={250} y={140} anchor="start" taille={13}>eau :</Texte><Texte x={250} y={158} anchor="start" gras taille={13}>1,00 g·mL⁻¹</Texte>
-      <Texte x={250} y={196} anchor="start" gras c={COTE} taille={13}>diiode : dans</Texte><Texte x={250} y={214} anchor="start" gras c={COTE} taille={13}>quelle phase ?</Texte>
+      <g className="hors-doigt"><Texte x={250} y={196} anchor="start" gras c={COTE} taille={13}>diiode : dans</Texte><Texte x={250} y={214} anchor="start" gras c={COTE} taille={13}>quelle phase ?</Texte></g>
     </Cadre>);
 }
 
