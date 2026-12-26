@@ -20,4 +20,8 @@ const { PARI: S } = await import('./pariMilieux.js');
 const okS = t => S.retours(t).every(r => r.ok);
 assert(okS(tracer(S, S.reference)) && okS(tracer(S, S.reference, 0.015)), 'milieux : la vraie courbe doit réussir');
 for (const f of [r => 2.18 * r, () => 5, r => 22 - 2 * r, r => 0.6 * r * r + 5]) assert(!okS(tracer(S, f)), 'milieux : un tracé faux doit échouer');
+const { PARI: Z } = await import('./pariMouillage.js');
+const okZ = t => Z.retours(t).every(r => r.ok);
+assert(okZ(tracer(Z, Z.reference)) && okZ(tracer(Z, Z.reference, 0.015)), 'mouillage : la vraie courbe doit réussir');
+for (const f of [() => 1, g => g / 80, g => 1.2 - g / 80, g => 0.5]) assert(!okZ(tracer(Z, f)), 'mouillage : un tracé faux doit échouer');
 console.log('paris sans simulation : OK');
