@@ -17,13 +17,17 @@ for (const a of D.ACTIVITES_SIM) {
     const b = D.bilanRate(a, D.exemplesRate(a));
     assert.equal(b.total, 24); assert.equal(b.choix.reduce((s, c) => s + c.nb, 0), 24); assert(b.exact > 0 && b.exact <= b.bonneErreur && b.bonneErreur < 24);
   } else {
-    assert(Object.keys(a.D.especes).length <= 4);
-    for (let v = 0; v <= 20; v++) for (let w = 0; w <= 20; w++) {
-      const [p, q, r, s] = Object.keys(a.D.especes), c = { [p]: v, [q]: w, [r]: 20 - v, [s]: 20 - w };
+    const k = Object.keys(a.D.especes); assert(k.length <= 6 && a.D.enonce);
+    for (let v = 0; v <= 20; v += 1) for (let w = 0; w < k.length; w++) {
+      const c = Object.fromEntries(k.map((e, i) => [e, (v + (i === w ? 7 : i)) % 21]));
       assert.deepEqual(D.decoderCompo(a.D, D.coderCompo(a.D, c).map(x => Math.round(x * 1e6) / 1e6)), c);
     }
-    const juste = M.attendu(a.D, a.moment.ajouts), b = D.bilanInvisible(a, [D.coderCompo(a.D, juste), D.coderCompo(a.D, juste), D.coderCompo(a.D, a.D.depart)]);
-    assert.equal(b.total, 3); assert.equal(b.reussis >= 2, true); assert.equal(b.beckers[0].nb, 2); assert.equal(b.beckers[0].ok, true);
+    const n = a.moment.ajouts, juste = M.attendu(a.D, n);
+    assert.equal(M.charge(a.D, juste), 0, a.cle); assert(M.total(juste) <= M.NB_PLACES);
+    assert(M.retours(a.D, n, juste).every(j => j.code === 'juste'), a.cle);
+    assert.deepEqual(M.compositionImage(M.film(a.D, n).images.at(-1)), Object.fromEntries(Object.entries(juste).filter(([, x]) => x)), a.cle);
+    const b = D.bilanInvisible(a, [D.coderCompo(a.D, juste), D.coderCompo(a.D, juste), D.coderCompo(a.D, {})]);
+    assert.equal(b.total, 3); assert.equal(b.reussis, 2); assert.equal(b.beckers[0].nb, 2); assert.equal(b.beckers[0].ok, true);
   }
 }
 console.log(`directModele : OK (${D.ACTIVITES_SIM.length} activités)`);

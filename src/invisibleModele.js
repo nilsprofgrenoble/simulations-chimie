@@ -69,9 +69,10 @@ export const reussi = js => js.every(j => j.ok);
 // ---------- phrases ----------
 const mol = (D, k) => !!D.especes[k]?.molecule;      // k peut manquer : la phrase correspondante n'est alors pas celle qui est choisie
 const s = x => (x > 1 ? 's' : '');
-export const nomEspece = (D, k, x = 2) => `${mol(D, k) ? 'molécule' : 'ion'}${s(x)}\u00a0${D.especes[k]?.f}`;
+export const nomEspece = (D, k, x = 2) => `${D.especes[k]?.solide ? 'grain' : mol(D, k) ? 'molécule' : 'ion'}${s(x)}\u00a0${D.especes[k]?.f}`;
 const lesN = (D, k, x) => (x > 1 ? `les ${x}\u00a0${nomEspece(D, k, x)}` : `l’${nomEspece(D, k, 1)}`);
-const de = (D, k) => (mol(D, k) ? 'de ' : 'd’') + nomEspece(D, k), ils = (D, k) => (mol(D, k) ? 'elles' : 'ils');
+const fem = (D, k) => mol(D, k) && !D.especes[k]?.solide;
+const de = (D, k) => (mol(D, k) ? 'de ' : 'd’') + nomEspece(D, k), ils = (D, k) => (fem(D, k) ? 'elles' : 'ils');
 const des = (D, k) => `des ${nomEspece(D, k)}`, les = (D, k) => `les ${nomEspece(D, k)}`;
 const Maj = t => t[0].toUpperCase() + t.slice(1);
 export const TITRES = { spectateurs: 'Les ions spectateurs', verses: 'Ce qui est versé', reaction: 'La réaction', neutralite: 'La neutralité' };

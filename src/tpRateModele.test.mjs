@@ -10,6 +10,8 @@ for (const jeu of [T.JEU_1STL, T.JEU_TSTL, T.JEU_BTS_POT]) {
   pres(s('bulle', 3), VE + 2, 0.06); pres(s('burette', 2), VE / 0.8, 0.06); pres(s('eau', 2), VE, 0.06);
   if (jeu !== T.JEU_BTS_POT) { pres(s('pipette', 2), VE * 0.8, 0.06); pres(s('ph', 0), VE, 0.06); }
 }
+const creux = (id, t) => T.volumeCreux(T.courbeDe(T.JEU_TG_COND, id, t), 20);
+pres(T.volumeCreux(T.JEU_TG_COND.calcul(), 20), 10, 0.06); pres(creux('bulle', 3), 12, 0.06); pres(creux('pipette', 2), 8, 0.06); pres(creux('burette', 2), 12.5, 0.06); pres(creux('eau', 1), 10, 0.06); pres(creux('cell', 1), 10, 0.06);
 pres(saut(T.JEU_BTS_POT, 'oxy', 2), 8, 0.06); pres(saut(T.JEU_BTS_POT, 'ref', 0), 10, 0.06);
 // pH et potentiel aux repères connus
 const f1 = T.JEU_1STL.calcul(); pres(f1(5), 3.8, 0.05, 'demi-équivalence'); pres(f1(0), 2.77, 0.03, 'départ'); assert(f1(20) > 12 && f1(20) < 12.3);
