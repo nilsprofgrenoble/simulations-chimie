@@ -121,6 +121,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
         {enCours && <strong style={{ fontVariantNumeric: 'tabular-nums', minWidth: 170 }}>{lecture(xF, yF)}</strong>}
       </div>
       {!fige && <>
+        <p data-pari-juge style={{ fontSize: 14, color: KIT.txt, margin: '0 0 8px', lineHeight: 1.5 }}>Les valeurs exactes ne comptent pas : on regarde surtout le départ, l’allure et la fin de la courbe, et l’endroit où elle change.</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button onClick={lancer} disabled={!pret || !!brouillon || !!direct?.envoi} style={{ ...styleBouton(true, pret ? '#15803d' : '#94a3b8'), minHeight: 44, cursor: pret ? 'pointer' : 'default' }}>{libelleLancer}</button>
           {!vide && <button onClick={recommencer} style={{ ...styleBouton(false), minHeight: 44 }}><Pic n="refresh"/>Effacer</button>}
