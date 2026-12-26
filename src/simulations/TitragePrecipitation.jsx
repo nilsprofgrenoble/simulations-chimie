@@ -4,6 +4,8 @@ import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton,
   BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, ARetenir, LigneMesure, IndiceDefi, Curseur } from "../commun";
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
+import { PariDessine } from "../PariDessine";
+import { analyserPariSigma } from "../pariModele";
 import * as M from "./conductimetrieTstlModele";
 import { QCM_PARCOURS as Q } from "./conductimetrieTstlQcm";
 import { SceneTitrage, GraphiqueTitrage, BarresContributionAg, SvgPrecipCarte, SvgAvantAgCarte, SvgCoudeAgCarte, SvgEquivAgCarte } from "./conductimetrieTstlSchemas";
@@ -24,9 +26,9 @@ const COL = { bleu: '#0369a1', orange: '#b45309', vert: '#15803d', rouge: '#b91c
 const PRESET = { cation: 'Na', cA: 0.040, VB: 8, eau: 180, dilution: false };
 // parcours : échantillon A (connu, étapes 1 à 8) puis échantillon B (concentration inconnue, étapes 9 à 13)
 const CA_A = 0.040, CA_B = 0.030;
-const IDS = ['equation', 'sigma0', 'tableau', 'avant', 'equiv', 'apres', 'pente', 'eau', 'lecture', 'droites', 'conc', 'sel', 'bilan'];
-const SC_VB = { equation: 8, sigma0: 0, tableau: 8, avant: 8, equiv: 16, apres: 22, pente: 22, eau: 22, lecture: 0, droites: 0, conc: 0, sel: 0, bilan: 0 };
-const SC_VMAX = { equation: 0, sigma0: 0, tableau: 0, avant: 8, equiv: 16, apres: 22, pente: 22, eau: 22, lecture: 25, droites: 25, conc: 25, sel: 25, bilan: 25 };
+const IDS = ['equation', 'sigma0', 'tableau', 'pari', 'avant', 'equiv', 'apres', 'pente', 'eau', 'lecture', 'droites', 'conc', 'sel', 'bilan'];
+const SC_VB = { pari: 0, equation: 8, sigma0: 0, tableau: 8, avant: 8, equiv: 16, apres: 22, pente: 22, eau: 22, lecture: 0, droites: 0, conc: 0, sel: 0, bilan: 0 };
+const SC_VMAX = { pari: 0, equation: 0, sigma0: 0, tableau: 0, avant: 8, equiv: 16, apres: 22, pente: 22, eau: 22, lecture: 25, droites: 25, conc: 25, sel: 25, bilan: 25 };
 const yMaxDe = m => { const s = m <= 120 ? 20 : m <= 300 ? 50 : 100; return Math.ceil(m * 1.05 / s) * s; };
 const mouvementReduit = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -35,12 +37,29 @@ const FKohl = <Formule><mi>σ</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></mund
 const Ul = ({ children }) => <ul style={{ margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 }}>{children}</ul>;
 const EQ = 'Ag⁺ + Cl⁻ → AgCl(s)';
 
+// ---------- pari dessiné : la courbe du parcours avant de la voir ----------
+const sigmaPari = v => M.sigma({ cation: 'Na', cA: CA_A, VB: v });
+const TXT_PARI = {
+  depart: ['Le départ', { juste: 'Avant tout ajout, la solution conduit déjà : σ ≈ 50 mS·m⁻¹.',
+    nul: 'la conductivité n’est pas nulle au départ, l’eau salée contient déjà des ions : σ ≈ 50 mS·m⁻¹.',
+    haut: 'au départ, σ ≈ 50 mS·m⁻¹, comme vous l’avez calculé.', bas: 'au départ, σ ≈ 50 mS·m⁻¹, comme vous l’avez calculé.' }],
+  avant: ['Avant l’équivalence', { juste: 'La courbe reste presque horizontale.',
+    monte: 'jusqu’à 16 mL, la courbe ne monte pas : elle reste presque horizontale.',
+    descend: 'jusqu’à 16 mL, la courbe ne chute pas : la baisse est à peine visible.' }],
+  apres: ['Après l’équivalence', { juste: 'La courbe monte nettement à partir de 16 mL environ.',
+    tot: 'la montée commence plus tard, à 16 mL, quand les 0,80 mmol de Cl⁻ ont précipité.',
+    tard: 'la montée commence plus tôt, à 16 mL, quand les 0,80 mmol de Cl⁻ ont précipité.',
+    plat: 'après 16 mL, la courbe monte nettement.', descend: 'après 16 mL, la courbe ne descend pas, elle monte nettement.' }],
+};
+const retoursPari = t => analyserPariSigma(t, { ref: sigmaPari, VE: M.volumeEquivalent(CA_A), xMax: M.V_BURETTE, yMax: 100 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
+
 // ====================================================
 export function SimulationTitragePrecipitation() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
   useSignalerMode(mode);
   const [suiviC, noterC] = useCompteurDefi(), [suiviS, noterS] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [pari, setPari] = useEtatPersistant(CLE_GUIDE + '-pari', { t: null, revele: false });
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('conc');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [vueTP, setVueTP] = useState(false);
@@ -93,6 +112,9 @@ export function SimulationTitragePrecipitation() {
         calcul: () => ['n(Ag⁺) versé = c(Ag⁺) × V = 0,050 × 8,0 = 0,40 mmol (mol/L × mL = mmol).', 'Chaque Ag⁺ fait précipiter un Cl⁻ : il reste n(Cl⁻) = 0,80 − 0,40 = 0,40 mmol.'],
         pieges: [[0.80, 'C’est la quantité de départ : une partie des Cl⁻ a déjà précipité avec les Ag⁺ versés.'], [0.40 * 3, 'Il faut retrancher la quantité d’Ag⁺ versée à celle de Cl⁻ du départ, pas l’ajouter.'], [0.050, 'Vous avez divisé au lieu de multiplier : n = c × V, en mmol pour c en mol/L et V en mL.']],
         expl: 'n(Cl⁻) restant = 0,80 − 0,050 × 8,0 = 0,40 mmol.', indice: 'Calculez la quantité d’Ag⁺ versée (c × V), puis retranchez-la à la quantité de Cl⁻ du départ : un Ag⁺ fait précipiter un Cl⁻.' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe', focus: [],
+      texte: <>Le bécher contient 200&nbsp;mL de solution avec n(Cl⁻)&nbsp;=&nbsp;0,80&nbsp;mmol, et σ&nbsp;≈&nbsp;50&nbsp;mS·m⁻¹. On va verser de 0 à 25&nbsp;mL de nitrate d’argent à 5,0×10⁻²&nbsp;mol/L. <strong>Dessinez</strong> la conductivité que vous prévoyez.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé à la courbe mesurée.' : 'Tracez votre pari sur le graphique, puis lancez le titrage' } },
     { id: 'avant', titre: 'Avant l’équivalence : σ varie peu', focus: ['graphique', 'lecture'],
       retenirTitre: 'À retenir : le précipité sort du jeu',
       retenir: <><SvgPrecipCarte/><Ul><li>Réaction support du titrage : <strong>{EQ}</strong>. Les ions qui précipitent quittent la solution ; le solide ne conduit pas le courant, Na⁺ et NO₃⁻ restent dissous (spectateurs).</li></Ul></> ,
@@ -408,7 +430,14 @@ export function SimulationTitragePrecipitation() {
         <div className="tp-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'conc' ? suiviC : suiviS}/></div>}
           {dd && <div className="tp-col">{boxDefiEq}{boxDefiGraph}{boxDefiDonnees}</div>}
-          {!dd && <div className="tp-col">
+          {idE === 'pari' && <div style={styleBoite}>
+            <div style={titreCarte}>Comment la conductivité va-t-elle évoluer ?</div>
+            <PariDessine xMax={M.V_BURETTE} yMax={100} pasX={5} pasY={20} unX="mL" nomY="σ" unY="mS·m⁻¹" nomX="volume de nitrate d’argent versé (mL)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+              libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)}${NB}mL · σ ${nbf(y, 0)}${NB}mS·m⁻¹`}
+              conclusion="Pourquoi cette forme ? C’est ce que les étapes suivantes vont expliquer."
+              indice={<>Quels ions sont dans le bécher au départ ? Que deviennent les Cl⁻ quand on verse des ions Ag⁺, et quel ion arrive avec eux ? Que se passe-t-il quand il n’y a plus de Cl⁻ ?</>}/>
+          </div>}
+          {!dd && idE !== 'pari' && <div className="tp-col">
             <div className="tp-in">{boxScene}</div>
             {boxDonnees && <div className="tp-in">{boxDonnees}</div>}
             {boxGraph && <div className="tp-in">{boxGraph}</div>}
