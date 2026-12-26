@@ -5,6 +5,7 @@
 //  Aucune dépendance à React : tout est vérifié par tpRateModele.test.mjs, en particulier que chaque dossier n'a qu'une seule solution.
 // ====================================================
 import { pH } from './simulations/acidesBasesModele.js';
+import { sigmaTitrage } from './simulations/conductimetrieModele.js';
 
 export const nb = (v, d = 1) => Number(v).toFixed(d).replace('.', ',').replace('-', '−');
 const N = '\u00a0';
@@ -171,7 +172,49 @@ export const JEU_BTS_ETAL = { cle: 'dosage-tp-rate-v1', type: 'points', xs: [0, 
     'Lumière parasite : une part constante de la lumière envoyée atteint le détecteur, aussi pendant le réglage du zéro.',
     'Une seule erreur à la fois.'] };
 
-export const JEUX = [JEU_1STL, JEU_TSTL, JEU_BTS_POT, JEU_BTS_ETAL];
+// ---------- titrage conductimétrique de l'acide chlorhydrique par la soude (σ en mS/m) ----------
+// o.cell : facteur appliqué à toutes les valeurs affichées (conductimètre mal étalonné) ; o.eau : eau ajoutée en tout avant le titrage
+const P_COND = { cA: 0.05, VA: 20, cB: 0.1, eau: 180 };
+export const courbeSigma = ({ cA, VA, cB, eau }) => (o = {}) => V => (o.cell || 1) * sigmaTitrage({ analyte: 'hcl', cA: cA * (1 - (o.pip || 0)), VA, cB: cB * (1 - (o.dil || 0)), Vinit: VA + (o.eau ?? eau), VB: Math.max(0, V - (o.bulle || 0)) });
+// Volume où la conductivité est la plus faible (équivalence)
+export function volumeCreux(f, xMax) {
+  let m = Infinity, x = 0;
+  for (let i = 0; i <= xMax * 20; i++) { const y = f(i / 20); if (y < m - 1e-9) { m = y; x = i / 20; } }
+  return x;
+}
+const ALU = 'conductivité';
+export const JEU_TG_COND = { cle: 'conductimetrie-tp-rate-v1', type: 'courbe', xMax: 20, yMax: 300, pasX: 5, pasY: 50, nomX: 'volume de soude lu sur la burette (mL)', nomY: 'σ', unY: 'mS/m', pas: 1, VE: P_COND.cA * P_COND.VA / P_COND.cB,
+  calcul: courbeSigma(P_COND),
+  reperes: [
+    { nom: 'Le début', mesure: f => moyenne(f, 0.5, 3), tol: 5, plus: `votre ${ALU} est trop haute.`, moins: `votre ${ALU} est trop basse.` },
+    { nom: 'Le minimum', mesure: f => volumeCreux(f, 20), tol: 0.2, plus: 'votre minimum arrive trop tard.', moins: 'votre minimum arrive trop tôt.' },
+    { nom: 'La fin', mesure: f => moyenne(f, 17, 20), tol: 5, plus: `votre ${ALU} est trop haute.`, moins: `votre ${ALU} est trop basse.` },
+  ],
+  situation: `On titre ${nb(P_COND.VA)}${N}mL d’acide chlorhydrique par la soude, en suivant la conductivité σ de la solution.`,
+  erreurs: [
+    burette('de l’acide', 'La soude', ''),
+    { id: 'pipette', dessin: 'pipette', nom: 'Pipette rincée à l’eau, mais pas avec la solution à titrer', tailles: TAILLES_DIL, effet: t => ({ pip: t }), reglage: 'Part d’eau dans la prise d’essai', dire: pc,
+      ...Q_CONC('de l’acide'), bonne: 0,
+      aide: 'Il y a moins d’acide dans le bécher : le volume à l’équivalence est-il plus grand ou plus petit ?',
+      expl: 'L’eau restée dans la pipette dilue la prise d’essai : il y a moins d’acide dans le bécher. La courbe part plus bas, le minimum arrive plus tôt, et la concentration calculée est trop petite.',
+      geste: 'Rincer la pipette jaugée à l’eau distillée, puis avec la solution à prélever.' },
+    bulle('de l’acide'),
+    { id: 'eau', dessin: 'eau', nom: 'Trop d’eau ajoutée dans le bécher', tailles: [80, 150, 300], effet: t => ({ eau: P_COND.eau + t }), reglage: 'Eau ajoutée en trop', dire: t => `${t}${N}mL`,
+      ...Q_CONC('de l’acide'), bonne: 1,
+      aide: 'L’eau ajoutée change-t-elle la quantité d’acide présente dans le bécher ?',
+      expl: 'Les ions sont plus dilués : toutes les conductivités sont plus faibles et la courbe est aplatie. La quantité d’acide n’a pas changé, donc le minimum reste à sa place et la concentration trouvée est juste.',
+      geste: 'Mesurer l’eau ajoutée avec une éprouvette : la même pour tous les groupes si l’on veut comparer les courbes.' },
+    { id: 'cell', dessin: 'cell', nom: 'Conductimètre mal étalonné', tailles: [1.1, 1.2, 1.3], effet: t => ({ cell: t }), reglage: 'Valeurs affichées trop grandes de', dire: t => pc(t - 1),
+      ...Q_CONC('de l’acide'), bonne: 1,
+      aide: 'Le minimum a-t-il changé de place ?',
+      expl: 'Toutes les valeurs sont multipliées par le même nombre. Le minimum reste à sa place : le volume à l’équivalence et la concentration sont justes. Une valeur de σ lue sur cette courbe serait fausse.',
+      geste: 'Étalonner le conductimètre avec une solution de chlorure de potassium de conductivité connue.' },
+  ],
+  dossiers: [['bulle', 3], ['eau', 1], ['pipette', 2], ['cell', 1], ['burette', 2]],
+  hypotheses: [`Données : prise d’essai de ${nb(P_COND.VA)}${N}mL, acide chlorhydrique à ${nb(P_COND.cA, 3)}${N}mol/L, soude à ${nb(P_COND.cB, 3)}${N}mol/L, ${P_COND.eau}${N}mL d’eau ajoutée. Situation inventée.`,
+    'Loi de Kohlrausch à 25 °C, volumes additifs.', 'Une seule erreur à la fois.'] };
+
+export const JEUX = [JEU_1STL, JEU_TSTL, JEU_TG_COND, JEU_BTS_POT, JEU_BTS_ETAL];
 export const erreurDe = (jeu, id) => jeu.erreurs.find(e => e.id === id);
 export const courbeDe = (jeu, id, t) => { const e = erreurDe(jeu, id); return jeu.calcul(e.effet(e.tailles[t])); };
 // Points mesurés par le groupe : la vraie courbe, avec une petite dispersion de lecture (toujours la même pour un dossier)

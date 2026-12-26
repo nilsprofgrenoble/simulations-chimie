@@ -71,6 +71,11 @@ const DESSINS = {
     <path d="M76,20C76,2 124,2 134,26" fill="none" stroke="#334155" strokeWidth="2.6"/><Boitier x={130} y={26} titre="pH-mètre" valeur={nb(7 + t)}/>
     <Lien d="M121,118H130"/><Txt x={133} y={114} g={600}>solution</Txt><Txt x={133} y={131} g={600}>tampon</Txt><Txt x={133} y={148} c={ORANGE}>pH = 7,0</Txt>
   </>,
+  cell: ({ t }) => <>
+    <Becher niveau={92} coul={EAU}/><Sonde x={76} haut={20} bas={122}/>
+    <path d="M76,20C76,2 124,2 134,26" fill="none" stroke="#334155" strokeWidth="2.6"/><Boitier x={130} y={26} titre="conductimètre" l={100} valeur={String(Math.round(141 * t))}/>
+    <Lien d="M121,118H130"/><Txt x={133} y={114} g={600}>solution étalon</Txt><Txt x={133} y={140} c={ORANGE}>valeur : 141</Txt>
+  </>,
   eau: ({ u }) => { const n = 92 - 40 * u; return <>
     <Becher niveau={n} coul={EAU}/><Sonde x={76} haut={14} bas={132}/>
     <path d="M32,112H120" stroke={ORANGE} strokeWidth="2" strokeDasharray="5 4"/><Lien d="M123,112H132"/><Txt x={136} y={109} g={600}>niveau</Txt><Txt x={136} y={126} g={600}>habituel</Txt>

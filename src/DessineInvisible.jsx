@@ -16,10 +16,10 @@ export const INVISIBLE_VIDE = { m: 0, l: {}, vu: {}, fini: {} };   // eslint-dis
 export const invisibleFini = (D, etat) => D.moments.every(m => etat.fini?.[m.cle]);   // eslint-disable-line react-refresh/only-export-components
 
 export function Entite({ e }) {
-  const petit = e.f.length > 3;
+  const petit = e.f.length > 3, long = e.f.length > 4;   // formules longues : HCOOH, S₂O₃²⁻
   return <>
-    {e.molecule ? <rect x="-20" y="-13" width="40" height="26" rx="7" fill={e.couleur} stroke="white" strokeWidth="1.5"/> : <ellipse rx={petit ? 19.6 : 17.5} ry="17.5" fill={e.couleur} stroke="white" strokeWidth="1.5"/>}
-    <text y="5.2" textAnchor="middle" fontSize={petit ? 13 : 16} fontWeight="800" fill="white" style={{ pointerEvents: 'none' }}>{e.f}</text></>;
+    {e.molecule ? <rect x={long ? -23 : -20} y="-13" width={long ? 46 : 40} height="26" rx="7" fill={e.couleur} stroke="white" strokeWidth="1.5"/> : <ellipse rx={long ? 21.5 : petit ? 19.6 : 17.5} ry="17.5" fill={e.couleur} stroke="white" strokeWidth="1.5"/>}
+    <text y="5.2" textAnchor="middle" fontSize={long ? 11.5 : petit ? 13 : 16} fontWeight="800" fill="white" style={{ pointerEvents: 'none' }}>{e.f}</text></>;
 }
 export function Becher({ label, children }) {
   return (

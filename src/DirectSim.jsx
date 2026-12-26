@@ -18,7 +18,7 @@ const eleves = n => `${n} élève${n > 1 ? 's' : ''}`;
 const bloc = fond => ({ margin: '0 0 8px', padding: '10px 12px', borderRadius: 12, background: fond });
 const choixBouton = actif => ({ ...styleBouton(actif, BLEU), minHeight: 44, textAlign: 'left', justifyContent: 'flex-start', whiteSpace: 'normal', fontSize: 15, padding: '8px 12px' });
 const titreDe = a => (a.type === 'rate' ? `${a.jeu.situation} Un groupe a obtenu la courbe en points orange. Quelle erreur a-t-il faite ?`
-  : `${a.D.titrant[0].toUpperCase()}${a.D.titrant.slice(1)} est versée dans l’acide. ${a.moment.titre} : que contient le bécher ?`);
+  : `${a.D.enonce} ${a.moment.titre} : que contient le bécher ?`);
 const liste = (Dn, c) => Object.keys(Dn.especes).reduce((l, k) => { let x = l; for (let i = 0; i < (c[k] || 0); i++) x = M.ajouter(x, k); return x; }, M.vide());
 
 const Legende = ({ essai, correct }) => <div style={{ display: 'flex', gap: '4px 14px', flexWrap: 'wrap', justifyContent: 'center', fontSize: 14, margin: '6px 0' }}>

@@ -1,24 +1,30 @@
 // ====================================================
 //  « LE TP RATÉ » ET « DESSINE L'INVISIBLE » EN DIRECT. Aucun changement de base : une réponse tient dans les deux nombres
 //  entre 0 et 1 que le serveur accepte pour les clés finissant par « -doigt » (supabase/88).
-//  TP raté : [erreur choisie, taille réglée]. Invisible : le nombre de chaque espèce (4 au plus), deux par nombre.
+//  TP raté : [erreur choisie, taille réglée]. Invisible : le nombre de chaque espèce (6 au plus).
 //  Test : node src/directModele.test.mjs
 // ====================================================
 import * as T from './tpRateModele.js';
 import * as M from './invisibleModele.js';
-import { INVISIBLE_CONDUCTIMETRIE } from './invisibleSituations.js';
+import * as S from './invisibleSituations.js';
 
 const RATES = [
-  { jeu: T.JEU_1STL, niveau: '1STL', nom: 'Titrage d’un acide faible' },
-  { jeu: T.JEU_TSTL, niveau: 'TSTL', nom: 'Titrage pH-métrique' },
-  { jeu: T.JEU_BTS_POT, niveau: 'BTS', nom: 'Fer(II) par cérium(IV)' },
-  { jeu: T.JEU_BTS_ETAL, niveau: 'BTS', nom: 'Dosage par étalonnage' },
+  { jeu: T.JEU_TG_COND, niveaux: ['TG'], nom: 'Titrage conductimétrique' },
+  { jeu: T.JEU_1STL, niveaux: ['1STL'], nom: 'Titrage d’un acide faible' },
+  { jeu: T.JEU_TSTL, niveaux: ['TSTL'], nom: 'Titrage pH-métrique' },
+  { jeu: T.JEU_BTS_POT, niveaux: ['BTS'], nom: 'Fer(II) par cérium(IV)' },
+  { jeu: T.JEU_BTS_ETAL, niveaux: ['1G', 'BTS'], nom: 'Dosage par étalonnage' },
 ];
-const INVISIBLES = [{ cle: 'conductimetrie', D: INVISIBLE_CONDUCTIMETRIE, niveau: 'TG', nom: 'Acide chlorhydrique et soude' }];
+const INVISIBLES = [
+  { cle: 'conductimetrie', D: S.INVISIBLE_CONDUCTIMETRIE, niveaux: ['TG'], nom: 'Acide chlorhydrique et soude' },
+  { cle: 'acide-faible', D: S.INVISIBLE_ACIDE_FAIBLE, niveaux: ['1STL', 'TSTL'], nom: 'Acide méthanoïque et soude' },
+  { cle: 'precipitation', D: S.INVISIBLE_PRECIPITATION, niveaux: ['TSTL'], nom: 'Précipitation du chlorure d’argent' },
+  { cle: 'diiode', D: S.INVISIBLE_DIIODE, niveaux: ['1G'], nom: 'Diiode et thiosulfate' },
+];
 
 export const ACTIVITES_SIM = [
-  ...INVISIBLES.flatMap(s => s.D.moments.map(m => ({ cle: `invisible-${s.cle}-${m.cle}-doigt`, type: 'invisible', niveaux: [s.niveau], nom: `${s.nom} : ${m.titre.toLowerCase()}`, D: s.D, moment: m }))),
-  ...RATES.flatMap(r => r.jeu.dossiers.map((_, k) => ({ cle: `rate-${r.jeu.cle}-${k}-doigt`, type: 'rate', niveaux: [r.niveau], nom: `${r.nom} : groupe ${'ABCDEFGH'[k]}`, jeu: r.jeu, k }))),
+  ...INVISIBLES.flatMap(s => s.D.moments.map(m => ({ cle: `invisible-${s.cle}-${m.cle}-doigt`, type: 'invisible', niveaux: s.niveaux, nom: `${s.nom} : ${m.titre.toLowerCase()}`, D: s.D, moment: m }))),
+  ...RATES.flatMap(r => r.jeu.dossiers.map((_, k) => ({ cle: `rate-${r.jeu.cle}-${k}-doigt`, type: 'rate', niveaux: r.niveaux, nom: `${r.nom} : groupe ${'ABCDEFGH'[k]}`, jeu: r.jeu, k }))),
 ];
 export const activiteDe = cle => ACTIVITES_SIM.find(a => a.cle === cle);
 
@@ -52,13 +58,15 @@ export const exemplesRate = a => Array.from({ length: 24 }, (_, n) => {
 
 // ---------- dessine l'invisible : reponse = composition { espèce: nombre } ----------
 const BASE = 21;                                    // de 0 à NB_PLACES = 20
+// deux nombres : 2 espèces chacun (jusqu'à 4 espèces), sinon 3
+const parMot = D => (Object.keys(D.especes).length > 4 ? 3 : 2);
 export function coderCompo(D, c) {
-  const v = Object.keys(D.especes).map(k => Math.min(20, c[k] || 0)), mot = (a = 0, b = 0) => (a + BASE * b + 0.5) / (BASE * BASE);
-  return [mot(v[0], v[1]), mot(v[2], v[3])];
+  const k = Object.keys(D.especes), n = parMot(D), mot = m => (k.slice(m * n, (m + 1) * n).reduce((s, e, i) => s + Math.min(20, c[e] || 0) * BASE ** i, 0) + 0.5) / BASE ** n;
+  return [mot(0), mot(1)];
 }
-export function decoderCompo(D, [x, y]) {
-  const n = [x, y].flatMap(v => { const m = rang(v, BASE * BASE); return [m % BASE, Math.floor(m / BASE)]; });
-  return Object.fromEntries(Object.keys(D.especes).map((k, i) => [k, n[i]]));
+export function decoderCompo(D, t) {
+  const n = parMot(D), chiffres = t.flatMap(v => { const m = rang(v, BASE ** n); return Array.from({ length: n }, (_, i) => Math.floor(m / BASE ** i) % BASE); });
+  return Object.fromEntries(Object.keys(D.especes).map((k, i) => [k, chiffres[i]]));
 }
 export function bilanInvisible(a, traces) {
   const compos = paires(traces).map(t => decoderCompo(a.D, t)), js = compos.map(c => M.juger(a.D, a.moment.ajouts, c));
@@ -69,6 +77,7 @@ export function bilanInvisible(a, traces) {
 }
 export const exemplesInvisible = a => {
   const juste = M.attendu(a.D, a.moment.ajouts), k = Object.keys(a.D.especes);
-  const variantes = [juste, juste, juste, { ...juste, [k[1]]: 0, [k[2]]: 0 }, { ...a.D.depart, ...M.verses(a.D, a.moment.ajouts) }, { ...juste, [k[2]]: 0 }];
+  const sans = (...e) => ({ ...juste, ...Object.fromEntries(e.map(x => [x, 0])) });
+  const variantes = [juste, juste, juste, sans(k[1], k[2]), { ...a.D.depart, ...M.verses(a.D, a.moment.ajouts) }, sans(k[2])];
   return Array.from({ length: 24 }, (_, n) => coderCompo(a.D, variantes[(n * 5) % variantes.length]));
 };
