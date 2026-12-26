@@ -8,7 +8,7 @@ import { FigureDirect } from './DirectFigures';
 
 // ====================================================
 //  COMPOSER UN QUIZ : un seul écran pour choisir dans TOUTE la banque (tous niveaux, tous chapitres) et les questions interactives,
-//  puis lancer la séance. Les questions de la banque comptent au classement ; les interactives se lancent ensuite une par une.
+//  puis lancer la séance. Tout compte au classement, sauf les paris dessinés ; les interactives se lancent une par une.
 // ====================================================
 const NIVEAUX = ['2GT', '1G', 'TG', '1STL', 'TSTL', 'STI2D', '1STI2D', 'TSTI2D', 'BTS'];
 const PAS = 30;
@@ -65,7 +65,7 @@ export default function ComposerQuiz({ interactivesInitiales = [], occupe, erreu
               <span style={{ minWidth: 0, lineHeight: 1.4 }}>
                 <span style={{ fontSize: 14.5 }}>{x.q ? <TexteDirect t={x.texte}/> : <b>{x.texte}</b>}</span>
                 {x.q?.figure && pris && <FigureDirect cle={x.q.figure} largeurMax={280} style={{ margin: '6px 0' }}/>}
-                <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2 }}>{x.niveaux.join(', ')} · {x.a ? `${TYPES[x.a.type]} · hors classement` : `${BANQUE_DIRECT[x.chaps[0]].titre}${x.q.type === 'num' ? ' · calcul' : ''}${x.q.figure ? ' · avec schéma' : ''}`}</span>
+                <span style={{ display: 'block', fontSize: 12.5, color: KIT.txt2 }}>{x.niveaux.join(', ')} · {x.a ? `${TYPES[x.a.type]}${x.a.type === 'pari' ? ' · hors classement' : ''}` : `${BANQUE_DIRECT[x.chaps[0]].titre}${x.q.type === 'num' ? ' · calcul' : ''}${x.q.figure ? ' · avec schéma' : ''}`}</span>
               </span>
             </button>
           </li>;
