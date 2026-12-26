@@ -91,6 +91,26 @@ const LIB_DEFI = { tau: 'Taux d’avancement', nature: 'Acide fort ou faible ?',
 const phPari = v => M.pHTitrage({ C0: PRESET_TI.C0, V0: PRESET_TI.V0 * 1e-3, pKas: ACIDES.etha.pKas, Cb: PRESET_TI.Cb, Vb: v * 1e-3 });
 const retoursPari = t => retoursPH(t, { ref: phPari, xMax: VMAX });
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: 'ab-titrage-guide-v1-pari',
+  xMax: VMAX,
+  yMax: 14,
+  pasX: 5,
+  pasY: 2,
+  unX: 'mL',
+  nomY: 'pH',
+  nomX: 'volume de soude versé (mL)',
+  reference: phPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le titrage',
+  nomReference: 'la courbe du titrage',
+  lecture: (v, y) => `${nbf(v, 1)}${NB}mL versés · pH ${nbf(y, 1)}`,
+  conclusion: 'La place du saut dépend de la concentration cherchée : c’est justement ce que le titrage va permettre de trouver.',
+  indice: <>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? Que devient l’acide à chaque ajout de soude ? Une fois tout l’acide consommé, qu’est-ce qui s’accumule ?</>,
+};
+
+
 function SimulationBase({ partie }) {
   const SIM_ID = ID_AB[partie], CLE = `ab-${partie}-guide-v1`, [D1, D2] = DEFIS_PART[partie];
   const [mode, setMode] = useState(() => modeOuverture(CLE));
@@ -688,10 +708,7 @@ function SimulationBase({ partie }) {
   const panneauPari = enPari && (
     <div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le pH va-t-il évoluer ?</div>
-      <PariDessine cle={CLE + '-pari'} xMax={VMAX} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
-        libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)}${NB}mL versés · pH ${nbf(y, 1)}`}
-        conclusion="La place du saut dépend de la concentration cherchée : c’est justement ce que le titrage va permettre de trouver."
-        indice={<>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? Que devient l’acide à chaque ajout de soude ? Une fois tout l’acide consommé, qu’est-ce qui s’accumule ?</>}/>
+      <PariDessine {...PARI} etat={pari} setEtat={setPari}/>
     </div>);
   const colonne = reglagesVisibles || mesuresVisibles || incertBox;
   return (

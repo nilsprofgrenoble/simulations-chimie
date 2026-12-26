@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { PariDirectProf } from '../PariDirect';
 import { createPortal } from "react-dom";
 import { KIT, styleBouton, stylePetitBouton, styleBoite } from "../commun";
 import { useCarnet, nomAffiche } from "../carnetEleves";
@@ -890,6 +891,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       </ol>
       {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       {/* Ajouter des questions : replié tant que la séance en a déjà (séance express), pour garder l'écran lisible */}
+      {!essai && seanceId && <PariDirectProf key={seanceId} seanceId={seanceId} />}
       {!essai && <details data-ajouter-questions open={!questions.length || undefined} style={{ margin: '4px 0 0' }}>
         <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 15, padding: '8px 0' }}><Pic n="plus"/>Ajouter des questions (banque ou les vôtres)</summary>
         <BanqueDirect chapitreInitial={expressFait ? chapExpress : chapitre} points={points} chapitrePoints={chapExpress} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />

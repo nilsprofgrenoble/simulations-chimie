@@ -43,6 +43,26 @@ const TXT_PARI = {
 };
 const retoursPari = t => analyserPariTraction(t, { xMax: 40 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE + '-pari',
+  xMax: 40,
+  yMax: 60,
+  pasX: 10,
+  pasY: 20,
+  unX: '%',
+  nomY: 'σ',
+  unY: 'MPa',
+  nomX: 'allongement (%)',
+  reference: sigmaPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer l’essai',
+  nomReference: 'la courbe de traction',
+  lecture: (x, y) => `${nb(x, 0)}${NB}% · ${nb(y, 0)}${NB}MPa`,
+  conclusion: 'Chaque partie de cette courbe renseigne sur une propriété du matériau : c’est la suite du parcours.',
+  indice: <>Que vaut la force avant de tirer ? Un PVC rigide s’étire-t-il facilement au début ? Que voit-on sur une éprouvette juste avant qu’elle casse ?</>,
+};
+
 export function SimulationResistanceMecaBts() {
   const [mode, setMode] = useState(() => modeOuverture(CLE));
   useSignalerMode(mode);
@@ -300,10 +320,7 @@ export function SimulationResistanceMecaBts() {
   const sceneGuide = () => {
     if (idE === 'pari') return (<div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment la contrainte va-t-elle évoluer ?</div>
-      <PariDessine cle={CLE + '-pari'} xMax={40} yMax={60} pasX={10} pasY={20} unX="%" nomY="σ" unY="MPa" nomX="allongement (%)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
-        libelleLancer="Lancer l’essai" nomReference="la courbe de traction" lecture={(x, y) => `${nb(x, 0)}${NB}% · ${nb(y, 0)}${NB}MPa`}
-        conclusion="Chaque partie de cette courbe renseigne sur une propriété du matériau : c’est la suite du parcours."
-        indice={<>Que vaut la force avant de tirer ? Un PVC rigide s’étire-t-il facilement au début ? Que voit-on sur une éprouvette juste avant qu’elle casse ?</>}/></div>);
+      <PariDessine {...PARI} etat={pari} setEtat={setPari}/></div>);
     if (idE === 'deformations') return <SvgDeformations/>;
     if (idE === 'contrainte') return <MachineTraction u={0.03} F={1200} domaine="élastique" etroit={etroit} nom="PVC rigide" titre="PVC rigide sous charge"/>;
     if (idE === 'hooke') { const mk = E => ({ type: 'ductile', E, sE: 45, sm: 52, em: 0.04, eR: 0.4, sR: 40, eE: 45 / E });

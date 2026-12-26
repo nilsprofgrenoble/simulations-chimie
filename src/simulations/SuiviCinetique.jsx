@@ -48,6 +48,26 @@ const lnPts = M.pointsLn(G.pts);
 const dC = M.droite(G.pts.map(p => p.t), G.pts.map(p => p.c * 1e6)), dLn = M.droite(lnPts.map(p => p.t), lnPts.map(p => p.y), true);
 const dCourt = M.droite(G.court.map(p => p.t), G.court.map(p => p.c * 1e6));
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLE_GUIDE + '-pari',
+  xMax: 60,
+  yMax: 12,
+  pasX: 10,
+  pasY: 2,
+  unX: 'min',
+  nomY: 'concentration',
+  unY: 'µmol/L',
+  nomX: 'temps (min)',
+  reference: cPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le suivi',
+  nomReference: 'les mesures',
+  lecture: (t, y) => `${nbf(t, 0)} min · ${nbf(y, 1)} µmol/L`,
+  conclusion: 'La forme de cette courbe renseigne sur l’ordre de la réaction : c’est la suite du parcours.',
+  indice: <>La solution est bleue au départ. Que devient sa couleur ? La réaction va-t-elle aussi vite quand il reste peu de colorant ?</>,
+};
+
 export function SimulationSuiviCinetique() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
   useSignalerMode(mode);
@@ -172,10 +192,7 @@ export function SimulationSuiviCinetique() {
   };
   const SC = sceneDe(idEtape);
   const scene = idEtape === 'pari' ? <div style={{ ...styleBoite, ...cadre('scene') }}>
-      <PariDessine cle={CLE_GUIDE + '-pari'} xMax={60} yMax={12} pasX={10} pasY={2} unX="min" nomY="concentration" unY="µmol/L" nomX="temps (min)" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
-        libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${nbf(t, 0)} min · ${nbf(y, 1)} µmol/L`}
-        conclusion="La forme de cette courbe renseigne sur l’ordre de la réaction : c’est la suite du parcours."
-        indice={<>La solution est bleue au départ. Que devient sa couleur ? La réaction va-t-elle aussi vite quand il reste peu de colorant ?</>}/></div> : SC && (
+      <PariDessine {...PARI} etat={pari} setEtat={setPari}/></div> : SC && (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{SC.t}</div>
       {SC.e}

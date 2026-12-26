@@ -81,6 +81,26 @@ function Exploration() {
     </div>);
 }
 
+// Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
+export const PARI = {  // eslint-disable-line react-refresh/only-export-components
+  cle: CLES[0] + '-pari',
+  xMax: 800,
+  yMax: 25,
+  pasX: 200,
+  pasY: 5,
+  unX: 's',
+  nomY: '[CV⁺]',
+  unY: 'µmol·L⁻¹',
+  nomX: 'temps (s)',
+  reference: cPari,
+  retours: retoursPari,
+  libelleLancer: 'Lancer le suivi',
+  nomReference: 'les mesures',
+  lecture: (t, y) => `${Math.round(t)} s · ${String(Math.round(y * 10) / 10).replace('.', ',')} µmol·L⁻¹`,
+  conclusion: 'La forme de cette courbe renseigne sur la vitesse de la réaction : c’est la suite du parcours.',
+  indice: <>La solution est violette au départ. Que devient sa couleur ? La réaction va-t-elle aussi vite quand il reste peu de CV⁺ ?</>,
+};
+
 export function SimulationCin1() {
   const [mode, setMode] = useState(() => modeOuverture(CLES[0]));
   useSignalerMode(mode);
@@ -217,10 +237,7 @@ export function SimulationCin1() {
     if (parc === 1) {
       if (idE === 'lent') return b(<>{eqTete}<Cuve k={K0} mesure={false} /></>);
       if (idE === 'pari') return b(<div style={{ padding: 6 }}>{eqTete}
-        <PariDessine cle={CLES[0] + '-pari'} xMax={800} yMax={25} pasX={200} pasY={5} unX="s" nomY="[CV⁺]" unY="µmol·L⁻¹" nomX="temps (s)" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
-          libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${Math.round(t)} s · ${String(Math.round(y * 10) / 10).replace('.', ',')} µmol·L⁻¹`}
-          conclusion="La forme de cette courbe renseigne sur la vitesse de la réaction : c’est la suite du parcours."
-          indice={<>La solution est violette au départ. Que devient sa couleur ? La réaction va-t-elle aussi vite quand il reste peu de CV⁺ ?</>}/></div>);
+        <PariDessine {...PARI} etat={pari} setEtat={setPari}/></div>);
       if (idE === 'courbes') return b(<>{eqTete}<Cuve k={K0} mesure={false} /><Suivi courbes={[{ k: K0 }]} tMax={800} produit nomsCourbes={[['courbe violette', COUL.violet, 330, 160], ['courbe bleue', COUL.bleu, 300, 56]]} label="Deux courbes en fonction du temps : une violette qui part de 20 µmol·L⁻¹ et descend, une bleue qui part de 0 et monte vers 20 µmol·L⁻¹." /></>);
       if (idE === 'signe') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={150} /></>);
       if (idE === 'v0') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={0} label="Courbe de la concentration du cristal violet et sa tangente à l’origine, qui coupe l’axe des temps à 400 s." /></>);
