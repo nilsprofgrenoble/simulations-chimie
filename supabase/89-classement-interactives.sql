@@ -12,8 +12,7 @@ alter table public.direct_paris_traces add column if not exists maj timestamptz 
 
 create or replace function public.direct_paris_traces_maj() returns trigger
 language plpgsql set search_path = '' as $$ begin new.maj := now(); return new; end $$;
-drop trigger if exists direct_paris_traces_maj on public.direct_paris_traces;
-create trigger direct_paris_traces_maj before update on public.direct_paris_traces for each row execute function public.direct_paris_traces_maj();
+create or replace trigger direct_paris_traces_maj before update on public.direct_paris_traces for each row execute function public.direct_paris_traces_maj();
 
 -- Même règle que src/doigtModele.js (situer) : la première zone qui contient le point décide (zones justes d'abord) ;
 -- sinon la zone la plus proche, à moins de c.m unités. c = { w, h, m, ok: [polygones], ko: [polygones] }, point en fractions (w, h).
