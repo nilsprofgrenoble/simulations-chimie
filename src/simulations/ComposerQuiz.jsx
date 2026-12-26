@@ -12,6 +12,7 @@ import { jjmm } from './directDerniere';
 import { ApercuEleveDirect } from './ApercuEleveDirect';
 import { TexteDirect } from './TexteDirect';
 import { FigureDirect } from './DirectFigures';
+import ChoixChapitreQuiz from './ChoixChapitreQuiz';
 
 // ====================================================
 //  CHOISIR SES QUESTIONS : l'écran de préparation d'une séance en direct (onglet « Questions en direct »).
@@ -85,12 +86,8 @@ export default function ComposerQuiz({ interactivesInitiales = [], chapitreIniti
         <input type="search" data-quiz-mot aria-label="Chercher un mot" placeholder="Chercher dans toute la banque : titrage…" value={mot} onChange={e => filtrer(() => setMot(e.target.value))} style={champ}/>
         <Puces nom="Niveau" data="data-quiz-niveau" valeur={niveau} options={[['', 'Tous'], ...niveaux.map(v => [v, v])]} onChange={v => { setNiveau(v); if (chap && v && niveauDe(chap) !== v) choisirChapitre(''); else setN(PAS); }}/>
         <Puces nom="Type de question" data="data-quiz-genre" valeur={genre} options={GENRES} onChange={v => filtrer(() => { setGenre(v); setSorte(''); })}/>
-        {genre === 'geste' && <select data-quiz-sorte aria-label="Quelle interactive" value={sorte} onChange={e => filtrer(() => setSorte(e.target.value))} style={champ}>
-          <option value="">Toutes les interactives</option>{Object.entries(TYPES).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-        </select>}
-        <select data-quiz-chapitre aria-label="Chapitre" value={chap} onChange={e => choisirChapitre(e.target.value)} style={champ}>
-          <option value="">Tous les chapitres</option>{chapitres.map(([id, nb]) => <option key={id} value={id}>{niveau ? '' : `${niveauDe(id)} · `}{nomChapitre(id)} ({nb})</option>)}
-        </select>
+        {genre === 'geste' && <Puces nom="Quelle interactive" data="data-quiz-sorte" valeur={sorte} options={[['', 'Toutes'], ...Object.entries(TYPES)]} onChange={v => filtrer(() => setSorte(v))}/>}
+        <ChoixChapitreQuiz valeur={chap} nomValeur={chap ? nomChapitre(chap) : ''} chapitres={chapitres.map(([id, nb]) => ({ id, nb, nom: nomChapitre(id), niveau: niveauDe(id) }))} niveaux={niveaux} grouper={!niveau} onChoisir={choisirChapitre}/>
         {B && <div data-quiz-chapitre-outils style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" data-quiz-hasard onClick={auHasard} style={{ ...stylePetitBouton(false, BLEU), minHeight: 44, flex: '1 1 150px' }}>Prendre {NB_EXPRESS} au hasard</button>
           {ratees.length > 0 && histo && <button type="button" data-ratees onClick={ajouterRatees} style={{ ...stylePetitBouton(false, '#c2410c'), minHeight: 44, flex: '1 1 150px' }}>Reprendre {ratees.length > 1 ? `les ${ratees.length} moins réussies` : 'la moins réussie'} du {jjmm(histo.t)}</button>}
