@@ -157,6 +157,7 @@ export function InteractifChapitre({ chap, prof }) {
           </li>)}
         </ul>
       </section>)}
+      <p style={{ margin: '10px 0 0' }}><a href={`${import.meta.env.BASE_URL}?sim=601`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: '#0b4f94', fontWeight: 800, fontSize: 14 }}>Toutes les questions interactives du site, rangées par type →</a></p>
       {e.essai && <Essai liste={e.essai.liste} i={e.essai.i} setI={e.aller} onFermer={e.fermer} prof={prof}/>}
     </div>);
 }
