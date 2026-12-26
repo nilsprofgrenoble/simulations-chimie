@@ -4,6 +4,8 @@ import { createPortal } from "react-dom";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, ARetenir, LigneMesure, IndiceDefi, Curseur } from "../commun";
 import { NB } from "./Distillation";
+import { PariDessine } from "../PariDessine";
+import { analyserPariConductimetrie } from "../pariModele";
 import { Pic } from "../Pictos";
 import * as M from "./conductimetrieModele";
 import { QCM_PARCOURS as Q } from "./conductimetrieQcm";
@@ -26,12 +28,20 @@ declarerDefis(SIM_ID, [['conc', 'Concentration d’un acide à partir de la cour
 const nbf = (v, d) => Number(v).toFixed(d).replace('.', ',');
 const COL = { bleu: '#0369a1', orange: '#b45309', vert: '#15803d', rouge: '#b91c1c', gris: '#64748b', violet: '#7c3aed' };
 const PRESET = { an: 'hcl', cA: 0.050, VB: 5, eau: 180 };
-const IDS = ['ions', 'lambda', 'kohl', 'acide', 'reaction', 'avant', 'apres', 'pente', 've', 'droites', 'conc', 'compo', 'faible', 'bilan'];
+const IDS = ['ions', 'lambda', 'kohl', 'acide', 'reaction', 'pari', 'avant', 'apres', 'pente', 've', 'droites', 'conc', 'compo', 'faible', 'bilan'];
 // état affiché à chaque étape du parcours : volume versé, partie déjà tracée de la courbe
-const SC_VB = { reaction: 0, avant: 5, apres: 15, pente: 20, ve: 20, droites: 10, conc: 10, compo: 15, faible: 5, bilan: 10 };
-const SC_VMAX = { reaction: 0, avant: 5, apres: 15, pente: 20, ve: 20, droites: 20, conc: 20, compo: 20, faible: 20, bilan: 20 };
+const SC_VB = { reaction: 0, pari: 0, avant: 5, apres: 15, pente: 20, ve: 20, droites: 10, conc: 10, compo: 15, faible: 5, bilan: 10 };
+const SC_VMAX = { reaction: 0, pari: 0, avant: 5, apres: 15, pente: 20, ve: 20, droites: 20, conc: 20, compo: 20, faible: 20, bilan: 20 };
 const yMaxDe = m => { const s = m <= 120 ? 25 : 50; return Math.ceil(m * 1.05 / s) * s; };
 const nbPoints = n => (n < 0.02 ? 0 : Math.max(1, Math.round(n / 0.1)));      // un point = 0,1 mmol, sans échelle affichée
+
+// ---------- pari dessiné : σ au cours du titrage (concentration de l'acide inconnue de l'élève) ----------
+const sigmaPari = VB => M.kohlrausch(M.composition({ analyte: 'hcl', cA: PRESET.cA, VB, Vinit: M.VA0 + PRESET.eau }).c);
+const TXT_PARI = {
+  avant: ['Au début', { juste: 'La conductivité diminue quand on commence à verser la soude.', monte: 'au début, σ diminue : des ions H₃O⁺ sont remplacés par des ions Na⁺, qui conduisent moins bien.', plat: 'au début, σ diminue nettement, puis atteint un minimum.' }],
+  apres: ['La fin', { juste: 'La conductivité remonte à la fin : la soude versée apporte des ions qui restent.', plat: 'à la fin, σ remonte : les ions HO⁻ et Na⁺ s’accumulent.', descend: 'à la fin, σ remonte : les ions HO⁻ et Na⁺ s’accumulent.' }],
+};
+const retoursPari = t => analyserPariConductimetrie(t, { yMax: 250 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 
 // ---------- formules (MathML) ----------
 const FKohl = <Formule><mi>σ</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>λ</mi><mi>i</mi></msub><mo>×</mo><msub><mi>c</mi><mi>i</mi></msub></Formule>;
@@ -82,6 +92,7 @@ export function SimulationConductimetrie() {
   useSignalerMode(mode);
   const [suiviC, noterC] = useCompteurDefi(), [suiviS, noterS] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
+  const [pari, setPari] = useEtatPersistant(CLE_GUIDE + '-pari', { t: null, revele: false });
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('conc');
   const [hypoOuv, setHypoOuv] = useState(false);
   const [vueTP, setVueTP] = useState(false);
@@ -146,6 +157,9 @@ export function SimulationConductimetrie() {
       tache: { type: 'qcm', q: 'Quels ions ne participent pas à la réaction de titrage (ions spectateurs) ?', ...Q.reaction,
         expl: 'La réaction H₃O⁺\u00a0+\u00a0HO⁻\u00a0→\u00a02\u00a0H₂O consomme seulement H₃O⁺ et HO⁻. Les ions Cl⁻ (de l’acide) et Na⁺ (de la soude) ne réagissent pas : ils restent en solution, mais leur quantité ou leur concentration change à cause de l’ajout de soude.',
         indice: 'Lisez l’équation de la réaction : quels ions y figurent ? Ceux qui n’y figurent pas sont spectateurs.' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe', focus: [],
+      texte: <>Vous allez verser la soude dans l’acide chlorhydrique et mesurer la conductivité σ. Avant de voir les mesures, <strong>dessinez</strong> l’allure de σ que vous prévoyez de 0 à 20{NB}mL de soude versés.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé à la courbe.' : 'Tracez votre pari sur le graphique, puis lancez le titrage' } },
     { id: 'avant', titre: 'Avant l’équivalence : σ diminue', focus: ['graphique', 'contrib'],
       texte: <>On a versé 5,0 mL de soude (point rouge). Le graphique trace σ en fonction du volume de soude versé, depuis le début ; les barres montrent la part de chaque ion dans σ.</>,
       tache: { type: 'qcm', q: 'Avant l’équivalence, pourquoi σ diminue-t-il quand on verse la soude ?', ...Q.avant,
@@ -438,7 +452,12 @@ export function SimulationConductimetrie() {
         <div className="cd-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'conc' ? suiviC : suiviS}/></div>}
           {dd && <div className="cd-col">{boxDefiEq}{boxDefiGraph}{boxDefiDonnees}</div>}
-          {!dd && <div className="cd-col">
+          {idE === 'pari' && <div style={styleBoite}><LigneEquation analyte="hcl"/>
+            <PariDessine cle={CLE_GUIDE + '-pari'} xMax={M.V_BURETTE} yMax={250} pasX={5} pasY={50} unX="mL" nomY="σ" unY="mS·m⁻¹" nomX="volume de soude versé (mL)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+              libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)} mL · σ ${nbf(y, 0)} mS·m⁻¹`}
+              conclusion="Pourquoi cette forme ? C’est ce que les étapes suivantes vont expliquer."
+              indice={<>Quels ions sont dans le bécher au départ ? Lesquels disparaissent quand on verse la soude, lesquels arrivent ? Conduisent-ils aussi bien les uns que les autres ?</>}/></div>}
+          {!dd && idE !== 'pari' && <div className="cd-col">
             <div className="cd-in">{boxScene}</div>
             {boxDonnees && <div className="cd-in">{boxDonnees}</div>}
             {boxBarres && <div className="cd-in">{boxBarres}</div>}

@@ -177,3 +177,12 @@ export function analyserPariTraction(t, { xMax }) {
   const apres = max - fin >= 4 && xDuMax <= 0.6 * xMax ? 'juste' : fin - quart > 8 ? 'monte' : 'plat';
   return constats([['depart', t[0] <= 10 && debut <= 30 ? 'juste' : 'haut'], ['montee', montee], ['apres', apres]]);
 }
+
+// Titrage conductimétrique d'un acide fort, concentration inconnue : la courbe descend, passe par un minimum, puis remonte.
+// La valeur de départ et la place du minimum ne sont pas jugées (elles dépendent de la concentration cherchée).
+export function analyserPariConductimetrie(t, { yMax }) {
+  const min = Math.min(...t), i = t.indexOf(min), milieu = i > 0.1 * (N - 1) && i < 0.9 * (N - 1);
+  const avant = milieu && t[0] - min >= 0.1 * yMax ? 'juste' : t[Math.round(0.3 * (N - 1))] > t[0] + 0.05 * yMax ? 'monte' : 'plat';
+  const apres = t[N - 1] - min >= 0.08 * yMax ? 'juste' : t[N - 1] < t[0] - 0.1 * yMax ? 'descend' : 'plat';
+  return [['avant', avant], ['apres', apres]].map(([cle, code]) => ({ cle, code, ok: code === 'juste' }));
+}
