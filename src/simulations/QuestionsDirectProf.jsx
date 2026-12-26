@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { PariDirectProf } from '../PariDirect';
+import { ACTIVITES, TYPES } from '../interactifListe';
+import { lireSeanceInteractive, ecrireSeanceInteractive, oublierSeanceInteractive } from '../seanceInteractive';
 import CatalogueInteractif, { Essai } from '../CatalogueInteractif';
 import { TYPES as TYPES_INTERACTIFS, activitesDuChapitre } from '../interactifListe';
 import { createPortal } from "react-dom";
@@ -660,6 +662,16 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     const s = await A.creerSeance(classeId, titre.trim() || 'Séance', false, avecCode); setSeance(s); setQuestions(await ajouterRatees(s));   // essai compris : l'étape « Choisir » se fait pour de vrai
     if (!essai) marquerDejaLance();
   });
+  // Séance faite des seules questions interactives choisies sur leur page (?sim=601) : séance sans question de la banque, lancées ensuite une par une
+  const [interactives, setInteractives] = useState(() => (essai ? [] : lireSeanceInteractive().cles.map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean)));
+  const montrerCarte = useCallback(el => el?.scrollIntoView?.({ block: 'center' }), []);   // on arrive de la page des questions : la carte est sous les yeux
+  const lancerInteractives = () => agir(async () => {
+    ecrireSeanceInteractive({ cles: interactives.map(a => a.cle), faites: [] });
+    const s = await A.creerSeance(classeId, 'Questions interactives', false, avecCode); setSeance(s); setQuestions([]); setFocusId(null);
+    marquerDejaLance();
+  });
+  const abandonnerInteractives = () => { oublierSeanceInteractive(); setInteractives([]); };
+  const oublierSiLancees = () => { if (lireSeanceInteractive().faites.length) abandonnerInteractives(); };   // fin de séance : la liste a servi
   // Séance express : un chapitre, un clic → séance nommée d'après le chapitre, 5 questions variées déjà rangées, prête à ouvrir
   const lancerExpress = () => agir(async () => {
     const B = BANQUE_DIRECT[chapExpress]; if (!B) return;
@@ -711,13 +723,13 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     if (!chap) return null;
     return phraseClasse(pctClasse(parChap[chap]), histo && histo.chap === chap ? pctClasse(histo.stats) : null);
   };
-  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { garderReussites(await statsSeance()); await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
+  const terminer = () => { if (!window.confirm('Terminer la séance ? Les élèves ne verront plus de question ; leurs étoiles et conseils seront calculés.')) return; agir(async () => { garderReussites(await statsSeance()); await A.terminerSeance(seance.id); if (essai) { marquerEssaiFait(); setEssaiFini(true); } else oublierSiLancees(); setSeance(null); setQuestions([]); setFocusId(null); setProjection(false); }); };
   const terminerEtClasser = () => {
     if (!essai && !window.confirm('Terminer la séance et afficher le classement ? Les élèves verront leur bilan sur leur téléphone.')) return;
     agir(async () => {
       const parChap = await statsSeance(); garderReussites(parChap);
       await A.terminerSeance(seance.id);
-      if (essai) marquerEssaiFait(); else noterEvenement('direct_classement');
+      if (essai) marquerEssaiFait(); else { noterEvenement('direct_classement'); oublierSiLancees(); }
       let lignes = []; try { lignes = await A.classementDe(seance.id); } catch { /* classement indisponible : écran de fin sans liste */ }
       setFinal({ lignes: lignes || [], seanceId: seance.id, classe: phraseDeLaClasse(parChap) }); setProjection(false);
     });
@@ -755,6 +767,19 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
     return (
       <>
       {!sansClasse && <CarteAvantLancer onEssai={() => onEssai(true)} occupe={occupe} dejaServeur={dejaLanceServeur} />}
+      {interactives.length > 0 && <section data-seance-interactive ref={montrerCarte} style={{ display: 'grid', gap: 10, maxWidth: 760, marginBottom: 14, padding: 'clamp(14px, 2.6vw, 22px)', background: '#f0fdf4', border: '2px solid #15803d', borderRadius: 18 }}>
+        <h3 style={{ margin: 0, fontFamily: "'Outfit', sans-serif", fontSize: 21, color: '#0c1a2e' }}>Vos {interactives.length > 1 ? `${interactives.length} questions interactives` : 'question interactive'}</h3>
+        <p style={{ margin: 0, fontSize: 14.5, color: GRIS, lineHeight: 1.45 }}>{sansClasse ? 'Vos élèves rejoignent avec le code à 6 chiffres.' : `Pour « ${classe.nom} »${avecCode ? ', avec un code en plus' : ''}.`} Ouvrez la séance, puis lancez les questions une par une.</p>
+        <ol style={{ margin: 0, paddingLeft: 22, fontSize: 14.5, lineHeight: 1.6 }}>
+          {interactives.map(a => <li key={a.cle}><b>{a.nom}</b> <span style={{ color: GRIS }}>· {TYPES[a.type]}</span></li>)}
+        </ol>
+        {erreur && <div role="alert" style={{ color: '#b91c1c', fontWeight: 700 }}>{erreur}</div>}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" data-ouvrir-interactives onClick={lancerInteractives} disabled={occupe} style={{ ...styleBouton(true, VERT), minHeight: 48 }}>Ouvrir la séance aux élèves</button>
+          <a href={`${import.meta.env.BASE_URL}?sim=601`} style={{ ...styleBouton(false, ACCENT), minHeight: 48, display: 'inline-flex', alignItems: 'center', textDecoration: 'none', boxSizing: 'border-box' }}>Modifier la liste</a>
+          <button type="button" onClick={abandonnerInteractives} style={{ ...styleBouton(false, GRIS), minHeight: 48 }}>Abandonner</button>
+        </div>
+      </section>}
       <section data-express style={{ display: 'grid', gap: 14, maxWidth: 760, padding: 'clamp(14px, 2.6vw, 22px)', background: '#fff', border: `2px solid ${ACCENT}`, borderRadius: 18 }}>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
           <span aria-hidden="true" style={{ flex: 'none', width: 52, height: 52, borderRadius: 15, background: '#eaf2fb', color: ACCENT, display: 'grid', placeItems: 'center' }}><Pic n={sansClasse ? 'qr' : 'direct'} t={32} /></span>
@@ -811,7 +836,7 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
       </section>
       <details data-interactives style={{ maxWidth: 760, margin: '14px 0', border: `1px solid ${KIT.bord}`, borderRadius: 14, background: '#fff', padding: '4px 14px' }}>
         <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 16, minHeight: 48, display: 'flex', alignItems: 'center' }}><Pic n="pencil"/>Questions interactives : essayer sans élèves</summary>
-        <p style={{ margin: '0 0 8px', color: GRIS, fontSize: 14, lineHeight: 1.45 }}>Montrer du doigt, dessiner une courbe, trouver une erreur. Pour les envoyer aux élèves, lancez d’abord une séance.</p>
+        <p style={{ margin: '0 0 8px', color: GRIS, fontSize: 14, lineHeight: 1.45 }}>Montrer du doigt, dessiner une courbe, trouver une erreur. <a href={`${import.meta.env.BASE_URL}?sim=601`} style={{ color: ACCENT, fontWeight: 800 }}>Pour les envoyer aux élèves, choisissez-les ici →</a></p>
         <div style={{ paddingBottom: 10 }}><CatalogueInteractif /></div>
       </details>
       <Brouillons liste={brouillons} onOuvrir={ouvrirBrouillon} onLancer={lancerBrouillon} onSupprimer={supprimerBrouillon} occupe={occupe} />
@@ -912,10 +937,10 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
             </li>);
         })}
       </ol>
-      {!questions.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
+      {!questions.length && !interactives.length && <p style={{ color: GRIS }}>Aucune question pour l’instant : piochez dans la banque ou ajoutez-en une ci-dessous.</p>}
       {/* Ajouter des questions : replié tant que la séance en a déjà (séance express), pour garder l'écran lisible */}
       {!essai && seanceId && <PariDirectProf key={seanceId} seanceId={seanceId} lanceurRef={lanceurInteractif} />}
-      {!essai && <details data-ajouter-questions open={!questions.length || undefined} style={{ margin: '4px 0 0' }}>
+      {!essai && <details data-ajouter-questions open={(!questions.length && !interactives.length) || undefined} style={{ margin: '4px 0 0' }}>
         <summary style={{ cursor: 'pointer', fontWeight: 800, color: ACCENT, fontSize: 15, padding: '8px 0' }}><Pic n="plus"/>Ajouter des questions (banque ou les vôtres)</summary>
         <BanqueDirect onLancerInteractif={essai ? undefined : cle => lanceurInteractif.current?.(cle)} chapitreInitial={expressFait ? chapExpress : chapitre} points={points} chapitrePoints={chapExpress} onAjouter={ajouterBanque} dejaPresentes={new Set(questions.map(x => x.enonce))} occupe={occupe} />
         <FormQuestion onAjouter={ajouter} occupe={occupe} />

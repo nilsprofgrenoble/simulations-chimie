@@ -489,6 +489,9 @@ export function SimulationSuiviProf({ naviguer }) {
   const [directCode, setDirectCode] = useState(false);   // onglet Questions en direct : séance avec la classe, ou avec un code (élèves sans compte)
   // séance avec code, sans classe (supabase/51) : élèves sans compte. Ouverte d'emblée quand on arrive de l'essai (« préparer ma séance »)
   const [seanceCode, setSeanceCode] = useState(() => premiereSeanceDemandee());
+  // arrivée depuis « Questions interactives » sans aucune classe : la séance avec code s'ouvre d'office
+  const [codeDoffice, setCodeDoffice] = useState(false);
+  if (!codeDoffice && directInit === 'interactives' && classesLues && !classes.length) { setCodeDoffice(true); setSeanceCode(true); }
   useEffect(() => { if (seanceCode) oublierPremiereSeance(); }, [seanceCode]);
   const { etat: defisProf, recharger: rechargerDefis } = useDefisProf(prof);
   useEffect(() => { if (prof && apercu) noterEvenement('voir_eleve'); }, [prof, apercu]);
