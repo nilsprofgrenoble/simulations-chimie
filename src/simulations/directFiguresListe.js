@@ -195,6 +195,7 @@ export const FIGURES_DIRECT = [
   ['doigt-pile-zn-cu', 'Pile Zn/Zn²⁺ et Cu/Cu²⁺ avec voltmètre, sans polarité ni sens indiqués'],
   ['doigt-distillation', 'Distillation simple sans thermomètre'],
   ['doigt-bromoethane', 'Schémas de Lewis du bromoéthane et de l’ion hydroxyde'],
+  ['doigt-volume-verse', 'Axe gradué du volume versé, de 0 à 30 mL'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];

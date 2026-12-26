@@ -23,7 +23,7 @@ for (const a of D.ACTIVITES_SIM) {
       assert.deepEqual(D.decoderCompo(a.D, D.coderCompo(a.D, c).map(x => Math.round(x * 1e6) / 1e6)), c);
     }
     const n = a.moment.ajouts, juste = M.attendu(a.D, n);
-    assert.equal(M.charge(a.D, juste), 0, a.cle); assert(M.total(juste) <= M.NB_PLACES);
+    if (!a.D.sansCharge) assert.equal(M.charge(a.D, juste), 0, a.cle); assert(M.total(juste) <= M.NB_PLACES);
     assert(M.retours(a.D, n, juste).every(j => j.code === 'juste'), a.cle);
     assert.deepEqual(M.compositionImage(M.film(a.D, n).images.at(-1)), Object.fromEntries(Object.entries(juste).filter(([, x]) => x)), a.cle);
     const b = D.bilanInvisible(a, [D.coderCompo(a.D, juste), D.coderCompo(a.D, juste), D.coderCompo(a.D, {})]);

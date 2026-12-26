@@ -61,7 +61,7 @@ export function juger(D, ajouts, c) {
     poser('reaction', p ? p.code : 'juste', { k: p?.k, reste });
   }
   const q = charge(D, c);
-  poser('neutralite', total(c) === 0 ? 'vide' : q === 0 ? 'juste' : 'charge', { q });
+  if (!D.sansCharge) poser('neutralite', total(c) === 0 ? 'vide' : q === 0 ? 'juste' : 'charge', { q });
   return res;
 }
 export const reussi = js => js.every(j => j.ok);
@@ -141,7 +141,9 @@ export function film(D, ajouts) {
       const pris = cles(D.reactifs).map(k => ents.filter(e => e.k === k && e.vu).slice(0, D.reactifs[k]));
       if (!pris.every((l, j) => l.length === D.reactifs[cles(D.reactifs)[j]])) break;
       const lot = pris.flat(), fixe = lot[0], [mx, my] = PLACES[fixe.p];
-      lot.forEach((e, j) => { e.x = mx + (j - (lot.length - 1) / 2) * 26; e.y = my; });
+      // à plus de trois, les entités qui réagissent se regroupent sur des rangées de trois, à l'intérieur du bécher
+      if (lot.length > 3) lot.forEach((e, j) => { e.x = Math.max(65, Math.min(155, mx)) + (j % 3 - 1) * 38; e.y = Math.max(90, Math.min(160, my)) + Math.floor(j / 3) * 30; });
+      else lot.forEach((e, j) => { e.x = mx + (j - (lot.length - 1) / 2) * 26; e.y = my; });
       rendre(i);
       lot.forEach(retirer);
       const nes = cles(D.produits).flatMap(k => Array.from({ length: D.produits[k] }, () => poser(k)));
