@@ -16,4 +16,8 @@ const { PARI: T } = await import('./pariTensio.js');
 const okT = t => T.retours(t).every(r => r.ok);
 assert(okT(tracer(T, T.reference)) && okT(tracer(T, T.reference, 0.015)), 'tensio : la vraie courbe doit réussir');
 for (const f of [c => 60 * c, () => 500, c => (c < 8 ? 80 * c : 640), c => (c < 16 ? 50 * c : 800 + 10 * (c - 16))]) assert(!okT(tracer(T, f)), 'tensio : un tracé faux doit échouer');
+const { PARI: S } = await import('./pariMilieux.js');
+const okS = t => S.retours(t).every(r => r.ok);
+assert(okS(tracer(S, S.reference)) && okS(tracer(S, S.reference, 0.015)), 'milieux : la vraie courbe doit réussir');
+for (const f of [r => 2.18 * r, () => 5, r => 22 - 2 * r, r => 0.6 * r * r + 5]) assert(!okS(tracer(S, f)), 'milieux : un tracé faux doit échouer');
 console.log('paris sans simulation : OK');
