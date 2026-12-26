@@ -9,10 +9,11 @@ export * from './directCalculs';
 const REP = { Prefer: 'return=representation' };
 // Séance sans classe (supabase/51, « avec code ») : classe_id vide ; le serveur ne montre que les séances de l'enseignant connecté
 const filtreClasse = classeId => (classeId ? `classe_id=eq.${classeId}` : 'classe_id=is.null');
-export const seanceActive = async classeId => (await rest(`direct_seances?select=id,titre,cree_le,avec_code,code&${filtreClasse(classeId)}&active=eq.true`))[0] || null;
-export const creerSeance = async (classeId, titre, brouillon = false, avecCode = false) => (await rest('direct_seances', { method: 'POST', corps: { classe_id: classeId || null, titre, ...(brouillon ? { preparee: true } : {}), ...(avecCode || !classeId ? { avec_code: true } : {}) }, entetes: REP }))[0];
+export const seanceActive = async classeId => (await rest(`direct_seances?select=id,titre,cree_le,avec_code,code,interactives&${filtreClasse(classeId)}&active=eq.true`))[0] || null;
+// interactives (supabase/91) : clés des questions interactives choisies, gardées avec la séance
+export const creerSeance = async (classeId, titre, brouillon = false, avecCode = false, interactives = []) => (await rest('direct_seances', { method: 'POST', corps: { classe_id: classeId || null, titre, ...(brouillon ? { preparee: true } : {}), ...(avecCode || !classeId ? { avec_code: true } : {}), ...(interactives.length ? { interactives } : {}) }, entetes: REP }))[0];
 // Séances préparées à l'avance (supabase/31) : invisibles des élèves tant qu'elles ne sont pas lancées
-export const seancesPreparees = classeId => rest(`direct_seances?select=id,titre,cree_le,preparee,prevue_le,direct_questions(count)&${filtreClasse(classeId)}&preparee=eq.true&order=prevue_le.asc.nullslast,cree_le.asc`);
+export const seancesPreparees = classeId => rest(`direct_seances?select=id,titre,cree_le,preparee,prevue_le,interactives,direct_questions(count)&${filtreClasse(classeId)}&preparee=eq.true&order=prevue_le.asc.nullslast,cree_le.asc`);
 export const lancerSeance = async id => (await rest(`direct_seances?id=eq.${id}`, { method: 'PATCH', corps: { preparee: false }, entetes: REP }))[0];
 export const majSeance = async (id, corps) => (await rest(`direct_seances?id=eq.${id}`, { method: 'PATCH', corps, entetes: REP }))[0];
 export const supprimerSeance = id => rest(`direct_seances?id=eq.${id}`, { method: 'DELETE' });
@@ -51,13 +52,15 @@ export const seancesTerminees = async classeId => {
 export const conserverSeance = (id, conservee) => majSeance(id, { conservee });
 export const supprimerSeances = ids => rest(`direct_seances?id=in.(${ids.join(',')})`, { method: 'DELETE' });
 export async function copierSeance(classeId, source, titre) {
-  const nouvelle = await creerSeance(classeId, titre.slice(0, 80), true);
+  const [origine] = await rest(`direct_seances?select=interactives&id=eq.${source}`);
+  const interactives = origine?.interactives || [];
+  const nouvelle = await creerSeance(classeId, titre.slice(0, 80), true, false, interactives);
   const qs = await questionsDe(source);
   for (const q of qs) {
     await ajouterQuestion(nouvelle.id, { type: q.type, enonce: q.enonce, donnee: q.donnee, choix: q.choix, bonne: q.bonne, attendue: q.attendue, tol_rel: q.tol_rel, tol_abs: q.tol_abs,
       unite: q.unite, explication: q.explication, figure: q.figure, chapitre: q.chapitre, theme: q.theme, ordre: q.ordre });
   }
-  return { seance: nouvelle, nb: qs.length };
+  return { seance: nouvelle, nb: qs.length + interactives.length };
 }
 export const bilansDeSeance = seanceId => rest(`direct_bilans?select=user_id,nb_questions,nb_repondues,nb_justes,etoiles,temps_justes_s&seance_id=eq.${seanceId}`);
 export const conseilsDeSeance = seanceId => rest(`direct_a_revoir?select=id,user_id,chapitre,theme,nb_reponses,nb_ratees,retire&seance_id=eq.${seanceId}&order=id.asc`);
