@@ -3,6 +3,7 @@ import { KIT, styleBouton, stylePetitBouton } from '../commun';
 import { Essai } from '../CatalogueInteractif';
 import { TYPES, ACTIVITES } from '../interactifListe';
 import { useSession, estProf } from '../serveur';
+import { lireSeanceInteractive, ecrireSeanceInteractive } from '../seanceInteractive';
 
 // ====================================================
 //  TOUTES les questions interactives du site, rangées par TYPE (pas par chapitre) : ?sim=601, menu « Mes outils ».
@@ -22,6 +23,15 @@ export function SimulationInteractives() {
   const session = useSession();
   const [type, setType] = useState(() => (TYPES[adresse().get('type')] ? adresse().get('type') : ''));
   const [niveau, setNiveau] = useState(''), [essai, setEssai] = useState(null);
+  const prof = estProf(session);
+  const [choisies, setChoisies] = useState(() => lireSeanceInteractive().cles);
+  const garder = cles => { setChoisies(cles); ecrireSeanceInteractive({ cles, faites: [] }); };
+  const basculer = cle => garder(choisies.includes(cle) ? choisies.filter(c => c !== cle) : [...choisies, cle]);
+  // vers le suivi de classe, onglet « Questions en direct » (SuiviProf.jsx lit « direct-preset »)
+  const preparer = () => {
+    try { window.sessionStorage.setItem('direct-preset', 'interactives'); } catch { /* on arrive sur la vue d’ensemble */ }
+    window.location.assign(`${import.meta.env.BASE_URL}?sim=40`);
+  };
   const fermer = useCallback(() => setEssai(null), []), aller = useCallback(i => setEssai(e => ({ ...e, i })), []);
   const duNiveau = ACTIVITES.filter(a => !niveau || a.niveaux.includes(niveau));
   const groupes = Object.keys(TYPES).filter(k => !type || k === type).map(k => ({ k, liste: duNiveau.filter(a => a.type === k) })).filter(g => g.liste.length);
@@ -30,6 +40,7 @@ export function SimulationInteractives() {
   return (
     <div data-page-interactives style={{ maxWidth: 760, margin: '0 auto', textAlign: 'left', display: 'grid', gap: 12, color: KIT.txt }}>
       <p style={{ margin: 0, lineHeight: 1.5, color: KIT.txt2 }}>La correction s’affiche tout de suite, et rien n’est enregistré.</p>
+      <p data-aide-seance-interactive style={{ margin: 0, lineHeight: 1.5, color: KIT.txt }}>{prof ? <><b>Pour vos élèves :</b> touchez « Choisir » sur les questions voulues, puis « Préparer la séance » en bas.</> : 'Enseignants : connectez-vous pour choisir des questions et les lancer en direct à votre classe.'}</p>
       <div role="group" aria-label="Type de question" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {puce('', 'Tous les types', duNiveau.length)}
         {Object.entries(TYPES).map(([k, t]) => puce(k, t, duNiveau.filter(a => a.type === k).length))}
@@ -52,10 +63,16 @@ export function SimulationInteractives() {
           {liste.map((a, i) => <li key={a.id} data-activite={a.type} style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between', border: `1px solid ${KIT.bord}`, borderRadius: 10, padding: '6px 10px', background: '#fff' }}>
             <span style={{ flex: 1, minWidth: 0, lineHeight: 1.4 }}><b style={{ fontSize: 15 }}>{a.nom}</b><br/><span style={{ fontSize: 13.5, color: KIT.txt2 }}>{a.niveaux.join(', ')}</span></span>
             <button type="button" data-essayer onClick={() => setEssai({ liste, i })} style={{ ...stylePetitBouton(false), minHeight: 44, flex: 'none' }}>Essayer</button>
+            {prof && <button type="button" data-choisir aria-pressed={choisies.includes(a.cle)} onClick={() => basculer(a.cle)} style={{ ...stylePetitBouton(choisies.includes(a.cle), '#15803d'), minHeight: 44, flex: 'none' }}>{choisies.includes(a.cle) ? '✓ Choisie' : 'Choisir'}</button>}
           </li>)}
         </ul>
       </section>)}
       {!groupes.length && <p style={{ margin: 0, color: KIT.txt2 }}>Aucune question de ce type à ce niveau pour l’instant.</p>}
-      {essai && <Essai liste={essai.liste} i={essai.i} setI={aller} onFermer={fermer} prof={estProf(session)}/>}
+      {prof && choisies.length > 0 && <div data-barre-seance style={{ position: 'sticky', bottom: 64, zIndex: 20, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', padding: 10, borderRadius: 14, background: '#f0fdf4', border: '2px solid #15803d' }}>
+        <b style={{ flex: '1 1 120px' }}>{choisies.length} question{choisies.length > 1 ? 's' : ''} choisie{choisies.length > 1 ? 's' : ''}</b>
+        <button type="button" data-vider onClick={() => garder([])} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Tout retirer</button>
+        <button type="button" data-preparer-seance onClick={preparer} style={{ ...styleBouton(true, '#15803d'), minHeight: 44 }}>Préparer la séance</button>
+      </div>}
+      {essai && <Essai liste={essai.liste} i={essai.i} setI={aller} onFermer={fermer} prof={prof}/>}
     </div>);
 }

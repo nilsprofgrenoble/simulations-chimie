@@ -7,6 +7,8 @@ import { PariDessine } from './PariDessine';
 import ParisClasse from './ParisClasse';
 import { DoigtClasse, DoigtEleve } from './DoigtDirect';
 import CatalogueInteractif from './CatalogueInteractif';
+import { ACTIVITES, TYPES } from './interactifListe';
+import { lireSeanceInteractive, ecrireSeanceInteractive } from './seanceInteractive';
 import { doigtDe } from './doigtListe';
 import { activiteDe } from './directModele';
 import { SimClasse, SimEleve } from './DirectSim';
@@ -48,6 +50,14 @@ function Ecran({ seanceId, id, cle, onFermer }) {
 
 export function PariDirectProf({ seanceId, lanceurRef }) {
   const [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
+  // les questions choisies sur la page « Questions interactives », à lancer une par une
+  const [liste, setListe] = useState(lireSeanceInteractive);
+  const choisies = liste.cles.map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean);
+  const suivante = choisies.find(a => !liste.faites.includes(a.cle));
+  const noterFaite = cle => setListe(l => {
+    if (!l.cles.includes(cle) || l.faites.includes(cle)) return l;
+    const n = { ...l, faites: [...l.faites, cle] }; ecrireSeanceInteractive(n); return n;
+  });
   // un pari déjà lancé (page rechargée) : on le retrouve
   useEffect(() => {
     let vivant = true;
@@ -56,7 +66,7 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
   }, [seanceId]);
   const lancer = async cle => {
     setMsg(''); setOccupe(true);
-    try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); }
+    try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); noterFaite(cle); }
     catch (e) { setMsg(e?.message || 'Activité non lancée, réessayez.'); }
     setOccupe(false);
   };
@@ -78,6 +88,18 @@ export function PariDirectProf({ seanceId, lanceurRef }) {
           <button type="button" onClick={terminer} style={{ ...styleBouton(false), minHeight: 44 }}>Terminer</button>
         </div>
       </>}
+      {choisies.length > 0 && <div data-liste-seance style={{ display: 'grid', gap: 6 }}>
+        <span style={{ fontWeight: 800, fontSize: 14.5, color: KIT.txt }}>Vos questions choisies ({choisies.filter(a => liste.faites.includes(a.cle)).length} sur {choisies.length} lancées)</span>
+        {suivante && <button type="button" data-lancer-suivante onClick={() => lancer(suivante.cle)} disabled={occupe} style={{ ...styleBouton(true, '#15803d'), minHeight: 48 }}>Lancer la question suivante</button>}
+        <ol style={{ margin: 0, paddingLeft: 22, display: 'grid', gap: 6 }}>
+          {choisies.map(a => <li key={a.cle}>
+            <span style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ flex: 1, minWidth: 0, fontSize: 14, lineHeight: 1.4 }}><b>{a.nom}</b><br/><span style={{ color: KIT.txt2 }}>{TYPES[a.type]}{liste.faites.includes(a.cle) ? ' · lancée' : ''}</span></span>
+              <button type="button" onClick={() => lancer(a.cle)} disabled={occupe} style={{ ...stylePetitBouton(false), minHeight: 44, flex: 'none' }}>{liste.faites.includes(a.cle) ? 'Relancer' : 'Lancer'}</button>
+            </span>
+          </li>)}
+        </ol>
+      </div>}
       <details data-choisir-interactif>
         <summary style={{ cursor: 'pointer', fontWeight: 800, color: '#0b4f94', fontSize: 15, minHeight: 44, display: 'flex', alignItems: 'center' }}>{enCours ? 'Lancer une autre question' : 'Choisir et lancer (montrer du doigt, dessiner une courbe…)'}</summary>
         <CatalogueInteractif onLancer={lancer} occupe={occupe}/>
