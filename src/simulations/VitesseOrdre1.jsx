@@ -3,6 +3,8 @@ import { useState, useMemo } from "react";
 import { Formule, cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, Curseur, LigneMesure, IndiceDefi } from "../commun";
 import { NB } from "./Distillation";
+import { PariDessine } from "../PariDessine";
+import { analyserPariCinetique } from "../pariModele";
 import { Pic } from "../Pictos";
 import * as M from "./vitesseOrdre1Modele";
 import { SvgMontage, SvgVitesse, SvgLoiOrdre1, SvgTestOrdre1, SvgIntervalle } from "./vitesseOrdre1Schemas";
@@ -23,6 +25,14 @@ const melange = t => { const a = [...t]; for (let i = a.length - 1; i > 0; i--) 
 const nouvelleGraine = () => 1 + Math.floor(Math.random() * 900000);
 const PRESET = { type: 'A', c0: M.C0_DEFAUT, k: M.K_DEFAUT, t: 0, tang: false, sigma: 0, graine: 7, dt: 4, sel: 0, niv: false, modele: false };
 const SIGMA_GUIDE = 0.4, SIGMA_DEFI = 0.3;
+// ---------- pari dessiné : [RCl] au cours du temps ----------
+const cPari = t => M.conc({ type: 'A', c0: M.C0_DEFAUT, k: M.K_DEFAUT }, t);
+const TXT_PARI = {
+  depart: ['Le départ', { juste: 'La courbe part de 40 mmol/L.', haut: 'à t = 0, [RCl] vaut 40 mmol/L.', bas: 'à t = 0, [RCl] vaut 40 mmol/L.' }],
+  allure: ['L’allure', { juste: '[RCl] diminue vite au début, puis de plus en plus lentement.', droite: '[RCl] ne diminue pas régulièrement : la baisse est rapide au début, puis de plus en plus lente.', inverse: 'la baisse est la plus rapide au début, quand il reste beaucoup de réactif.', monte: 'RCl est un réactif : il disparaît, sa concentration diminue.' }],
+  fin: ['La fin', { juste: 'Presque tout le réactif finit par disparaître.', haut: 'la transformation est totale : [RCl] finit proche de zéro.' }],
+};
+const retoursPari = t => analyserPariCinetique(t, { c0: 40, xMax: 20 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 const COL = { bleu: '#0369a1', orange: '#b45309', vert: '#15803d', rouge: '#b91c1c', gris: '#64748b', violet: '#6d28d9' };
 const Sub = ({ children }) => <tspan baselineShift="sub" fontSize="0.75em">{children}</tspan>;
 const cadreGraphe = { width: '100%', display: 'block', background: 'white', borderRadius: 8, border: `1px solid ${KIT.bord}` };
@@ -139,6 +149,7 @@ export function SimulationVitesseOrdre1() {
   const [parcBrut, setParc] = useEtatPersistant(CLE_GUIDE + '-parcours-choix', 1);
   const parc = [1, 2, 3].includes(parcBrut) ? parcBrut : 1;
   const guide = [g1, g2, g3][parc - 1], setGuide = [setG1, setG2, setG3][parc - 1];
+  const [pari, setPari] = useEtatPersistant(CLE_GUIDE + '-pari', { t: null, revele: false });
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('vit');
   const [hypoOuv, setHypoOuv] = useState(false), [pyOuv, setPyOuv] = useState(false), [optOuv, setOptOuv] = useState(false), [revoirScene, setRevoirScene] = useState(false);
   const [ti, setTi] = useState(PRESET);
@@ -147,7 +158,7 @@ export function SimulationVitesseOrdre1() {
   const setT = f => setTi(s => ({ ...s, ...f }));
 
   // ---------- étapes du parcours ----------
-  const ORDRE_PARC = [['montage', 'courbe', 'deltac', 'signe', 'tangente', 'pente', 'pente12', 'diminue', 'bilan1'],
+  const ORDRE_PARC = [['montage', 'pari', 'courbe', 'deltac', 'signe', 'tangente', 'pente', 'pente12', 'diminue', 'bilan1'],
     ['demi', 'demi2', 'demi3', 'vc', 'kconst', 'ln', 'bilan2'],
     ['compB', 'conclB', 'bruit', 'bravo']];
   const IDS = ORDRE_PARC[parc - 1];
@@ -198,6 +209,9 @@ export function SimulationVitesseOrdre1() {
       tache: { type: 'qcm', q: 'Pourquoi la conductimétrie convient-elle pour suivre cette transformation ?', options: ['la conductivité augmente, car des ions H₃O⁺ et Cl⁻ se forment quand RCl disparaît', 'la conductivité diminue, car le réactif RCl, qui conduisait le courant, disparaît', 'la conductivité ne change pas : elle sert seulement à contrôler la température'], bonne: 0,
         expl: 'RCl est une molécule neutre : elle ne conduit pas le courant. La transformation forme des ions (un H₃O⁺ et un Cl⁻ pour chaque RCl consommé) : la conductivité augmente avec leur concentration. Après étalonnage, on en déduit la concentration c(t) du réactif, qui est la grandeur étudiée dans la suite.',
         indice: 'Cherchez les espèces chargées dans l’équation : qui permet le passage du courant dans une solution ?' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe', focus: [],
+      texte: <>Au départ, la concentration du réactif est [RCl]<sub>0</sub> = 40{NB}mmol·L⁻¹. Avant de voir les mesures, <strong>dessinez</strong> l’allure de [RCl] que vous prévoyez pendant 20{NB}min.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé aux mesures.' : 'Tracez votre pari sur le graphique, puis lancez le suivi' } },
     { id: 'courbe', titre: 'La courbe c = f(t)', focus: ['courbe', 'mesures'],
       texte: <>Après étalonnage du conductimètre, on connaît la concentration <em>c</em> du réactif RCl à chaque instant : un point toutes les 0,5{NB}min. Le curseur de temps déplace le point orange ; la ligne « Mesures » donne <em>t</em> et <em>c</em>. Placez le curseur à <em>t</em> = 4,0{NB}min.</>,
       tache: { type: 'action', ok: Math.abs(ti.t - 4) < 0.05, label: 'Placer le curseur à 4,0 min', faire: () => setT({ t: 4 }), consigne: 'Réglez le temps sur 4,0 min' } },
@@ -615,7 +629,12 @@ plt.tight_layout(); plt.show()`;
           <CarteParcours rang={parc} total={3} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={finParcours}/></div> : enDefi ? <div className="vo-carte">{panneauHypo}</div> : null}
         <div className="vo-main">
           {enDefi && defi && <div style={{ ...styleBoite, marginBottom: 12 }}>{voletDefi}<SuiviDefi cle={`${SIM_ID}:defi.${defi.type}`} etat={defi.type === 'vit' ? suiviV : suiviO}/></div>}
-          {dd ? <div style={{ ...styleBoite, marginBottom: 12 }}>{equation}</div> : <div style={{ marginBottom: 12 }}>{sceneBox}</div>}
+          {idE === 'pari' ? <div style={styleBoite}>{equation}
+            <PariDessine cle={CLE_GUIDE + '-pari'} xMax={20} yMax={50} pasX={5} pasY={10} unX="min" nomY="[RCl]" unY="mmol/L" nomX="temps (min)" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
+              libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${nbf(t, 1)} min · ${nbf(y, 1)} mmol/L`}
+              conclusion="La forme de cette courbe renseigne sur la vitesse de la réaction : c’est la suite du parcours."
+              indice={<>Que devient le réactif ? La réaction va-t-elle aussi vite quand il en reste peu ?</>}/></div>
+            : dd ? <div style={{ ...styleBoite, marginBottom: 12 }}>{equation}</div> : <div style={{ marginBottom: 12 }}>{sceneBox}</div>}
           <div className={`vo-pri${!enExplore ? ' pile' : ''}`}>
             {graphiqueCourbe && <div className="vo-in">{graphiqueCourbe}</div>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

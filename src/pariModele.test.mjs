@@ -97,3 +97,16 @@ assert.equal(juge(P.analyserPariSigma, so, 25, ref), 'juste,juste,juste');
 assert.equal(juge(P.analyserPariSigma, so, 25, v => (v < 17.5 ? 52 - v * 0.3 : 47 + 4 * (v - 17.5))), 'juste,juste,juste');
 assert.equal(juge(P.analyserPariPot, po, 25, E), 'juste,juste,juste');
 console.log('pariModele : OK');
+
+// Conductimétrie d'un acide fort (forme seule)
+{
+  const sig = v => (v < 10 ? 213 - 15 * v : 63 + 11.4 * (v - 10));
+  const tr = Array.from({ length: P.N }, (_, i) => sig(i / (P.N - 1) * 20));
+  const code = t => P.analyserPariConductimetrie(t, { yMax: 250 }).map(c => c.code).join(',');
+  assert.equal(code(tr), 'juste,juste');
+  assert.equal(code(tr.map((v, i) => v + (i % 2 ? 4 : -4))), 'juste,juste');           // trait tremblé
+  assert.equal(code(tr.map((_, i) => 60 + i)), 'monte,juste');
+  assert.equal(code(tr.map(() => 100)), 'plat,plat');
+  assert.equal(code(tr.map((_, i) => 200 - i)), 'plat,descend');
+}
+console.log('pariModele conductimétrie : OK');

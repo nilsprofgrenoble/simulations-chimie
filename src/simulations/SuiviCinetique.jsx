@@ -3,6 +3,8 @@ import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section,
   BoutonsModes, ORANGE_GUIDE, avecIndices, lireNombre, proche, ARetenir, IndiceDefi, Frac } from "../commun";
 import { NB } from "./Distillation";
+import { PariDessine } from "../PariDessine";
+import { analyserPariCinetique } from "../pariModele";
 import { Pic } from "../Pictos";
 import * as M from "./suiviCinetiqueModele";
 import { QCM } from "./suiviCinetiqueQcm";
@@ -26,8 +28,17 @@ const puces = { margin: '6px 0 0', paddingLeft: 18, lineHeight: 1.6 };
 const liste = { margin: 0, paddingLeft: 20, fontSize: 14, color: KIT.txt, lineHeight: 1.6 };
 const lbl = { fontSize: 14, color: KIT.txt, lineHeight: 1.5 };
 const lnAA0 = <>ln(<Frac haut={<>[A]</>} bas={<>[A]₀</>} />)</>;
-const IDS = ['suivi', 'origine', 'beer', 'tableau', 'test0', 'test1', 'k1', 'th1', 'meth3', 'ordreS', 'kS', 'court', 'bilan'];
+const IDS = ['suivi', 'pari', 'origine', 'beer', 'tableau', 'test0', 'test1', 'k1', 'th1', 'meth3', 'ordreS', 'kS', 'court', 'bilan'];
 const G = M.GUIDE, R = M.REACTIONS.col, S = M.REACTIONS.S;
+// ---------- pari dessiné : concentration du colorant (µmol/L) au cours du temps (min) ----------
+const cPari = t => R.c0 * 1e6 * Math.exp(-R.k * t);
+const TXT_PARI = {
+  depart: ['Le départ', { juste: 'La courbe part de 10 µmol/L.', haut: 'à t = 0, la concentration vaut 10 µmol/L.', bas: 'à t = 0, la concentration vaut 10 µmol/L.' }],
+  allure: ['L’allure', { juste: 'la concentration diminue vite au début, puis de plus en plus lentement.', droite: 'la concentration ne diminue pas régulièrement : la baisse est rapide au début, puis de plus en plus lente.', inverse: 'la baisse est la plus rapide au début, quand il reste beaucoup de réactif.', monte: 'on suit un réactif : il disparaît, sa concentration diminue.' }],
+  fin: ['La fin', { juste: 'Presque tout le réactif finit par disparaître.', haut: 'le réactif suivi est limitant : sa concentration finit proche de zéro.' }],
+};
+const retoursPari = t => analyserPariCinetique(t, { c0: 10, xMax: 60 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
+
 const A0 = G.pts[0].A, A30 = G.p30.A, A10 = G.p10.A;
 const S0 = G.ptsS[0], S30 = G.ptsS.find(p => p.t === 30);
 const KS2 = (S0.c - S30.c) / 30;
@@ -43,6 +54,7 @@ export function SimulationSuiviCinetique() {
   const [suiviA, noterA] = useCompteurDefi(), [suiviB, noterB] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [fait, setFait] = useEtatPersistant('suivi-cinetique-faits', {});
+  const [pari, setPari] = useEtatPersistant(CLE_GUIDE + '-pari', { t: null, revele: false });
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('ordre');
   const [ouv, setOuv] = useState({});
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
@@ -57,6 +69,9 @@ export function SimulationSuiviCinetique() {
       texte: <>Pour <strong>déterminer l’ordre</strong> d’une réaction, il faut mesurer la concentration d’un réactif au cours du temps : c’est un <strong>suivi cinétique</strong>. On suit ici la décoloration du <strong>bleu patenté</strong> par l’eau de Javel en grand excès. Le bleu patenté est la seule espèce colorée : on mesure l’<strong>absorbance A</strong> de la solution avec un spectrophotomètre réglé à <strong>λ = 638 nm</strong>, la longueur d’onde où le colorant absorbe le plus (une lumière rouge orangé, complémentaire du bleu).</>,
       tache: { type: 'qcm', q: 'Pourquoi régler le spectrophotomètre à 638 nm ?', ...QCM.lambda,
         expl: 'À 638 nm, le colorant absorbe le plus : une petite variation de concentration donne la plus grande variation d’absorbance, la mesure est la plus précise.', indice: 'Une solution bleue absorbe surtout la couleur complémentaire du bleu, et pas le bleu lui-même.' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe', focus: ['scene'],
+      texte: <>Au mélange (t = 0), la concentration du bleu patenté est de 10{NB}µmol/L. L’eau de Javel est en grand excès. Avant de voir les mesures, <strong>dessinez</strong> l’allure de la concentration du colorant que vous prévoyez pendant 60{NB}min.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé aux mesures.' : 'Tracez votre pari sur le graphique, puis lancez le suivi' } },
     { id: 'origine', titre: 'L’origine des temps', focus: ['scene'],
       texte: <>Le logiciel a démarré l’enregistrement <strong>avant</strong> que les réactifs soient mélangés dans la cuve : les premiers points forment un <strong>palier</strong>, puis l’absorbance diminue. Pour exploiter les mesures, il faut choisir la bonne origine des temps, t = 0.</>,
       tache: { type: 'qcm', q: 'Où faut-il placer l’origine des temps t = 0 ?', ...QCM.origine,
@@ -156,7 +171,11 @@ export function SimulationSuiviCinetique() {
     }
   };
   const SC = sceneDe(idEtape);
-  const scene = SC && (
+  const scene = idEtape === 'pari' ? <div style={{ ...styleBoite, ...cadre('scene') }}>
+      <PariDessine cle={CLE_GUIDE + '-pari'} xMax={60} yMax={12} pasX={10} pasY={2} unX="min" nomY="concentration" unY="µmol/L" nomX="temps (min)" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
+        libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${nbf(t, 0)} min · ${nbf(y, 1)} µmol/L`}
+        conclusion="La forme de cette courbe renseigne sur l’ordre de la réaction : c’est la suite du parcours."
+        indice={<>La solution est bleue au départ. Que devient sa couleur ? La réaction va-t-elle aussi vite quand il reste peu de colorant ?</>}/></div> : SC && (
     <div style={{ ...styleBoite, ...cadre('scene') }}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>{SC.t}</div>
       {SC.e}

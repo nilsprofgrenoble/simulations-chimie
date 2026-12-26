@@ -13,6 +13,6 @@ export function PariPapier({ xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX = gr
     {suite(yMax, pasY).map(v => <g key={`d${v}`}><line x1={mx} y1={Y(v)} x2={W - dr} y2={Y(v)} stroke="#dbe4ee"/><text x={mx - 8} y={Y(v) + 6} fontSize="17" textAnchor="end" fill="#334155">{grad(v)}</text></g>)}
     <path d={`M${mx},${my}V${bas}H${W - dr}`} fill="none" stroke="#64748b" strokeWidth="1.6"/>
     <text x={(mx + W - dr) / 2} y={H - 11} fontSize="17" textAnchor="middle" fill="#334155">{nomX}</text>
-    <text x="16" y={(my + bas) / 2} fontSize="17" fill="#334155" transform={`rotate(-90 16 ${(my + bas) / 2})`} textAnchor="middle">{nomY}{unY ? ` (${unY})` : ''}</text>
+    <text x={yMax >= 100 ? 12 : 16} y={(my + bas) / 2} fontSize="17" fill="#334155" transform={`rotate(-90 ${yMax >= 100 ? 12 : 16} ${(my + bas) / 2})`} textAnchor="middle">{nomY}{unY ? ` (${unY})` : ''}</text>
   </>);
 }

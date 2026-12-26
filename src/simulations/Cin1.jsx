@@ -3,6 +3,8 @@ import { useState } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, ORANGE_GUIDE, Curseur, lireNombre } from "../commun";
 import { Pic } from "../Pictos";
 import * as M from "./cin1Modele";
+import { PariDessine } from "../PariDessine";
+import { analyserPariCinetique } from "../pariModele";
 import { Suivi, Tableur, Tubes, COUL, CarteVitesse, CarteTableur, CarteDemi, CarteFacteurs, CarteCatalyse } from "./Cin1Scene";
 import { Chips, StyleAnim } from "./exploAnim";
 import Cuve from "./Cin1Cuve";
@@ -29,6 +31,15 @@ const EQ = <><span style={{ whiteSpace: 'nowrap' }}>CV⁺(aq) + HO⁻(aq)</span>
 const K0 = M.kDe(), K2 = M.kDe(0.020), TAB = M.tableau(K0), U = 'µmol·L⁻¹·s⁻¹';
 const v400 = M.vitesse(400, K0), vTab = M.vitesseApprochee(TAB, 2), th0 = M.tDemi(K0), th2 = M.tDemi(K2);
 const tMaxDe = k => Math.max(400, Math.ceil(4 * M.tDemi(k) / 100) * 100);
+
+// ---------- pari dessiné : [CV⁺] (µmol·L⁻¹) au cours du temps (s) ----------
+const cPari = t => M.conc(t, K0);
+const TXT_PARI = {
+  depart: ['Le départ', { juste: 'La courbe part de 20 µmol·L⁻¹.', haut: 'à t = 0, [CV⁺] vaut 20 µmol·L⁻¹.', bas: 'à t = 0, [CV⁺] vaut 20 µmol·L⁻¹.' }],
+  allure: ['L’allure', { juste: '[CV⁺] diminue vite au début, puis de plus en plus lentement.', droite: '[CV⁺] ne diminue pas régulièrement : la baisse est rapide au début, puis de plus en plus lente.', inverse: 'la baisse est la plus rapide au début, quand il reste beaucoup de réactif.', monte: 'on suit un réactif : il disparaît, sa concentration diminue.' }],
+  fin: ['La fin', { juste: 'Presque tout le réactif finit par disparaître.', haut: 'le réactif suivi est limitant : sa concentration finit proche de zéro.' }],
+};
+const retoursPari = t => analyserPariCinetique(t, { c0: 20, xMax: 800 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 
 // ---------- exploration ----------
 function Exploration() {
@@ -78,6 +89,7 @@ export function SimulationCin1() {
   const [g1, setG1] = useEtatPersistant(CLES[0], VIDE), [g2, setG2] = useEtatPersistant(CLES[1], VIDE);
   const [Tg, setTg] = useState(25);
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('demi');
+  const [pari, setPari] = useEtatPersistant(CLES[0] + '-pari', { t: null, revele: false });
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ essayer: false, retenir: false });
   const enGuide = mode === 'guide', enDefi = mode === 'defi', enExplore = mode === 'explore';
@@ -91,6 +103,9 @@ export function SimulationCin1() {
         options: ['La précipitation immédiate d’un solide à l’ajout d’une goutte', 'Le changement de couleur d’un indicateur coloré', 'La rouille qui se forme sur un clou en quelques jours', 'L’explosion d’un mélange de gaz'],
         expl: 'La rouille se forme en jours : son évolution se suit facilement. Précipitation, virage d’indicateur et explosion durent moins d’une seconde : réactions rapides.',
         indice: 'Laquelle peut-on suivre pendant longtemps ?' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe',
+      texte: <>On suit la décoloration du cristal violet (CV⁺) par les ions hydroxyde, en large excès : {EQ}. Au départ, [CV⁺] = 20 µmol·L⁻¹. Avant de voir les mesures, <strong>dessinez</strong> l’allure de [CV⁺] que vous prévoyez pendant 800 s.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé aux mesures.' : 'Tracez votre pari sur le graphique, puis lancez le suivi' } },
     { id: 'courbes', titre: 'Réactif et produit',
       texte: <>On suit la décoloration du cristal violet (CV⁺, violet) par les ions hydroxyde, en large excès : {EQ}. Un spectrophotomètre donne à chaque instant les concentrations (ci-contre, en µmol·L⁻¹).</>,
       tache: { type: 'qcm', q: 'Quelle courbe représente la concentration du produit CVOH ?', ordreFixe: true, bonne: 1,
@@ -201,6 +216,11 @@ export function SimulationCin1() {
   function sceneGuide() {
     if (parc === 1) {
       if (idE === 'lent') return b(<>{eqTete}<Cuve k={K0} mesure={false} /></>);
+      if (idE === 'pari') return b(<div style={{ padding: 6 }}>{eqTete}
+        <PariDessine cle={CLES[0] + '-pari'} xMax={800} yMax={25} pasX={200} pasY={5} unX="s" nomY="[CV⁺]" unY="µmol·L⁻¹" nomX="temps (s)" reference={cPari} etat={pari} setEtat={setPari} retours={retoursPari}
+          libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${Math.round(t)} s · ${String(Math.round(y * 10) / 10).replace('.', ',')} µmol·L⁻¹`}
+          conclusion="La forme de cette courbe renseigne sur la vitesse de la réaction : c’est la suite du parcours."
+          indice={<>La solution est violette au départ. Que devient sa couleur ? La réaction va-t-elle aussi vite quand il reste peu de CV⁺ ?</>}/></div>);
       if (idE === 'courbes') return b(<>{eqTete}<Cuve k={K0} mesure={false} /><Suivi courbes={[{ k: K0 }]} tMax={800} produit nomsCourbes={[['courbe violette', COUL.violet, 330, 160], ['courbe bleue', COUL.bleu, 300, 56]]} label="Deux courbes en fonction du temps : une violette qui part de 20 µmol·L⁻¹ et descend, une bleue qui part de 0 et monte vers 20 µmol·L⁻¹." /></>);
       if (idE === 'signe') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={150} /></>);
       if (idE === 'v0') return b(<>{eqTete}<Suivi courbes={[{ k: K0 }]} tMax={800} tangenteA={0} label="Courbe de la concentration du cristal violet et sa tangente à l’origine, qui coupe l’axe des temps à 400 s." /></>);
