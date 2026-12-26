@@ -48,4 +48,52 @@ assert.equal(cp(v => (v < 5 ? 0.6 : 1.4)), 'juste,juste,juste');
 assert.equal(cp(v => 0.6 + v * 0.03), 'juste,aucun,juste');
 assert.equal(cp(v => 1.4 - v * 0.03), 'haut,descend,bas');
 assert.equal(cp(() => 0.1), 'bas,aucun,bas');
+// ---------- BTS : les courbes exactes passent, des dessins approximatifs aussi, les idées fausses non ----------
+const sur = (xMax, f) => Array.from({ length: P.N }, (_, i) => f(i / (P.N - 1) * xMax));
+const tremble = t => t.map((v, i) => v + Math.sin(i * 1.7) * 0.015 * Math.max(...t));
+const juge = (fn, o, xMax, f) => { const r = fn(sur(xMax, f), o).map(c => c.code).join(','); assert.equal(fn(tremble(sur(xMax, f)), o).map(c => c.code).join(','), r, 'un trait tremblé change le verdict : ' + r); return r; };
+
+const K = await import('./simulations/bcinModele.js');
+const { a, b } = K.PARC, k = K.parcK(), ho = x => K.ho(a, b, k, x) * 1000, ci = f => juge(P.analyserPariCinetique, { c0: 5, xMax: 400 }, 400, f);
+assert.equal(ci(ho), 'juste,juste,juste');
+assert.equal(ci(x => 4.6 * Math.exp(-x / 130)), 'juste,juste,juste');
+assert.equal(ci(x => 5 - x / 90), 'juste,droite,juste');
+assert.equal(ci(x => 5 * (1 - (x / 400) ** 2)), 'juste,inverse,juste');
+assert.equal(ci(() => 5), 'juste,monte,haut');
+assert.equal(ci(x => x / 100), 'bas,monte,haut');
+assert.equal(ci(x => 2.5 + 2.5 * Math.exp(-x / 60)), 'juste,juste,haut');
+
+const R = await import('./simulations/rheoCourbesModele.js');
+const eta = g => R.etaHB(Math.max(g, 1), R.PRODUITS.shampooing), vi = f => juge(P.analyserPariViscosite, { xMax: 300, yMax: 3 }, 300, f);
+assert.equal(vi(eta), 'juste,juste');
+assert.equal(vi(g => 0.3 + 2 * Math.exp(-g / 60)), 'juste,juste');
+assert.equal(vi(() => 1.5), 'monte,juste');
+assert.equal(vi(g => 2.5 - g / 150), 'droite,juste');
+assert.equal(vi(g => 0.5 + g / 200), 'monte,juste');
+
+const S = await import('./simulations/tensioactifsModele.js');
+const xc = Math.log10(8) + 2, gam = x => 100 * S.tensionRel(10 ** (x - 2) / 8), te = f => juge(P.analyserPariTension, { xCMC: xc, xMax: 4 }, 4, f);
+const casse = (x0, haut = 98, bas = 50) => x => (x < x0 ? haut - (haut - bas) * x / x0 : bas);
+assert.equal(te(gam), 'juste,juste,juste,juste');
+for (const x0 of [2.65, 2.9, 3.15]) assert.equal(te(casse(x0, 90, 35)), 'juste,juste,juste,juste');
+assert.equal(te(casse(1.8)), 'juste,juste,tot,juste');
+// dessin en S (plat, puis chute, puis palier) : c'est le début du palier qui compte
+assert.equal(te(x => (x < 1.2 ? 95 - 8 * x : x < 2.85 ? 85.4 - 27 * (x - 1.2) : 41 + 3 * (x - 2.85))), 'juste,juste,juste,juste');
+assert.equal(te(casse(3.7)), 'juste,juste,tard,juste');
+assert.equal(te(x => 98 - 18 * x), 'juste,juste,aucune,descend');
+assert.equal(te(() => 95), 'juste,plat,aucune,juste');
+
+const Q = await import('./simulations/rmatModele.js');
+const q = Q.etat('pvc', 20), sig = x => Q.sigma(q, x / 100), tr2 = f => juge(P.analyserPariTraction, { xMax: 40 }, 40, f);
+assert.equal(tr2(sig), 'juste,juste,juste');
+assert.equal(tr2(x => (x < 6 ? 8 * x : 48 - (x - 6) * 0.4)), 'juste,juste,juste');
+assert.equal(tr2(x => x * 1.4), 'juste,lente,monte');
+assert.equal(tr2(x => (x < 8 ? 6 * x : 48)), 'juste,juste,plat');
+assert.equal(tr2(x => 50 - x), 'haut,lente,juste');
+// les titrages aussi résistent à un trait tremblé
+assert.equal(juge(P.analyserPariPH, o, 25, o.ref), 'juste,juste,juste');
+assert.equal(juge(P.analyserPariPH, o, 25, v => (v < 16.5 ? 3 + v * 0.1 : 12)), 'juste,juste,juste');
+assert.equal(juge(P.analyserPariSigma, so, 25, ref), 'juste,juste,juste');
+assert.equal(juge(P.analyserPariSigma, so, 25, v => (v < 17.5 ? 52 - v * 0.3 : 47 + 4 * (v - 17.5))), 'juste,juste,juste');
+assert.equal(juge(P.analyserPariPot, po, 25, E), 'juste,juste,juste');
 console.log('pariModele : OK');

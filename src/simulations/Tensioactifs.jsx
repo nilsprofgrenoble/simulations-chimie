@@ -4,6 +4,8 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, styleBoi
 import { NB } from "./Distillation";
 import { Pic } from "../Pictos";
 import * as M from "./tensioactifsModele";
+import { PariDessine } from "../PariDessine";
+import { analyserPariTension } from "../pariModele";
 import { QCM } from "./tensioactifsQcm";
 import { SceneTensioactif, JaugeTension, CourbeTension, SvgFamilles, SvgStades, SvgMesureCMC, SvgStructureCMC, SvgMolecule, SvgInterface, SvgComparer } from "./TensioactifsSchemas";
 import { teteDe } from "./tensioactifsCouleurs";
@@ -49,12 +51,25 @@ function LigneInfo({ cle, ouv, bascule, nom, valeur, couleur, texte }) {
     </div>);
 }
 
+// ---------- pari dessiné : abscisse = log10(c en mmol/L) + 2, de 0,01 à 100 mmol/L ----------
+const X_CMC = Math.log10(8) + 2;
+const gammaPari = x => 100 * M.tensionRel(10 ** (x - 2) / 8);
+const GRAD_C = ['0,01', '0,1', '1', '10', '100'];
+const TXT_PARI = {
+  depart: ['Le départ', { juste: 'Presque sans tensioactif, la tension superficielle est celle de l’eau pure.', bas: 'presque sans tensioactif, la solution se comporte comme l’eau pure : la courbe part de 100.' }],
+  sens: ['Le sens', { juste: 'La tension superficielle baisse quand on ajoute du tensioactif.', plat: 'la tension superficielle ne reste pas celle de l’eau : elle baisse nettement quand on ajoute du tensioactif.', monte: 'la tension superficielle ne monte pas, elle baisse.' }],
+  place: ['La cassure', { juste: 'La courbe change d’allure près de la CMC, vers 8 mmol·L⁻¹.', tot: 'la courbe change d’allure plus loin, à la CMC, vers 8 mmol·L⁻¹.', tard: 'la courbe change d’allure plus tôt, à la CMC, vers 8 mmol·L⁻¹.', aucune: 'la courbe présente une cassure nette à la CMC, vers 8 mmol·L⁻¹.' }],
+  palier: ['Après la CMC', { juste: 'La tension superficielle ne change presque plus.', descend: 'après la CMC, la tension superficielle ne baisse plus : la courbe est un palier.', remonte: 'après la CMC, la tension superficielle ne remonte pas : la courbe est un palier.' }],
+};
+const retoursPari = t => analyserPariTension(t, { xCMC: X_CMC, xMax: 4 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
+
 export function SimulationTensioactifs() {
   const [mode, setMode] = useState(() => modeOuverture(CLE_GUIDE));
   useSignalerMode(mode);
   const [guide, setGuide] = useEtatPersistant(CLE_GUIDE, { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [ti, setTi] = useState({ s: M.curseurDeX(0.02), fam: 'sulfate', n: 12 });
   const [ouv, setOuv] = useState({});
+  const [pari, setPari] = useEtatPersistant(CLE_GUIDE + '-pari', { t: null, revele: false });
   const [suiviC, noterC] = useCompteurDefi(), [suiviL, noterL] = useCompteurDefi(), [suiviK, noterK] = useCompteurDefi();
   const [defi, setDefi] = useState(null), [typeDefi, setTypeDefi] = useState('classer');
   const enGuide = mode === 'guide', enExplore = mode === 'explore', enDefi = mode === 'defi';
@@ -106,6 +121,9 @@ export function SimulationTensioactifs() {
         calcul: () => ['Au-delà de la CMC, tout le tensioactif ajouté forme des micelles.', `Les monomères libres restent à la concentration de la CMC : ${cmcSDS}${U}.`, `Le reste, 20 − ${cmcSDS} = ${20 - cmcSDS}${U}, est sous forme de micelles.`],
         pieges: [[20, 'Ce serait la concentration totale : au-dessus de la CMC, les molécules en excès sont dans les micelles.'], [12, 'C’est la quantité contenue dans les micelles (20 − 8). Les monomères libres sont à la CMC.']],
         expl: `Au-dessus de la CMC, la concentration en monomères libres reste égale à la CMC : environ ${cmcSDS}${U}. Les 12${U} restants forment des micelles.`, indice: 'Au-dessus de la CMC, la concentration en monomères libres reste constante : à quelle valeur ?' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe', focus: [],
+      texte: <>On mesure la <strong>tension superficielle γ</strong> de solutions de SDS de plus en plus concentrées, de 0,01 à 100{U} (échelle logarithmique). La CMC du SDS vaut environ <strong>8{U}</strong>. On note 100 la valeur de l’eau pure. <strong>Dessinez</strong> la courbe que vous prévoyez.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé à la courbe mesurée.' : 'Tracez votre pari sur le graphique, puis lancez la mesure' } },
     { id: 'tension', titre: 'La courbe de tension superficielle', focus: ['scene'],
       texte: <>On mesure la <strong>tension superficielle γ</strong> de la solution en ajoutant du tensioactif (tensiométrie). Elle est tracée en fonction du logarithme de la concentration ; le point orange suit votre curseur. Pas de valeurs : on regarde seulement la forme de la courbe.</>,
       tache: { type: 'qcm', q: 'Sur cette courbe, à quoi correspond la CMC ?', ...QCM.tension,
@@ -375,6 +393,13 @@ export function SimulationTensioactifs() {
         <div className="ta-carte"><CarteParcours etapes={ETAPES} etat={guide} setEtat={setEtatGuide} fin={finParcours}/></div>
         <div className="ta-main">
           <div className="ta-col">
+            {idE === 'pari' && <div style={styleBoite}>
+              <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment la tension superficielle va-t-elle évoluer ?</div>
+              <PariDessine xMax={4} yMax={120} pasX={1} pasY={20} gradX={v => GRAD_C[v] ?? ''} plage="de 0,01 à 100 mmol/L" unX="" nomY="γ (eau pure = 100)" nomX="concentration en SDS (mmol·L⁻¹)" reference={gammaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+                libelleLancer="Lancer la mesure" nomReference="la courbe mesurée" lecture={(x, y) => `${sig2(10 ** (x - 2))} mmol·L⁻¹ · γ ${Math.round(y)}`}
+                conclusion="Cette cassure permet de mesurer la CMC d’un tensioactif."
+                indice={<>Que fait le tensioactif à la surface de l’eau ? Que se passe-t-il quand la surface est pleine ? Placez d’abord la CMC sur l’axe.</>}/>
+            </div>}
             {sceneGuide && <div className="ta-in">{scene}</div>}
             {curseurVisible && <div className="ta-in" style={{ ...styleBoite, ...cadre('reglages') }}>{curseur}</div>}
             {mesures && <div className="ta-in">{mesures}</div>}

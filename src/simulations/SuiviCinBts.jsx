@@ -4,6 +4,8 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import { useEtroit, useLecture, Seg } from "./exploAnim";
 import * as M from "./bcinModele";
+import { PariDessine } from "../PariDessine";
+import { analyserPariCinetique } from "../pariModele";
 import { Reacteur, VuDePres, GrapheC, GrapheArr, Equation, SvgTechnique, SvgDegenerescence, SvgOrdre1, SvgLoiVitesse, SvgChocs, SvgArrhenius } from "./BcinScenes";
 
 // ====================================================
@@ -34,6 +36,15 @@ const EA_PARC = -M.droite(ARR.map(p => ({ x: 1 / M.kelvin(p.T), y: Math.log(p.k)
 const NE = { 0.025: 7, 0.05: 10, 0.1: 14, 0.2: 20 }, NHO = { 0.005: 5, 0.01: 8 };
 const tFinDe = (a, b, k) => Math.min(3000, Math.ceil(5.5 * M.tDemi(a, b, k) / 10) * 10);
 
+// ---------- pari dessiné : [HO⁻] (mmol/L) au cours du temps ----------
+const hoPari = t => M.ho(A0, B0, K0, t) * 1000;
+const TXT_PARI = {
+  depart: ['Le départ', { juste: 'La courbe part de 5,0 mmol/L.', haut: 'à t = 0, [HO⁻] vaut 5,0 mmol/L.', bas: 'à t = 0, [HO⁻] vaut 5,0 mmol/L.' }],
+  allure: ['L’allure', { juste: '[HO⁻] diminue vite au début, puis de plus en plus lentement.', droite: '[HO⁻] ne diminue pas régulièrement : la baisse est rapide au début, puis de plus en plus lente.', inverse: 'c’est l’inverse : la baisse est la plus rapide au début, puis elle ralentit.', monte: 'les ions HO⁻ sont consommés : leur concentration diminue.' }],
+  fin: ['La fin', { juste: 'Presque tous les ions HO⁻ finissent par réagir.', haut: 'les ions HO⁻ sont le réactif limitant : leur concentration finit proche de zéro.' }],
+};
+const retoursPari = t => analyserPariCinetique(t, { c0: 5, xMax: 400 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
+
 function DemoReacteur({ a = A0, b = B0, T = 25, etroit, avecVu = false }) {
   const L = useLecture(DUREE, true), k = M.kDe(T), tFin = tFinDe(a, b, k), t = L.t / DUREE * tFin;
   return (<div style={{ display: 'grid', gap: 8 }}>
@@ -49,6 +60,7 @@ export function SimulationSuiviCinBts() {
   useSignalerMode(mode);
   const [suiviL, noterL] = useCompteurDefi(), [suiviA, noterA] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE, VIDE);
+  const [pari, setPari] = useEtatPersistant(CLE + '-pari', { t: null, revele: false });
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ essayer: false, retenir: false, precis: false });
   const refL = useRef(null), etroit = useEtroit(refL, 560);
@@ -68,6 +80,9 @@ export function SimulationSuiviCinBts() {
         options: ['Pour que l’ester soit le réactif limitant', '[E] reste quasi constante : v ne dépend que de [HO⁻]', 'Pour que la conductivité de départ soit bien plus grande', 'Pour ralentir la réaction et mesurer plus facilement'],
         expl: 'Quand tous les ions HO⁻ ont réagi, [E] n’a baissé que de 5 % : on peut la considérer constante, égale à [E]₀. Alors v = k·[E]·[HO⁻] ≈ k′·[HO⁻] avec k′ = k·[E]₀, la constante apparente : c’est la dégénérescence de l’ordre. L’ester, neutre, ne conduit pas le courant ; le réactif limitant est HO⁻.',
         indice: 'Que devient [E] quand tous les ions HO⁻ ont réagi ? De combien a-t-elle baissé ?' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe',
+      texte: <>On suit la saponification à 25{NB}°C avec [E]<sub>0</sub> = 0,100{NB}mol/L (grand excès) et [HO<sup>−</sup>]<sub>0</sub> = 5,0{NB}mmol/L. Avant de voir les mesures, <strong>dessinez</strong> la concentration [HO<sup>−</sup>] que vous prévoyez pendant 400{NB}s.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé aux mesures.' : 'Tracez votre pari sur le graphique, puis lancez le suivi' } },
     { id: 't12', titre: 'Lire le temps de demi-réaction',
       retenirTitre: 'Dégénérescence de l’ordre', retenir: <><SvgDegenerescence/><ul style={ULS}><li>Un réactif en grand excès garde une concentration presque constante.</li><li>La loi de vitesse ne fait plus apparaître que l’autre réactif, avec une constante apparente k′.</li></ul></>,
       texte: <>Voici [HO<sup>−</sup>] en fonction du temps, déduite de la conductivité ([E]<sub>0</sub> = 0,100{NB}mol/L ; [HO<sup>−</sup>]<sub>0</sub> = 5,0{NB}mmol/L ; 25{NB}°C). Le <strong>temps de demi-réaction t½</strong> est la durée au bout de laquelle la moitié du réactif limitant a été consommée.</>,
@@ -252,6 +267,12 @@ export function SimulationSuiviCinBts() {
   // ---------- scènes du guidé ----------
   const courbe1 = { a: A0, b: B0, k: K0 };
   const sceneGuide = () => {
+    if (idE === 'pari') return (<div style={styleBoite}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment [HO⁻] va-t-elle évoluer ?</div>
+      <PariDessine xMax={400} yMax={6} pasX={100} pasY={1} unX="s" nomY="[HO⁻]" unY="mmol/L" nomX="temps (s)" reference={hoPari} etat={pari} setEtat={setPari} retours={retoursPari}
+        libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${nb(t, 0)}${NB}s · ${nb(y, 1)}${NB}mmol/L`}
+        conclusion="La forme de cette courbe renseigne sur la loi de vitesse : c’est la suite du parcours."
+        indice={<>Combien d’ions HO⁻ au départ ? Sont-ils consommés ou formés ? La réaction va-t-elle aussi vite quand il en reste peu ?</>}/></div>);
     if (idE === 'technique') return <Reacteur T={25} sig={null} versee={false} etroit={etroit}/>;
     if (idE === 'exces') return <DemoReacteur key="g-ex" etroit={etroit}/>;
     if (idE === 't12') return <GrapheC courbes={[courbe1]} tMax={400} etroit={etroit} demi={!!guide.reussies?.[idx]} titre="[HO⁻] au cours du temps (25 °C)"/>;
