@@ -1,6 +1,8 @@
 import { useSignalerMode, declarerDefis, useCompteurDefi, SuiviDefi, modeOuverture } from "../suivi";
 import { useState, useEffect } from "react";
 import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePetitBouton, styleBoite, Section, BoutonsModes, IndiceDefi, indicesProfond, Curseur, ORANGE_GUIDE, lireNombre, accepte, diagnostiquer, VoirCorrection, Frac } from "../commun";
+import { TpRate } from "../TpRate";
+import { JEU_1STL } from "../tpRateModele";
 import { Pic } from "../Pictos";
 import * as M from "./tit1Modele";
 import { SchemaBurette } from "./titrageCommun";
@@ -135,7 +137,7 @@ export const PARI = {  // eslint-disable-line react-refresh/only-export-componen
 };
 
 export function SimulationTit1() {
-  const [mode, setMode] = useState(() => modeOuverture(CLES[0]));
+  const [mode, setMode] = useState(() => modeOuverture(CLES[0], true));
   useSignalerMode(mode);
   const [suivi, noter] = useCompteurDefi();
   const [parc, setParc] = useEtatPersistant('tit1-parcours-choix', 1);
@@ -275,7 +277,8 @@ export function SimulationTit1() {
     ? <button onClick={() => setParc(parc + 1)} style={styleBouton(true, ORANGE_GUIDE)}>Parcours suivant ▶</button>
     : <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
       <button onClick={() => changerMode('explore')} style={styleBouton(true, '#334155')}><Pic n="search" />Explorer</button>
-      <button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target" />Défi</button></span>;
+      <button onClick={() => changerMode('defi')} style={styleBouton(true, BLEU)}><Pic n="target" />Défi</button>
+      <button onClick={() => changerMode('rate')} style={styleBouton(true, '#9a3412')}><Pic n="warn"/>Le TP raté</button></span>;
 
   // ---------- scènes du parcours ----------
   const b = ch => <div style={{ ...styleBoite, padding: 6 }}>{ch}</div>;
@@ -418,7 +421,7 @@ export function SimulationTit1() {
       `}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         <h2 style={{ margin: 0, fontSize: 18, color: KIT.txt, fontWeight: 700 }}>Titrage direct : équivalence, courbe pH-métrique et choix de la méthode</h2>
-        <BoutonsModes mode={mode} setMode={changerMode} />
+        <BoutonsModes mode={mode} setMode={changerMode} modes={['guide', 'explore', 'defi', 'rate']} />
       </div>
       <div style={{ fontSize: 13.5, color: KIT.txt2, marginBottom: 10, lineHeight: 1.5 }}>Doser une espèce par une réaction totale : repérer l’<strong>équivalence</strong> au pH-mètre ou avec un <strong>indicateur coloré</strong>, calculer une <strong>concentration</strong>, estimer un <strong>pKa</strong> et comparer deux méthodes avec des <strong>séries de mesures</strong>.</div>
       {enGuide && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
@@ -426,7 +429,8 @@ export function SimulationTit1() {
         {[[1, '1. Titrer et repérer l’équivalence'], [2, '2. Indicateur coloré ou pH-mètre ?']].map(([k, n]) => <button key={k} onClick={() => setParc(k)} style={styleBouton(parc === k, ORANGE_GUIDE)}>{n}{guides[k - 1].etape > 0 ? ` (étape ${guides[k - 1].etape + 1})` : ''}</button>)}
       </div>}
       {enGuide && <Equation a={LAC} Cb={P0.Cb} />}
-      {!enExplore && <div className={`tit1-l1${enGuide || (enDefi && defi) ? ' cote' : ''}`}>
+      {mode === 'rate' && <TpRate jeu={JEU_1STL}/>}
+      {(enGuide || enDefi) && <div className={`tit1-l1${enGuide || (enDefi && defi) ? ' cote' : ''}`}>
         {enGuide ? <div><CarteParcours rang={parc} total={2} key={parc} etapes={ETAPES} etat={guide} setEtat={setGuide} fin={fin} /></div> : enDefi ? <div>{defi && <div style={styleBoite}>{indicesProfond(voletDefi)}<SuiviDefi cle={`${SIM_ID}:defi.inconnu`} etat={suivi} /></div>}</div> : null}
         <div>
           {enGuide && sceneGuide()}
