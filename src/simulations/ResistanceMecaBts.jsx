@@ -300,7 +300,7 @@ export function SimulationResistanceMecaBts() {
   const sceneGuide = () => {
     if (idE === 'pari') return (<div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment la contrainte va-t-elle évoluer ?</div>
-      <PariDessine xMax={40} yMax={60} pasX={10} pasY={20} unX="%" nomY="σ" unY="MPa" nomX="allongement (%)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+      <PariDessine cle={CLE + '-pari'} xMax={40} yMax={60} pasX={10} pasY={20} unX="%" nomY="σ" unY="MPa" nomX="allongement (%)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
         libelleLancer="Lancer l’essai" nomReference="la courbe de traction" lecture={(x, y) => `${nb(x, 0)}${NB}% · ${nb(y, 0)}${NB}MPa`}
         conclusion="Chaque partie de cette courbe renseigne sur une propriété du matériau : c’est la suite du parcours."
         indice={<>Que vaut la force avant de tirer ? Un PVC rigide s’étire-t-il facilement au début ? Que voit-on sur une éprouvette juste avant qu’elle casse ?</>}/></div>);

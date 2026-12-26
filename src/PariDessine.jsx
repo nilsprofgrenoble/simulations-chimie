@@ -1,21 +1,24 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { KIT, styleBouton, stylePetitBouton, IndiceDefi } from './commun';
 import { Pic } from './Pictos';
 import * as T from './pariModele';
+import { PariPapier } from './PariPapier';
+import { W, H, mx, my, bas, dr, echelles } from './pariGeometrie';
+import { useSession, estProf, estEleve } from './serveur';
+
+const ParisClasse = lazy(() => import('./ParisClasse'));
 
 // ====================================================
 //  LE PARI DESSINÉ : l'élève trace au doigt (ou à la souris) la courbe qu'il prévoit, puis la vraie courbe se dessine par-dessus.
 //  Brique réutilisable : axes, vraie courbe (reference : x → y) et phrases de retour sont fournis par la simulation.
-//  etat = { t: tracé ou null, revele: booléen }, gardé par la simulation (useEtatPersistant).
+//  etat = { t: tracé ou null, revele: booléen, premier: 1er pari révélé }, gardé par la simulation (useEtatPersistant).
+//  cle = clé de cet état (finit par « -pari ») : le professeur connecté peut superposer les paris de sa classe (ParisClasse.jsx, supabase/86).
 //  [data-pari] : le schéma n'est pas collé en bas de l'écran sur téléphone (SceneGuide.jsx), il faut pouvoir y dessiner.
 // ====================================================
 const OR = '#ea8a0c', BLEU = '#0369a1', DUREE = 5000;
-const W = 480, H = 398, mx = 50, my = 14, bas = H - 62, dr = 14;
 const calme = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const grad = v => String(Math.round(v * 100) / 100).replace('.', ',');
-const suite = (n, pas) => Array.from({ length: Math.floor(n / pas + 1e-9) + 1 }, (_, i) => i * pas);
 
-export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, reference, etat, setEtat, retours, conclusion, indice, libelleLancer, lecture, nomReference = 'la vraie courbe', gradX = grad, plage }) {
+export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, reference, etat, setEtat, retours, conclusion, indice, libelleLancer, lecture, nomReference = 'la vraie courbe', gradX, plage, cle }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const svgRef = useRef(null), dernier = useRef(null), anim = useRef(0);
   const garde = T.traceValide(etat.t) ? etat.t : null;
@@ -26,8 +29,12 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
   const trace = brouillon || garde || T.traceVide();
   const revele = !!etat.revele && !!garde, enCours = prog !== null, avance = enCours ? prog : revele ? 1 : 0;
   const vide = T.vide(trace), pret = T.complet(trace), fige = revele || enCours;
-  const X = x => mx + (W - mx - dr) * x / xMax, Y = y => my + (bas - my) * (1 - y / yMax);
+  const { X, Y } = echelles(xMax, yMax);
+  const sess = useSession(), [classe, setClasse] = useState(false), fermerClasse = useCallback(() => setClasse(false), []);
+  const poserEtat = (t, r) => setEtat({ t, revele: r, premier: etat.premier || (r ? t : null) });     // le 1er pari reste celui montré à la classe, même si l'élève recommence
   const xi = i => i / (T.N - 1) * xMax;
+
+  const axes = { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX };
 
   // ---------- dessiner ----------
   const point = ev => {
@@ -48,7 +55,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
   const lever = ev => {
     if (!dernier.current || dernier.current.id !== ev.pointerId) return;
     dernier.current = null;
-    setEtat({ t: T.combler(brouillon || trace), revele: false }); setBrouillon(null);
+    poserEtat(T.combler(brouillon || trace), false); setBrouillon(null);
   };
   // Au clavier : flèches haut et bas pour la hauteur, gauche et droite pour avancer en traçant
   const clavier = ev => {
@@ -58,21 +65,21 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
     const i = cx ?? 0, y = trace[i] ?? yMax / 2, j = Math.max(0, Math.min(T.N - 1, i + d[0] * 2)), y2 = Math.max(0, Math.min(yMax, y + d[1] * yMax / 56));
     setCx(j);
     const but = d[0] && trace[j] !== null ? trace[j] : y2;
-    setEtat({ t: T.peindre(trace, [xi(i), y], [xi(j), but], xMax), revele: false });
+    poserEtat(T.peindre(trace, [xi(i), y], [xi(j), but], xMax), false);
   };
 
   // ---------- révéler ----------
   const lancer = () => {
-    if (calme()) { setEtat({ t: trace, revele: true }); return; }
+    if (calme()) { poserEtat(trace, true); return; }
     let t0 = null;
     const pas = t => {
       t0 ??= t;
       const p = Math.min(1, (t - t0) / DUREE);
-      if (p < 1) { setProg(Math.max(0, p)); anim.current = requestAnimationFrame(pas); } else { setProg(null); setEtat({ t: trace, revele: true }); }
+      if (p < 1) { setProg(Math.max(0, p)); anim.current = requestAnimationFrame(pas); } else { setProg(null); poserEtat(trace, true); }
     };
     setProg(0); anim.current = requestAnimationFrame(pas);
   };
-  const recommencer = () => { cancelAnimationFrame(anim.current); setProg(null); setCx(null); setEtat({ t: null, revele: false }); };
+  const recommencer = () => { cancelAnimationFrame(anim.current); setProg(null); setCx(null); poserEtat(null, false); };
 
   // ---------- chemins ----------
   const segments = []; let cours = null;
@@ -90,14 +97,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
         onPointerDown={poser} onPointerMove={glisser} onPointerUp={lever} onPointerCancel={lever} onKeyDown={clavier}
         style={{ width: '100%', maxWidth: 500, margin: '0 auto', display: 'block', background: 'white', borderRadius: 10, border: `1px solid ${KIT.bord}`, touchAction: fige ? 'auto' : 'none', cursor: fige ? 'default' : 'crosshair', userSelect: 'none', WebkitUserSelect: 'none' }}>
         <defs><pattern id={`${id}h`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke={OR} strokeWidth="2.4" opacity="0.35"/></pattern></defs>
-        {/* papier millimétré */}
-        {suite(xMax, pasX / 5).map(v => <line key={`a${v}`} x1={X(v)} y1={my} x2={X(v)} y2={bas} stroke="#f1f5f9"/>)}
-        {suite(yMax, pasY / 2).map(v => <line key={`b${v}`} x1={mx} y1={Y(v)} x2={W - dr} y2={Y(v)} stroke="#f1f5f9"/>)}
-        {suite(xMax, pasX).map(v => <g key={`c${v}`}><line x1={X(v)} y1={my} x2={X(v)} y2={bas} stroke="#dbe4ee"/><text x={X(v)} y={bas + 22} fontSize="17" textAnchor="middle" fill="#334155">{gradX(v)}</text></g>)}
-        {suite(yMax, pasY).map(v => <g key={`d${v}`}><line x1={mx} y1={Y(v)} x2={W - dr} y2={Y(v)} stroke="#dbe4ee"/><text x={mx - 8} y={Y(v) + 6} fontSize="17" textAnchor="end" fill="#334155">{grad(v)}</text></g>)}
-        <path d={`M${mx},${my}V${bas}H${W - dr}`} fill="none" stroke="#64748b" strokeWidth="1.6"/>
-        <text x={(mx + W - dr) / 2} y={H - 11} fontSize="17" textAnchor="middle" fill="#334155">{nomX}</text>
-        <text x="16" y={(my + bas) / 2} fontSize="17" fill="#334155" transform={`rotate(-90 16 ${(my + bas) / 2})`} textAnchor="middle">{nomY}{unY ? ` (${unY})` : ''}</text>
+        <PariPapier {...axes}/>
         {manque.map(([a, b]) => <rect key={a} x={X(a)} y={my} width={X(b) - X(a)} height={bas - my} fill={`url(#${id}h)`}/>)}
         {vide && !fige && <g>
           <rect x={mx} y={my} width="16" height={bas - my} fill={OR} opacity="0.22">{!calme() && <animate attributeName="opacity" values="0.1;0.38;0.1" dur="1.8s" repeatCount="indefinite"/>}</rect>
@@ -135,5 +135,11 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
         {conclusion && <div style={{ fontSize: 14.5, color: KIT.txt, lineHeight: 1.5, margin: '8px 0' }}>{conclusion}</div>}
         <button onClick={recommencer} style={stylePetitBouton(false)}><Pic n="refresh"/>Refaire mon pari</button>
       </div>}
+      {cle && estEleve(sess) && <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.5, marginTop: 8 }}>Votre professeur peut afficher les paris de toute la classe superposés, sans les noms.</div>}
+      {cle && estProf(sess) && <div style={{ marginTop: 12, paddingTop: 10, borderTop: `1px solid ${KIT.bord}` }}>
+        <button type="button" onClick={() => setClasse(true)} style={{ ...styleBouton(true, '#0b4f94'), minHeight: 44 }}><Pic n="users"/>Voir les paris de ma classe</button>
+        <div style={{ fontSize: 13, color: KIT.txt2, lineHeight: 1.5, marginTop: 4 }}>Visible des enseignants seulement : tous les tracés superposés, sans aucun nom, à projeter.</div>
+      </div>}
+      {classe && <Suspense fallback={null}><ParisClasse cle={cle} axes={axes} reference={reference} retours={retours} nomReference={nomReference} onFermer={fermerClasse}/></Suspense>}
     </div>);
 }

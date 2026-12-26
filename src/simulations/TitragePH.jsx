@@ -505,7 +505,7 @@ export function SimulationTitragePH() {
   const panneauPari = enPari && (
     <div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le pH va-t-il évoluer ?</div>
-      <PariDessine xMax={VMAX} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
+      <PariDessine cle={CLE_GUIDE + '-pari'} xMax={VMAX} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
         libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nbf(v, 1)}${NB}mL versés · pH ${nbf(y, 1)}`}
         conclusion="Ce saut brutal du pH va servir à repérer l’équivalence : c’est l’étape suivante."
         indice={<>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? À partir de quel volume les 1,60{NB}mmol d’acide auront-elles toutes réagi ? À la fin, qu’est-ce qui est en excès ?</>}/>

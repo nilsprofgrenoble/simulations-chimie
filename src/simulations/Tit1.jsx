@@ -275,7 +275,7 @@ export function SimulationTit1() {
       }
       if (idE === 'pari') return b(<div style={{ padding: '4px 8px' }}>
         <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment le pH va-t-il évoluer ?</div>
-        <PariDessine xMax={25} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
+        <PariDessine cle={CLES[0] + '-pari'} xMax={25} yMax={14} pasX={5} pasY={2} unX="mL" nomY="pH" nomX="volume de soude versé (mL)" reference={phPari} etat={pari} setEtat={setPari} retours={retoursPari}
           libelleLancer="Lancer le titrage" nomReference="la courbe du titrage" lecture={(v, y) => `${nb(v, 1)}${NB}mL versés · pH ${nb(y, 1)}`}
           conclusion="La place du saut dépend de la quantité d’acide : c’est justement ce que le titrage va mesurer."
           indice={<>Posez-vous trois questions. Avant de verser, la solution est-elle acide ou basique ? Que devient l’acide à chaque ajout de soude ? Une fois tout l’acide consommé, qu’est-ce qui s’accumule ?</>}/></div>);

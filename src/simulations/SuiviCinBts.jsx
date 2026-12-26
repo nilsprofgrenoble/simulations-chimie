@@ -269,7 +269,7 @@ export function SimulationSuiviCinBts() {
   const sceneGuide = () => {
     if (idE === 'pari') return (<div style={styleBoite}>
       <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment [HO⁻] va-t-elle évoluer ?</div>
-      <PariDessine xMax={400} yMax={6} pasX={100} pasY={1} unX="s" nomY="[HO⁻]" unY="mmol/L" nomX="temps (s)" reference={hoPari} etat={pari} setEtat={setPari} retours={retoursPari}
+      <PariDessine cle={CLE + '-pari'} xMax={400} yMax={6} pasX={100} pasY={1} unX="s" nomY="[HO⁻]" unY="mmol/L" nomX="temps (s)" reference={hoPari} etat={pari} setEtat={setPari} retours={retoursPari}
         libelleLancer="Lancer le suivi" nomReference="les mesures" lecture={(t, y) => `${nb(t, 0)}${NB}s · ${nb(y, 1)}${NB}mmol/L`}
         conclusion="La forme de cette courbe renseigne sur la loi de vitesse : c’est la suite du parcours."
         indice={<>Combien d’ions HO⁻ au départ ? Sont-ils consommés ou formés ? La réaction va-t-elle aussi vite quand il en reste peu ?</>}/></div>);
