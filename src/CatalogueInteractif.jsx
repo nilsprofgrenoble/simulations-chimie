@@ -6,26 +6,20 @@ import { SchemaDoigt, DoigtClasse } from './DoigtDirect';
 import { situer } from './doigtModele';
 import { useDimensions } from './useDimensions';
 import { QUESTIONS_DOIGT } from './doigtListe';
+import { ACTIVITES_SIM } from './directModele';
+import { SimEleve, SimClasse } from './DirectSim';
 import { PARIS, ENONCES, pariDe } from './pariListe';
 
 // ====================================================
 //  LES QUESTIONS INTERACTIVES en un seul endroit (page « Questions en direct ») : filtre par type et par niveau, essai une par une,
-//  lancement pendant une séance (Montre du doigt et Pari dessiné). Les autres types se font dans leur simulation : on y renvoie.
-//  Une nouvelle activité dans une simulation s'ajoute à DANS_SIM.
+//  lancement pendant une séance. Une nouvelle activité « TP raté » ou « invisible » s'ajoute dans directModele.js.
 // ====================================================
-const DANS_SIM = [
-  { type: 'invisible', niveau: 'TG', nom: 'Titrage conductimétrique : le bécher ion par ion (étape 7)', url: '?sim=135' },
-  { type: 'rate', niveau: '1STL', nom: 'Titrage direct : la courbe du pH', url: '?sim=411&tp-rate' },
-  { type: 'rate', niveau: 'TSTL', nom: 'Titrage pH-métrique : la courbe du pH', url: '?sim=85&tp-rate' },
-  { type: 'rate', niveau: 'BTS', nom: 'Titrage potentiométrique fer(II) par cérium(IV)', url: '?sim=3&tp-rate' },
-  { type: 'rate', niveau: 'BTS', nom: 'Dosage par étalonnage', url: '?sim=11&tp-rate' },
-];
 const TYPES = { doigt: 'Montre du doigt', pari: 'Pari dessiné', invisible: 'Dessine l’invisible', rate: 'Le TP raté' };
 const NIVEAUX = ['2GT', '1G', 'TG', '1STL', 'TSTL', 'BTS'];
 const ACTIVITES = [
   ...QUESTIONS_DOIGT.map(q => ({ id: q.cle, cle: q.cle, type: 'doigt', niveaux: q.niveaux, nom: q.nom, q })),
   ...PARIS.map(p => ({ id: p.cle, cle: p.cle, type: 'pari', niveaux: [p.niveau], nom: p.nom })),
-  ...DANS_SIM.map(d => ({ id: d.url, type: d.type, niveaux: [d.niveau], nom: d.nom, url: d.url })),
+  ...ACTIVITES_SIM.map(a => ({ id: a.cle, cle: a.cle, type: a.type, niveaux: a.niveaux, nom: a.nom, sim: a })),
 ];
 
 // ---------- essayer (comme un élève, rien n'est envoyé ni enregistré) ----------
@@ -74,10 +68,12 @@ function Essai({ liste, i, setI, onFermer }) {
           <b style={{ fontSize: 15, color: '#0b4f94', minWidth: 0 }}>{TYPES[a.type]} · {a.niveaux.join(', ')} · {i + 1} sur {liste.length}</b>
           <button type="button" onClick={onFermer} style={{ ...stylePetitBouton(false), minHeight: 44, flex: 'none' }}>Fermer</button>
         </div>
-        {a.type === 'doigt' ? <EssaiDoigt key={a.id} q={a.q} onFictifs={() => setFictifs(true)}/> : <EssaiPari key={a.id} cle={a.cle}/>}
+        {a.type === 'doigt' ? <EssaiDoigt key={a.id} q={a.q} onFictifs={() => setFictifs(true)}/> : a.sim ? <div key={a.id}><SimEleve a={a.sim}/>
+          <button type="button" data-fictifs onClick={() => setFictifs(true)} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Voir le tableau avec des élèves fictifs</button></div> : <EssaiPari key={a.id} cle={a.cle}/>}
         <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>{nav(-1, '← Précédente')}{nav(1, 'Suivante →')}</div>
       </div>
       {fictifs && a.q && <DoigtClasse q={a.q} exemple onFermer={fermerFictifs}/>}
+      {fictifs && a.sim && <SimClasse a={a.sim} exemple onFermer={fermerFictifs}/>}
     </div>, document.body);
 }
 
@@ -86,7 +82,6 @@ function Essai({ liste, i, setI, onFermer }) {
 export default function CatalogueInteractif({ onLancer, occupe }) {
   const [type, setType] = useState(''), [niveau, setNiveau] = useState(''), [essai, setEssai] = useState(null);
   const liste = ACTIVITES.filter(a => (!type || a.type === type) && (!niveau || a.niveaux.includes(niveau)));
-  const essayables = liste.filter(a => !a.url);
   const fermer = useCallback(() => setEssai(null), []), aller = useCallback(i => setEssai(e => ({ ...e, i })), []);
   const champ = { minHeight: 44, fontSize: 16, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, padding: '0 8px', minWidth: 0 };
   return (
@@ -100,16 +95,14 @@ export default function CatalogueInteractif({ onLancer, occupe }) {
           <option value="">Tous les niveaux</option>
           {NIVEAUX.map(n => <option key={n} value={n}>{n}</option>)}
         </select>
-        <button type="button" data-essayer-suite onClick={() => setEssai({ liste: essayables, i: 0 })} disabled={!essayables.length} style={{ ...styleBouton(!!essayables.length, '#0b4f94'), minHeight: 44, flex: '1 1 200px' }}>Essayer à la suite ({essayables.length})</button>
+        <button type="button" data-essayer-suite onClick={() => setEssai({ liste: liste, i: 0 })} disabled={!liste.length} style={{ ...styleBouton(!!liste.length, '#0b4f94'), minHeight: 44, flex: '1 1 200px' }}>Essayer à la suite ({liste.length})</button>
       </div>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {liste.map(a => <li key={a.id} data-activite={a.type} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', border: `1px solid ${KIT.bord}`, borderRadius: 10, padding: '6px 10px', background: '#fff' }}>
-          <span style={{ flex: '1 1 220px', minWidth: 0, lineHeight: 1.4 }}><b style={{ fontSize: 15 }}>{a.nom}</b><br/><span style={{ fontSize: 13.5, color: KIT.txt2 }}>{TYPES[a.type]} · {a.niveaux.join(', ')}{a.url ? ' · dans la simulation' : ''}</span></span>
+          <span style={{ flex: '1 1 220px', minWidth: 0, lineHeight: 1.4 }}><b style={{ fontSize: 15 }}>{a.nom}</b><br/><span style={{ fontSize: 13.5, color: KIT.txt2 }}>{TYPES[a.type]} · {a.niveaux.join(', ')}</span></span>
           <span style={{ display: 'flex', gap: 6 }}>
-            {a.url ? <a href={a.url} target="_blank" rel="noopener" style={{ ...stylePetitBouton(false), minHeight: 44, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Ouvrir</a> : <>
-              <button type="button" data-essayer onClick={() => setEssai({ liste: essayables, i: essayables.indexOf(a) })} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Essayer</button>
-              {onLancer && <button type="button" data-lancer onClick={e => { const d = e.currentTarget.closest('details'); if (d) d.open = false; onLancer(a.cle); }} disabled={occupe} style={{ ...stylePetitBouton(true, '#15803d'), minHeight: 44 }}>Lancer</button>}
-            </>}
+            <button type="button" data-essayer onClick={() => setEssai({ liste, i: liste.indexOf(a) })} style={{ ...stylePetitBouton(false), minHeight: 44 }}>Essayer</button>
+            {onLancer && <button type="button" data-lancer onClick={e => { const d = e.currentTarget.closest('details'); if (d) d.open = false; onLancer(a.cle); }} disabled={occupe} style={{ ...stylePetitBouton(true, '#15803d'), minHeight: 44 }}>Lancer</button>}
           </span>
         </li>)}
       </ul>

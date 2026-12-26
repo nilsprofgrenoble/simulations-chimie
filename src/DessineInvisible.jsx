@@ -15,13 +15,13 @@ const calme = () => typeof window !== 'undefined' && window.matchMedia('(prefers
 export const INVISIBLE_VIDE = { m: 0, l: {}, vu: {}, fini: {} };   // eslint-disable-line react-refresh/only-export-components
 export const invisibleFini = (D, etat) => D.moments.every(m => etat.fini?.[m.cle]);   // eslint-disable-line react-refresh/only-export-components
 
-function Entite({ e }) {
+export function Entite({ e }) {
   const petit = e.f.length > 3;
   return <>
     {e.molecule ? <rect x="-20" y="-13" width="40" height="26" rx="7" fill={e.couleur} stroke="white" strokeWidth="1.5"/> : <ellipse rx={petit ? 19.6 : 17.5} ry="17.5" fill={e.couleur} stroke="white" strokeWidth="1.5"/>}
     <text y="5.2" textAnchor="middle" fontSize={petit ? 13 : 16} fontWeight="800" fill="white" style={{ pointerEvents: 'none' }}>{e.f}</text></>;
 }
-function Becher({ label, children }) {
+export function Becher({ label, children }) {
   return (
     <svg className="sans-zoom" viewBox="0 0 220 226" role="img" aria-label={label} style={{ width: '100%', maxWidth: 290, display: 'block', margin: '0 auto', userSelect: 'none', WebkitUserSelect: 'none' }}>
       <path d="M8 50H212V198Q212 216 194 216H26Q8 216 8 198Z" fill="#e6f2fb"/><path d="M8 50H212" stroke="#9cc3e0" strokeWidth="2"/>
@@ -31,7 +31,30 @@ function Becher({ label, children }) {
 }
 const lister = (D, c) => Object.keys(D.especes).filter(k => c[k]).map(k => `${c[k]} ${M.nomEspece(D, k, c[k])}`).join(', ') || 'aucun ion';
 const Ion = ({ D, k }) => <strong style={{ color: D.especes[k].couleur, whiteSpace: 'nowrap' }}>{D.especes[k].f}</strong>;
-const Entites = ({ D, c }) => Object.keys(c).map((k, i, t) => <span key={k}>{i ? (i === t.length - 1 ? ' et ' : ', ') : ''}<strong>{c[k]}</strong>{'\u00a0'}<Ion D={D} k={k}/></span>);
+export const Entites = ({ D, c }) => Object.keys(c).map((k, i, t) => <span key={k}>{i ? (i === t.length - 1 ? ' et ' : ', ') : ''}<strong>{c[k]}</strong>{'\u00a0'}<Ion D={D} k={k}/></span>);
+
+// Un bécher d'après sa liste de cases ; onRetirer : on peut toucher un ion pour l'enlever
+export function BecherListe({ D, liste, label, onRetirer, children }) {
+  return (
+    <Becher label={label || `Bécher : ${lister(D, M.compter(liste))}.`}>
+      {children}
+      {liste.map((k, i) => k && <g key={`${i}${k}`} transform={`translate(${M.PLACES[i][0].toFixed(1)} ${M.PLACES[i][1].toFixed(1)})`} onClick={onRetirer && (() => onRetirer(liste.map((x, j) => (j === i ? null : x))))} style={{ cursor: onRetirer ? 'pointer' : 'default' }}><g className="iv-ion"><Entite e={D.especes[k]}/></g></g>)}
+    </Becher>);
+}
+// Les boutons − / + de chaque espèce
+export function Palette({ D, liste, poser }) {
+  const c = M.compter(liste), plein = M.total(c) >= M.NB_PLACES;
+  return (
+    <div className="iv-pal" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(128px, 1fr))', gap: 8, margin: '8px 0' }}>
+      {Object.keys(D.especes).map(k => {
+        const e = D.especes[k], nom = M.nomEspece(D, k, 1), b = { minHeight: 44, border: 0, cursor: 'pointer', fontWeight: 800, fontSize: 20, fontFamily: 'inherit' };
+        return <div key={k} style={{ display: 'grid', gridTemplateColumns: '44px 1fr', borderRadius: 12, overflow: 'hidden', border: `2px solid ${e.couleur}`, background: '#fff' }}>
+          <button type="button" onClick={() => poser(M.enlever(liste, k))} disabled={!c[k]} aria-label={`Enlever : ${nom}`} style={{ ...b, background: '#fff', color: c[k] ? e.couleur : '#94a3b8', cursor: c[k] ? 'pointer' : 'default' }}>−</button>
+          <button type="button" onClick={() => poser(M.ajouter(liste, k))} disabled={plein} aria-label={`Ajouter : ${nom}`} style={{ ...b, background: e.couleur, color: '#fff', fontSize: 16.5, opacity: plein ? 0.5 : 1, whiteSpace: 'nowrap' }}>+{'\u00a0'}{e.f}</button>
+        </div>;
+      })}
+    </div>);
+}
 
 // Ce qui se passe à chaque ajout, image par image (M.film)
 function Film({ D, moment }) {
@@ -77,7 +100,6 @@ export function DessineInvisible({ D, etat, setEtat, indice, conclusion }) {
         .iv-film { transition: transform .5s ease-in-out, opacity .35s ease; }
         .iv-ion { animation: iv-pose .25s ease-out; } @keyframes iv-pose { from { opacity: 0; } to { opacity: 1; } }
         .iv-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
-        .iv-pal { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; margin: 8px 0; }
         @media (max-width: 480px) { .iv-deux { gap: 2px; margin: 0 -10px; } }
         @media (prefers-reduced-motion: reduce) { .iv-film { transition: none; } .iv-ion { animation: none; } }
       `}</style>
@@ -94,21 +116,12 @@ export function DessineInvisible({ D, etat, setEtat, indice, conclusion }) {
         </div>
         <div>
           <div style={{ ...legende, color: '#9a5a05' }}>Votre bécher</div>
-          <Becher label={`Votre bécher : ${lister(D, c)}.`}>
+          <BecherListe D={D} liste={liste} label={`Votre bécher : ${lister(D, c)}.`} onRetirer={poser}>
             {!nb && <text x="110" y="138" textAnchor="middle" fontSize="17" fontWeight="700" fill="#9a5a05">à vous de composer</text>}
-            {liste.map((k, i) => k && <g key={`${i}${k}`} transform={`translate(${M.PLACES[i][0].toFixed(1)} ${M.PLACES[i][1].toFixed(1)})`} onClick={() => poser(liste.map((x, j) => (j === i ? null : x)))} style={{ cursor: 'pointer' }}><g className="iv-ion"><Entite e={D.especes[k]}/></g></g>)}
-          </Becher>
+          </BecherListe>
         </div>
       </div>
-      <div className="iv-pal">
-        {Object.keys(D.especes).map(k => {
-          const e = D.especes[k], nom = M.nomEspece(D, k, 1), b = { minHeight: 44, border: 0, cursor: 'pointer', fontWeight: 800, fontSize: 20, fontFamily: 'inherit' };
-          return <div key={k} style={{ display: 'grid', gridTemplateColumns: '44px 1fr', borderRadius: 12, overflow: 'hidden', border: `2px solid ${e.couleur}`, background: '#fff' }}>
-            <button onClick={() => poser(M.enlever(liste, k))} disabled={!c[k]} aria-label={`Enlever : ${nom}`} style={{ ...b, background: '#fff', color: c[k] ? e.couleur : '#94a3b8', cursor: c[k] ? 'pointer' : 'default' }}>−</button>
-            <button onClick={() => poser(M.ajouter(liste, k))} disabled={plein} aria-label={`Ajouter : ${nom}`} style={{ ...b, background: e.couleur, color: '#fff', fontSize: 16.5, opacity: plein ? 0.5 : 1, whiteSpace: 'nowrap' }}>+{'\u00a0'}{e.f}</button>
-          </div>;
-        })}
-      </div>
+      <Palette D={D} liste={liste} poser={poser}/>
       <div style={{ fontSize: 13.5, color: KIT.txt2, lineHeight: 1.5, marginBottom: 8 }}>{plein ? 'Le bécher est plein : enlevez des ions pour en ajouter d’autres.' : 'Touchez un ion de votre bécher pour l’enlever. L’eau n’est pas dessinée.'}</div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {!vu && <button onClick={comparer} style={{ ...styleBouton(true, VERT), minHeight: 44 }}>Vérifier mon bécher</button>}

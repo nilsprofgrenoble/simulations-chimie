@@ -15,7 +15,7 @@ const OR = '#ea8a0c', BLEU = '#0369a1', GRIS = '#64748b', VERT = '#15803d', DURE
 const calme = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lettre = k => 'ABCDEFGH'[k];
 
-function Graphe({ jeu, k, essai, part, desc }) {
+export function GrapheTp({ jeu, k, essai, part, desc }) {
   const { X, Y } = echelles(jeu.xMax, jeu.yMax), droite = jeu.type === 'points', fin = droite ? 100 : jeu.xMax, normale = jeu.calcul();
   const xs = droite ? jeu.xs : Array.from({ length: 401 }, (_, i) => i / 400 * fin);
   const chemin = (f, p = 1) => xs.filter(x => x <= p * fin + 1e-9).map((x, i) => `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(f(x)).toFixed(1)}`).join('');
@@ -86,7 +86,7 @@ export function TpRate({ jeu }) {
       </div>
       <div className="tpr">
         <div className="tpr-g" style={{ ...styleBoite, padding: 8 }}>
-          <Graphe jeu={jeu} k={k} essai={essai} part={part} desc={desc}/>
+          <GrapheTp jeu={jeu} k={k} essai={essai} part={part} desc={desc}/>
           <div style={{ display: 'flex', gap: '4px 14px', flexWrap: 'wrap', justifyContent: 'center', fontSize: 14, color: KIT.txt, margin: '6px 0 2px' }}>
             <Cle c={OR} rond>groupe {lettre(k)}</Cle><Cle c={GRIS} tirets>les autres</Cle>{essai && <Cle c={BLEU}>votre essai</Cle>}
           </div>
