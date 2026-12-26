@@ -92,6 +92,8 @@ const LIB_DEFI = { tau: 'Taux d’avancement', nature: 'Acide fort ou faible ?',
 
 const phPari = v => M.pHTitrage({ C0: PRESET_TI.C0, V0: PRESET_TI.V0 * 1e-3, pKas: ACIDES.etha.pKas, Cb: PRESET_TI.Cb, Vb: v * 1e-3 });
 const retoursPari = t => retoursPH(t, { ref: phPari, xMax: VMAX });
+// en direct, l’énoncé donne la concentration : la place du saut (10 mL) est jugée
+const retoursDirect = t => retoursPH(t, { ref: phPari, xMax: VMAX, VE: 10 });
 
 // Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
 export const PARI = {  // eslint-disable-line react-refresh/only-export-components
@@ -104,7 +106,7 @@ export const PARI = {  // eslint-disable-line react-refresh/only-export-componen
   nomY: 'pH',
   nomX: 'volume de soude versé (mL)',
   reference: phPari,
-  retours: retoursPari,
+  retours: retoursPari, retoursDirect,
   libelleLancer: 'Lancer le titrage',
   nomReference: 'la courbe du titrage',
   lecture: (v, y) => `${nbf(v, 1)}${NB}mL versés · pH ${nbf(y, 1)}`,

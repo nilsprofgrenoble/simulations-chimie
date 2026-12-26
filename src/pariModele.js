@@ -106,8 +106,9 @@ export function analyserPariPot(trace, { ref, xMax }) {
   return [['depart', depart], ['saut', saut], ['fin', fin]].map(([cle, code]) => ({ cle, code, ok: code === 'juste' }));
 }
 
-// Phrases communes aux titrages pH-métriques d'un acide de concentration inconnue (la place du saut n'est pas jugée)
-export function retoursPH(trace, { ref, xMax }) {
+// Phrases communes aux titrages pH-métriques d'un acide faible. VE null (concentration inconnue) : la place du saut n'est pas jugée ;
+// en direct l'énoncé donne la concentration, on la juge (retoursDirect)
+export function retoursPH(trace, { ref, xMax, VE = null }) {
   const fin = String(Math.round(ref(xMax))), TXT = {
     depart: ['Le départ', { juste: 'Avant tout ajout, l’acide n’a pas réagi : le pH est bien inférieur à 7.',
       'pas-acide': 'l’erlenmeyer ne contient que l’acide au départ, le pH est donc bien inférieur à 7.',
@@ -115,11 +116,13 @@ export function retoursPH(trace, { ref, xMax }) {
       bas: 'le pH de départ est moins bas : il s’agit d’un acide faible, qui réagit peu avec l’eau.' }],
     saut: ['La forme', { juste: 'Le pH change peu pendant un moment, puis il grimpe d’un coup.',
       aucun: 'le pH ne monte pas régulièrement. Il change peu pendant un moment, puis il grimpe d’un coup.',
-      descend: 'on verse une base, le pH monte.' }],
+      descend: 'on verse une base, le pH monte.',
+      tot: 'le saut a lieu plus tard : calcule le volume à verser pour atteindre l’équivalence.',
+      tard: 'le saut a lieu plus tôt : calcule le volume à verser pour atteindre l’équivalence.' }],
     fin: ['La fin', { juste: 'À la fin, la soude est en excès et la solution est nettement basique.',
       haut: `à la fin, le pH se stabilise vers ${fin}.`, bas: `à la fin, la soude est en excès : le pH monte jusque vers ${fin}.` }],
   };
-  return analyserPariPH(trace, { ref, VE: null, xMax }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT[c.cle][0], txt: TXT[c.cle][1][c.code] }));
+  return analyserPariPH(trace, { ref, VE, xMax }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT[c.cle][0], txt: TXT[c.cle][1][c.code] }));
 }
 
 // ====================================================

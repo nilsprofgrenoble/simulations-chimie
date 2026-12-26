@@ -116,6 +116,8 @@ function Exploration() {
 
 const phPari = v => M.pH({ ...P0, Vb: v });
 const retoursPari = t => retoursPH(t, { ref: phPari, xMax: 25 });
+// en direct, l’énoncé donne la concentration : la place du saut (15 mL) est jugée
+const retoursDirect = t => retoursPH(t, { ref: phPari, xMax: 25, VE: 15 });
 
 // Ce pari, décrit une seule fois : utilisé par le parcours et par le pari en direct (src/pariListe.js).
 export const PARI = {  // eslint-disable-line react-refresh/only-export-components
@@ -128,7 +130,7 @@ export const PARI = {  // eslint-disable-line react-refresh/only-export-componen
   nomY: 'pH',
   nomX: 'volume de soude versé (mL)',
   reference: phPari,
-  retours: retoursPari,
+  retours: retoursPari, retoursDirect,
   libelleLancer: 'Lancer le titrage',
   nomReference: 'la courbe du titrage',
   lecture: (v, y) => `${nb(v, 1)}${NB}mL versés · pH ${nb(y, 1)}`,
