@@ -46,8 +46,8 @@ const EquationCe = () => (
 // ---------- pari dessiné : la courbe du parcours avant de la voir ----------
 const ePari = v => M.etat(SG, v).E;
 const TXT_PARI = {
-  depart: ['Le départ', { juste: 'Avant tout ajout, E ≈ 0,61 V, comme vous venez de le calculer.',
-    haut: 'avant tout ajout, E ≈ 0,61 V, comme vous venez de le calculer.', bas: 'avant tout ajout, E ≈ 0,61 V, comme vous venez de le calculer.' }],
+  depart: ['Le départ', { juste: 'Avant tout ajout, E ≈ 0,61 V.',
+    haut: 'avant tout ajout, E ≈ 0,61 V.', bas: 'avant tout ajout, E ≈ 0,61 V.' }],
   saut: ['La forme', { juste: 'Le potentiel monte d’un coup à un moment du titrage.',
     aucun: 'E ne monte pas régulièrement : il change lentement, bondit d’un coup, puis change de nouveau lentement.',
     descend: 'le potentiel monte quand on verse le cérium(IV).' }],

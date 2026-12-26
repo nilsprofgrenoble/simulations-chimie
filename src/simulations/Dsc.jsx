@@ -24,7 +24,7 @@ const SIM_ID = 437, CLE = 'dsc-guide-v1';
 const cPari = x => 3 + M.flux(M.polymere('pet-t'), Math.max(20, x));
 const sansGrad = () => '';
 const TXT_PARI = {
-  saut: ['La transition vitreuse', { juste: 'La ligne de base monte d’une petite marche quand les chaînes deviennent mobiles.', aucun: 'comme pour le PS, la ligne de base monte d’une petite marche à Tg (vers 78 °C pour le PET).', pic: 'à Tg, la ligne de base fait seulement une petite marche, ce n’est pas un pic.' }],
+  saut: ['La transition vitreuse', { juste: 'La ligne de base monte d’une petite marche quand les chaînes deviennent mobiles.', aucun: 'comme pour tout polymère amorphe, la ligne de base monte d’une petite marche à Tg (vers 78 °C pour le PET).', pic: 'à Tg, la ligne de base fait seulement une petite marche, ce n’est pas un pic.' }],
   cristallisation: ['La cristallisation', { juste: 'Devenues mobiles, des chaînes s’organisent et libèrent de l’énergie : un pic à l’opposé de « endo ».', sens: 'les chaînes qui s’organisent libèrent de l’énergie : le pic va à l’opposé de « endo », vers le bas.', aucun: 'ce PET trempé peut encore cristalliser : vers 135 °C, un pic descend (il libère de l’énergie).' }],
   fusion: ['La fusion', { juste: 'Faire fondre les cristaux demande de l’énergie : un grand pic dans le sens « endo ».', sens: 'la fusion absorbe de l’énergie : le pic va dans le sens « endo », vers le haut.', aucun: 'à plus haute température (vers 250 °C), les cristaux fondent : un grand pic monte, puis la courbe redescend.' }],
 };

@@ -868,7 +868,7 @@ function LunetteAfocale() {
       <path d="M350,64 L350,136" stroke={MUR} strokeWidth="4" /><path d="M341,80 L350,62 L359,80 M341,120 L350,138 L359,120" fill="none" stroke={MUR} strokeWidth="4" strokeLinejoin="round" />
       <Texte x={90} y={198} gras taille={15}>objectif</Texte><Texte x={90} y={216} c={COTE} gras taille={14}>f₁ = 900 mm</Texte>
       <Texte x={350} y={162} gras taille={15}>oculaire</Texte><Texte x={350} y={180} c={COTE} gras taille={14}>f₂ = 25 mm</Texte>
-      <Texte x={220} y={80} c={BLEU} gras taille={17}>G = ?</Texte>
+      <g className="hors-doigt"><Texte x={220} y={80} c={BLEU} gras taille={17}>G = ?</Texte></g>
     </Cadre>);
 }
 
@@ -987,7 +987,7 @@ function ChromatoResolution() {
       <Texte x={X(4.0)} y={base + 32} c={BLEU} gras taille={14}>t₁ = 4,00</Texte><Texte x={X(4.6)} y={base + 32} c={ROUGE} gras taille={14}>t₂ = 4,60</Texte>
       <Fleche x1={X(3.8)} y1={base - 14} x2={X(4.2)} y2={base - 14} double c={BLEU} l={5} /><Texte x={X(3.8) - 4} y={base - 22} anchor="end" c={BLEU} gras taille={13}>w₁ = 0,40</Texte>
       <Fleche x1={X(4.35)} y1={base - 4} x2={X(4.85)} y2={base - 4} double c={ROUGE} l={5} /><Texte x={X(4.85) + 6} y={base - 28} anchor="start" c={ROUGE} gras taille={13}>w₂ = 0,50</Texte>
-      <Texte x={230} y={246} c={GRIS} taille={13}>temps (min)</Texte><Texte x={230} y={26} c={COTE} gras taille={16}>Rs = ?</Texte>
+      <Texte x={230} y={246} c={GRIS} taille={13}>temps (min)</Texte><g className="hors-doigt"><Texte x={230} y={26} c={COTE} gras taille={16}>Rs = ?</Texte></g>
     </Cadre>);
 }
 

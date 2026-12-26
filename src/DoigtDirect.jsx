@@ -33,6 +33,8 @@ export function SchemaDoigt({ q, moi, points = [], zones = false, onPoint, large
   const actif = !!onPoint;
   return (
     <div ref={cadre} data-schema-doigt style={{ position: 'relative', width: '100%', maxWidth: largeurMax, margin: '0 auto' }}>
+      {/* certains schémas viennent d’un autre exercice : on masque ce qui ne concerne pas la question (classe « hors-doigt ») */}
+      <style>{'[data-schema-doigt] .hors-doigt{display:none}'}</style>
       <FigureDirect cle={q.figure} largeurMax={largeurMax} hauteurMax={hauteurMax}/>
       {dim && <svg viewBox={`0 0 ${W} ${H}`} className="sans-zoom" role={actif ? 'application' : 'img'} tabIndex={actif ? 0 : undefined}
         aria-label={actif ? `Schéma à toucher. Au clavier, déplacez le repère avec les flèches.${moi ? ' Repère posé.' : ''}` : `${points.length ? `${eleves(points.length)} ont touché le schéma. ` : ''}${zones ? 'La bonne zone est entourée en vert.' : ''}`}

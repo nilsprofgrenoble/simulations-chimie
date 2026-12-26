@@ -75,8 +75,8 @@ function TernairePoint() {
   const [x, y] = TP(0.3, 0.2, 0.5);
   return (
     <Triangle titre="Diagramme ternaire huile, eau, mélange actif (sommets : eau en bas à gauche, huile en bas à droite, mélange actif en haut). Un point P représente un mélange à 30 % d’huile et 20 % d’eau en masse ; sa teneur en mélange actif est inconnue.">
-      {() => <><circle cx={x} cy={y} r="6" fill={COTE} stroke="#fff" strokeWidth="1.5" /><Texte x={x + 12} y={y - 8} anchor="start" gras c={COTE}>P</Texte>
-        <Texte x={12} y={70} anchor="start" gras taille={13} c={COTE}>point P :</Texte><Texte x={12} y={90} anchor="start" taille={13}>huile 30 %</Texte><Texte x={12} y={108} anchor="start" taille={13}>eau 20 %</Texte><Texte x={12} y={126} anchor="start" taille={13} c={COTE} gras>mélange actif : ?</Texte></>}
+      {() => <g className="hors-doigt"><circle cx={x} cy={y} r="6" fill={COTE} stroke="#fff" strokeWidth="1.5" /><Texte x={x + 12} y={y - 8} anchor="start" gras c={COTE}>P</Texte>
+        <Texte x={12} y={70} anchor="start" gras taille={13} c={COTE}>point P :</Texte><Texte x={12} y={90} anchor="start" taille={13}>huile 30 %</Texte><Texte x={12} y={108} anchor="start" taille={13}>eau 20 %</Texte><Texte x={12} y={126} anchor="start" taille={13} c={COTE} gras>mélange actif : ?</Texte></g>}
     </Triangle>);
 }
 function TernaireConjugaison() {
