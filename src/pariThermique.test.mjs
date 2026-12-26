@@ -24,4 +24,8 @@ const { PARI: Z } = await import('./pariMouillage.js');
 const okZ = t => Z.retours(t).every(r => r.ok);
 assert(okZ(tracer(Z, Z.reference)) && okZ(tracer(Z, Z.reference, 0.015)), 'mouillage : la vraie courbe doit réussir');
 for (const f of [() => 1, g => g / 80, g => 1.2 - g / 80, g => 0.5]) assert(!okZ(tracer(Z, f)), 'mouillage : un tracé faux doit échouer');
+const { PARI: D } = await import('./pariSolubilite.js');
+const okD = t => D.retours(t).every(r => r.ok);
+assert(okD(tracer(D, D.reference)) && okD(tracer(D, D.reference, 0.015)), 'solubilité : la vraie droite doit réussir');
+for (const f of [() => 5.9, x => 10.4 - 0.09 * x, x => 0.12 * x, x => 1.4 + 9 * (x / 100) ** 2]) assert(!okD(tracer(D, f)), 'solubilité : un tracé faux doit échouer');
 console.log('paris sans simulation : OK');
