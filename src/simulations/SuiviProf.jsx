@@ -409,7 +409,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [retourInit] = useState(() => { try { const v = JSON.parse(window.sessionStorage.getItem('retour-devoir') || 'null'); return v && (!v.t || Date.now() - v.t < 6 * 3600e3) ? v : null; } catch { return null; } });
   // « Donner en TP » depuis un tableur / texte / grapheur : nouveau TP avec ce document proposé
   const [tpInit] = useState(() => { try { const v = window.sessionStorage.getItem('tp-nouveau-v1'); window.sessionStorage.removeItem('tp-nouveau-v1'); return v ? JSON.parse(v) : null; } catch { return null; } });
-  const [onglet, setOnglet] = useState(presetInit || retourInit || tpInit ? 'devoirs' : directInit ? 'direct' : 'synthese'), [, setOuvert] = useState(null);
+  const [onglet, setOnglet] = useState(presetInit || retourInit || tpInit ? 'devoirs' : directInit || new URLSearchParams(window.location.search).has('quiz') ? 'direct' : 'synthese'), [, setOuvert] = useState(null);
   const [tpDevoirs, setTpDevoirs] = useState([]), [ficheTP, setFicheTP] = useState(retourInit && retourInit.devoir ? { id: retourInit.devoir } : tpInit ? { id: null, doc: tpInit.id ? tpInit : null } : null), [filtreDev, setFiltreDev] = useState('tous'), [versionTP, setVersionTP] = useState(0);   // devoirs de TP de la classe ; ficheTP : { id } ouverte (id null : nouveau)
   const classeFiche = ficheTP && ficheTP.id ? classeId : '';
   useEffect(() => {   // le devoir ouvert est mémorisé : après un rechargement de la page (ou « Essayer comme un élève »), on le retrouve
@@ -491,7 +491,7 @@ export function SimulationSuiviProf({ naviguer }) {
   const [seanceCode, setSeanceCode] = useState(() => premiereSeanceDemandee());
   // arrivée depuis « Questions interactives » sans aucune classe : la séance avec code s'ouvre d'office
   const [codeDoffice, setCodeDoffice] = useState(false);
-  if (!codeDoffice && directInit === 'interactives' && classesLues && !classes.length) { setCodeDoffice(true); setSeanceCode(true); }
+  if (!codeDoffice && (directInit === 'interactives' || new URLSearchParams(window.location.search).has('quiz')) && classesLues && !classes.length) { setCodeDoffice(true); setSeanceCode(true); }
   useEffect(() => { if (seanceCode) oublierPremiereSeance(); }, [seanceCode]);
   const { etat: defisProf, recharger: rechargerDefis } = useDefisProf(prof);
   useEffect(() => { if (prof && apercu) noterEvenement('voir_eleve'); }, [prof, apercu]);

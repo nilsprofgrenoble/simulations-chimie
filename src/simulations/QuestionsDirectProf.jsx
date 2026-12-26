@@ -10,6 +10,7 @@ import { useCarnet, nomAffiche } from "../carnetEleves";
 import { Pic } from "../Pictos";
 import { TexteDirect, CorrectionDirect, DonneeDirect } from "./TexteDirect";
 import { BilanDirectProf } from "./BilanDirectProf";
+import ComposerQuiz from "./ComposerQuiz";
 import { ClassementDirect } from "./ClassementDirect";
 import { ClassementDirectTitres } from "./ClassementDirectTitres";
 import { FigureDirect } from "./DirectFigures";
@@ -672,6 +673,14 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
   });
   const abandonnerInteractives = () => { oublierSeanceInteractive(); setInteractives([]); };
   const oublierSiLancees = () => { if (lireSeanceInteractive().faites.length) abandonnerInteractives(); };   // fin de séance : la liste a servi
+  // « Composer un quiz » : un seul écran pour toute la banque et les interactives ; ouvert d'office en arrivant par « ?sim=40&quiz=1 »
+  const [quiz, setQuiz] = useState(() => !essai && new URLSearchParams(window.location.search).has('quiz'));
+  const lancerQuiz = (deBanque, cles) => agir(async () => {
+    const s = await A.creerSeance(classeId, titre.trim() || 'Quiz', false, avecCode); const rows = [];
+    for (const [i, bq] of deBanque.entries()) rows.push(await A.ajouterQuestion(s.id, { ...versQuestion(bq), ordre: i + 1 }));
+    ecrireSeanceInteractive({ cles, faites: [] }); setInteractives(cles.map(c => ACTIVITES.find(a => a.cle === c)).filter(Boolean));
+    marquerDejaLance(); setSeance(s); setQuestions(rows); setApercus(new Set()); setFocusId(null); setQuiz(false);
+  });
   // Séance express : un chapitre, un clic → séance nommée d'après le chapitre, 5 questions variées déjà rangées, prête à ouvrir
   const lancerExpress = () => agir(async () => {
     const B = BANQUE_DIRECT[chapExpress]; if (!B) return;
@@ -760,6 +769,11 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
         <AccueilEssai choixChapitre={<><NiveauxEssai banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} /><ChoixChapitreBanque banque={BANQUE_DIRECT} valeur={chapExpress} onChoisir={setChapExpress} /></>} nbQuestions={questionsDeLEssai(chapExpress).length} nbEleves={nbFictifs} onCommencer={commencerEssai} occupe={occupe} autre={publicEssai?.autre || { texte: 'Envie d’arrêter ?', lib: 'Revenir à mes séances', fn: () => onEssai(false) }} />
       </>);
   }
+  if (!seance && quiz) {
+    return <ComposerQuiz interactivesInitiales={interactives.map(a => a.cle)} occupe={occupe} erreur={erreur} onLancer={lancerQuiz} onFermer={() => setQuiz(false)}
+      entete={sansClasse ? <span style={{ fontSize: 14, color: GRIS }}>Vos testeurs rejoignent avec un code à 6 chiffres, sans compte.</span>
+        : <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14.5 }}><input type="checkbox" checked={avecCode} onChange={e => setAvecCode(e.target.checked)} style={{ width: 20, height: 20, accentColor: ACCENT }}/>Pour « {classe.nom} », et avec un code pour les personnes sans identifiant</label>}/>;
+  }
   if (!seance) {
     const B = BANQUE_DIRECT[chapExpress];
     const nbChoisies = B ? tirageExpress(B).length : 0;
@@ -780,6 +794,10 @@ function QuestionsDirectInterne({ classe, eleves, chapitre, essai, onEssai, publ
           <button type="button" onClick={abandonnerInteractives} style={{ ...styleBouton(false, GRIS), minHeight: 48 }}>Abandonner</button>
         </div>
       </section>}
+      <button type="button" data-ouvrir-quiz onClick={() => setQuiz(true)} style={{ ...styleBouton(true, VERT), display: 'grid', gap: 3, width: '100%', maxWidth: 760, minHeight: 84, marginBottom: 14, padding: '12px 16px', borderRadius: 16, textAlign: 'left' }}>
+        <b style={{ fontSize: 19 }}><Pic n="plus"/>Composer un quiz</b>
+        <span style={{ fontSize: 14, fontWeight: 500 }}>Je choisis dans toute la banque, tous niveaux, et je lance.</span>
+      </button>
       <section data-express style={{ display: 'grid', gap: 14, maxWidth: 760, padding: 'clamp(14px, 2.6vw, 22px)', background: '#fff', border: `2px solid ${ACCENT}`, borderRadius: 18 }}>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
           <span aria-hidden="true" style={{ flex: 'none', width: 52, height: 52, borderRadius: 15, background: '#eaf2fb', color: ACCENT, display: 'grid', placeItems: 'center' }}><Pic n={sansClasse ? 'qr' : 'direct'} t={32} /></span>
