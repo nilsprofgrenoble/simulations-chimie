@@ -21,6 +21,8 @@ import {
 import { Banc, ComparaisonModeles, FPlaqueDonnees, FSeuilImpose, FExtrapole } from "./SeuilScene";
 import { BANC, MODELES, AJUSTEMENTS, ajusterModele } from "./seuilModele";
 import { Seg } from "./exploAnim";
+import { PariDessine } from "../PariDessine";
+import { analyserPariViscosite } from "../pariModele";
 
 const SIM_ID = 217;
 declarerDefis(SIM_ID, [["principal", "Le fluide mystère"]]);
@@ -33,6 +35,15 @@ const GRILLE_LIN = Array.from({ length: 61 }, (_, i) => i * 5); // 0 … 300 s�
 const arrondiHaut = (x) => { const p = Math.pow(10, Math.floor(Math.log10(x))); return [1, 2, 2.5, 5, 10].map((k) => k * p).find((v) => v >= x - 1e-9); };
 const GRILLE_LOG = gradientsLog(0.001, 1000, 90);
 const V = (s) => avecIndices(s);
+
+// ---------- pari dessiné : viscosité (Pa·s) du shampooing selon le gradient ; il se place avant l'étape « pseudoplastique » ----------
+const ETAPE_PARI = 3;
+const etaPari = (g) => etaHB(Math.max(g, 1), PRODUITS.shampooing);
+const TXT_PARI = {
+  allure: ["L’allure", { juste: "La viscosité chute vite au début, puis de moins en moins.", droite: "la viscosité ne diminue pas régulièrement : elle chute vite au début, puis de moins en moins.", inverse: "la chute est la plus forte au début, puis elle ralentit.", monte: "quand on le cisaille plus fort, le shampooing devient moins visqueux : la courbe descend." }],
+  fin: ["La fin", { juste: "Même très cisaillé, le shampooing reste un peu visqueux.", zero: "la viscosité ne tombe pas à zéro : le shampooing reste un peu visqueux." }],
+};
+const retoursPari = t => analyserPariViscosite(t, { xMax: 300, yMax: 3 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
 const sig3 = (x) => String(+x.toPrecision(3)).replace(".", ",");
 
 // ---------------------------------------------------------------------------
@@ -739,6 +750,7 @@ export function SimulationRheoCourbes() {
   const [suiviDefi, noterDefi] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant("rheo-courbes-v1", { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [parcBrut, setParc] = useEtatPersistant("rheo-courbes-parc", 1), parc = parcBrut === 2 ? 2 : 1;
+  const [pari, setPari] = useEtatPersistant("rheo-courbes-pari", { t: null, revele: false });
   const [guide1, setGuide1] = useEtatPersistant("rheo-seuil-v1", { etape: 0, reps: {}, verifs: {}, reussies: {} });
   const [banc, setBanc] = useState({ id: "miel", tau: 0, max: {}, gam: 3 });
   const [choix, setChoix] = useState(["hb"]);
@@ -799,6 +811,11 @@ export function SimulationRheoCourbes() {
         indice: "Lis η pour γ̇ = 4 s⁻¹ puis γ̇ = 80 s⁻¹ : change-t-elle ? Que dire alors du rapport frac(τ|γ̇) ?",
         expl: <>Pour le glycérol, η reste égale à 1 400 mPa·s quel que soit γ̇ : τ = η × γ̇ est proportionnelle à γ̇. La courbe d’écoulement est une <strong>droite passant par l’origine</strong>, de pente η : c’est le comportement <strong>newtonien</strong>.</>,
       },
+    },
+    {
+      titre: "Votre pari sur la viscosité",
+      texte: "Tu secoues un flacon de shampooing, ou tu l’étales de plus en plus vite : le gradient de vitesse augmente. Avant de voir les mesures, dessine comment sa viscosité η évolue quand le gradient γ̇ passe de 0 à 300 s⁻¹.",
+      tache: { type: "action", ok: !!pari.revele, consigne: pari.revele ? "✓ Ton pari est comparé aux mesures." : "Trace ton pari sur le graphique, puis lance la mesure" },
     },
     {
       titre: "Un fluide pseudoplastique",
@@ -1072,7 +1089,17 @@ export function SimulationRheoCourbes() {
   };
 
   const panneauGuide = () => {
-    const e = Math.min(guide.etape, etapes.length - 1);
+    const rang = Math.min(guide.etape, etapes.length - 1);
+    if (rang === ETAPE_PARI) return (
+      <div style={styleBoite}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment la viscosité va-t-elle évoluer ?</div>
+        <PariDessine xMax={300} yMax={3} pasX={100} pasY={1} unX="s⁻¹" nomY="η" unY="Pa·s" nomX="gradient de vitesse (s⁻¹)" reference={etaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+          libelleLancer="Lancer la mesure" nomReference="les mesures" lecture={(g, y) => `${fmt(g, 0)}${NB}s⁻¹ · ${fmt(y, 2)}${NB}Pa·s`}
+          conclusion="Ce comportement a un nom : c’est l’étape suivante."
+          indice={<>Un shampooing au repos tient dans la main. Quand on le frotte vite, résiste-t-il plus ou moins ? Peut-il devenir aussi fluide que l’air ?</>} />
+      </div>
+    );
+    const e = rang > ETAPE_PARI ? rang - 1 : rang; // les panneaux restent numérotés sans l'étape du pari
     if (e === 0) return <FCisaillement />;
     if (e === 1) return (
       <div>

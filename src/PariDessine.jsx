@@ -15,7 +15,7 @@ const calme = () => typeof window !== 'undefined' && window.matchMedia('(prefers
 const grad = v => String(Math.round(v * 100) / 100).replace('.', ',');
 const suite = (n, pas) => Array.from({ length: Math.floor(n / pas + 1e-9) + 1 }, (_, i) => i * pas);
 
-export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, reference, etat, setEtat, retours, conclusion, indice, libelleLancer, lecture, nomReference = 'la vraie courbe' }) {
+export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, reference, etat, setEtat, retours, conclusion, indice, libelleLancer, lecture, nomReference = 'la vraie courbe', gradX = grad, plage }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const svgRef = useRef(null), dernier = useRef(null), anim = useRef(0);
   const garde = T.traceValide(etat.t) ? etat.t : null;
@@ -93,7 +93,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
         {/* papier millimétré */}
         {suite(xMax, pasX / 5).map(v => <line key={`a${v}`} x1={X(v)} y1={my} x2={X(v)} y2={bas} stroke="#f1f5f9"/>)}
         {suite(yMax, pasY / 2).map(v => <line key={`b${v}`} x1={mx} y1={Y(v)} x2={W - dr} y2={Y(v)} stroke="#f1f5f9"/>)}
-        {suite(xMax, pasX).map(v => <g key={`c${v}`}><line x1={X(v)} y1={my} x2={X(v)} y2={bas} stroke="#dbe4ee"/><text x={X(v)} y={bas + 22} fontSize="17" textAnchor="middle" fill="#334155">{grad(v)}</text></g>)}
+        {suite(xMax, pasX).map(v => <g key={`c${v}`}><line x1={X(v)} y1={my} x2={X(v)} y2={bas} stroke="#dbe4ee"/><text x={X(v)} y={bas + 22} fontSize="17" textAnchor="middle" fill="#334155">{gradX(v)}</text></g>)}
         {suite(yMax, pasY).map(v => <g key={`d${v}`}><line x1={mx} y1={Y(v)} x2={W - dr} y2={Y(v)} stroke="#dbe4ee"/><text x={mx - 8} y={Y(v) + 6} fontSize="17" textAnchor="end" fill="#334155">{grad(v)}</text></g>)}
         <path d={`M${mx},${my}V${bas}H${W - dr}`} fill="none" stroke="#64748b" strokeWidth="1.6"/>
         <text x={(mx + W - dr) / 2} y={H - 11} fontSize="17" textAnchor="middle" fill="#334155">{nomX}</text>
@@ -103,7 +103,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
           <rect x={mx} y={my} width="16" height={bas - my} fill={OR} opacity="0.22">{!calme() && <animate attributeName="opacity" values="0.1;0.38;0.1" dur="1.8s" repeatCount="indefinite"/>}</rect>
           <g transform={`translate(${(mx + W - dr) / 2} ${(my + bas) / 2})`} textAnchor="middle">
             <text y="-6" fontSize="21" fontWeight="800" fill="#9a5a05">Dessinez ici votre courbe</text>
-            <text y="20" fontSize="17" fill="#475569">au doigt ou à la souris, de 0 à {xMax} {unX}</text>
+            <text y="20" fontSize="17" fill="#475569">au doigt ou à la souris, {plage || `de 0 à ${xMax} ${unX}`}</text>
           </g></g>}
         {ecart && <path d={ecart} fill={OR} fillRule="evenodd" opacity="0.14"/>}
         {segments.map((s, i) => s.length > 1
@@ -128,7 +128,7 @@ export function PariDessine({ xMax, yMax, pasX, pasY, nomX, nomY, unX, unY, refe
         {indice && <IndiceDefi>{indice}</IndiceDefi>}
       </>}
       {revele && <div role="status" style={{ marginTop: 4 }}>
-        <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Votre pari face à {nomReference}</div>
+        <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 4 }}>Votre pari face {nomReference.startsWith('les ') ? 'aux ' + nomReference.slice(4) : 'à ' + nomReference}</div>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6, fontSize: 14.5, lineHeight: 1.5, color: KIT.txt }}>
           {retours(garde).map(r => <li key={r.cle} style={{ padding: '6px 10px', borderRadius: 8, borderLeft: `4px solid ${r.ok ? '#15803d' : OR}`, background: r.ok ? '#f0fdf4' : '#fff7ed' }}><strong>{r.titre} : {r.ok ? 'bien vu. ' : ''}</strong>{r.txt}</li>)}
         </ul>

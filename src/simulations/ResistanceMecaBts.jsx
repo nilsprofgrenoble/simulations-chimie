@@ -4,6 +4,8 @@ import { cardStyle, CarteParcours, useEtatPersistant, KIT, styleBouton, stylePet
 import { Pic } from "../Pictos";
 import { useEtroit } from "./exploAnim";
 import * as M from "./rmatModele";
+import { PariDessine } from "../PariDessine";
+import { analyserPariTraction } from "../pariModele";
 import { MachineTraction, GrapheTraction, Durometre, SvgDeformations, SvgContrainte, SvgCourbeAnnotee, SvgProprietes, SvgTg, SvgDurete, SvgCrayon } from "./RmatScenes";
 
 // ====================================================
@@ -32,11 +34,21 @@ const ptsJusqua = (q, e) => M.courbe(q, e);
 const eAxe = q => q.eR * 1.15;
 const niceMax = v => { const p = Math.pow(10, Math.floor(Math.log10(v))), r = v / p; return (r <= 1.2 ? 1.2 : r <= 1.5 ? 1.5 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 3 ? 3 : r <= 4 ? 4 : r <= 5 ? 5 : r <= 6 ? 6 : r <= 8 ? 8 : 10) * p; };
 
+// ---------- pari dessiné : traction du PVC rigide, contrainte (MPa) selon l'allongement (%) ----------
+const sigmaPari = x => M.sigma(Q_PVC, x / 100);
+const TXT_PARI = {
+  depart: ['Le départ', { juste: 'Sans allongement, la contrainte est nulle.', haut: 'sans allongement, on ne tire pas encore : la courbe part de zéro.' }],
+  montee: ['Le début', { juste: 'La contrainte monte très vite dès les premiers pour cent.', lente: 'le PVC rigide résiste tout de suite : la contrainte monte très vite, presque à la verticale sur ce graphique.' }],
+  apres: ['La suite', { juste: 'La contrainte passe par un maximum, puis redescend avant la rupture.', monte: 'la contrainte ne monte pas jusqu’à la rupture : elle passe par un maximum, puis redescend.', plat: 'après le maximum, la contrainte redescend nettement avant la rupture.' }],
+};
+const retoursPari = t => analyserPariTraction(t, { xMax: 40 }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT_PARI[c.cle][0], txt: TXT_PARI[c.cle][1][c.code] }));
+
 export function SimulationResistanceMecaBts() {
   const [mode, setMode] = useState(() => modeOuverture(CLE));
   useSignalerMode(mode);
   const [suiviM, noterM] = useCompteurDefi(), [suiviL, noterL] = useCompteurDefi();
   const [guide, setGuide] = useEtatPersistant(CLE, VIDE);
+  const [pari, setPari] = useEtatPersistant(CLE + '-pari', { t: null, revele: false });
   const [hypoOuv, setHypoOuv] = useState(false);
   const [ouv, setOuv] = useState({ essayer: false, retenir: false, options: false });
   const refL = useRef(null), etroit = useEtroit(refL, 560);
@@ -58,6 +70,9 @@ export function SimulationResistanceMecaBts() {
         options: ['La même force : σ ne dépend pas de la section', 'Une force plus petite, car la section est plus grande', 'Aucune force : la contrainte ne dépend pas de F', 'Une force plus grande : F est proportionnelle à S₀'],
         expl: 'σ = frac(F|S₀) : pour une même contrainte, F = σ × S₀ est proportionnelle à la section. Une éprouvette de section deux fois plus grande demande une force deux fois plus grande. C’est pour cela qu’on compare des matériaux par leur contrainte, et non par la force mesurée.',
         indice: 'Si σ = F / S₀ reste la même et que S₀ double, que doit faire F ?' } },
+    { id: 'pari', titre: 'Votre pari sur la courbe',
+      texte: <>On étire l’éprouvette de <strong>PVC rigide</strong> jusqu’à ce qu’elle casse, à 40{NB}% d’allongement (sa longueur a augmenté de 40{NB}%). <strong>Dessinez</strong> la contrainte σ que vous prévoyez pendant tout l’essai.</>,
+      tache: { type: 'action', ok: !!pari.revele, consigne: pari.revele ? '✓ Votre pari est comparé à l’essai.' : 'Tracez votre pari sur le graphique, puis lancez l’essai' } },
     { id: 'hooke', titre: 'Le domaine élastique : loi de Hooke',
       texte: <>On définit la <strong>déformation</strong> ε, sans unité (souvent donnée en %) :
         <Formule><mi>ε</mi><mo>=</mo><mfrac><mrow><mi>Δ</mi><mi>L</mi></mrow><msub><mi>L</mi><mn>0</mn></msub></mfrac></Formule>
@@ -283,6 +298,12 @@ export function SimulationResistanceMecaBts() {
 
   // ---------- scènes du guidé ----------
   const sceneGuide = () => {
+    if (idE === 'pari') return (<div style={styleBoite}>
+      <div style={{ fontSize: 15, fontWeight: 700, color: KIT.txt, marginBottom: 6 }}>Comment la contrainte va-t-elle évoluer ?</div>
+      <PariDessine xMax={40} yMax={60} pasX={10} pasY={20} unX="%" nomY="σ" unY="MPa" nomX="allongement (%)" reference={sigmaPari} etat={pari} setEtat={setPari} retours={retoursPari}
+        libelleLancer="Lancer l’essai" nomReference="la courbe de traction" lecture={(x, y) => `${nb(x, 0)}${NB}% · ${nb(y, 0)}${NB}MPa`}
+        conclusion="Chaque partie de cette courbe renseigne sur une propriété du matériau : c’est la suite du parcours."
+        indice={<>Que vaut la force avant de tirer ? Un PVC rigide s’étire-t-il facilement au début ? Que voit-on sur une éprouvette juste avant qu’elle casse ?</>}/></div>);
     if (idE === 'deformations') return <SvgDeformations/>;
     if (idE === 'contrainte') return <MachineTraction u={0.03} F={1200} domaine="élastique" etroit={etroit} nom="PVC rigide" titre="PVC rigide sous charge"/>;
     if (idE === 'hooke') { const mk = E => ({ type: 'ductile', E, sE: 45, sm: 52, em: 0.04, eR: 0.4, sR: 40, eE: 45 / E });

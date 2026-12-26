@@ -121,3 +121,59 @@ export function retoursPH(trace, { ref, xMax }) {
   };
   return analyserPariPH(trace, { ref, VE: null, xMax }).map(c => ({ cle: c.cle, ok: c.ok, titre: TXT[c.cle][0], txt: TXT[c.cle][1][c.code] }));
 }
+
+// ====================================================
+//  Critères des paris de BTS : un dessin n'est jamais exact, on juge des traits de la courbe (départ, sens, forme, place d'une cassure),
+//  avec de larges marges, sur des valeurs moyennées pour ne pas pénaliser un trait tremblé.
+// ====================================================
+const val = (t, x, xMax) => { const i = col(x, xMax), a = Math.max(0, i - 3), b = Math.min(N - 1, i + 3); let s = 0; for (let k = a; k <= b; k++) s += t[k]; return s / (b - a + 1); };
+const constats = l => l.map(([cle, code]) => ({ cle, code, ok: code === 'juste' }));
+
+// Allure d'une grandeur qui doit diminuer de plus en plus lentement : 'juste' (creusée), 'droite', 'inverse' (bombée), 'monte' (ne diminue pas)
+export function allureDecroissante(t, xMax) {
+  const debut = val(t, 0, xMax), fin = val(t, xMax, xMax), chute = debut - fin;
+  if (chute <= 0 || chute < 0.1 * Math.max(...t)) return 'monte';
+  const creux = [0.25, 0.4].map(f => (debut - chute * f - val(t, f * xMax, xMax)) / chute);
+  const m = (creux[0] + creux[1]) / 2;
+  return m >= 0.1 ? 'juste' : m <= -0.1 ? 'inverse' : 'droite';
+}
+
+// Cinétique : concentration d'un réactif limitant en fonction du temps (c0 donnée à l'élève)
+export function analyserPariCinetique(t, { c0, xMax }) {
+  const d = val(t, 0, xMax) - c0;
+  return constats([
+    ['depart', Math.abs(d) <= 0.15 * c0 ? 'juste' : d > 0 ? 'haut' : 'bas'],
+    ['allure', allureDecroissante(t, xMax)],
+    ['fin', val(t, xMax, xMax) <= 0.2 * c0 ? 'juste' : 'haut'],
+  ]);
+}
+
+// Viscosité d'un fluide rhéofluidifiant en fonction du gradient (la valeur de départ n'est pas connue de l'élève)
+export function analyserPariViscosite(t, { xMax, yMax }) {
+  return constats([['allure', allureDecroissante(t, xMax)], ['fin', t[N - 1] > 0.01 * yMax ? 'juste' : 'zero']]);
+}
+
+// Tension superficielle en fonction de log c (xCMC : abscisse de la CMC, donnée à l'élève ; eau pure = 100)
+export function analyserPariTension(t, { xCMC, xMax }) {
+  const debut = val(t, 0, xMax), fin = val(t, xMax, xMax);
+  // cassure : là où commence le palier (dernier point encore éloigné de la valeur finale). Un dessin en S est ainsi jugé comme une droite suivie d'un palier.
+  let i = N - 1; while (i > 0 && Math.abs(val(t, i / (N - 1) * xMax, xMax) - fin) <= 5) i--;
+  const cassure = i / (N - 1) * xMax;
+  const baisse = debut - val(t, xCMC, xMax);
+  const sens = baisse >= 15 ? 'juste' : baisse <= -10 ? 'monte' : 'plat';
+  // palier : après la CMC, la courbe ne bouge presque plus
+  const variation = val(t, xMax, xMax) - val(t, Math.min(xMax, xCMC + 0.4), xMax);
+  const palier = Math.abs(variation) <= 10 ? 'juste' : variation < 0 ? 'descend' : 'remonte';
+  // place de la cassure : environ un tiers de décade près (le début du palier précède un peu la CMC sur une courbe arrondie)
+  const place = sens !== 'juste' || Math.abs(val(t, cassure, xMax) - debut) < 10 ? 'aucune' : cassure - xCMC >= -0.55 && cassure - xCMC <= 0.35 ? 'juste' : cassure < xCMC ? 'tot' : 'tard';
+  return constats([['depart', debut >= 80 ? 'juste' : 'bas'], ['sens', sens], ['place', palier === 'juste' || place === 'aucune' ? place : 'aucune'], ['palier', palier]]);
+}
+
+// Traction d'un polymère ductile : contrainte (MPa) en fonction de l'allongement (%)
+export function analyserPariTraction(t, { xMax }) {
+  const debut = val(t, 0.01 * xMax, xMax), quart = val(t, 0.25 * xMax, xMax), fin = val(t, xMax, xMax);
+  const max = Math.max(...t), xDuMax = t.indexOf(max) / (N - 1) * xMax;
+  const montee = quart - t[0] >= 20 ? 'juste' : 'lente';
+  const apres = max - fin >= 4 && xDuMax <= 0.6 * xMax ? 'juste' : fin - quart > 8 ? 'monte' : 'plat';
+  return constats([['depart', t[0] <= 10 && debut <= 30 ? 'juste' : 'haut'], ['montee', montee], ['apres', apres]]);
+}
