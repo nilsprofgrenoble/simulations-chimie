@@ -190,6 +190,9 @@ export const FIGURES_DIRECT = [
   ['titrage-montage', 'Montage de titrage : burette (titrant), bécher (titré), agitateur'],
   ['titrage-diiode', 'Titrage du diiode (10,0 mL) par le thiosulfate 0,100 mol·L⁻¹, V_E = 8,0 mL'],
   ['alcene-hbr', '2-méthylbut-2-ène + HBr (produit inconnu)'],
+  ['doigt-pile-zn-cu', 'Pile Zn/Zn²⁺ et Cu/Cu²⁺ avec voltmètre, sans polarité ni sens indiqués'],
+  ['doigt-distillation', 'Distillation simple sans thermomètre'],
+  ['doigt-bromoethane', 'Schémas de Lewis du bromoéthane et de l’ion hydroxyde'],
 ];
 export const CLES_FIGURES = new Set(FIGURES_DIRECT.map(f => f[0]));
 export const libelleFigure = cle => (FIGURES_DIRECT.find(f => f[0] === cle) || [null, ''])[1];

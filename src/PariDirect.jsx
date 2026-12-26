@@ -5,11 +5,14 @@ import { Pic } from './Pictos';
 import { rest, rpcPublic } from './serveur';
 import { PariDessine } from './PariDessine';
 import ParisClasse from './ParisClasse';
+import { DoigtClasse, DoigtEleve, SchemaDoigt } from './DoigtDirect';
+import { QUESTIONS_DOIGT, NIVEAUX_DOIGT, doigtDe } from './doigtListe';
 import { PARIS, NIVEAUX_PARI, ENONCES, pariDe } from './pariListe';
 
 // ====================================================
 //  LE PARI EN DIRECT (supabase/87) : pendant une séance de questions en direct, le professeur lance un pari, les élèves dessinent
 //  sur leur téléphone, le professeur projette les courbes superposées sans nom puis montre la vraie, qui apparaît aussi chez eux.
+//  « Montre du doigt » (supabase/88) passe par les mêmes fonctions du serveur : sa clé finit par « -doigt » (écrans : DoigtDirect.jsx).
 // ====================================================
 const RYTHME = 2500;
 const post = (nom, corps) => rest(`rpc/${nom}`, { method: 'POST', corps });
@@ -26,12 +29,13 @@ function useChargement(cle) {
 
 // ---------- professeur ----------
 function Ecran({ seanceId, id, cle, onFermer }) {
-  const pari = useChargement(cle);
+  const pari = useChargement(cle), doigt = doigtDe(cle);
   const lire = useCallback(async () => {
     const r = await post('direct_pari_traces', { p_seance: seanceId });
     return r && r.id === id ? { eleves: null, recus: r.recus, traces: r.traces, etat: r.etat } : { eleves: null, recus: 0, traces: [], etat: 'clos' };
   }, [seanceId, id]);
   const reveler = useCallback(v => post('direct_pari_changer', { p_pari: id, p_etat: v ? 'revele' : 'ouvert' }), [id]);
+  if (doigt) return <DoigtClasse q={doigt} lire={lire} reveler={reveler} onFermer={onFermer}/>;
   if (!pari) return null;
   const { xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY, reference, retours, nomReference } = pari;
   return <ParisClasse cle={cle} axes={{ xMax, yMax, pasX, pasY, nomX, nomY, unY, gradX, gradY }} reference={reference} retours={retours} nomReference={nomReference}
@@ -39,7 +43,7 @@ function Ecran({ seanceId, id, cle, onFermer }) {
 }
 
 export function PariDirectProf({ seanceId }) {
-  const [cle, setCle] = useState(''), [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
+  const [genre, setGenre] = useState('doigt'), [cle, setCle] = useState(''), [enCours, setEnCours] = useState(null), [ouvert, setOuvert] = useState(false), [exemple, setExemple] = useState(false), [msg, setMsg] = useState(''), [occupe, setOccupe] = useState(false);
   // un pari déjà lancé (page rechargée) : on le retrouve
   useEffect(() => {
     let vivant = true;
@@ -49,35 +53,48 @@ export function PariDirectProf({ seanceId }) {
   const lancer = async () => {
     setMsg(''); setOccupe(true);
     try { const id = await post('direct_pari_lancer', { p_seance: seanceId, p_cle: cle }); setEnCours({ id, cle }); setOuvert(true); }
-    catch (e) { setMsg(e?.message || 'Pari non lancé, réessayez.'); }
+    catch (e) { setMsg(e?.message || 'Activité non lancée, réessayez.'); }
     setOccupe(false);
   };
   const terminer = async () => {
     setOuvert(false);
     try { await post('direct_pari_changer', { p_pari: enCours.id, p_etat: 'clos' }); setEnCours(null); }
-    catch (e) { setMsg(e?.message || 'Le pari n’a pas pu être terminé, réessayez.'); }
+    catch (e) { setMsg(e?.message || 'L’activité n’a pas pu être terminée, réessayez.'); }
   };
+  const doigt = doigtDe(cle), courant = enCours && (doigtDe(enCours.cle) || pariDe(enCours.cle)), fermer = useCallback(() => setOuvert(false), []), fermerExemple = useCallback(() => setExemple(false), []);
+  const listes = genre === 'doigt' ? NIVEAUX_DOIGT.map(n => [n, QUESTIONS_DOIGT.filter(q => q.niveaux.includes(n))]) : NIVEAUX_PARI.map(n => [n, PARIS.filter(p => p.niveau === n)]);
+  const style = { flex: '1 1 240px', minWidth: 0, minHeight: 44, fontSize: 16, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, padding: '0 8px' };
   return (
     <div data-pari-direct-prof style={{ border: `1.5px solid ${KIT.bord}`, borderRadius: 12, padding: '10px 12px', margin: '8px 0', display: 'grid', gap: 8 }}>
-      <b style={{ fontSize: 15.5, color: KIT.txt }}><Pic n="pencil"/> Pari dessiné en direct</b>
+      <b style={{ fontSize: 15.5, color: KIT.txt }}><Pic n="pencil"/> Répondre par un geste</b>
       {enCours ? <>
-        <span style={{ fontSize: 14, color: KIT.txt2 }}>En cours : {pariDe(enCours.cle)?.nom}. Les élèves le voient sur leur téléphone.</span>
+        <span style={{ fontSize: 14, color: KIT.txt2 }}>En cours : {courant?.nom}. Les élèves le voient sur leur téléphone.</span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => setOuvert(true)} style={{ ...styleBouton(true, '#0b4f94'), minHeight: 44 }}>Voir les courbes</button>
-          <button type="button" onClick={terminer} style={{ ...styleBouton(false), minHeight: 44 }}>Terminer le pari</button>
+          <button type="button" onClick={() => setOuvert(true)} style={{ ...styleBouton(true, '#0b4f94'), minHeight: 44 }}>{doigtDe(enCours.cle) ? 'Voir les réponses' : 'Voir les courbes'}</button>
+          <button type="button" onClick={terminer} style={{ ...styleBouton(false), minHeight: 44 }}>Terminer</button>
         </div>
       </> : <>
-        <span style={{ fontSize: 14, color: KIT.txt2 }}>Les élèves dessinent la courbe qu’ils prévoient, vous projetez toutes les courbes puis la vraie.</span>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <select value={cle} onChange={e => setCle(e.target.value)} aria-label="Choisir un pari" style={{ flex: '1 1 240px', minWidth: 0, minHeight: 44, fontSize: 16, borderRadius: 10, border: `1.5px solid ${KIT.bord}`, background: '#fff', color: KIT.txt, padding: '0 8px' }}>
-            <option value="">Choisir un pari…</option>
-            {NIVEAUX_PARI.map(n => <optgroup key={n} label={n}>{PARIS.filter(p => p.niveau === n).map(p => <option key={p.cle} value={p.cle}>{p.nom}</option>)}</optgroup>)}
-          </select>
-          <button type="button" onClick={lancer} disabled={!cle || occupe} style={{ ...styleBouton(true, cle ? '#15803d' : '#94a3b8'), minHeight: 44 }}>Lancer le pari</button>
+        <div role="group" aria-label="Type d’activité" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {[['doigt', 'Montre du doigt'], ['pari', 'Pari dessiné']].map(([g, t]) => <button key={g} type="button" aria-pressed={genre === g} onClick={() => { setGenre(g); setCle(''); }} style={{ ...stylePetitBouton(genre === g, '#0b4f94'), minHeight: 44 }}>{t}</button>)}
         </div>
+        <span style={{ fontSize: 14, color: KIT.txt2 }}>{genre === 'doigt' ? 'Les élèves touchent un endroit du schéma sur leur téléphone, vous projetez les points de la classe puis la réponse.' : 'Les élèves dessinent la courbe qu’ils prévoient, vous projetez toutes les courbes puis la vraie.'}</span>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <select value={cle} onChange={e => setCle(e.target.value)} aria-label={genre === 'doigt' ? 'Choisir une question' : 'Choisir un pari'} style={style}>
+            <option value="">{genre === 'doigt' ? 'Choisir une question…' : 'Choisir un pari…'}</option>
+            {listes.map(([n, l]) => <optgroup key={n} label={n}>{l.map(p => <option key={p.cle} value={p.cle}>{p.nom}</option>)}</optgroup>)}
+          </select>
+          <button type="button" onClick={lancer} disabled={!cle || occupe} style={{ ...styleBouton(true, cle ? '#15803d' : '#64748b'), minHeight: 44 }}>{genre === 'doigt' ? 'Lancer la question' : 'Lancer le pari'}</button>
+        </div>
+        {doigt && <div data-apercu-doigt style={{ display: 'grid', gap: 8 }}>
+          <b style={{ fontSize: 15 }}>{doigt.question}</b>
+          <SchemaDoigt key={doigt.cle} q={doigt} zones largeurMax={380}/>
+          <span style={{ fontSize: 14, color: KIT.txt2, lineHeight: 1.45 }}>Réponse attendue en vert, que les élèves ne voient pas encore. {doigt.explication}</span>
+          <button type="button" onClick={() => setExemple(true)} style={{ ...stylePetitBouton(false), minHeight: 44, justifySelf: 'start' }}>Voir un exemple avec des élèves fictifs</button>
+        </div>}
       </>}
       {msg && <div role="alert" style={{ fontSize: 14, color: '#b91c1c' }}>{msg}</div>}
-      {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={() => setOuvert(false)}/>}
+      {ouvert && enCours && <Ecran key={enCours.id} seanceId={seanceId} id={enCours.id} cle={enCours.cle} onFermer={fermer}/>}
+      {exemple && doigt && <DoigtClasse q={doigt} exemple onFermer={fermerExemple}/>}
     </div>);
 }
 
@@ -130,6 +147,15 @@ export function PariDirectEleve({ jeton }) {
     tour();
     return () => { vivant = false; clearTimeout(timer); };
   }, [jeton, tic]);
-  if (!q || !pariDe(q.cle) || masque === `${q.id}|${q.etat}`) return null;
-  return <Dessin key={q.id} q={q} jeton={jeton} apresEnvoi={() => setTic(t => t + 1)} onMasquer={() => setMasque(`${q.id}|${q.etat}`)}/>;
+  const doigt = q && doigtDe(q.cle), cacher = () => setMasque(`${q.id}|${q.etat}`);
+  if (!q || !(doigt || pariDe(q.cle)) || masque === `${q.id}|${q.etat}`) return null;
+  if (doigt) {
+    const envoyer = async p => {
+      const corps = { p_pari: q.id, p_trace: p, p_jeton: jeton || null };
+      await (jeton ? rpcPublic('direct_pari_repondre', corps) : post('direct_pari_repondre', corps));
+      setTic(t => t + 1);
+    };
+    return <DoigtEleve key={q.id} q={doigt} revele={q.etat === 'revele'} envoye={q.envoye} envoyer={envoyer} onMasquer={cacher}/>;
+  }
+  return <Dessin key={q.id} q={q} jeton={jeton} apresEnvoi={() => setTic(t => t + 1)} onMasquer={cacher}/>;
 }
